@@ -1057,6 +1057,12 @@ theorem componentAttachments : True := by
   have _ := @exists_hasLowerRegularGauges_of_mem_regularFields
   -- prop:lower-scale-chain, lem:sets-in-spaces: the regular part of a cell at the backgrounds.
   have _ := @exists_eventually_mem_lowerRegular_background
+  -- prop:lower-scale-chain, case (a): the gauge of a cell for the base of a minimiser root.
+  have _ := @exists_hasCurrentGauge_minimiserRoot
+  have _ := @TermArgument.baseRead_of_move_eqOnInterior.{0}
+  -- lem:base-smooth: the bounds of a move from eq:background-bounds, and in a larger unit.
+  have _ := @BaseSmooth.move_of_hasFormBounds
+  have _ := @BaseSmooth.Move.mul_unit
   trivial
 
 end CoreLean.WilsonLoop

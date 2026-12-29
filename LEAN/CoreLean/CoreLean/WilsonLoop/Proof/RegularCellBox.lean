@@ -20,11 +20,14 @@ Hölder bound of its first differences.
 * `Label.HasCurrentGauge`: the gauge of the cell with its bounds, and
   `Label.HasCurrentGauge.isSmoothPair`, the smooth pair of the current in it.
 * `Label.exists_ball_subset_box`: a cube of the torus about `Q_*(□)`, whose neighbourhood of the
-  width `M a_{i-1}` lies in `Ω_{i-1}`.
+  width `M a_{i-1}` lies in `Ω_{i-1}`;
+  `Label.exists_ball_subset_box_subset_siteBox` places it
+  within the distance `2 M a_{i-1}` of the centre.
 * `IsBoxFrame.hasCurrentGauge`: a gauge of `eq:box-gauge` on such a cube in the unit `a_{i-1}`
   is one of `Label.HasCurrentGauge`.
 * `exists_hasCurrentGauge_of_mem_regularFields`: the gauge of the cell for the configurations of
-  `𝔘_W(α)`, `α` small.
+  `𝔘_W(α)`, `α` small; `exists_hasCurrentGauge_of_mem_regularFields_domainSeq` is the statement for
+  any sequence of domains about the cell.
 
 ## Implementation notes
 
@@ -124,9 +127,85 @@ theorem IsBoxFrame.mono_const {S : Scales} {n : ℕ} {β t t' : ℝ} {Λ : Finse
 
 /-! ### The cube about the cell -/
 
+/-- **A ball of the maximum distance is a box** (Core `sec:notation`): the sites within the distance
+`ρ` of `c` form a box of the torus of the side `2ρ + 1`, if this is less than the torus. -/
+theorem exists_box_eq_siteBox {m : ℕ} [NeZero m] (c : Site m) {ρ : ℕ} (hρ : 2 * ρ + 1 < m) :
+    ∃ x₀ : Site m, Cubes.box x₀ (fun _ ↦ 2 * ρ + 1) = siteBox c ρ := by
+  refine ⟨(ballBox c ρ hρ).corner, Finset.Subset.antisymm (fun y hy ↦ ?_) fun x hx ↦
+    Cubes.mem_box.2 fun μ ↦ Cubes.mem_arc.2 (Nat.lt_succ_of_le (val_sub_ballBox_corner_le hρ hx μ))⟩
+  refine mem_siteBox_of_mem_ballBox hρ ⟨fun μ ↦ ((y μ - (ballBox c ρ hρ).corner μ).val : ℤ),
+    fun μ ↦ ?_, ?_⟩
+  · have h₁ := Cubes.mem_arc.1 (Cubes.mem_box.1 hy μ)
+    simp only [Pi.zero_apply, ballBox] at h₁ ⊢
+    omega
+  · funext μ
+    simp [ofs]
+
 section Cube
 
 variable {C : CubeSystem} {n j : ℕ} {ℓ : Label C n} {hj : j ≤ C.k} {b : (C.pi j hj).Idx}
+
+/-- **The half side of `Q_*(□)`** (Core `lem:cell-smooth`, `sec:regular-values`): for a cell of a
+layer `i ≥ j + 2` it is at most a quarter of `M a_{i-1}`. -/
+theorem Label.four_mul_lowerCellCube_radius_le (hL : 16 ≤ C.L) (hi : j + 2 ≤ ℓ.cellLayer hj b) :
+    4 * ((ℓ.cellReach hj b + 2) * (C.pi j hj).side) ≤
+      C.M * C.L ^ (ℓ.cellLayer hj b - 1) := by
+  obtain ⟨e, he⟩ : ∃ e, ℓ.cellLayer hj b = j + 1 + e + 1 := ⟨ℓ.cellLayer hj b - (j + 2), by omega⟩
+  have h₁ : 8 * ℓ.cellReach hj b ≤ C.L ^ (e + 1) := by
+    rw [Label.cellReach, ite_eq_left hi, he, show j + 1 + e + 1 - j - 1 = e + 1 by omega]
+    exact Nat.mul_div_le _ _
+  have h₂ : 16 ≤ C.L ^ (e + 1) := hL.trans (Nat.le_self_pow (by omega) _)
+  calc 4 * ((ℓ.cellReach hj b + 2) * (C.pi j hj).side)
+      = (4 * ℓ.cellReach hj b + 8) * (C.M * C.L ^ j) := by rw [CubeSystem.pi_side]; ring
+    _ ≤ C.L ^ (e + 1) * (C.M * C.L ^ j) := Nat.mul_le_mul_right _ (by omega)
+    _ = C.M * C.L ^ (ℓ.cellLayer hj b - 1) := by rw [he, Nat.add_sub_cancel]; ring
+
+/-- **The neighbourhood of a cell in the next domain** (Core `eq:separation`): for a cell of a layer
+`i ≥ j + 2` the sites within the distance `27 M a_{i-1}` of its centre lie in `Ω_{i-1}`. -/
+theorem Label.siteBox_centre_subset_Ω (hi : j + 2 ≤ ℓ.cellLayer hj b) :
+    siteBox ((C.pi j hj).centre b) (27 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1))) ⊆
+      ℓ.Ω (ℓ.cellLayer hj b - 1) := fun x hx ↦ by
+  have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
+  refine (ℓ.sep (ℓ.cellLayer hj b - 1) (by omega) (by omega)).mem_of_dinf_le (Nat.succ_pos _)
+    (show (C.pi j hj).centre b ∈ ℓ.Ω (ℓ.cellLayer hj b - 1 + 1) by
+      rw [Nat.sub_add_cancel (by omega)]; exact Label.centre_mem_Ω_cellLayer)
+    ((mem_siteBox.1 hx).trans (by rw [mul_assoc]; omega))
+
+/-- **The cube about `Q_*(□)`** (Core `sec:regular-values`, “The gauge of the cell”): for a cell of
+a layer `i ≥ j + 2` the sites within the distance `2` of `Q_*(□)` lie in a cube of the torus of a
+side of at most `104 M a_{i-1}`, smaller than the torus by `a_{i-1}`, whose neighbourhood of the
+width `M a_{i-1}` lies within the distance `2 M a_{i-1}` of the centre of the cell. -/
+theorem Label.exists_ball_subset_box_subset_siteBox (hL : 16 ≤ C.L)
+    (hi : j + 2 ≤ ℓ.cellLayer hj b) :
+    ∃ (x₀ : Site C.size) (q : ℕ), 0 < q ∧ q ≤ 104 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1)) ∧
+      q + C.L ^ (ℓ.cellLayer hj b - 1) ≤ C.size ∧
+      siteBox ((C.pi j hj).centre b) ((ℓ.cellReach hj b + 2) * (C.pi j hj).side + 2) ⊆
+        Cubes.box x₀ (fun _ ↦ q) ∧
+      siteNbhd (Cubes.box x₀ fun _ ↦ q) (C.M * C.L ^ (ℓ.cellLayer hj b - 1)) ⊆
+        siteBox ((C.pi j hj).centre b) (2 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1))) := by
+  have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
+  have hnk := ℓ.ord_le
+  have hρP := ℓ.four_mul_lowerCellCube_radius_le hL hi
+  obtain ⟨e, he⟩ : ∃ e, ℓ.cellLayer hj b = j + 1 + e + 1 := ⟨ℓ.cellLayer hj b - (j + 2), by omega⟩
+  rw [he, Nat.add_sub_cancel] at hρP ⊢
+  set P := C.L ^ (j + 1 + e) with hP
+  set ρ := (ℓ.cellReach hj b + 2) * (C.pi j hj).side with hρ
+  have hPL : 16 ≤ P := hL.trans (Nat.le_self_pow (by omega) _)
+  have hM : 16 ≤ C.M := hL.trans (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
+  -- the half side of `Q_*(□)` is at most `M a_{i-1} / 4`
+  have hD : 4 * ρ ≤ C.M * P := hρP
+  have hsize : 2 * (C.M * P) ≤ C.size := by
+    change 2 * (C.L ^ C.eM * C.L ^ (j + 1 + e)) ≤ 2 * C.L ^ (C.mT + C.k)
+    rw [← pow_add]
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (by have := C.eM_le_mT; omega))
+  have hMP : 16 * P ≤ C.M * P := Nat.mul_le_mul_right _ hM
+  have hlt : 2 * (ρ + 2) + 1 < C.size := by omega
+  obtain ⟨x₀, hx₀⟩ := exists_box_eq_siteBox ((C.pi j hj).centre b) hlt
+  refine ⟨x₀, 2 * (ρ + 2) + 1, by omega, by omega, by omega, hx₀.ge, fun x hx ↦ ?_⟩
+  rw [hx₀] at hx
+  obtain ⟨y, hy', hxy⟩ := mem_siteNbhd.1 hx
+  have h₁ := mem_siteBox.1 hy'
+  exact mem_siteBox.2 ((dinf_triangle x y _).trans (by omega))
 
 /-- **The cube about `Q_*(□)`** (Core `sec:regular-values`, “The gauge of the cell”): for a cell of
 a layer `i ≥ j + 2` the sites within the distance `2` of `Q_*(□)` lie in a cube of the torus of a
@@ -139,49 +218,9 @@ theorem Label.exists_ball_subset_box (hL : 16 ≤ C.L) (hi : j + 2 ≤ ℓ.cellL
         Cubes.box x₀ (fun _ ↦ q) ∧
       siteNbhd (Cubes.box x₀ fun _ ↦ q) (C.M * C.L ^ (ℓ.cellLayer hj b - 1)) ⊆
         ℓ.Ω (ℓ.cellLayer hj b - 1) := by
-  have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
-  have hnk := ℓ.ord_le
-  obtain ⟨e, he⟩ : ∃ e, ℓ.cellLayer hj b = j + 1 + e + 1 := ⟨ℓ.cellLayer hj b - (j + 2), by omega⟩
-  have hmem : (C.pi j hj).centre b ∈ ℓ.Ω (j + 1 + e + 1) := he ▸ Label.centre_mem_Ω_cellLayer
-  rw [he, Nat.add_sub_cancel]
-  set P := C.L ^ (j + 1 + e) with hP
-  set ρ := (ℓ.cellReach hj b + 2) * (C.pi j hj).side with hρ
-  have hPL : 16 ≤ P := hL.trans (Nat.le_self_pow (by omega) _)
-  have hM : 16 ≤ C.M := hL.trans (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega) _)
-  -- the half side of `Q_*(□)` is at most `M a_{i-1} / 4`
-  have hD : 4 * ρ ≤ C.M * P := by
-    have h₁ : 8 * ℓ.cellReach hj b ≤ C.L ^ (e + 1) := by
-      rw [Label.cellReach, ite_eq_left hi, he, show j + 1 + e + 1 - j - 1 = e + 1 by omega]
-      exact Nat.mul_div_le _ _
-    have h₂ : 16 ≤ C.L ^ (e + 1) := hL.trans (Nat.le_self_pow (by omega) _)
-    calc 4 * ρ = (4 * ℓ.cellReach hj b + 8) * (C.M * C.L ^ j) := by
-          rw [hρ, CubeSystem.pi_side]; ring
-      _ ≤ C.L ^ (e + 1) * (C.M * C.L ^ j) := Nat.mul_le_mul_right _ (by omega)
-      _ = C.M * P := by rw [hP]; ring
-  have hsize : 2 * (C.M * P) ≤ C.size := by
-    change 2 * (C.L ^ C.eM * C.L ^ (j + 1 + e)) ≤ 2 * C.L ^ (C.mT + C.k)
-    rw [← pow_add]
-    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (by have := C.eM_le_mT; omega))
-  have hMP : 16 * P ≤ C.M * P := Nat.mul_le_mul_right _ hM
-  have hlt : 2 * (ρ + 2) + 1 < C.size := by omega
-  refine ⟨(ballBox ((C.pi j hj).centre b) (ρ + 2) hlt).corner, 2 * (ρ + 2) + 1, by omega, by omega,
-    by omega, fun x hx ↦ Cubes.mem_box.2 fun μ ↦ Cubes.mem_arc.2
-      (Nat.lt_succ_of_le (val_sub_ballBox_corner_le hlt hx μ)), fun x hx ↦ ?_⟩
-  obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 hx
-  have hy' : y ∈ siteBox ((C.pi j hj).centre b) (ρ + 2) := by
-    refine mem_siteBox_of_mem_ballBox hlt ⟨fun μ ↦ ((y μ -
-      (ballBox ((C.pi j hj).centre b) (ρ + 2) hlt).corner μ).val : ℤ), fun μ ↦ ?_, ?_⟩
-    · have h₁ := Cubes.mem_arc.1 (Cubes.mem_box.1 hy μ)
-      simp only [Pi.zero_apply, ballBox] at h₁ ⊢
-      omega
-    · funext μ
-      simp [ofs]
-  refine (ℓ.sep (j + 1 + e) (by omega) (by omega)).mem_of_dinf_le (Nat.succ_pos _) hmem
-    ((dinf_triangle x y _).trans ?_)
-  have h₁ := mem_siteBox.1 hy'
-  have h₂ : 27 * C.M * C.L ^ (j + 1 + e) = 27 * (C.M * P) := mul_assoc _ _ _
-  rw [h₂]
-  omega
+  obtain ⟨x₀, q, h₁, h₂, h₃, h₄, h₅⟩ := ℓ.exists_ball_subset_box_subset_siteBox hL hi
+  exact ⟨x₀, q, h₁, h₂, h₃, h₄, h₅.trans ((siteBox_mono _ (Nat.mul_le_mul_right _
+    (by norm_num))).trans (Label.siteBox_centre_subset_Ω hi))⟩
 
 end Cube
 
@@ -312,18 +351,25 @@ theorem IsBoxFrame.hasCurrentGauge {C : CubeSystem} {n j : ℕ} {ℓ : Label C n
     congr 1
     exact SupportCont.opNorm_Ad_unitary (G.unitary _ (u _).2) _
 
-/-- **The gauge of the cell in a regular configuration** (Core `sec:regular-values`, “The gauge of
-the cell”; `lem:box-gauge`, `thm:minimiser`(iv)): for a block size `M = L^{eM}` which is not too
-small and every `t > 0` there is an `α > 0` such that on `Q_*(□)`, for a cell of a layer
-`i ≥ j + 2`, every configuration of `𝔘_W(α)` with `W ⊇ Ω₁`, continued to the torus by any field,
-has a gauge of `Label.HasCurrentGauge` with the constant `t`, for all exponents `β' ≤ β_d`. -/
-theorem exists_hasCurrentGauge_of_mem_regularFields [CompactSpace G.carrier]
+/-- **The gauge of the cell in a configuration which is regular for any sequence** (Core
+`sec:regular-values`, “The gauge of the cell”; `lem:box-gauge`, `thm:minimiser`(iv)): for a block
+size `M = L^{eM}` which is not too small and every `t > 0` there is an `α > 0` with the following
+property.  Let `{D_l}` be a sequence of domains with a block size of at least `M` and a separation
+of at least `27`, which need not be the sequence of the label, and let `D_{i-1}` contain the sites
+within the distance `2 M a_{i-1}` of the centre of a cell of a layer `i ≥ j + 2` of the label.
+Then every configuration of `𝔘_W(α)` for this sequence, `W ⊇ D₁`, continued to the torus by any
+field, has on `Q_*(□)` a gauge of `Label.HasCurrentGauge` with the constant `t`, for all exponents
+`β' ≤ β_d`. -/
+theorem exists_hasCurrentGauge_of_mem_regularFields_domainSeq [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] [NeZero N] (hG : G.LieInput) {L : ℕ} (hL : 16 ≤ L) :
     ∃ m₀ : ℕ, ∀ {βd : ℝ}, βd < 1 → ∀ {t : ℝ}, 0 < t → ∀ {eM : ℕ}, m₀ ≤ eM → ∃ α : ℝ, 0 < α ∧
       ∀ {C : CubeSystem}, C.L = L → C.eM = eM → ∀ {n : ℕ} (ℓ : Label C n) {j : ℕ} {hj : j ≤ C.k}
         {b : (C.pi j hj).Idx}, j + 2 ≤ ℓ.cellLayer hj b →
-      ∀ {W : Finset (Site C.size)}, ℓ.Ω 1 ⊆ W →
-      ∀ {U : SupportField G W}, U ∈ regularFields ℓ.toDomainSeq W hG α →
+      ∀ {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] (D : DomainSeq C.toScales e he R),
+        C.eM ≤ e → 27 ≤ R → siteBox ((C.pi j hj).centre b)
+          (2 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1))) ⊆ D.Ω (ℓ.cellLayer hj b - 1) →
+      ∀ {W : Finset (Site C.size)}, D.Ω 1 ⊆ W →
+      ∀ {U : SupportField G W}, U ∈ regularFields D W hG α →
       ∀ B : GField G C.size, ∀ β' ∈ Set.Ioc 0 βd,
         ℓ.HasCurrentGauge hj b hG (U.extend B).toConfig t β' := by
   obtain ⟨m₀, c, B₀, B', hc, hB₀, hB', H⟩ :=
@@ -339,15 +385,18 @@ theorem exists_hasCurrentGauge_of_mem_regularFields [CompactSpace G.carrier]
   refine ⟨min (c / M) (t / (L ^ 3 * A₀)), by positivity, ?_⟩
   set α : ℝ := min (c / M) (t / (L ^ 3 * A₀)) with hα
   have hα₀ : 0 < α := by positivity
-  intro C hCL hCe n ℓ j hj b hi W hW U hU B β' hβ
+  intro C hCL hCe n ℓ j hj b hi e he R _ D heD hR hD W hW U hU B β' hβ
   have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
   have hnk := ℓ.ord_le
-  obtain ⟨x₀, q, hq, hqM, hqS, hΛ, hΛΩ⟩ := ℓ.exists_ball_subset_box (hCL ▸ hL) hi
+  obtain ⟨x₀, q, hq, hqM, hqS, hΛ, hΛB⟩ :=
+    ℓ.exists_ball_subset_box_subset_siteBox (hCL ▸ hL) hi
+  have hΛΩ := hΛB.trans hD
   have hCM : (C.M : ℝ) = M := by rw [hM, ← hCL, ← hCe]; exact Nat.cast_pow _ _
-  have hΩW : ℓ.Ω (ℓ.cellLayer hj b - 1) ⊆ W :=
-    (ℓ.toDomainSeq.Ω_anti (by omega : 1 ≤ ℓ.cellLayer hj b - 1)).trans hW
-  obtain ⟨v, A, h⟩ := H (S := C.toScales) hCL ℓ.toDomainSeq (M := C.M)
-    (by rw [CubeSystem.M, hCL, hCe]; exact Nat.pow_le_pow_right (by omega) heM) le_rfl le_rfl
+  have hΩW : D.Ω (ℓ.cellLayer hj b - 1) ⊆ W :=
+    (D.Ω_anti (by omega : 1 ≤ ℓ.cellLayer hj b - 1)).trans hW
+  obtain ⟨v, A, h⟩ := H (S := C.toScales) hCL D (M := C.M)
+    (by rw [CubeSystem.M, hCL, hCe]; exact Nat.pow_le_pow_right (by omega) heM)
+    (Nat.pow_le_pow_right C.L_pos heD) hR
     (by omega : ℓ.cellLayer hj b - 1 ≤ C.k) hq hqM hqS hW
     (subset_inter (hΛΩ.trans hΩW) hΛΩ) hα₀.le
     (by rw [hCM, ← le_div_iff₀' hM₀]; exact min_le_left _ _) hU
@@ -371,5 +420,26 @@ theorem exists_hasCurrentGauge_of_mem_regularFields [CompactSpace G.carrier]
     linarith [mul_nonneg hB'₀ hM₀.le]
   · rw [hCL, ← mul_assoc, ← le_div_iff₀' (by positivity)]
     exact min_le_right _ _
+
+/-- **The gauge of the cell in a regular configuration** (Core `sec:regular-values`, “The gauge of
+the cell”; `lem:box-gauge`, `thm:minimiser`(iv)): for a block size `M = L^{eM}` which is not too
+small and every `t > 0` there is an `α > 0` such that on `Q_*(□)`, for a cell of a layer
+`i ≥ j + 2`, every configuration of `𝔘_W(α)` with `W ⊇ Ω₁`, continued to the torus by any field,
+has a gauge of `Label.HasCurrentGauge` with the constant `t`, for all exponents `β' ≤ β_d`. -/
+theorem exists_hasCurrentGauge_of_mem_regularFields [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] [NeZero N] (hG : G.LieInput) {L : ℕ} (hL : 16 ≤ L) :
+    ∃ m₀ : ℕ, ∀ {βd : ℝ}, βd < 1 → ∀ {t : ℝ}, 0 < t → ∀ {eM : ℕ}, m₀ ≤ eM → ∃ α : ℝ, 0 < α ∧
+      ∀ {C : CubeSystem}, C.L = L → C.eM = eM → ∀ {n : ℕ} (ℓ : Label C n) {j : ℕ} {hj : j ≤ C.k}
+        {b : (C.pi j hj).Idx}, j + 2 ≤ ℓ.cellLayer hj b →
+      ∀ {W : Finset (Site C.size)}, ℓ.Ω 1 ⊆ W →
+      ∀ {U : SupportField G W}, U ∈ regularFields ℓ.toDomainSeq W hG α →
+      ∀ B : GField G C.size, ∀ β' ∈ Set.Ioc 0 βd,
+        ℓ.HasCurrentGauge hj b hG (U.extend B).toConfig t β' := by
+  obtain ⟨m₀, H⟩ := exists_hasCurrentGauge_of_mem_regularFields_domainSeq (G := G) hG hL
+  refine ⟨m₀, fun {βd} hβd {t} ht {eM} heM ↦ ?_⟩
+  obtain ⟨α, hα, h⟩ := H hβd ht heM
+  exact ⟨α, hα, fun hCL hCe _ ℓ _ _ _ hi _ hW _ hU ↦ h hCL hCe ℓ hi ℓ.toDomainSeq le_rfl le_rfl
+    ((siteBox_mono _ (Nat.mul_le_mul_right _ (by norm_num))).trans
+      (Label.siteBox_centre_subset_Ω hi)) hW hU⟩
 
 end CoreLean.WilsonLoop

@@ -48,6 +48,18 @@ section Regular
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- **The number `s` of `lem:base-smooth` for a bound `t`** (Core `prop:lower-scale-chain`,
+"`M t_* ≤ c_D` for `γ` small"): three constants of at most `s` give a constant of at most `t`. -/
+theorem exists_base_smooth_le (hG : G.LieInput) {t : ℝ} (ht : 0 < t) :
+    ∃ s ∈ Set.Ioc (0 : ℝ) (1 / 32), (base_smooth hG).choose * (s + s + s) ≤ t := by
+  set K : ℝ := (base_smooth hG).choose
+  have hpos : 0 < 3 * |K| + 1 := by positivity
+  have hs : 0 < min (1 / 32) (t / (3 * |K| + 1)) := by positivity
+  refine ⟨_, ⟨hs, min_le_left _ _⟩, ?_⟩
+  have h₁ := (le_div_iff₀ hpos).1 (min_le_right (1 / 32) (t / (3 * |K| + 1)))
+  nlinarith [le_abs_self K]
+
 /-- The numbers `s` of `lem:base-smooth` and `α` of the regular fields for a bound `t` of the
 smoothness constant, in the order of Core `prop:lower-scale-chain`. -/
 private theorem exists_hasCurrentGauge_small (hG : G.LieInput) {L : ℕ} (hL : 16 ≤ L) :
@@ -60,14 +72,10 @@ private theorem exists_hasCurrentGauge_small (hG : G.LieInput) {L : ℕ} (hL : 1
       ∀ β' ∈ Set.Ioc 0 βd, ℓ.HasCurrentGauge hj b hG (U.extend 1).toConfig s β' := by
   obtain ⟨m₀, H⟩ := exists_hasCurrentGauge_of_mem_regularFields (G := G) hG hL
   refine ⟨m₀, fun {βd} hβd {t} ht {eM} heM ↦ ?_⟩
-  set K : ℝ := (base_smooth hG).choose
-  have hpos : 0 < 3 * |K| + 1 := by positivity
-  have hs : 0 < min (1 / 32) (t / (3 * |K| + 1)) := by positivity
-  obtain ⟨α, hα, h⟩ := H hβd hs heM
-  refine ⟨_, ⟨hs, min_le_left _ _⟩, ?_, α, hα, fun hCL hCe _ ℓ _ _ _ hi _ hW _ hU β' hβ ↦
+  obtain ⟨s, hs, hst⟩ := exists_base_smooth_le hG ht
+  obtain ⟨α, hα, h⟩ := H hβd hs.1 heM
+  exact ⟨s, hs, hst, α, hα, fun hCL hCe _ ℓ _ _ _ hi _ hW _ hU β' hβ ↦
     h hCL hCe ℓ hi hW hU 1 β' hβ⟩
-  have h₁ := (le_div_iff₀ hpos).1 (min_le_right (1 / 32) (t / (3 * |K| + 1)))
-  nlinarith [le_abs_self K]
 
 /-- **The pair of a regular field on the cube of a cell** (Core `prop:lower-scale-chain`, case (a)):
 for a block size which is not too small and every `t > 0` there is an `α > 0` such that an argument
