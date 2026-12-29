@@ -31,8 +31,9 @@ given numbers of the run it is a hypothesis, and at the settings of the construc
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_hasBodyCentreTerms`: at given numbers of the run.
-* `ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns`: at the settings of the construction,
-  where `a_⋆` is chosen after `M`.
+* `ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le`: at the settings of the
+  construction, where `a_⋆` is chosen after `M`, with given bounds of the constants of the chain;
+  `ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns` without a bound of the factor `A`.
 
 ## Implementation notes
 
@@ -413,8 +414,67 @@ there are the runs with the centres of a component
 
 So the conditions `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` of `lem:box-gauge` are met by the
 choice of the constants.  The constant `c₀` of the chain and the rate of `lem:old-tests` are below
-any given positive bounds `cMax` and `δ₀`, and the block size `M_c` is beyond any given bound `f₀`,
-so that other results on these numbers can be used with them. -/
+any given positive bounds `cMax` and `δ₀`, the factor `A` of the chain is at least `(1 + B₆)A_min`
+for any given `A_min`, and the block size `M_c` is beyond any given bound `f₀`, so that other
+results on these numbers can be used with them. -/
+theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
+    ∃ BΛ : ℝ → ℝ → ℝ, (∀ r, G.IsLogRadius r → ∀ β, 0 ≤ BΛ r β) ∧
+    ∀ {aᵥ : ℝ → ℝ}, (∀ r, G.IsLogRadius r → 0 < aᵥ r) →
+    ∀ {cMax : ℝ → ℝ}, (∀ r, G.IsLogRadius r → 0 < cMax r) → ∀ (Amin : ℝ → ℝ)
+      (f₀ : (Σ r, MinimiserConstants G r L) → ℕ) {δ₀ : (Σ r, MinimiserConstants G r L) → ℝ},
+    (∀ σ, 0 < δ₀ σ) → ∀ᶠ P in wlRegime G L, ∃ (eMc eM₂ : ℕ) (Q : StepConstants)
+      (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
+      (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₂₄ C₀ C₁ : ℝ),
+      (1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
+      P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
+      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
+      (∃ CR : ℝ, 0 ≤ CR ∧
+        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r)) ∧
+      ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
+        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
+  by_cases hL : 5 ≤ L
+  swap
+  · exact ⟨0, fun _ _ _ ↦ le_rfl, fun _ _ _ _ _ _ _ ↦ .of_forall fun P ↦
+      absurd ((by norm_num : 5 ≤ 28).trans P.twentyEight_le_L) hL⟩
+  choose! m₀ c₀ A cΛ BΛ hc₀ hA hcΛ hBΛ Hterms using fun r (hr : G.IsLogRadius r) ↦
+    ParameterConstants.TubeSetting.exists_hasBodyCentreTerms (G := G) hr hL
+  refine ⟨BΛ, hBΛ, fun {aᵥ} haᵥ {cMax} hcMax Amin f₀ {δ₀} hδ₀ ↦ ?_⟩
+  filter_upwards [eventually_exists_hasWilsonTailRuns G hsimple L
+      (c₀ := fun r ↦ min (c₀ r) (cMax r)) (fun r hr ↦ lt_min (hc₀ r hr) (hcMax r hr))
+      (A₀ := fun r Kd ↦ (1 + Kd.B₆) * max (A r) (Amin r)) (fun r hr Kd ↦
+        mul_pos (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (le_max_of_le_left (hA r hr))))
+        f₀ hδ₀,
+    eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ,
+    eventually_exists_isLocalReferenceConstants G L]
+    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc,
+      ha, H⟩ Hnum Href
+  have H' {cR CR : ℝ} (hR : P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) :
+      b.HasBodyCentreRuns P.e eM₂ Q Kd Kc (min (c₀ P.r) (cMax P.r))
+        ((1 + Kd.B₆) * max (A P.r) (Amin P.r)) c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
+    -- `a_⋆` is small after `M` and `c_R`
+    obtain ⟨a₂, ha₂, Hnum⟩ := Hnum C₀ hR.pos
+    refine ⟨min aCirc a₂, lt_min ha ha₂, PreCouplingConstants.ExistsChoice.mono H
+      fun C hm _ H aStar ha₀ ha' ↦ ⟨H aStar ha₀ (ha'.trans (min_le_left _ _)), ?_⟩⟩
+    filter_upwards [Hnum C hm (eMc := eMc) (O := Q.O) ha₀ (ha'.trans (min_le_right _ _))]
+      with γ Hγ hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hnum hop hch hthird hreg
+    have hS := Hγ hγ S 𝔇 hnum hop
+    refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ (hch.mono (min_le_left _ _)
+      (mul_nonneg (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA _ P.isLogRadius)).le)
+        (mul_le_mul_of_nonneg_left (le_max_left _ _) (by linarith [Kd.B₆_nonneg])))
+        hS ?_ hreg hthird
+    · exact hnum.transport (p := fun _ _ K _ _ ↦ 2 * K.B₃ ≤ C₀) (hr := P.isLogRadius) hC₀
+    · exact hnum.transport (p := fun _ _ K eMc _ ↦ K.IsLocalReferenceConstants _ eMc cR CR)
+        (hr := P.isLogRadius) hR
+  obtain ⟨cR, CR, hR⟩ := Href eMc hQ.L_mul_R₂_add_one_mul_M₁_le
+  exact ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r),
+    (1 + Kd.B₆) * max (A P.r) (Amin P.r), c, a, C₂₄, C₀, C₁,
+    mul_le_mul_of_nonneg_left (le_max_right _ _) (by linarith [Kd.B₆_nonneg]), min_le_right _ _,
+    hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, ⟨CR, hR.nonneg, H' hR⟩, H'⟩
+
+/-- **All the choices of the constants for the centres of a component can be made together**:
+`ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le` without a lower bound of the factor
+`A` of the chain. -/
 theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
     ∃ BΛ : ℝ → ℝ → ℝ, (∀ r, G.IsLogRadius r → ∀ β, 0 ≤ BΛ r β) ∧
@@ -430,40 +490,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
       (∃ CR : ℝ, 0 ≤ CR ∧
         b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r)) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
-        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
-  by_cases hL : 5 ≤ L
-  swap
-  · exact ⟨0, fun _ _ _ ↦ le_rfl, fun _ _ _ _ _ _ ↦ .of_forall fun P ↦
-      absurd ((by norm_num : 5 ≤ 28).trans P.twentyEight_le_L) hL⟩
-  choose! m₀ c₀ A cΛ BΛ hc₀ hA hcΛ hBΛ Hterms using fun r (hr : G.IsLogRadius r) ↦
-    ParameterConstants.TubeSetting.exists_hasBodyCentreTerms (G := G) hr hL
-  refine ⟨BΛ, hBΛ, fun {aᵥ} haᵥ {cMax} hcMax f₀ {δ₀} hδ₀ ↦ ?_⟩
-  filter_upwards [eventually_exists_hasWilsonTailRuns G hsimple L
-      (c₀ := fun r ↦ min (c₀ r) (cMax r)) (fun r hr ↦ lt_min (hc₀ r hr) (hcMax r hr))
-      (A₀ := fun r Kd ↦ (1 + Kd.B₆) * A r) (fun r hr Kd ↦
-        mul_pos (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA r hr))) f₀ hδ₀,
-    eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ,
-    eventually_exists_isLocalReferenceConstants G L]
-    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc,
-      ha, H⟩ Hnum Href
-  have H' {cR CR : ℝ} (hR : P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) :
-      b.HasBodyCentreRuns P.e eM₂ Q Kd Kc (min (c₀ P.r) (cMax P.r)) ((1 + Kd.B₆) * A P.r) c a C₂₄
-        C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
-    -- `a_⋆` is small after `M` and `c_R`
-    obtain ⟨a₂, ha₂, Hnum⟩ := Hnum C₀ hR.pos
-    refine ⟨min aCirc a₂, lt_min ha ha₂, PreCouplingConstants.ExistsChoice.mono H
-      fun C hm _ H aStar ha₀ ha' ↦ ⟨H aStar ha₀ (ha'.trans (min_le_left _ _)), ?_⟩⟩
-    filter_upwards [Hnum C hm (eMc := eMc) (O := Q.O) ha₀ (ha'.trans (min_le_right _ _))]
-      with γ Hγ hγ S 𝔇 M₀ B₃ Cϑ Cp Cα hnum hop hch hthird hreg
-    have hS := Hγ hγ S 𝔇 hnum hop
-    refine Hterms P.r P.isLogRadius hnum.r_eq hCd ?_ hC₁ (hch.mono (min_le_left _ _)
-      (mul_nonneg (by linarith [Kd.B₆_nonneg]) (one_pos.trans_le (hA _ P.isLogRadius)).le) le_rfl)
-        hS ?_ hreg hthird
-    · exact hnum.transport (p := fun _ _ K _ _ ↦ 2 * K.B₃ ≤ C₀) (hr := P.isLogRadius) hC₀
-    · exact hnum.transport (p := fun _ _ K eMc _ ↦ K.IsLocalReferenceConstants _ eMc cR CR)
-        (hr := P.isLogRadius) hR
-  obtain ⟨cR, CR, hR⟩ := Href eMc hQ.L_mul_R₂_add_one_mul_M₁_le
-  exact ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r), (1 + Kd.B₆) * A P.r, c, a, C₂₄, C₀, C₁,
-    min_le_right _ _, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, ⟨CR, hR.nonneg, H' hR⟩, H'⟩
+        b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) :=
+  let ⟨BΛ, hBΛ, H⟩ := exists_eventually_hasBodyCentreRuns_of_le G hsimple L
+  ⟨BΛ, hBΛ, fun haᵥ _ hcMax f₀ _ hδ₀ ↦ (H haᵥ hcMax 0 f₀ hδ₀).mono
+    fun _ ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _, h⟩ ↦
+      ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, h⟩⟩
 
 end CoreLean.WilsonLoop

@@ -1166,6 +1166,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_third_boundary_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage.{0}
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
+  -- Core lem:third-exists, sec:constants, the constants of the runs with these centres together.
+  have _ := @MinimiserConstants.BoxConstants.HasWilsonTailRuns.eventually_exists_isCentreRun
+  have _ := @ZeroCouplingSetting.exists_eventually_hasChainCentreRuns
   trivial
 
 end CoreLean.WilsonLoop
