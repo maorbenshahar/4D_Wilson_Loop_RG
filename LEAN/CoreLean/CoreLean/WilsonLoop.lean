@@ -2790,6 +2790,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
 public import CoreLean.WilsonLoop.Core.ThroughAssemblyBoundary
 public import CoreLean.WilsonLoop.Core.ThroughAssemblyFactors
+public import CoreLean.WilsonLoop.Core.ThroughAssemblyFrame
 public import CoreLean.WilsonLoop.Core.ThroughAssemblyProduct
 public import CoreLean.WilsonLoop.Core.ThroughAssemblySteps
 public import CoreLean.WilsonLoop.Core.ThroughConditions
