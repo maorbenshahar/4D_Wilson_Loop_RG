@@ -785,6 +785,31 @@ theorem chainAttachments : True := by
   -- prop:component-integral-complex(i)–(iii) and the inputs to lem:lumped-oscillation(1),(2).
   have _ := @AdmissibleConstants.eventually_componentIntegralComplex
   have _ := @Label.ComponentEvaluation.HasComplexBounds.hasLumpedBounds
+  -- Core lem:stage-frame (c). The two rows in one chart, on both boundary strips.
+  have _ := @HasSupportMovedMinimiser.exists_isStageFramePair
+  have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move
+  have _ := @stageFrame_relative_gauge
+  have _ := @unitNorm_stageFrame_relative_le
+  -- Core lem:stage-frame (d). Three kinds of cells and the continued base family.
+  have _ := @LocalisedSetting.isStageLinkData_of_cells
+  have _ := @LocalisedSetting.StageLinkInputs.isChainLinkFamily
+  have _ := @LocalisedSetting.stageLinkRadius_pos
+  have _ := @LocalisedSetting.AreLinkMaps.exists_stageFrameState
+  have _ := @LocalisedSetting.IsStageFrameState.holder_le
+  have _ := @LocalisedSetting.IsStageFrameState.continuation
+  -- Core lem:stage-frame (i), induction from the box and the affine recurrence.
+  have _ := @Label.AreSmallOld.exists_stageFrameRun
+  have _ := @Label.AreSmallOld.IsStageFrameRun.step
+  have _ := @Label.AreSmallOld.IsStageFrameRun.uniform_base
+  -- Core lem:stage-frame (ii), from the individual links to the frame product.
+  have _ := @Label.AreSmallOld.IsStageFrameRun.continuation
+  have _ := @Label.AreSmallOld.IsStageFrameRun.product_le
+  have _ := @Label.AreSmallOld.IsStageFrameRun.product_config
+  have _ := @Label.AreSmallOld.IsStageFrameRun.isStageFrameBounds
+  -- Core lem:stage-frame, the two kinds of new rows and the initial state at N.
+  have _ := @stageFrame_boundary_average
+  have _ := @stageFrame_hole_average
+  have _ := @Label.AreSmallOld.exists_lastStageState
   trivial
 
 end CoreLean.WilsonLoop
