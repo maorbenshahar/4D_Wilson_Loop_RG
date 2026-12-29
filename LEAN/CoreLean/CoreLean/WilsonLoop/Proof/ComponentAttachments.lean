@@ -894,6 +894,10 @@ theorem componentAttachments : True := by
   have _ := @hasRealPoints_ball_lieC.{0}
   have _ := @IsOpen.hasRealPoints_self.{0}
   have _ := @LocalisedSetting.IsCollarFlowMap.exists_isLinkFamily
+  -- lem:frame-base(ii), (iii) with the condition of the Core on the numbers of the data.
+  have _ := @MinimiserConstants.eventually_isFrameNumbers
+  have _ := @LocalisedSetting.exists_isFrameBase
+  have _ := @LocalisedSetting.IsFrameBase.norm_gauge_sub_one_le_of_unitNorm_le.{0}
   trivial
 
 end CoreLean.WilsonLoop
