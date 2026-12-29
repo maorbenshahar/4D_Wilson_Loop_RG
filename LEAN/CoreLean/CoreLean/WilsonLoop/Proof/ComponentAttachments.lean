@@ -1063,6 +1063,9 @@ theorem componentAttachments : True := by
   -- lem:base-smooth: the bounds of a move from eq:background-bounds, and in a larger unit.
   have _ := @BaseSmooth.move_of_hasFormBounds
   have _ := @BaseSmooth.Move.mul_unit
+  -- prop:lower-scale-chain, case (a): the readings at the minimiser roots and at those of the runs.
+  have _ := @exists_baseRead_minimiserRoot_zero.{0}
+  have _ := @exists_eventually_baseRead_minimiserRoot_tubeRadii.{0}
   trivial
 
 end CoreLean.WilsonLoop
