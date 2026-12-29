@@ -762,6 +762,9 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (d),(ii), the centre and the field of the run.
   have _ := @Label.AreSmallOld.IsAddedStageEnd.group_of_centre
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_shared_run
+  -- Core lem:stage-frame (c), the second link and the surface at step N.
+  have _ := @Label.AreSmallOld.stageHoleFrame_second
+  have _ := @Label.AreSmallOld.exists_ready_last_holeFrame
   trivial
 
 end CoreLean.WilsonLoop
