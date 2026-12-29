@@ -167,7 +167,6 @@ theorem exists_lowerCubeBound_of_pairs (hsimple : G.IsSimple) {L : ℕ} (hL : 49
         Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ overPairs (derivedOver j hj) X) →
       ∀ {n : ℕ} (D : DensityCouplings N P.toCubeSystem),
         D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derivedOver relicFamilies) n →
-        (∀ j (hj : j + 1 ≤ P.k), j + 1 < n → c.IsCovariantFamily hj (D.E (j + 1) hj)) →
       ∀ {ℓr : ℝ}, 32 * (P.M : ℝ) * P.L ^ P.k ≤ ℓr → ℓr ≤ P.size →
         D.HasReferenceCoefficients c K.refCoeff ℓr n →
         (∀ j, 1 ≤ j → j < n → |D.βc j| ≤ Cβc * c.Ec j) →
@@ -193,10 +192,10 @@ theorem exists_lowerCubeBound_of_pairs (hsimple : G.IsSimple) {L : ℕ} (hL : 49
   refine ⟨cD, hcD, fun β' hβ' ↦ ?_⟩
   obtain ⟨Clow, hClow, h⟩ := H β' hβ'
   refine ⟨Clow, hClow, ?_⟩
-  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD hcov
+  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD
     ℓr hr hrT hDβ hβc Pe T ℓ hs hφ B α hG 𝒜 R 𝓚 hCJ hρ h₀ h₁ hP t ht hMt hread I A hA Δ hΔ
   obtain ⟨hb, hsum⟩ := h ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv
-    D hD hcov hr hrT hDβ hβc T ℓ hs hφ Δ α hG 𝒜 R 𝓚 hCJ hρ h₀ h₁ hP t ht hMt (hread Δ hΔ)
+    D hD hr hrT hDβ hβc T ℓ hs hφ Δ α hG 𝒜 R 𝓚 hCJ hρ h₀ h₁ hP t ht hMt (hread Δ hΔ)
   have hnn (k) : 0 ≤ T.termSup D ℓ α hG 𝒜 k := Real.iSup_nonneg fun _ ↦ norm_nonneg _
   refine le_trans ?_ ((Label.sum_lowerCubeTerms_le (ℓ := ℓ) Δ _ hnn).trans hsum)
   refine le_trans ?_ (sum_le_sum_of_subset_of_nonneg

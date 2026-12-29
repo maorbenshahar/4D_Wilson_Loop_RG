@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.RegularCellCovariance
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 public import CoreLean.WilsonLoop.Proof.RegularHistoryActions
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
@@ -32,8 +33,9 @@ of a construction of [WL], from the property that they are densities
 ## Main statements
 
 * `exists_eventually_hasLocalRegularValues` combines the boundary and first-layer
-  estimates with `exists_nearCellBound`. The two open inputs along the histories are
-  `exists_eventually_isSmoothPair_cellCube` and `exists_eventually_stepFunctional_invariant`.
+  estimates with `exists_nearCellBound`. The covariance of the first family is that of a density
+  (`RegularFamily.SumCovariant.isCovariantFamily`), and the gauges of the cells in the later layers
+  are those of `exists_eventually_isSmoothPair_cellCube`.
 
 * `exists_eventually_hasRegularValues`: **Core `eq:theorem-two`** for the constructions with given
   constants, with a number `E₁(β')` uniform in the torus. Reduced to the local estimates
@@ -164,8 +166,7 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
                     (w.runFamily.runData S).c D (B β') β') := by
   have := hsimple.neZero
   refine ((exists_eventually_abs_β_le G L).and
-    ((exists_eventually_isSmoothPair_cellCube G L).and
-      (exists_eventually_stepFunctional_invariant G hsimple L))).mono ?_
+    (exists_eventually_isSmoothPair_cellCube G L)).mono ?_
   intro P T C eMc O Hc K hc h P₀ hP₀ βd Br hd
   obtain ⟨Cβ, _, hcoeff⟩ := h.1 P₀ hP₀ βd Br hd
   have hκ : polarisationKappa ≤ K.κ := by
@@ -174,13 +175,12 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
     linarith [Real.log_two_lt_d9]
   obtain ⟨t, ht, B, hB, hnear⟩ := exists_nearCellBound hsimple P.fortyNine_le_L hP₀ hd Br
     eMc P.e K hκ
-  have hgauge := h.2.1 P₀ hP₀ βd Br hd t ht
-  have hinv := h.2.2 P₀ hP₀ βd Br hd
+  have hgauge := h.2 P₀ hP₀ βd Br hd t ht
   let A := Cβ * K.terms.E₀
   let R (β' : ℝ) := max (24 * A) (max (48 * A * (L : ℝ) ^ 5) (B β'))
   refine ⟨R, fun β' ↦ (hB β').trans ((le_max_right _ _).trans (le_max_right _ _)),
     ((hcoeff.and (P.eventually_hasUnitPlaquetteBound T C eMc O Hc _)).and
-      (hgauge.and hinv)).mono ?_⟩
+      hgauge).mono ?_⟩
   intro w hw h S hS Pp d r hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
   have hDβ := h.1.1 S Pp d r hp β₁ βc x D hD
   have hu := h.1.2 S (β₁ + βc) x n hn _ ⟨i, rfl⟩ y hy hχ
@@ -195,18 +195,21 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
       ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)) (by positivity)
   intro hi
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj₁)
-  have hpair := h.2.1 S hS Pp d r hp β₁ βc x hx D hD n hn _ ⟨i, rfl⟩ y hy hχ
+  have hpair := h.2 S hS Pp d r hp β₁ βc x hx D hD n hn _ ⟨i, rfl⟩ y hy hχ
     _ hj hj₁ hjn b hb hi β' hβ
-  have hcov := (hD.isStepFamilies j hj).isCovariantFamily
-    (h.2.2 S hS Pp d r hp β₁ βc x hx D hD j hj)
   have hreg := (hD.isDensity n hn).regular _ hj hj₁ hjn
-  unfold DensitySpaces.regularPairs at hreg
-  rw [(hw S).ᾱ₀_eq, (hw S).ᾱ₁_eq, (hw S).E₀_eq, (hw S).κ_eq] at hreg
+  have hsum := (hD.isDensity n hn).regular_sum _ hj hj₁ hjn
+  unfold DensitySpaces.regularPairs at hreg hsum
+  rw [(hw S).ᾱ₀_eq, (hw S).ᾱ₁_eq] at hreg hsum
+  rw [(hw S).E₀_eq, (hw S).κ_eq] at hreg
+  have horbit := w.isWLConstruction.isWLRun.toIsSettingRun.isMinimalOrbit S
+  have hcov := hsum.isCovariantFamily hP₀ hp.sameNumbers (hp.βd_eq ▸ hd)
+    (le_trans (by norm_num) P.fortyNine_le_L) horbit K.terms.ᾱ₀_pos K.terms.ᾱ₁_pos hreg
   have href := hD.hasReferenceCoefficients.β_le j hj hj
   rw [(hw S).E₀_eq] at href
   have hmem := (((hD.isDensity n hn).term i).backgroundIn y hy hχ).regular ⟨j, hjn⟩
   obtain ⟨u, heval, hsum⟩ := hnear β' hβ S hS w.isWLConstruction.e_eq.symm _
-    (w.isWLConstruction.isWLRun.toIsSettingRun.isMinimalOrbit S) Pp hp hj _ hreg hcov href
+    horbit Pp hp hj _ hreg hcov href
     _ _ (fun X hX hΛ ↦ by
       rw [← (hw S).ᾱ₀_eq, ← (hw S).ᾱ₁_eq]
       exact (hmem X hX hΛ _ (by simp)).1) b hi hpair
@@ -236,13 +239,11 @@ coefficient of the family with the reference length `ℓ_r`).  The remainder is
 The large domains are exponentially small in `L^{i−j}`.
 
 *What it uses of the hypotheses.*  Of the property that the densities are densities: that the first
-family is one of regular terms, its coefficients, and that the backgrounds are minimal; the
-regularity of the data comes from the run (`WLConstruction.hasPlaquetteHistories`).  The step
-`lem:cell-energy` needs also the covariance of the sum of the family under the isometries of
-`T^{(j)}` (`def:regular-terms`(iv)), which `IsRegular` does not contain (ledger #85).  At the
-minimal configurations of the torus it is to come from `Density.IsStepFamilies.torusTotal_eq` and
-the covariance of the step functional, which is proved for the functionals of order zero
-(`levelFunction_comp_latticeSymm`) and not yet for `torusLevelFunctional`. -/
+family is one of regular terms, that its sum is invariant under the isometries which map `T^{(j)}`
+onto itself at the minimal configurations for small data (`def:regular-terms`(iv),
+`Density.IsDensity.regular_sum`; `lem:cell-energy` needs it), its coefficients, and that the
+backgrounds are minimal; the regularity of the data comes from the run
+(`WLConstruction.hasPlaquetteHistories`). -/
 theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
