@@ -1770,6 +1770,11 @@ public import CoreLean.WilsonLoop.Core.MembershipChainCubes
 public import CoreLean.WilsonLoop.Core.MembershipChainExterior
 public import CoreLean.WilsonLoop.Core.MembershipChainFactors
 public import CoreLean.WilsonLoop.Core.MembershipChainRegions
+public import CoreLean.WilsonLoop.Core.MembershipMoves
+public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
+public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
+public import CoreLean.WilsonLoop.Core.MembershipMovesRoom
+public import CoreLean.WilsonLoop.Core.MembershipMovesUniform
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
 public import CoreLean.WilsonLoop.Core.MinimalOrbit
@@ -2693,6 +2698,8 @@ public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
 public import CoreLean.WilsonLoop.Core.ThroughConditions
 public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
+public import CoreLean.WilsonLoop.Core.ThroughLayers
+public import CoreLean.WilsonLoop.Core.ThroughLayersRegular
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
