@@ -1103,6 +1103,7 @@ public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerSumCube
 public import CoreLean.WilsonLoop.Core.FinerTerm
+public import CoreLean.WilsonLoop.Core.FirstConfigBeforeSecond
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstLayerAction
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair

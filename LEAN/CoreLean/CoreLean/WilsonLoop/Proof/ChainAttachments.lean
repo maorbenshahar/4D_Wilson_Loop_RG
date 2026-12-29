@@ -1362,6 +1362,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
   -- Core prop:membership-moves, the sources of the moves from the first two boundary fields.
   have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
+  -- Core prop:first-configuration, before the second field is formed.
+  have _ := @Label.AreSmallOld.IsFirstOutputMap.isFirstOutput_of_scale.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop

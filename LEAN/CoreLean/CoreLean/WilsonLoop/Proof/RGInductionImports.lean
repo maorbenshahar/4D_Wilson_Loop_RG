@@ -262,6 +262,7 @@ public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
 public import CoreLean.WilsonLoop.Core.LinkRepairPair
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
+public import CoreLean.WilsonLoop.Core.FirstConfigBeforeSecond
 public import CoreLean.WilsonLoop.Core.MembershipMovesFields
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
