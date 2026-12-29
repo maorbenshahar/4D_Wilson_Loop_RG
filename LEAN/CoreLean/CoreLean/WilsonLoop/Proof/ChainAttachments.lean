@@ -33,6 +33,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
+public import CoreLean.WilsonLoop.Proof.LeftBehindKindsRadius
 
 /-!
 # Results on the links of the chain and on the third pair which wait for a later step
@@ -857,6 +858,8 @@ theorem chainAttachments : True := by
   -- Core cor:left-behind-pairs, the pieces of (K1), (K2) and (K4) from one structure each.
   have _ := @Label.LeftBehindEntries.HasPieceReadings.pieces_leftBehindValues.{0, 0, 0}
   have _ := @Label.LeftBehindEntries.HasActionReadings.pieces_wilsonTerm.{0, 0, 0}
+  -- Core cor:left-behind-pairs, the radii of the boundary fields are small.
+  have _ := @RunData.IsConstructionSetting.eventually_fieldRadius_le
   trivial
 
 end CoreLean.WilsonLoop
