@@ -26,6 +26,9 @@ public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BondLiftCurrentSize
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryLayerCutoff
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
 public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
@@ -256,8 +259,10 @@ public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
+public import CoreLean.WilsonLoop.Core.LinkRepairPair
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
+public import CoreLean.WilsonLoop.Core.MembershipMovesFields
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFrame

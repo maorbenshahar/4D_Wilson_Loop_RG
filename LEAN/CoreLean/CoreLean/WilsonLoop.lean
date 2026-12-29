@@ -274,8 +274,10 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPair
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairThird
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
@@ -1769,6 +1771,7 @@ public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
 public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
+public import CoreLean.WilsonLoop.Core.LinkRepairPair
 public import CoreLean.WilsonLoop.Core.LinkRepairThird
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction
@@ -1885,6 +1888,7 @@ public import CoreLean.WilsonLoop.Core.MembershipFreeStep
 public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
+public import CoreLean.WilsonLoop.Core.MembershipMovesFields
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom

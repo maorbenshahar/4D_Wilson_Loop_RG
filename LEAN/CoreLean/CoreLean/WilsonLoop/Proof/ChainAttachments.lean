@@ -1349,6 +1349,19 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_deleted
   -- Core lem:stage-frame (ii), the component modulus for prop:third-configuration.
   have _ := @Label.AreSmallOld.ThirdFormModuli.of_stageFrameProduct
+  -- Core prop:membership-moves, the pair over a base for the chain, with V₀[𝐔] in all components.
+  have _ := @Label.AreSmallOld.IsChainBase.exists_isMovePair.{0}
+  have _ := @Label.AreSmallOld.boxField_pairArguments
+  -- Core prop:boundary-fields, the numbers at the radii of the constructions.
+  have _ := @BoundaryFieldNumbers.HasScales.exists_isMoveScale
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_isMoveScale
+  -- Core lem:base-current (ii), the forms of the current of the base on the domain of a link.
+  have _ := @IsConstructionPair.exists_forms
+  -- Core prop:boundary-fields, the second field at any first configuration.
+  have _ := @MinimiserConstants.exists_second_boundary_at
+  have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
+  -- Core prop:membership-moves, the sources of the moves from the first two boundary fields.
+  have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop
