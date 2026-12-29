@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
+public import CoreLean.WilsonLoop.Core.ThirdCentreContinuation
 public import CoreLean.WilsonLoop.Core.WilsonTailCentreExists
 
 /-!
@@ -82,62 +82,6 @@ theorem AreSmallOld.exists_forall_isLabelCentreAt {𝒳 : Finset (Finset (C.pi n
   constructor <;> simp only [dite_eq_left hX]
   exacts [hdata, hcoord, hreg]
 
-namespace RChoice
-
-variable {ρ : ℓ.RChoice} {hρ : ρ.TreatsSmallOld P.toOperationParams}
-  {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-
-/-- **The chain of the new background is a centre of the third link on `Y₁`** (Core,
-`lem:third-exists`, `def:chain-pair`(i), (v), `prop:chain-real`), for all treated components
-`X ⊆ Y₁` at once.  Let `Z` be the chain formed at a continuation `U` of the new background, and `𝒵`
-centres of the data of the label in these components at `M^n(U)`, for the fields of the term there.
-Let the centres of the boxes in `z` and `𝒵` have the same outer field, which is the field of the
-averages of `U`.  If the regular data of the third link of `Z` are regular with `ε_⋆`, then `Z` is a
-centre of the third link: the data of the label in every component are those at its centre in
-`𝒵`. -/
-theorem IsNewBackgroundChainCentre.isThirdCentreAt {Va W₀ V₀ : Data G C.toScales}
-    {VΛ Vn : GField G (C.cellNum n)} {U : GField G C.size} {Y₂ Y₃ : Finset (Site C.size)}
-    {ZX : ∀ X, ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG} {Z : ℓ.ChainCentre G}
-    (H : ρ.IsNewBackgroundChainCentre 𝔫 hL hρ Kd εs Va W₀ V₀ V₀ VΛ Vn U R
-      (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y₁ Y₂ Y₃ ZX Z)
-    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-    (hf : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-      f X = (hρ X (mem_componentsIn.1 hX).1).newBackgroundFields hL 𝔫 (R X)
-        (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) V₀ U)
-    {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-    (H' : ∀ X (hX : X ∈ ℓ.componentsIn ρ.treated Y₁),
-      hρ.IsLabelCentreAt hL 𝔫 R (mem_componentsIn.1 hX).1 𝒵 f K Kd c₉ B₈ ε
-        (Data.averages 𝔫.cubeTest.hr U n))
-    (hz : ∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
-      ℓ.AreBoxCentres P X 𝔫 (R X) (c₉ * (C.M : ℝ)⁻¹ ^ 10) (z X) (𝒵.box X))
-    (hV : ∀ X ∈ ℓ.componentsIn ρ.treated Y₁,
-      ∀ b ∈ C.outerBonds n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)
-        (ℓ.treatedBox P.toOperationParams X),
-          Data.averages 𝔫.cubeTest.hr U n b.1 b.2 = (z X).outer b.1 b.2 ∧
-            C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2)
-    (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-      (Y₁ ∩ ℓ.supportPlus)
-        (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data εs) :
-    hρ.IsThirdCentreAt hL 𝔫 R Y₁ 𝒵 f K Kd c₉ B₈ ε εs U Z where
-  base_eq := H.base_eq
-  label := H'
-  labelData_eq X hX := by
-    obtain ⟨hdata, hcoord⟩ := (H.isLabelDataCentre X hX).data_eq_and_coord_eq
-      (mem_componentsIn.1 hX).1 (hf X hX) (H' X hX) (hz X hX) (fun b hb ↦ (hV X hX b hb).1)
-      fun b hb ↦ (hV X hX b hb).2
-    rw [H.hasLabelData X hX, hdata, hcoord]
-  oldField_eq X hX i hi _ b _ := by
-    rw [H.oldField_eq, hf X hX]
-    rfl
-  isRegularData := hreg
-  isCentreAt :=
-    { data_eq := rfl
-      restrict_field := (congrArg _ H.field₁_eq).trans (SupportField.restrict_extend _ _)
-      radius_eq := H.radius_eq
-      bound_eq := H.bound_eq }
-
-end RChoice
-
 end Label
 
 open Label Label.RChoice in
@@ -154,7 +98,9 @@ no end in the box are the averages of `U`, and let the plaquettes of the average
 the hypotheses of the first two configurations on the reference field hold on `Y₃` and `Y₂`.  Then
 there is a centre `𝒵` of the data of the label and of the boxes, formed with `ε`, in every component
 at the averages of `U` for the boxes, with which the condition of `lem:third-exists` on the centre
-holds (`Label.AreSmallOld.IsChainCentreAt`). -/
+holds (`Label.AreSmallOld.IsChainCentreAt`) after continuing the third link by its layer-zero
+data. On the domains of the term `IsNewBackgroundChainCentre.withThirdData_eq` identifies this
+centre with `Z`. -/
 def MinimiserConstants.IsChainCentreConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ)
     (c₉ B₈ δ a c₁₀' cX : ℝ) : Prop :=
@@ -200,7 +146,8 @@ def MinimiserConstants.IsChainCentreConstants {r : ℝ} {L : ℕ} (K : Minimiser
     ∃ 𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG, 𝒵.chain = Z ∧
       (∀ X, 𝒵.box X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε
         (Data.averages 𝔫.cubeTest.hr U n)) ∧
-      hρ.IsChainCentreAt hL 𝔫 R Y₁ Y₂ Y₃ 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr₂ U Z
+      hρ.IsChainCentreAt hL 𝔫 R Y₁ Y₂ Y₃ 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr₂ U
+        (Z.withThirdData P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁)
 
 open Label Label.RChoice in
 /-- **The centres of the chain exist on its domains at the new background** (Core,
@@ -257,6 +204,8 @@ theorem HasSupportMovedMinimiser.exists_isChainCentreConstants {r : ℝ} {L : �
       Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2 := by
     rw [HZ.base_eq]
     exact (hV₁ X hX b hb).1
+  have hfirst := h₁.of_forall_areBoxCentres (fun X hX _ ↦ hz X hX) fun X hX _ ↦ hV₂ X hX
+  have hsecond := h₂.of_forall_areBoxCentres (fun X hX _ ↦ hz X hX) fun X hX _ ↦ hV₂ X hX
   exact ⟨𝒵, hchain, hbox,
     { isThirdCentreAt := HZ.isThirdCentreAt (fun X hX ↦ (hf X hX).1) Hlabel
         (fun X hX ↦ hz X (mem_componentsIn.1 hX).1) (fun X hX ↦ hV₁ X (mem_componentsIn.1 hX).1)
@@ -264,8 +213,8 @@ theorem HasSupportMovedMinimiser.exists_isChainCentreConstants {r : ℝ} {L : �
       star_le := hεs
       t_le := ht
       tΛ_nonneg := htΛ
-      isFirstCentre := h₁.of_forall_areBoxCentres (fun X hX _ ↦ hz X hX) fun X hX _ ↦ hV₂ X hX
-      isSecondCentre := h₂.of_forall_areBoxCentres (fun X hX _ ↦ hz X hX) fun X hX _ ↦ hV₂ X hX
-      hasSmallNumbers := hsmall }⟩
+      isFirstCentre := { hfirst with }
+      isSecondCentre := { hsecond with }
+      hasSmallNumbers := { hsmall with toHasSmallPolydisc := { hsmall.toHasSmallPolydisc with } } }⟩
 
 end CoreLean.WilsonLoop

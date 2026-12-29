@@ -3504,6 +3504,7 @@ public import CoreLean.WilsonLoop.Core.TermsOnLink
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestedCube
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
+public import CoreLean.WilsonLoop.Core.ThirdCentreContinuation
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualData

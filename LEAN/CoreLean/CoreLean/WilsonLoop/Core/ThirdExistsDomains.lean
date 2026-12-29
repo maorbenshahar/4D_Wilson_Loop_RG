@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ThirdCentreContinuation
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
 
 /-!
@@ -54,38 +55,6 @@ namespace CoreLean.WilsonLoop
 open Label
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
-
-/-- **The conditions on the centre of the chain at the gauge field `U` of the base** (Core, the
-setting and the hypotheses of `lem:third-exists` at the reference field), on the domains `Y₁`, `Y₂`
-and `Y₃` of `def:chain-pair`: the centre of the third link is formed at `U` and at the real fields
-`f` of the components `X ⊆ Y₁` (`IsThirdCentreAt`), with the number `ε` and the constant `ε_⋆` of
-the regular data of `c₁`; and `U` satisfies the hypotheses of `prop:first-configuration` on `Y₃`
-with the constant `t ≤ ϑ₁` and those of `prop:second-configuration` on `Y₂` with the constants `t`
-and `t_Λ ≥ 0`, where the numbers of the centres are at most `aᵥ`. -/
-structure Label.AreSmallOld.IsChainCentreAt {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
-    {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
-    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
-    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (Y₁ : Finset (Site C.size))
-    (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx)
-    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
-    (K : MinimiserConstants G r L) (Kd : BackgroundFieldNumbers) (ν : FlowNumbers)
-    (c₉ B₈ ϑ₁ aᵥ ε εs t tΛ : ℝ) (Zr Zr₂ : MinimiserCentre G C.toScales) (U : GField G C.size)
-    (Z : ℓ.ChainCentre G) : Prop where
-  /-- The centre of the third link on `Y₁` is formed at `U` and at `f`. -/
-  isThirdCentreAt : h𝒳.IsThirdCentreAt hL 𝔫 R Y₁ 𝒵 f K Kd c₉ B₈ ε εs U Z
-  /-- The data of `c₁` are regular enough for `thm:background-field`. -/
-  star_le : Kd.Cd' * εs ≤ K.a₁v
-  /-- The constant of the reference field is small. -/
-  t_le : t ≤ ϑ₁
-  /-- The constant of the gauge of the box is not negative. -/
-  tΛ_nonneg : 0 ≤ tΛ
-  /-- The hypotheses of `prop:first-configuration`. -/
-  isFirstCentre : h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ 𝒵.box Zr Z t
-  /-- The hypotheses of `prop:second-configuration`. -/
-  isSecondCentre : h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ 𝒵.box Zr₂ Z t tΛ
-  /-- The numbers of the centres are small. -/
-  hasSmallNumbers : Z.HasSmallNumbers Zr ν.a₀v aᵥ
 
 /-- **The third configuration exists** (Core, `lem:third-exists`), for every domain `Y₁` of the
 chain, at complex pairs.  There are `c, a > 0` and `C_s ≥ 1`, which depend on `G`, `r_G` and `L`;

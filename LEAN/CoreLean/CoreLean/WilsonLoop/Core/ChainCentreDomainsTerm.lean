@@ -190,7 +190,7 @@ theorem exists_isChainCentreTerm [ConnectedSpace G.carrier] {r : ℝ} (hr : G.Is
     (mul_le_mul_of_nonneg_left hq (by linarith)).trans
       ((mul_le_mul_of_nonneg_right hA' hS).trans hAε)
   -- the chain, the data of its third link and the first two configurations
-  obtain ⟨ZX, Z, HZ, -⟩ := Hreal hCL h𝔫 hn ha haε haα hα₁ H hthird (hN.of_B₃_mul_a₁v_le hN₁) hCd
+  obtain ⟨ZX, Z, HZ, -⟩ := Hreal hCL h𝔫 hn ha haε haα hα₁ H hthird (hN.of_B₃_mul_a₁v_le hN₁)
     hstage hsm (hbound ((le_max_left _ _).trans (le_max_left _ _)) hA₁ le_rfl) hε hVn hY hYW hU
     (F := V) fun _ _ _ _ _ _ _ ↦ rfl
   have hlink := Hlink hCL h𝔫 hn ha haε haα hα₁ H hthird (hN.of_B₃_mul_a₁v_le hN₃) hCd hstage hsm
@@ -217,6 +217,7 @@ theorem exists_isChainCentreTerm [ConnectedSpace G.carrier] {r : ℝ} (hr : G.Is
       rw [hf X hX]
       exact hreal X (mem_componentsIn.1 hX).1⟩)
     hε hlink h₁ h₂ h₃ hαϑ (mul_nonneg (hBΛ _) (mul_nonneg (Nat.cast_nonneg _) hα))
+  rw [HZ.withThirdData_eq hY hYW] at h
   exact ⟨ZX, Z, 𝒵, hchain, fun X hX ↦ ⟨hreal X hX, hbox X⟩, HZ, h⟩
 
 end Label.RChoice
