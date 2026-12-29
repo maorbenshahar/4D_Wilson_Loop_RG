@@ -16,6 +16,8 @@ public import CoreLean.WilsonLoop.Proof.TermDataRuns
 
 ## Main statements
 
+* `ParameterConstants.ChainRunSetting.eventually_backgroundRoom`: the plaquettes of the backgrounds
+  are small against the radii of the tube.
 * `ParameterConstants.ChainRunSetting.eventually_hasExplicitConditions_background` gives
   (E1)–(E4) at half the smaller radii, for every term before and after the operation.
 * `ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background` gives kind (i)
@@ -193,7 +195,7 @@ private theorem threshold_pos (P : ZeroCouplingSetting G L) (m : ℕ) (hε : 0 <
 /-- **Room uniformly in the reference coupling** (Core `eq:background-room`). We reserve
 `α₀/(3f)` since `(θ/2)(1 - β) ≥ 1/3`. The divisor and all other constants are fixed before
 choosing the coupling. The third bound is for criticality also at the last order. -/
-private theorem eventually_backgroundRoom (C : PreCouplingConstants L)
+theorem eventually_backgroundRoom (C : PreCouplingConstants L)
     (hq : C.p₀ + C.cascadeExponent + 1 < C.q₀) (P : ZeroCouplingSetting G L)
     (B CJ : ℝ) (hf : 1 ≤ f) (hε : 0 < εStar) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ),

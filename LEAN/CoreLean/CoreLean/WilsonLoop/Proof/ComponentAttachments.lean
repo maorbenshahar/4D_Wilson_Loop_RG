@@ -1072,6 +1072,10 @@ theorem componentAttachments : True := by
   have _ := @exists_eventually_mem_lowerRegular_background_tubeRadii
   -- prop:lower-scale-chain, the interior terms: (E2) and the readings over the backgrounds.
   have _ := @ParameterConstants.ChainRunSetting.eventually_mem_lowerSecond_background.{0}
+  -- prop:lower-scale-chain, the second family: (E2) and the readings at the minimiser roots of the
+  -- runs and at the backgrounds, from the gauges of the boxes.
+  have _ := @exists_eventually_mem_lowerSecond_minimiserRoot.{0}
+  have _ := @exists_eventually_mem_lowerSecond_background.{0}
   trivial
 
 end CoreLean.WilsonLoop

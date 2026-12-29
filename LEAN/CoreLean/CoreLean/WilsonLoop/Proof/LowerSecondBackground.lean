@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.LowerLayerGauges
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -16,12 +17,12 @@ are part of the explicit conditions of the background (`prop:chain-membership`(i
 
 ## Main statements
 
-* `HasLayerGauges.gauge`, `HasLayerGauges.congr`: the condition (E2) of a gauge transform, and of a
-  configuration with the same values on the bonds of the set.
 * `ParameterConstants.ChainRunSetting.eventually_hasLayerGauges_background`: the condition (E2) of
   the backgrounds with the radii `θρ`, uniformly for small `γ`.
 * `ParameterConstants.ChainRunSetting.eventually_mem_lowerSecond_background`: the readings of the
-  second family over the backgrounds.
+  second family over the backgrounds.  `exists_eventually_mem_lowerSecond_background`
+  (`Proof/LowerSecondRoot.lean`) has the same conclusion for a block size which is not too small,
+  without the input `lem:layer-gauge-condition`.
 
 ## References
 
@@ -40,29 +41,6 @@ open Filter Finset
 open scoped Topology
 
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N}
-
-section LayerGauges
-
-variable {C : CubeSystem} {Br : ℝ} {Ω : ℕ → Finset (Site C.size)} {j : ℕ}
-  {X : Finset (Site C.size)} {r : ℕ → ℝ} {V V' : Config N C.size}
-
-omit [NeZero N] in
-/-- **The gauges of the cubes of a gauge transform** (Core `def:evaluation-pairs`(E2),
-`def:pair-space-layers`): they are those of the configuration (`HasGaugeOn.gauge`). -/
-theorem HasLayerGauges.gauge (h : HasLayerGauges C G Br Ω j X r V) (u : Site C.size → G.carrier) :
-    HasLayerGauges C G Br Ω j X r (V.gauge fun x ↦ u x) where
-  box_class m hm B hB := (h.box_class m hm B hB).gauge fun _ _ ↦ (u _).2
-  box_top B hB hΩ := (h.box_top B hB hΩ).gauge fun _ _ ↦ (u _).2
-
-omit [NeZero N] in
-/-- The gauges of the cubes read the configuration on the bonds of `X` only (Core
-`def:evaluation-pairs`(E2)). -/
-theorem HasLayerGauges.congr (h : HasLayerGauges C G Br Ω j X r V) (hV : EqOnBondsIn X V V') :
-    HasLayerGauges C G Br Ω j X r V' where
-  box_class m hm B hB := (h.box_class m hm B hB).congr_of_subset hV fun _ hz ↦ hz.2
-  box_top B hB hΩ := (h.box_top B hB hΩ).congr_of_subset hV fun _ hz ↦ hz.2
-
-end LayerGauges
 
 variable [CompactSpace G.carrier] {f CJ cE : ℝ}
 

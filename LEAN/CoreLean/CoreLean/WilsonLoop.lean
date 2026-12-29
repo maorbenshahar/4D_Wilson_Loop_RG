@@ -5013,6 +5013,7 @@ public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.LowerBoxGauges
 public import CoreLean.WilsonLoop.Proof.LowerBoxGaugesDomains
 public import CoreLean.WilsonLoop.Proof.LowerBoxGaugesRuns
+public import CoreLean.WilsonLoop.Proof.LowerLayerGauges
 public import CoreLean.WilsonLoop.Proof.LowerRootDomains
 public import CoreLean.WilsonLoop.Proof.LowerRootMove
 public import CoreLean.WilsonLoop.Proof.LowerRootRead
@@ -5034,6 +5035,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleRestLayers
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestOld
 public import CoreLean.WilsonLoop.Proof.LowerSecondBackground
+public import CoreLean.WilsonLoop.Proof.LowerSecondRoot
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
