@@ -2753,6 +2753,7 @@ public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
+public import CoreLean.WilsonLoop.Core.ThirdConfigActualBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualData
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualFrames
