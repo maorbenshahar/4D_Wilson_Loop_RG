@@ -2840,6 +2840,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsMovesFrames
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesGauge
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
+public import CoreLean.WilsonLoop.Core.ThirdExistsRunsMaps
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideApply
 public import CoreLean.WilsonLoop.Core.ThirdInsideApplyBackground

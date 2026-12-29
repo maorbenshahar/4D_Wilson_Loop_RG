@@ -1169,6 +1169,8 @@ theorem chainAttachments : True := by
   -- Core lem:third-exists, sec:constants, the constants of the runs with these centres together.
   have _ := @MinimiserConstants.BoxConstants.HasWilsonTailRuns.eventually_exists_isCentreRun
   have _ := @ZeroCouplingSetting.exists_eventually_hasChainCentreRuns
+  -- Core prop:second-configuration, its functions, at a centre of the chain.
+  have _ := @MinimiserConstants.exists_areSecondConfigMaps
   trivial
 
 end CoreLean.WilsonLoop
