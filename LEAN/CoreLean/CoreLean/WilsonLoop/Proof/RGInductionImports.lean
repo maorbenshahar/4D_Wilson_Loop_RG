@@ -177,6 +177,10 @@ public import CoreLean.WilsonLoop.Core.FaceCorrection
 public import CoreLean.WilsonLoop.Core.FaceWeight
 public import CoreLean.WilsonLoop.Core.FactorFieldProduct
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkFirst
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkIterate
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkSecond
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkSettings
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
 public import CoreLean.WilsonLoop.Core.GaugedDifference

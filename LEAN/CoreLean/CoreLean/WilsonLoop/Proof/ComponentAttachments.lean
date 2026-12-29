@@ -897,6 +897,59 @@ theorem componentAttachments : True := by
   -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
   -- and definedness of the third configuration from the centre estimates (lem:third-exists).
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
+  -- lem:root-base, lem:layer-base and lem:layer-representative at one choice of the constants,
+  -- which is made before the scales, the labels, the domains and the data.
+  have _ := @MinimiserConstants.eventually_exists_isLayerConstants
+  have _ := @MinimiserConstants.eventually_exists_forall_isLayerConstants
+  have _ := @MinimiserConstants.IsLayerConstants.mono
+  have _ := @MinimiserConstants.IsLayerConstants.transport
+  have _ := @MinimiserConstants.IsLayerConstants.layerBaseThreshold_pos
+  have _ := @MinimiserConstants.IsLayerConstants.root_base
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_history
+  have _ := @MinimiserConstants.IsLayerConstants.layer_representative
+  -- lem:layer-base, last statement, with no hypothesis on the background: the background of a label
+  -- is critical and in the axial gauge, by prop:history-regular(i).
+  have _ := @HistoryNumbers.HistoryRegular.isCritical_backgroundField
+  have _ := @HistoryNumbers.HistoryRegular.isAxialGauge_backgroundField
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_historyRegular
+  -- One choice of the numbers for the chain, for its bases and for the run.
+  have _ := @MinimiserConstants.eventually_exists_isChainCentreNumbers_hasLayerConstants
+  have _ := @ZeroCouplingSetting.exists_eventually_chainLayerRunConstants
+  -- lem:root-base and lem:layer-base along the runs, for small γ.
+  have _ := @PreCouplingConstants.eventually_hasLayerConstants
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.root_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base_of_history
+  -- lem:layer-representative at the backgrounds of data with a history, and along the runs.
+  have _ := @IsRegularData.averages_extend_background
+  have _ := @DomainSeq.mem_layerPolydiscC_of_layerwise
+  have _ := @MinimiserConstants.IsLayerConstants.layer_representative_of_historyRegular
+  have _ := @PreCouplingConstants.eventually_hasLayerRepresentativeNumbers
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history
+  have _ :=
+    @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history_layerwise
+  -- lem:frame-base: the configurations of lem:collar-flow, for a holomorphic family of data with
+  -- real points, are a link family; the open balls and star-shaped sets of rows have real points.
+  have _ := @hasRealPoints_ball_lieC.{0}
+  have _ := @IsOpen.hasRealPoints_self.{0}
+  have _ := @LocalisedSetting.IsCollarFlowMap.exists_isLinkFamily
+  -- lem:frame-base(ii), (iii) with the condition of the Core on the numbers of the data.
+  have _ := @MinimiserConstants.eventually_isFrameNumbers
+  have _ := @LocalisedSetting.exists_isFrameBase
+  have _ := @LocalisedSetting.IsFrameBase.norm_gauge_sub_one_le_of_unitNorm_le.{0}
+  -- the same for the links of the chain: the data of lem:chain-link, at the first and the second
+  -- link.
+  have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
+  have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
+  have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
+  -- lem:frame-base at the links and its iteration in prop:membership-through.
+  have _ := @LocalisedSetting.IsChainBaseAt.exists_isFrameBaseInput
+  have _ := @MinimiserConstants.exists_isFrameBase_firstLink
+  have _ := @MinimiserConstants.exists_isFrameBase_secondLink
+  have _ := @Label.AreSmallOld.isFrameSetting_of_chain
+  have _ := @LocalisedSetting.exists_isFrameBase_over_frame
   trivial
 
 end CoreLean.WilsonLoop
