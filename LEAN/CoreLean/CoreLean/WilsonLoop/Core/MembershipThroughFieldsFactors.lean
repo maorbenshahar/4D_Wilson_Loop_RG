@@ -75,6 +75,48 @@ local notation "𝔫ᶜ" => nearChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (L
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
   (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
 
+local notation "V₁" =>
+  GField.toConfig (SupportField.extend 1 (SupportField.restrict (LocalisedSetting.X 𝔖₁)
+    (ChainCentre.base Z)))
+
+/-- **One factor from the local sources**, Core `eq:nested-links`.
+Any uniform estimate on the finer ball suffices. In particular the estimate
+can use the minimum of the three bounds in `prop:chain-excess` at its centre. -/
+theorem IsLinkChain.linkFactor_of_source
+    (H : h𝒳.IsLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃)
+    {x : Site C.size} (ha : 0 < a) (ha' : a ≤ ℓ.toDomainSeq.spacingAt x)
+    (hb : 0 < b) (hb' : b ≤ (𝔖₁).D'.spacingAt x) (hba : b ≤ a)
+    (hβ : 0 ≤ (1 + ν.βd) / 2)
+    (hy : ∀ z, C.spacing 0 * d1 x z ≤ b → z ∈ (𝔖₁).Y) {K m : ℝ}
+    (hs : ∀ z ∈ (𝔖₁).Y, d1 z x ≤ 2 * C.L ^ ℓ.toDomainSeq.toDomSeq.sc x →
+      (𝔖₁).weightedUnitNorm ν.rate V₁ Λ₁.move z + (𝔖₁).dataNorm ν.rate Λ₁.exponent z ≤ K * m) :
+    IsLinkFactorAt C.toScales Z.base.toConfig Λ₁.field a b ((1 + ν.βd) / 2) x
+      ((C.L : ℝ) ^ 2 * (Cfl * K) *
+        (a / ℓ.toDomainSeq.spacingAt x * m)) := by
+  have hM : C.L ≤ 27 * C.L ^ C.eM := by
+    have := 𝔫.toBoundaryParams.eMc_add_two_le
+    exact (le_self_pow₀ C.L_pos (by omega : C.eM ≠ 0)).trans (Nat.le_mul_of_pos_left _ (by decide))
+  have key (z) (hz : C.spacing 0 * d1 x z ≤ b) := by
+    have hd := (div_le_one (ℓ.toDomainSeq.spacingAt_pos x)).2 (hz.trans (hba.trans ha'))
+    rw [spacing_mul_div_spacingAt] at hd
+    have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
+    have hdist : d1 x z ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x := by
+      exact_mod_cast (div_le_one (by positivity)).1 hd
+    exact H.flow₁.nested_links (hy z hz) H.flowConst_nonneg
+      (hs z (hy z hz) (by rw [d1_comm]; omega))
+  have h := (key x (by simpa [d1_self] using hb.le)).linkFactor_of_near ℓ.toDomainSeq hM
+    ha ha' hb hb' hba hβ le_rfl fun z hz ↦ (key z hz).unitNorm_le
+  rw [show (C.L : ℝ) ^ 2 * (Cfl * K) *
+      (a / ℓ.toDomainSeq.spacingAt x * m) = a / ℓ.toDomainSeq.spacingAt x *
+        ((C.L : ℝ) ^ 2 * (Cfl * K * m)) by ring]
+  refine h.congr_config hb.le fun z hz μ ↦ ?_
+  refine SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₁).X Z.base 1 (μ, z) ?_
+  exact mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X (hy z hz),
+    (𝔖₁).unitCube_subset z (hy z hz) (by
+      rw [DomainSeq.mem_unitCube]
+      have := pow_pos C.L_pos ((𝔖₁).D.toDomSeq.sc z)
+      exact (dinf_add_unit z μ).trans (by omega))⟩
+
 /-- **One third link of Core `eq:through-product`.** At every site of the finer ball
 inside `Y₁ ∖ 𝒲₂` use `chain_source_le` from the proof of `prop:chain-excess`.
 The ball fits in the supremum defining `𝔫₁(x)`, so no shift of that supremum is needed.
@@ -88,32 +130,10 @@ theorem IsLinkChain.linkFactor
     IsLinkFactorAt C.toScales Z.base.toConfig Λ₁.field a b ((1 + ν.βd) / 2) x
       ((C.L : ℝ) ^ 2 * (Cfl * chainSourceConst C.L ν.rate Cfl Cl) *
         (a / ℓ.toDomainSeq.spacingAt x * 𝔫ᶜ x)) := by
-  have hM : C.L ≤ 27 * C.L ^ C.eM := by
-    have := 𝔫.toBoundaryParams.eMc_add_two_le
-    exact (le_self_pow₀ C.L_pos (by omega : C.eM ≠ 0)).trans (Nat.le_mul_of_pos_left _ (by decide))
   have hC := chainSourceConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
   have hf := (chain_source_le H.toAreChainLinks).2.2
-  have key (z) (hz : C.spacing 0 * d1 x z ≤ b) := by
-    have hd := (div_le_one (ℓ.toDomainSeq.spacingAt_pos x)).2 (hz.trans (hba.trans ha'))
-    rw [spacing_mul_div_spacingAt] at hd
-    have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
-    have hdist : d1 x z ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x := by
-      exact_mod_cast (div_le_one (by positivity)).1 hd
-    have hs := (hf z (hy z hz)).trans (mul_le_mul_of_nonneg_left
-      (chainSource_le_nearChainSource (hy z hz) (x := x) (by rw [d1_comm]; omega)) hC)
-    exact H.flow₁.nested_links (hy z hz) H.flowConst_nonneg hs
-  have h := (key x (by simpa [d1_self] using hb.le)).linkFactor_of_near ℓ.toDomainSeq hM
-    ha ha' hb hb' hba hβ le_rfl fun z hz ↦ (key z hz).unitNorm_le
-  rw [show (C.L : ℝ) ^ 2 * (Cfl * chainSourceConst C.L ν.rate Cfl Cl) *
-      (a / ℓ.toDomainSeq.spacingAt x * 𝔫ᶜ x) = a / ℓ.toDomainSeq.spacingAt x *
-        ((C.L : ℝ) ^ 2 * (Cfl * chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ x)) by ring]
-  refine h.congr_config hb.le fun z hz μ ↦ ?_
-  refine SupportField.eqOnBondsIn_toConfig_extend_restrict (𝔖₁).X Z.base 1 (μ, z) ?_
-  exact mem_bondsIn.2 ⟨(𝔖₁).Y_subset_X (hy z hz),
-    (𝔖₁).unitCube_subset z (hy z hz) (by
-      rw [DomainSeq.mem_unitCube]
-      have := pow_pos C.L_pos ((𝔖₁).D.toDomSeq.sc z)
-      exact (dinf_add_unit z μ).trans (by omega))⟩
+  exact H.linkFactor_of_source ha ha' hb hb' hba hβ hy fun z hz hd ↦
+    (hf z hz).trans (mul_le_mul_of_nonneg_left (chainSource_le_nearChainSource hz hd) hC)
 
 end AreSmallOld
 
