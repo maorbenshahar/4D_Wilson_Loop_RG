@@ -2003,6 +2003,7 @@ public import CoreLean.WilsonLoop.Core.OperationPairsGauges
 public import CoreLean.WilsonLoop.Core.OperationPairsInputs
 public import CoreLean.WilsonLoop.Core.OperationPairsInputsMoves
 public import CoreLean.WilsonLoop.Core.OperationPairsInputsReading
+public import CoreLean.WilsonLoop.Core.OperationPairsInputsTerm
 public import CoreLean.WilsonLoop.Core.OperationPairsMoves
 public import CoreLean.WilsonLoop.Core.OperationPairsRoot
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers

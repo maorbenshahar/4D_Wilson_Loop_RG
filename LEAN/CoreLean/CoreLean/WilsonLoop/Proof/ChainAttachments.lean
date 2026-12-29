@@ -881,6 +881,10 @@ theorem chainAttachments : True := by
   -- prop:membership-through(c), the two third readings and the comparison cases.
   have _ := @OperationPairs.Defined.thirdBase
   have _ := @OperationPairs.History.bases
+  -- prop:membership-through(d), the fresh term, label layers and exceptional plaquettes.
+  have _ := @OperationPairs.Tested.decomposition
+  have _ := @OperationPairs.Term.extraPlaquettes_of_one
+  have _ := @OperationPairs.Terms.ofTested
   trivial
 
 end CoreLean.WilsonLoop
