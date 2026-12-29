@@ -431,6 +431,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameSources
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
+public import CoreLean.WilsonLoop.Core.StageFrameCharts
 public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLink
 public import CoreLean.WilsonLoop.Core.StageFrameInductionRun

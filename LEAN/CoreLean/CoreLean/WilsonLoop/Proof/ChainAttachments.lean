@@ -1322,6 +1322,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.stageInitialInner_deleted
   -- Core lem:stage-frame (ii), the component modulus for prop:third-configuration.
   have _ := @Label.AreSmallOld.ThirdFormModuli.of_stageFrameProduct
+  -- Core lem:stage-frame (c), full support comparison from the inner chart and exterior rows.
+  have _ := @MinimiserConstants.eventually_exists_hasSupportFieldDifferenceDecay
+  have _ := @Label.AreSmallOld.stageFrameFamily_linkMomentBound
+  have _ := @Label.AreSmallOld.stageFrameFamily_run_of_linkMomentBound
   trivial
 
 end CoreLean.WilsonLoop
