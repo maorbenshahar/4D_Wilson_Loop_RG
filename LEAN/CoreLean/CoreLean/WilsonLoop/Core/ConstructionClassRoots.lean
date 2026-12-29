@@ -243,7 +243,7 @@ theorem ConstructionChain.trivial_mem_chains (d : ConstructionChain A ℓ)
     exact isConstructionLink_one A ho hb ((d.small.chainOuterInterSupport d.hL
       A.boundary.M₁_le A.boundary.eMc_add_two_le hM ha.eM₁_le_eM ha.R₂_mul_M₁_le W).localisedInter
         (A.boundary.isUnion_grid_of_isUnion_pi hY.isUnion₂) hle hM ha.R₂_mul_M₁_le) h₂ rfl rfl rfl
-  · obtain ⟨W, hW⟩ := ha.exists_support_labelSeqOn_chainNewSupport d.small d.hL
+  · obtain ⟨W, hW⟩ := ha.exists_support_labelSeqOn (ℓ := ℓ)
       (hg := by have := A.boundary.eMc_add_two_le; have := C.eM_le_mT; omega)
       (hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _)))
     rw [PairOn.toConfig_trivial, e₂, DomainSeq.linkData_zero, Scales.complexAverages_one,

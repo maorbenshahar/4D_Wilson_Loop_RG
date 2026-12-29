@@ -139,7 +139,7 @@ theorem box_or_stage (H : h𝒳.IsThirdExponentBond hL χ i hi b) :
   obtain ⟨hi', hb⟩ := H.2.2.resolve_right hm
   refine .inr ⟨fun X hX z hz ↦ by_contra fun h ↦ hm ⟨X, hX, z, hz, h⟩, hi', hb, ?_⟩
   obtain ⟨X, hX, hbX⟩ := hb
-  have hh : hₛ ≤ i := IsSmallOld.oldOrder_le_of_mem_boxBonds hbX
+  have hh : hₛ ≤ i := (h𝒳 X hX).oldOrder_le_of_mem_boxBonds hL hbX
   rcases eq_or_lt_of_le hh with he | ht
   · have he' := he.symm
     by_cases hl : leftEnd ∈ near₉ <;> by_cases hr : rightEnd ∈ near₉ <;> tauto

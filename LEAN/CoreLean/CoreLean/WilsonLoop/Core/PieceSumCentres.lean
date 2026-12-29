@@ -243,7 +243,7 @@ theorem thirdCentresAgree_of_isRegularCentre {V : Data G C.toScales}
     (hoff : ∀ b ∉ bondsIn (𝒴.first ∩ ℓ.supportPlus),
       (𝔷 𝒴).field₁ b.1 b.2 = (𝔷 𝒴').field₁ b.1 b.2) :
     h𝒳.ThirdCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t :=
-  have H := h𝔟.minimiserHyp_labelSeqOn hK ℓ hY
+  have H := h𝔟.minimiserHyp_labelSeqOn hK (ℓ := ℓ) hY
   (h.eq_of_isRegularCentre h' hZ hZ' H.toMinimiserUniquenessHyp H.hasCollar hV hV₀ hoff).symm
 
 end Restricts

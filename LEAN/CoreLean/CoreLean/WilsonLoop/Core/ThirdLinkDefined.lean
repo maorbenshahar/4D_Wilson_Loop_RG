@@ -76,7 +76,7 @@ theorem exists_isBodyConfigDefined_of_isMoveOn (hr : G.IsLogRadius r) (hG : G.Li
   have h𝔟 : 𝔫.toBoundaryParams.IsOfMinimiser K := ⟨h𝔫.cubeTest_eq, hMc⟩
   have hY := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
     (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))
-  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY
+  obtain ⟨W, hW⟩ := h𝔟.exists_support_labelSeqOn (ℓ := ℓ) hY
   have H₀ := hK.minimiserHyp (h𝔫.fits le_rfl (by norm_num) _) W
   rw [hW] at H₀
   have hreg := hZ.body_isRegularData

@@ -329,7 +329,8 @@ theorem exists_isMoveOn_pairThirdData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.L
     (B := fun i hi ↦ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
       C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
     (fun i hi b hb ↦ h𝒳.isMoveOn_pairLabelData_of_components hY hδ.le hlab havg i hi b
-      (mem_inter.2 ⟨(mem_inter.1 hb).2, (mem_inter.1 (mem_inter.1 hb).1).2⟩))
+      (mem_inter.2 ⟨(mem_inter.1 hb).2, Scales.bondsWithin_mono
+        (inter_subset_inter subset_rfl subset_union_left) (mem_inter.1 (mem_inter.1 hb).1).2⟩))
     fun i hi b hb hbℓ ↦ by
       obtain ⟨hb, hbW⟩ := mem_inter.1 hb
       have hbY := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono inter_subset_left hbW)
