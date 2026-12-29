@@ -1297,6 +1297,12 @@ theorem chainAttachments : True := by
   have _ := @AdmissibleConstants.eventually_stageFamilyCharge
   -- Core lem:stage-frame (ii), first differences on the component stencil.
   have _ := @Label.AreSmallOld.holder_stageFrameProduct
+  -- Core prop:third-configuration and prop:chain-excess, cut-off and enlarged stencil.
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.split_on_stencil
+  -- Core lem:third-exists and prop:third-configuration at the evaluation pairs.
+  have _ := @Label.AreSmallOld.HasThirdAtEvaluationPairs.third_link
+  have _ := @Label.AreSmallOld.HasThirdAtPair.thirdPairInputs
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRuns
   trivial
 
 end CoreLean.WilsonLoop

@@ -293,8 +293,9 @@ that `𝒲₂` has parts outside `Y₂`.
 The last sentence of the proposition is `Label.AreSmallOld.IsSecondConfigMap`: `𝔞`, `𝒜°`, `E°`,
 `h`, `𝔶₂` and `k₂` are holomorphic in the parameters on which `W₀`, `𝔄`, `𝐇₃` and
 `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` depend holomorphically, and for real data the values of the forms are in `𝔤` and
-those of the transformations in `G`. -/
-theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+those of the transformations in `G`. We retain the first output on the same pair, with its
+frame on the entire shrink of the first domain and constant `C₂₈`. -/
+theorem exists_isSecondConfig_with_first {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
       {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
       K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
@@ -366,6 +367,8 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr₂ Z t τ₀ tΛ
             (C₂₄ * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₀ 𝔄 A k₃ →
           C.M * ς ≤ ϑ₄ → ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+          h𝒳.IsFirstOutput hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr Z Wp Cfl Cl
+            (6400 * B₈ * (C.M : ℝ) ^ p * ε) C₂₈ (C₂₄ * (C.M : ℝ) ^ 7 * ε) τ₀ ς B 𝔄 A h₀ y₃ k₃ ∧
           ∀ (J : LinkArgument N C.toScales) (h : Site C.size → GLN),
           J = ℓ.secondPairArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y₂ v A₀ θ B g₀ A y₃ k₃ →
           h = ℓ.secondPairTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z v A k₃ →
@@ -487,13 +490,20 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           (by linarith)⟩, H₇ hCL hmT h1 hn hD hmin.hasCollar ha₀ hBd' hsm₇
             hZ.isReferenceField hF hv hθ hA.config_eq hϑ₀ ht₀ hτ₀ htΛ
               (by linarith) ht.2.1.2 (by linarith) (by linarith) hς₄.2⟩
-  rintro τ₀ ς B g₀ 𝔄 A' y₃ k₃ A rfl rfl hA hA₂ hς p hp J h rfl rfl
+  rintro τ₀ ς B g₀ 𝔄 A' y₃ k₃ A rfl rfl hA hA₂ hς p hp
   simp only [le_min_iff] at hς
   obtain ⟨⟨⟨hς₁, hς₂⟩, ⟨hς₃, hς₄, -⟩, hς₅, hς₆⟩, -⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₂
   obtain ⟨hτ₀, hς₀, hςM, hle, hF⟩ := key hA hA₂ hς₁
   -- the first configuration at the pair and at the centre
   have hF := hF p hp
+  have hKle : K₁ ≤ max (max K₂ K₃) (24 * K₁) :=
+    (by linarith : K₁ ≤ 24 * K₁).trans (le_max_right _ _)
+  refine ⟨{ hF with
+    isFirstFrame := hF.isFirstFrame.mono hKle hς₀ hτ₀
+    norm_gauge_sub_one_le := fun x hx ↦ (hF.norm_gauge_sub_one_le x hx).trans
+      (mul_le_mul_of_nonneg_right hKle hς₀) }, ?_⟩
+  rintro J h rfl rfl
   have hA' := H₅ hCL h𝔫.r_eq ht₀ ht.2.1.1 hτ₀ hε.le hδ hZ hA hA₂.unitNorm_form_le le_rfl
   obtain ⟨m, hm, hle'⟩ := hA'.exists_le
   have hF' := H₁ τ₀ (2 * ς) _ _ 0 Z.arguments (hA'.mono le_rfl (by linarith))
@@ -531,7 +541,7 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
       exact (le_max_right _ _).trans (le_max_left _ _)
     · gcongr
       exact (le_max_right _ _).trans (le_max_left _ _)
-    · exact (by linarith : K₁ ≤ 24 * K₁).trans (le_max_right _ _)
+    · exact hKle
     · have hsum : K₁ * ς + τ₀ + tΛ ≤ 3 * (K₁ * ς) := by
         have := mul_le_mul_of_nonneg_right hK₁ hς₀
         linarith
@@ -544,6 +554,105 @@ theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
           hx).trans ?_
       refine le_trans ?_ (mul_le_mul_of_nonneg_right (le_max_right _ _) hς₀)
       linarith
+
+/-- Core `prop:second-configuration`, projecting the second output of
+`exists_isSecondConfig_with_first` at either allowed power of `M`. -/
+theorem exists_isSecondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ a > (0 : ℝ), ∀ {K : MinimiserConstants G r L} {eMc : ℕ} {ν : FlowNumbers}
+      {Kd : BackgroundFieldNumbers} {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ},
+      K.IsMinimalOrbit hr hG → K.R₂ * K.M₁ ≤ L ^ eMc → ν.a₀v = K.a₀v → ν.a₁v = K.a₁v →
+      0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
+      K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
+      K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑ Cl →
+      ∃ ϑ₁ > (0 : ℝ), ∃ ϑ₄ > (0 : ℝ), ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), ∃ C₂₈ ≥ (1 : ℝ),
+        200000 * (N * (C₂₈ * ϑ₄)) ≤ 1 ∧
+        ∀ (C : CubeSystem) (𝔫 : StageNumbers C G), 𝔫.UsesMinimiserConstants K hr hG eMc →
+        eMc ≤ C.eM₂ → ∀ 𝔱 : RetainedGauge.TransportRule,
+        𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG 𝔱 →
+        ∀ (n : ℕ) (ℓ : Label C n) (P : ROperationParams)
+          (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+          (hL : 28 ≤ C.L) (Y Y₂ : Finset (C.pi n ℓ.ord_le).Idx) (Wp : Finset (Site C.size)),
+        1 ≤ P.oldOrder n → P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 Wp Y₂ Y →
+        (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ Wp →
+        ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
+        C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
+        ∀ (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (t tΛ : ℝ)
+          (z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G)
+          (Zr Zr₂ : MinimiserCentre G C.toScales) (Z : ℓ.ChainCentre G), t ≤ ϑ₁ → 0 ≤ tΛ →
+        h𝒳.IsFirstCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z t →
+        h𝒳.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ z Zr₂ Z t tΛ →
+        Z.HasSmallNumbers Zr ν.a₀v a →
+        ∀ χ₃ χ₂, (h𝒳.firstSetting 𝔫.toBoundaryParams hL
+          ((C.pi n ℓ.ord_le).unionSites Y)).IsBoundaryCutoff 𝔫.cubeTest.M₁ n
+            ((C.pi n ℓ.ord_le).unionSites Y) χ₃ →
+        (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+          ((C.pi n ℓ.ord_le).unionSites Y₂)).IsBoundaryCutoff 𝔫.cubeTest.M₁ n
+            ((C.pi n ℓ.ord_le).unionSites Y₂) χ₂ →
+        ∃ y₁ g₁ 𝒜₁ E₁ υ₁ y₂ g₂ 𝒜₂ E₂ υ₂,
+        ∃ h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n), ∃ v A₀ θ,
+          (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsCollarFlowMap
+            𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ (SupportField.restrict _ Z.base) Zr t y₁ g₁ ∧
+          (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y)).IsChainLinkMap n
+            ((C.pi n ℓ.ord_le).unionSites Y) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl
+              (SupportField.restrict _ Z.base) Zr χ₃ 𝒜₁ E₁ υ₁ ∧
+          h𝒳.IsFirstConfigMap hL 𝔫 Y
+            (h𝒳.IsFirstAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t ε ϑ₁)
+            (fun B 𝔄 H₃ ↦ y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 H₃))
+            (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁) ∧
+          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsCollarFlowMap 𝔫.cubeTest.hG ν ϑcol Cfl cg Cβ
+              (SupportField.restrict _ Z.base) Zr₂ t y₂ g₂ ∧
+          (h𝒳.secondSetting 𝔫.toBoundaryParams hL
+            ((C.pi n ℓ.ord_le).unionSites Y₂)).IsChainLinkMap n ((C.pi n ℓ.ord_le).unionSites Y₂)
+              𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl (SupportField.restrict _ Z.base) Zr₂ χ₂
+                𝒜₂ E₂ υ₂ ∧
+          ℓ.IsSecondBoxes P 𝒳 Y₂ ((1 + ν.βd) / 2) tΛ Z.base.toConfig h₀ v A₀ ∧
+          IsHoleCutoff C.toScales 𝔫.toBoundaryParams.eMc (P.oldOrder n)
+            (ℓ.chainNbhd P.toOperationParams 𝒳 2) θ ∧
+          h𝒳.IsSecondConfigMap hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y Y₂ z v A₀ θ
+            (h𝒳.IsSecondAdmissible hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y Y₂ z Zr Zr₂ Z ν hr c₉ B₈
+              (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t tΛ ε ϑ₁ (C₂₄ * (C.M : ℝ) ^ 7 * ε)
+                (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ϑ₄
+                (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁))
+            (fun B 𝔄 H₃ ↦ y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 H₃))
+            (h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁)
+            (fun J ↦ y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂) ∧
+          ∀ (τ₀ ς : ℝ) (B : FlowBase N C.toScales) (g₀ : Site C.size → GLN)
+            (𝔄 A' y₃ : Form1 N C.size) (k₃ : Site C.size → GLN) (A : ℓ.ChainArguments N),
+          y₃ = y₁ (ℓ.firstFlowArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z 𝒜₁ E₁ B 𝔄 A.form₃) →
+          k₃ = h𝒳.firstTransform hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y z 𝒜₁ E₁ υ₁ g₁ B 𝔄 A.form₃ →
+          h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y z Zr Z hr c₉ B₈
+            (Kd.trivialRadius K.a₁v) Kd.B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A →
+          h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y Y₂ z Zr₂ Z t τ₀ tΛ
+            (C₂₄ * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₀ 𝔄 A k₃ →
+          C.M * ς ≤ ϑ₄ → ∀ p : ℕ, (p = 7 ∨ p = 6 ∧ ∀ X ∈ 𝒳, X ⊆ Y → R X = 1) →
+          ∀ (J : LinkArgument N C.toScales) (h : Site C.size → GLN),
+          J = ℓ.secondPairArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z Y₂ v A₀ θ B g₀ A y₃ k₃ →
+          h = ℓ.secondPairTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z v A k₃ →
+          h𝒳.IsSecondOutput hL 𝔫 ν Y Y₂ Zr₂ Z Wp Cfl Cl (6400 * B₈ * (C.M : ℝ) ^ p * ε)
+            C₂₈ ϑcol ϑf ϑ cg Cβ t τ₀ ς B 𝔄 A h₀ v A₀ θ
+            (ℓ.referenceTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) z A.config) y₃ k₃ χ₂ J h
+            (𝒜₂ J) (E₂ J) (υ₂ J) (y₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩) (g₂ ⟨J.toFlowBase, 𝒜₂ J, E₂ J⟩)
+            (h𝒳.secondGauge hL 𝔫 Y₂ 𝒜₂ E₂ υ₂ g₂ J h) := by
+  obtain ⟨a, ha, H⟩ := exists_isSecondConfig_with_first (G := G) hr hG L
+  refine ⟨a, ha, ?_⟩
+  intro K eMc ν Kd c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑ Cl Cfl cg Cβ hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀
+    hC₂₄ hbox hfl hl
+  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, hs, H⟩ :=
+    H hK hMc hν₀ hν₁ hδ hBd hβ₀ hβ₁ hc hc₁₀ hC₂₄ hbox hfl hl
+  refine ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c, hc₀, C₃, hC₃, C₂₈, hC₂₈, hs, ?_⟩
+  intro C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp h1 hn hD hYp₂ ε hε h16 h5 h14 R t tΛ
+    z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
+  obtain ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hol₁, hyg₂,
+      hAE₂, hv, hθ, hol₂, H⟩ :=
+    H C 𝔫 h𝔫 hM₂ 𝔱 h𝔱 n ℓ P 𝒳 h𝒳 hL Y Y₂ Wp h1 hn hD hYp₂ ε hε h16 h5 h14 R t tΛ
+      z Zr Zr₂ Z ht htΛ hZ hZ₂ hsm χ₃ χ₂ hχ₃ hχ₂
+  exact ⟨y₁, g₁, 𝒜₁, E₁, υ₁, y₂, g₂, 𝒜₂, E₂, υ₂, h₀, v, A₀, θ, hyg₁, hAE₁, hol₁, hyg₂,
+    hAE₂, hv, hθ, hol₂, fun τ₀ ς B g₀ 𝔄 A' y₃ k₃ A hy hk hA hA₂ hς p hp ↦
+      (H τ₀ ς B g₀ 𝔄 A' y₃ k₃ A hy hk hA hA₂ hς p hp).2⟩
 
 end MinimiserConstants
 

@@ -2826,6 +2826,8 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualData
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualFrames
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualSplit
+public import CoreLean.WilsonLoop.Core.ThirdConfigChainPair
+public import CoreLean.WilsonLoop.Core.ThirdConfigChainRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosed
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedMaps
@@ -4456,6 +4458,7 @@ public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
+public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
