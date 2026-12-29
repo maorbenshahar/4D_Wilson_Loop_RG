@@ -502,6 +502,14 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageFrameProduct_holder_le
   have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds
   have _ := @Label.AreSmallOld.hasStageProductSources_zero
+  -- Core, lem:stage-frame (b)–(d). Layer data, decay at a common base and the link.
+  have _ := @Label.IsSmallOld.IsLabelDataDefined.stageFrame_move
+  have _ := @DomainSeq.stageMove_sub_le
+  have _ := @LocalisedSetting.isLinkArgument_stageLinkArgument
+  have _ := @LocalisedSetting.stageLinkData_eq
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_link
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_le
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_holder_le
   trivial
 
 end CoreLean.WilsonLoop
