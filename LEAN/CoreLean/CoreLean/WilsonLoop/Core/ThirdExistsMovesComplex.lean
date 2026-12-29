@@ -1,13 +1,13 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
-public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.WilsonTailAtConstructionPairs
 
 /-!
-# The third configuration at a complex pair — `lem:third-exists`
+# The third configuration of the body at a complex pair — `lem:third-exists`
 
-The hypotheses (a) and (b) of `prop:third-inside` at a pair which satisfies the explicit conditions
+The case `Y₁ = 𝖻_X` of `MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair`: the
+hypotheses (a) and (b) of `prop:third-inside` at a pair which satisfies the explicit conditions
 of `def:evaluation-pairs` and the hypotheses of `prop:first-configuration` and
 `prop:second-configuration`, and which need not be real.  The second configuration at the pair
 enters through these hypotheses only, and the bounds of the plaquettes of the second configuration
@@ -16,19 +16,13 @@ of the centre are proved.
 ## Main statements
 
 * `CoreLean.WilsonLoop.MinimiserConstants.exists_hasThirdHypotheses_at_complexPair`.
-
-## Implementation notes
-
-* **The bases.**  The first entry of the pair, the forms `𝐇₁`, `𝐇₂`, `𝐇₃` and the base of the pair
-  are complex.  Besides there is a real base over the reference field
-  (`Label.AreSmallOld.IsCentreBase`), over which the second configuration of the centre is formed;
-  in the Core it is the base at the real part of the quantities on which `W₀` depends
-  (`def:chain-base`(iii)).
+* `CoreLean.WilsonLoop.Label.AreSmallOld.IsWilsonTailCentreAt.isChainCentreAt`: the centres of the
+  body satisfy the conditions of the general case.
 
 ## References
 
 * Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:third-exists`, `eq:third-exists`,
-  `prop:second-configuration`, `lem:label-data-complex`, `def:evaluation-pairs`, `def:chain-base`.
+  `prop:second-configuration`, `lem:component-hypotheses`, `def:evaluation-pairs`.
 -/
 
 @[expose] public section
@@ -44,6 +38,27 @@ namespace CoreLean.WilsonLoop
 open Label
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
+
+/-- **The centres of the body are centres of the chain** on the domains `𝖻_X`, `𝖻_X^{∼1}` and
+`𝖻_X^{∼2}` (Core, `lem:component-hypotheses`(ii), `lem:third-exists`). -/
+theorem Label.AreSmallOld.IsWilsonTailCentreAt.isChainCentreAt {C : CubeSystem} {n : ℕ}
+    {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
+    {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    {hX : X ∈ 𝒳} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
+    {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
+    {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {ν : FlowNumbers}
+    {c₉ B₈ ϑ₁ aᵥ ε εs t tΛ : ℝ} {Zr Zr₂ : MinimiserCentre G C.toScales} {U : GField G C.size}
+    (h : h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr₂ U) :
+    h𝒳.IsChainCentreAt hL 𝔫 R (ℓ.bodyDomain X 0) (ℓ.bodyCubes X 1) (ℓ.bodyCubes X 2) 𝒵 f K Kd ν
+      c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr₂ U (𝒵.chainAt (f X)) where
+  isThirdCentreAt := h.isWilsonPartCentreAt.isThirdCentreAt
+  star_le := h.star_le
+  t_le := h.t_le
+  tΛ_nonneg := h.tΛ_nonneg
+  isFirstCentre := h.isFirstCentre
+  isSecondCentre := h.isSecondCentre
+  hasSmallNumbers := h.hasSmallNumbers
 
 /-- **The third configuration exists** (Core, `lem:third-exists`), for the domain `Y_1 = 𝖻_X`, at
 complex pairs.  There are `c, a > 0` and `C_s ≥ 1`, which depend on `G`, `r_G` and
@@ -70,15 +85,15 @@ every pair `𝐔 = e^{ia₀A'}U` and forms `𝐇₁, 𝐇₂, 𝐇₃`
   within `ς` of that of the base of the pair;
 * with `𝐇₁` in `𝔤^c` and `a_n‖𝐇₁‖ ≤ c'` on the part of `𝖻_X` outside `X^{∼1}`. -/
 theorem MinimiserConstants.exists_hasThirdHypotheses_at_complexPair (hr : G.IsLogRadius r)
-    (hG : G.LieInput) (hL28 : 28 ≤ L) :
+    (hG : G.LieInput) (hL₀ : 0 < L) :
     ∃ c > (0 : ℝ), ∃ aᵥ₀ > (0 : ℝ), ∃ Cs : ℝ, 1 ≤ Cs ∧ ∀ {aStar : ℝ}, 0 < aStar →
     ∀ {η : ℝ}, 0 < η → η < Real.log 2 →
     ∀ {K : MinimiserConstants G r L} {Kd : BackgroundFieldNumbers} {eMc : ℕ} {ν : FlowNumbers}
-      {c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
+      {c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ}, K.IsMinimalOrbit hr hG →
       HasSupportMovedMinimiser K hr hG Kd → L * K.R₂ * K.M₁ ≤ L ^ eMc →
       ν.a₀v = K.a₀v → ν.a₁v = K.a₁v → 0 ≤ ν.rate → 0 ≤ ν.bound → 0 ≤ ν.βd → ν.βd ≤ 1 →
-      K.IsFreeDataConstants hr hG eMc c₉ B₈ → K.IsBoxGeneralConstants hr hG eMc c₉ B₈ c₁₀ C₁₄ →
-      0 < c₁₀' → 0 < c₁₄ → 1 ≤ C₂₄ → K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀' c₁₄ C₂₄ →
+      K.IsFreeDataConstants hr hG eMc c₉ B₈ → 0 < c₁₀ → 0 < c₁₄ → 1 ≤ C₂₄ →
+      K.IsBoxPairConstants hr hG Kd eMc c₉ B₈ c₁₀ c₁₄ C₂₄ →
       K.IsCollarFlowConstants hr hG eMc ν ϑcol Cfl cg Cβ →
       K.IsChainLinkConstants hr hG eMc ν ϑcol ϑf ϑl Cl → K.B₃ * (2 * aStar) ≤ c →
     ∃ Kc Cτ c₀ : ℝ, 1 ≤ Kc ∧ 1 ≤ Cτ ∧ 0 < c₀ ∧ (2 * aStar ≤ c₀ →
@@ -138,116 +153,35 @@ theorem MinimiserConstants.exists_hasThirdHypotheses_at_complexPair (hr : G.IsLo
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
         (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
-  have hL₀ : 0 < L := by omega
-  obtain ⟨c, hc, Cs, hCs, Hex⟩ := exists_hasThirdHypotheses_of_isMoveOn (N := N) hr hG hL₀
-  obtain ⟨a, ha, Hconf⟩ := AreSmallOld.exists_isFramedMoveOn_secondConfig (G := G) hr hG hL₀
+  obtain ⟨c, hc, a, ha, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_at_complexPair (N := N) hr hG hL₀
   refine ⟨c, hc, a, ha, Cs, hCs, fun {aStar} haS {η} hη hη₂ ↦ ?_⟩
-  obtain ⟨ϑ₇, hϑ₇, Hex⟩ := Hex haS
-  obtain ⟨δ₁, hδ₁, Hmove⟩ := AreSmallOld.exists_isMoveOn_pairThirdData hr hG L hη
-  intro K Kd eMc ν c₉ B₈ c₁₀ C₁₄ c₁₀' c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hβ₀
-    hβ₁ hfree hgen hc₁₀' hc₁₄ hC₂₄ hbox hfl hl hBa
-  have hC₂₄' := zero_le_one.trans hC₂₄
-  obtain ⟨Kc, Cm, Cτ, c₀, hKc, hCm, hCτ, hc₀, H⟩ :=
-    hKd.exists_hasDataMoves hK hL28 hMc hfree hgen hc₁₀' hc₁₄ hC₂₄ hbox
-  obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c₃, hc₃, C₃, hC₃, C₂₉, hC₂₉, Hconf⟩ :=
-    Hconf hK hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁ hfree hc₁₀' hC₂₄' hbox hfl hl
+  intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁
+    hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa
+  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := H haS hη hη₂ hK hKd hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁ hfree
+    hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa
   refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
-  obtain ⟨c₁₀'', c₁, h₁₀, -, h₁₀le, hc₁, H⟩ := H aStar haS ha₀
-  have hCm₀ := one_pos.trans_le hCm
-  have hC₂₉₀ := one_pos.trans_le hC₂₉
-  -- the size of the moves
-  set d := min ϑ₇ δ₁ with hd
-  have hd₀ : 0 < d := by positivity
-  have hdϑ : d ≤ ϑ₇ := min_le_left _ _
-  have hdδ : d ≤ δ₁ := min_le_right _ _
-  refine ⟨min c₁₀'' (c₃ / 5), by positivity,
-    min (min c₁ c₁₄) (min (min d (d / Cm)) (min ϑ₄ (d / C₂₉))), by positivity, ϑ₁, hϑ₁, C₃, hC₃,
-    C₂₉, hC₂₉, ?_⟩
+  obtain ⟨c₁₀', h₁₀, c', hc', ϑ₁, hϑ₁, C₃, hC₃, C₂₉, hC₂₉, H⟩ := H ha₀
+  refine ⟨c₁₀', h₁₀, c', hc', ϑ₁, hϑ₁, C₃, hC₃, C₂₉, hC₂₉, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa ε rc α τ εs δ hsm hδ hδc hεs R f 𝒵 aᵥ t tΛ Zr Zr₂ U₀ haᵥ
     h𝒵 hB hA hBδ
-  have hε := hsm.rc_pos.trans_le hsm.rc_le
-  have h₁₀₁ := min_le_left c₁₀'' (c₃ / 5)
-  have h₁₀₂ := min_le_right c₁₀'' (c₃ / 5)
-  have hbox₀ := hsm.box_le
-  have hlab := hsm.labelMoveSize_le
-  simp only [le_min_iff] at hbox₀ hlab hδc
-  have h𝔱' : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG .mean := by
-    rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, h𝔫.mean_eq]
-  -- the boundary layer of the body
-  have hTs := (boundaryLayer_subset_boundaryStrip (𝔟 := 𝔫.toBoundaryParams)).trans
-    (boundaryStrip_bodyDomain_subset hL (ℓ := ℓ) (X := X))
-  have hT₁ : DistGE ((7 * C.L ^ 𝔫.toBoundaryParams.eMc + 3) * C.L ^ n)
-      (ℓ.boundaryLayer 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 1)ᶜ :=
-    ((h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).distGE (by omega)).mono le_rfl
-      boundaryLayer_subset subset_rfl
-  have hXs := (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset
-  have hTX : ∀ x ∈ ℓ.boundaryLayer 𝔫.toBoundaryParams (ℓ.bodyDomain X 0), ∀ X' ∈ 𝒳,
-      x ∉ ℓ.componentInterior X' 2 := fun x hx ↦
-    forall_notMem_componentInterior_of_mem_boundaryStrip hL hXs
-        (boundaryLayer_subset_boundaryStrip hx)
-  have hYcell := (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)).of_dvd
-      (C.cells_side_dvd_pi ℓ.ord_le)
-  have hcell := isUnion_boundaryLayer (ℓ := ℓ) (𝔟 := 𝔫.toBoundaryParams) hYcell
-  obtain ⟨y₃, k₃, hmap, Hconf⟩ := Hconf h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂
-    h𝔱' (h𝒳 X hX).isActive.one_le_oldOrder (h𝒳 X hX).oldOrder_lt (h𝒳.areConfigDomains_bodyCubes hX)
-    (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (by norm_num)) hcell hT₁ hTX hε
-    (hsm.pow_mul_le.trans (by linarith)) (hsm.pow_mul_R_le.trans (by linarith)) hbox₀.1.2 h𝒵.t_le
-    h𝒵.tΛ_nonneg h𝒵.isFirstCentre h𝒵.isSecondCentre (h𝒵.hasSmallNumbers.mono haᵥ)
+  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
+  have hXc : X ∈ ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0) := hcomp ▸ mem_singleton_self X
+  have hone {X'} (hX' : X' ∈ ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0)) : X' = X :=
+    mem_singleton.1 (hcomp ▸ hX')
+  obtain ⟨y₃, k₃, hmap, H⟩ := H (h𝒳 := h𝒳) h𝔫 h𝔱 (h𝒳 X hX).isActive.one_le_oldOrder
+    (h𝒳 X hX).oldOrder_lt hPa (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams)
+    (h𝒳.areConfigDomains_bodyCubes hX) hsm hδ hδc hεs haᵥ h𝒵.isChainCentreAt
+    (fun X' hX' ↦ by obtain rfl := hone hX'; exact hB)
+    (fun X' hX' ↦ by obtain rfl := hone hX'; exact hA)
+    (fun X' hX' ↦ by obtain rfl := hone hX'; exact hBδ)
   refine ⟨y₃, k₃, hmap, ?_⟩
   intro Y hY U hU βd Br bd q A' F hq hbα hbτ H₁ H₂ H₃ τ₀ ς B g₂ 𝔄 A'' hA₁ hA₂ τ₁ B₁ g₁ hB₁
     hτ₁ hg₁ hς hH a₀ ha₀'
-  simp only [le_min_iff] at hς
-  obtain ⟨-, ⟨hςd, -⟩, hς₄, hςC⟩ := hς
-  rw [le_div_iff₀' hC₂₉₀] at hςC
-  have hP := h𝒵.isWilsonPartCentreAt
-  have hdata := H h𝔫 h𝔱.usesAxialOrMeanTransports hPa (hsm.of_le h₁₀₁
-    ((min_le_left _ _).trans (min_le_left _ _)) le_rfl le_rfl) hY hU
-    hP.toIsWilsonCentreAt hP.chain_labelData
-    (fun i hi b hb ↦ ⟨(hB i hi b hb).1, (hB i hi b hb).2.trans
-      ((min_le_left _ _).trans (min_le_left _ _))⟩)
-    (fun m hm ↦ (hA m hm).trans ((min_le_left _ _).trans (min_le_left _ _))) hq hbα hbτ
-    ((le_div_iff₀' hCm₀).1 hlab.2.1.2)
-  -- the second configurations at the pair and at the centre
-  obtain ⟨hς₀, hconf, κ, hκ, hc₂, hc₂'⟩ := Hconf hA₁ hA₂ hB₁ hτ₁ (fun x hx ↦ hg₁ x (hTs hx)) hς₄
-  have hz := h𝒵.isSecondCentre.isRegularCentre
-  rw [hν₀, hν₁, ← h𝔫.a₀v_eq, ← h𝔫.a₁v_eq] at hz
-  have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
-  have ht₀ := h𝒵.isFirstCentre.nonneg hne
-  have htς : t ≤ δ₁ := by
-    obtain ⟨m₃, m₂, hm₃, hm₂, -, hle⟩ := hA₂.exists_le
-    have hm₃₀ := hm₃.nonneg hne
-    have hτ₀ := hA₁.nonneg hne
-    have htΛ := h𝒵.tΛ_nonneg
-    have hB₈ := zero_le_one.trans hfree.one_le
-    have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
-    have he₂ : 0 ≤ 32000 * B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
-    have := le_mul_of_one_le_left hς₀ C.one_le_cast_M
-    linarith
-  have hd₁ : min (min c₁ c₁₄) (min (min d (d / Cm)) (min ϑ₄ (d / C₂₉))) ≤ d :=
-    (min_le_right _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hdiff := h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)
-  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
-  have hbody := Hmove h𝔫.L_eq h𝔫.r_eq (h𝒳 := h𝒳) hYcell hXs
-    ((h𝒵.isFirstCentre.plaqDevLE_base ht₀ (boundaryLayer_subset.trans
-      ((bodyDomain_mono (Nat.zero_le 2)).trans (CubeGrid.subset_enlargeSites _ 1 _)))).mono
-        (fun _ ↦ subset_rfl) subset_rfl htς)
-    (h𝒳.plaqDevLE_of_outerSeqOn (hconf.second.mono (hςC.trans hdδ)).plaqDev_le hdiff hT₁ hTX)
-    hκ (hc₂.mono subset_rfl (hςC.trans hdδ)) (hc₂'.mono subset_rfl (hςC.trans hdδ))
-    (fun b hb ↦ ⟨(hH b (bondsIn_mono hTs hb)).1, (mul_le_mul_of_nonneg_right
-      (C.spacing_monotone (ℓ.sc_le _)) (norm_nonneg _)).trans
-        ((hH b (bondsIn_mono hTs hb)).2.trans (hd₁.trans hdδ))⟩)
-    (fun X' hX' hXY i hi ↦ by
-      obtain rfl : X' = X := mem_singleton.1 (hcomp ▸ mem_componentsIn.2 ⟨hX', hXY⟩)
-      exact (hdata.isMoveOn_labelData H₁ H₂ H₃ i hi).mono subset_rfl hdδ)
-    (fun i hi ↦ hP.chain_base ▸ (hdata.isMoveOn_averages i hi).mono (inter_subset_inter_left
-      (Scales.bondsWithin_mono (bodyDomain_mono (Nat.zero_le 2)))) hdδ)
-  exact Hex hKd hbox hMc hBa h𝔫 h𝔱 (hX := hX) hPa hε (hsm.pow_mul_le.trans (by linarith))
-    (hsm.pow_mul_R_le.trans (by linarith)) hbox₀.1.2 (by positivity) (hbox₀.2.1.1.trans hdϑ) hδ
-    (hδc.2.1.1.trans hdϑ) hεs h𝒵.star_le hP
-    hdata.plaqSmallOn (fun hh b hb ↦ ⟨(hB _ hh b hb).1, hBδ hh b hb⟩)
-    (AreSmallOld.inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳)
-      (h𝒳.bodyDomain_sdiff_chainNbhd_subset hX (k := 1) (by norm_num)) ▸ hz)
-    (hconf.second.mono (hςC.trans hdϑ)).plaqDev_le hη.le hη₂
-    (hdata.isMoveOn_top.mono (fun _ hb ↦ (Scales.mem_outerBonds.1 hb).1) le_rfl) hbody ha₀'
+  have hTs := (boundaryLayer_subset_boundaryStrip (𝔟 := 𝔫.toBoundaryParams)).trans
+    (boundaryStrip_bodyDomain_subset hL (ℓ := ℓ) (X := X))
+  exact (H ((bodyDomain_mono (Nat.zero_le 2)).trans hY) hU hq hbα hbτ hA₁ hA₂ hB₁ hτ₁
+    (fun x hx ↦ hg₁ x (hTs hx)) hς (fun b hb ↦ ⟨(hH b (bondsIn_mono hTs hb)).1,
+      (mul_le_mul_of_nonneg_right (C.spacing_monotone (ℓ.sc_le _)) (norm_nonneg _)).trans
+        (hH b (bondsIn_mono hTs hb)).2⟩) ha₀').2 X hXc
 
 end CoreLean.WilsonLoop

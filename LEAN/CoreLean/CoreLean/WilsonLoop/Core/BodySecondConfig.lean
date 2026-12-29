@@ -47,8 +47,25 @@ section Domains
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {X : Finset (C.pi n ℓ.ord_le).Idx}
-  (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳)
-include h𝒳 hX
+  (h𝒳 : ℓ.AreSmallOld P 𝒳)
+include h𝒳
+
+/-- **A set in `W⁺ ∪ 𝒵` lies in `W⁺` off `𝒲₂`** (Core, `def:chain-pair`(iv)): a site of the treated
+components off the old regions lies in `Ω₁`. -/
+theorem sdiff_chainNbhd_subset_supportPlus {Y : Finset (Site C.size)}
+    (hY : Y ⊆ ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳) :
+    Y \ ℓ.chainNbhd P 𝒳 2 ⊆ ℓ.supportPlus := fun x hx ↦ by
+  obtain ⟨hxY, hxW⟩ := mem_sdiff.1 hx
+  rcases mem_union.1 (hY hxY) with h | h
+  · exact h
+  · obtain ⟨X, hX, -⟩ := mem_treatedRegion.1 h
+    refine ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support
+      ((Nat.zero_le _).trans_lt (h𝒳 X hX).oldOrder_lt) (by_contra fun hΩ ↦ hxW ?_))
+    exact chainNbhd_mono (Nat.zero_le 2)
+      (h𝒳.treatedRegion_sdiff_Ω_one_subset (mem_sdiff.2 ⟨h, hΩ⟩))
+
+variable (hX : X ∈ 𝒳)
+include hX
 
 /-- **The domains of the body are domains of the chain** (Core, `def:chain-pair`,
 `def:wilson-part`): they are connected and contain the components with which they share a cube. -/
@@ -71,17 +88,10 @@ theorem areConfigDomains_bodyCubes :
   enlargeSites_subset := (enlargeSites_bodyDomain (l := 1) (k := 1)).subset
   subset_union_treatedRegion := h𝒳.bodyDomain_subset_chainNewSupport hX (by norm_num)
 
-/-- **The domains of the body off `𝒲₂` lie in `W⁺`** (Core, `def:chain-pair`(iv)): a site of the
-treated components off the old regions lies in `Ω₁`. -/
+/-- **The domains of the body off `𝒲₂` lie in `W⁺`** (Core, `def:chain-pair`(iv)). -/
 theorem bodyDomain_sdiff_chainNbhd_subset {k : ℕ} (hk : k ≤ 3) :
-    ℓ.bodyDomain X k \ ℓ.chainNbhd P 𝒳 2 ⊆ ℓ.supportPlus := fun x hx ↦ by
-  obtain ⟨hxY, hxW⟩ := mem_sdiff.1 hx
-  rcases mem_union.1 (h𝒳.bodyDomain_subset_chainNewSupport hX hk hxY) with h | h
-  · exact h
-  · refine ℓ.support_subset_supportPlus (ℓ.Ω_one_subset_support
-      ((Nat.zero_le _).trans_lt (h𝒳 X hX).oldOrder_lt) (by_contra fun hΩ ↦ hxW ?_))
-    exact chainNbhd_mono (Nat.zero_le 2)
-      (h𝒳.treatedRegion_sdiff_Ω_one_subset (mem_sdiff.2 ⟨h, hΩ⟩))
+    ℓ.bodyDomain X k \ ℓ.chainNbhd P 𝒳 2 ⊆ ℓ.supportPlus :=
+  h𝒳.sdiff_chainNbhd_subset_supportPlus (h𝒳.bodyDomain_subset_chainNewSupport hX hk)
 
 end Domains
 
