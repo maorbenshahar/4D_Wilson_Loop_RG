@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
+public import CoreLean.WilsonLoop.Core.ChainCutTrivial
+public import CoreLean.WilsonLoop.Core.CubeNeighbourhood
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
@@ -23,6 +24,8 @@ between the two gauges": `ϖ` is near the identity at the sites of `K₂` betwee
 * `Label.IsThirdPairInput.gauge_eq_expU`, `Label.IsThirdPairInput.isUnitBoundAt_frameForm`: the
   field `T°` of the frame and its bounds.
 * `Label.IsThirdPairInput.norm_transition_sub_one_le`: `ϖ` is near `1` between the two gauges.
+* `Label.IsThirdPairInput.norm_transition_sub_one_le_of_add_unit`: also at the beginning of a bond
+  into the set of the sites within `9M_c a_h` of `𝒲₂`.
 
 ## References
 
@@ -265,13 +268,46 @@ theorem _root_.CoreLean.WilsonLoop.Label.IsThirdPairData.mem_thirdSurface_of_din
   rw [mul_assoc]
   omega
 
+omit hU hL h1 heMc hβ₀ hβ hβ₁ in
+/-- **`ϖ` along a shortest path** (Core, the proof of `prop:third-pair`(iii)) from `y` to `x`,
+the sites of which lie with their neighbours in `K₂ ∖ 𝒲₂` and have the bound of `T°`. -/
+private theorem norm_transition_add_one_le (he : e ≤ 1 / 4096) {x y : Site C.size}
+    (hK : ∀ p, d1 y p + d1 p x = d1 y x → p ∈ ℓ.thirdSurface P 𝒳 Y \ D.hole ∧
+      ∀ μ, p + unit _ μ ∈ ℓ.thirdSurface P 𝒳 Y \ D.hole)
+    (hT₀ : ∀ p, d1 y p + d1 p x = d1 y x →
+      unitNorm 1 T° (C.spacing (P.oldOrder n)) p ≤ 2432 * e) :
+    ‖(D.transition x : Mat) - 1‖ + 1 ≤
+      Real.exp (d1 y x * (2 * (((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e)))) *
+        (‖(D.transition y : Mat) - 1‖ + 1) := by
+  have he₀ := (hI.near_le y (mem_sdiff.1 (hK y (by simp [d1_self])).1).1).nonneg
+  have hu : (0 : ℝ) < (C.L : ℝ) ^ P.oldOrder n := by exact_mod_cast pow_pos C.L_pos _
+  have conv {E : Mat} {M : ℝ} (hE : C.spacing (P.oldOrder n) * ‖E‖ ≤ M) :
+      C.spacing 0 * ‖E‖ ≤ ((C.L : ℝ) ^ P.oldOrder n)⁻¹ * M := by
+    have hh := C.spacing_pos (P.oldOrder n)
+    have := C.toScales.spacing_zero_mul_div_spacing 1 (P.oldOrder n)
+    rw [mul_one, one_div, div_eq_iff hh.ne'] at this
+    rw [this, mul_assoc]
+    exact mul_le_mul_of_nonneg_left hE (by positivity)
+  refine ThirdPairData.norm_transition_sub_one_le (T₀ := T°) (T₁ := T₁) (fun p hp μ ↦ ?_)
+    (fun p hp μ ↦ conv ((mul_norm_le_unitNorm (C.spacing_pos _).le μ).trans (hT₀ p hp)))
+    (fun p hp μ ↦ conv ((mul_norm_le_unitNorm (C.spacing_pos _).le μ).trans
+      (((hI.near_le p (mem_sdiff.1 (hK p hp).1).1).unitNorm_le p (by simp [d1_self])).trans
+        (by linarith))))
+  obtain ⟨m₁, m₂⟩ := hK p hp
+  rw [← (hI.gauge_eq_expU hG h𝒳 hY hD hv ht₀ (ht.trans (by linarith)) (b := (μ, p))
+      (mem_bondsIn.2 ⟨m₁, m₂ μ⟩)).1, Config.gauge,
+    hT.third_eq (μ, p) (mem_bondsIn.2 ⟨(mem_sdiff.1 m₁).1, (mem_sdiff.1 (m₂ μ)).1⟩), Config.gauge,
+    expMul, Pi.one_apply, Pi.one_apply, ThirdPairData.transition, ThirdPairData.transition]
+  group
+
 /-- **`ϖ` between the two gauges** (Core, the proof of `prop:third-pair`(iii)): it is within
-`30000 e` of the identity at the sites of `K₂` at distances between `(4M_c + 5)a_h` and `8M_c a_h`
-from `𝒲₂`. -/
+`30000 e` of the identity at the sites of `K₂` at distances between `(4M_c + 5)a_h` and `9M_c a_h`
+from `𝒲₂`.  The set of the sites within `9M_c a_h` of `𝒲₂` is a union of cubes of the side `a_h`, so
+that the shortest paths from the centre of the cube of a site to the site stay in it. -/
 theorem norm_transition_sub_one_le (he : e ≤ 1 / 20000) {x : Site C.size}
     (hx : x ∈ ℓ.thirdSurface P 𝒳 Y)
     (hx₁ : x ∉ siteNbhd D.hole ((4 * C.L ^ eMc + 5) * C.L ^ P.oldOrder n))
-    (hx₂ : x ∈ siteNbhd D.hole (8 * C.L ^ eMc * C.L ^ P.oldOrder n)) :
+    (hx₂ : x ∈ siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n)) :
     ‖(D.transition x : Mat) - 1‖ ≤ 30000 * e := by
   obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h1 heMc
   set g := C.cells (P.oldOrder n) ((P.oldOrder_le n).trans ℓ.ord_le) with hg
@@ -285,69 +321,38 @@ theorem norm_transition_sub_one_le (he : e ≤ 1 / 20000) {x : Site C.size}
     rw [dinf_comm] at this
     omega
   have he₀ := (hI.near_le x hx).nonneg
-  have near (p : Site C.size) (hp : d1 c p ≤ d1 c x) : dinf x p ≤ 3 * C.L ^ P.oldOrder n := by
-    have := dinf_triangle x c p
-    have := dinf_le_d1 c p
+  have hhole : g.IsUnion (siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n)) := by
+    rw [hD.hole_eq, mul_comm, ← hside]
+    exact CubeGrid.IsUnion.siteNbhd ((h𝒳.isUnion_chainNbhd_of_le (e := P.oldOrder n + 0)
+      (by omega) (by have := (P.oldOrder_le n).trans ℓ.ord_le; omega) 2)) _
+  -- the sites of the path
+  have path (p) (hp : d1 c p + d1 p x = d1 c x) :
+      p ∈ siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n) ∧ dinf x p ≤ C.L ^ P.oldOrder n := by
+    have hp' : g.cubeOf p = g.cubeOf x := CubeGrid.cubeOf_eq_of_between_centre (by
+      rw [← hc, d1_comm x p, d1_comm p c, d1_comm x c, ← hp, Nat.add_comm])
+    refine ⟨hhole x hx₂ (CubeGrid.mem_sites.2 hp'), ?_⟩
+    have := CubeGrid.dinf_le_side_sub_one hp'.symm
     omega
-  have hout (p) (hp : dinf x p ≤ 3 * C.L ^ P.oldOrder n) :
-      p ∉ siteNbhd D.hole ((4 * C.L ^ eMc + 2) * C.L ^ P.oldOrder n) ∧
-        p ∈ siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n) :=
-    ⟨notMem_siteNbhd_of_dinf_le hx₁ hp (by simp only [add_mul, mul_assoc]; omega),
-      mem_siteNbhd_of_dinf_le hx₂ hp (by simp only [mul_assoc]; omega)⟩
-  have hK (p) (hp : dinf x p ≤ 3 * C.L ^ P.oldOrder n) : p ∈ ℓ.thirdSurface P 𝒳 Y :=
-    hD.mem_thirdSurface_of_dinf_le hL h1 heMc h𝒳 hY hx
-      (fun h ↦ hx₁ (subset_siteNbhd _ _ h))
-      (siteNbhd_mono Subset.rfl (by simp only [mul_assoc]; omega) hx₂) hp
-  have hhole (p) (hp : dinf x p ≤ 3 * C.L ^ P.oldOrder n) : p ∉ D.hole :=
-    fun h ↦ (hout p hp).1 (subset_siteNbhd _ _ h)
-  have hcc : dinf x c ≤ 3 * C.L ^ P.oldOrder n := by omega
-  have hϖc := hI.transition_le (g.cubeOf x) (hK c hcc) (hout c hcc).1 (hout c hcc).2
-  -- the two fields along the path
-  have hT₀ (p) (hp : d1 c p ≤ d1 c x) := hI.isUnitBoundAt_frameForm hU hL h1 heMc h𝒳 hY hD hv hβ₀
-    hβ hβ₁ ht₀ ht (by linarith) (hK p (near p hp))
-      (fun h ↦ (hout p (near p hp)).1
-        (siteNbhd_mono Subset.rfl (Nat.mul_le_mul_right _ (by omega)) h))
-      (hout p (near p hp)).2
+  have hK (p) (hp : dinf x p ≤ 3 * C.L ^ P.oldOrder n) : p ∈ ℓ.thirdSurface P 𝒳 Y \ D.hole :=
+    mem_sdiff.2 ⟨hD.mem_thirdSurface_of_dinf_le hL h1 heMc h𝒳 hY hx
+      (fun h ↦ hx₁ (subset_siteNbhd _ _ h)) hx₂ hp, fun h ↦
+        notMem_siteNbhd_of_dinf_le (l := 0) hx₁ hp (by simp only [add_mul, mul_assoc]; omega)
+          (subset_siteNbhd _ _ h)⟩
+  have hcc := path c (by simp [d1_self])
+  have hϖc := hI.transition_le (g.cubeOf x) (mem_sdiff.1 (hK c (by omega))).1
+    (notMem_siteNbhd_of_dinf_le hx₁ hcc.2 (by simp only [add_mul, mul_assoc]; omega)) hcc.1
+  have key := hI.norm_transition_add_one_le hG h𝒳 hY hD hT hv ht₀ ht (x := x) (y := c)
+    (by linarith)
+    (fun p hp ↦ ⟨hK p ((path p hp).2.trans (by omega)), fun μ ↦ hK _ (by
+      have h₁ := dinf_triangle x p (p + unit _ μ)
+      have h₂ := dinf_self_add_unit p μ
+      have h₃ := (path p hp).2
+      omega)⟩)
+    (fun p hp ↦ (hI.isUnitBoundAt_frameForm hU hL h1 heMc h𝒳 hY hD hv hβ₀ hβ hβ₁ ht₀ ht
+      (by linarith) (mem_sdiff.1 (hK p ((path p hp).2.trans (by omega)))).1
+      (notMem_siteNbhd_of_dinf_le hx₁ (path p hp).2 (by simp only [add_mul, mul_assoc]; omega))
+      (path p hp).1).unitNorm_le p (by simp [d1_self]))
   have hu : (0 : ℝ) < (C.L : ℝ) ^ P.oldOrder n := by exact_mod_cast k₀
-  have conv {E : Mat} {M : ℝ} (hE : C.spacing (P.oldOrder n) * ‖E‖ ≤ M) :
-      C.spacing 0 * ‖E‖ ≤ ((C.L : ℝ) ^ P.oldOrder n)⁻¹ * M := by
-    have hh := C.spacing_pos (P.oldOrder n)
-    have := C.toScales.spacing_zero_mul_div_spacing 1 (P.oldOrder n)
-    rw [mul_one, one_div, div_eq_iff hh.ne'] at this
-    rw [this, mul_assoc]
-    exact mul_le_mul_of_nonneg_left hE (by positivity)
-  have key := ThirdPairData.norm_transition_sub_one_le (D := D) (x := x) (y := c)
-    (T₀ := T°) (T₁ := T₁) (δ := ((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e))
-    (fun p hp μ ↦ by
-      have hp' : dinf x (p + unit _ μ) ≤ 3 * C.L ^ P.oldOrder n := by
-        by_cases h : C.L ^ P.oldOrder n = 1
-        · have : d1 c x = 0 := by
-            have := d1_le_four_dinf c x
-            rw [dinf_comm] at this
-            omega
-          have h₁ := dinf_triangle x c (p + unit _ μ)
-          have h₂ := dinf_triangle c p (p + unit _ μ)
-          have h₃ := dinf_self_add_unit p μ
-          have h₄ := dinf_le_d1 c p
-          omega
-        · have h₁ := dinf_triangle x c (p + unit _ μ)
-          have h₂ := dinf_triangle c p (p + unit _ μ)
-          have h₃ := dinf_self_add_unit p μ
-          have h₄ := dinf_le_d1 c p
-          have := d1_le_four_dinf c x
-          rw [dinf_comm] at this
-          omega
-      have m₁ := near p hp
-      rw [← (hI.gauge_eq_expU hG h𝒳 hY hD hv ht₀ (ht.trans (by linarith)) (b := (μ, p))
-          (mem_bondsIn.2 ⟨mem_sdiff.2 ⟨hK p m₁, hhole p m₁⟩,
-            mem_sdiff.2 ⟨hK _ hp', hhole _ hp'⟩⟩)).1, Config.gauge,
-        hT.third_eq (μ, p) (mem_bondsIn.2 ⟨hK p m₁, hK _ hp'⟩), Config.gauge, expMul,
-        Pi.one_apply, Pi.one_apply, ThirdPairData.transition, ThirdPairData.transition]
-      group)
-    (fun p hp μ ↦ conv ((mul_norm_le_unitNorm (C.spacing_pos _).le μ).trans
-      ((hT₀ p hp).unitNorm_le p (by simp [d1_self]))))
-    (fun p hp μ ↦ conv ((mul_norm_le_unitNorm (C.spacing_pos _).le μ).trans
-      (((hI.near_le p (hK p (near p hp))).unitNorm_le p (by simp [d1_self])).trans (by linarith))))
   have hexp : (d1 c x : ℝ) * (2 * (((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e))) ≤ 9728 * e := by
     have h₁ : (d1 c x : ℝ) ≤ 2 * (C.L : ℝ) ^ P.oldOrder n := by exact_mod_cast hcx
     calc _ ≤ 2 * (C.L : ℝ) ^ P.oldOrder n * (2 * (((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e))) :=
@@ -357,6 +362,64 @@ theorem norm_transition_sub_one_le (he : e ≤ 1 / 20000) {x : Site C.size}
     (by rw [abs_of_nonneg (by positivity)]; linarith))).2
   rw [abs_of_nonneg (by positivity)] at h₂
   have h₃ := mul_le_mul (Real.exp_le_exp.2 hexp) (add_le_add_left hϖc 1) (by positivity)
+    (Real.exp_pos _).le
+  nlinarith [key.trans h₃, mul_nonneg he₀ he₀]
+
+/-- **`ϖ` at the beginning of a bond into `K'₂`** (Core, the proof of `prop:third-pair`(vi)): it is
+within `60000 e` of the identity also at the sites from which a bond leads to a site within
+`9M_c a_h` of `𝒲₂`. -/
+theorem norm_transition_sub_one_le_of_add_unit (he : e ≤ 1 / 20000) {x : Site C.size} {μ : Fin 4}
+    (hx : x ∈ ℓ.thirdSurface P 𝒳 Y)
+    (hx₁ : x ∉ siteNbhd D.hole ((4 * C.L ^ eMc + 6) * C.L ^ P.oldOrder n))
+    (hx₂ : x + unit _ μ ∈ siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n)) :
+    ‖(D.transition x : Mat) - 1‖ ≤ 60000 * e := by
+  obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h1 heMc
+  have he₀ := (hI.near_le x hx).nonneg
+  have step (z : Site C.size) (ν : Fin 4) := dinf_self_add_unit z ν
+  have hx₃ : x ∈ siteNbhd D.hole (9 * C.L ^ eMc * C.L ^ P.oldOrder n + 1) :=
+    mem_siteNbhd_of_dinf_le hx₂ (by rw [dinf_comm]; exact step x μ) le_rfl
+  have hK (p) (hp : dinf x p ≤ 3 * C.L ^ P.oldOrder n) : p ∈ ℓ.thirdSurface P 𝒳 Y \ D.hole := by
+    refine mem_sdiff.2 ⟨?_, fun h ↦ notMem_siteNbhd_of_dinf_le (l := 0) hx₁ hp
+      (by simp only [add_mul, mul_assoc]; omega) (subset_siteNbhd _ _ h)⟩
+    have h₀ : x ∉ D.hole := fun h ↦ hx₁ (subset_siteNbhd _ _ h)
+    rw [hD.hole_eq] at h₀ hx₃
+    exact Label.mem_thirdSurface_of_dinf_le h𝒳 hY hx h₀ hx₃ hp (by rw [mul_assoc]; omega)
+  have hy := hK (x + unit _ μ) ((step x μ).trans (by omega))
+  have hy₁ : x + unit _ μ ∉ siteNbhd D.hole ((4 * C.L ^ eMc + 5) * C.L ^ P.oldOrder n) :=
+    notMem_siteNbhd_of_dinf_le hx₁ (step x μ) (by simp only [add_mul, mul_assoc]; omega)
+  have hϖ := hI.norm_transition_sub_one_le hU hG hL h1 heMc h𝒳 hY hD hT hv hβ₀ hβ hβ₁ ht₀ ht he
+    (mem_sdiff.1 hy).1 hy₁ hx₂
+  have hyx : d1 (x + unit _ μ) x ≤ 1 := by
+    rw [d1_comm]
+    exact d1_plus ⟨x, μ, true⟩
+  have near (p) (hp : d1 (x + unit _ μ) p + d1 p x = d1 (x + unit _ μ) x) : dinf x p ≤ 1 := by
+    have := dinf_le_d1 p x
+    rw [dinf_comm]
+    omega
+  have hT₀ := hI.isUnitBoundAt_frameForm hU hL h1 heMc h𝒳 hY hD hv hβ₀ hβ hβ₁ ht₀ ht
+    (by linarith) (mem_sdiff.1 hy).1 (fun h ↦ hy₁ (siteNbhd_mono Subset.rfl
+      (Nat.mul_le_mul_right _ (by omega)) h)) hx₂
+  have key := hI.norm_transition_add_one_le hG h𝒳 hY hD hT hv ht₀ ht (x := x)
+    (y := x + unit _ μ) (by linarith)
+    (fun p hp ↦ ⟨hK p ((near p hp).trans (by omega)), fun ν ↦ hK _ (by
+      have h₁ := dinf_triangle x p (p + unit _ ν)
+      have h₂ := step p ν
+      have h₃ := near p hp
+      omega)⟩)
+    (fun p hp ↦ hT₀.unitNorm_le p (by omega))
+  have hu : (1 : ℝ) ≤ (C.L : ℝ) ^ P.oldOrder n := by exact_mod_cast k₀
+  have hexp : (d1 (x + unit _ μ) x : ℝ) *
+      (2 * (((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e))) ≤ 4864 * e := by
+    have h₁ : (d1 (x + unit _ μ) x : ℝ) ≤ 1 := by exact_mod_cast hyx
+    have h₂ : ((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e) ≤ 2432 * e :=
+      mul_le_of_le_one_left (by positivity) (inv_le_one_of_one_le₀ hu)
+    have h₃ := mul_le_of_le_one_left (a := (d1 (x + unit _ μ) x : ℝ))
+      (b := 2 * (((C.L : ℝ) ^ P.oldOrder n)⁻¹ * (2432 * e))) (by positivity) h₁
+    linarith
+  have h₂ := (abs_le.1 (Real.abs_exp_sub_one_le (x := 4864 * e)
+    (by rw [abs_of_nonneg (by positivity)]; linarith))).2
+  rw [abs_of_nonneg (by positivity)] at h₂
+  have h₃ := mul_le_mul (Real.exp_le_exp.2 hexp) (add_le_add_left hϖ 1) (by positivity)
     (Real.exp_pos _).le
   nlinarith [key.trans h₃, mul_nonneg he₀ he₀]
 

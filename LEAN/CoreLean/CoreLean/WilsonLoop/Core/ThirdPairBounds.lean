@@ -336,7 +336,7 @@ private theorem isThirdPairBounded_of_zone (he : e ≤ 1 / 20000) {M : ℝ}
       fun b hb ↦ hconf b (bondsIn_mono hp hb)).trans
         (mul_le_mul_of_nonneg_right (hM₁ x hx).2 hsq)
   · exact (hI.norm_transition_sub_one_le hU hG hL h1 heMc h𝒳 hY hD hT hv hβ₀ hβ hβ₁ ht₀ ht he hx
-      hx₁ hx₂).trans hM₀
+      hx₁ (siteNbhd_mono Subset.rfl (by simp only [mul_assoc]; omega) hx₂)).trans hM₀
 
 end Bounds
 

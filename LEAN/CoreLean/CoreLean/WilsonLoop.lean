@@ -729,6 +729,7 @@ public import CoreLean.WilsonLoop.Core.CubeCountDilation
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.CubeNeighbourhood
 public import CoreLean.WilsonLoop.Core.CubeParameters
 public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.WilsonLoop.Core.CubeRadii
@@ -2561,6 +2562,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBox
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
+public import CoreLean.WilsonLoop.Core.ThirdPairCurrentEnds
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry
 public import CoreLean.WilsonLoop.Core.ThirdPairEntrySize
 public import CoreLean.WilsonLoop.Core.ThirdPairForm

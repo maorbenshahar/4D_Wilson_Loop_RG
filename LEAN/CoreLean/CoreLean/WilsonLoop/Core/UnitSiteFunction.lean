@@ -177,11 +177,11 @@ end SecondOrder
 variable {n : ℕ} [NeZero n] {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   {q β m m' : ℝ} {r : ℕ} {x : Site n} {f : Site n → E}
 
-/-- **The change of a function on the sites within a ball** (`LipSteps.lip_of_steps` for the
-differences in a ball only): `‖f(z) - f(x)‖ ≤ δ |z - x|₁` if the differences of `f` along the bonds
-which leave the sites not farther from `x` than `z` are at most `δ`. -/
-theorem norm_sub_le_of_forall_add_unit {δ : ℝ} {x z : Site n}
-    (h : ∀ p, d1 x p ≤ d1 x z → ∀ ν, ‖f (p + unit _ ν) - f p‖ ≤ δ) :
+/-- **The change of a function on the sites along a shortest path**: `‖f(z) - f(x)‖ ≤ δ |z - x|₁` if
+the differences of `f` along the bonds which leave the sites on the shortest paths from `x` to `z`
+are at most `δ`. -/
+theorem norm_sub_le_of_forall_between {δ : ℝ} {x z : Site n}
+    (h : ∀ p, d1 x p + d1 p z = d1 x z → ∀ ν, ‖f (p + unit _ ν) - f p‖ ≤ δ) :
     ‖f z - f x‖ ≤ d1 x z * δ := by
   obtain ⟨γ, hγ⟩ := Transports.exists_shortest x z
   have key : ∀ (γ : List (Bond n)) (s : Site n), IsPath s γ →
@@ -200,12 +200,20 @@ theorem norm_sub_le_of_forall_add_unit {δ : ℝ} {x z : Site n}
     obtain ⟨h₁, h₂⟩ := between_of_shortest hγ b hb
     obtain ⟨p, μ, s⟩ := b
     cases s with
-    | true => simpa [Bond.plus] using h p (by simpa using Nat.le.intro h₁) μ
+    | true => simpa [Bond.plus] using h p (by simpa using h₁) μ
     | false =>
-      have e := h (p - unit _ μ) (by simpa [Bond.plus] using Nat.le.intro h₂) μ
+      have e := h (p - unit _ μ) (by simpa [Bond.plus] using h₂) μ
       rw [sub_add_cancel, norm_sub_rev] at e
       simpa [Bond.plus] using e
   rwa [hγ.2.1, hγ.2.2] at this
+
+/-- **The change of a function on the sites within a ball** (`LipSteps.lip_of_steps` for the
+differences in a ball only): `‖f(z) - f(x)‖ ≤ δ |z - x|₁` if the differences of `f` along the bonds
+which leave the sites not farther from `x` than `z` are at most `δ`. -/
+theorem norm_sub_le_of_forall_add_unit {δ : ℝ} {x z : Site n}
+    (h : ∀ p, d1 x p ≤ d1 x z → ∀ ν, ‖f (p + unit _ ν) - f p‖ ≤ δ) :
+    ‖f z - f x‖ ≤ d1 x z * δ :=
+  norm_sub_le_of_forall_between fun p hp ↦ h p (Nat.le.intro hp)
 
 /-- **A function on the sites has the size `m` within `r` of `x`**, in the unit `1/q` with the
 exponent `β`: it is bounded by `m`, its differences along the bonds by `q m`, and the increments of

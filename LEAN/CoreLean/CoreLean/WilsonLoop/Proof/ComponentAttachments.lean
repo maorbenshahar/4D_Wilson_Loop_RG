@@ -900,6 +900,11 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le
   have _ := @Label.IsThirdPairInside.pow_mul_norm_current_config_le
   have _ := @Label.IsThirdPairInside.norm_Ad_gauge_le
+  -- The bonds of which only the second end lies in K'₂, the values of t, and κ = 64.
+  have _ := @Label.IsThirdPairInput.norm_transition_sub_one_le_of_add_unit
+  have _ := @Label.IsThirdPairInside.gauge_mem_complexified
+  have _ := @Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le_of_end
+  have _ := @Label.IsThirdPairInside.exists_pow_mul_norm_current_config_le_of_end
   -- The forms K + K₁, ψ, p + p₁ of eq:chain-entry, and the five numbers at one site.
   have _ := @SecondEntryForms.IsOfSizeOn.of_near
   have _ := @SecondEntryForms.isOfSizeOn_ofMove_of_isUnitBoundAt

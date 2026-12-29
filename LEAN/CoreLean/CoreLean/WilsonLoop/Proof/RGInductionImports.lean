@@ -315,6 +315,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
+public import CoreLean.WilsonLoop.Core.ThirdPairCurrentEnds
 public import CoreLean.WilsonLoop.Core.ChainEntryForms
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry
 public import CoreLean.WilsonLoop.Core.ThirdPairEntrySize
