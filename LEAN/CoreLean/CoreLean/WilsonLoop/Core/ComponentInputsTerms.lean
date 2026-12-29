@@ -146,7 +146,8 @@ theorem exists_topTermSlot (h : ComponentFamilies u c D S E)
     refine ⟨⟨z, none⟩, mem_sigma.2 ⟨mem_pointsIn.2 hz, by simp⟩, rfl, ?_⟩
     have hφ := h.term.cutoff _ u.label.ord_le hj₁ le_rfl
     have hw := norm_weightedAction_mul_hat_le
-      (fun x ↦ (abs_of_nonneg (hφ.nonneg x)).le.trans (hφ.le_one x)) le_rfl (ha.plaquette z rfl)
+      (fun x ↦ (abs_of_nonneg (hφ.nonneg x)).le.trans (hφ.le_one x)) le_rfl
+      fun x hx ↦ ha.plaquette z rfl x (right_ne_zero_of_mul hx)
     rw [TermAction.termAt, DensityCouplings.couplingCoeff, ite_eq_right (lt_irrefl _), norm_neg,
       norm_mul, Complex.norm_real, Real.norm_eq_abs]
     change _ ≤ E * 1
