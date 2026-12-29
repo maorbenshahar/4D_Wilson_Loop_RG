@@ -28,8 +28,10 @@ of the boxes, and the cut-off functions are `θ_∂` and `χ_♯`.
 * `Label.IsThirdPairData.eq_frame_of_far`: `prop:third-pair`(i).
 * `Label.IsThirdPairNear.config_eq_expU`, `Label.IsThirdPairNear.gaugeField_eq_expU`:
   `prop:third-pair`(ii).
+* `Label.IsThirdPairData.base_gauge_eq_expU_boxForm`: `U^ṽ = e^{ia₀A}` on `K₂`.
 * `Label.IsThirdPairNear.gaugeField_eq_expU_gaugeForm`: `U_R = e^{ia₀A_R}` on `K₂`,
-  `prop:third-pair`(iii).
+  `prop:third-pair`(iii); `Label.IsThirdPairData.gaugeField_eq_expU_gaugeForm` is the same from the
+  relation of `U_{h,1/2}` alone.
 
 ## Implementation notes
 
@@ -237,6 +239,37 @@ theorem eq_frame_of_far [NeZero N] (hG : G.LieInput) (hv : ∀ x, v x ∈ G.carr
       (by rw [hD.radius_eq]; omega) hc hv' hW hA
     rwa [hD.radius_eq] at this
 
+/-- **`U^ṽ = e^{ia₀A}` on the bonds of `K₂`** (Core, `prop:second-configuration`(b)): each of them
+lies in the box of one component. -/
+theorem base_gauge_eq_expU_boxForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {β t : ℝ}
+    {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hv : ℓ.IsSecondBoxes P 𝒳 Y β t D.base h₀ v A)
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.thirdSurface P 𝒳 Y)) :
+    D.base.gauge D.boxGauge b.1 b.2 =
+      expU ((Complex.I * (C.spacing 0 : ℂ)) • D.boxForm b.1 b.2) := by
+  obtain ⟨X, hX, hXY, hbox⟩ := h𝒳.exists_forall_mem_treatedBox hY (mem_bondsIn.1 hb).1
+  rw [hD.boxGauge_eq, hD.boxForm_eq]
+  exact (hv.isBoxFrame_secondFrameGauge hX hXY).gauge_eq b (mem_bondsIn.2 ⟨hbox _ (by simp),
+    hbox _ ((dinf_self_add_unit _ _).trans (by
+      have := L_le_chainWidth C n P.toOperationParams
+      have := C.one_lt_L
+      omega))⟩)
+
+/-- **`U_R = e^{ia₀A_R}` on the bonds of `K₂`** (Core, `prop:third-pair`(iii)), if
+`U_{h,1/2} = (e^{ia₀ℋ'''})^{w'''}` on the bonds of `K₂ ∩ 𝒲₂` (`eq:third-inside`). -/
+theorem gaugeField_eq_expU_gaugeForm (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {β t : ℝ}
+    {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+    (hU : EqOnBondsIn (ℓ.thirdSurface P 𝒳 Y ∩ D.hole) D.half
+      ((expMul (C.spacing 0 : ℂ) D.surfaceForm 1).gauge D.surfaceGauge))
+    (hv : ℓ.IsSecondBoxes P 𝒳 Y β t D.base h₀ v A)
+    {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.thirdSurface P 𝒳 Y)) :
+    D.gaugeField b.1 b.2 = expU ((Complex.I * (C.spacing 0 : ℂ)) • D.gaugeForm b.1 b.2) := by
+  refine ThirdPairData.gaugeField_eq_expU_gaugeForm (hD.disjoint_core h𝒳)
+    (fun x hx ↦ hD.isHoleCutoff.eq_one x (subset_siteNbhd _ _ hx))
+    (fun x hx ↦ hD.isHoleCutoff.eq_zero x (by rwa [← hD.radius_eq])) hU
+    (fun b hb ↦ hD.base_gauge_eq_expU_boxForm h𝒳 hY hv (bondsIn_mono sdiff_subset hb)) hb
+
 end IsThirdPairData
 
 /-! ### The relations next to the surface -/
@@ -281,18 +314,8 @@ theorem gaugeField_eq_expU_gaugeForm {β t : ℝ}
     {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hv : ℓ.IsSecondBoxes P 𝒳 Y β t D.base h₀ v A)
     {b : Fin 4 × Site C.size} (hb : b ∈ bondsIn (ℓ.thirdSurface P 𝒳 Y)) :
-    D.gaugeField b.1 b.2 = expU ((Complex.I * (C.spacing 0 : ℂ)) • D.gaugeForm b.1 b.2) := by
-  refine ThirdPairData.gaugeField_eq_expU_gaugeForm (hD.disjoint_core h𝒳)
-    (fun x hx ↦ hD.isHoleCutoff.eq_one x (subset_siteNbhd _ _ hx))
-    (fun x hx ↦ hD.isHoleCutoff.eq_zero x (by rwa [← hD.radius_eq])) hT.half_eq (fun b hb ↦ ?_) hb
-  obtain ⟨m₁, m₂⟩ := mem_bondsIn.1 hb
-  obtain ⟨X, hX, hXY, hbox⟩ := h𝒳.exists_forall_mem_treatedBox hY (mem_sdiff.1 m₁).1
-  rw [hD.boxGauge_eq, hD.boxForm_eq]
-  exact (hv.isBoxFrame_secondFrameGauge hX hXY).gauge_eq b (mem_bondsIn.2 ⟨hbox _ (by simp),
-    hbox _ ((dinf_self_add_unit _ _).trans (by
-      have := L_le_chainWidth C n P.toOperationParams
-      have := C.one_lt_L
-      omega))⟩)
+    D.gaugeField b.1 b.2 = expU ((Complex.I * (C.spacing 0 : ℂ)) • D.gaugeForm b.1 b.2) :=
+  hD.gaugeField_eq_expU_gaugeForm h𝒳 hY hT.half_eq hv hb
 
 end IsThirdPairNear
 

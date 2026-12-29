@@ -896,6 +896,10 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairInside.hs_plaq_config_sub_le
   have _ := @Label.IsThirdPairInside.current_config_eq
   have _ := @Label.IsThirdPairInside.norm_current_config_sub_le_of_mem
+  -- The currents of U_R and of R at the sites of K₂, the first statement of prop:third-pair(vi).
+  have _ := @Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le
+  have _ := @Label.IsThirdPairInside.pow_mul_norm_current_config_le
+  have _ := @Label.IsThirdPairInside.norm_Ad_gauge_le
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one

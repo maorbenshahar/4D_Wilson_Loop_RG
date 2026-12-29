@@ -314,6 +314,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
+public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
 public import CoreLean.WilsonLoop.Core.ZoneField
 public import CoreLean.WilsonLoop.Core.UnitSiteFunction
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
