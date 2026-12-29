@@ -1738,6 +1738,7 @@ public import CoreLean.WilsonLoop.Core.LumpedActionSlice
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
 public import CoreLean.WilsonLoop.Core.LumpedOscillation
 public import CoreLean.WilsonLoop.Core.LumpedOscillationExterior
+public import CoreLean.WilsonLoop.Core.LumpedOscillationFamily
 public import CoreLean.WilsonLoop.Core.LumpedOscillationLayers
 public import CoreLean.WilsonLoop.Core.LumpedOscillationWilson
 public import CoreLean.WilsonLoop.Core.MarkedActivity
