@@ -1013,6 +1013,8 @@ public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.FrameBase
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLink
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkFirst
 public import CoreLean.WilsonLoop.Core.FrameBaseCurrent
 public import CoreLean.WilsonLoop.Core.FrameBaseGauge
 public import CoreLean.WilsonLoop.Core.FreeActionBase
