@@ -150,6 +150,12 @@ public import CoreLean.WilsonLoop.Core.ComponentInputsBoundary
 public import CoreLean.WilsonLoop.Core.ComponentInputsTail
 public import CoreLean.WilsonLoop.Core.ComponentInputsTerms
 public import CoreLean.WilsonLoop.Core.ComponentInputsFields
+public import CoreLean.WilsonLoop.Core.ComponentReadings
+public import CoreLean.WilsonLoop.Core.ComponentReadingsFamilies
+public import CoreLean.WilsonLoop.Core.ComponentReadingsGeometry
+public import CoreLean.WilsonLoop.Core.ComponentReadingsCube
+public import CoreLean.WilsonLoop.Core.ComponentReadingsDomains
+public import CoreLean.WilsonLoop.Core.ComponentReadingsActual
 public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
 public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexUniform
 public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers

@@ -699,6 +699,12 @@ public import CoreLean.WilsonLoop.Core.ComponentInterior
 public import CoreLean.WilsonLoop.Core.ComponentLocality
 public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.ComponentNumbers
+public import CoreLean.WilsonLoop.Core.ComponentReadings
+public import CoreLean.WilsonLoop.Core.ComponentReadingsActual
+public import CoreLean.WilsonLoop.Core.ComponentReadingsCube
+public import CoreLean.WilsonLoop.Core.ComponentReadingsDomains
+public import CoreLean.WilsonLoop.Core.ComponentReadingsFamilies
+public import CoreLean.WilsonLoop.Core.ComponentReadingsGeometry
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentStageCost
 public import CoreLean.WilsonLoop.Core.ComponentStep
