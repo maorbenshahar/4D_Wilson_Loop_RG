@@ -573,6 +573,15 @@ theorem componentAttachments : True := by
   -- the third field near the boundary of its domain (lem:boundary-field-third)
   have _ := @Label.AreSmallOld.exists_unit_thirdField_le
   have _ := @Label.AreSmallOld.thirdField_boundary_hypotheses_one
+  -- The three fields at a pair (prop:boundary-fields), the frame and link tests,
+  -- and compatibility of the numerical and stage hypotheses.
+  have _ := @MinimiserConstants.exists_boundary_fields
+  have _ := @BoundaryScale.first_frame_small
+  have _ := @BoundaryScale.second_link_small
+  have _ := @BoundaryScale.glued_small
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists
+  have _ := @stageFrameBounds_zero
+  have _ := @Label.isStageComparison_averages
   -- the statements on a link of a chain (lem:collar-flow, lem:chain-link)
   have _ := @MinimiserConstants.CollarFlow
   have _ := @MinimiserConstants.ChainLink
