@@ -19,6 +19,9 @@ hypotheses of `prop:membership-moves`:
 * the field `𝔶₂` of the second link, which is the move `𝔄` of the third, is small off `𝒲₂` by
   `eq:second-configuration`, and in `𝒲₂` it is the logarithm of the product of `lem:chain-link`.
 
+The numbers which the statements here ask to be small are bounded by the first condition of
+`eq:move-smallness` in `Core/LinkRepairNumbers.lean`.
+
 ## Main statements
 
 * `IsFactorField.isSmallForm`: the field of `eq:factor-field` is small.
@@ -124,7 +127,7 @@ variable [NeZero N] [CompactSpace G.carrier]
   {Zr : MinimiserCentre G C.toScales} {Wp : Finset (Site C.size)}
   {B : FlowBase N C.toScales} {A : ℓ.ChainArguments N}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
-  {θ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ : Form1 N C.size}
+  {θ χ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ : Form1 N C.size}
   {u₀ v k₃ h υ g₂ k₂ g₀ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
@@ -132,7 +135,7 @@ variable [NeZero N] [CompactSpace G.carrier]
 
 local notation "Jₛ" => secondPairArgument ℓ P 𝒳 𝔫 R s z Y₂ v A₀ θ B g₀ A y₃ k₃
 local notation "output₂" => IsSecondOutput h𝒳 hL 𝔫 ν Y₃ Y₂ Zr Z Wp Cfl Cl e C₂₈ ϑcol ϑf
-  ϑ cg Cβ t τ₀ ς B 𝔄 A h₀ v A₀ θ u₀ y₃ k₃ χ₂ Jₛ h 𝒜 E υ y₂ g₂ k₂
+  ϑ cg Cβ t τ₀ ς B 𝔄 A h₀ v A₀ θ u₀ y₃ k₃ χ Jₛ h 𝒜 E υ y₂ g₂ k₂
 local notation "𝔪₂" => secondBound h𝒳 hL 𝔫 ν Y₂ Y₃ Z Cfl Cl e 𝔄 (ChainArguments.form₃ A) Jₛ
 
 /-! ### The three links -/
@@ -174,7 +177,7 @@ theorem HasMoveSources.isSmallLinkArgument_third
     (hB : C.toScales.IsSmallForm (bondsIn (𝔖₃).X) (1 / 2048) B.form)
     (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) (hY : Y₂ ⊆ Y₃)
     (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
-    (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ₂)
+    (hχ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ)
     (hς₀ : 0 ≤ C₂₈ * ς) (hς : 6 * (C₂₈ * ς) ≤ 1 / 2048) (h𝔪 : ∀ x ∈ (𝔖₂).Y, 𝔪₂ x ≤ 1 / 2048) :
     (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B y₂ k₂ A.form₁) :=
   H.isSmallLinkArgument_thirdLinkArgument hY₂ hY h₁₂ hχ hς₀ hς

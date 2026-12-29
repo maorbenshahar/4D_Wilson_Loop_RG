@@ -254,6 +254,8 @@ public import CoreLean.WilsonLoop.Core.LiftSums
 public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar

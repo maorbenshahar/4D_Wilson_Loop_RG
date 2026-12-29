@@ -1760,6 +1760,8 @@ public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRepairCollar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
 public import CoreLean.WilsonLoop.Core.LinkRepairThird
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkRestriction

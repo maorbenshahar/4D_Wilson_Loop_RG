@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
@@ -1193,6 +1195,14 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_first.{0, 0}
   have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_second
   have _ := @Label.AreSmallOld.HasMoveSources.isSmallLinkArgument_third
+  -- Core prop:membership-moves, eq:move-smallness. With `ϑ₃` small in terms of the constants of the
+  -- first two configurations the three configurations apply, and the hypotheses can be met.
+  have _ := @moveThreshold_pos
+  have _ := @Label.AreSmallOld.IsMovePair.links_of_moveSmallness.{0, 0}
+  have _ := @isFactorField_zero.{0}
+  have _ := @HasMoveProfile.const
+  have _ := @Label.AreSmallOld.exists_hasMoveSources_of_eq_zero
+  have _ := @Label.AreSmallOld.exists_isMovePair_one.{0}
   trivial
 
 end CoreLean.WilsonLoop

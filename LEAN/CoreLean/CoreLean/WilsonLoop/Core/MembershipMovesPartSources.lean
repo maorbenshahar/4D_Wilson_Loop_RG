@@ -107,6 +107,40 @@ variable {t τ tΛ e K ρ₁ : ℝ} {Λ : LinkObjects N C.toScales G}
 local notation "ς" => chainSecondSize h𝒳 hL 𝔫 ν Y₂ Y₃ Z J₂ J₃ t τ tΛ e
 local notation "sₕ" => collarSource h𝒳 hL 𝔫 ν Y₁ Y₂ Z Λ
 
+/-- **The number `ς` of `eq:second-smallness` is small** (Core, the proof of
+`prop:membership-moves`): it is at most a multiple of `Mt + τ₀ + M⁷(ρ_{0,n} + ρ_{1,n})`, by the
+bounds of the move and of the boundary fields of the first two links. -/
+theorem HasMoveSources.chainSecondSize_le (h : Moves) (hv : ν₁ ≤ 6) (hK : 1 ≤ K) (ht : 0 ≤ t)
+    (hτ : 0 ≤ τ) (hρ : 0 ≤ ρ₁) (hΛ : tΛ ≤ (K - 1) * (C.M * t))
+    (hb : e ≤ (K - 3) * (C.M ^ 7 * (r n + ρ₁))) :
+    ς ≤ K * (C.M * t + τ + C.M ^ 7 * (r n + ρ₁)) := by
+  have hM : (1 : ℝ) ≤ C.M := by exact_mod_cast (pow_pos C.L_pos _ : 0 < C.M)
+  have hr := h.profile.nonneg n
+  have hm : 3 * r n ≤ 3 * (C.M ^ 7 * (r n + ρ₁)) := by
+    gcongr
+    exact (le_add_of_nonneg_right hρ).trans
+      (le_mul_of_one_le_left (add_nonneg hr hρ) (one_le_pow₀ hM))
+  unfold chainSecondSize
+  refine le_trans (add_le_add_left (add_le_add (add_le_add_right
+    ((supOn_le_iff (add_nonneg hr hr)).2 ?_) _)
+    ((supOn_le_iff hr).2 fun y _ ↦ boundary_le h.second h.profile hv y)) _) ?_
+  · intro y _
+    refine add_le_add ?_ (boundary_le h.first h.profile hv y)
+    have hpr : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
+    refine le_trans ?_ ((h.move y).trans ((mul_le_of_le_one_left hpr
+      (by linarith only [hv])).trans (layerProfile_le_radius h.profile y)))
+    refine (LocalisedSetting.weightedUnitNorm_le_iff (DomainSeq.decaySup_nonneg
+      fun z ↦ unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).2 fun z hz ↦ ?_
+    refine (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_)
+      (unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).trans
+      (DomainSeq.exp_mul_le_decaySup (p := id) (i := z)
+        (f := fun w ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation
+          ((𝔖₃).D.spacingAt w) w) hz)
+    simp only [id]
+    have := mul_nonneg h.profile.rate ((𝔖₃).D'.siteDist_nonneg y z)
+    linarith
+  · linarith only [hΛ, hb, hm, le_mul_of_one_le_left ht hM, le_mul_of_one_le_left hτ hK]
+
 /-- `MoveSizes` from `eq:second-smallness`, the box and reference bounds,
 and the second-link estimate restricted to the collar in `prop:membership-moves`. -/
 theorem HasMoveSources.moveSizes (h : Moves) (hv : ν₁ ≤ 6)
@@ -132,31 +166,7 @@ theorem HasMoveSources.moveSizes (h : Moves) (hv : ν₁ ≤ 6)
   refine ⟨hM, hk, ht, hτ, hr, hρ, hw, hd, hq, hς, ?_, ?_, ?_⟩
   · unfold chainThirdSize
     split <;> positivity
-  · have hm : 3 * r n ≤ 3 * (C.M ^ 7 * (r n + ρ₁)) := by
-      gcongr
-      exact (le_add_of_nonneg_right hρ).trans
-        (le_mul_of_one_le_left (add_nonneg hr hρ) (one_le_pow₀ hM))
-    unfold chainSecondSize
-    refine le_trans (add_le_add_left (add_le_add (add_le_add_right
-      ((supOn_le_iff (add_nonneg hr hr)).2 ?_) _)
-      ((supOn_le_iff hr).2 fun y _ ↦ boundary_le h.second h.profile hv y)) _) ?_
-    · intro y _
-      refine add_le_add ?_ (boundary_le h.first h.profile hv y)
-      have hpr : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
-      refine le_trans ?_ ((h.move y).trans ((mul_le_of_le_one_left hpr
-        (by linarith only [hv])).trans (layerProfile_le_radius h.profile y)))
-      refine (LocalisedSetting.weightedUnitNorm_le_iff (DomainSeq.decaySup_nonneg
-        fun z ↦ unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).2 fun z hz ↦ ?_
-      refine (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_)
-        (unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).trans
-        (DomainSeq.exp_mul_le_decaySup (p := id) (i := z)
-          (f := fun w ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation
-            ((𝔖₃).D.spacingAt w) w) hz)
-      simp only [id]
-      have := mul_nonneg h.profile.rate ((𝔖₃).D'.siteDist_nonneg y z)
-      linarith
-    · linarith only [hΛ, hb, hm, le_mul_of_one_le_left ht hM,
-        le_mul_of_one_le_left hτ (show 1 ≤ K by linarith)]
+  · exact h.chainSecondSize_le hv (by linarith) ht hτ hρ hΛ hb
   · have hsh : sₕ ≤ K * (r n + C.M * ς) :=
       (supOn_le_iff (by positivity)).2 fun y hy ↦ hs y hy.1 hy.2
     unfold chainThirdSize
