@@ -146,6 +146,10 @@ public import CoreLean.WilsonLoop.Core.ComponentEvaluationBounds
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
+public import CoreLean.WilsonLoop.Core.ComponentInputsBoundary
+public import CoreLean.WilsonLoop.Core.ComponentInputsTail
+public import CoreLean.WilsonLoop.Core.ComponentInputsTerms
+public import CoreLean.WilsonLoop.Core.ComponentInputsFields
 public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
 public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
 public import CoreLean.WilsonLoop.Core.ComponentIntegralReal
