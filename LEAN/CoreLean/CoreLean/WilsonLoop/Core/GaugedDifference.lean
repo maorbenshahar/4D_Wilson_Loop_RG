@@ -38,9 +38,9 @@ variable {N : ℕ} {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
--- Choose a test radius from the observed change. This also covers directions of zero
--- block seminorm, for which the line stays in the chart for every complex parameter.
-private theorem norm_sub_le_on_gauge_line {f : ℂ → Mat} {d C ρ : ℝ}
+/-- Cauchy's estimate for the lines of Core `lem:chain-far`. Choosing the test radius
+from the observed change covers even directions of zero block seminorm. -/
+theorem norm_sub_le_on_gauge_line {f : ℂ → Mat} {d C ρ : ℝ}
     (hd : 0 ≤ d) (hC : 0 < C) (hρ : 0 < ρ) (h₀ : ‖f 0‖ ≤ C * ρ) (h₁ : ‖f 1‖ ≤ C * ρ)
     (hf : ∀ z : ℂ, ‖z‖ * d ≤ ρ / 2 → AnalyticAt ℂ f z ∧ ‖f z‖ ≤ C * ρ) :
     ‖f 1 - f 0‖ ≤ 8 * C * d := by
