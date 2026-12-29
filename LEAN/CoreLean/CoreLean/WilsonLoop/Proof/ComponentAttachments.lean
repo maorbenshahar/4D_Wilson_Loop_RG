@@ -887,6 +887,8 @@ theorem componentAttachments : True := by
   have _ := @pow_mul_norm_currentRemainder_le
   have _ := @pow_mul_norm_current_twice_moved_sub_le
   have _ := @ThirdPairData.config_eq_expMul_insideForm
+  -- prop:third-pair(v): the suppositions hold at the trivial configuration.
+  have _ := @Label.exists_isThirdPairInside_one
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one

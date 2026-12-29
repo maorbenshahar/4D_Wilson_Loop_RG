@@ -312,6 +312,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
+public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ZoneField
 public import CoreLean.WilsonLoop.Core.UnitSiteFunction
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
