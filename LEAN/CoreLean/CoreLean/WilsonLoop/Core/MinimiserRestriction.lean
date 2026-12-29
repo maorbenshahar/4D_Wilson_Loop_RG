@@ -161,10 +161,12 @@ sequences; and
 `c(b) = (e^{ia₀H(b)}c^r)^{w(b)}`
 
 on the bonds in `W'`, with the first line of `eq:comparison` on the sequence `D'` for the rows
-`B_+(b)`, at the rate `δ₂` of `Q` (`IsComplexComparisonMove`). -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMinimalOrbit hr hG)
-    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
-    ∃ ϱ c Kh : ℝ, 0 < c ∧ 0 ≤ Kh ∧ ∀ ⦃S : Scales⦄, 2 ≤ S.mT →
+`B_+(b)`, at the rate `δ₂` of `Q` (`IsComplexComparisonMove`).
+The threshold `ϱ` can be chosen before the centre bound `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily_uniform
+    (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) :
+    ∃ ϱ : ℝ, ∀ ⦃B₆ : ℝ⦄, 0 ≤ B₆ → ∃ c Kh : ℝ, 0 < c ∧ 0 ≤ Kh ∧ ∀ ⦃S : Scales⦄, 2 ≤ S.mT →
       ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄, K.Fits D →
       ∀ ⦃e' : ℕ⦄ ⦃he' : e' ≤ S.mT⦄ ⦃R' : ℕ⦄ [NeZero R'] ⦃D' : DomainSeq S e' he' R'⦄, K.Fits D' →
       ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) → (∀ j, D'.Ω j ⊆ D.Ω j) →
@@ -200,11 +202,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
   by_cases hodd : Odd L ∧ 3 ≤ L
   swap
   · -- there are no sequences of such a scale factor
-    exact ⟨0, 1, 0, one_pos, le_rfl, fun S _ _ _ _ _ _ hD ↦
-      absurd ⟨hD.L_eq ▸ S.odd_L, hD.L_eq ▸ S.three_le_L⟩ hodd⟩
+    exact ⟨0, fun _ _ ↦ ⟨1, 0, one_pos, le_rfl, fun S _ _ _ _ _ _ hD ↦
+      absurd ⟨hD.L_eq ▸ S.odd_L, hD.L_eq ▸ S.three_le_L⟩ hodd⟩⟩
+  obtain ⟨ϱ₁, _, _, horbit⟩ := hQ.exists_isComparisonMove_and_mem_orbit hR₂
+  refine ⟨max ϱ₁ (max Q.ϱ ((Lattices.SeqDom.torus L hodd.1 hodd.2).toContSeq.r1 (1 / 2) Q.δ₂)), ?_⟩
+  intro B₆ hB₆
   obtain ⟨cr, Kh, hcr, hKh, hrows⟩ := DomainSeq.exists_averageRows_complexAxialMinimiser hG L hB₆
   obtain ⟨cA, CA, hcA, hCA, hCAa, hA⟩ := hK.exists_data_of_mem_rowPolydisc
-  obtain ⟨ϱ₁, _, _, horbit⟩ := hQ.exists_isComparisonMove_and_mem_orbit hR₂
   obtain ⟨c, hc, h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₉, h₁₀, h₁₁⟩ : ∃ c > (0 : ℝ), c ≤ cr ∧ c ≤ cA ∧
       CA * c ≤ K.a₁v ∧ K.B₃ * CA * c ≤ Q.a₀ ∧
       (L : ℝ) ^ 2 * K.B₃ * CA * c ≤ regAvgSmallConst G r L ∧
@@ -215,8 +219,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
       ((L : ℝ) ^ 2 * K.B₃ * CA, regAvgSmallConst G r L), (2 * (L : ℝ) ^ 2 * K.B₃ * CA, Q.εMax),
       (K.B₃ * CA, cr), (Kh, Q.ρ), (1, 1 / 2), (Kh, 1 / 4)]
         (by simp [hcr, hcA, hc₀, K.a₁v_pos, Q.a₀_pos, Q.εMax_pos, Q.ρ_pos])
-  refine ⟨max ϱ₁ (max Q.ϱ ((Lattices.SeqDom.torus L hodd.1 hodd.2).toContSeq.r1 (1 / 2) Q.δ₂)),
-    c, Kh, hc, hKh, ?_⟩
+  refine ⟨c, Kh, hc, hKh, ?_⟩
   intro S hmT e he R _ D hD e' he' R' _ D' hD' hϱ hΩ heM₁ heM₁' W W' hW'W a s ha hac hs hsc Z hZ hZa
     hbd hrad
   obtain rfl : S.L = L := hD.L_eq
@@ -319,6 +322,43 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
   exact ⟨_, _, hHan, hwan, fun b hb ↦ ⟨(hrows b hb).1, (hrows b hb).2.1,
     fun j hj b' hbD hb' hbW ↦ (DomainSeq.averageRows_toLBond hj hb' hbW).symm.trans
       (hcommon j hj b' hbD hb' hbW hb), hmove b hb⟩⟩
+
+/-- The restriction family of Core `prop:third-inside` for fixed `B₆`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
+    ∃ ϱ c Kh : ℝ, 0 < c ∧ 0 ≤ Kh ∧ ∀ ⦃S : Scales⦄, 2 ≤ S.mT →
+      ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄, K.Fits D →
+      ∀ ⦃e' : ℕ⦄ ⦃he' : e' ≤ S.mT⦄ ⦃R' : ℕ⦄ [NeZero R'] ⦃D' : DomainSeq S e' he' R'⦄, K.Fits D' →
+      ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) → (∀ j, D'.Ω j ⊆ D.Ω j) →
+      ∀ ⦃heM₁ heM₁' : K.eM₁ ≤ S.mT + S.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂)
+        (W' : D'.Support K.eM₁ heM₁' K.R₂), W'.sites ⊆ W.sites →
+      ∀ ⦃a s : ℝ⦄, 0 ≤ a → a ≤ c → 0 ≤ s → s ≤ c → ∀ ⦃Z : MinimiserCentre G S⦄,
+      D.IsRegularCentre hr hG W.sites K.a₀v K.a₁v Z → IsRegularData hr D W.sites Z.data a →
+      Z.bound = B₆ → s ≤ Z.radius →
+      ∃ (H : (LBond D.toSeqDom → Mat) → Form1 N S.size)
+        (w : (LBond D.toSeqDom → Mat) → Site S.size → GLN),
+        AnalyticOnNhd ℂ H (rowPolydiscC G (LBond D.toSeqDom) s) ∧
+        (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Mat)) (rowPolydiscC G (LBond D.toSeqDom) s)) ∧
+        ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
+          D.IsComplexAxialMinimiserDefined hG W.sites K.a₀v Z.data Z.field Z.radius Z.bound
+            (retainedBackgroundMovedData (Z.data.toLayer D) b) ∧
+          D'.averageRows W'.sites (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius
+            Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) Z.field.toConfig ∈
+              rowPolydiscC G (LBond D'.toSeqDom) (Kh * ‖b‖) ∧
+          (∀ j (hj : j ≤ S.k) (b' : Fin 4 × Site (S.cellNum j)) (hbD : b' ∈ D.layerBonds j hj),
+            b' ∈ D'.layerBonds j hj → b' ∈ S.bondsWithin j hj W'.sites →
+              bondRows (S.complexAverages (D.complexAxialMinimiser hG W.sites Z.data Z.field
+                Z.radius Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) j)
+                  (S.complexAverages Z.field.toConfig j) b' = b (D.toLBond hj b' hbD)) ∧
+          IsComplexComparisonMove D' W'.sites ((SupportField.restrict W.sites Z.field).extend 1)
+            Q.δ₂ (2 * Q.B₆) Q.Ctm
+            (D'.averageRows W'.sites (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius
+              Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) Z.field.toConfig)
+            (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+              (retainedBackgroundMovedData (Z.data.toLayer D) b)) (H b) (w b) := by
+  obtain ⟨ϱ, h⟩ := hK.exists_restrictionFamily_uniform hQ
+  obtain ⟨c, Kh, H⟩ := h hB₆
+  exact ⟨ϱ, c, Kh, H⟩
 
 end WilsonLoop
 

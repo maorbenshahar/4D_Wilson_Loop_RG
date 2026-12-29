@@ -561,6 +561,7 @@ public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLandauOperatorsOne
 public import CoreLean.WilsonLoop.Core.ChainLiftSource
 public import CoreLean.WilsonLoop.Core.ChainLink
+public import CoreLean.WilsonLoop.Core.ChainLinkCollar
 public import CoreLean.WilsonLoop.Core.ChainLinkSource
 public import CoreLean.WilsonLoop.Core.ChainLocality
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
@@ -4485,6 +4486,7 @@ public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
 public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
 public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunInputs
 public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms

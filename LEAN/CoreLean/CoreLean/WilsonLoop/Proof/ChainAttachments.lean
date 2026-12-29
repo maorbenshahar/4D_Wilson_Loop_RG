@@ -1366,6 +1366,11 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration on the refinement containing components.
   have _ := @Label.AreSmallOld.IsThirdEvaluation.link_centre.{0}
   have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration.{0}
+  -- Core prop:third-inside, lem:chain-link and prop:third-configuration.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdInsideRuns
+  have _ := open MinimiserConstants.BoxConstants in
+    @HasThirdConfigChainRunsWithBounds.exists_pair_terms_of_link
+  have _ := @Label.RChoice.IsChainRegularTerm.starForms_le_of_chainRegularTerm
   trivial
 
 end CoreLean.WilsonLoop
