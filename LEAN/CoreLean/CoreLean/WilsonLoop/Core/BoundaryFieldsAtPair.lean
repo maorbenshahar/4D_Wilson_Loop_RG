@@ -134,7 +134,7 @@ theorem HasScales.eventually_exists_const {R : ℝ≥0} {KE c κ b Rₕ d ϑ : �
     ∀ᶠ M : ℝ in atTop, ∃ x ∈ Set.Ioc 0 ϑ, ∃ S : BoundaryScale B W M n, S.A = A ∧ S.κ = κ ∧
       S.b = b ∧ S.Cρ = R ∧ (S.ρ = fun _ ↦ x) ∧ S.ε = 2 * x + 2 * ((B.C₃ : ℝ) * R) * x ∧
       S.d ≤ c ∧ S.d ≤ d ∧ M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
-      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ x := by
+      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ x ∧ S.t = 0 := by
   obtain ⟨D, -, H⟩ := h
   obtain ⟨c₀, hc₀, H⟩ := H A
   obtain ⟨η, hη, H⟩ := H 1 1 κ 0 d ϑ hκ hd hϑ
@@ -163,14 +163,14 @@ theorem HasScales.eventually_exists_const {R : ℝ≥0} {KE c κ b Rₕ d ϑ : �
   have hxϑ : x ≤ ϑ := by
     have h₁ := le_mul_of_one_le_left hx.le (one_le_pow₀ (n := 8) hM)
     linarith only [hm, h₁, hη.2, hx]
-  obtain ⟨S, hA, hC, -, hρ, hk, hB, -, -, -, -, he, -, -, -, hd', hd'', -⟩ :=
+  obtain ⟨S, hA, hC, -, hρ, hk, hB, ht₀, -, -, -, he, -, -, -, hd', hd'', -⟩ :=
     H n M (fun _ ↦ x) x (F * x) 0 0 0 0 0 0 b hM (fun _ _ ↦ hx.le) hg
       (by simp) (by unfold F; ring) le_rfl le_rfl le_rfl le_rfl (by simp) le_rfl le_rfl
       ⟨hb.1.le, hb.2⟩ hblock (by positivity) (by simpa using hx.le) hmove
   refine ⟨x, ⟨hx, hxϑ⟩, S, hA, hk, hB, by rw [hC, mul_one], hρ, by rw [he]; unfold F; ring, hd',
     hd'', ?_⟩
   rw [he]
-  refine ⟨by linarith only [h16], by linarith only [h5], ?_⟩
+  refine ⟨by linarith only [h16], by linarith only [h5], ?_, ht₀⟩
   have hL : (8 : ℝ) ≤ L := by exact_mod_cast le_trans (by decide : 8 ≤ 28) W.hL
   have ht := mul_le_mul_of_nonneg_right (hL.trans (le_mul_of_one_le_right (by positivity) hR))
     (show 0 ≤ δ * M by positivity)
@@ -187,7 +187,7 @@ theorem HasScales.eventually_exists {R : ℝ≥0} {KE c κ b Rₕ : ℝ}
       S.d ≤ c ∧ 0 < S.ε ∧ M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
       exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ S.ρ n := by
   filter_upwards [h.eventually_exists_const A n Rₙ hc hκ hb hR hc one_pos] with M hM
-  obtain ⟨x, hx, S, hA, hk, hB, -, hρ, he, hd, -, h16, h5, hexp⟩ := hM
+  obtain ⟨x, hx, S, hA, hk, hB, -, hρ, he, hd, -, h16, h5, hexp, -⟩ := hM
   exact ⟨S, hA, hk, hB, hd, by rw [he]; have := hx.1; positivity, h16, h5, by rw [hρ]; exact hexp⟩
 
 /-- **A choice of the coefficients of `prop:boundary-fields`** (Core) with given values of the

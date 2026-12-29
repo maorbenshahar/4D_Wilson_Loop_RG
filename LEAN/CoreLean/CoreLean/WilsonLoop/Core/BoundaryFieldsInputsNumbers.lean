@@ -138,18 +138,19 @@ theorem HasScales.exists_isMoveScale (h : B.HasScales W Rb KE c) (hRb : 1 ≤ Rb
 `prop:membership-moves`): for all large `M` there are radii of the constructions and a scale with
 `BoundaryScale.IsMoveScale`, `eq:box-general-smallness` and the lower bound of the radius in
 `eq:boundary-smallness`, for any numbers `A`, `κ ≥ 0`, `b ∈ (0, 1]` and any values `Rₙ`, `Rₕ` of the
-geometric parameters. -/
+geometric parameters.  The radii here are constant and the bound `t` of the base is zero. -/
 theorem HasScales.eventually_exists_isMoveScale {κ b Rₕ : ℝ} (h : B.HasScales W Rb KE c)
     (hRb : 1 ≤ Rb) (hc : 0 < c) (hc' : 0 < c') (N : ℕ) (A : ArgumentNumbers) (n : ℕ) (Rₙ : ℝ)
     (hκ : 0 ≤ κ) (hb : b ∈ Set.Ioc (0 : ℝ) 1) (hR : 1 ≤ Rₕ) :
     ∀ᶠ M : ℝ in atTop, ∃ (R : EvaluationRadii) (S : BoundaryScale B W M n),
       S.IsMoveScale N R c c' (B.C₃ * Rb) ∧ S.A = A ∧ S.κ = κ ∧ S.b = b ∧
       M ^ 16 * S.ε ≤ c ∧ M ^ 5 * Rₙ * S.ε ≤ c ∧
-      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ R.ρ₀ n := by
+      exp (-(1 / 8 * (W.δ / 4 / 2) * (L * M * Rₕ))) ≤ R.ρ₀ n ∧ S.t = 0 ∧
+      ∀ i j, R.ρ₀ i = R.ρ₀ j := by
   filter_upwards [h.eventually_exists_const A n Rₙ hc hκ hb hR
     (d := 1 / (1 + 512 * (L : ℝ) ^ 2 * √N)) (ϑ := min (1 / 2048) c') (by positivity)
     (by positivity)] with M hM
-  obtain ⟨x, hx, S, hA, hk, hB, hC, hρ, he, hd, hd', h16, h5, hexp⟩ := hM
+  obtain ⟨x, hx, S, hA, hk, hB, hC, hρ, he, hd, hd', h16, h5, hexp, ht⟩ := hM
   have hRb' : (1 : ℝ) ≤ Rb := by exact_mod_cast hRb
   have hd₀ : 0 ≤ S.d := (mul_nonneg (zero_le_one.trans S.move.block) (mul_nonneg zero_le_two
     (S.move.base.trans S.le_link.1))).trans S.second_link_small.2
@@ -172,7 +173,7 @@ theorem HasScales.eventually_exists_isMoveScale {κ b Rₕ : ℝ} (h : B.HasScal
       ratio := fun _ _ ↦ by rw [hC]; exact le_mul_of_one_le_left hx.1.le hRb'
       radius_le := hx.2.trans (min_le_left _ _)
       radius_le' := hx.2.trans (min_le_right _ _)
-      eps_eq := he }, hA, hk, hB, h16, h5, hexp⟩
+      eps_eq := he }, hA, hk, hB, h16, h5, hexp, ht, fun _ _ ↦ rfl⟩
 
 end BoundaryFieldNumbers
 

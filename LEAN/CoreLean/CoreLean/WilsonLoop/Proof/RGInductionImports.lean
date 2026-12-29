@@ -266,6 +266,7 @@ public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.FirstConfigBeforeSecond
 public import CoreLean.WilsonLoop.Core.MembershipMovesFields
 public import CoreLean.WilsonLoop.Core.MembershipMovesLinks
+public import CoreLean.WilsonLoop.Core.MembershipMovesNumbers
 public import CoreLean.WilsonLoop.Core.MembershipMovesPair
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors

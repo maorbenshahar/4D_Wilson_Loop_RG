@@ -1368,6 +1368,7 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_boundary_fields_with_maps
   -- Core prop:membership-moves, the first two links with the third field as the only input.
   have _ := @Label.AreSmallOld.AreSecondConfigMaps.exists_forms_firstTwoLinks.{0, 0}
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_move
   trivial
 
 end CoreLean.WilsonLoop
