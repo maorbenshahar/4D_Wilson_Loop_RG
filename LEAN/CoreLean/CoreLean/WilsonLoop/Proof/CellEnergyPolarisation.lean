@@ -22,6 +22,9 @@ the complex ones ("The quadratic part" of the proof of Core `lem:cell-smooth`).
 * `RegularFamily.IsRegular.norm_cellEnergy_le_polarisation`: for `F̂` with values in `𝔤^c`, the
   energy is bounded by the energies of the four families `ℜ F̂`, `ℑ F̂`, `ℜ F̂ + ℑ F̂` and
   `ℜ F̂ - ℑ F̂` with values in `𝔤`.
+* `RegularFamily.IsRegular.norm_cellEnergy_le_of_forall_lie`: a bound `K` of the energy at the
+  antisymmetric families with values in `𝔤` gives the bound `3 K` at the antisymmetric families
+  with values in `𝔤^c`.
 
 ## References
 
@@ -130,6 +133,39 @@ theorem IsRegular.norm_cellEnergy_le_polarisation
   rw [norm_mul, norm_div, Complex.norm_I, Complex.norm_two, one_div, ← div_eq_inv_mul]
   gcongr
   exact norm_sub_le _ _
+
+/-- **A bound of the energy at the real families bounds it at the complex ones** (Core
+`lem:cell-smooth`, last paragraph): if the energy is at most `K` at every antisymmetric family
+with values in `𝔤` and entries of norm at most `2 f`, it is at most `3 K` at every antisymmetric
+family with values in `𝔤^c` and entries of norm at most `f`. -/
+theorem IsRegular.norm_cellEnergy_le_of_forall_lie
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀)
+    (hα₁ : 0 < α₁) (hG : G.LieInput) (β : ℝ) (Q S : Finset (Site C.size)) (x₀ : Site C.size)
+    {F : Fin 4 → Fin 4 → Mat} (hF : ∀ κ ν, F κ ν ∈ G.lieC) (hanti : ∀ κ ν, F ν κ = -F κ ν)
+    {f K : ℝ} (hf : ∀ κ ν, ‖F κ ν‖ ≤ f)
+    (hK : ∀ W : Fin 4 → Fin 4 → Mat, (∀ κ ν, W κ ν ∈ G.lie) → (∀ κ ν, W ν κ = -W κ ν) →
+      (∀ κ ν, ‖W κ ν‖ ≤ 2 * f) → ‖E.cellEnergy (C.spacing 0) hG β Q S x₀ W‖ ≤ K) :
+    ‖E.cellEnergy (C.spacing 0) hG β Q S x₀ F‖ ≤ 3 * K := by
+  set Fr : Fin 4 → Fin 4 → Mat := fun κ ν ↦ (ℜ (F κ ν) : Mat)
+  set Fi : Fin 4 → Fin 4 → Mat := fun κ ν ↦ (ℑ (F κ ν) : Mat)
+  have hr κ ν : Fr κ ν ∈ G.lie := GaugeGroup.realPart_mem_lie (hF κ ν)
+  have hi κ ν : Fi κ ν ∈ G.lie := GaugeGroup.imaginaryPart_mem_lie (hF κ ν)
+  have hrn κ ν : ‖Fr κ ν‖ ≤ f := (realPart.norm_le _).trans (hf κ ν)
+  have hin κ ν : ‖Fi κ ν‖ ≤ f := (imaginaryPart.norm_le _).trans (hf κ ν)
+  have hra κ ν : Fr ν κ = -Fr κ ν := by simp [Fr, hanti κ ν]
+  have hia κ ν : Fi ν κ = -Fi κ ν := by simp [Fi, hanti κ ν]
+  have hf₀ : 0 ≤ f := (norm_nonneg _).trans (hf 0 0)
+  have h₁ := hK Fr hr hra fun κ ν ↦ (hrn κ ν).trans (by linarith)
+  have h₂ := hK Fi hi hia fun κ ν ↦ (hin κ ν).trans (by linarith)
+  have h₃ := hK (Fr + Fi) (fun κ ν ↦ (G.lieSubmodule hG).add_mem (hr κ ν) (hi κ ν))
+    (fun κ ν ↦ by simp [hra κ ν, hia κ ν, add_comm])
+    fun κ ν ↦ (norm_add_le _ _).trans (by linarith [hrn κ ν, hin κ ν])
+  have h₄ := hK (Fr - Fi) (fun κ ν ↦ (G.lieSubmodule hG).sub_mem (hr κ ν) (hi κ ν))
+    (fun κ ν ↦ by simp only [Pi.sub_apply, hra κ ν, hia κ ν]; abel)
+    fun κ ν ↦ (norm_sub_le _ _).trans (by linarith [hrn κ ν, hin κ ν])
+  refine (hE.norm_cellEnergy_le_polarisation hP₀ hP hL hα₀ hα₁ hG β Q S x₀ hF).trans ?_
+  linarith
 
 end RegularFamily
 

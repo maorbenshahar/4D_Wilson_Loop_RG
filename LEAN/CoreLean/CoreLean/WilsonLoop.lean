@@ -473,6 +473,7 @@ public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellLinearGauge
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
