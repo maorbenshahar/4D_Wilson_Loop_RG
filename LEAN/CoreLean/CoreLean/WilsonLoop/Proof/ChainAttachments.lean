@@ -648,6 +648,12 @@ theorem chainAttachments : True := by
   have _ := @DomainSeq.centreGauge_eq_one_of_mem_detB.{0}
   -- Core lem:stage-frame (a), including the comparison with the second setting.
   have _ := @Label.AreSmallOld.exists_isFlowBase_stageFrame.{0}
+  -- Core lem:stage-frame (ii). Keep all layers in the spatial estimate.
+  -- The old interface charges the omitted layers to the remainder.
+  have _ := @Label.AreSmallOld.IsStageFieldSource.unitNorm_stageFrameProduct_le
+  have _ := @Label.AreSmallOld.IsStageFieldSource.product_bounds
+  have _ := @Label.AreSmallOld.stageFieldBound_lt_stageFieldSum
+  have _ := @Label.AreSmallOld.isStageFieldSource_zero
   trivial
 
 end CoreLean.WilsonLoop
