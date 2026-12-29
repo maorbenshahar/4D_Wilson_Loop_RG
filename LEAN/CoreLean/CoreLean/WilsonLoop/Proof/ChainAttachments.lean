@@ -1171,6 +1171,8 @@ theorem chainAttachments : True := by
   have _ := @ZeroCouplingSetting.exists_eventually_hasChainCentreRuns
   -- Core prop:second-configuration, its functions, at a centre of the chain.
   have _ := @MinimiserConstants.exists_areSecondConfigMaps
+  -- Core lem:third-exists along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
   trivial
 
 end CoreLean.WilsonLoop
