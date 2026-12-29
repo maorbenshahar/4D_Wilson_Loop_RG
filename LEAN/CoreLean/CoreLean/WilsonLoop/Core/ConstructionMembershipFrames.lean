@@ -84,7 +84,7 @@ structure AtCentres (f : d.Fields) (q : PairOn N Y) (B : Form1 N C.size)
       (ℓ.pairCutData d.P.toOperationParams d.components f.arguments.cutReference f.F.pairConfig)
       f.arguments.form₂ f.c₃) f.frames.second.gauge
   full : (ℓ.labelSeqOn 𝔟 Y₁).IsConstructionLink A.boundary.hr A.boundary.hG
-    (Y₁ ∩ ℓ.chainNewSupport d.components) A.K.a₀v A.K.a₁v
+    (Y₁ ∩ ℓ.supportPlus) A.K.a₀v A.K.a₁v
     (ℓ.thirdLink d.P.toOperationParams d.components 𝔟 Y₁
       (f.centre.chainOn d.components Y₁ f.fields))
     (ℓ.toDomainSeq.linkData (d.small.regionLabelData d.hL d.stages d.rotation d.s f.centre

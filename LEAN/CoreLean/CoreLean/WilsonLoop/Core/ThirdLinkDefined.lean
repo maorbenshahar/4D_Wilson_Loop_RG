@@ -62,7 +62,7 @@ theorem exists_isBodyConfigDefined_of_isMoveOn (hr : G.IsLogRadius r) (hG : G.Li
     ∀ {s η : ℝ} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}, 0 ≤ η → η ≤ 𝒵.chain.radius →
       (∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi ∩
-          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳))
+          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus))
         ((AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data.toComplex i) η
           (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i)) →
       h𝒳.IsBodyConfigDefined hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ := by

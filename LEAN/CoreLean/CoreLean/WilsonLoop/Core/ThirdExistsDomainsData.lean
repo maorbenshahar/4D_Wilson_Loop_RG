@@ -61,7 +61,7 @@ theorem averages_field₂_apply_of_forall_notMem (h𝒳 : ℓ.AreSmallOld P 𝒳
       (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) (h𝒳.secondLink 𝔟 hL Z).data)
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
-    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+    (hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
     (hbI : ∀ X ∈ 𝒳, b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2)) :
     Data.averages 𝔟.hr Z.field₂ i b.1 b.2 = Data.averages 𝔟.hr Z.base i b.1 b.2 := by
   obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
@@ -123,11 +123,11 @@ structure IsThirdCentreAt {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
       Z.oldField i b.1 b.2 = (f X).old i b.1 b.2
   /-- The data `𝖣_1^r` are regular. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+    (Y₁ ∩ ℓ.supportPlus)
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data εs
   /-- The centre of `c₁` consists of these data and of their minimal configuration. -/
   isCentreAt : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
+    (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd εs
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
 
@@ -187,11 +187,11 @@ theorem _root_.CoreLean.WilsonLoop.exists_isRegularData_thirdLink {r : ℝ} (hr 
         (Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
         (Data.averages 𝔫.cubeTest.hr Z.field₂) d →
       (∀ i hi, ∀ b ∈ ℓ.toDomainSeq.layerBonds i hi,
-        b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳) →
+        b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus) →
         (∀ X ∈ 𝒳, b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2)) →
           Data.averages 𝔫.cubeTest.hr Z.field₂ i b.1 b.2 =
             Data.averages 𝔫.cubeTest.hr U i b.1 b.2) →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data a := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩

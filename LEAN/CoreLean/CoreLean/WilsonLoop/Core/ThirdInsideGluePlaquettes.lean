@@ -59,7 +59,7 @@ theorem AreSmallOld.hasThirdPlaquettes_glue
     (hM : ∀ X : {X // X ∈ 𝒳 ∧ X ⊆ Y}, ℓ.BoxHalfMinimal P X 𝔫 B₃)
     {F : {X // X ∈ 𝒳 ∧ X ⊆ Y} → ThirdInsideFields G C.toScales}
     (hF : ∀ X, ∃ V, ℓ.IsBoxHalfRegular P X.val 𝔫 V ∧
-      (F X).half = (ℓ.boxHalfMinimiser P X 𝔫 V).extend 1)
+      (F X).half = (ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background)
     (D : ThirdPairData N C.toScales) :
     IsGField G (D.withInside (ℓ.glueThirdInside P 𝒳 Y F)).half ∧
     ℓ.HasThirdPlaquettes P 𝒳 Y (B₃ * P.aStar) (D.withInside (ℓ.glueThirdInside P 𝒳 Y F)).half := by

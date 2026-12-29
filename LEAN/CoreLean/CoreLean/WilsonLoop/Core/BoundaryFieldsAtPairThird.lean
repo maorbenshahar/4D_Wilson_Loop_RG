@@ -217,9 +217,11 @@ theorem IsStageComparison.rows_le {V : ComplexData N C.toScales} {U : Config N C
 
 variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-/-- The third conclusion of `prop:boundary-fields` for a pair satisfying
-`lem:inner-regular`, `lem:second-pair-frame`, the stage comparison and the frame hypotheses
-of `lem:boundary-field-third`. We use the same `K_E` enlarged to cover the bound for `g₂`. -/
+/-- The third conclusion of `prop:boundary-fields` for a pair satisfying (a) of
+`lem:cut-source-size`, `lem:second-pair-frame`, the stage comparison and the frame hypotheses
+of `lem:boundary-field-third`. We use the same `K_E` enlarged to cover the bound for `g₂`.  The
+hypothesis (a) is that the field `𝖢₂` is regular at every bond, as in the Core;
+`AreSmallOld.IsInnerRegular` gives this on `W⁺` only. -/
 def SuppliesThirdBoundary (G : GaugeGroup N) [CompactSpace G.carrier] (hG : G.LieInput)
     (W : LocalisationWalkConstants L) (K𝔳 C₃₈ C₃₉ c : ℝ) (eMc : ℕ) : Prop :=
   ∀ {B : BoundaryFieldNumbers}, (B.K𝔳 : ℝ) = K𝔳 → (B.C₃₈ : ℝ) = C₃₈ → (B.C₃₉ : ℝ) = C₃₉ →
@@ -234,7 +236,10 @@ def SuppliesThirdBoundary (G : GaugeGroup N) [CompactSpace G.carrier] (hG : G.Li
       {hw : W.w ≤ C.eM} (_ : W.w ≤ eMc)
       {E : ParameterFamilies (ℓ.toDomainSeq.reblock W.w hw).toSeqDom hG C.eM n S.κ}
       (_ : W.IsSupplied (W.c₁₂ * Real.exp (-(112 * S.κ))) E) (_ : E.ReadsCurrent)
-      {T : Data G C.toScales} (_ : h𝒳.IsInnerRegular 𝔫.toBoundaryParams hL T (B.Kα * S.a))
+      -- (a)
+      {T : Data G C.toScales} (_ : SupportField.restrict univ
+        (h𝒳.chainInnerField 𝔫.toBoundaryParams hL T) ∈
+          regularFields (h𝒳.chainOldSeq hL) univ 𝔫.cubeTest.hG (B.Kα * S.a))
       {U₂ : GField G C.size} (_ : U₂ = h𝒳.chainInnerField 𝔫.toBoundaryParams hL T)
       -- (b), (c)
       {U : GField G C.size} {v k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -340,8 +345,8 @@ theorem exists_third_boundary (hG : G.LieInput) (W : LocalisationWalkConstants L
       (C.spacing_monotone (P.oldOrder_le n)))
   have hr' := (le_add_of_nonneg_right hγ').trans (ho.trans (S.bounds.cut.trans hd))
   have hcut := Hs hCL rfl hM₁ hY₂ (Cubes.shrink_subset 1 Y₂) hw' hκ hread hE.C₁₉_eq.le
-    hE.ccube_eq.le rfl hβ hα (fun _ hb ↦ SupportField.extend_of_notMem 1 _ hb)
-    hin.mem_regularFields hpair hboxes hr hr' hγ' hform hsize heqc hJ hk hk' hk16 hdef heqF hJF hF
+    hE.ccube_eq.le rfl hβ hα (fun _ hb ↦ h𝒳.chainInnerField_of_notMem hL hb)
+    hin hpair hboxes hr hr' hγ' hform hsize heqc hJ hk hk' hk16 hdef heqF hJF hF
   rw [hE.θ_eq] at hcut
   set σ := C₃₉ * Real.exp (112 * S.κ) * (B.Kα * S.a + 2 * r + γ)
   have hσ : 0 ≤ σ := by unfold σ; positivity

@@ -146,7 +146,7 @@ theorem exists_isMoveOn_bodyData (hr : G.IsLogRadius r) (hG : G.LieInput) (L : �
           𝒵.chain.base).toComplex i) δ (C.complexAverages U i)) →
       ∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi ∩
-          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳))
+          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus))
         ((bodyCentre 𝒳 𝔫 X 𝒵 f).data.toComplex i) η (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃ i) := by
   obtain ⟨c, hc, Hreg⟩ :=
     DomainSeq.IsRegularCentre.exists_regular_of_centredMinimiser_eq (N := N) hr hG L

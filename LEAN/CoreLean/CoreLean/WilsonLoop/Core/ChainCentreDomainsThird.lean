@@ -116,7 +116,7 @@ theorem IsNewBackgroundChainCentre.isThirdCentreAt {Va W₀ V₀ : Data G C.toSc
           Data.averages 𝔫.cubeTest.hr U n b.1 b.2 = (z X).outer b.1 b.2 ∧
             C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-      (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+      (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data εs) :
     hρ.IsThirdCentreAt hL 𝔫 R Y₁ 𝒵 f K Kd c₉ B₈ ε εs U Z where
   base_eq := H.base_eq
@@ -190,7 +190,7 @@ def MinimiserConstants.IsChainCentreConstants {r : ℝ} {L : ℕ} (K : Minimiser
           (f X).old (f X).box ((hρ X (mem_componentsIn.1 hX).1).labelCoordinates hL 𝔫 V₀)) →
     Kd.Cd' * εs ≤ K.a₁v →
     IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-      (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+      (Y₁ ∩ ℓ.supportPlus)
       (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data εs →
     -- the hypotheses of the first two configurations
     ∀ {ν : FlowNumbers} {ϑ₁ aᵥ t tΛ : ℝ} {Zr Zr₂ : MinimiserCentre G C.toScales},

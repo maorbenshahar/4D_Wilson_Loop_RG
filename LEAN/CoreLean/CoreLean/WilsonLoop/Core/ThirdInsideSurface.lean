@@ -204,6 +204,29 @@ theorem chainWidth_lt_dinf {q : ℕ} {x y : Site C.size} (hx : x ∈ ℓ.oldNbhd
   change chainWidth C n P.toOperationParams ≤ _ at h
   omega
 
+include hL in
+/-- **`W_h^{∼2} \ W_h^{∼1}` lies in the layer `h` of `{Ω^h_i}`** (Core,
+`lem:last-tests-supports`(iv)). -/
+theorem oldNbhd_two_sdiff_subset_boxHalfSeq_Ω :
+    ℓ.oldNbhd X (P.oldOrder n) 2 \ ℓ.oldNbhd X (P.oldOrder n) 1 ⊆
+      (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n) := fun x hx ↦
+  (hX.mem_boxHalfSeq_Ω_iff_mem_reducedΩ hL 𝔫 le_rfl (mem_sdiff.1 hx).1).2
+    (hX.stageLocalSeq_depth_Ω_subset_reducedΩ hL 𝔫 _ (mem_sdiff.1
+      (hX.oldNbhd_sdiff_subset_stageLocalSeq_depth_Ω hL 𝔫
+        (sdiff_subset_sdiff (oldNbhd_mono (by norm_num)) Subset.rfl hx))).1)
+
+omit hL in
+/-- **The part of `Y_h` off `W_h^{∼k}` lies in the support `Y_h ∩ W⁺`** (Core, the convention after
+`def:successive-sequences`): `X ∖ W⁺ ⊆ W_h`. -/
+theorem boxHalfSites_sdiff_oldNbhd (k : ℕ) :
+    ℓ.boxHalfSites P X \ ℓ.oldNbhd X (P.oldOrder n) k =
+      ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) k := by
+  refine (sdiff_subset_sdiff inter_subset_left Subset.rfl).antisymm fun x hx ↦ ?_
+  obtain ⟨hx₃, hxk⟩ := mem_sdiff.1 hx
+  exact mem_sdiff.2 ⟨mem_inter.2 ⟨hx₃, ℓ.componentSupport_subset_supportPlus X
+    (hX.mem_componentSupport_of_notMem_oldNbhd
+      (hX.oldNbhd_oldOrder_three_subset_unionSites hx₃) hxk)⟩, hxk⟩
+
 /-- The points of `W_h^{∼3} \ W_h` farther than the depth of the minimal sequences from the
 complement of `Y_h = W_h^{∼3}` lie in the domain `Ω^h_h`. -/
 theorem mem_boxHalfSeq_Ω_oldOrder_of_distGE {x : Site C.size}
@@ -336,7 +359,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
         ∀ ⦃V : Data G T.toScales⦄, ℓ.IsBoxHalfRegular P X 𝔫 V →
         ∃ (H : Form1 N T.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site T.size → G.carrier),
           SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1)
-              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) =
+              ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) =
             SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1)
               ((1 : GField G T.size).spacingMove hH w) ∧
           ∀ x ∈ ℓ.chainStrip P.toOperationParams {X} (Label.chainWidth T n P.toOperationParams / 4),
@@ -369,7 +392,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
       x ∈ siteNbhd (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜᶜ
         ((4 * T.L ^ 𝔫.cubeTest.eMc + 1) * T.L ^ P.oldOrder n) →
       x ∈ (ℓ.boxHalfSeq P X 𝔫).Ω (P.oldOrder n) := fun x hx hxW ↦ by
-    refine hX.oldNbhd_two_sdiff_subset_boxHalfSeq_Ω hTL _ (mem_sdiff.2 ⟨?_, mem_compl.1 hx⟩)
+    refine hX.oldNbhd_two_sdiff_subset_boxHalfSeq_Ω hTL (mem_sdiff.2 ⟨?_, mem_compl.1 hx⟩)
     by_contra hx₂
     obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hxW
     rw [compl_compl] at hz
@@ -389,14 +412,18 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
       have hb := Scales.mem_bondsWithin.1 hb
       exact (Scales.mem_bondsMeeting.1 hb').elim (mem_compl.1 (mem_inter.1 hb.1).1)
         (mem_compl.1 (mem_inter.1 hb.2).1))
+  -- the part of `Y_h` off `W_h^{∼1}` lies in the support `Y_h ∩ W⁺`
   have hY : (ℓ.oldNbhd X (P.oldOrder n) 1)ᶜ ∩ (hS.boxHalfSupport hX).sites =
       ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 := by
-    rw [inter_comm, ← sdiff_eq_inter_compl]
-    rfl
+    rw [HistoryTests.MinimiserSetting.boxHalfSupport_sites, inter_comm, ← sdiff_eq_inter_compl,
+      hX.boxHalfSites_sdiff_oldNbhd]
   rw [hY] at heq
   refine ⟨H, hH, w, ?_, fun x hx ↦ ?_⟩
   · rw [hS.boxHalfMinimiser_eq hX, h𝔱.transport_eq]
-    exact heq
+    refine Eq.trans (funext fun b ↦ ?_) heq
+    have hb : (b : Fin 4 × Site T.size) ∈ bondsIn (ℓ.boxHalfSites P X) :=
+      bondsIn_mono ((hX.boxHalfSites_sdiff_oldNbhd 1).ge.trans sdiff_subset) b.2
+    exact (SupportField.extend_of_mem _ _ hb).trans (SupportField.extend_of_mem _ _ hb).symm
   -- the bounds at a site next to the surface
   have hsc := hX.sc_boxSurfaceSeq_of_mem_chainStrip hTL (𝔫 := 𝔫) hS.M₁_le
     (by rw [mul_assoc]; omega) hx

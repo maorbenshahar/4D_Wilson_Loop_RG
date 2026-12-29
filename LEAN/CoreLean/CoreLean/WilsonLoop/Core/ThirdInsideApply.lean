@@ -194,7 +194,7 @@ def MinimiserConstants.GivesThirdInside (K : MinimiserConstants G r L) (Q : Comp
       AnalyticOnNhd ℂ (fun b ↦ (F b).innerForm) (rowPolydiscC G _ s) ∧
       (∀ x, AnalyticOnNhd ℂ (fun b ↦ ((F b).innerGauge x : Matrix (Fin N) (Fin N) ℂ))
         (rowPolydiscC G _ s)) ∧
-      (∀ b, (F b).half = (ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) ∧
+      (∀ b, (F b).half = (ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) ∧
       ∀ b ∈ rowPolydiscC G _ s,
         (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
           W₁.sites K.a₀v Z.data Z.field Z.radius Z.bound
@@ -245,7 +245,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdInside (hK : K.IsMinimalOr
   have hsurf := eqOnBondsIn_of_restrict_spacingMove (S := T.toScales) (H := H₃) (hH := hH₃)
     (w := w₃) eq₃
   rw [GField.toConfig_one] at hsurf
-  refine ⟨fun b ↦ { half := (ℓ.boxHalfMinimiser P X 𝔫 V).extend 1
+  refine ⟨fun b ↦ { half := (ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background
                     innerForm := H₁ b, realForm := H₂, surfaceForm := H₃
                     innerGauge := w₁ b, realGauge := w₂, surfaceGauge := w₃ },
     hH₁, hw₁, fun _ ↦ rfl, fun b hb ↦ ?_⟩

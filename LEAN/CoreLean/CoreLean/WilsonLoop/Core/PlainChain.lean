@@ -119,7 +119,8 @@ Let `F` be on `Y'` the minimiser in the axial gauge of `D'` for its own averages
 `B₃ε ≤ c`.  If the configuration `U` from which the inner data are formed is `F` on the bonds of
 `Y'`, and the configuration `W` before the link is `F` on the blocks of the outer bonds, then the
 link with the vanishing form is `F` on the bonds of `Y'` at every regular centre satisfying
-`IsCentreFor`, including the polydisc and logarithm bounds for the averages of `F`. -/
+`IsCentreFor`, including the polydisc and logarithm bounds for the averages of `F`; off the bonds of
+`Y'` it is the continuation of the centre. -/
 theorem exists_linkMinimiser_complexAverages_eq [NeZero N] (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c > (0 : ℝ), ∀ {S : Scales}, S.L = L → ∀ {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT}
       {R R' : ℕ} [NeZero R] [NeZero R'] {D : DomainSeq S e he R} {D' : DomainSeq S e' he' R'}
@@ -132,14 +133,21 @@ theorem exists_linkMinimiser_complexAverages_eq [NeZero N] (hr : G.IsLogRadius r
       ∀ {U W : Config N S.size}, EqOnBondsIn Y' U F.toConfig →
       (∀ i hi, ∀ b ∈ D'.layerBonds i hi, b ∈ S.bondsWithin i hi Y' → b ∉ D.layerBonds i hi →
         EqOnBondsIn (S.bondCells hi b) W F.toConfig) →
-      EqOnBondsIn Y' (D.linkMinimiser D' hG Y' Z (S.complexAverages U) 0 W) F.toConfig := by
+      EqOnBondsIn Y' (D.linkMinimiser D' hG Y' Z (S.complexAverages U) 0 W) F.toConfig ∧
+        ∀ b ∉ bondsIn Y', D.linkMinimiser D' hG Y' Z (S.complexAverages U) 0 W b.1 b.2 =
+          Z.field.toConfig b.1 b.2 := by
   obtain ⟨c₁, hc₁, hlink⟩ := exists_linkMinimiser_eq (G := G) hr L
   obtain ⟨c₂, hc₂, havg⟩ := exists_averagesAgree_of_restrict_eq_axialMinimiser (G := G) hr L
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, fun {S} hS {e e' he he' R R' _ _ D D' hG Y' a₀v a₁v B₃ ε} H hY
-    hB₃ hεc {Z F} hZ hF {U W} hU hW b hb ↦ ?_⟩
-  refine hlink hS H hY hZ.isRegularCentre hZ.nonneg hZ.le (hεc.trans (min_le_left _ _)) hB₃
-    hZ.isRegularData hF hZ.dataRows_mem hZ.norm_lt (fun i hi b hb hbY _ ↦ ?_)
-    (fun i hi b hb hbY hbD ↦ ?_) b hb
+    hB₃ hεc {Z F} hZ hF {U W} hU hW ↦ ?_⟩
+  have key := hlink hS H hY hZ.isRegularCentre hZ.nonneg hZ.le (hεc.trans (min_le_left _ _)) hB₃
+    hZ.isRegularData hF hZ.dataRows_mem hZ.norm_lt
+    (V := S.complexAverages U) (H := 0) (U := W) (D := D) (fun i hi b hb hbY _ ↦ ?_)
+    (fun i hi b hb hbY hbD ↦ ?_)
+  · refine ⟨key.2, fun b hb ↦ ?_⟩
+    have hrows := RetainedVariational.rowPolydisc_subset_rowPolydiscC hZ.dataRows_mem
+    rw [← DomainSeq.layerRows_toLayer] at hrows
+    rw [key.1, hZ.isRegularCentre.isBase.complexAxialMinimiser_apply_of_notMem_bondsIn hY hrows hb]
   · have hbY' := Scales.mem_bondsWithin.1 hbY
     rw [← Data.toComplex_apply, ← Scales.complexAverages_toConfig_apply
       (havg hS H hY hB₃ hZ.nonneg hZ.le (hεc.trans (min_le_right _ _)) hZ.isRegularData hF i hi b hb
@@ -225,14 +233,16 @@ def plainSecond : Config N C.size :=
       (h𝒳.plainFirst 𝔟 hL Wp Y₃ Z U)
 
 /-- **The third configuration `c^p_1` of the plain chain** (Core, `def:plain-chain`): the link of
-the sequence of the label on `Y₁ ∩ (W⁺ ∪ 𝒵)`, with the averages of `𝐔` on the inner bonds and those
-of `c^p_2` on the outer ones. -/
+the sequence of the label on `Y₁ ∩ W⁺` (Core, the convention after `def:successive-sequences`), with
+the averages of `𝐔` on the inner bonds and those of `c^p_2` on the outer ones.  Off `W⁺` it is the
+continuation of the centre. -/
 def plainThird : Config N C.size :=
-  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
+  ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ Wp)
     (ℓ.plainLink₁ 𝔟 Z) (C.complexAverages U) 0 (h𝒳.plainSecond 𝔟 hL Wp Y₂ Y₃ Z U)
 
 /-- **The configurations of the plain chain are the restrictions of one gauge field `F`** to their
-supports (Core, the remark after `def:plain-chain`), as `IsChainOf` for the chain. -/
+supports (Core, the remark after `def:plain-chain`), as `IsChainOf` for the chain; for `c^p_1` also
+off `W⁺`, where it is the continuation of the centre. -/
 structure IsPlainChainOf (F : GField G C.size) : Prop where
   /-- `c^p_3` is the restriction of `F`. -/
   first_eq : EqOnBondsIn (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) (h𝒳.plainFirst 𝔟 hL Wp Y₃ Z U) F.toConfig
@@ -296,7 +306,8 @@ end AreSmallOld
 
 /-- **The centres of the three links of the plain chain are regular centres for `F`** (Core,
 `def:chain-pair`). On each support the averages of `F` are regular with constant `ε ≤ a^v_1` and
-satisfy the polydisc and logarithm bounds of `DomainSeq.IsCentreFor`. -/
+satisfy the polydisc and logarithm bounds of `DomainSeq.IsCentreFor`.  Off `W⁺`, where the third
+link has no minimiser, its continuation is `F`. -/
 structure AreSmallOld.IsPlainCentreFor (h𝒳 : ℓ.AreSmallOld P 𝒳) [NeZero N] (𝔟 : BoundaryParams C G)
     (hL : 28 ≤ C.L) (Y₁ Y₂ Y₃ : Finset (Site C.size)) (Z : PlainCentre G C.toScales)
     (F : GField G C.size) (ε : ℝ) : Prop where
@@ -307,8 +318,10 @@ structure AreSmallOld.IsPlainCentreFor (h𝒳 : ℓ.AreSmallOld P 𝒳) [NeZero 
   second : (h𝒳.outerSeqOn 𝔟 hL Y₂).IsCentreFor 𝔟.hr 𝔟.hG
     (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔟.a₀v 𝔟.a₁v (h𝒳.plainLink₂ 𝔟 hL Z) F ε
   /-- The third link. -/
-  third : (ℓ.labelSeqOn 𝔟 Y₁).IsCentreFor 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.chainNewSupport 𝒳) 𝔟.a₀v 𝔟.a₁v
+  third : (ℓ.labelSeqOn 𝔟 Y₁).IsCentreFor 𝔟.hr 𝔟.hG (Y₁ ∩ ℓ.supportPlus) 𝔟.a₀v 𝔟.a₁v
     (ℓ.plainLink₁ 𝔟 Z) F ε
+  /-- The continuation of the third configuration off `W⁺`. -/
+  field₁_eq : ∀ b ∈ bondsIn Y₁, b ∉ bondsIn ℓ.supportPlus → Z.field₁ b.1 b.2 = F b.1 b.2
 
 /-- **The plain chain at a minimiser of the new sequence** (Core, `def:plain-chain` and
 `def:term-pieces`(iii): "the third configuration of the plain chain is the restriction of `U_n`"):
@@ -353,59 +366,73 @@ theorem AreSmallOld.exists_isPlainChainOf [NeZero N] {r : ℝ} (hr : G.IsLogRadi
   have hY₂ : Y₂ ⊆ Y := hY.subset₂₃.trans hY₃
   have H₃ := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL hY.isUnion₃
   have H₂ := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL hY.isUnion₂
-  have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+  have H₁ := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK
     (hg := by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega)
     (hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _)))
   have h₃ : EqOnBondsIn (Y₃ ∩ ℓ.chainNewSupport 𝒳) (h𝒳.plainFirst 𝔟 hL ℓ.supportPlus Y₃ Z U)
-      F.toConfig :=
-    hlink hCL H₃.toMinimiserUniquenessHyp H₃.hasCollar K'.B₃_nonneg hεc hZ.first
+      F.toConfig := by
+    refine (hlink hCL H₃.toMinimiserUniquenessHyp H₃.hasCollar K'.B₃_nonneg hεc hZ.first
       (hmin H₃ inter_subset_right (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
         hZ.first.isRegularData hZ.first.le)
       (fun b hb ↦ hU b (bondsIn_mono (inter_subset_left.trans hY₃) hb))
       fun i hi b hb hbY _ b' hb' ↦ hU b' (bondsIn_mono ((H₃.containsLayerBlocks i hi b hb
         (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2).trans
-          (inter_subset_left.trans hY₃)) hb')
+          (inter_subset_left.trans hY₃)) hb')).1
   have h₂ : EqOnBondsIn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
-      (h𝒳.plainSecond 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z U) F.toConfig :=
-    hlink hCL H₂.toMinimiserUniquenessHyp H₂.hasCollar K'.B₃_nonneg hεc hZ.second
+      (h𝒳.plainSecond 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z U) F.toConfig := by
+    refine (hlink hCL H₂.toMinimiserUniquenessHyp H₂.hasCollar K'.B₃_nonneg hεc hZ.second
       (hmin H₂ hsupp₂ (fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans
         (h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le j))
           hZ.second.isRegularData hZ.second.le)
       (fun b hb ↦ hU b (bondsIn_mono (inter_subset_left.trans hY₂) hb))
       fun i hi b hb hbY _ b' hb' ↦ h₃ b' (bondsIn_mono ((H₂.containsLayerBlocks i hi b hb
         (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2).trans
-          (subset_inter (inter_subset_left.trans hY.subset₂₃) hsupp₂)) hb')
-  refine ⟨h₃, h₂, hlink hCL H₁.toMinimiserUniquenessHyp H₁.hasCollar K'.B₃_nonneg hεc hZ.third
-    (hmin H₁ inter_subset_right (fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans (hΩ₁ j))
-      hZ.third.isRegularData hZ.third.le)
-    (fun b hb ↦ hU b (bondsIn_mono (inter_subset_left.trans (hY.subset₁₂.trans hY₂)) hb))
-    fun i hi b hb hbY hbD b' hb' ↦ ?_⟩
-  -- the blocks of an outer bond lie in `W⁺` and outside `𝒲₃`
-  have hcY := (H₁.containsLayerBlocks i hi b hb (Scales.mem_bondsWithin.1 hbY).1
-    (Scales.mem_bondsWithin.1 hbY).2).trans inter_subset_left
-  refine h₂ b' (bondsIn_mono (subset_inter (hcY.trans hY.subset₁₂) (subset_inter
-    ((h𝒳.bondCells_subset_compl_chainNbhd_of_mem_layerBonds_labelSeqOn hL hY.unionSites_subset hb
-      hbD hcY).trans (compl_subset_compl.2 (chainNbhd_mono (by norm_num))))
-        (bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn hb hbD))) hb')
+          (subset_inter (inter_subset_left.trans hY.subset₂₃) hsupp₂)) hb')).1
+  have h₁ : EqOnBondsIn (Y₁ ∩ ℓ.supportPlus)
+      (h𝒳.plainThird 𝔟 hL ℓ.supportPlus Y₁ Y₂ Y₃ Z U) F.toConfig ∧
+        ∀ b ∉ bondsIn (Y₁ ∩ ℓ.supportPlus), h𝒳.plainThird 𝔟 hL ℓ.supportPlus Y₁ Y₂ Y₃ Z U b.1 b.2 =
+          Z.field₁.toConfig b.1 b.2 := by
+    refine hlink hCL H₁.toMinimiserUniquenessHyp H₁.hasCollar K'.B₃_nonneg hεc hZ.third
+      (hmin H₁ (inter_subset_right.trans subset_union_left)
+        (fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans (hΩ₁ j)) hZ.third.isRegularData
+          hZ.third.le)
+      (fun b hb ↦ hU b (bondsIn_mono (inter_subset_left.trans (hY.subset₁₂.trans hY₂)) hb))
+      fun i hi b hb hbY hbD b' hb' ↦ ?_
+    -- the blocks of an outer bond lie in `W⁺` and outside `𝒲₃`
+    have hcY := (H₁.containsLayerBlocks i hi b hb (Scales.mem_bondsWithin.1 hbY).1
+      (Scales.mem_bondsWithin.1 hbY).2).trans inter_subset_left
+    exact h₂ b' (bondsIn_mono (subset_inter (hcY.trans hY.subset₁₂) (subset_inter
+      ((h𝒳.bondCells_subset_compl_chainNbhd_of_mem_layerBonds_labelSeqOn hL hY.unionSites_subset hb
+        hbD hcY).trans (compl_subset_compl.2 (chainNbhd_mono (by norm_num))))
+          (bondCells_subset_supportPlus_of_mem_layerBonds_labelSeqOn hb hbD))) hb')
+  refine ⟨h₃, h₂, fun b hb ↦ ?_⟩
+  by_cases hbP : b ∈ bondsIn (Y₁ ∩ ℓ.supportPlus)
+  · exact h₁.1 b hbP
+  -- off `W⁺` the configuration is the continuation of the centre
+  have hbY := bondsIn_mono inter_subset_left hb
+  refine (h₁.2 b hbP).trans (congrArg Subtype.val (hZ.field₁_eq b hbY fun h ↦ hbP ?_))
+  obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 h
+  obtain ⟨h₃, h₄⟩ := mem_bondsIn.1 hbY
+  exact mem_bondsIn.2 ⟨mem_inter.2 ⟨h₃, h₁⟩, mem_inter.2 ⟨h₄, h₂⟩⟩
 
 /-- **The centre of the plain chain at a background** (Core, `def:plain-chain` with the last
 sentence of `def:chain-pair`): there are `c > 0` and `A ≥ 1`, depending on `G`, `r` and `L`, with
 the following property. Let the numbers be those of `thm:minimiser` and `thm:background-field`, and
-suppose `B₃a^v_1 ≤ c` and `15N ≤ C'_d`. Let `F` be on `W⁺ ∪ 𝒵` the axial minimiser for the mean
+suppose `B₃a^v_1 ≤ c`. Let `F` be on `W⁺ ∪ 𝒵` the axial minimiser for the mean
 transport of the new sequence for regular data, in `𝔘(α)` with `0 ≤ α`, `Aα ≤ ε` and
 `C'_dε ≤ a^v_1`. Then `F` itself, in the place of the four fields of the centre, with the radius
 `C_dε` and the bound `B₆`, is a centre for `F`, whose averages are regular with `2L²α`, for all
-domains of `def:chain-pair` with `Y ⊆ W⁺ ∪ 𝒵`. -/
+domains of `def:chain-pair`. -/
 theorem AreSmallOld.exists_isPlainCentreFor [NeZero N] {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     ∃ c A : ℝ, 0 < c ∧ 1 ≤ A ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n}
       {P : OperationParams} {𝔟 : BoundaryParams C G}, 𝔟.r = r → ∀ {hL : 28 ≤ C.L}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳}
-      {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
-      {PN : PropagatorNumbers C.L K'.R₂}, 𝔟.IsOfMinimiser K' → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
-      HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
-      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c → 15 * N ≤ Kd.Cd' →
+      {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers},
+      𝔟.IsOfMinimiser K' → K'.IsMinimalOrbit 𝔟.hr 𝔟.hG →
+      HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c →
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, ℓ.IsChainDomains 𝔟 𝒳 Y₁ Y₂ Y₃ Y →
-      Y ⊆ ℓ.chainNewSupport 𝒳 → ∀ {α ε : ℝ}, 0 ≤ α → A * α ≤ ε → Kd.Cd' * ε ≤ 𝔟.a₁v →
+      ∀ {α ε : ℝ}, 0 ≤ α → A * α ≤ ε → Kd.Cd' * ε ≤ 𝔟.a₁v →
       ∀ {V : Data G C.toScales},
       IsRegularData 𝔟.hr (h𝒳.chainNewSeq hL) (ℓ.chainNewSupport 𝒳) V 𝔟.a₁v →
       ∀ {F : GField G C.size}, restrict (ℓ.chainNewSupport 𝒳) F = axialMinimiser 𝔟.hr
@@ -416,7 +443,7 @@ theorem AreSmallOld.exists_isPlainCentreFor [NeZero N] {r : ℝ} (hr : G.IsLogRa
         (2 * ((L : ℝ) ^ 2 * α)) := by
   obtain ⟨c, A, hc, hA, hcentre⟩ := exists_isCentreFor_localisedSeq (G := G) hr L
   refine ⟨c, max A (2 * (L : ℝ) ^ 2), hc, hA.trans (le_max_left _ _), ?_⟩
-  intro C hCL n ℓ P 𝔟 h𝔟r hL 𝒳 h𝒳 K' Kd PN h𝔟 hK hS h𝔱 hBc hN Y₁ Y₂ Y₃ Y hY hYW α ε hα hAε hε V hV F
+  intro C hCL n ℓ P 𝔟 h𝔟r hL 𝒳 h𝒳 K' Kd h𝔟 hK hS h𝔱 hBc Y₁ Y₂ Y₃ Y hY α ε hα hAε hε V hV F
     hF hreg
   subst h𝔟r hCL
   have HU := h𝔟.minimiserHyp_chainNewSeq hK h𝒳 hL
@@ -430,8 +457,6 @@ theorem AreSmallOld.exists_isPlainCentreFor [NeZero N] {r : ℝ} (hr : G.IsLogRa
   have hε₀ : 0 ≤ ε := le_trans (by positivity) hLα
   have hε₁ : ε ≤ 𝔟.a₁v := Kd.le_of_Cd'_mul_le hε₀ hε
   have hεc : ε ≤ c := (hε₁.trans (le_mul_of_one_le_left (hε₀.trans hε₁) K'.one_le_B₃)).trans hBc
-  have hεa₀ : 30 * N * K'.B₃ * ε ≤ 𝔟.a₀v :=
-    h𝔟.a₀v_eq ▸ K'.thirty_mul_B₃_mul_le_a₀v hN hε₀ (h𝔟.a₁v_eq ▸ hε)
   -- on a support in `W⁺ ∪ 𝒵` the field is the minimiser for its averages, continued by itself
   have hfield {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D' : DomainSeq C.toScales e he R}
       {W : Finset (Site C.size)} (H : D'.MinimiserHyp 𝔟.hr W 𝔟.hG 𝔟.a₀v 𝔟.a₁v K'.B₃)
@@ -461,60 +486,54 @@ theorem AreSmallOld.exists_isPlainCentreFor [NeZero N] {r : ℝ} (hr : G.IsLogRa
     hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _))
   have H₃ := h𝔟.minimiserHyp_newSeqOn hK h𝒳 hL hY.isUnion₃
   have H₂ := h𝔟.minimiserHyp_outerSeqOn hK h𝒳 hL hY.isUnion₂
-  have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY₁
+  have H₁ := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK hY₁
   have hΩ₁ (j : ℕ) : ℓ.toDomainSeq.Ω j ⊆ (h𝒳.chainNewSeq hL).Ω j :=
     (h𝒳.Ω_subset_chainOldΩ j).trans (chainOldΩ_subset_chainNewΩ j)
   have hΩ₂ := h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le
   obtain ⟨W, hW⟩ := h𝔟.exists_support_chainNewSeq_eq_chainNewSupport h𝒳 hL
   obtain ⟨Wp, hWp⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · have hf := hfield H₃ inter_subset_right fun j ↦ DomainSeq.localisedSeq_Ω_subset j
-    rw [← hW] at hf ⊢
+    rw [← hW] at hf hreg ⊢
     refine (hcentre rfl rfl h𝔟 hK hS W 𝔟.eMc_le_eM ℓ.ord_le
-      (𝔟.isUnion_grid_of_isUnion_pi hY.isUnion₃) hε₀ hεc hε hεa₀
-      (𝔟.eMc_le_eM.trans (Nat.le_add_right _ n))
-      ((CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.third.trans hYW)) hα le_rfl hAα
+      (𝔟.isUnion_grid_of_isUnion_pi hY.isUnion₃) hε₀ hεc hε hα le_rfl hAα
       hreg ?_ ?_ rfl rfl).1
     · rw [plainLink₃, DomainSeq.averagesLink, hdata]
       exact hdev _ _
     · rw [plainLink₃, DomainSeq.averagesLink, hdata]
       exact hf
-  · have hnbhd := h𝒳.enlargeSites_inter_chainOuterRegion_subset 𝔟.eMc_add_two_le
-      (hm := 𝔟.eMc_le_eM.trans (C.eM_le_mT.trans (Nat.le_add_right _ _)))
-      (hY.second.trans ((CubeGrid.subset_enlargeSites _ 1 _).trans (hY.third.trans hYW)))
-    have hf := hfield H₂ hsupp₂ fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans (hΩ₂ j)
-    rw [← hWp] at hnbhd hf ⊢
+  · have hf := hfield H₂ hsupp₂ fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans (hΩ₂ j)
+    rw [← hWp] at hf ⊢
+    have hreg₂ := regularFields_subset_of_Ω_subset hΩ₂
+      (restrict_mem_regularFields_of_subset (inter_subset_right.trans
+        (hWp.le.trans subset_union_left) : ℓ.chainOuterRegion P 𝒳 ∩ Wp.sites ⊆ _) hreg)
     refine (hcentre rfl rfl h𝔟 hK hS (h𝒳.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le
       (h𝔟.M₁_eq.symm ▸ K'.M₁_pos) h𝔟.eM₁_le_eM h𝔟.R₂_mul_M₁_le Wp) le_rfl ℓ.ord_le
-      (𝔟.isUnion_grid_of_isUnion_pi hY.isUnion₂) hε₀ hεc hε hεa₀ le_rfl hnbhd hα le_rfl hAα
-      (regularFields_subset_of_Ω_subset hΩ₂ (restrict_mem_regularFields_of_subset
-        (hWp.le.trans subset_union_left) hreg)) ?_ ?_ rfl rfl).1
+      (𝔟.isUnion_grid_of_isUnion_pi hY.isUnion₂) hε₀ hεc hε hα le_rfl hAα
+      hreg₂ ?_ ?_ rfl rfl).1
     · rw [plainLink₂, DomainSeq.averagesLink, hdata]
       exact hdev _ _
     · rw [plainLink₂, DomainSeq.averagesLink, hdata]
       exact hf
-  · have hf := hfield H₁ inter_subset_right fun j ↦
+  · have hf := hfield H₁ (inter_subset_right.trans subset_union_left) fun j ↦
       (DomainSeq.localisedSeq_Ω_subset j).trans (hΩ₁ j)
-    obtain ⟨W', hW'⟩ : ∃ W' : ℓ.toDomainSeq.Support K'.eM₁ h𝔟.eM₁_le K'.R₂,
-        W'.sites = ℓ.chainNewSupport 𝒳 := ⟨W.ofΩOneSubset (hΩ₁ 1), hW⟩
-    have hnbhd : (C.grid 𝔟.eMc (𝔟.eMc_le_eM.trans (C.eM_le_mT.trans
-        (Nat.le_add_right _ _)))).enlargeSites 1 (Y₁ ∩ ℓ.chainNewSupport 𝒳) ⊆
-          ℓ.chainNewSupport 𝒳 :=
-      (CubeGrid.enlargeSites_mono _ 1 inter_subset_left).trans (hY.enlargeSites_subset.trans hYW)
-    rw [← hW'] at hf hnbhd hreg ⊢
-    refine (hcentre rfl rfl h𝔟 hK hS (D₀ := ℓ.toDomainSeq) W' 𝔟.eMc_le_eM ℓ.ord_le hY₁ hε₀ hεc hε
-      hεa₀ le_rfl hnbhd hα le_rfl hAα (regularFields_subset_of_Ω_subset hΩ₁ hreg) ?_ ?_ rfl rfl).1
+    rw [← hWp] at hf ⊢
+    have hreg₁ := regularFields_subset_of_Ω_subset hΩ₁
+      (restrict_mem_regularFields_of_subset (hWp.le.trans subset_union_left) hreg)
+    refine (hcentre rfl rfl h𝔟 hK hS (D₀ := ℓ.toDomainSeq) Wp 𝔟.eMc_le_eM ℓ.ord_le hY₁ hε₀ hεc hε
+      hα le_rfl hAα hreg₁ ?_ ?_ rfl rfl).1
     · rw [plainLink₁, DomainSeq.averagesLink, hdata]
       exact hdev _ _
     · rw [plainLink₁, DomainSeq.averagesLink, hdata]
       exact hf
+  · exact fun _ _ _ ↦ rfl
 
 /-- **At the new background the three configurations of the plain chain are the restrictions of
 `U_n`** (Core, the remark after `def:plain-chain`; `def:term-pieces`(iii): "the third configuration
 of the plain chain is the restriction of `U_n`"): there are `c > 0` and `A ≥ 1`, depending on `G`,
 `r_G` and `L`, with the following property. Use mean transport, `L ≥ 28`, (H1)–(H3), `thm:minimiser`
-and `thm:background-field` at numbers with `B₃a^v_1 ≤ c`, `15N ≤ C'_d`, `A B₃ε₁ ≤ ε` and
-`C'_dε ≤ a^v_1`, and let the domains be those of `def:chain-pair` with `Y ⊆ W⁺ ∪ 𝒵`.  Let `F`
+and `thm:background-field` at numbers with `B₃a^v_1 ≤ c`, `A B₃ε₁ ≤ ε` and
+`C'_dε ≤ a^v_1`, and let the domains be those of `def:chain-pair`.  Let `F`
 continue `U_n`, and let the configuration of the pair be `F` on the bonds of `Y`.  Then the
 plain chain with the centre `F` is `F`. -/
 theorem RChoice.ChainHyp.exists_isPlainChainOf_newBackground [NeZero N] {r : ℝ}
@@ -524,11 +543,10 @@ theorem RChoice.ChainHyp.exists_isPlainChainOf_newBackground [NeZero N] {r : ℝ
       {hρ : ρ.TreatsSmallOld P} {K' : MinimiserConstants G 𝔟.r C.L} {Kd : BackgroundFieldNumbers}
       {K : CriticalExpansionNumbers} {ε₁ α₀ α₁ : ℝ} {V W₀ : Data G C.toScales}
       {VΛ Vn : GField G (C.cellNum n)}
-      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn) {PN : PropagatorNumbers C.L K'.R₂},
-      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportBackgroundField K' 𝔟.hr 𝔟.hG PN Kd →
-      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c → 15 * N ≤ Kd.Cd' →
+      (_ : ρ.ChainHyp 𝔟 hL hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn),
+      K'.IsMinimalOrbit 𝔟.hr 𝔟.hG → HasSupportMovedMinimiser K' 𝔟.hr 𝔟.hG Kd →
+      𝔟.𝔱 = TransportRule.mean C.toScales 𝔟.hr 𝔟.hG → K'.B₃ * 𝔟.a₁v ≤ c →
       ∀ {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}, ℓ.IsChainDomains 𝔟 ρ.treated Y₁ Y₂ Y₃ Y →
-      Y ⊆ ℓ.chainNewSupport ρ.treated →
       ∀ {ε : ℝ}, A * (K'.B₃ * ε₁) ≤ ε → Kd.Cd' * ε ≤ 𝔟.a₁v →
       ∀ {F : GField G C.size},
       restrict (ℓ.chainNewSupport ρ.treated) F = ρ.chainNewMember 𝔟 hL hρ V Vn →
@@ -537,13 +555,13 @@ theorem RChoice.ChainHyp.exists_isPlainChainOf_newBackground [NeZero N] {r : ℝ
   obtain ⟨c₁, hc₁, hchain⟩ := AreSmallOld.exists_isPlainChainOf (G := G) hr L
   obtain ⟨c₂, A, hc₂, hA, hcentre⟩ := AreSmallOld.exists_isPlainCentreFor (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
-  intro C hCL n ℓ P 𝔟 h𝔟r hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H PN hK hS h𝔱 hBc hN Y₁ Y₂ Y₃ Y hY hYW
+  intro C hCL n ℓ P 𝔟 h𝔟r hL ρ hρ K' Kd K ε₁ α₀ α₁ V W₀ VΛ Vn H hK hS h𝔱 hBc Y₁ Y₂ Y₃ Y hY
     ε hAε hε F hF U hU
   have HU := (H.isOfMinimiser.minimiserHyp_chainNewSeq hK hρ hL).toMinimiserUniquenessHyp
   have hV := H.isRegularData_new.mono H.ε₁_le_a₁v
   have hreg := H.restrict_mem_regularFields_of_eq_chainNewMember hK hF
   rw [RChoice.chainNewMember, HU.measurableAxialMinimiser_eq] at hF
-  have hZ := hcentre hCL h𝔟r H.isOfMinimiser hK hS h𝔱 (hBc.trans (min_le_right _ _)) hN hY hYW
+  have hZ := hcentre hCL h𝔟r H.isOfMinimiser hK hS h𝔱 (hBc.trans (min_le_right _ _)) hY
     (mul_nonneg K'.B₃_nonneg H.ε₁_pos.le) hAε hε hV hF hreg
   exact hchain hCL h𝔟r H.isOfMinimiser hK h𝔱 hY ((mul_le_mul_of_nonneg_left hZ.first.le
     K'.B₃_nonneg).trans (hBc.trans (min_le_left _ _))) hV hF hZ hU

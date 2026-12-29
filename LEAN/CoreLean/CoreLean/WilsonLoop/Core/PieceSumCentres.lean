@@ -215,35 +215,35 @@ theorem thirdCentresAgree_of_isRegularCentre {V : Data G C.toScales}
     {hg : 𝔫.toBoundaryParams.eMc + 1 ≤ C.mT + C.k}
     (hY : (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion 𝒴.first)
     (h : (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first).IsCentredMinimiserDefined 𝔫.cubeTest.hG
-      (𝒴.first ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
+      (𝒴.first ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
         ((𝒵.withChain (𝔷 𝒴)).chainOn 𝒳 𝒴.first f))
       (h𝒳.regionThirdData hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
         (𝔣 𝒴 (𝒴.parameters t))))
     (h' : (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first).IsCentredMinimiserDefined 𝔫.cubeTest.hG
-      (𝒴.first ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v
+      (𝒴.first ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
         ((𝒵.withChain (𝔷 𝒴')).chainOn 𝒳 𝒴.first f))
       (h𝒳.regionThirdData hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
         (𝔣 𝒴 (𝒴.parameters t))))
     (hZ : (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first).IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-      (𝒴.first ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.toBoundaryParams.a₁v
+      (𝒴.first ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.toBoundaryParams.a₁v
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
         ((𝒵.withChain (𝔷 𝒴)).chainOn 𝒳 𝒴.first f)))
     (hZ' : (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first).IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-      (𝒴.first ∩ ℓ.chainNewSupport 𝒳) 𝔫.cubeTest.a₀v 𝔫.toBoundaryParams.a₁v
+      (𝒴.first ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.toBoundaryParams.a₁v
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
         ((𝒵.withChain (𝔷 𝒴')).chainOn 𝒳 𝒴.first f)))
     (hV : ∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first).layerBonds i hi,
-      b ∈ C.bondsWithin i hi (𝒴.first ∩ ℓ.chainNewSupport 𝒳) →
+      b ∈ C.bondsWithin i hi (𝒴.first ∩ ℓ.supportPlus) →
       h𝒳.regionThirdData hL 𝔫 R s (𝒵.withChain (𝔷 𝒴)) E F f 𝒴 (𝒴.parameters t)
         (𝔣 𝒴 (𝒴.parameters t)) i b.1 b.2 = V i b.1 b.2)
     (hV₀ : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first)
-      (𝒴.first ∩ ℓ.chainNewSupport 𝒳) V 𝔫.toBoundaryParams.a₁v)
-    (hoff : ∀ b ∉ bondsIn (𝒴.first ∩ ℓ.chainNewSupport 𝒳),
+      (𝒴.first ∩ ℓ.supportPlus) V 𝔫.toBoundaryParams.a₁v)
+    (hoff : ∀ b ∉ bondsIn (𝒴.first ∩ ℓ.supportPlus),
       (𝔷 𝒴).field₁ b.1 b.2 = (𝔷 𝒴').field₁ b.1 b.2) :
     h𝒳.ThirdCentresAgree hL 𝔫 R s 𝒵 𝔷 E F f 𝔣 𝒴 𝒴' t :=
-  have H := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY
+  have H := h𝔟.minimiserHyp_labelSeqOn hK ℓ hY
   (h.eq_of_isRegularCentre h' hZ hZ' H.toMinimiserUniquenessHyp H.hasCollar hV hV₀ hoff).symm
 
 end Restricts

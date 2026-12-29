@@ -521,7 +521,8 @@ theorem IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
   have hf := hm.isFrame (V := V₁) hτ hη hs hJ hc hk fun i hi b hb hbY ↦
     thirdLinkData_eq_transform hY h₀ hW havg hcov i hi b hb (hD ▸ hbY)
   rw [hD, thirdSetting_D'_eq_labelSeqOn (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) hd] at hf
-  rw [thirdConfig, inter_eq_left.2 hWp]
+  rw [thirdConfig, inter_eq_left.2 fun x hx ↦ (mem_union.1 (hWp hx)).resolve_right
+    (notMem_treatedRegion_of_componentsIn_eq_empty hY h₀ hx)]
   exact hf
 
 end Label.AreSmallOld

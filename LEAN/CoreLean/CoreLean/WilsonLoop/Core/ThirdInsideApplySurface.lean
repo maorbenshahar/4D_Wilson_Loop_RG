@@ -124,7 +124,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_surfaceMove_near
         ∃ (H : Form1 N T.size) (w : Site T.size → G.carrier),
           (∀ μ x, H μ x ∈ G.lie) ∧
           EqOnBondsIn (ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1)
-            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).toConfig
+            ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig
             ((expMul (T.spacing 0 : ℂ) H 1).gauge fun x ↦ w x) ∧
           ∀ x ∈ ℓ.chainStrip P.toOperationParams {X} (Label.surfaceRadius T n P.toOperationParams),
             IsMoveBoundAt (1 : GField G T.size) H (fun z ↦ (w z : (Matrix (Fin N) (Fin N) ℂ)ˣ))

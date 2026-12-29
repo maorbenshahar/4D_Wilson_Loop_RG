@@ -127,10 +127,10 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
           ∀ ⦃β e : ℝ⦄, 0 < β → β < 1 →
           insideFactor β * (A * (b₀ + Real.exp (-(Q.δ₂ / 32 *
             (T.L * T.M * T.R (P.oldOrder n + 1)))) * t)) ≤ e →
-          ℓ.IsLastTestBackground P {X} X e ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).toConfig
+          ℓ.IsLastTestBackground P {X} X e ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig
             (U.extend 1).toConfig w⁻¹ H ∧
           ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X,
-            InsideBoundAt T.toScales ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).toConfig H
+            InsideBoundAt T.toScales ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).toConfig H
               (fun z ↦ w z) (ℓ.toDomainSeq.toDomSeq.sc x) x β
               (oldLayerDecay T.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e) := by
   obtain ⟨a, ρ, A, m, ha, ha₁, hρ, hA, second⟩ := hK.exists_eq_move_boxHalfMinimiser hQ

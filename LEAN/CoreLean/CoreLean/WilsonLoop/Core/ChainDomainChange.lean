@@ -109,7 +109,7 @@ def regionSecondConfigAbout : Config N C.size :=
 `def:chain-pair`(ii), (v)); the configurations `c₃` and `c₂` are formed about the centre of `𝒵`. -/
 def regionConfigAbout : Config N C.size :=
   ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first) 𝔫.cubeTest.hG
-    (𝒴.first ∩ ℓ.chainNewSupport 𝒳)
+    (𝒴.first ∩ ℓ.supportPlus)
     (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams 𝒴.first
       ((𝒵.withChain Z).chainOn 𝒳 𝒴.first f))
     (h𝒳.regionLabelData hL 𝔫 R s 𝒵 F f 𝒴) (h𝒳.regionThirdField hL 𝔫 R s 𝒵 E F f 𝒴 t 𝔣)

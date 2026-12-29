@@ -418,13 +418,13 @@ theorem exists_isRegularData_thirdLink_of_isChainDomains {r : ℝ} (hr : G.IsLog
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         (F.gauge v) (ρ.boxesBackground 𝔫 R s P Vt) Vn U R s z Y₁ Y₂ Y₃ ZX Z →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-        (Y₁ ∩ ℓ.chainNewSupport ρ.treated)
+        (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams Y₁ Z).data ε := by
-  obtain ⟨c₁, A, _, hc₁, hA, -, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
+  obtain ⟨c₁, A, hc₁, hA, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
   obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
-    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn hhn Y₁ Y₂ Y₃ Y hD hYW F
+    haα hα₁ H hthird PN hN _ hO hK ε hAε hε Vn hVn _ Y₁ Y₂ Y₃ Y hD _ F
     hF U ZX Z HZ
   have Hc := H.chainHyp hK hVn
   have hmin := hO.minimiserSetting.isMinimalOrbit
@@ -440,16 +440,12 @@ theorem exists_isRegularData_thirdLink_of_isChainDomains {r : ℝ} (hr : G.IsLog
     rw [← HZ.base_eq]
     exact HZ.restrict_base.trans H.chainNewMember_gauge
   refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
-    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO hD hYW ?_
+    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO hD ?_
     (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) HZ.toIsNewBackgroundCentre HZ.field₁_eq
     (R := R) (s := s) (z := z) (Θ := Θ) (ZX := ZX) (fun X hX b hb ↦ ?_) (fun X hX ↦ ?_)
     (fun X hX ↦ ?_) HZ.hasLabelData).2
   · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
-    have h₁ : K'.B₃ * (2 * P.aStar) ≤ K'.B₃ * c' :=
-      mul_le_mul_of_nonneg_left hO.two_mul_aStar_le K'.B₃_nonneg
-    have h₂ := hO.δ'_le (m := 0) hhn
-    rw [add_zero] at h₂
-    linarith
+    exact le_add_of_nonneg_right (mul_nonneg (by linarith [K'.B₃_nonneg]) hN.c_pos.le)
   · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX) hb
     rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
       hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']
@@ -494,7 +490,7 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data ε := by
   obtain ⟨c, A, hc, hA, H⟩ :=

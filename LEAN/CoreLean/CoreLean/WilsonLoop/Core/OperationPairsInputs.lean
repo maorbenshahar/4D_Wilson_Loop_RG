@@ -184,7 +184,7 @@ structure ConfigurationInputs : Prop where
   /-- `prop:third-configuration` for the data of the label. -/
   third : AnalyticConfig F (fun x ↦ (f x).c₂) →
     LinkInput F (a.term.labelSeqOn 𝔟 a.op.regions.first)
-      (a.op.regions.first ∩ a.term.chainNewSupport a.op.components)
+      (a.op.regions.first ∩ a.term.supportPlus)
       (fun x ↦ a.term.thirdLink a.op.P.toOperationParams a.op.components 𝔟 a.op.regions.first
         ((f x).centre.chainOn a.op.components a.op.regions.first (f x).fields))
       (fun x ↦ a.term.toDomainSeq.linkData

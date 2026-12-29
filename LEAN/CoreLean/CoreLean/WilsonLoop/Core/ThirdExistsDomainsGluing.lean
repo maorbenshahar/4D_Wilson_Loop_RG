@@ -109,9 +109,9 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 `L` only, with the following property at numbers `𝔟` for which `thm:minimiser` holds.  Let `Y₁` be a
 union of cubes of the side `L M_c` which contains the treated components that it meets.  Let data
 `V` agree, for every component `X ⊆ Y₁`, on the bonds of the layers in `X^{∼-1}` with data `V₀ X`,
-regular on `X` with a constant `a`.  On those with no end in a set `X^{∼-2}` let `V` be within
+regular on `X ∩ W⁺` with a constant `a`.  On those with no end in a set `X^{∼-2}` let `V` be within
 `ε ≤ c` of data `V₂`, regular with `ε` on `Y₁ ∖ 𝒲₂` for the sequence of the second configuration
-localised to `Y₁`.  If `C ε ≤ a`, then `V` is regular on `Y₁` with the constant `a`. -/
+localised to `Y₁`.  If `C ε ≤ a`, then `V` is regular on `Y₁ ∩ W⁺` with the constant `a`. -/
 theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
     ∃ c Cr : ℝ, 0 < c ∧ 1 ≤ Cr ∧ ∀ {C : CubeSystem}, C.L = L → ∀ {𝔟 : BoundaryParams C G}, 𝔟.r = r →
       ∀ {K : MinimiserConstants G 𝔟.r C.L}, 𝔟.IsOfMinimiser K → K.IsMinimalOrbit 𝔟.hr 𝔟.hG →
@@ -125,22 +125,22 @@ theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G
         {a ε : ℝ}, 0 ≤ ε → ε ≤ c → Cr * ε ≤ a →
       (∀ X ∈ ℓ.componentsIn 𝒳 Y₁,
         IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-          ((C.pi n ℓ.ord_le).unionSites X) (V₀ X) a) →
+          (ℓ.componentSupport X) (V₀ X) a) →
       IsRegularData 𝔟.hr (h𝒳.outerSeqOn 𝔟 hL Y₁)
         (Y₁ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) V₂ ε →
       (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, ∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi,
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) → V i b.1 b.2 = V₀ X i b.1 b.2) →
       (∀ i hi, ∀ b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi,
-        b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳) →
+        b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus) →
         (∀ X ∈ 𝒳, b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2)) →
           bondDeviation (V i) (V₂ i) b ≤ ENNReal.ofReal ε) →
-      IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V a := by
+      IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 Y₁) (Y₁ ∩ ℓ.supportPlus) V a := by
   classical
   obtain ⟨c, Cr, hc, hCr, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔟 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL Y₁ hg hYg hY V V₂ V₀ a ε hε hεc hεa hV₀ hV₂ hin hout
   subst hCL hrr
-  have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hYg
+  have HY := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK hYg
   -- the data off the sets `X^{∼-2}`, with the values of `V₂` on the bonds which meet them
   set I : Finset (Site C.size) := 𝒳.biUnion fun X ↦ ℓ.componentInterior X 2 with hI
   have hIb {i} {hi : i ≤ C.k} {b} (h : b ∉ C.bondsMeeting i hi I) :
@@ -160,10 +160,9 @@ theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G
     · rw [bondDeviation_congr (Data.piecewise_apply_of_mem hi hbI) rfl, bondDeviation_self]
       exact zero_le
     · rw [hS'] at h₁ h₂
-      have hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳) :=
-        Scales.mem_bondsWithin.2 ⟨inter_subset_inter subset_rfl
-          (inter_subset_right.trans subset_union_left) h₁, inter_subset_inter subset_rfl
-            (inter_subset_right.trans subset_union_left) h₂⟩
+      have hbY : b ∈ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus) :=
+        Scales.mem_bondsWithin.2 ⟨inter_subset_inter subset_rfl inter_subset_right h₁,
+          inter_subset_inter subset_rfl inter_subset_right h₂⟩
       have hbI' := not_or.1 (mt Scales.mem_bondsMeeting.2 hbI)
       rw [bondDeviation_congr (Data.piecewise_apply_of_notMem hi hbI) rfl]
       refine hout i hi b ?_ hbY (hIb hbI)
@@ -200,13 +199,10 @@ theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G
       · rw [labelSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj,
           DomainSeq.localisedSeq_Ω_of_lt hj]
     -- the data of the label in `X`, with the values of `V` in `X^{∼-1}`
-    have HX := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    have HX := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK
       (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
-    have hXW : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.chainNewSupport 𝒳 :=
-      (unionSites_subset_treatedRegion hX).trans subset_union_right
-    rw [inter_eq_left.2 hXW] at HX
     have h₀ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-        ((C.pi n ℓ.ord_le).unionSites X)
+        (ℓ.componentSupport X)
           (Data.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.componentInterior X)) V (V₀ X)) a := by
       refine (Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks ⟨fun i hi b hb _ _ ↦ ?_⟩
         HX.two_mul_L_le (HX.hasCollar.containsPlaquetteBlocks HX.two_mul_L_le)).2 (hV₀ X hXY')
@@ -217,7 +213,8 @@ theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G
         simpa only [DomainSeq.mem_layerBonds, hΩ h₁, hΩ h₂] using hb
       · exact Data.piecewise_apply_of_notMem hi hbI
     exact h₀.plaqDev_le_of_eqOn_plaqCells hp
-      (fun y hy ↦ componentInterior_subset X (hcells (hcorner hy)))
+      (fun y hy ↦ ℓ.mem_componentSupport.2
+        ⟨componentInterior_subset X (hcells (hcorner hy)), (mem_inter.1 (hpY hy)).2⟩)
       (fun y hy ↦ hΩ (hcells (hcorner hy)) j) (fun y hy ↦ (hΩ (hcells (hcorner hy)) (j + 1)).2)
       fun i hi _ b hb ↦ (Data.piecewise_apply_of_mem hi (Scales.bondsWithin_mono hcells hb)).symm
   · push Not at h
@@ -228,7 +225,8 @@ theorem exists_isRegularData_labelSeqOn {r : ℝ} (hr : G.IsLogRadius r) (hG : G
       (fun y hy ↦ (hΩ' hy (j + 1)).1) fun i hi _ b hb ↦ ?_).trans hεa
     · obtain ⟨hyY, hyW⟩ := mem_inter.1 (hpY hy)
       have hyI := hIx (h y (hcorner hy))
-      refine mem_inter.2 ⟨hyY, h𝒳.mem_chainOuterRegion_inter_of_forall_notMem hyI hyW⟩
+      refine mem_inter.2 ⟨hyY, h𝒳.mem_chainOuterRegion_inter_of_forall_notMem hyI
+        (subset_union_left hyW)⟩
     · refine (Data.piecewise_apply_of_notMem hi fun hm ↦ ?_).symm
       obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
       exact (Scales.mem_bondsMeeting.1 hm).elim (h _ h₁) (h _ h₂)

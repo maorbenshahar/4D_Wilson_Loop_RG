@@ -35,8 +35,8 @@ domains of the sequence of the label, so there data near regular data are regula
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_isRegularData_labelSeqOn_bodyDomain`: data on `𝖻_X` with two regular
-  parts are regular, the case of one component of `exists_isRegularData_labelSeqOn`.
+* `CoreLean.WilsonLoop.exists_isRegularData_labelSeqOn_bodyDomain`: data on `𝖻_X ∩ W⁺` with two
+  regular parts are regular, the case of one component of `exists_isRegularData_labelSeqOn`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear`: the data of
   `c₁` are regular.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataRegular.exists_chain`: the agreement of the data
@@ -235,8 +235,7 @@ open Label
 `lem:component-hypotheses`(ii)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`
 only, with the following property at numbers `𝔟` for which `thm:minimiser` holds.  Let data `V`
 agree on the bonds of the layers in `X^{∼-1}` with data `V₀`, regular on `X ∩ W⁺` with a constant
-`a`.
-On those with no end in `X^{∼-2}` let `V` be within `ε ≤ c` of data `V₂`, regular with `ε` on
+`a`.  On those with no end in `X^{∼-2}` let `V` be within `ε ≤ c` of data `V₂`, regular with `ε` on
 `𝖻_X ∖ 𝒲₂` for the sequence of the second configuration localised to `𝖻_X`.  If `C ε ≤ a`, then `V`
 is regular on `𝖻_X ∩ W⁺` with the constant `a`. -/
 theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -258,7 +257,7 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
         b ∉ C.bondsMeeting i hi (ℓ.componentInterior X 2) →
           bondDeviation (V i) (V₂ i) b ≤ ENNReal.ofReal ε) →
       IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V a := by
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) V a := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔟 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX V V₀ V₂ a ε hε hεc hεa hV₀ hV₂ hin hout

@@ -470,7 +470,8 @@ private theorem eventually_exists_wilsonPart_bounds [ConnectedSpace G.carrier]
       (h𝒳.wilsonPart hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X φ 𝒵 q.toConfig f H₁' H₂' H₃').re ≤
         -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site S.size)).indicator
             (invCouplingSq S.coupling φ n))
-            ((ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend 1).toConfig).re + η +
+            ((ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend
+              (f X).old.background).toConfig).re + η +
           3 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
             (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc *
             ((2 * (L : ℝ) ^ 2 * K.B₃ * P.aStar) ^ 2 + t ^ 2) + η) := by
@@ -724,7 +725,8 @@ theorem eventually_exists_re_wilsonPart_le_of_isWilsonPairOver [ConnectedSpace G
       (h𝒳.wilsonPart hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X φ 𝒵 q.toConfig f H₁' H₂' H₃').re ≤
         -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site S.size)).indicator
             (invCouplingSq S.coupling φ n))
-            ((ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend 1).toConfig).re + 2 * η +
+            ((ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend
+              (f X).old.background).toConfig).re + 2 * η +
           3 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
             (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc *
             ((2 * (L : ℝ) ^ 2 * K.B₃ * P.aStar) ^ 2 + t ^ 2) := by

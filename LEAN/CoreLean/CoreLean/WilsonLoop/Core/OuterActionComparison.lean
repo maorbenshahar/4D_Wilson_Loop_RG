@@ -10,8 +10,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailReal
 
 The weight `ζ_X` of the box is one at the plaquettes of `X` farther than `5/2 MR_na_n` from the
 complement of `X`.  The two configurations of the local part of the Wilson part, `c^{(N)}_X` of the
-last stage of the label and the minimal configuration `U^r_0` of the box, are compared on the
-remaining plaquettes, with the weight `1 - ζ_X`.  There both are minimal configurations with the
+last stage of the label (on the support `X ∩ W⁺`, which contains the remaining plaquettes) and the
+minimal configuration `U^r_0` of the box (on `X`), are compared there, with the weight `1 - ζ_X`.  There both are minimal configurations with the
 same data and the same domains (`Core/LastStageOutside.lean`), so the comparison near the complement
 of a component (`Core/ShellComparison.lean`, with `lem:two-minimisers`(ii)) shows that the two
 actions differ by an exponentially small number, `ω₅` of the Core.
@@ -58,7 +58,7 @@ open Label
 local part", (5)).  There are `C_s ≥ 1` and `c_s > 0`, depending on `G`, `r_G`, `L` and the numbers
 of `thm:minimiser`, and for all numbers `Q` of `lem:two-minimisers`(ii) a constant `A ≥ 0`, with the
 following property.  Let `W` be the data of the last stage of a small and old component `X`, formed
-with a gauge field `V`, regular with the constant `2a`, and let the background of the box of `X` at
+with a gauge field `V`, regular with the constant `2a` on `X ∩ W⁺`, and let the background of the box of `X` at
 `V` have plaquettes of at most `2a`, where `a` is small (`IsWilsonTailNumbers`).  Then for every `g`
 `g⁻²|A((1 - ζ_X)χ_X, c^{(N)}_X) - A((1 - ζ_X)χ_X, U^r_0)| ≤ A g⁻² (LMR_n)⁴ a² e^{-δ₂MR_n/8}`. -/
 theorem MinimiserConstants.exists_norm_outerAction_sub_le (hr : G.IsLogRadius r) (hG : G.LieInput)
@@ -75,7 +75,7 @@ theorem MinimiserConstants.exists_norm_outerAction_sub_le (hr : G.IsLogRadius r)
       {B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ} {W : Data G C.toScales},
       W.toComplex = hX.lastStageData hnum.le_L 𝔫 V.toConfig V₀ B' F →
       IsRegularData 𝔫.cubeTest.hr (hX.stageLocalSeq hnum.le_L 𝔫 P.depth)
-        ((C.pi n ℓ.ord_le).unionSites X) W (2 * a) →
+        (ℓ.componentSupport X) W (2 * a) →
       C.PlaqSmallOn n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X) (2 * a)
         (ℓ.boxBackgroundAt P X 𝔫 R s V) →
     ∀ g : ℝ,
@@ -118,6 +118,9 @@ theorem MinimiserConstants.exists_norm_outerAction_sub_le (hr : G.IsLogRadius r)
     { k := 4
       room := by norm_num
       B := hX.stageLocalSeq hnum.le_L 𝔫 P.depth
+      heM₁ := hS.eM₁_le
+      support := hS.stageSupport hX hnum.le_L P.depth
+      shell_subset_support := hX.sdiff_componentInterior_subset_componentSupport (by norm_num)
       subset_free := fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i
       shell_subset := fun i hi ↦
         hX.minimalDomain_sdiff_subset_stageLocalSeq_Ω hnum.le_L 𝔫 (by norm_num) hi

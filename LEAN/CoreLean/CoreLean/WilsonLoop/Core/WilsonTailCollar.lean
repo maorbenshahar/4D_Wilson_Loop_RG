@@ -193,6 +193,7 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
   obtain ⟨A, hA, H⟩ := H Q
   refine ⟨A, hA, ?_⟩
   intro C 𝔟 Kd hK hcomp a b hnum n ℓ P X hX V V' hlabel hdata U U' t t' hU hU' hax hax' j hj l
+  obtain rfl : C.L = L := hnum.L_eq
   have ha := hnum.aStar_nonneg
   have hb := hdata.nonneg
   have hΩ : (C.pi n ℓ.ord_le).unionSites X \ ℓ.componentInterior X 2 ⊆ ℓ.Ω n := by
@@ -214,14 +215,20 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
     rw [CubeTestParams.freeSeq, minimalSeq_Ω_of_le hi] at hxW
     exact mem_inter.2 ⟨ℓ.toDomainSeq.Ω_anti hi (hΩ (mem_sdiff.2
       ⟨minimalDomain_subset hi₀ hxW, hxI⟩)), hxD⟩
-  have he := (K.eM₁_le_of_mul_le hnum.R₂_mul_M₁_le).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
+  have he := (K.eM₁_le_of_mul_le hnum.R₂_mul_M₁_le).trans
+    (𝔟.heMc.trans (Nat.le_add_right _ C.k))
+  obtain ⟨S, hS⟩ : ∃ S : (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).Support K.eM₁ he K.R₂,
+      S.sites = ℓ.componentSupport X :=
+    ⟨hnum.supportPlusOn ℓ (CubeGrid.isUnion_unionSites X) he, rfl⟩
+  have hreg := hdata.regular_left
+  rw [← hS] at hU hax hreg
   refine (H 𝔟 hK hcomp hnum₀ hX (m := 1) (U := U) (U' := U')
     { k := 2
       room := le_rfl
       B := ℓ.labelSeqOn 𝔟 _
       heM₁ := he
-      support := hnum.supportPlusOn ℓ (CubeGrid.isUnion_unionSites X) he
-      shell_subset_support := subset_inter sdiff_subset (hΩ.trans
+      support := S
+      shell_subset_support := hS ▸ subset_inter sdiff_subset (hΩ.trans
         ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)).trans
           ℓ.hasCollar_supportPlus.Ω_one_subset))
       subset_free := fun i ↦ DomainSeq.localisedSeq_Ω_subset_minimalSeq i
@@ -229,7 +236,7 @@ theorem exists_norm_wilsonCollar_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) 
       V := V
       V' := V'
       agree := hlabel
-      regular := hdata.regular_left
+      regular := hreg
       regular_free := hdata.regular_right
       t := t
       t' := t'

@@ -140,20 +140,20 @@ theorem HasSupportMovedMinimiser.exists_norm_oldRegionAction_sub_le (hL28 : 28 �
         ∀ m, d.P.oldOrder d.n + m ≤ d.n →
           (∀ g : ℝ, (g ^ 2)⁻¹ * ‖weightedAction
                 ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator 1)
-                ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1).toConfig -
+                ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend d.F.background).toConfig -
               weightedAction
                 ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator 1)
-                ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1).toConfig‖ ≤
+                ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend d.F.background).toConfig‖ ≤
             Label.oldRegionActionBound d.C d.P d.n Co Cω (Q'.δ₂ / 2) g) ∧
           ∀ ⦃φ : ℕ → Site d.C.size → ℝ⦄ ⦃s : StepNumbers⦄ ⦃D : ThresholdData⦄, d.ℓ.Separated →
             d.ℓ.AreCutoffs φ → s.IsAdmissible D d.C →
             ‖weightedAction ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator
                   (invCouplingSq s.g φ d.n))
-                    ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend 1).toConfig -
+                    ((d.hX.realLabelConfig d.hL d.𝔫 W d.B m).extend d.F.background).toConfig -
                 weightedAction
                   ((d.ℓ.oldNbhd d.X (d.P.oldOrder d.n) 0 : Set (Site d.C.size)).indicator
                   (invCouplingSq s.g φ d.n))
-                    ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend 1).toConfig‖ ≤
+                  ((d.ℓ.boxHalfMinimiser d.P d.X d.𝔫 d.F).extend d.F.background).toConfig‖ ≤
               Label.oldRegionActionBound d.C d.P d.n Co Cω (Q'.δ₂ / 2) (s.g d.n) := by
   obtain ⟨Cs, C₁, eMc₀, hCs, hC₁, H⟩ := hS.exists_oldRegionAction_realLabelConfig hL28 hK hQ'
   have hB₃ := K.B₃_pos

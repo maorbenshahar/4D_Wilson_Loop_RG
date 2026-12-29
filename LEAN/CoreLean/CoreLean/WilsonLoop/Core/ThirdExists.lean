@@ -61,7 +61,7 @@ variable [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : L
 
 /-- **The hypotheses (a) and (b) of `prop:third-inside` at the third configuration, in a component
 `X`** (Core, `lem:third-exists`), for a domain `Y_1 ⊃ X` of the chain with the support
-`Y_1 ∩ (W⁺ ∪ 𝒵)`, the centre `(𝖣_1^r, c_1^r)` and the data `V = 𝖣_1` at the pair:
+`Y_1 ∩ W⁺`, the centre `(𝖣_1^r, c_1^r)` and the data `V = 𝖣_1` at the pair:
 
 * the data `𝖣_1^r` are regular with `ε₁`;
 * `𝖣_1 = e^{iB̂_1}𝖣_1^r` with `B̂_1` in `𝔤^c` and `‖B̂_1‖ ≤ η`; and `B̂_1` vanishes at the bonds
@@ -77,20 +77,20 @@ structure HasThirdHypothesesOn (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳
     (a₀ ε₁ η b₀ ε' β bᵣ : ℝ) : Prop where
   /-- The data `𝖣_1^r` are regular. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-    (Y₁ ∩ ℓ.chainNewSupport 𝒳) Z.data ε₁
+    (Y₁ ∩ ℓ.supportPlus) Z.data ε₁
   /-- The rows `B̂_1` lie in the complex polydisc. -/
-  rows_mem : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.chainNewSupport 𝒳) Z V ∈
+  rows_mem : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus) Z V ∈
     rowPolydiscC G
       (LBond (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toSeqDom) η
   /-- `𝖣_1 = e^{iB̂_1}𝖣_1^r` on the bonds with both ends in the support. -/
   retainedBackgroundMovedData_eq : retainedBackgroundMovedData
       (Z.data.toLayer (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁))
-      ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.chainNewSupport 𝒳) Z V) =
-    (ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+      ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus) Z V) =
+    (ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
       V Z.data.toComplex).toLayer (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
   /-- "The data of the boxes", for `B̂_1`. -/
   isInsideDatum : ℓ.IsInsideDatum P X 𝔫 Y₁
-    ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.chainNewSupport 𝒳) Z V) b₀
+    ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus) Z V) b₀
   /-- The averages of `c_1^r` on the layers of the sequence of the box. -/
   averages_box : IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
     (Data.averages 𝔫.cubeTest.hr Z.field) ε'
@@ -102,7 +102,7 @@ structure HasThirdHypothesesOn (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳
   /-- The averages of `c_1^r` are `e^{iB_r}D_h`. -/
   exists_isThirdRealConfig : ∃ B, ℓ.IsThirdRealConfig P X 𝔫 Vo
     (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) Z.data a₀
-      (SupportField.restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) Z.field) B β bᵣ
+      (SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field) B β bᵣ
 
 /-- **The hypotheses (a) and (b) of `prop:third-inside` at the third configuration of the body of a
 component `X`** (Core, `lem:third-exists`): `HasThirdHypothesesOn` for the domain `Y_1 = 𝖻_X`. -/
@@ -182,7 +182,7 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn (hr : G.IsLog
         ((C.pi n ℓ.ord_le).unionSites X) (ℓ.treatedBox P.toOperationParams X))
           (Data.averages 𝔫.cubeTest.hr U₀ n).toConfig ε (C.complexAverages U n)) →
       (∀ i (hi : i ≤ C.k), G.IsMoveOn ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
-          C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+          C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
         ((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
           (h𝒳.pairThirdData hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 f U H₁ H₂ H₃ Y₁ Y₂ Y₃ Z i)) →
     ∀ {a₀ : ℝ}, K.B₃ * (2 * aStar) ≤ a₀ →
@@ -243,7 +243,7 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn (hr : G.IsLog
     (by positivity) (h₄.trans hεa) hreg hbase.restrict_field
   refine ⟨hav'.mono h₄, fun X hXY ↦ ?_⟩
   obtain ⟨hX, hXY₁⟩ := mem_componentsIn.1 hXY
-  have hYh : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁ ∩ ℓ.chainNewSupport 𝒳 :=
+  have hYh : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁ ∩ ℓ.supportPlus :=
     (h𝒳.oldNbhd_three_subset hX).trans (inter_subset_inter_right hXY₁)
   have hρ : C.spacing (P.oldOrder n) / C.spacing n ≤ 1 :=
     (div_le_one (C.spacing_pos n)).2 (C.spacing_monotone (h𝒳 X hX).oldOrder_lt.le)
@@ -317,7 +317,7 @@ theorem MinimiserConstants.exists_hasThirdHypotheses_of_isMoveOn (hr : G.IsLogRa
           (C.complexAverages U n) →
       (∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi ∩
-          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳))
+          C.bondsWithin i hi (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus))
         ((AreSmallOld.bodyCentre 𝒳 𝔫 X 𝒵 f).data.toComplex i) η
           (h𝒳.bodyData hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 f U H₁ H₂ H₃ i)) →
     ∀ {a₀ : ℝ}, K.B₃ * (2 * aStar) ≤ a₀ →
@@ -474,7 +474,7 @@ theorem Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳)
     {Y₁ : Finset (Site C.size)} (hY : (C.pi n ℓ.ord_le).IsUnion Y₁)
     (hXY : (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁) {a₀ : ℝ} (ha₀ : 0 ≤ a₀) :
-    ∃ (U : SupportField G (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+    ∃ (U : SupportField G (Y₁ ∩ ℓ.supportPlus))
       (B : (j : ℕ) → Fin 4 × Site (C.cellNum j) → GaugeGroup.LieSpace 𝔫.cubeTest.hG),
       ℓ.IsThirdRealConfig P X 𝔫 1 (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) 1 a₀ U B 0 0 ∧
         ℓ.IsInsideDatum P X 𝔫 Y₁ 0 0 := by
@@ -486,7 +486,7 @@ theorem Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
   have HY := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport h𝔫.isMinimalOrbit h𝒳 hL
     (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
   have hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁)
-      (Y₁ ∩ ℓ.chainNewSupport 𝒳) 1 0 := isRegularData_one _ _ _
+      (Y₁ ∩ ℓ.supportPlus) 1 0 := isRegularData_one _ _ _
   have hmem := HY.axialMinimiser_mem_regularFields 𝔫.𝔱 le_rfl HY.a₁v_nonneg hreg
   have hreg₁ := hreg.mono HY.a₁v_nonneg
   have hcrit := HY.minimalOrbit.isCritical_of_isMinimal HY.a₁v_nonneg le_rfl hreg₁

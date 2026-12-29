@@ -210,7 +210,7 @@ structure Fields.IsOver (f : d.Fields) (q : PairOn N Y) (U : SupportField G Y)
         f.arguments.form₂ f.c₃)
   /-- The third link uses the glued label data and the second configuration. -/
   third : (ℓ.labelSeqOn d.stages.toBoundaryParams d.regions.first).IsConstructionLink
-    A.boundary.hr A.boundary.hG (d.regions.first ∩ ℓ.chainNewSupport d.components)
+    A.boundary.hr A.boundary.hG (d.regions.first ∩ ℓ.supportPlus)
     A.K.a₀v A.K.a₁v (ℓ.thirdLink d.P.toOperationParams d.components d.stages.toBoundaryParams
       d.regions.first (f.centre.chainOn d.components d.regions.first f.fields))
     (ℓ.toDomainSeq.linkData (d.small.regionLabelData d.hL d.stages d.rotation d.s f.centre
@@ -292,7 +292,7 @@ structure Plain (q : PairOn N Y) (U : SupportField G Y) (B : Form1 N C.size) whe
         0 (d.small.plainFirst d.stages.toBoundaryParams d.hL ℓ.supportPlus
           ((C.pi n ℓ.ord_le).unionSites d.regions.third) Z q.toConfig))
   third : (ℓ.labelSeqOn d.stages.toBoundaryParams d.regions.first).IsConstructionLink
-    A.boundary.hr A.boundary.hG (d.regions.first ∩ ℓ.chainNewSupport d.components)
+    A.boundary.hr A.boundary.hG (d.regions.first ∩ ℓ.supportPlus)
     A.K.a₀v A.K.a₁v (ℓ.plainLink₁ d.stages.toBoundaryParams Z)
     (ℓ.toDomainSeq.linkData (C.complexAverages q.toConfig) 0
       (d.small.plainSecond d.stages.toBoundaryParams d.hL ℓ.supportPlus

@@ -233,7 +233,7 @@ theorem HasSupportMovedMinimiser.exists_re_localWilsonPartInner_le (hL28 : 28 �
               ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re ≤
             -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
                 (invCouplingSq 𝔫.g φ n))
-                ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1).toConfig).re +
+                ((ℓ.boxHalfMinimiser P X 𝔫 F).extend F.background).toConfig).re +
               wilsonTermsBound C P n C₀ c (𝔫.g n) ε +
               3 * oldRegionActionBound C P n Co Cω (Q'.δ₂ / 2) (𝔫.g n) +
               A * (𝔫.g n ^ 2)⁻¹ * (C.L * C.M * C.R n) ^ 4 * P.aStar ^ 2 *

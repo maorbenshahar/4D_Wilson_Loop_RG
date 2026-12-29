@@ -159,7 +159,7 @@ theorem eventually_exists_re_localWilsonPartInner_le (hr : G.IsLogRadius r) (hG 
               ((ℓ.boxMinimiserAt P X 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) V).extend 1).toConfig).re ≤
             -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site S.size)).indicator
                 (invCouplingSq S.coupling φ n))
-                ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1).toConfig).re + η +
+                ((ℓ.boxHalfMinimiser P X 𝔫 F).extend F.background).toConfig).re + η +
               3 * (P.depth + 1) * β * ℓ.wilsonCount P.toOperationParams X
                 (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).toDomSeq.sc *
                 (2 * (L : ℝ) ^ 2 * K.B₃ * P.aStar) ^ 2 := by

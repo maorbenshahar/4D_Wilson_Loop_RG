@@ -103,7 +103,7 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
       {W V : Data G C.toScales} {a δ : ℝ}, 0 ≤ a → 0 ≤ δ → a ≤ K.a₁v → K.B₃ * a ≤ cs →
       K.IsOperationClass Kd eMc (K.B₃ * a) → a ≤ c₀ → δ ≤ c₀ →
       IsLastStageNear h𝒳 hX hL 𝔫 D Y.sites W V a δ → ∀ {U F : GField G C.size},
-      restrict ((C.pi n ℓ.ord_le).unionSites X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
+      restrict (ℓ.componentSupport X) U = (h𝒳 X hX).stageMinimiser hL 𝔫 P.depth W →
       restrict Y.sites F = axialMinimiser 𝔫.cubeTest.hr D Y.sites 𝔫.cubeTest.hG
         (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v
           𝔫.cubeTest.a₁v V →

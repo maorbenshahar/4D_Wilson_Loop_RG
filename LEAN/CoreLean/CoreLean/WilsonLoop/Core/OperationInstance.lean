@@ -283,7 +283,7 @@ variable (f) in
 second chart belong to the configuration on the full domain. -/
 structure ThirdCharts (Z : MinimiserCentre G C.toScales) : Prop where
   full : (loc).IsConstructionLink A.boundary.hr A.boundary.hG
-    (Y₁ ∩ ℓ.chainNewSupport d.components) A.K.a₀v A.K.a₁v Z₁ V₁
+    (Y₁ ∩ ℓ.supportPlus) A.K.a₀v A.K.a₁v Z₁ V₁
   regular : (𝔖₁).D'.IsRegularCentre A.boundary.hr A.boundary.hG (𝔖₁).Y A.K.a₀v A.K.a₁v Z
   restriction : EqOnBondsIn (𝔖₁).Y f.c₁
     ((𝔖₁).D'.minimiserAt A.boundary.hG (𝔖₁).Y Z (C.complexAverages f.c₁))

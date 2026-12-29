@@ -253,7 +253,8 @@ theorem IsLinkChain.isFrame_plainThird_of_componentsIn_eq_empty
   have hres : EqOnBondsIn (𝔖₁).Y c₁
       (ℓ.toDomainSeq.linkMinimiser (𝔖₁).D' 𝔫.cubeTest.hG (𝔖₁).Y (ℓ.plainLink₁ 𝔟 Zp)
         (C.complexAverages U) 0 c₂) := by
-    rw [plainThird, inter_eq_left.2 hWp, hy,
+    rw [plainThird, inter_eq_left.2 fun x hx ↦ (mem_union.1 (hWp hx)).resolve_right
+      (notMem_treatedRegion_of_componentsIn_eq_empty hY h₀ hx), hy,
       thirdSetting_D'_eq_labelSeqOn (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) hd]
   have hf := H.isFrame_plainThird hp hc hconfig h₂ hs hk hcol ha hres
   rw [hy] at hf

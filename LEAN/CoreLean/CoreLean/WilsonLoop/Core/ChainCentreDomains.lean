@@ -109,7 +109,7 @@ theorem exists_isFirstCentre_isSecondCentre_of_areConfigDomains {r : ℝ} (hr : 
   obtain ⟨c, A, hc, hA, hlinks⟩ := ChainHyp.exists_isCentreFor_firstLink_secondLink (G := G) hr L
   refine ⟨c, max A (2 * (L : ℝ) ^ 2), hc, le_max_of_le_left hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
-    hCd hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn h1 hhn Y₂ Y₃ hD hYW Z hZ
+    _ hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn h1 hhn Y₂ Y₃ hD hYW Z hZ
   subst hCL
   obtain rfl : 𝔫.cubeTest.eMc = eMc := hO.minimiserSetting.eMc_eq
   have Hc := H.chainHyp hsmall hVn
@@ -140,8 +140,8 @@ theorem exists_isFirstCentre_isSecondCentre_of_areConfigDomains {r : ℝ} (hr : 
     { first := .inl ⟨CubeGrid.isUnion_empty, by simp [CubeGrid.enlargeSites_empty]⟩
       second := hD.enlargeSites_subset
       third := subset_rfl }
-  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc hK hN.hasSupportBackgroundField h𝔱.transport_eq
-    (ha₁ ▸ hN.B₃_mul_a₁v_le) hCd (hun Y₂) (hun Y₃) hcol hYW
+  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc PN hK hN.hasSupportMovedMinimiser h𝔱.transport_eq
+    (ha₁ ▸ hN.B₃_mul_a₁v_le) (hun Y₂) (hun Y₃) hcol
     ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
   refine ⟨Hc.restrict_mem_regularFields_of_eq_chainNewMember hK hZ.restrict_base,
     fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱 (Nat.ne_zero_of_lt hhn) hR

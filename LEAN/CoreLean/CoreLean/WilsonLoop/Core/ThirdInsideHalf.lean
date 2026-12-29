@@ -165,8 +165,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
         ∃ (H : Form1 N T.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site T.size → G.carrier),
           SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (U.extend 1) =
             SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3)
-              (((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).spacingMove hH w) ∧
-          ℓ.HasInsideBounds P.toOperationParams X ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) H
+              (((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).spacingMove hH w) ∧
+          ℓ.HasInsideBounds P.toOperationParams X ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) H
             (fun x ↦ (w x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) Q.δ₂ C β b₀ := by
   have hL := K.one_lt_L
   have hδ := half_pos Q.δ₂_pos

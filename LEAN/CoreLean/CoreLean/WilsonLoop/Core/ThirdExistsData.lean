@@ -118,10 +118,10 @@ theorem isRegularData_averages_thirdLink (h𝔫 : 𝔫.MinimiserSetting K hr hG 
     {Y₁ : Finset (Site C.size)} {hg : 𝔫.toBoundaryParams.eMc + 1 ≤ C.mT + C.k}
     (hY : (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) {V : Data G C.toScales}
     {F : GField G C.size} {a : ℝ} (ha : 0 ≤ a) (haa : 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a)) ≤ K.a₁v)
-    (hV : IsRegularData hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) V a)
+    (hV : IsRegularData hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) V a)
     {𝔱 : TransportRule G C.toScales}
-    (hF : restrict (Y₁ ∩ ℓ.chainNewSupport 𝒳) F = axialMinimiser hr
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳) hG 𝔱 K.a₀v K.a₁v V) :
+    (hF : restrict (Y₁ ∩ ℓ.supportPlus) F = axialMinimiser hr
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus) hG 𝔱 K.a₀v K.a₁v V) :
     (∀ X ∈ ℓ.componentsIn 𝒳 Y₁, IsRegularData hr (ℓ.boxHalfSeq P X 𝔫)
         (ℓ.oldNbhd X (P.oldOrder n) 3) (Data.averages hr F)
           (2 * ((C.L : ℝ) ^ 2 * (K.B₃ * a)))) ∧
@@ -192,7 +192,7 @@ theorem exists_isRegularData_thirdLink_of_plaqDevLE [NeZero N] [CompactSpace G.c
       ∀ {α₂ : ℝ}, 0 ≤ α₂ → α₂ ≤ c → Cr * α₂ ≤ P.aStar →
       (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL Y₂).PlaqDevLE
         (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) α₂ Z.field₂ →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.chainNewSupport 𝒳)
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data (2 * P.aStar) := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_thirdLink hr hG L
   have hL₁ : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast hL₀)
@@ -254,7 +254,7 @@ theorem exists_isRegularData_bodyCentre_of_plaqDevLE [NeZero N] [CompactSpace G.
         (ℓ.bodyDomain X 1 ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) α₂
           𝒵.chain.field₂ →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data (2 * P.aStar) := by
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (bodyCentre 𝒳 𝔫 X 𝒵 f).data (2 * P.aStar) := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_thirdLink_of_plaqDevLE hr hG hL₀
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL R X hX 𝒵 f Kd c₉ B₈ ε εs U h hz α₂ hα hαc hαa hp

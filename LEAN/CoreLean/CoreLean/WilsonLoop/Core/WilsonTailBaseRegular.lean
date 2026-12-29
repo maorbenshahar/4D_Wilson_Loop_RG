@@ -204,7 +204,7 @@ theorem exists_isRegularData_bodyCentre {r : ℝ} (hr : G.IsLogRadius r) (hG : G
         Data.averages 𝔫.cubeTest.hr 𝒵.chain.field₂ n b.1 b.2 =
           Data.averages 𝔫.cubeTest.hr U n b.1 b.2) →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a := by
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a := by
   obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_thirdLink hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL' R X hX 𝒵 f Kd c₉ B₈ ε εs U h d a hd hdc hda haa h₂ htop

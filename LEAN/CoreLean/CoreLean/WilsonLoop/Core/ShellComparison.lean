@@ -14,7 +14,8 @@ public import CoreLean.WilsonLoop.Core.WilsonTailRestriction
 
 Let `D = {Ω_i(X)}` be the minimal sequence of a small and old component `X`, and `B` a sequence
 whose domains lie in those of `D` and contain them outside `X^{∼-k}`.  Let `U` and `U'` be the
-minimal configurations of `B` and `D` on `X`, for regular data which agree outside `X^{∼-k}`.  Near
+minimal configurations of `B` on a support which contains `X ∖ X^{∼-k}` (such as `X ∩ W⁺` for a sequence of
+the label) and of `D` on `X`, for regular data which agree outside `X^{∼-k}`.  Near
 the complement of `X` the two are exponentially close in `M R_n`, by `lem:two-minimisers`(ii).  This
 file compares their actions with a weight supported there.
 
@@ -249,13 +250,20 @@ variable [CompactSpace G.carrier] {r : ℝ}
 
 /-- The pair of axial minimisers compared in Core `lem:wilson-tail`(5) and
 `prop:lumped-real`(5). Their sequences and data agree in a shell of depth `k`,
-with room for the plaquettes tested up to depth `m / 2`. -/
+with room for the plaquettes tested up to depth `m / 2`.  The first lives on a support which contains
+the shell (`X ∩ W⁺` in the Core, the convention after `def:successive-sequences`), the second on
+`X`. -/
 structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (𝔟 : BoundaryParams C G) (aStar : ℝ)
     (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx) (m : ℕ) (U U' : GField G C.size) where
   k : ℕ
   room : m + 3 ≤ 2 * k
   B : DomainSeq C.toScales 𝔟.eMc 𝔟.heMc 27
+  heM₁ : K.eM₁ ≤ C.mT + C.k
+  /-- The support of the first minimiser. -/
+  support : B.Support K.eM₁ heM₁ K.R₂
+  shell_subset_support :
+    (C.pi n ℓ.ord_le).unionSites X \ ℓ.componentInterior X k ⊆ support.sites
   subset_free : ∀ i,
     B.Ω i ⊆ (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).Ω i
   shell_subset : ∀ i ≤ n,
@@ -266,21 +274,19 @@ structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L
   agree : ∀ i (hi : i ≤ C.k), ∀ c ∈ B.layerBonds i hi,
     c ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X) →
     c ∉ C.bondsMeeting i hi (ℓ.componentInterior X k) → V' i c.1 c.2 = V i c.1 c.2
-  regular : IsRegularData hr B ((C.pi n ℓ.ord_le).unionSites X) V (2 * aStar)
+  regular : IsRegularData hr B support.sites V (2 * aStar)
   regular_free :
     IsRegularData hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
     ((C.pi n ℓ.ord_le).unionSites X) V' (2 * aStar)
   t : RetainedGauge.TransportRule
   t' : RetainedGauge.TransportRule
-  minimal : IsMinimal hr B ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V
-    (restrict ((C.pi n ℓ.ord_le).unionSites X) U)
+  minimal : IsMinimal hr B support.sites hG K.a₀v V (restrict support.sites U)
   minimal_free :
     IsMinimal hr (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X))
     ((C.pi n ℓ.ord_le).unionSites X) hG K.a₀v V'
     (restrict ((C.pi n ℓ.ord_le).unionSites X) U')
-  axial : B.IsAxialGaugeOn ((C.pi n ℓ.ord_le).unionSites X)
-    (TransportRule.ofRetained C.toScales hr hG t) hr V
-    (restrict ((C.pi n ℓ.ord_le).unionSites X) U)
+  axial : B.IsAxialGaugeOn support.sites (TransportRule.ofRetained C.toScales hr hG t) hr V
+    (restrict support.sites U)
   axial_free :
     (𝔟.toCubeTestParams.freeSeq n ℓ.ord_le ((C.pi n ℓ.ord_le).unionSites X)).IsAxialGaugeOn
     ((C.pi n ℓ.ord_le).unionSites X) (TransportRule.ofRetained C.toScales hr hG t') hr
@@ -289,8 +295,8 @@ structure ShellComparisonData {L : ℕ} [NeZero N] (K : MinimiserConstants G r L
 /-- **Two minimisers near the complement of `X`, in one layer** (Core, `lem:wilson-tail`(5) and
 `prop:lumped-real`, "The local part", (5)).  Let `D` be the sequence `{Ω_i(X)}` of
 `def:minimal-sequence`, and `B` a sequence with `Ω_i(B) ⊂ Ω_i(D)` which contains the domains of `D`
-outside `X^{∼-k}`.  Let `V`, `V'` be data which are regular with `2a_⋆` on `B` and `D`, and which
-agree on the bonds of `B` within `X` with no end in `X^{∼-k}`; and let `U`, `U'` be their minimal
+outside `X^{∼-k}`.  Let `V`, `V'` be data which are regular with `2a_⋆` for `B` on a support which
+contains `X ∖ X^{∼-k}`, and for `D` on `X`, and which agree on the bonds of `B` within `X` with no end in `X^{∼-k}`; and let `U`, `U'` be their minimal
 configurations in the axial gauge.  Let `w` be a weight with values in `[0, 1]` which vanishes
 unless the corners of the plaquette are in `X` and at a distance of at most `m/2` sides `M R_n a_n`
 from the complement of `X` (one step more is allowed), `m + 3 ≤ 2k`.  Then the weighted actions of
@@ -388,7 +394,7 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
   have he := (K.eM₁_le_of_mul_le hMc).trans (𝔟.heMc.trans (Nat.le_add_right _ C.k))
   let Y := τ.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂
     (CubeGrid.isUnion_unionSites X)
-  let YB := Y.ofΩOneSubset (D := d.B) (d.subset_free 1)
+  let YB := d.support
   let R := τ.freeSeqSupport (heM₁ := he) K.R₂_pos hnum.M₁_pos hMc hnum.eMc_le_eM₂ hu
   let Pl := univ.filter fun p : Site C.size × Fin 4 × Fin 4 ↦ p.2.1 < p.2.2 ∧ w p ≠ 0
   have hp (p) (h : p ∈ Pl) := hw p (mem_filter.1 h).2.1 (mem_filter.1 h).2.2
@@ -406,7 +412,7 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
   change ‖plaquetteAction wl U.toConfig - plaquetteAction wl U'.toConfig‖ ≤ _
   have hle := H hK hcomp hnum.Cs_le hnum.aStar_nonneg hnum.two_mul_le_a₁v
     hnum.two_mul_B₃_mul_le hnum.operationClass le_rfl hnum.le_aCirc hnum.le_radius
-    R YB Y (fits S) le_rfl le_rfl (fits d.B) (fits D) hB hD hZ hZ
+    R YB Y (fits S) le_rfl le_rfl (fits d.B) (fits D) hB hD d.shell_subset_support hZ
     d.regular d.regular_free d.minimal d.minimal_free d.axial d.axial_free (fun i hi c hc hz ↦ ?_)
     ((filter_subset (fun p ↦ D.toDomSeq.sc p.1 = l) Pl).trans hPl) (w := wl) (w₀ := 1)
     (fun p h ↦ (hw₀ p).trans_eq (hwl p h).symm) (fun p h ↦ (hwl p h).trans_le (hw₁ p))
@@ -465,7 +471,9 @@ theorem exists_norm_shell_layer_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G
       have bB := YB.containsLayerBlocks (fits d.B).two_mul_L_le (fits d.B).two_le_R₂_mul
       have heD := (bD.averages_eqOnLayers_of_restrict_mem d.minimal_free.1.2).layer i hi c hcD
         hx hy'
-      have heB := (bB.averages_eqOnLayers_of_restrict_mem d.minimal.1.2).layer i hi c hb hx hy'
+      obtain ⟨hxB, hyB⟩ :=
+        Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono d.shell_subset_support hZc)
+      have heB := (bB.averages_eqOnLayers_of_restrict_mem d.minimal.1.2).layer i hi c hb hxB hyB
       exact (hne (heD.trans ((heq hb hZc).trans heB.symm))).elim
     obtain ⟨u, hu, huy⟩ := (hnew hc hcD).2.2 y hy
     obtain ⟨h, hl⟩ := mem_filter.1 h

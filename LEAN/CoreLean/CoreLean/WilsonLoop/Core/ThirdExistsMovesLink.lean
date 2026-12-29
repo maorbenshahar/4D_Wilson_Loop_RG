@@ -315,7 +315,7 @@ theorem exists_isMoveOn_pairThirdData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.L
           (C.complexAverages U i)) →
       ∀ i (hi : i ≤ C.k), G.IsMoveOn
         ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
-          C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+          C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
         ((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data.toComplex i) η
           (h𝒳.pairThirdData hL 𝔫 R s 𝒵 f U H₁ H₂ H₃ Y₁ Y₂ Y₃ Z i) := by
   intro η hη
@@ -327,7 +327,7 @@ theorem exists_isMoveOn_pairThirdData {r : ℝ} (hr : G.IsLogRadius r) (hG : G.L
   exact H hCL C.two_le_mT (DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le (isUnion_boundaryLayer hcell)
     fun x _ ↦ ℓ.sc_le x) hpU hp₂ hH hκ hc₂ hc₂'
     (B := fun i hi ↦ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds i hi ∩
-      C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳))
+      C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus))
     (fun i hi b hb ↦ h𝒳.isMoveOn_pairLabelData_of_components hY hδ.le hlab havg i hi b
       (mem_inter.2 ⟨(mem_inter.1 hb).2, (mem_inter.1 (mem_inter.1 hb).1).2⟩))
     fun i hi b hb hbℓ ↦ by

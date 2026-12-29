@@ -79,7 +79,8 @@ def oldExponent (O : ℓ.OldRegionFields G P X) (𝔫 : StageNumbers C G)
     (φ : ℕ → Site C.size → ℝ) (Ĉ : O.Φ → ℝ)
     (p : (ℓ.oldHaarBonds P.toOperationParams X → G.carrier) × O.Φ) : ℝ :=
   -(weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-    (invCouplingSq 𝔫.g φ n)) ((ℓ.boxHalfMinimiser P X 𝔫 (O.data p)).extend 1).toConfig).re + Ĉ p.2
+    (invCouplingSq 𝔫.g φ n)) ((ℓ.boxHalfMinimiser P X 𝔫 (O.data p)).extend
+      (O.data p).background).toConfig).re + Ĉ p.2
 
 /-- The number `𝔔_X` of Core `prop:lumped-real`, with the sum `Ĉ` of relic suprema. -/
 def oldRegionIntegral (O : ℓ.OldRegionFields G P X) (𝔫 : StageNumbers C G)

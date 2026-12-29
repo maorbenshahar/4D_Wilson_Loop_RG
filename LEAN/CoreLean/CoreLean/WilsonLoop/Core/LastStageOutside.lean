@@ -19,6 +19,8 @@ and for `prop:lumped-real`, "The local part", (5).
 
 * `CoreLean.WilsonLoop.Label.IsSmallOld.sdiff_componentInterior_subset_reducedΩ`:
   `X ∖ X^{∼-k} ⊆ Ω''_i`.
+* `CoreLean.WilsonLoop.Label.IsSmallOld.sdiff_componentInterior_subset_componentSupport`:
+  `X ∖ X^{∼-k} ⊆ X ∩ W⁺`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.minimalDomain_sdiff_subset_stageLocalSeq_Ω`: the domains of
   the minimal sequence outside `X^{∼-k}` lie in those of `𝒮^X_N`.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.lastStageData_eq_cubeData`: the data at the bonds in `X`
@@ -68,6 +70,14 @@ theorem sdiff_componentInterior_subset_reducedΩ {k : ℕ} (hk : k ≤ 7) {i : �
     refine hX.oldNbhd_subset_componentInterior h1.le (by omega) (m := 3) (by omega) ?_
     rw [← hX.reducedRegion_self]
     exact hX.reducedRegion_mono hih.le hi h
+
+/-- **Outside `X^{∼-k}`, `k ≤ 7`, a small and old component lies in the support `X ∩ W⁺` of its
+stages** (Core, the convention after `def:successive-sequences`): `X ∖ X^{∼-k} ⊆ Ω₁ ⊆ W⁺`. -/
+theorem sdiff_componentInterior_subset_componentSupport {k : ℕ} (hk : k ≤ 7) :
+    (C.pi n ℓ.ord_le).unionSites X \ ℓ.componentInterior X k ⊆ ℓ.componentSupport X := by
+  have h := hX.sdiff_componentInterior_subset_reducedΩ hk (Nat.one_le_of_lt hX.oldOrder_lt)
+  rw [reducedΩ_of_le_oldOrder hX.isActive.one_le_oldOrder] at h
+  exact subset_inter sdiff_subset (h.trans ℓ.hasCollar_supportPlus.Ω_one_subset)
 
 /-- **Outside `X^{∼-k}`, `k ≤ 7`, the localised sequence of the last stage is the minimal sequence
 of `X`** (Core, `def:successive-sequences`(iii), `prop:lumped-real`, "The local part", (5)): the

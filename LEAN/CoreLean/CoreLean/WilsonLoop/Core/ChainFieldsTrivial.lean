@@ -419,7 +419,7 @@ theorem regionConfig_one (hd : 𝒵.chain.labelData = fun _ ↦ 1) (hf : 𝒵.ch
     pairArguments_one H ha hs, thirdConfig]
   refine (congrArg₂ (fun V W ↦ ℓ.toDomainSeq.linkMinimiser
     (ℓ.labelSeqOn 𝔫.toBoundaryParams 𝒴.first) 𝔫.toBoundaryParams.hG
-      (𝒴.first ∩ (ℓ.supportPlus ∪ ℓ.treatedRegion 𝒳)) _ V 0 W) hV h₂).trans ?_
+      (𝒴.first ∩ ℓ.supportPlus) _ V 0 W) hV h₂).trans ?_
   exact DomainSeq.linkMinimiser_one _ _ _ _ hZ hf
 
 /-- **The field `𝐇₃` vanishes at the trivial pair** (Core `eq:chain-fields`). -/
