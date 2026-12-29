@@ -1348,6 +1348,8 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (b), the free field and the gauges on and across the box.
   have _ := @Label.IsBoxPairCentreAt.stageBox_free
   have _ := @Label.AreSmallOld.exists_stageBox_comparison
+  -- Core lem:stage-frame (a),(d), current and normalised gauge at the child budget.
+  have _ := @StageFrameCharges.base_of_parent
   trivial
 
 end CoreLean.WilsonLoop
