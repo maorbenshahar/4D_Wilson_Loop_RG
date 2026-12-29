@@ -213,7 +213,7 @@ theorem IsSecondOutput.exists_form_and_anchorBound
         (bc (𝔖₂).D'.toDomSeq x)))
       rw [CStarRing.norm_of_mem_unitary (G.unitary _ hm),
         CStarRing.norm_of_mem_unitary (G.unitary _ (G.carrier.inv_mem hm)), one_mul]
-    have a₃ := (a₁.mul (a₂.inv.conj hV) (by linarith) (by linarith)).mono
+    have a₃ := (a₁.mul (a₂.inv.conj_of_norm_mul_le hV) (by linarith) (by linarith)).mono
       (b := 4 * (C.M * ς) + 4 * (C₂₈ * (C.M * ς)) +
         2 * (Cfl * (S * (C.M * ς))) + 16 * (|cg| * (S * (C.M * ς)))) (by linarith)
     convert a₃ using 1

@@ -338,11 +338,12 @@ theorem exists_complexAverage_gaugedMove_gauge_eq {r : ℝ} (hr : G.IsLogRadius 
     have h₂ := (CStarRing.norm_of_mem_unitary (G.unitary _ (G.carrier.inv_mem hFG))).le
     rw [inv_inv]
     nlinarith [norm_nonneg (F : Mat), norm_nonneg ((F⁻¹ : GLN) : Mat)]
-  have b₁ := (hqa hy).inv.mul (((hκ hy).mono hta).inv.conj (hk'K hy)) (by linarith) (by linarith)
-  have b₂ := (hEa hE₁n).mul (b₁.conj hFn) (by linarith) (by linarith)
+  have b₁ := (hqa hy).inv.mul (((hκ hy).mono hta).inv.conj_of_norm_mul_le (hk'K hy)) (by linarith)
+    (by linarith)
+  have b₂ := (hEa hE₁n).mul (b₁.conj_of_norm_mul_le hFn) (by linarith) (by linarith)
   have b₃ := ((hqa hx).mul b₂ (by linarith) (by linarith)).mul (hEa hE₂n).inv (by linarith)
     (by linarith)
-  have b₄ := ((hκ hx).mono hta).mul (b₃.conj (V := (k' x)⁻¹) (K := 3 / 2) (by
+  have b₄ := ((hκ hx).mono hta).mul (b₃.conj_of_norm_mul_le (V := (k' x)⁻¹) (K := 3 / 2) (by
     rw [inv_inv, mul_comm]
     exact hk'K hx)) (by linarith) (by linarith)
   rw [← hquot] at b₄

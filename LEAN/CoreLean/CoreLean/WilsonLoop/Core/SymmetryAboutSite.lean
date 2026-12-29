@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CubeProblemSymm
 public import CoreLean.WilsonLoop.Core.GridSymmetry
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.Scales
@@ -18,8 +19,7 @@ these are invariant under all the symmetries which fix their centre.
 
 ## Main statements
 
-* `LatticeSymm.dinf_site`, `LatticeSymm.image_siteBox`: the symmetries preserve the distance
-  `|·|_∞` and map the balls onto balls.
+* `LatticeSymm.image_siteBox`: the symmetries map the balls onto balls.
 * `CubeGrid.liftSymm_permAbout`, `CubeGrid.refineSymm_permAbout`: the permutation about a cube of a
   grid lifts to that about its centre; `CubeGrid.refineSymm_translation`, for the translations.
 * `fitsHalfTorus_siteBox`, `Scales.fitsHalfTorus_siteBox`: the balls which fit in half the torus,
@@ -68,17 +68,6 @@ theorem permAbout_site_self : (permAbout σ p).site p = p := by
   exact zero_add p
 
 variable [NeZero n] (h : LatticeSymm n)
-
-/-- **The symmetries of the lattice preserve the distance `|·|_∞`** of the torus. -/
-@[simp]
-theorem dinf_site (x y : Site n) : Blocks.dinf (h.site x) (h.site y) = Blocks.dinf x y := by
-  refine eq_of_forall_ge_iff fun d ↦ ?_
-  rw [Blocks.dinf_le_iff, Blocks.dinf_le_iff, ← h.perm.forall_congr_right]
-  refine forall_congr' fun μ ↦ ?_
-  rw [h.site_apply_perm, h.site_apply_perm, add_sub_add_right_eq_sub, ← mul_sub, h.eps_eq]
-  cases h.sign μ
-  · simp only [Bool.false_eq_true, ↓reduceIte, neg_one_mul, Blocks.cd_neg]
-  · simp only [↓reduceIte, one_mul]
 
 /-- **The symmetries of the lattice map the balls onto the balls.** -/
 theorem image_siteBox (c : Site n) (ρ : ℕ) :
