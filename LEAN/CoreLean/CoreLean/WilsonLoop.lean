@@ -4582,6 +4582,7 @@ public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
+public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets

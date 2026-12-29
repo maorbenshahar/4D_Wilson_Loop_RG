@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.PartialPolarisation
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Proof.CellKernelForm
+public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
@@ -29,16 +30,13 @@ the form of a kernel at an affine field (`Proof/CellKernelForm.lean`).
 
 ## Main definitions
 
-* `DensityConstants.IsCovariantFamily`: the total of a family at the minimal configurations of the
-  torus is invariant under the isometries of `T^{(j)}`, the clause (iv) of Core `def:regular-terms`.
+* `CubeSystem.cellEnergyRate`: the rate `M⁸ N⁸ e^{−δN} + M¹⁰ e^{−δN_r}` of the lemma.
 * `DensityConstants.cellPhi`: the function `Φ_□` of the unit fields of `T^{(j+1)}`.
 * `DensityConstants.cellKernel`: its kernel `K_{μν}(x, y)` about the centre of the cell, the
   coefficients `Π(b, b')` of its polarisation (`polarisationCoeff`).
 
 ## Main statements
 
-* `Density.IsStepFamilies.isCovariantFamily`: the first family of a step has the covariance if the
-  step functional has it.
 * `DensityConstants.cellPhi_comp_adField`: `Φ_□` is invariant under the constant gauge
   transformations near `0`.  Not proved.
 * `DensityConstants.polarisation_cellPhi_eq_cellKernelForm`: the second derivative of `Φ_□` at `0`
@@ -87,39 +85,51 @@ open RetainedSmallField Polarisation
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- **The covariance of the sum of a family under the isometries of the torus** (Core
-`def:regular-terms`(iv)): the total `B ↦ ∑_z 𝐄(𝕋, U_{j+1}(e^{iB}), z)` of a family of the scale
-`j + 1` at the minimal configurations of the torus sequence (`familyTotal`) is invariant, for `B`
-near `0`, under the isometries of the lattice `T^{(j+1)}` (`LatticeSymm`), which act on the unit
-fields by `LatticeSymm.fieldEquiv`. -/
-def DensityConstants.IsCovariantFamily {C : CubeSystem} (c : DensityConstants C G) {j : ℕ}
-    (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) : Prop :=
-  ∀ h : LatticeSymm (C.cellNum (j + 1)),
-    c.familyTotal hj E ∘ h.fieldEquiv (GaugeGroup.LieSpace c.hG) =ᶠ[𝓝 0] c.familyTotal hj E
-
-/-- **The first family of a step is covariant if the step functional is** (Core
-`eq:step-torus-identity`): the total of the family is the step functional up to a constant. -/
-theorem Density.IsStepFamilies.isCovariantFamily {C : CubeSystem} {c : DensityConstants C G}
-    {n : ℕ} {ϱ : Density C G n} {D₀ : DensityCouplings N C} {hk : n < C.k}
-    {E Ec : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)}
-    (h : ϱ.IsStepFamilies c D₀ hk E Ec)
-    (hstep : ∀ g : LatticeSymm (C.cellNum (n + 1)),
-      c.stepFunctional D₀.coupling D₀.β n hk ∘ g.fieldEquiv (GaugeGroup.LieSpace c.hG) =ᶠ[𝓝 0]
-        c.stepFunctional D₀.coupling D₀.β n hk) :
-    c.IsCovariantFamily hk E := fun g ↦ by
-  obtain ⟨a, ha⟩ := h.exists_familyTotal_first_eq
-  have hcont : Tendsto (g.fieldEquiv (GaugeGroup.LieSpace c.hG)) (𝓝 0) (𝓝 0) := by
-    simpa using (g.fieldEquiv (GaugeGroup.LieSpace c.hG)).continuous.tendsto 0
-  filter_upwards [ha, hcont.eventually ha, hstep g] with B h₁ h₂ h₃
-  simp only [Function.comp_apply] at h₂ h₃ ⊢
-  rw [h₁, h₂, h₃]
-
 variable (C : CubeSystem) {j : ℕ} (hj : j + 1 ≤ C.k) in
 /-- **The centre of a cube of `π_{j+1}` as a point of `T^{(j+1)}`**: the centre of the cube `b`
 (`CubeGrid.centre_cubeOf_centre`) is a point of the lattice `T^{(j+1)}` of the cells, the centres
 of the cubes of `π^{(0)}_{j+1}`. -/
 def CubeSystem.piCentrePoint (b : (C.pi (j + 1) hj).Idx) : Site (C.cellNum (j + 1)) :=
   (C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b)
+
+namespace CubeSystem
+
+variable (C : CubeSystem)
+
+/-- **The rate of Core `lem:cell-energy`** at the scale `i`, for the reference length `ℓ_r` and
+the rate `δ`: `M⁸ N⁸ e^{−δN} + M¹⁰ e^{−δ N_r}`, with `N = ℓ_𝕋/a_i` (`cellNum i`) and
+`N_r = ℓ_r/a_i`, `ℓ_r` measured in units of `a₀`. -/
+def cellEnergyRate (i : ℕ) (ℓr δ : ℝ) : ℝ :=
+  (C.M : ℝ) ^ 8 * (C.cellNum i : ℝ) ^ 8 * Real.exp (-δ * C.cellNum i) +
+    (C.M : ℝ) ^ 10 * Real.exp (-δ * (ℓr / C.L ^ i))
+
+theorem cellEnergyRate_nonneg (i : ℕ) (ℓr δ : ℝ) : 0 ≤ C.cellEnergyRate i ℓr δ := by
+  unfold cellEnergyRate
+  positivity
+
+/-- The rate decreases with `δ`, for a nonnegative reference length. -/
+theorem cellEnergyRate_anti (i : ℕ) {ℓr : ℝ} (hℓ : 0 ≤ ℓr) : Antitone (C.cellEnergyRate i ℓr) :=
+  fun δ δ' h ↦ by
+  unfold cellEnergyRate
+  have hNr : 0 ≤ ℓr / (C.L : ℝ) ^ i := by positivity
+  gcongr
+
+/-- The first part of the rate, `M⁸ N⁸ e^{−δN}`, is at most the rate. -/
+theorem le_cellEnergyRate (i : ℕ) (ℓr δ : ℝ) :
+    (C.M : ℝ) ^ 8 * (C.cellNum i : ℝ) ^ 8 * Real.exp (-δ * C.cellNum i) ≤
+      C.cellEnergyRate i ℓr δ :=
+  le_add_of_nonneg_right (by positivity)
+
+/-- The first part of the rate without the power of `M`, `N⁸ e^{−δN}`, is at most the rate. -/
+theorem pow_mul_exp_le_cellEnergyRate (i : ℕ) (ℓr δ : ℝ) :
+    (C.cellNum i : ℝ) ^ 8 * Real.exp (-δ * C.cellNum i) ≤ C.cellEnergyRate i ℓr δ := by
+  have hM : (1 : ℝ) ≤ (C.M : ℝ) ^ 8 :=
+    one_le_pow₀ (by exact_mod_cast Nat.one_le_pow _ _ C.L_pos)
+  refine le_trans ?_ (C.le_cellEnergyRate i ℓr δ)
+  rw [mul_assoc]
+  exact le_mul_of_one_le_left (by positivity) hM
+
+end CubeSystem
 
 namespace DensityConstants
 
@@ -242,15 +252,19 @@ the covariance (`IsCovariantFamily`) and a coefficient `β` of it with the refer
 `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋`, the moments `T_{μκ,νλ}` (`pairMoment`) of the kernel of every cell are at
 most
 
-`C_m E₀ (M⁸ N⁸ e^{−δ_m N} + M¹⁰ e^{−δ_m N_r})`,  `N = ℓ_𝕋/a_{j+1}`, `N_r = ℓ_r/a_{j+1}`.
+`C_m E₀ (M⁸ N⁸ e^{−δ_m N} + M¹⁰ e^{−δ_m N_r})` (`CubeSystem.cellEnergyRate`),
+`N = ℓ_𝕋/a_{j+1}`, `N_r = ℓ_r/a_{j+1}`.
 
 By (P) the second moments in the difference of the kernel are `M⁴` times those of the polarisation
 of `𝐄 − β 𝒜` on the torus, up to an error
 (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`,
 `HasNearBounds.sum_partialKernel_eq`); these are `(β(𝐄) − β β^a)(δ_{μκ}δ_{νλ} + δ_{μλ}δ_{νκ} −
-2δ_{μν}δ_{κλ})` up to an error (`eq:polarisation-moments`, `lem:action-coefficient`(iii)), and
-`|β(𝐄) − β| ≤ C_* M⁶ C₉ E₀ e^{−δ₄ N_r/4}` (`IsRefCoeff`).  Then `IsCellKernel.norm_pairMoment_le`.
-Not proved. -/
+2δ_{μν}δ_{κλ})` up to an error, by `eq:polarisation-moments` for `𝐄` and by
+`lem:action-coefficient`(iii) for the action, which upstream proves as
+`RetainedSmallField.action_moments` for the polarisation `actForm` of the action in a zone chart;
+and `|β(𝐄) − β| ≤ C_* M⁶ C₉ E₀ e^{−δ₄ N_r/4}` (`IsRefCoeff`).  Then
+`IsCellKernel.norm_pairMoment_le`.  The gap is the bridge from the counterterm part of
+`RegularFamily.subAction` to upstream's `actForm` and its kernel `polK`.  Not proved. -/
 theorem exists_norm_pairMoment_cellKernel_le [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     {L : ℕ} (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good)
     {βd : ℝ} (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀)
@@ -266,15 +280,16 @@ theorem exists_norm_pairMoment_cellKernel_le [ConnectedSpace G.carrier] (hsimple
         c.IsRefCoeff K₉ ℓr hj E E₀ β →
       ∀ (b : (C.pi (j + 1) hj).Idx) (μ κ' ν l : Fin 4),
         ‖pairMoment (c.cellKernel hj E β b) μ κ' ν l‖ ≤
-          Cm * E₀ * ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 *
-                Real.exp (-δm * C.cellNum (j + 1)) +
-              (C.M : ℝ) ^ 10 * Real.exp (-δm * (ℓr / C.L ^ (j + 1)))) := by
+          Cm * E₀ * C.cellEnergyRate (j + 1) ℓr δm := by
   -- the germ of the minimal configurations does not contain the numbers of `c`
   have _ := @DensityConstants.eventuallyEq_familyTotal
   -- (P): the second moments of the kernel of a cell are those of the polarisation of the family
   have _ := @DensityConstants.exists_isRegular_subAction
   have _ := @RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le
   have _ := @HasNearBounds.sum_partialKernel_eq
+  -- `lem:action-coefficient`(iii), upstream's, for the counterterm: needs a bridge from the
+  -- counterterm part of `RegularFamily.subAction` to `actForm`/`polK` of a zone chart
+  have _ := @RetainedSmallField.action_moments
   -- "The moments"
   have _ := @IsCellKernel.norm_pairMoment_le (V := ℂ)
   sorry
