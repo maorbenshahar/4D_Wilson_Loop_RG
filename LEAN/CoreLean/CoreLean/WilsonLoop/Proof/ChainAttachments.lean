@@ -669,6 +669,9 @@ theorem chainAttachments : True := by
   have _ := @AdmissibleConstants.eventually_lumpedFamilyBound.{0}
   have _ := @IsEvaluationFamily.norm_lumped_sub_le.{0, 0}
   have _ := @IsConstructionFamily.norm_lumped_sub_le.{0, 0}
+  -- prop:component-integral-complex(i)–(iii) and the inputs to lem:lumped-oscillation(1),(2).
+  have _ := @AdmissibleConstants.eventually_componentIntegralComplex
+  have _ := @Label.ComponentEvaluation.HasComplexBounds.hasLumpedBounds
   trivial
 
 end CoreLean.WilsonLoop
