@@ -1327,6 +1327,8 @@ theorem chainAttachments : True := by
   -- Core prop:boundary-fields, the numbers at the radii of the constructions.
   have _ := @BoundaryFieldNumbers.HasScales.exists_isMoveScale
   have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_isMoveScale
+  -- Core lem:base-current (ii), the forms of the current of the base on the domain of a link.
+  have _ := @IsConstructionPair.exists_forms
   trivial
 
 end CoreLean.WilsonLoop

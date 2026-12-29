@@ -274,6 +274,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPair
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairThird
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
