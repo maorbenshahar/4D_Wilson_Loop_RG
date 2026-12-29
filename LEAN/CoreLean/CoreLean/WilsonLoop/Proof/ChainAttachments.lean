@@ -1364,6 +1364,8 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
   -- Core prop:first-configuration, before the second field is formed.
   have _ := @Label.AreSmallOld.IsFirstOutputMap.isFirstOutput_of_scale.{0, 0}
+  -- Core prop:boundary-fields, the numbers at the maps of the first two configurations.
+  have _ := @MinimiserConstants.exists_boundary_fields_with_maps
   trivial
 
 end CoreLean.WilsonLoop

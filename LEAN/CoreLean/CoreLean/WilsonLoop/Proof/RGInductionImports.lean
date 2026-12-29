@@ -29,6 +29,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsMaps
 public import CoreLean.WilsonLoop.Core.BoundaryLayerCutoff
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
 public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel

@@ -190,6 +190,36 @@ theorem HasScales.eventually_exists {R : ℝ≥0} {KE c κ b Rₕ : ℝ}
   obtain ⟨x, hx, S, hA, hk, hB, -, hρ, he, hd, -, h16, h5, hexp⟩ := hM
   exact ⟨S, hA, hk, hB, hd, by rw [he]; have := hx.1; positivity, h16, h5, by rw [hρ]; exact hexp⟩
 
+/-- **A choice of the coefficients of `prop:boundary-fields`** (Core) with given values of the
+constants which the three lemmas on the boundary fields supply, and of the others.  The number for
+the stages is large in terms of `KE` and `C'₃`, and `C'₃R` serves for both box constants. -/
+theorem exists_of_constants {C₃ B₈ C₃₆ C₃₇ C₃₈ C₃₉ K𝔟 : ℝ} (hC₃ : 1 ≤ C₃) (hB₈ : 0 ≤ B₈)
+    (h36 : 0 ≤ C₃₆) (hK𝔟 : 0 ≤ K𝔟) (h37 : 0 ≤ C₃₇) (h38 : 0 ≤ C₃₈) (h39 : 0 ≤ C₃₉)
+    (C₂₄ K𝔳 KΛ C₄₀ C₄₁ Kα frame C₂₆ sources KE : ℝ≥0) {R : ℝ≥0} (hR : 1 ≤ R) :
+    ∃ B : BoundaryFieldNumbers, (B.C₃ : ℝ) = C₃ ∧ (B.B₈ : ℝ) = B₈ ∧ (B.C₃₆ : ℝ) = C₃₆ ∧
+      (B.K𝔟 : ℝ) = K𝔟 ∧ (B.C₃₇ : ℝ) = C₃₇ ∧ (B.C₃₈ : ℝ) = C₃₈ ∧ (B.C₃₉ : ℝ) = C₃₉ ∧
+      B.C₂₄ = C₂₄ ∧ B.K𝔳 = K𝔳 ∧ B.KΛ = KΛ ∧ B.C₄₀ = C₄₀ ∧ B.C₄₁ = C₄₁ ∧ B.Kα = Kα ∧
+      B.frame = frame ∧ B.C₂₆ = C₂₆ ∧ B.sources = sources ∧
+      1 + 16 * (2 * 256 + (B.C₃ : ℝ)) * KE ≤ B.stages ∧ 1 ≤ B.C₃ ∧ max B.C₃ R ≤ B.C₃ * R := by
+  have h₁ : (1 : ℝ≥0) ≤ ⟨C₃, zero_le_one.trans hC₃⟩ := hC₃
+  refine ⟨{
+    C₃ := ⟨C₃, zero_le_one.trans hC₃⟩
+    B₈ := ⟨B₈, hB₈⟩
+    C₂₄, KΛ
+    C₃₆ := ⟨C₃₆, h36⟩
+    C₃₇ := ⟨C₃₇, h37⟩
+    C₃₈ := ⟨C₃₈, h38⟩
+    C₃₉ := ⟨C₃₉, h39⟩
+    C₄₀, C₄₁, Kα
+    K𝔟 := ⟨K𝔟, hK𝔟⟩
+    K𝔳, frame, C₂₆, sources
+    stages := 1 + 16 * (2 * 256 + ⟨C₃, zero_le_one.trans hC₃⟩) * KE }, rfl, rfl, rfl, rfl, rfl, rfl,
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, h₁,
+    max_le (le_mul_of_one_le_right (zero_le_one.trans h₁) hR)
+      (le_mul_of_one_le_left (zero_le_one.trans hR) h₁)⟩
+  push_cast
+  exact le_rfl
+
 end BoundaryFieldNumbers
 
 open AverageHolo Blocks SmallFieldBlocks
@@ -242,27 +272,15 @@ theorem exists_boundary_fields (hr : G.IsLogRadius r) (hG : G.LieInput)
     H₂ hK hMc haK hν hν' hδ hBd hc hfl hl h10 h14 hbox
   refine ⟨c₁, hc₁, c₂, hc₂, c₃, hc₃, ⟨R, zero_le_one.trans hR⟩, hR, K₁, hK₁, ?_⟩
   intro KΛ C₄₀ C₄₁ Kα frame C₂₆ sources KE hKE
-  let C : ℝ≥0 := ⟨C₃, zero_le_one.trans hC₃⟩
-  let B : BoundaryFieldNumbers := {
-    C₃ := C
-    B₈ := ⟨B₈, zero_le_one.trans hc.one_le⟩
-    C₂₄, KΛ
-    C₃₆ := ⟨C₃₆, h36⟩
-    C₃₇ := ⟨C₃₇, h37⟩
-    C₃₈ := ⟨C₃₈, h38⟩
-    C₃₉ := ⟨C₃₉, h39⟩
-    C₄₀, C₄₁, Kα
-    K𝔟 := ⟨K𝔟, hK𝔟⟩
-    K𝔳, frame, C₂₆, sources
-    stages := 1 + 16 * (2 * 256 + C) * KE }
-  refine ⟨B, ?_⟩
-  simp only [B, true_and, eq_self]
-  refine ⟨rfl, ?_, hC₃, ?_, B.hasScales W _ hKE (by positivity), @H₁, @H₂, @H₃⟩
-  · simp
-  · have h₁ : 1 ≤ C := hC₃
-    have h₂ : (1 : ℝ≥0) ≤ ⟨R, zero_le_one.trans hR⟩ := hR
-    exact max_le (le_mul_of_one_le_right (zero_le_one.trans h₁) h₂)
-      (le_mul_of_one_le_left (zero_le_one.trans h₂) h₁)
+  obtain ⟨B, hC₃', hB₈, h36', hb', h37', h38', h39', h24, h𝔳, hΛ, h40, h41, hα, hf, h26, hsr, hst,
+    h1, hmax⟩ := BoundaryFieldNumbers.exists_of_constants hC₃ (zero_le_one.trans hc.one_le) h36 hK𝔟
+      h37 h38 h39 C₂₄ K𝔳 KΛ C₄₀ C₄₁ Kα frame C₂₆ sources KE
+        (R := ⟨R, zero_le_one.trans hR⟩) hR
+  refine ⟨B, hB₈, h24, h𝔳, hΛ, h40, h41, hα, hf, h26, hsr, hst, h1, hmax,
+    B.hasScales W _ hKE (by positivity), ?_, ?_, ?_⟩
+  · rw [hC₃', h36']; exact @H₁
+  · rw [hb', h37']; exact @H₂
+  · rw [h38', h39']; exact @H₃
 
 end MinimiserConstants
 

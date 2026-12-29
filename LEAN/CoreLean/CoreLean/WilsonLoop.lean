@@ -280,6 +280,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsMaps
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
