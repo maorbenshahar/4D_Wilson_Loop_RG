@@ -302,6 +302,8 @@ theorem HasThirdAtPair.thirdPairInputs
     (hm : ∀ x ∈ (𝔖₁).plusSites, 𝔪₂ x ≤ m₂)
     (hboundary : ∀ x ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
       V₁ (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁) x ≤ Hmax)
+    (hHs : C.toScales.IsSmallForm ((𝔖₁).collarBonds n D₁) (1 / 2048)
+      (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁))
     (hlink : maps M) (hc : (𝔖₁).IsLinkCentre hr₁ hG₁ ν ϑf U₁ ref₁ Zc)
     (hU : IsReferenceField 𝔖₁ hG₁ t U₁)
     (hσ : 0 ≤ σ₂) (hsrc : ∀ x ∈ (𝔖₂).Y, S₂ x ≤ σ₂)
@@ -349,7 +351,7 @@ theorem HasThirdAtPair.thirdPairInputs
     hD, hsh, h₂in, hdom.second_subset_first, hmaps.isSecondBoxes, h₃.isFlowBase.isBaseRep,
     hβ₀, hβd, hd', ht, he₃, hτ, htΛ, hb₀, hcβ, zero_le_one.trans hQ.one_le_mapConst,
     hω, hδn, hsh₀, heps, hς₀, hm₂, hq, hH₀, hsmall, hcol, hbase, hkX, hX, hm, hboundary,
-    hlink, hc, hU, rfl, hfirst, hloc, hν ▸ K.a₀v_pos.le, hz, hpol, hdef, hsupp, hWp₂, hc₂,
+    hHs, hlink, hc, hU, rfl, hfirst, hloc, hν ▸ K.a₀v_pos.le, hz, hpol, hdef, hsupp, hWp₂, hc₂,
     rfl, fun _ ↦ rfl, hσ, hsrc, hsource, hc₃, hZ.isFirstCentre.isReferenceField,
     hZ.isFirstCentre.chainStep_eq_one, hg₂, hGc, hg, hQ.isCollarFlowConstants.pos.le, hgcol, hres⟩
 
