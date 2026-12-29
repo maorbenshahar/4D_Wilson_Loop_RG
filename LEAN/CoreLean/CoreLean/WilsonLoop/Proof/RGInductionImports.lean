@@ -434,6 +434,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved

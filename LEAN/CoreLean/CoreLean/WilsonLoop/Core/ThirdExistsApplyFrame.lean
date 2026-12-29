@@ -74,6 +74,14 @@ variable [CompactSpace G.carrier] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {
 local notation "𝔖₂" =>
   secondSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites (C.pi n ℓ.ord_le) Y₂)
 
+/-- The number `ς` of `eq:second-smallness` is at least the sum of the constants of the reference
+field and of the base. -/
+theorem IsSecondArgument.le_of_nonneg
+    (h : h𝒳.IsSecondArgument hL 𝔫 R s ν Y Y₂ z Zr₂ Z t τ₀ tΛ ϑ₂ e₃ ς B g₀ 𝔄 A k₃)
+    (hY : Y.Nonempty) (hτ₀ : 0 ≤ τ₀) (htΛ : 0 ≤ tΛ) (hϑ : 0 ≤ ϑ₂ + e₃) : t ≤ ς := by
+  obtain ⟨m₃, m₂, hm₃, hm₂, -, hle⟩ := h.exists_le
+  linarith [hm₃.nonneg hY]
+
 /-- **The second configuration off the old regions** (Core, the proof of `lem:third-exists`, from
 `prop:second-configuration`), in the units of the label: `exists_form_and_anchorBound` on a union
 `T` of cells of `T^{(n)}` at the distance `(7M_c + 3)a_n` from the complement of `Y₂` which does not

@@ -934,6 +934,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
   -- Core lem:third-exists, `‖Ad_{k₂}^{±1}‖ ≤ 16` near the complement of `Y₁`.
   have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip
+  -- its proof from the second configuration as a move of the reference field.
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn
   trivial
 
 end CoreLean.WilsonLoop

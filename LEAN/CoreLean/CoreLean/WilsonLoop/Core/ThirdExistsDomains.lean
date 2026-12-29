@@ -1,8 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ThirdExists
-public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
-public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
 
 /-!
 # The third configuration on a domain of the chain at a complex pair — `lem:third-exists`
@@ -203,100 +201,59 @@ theorem MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair (hr : G.Is
         (2 * (Cs * (K.B₃ * (2 * aStar)) +
           (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ)))
         (2 * (C₂₄ * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + δ))) := by
-  obtain ⟨c, hc, Cs, hCs, Hex⟩ := exists_hasThirdHypothesesOn_of_isMoveOn (N := N) hr hG hL₀
+  obtain ⟨c, hc, Cs, hCs, H⟩ := exists_hasThirdHypothesesOn_of_isFramedMoveOn (N := N) hr hG hL₀
   obtain ⟨a, ha, Hconf⟩ := AreSmallOld.exists_isFramedMoveOn_secondConfig (G := G) hr hG hL₀
   refine ⟨c, hc, a, ha, Cs, hCs, fun {aStar} haS {η} hη hη₂ ↦ ?_⟩
-  obtain ⟨ϑ₇, hϑ₇, Hex⟩ := Hex haS
-  obtain ⟨δ₁, hδ₁, Hmove⟩ := AreSmallOld.exists_isMoveOn_pairThirdData hr hG L hη
   intro K Kd eMc ν c₉ B₈ c₁₀ c₁₄ C₂₄ ϑcol ϑf ϑl Cl Cfl cg Cβ hK hKd hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁
     hfree hc₁₀ hc₁₄ hC₂₄ hbox hfl hl hBa
   have hC₂₄' := zero_le_one.trans hC₂₄
-  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ := hKd.exists_hasDataMovesOn hK hMc hc₁₄ hC₂₄ hbox
+  obtain ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, H⟩ :=
+    H haS hη hη₂ hK hKd hMc hν₀ hν₁ hc₁₄ hC₂₄ hbox hBa
   obtain ⟨ϑ₁, hϑ₁, ϑ₄, hϑ₄, c₃, hc₃, C₃, hC₃, C₂₉, hC₂₉, Hconf⟩ :=
     Hconf hK hMc hν₀ hν₁ hδr hBd hβ₀ hβ₁ hfree hc₁₀ hC₂₄' hbox hfl hl
   refine ⟨Kc, Cτ, c₀, hKc, hCτ, hc₀, fun ha₀ ↦ ?_⟩
-  obtain ⟨c₁, hc₁, H⟩ := H aStar haS ha₀
+  obtain ⟨d, hd₀, H⟩ := H ha₀
   have hC₂₉₀ := one_pos.trans_le hC₂₉
-  -- the size of the moves
-  set d := min ϑ₇ δ₁ with hd
-  have hd₀ : 0 < d := by positivity
-  have hdϑ : d ≤ ϑ₇ := min_le_left _ _
-  have hdδ : d ≤ δ₁ := min_le_right _ _
-  refine ⟨min c₁₀ (c₃ / 5), by positivity, min (min c₁ c₁₄) (min d (min ϑ₄ (d / C₂₉))),
+  refine ⟨min c₁₀ (c₃ / 5), by positivity, min (min d c₁₄) (min ϑ₄ (d / C₂₉)),
     by positivity, ϑ₁, hϑ₁, C₃, hC₃, C₂₉, hC₂₉, ?_⟩
   intro C hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 h1 hhn hPa Y₁ Y₄ Y₂ Y₃ hY hD ε rc α τ εs δ hsm hδ hδc hεs R f
     𝒵 Z aᵥ t tΛ Zr Zr₂ U₀ haᵥ hZ hB hA hBδ
+  have hd₁ : min (min d c₁₄) (min ϑ₄ (d / C₂₉)) ≤ d := (min_le_left _ _).trans (min_le_left _ _)
   have hdiff := h𝒳.sdiff_chainNbhd_subset_supportPlus
     ((CubeGrid.unionSites_mono hD.second_subset_first).trans hD.subset_union_treatedRegion)
   have hε := hsm.rc_pos.trans_le hsm.rc_le
-  have h₁₀₁ := min_le_left c₁₀ (c₃ / 5)
-  have h₁₀₂ := min_le_right c₁₀ (c₃ / 5)
+  have h₁₀ := min_le_right c₁₀ (c₃ / 5)
   have hbox₀ := hsm.box_le
-  have hlab := hsm.labelMoveSize_le
-  simp only [le_min_iff] at hbox₀ hlab hδc
+  simp only [le_min_iff] at hbox₀
   have h𝔱' : 𝔫.𝔱 = TransportRule.ofRetained C.toScales hr hG .mean := by
     rw [TransportRule.ofRetained_mean, h𝔱.transport_eq, h𝔫.mean_eq]
-  -- the boundary layer of `Y₁`
-  have hYdist := hY.distGE (by omega)
-  have hTX : ∀ x ∈ ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2 :=
-    fun x hx ↦ forall_notMem_componentInterior_of_mem_boundaryStrip hL hY.unionSites_subset
-      (boundaryLayer_subset_boundaryStrip hx)
-  have hT₁ := hYdist.mono le_rfl (boundaryLayer_subset (ℓ := ℓ) (𝔟 := 𝔫.toBoundaryParams))
-    subset_rfl
-  have hYcell : (C.cells n ℓ.ord_le).IsUnion Y₁ := hY.isUnion₁.of_dvd
-    (Scales.grid_side_dvd _ _ (by omega))
+  have hT₁ := (hY.distGE (by omega)).mono le_rfl
+    (boundaryLayer_subset (ℓ := ℓ) (𝔟 := 𝔫.toBoundaryParams)) subset_rfl
   obtain ⟨y₃, k₃, hmap, Hconf⟩ := Hconf h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂
-    h𝔱' h1 hhn hD hdiff (isUnion_boundaryLayer hYcell) hT₁ hTX hε
+    h𝔱' h1 hhn hD hdiff (isUnion_boundaryLayer (hY.isUnion₁.of_dvd
+      (Scales.grid_side_dvd _ _ (by omega)))) hT₁
+    (fun x hx ↦ forall_notMem_componentInterior_of_mem_boundaryStrip hL hY.unionSites_subset
+      (boundaryLayer_subset_boundaryStrip hx)) hε
     (hsm.pow_mul_le.trans (by linarith)) (hsm.pow_mul_R_le.trans (by linarith)) hbox₀.1.2 hZ.t_le
     hZ.tΛ_nonneg hZ.isFirstCentre hZ.isSecondCentre (hZ.hasSmallNumbers.mono haᵥ)
   refine ⟨y₃, k₃, hmap, ?_⟩
   intro Y hYY U hU βd Br bd q A' F hq hbα hbτ H₁ H₂ H₃ τ₀ ς B g₂ 𝔄 A'' hA₁ hA₂ τ₁ B₁ g₁ hB₁
     hτ₁ hg₁ hς hH a₀ ha₀'
   simp only [le_min_iff] at hς
-  obtain ⟨-, hςd, hς₄, hςC⟩ := hς
+  obtain ⟨⟨hςd, -⟩, hς₄, hςC⟩ := hς
   rw [le_div_iff₀' hC₂₉₀] at hςC
-  have h𝒵 := hZ.isThirdCentreAt
-  have hd₁ : min (min c₁ c₁₄) (min d (min ϑ₄ (d / C₂₉))) ≤ c₁ :=
-    (min_le_left _ _).trans (min_le_left _ _)
-  have hdata := H h𝔫 h𝔱.usesAxialOrMeanTransports hPa (hsm.of_le h₁₀₁ hd₁ le_rfl le_rfl) hYcell hYY
-    hU h𝒵.label h𝒵.labelData_eq
-    (fun X hX i hi b hb ↦ ⟨(hB X hX i hi b hb).1, (hB X hX i hi b hb).2.trans hd₁⟩)
-    (fun X hX m hm ↦ (hA X hX m hm).trans hd₁) hq hbα hbτ hlab.2.1
   -- the second configurations at the pair and at the centre
   obtain ⟨hς₀, hconf, κ, hκ, hc₂, hc₂'⟩ := Hconf hA₁ hA₂ hB₁ hτ₁ hg₁ hς₄
-  have hz := hZ.isSecondCentre.isRegularCentre
-  rw [hν₀, hν₁, ← h𝔫.a₀v_eq, ← h𝔫.a₁v_eq] at hz
-  have hne := hD.first.isConn.nonempty
-  have ht₀ := hZ.isFirstCentre.nonneg hne
-  have htς : t ≤ δ₁ := by
-    obtain ⟨m₃, m₂, hm₃, hm₂, -, hle⟩ := hA₂.exists_le
-    have hm₃₀ := hm₃.nonneg hne
-    have hτ₀ := hA₁.nonneg hne
-    have htΛ := hZ.tΛ_nonneg
-    have hB₈ := zero_le_one.trans hfree.one_le
-    have he₁ : 0 ≤ C₂₄ * (C.M : ℝ) ^ 7 * ε := by positivity
-    have he₂ : 0 ≤ 32000 * B₈ * (C.M : ℝ) ^ 7 * ε := by positivity
+  have htς : t ≤ d := by
+    have := hA₂.le_of_nonneg hD.first.isConn.nonempty (hA₁.nonneg hD.first.isConn.nonempty)
+      hZ.tΛ_nonneg (by have := zero_le_one.trans hfree.one_le; positivity)
     have := le_mul_of_one_le_left hς₀ C.one_le_cast_M
     linarith
-  have hthird := Hmove h𝔫.L_eq h𝔫.r_eq (h𝒳 := h𝒳) hYcell hY.unionSites_subset
-    (hZ.isFirstCentre.plaqDevLE_base ht₀ (boundaryLayer_subset.trans
-      (hY.subset₁₂.trans (hY.subset₂₃.trans (CubeGrid.subset_enlargeSites _ 1 _))))
-        |>.mono (fun _ ↦ subset_rfl) subset_rfl htς)
-    (h𝒳.plaqDevLE_of_outerSeqOn (hconf.second.mono (hςC.trans hdδ)).plaqDev_le hdiff hT₁ hTX)
-    hκ (hc₂.mono subset_rfl (hςC.trans hdδ)) (hc₂'.mono subset_rfl (hςC.trans hdδ))
-    (fun b hb ↦ ⟨(hH b hb).1, (hH b hb).2.trans
-      (((min_le_right _ _).trans (min_le_left _ _)).trans hdδ)⟩)
-    (fun X hX hXY i hi ↦ (hdata.isMoveOn_labelData X (mem_componentsIn.2 ⟨hX, hXY⟩) H₁ H₂ H₃ i
-      hi).mono subset_rfl hdδ)
-    (fun i hi ↦ h𝒵.base_eq ▸ (hdata.isMoveOn_averages i hi).mono subset_rfl hdδ)
-  exact Hex hKd hbox hMc hBa h𝔫 h𝔱 (hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (by omega)))
-    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY.isUnion₂) hYdist hY.unionSites_subset hPa hε
-    (hsm.pow_mul_le.trans (by linarith)) (hsm.pow_mul_R_le.trans (by linarith)) hbox₀.1.2
-    (by positivity) (hbox₀.2.1.trans hdϑ) hδ (hδc.2.1.trans hdϑ) hεs hZ.star_le h𝒵
-    hdata.plaqSmallOn (fun X hX hh b hb ↦ ⟨(hB X hX _ hh b hb).1, hBδ X hX hh b hb⟩)
-    (AreSmallOld.inter_chainOuterRegion_inter_eq (P := P) (𝒳 := 𝒳) hdiff ▸ hz)
-    (hconf.second.mono (hςC.trans hdϑ)).plaqDev_le hη.le hη₂
-    (fun X hX ↦ (hdata.isMoveOn_top X hX).mono (fun _ hb ↦ (Scales.mem_outerBonds.1 hb).1) le_rfl)
-    hthird ha₀'
+  exact H h𝔫 h𝔱 hPa hY hD (hsm.of_le (min_le_left _ _) hd₁ le_rfl le_rfl) hδ (hδc.trans hd₁) hεs
+    hZ.star_le htς hZ.isThirdCentreAt hZ.isFirstCentre hZ.isSecondCentre
+    (fun X hX i hi b hb ↦ ⟨(hB X hX i hi b hb).1, (hB X hX i hi b hb).2.trans hd₁⟩)
+    (fun X hX m hm ↦ (hA X hX m hm).trans hd₁) hBδ hYY hU hq hbα hbτ hκ (hc₂.mono subset_rfl hςC)
+    (hc₂'.mono subset_rfl hςC) (hconf.second.mono hςC).plaqDev_le
+    (fun b hb ↦ ⟨(hH b hb).1, (hH b hb).2.trans hd₁⟩) ha₀'
 
 end CoreLean.WilsonLoop
