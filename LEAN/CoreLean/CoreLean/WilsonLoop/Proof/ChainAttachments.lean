@@ -1177,6 +1177,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_inputs
   have _ := @HasSupportMovedMinimiser.exists_third_label_inputs
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_real_inputs
+  -- Core prop:third-configuration, cut-offs on the label scales.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cutoffs.{0}
   trivial
 
 end CoreLean.WilsonLoop
