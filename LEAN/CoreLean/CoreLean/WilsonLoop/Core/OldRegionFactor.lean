@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
 public import CoreLean.WilsonLoop.Core.DeviationTestSetting
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
@@ -115,8 +116,8 @@ def HasOldRegionFactorBound (c : DensityConstants C G) (heM₁ : c.minimiser.eM�
     (∀ i, 1 ≤ i → i ≤ P.oldOrder n → ∀ x ∈ (C.pi _ ℓ₀.ord_le).unionSites Z, φ₀ i x = φ i x) →
   ℓ₀.componentFactorExponent Z c heM₁ (2 * P.aStar) (invCouplingSq g φ₀ (P.oldOrder n)) F ≤
     ENNReal.ofReal ((weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-      (invCouplingSq g φ n)) ((ℓ.boxHalfMinimiser P X (c.stageNumbers g) F).extend 1).toConfig).re +
-        η)
+      (invCouplingSq g φ n)) ((ℓ.boxHalfMinimiser P X (c.stageNumbers g) F).extend
+        F.background).toConfig).re + η)
 
 end Statement
 
@@ -292,7 +293,7 @@ theorem HasSupportMovedMinimiser.exists_componentFactorExponent_le_boxHalfMinimi
   obtain rfl : W' = W := Data.toComplex_injective (hW'.trans hW.symm)
   have h0 : P.oldOrder n + 0 ≤ n := P.oldOrder_le n
   refine hX.componentFactorExponent_le_ofReal hA hZ (Hmem ℓ₀ hA Z hZ 0 h0)
-    (SupportField.eqOnBondsIn_extend _ _ _)
+    (Label.IsSmallOld.extend_realLabelConfig_eqOnBondsIn hW _ 0)
     hℓ hφ hφ₀ (((Hact 0 h0).2.coupling hℓ hφ hs).trans ?_)
   -- the bound of the change of the action
   have ha := P.aStar_pos
