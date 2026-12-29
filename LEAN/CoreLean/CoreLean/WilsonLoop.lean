@@ -672,6 +672,7 @@ public import CoreLean.WilsonLoop.Core.ComponentNumbers
 public import CoreLean.WilsonLoop.Core.ComponentSizes
 public import CoreLean.WilsonLoop.Core.ComponentStageCost
 public import CoreLean.WilsonLoop.Core.ComponentStep
+public import CoreLean.WilsonLoop.Core.ComponentTermsCost
 public import CoreLean.WilsonLoop.Core.ComponentTermsCount
 public import CoreLean.WilsonLoop.Core.ComponentWeightAlgebra
 public import CoreLean.WilsonLoop.Core.CompressedDrazin

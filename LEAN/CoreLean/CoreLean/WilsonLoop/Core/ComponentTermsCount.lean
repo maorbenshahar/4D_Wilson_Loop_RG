@@ -252,7 +252,9 @@ def boundaryIndexWeight : TermIndex C → ℝ
   | .boundary j hj Y => Real.exp (-(kappaC + 1) * (C.pi j hj).linSize Y)
   | _ => 0
 
-private theorem sum_countedIndices_le (ht : t.HasCountableBoundaryTerms)
+/-- Restricting `eq:countable` to ordinary boundary indices drops only nonnegative
+weights, including those of domains counted solely for a relic. -/
+theorem sum_countedIndices_le (ht : t.HasCountableBoundaryTerms)
     {i : ℕ} (hi : i ≤ n) (Δ : (C.pi i (hi.trans t.label.ord_le)).Idx) :
     ∑ k ∈ t.countedIndices hi Δ, boundaryIndexWeight k ≤ 2 * PolymerGrid.D7 := by
   classical
