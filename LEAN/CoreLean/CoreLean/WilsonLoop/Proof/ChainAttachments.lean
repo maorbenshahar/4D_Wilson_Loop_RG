@@ -1187,6 +1187,9 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, original parameters at the cell gauge.
   have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt
   have _ := @Label.AreSmallOld.IsSecondConfigMap.third_real
+  -- Core prop:third-configuration (ii), compare both blocks with their own centres.
+  have _ := @Label.AreSmallOld.StageSourceData.thirdStageBound_le_sum
+  have _ := @Label.AreSmallOld.stageSourceData_thirdStageData
   trivial
 
 end CoreLean.WilsonLoop
