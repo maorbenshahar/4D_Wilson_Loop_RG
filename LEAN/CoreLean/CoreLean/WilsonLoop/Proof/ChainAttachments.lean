@@ -610,6 +610,9 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, restriction at the averages and the real centre.
   have _ := @Label.AreSmallOld.third_restriction
   have _ := @Label.AreSmallOld.third_link_centre
+  -- Core prop:third-configuration, the two zero sources and frame without components.
+  have _ := @Label.AreSmallOld.third_data_empty
+  have _ := @Label.AreSmallOld.IsSecondConfig.third_configuration_empty
   trivial
 
 end CoreLean.WilsonLoop
