@@ -145,24 +145,11 @@ theorem _root_.CoreLean.RetainedVariational.IsSupportedComparisonOn.isComplexCom
   · rw [Form1.cast_apply_eq]
     exact hφ.mem_lieC _ (hρ b hb) _ _
 
-/-- **The restriction of a minimiser at complex data** (Core, `prop:third-inside`, "The third
-configuration on `Y_h`" and "The first identity").  Where `thm:minimiser` holds at the numbers `K`
-and `prop:comparison` at the numbers `Q`, there are for every bound `B₆` numbers `ϱ`, `c > 0` and
-`K_h ≥ 0` with the following property.  Let `D` be a sequence of domains with the support `W`, and
-let `D'` be a sequence with smaller domains, the support `W' ⊆ W` and `R'M' ≥ ϱ`.  Let `Z` be a
-regular centre on `W`: data `𝖣^r` of `G`, regular with a constant `a ≤ c`, with their minimal
-configuration `c^r` in the axial gauge, and the bound `B₆`; and let `s ≤ c` be at most its radius.
-Then there are functions `H` and `w` of the rows `b` with values in `𝔤^c` and `‖b‖ ≤ s`,
-holomorphic, such that for each `b` the minimiser `c(b)` at the data `e^{ib}𝖣^r` is defined, its
-averages on the layers of `D'` in `W'` have rows `B_+(b)` in `𝔤^c` against those of `c^r`, with
-`‖B_+(b)‖ ≤ K_h ‖b‖`, and `B_+(b) = b` on the bonds which are bonds of the same layer of both
-sequences; and
-
-`c(b) = (e^{ia₀H(b)}c^r)^{w(b)}`
-
-on the bonds in `W'`, with the first line of `eq:comparison` on the sequence `D'` for the rows
-`B_+(b)`, at the rate `δ₂` of `Q` (`IsComplexComparisonMove`). -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMinimalOrbit hr hG)
+/-- The restriction family with the gauge fixed on layer zero (Core, `prop:third-inside`,
+`def:landau-gauge`). Admissibility gives this at real rows and analyticity extends it to the
+complex polydisc. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily_gauge
+    (hK : K.IsMinimalOrbit hr hG)
     {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
     ∃ ϱ c Kh : ℝ, 0 < c ∧ 0 ≤ Kh ∧ ∀ ⦃S : Scales⦄, 2 ≤ S.mT →
       ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄, K.Fits D →
@@ -177,6 +164,7 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
         (w : (LBond D.toSeqDom → Mat) → Site S.size → GLN),
         AnalyticOnNhd ℂ H (rowPolydiscC G (LBond D.toSeqDom) s) ∧
         (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Mat)) (rowPolydiscC G (LBond D.toSeqDom) s)) ∧
+        (∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s, ∀ x ∉ D'.Ω 1, w b x = 1) ∧
         ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
           D.IsComplexAxialMinimiserDefined hG W.sites K.a₀v Z.data Z.field Z.radius Z.bound
             (retainedBackgroundMovedData (Z.data.toLayer D) b) ∧
@@ -289,7 +277,8 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
     exact (DomainSeq.averageRows_toLBond hj hb' hbW).trans
       (h j hj b' hbD (Scales.bondsWithin_mono hW'W hbW))
   -- the identity at rows with values in `𝔤`
-  have hreal (b) (hb : b ∈ rowPolydisc G (LBond D.toSeqDom) s) : EqOnBondsIn W'.sites
+  have hreal (b) (hb : b ∈ rowPolydisc G (LBond D.toSeqDom) s) :
+      (∀ x ∉ D'.Ω 1, w (ρ' b) (x.cast D'.size_eq_N0) = 1) ∧ EqOnBondsIn W'.sites
       (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
         (retainedBackgroundMovedData (Z.data.toLayer D) b)) ((moveC V.toConfig ((S.spacing 0 : ℂ) •
           Form1.cast D'.size_eq_N0.symm (φ (ρ' b)))).gauge
@@ -305,6 +294,17 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
     -- `c(b)` is the move of `c^r` for these rows, by the uniqueness in the axial gauge
     have hBQ (j b') := (hBn' j b').trans
       ((mul_le_mul_of_nonneg_left (hb.2.trans hsc) hKh).trans h₉)
+    refine ⟨fun x hx ↦ ?_, ?_⟩
+    · change w (D'.averageRows W'.sites _ _) _ = 1
+      rw [← hB']
+      have hBt : D'.lieRows hG B' ∈ rowPolydisc G _ Q.ρ := mem_rowPolydisc.2
+        ⟨DomainSeq.lieRows_mem_lie B', D'.norm_lieRows_le Q.ρ_pos.le hBQ⟩
+      have hmem : (S.cells 0 (Nat.zero_le _)).cubeOf x ∈ D'.layer 0 (Nat.zero_le _) := by
+        rw [D'.mem_layer, Scales.centre_cubeOf_zero, D'.Ω_zero]
+        exact mem_sdiff.2 ⟨mem_univ x, hx⟩
+      have h : w _ (SFCov.ups _ _ _ 0 (SequenceAverages.crd D'.toSeqDom 0 _)) = 1 :=
+        hφ.admissible _ hBt ⟨_, (D'.mem_detSet_iff (Nat.zero_le _) _).2 hmem⟩
+      rwa [D'.ups_crd_emb_centre (Nat.zero_le _), Scales.centre_cubeOf_zero] at h
     obtain ⟨_, _, _, hmove, horb⟩ := horbit D' hD' heM₁' W' hϱ₁ (hsetting hZm) (hsetting hreg) hBQ
       (hZfield ▸ heq)
     have h := hφ.eqOnBondsIn_of_isCritical hmin hD'.two_mul_L_le hM'.hasCollar hQ.a₀_le hϱ₃ hBQ
@@ -315,10 +315,71 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMin
   obtain ⟨hHan, hwan, hmove⟩ := hφ.isComplexComparisonMove_family
     (fun b hb ↦ (hrows b hb).2.2.1) (fun b hb ↦ hρQ hb)
     (fun c' hc' b hb ↦ (hrows b hb).1.analyticAt hcol.Ω_one_subset
-      (retained_background_moved_data_analyticAt _ b) (bondsIn_mono hW'W hc')) hreal
-  exact ⟨_, _, hHan, hwan, fun b hb ↦ ⟨(hrows b hb).1, (hrows b hb).2.1,
+      (retained_background_moved_data_analyticAt _ b) (bondsIn_mono hW'W hc'))
+    (fun b hb ↦ (hreal b hb).2)
+  refine ⟨_, _, hHan, hwan, ?_, fun b hb ↦ ⟨(hrows b hb).1, (hrows b hb).2.1,
     fun j hj b' hbD hb' hbW ↦ (DomainSeq.averageRows_toLBond hj hb' hbW).symm.trans
       (hcommon j hj b' hbD hb' hbW hb), hmove b hb⟩⟩
+  intro b hb x hx
+  apply Units.ext
+  exact eqOn_rowPolydiscC_of_eqOn_rowPolydisc hG (hwan x) (fun _ _ ↦ analyticAt_const)
+    (fun b hb ↦ congrArg Units.val ((hreal b hb).1 x hx)) hb
+
+/-- **The restriction of a minimiser at complex data** (Core, `prop:third-inside`, "The third
+configuration on `Y_h`" and "The first identity").  Where `thm:minimiser` holds at the numbers `K`
+and `prop:comparison` at the numbers `Q`, there are for every bound `B₆` numbers `ϱ`, `c > 0` and
+`K_h ≥ 0` with the following property.  Let `D` be a sequence of domains with the support `W`, and
+let `D'` be a sequence with smaller domains, the support `W' ⊆ W` and `R'M' ≥ ϱ`.  Let `Z` be a
+regular centre on `W`: data `𝖣^r` of `G`, regular with a constant `a ≤ c`, with their minimal
+configuration `c^r` in the axial gauge, and the bound `B₆`; and let `s ≤ c` be at most its radius.
+Then there are functions `H` and `w` of the rows `b` with values in `𝔤^c` and `‖b‖ ≤ s`,
+holomorphic, such that for each `b` the minimiser `c(b)` at the data `e^{ib}𝖣^r` is defined, its
+averages on the layers of `D'` in `W'` have rows `B_+(b)` in `𝔤^c` against those of `c^r`, with
+`‖B_+(b)‖ ≤ K_h ‖b‖`, and `B_+(b) = b` on the bonds which are bonds of the same layer of both
+sequences; and
+
+`c(b) = (e^{ia₀H(b)}c^r)^{w(b)}`
+
+on the bonds in `W'`, with the first line of `eq:comparison` on the sequence `D'` for the rows
+`B_+(b)`, at the rate `δ₂` of `Q` (`IsComplexComparisonMove`). -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily (hK : K.IsMinimalOrbit hr hG)
+    {Q : ComparisonConstants} (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {B₆ : ℝ} (hB₆ : 0 ≤ B₆) :
+    ∃ ϱ c Kh : ℝ, 0 < c ∧ 0 ≤ Kh ∧ ∀ ⦃S : Scales⦄, 2 ≤ S.mT →
+      ∀ ⦃e : ℕ⦄ ⦃he : e ≤ S.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq S e he R⦄, K.Fits D →
+      ∀ ⦃e' : ℕ⦄ ⦃he' : e' ≤ S.mT⦄ ⦃R' : ℕ⦄ [NeZero R'] ⦃D' : DomainSeq S e' he' R'⦄, K.Fits D' →
+      ϱ ≤ ((R' * S.L ^ e' : ℕ) : ℝ) → (∀ j, D'.Ω j ⊆ D.Ω j) →
+      ∀ ⦃heM₁ heM₁' : K.eM₁ ≤ S.mT + S.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂)
+        (W' : D'.Support K.eM₁ heM₁' K.R₂), W'.sites ⊆ W.sites →
+      ∀ ⦃a s : ℝ⦄, 0 ≤ a → a ≤ c → 0 ≤ s → s ≤ c → ∀ ⦃Z : MinimiserCentre G S⦄,
+      D.IsRegularCentre hr hG W.sites K.a₀v K.a₁v Z → IsRegularData hr D W.sites Z.data a →
+      Z.bound = B₆ → s ≤ Z.radius →
+      ∃ (H : (LBond D.toSeqDom → Mat) → Form1 N S.size)
+        (w : (LBond D.toSeqDom → Mat) → Site S.size → GLN),
+        AnalyticOnNhd ℂ H (rowPolydiscC G (LBond D.toSeqDom) s) ∧
+        (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Mat)) (rowPolydiscC G (LBond D.toSeqDom) s)) ∧
+        ∀ b ∈ rowPolydiscC G (LBond D.toSeqDom) s,
+          D.IsComplexAxialMinimiserDefined hG W.sites K.a₀v Z.data Z.field Z.radius Z.bound
+            (retainedBackgroundMovedData (Z.data.toLayer D) b) ∧
+          D'.averageRows W'.sites (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius
+            Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) Z.field.toConfig ∈
+              rowPolydiscC G (LBond D'.toSeqDom) (Kh * ‖b‖) ∧
+          (∀ j (hj : j ≤ S.k) (b' : Fin 4 × Site (S.cellNum j)) (hbD : b' ∈ D.layerBonds j hj),
+            b' ∈ D'.layerBonds j hj → b' ∈ S.bondsWithin j hj W'.sites →
+              bondRows (S.complexAverages (D.complexAxialMinimiser hG W.sites Z.data Z.field
+                Z.radius Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) j)
+                  (S.complexAverages Z.field.toConfig j) b' = b (D.toLBond hj b' hbD)) ∧
+          IsComplexComparisonMove D' W'.sites ((SupportField.restrict W.sites Z.field).extend 1)
+            Q.δ₂ (2 * Q.B₆) Q.Ctm
+            (D'.averageRows W'.sites (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius
+              Z.bound (retainedBackgroundMovedData (Z.data.toLayer D) b)) Z.field.toConfig)
+            (D.complexAxialMinimiser hG W.sites Z.data Z.field Z.radius Z.bound
+              (retainedBackgroundMovedData (Z.data.toLayer D) b)) (H b) (w b) := by
+  obtain ⟨ϱ, c, Kh, hc, hKh, h⟩ := hK.exists_restrictionFamily_gauge hQ hB₆
+  refine ⟨ϱ, c, Kh, hc, hKh, ?_⟩
+  intro S hmT e he R _ D hD e' he' R' _ D' hD' hϱ hΩ heM₁ heM₁' W W' hW a s ha hac hs hsc Z hZ
+    hZa hbd hrad
+  obtain ⟨H, w, hH, hw, -, hm⟩ := h hmT hD hD' hϱ hΩ W W' hW ha hac hs hsc hZ hZa hbd hrad
+  exact ⟨H, w, hH, hw, hm⟩
 
 end WilsonLoop
 

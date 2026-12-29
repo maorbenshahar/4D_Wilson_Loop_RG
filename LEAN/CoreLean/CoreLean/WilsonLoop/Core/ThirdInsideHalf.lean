@@ -110,7 +110,8 @@ theorem IsThirdRealConfig.exists_isInsideRow {V : Data G C.toScales} {e : ℕ} {
     norm_le := hle
     eq_zero j hj b hb hb₁ := hzero (h.eq_zero j hj b hb hb₁)
     averages_eqOnLayers := h.averages_eqOnLayers.trans ⟨fun j hj b _ h₁ h₂ ↦ by
-      rw [Data.expMul_apply, Data.expMul_apply, hpos hj (Scales.mem_bondsWithin.2 ⟨h₁, h₂⟩)]⟩
+      rw [Data.expMul_apply, Data.expMul_apply, hpos hj (Scales.mem_bondsWithin.2
+        ⟨(mem_inter.1 h₁).1, (mem_inter.1 h₂).1⟩)]⟩
     eq_zero_snd j hj b hb hb₁ := hzero (h.eq_zero_snd j hj b hb hb₁)
     norm_le_oldOrder := hold }, ?_⟩
   refine ⟨fun j _ b _ ↦ hle j b, fun j hj b hb hne ↦ ?_, hold⟩
@@ -141,12 +142,13 @@ properties `Label.IsThirdRealConfig`: it is in the axial gauge, and its averages
 the sequence of the box are `e^{iB}D_h` with `‖B‖ ≤ β ≤ ρ`, `B = 0` at the bonds with an end in
 `W_h^{∼1}`, and `‖B‖ ≤ b₀` at the other bonds of the layer `h` of the old sequence in `Y_h`.  Then
 there are a form `𝓗''` with values in `𝔤` and a gauge transformation `w''` for which the identity
-holds on the bonds in `Y_h`, and the second line of `eq:third-inside-bounds` on `Y_h^-` with the
-sentences after it (`Label.HasInsideBounds`), with the right side
+holds on the bonds in `Y_h ∩ W⁺`, and the second line of `eq:third-inside-bounds` on `Y_h^-`
+with the sentences after it (`Label.HasInsideBounds`), with the right side
 `C λ_j (b₀ + e^{-δ₂ L M R_{h+1}/32} β)`, `δ₂` the rate of `Q`.
 
 `lem:local-reference`(i) is used at the numbers `c_R` and `C_R`, for the gauges of the units of
-`U_{h,1/2}`.
+`U_{h,1/2}`. Both support fields use the auxiliary extension by one in the comparison.
+The gauge is one on layer zero.
 
 The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
 the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
@@ -166,20 +168,20 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
           ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β b₀ : ℝ⦄,
           ℓ.IsThirdRealConfig P X 𝔫 V D V₁ Q.a₀ U B β b₀ → β ≤ ρ → 0 ≤ b₀ →
         ∃ (H : Form1 N T.size) (hH : ∀ μ x, H μ x ∈ G.lie) (w : Site T.size → G.carrier),
-          SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3) (U.extend 1) =
-            SupportField.restrict (ℓ.oldNbhd X (P.oldOrder n) 3)
-              (((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background).spacingMove hH w) ∧
-          ℓ.HasInsideBounds P.toOperationParams X ((ℓ.boxHalfMinimiser P X 𝔫 V).extend V.background) H
+          SupportField.restrict (ℓ.boxHalfSites P X) (U.extend 1) =
+            SupportField.restrict (ℓ.boxHalfSites P X)
+              (((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1).spacingMove hH w) ∧
+          (∀ x ∉ ℓ.Ω 1, w x = 1) ∧
+          ℓ.HasInsideBounds P.toOperationParams X ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1) H
             (fun x ↦ (w x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) Q.δ₂ C β b₀ := by
   have hL := K.one_lt_L
   have hδ := half_pos Q.δ₂_pos
-  have hB₃ := K.B₃_nonneg
   have hB₆ := Q.B₆_nonneg
   obtain ⟨ϱ, _, _, hcomp⟩ :=
     hQ.exists_isComparisonMove_and_restrict_eq (by have := K.twentyOne_mul_le_R₂; omega)
   obtain ⟨a, ρ, ha, ha₁, -, -, hρ, hρQ, hset⟩ := hK.exists_isComparisonSetting_oldRegion Q
   obtain ⟨eMc₀, heMc₀⟩ := exists_blockSize K.one_lt_L ϱ Q.δ₂_pos
-  refine ⟨a, ρ, 2 * (L ^ 3 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) * summationC1 L (1 / 2) (Q.δ₂ / 2)))),
+  refine ⟨a, ρ, 2 * (L ^ 6 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) * summationC1 L (1 / 2) (Q.δ₂ / 2)))),
     eMc₀, ha, ha₁, hρ, ?_, ?_⟩
   · have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
     positivity
@@ -196,22 +198,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
   have hmin := hK.minimiserHyp hfit (hS.boxHalfSupport hX)
   have haS₀ := P.aStar_pos.le
   have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
-  have hhk : P.oldOrder n ≤ T.k := hX.oldOrder_lt.le.trans ℓ.ord_le
   -- the identity
-  obtain ⟨H, hH, w, -, hbd, heq⟩ := hcomp S hfit hS.eM₁_le (hS.boxHalfSupport hX) hϱ hX₁ hX₂
+  obtain ⟨H, hH, w, hmove, hbd, heq⟩ := hcomp S hfit hS.eM₁_le (hS.boxHalfSupport hX) hϱ hX₁ hX₂
     (by
       rw [hS.boxHalfMinimiser_eq hX, h𝔱.transport_eq]
       exact (hmin.isAxialGaugeOn_axialMinimiser _ (hV.1.mono (haS.trans ha₁))).isAxialGauge_extend
         (fun _ ↦ Subset.rfl) hmin.containsΩOneBonds.Ω_one_subset 1)
     (h𝔱.transport_eq ▸ hU.isAxialGauge) (fun j b ↦ (hU.norm_le j b).trans (hβ.trans hρQ)) havg
-  refine ⟨H, hH, w, heq, hX.hasInsideBounds hTL hbd Q.δ₂_pos (by positivity) Q.Ctm_pos.le hr1
+  refine ⟨H, hH, w, heq, fun x hx ↦ hmove.gauge_eq_one x (fun h ↦
+    hx (DomainSeq.localisedSeq_Ω_subset _ h)),
+    hX.hasInsideBounds_of_prev hTL hbd Q.δ₂_pos (by positivity) Q.Ctm_pos.le hr1
     hlog (fun x hx ↦ ?_) hCR hβ₀ hb₀ hrow fun c ↦ le_rfl⟩
   -- the gauges of the units
   rw [hS.boxHalfMinimiser_eq hX]
-  exact hR.hasUnitGaugeOn_axialMinimiser rfl le_rfl le_rfl hS.R₂_mul_M₁_le hhk
-    hX.isActive.one_le_oldOrder (ℓ.boxHalfSeq_Ω_succ_oldOrder P X 𝔫) (eM := T.eM)
-    (by have := T.eM_le_mT; omega) 𝔫.eMc_add_two_le hmin.toMinimiserUniquenessHyp hB₃ haS₀
-    (haS.trans ha₁) hcR hV.1 𝔫.𝔱 fun z hz ↦ Label.mem_oldNbhd_three_of_dinf_le hTL hx hz
+  exact Label.hasUnitGaugeOn_prev_boxHalf hR hTL hS.R₂_mul_M₁_le
+    hmin.toMinimiserUniquenessHyp haS₀ (haS.trans ha₁) hcR hV.1
+    (SupportField.restrict_extend _ _) hx
 
 end Identity
 

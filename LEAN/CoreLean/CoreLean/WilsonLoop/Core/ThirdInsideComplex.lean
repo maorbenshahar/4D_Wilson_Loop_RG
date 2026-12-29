@@ -132,37 +132,42 @@ rows `b` at the bonds of the same layer of both sequences, and `‖B_+‖ ≤ β
 theorem IsSmallOld.exists_isInsideRow (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
     (hY : ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁) {U V : Config N C.size}
     {b : LBond (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toSeqDom → Matrix (Fin N) (Fin N) ℂ}
-    {β b₀ : ℝ} (hβ : ‖(ℓ.boxHalfSeq P X 𝔫).averageRows (ℓ.oldNbhd X (P.oldOrder n) 3) U V‖ ≤ β)
+    {β b₀ : ℝ} (hβ : ‖(ℓ.boxHalfSeq P X 𝔫).averageRows (ℓ.boxHalfSites P X) U V‖ ≤ β)
     (hb₀ : 0 ≤ b₀) (hb : ℓ.IsInsideDatum P X 𝔫 Y₁ b b₀)
     (heq : ∀ j (hj : j ≤ C.k) (c : Fin 4 × Site (C.cellNum j))
       (hc : c ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).layerBonds j hj),
       c ∈ (ℓ.boxHalfSeq P X 𝔫).layerBonds j hj →
-      c ∈ C.bondsWithin j hj (ℓ.oldNbhd X (P.oldOrder n) 3) →
+      c ∈ C.bondsWithin j hj (ℓ.boxHalfSites P X) →
         bondRows (C.complexAverages U j) (C.complexAverages V j) c =
           b ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toLBond hj c hc)) :
     ∃ q, ℓ.IsInsideRow P X 𝔫 q β b₀ ∧ ∀ c, ‖(ℓ.boxHalfSeq P X 𝔫).averageRows
-      (ℓ.oldNbhd X (P.oldOrder n) 3) U V c‖ ≤
+      (ℓ.boxHalfSites P X) U V c‖ ≤
         q c.scale (c.1.2.2, (ℓ.boxHalfSeq P X 𝔫).lbondSite c) := by
   classical
   set S := ℓ.boxHalfSeq P X 𝔫 with hS
-  set ρ := S.averageRows (ℓ.oldNbhd X (P.oldOrder n) 3) U V with hρ
+  set ρ := S.averageRows (ℓ.boxHalfSites P X) U V with hρ
   refine ⟨fun j c ↦ if h : ∃ hj, c ∈ S.layerBonds j hj then ‖ρ (S.toLBond h.1 c h.2)‖ else 0,
     ⟨fun j hj c hc ↦ ?_, fun j hj c hc hne ↦ ?_, fun c hc hcY hc₁ ↦ ?_⟩, fun c ↦ ?_⟩
   · rw [dite_eq_left ⟨hj, hc⟩]
     exact (norm_le_pi_norm _ _).trans hβ
   · rw [dite_eq_left ⟨hj, hc⟩, norm_ne_zero_iff] at hne
-    have hcY : c ∈ C.bondsWithin j hj (ℓ.oldNbhd X (P.oldOrder n) 3) := by
+    have hcY : c ∈ C.bondsWithin j hj (ℓ.boxHalfSites P X) := by
       by_contra h
       exact hne (DomainSeq.averageRows_toLBond_of_notMem hj hc h)
-    refine ⟨hcY, fun hc₁ ↦ hne ?_⟩
+    have hcG := Scales.bondsWithin_mono (show ℓ.boxHalfSites P X ⊆ _ from
+      inter_subset_left) hcY
+    refine ⟨hcG, fun hc₁ ↦ hne ?_⟩
     have hcD := mem_layerBonds_labelSeqOn (𝔫 := 𝔫) hY hc
-      (hX.mem_layerBonds_of_mem_bondsMeeting hL hc hcY hc₁)
+      (hX.mem_layerBonds_of_mem_bondsMeeting hL hc hcG hc₁)
     rw [hρ, DomainSeq.averageRows_toLBond hj hc hcY, heq j hj c hcD hc hcY]
     exact hb.eq_zero j hj c hcD hc₁
   · split_ifs with h
     · have hcD := mem_layerBonds_labelSeqOn (𝔫 := 𝔫) hY h.2 hc
-      rw [hρ, DomainSeq.averageRows_toLBond h.1 h.2 hcY, heq _ h.1 c hcD h.2 hcY]
-      exact hb.norm_le h.1 c hcD hcY hc₁
+      by_cases hcS : c ∈ C.bondsWithin _ h.1 (ℓ.boxHalfSites P X)
+      · rw [hρ, DomainSeq.averageRows_toLBond h.1 h.2 hcS, heq _ h.1 c hcD h.2 hcS]
+        exact hb.norm_le h.1 c hcD hcY hc₁
+      · rw [hρ, DomainSeq.averageRows_toLBond_of_notMem h.1 h.2 hcS, norm_zero]
+        exact hb₀
     · exact hb₀
   · have h : ∃ hj, (c.1.2.2, S.lbondSite c) ∈ S.layerBonds c.scale hj :=
       ⟨c.2.1, S.mem_layerBonds_lbondSite c⟩
@@ -214,13 +219,13 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
         ∀ ⦃Y₁ : Finset (Site T.size)⦄, ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Y₁ →
         ∀ ⦃heM₁ : K.eM₁ ≤ T.mT + T.k⦄
           (W₁ : (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).Support K.eM₁ heM₁ K.R₂),
-        ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ W₁.sites →
+        ℓ.boxHalfSites P X ⊆ W₁.sites →
         ∀ ⦃ε₁ ε' s : ℝ⦄, 0 ≤ ε₁ → ε₁ ≤ c → 0 ≤ s → s ≤ c → 0 ≤ ε' → ε' ≤ K.a₁v →
         K.B₃ * ε' ≤ cR → CR * (K.B₃ * ε') ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N →
         ∀ ⦃Z : MinimiserCentre G T.toScales⦄, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsRegularCentre
           𝔫.cubeTest.hr 𝔫.cubeTest.hG W₁.sites K.a₀v K.a₁v Z →
         IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) W₁.sites Z.data ε₁ →
-        IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+        IsRegularData 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X)
           (Data.averages 𝔫.cubeTest.hr Z.field) ε' →
         Z.bound = B₆ → s ≤ Z.radius →
         ∃ (H : (LBond (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toSeqDom →
@@ -230,11 +235,12 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
           AnalyticOnNhd ℂ H (rowPolydiscC G _ s) ∧
           (∀ x, AnalyticOnNhd ℂ (fun b ↦ (w b x : Matrix (Fin N) (Fin N) ℂ))
             (rowPolydiscC G _ s)) ∧
+          (∀ b ∈ rowPolydiscC G _ s, ∀ x ∉ ℓ.Ω 1, w b x = 1) ∧
           ∀ b ∈ rowPolydiscC G _ s,
             (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsComplexAxialMinimiserDefined 𝔫.cubeTest.hG
               W₁.sites K.a₀v Z.data Z.field Z.radius Z.bound
                 (retainedBackgroundMovedData (Z.data.toLayer _) b) ∧
-            IsFormMove G (ℓ.oldNbhd X (P.oldOrder n) 3) (T.spacing 0)
+            IsFormMove G (ℓ.boxHalfSites P X) (T.spacing 0)
               ((SupportField.restrict W₁.sites Z.field).extend 1).toConfig (H b) (w b)
               ((ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).complexAxialMinimiser 𝔫.cubeTest.hG W₁.sites
                 Z.data Z.field Z.radius Z.bound
@@ -244,9 +250,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
                 ((SupportField.restrict W₁.sites Z.field).extend 1) (H b) (w b) Q.δ₂ C
                   (Kh * ‖b‖) b₀ := by
   have hB₆Q := Q.B₆_nonneg
-  obtain ⟨ϱ, c, Kh, hc, hKh, hrestr⟩ := hK.exists_restrictionFamily hQ hB₆
+  obtain ⟨ϱ, c, Kh, hc, hKh, hrestr⟩ := hK.exists_restrictionFamily_gauge hQ hB₆
   obtain ⟨eMc₀, heMc₀⟩ := exists_blockSize K.one_lt_L ϱ Q.δ₂_pos
-  refine ⟨c, Kh, 2 * (L ^ 3 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) *
+  refine ⟨c, Kh, 2 * (L ^ 6 * (max 1 Q.Ctm * (8 * (2 * Q.B₆) *
     summationC1 L (1 / 2) (Q.δ₂ / 2)))), eMc₀, hc, hKh, ?_, ?_⟩
   · have := summationC1_nonneg L (1 / 2) (Q.δ₂ / 2)
     positivity
@@ -263,36 +269,26 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_thirdFamily (hK : K.IsMinimalOr
   have hmin := hK.minimiserHyp hfit (hS.boxHalfSupport hX)
   have hmin₁ := hK.minimiserHyp hfit₁ W₁
   have hΩ := Label.boxHalfSeq_Ω_subset_labelSeqOn (𝔫 := 𝔫) hY
-  have hhk : P.oldOrder n ≤ T.k := hX.oldOrder_lt.le.trans ℓ.ord_le
   -- `c_1^r` is on `Y_h` the minimiser of the sequence of the box for its averages
   have hreal := hmin₁.toMinimiserUniquenessHyp.restrict_eq_axialMinimiser_averages
     hmin₁.hasCollar hmin.toMinimiserUniquenessHyp hmin.hasCollar hW₁ hΩ hZ.isRegularData
     hZ.restrict_field (hZ'.mono hε'a)
-  obtain ⟨H, w, hH, hw, hmain⟩ := hrestr hmT hfit₁ hfit hϱ hΩ W₁ (hS.boxHalfSupport hX) hW₁
+  obtain ⟨H, w, hH, hw, hw₀, hmain⟩ := hrestr hmT hfit₁ hfit hϱ hΩ W₁ (hS.boxHalfSupport hX) hW₁
     hε₁ hε₁c hs hsc hZ hZε hbd hrad
-  refine ⟨H, w, hH, hw, fun b hb ↦ ?_⟩
+  refine ⟨H, w, hH, hw, fun b hb x hx ↦ hw₀ b hb x
+    (fun h ↦ hx (DomainSeq.localisedSeq_Ω_subset _ h)), fun b hb ↦ ?_⟩
   obtain ⟨hdef, hrows, hcommon, hmove⟩ := hmain b hb
   refine ⟨hdef, hmove.toIsFormMove, fun b₀ hb₀ hdat ↦ ?_⟩
   obtain ⟨q, hq, hqb⟩ := hX.exists_isInsideRow hTL hY hrows.2 hb₀ hdat hcommon
-  refine hX.hasInsideBounds hTL hmove.toHasComparisonBounds Q.δ₂_pos (by positivity) Q.Ctm_pos.le
+  refine hX.hasInsideBounds_of_prev hTL hmove.toHasComparisonBounds Q.δ₂_pos (by positivity)
+    Q.Ctm_pos.le
     hr1 hlog (fun x hx ↦ ?_) hCR (by positivity) hb₀ hq hqb
   -- the gauges of the units
-  have hsub : (ℓ.boxHalfSeq P X 𝔫).unitCube x ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 := fun z hz ↦ by
-    refine Label.mem_oldNbhd_three_of_dinf_le hTL hx
-      (((ℓ.boxHalfSeq P X 𝔫).mem_unitCube.1 hz).trans ?_)
-    refine Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_right T.L_pos ?_)
-    exact (DomainSeq.sc_le_of_notMem (by simp [ℓ.boxHalfSeq_Ω_succ_oldOrder P X 𝔫])).trans
-      (Nat.le_add_left _ _)
-  have hgauge := hR.hasUnitGaugeOn_axialMinimiser rfl le_rfl le_rfl hS.R₂_mul_M₁_le hhk
-    hX.isActive.one_le_oldOrder (ℓ.boxHalfSeq_Ω_succ_oldOrder P X 𝔫) (eM := T.eM)
-    (by have := T.eM_le_mT; omega) 𝔫.eMc_add_two_le hmin.toMinimiserUniquenessHyp K.B₃_nonneg hε'
-    hε'a hcR hZ' (TransportRule.mean T.toScales 𝔫.cubeTest.hr hG) fun z hz ↦
-      Label.mem_oldNbhd_three_of_dinf_le hTL hx hz
-  refine hgauge.congr fun c hc ↦ ?_
-  have hcY := bondsIn_mono hsub hc
-  have h := congrFun hreal ⟨c, hcY⟩
-  exact congrArg Subtype.val ((SupportField.extend_of_mem 1 _ (bondsIn_mono hW₁ hcY)).trans
-    (h.trans (SupportField.extend_of_mem 1 _ hcY).symm))
+  refine Label.hasUnitGaugeOn_prev_boxHalf hR hTL hS.R₂_mul_M₁_le hmin.toMinimiserUniquenessHyp
+    hε' hε'a hcR hZ' (𝔱 := TransportRule.mean T.toScales 𝔫.cubeTest.hr hG) ?_ hx
+  refine Eq.trans ?_ hreal
+  funext b
+  exact SupportField.extend_of_mem 1 _ (bondsIn_mono hW₁ b.2)
 
 end Identity
 
