@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.RegularValues
-public import CoreLean.WilsonLoop.Proof.StoppingRun
+public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
@@ -12,7 +12,9 @@ The lower bound of the mass of `ℓ₀` (`Proof/TrivialTermLowerBound.lean`,
 `Proof/LargeFieldMass.lean`) reads three facts about the density `ϱ_{K'}` of a stopping run: a term
 with the trivial index, the label `top` and the weight one where its test passes (Core
 `lem:numbers-form`), and the two halves of Core `eq:theorem-two` on it, the first family and the
-rest.
+rest. Core `eq:theorem-two` is a statement about the Core's spaces of pairs; the halves are stated
+for the spaces `DensitySpaces.core` with fixed numbers (`DensitySpaces.HasCoreNumbers`), and that
+the densities of the run are densities with such spaces is a statement of its own (ledger #89).
 
 ## Main definitions
 
@@ -20,8 +22,7 @@ rest.
 * `Density.TermMarks.IsSmallFieldIndex`: a term of the trivial index with the label `top` and the
   weight one where its test passes, the term of small fields.
 * `Density.HasTrivialTermValues`: such a term with the two bounds of `eq:theorem-two`.
-* `ZeroCouplingSetting.WLConstruction.ForallStoppingRuns`: a property of the densities of the run of
-  the target at every stopping step.
+* `DensitySpaces.HasCoreNumbers`: the spaces of the Core with given numbers.
 
 ## Main statements
 
@@ -29,19 +30,22 @@ rest.
   plaquette threshold by [WL] `lem:tube-couplings`(i).
 * `exists_eventually_isSmallFieldIndex_of_hasDensities` (not proved): the term of small fields,
   Core `lem:numbers-form`, [WL] `thm:densities`.
-* `exists_eventually_hasRegularValues_stoppingRuns_of_hasDensities` (not proved): the first family
-  of Core `eq:theorem-two` on every term of `ϱ_{K'}`.
+* `exists_eventually_hasCoreNumbers_of_hasDensities` (not proved): the densities of the stopping
+  runs are densities with spaces of the Core with fixed numbers (ledger #89).
+* `exists_eventually_hasRegularValues_stoppingRuns`: the first family of Core `eq:theorem-two` on
+  every term of `ϱ_{K'}`, for the spaces of the Core with given numbers; from
+  `exists_eventually_hasRegularValues`.
 * `exists_eventually_hasRemainingRegularBound_of_hasDensities` (not proved): the second family with
-  its counterterm and the `𝐑`-part on a term of label `top`, summed over the scales.
-* `exists_eventually_hasTrivialTermValues_of_hasDensities`: the three together, for the shared data
-  of the densities of the run (`HasDensities.exists_isHistoryDensities_levelTubeSetting`).
+  its counterterm and the `𝐑`-part on a term of label `top`, summed over the scales, for the same
+  spaces.
+* `exists_eventually_hasTrivialTermValues_of_hasDensities`: the four together.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open MeasureTheory
+open MeasureTheory CoreLean.RetainedSmallField
 open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
@@ -79,35 +83,19 @@ def Density.TermMarks.IsTrivialAt {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
     {ϱ : Density C G n} {hn : n ≤ C.k} (𝔥 : ϱ.TermMarks hn) (i : ϱ.Index) : Prop :=
   𝔥 i = fun _ ↦ Density.HistoryMark.trivial
 
-namespace ZeroCouplingSetting.WLConstruction
-
-variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
-  {P : ZeroCouplingSetting G L} {T : TermConstants} (w : P.WLConstruction T)
-
-/-- **A property of the densities of the run of the target at the stopping step**: at every torus
-size and level with `m_T + q ≥ 1`, every `ḡ ≤ γ₀` for which the level is at least `q_♯(c_𝒞, ḡ)` for
-some ensemble `𝒞`, and every `K > j_q`, the density `ϱ_{K'}` of the run of the target, with the
-run data, the coefficients of the flow and the history of the running couplings, has the
-property `Q`. -/
-def ForallStoppingRuns (Q : ∀ S : w.PC.TubeSetting, RunData S.cubeSystem G → (ℕ → (ℕ → ℝ) → ℝ) →
-    (ℕ → ℝ) → ∀ n : ℕ, n ≤ S.k → Prop) : Prop :=
-  ∀ mT q : ℕ, 1 ≤ mT + q → ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
-    (E : Ensemble (2 * L ^ (mT + q)) G), w.rg.constants.qsharp E.repConst g ≤ q →
-    ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K),
-      Q (w.stoppingTubeSetting hg hle mT q K hK.le)
-        (w.runFamily.runData (w.stoppingTubeSetting hg hle mT q K hK.le)) (w.flowCoeff hg hle K)
-        (w.rg.invSq K g) (K - w.rg.stoppingIndex g q) le_rfl
-
-end ZeroCouplingSetting.WLConstruction
-
 /-- **The term of small fields of a marked density** (Core `def:local-density`,
 `lem:numbers-form`; [WL] the proof of `prop:large-field-weight`): the term `i` has the trivial
 index, the label `top` (no large-field region), and the weight one almost everywhere where its test
 passes (the empty product of the weights of its components). -/
-def Density.TermMarks.IsSmallFieldIndex {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
+structure Density.TermMarks.IsSmallFieldIndex {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] {n : ℕ} {ϱ : Density C G n} {hn : n ≤ C.k} (𝔥 : ϱ.TermMarks hn)
-    (c : DensityConstants C G) (i : ϱ.Index) : Prop :=
-  𝔥.IsTrivialAt i ∧ (ϱ.term i).label = Label.top C n hn ∧
+    (c : DensityConstants C G) (i : ϱ.Index) : Prop where
+  /-- The marks of the term are trivial. -/
+  isTrivialAt : 𝔥.IsTrivialAt i
+  /-- The term has no large-field region. -/
+  label_eq_top : (ϱ.term i).label = Label.top C n hn
+  /-- The weight is one almost everywhere where the test passes. -/
+  ae_weight_eq_one :
     ∀ᵐ y ∂(ϱ.term i).measure, (ϱ.term i).testFunction c y = 1 → (ϱ.term i).weight y = 1
 
 /-- The inputs for the term of small fields of a marked density (Core `lem:numbers-form`,
@@ -119,6 +107,21 @@ def Density.HasTrivialTermValues {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
     Prop :=
   ∃ i, 𝔥.IsSmallFieldIndex c i ∧ (ϱ.term i).HasRegularValues c D E b ∧
     (ϱ.term i).HasRemainingRegularBound c D B
+
+/-- **The spaces of the Core with given numbers** (Core `def:density`, `sec:regular-values`):
+`𝒮` is `DensitySpaces.core` with the reference couplings `ĝ`, for parameters of the spaces of
+pairs with the constants `P₀` of the derived configurations, the exponent `β_d`, the number `B_r`
+and the block size `M_c = L^{mc}` (`PairSpaceParams.HasNumbers`): the spaces of
+`WLConstruction.HasRegularValues`. -/
+def DensitySpaces.HasCoreNumbers {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
+    (𝒮 : DensitySpaces N C) (ĝ : ℕ → ℝ) {hG : G.LieInput} {L : ℕ}
+    (P₀ : DerivedConstants hG L) (βd Br : ℝ) (mc : ℕ) : Prop :=
+  ∃ (Pp : PairSpaceParams N C G)
+    (derivedOver : (j : ℕ) → (hj : j ≤ C.k) → PairSetsOver N (C.pi j hj))
+    (relicFamilies : (m : ℕ) → (Y : Finset (Site C.size)) →
+      Set (PolydiscFamily (PairOn N Y × (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
+        (Fin m → Form1 N C.size)))),
+    Pp.HasNumbers P₀ βd Br mc ∧ 𝒮 = DensitySpaces.core Pp ĝ derivedOver relicFamilies
 
 variable (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
@@ -140,65 +143,107 @@ theorem exists_eventually_isSmallFieldIndex_of_hasDensities (hΛ : 2 ≤ Λstar)
           ∃ i, (S.historyMarks 𝔇 β x n hn).IsSmallFieldIndex 𝔇.c i := by
   sorry
 
-/-- **The first family of Core `eq:theorem-two` at the stopping step** (Core `thm:inductive`(iii);
-[WL] `thm:densities`(iii), `eq:balaban-theorem-two`). Not proved.
+/-- **The densities of the stopping runs are densities with spaces of the Core with fixed
+numbers** (ledger #89; [WL] `thm:densities`(ii), Core `def:density`). Not proved.
 
-Beyond a threshold of the constants there are `E ≥ 0` and `b > 0`, uniform in `q`, `K`, the
-ensemble and the history, such that for all shared data with which the densities of a stopping run
-are densities, every term of `ϱ_{K'}` has the bound `CoreTerm.HasRegularValues` with `E₁(b) = E`.
-
-This is `exists_eventually_hasRegularValues` (with `b = β_d` and `E = E₁(β_d)`) at the stopping
-runs, once the numbers of the spaces of pairs are fixed: `WLConstruction.HasRegularValues` is for
-the spaces `DensitySpaces.core` with given numbers `P₀`, `β_d`, `B_r`, `M_c`, while
-`WLConstruction.HasDensities` gives the spaces of each tube setting existentially (ledger #89). -/
-theorem exists_eventually_hasRegularValues_stoppingRuns_of_hasDensities :
+Beyond a threshold of the constants there are good constants `P₀` of the derived configurations
+and numbers `β_d ≤ β_b`, `B_r`, chosen before the construction, such that every density of a
+stopping run is a density with spaces `DensitySpaces.core` with these numbers and the block size
+`M_c = L^{eMc}` of the construction (`DensitySpaces.HasCoreNumbers`), and some shared data.
+`WLConstruction.HasDensities` gives spaces of the Core on each tube setting
+(`HasDensities.forallStoppingRuns_exists_isRunDensities`) but leaves their numbers existential;
+the Core's spaces have numbers fixed by the constants. -/
+theorem exists_eventually_hasCoreNumbers_of_hasDensities :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∃ E b : ℝ, 0 ≤ E ∧ 0 < b ∧
+      ∃ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good ∧ ∃ βd Br : ℝ, βd ≤ P₀.βb ∧
         P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
-          w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
-            ∀ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
-              S.IsHistoryDensities 𝔇 𝒮 K.refCoeff (S.cubeSystem.size / 2)
-                (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K)) (w.βc S.K S.tube.gbar) x D →
-              ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).HasRegularValues 𝔇.c D E b := by
-  have _ := @exists_eventually_hasRegularValues
+          w.ForallStoppingRuns fun S 𝔇 _ x _ _ ↦
+            ∃ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
+              𝒮.HasCoreNumbers S.ref P₀ βd Br eMc ∧ w.IsRunDensities K S 𝔇 𝒮 x D := by
+  have _ :=
+    @ZeroCouplingSetting.WLConstruction.HasDensities.forallStoppingRuns_exists_isRunDensities
   sorry
+
+/-- **The first family of Core `eq:theorem-two` at the stopping step** (Core `thm:inductive`(iii);
+[WL] `thm:densities`(iii), `eq:balaban-theorem-two`).
+
+Beyond a threshold of the constants, for all good constants `P₀` of the derived configurations and
+numbers `β_d ≤ β_b`, `B_r`, there are `E ≥ 0` and `b > 0`, uniform in `q`, `K`, the ensemble and the
+history, such that for all spaces of the Core with these numbers (`DensitySpaces.HasCoreNumbers`)
+and all shared data with which the densities of a stopping run are densities, every term of
+`ϱ_{K'}` has the bound `CoreTerm.HasRegularValues` with `E₁(b) = E`. This is
+`exists_eventually_hasRegularValues` at the stopping runs, with `b = β_d` and `E = E₁(β_d)`. -/
+theorem exists_eventually_hasRegularValues_stoppingRuns :
+    haveI := hsimple.neZero
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+      ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good → ∀ βd Br : ℝ, βd ≤ P₀.βb →
+        ∃ E b : ℝ, 0 ≤ E ∧ 0 < b ∧
+          P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+            w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
+              ∀ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
+                𝒮.HasCoreNumbers S.ref P₀ βd Br eMc → w.IsRunDensities K S 𝔇 𝒮 x D →
+                  ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).HasRegularValues 𝔇.c D E b := by
+  have := hsimple.neZero
+  refine (exists_eventually_hasRegularValues G hsimple L).mono ?_
+  intro P T C eMc O Hc K _ h P₀ hP₀ βd Br hβ
+  rcases lt_or_ge 0 βd with hβd | hβd
+  · obtain ⟨E₁, hE₁, hw⟩ := h P₀ hP₀ βd Br hβ
+    refine ⟨E₁ βd, βd, hE₁ βd, hβd,
+      (hw.mono_left fun w hd ↦ hd.isConstructionConstants).mono fun w _ hreg ↦ ?_⟩
+    intro mT q hmq g hg hle A hA K' hK' 𝒮 D ⟨Pp, derivedOver, relicFamilies, hnum, h𝒮⟩ hD i
+    have hk : K' - w.rg.stoppingIndex g q + w.rg.stoppingIndex g q ≤ K' := by omega
+    subst h𝒮
+    exact hreg _ (ParameterConstants.admits_levelTubeSetting (w.stoppingIndex_eq ▸ hk) hmq) Pp
+      derivedOver relicFamilies hnum _ _ _
+      (ZeroCouplingSetting.WLConstruction.isHistory_levelTubeSetting (hle := hle) hk) D hD _ _ i
+      βd ⟨hβd, le_rfl⟩
+  · refine ⟨0, 1, le_rfl, one_pos, .of_forall fun w _ ↦ .of_forall ?_⟩
+    rintro S 𝔇 β x n hn 𝒮 D ⟨Pp, -, -, hnum, -⟩
+    exact absurd (hnum.βd_eq ▸ Pp.βd_pos) hβd.not_gt
 
 /-- **The rest of Core `eq:theorem-two` on the term of small fields, summed over the scales**
 (Core `thm:inductive`(iii), the second and third clauses of `eq:theorem-two`; [WL] the proof of
 `prop:large-field-weight`, `C_𝓔 = E₁(½β_d) C_𝖤`). Not proved.
 
-Beyond a threshold of the constants there is `B ≥ 0`, uniform in `q`, `K`, the ensemble and the
-history, such that for all shared data with which the densities of a stopping run are densities,
-every term of `ϱ_{K'}` with the label `top` has `CoreTerm.HasRemainingRegularBound` with `B`: the
-second family with its counterterm plus the `𝐑`-part has norm at most `B N⁴`. On the label `top`
-the clauses are for `Ω = Λ_j^{∼-1} = 𝕋` and give `E₁ ĝ_j^{-2}(E^c_j + ϱ_j) #Γ_n` at the scale
+Beyond a threshold of the constants, for all good constants `P₀` and numbers `β_d ≤ β_b`, `B_r`,
+there is `B ≥ 0`, uniform in `q`, `K`, the ensemble and the history, such that for all spaces of
+the Core with these numbers and all shared data with which the densities of a stopping run are
+densities, every term of `ϱ_{K'}` with the label `top` has `CoreTerm.HasRemainingRegularBound` with
+`B`: the second family with its counterterm plus the `𝐑`-part has norm at most `B N⁴`. On the label
+`top` the clauses are for `Ω = Λ_j^{∼-1} = 𝕋` and give `E₁ ĝ_j^{-2}(E^c_j + ϱ_j) #Γ_n` at the scale
 `j`; their sum over `j` is bounded uniformly since `ĝ_j^{-2}E^c_j = E^c_0 ĝ_j^{κ₀-6}` and
-`ĝ_j^{-2}ϱ_j = ĝ_j^{κ₀-2}` with `κ₀ > 8`. -/
+`ĝ_j^{-2}ϱ_j = ĝ_j^{κ₀-2}` with `κ₀ > 8`.
+
+The shared data are not unique: the step fixes the second family only up to a free increment
+(`Density.IsStepFamilies.add_ofPolymer`). On the spaces of the Core the first family is held by its
+class and the integrand pins the sum of the two families at the backgrounds, which is why the
+statement is for all such data. The sets `derivedOver` of `DensitySpaces.core` are still a free
+parameter of the spaces (ledger #89); the statement rests on their being the Core's. -/
 theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∃ B : ℝ, 0 ≤ B ∧
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
-          w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
-            ∀ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
-              S.IsHistoryDensities 𝔇 𝒮 K.refCoeff (S.cubeSystem.size / 2)
-                (P.historyStepBeta (w.PC.tubeThreshold S.tube S.K)) (w.βc S.K S.tube.gbar) x D →
-              ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn →
-                ((S.historyDensity 𝔇 β x n hn).term i).HasRemainingRegularBound 𝔇.c D B := by
+      ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good → ∀ βd Br : ℝ, βd ≤ P₀.βb →
+        ∃ B : ℝ, 0 ≤ B ∧
+          P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
+            w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
+              ∀ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
+                𝒮.HasCoreNumbers S.ref P₀ βd Br eMc → w.IsRunDensities K S 𝔇 𝒮 x D →
+                  ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn →
+                    ((S.historyDensity 𝔇 β x n hn).term i).HasRemainingRegularBound 𝔇.c D B := by
   sorry
 
 /-- **The trivial index and the values of its regular terms at the stopping step** ([WL]
 `thm:densities`, proof of `prop:large-field-weight`, Core `lem:numbers-form`,
 `eq:theorem-two`). Beyond a threshold of the constants there are `E ≥ 0`, `b > 0` and `B ≥ 0`,
 uniform in `q`, `K`, the ensemble and the history, such that every density `ϱ_{K'}` of a stopping
-run, with shared data with which the densities of the run are densities, has a term of small fields
-with the two bounds of `eq:theorem-two`.
+run, with spaces and shared data with which the densities of the run are densities, has a term of
+small fields with the two bounds of `eq:theorem-two`.
 
-The shared data are those of `HasDensities` (`exists_isHistoryDensities_levelTubeSetting`); the
+The spaces and shared data are those of `exists_eventually_hasCoreNumbers_of_hasDensities`, the
 term is that of `exists_eventually_isSmallFieldIndex_of_hasDensities`, and the bounds are
-`exists_eventually_hasRegularValues_stoppingRuns_of_hasDensities` and
-`exists_eventually_hasRemainingRegularBound_of_hasDensities`. -/
+`exists_eventually_hasRegularValues_stoppingRuns` and
+`exists_eventually_hasRemainingRegularBound_of_hasDensities` at the numbers of those spaces. -/
 theorem exists_eventually_hasTrivialTermValues_of_hasDensities (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
@@ -213,15 +258,15 @@ theorem exists_eventually_hasTrivialTermValues_of_hasDensities (hΛ : 2 ≤ Λst
                 (S.historyMarks 𝔇 β x n hn) 𝔇.c D E b B) := by
   have := hsimple.neZero
   refine ((exists_eventually_isSmallFieldIndex_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
-    ((exists_eventually_hasRegularValues_stoppingRuns_of_hasDensities G hsimple L).and
-      (exists_eventually_hasRemainingRegularBound_of_hasDensities G hsimple L))).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hi, ⟨E, b, hE, hb, hv⟩, ⟨B, hB, hr⟩⟩
-  refine ⟨E, b, B, hE, hb, hB, (hi.and (hv.and hr)).mono fun w hd ⟨hi, hv, hr⟩ ↦ ?_⟩
-  intro mT q hmq g hg hle A hA K' hK'
-  obtain ⟨𝒮, D, hD⟩ := hd.exists_isHistoryDensities_levelTubeSetting hg hle
-    (K' := K') (q := q) (mT := mT) (k := K' - w.rg.stoppingIndex g q) (by omega) hmq
-  obtain ⟨i, hi⟩ := hi mT q hmq g hg hle A hA K' hK'
-  exact ⟨𝒮, D, hD, i, hi, hv mT q hmq g hg hle A hA K' hK' 𝒮 D hD i,
-    hr mT q hmq g hg hle A hA K' hK' 𝒮 D hD i hi.2.1⟩
+    ((exists_eventually_hasCoreNumbers_of_hasDensities G hsimple L).and
+      ((exists_eventually_hasRegularValues_stoppingRuns G hsimple L).and
+        (exists_eventually_hasRemainingRegularBound_of_hasDensities G hsimple L)))).mono ?_
+  rintro P T C eMc O Hc K _ ⟨hi, ⟨P₀, hP₀, βd, Br, hβ, h𝒮⟩, hv, hr⟩
+  obtain ⟨E, b, hE, hb, hv⟩ := hv P₀ hP₀ βd Br hβ
+  obtain ⟨B, hB, hr⟩ := hr P₀ hP₀ βd Br hβ
+  refine ⟨E, b, B, hE, hb, hB, (hi.and (h𝒮.and (hv.and hr))).mono
+    fun w _ ⟨hi, h𝒮, hv, hr⟩ ↦ (hi.and (h𝒮.and (hv.and hr))).mono ?_⟩
+  rintro S 𝔇 β x n hn ⟨⟨i, hi⟩, ⟨𝒮, D, h𝒮, hD⟩, hv, hr⟩
+  exact ⟨𝒮, D, hD.isHistoryDensities, i, hi, hv 𝒮 D h𝒮 hD i, hr 𝒮 D h𝒮 hD i hi.label_eq_top⟩
 
 end CoreLean.WilsonLoop
