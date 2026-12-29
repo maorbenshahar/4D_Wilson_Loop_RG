@@ -1173,6 +1173,10 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, charges at the ends for the source.
   have _ := @Label.AreSmallOld.exists_third_box_distance
   have _ := @Label.AreSmallOld.ThirdRowEstimates.of_cells
+  -- Core prop:third-configuration, restriction and real base of the third link.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_inputs
+  have _ := @HasSupportMovedMinimiser.exists_third_label_inputs
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_real_inputs
   trivial
 
 end CoreLean.WilsonLoop
