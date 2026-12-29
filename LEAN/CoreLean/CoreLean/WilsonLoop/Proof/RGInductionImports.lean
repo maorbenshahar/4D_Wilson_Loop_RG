@@ -234,6 +234,8 @@ public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.LinkChainExists
 public import CoreLean.WilsonLoop.Core.ThirdLinkData
 public import CoreLean.WilsonLoop.Core.PlainChainLinks
+public import CoreLean.WilsonLoop.Core.PlainCurrent
+public import CoreLean.WilsonLoop.Core.PlainCurrentDerivative
 public import CoreLean.WilsonLoop.Core.ThirdLinkDataComponents
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference

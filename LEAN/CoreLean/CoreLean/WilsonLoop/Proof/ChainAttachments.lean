@@ -488,6 +488,9 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
+  -- Core eq:plain-current-interpolation, with the moment from eq:background-derivative.
+  have _ := @DomainSeq.dStarD_backgroundForm_sub_le
+  have _ := @ChainFar.plain_current_interpolation
   trivial
 
 end CoreLean.WilsonLoop
