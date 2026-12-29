@@ -484,13 +484,8 @@ theorem MinimiserConstants.exists_isRealBodyChain {r : ℝ} (hr : G.IsLogRadius 
       (Scales.bondsWithin_mono hΩ₃ hb)) ((C.bondCells_subset ℓ.ord_le (hT 2) h₁ h₂).trans
         sdiff_subset)
   -- the outer bonds lie off `X^{∼1}`
-  have hT' (k : ℕ) : (C.cells n ℓ.ord_le).IsUnion (ℓ.bodyDomain X k \ ℓ.componentNbhd X 1) :=
-    isUnion_cells_bodyDomain.sdiff ((CubeGrid.isUnion_enlargeSites _ 1 _).of_dvd
-      ((C.cells_side_dvd_pi ℓ.ord_le).trans (C.pi_side_dvd_r ℓ.ord_le)))
-  have hTT (k : ℕ) : ℓ.bodyDomain X k \ ℓ.componentNbhd X 1 ⊆
-      ℓ.bodyDomain X k \ ℓ.componentInterior X 2 :=
-    sdiff_subset_sdiff subset_rfl
-      ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
+  have hT' := AreSmallOld.isUnion_cells_bodyDomain_sdiff_componentNbhd (ℓ := ℓ) (X := X)
+  have hTT := AreSmallOld.bodyDomain_sdiff_componentNbhd_subset (ℓ := ℓ) (X := X)
   -- the first two links
   obtain ⟨V₃, m₃, t₃, l₃⟩ := Hlink rfl hmT ha₀v E₂.toMinimiserUniquenessHyp E₂.hasCollar hs₁.1.1
     ℓ.ord_le hempty₂ h𝒳.chainNewSeq_Ω_succ hZ.first hZ.bound_nonneg hs₂.1.1 hs₃.1.1 hl.first hα

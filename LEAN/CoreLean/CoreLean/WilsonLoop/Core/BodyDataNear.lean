@@ -73,6 +73,20 @@ theorem bodyDomain_sdiff_subset_secondSupport {k l : ℕ} (hkl : k ≤ l) (hl : 
         (ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt))))
 
 omit h𝒳 hX in
+/-- The part of a domain of the body off `X^{∼1}` is a union of cells of `T^{(n)}`. -/
+theorem isUnion_cells_bodyDomain_sdiff_componentNbhd (k : ℕ) :
+    (C.cells n ℓ.ord_le).IsUnion (ℓ.bodyDomain X k \ ℓ.componentNbhd X 1) :=
+  isUnion_cells_bodyDomain.sdiff
+    ((CubeGrid.isUnion_enlargeSites _ _ _).of_dvd (C.cells_side_dvd_r ℓ.ord_le))
+
+omit h𝒳 hX in
+/-- The part of a domain of the body off `X^{∼1}` lies off `X^{∼-2}`. -/
+theorem bodyDomain_sdiff_componentNbhd_subset (k : ℕ) :
+    ℓ.bodyDomain X k \ ℓ.componentNbhd X 1 ⊆ ℓ.bodyDomain X k \ ℓ.componentInterior X 2 :=
+  sdiff_subset_sdiff subset_rfl
+    ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
+
+omit h𝒳 hX in
 /-- **The body off `X^{∼-2}` lies in the last domain of a link on a larger domain** (Core,
 `def:chain-pair`(iii)–(v), `def:localised-sequence`): the localisation to `𝖻_X^{∼(k+1)}` leaves
 `𝖻_X^{∼k}`, because of the layer of cubes between the two sets. -/
@@ -244,11 +258,9 @@ theorem exists_isBodyDataNear {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
     (by norm_num)).bodyDomain_sdiff_subset_Ω hL
   have hTℓ : T ⊆ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
   -- the part of it off `X^{∼1}`, which contains the blocks of the outer bonds
-  have hT'U : (C.cells n ℓ.ord_le).IsUnion (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1) :=
-    isUnion_cells_bodyDomain.sdiff
-      ((CubeGrid.isUnion_enlargeSites _ _ _).of_dvd (C.cells_side_dvd_r ℓ.ord_le))
-  have hT'T : ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1 ⊆ T := sdiff_subset_sdiff subset_rfl
-    ((componentInterior_subset X).trans (ℓ.unionSites_subset_componentNbhd X))
+  have hT'U := isUnion_cells_bodyDomain_sdiff_componentNbhd (ℓ := ℓ) (X := X) 0
+  have hT'T : ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1 ⊆ T :=
+    bodyDomain_sdiff_componentNbhd_subset 0
   -- the averages of the gauged move on the outer bonds
   have hout (i) (hi : i ≤ C.k) (b)
       (hb : b ∈ (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)).layerBonds i hi)
