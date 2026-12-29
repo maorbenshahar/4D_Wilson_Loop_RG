@@ -1035,6 +1035,10 @@ theorem componentAttachments : True := by
   -- lem:third-exists on the body of a component, and an example with trivial data.
   have _ := @MinimiserConstants.exists_hasThirdHypotheses
   have _ := @Label.AreSmallOld.exists_isThirdRealConfig_isInsideDatum_one
+  -- lem:component-cost and cor:component-integral at real readings of def:left-behind.
+  have _ := @Label.IsSmallOld.exists_eventually_realComponentIntegral_le
+  -- prop:lumped-real on those readings, using the local part and lem:wilson-tail.
+  have _ := @Label.ComponentEvaluation.eventually_hasRealLumpedBounds
   trivial
 
 end CoreLean.WilsonLoop
