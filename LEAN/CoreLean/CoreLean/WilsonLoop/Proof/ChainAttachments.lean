@@ -1190,6 +1190,8 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration (ii), compare both blocks with their own centres.
   have _ := @Label.AreSmallOld.StageSourceData.thirdStageBound_le_sum
   have _ := @Label.AreSmallOld.stageSourceData_thirdStageData
+  -- Core prop:third-configuration (i), the source on the full stencil.
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.split_of_stencil
   trivial
 
 end CoreLean.WilsonLoop
