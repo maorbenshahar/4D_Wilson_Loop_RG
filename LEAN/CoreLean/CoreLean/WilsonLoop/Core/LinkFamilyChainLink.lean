@@ -70,8 +70,9 @@ variable {𝔖 : LocalisedSetting he R he' R'} {n : ℕ} {Y₀ : Finset (Site S.
   {ν : FlowNumbers} {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S}
 
 /-- **The sources of `lem:chain-link`** (Core `eq:link-bounds`): `n_𝒜(x) + e_E(x) ≤ (2 + 2C_l)s`. -/
-theorem IsChainLink.source_le {hr : G.IsLogRadius r} {ϑcol ϑf ϑ Cl τ₀ s : ℝ} {χ : Site S.size → ℝ}
-    {J : LinkArgument N S} {A : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
+theorem IsChainLink.source_le_of_isLinkArgument {hr : G.IsLogRadius r}
+    {ϑcol ϑf ϑ Cl τ₀ s : ℝ} {χ : Site S.size → ℝ} {J : LinkArgument N S}
+    {A : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
     {υ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
     (h : 𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ τ₀ s J A E υ)
     (hJ : 𝔖.IsLinkArgument n Y₀ hG ν U Z τ₀ s J) (hν : 0 ≤ ν.rate) (hCl : 0 ≤ Cl)
@@ -119,7 +120,8 @@ theorem IsChainLinkMap.isFlowFamily {hr : G.IsLogRadius r} {ϑcol ϑf ϑ Cl : �
     isFlowArgument := fun p hp ↦ (hlink p hp).isFlowArgument
     unitNorm_form_le := hJ.unitNorm_form_le
     norm_gauge_sub_one_le := hJ.norm_gauge_sub_one_le
-    source_le := fun p hp _ hx ↦ (hlink p hp).source_le (hJ.isLinkArgument p hp) hν hCl hx
+    source_le := fun p hp _ hx ↦
+      (hlink p hp).source_le_of_isLinkArgument (hJ.isLinkArgument p hp) hν hCl hx
     isHolomorphicAt := fun p hp ↦
       have hh := h.holomorphic 𝓔 J p ((hJ.isOpen.eventually_mem hp).mono fun q hq ↦
         ⟨τ₀, hτ₀, (hJ.isLinkArgument q hq).mono hs⟩) (hJ.isHolomorphicLinkAt p hp)

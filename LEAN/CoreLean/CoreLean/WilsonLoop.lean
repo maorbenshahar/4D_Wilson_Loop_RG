@@ -3899,6 +3899,7 @@ public import CoreLean.WilsonLoop.Proof.CellEnergyBounds
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
+public import CoreLean.WilsonLoop.Proof.ChainAttachments
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
 public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
