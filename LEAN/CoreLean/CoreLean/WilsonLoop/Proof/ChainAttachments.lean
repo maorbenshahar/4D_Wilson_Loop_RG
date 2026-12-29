@@ -654,6 +654,20 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.IsLayerConstants.through_layers.{0}
   have _ := @HasLayerGauges.one
   have _ := @MinimiserConstants.IsMinimalOrbit.through_layers_old
+  -- def:evaluation-pairs(i),(ii),(v) and lem:base-current(ii). Currents,
+  -- restriction, the lower gauge, supporting blocks and the trivial examples.
+  have _ := @MinimiserRoot.IsAdmissible.mem_layerPolydiscC
+  have _ := @MinimiserRoot.IsAdmissible.isSupportBackgroundBase
+  have _ := @ConstructionNumbers.hasRootCurrents
+  have _ := @ConstructionNumbers.minimisers_restrict
+  have _ := @ConstructionChain.Fields.readings_restrict
+  have _ := @ConstructionChain.Fields.IsThird.transformed_mem_readings
+  have _ := @IsRotationSetting.rotationTwist_mem_constructionTwists
+  have _ := @ConstructionNumbers.trivial_mem_minimisers
+  have _ := @ConstructionNumbers.exists_trivial_mem_chains
+  have _ := @zero_mem_constructionTwists
+  -- prop:chain-membership(i). The backgrounds at zero rows along the runs.
+  have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background_concrete
   trivial
 
 end CoreLean.WilsonLoop
