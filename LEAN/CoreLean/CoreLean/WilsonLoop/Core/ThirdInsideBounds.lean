@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
+public import CoreLean.WilsonLoop.Core.ThirdInsideUnits
 
 /-!
 # The bounds of a move inside a treated component (`prop:third-inside`)
@@ -88,24 +89,21 @@ section UnitGauge
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
-/-- **The minimiser in the axial gauge has the gauges of the units** (Core, `eq:unit-gauge` with
-`lem:reference-field`(i), `lem:local-reference`(i)): let `{Ω_i}` be a sequence of the order `n ≥ 1`
-and `U` its minimiser in the axial gauge on `W`, for data regular with a constant `ε₁`,
-`B₃ε₁ ≤ c_R`.  At every site `x` for which `W` contains the sites within `3 M a_n` of `x`, there is
-on the cube `Q(x)` a gauge in which `U` is close to `1` in the unit of `x`, with the constant
-`C_R B₃ ε₁`.  The reference field is the restriction of `U` to the neighbourhood of the cube of
-`π_n` which contains `x`. -/
-theorem MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser {eMc : ℕ}
+/-- A reference cube can be formed for a sequence with smaller domains. This allows the
+sequence to be truncated at the layer whose unit is used (Core, `lem:local-reference`(i)). -/
+theorem MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_of_subset {eMc : ℕ}
     {cR CR : ℝ} (h : K.IsLocalReferenceConstants hG eMc cR CR) {S : Scales} (hL : S.L = L)
     {e R : ℕ} {he : e ≤ S.mT} [NeZero R] {D : DomainSeq S e he R} (heMc : eMc ≤ e) (hR : 27 ≤ R)
     (hR₂ : K.R₂ * S.L ^ K.eM₁ ≤ S.L ^ eMc) {n : ℕ} (hn : n ≤ S.k) (hn₁ : 1 ≤ n)
     (hD : D.Ω (n + 1) = ∅) {eM : ℕ} (heM : eM + n ≤ S.mT + S.k) (hM : eMc + 2 ≤ eM)
-    {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ} (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃)
+    {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ}
+    {D₁ : DomainSeq S e he R} (hsubD : ∀ i, D.Ω i ⊆ D₁.Ω i)
+    (H : D₁.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃)
     (hB₃ : 0 ≤ B₃) {ε₁ : ℝ} (hε₁ : 0 ≤ ε₁) (hεa : ε₁ ≤ a₁v) (hεc : B₃ * ε₁ ≤ cR) {V : Data G S}
-    (hV : IsRegularData hr D W V ε₁) (𝔱 : TransportRule G S) {x : Site S.size}
+    (hV : IsRegularData hr D₁ W V ε₁) (𝔱 : TransportRule G S) {x : Site S.size}
     (hx : ∀ z, dinf z x ≤ 3 * S.L ^ (eM + n) → z ∈ W) :
     HasUnitGaugeOn G (S.spacing 0) (D.spacingAt x)
-      ((axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend 1).toConfig (D.unitCube x)
+      ((axialMinimiser hr D₁ W hG 𝔱 a₀v a₁v V).extend 1).toConfig (D.unitCube x)
       (CR * (B₃ * ε₁)) := by
   have hL₁ := S.L_pos
   have hL₃ := S.three_le_L
@@ -135,11 +133,33 @@ theorem MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimis
       (CubeGrid.unionSites_mem_domainSites.2 (Cubes.isConn_singleton _)))
     ⟨by omega, DomainSeq.isSupport_localisedSetting (hU _ (by omega))
       (hg' := by omega) (fun _ ↦ hU _ (by omega)) K.M₁_pos hR₂⟩
-    (W := W) hsub (fun i _ _ ↦ inter_subset_left) H hB₃ hε₁ hεa hεc hV 𝔱
-    (F := (axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend 1) (SupportField.restrict_extend _ _)
+    (W := W) hsub (fun i _ _ ↦ inter_subset_left.trans (hsubD i)) H hB₃ hε₁ hεa hεc hV 𝔱
+    (F := (axialMinimiser hr D₁ W hG 𝔱 a₀v a₁v V).extend 1) (SupportField.restrict_extend _ _)
   exact (key.unitGauge x hxY).congr (EqOnBondsIn.mono
     (SupportField.eqOnBondsIn_toConfig_extend_restrict (g.enlargeSites 1 Y₀) _ 1).symm
     (DomainSeq.unitCube_subset_enlargeSites hD g hside hxY))
+
+/-- **The minimiser in the axial gauge has the gauges of the units** (Core, `eq:unit-gauge` with
+`lem:reference-field`(i), `lem:local-reference`(i)): let `{Ω_i}` be a sequence of the order `n ≥ 1`
+and `U` its minimiser in the axial gauge on `W`, for data regular with a constant `ε₁`,
+`B₃ε₁ ≤ c_R`.  At every site `x` for which `W` contains the sites within `3 M a_n` of `x`, there is
+on the cube `Q(x)` a gauge in which `U` is close to `1` in the unit of `x`, with the constant
+`C_R B₃ ε₁`.  The reference field is the restriction of `U` to the neighbourhood of the cube of
+`π_n` which contains `x`. -/
+theorem MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser {eMc : ℕ}
+    {cR CR : ℝ} (h : K.IsLocalReferenceConstants hG eMc cR CR) {S : Scales} (hL : S.L = L)
+    {e R : ℕ} {he : e ≤ S.mT} [NeZero R] {D : DomainSeq S e he R} (heMc : eMc ≤ e) (hR : 27 ≤ R)
+    (hR₂ : K.R₂ * S.L ^ K.eM₁ ≤ S.L ^ eMc) {n : ℕ} (hn : n ≤ S.k) (hn₁ : 1 ≤ n)
+    (hD : D.Ω (n + 1) = ∅) {eM : ℕ} (heM : eM + n ≤ S.mT + S.k) (hM : eMc + 2 ≤ eM)
+    {W : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ} (H : D.MinimiserUniquenessHyp hr W hG a₀v a₁v B₃)
+    (hB₃ : 0 ≤ B₃) {ε₁ : ℝ} (hε₁ : 0 ≤ ε₁) (hεa : ε₁ ≤ a₁v) (hεc : B₃ * ε₁ ≤ cR) {V : Data G S}
+    (hV : IsRegularData hr D W V ε₁) (𝔱 : TransportRule G S) {x : Site S.size}
+    (hx : ∀ z, dinf z x ≤ 3 * S.L ^ (eM + n) → z ∈ W) :
+    HasUnitGaugeOn G (S.spacing 0) (D.spacingAt x)
+      ((axialMinimiser hr D W hG 𝔱 a₀v a₁v V).extend 1).toConfig (D.unitCube x)
+      (CR * (B₃ * ε₁)) :=
+  h.hasUnitGaugeOn_of_subset hL heMc hR hR₂ hn hn₁ hD heM hM (fun _ ↦ Subset.rfl)
+    H hB₃ hε₁ hεa hεc hV 𝔱 hx
 
 end UnitGauge
 
@@ -497,35 +517,22 @@ private theorem norm_le_mul_exp_of_add_le {q β δ d l dist lam : ℝ} (hβ : 0 
     _ ≤ (lam * Real.exp (-(δ * d)) * Real.exp (δ * dist)) * β := by gcongr
     _ = _ := by ring
 
-/-- **The bounds of a move on the sequence of the box** (Core, the common part of the proofs of the
-first two identities of `prop:third-inside`): let `𝓗` and `w` have the first line of `eq:comparison`
-on the sequence of the box, over a gauge field `V`, for rows `b` whose norms are bounded by `q` with
-the three sets of bonds of `Label.IsInsideRow`.  Let the block size satisfy
-`27 M_c ≥ r₁(½, δ/2)` and `½δ(1 - L⁻¹) 27 M_c ≥ 16 log L`, and let `V` have at every site of `Y_h^-`
-a gauge of the unit in which it is close to `1`.  Then the move has the bounds
-`eq:third-inside-bounds` on `Y_h^-`, with the number `2L³ max(1, C') 8 C c₁(½, δ/2)`.
-
-The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
-the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
-theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (hL : 28 ≤ C.L) {V : GField G C.size} {δ K₁ K₂ : ℝ}
+private theorem IsSmallOld.hasInsideBounds_of_move [NeZero N]
+    (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) {V : GField G C.size} {δ A : ℝ}
     {b : SequenceIndex.LBond (ℓ.boxHalfSeq P X 𝔫).toSeqDom → Matrix (Fin N) (Fin N) ℂ}
     {H : Form1 N C.size} {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (hbd : HasComparisonBounds (ℓ.boxHalfSeq P X 𝔫) V δ K₁ K₂ b H w) (hδ : 0 < δ) (hK₁ : 0 ≤ K₁)
-    (hK₂ : 0 ≤ K₂)
-    (hr1 : summationR1 C.L (1 / 2) (δ / 2) ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hδ : 0 < δ)
     (hlog : 16 * Real.log C.L ≤ δ / 2 * (1 - (C.L : ℝ)⁻¹) * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
-    {t : ℝ} (hV : ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X,
-      HasUnitGaugeOn G (C.spacing 0) ((ℓ.boxHalfSeq P X 𝔫).spacingAt x) V.toConfig
-        ((ℓ.boxHalfSeq P X 𝔫).unitCube x) t)
-    (ht : t ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N)
+    (hmove : ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X, ∀ u : ℝ, 0 ≤ u →
+      (∀ z ∈ (ℓ.boxHalfSeq P X 𝔫).unitCube x, (ℓ.boxHalfSeq P X 𝔫).RowGrowthLE b (δ / 2) u
+        (SmallFieldBlocks.bc (ℓ.boxHalfSeq P X 𝔫).toDomSeq z)) →
+      IsMoveBoundAt V H w ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x) x (A * u))
     {q : (j : ℕ) → Fin 4 × Site (C.cellNum j) → ℝ} {β b₀ : ℝ} (hβ : 0 ≤ β) (hb₀ : 0 ≤ b₀)
     (hq : ℓ.IsInsideRow P X 𝔫 q β b₀)
     (hb : ∀ c, ‖b c‖ ≤ q c.scale (c.1.2.2, (ℓ.boxHalfSeq P X 𝔫).lbondSite c)) :
-    ℓ.HasInsideBounds P.toOperationParams X V H w δ
-      (2 * (C.L ^ 3 * (max 1 K₂ * (8 * K₁ * summationC1 C.L (1 / 2) (δ / 2))))) β b₀ := by
+    ℓ.HasInsideBounds P.toOperationParams X V H w δ A β b₀ := by
   set S := ℓ.boxHalfSeq P X 𝔫 with hSdef
-  have hc₁ := summationC1_nonneg C.L (1 / 2) (δ / 2)
   -- the bounds, for the distance `d` of the bonds of the layer `h`
   have key : ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X, ∀ d : ℝ,
       (∀ z ∈ S.unitCube x, ∀ y ∉ ℓ.oldNbhd X (P.oldOrder n) 1,
@@ -533,7 +540,7 @@ theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperation
           ((P.oldOrder n - S.toDomSeq.sc x - 1 : ℕ) : ℝ)) ≤
             S.siteDist (SmallFieldBlocks.bc S.toDomSeq z) y) →
       IsMoveBoundAt V H w (S.toDomSeq.sc x) x
-        (2 * (C.L ^ 3 * (max 1 K₂ * (8 * K₁ * summationC1 C.L (1 / 2) (δ / 2)))) *
+        (A *
           (oldLayerDecay C.L (P.oldOrder n) (S.toDomSeq.sc x) *
             (Real.exp (-(δ / 2 * d)) * b₀ +
               Real.exp (-(δ / 32 * (C.L * C.M * C.R (P.oldOrder n + 1)))) * β))) := by
@@ -542,12 +549,7 @@ theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperation
     have hdecay := exp_neg_mul_le_oldLayerDecay C.L_pos hlog (P.oldOrder n) (S.toDomSeq.sc x)
     rw [mul_assoc, mul_assoc] at hdecay
     have hlam := oldLayerDecay_nonneg C.L (P.oldOrder n) (S.toDomSeq.sc x)
-    refine (hbd.isMoveBoundAt hδ hK₁ hK₂ 𝔫.two_mul_L_le_mul_pow_eMc hr1
-      (by have := C.eM_le_mT; have := 𝔫.eMc_add_two_le; omega) (hV x hx) ht
-      (β := oldLayerDecay C.L (P.oldOrder n) (S.toDomSeq.sc x) *
-        (Real.exp (-(δ / 2 * d)) * b₀ +
-          Real.exp (-(δ / 32 * (C.L * C.M * C.R (P.oldOrder n + 1)))) * β))
-      (by positivity) fun z hz c ↦ (hb c).trans ?_).mono (le_of_eq (by ring))
+    refine hmove x hx _ (by positivity) fun z hz c ↦ (hb c).trans ?_
     refine (?_ : ∀ j (hj : j ≤ C.k), ∀ b ∈ S.layerBonds j hj, q j b ≤ _ * Real.exp (δ / 2 *
       S.siteDist (SmallFieldBlocks.bc S.toDomSeq z) ((C.cells j hj).centre b.2))) _ _ _
         (S.mem_layerBonds_lbondSite c)
@@ -581,6 +583,64 @@ theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperation
     rwa [show δ / 2 * (1 / 2 * ((C.L : ℝ) * C.M * C.R (P.oldOrder n + 1))) =
       δ / 4 * (C.L * C.M * C.R (P.oldOrder n + 1)) by ring] at this
 
+/-- **The bounds of a move on the sequence of the box** (Core, the common part of the proofs of the
+first two identities of `prop:third-inside`): let `𝓗` and `w` have the first line of `eq:comparison`
+on the sequence of the box, over a gauge field `V`, for rows `b` whose norms are bounded by `q` with
+the three sets of bonds of `Label.IsInsideRow`.  Let the block size satisfy
+`27 M_c ≥ r₁(½, δ/2)` and `½δ(1 - L⁻¹) 27 M_c ≥ 16 log L`, and let `V` have at every site of `Y_h^-`
+a gauge of the unit in which it is close to `1`.  Then the move has the bounds
+`eq:third-inside-bounds` on `Y_h^-`, with the number `2L³ max(1, C') 8 C c₁(½, δ/2)`.
+
+The Core names all of `Y_h^-`. By the convention after `def:successive-sequences` we read
+the interior bounds on `Y_h^- ∩ W⁺` (MathePhysics#87). -/
+theorem IsSmallOld.hasInsideBounds [NeZero N] (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) {V : GField G C.size} {δ K₁ K₂ : ℝ}
+    {b : SequenceIndex.LBond (ℓ.boxHalfSeq P X 𝔫).toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+    {H : Form1 N C.size} {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hbd : HasComparisonBounds (ℓ.boxHalfSeq P X 𝔫) V δ K₁ K₂ b H w) (hδ : 0 < δ) (hK₁ : 0 ≤ K₁)
+    (hK₂ : 0 ≤ K₂)
+    (hr1 : summationR1 C.L (1 / 2) (δ / 2) ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hlog : 16 * Real.log C.L ≤ δ / 2 * (1 - (C.L : ℝ)⁻¹) * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    {t : ℝ} (hV : ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X,
+      HasUnitGaugeOn G (C.spacing 0) ((ℓ.boxHalfSeq P X 𝔫).spacingAt x) V.toConfig
+        ((ℓ.boxHalfSeq P X 𝔫).unitCube x) t)
+    (ht : t ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N)
+    {q : (j : ℕ) → Fin 4 × Site (C.cellNum j) → ℝ} {β b₀ : ℝ} (hβ : 0 ≤ β) (hb₀ : 0 ≤ b₀)
+    (hq : ℓ.IsInsideRow P X 𝔫 q β b₀)
+    (hb : ∀ c, ‖b c‖ ≤ q c.scale (c.1.2.2, (ℓ.boxHalfSeq P X 𝔫).lbondSite c)) :
+    ℓ.HasInsideBounds P.toOperationParams X V H w δ
+      (2 * (C.L ^ 3 * (max 1 K₂ * (8 * K₁ * summationC1 C.L (1 / 2) (δ / 2))))) β b₀ := by
+  refine hX.hasInsideBounds_of_move hL hδ hlog (fun x hx u hu h ↦ ?_) hβ hb₀ hq hb
+  exact (hbd.isMoveBoundAt hδ hK₁ hK₂ 𝔫.two_mul_L_le_mul_pow_eMc hr1
+    (by have := C.eM_le_mT; have := 𝔫.eMc_add_two_le; omega) (hV x hx) ht hu h).mono
+      (le_of_eq (by ring))
+
+/-- The comparison bounds with the gauges one layer lower, at the cost of a factor `L³`.
+The Core names all of `Y_h^-` in `prop:third-inside`. By the convention after
+`def:successive-sequences` we read the bounds inside `W⁺` (MathePhysics#87). -/
+theorem IsSmallOld.hasInsideBounds_of_prev [NeZero N] (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (hL : 28 ≤ C.L) {V : GField G C.size} {δ K₁ K₂ : ℝ}
+    {b : SequenceIndex.LBond (ℓ.boxHalfSeq P X 𝔫).toSeqDom → Matrix (Fin N) (Fin N) ℂ}
+    {H : Form1 N C.size} {w : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (hbd : HasComparisonBounds (ℓ.boxHalfSeq P X 𝔫) V δ K₁ K₂ b H w) (hδ : 0 < δ) (hK₁ : 0 ≤ K₁)
+    (hK₂ : 0 ≤ K₂)
+    (hr1 : summationR1 C.L (1 / 2) (δ / 2) ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hlog : 16 * Real.log C.L ≤ δ / 2 * (1 - (C.L : ℝ)⁻¹) * ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    {t : ℝ} (hV : ∀ x ∈ ℓ.boxHalfInner P.toOperationParams X,
+      2 ≤ (ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x → HasUnitGaugeOn G (C.spacing 0)
+        (C.spacing ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x - 1)) V.toConfig
+          (siteBox x (2 * C.L ^ ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x - 1))) t)
+    (ht : t ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N)
+    {q : (j : ℕ) → Fin 4 × Site (C.cellNum j) → ℝ} {β b₀ : ℝ} (hβ : 0 ≤ β) (hb₀ : 0 ≤ b₀)
+    (hq : ℓ.IsInsideRow P X 𝔫 q β b₀)
+    (hb : ∀ c, ‖b c‖ ≤ q c.scale (c.1.2.2, (ℓ.boxHalfSeq P X 𝔫).lbondSite c)) :
+    ℓ.HasInsideBounds P.toOperationParams X V H w δ
+      (2 * (C.L ^ 6 * (max 1 K₂ * (8 * K₁ * summationC1 C.L (1 / 2) (δ / 2))))) β b₀ := by
+  refine hX.hasInsideBounds_of_move hL hδ hlog (fun x hx u hu h ↦ ?_) hβ hb₀ hq hb
+  exact (hbd.isMoveBoundAt_of_prev hδ hK₁ hK₂ 𝔫.two_mul_L_le_mul_pow_eMc hr1
+    (by have := C.eM_le_mT; have := 𝔫.eMc_add_two_le; omega) (hV x hx) ht hu h).mono
+      (le_of_eq (by ring))
+
 /-- **The sites within `3M a_h` of `Y_h^-` lie in `Y_h`**: the condition of
 `MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser` for the minimisers on
 `Y_h`. -/
@@ -598,6 +658,75 @@ theorem mem_oldNbhd_three_of_dinf_le (hL : 28 ≤ C.L) {x z : Site C.size}
   have h₃ := pow_pos C.L_pos (C.eM + P.oldOrder n)
   rw [dinf_comm] at h₁
   omega
+
+/-- The cube of the preceding layer, with its reference collar, lies in the support of the
+half box. For `j ≥ 2` this follows from the separation of `Ω_j` and the complement of `Ω_{j-1}`.
+The Core names all of `Y_h^-` in `prop:third-inside`. By the convention after
+`def:successive-sequences` we read it inside `W⁺` (MathePhysics#87). -/
+theorem mem_boxHalfSites_of_prev (hL : 28 ≤ C.L) {x z : Site C.size}
+    (hx : x ∈ ℓ.boxHalfInner P.toOperationParams X)
+    (hj : 2 ≤ (ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x)
+    (hz : dinf z x ≤ 3 * C.L ^ (C.eM + ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x - 1))) :
+    z ∈ ℓ.boxHalfSites P X := by
+  set D := ℓ.boxHalfSeq P X 𝔫
+  set i := D.toDomSeq.sc x - 1
+  have hi : i + 1 = D.toDomSeq.sc x := by omega
+  have hi₁ : 1 ≤ i := by omega
+  have hiₖ : i < C.k := hi.trans_le (D.toDomSeq.sc_le x)
+  have hih : i ≤ P.oldOrder n := (Nat.sub_le _ _).trans
+    (DomainSeq.sc_le_of_notMem (by simp [D, ℓ.boxHalfSeq_Ω_succ_oldOrder P X 𝔫]))
+  refine mem_inter.2 ⟨mem_oldNbhd_three_of_dinf_le hL hx (hz.trans
+    (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos (Nat.add_le_add_left hih _)))),
+      ℓ.mem_supportPlus_of_dinf_le (y := z) (ℓ.toDomainSeq.Ω_anti hi₁ ?_) (by simp)⟩
+  have hx' : x ∈ ℓ.Ω (i + 1) :=
+    DomainSeq.localisedSeq_Ω_subset _ (hi.symm ▸ (mem_sdiff.1 (D.mem_sdiff_sc x)).1 :
+      x ∈ D.Ω (i + 1))
+  by_contra hzi
+  have hsep := ℓ.toDomainSeq.sep i hi₁ hiₖ z (mem_compl.2 hzi) x hx'
+  change dinf z x ≤ 3 * C.L ^ (C.eM + i) at hz
+  rw [pow_add, ← mul_assoc] at hz
+  have hle : 3 * C.L ^ C.eM * C.L ^ i ≤ 27 * C.L ^ C.eM * C.L ^ i := by gcongr; norm_num
+  omega
+
+/-- For a minimiser on the half box use `lem:local-reference`(i) on the sequence truncated
+at the preceding layer. The Core names all of `Y_h^-` in `prop:third-inside`. By the convention
+after `def:successive-sequences` we read it inside `W⁺` (MathePhysics#87). -/
+theorem hasUnitGaugeOn_prev_boxHalf [NeZero N] [CompactSpace G.carrier]
+    {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {K : MinimiserConstants G r C.L}
+    {cR CR : ℝ} (hR : K.IsLocalReferenceConstants hG 𝔫.cubeTest.eMc cR CR) (hL : 28 ≤ C.L)
+    (hR₂ : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ 𝔫.cubeTest.eMc)
+    {a₀v a₁v ε : ℝ}
+    (hmin : (ℓ.boxHalfSeq P X 𝔫).MinimiserUniquenessHyp hr (ℓ.boxHalfSites P X)
+      hG a₀v a₁v K.B₃)
+    (hε : 0 ≤ ε) (ha : ε ≤ a₁v) (hc : K.B₃ * ε ≤ cR) {V : Data G C.toScales}
+    (hV : IsRegularData hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) V ε)
+    {𝔱 : TransportRule G C.toScales} {F : GField G C.size}
+    (hF : SupportField.restrict (ℓ.boxHalfSites P X) F =
+      axialMinimiser hr (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) hG 𝔱 a₀v a₁v V)
+    {x : Site C.size} (hx : x ∈ ℓ.boxHalfInner P.toOperationParams X)
+    (hj : 2 ≤ (ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x) :
+    HasUnitGaugeOn G (C.spacing 0) (C.spacing ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x - 1))
+      F.toConfig (siteBox x (2 * C.L ^ ((ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x - 1)))
+        (CR * (K.B₃ * ε)) := by
+  set D := ℓ.boxHalfSeq P X 𝔫
+  set i := D.toDomSeq.sc x - 1
+  have hi : i ≤ D.toDomSeq.sc x := Nat.sub_le _ _
+  have hiₖ : i ≤ C.k := hi.trans (D.toDomSeq.sc_le x)
+  have ht : (D.truncate i).toDomSeq.sc x = i := by
+    apply Eq.symm
+    apply (D.truncate i).mem_sdiff_iff_eq_sc.1
+    rw [mem_sdiff, DomainSeq.truncate_Ω_of_le le_rfl, DomainSeq.truncate_Ω_of_lt
+      (Nat.lt_succ_self i)]
+    exact ⟨D.Ω_anti hi (mem_sdiff.1 (D.mem_sdiff_sc x)).1, notMem_empty _⟩
+  have hg := hR.hasUnitGaugeOn_of_subset rfl le_rfl le_rfl hR₂ hiₖ (by omega)
+    (D := D.truncate i) (DomainSeq.truncate_Ω_of_lt (Nat.lt_succ_self i))
+    (eM := C.eM) (Nat.add_le_add C.eM_le_mT hiₖ) 𝔫.eMc_add_two_le
+    (DomainSeq.truncate_Ω_subset _) hmin K.B₃_nonneg hε ha hc hV 𝔱
+    (fun _ hz ↦ mem_boxHalfSites_of_prev hL hx hj hz)
+  rw [DomainSeq.spacingAt, DomainSeq.unitCube, ht, ← hF] at hg
+  refine hg.congr ((SupportField.eqOnBondsIn_toConfig_extend_restrict _ F 1).symm.mono
+    fun z hz ↦ mem_boxHalfSites_of_prev hL hx hj ((mem_siteBox.1 hz).trans ?_))
+  exact Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_right C.L_pos (Nat.le_add_left _ _))
 
 end Label
 

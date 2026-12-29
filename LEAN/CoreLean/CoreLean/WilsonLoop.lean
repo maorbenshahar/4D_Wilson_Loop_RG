@@ -3590,6 +3590,7 @@ public import CoreLean.WilsonLoop.Core.ThirdInsideGluePlaquettes
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
+public import CoreLean.WilsonLoop.Core.ThirdInsideUnits
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkData
