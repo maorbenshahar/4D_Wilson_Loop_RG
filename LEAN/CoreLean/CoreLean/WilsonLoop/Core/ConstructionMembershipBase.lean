@@ -97,7 +97,8 @@ theorem Label.IsThirdPairFamily.exists_lowerGauge
             ((D.withThird (c p) (k p) (w p)).config.gauge fun x ↦ u x),
             restrict X (F.gauge u)) ∈ f.readings W₂ W (k p) X := by
   obtain ⟨p, hp⟩ := hq
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, op, _⟩ := hf.exists_isThirdPairOperation p hp
+  obtain ⟨cr, W₁, H₁, H₂, y₁, S₀, T₁, A₁, H, gauges⟩ := hf.exists_isThirdPairOperation p hp
+  obtain ⟨v, w', h', op, -⟩ := gauges
   obtain ⟨F, s, hF, hs⟩ := op.exists_gaugeField_and_centreGauge
     (5 * C.L ^ A.boundary.eMc * C.L ^ d.P.oldOrder n) h₀
   refine ⟨F, s, _, hF, hs, rfl, DomainSeq.isAxialGauge_gauge_axialGaugeAt _ _, ?_⟩

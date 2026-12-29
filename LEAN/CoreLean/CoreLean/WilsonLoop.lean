@@ -729,6 +729,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionMembership
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipBase
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipFrames
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipLinks
+public import CoreLean.WilsonLoop.Core.ConstructionMembershipOrders
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipThird
 public import CoreLean.WilsonLoop.Core.ConstructionPairField
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds

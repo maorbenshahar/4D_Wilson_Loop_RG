@@ -78,6 +78,19 @@ namespace IsThird
 variable (h : f.IsThird W₁ k₁ D)
 include h
 
+/-- The data of the transition away from the hole in Core `prop:third-pair`(i).
+The box gauge is real and the transformation in the third link is complex. -/
+theorem frame_data :
+    ∃ v H, ℓ.IsThirdPairData d.P d.components d.reading A.boundary.eMc v H D ∧
+      (∀ x, D.boxGauge x ∈ G.carrier) ∧
+      EqOnBondsIn (d.readSites \ D.hole) D.third (W₁.gauge D.frameGauge) ∧
+      G.carrier ≤ G.complexified := by
+  obtain ⟨β, β', t, e, eb, α₀, fields⟩ := h.operation
+  obtain ⟨cr, V, H₁, H₂, y₁, S₀, T₁, F, H, gauges⟩ := fields
+  obtain ⟨v, w, h₀, op⟩ := gauges
+  exact ⟨_, _, op.isThirdPairData, op.isThirdPairData.boxGauge_mem op.isSecondBoxes.gauge_mem,
+    op.isThirdPairInput.third_eq, op.carrier_le_complexified⟩
+
 /-- The glued reading when a site lies at or inside the closed cutoff
 of Core `def:evaluation-pairs`(ii). -/
 theorem mem_readings_of_near (hF : F.toConfig = D.gaugeField)
@@ -91,9 +104,7 @@ theorem far_gauge (hF : F.toConfig = D.gaugeField)
     (hx : X ⊆ d.readSites) (hd : Disjoint X d.nearSites) :
     ∃ v : Site C.size → G.carrier, (∀ x, (v x : GLN) = D.boxGauge x) ∧
       restrict X F = (restrict X f.centre.chain.base).gauge v := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, op⟩ := h.operation
-  have ht := op.isThirdPairData
-  have hv := ht.boxGauge_mem op.isSecondBoxes.gauge_mem
+  obtain ⟨_, _, ht, hv, -⟩ := h.frame_data
   refine ⟨fun x ↦ ⟨_, hv x⟩, fun _ ↦ rfl, ?_⟩
   have out {x} (hm : x ∈ X) : x ∉ siteNbhd D.hole D.radius := by
     rw [ht.hole_eq, ht.radius_eq]
@@ -110,8 +121,7 @@ private theorem far_config {W : Config N C.size}
     (hc : EqOnBondsIn (Y \ D.hole) D.third (W.gauge D.frameGauge))
     (hx : X ⊆ Y) (hd : Disjoint X d.nearSites) :
     EqOnBondsIn X D.config (W.gauge D.boxGauge) := by
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, op⟩ := h.operation
-  have ht := op.isThirdPairData
+  obtain ⟨_, _, ht, -⟩ := h.frame_data
   apply (ThirdPairData.eqOnBondsIn_config_frame ht.isSmoothCutoff hc).mono
   intro x hm
   refine mem_sdiff.2 ⟨hx hm, fun hz ↦ disjoint_left.1 hd hm ?_⟩
@@ -125,8 +135,8 @@ theorem far_frame (hF : F.toConfig = D.gaugeField)
     ∃ q : PairOn N X, (q, restrict X F) ∈ currentOrbit (C := C) A.boundary.hG X W₁
       (restrict X f.centre.chain.base) ∧ (D.pair A.boundary.hG X).EqOnInterior q := by
   obtain ⟨v, hv, he⟩ := h.far_gauge hF hx hd
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, op⟩ := h.operation
-  have eq := h.far_config op.isThirdPairInput.third_eq hx hd
+  obtain ⟨_, _, _, _, hc, -⟩ := h.frame_data
+  have eq := h.far_config hc hx hd
   have hm : ∀ x, D.boxGauge x ∈ G.carrier := fun x ↦ hv x ▸ (v x).2
   have heq := eq.eqOnInterior_ofCurrent (C.spacing 0) A.boundary.hG
   rw [PairOn.ofCurrent_gauge_of_mem_carrier _ _ _ hm] at heq
@@ -142,8 +152,7 @@ theorem mem_currentOrbit_of_far {W : Config N C.size}
     (D.pair A.boundary.hG X, restrict X F) ∈
       currentOrbit (C := C) A.boundary.hG X W (restrict X f.centre.chain.base) := by
   obtain ⟨v, hv, he⟩ := h.far_gauge hF hx hd
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, op⟩ := h.operation
-  have ht := op.isThirdPairData
+  obtain ⟨_, _, ht, -⟩ := h.frame_data
   have eq := ThirdPairData.eqOnBondsIn_config_frame ht.isSmoothCutoff hc
   have hcfg : EqOnBondsIn (siteNbhd X 1) D.config (W.gauge D.boxGauge) := by
     apply eq.mono

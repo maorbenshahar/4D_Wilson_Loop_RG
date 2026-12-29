@@ -668,6 +668,19 @@ theorem chainAttachments : True := by
   have _ := @zero_mem_constructionTwists
   -- prop:chain-membership(i). The backgrounds at zero rows along the runs.
   have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background_concrete
+  -- def:evaluation-pairs(ii) and prop:third-pair(i). The third pair on the
+  -- reading set and its real transforms in the gauge of a lower chain.
+  have _ := @ConstructionChain.readSites_subset
+  have _ := @ConstructionChain.Fields.isThird_of_operation
+  have _ := @ConstructionChain.Fields.IsThird.mem_readings_of_near
+  have _ := @Label.IsThirdPairFamily.exists_lowerGauge.{0}
+  -- prop:membership-moves(i). Combine the links, the numerical conclusion
+  -- of prop:membership-chain and the decreasing orders of the formation.
+  have _ := @ConstructionChain.Fields.AtCentres.isConstructionPair
+  have _ := @ConstructionChain.Fields.IsThird.of_estimates
+  have _ := @ConstructionChain.Fields.IsThird.isConstructionPair_frame
+  have _ := @ConstructionChain.Fields.IsThird.of_restriction
+  have _ := @ConstructionNumbers.exists_trivial_chain
   trivial
 
 end CoreLean.WilsonLoop
