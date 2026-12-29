@@ -357,6 +357,11 @@ theorem componentAttachments : True := by
   -- the families exist on every wide Dirichlet domain (prop:parameter-field, lem:nested-dirichlet)
   have _ := @exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
   have _ := @LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock
+  -- the first field of the chain on the domain of `Ω₁ ∪ 𝒵` with layers (def:chain-fields)
+  have _ := @Lattices.SeqDom.layerDomain_one_Ω
+  have _ := @Label.AreSmallOld.toTorus_subset_firstFieldDomain
+  have _ := @Label.AreSmallOld.exists_dist_le_of_mem_firstFieldDomain
+  have _ := @Label.AreSmallOld.exists_families_firstFieldDomain
   -- lem:operation-tests: where the tests of the box and of the coordinates do not vanish, the other
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
   -- and the regularity of the data of the stages (lem:label-data-real(i)); its numbers are used

@@ -478,6 +478,7 @@ public import CoreLean.WilsonLoop.Core.ChainFirstAdmissible
 public import CoreLean.WilsonLoop.Core.ChainFirstBox
 public import CoreLean.WilsonLoop.Core.ChainFirstBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstConfig
+public import CoreLean.WilsonLoop.Core.ChainFirstDomain
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstHolomorphic
@@ -1480,6 +1481,7 @@ public import CoreLean.WilsonLoop.Core.LayerCurrents
 public import CoreLean.WilsonLoop.Core.LayerDecay
 public import CoreLean.WilsonLoop.Core.LayerDeviation
 public import CoreLean.WilsonLoop.Core.LayerDistance
+public import CoreLean.WilsonLoop.Core.LayerDomain
 public import CoreLean.WilsonLoop.Core.LayerForest
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerGaugeCondition
