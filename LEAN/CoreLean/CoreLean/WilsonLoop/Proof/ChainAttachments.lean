@@ -1334,6 +1334,11 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageFrameFamily_rows
   -- Core lem:stage-frame (b), the common straight values and the restricted centre.
   have _ := @Label.AreSmallOld.isLinkCentre_of_stageFrame
+  -- Core lem:stage-frame (b)–(d), one charge for the strips and the two recurrences.
+  have _ := @AdmissibleConstants.eventually_stageFramePlan
+  have _ := @StageFrameCharges.strips
+  have _ := @StageFrameCharges.inner
+  have _ := @StageFrameCharges.bonds
   trivial
 
 end CoreLean.WilsonLoop
