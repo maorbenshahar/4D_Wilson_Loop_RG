@@ -1200,6 +1200,8 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_areSecondConfigMaps
   -- Core lem:third-exists along the runs.
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
+  -- Core sec:constants, def:evaluation-pairs, the radii of the pairs along the runs.
+  have _ := @PreCouplingConstants.eventually_isWilsonMoveSmall
   trivial
 
 end CoreLean.WilsonLoop
