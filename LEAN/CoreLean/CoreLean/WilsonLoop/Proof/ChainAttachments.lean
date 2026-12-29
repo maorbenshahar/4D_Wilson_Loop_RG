@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindKinds
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsTrivial
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
@@ -849,6 +850,9 @@ theorem chainAttachments : True := by
   -- Core cor:left-behind-pairs, the terms which read a pair only are defined and holomorphic.
   have _ := @Density.IsDensity.hasHolomorphicFamilies
   have _ := @TermAction.HasHolomorphicFamilies.isHolomorphicTermOn.{0}
+  -- Core cor:left-behind-pairs, the hypotheses on the third pairs hold together.
+  have _ := @isThirdRotation_one
+  have _ := @ConstructionChain.exists_isThirdReading_torus.{0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop
