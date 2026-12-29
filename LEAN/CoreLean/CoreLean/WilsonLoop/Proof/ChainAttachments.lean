@@ -613,6 +613,10 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the two zero sources and frame without components.
   have _ := @Label.AreSmallOld.third_data_empty
   have _ := @Label.AreSmallOld.IsSecondConfig.third_configuration_empty
+  -- Core prop:third-configuration, site covariance at the boundary.
+  have _ := @Label.AreSmallOld.thirdExponent_transformAt
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_error_at
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_at
   trivial
 
 end CoreLean.WilsonLoop

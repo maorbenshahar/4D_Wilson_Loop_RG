@@ -160,16 +160,17 @@ local notation "gm" H:arg => DomainSeq.gaugedMove (Label.toDomainSeq ℓ) (outer
 `prop:third-configuration`. In the Lean normalisation of `lem:gauged-covariance`
 the conjugating gauge is `k₂` itself. This separates the geometry of the
 transformation on the refinement from the covariance of the move. -/
-theorem third_boundary_iff [NeZero N] {H : Form1 N C.size}
+theorem third_boundary_iff_of_transform [NeZero N]
+    (u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) {H : Form1 N C.size}
     (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hb : b ∈ (𝔖₁).boundaryBonds n D₁ i hi) (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y)
     (hV : V i b.1 b.2 = (C.complexAverages (ℓ.toDomainSeq.gaugedMove H c₂)) i b.1 b.2)
     (hW : EqOnBondsIn (𝔖₁).Y c₂ (W₂.gauge k₂))
     (hchart : ∀ x ∈ C.bondCells hi b, ℓ.toDomainSeq.MoveChartAt (outer H) W₂ x)
     (hAd : ∀ z ∈ (𝔖₁).Y, ∀ M, ‖Ad (k₂ z) M‖ ≤ 2 * ‖M‖) :
-    (rows V) i b.1 b.2 = (avg (gm H)) i b.1 b.2 ↔
-      ((h₁) leftEnd)⁻¹ * k₂ leftEnd * (avg (gm H)) i b.1 b.2 =
-        (avg (gm H)) i b.1 b.2 * (((h₁) rightEnd)⁻¹ * k₂ rightEnd) := by
+    (V.transform (fun x ↦ (u x)⁻¹)) i b.1 b.2 = (avg (gm H)) i b.1 b.2 ↔
+      (u leftEnd)⁻¹ * k₂ leftEnd * (avg (gm H)) i b.1 b.2 =
+        (avg (gm H)) i b.1 b.2 * ((u rightEnd)⁻¹ * k₂ rightEnd) := by
   have hcell := third_cells hc (mem_sdiff.1 (mem_inter.1 hb).1).1 hy
   have hD : ℓ.toDomainSeq.IsBlockUnion D₁ :=
     DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le
@@ -194,6 +195,19 @@ theorem third_boundary_iff [NeZero N] {H : Form1 N C.size}
       intro u v p q A
       rw [← mul_inv_eq_iff_eq_mul]
       group) _ _ _ _ _
+
+/-- The endpoint criterion for the block convention in `prop:third-configuration`. -/
+theorem third_boundary_iff [NeZero N] {H : Form1 N C.size}
+    (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y)
+    (hb : b ∈ (𝔖₁).boundaryBonds n D₁ i hi) (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y)
+    (hV : V i b.1 b.2 = (C.complexAverages (ℓ.toDomainSeq.gaugedMove H c₂)) i b.1 b.2)
+    (hW : EqOnBondsIn (𝔖₁).Y c₂ (W₂.gauge k₂))
+    (hchart : ∀ x ∈ C.bondCells hi b, ℓ.toDomainSeq.MoveChartAt (outer H) W₂ x)
+    (hAd : ∀ z ∈ (𝔖₁).Y, ∀ M, ‖Ad (k₂ z) M‖ ≤ 2 * ‖M‖) :
+    (rows V) i b.1 b.2 = (avg (gm H)) i b.1 b.2 ↔
+      ((h₁) leftEnd)⁻¹ * k₂ leftEnd * (avg (gm H)) i b.1 b.2 =
+        (avg (gm H)) i b.1 b.2 * (((h₁) rightEnd)⁻¹ * k₂ rightEnd) :=
+  third_boundary_iff_of_transform h₁ hc hb hy hV hW hchart hAd
 
 /-- A transformed datum when the third and second fields agree on both
 blocks and the transformation is unchanged at both ends (case (1)). -/
@@ -525,6 +539,153 @@ theorem exists_third_link_sizes {Krow : ℝ} (ht : 0 < ϑ) :
   exact ⟨K, hK, _, hC, θ, hp, (le_max_right _ _).trans (le_max_left _ _), rfl,
     by linarith, by linarith, by linarith [mul_le_mul_of_nonneg_right hscale hp.le], hs, hl, he⟩
 
+local notation "arg" u:arg => thirdData h𝒳 hL 𝔫 F₁ K₂ d₂ χ aX u V B₁ y₂
+  (ChainArguments.form₁ A) k₂
+
+/-- `eq:third-configuration` for any transformation giving the required
+boundary datum and the prescribed rows elsewhere. In particular the
+logarithmic comparisons can all use the same block convention. -/
+theorem IsSecondOutput.third_configuration_of_transform (H₂out : output₂)
+    (u : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hY₂ : ℓ.IsConfigDomain 𝒳 Y₂)
+    (h1 : 1 ≤ hₛ) (hn : hₛ < n) (hM : 2 ≤ 𝔫.toBoundaryParams.M₁)
+    (hsub : Y₁ ⊆ Y₂) (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
+    (h₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 D₂ ⊆ D₃)
+    (hδ : 0 ≤ ν.rate) (hC : Real.exp (8 * C.L * ν.rate) ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e)
+    (hχ₂ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ₂)
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr H₁ H₂ D) (hD : D.third = c₁)
+    (hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh)
+    (h₂in : h𝒳.IsSecondArgument hL 𝔫 R s ν Y₃ Y₂ z Zr Z t τ₀ tΛ ϑbox e₃ ς B g₀ 𝔄 A k₃)
+    (hsub' : Y₂ ⊆ Y₃)
+    (hF : ℓ.IsSecondBoxes P 𝒳 Y₂ ((1 + ν.βd) / 2) tΛ Z.base.toConfig h₀ v A₀)
+    (hbase : IsBaseRep 𝔖₃ 𝔫.cubeTest.hG ν.βd τ₀ ((U₃).extend 1).toConfig B.form B.config)
+    (hβ₀ : 0 < β) (hβd : β ≤ ν.βd) (hd' : ν.βd ≤ 1)
+    (ht₀ : 0 ≤ t) (he₃ : 0 ≤ e₃) (hτ₀ : 0 ≤ τ₀) (htΛ : 0 ≤ tΛ) (hϑ : 0 ≤ ϑbox)
+    (hcβ : 0 ≤ Cβ β) (hc₂₈ : 0 ≤ C₂₈) (hω : 0 ≤ ωh) (hδn : 0 ≤ δn) (hsh₀ : 0 ≤ sh)
+    (heps : ε ≤ κ * r₀) (hκ : 7 * κ ≤ K₀) (hcoeff : 1 + Cfl + Cβ β + 1200 * (C₂₈ + 1) ≤ K₀)
+    (hsize : K₀ * ϑ₅ ≤ 1 / 3100000)
+    (hstageB : ∀ X ∈ 𝒳, X ⊆ Y₁ → IsStageFrameBounds h𝒳 hL 𝔫 aX k₂ kX eX KE ν.rate
+      ϑbox δn δmax δ' ω DX dj Z.base.toConfig X)
+    (hχ₀ : ∀ X ∈ 𝒳, ∀ y, |χ X y| ≤ 1)
+    (hdiff : ∀ X ∈ 𝒳, ∀ x μ, ℓ.toDomainSeq.spacingAt x *
+      |(C.spacing 0)⁻¹ * (χ X (x + unit _ μ) - χ X x)| ≤ κχ)
+    (hKE : 0 ≤ KE) (hdist : ∀ X ∈ 𝒳, ∀ x, 0 ≤ DX X x)
+    (hdj : ∀ X ∈ 𝒳, ∀ x, ∀ j < n, 0 ≤ dj X x j)
+    (hmax : 0 ≤ δmax) (hδ' : ∀ j < n, δ' j ≤ δmax)
+    (hqE : ∀ X ∈ 𝒳, X ⊆ Y₁ → KE * (P.depth + 1) * (δn + δmax) + ω X ≤ qE)
+    (hκχ : 0 ≤ κχ) (hKK : 451800 * K₀ ≤ 68 * K) (hKK' : (1 + κχ) * (KE + 1) ≤ 68 * K)
+    (hsupp : ∀ X ∈ 𝒳, ∀ y, χ X y ≠ 0 → X ⊆ Y₁ ∧
+      ∃ z ∈ ℓ.stageCells P.toOperationParams X, dinf y z ≤ 2 * C.L ^ sc z)
+    (hone : ∀ X ∈ 𝒳, X ⊆ Y₁ → ∀ y, (∃ z ∈ ℓ.stageCells P.toOperationParams X,
+      dinf y z ≤ C.L ^ sc z) → χ X y = 1)
+    (hK : 1 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
+    (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
+    (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
+    (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
+    (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
+    (hΨ : ∀ b ∈ bondsIn K₂,
+      movedForm (C.spacing 0) (F₁).field (-(F₁).secondField d₂) b.1 b.2 ∈ G.lieC)
+    (ha : ∀ X ∈ 𝒳, ∀ b ∈ bondsIn ((C.pi n ℓ.ord_le).unionSites X),
+      χ X b.2 ≠ 0 → aX X b.1 b.2 ∈ G.lieC)
+    (hk : ∀ x ∈ (𝔖₁).X, k₂ x ∈ G.carrier ⊔ G.complexified)
+    (hH : ∀ b ∈ bondsIn (𝔖₁).X, A.form₁ b.1 b.2 ∈ G.lieC)
+    (hm : ∀ x ∈ (𝔖₁).plusSites, 𝔪₂ x ≤ m₂)
+    (hboundary : ∀ x ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
+      V₁ H x ≤ Hmax)
+    (hcomp : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      h𝒳.IsThirdExponentBond hL χ i hi b → ∃ t ≤ K * (ς + r' + qE),
+        IsThirdRowComparison G t ((V).transform (fun x ↦ ((h₁) x)⁻¹) i b.1 b.2)
+          (C.complexAverages W₁ i b.1 b.2))
+    (hbdy : ∀ i hi, ∀ b ∈ (𝔖₁).boundaryBonds n D₁ i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      (V).transform (fun x ↦ (u x)⁻¹) i b.1 b.2 =
+        C.complexAverages (ℓ.toDomainSeq.gaugedMove H W₂) i b.1 b.2)
+    (hmatch : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      b ∉ (𝔖₁).boundaryBonds n D₁ i hi →
+      (V).transform (fun x ↦ (u x)⁻¹) i b.1 b.2 =
+        (V).transform (fun x ↦ ((h₁) x)⁻¹) i b.1 b.2)
+    (hstage : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      b ∈ ℓ.toDomainSeq.layerBonds i hi → ∀ hi' : i < n, hₛ ≤ i → ∀ X ∈ 𝒳,
+      b ∈ ℓ.stageFineBonds P.toOperationParams X i hi' →
+      ∃ cX, (V) i b.1 b.2 = C.complexAverages cX i b.1 b.2 ∧
+        EqOnBondsIn (C.bondCells hi b) cX ((expMul (C.spacing 0 : ℂ) (aX X) W₂).gauge (kX X)))
+    (hplain : ∀ i hi, ∀ b ∈ (𝔖₁).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₁).Y →
+      b ∈ ℓ.toDomainSeq.layerBonds i hi → b ∈ (old).layerBonds i hi →
+      (i < n → ∀ X, ∀ hX : X ∈ 𝒳, b ∉ (h𝒳 X hX).boxBonds hL i hi) →
+      (∀ X ∈ 𝒳, ∀ z ∈ C.bondCells hi b, χ X z = 0) →
+      (V) i b.1 b.2 = C.complexAverages c₂ i b.1 b.2)
+    (hmaps : (𝔖₁).AreLinkMaps n D₁ 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₁ M)
+    (hc : (𝔖₁).IsLinkCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑf U₁ ref₁ Z₁)
+    (herr : ∀ z ∈ (𝔖₁).Y, (u * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq z) ∈ G.complexified ∧
+      ‖((u * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq z) : Mat) - 1‖ ≤ 68 * K * (ς + m₂ + r') + qE)
+    (hres : EqOnBondsIn (𝔖₁).Y c₁ ((𝔖₁).D'.minimiserAt 𝔫.cubeTest.hG (𝔖₁).Y Z₁ V)) :
+    EqOnBondsIn (𝔖₁).Y c₁ ((expMul (C.spacing 0 : ℂ) (M.eval τ₀ size₁ (arg u)).field B.config).gauge
+      (h𝒳.thirdGauge hL 𝔫 Y₁ M.move M.exponent M.factor M.gauge (arg u) u)) ∧
+    ∀ z ∈ (𝔖₁).Y,
+      unitNorm V₁ (M.eval τ₀ size₁ (arg u)).field ((𝔖₁).D.spacingAt z) z ≤
+        2 * Cfl * (𝔪₂ z + (𝔖₁).weightedUnitNorm ν.rate V₁ inner₁ z +
+          Cl * (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate V₁ H z +
+            (𝔖₁).dataNorm ν.rate (arg u).exponent z) := by
+  have hCfl := (Real.exp_pos _).le.trans hC
+  have hX : (𝔖₁).X ⊆ (𝔖₂).X := h₁₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
+  have hW : EqOnBondsIn (𝔖₁).Y c₂ ((W₂).gauge k₂) :=
+    H₂out.secondConfig.eq_gauge.mono fun x hx ↦ mem_sdiff.2
+      ⟨unionSites_mono hsub (mem_sdiff.1 hx).1, (mem_sdiff.1 hx).2⟩
+  have hχ (X) (hX : X ∈ 𝒳) (y) (hy : χ X y ≠ 0) := (hsupp X hX y hy).2
+  have hcut (X) (hX : X ∈ 𝒳) (y) (hy : χ X y ≠ 0) :
+      X ⊆ Y₁ ∧ y ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n) := by
+    obtain ⟨hXY, z, hz, hd⟩ := hsupp X hX y hy
+    exact ⟨hXY, (stage_stencil (h𝒳 := h𝒳) (hL := hL) hX hz hd (x := y) (by simp)).1⟩
+  have hK₁ : 0 ≤ K₀ := by linarith only [hCfl, hcβ, hc₂₈, hcoeff]
+  have hM₀ : (1 : ℝ) ≤ C.M := by exact_mod_cast (show 1 ≤ C.M from pow_pos C.L_pos _)
+  have hρ := (div_pos (C.spacing_pos hₛ) (C.spacing_pos n)).le
+  have hr : 0 ≤ r' := by positivity
+  have hsize' := (mul_le_mul_of_nonneg_left
+    (show ς + r' ≤ ϑ₅ by linarith only [hsmall, mul_le_mul_of_nonneg_right hM₀ hς, hm₂, hH₀, hq])
+    hK₁).trans hsize
+  have h₃ : Y₃.Nonempty := hY₂.isConn.nonempty.mono hsub'
+  obtain ⟨h₀, he', -, hkr, -, hss⟩ := h₂in.third_surface_sizes h₃ ht₀ he₃ hτ₀ htΛ hϑ
+    hCfl hcβ hc₂₈ hω hδn hm₂ hsh₀ heps hκ hcoeff hsize'
+  have hε : ε ≤ 1 / 131072 := by linarith only [he', hkr]
+  have hβ := hβd.trans hd'
+  have hϑς : ϑbox ≤ ς := by linarith only [h₂in.sizes_le h₃ ht₀ he₃, hτ₀, htΛ]
+  have hinner {x} (hx : x ∈ (𝔖₁).plusSites) := H₂out.thirdInner_plus h1 hn hM hY₂.isConn
+    hY₂.subset_of_nonempty_inter hY.subset_of_nonempty_inter hsub H₂out.frame.isHoleCutoff hI hF
+    hβ₀.le (by linarith only [hβd, hd']) hβ htΛ
+    (by linarith only [h₀, hτ₀, mul_nonneg hc₂₈ hς]) hε he'
+    (fun _ hx hw ↦ H₂out.firstFrame.thirdInner_surface h₂in H₂out.collarFlow
+      H₂out.frame.isHoleCutoff hbase hY.subset_of_nonempty_inter hsub hsub' hI hF hδ hCfl
+      hcβ hβ₀ hβd hd' ht₀ he₃ hτ₀ htΛ hϑ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize' hsh hx hw)
+    hstageB hsupp hχ₀ hdiff hKE hδ hdist hdj hϑ hϑς hδn hmax hδ' hqE hK₁ hκχ hr hq hKK hKK' hx
+  have hp {x} (hx : x ∈ (𝔖₁).plusSites) := H₂out.unitNorm_plus (Y₁ := Y₁) h1 hn hM
+    hY₂.isConn hY₂.subset_of_nonempty_inter h₁₂ h₂₃ hδ hC hCl he hx
+  obtain ⟨hJ, hE⟩ := thirdData_of_comparisons (F := F₁) («d₂» := d₂) (h := u) («V» := V) hY
+    H₂out.frame.isHoleCutoff hcut hB
+    (fun b hb ↦ H₂out.secondConfig.form_mem b (bondsIn_mono hX hb)) hF.gauge_mem hΨ ha hk hH
+    hδ hK hς
+    hm₂ hH₀ hr hq hsmall hs hlog (fun x hx ↦ (hp hx).trans (hm x hx)) hboundary
+    (fun x hx _ ↦ hinner hx) (fun i hi b hb hy he ↦ by
+      rw [hmatch i hi b hb hy (fun h ↦ (mem_sdiff.1 (mem_inter.1 h).1).2 he.1)]
+      exact hcomp i hi b hb hy he)
+  have hstrip := H₂out.gauge_thirdInner_on_strip (χ := χ) (aX := aX)
+    hY.subset_of_nonempty_inter hY₂.subset_of_nonempty_inter hsub hχ₂ hI hδ hCfl hβ hε hsh hss
+  have hu : EqOnBondsIn K₂ c₁ ((expMul (C.spacing 0 : ℂ) (F₁).field 1).gauge (F₁).gauge) :=
+    fun b hb ↦ hD ▸ (hI.field_mem_and_third_eq h𝒳 hY.subset_of_nonempty_inter a₂ θ v
+      𝔫.cubeTest.hG (by linarith) hb).2
+  have hK₀ : 0 ≤ K := by linarith
+  refine third_configuration H₂out.secondConfig h₁₂
+    (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans h₂₃) hδ hCfl hCl he
+    (fun _ hx ↦ H₂out.unitNorm_inside h1 hn hM hY₂.isConn hY₂.subset_of_nonempty_inter
+      h₁₂ h₂₃ hδ hC hCl he hx) hmaps hc hτ (by positivity)
+    (third_link_small (by linarith : 1 ≤ 68 * K) hς hm₂ hr hq hH₀ hsmall ht) hJ herr
+    (thirdData_transform hbdy ?_ hE) hres
+  intro i hi b hb hy hb' he'
+  rw [hmatch i hi b hb hy hb']
+  by_cases hl : b ∈ ℓ.toDomainSeq.layerBonds i hi
+  · refine third_rest hY h1 hn hcol H₂out.frame.isHoleCutoff hW hu hstrip hχ hone hb hy hb' he'
+      (hstage i hi b hb hy hl) (hplain i hi b hb hy hl)
+  exact third_other_row hY h1 hn hb hy hb' hl hu hstrip
+
 /-- `eq:third-configuration` for the chain at the actual second argument,
 conditional on the comparisons, the data of the minimisers, and the
 compatibility in `third_boundary_iff`. Here `K` is a common
@@ -612,65 +773,15 @@ theorem IsSecondOutput.third_configuration_of_local_data (H₂out : output₂)
         2 * Cfl * (𝔪₂ z + (𝔖₁).weightedUnitNorm ν.rate V₁ inner₁ z +
           Cl * (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate V₁ H z +
             (𝔖₁).dataNorm ν.rate (J₁).exponent z) := by
-  have hCfl := (Real.exp_pos _).le.trans hC
-  have hX : (𝔖₁).X ⊆ (𝔖₂).X := h₁₂.trans ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _)
-  have hW : EqOnBondsIn (𝔖₁).Y c₂ ((W₂).gauge k₂) :=
-    H₂out.secondConfig.eq_gauge.mono fun x hx ↦ mem_sdiff.2
-      ⟨unionSites_mono hsub (mem_sdiff.1 hx).1, (mem_sdiff.1 hx).2⟩
-  have hχ (X) (hX : X ∈ 𝒳) (y) (hy : χ X y ≠ 0) := (hsupp X hX y hy).2
-  have hcut (X) (hX : X ∈ 𝒳) (y) (hy : χ X y ≠ 0) :
-      X ⊆ Y₁ ∧ y ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n) := by
-    obtain ⟨hXY, z, hz, hd⟩ := hsupp X hX y hy
-    exact ⟨hXY, (stage_stencil (h𝒳 := h𝒳) (hL := hL) hX hz hd (x := y) (by simp)).1⟩
-  have hK₁ : 0 ≤ K₀ := by linarith only [hCfl, hcβ, hc₂₈, hcoeff]
-  have hM₀ : (1 : ℝ) ≤ C.M := by exact_mod_cast (show 1 ≤ C.M from pow_pos C.L_pos _)
-  have hρ := (div_pos (C.spacing_pos hₛ) (C.spacing_pos n)).le
-  have hr : 0 ≤ r' := by positivity
-  have hsize' := (mul_le_mul_of_nonneg_left
-    (show ς + r' ≤ ϑ₅ by linarith only [hsmall, mul_le_mul_of_nonneg_right hM₀ hς, hm₂, hH₀, hq])
-    hK₁).trans hsize
-  have h₃ : Y₃.Nonempty := hY₂.isConn.nonempty.mono hsub'
-  obtain ⟨h₀, he', -, hkr, -, hss⟩ := h₂in.third_surface_sizes h₃ ht₀ he₃ hτ₀ htΛ hϑ
-    hCfl hcβ hc₂₈ hω hδn hm₂ hsh₀ heps hκ hcoeff hsize'
-  have hε : ε ≤ 1 / 131072 := by linarith only [he', hkr]
-  have hβ := hβd.trans hd'
-  have hϑς : ϑbox ≤ ς := by linarith only [h₂in.sizes_le h₃ ht₀ he₃, hτ₀, htΛ]
-  have hinner {x} (hx : x ∈ (𝔖₁).plusSites) := H₂out.thirdInner_plus h1 hn hM hY₂.isConn
-    hY₂.subset_of_nonempty_inter hY.subset_of_nonempty_inter hsub H₂out.frame.isHoleCutoff hI hF
-    hβ₀.le (by linarith only [hβd, hd']) hβ htΛ
-    (by linarith only [h₀, hτ₀, mul_nonneg hc₂₈ hς]) hε he'
-    (fun _ hx hw ↦ H₂out.firstFrame.thirdInner_surface h₂in H₂out.collarFlow
-      H₂out.frame.isHoleCutoff hbase hY.subset_of_nonempty_inter hsub hsub' hI hF hδ hCfl
-      hcβ hβ₀ hβd hd' ht₀ he₃ hτ₀ htΛ hϑ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize' hsh hx hw)
-    hstageB hsupp hχ₀ hdiff hKE hδ hdist hdj hϑ hϑς hδn hmax hδ' hqE hK₁ hκχ hr hq hKK hKK' hx
-  have hp {x} (hx : x ∈ (𝔖₁).plusSites) := H₂out.unitNorm_plus (Y₁ := Y₁) h1 hn hM
-    hY₂.isConn hY₂.subset_of_nonempty_inter h₁₂ h₂₃ hδ hC hCl he hx
-  obtain ⟨hJ, hE⟩ := thirdData_of_comparisons (F := F₁) («d₂» := d₂) (h := h₁) («V» := V) hY
-    H₂out.frame.isHoleCutoff hcut hB
-    (fun b hb ↦ H₂out.secondConfig.form_mem b (bondsIn_mono hX hb)) hF.gauge_mem hΨ ha hk hH
-    hδ hK hς
-    hm₂ hH₀ hr hq hsmall hs hlog (fun x hx ↦ (hp hx).trans (hm x hx)) hboundary
-    (fun x hx _ ↦ hinner hx) hcomp
-  have hstrip := H₂out.gauge_thirdInner_on_strip (χ := χ) (aX := aX)
-    hY.subset_of_nonempty_inter hY₂.subset_of_nonempty_inter hsub hχ₂ hI hδ hCfl hβ hε hsh hss
-  have hu : EqOnBondsIn K₂ c₁ ((expMul (C.spacing 0 : ℂ) (F₁).field 1).gauge (F₁).gauge) :=
-    fun b hb ↦ hD ▸ (hI.field_mem_and_third_eq h𝒳 hY.subset_of_nonempty_inter a₂ θ v
-      𝔫.cubeTest.hG (by linarith) hb).2
-  have hK₀ : 0 ≤ K := by linarith
-  refine third_configuration H₂out.secondConfig h₁₂
-    (((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans h₂₃) hδ hCfl hCl he
-    (fun _ hx ↦ H₂out.unitNorm_inside h1 hn hM hY₂.isConn hY₂.subset_of_nonempty_inter
-      h₁₂ h₂₃ hδ hC hCl he hx) hmaps hc hτ (by positivity)
-    (third_link_small (by linarith : 1 ≤ 68 * K) hς hm₂ hr hq hH₀ hsmall ht) hJ herr
-    (thirdData_transform ?_ ?_ hE) hres
-  · intro i hi b hb hy
-    obtain ⟨hV, hchart, hg⟩ := hbdy i hi b hb hy
-    exact (third_boundary_iff (F := F₁) (χ := χ) (kX := kX) hcol hb hy hV hW hchart hAd).2 hg
-  intro i hi b hb hy hb' he'
-  by_cases hl : b ∈ ℓ.toDomainSeq.layerBonds i hi
-  · refine third_rest hY h1 hn hcol H₂out.frame.isHoleCutoff hW hu hstrip hχ hone hb hy hb' he'
-      (hstage i hi b hb hy hl) (hplain i hi b hb hy hl)
-  exact third_other_row hY h1 hn hb hy hb' hl hu hstrip
+  refine H₂out.third_configuration_of_transform h₁
+    hY hY₂ h1 hn hM hsub h₁₂ h₂₃ hδ hC hCl he hχ₂ hI hD hsh h₂in hsub' hF hbase hβ₀ hβd hd'
+    ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff hsize hstageB hχ₀ hdiff hKE
+    hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hK hς hm₂ hq hH₀ hsmall hs hlog ht hτ
+    hcol hB hΨ ha hk hH hm hboundary hcomp ?_ (by intros; rfl) hstage hplain hmaps hc herr hres
+  intro i hi b hb hy
+  obtain ⟨hV, hchart, hg⟩ := hbdy i hi b hb hy
+  exact (third_boundary_iff hcol hb hy hV (H₂out.secondConfig.eq_gauge.mono fun _ hx ↦
+    mem_sdiff.2 ⟨unionSites_mono hsub (mem_sdiff.1 hx).1, (mem_sdiff.1 hx).2⟩) hchart hAd).2 hg
 
 end Label.AreSmallOld
 
