@@ -1762,6 +1762,7 @@ public import CoreLean.WilsonLoop.Core.LinkProductsChain
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRepairCollar
+public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkRepairThird
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource

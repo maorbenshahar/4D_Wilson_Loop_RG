@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProducts
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
+public import CoreLean.WilsonLoop.Core.LinkRepairMoves
 public import CoreLean.WilsonLoop.Core.LinkProductsChain
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
@@ -1200,6 +1201,12 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_areSecondConfigMaps
   -- Core lem:third-exists along the runs.
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
+  -- Core prop:membership-moves. Its hypotheses make the forms of the three links small, as
+  -- lem:chain-link and the three configurations need.
+  have _ := @Label.AreSmallOld.isSmallForm_factorField.{0}
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_first.{0, 0}
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_second
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallLinkArgument_third
   trivial
 
 end CoreLean.WilsonLoop
