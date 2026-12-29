@@ -905,6 +905,10 @@ theorem componentAttachments : True := by
   have _ := @SecondEntryForms.isOfSizeOn_ofMove_of_isUnitBoundAt
   have _ := @IsChainEntry.isFormOf_add
   have _ := @IsChainEntry.isOfSizeOn
+  -- eq:third-pair-outside and the forms K_R, ψ_R, p_R, prop:third-pair(iv).
+  have _ := @Label.IsThirdPairData.current_config_eq_cutoff
+  have _ := @Label.IsThirdPairData.isFormOf_entry
+  have _ := @Label.IsThirdPairData.entry_p_eq_of_far
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one
