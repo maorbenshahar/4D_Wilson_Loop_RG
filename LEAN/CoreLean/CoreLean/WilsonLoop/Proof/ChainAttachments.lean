@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -488,6 +489,12 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
+  -- prop:third-pair-base, "The plaquettes and the current of U_R": the constant α_R in the units of
+  -- an operation of a lower order, and reference fields in its three settings.
+  have _ := @Label.exists_isThirdPairOperation_one
+  have _ := @Label.IsThirdPairOperation.exists_isUnitRegularOn_gaugeField
+  have _ := @Label.IsThirdPairOperation.isGField_gaugeField
+  have _ := @Label.AreSmallOld.isReferenceField_settings
   trivial
 
 end CoreLean.WilsonLoop

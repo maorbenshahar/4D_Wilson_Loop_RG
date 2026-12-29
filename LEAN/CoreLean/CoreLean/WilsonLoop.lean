@@ -2598,6 +2598,7 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
 public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.ThirdPair
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBox
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
