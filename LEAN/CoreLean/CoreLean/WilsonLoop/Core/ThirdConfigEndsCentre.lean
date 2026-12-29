@@ -244,6 +244,32 @@ private theorem exists_restriction_tests {r v A b D d B H R : ℝ}
   rw [← mul_assoc]
   exact mul_le_mul_of_nonneg_right hH' he
 
+section
+
+variable {r : ℝ} {L : ℕ} {hr : G.IsLogRadius r} {hG : G.LieInput}
+  {Km : MinimiserConstants G r L}
+
+local notation "defSize" =>
+  DomainSeq.IsRegularCentre.exists_isComplexAxialMinimiserDefined_movedData
+    (G := G) (r := r) hG L
+
+/-- The restriction threshold before the lattice and stage numbers are chosen.
+It specialises to the threshold in `prop:third-configuration` by definition. -/
+theorem exists_third_restriction_size_of_minimiser
+    (hK : Km.IsMinimalOrbit hr hG) :
+    ∃ c > (0 : ℝ), c ≤ thirdAverageRadius hr hG L ∧
+      c ≤ (exists_fieldAverage_extend_eq_complexAverage hr L).choose ∧
+      ∀ {a η ε : ℝ}, 0 ≤ ε → a ≤ c → η ≤ c → η ≤ c * ε →
+      a ≤ Km.a₁v ∧ a ≤ (restriction hK).choose ∧ Km.B₃ * a ≤ (defSize).choose ∧
+      η < Real.log 2 ∧ η ≤ Kd.Cd * ε ∧ Kd.B₆ * η ≤ (defSize).choose ∧
+      η ≤ (restriction hK).choose ∧ (restriction hK).choose_spec.choose * η ≤ Kd.Cd * ε := by
+  exact exists_restriction_tests (thirdAverageRadius_pos hr hG L)
+    (exists_fieldAverage_extend_eq_complexAverage hr L).choose_spec.1
+    Km.a₁v_pos Km.B₃_nonneg (defSize).choose_spec.1 Kd.Cd_pos Kd.B₆_nonneg
+    (restriction hK).choose_spec.choose_spec.2.1 (restriction hK).choose_spec.choose_spec.1
+
+end
+
 /-- A uniform choice of the smallness tests for restriction in
 `prop:third-configuration`. The two bounds on the row radius distinguish
 the absolute tests from the tests relative to the radius of the centre.
@@ -257,9 +283,7 @@ theorem exists_third_restriction_size
       a ≤ K.a₁v ∧ a ≤ (restriction hK).choose ∧ K.B₃ * a ≤ (defined).choose ∧
       η < Real.log 2 ∧ η ≤ Kd.Cd * ε ∧ Kd.B₆ * η ≤ (defined).choose ∧
       η ≤ (restriction hK).choose ∧ (restriction hK).choose_spec.choose * η ≤ Kd.Cd * ε := by
-  exact exists_restriction_tests (thirdAverageRadius_pos hr₁ hG₁ C.L) (avgSize).choose_spec.1
-    K.a₁v_pos K.B₃_nonneg (defined).choose_spec.1 Kd.Cd_pos Kd.B₆_nonneg
-    (restriction hK).choose_spec.choose_spec.2.1 (restriction hK).choose_spec.choose_spec.1
+  exact exists_third_restriction_size_of_minimiser (Kd := Kd) hK
 
 local notation "sizeAt" hK:arg => Exists.choose (exists_third_restriction_size (Kd := Kd) hK)
 

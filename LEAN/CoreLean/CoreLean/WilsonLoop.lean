@@ -2861,6 +2861,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalStrip
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
+public import CoreLean.WilsonLoop.Core.ThirdConfigFlowBounds
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCells
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCentre
@@ -4483,6 +4484,7 @@ public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
 public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
 public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns

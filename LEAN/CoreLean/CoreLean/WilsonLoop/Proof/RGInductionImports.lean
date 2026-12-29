@@ -682,6 +682,8 @@ public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
 public import CoreLean.WilsonLoop.Core.StageFrameTestsInitial
 public import CoreLean.WilsonLoop.Core.StageFrameTestsHolder
 public import CoreLean.WilsonLoop.Core.ThirdConfigRealCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigFlowBounds
+public import CoreLean.WilsonLoop.Proof.ThirdConfigRunNumbers
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

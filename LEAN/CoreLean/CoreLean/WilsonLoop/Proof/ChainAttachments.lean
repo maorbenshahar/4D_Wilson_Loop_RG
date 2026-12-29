@@ -1358,6 +1358,11 @@ theorem chainAttachments : True := by
   -- Core eq:move-smallness at the fixed box centre of prop:third-configuration.
   have _ := @StageNumbers.HasFirstBoxesOfSize.isFirstBoxes
   have _ := @MinimiserConstants.BoxConstants.exists_eventually_hasRunFirstBoxesOfSize
+  -- Core lem:third-exists and prop:third-configuration, simultaneous tests along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRunsWithBounds
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_box_size
+  have _ := open MinimiserConstants.BoxConstants in
+    @HasThirdConfigChainRunsWithBounds.exists_pair_terms_with_numbers
   trivial
 
 end CoreLean.WilsonLoop

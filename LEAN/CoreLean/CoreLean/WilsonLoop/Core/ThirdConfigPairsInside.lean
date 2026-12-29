@@ -89,6 +89,106 @@ local notation "distₕ" => (C.L : ℝ) * C.M * C.R (hₛ + 1)
 local notation "ω" => Real.exp (-(ComparisonConstants.δ₂ Q * distₕ / 32)) * εs
 local notation "cost" => κ * (ς * ratio + ω + ROperationParams.δ' P n)
 
+local notation "boxSize" => 2 * ((C.L : ℝ) ^ 2 *
+  (MinimiserConstants.B₃ K * (2 * ROperationParams.aStar P)))
+
+/-- Test the local reference on the box averages at the smaller of the
+centre size and the bound obtained from the actual regular data of
+`lem:third-exists`. The logarithm and decay tests keep the centre size. -/
+theorem HasThirdAtPair.inside_of_box_size
+    (hp : pair) (hZ : centre) (hK : K.IsMinimalOrbit hr₁ hG₁)
+    (hO : 𝔫.toBoundaryParams.IsOfMinimiser K) (hS : HasSupportMovedMinimiser K hr₁ hG₁ Kd)
+    (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc) (h𝔱 : 𝔫.UsesMeanTransports)
+    (hQ : 𝒬.IsFor K hr₁ hG₁ mc ν) (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hY₃ : Y₃.Nonempty)
+    (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε)
+    (hB : B = ⟨expMul (C.spacing 0 : ℂ) S₀ U₀.toConfig, S₀, g₃⟩)
+    (hA : A = args) (h₃ : in₃) (h₂in : in₂) (hς : C.M * ς ≤ 𝒬.small)
+    (hH : ∀ d ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams D₁), H₁ d.1 d.2 ∈ G.lieC)
+    {U : Config N C.size}
+    (hstrip : ∀ x ∈ ℓ.boundaryStrip 𝔫.toBoundaryParams D₁,
+      unitNorm U (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁) (ℓ.toDomainSeq.spacingAt x) x ≤ 𝒬.small)
+    (hhalf : ∀ X ∈ ℓ.componentsIn 𝒳 D₁, ℓ.IsBoxHalfRegular P X 𝔫 (f X).old)
+    (hi : K.GivesThirdInside Q Kd.B₆ c Kh a ρi C₁ C₂ C₃ m hr₁ hG₁) (hm : m ≤ mc)
+    (href : K.IsLocalReferenceConstants hG₁ mc cR CR) (ha : P.aStar ≤ a)
+    (ha₀ : K.B₃ * (2 * P.aStar) ≤ Q.a₀) (ha₁ : 2 * P.aStar ≤ c)
+    (haε : P.aStar ≤ εs) (he : εs ≤ K.a₁v)
+    (hR : K.B₃ * min εs boxSize ≤ cR)
+    (hCR : CR * (K.B₃ * min εs boxSize) ≤ WalkLocal.retainedVectorSchauderGaugeCutoff N)
+    (hη : 𝒬.logBound ≤ c) (hηr : 𝒬.logBound ≤ Kd.Cd * εs)
+    (hKh : 0 ≤ Kh) (hb : Kh * 𝒬.logBound ≤ Cd * εs)
+    (ht : realSize ≤ ρi) (ht' : realSize ≤ Cd * εs)
+    (hβ : 0 < β) (hβ' : β < 1) (h₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (h₃' : 0 ≤ C₃) (hCd : 0 ≤ Cd)
+    (hκ : insideFactor β * max (max C₁ C₂) C₃ * (6 + Cd) ≤ κ)
+    (D : ThirdPairData N C.toScales) (hD : D.third = c₁) :
+    ∃ F : ThirdInsideFields G C.toScales,
+      (D.withInside F).third = c₁ ∧
+      ℓ.IsThirdPairInside P 𝒳 Y₁ G β cost cr F.innerForm F.realForm (D.withInside F) := by
+  have hrows := (hp hB hA h₃ h₂in hς hH («V» := U) rfl hstrip ha₀).2
+  have ha' := P.aStar_pos
+  have he₀ := ha'.le.trans haε
+  have hw := zero_le_one.trans hQ.one_le_boxMove
+  have hϑ : 0 ≤ ϑbox := by positivity
+  have hδ := (P.δ'_pos n).le
+  have hratio := div_nonneg (C.spacing_pos hₛ).le (C.spacing_pos n).le
+  have hϑς : ϑbox ≤ ς := by
+    have ht₀ := hZ.isFirstCentre.nonneg hY₃
+    have hs := h₂in.sizes_le hY₃ ht₀ (by positivity)
+    linarith only [hs, h₃.nonneg hY₃, hZ.tΛ_nonneg]
+  have hreg := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he₀ hZ.star_le).1
+  have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+    (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
+  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hg
+  have hreg' : (ℓ.labelSeqOn 𝔫.toBoundaryParams D₁).IsRegularCentre hr₁ hG₁
+      supp K.a₀v K.a₁v Z₁ := by
+    rw [inter_eq_left.2 hWp]
+    exact hreg
+  have hsmall : P.aStar ≤ min εs boxSize := by
+    have h₁ : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 := one_le_pow₀ (by exact_mod_cast C.L_pos)
+    have hb' := le_mul_of_one_le_left (show 0 ≤ 2 * P.aStar by positivity) K.one_le_B₃
+    have hL' := le_mul_of_one_le_left ((by positivity : 0 ≤ 2 * P.aStar).trans hb') h₁
+    exact le_min haε (by linarith only [ha', hb', hL'])
+  have hBR := mul_le_mul_of_nonneg_left hsmall K.B₃_nonneg
+  have hcent := hZ.isThirdCentreAt.isCentreAt
+  have hηz := hηr.trans_eq hcent.radius_eq.symm
+  have hdist : 0 ≤ Q.δ₂ * distₕ := by have := Q.δ₂_pos; positivity
+  have hall (X : {X // X ∈ 𝒳 ∧ X ⊆ Y₁}) : ∃ F : ThirdInsideFields G C.toScales,
+      ℓ.IsThirdInside P X.val cr D.third F β cost (chainWidth C n P.toOperationParams / 4) := by
+    have hX := h𝒳 _ X.property.1
+    have hmem : X.val ∈ ℓ.componentsIn 𝒳 D₁ :=
+      mem_componentsIn.2 ⟨X.property.1, unionSites_mono X.property.2⟩
+    have hsub := (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt
+      (show 3 ≤ 10 by decide)).trans (unionSites_mono X.property.2)
+    have hh := hrows _ hmem
+    have hav : IsRegularData hr₁ (ℓ.boxHalfSeq P X.val 𝔫) (ℓ.oldNbhd X.val hₛ 3)
+        (Data.averages hr₁ (Z₁).field) (min εs boxSize) := by
+      rcases le_total εs boxSize with h | h
+      · rw [min_eq_left h]
+        exact hh.averages_box
+      rw [min_eq_right h]
+      exact (isRegularData_averages_thirdLink h𝔫 hO.L_mul_R₂_mul_M₁_le h𝒳 hL hg
+        (by positivity) (h.trans he) hh.isRegularData hreg'.restrict_field).1 _ hmem
+    obtain ⟨B', hreal⟩ := hh.exists_isThirdRealConfig
+    have hmin := hi hm h𝔫 h𝔱 hL hX ha href (hBR.trans hR)
+      ((mul_le_mul_of_nonneg_left hBR href.nonneg).trans hCR) (hhalf _ hmem) hsub W
+      (by positivity : 0 ≤ 2 * P.aStar) ha₁ hQ.logBound_pos.le hη
+      (ha'.le.trans hsmall) ((min_le_left _ _).trans he) hR hCR
+    rw [hW] at hmin
+    obtain ⟨F, -, -, -, hF⟩ := hmin hreg' hh.isRegularData hav
+      hcent.bound_eq hηz hreal ht (by positivity)
+    have hsize := third_inside_bounds hβ hβ' h₁ hC₂ h₃' hCd hϑ hϑς hratio hdist he₀ hδ haε
+      ((mul_le_mul_of_nonneg_left hh.rows_mem.2 hKh).trans hb) ht' κ hκ _ le_rfl
+    rw [show Q.δ₂ * distₕ / 32 = Q.δ₂ / 32 * distₕ by ring,
+      show Q.δ₂ * distₕ / 4 = Q.δ₂ / 4 * distₕ by ring] at hsize
+    have hinside := (hF _ hh.rows_mem).2 (by positivity) hh.isInsideDatum hβ hβ'
+      hsize.1 hsize.2.1 hsize.2.2
+    rw [hh.retainedBackgroundMovedData_eq] at hinside
+    rw [hD, show Q.δ₂ * distₕ / 32 = Q.δ₂ / 32 * distₕ by ring]
+    subst A
+    exact ⟨_, hinside⟩
+  choose F hF using hall
+  exact ⟨_, hD, h𝒳.isThirdPairInside_glue hY.subset_of_nonempty_inter hL D hF le_rfl
+    (by omega)⟩
+
 /-- The interior forms of `eq:third-inside` at the chain pair, with the common
 bound from `eq:third-inside-bounds`. The real configuration is the restriction of
 the field of the centre, the complex one the third configuration itself. Keep
@@ -120,52 +220,10 @@ theorem HasThirdAtPair.inside
     ∃ F : ThirdInsideFields G C.toScales,
       (D.withInside F).third = c₁ ∧
       ℓ.IsThirdPairInside P 𝒳 Y₁ G β cost cr F.innerForm F.realForm (D.withInside F) := by
-  have hrows := (hp hB hA h₃ h₂in hς hH («V» := U) rfl hstrip ha₀).2
-  have ha' := P.aStar_pos
-  have he₀ := ha'.le.trans haε
-  have hw := zero_le_one.trans hQ.one_le_boxMove
-  have hϑ : 0 ≤ ϑbox := by positivity
-  have hδ := (P.δ'_pos n).le
-  have hratio := div_nonneg (C.spacing_pos hₛ).le (C.spacing_pos n).le
-  have hϑς : ϑbox ≤ ς := by
-    have ht₀ := hZ.isFirstCentre.nonneg hY₃
-    have hs := h₂in.sizes_le hY₃ ht₀ (by positivity)
-    linarith only [hs, h₃.nonneg hY₃, hZ.tΛ_nonneg]
-  have hreg := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he₀ hZ.star_le).1
-  have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
-    (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
-  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hg
-  have hBR := mul_le_mul_of_nonneg_left haε K.B₃_nonneg
-  have hcent := hZ.isThirdCentreAt.isCentreAt
-  have hηz := hηr.trans_eq hcent.radius_eq.symm
-  have hdist : 0 ≤ Q.δ₂ * distₕ := by have := Q.δ₂_pos; positivity
-  have hall (X : {X // X ∈ 𝒳 ∧ X ⊆ Y₁}) : ∃ F : ThirdInsideFields G C.toScales,
-      ℓ.IsThirdInside P X.val cr D.third F β cost (chainWidth C n P.toOperationParams / 4) := by
-    have hX := h𝒳 _ X.property.1
-    have hmem : X.val ∈ ℓ.componentsIn 𝒳 D₁ :=
-      mem_componentsIn.2 ⟨X.property.1, unionSites_mono X.property.2⟩
-    have hsub := (hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt
-      (show 3 ≤ 10 by decide)).trans (unionSites_mono X.property.2)
-    have hh := hrows _ hmem
-    obtain ⟨B', hreal⟩ := hh.exists_isThirdRealConfig
-    have hmin := hi hm h𝔫 h𝔱 hL hX ha href (hBR.trans hR)
-      ((mul_le_mul_of_nonneg_left hBR href.nonneg).trans hCR) (hhalf _ hmem) hsub W
-      (by positivity : 0 ≤ 2 * P.aStar) ha₁ hQ.logBound_pos.le hη he₀ he hR hCR
-    rw [hW] at hmin
-    obtain ⟨F, -, -, -, hF⟩ := hmin (Z := Z₁) (by rw [inter_eq_left.2 hWp]; exact hreg)
-      hh.isRegularData hh.averages_box hcent.bound_eq hηz hreal ht (by positivity)
-    have hsize := third_inside_bounds hβ hβ' h₁ hC₂ h₃' hCd hϑ hϑς hratio hdist he₀ hδ haε
-      ((mul_le_mul_of_nonneg_left hh.rows_mem.2 hKh).trans hb) ht' κ hκ _ le_rfl
-    rw [show Q.δ₂ * distₕ / 32 = Q.δ₂ / 32 * distₕ by ring,
-      show Q.δ₂ * distₕ / 4 = Q.δ₂ / 4 * distₕ by ring] at hsize
-    have hinside := (hF _ hh.rows_mem).2 (by positivity) hh.isInsideDatum hβ hβ'
-      hsize.1 hsize.2.1 hsize.2.2
-    rw [hh.retainedBackgroundMovedData_eq] at hinside
-    rw [hD, show Q.δ₂ * distₕ / 32 = Q.δ₂ / 32 * distₕ by ring]
-    subst A
-    exact ⟨_, hinside⟩
-  choose F hF using hall
-  exact ⟨_, hD, h𝒳.isThirdPairInside_glue hY.subset_of_nonempty_inter hL D hF le_rfl
-    (by omega)⟩
+  have h := mul_le_mul_of_nonneg_left (min_le_left εs boxSize) K.B₃_nonneg
+  exact hp.inside_of_box_size hZ hK hO hS h𝔫 h𝔱 hQ hY hY₃ hWp hB₈ hε hB hA h₃ h₂in hς
+    hH hstrip hhalf hi hm href ha ha₀ ha₁ haε he (h.trans hR)
+    ((mul_le_mul_of_nonneg_left h href.nonneg).trans hCR) hη hηr hKh hb ht ht'
+    hβ hβ' h₁ hC₂ h₃' hCd hκ D hD
 
 end CoreLean.WilsonLoop.Label.AreSmallOld
