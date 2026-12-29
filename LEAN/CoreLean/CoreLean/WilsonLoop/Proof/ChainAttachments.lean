@@ -738,6 +738,10 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (b),(c), full layer data and the axial gauges.
   have _ := @Label.AreSmallOld.StageCutoffGauges.linkData_of_parent
   have _ := @Label.IsSmallOld.IsStageFramePair.block_gauge
+  -- Core lem:stage-frame (b),(d), straight rows and the determining points.
+  have _ := @Label.AreSmallOld.stageStraight_rows
+  have _ := @StageFrameData.Ready.stageGauge_near
+  have _ := @StageFrameData.exists_stageCellsThreshold
   trivial
 
 end CoreLean.WilsonLoop

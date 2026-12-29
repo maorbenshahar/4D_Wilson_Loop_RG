@@ -2371,6 +2371,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameCells
 public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameCellsPair
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
+public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLast
