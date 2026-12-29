@@ -350,6 +350,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLink
 public import CoreLean.WilsonLoop.Core.StageFrameInductionRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionSources
+public import CoreLean.WilsonLoop.Core.StageFrameInductionLast
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameProduct

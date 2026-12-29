@@ -681,6 +681,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsStageFrameRun.product_le
   have _ := @Label.AreSmallOld.IsStageFrameRun.product_config
   have _ := @Label.AreSmallOld.IsStageFrameRun.isStageFrameBounds
+  -- Core lem:stage-frame, the two kinds of new rows and the initial state at N.
+  have _ := @stageFrame_boundary_average
+  have _ := @stageFrame_hole_average
+  have _ := @Label.AreSmallOld.exists_lastStageState
   trivial
 
 end CoreLean.WilsonLoop
