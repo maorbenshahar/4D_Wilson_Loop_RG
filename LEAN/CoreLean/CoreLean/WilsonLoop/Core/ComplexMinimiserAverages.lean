@@ -17,7 +17,8 @@ two functions which are holomorphic there and agree at the rows with values in `
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.DomainSeq.exists_complexAverages_minimiserAt_eq`.
+* `CoreLean.WilsonLoop.DomainSeq.exists_complexAverages_complexAxialMinimiser_eq` for all rows.
+* `CoreLean.WilsonLoop.DomainSeq.exists_complexAverages_minimiserAt_eq` for the link data.
 
 ## Implementation notes
 
@@ -54,22 +55,20 @@ theorem analyticAt_retainedBackgroundMovedData {S : Scales} {e : ℕ} {he : e �
     (AnalyticAt.fun_const_smul (c := Complex.I) (analyticAt_pi_iff.1 analyticAt_id c)) rfl)
       analyticAt_const
 
-/-- **The averages of the minimiser at complex data are its data** (Core, the proof of
-`prop:second-configuration`: "the averages of `c₃` on the bonds of the layers […] are its data,
-since `c₃` is a holomorphic function of its data which has these averages at real data"): there is
-`c > 0`, depending on `G`, `r` and `L` only, such that at a centre `Z` which is a base of the
-background field on `W` with `a^v_0 ≤ c` and with a small polydisc, `ρ ≤ c` and `B₆ρ ≤ c`, and at
-data `𝖣` at which the minimiser is defined, `M^i(U^{ax}_W(𝖣))(b) = 𝖣(b)` at the bonds `b` of the
-layers whose blocks lie in `W`. -/
-theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
-    (L : ℕ) :
+/-- The average identity for the full layer data used by `lem:stage-frame` (b).
+Only the cells of the tested row need lie in the support. The data outside
+are allowed to move in the same polydisc. -/
+theorem exists_complexAverages_complexAxialMinimiser_eq {r : ℝ} (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
       {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
       ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (a₀v : ℝ) (Z : MinimiserCentre G S),
       0 ≤ a₀v → a₀v ≤ c → 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c →
-      ∀ V : ComplexData N S, D.IsMinimiserAtDefined hG W a₀v Z V →
+      ∀ V : ComplexData N S, D.IsComplexAxialMinimiserDefined hG W a₀v Z.data Z.field
+        Z.radius Z.bound (V.toLayer D) →
       ∀ i hi, ∀ b ∈ D.layerBonds i hi, S.bondCells hi b ⊆ W →
-        S.complexAverages (D.minimiserAt hG W Z V) i b.1 b.2 = V i b.1 b.2 := by
+        S.complexAverages (D.complexAxialMinimiser hG W Z.data Z.field Z.radius Z.bound
+          (V.toLayer D)) i b.1 b.2 = V i b.1 b.2 := by
   obtain ⟨c₁, hc₁, hdef⟩ :=
     exists_isAverageDefined_complexAxialMinimiser (G := G) hG L
   obtain ⟨c₃, hc₃, hmin⟩ := exists_isComplexAxialMinimiserDefined (G := G) hG L
@@ -84,8 +83,7 @@ theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (
   simp only [le_min_iff] at hac hρ hBρ
   have hbase := hV.isSupportBackgroundBase
   set V₀ := Z.data.toLayer D
-  set V' := (ComplexData.piecewise (fun i hi ↦ S.bondsWithin i hi W) V Z.data.toComplex).toLayer D
-    with hV'
+  set V' := V.toLayer D with hV'
   have hbΩ : b ∈ S.bondsMeeting i hi (D.Ω i) :=
     Scales.mem_bondsMeeting.2 (D.mem_layerBonds.1 hb).1
   have hbc := S.centre_mem_bondCells_left hi b
@@ -165,10 +163,32 @@ theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (
   have hVrow : V' = retainedBackgroundMovedData V₀ (WilsonLoop.layerRows V' V₀) :=
     funext fun c ↦ (expU_I_smul_layerRows_mul (hV.norm_mul_inv_sub_one_lt c)).symm
   have h := key hV.layerRows_mem
-  rw [Scales.complexAverages_of_le _ hi, minimiserAt, ← hV', hVrow]
+  rw [Scales.complexAverages_of_le _ hi, hVrow]
   refine Units.ext (h.trans (congrArg Units.val ?_))
   refine (congrFun hVrow.symm _).trans ?_
-  rw [hV', ComplexData.toLayer_toLBond,
-    ComplexData.piecewise_apply_of_mem hi (Scales.mem_bondsWithin.2 ⟨hbW hbc, hbW hbc'⟩)]
+  rw [hV', ComplexData.toLayer_toLBond]
+
+/-- **The averages of the minimiser at complex data are its data** (Core, the proof of
+`prop:second-configuration`: "the averages of `c₃` on the bonds of the layers […] are its data,
+since `c₃` is a holomorphic function of its data which has these averages at real data"): there is
+`c > 0`, depending on `G`, `r` and `L` only, such that at a centre `Z` which is a base of the
+background field on `W` with `a^v_0 ≤ c` and with a small polydisc, `ρ ≤ c` and `B₆ρ ≤ c`, and at
+data `𝖣` at which the minimiser is defined, `M^i(U^{ax}_W(𝖣))(b) = 𝖣(b)` at the bonds `b` of the
+layers whose blocks lie in `W`. -/
+theorem exists_complexAverages_minimiserAt_eq {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT → ∀ {e : ℕ} {he : e ≤ S.mT}
+      {R : ℕ} [NeZero R] (D : DomainSeq S e he R), 2 * S.L ≤ R * S.L ^ e →
+      ∀ (W : Finset (Site S.size)), D.HasCollar W → ∀ (a₀v : ℝ) (Z : MinimiserCentre G S),
+      0 ≤ a₀v → a₀v ≤ c → 0 ≤ Z.bound → Z.radius ≤ c → Z.bound * Z.radius ≤ c →
+      ∀ V : ComplexData N S, D.IsMinimiserAtDefined hG W a₀v Z V →
+      ∀ i hi, ∀ b ∈ D.layerBonds i hi, S.bondCells hi b ⊆ W →
+        S.complexAverages (D.minimiserAt hG W Z V) i b.1 b.2 = V i b.1 b.2 := by
+  obtain ⟨c, hc, H⟩ := exists_complexAverages_complexAxialMinimiser_eq hr hG L
+  refine ⟨c, hc, ?_⟩
+  intro S hS hmT e he R _ D hRM W hW a₀v Z ha₀ hac hB₆ hρ hBρ V hV i hi b hb hbW
+  rw [minimiserAt, H hS hmT D hRM W hW a₀v Z ha₀ hac hB₆ hρ hBρ _ hV i hi b hb hbW,
+    ComplexData.piecewise_apply_of_mem hi (Scales.mem_bondsWithin.2
+      ⟨hbW (S.centre_mem_bondCells_left hi b), hbW (S.centre_mem_bondCells_right hi b)⟩)]
 
 end CoreLean.WilsonLoop.DomainSeq

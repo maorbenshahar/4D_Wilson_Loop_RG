@@ -640,6 +640,12 @@ public import CoreLean.WilsonLoop.Core.ChainBaseRunsBackground
 public import CoreLean.WilsonLoop.Proof.ChainBaseRuns
 public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
 public import CoreLean.WilsonLoop.Proof.ChainBaseRunsPairs
+public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
+public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
+public import CoreLean.WilsonLoop.Core.StageFrameCellsPair
+public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
+public import CoreLean.WilsonLoop.Core.StageFrameCellsEnds
+public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

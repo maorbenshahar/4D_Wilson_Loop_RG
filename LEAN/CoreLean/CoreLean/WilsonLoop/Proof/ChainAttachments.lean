@@ -1242,6 +1242,29 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsStageFrameValues.analytic_of_small.{0}
   have _ := @Label.AreSmallOld.IsAnalyticStageFrameValues.comp.{0, 0}
   have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt_of_frames
+  -- Core lem:stage-frame (b)–(d), logarithmic correction on common rows.
+  have _ := @Label.AreSmallOld.StageCells.stageCutoffCells
+  have _ := @Label.AreSmallOld.stageTransition_of_layer
+  have _ := @Label.AreSmallOld.StageCutoffGauges.stageCutoffCells
+  have _ := @Label.AreSmallOld.StageCutoffCells.hasStageRestriction
+  have _ := @Label.AreSmallOld.StageCutoffCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageCutoffCells.dataNorm_le
+  have _ := @Label.AreSmallOld.stageTransition_le_stageFrameOmega
+  -- Core lem:stage-frame (c), comparison on outgoing bonds and the deleted sites.
+  have _ := @Label.AreSmallOld.stageInnerForm_eq_zero_of_boundary
+  have _ := @Label.AreSmallOld.stageForms_of_parent
+  have _ := @Label.AreSmallOld.exists_ready_not_stageStar_gauge
+  -- Core lem:stage-frame (b),(c), full layer data and the axial gauges.
+  have _ := @Label.AreSmallOld.StageCutoffGauges.linkData_of_parent
+  have _ := @Label.IsSmallOld.IsStageFramePair.block_gauge
+  -- Core lem:stage-frame (b),(d), straight rows and the determining points.
+  have _ := @Label.AreSmallOld.stageStraight_rows
+  have _ := @StageFrameData.Ready.stageGauge_near
+  have _ := @StageFrameData.exists_stageCellsThreshold
+  -- Core lem:stage-frame (b)–(d) and (ii), downstream of the cutoff comparison.
+  have _ := @Label.AreSmallOld.exists_stageCutoffGauges_iff
+  have _ := @Label.AreSmallOld.holeStar_of_stageCells
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_cutoff_cells
   trivial
 
 end CoreLean.WilsonLoop
