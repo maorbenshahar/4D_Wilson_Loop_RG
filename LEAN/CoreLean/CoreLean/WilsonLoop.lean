@@ -2571,6 +2571,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
+public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
@@ -2779,6 +2780,7 @@ public import CoreLean.WilsonLoop.Core.UnitProjOne
 public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
+public import CoreLean.WilsonLoop.Core.UnitRegularField
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderLocalMap
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne

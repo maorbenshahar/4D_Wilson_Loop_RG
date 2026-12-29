@@ -212,20 +212,8 @@ namespace Label
 
 /-- **The bounds `λ_j a_j⁻³` in the unit `a_h`**, for `j ≤ h`: `a_h³ λ_j ≤ L⁶ a_j³`. -/
 theorem spacing_pow_mul_oldLayerDecay_le (S : Scales) {j h : ℕ} (hj : j ≤ h) :
-    S.spacing h ^ 3 * oldLayerDecay S.L h j ≤ (S.L : ℝ) ^ 6 * S.spacing j ^ 3 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hs : S.spacing (j + d) = (S.L : ℝ) ^ d * S.spacing j := by
-    have := S.spacing_div_spacing (j + d) j
-    rw [div_eq_iff (S.spacing_pos j).ne'] at this
-    simpa using this
-  have hj' := S.spacing_pos j
-  have key : (S.L : ℝ) ^ (d * 3) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ ≤ (S.L : ℝ) ^ 6 := by
-    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity), ← pow_add]
-    exact pow_le_pow_right₀ hL (by omega)
-  calc _ = (S.L : ℝ) ^ (d * 3) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ * S.spacing j ^ 3 := by
-        rw [hs, mul_pow, ← pow_mul, oldLayerDecay]; ring
-    _ ≤ _ := by gcongr
+    S.spacing h ^ 3 * oldLayerDecay S.L h j ≤ (S.L : ℝ) ^ 6 * S.spacing j ^ 3 :=
+  spacing_pow_mul_oldLayerDecay_le_pow S (k := 3) (by norm_num) hj
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx} {eMc : ℕ}
