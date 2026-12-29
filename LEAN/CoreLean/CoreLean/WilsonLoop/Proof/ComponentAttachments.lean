@@ -900,6 +900,11 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le
   have _ := @Label.IsThirdPairInside.pow_mul_norm_current_config_le
   have _ := @Label.IsThirdPairInside.norm_Ad_gauge_le
+  -- The forms K + K₁, ψ, p + p₁ of eq:chain-entry, and the five numbers at one site.
+  have _ := @SecondEntryForms.IsOfSizeOn.of_near
+  have _ := @SecondEntryForms.isOfSizeOn_ofMove_of_isUnitBoundAt
+  have _ := @IsChainEntry.isFormOf_add
+  have _ := @IsChainEntry.isOfSizeOn
   -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
   have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
   have _ := @Label.exists_isCutSourceData_isSourceFrame_one

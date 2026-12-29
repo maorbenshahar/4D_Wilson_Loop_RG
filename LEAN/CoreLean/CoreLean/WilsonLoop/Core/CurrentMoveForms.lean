@@ -107,6 +107,38 @@ theorem isFormOf_ofMove [NeZero N] (a : ℂ) (hG : G.LieInput) {U W : Config N n
 variable {S : Scales} {e R : ℕ} {he : e ≤ S.mT} {F F' : SecondEntryForms N S.size}
   {D : DomainSeq S e he R} {U U' : Config N S.size} {X X' : Finset (Site S.size)} {β γ γ' : ℝ}
 
+/-- **The five numbers of the forms of a move at a site** `x` (Core, `eq:local-divergence-size`), in
+a unit `a_j`, from the bounds which `lem:two-moves` gives there: of the remainder, of the curl, and
+of its increments along the shortest paths from `x`. -/
+theorem isOfSizeOn_ofMove {hG : G.LieInput} {W : Config N S.size} {y : Form1 N S.size}
+    {x : Site S.size} {j : ℕ}
+    (h₁ : ∀ μ, (μ, x) ∈ innerBondsIn X → S.spacing j ^ 3 *
+      ‖current (S.spacing 0 : ℂ) hG (expMul (S.spacing 0 : ℂ) y W) μ x -
+        current (S.spacing 0 : ℂ) hG W μ x -
+        Ds2 (S.spacing 0 : ℂ) U (D1 (S.spacing 0 : ℂ) W y) μ x‖ ≤ γ)
+    (h₂ : S.spacing j ^ 2 * ‖fun i : Fin 4 × Fin 4 ↦ D1 (S.spacing 0 : ℂ) W y i.1 i.2 x‖ ≤ γ)
+    (h₃ : ∀ z, d1 x z ≤ S.L ^ j → ∀ δ, IsShortest x z δ →
+      S.spacing j ^ 2 * ‖fun i : Fin 4 × Fin 4 ↦ Ad (U.hol δ) (D1 (S.spacing 0 : ℂ) W y i.1 i.2 z) -
+        D1 (S.spacing 0 : ℂ) W y i.1 i.2 x‖ ≤ γ * ((d1 x z : ℝ) / S.L ^ j) ^ β) :
+    (ofMove (S.spacing 0 : ℂ) hG U W y).IsOfSizeOn U X {x} j β γ := by
+  have hγ : 0 ≤ γ := (by positivity : (0 : ℝ) ≤ _).trans h₂
+  refine ⟨fun z hz μ κ _ ↦ ?_, fun i z z' δ hz _ hδ _ hd _ ↦ ?_, fun z _ _ ↦ ?_,
+    HolderBoundOn.zero (by positivity), fun b hb hbx ↦ ?_⟩
+  · rw [mem_singleton.1 hz]
+    exact (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
+      D1 (S.spacing 0 : ℂ) W y i.1 i.2 x) (μ, κ)) (sq_nonneg _)).trans h₂
+  · obtain rfl := mem_singleton.1 hz
+    rw [div_mul_eq_mul_div, le_div_iff₀' (pow_pos (S.spacing_pos _) 2)]
+    refine (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
+      Ad (U.hol δ) (D1 (S.spacing 0 : ℂ) W y i.1 i.2 z') -
+        D1 (S.spacing 0 : ℂ) W y i.1 i.2 z) i) (sq_nonneg _)).trans ((h₃ z' hd δ hδ).trans_eq ?_)
+    push_cast
+    rfl
+  · simpa only [ofMove_ψ, Pi.zero_apply, norm_zero, mul_zero] using hγ
+  · obtain ⟨μ, z⟩ := b
+    obtain rfl : z = x := mem_singleton.1 hbx
+    exact h₁ μ hb
+
 /-- **The five numbers of `eq:local-divergence-size` on `X`, formed at each site with its unit**
 (Core `lem:argument-admissible`: "whose five numbers, formed at each site `x` with the unit `a(x)`,
 the Hölder quotients over the pairs of sites with the first site `x`, are at most `γ`"): at every
@@ -182,27 +214,12 @@ theorem isOfUnitSizeOn_ofMove (hGc : G.carrier ≤ G.complexified)
   have e0 : expMul (S.spacing 0 : ℂ) (0 : Form1 N S.size) W = W := by
     ext1 μ; ext1 x
     simp [expMul]
-  refine ⟨fun z hz μ κ _ ↦ ?_, fun i z z' γ hz _ hγ _ hd _ ↦ ?_, fun z _ _ ↦ ?_,
-    HolderBoundOn.zero (by positivity), fun b hb hbx ↦ ?_⟩
-  · rw [mem_singleton.1 hz]
-    refine (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
-      D1 (S.spacing 0 : ℂ) W y i.1 i.2 x) (μ, κ)) (sq_nonneg _)).trans (h₂.trans ?_)
-    linarith
-  · obtain rfl := mem_singleton.1 hz
-    rw [div_mul_eq_mul_div, le_div_iff₀' (pow_pos (S.spacing_pos _) 2)]
-    refine (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun i : Fin 4 × Fin 4 ↦
-      Ad ((V.extend 1).toConfig.hol γ) (D1 (S.spacing 0 : ℂ) W y i.1 i.2 z') -
-        D1 (S.spacing 0 : ℂ) W y i.1 i.2 z) i) (sq_nonneg _)).trans ((h₃ z' hd γ hγ).trans ?_)
-    rw [mul_right_comm]
-    push_cast
+  refine SecondEntryForms.isOfSizeOn_ofMove (fun μ hb ↦ ?_) (h₂.trans (by linarith))
+    fun z hz γ hγ ↦ (h₃ z hz γ hγ).trans ?_
+  · have h := h₁ μ hb
+    rwa [e0] at h
+  · rw [mul_right_comm]
     gcongr
-  · simp only [SecondEntryForms.ofMove_ψ, Pi.zero_apply, norm_zero, mul_zero]
-    positivity
-  · obtain ⟨μ, z⟩ := b
-    obtain rfl : z = x := mem_singleton.1 hbx
-    have h := h₁ μ hb
-    rw [e0] at h
-    exact h
 
 end LocalisedSetting
 
