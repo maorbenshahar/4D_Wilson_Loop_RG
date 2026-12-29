@@ -1042,6 +1042,14 @@ theorem chainAttachments : True := by
   have _ := @AdmissibleConstants.eventually_stage_errors
   have _ := @Label.AreSmallOld.scaledSecondSource_of_empty
   have _ := @Label.AreSmallOld.membership_moves_outside_of_configurations
+  -- Core lem:third-exists, `‖Ad_{k₂}^{±1}‖ ≤ 16` near the complement of `Y₁`.
+  have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip
+  -- its proof from the second configuration as a move of the reference field.
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn
+  -- the statement over a base for the chain, with eq:third-exists as printed.
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase.{0}
+  -- its smallness conditions from eq:move-smallness and eq:boundary-field-condition.
+  have _ := @Label.AreSmallOld.thirdExists_small
   trivial
 
 end CoreLean.WilsonLoop
