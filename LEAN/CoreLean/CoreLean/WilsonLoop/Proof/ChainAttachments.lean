@@ -1196,6 +1196,11 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_config_at_centre
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_boundary_average
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_restriction_of_rows
+  -- Core prop:third-configuration, holomorphy on the stage supports.
+  have _ := @Label.AreSmallOld.isAnalyticStageFrameValues_zero.{0}
+  have _ := @Label.AreSmallOld.IsStageFrameValues.analytic_of_small.{0}
+  have _ := @Label.AreSmallOld.IsAnalyticStageFrameValues.comp.{0, 0}
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt_of_frames
   trivial
 
 end CoreLean.WilsonLoop
