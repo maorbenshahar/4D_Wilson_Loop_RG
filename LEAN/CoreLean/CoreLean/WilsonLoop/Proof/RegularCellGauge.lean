@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
 
 /-!
-# The gauge and covariance used by the near part of the first family
+# The gauge used by the near part of the first family
 
 ## Main definitions
 
@@ -18,19 +18,16 @@ public import CoreLean.WilsonLoop.Proof.RegularHistoryCoefficient
 
 * `exists_eventually_isSmoothPair_cellCube` asks for the cell gauge of
   `lem:layer-gauges` and reads the current in that gauge.
-* `exists_eventually_stepFunctional_invariant` is the symmetry needed to pass
-  from the step identity to covariance of the sum of the first family.
 
 ## References
 
 Core `sec:regular-values`, “The gauge of the cell” and “The near part”,
-`thm:minimiser`(iv), `lem:layer-gauges`, `thm:small-field-step`, “The covariance”.
+`thm:minimiser`(iv), `lem:layer-gauges`.
 -/
 
 @[expose] public section
 
-open Filter
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean.WilsonLoop
 
@@ -143,23 +140,6 @@ theorem exists_eventually_isSmoothPair_cellCube (G : GaugeGroup N) [CompactSpace
     exact (hg S hs Pp d r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ)
       |>.isSmoothPair (p.isGField_backgroundConfig y) ht.1.le hβ
   -- Core “The gauge of the cell”, lem:layer-gauges at i or i+1.
-  sorry
-
-/-- **The covariance of the step functional** (Core `thm:small-field-step`,
-“The covariance”, `eq:step-density-identity`). Only the germ at zero is needed for
-the first family of each step of a history. -/
-theorem exists_eventually_stepFunctional_invariant (G : GaugeGroup N) [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∀ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good →
-        ∀ βd Br : ℝ, βd ≤ P₀.βb →
-          P.ForallWLConstructionsBelow T C eMc O Hc
-            (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
-            (fun w ↦ w.ForallRegularData K P₀ βd Br eMc fun S D _ _ ↦
-              ∀ j (hj : j < S.k), ∀ g : LatticeSymm (S.cubeSystem.cellNum (j + 1)),
-                (w.runFamily.runData S).c.stepFunctional D.coupling D.β j hj ∘
-                    g.fieldEquiv (GaugeGroup.LieSpace (w.runFamily.runData S).c.hG) =ᶠ[𝓝 0]
-                  (w.runFamily.runData S).c.stepFunctional D.coupling D.β j hj) := by
   sorry
 
 end CoreLean.WilsonLoop
