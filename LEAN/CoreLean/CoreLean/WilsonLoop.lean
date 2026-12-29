@@ -3100,6 +3100,7 @@ public import CoreLean.WilsonLoop.Core.SymbolForm
 public import CoreLean.WilsonLoop.Core.SymbolsAtOne
 public import CoreLean.WilsonLoop.Core.SymbolsAtOneBounds
 public import CoreLean.WilsonLoop.Core.SymmetryAboutSite
+public import CoreLean.WilsonLoop.Core.TaggedGroups
 public import CoreLean.WilsonLoop.Core.TailData
 public import CoreLean.WilsonLoop.Core.TailPotentials
 public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
