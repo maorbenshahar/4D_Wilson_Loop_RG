@@ -129,27 +129,24 @@ private theorem zero_component (W : Config N C.size) (p : Site C.size → Prop)
 
 variable {Pe : Type*} {A : TermArgument N C.size Pe}
 
-/-- At a real read use its configuration as the base field in `lem:base-smooth`.
-A zero move still needs the current bound. The second entry is tested only at
-interior bonds, as in `def:local-divergence-form`. -/
-theorem TermArgument.baseRead_of_current (hr : (A.pairOn X).IsReal G)
-    (he : (A.pairOn X).EqOnInterior ((A.pairOn X).basePair (C.spacing 0) hG 0))
+/-- Core `prop:lower-scale-chain`(a) at the pair `(U, J(U))` of a gauge field U on X: use U as the
+base field in `lem:base-smooth`. A zero move still needs the current bound. The argument and the
+pair are compared at the bonds of X, and their second entries at its interior bonds, as in
+`def:local-divergence-form`. -/
+theorem TermArgument.baseRead_of_eqOnInterior {U : Config N C.size}
+    (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier)
+    (he : (A.pairOn X).EqOnInterior (PairOn.ofCurrent (C.spacing 0) hG X U))
     (hpath : IsGeodesicallyConvexAt X (C.spacing i)) {β : ℝ}
     (hs : s ∈ Set.Ioc (0 : ℝ) (1 / 32)) (ht : (base_smooth hG).choose * (s + s + s) ≤ t)
     (hsm : IsSmoothPair G j β (C.spacing j / C.spacing i) s β'
-      (PairOn.ofCurrent (C.spacing 0) hG X (A.pairOn X).toConfig))
+      (PairOn.ofCurrent (C.spacing 0) hG X U))
     (hJ : ∀ e ∈ innerBondsIn X,
-      ‖current (C.spacing 0) hG (A.pairOn X).toConfig e.1 e.2‖ ≤ s / C.spacing i ^ 3) :
+      ‖current (C.spacing 0) hG U e.1 e.2‖ ≤ s / C.spacing i ^ 3) :
     Nonempty (A.BaseRead (C := C) hG X j i β t β') := by
   have ha := C.spacing_pos i
   have hs' : s ∈ Set.Ioc (0 : ℝ) 1 := ⟨hs.1, by linarith [hs.2]⟩
-  have hW : EqOnBondsIn X (A.pairOn X).toConfig A.config :=
-    PairOn.toConfig_ofConfig _ _
-  have hc := he.trans (by
-    rw [PairOn.basePair, PairOn.base_zero]
-    exact hW.eqOnInterior_ofCurrent (C.spacing 0) hG :
-      ((A.pairOn X).basePair (C.spacing 0) hG 0).EqOnInterior
-        (PairOn.ofCurrent (C.spacing 0) hG X A.config))
+  have hW : EqOnBondsIn X U A.config := fun b hb ↦ (congrFun he.1 ⟨b, hb⟩).symm
+  have hc := he.trans (hW.eqOnInterior_ofCurrent (C.spacing 0) hG)
   have hpos := hs.1
   refine ⟨{ Y := X
             contains := Finset.Subset.refl _
@@ -162,10 +159,10 @@ theorem TermArgument.baseRead_of_current (hr : (A.pairOn X).IsReal G)
             hd := hs'
             small := by linarith [hs.2]
             bound := ht
-            U := (A.pairOn X).toConfig
+            U := U
             B := 0
             F := 0
-            real_base := fun e _ ↦ hr.isGField_toConfig e.1 e.2
+            real_base := hU
             smooth := hsm
             move := ?_
             entry := ?_
@@ -175,7 +172,7 @@ theorem TermArgument.baseRead_of_current (hr : (A.pairOn X).IsReal G)
       fun _ _ ↦ G.lie_subset_lieC G.zero_mem_lie, fun _ _ ↦ by simpa using by positivity,
       ?_, fun e he ↦ ?_⟩
     · intro μ ν
-      have hz : Dfw (C.spacing 0 : ℂ) (A.pairOn X).toConfig μ ((0 : Form1 N C.size) ν) = 0 := by
+      have hz : Dfw (C.spacing 0 : ℂ) U μ ((0 : Form1 N C.size) ν) = 0 := by
         funext x
         simp [Dfw, Ad]
       rw [hz]
@@ -184,6 +181,21 @@ theorem TermArgument.baseRead_of_current (hr : (A.pairOn X).IsReal G)
       exact hJ e he
   · refine (SecondEntryForms.isFormOf_zero _ _ _ _).congr_interior fun e he ↦ ?_
     exact (sub_eq_zero.mpr (hc.2 e he)).symm
+
+/-- At a real read use its configuration as the base field in `lem:base-smooth`
+(`TermArgument.baseRead_of_eqOnInterior`). -/
+theorem TermArgument.baseRead_of_current (hr : (A.pairOn X).IsReal G)
+    (he : (A.pairOn X).EqOnInterior ((A.pairOn X).basePair (C.spacing 0) hG 0))
+    (hpath : IsGeodesicallyConvexAt X (C.spacing i)) {β : ℝ}
+    (hs : s ∈ Set.Ioc (0 : ℝ) (1 / 32)) (ht : (base_smooth hG).choose * (s + s + s) ≤ t)
+    (hsm : IsSmoothPair G j β (C.spacing j / C.spacing i) s β'
+      (PairOn.ofCurrent (C.spacing 0) hG X (A.pairOn X).toConfig))
+    (hJ : ∀ e ∈ innerBondsIn X,
+      ‖current (C.spacing 0) hG (A.pairOn X).toConfig e.1 e.2‖ ≤ s / C.spacing i ^ 3) :
+    Nonempty (A.BaseRead (C := C) hG X j i β t β') := by
+  rw [PairOn.basePair, PairOn.base_zero] at he
+  exact TermArgument.baseRead_of_eqOnInterior (fun e _ ↦ hr.isGField_toConfig e.1 e.2) he hpath
+    hs ht hsm hJ
 
 /-- The radius of Q_* in Core `def:lower-cells`, in the unit of the
 preceding layer. This unit suffices even across a change of layers. -/

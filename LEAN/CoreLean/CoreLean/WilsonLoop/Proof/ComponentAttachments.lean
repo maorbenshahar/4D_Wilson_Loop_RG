@@ -1046,6 +1046,10 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_pair
   -- lem:third-exists at a complex pair.
   have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_complexPair
+  -- prop:lower-scale-chain, case (a): the bases over regular fields and at the backgrounds.
+  have _ := @exists_baseRead_of_move_regularField.{0}
+  have _ := @IsConstructionPair.eqOnInterior_ofCurrent.{0}
+  have _ := @exists_eventually_baseRead_background
   trivial
 
 end CoreLean.WilsonLoop

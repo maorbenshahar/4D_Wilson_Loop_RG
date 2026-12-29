@@ -609,6 +609,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
+public import CoreLean.WilsonLoop.Proof.LowerScaleRegular
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestFamily
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestLayers
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestNumbers

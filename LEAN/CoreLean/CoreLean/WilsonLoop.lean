@@ -5019,6 +5019,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
+public import CoreLean.WilsonLoop.Proof.LowerScaleRegular
 public import CoreLean.WilsonLoop.Proof.LowerScaleRest
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestFamily
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestLayers
