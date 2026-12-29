@@ -153,7 +153,8 @@ local notation "Y" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "c₊" => hX.pairLabelConfig hL 𝔫 Z W A (m + 1)
 
 local notation "rows" => fun a ↦ hX.stageRows hL 𝔫 Z m (hX.pairLabelData hL 𝔫 Z W a m)
-local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Y V U Z.radius Z.bound
+local notation "Wₓ" => Label.componentSupport ℓ X
+local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Wₓ V U Z.radius Z.bound
 local notation "field₀" => DomainSeq.linkDifferenceForm D (GField.toConfig U)
   (H ((rows) A)) (H ((rows) (omitStage A m)))
 local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U)
@@ -172,9 +173,9 @@ theorem IsStageFramePair.relative_move_on_collar
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16)
     {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
     (hr₀ : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
     (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
@@ -228,9 +229,9 @@ theorem IsStageFramePair.relative_move_on_strips
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16)
     {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
     (hr₀ : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
     (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
@@ -259,9 +260,9 @@ theorem IsStageFramePair.exists_relative_move_on_strips
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16)
     {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Wₓ)
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
     (hr₀ : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
     (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))

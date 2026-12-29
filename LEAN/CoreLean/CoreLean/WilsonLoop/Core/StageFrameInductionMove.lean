@@ -64,7 +64,8 @@ local notation "B" => (rows) A
 local notation "Q" => (rows) (omitStage A m)
 local notation "U" => Z.field m
 local notation "V" => hX.realLabelData hL 𝔫 Z.data Z.coord m
-local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Y V U Z.radius Z.bound
+local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG
+  (ℓ.componentSupport X) V U Z.radius Z.bound
 
 /-- The row difference is supported at distance at least `d/2` from a site of either
 strip of `lem:stage-frame` (c), even if the support is empty. -/
@@ -112,9 +113,10 @@ theorem IsStageFramePair.relative_move
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16) {Kd : BackgroundFieldNumbers} (hb : Z.bound = Kd.B₆)
     {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus (ℓ.componentSupport X))
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG
+      (C.toTorus (ℓ.componentSupport X))
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
     (hr : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
     (hRM : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
@@ -213,9 +215,10 @@ theorem IsStageFramePair.exists_relative_move
     (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
     (hk : κ ≤ 1 / 16) {Kd : BackgroundFieldNumbers} (hb : Z.bound = Kd.B₆)
     {F F₀} {r₀ a₅ βb : ℝ}
-    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus Y)
+    (hc : IsInnerLandauChart 𝔫.cubeTest.hG a₅ (D).toSeqDom (C.toTorus (ℓ.componentSupport X))
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀)
-    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG (C.toTorus Y)
+    (hi : RetainedSupportedInnerBackgroundAt (S := (D).toSeqDom) 𝔫.cubeTest.hG
+      (C.toTorus (ℓ.componentSupport X))
       ((U).toConfig.cast (D).size_eq_N0) ((V).toLayer D) F F₀ r₀ Kd.δ₂ βb Kd.B₆ Kd.B₆')
     (hr : Z.radius < r₀) (ha : Kd.B₆ * Z.radius ≤ a₅)
     (hRM : C.L ≤ 27 * C.L ^ 𝔫.cubeTest.eMc)
