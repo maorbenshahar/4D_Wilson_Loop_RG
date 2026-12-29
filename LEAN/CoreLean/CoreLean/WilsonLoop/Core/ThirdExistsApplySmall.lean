@@ -92,7 +92,7 @@ theorem BoundaryProfile.unitNorm_le_of_mem_boundaryStrip
     (hx : x ∈ ℓ.boundaryStrip 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites Y₁)) :
     unitNorm U H (ℓ.toDomainSeq.spacingAt x) x ≤ r n := by
   obtain ⟨hxY, hx'⟩ := mem_inter.1 hx
-  have hb := h.2 x ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hxY)
+  have hb := h.2 x ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _ hxY) (subset_siteNbhd _ _ hxY)
     (siteNbhd_mono subset_rfl (by gcongr; norm_num) hx')
   have hn : 0 ≤ (h𝒳.chainNewSeq hL).layerProfile n r x :=
     mul_nonneg (by positivity) (hp.nonneg _)

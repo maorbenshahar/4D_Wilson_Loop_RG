@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
@@ -1294,6 +1295,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_second
   -- Core prop:boundary-fields, the first configuration and the second field at a pair of the moves.
   have _ := @MinimiserConstants.SuppliesSecondBoundary.of_isMovePair.{0, 0}
+  -- Core eq:boundary-field-condition for the first two fields, as prop:membership-moves uses it.
+  have _ := @Label.AreSmallOld.boundaryProfile_first
+  have _ := @Label.AreSmallOld.boundaryProfile_second
   trivial
 
 end CoreLean.WilsonLoop

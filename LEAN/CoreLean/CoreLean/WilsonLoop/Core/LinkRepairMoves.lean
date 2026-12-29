@@ -90,10 +90,11 @@ theorem BoundaryProfile.isSmallForm_collarBonds
     (hp : HasMoveProfile C n ν.rate r) (hv : 0 ≤ ν₁) (hc : ν₁ / 1368 * r n ≤ c) :
     C.toScales.IsSmallForm (𝔖.collarBonds n ((C.pi n ℓ.ord_le).unionSites Y)) c H :=
   .of_unitNorm_le (fun b _ ↦ C.spacing_monotone (Nat.zero_le _)) fun b hb ↦ by
-    obtain ⟨hbX, -, h₂⟩ := mem_filter.1 hb
+    obtain ⟨hbX, h₁, h₂⟩ := mem_filter.1 hb
     have hn := h𝒳.sc_le_of_Ω_subset hL (D := h𝒳.chainNewSeq hL) (fun _ ↦ subset_rfl) b.2
     refine (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans <|
-      (h.2 b.2 (mem_bondsIn.1 hbX).1 (siteNbhd_mono subset_rfl (by gcongr; norm_num) h₂)).trans <|
+      (h.2 b.2 (mem_bondsIn.1 hbX).1 (siteNbhd_mono subset_rfl (by gcongr; norm_num) h₁)
+        (siteNbhd_mono subset_rfl (by gcongr; norm_num) h₂)).trans <|
         (mul_le_mul_of_nonneg_left ?_ (by positivity)).trans hc
     exact (mul_le_of_le_one_left (hp.nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))).trans
       (hp.mono _ _ hn le_rfl)
