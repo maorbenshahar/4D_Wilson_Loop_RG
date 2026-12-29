@@ -540,6 +540,24 @@ theorem chainAttachments : True := by
   -- lem:through-conditions: the constants eq:through-constants of the bases of a formation satisfy
   -- the hypothesis of lem:chain-conditions at every level, and eq:through-relative.
   have _ := @AdmissibleConstants.eventually_throughConditions
+  -- Core eq:plain-current-interpolation, with the moment from eq:background-derivative.
+  have _ := @DomainSeq.dStarD_backgroundForm_sub_le
+  have _ := @ChainFar.plain_current_interpolation
+  -- The plain pair away from the treated region, Core lem:chain-far.
+  have _ := @Label.AreSmallOld.plain_excess_le
+  have _ := @Label.AreSmallOld.plain_pair
+  -- The actual link data in the recursion of lem:chain-far, without a cut.
+  have _ := @ChainFar.Previous.initial
+  have _ := @ChainFar.Previous.of_linkError
+  have _ := @Label.AreSmallOld.isStep_chain
+  -- Y₁° and the new layer bonds of lem:chain-far.
+  have _ := @Label.chainFarCut_of_empty
+  have _ := @Label.chainFarCut_enlarge_subset
+  have _ := @Label.AreSmallOld.chainFarCut_mem_domainSites
+  have _ := @Label.bondsWithin_chainFarCut
+  have _ := @Label.chainFarCutBonds_treated
+  have _ := @Label.chainFarCutBonds_outer_layer
+  have _ := @Label.chainFarCutBonds_separated
   trivial
 
 end CoreLean.WilsonLoop
