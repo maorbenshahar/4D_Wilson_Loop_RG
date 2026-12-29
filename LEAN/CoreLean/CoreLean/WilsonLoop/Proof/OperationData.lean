@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.ComponentNearData
 public import CoreLean.WilsonLoop.Core.RLabelFirstClassTest
 public import CoreLean.WilsonLoop.Core.StageChainEnds
 public import CoreLean.WilsonLoop.Core.StageChainImage
-public import CoreLean.WilsonLoop.Core.StageChainInterior
+public import CoreLean.WilsonLoop.Core.StageChainContinuity
 public import CoreLean.WilsonLoop.Core.StageChainLocalData
 public import CoreLean.WilsonLoop.Core.StageChainOpenPos
 public import CoreLean.WilsonLoop.Core.StageComponentIntegral
@@ -413,7 +413,7 @@ theorem exists_nonempty_interior_stageChainDomain_historyDensity [ConnectedSpace
   -- a point at which every stage holds with room is an interior point of the domain
   exact preimage_interior_subset_interior_preimage
     ((hXo.continuous_stageSlabEquiv_symm _ hℓ).comp (Continuous.prodMk_right _))
-    (hN.mem_interior_stageChainDomain hc hXo 𝔇.hL _
+    (hN.mem_interior_stageChainDomain hc (hop.two_mul_aStar_le_a₁v (n + 1) hn) hXo 𝔇.hL _
       (fun j _ ↦ (hR.ε_eq j).trans_ne (ENNReal.ofReal_pos.2
         (S.couplingThreshold_ref_pos PC.A₀_pos PC.p₀ j)).ne') ho)
 
@@ -503,7 +503,8 @@ theorem exists_measure_stageChainDomain_ne_zero_historyDensity [ConnectedSpace G
                                 (W, β)).1)} ≠ 0 := by
   obtain ⟨R₀, hR₀, hfin, h⟩ := S.exists_nonempty_interior_stageChainDomain_historyDensity 𝔇 β x hR
     hop hx hreg hn hnum i X hS hXo B hB hc hN hℓ
-  have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
+  have hs := 𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn
+    (historyCoeff β x n) i
   have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
     (historyCoeff β x n) i
   refine ⟨R₀, hR₀, hfin, fun ρ hρ _ hXf ↦ h.mono fun W hW V hV hT ↦ ?_⟩
@@ -631,7 +632,7 @@ theorem isOverSlab_componentIntegral_historyDensity {n : ℕ} (hn : n + 1 ≤ S.
     (hRm : MeasurableSet R) :
     (hN.componentIntegral hc B hXo hℓ 𝔇.hL x₀ c₀ hRm).IsOverSlab :=
   hN.isOverSlab_componentIntegral hc hXo hℓ 𝔇.hL x₀ c₀ hRm
-    (𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i)
+    (𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn (historyCoeff β x n) i)
     (𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
       (historyCoeff β x n) i) hB
     (Density.hasAveragedData_term_mulFactor_stepOpt
@@ -706,7 +707,8 @@ theorem exists_isConstruction_rOperationData_historyDensity [ConnectedSpace G.ca
     S.exists_haarBlock_isRestFiniteOn_historyDensity 𝔇 β x hx hn i X hS
   have hℓ := (Density.isSpaced_label_stepOpt (S.isSpaced_label_historyDensity 𝔇 β x n _) _
     i).isolatedRelics
-  have hs := 𝔇.stateLocal_freshForm _ hn (historyCoeff β x n) i
+  have hs := 𝔇.stateLocal_freshForm (S.stateLocal_historyForm 𝔇 β x n _) hn
+    (historyCoeff β x n) i
   have hcl := 𝔇.componentLocal_freshForm (S.componentLocal_historyForm 𝔇 β x n _) hn
     (historyCoeff β x n) i
   -- The parameters are cut off to the rests of the support of the integrand and to a set of rests

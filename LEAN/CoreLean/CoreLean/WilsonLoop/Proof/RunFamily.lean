@@ -78,7 +78,9 @@ variable {N : ℕ}
 /-- **The constants of densities with the bounds and the radii of the families of terms of `T`** at
 the reference couplings `ĝ_j` ([WL] `app:constants`, stage 4; Core `thm:collected-step`,
 `def:other-terms`): `E₀`, `ᾱ₀`, `ᾱ₁`, `B₀`, `E^c_j = E^c_0 ĝ_j^{κ₀ - 4}` and `ϱ_j = ĝ_j^{κ₀}`. -/
-@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ cθ ch collection op boxSmallness]
+@[simps E₀ ᾱ₀ ᾱ₁ B₀ Ec ϱ r minimiser eMc κs ε ϑ 𝔱 κ α₀ α₁ fR rotationRadius
+    boundaryFieldRadius collection op
+  boxSmallness]
 def DensityConstants.withTermBounds {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
     [CompactSpace G.carrier] (c : DensityConstants C G) (T : TermConstants) (ĝ : ℕ → ℝ) :
     DensityConstants C G :=
@@ -544,15 +546,16 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
   choose Mmin hop using fun b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc ↦
     exists_eventually_isOperationNumbers P.fortyNine_le_L P.isMinimalOrbit hbox b
   choose a₂ ha₂ Mtest htest using fun b ↦ exists_eventually_isTestedOperationNumbers b (htest b)
-  refine ⟨min a₁ (c / 2), lt_min ha₁ (half_pos hc₀), a₂, fun b ↦ max (Mmin b) (Mtest b), ha₂,
-    fun Q hQ ↦ ?_⟩
+  refine ⟨min a₁ (min (c / 2) (P.K.a₁v / 2)), lt_min ha₁ (lt_min (half_pos hc₀)
+    (half_pos P.K.a₁v_pos)), a₂, fun b ↦ max (Mmin b) (Mtest b), ha₂, fun Q hQ ↦ ?_⟩
   obtain ⟨ht, hreg⟩ := h Q hQ
-  refine ⟨ht.of_le (lt_min ha₁ (half_pos hc₀)) (min_le_left _ _),
+  refine ⟨ht.of_le (lt_min ha₁ (lt_min (half_pos hc₀) (half_pos P.K.a₁v_pos))) (min_le_left _ _),
     fun C hC hp hκ b aStar hM ha ha' ha₂' ↦ ?_⟩
   refine ((((eventually_isStepNumbers_runData hL hQ hC).and
     (hreg C hC (b.cutoffScale N ((L ^ C.m : ℕ) : ℝ)) aStar ha (ha'.trans (min_le_left _ _)))).and
       (hop b Q C hQ hC ((le_max_left _ _).trans hM) hp hc₀ hc
-        ((le_div_iff₀' two_pos).1 (ha'.trans (min_le_right _ _))))).and
+        ((le_div_iff₀' two_pos).1 (ha'.trans ((min_le_right _ _).trans (min_le_left _ _))))
+        ((le_div_iff₀' two_pos).1 (ha'.trans ((min_le_right _ _).trans (min_le_right _ _)))))).and
           (htest b C ((le_max_right _ _).trans hM) hp.le hκ Q.O ha ha₂')).eventually_forall ?_
   intro γ hγ h T R
   -- the constants of the densities, with the bounds of the families of terms
@@ -560,7 +563,8 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
     (DensityConstants.ofMinimiser (C := S.cubeSystem) P.isLogRadius G.lieInput_of_compactSpace
       P.K eMc
       ((Nat.add_le_add_right hC.eMc_le 2).trans C.eM₂_add_two_le)
-      hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection (R S).cθ (R S).ch
+      hQ.L_mul_R₂_add_one_mul_M₁_le (R S).κ (R S).collection (R S).fR
+      (R S).rotationRadius (R S).boundaryFieldRadius
       (fun j ↦ .witness (S.cubeSystem.freshWidth j) (S.cubeSystem.three_le_freshWidth j) ha)
       1).withTermBounds T S.ref
   have hc₀ S : (c₀ S).HasPreCouplingNumbers P.K eMc := ⟨rfl, rfl, rfl⟩
@@ -583,7 +587,7 @@ theorem PreCouplingConstants.eventually_exists_isWLRun {G : GaugeGroup N} [NeZer
         (h S).2 _ (𝔇.isRunData S) (hnum S) (hnumop S) rfl⟩
   exact ⟨𝔇, hwl,
     (ParameterConstants.RunFamily.HasTermBounds.of_runData fun _ ↦ rfl).withCoreNumbers _,
-    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, rfl, rfl⟩, hnumop S, rfl⟩⟩
+    fun S ↦ ⟨hnum S, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hnumop S, rfl⟩⟩
 
 end WilsonLoop
 

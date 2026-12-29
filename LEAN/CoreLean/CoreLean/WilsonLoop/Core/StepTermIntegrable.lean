@@ -249,6 +249,52 @@ theorem norm_stepTermIntegrand_le (Φ : GField G (C.cellNum n) → E)
 
 end Pointwise
 
+/-! ### The integrand of a new term at a real function -/
+
+section OfReal
+
+open scoped ComplexOrder
+
+variable (Ω : ℓ.newRegions hk) (R : Finset (C.s (n + 1) hk).Idx) (t' : ℝ≥0∞)
+  (Λ : Finset (C.r (n + 1) hk).Idx)
+
+/-- `p • 𝟏_s (c • Φ)` commutes with `ℝ → ℂ`. -/
+private theorem smul_indicator_smul_ofReal {α : Type*} (p : ℝ) (s : Set α) (c Φ : α → ℝ)
+    (x : α) : p • s.indicator (fun A ↦ c A • (Φ A : ℂ)) x =
+      ((p • s.indicator (fun A ↦ c A • Φ A) x : ℝ) : ℂ) := by
+  by_cases hx : x ∈ s <;> simp [hx, Complex.real_smul]
+
+/-- **The integrand of a new term commutes with `ℝ → ℂ`**: at the complex function `Φ` of a real
+function, it is the real integrand at `Φ` (the factors other than `Φ` are real, and the integral
+over the inner variable commutes with `Complex.ofReal`, `integral_ofReal`). -/
+theorem stepTermIntegrand_ofReal (Φ : GField G (C.cellNum n) → ℝ)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    T.stepTermIntegrand Ω R t' Λ (fun V ↦ (Φ V : ℂ)) w Vout Aout =
+      (T.stepTermIntegrand (E := ℝ) Ω R t' Λ Φ w Vout Aout : ℂ) := by
+  simp only [stepTermIntegrand]
+  split_ifs
+  · simp only [BoundaryChangeStep.regionInnerIntegral, fluctFactor, stepFluctFactor]
+    rw [smul_eq_mul, Complex.ofReal_mul, Complex.real_smul]
+    congr 1
+    refine Eq.trans (integral_congr_ae (.of_forall fun Ain ↦ ?_)) integral_ofReal
+    exact smul_indicator_smul_ofReal ..
+  · simp
+
+/-- **The integrand of a new term at a nonnegative complex function is nonnegative**
+(`stepTermIntegrand_nonneg`, through `stepTermIntegrand_ofReal`). -/
+theorem stepTermIntegrand_nonneg_of_complex {Φ : GField G (C.cellNum n) → ℂ} (hΦ : ∀ V, 0 ≤ Φ V)
+    (w : (ℓ.stepCoordinateSets T.hLR Ω).coarse → G.carrier) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω R Λ).outerBonds Λ → LieSpace H.cubeTest.hG) :
+    0 ≤ T.stepTermIntegrand Ω R t' Λ Φ w Vout Aout := by
+  have hre : Φ = fun V ↦ ((Φ V).re : ℂ) :=
+    funext fun V ↦ Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hΦ V)
+  rw [hre, stepTermIntegrand_ofReal]
+  exact Complex.zero_le_real.2
+    (stepTermIntegrand_nonneg (fun V ↦ (Complex.nonneg_iff.1 (hΦ V)).1) w Vout Aout)
+
+end OfReal
+
 /-! ### The integrand of a new term over the outer variable -/
 
 /-- **The integrand of a new term is integrable over the outer variable** (Core, implicit in the
@@ -479,14 +525,18 @@ variable {n : ℕ} {t : DensityTerm C G n} (f : t.ComponentForm)
 
 /-- **The lower integral over the fields of a term is the lower integral over the fields of the
 components of the lower integral over the Haar bonds** (Tonelli's theorem for the product
-`τ = τ_{V_n} × ∏_X τ_X` of `def:density`(iv)), for an a.e.-measurable function: the companion of
+`τ_{V_n} × ∏_X τ_X` of `def:density`(iv), with the densities of the components in the integrand), for an a.e.-measurable function: the companion of
 `integral_eq_integral_fibrePoint` for lower integrals. -/
 theorem lintegral_eq_lintegral_fibrePoint {F : t.Field → ℝ≥0∞} (hF : AEMeasurable F t.measure) :
     ∫⁻ x, F x ∂t.measure =
-      ∫⁻ φ, ∫⁻ Vj, F (f.fibrePoint φ Vj) ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
-  have hs := f.measurePreserving_split.symm
+      ∫⁻ φ, ∫⁻ Vj, (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * F (f.fibrePoint φ Vj)
+        ∂(Measure.pi fun _ ↦ haar G) ∂f.componentMeasure := by
+  have hs := f.measurePreserving_splitWeight.symm
+  have hm := f.measurable_splitWeight.coe_nnreal_ennreal
+  have hF' := (hs.aemeasurable_comp_iff f.split.symm.measurableEmbedding).2 hF
   rw [← hs.lintegral_comp_emb f.split.symm.measurableEmbedding]
-  exact lintegral_prod_symm _ ((hs.aemeasurable_comp_iff f.split.symm.measurableEmbedding).2 hF)
+  refine (lintegral_withDensity_eq_lintegral_mul₀' hm.aemeasurable hF').trans ?_
+  exact lintegral_prod_symm _ ((aemeasurable_withDensity_ennreal_iff f.measurable_splitWeight).1 hF')
 
 end DensityTerm.ComponentForm
 
@@ -544,7 +594,6 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
     ∑ Ω : t.label.newRegions hk, ∑ R ∈ (t.label.regionInnerCubes Ω).powerset, ∑ Λ,
         ∫⁻ y, ‖t.stepTermIntegrand c f T hT Ω R t' Λ y‖ₑ ∂(t.stepTermMeasure c f T Ω R Λ) ≤
       ∫⁻ x, ‖t.integrand x‖ₑ ∂t.measure := by
-  obtain ⟨M, hM⟩ := hΦb
   refine (sum_le_sum fun Ω _ ↦ sum_le_sum fun R _ ↦ sum_le_sum fun Λ _ ↦
     lintegral_enorm_stepTermIntegrand_le_lintegral_fibre).trans ?_
   refine ((sum_le_sum fun Ω _ ↦ (sum_le_sum fun R _ ↦ le_lintegral_finsetSum _ _).trans
@@ -552,9 +601,17 @@ theorem HasHistorySupport.sum_lintegral_enorm_stepTermIntegrand_le (hs : t.HasHi
   rw [f.lintegral_eq_lintegral_fibrePoint t.measurable_integrand.eNorm.aemeasurable]
   refine lintegral_mono_ae ?_
   filter_upwards [hΦu] with φ hφ
-  simp_rw [hs.integrand_fibrePoint f]
+  have he : ∀ Vj : t.haarBonds → G.carrier,
+      (f.totalWeight φ (GField.glue t.haarBonds Vj (f.rest φ)) : ℝ≥0∞) * ‖t.integrand
+          (f.fibrePoint φ Vj)‖ₑ =
+        ‖c.historyTests.labelTest t.label (GField.glue t.haarBonds Vj (f.rest φ)) •
+          f.fibreReducedIntegrand c φ (GField.glue t.haarBonds Vj (f.rest φ))‖ₑ := fun Vj ↦ by
+    rw [← hs.integrand_fibrePoint f, NNReal.smul_def, eNorm_smul,
+      Real.eNorm_eq_ofReal (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal]
+  simp_rw [he]
   exact (T.componentFibre hT f φ).sum_lintegral_enorm_stepTermIntegrand_le hB hN hΛ hϑ ht'
-    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable ⟨M, fun _ ↦ hM _⟩ hφ
+    (f.measurable_fibreReducedIntegrand_right c φ).stronglyMeasurable
+    (f.exists_norm_fibreReducedIntegrand_le hΦb φ) hφ
     (hreg.stepRegionRegular_componentFibre hs hf hT φ)
 
 end CoreTerm

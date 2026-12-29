@@ -81,7 +81,7 @@ theorem IsDensityTerm.exists_re_exponent_le (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
       (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-      (D.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ) :
+      (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ) :
     ∃ M, ∀ x ∈ t.history, t.testFunction c x ≠ 0 → (t.exponent c D x).re ≤ M := by
   choose margin hB using ht.boundary
   obtain ⟨M₁, hM₁⟩ := TermAction.exists_norm_eval_le (T := t.action) (D := D)
@@ -90,9 +90,9 @@ theorem IsDensityTerm.exists_re_exponent_le (ht : t.IsDensityTerm c D S)
     (fun j ↦ (hEc _ _ (Nat.succ_pos _) j.isLt).normLeOn)
     (fun j ↦ (ht.rTerm j).normLeOn.mono (fun _ hX ↦ (TermAction.mem_rDomains.1 hX).1)
       fun _ ↦ le_rfl)
-    (fun j ↦ (hB j).normLeOn)
+    (fun j ↦ (hB j).1.normLeOn)
   obtain ⟨M₂, hM₂⟩ := TermAction.exists_re_relicPart_le (T := t.action) (hG := c.hG)
-    (fun r hr ↦ (ht.relic r hr).bddAbove) (Complex.ofReal_im (C.spacing 0))
+    (fun r hr ↦ (ht.relic r hr).choose_spec.1.bddAbove) (Complex.ofReal_im (C.spacing 0))
   refine ⟨M₁ + M₂, fun x hx hχ ↦ ?_⟩
   have hb := ht.backgroundIn x hx hχ
   have hU := t.isGField_backgroundConfig x
@@ -108,7 +108,7 @@ theorem IsDensityTerm.exists_norm_expExponent_le (ht : t.IsDensityTerm c D S)
     (hE : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
       (D.E j hj).IsRegular G (S.regularPairs c j hj) c.E₀ c.κ)
     (hEc : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n →
-      (D.Ec j hj).IsRegularAlong G (S.families j hj) (S.derived j hj) (c.Ec j) c.κ) :
+      (D.Ec j hj).IsRegularAlong G (S.derivedOver j hj) (c.Ec j) c.κ) :
     ∃ M, ∀ x, ‖t.expExponent c D x‖ ≤ M :=
   let ⟨M, hM⟩ := ht.exists_re_exponent_le hE hEc
   let ⟨K, hK⟩ := ht.bddAbove_weight

@@ -85,8 +85,8 @@ theorem hasRemainingMarksIn_run : ∀ (n : ℕ) (h : n ≤ C.k),
 Core** (`def:treated-components`): a component of a term of `F_{n+1} T ϱ_n` is one of them iff it
 has (i)–(iii) and (v) (`Label.IsSmallOld`) and no component which the operation of an order
 `h ≤ j < n + 1` has left untreated or made a component of the second class
-(`CubeSystem.remainingCubes`, `Label.mem_components_remainingCubes_operationIndex`) lies in it.  The
-order `h` of the operation is at least those of the earlier operations, which for a tube is
+(`CubeSystem.remainingCubes`, `Label.mem_touchComponents_remainingCubes_operationIndex`) lies in it.
+The order `h` of the operation is at least those of the earlier operations, which for a tube is
 `ParameterConstants.TubeSetting.IsRunData.oldOrder_mono` and for the setting of the construction
 `RunData.IsConstructionSetting.oldOrder_mono`. -/
 theorem mem_oldComponents_run_iff (h : n + 1 ≤ C.k)
@@ -99,7 +99,7 @@ theorem mem_oldComponents_run_iff (h : n + 1 ≤ C.k)
       ((𝔇.fresh (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h b).term i).label.IsSmallOld
           (𝔇.op (n + 1)).toOperationParams X ∧
         ∀ j (hj : j ≤ C.k), (𝔇.op (n + 1)).oldOrder (n + 1) ≤ j → j < n + 1 →
-          ∀ Y ∈ components (C.remainingCubes .historyMark
+          ∀ Y ∈ touchComponents (C.remainingCubes .historyMark
               (𝔇.freshMarks (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h
                 (𝔇.runMarks f₀ a n (Nat.le_of_succ_le h)) b i) j hj),
             ¬(C.r j hj).unionSites Y ⊆ (C.pi (n + 1) h).unionSites X := by
@@ -146,7 +146,7 @@ theorem IsRunData.mem_oldComponents_historyDensity_iff (hR : S.IsRunData 𝔇)
       ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h b).term i).label.IsSmallOld
           (𝔇.op (n + 1)).toOperationParams X ∧
         ∀ j (hj : j ≤ S.k), (𝔇.op (n + 1)).oldOrder (n + 1) ≤ j → j < n + 1 →
-          ∀ Y ∈ components (S.cubeSystem.remainingCubes .historyMark
+          ∀ Y ∈ touchComponents (S.cubeSystem.remainingCubes .historyMark
               (𝔇.freshMarks (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
                 (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) b i) j hj),
             ¬(S.cubeSystem.r j hj).unionSites Y ⊆ (S.cubeSystem.pi (n + 1) h).unionSites X :=

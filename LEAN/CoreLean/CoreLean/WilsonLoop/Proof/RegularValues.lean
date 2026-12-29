@@ -79,9 +79,8 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
     (w : P.WLConstruction T) (K : DensityConstructionConstants) {hG : G.LieInput}
     (P₀ : DerivedConstants hG L) (βd Br : ℝ) (mc : ℕ) (E₁ : ℝ → ℝ) : Prop :=
   ∀ S : w.PC.TubeSetting, S.Admits → ∀ (Pp : PairSpaceParams N S.cubeSystem G)
-    (derived : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → PairSets N (S.cubeSystem.pi j hj))
-    (families : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → (X : Finset (S.cubeSystem.pi j hj).Idx) →
-      Set (PolydiscFamily (PairOn N ((S.cubeSystem.pi j hj).unionSites X))))
+    (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
+      PairSetsOver N (S.cubeSystem.pi j hj))
     (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
       Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
         (Fin m → Form1 N S.cubeSystem.size)))),
@@ -89,7 +88,7 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
     ∀ (β₁ βc : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ), S.tube.IsHistory S.K S.k x →
     ∀ D : DensityCouplings N S.cubeSystem,
       S.IsHistoryDensities (w.runFamily.runData S)
-        (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+        (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
         (S.cubeSystem.size / 2) β₁ βc x D →
       ∀ n (hn : n ≤ S.k) i, ∀ β' ∈ Set.Ioc 0 βd,
         ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i).HasRegularValues
@@ -106,11 +105,12 @@ def RegularFamily.HasLocalCellBound {C : CubeSystem} {n j : ℕ} {hj : j ≤ C.k
     ‖(β : ℂ) * ∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b),
       weightedAction ((C.cells j hj).hat z) U‖ ≤ R) ∧
   (j + 2 ≤ ℓ.cellLayer hj b → ∃ u : Site C.size → G.carrier,
-    (∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj b,
+    (∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
       ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X),
-        E X (((PairOn.ofCurrent a hG (ℓ.cellCube hj b) U).gauge fun x ↦ u x).interiorPart.restrict
+        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦
+            u x).interiorPart.restrict
           hX) z = E X (PairOn.ofCurrent a hG _ U) z) ∧
-    ‖E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofCurrent a hG (ℓ.cellCube hj b) U) u‖ ≤ R)
+    ‖E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U) u‖ ≤ R)
 
 /-- Both readings bound the local part of the cell sum (Core `eq:cell-smooth`). -/
 theorem RegularFamily.HasLocalCellBound.norm_localCellSum_le {C : CubeSystem} {n j : ℕ}
@@ -152,11 +152,11 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
           P.ForallWLConstructionsBelow T C eMc O Hc
             (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
             (fun w ↦ ∀ S : w.PC.TubeSetting, S.Admits →
-              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derived families relicFamilies,
+              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derivedOver relicFamilies,
               Pp.HasNumbers P₀ βd Br eMc →
               ∀ β₁ βc x, S.tube.IsHistory S.K S.k x → ∀ D : DensityCouplings N S.cubeSystem,
                 S.IsHistoryDensities (w.runFamily.runData S)
-                  (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+                  (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
                   (S.cubeSystem.size / 2) β₁ βc x D →
                 ∀ n (hn : n ≤ S.k) i, ∀ β' ∈ Set.Ioc 0 βd,
                   CoreTerm.HasLocalRegularValues
@@ -261,8 +261,8 @@ theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.ca
   have ht := regularTailBound_nonneg L K.terms.E₀_pos.le hκ
   refine ⟨fun β' ↦ regularTailBound L K.terms.E₀ K.κ + B β' + B β',
     fun β' ↦ add_nonneg (add_nonneg ht (hB β')) (hB β'), hlocal.mono ?_⟩
-  intro w hw hw' S hS Pp derived families relicFamilies hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
-  obtain ⟨hr, hl⟩ := hw' S hS Pp derived families relicFamilies hp β₁ βc x hx D hD n hn i β' hβ
+  intro w hw hw' S hS Pp derivedOver relicFamilies hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
+  obtain ⟨hr, hl⟩ := hw' S hS Pp derivedOver relicFamilies hp β₁ βc x hx D hD n hn i β' hβ
     y hy hχ
   have hs := (S.isSpaced_label_historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn i).separated
   have hβ' := hβ.2.trans (hp.βd_eq ▸ Pp.βd_lt_one.le)

@@ -114,12 +114,13 @@ theorem IsSmallOld.oldNbhd_subset_componentInterior_two {X : Finset (C.pi n ℓ.
     ℓ.oldNbhd X j k ⊆ ℓ.componentInterior X 2 :=
   hX.oldNbhd_subset_componentInterior hj hjn (by omega)
 
-/-- **The box `Λ_X` lies in `X^{∼-k}` for `k ≤ 6`** (Core, `def:chain-fields`: "which contains the
-boxes", and `prop:lumped-real`, "The local part", (5)). -/
+/-- **The box `Λ_X` lies in `X^{∼-k}` for `k ≤ 10`** (Core, `def:chain-fields`: "which contains the
+boxes", and `prop:lumped-real`, "The local part", (5), which uses `k ≤ 6`): `Λ_X ⊂ W_{n-1}`. -/
 theorem IsSmallOld.treatedBox_subset_componentInterior {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) {k : ℕ} (hk : k ≤ 6) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X k :=
-  hX.oldNbhd_subset_componentInterior hX.isActive.oldOrder_lt_baseOrder.le
-    (by have := hX.isActive.baseOrder_add_one_lt; omega) (by omega)
+    (hX : ℓ.IsSmallOld P X) {k : ℕ} (hk : k ≤ 10) : ℓ.treatedBox P X ⊆ ℓ.componentInterior X k := by
+  have h := hX.oldOrder_lt
+  exact hX.treatedBox_subset_oldNbhd.trans
+    (hX.oldNbhd_subset_componentInterior (by omega) (by omega) (by omega))
 
 /-- The box `Λ_X` lies in `X^{∼-2}` (`IsSmallOld.treatedBox_subset_componentInterior`). -/
 theorem IsSmallOld.treatedBox_subset_componentInterior_two {X : Finset (C.pi n ℓ.ord_le).Idx}

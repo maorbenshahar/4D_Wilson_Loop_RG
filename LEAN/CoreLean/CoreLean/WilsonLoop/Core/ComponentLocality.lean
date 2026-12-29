@@ -2,8 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CarriedFactor
 public import CoreLean.WilsonLoop.Core.OuterVariables
-public import CoreLean.WilsonLoop.Core.StepComponentForm
-
+public import CoreLean.WilsonLoop.Core.StepTermComponentForm
 /-!
 # The state of a term is local component by component
 
@@ -164,6 +163,12 @@ theorem stateLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G)
     (initialForm g i).StateLocal :=
   stateLocal_initialTerm (g 0)
 
+/-- **The densities of the components of the terms of `ϱ₀` are bounded**: there are no
+components, and the densities of `ofOrdZero` are `1`. -/
+theorem hasBoundedWeight_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
+    (initialForm g i).HasBoundedWeight :=
+  DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one fun _ _ _ ↦ le_rfl
+
 /-- **The states of the terms of `ϱ₀` are local component by component** for the component forms
 `initialForm` (`componentLocal_initialTerm`). -/
 theorem componentLocal_initialForm (g : ℕ → ℝ) (i : (initial (C := C) (G := G) g).Index) :
@@ -254,11 +259,12 @@ def stepOptComponentForm (a : ℝ) : ∀ (σ : Option (ϱ.StepData c hk))
   | some σ, i => (stepComponentForm σ i).mulIntegrand _ (CoreTerm.measurable_historyFactor _ a)
 
 /-- **The state of a term of `F T ϱ` is local on the fibres** (Core, `def:density`(iv),
-`lem:step-term`), for every optional step data. -/
+`lem:step-term`), for optional step data whose forms of the terms of `ϱ` are so. -/
 theorem stateLocal_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData c hk))
+    (h : ∀ τ ∈ σ, ∀ i, (τ.componentForm i).StateLocal)
     (i : ((ϱ.stepOpt σ).mulFactor a).Index) : (stepOptComponentForm a σ i).StateLocal :=
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).StateLocal)
-    (fun σ _ i ↦ (stateLocal_stepComponentForm σ i).mulIntegrand _
+    (fun τ hτ i ↦ (stateLocal_stepComponentForm τ i (h τ hτ)).mulIntegrand _
       (CoreTerm.measurable_historyFactor _ a)) i
 
 /-- **The state of a term of `F T ϱ` is local component by component** (Core, `def:density`(iv),
@@ -269,6 +275,14 @@ theorem componentLocal_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData 
   forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).ComponentLocal)
     (fun τ hτ i ↦ (componentLocal_stepComponentForm τ i (h τ hτ i.1)).mulIntegrand _
       (CoreTerm.measurable_historyFactor _ a)) i
+
+/-- **The densities of the components of a term of `F T ϱ` are bounded**: they are all `1`
+(`CoreTerm.stepTermComponentForm`). -/
+theorem hasBoundedWeight_stepOptComponentForm (a : ℝ) (σ : Option (ϱ.StepData c hk))
+    (i : ((ϱ.stepOpt σ).mulFactor a).Index) : (stepOptComponentForm a σ i).HasBoundedWeight :=
+  forall_stepOpt (p := fun σ i ↦ (stepOptComponentForm a σ i).HasBoundedWeight)
+    (fun _ _ _ ↦ DensityTerm.ComponentForm.hasBoundedWeight_of_weight_le_one
+      fun _ _ _ ↦ le_rfl) i
 
 end Density
 

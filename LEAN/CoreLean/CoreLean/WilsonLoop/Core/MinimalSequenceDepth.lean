@@ -34,6 +34,9 @@ and its closed form, which gives the bound `2 (27 + L) M_c a_{m-1}` of the remar
   remark after `def:minimal-sequence`).
 * `CoreLean.WilsonLoop.minimalDepth_le_twenty_mul`: `t_m ≤ 20 M_c a_m` for `M₁ ≤ M_c`, and
   `CoreLean.WilsonLoop.minimalDepth_le_four_mul`: `t_m ≤ 4 M_c a_m` if moreover `L ≥ 11`.
+* `CoreLean.WilsonLoop.minimalDepth_add_pow_le`: `t_m + a_m ≤ 2 L² M_c a_m`, the margin which a
+  step of the Core leaves between the boundary of its new domain and `Λ_{n+1}`
+  (`Label.distGE_step_Ω_sdiff_boundarySeq`).
 * `CoreLean.WilsonLoop.distGE_minimalDomain_succ`: the separation `27 M_c a_m` of `Ω_{m+1}(X)` from
   the complement of `Ω_m(X)`, for every `m`.
 
@@ -335,6 +338,66 @@ theorem distGE_minimalDomain_succ (m : ℕ) :
 @[simp]
 theorem minimalDomain_empty {m : ℕ} (hm : 1 ≤ m) : minimalDomain S eMc M₁ ∅ m = ∅ :=
   subset_empty.1 (minimalDomain_subset hm)
+
+/-- **The margin of a step**: for `M₁ ≤ M_c`, `t_m + a_m ≤ 2 L² M_c a_m`.  In a step of the Core
+the boundary of the new domain `Ω_{n+1}` lies at the distance `2 M R_{n+1} a_{n+1}` from
+`Λ_{n+1}`, and `M ≥ L² M_c` (`eq:block-size`): this is what makes the domain `Ω_{n+1}(𝖸)` of the
+localised sequence reach the boundary of `Ω_{n+1}` with the margin `a_{n+1}`
+(`Label.distGE_step_Ω_sdiff_boundarySeq`).  The condition `M₁ ≤ M_c` follows from the first
+condition `M_c ≥ L R₂ M₁` of `eq:layer-condition`, and is stronger than needed. -/
+theorem minimalDepth_add_pow_le (hM₁ : M₁ ≤ S.L ^ eMc) (m : ℕ) :
+    minimalDepth S eMc M₁ m + S.L ^ m ≤ 2 * S.L ^ (eMc + 2) * S.L ^ m := by
+  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) (M₁ := M₁) hM₁ m
+  have h3 := S.three_le_L
+  set u := S.L ^ eMc * S.L ^ m with hu
+  have hpu : S.L ^ m ≤ u := Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
+  have e1 : S.L ^ (eMc + m + 1) = S.L * u := by rw [hu]; ring
+  have e2 : S.L ^ (eMc + m) = u := by rw [hu]; ring
+  have e3 : 2 * S.L ^ (eMc + 2) * S.L ^ m = 2 * S.L * S.L * u := by rw [hu]; ring
+  rw [e1, e2] at h
+  rw [e3]
+  have hlt : 0 < S.L - 1 := by omega
+  refine Nat.le_of_mul_le_mul_left ?_ hlt
+  obtain ⟨l, hl⟩ : ∃ l, S.L = l + 3 := ⟨S.L - 3, by omega⟩
+  rw [hl, show l + 3 - 1 = l + 2 by omega] at h ⊢
+  rw [hl] at hpu
+  nlinarith [Nat.zero_le u, Nat.zero_le (l * u), Nat.zero_le (l * l * u)]
+
+/-- **The depth and one block are at most the side of a cube of `𝗋_m`**: with `M_c L² ≤ M = L^{eM}` and `27 < 8 L R`,
+`t_m + a_m ≤ M R a_m`. -/
+theorem minimalDepth_add_pow_le_mul {eM Rn : ℕ} (hM₁ : M₁ ≤ S.L ^ eMc) (heM : eMc + 2 ≤ eM) (m : ℕ) (hLR : 27 < 8 * S.L * Rn) :
+    minimalDepth S eMc M₁ m + S.L ^ m ≤ S.L ^ eM * Rn * S.L ^ m := by
+  have h := sub_one_mul_minimalDepth_le (S := S) (eMc := eMc) (M₁ := M₁) hM₁ m
+  have h3 := S.three_le_L
+  obtain ⟨u, hu⟩ : ∃ u, u = S.L ^ eMc * S.L ^ m := ⟨_, rfl⟩
+  have hpu : S.L ^ m ≤ u := hu ▸ Nat.le_mul_of_pos_left _ (pow_pos S.L_pos _)
+  have e1 : S.L ^ (eMc + m + 1) = S.L * u := by rw [hu]; ring
+  have e2 : S.L ^ (eMc + m) = u := by rw [hu]; ring
+  have e3 : S.L * S.L * Rn * u ≤ S.L ^ eM * Rn * S.L ^ m := by
+    have h4 : S.L ^ (eMc + 2) ≤ S.L ^ eM := Nat.pow_le_pow_right S.L_pos heM
+    calc S.L * S.L * Rn * u = S.L ^ (eMc + 2) * Rn * S.L ^ m := by rw [hu]; ring
+      _ ≤ _ := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h4)
+  refine le_trans ?_ e3
+  rw [e1, e2] at h
+  refine Nat.le_of_mul_le_mul_left (c := S.L - 1) ?_ (by omega)
+  -- `(L - 1)(t + a_m) ≤ (2 L + 26) u ≤ (L - 1) L² R u`
+  have h5 : (S.L - 1) * S.L ^ m ≤ (S.L - 1) * u := Nat.mul_le_mul_left _ hpu
+  have h6 : S.L + 27 + (S.L - 1) ≤ (S.L - 1) * (S.L * S.L * Rn) := by
+    have h7 : 4 ≤ S.L * Rn := by
+      have e : 8 * S.L * Rn = 8 * (S.L * Rn) := Nat.mul_assoc _ _ _
+      omega
+    have h8 : S.L * 4 ≤ S.L * S.L * Rn := by rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ h7
+    rcases Nat.lt_or_ge S.L 4 with hL | hL
+    · obtain hL' : S.L = 3 := by omega
+      rw [hL'] at hLR ⊢
+      omega
+    · calc S.L + 27 + (S.L - 1) ≤ 3 * (S.L * 4) := by omega
+        _ ≤ (S.L - 1) * (S.L * S.L * Rn) := Nat.mul_le_mul (by omega) h8
+  calc (S.L - 1) * (minimalDepth S eMc M₁ m + S.L ^ m) = (S.L - 1) * minimalDepth S eMc M₁ m + (S.L - 1) * S.L ^ m := Nat.mul_add _ _ _
+    _ ≤ (S.L * u + 27 * u) + (S.L - 1) * u := Nat.add_le_add h h5
+    _ = (S.L + 27 + (S.L - 1)) * u := by ring
+    _ ≤ ((S.L - 1) * (S.L * S.L * Rn)) * u := Nat.mul_le_mul_right _ h6
+    _ = _ := Nat.mul_assoc _ _ _
 
 end MinimalSequence
 

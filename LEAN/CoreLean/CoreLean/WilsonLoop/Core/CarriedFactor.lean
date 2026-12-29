@@ -154,10 +154,9 @@ theorem StepFactorHyp.norm_newStepIntegrandMul_le (h : t.StepFactorHyp c T)
       exact (integrand_newStepTerm t c f T hT Ω R t' Λ y).trans
         (ite_eq_left (h.measurable hT Ω R Λ))
     rw [e]
-    obtain ⟨M, hM⟩ := h.bounded
     exact StepIdentitySetting.norm_stepTermIntegrand_mul_le h.ϑ_le
-      (fun _ ↦ reducedIntegrand_nonneg ht _) (f.measurable_fibreReducedIntegrand_right c _)
-      ⟨M, fun _ ↦ hM _⟩ fun _ ↦ hWb _
+      (f.fibreReducedIntegrand_nonneg ht _) (f.measurable_fibreReducedIntegrand_right c _)
+      (f.exists_norm_fibreReducedIntegrand_le h.bounded _) fun _ ↦ hWb _
   · rw [norm_zero]
     exact mul_nonneg hB (norm_nonneg _)
 

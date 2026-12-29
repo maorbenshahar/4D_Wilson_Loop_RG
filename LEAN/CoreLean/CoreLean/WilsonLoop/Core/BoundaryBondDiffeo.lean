@@ -1,8 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
-public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
+public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.DiffeomorphOn
+public import CoreLean.WilsonLoop.GaugeGroup.HaarDensity
 
 /-!
 # The map of a bond is a diffeomorphism — `prop:boundary-change`(ii)
@@ -26,8 +26,10 @@ The product over the bonds is `exists_isDiffeomorphOn_boundaryChange`
 
 ## Main statements
 
-* `contDiffAt_boundaryShift`, `contDiffAt_boundaryBondMap`: `ψ` and `ψ_b` are `C^n` where
-  `|g| ‖X‖ + ‖H‖ < log 2`.
+* `contDiffAt_boundaryShift`, `contDiffAt_boundaryBondMap_of_lt_log_two`: `ψ` and `ψ_b` are `C^n`
+  where `|g| ‖X‖ + ‖H‖ < log 2` (upstream's `contDiffAt_boundaryBondMap`,
+  `Core/BoundaryBondDerivative.lean`, is the version for `g > 0`, `g ‖X‖ < 1/64` and
+  `‖H b‖ ≤ 1/64` at the bonds of `Sb`).
 * `norm_equivLieSub_comp_fderiv_boundaryBondMap_sub_le`: the derivative of `ψ_b` near the identity,
   in the operator norm of `↥(RetainedUnit.lieSub hG)`.
 * `mul_norm_val_boundaryBondMap_zero_le`: `g ‖ψ_b(0)‖ ≤ ‖H(b)‖`.
@@ -90,7 +92,7 @@ theorem contDiffAt_boundaryShift {n : WithTop ℕ∞} {w : LieSpace hG → ℝ} 
 
 /-- **`ψ_b` is `C^∞` on the ball** (Core, the proof of `prop:boundary-change`(ii)), where
 `|g| ‖X‖ + ‖H(b)‖ < log 2`. -/
-theorem contDiffAt_boundaryBondMap {n : ℕ∞} {g ϑ : ℝ} {Sb Tb : Set β}
+theorem contDiffAt_boundaryBondMap_of_lt_log_two {n : ℕ∞} {g ϑ : ℝ} {Sb Tb : Set β}
     {H : β → LieSpace hG} {b : β} {X : LieSpace hG}
     (h : |g| * ‖val X‖ + ‖val (H b)‖ < Real.log 2) :
     ContDiffAt ℝ n (boundaryBondMap g ϑ Sb Tb H b) X := by
@@ -200,7 +202,7 @@ theorem isDiffeomorphOn_boundaryBondMap {M : ℝ} (hM : ∀ t, |deriv boundaryCu
   -- The map of the bond in the operator norm.
   set φ : RetainedUnit.lieSub hG → RetainedUnit.lieSub hG := e ∘ ψ ∘ e.symm with hφ
   have hψc : ContDiffOn ℝ ∞ ψ D := fun X hX ↦
-    (contDiffAt_boundaryBondMap (n := ⊤) (hlog X hX)).contDiffWithinAt
+    (contDiffAt_boundaryBondMap_of_lt_log_two (n := ⊤) (hlog X hX)).contDiffWithinAt
   have hφc : ContDiffOn ℝ ∞ φ (ball 0 ((1 / 64) / g)) :=
     e.contDiff.comp_contDiffOn
       (hψc.comp e.symm.contDiff.contDiffOn fun y hy ↦ (hball y).1 hy)

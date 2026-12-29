@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ComplexData
+public import CoreLean.WilsonLoop.Core.ComplexValuedData
 public import CoreLean.WilsonLoop.Core.StageChangeOfVariables
 public import CoreLean.WilsonLoop.Core.TorusMovedField
 public import CoreLean.WilsonLoop.Core.UnitAverageLocality
