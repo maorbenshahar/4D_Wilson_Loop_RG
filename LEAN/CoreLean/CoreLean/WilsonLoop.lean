@@ -470,9 +470,12 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainFarAverage
 public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
+public import CoreLean.WilsonLoop.Core.ChainFarCutoff
 public import CoreLean.WilsonLoop.Core.ChainFarData
+public import CoreLean.WilsonLoop.Core.ChainFarFrame
 public import CoreLean.WilsonLoop.Core.ChainFarLink
 public import CoreLean.WilsonLoop.Core.ChainFarMoment
+public import CoreLean.WilsonLoop.Core.ChainFarProduct
 public import CoreLean.WilsonLoop.Core.ChainFarRecursion
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters

@@ -844,6 +844,12 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.chainFarConfiguration
   have _ := @DomainSeq.IsSupportBackgroundBase.exists_analyticAt_linkDifferenceForm
   have _ := @DomainSeq.IsSupportBackgroundBase.linkDifferenceForm_real
+  -- The frame of the plain chain (eq:chain-far, eq:chain-far-bound).
+  have _ := @ChainFar.frame
+  have _ := @ChainFar.frame_bound
+  have _ := @ChainFar.cutoff_holder
+  have _ := @ChainFar.cutoff_zero
+  have _ := @ChainFar.unitHolder_le_of_decay
   -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
   -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
   have _ := @DomainSeq.argumentConfig_gauge_right
