@@ -309,13 +309,20 @@ variable {T : TermAction N C P} {ℓ : Label C n} {Pp : PairSpaceParams N C G}
   {𝒜 : TermIndex C → Set (TermArgument N C.size P)} {Δ : (C.pi n ℓ.ord_le).Idx}
   {α₀ α₁ cδ : ℝ}
 
-/-- **The pairs of Core `prop:lower-scale-chain` give a lower-scale reading.**
+/-- **The pairs of Core `prop:lower-scale-chain` give a lower-scale reading**, if the pairs of the
+arguments of the second-family terms lie in the sets of the second family. For an argument which is
+a move of a real root this is `exists_ofCurrent_move_mem_derived`; for all the pairs of the
+constructions it is `DensitySpaces.ContainsLowerPairs` (`lowerScaleReading`).
 At i = j + 1 use √N ρ₀,ⱼ ≤ 1/(2L²) in (E1). At i ≤ j the required bound is
 only 1/2. At i ≥ j + 2 use the small constants in the unit aᵢ. -/
-theorem lowerScaleReading [CompactSpace G.carrier] (hsimple : G.IsSimple)
+theorem lowerScaleReading_of_mem [CompactSpace G.carrier] (hsimple : G.IsSimple)
     {D : DensityCouplings N C} {c : DensityConstants C G} (hD : D.IsRegularUpTo c S n)
     (H : T.LowerScalePairs ℓ hG 𝒜 Δ Pp S R 𝓚 α₀ α₁ t β' cδ) (a : ℂ)
-    (hφ : ℓ.AreCutoffs T.cutoff) (hP : S.ContainsLowerPairs ℓ Pp R 𝓚)
+    (hφ : ℓ.AreCutoffs T.cutoff)
+    (hmem : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n →
+      ∀ z ∈ (C.cells j hj).pointsIn ((C.pi n ℓ.ord_le).sites Δ),
+        (C.cells j hj).centre z ∈ ℓ.innerΛ j hj → ∀ X ∈ ℓ.baseDomains hj z,
+          ∀ A ∈ 𝒜 (.second j hj z X), A.pairOn _ ∈ S.derived j hj X)
     (hβ' : β' ∈ Set.Ioc (0 : ℝ) Pp.βd) (hcδ : cδ ≤ 1)
     (ht : t ∈ Set.Icc (0 : ℝ) (1 / 512))
     (h₀ : ∀ j, 1 ≤ j → j < n → Real.sqrt N * R.ρ₀ j ≤ 1 / 2 * (C.L : ℝ)⁻¹ ^ 2)
@@ -349,9 +356,7 @@ theorem lowerScaleReading [CompactSpace G.carrier] (hsimple : G.IsSimple)
     exact hasSmallPlaquettesAt_of_mem_layerPairSpace (hφ j hj hj₁ hjn.le)
       (fun _ hx μ ν _ ↦ Label.plaqCorners_subset_lowerCellCube (mem_pointsIn.1 hz) hx μ ν)
       h (hhalf j hj₁ hjn)
-  · intro j hj hj₁ hjn z hz hzΛ X hX A hA
-    obtain ⟨hdX, -, hΛ⟩ := mem_filter.1 hX
-    exact hP j hj hj₁ hjn X hdX hΛ (H.second j hj hj₁ hjn z hz hzΛ X hX A hA)
+  · exact hmem
   · intro j hj hj₁ hjn i hi z hz A hA
     have h := H.coupling j hj hj₁ hjn i hi z hz A hA
     split_ifs at h with hji
@@ -363,6 +368,25 @@ theorem lowerScaleReading [CompactSpace G.carrier] (hsimple : G.IsSimple)
     rcases le_or_gt i j with hij | hij
     · simpa [Nat.sub_eq_zero_of_le hij] using hhalf j hj₁ hjn
     · simpa [show i - j = 1 by omega] using h₀ j hj₁ hjn
+
+/-- **The pairs of Core `prop:lower-scale-chain` give a lower-scale reading**, if the sets of the
+second family contain the pairs of the constructions on the interior domains
+(`cor:sets-second-family`). -/
+theorem lowerScaleReading [CompactSpace G.carrier] (hsimple : G.IsSimple)
+    {D : DensityCouplings N C} {c : DensityConstants C G} (hD : D.IsRegularUpTo c S n)
+    (H : T.LowerScalePairs ℓ hG 𝒜 Δ Pp S R 𝓚 α₀ α₁ t β' cδ) (a : ℂ)
+    (hφ : ℓ.AreCutoffs T.cutoff) (hP : S.ContainsLowerPairs ℓ Pp R 𝓚)
+    (hβ' : β' ∈ Set.Ioc (0 : ℝ) Pp.βd) (hcδ : cδ ≤ 1)
+    (ht : t ∈ Set.Icc (0 : ℝ) (1 / 512))
+    (h₀ : ∀ j, 1 ≤ j → j < n → Real.sqrt N * R.ρ₀ j ≤ 1 / 2 * (C.L : ℝ)⁻¹ ^ 2)
+    (h₁ : ∀ i ≤ n, 3 ≤ i → R.ρ₁ i ≤ 1 / 512) :
+    T.LowerScaleReading D ℓ G a hG 𝒜 Δ
+      (fun k hk X ↦ pairSpace Pp k ((C.pi k hk).unionSites X) α₀ α₁ α₀)
+      S.derived Pp.βd t β' c.κ cδ c.Ec (fun j ↦ finerWeight N C.L R.CJ (R.ρ₂ j)) := by
+  refine H.lowerScaleReading_of_mem hsimple hD a hφ (fun j hj hj₁ hjn z hz hzΛ X hX A hA ↦ ?_)
+    hβ' hcδ ht h₀ h₁
+  obtain ⟨hdX, -, hΛ⟩ := mem_filter.1 hX
+  exact hP j hj hj₁ hjn X hdX hΛ (H.second j hj hj₁ hjn z hz hzΛ X hX A hA)
 
 /-- The constant identity configuration satisfies the hypotheses of
 `lem:base-smooth` on the whole torus for every positive t_*. -/

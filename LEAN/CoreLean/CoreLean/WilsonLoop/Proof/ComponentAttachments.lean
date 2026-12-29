@@ -1091,6 +1091,10 @@ theorem componentAttachments : True := by
   have _ := @exists_isTrivialCoordinateFamily
   have _ := @exists_mixedSecondFineFamilies_iff.{0}
   have _ := @exists_lowerScalePairs_identity.{0}
+  -- lem:minimiser-moves, prop:lower-scale-chain: the moves of the real roots in the classes of a
+  -- frame, and the lower-scale reading for arguments in these classes.
+  have _ := @exists_ofCurrent_move_mem_derived
+  have _ := @TermAction.LowerScalePairs.lowerScaleReading_of_mem.{0}
   trivial
 
 end CoreLean.WilsonLoop

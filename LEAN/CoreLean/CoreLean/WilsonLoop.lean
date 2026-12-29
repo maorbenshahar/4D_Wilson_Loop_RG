@@ -2209,6 +2209,7 @@ public import CoreLean.WilsonLoop.Core.MovedPath
 public import CoreLean.WilsonLoop.Core.MovedPlaquetteTerm
 public import CoreLean.WilsonLoop.Core.MovedRebase
 public import CoreLean.WilsonLoop.Core.MovedRebaseMin
+public import CoreLean.WilsonLoop.Core.MovedRootMembership
 public import CoreLean.WilsonLoop.Core.MovedTransport
 public import CoreLean.WilsonLoop.Core.MovesCoordinates
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
