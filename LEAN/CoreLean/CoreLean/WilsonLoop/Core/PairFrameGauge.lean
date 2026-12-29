@@ -121,7 +121,7 @@ theorem DomainSeq.IsCubeFieldDefined.update_gauge [NeZero N]
 @[simp]
 theorem DomainSeq.isCubeFieldDefined_withGauge [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
     {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
-    {hn : n ≤ C.k} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
+    {hn : n ≤ C.k} {κ : ℝ} {ΩD} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD}
     {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
     {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} :
     D.IsCubeFieldDefined E A₀ s (F.withGauge k) B ↔ D.IsCubeFieldDefined E A₀ s F B :=
