@@ -488,6 +488,30 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
+  -- prop:third-configuration (iv) and the surface estimate in (i).
+  have _ := @Label.IsThirdPairInside.isThirdPairNear_surfaceFields
+  have _ := @Label.IsThirdPairInside.field_gauge_le
+  have _ := @Label.AreSmallOld.gauge_expMul_thirdInner_on_strip
+  have _ := @Label.AreSmallOld.thirdInner_surface_le
+  -- The exceptional bonds in (ii), including crossings and the mixed stage case.
+  have _ := @IsThirdRowFactor.box_datum
+  have _ := @IsThirdRowFactor.crossing
+  have _ := @IsThirdRowComparison.of_second_trivial
+  have _ := @IsThirdRowComparison.exists_surface
+  have _ := @IsThirdRowComparison.exists_stage_average
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.stage_end
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.stage_field
+  have _ := @IsThirdRowComparison.of_stage
+  have _ := @IsThirdRowComparison.one
+  -- Part (iii), eq:third-smallness and eq:third-configuration with components.
+  have _ := @Label.AreSmallOld.secondGauge_source_le
+  have _ := @Label.AreSmallOld.secondGauge_third
+  have _ := @Label.AreSmallOld.thirdError_centres
+  have _ := @Label.AreSmallOld.exists_third_threshold
+  have _ := @Label.AreSmallOld.third_link_small
+  have _ := @Label.AreSmallOld.thirdData_of_comparisons
+  have _ := @Label.AreSmallOld.thirdData_transform
+  have _ := @Label.AreSmallOld.third_configuration
   trivial
 
 end CoreLean.WilsonLoop
