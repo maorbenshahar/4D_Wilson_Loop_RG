@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
@@ -1288,6 +1289,8 @@ theorem chainAttachments : True := by
   -- Core prop:boundary-fields, the first field at the pairs of the constructions.
   have _ := @IsLayerPairRep.isBoxArgument
   have _ := @MinimiserConstants.SuppliesFirstBoundary.of_explicitConditions.{0}
+  -- Core lem:first-frame-admissible (iii), at the first configuration.
+  have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_second
   trivial
 
 end CoreLean.WilsonLoop

@@ -21,6 +21,8 @@ one setting, or on two of which one is finer.
   by the modulus at the second one.
 * `LocalisedSetting.unit_product_le`: the fact (d), the numbers of the field `𝒜` of a link with
   `e^{ia₀𝒜} = e^{ia₀c₁}e^{ia₀c₂}e^{ia₀c₃}`.
+* `LocalisedSetting.IsFormBoundAt.unitHolder_le_of_sc_eq`: `[c]_β(x)` from the third condition of
+  `eq:base`, at the sites where the spacing is the unit.
 * `LocalisedSetting.IsCollarFlow.unitNorm_add_unitHolder_le_of_sc_eq`: `eq:link-field-holder` for
   the first link, `N(𝔶; x) + [𝔶]_β(x) ≤ 2C_fl m` at the sites where the spacing is the unit.
 * `LocalisedSetting.linkSource_le`: the bound of `S(x)` by a majorant of its terms.
@@ -214,6 +216,19 @@ theorem unit_product_le {A c₁ c₂ c₃ : Form1 N S.size} {m₁ m₂ m₃ : �
   obtain ⟨r₁, r₂⟩ := H'.unitNorm_le_and_unitHolder_le (𝔖 := 𝔖) (by positivity) rfl
   exact (add_le_add r₁ r₂).trans (by linarith)
 
+/-- **The modulus of the first differences in the unit** (Core, the proof of `prop:chain-excess`):
+at a site `x` where the spacing of the localised sequence is the unit, the second part of
+`IsFormBoundAt`, whose exponent `(1 + β_d)/2` is at least `β`, bounds `[c]_β(x)`. -/
+theorem IsFormBoundAt.unitHolder_le_of_sc_eq {βd : ℝ} {U : Config N S.size} {c : Form1 N S.size}
+    {x : Site S.size} {τ : ℝ} (h : 𝔖.IsFormBoundAt βd U c x x τ) (hβ₀ : 0 ≤ β)
+    (hβ : β ≤ (1 + βd) / 2) (hsc : 𝔖.D'.toDomSeq.sc x = 𝔖.D.toDomSeq.sc x) :
+    𝔖.unitHolder β U c x ≤ τ := by
+  have h₀ := (unitNorm_nonneg (𝔖.D.spacingAt_pos x).le).trans h.1
+  refine (unitHolder_le_iff h₀).2 fun z hz γ _ hd hγ ↦ ?_
+  have h := h.2 z hz γ hγ (hsc ▸ hd)
+  rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc, ← sq] at h
+  exact h.trans (mul_le_mul_of_nonneg_left (Scales.div_L_pow_rpow_le le_rfl hβ₀ hβ hd) h₀)
+
 section Flow
 
 variable [NeZero N] [NeZero R'] {hG : G.LieInput} {ν : FlowNumbers} {Cfl cg : ℝ}
@@ -231,16 +246,8 @@ in the unit.  So `N(𝔶; x) + [𝔶]_β(x) ≤ 2C_fl m`, if `n_𝒜(x) + e_E(x)
       𝔖.dataNorm ν.rate I.exponent x ≤ m) :
     unitNorm (V.extend 1).toConfig y (𝔖.D.spacingAt x) x +
       𝔖.unitHolder β (V.extend 1).toConfig y x ≤ 2 * Cfl * m := by
-  obtain ⟨h₁, h₂⟩ := h.isFormBoundAt x hx
-  have hm' := mul_le_mul_of_nonneg_left hm hCfl
-  have h₀ := (unitNorm_nonneg (𝔖.D.spacingAt_pos x).le).trans h₁
-  have h₃ : 𝔖.unitHolder β (V.extend 1).toConfig y x ≤ Cfl * m :=
-    (unitHolder_le_iff (h₀.trans hm')).2 fun z hz γ _ hd hγ ↦ by
-      have h := h₂ z hz γ hγ (hsc ▸ hd)
-      rw [DomainSeq.spacingAt, DomainSeq.spacingAt, hsc, ← sq] at h
-      exact h.trans (mul_le_mul hm' (Scales.div_L_pow_rpow_le le_rfl hβ₀ hβ hd) (by positivity)
-        (h₀.trans hm'))
-  linarith
+  have h := (h.isFormBoundAt x hx).mono (mul_le_mul_of_nonneg_left hm hCfl)
+  linarith only [h.1, h.unitHolder_le_of_sc_eq hβ₀ hβ hsc]
 
 omit [NeZero N] in
 /-- **The sum of the sources of a link by a majorant** (Core, the proof of `prop:chain-excess`, the
