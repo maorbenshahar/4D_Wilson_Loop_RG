@@ -16,6 +16,7 @@ moved minimiser on a support.
 ## Main definitions
 
 * `CoreLean.RetainedVariational.HasRowDecay`: the bound for all rows of a complex polydisc.
+* `HasRowDifferenceDecay`: the estimate between two arbitrary rows of the polydisc.
 
 ## Main statements
 
@@ -60,6 +61,55 @@ theorem HasRowDecay.mono {U : Config N (SequenceAverages.N0 S)} {δ C r r' : ℝ
     (hr : r' ≤ r) : HasRowDecay G U δ C r' φ :=
   fun B hB ↦ h B ⟨hB.1, hB.2.trans hr⟩
 
+variable (G) in
+/-- The segment estimate of Core `thm:background-field`(iv), `lem:stage-frame` (c).
+Only the difference of the two sets of rows enters the moment. -/
+def HasRowDifferenceDecay (U : Config N (SequenceAverages.N0 S)) (δ C r : ℝ)
+    (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)) : Prop :=
+  ∀ B ∈ rowPolydiscC G (LBond S) r, ∀ P ∈ rowPolydiscC G (LBond S) r, ∀ x,
+    siteFieldSize U (φ B - φ P) x ≤
+      C * retainedComparisonMoment S δ Finset.univ (B - P) (blockPoint x)
+
+namespace HasRowDifferenceDecay
+
+variable {U : Config N (SequenceAverages.N0 S)} {δ C r r' : ℝ}
+  {φ : (LBond S → Matrix (Fin N) (Fin N) ℂ) → Form1 N (SequenceAverages.N0 S)}
+
+/-- Restrict the two endpoints to a smaller polydisc. -/
+theorem mono (h : HasRowDifferenceDecay G U δ C r φ) (hr : r' ≤ r) :
+    HasRowDifferenceDecay G U δ C r' φ :=
+  fun B hB P hP ↦ h B (rowPolydiscC_mono hr hB) P (rowPolydiscC_mono hr hP)
+
+/-- Take the unmoved endpoint in the segment estimate of `prop:comparison`(ii). -/
+theorem hasRowDecay (h : HasRowDifferenceDecay G U δ C r φ)
+    (h₀ : 0 ≤ r → φ 0 = 0) : HasRowDecay G U δ C r φ := by
+  intro B hB x
+  have hr := (norm_nonneg B).trans hB.2
+  simpa only [h₀ hr, sub_zero] using h B hB 0 (zero_mem_rowPolydiscC hr) x
+
+end HasRowDifferenceDecay
+
+/-- Integrate on the inner domain and include the explicit exterior rows, as in
+Core `lem:support-moved-minimiser` and `lem:stage-frame` (c). The estimate holds at every
+fine site, including the boundary of the support. -/
+theorem RetainedSupportedInnerBackgroundAt.hasRowDifferenceDecay_movedForm [NeZero N]
+    {hG : G.LieInput}
+    {Ω : Set (Tor (ellT S.L S.mT))}
+    {U : Config N (SequenceAverages.N0 S)} {V₀ : LBond S → Matˣ} {D F₀} {r δ βb B₆ B₆' : ℝ}
+    (h : RetainedSupportedInnerBackgroundAt hG Ω U V₀ D F₀ r δ βb B₆ B₆') (hU : IsGField G U)
+    (hδ : 0 < δ) (hB₆ : 0 ≤ B₆) (hRM : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hr1 : S.toContSeq.r1 (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
+    (W : Set (Site (SequenceAverages.N0 S))) (hΩ : S.IsWide Ω) :
+    HasRowDifferenceDecay G U δ (2 * (B₆ + 48 * Real.exp (4 * δ))) r
+      (retainedSupportMovedForm hG W Ω hΩ U V₀ D F₀) := by
+  intro B hB P hP x
+  have key := retained_support_moved_segment hG W Ω hΩ U hU V₀ D F₀ hδ hB₆ hRM hr1 h P B
+    hP.1 hB.1 hP.2 hB.2 Finset.univ (fun c hc ↦ absurd (Finset.mem_univ c) hc)
+    (blockPoint x) x rfl
+  simp only [blockPoint_coe, SmallFieldBlocks.sc_bc] at key
+  rw [siteFieldSize, two_mul, add_mul]
+  exact add_le_add key.1 key.2.1
+
 /-- **The moved form on a support decays away from the rows** (Core, `lem:support-moved-minimiser`,
 `prop:comparison`(ii) for the moves from `0` to `B`): the inner part by the decay of the derivative
 of the inner background field, the exterior part directly.  This is upstream's comparison of two
@@ -72,14 +122,7 @@ theorem RetainedSupportedInnerBackgroundAt.hasRowDecay_movedForm [NeZero N] {hG 
     (hr1 : S.toContSeq.r1 (1 / 2) δ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (h₀ : retainedSupportMovedForm hG W Ω hΩ U V₀ D F₀ 0 = 0) :
     HasRowDecay G U δ (2 * (B₆ + 48 * Real.exp (4 * δ))) r
-      (retainedSupportMovedForm hG W Ω hΩ U V₀ D F₀) := by
-  intro B hB x
-  have hr : (0 : ℝ) ≤ r := (norm_nonneg B).trans hB.2
-  have key := retained_support_moved_segment hG W Ω hΩ U hU V₀ D F₀ hδ hB₆ hRM hr1 h 0 B
-    (fun _ ↦ (G.lieCSubmodule hG).zero_mem) hB.1 (by simpa using hr) hB.2 Finset.univ
-    (fun c hc ↦ absurd (Finset.mem_univ c) hc) (blockPoint x) x rfl
-  simp only [h₀, sub_zero, blockPoint_coe, SmallFieldBlocks.sc_bc] at key
-  rw [siteFieldSize]
-  linarith [key.1, key.2.1]
+      (retainedSupportMovedForm hG W Ω hΩ U V₀ D F₀) :=
+  (h.hasRowDifferenceDecay_movedForm hU hδ hB₆ hRM hr1 W hΩ).hasRowDecay fun _ ↦ h₀
 
 end CoreLean.RetainedVariational

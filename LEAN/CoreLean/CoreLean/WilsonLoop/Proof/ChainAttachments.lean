@@ -1362,6 +1362,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
   -- Core prop:membership-moves, the sources of the moves from the first two boundary fields.
   have _ := @MinimiserConstants.SuppliesSecondBoundaryAt.hasMoveSources.{0, 0}
+  -- Core lem:stage-frame (c), full support comparison from the inner chart and exterior rows.
+  have _ := @MinimiserConstants.eventually_exists_hasSupportFieldDifferenceDecay
+  have _ := @Label.AreSmallOld.stageFrameFamily_linkMomentBound
+  have _ := @Label.AreSmallOld.stageFrameFamily_run_of_linkMomentBound
   trivial
 
 end CoreLean.WilsonLoop

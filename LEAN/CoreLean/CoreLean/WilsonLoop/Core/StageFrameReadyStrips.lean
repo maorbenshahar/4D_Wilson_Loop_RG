@@ -162,6 +162,56 @@ local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U)
 /-- The relative move of `lem:stage-frame` (c), on both strips in the full collar
 neighbourhood of the eroded domain. The same field and gauge give both estimates.
 The only plaquette test is on the numerical constant of the real centre. -/
+theorem IsStageFramePair.relative_move_on_collar_of_linkMomentBound
+    (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
+    (ha₀ : 0 ≤ a) (haK : a ≤ K.a₁v)
+    (hsmall : K.B₃ * a ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1)
+    (hsize : Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4)
+    (h : hX.IsStageFramePair hL 𝔫 Z W A m s) (hm : P.oldOrder n + m < n)
+    (hs : s ≤ 1 / 9) {κ : ℝ}
+    (hκ : 2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A m hm‖ ≤ κ)
+    (hk : κ ≤ 1 / 16)
+    (hbound : (D).HasLinkMomentBound 𝔫.cubeTest.hG Y V U Z.radius Kd)
+    (hR : summationR1 C.L (1 / 2) Kd.δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256) :
+      EqOnBondsIn Y (hX.pairLabelConfig hL 𝔫 Z W A m)
+        ((expMul (C.spacing 0 : ℂ) field₀ c₊).gauge gauge₀) ∧
+      ∀ x ∈ siteNbhd (ℓ.stageFrameDomain P X m) (6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n),
+        ∀ d, StageStrip ℓ P X m x d →
+        unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
+          32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+            (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
+              Real.exp (-(Kd.δ₂ / 4) * d) := by
+  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
+    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
+  obtain ⟨-, -, he, hb⟩ := h.relative_move_of_linkMomentBound hm hs hκ hk
+    hZ.bound_eq hbound hRM hR hsm
+  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
+  have hX' : siteNbhd (ℓ.stageFrameDomain P X m) (6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n + 1) ⊆
+      Y := by
+    refine (siteNbhd_mono Subset.rfl ?_).trans
+      (((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _).trans
+        ((enlargeSites_stageFrameDomain_subset (by omega)).trans stageFrameDomain_subset))
+    have hsc := 𝔫.toBoundaryParams.sq_mul_le_pi_side hL ℓ.ord_le
+    rw [CubeSystem.pi_side, mul_one]
+    rw [CubeSystem.pi_side, mul_assoc] at hsc
+    have : 0 < C.L ^ 𝔫.cubeTest.eMc * C.L ^ n := by have := C.L_pos; positivity
+    change 28 * 28 * (C.L ^ 𝔫.cubeTest.eMc * C.L ^ n) ≤ _ at hsc
+    rw [mul_assoc]
+    omega
+  refine ⟨he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl (Nat.le_succ _) hx))
+    ?_ ?_ hsize d hd).2⟩
+  · intro μ
+    apply hX'
+    refine siteNbhd_siteNbhd_subset _ _ 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
+    rw [dinf_comm]
+    exact dinf_self_add_unit _ _
+  · intro q hq
+    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
+      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+
+/-- The full collar comparison of `lem:stage-frame` (c) when the inner domain is
+the component itself. -/
 theorem IsStageFramePair.relative_move_on_collar
     (hZ : hX.IsRegularCentre hL 𝔫 Kd a Z) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (ha₀ : 0 ≤ a) (haK : a ≤ K.a₁v)
@@ -186,34 +236,9 @@ theorem IsStageFramePair.relative_move_on_collar
         unitNorm c₊ field₀ ((D).spacingAt x) x + ChainFar.gaugeError (gauge₀ x) ≤
           32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
             (8 * summationC1 C.L (1 / 2) Kd.δ₂ * Real.exp Kd.δ₂) * (48 * κ) *
-              Real.exp (-(Kd.δ₂ / 4) * d) := by
-  have hRM := (Nat.le_mul_of_pos_left C.L (by norm_num : 0 < 2)).trans
-    (h𝔫.minimiserHyp_stageLocalSeq hX hL m).two_mul_L_le
-  obtain ⟨-, -, he, hb⟩ := h.relative_move hm hs hκ hk hZ.bound_eq
-    hc hi hr₀ ha hRM hR hsm
-  have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
-  have hX' : siteNbhd (ℓ.stageFrameDomain P X m) (6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n + 1) ⊆
-      Y := by
-    refine (siteNbhd_mono Subset.rfl ?_).trans
-      (((C.pi n ℓ.ord_le).siteNbhd_subset_enlargeSites 1 _).trans
-        ((enlargeSites_stageFrameDomain_subset (by omega)).trans stageFrameDomain_subset))
-    have hsc := 𝔫.toBoundaryParams.sq_mul_le_pi_side hL ℓ.ord_le
-    rw [CubeSystem.pi_side, mul_one]
-    rw [CubeSystem.pi_side, mul_assoc] at hsc
-    have : 0 < C.L ^ 𝔫.cubeTest.eMc * C.L ^ n := by have := C.L_pos; positivity
-    change 28 * 28 * (C.L ^ 𝔫.cubeTest.eMc * C.L ^ n) ≤ _ at hsc
-    rw [mul_assoc]
-    omega
-  refine ⟨he, fun x hx d hd ↦ (hb x (hX' (siteNbhd_mono Subset.rfl (Nat.le_succ _) hx))
-    ?_ ?_ hsize d hd).2⟩
-  · intro μ
-    apply hX'
-    refine siteNbhd_siteNbhd_subset _ _ 1 (mem_siteNbhd.2 ⟨x, hx, ?_⟩)
-    rw [dinf_comm]
-    exact dinf_self_add_unit _ _
-  · intro q hq
-    exact (hZ.plaqDev_blockSites_le hL h𝔫 ha₀ haK hm.le x q hq).trans
-      (mul_le_mul_of_nonneg_right hsmall (sq_nonneg _))
+              Real.exp (-(Kd.δ₂ / 4) * d) :=
+  h.relative_move_on_collar_of_linkMomentBound hL hZ h𝔫 ha₀ haK hsmall hsize hm hs hκ hk
+    (DomainSeq.hasLinkMomentBound_of_inner hc hi hr₀ ha) hR hsm
 
 /-- The relative move of `lem:stage-frame` (c), on both strips in the one-site
 neighbourhood of the eroded domain. The same field and gauge give both estimates.

@@ -15,6 +15,7 @@ sequences: at a minimal configuration on a support the moved minimiser of upstre
 
 * `CoreLean.RetainedVariational.exists_innerLandauChart_of_grid`: on the grid of `thm:support` the
   background field of an inner domain is its only small Landau critical field, with a uniform `a₅`.
+* `exists_isSupportLandauChart_hasRowDifferenceDecay` compares arbitrary endpoints.
 * `CoreLean.RetainedVariational.exists_isSupportLandauChart_hasRowDecay`: the charts exist, for
   every cutoff `a ≤ a^v_0` of the minimal configurations, and their moved forms decay away from the
   rows; `exists_isSupportLandauChart` is the existence alone.
@@ -122,6 +123,21 @@ theorem RetainedSupportMovedMinimiserAt.of_cutoff {S : SeqDom}
   exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, fun hBr ↦
     ⟨(h₉ hBr).1, (h₉ hBr).2.1, (h₉ hBr).2.2.1, ha B hB hBr _ (h₉ hBr).2.2.2⟩, h₁₀⟩
 
+/-- Charts on the grid of `thm:support` for every regular minimal base, with the
+two-move estimate of `lem:stage-frame` (c). Reblocking changes the grid of the inner
+domain, while the moved form includes the exterior part on the original support. -/
+def HasSupportComparisonChart (hG : G.LieInput) (S : SeqDom) {m₁ : ℕ} (hm : m₁ ≤ S.mM)
+    (R₁ : ℕ) (W : Set (Tor (ellT S.L S.mT))) (a ε₁ r C a₅ δ C₁ : ℝ) : Prop :=
+  let T := retainedBaseReblock S m₁ hm (retained_base_cells hm)
+  let Ω : Set (Tor (ellT T.L T.mT)) := retainedSupportInner S m₁ R₁ W
+  let Wf := T.ef ⁻¹' W
+  ∀ (V₀ : LBond T → Matˣ) (U₀ : SupportedConfig T Wf N), (∀ c, V₀ c ∈ G.carrier) →
+    SupportedRegularData T Wf V₀ ε₁ → SupportedMinimalField T hG Wf a V₀ U₀ →
+    ∃ hΩ D F₀,
+      IsSupportLandauChart T hG W Ω hΩ V₀ (supportedConfigValue T Wf U₀) D F₀ r a C a₅ ∧
+      HasRowDifferenceDecay G (supportedConfigValue T Wf U₀) δ C₁ r
+        (retainedSupportMovedForm (S := T) hG Wf Ω hΩ (supportedConfigValue T Wf U₀) V₀ D F₀)
+
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- **The charts of the moved minimiser exist, and the moved forms decay** (Core,
@@ -131,24 +147,17 @@ uniqueness, and the constant `C₁` and the rate `δ` of the decay, such that fo
 of the minimal configurations there are a constant `ε₁` of regularity and a radius `r` with the
 following property.  On every support `W`, at every minimal configuration in the class `𝔘_W(a)` of
 data regular with `ε₁`, the moved minimiser on the polydisc `‖B‖_∞ < r` is a chart
-`IsSupportLandauChart` with the constants `C` and `a₅`, and its form decays away from the rows
-(`HasRowDecay`).  A support which contains all the sites is to be the torus. -/
-theorem exists_isSupportLandauChart_hasRowDecay (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+`IsSupportLandauChart` with the constants `C` and `a₅`, and
+differences of its forms decay away from changed rows
+(`HasRowDifferenceDecay`). The torus is used for full support. -/
+theorem exists_isSupportLandauChart_hasRowDifferenceDecay (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
     ∃ (m₁ R₁ R₂ : ℕ) (ϱ a₀ C a₅ δ C₁ : ℝ), 2 ≤ m₁ ∧ 0 < a₀ ∧ 0 ≤ C ∧ 0 < a₅ ∧ 0 < δ ∧ 0 ≤ C₁ ∧
       ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ ε₁ > 0, ∃ r > 0, ∀ S : SeqDom, S.L = L → ∀ hm : m₁ ≤ S.mM,
         S.L * R₂ * S.L ^ m₁ ≤ S.L ^ S.mM → 27 ≤ S.R → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
         10 * S.L ^ S.mM < S.L ^ S.mT →
       ∀ W : Set (Tor (ellT S.L S.mT)), RetainedSupportWideCollar S m₁ R₂ W →
         (S.ef ⁻¹' W = univ → W = univ) →
-      let T := retainedBaseReblock S m₁ hm (retained_base_cells hm)
-      let Ω : Set (Tor (ellT T.L T.mT)) := retainedSupportInner S m₁ R₁ W
-      let Wf := T.ef ⁻¹' W
-      ∀ (V₀ : LBond T → Matˣ) (U₀ : SupportedConfig T Wf N), (∀ c, V₀ c ∈ G.carrier) →
-        SupportedRegularData T Wf V₀ ε₁ → SupportedMinimalField T hG Wf a V₀ U₀ →
-        ∃ hΩ D F₀,
-          IsSupportLandauChart T hG W Ω hΩ V₀ (supportedConfigValue T Wf U₀) D F₀ r a C a₅ ∧
-          HasRowDecay G (supportedConfigValue T Wf U₀) δ C₁ r (retainedSupportMovedForm (S := T) hG
-            Wf Ω hΩ (supportedConfigValue T Wf U₀) V₀ D F₀) := by
+        HasSupportComparisonChart hG S hm R₁ W a ε₁ r C a₅ δ C₁ := by
   by_cases hR : ∃ R : SeqDom, R.L = L
   swap
   · exact ⟨2, 0, 0, 0, 1, 0, 1, 1, 0, le_rfl, one_pos, le_rfl, one_pos, one_pos, le_rfl,
@@ -180,7 +189,9 @@ theorem exists_isSupportLandauChart_hasRowDecay (hG : G.LieInput) {L : ℕ} (hL 
   have he : Cd' * ε₁ = min aC₀ ε₂ := mul_div_cancel₀ _ hCd₀.ne'
   have hle : ε₁ ≤ ε₂ := (le_mul_of_one_le_left hε₁.le hCd₁).trans (he.le.trans (min_le_right _ _))
   refine ⟨ε₁, hε₁, min (Cd * ε₁) (Real.log 2), lt_min (by positivity) (Real.log_pos one_lt_two), ?_⟩
-  intro S hSL hm hM hS27 hϱ hw W hW huniv T Ω Wf V₀ U₀ hV hreg hmin
+  intro S hSL hm hM hS27 hϱ hw W hW huniv
+  unfold HasSupportComparisonChart
+  intro T Ω Wf V₀ U₀ hV hreg hmin
   have hmono {V : LBond T → Matˣ} {ε : ℝ} (hε : ε ≤ ε₂) (h : SupportedRegularData T Wf V ε) :
       SupportedRegularData T Wf V ε₂ := fun j μ ν x hp hc ↦ (h j μ ν x hp hc).trans hε
   have hcut {V : LBond T → Matˣ} {ε : ℝ} (hε : ε ≤ ε₂) (hV : ∀ c, V c ∈ G.carrier)
@@ -210,7 +221,7 @@ theorem exists_isSupportLandauChart_hasRowDecay (hG : G.LieInput) {L : ℕ} (hL 
       landau := hQ.mono _ _ _ _ _ _ _ _ hr
       nonneg := hB₆.trans hB₆C
       le_log_two := min_le_right _ _ },
-    (hinner.hasRowDecay_movedForm hUG hδ hB₆ hRM hr1 hmoved.1).mono hr⟩
+    (hinner.hasRowDifferenceDecay_movedForm hUG hδ hB₆ hRM hr1 Wf hΩ).mono hr⟩
   · refine hRsD T hTL hm₂ hRM Ω W hΩW hΩ (fun hu ↦ ?_) _ hUG a ha.le ?_ hmin.2.1.2
     · have hu' : W = univ := huniv hu
       subst hu'
@@ -220,6 +231,32 @@ theorem exists_isSupportLandauChart_hasRowDecay (hG : G.LieInput) {L : ℕ} (hL 
     exact (hcut (he.le.trans (min_le_right _ _)) hV' hreg' X).2 hX
   · obtain ⟨-, hpi, hLa, hn, -⟩ := hinner.2 B hB.1 (hB.2.trans hr)
     exact ⟨hpi, hLa, hn.trans (mul_le_mul_of_nonneg_right hB₆C (norm_nonneg B))⟩
+
+/-- The comparison with the zero rows of Core `lem:support-moved-minimiser`,
+`prop:comparison`(ii), using the same uniform charts. -/
+theorem exists_isSupportLandauChart_hasRowDecay (hG : G.LieInput) {L : ℕ} (hL : 3 ≤ L) :
+    ∃ (m₁ R₁ R₂ : ℕ) (ϱ a₀ C a₅ δ C₁ : ℝ), 2 ≤ m₁ ∧ 0 < a₀ ∧ 0 ≤ C ∧ 0 < a₅ ∧ 0 < δ ∧ 0 ≤ C₁ ∧
+      ∀ a : ℝ, 0 < a → a ≤ a₀ → ∃ ε₁ > 0, ∃ r > 0, ∀ S : SeqDom, S.L = L → ∀ hm : m₁ ≤ S.mM,
+        S.L * R₂ * S.L ^ m₁ ≤ S.L ^ S.mM → 27 ≤ S.R → ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+        10 * S.L ^ S.mM < S.L ^ S.mT →
+      ∀ W : Set (Tor (ellT S.L S.mT)), RetainedSupportWideCollar S m₁ R₂ W →
+        (S.ef ⁻¹' W = univ → W = univ) →
+      let T := retainedBaseReblock S m₁ hm (retained_base_cells hm)
+      let Ω : Set (Tor (ellT T.L T.mT)) := retainedSupportInner S m₁ R₁ W
+      let Wf := T.ef ⁻¹' W
+      ∀ (V₀ : LBond T → Matˣ) (U₀ : SupportedConfig T Wf N), (∀ c, V₀ c ∈ G.carrier) →
+        SupportedRegularData T Wf V₀ ε₁ → SupportedMinimalField T hG Wf a V₀ U₀ →
+        ∃ hΩ D F₀,
+          IsSupportLandauChart T hG W Ω hΩ V₀ (supportedConfigValue T Wf U₀) D F₀ r a C a₅ ∧
+          HasRowDecay G (supportedConfigValue T Wf U₀) δ C₁ r (retainedSupportMovedForm (S := T) hG
+            Wf Ω hΩ (supportedConfigValue T Wf U₀) V₀ D F₀) := by
+  obtain ⟨m₁, R₁, R₂, ϱ, a₀, C, a₅, δ, C₁, hm₁, ha₀, hC, ha₅, hδ, hC₁, H⟩ :=
+    exists_isSupportLandauChart_hasRowDifferenceDecay hG hL
+  refine ⟨m₁, R₁, R₂, ϱ, a₀, C, a₅, δ, C₁, hm₁, ha₀, hC, ha₅, hδ, hC₁, fun a ha haa ↦ ?_⟩
+  obtain ⟨ε₁, hε₁, r, hr, h⟩ := H a ha haa
+  refine ⟨ε₁, hε₁, r, hr, fun S hSL hm hM hS hϱ hw W hW hu V₀ U₀ hV hreg hmin ↦ ?_⟩
+  obtain ⟨hΩ, D, F₀, hchart, hd⟩ := h S hSL hm hM hS hϱ hw W hW hu V₀ U₀ hV hreg hmin
+  exact ⟨hΩ, D, F₀, hchart, hd.hasRowDecay fun _ ↦ hchart.moved.1⟩
 
 /-- **The charts of the moved minimiser exist** (Core, `lem:support-moved-minimiser`,
 `thm:support`): `exists_isSupportLandauChart_hasRowDecay` without the decay of the forms. -/
