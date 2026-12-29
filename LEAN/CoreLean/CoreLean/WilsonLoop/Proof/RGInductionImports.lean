@@ -569,6 +569,10 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
+public import CoreLean.WilsonLoop.Proof.LowerScaleRestFamily
+public import CoreLean.WilsonLoop.Proof.LowerScaleRestLayers
+public import CoreLean.WilsonLoop.Proof.LowerScaleRestNumbers
+public import CoreLean.WilsonLoop.Proof.LowerScaleRestOld
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.Reduction

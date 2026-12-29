@@ -1050,6 +1050,18 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase.{0}
   -- its smallness conditions from eq:move-smallness and eq:boundary-field-condition.
   have _ := @Label.AreSmallOld.thirdExists_small
+  -- The three remainders of lem:component-cost and prop:r-local-terms(iii).
+  have _ := @ParameterSystem.IsAdmissible.sum_remainder_depth_le
+  have _ := @Label.LowerTailDomains.decay.{0}
+  have _ := @Label.LowerTailNumbers.nonneg
+  have _ := @Label.ComponentEvaluation.lowerScale_remainders
+  -- The common threshold, the layer boundary and the third configuration
+  -- in prop:lower-scale-chain and prop:finer-second-order.
+  have _ := @ChainLevel.lowerPairMax_le
+  have _ := @PreCouplingConstants.eventually_lowerPairBounds
+  have _ := @DomainSeq.bpt_cell_subset
+  have _ := @IsLayerPairRep.lowerSecondMove_cell
+  have _ := @RegularFamily.IsRegularAlong.norm_sub_le_of_third
   trivial
 
 end CoreLean.WilsonLoop
