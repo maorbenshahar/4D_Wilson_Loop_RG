@@ -130,7 +130,7 @@ theorem exists_isWLConstruction_boundAndLimit_of_window [ConnectedSpace G.carrie
 for the construction of [WL].  For every `Λ_* ≥ 2` and every odd blocking factor
 `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`), at every setting `P`
 of the coefficients at zero coupling whose numbers of Core `thm:minimiser` are beyond thresholds
-(`M₁` and `R₂` large, then `a^v_0` small, then `a^v_1` small) and whose block size is large after
+(`M₁` and `R₂` large, then `a^v_0` small) and whose block size is large after
 these numbers (`ZeroCouplingSetting.wlRegime`, the order of choice of [WL] Appendix A),
 there are constants `T` of the terms (`TermConstants`), constants `PC` of the construction,
 coefficients `β^c` of the second family, run data `𝔇` and an RG construction which is the

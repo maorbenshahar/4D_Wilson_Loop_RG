@@ -223,7 +223,7 @@ theorem eventually_exists_levelMinimiser_eq_gauge_levelLandauConfig [ConnectedSp
             P.levelMinimiser n m j hj B = (P.levelLandauConfig n m j hj B).gauge u := by
   obtain ⟨Mc, aV0, haV0, hspec⟩ := exists_trivialLandauField_spec G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨max Mc L, fun P h ↦ h⟩]
     with P hMc n m j hj
   set D := P.levelTorus n m j hj
   obtain ⟨-, -, hax⟩ := hspec D.toSeqDom rfl (le_of_max_le_left hMc) P.twentySeven_le_R
@@ -303,7 +303,7 @@ theorem levelLandauConfig_translate [ConnectedSpace G.carrier] :
             (LatticeSymm.translation a))⁻¹.bond (P.levelLandauConfig n m j hj B) := by
   obtain ⟨Mc, hθ⟩ := exists_trivialLandauField_translate G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨max Mc L, fun P h ↦ h⟩]
     with P hMc n m j hj a
   -- the statement reads `j + 1 ≤ k` from `Nat.succ_le_succ hj : j.succ ≤ n.succ`, along which
   -- `rw` fails; the proof works with `hk`
