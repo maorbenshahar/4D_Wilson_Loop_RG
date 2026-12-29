@@ -62,6 +62,7 @@ theorem exists_isThirdPairInside_one (G : GaugeGroup N) (hL : 28 ≤ C.L) (heMc 
     (β β' : ℝ) {e t α : ℝ} (he : 0 ≤ e) (ht : 0 ≤ t) (hα : 0 ≤ α)
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) :
     ∃ D : ThirdPairData N C.toScales, D.base = 1 ∧ D.half = 1 ∧ (∀ x, D.gauge x = 1) ∧
+      (D.third = 1 ∧ D.frameGauge = 1 ∧ D.innerGauge = 1) ∧
       ℓ.IsThirdPairData P 𝒳 Y eMc 1 0 D ∧
       ℓ.IsSecondBoxes P 𝒳 Y β' t D.base (fun _ _ ↦ (1 : G.carrier)) 1 0 ∧
       ℓ.IsThirdPairNear P 𝒳 Y 0 D ∧ ℓ.IsThirdPairInput P 𝒳 Y G eMc β e 1 0 0 0 D ∧
@@ -96,7 +97,7 @@ theorem exists_isThirdPairInside_one (G : GaugeGroup N) (hL : 28 ≤ C.L) (heMc 
     mul_nonneg (oldLayerDecay_nonneg _ _ _) he
   have lie0 : (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lie := G.zero_mem_lie
   have lie0C : (0 : Matrix (Fin N) (Fin N) ℂ) ∈ G.lieC := GaugeGroup.lie_subset_lieC lie0
-  refine ⟨D, h₂, h₃, fun x ↦ ?_, hD, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨D, h₂, h₃, fun x ↦ ?_, ⟨h₁, h₄, h₅⟩, hD, ?_, ?_, ?_, ?_, ?_⟩
   · unfold ThirdPairData.gauge
     split_ifs
     · simp [h₅, h₆, hc]

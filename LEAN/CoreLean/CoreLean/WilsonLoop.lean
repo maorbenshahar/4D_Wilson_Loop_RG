@@ -2660,6 +2660,13 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkMove
 public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChain
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChainNumbers
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyTrivial
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds

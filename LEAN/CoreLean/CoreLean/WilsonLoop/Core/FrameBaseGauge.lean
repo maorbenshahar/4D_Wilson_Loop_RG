@@ -15,6 +15,8 @@ satisfies the hypotheses of `lem:collar-flow` in the second setting.
 ## Main definitions
 
 * `LocalisedSetting.IsLinkFamily`: a holomorphic family of configurations of links with real points.
+* `LocalisedSetting.IsMinimiserFamily`: a holomorphic family of configurations which at the real
+  points are transforms, on the domain of a finer setting, of the minimisers of the coarser one.
 
 ## Main statements
 
@@ -22,6 +24,8 @@ satisfies the hypotheses of `lem:collar-flow` in the second setting.
   complex base `W` with a small constant, about the centre of a reference field.
 * `LocalisedSetting.IsFiner.exists_eqOnBondsIn_gauge_minimiserAt`: the identity `eq:frame-base` at
   real parameters.
+* `LocalisedSetting.IsFiner.exists_isFlowBase_of_isMinimiserFamily`: `lem:frame-base`(ii) for a
+  family which is a base in the finer setting only (`prop:third-pair-base`).
 * **`LocalisedSetting.IsFiner.exists_isFlowBase`: `lem:frame-base`(ii)** and the first statement of
   (iii), for a holomorphic family with real points.
 
@@ -180,9 +184,9 @@ restriction by `prop:comparison`(i), the transformation as in `lem:minimiser-fun
 is `c > 0`, depending on `G`, `r_G` and `L` only, with the following property.  Let a second setting
 be finer, let `Z` and `Z₂` be regular centres of the two, and `V` data which on the layers in `Y'`
 have values in `G` and are regular with a constant `ε ≤ a^v_1`, `B₃ε ≤ c`, `2L²B₃ε ≤ a^v_1`.  If
-`W = U_{Y'}(V)^g` on `Y'` with `g` with values in `G`, then `W = U_{Y♭}(𝖵_W)^{g♭}` on `Y♭`, where
-`g♭(x) = g(x)g(x')⁻¹`, `x'` the block centre of `x` in the second sequence, if the two minimisers
-are defined. -/
+`W = U_{Y'}(V)^g` on `Y♭` with `g` with values in `G` there, then `W = U_{Y♭}(𝖵_W)^{g♭}` on `Y♭`,
+where `g♭(x) = g(x)g(x')⁻¹`, `x'` the block centre of `x` in the second sequence, if the two
+minimisers are defined. -/
 theorem IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (hr : G.IsLogRadius r) (hG : G.LieInput)
     (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → ∀ {e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' : ℕ} [NeZero R₁']
@@ -197,7 +201,7 @@ theorem IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (hr : G.IsLogRadius r) (hG 
       (∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
         V i b.1 b.2 = V' i b.1 b.2) → 𝔖.D'.IsMinimiserAtDefined hG 𝔖.Y a₀v Z V →
       ∀ {W : Config N S.size} {g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
-      (∀ x ∈ 𝔖.Y, g x ∈ G.carrier) → EqOnBondsIn 𝔖.Y W ((𝔖.D'.minimiserAt hG 𝔖.Y Z V).gauge g) →
+      (∀ x ∈ 𝔖₂.Y, g x ∈ G.carrier) → EqOnBondsIn 𝔖₂.Y W ((𝔖.D'.minimiserAt hG 𝔖.Y Z V).gauge g) →
       𝔖₂.D'.IsMinimiserAtDefined hG 𝔖₂.Y a₀v Z₂ (S.complexAverages W) →
       EqOnBondsIn 𝔖₂.Y W ((𝔖₂.D'.minimiserAt hG 𝔖₂.Y Z₂ (S.complexAverages W)).gauge
         (𝔖₂.D'.centreGauge g⁻¹)) := by
@@ -210,15 +214,15 @@ theorem IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (hr : G.IsLogRadius r) (hG 
   change 𝔖.D'.minimiserAt hG 𝔖.Y Z V = _ at hm
   classical
   set u : Site S.size → G.carrier :=
-    fun x ↦ if hx : x ∈ 𝔖.Y then ⟨(g x)⁻¹, inv_mem (hg x hx)⟩ else 1
+    fun x ↦ if hx : x ∈ 𝔖₂.Y then ⟨(g x)⁻¹, inv_mem (hg x hx)⟩ else 1
     with hu
-  have hug (x) (hx : x ∈ 𝔖.Y) : (u x : GLN) = (g x)⁻¹ := by simp [hu, hx]
+  have hug (x) (hx : x ∈ 𝔖₂.Y) : (u x : GLN) = (g x)⁻¹ := by simp [hu, hx]
   have hM : (m.gauge u⁻¹).gauge u = m := by
     rw [GField.gauge_gauge, mul_inv_cancel, GField.gauge_one]
   obtain ⟨F, hF, hFreg, hFmin, hav⟩ := h hS H hY H₂ hY₂ hfin.Y_subset hfin.Ω_subset
     (mul_nonneg hB₃ hε) hBc hBa (hV'.mono hεa) (M := m.gauge u⁻¹) (u := u) (by rw [hM, hmin])
     (by rw [hM, hmin]; exact H.axialMinimiser_mem_regularFields _ hε hεa hV')
-  have hWM : EqOnBondsIn 𝔖.Y W (m.gauge u⁻¹).toConfig := by
+  have hWM : EqOnBondsIn 𝔖₂.Y W (m.gauge u⁻¹).toConfig := by
     intro b hb
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
     rw [hW b hb, hm]
@@ -232,8 +236,7 @@ theorem IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (hr : G.IsLogRadius r) (hG 
     intro i hi b hb hbY
     have hbY' := Scales.mem_bondsWithin.1 hbY
     rw [Scales.complexAverages_of_le _ hi, Scales.complexAverages_of_le _ hi]
-    exact Scales.complexAverage_congr (hWM.symm.mono
-      ((hcells i hi b hb hbY'.1 hbY'.2).trans hfin.Y_subset))
+    exact Scales.complexAverage_congr (hWM.symm.mono (hcells i hi b hb hbY'.1 hbY'.2))
   rw [← hF] at hav havW
   have key := hZ₂.eqOnBondsIn_gauge_minimiserAt H₂ hY₂ hFreg hFmin hav
     ((DomainSeq.isMinimiserAtDefined_congr havW).2 hdef₂)
@@ -243,10 +246,9 @@ theorem IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (hr : G.IsLogRadius r) (hG 
   have hbc (x) (hx : x ∈ 𝔖₂.Y) : ((𝔖₂.D'.centreGauge u x : G.carrier) : GLN) =
       𝔖₂.D'.centreGauge g⁻¹ x := by
     rw [DomainSeq.centreGauge, DomainSeq.centreGauge, Subgroup.coe_mul, Subgroup.coe_inv,
-      hug _ (hfin.Y_subset hx),
-      hug _ (hfin.Y_subset (𝔖₂.D'.bc_mem_of_Ω_one_subset hY₂.Ω_one_subset hx))]
+      hug _ hx, hug _ (𝔖₂.D'.bc_mem_of_Ω_one_subset hY₂.Ω_one_subset hx)]
     rfl
-  rw [hWM b (bondsIn_mono hfin.Y_subset hb), key b hb]
+  rw [hWM b hb, key b hb]
   simp only [Config.gauge, hbc _ h₁, hbc _ h₂]
 
 /-! ### `lem:frame-base`(ii) -/
@@ -277,6 +279,174 @@ structure IsLinkFamily {S : Scales} {e e' R R' : ℕ} [NeZero R'] {he : e ≤ S.
     ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y → V p i b.1 b.2 = V' i b.1 b.2
   /-- The holomorphic functions on `P` are determined by their values at the real points. -/
   eq_zero : ∀ f : E → Mat, AnalyticOnNhd ℂ f P → (∀ p ∈ sℝ, f p = 0) → ∀ p ∈ P, f p = 0
+
+/-- **A holomorphic family of configurations which at the real parameters are transforms of a
+minimiser on a smaller domain** (Core `lem:frame-base`, and `prop:third-pair-base`, "The third
+configuration as a minimiser of the settings" and "The base as a transform of the minimiser"), for a
+setting on `Y♭` and one on a larger `Y'`: the configurations `W` and the complex gauge
+transformations `g` are holomorphic on `Y♭`, and `‖g - 1‖ ≤ γ`.  At the real points `g` has values
+in `G` and `W = U_{Y'}(V)^g` on `Y♭`, for the minimiser of the setting on `Y'` at data in `G` which
+are regular with the constant `ε`.  Nothing is asked of `W` and `g` outside `Y♭`. -/
+structure IsMinimiserFamily {S : Scales} {e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' : ℕ} [NeZero R₁']
+    {he₁ : e₁ ≤ S.mT} {he₁' : e₁' ≤ S.mT} {he₂ : e₂ ≤ S.mT} {he₂' : e₂' ≤ S.mT} {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] (𝔖₂ : LocalisedSetting he₂ R₂ he₂' R₂')
+    (𝔖 : LocalisedSetting he₁ R₁ he₁' R₁') (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (a₀v : ℝ) (Z : MinimiserCentre G S) (γ ε : ℝ) (P sℝ : Set E) (W : E → Config N S.size)
+    (g : E → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) : Prop where
+  gauge_mem : ∀ p ∈ P, ∀ x ∈ 𝔖₂.Y, g p x ∈ G.complexified
+  norm_gauge_sub_one_le : ∀ p ∈ P, ∀ x ∈ 𝔖₂.Y, ‖(g p x : Mat) - 1‖ ≤ γ
+  analyticOnNhd_config : ∀ b ∈ bondsIn 𝔖₂.Y, AnalyticOnNhd ℂ (fun p ↦ (W p b.1 b.2 : Mat)) P
+  analyticOnNhd_gauge : ∀ x ∈ 𝔖₂.Y, AnalyticOnNhd ℂ (fun p ↦ (g p x : Mat)) P
+  real_subset : sℝ ⊆ P
+  gauge_mem_carrier : ∀ p ∈ sℝ, ∀ x ∈ 𝔖₂.Y, g p x ∈ G.carrier
+  exists_data : ∀ p ∈ sℝ, ∃ V : Data G S, IsRegularData hr 𝔖.D' 𝔖.Y V ε ∧
+    𝔖.D'.IsMinimiserAtDefined hG 𝔖.Y a₀v Z V.toComplex ∧
+    EqOnBondsIn 𝔖₂.Y (W p) ((𝔖.D'.minimiserAt hG 𝔖.Y Z V.toComplex).gauge (g p))
+  /-- The holomorphic functions on `P` are determined by their values at the real points. -/
+  eq_zero : ∀ f : E → Mat, AnalyticOnNhd ℂ f P → (∀ p ∈ sℝ, f p = 0) → ∀ p ∈ P, f p = 0
+
+/-- **A link family is a family of transforms of the minimiser in every finer setting** (Core
+`lem:frame-base`, the restriction to `Y♭`). -/
+theorem IsLinkFamily.isMinimiserFamily {S : Scales} {e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' : ℕ} [NeZero R₁']
+    {he₁ : e₁ ≤ S.mT} {he₁' : e₁' ≤ S.mT} {he₂ : e₂ ≤ S.mT} {he₂' : e₂' ≤ S.mT} {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℂ E] {𝔖₂ : LocalisedSetting he₂ R₂ he₂' R₂'}
+    {𝔖 : LocalisedSetting he₁ R₁ he₁' R₁'} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {ν : FlowNumbers} {U : GField G S.size} {Z : MinimiserCentre G S} {τ γ ε : ℝ} {P sℝ : Set E}
+    {V : E → ComplexData N S} {W : E → Config N S.size} {A : E → Form1 N S.size}
+    {g : E → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : 𝔖.IsLinkFamily hr hG ν U Z τ γ ε P sℝ V W A g) (hfin : 𝔖₂.IsFiner 𝔖) :
+    𝔖₂.IsMinimiserFamily 𝔖 hr hG ν.a₀v Z γ ε P sℝ W g where
+  gauge_mem p hp x hx := h.gauge_mem p hp x (hfin.Y_subset hx)
+  norm_gauge_sub_one_le p hp x hx := h.norm_gauge_sub_one_le p hp x (hfin.Y_subset hx)
+  analyticOnNhd_config b hb := h.analyticOnNhd_config b (bondsIn_mono hfin.Y_subset hb)
+  analyticOnNhd_gauge x hx := h.analyticOnNhd_gauge x (hfin.Y_subset hx)
+  real_subset := h.real_subset
+  gauge_mem_carrier p hp x hx := h.gauge_mem_carrier p hp x (hfin.Y_subset hx)
+  exists_data p hp := by
+    obtain ⟨V', hV', hVV'⟩ := h.exists_data p hp
+    refine ⟨V', hV', (DomainSeq.isMinimiserAtDefined_congr hVV').1
+      (h.isDefined p (h.real_subset hp)), ?_⟩
+    rw [← DomainSeq.minimiserAt_congr hVV']
+    exact (h.eq_gauge p (h.real_subset hp)).mono hfin.Y_subset
+  eq_zero := h.eq_zero
+
+/-- **The first statements of `lem:frame-base`(ii) and (iii) for a family of transforms of a
+minimiser on a smaller domain** (Core `lem:frame-base`, and `prop:third-pair-base`, "The third
+configuration as a minimiser of the settings"): the statement of `exists_isFlowBase` for a family
+which is related to the minimiser of the coarser setting on `Y♭` and at the real parameters only
+(`IsMinimiserFamily`), and whose members are bases of the finer setting, over any reference field of
+that setting, with constants `τ(p)` which may depend on the parameter. -/
+theorem IsFiner.exists_isFlowBase_of_isMinimiserFamily (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (L : ℕ) :
+    ∃ c K : ℝ, 0 < c ∧ 1 ≤ K ∧ ∀ {S : Scales}, S.L = L → 2 ≤ S.mT →
+      ∀ {e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' : ℕ} [NeZero R₁'] [NeZero R₂'] {he₁ : e₁ ≤ S.mT}
+      {he₁' : e₁' ≤ S.mT} {he₂ : e₂ ≤ S.mT} {he₂' : e₂' ≤ S.mT}
+      {𝔖₂ : LocalisedSetting he₂ R₂ he₂' R₂'} {𝔖 : LocalisedSetting he₁ R₁ he₁' R₁'},
+      𝔖₂.IsFiner 𝔖 → ∀ {ν : FlowNumbers} {B₃ : ℝ}, 0 ≤ B₃ → 0 ≤ ν.a₀v → ν.a₀v ≤ c →
+      𝔖.D'.MinimiserUniquenessHyp hr 𝔖.Y hG ν.a₀v ν.a₁v B₃ →
+      𝔖.D'.HasCollar 𝔖.Y → 𝔖₂.D'.MinimiserUniquenessHyp hr 𝔖₂.Y hG ν.a₀v ν.a₁v B₃ →
+      𝔖₂.D'.HasCollar 𝔖₂.Y → ∀ {U : GField G S.size} {t₂ : ℝ},
+      IsReferenceField 𝔖₂ hG t₂ (restrict 𝔖₂.X U) → 0 ≤ t₂ → t₂ ≤ c →
+      B₃ * (2 * ((L : ℝ) ^ 2 * t₂)) ≤ c → 2 * ((L : ℝ) ^ 2 * t₂) ≤ ν.a₁v →
+      (∀ x ∈ 𝔖₂.X, ∀ m < 𝔖₂.D.toDomSeq.sc x, (TransportRule.mean S hr hG).chainStep hr
+        ((restrict 𝔖₂.X U).extend 1) m x = 1) →
+      ∀ {Z Z₂ : MinimiserCentre G S}, 𝔖.D'.IsRegularCentre hr hG 𝔖.Y ν.a₀v ν.a₁v Z →
+      𝔖₂.IsReferenceCentre hr hG ν (restrict 𝔖₂.X U) Z₂ → 0 ≤ Z₂.bound →
+      Z₂.bound * Z₂.radius ≤ c → ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+      {P sℝ : Set E} {W : E → Config N S.size} {A : E → Form1 N S.size}
+      {g : E → Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {τ : E → ℝ} {γ ε τ₂ : ℝ},
+      𝔖₂.IsMinimiserFamily 𝔖 hr hG ν.a₀v Z γ ε P sℝ W g →
+      (∀ p ∈ P, IsBaseRep 𝔖₂ hG ν.βd (τ p) U.toConfig (A p) (W p)) → γ ≤ 1 / 32 →
+      0 ≤ ε → ε ≤ ν.a₁v → B₃ * ε ≤ c → 2 * ((L : ℝ) ^ 2 * (B₃ * ε)) ≤ ν.a₁v → 0 ≤ τ₂ → τ₂ ≤ c →
+      K * τ₂ ≤ ν.radius →
+      (∀ p ∈ P, ∀ x ∈ 𝔖₂.Y, unitNorm U.toConfig (A p) (𝔖₂.D.spacingAt x) x ≤ τ₂) →
+      (∀ p ∈ P, 𝔖₂.IsFlowBase hG ν (restrict 𝔖₂.X U) Z₂ (τ p)
+          ⟨W p, A p, 𝔖₂.D'.centreGauge (g p)⁻¹⟩ ∧
+        ∀ x ∈ 𝔖₂.Y, (∀ m ≤ c, (∀ z ∈ 𝔖₂.Y, bc 𝔖₂.D'.toDomSeq z = bc 𝔖₂.D'.toDomSeq x →
+            𝔖₂.D'.spacingAt z * ‖fun μ ↦ A p μ z‖ ≤ m) →
+          ‖((𝔖₂.D'.centreGauge (g p)⁻¹ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * m) ∧
+          ‖((𝔖₂.D'.centreGauge (g p)⁻¹ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ K * τ₂) ∧
+      (∀ x ∈ 𝔖₂.Y, AnalyticOnNhd ℂ
+        (fun p ↦ ((𝔖₂.D'.centreGauge (g p)⁻¹ x : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ)) P) ∧
+      ∀ p, (∀ x ∈ 𝔖₂.Y, g p x ∈ G.carrier) →
+        ∀ x ∈ 𝔖₂.Y, 𝔖₂.D'.centreGauge (g p)⁻¹ x ∈ G.carrier := by
+  obtain ⟨c₁, K₁, hc₁, hK₁, h₁⟩ := exists_isMinimiserAtDefined_of_isBaseRep (G := G) hr hG L
+  obtain ⟨c₂, hc₂, h₂⟩ := IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (G := G) hr hG L
+  obtain ⟨c₃, K₃, hc₃, hK₃, h₃⟩ := exists_norm_gauge_sub_one_le_of_block (G := G) hr hG L
+  refine ⟨min c₁ (min c₂ c₃), max K₁ K₃, by positivity, hK₁.trans (le_max_left _ _), ?_⟩
+  intro S hS hmT e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' _ _ he₁ he₁' he₂ he₂' 𝔖₂ 𝔖 hfin ν B₃ hB₃ ha₀ ha₀c
+    H hY H₂ hY₂ U t₂ hU ht ht₂ hBt hta hax Z Z₂ hZ hZ₂ hB₆ hBρ E _ _ P sℝ W A g τ γ ε τ₂ hF hrep hγ
+    hε hεa hBε hBεa hτ₂ hτ₂c hKτ hA
+  simp only [le_min_iff] at ha₀c ht₂ hBt hBρ hBε hτ₂c
+  have hΩ := hY₂.Ω_one_subset
+  have hbc {x : Site S.size} (hx : x ∈ 𝔖₂.Y) : bc 𝔖₂.D'.toDomSeq x ∈ 𝔖₂.Y :=
+    𝔖₂.D'.bc_mem_of_Ω_one_subset hΩ hx
+  have hUU := eqOnBondsIn_toConfig_extend_restrict 𝔖₂.X U 1
+  have hKτ₁ : K₁ * τ₂ ≤ Z₂.radius := (mul_le_mul_of_nonneg_right (le_max_left _ _) hτ₂).trans
+    (hKτ.trans hZ₂.radius_le)
+  -- (i): the configurations are bases of the second setting
+  have hbase (p) (hp : p ∈ P) :
+      IsBaseRep 𝔖₂ hG ν.βd (τ p) ((restrict 𝔖₂.X U).extend 1).toConfig (A p) (W p) :=
+    (hrep p hp).congr hUU.symm (.refl _ _)
+  have hsize (p) (hp : p ∈ P) (x) (hx : x ∈ 𝔖₂.Y) :
+      𝔖₂.D'.spacingAt x * ‖fun μ ↦ A p μ x‖ ≤ τ₂ := by
+    refine le_trans ?_ (hA p hp x hx)
+    refine (mul_le_mul_of_nonneg_right (𝔖₂.spacingAt_le x) (norm_nonneg _)).trans ?_
+    exact le_add_of_nonneg_right (by positivity)
+  -- the minimiser of the second setting is defined
+  have hdef (p) (hp : p ∈ P) := h₁ hS hmT H₂ hY₂ hU ht ht₂.1 hBt.1 hta hZ₂ hB₆
+    (A := A p) (W := W p) (τ := τ₂) ((hbase p hp).eq.mono 𝔖₂.Y_subset_X)
+    (fun b hb ↦ (hbase p hp).form_mem b (bondsIn_mono 𝔖₂.Y_subset_X hb))
+    (fun b hb ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ ↦ A p μ b.2) b.1)
+      (𝔖₂.D'.spacingAt_pos _).le).trans (hsize p hp b.2 (mem_bondsIn.1 hb).1)) hτ₂ hτ₂c.1 hKτ₁
+    ((mul_le_mul_of_nonneg_left hKτ₁ hB₆).trans hBρ.1)
+  have hcells := hY₂.containsLayerBlocks H₂.two_mul_L_le
+  have hWan (b) (hb : b ∈ bondsIn 𝔖₂.Y) := hF.analyticOnNhd_config b hb
+  -- the transformation is holomorphic
+  have hgan (x) (hx : x ∈ 𝔖₂.Y) :
+      AnalyticOnNhd ℂ (fun p ↦ ((𝔖₂.D'.centreGauge (g p)⁻¹ x : GLN) : Mat)) P := fun p hp ↦ by
+    simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv, Units.val_mul]
+    exact (hF.analyticOnNhd_gauge x hx p hp).fun_mul
+      (hF.analyticOnNhd_gauge _ (hbc hx) p hp).val_units_inv
+  -- the identity at the real points, and its continuation
+  have hreal (p) (hp : p ∈ sℝ) : EqOnBondsIn 𝔖₂.Y (W p)
+      ((𝔖₂.D'.minimiserAt hG 𝔖₂.Y Z₂ (S.complexAverages (W p))).gauge
+        (𝔖₂.D'.centreGauge (g p)⁻¹)) := by
+    obtain ⟨V, hV, hVdef, hWV⟩ := hF.exists_data p hp
+    exact h₂ hS hfin H hY H₂ hY₂ hZ hZ₂.toIsRegularCentre hB₃ hε hεa hBε.2.1 hBεa hV
+      (fun _ _ _ _ _ ↦ rfl) hVdef (hF.gauge_mem_carrier p hp) hWV (hdef p (hF.real_subset hp)).2
+  have heq (p) (hp : p ∈ P) := DomainSeq.eqOnBondsIn_gauge_minimiserAt_of_analyticOnNhd
+    hF.eq_zero hΩ hWan (fun i hi b hb hbY d hd ↦ hWan d (bondsIn_mono
+      (hcells i hi b hb (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2) hd))
+    hgan (fun p hp ↦ (hdef p hp).1) (fun p hp ↦ (hdef p hp).2) hreal hp
+  -- the hypothesis of `lem:collar-flow` in the second setting
+  have hflow (p) (hp : p ∈ P) : 𝔖₂.IsFlowBase hG ν (restrict 𝔖₂.X U) Z₂ (τ p)
+      ⟨W p, A p, 𝔖₂.D'.centreGauge (g p)⁻¹⟩ := by
+    refine ⟨hbase p hp, (hdef p hp).2, heq p hp, fun x hx ↦ ?_, fun x _ ↦ by simp,
+      fun x hx X ↦ ?_⟩
+    · simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv]
+      exact mul_mem (hF.gauge_mem p hp x hx) (inv_mem (hF.gauge_mem p hp _ (hbc hx)))
+    · have hinv (y) (hy : y ∈ 𝔖₂.Y) : ‖(((g p)⁻¹ y : GLN) : Mat) - 1‖ ≤ 1 / 16 :=
+        ((g p y).norm_inv_sub_one_le_two_mul (hF.norm_gauge_sub_one_le p hp y hy)
+          (by linarith)).trans (by linarith)
+      simpa using norm_Ad_mul_le_two ((𝔖₂.D'.norm_centreGauge_sub_one_le (hinv x hx)
+        (hinv _ (hbc hx)) (by norm_num)).trans (by norm_num)) (one_mem G.carrier) X
+  refine ⟨fun p hp ↦ ⟨hflow p hp, fun x hx ↦ ?_⟩, hgan, fun p hp x hx ↦ ?_⟩
+  · have key (m : ℝ) (hm : m ≤ c₃) (hAm : ∀ z ∈ 𝔖₂.Y,
+        bc 𝔖₂.D'.toDomSeq z = bc 𝔖₂.D'.toDomSeq x →
+          𝔖₂.D'.spacingAt z * ‖fun μ ↦ A p μ z‖ ≤ m) :
+        ‖((𝔖₂.D'.centreGauge (g p)⁻¹ x : GLN) : Mat) - 1‖ ≤ max K₁ K₃ * m := by
+      have hm₀ : 0 ≤ m := (mul_nonneg (𝔖₂.D'.spacingAt_pos x).le (norm_nonneg _)).trans
+        (hAm x hx rfl)
+      exact (h₃ hS 𝔖₂ ν B₃ H₂ hY₂ ha₀ ha₀c.2.2 _ Z₂ t₂ (τ p) _ hU ht ht₂.2.2 hax hZ₂ hB₆ hBρ.2.2
+        (hflow p hp) x hx m hm hAm).1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hm₀)
+    exact ⟨fun m hm ↦ key m (hm.trans ((min_le_right _ _).trans (min_le_right _ _))),
+      key τ₂ hτ₂c.2.2 fun z hz _ ↦ hsize p hp z hz⟩
+  · simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv]
+    exact mul_mem (hp x hx) (inv_mem (hp _ (hbc hx)))
 
 /-- **`lem:frame-base`(ii), and the first statement of (iii)** (Core), for a holomorphic family of
 configurations of links with real points (`IsLinkFamily`): there are `c > 0` and `K ≥ 1`, depending
@@ -323,82 +493,12 @@ theorem IsFiner.exists_isFlowBase (hr : G.IsLogRadius r) (hG : G.LieInput) (L : 
             Matrix (Fin N) (Fin N) ℂ)) P) ∧
       ∀ p, (∀ x ∈ 𝔖₂.Y, g p x ∈ G.carrier) →
         ∀ x ∈ 𝔖₂.Y, 𝔖₂.D'.centreGauge (g p)⁻¹ x ∈ G.carrier := by
-  obtain ⟨c₁, K₁, hc₁, hK₁, h₁⟩ := exists_isMinimiserAtDefined_of_isBaseRep (G := G) hr hG L
-  obtain ⟨c₂, hc₂, h₂⟩ := IsFiner.exists_eqOnBondsIn_gauge_minimiserAt (G := G) hr hG L
-  obtain ⟨c₃, K₃, hc₃, hK₃, h₃⟩ := exists_norm_gauge_sub_one_le_of_block (G := G) hr hG L
-  refine ⟨min c₁ (min c₂ c₃), max K₁ K₃, by positivity, hK₁.trans (le_max_left _ _), ?_⟩
+  obtain ⟨c, K, hc, hK, h⟩ := IsFiner.exists_isFlowBase_of_isMinimiserFamily.{_} (G := G) hr hG L
+  refine ⟨c, K, hc, hK, ?_⟩
   intro S hS hmT e₁ e₁' e₂ e₂' R₁ R₁' R₂ R₂' _ _ he₁ he₁' he₂ he₂' 𝔖₂ 𝔖 hfin ν B₃ hB₃ ha₀ ha₀c hβ
-    H hY H₂ hY₂ U t₂ hU ht ht₂ hBt hta hax Z Z₂ hZ hZ₂ hB₆ hBρ E _ _ P sℝ V W A g τ γ ε τ₂ hF hγ hε
-    hεa hBε hBεa hτ₂ hτ₂c hKτ hA
-  simp only [le_min_iff] at ha₀c ht₂ hBt hBρ hBε hτ₂c
-  have hY₂Y := hfin.Y_subset
-  have hΩ := hY₂.Ω_one_subset
-  have hbc {x : Site S.size} (hx : x ∈ 𝔖₂.Y) : bc 𝔖₂.D'.toDomSeq x ∈ 𝔖₂.Y :=
-    𝔖₂.D'.bc_mem_of_Ω_one_subset hΩ hx
-  have hUU := eqOnBondsIn_toConfig_extend_restrict 𝔖₂.X U 1
-  have hKτ₁ : K₁ * τ₂ ≤ Z₂.radius := (mul_le_mul_of_nonneg_right (le_max_left _ _) hτ₂).trans
-    (hKτ.trans hZ₂.radius_le)
-  -- (i): the configurations are bases of the second setting
-  have hbase (p) (hp : p ∈ P) :
-      IsBaseRep 𝔖₂ hG ν.βd τ ((restrict 𝔖₂.X U).extend 1).toConfig (A p) (W p) :=
-    ((hF.isBaseRep p hp).of_isFiner hfin hβ).congr hUU.symm (.refl _ _)
-  have hsize (p) (hp : p ∈ P) (x) (hx : x ∈ 𝔖₂.Y) :
-      𝔖₂.D'.spacingAt x * ‖fun μ ↦ A p μ x‖ ≤ τ₂ := by
-    refine le_trans ?_ (hA p hp x hx)
-    refine (mul_le_mul_of_nonneg_right (𝔖₂.spacingAt_le x) (norm_nonneg _)).trans ?_
-    exact le_add_of_nonneg_right (by positivity)
-  -- the minimiser of the second setting is defined
-  have hdef (p) (hp : p ∈ P) := h₁ hS hmT H₂ hY₂ hU ht ht₂.1 hBt.1 hta hZ₂ hB₆
-    (A := A p) (W := W p) (τ := τ₂) ((hbase p hp).eq.mono 𝔖₂.Y_subset_X)
-    (fun b hb ↦ (hbase p hp).form_mem b (bondsIn_mono 𝔖₂.Y_subset_X hb))
-    (fun b hb ↦ (mul_le_mul_of_nonneg_left (norm_le_pi_norm (fun μ ↦ A p μ b.2) b.1)
-      (𝔖₂.D'.spacingAt_pos _).le).trans (hsize p hp b.2 (mem_bondsIn.1 hb).1)) hτ₂ hτ₂c.1 hKτ₁
-    ((mul_le_mul_of_nonneg_left hKτ₁ hB₆).trans hBρ.1)
-  have hcells := hY₂.containsLayerBlocks H₂.two_mul_L_le
-  have hWan (b) (hb : b ∈ bondsIn 𝔖₂.Y) := hF.analyticOnNhd_config b (bondsIn_mono hY₂Y hb)
-  -- the transformation is holomorphic
-  have hgan (x) (hx : x ∈ 𝔖₂.Y) :
-      AnalyticOnNhd ℂ (fun p ↦ ((𝔖₂.D'.centreGauge (g p)⁻¹ x : GLN) : Mat)) P := fun p hp ↦ by
-    simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv, Units.val_mul]
-    exact (hF.analyticOnNhd_gauge x (hY₂Y hx) p hp).fun_mul
-      (hF.analyticOnNhd_gauge _ (hY₂Y (hbc hx)) p hp).val_units_inv
-  -- the identity at the real points, and its continuation
-  have hreal (p) (hp : p ∈ sℝ) : EqOnBondsIn 𝔖₂.Y (W p)
-      ((𝔖₂.D'.minimiserAt hG 𝔖₂.Y Z₂ (S.complexAverages (W p))).gauge
-        (𝔖₂.D'.centreGauge (g p)⁻¹)) := by
-    obtain ⟨V', hV', hVV'⟩ := hF.exists_data p hp
-    have hpP := hF.real_subset hp
-    exact h₂ hS hfin H hY H₂ hY₂ hZ hZ₂.toIsRegularCentre hB₃ hε hεa hBε.2.1 hBεa hV' hVV'
-      (hF.isDefined p hpP) (hF.gauge_mem_carrier p hp) (hF.eq_gauge p hpP) (hdef p hpP).2
-  have heq (p) (hp : p ∈ P) := DomainSeq.eqOnBondsIn_gauge_minimiserAt_of_analyticOnNhd
-    hF.eq_zero hΩ hWan (fun i hi b hb hbY d hd ↦ hWan d (bondsIn_mono
-      (hcells i hi b hb (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2) hd))
-    hgan (fun p hp ↦ (hdef p hp).1) (fun p hp ↦ (hdef p hp).2) hreal hp
-  -- the hypothesis of `lem:collar-flow` in the second setting
-  have hflow (p) (hp : p ∈ P) : 𝔖₂.IsFlowBase hG ν (restrict 𝔖₂.X U) Z₂ τ
-      ⟨W p, A p, 𝔖₂.D'.centreGauge (g p)⁻¹⟩ := by
-    refine ⟨hbase p hp, (hdef p hp).2, heq p hp, fun x hx ↦ ?_, fun x _ ↦ by simp,
-      fun x hx X ↦ ?_⟩
-    · simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv]
-      exact mul_mem (hF.gauge_mem p hp x (hY₂Y hx)) (inv_mem (hF.gauge_mem p hp _ (hY₂Y (hbc hx))))
-    · have hinv (y) (hy : y ∈ 𝔖₂.Y) : ‖(((g p)⁻¹ y : GLN) : Mat) - 1‖ ≤ 1 / 16 :=
-        ((g p y).norm_inv_sub_one_le_two_mul (hF.norm_gauge_sub_one_le p hp y (hY₂Y hy))
-          (by linarith)).trans (by linarith)
-      simpa using norm_Ad_mul_le_two ((𝔖₂.D'.norm_centreGauge_sub_one_le (hinv x hx)
-        (hinv _ (hbc hx)) (by norm_num)).trans (by norm_num)) (one_mem G.carrier) X
-  refine ⟨fun p hp ↦ ⟨hflow p hp, fun x hx ↦ ?_⟩, hgan, fun p hp x hx ↦ ?_⟩
-  · have key (m : ℝ) (hm : m ≤ c₃) (hAm : ∀ z ∈ 𝔖₂.Y,
-        bc 𝔖₂.D'.toDomSeq z = bc 𝔖₂.D'.toDomSeq x →
-          𝔖₂.D'.spacingAt z * ‖fun μ ↦ A p μ z‖ ≤ m) :
-        ‖((𝔖₂.D'.centreGauge (g p)⁻¹ x : GLN) : Mat) - 1‖ ≤ max K₁ K₃ * m := by
-      have hm₀ : 0 ≤ m := (mul_nonneg (𝔖₂.D'.spacingAt_pos x).le (norm_nonneg _)).trans
-        (hAm x hx rfl)
-      exact (h₃ hS 𝔖₂ ν B₃ H₂ hY₂ ha₀ ha₀c.2.2 _ Z₂ t₂ τ _ hU ht ht₂.2.2 hax hZ₂ hB₆ hBρ.2.2
-        (hflow p hp) x hx m hm hAm).1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hm₀)
-    exact ⟨fun m hm ↦ key m (hm.trans ((min_le_right _ _).trans (min_le_right _ _))),
-      key τ₂ hτ₂c.2.2 fun z hz _ ↦ hsize p hp z hz⟩
-  · simp only [DomainSeq.centreGauge, Pi.inv_apply, inv_inv]
-    exact mul_mem (hp x hx) (inv_mem (hp _ (hbc hx)))
+    H hY H₂ hY₂ U t₂ hU ht ht₂ hBt hta hax Z Z₂ hZ hZ₂ hB₆ hBρ E _ _ P sℝ V W A g τ γ ε τ₂ hF
+  exact h hS hmT hfin hB₃ ha₀ ha₀c H hY H₂ hY₂ hU ht ht₂ hBt hta hax hZ hZ₂ hB₆ hBρ
+    (hF.isMinimiserFamily hfin) fun p hp ↦ (hF.isBaseRep p hp).of_isFiner hfin hβ
 
 end LocalisedSetting
 

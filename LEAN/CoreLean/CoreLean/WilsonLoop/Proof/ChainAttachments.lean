@@ -16,6 +16,13 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChain
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChainNumbers
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyTrivial
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Core.ThroughConditionsSmall
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
@@ -582,6 +589,32 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.thirdData_of_comparisons
   have _ := @Label.AreSmallOld.thirdData_transform
   have _ := @Label.AreSmallOld.third_configuration
+  -- prop:third-pair-base, "The third configuration as a minimiser of the settings": the settings of
+  -- the second operation are finer than that of the label of the first.
+  have _ := @Label.AreSmallOld.isFiner_labelSetting
+  -- prop:third-pair-base, "The base as a transform of the minimiser" and "The current": a
+  -- holomorphic family of transforms of the minimiser of a coarser setting satisfies def:chain-base
+  -- in a finer one, over any reference field, and such a field has a centre.
+  have _ := @HasSupportMovedMinimiser.exists_isReferenceCentre
+  have _ := @LocalisedSetting.IsFiner.exists_isChainBaseAt_of_isMinimiserFamily.{0}
+  -- prop:third-pair-base, "The base as a transform of the minimiser": t and R are holomorphic
+  -- functions of the parameters, and t is real at the real ones; def:chain-pair, the minimiser of a
+  -- localised sequence is in the axial gauge.
+  have _ := @DomainSeq.exists_axialOnBlock_minimiserAt
+  have _ := @ThirdPairData.isHolomorphicFamily_const.{0}
+  have _ := @ThirdPairData.IsHolomorphicFamily.analyticOnNhd_config.{0}
+  have _ := @ThirdPairData.IsHolomorphicFamily.gauge_mem_carrier.{0}
+  -- prop:third-pair-base, "The third configuration as a minimiser of the settings": the third pair
+  -- of an operation is a family of transforms of the minimiser of the setting of its label.
+  have _ := @Label.IsThirdPairOperation.exists_nearForm_mem_lieC
+  have _ := @Label.IsThirdPairFamily.exists_isMinimiserFamily.{0}
+  -- the hypotheses on the first operation can be met: the trivial configuration.
+  have _ := @Label.exists_isThirdPairFamily_one.{0}
+  -- prop:third-pair-base, the condition (c): the smallness which the proof uses.
+  have _ := @MinimiserConstants.exists_isThirdBaseSmall
+  -- prop:third-pair-base: the third pair is a base for the chain of an operation of a lower order.
+  have _ := @Label.IsThirdPairOperation.exists_gaugeField_and_centreGauge
+  have _ := @Label.IsThirdPairFamily.exists_isChainBase.{0}
   trivial
 
 end CoreLean.WilsonLoop

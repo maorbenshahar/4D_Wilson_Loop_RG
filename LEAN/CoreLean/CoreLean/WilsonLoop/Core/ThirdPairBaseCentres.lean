@@ -23,6 +23,8 @@ centres (`eq:third-base-centre-bound`).
 * `ThirdPairData.centreGauge_mem`: `s` has its values in `G`.
 * `ThirdPairData.centreGauge_mul_gauge_of_mem`, `centreGauge_mul_gauge_of_mem_siteNbhd`,
   `centreGauge_mul_gauge_of_notMem`: the product `st` in the three cases.
+* `Label.IsThirdPairOperation.norm_transition_sub_one_le`: `ϖ` is near the identity between the
+  two gauges.
 * `Label.IsThirdPairOperation.norm_centreGauge_mul_gauge_sub_one_le`: the bound.
 
 ## References
@@ -150,6 +152,29 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {D : ThirdPairData N C.toScales} {f h₁ υ g : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {a b c : ℝ} {y : Site C.size}
 
+/-- **`ϖ` is near the identity between the two gauges** (Core, `prop:third-pair`(iii)): at the sites
+of the domain `Y₁` farther than `5M_c a_h` from `𝒲₂` at which `χ_♯` does not vanish. -/
+theorem norm_transition_sub_one_le
+    (h : ℓ.IsThirdPairOperation P 𝒳 Y hG eMc β β' t e eb α₀ cr W₁ V H₁ H₂ y₁ S₀ T₁ A H v w h₀ D)
+    (hB : ℓ.IsThirdPairBounded P 𝒳 Y eMc β M T₁ D) (hL : 4 ≤ C.L)
+    (hy : y ∈ (C.pi n ℓ.ord_le).unionSites Y)
+    (hy₅ : y ∉ siteNbhd D.hole (5 * C.L ^ eMc * C.L ^ P.oldOrder n)) (hχ : D.smooth y ≠ 0) :
+    ‖(D.transition y : Mat) - 1‖ ≤ M := by
+  have hD := h.isThirdPairData
+  obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h.fourteen_le h.eMc_add_two_le
+  have hy₆ : y ∈ siteNbhd D.hole ((6 * C.L ^ eMc - 2) * C.L ^ P.oldOrder n) := by
+    by_contra hy₆
+    exact hχ (hD.isSmoothCutoff.eq_zero y hy₆)
+  have h₆ := IsThirdPairData.outer_add_le (P := P) (n := n) (Nat.one_le_pow eMc _ C.L_pos)
+  have hy₈ : y ∈ siteNbhd D.hole (8 * C.L ^ eMc * C.L ^ P.oldOrder n) :=
+    siteNbhd_mono Subset.rfl (by simp only [mul_assoc] at h₆ ⊢; omega) hy₆
+  have hyS : y ∈ ℓ.thirdSurface P 𝒳 Y :=
+    mem_inter.2 ⟨hy, mem_inter.2 ⟨siteNbhd_mono Subset.rfl (by rw [mul_assoc]; omega)
+      (hD.hole_eq ▸ hy₈), mem_siteNbhd.2 ⟨y, mem_compl.2 fun h' ↦
+        hy₅ (subset_siteNbhd _ _ (hD.hole_eq ▸ h')), by simp⟩⟩⟩
+  exact hB.transition_le y hyS
+    (fun h' ↦ hy₅ (siteNbhd_mono Subset.rfl (by simp only [add_mul, mul_assoc]; omega) h')) hy₈
+
 /-- **The transformation at the centres of the blocks** (Core, `eq:third-base-centre-bound`): at a
 site `y` of the domain `Y₁` the product `s(y)t(y)` is within `8e + 4M + 5(a + b + 2c)` of the
 identity, for the number `M` of `prop:third-pair`(iii), if outside `𝒲₂`, farther than `5M_c a_h`
@@ -204,18 +229,13 @@ theorem norm_centreGauge_mul_gauge_sub_one_le
   -- the factor `e^{-iχ_♯λ}`, which is `1` beyond `6M_c a_h`
   have hE : ‖((expU (Complex.I • D.twist y) : GLN) : Mat) - 1‖ ≤ 4 * M ∧
       (D.smooth y = 1 → ‖(D.transition y : Mat) - 1‖ < 1) := by
-    by_cases hy₆ : y ∈ siteNbhd D.hole ((6 * C.L ^ eMc - 2) * C.L ^ P.oldOrder n)
-    · have h₆ := IsThirdPairData.outer_add_le (P := P) (n := n) (Nat.one_le_pow eMc _ C.L_pos)
-      have hy₈ : y ∈ siteNbhd D.hole (8 * C.L ^ eMc * C.L ^ P.oldOrder n) :=
-        siteNbhd_mono Subset.rfl (by simp only [mul_assoc] at h₆ ⊢; omega) hy₆
-      have hϖ := hB.transition_le y (hyK (by rw [mul_assoc]; omega) (hD.hole_eq ▸ hy₈))
-        (fun h' ↦ hy₅' (siteNbhd_mono Subset.rfl (by simp only [add_mul, mul_assoc]; omega) h')) hy₈
-      exact ⟨ThirdPairData.norm_expU_twist_sub_one_le (hD.isSmoothCutoff.mem_Icc y) hϖ
-        (by linarith), fun _ ↦ hϖ.trans_lt (by linarith)⟩
-    · have hχ := hD.isSmoothCutoff.eq_zero y hy₆
-      refine ⟨?_, fun h' ↦ absurd (hχ.symm.trans h') zero_ne_one⟩
+    by_cases hχ : D.smooth y = 0
+    · refine ⟨?_, fun h' ↦ absurd (hχ.symm.trans h') zero_ne_one⟩
       rw [ThirdPairData.twist, hχ]
       simpa using hM₀
+    · have hϖ := h.norm_transition_sub_one_le hB hL hy hy₅' hχ
+      exact ⟨ThirdPairData.norm_expU_twist_sub_one_le (hD.isSmoothCutoff.mem_Icc y) hϖ
+        (by linarith), fun _ ↦ hϖ.trans_lt (by linarith)⟩
   obtain ⟨hk₁, hf, hυ, hg⟩ := hk hy₅
   rw [ThirdPairData.centreGauge_mul_gauge_of_notMem hy₅' hE.2, hk₁, Units.val_mul]
   have hu : h₁ y * (D.boxGauge y)⁻¹ ∈ G.carrier :=

@@ -299,13 +299,15 @@ theorem exists_isThirdPairOperation_one (hG : G.LieInput) (hGc : G.carrier ≤ G
     (hβ₁ : β ≤ 1) (ht : 0 ≤ t) (he : C.spacing (P.oldOrder n) / C.spacing n * t ≤ e)
     (heb : 0 ≤ eb) (hα₀ : 0 ≤ α₀) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) :
-    ∃ D : ThirdPairData N C.toScales, ℓ.IsThirdPairOperation P 𝒳 Y hG eMc β β t e eb α₀ 1 1 1 0 0 0
-      0 0 0 0 1 (fun _ ↦ 1) (fun _ _ ↦ (1 : G.carrier)) D := by
+    ∃ D : ThirdPairData N C.toScales,
+      (D.base = 1 ∧ D.third = 1 ∧ D.frameGauge = 1 ∧ D.innerGauge = 1) ∧
+      ℓ.IsThirdPairOperation P 𝒳 Y hG eMc β β t e eb α₀ 1 1 1 0 0 0 0 0 0 0 1 (fun _ ↦ 1)
+        (fun _ _ ↦ (1 : G.carrier)) D := by
   have he₀ := (mul_nonneg (div_nonneg (C.spacing_pos (P.oldOrder n)).le
     (C.spacing_pos n).le) ht).trans he
-  obtain ⟨D, h₁, h₂, -, hD, hv, hT, hI, hIn, hP⟩ :=
+  obtain ⟨D, h₁, h₂, -, h₃, hD, hv, hT, hI, hIn, hP⟩ :=
     ℓ.exists_isThirdPairInside_one P 𝒳 Y (eMc := eMc) G hL heMc β β he₀ ht hα₀ h𝒳
-  exact ⟨D, {
+  exact ⟨D, ⟨h₁, h₃⟩, {
     areSmallOld := h𝒳
     isUnionOfComponents := hY
     isThirdPairData := hD

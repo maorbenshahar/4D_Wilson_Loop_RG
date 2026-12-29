@@ -31,6 +31,8 @@ this condition is derived, block by block, from the smallness of the move.
   configuration into the axial gauge differ on a block by a constant.
 * `CoreLean.WilsonLoop.DomainSeq.exists_axialOnBlock_gaugedMove_and_norm_le`: the transformation of
   `def:gauged-move` makes the moved configuration axial on a block, and is close to `1` there.
+* `CoreLean.WilsonLoop.DomainSeq.exists_axialOnBlock_minimiserAt`: the minimiser of a localised
+  sequence is in the axial gauge on every block.
 * `CoreLean.WilsonLoop.LocalisedSetting.isAxialGauge_of_chainStep`: a field in the axial gauge of a
   sequence is in that of the localised sequence.
 * `CoreLean.WilsonLoop.LocalisedSetting.exists_norm_gauge_sub_one_le_of_block`: the bound for the
@@ -304,6 +306,46 @@ theorem IsRegularCentre.axialOnBlock {a₀v a₁v B₃ : ℝ} {Z : MinimiserCent
   rw [GField.toConfig_apply, SupportField.extend_of_mem _ _ (bondsIn_mono hp hb)]
   rfl
 
+/-- **The minimiser of a localised sequence is in the axial gauge** (Core, `def:chain-pair`,
+`def:gauged-move`: "a gauged move, which satisfies the equations of the axial gauge"), on every
+block, about a regular centre with a small polydisc: there is `c > 0`, depending on `G`, `r` and `L`
+only, such that this holds for `a^v_0 ≤ c` and `B₆ρ ≤ c`, wherever the minimiser is defined.  A
+block which is not a single site lies in `Ω'_1`, and so in the support. -/
+theorem exists_axialOnBlock_minimiserAt (hr : G.IsLogRadius r) (hG : G.LieInput) (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+      {D : DomainSeq S e he R} {Y : Finset (Site S.size)} {a₀v a₁v B₃ : ℝ},
+      D.MinimiserUniquenessHyp hr Y hG a₀v a₁v B₃ → D.HasCollar Y → 0 ≤ a₀v → a₀v ≤ c →
+      ∀ {Z : MinimiserCentre G S}, D.IsRegularCentre hr hG Y a₀v a₁v Z → 0 ≤ Z.bound →
+      Z.bound * Z.radius ≤ c → ∀ {V : ComplexData N S}, D.IsMinimiserAtDefined hG Y a₀v Z V →
+      ∀ p : BPt D.toSeqDom,
+        AxialOnBlock D.toSeqDom p ((D.minimiserAt hG Y Z V).cast D.size_eq_N0) := by
+  obtain ⟨ρ, K, hρ, hK, h⟩ := exists_axialOnBlock_gaugedMove_and_norm_le G L
+  rcases Nat.eq_zero_or_pos L with rfl | hL
+  · exact ⟨1, one_pos, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
+  refine ⟨min ρ (regAvgSmallConst G r L), lt_min hρ (regAvgSmallConst_pos G hr.pos hL), ?_⟩
+  intro S hS e he R _ D Y a₀v a₁v B₃ H hW ha₀ ha Z hZ hB₆ hBρ V hdef p
+  subst hS
+  rw [le_min_iff] at ha hBρ
+  rcases Nat.eq_zero_or_pos p.val.1 with h0 | h0
+  · exact fun j hj ↦ absurd hj (by omega)
+  have hT (z) (hz : z ∈ (S.cells p.val.1 p.2.1).sites (D.bptSite p)) :
+      D.toDomSeq.sc z = p.val.1 ∧ z ∈ D.Ω p.val.1 := by
+    have hs := (D.sc_eq_and_mem_sites_of_ef_mem_Δy p ((D.ef_mem_Δy_iff p).2 hz)).1
+    exact ⟨hs, D.mem_toDomSeq_Ω.1 (hs ▸ D.toDomSeq.mem_sc z)⟩
+  have hTY : (S.cells p.val.1 p.2.1).sites (D.bptSite p) ⊆ Y := fun z hz ↦
+    hW.Ω_one_subset (D.Ω_anti h0 (hT z hz).2)
+  have hc := CubeGrid.mem_sites.2 ((S.cells p.val.1 p.2.1).cubeOf_centre (D.bptSite p))
+  have hZp := hW.plaqDev_le_of_mem_regularFields (hZ.restrict_field ▸
+    (H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) hZ.isRegularData).1.1) p.2.1 hc
+      (hT _ hc).1
+  exact (h rfl D Z.field _ _ (mul_nonneg hB₆ ((norm_nonneg _).trans hdef.layerRows_mem.2)) hBρ.1 p
+    (fun q hq ↦ (hZp q hq).trans (by gcongr; exact ha.1))
+    (fun b hb ↦ ⟨hdef.isSupportBackgroundBase.complexAxialForm_mem_lieC hdef.layerRows_mem _ _,
+      hdef.isSupportBackgroundBase.mul_norm_complexAxialForm_le hdef.layerRows_mem
+        (mul_le_mul_of_nonneg_left hdef.layerRows_mem.2 hB₆)
+        (D.spacing_le_vectorBlockSpacing p.2.1 (by simpa using (hT _ (mem_bondsIn.1 hb).1).2)) _⟩)
+    (hZ.axialOnBlock H hW.Ω_one_subset ha₀ ha.2 hTY)).1
+
 end CoreLean.WilsonLoop.DomainSeq
 
 namespace CoreLean.WilsonLoop.LocalisedSetting
@@ -378,11 +420,13 @@ theorem exists_norm_gauge_sub_one_le_of_block (hr : G.IsLogRadius r) (hG : G.Lie
   obtain ⟨ρ, K, hρ, hK, h⟩ := DomainSeq.exists_axialOnBlock_gaugedMove_and_norm_le G L
   rcases Nat.eq_zero_or_pos L with rfl | hL
   · exact ⟨1, 1, one_pos, one_pos, fun {S} hS ↦ absurd S.L_pos (by omega)⟩
-  refine ⟨min ρ (regAvgSmallConst G r L), K, lt_min hρ (regAvgSmallConst_pos G hr.pos hL), hK, ?_⟩
+  obtain ⟨c₁, hc₁, h₁⟩ := DomainSeq.exists_axialOnBlock_minimiserAt (G := G) hr hG L
+  refine ⟨min (min ρ c₁) (regAvgSmallConst G r L), K,
+    lt_min (lt_min hρ hc₁) (regAvgSmallConst_pos G hr.pos hL), hK, ?_⟩
   intro S hS e e' he he' R R' _ 𝔖 ν B₃ H hW ha₀ ha U Z t τ₀ B hU ht htc hax hZ hB₆ hBρ hB x hx m hτ
     hm
   subst hS
-  rw [le_min_iff] at ha htc hBρ hτ
+  simp only [le_min_iff] at ha htc hBρ hτ
   have hΩ := hW.Ω_one_subset
   have hYX := 𝔖.Y_subset_X
   set p := determiningBlockOfFine 𝔖.D'.toSeqDom (x.cast 𝔖.D'.size_eq_N0) with hp_def
@@ -412,29 +456,19 @@ theorem exists_norm_gauge_sub_one_le_of_block (hr : G.IsLogRadius r) (hG : G.Lie
       (plaqDev (U.extend 1) q : ℝ) ≤ ρ * (S.spacing 0 / S.spacing p.val.1) ^ 2 := by
     have hq' := (mem_plaquettesIn.1 hq).2
     refine (hU.plaqDev_le ht p.2.1 (hq'.trans fun z hz ↦ mem_inter.2
-      ⟨hYX (hTY hz), ?_⟩)).trans (mul_le_mul_of_nonneg_right htc.1 (sq_nonneg _))
+      ⟨hYX (hTY hz), ?_⟩)).trans (mul_le_mul_of_nonneg_right htc.1.1 (sq_nonneg _))
     exact hTΩ z hz
-  have hZp := hW.plaqDev_le_of_mem_regularFields (hZ.restrict_field ▸
-    (H.isMinimal_axialMinimiser (TransportRule.mean S hr hG) hZ.isRegularData).1.1) p.2.1 hxp hs
   -- the reference field is in the axial gauge of the localised sequence
   have hUax : AxialOnBlock 𝔖.D'.toSeqDom p ((U.extend 1).toConfig.cast 𝔖.D'.size_eq_N0) := by
     have hch : 𝔖.D'.MeanChains hr (U.extend 1) := DomainSeq.meanChains_of_plaqDev_le ht htc.2
       fun i hi hik ↦ hU.hasSmallPlaquettes ht hΩ hi hik
     exact (hch.isAxialGauge_iff_axialOnBlock (hG := hG)).1 (𝔖.isAxialGauge_of_chainStep hΩ hax) p
   -- the minimiser at the data of the base is in the axial gauge
-  have hdef := hB.isDefined
-  have hMax := (h rfl 𝔖.D' Z.field _ _ (mul_nonneg hB₆ ((norm_nonneg _).trans
-    hdef.layerRows_mem.2)) hBρ.1 p (fun q hq ↦ (hZp q hq).trans (by gcongr; exact ha.1))
-    (fun b hb ↦ ⟨hdef.isSupportBackgroundBase.complexAxialForm_mem_lieC hdef.layerRows_mem _ _,
-      hdef.isSupportBackgroundBase.mul_norm_complexAxialForm_le hdef.layerRows_mem
-        (mul_le_mul_of_nonneg_left hdef.layerRows_mem.2 hB₆)
-        (𝔖.D'.spacing_le_vectorBlockSpacing p.2.1
-          (by simpa using hTΩ _ (mem_bondsIn.1 hb).1)) _⟩)
-    (hZ.toIsRegularCentre.axialOnBlock H hΩ ha₀ ha.2 hTY)).1
+  have hMax := h₁ rfl H hW ha₀ ha.1.2 hZ.toIsRegularCentre hB₆ hBρ.1.2 hB.isDefined p
   -- the base is a small move of the reference field
   have hS := hB.isBaseRep
   have hτ₀ : 0 ≤ m := le_trans (by have := 𝔖.D'.spacingAt_pos x; positivity) (hm x hx rfl)
-  have key := (h rfl 𝔖.D' (U.extend 1) B.form m hτ₀ hτ.1 p hUp (fun b hb ↦ ?_) hUax).2
+  have key := (h rfl 𝔖.D' (U.extend 1) B.form m hτ₀ hτ.1.1 p hUp (fun b hb ↦ ?_) hUax).2
     (fun z ↦ (B.gauge z)⁻¹) (fun z hz X ↦ (hB.norm_Ad_le z (hTY hz) X).2)
     (axialOnBlock_congr hMax (DomainSeq.agreesOnDeterminingBlock_cast fun b hb ↦ ?_)) _ hbc
     (by rw [hB.gauge_bc x hx, _root_.inv_one]) x hxp

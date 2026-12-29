@@ -19,8 +19,9 @@ public import CoreLean.WilsonLoop.Core.LocalReference
 
 * `LocalisedSetting.IsChainBaseAt.arguments` gives the reference field, the flow base and
   the extra bound used by `prop:first-configuration` and `prop:second-configuration`.
-* `Label.AreSmallOld.IsChainBase.chainStep_eq_one` gives the axial hypothesis on the
-  restricted field of the first configuration.
+* `Label.AreSmallOld.chainStep_extend_restrict_eq_one`,
+  `Label.AreSmallOld.IsChainBase.chainStep_eq_one` give the axial hypothesis on the restricted
+  field of the first configuration.
 
 ## Implementation notes
 
@@ -146,11 +147,12 @@ theorem IsChainBase.mono_boxes {KΛ' : ℝ} (h : h𝒳.IsChainBase 𝔟 hL ν Y�
   { h with
     boxes := fun X hX hXY ↦ (h.boxes X hX hXY).imp fun _ H ↦ ⟨H.1.trans (by gcongr), H.2⟩ }
 
-/-- The axial hypothesis of `prop:first-configuration` follows from `def:chain-base`(i).
-The transport for a site in a union of cubes of `π_n` only reads bonds of that union. -/
-theorem IsChainBase.chainStep_eq_one
-    (h : h𝒳.IsChainBase 𝔟 hL ν Y₁ Y₂ Y₃ Y s sℝ U F KΛ t τ)
-    {T : Finset (Site C.size)} (hT : (π).IsUnion T) (hTY : T ⊆ Y)
+omit [NeZero N] in
+/-- **The axial condition on a union of cubes of `π_n`** for the restricted field: the transport for
+a site in the union only reads bonds of it. -/
+theorem chainStep_extend_restrict_eq_one {T : Finset (Site C.size)} (hT : (π).IsUnion T)
+    (hU : ∀ x ∈ T, ∀ m < (h𝒳.chainNewSeq hL).toDomSeq.sc x,
+      (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG).chainStep 𝔟.hr U m x = 1)
     {x : Site C.size} (hx : x ∈ T) {m : ℕ} (hm : m < (h𝒳.chainNewSeq hL).toDomSeq.sc x) :
     (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG).chainStep 𝔟.hr ((restrict T U).extend 1) m x = 1 := by
   have hmn : m + 1 ≤ n := by
@@ -158,10 +160,19 @@ theorem IsChainBase.chainStep_eq_one
     have hx' := ((h𝒳.chainNewSeq hL).toDomSeq.mem_iff x (m + 1)).2 hm
     have := (h𝒳.chainNewSeq hL).Ω_anti hn hx'
     simp [chainNewSeq_Ω_succ] at this
-  refine Eq.trans ?_ (h.axial x (hTY hx) m hm)
+  refine Eq.trans ?_ (hU x hx m hm)
   exact TransportRule.chainStep_congr _ _ (hmn.trans ℓ.ord_le) (T := T)
     (hT.of_dvd ((C.cells_side_dvd_cells _ ℓ.ord_le hmn).trans (C.cells_side_dvd_pi ℓ.ord_le)))
     (fun μ y hy hy' ↦ extend_of_mem _ _ (mem_bondsIn.2 ⟨hy, hy'⟩)) hx
+
+/-- The axial hypothesis of `prop:first-configuration` follows from `def:chain-base`(i).
+The transport for a site in a union of cubes of `π_n` only reads bonds of that union. -/
+theorem IsChainBase.chainStep_eq_one
+    (h : h𝒳.IsChainBase 𝔟 hL ν Y₁ Y₂ Y₃ Y s sℝ U F KΛ t τ)
+    {T : Finset (Site C.size)} (hT : (π).IsUnion T) (hTY : T ⊆ Y)
+    {x : Site C.size} (hx : x ∈ T) {m : ℕ} (hm : m < (h𝒳.chainNewSeq hL).toDomSeq.sc x) :
+    (TransportRule.mean C.toScales 𝔟.hr 𝔟.hG).chainStep 𝔟.hr ((restrict T U).extend 1) m x = 1 :=
+  chainStep_extend_restrict_eq_one hT (fun x hx ↦ h.axial x (hTY hx)) hx hm
 
 end Label.AreSmallOld
 
