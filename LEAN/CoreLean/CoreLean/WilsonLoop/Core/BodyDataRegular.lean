@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.PlaquetteCells
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsGluing
 public import CoreLean.WilsonLoop.Core.WilsonTailAtPair
 public import CoreLean.WilsonLoop.Core.WilsonTailPairData
 
@@ -34,10 +35,8 @@ domains of the sequence of the label, so there data near regular data are regula
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.Label.AreSmallOld.mem_outerSeqOn_Ω_iff_labelSeqOn`: the domains of the two
-  sequences, localised to `𝖻_X`, agree off `X^{∼-2}`.
 * `CoreLean.WilsonLoop.exists_isRegularData_labelSeqOn_bodyDomain`: data on `𝖻_X` with two regular
-  parts are regular.
+  parts are regular, the case of one component of `exists_isRegularData_labelSeqOn`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.exists_isBodyDataRegular_of_isBodyDataNear`: the data of
   `c₁` are regular.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsBodyDataRegular.exists_chain`: the agreement of the data
@@ -84,38 +83,6 @@ theorem AreSmallOld.notMem_chainNbhd_of_notMem_componentInterior (h𝒳 : ℓ.Ar
   have hxΩ : x ∈ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω hk (mem_sdiff.2 ⟨hx, hxI⟩)
   exact (h𝒳 X' hX').notMem_Ω_of_mem_oldNbhd_three (oldNbhd_mono (by norm_num) hxX')
     (ℓ.toDomainSeq.Ω_anti (h𝒳 X' hX').oldOrder_lt hxΩ)
-
-/-- **The sequence of the second configuration and that of the label, localised to the body, have
-the same domains off `X^{∼-2}`** (Core, `def:chain-sequences`(iii)): there the sequence of the label
-has the scale `n`, and so has the old sequence, which is cut at `𝒲₂` only. -/
-theorem AreSmallOld.mem_outerSeqOn_Ω_iff_labelSeqOn (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (𝔟 : BoundaryParams C G) (hX : X ∈ 𝒳) {x : Site C.size} (hx : x ∈ Y₁) (hxI : x ∉ I₂) (j : ℕ) :
-    x ∈ (h𝒳.outerSeqOn 𝔟 hL Y₁).Ω j ↔ x ∈ (ℓ.labelSeqOn 𝔟 Y₁).Ω j := by
-  have hxΩ : x ∈ ℓ.Ω n := (h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
-    (mem_sdiff.2 ⟨hx, hxI⟩)
-  have hO : x ∈ outerSeq[h𝒳, hL, 𝔟].Ω n := by
-    rw [h𝒳.chainOuterSeq_Ω hL _ _ (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt),
-      chainCutΩ_of_gt (h𝒳 X hX).oldOrder_lt]
-    exact mem_inter.2 ⟨h𝒳.Ω_subset_chainOldΩ n hxΩ,
-      mem_compl.2 (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX (Nat.zero_le 3) hx hxI)⟩
-  rcases le_or_gt j n with hj | hj
-  · rw [AreSmallOld.outerSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_le hj,
-      DomainSeq.localisedSeq_Ω_of_le hj, mem_inter, mem_inter]
-    exact and_congr_left fun _ ↦ iff_of_true (DomainSeq.Ω_anti _ hj hO)
-      (ℓ.toDomainSeq.Ω_anti hj hxΩ)
-  · rw [AreSmallOld.outerSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj,
-      DomainSeq.localisedSeq_Ω_of_lt hj]
-
-/-- The two sequences have the same bonds of the layers in the body with no end in `X^{∼-2}`. -/
-theorem AreSmallOld.mem_layerBonds_outerSeqOn_iff_labelSeqOn (h𝒳 : ℓ.AreSmallOld P 𝒳)
-    (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) (hX : X ∈ 𝒳) {i : ℕ} {hi : i ≤ C.k}
-    {b : Fin 4 × Site (C.cellNum i)} (hb : b ∈ C.bondsWithin i hi Y₁)
-    (hbI : b ∉ C.bondsMeeting i hi I₂) :
-    b ∈ (h𝒳.outerSeqOn 𝔟 hL Y₁).layerBonds i hi ↔ b ∈ (ℓ.labelSeqOn 𝔟 Y₁).layerBonds i hi := by
-  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-  rw [Scales.mem_bondsMeeting, not_or] at hbI
-  simp only [DomainSeq.mem_layerBonds, h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn hL 𝔟 hX h₁ hbI.1,
-    h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn hL 𝔟 hX h₂ hbI.2]
 
 end Label
 
@@ -291,97 +258,23 @@ theorem exists_isRegularData_labelSeqOn_bodyDomain {r : ℝ} (hr : G.IsLogRadius
           bondDeviation (V i) (V₂ i) b ≤ ENNReal.ofReal ε) →
       IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) V a := by
-  classical
-  obtain ⟨c, Cr, hc, hCr, hpert⟩ := exists_isRegularData_of_deviationOnLayersLe hr hG L
+  obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔟 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL X hX V V₀ V₂ a ε hε hεc hεa hV₀ hV₂ hin hout
-  subst hCL hrr
-  have hXY : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.bodyDomain X 0 := unionSites_subset_bodyDomain
-  -- the domains of the label localised to `X` and to the body agree in `X^{∼-1}`
-  have hΩ {x} (hx : x ∈ ℓ.componentInterior X) (j : ℕ) :
-      x ∈ (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).Ω j ↔
-        x ∈ (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X)).Ω j := by
-    rcases le_or_gt j n with hj | hj
-    · have h := componentInterior_subset_minimalDomain hL 𝔟.M₁_le 𝔟.eMc_add_two_le hj hx
-      rw [labelSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_le hj,
-        DomainSeq.localisedSeq_Ω_of_le hj, mem_inter, mem_inter]
-      exact and_congr_right fun _ ↦ iff_of_true (minimalDomain_mono hXY j h) h
-    · rw [labelSeqOn, labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj,
-        DomainSeq.localisedSeq_Ω_of_lt hj]
-  -- the data of the label in `X`, with the values of `V` in `X^{∼-1}`
-  have HX := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
-    (𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X))
-  have hXW : (C.pi n ℓ.ord_le).unionSites X ⊆ ℓ.chainNewSupport 𝒳 :=
-    (unionSites_subset_treatedRegion hX).trans subset_union_right
-  rw [inter_eq_left.2 hXW] at HX
-  have h₀ : IsRegularData 𝔟.hr (ℓ.labelSeqOn 𝔟 ((C.pi n ℓ.ord_le).unionSites X))
-      ((C.pi n ℓ.ord_le).unionSites X)
-        (Data.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.componentInterior X)) V V₀) a := by
-    refine (Data.EqOnLayers.isRegularData_iff_of_containsPlaquetteBlocks ⟨fun i hi b hb _ _ ↦ ?_⟩
-      HX.two_mul_L_le (HX.hasCollar.containsPlaquetteBlocks HX.two_mul_L_le)).2 hV₀
-    by_cases hbI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X)
-    · obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbI
-      rw [Data.piecewise_apply_of_mem hi hbI]
-      refine hin i hi b ?_ hbI
-      simpa only [DomainSeq.mem_layerBonds, hΩ h₁, hΩ h₂] using hb
-    · exact Data.piecewise_apply_of_notMem hi hbI
-  -- the data off `X^{∼-2}`, with the values of `V₂` on the bonds which meet this set
-  obtain ⟨S, hS⟩ := h𝔟.exists_support_toDomainSeq_eq_supportPlus ℓ
-  obtain ⟨S', hS'⟩ : ∃ S' : (h𝒳.outerSeqOn 𝔟 hL (ℓ.bodyDomain X 0)).Support K.eM₁ h𝔟.eM₁_le K.R₂,
-      S'.sites = ℓ.bodyDomain X 0 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) :=
-    ⟨(h𝒳.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h𝔟.M₁_eq.symm ▸ K.M₁_pos) h𝔟.eM₁_le_eM
-      h𝔟.R₂_mul_M₁_le S).localisedInter
-        (𝔟.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0)))
-          (h𝔟.eM₁_le_eMc.trans (Nat.le_succ _)) (h𝔟.M₁_eq.symm ▸ K.M₁_pos) h𝔟.R₂_mul_M₁_le,
-      congrArg (fun T ↦ ℓ.bodyDomain X 0 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ T)) hS⟩
-  have h₂ : IsRegularData 𝔟.hr (h𝒳.outerSeqOn 𝔟 hL (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
-        (Data.piecewise (fun i hi ↦ C.bondsMeeting i hi (ℓ.componentInterior X 2)) V₂ V)
-          (Cr * ε) := by
-    have hR₂ := K.twentyOne_mul_le_R₂
-    rw [← hS'] at hV₂ ⊢
-    refine hpert rfl _ HX.two_mul_L_le S' (le_trans (by omega) K.two_le_eM₁)
-      (by have := C.L_pos; omega) hε hεc hV₂ fun i hi b hb h₁ h₂ ↦ ?_
-    by_cases hbI : b ∈ C.bondsMeeting i hi (ℓ.componentInterior X 2)
-    · rw [bondDeviation_congr (Data.piecewise_apply_of_mem hi hbI) rfl, bondDeviation_self]
-      exact zero_le
-    · rw [hS'] at h₁ h₂
-      have hbY : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0) :=
-        Scales.mem_bondsWithin.2 ⟨(mem_inter.1 h₁).1, (mem_inter.1 h₂).1⟩
-      rw [bondDeviation_congr (Data.piecewise_apply_of_notMem hi hbI) rfl]
-      exact hout i hi b ((h𝒳.mem_layerBonds_outerSeqOn_iff_labelSeqOn hL 𝔟 hX hbY hbI).1 hb) hbY hbI
-  -- a plaquette of the data has its blocks in `X^{∼-1}`, or they do not meet `X^{∼-2}`
-  intro j hj p hp hpY
-  obtain ⟨hlt, ⟨x₀, -, hx₀⟩, -⟩ := (DomainSeq.mem_layerPlaquettes _).1 hp
-  have hjn : j ≤ n := (ℓ.labelSeqOn 𝔟 (ℓ.bodyDomain X 0)).le_of_mem_Ω
-    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hx₀
-  have hcorner {x} (hx : x ∈ DomainSeq.plaqCornerSites j hj p) : x ∈ C.plaqCells hj p :=
-    C.plaqCornerSites_subset_plaqCells hj p hx
-  by_cases h : ∃ x ∈ C.plaqCells hj p, x ∈ ℓ.componentInterior X 2
-  · obtain ⟨x, hx, hxI⟩ := h
-    have hcells : C.plaqCells hj p ⊆ ℓ.componentInterior X := fun y hy ↦
-      mem_componentInterior_of_dinf_le hxI
-        ((Scales.dinf_le_two_mul_of_mem_plaqCells hlt.ne hx hy).trans
-          ((Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos hjn)).trans
-            (C.two_mul_pow_le_M_mul_R_mul_pow n n)))
-    exact h₀.plaqDev_le_of_eqOn_plaqCells hp
-      (fun y hy ↦ componentInterior_subset X (hcells (hcorner hy)))
-      (fun y hy ↦ hΩ (hcells (hcorner hy)) j) (fun y hy ↦ (hΩ (hcells (hcorner hy)) (j + 1)).2)
-      fun i hi _ b hb ↦ (Data.piecewise_apply_of_mem hi (Scales.bondsWithin_mono hcells hb)).symm
-  · push Not at h
-    have hΩ' {y} (hy : y ∈ DomainSeq.plaqCornerSites j hj p) (i : ℕ) :=
-      h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn hL 𝔟 hX (mem_inter.1 (hpY hy)).1 (h y (hcorner hy)) i
-    refine (h₂.plaqDev_le_of_eqOn_plaqCells hp (fun y hy ↦ ?_) (fun y hy ↦ (hΩ' hy j).symm)
-      (fun y hy ↦ (hΩ' hy (j + 1)).1) fun i hi _ b hb ↦ ?_).trans hεa
-    · obtain ⟨hyY, -⟩ := mem_inter.1 (hpY hy)
-      exact mem_inter.2 ⟨hyY, mem_inter.2 ⟨mem_compl.2
-        (h𝒳.notMem_chainNbhd_of_notMem_componentInterior hX (Nat.zero_le 3) hyY (h y (hcorner hy))),
-          ℓ.Ω_self_subset_supportPlus (Nat.one_le_of_lt (h𝒳 X hX).oldOrder_lt)
-            ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)
-              (mem_sdiff.2 ⟨hyY, h y (hcorner hy)⟩))⟩⟩
-    · refine (Data.piecewise_apply_of_notMem hi fun hm ↦ ?_).symm
-      obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
-      exact (Scales.mem_bondsMeeting.1 hm).elim (h _ h₁) (h _ h₂)
+  have hcomp := h𝒳.componentsIn_bodyDomain hX (Nat.zero_le 3)
+  have hY := 𝔟.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))
+  have hYX := (h𝒳.isChainDomains_bodyDomain hX 𝔟).unionSites_subset
+  refine H hCL hrr h𝔟 hK h𝒳 hL hY hYX (V := V) (V₂ := V₂) (V₀ := fun _ ↦ V₀) hε hεc hεa ?_ hV₂ ?_ ?_
+  · rw [hcomp]
+    rintro _ hX'
+    obtain rfl := mem_singleton.1 hX'
+    exact hV₀
+  · rw [hcomp]
+    rintro _ hX'
+    obtain rfl := mem_singleton.1 hX'
+    exact hin
+  · exact fun i hi b hb hbY hbI ↦
+      hout i hi b hb (Scales.bondsWithin_mono inter_subset_left hbY) (hbI X hX)
 
 /-- **The data of `c₁` are regular data with values in `G`** (Core, the proof of
 `lem:component-hypotheses`(ii)): there are `c > 0` and `C ≥ 1`, depending on `G`, `r_G` and `L`

@@ -2652,6 +2652,8 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsData
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsGluing
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsSites
 public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesAverages

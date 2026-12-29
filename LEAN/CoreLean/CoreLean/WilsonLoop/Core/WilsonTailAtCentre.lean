@@ -65,26 +65,33 @@ theorem IsSmallOld.bondsMeeting_oldNbhd_one_subset (hX : ℓ.IsSmallOld P X) {i 
   exact oldNbhd_mono (by norm_num)
 
 omit [CompactSpace G.carrier] in
+/-- **A bond of a layer of the label in `X` with an end in `W_h^{∼1}` has an order at most `h + 1`**
+(Core, `def:successive-sequences`), since `Ω_{h+1}` does not meet `W_h^{∼8}`. -/
+theorem IsSmallOld.le_oldOrder_add_one_of_mem_bondsMeeting (hX : ℓ.IsSmallOld P X)
+    (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (hX.stageLocalSeq hL 𝔫 0).layerBonds i hi)
+    (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) : i ≤ P.oldOrder n + 1 := by
+  by_contra h
+  have hcells := (hX.stageLocalSeq hL 𝔫 0).bondCells_subset_Ω_pred
+    𝔫.two_mul_L_le_mul_pow_eMc hi hb
+  have hno {x : Site C.size} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1)
+      (hxb : x ∈ C.bondCells hi b) : False :=
+    hX.notMem_stageLocalSeq_zero_Ω hL 𝔫 le_rfl hX.oldOrder_lt
+    (oldNbhd_mono (by norm_num) hx) (DomainSeq.Ω_anti _ (by omega) (hcells hxb))
+  exact (Scales.mem_bondsMeeting.1 hbW).elim (fun h ↦ hno h (C.centre_mem_bondCells_left hi b))
+    fun h ↦ hno h (C.centre_mem_bondCells_right hi b)
+
+omit [CompactSpace G.carrier] in
 /-- **A bond of a layer of the label in `X` with an end in `W_h^{∼1}` lies in `W_h^{∼3}`** (Core,
-`def:successive-sequences`): its layer is at most `h + 1`, since `Ω_{h+1}` does not meet
-`W_h^{∼8}`. -/
+`def:successive-sequences`): its layer is at most `h + 1`. -/
 theorem IsSmallOld.mem_bondsWithin_oldNbhd_three_of_mem_bondsMeeting (hX : ℓ.IsSmallOld P X)
     (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (hX.stageLocalSeq hL 𝔫 0).layerBonds i hi)
     (hbW : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1)) :
     b ∈ C.bondsWithin i hi (ℓ.oldNbhd X (P.oldOrder n) 3) := by
-  have hih : i ≤ P.oldOrder n + 1 := by
-    by_contra h
-    have hcells := (hX.stageLocalSeq hL 𝔫 0).bondCells_subset_Ω_pred
-      𝔫.two_mul_L_le_mul_pow_eMc hi hb
-    have hno {x : Site C.size} (hx : x ∈ ℓ.oldNbhd X (P.oldOrder n) 1)
-        (hxb : x ∈ C.bondCells hi b) : False :=
-      hX.notMem_stageLocalSeq_zero_Ω hL 𝔫 le_rfl hX.oldOrder_lt
-      (oldNbhd_mono (by norm_num) hx) (DomainSeq.Ω_anti _ (by omega) (hcells hxb))
-    exact (Scales.mem_bondsMeeting.1 hbW).elim (fun h ↦ hno h (C.centre_mem_bondCells_left hi b))
-      fun h ↦ hno h (C.centre_mem_bondCells_right hi b)
   exact Scales.bondsWithin_mono (oldNbhd_mono (by norm_num))
-    (bondsMeeting_oldNbhd_subset_bondsWithin hi hih 1 hbW)
+    (bondsMeeting_oldNbhd_subset_bondsWithin hi
+      (hX.le_oldOrder_add_one_of_mem_bondsMeeting hL 𝔫 hb hbW) 1 hbW)
 
 omit [CompactSpace G.carrier] in
 /-- **The data of `c₁` on the body of a component** (Core, `def:chain-pair`(i)), for values in any

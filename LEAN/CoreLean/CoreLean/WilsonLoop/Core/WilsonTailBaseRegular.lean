@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyDataNear
 public import CoreLean.WilsonLoop.Core.ChainOuterBase
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsData
 public import CoreLean.WilsonLoop.Core.WilsonCentreNewBackground
 public import CoreLean.WilsonLoop.Core.WilsonTailAtCentre
 public import CoreLean.WilsonLoop.Core.WilsonTailBox
@@ -204,35 +205,21 @@ theorem exists_isRegularData_bodyCentre {r : ℝ} (hr : G.IsLogRadius r) (hG : G
           Data.averages 𝔫.cubeTest.hr U n b.1 b.2) →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
         (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) (bodyCentre 𝒳 𝔫 X 𝒵 f).data a := by
-  obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_labelSeqOn_bodyDomain hr hG L
+  obtain ⟨c, Cr, hc, hCr, H⟩ := exists_isRegularData_thirdLink hr hG L
   refine ⟨c, Cr, hc, hCr, ?_⟩
   intro C hCL 𝔫 hrr K h𝔟 hK n ℓ P 𝒳 h𝒳 hL' R X hX 𝒵 f Kd c₉ B₈ ε εs U h d a hd hdc hda haa h₂ htop
-  have hlabel := h.label.isRegularCentre.isRegularData 0 (h𝒳 X hX).oldOrder_lt.le
-  rw [(h𝒳 X hX).stageLocalSeq_zero hL' 𝔫] at hlabel
-  have hagree := h.wilsonTailDataAgree (R X) 0
-  refine H hCL hrr h𝔟 hK h𝒳 hL' hX hd hdc hda (hlabel.mono haa) h₂ ?_ ?_
-  · intro i hi b hb hbI
-    have hb' := DomainSeq.mem_layerBonds_of_localisedSeq (ℓ.Ω_of_lt _ n.lt_succ_self) hb
-      (Scales.bondsWithin_mono ((componentInterior_subset_minimalDomain hL'
-        𝔫.toBoundaryParams.M₁_le 𝔫.toBoundaryParams.eMc_add_two_le le_rfl).trans
-          (minimalDomain_mono unionSites_subset_bodyDomain n)) hbI)
-    exact (hagree.chain i hi b hb' (Scales.bondsWithin_mono
-      ((componentInterior_subset X).trans unionSites_subset_bodyDomain) hbI)).trans
-        (ite_eq_left hbI)
-  · intro i hi b _ hbY hbI
-    suffices (bodyCentre 𝒳 𝔫 X 𝒵 f).data i b.1 b.2 =
-        Data.averages 𝔫.cubeTest.hr (𝒵.chainAt (f X)).field₂ i b.1 b.2 by
-      rw [bondDeviation_congr this rfl]
-      exact (bondDeviation_self _ _).le.trans zero_le
-    by_cases hb : b ∈ ℓ.toDomainSeq.layerBonds i hi
-    · have hbT : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) := by
-        rw [Scales.mem_bondsMeeting, not_or] at hbI
-        obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
-        exact Scales.mem_bondsWithin.2 ⟨mem_sdiff.2 ⟨hx, hbI.1⟩, mem_sdiff.2 ⟨hy, hbI.2⟩⟩
-      obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω (ℓ.Ω_of_lt _ n.lt_succ_self)
-        ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hb hbT
-      exact (hagree.body_top hL' b hb hbY hbI).trans (htop b hbT).symm
-    · exact Data.piecewise_apply_of_notMem hi hb
+  have hY := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+    (isUnion_bodyDomain (ℓ := ℓ) (X := X) (k := 0))
+  refine H hCL hrr h𝔟 hK hY (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset
+    h.isThirdCentreAt hd hdc hda haa h₂ fun i hi b hb hbY hbI ↦ ?_
+  have hbT : b ∈ C.bondsWithin i hi (ℓ.bodyDomain X 0 \ ℓ.componentInterior X 2) := by
+    have hbI := not_or.1 (mt Scales.mem_bondsMeeting.2 (hbI X hX))
+    obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbY
+    exact Scales.mem_bondsWithin.2
+      ⟨mem_sdiff.2 ⟨(mem_inter.1 hx).1, hbI.1⟩, mem_sdiff.2 ⟨(mem_inter.1 hy).1, hbI.2⟩⟩
+  obtain rfl := DomainSeq.eq_of_mem_layerBonds_of_subset_Ω (ℓ.Ω_of_lt _ n.lt_succ_self)
+    ((h𝒳 X hX).bodyDomain_sdiff_subset_Ω (Nat.zero_le 3)) hb hbT
+  exact htop b hbT
 
 end AreSmallOld
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsGluing
 public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
@@ -90,12 +91,8 @@ theorem exists_support_newSeqOn :
 `def:chain-pair`(iv), `def:support`). -/
 theorem exists_support_outerSeqOn :
     ∃ W : (h𝒳.outerSeqOn 𝔟 hL Y).Support K.eM₁ h.eM₁_le K.R₂,
-      W.sites = Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) := by
-  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
-  exact ⟨(h𝒳.chainOuterInterSupport hL 𝔟.M₁_le 𝔟.eMc_add_two_le (h.M₁_eq.symm ▸ K.M₁_pos)
-    h.eM₁_le_eM h.R₂_mul_M₁_le W).localisedInter (𝔟.isUnion_grid_of_isUnion_pi hY)
-    (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos) h.R₂_mul_M₁_le,
-    congrArg (fun W ↦ Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ W)) hW⟩
+      W.sites = Y ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus) :=
+  h.exists_support_outerSeqOn_of_isUnion_grid h𝒳 hL (𝔟.isUnion_grid_of_isUnion_pi hY)
 
 end BoundaryParams.IsOfMinimiser
 
