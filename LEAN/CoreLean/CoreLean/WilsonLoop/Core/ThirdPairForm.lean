@@ -219,15 +219,15 @@ private theorem norm_exp_mul_mul_exp_sub_one_le {A B W : Mat} {δ : ℝ} (hA : �
   linarith
 
 /-- **`ϖ` along a path** (Core, the proof of `prop:third-pair`(iii), "The transformation between the
-two gauges"): `ϖ(b_+) = e^{-ia₀T°(b)}ϖ(b_-)e^{ia₀T₁(b)}` at the bonds which leave the sites not
-farther from `y` than `x` (`eq:third-gauge-relation`), with `a₀‖T°‖, a₀‖T₁‖ ≤ δ` there, gives
-`‖ϖ(x) - 1‖ + 1 ≤ e^{2δ|x - y|₁}(‖ϖ(y) - 1‖ + 1)`. -/
+two gauges"): `ϖ(b_+) = e^{-ia₀T°(b)}ϖ(b_-)e^{ia₀T₁(b)}` at the bonds which leave the sites on
+the shortest paths from `y` to `x` (`eq:third-gauge-relation`), with `a₀‖T°‖, a₀‖T₁‖ ≤ δ` there,
+gives `‖ϖ(x) - 1‖ + 1 ≤ e^{2δ|x - y|₁}(‖ϖ(y) - 1‖ + 1)`. -/
 theorem norm_transition_sub_one_le {y : Site S.size} {δ : ℝ}
-    (hrel : ∀ p, d1 y p ≤ d1 y x → ∀ μ,
+    (hrel : ∀ p, d1 y p + d1 p x = d1 y x → ∀ μ,
       expU ((Complex.I * (S.spacing 0 : ℂ)) • T₀ μ p) * D.transition (p + unit _ μ) =
         D.transition p * expU ((Complex.I * (S.spacing 0 : ℂ)) • T₁ μ p))
-    (hT₀ : ∀ p, d1 y p ≤ d1 y x → ∀ μ, S.spacing 0 * ‖T₀ μ p‖ ≤ δ)
-    (hT₁ : ∀ p, d1 y p ≤ d1 y x → ∀ μ, S.spacing 0 * ‖T₁ μ p‖ ≤ δ) :
+    (hT₀ : ∀ p, d1 y p + d1 p x = d1 y x → ∀ μ, S.spacing 0 * ‖T₀ μ p‖ ≤ δ)
+    (hT₁ : ∀ p, d1 y p + d1 p x = d1 y x → ∀ μ, S.spacing 0 * ‖T₁ μ p‖ ≤ δ) :
     ‖(D.transition x : Mat) - 1‖ + 1 ≤
       Real.exp (d1 y x * (2 * δ)) * (‖(D.transition y : Mat) - 1‖ + 1) := by
   set f : Site S.size → ℝ := fun p ↦ ‖(D.transition p : Mat) - 1‖ + 1 with hf
@@ -235,7 +235,7 @@ theorem norm_transition_sub_one_le {y : Site S.size} {δ : ℝ}
   have nrm (E : Mat) : ‖(Complex.I * (S.spacing 0 : ℂ)) • E‖ = S.spacing 0 * ‖E‖ := by
     rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
       Real.norm_of_nonneg (S.spacing_pos 0).le]
-  have hstep (p) (hp : d1 y p ≤ d1 y x) (μ : Fin 4) :
+  have hstep (p) (hp : d1 y p + d1 p x = d1 y x) (μ : Fin 4) :
       ‖Real.log (f (p + unit _ μ)) - Real.log (f p)‖ ≤ 2 * δ := by
     have r₁ : D.transition (p + unit _ μ) = expU (-((Complex.I * (S.spacing 0 : ℂ)) • T₀ μ p)) *
         D.transition p * expU ((Complex.I * (S.spacing 0 : ℂ)) • T₁ μ p) := by
@@ -255,7 +255,7 @@ theorem norm_transition_sub_one_le {y : Site S.size} {δ : ℝ}
     have k₂ := Real.log_le_log (hf₀ _) h₂
     rw [Real.log_mul (Real.exp_pos _).ne' (hf₀ _).ne', Real.log_exp] at k₁ k₂
     exact abs_le.2 ⟨by linarith, by linarith⟩
-  have key := (le_abs_self _).trans (norm_sub_le_of_forall_add_unit
+  have key := (le_abs_self _).trans (norm_sub_le_of_forall_between
     (f := fun p ↦ Real.log (f p)) hstep)
   change f x ≤ Real.exp (d1 y x * (2 * δ)) * f y
   rw [← Real.exp_log (hf₀ y), ← Real.exp_add, ← Real.log_le_iff_le_exp (hf₀ x)]

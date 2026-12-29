@@ -101,6 +101,29 @@ theorem oldLayerDecay_mul_inv_spacing_pow_le (S : Scales) (h : ℕ) {i j k : ℕ
     calc _ ≤ (S.L : ℝ) ^ 16 * oldLayerDecay S.L h j * (S.spacing j)⁻¹ ^ k := by gcongr
       _ = _ := by ring
 
+/-- **The bounds `λ_j a_j^{-k}` in the unit `a_h`**, for `j ≤ h` and `k ≤ 16`:
+`a_h^k λ_j ≤ L^{2k} a_j^k`. -/
+theorem spacing_pow_mul_oldLayerDecay_le_pow (S : Scales) {j h k : ℕ} (hk : k ≤ 16) (hj : j ≤ h) :
+    S.spacing h ^ k * oldLayerDecay S.L h j ≤ (S.L : ℝ) ^ (2 * k) * S.spacing j ^ k := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+  have hs : S.spacing (j + d) = (S.L : ℝ) ^ d * S.spacing j := by
+    have := S.spacing_div_spacing (j + d) j
+    rw [div_eq_iff (S.spacing_pos j).ne'] at this
+    simpa using this
+  have hj' := S.spacing_pos j
+  have key : (S.L : ℝ) ^ (d * k) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ ≤
+      (S.L : ℝ) ^ (2 * k) := by
+    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity), ← pow_add]
+    refine pow_le_pow_right₀ hL ?_
+    obtain hd | ⟨c, rfl⟩ := (lt_or_ge d 2).imp_right Nat.exists_eq_add_of_le
+    · exact (Nat.mul_le_mul_right k hd.le).trans (Nat.le_add_right _ _)
+    · rw [show j + (2 + c) - j - 2 = c by omega, add_mul, mul_comm c k]
+      exact Nat.add_le_add_left (Nat.mul_le_mul_right c hk) _
+  calc _ = (S.L : ℝ) ^ (d * k) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ * S.spacing j ^ k := by
+        rw [hs, mul_pow, ← pow_mul, oldLayerDecay]; ring
+    _ ≤ _ := by gcongr
+
 /-- `λ_j ≤ 1`. -/
 theorem oldLayerDecay_le_one (S : Scales) (h j : ℕ) : oldLayerDecay S.L h j ≤ 1 :=
   inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast S.L_pos))

@@ -21,6 +21,8 @@ For `R = c₁^t` it is the transform of the current of `c₁`, which `eq:third-i
 
 * `pow_mul_norm_current_expMul_one_sub_le`: the current of `e^{ia₀c}` and its linear part.
 * `ThirdPairData.pow_mul_norm_current_gaugeForm_le`: the current of `e^{ia₀A_R}`.
+* `current_gauge_of_dinf_le`: `J(U^g) = Ad_g J(U)` at one bond.
+* `Label.IsThirdPairInside.pow_mul_norm_current_half_le_of_star`: the current of `U_{h,1/2}`.
 * `Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le`: the current of `U_R`.
 * `Label.IsThirdPairInside.pow_mul_norm_current_config_le`: the current of `R`.
 * `Label.IsThirdPairInside.norm_Ad_gauge_le`: the adjoint action of `t`, from the bound of `ϖ`.
@@ -29,8 +31,8 @@ For `R = c₁^t` it is the transform of the current of `c₁`, which `eq:third-i
 
 * **The transformation `t`.**  Its values in `G^c` are a hypothesis, as in
   `ThirdPairData.current_config`, and so is the bound of its adjoint action, for which the Core has
-  the number `16`.  Where the bound of `ϖ` is known (`Label.IsThirdPairBounded.transition_le`), the
-  adjoint action is bounded by `norm_Ad_gauge_le`.
+  the number `16`.  Where the bound of `ϖ` is known, the adjoint action is bounded by
+  `norm_Ad_gauge_le`.  `ThirdPairCurrentEnds` removes both hypotheses.
 
 ## References
 
@@ -182,26 +184,36 @@ theorem ThirdPairData.pow_mul_norm_current_gaugeForm_le [NeZero N] {D : ThirdPai
 
 end Exponential
 
+/-- **`J(U^g) = Ad_g J(U)` at a bond** (Core, `eq:current-covariance`), if `g` has its values in
+`G^c` at the sites next to the first end of the bond. -/
+theorem current_gauge_of_dinf_le {n : ℕ} [NeZero n] (a : ℂ) (hG : G.LieInput) (U : Config N n)
+    {g : Site n → GLN} {x : Site n} (hg : ∀ z, dinf x z ≤ 1 → g z ∈ G.complexified) (μ : Fin 4) :
+    current a hG (U.gauge g) μ x = Ad (g x) (current a hG U μ x) := by
+  classical
+  set g' : Site n → GLN := fun z ↦ if dinf x z ≤ 1 then g z else 1 with hg'
+  have e (z : Site n) (hz : z ∈ siteNbhd {x} 1) : g' z = g z := by
+    obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
+    rw [mem_singleton.1 hw, dinf_comm] at hzw
+    exact ite_eq_left hzw
+  have hx : x ∈ siteNbhd {x} 1 := subset_siteNbhd _ _ (mem_singleton_self x)
+  rw [current_congr_of_eqOnBondsIn (D := siteNbhd {x} 1) (U := U.gauge g) (U' := U.gauge g') a hG
+    (fun b hb ↦ by
+      rw [Config.gauge, Config.gauge, e _ (mem_bondsIn.1 hb).1, e _ (mem_bondsIn.1 hb).2])
+    (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ),
+    current_gauge a hG U (fun z ↦ ?_), AdF1, e x hx]
+  rw [hg']
+  dsimp only
+  split_ifs with hz
+  exacts [hg z hz, one_mem _]
+
 /-! ### The currents at a label -/
 
 namespace Label
 
 /-- **The bounds `λ_j a_j⁻³` in the unit `a_h`**, for `j ≤ h`: `a_h³ λ_j ≤ L⁶ a_j³`. -/
 theorem spacing_pow_mul_oldLayerDecay_le (S : Scales) {j h : ℕ} (hj : j ≤ h) :
-    S.spacing h ^ 3 * oldLayerDecay S.L h j ≤ (S.L : ℝ) ^ 6 * S.spacing j ^ 3 := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
-  have hs : S.spacing (j + d) = (S.L : ℝ) ^ d * S.spacing j := by
-    have := S.spacing_div_spacing (j + d) j
-    rw [div_eq_iff (S.spacing_pos j).ne'] at this
-    simpa using this
-  have hj' := S.spacing_pos j
-  have key : (S.L : ℝ) ^ (d * 3) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ ≤ (S.L : ℝ) ^ 6 := by
-    rw [← div_eq_mul_inv, div_le_iff₀ (by positivity), ← pow_add]
-    exact pow_le_pow_right₀ hL (by omega)
-  calc _ = (S.L : ℝ) ^ (d * 3) * ((S.L : ℝ) ^ (16 * (j + d - j - 2)))⁻¹ * S.spacing j ^ 3 := by
-        rw [hs, mul_pow, ← pow_mul, oldLayerDecay]; ring
-    _ ≤ _ := by gcongr
+    S.spacing h ^ 3 * oldLayerDecay S.L h j ≤ (S.L : ℝ) ^ 6 * S.spacing j ^ 3 :=
+  spacing_pow_mul_oldLayerDecay_le_pow S (k := 3) (by norm_num) hj
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {Y : Finset (C.pi n ℓ.ord_le).Idx} {eMc : ℕ}
@@ -210,11 +222,11 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {H₁ H₂ : Form1 N C.size} {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum
   n)} {x : Site C.size}
 
-/-- The sites within `3a_h` of a site of `K₂` lie in `Y_h^-` and not in `𝒲₁`. -/
+/-- The sites within `4a_h` of a site of `K₂` lie in `Y_h^-` and not in `𝒲₁`. -/
 theorem AreSmallOld.mem_thirdBoxInner_sdiff (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc)
     (heMc : eMc + 2 ≤ C.eM) (hx : x ∈ ℓ.thirdSurface P 𝒳 Y) {z : Site C.size}
-    (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) :
+    (hz : dinf x z ≤ 4 * C.L ^ P.oldOrder n) :
     z ∈ ℓ.thirdBoxInner P 𝒳 Y \ ℓ.chainNbhd P.toOperationParams 𝒳 1 := by
   obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h14 heMc
   obtain ⟨hxY, hxW⟩ := mem_inter.1 hx
@@ -231,25 +243,29 @@ theorem AreSmallOld.mem_thirdBoxInner_sdiff (h𝒳 : ℓ.AreSmallOld P.toOperati
 
 namespace IsThirdPairInside
 
-section
+section Star
 
-variable [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e cr H₁ H₂ D)
-  (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
-  (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) (hG : G.LieInput)
-  (hGc : G.carrier ≤ G.complexified) (he₀ : 0 ≤ e) (he : e ≤ 1 / (10240 * √N))
-  (hx : x ∈ ℓ.thirdSurface P 𝒳 Y) (μ : Fin 4)
-include hI h𝒳 hY hL h14 heMc hG hGc he₀ he hx
+variable [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e cr H₁ H₂ D) (hG : G.LieInput)
+  (hGc : G.carrier ≤ G.complexified) (he : e ≤ 1 / (10240 * √N))
+include hI hG hGc he
 
-omit he₀ in
-/-- **The current of `U_{h,1/2}` on `K₂`** (Core, the proof of `prop:third-pair`(vi)):
-`J(U_{h,1/2}) = Ad_{w'''}(∂^*∂ℋ''' + 𝐅(1, ℋ'''))` is at most `(1 + 512N) e` in the unit `a_h`. -/
-theorem pow_mul_norm_current_half_le :
+/-- **The current of `U_{h,1/2}`** (Core, the proof of `prop:third-pair`(vi)) at a bond near whose
+first end `x` the configuration is `(e^{ia₀ℋ'''})^{w'''}`: with the bounds of `ℋ'''`, of its first
+differences on the star, and of `∂^*∂ℋ'''` at the bond, in the unit `a_h`,
+`J(U_{h,1/2}) = Ad_{w'''}(∂^*∂ℋ''' + 𝐅(1, ℋ'''))` is at most `(1 + 512N) e`. -/
+theorem pow_mul_norm_current_half_le_of_star {x : Site C.size}
+    (hbox : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n →
+      z ∈ ℓ.thirdBoxInner P 𝒳 Y \ ℓ.chainNbhd P.toOperationParams 𝒳 1) {μ : Fin 4}
+    (h₁ : ∀ ν, ∀ y ∈ ({x, x - unit _ ν} : Finset (Site C.size)),
+      unitNorm 1 D.surfaceForm (C.spacing (P.oldOrder n)) y ≤ e)
+    (h₂ : C.spacing (P.oldOrder n) ^ 3 *
+      ‖Ds2 (C.spacing 0 : ℂ) 1 (D1 (C.spacing 0 : ℂ) 1 D.surfaceForm) μ x‖ ≤ e) :
     C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.half μ x‖ ≤
       (1 + 512 * N) * e := by
   have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y \ ℓ.chainNbhd P.toOperationParams 𝒳 1) :=
     mem_innerBondsIn_of_forall_dinf_le (P := P) (fun z hz ↦ sdiff_subset_sdiff
       thirdBoxInner_subset_thirdBox Subset.rfl
-        (h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx hz)) μ
+        (hbox z hz)) μ
   rw [current_congr_of_eqOnBondsIn _ hG hI.half_eq hb,
     current_gauge_of_mem_carrier _ hG _ hI.surfaceGauge_mem, AdF1,
     G.opNorm_Ad (hI.surfaceGauge_mem x)]
@@ -259,28 +275,29 @@ theorem pow_mul_norm_current_half_le :
   have h := pow_mul_norm_current_expMul_one_sub_le (m := e) hG hGc
     (C.spacing_monotone (Nat.zero_le (P.oldOrder n)))
     (fun b _ ↦ GaugeGroup.lie_subset_lieC (hI.surface_mem b.1 b.2)) hb
-    (fun ν _ y hy ↦ (hI.surface_le x hx).unitNorm_le y (by
-      rcases mem_insert.1 hy with rfl | hy
-      · simp [d1_self]
-      · rw [mem_singleton.1 hy]
-        exact (WalkLocal.d1_sub_unit_le _ _).trans (Nat.one_le_pow _ _ C.L_pos)))
+    (fun ν _ ↦ h₁ ν)
     (he.trans h48)
   have hw : 0 ≤ C.spacing (P.oldOrder n) ^ 3 := pow_nonneg (C.spacing_pos _).le _
   refine (mul_le_mul_of_nonneg_left (norm_le_norm_sub_add _ (Ds2 (C.spacing 0 : ℂ) 1
     (D1 (C.spacing 0 : ℂ) 1 D.surfaceForm) μ x)) hw).trans ?_
-  linarith [hI.surface_second_le x hx μ]
+  linarith
 
-/-- **The current of the two moves over `U_{h,1/2}` on `K₂`** (Core, the proof of
-`prop:third-pair`(vi)), in the unit `a_h`. -/
-theorem pow_mul_norm_current_moved_half_le (hh : IsGField G D.half) (hα : 0 ≤ α)
-    (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N)) (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α D.half) :
+variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (he₀ : 0 ≤ e) (hh : IsGField G D.half)
+  (hα : 0 ≤ α) (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N))
+  (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α D.half) {x : Site C.size}
+  (hbox : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n → z ∈ ℓ.thirdBoxInner P 𝒳 Y) {μ : Fin 4}
+  (h₁ : C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.half μ x‖ ≤
+    (1 + 512 * N) * e)
+include h𝒳 he₀ hh hα hαN hP hbox h₁
+
+/-- **The current of the two moves over `U_{h,1/2}`** (Core, the proof of `prop:third-pair`(vi)) in
+the unit `a_h`, at a bond near whose first end the sites lie in `Y_h^-`, from the bound of the
+current of `U_{h,1/2}`. -/
+theorem pow_mul_norm_current_moved_half_le_of_half :
     C.spacing (P.oldOrder n) ^ 3 *
         ‖current (C.spacing 0 : ℂ) hG ((expMul (C.spacing 0 : ℂ) H₁ ((expMul (C.spacing 0 : ℂ) H₂
           D.half).gauge D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹) μ x‖ ≤
       3 * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e := by
-  have hbox (z) (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) :=
-    (mem_sdiff.1 (h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx hz)).1
-  have h₁ := pow_mul_norm_current_half_le hI h𝒳 hY hL h14 heMc hG hGc he hx μ
   have h₂ := pow_mul_norm_current_moved_half_sub_le hI h𝒳 hG hGc hh he he₀ hα hαN hP hbox μ
   have hj := h𝒳.sc_label_le_oldOrder (thirdBoxInner_subset_thirdBox (hbox x (by simp)))
   have hdec := spacing_pow_mul_oldLayerDecay_le C.toScales hj
@@ -305,6 +322,99 @@ theorem pow_mul_norm_current_moved_half_le (hh : IsGField G D.half) (hα : 0 ≤
     exact le_mul_of_one_le_right (by positivity) hL6
   refine (mul_le_mul_of_nonneg_left (norm_le_norm_sub_add J' J) hw).trans ?_
   linarith
+
+/-- **The current of `R`** (Core, the proof of `prop:third-pair`(vi)) in the unit `a_h`, at a bond
+near whose first end `x` the sites lie in `Y_h^-`, from the bound of the current of `U_{h,1/2}`:
+here `t` has its values in `G^c` next to `x`, and its adjoint action at `x` a norm of at most `κ`.
+-/
+theorem pow_mul_norm_current_config_le_of_half
+    (ht : ∀ z, dinf x z ≤ 1 → D.gauge z ∈ G.complexified) {κ : ℝ} (hκ₀ : 0 ≤ κ)
+    (hκ : ∀ Z : Mat, ‖Ad (D.gauge x) Z‖ ≤ κ * ‖Z‖) :
+    C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.config μ x‖ ≤
+      12 * κ * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e := by
+  classical
+  have hxi := hbox x (by simp)
+  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y) := mem_innerBondsIn_of_forall_dinf_le (P := P)
+    (fun z hz ↦ thirdBoxInner_subset_thirdBox (hbox z hz)) μ
+  have h := pow_mul_norm_current_moved_half_le_of_half hI hG hGc he h𝒳 he₀ hh hα hαN hP hbox h₁
+  set c' := (expMul (C.spacing 0 : ℂ) H₁ ((expMul (C.spacing 0 : ℂ) H₂
+    D.half).gauge D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹ with hc'
+  -- `w'` continued by `1`
+  set w : Site C.size → GLN := fun z ↦ if z ∈ ℓ.thirdBox P 𝒳 Y then D.innerGauge z else 1 with hw
+  have hwc (z) : w z ∈ G.complexified := by
+    rw [hw]
+    dsimp only
+    split_ifs with hz
+    exacts [hI.innerGauge_mem z hz, one_mem _]
+  have eT : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) D.third ((c'.gauge D.realGauge).gauge w) := by
+    intro b hb
+    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
+    have e₁ : w b.2 = D.innerGauge b.2 := ite_eq_left h₁
+    have e₂ : w (b.2 + unit _ b.1) = D.innerGauge (b.2 + unit _ b.1) := ite_eq_left h₂
+    rw [hI.third_eq b hb, Config.gauge, Config.gauge, e₁, e₂, expMul, hI.real_eq b hb, ← expMul,
+      hc']
+    simp only [Config.gauge]
+    group
+  have eJ : current (C.spacing 0 : ℂ) hG D.config μ x = Ad (D.gauge x) (Ad (D.innerGauge x)
+      (Ad (D.realGauge x) (current (C.spacing 0 : ℂ) hG c' μ x))) := by
+    have e₁ : w x = D.innerGauge x := ite_eq_left (thirdBoxInner_subset_thirdBox hxi)
+    rw [ThirdPairData.config, current_gauge_of_dinf_le _ hG _ ht,
+      current_congr_of_eqOnBondsIn _ hG eT hb, current_gauge _ hG _ hwc, AdF1,
+          current_gauge_of_mem_carrier _ hG _ hI.realGauge_mem, AdF1,
+      e₁]
+  have hN : (1 : ℝ) ≤ √N := Real.one_le_sqrt.2 (by
+    exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N))
+  have he8 : e ≤ 1 / 8 := he.trans (one_div_le_one_div_of_le (by norm_num) (by linarith))
+  have hw8 : ‖(D.innerGauge x : Mat) - 1‖ ≤ 1 / 8 := (hI.innerGauge_le x hxi).trans
+    ((mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)).trans he8)
+  have hs : 0 ≤ C.spacing (P.oldOrder n) ^ 3 := pow_nonneg (C.spacing_pos _).le _
+  rw [eJ]
+  calc _ ≤ C.spacing (P.oldOrder n) ^ 3 *
+        (κ * (4 * ‖current (C.spacing 0 : ℂ) hG c' μ x‖)) := by
+        refine mul_le_mul_of_nonneg_left ((hκ _).trans (mul_le_mul_of_nonneg_left ?_ hκ₀)) hs
+        refine ((MultiscaleAverages.norm_Ad_le_four_mul hw8 _).1).trans_eq ?_
+        rw [G.opNorm_Ad (hI.realGauge_mem x)]
+    _ = 4 * κ * (C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG c' μ x‖) := by ring
+    _ ≤ 4 * κ * (3 * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e) := by gcongr
+    _ = _ := by ring
+
+end Star
+
+section
+
+variable [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e cr H₁ H₂ D)
+  (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
+  (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc) (heMc : eMc + 2 ≤ C.eM) (hG : G.LieInput)
+  (hGc : G.carrier ≤ G.complexified) (he₀ : 0 ≤ e) (he : e ≤ 1 / (10240 * √N))
+  (hx : x ∈ ℓ.thirdSurface P 𝒳 Y) (μ : Fin 4)
+include hI h𝒳 hY hL h14 heMc hG hGc he₀ he hx
+
+omit he₀ in
+/-- **The current of `U_{h,1/2}` on `K₂`** (Core, the proof of `prop:third-pair`(vi)):
+`J(U_{h,1/2}) = Ad_{w'''}(∂^*∂ℋ''' + 𝐅(1, ℋ'''))` is at most `(1 + 512N) e` in the unit `a_h`. -/
+theorem pow_mul_norm_current_half_le :
+    C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.half μ x‖ ≤
+      (1 + 512 * N) * e :=
+  hI.pow_mul_norm_current_half_le_of_star hG hGc he
+    (fun _ hz ↦ h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx (hz.trans (by omega)))
+    (fun ν y hy ↦ (hI.surface_le x hx).unitNorm_le y (by
+      rcases mem_insert.1 hy with rfl | hy
+      · simp [d1_self]
+      · rw [mem_singleton.1 hy]
+        exact (WalkLocal.d1_sub_unit_le _ _).trans (Nat.one_le_pow _ _ C.L_pos)))
+    (hI.surface_second_le x hx μ)
+
+/-- **The current of the two moves over `U_{h,1/2}` on `K₂`** (Core, the proof of
+`prop:third-pair`(vi)), in the unit `a_h`. -/
+theorem pow_mul_norm_current_moved_half_le (hh : IsGField G D.half) (hα : 0 ≤ α)
+    (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N)) (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α D.half) :
+    C.spacing (P.oldOrder n) ^ 3 *
+        ‖current (C.spacing 0 : ℂ) hG ((expMul (C.spacing 0 : ℂ) H₁ ((expMul (C.spacing 0 : ℂ) H₂
+          D.half).gauge D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹) μ x‖ ≤
+      3 * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e :=
+  hI.pow_mul_norm_current_moved_half_le_of_half hG hGc he h𝒳 he₀ hh hα hαN hP
+    (fun _ hz ↦ (mem_sdiff.1 (h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx
+      (hz.trans (by omega)))).1) (hI.pow_mul_norm_current_half_le h𝒳 hY hL h14 heMc hG hGc he hx μ)
 
 /-- **`prop:third-pair`(vi), the current of `U_R`** (Core): at the bonds which begin at a site of
 `K₂` in `𝒲₂` or within `9M_c a_h + 1` sites of it, `a_h³‖J(U_R)‖ ≤ (38 + 4608N) e`.  The current of
@@ -392,68 +502,25 @@ theorem pow_mul_norm_current_config_le (hh : IsGField G D.half) (hα : 0 ≤ α)
     (ht : ∀ z, D.gauge z ∈ G.complexified) {κ : ℝ} (hκ₀ : 0 ≤ κ)
     (hκ : ∀ Z : Mat, ‖Ad (D.gauge x) Z‖ ≤ κ * ‖Z‖) :
     C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG D.config μ x‖ ≤
-      12 * κ * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e := by
-  classical
-  have hbox (z) (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) :=
-    (mem_sdiff.1 (h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx hz)).1
-  have hxi := hbox x (by simp)
-  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y) := mem_innerBondsIn_of_forall_dinf_le (P := P)
-    (fun z hz ↦ thirdBoxInner_subset_thirdBox (hbox z hz)) μ
-  have h := pow_mul_norm_current_moved_half_le hI h𝒳 hY hL h14 heMc hG hGc he₀ he hx μ hh hα hαN hP
-  set c' := (expMul (C.spacing 0 : ℂ) H₁ ((expMul (C.spacing 0 : ℂ) H₂
-    D.half).gauge D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹ with hc'
-  -- `w'` continued by `1`
-  set w : Site C.size → GLN := fun z ↦ if z ∈ ℓ.thirdBox P 𝒳 Y then D.innerGauge z else 1 with hw
-  have hwc (z) : w z ∈ G.complexified := by
-    rw [hw]
-    dsimp only
-    split_ifs with hz
-    exacts [hI.innerGauge_mem z hz, one_mem _]
-  have eT : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y) D.third ((c'.gauge D.realGauge).gauge w) := by
-    intro b hb
-    obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-    have e₁ : w b.2 = D.innerGauge b.2 := ite_eq_left h₁
-    have e₂ : w (b.2 + unit _ b.1) = D.innerGauge (b.2 + unit _ b.1) := ite_eq_left h₂
-    rw [hI.third_eq b hb, Config.gauge, Config.gauge, e₁, e₂, expMul, hI.real_eq b hb, ← expMul,
-      hc']
-    simp only [Config.gauge]
-    group
-  have eJ : current (C.spacing 0 : ℂ) hG D.config μ x = Ad (D.gauge x) (Ad (D.innerGauge x)
-      (Ad (D.realGauge x) (current (C.spacing 0 : ℂ) hG c' μ x))) := by
-    have e₁ : w x = D.innerGauge x := ite_eq_left (thirdBoxInner_subset_thirdBox hxi)
-    rw [ThirdPairData.current_config hG ht, AdF1, current_congr_of_eqOnBondsIn _ hG eT hb,
-      current_gauge _ hG _ hwc, AdF1, current_gauge_of_mem_carrier _ hG _ hI.realGauge_mem, AdF1,
-      e₁]
-  have hN : (1 : ℝ) ≤ √N := Real.one_le_sqrt.2 (by
-    exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne N))
-  have he8 : e ≤ 1 / 8 := he.trans (one_div_le_one_div_of_le (by norm_num) (by linarith))
-  have hw8 : ‖(D.innerGauge x : Mat) - 1‖ ≤ 1 / 8 := (hI.innerGauge_le x hxi).trans
-    ((mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)).trans he8)
-  have hs : 0 ≤ C.spacing (P.oldOrder n) ^ 3 := pow_nonneg (C.spacing_pos _).le _
-  rw [eJ]
-  calc _ ≤ C.spacing (P.oldOrder n) ^ 3 *
-        (κ * (4 * ‖current (C.spacing 0 : ℂ) hG c' μ x‖)) := by
-        refine mul_le_mul_of_nonneg_left ((hκ _).trans (mul_le_mul_of_nonneg_left ?_ hκ₀)) hs
-        refine ((MultiscaleAverages.norm_Ad_le_four_mul hw8 _).1).trans_eq ?_
-        rw [G.opNorm_Ad (hI.realGauge_mem x)]
-    _ = 4 * κ * (C.spacing (P.oldOrder n) ^ 3 * ‖current (C.spacing 0 : ℂ) hG c' μ x‖) := by ring
-    _ ≤ 4 * κ * (3 * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e) := by gcongr
-    _ = _ := by ring
+      12 * κ * (1 + 512 * N) * (C.L : ℝ) ^ 6 * e :=
+  hI.pow_mul_norm_current_config_le_of_half hG hGc he h𝒳 he₀ hh hα hαN hP
+    (fun _ hz ↦ (mem_sdiff.1 (h𝒳.mem_thirdBoxInner_sdiff hY hL h14 heMc hx
+      (hz.trans (by omega)))).1) (hI.pow_mul_norm_current_half_le h𝒳 hY hL h14 heMc hG hGc he hx μ)
+    (fun z _ ↦ ht z) hκ₀ hκ
 
 end
 
-/-- **The adjoint action of `t`** (Core, the proof of `prop:third-pair`(vi)): at a site of `K₂` in
-`𝒲₂` or within `5M_c a_h` of it, or where the transformation `ϖ` between the two gauges is near the
-identity, its norm is at most `64`. -/
+/-- **The adjoint action of `t`** (Core, the proof of `prop:third-pair`(vi)): at a site of `Y_h^-`
+in `𝒲₂` or within `5M_c a_h` of it, or where the transformation `ϖ` between the two gauges is near
+the identity, its norm is at most `64`. -/
 theorem norm_Ad_gauge_le [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e cr H₁ H₂ D)
-    (hD : ℓ.IsThirdPairData P 𝒳 Y eMc v A D) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (he₀ : 0 ≤ e) (he : e ≤ 1 / 8)
-    (hx : x ∈ ℓ.thirdSurface P 𝒳 Y)
+    (hD : ℓ.IsThirdPairData P 𝒳 Y eMc v A D) (he₀ : 0 ≤ e) (he : e ≤ 1 / 8)
+    (hx : x ∈ ℓ.thirdBoxInner P 𝒳 Y)
     (hϖ : x ∉ siteNbhd D.hole (5 * C.L ^ eMc * C.L ^ P.oldOrder n) →
       ‖(D.transition x : Mat) - 1‖ ≤ 1 / 32) (Z : Mat) :
     ‖Ad (D.gauge x) Z‖ ≤ 64 * ‖Z‖ := by
   have hw8 : ‖(D.innerGauge x : Mat) - 1‖ ≤ 1 / 8 :=
-    (hI.innerGauge_le x (thirdSurface_subset_thirdBoxInner h𝒳 hY hx)).trans
+    (hI.innerGauge_le x hx).trans
       ((mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)).trans he)
   have hinner {g : GLN} (hg : g ∈ G.carrier) (Z : Mat) :
       ‖Ad (D.innerGauge x * D.realGauge x * g)⁻¹ Z‖ ≤ 4 * ‖Z‖ := by
@@ -461,7 +528,8 @@ theorem norm_Ad_gauge_le [NeZero N] (hI : ℓ.IsThirdPairInside P 𝒳 Y G β e 
       G.opNorm_Ad (inv_mem (hI.realGauge_mem x))]
     exact (MultiscaleAverages.norm_Ad_le_four_mul hw8 Z).2
   by_cases hx₅ : x ∈ siteNbhd D.hole (5 * C.L ^ eMc * C.L ^ P.oldOrder n)
-  · rw [hD.gauge_eq_coreGauge (mem_inter.2 ⟨(mem_inter.1 hx).1, by rwa [← hD.hole_eq]⟩)]
+  · rw [hD.gauge_eq_coreGauge (mem_inter.2
+      ⟨(mem_inter.1 (thirdBoxInner_subset_thirdBox hx)).1, by rwa [← hD.hole_eq]⟩)]
     exact (hinner (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem x) Z).trans
       (by linarith [norm_nonneg Z])
   have hϖ' := hϖ hx₅

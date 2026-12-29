@@ -729,6 +729,7 @@ public import CoreLean.WilsonLoop.Core.CubeCountDilation
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
+public import CoreLean.WilsonLoop.Core.CubeNeighbourhood
 public import CoreLean.WilsonLoop.Core.CubeParameters
 public import CoreLean.WilsonLoop.Core.CubeProblem
 public import CoreLean.WilsonLoop.Core.CubeRadii
@@ -2569,6 +2570,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPair
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBox
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
+public import CoreLean.WilsonLoop.Core.ThirdPairCurrentEnds
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry
 public import CoreLean.WilsonLoop.Core.ThirdPairEntrySize
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
@@ -2576,7 +2578,9 @@ public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
+public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
+public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices
 public import CoreLean.WilsonLoop.Core.TopAverageLog
 public import CoreLean.WilsonLoop.Core.TopCoarseBounds
@@ -2785,6 +2789,7 @@ public import CoreLean.WilsonLoop.Core.UnitProjOne
 public import CoreLean.WilsonLoop.Core.UnitProjectionTransfer
 public import CoreLean.WilsonLoop.Core.UnitQcLieContinuity
 public import CoreLean.WilsonLoop.Core.UnitRealFormContinuity
+public import CoreLean.WilsonLoop.Core.UnitRegularField
 public import CoreLean.WilsonLoop.Core.UnitSecondOrder
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderLocalMap
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
