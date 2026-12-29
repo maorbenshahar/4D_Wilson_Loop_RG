@@ -341,6 +341,7 @@ public import CoreLean.WilsonLoop.Core.StageCoordinateField
 public import CoreLean.WilsonLoop.Core.StageCubeTests
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageFrameBase
+public import CoreLean.WilsonLoop.Core.StageFrameBaseStep
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameProduct

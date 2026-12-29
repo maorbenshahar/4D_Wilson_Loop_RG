@@ -646,6 +646,8 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.IsNested.isBaseBoundAt
   have _ := @LocalisedSetting.IsNested.exists_isFlowBase.{0}
   have _ := @DomainSeq.centreGauge_eq_one_of_mem_detB.{0}
+  -- Core lem:stage-frame (a), including the comparison with the second setting.
+  have _ := @Label.AreSmallOld.exists_isFlowBase_stageFrame.{0}
   trivial
 
 end CoreLean.WilsonLoop
