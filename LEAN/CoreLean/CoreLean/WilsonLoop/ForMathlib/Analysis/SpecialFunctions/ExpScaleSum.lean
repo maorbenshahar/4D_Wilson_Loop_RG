@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Geometric growth against exponential decay in a geometric scale
@@ -21,7 +21,8 @@ For `x ≥ 2` and `L ≥ 3` we have `q ≤ 3 e^{-2} ≤ 1/2`, and the sum is at 
 
 * `Real.pow_mul_exp_neg_mul_pow_le`: the comparison of the terms.
 * `Real.summable_pow_mul_exp_neg_mul_pow`, `Real.tsum_pow_mul_exp_neg_mul_pow_le`: the series.
-* `CoreLean.summable_geometric_expDecay`, `CoreLean.tsum_geometric_expDecay_le`: the series of
+* `Real.summable_three_mul_pow_mul_exp_neg_mul_pow`,
+  `Real.tsum_three_mul_pow_mul_exp_neg_mul_pow_le`: the series with `a = 3 L` of
   [WL] `lem:cross-wrapping`(ii).
 
 Mathlib candidates, for `Mathlib/Analysis/SpecialFunctions/Exp.lean`, next to
@@ -67,14 +68,6 @@ theorem tsum_pow_mul_exp_neg_mul_pow_le (ha : 0 ≤ a) (hx : 0 ≤ x) (hL : -1 �
     ((summable_geometric_of_lt_one hq0 hq).mul_left _)).trans_eq ?_
   rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq, div_eq_mul_inv]
 
-end Real
-
-namespace CoreLean
-
-open Real
-
-variable {x L : ℝ}
-
 /-- The ratio of [WL] `lem:cross-wrapping`(ii): `3 L e^{-x (L - 1)} ≤ 1/2` for `x ≥ 2`, `L ≥ 3`,
 from `L ≤ e^{L - 1}` and `6 ≤ e²`. -/
 theorem three_mul_mul_exp_neg_le_half (hx : 2 ≤ x) (hL : 3 ≤ L) :
@@ -88,7 +81,8 @@ theorem three_mul_mul_exp_neg_le_half (hx : 2 ≤ x) (hL : 3 ≤ L) :
         linarith
     _ = 3 * exp (-(L - 1)) := by
         rw [mul_assoc, ← exp_add]
-        ring_nf
+        congr 2
+        ring
     _ ≤ 3 * exp (-2) := by
         gcongr
         linarith
@@ -97,14 +91,14 @@ theorem three_mul_mul_exp_neg_le_half (hx : 2 ≤ x) (hL : 3 ≤ L) :
         linarith
 
 /-- The series `∑ (3L)^m e^{-x L^m}` of [WL] `lem:cross-wrapping`(ii) converges. -/
-theorem summable_geometric_expDecay (hx : 2 ≤ x) (hL : 3 ≤ L) :
+theorem summable_three_mul_pow_mul_exp_neg_mul_pow (hx : 2 ≤ x) (hL : 3 ≤ L) :
     Summable fun m : ℕ ↦ (3 * L) ^ m * exp (-(x * L ^ m)) :=
   summable_pow_mul_exp_neg_mul_pow (by linarith) (by linarith) (by linarith)
     ((three_mul_mul_exp_neg_le_half hx hL).trans_lt one_half_lt_one)
 
 /-- **The sum over the steps in [WL] `lem:cross-wrapping`(ii)**: for `x ≥ 2` and `L ≥ 3`,
 `∑_{m ≥ 0} (3L)^m e^{-x L^m} ≤ 2 e^{-x}`. -/
-theorem tsum_geometric_expDecay_le (hx : 2 ≤ x) (hL : 3 ≤ L) :
+theorem tsum_three_mul_pow_mul_exp_neg_mul_pow_le (hx : 2 ≤ x) (hL : 3 ≤ L) :
     ∑' m : ℕ, (3 * L) ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) := by
   have hq := three_mul_mul_exp_neg_le_half hx hL
   refine (tsum_pow_mul_exp_neg_mul_pow_le (by linarith) (by linarith) (by linarith)
@@ -112,4 +106,4 @@ theorem tsum_geometric_expDecay_le (hx : 2 ≤ x) (hL : 3 ≤ L) :
   rw [div_le_iff₀ (by linarith)]
   nlinarith [exp_pos (-x)]
 
-end CoreLean
+end Real
