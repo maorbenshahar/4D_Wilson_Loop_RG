@@ -44,7 +44,8 @@ at which the constructions read it.  The number `a_Z` is in `Core/ComponentFacto
   the read supremum is at most the supremum at real arguments plus `B₀𝒩_X`.
 * `DensityTerm.ComponentForm.le_relicSup`: `Re 𝖢 ≤ Ĉ` at the fields of the term.
 * `CoreTerm.IsDensityTerm.exists_relicFactor_le`: the product of the `e^Ĉ` is bounded.
-* `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` is a function of the fields of `Z`.
+* `DensityTerm.ComponentForm.componentExponent_eq`: `a_Z` at the fields of `Z` is the infimum over
+  the field of the Haar factor.
 * `DensityTerm.ComponentForm.componentFactor_ofNotRelic`: without the exceptional case `𝔗_n(Z)` is
   the supremum over `V_n` of the integral over the fields of `Z`.
 * `DensityTerm.ComponentForm.OuterSplitting.componentFactor_eq`: for an a.e. measurable integrand
@@ -342,8 +343,9 @@ variable [NeZero N] {t : CoreTerm C G n} (f : t.ComponentForm) (Z : t.label.larg
 
 /-- **The number `a_Z` as a function of the fields `φ` of the component** (Core,
 `def:component-factor`), with the coupling function of the term, for the couplings `g`: the infimum
-of `Label.componentFactorExponent` over the fields of the label which are `φ` in `Z`.  It is the
-value at each of them (`componentExponent_eq`). -/
+of `Label.componentFactorExponent` over the fields of the label which are `φ` in `Z`.  These fields
+differ in the field `V_n` of the Haar factor, on whose bonds the Core leaves the data free
+(`componentExponent_eq`). -/
 def componentExponent (φ : f.Φ Z) : ℝ≥0∞ :=
   ⨅ (x : t.Field) (_ : (f.split x).2 Z = φ),
     t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n) (t.data x)
@@ -356,36 +358,49 @@ theorem componentExponent_le (x : t.Field) :
   iInf₂_le_of_le x rfl le_rfl
 
 omit [NeZero N] in
-/-- The data of the fields of `Z` are functions of the fields of `Z`: at two fields of the term with
-the same fields of `Z` the data agree on the bonds of `Label.IsComponentData`. -/
+/-- The data of the fields of `Z` are functions of the fields of `Z` and of the field `V_n` of the
+Haar factor on the bonds with an end in `Z`: at two fields of the term where these are the same the
+data agree on the bonds of `Label.IsComponentData`. -/
 theorem isComponentData_iff_of_eq (hf : f.ComponentLocal) (hs : f.StateLocal) {x y : t.Field}
-    (hxy : (f.split x).2 Z = (f.split y).2 Z) (V' : Data G C.toScales) :
+    (hxy : (f.split x).2 Z = (f.split y).2 Z)
+    (hV : ∀ b : t.haarBonds,
+      b.1 ∈ C.bondsMeeting n t.label.ord_le ((C.pi n t.label.ord_le).unionSites Z.1) →
+        (f.split x).1 b = (f.split y).1 b) (V' : Data G C.toScales) :
     t.label.IsComponentData Z.1 (t.data x) V' ↔ t.label.IsComponentData Z.1 (t.data y) V' := by
-  have h₁ (k : ℕ) (hk : k < n) (b : Fin 4 × Site (C.cellNum k))
-      (hb : b ∈ t.label.toDomainSeq.layerBonds k (hk.le.trans t.label.ord_le) ∩
-        C.bondsMeeting k (hk.le.trans t.label.ord_le) ((C.pi n t.label.ord_le).unionSites Z.1)) :
+  have h (k : ℕ) (hk : k ≤ n) (b : Fin 4 × Site (C.cellNum k))
+      (hb : b ∈ t.label.toDomainSeq.layerBonds k (hk.trans t.label.ord_le) ∩
+        C.bondsMeeting k (hk.trans t.label.ord_le) ((C.pi n t.label.ord_le).unionSites Z.1)) :
       t.data x k b.1 b.2 = t.data y k b.1 b.2 := by
     obtain ⟨hbk, hbZ⟩ := mem_inter.1 hb
-    refine hf.data_eq x y k hk b (Label.mk_mem_termDataBonds_of_mem_layerBonds hbk) fun X hX ↦ ?_
-    rwa [Subtype.ext (Label.eq_of_mem_bondsMeeting_largeComponents hk.le X.2 Z.2 hX hbZ)]
-  have h₂ (b : Fin 4 × Site (C.cellNum n)) (hb : b ∈ t.label.componentBonds Z.1) :
-      t.data x n b.1 b.2 = t.data y n b.1 b.2 := by
-    rw [hs.data_self, hs.data_self, f.toBlock_eq_of_mem_componentBonds Z hxy hb]
+    rcases hk.lt_or_eq with hk | rfl
+    · refine hf.data_eq x y k hk b (Label.mk_mem_termDataBonds_of_mem_layerBonds hbk)
+        fun X hX ↦ ?_
+      rwa [Subtype.ext (Label.eq_of_mem_bondsMeeting_largeComponents hk.le X.2 Z.2 hX hbZ)]
+    · rw [hs.data_self, hs.data_self]
+      by_cases hbH : b ∈ t.haarBonds
+      · rw [f.toBlock_eq, f.toBlock_eq, GField.glue_of_mem hbH, GField.glue_of_mem hbH,
+          hV ⟨b, hbH⟩ hbZ]
+      · exact f.toBlock_eq_of_mem_componentBonds Z hxy (mem_sdiff.2 ⟨hbZ, hbH⟩)
   unfold Label.IsComponentData
-  refine and_congr (forall₄_congr fun k hk b hb ↦ by rw [h₁ k hk b hb])
-    (forall₂_congr fun b hb ↦ by rw [h₂ b (mem_inter.1 hb).1])
+  exact forall₄_congr fun k hk b hb ↦ by rw [h k hk b hb]
 
-/-- **`a_Z` is a function of the fields of `Z`** (Core, `def:component-factor`), for a term whose
-state is local component by component. -/
+/-- **`a_Z` is the infimum over the field `V_n` of the Haar factor** (Core, `def:component-factor`:
+"the data of a configuration of `𝒦_Z` on its bonds is free"), at the fields of `Z`, for a term whose
+state is local component by component.  The fields of the other components do not occur.  In the
+library the set `𝒦_Z` at the data of a field of the term reads `V_n` on the bonds with an end in `Z`
+(`Label.IsComponentData`). -/
 theorem componentExponent_eq (hf : f.ComponentLocal) (hs : f.StateLocal) (x : t.Field) :
     f.componentExponent Z c heM₁ a g ((f.split x).2 Z) =
-      t.label.componentFactorExponent Z.1 c heM₁ a (invCouplingSq g t.action.cutoff n)
-        (t.data x) := by
-  refine le_antisymm (componentExponent_le x) (le_iInf₂ fun y hy ↦ le_of_eq ?_)
-  unfold Label.componentFactorExponent
-  congr 1
-  unfold Label.componentConfigs
-  simp only [isComponentData_iff_of_eq hf hs hy.symm]
+      ⨅ V : t.haarBonds → G.carrier, t.label.componentFactorExponent Z.1 c heM₁ a
+        (invCouplingSq g t.action.cutoff n) (t.data (f.fibrePoint (f.split x).2 V)) := by
+  refine le_antisymm (le_iInf fun V ↦ ?_) (le_iInf₂ fun y hy ↦
+    iInf_le_of_le (f.split y).1 (le_of_eq ?_))
+  · simpa only [split_fibrePoint] using componentExponent_le (f := f) (Z := Z) (c := c)
+      (heM₁ := heM₁) (a := a) (g := g) (f.fibrePoint (f.split x).2 V)
+  · have h := isComponentData_iff_of_eq (Z := Z) (x := f.fibrePoint (f.split x).2 (f.split y).1)
+      (y := y) hf hs (by rw [split_fibrePoint, hy]) (fun b _ ↦ by rw [split_fibrePoint])
+    unfold Label.componentFactorExponent Label.componentConfigs
+    simp only [h]
 
 end Exponent
 
