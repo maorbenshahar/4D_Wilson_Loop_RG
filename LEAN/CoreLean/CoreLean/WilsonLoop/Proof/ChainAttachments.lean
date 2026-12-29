@@ -1303,6 +1303,12 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.HasThirdAtEvaluationPairs.third_link
   have _ := @Label.AreSmallOld.HasThirdAtPair.thirdPairInputs
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRuns
+  -- Core def:chain-fields, lem:nested-dirichlet: the Dirichlet domains of the three fields lie in
+  -- the supports, and the families of the chain on them exist.
+  have _ := @Label.labelFieldDomain_subset_support
+  have _ := @Label.AreSmallOld.firstFieldDomain_subset
+  have _ := @Label.AreSmallOld.secondFieldDomain_subset_inter
+  have _ := @Label.exists_chainFamilies_fieldDomains
   trivial
 
 end CoreLean.WilsonLoop

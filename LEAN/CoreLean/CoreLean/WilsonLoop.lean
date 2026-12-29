@@ -467,6 +467,7 @@ public import CoreLean.WilsonLoop.Core.CellGaugeBall
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellGaugeDifference
 public import CoreLean.WilsonLoop.Core.CellGaugeSecond
+public import CoreLean.WilsonLoop.Core.CellInteriorDomain
 public import CoreLean.WilsonLoop.Core.CellKernelForm
 public import CoreLean.WilsonLoop.Core.CellKernelMoments
 public import CoreLean.WilsonLoop.Core.CellMoments
@@ -571,6 +572,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarSupportedFirst
 public import CoreLean.WilsonLoop.Core.ChainFarSupportedNext
 public import CoreLean.WilsonLoop.Core.ChainFarSupportedUniform
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
+public import CoreLean.WilsonLoop.Core.ChainFieldDomains
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial

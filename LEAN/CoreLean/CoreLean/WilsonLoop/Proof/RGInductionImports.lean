@@ -53,6 +53,7 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
+public import CoreLean.WilsonLoop.Core.ChainFieldDomains
 public import CoreLean.WilsonLoop.Core.ChainSourceFar
 public import CoreLean.WilsonLoop.Core.ChainSourceSupport
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
