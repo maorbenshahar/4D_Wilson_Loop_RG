@@ -493,7 +493,8 @@ theorem IsBasedLinkChain.exists_chainFarInputs
       (hv'.trans (half_le_self hr.le)) hA.form_mem
       (fun _ ↦ Subset.rfl) chainNewSeq_Ω_succ hb ho
       ((outerBlocks_first (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) hb hx ho).1.trans
-        (𝔖₃).Y_subset_X) d hd).2)
+        (𝔖₃).Y_subset_X) ((outerBlocks_first (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) hb hx ho).1.trans
+          (subset_siteNbhd _ _)) d hd).2)
   rw [← he₃] at hu₃
   have hprev := hbd₃.previousCentre hm₃.disc hchart₃.collar ht₃ hm₃.plaq hu₃ hm₃.gauge
   have hY₃ : X₃ = D₃ := inter_eq_left.2 hY.subset_union_treatedRegion

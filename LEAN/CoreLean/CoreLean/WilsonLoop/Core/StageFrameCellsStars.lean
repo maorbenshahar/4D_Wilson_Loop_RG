@@ -57,7 +57,7 @@ private theorem stageStar_side (i : ℕ) : (28 * Mc + 4) * C.L ^ i ≤ C.M * C.L
   omega
 
 include hL in
-private theorem stageStar_parent (hm : ord + m < n) (hx : x ∈ siteNbhd (Yₘ m) 1)
+private theorem stageCollar_parent (hm : ord + m < n) (hx : x ∈ siteNbhd (Yₘ m) (6 * Mc * C.L ^ n))
     {z : Site C.size} (hz : dinf z x ≤ (12 * Mc + 2) * C.L ^ n) : z ∈ Yₘ (m + 1) := by
   obtain ⟨w, hw, h₁⟩ := mem_siteNbhd.1 hx
   have hm' : m ≤ P.depth + 1 := by unfold OperationParams.oldOrder at hm; omega
@@ -66,9 +66,17 @@ private theorem stageStar_parent (hm : ord + m < n) (hx : x ∈ siteNbhd (Yₘ m
   rw [CubeSystem.pi_side, mul_one]
   have hs := stageStar_side (hL := hL) (𝔫 := 𝔫) n
   rw [add_mul, mul_assoc] at hs hz
+  rw [mul_assoc] at h₁
   have := pow_pos C.L_pos n
   have := dinf_triangle z x w
   omega
+
+include hL in
+private theorem stageStar_parent (hm : ord + m < n) (hx : x ∈ siteNbhd (Yₘ m) 1)
+    {z : Site C.size} (hz : dinf z x ≤ (12 * Mc + 2) * C.L ^ n) : z ∈ Yₘ (m + 1) := by
+  refine stageCollar_parent (hL := hL) hm (siteNbhd_mono Subset.rfl ?_ hx) hz
+  have := C.L_pos
+  exact Nat.one_le_iff_ne_zero.mpr (by positivity)
 
 /-- The local unit of the comparison field on the one-site thickening of the
 unpunctured stage domain, including the whole hole strip. -/
@@ -152,15 +160,15 @@ local notation "K" => StageFrameData.gauge T (parent) p
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- In the child test region the outer factor of the parent is exactly one
+/-- On the full child collar the outer factor of the parent is exactly one
 at the determining point. Thus only the small factors of the transformation
 and the flow enter the comparison with a real gauge. -/
-theorem stageStar_gauge (hm : ord + m < n)
+theorem stageCollar_gauge (hm : ord + m < n)
     (h : T.Ready (parent) hr hG ν U n (Yₘ (m + 1)) Q Qℝ Cl Cfl cg Cβ c) (hp : p ∈ Q)
     (hrp : (parent).HasStageRestriction n (Yₘ (m + 1)) hr hG ν ϑf ϑ (T.a + T.b)
       U (T.argument p) (c p) (T.transform p))
     (ht : ϑ ≤ 1 / 16) (hd : 2 * (|cg| * stageFlowSize Cl (T.a + T.b)) + T.γ ≤ 1 / 16)
-    (hx : x ∈ siteNbhd (Yₘ m) 1) (hx' : x ∈ (parent).Y) :
+    (hx : x ∈ siteNbhd (Yₘ m) (6 * Mc * C.L ^ n)) (hx' : x ∈ (parent).Y) :
     ∃ v g : GLN, K x = v * g ∧ ‖(v : Mat) - 1‖ ≤ 1 / 4 ∧ g ∈ G.carrier := by
   have hΩ : (parent).D'.Ω (n + 1) = ∅ :=
     subset_empty.1 (((parent).Ω_subset _).trans
@@ -171,7 +179,7 @@ theorem stageStar_gauge (hm : ord + m < n)
       DomainSeq.sc_le_of_notMem fun a ↦ notMem_empty _ (hΩ ▸ a)
     have hb := (dinf_bc_lt (parent).D'.toDomSeq x).trans_le (Nat.pow_le_pow_right C.L_pos hsc)
     have := dinf_triangle x (bc (parent).D'.toDomSeq x) z
-    refine lt_of_not_ge fun hle ↦ hz (stageStar_parent (hL := hL) (𝔫 := 𝔫) hm hx ?_)
+    refine lt_of_not_ge fun hle ↦ hz (stageCollar_parent (hL := hL) (𝔫 := 𝔫) hm hx ?_)
     rw [dinf_comm, add_mul, mul_assoc]
     rw [add_mul, mul_assoc, one_mul] at hle
     omega
@@ -195,6 +203,20 @@ theorem stageStar_gauge (hm : ord + m < n)
     have hmul := norm_mul_mul_sub_one_le h₁ (show ‖(1 : Mat) - 1‖ ≤ 0 by simp) h₂
     rw [mul_one] at hmul
     exact hmul.trans (by norm_num)
+
+/-- In the child test region the outer factor of the parent is exactly one
+at the determining point. Thus only the small factors of the transformation
+and the flow enter the comparison with a real gauge. -/
+theorem stageStar_gauge (hm : ord + m < n)
+    (h : T.Ready (parent) hr hG ν U n (Yₘ (m + 1)) Q Qℝ Cl Cfl cg Cβ c) (hp : p ∈ Q)
+    (hrp : (parent).HasStageRestriction n (Yₘ (m + 1)) hr hG ν ϑf ϑ (T.a + T.b)
+      U (T.argument p) (c p) (T.transform p))
+    (ht : ϑ ≤ 1 / 16) (hd : 2 * (|cg| * stageFlowSize Cl (T.a + T.b)) + T.γ ≤ 1 / 16)
+    (hx : x ∈ siteNbhd (Yₘ m) 1) (hx' : x ∈ (parent).Y) :
+    ∃ v g : GLN, K x = v * g ∧ ‖(v : Mat) - 1‖ ≤ 1 / 4 ∧ g ∈ G.carrier := by
+  refine stageCollar_gauge hm h hp hrp ht hd (siteNbhd_mono Subset.rfl ?_ hx) hx'
+  have := C.L_pos
+  exact Nat.one_le_iff_ne_zero.mpr (by positivity)
 
 open LatticeKappa PairConcrete Transports
 

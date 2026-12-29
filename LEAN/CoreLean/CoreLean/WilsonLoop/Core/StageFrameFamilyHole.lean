@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.SecondPairSourceFrame
-public import CoreLean.WilsonLoop.Core.StageFrameSharedHole
+public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 
 /-!
@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 
 * `stageHoleFrame_second` starts the induction with the actual field of the second link.
 * `exists_ready_last_holeFrame` continues the output gauge of stage `N`.
+* `exists_ready_last_budget` gives both initial estimates with the affine charge.
 
 ## Implementation notes
 
@@ -285,6 +286,46 @@ private theorem last_bond (hI : ℓ.IsThirdPairInside P 𝒳 X G β e cr H₁ H�
 
 variable {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
 
+/-- A single component of the old family is a union of components, as
+needed in the application of `prop:third-inside` in `lem:stage-frame`. -/
+theorem isUnionOfComponents_of_mem {P : OperationParams} (h : ℓ.AreSmallOld P 𝒳)
+    (hx : X ∈ 𝒳) : Cubes.IsUnionOfComponents 𝒳 X := by
+  intro Y hy hY
+  by_cases h' : Y = X
+  · exact h'.subset
+  exact (hY.ne_empty (disjoint_iff_inter_eq_empty.1 (Cubes.disjoint_of_mem_touchComponents
+    (h Y hy).mem_largeComponents (h X hx).mem_largeComponents h'))).elim
+
+omit [CompactSpace G.carrier] in
+private theorem last_surface (hI : ℓ.IsThirdPairInside P 𝒳 X G β e cr H₁ H₂ D)
+    (hF : IsBoxFrame C.toScales G n β' tΛ box U.toConfig v A)
+    (hβ : β ≤ 1) (he : e ≤ 1 / 131072) (ht : q ≤ 1 / 256)
+    (hk : ∀ y ∈ siteNbhd hole 1, y ∈ ℓ.thirdSurface P 𝒳 X → y ∈ box →
+      k y = D.nearGauge y * v y) :
+    h𝒳.StageHoleFrame hL 𝔫 hX P.depth U D.third k e (2 * (512 * e + q)) ∧
+      ∀ y ∈ hole, y ∈ ℓ.thirdSurface P 𝒳 X → y ∈ box →
+        ∃ w g : GLN, k y = w * g ∧ ‖(w : Mat) - 1‖ ≤ e ∧ g ∈ G.carrier := by
+  have hY := h𝒳.isUnionOfComponents_of_mem hX
+  have hg (y) (hw : y ∈ siteNbhd hole 1) (hK : y ∈ ℓ.thirdSurface P 𝒳 X) (hyX : y ∈ box) :
+      ∃ w g : GLN, k y = w * g ∧ ‖(w : Mat) - 1‖ ≤ e ∧ g ∈ G.carrier := by
+    refine ⟨D.innerGauge y, D.realGauge y * D.surfaceGauge y * v y, ?_, ?_,
+      mul_mem (mul_mem (hI.realGauge_mem y) (hI.surfaceGauge_mem y)) (hF.gauge_mem y hyX)⟩
+    · simp only [hk y hw hK hyX, ThirdPairData.nearGauge, mul_assoc]
+    have hh := hI.innerGauge_le y (thirdSurface_subset_thirdBoxInner h𝒳 hY hK)
+    rwa [h𝒳.sc_label_eq_oldOrder hY hK, oldLayerDecay_eq_one (by omega), one_mul] at hh
+  refine ⟨⟨?_, ?_⟩, fun y hy ↦ hg y (subset_siteNbhd _ _ hy)⟩
+  · intro y hy hw
+    obtain ⟨hK, hyX, -⟩ := surface_star (Nat.le_succ _) hy hw (y := y) (by simp)
+    exact hg _ hw hK hyX
+  intro y hy μ hw
+  obtain ⟨B, hB, hb⟩ := last_bond hI hY hF hβ he ht hy hw
+  obtain ⟨hw₁, hw₂⟩ := touching_ends hw
+  obtain ⟨hK, hyX, -⟩ := surface_star (Nat.le_succ _) hy hw₁ (y := y) (by simp)
+  obtain ⟨hK', hyX', -⟩ := surface_star (Nat.le_succ _) hy hw₁ (dinf_self_add_unit y μ)
+  refine ⟨B, ?_, hb⟩
+  simpa only [Config.gauge, Pi.inv_apply, Pi.mul_apply, hk y hw₁ hK hyX, hk _ hw₂ hK' hyX']
+    using hB
+
 omit [CompactSpace G.carrier] in
 /-- The surface representation in step `N` (c) of `lem:stage-frame`. The real
 factors of `κ₁` cost nothing in the gauge test. In the field test we retain
@@ -293,26 +334,9 @@ theorem stageHoleFrame_last (hI : ℓ.IsThirdPairInside P 𝒳 X G β e cr H₁ 
     (hF : IsBoxFrame C.toScales G n β' tΛ box U.toConfig v A)
     (hβ : β ≤ 1) (he : e ≤ 1 / 131072) (ht : q ≤ 1 / 256)
     (hk : ∀ y ∈ siteNbhd hole 1, k y = D.nearGauge y * v y) :
-    h𝒳.StageHoleFrame hL 𝔫 hX P.depth U D.third k e (2 * (512 * e + q)) := by
-  have hY : Cubes.IsUnionOfComponents 𝒳 X := by
-    intro Y hy h
-    by_cases h' : Y = X
-    · exact h'.subset
-    exact (h.ne_empty (disjoint_iff_inter_eq_empty.1 (Cubes.disjoint_of_mem_touchComponents
-      (h𝒳 Y hy).mem_largeComponents (h𝒳 X hX).mem_largeComponents h'))).elim
-  constructor
-  · intro y hy hw
-    obtain ⟨hK, hyX, -⟩ := surface_star (Nat.le_succ _) hy hw (y := y) (by simp)
-    refine ⟨D.innerGauge y, D.realGauge y * D.surfaceGauge y * v y, ?_, ?_,
-      mul_mem (mul_mem (hI.realGauge_mem y) (hI.surfaceGauge_mem y)) (hF.gauge_mem y hyX)⟩
-    · simp only [hk y hw, ThirdPairData.nearGauge, mul_assoc]
-    have hh := hI.innerGauge_le y (thirdSurface_subset_thirdBoxInner h𝒳 hY hK)
-    rwa [h𝒳.sc_label_eq_oldOrder hY hK, oldLayerDecay_eq_one (by omega), one_mul] at hh
-  intro y hy μ hw
-  obtain ⟨B, hB, hb⟩ := last_bond hI hY hF hβ he ht hy hw
-  obtain ⟨hw₁, hw₂⟩ := touching_ends hw
-  exact ⟨B, by simpa only [Config.gauge, Pi.inv_apply, Pi.mul_apply, hk y hw₁, hk _ hw₂]
-    using hB, hb⟩
+    h𝒳.StageHoleFrame hL 𝔫 hX P.depth U D.third k e (2 * (512 * e + q)) :=
+  (last_surface (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (hX := hX) (k := k)
+    hI hF hβ he ht (fun y hy _ _ ↦ hk y hy)).1
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {Q Qℝ : Set E}
   {T : StageFrameData G C.toScales E} {c : E → Config N C.size} {p : E}
@@ -342,6 +366,57 @@ private theorem last_gauge (hR : P.depth + 2 ≤ C.R n)
   exact (congrArg (T.transform p x * ·)
     (congrArg Inv.inv (hf.gauge_eq_one x hx hΩ))).trans (by simp)
 
+/-- At step `N` of `lem:stage-frame`, paste the box transformation only
+on the surface inside the box. On the remaining deleted sites choose
+the identity. This preserves the surface tests and gives gauge control
+on the full enlargement at any budget covering the two initial costs. -/
+theorem exists_ready_last_frames {r₁ r₂ : ℝ} (hR : P.depth + 2 ≤ C.R n)
+    {F : E → ThirdPairData N C.toScales}
+    (h : T.Ready (Rₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ P.depth)
+      Q Qℝ Cl Cfl cg Cβ (fun p ↦ (F p).third))
+    (hF : IsBoxFrame C.toScales G n β' tΛ box U.toConfig v A)
+    (hβ : β ≤ 1) (he : e ≤ 1 / 131072) (ht : q ≤ 1 / 256)
+    (hr₁ : e ≤ r₁) (hr₂ : 2 * (512 * e + q) ≤ r₂)
+    (hI : ∀ p ∈ Q, ∃ c H B, ℓ.IsThirdPairInside P 𝒳 X G β e c H B (F p))
+    (hpaste : ∀ p ∈ Q, ∀ x ∈ (Rₘ P.depth).Y, x ∈ siteNbhd hole 1 →
+      T.transform p x = (F p).nearGauge x * v x) :
+    ∃ u : E → Site C.size → GLN,
+      (∀ p, ∀ x ∈ (Rₘ P.depth).Y, u p x = T.transform p x) ∧
+      ({T with transform := u} : StageFrameData G C.toScales E).Ready (Rₘ P.depth)
+        𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ P.depth) Q Qℝ Cl Cfl cg Cβ
+        (fun p ↦ (F p).third) ∧
+      ∀ p ∈ Q, h𝒳.StageHoleFrame hL 𝔫 hX P.depth U (F p).third
+        (({T with transform := u} : StageFrameData G C.toScales E).gauge (Rₘ P.depth) p)
+        r₁ r₂ ∧
+        (0 ≤ r₁ → BondBounds (Rₘ P.depth) n (Yₘ P.depth) T p →
+          h𝒳.StageBondBounds hX hL 𝔫 P.depth {T with transform := u} p r₁) := by
+  obtain ⟨u, hu, hr, hk⟩ := h.exists_gauge_extension fun p x ↦
+    if x ∈ ℓ.thirdSurface P 𝒳 X ∧ x ∈ box then (F p).nearGauge x * v x else 1
+  refine ⟨u, hu, hr, fun p hp ↦ ?_⟩
+  obtain ⟨c, H, B, hi⟩ := hI p hp
+  obtain ⟨hh, hg⟩ := last_surface (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (hX := hX)
+    (k := ({T with transform := u} : StageFrameData G C.toScales E).gauge (Rₘ P.depth) p)
+    hi hF hβ he ht (by
+      intro y hy hK hyX
+      rw [hk, ite_eq_left (show y ∈ ℓ.thirdSurface P 𝒳 X ∧ y ∈ box from ⟨hK, hyX⟩)]
+      split
+      · exact (last_gauge hR h hp (by assumption) hy).trans (hpaste p hp y (by assumption) hy)
+      rfl)
+  refine ⟨⟨?_, ?_⟩, fun hr₀ hb ↦ ⟨⟨hb.base, hb.inner, hb.outer⟩, ?_⟩⟩
+  · intro y hy hw
+    obtain ⟨w, g, heq, hw', hg'⟩ := hh.near y hy hw
+    exact ⟨w, g, heq, hw'.trans hr₁, hg'⟩
+  · intro y hy μ hw
+    obtain ⟨A, heq, ha⟩ := hh.bond y hy μ hw
+    exact ⟨A, heq, ha.trans hr₂⟩
+  intro y _ hw
+  by_cases hy : y ∈ ℓ.thirdSurface P 𝒳 X ∧ y ∈ box
+  · obtain ⟨w, g, heq, hw', hg'⟩ := hg y hw hy.1 hy.2
+    exact ⟨w, g, heq, hw'.trans hr₁, hg'⟩
+  refine ⟨1, 1, ?_, by simpa using hr₀, G.carrier.one_mem⟩
+  rw [hk, ite_eq_right (show y ∉ (Rₘ P.depth).Y from fun h ↦ (mem_sdiff.1 h).2 hw),
+    ite_eq_right hy, one_mul]
+
 /-- Initialise the continuation used by `ready_run_of_shared_data`. In
 `lem:stage-frame` step `N` (c), choose the transformation as in
 `thirdTransform` near the hole. The maps, configuration and all the
@@ -363,13 +438,53 @@ theorem exists_ready_last_holeFrame (hR : P.depth + 2 ≤ C.R n)
       ∀ p ∈ Q, h𝒳.StageHoleFrame hL 𝔫 hX P.depth U (F p).third
         (({T with transform := u} : StageFrameData G C.toScales E).gauge (Rₘ P.depth) p)
         e (2 * (512 * e + q)) := by
-  obtain ⟨u, hu, hr, hk⟩ := h.exists_gauge_extension (fun p ↦ (F p).nearGauge * v)
-  refine ⟨u, hu, hr, fun p hp ↦ ?_⟩
-  obtain ⟨c, H, B, hi⟩ := hI p hp
-  refine stageHoleFrame_last hi hF hβ he ht fun y hy ↦ ?_
-  rw [hk]
-  split
-  · exact (last_gauge hR h hp (by assumption) hy).trans (hpaste p hp y (by assumption) hy)
-  rfl
+  obtain ⟨u, hu, hr, hk⟩ := exists_ready_last_frames hR h hF hβ he ht le_rfl le_rfl hI hpaste
+  exact ⟨u, hu, hr, fun p hp ↦ (hk p hp).1⟩
+
+variable {cost : ℕ → ℝ}
+
+local notation "initialBudget" => stageBudget P.depth cost (StageFrameData.τ T) P.depth
+
+/-- Initial allowances for the two inductions in `lem:stage-frame`.
+The charge of `lem:collar-flow` absorbs the field of `prop:third-inside`
+and the box form in the old unit. The centre restriction persists since
+the new representative agrees on the support. -/
+theorem exists_ready_last_budget (hR : P.depth + 2 ≤ C.R n)
+    {F : E → ThirdPairData N C.toScales}
+    (h : T.Ready (Rₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ P.depth)
+      Q Qℝ Cl Cfl cg Cβ (fun p ↦ (F p).third))
+    (hF : IsBoxFrame C.toScales G n β' tΛ box U.toConfig v A)
+    (hβ : β ≤ 1) (he : e ≤ 1 / 131072) (ht : q ≤ 1 / 256) (ht₀ : 0 ≤ q)
+    (hI : ∀ p ∈ Q, ∃ c H B, ℓ.IsThirdPairInside P 𝒳 X G β e c H B (F p))
+    (hpaste : ∀ p ∈ Q, ∀ x ∈ (Rₘ P.depth).Y, x ∈ siteNbhd hole 1 →
+      T.transform p x = (F p).nearGauge x * v x)
+    (hbound : ∀ p ∈ Q, BondBounds (Rₘ P.depth) n (Yₘ P.depth) T p)
+    (hres : ∀ p ∈ Q, ∃ a d : ℝ, d ≤ 1 / 16 ∧
+      (Rₘ P.depth).HasStageRestriction n (Yₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν a d
+        (T.a + T.b) U (T.argument p) (F p).third (T.transform p))
+    (hbox : 512 * e + q ≤ 48 * (T.a + T.b))
+    (hpay : 192 * (Real.exp (ν.rate * (4 * C.L)) * stageFlowSize Cl (T.a + T.b)) ≤
+      cost P.depth) :
+    ∃ L : StageFrameData G C.toScales E, L = {T with transform := L.transform} ∧
+      L.Ready (Rₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ P.depth)
+        Q Qℝ Cl Cfl cg Cβ (fun p ↦ (F p).third) ∧
+      ∀ p ∈ Q, h𝒳.StageHoleFrame hL 𝔫 hX P.depth U (F p).third
+          (L.gauge (Rₘ P.depth) p) initialBudget (6 * initialBudget) ∧
+        h𝒳.StageBondBounds hX hL 𝔫 P.depth L p initialBudget ∧
+        ∃ a d : ℝ, d ≤ 1 / 16 ∧
+          (Rₘ P.depth).HasStageRestriction n (Yₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν a d
+            (L.a + L.b) U (L.argument p) (F p).third (L.transform p) := by
+  have hs := le_stageCharge h.size_nonneg h.link_nonneg h.rate C.L hpay
+  have hs₀ : 0 ≤ cost P.depth := (mul_nonneg (by norm_num) h.size_nonneg).trans hs
+  have hc : cost P.depth ≤ initialBudget := by
+    rw [stageBudget_step le_rfl, stageBudget_start]
+    exact le_add_of_nonneg_left (mul_nonneg (add_nonneg zero_le_one hs₀) h.base_nonneg)
+  have he' : e ≤ initialBudget := by linarith only [hbox, ht₀, hs, hs₀, hc]
+  have ht' : 2 * (512 * e + q) ≤ 6 * initialBudget := by linarith only [hbox, hs, hc]
+  obtain ⟨u, hu, hr, hk⟩ := exists_ready_last_frames hR h hF hβ he ht he' ht' hI hpaste
+  refine ⟨{T with transform := u}, rfl, hr, fun p hp ↦ ?_⟩
+  obtain ⟨a, d, hd, hrep⟩ := hres p hp
+  exact ⟨(hk p hp).1, (hk p hp).2 (hs₀.trans hc) (hbound p hp), a, d, hd,
+    hrep.congr_transform h.collar (hu p)⟩
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

@@ -99,6 +99,15 @@ variable {m : ℕ} [NeZero m] {G : GaugeGroup N} {a : ℂ} {U : Config N m} {X :
 def restrictCells (F : SecondEntryForms N m) (X : Finset (Site m)) : SecondEntryForms N m :=
   ⟨(F.restrictK X).K, fun x ↦ if x ∈ X then F.ψ x else 0, F.p⟩
 
+omit [NeZero m] in
+theorem restrictCells_K_of_subset {x : Site m} {μ ν : Fin 4} (hx : plaqCorners x μ ν ⊆ X) :
+    (F.restrictCells X).K μ ν x = F.K μ ν x :=
+  ite_eq_left hx
+
+omit [NeZero m] in
+theorem restrictCells_ψ_of_mem {x : Site m} (hx : x ∈ X) : (F.restrictCells X).ψ x = F.ψ x :=
+  ite_eq_left hx
+
 /-- The continued `K` has values in `𝔤ᶜ` everywhere. -/
 theorem IsFormOf.restrictCells_K_mem (hG : G.LieInput) (hF : F.IsFormOf G a U X J) (μ ν : Fin 4)
     (x : Site m) : (F.restrictCells X).K μ ν x ∈ G.lieC := by
@@ -121,14 +130,20 @@ theorem IsFormOf.restrictCells_K_antisymm (hF : F.IsFormOf G a U X J) (μ ν : F
   hF.restrictK_K_antisymm ν μ x
 
 /-- The remainder `p''` has values in `𝔤ᶜ`, for `K`, `ψ`, `𝐉` with values in `𝔤ᶜ` and a
-configuration with values in `Gᶜ`. -/
-theorem withConfig_p_mem (hG : G.LieInput) (hU : ∀ μ x, U μ x ∈ G.complexified)
+configuration with values in `Gᶜ` on the bonds of `X`. -/
+theorem withConfig_p_mem (hG : G.LieInput) (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.complexified)
     (hK : ∀ μ ν x, F.K μ ν x ∈ G.lieC) (hψ : ∀ x, F.ψ x ∈ G.lieC) (hJ : ∀ b, J b ∈ G.lieC)
     (μ : Fin 4) (x : Site m) : (F.withConfig a U X J).p μ x ∈ G.lieC := by
   by_cases hb : (μ, x) ∈ innerBondsIn X
-  · rw [withConfig_p_of_mem hb]
+  · have hU' (μ x) : U.restrictOn X μ x ∈ G.complexified := by
+      unfold Config.restrictOn
+      split_ifs with h
+      exacts [hU _ h, one_mem _]
+    have hUU' := (Config.eqOnBondsIn_restrictOn X U).symm
+    rw [withConfig_p_of_mem hb, Ds2_congr a hUU' _ hb,
+      D0_congr a hUU' _ (innerBondsIn_subset_bondsIn X hb)]
     exact (G.lieCSubmodule hG).sub_mem ((G.lieCSubmodule hG).sub_mem (hJ _)
-      (Ds2_mem a hG hU hK _ _)) (D0_mem hG hU hψ _ _)
+      (Ds2_mem a hG hU' hK _ _)) (D0_mem hG hU' hψ _ _)
   · rw [withConfig_p_of_notMem hb]
     exact (G.lieCSubmodule hG).zero_mem
 
@@ -301,7 +316,7 @@ theorem frame_p_mem [CompactSpace G.carrier] [ConnectedSpace G.carrier] (μ : Fi
     · rw [PairOn.toForm_of_notMem q hW]
       exact (G.lieCSubmodule hG).zero_mem
   exact SecondEntryForms.withConfig_p_mem (F := F.restrictCells W) (U := q.toConfig) (X := X)
-    (J := fun b ↦ q.toForm b.1.1 b.1.2) (a := S.spacing 0) hG h.toConfig_mem
+    (J := fun b ↦ q.toForm b.1.1 b.1.2) (a := S.spacing 0) hG (fun b _ ↦ h.toConfig_mem b.1 b.2)
       (h.forms.restrictCells_K_mem hG) (h.forms.restrictCells_ψ_mem hG) (fun b ↦ hJ b.1) μ x
 
 end IsRegularArgument
@@ -383,6 +398,14 @@ structure IsSmall (L RW w : ℕ) (cΓ γ t α γ₀ : ℝ) : Prop where
     (L : ℝ) ^ 2 * (2 * α) < cΓ
   /-- `16L³γ₀ < γ`. -/
   size_lt : 16 * (L : ℝ) ^ 3 * γ₀ < γ
+
+variable {K} in
+/-- The numerical conditions with smaller sizes `α` and `γ₀`. -/
+theorem IsSmall.mono {L RW w : ℕ} {cΓ γ t α γ₀ α' γ₀' : ℝ} (h : K.IsSmall L RW w cΓ γ t α γ₀)
+    (hα : α' ≤ α) (hγ₀ : γ₀' ≤ γ₀) : K.IsSmall L RW w cΓ γ t α' γ₀' where
+  mul_le := h.mul_le
+  add_lt := lt_of_le_of_lt (by gcongr) h.add_lt
+  size_lt := lt_of_le_of_lt (by gcongr) h.size_lt
 
 /-- **The geometric hypotheses of `lem:argument-admissible`(ii)** for a sequence `D` of domains
 with the block size `L^e`, the order `n`, and walks of the radius `R_W` with the block size

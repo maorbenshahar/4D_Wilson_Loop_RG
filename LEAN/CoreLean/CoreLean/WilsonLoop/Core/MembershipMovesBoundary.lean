@@ -50,8 +50,11 @@ local notation "𝔑" => chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ�
 
 local notation "πₙ" => CubeSystem.pi C n (Label.ord_le ℓ)
 
-/-- The condition on one boundary field of Core `eq:boundary-field-condition`.
-Only sites of the enlarged domain within seven collar units are needed. -/
+/-- **The condition on one boundary field**, Core `eq:boundary-field-condition` with `c_∂ = 1/1368`,
+at the sites of the enlarged domain within seven collar units of the domain and of its complement.
+These are the sites at which `prop:boundary-fields` gives it (`lem:boundary-field-first`,
+`lem:boundary-field-second`): farther in `Y^∼ ∖ Y` a field need not be small, since there may be
+boxes of other components.  The cut-off vanishes there, and the moves do not read the field. -/
 def BoundaryProfile (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L)
     (𝔫 : StageNumbers C G) (ν : FlowNumbers) (r : ℕ → ℝ) (ν₁ : ℝ)
     (Y : Finset (C.pi n ℓ.ord_le).Idx)
@@ -59,10 +62,26 @@ def BoundaryProfile (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 
     (U : Config N C.size) (χ : Site C.size → ℝ) (H : Form1 N C.size) : Prop :=
   IsLayerCutoff C.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.M₁ n
     ((C.pi n ℓ.ord_le).unionSites Y) χ ∧
-  ∀ y ∈ 𝔖.X, y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ
+  ∀ y ∈ 𝔖.X, y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)
+      (7 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n) →
+    y ∈ siteNbhd ((C.pi n ℓ.ord_le).unionSites Y)ᶜ
       (7 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ n) →
     unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder ν.βd U H y ≤
       ν₁ / 1368 * (h𝒳.chainNewSeq hL).layerProfile n r y
+
+/-- The condition on one boundary field at the sites of the set `S_∂` of Core `eq:boundary-norm`. -/
+theorem BoundaryProfile.le_of_mem_boundarySites
+    {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBoundaryParams.heMc 27}
+    {Y : Finset (C.pi n ℓ.ord_le).Idx} {χ : Site C.size → ℝ} {H : Form1 N C.size}
+    {U : Config N C.size} (h : h𝒳.BoundaryProfile hL 𝔫 ν r ν₁ Y 𝔖 U χ H) {y : Site C.size}
+    (hy : y ∈ 𝔖.boundarySites n ((πₙ).unionSites Y)) :
+    unitNorm U H (𝔖.D.spacingAt y) y + 𝔖.unitHolder ν.βd U H y ≤
+      ν₁ / 1368 * (Dₙ).layerProfile n r y := by
+  obtain ⟨h₁, h₂⟩ := mem_inter.1 hy
+  obtain ⟨hX, h₁⟩ := mem_inter.1 h₁
+  exact h.2 y hX (siteNbhd_mono subset_rfl (Nat.mul_pos (Nat.mul_pos (by norm_num)
+    (Nat.pow_pos C.L_pos)) (Nat.pow_pos C.L_pos)) h₁)
+      (siteNbhd_mono subset_rfl (by gcongr; norm_num) h₂)
 
 /-- The uncut and cut terms of one link in Core `eq:chain-sources`. -/
 theorem BoundaryProfile.bounds {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBoundaryParams.heMc 27}
@@ -81,9 +100,8 @@ theorem BoundaryProfile.bounds {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBou
   · intro y
     unfold LocalisedSetting.boundarySource
     split_ifs with hy
-    · obtain ⟨⟨hyX, -⟩, hy'⟩ := And.imp mem_inter.mp id (mem_inter.1 hy)
-      exact (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans
-        (h.2 y hyX (siteNbhd_mono subset_rfl (by gcongr; norm_num) hy'))
+    · exact (le_add_of_nonneg_right LocalisedSetting.unitHolder_nonneg).trans
+        (h.le_of_mem_boundarySites hy)
     · exact mul_nonneg (by positivity) (pos _)
   intro x
   refine decaySup_le_layerProfile (ν := ν) (𝔫 := 𝔫) (Y₃ := Y₃) hp (by positivity) ?_ x
@@ -110,7 +128,9 @@ theorem BoundaryProfile.bounds {𝔖 : LocalisedSetting C.eM_le_mT 27 𝔫.toBou
     rw [mul_assoc]
     refine (𝔖.unit_scaleForm_le hU (h.1.isUnitCutoff hMc) hn hβ.1 hβ.2 hcube).trans ?_
     rw [show (2 : ℝ) + 16 * 1 = 18 by norm_num]
-    exact mul_le_mul_of_nonneg_left (h.2 y (𝔖.plusSites_subset_X hy) hb) (by norm_num)
+    exact mul_le_mul_of_nonneg_left (h.2 y (𝔖.plusSites_subset_X hy)
+      (siteNbhd_mono hY (Nat.mul_pos (Nat.mul_pos (by norm_num) (Nat.pow_pos C.L_pos)) hpow)
+        (mem_inter.1 hy).2) hb) (by norm_num)
   · have he (w) (hw : dinf y w ≤ C.L ^ 𝔖.D.toDomSeq.sc y + 1) : χ w = 0 := by
       apply h.1.eq_zero_of_notMem_siteNbhd (by omega) 𝔫.toBoundaryParams.M₁_le
         (by have := 𝔫.toBoundaryParams.heMc; have := ℓ.ord_le; omega)

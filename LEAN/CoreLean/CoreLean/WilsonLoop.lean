@@ -306,6 +306,10 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPair
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairThird
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
@@ -2948,6 +2952,10 @@ public import CoreLean.WilsonLoop.Core.StageFrameReadyRows
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStep
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
+public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
+public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
+public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
+public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StageFrameShared
 public import CoreLean.WilsonLoop.Core.StageFrameSharedHole
