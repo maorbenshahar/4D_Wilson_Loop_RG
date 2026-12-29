@@ -98,8 +98,8 @@ theorem HasSupportMovedMinimiser.isWilsonComplexTerm_label [ConnectedSpace G.car
     have h₂ := p.invCouplingSq_le j hj _ hqj
     have h₃ := p.lastWeight_le_oldCouplingBound j
     exact abs_sub_le_iff.2 ⟨by linarith, by linarith⟩
-  · refine hsm.labelAction_le hd hC₂₄ (hKc₁.trans hKc) hκ hεh hβ p.ε_pos.le p.rd_pos p.ρ_pos.le
-      p.ρ_lt.le hδ hC₀ hC₁ hKc₁ hKc (hp.aStar_eq.trans_le ha1) (norm_nonneg _) hp.norm_le
+  · refine hsm.labelAction_mul_rowBound_le hd hC₂₄ (hKc₁.trans hKc) hκ hεh hβ p.ε_pos.le p.rd_pos
+      p.ρ_pos.le p.ρ_lt.le hδ hC₀ hC₁ hKc₁ hKc (hp.aStar_eq.trans_le ha1) (norm_nonneg _) hp.norm_le
       ?_ hD (sum_nonneg fun j _ ↦ mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ?_)
         (oldCouplingBound_nonneg _ _ _ _)) ?_
     · linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 1 + p.𝔫.κs) hεh]

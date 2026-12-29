@@ -30,7 +30,7 @@ With `η₁` the number `η_c` for the constant `C₀ = 1`:
 
 Under the conditions of smallness, in the namespace `CoreLean.WilsonLoop.IsWilsonComplexSmall`:
 
-* `labelAction_le`: Step A for the label.
+* `labelAction_le`, `labelAction_mul_rowBound_le`: Step A for the label.
 * `lumpedActionBoundOn_le`: the number `S`.
 * `collar_le`: the outer collar.
 
@@ -250,8 +250,8 @@ theorem labelRowBound_le_theta_c (hC₁ : 0 ≤ C₁) (hKc₁ : 0 ≤ Kc₁) (hK
     _ = _ := by ring
 
 include h hc hC₂₄ hKc hκ hεh hβ hε hrd hρ hρrd in
-/-- **Step A for the label** (Core, `prop:wilson-local-complex`): the bound of
-`HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le` is at most a multiple of
+/-- **Step A for the label** (Core, `prop:wilson-local-complex`), with the rows of the layer `n` in
+the exponentially small term: the bound of the action near the old region is at most a multiple of
 `η₁`, for the test `u₀ ≤ (1 + κ_s)ε_h`, the fields `y ≤ δ'_n`, the change `(N + 1)β` of the coupling
 and the sum `q ≤ D N g_n⁻²T⁴` over the layers inside `W_h`. -/
 theorem labelAction_le (hδ : δ ≤ δ₁) (hC₀ : 0 ≤ C₀) (hC₁ : 1 ≤ C₁) (hKc₁ : 1 ≤ Kc₁) (hK : Kc₁ ≤ Kc)
@@ -321,6 +321,38 @@ theorem labelAction_le (hδ : δ ≤ δ₁) (hC₀ : 0 ≤ C₀) (hC₁ : 1 ≤ 
     (le_trans ?_ h₁) ((mul_le_mul_of_nonneg_left hexp (by positivity)).trans h₄)
   gcongr
   exact le_add_of_nonneg_right (by positivity)
+
+include h hc hC₂₄ hKc hκ hεh hβ hε hrd hρ hρrd in
+/-- **Step A for the label, with the rows at the layer `h` throughout** (Core,
+`prop:wilson-local-complex`): the bound of
+`HasSupportMovedMinimiser.exists_norm_action_labelConfigFamily_sub_le` is at most a multiple of
+`η₁`, by `labelAction_le`, as the rows decrease with the scale. -/
+theorem labelAction_mul_rowBound_le (hδ : δ ≤ δ₁) (hC₀ : 0 ≤ C₀) (hC₁ : 1 ≤ C₁) (hKc₁ : 1 ≤ Kc₁)
+    (hK : Kc₁ ≤ Kc) (ha : P.aStar ≤ 1) {y u₀ D q : ℝ} (hy : 0 ≤ y) (hyd : y ≤ P.δ' n)
+    (hu : u₀ ≤ (1 + κ) * εh) (hD : 0 ≤ D) (hq₀ : 0 ≤ q)
+    (hq' : q ≤ D * P.depth * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) :
+    C₀ * labelRowBound C P.toOperationParams C₁ C₂₄ Kc₁ rd ρ y ((C.L : ℝ) ^ P.depth)⁻¹ *
+        ((C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 *
+          ((g ^ 2)⁻¹ * (u₀ + Label.labelDataSize C P n δ₁ (((C.L : ℝ) ^ P.depth)⁻¹ * ε) +
+              labelRowBound C P.toOperationParams C₁ C₂₄ Kc₁ rd ρ y ((C.L : ℝ) ^ P.depth)⁻¹ +
+            Real.exp (-(δ₁ * (C.L * C.M * C.R (P.oldOrder n + 1))))) + (P.depth + 1) * β) +
+        Real.exp (-(δ₁ * (C.L * C.M * C.R (P.oldOrder n + 1)))) * q) ≤
+      C₀ * (2 * C₁ * (2 * C₁ + 3 + D)) * wilsonComplexBound C P n 1 δ C₂₄ Kc κ g εh β ε rd ρ := by
+  refine le_trans ?_
+    (h.labelAction_le hc hC₂₄ hKc hκ hεh hβ hε hrd hρ hρrd hδ hC₀ hC₁ hKc₁ hK ha hy hyd hu hD hq₀
+      hq')
+  have hrow : labelRowBound C P.toOperationParams C₁ C₂₄ Kc₁ rd ρ y ((C.L : ℝ) ^ P.depth)⁻¹ ≤
+      labelRowBound C P.toOperationParams C₁ C₂₄ Kc₁ rd ρ y 1 := by
+    have hθ : ((C.L : ℝ) ^ P.depth)⁻¹ ≤ 1 :=
+      inv_le_one_of_one_le₀ (one_le_pow₀ (by exact_mod_cast C.L_pos))
+    have h₁ : 0 ≤ C₁ := zero_le_one.trans hC₁
+    have h₂ : 0 ≤ C₂₄ := zero_le_one.trans hC₂₄
+    unfold labelRowBound
+    gcongr
+  have key := mul_le_mul_of_nonneg_left hrow (by positivity :
+    0 ≤ C₀ * ((C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 * ((g ^ 2)⁻¹ *
+      Real.exp (-(δ₁ * (C.L * C.M * C.R (P.oldOrder n + 1)))))))
+  linear_combination key
 
 include h hC₂₄ hKc hrd in
 /-- **The number `S` is of the order `w b₀² N(LMR_n)⁴`** (Core, `cor:label-data-orders`(i), for the

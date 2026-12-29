@@ -101,6 +101,22 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
     mem_filter.2 ⟨(mem_plaquettesIn.1 hp).2 (mem_plaqCorners_self ..),
       Label.exists_dinf_le_of_wilsonInnerWeight_eq_zero (mem_plaquettesIn.1 hp).1.ne (hζc p hp h0)
         (mem_plaqCorners_self ..)⟩
+  -- the plaquettes off the support lie next to the old region, away from the collar
+  have hsupp := plaquettesIn_mono (ℓ.componentSupport_subset X)
+  have hzero (p) (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+      (hp' : p ∉ plaquettesIn (ℓ.componentSupport X)) : ζ p = 0 := by
+    by_contra h0
+    refine hp' (hX.mem_plaquettesIn_componentSupport (k := 0) hp fun ho ↦ ?_)
+    obtain ⟨y, hy, hd⟩ := (mem_filter.1 (hQ p hp h0)).2
+    have h₁ := hX.isActive.oldOrder_lt_baseOrder
+    have h₂ := hX.isActive.baseOrder_add_one_lt
+    have h₃ := hX.distGE_oldNbhd_last_compl p.1 (hX.oldNbhd_subset_oldNbhd le_rfl (by omega)
+      (by omega) (by norm_num) ((mem_plaquettesIn.1 ho).2 (mem_plaqCorners_self ..))) y
+      (mem_compl.2 hy)
+    have h₄ := C.one_le_M_mul_R_mul_pow n
+    omega
+  rw [plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hzero,
+    plaquetteActionOn_eq_of_subset (ℓ.componentSupport_subset X) hzero]
   -- the growth of the rows of the difference, with the gain of the layers
   have hrow (x) (hx : x ∈ Q) :=
     DomainSeq.rowGrowthLE_of_layer_gain (D := hX.stageLocalSeq hL 𝔫 m) (J := n) (κ := 48 * κ)
@@ -124,7 +140,8 @@ theorem HasSupportMovedMinimiser.exists_norm_action_collar_sub_le
             exact_mod_cast (by omega : n - 2 - (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x +
               (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x + 1 ≤ n)
           linarith
-  refine (H₁ hMc hϱ₁ h𝔫 h𝔱 ha hac.1 hZ hm hs hsa h hw₀ hζ hQ (fun x _ ↦ ?_) hrow).trans ?_
+  refine (H₁ hMc hϱ₁ h𝔫 h𝔱 ha hac.1 hZ hm hs hsa h hw₀ (fun p hp ↦ hζ p (hsupp hp))
+    (fun p hp ↦ hQ p (hsupp hp)) (fun x _ ↦ ?_) hrow).trans ?_
   · have := C.spacing_pos ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x)
     have := C.spacing_pos n
     positivity
