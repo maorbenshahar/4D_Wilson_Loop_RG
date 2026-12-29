@@ -291,7 +291,7 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
   have h := ((((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
     (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
-    (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).and
+    (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L)).and
     (exists_eventually_hasPairBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
   exact h.mono fun P T C eMc O Hc K _ ⟨⟨⟨⟨hv, Cw, hCw, hB⟩, hC⟩, hM⟩, hP⟩ ↦
     ((((hv.and hB).and (hC (2 * Cw + 4) (by linarith))).and hM).and hP).mono
