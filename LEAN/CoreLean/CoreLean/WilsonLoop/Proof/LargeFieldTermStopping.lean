@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.BackgroundLayerConditions
 public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
@@ -24,10 +23,6 @@ with `B_E(𝒞) = F_E(c) B ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)` (`cor:rem
 
 ## Main statements
 
-* `ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`: the sum over
-  the traversals of the stopping step of the right sides of `eq:insertion-bound` with the constants
-  of `ℓ₀` (`ordinaryInsertionBound`), plus the cross species, is at most `I(𝒞)` on every term (not
-  yet proved).
 * `ParameterConstants.TubeSetting.largeFieldTermBound_stoppingTerms`: the bound of the labelled
   terms from bounds of the carried loops on the terms of the density.
 * `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping.exists_largeFieldTermBound`,
@@ -44,7 +39,7 @@ with `B_E(𝒞) = F_E(c) B ḡ² (1 + log ḡ⁻²)^{6p₀} P_q(𝒞)` (`cor:rem
   not cross groups (`ordinaryInsertionBound`,
   `DressedLoopForm.IsDressed.ordinaryInsertionWeight_le`), and
   `exists_regularInsertionTotal_stoppingIndex_le` sums it over the traversals of the stopping step,
-  as `ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le` does on `ℓ₀`.
+  giving also `ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le` on `ℓ₀`.
 * **The order of the constants.**  `C_fam` is a constant of `DressedLoopConstants`, which the order
   of the constants of the class keeps fixed (`DressedRunConstants.AmplitudeLE`), so that
   `C_w = C_fam(c(0)) + 1` does not depend on `c_𝒞`.
@@ -65,62 +60,6 @@ open Finset
 namespace CoreLean.WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
-
-/-- **The regular groups on every term at the stopping step, against `ḡ`** ([WL] `lem:term-bound`,
-"The other terms": "the regular sum is bounded as on `ℓ₀` by `prop:old-regions`(ii)", with
-`eq:nonvanishing-quantities`).  For the constants of the construction with the conditions of
-stage 0, the rates of the class `c₁` and the numbers `P`, `O`, `Hc` of the runs there is `B ≥ 0`
-such that for all constants `c ≥ c₁` of the class, on every chain run, at a field of the support of
-a term of the stopping step `K' = K - j_q`, for the loops of an ensemble `𝒞` on `𝕋_q`, the sum over
-the traversals of the step of the right sides of `eq:insertion-bound` with the constants of `ℓ₀`
-(`ordinaryInsertionBound`) plus `Σ_{1 ≤ j ≤ K'} 2^{K'-j+1} A^×_j` is at most
-`F(c) B ḡ² (1 + log ḡ⁻²)^{m'} P_q(𝒞)`.
-
-On the term without large fields the insertion bound is `ordinaryInsertionBound`
-(`insertionBound_of_Z_eq_empty`), and this is the bound of
-`ParameterConstants.TubeSetting.exists_insertionTotal_stoppingIndex_le`, which
-`ParameterConstants.ChainRunSetting.exists_norm_familySum_stoppingIndex_le` uses; on a term with
-large fields the deviation is that of the background of the term in its region `Ω_{K'}` of small
-fields.  Once proved, its natural home is `Proof/InsertionTotalRate.lean`, and the statement on
-`ℓ₀` its corollary through `insertionBound_eq_ordinaryInsertionBound_add`. -/
-theorem ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le
-    [CompactSpace G.carrier] [NeZero N] {L : ℕ} {PC : ParameterConstants L}
-    (hPC : PC.toConstructionExponents.IsStageZero) {Λ : ℝ} (hΛ : 0 < Λ)
-    (c₁ : DressedRunConstants Λ PC.A₁ PC.p₀) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ c : DressedRunConstants Λ PC.A₁ PC.p₀, c₁ ≤ c →
-      ∀ (Z : PC.ChainRunSetting G P eMc O Hc) {q : ℕ},
-      (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q < Z.setting.K →
-      1 ≤ c.remainder.νx / Z.setting.cubeSystem.M * (L : ℝ) ^
-        ((PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q) →
-      1 ≤ c.ν / (2 * unitConstant Λ) / Z.setting.cubeSystem.M * (L : ℝ) ^
-        ((PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q - q) →
-      ∀ z : Z.TermField, z.n = Z.setting.K -
-        (PC.stoppingDataOf Z.setting.tube).stoppingIndex Z.setting.tube.gbar q →
-      ∀ {x : ℕ → ℝ}, Z.setting.tube.IsHistory Z.setting.K Z.setting.k x →
-      ∀ {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
-        (hj : Z.setting.K - q ≤ Z.setting.mT + Z.setting.k),
-      ∑ 𝔫 ∈ loopTraversals (Z.setting.loopPath hj E) (Z.setting.cubeSystem.L ^ z.n),
-          ordinaryInsertionBound c.toDressedLoopConstants (Z.setting.runBounds c x E z.n)
-            z.term.label (Z.setting.loopPath hj E) (z.term.backgroundField z.y) 𝔫 +
-        ∑ j ∈ Icc 1 z.n, (Z.setting.runBounds c x E z.n).crossGrowth j *
-          (Z.setting.runBounds c x E z.n).crossBound j ≤
-      c.insertionFactor * (B * (Z.setting.tube.gbar ^ 2 *
-        (1 + Real.log (Z.setting.tube.gbar ^ (-2 : ℤ))) ^ PC.insertionExponent)) *
-          E.perimeterSum := by
-  -- The bound on `ℓ₀`, of which this is the form on every term: the insertion bound is the bound
-  -- with the constants of `ℓ₀` plus the terms of the large-field regions.
-  have _ := @ParameterConstants.TubeSetting.exists_insertionTotal_stoppingIndex_le
-  have _ := @insertionBound_eq_ordinaryInsertionBound_add.{0}
-  -- The cross species along the run (`lem:cross-total`).
-  have _ := @DressedLoopForm.IsDressed.tsum_cross_le_crossTotal_runBounds_of_one_le_scale.{0}
-  -- The new input on a term with large fields: the plaquettes of its background are bounded in
-  -- the layers of its label at every field of the support (`eq:layer-plaquettes-all`), and a
-  -- plaquette meeting `Ω_{K'}` at any corner loses at most `L²` (Core
-  -- `prop:membership-background`(E1)); the bound on `ℓ₀` takes any `K_b ≥ 0`, here `L² K_b`.
-  have _ := @ParameterConstants.ChainRunSetting.TermField.layerPlaquettesLE
-  have _ := @Label.LayerPlaquettesLE.plaqDev_le_of_corner
-  sorry
 
 namespace ParameterConstants.TubeSetting
 
