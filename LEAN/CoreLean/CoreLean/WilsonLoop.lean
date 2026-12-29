@@ -2588,6 +2588,7 @@ public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideApply
 public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
 public import CoreLean.WilsonLoop.Core.ThirdInsideComplex
+public import CoreLean.WilsonLoop.Core.ThirdInsideGlue
 public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
