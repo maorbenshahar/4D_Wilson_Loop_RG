@@ -65,17 +65,6 @@ theorem Label.IsSmallOld.IsRegularCentre.plaqDev_field_eq {C : CubeSystem} {n : 
     (SupportField.extend_of_mem 1 (SupportField.restrict _ (Z.field m))
       (bondsIn_mono (mem_plaquettesIn.1 hp).2 hb)).symm
 
-/-- **The far part `𝖷_⋆` of `X` lies in the support `X ∩ W⁺`**: its sites do not lie in
-`W_h^{∼2}`. -/
-theorem Label.IsSmallOld.oldFarSites_subset_componentSupport {C : CubeSystem} {n : ℕ}
-    {ℓ : Label C n} {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
-    (hX : ℓ.IsSmallOld P X) : ℓ.oldFarSites P X ⊆ ℓ.componentSupport X := fun x hx ↦ by
-  obtain ⟨hxX, hfar⟩ := mem_oldFarSites.1 hx
-  refine hX.mem_componentSupport_of_notMem_oldNbhd (k := 2) hxX fun h ↦ ?_
-  have := hfar x h
-  rw [Blocks.dinf_self, mul_zero] at this
-  exact Nat.not_lt_zero _ this
-
 variable [NeZero N] {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L : ℕ} {K : MinimiserConstants G r L} {Kd Kd' : BackgroundFieldNumbers} {eMc : ℕ}
   {Q : LocalisedBackgroundConstants}

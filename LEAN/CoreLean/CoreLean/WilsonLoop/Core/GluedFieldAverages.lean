@@ -76,7 +76,7 @@ structure IsGluedNear (k : ℕ) (W F V₂ : Data G C.toScales) (F₂ : GField G 
     Prop where
   /-- The inner problem is near the last stage. -/
   inner : h𝒳.IsLastStageNear hX hL 𝔫 (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁
-    𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainNbhd P 𝒳 2) W (ℓ.chainInnerData P 𝒳 F) a δ
+    𝔫.toBoundaryParams.eMc_le_eM) (ℓ.chainInnerSites P 𝒳) W (ℓ.chainInnerData P 𝒳 F) a δ
   /-- The outer problem is near the last stage. -/
   outer : h𝒳.IsLastStageNear hX hL 𝔫 (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k))
     (ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) W V₂ a δ
@@ -107,7 +107,7 @@ theorem isGluedNear_one {k : ℕ} (hk : k ≤ 3)
     rw [hcut]
     simp
   have hs : IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth 1) 0 := by
+      (ℓ.componentSupport X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth 1) 0 := by
     rw [hstage]
     exact isRegularData_one _ _ _
   refine ⟨h𝒳.isLastStageNear_chainInnerSeq hX hL 𝔫 hs ?_ hbox fun _ _ _ _ _ ↦ rfl,
@@ -119,13 +119,21 @@ theorem isGluedNear_one {k : ℕ} (hk : k ≤ 3)
       H.minimalOrbit H.a₀v_nonneg H.a₁v_nonneg (TransportRule.mean_transportsOne _ _)).symm
 
 omit [NeZero N] in
-/-- On `𝒲₂` the glued field is the minimal configuration of the inner problem. -/
+/-- On `𝒲₂` the glued field is the inner field `𝖢₂`. -/
 theorem restrict_chainNbhd_chainGluedField :
     restrict (ℓ.chainNbhd P 𝒳 2) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) =
+      restrict (ℓ.chainNbhd P 𝒳 2) (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) :=
+  funext fun b ↦ h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
+    (mem_bondsIn.1 b.2).1
+
+omit [NeZero N] in
+/-- On `𝒲₂ ∩ W⁺` the glued field is the minimal configuration of the inner problem. -/
+theorem restrict_chainInnerSites_chainGluedField :
+    restrict (ℓ.chainInnerSites P 𝒳) (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) =
       h𝒳.chainInnerMinimiser 𝔫.toBoundaryParams hL F := by
   funext b
-  refine (h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
-    (mem_bondsIn.1 b.2).1).trans (SupportField.extend_of_mem _ _ b.2)
+  exact (h𝒳.chainGluedField_of_notMem hL fun h ↦ mem_compl.1 (mem_bondsIn.1 h).1
+    (mem_inter.1 (mem_bondsIn.1 b.2).1).1).trans (SupportField.extend_of_mem _ _ b.2)
 
 omit [NeZero N] in
 /-- On a bond with its blocks in `𝒲₂` the averages of the glued field are those of the inner
@@ -134,8 +142,7 @@ theorem averages_chainGluedField_of_subset_chainNbhd {i : ℕ} (hi : i ≤ C.k)
     {b : Fin 4 × Site (C.cellNum i)} (hb : C.bondCells hi b ⊆ ℓ.chainNbhd P 𝒳 2) :
     Data.averages 𝔫.cubeTest.hr (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F F₂) i b.1 b.2 =
       Data.averages 𝔫.cubeTest.hr (h𝒳.chainInnerField 𝔫.toBoundaryParams hL F) i b.1 b.2 :=
-  Data.averages_apply_congr_of_restrict_eq (h𝒳.restrict_chainNbhd_chainGluedField.trans
-    (restrict_extend _ _).symm) hi hb
+  Data.averages_apply_congr_of_restrict_eq h𝒳.restrict_chainNbhd_chainGluedField hi hb
 
 omit [NeZero N] in
 /-- On a bond with its blocks outside `𝒲₂` the averages of the glued field are those of the outer
@@ -154,7 +161,7 @@ the glued field is `1` by `lem:chain-sequences`(iii). -/
 theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
     (h : h𝒳.IsGluedNear hX hL 𝔫 k W F V₂ F₂ a δ)
     (H₁ : (h𝒳.chainInnerSeq hL 𝔫.cubeTest.M₁ 𝔫.toBoundaryParams.eMc_le_eM).MinimiserUniquenessHyp
-      𝔫.cubeTest.hr (ℓ.chainNbhd P 𝒳 2) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
+      𝔫.cubeTest.hr (ℓ.chainInnerSites P 𝒳) 𝔫.cubeTest.hG 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃)
     (H₂ : (h𝒳.outerSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X k)).MinimiserUniquenessHyp
       𝔫.cubeTest.hr (ℓ.bodyDomain X k ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus)) 𝔫.cubeTest.hG
         𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v B₃) (hM₁ : 0 < 𝔫.cubeTest.M₁) (heMc : 1 ≤ 𝔫.cubeTest.eMc)
@@ -166,6 +173,8 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
   obtain ⟨hc₁, hc₂⟩ := Scales.mem_bondsWithin.1 hbc
   have hX₁ := (mem_inter.1 hc₁).2
   have hX₂ := (mem_inter.1 hc₂).2
+  have hplus := (h𝒳.chainCollar_inter_unionSites_subset_componentSupport hX).trans
+    (ℓ.componentSupport_subset_supportPlus X)
   have hU : (C.cells j hj).IsUnion (ℓ.chainNbhd P 𝒳 2) :=
     h𝒳.isUnion_chainNbhd_of_le (e := j) (by omega) _ 2
   by_cases hiff : (C.cells j hj).centre b.2 ∈ ℓ.chainNbhd P 𝒳 2 ↔
@@ -174,7 +183,8 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
     · rw [h𝒳.averages_chainGluedField_of_subset_chainNbhd hj
         (C.bondCells_subset hj hU h₁ (hiff.1 h₁))]
       refine h.inner.averages_eq_one h𝒳 H₁ ha (𝔱 := 𝔫.𝔱) ?_ hb
-        (Scales.mem_bondsWithin.2 ⟨h₁, hiff.1 h₁⟩) hbc
+        (Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨h₁, hplus hc₁⟩, mem_inter.2 ⟨hiff.1 h₁, hplus hc₂⟩⟩)
+          hbc
       exact (restrict_extend _ _).trans (congrFun (H₁.measurableAxialMinimiser_eq 𝔫.𝔱) _)
     · have h₂ := mt hiff.2 h₁
       rw [h𝒳.averages_chainGluedField_of_subset_chainOuterRegion hj
@@ -202,7 +212,7 @@ theorem IsGluedNear.averages_eq_one {k : ℕ} (hk : k ≤ 3)
       (C.centre_cells_zero_cast_add_unit _ μ)
   rw [e₁, e₂] at hiff
   rw [h𝒳.chainGluedField_of_notMem hL (b := (μ, z.cast C.cellNum_zero)) fun h ↦ ?_]
-  · exact SupportField.extend_of_notMem _ _ fun h ↦ hiff (iff_of_true (mem_bondsIn.1 h).1
+  · exact h𝒳.chainInnerField_of_notMem hL fun h ↦ hiff (iff_of_true (mem_bondsIn.1 h).1
       (mem_bondsIn.1 h).2)
   · exact hiff (iff_of_false (mem_compl.1 (mem_bondsIn.1 h).1) (mem_compl.1 (mem_bondsIn.1 h).2))
 
@@ -383,6 +393,7 @@ theorem IsGluedNear.bondDeviation_averages_le_of_sides {hG : G.LieInput} {L : �
         (mem_inter.1 h).1, (mem_inter.1 h).2⟩
   obtain hbW | hbY | h := h𝒳.bondCells_subset_or_mem_chainCollar hL hX 𝔫.eMc_add_two_le hb hbX
   · -- inside `𝒲₂`
+    have hbW' : C.bondCells hi b ⊆ ℓ.chainInnerSites P 𝒳 := subset_inter hbW hcellsP
     rw [bondDeviation_congr rfl (h𝒳.averages_chainGluedField_of_subset_chainNbhd hi hbW)]
     obtain ⟨S, hS₂⟩ := h𝒳.exists_support_chainInnerSeq hL h𝔟
     have HU := (h𝔟.minimiserHyp_chainInnerSeq h𝒳 hL hS.isMinimalOrbit).toMinimiserUniquenessHyp

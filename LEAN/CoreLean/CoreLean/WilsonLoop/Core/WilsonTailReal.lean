@@ -47,6 +47,22 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n : ℕ} {ℓ : Label C 
 
 namespace Label
 
+/-- The plaquettes based in `X^∼` outside `W_h^{∼k}` lie in `𝖻_X ∩ W⁺`: their base points lie in
+`Ω₁`, and `W⁺` contains the plaquettes which meet `Ω₁` (Core, `def:label-field`). -/
+theorem IsSmallOld.plaqCorners_subset_bodyDomain_inter_supportPlus {P : OperationParams}
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X) {k : ℕ} {x : Site C.size}
+    {μ ν : Fin 4} (hμν : μ ≠ ν) (hx : x ∈ ℓ.componentNbhd X 1)
+    (hw : x ∉ ℓ.oldNbhd X (P.oldOrder n) k) :
+    plaqCorners x μ ν ⊆ ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := by
+  have hΩ : x ∈ ℓ.Ω 1 := by
+    by_cases hxX : x ∈ (C.pi n ℓ.ord_le).unionSites X
+    · exact by_contra fun h ↦ hw (hX.sdiff_Ω_one_subset_oldNbhd k (mem_sdiff.2 ⟨hxX, h⟩))
+    · exact ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hX.oldOrder_lt)
+        (hX.mem_Ω_of_mem_componentNbhd_of_notMem hx hxX)
+  exact subset_inter (plaqCorners_subset_bodyDomain hx hμν) fun z hz ↦ by_contra fun hzW ↦
+    ℓ.hasCollar_supportPlus.notMem_Ω_one_of_mem_plaqCorners hμν hz hzW
+      (mem_plaqCorners_self _ _ _) hΩ
+
 section DataAgree
 
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} [CompactSpace G.carrier]
@@ -290,7 +306,6 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
     | intros; trivial
-    | trivial
 
 end Label
 

@@ -194,7 +194,7 @@ theorem exists_bondDeviation_realLabelData_averages_lastStage_le [NeZero N] {r :
       {V W : Data G C.toScales} {B : ℓ.StageCoordinates P.toOperationParams X 𝔫.cubeTest.hG}
       {a : ℝ} {δB : ℕ → ℝ}, 0 ≤ a → a ≤ K.a₁v →
       (∀ m, m < P.depth → Kd.Cd' * (A * (K.B₃ * a + (1 + Kd.B₆) * δB m)) ≤ K.a₁v) →
-      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) ((C.pi n ℓ.ord_le).unionSites X)
+      W.EqOnLayers ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth) (ℓ.componentSupport X)
         ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) →
       IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 P.depth)
         ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).stageLocalData hL 𝔫 P.depth V) a →
@@ -223,7 +223,8 @@ theorem exists_bondDeviation_realLabelData_averages_lastStage_le [NeZero N] {r :
       IsSmallOld.localMinimiser, IsSmallOld.localMinimiser, HU.measurableAxialMinimiser_eq]
     exact hW.axialMinimiser_eq HU.two_mul_L_le HS.hasCollar _ _ _ _
   -- the data of the label are the averages of the first configuration
-  have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
+  have hbS := mem_bondsWithin_componentSupport.1
+    ⟨Scales.bondsWithin_mono (componentInterior_subset X) hbI, hbP⟩
   have hb₀ := (h𝒳 X hX).mem_layerBonds_stageLocalSeq_zero hL 𝔫 hb hbI
   have hV := IsSmallOld.realLabelData_zero_eq_averages hS (h𝒳 X hX) hL ha haK (hreg 0 h0) hi hb hbI
   rw [bondDeviation_congr hV rfl, range_eq_Ico]

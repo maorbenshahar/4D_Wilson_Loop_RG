@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BodyDataRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
+public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.LabelConfigRealPair
 public import CoreLean.WilsonLoop.Core.WilsonPartMoves
 public import CoreLean.WilsonLoop.Core.WilsonTailAtMinimisers
@@ -459,14 +460,14 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   -- the configuration `c₁`
   have hY₁ := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (isUnion_bodyDomain (ℓ := ℓ) (X := X)
     (k := 0))
-  have H₁' := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL hY₁
+  have H₁' := h𝔟.minimiserHyp_labelSeqOn (ℓ := ℓ) hK hY₁
   obtain ⟨V₁, hV₁, hV₁reg, hchain⟩ := hbody.exists_chain hX H₁' HL.labelData_eq havgY
   obtain ⟨c₁, hc₁, hc₁'⟩ : ∃ c : GField G C.size,
       h𝒳.bodyConfig hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) X 𝒵 F.toConfig f H₁ H₂ H₃ = c.toConfig ∧
-      restrict (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport 𝒳) c = axialMinimiser 𝔫.cubeTest.hr
+      restrict (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) c = axialMinimiser 𝔫.cubeTest.hr
         (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) _ 𝔫.cubeTest.hG
           (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) K.a₀v K.a₁v V₁ := by
-    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY₁
+    obtain ⟨W₁, hW₁⟩ := h𝔟.exists_support_labelSeqOn (ℓ := ℓ) hY₁
     have hcentre := h𝒵.body
     have hreg₁ := h𝒵.body_isRegularData
     rw [AreSmallOld.IsBodyConfigDefined, h𝔫.a₀v_eq] at hdef
@@ -499,8 +500,21 @@ theorem HasSupportMovedMinimiser.exists_hasWilsonTailAt_of_isBodyDataRegular
   have hM' := hregular.wilsonTailMinimisers hX h𝔟 h𝔫 h𝔱 ha₁
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₁')
     (by rw [h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]; exact hc₃')
+  -- the layer zero: off `W⁺` both are the field of the label
+  have hzero {b} := hagree.layerZero_eq_of_fieldsWithData (b := b) (h𝒳 X hX) hM'.body_min.1.2
+    hM'.label_min.1.2 fun b hb hbP ↦ Subtype.ext <| by
+      have hbY : b ∉ bondsIn (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus) := fun h ↦
+        hbP (bondsIn_mono inter_subset_right h)
+      have hoff := DomainSeq.IsCentredMinimiserDefined.apply_of_notMem_bondsIn hdef H₁'.hasCollar
+        hbY
+      refine (congrFun₂ hc₁ b.1 b.2).symm.trans (hoff.trans (congrArg Subtype.val
+        ((h𝒵.body_field_eq b hb hbP).trans ?_)))
+      rw [h𝒵.label.isRegularCentre.field_eq 0 (h𝒳 X hX).oldOrder_lt.le,
+        IsSmallOld.realLabelField_apply_eq_background h𝒵.label.data_eq _ 0 hb hbP]
+      exact (IsSmallOld.realLabelField_apply_eq_background HL.data_eq _ 0 hb hbP).symm
   refine ⟨c₁, c₃, _, _, _, V₁, _, _, hregular.isWilsonTailAt h𝔟 hK ha.le ha₁ hagree hM' hX
-    (fun b _ ↦ congrFun₂ hc₁ b.1 b.2) (fun b _ ↦ congrFun₂ hc₃ b.1 b.2) HL.box_eq
+    (fun b hb h₀ h₁ ↦ hzero hb h₀ h₁) (fun b _ ↦ congrFun₂ hc₁ b.1 b.2)
+    (fun b _ ↦ congrFun₂ hc₃ b.1 b.2) HL.box_eq
     fun b hb ↦ (congrFun₂ hUₙ b.1 b.2).trans (congrArg Subtype.val ?_), fun _ ↦ HL.labelConfig_eq⟩
   rw [extend_of_mem 1 _ hb, CubeTestParams.freeMinimiser, h𝔱.transport_eq, h𝔫.a₀v_eq, h𝔫.a₁v_eq]
   exact congrFun hUₙ' ⟨b, hb⟩

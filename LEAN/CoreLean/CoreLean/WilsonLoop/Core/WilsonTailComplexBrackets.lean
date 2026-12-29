@@ -142,9 +142,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
   · obtain ⟨h₁, h₂⟩ := hA.innerBonds hXs hL 0
     exact H₁ 𝔫.toBoundaryParams hcomp hϱ₁ hε hε₁
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp) (by simp)) hδ h𝒳 hX hsep hφ hs hβ hdepth
-      hγ h.body h.label hε.le (hA.inner hXs hL hr₁ hr₀)
-      (fun i hi c hc hw hl ↦ ⟨h₁ i hi c hc hw hl, (hA'.innerBonds hXs hL).1 i hi c hc hw hl⟩) h₂ j
-      hjX
+      hγ h.body h.label hε.le (hA.inner hXs hL inter_subset_left hr₁ hr₀)
+      (fun i hi c hc hw hl ↦ ⟨h₁ i hi c hc hw hl, (hA'.innerBonds hXs hL).1 i hi c hc hw hl⟩) h₂
+      h𝒵.body_field_eq j hjX
   · exact H₂ 𝔫.toBoundaryParams hcomp hϱ₂ hε hε₂
       (hM₁.symm ▸ num (by positivity) (by simp) (by simp [le_max_iff]) (by simp [min_le_iff])) h𝒳 hX
       h.full h.free hε.le (h𝒳.isWilsonTailData_free hX hL hr₃ hrF)
@@ -165,7 +165,7 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonBrackets_centred_le [Connecte
       j hj (s.g n)
   · exact H₅ 𝔫.toBoundaryParams hcomp hϱ₅ hε hε₅
       (hM₁.symm ▸ num (by positivity) (by simp [le_max_iff]) (by simp [le_max_iff])
-        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le (hA.collar hXs hr₀ hrB)
+        (by simp [min_le_iff])) hδ hXs h.label h.box hε.le (hA.collar hXs inter_subset_left hr₀ hrB)
       (fun i hi c hc hw ho ↦ ⟨(hA.collarBonds hXs i hi c hc hw ho).symm,
         (hA'.collarBonds hXs i hi c hc hw ho).symm⟩) (s.g n)
 

@@ -211,7 +211,7 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       (ℓ.treatedBox P.toOperationParams X),
         C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data εs) :
     hρ.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵' f K Kd c₉ B₈ ε εs U := by
@@ -231,7 +231,15 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
           rw [AreSmallOld.bodyCentre, hchainAt]
           exact (congrArg _ H.chain.field₁_eq).trans (SupportField.restrict_extend _ _)
         radius_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.radius_eq
-        bound_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.bound_eq } }
+        bound_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.bound_eq }
+    body_field_eq := fun b hb hbP ↦ by
+      -- off `W⁺` both are the field `V₀` of the label
+      rw [hchain, H.chain.field₁_eq,
+        SupportField.extend_of_notMem _ _ fun h ↦ hbP (bondsIn_mono inter_subset_right h),
+        backgroundField_eq, SupportField.extend_of_notMem _ _ hbP,
+        H'.label.isRegularCentre.field_eq 0 ((hρ X hX).oldOrder_lt.le),
+        IsSmallOld.realLabelField_apply_eq_background H'.label.data_eq _ 0 hb hbP, hf]
+      rfl }
 
 /-! ### The averages of the new background in a treated component -/
 

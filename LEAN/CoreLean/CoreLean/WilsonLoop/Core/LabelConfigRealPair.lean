@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelDataNearRealPair
+public import CoreLean.WilsonLoop.Core.LabelFieldOffSupport
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.PairBoxRealSlice
 public import CoreLean.WilsonLoop.Core.WilsonConfigurationsTwoPairs
@@ -117,8 +118,9 @@ theorem lastStageDataAt_eq_of_box_eq {r : ℝ} {L : ℕ} {K : MinimiserConstants
 configuration `U^r_0[𝐔]` is on the bonds in `X` the background of the box at a field `V'` of
 `T^{(n)}`; the data `𝖵^{(N)}_X[𝐔]` are data `W` with values in `G`; the data `𝖵^{(0)}_X[𝐔]` are the
 real data of the label for `W` and the coordinates of the centre, and `c^{(0)}_X[𝐔]` is on the bonds
-in `X` their minimal configuration.  The plaquettes of the background `V^r_Λ` at `V'` in `X` are at
-most `a`, and the data of the label are regular with the constant `a`. -/
+in `X` their minimal configuration on `X ∩ W⁺`, continued by the data of the layer zero.  The
+plaquettes of the background `V^r_Λ` at `V'` in `X` are at most `a`, and the data of the label are
+regular on `X ∩ W⁺` with the constant `a`. -/
 structure IsRealLabelAt (U : Config N C.size) (a : ℝ) (V' : GField G (C.cellNum n))
     (W : Data G C.toScales) : Prop where
   /-- `U^r_0[𝐔]` is the background of the box at `V'`. -/
@@ -136,11 +138,11 @@ structure IsRealLabelAt (U : Config N C.size) (a : ℝ) (V' : GField G (C.cellNu
   /-- `c^{(0)}_X[𝐔]` is the minimal configuration for these data. -/
   labelConfig_eq : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X)
     (h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f)
-      (((h𝒳 X hX).realLabelConfig hL 𝔫 W (𝒵.label X).coord 0).extend 1).toConfig
+      ((h𝒳 X hX).realLabelField hL 𝔫 W (𝒵.label X).coord 0).toConfig
   /-- The data of the label are regular. -/
   isRegularData : IsRegularData 𝔫.cubeTest.hr
     (ℓ.labelSeqOn 𝔫.toBoundaryParams ((C.pi n ℓ.ord_le).unionSites X))
-      ((C.pi n ℓ.ord_le).unionSites X) ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0) a
+      (ℓ.componentSupport X) ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord 0) a
 
 /-- **The box and the label of a component are real, with all the stages** (Core,
 `lem:label-data-real`(i), `prop:box-pair`(iv)): beyond `Label.AreSmallOld.IsRealLabelAt` the data
@@ -150,7 +152,7 @@ structure IsRealLabelStagesAt (U : Config N C.size) (a ϑ : ℝ) (V' : GField G 
     (W : Data G C.toScales) : Prop extends h𝒳.IsRealLabelAt hL 𝔫 R s hX 𝒵 f U a V' W where
   /-- The data of the stages are regular. -/
   isRegularData_stage : ∀ m, P.oldOrder n + m ≤ n →
-    IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m) ((C.pi n ℓ.ord_le).unionSites X)
+    IsRegularData 𝔫.cubeTest.hr ((h𝒳 X hX).stageLocalSeq hL 𝔫 m) (ℓ.componentSupport X)
       ((h𝒳 X hX).realLabelData hL 𝔫 W (𝒵.label X).coord m) a
   /-- The reference field of the box is near `1` below the scale `n`. -/
   norm_reference_sub_one_le : ∀ i (hi : i ≤ C.k), i < n → ∀ b ∈ (h𝒳 X hX).boxBonds hL i hi,
@@ -292,7 +294,7 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt_and_isRealFields
   obtain ⟨t, ht⟩ := h𝔫.exists_ofRetained_eq h𝔱.usesAxialOrMeanTransports
   obtain ⟨-, hδn, hδj⟩ := Label.le_of_labelDataSize_le hε.le hs₁
   obtain ⟨-, -, hδj'⟩ := Label.le_of_labelDataSize_le hε.le hs₃
-  have hstage := (Hcomplex C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X
+  have hlabel := Hcomplex C hL 𝔫 h𝔫.toUsesMinimiserConstants h𝔫.eMc_le_eM₂ t ht.symm n ℓ P X
     (h𝒳 X hX) ε rc hrc hrcε (h16.trans (by linarith)) (h5.trans (by linarith)) hsm₁ V hF.plaqSmallOn
     (R X) (f X).old.toComplex (f X).box
     (fun i hi b hb ↦ ⟨(hF.box i hi b hb).1, (hF.box i hi b hb).2.trans hδn⟩) (𝒵.label X) h𝒵.data_eq
@@ -309,7 +311,8 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt_and_isRealFields
         exact G.lie_subset_lieC (lieForm_apply_mem _ _ _)
       norm_coord_sub_le := fun m hm ↦ by
         rw [h𝒵.coord_eq, sub_self, norm_zero]
-        positivity }).2
+        positivity }
+  have hstage := hlabel.2
   have hlast : (h𝒳 X hX).lastStageDataAt hL 𝔫 K Kd c₉ B₈ ε (R X) V (C.complexAverages U n)
       (f X).box (f X).old.toComplex = W.toComplex :=
     (h𝒳.lastStageDataAt_eq_of_box_eq hL 𝔫 R hX 𝒵 f hcentre U).symm.trans hdata.symm
@@ -349,9 +352,22 @@ theorem HasSupportMovedMinimiser.exists_isRealLabelStagesAt_and_isRealFields
       (h5'.trans (by linarith)) V' hplaq
     rw [Label.boxBackgroundAt, h𝔫.cubeTest_eq]
     exact (hprop.plaqSmallOn _ _).mono hεp
-  · have h := (hkeyc (P.oldOrder_le n)).2 b hb
-    rw [h𝒵.coord_eq, hdata] at h
-    exact h.trans (congrArg Subtype.val (extend_of_mem 1 _ hb).symm)
+  · by_cases hbS : b ∈ bondsIn (ℓ.componentSupport X)
+    · have h := (hkeyc (P.oldOrder_le n)).2 b hbS
+      rw [h𝒵.coord_eq, hdata] at h
+      exact h.trans (congrArg Subtype.val (extend_of_mem _ _ hbS).symm)
+    -- off `W⁺` both are the field of the label on the layer zero
+    have hbP : b ∉ bondsIn ℓ.supportPlus := fun h ↦ hbS (mem_bondsIn.2
+      ⟨Label.mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).1, (mem_bondsIn.1 h).1⟩,
+        Label.mem_componentSupport.2 ⟨(mem_bondsIn.1 hb).2, (mem_bondsIn.1 h).2⟩⟩)
+    have hold := hlabel.1.config 0 (P.oldOrder_le n)
+    rw [hlast, ← hdata.symm] at hold
+    have hoff := hold.isSupportBackgroundBase.complexAxialMinimiser_apply_of_notMem_bondsIn
+      (h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL 0).hasCollar hold.layerRows_mem hbS
+    refine hoff.trans (congrArg Subtype.val ?_)
+    rw [h𝒵.isRegularCentre.field_eq 0 (P.oldOrder_le n)]
+    exact (Label.IsSmallOld.realLabelField_apply_eq_background h𝒵.data_eq _ 0 hb hbP).trans
+      (Label.IsSmallOld.realLabelField_apply_eq_background hW _ 0 hb hbP).symm
   · have h := (Hreal 0 (P.oldOrder_le n)).1
     rw [hPa] at h
     exact (h𝒳 X hX).stageLocalSeq_zero hL 𝔫 ▸ h

@@ -135,7 +135,7 @@ theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
       S.HasChainRealTerms 𝔇 Kd Kc B₃ Cϑ Cp Cα C₀ α₁ := by
   obtain ⟨c₀, A, hc₀, hA, H⟩ := Label.RChoice.exists_isChainRealTerm hr L
   refine ⟨c₀, A, hc₀, hA, ?_⟩
-  intro PC S 𝔇 Kd Kc c a B₃ Cϑ Cp Cα C₀ C₁ α₁ hr' hCd hC₀ hN hreg hα₁ hnum hthird β x hx n hn t ht ρ
+  intro PC S 𝔇 Kd Kc c a B₃ Cϑ Cp Cα C₀ C₁ α₁ hr' _ hC₀ hN hreg hα₁ hnum hthird β x hx n hn t ht ρ
     hρ R T y hy
   obtain ⟨z, v, W₀, h⟩ := hreg β x hx hn t ht hρ hy
   obtain ⟨PN, hPN⟩ := hN.exists_isChainCentreNumbers
@@ -146,7 +146,7 @@ theorem exists_hasChainRealTerms {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
   exact H rfl hr' n.succ_ne_zero (mul_pos two_pos ha)
     (mul_le_mul_of_nonneg_right (by linarith) ha.le)
     (by rw [← mul_assoc, mul_comm _ (2 : ℝ)]; exact mul_le_mul_of_nonneg_right hC₀ ha.le)
-    (hα₁ _ hn) h (hthird β x hx hn t ht hρ hy h) hPN.toIsChainNumbers hCd
+    (hα₁ _ hn) h (hthird β x hx hn t ht hρ hy h) hPN.toIsChainNumbers
     (hN.isStageNumbers x hx (n + 1) hn).toIsStageSetting (hnum (n + 1) hn).isSmall hAε hε
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

@@ -35,10 +35,11 @@ In the namespace `CoreLean.WilsonLoop.BoundaryParams.IsOfMinimiser`:
 * `minimiserHyp_outerSeqOn`, `minimiserHyp_newSeqOn`: the hypotheses for the members on a domain;
   `prop:chain-domains`(i) takes the uniqueness and the collar of them
   (`Label.RChoice.ChainHyp.isMinimal_restrict_chainCutField`, `.isMinimal_restrict_chainBoxField`);
-* `exists_support_labelSeqOn_chainNewSupport`: the support `Y ∩ (W⁺ ∪ 𝒵)` of the label on `Y`;
+* `exists_support_labelSeqOn`, `exists_support_labelSeqOn_chainNewSupport`: the supports `Y ∩ W⁺`
+  and `Y ∩ (W⁺ ∪ 𝒵)` of the label on `Y`;
 * `minimiserHyp_labelSeqOn`, `minimiserHyp_labelSeqOn_chainNewSupport`: the hypotheses for the
-  sequence of the label localised to `Y₁`, on `Y₁ ∩ W⁺` and on `Y₁ ∩ (W⁺ ∪ 𝒵)`, the support of the
-  third configuration of the chain; `prop:chain-real` takes both.
+  sequence of the label localised to `Y₁`, on `Y₁ ∩ W⁺`, the support of the third configuration of
+  the chain, and on `Y₁ ∩ (W⁺ ∪ 𝒵)`.
 
 ## References
 
@@ -211,6 +212,17 @@ theorem minimiserHyp_labelSeqOn {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
   exact h.minimiserHyp_localisedSeq_inter hK W 𝔟.eMc_le_eM ℓ.ord_le hY
 
 omit hK in
+/-- **The support `Y ∩ W⁺` of the sequence of the label localised to a domain `Y`** (Core,
+`def:chain-pair`(v), the convention after `def:successive-sequences`). -/
+theorem exists_support_labelSeqOn {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
+    (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
+    ∃ W : (ℓ.labelSeqOn 𝔟 Y).Support K.eM₁ h.eM₁_le K.R₂, W.sites = Y ∩ ℓ.supportPlus := by
+  obtain ⟨W, hW⟩ := h.exists_support_toDomainSeq_eq_supportPlus ℓ
+  exact ⟨DomainSeq.Support.localisedInter (D := ℓ.toDomainSeq) W hY
+    (h.eM₁_le_eMc.trans (Nat.le_succ _)) (h.M₁_eq.symm ▸ K.M₁_pos) h.R₂_mul_M₁_le,
+    congrArg (Y ∩ ·) hW⟩
+
+omit hK in
 include h𝒳 hL in
 /-- **The support `Y ∩ (W⁺ ∪ 𝒵)` of the sequence of the label localised to a domain `Y`** (Core,
 `def:chain-pair`(v), `def:support`): the support `W⁺ ∪ 𝒵` of the new sequence is one of the label,
@@ -226,7 +238,7 @@ theorem exists_support_labelSeqOn_chainNewSupport {hg : 𝔟.eMc + 1 ≤ C.mT + 
 
 include h𝒳 hL in
 /-- **The hypotheses of `thm:minimiser` hold for the sequence of the label on a domain**, on the
-support `Y ∩ (W⁺ ∪ 𝒵)` of the third configuration of the chain (Core, `def:chain-pair`(v)). -/
+support `Y ∩ (W⁺ ∪ 𝒵)` (Core, `def:support`, `def:chain-members`). -/
 theorem minimiserHyp_labelSeqOn_chainNewSupport {hg : 𝔟.eMc + 1 ≤ C.mT + C.k}
     (hY : (C.grid (𝔟.eMc + 1) hg).IsUnion Y) :
     (ℓ.labelSeqOn 𝔟 Y).MinimiserHyp 𝔟.hr (Y ∩ ℓ.chainNewSupport 𝒳) 𝔟.hG 𝔟.a₀v 𝔟.a₁v K.B₃ := by

@@ -66,6 +66,16 @@ theorem Label.actionTerm_boxReferenceField {C : CubeSystem} {n : ℕ} {ℓ : Lab
   rw [boxReferenceField, GField.toConfig_gauge, actionTerm_gauge, ← h,
     actionTerm_extend_restrict hp]
 
+omit [NeZero N] in
+/-- The plaquettes of `X` with a weight in the far part lie in the support `X ∩ W⁺`: they are not
+in `Y_h = W_h^{∼3}`. -/
+theorem Label.IsSmallOld.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero {C : CubeSystem}
+    {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
+    (hX : ℓ.IsSmallOld P.toOperationParams X) {γ : Site C.size → ℝ}
+    {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
+    (h : ℓ.farWeight P.toOperationParams X γ p ≠ 0) : p ∈ plaquettesIn (ℓ.componentSupport X) :=
+  hX.mem_plaquettesIn_componentSupport (k := 2) hp fun ho ↦ h (ite_eq_left ho)
+
 /-- **One far plaquette at real averages** (Core, `prop:wilson-local-complex`, Step B, (B0), on the
 real slice; the step (2) of `prop:wilson-terms`): there are `δ > 0`, `C₀ ≥ 0`, `ϱ` and `c₀ > 0`,
 depending on the numbers `K` and `Kd` only, and for `M_c ≥ ϱ`, the numbers of `prop:free-data`,
@@ -173,8 +183,10 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le
   have hdepth : P.oldOrder n + P.depth = n := Nat.sub_add_cancel hX.isActive.depth_lt.le
   have hZd : hX.realLabelData hL 𝔫 Z.data Z.coord P.depth = Z.data :=
     hX.realLabelData_of_not_lt hL 𝔫 (by omega)
+  have hpS : p ∈ plaquettesIn (ℓ.componentSupport X) :=
+    hX.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero hp hfar
   rw [actionTerm_congr_of_bondsIn (U := hX.pairMinimiser hL 𝔫 Z P.depth W.toComplex)
-      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hp fun b hb ↦ by
+      (U' := ((hX.localMinimiser hL 𝔫 P.depth W).extend 1).toConfig) hpS fun b hb ↦ by
         rw [hS.pairMinimiser_toComplex_eq hMc h𝔫 h𝔱 (by positivity)
           ((mul_le_mul_of_nonneg_right (le_abs_self _) (by positivity)).trans (by linarith))
           hZ.isRegularCentre hdepth.le (hWr.isRegularData.mono (by linarith))
@@ -327,10 +339,12 @@ theorem HasSupportMovedMinimiser.exists_norm_actionTerm_pairMinimiser_sub_le_com
       exact (Hbox' (hball h)).1.analyticAt_boxPairConfig (b := (μ, x))
         (W := fun 𝔠' : ℓ.OuterCoordinates P.toOperationParams X hG ↦ 𝔠'.move V)
         (fun b _ ↦ Label.OuterCoordinates.analyticAt_move analyticAt_id V b) hx
+  have hpS : p ∈ plaquettesIn (ℓ.componentSupport X) :=
+    hX.mem_plaquettesIn_componentSupport_of_farWeight_ne_zero hp hfar
   have key := norm_le_of_real_bonds_exp hrd hdiff hq₀ hC₀ (x := δ * hX.boxHoleDist hL 𝔫 p.1)
     (fun 𝔠' h ↦ by
       rw [hfe (hball h), two_mul, hq]
-      exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hp) ((Hbox' (hball h)).2 hp)))
+      exact (norm_sub_le _ _).trans (add_le_add ((Hbd' (hball h)).2 hpS) ((Hbox' (hball h)).2 hp)))
     (fun 𝔠' h hreal ↦ by
       rw [hfe (hball h), hq]
       exact Hreal h𝔫 h𝔱 hPa hZ₁ hF hsm₁ hδ'.1.1 ((hball h).trans hrdε) hreal hp hfar) h𝔠
