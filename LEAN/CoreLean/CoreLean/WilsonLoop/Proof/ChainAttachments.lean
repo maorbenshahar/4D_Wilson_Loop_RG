@@ -529,6 +529,14 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_lastTestBackground
   have _ := @Label.AreSmallOld.isLastTestBackground_glue
   have _ := @Label.AreSmallOld.isLastTestBackground_at_centre
+  -- prop:membership-step and its remark, for kind (iii) of def:evaluation-pairs.
+  have _ := @IsConstructionPair.membership_step
+  have _ := @IsConstructionFamily.membership_step.{0}
+  -- cor:membership-free and its application to kind (iv), including the interior sets.
+  have _ := @IsConstructionPair.membership_free
+  have _ := @IsConstructionFamily.membership_free.{0}
+  have _ := @IsEvaluationPair.membership_free
+  have _ := @IsEvaluationFamily.membership_free.{0}
   trivial
 
 end CoreLean.WilsonLoop
