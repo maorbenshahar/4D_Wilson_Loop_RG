@@ -856,6 +856,8 @@ theorem componentAttachments : True := by
   -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
   -- and definedness of the third configuration from the centre estimates (lem:third-exists).
   have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
+  -- lem:last-test-background(ii) supplies the tests on 𝒲₂ for prop:membership-chain(c).
+  have _ := @last_test_background
   trivial
 
 end CoreLean.WilsonLoop

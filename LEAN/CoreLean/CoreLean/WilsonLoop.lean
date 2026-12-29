@@ -1314,6 +1314,7 @@ public import CoreLean.WilsonLoop.Core.LastStageReference
 public import CoreLean.WilsonLoop.Core.LastStageRegular
 public import CoreLean.WilsonLoop.Core.LastStageTested
 public import CoreLean.WilsonLoop.Core.LastStageThresholds
+public import CoreLean.WilsonLoop.Core.LastTestBackground
 public import CoreLean.WilsonLoop.Core.LastTestCurrent
 public import CoreLean.WilsonLoop.Core.LastTestGauge
 public import CoreLean.WilsonLoop.Core.LastTests
