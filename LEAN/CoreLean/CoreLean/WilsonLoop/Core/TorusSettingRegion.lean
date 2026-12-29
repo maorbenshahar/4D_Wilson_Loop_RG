@@ -16,6 +16,11 @@ the two sets of numbers (`torus_stepBackgroundField_eq_of_isRegularData`).  The 
 integral reads the exponent only on the support of the cut-off, so the regularity of the moved
 fields is needed there only, and no integrability condition enters.
 
+## Main definitions
+
+* `torusMovedBackground`: the minimal configuration `U_n(e^{iB'(gA)} V^{(n)})` of a fluctuation
+  `A`, at which the exponent reads the old action.
+
 ## Main statements
 
 * `fluctIntegral_congr`: the fluctuation integral reads the exponent on the support of the
@@ -39,10 +44,10 @@ The second group follows from the first by `torusBackground_eq_of_isRegularData`
 independence of the block size and the separation (`Core/TorusFunctionalReparam.lean`).  The
 radius `r_G` is fixed there: the coordinates of the fluctuation, their Jacobian and the form `Γ`
 read the radius through the unit average and its fixed point `D̃`, and their comparison at two radii
-is a separate step.  These statements are the induction step of the proof that the coefficients
-`β_j` of [WL] `eq:beta-definition` do not depend on the setting, which strengthens [WL]
-`lem:infinite-volume`(iv): there the limits depend on the constants of the construction, among
-them the numbers of `thm:minimiser`, and here they do not.
+is a separate step.  So these statements are the induction step, at one log radius, of the proof
+that the coefficients `β_j` of [WL] `eq:beta-definition` do not depend on the setting, which
+strengthens [WL] `lem:infinite-volume`(iv): there the limits depend on the constants of the
+construction, among them the numbers of `thm:minimiser`, and here they do not.
 
 ## References
 
@@ -61,8 +66,8 @@ namespace CoreLean.WilsonLoop
 
 open _root_.CoreLean.GaugeGroup
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {hG : G.LieInput}
-  {r : ℝ} {hr : G.IsLogRadius r} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
+  {hr : G.IsLogRadius r} {hG : G.LieInput} {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
 
 /-! ### The fluctuation integral reads the exponent on the support of the cut-off -/
 
@@ -90,6 +95,31 @@ theorem fluctIntegral_congr (Q : QuadraticForm ℝ (β → LieSpace hG))
   rw [fluctIntegral, fluctIntegral, fluctIntegrand_congr h]
 
 end Support
+
+/-! ### The minimal configuration of a fluctuation -/
+
+section MovedBackground
+
+variable (hr hG S e he R) (a₀v a₁v : ℝ) (n : ℕ) (hn : n + 1 ≤ S.k) (g : ℝ)
+  (W : GField G (S.cellNum (n + 1))) (A : TorusFluct hG S e he R n hn)
+
+omit [NeZero N] [NeZero R] in
+/-- **The minimal configuration `U_n(e^{iB'(gA)} V^{(n)})` of a fluctuation `A`** (Core
+`eq:fluctuation-weight`): the background on `T^{(n)}` of the moved field `torusMovedField`, at which
+the exponent of the step reads the old action. -/
+def torusMovedBackground : GField G S.size :=
+  torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
+    (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)
+
+omit [NeZero N] [NeZero R] in
+/-- The defining identity of `torusMovedBackground`: `U_n` at the moved field. -/
+theorem torusMovedBackground_def :
+    torusMovedBackground hr hG S e he R a₀v a₁v n hn g W A =
+      torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
+        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) :=
+  rfl
+
+end MovedBackground
 
 /-! ### The objects of a step read the numbers through the minimal configurations -/
 
@@ -172,16 +202,14 @@ theorem torusExponent_congr_background {A : TorusFluct hG S e he R n hn}
       torusBackground hr hG S e he R a₀v' a₁v' (n + 1) hn W)
     (hEW : E (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W) =
       E' (torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W))
-    (hA : torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) =
-      torusBackground hr hG S e he R a₀v' a₁v' n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A))
-    (hEA : E (torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) =
-      E' (torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A))) :
+    (hA : torusMovedBackground hr hG S e he R a₀v a₁v n hn g W A =
+      torusMovedBackground hr hG S e he R a₀v' a₁v' n hn g W A)
+    (hEA : E (torusMovedBackground hr hG S e he R a₀v a₁v n hn g W A) =
+      E' (torusMovedBackground hr hG S e he R a₀v a₁v n hn g W A)) :
     torusExponent hr hG S e he R a₀v a₁v n hn g E W A =
       torusExponent hr hG S e he R a₀v' a₁v' n hn g E' W A := by
+  rw [torusMovedBackground_def, torusMovedBackground_def,
+    ← torusMovedField_congr_background hW] at hA
   rw [torusExponent_eq_fieldExponent, torusExponent_eq_fieldExponent,
     ← torusMovedField_congr_background hW, torusFieldExponent_congr_background hA hEA,
     torusJacobianRatio_congr_background hW, torusGaussForm_congr_background hW,
@@ -192,10 +220,8 @@ configurations `U_{n+1}(W)` and `U_n(A)`** (Core `def:fluctuation-remainder`). -
 theorem torusRemainder_congr_background {A : TorusFluct hG S e he R n hn}
     (hW : torusBackground hr hG S e he R a₀v a₁v (n + 1) hn W =
       torusBackground hr hG S e he R a₀v' a₁v' (n + 1) hn W)
-    (hA : torusBackground hr hG S e he R a₀v a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A) =
-      torusBackground hr hG S e he R a₀v' a₁v' n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R a₀v a₁v n hn g W A)) :
+    (hA : torusMovedBackground hr hG S e he R a₀v a₁v n hn g W A =
+      torusMovedBackground hr hG S e he R a₀v' a₁v' n hn g W A) :
     torusRemainder hr hG S e he R a₀v a₁v n hn g W A =
       torusRemainder hr hG S e he R a₀v' a₁v' n hn g W A :=
   torusExponent_congr_background hW rfl hA rfl
@@ -273,20 +299,17 @@ theorem torusExponent_eq_of_isRegularData (H : K.IsMinimalOrbit hr hG)
     {A : TorusFluct hG S e he R n hn}
     (hA : IsRegularData hr (DomainSeq.torus S e he R n (Nat.le_of_succ_le hn)) univ
       (Data.ofLayer n (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A)) ε)
-    (hEA : E (torusBackground hr hG S e he R K.a₀v K.a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A)) =
-      E' (torusBackground hr hG S e he R K.a₀v K.a₁v n (Nat.le_of_succ_le hn)
-        (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A))) :
+    (hEA : E (torusMovedBackground hr hG S e he R K.a₀v K.a₁v n hn g W A) =
+      E' (torusMovedBackground hr hG S e he R K.a₀v K.a₁v n hn g W A)) :
     torusExponent hr hG S e he R K.a₀v K.a₁v n hn g E W A =
       torusExponent hr hG S e' he' R' K'.a₀v K'.a₁v n hn g E' W A := by
   rw [← torusExponent_congr_params hr hG S he he' (R := R)]
-  exact torusExponent_congr_background
-    ((torusBackground_eq_of_isRegularData H H' hK hK' hε hW).trans
-      (torusBackground_congr_params hr hG S he' he _ _ _ _ W))
-    hEW
-    ((torusBackground_eq_of_isRegularData H H' (hK.of_domainSeq _) (hK'.of_domainSeq _) hε
-      hA).trans (torusBackground_congr_params hr hG S he' he _ _ _ _ _))
-    hEA
+  have hW' := (torusBackground_eq_of_isRegularData H H' hK hK' hε hW).trans
+    (torusBackground_congr_params hr hG S he' he (R' := R) _ _ _ _ W)
+  refine torusExponent_congr_background hW' hEW ?_ hEA
+  rw [torusMovedBackground_def, torusMovedBackground_def, ← torusMovedField_congr_background hW']
+  exact (torusBackground_eq_of_isRegularData H H' (hK.congr_domainSeq _) (hK'.congr_domainSeq _)
+    hε hA).trans (torusBackground_congr_params hr hG S he' he _ _ _ _ _)
 
 /-- **The step functionals of two settings of one log radius agree at regular data** ([WL]
 `eq:beta-split`, Core `thm:minimiser`, `eq:step-torus-identity`): the data `W` of `T^{(n+1)}`
@@ -303,10 +326,8 @@ theorem torusStepFunctional_eq_of_isRegularData (H : K.IsMinimalOrbit hr hG)
     (hA : ∀ A, torusCutoff hG S e he R n hn χ g A ≠ 0 →
       IsRegularData hr (DomainSeq.torus S e he R n (Nat.le_of_succ_le hn)) univ
         (Data.ofLayer n (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A)) ε ∧
-      E (torusBackground hr hG S e he R K.a₀v K.a₁v n (Nat.le_of_succ_le hn)
-          (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A)) =
-        E' (torusBackground hr hG S e he R K.a₀v K.a₁v n (Nat.le_of_succ_le hn)
-          (torusMovedField hr hG S e he R K.a₀v K.a₁v n hn g W A))) :
+      E (torusMovedBackground hr hG S e he R K.a₀v K.a₁v n hn g W A) =
+        E' (torusMovedBackground hr hG S e he R K.a₀v K.a₁v n hn g W A)) :
     torusStepFunctional hr hG S e he R K.a₀v K.a₁v n hn g χ E W =
       torusStepFunctional hr hG S e' he' R' K'.a₀v K'.a₁v n hn g χ E' W := by
   rw [← torusStepFunctional_congr_params hr hG S he he' (R := R)]

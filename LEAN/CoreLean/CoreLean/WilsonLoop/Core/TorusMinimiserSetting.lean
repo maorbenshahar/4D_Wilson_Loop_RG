@@ -64,13 +64,8 @@ theorem eventuallyEq_torus_stepBackgroundField {p : ℕ} {hp : p ≤ S.k}
       stepBackgroundField hr' (DomainSeq.torus S e' he' R' p hp) univ hG
         (TransportRule.mean S hr' hG) K'.a₀v K'.a₁v (Data.ofLayer p W) := by
   obtain ⟨ε, hε, hKK⟩ := exists_isCommonBound K K'
-  have hV : ∀ᶠ W : GField G (S.cellNum p) in 𝓝 1,
-      IsRegularData hr (DomainSeq.torus S e he R p hp) univ (Data.ofLayer p W) ε := by
-    apply DomainSeq.eventually_isRegularData_torus_ofLayer hr continuousAt_id _ hε
-    rw [id_eq, Data.ofLayer_one]
-    exact isRegularData_one hr _ _
-  filter_upwards [hV] with W hW
-  exact torus_stepBackgroundField_eq_of_isRegularData H H' hK hK' hKK hW
+  exact (DomainSeq.eventually_isRegularData_torus_ofLayer_one hr hε).mono fun W hW ↦
+    torus_stepBackgroundField_eq_of_isRegularData H H' hK hK' hKK hW
 
 /-- **The minimal configurations `U_{n+1}(e^{iB})` of a torus have the same germ at `B = 0` in all
 settings** (Core `def:polarisation`, `thm:minimiser`(i), (ii), `lem:axial-representative`): they

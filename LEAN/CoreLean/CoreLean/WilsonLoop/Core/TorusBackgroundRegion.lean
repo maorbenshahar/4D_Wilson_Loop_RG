@@ -12,9 +12,12 @@ with the numbers `a^v_0`, `a^v_1`, `B₃` of the theorem, the block size and the
 sequence, and a log radius `r_G`, which enters through the averages and the mean transports.  For
 two sets `K`, `K'` of such numbers, possibly of two log radii, and data regular with a constant `ε`
 small for both (`MinimiserConstants.IsCommonBound`), the two minimal configurations lie in one
-gauge orbit, and for the mean rules of the two radii they are equal.  The germ forms at the trivial
-data (`eventually_torus_stepBackgroundField_gauge`, `eventuallyEq_torus_stepBackgroundField`) are
-the case of data close to `1`.
+gauge orbit, and for the mean rules of the two radii they are equal.  The germ form of the
+equality at the trivial data, `eventuallyEq_torus_stepBackgroundField`
+(`Core/TorusMinimiserSetting.lean`), is derived from it: data close to `1` are regular with every
+positive constant (`DomainSeq.eventually_isRegularData_torus_ofLayer_one`).  The germ form of the
+gauge equivalence, `eventually_torus_stepBackgroundField_gauge`
+(`Core/TorusBackgroundSetting.lean`), is proved there separately.
 
 ## Main definitions
 
@@ -29,6 +32,8 @@ the case of data close to `1`.
   at the same data regular with a common bound are gauge equivalent (`thm:minimiser`(ii)).
 * `torus_stepBackgroundField_eq_of_isRegularData`: for the mean rules of the two radii they are
   equal (`lem:axial-representative`).
+* `DomainSeq.eventually_isRegularData_torus_ofLayer_one`: data of the torus close to the trivial
+  data are regular with a given positive constant.
 * `DomainSeq.MeanChains.isAxialGauge_mean_congr`: on the common domain of the averages and of the
   mean transports of two log radii, the axial gauges of the two mean rules are the same.
 
@@ -50,6 +55,7 @@ neighbourhood of the trivial field.  They are used to show that the coefficients
 @[expose] public section
 
 open Filter Finset
+open scoped Topology
 
 noncomputable section
 
@@ -68,7 +74,7 @@ omit [NeZero N] in
 /-- **The conditions of `FitsBlock` do not read the domains**: they concern the scales, the block
 size and the separation only, so a sequence fits the numbers when another one with the same block
 size and separation does. -/
-theorem DomainSeq.FitsBlock.of_domainSeq {D : DomainSeq S e he R} {L₀ eM₁ R₂ : ℕ}
+theorem DomainSeq.FitsBlock.congr_domainSeq {D : DomainSeq S e he R} {L₀ eM₁ R₂ : ℕ}
     (h : D.FitsBlock L₀ eM₁ R₂) (D' : DomainSeq S e he R) : D'.FitsBlock L₀ eM₁ R₂ :=
   ⟨h.L_eq, h.eM₁_le, h.R₂_mul_le, h.ten_mul_lt⟩
 
@@ -82,6 +88,20 @@ theorem DomainSeq.isRegularData_torus_univ_congr [NeZero R] [NeZero R'] {p : ℕ
       IsRegularData hr' (DomainSeq.torus S e' he' R' p hp) univ V ε := by
   rw [DomainSeq.torus_isRegularData_univ_iff, DomainSeq.torus_isRegularData_univ_iff]
 
+variable (hr) in
+omit [NeZero N] in
+/-- **Data of the torus near the trivial data are regular with a given positive constant** (Core
+`def:regular-data`): the trivial data are regular with the constant `0`
+(`isRegularData_one`), and the regularity of the layer data is stable under small changes
+(`DomainSeq.eventually_isRegularData_torus_ofLayer`). -/
+theorem DomainSeq.eventually_isRegularData_torus_ofLayer_one [NeZero R] {p : ℕ} {hp : p ≤ S.k}
+    {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ W : GField G (S.cellNum p) in 𝓝 1,
+      IsRegularData hr (DomainSeq.torus S e he R p hp) univ (Data.ofLayer p W) ε := by
+  apply DomainSeq.eventually_isRegularData_torus_ofLayer hr continuousAt_id _ hε
+  rw [id_eq, Data.ofLayer_one]
+  exact isRegularData_one hr _ _
+
 /-! ### A common regularity bound of two sets of numbers -/
 
 namespace MinimiserConstants
@@ -93,9 +113,13 @@ for both theorems (`ε ≤ a^v_1`, `ε ≤ a'^v_1`), and the minimiser of each s
 `𝔘(B₃ ε)`, lies in the set `𝔘(a^v_0)` in which the other one is minimal
 (`B₃ ε ≤ a'^v_0`, `B'₃ ε ≤ a^v_0`). -/
 structure IsCommonBound (ε : ℝ) : Prop where
+  /-- Data regular with `ε` are regular for the first theorem: `ε ≤ a^v_1`. -/
   le_a₁v : ε ≤ K.a₁v
+  /-- Data regular with `ε` are regular for the second theorem: `ε ≤ a'^v_1`. -/
   le_a₁v' : ε ≤ K'.a₁v
+  /-- `𝔘(B₃ ε) ⊆ 𝔘(a'^v_0)`: the first minimiser is admissible in the second problem. -/
   B₃_mul_le : K.B₃ * ε ≤ K'.a₀v
+  /-- `𝔘(B'₃ ε) ⊆ 𝔘(a^v_0)`: the second minimiser is admissible in the first problem. -/
   B₃_mul_le' : K'.B₃ * ε ≤ K.a₀v
 
 namespace IsCommonBound
@@ -109,8 +133,8 @@ theorem symm (h : K.IsCommonBound K' ε) : K'.IsCommonBound K ε :=
 /-- A smaller number is a common bound. -/
 theorem mono (h : K.IsCommonBound K' ε) (hε : ε' ≤ ε) : K.IsCommonBound K' ε' :=
   ⟨hε.trans h.le_a₁v, hε.trans h.le_a₁v',
-    (mul_le_mul_of_nonneg_left hε (zero_le_one.trans K.one_le_B₃)).trans h.B₃_mul_le,
-    (mul_le_mul_of_nonneg_left hε (zero_le_one.trans K'.one_le_B₃)).trans h.B₃_mul_le'⟩
+    (mul_le_mul_of_nonneg_left hε K.B₃_nonneg).trans h.B₃_mul_le,
+    (mul_le_mul_of_nonneg_left hε K'.B₃_nonneg).trans h.B₃_mul_le'⟩
 
 /-- The minimiser of the first set, in `𝔘(B₃ ε)`, lies in its own `𝔘(a^v_0)` as well:
 `B₃ ε ≤ B₃ a^v_1 ≤ 2 B₃ a^v_1 ≤ a^v_0`. -/
@@ -123,18 +147,14 @@ end IsCommonBound
 
 variable (K K') in
 /-- **Two sets of numbers of `thm:minimiser` have a positive common bound.** -/
-theorem exists_isCommonBound : ∃ ε > 0, K.IsCommonBound K' ε := by
-  have hB := K.one_le_B₃
-  have hB' := K'.one_le_B₃
-  refine ⟨min (min K.a₁v K'.a₁v) (min (K'.a₀v / K.B₃) (K.a₀v / K'.B₃)), ?_, ?_, ?_, ?_, ?_⟩
-  · have := K.a₁v_pos; have := K'.a₁v_pos; have := K.a₀v_pos; have := K'.a₀v_pos
-    exact lt_min (lt_min ‹_› ‹_›) (lt_min (by positivity) (by positivity))
-  · exact (min_le_left _ _).trans (min_le_left _ _)
-  · exact (min_le_left _ _).trans (min_le_right _ _)
-  · rw [← le_div_iff₀' (by linarith)]
-    exact (min_le_right _ _).trans (min_le_left _ _)
-  · rw [← le_div_iff₀' (by linarith)]
-    exact (min_le_right _ _).trans (min_le_right _ _)
+theorem exists_isCommonBound : ∃ ε > 0, K.IsCommonBound K' ε :=
+  ⟨min (min K.a₁v K'.a₁v) (min (K'.a₀v / K.B₃) (K.a₀v / K'.B₃)),
+    lt_min (lt_min K.a₁v_pos K'.a₁v_pos)
+      (lt_min (div_pos K'.a₀v_pos K.B₃_pos) (div_pos K.a₀v_pos K'.B₃_pos)),
+    { le_a₁v := (min_le_left _ _).trans (min_le_left _ _)
+      le_a₁v' := (min_le_left _ _).trans (min_le_right _ _)
+      B₃_mul_le := (le_div_iff₀' K.B₃_pos).1 ((min_le_right _ _).trans (min_le_left _ _))
+      B₃_mul_le' := (le_div_iff₀' K'.B₃_pos).1 ((min_le_right _ _).trans (min_le_right _ _)) }⟩
 
 /-- **The minimiser for data regular with `ε` is minimal and lies in `𝔘(α)` for `B₃ ε ≤ α`**
 (Core `thm:minimiser`(i)), on every sequence which fits the numbers, at which the conclusion of
