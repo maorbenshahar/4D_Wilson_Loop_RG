@@ -243,7 +243,7 @@ theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
     W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ ≤
       3000 * Λ + 3 * 10 ^ 4 * Λ * W.2.geomSize C.M / C.L := by
   have := Fintype.ofFinite κ
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
   set g := C.pi (k + 1) hk'
   set σ := W.2.geomSize C.M
@@ -380,7 +380,7 @@ theorem exists_traversal_near_of_mem_cubeSet [Finite κ] (hk' : k + 1 ≤ C.k) {
         (dinf x y : ℝ) ≤
           max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) * C.L ^ k := by
   classical
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
   set D := max (W.extent * C.M + 1) (2 * Λ * (W.2.geomSize C.M + 1) * C.M) * C.L ^ k
   have hLk : (0 : ℝ) < C.L ^ k := by have := C.L_pos; positivity
