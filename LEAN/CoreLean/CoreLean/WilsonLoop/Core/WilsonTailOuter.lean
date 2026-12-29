@@ -66,7 +66,7 @@ theorem Label.IsSmallOld.wilsonOuter_margin (hX : ℓ.IsSmallOld P X)
       (by simpa [plaqCorners] using hu)))
   have ho : p.1 ∉ ℓ.componentInterior X := by
     intro h
-    unfold wilsonInnerWeight at hi
+    rw [wilsonInnerWeight_eq_ite_le] at hi
     split_ifs at hi with hnear
     · exact one_ne_zero hi
     push Not at hnear

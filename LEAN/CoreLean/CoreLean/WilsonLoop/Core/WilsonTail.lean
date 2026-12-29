@@ -11,7 +11,8 @@ public import CoreLean.WilsonLoop.Core.WilsonPart
 ## Main definitions and statements
 
 * `Label.wilsonInnerWeight`, `Label.wilsonOuterWeight` and `Label.wilsonCollarWeight` are the
-  three indicators of the proof.
+  three indicators of the proof.  `χ_in` selects the plaquettes with every corner in the inner sites
+  `Label.wilsonInnerSites`; `Label.wilsonInnerWeight_eq_ite_le` reads its condition on points.
 * `Label.localWilsonPartInner` is the local part `W^loc_X`.
 * `Label.AreSmallOld.wilsonPart_sub_localInner_eq` splits its difference from the Wilson part into
   the five differences `Label.wilsonBrackets` and the coupling term `Label.wilsonOuterCoupling`, at
@@ -88,15 +89,61 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
 
-/-- **`χ_in`** (Core, `lem:wilson-tail`). Each corner is at least `½ M R_n a_n` from the
-complement of `X`. Distances are in units of `a₀` and doubled to keep the exact half width. -/
+/-- **`χ_in`** (Core, `lem:wilson-tail`): the indicator of the plaquettes with every corner at the
+distance at least `½ M R_n a_n` from the complement of `X`, that is, in the inner sites
+`Label.wilsonInnerSites`.  `wilsonInnerWeight_eq_ite_le` reads the condition on points. -/
 def wilsonInnerWeight (p : Site C.size × Fin 4 × Fin 4) : ℝ :=
-  if ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ,
-    C.M * C.R n * C.L ^ n ≤ 2 * dinf z y then 1 else 0
+  if plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X then 1 else 0
 
 section InnerWeight
 
-variable {ℓ X}
+variable {ℓ X} {p : Site C.size × Fin 4 × Fin 4}
+
+/-- `χ_in = 1` on a plaquette with every corner in the inner sites. -/
+theorem wilsonInnerWeight_eq_one_of_subset
+    (h : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X) : ℓ.wilsonInnerWeight X p = 1 :=
+  ite_eq_left h
+
+/-- `χ_in = 0` on a plaquette with a corner outside the inner sites. -/
+theorem wilsonInnerWeight_eq_zero_of_not_subset
+    (h : ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X) : ℓ.wilsonInnerWeight X p = 0 :=
+  ite_eq_right h
+
+theorem wilsonInnerWeight_eq_one_iff :
+    ℓ.wilsonInnerWeight X p = 1 ↔ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+theorem wilsonInnerWeight_eq_zero_iff :
+    ℓ.wilsonInnerWeight X p = 0 ↔ ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+theorem wilsonInnerWeight_ne_zero_iff :
+    ℓ.wilsonInnerWeight X p ≠ 0 ↔ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+/-- **The corners of the plaquettes of `χ_in`, read on points**: each corner `z` of a plaquette with
+`χ_in ≠ 0` has `M R_n L^n ≤ 2 |z - y|_∞` for every site `y` outside `X`. -/
+theorem le_two_mul_dinf_of_wilsonInnerWeight_ne_zero (hw : ℓ.wilsonInnerWeight X p ≠ 0)
+    {z y : Site C.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2)
+    (hy : y ∉ (C.pi n ℓ.ord_le).unionSites X) : C.M * C.R n * C.L ^ n ≤ 2 * dinf z y :=
+  (mem_wilsonInnerSites.1 (wilsonInnerWeight_ne_zero_iff.1 hw hz)).2 y (mem_compl.2 hy)
+
+variable (p) in
+/-- **`χ_in` read on points**: as `M R_n L^n` is odd, `χ_in(p) = 1` iff every corner `z` of `p` has
+`M R_n L^n ≤ 2 |z - y|_∞` for every site `y` outside `X` (`Label.mem_wilsonInnerSites`); a corner
+outside `X` fails this at `y = z`. -/
+theorem wilsonInnerWeight_eq_ite_le : ℓ.wilsonInnerWeight X p =
+    if ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ,
+      C.M * C.R n * C.L ^ n ≤ 2 * dinf z y then 1 else 0 := by
+  refine if_congr ⟨fun h z hz ↦ (mem_wilsonInnerSites.1 (h hz)).2, fun h z hz ↦
+    mem_wilsonInnerSites.2 ⟨by_contra fun hx ↦ ?_, h z hz⟩⟩ rfl rfl
+  have := h z hz z (mem_compl.2 hx)
+  rw [dinf_self] at this
+  have := C.one_le_M_mul_R_mul_pow n
+  omega
 
 /-- `χ_in` is an indicator. -/
 theorem wilsonInnerWeight_eq_zero_or_one (p : Site C.size × Fin 4 × Fin 4) :
@@ -192,7 +239,7 @@ variable {ℓ X g φ} {P : OperationParams} {p : Site C.size × Fin 4 × Fin 4}
 /-- **`ζ_X ≤ χ_in`** (Core, proof of `lem:wilson-tail`). -/
 theorem boxActionWeight_le_wilsonInnerWeight (p : Site C.size × Fin 4 × Fin 4) :
     ℓ.boxActionWeight X p ≤ ℓ.wilsonInnerWeight X p := by
-  unfold wilsonInnerWeight
+  rw [wilsonInnerWeight_eq_ite_le]
   split_ifs with h
   · exact (boxActionWeight_mem_Icc p).2
   push Not at h
@@ -210,7 +257,7 @@ theorem IsSmallOld.wilsonInnerWeight_eq_one_of_mem_oldNbhd (hX : ℓ.IsSmallOld 
   have h₂ := hX.isActive.baseOrder_add_one_lt
   have hx' : p.1 ∈ ℓ.oldNbhd X (n - 1) 0 :=
     hX.oldNbhd_subset_oldNbhd le_rfl (by omega) (by omega) (by norm_num) hx
-  unfold wilsonInnerWeight
+  rw [wilsonInnerWeight_eq_ite_le]
   refine ite_eq_left ?_
   intro z hz y hy
   have hxz : dinf p.1 z ≤ 1 := dinf_le_iff.2 <| Cubes.near_iff.1 <|
@@ -222,13 +269,8 @@ theorem IsSmallOld.wilsonInnerWeight_eq_one_of_mem_oldNbhd (hX : ℓ.IsSmallOld 
 /-- **`χ_in` vanishes unless all four corners lie in `X`** (Core, `lem:wilson-tail`). -/
 theorem wilsonInnerWeight_eq_zero_of_notMem {z : Site C.size}
     (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) (hx : z ∉ (C.pi n ℓ.ord_le).unionSites X) :
-    ℓ.wilsonInnerWeight X p = 0 := by
-  unfold wilsonInnerWeight
-  refine ite_eq_right fun h ↦ ?_
-  have := h z hz z (mem_compl.2 hx)
-  rw [dinf_self] at this
-  have := C.one_le_M_mul_R_mul_pow n
-  omega
+    ℓ.wilsonInnerWeight X p = 0 :=
+  wilsonInnerWeight_eq_zero_of_not_subset fun h ↦ hx (wilsonInnerSites_subset (h hz))
 
 variable (ℓ X g φ) in
 /-- **The algebraic identity of `lem:wilson-tail`** at arbitrary configurations in all five
@@ -299,8 +341,7 @@ theorem IsSmallOld.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (hX : �
     exact hne (by rw [ite_eq_right h, wilsonInnerWeight_eq_zero_of_notMem hz hx, sub_self])
   have hχ : ℓ.wilsonInnerWeight X p ≠ 1 := fun hi ↦ hne (by rw [ite_eq_left ha, hi, sub_self])
   refine ⟨ha, fun h ↦ hχ (hX.wilsonInnerWeight_eq_one_of_mem_oldNbhd hp h), ?_⟩
-  unfold wilsonInnerWeight at hχ ⊢
-  exact ite_eq_right fun h ↦ hχ (ite_eq_left h)
+  exact (wilsonInnerWeight_eq_zero_or_one p).resolve_right hχ
 
 /-- **The sites of `𝖻_X^{∼3}` outside `X` have the layer `n` of the label** (Core, proof of
 `lem:wilson-tail`): they do not belong to another component of `Z_n`, so they lie in

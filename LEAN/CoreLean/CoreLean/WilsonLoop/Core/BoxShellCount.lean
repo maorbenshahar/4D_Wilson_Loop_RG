@@ -26,9 +26,9 @@ the proof is multiplied by this number.
 * `CoreLean.WilsonLoop.DomainSeq.sum_abs_mul_plaqMinLayer_le`: the count of the plaquettes from the
   count of the sites (`DomainSeq.scaledSiteCount`).
 * `CoreLean.WilsonLoop.CubeSystem.InCube.card_mul_le`: the sites of a set in a cube.
-* `CoreLean.WilsonLoop.Label.wilsonInnerSites`: the sites of `X` at a distance of at least
-  `½ M R_n a_n` from the complement of `X`.  There the layers of the sequences localised to `X` are
-  those of the sequences themselves.
+* `CoreLean.WilsonLoop.Label.wilsonInnerSites_subset_minimalDomain`: on the inner sites
+  (`Label.wilsonInnerSites`) the layers of the sequences localised to `X` are those of the
+  sequences themselves.
 * In the namespace `CoreLean.WilsonLoop.Label.IsSmallOld`, for the sequence
   `IsSmallOld.stageLocalSeq` of any stage: `oldOrder_le_sc`, `sc_le` (the indices of the layers) and
   `scaledSiteCount_sdiff_oldNbhd_le` (the inner sites outside `W_h`), the case of these layers of
@@ -174,25 +174,6 @@ namespace Label
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {x : Site C.size}
 
-variable (ℓ X) in
-/-- **The inner sites of `X`** (Core, `lem:wilson-tail`): the sites of `X` at a distance of at least
-half the side `M R_n a_n` of the cubes of `𝗋_n` from the complement of `X`.  The weight `χ_in`
-(`Label.wilsonInnerWeight`) selects the plaquettes with all their corners there. -/
-def wilsonInnerSites : Finset (Site C.size) :=
-  {x ∈ (C.pi n ℓ.ord_le).unionSites X |
-    ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf x y}
-
-theorem mem_wilsonInnerSites : x ∈ ℓ.wilsonInnerSites X ↔ x ∈ (C.pi n ℓ.ord_le).unionSites X ∧
-    ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf x y :=
-  mem_filter
-
-/-- `X^{∼-1}` lies in the inner sites. -/
-theorem componentInterior_subset_wilsonInnerSites :
-    ℓ.componentInterior X ⊆ ℓ.wilsonInnerSites X := fun x hx ↦
-  mem_wilsonInnerSites.2 ⟨componentInterior_subset X hx, fun y hy ↦ by
-    have := distGE_componentInterior X 1 x hx y hy
-    omega⟩
-
 /-- **The inner sites lie in the domains `Ω_i(X)`, `i ≤ n`, of the minimal sequence of `X`** (Core,
 the remark after `def:minimal-sequence`), so that there the sequences localised to `X` have the
 layers of the sequences themselves. -/
@@ -304,7 +285,7 @@ theorem sum_spacing_pow_le {T : Finset (Site C.size)}
 theorem oldOrder_le_sc {x : Site C.size} (hx₁ : x ∈ ℓ.wilsonInnerSites X)
     (hx₂ : x ∉ ℓ.oldNbhd X (P.oldOrder n) 0) :
     P.oldOrder n ≤ (hX.stageLocalSeq hL 𝔫 m).toDomSeq.sc x :=
-  hX.oldOrder_le_of_forall_mem_Ω (mem_sdiff.2 ⟨(mem_wilsonInnerSites.1 hx₁).1, hx₂⟩) fun i hi h ↦
+  hX.oldOrder_le_of_forall_mem_Ω (mem_sdiff.2 ⟨wilsonInnerSites_subset hx₁, hx₂⟩) fun i hi h ↦
     ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.mem_iff x i).1
       (hX.mem_stageLocalSeq_Ω_of_mem_wilsonInnerSites hL 𝔫 hi hx₁ h)
 
@@ -322,7 +303,7 @@ theorem scaledSiteCount_sdiff_oldNbhd_le {T : Finset (Site C.size)}
       2 * P.depth * (100 * (C.L * C.M * C.R (P.oldOrder n + 1)) : ℝ) ^ 4 := by
   rw [DomainSeq.scaledSiteCount_eq_sum]
   exact hX.sum_spacing_pow_le
-    (hT.trans (sdiff_subset_sdiff (fun _ h ↦ (mem_wilsonInnerSites.1 h).1) Subset.rfl))
+    (hT.trans (sdiff_subset_sdiff wilsonInnerSites_subset Subset.rfl))
     (fun x _ ↦ hX.sc_le hL 𝔫 x) fun x hx i hi h ↦
       ((hX.stageLocalSeq hL 𝔫 m).toDomSeq.mem_iff x i).1
         (hX.mem_stageLocalSeq_Ω_of_mem_wilsonInnerSites hL 𝔫 hi (mem_sdiff.1 (hT hx)).1 h)

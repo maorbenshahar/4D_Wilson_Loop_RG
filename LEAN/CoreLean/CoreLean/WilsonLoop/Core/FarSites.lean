@@ -20,10 +20,12 @@ and the set `𝖷_⋆` of `lem:label-data-real` is that of the points of `X` at 
 ## Main statements
 
 * `CoreLean.WilsonLoop.mem_farSites`: membership; `CoreLean.WilsonLoop.mem_farSites_iff_le_of_odd`:
-  for odd `d` the strict inequality may be read as `d ≤ 2 |x - y|_∞`.
+  for odd `d` the strict inequality may be read as `d ≤ 2 |x - y|_∞`;
+  `CoreLean.WilsonLoop.mem_farSites_iff_lt_two_mul_infDinf`: in terms of the distance `infDinf x A`
+  from `x` to `A`.
 * `CoreLean.WilsonLoop.farSites_anti`: the set decreases as the distance grows;
   `CoreLean.WilsonLoop.farSites_mono`: it increases with `T` and decreases as `A` grows.
-* `CoreLean.WilsonLoop.disjoint_farSites`, `CoreLean.WilsonLoop.farSites_subset_sdiff`: it does not
+* `CoreLean.WilsonLoop.farSites_disjoint`, `CoreLean.WilsonLoop.farSites_subset_sdiff`: it does not
   meet `A`.
 * `CoreLean.WilsonLoop.sdiff_subset_farSites`: if `A` is at the distance `D > 0` from the
   complement of `B`, the sites of `T` outside `B` are at the distance `D + ½` from `A`.
@@ -79,7 +81,7 @@ theorem farSites_subset : farSites d A T ⊆ T :=
 
 /-- **Monotonicity in the distance**: a site at the distance `d' / 2` from `A` is at every smaller
 distance `d / 2`. -/
-theorem farSites_anti (h : d ≤ d') : farSites d' A T ⊆ farSites d A T := fun _ hx ↦
+theorem farSites_anti : Antitone (farSites · A T) := fun _ _ h _ hx ↦
   mem_farSites.2 ⟨(mem_farSites.1 hx).1, fun y hy ↦ h.trans_lt ((mem_farSites.1 hx).2 y hy)⟩
 
 /-- The sites far from `A` increase with `T` and decrease as `A` grows. -/
@@ -90,16 +92,18 @@ theorem farSites_mono (hA : A ⊆ A') (hT : T ⊆ T') : farSites d A' T ⊆ farS
 theorem farSites_empty : farSites d ∅ T = T :=
   filter_true_of_mem fun _ _ _ h ↦ absurd h (notMem_empty _)
 
-/-- The sites far from `A` lie outside `A`. -/
-theorem disjoint_farSites : Disjoint (farSites d A T) A :=
+/-- The sites far from `A` lie outside `A` (compare `sdiff_disjoint`). -/
+theorem farSites_disjoint : Disjoint (farSites d A T) A :=
   disjoint_left.2 fun x hx hxA ↦ by
     have := (mem_farSites.1 hx).2 x hxA
     rw [dinf_self] at this
     omega
 
+@[deprecated (since := "2026-12-29")] alias disjoint_farSites := farSites_disjoint
+
 /-- The sites far from `A` are sites of `T` outside `A`. -/
 theorem farSites_subset_sdiff : farSites d A T ⊆ T \ A :=
-  subset_sdiff.2 ⟨farSites_subset, disjoint_farSites⟩
+  subset_sdiff.2 ⟨farSites_subset, farSites_disjoint⟩
 
 /-- **Points and cells agree at odd distances**: for odd `d`, the sites of `T` at the distance at
 least `d / 2` from the cells of `A` are those at the point distance at least `d / 2` from the sites
@@ -110,6 +114,22 @@ theorem mem_farSites_iff_le_of_odd (hd : Odd d) :
   rw [mem_farSites]
   refine and_congr_right fun _ ↦ forall₂_congr fun y _ ↦ ?_
   omega
+
+/-- **The far sites by the distance to `A`**: `x ∈ T` is far from `A` iff `d < 2 infDinf(x, A)`,
+the distance `infDinf x A` being `⊤` for `A = ∅` (compare `mem_siteNbhd_iff_infDinf_le`). -/
+theorem mem_farSites_iff_lt_two_mul_infDinf :
+    x ∈ farSites d A T ↔ x ∈ T ∧ (d : ℕ∞) < 2 * infDinf x A := by
+  rw [mem_farSites]
+  refine and_congr_right fun _ ↦ ?_
+  rcases A.eq_empty_or_nonempty with rfl | hA
+  · simp [infDinf_empty]
+  obtain ⟨y, hy, hxy⟩ := exists_infDinf_eq x hA
+  rw [hxy]
+  norm_cast
+  refine ⟨fun h ↦ h y hy, fun h z hz ↦ h.trans_le (Nat.mul_le_mul_left 2 ?_)⟩
+  have := infDinf_le (x := x) hz
+  rw [hxy] at this
+  exact_mod_cast this
 
 /-- At the distance `0` the far sites are the sites outside `A`. -/
 @[simp]
