@@ -29,6 +29,8 @@ our sequences, for the moves of one layer.
 * `CoreLean.RetainedVariational.norm_sub_le_moment_of_hasFDerivAt`: a map on the polydisc whose
   derivative in a direction carried by one bond `c'` is at most `C e^{-δ d(y, c'_-)} ‖ΔB‖` moves,
   between two rows, by at most `C` times the moment of their difference seen from `y`.
+* `CoreLean.RetainedVariational.HasBackgroundDerivativeBounds.size_sub_le`: the bound between
+  two rows (`eq:link-difference`), also for supported families with the same derivative bounds.
 * `CoreLean.RetainedVariational.IsBackgroundFieldOn.size_le`: **the integrated bound of
   `thm:background-field`(iv)**, `a_j ‖𝓗(B)(x)‖ + a_j² ‖∇_{U₀}𝓗(B)(x)‖` is at most `B₆` times the
   moment of `B` seen from the centre of the block of `x`.
@@ -120,6 +122,54 @@ theorem norm_sub_le_moment_of_hasFDerivAt (hG : G.LieInput) {F : Type*} [NormedA
   · rw [retainedComparisonMoment, mul_sum]
     exact sum_congr rfl fun c _ ↦ by rw [Pi.sub_apply]; ring
 
+/-- **The single-bond estimates of Core `thm:background-field`(iv)** on the row polydisc.
+Both the torus and the Dirichlet solution give these same bounds. -/
+def HasBackgroundDerivativeBounds (G : GaugeGroup N) (U₀ : Config N (SequenceAverages.N0 S))
+    (r B₆ B₆' δ₂ βb : ℝ) (φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)) : Prop :=
+  ∀ B ∈ rowPolydiscC G (LBond S) r, ∀ (c : LBond S) (v : LBond S → Mat),
+    (∀ d, v d ∈ G.lieC) → (∀ d ≠ c, v d = 0) →
+      RetainedBackgroundDerivativeBounds U₀ c δ₂ βb B₆ B₆' ‖v‖ (fderiv ℂ φ B v)
+
+/-- **Difference of two fluctuations** (Core, `eq:link-difference`). The mean value inequality
+on the segment of the two rows keeps the joint constant of the value and the gradient. -/
+theorem HasBackgroundDerivativeBounds.size_sub_le (hG : G.LieInput) {r B₆ B₆' δ₂ βb : ℝ}
+    {U₀ : Config N (SequenceAverages.N0 S)}
+    {φ : (LBond S → Mat) → Form1 N (SequenceAverages.N0 S)}
+    (h : HasBackgroundDerivativeBounds G U₀ r B₆ B₆' δ₂ βb φ)
+    (haφ : AnalyticOnNhd ℂ φ (rowPolydiscC G (LBond S) r))
+    {B P : LBond S → Mat} (hB : B ∈ rowPolydiscC G (LBond S) r)
+    (hP : P ∈ rowPolydiscC G (LBond S) r) (x : Site (SequenceAverages.N0 S)) :
+    sp S.L S.k (S.toDomSeq.sc x) * ‖fun i ↦ (φ B - φ P) i x‖ +
+        sp S.L S.k (S.toDomSeq.sc x) ^ 2 *
+          ‖fun i ↦ retainedBackgroundGradient U₀ (φ B - φ P) i x‖ ≤
+      B₆ * retainedComparisonMoment S δ₂ univ (B - P) (blockPoint x) := by
+  set a := sp S.L S.k (S.toDomSeq.sc x)
+  have ha : 0 ≤ a := (sp_pos S.Lpos _).le
+  -- the two terms as one norm, in the `L¹` product of the values and the gradients at `x`
+  let F : Form1 N (SequenceAverages.N0 S) →L[ℂ]
+      WithLp 1 ((Fin 4 → Mat) × (Fin 4 × Fin 4 → Mat)) :=
+    (WithLp.prodContinuousLinearEquiv 1 ℂ _ _).symm.toContinuousLinearMap.comp
+      (((a : ℂ) • RetainedSmallField.evalX x).prod
+        (((a : ℂ) ^ 2) • RetainedSmallField.gradX (aC S) U₀ x))
+  have hF : ∀ K, ‖F K‖ =
+      a * ‖fun i ↦ K i x‖ + a ^ 2 * ‖fun i ↦ retainedBackgroundGradient U₀ K i x‖ := fun K ↦ by
+    rw [WithLp.prod_norm_eq_of_L1]
+    change ‖(a : ℂ) • RetainedSmallField.evalX x K‖ +
+      ‖((a : ℂ) ^ 2) • RetainedSmallField.gradX (aC S) U₀ x K‖ = _
+    rw [norm_smul, norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha,
+      RetainedSmallField.evalX_apply, RetainedSmallField.gradX_apply]
+    simp only [retainedBackgroundGradient]
+  have hφ : ∀ B ∈ rowPolydiscC G (LBond S) r, HasFDerivAt φ (fderiv ℂ φ B) B := fun B hB ↦
+    (haφ B hB).differentiableAt.hasFDerivAt
+  have hsize := norm_sub_le_moment_of_hasFDerivAt hG (f := fun B ↦ F (φ B))
+    (fun B hB ↦ F.hasFDerivAt.comp B (hφ B hB)) (blockPoint x) (C := B₆) (δ := δ₂)
+    (fun B hB c' ΔB hΔ hc' ↦ ?_) hP hB
+  · rwa [← map_sub, hF] at hsize
+  · have hd := (h B hB c' ΔB hΔ hc' (blockPoint x)).1 x rfl
+    simp only [blockPoint_coe, SmallFieldBlocks.sc_bc] at hd
+    rw [ContinuousLinearMap.comp_apply, hF]
+    exact hd.1
+
 variable [NeZero N]
 
 /-- **`thm:background-field`(iv), integrated** (Core, `eq:background-derivative` along the segment
@@ -139,32 +189,10 @@ theorem IsBackgroundFieldOn.size_le {hG : G.LieInput} {aV0 r ε' B₃ B₆ B₆'
     sp S.L S.k (S.toDomSeq.sc x) * ‖fun i ↦ φ B i x‖ +
         sp S.L S.k (S.toDomSeq.sc x) ^ 2 * ‖fun i ↦ retainedBackgroundGradient U₀ (φ B) i x‖ ≤
       B₆ * retainedComparisonMoment S δ₂ univ B (blockPoint x) := by
-  set a := sp S.L S.k (S.toDomSeq.sc x)
-  have ha : 0 ≤ a := (sp_pos S.Lpos _).le
-  -- the two terms as one norm, in the `L¹` product of the values and the gradients at `x`
-  let F : Form1 N (SequenceAverages.N0 S) →L[ℂ]
-      WithLp 1 ((Fin 4 → Mat) × (Fin 4 × Fin 4 → Mat)) :=
-    (WithLp.prodContinuousLinearEquiv 1 ℂ _ _).symm.toContinuousLinearMap.comp
-      (((a : ℂ) • RetainedSmallField.evalX x).prod
-        (((a : ℂ) ^ 2) • RetainedSmallField.gradX (aC S) U₀ x))
-  have hF : ∀ K, ‖F K‖ =
-      a * ‖fun i ↦ K i x‖ + a ^ 2 * ‖fun i ↦ retainedBackgroundGradient U₀ K i x‖ := fun K ↦ by
-    rw [WithLp.prod_norm_eq_of_L1]
-    change ‖(a : ℂ) • RetainedSmallField.evalX x K‖ +
-      ‖((a : ℂ) ^ 2) • RetainedSmallField.gradX (aC S) U₀ x K‖ = _
-    rw [norm_smul, norm_smul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha,
-      RetainedSmallField.evalX_apply, RetainedSmallField.gradX_apply]
-    simp only [retainedBackgroundGradient]
-  have hφ : ∀ B ∈ rowPolydiscC G (LBond S) r, HasFDerivAt φ (fderiv ℂ φ B) B := fun B hB ↦
-    (h.analyticOnNhd B hB).differentiableAt.hasFDerivAt
-  have hsize := norm_sub_le_moment_of_hasFDerivAt hG (f := fun B ↦ F (φ B))
-    (fun B hB ↦ F.hasFDerivAt.comp B (hφ B hB)) (blockPoint x) (C := B₆) (δ := δ₂)
-    (fun B hB c' ΔB hΔ hc' ↦ ?_) (zero_mem_rowPolydiscC ((norm_nonneg B).trans hB.2)) hB
-  · rwa [h.map_zero, map_zero, sub_zero, sub_zero, hF] at hsize
-  · have hd := (h.derivativeBounds B hB c' ΔB hΔ hc' (blockPoint x)).1 x rfl
-    simp only [blockPoint_coe, SmallFieldBlocks.sc_bc] at hd
-    rw [ContinuousLinearMap.comp_apply, hF]
-    exact hd.1
+  have hd : HasBackgroundDerivativeBounds G U₀ r B₆ B₆' δ₂ βb φ := h.derivativeBounds
+  have hs := hd.size_sub_le hG h.analyticOnNhd hB
+    (zero_mem_rowPolydiscC ((norm_nonneg B).trans hB.2)) x
+  rwa [h.map_zero, sub_zero, sub_zero] at hs
 
 end CoreLean.RetainedVariational
 

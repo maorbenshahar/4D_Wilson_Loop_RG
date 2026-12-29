@@ -622,6 +622,281 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.areRealBodyFields_one
   -- the rest of the list
   have _ := chainAttachments
+  -- these fields at the pairs of the constructions: the frames of the first two are constructed
+  -- (prop:membership-operation, with lem:argument-admissible(ii) on cubes, reserved for upstream),
+  -- for one choice of the numbers, and the hypothesis left is on the frame of the third, which can
+  -- be met; then the regular arguments at which these frames and the trivial pair are of one kind
+  have _ := @MinimiserConstants.exists_isBodyFieldsBound
+  have _ := @MinimiserConstants.exists_areRealBodyFields
+  have _ := @Label.AreSmallOld.isRealThirdField_one
+  -- the size of `𝐇₁` off `X^{∼1}`, a condition on the pair in lem:component-hypotheses(ii), holds
+  -- for the fields of the chain by their decay
+  have _ := @AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le
+  -- the third field from a regular gauge field on `𝖻_X^{∼1}`, in the frame of any real gauge
+  -- transformation (lem:glued-admissible(iii) at a real pair); what is left are the constraint
+  -- field and the source, and there are families of the chain with the numerical hypotheses; for
+  -- the transformation `1` the frame is the pair itself
+  have _ := @Label.AreSmallOld.isRealThirdField_of_mem_regularFields
+  -- lem:glued-admissible(i) at a real pair: this gauge field is the second configuration, glued
+  -- with the inner one, and it is regular on `𝖻_X^{∼1}`
+  have _ := @MinimiserConstants.exists_forall_eventually_chainGluedField_mem_regularFields
+  have _ := @DomainSeq.IsRealMinimiser.chainGluedField_eqOnBondsIn
+  -- at a real pair the data of all the stages are regular, and the reference data of the box are
+  -- near `1` below the scale `n` (lem:label-data-real(i), prop:box-pair(iv))
+  have _ := @HasSupportMovedMinimiser.exists_isRealLabelStagesAt_of_isLayerPairRep
+  -- the constraint field of the third field at a real pair (eq:third-constraint) is at most the
+  -- distance of the data of the label from the averages of this gauge field
+  -- (lem:landau-constraint(ii))
+  have _ := @Label.exists_thirdFieldRows_le
+  -- Compare the last stage with the data on either side of the cut (def:chain-members(i)).
+  have _ := @Label.AreSmallOld.isLastStageNear_of_cutSide
+  have _ := @Label.isNearAverages_one
+  -- for this distance: in a component the last stage and the glued field have nearly the same
+  -- averages on the layers of the label (lem:third-link-identity, prop:chain-regular)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_le
+  -- away from the collar of `∂𝒲₂` the regularity constant enters with an exponentially small factor
+  -- only (lem:two-averages, eq:boundary-smallness)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_le_exp_of_isLastStageNear
+  -- in the collar the averages of the glued field are `1`; the form for the bonds which are not of
+  -- a layer, with a small regularity constant
+  have _ := @Label.AreSmallOld.exists_bondDeviation_averages_chainGluedField_one_le
+  -- the data of the label are near them through the stages; at a pair the data of the last stage
+  -- come from a field which is near the reference data of the box (def:label-data)
+  have _ := @Label.AreSmallOld.exists_bondDeviation_realLabelData_averages_chainGluedField_le
+  have _ := @Label.IsSmallOld.exists_stageData_of_lastStageData
+  -- so the hypotheses on the two minimal problems of the glued field hold at a real pair whose
+  -- second configuration is a gauge field with small plaquettes
+  have _ := @Label.AreSmallOld.exists_forall_isGluedNear_of_isRealMinimiser
+  -- and the constraint field of the body at the glued field is at most a multiple of the distance,
+  -- on the bonds of `𝖻_X^{∼1}`, for the data `𝖵^{(0)}[𝐔]` of the body
+  have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le
+  -- the sharp form: the regularity constant has an exponentially small factor (eq:third-constraint,
+  -- eq:boundary-smallness)
+  have _ := @Label.AreSmallOld.exists_bodyThirdFieldRows_chainGluedField_le_exp
+  have _ := @Label.AreSmallOld.isGluedNear_one
+  have _ := @ArgumentNumbers.exists_chainFamilies_admitsSmallArguments
+  have _ := @PairFrame.ofPairGauge_one
+  have _ := @ArgumentNumbers.exists_supplies
+  have _ := @DomainSeq.IsRegularArgument.argumentQuadMix_one
+  have _ := @PairOn.pairConfig_frame
+  have _ := @DomainSeq.IsRegularArgument.ofCurrent
+  have _ := @DomainSeq.IsRegularArgument.trivial
+  -- the second field at a real pair, where the first configuration is a regular gauge field: it is
+  -- defined in the frame of this field with its current, which is a frame of the first pair
+  have _ := @Label.AreSmallOld.isCubeFieldDefined_bodySecond
+  have _ := @Label.AreSmallOld.exists_isRealFirstArgument_one
+  -- with it the number ω'_T at the real points of the set `𝔈_n(Y; θρ)`, for small couplings
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_isRealThirdField
+  -- the condition of the chain on the full configuration, from the Wilson part and at the new
+  -- background
+  have _ := @Label.AreSmallOld.IsWilsonTailAt.isRegularMinimiser_full
+  have _ := @Label.RChoice.ChainHyp.isRegularMinimiser_newBackground
+  -- for b_out: the decay of the three fields of the chain away from the treated components, and
+  -- its form for the sources of the chain (the proof of lem:kept-anchors(i))
+  have _ := @Label.AreSmallOld.unitDecaysFrom_firstField
+  have _ := @Label.AreSmallOld.unitDecaysFrom_secondField
+  have _ := @Label.AreSmallOld.unitDecaysFrom_thirdField
+  have _ := @LocalisedSetting.UnitDecaysFrom.exp_mul_le
+  -- the averages and the minimiser in the axial gauge at unitary data (def:average,
+  -- thm:background-field)
+  have _ := @Scales.IsAverageDefined.mem_unitaryGroup
+  have _ := @DomainSeq.IsComplexAxialMinimiserDefined.complexAxialMinimiser_mem
+  have _ := @_root_.CoreLean.GaugeGroup.mem_carrier_of_mem_sup_of_mem_unitaryGroup
+  -- the objects of the box at a pair are real at real averages, and F^d is holomorphic
+  -- (def:box-pair)
+  have _ := @CubeTestParams.IsBoxPairDefined.boxPairReference_mem_unitaryGroup
+  have _ := @CubeTestParams.IsBoxFieldDefined.analyticAt_boxPairTransform.{0}
+  have _ := @CubeTestParams.IsBoxFieldDefined.boxPairTransform_mem
+  -- the clauses h = h₀ = v of prop:second-configuration(iv)
+  have _ := @Label.secondTransform_of_mem
+  have _ := @Label.AreSmallOld.secondReference_of_mem
+  -- the numbers of the centres can be small (thm:minimiser, thm:background-field)
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_a₀v_le
+  have _ := @Label.AreSmallOld.IsFirstCentre.shrink
+  have _ := @FlowNumbers.shrink_radius_pos
+  -- a transformation with given values at points of a scale (lem:twist-interpolation)
+  have _ := @Scales.twistInterpolation_apply_self
+  have _ := @twistInterpolation_eq_zero
+  have _ := @twistInterpolation_mem_lieC
+  have _ := @twistInterpolation_mem_lie
+  have _ := @Scales.hasTwistBoundsOn_twistInterpolation
+  -- prop:chain-membership(i), for the backgroundIn clause of def:density(v). This uses
+  -- eventually_hasExplicitConditions_background at half radius and prop:membership-background.
+  -- The layer gauges and current and membership in the minimiser class are still inputs.
+  have _ := @Label.boundarySupport_mem_domainSites
+  have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background
+  -- the explicit conditions for the twisted pairs (lem:membership-twist)
+  have _ := @analyticAt_twistField.{0}
+  have _ := @IsLayerPairRep.twistField_spec
+  have _ := @IsLayerPairRep.pow_mul_norm_gaugeDefect_le
+  have _ := @IsLayerPairRep.twist
+  have _ := @IsLayerPairRep.twist_of_forall_mem
+  -- the transformation of a rotation at the anchors (prop:lumped-rotations(i))
+  have _ := @HasLayerGauges.exists_isSmallGaugeOn_pointBall
+  have _ := @_root_.CoreLean.GaugeGroup.exists_isExponentRadius
+  have _ := @Scales.expU_rotationTwist_apply_self
+  have _ := @Scales.rotationTwist_eq_zero
+  have _ := @Scales.expU_rotationTwist_mem
+  have _ := @analyticAt_invExponent_of_analyticAt.{0, 0}
+  have _ := @Scales.analyticAt_rotationTwist_of_analyticAt.{0}
+  have _ := @Scales.analyticAt_expU_rotationTwist_of_analyticAt.{0}
+  -- the transform of a pair by a rotation is a twisted pair (prop:lumped-rotations(ii))
+  have _ := @IsLayerPairRep.exists_isRotationSetting
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_baseCurrent
+  -- For a parent in the small set, lem:base-current(ii) supplies the base current.
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs
+  -- The logarithm gives the field of the move if that of the parent is small, as it is by
+  -- lem:factor-field(ii) for its radii.
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_norm_le
+  have _ := @IsRotationSetting.gauge_mem_scaledConstructionPairs_of_isValidForFactorField
+  -- The same real point along the rotations of prop:lumped-rotations(ii).
+  have _ := @IsRotationSetting.hasRealPoint
+  have _ := @IsRotationSetting.hasRealPoint_of_isValidForFactorField
+  have _ := @IsRotationSetting.isReal_gauge
+  -- Along a family of pairs and rotations, with the gauges at the anchors which the fixed gauge
+  -- field gives, the transforms form a family (prop:lumped-rotations(iv), first clause).
+  have _ := @HasLayerGauges.exists_isRotationSetting
+  have _ := @IsConstructionFamily.rotate.{0}
+  have _ := @IsConstructionFamily.rotate_of_isRoot.{0}
+  have _ := @IsConstructionFamily.rotate_movedFormOn.{0}
+  -- The bound of the field of the move of a pair, whose case `i = 0` is the hypothesis of the last
+  -- two (lem:factor-field(ii), eq:factor-field).
+  have _ := @StepNumbers.IsAdmissible.isFactorField_factorField.{0}
+  have _ := @IsConstructionPair.exists_isFormationFields
+  have _ := @IsConstructionPair.moveField_bound
+  have _ := @IsConstructionPair.spacing_zero_mul_norm_moveField_le
+  have _ := @StepNumbers.IsAdmissible.isValidForFactorField
+  have _ := @EvaluationRadii.IsConstant.isValidForFactorField
+  have _ := @IsConstructionFamily.rotate_of_isValidForFactorField.{0}
+  -- lem:base-current(iii) with the logarithm supplied by lem:factor-field(ii).
+  have _ := @EvaluationRadii.IsValidForFactorField.isValidForBaseCurrent
+  have _ := @PairOn.IsStep.mem_constructionPairs_of_isValidForFactorField
+  have _ := @PairOn.IsStep.scaled_iff_of_isValidForFactorField
+  have _ := @PairOn.IsStep.mem_scaledConstructionPairs_of_isValidForFactorField
+  -- The change of the background, for lem:second-pair-frame, lem:frame-admissible and
+  -- prop:third-pair(iv): the forms of a second entry, their numbers, and the norms of a form.
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.withConfig_symm
+  have _ := @unitNorm_expMul_le
+  have _ := @unitNorm_le_expMul
+  have _ := @sq_mul_abs_gradIncrement_expMul_sub_le
+  -- The numbers in the units of the sites and on the layers.
+  have _ := @SecondEntryForms.isOfUnitSizeOn_iff_forall_layerOf
+  -- The pair of the second configuration in its frame, lem:second-pair-frame: the function θ_♭, the
+  -- gauge field U' and the form 𝔞''.
+  have _ := @IsHoleCutoff.isSiteCutoff
+  have _ := @Label.AreSmallOld.exists_isSiteCutoff_chainNbhd
+  have _ := @Label.secondFrameGauge_eq_one
+  have _ := @Label.AreSmallOld.secondFrameField_eq
+  have _ := @Label.AreSmallOld.unitNorm_secondFrameForm_le_of_isCollarFlow
+  -- The lemma, (i)–(iii) with one constant.
+  have _ := @Label.AreSmallOld.exists_isSecondPairFrame
+  -- The source of the third field: lem:cut-source-size under its suppositions, and at the pair 𝒫₂
+  -- of def:chain-fields.  The proofs use the forms of 𝔧', their sizes and the bound of the lifts.
+  have _ := @Label.exists_decaysFrom_cutSource
+  have _ := @Label.exists_decaysFrom_cubeForce_smoothPairSource
+  -- The source term in any frame is that at the pair of the frame, with 𝔧'.
+  have _ := @PairFrame.IsBoundedOn.norm_mul_norm_inv_le
+  have _ := @Label.AreSmallOld.IsSourceFrame.cubeForce_pairSource_self
+  -- The terms of G̃ read a source through its current, prop:parameter-field(i), (viii).
+  have _ := @Label.exists_chainFamilies_readsCurrent
+  -- The five numbers of forms with a cut-off function, in the units of the sites.
+  have _ := @SecondEntryForms.IsOfUnitSizeOn.cutoff
+  -- The first part of 𝔧' near the surface.
+  have _ := @IsSurfaceMove.isFormOf_ofSurfaceMove
+  have _ := @IsSurfaceMove.isOfSizeOn
+  -- The parts of 𝔧' with the function θ, and their five numbers.
+  have _ := @Label.AreSmallOld.isFormOf_surfaceSource
+  have _ := @Label.AreSmallOld.isOfUnitSizeOn_surfaceSource
+  have _ := @Label.IsChainCut.surfaceSource_eq_zero
+  -- The averages and their transpose in the last part of 𝔧'.
+  have _ := @SequenceOperators.exists_retainedAverageLocalBounds
+  have _ := @SequenceOperators.norm_QseqStar_apply_le
+  have _ := @Label.exists_isOfUnitSizeOn_pairSource_zero
+  -- The forms of 𝔧' over the configuration of the pair, and their size.
+  have _ := @Label.AreSmallOld.secondEntry_cutSourceForms
+  have _ := @Label.exists_isOfUnitSizeOn_cutSourceForms
+  have _ := @Label.AreSmallOld.cutSourceForms_eq_zero
+  -- The suppositions (b), (c) of the lemma from lem:second-pair-frame.
+  have _ := @Label.AreSmallOld.isGField_surfaceField
+  have _ := @Label.AreSmallOld.IsSecondPairFrame.isCutSourceData
+  -- The plain chain (def:plain-chain): its three configurations at the new background are the
+  -- restrictions of `U_n`, which with `1` is a frame of each; its first configuration against c₃.
+  have _ := @Label.RChoice.ChainHyp.exists_isPlainChainOf_newBackground
+  have _ := @Label.AreSmallOld.IsPlainChainOf.isFrame
+  have _ := @Label.AreSmallOld.firstConfig_eq_plainFirst
+  -- The two moved minimisers of lem:chain-far, the estimate at a link and its relative product.
+  have _ := @RetainedVariational.RetainedSupportedInnerBackgroundAt.hasBackgroundDerivativeBounds
+  have _ := @RetainedVariational.HasBackgroundDerivativeBounds.holderNorm_sub_le
+  have _ := @DomainSeq.unitNorm_backgroundForm_sub_le
+  have _ := @DomainSeq.retainedComparisonMoment_le_of_supported
+  have _ := @DomainSeq.exists_norm_moveGauge_mul_inv_sub_one_le
+  have _ := @DomainSeq.gaugedMove_eq_gauge_linkDifferenceForm
+  have _ := @DomainSeq.unitNorm_linkDifferenceForm_add_le
+  have _ := @DomainSeq.analyticAt_linkDifferenceForm.{0}
+  have _ := @DomainSeq.linkDifferenceForm_mem_lie
+  -- The outer rows in the recursion of lem:chain-far.
+  have _ := @DomainSeq.exists_outerAverageChart
+  have _ := @DomainSeq.HasOuterAverageChart.norm_bondRows_sub_le
+  -- The recursion of lem:chain-far and the pointwise input from a moved minimiser.
+  have _ := @ChainFar.three_links
+  have _ := @ChainFar.holderNorm_sub_le_of_decay
+  have _ := @DomainSeq.exists_linkError_le
+  have _ := @ChainFar.isStep_zero
+  have _ := @ChainFar.Source.ofSeq
+  -- The two third configurations (eq:chain-far-configuration), including their dependence
+  -- on the logarithmic rows at a common base.
+  have _ := @Label.AreSmallOld.chainFarConfiguration
+  have _ := @DomainSeq.IsSupportBackgroundBase.exists_analyticAt_linkDifferenceForm
+  have _ := @DomainSeq.IsSupportBackgroundBase.linkDifferenceForm_real
+  -- The frame of the plain chain (eq:chain-far, eq:chain-far-bound).
+  have _ := @ChainFar.frame
+  have _ := @ChainFar.frame_bound
+  have _ := @ChainFar.cutoff_holder
+  have _ := @ChainFar.cutoff_zero
+  have _ := @ChainFar.unitHolder_le_of_decay
+  -- At a common inner chart of a localised link (eq:background-derivative).
+  have _ := @ChainFar.exists_linkError_of_inner
+  have _ := @ChainFar.last_link
+  have _ := @ChainFar.isStep_equal
+  have _ := @ChainFar.outerPatch_one
+  have _ := @DomainSeq.outerDataConst_pos
+  -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
+  -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
+  have _ := @DomainSeq.argumentConfig_gauge_right
+  have _ := @DomainSeq.argumentGauge_mem
+  have _ := @DomainSeq.analyticAt_argumentGauge.{0}
+  have _ := @DomainSeq.axialOnBlock_gauge_argumentGauge
+  have _ := @DomainSeq.argumentConfig_eq_of_axialOnBlock
+  have _ := @DomainSeq.argumentConfig_gauge
+  -- The estimate of r̂ in (i), (ii), its hypotheses at the data without sources, and the last step
+  -- of lem:component-rotation.
+  have _ := @DomainSeq.exists_anchorBound_argumentRotation
+  have _ := @DomainSeq.isFrameNearArgument_of_axialOnBlock
+  have _ := @adBound_list_prod_of_room
+  -- The transformation k₂ next to 𝒲₂, and the suppositions of the lemma at the trivial pair.
+  have _ := @Label.AreSmallOld.secondGauge_eq_secondFrameGauge
+  have _ := @Label.exists_isCutSourceData_isSourceFrame_one
+  -- The estimate ‖Q^{pl}𝓛⁰ - 1‖ ≤ Cr(t/R)² of the lift at one scale.
+  have _ := @RelativeAverage.exists_norm_faceMean_sub_le_of_isNearConstantOn
+  -- The second link at a real pair: 𝐇₂ is the function at the pair of its frame, and
+  -- lem:boundary-field-second holds for it.
+  have _ := @PairFrame.ofPairGauge_current
+  have _ := @DomainSeq.paramCubeField_mem_lieC
+  have _ := @LocalisedSetting.DecaysNearBoundary.unitNormOn_boundarySites_le
+  have _ := @Label.AreSmallOld.secondField_ofPairGauge_eq
+  have _ := @Label.AreSmallOld.exists_secondField_ofPair_decaysNearBoundary
+  -- The hypotheses of prop:second-configuration at a real pair, with ς = 2ς₃.
+  have _ := @Label.AreSmallOld.isRealSecondBase_one
+  have _ := @MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase
+  -- prop:first-configuration as printed, and the first configuration of the body as a function.
+  have _ := @MinimiserConstants.IsFreeDataConstants.exists_isFirstConfig
+  have _ := @MinimiserConstants.exists_isBodyFirstMap
+  -- lem:component-hypotheses(ii): the conditions on the arguments of a real pair, from its base.
+  have _ := @LocalisationWalkConstants.eventually_boundaryRoom_le
+  -- The bound of ω'_T (prop:lumped-real) uses the glued frame (lem:boundary-field-third)
+  -- and definedness of the third configuration from the centre estimates (lem:third-exists).
+  have _ := @MinimiserConstants.exists_hasWilsonBodyOuterBound_of_realBases
   trivial
 
 end CoreLean.WilsonLoop

@@ -70,6 +70,11 @@ public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainEntry
 public import CoreLean.WilsonLoop.Core.ChainExcess
+public import CoreLean.WilsonLoop.Core.ChainFarData
+public import CoreLean.WilsonLoop.Core.ChainFarLink
+public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
+public import CoreLean.WilsonLoop.Core.ChainFarCutoff
+public import CoreLean.WilsonLoop.Core.ChainFarLastLink
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
@@ -174,6 +179,7 @@ public import CoreLean.WilsonLoop.Core.FactorFieldProduct
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
+public import CoreLean.WilsonLoop.Core.GaugedDifference
 public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
@@ -218,6 +224,8 @@ public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.LinkChainExists
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
+public import CoreLean.WilsonLoop.Core.LinkDifference
+public import CoreLean.WilsonLoop.Core.LinkProduct
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
