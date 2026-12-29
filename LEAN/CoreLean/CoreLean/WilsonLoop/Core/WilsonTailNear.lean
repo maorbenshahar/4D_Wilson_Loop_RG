@@ -122,35 +122,51 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P.toOperationParams X) (hL : 28 ≤ C.L)
   (𝔫 : StageNumbers C G)
 
-/-- **Off `X` the data of the label are those of its centre** (Core, `def:label-data`(i), (iii)): on
-the bonds of the layers of `𝒮^X_0` which do not lie in `X` both are `1`.  So the data of the stage
-`0` may be read on the bonds in `X` only. -/
+/-- **Off `X ∩ W⁺` the data of the label are those of its centre** (Core, `def:label-data`(i),
+(iii)): on the bonds of the layers of `𝒮^X_0` which do not lie in `X` both are `1`, and on those in
+`X` which leave `W⁺` both are the field `F` of the old region.  So the data of the stage `0` may be
+read on the bonds in `X ∩ W⁺` only. -/
 theorem piecewise_pairLabelData_toLayer {Z : ℓ.RealCentre P.toOperationParams X 𝔫.cubeTest.hG}
     {Vn Vn' : Config N (C.cellNum n)} {V₀ V₀' : ComplexData N C.toScales}
     {B B' : ∀ i, Fin 4 × Site (C.cellNum i) → Matrix (Fin N) (Fin N) ℂ}
-    {F F' : ComplexData N C.toScales}
-    (hZ : Z.data.toComplex = hX.lastStageData hL 𝔫 Vn' V₀' B' F')
+    {F : ComplexData N C.toScales}
+    (hZ : Z.data.toComplex = hX.lastStageData hL 𝔫 Vn' V₀' B' F)
     (A : StageForms N C n P.toOperationParams) :
-    ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X))
+    ((ComplexData.piecewise (fun i hi ↦ C.bondsWithin i hi (ℓ.componentSupport X))
       (hX.pairLabelData hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn V₀ B F) A 0)
         (hX.realLabelData hL 𝔫 Z.data Z.coord 0).toComplex).toLayer (hX.stageLocalSeq hL 𝔫 0)) =
       (hX.pairLabelData hL 𝔫 Z (hX.lastStageData hL 𝔫 Vn V₀ B F) A 0).toLayer
         (hX.stageLocalSeq hL 𝔫 0) := by
   refine ComplexData.toLayer_eq_toLayer_iff.2 fun i hi b hb ↦ ?_
-  by_cases hbX : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X)
+  by_cases hbX : b ∈ C.bondsWithin i hi (ℓ.componentSupport X)
   · rw [ComplexData.piecewise_apply_of_mem hi hbX]
   have hbf : ∀ m' (hm' : P.oldOrder n + m' < n) (e : i = P.oldOrder n + m'),
       (b.1, b.2.cast (congrArg C.cellNum e)) ∉
         ℓ.stageFineBonds P.toOperationParams X (P.oldOrder n + m') hm' := fun m' hm' e h ↦ by
     subst e
-    exact hbX (hX.stageFineBonds_subset_bondsWithin _ hm' h)
+    have hW := (hX.hasCollar_stageSeq_supportPlus hL 0).bondCells_subset C.two_mul_L_le_mul_pow_eM
+      hi (Nat.le_add_right_of_le hX.isActive.one_le_oldOrder) le_rfl (Scales.mem_bondsMeeting.2
+        (((DomainSeq.mem_layerBonds _).1 hb).1.imp (DomainSeq.localisedSeq_Ω_subset _ ·)
+          (DomainSeq.localisedSeq_Ω_subset _ ·)))
+    exact hbX (Scales.mem_bondsWithin.2 (mem_bondsWithin_componentSupport.1
+      ⟨hX.stageFineBonds_subset_bondsWithin _ hm' h, Scales.mem_bondsWithin.2
+        ⟨hW (C.centre_mem_bondCells_left hi b), hW (C.centre_mem_bondCells_right hi b)⟩⟩))
   rw [ComplexData.piecewise_apply_of_notMem hi hbX,
     (hX.pairLabelData_apply_of_forall_notMem hL 𝔫 Z _ A (Nat.zero_le _) hi hb hbf).2]
   refine (congrArg Subtype.val (hX.realLabelData_apply_of_forall_notMem hL 𝔫 Z.data Z.coord 0
     hbf)).trans ((congrFun₂ (congrFun hZ i) b.1 b.2).trans ?_)
-  have h' : b ∉ hX.stageDataBonds hL 𝔫 P.depth i hi := fun h ↦ hbX (mem_inter.1 h).2
-  rw [lastStageData, lastStageData, ComplexData.piecewise_apply_of_notMem hi h',
-    ComplexData.piecewise_apply_of_notMem hi h']
+  rw [lastStageData, lastStageData]
+  by_cases h' : b ∈ hX.stageDataBonds hL 𝔫 P.depth i hi
+  · -- a bond in `X` which leaves `W⁺` has an end in `W_h^{∼1}`, where the data are `F`
+    have ho : b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) := by_contra fun ho ↦
+      hbX (Scales.mem_bondsWithin.2 (mem_bondsWithin_componentSupport.1
+        ⟨(mem_inter.1 h').2, hX.mem_bondsWithin_supportPlus_of_notMem_oldNbhd (mem_inter.1 h').2
+          ho⟩))
+    have hB : b ∉ hX.boxBonds hL i hi := fun h ↦ ((hX.mem_boxBonds hL).1 h).2.2 ho
+    rw [ComplexData.piecewise_apply_of_mem hi h', ComplexData.piecewise_apply_of_mem hi h',
+      ComplexData.piecewise_apply_of_notMem hi hB, ComplexData.piecewise_apply_of_notMem hi hB,
+      ComplexData.piecewise_apply_of_mem hi ho, ComplexData.piecewise_apply_of_mem hi ho]
+  · rw [ComplexData.piecewise_apply_of_notMem hi h', ComplexData.piecewise_apply_of_notMem hi h']
 
 end Label.IsSmallOld
 
@@ -183,16 +199,16 @@ structure IsWilsonPartNear {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (Kd : BackgroundFieldNumbers) (hr : G.IsLogRadius r) (hG : G.LieInput) (ε : ℝ)
     (U₀ : GField G C.size) (U : Config N C.size) (H₁ H₂ H₃ : Form1 N C.size) : Prop where
   /-- The configuration `c₁`. -/
-  body : (B).IsCentredMinimiserNear K Kd hr hG (Y₁ ∩ ℓ.chainNewSupport 𝒳)
-    (fun i hi ↦ (B).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ ℓ.chainNewSupport 𝒳)) ε
+  body : (B).IsCentredMinimiserNear K Kd hr hG (Y₁ ∩ ℓ.supportPlus)
+    (fun i hi ↦ (B).layerBonds i hi ∩ C.bondsWithin i hi (Y₁ ∩ ℓ.supportPlus)) ε
       (bodyCentre 𝒳 𝔫 X 𝒵 f).data (bodyCentre 𝒳 𝔫 X 𝒵 f) (h𝒳.bodyData hL 𝔫 R s X 𝒵 f U H₁ H₂ H₃)
   /-- The configuration `c₃^full`. -/
   full : (E).IsCentredMinimiserNear K Kd hr hG (Y₃ ∩ ℓ.chainNewSupport 𝒳)
     (fun i hi ↦ (E).layerBonds i hi ∩ C.bondsWithin i hi (Y₃ ∩ ℓ.chainNewSupport 𝒳)) ε
       (Data.averages 𝔫.cubeTest.hr U₀) 𝒵.full (C.complexAverages U)
   /-- The configuration `c^{(0)}_X[𝐔]`. -/
-  label : (D).IsCentredMinimiserNear K Kd hr hG W
-    (fun i hi ↦ (D).layerBonds i hi ∩ C.bondsWithin i hi W) ε
+  label : (D).IsCentredMinimiserNear K Kd hr hG (ℓ.componentSupport X)
+    (fun i hi ↦ (D).layerBonds i hi ∩ C.bondsWithin i hi (ℓ.componentSupport X)) ε
       ((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
         ((h𝒳 X hX).stageCentre hL 𝔫 (𝒵.label X) 0)
           ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X)
@@ -216,11 +232,12 @@ variable {h𝒳 hL 𝔫 R s hX 𝒵 f} {r : ℝ} {L : ℕ} {K : MinimiserConstan
   {U₀ : GField G C.size} {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}
 
 /-- **`c^{(0)}_X[𝐔]` is the minimiser about the centre of the stage `0` at the data
-`𝖵^{(0)}_X[𝐔]`**, for the label localised to `X` (Core, `def:label-data`(ii), `def:chain-pair`(ii)).
--/
+`𝖵^{(0)}_X[𝐔]`**, for the label localised to `X`, on `X ∩ W⁺` (Core, `def:label-data`(ii),
+`def:chain-pair`(ii)). -/
 theorem IsLabelCentreAt.labelConfig_eq_centredMinimiser {V : GField G (C.cellNum n)}
     (h : h𝒳.IsLabelCentreAt hL 𝔫 R hX 𝒵 f K Kd c₉ B₈ ε₀ V) :
-    h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f = (D).centredMinimiser 𝔫.cubeTest.hG W
+    h𝒳.labelConfig hL 𝔫 R s hX 𝒵 U f = (D).centredMinimiser 𝔫.cubeTest.hG
+      (ℓ.componentSupport X)
       ((h𝒳 X hX).stageCentre hL 𝔫 (𝒵.label X) 0)
         ((h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃).labelData X) := by
   have hdata := h.data_eq
@@ -228,7 +245,8 @@ theorem IsLabelCentreAt.labelConfig_eq_centredMinimiser {V : GField G (C.cellNum
   rw [h𝒳.labelConfig_eq_pairMinimiser hL 𝔫 R s hX 𝒵 U f (H₁ := H₁) (H₂ := H₂) (H₃ := H₃),
     ← (h𝒳 X hX).stageLocalSeq_zero hL 𝔫]
   simp only [pairArguments, dite_eq_left hX]
-  exact congrArg (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).complexAxialMinimiser 𝔫.cubeTest.hG W _ _ _ _)
+  exact congrArg (((h𝒳 X hX).stageLocalSeq hL 𝔫 0).complexAxialMinimiser 𝔫.cubeTest.hG
+    (ℓ.componentSupport X) _ _ _ _)
     ((h𝒳 X hX).piecewise_pairLabelData_toLayer hL 𝔫 hdata _).symm
 
 /-- **The configurations at a pair where they move from their centres are minimisers near regular
@@ -262,8 +280,8 @@ theorem HasWilsonPartMoves.isWilsonPartNear {eMc : ℕ} {t : ℝ}
       h𝔫.eMc_le_eM₂ (CubeGrid.isUnion_unionSites X), rfl⟩
   have hlab := h.label_defined.config 0 (h𝒳 X hX).oldOrder_lt.le
   have hcentre := h𝒵.label.isRegularCentre
-  have hlabel : ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG W K.a₀v
-      K.a₁v Kd (2 * P.aStar)
+  have hlabel : ((h𝒳 X hX).stageLocalSeq hL 𝔫 0).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
+      (ℓ.componentSupport X) K.a₀v K.a₁v Kd (2 * P.aStar)
         ((h𝒳 X hX).realLabelData hL 𝔫 (𝒵.label X).data (𝒵.label X).coord 0)
           ((h𝒳 X hX).stageCentre hL 𝔫 (𝒵.label X) 0) := by
     refine ⟨rfl, (hcentre.restrict_field 0 (h𝒳 X hX).oldOrder_lt.le).trans ?_, hcentre.radius_eq,
@@ -273,7 +291,7 @@ theorem HasWilsonPartMoves.isWilsonPartNear {eMc : ℕ} {t : ℝ}
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · refine DomainSeq.IsCentreAt.isCentredMinimiserNear (ε' := εs) (h𝔫.a₀v_eq ▸ h𝔫.a₁v_eq ▸ h𝒵.body)
       (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl ?_ hreg.body hεs (h𝔫.a₀v_eq ▸ h.body_defined)
-    exact ⟨_, h𝔟.exists_support_labelSeqOn_chainNewSupport h𝒳 hL
+    exact ⟨_, h𝔟.exists_support_labelSeqOn (ℓ := ℓ)
       (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi isUnion_bodyDomain)⟩
   · refine DomainSeq.IsCentreAt.isCentredMinimiserNear (ε' := ε₀) (h𝔫.a₀v_eq ▸ h𝔫.a₁v_eq ▸ h𝒵.full)
       (h𝔫.fits le_rfl (by norm_num) _) hMc le_rfl ?_ hreg.full hε₀ (h𝔫.a₀v_eq ▸ h.full_defined)
