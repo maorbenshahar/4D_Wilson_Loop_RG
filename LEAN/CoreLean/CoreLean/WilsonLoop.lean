@@ -1602,6 +1602,8 @@ public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.LinkFamily
+public import CoreLean.WilsonLoop.Core.LinkFamilyChain
+public import CoreLean.WilsonLoop.Core.LinkFamilyChainLink
 public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction

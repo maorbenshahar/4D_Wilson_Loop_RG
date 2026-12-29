@@ -898,6 +898,11 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.eventually_isFrameNumbers
   have _ := @LocalisedSetting.exists_isFrameBase
   have _ := @LocalisedSetting.IsFrameBase.norm_gauge_sub_one_le_of_unitNorm_le.{0}
+  -- the same for the links of the chain: the data of lem:chain-link, at the first and the second
+  -- link.
+  have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
+  have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
+  have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
   trivial
 
 end CoreLean.WilsonLoop

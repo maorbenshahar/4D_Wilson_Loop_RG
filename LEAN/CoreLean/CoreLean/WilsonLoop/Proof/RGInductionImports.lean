@@ -206,6 +206,7 @@ public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
 public import CoreLean.WilsonLoop.Core.LocalPartReal
+public import CoreLean.WilsonLoop.Core.LinkFamilyChain
 public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LocalPartSmall
 public import CoreLean.WilsonLoop.Core.LocalReference
