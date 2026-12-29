@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
@@ -532,6 +533,10 @@ theorem chainAttachments : True := by
   have _ := @ThirdPairData.isHolomorphicFamily_const.{0}
   have _ := @ThirdPairData.IsHolomorphicFamily.analyticOnNhd_config.{0}
   have _ := @ThirdPairData.IsHolomorphicFamily.gauge_mem_carrier.{0}
+  -- prop:third-pair-base, "The third configuration as a minimiser of the settings": the third pair
+  -- of an operation is a family of transforms of the minimiser of the setting of its label.
+  have _ := @Label.IsThirdPairOperation.exists_nearForm_mem_lieC
+  have _ := @Label.IsThirdPairFamily.exists_isMinimiserFamily.{0}
   trivial
 
 end CoreLean.WilsonLoop
