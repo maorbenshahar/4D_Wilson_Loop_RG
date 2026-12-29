@@ -148,8 +148,9 @@ def secondPair : PairOn N (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) :=
   .ofCurrent (C.spacing 0 : ℂ) 𝔟.hG _ (h𝒳.secondConfig 𝔟 hL Wp Y₂ Y₃ Z A)
 
 /-- **The pair `(c₁, 𝕁₁)` of the third configuration** of the chain (Core,
-`def:chain-entries`(iii)), with `𝕁₁ = J(c₁)` at the interior bonds of the domain of `c₁`. -/
-def thirdPair : PairOn N (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) :=
+`def:chain-entries`(iii)), with `𝕁₁ = J(c₁)` at the interior bonds of `Y₁`: `c₁` is formed on the
+support `Y₁ ∩ W⁺` and continued to `Y₁` by the data of layer zero. -/
+def thirdPair : PairOn N Y₁ :=
   .ofCurrent (C.spacing 0 : ℂ) 𝔟.hG _ (h𝒳.thirdConfig 𝔟 hL Wp Y₁ Y₂ Y₃ Z A)
 
 end Pairs
