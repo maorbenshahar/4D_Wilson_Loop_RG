@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CellTermSum
 public import CoreLean.WilsonLoop.Core.SecondFamilySum
 public import CoreLean.WilsonLoop.Proof.CellTermSmooth
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
+public import CoreLean.WilsonLoop.Proof.RegularCellCovariance
 
 /-!
 # The terms of the lower scales at the configurations of a chain — Core `prop:lower-scale-chain`
@@ -21,6 +22,8 @@ the chains read it.
 
 ## Main statements
 
+* `DensityCouplings.IsRegularUpTo.isCovariantFamily`: the covariance of the first families, from
+  `def:regular-terms`(iv) at the shared data.
 * `exists_lowerScale_sum_le`: the estimate for any numbers which bound the terms.
 * `exists_lowerScaleChain_le`: Core `eq:lower-scale-chain` for sets of arguments with
   `LowerScaleReading`.
@@ -312,6 +315,24 @@ end LowerScaleReading
 
 end TermAction
 
+/-- **The first families of the shared data are covariant** in the sense of `lem:cell-energy` (Core
+`def:regular-terms`(iv), a condition of `def:density`), for the numbers of the construction; see
+`RegularFamily.SumCovariant.isCovariantFamily`. -/
+theorem DensityCouplings.IsRegularUpTo.isCovariantFamily {N : ℕ} [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {C : CubeSystem} {ĝ : ℕ → ℝ}
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {βd Br : ℝ} {mc n j : ℕ}
+    {K : DensityConstructionConstants} {c : DensityConstants C G} {Pp : PairSpaceParams N C G}
+    {derivedOver relicFamilies} {D : DensityCouplings N C}
+    (hD : D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derivedOver relicFamilies) n)
+    (hCL : C.L = L) (hL : 28 ≤ L) (hP₀ : P₀.Good) (hβd : βd ≤ P₀.βb)
+    (hc : c.minimiser.IsMinimalOrbit c.hr c.hG)
+    (hcK : c.IsConstructionConstants K ĝ) (hPp : Pp.HasNumbers P₀ βd Br mc) (hj : j + 1 ≤ C.k)
+    (hjn : j + 1 ≤ n) : c.IsCovariantFamily hj (D.E (j + 1) hj) := by
+  subst hCL
+  exact (hD.regular_sum (j + 1) hj j.succ_pos hjn).isCovariantFamily hP₀ hPp.sameNumbers
+    (hPp.βd_eq.trans_le hβd) hL hc (hcK.ᾱ₀_eq ▸ K.terms.ᾱ₀_pos) (hcK.ᾱ₁_eq ▸ K.terms.ᾱ₁_pos)
+    (hD.regular (j + 1) hj j.succ_pos hjn)
+
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 open Classical in
@@ -338,7 +359,6 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
         Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ overPairs (derivedOver j hj) X) →
       ∀ {n : ℕ} (D : DensityCouplings N P.toCubeSystem),
         D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derivedOver relicFamilies) n →
-        (∀ j (hj : j + 1 ≤ P.k), j + 1 < n → c.IsCovariantFamily hj (D.E (j + 1) hj)) →
       ∀ {ℓr : ℝ}, 32 * (P.M : ℝ) * P.L ^ P.k ≤ ℓr → ℓr ≤ P.size →
         D.HasReferenceCoefficients c K.refCoeff ℓr n →
         (∀ j, 1 ≤ j → j < n → |D.βc j| ≤ Cβc * c.Ec j) →
@@ -385,7 +405,7 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
     (B₁ := (2 * PolymerGrid.D7 + 24 * (Cβ + |K.refCoeff|)) * K.terms.E₀ * ((L ^ eM : ℕ) : ℝ) ^ 4)
     (by positivity) (by positivity) hβ'.1
   refine ⟨Clow, hClow, ?_⟩
-  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD hcov
+  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD
     ℓr hr hrT hDβ hβc Pe T ℓ hs hφ Δ α hG 𝒜 ρ hρ t ht hMt hread
   have hM : P.M = L ^ eM := by rw [CubeSystem.M, hPL, hPM]
   have hEc (j : ℕ) (hj : j ≤ P.k) : c.Ec j = K.terms.Ec₀ * ĝ j ^ (K.terms.κ₀ - 4) := hcK.Ec_eq j hj
@@ -418,7 +438,8 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
     exact hread.cellTermBound_and_bddAbove hj₁ hjn hs (hφ _ hj hj₁ hjn.le) (Cβ := Cβ + |K.refCoeff|)
       (by linarith) hE₀.le (by positivity) (by positivity)
       hreg.norm_le (fun X ↦ PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le) hβ
-      (fun hi A hA hA' ↦ H P.toCubeSystem hPL hPM c hc Pp hPp hj D hE₀.le hreg (hcov m hj hjn)
+      (fun hi A hA hA' ↦ H P.toCubeSystem hPL hPM c hc Pp hPp hj D hE₀.le hreg
+        (hD.isCovariantFamily hPL (by omega) hP₀ hβd hc hcK hPp hj hjn.le)
         hr hrT hbeta t ht hMt ℓ T hs (hφ _ hj hj₁ hjn.le) Q hi α hG
         (DensitySpaces.core Pp ĝ derivedOver relicFamilies).derived A hA hA')
       hQ
