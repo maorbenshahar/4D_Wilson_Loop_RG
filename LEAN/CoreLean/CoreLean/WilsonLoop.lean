@@ -2283,6 +2283,7 @@ public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintNearOne
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.ProblemLatticeSymm
+public import CoreLean.WilsonLoop.Core.ProductDefectPsi
 public import CoreLean.WilsonLoop.Core.ProductForm
 public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
