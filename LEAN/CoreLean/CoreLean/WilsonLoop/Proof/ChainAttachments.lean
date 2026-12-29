@@ -488,6 +488,14 @@ theorem chainAttachments : True := by
   -- One triple on X gives (E4), with the first site determining the layer of each pair.
   have _ := @ChainEstimates.membership_chain
   have _ := @IsLayerPairRep.chain_explicitConditions
+  -- lem:stage-frame (a), (b). The domains are nested, but the common hole prevents
+  -- the comparison of the enlarged domain with the preceding support in lem:frame-base.
+  have _ := @Label.AreSmallOld.stageFrameSetting_Ω_mono
+  have _ := @Label.AreSmallOld.stageFrameSetting_Ω_subset_secondSetting
+  have _ := @Label.AreSmallOld.stageFrameSetting_sdiff_subset
+  have _ := @Label.AreSmallOld.isFiner_stageLocalisation
+  have _ := @Label.AreSmallOld.not_isFrameSetting_stageFrameSetting
+  have _ := @Label.AreSmallOld.not_isFrameSetting_secondSetting
   trivial
 
 end CoreLean.WilsonLoop
