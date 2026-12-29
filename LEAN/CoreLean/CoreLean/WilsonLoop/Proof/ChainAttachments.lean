@@ -1352,6 +1352,9 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the real centre at the vanishing boundary fields.
   have _ := @Label.AreSmallOld.exists_third_centre_numbers
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_centre_of_stages.{0}
+  -- Core prop:first-configuration at both bases of prop:membership-moves.
+  have _ := @StageNumbers.HasFirstBoxesAtPairs.isFirstBoxes
+  have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms_with_boxes
   trivial
 
 end CoreLean.WilsonLoop

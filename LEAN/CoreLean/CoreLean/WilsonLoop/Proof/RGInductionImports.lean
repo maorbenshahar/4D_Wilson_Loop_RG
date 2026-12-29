@@ -673,6 +673,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsApply
 public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
+public import CoreLean.WilsonLoop.Proof.ThirdConfigBoxes
 public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
 public import CoreLean.WilsonLoop.Core.StageFrameTests
 public import CoreLean.WilsonLoop.Core.StageFrameTestsEnds
