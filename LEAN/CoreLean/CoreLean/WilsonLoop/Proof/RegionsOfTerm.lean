@@ -46,6 +46,8 @@ For a separated label (`Label.Separated`) of the order `n`:
   `Λ_jᶜ` (`collarCubes`) of the marks `eq:marks` and of the set `𝒩_j` of `sec:new-region`.
 * **The range** enters as a number `𝗊 ≤ ⌊R_j/8⌋ + 1` (`cubeRange`); `stepRange_le_cubeRange` gives
   this for `𝗊_j = ⌈(r_m + R_K + 1)/M⌉` (`stepRange`).
+* **The size of `L R_{m+1}`.**  (iii) takes `10 ≤ L R_{m+1}`, which [WL] uses in its proof, as a
+  hypothesis; `28 ≤ L`, which a run carries, implies it (`CubeSystem.lt_L_mul_R_of_le_L`).
 
 ## References
 
@@ -67,14 +69,32 @@ open Blocks CubeGrid
 ([WL] `lem:regions`(iii)). -/
 def collarWidth (q : ℕ) : ℕ := max 6 (2 * q)
 
+/-- The collar has at least the `2𝗊` layers of the marks ([WL] `eq:marks`): `2𝗊 ≤ 𝗇`. -/
 theorem two_mul_le_collarWidth (q : ℕ) : 2 * q ≤ collarWidth q := le_max_right _ _
 
 /-- `4 (𝗇 + 1) ≤ R + 28` for a range `𝗊 ≤ ⌊R/8⌋ + 1` ([WL], the proof of `lem:regions`(iii):
 `𝗇_j + 1 ≤ R_j/4 + 7`). -/
 theorem four_mul_collarWidth_succ_le {q R : ℕ} (hq : q ≤ cubeRange R) :
     4 * (collarWidth q + 1) ≤ R + 28 := by
-  unfold collarWidth cubeRange at *
+  unfold cubeRange at hq
+  unfold collarWidth
   omega
+
+namespace CubeGrid
+
+/-- **The reach of the cubes which meet a neighbourhood**: the cubes of side `s` which meet the
+`r`-neighbourhood of a set `Z` lie within the distance `r + (s - 1)` of `Z`.  Its home is next to
+`CubeGrid.meeting` (`Core/SiteNeighbourhood.lean`); it is here to spare the dependents of that
+file a rebuild. -/
+theorem unionSites_meeting_siteNbhd_subset {n : ℕ} [NeZero n] (g : CubeGrid n)
+    (Z : Finset (Site n)) (r : ℕ) :
+    g.unionSites (g.meeting (siteNbhd Z r)) ⊆ siteNbhd Z (r + (g.side - 1)) := fun x hx ↦ by
+  obtain ⟨y, hy, hyx⟩ := mem_meeting_iff_exists_cubeOf_eq.1 (mem_unionSites.1 hx)
+  obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hy
+  have hxy := dinf_le_side_sub_one hyx.symm
+  exact mem_siteNbhd.2 ⟨z, hz, (dinf_triangle x y z).trans (by omega)⟩
+
+end CubeGrid
 
 namespace CubeSystem
 
@@ -131,7 +151,9 @@ theorem Separated.mem_compl_Ω_succ_of_dinf_le (h : ℓ.Separated) (hj : j < n) 
 variable (ℓ) in
 /-- **The collar `Coll_j`** ([WL] `lem:regions`(iii)) of the step to `j` with the range `𝗊`: the
 cubes of `π_j` whose distance from `Λ_jᶜ` is at most `𝗇 M` in the units of the scale `j`, with
-`𝗇 = max{6, 2𝗊}`, the cubes of `Λ_jᶜ` included. -/
+`𝗇 = max{6, 2𝗊}`, the cubes of `Λ_jᶜ` included.  The collar of the marks, `collarCubes`,
+has the radius `w · side`; the `+ 1` here is that of the distance of closed cubes
+(`collarCubes_subset_collar`). -/
 def collar (j : ℕ) (hj : j ≤ n) (q : ℕ) : Finset (C.pi j (hj.trans ℓ.ord_le)).Idx :=
   (C.pi j (hj.trans ℓ.ord_le)).meeting
     (siteNbhd (ℓ.Z j) (collarWidth q * (C.pi j (hj.trans ℓ.ord_le)).side + 1))
@@ -156,12 +178,9 @@ theorem compl_Λ_subset_collar (hj : j ≤ n) :
 of the scale `j` ([WL], the proof of `lem:regions`(iii)). -/
 theorem collar_subset_siteNbhd (hj : j ≤ n) :
     (C.pi j (hj.trans ℓ.ord_le)).unionSites (ℓ.collar j hj q) ⊆
-      siteNbhd (ℓ.Z j) ((collarWidth q + 1) * (C.M * C.L ^ j)) := fun x hx ↦ by
-  obtain ⟨y, hy, z, hz, hyz⟩ := mem_collar.1 (mem_unionSites.1 hx)
-  have hxy := dinf_le_side_sub_one_of_mem_sites (mem_sites_cubeOf x) hy
+      siteNbhd (ℓ.Z j) ((collarWidth q + 1) * (C.M * C.L ^ j)) := by
+  refine (unionSites_meeting_siteNbhd_subset _ _ _).trans (siteNbhd_mono Subset.rfl ?_)
   have hpos := (C.pi j (hj.trans ℓ.ord_le)).side_pos
-  have htri := dinf_triangle x y z
-  refine mem_siteNbhd.2 ⟨z, hz, ?_⟩
   rw [← C.pi_side (hj.trans ℓ.ord_le), add_one_mul]
   omega
 
