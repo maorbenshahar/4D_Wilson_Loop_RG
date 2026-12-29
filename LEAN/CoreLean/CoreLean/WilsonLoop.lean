@@ -727,6 +727,7 @@ public import CoreLean.WilsonLoop.Core.ConstructionClassTwist
 public import CoreLean.WilsonLoop.Core.ConstructionFamilies
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipFrames
 public import CoreLean.WilsonLoop.Core.ConstructionMembershipLinks
+public import CoreLean.WilsonLoop.Core.ConstructionMembershipThird
 public import CoreLean.WilsonLoop.Core.ConstructionPairField
 public import CoreLean.WilsonLoop.Core.ConstructionPairKinds
 public import CoreLean.WilsonLoop.Core.ConstructionPairRestrict
