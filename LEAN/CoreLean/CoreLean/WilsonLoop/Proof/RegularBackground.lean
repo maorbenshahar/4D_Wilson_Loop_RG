@@ -54,11 +54,11 @@ theorem Label.LayerPlaquettesLE.plaqDev_le_of_base_layer {C : CubeSystem} {n : �
     (plaqDev U (x, μ, ν) : ℝ) ≤ (C.L : ℝ) ^ 2 * (B * ε i) * (C.spacing 0 / C.spacing i) ^ 2 := by
   have he := ℓ.toDomainSeq.cubeOf_mem_layer_iff.1 hx
   have hin := he.le.trans (ℓ.sc_le x)
-  have hw := ℓ.Ω_one_subset_support (hi₁.trans hin) (ℓ.le_sc_iff.1 (hi₁.trans he.le))
+  have hw := ℓ.le_sc_iff.1 (hi₁.trans he.le)
   have hs : plaqCorners x μ ν ⊆ ℓ.supportPlus := fun _ hz ↦
     ℓ.mem_supportPlus_of_dinf_le hw
       ((dinf_le_one_of_mem_plaqCorners hne hz (mem_plaqCorners_self ..)).trans
-        (Nat.mul_pos (pow_pos C.L_pos _) C.L_pos))
+        (Nat.mul_pos two_pos (Nat.mul_pos (pow_pos C.L_pos _) C.L_pos)))
   obtain ⟨z, hz, hmin⟩ := exists_min_image (plaqCorners x μ ν) ℓ.toDomainSeq.toDomSeq.sc
     ⟨x, mem_plaqCorners_self ..⟩
   have hzi := (hmin x (mem_plaqCorners_self ..)).trans he.ge

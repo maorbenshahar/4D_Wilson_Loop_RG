@@ -60,7 +60,7 @@ theorem ConstructionNumbers.mem_minimisers_of_layerPlaquettesLE {C : CubeSystem}
       siteNbhd Y (C.M * C.L) ⊆ ℓ.supportPlus := by
     intro x hx
     obtain ⟨_, hz, hd⟩ := mem_siteNbhd.1 hx
-    exact ℓ.mem_supportPlus_of_dinf_le (hy hz) hd
+    exact ℓ.mem_supportPlus_of_mem_support (hy hz) hd
   obtain ⟨W, hW⟩ := A.compatible.exists_support_toDomainSeq_eq_supportPlus ℓ
   let d : MinimiserRoot A 27 := ⟨C.eM, C.eM_le_mT, ℓ.toDomainSeq, W, F, ε, ε, α, 0, 0⟩
   have hd : d.IsAdmissible ℓ j X := by
