@@ -244,7 +244,7 @@ theorem isTermDefinedAt_cell_of_mem_pairSpace {α₀ α₁ : ℝ} {q : (C.pi j h
   intro z hz _ X hX
   have hΛ := (mem_filter.1 (mem_filter.1 hX).1).2.2
   exact PairOn.restrict_mem_pairSpace h
-    (subset_inter (Label.unionSites_subset_cellCube (mem_pointsIn.1 hz) hX) hΛ) hj
+    (subset_inter (Label.unionSites_subset_lowerCellCube (mem_pointsIn.1 hz) hX) hΛ) hj
 
 /-- The inputs of "The smoothness of the pairs" in Core `prop:lower-scale-chain`.
 Membership on the sets of the terms comes from `cor:left-behind-pairs`.
@@ -264,8 +264,8 @@ structure LowerScalePairs (T : TermAction N C P) (ℓ : Label C n) (hG : G.LieIn
   cell : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n →
     ∀ q ∈ (C.pi j hj).inner ((C.pi n ℓ.ord_le).sites Δ), ∀ A ∈ 𝒜 (.cell j hj q),
       if j + 2 ≤ ℓ.cellLayer hj q then
-        Nonempty (A.BaseRead (C := C) hG (ℓ.cellCube hj q) j (ℓ.cellLayer hj q) Pp.βd t β')
-      else A.pairOn _ ∈ layerPairSpace Pp ℓ.Ω j (ℓ.cellCube hj q) R.ρ₀ R.ρ₁
+        Nonempty (A.BaseRead (C := C) hG (ℓ.lowerCellCube hj q) j (ℓ.cellLayer hj q) Pp.βd t β')
+      else A.pairOn _ ∈ layerPairSpace Pp ℓ.Ω j (ℓ.lowerCellCube hj q) R.ρ₀ R.ρ₁
   /-- On the set of a second-family term the reads belong to 𝔈ⱼ(X; θρ). -/
   second : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n →
     ∀ z ∈ (C.cells j hj).pointsIn ((C.pi n ℓ.ord_le).sites Δ),
@@ -347,7 +347,7 @@ theorem lowerScaleReading [CompactSpace G.carrier] (hsimple : G.IsSimple)
     have h := H.cell j hj hj₁ hjn q hq A hA
     rw [ite_eq_right hi.not_ge] at h
     exact hasSmallPlaquettesAt_of_mem_layerPairSpace (hφ j hj hj₁ hjn.le)
-      (fun _ hx μ ν _ ↦ Label.plaqCorners_subset_cellCube (mem_pointsIn.1 hz) hx μ ν)
+      (fun _ hx μ ν _ ↦ Label.plaqCorners_subset_lowerCellCube (mem_pointsIn.1 hz) hx μ ν)
       h (hhalf j hj₁ hjn)
   · intro j hj hj₁ hjn z hz hzΛ X hX A hA
     obtain ⟨hdX, -, hΛ⟩ := mem_filter.1 hX

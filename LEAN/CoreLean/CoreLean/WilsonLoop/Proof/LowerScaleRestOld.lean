@@ -192,7 +192,7 @@ theorem charged_old {Y : Finset (C.pi n t.label.ord_le).Idx} {k : TermIndex C}
       simp only [Scales.pointCube, he, cubeOf_centre, ite_true, mem_singleton]
     · simp only [he]
       exact old_centre (j := j.val + 1) (unionSites_bodyCubes.subset
-        (unionSites_mono hd (cellCube_subset_unionSites_cellDomain (self_mem_siteBox _ _))))
+        (unionSites_mono hd (lowerCellCube_subset_unionSites_cellDomain (self_mem_siteBox _ _))))
         ha (fun hh hz ↦ hne (cell_above_old_zero hs hφ hjn hh hz))
   · obtain ⟨-, hz, hΛ⟩ := mem_filter.1 (mem_filter.1 hx).1
     refine .inr (chargedAt_of_base (z := z) hjn (mem_union_left _ (mem_image.2 ⟨X, hx, rfl⟩))
@@ -395,7 +395,7 @@ theorem charged_pair {T' : TermAction N C Pe} {ℓ₀ : Label C n}
     cases k with
     | relic => exact (Nat.lt_irrefl 0 hp).elim
     | cell j hj q =>
-      have hy := unionSites_mono hd (cellCube_subset_unionSites_cellDomain
+      have hy := unionSites_mono hd (lowerCellCube_subset_unionSites_cellDomain
         (ℓ := ℓ₀) (hj := hj) (Q := q) (self_mem_siteBox _ _))
       have hjn : j < n := hn
       have hu := (isUnion_sites ((C.pi n ℓ.ord_le).cubeOf ((C.pi _ hj).centre q))).of_dvd

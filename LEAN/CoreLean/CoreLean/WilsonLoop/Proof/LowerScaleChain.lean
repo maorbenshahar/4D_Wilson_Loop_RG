@@ -155,7 +155,7 @@ structure LowerScaleReading (T : TermAction N C P) (D : DensityCouplings N C) (�
   cell_smooth : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n →
     ∀ Q ∈ (C.pi j hj).inner ((C.pi n ℓ.ord_le).sites Δ), j + 2 ≤ ℓ.cellLayer hj Q →
       ∀ A ∈ 𝒜 (.cell j hj Q), IsSmoothPair G j βd ((C.L : ℝ) ^ (ℓ.cellLayer hj Q - j))⁻¹ t β'
-        (A.pairOn (ℓ.cellCube hj Q))
+        (A.pairOn (ℓ.lowerCellCube hj Q))
   /-- The condition (E1) at the other cells. -/
   cell_plaq : ∀ j (hj : j ≤ C.k), 1 ≤ j → j < n →
     ∀ Q ∈ (C.pi j hj).inner ((C.pi n ℓ.ord_le).sites Δ), ℓ.cellLayer hj Q < j + 2 →
@@ -207,7 +207,7 @@ theorem cellTermBound_and_bddAbove [NeZero N]
     (h₁ : ∀ X, PairOn.trivial ∈ 𝔘 j hj X) (hβ : |D.β j| ≤ Cβ * E₀) {Q : (C.pi j hj).Idx}
     (hdeep : j + 2 ≤ ℓ.cellLayer hj Q → ∀ A, T.IsTermDefinedAt ℓ 𝔘 𝔓 (.cell j hj Q) A →
       IsSmoothPair G j βd ((C.L : ℝ) ^ (ℓ.cellLayer hj Q - j))⁻¹ t β'
-        (A.pairOn (ℓ.cellCube hj Q)) →
+        (A.pairOn (ℓ.lowerCellCube hj Q)) →
       ‖T.termAt D ℓ a hG (.cell j hj Q) A‖ ≤
         CD * ((C.L : ℝ) ^ (ℓ.cellLayer hj Q - j))⁻¹ ^ (4 + β'))
     (hQ : Q ∈ (C.pi j hj).inner ((C.pi n ℓ.ord_le).sites Δ)) :

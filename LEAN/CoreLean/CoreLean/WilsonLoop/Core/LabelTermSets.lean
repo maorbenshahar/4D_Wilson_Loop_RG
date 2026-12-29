@@ -120,7 +120,7 @@ def _root_.CoreLean.WilsonLoop.CubeSystem.couplingDomain (C : CubeSystem) {j : �
 the coupling, the cube `Q_*(□)` for a cell term, the set `X^{∼w}` for an `𝐑`-term of the width `w`,
 and the support for a boundary term or a relic term". -/
 def termSites : TermIndex C → Finset (Site C.size)
-  | .cell _ hj Q => ℓ.cellCube hj Q
+  | .cell _ hj Q => ℓ.lowerCellCube hj Q
   | .regular j hj _ X => (C.pi j hj).unionSites X
   | .second j hj _ X => (C.pi j hj).unionSites X
   | .coupling j hj z => (C.pi j hj).unionSites (C.couplingDomain hj z)
@@ -234,9 +234,9 @@ theorem termAt_congr {i : TermIndex C} {A A' : TermArgument N C.size P}
     have hz' := CubeGrid.mem_pointsIn.1 hz
     refine congrArg₂ (· - ·) (if_congr Iff.rfl (sum_congr rfl fun X hX ↦ ?_) rfl)
       (congrArg _ (weightedAction_congr_of_bondsIn (hU h) fun x hx μ ν _ ↦
-        Label.plaqCorners_subset_cellCube hz' (right_ne_zero_of_mul hx) μ ν))
-    exact congrArg (fun q ↦ D.E j hj X (q.restrict (Label.unionSites_subset_cellCube hz' hX)) z -
-      D.E j hj X (PairOn.ofCurrent a hG _ 1) z) h
+        Label.plaqCorners_subset_lowerCellCube hz' (right_ne_zero_of_mul hx) μ ν))
+    exact congrArg (fun q ↦ D.E j hj X (q.restrict (Label.unionSites_subset_lowerCellCube hz' hX)) z
+      - D.E j hj X (PairOn.ofCurrent a hG _ 1) z) h
   | regular j hj z X => exact congrArg (fun q ↦ D.E j hj X q z - _) h
   | second j hj z X => exact congrArg (fun q ↦ D.Ec j hj X q z - _) h
   | coupling j hj z =>

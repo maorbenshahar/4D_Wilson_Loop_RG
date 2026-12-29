@@ -103,13 +103,13 @@ theorem isHolomorphicTermOn_cell {b : (C.pi j hj).Idx}
     have hz' := CubeGrid.mem_pointsIn.1 hz
     refine HolomorphicAlongFamilies.sub ?_ ((holomorphicAlongFamilies_const _).mul
       ((holomorphicAlong_weightedAction (i := .cell j hj b) fun _ hx μ ν _ ↦
-        Label.plaqCorners_subset_cellCube hz' (right_ne_zero_of_mul hx) μ ν).mono
+        Label.plaqCorners_subset_lowerCellCube hz' (right_ne_zero_of_mul hx) μ ν).mono
           fun _ hA ↦ hA.1.2))
     by_cases hzΛ : (C.cells j hj).centre z ∈ ℓ.innerΛ j hj
     · simp only [ite_eq_left hzΛ]
       refine .sum _ fun X hX ↦ .sub ?_ (holomorphicAlongFamilies_const _)
       obtain ⟨hconn, hzX, -, -⟩ := Label.mem_nearDomains.1 hX
-      have hsub := Label.unionSites_subset_cellCube hz' hX
+      have hsub := Label.unionSites_subset_lowerCellCube hz' hX
       exact (holomorphicAlong_pairOn (i := .cell j hj b) hsub
         (h X (Cubes.mem_domains.2 hconn) z (CubeGrid.mem_pointsIn.2 hzX))
           fun _ _ ↦ Set.mem_univ _).mono fun A hA ↦

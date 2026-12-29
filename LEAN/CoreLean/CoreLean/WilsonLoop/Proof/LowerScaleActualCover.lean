@@ -59,7 +59,7 @@ theorem far_or_remainder_of_notMem_lowerCubeTerms (hi : I ⊆ T.terms ℓ)
   · exfalso
     apply hout
     have hc := unionSites_mono hs
-      (Label.cellCube_subset_unionSites_cellDomain (self_mem_siteBox _ _))
+      (Label.lowerCellCube_subset_unionSites_cellDomain (self_mem_siteBox _ _))
     refine mem_biUnion.2 ⟨_, mem_unionSites.1 hc, mem_biUnion.2 ⟨l, hl,
       mem_union_left _ (mem_image.2 ⟨q, mem_inner.2 ?_, rfl⟩)⟩⟩
     exact ((isUnion_sites _).of_dvd (C.pi_side_dvd_pi_of_le hjn.le ℓ.ord_le)).centre_mem_iff

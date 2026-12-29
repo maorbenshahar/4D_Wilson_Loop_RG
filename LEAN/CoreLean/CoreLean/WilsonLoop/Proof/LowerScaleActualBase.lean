@@ -99,7 +99,7 @@ omit [NeZero N] in
 The spacing aᵢ is used even when the gauge is taken at i+1. -/
 theorem Label.HasCurrentGauge.norm_current_le (h : ℓ.HasCurrentGauge hj b hG W s β')
     (hji : j ≤ ℓ.cellLayer hj b) (hs : 0 ≤ s)
-    (e : Fin 4 × Site C.size) (he : e ∈ innerBondsIn (ℓ.cellCube hj b)) :
+    (e : Fin 4 × Site C.size) (he : e ∈ innerBondsIn (ℓ.lowerCellCube hj b)) :
     ‖current (C.spacing 0) hG W e.1 e.2‖ ≤ s / C.spacing (ℓ.cellLayer hj b) ^ 3 := by
   obtain ⟨i, hi, u, _, -, -, -, -, -, hJ⟩ := h
   have hi' : ℓ.cellLayer hj b ≤ i := by
@@ -199,7 +199,7 @@ theorem Label.cellReach_mul_side_le (hi : j + 2 ≤ ℓ.cellLayer hj b) :
 
 /-- The reference-length hypothesis in Core `prop:lower-scale-chain` gives
 the short-path condition of `lem:base-smooth` on every deep cell. -/
-theorem Label.cellCube_small (hi : j + 2 ≤ ℓ.cellLayer hj b)
+theorem Label.lowerCellCube_small (hi : j + 2 ≤ ℓ.cellLayer hj b)
     (hT : 32 * C.M * C.L ^ C.k ≤ C.size) :
     4 * ((ℓ.cellReach hj b + 2) * (C.pi j hj).side) < C.size := by
   have hle : ℓ.cellLayer hj b - 1 ≤ C.k :=
@@ -214,13 +214,13 @@ theorem Label.cellCube_small (hi : j + 2 ≤ ℓ.cellLayer hj b)
 The root label may be larger than the cell label at the preceding layer.
 The centre has layer i, but Q_* is only guaranteed to lie in Ω_{i−1}, hence L². -/
 theorem IsConstructionPair.hs_plaq_base_cell_le
-    {V : SupportField G (ℓ.cellCube hj b)} {r : ℝ}
-    (h : IsConstructionPair P D R 𝓚 o κ Ω m (ℓ.cellCube hj b) (A.pairOn _) V B)
+    {V : SupportField G (ℓ.lowerCellCube hj b)} {r : ℝ}
+    (h : IsConstructionPair P D R 𝓚 o κ Ω m (ℓ.lowerCellCube hj b) (A.pairOn _) V B)
     (hk : κ.IsRoot) (hi : j + 2 ≤ ℓ.cellLayer hj b) (hm : ℓ.cellLayer hj b - 1 ≤ m)
     (hΩ : ℓ.Ω (ℓ.cellLayer hj b - 1) ⊆ Ω (ℓ.cellLayer hj b - 1))
     (hr : ∀ l, ℓ.cellLayer hj b - 1 ≤ l → l ≤ m → R.ρ₀ l ≤ r)
-    {x : Site C.size} {μ ν : Fin 4} (hne : μ ≠ ν) (hp : plaqCorners x μ ν ⊆ ℓ.cellCube hj b) :
-    hs ((plaq ((A.pairOn (ℓ.cellCube hj b)).base (C.spacing 0) B) μ ν x).val - 1) ≤
+    {x : Site C.size} {μ ν : Fin 4} (hne : μ ≠ ν) (hp : plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj b) :
+    hs ((plaq ((A.pairOn (ℓ.lowerCellCube hj b)).base (C.spacing 0) B) μ ν x).val - 1) ≤
       (r * (C.L : ℝ) ^ 2) * (C.spacing 0 / C.spacing (ℓ.cellLayer hj b)) ^ 2 := by
   have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
   have he : ℓ.cellLayer hj b - 1 + 1 = ℓ.cellLayer hj b := by omega
@@ -240,18 +240,18 @@ theorem IsConstructionPair.hs_plaq_base_cell_le
 `def:evaluation-pairs`, on the whole reading set of the cell. The only analytic
 input beyond root membership and reality is the gauge of the cell. -/
 theorem IsConstructionPair.baseRead_of_currentGauge [CompactSpace G.carrier]
-    [ConnectedSpace G.carrier] {V : SupportField G (ℓ.cellCube hj b)}
-    (h : IsConstructionPair P D R 𝓚 o κ Ω m (ℓ.cellCube hj b) (A.pairOn _) V B)
-    (hc : 𝓚.HasRootCurrents P) (hk : κ.IsRoot) (hr : (A.pairOn (ℓ.cellCube hj b)).IsReal G)
+    [ConnectedSpace G.carrier] {V : SupportField G (ℓ.lowerCellCube hj b)}
+    (h : IsConstructionPair P D R 𝓚 o κ Ω m (ℓ.lowerCellCube hj b) (A.pairOn _) V B)
+    (hc : 𝓚.HasRootCurrents P) (hk : κ.IsRoot) (hr : (A.pairOn (ℓ.lowerCellCube hj b)).IsReal G)
     (hi : j + 2 ≤ ℓ.cellLayer hj b) (hT : 32 * C.M * C.L ^ C.k ≤ C.size)
     (hs : s ∈ Set.Ioc (0 : ℝ) (1 / 32))
     (ht : (base_smooth P.setting.hG).choose * (s + s + s) ≤ t)
     (hβ : β' ∈ Set.Ioc 0 P.βd)
-    (hg : ℓ.HasCurrentGauge hj b P.setting.hG (A.pairOn (ℓ.cellCube hj b)).toConfig s β') :
-    Nonempty (A.BaseRead (C := C) P.setting.hG (ℓ.cellCube hj b) j
+    (hg : ℓ.HasCurrentGauge hj b P.setting.hG (A.pairOn (ℓ.lowerCellCube hj b)).toConfig s β') :
+    Nonempty (A.BaseRead (C := C) P.setting.hG (ℓ.lowerCellCube hj b) j
       (ℓ.cellLayer hj b) P.βd t β') := by
   have hji : j ≤ ℓ.cellLayer hj b := by omega
-  have hbox := Label.cellCube_small hi hT
+  have hbox := Label.lowerCellCube_small hi hT
   have he := h.eqOnInterior_basePair_of_isRoot hc hk
   rw [h.moveField_eq_zero hk] at he
   refine TermArgument.baseRead_of_current hr he

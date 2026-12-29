@@ -40,11 +40,12 @@ theorem TermAction.termAt_cell_eq_nearCellSum {C : CubeSystem} {P : Type*} {n j 
     (hs : ℓ.Separated) (hj₁ : 1 ≤ j) (hφ : ∀ x ∈ ℓ.innerΛ j hj, T.cutoff j x = 1)
     (hQ : j + 2 ≤ ℓ.cellLayer hj Q) (u : Site C.size → G.carrier)
     (he : ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites Q), ∀ X ∈ ℓ.nearDomains hj Q z,
-      ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj Q,
-        D.E j hj X (((A.pairOn (ℓ.cellCube hj Q)).gauge fun x ↦ u x).interiorPart.restrict hX) z =
+      ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj Q,
+        D.E j hj X
+            (((A.pairOn (ℓ.lowerCellCube hj Q)).gauge fun x ↦ u x).interiorPart.restrict hX) z =
           D.E j hj X (A.pairOn _) z) :
     T.termAt D ℓ a hG (.cell j hj Q) A =
-      (D.E j hj).nearCellSum (D.β j) Q (ℓ.cellReach hj Q) (A.pairOn (ℓ.cellCube hj Q)) u := by
+      (D.E j hj).nearCellSum (D.β j) Q (ℓ.cellReach hj Q) (A.pairOn (ℓ.lowerCellCube hj Q)) u := by
   refine Eq.trans (sum_congr rfl fun z hz ↦ ?_)
     (RegularFamily.sum_nearDomains_eq_nearCellSum hQ u he)
   have hz' : (C.cells j hj).centre z ∈ ℓ.innerΛ j hj :=
@@ -88,7 +89,7 @@ theorem exists_norm_termAt_cell_le (hsimple : G.IsSimple) {L : ℕ}
         T.IsTermDefinedAt ℓ (fun i hi X ↦ pairSpace Pp i ((C.pi i hi).unionSites X) α₀ α₁ α₀) 𝔓
           (.cell (j + 1) hj Q) A →
         IsSmoothPair G (j + 1) βd ((C.L : ℝ) ^ (ℓ.cellLayer hj Q - (j + 1)))⁻¹ t β'
-          (A.pairOn (ℓ.cellCube hj Q)) →
+          (A.pairOn (ℓ.lowerCellCube hj Q)) →
         ‖T.termAt D ℓ a hG (.cell (j + 1) hj Q) A‖ ≤ CD * E₀ * (C.M : ℝ) ^ 8 *
           ((C.L : ℝ) ^ (ℓ.cellLayer hj Q - (j + 1)))⁻¹ ^ (4 + β') := by
   obtain ⟨cD, hcD, H⟩ := exists_norm_nearCellSum_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
@@ -109,7 +110,7 @@ theorem exists_norm_termAt_cell_le (hsimple : G.IsSimple) {L : ℕ}
   obtain ⟨u, B, F, hrep⟩ := hpair
   have H' := H C hCL hCM c hc Pp hPp hj _ hE hcov hr hrT hβ _ hm hmr t ht hmt Q
   rw [← hreach] at H'
-  obtain ⟨hread, hnorm⟩ := H' (A.pairOn (ℓ.cellCube hj Q)) u B F hrep
+  obtain ⟨hread, hnorm⟩ := H' (A.pairOn (ℓ.lowerCellCube hj Q)) u B F hrep
   rw [T.termAt_cell_eq_nearCellSum hs (Nat.succ_pos j) hφ.eq_one hQ u fun z hz X hX hX' ↦ ?_]
   · refine hnorm.trans ?_
     gcongr

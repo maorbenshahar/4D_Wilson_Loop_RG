@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
 ## Main statements
 
 * `DomainSeq.bpt_cell_subset` locates the whole block at a determining point.
-* `Label.cellCube_subset_prev` locates the larger reading box of `def:lower-cells`.
+* `Label.lowerCellCube_subset_prev` locates the larger reading box of `def:lower-cells`.
 * `IsLayerPairRep.lowerSecondMove_of_subset` glues (E3) and (E4) in the common
   unit of the preceding layer, using the layer at the first site of each test.
 * `SecondMove.succ` changes to the reading unit in `prop:lower-scale-chain`.
@@ -40,9 +40,9 @@ theorem DomainSeq.bpt_cell_subset {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero 
   ((D.isUnion_cells y.2.1).centre_mem_iff _).1 (Finset.mem_sdiff.1 (D.centre_bptSite_mem y)).1
 
 /-- At a deep cell, every site of Q_* is in the preceding region. -/
-theorem Label.cellCube_subset_prev {ℓ : Label C n} {hj : j ≤ C.k} {b : (C.pi j hj).Idx}
+theorem Label.lowerCellCube_subset_prev {ℓ : Label C n} {hj : j ≤ C.k} {b : (C.pi j hj).Idx}
     (hi : j + 2 ≤ ℓ.cellLayer hj b) :
-    ℓ.cellCube hj b ⊆ ℓ.Ω (ℓ.cellLayer hj b - 1) := by
+    ℓ.lowerCellCube hj b ⊆ ℓ.Ω (ℓ.cellLayer hj b - 1) := by
   intro x hx
   have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
   have he : ℓ.cellLayer hj b - 1 + 1 = ℓ.cellLayer hj b := by omega
@@ -196,15 +196,15 @@ theorem IsLayerPairRep.lowerSecondMove_cell {ℓ : Label C n} {hj : j ≤ C.k}
     {b : (C.pi j hj).Idx}
     (h : IsLayerPairRep C G P.βd P.Br Ω m (R.plusBounds P.β m) p V B F)
     (hi : j + 2 ≤ ℓ.cellLayer hj b) (hm : ℓ.cellLayer hj b - 1 ≤ m)
-    (hX : ℓ.cellCube hj b ⊆ X)
+    (hX : ℓ.lowerCellCube hj b ⊆ X)
     (hΩ : ℓ.Ω (ℓ.cellLayer hj b - 1) ⊆ Ω (ℓ.cellLayer hj b - 1))
     (hr : ∀ l, ℓ.cellLayer hj b - 1 ≤ l → l ≤ m → R.ρ₁ l ≤ r)
     (hd : ∀ l, ℓ.cellLayer hj b - 1 ≤ l → l ≤ m → R.ρ₀ l / R.CJ ≤ d)
     (hT : 32 * C.M * C.L ^ C.k ≤ C.size) :
     SecondMove (S := C.toScales) G (V.extend 1).toConfig (ℓ.cellLayer hj b) P.βd
       ((C.L : ℝ) ^ 2 * r) (2 * (C.L : ℝ) ^ 3 * d) (p.restrict hX) B F := by
-  have hM := h.lowerSecondMove_of_subset hm hX ((Label.cellCube_subset_prev hi).trans hΩ)
-    hr hd (Label.cellCube_small hi hT)
+  have hM := h.lowerSecondMove_of_subset hm hX ((Label.lowerCellCube_subset_prev hi).trans hΩ)
+    hr hd (Label.lowerCellCube_small hi hT)
   have hr' := (R.ρ₁_pos m).le.trans (hr m hm le_rfl)
   have hd' := (div_nonneg (R.ρ₀_pos m).le (zero_le_one.trans R.one_le_CJ)).trans (hd m hm le_rfl)
   have H := (hM.succ (V.extend 1).isGField_toConfig ⟨P.βd_pos.le, P.βd_lt_one.le⟩ hr' hd').2

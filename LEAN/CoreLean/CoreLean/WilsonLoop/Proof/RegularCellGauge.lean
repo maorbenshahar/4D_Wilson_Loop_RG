@@ -65,21 +65,21 @@ def Label.HasCurrentGauge {C : CubeSystem} {n : ℕ} (ℓ : Label C n) {j : ℕ}
     (b : (C.pi j hj).Idx) (hG : G.LieInput) (U : Config N C.size) (t β' : ℝ) : Prop :=
   ∃ i' ∈ ({ℓ.cellLayer hj b, ℓ.cellLayer hj b + 1} : Set ℕ),
     ∃ (u : Site C.size → G.carrier) (A : Form1 N C.size),
-    (∀ e ∈ bondsIn (ℓ.cellCube hj b), A e.1 e.2 ∈ G.lieC) ∧
-    (∀ e ∈ bondsIn (ℓ.cellCube hj b), U.gauge (fun x ↦ u x) e.1 e.2 =
+    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), A e.1 e.2 ∈ G.lieC) ∧
+    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), U.gauge (fun x ↦ u x) e.1 e.2 =
       expU ((Complex.I * C.spacing 0) • A e.1 e.2)) ∧
-    (∀ e ∈ bondsIn (ℓ.cellCube hj b), C.spacing j * ‖A e.1 e.2‖ ≤
+    (∀ e ∈ bondsIn (ℓ.lowerCellCube hj b), C.spacing j * ‖A e.1 e.2‖ ≤
       ((C.L : ℝ) ^ (i' - j))⁻¹ * t) ∧
-    (∀ x μ ν, plaqCorners x μ ν ⊆ ℓ.cellCube hj b →
+    (∀ x μ ν, plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj b →
       C.spacing j ^ 2 * ‖Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤
         ((C.L : ℝ) ^ (i' - j))⁻¹ ^ 2 * t) ∧
-    (∀ x x' μ ν, plaqCorners x μ ν ⊆ ℓ.cellCube hj b →
-      plaqCorners x' μ ν ⊆ ℓ.cellCube hj b →
+    (∀ x x' μ ν, plaqCorners x μ ν ⊆ ℓ.lowerCellCube hj b →
+      plaqCorners x' μ ν ⊆ ℓ.lowerCellCube hj b →
       C.spacing j ^ 2 *
           ‖Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x' - Dfw (C.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤
         2 * ((C.L : ℝ) ^ (i' - j))⁻¹ ^ (2 + β') * t *
           ((d1 x x' : ℝ) / C.L ^ j) ^ β') ∧
-    (∀ e ∈ innerBondsIn (ℓ.cellCube hj b), C.spacing j ^ 3 *
+    (∀ e ∈ innerBondsIn (ℓ.lowerCellCube hj b), C.spacing j ^ 3 *
       ‖current (C.spacing 0 : ℂ) hG (U.gauge fun x ↦ u x) e.1 e.2‖ ≤
         ((C.L : ℝ) ^ (i' - j))⁻¹ ^ 3 * t)
 
@@ -92,7 +92,7 @@ theorem Label.HasCurrentGauge.isSmoothPair {C : CubeSystem} {n j : ℕ} {ℓ : L
     {t βd β' : ℝ} (h : ℓ.HasCurrentGauge hj b hG U t β') (hU : LatticeKappa.IsGField G U)
     (ht : 0 ≤ t) (hβ : β' ∈ Set.Ioc 0 βd) :
     IsSmoothPair G j βd ((C.L : ℝ) ^ (ℓ.cellLayer hj b - j))⁻¹ t β'
-      (PairOn.ofCurrent (C.spacing 0) hG (ℓ.cellCube hj b) U) := by
+      (PairOn.ofCurrent (C.spacing 0) hG (ℓ.lowerCellCube hj b) U) := by
   obtain ⟨i', hi, u, A, ha, he, hA, hg, hd, hJ⟩ := h
   have hi' : ℓ.cellLayer hj b ≤ i' := by
     rcases hi with rfl | h
@@ -124,7 +124,7 @@ theorem exists_eventually_isSmoothPair_cellCube (G : GaugeGroup N) [CompactSpace
                   j + 2 ≤ p.label.cellLayer hj b → ∀ β' ∈ Set.Ioc 0 βd,
                   IsSmoothPair G j βd ((L : ℝ) ^ (p.label.cellLayer hj b - j))⁻¹ t β'
                     (PairOn.ofCurrent (S.cubeSystem.spacing 0) (w.runFamily.runData S).c.hG
-                      (p.label.cellCube hj b) (p.backgroundConfig y))) := by
+                      (p.label.lowerCellCube hj b) (p.backgroundConfig y))) := by
   refine ⟨fun _ ↦ default, ZeroCouplingSetting.eventually_layerCondition.mono ?_⟩
   intro P hL T C hC eMc O Hc K hc _ P₀ hP₀ βd Br hd t ht
   suffices gauges : P.ForallWLConstructionsBelow T C eMc O Hc

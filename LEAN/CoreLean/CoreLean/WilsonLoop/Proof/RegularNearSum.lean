@@ -69,17 +69,17 @@ theorem exists_nearCellBound (hsimple : G.IsSimple) (hL : 49 ≤ L)
             K.terms.ᾱ₀ K.terms.ᾱ₁ K.terms.ᾱ₀) →
       ∀ b : (S.cubeSystem.pi (j + 1) hj).Idx, j + 1 + 2 ≤ ℓ.cellLayer hj b →
       IsSmoothPair G (j + 1) βd ((L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ t β'
-        (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.cellCube hj b) U) →
+        (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.lowerCellCube hj b) U) →
       ∃ u : Site S.cubeSystem.size → G.carrier,
         (∀ X ∈ Cubes.domains (S.cubeSystem.pi (j + 1) hj).num,
-          ∀ hX : (S.cubeSystem.pi (j + 1) hj).unionSites X ⊆ ℓ.cellCube hj b,
+          ∀ hX : (S.cubeSystem.pi (j + 1) hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
           ∀ z ∈ (S.cubeSystem.cells (j + 1) hj).pointsIn
             ((S.cubeSystem.pi (j + 1) hj).unionSites X),
-          E X (((PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.cellCube hj b) U).gauge
+          E X (((PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.lowerCellCube hj b) U).gauge
             fun x ↦ u x).interiorPart.restrict hX) z =
             E X (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG _ U) z) ∧
         ‖E.nearCellSum β b (ℓ.cellReach hj b)
-          (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.cellCube hj b) U) u‖ ≤
+          (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.lowerCellCube hj b) U) u‖ ≤
           B β' * (S.cubeSystem.M : ℝ) ^ 4 * ((L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ ^
             (4 + β') := by
   obtain ⟨cD, hcD, H⟩ := exists_norm_nearCellSum_le hsimple hL hP₀ hd Br mc eM
@@ -101,8 +101,8 @@ theorem exists_nearCellBound (hsimple : G.IsSimple) (hL : 49 ≤ L)
   have htM : (S.cubeSystem.M : ℝ) * t ≤ cD := by
     rw [hM, mul_comm]
     exact (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-  have hsub := Label.cellCube_subset_Λ hi
-  unfold Label.cellCube Label.cellReach at hpair hsub ⊢
+  have hsub := Label.lowerCellCube_subset_Λ hi
+  unfold Label.lowerCellCube Label.cellReach at hpair hsub ⊢
   rw [ite_eq_left hi] at hpair hsub ⊢
   obtain ⟨u, A, F, H⟩ := hpair
   obtain ⟨heval, hnorm⟩ := hD β' hβ S.cubeSystem rfl he c hc Pp hp hj E hE hcov

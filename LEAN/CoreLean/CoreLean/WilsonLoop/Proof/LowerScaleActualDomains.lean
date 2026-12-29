@@ -94,8 +94,8 @@ theorem mem_pairSpace_on_subset
 /-- The regular part of the cell is read only in Λⱼ, including in the collar. -/
 theorem mem_lowerRegular (T : TermAction N C Pe)
     (h : IsConstructionPair P D R 𝓚 o κ ℓ.Ω j Y (A.pairOn Y) U B)
-    (hY : ℓ.cellCube hj b ⊆ Y) (h₀ : R.ρ₀ j ≤ α₀) (h₁ : R.ρ₁ j ≤ α₁)
-    (hg : HasLowerRegularGauges P j (A.pairOn (ℓ.cellCube hj b ∩ ℓ.Λ j))
+    (hY : ℓ.lowerCellCube hj b ⊆ Y) (h₀ : R.ρ₀ j ≤ α₀) (h₁ : R.ρ₁ j ≤ α₁)
+    (hg : HasLowerRegularGauges P j (A.pairOn (ℓ.lowerCellCube hj b ∩ ℓ.Λ j))
       (SupportField.restrict _ (U.extend 1)) α₀) :
     A.pairOn _ ∈ pairSpace P j (T.termSites ℓ (.cell j hj b) ∩ ℓ.Λ j) α₀ α₁ α₀ :=
   h.mem_pairSpace_on_subset (inter_subset_left.trans hY)
@@ -122,20 +122,20 @@ of Q_* before applying `lem:base-smooth`. -/
 theorem baseRead_on_cell [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {s t β' : ℝ} {Ω : ℕ → Finset (Site C.size)}
     (h : IsConstructionPair P D R 𝓚 o κ Ω m Y (A.pairOn Y) U B)
-    (hc : 𝓚.HasRootCurrents P) (hk : κ.IsRoot) (hY : ℓ.cellCube hj b ⊆ Y)
-    (hr : (A.pairOn (ℓ.cellCube hj b)).IsReal G)
+    (hc : 𝓚.HasRootCurrents P) (hk : κ.IsRoot) (hY : ℓ.lowerCellCube hj b ⊆ Y)
+    (hr : (A.pairOn (ℓ.lowerCellCube hj b)).IsReal G)
     (hi : j + 2 ≤ ℓ.cellLayer hj b) (hT : 32 * C.M * C.L ^ C.k ≤ C.size)
     (hs : s ∈ Set.Ioc (0 : ℝ) (1 / 32))
     (ht : (base_smooth P.setting.hG).choose * (s + s + s) ≤ t)
     (hβ : β' ∈ Set.Ioc 0 P.βd)
-    (hg : ℓ.HasCurrentGauge hj b P.setting.hG (A.pairOn (ℓ.cellCube hj b)).toConfig s β') :
-    Nonempty (A.BaseRead (C := C) P.setting.hG (ℓ.cellCube hj b) j
+    (hg : ℓ.HasCurrentGauge hj b P.setting.hG (A.pairOn (ℓ.lowerCellCube hj b)).toConfig s β') :
+    Nonempty (A.BaseRead (C := C) P.setting.hG (ℓ.lowerCellCube hj b) j
       (ℓ.cellLayer hj b) P.βd t β') := by
   have he := (h.eqOnInterior_basePair_of_isRoot hc hk).restrict_basePair hY
   rw [h.moveField_eq_zero hk] at he
   have hji : j ≤ ℓ.cellLayer hj b := by omega
   refine TermArgument.baseRead_of_current hr he
-    (isGeodesicallyConvexAt_siteBox _ (Label.cellCube_small hi hT) _) hs ht ?_
+    (isGeodesicallyConvexAt_siteBox _ (Label.lowerCellCube_small hi hT) _) hs ht ?_
     (hg.norm_current_le hji hs.1.le)
   rw [C.spacing_div_spacing_eq_inv_pow hji]
   exact hg.isSmoothPair hr.isGField_toConfig hs.1.le hβ

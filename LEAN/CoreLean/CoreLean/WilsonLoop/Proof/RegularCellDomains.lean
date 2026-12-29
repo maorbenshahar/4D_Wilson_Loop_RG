@@ -129,13 +129,13 @@ restriction (Core `eq:cell-smooth`). -/
 theorem sum_nearDomains_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b) {V : Config N C.size}
     {J : Form1 N C.size} (u : Site C.size → G.carrier)
     (he : ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b), ∀ X ∈ ℓ.nearDomains hj b z,
-      ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj b,
-        E X (((PairOn.ofConfig (ℓ.cellCube hj b) V J).gauge fun x ↦ u x).interiorPart.restrict
+      ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
+        E X (((PairOn.ofConfig (ℓ.lowerCellCube hj b) V J).gauge fun x ↦ u x).interiorPart.restrict
           hX) z = E X (PairOn.ofConfig _ V J) z) :
     ∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b),
       (∑ X ∈ ℓ.nearDomains hj b z, (E X (PairOn.ofConfig _ V J) z - E X .trivial z) -
         (β : ℂ) * weightedAction ((C.cells j hj).hat z) V) =
-      E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofConfig (ℓ.cellCube hj b) V J) u := by
+      E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofConfig (ℓ.lowerCellCube hj b) V J) u := by
   unfold nearCellSum
   refine sum_congr rfl fun z hz ↦ ?_
   have hn := Label.nearDomains_eq_cellDomains hb hz
@@ -144,7 +144,7 @@ theorem sum_nearDomains_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b) {V : 
   · exact congrArg (· - E X .trivial z) (he z hz X (hn.symm.subset X.property)
       (unionSites_subset_cellBox X.property)).symm
   · exact (weightedAction_congr_of_bondsIn (PairOn.toConfig_ofConfig V _)
-      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_cellCube (mem_pointsIn.1 hz) hx μ ν).symm
+      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_lowerCellCube (mem_pointsIn.1 hz) hx μ ν).symm
 
 /-- `sum_nearDomains_eq_nearCellSum` at a configuration with its current. -/
 theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
