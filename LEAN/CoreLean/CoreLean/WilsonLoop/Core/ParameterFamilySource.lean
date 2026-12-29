@@ -54,7 +54,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} 
 `prop:parameter-field`(i): "these terms depend on `𝔰` through `f_𝔰` only"): they are the terms of a
 family on the `1`-forms, applied to `f_𝔰 = D^*K + Dψ + p`, which read a `1`-form on the bonds at the
 last cube of the walk only. -/
-structure ReadsCurrent (E : ParameterFamilies T hG m n κ) : Prop where
+structure ReadsCurrent {ΩD : Set (Tor (ellT T.L T.mT))}
+    (E : ParameterFamilies T hG m n κ ΩD) : Prop where
   /-- The block size of the walks is at least `L³`, so that the bonds at the last cube of a walk are
   interior bonds of `Y(σ)`. -/
   three_le : 3 ≤ T.mM
@@ -68,7 +69,8 @@ structure ReadsCurrent (E : ParameterFamilies T hG m n κ) : Prop where
       (∀ μ x, x ∈ enl (E.ωT i).last.1 0 → x ∈ bondsOf Ω μ) →
         (K' i Φ).comp (LinearMap.toContinuousLinearMap (piF1 hG Ω)) = K' i Φ
 
-variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {𝔧 : Form1 N (SequenceAverages.N0 T)}
   {𝔰 : Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×

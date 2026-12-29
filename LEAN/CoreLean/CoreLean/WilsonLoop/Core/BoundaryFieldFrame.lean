@@ -116,7 +116,8 @@ theorem PairFrame.isOverOn_one {F : PairFrame N C.size} (hF : F.config = 1)
 /-! ### The fields are defined -/
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {κ : ℝ} {n : ℕ} {hn : n ≤ C.k}
-  {D : DomainSeq C.toScales e he R} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
+  {D : DomainSeq C.toScales e he R} {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD}
   {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
   {𝔧 : Form1 N C.size} {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {a r₀ ρ : ℝ}
 

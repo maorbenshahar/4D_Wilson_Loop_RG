@@ -518,7 +518,7 @@ radii of the local domains of `E` are positive, their Hölder exponent is at mos
 and the numbers of the argument are small, with `c_Γ = min(c_E, 1/48)`. -/
 structure AdmitsArguments [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
     (D : DomainSeq S e he R) {hG : G.LieInput} {w m n : ℕ} {hw : w ≤ e} {κ : ℝ}
-    (E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ) (βd t α γ₀ : ℝ) : Prop where
+    {ΩD} (E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ ΩD) (βd t α γ₀ : ℝ) : Prop where
   /-- The walks fit. -/
   isWalkFor : K.IsWalkFor D n E.RW w
   /-- `c_E > 0`. -/
@@ -546,7 +546,7 @@ structure AdmitsArguments [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R
 theorem admitsArguments_of_isSupplied [NeZero N] {L : ℕ} {W : LocalisationWalkConstants L}
     {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {D : DomainSeq S e he R}
     {hG : G.LieInput} {w m n : ℕ} {hw : w ≤ e} {κ γ : ℝ}
-    {E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ} (hE : W.IsSupplied γ E)
+    {ΩD} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ ΩD} (hE : W.IsSupplied γ E)
     (hS : K.IsWalkFor D n (200 * L) w) (hγ : 0 < γ) {βd t α γ₀ : ℝ} (hβd : 1 / 2 ≤ βd)
     (hβ₁ : βd < 1) (ht : 0 ≤ t) (hγ₀ : 0 ≤ γ₀)
     (hsm : K.IsSmall S.L (200 * L) w (min W.cE (1 / 48)) γ t α γ₀) :
@@ -562,6 +562,16 @@ theorem admitsArguments_of_isSupplied [NeZero N] {L : ℕ} {W : LocalisationWalk
   γ₀_nonneg := hγ₀
   isSmall := by rwa [hE.RW_eq, hE.cE_eq, hE.γ_eq]
 
+/-- **A quadruple which is admissible on the torus is admissible on every Dirichlet domain** (Core
+`def:walk-expansion`, `def:dirichlet-domain`): the cubes of a domain are cubes of the torus. -/
+theorem _root_.CoreLean.WalkFamilies.Admissible.of_univ {T : Lattices.SeqDom}
+    {hM : 12 ≤ T.L ^ T.mM} {hR : 12 * T.L ≤ T.R} {ΩD} (hD : GridDirichlet T hM hR ΩD) {RW : ℕ}
+    {𝔔 : DomFamily (S := T) (hM := hM) (hR := hR) (N := N)}
+    {Y : Set (Site (SequenceAverages.N0 T))} {Φ : Quad T N}
+    (h : WalkFamilies.Admissible (ΩD := Set.univ) (Or.inl rfl) RW 𝔔 Y Φ) :
+    WalkFamilies.Admissible hD RW 𝔔 Y Φ :=
+  fun q r hq hr hY ↦ h q r (inDdir_univ hD hq) hr hY
+
 variable {K} in
 /-- **The frame of a small argument is admissible for the local domains of given families** (Core
 `lem:argument-admissible`(ii)), on a union `Z` of cubes of the side `L^e a_n` of the sequence with
@@ -569,7 +579,7 @@ variable {K} in
 local domains are contained in those of the families. -/
 theorem Supplies.admissible_frame [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
     {D : DomainSeq S e he R} {hG : G.LieInput} (hK : K.Supplies hG S.L) {w m n : ℕ} {hw : w ≤ e}
-    {κ : ℝ} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ} {βd t α γ₀ : ℝ}
+    {κ : ℝ} {ΩD} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG m n κ ΩD} {βd t α γ₀ : ℝ}
     (hE : K.AdmitsArguments D E βd t α γ₀) (hen : e + n ≤ S.mT + S.k) {Z W : Finset (Site S.size)}
     (hZ : (S.grid (e + n) hen).IsUnion Z) (hZW : (S.grid (e + n) hen).enlargeSites 1 Z ⊆ W)
     {q : PairOn N W} {U : SupportField G W} {A' : Form1 N S.size} {F : SecondEntryForms N S.size}
@@ -578,10 +588,11 @@ theorem Supplies.admissible_frame [NeZero N] {S : Scales} {e : ℕ} {he : e ≤ 
       (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β)
       {x | x.cast D.size_eq_N0.symm ∈ Z} ((q.frame (S.spacing 0) F Z).toQuad (D.reblock w hw)) :=
   have hc := min_le_left E.cE (1 / 48)
-  admissible_mono_dom (hc.trans hE.cE_le) hc (RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
-    (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR E.hD
-      (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
-        hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen hZ hZW h).1)
+  .of_univ E.hD <| admissible_mono_dom (hc.trans hE.cE_le) hc <|
+    RetainedUnit.admissible_QXT_of_QGamXT G le_rfl le_rfl
+      (hK D D hE.isWalkFor.Ω_succ (fun _ ↦ subset_rfl) hE.isWalkFor rfl E.hM E.hR (Or.inl rfl)
+        (lt_min hE.cE_pos (by norm_num)) le_rfl le_rfl le_rfl (min_le_right _ _) hE.γ_pos hE.β_pos
+        hE.β_le hE.βd_lt_one hE.t_nonneg hE.γ₀_nonneg hE.isSmall hen hZ hZW h).1
 
 variable {K} in
 /-- **The conditions of `prop:parameter-field` at a regular argument** (Core
@@ -592,7 +603,7 @@ with `B^∼ ⊆ W`, if the centre of the field lies in `B`. -/
 theorem Supplies.isCubeFieldDefined [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {C : CubeSystem} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}
     {n w : ℕ} {hn : n ≤ C.k} {hG : G.LieInput} (hK : K.Supplies hG C.L) (heM : e ≤ C.eM)
-    {κ : ℝ} {hw : w ≤ e} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ}
+    {κ : ℝ} {hw : w ≤ e} {ΩD} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ ΩD}
     {βd t α γ₀ : ℝ} (hE : K.AdmitsArguments D E βd t α γ₀) {A₀ B : Finset (C.pi n hn).Idx}
     {s : (C.pi n hn).Idx → ℂ} (hs : CubeSystem.IsCubeParameters κ A₀ B s) (hA₀ : A₀ ⊆ B)
     {W : Finset (Site C.size)} (hBW : (C.pi n hn).unionSites (Cubes.enlargeIter 1 B) ⊆ W)

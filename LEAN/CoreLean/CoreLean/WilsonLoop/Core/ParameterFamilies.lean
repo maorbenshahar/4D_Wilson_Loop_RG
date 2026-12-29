@@ -21,13 +21,20 @@ public import CoreLean.SF4
 * **The centre.**  The families do not depend on the centre `Y_c`, which only chooses the cubes that
   carry a parameter; so the conclusions are asked for all centres.  A step has the empty centre in
   [WL] `sec:localisation-expansion`, and the cubes which meet the boxes are the centre in a chain.
-* **The torus.**  The Dirichlet domain is the whole torus, as in the Core ("the functions with
-  parameters of the three sequences are formed on the torus").
+* **The Dirichlet domain** `ΩD` of the operators and of the walks is an argument, a union of cells
+  of the scale-zero walk grid (`WalkBridge.GridDirichlet`).  Its default is the torus, so that
+  `ParameterFamilies T hG m n κ` are the families of a step, which the Core forms on the torus.  For
+  the chain the Core says the same ("the functions with parameters of the three sequences are formed
+  on the torus", after `def:chain-fields`), but its identities are formed with the operators of the
+  supports (`def:chain-members`), and a family on a domain inside the support does not read the
+  configurations outside it.  The two choices are compared by Core `lem:nested-dirichlet`.
+* **Wide domains.**  The domain is wide (`Lattices.SeqDom.IsWide`), as the Dirichlet domains of the
+  Core are; the torus is.
 
 ## References
 
 * Core `def:parameter-operators`, `prop:parameter-field`, `def:walk-expansion`,
-  `lem:minimiser-walks`, `lem:second-operator-walks`, `def:chain-fields`.
+  `lem:minimiser-walks`, `lem:second-operator-walks`, `lem:nested-dirichlet`, `def:chain-fields`.
 -/
 
 @[expose] public section
@@ -46,19 +53,24 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "Fine" T:max => Form1 N (SequenceAverages.N0 T)
 
 /-- **The families of the operators with parameters** (Core `def:parameter-operators`,
-`prop:parameter-field`) of a sequence of domains `T`, for the parameters of the cubes of side
-`L^m a_n` with the radius `exp κ`: walk families for `H`, `H₀` and `G̃`, the numbers of the
-estimates, and the conclusions of `prop:parameter-field` (`PFConclusions`) and the restriction
-property (`PFMono`) for every centre.  The structure does not ask that the families expand the three
-operators.  This is `ParameterFamilies.ExpandsAt`, which the families of the walks satisfy
-(`LocalisationWalkConstants.IsSupplied`, `Core/LocalisationFamilies.lean`). -/
-structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ) where
+`prop:parameter-field`) of a sequence of domains `T` on the Dirichlet domain `ΩD`, by default the
+torus, for the parameters of the cubes of side `L^m a_n` with the radius `exp κ`: walk families for
+`H`, `H₀` and `G̃`, the numbers of the estimates, and the conclusions of `prop:parameter-field`
+(`PFConclusions`) and the restriction property (`PFMono`) for every centre.  The structure does not
+ask that the families expand the three operators.  This is `ParameterFamilies.ExpandsAt`, which the
+families of the walks satisfy (`LocalisationWalkConstants.IsSupplied`,
+`Core/LocalisationFamilies.lean`). -/
+structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ)
+    (ΩD : Set (Tor (ellT T.L T.mT)) := Set.univ) where
   /-- The block size of the walks is `M_w ≥ 12`. -/
   hM : 12 ≤ T.L ^ T.mM
   /-- The separation of the walk sequence is `R ≥ 12L`. -/
   hR : 12 * T.L ≤ T.R
-  /-- The Dirichlet domain is the whole torus. -/
-  hD : GridDirichlet T hM hR Set.univ
+  /-- The Dirichlet domain is the torus or a union of cells of the walk grid. -/
+  hD : GridDirichlet T hM hR ΩD
+  /-- The Dirichlet domain is wide: the torus is, and otherwise it contains the points within `5a₁`
+  of `Ω₁`. -/
+  wide : T.IsWide ΩD
   /-- The walk radius `R_W` of Core `def:walk-cubes`. -/
   RW : ℕ
   /-- The radius `R_X` of the local domains `𝔔_X`. -/
@@ -127,5 +139,11 @@ structure ParameterFamilies (T : SeqDom) (hG : G.LieInput) (m n : ℕ) (κ : ℝ
   hC : 0 ≤ C₁₉
   /-- The separation product `R M_w` dominates `r₁(1/2, δ₅)`. -/
   hr : T.toContSeq.r1 (1 / 2) (θ / 2) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ)
+
+/-- The Dirichlet domain of the families is wide, in the form in which the results on the walks ask
+it. -/
+theorem ParameterFamilies.fact_isWide {T : SeqDom} {hG : G.LieInput} {m n : ℕ} {κ : ℝ}
+    {ΩD : Set (Tor (ellT T.L T.mT))} (E : ParameterFamilies T hG m n κ ΩD) : Fact (T.IsWide ΩD) :=
+  ⟨E.wide⟩
 
 end CoreLean.WilsonLoop

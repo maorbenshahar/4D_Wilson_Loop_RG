@@ -321,7 +321,8 @@ open AverageHolo
 namespace ParameterFamilies
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
-  {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+  {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {𝔧 : Form1 N (SequenceAverages.N0 T)} {𝔟 : LBond T → Matrix (Fin N) (Fin N) ℂ}
   {a d r ρ : ℝ} {y : Bp T} {D : Bp T → ℝ}
@@ -407,7 +408,8 @@ namespace DomainSeq
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n hn).Idx}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B : Finset (C.pi n hn).Idx}
   {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size}
   {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {a ρ : ℝ} {T : Finset (Site C.size)}
 
@@ -431,7 +433,8 @@ private theorem dB_layerInitialCenter (hR : 12 * C.L ≤ R) (c : LBond D.toSeqDo
 /-- The `retainedTripleSetLayerNorm` of the rows of `Z_Σ` for the constraint data rotated
 into the frame `F` (Core, `prop:parameter-field`(iii)). -/
 def cubeRowNorm (D : DomainSeq C.toScales e he R)
-    (E : ParameterFamilies D.toSeqDom hG C.eM n κ) (A₀ : Finset (C.pi n hn).Idx)
+    {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+    (E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD) (A₀ : Finset (C.pi n hn).Idx)
     (s : (C.pi n hn).Idx → ℂ) (F : PairFrame N C.size)
     (𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   let Z := ZSigma E.hD C.eM n (D.torusRegion A₀)
@@ -539,7 +542,8 @@ namespace Label.AreSmallOld.IsSourceRegion
 
 variable {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
   {Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)} {D : DomainSeq C.toScales e he R}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {𝔧 : Form1 N C.size}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {𝔧 : Form1 N C.size}
   {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {𝒩 : Finset (Site C.size)} {x : Site C.size}
 
 section Field
@@ -667,7 +671,7 @@ variable [CompactSpace G.carrier] {P : ROperationParams}
   {ϱ : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s₀ : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {Y₃ : Finset (C.pi n ℓ.ord_le).Idx}
   {eW : ℕ} {hw : eW ≤ C.eM}
-  {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+  {ΩD} {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD}
   {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}
 
 /-- **The first field of the chain near the boundary of its domain** (Core

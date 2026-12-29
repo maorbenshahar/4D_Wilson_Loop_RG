@@ -86,7 +86,8 @@ theorem ySigma_eq (Yc : Set Torus) (σ : Finset Torus) :
 
 section Defs
 
-variable (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT)))
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  (E : ParameterFamilies T hG m n κ ΩD) (Yc : Set (Tor (ellT T.L T.mT)))
   (σ : Finset (Tor (ellT T.L T.mT))) (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N)
 
 /-- **The triple of the operators with parameters** `(H(s), H₀(s), G̃(s))` on `Z(σ)` (Core
@@ -155,7 +156,8 @@ structure IsSmallSource (a : ℝ) (𝔧 : Fine) (𝔟 : Row) : Prop where
 
 end Defs
 
-variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ Φ' : Quad T N}
   {𝔧 𝔧' : Form1 N (SequenceAverages.N0 T)} {𝔟 𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ}
 

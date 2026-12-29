@@ -110,7 +110,7 @@ theorem PairFrame.ofPairGauge_current [NeZero N] {m : ℕ} [NeZero m] {G : Gauge
 theorem DomainSeq.IsCubeFieldDefined.update_gauge [NeZero N]
     {G : GaugeGroup N} {hG : G.LieInput}
     {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R}
-    {hn : n ≤ C.k} {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
+    {hn : n ≤ C.k} {κ : ℝ} {ΩD} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD}
     {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
     (h : D.IsCubeFieldDefined E A₀ s F B) (k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
     D.IsCubeFieldDefined E A₀ s { F with gauge := k } B :=
@@ -136,7 +136,7 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPairGauge [NeZero N] {G : 
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}
     {n w : ℕ} {hn : n ≤ C.k} {hG : G.LieInput} (hK : K.Supplies hG C.L)
     (hen : e + n ≤ C.mT + C.k) {κ : ℝ} {hw : w ≤ e}
-    {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ} {βd t : ℝ}
+    {ΩD} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ ΩD} {βd t : ℝ}
     (hE : K.AdmitsArguments D E βd t 0 ((C.L : ℝ) ^ 3 * t)) (heM : e ≤ C.eM)
     {A₀ B : Finset (C.pi n hn).Idx}
     {s : (C.pi n hn).Idx → ℂ} (hs : CubeSystem.IsCubeParameters κ A₀ B s) (hA₀ : A₀ ⊆ B)

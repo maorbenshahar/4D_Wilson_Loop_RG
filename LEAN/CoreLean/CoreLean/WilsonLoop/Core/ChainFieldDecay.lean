@@ -126,13 +126,14 @@ theorem DomainSeq.siteDist_le_of_dinf_le {S : Scales} {e R : ℕ} {he : e ≤ S.
 namespace ParameterFamilies
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
-  {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+  {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {𝔧 : Form1 N (SequenceAverages.N0 T)} {𝔟 : LBond T → Matrix (Fin N) (Fin N) ℂ}
   {a d r ρ : ℝ} {y : Bp T} {D : Bp T → ℝ}
 
 /-- The sequence of a family of functions has a block size of at least `2`. -/
-theorem two_le_L (E : ParameterFamilies T hG m n κ) : 2 ≤ T.L := by
+theorem two_le_L (E : ParameterFamilies T hG m n κ ΩD) : 2 ≤ T.L := by
   by_contra! h
   have := (E.hM).trans (Nat.pow_le_pow_left (Nat.le_of_lt_succ h) T.mM)
   simp at this
@@ -184,7 +185,8 @@ namespace DomainSeq
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n hn).Idx}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B : Finset (C.pi n hn).Idx}
   {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size}
   {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ} {a ρ : ℝ} {T T' : Finset (Site C.size)}
 
@@ -369,7 +371,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSyst
   [NeZero R₁] {𝔖 : LocalisedSetting (S := C.toScales) he R he' R'}
   {D : DomainSeq C.toScales e he R} {D₁ : DomainSeq C.toScales e₁ he₁ R₁}
   {V V' T : Finset (Site C.size)} {U : Config N C.size} {α κ a ρ : ℝ} {A' 𝔧 : Form1 N C.size}
-  {F : PairFrame N C.size} {hn : n ≤ C.k} {E : ParameterFamilies D.toSeqDom hG C.eM n κ}
+  {F : PairFrame N C.size} {hn : n ≤ C.k} {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD}
   {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ}
   {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 
@@ -501,7 +504,7 @@ statement has the form with a transformation, as for the other two fields. -/
 theorem unitDecaysFrom_firstField {hw : eW ≤ C.eM} {𝔫 : StageNumbers C G}
     {ϱ : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s₀ : ℝ}
     {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD}
     {𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'}
     (h𝔖 : 𝔖.D = newWalkSeq[h𝒳, hL, hw]) (hU : U.IsGaugeField) (hβ : E.β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn newWalkSeq[h𝒳, hL, hw] U α A' V')
@@ -527,7 +530,7 @@ treated components as `𝐇₃` does, at the rate `½δ₅` and for the weighted
 sequence.  The first configuration, at which the field is formed, enters through the smallness of
 the constraint field only, and this vanishes off the bonds of the boxes. -/
 theorem unitDecaysFrom_secondField {𝔟 : BoundaryParams C G} {hw : eW ≤ 𝔟.eMc}
-    {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD}
     {W : Config N C.size}
     {𝔖 : LocalisedSetting (hw.trans (by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega))
       (27 * C.L ^ (𝔟.eMc - eW)) he' R'}
@@ -562,7 +565,7 @@ The constraint field lives on the bonds in the sets `X^{∼-1}`, and `N_𝒲` li
 `𝐇'₁ = Ad_{k₂}⁻¹𝐇₁`, which is this field off the boxes, where `𝗄₂ = k₂` (`eq:second-pair-frame`). -/
 theorem unitDecaysFrom_thirdField [CompactSpace G.carrier] {P : OperationParams}
     {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {hw : eW ≤ C.eM}
-    {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ} {ρ : ℝ}
+    {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD} {ρ : ℝ}
     {𝔖 : LocalisedSetting (hw.trans C.eM_le_mT) (27 * C.L ^ (C.eM - eW)) he' R'}
     (h𝔖 : 𝔖.D = ℓ.toDomainSeq.reblock eW hw) (hU : U.IsGaugeField) (hβ : E.β ≤ 1) (hα : α ≤ 1)
     (hF : F.IsOverOn (ℓ.toDomainSeq.reblock eW hw) U α A' V')
