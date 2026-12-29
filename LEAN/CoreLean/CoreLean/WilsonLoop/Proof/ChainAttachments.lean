@@ -1193,6 +1193,13 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.usesProductLogOff_movedForm
   have _ := @TermAction.LowerScalePairs.lowerScalePairs_singleton_two.{0}
   have _ := @TermAction.LowerScalePairs.isMovedCouplingRead_of_config_eq_one.{0}
+  -- Core lem:third-exists, sec:constants, the constants of the runs with these centres together.
+  have _ := @MinimiserConstants.BoxConstants.HasWilsonTailRuns.eventually_exists_isCentreRun
+  have _ := @ZeroCouplingSetting.exists_eventually_hasChainCentreRuns
+  -- Core prop:second-configuration, its functions, at a centre of the chain.
+  have _ := @MinimiserConstants.exists_areSecondConfigMaps
+  -- Core lem:third-exists along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
   trivial
 
 end CoreLean.WilsonLoop

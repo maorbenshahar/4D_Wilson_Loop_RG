@@ -152,8 +152,9 @@ no end in the box are the averages of `U`, and let the plaquettes of the average
 `ε`.  In the components `X ⊆ Y₁` let `f X` be the fields of the term at `U`, with the hypotheses of
 `lem:label-data-real`.  Let the regular data of the third link of `Z` be regular with `ε_⋆`, and let
 the hypotheses of the first two configurations on the reference field hold on `Y₃` and `Y₂`.  Then
-there is a centre `𝒵` of the data of the label and of the boxes, formed with `ε`, with which the
-condition of `lem:third-exists` on the centre holds (`Label.AreSmallOld.IsChainCentreAt`). -/
+there is a centre `𝒵` of the data of the label and of the boxes, formed with `ε`, in every component
+at the averages of `U` for the boxes, with which the condition of `lem:third-exists` on the centre
+holds (`Label.AreSmallOld.IsChainCentreAt`). -/
 def MinimiserConstants.IsChainCentreConstants {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L)
     (hr : G.IsLogRadius r) (hG : G.LieInput) (Kd : BackgroundFieldNumbers) (eMc : ℕ)
     (c₉ B₈ δ a c₁₀' cX : ℝ) : Prop :=
@@ -197,6 +198,8 @@ def MinimiserConstants.IsChainCentreConstants {r : ℝ} {L : ℕ} (K : Minimiser
     hρ.IsSecondCentre hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₂ z Zr₂ Z t tΛ →
     Z.HasSmallNumbers Zr ν.a₀v aᵥ → t ≤ ϑ₁ → 0 ≤ tΛ →
     ∃ 𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG, 𝒵.chain = Z ∧
+      (∀ X, 𝒵.box X = ℓ.boxPairCentreAt P X 𝔫 (R X) c₉ B₈ (Kd.trivialRadius K.a₁v) Kd.B₆ ε
+        (Data.averages 𝔫.cubeTest.hr U n)) ∧
       hρ.IsChainCentreAt hL 𝔫 R Y₁ Y₂ Y₃ 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ ε εs t tΛ Zr Zr₂ U Z
 
 open Label Label.RChoice in
@@ -254,7 +257,7 @@ theorem HasSupportMovedMinimiser.exists_isChainCentreConstants {r : ℝ} {L : �
       Data.averages 𝔫.cubeTest.hr Z.base n b.1 b.2 = (z X).outer b.1 b.2 := by
     rw [HZ.base_eq]
     exact (hV₁ X hX b hb).1
-  exact ⟨𝒵, hchain,
+  exact ⟨𝒵, hchain, hbox,
     { isThirdCentreAt := HZ.isThirdCentreAt (fun X hX ↦ (hf X hX).1) Hlabel
         (fun X hX ↦ hz X (mem_componentsIn.1 hX).1) (fun X hX ↦ hV₁ X (mem_componentsIn.1 hX).1)
           hreg
