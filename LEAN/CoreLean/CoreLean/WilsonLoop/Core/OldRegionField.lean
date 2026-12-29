@@ -46,6 +46,8 @@ layer `j`, a path to these bonds crosses the layers `j < i < h`, and then the la
 * `Label.IsSmallOld.plaqDev_le_of_mem_oldLayer`: the plaquettes in `W_h` of a field of `𝔘_{Y_h}(α)`.
 * `Label.HasOldRegionForm.hasOldRegionActionBounds`: `eq:old-region-action` for a field of this
   form.
+* `MinimiserConstants.IsMinimalOrbit.exists_isComparisonSetting_oldRegion`: the settings of
+  `prop:comparison` for `U_{h,1/2}` and `U`, which `prop:third-inside` uses too.
 * `MinimiserConstants.IsMinimalOrbit.exists_oldRegionField`: **`eq:old-region-field`**.
 * `MinimiserConstants.IsMinimalOrbit.exists_oldRegionAction`: **`eq:old-region-field` and
   `eq:old-region-action`** at the same numbers.
@@ -387,6 +389,141 @@ namespace MinimiserConstants
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
 
+/-- **`U_{h,1/2}` is the minimiser in the axial gauge at the numbers `K`** (Core,
+`def:box-fluctuation`(v)), in the setting of `thm:minimiser`: its measurable form is the minimiser
+itself. -/
+theorem _root_.CoreLean.WilsonLoop.HistoryTests.MinimiserSetting.boxHalfMinimiser_eq
+    {T : CubeSystem} {n : ℕ} {ℓ : Label T n} {P : ROperationParams}
+    {X : Finset (T.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers T G} {eMc : ℕ}
+    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
+    (V : Data G T.toScales) :
+    ℓ.boxHalfMinimiser P X 𝔫 V = axialMinimiser 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
+      (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG 𝔫.𝔱 K.a₀v K.a₁v (ℓ.boxHalfData P X V) := by
+  have h := congrFun ((hS.boxHalfMinimal hX).measurableAxialMinimiser_eq 𝔫.𝔱)
+    (ℓ.boxHalfData P X V)
+  rw [hS.a₀v_eq, hS.a₁v_eq] at h
+  rw [Label.boxHalfMinimiser, hS.a₀v_eq, hS.a₁v_eq]
+  exact h
+
+/-- **The two settings of `prop:comparison` in the old region** (Core, the proof of
+`lem:old-region-configuration`, and of `prop:third-inside`, "The second identity").  Where
+`thm:minimiser` holds at the numbers `K`, and for the numbers `Q` of `prop:comparison`, there are
+numbers `a, ρ > 0` with the following property.  Let `X` be a small and old component of a label,
+`𝒮` the sequence of the label localised to `Y_h = W_h^{∼3}`, let the data `D_h` be regular with the
+constant `a_⋆ ≤ a`, and let `U` have the properties of `lem:old-region-configuration`
+(`Label.IsOldRegionConfig`) with `‖B‖ ≤ β ≤ ρ`.  Then `U_{h,1/2}`, on the sequence `𝒮` itself, and
+`U`, on its own sequence, are the fields of two settings of the proposition with the second sequence
+`𝒮` (`IsComparisonSetting`), and on `Y_h` the averages of `U` on the layers of `𝒮` are `e^{iB}`
+times those of `U_{h,1/2}`. -/
+theorem IsMinimalOrbit.exists_isComparisonSetting_oldRegion (hK : K.IsMinimalOrbit hr hG)
+    (Q : ComparisonConstants) :
+    ∃ a ρ : ℝ, 0 < a ∧ a ≤ K.a₁v ∧ 2 * (K.B₃ * a) ≤ Q.a₀ ∧
+      Real.sqrt N * ((L : ℝ) ^ 2 * (K.B₃ * a)) ≤ 1 / 512 ∧ 0 < ρ ∧ ρ ≤ Q.ρ ∧
+      ∀ ⦃T : CubeSystem⦄ ⦃n : ℕ⦄ ⦃ℓ : Label T n⦄ ⦃P : ROperationParams⦄
+        ⦃X : Finset (T.pi n ℓ.ord_le).Idx⦄ ⦃𝔫 : StageNumbers T G⦄ ⦃eMc : ℕ⦄,
+        𝔫.MinimiserSetting K hr hG eMc → ℓ.IsSmallOld P.toOperationParams X → P.aStar ≤ a →
+        ∀ ⦃V : Data G T.toScales⦄, ℓ.IsBoxHalfRegular P X 𝔫 V →
+        ∀ ⦃e : ℕ⦄ ⦃he : e ≤ T.mT⦄ ⦃R : ℕ⦄ [NeZero R] ⦃D : DomainSeq T.toScales e he R⦄
+          ⦃W₁ : Finset (Site T.size)⦄ ⦃V₁ : Data G T.toScales⦄ ⦃U : SupportField G W₁⦄
+          ⦃B : (j : ℕ) → Fin 4 × Site (T.cellNum j) → LieSpace 𝔫.cubeTest.hG⦄ ⦃β : ℝ⦄,
+          ℓ.IsOldRegionConfig P X 𝔫 V D V₁ Q.a₀ U B β → β ≤ ρ →
+          (∃ ε, IsComparisonSetting 𝔫.cubeTest.hG 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
+            (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 3)
+            (ℓ.boxHalfData P X V) (ℓ.boxHalfMinimiser P X 𝔫 V) Q ε) ∧
+          (∃ ε, IsComparisonSetting 𝔫.cubeTest.hG 𝔫.cubeTest.hr D W₁ (ℓ.boxHalfSeq P X 𝔫)
+            (ℓ.oldNbhd X (P.oldOrder n) 3) V₁ U Q ε) ∧
+          (Data.averages 𝔫.cubeTest.hr (U.extend 1)).EqOnLayers (ℓ.boxHalfSeq P X 𝔫)
+            (ℓ.oldNbhd X (P.oldOrder n) 3) (Data.expMul 𝔫.cubeTest.hG B
+              (Data.averages 𝔫.cubeTest.hr ((ℓ.boxHalfMinimiser P X 𝔫 V).extend 1))) := by
+  have hL := K.one_lt_L
+  have hB₃ := K.B₃_pos
+  obtain ⟨c, C', hc, hC', hdata⟩ := exists_isRegularData_expMul hr hG L
+  have hC'₀ : 0 < C' := by linarith
+  -- the bound `t` of `B₃ a_⋆`
+  obtain ⟨t, ht, ht₁, ht₂, ht₃, ht₄⟩ : ∃ t : ℝ, 0 < t ∧ 2 * t ≤ Q.a₀ ∧
+      (L : ℝ) ^ 2 * t ≤ regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) ≤ Q.εMax ∧
+      Real.sqrt N * ((L : ℝ) ^ 2 * t) ≤ 1 / 512 := by
+    have hc₂ := regAvgSmallConst_pos G hr.pos (zero_lt_one.trans hL)
+    have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
+    have hev : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0), 2 * t < Q.a₀ ∧
+        (L : ℝ) ^ 2 * t < regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) < Q.εMax ∧
+        Real.sqrt N * ((L : ℝ) ^ 2 * t) < 1 / 512 := by
+      have key : ∀ (f : ℝ → ℝ) {b : ℝ}, Continuous f → f 0 = 0 → 0 < b →
+          ∀ᶠ t in nhdsWithin 0 (Set.Ioi 0), f t < b := fun f b hf h₀ hb ↦
+        (hf.tendsto' 0 0 h₀).mono_left nhdsWithin_le_nhds |>.eventually (gt_mem_nhds hb)
+      exact (key (2 * ·) (by fun_prop) (by simp) Q.a₀_pos).and
+        ((key ((L : ℝ) ^ 2 * ·) (by fun_prop) (by simp) hc₂).and
+        ((key (fun t ↦ 2 * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) Q.εMax_pos).and
+        (key (fun t ↦ Real.sqrt N * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) (by norm_num))))
+    obtain ⟨t, ⟨h₁, h₂, h₃, h₄⟩, ht⟩ := (hev.and self_mem_nhdsWithin).exists
+    exact ⟨t, ht, h₁.le, h₂.le, h₃.le, h₄.le⟩
+  -- the bound `c'` of `a_⋆` and `‖B‖`, for the regularity of `e^{iB}D_h`
+  obtain ⟨c', hc', hc'₁, hc'₂⟩ : ∃ c' : ℝ, 0 < c' ∧ c' ≤ c ∧ C' * c' ≤ Q.εMax :=
+    ⟨min c (Q.εMax / C'), lt_min hc (div_pos Q.εMax_pos hC'₀), min_le_left _ _,
+      (le_div_iff₀' hC'₀).1 (min_le_right _ _)⟩
+  have hBa' : K.B₃ * min (min K.a₁v (t / K.B₃)) c' ≤ t :=
+    (le_div_iff₀' hB₃).1 ((min_le_left _ _).trans (min_le_right _ _))
+  refine ⟨min (min K.a₁v (t / K.B₃)) c', min Q.ρ c', lt_min (lt_min K.a₁v_pos (div_pos ht hB₃)) hc',
+    (min_le_left _ _).trans (min_le_left _ _),
+    (mul_le_mul_of_nonneg_left hBa' zero_le_two).trans ht₁, le_trans (by gcongr) ht₄,
+    lt_min Q.ρ_pos hc', min_le_left _ _, ?_⟩
+  intro T n ℓ P X 𝔫 eMc hS hX haS V hV e he R _ D W₁ V₁ U B β hU hβ
+  -- the tests have the numbers of `K`
+  obtain rfl : T.L = L := hS.L_eq
+  obtain rfl : 𝔫.cubeTest.r = r := hS.r_eq
+  obtain rfl : 𝔫.cubeTest.eMc = eMc := hS.eMc_eq
+  set S := ℓ.boxHalfSeq P X 𝔫 with hSdef
+  set U₀ := ℓ.boxHalfMinimiser P X 𝔫 V with hU₀
+  have hfit : K.Fits S := hS.fits le_rfl (by norm_num) S
+  have hmin := hS.boxHalfMinimal hX
+  have haS₀ := P.aStar_pos.le
+  have haS₁ : P.aStar ≤ K.a₁v := haS.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hBa : K.B₃ * P.aStar ≤ t := (mul_le_mul_of_nonneg_left haS hB₃.le).trans hBa'
+  have hBa₀ : 0 ≤ K.B₃ * P.aStar := by positivity
+  have hLt : (T.L : ℝ) ^ 2 * (K.B₃ * P.aStar) ≤ (T.L : ℝ) ^ 2 * t := by gcongr
+  have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
+  have hU₀eq := hS.boxHalfMinimiser_eq hX V
+  rw [← hU₀] at hU₀eq
+  have hX₁ : IsComparisonSetting hG hr S (ℓ.oldNbhd X (P.oldOrder n) 3) S
+      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) U₀ Q
+      (2 * ((T.L : ℝ) ^ 2 * (K.B₃ * P.aStar))) := by
+    rw [hU₀eq]
+    exact hK.isComparisonSetting_axialMinimiser hfit hfit (hS.boxHalfSupport hX)
+      (hS.boxHalfSupport hX) (fun _ ↦ Subset.rfl) Subset.rfl 𝔫.𝔱 haS₀ haS₁
+      (by linarith) (hLt.trans ht₂) ((mul_le_mul_of_nonneg_left hLt zero_le_two).trans ht₃) hV.1
+  -- the averages `e^{iB}D_h` of `U` are regular, since `D_h` is
+  have hcolY : S.HasCollar (ℓ.oldNbhd X (P.oldOrder n) 3) :=
+    (hS.boxHalfSupport hX).hasCollar hfit.two_le_R₂_mul
+  have hmax : max P.aStar β ≤ c' :=
+    max_le (haS.trans (min_le_right _ _)) (hβ.trans (min_le_right _ _))
+  have hmax₀ : 0 ≤ max P.aStar β := haS₀.trans (le_max_left _ _)
+  have hreg : IsRegularData hr S (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (Data.averages hr (U.extend 1)) (C' * max P.aStar β) := by
+    refine (hU.averages_eqOnLayers.isRegularData_iff hfit.two_mul_L_le hcolY).2 ?_
+    exact hdata rfl S hfit.two_mul_L_le (hS.boxHalfSupport hX)
+      (one_le_two.trans K.two_le_eM₁) (by have := K.twentyOne_mul_le_R₂; omega) hmax₀
+      (hmax.trans hc'₁) (hV.1.mono (le_max_left _ _)) B
+      fun j _ b _ _ _ ↦ (hU.norm_le j b).trans (le_max_right _ _)
+  have hX₂ : IsComparisonSetting hG hr D W₁ S (ℓ.oldNbhd X (P.oldOrder n) 3) V₁ U Q
+      (C' * max P.aStar β) :=
+    { two_mul_L_le := hU.two_mul_L_le
+      Ω_subset := hU.Ω_subset
+      hasCollar := hU.hasCollar
+      W_subset := hU.oldNbhd_subset
+      isCritical := hU.isCritical
+      ε_nonneg := by positivity
+      ε_le_εMax := (mul_le_mul_of_nonneg_left hmax hC'₀.le).trans hc'₂
+      isRegularData := hreg }
+  -- the averages of `U_{h,1/2}` on the layers are the data `D_h`
+  have hlay : S.ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) := hmin.containsLayerBlocks
+  have hU₀avg : (Data.averages hr (U₀.extend 1)).EqOnLayers S (ℓ.oldNbhd X (P.oldOrder n) 3)
+      (ℓ.boxHalfData P X V) :=
+    (hlay.averages_extend_eqOnLayers hr Subset.rfl U₀ 1 (ℓ.boxHalfData P X V).background).trans
+      ⟨fun j hj b hb h₁ h₂ ↦ by
+        rw [Data.averages_apply_of_le hr _ hj]
+        exact hX₁.isCritical.mem_constraintSet.2 j hj b hb h₁ h₂⟩
+  exact ⟨⟨_, hX₁⟩, ⟨_, hX₂⟩, hU.averages_eqOnLayers.trans (hU₀avg.symm.expMul hG B)⟩
+
 /-- **`eq:old-region-field`** (Core, `lem:old-region-configuration`).  For a compact connected
 group, numbers `K` at which `thm:minimiser` holds and numbers `Q` at which `prop:comparison` holds
 at the block size and the width of `K` (`ComparisonConstants.ComparesAt`) there are numbers
@@ -435,26 +572,7 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   have hδ := half_pos Q.δ₂_pos
   obtain ⟨ϱ, C, hC, hcomp⟩ :=
     hQ.exists_isComparisonMove_and_mem_orbit (by have := K.twentyOne_mul_le_R₂; omega)
-  obtain ⟨c, C', hc, hC', hdata⟩ := exists_isRegularData_expMul hr hG L
-  have hC'₀ : 0 < C' := by linarith
-  -- the bound `t` of `B₃ a_⋆`
-  obtain ⟨t, ht, ht₁, ht₂, ht₃, ht₄⟩ : ∃ t : ℝ, 0 < t ∧ 2 * t ≤ Q.a₀ ∧
-      (L : ℝ) ^ 2 * t ≤ regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) ≤ Q.εMax ∧
-      Real.sqrt N * ((L : ℝ) ^ 2 * t) ≤ 1 / 512 := by
-    have hc₂ := regAvgSmallConst_pos G hr.pos (zero_lt_one.trans hL)
-    have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-    have hev : ∀ᶠ t : ℝ in nhdsWithin 0 (Set.Ioi 0), 2 * t < Q.a₀ ∧
-        (L : ℝ) ^ 2 * t < regAvgSmallConst G r L ∧ 2 * ((L : ℝ) ^ 2 * t) < Q.εMax ∧
-        Real.sqrt N * ((L : ℝ) ^ 2 * t) < 1 / 512 := by
-      have key : ∀ (f : ℝ → ℝ) {b : ℝ}, Continuous f → f 0 = 0 → 0 < b →
-          ∀ᶠ t in nhdsWithin 0 (Set.Ioi 0), f t < b := fun f b hf h₀ hb ↦
-        (hf.tendsto' 0 0 h₀).mono_left nhdsWithin_le_nhds |>.eventually (gt_mem_nhds hb)
-      exact (key (2 * ·) (by fun_prop) (by simp) Q.a₀_pos).and
-        ((key ((L : ℝ) ^ 2 * ·) (by fun_prop) (by simp) hc₂).and
-        ((key (fun t ↦ 2 * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) Q.εMax_pos).and
-        (key (fun t ↦ Real.sqrt N * ((L : ℝ) ^ 2 * t)) (by fun_prop) (by simp) (by norm_num))))
-    obtain ⟨t, ⟨h₁, h₂, h₃, h₄⟩, ht⟩ := (hev.and self_mem_nhdsWithin).exists
-    exact ⟨t, ht, h₁.le, h₂.le, h₃.le, h₄.le⟩
+  obtain ⟨a, ρ, ha, ha₁, haQ, haN, hρ, hρQ, hset⟩ := hK.exists_isComparisonSetting_oldRegion Q
   -- the block size
   have hθ : 0 < 1 - (L : ℝ)⁻¹ := sub_pos.2 (inv_lt_one_of_one_lt₀ hL₁)
   obtain ⟨eMc₀, heMc₀⟩ : ∃ m : ℕ, max ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))) ≤
@@ -462,23 +580,15 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
     obtain ⟨m, hm⟩ := exists_nat_ge (max ϱ (16 * Real.log L / (Q.δ₂ / 2 * (1 - (L : ℝ)⁻¹))))
     refine ⟨m, hm.trans ?_⟩
     exact_mod_cast (Nat.lt_pow_self hL).le.trans (Nat.le_mul_of_pos_left _ (by omega))
-  -- the bound `c'` of `a_⋆` and `‖B‖`, for the regularity of `e^{iB}D_h`
-  obtain ⟨c', hc', hc'₁, hc'₂⟩ : ∃ c' : ℝ, 0 < c' ∧ c' ≤ c ∧ C' * c' ≤ Q.εMax :=
-    ⟨min c (Q.εMax / C'), lt_min hc (div_pos Q.εMax_pos hC'₀), min_le_left _ _,
-      (le_div_iff₀' hC'₀).1 (min_le_right _ _)⟩
-  have hBa' : K.B₃ * min (min K.a₁v (t / K.B₃)) c' ≤ t :=
-    (le_div_iff₀' hB₃).1 ((min_le_left _ _).trans (min_le_right _ _))
-  refine ⟨min (min K.a₁v (t / K.B₃)) c', min (min Q.ρ c') (1 / (1024 * (C + 1))), C,
-    eMc₀, lt_min (lt_min K.a₁v_pos (div_pos ht hB₃)) hc',
-    (min_le_left _ _).trans (min_le_left _ _),
-    (mul_le_mul_of_nonneg_left hBa' zero_le_two).trans ht₁, le_trans (by gcongr) ht₄,
-    lt_min (lt_min Q.ρ_pos hc') (by positivity), hC, ?_, ?_⟩
-  · calc 2 * (C * min (min Q.ρ c') (1 / (1024 * (C + 1))))
+  refine ⟨a, min ρ (1 / (1024 * (C + 1))), C, eMc₀, ha, ha₁, haQ, haN,
+    lt_min hρ (by positivity), hC, ?_, ?_⟩
+  · calc 2 * (C * min ρ (1 / (1024 * (C + 1))))
         ≤ 2 * ((C + 1) * (1 / (1024 * (C + 1)))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul (le_add_of_nonneg_right zero_le_one)
-            (min_le_right _ _) (by have := Q.ρ_pos; positivity) (by positivity)) zero_le_two
+            (min_le_right _ _) (by positivity) (by positivity)) zero_le_two
       _ = 1 / 512 := by field_simp; norm_num
   intro T n ℓ P X 𝔫 eMc heMc hS hTL hX haS V hV e he R _ D W₁ V₁ U B β hU hβ
+  obtain ⟨⟨_, hX₁⟩, ⟨_, hX₂⟩, havg⟩ := hset hS hX haS hV hU (hβ.trans (min_le_left _ _))
   -- the tests have the numbers of `K`
   obtain rfl : T.L = L := hS.L_eq
   obtain rfl : 𝔫.cubeTest.r = r := hS.r_eq
@@ -489,71 +599,21 @@ theorem IsMinimalOrbit.exists_oldRegionField [ConnectedSpace G.carrier]
   set S := ℓ.boxHalfSeq P X 𝔫 with hSdef
   set U₀ := ℓ.boxHalfMinimiser P X 𝔫 V with hU₀
   have hfit : K.Fits S := hS.fits le_rfl (by norm_num) S
-  have hmin := hS.boxHalfMinimal hX
   have haS₀ := P.aStar_pos.le
-  have haS₁ : P.aStar ≤ K.a₁v := haS.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hBa : K.B₃ * P.aStar ≤ t := (mul_le_mul_of_nonneg_left haS hB₃.le).trans hBa'
   have hBa₀ : 0 ≤ K.B₃ * P.aStar := by positivity
-  have hLt : (T.L : ℝ) ^ 2 * (K.B₃ * P.aStar) ≤ (T.L : ℝ) ^ 2 * t := by gcongr
   have hβ₀ : 0 ≤ β := (norm_nonneg _).trans (hU.norm_le 0 (0, 0))
-  have hβρ : β ≤ Q.ρ := hβ.trans ((min_le_left _ _).trans (min_le_left _ _))
-  -- the configuration `U_{h,1/2}`
-  have hU₀eq : U₀ = axialMinimiser hr S (ℓ.oldNbhd X (P.oldOrder n) 3) hG 𝔫.𝔱 K.a₀v K.a₁v
-      (ℓ.boxHalfData P X V) := by
-    have h := congrFun (hmin.measurableAxialMinimiser_eq 𝔫.𝔱) (ℓ.boxHalfData P X V)
-    rw [hS.a₀v_eq, hS.a₁v_eq] at h
-    rw [hU₀, Label.boxHalfMinimiser, hS.a₀v_eq, hS.a₁v_eq]
-    exact h
-  have hX₁ : IsComparisonSetting hG hr S (ℓ.oldNbhd X (P.oldOrder n) 3) S
-      (ℓ.oldNbhd X (P.oldOrder n) 3) (ℓ.boxHalfData P X V) U₀ Q
-      (2 * ((T.L : ℝ) ^ 2 * (K.B₃ * P.aStar))) := by
-    rw [hU₀eq]
-    exact hK.isComparisonSetting_axialMinimiser hfit hfit (hS.boxHalfSupport hX)
-      (hS.boxHalfSupport hX) (fun _ ↦ Subset.rfl) Subset.rfl 𝔫.𝔱 haS₀ haS₁
-      (by linarith) (hLt.trans ht₂) ((mul_le_mul_of_nonneg_left hLt zero_le_two).trans ht₃) hV.1
-  -- the averages `e^{iB}D_h` of `U` are regular, since `D_h` is
-  have hcolY : S.HasCollar (ℓ.oldNbhd X (P.oldOrder n) 3) :=
-    (hS.boxHalfSupport hX).hasCollar hfit.two_le_R₂_mul
-  have hmax : max P.aStar β ≤ c' :=
-    max_le (haS.trans (min_le_right _ _)) (hβ.trans ((min_le_left _ _).trans (min_le_right _ _)))
-  have hmax₀ : 0 ≤ max P.aStar β := haS₀.trans (le_max_left _ _)
-  have hreg : IsRegularData hr S (ℓ.oldNbhd X (P.oldOrder n) 3)
-      (Data.averages hr (U.extend 1)) (C' * max P.aStar β) := by
-    refine (hU.averages_eqOnLayers.isRegularData_iff hfit.two_mul_L_le hcolY).2 ?_
-    exact hdata rfl S hfit.two_mul_L_le (hS.boxHalfSupport hX)
-      (one_le_two.trans K.two_le_eM₁) (by have := K.twentyOne_mul_le_R₂; omega) hmax₀
-      (hmax.trans hc'₁) (hV.1.mono (le_max_left _ _)) B
-      fun j _ b _ _ _ ↦ (hU.norm_le j b).trans (le_max_right _ _)
-  have hX₂ : IsComparisonSetting hG hr D W₁ S (ℓ.oldNbhd X (P.oldOrder n) 3) V₁ U Q
-      (C' * max P.aStar β) :=
-    { two_mul_L_le := hU.two_mul_L_le
-      Ω_subset := hU.Ω_subset
-      hasCollar := hU.hasCollar
-      W_subset := hU.oldNbhd_subset
-      isCritical := hU.isCritical
-      ε_nonneg := by positivity
-      ε_le_εMax := (mul_le_mul_of_nonneg_left hmax hC'₀.le).trans hc'₂
-      isRegularData := hreg }
-  -- the averages of `U_{h,1/2}` on the layers are the data `D_h`
-  have hlay : S.ContainsLayerBlocks (ℓ.oldNbhd X (P.oldOrder n) 3) := hmin.containsLayerBlocks
-  have hU₀avg : (Data.averages hr (U₀.extend 1)).EqOnLayers S (ℓ.oldNbhd X (P.oldOrder n) 3)
-      (ℓ.boxHalfData P X V) :=
-    (hlay.averages_extend_eqOnLayers hr Subset.rfl U₀ 1 (ℓ.boxHalfData P X V).background).trans
-      ⟨fun j hj b hb h₁ h₂ ↦ by
-        rw [Data.averages_apply_of_le hr _ hj]
-        exact hX₁.isCritical.mem_constraintSet.2 j hj b hb h₁ h₂⟩
   obtain ⟨H, hH, w, hmove, horb⟩ := hcomp S hfit hS.eM₁_le (hS.boxHalfSupport hX)
-    ((le_max_left _ _).trans heMc₀) hX₁ hX₂ (fun j b ↦ (hU.norm_le j b).trans hβρ)
-    (hU.averages_eqOnLayers.trans (hU₀avg.symm.expMul hG B))
+    ((le_max_left _ _).trans heMc₀) hX₁ hX₂
+    (fun j b ↦ (hU.norm_le j b).trans ((hβ.trans (min_le_left _ _)).trans hρQ)) havg
   obtain ⟨u, -, hu⟩ := DomainSeq.mem_orbit_detGauges_iff.1 horb
   refine ⟨H, hH, GaugeTransform.coeHom u * w, ?_, ?_, ?_⟩
   · rw [← GField.gauge_spacingMove, SupportField.restrict_gauge]
     exact hu
   · intro j hj x hx μ ν hμν
     refine hX.plaqDev_le_of_mem_oldLayer hTL (𝔫 := 𝔫) hBa₀ (hG := hG) ?_ hj hx hμν
-    rw [hU₀eq]
+    rw [hU₀, hS.boxHalfMinimiser_eq hX]
     exact (hK.minimiserHyp hfit (hS.boxHalfSupport hX)).axialMinimiser_mem_regularFields 𝔫.𝔱
-      haS₀ haS₁ hV.1
+      haS₀ (haS.trans ha₁) hV.1
   · intro j hj x hx μ ν
     have hsc := hX.sc_boxHalfSeq_of_mem_oldLayer hTL (𝔫 := 𝔫) hj hx
     have hsize := hmove.size_le_of_rowDistGE (hX.rowDistGE_boxHalfSeq hTL hU.eq_zero hj hx)

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.NearOldRegion
+public import CoreLean.WilsonLoop.Core.OldRegionField
 public import CoreLean.WilsonLoop.Core.ThirdInsideMove
 
 /-!
@@ -310,21 +311,6 @@ section Identity
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} {L : ℕ}
   {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
-
-/-- **`U_{h,1/2}` is the minimiser in the axial gauge at the numbers `K`** (Core,
-`def:box-fluctuation`(v)), in the setting of `thm:minimiser`: its measurable form is the minimiser
-itself. -/
-theorem HistoryTests.MinimiserSetting.boxHalfMinimiser_eq {T : CubeSystem} {n : ℕ} {ℓ : Label T n}
-    {P : ROperationParams} {X : Finset (T.pi n ℓ.ord_le).Idx} {𝔫 : StageNumbers T G} {eMc : ℕ}
-    (hS : 𝔫.MinimiserSetting K hr hG eMc) (hX : ℓ.IsSmallOld P.toOperationParams X)
-    (V : Data G T.toScales) :
-    ℓ.boxHalfMinimiser P X 𝔫 V = axialMinimiser 𝔫.cubeTest.hr (ℓ.boxHalfSeq P X 𝔫)
-      (ℓ.oldNbhd X (P.oldOrder n) 3) 𝔫.cubeTest.hG 𝔫.𝔱 K.a₀v K.a₁v (ℓ.boxHalfData P X V) := by
-  have h := congrFun ((hS.boxHalfMinimal hX).measurableAxialMinimiser_eq 𝔫.𝔱)
-    (ℓ.boxHalfData P X V)
-  rw [hS.a₀v_eq, hS.a₁v_eq] at h
-  rw [Label.boxHalfMinimiser, hS.a₀v_eq, hS.a₁v_eq]
-  exact h
 
 /-- **The third identity of `eq:third-inside`** (Core, `prop:third-inside`):
 `U_{h,1/2} = (e^{ia₀𝓗'''})^{w'''}` on the bonds of `Y_a = W_h^{∼3} \ W_h^{∼1}`, with the third line

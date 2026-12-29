@@ -913,6 +913,8 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser
   have _ := @Label.IsSmallOld.oldNbhd_two_subset_boxHalfInner
   have _ := @Label.IsSmallOld.hasInsideBounds
+  -- the second identity: c_1^r is a move of U_{h,1/2} on Y_h.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
   trivial
 
 end CoreLean.WilsonLoop
