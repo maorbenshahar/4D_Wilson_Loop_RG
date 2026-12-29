@@ -1758,6 +1758,8 @@ public import CoreLean.WilsonLoop.Core.MembershipChainCubes
 public import CoreLean.WilsonLoop.Core.MembershipChainExterior
 public import CoreLean.WilsonLoop.Core.MembershipChainFactors
 public import CoreLean.WilsonLoop.Core.MembershipChainRegions
+public import CoreLean.WilsonLoop.Core.MembershipFree
+public import CoreLean.WilsonLoop.Core.MembershipFreeEstimates
 public import CoreLean.WilsonLoop.Core.MembershipFreeStep
 public import CoreLean.WilsonLoop.Core.MidpointPhase
 public import CoreLean.WilsonLoop.Core.MinimalBackgroundBase
