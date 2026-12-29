@@ -90,7 +90,7 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
         ∃ T : LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) →
             LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) → ℂ,
           (∀ B₁ B₂, partialForm C.seqDom z (E.subAction β).toTermFamily (C.cellDomains hj
-              (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a))
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
                 B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
               ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
           IsCellKernel (partialKernel T (C.cellPoint hj a)) (CK * E₀) ρ ∧
@@ -223,7 +223,7 @@ theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL :
         (∀ μ x, (∀ i, |(Polarisation.nc x i : ℝ)| ≤ C.cellNum (j + 1) / 16) →
           B (μ, x + C.cellPoint hj a) = g μ + ∑ κ', (Polarisation.nc x κ' : ℝ) • F κ' μ) →
         ‖partialForm C.seqDom z (E.subAction β).toTermFamily (C.cellDomains hj
-            (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a))
+            (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
             (zoneField C.seqDom Pp.setting.pair hj rfl B)
             (zoneField C.seqDom Pp.setting.pair hj rfl B)‖ ≤
           Cb * E₀ * (Real.exp (-δb * C.cellNum (j + 1)) +

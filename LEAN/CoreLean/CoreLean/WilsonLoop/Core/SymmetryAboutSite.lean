@@ -23,7 +23,7 @@ these are invariant under all the symmetries which fix their centre.
 * `CubeGrid.liftSymm_permAbout`, `CubeGrid.refineSymm_permAbout`: the permutation about a cube of a
   grid lifts to that about its centre; `CubeGrid.refineSymm_translation`, for the translations.
 * `fitsHalfTorus_siteBox`, `Scales.fitsHalfTorus_siteBox`: the balls which fit in half the torus,
-  among them the cube `Q_c`.
+  among them that of the radius `Scales.halfRadius`.
 
 ## References
 
@@ -104,8 +104,9 @@ theorem CubeGrid.refineSymm_translation {n : ℕ} [NeZero n] {g G : CubeGrid n}
     rw [liftSymm_refineSymm _ hd, liftSymm_translation, liftSymm_translation,
       centre_cubeOf_centre hd]
 
-/-- **The ball of radius `ρ < n/4` fits in half the torus.** -/
-theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ < n) :
+/-- **The ball of radius `ρ` with `4 ρ + 2 < n` fits in half the torus**: its sites lie in a box of
+`2 ρ + 1` sites per side. -/
+theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ + 2 < n) :
     FitsHalfTorus (siteBox c ρ) := by
   refine ⟨fun μ ↦ c μ - (ρ : ZMod n), 2 * ρ, by omega, fun y hy μ ↦ ?_⟩
   have h₁ : (y μ - c μ).valMinAbs.natAbs ≤ ρ := (Blocks.cd_le_dinf y c μ).trans (mem_siteBox.1 hy)
@@ -118,14 +119,22 @@ theorem fitsHalfTorus_siteBox [NeZero n] (c : Site n) {ρ : ℕ} (h : 4 * ρ < n
   rw [h₃, ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
   omega
 
-/-- **The cube `Q_c` of the side `½ ℓ_𝕋` fits in half the torus** (Core `lem:cell-energy`): the size
-`2 L^{m_𝕋 + k}` of the torus is not divisible by `4`, so that the sites within `¼ ℓ_𝕋` of `c` lie in
-a cube of a side of less than half the period. -/
-theorem Scales.fitsHalfTorus_siteBox (S : Scales) (c : Site S.size) :
-    FitsHalfTorus (siteBox c (S.size / 4)) := by
+/-- **The radius of the largest ball which fits in half the torus.**  The cube `Q_c` of the side
+`½ ℓ_𝕋` of Core `lem:cell-energy` is the ball of the radius `⌊n/4⌋`, `n = 2 L^{m_𝕋 + k}`; a domain
+which fills it lies in no cube of a side of *less* than `½ ℓ_𝕋`, as `def:regular-terms`(v) asks, and
+the covariance is used for the domains in the ball `Q'_c` of the radius `⌊n/4⌋ − 1`.  The others
+are large, and are among the domains which contribute an error only (Core, the proof, (P)). -/
+def Scales.halfRadius (S : Scales) : ℕ := S.size / 4 - 1
+
+/-- **The ball of the radius `S.halfRadius` fits in half the torus** (Core `lem:cell-energy`): the
+size `2 L^{m_𝕋 + k}` of the torus is not divisible by `4`. -/
+theorem Scales.fitsHalfTorus_siteBox (S : Scales) (h : 0 < S.mT + S.k) (c : Site S.size) :
+    FitsHalfTorus (siteBox c S.halfRadius) := by
   refine WilsonLoop.fitsHalfTorus_siteBox c ?_
   obtain ⟨a, ha⟩ := S.odd_L.pow (n := S.mT + S.k)
-  have : S.size = 2 * S.L ^ (S.mT + S.k) := rfl
+  have h₁ : S.size = 2 * S.L ^ (S.mT + S.k) := rfl
+  have h₂ : 3 ≤ S.L ^ (S.mT + S.k) := S.three_le_L.trans (Nat.le_self_pow h.ne' _)
+  rw [halfRadius]
   omega
 
 end WilsonLoop

@@ -29,6 +29,8 @@ decay `e^{−κ d(X)}` of the terms.
   serves for the tori with a bounded number of cells.
 * `CoreLean.WilsonLoop.RegularFamily.norm_fieldForm_sub_cellEnergy_le`: the energy of a cell and the
   form at a field near `L^F`.
+* `CoreLean.WilsonLoop.RegularFamily.norm_fieldForm_halfRadius_sub_cellEnergy_le`: the same for the
+  form over the domains in less than half the torus.
 
 ## References
 
@@ -360,6 +362,117 @@ theorem RegularFamily.norm_fieldForm_sub_cellEnergy_le
     (by positivity) hK (Real.sqrt_nonneg _) (Real.one_le_exp (CubeGrid.linSize_nonneg _))
     (xNorm_lieLift_affineField_le h8 hn hx₀ hF hZΛ Q.βd) (hW₁ hZΛ)
     ((C.unionSites_subset_siteBox_or_one_le_exp hZ hb).imp_left hW₂)
+
+/-- **The domains in a smaller set** (Core `lem:cell-energy`, the proof, (P)): the form over the
+domains in `Λ` and that over the domains in `Λ' ⊆ Λ` differ by the terms of the domains which leave
+`Λ'`, summed as in `norm_fieldForm_sub_le_cell`. -/
+theorem HasFieldBounds.norm_fieldForm_cellDomains_sub_le {E : TermFamily (N := N) C.seqDom}
+    (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hE₁ : 0 ≤ E₁)
+    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ) {Λ Λ' : Finset (Site C.size)} (hΛ : Λ' ⊆ Λ)
+    {A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG} {w : ℝ} (hw : 0 ≤ w)
+    (hA : ∀ Z : Finset (C.pi (j + 1) hj).Idx, b ∈ Z → Cubes.IsConn Z →
+      (C.pi (j + 1) hj).unionSites Z ⊆ Λ → ¬(C.pi (j + 1) hj).unionSites Z ⊆ Λ' →
+      xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd A ^ 2 ≤
+        w * Real.exp ((C.pi (j + 1) hj).linSize Z)) :
+    ‖fieldForm hG E (C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b)) A A -
+        fieldForm hG E (C.cellDomains hj Λ' ((C.pi (j + 1) hj).sites b)) A A‖ ≤
+      C.M ^ 4 * domainSumBound * (4 * E₁ / ρ ^ 2) * w := by
+  classical
+  have hsub (y) : C.cellDomains hj Λ' ((C.pi (j + 1) hj).sites b) y ⊆
+      C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b) y := by
+    unfold CubeSystem.cellDomains
+    split_ifs
+    · exact Finset.image_subset_image (Finset.monotone_filter_right _ fun _ _ hF ↦
+        ⟨hF.1, hF.2.trans hΛ⟩)
+    · exact subset_rfl
+  have key := h.norm_fieldForm_sub_le_card_mul hρ hE₁ hκ
+    (D := fun y ↦ C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b) y \
+      C.cellDomains hj Λ' ((C.pi (j + 1) hj).sites b) y)
+    (fun y ↦ Finset.sdiff_subset.trans (C.cellDomains_subset _ _ y))
+    (T := C.cellPoints hj b)
+    (fun y hy ↦ by rw [CubeSystem.cellDomains_eq_empty_of_notMem_cellPoints hy, Finset.empty_sdiff])
+    (A := A) (B := 0) hw fun y X hX ↦ ?_
+  · rw [CubeSystem.card_cellPoints, Nat.cast_pow, map_zero, sub_zero] at key
+    refine le_of_eq_of_le (congrArg _ ?_) key
+    simp only [fieldForm_apply]
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun y _ ↦ (Finset.sum_sdiff_eq_sub (hsub y)).symm
+  obtain ⟨hX, hX'⟩ := Finset.mem_sdiff.1 hX
+  obtain ⟨Z, hb, hZ, rfl, hZΛ, hd⟩ := CubeSystem.exists_of_mem_cellDomains_sites hX
+  have hz : xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd
+      0 = 0 := (xNorm_isSupOf _ _ _ _).zero_le.antisymm (xNorm_nonneg _ _ _ _ _)
+  rw [hd, sub_zero, hz, mul_zero, zero_add, ← sq]
+  refine hA Z hb hZ hZΛ fun hZ' ↦ hX' ?_
+  by_cases hy : C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b)
+  · rw [CubeSystem.cellDomains, ite_eq_left hy]
+    refine Finset.mem_image.2 ⟨Z, Finset.mem_filter.2 ⟨Cubes.mem_domains.2 hZ, ?_, hZ'⟩, rfl⟩
+    rw [CubeGrid.mem_pointsIn] at hy ⊢
+    rwa [CubeGrid.mem_unionSites, CubeGrid.mem_sites.1 hy]
+  · rw [CubeSystem.cellDomains_eq_empty hy] at hX
+    exact absurd hX (Finset.notMem_empty _)
+
+/-- **The fine field and the domains in half the torus** (Core `lem:cell-energy`, "The fine field"
+and (P)): `norm_fieldForm_sub_cellEnergy_le` for the form over the domains in the ball of the radius
+`Scales.halfRadius`, where the terms are covariant.  The domains which fill `Q_c` are among the far
+domains, and add the constant `(√N + K)²`. -/
+theorem RegularFamily.norm_fieldForm_halfRadius_sub_cellEnergy_le
+    (h : HasFieldBounds Q hj (E.subAction β).toTermFamily ρ E₁ κ) (hρ : 0 < ρ) (hE₁ : 0 ≤ E₁)
+    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ) (h8 : 8 * (C.pi (j + 1) hj).side ≤ C.size)
+    (hn : 16 ≤ C.cellNum (j + 1)) (hx₀ : x₀ ∈ (C.pi (j + 1) hj).sites b)
+    (hF : ∀ κ ν, ‖F κ ν‖ ≤ f) {W : Fin 4 × Site C.size → LieSpace hG} {K r : ℝ} (hK : 0 ≤ K)
+    (hW : ∀ Z : Finset (Site C.size),
+      (Z ⊆ siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4) →
+        xNorm (S := C.seqDom) hG (C.toTorus Z) (j + 1) Q.βd
+          (C.lieLift hG (W - affineField x₀ (C.spacing 0 • F))) ≤
+            K * (C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f)) ∧
+      (Z ⊆ siteBox ((C.pi (j + 1) hj).centre b) (C.size / 16) →
+        xNorm (S := C.seqDom) hG (C.toTorus Z) (j + 1) Q.βd
+          (C.lieLift hG (W - affineField x₀ (C.spacing 0 • F))) ≤
+            K * (Real.exp (-r * C.cellNum (j + 1)) *
+              (C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f)))) :
+    ‖fieldForm hG (E.subAction β).toTermFamily (C.cellDomains hj
+          (siteBox ((C.pi (j + 1) hj).centre b) C.halfRadius) ((C.pi (j + 1) hj).sites b))
+          (C.lieLift hG W) (C.lieLift hG W) -
+        E.cellEnergy (C.spacing 0) hG β (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
+          ((C.pi (j + 1) hj).sites b) x₀ fun κ ν ↦ LieSpace.val (F κ ν)‖ ≤
+      C.M ^ 4 * domainSumBound * (4 * E₁ / ρ ^ 2) *
+        ((K * (2 * √N + K) + (√N + K) ^ 2) * (Real.exp (-r * C.cellNum (j + 1)) +
+          Real.exp 3 * Real.exp (-(C.cellNum (j + 1) / (16 * C.M)))) *
+            (C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f) ^ 2) := by
+  have hf : 0 ≤ f := (norm_nonneg _).trans (hF 0 0)
+  set t := C.cellNum (j + 1) * C.spacing (j + 1) ^ 2 * f
+  have ht : 0 ≤ t := by positivity
+  set z := Real.exp 3 * Real.exp (-(C.cellNum (j + 1) / (16 * C.M) : ℝ))
+  have hside := (C.pi (j + 1) hj).side_pos
+  have h₁ := h.norm_fieldForm_cellDomains_sub_le hρ hE₁ hκ (b := b)
+    (siteBox_mono ((C.pi (j + 1) hj).centre b) (Nat.sub_le (C.size / 4) 1))
+    (A := C.lieLift hG W) (w := (√N + K) ^ 2 * z * t ^ 2) (by positivity)
+    fun Z hb hZ hZΛ hZ' ↦ ?_
+  · have h₂ := norm_fieldForm_sub_cellEnergy_le h hρ hE₁ hκ h8 hn hx₀ hF hK hW
+    rw [norm_sub_rev] at h₁
+    refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h₁ h₂).trans ?_)
+    rw [← mul_add]
+    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (mul_nonneg (by positivity)
+      domainSumBound_nonneg) (by positivity))
+    linarith [show 0 ≤ (√N + K) ^ 2 * Real.exp (-r * C.cellNum (j + 1)) * t ^ 2 by positivity]
+  -- a domain which leaves the ball is a far one
+  have hfar := (C.unionSites_subset_siteBox_or_one_le_exp hZ hb).resolve_left fun h₀ ↦
+    hZ' (h₀.trans (siteBox_mono _ (show C.size / 16 ≤ C.size / 4 - 1 by omega)))
+  have hsup := xNorm_isSupOf (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1)
+    Q.βd
+  have hx : xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd
+      (C.lieLift hG W) ≤ (√N + K) * t := by
+    have e : C.lieLift hG W = C.lieLift hG (affineField x₀ (C.spacing 0 • F)) +
+        C.lieLift hG (W - affineField x₀ (C.spacing 0 • F)) := by
+      rw [← map_add, add_sub_cancel]
+    rw [e, add_mul]
+    refine hsup.2 _ _ (by positivity) fun k ↦ ?_
+    rw [map_add]
+    exact (norm_add_le _ _).trans (add_le_add
+      ((hsup.1 _ k).trans (xNorm_lieLift_affineField_le h8 hn hx₀ hF hZΛ Q.βd))
+      ((hsup.1 _ k).trans ((hW _).1 hZΛ)))
+  refine (pow_le_pow_left₀ (xNorm_nonneg _ _ _ _ _) hx 2).trans ?_
+  linarith [mul_le_mul_of_nonneg_left hfar (show 0 ≤ (√N + K) ^ 2 * t ^ 2 by positivity)]
 
 end Cell
 

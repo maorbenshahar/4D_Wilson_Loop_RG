@@ -16,7 +16,7 @@ exponentially small error.  This file proves the bound.
 ## Main definitions
 
 * `RegularFamily.cellTotal`: the part of the sum of a family which belongs to a cell, the points in
-  the cell and the domains in the cube `Q_c`.
+  the cell and the domains in the cube `Q'_c`, the ball of the radius `Scales.halfRadius`.
 
 ## Main statements
 
@@ -41,7 +41,7 @@ exponentially small error.  This file proves the bound.
   hence for `δ ≤ δ₄`; for a `δ` which does not depend on `M` it would not be, for large `n`.  The
   use of the lemma in `lem:cell-smooth`, with `n ≥ 32 M/h`, needs a multiple of `h^{4+β'}` only,
   with a constant which may depend on `M`, and has `e^{−n/(4M)} ≤ e^{−8/h}`.
-* **No powers of `n`.**  The rest, the domains outside the cubes `Q_c` of their points, is one part
+* **No powers of `n`.**  The rest, the domains outside the cubes `Q'_c` of their points, is one part
   of the sum over all base points.  Its polarisation decays in the distance of the bonds by itself
   (`HasNearBounds.isPolarisationDecay`), so its moments have no power of `n`.
 
@@ -107,13 +107,13 @@ section Cell
 variable {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k}
 
 /-- **The part of the sum of a family which belongs to a cell** (Core `eq:cell-energy`): for the
-cube `a` of `π_{j+1}` with the centre `c`, `B ↦ ∑_{z ∈ a} 𝐄(Q_c, U(B), z)`, the sum over the points
-`z` of `T^{(j+1)}` in `a` of the terms of the domains in `Q_c`, at configurations `U(B)`. -/
+cube `a` of `π_{j+1}` with the centre `c`, `B ↦ ∑_{z ∈ a} 𝐄(Q'_c, U(B), z)`, the sum over the points
+`z` of `T^{(j+1)}` in `a` of the terms of the domains in `Q'_c`, at configurations `U(B)`. -/
 def RegularFamily.cellTotal (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) (s : ℂ)
     (hG : G.LieInput) {V : Type*} (U : V → Config N C.size) (a : (C.pi (j + 1) hj).Idx) (B : V) :
     ℂ :=
   ∑ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites a),
-    E.sumIn s hG (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) (U B) z
+    E.sumIn s hG (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) (U B) z
 
 namespace RegularFamily.IsRegular
 
@@ -138,9 +138,9 @@ theorem exists_cellTotal_translate (hP₀ : P₀.Good) (hP : P.setting.consts.Sa
         (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a := by
   have hsite : (LatticeSymm.translation (a' - a)).site a = a' := by
     rw [LatticeSymm.translation_site, add_sub_cancel]
-  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)).image
+  have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius).image
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site =
-        siteBox ((C.pi (j + 1) hj).centre a') (C.size / 4) := by
+        siteBox ((C.pi (j + 1) hj).centre a') C.halfRadius := by
     rw [LatticeSymm.image_siteBox, ← CubeGrid.centre_site, hsite]
   have hS : ((C.pi (j + 1) hj).sites a).image
       ((C.pi (j + 1) hj).liftSymm (.translation (a' - a))).site = (C.pi (j + 1) hj).sites a' := by
@@ -148,7 +148,8 @@ theorem exists_cellTotal_translate (hP₀ : P₀.Good) (hP : P.setting.consts.Sa
       hsite, CubeGrid.unionSites_singleton]
   have key := hE.eventually_sum_sumIn_torusMovedMinimiser_fieldEquiv hP₀ hP hL H hK hR hLe hα₀ hα₁
     (k := .translation (a' - a)) (fun _ ↦ rfl)
-    (C.toScales.fitsHalfTorus_siteBox ((C.pi (j + 1) hj).centre a)) ((C.pi (j + 1) hj).sites a)
+    (C.toScales.fitsHalfTorus_siteBox (by omega) ((C.pi (j + 1) hj).centre a))
+    ((C.pi (j + 1) hj).sites a)
   rw [hΛ, hS, CubeGrid.refineSymm_translation (C.cells_side_dvd_pi hj),
     LatticeSymm.fieldEquiv_translation] at key
   exact ⟨_, key⟩
@@ -161,7 +162,7 @@ cell are at most `M⁴` times
 `‖∑_x Π_{μν}(x) x_κ x_λ‖ + N C_ρ A e^{−(¼ m − 3)} ∑_{v ∈ ℤ⁴} |v|² e^{−½ρ|v|}`,
 
 `Π` the polarisation of `F` and `m = ℓ_𝕋/(M a_{j+1})`.  The cells are translates of each other and
-have the sum `F`, up to the domains which do not lie in the cube `Q_c` of their point; these are
+have the sum `F`, up to the domains which do not lie in the cube `Q'_c` of their point; these are
 large (`CubeSystem.le_linearSize_of_mem_outerDomains`).  One unit of the rate `κ` is spent for
 them.  As `m = n/M`, `n = ℓ_𝕋/a_{j+1}`, the error is of the size `e^{−n/(4M)}`: at most the error
 `M⁸ n⁸ e^{−δ n}` of the Core, up to a constant, for `δ ≤ 1/(4M)`. -/
@@ -208,7 +209,7 @@ theorem norm_polarisationPairMoment_cellTotal_le (hP₀ : P₀.Good)
       ∑ a, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG U a B + F' B := by
     filter_upwards [hE.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK hR hLe
       c hα₀ hα₁, eventually_all.2 fun a : (C.pi (j + 1) hj).Idx ↦
-        hpart (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)]
+        hpart (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)]
       with B h₁ h₂
     rw [h₁, CubeSystem.cellDomains_univ, CubeSystem.partialPhi_eq_sum_innerDomains]
     exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun a _ ↦ (h₂ a).symm) (congrFun hrest _).symm

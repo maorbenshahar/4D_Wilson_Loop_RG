@@ -164,7 +164,8 @@ theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ}
   have hM₀ : (0 : ℝ) < (L : ℝ) ^ eM := pow_pos (Nat.cast_pos.2 (by omega)) _
   set δ := min δb (min r (1 / (16 * (L : ℝ) ^ eM)))
   have hδ : 0 < δ := lt_min hδb (lt_min hr (by positivity))
-  refine ⟨Cb + c₁ * (K * (2 * √N + K)) * (1 + Real.exp 3), by positivity, δ, hδ, max n₀ 48, ?_⟩
+  refine ⟨Cb + c₁ * (K * (2 * √N + K) + (√N + K) ^ 2) * (1 + Real.exp 3),
+    by positivity, δ, hδ, max n₀ 48, ?_⟩
   intro C hCL hCM c hc Pp hPp hPβ j hj E E₀ hE hcov ℓr β hℓ₀ hβ h8 hlarge b x₀ hx₀ F f hF
   have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
   have hf₀ : 0 ≤ f := (norm_nonneg _).trans (hF 0 0)
@@ -193,18 +194,18 @@ theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ}
     (Pp.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) (Nat.succ_pos j) hj
   have h₁ := hfb.fieldForm_lieLift_eq_partialForm hρ (hsimple.simpleLie _) G.isClosed_mats
     G.isConnected_carrier (hPp.aV0_eq ▸ hP₀.2.2.2.1) z
-    (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4)) ((C.pi (j + 1) hj).sites b) hWc
+    (siteBox ((C.pi (j + 1) hj).centre b) C.halfRadius) ((C.pi (j + 1) hj).sites b) hWc
     (by rw [hWQ])
   obtain ⟨hB, F₂, hF₂, hBa⟩ := exists_affine_smul_levelAverage_cutAffineField hn48 b hc₀ hF rfl
   have h₂ := Hb C hCL hCM c hc Pp hPp (hPβ.trans_le hβd) hj E hE hcov hℓ₀ hβ z
     b hB (fun μ ↦ hB _) hF₂ hBa
   rw [← h₁] at h₂
-  have h₃ := RegularFamily.norm_fieldForm_sub_cellEnergy_le hfb hρ (mul_nonneg hA hE₀) hκ₁ h8
-    (by omega) hx₀ hF hK.le (W := W) (r := r) fun Z ↦ ?_
+  have h₃ := RegularFamily.norm_fieldForm_halfRadius_sub_cellEnergy_le hfb hρ
+    (mul_nonneg hA hE₀) hκ₁ h8 (by omega) hx₀ hF hK.le (W := W) (r := r) fun Z ↦ ?_
   · rw [norm_sub_rev] at h₃
     have h₄ := (norm_le_norm_add_norm_sub' _ _).trans (add_le_add h₂ h₃)
     refine energy_le_of_large (T := E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2)
-      (K₁ := K * (2 * √N + K)) (c₁ := c₁) hT₀ hCb hc₁' (by positivity) hM₁ hn₁
+      (K₁ := K * (2 * √N + K) + (√N + K) ^ 2) (c₁ := c₁) hT₀ hCb hc₁' (by positivity) hM₁ hn₁
       (Real.exp_pos (-δ * C.cellNum (j + 1))).le
       (Real.exp_pos (-δ * (ℓr / C.L ^ (j + 1)))).le (hexp hδ₁ (Nat.cast_nonneg _))
       (hexp hδ₁ (by positivity)) (hexp hδ₂ (Nat.cast_nonneg _)) (hexp hδ₃ (Nat.cast_nonneg _))

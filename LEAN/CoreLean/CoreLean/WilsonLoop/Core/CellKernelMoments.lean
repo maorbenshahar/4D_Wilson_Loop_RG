@@ -30,7 +30,7 @@ moments (`IsCellKernel.norm_pairMoment_le`).
 ## Implementation notes
 
 * The errors are explicit: `C M⁴ A e^{−(m/4 − 3)}`, `m = n/M`, for the domains outside the cubes
-  `Q_c` (`Core/CellMoments.lean`), and `C (n + 2)¹³ M⁴ A e^{−ρ(n/2 − 2)}` from the seam of the
+  `Q'_c` (`Core/CellMoments.lean`), and `C (n + 2)¹³ M⁴ A e^{−ρ(n/2 − 2)}` from the seam of the
   torus, `n = ℓ_𝕋/a_{j+1}`.
 
 ## References
@@ -138,7 +138,7 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
         ∃ T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
             LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ,
           (∀ B₁ B₂, partialForm C.seqDom c E.toTermFamily (C.cellDomains hj
-              (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a))
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
                 B₁ B₂ = ∑ b, ∑ b', T b b' * Matrix.trace
               ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
           IsCellKernel (partialKernel T (C.cellPoint hj a)) (C_G * (C.M : ℝ) ^ 4 * A) ρ ∧
@@ -154,7 +154,7 @@ theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [Compact
   intro C j hj P P₀ r hr L K e he R _ E α₀ α₁ E₀ κ hP₀ hP hL H hK hR hLe hα₀ hα₁ hE c r₁ A κ₁ δ hN
     hκ₁ ρ hρ hρδ hρM hF η hη a
   have hD := CubeSystem.cellDomains_subset (hj := hj)
-    (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4)) ((C.pi (j + 1) hj).sites a)
+    (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)
   obtain ⟨T, hT, hdec⟩ := hcoeff hN hD (by linarith) hρ.le hρδ
     (by simpa [CubeSystem.M, C.seqDom_L] using hρM)
     (fun y hy ↦ CubeSystem.cellDomains_eq_empty_of_notMem_cellPoints hy)
