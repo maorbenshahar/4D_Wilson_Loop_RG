@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
-public import CoreLean.WilsonLoop.Core.StepWorld
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientDictionary
+public import CoreLean.WilsonLoop.Proof.StepWorldPolarisation
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
 
 /-!
@@ -23,6 +23,8 @@ which the application needs.
   numbers of a history of the tube are admissible numbers of the steps.
 * `ParameterConstants.TubeSetting.Admits.refLength_mem_window`: on the tori above one which admits
   the last step half the side is a reference length.
+* `StepWorld.norm_div_sub_polBeta_le_iff`: the error of `β / N` for upstream's coefficient is
+  `N⁻¹` times that of `β` for ours.
 * `StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le`: a reference coefficient of the Core's step
   is a number near the coefficient `β(𝐄)` of our torus.
 * `DensityConstants.isRefCoeff_iff_isCoefficient`: the two notions of a reference coefficient agree.
@@ -105,7 +107,7 @@ theorem cast_size : (S.cubeSystem.size : ℝ) = (L : ℝ) ^ S.k * ellT L S.mT :=
 
 /-- **Half the side is a reference length** on every torus above one which admits the last step
 ([WL] `sec:flow-coefficients`; Core `def:reference-coefficient`): `32 M a_k ≤ ½ℓ_𝕋 ≤ ℓ_𝕋`, in the
-units `a_k = 1`.  This contains the window `M ≤ ℓ_r ≤ ℓ_𝕋` of `exists_stepWorld_tori`. -/
+units `a_k = 1`.  In particular it lies in the window `M ≤ ℓ_r ≤ ℓ_𝕋` of `exists_stepWorld_tori`. -/
 theorem Admits.refLength_mem_window (h : S.Admits) {m : ℕ} (hm : S.mT ≤ m) :
     ellT L m / 2 ∈ Set.Icc (32 * (S.cubeSystem.M : ℝ)) (ellT L m) := by
   have hL : (3 : ℝ) ≤ L := by exact_mod_cast PC.three_le_L
@@ -135,6 +137,31 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
   {Φ : StepFrame C G} {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)}
   {j : ℕ} {hj : j + 1 ≤ C.k} {E₀ : ℝ}
 
+/-- **The error for the trace form is `N⁻¹` times ours** (Core `def:polarisation`): for a frame with
+the numbers of the steps, a family of old terms whose terms are those of `𝐄` at the scale `j + 1`,
+and the coefficients `P` of its polarisation for the trace form `Tr XY`, the number `β / N` is
+within `e` of upstream's coefficient `β(P)` if and only if `β` is within `N e` of `β(𝐄)`. -/
+theorem StepWorld.norm_div_sub_polBeta_le_iff (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
+    {T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ}
+    (hT : T.E = regularTermFamily Φ.D₀ E (j + 1))
+    {ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj}
+    {P : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) →
+      LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → ℂ}
+    (hP : ∀ B₁ B₂ : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → G.lieCSubmodule Φ.c.hG,
+      polForm Φ.D₀.toSeqDom ch T.E B₁ B₂ = ∑ b, ∑ b', P b b' *
+        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (β e : ℝ) :
+    ‖((β / N : ℝ) : ℂ) - Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P‖ ≤ e ↔
+      ‖(β : ℂ) - Φ.c.familyCoeff hj (E (j + 1) hj)‖ ≤ N * e := by
+  have h : (β : ℂ) - N * Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P =
+      N * (((β / N : ℝ) : ℂ) - Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P) := by
+    push_cast
+    rw [mul_sub, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (NeZero.ne N))]
+  rw [Φ.c.familyCoeff_eq_mul_polBeta E hj 𝒲.setting.isMinimalOrbit 𝒲.connected 𝒲.simple 𝒲.good
+    𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer 𝒲.blockSize_le 𝒲.βd_le_βb ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
+    𝒲.polarisation_rate_le T hT hP, h, norm_mul, Complex.norm_natCast,
+    mul_le_mul_iff_right₀ (Nat.cast_pos.2 (NeZero.pos N))]
+
 /-- **The reference coefficients of the step of the Core are the numbers near the coefficient of
 our torus** (Core `def:reference-coefficient`, `def:polarisation`): for a frame with the numbers of
 the steps and a family whose terms of the scale `j + 1` are those of a family of old terms, `β` is a
@@ -150,54 +177,18 @@ theorem StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le (𝒲 : StepWorld Φ
           Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ C.M *
           Real.exp (-(min Φ.ref.δ₆ (C.M : ℝ)⁻¹ / 4) * (Φ.ℓr / (4 * sp C.L C.k (j + 1))))) := by
   have hj1 : 1 ≤ j + 1 := Nat.le_add_left 1 j
-  have hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ Φ.c.κ := by
-    have h₁ := 𝒲.classes.rate
-    have h₂ := Real.log_pos one_lt_two
-    have h₃ := 𝒲.κ_nonneg
-    linarith only [h₁, h₂, h₃]
-  -- the pair setting of the frame is one of `prop:polarisation`
-  have hs := 𝒲.numbers.P_eq
-  have hϱ : Φ.Q₀.P.ϱ ≤ Φ.Q₀.layer.ϱb := by
-    rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, 𝒲.numbers.layer_eq]
-    exact 𝒲.ϱ_le
-  have hM : 2 * (27 + C.L) * C.L ^ Φ.Q₀.mc ≤ C.L ^ C.eM := by
-    rw [𝒲.numbers.mc_eq]
-    exact 𝒲.block_le
-  have hβd : Φ.Q₀.βd ≤ Φ.Q₀.P.βb := by
-    rw [hs.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, 𝒲.numbers.βd_eq]
-    exact 𝒲.βd_le
-  have hN : (0 : ℝ) < N := Nat.cast_pos.2 (NeZero.pos N)
-  have hMe : (C.M : ℝ) = (C.L : ℝ) ^ C.eM := by rw [CubeSystem.M, Nat.cast_pow]
-  -- the error of `β / N` for the trace form is `N⁻¹` times that of `β`
-  have key : ∀ (T' : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ),
-      T'.E = regularTermFamily Φ.D₀ E (j + 1) →
-      ∀ (ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj)
-        (P : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) →
-          LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → ℂ),
-      (∀ B₁ B₂, polForm Φ.D₀.toSeqDom ch T'.E B₁ B₂ = ∑ b, ∑ b', P b b' *
-        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) →
-      ∀ e : ℝ, ‖((β / N : ℝ) : ℂ) - Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P‖ ≤ e ↔
-        ‖(β : ℂ) - Φ.c.familyCoeff hj (E (j + 1) hj)‖ ≤ N * e := by
-    intro T' hT' ch P hP e
-    rw [Φ.c.familyCoeff_eq_mul_polBeta E hj 𝒲.setting.isMinimalOrbit 𝒲.connected 𝒲.simple 𝒲.good
-      𝒲.L_eq hs hϱ hM hβd ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀ hκ T' hT' hP]
-    have h : (β : ℂ) - N * Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P =
-        N * (((β / N : ℝ) : ℂ) - Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P) := by
-      push_cast
-      rw [mul_sub, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (NeZero.ne N))]
-    rw [h, norm_mul, Complex.norm_natCast, mul_le_mul_iff_right₀ hN]
-  obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats 𝒲.connected
-    𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
-  rw [hMe]
+  rw [show (C.M : ℝ) = (C.L : ℝ) ^ C.eM by rw [CubeSystem.M, Nat.cast_pow]]
   constructor
   · rintro ⟨T', hT', ch, -, h⟩
-    obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq hs hϱ hM hβd hj1 hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos
-      hE₀ hκ T'
-    exact (key T' hT' ch P hP _).1 (h P hP)
+    obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats
+      𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
+    obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer
+      𝒲.blockSize_le 𝒲.βd_le_βb hj1 hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀ 𝒲.polarisation_rate_le T'
+    exact (𝒲.norm_div_sub_polBeta_le_iff hE₀ hT' hP β _).1 (h P hP)
   · intro h
     obtain ⟨ch⟩ := zone_chart_univ Φ.c.hG G.isClosed_mats 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀
-      𝒲.L_eq hs hϱ hM hj1 hj
-    exact ⟨T, hT, ch, 𝒲.ℓr_le, fun P hP ↦ (key T hT ch P hP _).2 h⟩
+      𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer 𝒲.blockSize_le hj1 hj
+    exact ⟨T, hT, ch, 𝒲.ℓr_le, fun P hP ↦ (𝒲.norm_div_sub_polBeta_le_iff hE₀ hT hP β _).2 h⟩
 
 /-- **The two notions of a reference coefficient agree** (Core `def:reference-coefficient`,
 `eq:reference-coefficient`): in the setting of

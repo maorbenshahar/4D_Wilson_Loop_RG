@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.FamilyPolarisation
 public import CoreLean.WilsonLoop.Core.OldTermsLink
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.Core.RegularTermsLink
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 public import CoreLean.MinSums12
 public import CoreLean.PolarisationProp
@@ -186,28 +187,10 @@ end Polarisation
 namespace DensityConstants
 
 variable [CompactSpace G.carrier] {C : CubeSystem} (c : DensityConstants C G)
-  {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R] (D : DomainSeq C.toScales C.eM he R)
+  {he : C.eM ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales C.eM he R}
   (E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj))
   {j : ℕ} (hj : j + 1 ≤ C.k)
 
-/-- **The total of a family is the sum of its terms on a sequence of domains** (Core
-`eq:regular-sum`): over the points of `T^{(j+1)}` and all the domains, at one configuration. -/
-theorem sum_sumIn_eq_sum_regularSumAt (U : Config N C.size) :
-    ∑ z, (E (j + 1) hj).sumIn (C.spacing 0 : ℂ) c.hG Finset.univ U z =
-      ∑ y : Site (nn (hS D.toSeqDom) D.toSeqDom.mT D.toSeqDom.k (j + 1)),
-        regularSumAt c.hG (j + 1) (regularTermFamily D E (j + 1)) (U.cast D.size_eq_N0)
-          (levelPoint D.toSeqDom (j + 1) y) := by
-  rw [← (Site.castEquiv (D.cellNum_eq_nn hj)).sum_comp]
-  refine Finset.sum_congr rfl fun z _ ↦ ?_
-  have h := regularSum_regularTermFamily D c.hG E hj Finset.univ U z
-  rw [show PairConcrete.aC D.toSeqDom = (C.spacing 0 : ℂ) from congrArg _ D.a0_toSeqDom] at h
-  refine h.symm.trans ?_
-  rw [Scales.toTorus_univ]
-  refine Eq.trans ?_ (congrArg _ (D.levelPoint_cast hj z)).symm
-  exact finsum_congr fun X ↦ finsum_congr_Prop
-    (propext (and_congr_right' (and_iff_left (Set.subset_univ X)))) fun _ ↦ rfl
-
-variable {D} in
 /-- **The total of a family at the minimal configurations is upstream's `Φ` near `0`** (Core
 `def:polarisation`, `lem:minimal-sums`): let `P₀` be good constants on a sequence `R₀`, `Q` a pair
 setting of `prop:polarisation` at `P₀` on a sequence of domains `D` of the torus, and let the terms
@@ -251,13 +234,14 @@ theorem eventually_familyTotal_eq_polPhi (H : c.minimiser.IsMinimalOrbit c.hr c.
     hR hLe R₀ hL P₀ hP₀ Q hSame hϱ hM ch] with B hB hUG hU
   obtain ⟨w, hw, hU⟩ := hU
   have hreal := real_of_gauge hw hU hUG.1.1
-  refine (c.sum_sumIn_eq_sum_regularSumAt D E hj _).trans (Finset.sum_congr rfl fun y _ ↦ ?_)
+  -- the total is the sum of the terms on `D`, over the points of `T^{(j+1)}`
+  refine ((finsum_regularSumAt_regularTermFamily D hj E c.hG _).symm.trans
+    (sum_levelPoint _ hj _).symm).trans (Finset.sum_congr rfl fun y _ ↦ ?_)
   rw [← hT]
   refine (congrArg (fun U ↦ regularSumAt c.hG (j + 1) T.E U _) hU).trans ?_
   exact T'.regularSumAt_gauge G.isClosed_mats hconn hreal (hmem _ hB) hw
     (levelPoint_mem_lattice D.toSeqDom hj y)
 
-variable {D} in
 /-- **The coefficient of a family is `N` times upstream's** (Core `def:polarisation`,
 `prop:polarisation`(ii)): in the setting of `eventually_familyTotal_eq_polPhi`, for a simple group
 and a rate `κ` above the threshold of `prop:polarisation`, `β(𝐄) = N β(P)` for the coefficients `P`
