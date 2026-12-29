@@ -127,6 +127,9 @@ theorem exists_isThirdPairInside_one (G : GaugeGroup N) (hL : 28 ≤ C.L) (heMc 
       { third_eq := fun b _ ↦ by rw [h₁, h₅, e₁, e₂]
         real_eq := fun b _ ↦ by rw [h₃, h₆, e₁, e₂]
         half_eq := fun b _ ↦ by rw [h₃, h₈, h₇, e₁, e₂]
+        off_support := fun _ _ _ ↦ by rw [h₁, h₃]; exact ⟨rfl, rfl⟩
+        forms_zero := fun _ _ ↦ ⟨rfl, rfl⟩
+        gauges_one := fun _ _ ↦ by rw [h₅, h₆]; exact ⟨rfl, rfl⟩
         inner_mem := fun _ _ ↦ lie0C
         real_mem := fun _ _ ↦ lie0
         surface_mem := fun _ _ ↦ by rw [h₈]; exact lie0

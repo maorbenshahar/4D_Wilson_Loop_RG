@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxShellWeight
-public import CoreLean.WilsonLoop.Core.ThirdPairBox
+public import CoreLean.WilsonLoop.Core.ThirdPairContinuation
 
 /-!
 # The third pair on the set `𝒲₂`
@@ -86,13 +86,31 @@ theorem mem_thirdNear_of_dinf_le (h𝒳 : ℓ.AreSmallOld P.toOperationParams �
   rw [dinf_comm z x, mul_assoc]
   omega
 
-/-- The set of the relations lies in `Y_h^-`. -/
+/-- A site of the relations and its nearest neighbours lie in the geometric box. -/
+theorem mem_thirdBoxRegion_of_near (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc)
+    (heMc : eMc + 2 ≤ C.eM) {x z : Site C.size} (hx : x ∈ ℓ.thirdNear P 𝒳 Y eMc)
+    (hz : dinf x z ≤ 1) : z ∈ ℓ.thirdBoxRegion P 𝒳 Y := by
+  obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h14 heMc
+  exact h𝒳.mem_thirdBox_of_dinf_le hY (mem_inter.1 hx).1 (mem_inter.1 hx).2
+    (by rw [mul_assoc]; omega)
+
+/-- The geometric box contains the set of the relations. -/
+theorem thirdNear_subset_thirdBoxRegion (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc)
+    (heMc : eMc + 2 ≤ C.eM) : ℓ.thirdNear P 𝒳 Y eMc ⊆ ℓ.thirdBoxRegion P 𝒳 Y :=
+  fun _ hx ↦ mem_thirdBoxRegion_of_near h𝒳 hY hL h14 heMc hx (by simp)
+
+/-- The Core names all of `Y_h^-` in `prop:third-pair`. By the convention after
+`def:successive-sequences` we read the interior bounds inside `W⁺` (MathePhysics#87). -/
 theorem thirdNear_subset_thirdBoxInner (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y) (hL : 4 ≤ C.L) (h14 : 14 ≤ C.L ^ eMc)
-    (heMc : eMc + 2 ≤ C.eM) : ℓ.thirdNear P 𝒳 Y eMc ⊆ ℓ.thirdBoxInner P 𝒳 Y := fun x hx ↦ by
+    (heMc : eMc + 2 ≤ C.eM) : ℓ.thirdNear P 𝒳 Y eMc ∩ ℓ.supportPlus ⊆
+      ℓ.thirdBoxInner P 𝒳 Y := fun x hx ↦ by
+  obtain ⟨hx, hs⟩ := mem_inter.1 hx
   obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h14 heMc
   obtain ⟨h₁, h₂⟩ := mem_inter.1 hx
-  refine h𝒳.mem_thirdBoxInner hY h₁ h₂ ?_
+  refine h𝒳.mem_thirdBoxInner hY h₁ h₂ (fun _ ↦ hs) ?_
   rw [mul_assoc]
   omega
 
@@ -105,7 +123,8 @@ theorem thirdSurface_subset_thirdBoxInner (h𝒳 : ℓ.AreSmallOld P.toOperation
     ℓ.thirdSurface P 𝒳 Y ⊆ ℓ.thirdBoxInner P 𝒳 Y := fun x hx ↦ by
   obtain ⟨h₁, h₂⟩ := mem_inter.1 hx
   obtain ⟨⟨w, hw, hxw⟩, -⟩ := mem_chainStrip.1 h₂
-  exact h𝒳.mem_thirdBoxInner hY h₁ (mem_siteNbhd.2 ⟨w, hw, hxw⟩) (by omega)
+  exact h𝒳.mem_thirdBoxInner hY h₁ (mem_siteNbhd.2 ⟨w, hw, hxw⟩)
+    (fun h ↦ (disjoint_left.1 h𝒳.disjoint_thirdSurface_chainNbhd_one hx h).elim) (by omega)
 
 /-- The third relation of `eq:third-inside` on the bonds of `K₂`. -/
 theorem IsThirdPairInside.half_eq_of_thirdSurface
@@ -138,7 +157,15 @@ omit hD in
 private theorem spacing_mul_norm_le (he₀ : 0 ≤ e) {x : Site C.size}
     (hx : x ∈ ℓ.thirdNear P 𝒳 Y eMc) (μ : Fin 4) :
     C.spacing 0 * ‖H₁ μ x‖ ≤ e ∧ C.spacing 0 * ‖H₂ μ x‖ ≤ e := by
-  have hx' := thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc hx
+  by_cases hs : x ∈ ℓ.supportPlus
+  swap
+  · have key {z} (hz : dinf x z ≤ 1) := mem_thirdBoxRegion_of_near h𝒳 hY hL h14 heMc hx hz
+    have hz := notMem_Ω_one_of_notMem_bondsIn_supportPlus (ℓ := ℓ) (b := (μ, x))
+      (fun h ↦ hs (mem_bondsIn.1 h).1)
+    obtain ⟨h₁, h₂⟩ := hI.forms_zero (μ, x) (mem_bondsIn.2
+      ⟨mem_sdiff.2 ⟨key (by simp), hz.1⟩, mem_sdiff.2 ⟨key (dinf_self_add_unit x μ), hz.2⟩⟩)
+    simpa [h₁, h₂] using he₀
+  have hx' := thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (mem_inter.2 ⟨hx, hs⟩)
   have h₁ := (hI.inner_le x hx').unitNorm_le x (by simp [d1_self])
   have h₂ := (hI.real_le x hx').unitNorm_le x (by simp [d1_self])
   have hle : oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e ≤ e :=
@@ -176,8 +203,10 @@ theorem gaugeField_eq : EqOnBondsIn (ℓ.thirdNear P 𝒳 Y eMc) D.gaugeField
   intro b hb
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
   obtain ⟨k₀, k₁, k₂⟩ := thirdPair_numbers (C := C) n P hL h14 heMc
-  have box {x} (hx : x ∈ ℓ.thirdNear P 𝒳 Y eMc) := thirdBoxInner_subset_thirdBox
-    (thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc hx)
+  have box {x} (hx : x ∈ ℓ.thirdNear P 𝒳 Y eMc)
+      (hn : x ∉ ℓ.chainNbhd P.toOperationParams 𝒳 1) : x ∈ ℓ.thirdBox P 𝒳 Y := by
+    have hr := thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc hx
+    exact mem_inter.2 ⟨hr, h𝒳.mem_supportPlus_of_mem_thirdBoxRegion hr hn⟩
   by_cases h : b.2 ∈ D.hole ∧ b.2 + unit _ b.1 ∈ D.hole
   · rw [ThirdPairData.gaugeField, ite_eq_left h]
   -- a bond with an end outside `𝒲₂` has no end in `𝒲₁`
@@ -200,7 +229,8 @@ theorem gaugeField_eq : EqOnBondsIn (ℓ.thirdNear P 𝒳 Y eMc) D.gaugeField
   have hθ := hD.isHoleCutoff.eq_one _ (siteNbhd_mono Subset.rfl r₅ hx')
   rw [ThirdPairData.gaugeField, ite_eq_right h, ite_eq_left (Or.inl (siteNbhd_mono Subset.rfl
       (r₈.trans_eq hD.radius_eq.symm) hx')), Config.gauge,
-    hI.half_eq b (mem_bondsIn.2 ⟨mem_sdiff.2 ⟨box h₁, h₃.1⟩, mem_sdiff.2 ⟨box h₂, h₃.2⟩⟩),
+    hI.half_eq b (mem_bondsIn.2 ⟨mem_sdiff.2 ⟨box h₁ h₃.1, h₃.1⟩,
+      mem_sdiff.2 ⟨box h₂ h₃.2, h₃.2⟩⟩),
     Config.gauge, expMul, ThirdPairData.coreGauge, ThirdPairData.coreGauge, hD.core_eq,
     ite_eq_right h₃.1, ite_eq_right h₃.2, Pi.one_apply, Pi.one_apply]
   simp only [ThirdPairData.gaugeForm, Pi.add_apply, scaleForm_apply, hθ, sub_self,
@@ -213,10 +243,11 @@ theorem config_eq_gauge : EqOnBondsIn (ℓ.thirdNear P 𝒳 Y eMc) D.config
       D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹).gauge fun z ↦ (D.coreGauge z)⁻¹) := by
   intro b hb
   obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
-  have hb' : b ∈ bondsIn (ℓ.thirdBox P 𝒳 Y) := bondsIn_mono
-    ((thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc).trans thirdBoxInner_subset_thirdBox) hb
+  have hb' : b ∈ bondsIn (ℓ.thirdBoxRegion P 𝒳 Y) := bondsIn_mono
+    (thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc) hb
   refine D.config_eq_gauge (hD.gauge_eq_coreGauge h₁) (hD.gauge_eq_coreGauge h₂) ?_
-  rw [hI.third_eq b hb', Config.gauge, Config.gauge, expMul, expMul, hI.real_eq b hb']
+  rw [hI.eq_on_region.1 b hb', Config.gauge, Config.gauge, expMul, expMul,
+    hI.eq_on_region.2 b hb']
 
 /-- **`R = e^{ia₀B}U_{h,1/2}^{w̃⁻¹}` with `B = Ad_{w̃}^{-1}𝔗`** (Core, `prop:third-pair`(v)). -/
 theorem config_eq_expMul (he : e < 1 / 4) (he₀ : 0 ≤ e) :
@@ -240,21 +271,34 @@ private theorem isUnitBoundAt_insideForm [NeZero N] (hh : IsGField G D.half) (h�
       (125 * (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e))
       (125 * (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e)) := by
   have hnear {z} := mem_thirdNear_of_dinf_le (z := z) h𝒳 hY hL h14 heMc hx hx'
-  have hxi := thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (hnear (z := x) (by simp))
+  have h₀ : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
+  have reg := thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc
+  rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+  swap
+  · have hsc : ℓ.toDomainSeq.toDomSeq.sc x = 0 :=
+      Nat.eq_zero_of_le_zero (DomainSeq.sc_le_of_notMem (hz x (by simp)))
+    rw [hsc, pow_zero]
+    have hd := oldLayerDecay_nonneg C.L (P.oldOrder n) 0
+    have hbox (z) (h : dinf x z ≤ 1 + 2) : z ∈ ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1 :=
+      mem_sdiff.2 ⟨reg (hnear (by omega)), hz z h⟩
+    refine (isUnitBoundAt_zero _ _ _ _ _ _ (by positivity)).congr_form ?_
+    intro p hp ν
+    have hi := isInnerSite_of_forall_dinf_le hbox ((dinf_le_d1 x p).trans hp)
+    exact ⟨(hI.insideForm_zero _ (hi ν).1).symm, fun μ ↦ (hI.insideForm_zero _ ((hi ν).2 μ)).symm⟩
+  have hxi := thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
+    (mem_inter.2 ⟨hnear (z := x) (by simp), hs x (by simp)⟩)
   have hj := h𝒳.sc_label_le_oldOrder (thirdBoxInner_subset_thirdBox hxi)
   have hLj : C.L ^ ℓ.toDomainSeq.toDomSeq.sc x ≤ C.L ^ P.oldOrder n :=
     Nat.pow_le_pow_right C.L_pos hj
-  have h₀ : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
   have hle : oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e ≤ e :=
     mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
   refine (IsUnitBoundAt.gauge_iff fun z ↦ inv_mem
     (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem z)).2 ?_
   refine isUnitBoundAt_twiceMovedForm hh hI.realGauge_mem hI.real_mem le_rfl hβ₁
     ((hI.inner_le x hxi).congr_config (fun p hp ↦ isInnerSite_of_forall_dinf_le (r := C.L ^
-      P.oldOrder n) (fun z hz ↦ ?_) ((dinf_le_d1 x p).trans (hp.trans hLj))) hI.real_eq)
+      P.oldOrder n) (fun z hz ↦ ?_) ((dinf_le_d1 x p).trans (hp.trans hLj))) hI.eq_on_region.2)
     (hI.real_le x hxi) (hle.trans he)
-  exact thirdBoxInner_subset_thirdBox (thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
-    (hnear (hz.trans (by omega))))
+  exact reg (hnear (hz.trans (by omega)))
 
 /-- **`A'' = Ad_{w̃}^{-1}𝔗`** on the bonds of the domain in `𝒲₂` or within `5M_c a_h` of it (Core,
 `prop:third-pair`(v)). -/
@@ -281,8 +325,8 @@ theorem insideForm_mem (hG : G.LieInput) (he : e ≤ 1 / 1536) (he₀ : 0 ≤ e)
   obtain ⟨s₁, s₂⟩ := spacing_mul_norm_le hI h𝒳 hY hL h14 heMc he₀ (mem_bondsIn.1 hb).1 b.1
   exact GaugeGroup.Ad_mem_lieC_of_mem_lieCStabilizer (GaugeGroup.carrier_le_lieCStabilizer
     (inv_mem (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem _)))
-    (twiceMovedForm_mem_lieC hG hI.realGauge_mem (hI.inner_mem b (bondsIn_mono
-      ((thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc).trans thirdBoxInner_subset_thirdBox) hb))
+    (twiceMovedForm_mem_lieC hG hI.realGauge_mem (hI.inner_mem_region b (bondsIn_mono
+      (thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc) hb))
       (GaugeGroup.lie_subset_lieC (hI.real_mem _ _)) (s₁.trans_lt (by linarith))
       (s₂.trans_lt (by linarith)))
 
@@ -312,8 +356,8 @@ theorem isUnitBoundAt_form [NeZero N] (hh : IsGField G D.half) (hβ₁ : β ≤ 
       (125 * (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e))
       (125 * (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e)) := by
   have hnear {z} := mem_thirdNear_of_dinf_le (z := z) h𝒳 hY hL h14 heMc hx hx'
-  have hj := h𝒳.sc_label_le_oldOrder (thirdBoxInner_subset_thirdBox
-    (thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (hnear (z := x) (by simp))))
+  have hj := h𝒳.sc_label_le_oldOrder_of_mem_region
+    (thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc (hnear (z := x) (by simp)))
   have h₀ : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
   have inner (p) (hp : d1 x p ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x) :
       IsInnerSite (ℓ.thirdNear P 𝒳 Y eMc) p :=
@@ -357,7 +401,22 @@ theorem hs_plaq_config_sub_le [NeZero N] (hh : IsGField G D.half) (hβ₁ : β �
     mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
   have hB := (isUnitBoundAt_insideForm hI h𝒳 hY hL h14 heMc hh hβ₁ (he.trans (by norm_num)) he₀ hyY
     hyW).unitNorm_le y (by simp [d1_self])
-  have hp := hP.hs_plaq_le hα (hsub.trans (thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc))
+  rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+  swap
+  · have heq : EqOnBondsIn (plaqCorners y μ ν) D.config D.gaugeField := by
+      intro b hb
+      have hb' := bondsIn_mono hsub hb
+      have hz' : plaqCorners y μ ν ⊆ ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1 := fun z h ↦
+        mem_sdiff.2 ⟨thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc (hsub h),
+          hz z ((dinf_le_one_of_mem_plaqCorners hμν hxy h).trans (by norm_num))⟩
+      rw [config_eq_gauge hI hD h𝒳 hY hL h14 heMc b hb',
+        gaugeField_eq hI hD h𝒳 hY hL h14 heMc b hb', Config.gauge,
+        hI.twice_eq b (bondsIn_mono hz' hb), Config.gauge]
+    rw [plaq_congr_of_bondsIn heq (Subset.refl _), sub_self, SupportCont.hs_zero]
+    have := oldLayerDecay_nonneg C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x)
+    positivity
+  have hp := hP.hs_plaq_le hα (fun z h ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
+    (mem_inter.2 ⟨hsub h, hs z ((dinf_le_one_of_mem_plaqCorners hμν hxy h).trans (by norm_num))⟩))
     fun z hz ↦ dinf_le_one_of_mem_plaqCorners hμν hy hz
   rw [plaq_congr_of_bondsIn (config_eq_expMul hI hD h𝒳 hY hL h14 heMc (by linarith) he₀) hsub,
     plaq_congr_of_bondsIn (gaugeField_eq hI hD h𝒳 hY hL h14 heMc) hsub]
@@ -386,6 +445,33 @@ theorem _root_.CoreLean.WilsonLoop.Label.mem_innerBondsIn_of_forall_dinf_le
   exact hx z (by omega)
 
 omit hI hD hL h14 heMc h𝒳 hY in
+/-- Three lattice steps contain the plaquettes in the star of an outgoing bond. -/
+theorem _root_.CoreLean.WilsonLoop.Label.mem_innerBondsIn_of_three
+    {Λ : Finset (Site C.size)} {x : Site C.size}
+    (hx : ∀ z, dinf x z ≤ 3 → z ∈ Λ) (μ : Fin 4) : (μ, x) ∈ innerBondsIn Λ := by
+  refine innerBondsIn_mono (fun z hz ↦ ?_) (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ)
+  obtain ⟨w, hw, hzw⟩ := mem_siteNbhd.1 hz
+  rw [mem_singleton.1 hw, dinf_comm] at hzw
+  exact hx z (by omega)
+
+omit hI hD hL h14 heMc h𝒳 hY in
+/-- **The plaquettes in the star of a bond**, in the unit of its first end. -/
+theorem _root_.CoreLean.WilsonLoop.Label.HasThirdPlaquettes.hs_plaq_star_le_of_three
+    {U : Config N C.size} (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (hα : 0 ≤ α)
+    {x : Site C.size} (hx : ∀ z, dinf x z ≤ 3 → z ∈ ℓ.thirdBoxInner P 𝒳 Y)
+    {μ ν : Fin 4} (hν : ν ≠ μ) {y : Site C.size}
+    (hy : y ∈ ({x, x - unit _ ν} : Finset (Site C.size))) :
+    hs (((plaq U ν μ y : GLN) : Mat) - 1) ≤ (C.L : ℝ) ^ 2 * α *
+      (C.spacing 0 / C.spacing (ℓ.toDomainSeq.toDomSeq.sc x)) ^ 2 := by
+  obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 (mem_innerBondsIn_of_three hx μ) ν hν
+  rcases mem_insert.1 hy with rfl | hy
+  · exact hP.hs_plaq_le hα h₁ fun z hz ↦
+      dinf_le_one_of_mem_plaqCorners hν (mem_plaqCorners_self _ _ _) hz
+  · rw [mem_singleton.1 hy]
+    exact hP.hs_plaq_le hα h₂ fun z hz ↦
+      dinf_le_one_of_mem_plaqCorners hν (by simp [plaqCorners]) hz
+
+omit hI hD hL h14 heMc h𝒳 hY in
 /-- **The plaquettes in the star of a bond**, in the unit of its first end. -/
 theorem _root_.CoreLean.WilsonLoop.Label.HasThirdPlaquettes.hs_plaq_star_le
     {U : Config N C.size} (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (hα : 0 ≤ α)
@@ -394,13 +480,8 @@ theorem _root_.CoreLean.WilsonLoop.Label.HasThirdPlaquettes.hs_plaq_star_le
     (hy : y ∈ ({x, x - unit _ ν} : Finset (Site C.size))) :
     hs (((plaq U ν μ y : GLN) : Mat) - 1) ≤ (C.L : ℝ) ^ 2 * α *
       (C.spacing 0 / C.spacing (ℓ.toDomainSeq.toDomSeq.sc x)) ^ 2 := by
-  obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 (mem_innerBondsIn_of_forall_dinf_le hx μ) ν hν
-  rcases mem_insert.1 hy with rfl | hy
-  · exact hP.hs_plaq_le hα h₁ fun z hz ↦
-      dinf_le_one_of_mem_plaqCorners hν (mem_plaqCorners_self _ _ _) hz
-  · rw [mem_singleton.1 hy]
-    exact hP.hs_plaq_le hα h₂ fun z hz ↦
-      dinf_le_one_of_mem_plaqCorners hν (by simp [plaqCorners]) hz
+  have h₀ := pow_pos C.L_pos (P.oldOrder n)
+  exact hP.hs_plaq_star_le_of_three hα (fun z hz ↦ hx z (by omega)) hν hy
 
 /-- **`prop:third-pair`(v), the current** (Core): at the bonds whose first end `x` lies in `𝒲₂`, or
 within `M_c a_h` of it, in the layer `j`, `𝕁_R = J(U_R) + D^*_{U_R}D_{U_R}A'' + 𝐅(U_R, A'')` with
@@ -429,6 +510,16 @@ theorem current_config_eq [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.co
   · rw [current_congr_of_eqOnBondsIn _ hG h₂ hb, current_expMul]
     rfl
   rw [currentRemainder_congr_of_eqOnBondsIn _ hG h₁ h₃ hb]
+  have h₀ := pow_pos C.L_pos (P.oldOrder n)
+  rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+  swap
+  · have hb' := mem_innerBondsIn_of_three (x := x) (Λ := ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1)
+      (fun z h ↦ mem_sdiff.2 ⟨thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc
+        (hnear (by omega)), hz z h⟩) μ
+    rw [currentRemainder_congr_of_eqOnBondsIn _ hG (.refl _ _) hI.insideForm_zero hb',
+      currentRemainder_zero_right, Pi.zero_apply, Pi.zero_apply, norm_zero, mul_zero]
+    have := oldLayerDecay_nonneg C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x)
+    positivity
   have hle : oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e ≤ e :=
     mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
   have hB := isUnitBoundAt_insideForm hI h𝒳 hY hL h14 heMc hh hβ₁ he' he₀ hx hx'
@@ -436,8 +527,8 @@ theorem current_config_eq [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.co
     (C.spacing_monotone (Nat.zero_le _)) (insideForm_mem hI h𝒳 hY hL h14 heMc hG he' he₀) hb
     (fun ν _ y hy ↦ hB.unitNorm_le y ?_) (fun ν hν y hy ↦
       (hs_plaq_gauge_sub_one (hw' y) _ _ _).trans_le
-      (hP.hs_plaq_star_le hα (fun z hz ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (hnear
-        hz)) hν hy)) hαN ?_).trans_eq (by ring)
+      (hP.hs_plaq_star_le_of_three hα (fun z hz ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14
+        heMc (mem_inter.2 ⟨hnear (by omega), hs z hz⟩)) hν hy)) hαN ?_).trans_eq (by ring)
   · have h1 := Nat.one_le_pow (ℓ.toDomainSeq.toDomSeq.sc x) _ C.L_pos
     rcases mem_insert.1 hy with rfl | hy
     · simp [d1_self]
@@ -445,6 +536,52 @@ theorem current_config_eq [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.co
       exact (WalkLocal.d1_sub_unit_le _ _).trans h1
   · calc _ ≤ 125 * (1 / (6000 * √(N : ℝ))) := by linarith
       _ = 1 / (48 * √N) := by field_simp; norm_num
+
+omit hL h14 heMc hY hD in
+/-- **The current of the two moves over `U_{h,1/2}`** (Core, the proof of `prop:third-pair`(vi)) at
+the bonds whose first end `x` lies with the sites within `3a_h` of it in `Y_h^-`, in the layer `j`:
+the currents of `(e^{ia₀ℋ'}(e^{ia₀ℋ''}U_{h,1/2})^{w''})^{w''⁻¹}` and of `U_{h,1/2}` differ by at
+most `(2 + 1024N) λ_j e a_j⁻³`. -/
+private theorem pow_mul_norm_current_moved_half_sub_le_of_region
+    [NeZero N] (hG : G.LieInput)
+    (hGc : G.carrier ≤ G.complexified) (hh : IsGField G D.half) (he : e ≤ 1 / (10240 * √N))
+    (he₀ : 0 ≤ e) (hα : 0 ≤ α) (hαN : (C.L : ℝ) ^ 2 * α ≤ 1 / (1024 * √N))
+    (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α D.half) {x : Site C.size}
+    (hreg : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n → z ∈ ℓ.thirdBoxRegion P 𝒳 Y)
+    (hx : ∀ z, dinf x z ≤ 3 → z ∈ ℓ.thirdBoxInner P 𝒳 Y) (μ : Fin 4) :
+    C.spacing (ℓ.toDomainSeq.toDomSeq.sc x) ^ 3 *
+        ‖current (C.spacing 0 : ℂ) hG ((expMul (C.spacing 0 : ℂ) H₁ ((expMul (C.spacing 0 : ℂ) H₂
+            D.half).gauge D.realGauge)).gauge fun z ↦ (D.realGauge z)⁻¹) μ x -
+          current (C.spacing 0 : ℂ) hG D.half μ x‖ ≤
+      (2 + 1024 * N) *
+        (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e) := by
+  have hbox {z} (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) := hreg z hz
+  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBoxRegion P 𝒳 Y) :=
+    mem_innerBondsIn_of_forall_dinf_le (P := P) (fun _ ↦ hbox) μ
+  have h₀ : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
+  have hxi := hx x (by simp)
+  have hle : oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e ≤ e :=
+    mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
+  have ball {ν : Fin 4} {y : Site C.size} (hy : y ∈ ({x, x - unit _ ν} : Finset (Site C.size))) :
+      d1 x y ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x := by
+    rcases mem_insert.1 hy with rfl | hy
+    · simp [d1_self]
+    · rw [mem_singleton.1 hy]
+      exact (WalkLocal.d1_sub_unit_le _ _).trans (Nat.one_le_pow _ _ C.L_pos)
+  have hB := (hI.inner_le x hxi).congr_config (fun p hp ↦ isInnerSite_of_forall_dinf_le
+    (r := C.L ^ P.oldOrder n) (fun z hz ↦ hbox (hz.trans (by omega)))
+    ((dinf_le_d1 x p).trans (hp.trans (Nat.pow_le_pow_right C.L_pos
+      (h𝒳.sc_label_le_oldOrder (thirdBoxInner_subset_thirdBox hxi)))))) hI.eq_on_region.2
+  have hB₂ := hI.inner_second_le x hxi μ
+  rw [Ds2_congr _ hI.eq_on_region.2 _ hb,
+    SecondEntryForms.Ds2_congr_K (b := (μ, x)) _ _ (fun z σ τ h ↦
+    D1_congr_of_eqOnBondsIn (A' := H₁) _ hI.eq_on_region.2 (fun _ _ ↦ rfl) h) hb] at hB₂
+  exact pow_mul_norm_current_twice_moved_sub_le hG hGc hh hI.realGauge_mem hI.real_mem
+    (C.spacing_monotone (Nat.zero_le _)) hI.inner_mem_region hb
+    (fun ν _ y hy ↦ (hI.real_le x hxi).unitNorm_le y (ball hy))
+    (fun ν _ y hy ↦ hB.unitNorm_le y (ball hy))
+    (fun ν hν y hy ↦ hP.hs_plaq_star_le_of_three hα hx hν hy)
+    (hI.real_second_le x hxi μ) hB₂ (by positivity) hαN (hle.trans he)
 
 omit hL h14 heMc hY hD in
 /-- **The current of the two moves over `U_{h,1/2}`** (Core, the proof of `prop:third-pair`(vi)) at
@@ -462,31 +599,10 @@ theorem pow_mul_norm_current_moved_half_sub_le [NeZero N] (hG : G.LieInput)
           current (C.spacing 0 : ℂ) hG D.half μ x‖ ≤
       (2 + 1024 * N) *
         (oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e) := by
-  have hbox {z} (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) := thirdBoxInner_subset_thirdBox (hx z hz)
-  have hb : (μ, x) ∈ innerBondsIn (ℓ.thirdBox P 𝒳 Y) :=
-    mem_innerBondsIn_of_forall_dinf_le (P := P) (fun _ ↦ hbox) μ
-  have h₀ : 0 < C.L ^ P.oldOrder n := pow_pos C.L_pos _
-  have hxi := hx x (by simp)
-  have hle : oldLayerDecay C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x) * e ≤ e :=
-    mul_le_of_le_one_left he₀ (oldLayerDecay_le_one C.toScales _ _)
-  have ball {ν : Fin 4} {y : Site C.size} (hy : y ∈ ({x, x - unit _ ν} : Finset (Site C.size))) :
-      d1 x y ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc x := by
-    rcases mem_insert.1 hy with rfl | hy
-    · simp [d1_self]
-    · rw [mem_singleton.1 hy]
-      exact (WalkLocal.d1_sub_unit_le _ _).trans (Nat.one_le_pow _ _ C.L_pos)
-  have hB := (hI.inner_le x hxi).congr_config (fun p hp ↦ isInnerSite_of_forall_dinf_le
-    (r := C.L ^ P.oldOrder n) (fun z hz ↦ hbox (hz.trans (by omega)))
-    ((dinf_le_d1 x p).trans (hp.trans (Nat.pow_le_pow_right C.L_pos
-      (h𝒳.sc_label_le_oldOrder (thirdBoxInner_subset_thirdBox hxi)))))) hI.real_eq
-  have hB₂ := hI.inner_second_le x hxi μ
-  rw [Ds2_congr _ hI.real_eq _ hb, SecondEntryForms.Ds2_congr_K (b := (μ, x)) _ _ (fun z σ τ h ↦
-    D1_congr_of_eqOnBondsIn (A' := H₁) _ hI.real_eq (fun _ _ ↦ rfl) h) hb] at hB₂
-  exact pow_mul_norm_current_twice_moved_sub_le hG hGc hh hI.realGauge_mem hI.real_mem
-    (C.spacing_monotone (Nat.zero_le _)) hI.inner_mem hb
-    (fun ν _ y hy ↦ (hI.real_le x hxi).unitNorm_le y (ball hy))
-    (fun ν _ y hy ↦ hB.unitNorm_le y (ball hy)) (fun ν hν y hy ↦ hP.hs_plaq_star_le hα hx hν hy)
-    (hI.real_second_le x hxi μ) hB₂ (by positivity) hαN (hle.trans he)
+  have h₀ := pow_pos C.L_pos (P.oldOrder n)
+  exact pow_mul_norm_current_moved_half_sub_le_of_region hI h𝒳 hG hGc hh he he₀ hα hαN hP
+    (fun z hz ↦ (mem_inter.1 (thirdBoxInner_subset_thirdBox (hx z hz))).1)
+    (fun z hz ↦ hx z (by omega)) μ
 
 /-- **The currents of `R` and of `U_R` over `U_{h,1/2}`** (Core, the proof of
 `prop:third-pair`(vi)): at the bonds whose first end lies in `𝒲₂`, or within `M_c a_h` of it, they
@@ -527,9 +643,19 @@ theorem pow_mul_norm_current_config_sub_le [NeZero N] (hG : G.LieInput)
   obtain ⟨h₁, h₂⟩ := current_eq_Ad_coreGauge hI hD h𝒳 hY hL h14 heMc hG hx hx' μ
   rw [h₁, h₂, ← Ad_sub,
     G.opNorm_Ad (inv_mem (ThirdPairData.coreGauge_mem hI.surfaceGauge_mem x))]
-  exact pow_mul_norm_current_moved_half_sub_le hI h𝒳 hG hGc hh he he₀ hα hαN hP
-    (fun _ hz ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
-      (mem_thirdNear_of_dinf_le h𝒳 hY hL h14 heMc hx hx' hz)) μ
+  have h₀ := pow_pos C.L_pos (P.oldOrder n)
+  have hnear {z} := mem_thirdNear_of_dinf_le (z := z) h𝒳 hY hL h14 heMc hx hx'
+  have reg {z} (hz : dinf x z ≤ 3 * C.L ^ P.oldOrder n) :=
+    thirdNear_subset_thirdBoxRegion h𝒳 hY hL h14 heMc (hnear hz)
+  rcases ℓ.supportPlus_or_layer_zero x with hs | hz
+  · exact pow_mul_norm_current_moved_half_sub_le_of_region hI h𝒳 hG hGc hh he he₀ hα hαN hP
+      (fun _ ↦ reg) (fun z h ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc
+        (mem_inter.2 ⟨hnear (by omega), hs z h⟩)) μ
+  · have hb := mem_innerBondsIn_of_three (x := x) (Λ := ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1)
+      (fun z h ↦ mem_sdiff.2 ⟨reg (by omega), hz z h⟩) μ
+    rw [current_congr_of_eqOnBondsIn _ hG hI.twice_eq hb, sub_self, norm_zero, mul_zero]
+    have := oldLayerDecay_nonneg C.L (P.oldOrder n) (ℓ.toDomainSeq.toDomSeq.sc x)
+    positivity
 
 /-- **`prop:third-pair`(vi), the second statement** (Core): at a bond of the domain with an end at a
 site `x` of `𝒲₂` in the layer `j`, the current of `R` differs from that of `U_R` by at most

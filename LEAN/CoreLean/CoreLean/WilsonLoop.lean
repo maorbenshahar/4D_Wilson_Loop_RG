@@ -3615,6 +3615,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBox
+public import CoreLean.WilsonLoop.Core.ThirdPairContinuation
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrentEnds
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry

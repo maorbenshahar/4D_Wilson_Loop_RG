@@ -320,6 +320,18 @@ structure IsThirdPairInside (G : GaugeGroup N) (β e : ℝ) (cr : Config N C.siz
   /-- `U_{h,1/2} = (e^{ia₀ℋ'''})^{w'''}` on the bonds of `Y_a ∩ W⁺`. -/
   half_eq : EqOnBondsIn (ℓ.thirdBox P 𝒳 Y \ ℓ.chainNbhd P.toOperationParams 𝒳 1) D.half
     ((expMul (C.spacing 0 : ℂ) D.surfaceForm 1).gauge D.surfaceGauge)
+  /-- On a bond of the geometric box leaving `W⁺`, all three configurations keep the same
+  datum of layer zero (Core, `prop:third-inside`, convention after `def:successive-sequences`,
+  MathePhysics#87). -/
+  off_support : ∀ b ∈ bondsIn (ℓ.thirdBoxRegion P 𝒳 Y), b ∉ bondsIn ℓ.supportPlus →
+    D.third b.1 b.2 = cr b.1 b.2 ∧ cr b.1 b.2 = D.half b.1 b.2
+  /-- The first two forms vanish on layer-zero bonds of the geometric box, including
+  the supported side of the boundary of `W⁺` (Core, `prop:third-inside`, MathePhysics#87). -/
+  forms_zero : ∀ b ∈ bondsIn (ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1),
+    H₁ b.1 b.2 = 0 ∧ H₂ b.1 b.2 = 0
+  /-- The gauges fix the sites of layer zero on either side of the boundary of `W⁺`
+  (Core, `prop:third-inside`, MathePhysics#87). -/
+  gauges_one : ∀ x ∈ ℓ.thirdBoxRegion P 𝒳 Y \ ℓ.Ω 1, D.innerGauge x = 1 ∧ D.realGauge x = 1
   /-- `ℋ'` has its values in `𝔤^c`. -/
   inner_mem : ∀ b ∈ bondsIn (ℓ.thirdBox P 𝒳 Y), H₁ b.1 b.2 ∈ G.lieC
   /-- `ℋ''` has its values in `𝔤`. -/
