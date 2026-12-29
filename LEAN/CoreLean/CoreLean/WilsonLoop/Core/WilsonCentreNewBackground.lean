@@ -148,7 +148,7 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
       (ℓ.treatedBox P.toOperationParams X),
         C.complexAverages U.toConfig n b.1 b.2 = (z X).outer.toConfig b.1 b.2)
     (hreg : IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-      (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+      (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data εs) :
     hρ.IsWilsonPartCentreAt hL 𝔫 R hX 𝒵' f K Kd c₉ B₈ ε εs U := by
@@ -182,7 +182,15 @@ theorem IsNewBackgroundBodyCentre.isWilsonPartCentreAt {r : ℝ} {L : ℕ}
           rw [AreSmallOld.bodyCentre, hchainAt]
           exact (congrArg _ H.chain.field₁_eq).trans (SupportField.restrict_extend _ _)
         radius_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.radius_eq
-        bound_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.bound_eq } }
+        bound_eq := by rw [AreSmallOld.bodyCentre, hchainAt]; exact H.chain.bound_eq }
+    body_field_eq := fun b hb hbP ↦ by
+      -- off `W⁺` both are the field `V₀` of the label
+      rw [hchain, H.chain.field₁_eq,
+        SupportField.extend_of_notMem _ _ fun h ↦ hbP (bondsIn_mono inter_subset_right h),
+        backgroundField_eq, SupportField.extend_of_notMem _ _ hbP,
+        H'.label.isRegularCentre.field_eq 0 ((hρ X hX).oldOrder_lt.le),
+        IsSmallOld.realLabelField_apply_eq_background H'.label.data_eq _ 0 hb hbP, hf]
+      rfl }
 
 /-! ### The averages of the new background in a treated component -/
 
@@ -355,14 +363,14 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
         ((ℓ.chainOldData P.toOperationParams ρ.treated 𝔫.cubeTest.hr V).gauge v) W₀ (V.gauge v)
         (ρ.boxesBackground 𝔫 R s P Vt) Vn U X 𝒵 →
       IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams (ℓ.bodyDomain X 0))
-        (ℓ.bodyDomain X 0 ∩ ℓ.chainNewSupport ρ.treated)
+        (ℓ.bodyDomain X 0 ∩ ℓ.supportPlus)
         (ℓ.thirdLink P.toOperationParams ρ.treated 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)
           𝒵.chain).data ε := by
-  obtain ⟨c₁, A, _, hc₁, hA, -, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
+  obtain ⟨c₁, A, hc₁, hA, Hthird⟩ := ChainHyp.exists_isCentreFor_thirdLink (G := G) hr L
   obtain ⟨c₂, hc₂, Hlabel⟩ := IsChainRegularTerm.exists_labelDataHyp (G := G) hr L
   refine ⟨min c₁ c₂, A, lt_min hc₁ hc₂, hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ hn ha haε
-    haα hα₁ H hthird PN hN hCd hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
+    haα hα₁ H hthird PN hN _ hO hK ε hAε hε Vn hVn X hX ε' U 𝒵 H𝒵
   have Hc := H.chainHyp hK hVn
   have hmin := hO.minimiserSetting.isMinimalOrbit
   have hα₀ : 0 < α₀ := (mul_pos K'.B₃_pos ha).trans_le haα
@@ -378,18 +386,13 @@ theorem exists_isRegularData_thirdLink {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ
     rw [← H𝒵.chain.base_eq]
     exact H𝒵.chain.restrict_base.trans H.chainNewMember_gauge
   refine (Hthird hCL h𝔫 Hc H₀ hα₀ hα₁ hn (hN.of_B₃_mul_a₁v_le
-    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hCd hO
-    (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams)
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl) ?_
+    (hN.B₃_mul_a₁v_le.trans (min_le_left _ _))) hO
+    (hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams) ?_
     (hε.trans_eq Hc.isOfMinimiser.a₁v_eq.symm) H𝒵.chain.toIsNewBackgroundCentre H𝒵.chain.field₁_eq
     (R := R) (s := s) (z := z) (Θ := Θ) (ZX := 𝒵.label) (fun X' hX' b hb ↦ ?_) (fun X' hX' ↦ ?_)
     (fun X' hX' ↦ ?_) H𝒵.chain.hasLabelData).2
   · refine (mul_le_mul_of_nonneg_left ?_ (by linarith)).trans hAε
-    have h₁ : K'.B₃ * (2 * P.aStar) ≤ K'.B₃ * c' :=
-      mul_le_mul_of_nonneg_left hO.two_mul_aStar_le K'.B₃_nonneg
-    have h₂ := hO.δ'_le (m := 0) (hρ X hX).oldOrder_lt
-    rw [add_zero] at h₂
-    linarith
+    exact le_add_of_nonneg_right (mul_nonneg (by linarith [K'.B₃_nonneg]) hN.c_pos.le)
   · have hb' := hρ.notMem_bondsMeeting_treatedBoxRegion (hXc hX') hb
     rw [stageData_gauge, Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _
       hb', Data.gauge_apply_of_notMem_bondsMeeting H.isGaugeOfBoxes.eq_one_of_notMem _ hb']

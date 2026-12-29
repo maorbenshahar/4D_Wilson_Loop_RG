@@ -121,7 +121,7 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
   obtain ⟨c, A, hc, hA, hlinks⟩ := ChainHyp.exists_isCentreFor_firstLink_secondLink (G := G) hr L
   refine ⟨c, max A (2 * (L : ℝ) ^ 2), hc, le_max_of_le_left hA, ?_⟩
   intro C hCL n ℓ P 𝔫 h𝔫 hL ρ hρ K' Kd Kc eMc ε₁ α₀ α₁ a c' R s B₃ ϑ εp εb α z Vt V W₀ v Θ H PN hN
-    hCd hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn X hX 𝒵 hbox hchain
+    _ hO hsmall cR CR hR ε hAε hε ν hν₀ hν₁ hνr hνb Vn hVn X hX 𝒵 hbox hchain
   subst hCL hbox
   obtain rfl : 𝔫.cubeTest.eMc = eMc := hO.minimiserSetting.eMc_eq
   have Hc := H.chainHyp hsmall hVn
@@ -146,9 +146,8 @@ theorem exists_isFirstCentre_isSecondCentre {r : ℝ} (hr : G.IsLogRadius r) (L 
       (le_add_of_nonneg_right (by positivity)) hε₁) (by positivity)
   -- the links are regular
   have hD := hρ.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams
-  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc hK hN.hasSupportBackgroundField h𝔱.transport_eq
-    (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hCd hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
-    (hρ.bodyDomain_subset_chainNewSupport hX le_rfl)
+  obtain ⟨h₃, h₂⟩ := hlinks rfl h𝔫 Hc PN hK hN.hasSupportMovedMinimiser h𝔱.transport_eq
+    (Hc.isOfMinimiser.a₁v_eq ▸ hN.B₃_mul_a₁v_le) hD.isUnion₂ hD.isUnion₃ hD.toHasChainCollars
     ((mul_le_mul_of_nonneg_right (le_max_left _ _) hsum).trans hAε) hε hZ
   refine ⟨fun hα hαc hreg ↦ ⟨Hc.isFirstCentre hK hN.hasSupportMovedMinimiser h𝔱
     (Nat.ne_zero_of_lt (hρ X hX).oldOrder_lt) hR hε₂ hε hν₀ hν₁ hνr hνb
