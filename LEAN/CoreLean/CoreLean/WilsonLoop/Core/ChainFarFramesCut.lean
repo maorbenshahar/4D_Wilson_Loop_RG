@@ -255,8 +255,8 @@ variable [NeZero N] {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationP
 local notation "D₁" => ℓ.labelSeqOn 𝔟 Y₁
 local notation "Y₀" => ℓ.chainFarCut 𝒳 Y₁
 local notation "D₀" => ℓ.labelSeqOn 𝔟 Y₀
-local notation "W₁" => Min.min Y₁ (ℓ.chainNewSupport 𝒳)
-local notation "W₀" => Min.min Y₀ (ℓ.chainNewSupport 𝒳)
+local notation "W₁" => Min.min Y₁ ℓ.supportPlus
+local notation "W₀" => Min.min Y₀ ℓ.supportPlus
 local notation "Z₁" => ℓ.thirdLink P 𝒳 𝔟 Y₁ Z
 local notation "V₁" => ℓ.toDomainSeq.linkData (Z.pairLabelData P 𝒳 A Y₁) A.form₁
   (h𝒳.secondConfig 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z A)
@@ -291,8 +291,8 @@ theorem third_representatives_cut (hK : 𝔟.IsOfMinimiser K)
   have hY' : (C.grid (𝔟.eMc + 1) hg).IsUnion Y₀ :=
     hY.sdiff (𝔟.isUnion_grid_of_isUnion_pi (hn := ℓ.ord_le)
       (IsUnion.biUnion fun _ _ ↦ isUnion_unionSites _))
-  obtain ⟨W, hw⟩ := hK.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY
-  obtain ⟨W', hw'⟩ := hK.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hY'
+  obtain ⟨W, hw⟩ := hK.exists_support_labelSeqOn (ℓ := ℓ) hY
+  obtain ⟨W', hw'⟩ := hK.exists_support_labelSeqOn (ℓ := ℓ) hY'
   have hy : W'.sites ⊆ W.sites := by
     rw [hw', hw]
     exact inter_subset_inter sdiff_subset Subset.rfl
