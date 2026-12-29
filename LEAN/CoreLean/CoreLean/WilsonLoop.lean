@@ -2375,6 +2375,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
 public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
 public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLast
