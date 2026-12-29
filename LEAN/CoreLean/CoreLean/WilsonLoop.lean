@@ -2372,6 +2372,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLink
 public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 public import CoreLean.WilsonLoop.Core.StageFrameInductionRun
+public import CoreLean.WilsonLoop.Core.StageFrameInductionSources
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
 public import CoreLean.WilsonLoop.Core.StageFrameSettings

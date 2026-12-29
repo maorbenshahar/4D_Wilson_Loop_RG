@@ -676,6 +676,11 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_stageFrameRun
   have _ := @Label.AreSmallOld.IsStageFrameRun.step
   have _ := @Label.AreSmallOld.IsStageFrameRun.uniform_base
+  -- Core lem:stage-frame (ii), from the individual links to the frame product.
+  have _ := @Label.AreSmallOld.IsStageFrameRun.continuation
+  have _ := @Label.AreSmallOld.IsStageFrameRun.product_le
+  have _ := @Label.AreSmallOld.IsStageFrameRun.product_config
+  have _ := @Label.AreSmallOld.IsStageFrameRun.isStageFrameBounds
   trivial
 
 end CoreLean.WilsonLoop
