@@ -601,8 +601,6 @@ theorem ChainFarInputs.frame_pair (hY : ℓ.IsConfigDomain 𝒳 Y₁) (he : ℓ.
       Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ t)
     (h₁ : Λ₁.argument.IsPlain) (h₂ : Λ₂.argument.IsPlain) (h₃ : Λ₃.argument.IsPlain)
     (hGc : G.carrier ≤ G.complexified) (hCβ : 0 ≤ Cβ ν.βd) (hb : ν.βd = J.βd)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑 y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (hsmall : 512 * (C.L : ℝ) ^ 2 * Real.sqrt N * (t + Λ₃.baseConst + q * ϑ₆) ≤ 1)
@@ -650,7 +648,7 @@ theorem ChainFarInputs.frame_pair (hY : ℓ.IsConfigDomain 𝒳 Y₁) (he : ℓ.
   have hx : Disjoint X 𝒵 := disjoint_left.2 fun _ hz ↦
     notMem_treatedRegion_of_componentsIn_eq_empty hY he (hY₁ hz)
   rw [← heq] at hpv hV
-  exact ⟨hc, hw, hd, plain_pair_of_chain (P := J) (d := d) H h₁ h₂ h₃ hGc hCβ hb hlog₂ hlog₁
+  exact ⟨hc, hw, hd, plain_pair_of_chain (P := J) (d := d) H h₁ h₂ h₃ hGc hCβ hb
     h𝔑 hϑ₆ hsmall hex hlog hmono hσ hroom hmove hY₁ hj hβ hα hg₀ hg₁ hρ hXY hx hΩ h₀ hbox
     hpu hpv hV hJ hmem hA hF hf ht⟩
 

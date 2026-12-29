@@ -119,7 +119,6 @@ theorem ThirdSourceSplit.refined_of_moves (S : split₁) (D : stages) (I : previ
     (H : h𝒳.AreChainLinks hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃)
     (h : moves) (hb : boxes) (hv : ν₁ ≤ 6) (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
-    (hlog : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (hβ : ν.βd ∈ Set.Icc (0 : ℝ) 1) (hK : factor ≤ K)
     (he : Real.exp (8 * C.L * ν.rate) ≤ a) (hc : (2 + a) * (f n + 2 * p.B) ≤ 1 / 10240)
     (hsurf : ∀ y ∈ (𝔖₁).plusSites, y ∈ siteNbhd hole (8 * (rad)) →
@@ -145,7 +144,7 @@ theorem ThirdSourceSplit.refined_of_moves (S : split₁) (D : stages) (I : previ
       simpa using Nat.pow_le_pow_right C.L_pos (show 1 ≤ 𝔫.toBoundaryParams.eMc from 𝔫.one_le_eMc))
   refine S.hasRefinedLinkSources D
     ⟨h.third.1.isBoundaryCutoff _ (by omega) 𝔫.toBoundaryParams.M₁_le ℓ.ord_le hMc,
-      hp, hsurf, hbox⟩ I H hY hδ hlog hβ ha hK ?_ he
+      hp, hsurf, hbox⟩ I H hY hδ hβ ha hK ?_ he
   intro y hy
   have hq : 𝔔 ≤ f n + 2 * p.B := (hb.reduced h hv D.datum D.error y).1
   have hQ : 0 ≤ 𝔔 := (chainSource_nonneg y).trans (hn y hy)
@@ -272,8 +271,6 @@ theorem membership_moves_outside_of_source_data
     (h_modulus : 0 ≤ Cβ ν.βd)
     (h_one : 1 ≤ K)
     (h_mult : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K)
-    (h_log₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (h_log₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h_link : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (h_small : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst +
       chainExcessConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1)
@@ -338,7 +335,7 @@ theorem membership_moves_outside_of_source_data
   have hβd : ν.βd ∈ Set.Icc (0 : ℝ) 1 :=
     h_holder.symm ▸ ⟨Q.βd_pos.le, Q.βd_lt_one.le⟩
   have H := h_chain.toAreChainLinks
-  have hboxes := I₂.moveBoxBounds S D₀ H hβd h_log₂ hδ (hp.pos n).le hu
+  have hboxes := I₂.moveBoxBounds S D₀ H hβd hδ (hp.pos n).le hu
   have hv : ν₁ ≤ 6 := by
     have hL' : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
     have hk : 1 ≤ K₁ :=
@@ -348,7 +345,7 @@ theorem membership_moves_outside_of_source_data
       (one_le_mul_of_one_le_of_one_le (by norm_num) (one_le_pow₀ hL'))
       (one_le_mul_of_one_le_of_one_le hf hk)) h_coeff
     exact (ρ.excessRoom_le_one Q.β_lt_one (le_max_of_le_left h₂₉) hα).trans (by norm_num)
-  have href := S.refined_of_moves D₀ I H h hboxes hv hY hδ h_log₁ hβd hK he hc hsurf hbox
+  have href := S.refined_of_moves D₀ I H h hboxes hv hY hδ hβd hK he hc hsurf hbox
   let A : ExteriorMoveData h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p K Q X D O B J := {
     radius := r
     logRadius := hr
@@ -371,8 +368,6 @@ theorem membership_moves_outside_of_source_data
     modulus := h_modulus
     one := h_one
     mult := h_mult
-    log₂ := h_log₂
-    log₁ := h_log₁
     link := h_link
     small := h_small
     small_entry := h_small_entry

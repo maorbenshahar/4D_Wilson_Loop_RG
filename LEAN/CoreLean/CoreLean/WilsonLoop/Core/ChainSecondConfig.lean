@@ -99,7 +99,8 @@ with the constant `τ₀` for the refinement on `Y₂ ∖ 𝒲₂` which satisfi
 `lem:collar-flow`, with a transformation `g₂` of its own; `N(𝐒₀) ≤ τ₀` also at the sites next to
 `Y₃` (`def:chain-base`(iii)); `𝐇₂` has its values in `𝔤^c`; the reference data of the boxes are
 `V₀[𝐔]`; and `ς` is at least the number `eq:second-smallness`, with `ϑ = C₂₄M⁷ε` and
-`e₃ = C₂₅M⁷ε`. -/
+`e₃ = C₂₅M⁷ε`.  Moreover `𝐇'₂ = Ad_{k₃}⁻¹𝐇₂` is small on the bonds of the boundary collar of `Y₂`,
+as `lem:chain-link` needs (`LocalisedSetting.IsSmallLinkArgument`); the Core does not print this. -/
 structure IsSecondArgument (t τ₀ tΛ ϑ e₃ ς : ℝ) (B : FlowBase N C.toScales) (g₂ : Site C.size → GLN)
     (𝔄 : Form1 N C.size) (A : ℓ.ChainArguments N) (k₃ : Site C.size → GLN) : Prop where
   isFlowBase : (𝔖₂).IsFlowBase 𝔫.cubeTest.hG ν U₂ Zr τ₀ ⟨B.config, B.form, g₂⟩
@@ -108,6 +109,9 @@ structure IsSecondArgument (t τ₀ tΛ ϑ e₃ ς : ℝ) (B : FlowBase N C.toSc
   form_mem : ∀ b ∈ bondsIn (𝔖₂).X, A.form₂ b.1 b.2 ∈ G.lieC
   cutReference_eq : ∀ X ∈ 𝒳, X ⊆ Y₂ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
     ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2
+  boundary_small : C.toScales.IsSmallForm
+    ((𝔖₂).collarBonds n ((C.pi n ℓ.ord_le).unionSites Y₂)) (1 / 2048)
+      (AdF1 (fun x ↦ (k₃ x)⁻¹) A.form₂)
   /-- The number `ς` of `eq:second-smallness`. -/
   exists_le : ∃ m₃ m₂, h𝒳.IsSourceBound hL 𝔫 ν Y Z 𝔄 A.form₃ m₃ ∧ 0 ≤ m₂ ∧
     (∀ x ∈ (𝔖₂).Y, (𝔖₂).unitNormOn ((𝔖₂).boundarySites n ((C.pi n ℓ.ord_le).unionSites Y₂))

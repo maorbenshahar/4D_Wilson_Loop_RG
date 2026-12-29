@@ -230,8 +230,6 @@ theorem chain_entry (hGc : G.carrier ≤ G.complexified)
     (H : h𝒳.IsBasedLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃
       t)
     (hCβ : 0 ≤ Cβ ν.βd) (hβ₀ : 0 < ν.βd) (hβ₁ : ν.βd ≤ 1)
-    (hlog₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move)
-    (hlog₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move)
     (h𝔑 : ∀ y ∈ (C.pi n ℓ.ord_le).unionSites Y₃, 𝔑ᶜ y ≤ ϑ₆)
     (hϑ₆ : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1)
     (hsmall : 512 * (C.L : ℝ) ^ 2 * Real.sqrt N *
@@ -258,7 +256,7 @@ theorem chain_entry (hGc : G.carrier ≤ G.complexified)
           24 * ((d1 x z : ℝ) / C.L ^ (𝔖₁).D.toDomSeq.sc x) ^ ν.βd *
             (thirdFieldConst C.L ν.rate Cfl Cl (Cβ ν.βd) * 𝔫ᶜ x) := by
   obtain ⟨-, -, -, -, hy₁⟩ :=
-    chain_linkSource_le H.toIsLinkChain hCβ hβ₀ hβ₁ hlog₂ hlog₁ h𝔑 hϑ₆
+    chain_linkSource_le H.toIsLinkChain hCβ hβ₀ hβ₁ h𝔑 hϑ₆
   refine chain_entry_of_holder_le hGc H hβ₀.le hβ₁ hy₁ fun x hx ↦ ?_
   have hY : (𝔖₁).Y ⊆ (𝔖₃).Y := (𝔖₁).Y_subset_X.trans H.enlarge₁_subset₃
   have hϑ₀ : 0 ≤ ϑ₆ := (chainSource_nonneg x).trans (h𝔑 x (hY hx))

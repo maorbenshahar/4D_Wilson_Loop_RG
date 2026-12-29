@@ -71,7 +71,8 @@ theorem isLinkArgument_thirdLinkArgument [NeZero N]
     (hH : ∀ b ∈ bondsIn 𝔖.X, H₁ b.1 b.2 ∈ G.lieC)
     (hs : ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig y₂ x +
       𝔖.unitNormOn (𝔖.boundarySites n Y) ν.rate (U.extend 1).toConfig
-        (AdF1 (fun z ↦ (k₂ z)⁻¹) H₁) x ≤ s) :
+        (AdF1 (fun z ↦ (k₂ z)⁻¹) H₁) x ≤ s)
+    (hsm : 𝔖.IsSmallLinkArgument n Y (thirdLinkArgument B y₂ k₂ H₁)) :
     𝔖.IsLinkArgument n Y hG ν U Z τ s (thirdLinkArgument B y₂ k₂ H₁) where
   isFlowBase := hB
   fluctuation_mem := hy
@@ -83,6 +84,7 @@ theorem isLinkArgument_thirdLinkArgument [NeZero N]
   exponent_mem _ _ _ _ _ := (G.lieCSubmodule hG).zero_mem
   inner_eq_zero _ _ _ := rfl
   exponent_eq_zero _ _ _ _ _ _ := rfl
+  isSmall := hsm
   exists_le := by
     refine ⟨s, 0, (add_zero _).le, fun x hx ↦ ?_, le_rfl, fun _ _ _ _ _ ↦ (norm_zero).le⟩
     simpa only [thirdLinkArgument, ← unitNormOn_plusSites, unitNormOn_zero, add_zero] using hs x hx
@@ -280,7 +282,8 @@ theorem IsSecondConfig.isLinkArgument_third
     (hH : ∀ b ∈ bondsIn (𝔖₁).X, A.form₁ b.1 b.2 ∈ G.lieC)
     (hs : ∀ x ∈ (𝔖₁).Y, h𝒳.secondBound hL 𝔫 ν Y₂ Y₃ Z Cfl Cl e 𝔄 A.form₃ J₂ x +
       (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate ((U₁).extend 1).toConfig
-        (AdF1 (fun z ↦ (k₂ z)⁻¹) A.form₁) x ≤ s) :
+        (AdF1 (fun z ↦ (k₂ z)⁻¹) A.form₁) x ≤ s)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B y₂ k₂ A.form₁)) :
     (𝔖₁).IsLinkArgument n D₁ 𝔫.cubeTest.hG ν U₁ Zr τ s (thirdLinkArgument B y₂ k₂ A.form₁) := by
   have hd := h𝒳.disjoint_chainNbhd_enlargeSites hY h₀
   have hXY : (𝔖₁).X ⊆ (𝔖₂).Y :=
@@ -289,7 +292,7 @@ theorem IsSecondConfig.isLinkArgument_third
   have hsub : D₁ ⊆ D₂ := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 _).trans h₁₂
   refine LocalisedSetting.isLinkArgument_thirdLinkArgument hB
     (fun b hb ↦ h₂.form_mem b (bondsIn_mono hX hb)) (fun x hx ↦ h₂.gauge_mem x (hXY hx))
-    hH fun x hx ↦ le_trans (add_le_add ?_ le_rfl) (hs x hx)
+    hH (fun x hx ↦ le_trans (add_le_add ?_ le_rfl) (hs x hx)) hsm
   have hnonneg := (unitNorm_nonneg ((𝔖₂).D.spacingAt_pos x).le).trans
     (h₂.unitNorm_le x (hXY ((𝔖₁).Y_subset_X hx)))
   refine (LocalisedSetting.weightedUnitNorm_le_iff hnonneg).2 fun y hy ↦ ?_
@@ -318,11 +321,13 @@ theorem IsSecondConfig.isBasedLinkChain_of_componentsIn_eq_empty
     (hH : ∀ b ∈ bondsIn (𝔖₁).X, A.form₁ b.1 b.2 ∈ G.lieC)
     (hs : ∀ x ∈ (𝔖₁).Y, h𝒳.secondBound hL 𝔫 ν Y₂ Y₃ Z Cfl Cl e 𝔄 A.form₃ Λ₂.argument x +
       (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate ((U₁).extend 1).toConfig
-        (AdF1 (fun z ↦ (k₂ z)⁻¹) A.form₁) x ≤ ϑ) :
+        (AdF1 (fun z ↦ (k₂ z)⁻¹) A.form₁) x ≤ ϑ)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁
+      (thirdLinkArgument ⟨B.config, B.form, g₀⟩ Λ₂.field k₂ A.form₁)) :
     h𝒳.IsBasedLinkChain hL 𝔫 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z
       (M.eval τ ϑ (thirdLinkArgument ⟨B.config, B.form, g₀⟩ Λ₂.field k₂ A.form₁)) Λ₂ Λ₃ t :=
   hchain τ ϑ _ hτ le_rfl rfl (.refl _ _)
-    (h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hs)
+    (h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hs hsm)
 
 local notation "c₂" => secondConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL Wp D₂ D₃ Z A
 local notation "W₂" => expMul (C.spacing 0 : ℂ) y₂ B.config
@@ -466,6 +471,7 @@ theorem IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
     (hsmall : ∀ x ∈ (𝔖₁).Y, h𝒳.secondBound hL 𝔫 ν Y₂ Y₃ Z Cfl Cl e 𝔄 A.form₃ J₂ x +
       (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate ((U₁).extend 1).toConfig
         (AdF1 (fun z ↦ (k₂ z)⁻¹) A.form₁) x ≤ s)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B y₂ k₂ A.form₁))
     (hm : (𝔖₁).AreLinkMaps n D₁ 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₁ M)
     (hc : (𝔖₁).IsLinkCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑf U₁ 1
       (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams D₁ Z))
@@ -489,7 +495,7 @@ theorem IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
     rw [← hconfig]
     exact h₂.eq_gauge.mono fun _ hx ↦ mem_sdiff.2
       ⟨h₁₂ (hsub hx), disjoint_right.1 hd (hsub hx)⟩
-  have hJ := h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hsmall
+  have hJ := h₂.isLinkArgument_third hY h₀ h₁₂ h₂₃ hδ hCfl hCl he hB hH hsmall hsm
   have hblock : ℓ.toDomainSeq.IsBlockUnion D₁ :=
     DomainSeq.isBlockUnion_of_isUnion ℓ.ord_le
       ((isUnion_unionSites Y₁).of_dvd (Scales.grid_side_dvd _ _ (by omega)))

@@ -173,14 +173,17 @@ the link threshold are fixed. The last inequality reserves room for the gauge. -
 theorem exists_third_threshold (G : GaugeGroup N) [CompactSpace G.carrier]
     {K ϑ : ℝ} (hK : 1 ≤ K) (ht : 0 < ϑ) :
     ∃ C₃₁ ≥ (1 : ℝ), ∃ ϑ₅ > (0 : ℝ), C₃₁ = 68 * K ∧ K * ϑ₅ ≤ 1 / 32 ∧
-      C₃₁ * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose ∧ (2 + 4 * C₃₁) * ϑ₅ ≤ ϑ := by
+      C₃₁ * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose ∧ C₃₁ * ϑ₅ ≤ 1 / 2048 ∧
+        (2 + 4 * C₃₁) * ϑ₅ ≤ ϑ := by
   have hk : 0 < K := by linarith
   have hc := (exists_bondRows_mem_lieC G).choose_spec.1
   refine ⟨68 * K, by linarith, min ((1 / 32) / K)
-    (min ((exists_bondRows_mem_lieC G).choose / (68 * K)) (ϑ / (2 + 4 * (68 * K)))),
-    by positivity, rfl, ?_, ?_, ?_⟩
+    (min (min (exists_bondRows_mem_lieC G).choose (1 / 2048) / (68 * K)) (ϑ / (2 + 4 * (68 * K)))),
+    by positivity, rfl, ?_, ?_⟩
   · rw [mul_comm]
     exact (le_div_iff₀ hk).1 (min_le_left _ _)
+  rw [← and_assoc, ← le_min_iff]
+  constructor
   · rw [mul_comm]
     exact (le_div_iff₀ (by positivity)).1 ((min_le_right _ _).trans (min_le_left _ _))
   · rw [mul_comm]
@@ -239,6 +242,7 @@ theorem thirdData_of_comparisons {U₁ : SupportField G (𝔖₁).X}
     (hr : 0 ≤ r') (hq : 0 ≤ qE)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hs : K * ϑ₅ ≤ 1 / 32) (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ J₁)
     (hm₂ : ∀ z ∈ (𝔖₁).plusSites, unitNorm (U₁.extend 1).toConfig y₂
       ((𝔖₁).D.spacingAt z) z ≤ m₂)
     (hboundary : ∀ z ∈ (𝔖₁).Y, (𝔖₁).unitNormOn ((𝔖₁).boundarySites n D₁) ν.rate
@@ -260,7 +264,7 @@ theorem thirdData_of_comparisons {U₁ : SupportField G (𝔖₁).X}
   have hbound := mul_le_mul_of_nonneg_left hle (by positivity : 0 ≤ 68 * K)
   constructor
   · refine isLinkArgument_thirdData hY (fun z hz ↦ ?_) hχ hB hy hv hΨ ha hk hH hδ
-      (by positivity) hς hm hH₀ hr hq hsmall hlog hm₂ hboundary
+      (by positivity) hς hm hH₀ hr hq hsmall hlog hsm hm₂ hboundary
       (fun x hx ↦ thirdInner_unitNorm_le_of_support hθ (by positivity) (hinner x hx)) ?_
     · have hbox := thirdBoxInner_subset_thirdBox
         (thirdSurface_subset_thirdBoxInner h𝒳 hY.subset_of_nonempty_inter hz)

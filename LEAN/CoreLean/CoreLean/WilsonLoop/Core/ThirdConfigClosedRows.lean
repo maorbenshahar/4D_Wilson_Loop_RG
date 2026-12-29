@@ -100,14 +100,15 @@ local notation "σ" => chainWidth C n (ROperationParams.toOperationParams P)
 local notation "sc" => DomSeq.sc (DomainSeq.toDomSeq (Label.toDomainSeq ℓ))
 
 omit [NeZero N] in
-/-- If a block of an exceptional bond meets the stage support, the stage
-estimates apply on both blocks. At scales above the witnessing stage,
-use separation of the old layer itself from the hole. -/
-theorem IsThirdExponentBond.stage_cells (H : h𝒳.IsThirdExponentBond hL χ i hi b)
+/-- The stage region of `lem:stage-frame` (ii) around a cut-off, in a
+layer meeting the old domain. This covers both a pair of averaging
+cells and a single cell of the determining partition. -/
+theorem stage_region_of_dinf_le
     (hX : X ∈ 𝒳) {y z : Site C.size}
     (hz : z ∈ ℓ.stageCells P.toOperationParams X)
-    (hy : dinf y z ≤ 2 * C.L ^ sc z) (hy' : y ∈ C.bondCells hi b)
-    (hx : x ∈ C.bondCells hi b) :
+    (hy : dinf y z ≤ 2 * C.L ^ sc z) (hin : i ≤ n)
+    (hxy : dinf x y ≤ 2 * C.L ^ i)
+    (hq : ∃ q ∈ (old).Ω i, dinf x q ≤ 2 * C.L ^ i) :
     x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n) ∧
     (∀ w ∈ hole, σ ≤ 2 * dinf x w) ∧ x ∈ (C.pi n ℓ.ord_le).unionSites X := by
   classical
@@ -140,10 +141,7 @@ theorem IsThirdExponentBond.stage_cells (H : h𝒳.IsThirdExponentBond hL χ i h
   have hn : 28 * C.L ^ j ≤ C.L ^ n := (Nat.mul_le_mul_right _ hL).trans
     (by rw [← pow_succ']; exact Nat.pow_le_pow_right C.L_pos hj)
   have hpos := pow_pos C.L_pos j
-  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds (D := ℓ.toDomainSeq)
-    (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) H.1
   have hpi := Nat.pow_le_pow_right C.L_pos hin
-  have hxy := Scales.dinf_le_two_mul_of_mem_bondCells hx hy'
   have hxz := dinf_triangle x y z
   have hxp : dinf x p ≤ 2 * C.L ^ i + 4 * C.L ^ j := by
     have hbc : dinf z (bc ℓ.toDomainSeq.toDomSeq z) < C.L ^ sc z := dinf_bc_lt _ z
@@ -168,9 +166,7 @@ theorem IsThirdExponentBond.stage_cells (H : h𝒳.IsThirdExponentBond hL χ i h
     have := dinf_triangle w x p
     omega
   have hhi : hₛ < i := by omega
-  obtain ⟨q, hq, hcell⟩ : ∃ q ∈ (old).Ω i, q ∈ C.bondCells hi b := by
-    rcases ((DomainSeq.mem_layerBonds _).1 H.mem_old_layer).1 with h | h
-    exacts [⟨_, h, C.centre_mem_bondCells_left hi b⟩, ⟨_, h, C.centre_mem_bondCells_right hi b⟩]
+  obtain ⟨q, hq, hcell⟩ := hq
   have hwide : σ ≤ dinf w q := (h𝒳.distGE_chainNbhd_chainOldΩ w hw q
     ((old).Ω_anti hhi hq)).trans (Nat.sub_le _ _)
   have hdeep := (h𝒳.distGE_chainNbhd_chainOldΩ_of_lt hL hhi w hw q hq).trans (Nat.sub_le _ _)
@@ -180,9 +176,27 @@ theorem IsThirdExponentBond.stage_cells (H : h𝒳.IsThirdExponentBond hL χ i h
       _ = C.L ^ 2 * C.L ^ (i - 1) := by rw [← pow_succ', ← pow_add]; congr 1; omega
       _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right C.L_pos
         (by have := C.eM₂_add_two_le; omega))
-  have := Scales.dinf_le_two_mul_of_mem_bondCells hx hcell
   have := dinf_triangle w x q
   omega
+
+omit [NeZero N] in
+/-- If a block of an exceptional bond meets the stage support, the stage
+estimates apply on both blocks. At scales above the witnessing stage,
+use separation of the old layer itself from the hole. -/
+theorem IsThirdExponentBond.stage_cells (H : h𝒳.IsThirdExponentBond hL χ i hi b)
+    (hX : X ∈ 𝒳) {y z : Site C.size}
+    (hz : z ∈ ℓ.stageCells P.toOperationParams X)
+    (hy : dinf y z ≤ 2 * C.L ^ sc z) (hy' : y ∈ C.bondCells hi b)
+    (hx : x ∈ C.bondCells hi b) :
+    x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n) ∧
+    (∀ w ∈ hole, σ ≤ 2 * dinf x w) ∧ x ∈ (C.pi n ℓ.ord_le).unionSites X := by
+  refine stage_region_of_dinf_le (h𝒳 := h𝒳) (hL := hL) (i := i) hX hz hy
+    (DomainSeq.le_of_mem_layerBonds (D := ℓ.toDomainSeq)
+      (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) H.1)
+    (Scales.dinf_le_two_mul_of_mem_bondCells hx hy') ?_
+  rcases ((DomainSeq.mem_layerBonds _).1 H.mem_old_layer).1 with h | h
+  · exact ⟨_, h, Scales.dinf_le_two_mul_of_mem_bondCells hx (C.centre_mem_bondCells_left hi b)⟩
+  exact ⟨_, h, Scales.dinf_le_two_mul_of_mem_bondCells hx (C.centre_mem_bondCells_right hi b)⟩
 
 variable {KE ϑbox δn δmax qE ωh K : ℝ} {δ' : ℕ → ℝ}
   {ω : Finset (C.pi n ℓ.ord_le).Idx → ℝ}
@@ -456,6 +470,8 @@ theorem IsSecondOutput.third_configuration_of_layer_data (H₂out : output₂)
     (hK : 2 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
     (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hsm : (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁))
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -544,7 +560,7 @@ theorem IsSecondOutput.third_configuration_of_layer_data (H₂out : output₂)
     h₂in hsub' hF hbase hβ₀ hβd hd' ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω hδn hsh₀ heps hκ hcoeff
     hsize hstageB (fun X hx x ↦ by rw [abs_of_nonneg (hχ X hx x).1]; exact (hχ X hx x).2)
     hdiff hKE hdist hdj hmax hδ' hqE hκχ hKK hKK' hsupp hone hk₁ hς hm₂ hq hH₀ hsmall hs
-    hlog ht hτ hcol hB hΨ (fun X hx c hc _ ↦ ha X hx c hc) hkX hH hm hboundary ?_ hAd ?_ ?_
+    hlog hs' hsm ht hτ hcol hB hΨ (fun X hx c hc _ ↦ ha X hx c hc) hkX hH hm hboundary ?_ hAd ?_ ?_
     hplain hmaps hc ?_ hres
   · let d := 512 * K₀ * (r')
     have hd : 0 ≤ d := by unfold d; positivity

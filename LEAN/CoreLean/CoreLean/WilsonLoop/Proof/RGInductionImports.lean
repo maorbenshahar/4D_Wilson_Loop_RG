@@ -251,6 +251,10 @@ public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
 public import CoreLean.WilsonLoop.Core.LinkChain
 public import CoreLean.WilsonLoop.Core.LinkProductBounds
+public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
+public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
@@ -292,6 +296,18 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigActualFrames
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualSplit
+public import CoreLean.WilsonLoop.Core.ThirdConfigEnds
+public import CoreLean.WilsonLoop.Core.ThirdConfigEndsForm
+public import CoreLean.WilsonLoop.Core.ThirdConfigEndsCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigEndsAnalytic
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsLink
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCentre
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCutoffs
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsEmpty
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference
@@ -320,7 +336,6 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipFreePairs
 public import CoreLean.WilsonLoop.Core.MembershipThrough
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
-public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
@@ -623,6 +638,23 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
+public import CoreLean.WilsonLoop.Core.ChainBaseRunsRadii
+public import CoreLean.WilsonLoop.Proof.ChainBaseRunsRadii
+public import CoreLean.WilsonLoop.Core.ChainBaseRunsBackground
+public import CoreLean.WilsonLoop.Proof.ChainBaseRuns
+public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
+public import CoreLean.WilsonLoop.Proof.ChainBaseRunsPairs
+public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
+public import CoreLean.WilsonLoop.Core.StageFrameCellsStars
+public import CoreLean.WilsonLoop.Core.StageFrameCellsPair
+public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
+public import CoreLean.WilsonLoop.Core.StageFrameCellsEnds
+public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
+public import CoreLean.WilsonLoop.Core.StageFrameShared
+public import CoreLean.WilsonLoop.Core.StageFrameSharedSum
+public import CoreLean.WilsonLoop.Core.StageFrameSharedRun
+public import CoreLean.WilsonLoop.Core.StageFrameSharedStraight
+public import CoreLean.WilsonLoop.Core.StageFrameSharedHole
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

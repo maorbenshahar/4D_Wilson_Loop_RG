@@ -115,6 +115,70 @@ section Defs
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
 
+/-- **The conclusion of `lem:third-exists` at one pair** (Core), for a centre `Z` of the chain at
+the reference field `U₀`, the fields `f` of the term in the components, and given functions of
+`prop:second-configuration` (`Label.AreSmallOld.AreSecondConfigMaps`), with the numbers `𝒬`, the
+number `ε` of the links, the constant `ε_⋆` of the data, and `t`, `t_Λ` of the reference field.
+
+The pair is `q`, the base is `W₀ = e^{ia₀𝐒₀}U₀` with the constant `τ₀` and the transformations `g₃`,
+`g₂` for the first two links.  For all forms `𝐇₁, 𝐇₂, 𝐇₃` with the hypotheses of the first two
+propositions over `W₀` at a number `ς`, where `Mς ≤ ϑ₇`, and `𝐇₁` is in `𝔤^c` with
+`N(Ad_{k₂}⁻¹𝐇₁) ≤ ϑ₇` near the boundary of `Y₁` (`eq:third-exists`):
+
+* the averages of `c_1^r` on the layers of the refinement `eq:third-sequence` are regular with
+  `ε_⋆`;
+* for every component `X ⊆ Y₁` the hypotheses (a) and (b) of `prop:third-inside` hold with
+  `ε₁ = 2a_⋆`, `ε'₁ = ε_⋆` and the constants of
+  `MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn`, where the field of the box in the
+  layer `h` is at most `δ'_n`. -/
+def Label.AreSmallOld.HasThirdAtPair {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
+    (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (hr : G.IsLogRadius r)
+    (K : MinimiserConstants G r L) (Kd : BackgroundFieldNumbers) (ν : FlowNumbers)
+    (𝒬 : ThirdExistsNumbers) (c₉ B₈ ε εs t tΛ : ℝ) (Y₁ : Finset (Site C.size))
+    (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx)
+    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
+    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
+    (Zr : MinimiserCentre G C.toScales) (Z : ℓ.ChainCentre G) (U₀ : GField G C.size)
+    (M₃ M₂ : LinkMaps N C.toScales G) (v : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    (A₀ : Form1 N C.size) (θ : Site C.size → ℝ) (S₀ : Form1 N C.size)
+    (g₃ g₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (τ₀ : ℝ) {Y : Finset (Site C.size)}
+    (q : PairOn N Y) : Prop :=
+  ∀ {H₁ H₂ H₃ : Form1 N C.size} {ς : ℝ} {B : FlowBase N C.toScales}
+    {𝔄 A'' : Form1 N C.size} {A : ℓ.ChainArguments N},
+    B = ⟨expMul (C.spacing 0 : ℂ) S₀ U₀.toConfig, S₀, g₃⟩ →
+    A = h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 q.toConfig f H₁ H₂ H₃ →
+    h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ 𝒵.box Zr Z hr c₉ B₈
+      (Kd.trivialRadius K.a₁v) Kd.B₆ 𝒬.mapForm t τ₀ ε 𝒬.mapRef B 𝔄 A'' A →
+    h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ 𝒵.box Zr Z t τ₀ tΛ
+      (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B g₂ 𝔄 A
+        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃) →
+  -- the condition `eq:third-exists`
+    C.M * ς ≤ 𝒬.small →
+    (∀ d ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁), H₁ d.1 d.2 ∈ G.lieC) →
+  ∀ {V : Config N C.size} {k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
+    k₂ = h𝒳.secondGauge hL 𝔫 Y₂ M₂.move M₂.exponent M₂.factor M₂.gauge
+      (ℓ.secondPairArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box Y₂ v A₀ θ B g₂ A
+        (M₃.firstField ℓ P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box B 𝔄 H₃)
+        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃))
+      (ℓ.secondPairTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box v A
+        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃)) →
+    (∀ x ∈ ℓ.boundaryStrip 𝔫.toBoundaryParams Y₁,
+      unitNorm V (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁) (ℓ.toDomainSeq.spacingAt x) x ≤ 𝒬.small) →
+  ∀ {a₀ : ℝ}, K.B₃ * (2 * P.aStar) ≤ a₀ →
+    IsRegularData 𝔫.cubeTest.hr (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).D'
+      (Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
+        (Data.averages 𝔫.cubeTest.hr Z.field₁) εs ∧
+    ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, h𝒳.HasThirdHypothesesOn hL 𝔫 Y₁ X (f X).old
+      (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
+      (h𝒳.pairThirdData hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 f q.toConfig H₁ H₂ H₃ Y₁
+        ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y₃) Z) a₀ (2 * P.aStar)
+      𝒬.logBound
+      (6 * (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) εs
+      (2 * (𝒬.straight * (K.B₃ * (2 * P.aStar)) +
+        (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + P.δ' n)))
+      (2 * (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + P.δ' n))
+
 /-- **The conclusion of `lem:third-exists` over the bases for the chain** (Core), for a centre `Z`
 of the chain at the reference field `U₀`, the fields `f` of the term in the components, and given
 functions of `prop:second-configuration` (`Label.AreSmallOld.AreSecondConfigMaps`), with the numbers
@@ -125,17 +189,8 @@ Let `r_⋄`, `α`, `τ` be small (`IsWilsonMoveSmall`), and let `U₀` and `W₀
 `b ∈ s`, be a base for the chain (`def:chain-base`) with a constant `τ₀ ≤ ϑ₇`, where `s` contains a
 real parameter.  Then there are families `g₃` and `g₂` of transformations of `W₀(b)` for the first
 two links, as in `def:chain-base`(iii), such that at every pair `𝐔 = e^{ia₀A'}U` on `Y ⊇ Y₁` over
-the restriction `U` of `U₀`, with the explicit conditions of `def:evaluation-pairs`, and all forms
-`𝐇₁, 𝐇₂, 𝐇₃` with the hypotheses of the first two propositions over a `W₀(b)` at a number `ς`,
-where `Mς ≤ ϑ₇`, and `𝐇₁` is in `𝔤^c` with `N(Ad_{k₂}⁻¹𝐇₁) ≤ ϑ₇` near the boundary of `Y₁`
-(`eq:third-exists`):
-
-* the averages of `c_1^r` on the layers of the refinement `eq:third-sequence` are regular with
-  `ε_⋆`;
-* for every component `X ⊆ Y₁` the hypotheses (a) and (b) of `prop:third-inside` hold with
-  `ε₁ = 2a_⋆`, `ε'₁ = ε_⋆` and the constants of
-  `MinimiserConstants.exists_hasThirdHypothesesOn_of_isMoveOn`, where the field of the box in the
-  layer `h` is at most `δ'_n`. -/
+the restriction `U` of `U₀`, with the explicit conditions of `def:evaluation-pairs`, and over every
+`W₀(b)`, the conclusion of the lemma holds (`Label.AreSmallOld.HasThirdAtPair`). -/
 def Label.AreSmallOld.HasThirdOverBases {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (hr : G.IsLogRadius r)
@@ -166,41 +221,9 @@ def Label.AreSmallOld.HasThirdOverBases {𝒳 : Finset (Finset (C.pi n ℓ.ord_l
     {F : SecondEntryForms N C.size},
     IsLayerPairRep C G βd Br (h𝒳.chainNewSeq hL).Ω n bd q U A' F →
     (∀ m ≤ n, bd.plaq m ≤ α) → (∀ m ≤ n, bd.form m ≤ τ) →
-  -- its arguments, over the base at a parameter
-  ∀ {b : 𝔼}, b ∈ s → ∀ {H₁ H₂ H₃ : Form1 N C.size} {ς : ℝ} {B : FlowBase N C.toScales}
-    {𝔄 A'' : Form1 N C.size} {A : ℓ.ChainArguments N},
-    B = ⟨expMul (C.spacing 0 : ℂ) (S₀ b) U₀.toConfig, S₀ b, g₃ b⟩ →
-    A = h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 q.toConfig f H₁ H₂ H₃ →
-    h𝒳.IsFirstArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ 𝒵.box Zr Z hr c₉ B₈
-      (Kd.trivialRadius K.a₁v) Kd.B₆ 𝒬.mapForm t τ₀ ε 𝒬.mapRef B 𝔄 A'' A →
-    h𝒳.IsSecondArgument hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) ν Y₃ Y₂ 𝒵.box Zr Z t τ₀ tΛ
-      (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) (32000 * B₈ * (C.M : ℝ) ^ 7 * ε) ς B (g₂ b) 𝔄 A
-        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃) →
-  -- the condition `eq:third-exists`
-    C.M * ς ≤ 𝒬.small →
-    (∀ d ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams Y₁), H₁ d.1 d.2 ∈ G.lieC) →
-  ∀ {V : Config N C.size} {k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ},
-    k₂ = h𝒳.secondGauge hL 𝔫 Y₂ M₂.move M₂.exponent M₂.factor M₂.gauge
-      (ℓ.secondPairArgument P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box Y₂ v A₀ θ B (g₂ b) A
-        (M₃.firstField ℓ P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box B 𝔄 H₃)
-        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃))
-      (ℓ.secondPairTransform P 𝒳 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵.box v A
-        (M₃.firstGauge h𝒳 hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) Y₃ 𝒵.box B 𝔄 H₃)) →
-    (∀ x ∈ ℓ.boundaryStrip 𝔫.toBoundaryParams Y₁,
-      unitNorm V (AdF1 (fun x ↦ (k₂ x)⁻¹) H₁) (ℓ.toDomainSeq.spacingAt x) x ≤ 𝒬.small) →
-  ∀ {a₀ : ℝ}, K.B₃ * (2 * P.aStar) ≤ a₀ →
-    IsRegularData 𝔫.cubeTest.hr (h𝒳.thirdSetting 𝔫.toBoundaryParams hL Y₁).D'
-      (Y₁ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus))
-        (Data.averages 𝔫.cubeTest.hr Z.field₁) εs ∧
-    ∀ X ∈ ℓ.componentsIn 𝒳 Y₁, h𝒳.HasThirdHypothesesOn hL 𝔫 Y₁ X (f X).old
-      (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
-      (h𝒳.pairThirdData hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 f q.toConfig H₁ H₂ H₃ Y₁
-        ((C.pi n ℓ.ord_le).unionSites Y₂) ((C.pi n ℓ.ord_le).unionSites Y₃) Z) a₀ (2 * P.aStar)
-      𝒬.logBound
-      (6 * (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε) * (C.spacing (P.oldOrder n) / C.spacing n)) εs
-      (2 * (𝒬.straight * (K.B₃ * (2 * P.aStar)) +
-        (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + P.δ' n)))
-      (2 * (𝒬.boxMove * (C.M : ℝ) ^ 7 * ε * (C.spacing (P.oldOrder n) / C.spacing n) + P.δ' n))
+  -- the conclusion at the pair, over the base at a parameter
+  ∀ {b : 𝔼}, b ∈ s → h𝒳.HasThirdAtPair hL 𝔫 R hr K Kd ν 𝒬 c₉ B₈ ε εs t tΛ Y₁ Y₂ Y₃ 𝒵 f Zr Z U₀ M₃
+    M₂ v A₀ θ (S₀ b) (g₃ b) (g₂ b) τ₀ q
 
 /-- **`lem:third-exists` at the fields of a term** (Core), for the data `V` of the label, the block
 field `Vt`, centres `z` of the boxes, a transformation `v` into the gauge of the boxes and reference

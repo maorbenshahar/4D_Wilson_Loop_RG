@@ -150,6 +150,8 @@ structure StageLinkInputs (𝔖 : LocalisedSetting he R he' R') (n : ℕ)
   fields : ∀ p ∈ P, ∀ x ∈ 𝔖.Y, 𝔖.weightedUnitNorm ν.rate
     ((restrict 𝔖.X U).extend 1).toConfig (A p) x + 𝔖.unitNormOn (𝔖.boundarySites n Y)
       ν.rate ((restrict 𝔖.X U).extend 1).toConfig (H p) x ≤ a
+  /-- The forms are small on all bonds of the enlarged domain, as `lem:chain-link` needs. -/
+  isSmall : ∀ p ∈ P, 𝔖.IsSmallLinkArgument n Y (stageLinkArgument (B p) (A p) (H p) (F p))
   analytic : ∀ p ∈ P, 𝔖.IsHolomorphicLinkAt
     (fun q ↦ stageLinkArgument (B q) (A q) (H q) (F q)) p
   real_config : ∀ p ∈ Pℝ, ∀ d ∈ bondsIn 𝔖.X, (B p).config d.1 d.2 ∈ G.carrier
@@ -169,6 +171,7 @@ theorem StageLinkInputs.isChainLinkFamily {Z : MinimiserCentre G S} {a b : ℝ}
   { h.toHasRealPoints with
     isLinkArgument := fun p hp ↦ isLinkArgument_stageLinkArgument (h.base p hp)
       (h.inner p hp) (h.outer p hp) (h.cutoff p hp) (h.rows p hp) h.nonneg (h.fields p hp) hs
+      (h.isSmall p hp)
     unitNorm_form_le := fun p hp x hx ↦ by
       rw [𝔖.unitNorm_congr_of_mem_plusSites (eqOnBondsIn_toConfig_extend_restrict _ U 1) _ _ hx]
       exact h.plus p hp x hx

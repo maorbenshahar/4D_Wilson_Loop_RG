@@ -95,16 +95,16 @@ variable [NeZero N] [CompactSpace G.carrier] {E : Type} [NormedAddCommGroup E] [
 local notation "q₀" => C₃₁ * (rh + P.δ' n)
 local notation "err" => stageStripError C P n δ₂ (FlowNumbers.rate ν) a b q₀
 
-/-- Core `lem:stage-frame` (ii). Allow the ordinary exponents to be bounded
-on complex discs. Only the threshold used at the last step must dominate
-the box threshold of `IsLastStageRows`. -/
-theorem stageRowEstimates_of_le {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
+omit [NeZero N] [CompactSpace G.carrier] [NormedAddCommGroup E] [NormedSpace ℂ E] in
+/-- The estimates of `lem:stage-frame` (ii) on a comparison family of
+rows. They use only the sign of the rate, so the family need not be
+the exponents fed to the flow. -/
+theorem stageRowEstimates_of_rate {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
     (hm : P.depth + 2 ≤ C.R n)
     (hx : x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n))
     (hfar : ∀ z ∈ hole, σ ≤ 2 * dinf x z)
     (hbox : ∀ z ∈ ℓ.treatedBox P.toOperationParams X, d₀ * (C.L : ℝ) ^ n ≤ dinf x z)
-    (hr : ∀ m ≤ P.depth, (D m).Ready (Rₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ m)
-      Q Qℝ Cl Cfl cg Cβ (c m))
+    (hδ : 0 ≤ ν.rate)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 0 ≤ q₀) (hH : 1 ≤ H) (hB : 2 ≤ B) (ht : 0 ≤ ϑ)
     (hi : ∀ m < P.depth, ∀ y ∈ (Rₘ m).plusSites,
       unitNorm ((restrict (Rₘ m).X U).extend 1).toConfig ((D m).inner p)
@@ -122,7 +122,6 @@ theorem stageRowEstimates_of_le {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
       ((D P.depth).outer p) ((D P.depth).transform p) ((D P.depth).exponent p)) :
     h𝒳.StageRowEstimates hL 𝔫 hX ν Cl Cfl U D p x B
       (2 * Cfl * (1 + Cl) * H * err) ϑ (δ' n) d₀ δ' (h𝒳.stageFineDistance hX hL 𝔫 x) := by
-  have hδ := (hr _ le_rfl).rate
   have hE : 0 ≤ err := by unfold stageStripError; positivity
   have hH₀ : 0 ≤ H := zero_le_one.trans hH
   have h₁ : Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a ≤ err := by
@@ -182,6 +181,36 @@ theorem stageRowEstimates_of_le {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
   have := C.spacing_pos n
   rw [mul_assoc, ← mul_add]
   gcongr
+
+/-- Core `lem:stage-frame` (ii). Allow the ordinary exponents to be bounded
+on complex discs. Only the threshold used at the last step must dominate
+the box threshold of `IsLastStageRows`. -/
+theorem stageRowEstimates_of_le {δ' : ℕ → ℝ} (hn : P.δ' n ≤ δ' n)
+    (hm : P.depth + 2 ≤ C.R n)
+    (hx : x ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n))
+    (hfar : ∀ z ∈ hole, σ ≤ 2 * dinf x z)
+    (hbox : ∀ z ∈ ℓ.treatedBox P.toOperationParams X, d₀ * (C.L : ℝ) ^ n ≤ dinf x z)
+    (hr : ∀ m ≤ P.depth, (D m).Ready (Rₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν U n (Yₘ m)
+      Q Qℝ Cl Cfl cg Cβ (c m))
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hq : 0 ≤ q₀) (hH : 1 ≤ H) (hB : 2 ≤ B) (ht : 0 ≤ ϑ)
+    (hi : ∀ m < P.depth, ∀ y ∈ (Rₘ m).plusSites,
+      unitNorm ((restrict (Rₘ m).X U).extend 1).toConfig ((D m).inner p)
+        ((Rₘ m).D.spacingAt y) y ≤ H * (Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a))
+    (ho : ∀ m ≤ P.depth, ∀ y ∈ (Rₘ m).boundarySites n (Yₘ m),
+      unitNorm ((restrict (Rₘ m).X U).extend 1).toConfig ((D m).outer p)
+        ((Rₘ m).D.spacingAt y) y ≤ H * (Real.exp (-(δ₂ * (C.M * C.R (ord + 1) : ℝ)) / 4) * a + b))
+    (hh : h𝒳.ThirdStageHole hX hL 𝔫 U V ((D P.depth).base p) ((D P.depth).inner p)
+      ((D P.depth).transform p) C₃₁ rh)
+    (hsupp : ∀ m < P.depth, ∀ i hi, ∀ l ∈ (Rₘ m).D'.layerBonds i hi,
+      l ∈ C.bondsWithin i hi (Rₘ m).Y → (D m).exponent p i l.1 l.2 ≠ 0 →
+      (∃ hi' : i < n, i = ord + m ∧ l ∈ ℓ.stageFineBonds P.toOperationParams X i hi') ∧
+      ‖(D m).exponent p i l.1 l.2‖ ≤ B * δ' (ord + m))
+    (hlast : h𝒳.IsLastStageRows hX hL 𝔫 ϑ V ((D P.depth).base p) ((D P.depth).inner p)
+      ((D P.depth).outer p) ((D P.depth).transform p) ((D P.depth).exponent p)) :
+    h𝒳.StageRowEstimates hL 𝔫 hX ν Cl Cfl U D p x B
+      (2 * Cfl * (1 + Cl) * H * err) ϑ (δ' n) d₀ δ' (h𝒳.stageFineDistance hX hL 𝔫 x) :=
+  stageRowEstimates_of_rate hn hm hx hfar hbox (hr _ le_rfl).rate ha hb hq hH hB ht hi ho hh
+    hsupp hlast
 
 /-- Core `lem:stage-frame` (ii), input estimates at the observation site.
 The ordinary rows are supported on `𝖻(D_j)`. The box support and the size

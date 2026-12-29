@@ -147,6 +147,9 @@ theorem exists_isFirstCentre_isFirstArgument_one (hc : K.IsFreeDataConstants hr 
           rw [fieldAverage_one] }
       boxField_eq := fun X hX _ b _ ↦ by
         rw [Scales.complexAverages_one, Pi.one_apply, hbox X hX]
+      base_small := .zero (by norm_num)
+      fluctuation_small := .zero (by norm_num)
+      boundary_small := .zero (by norm_num)
       exists_le := ⟨0, fun x _ ↦ by
         rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
           LocalisedSetting.unitNormOn_zero, add_zero], by rwa [add_zero]⟩ }

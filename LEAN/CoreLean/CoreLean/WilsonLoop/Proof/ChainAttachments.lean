@@ -2,14 +2,15 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
-public import CoreLean.WilsonLoop.Core.LinkProducts
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
-public import CoreLean.WilsonLoop.Core.LinkProductsChain
+public import CoreLean.WilsonLoop.Core.LinkRepairMoves
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbers
+public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
+public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
-public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
@@ -500,9 +501,9 @@ theorem chainAttachments : True := by
   -- prop:chain-excess, the bounds eq:chain-excess: W₁ = e^{ia₀𝔡}𝐔 with N(𝔡; x) ≤ C₂₉ 𝔫₁(x), and
   -- the plaquettes of W₁ against those of 𝐔.
   have _ := @Label.AreSmallOld.chain_excess
-  -- The field of a link as the logarithm of its product (lem:chain-link, lem:product), a condition
-  -- of the next two statements.
-  have _ := @LocalisedSetting.isLogMove_movedForm
+  -- The field of a link is the logarithm of its product (lem:chain-link, lem:product), as the next
+  -- two statements use.
+  have _ := @LocalisedSetting.IsChainLink.isLogMove
   -- eq:link-field-holder for the three links, and S_i ≤ C𝔑 with the moduli of the first
   -- differences (the proof of prop:chain-excess, "The sources of the links").
   have _ := @Label.AreSmallOld.chain_linkSource_le
@@ -1008,14 +1009,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_average_defined
   have _ := @Label.AreSmallOld.third_objects_analyticAt
   have _ := @Label.AreSmallOld.third_objects_real
-  -- Core lem:chain-link and prop:chain-excess, sites sampled by the move bounds.
-  have _ := @LocalisedSetting.move_le_of_mem_plusSites
-  have _ := @Label.AreSmallOld.AreChainLinks.move_bounds
-  have _ := @Label.AreSmallOld.AreChainLinks.isLogMove_iff
-  have _ := @Label.AreSmallOld.chain_excess_of_product_log
-  -- Core prop:membership-moves, estimating the sources before the logarithms.
+  -- Core prop:membership-moves, estimating the sources.
   have _ := @Label.AreSmallOld.MoveBoxInputs.chainSource_le
-  have _ := @Label.AreSmallOld.membership_moves_outside_of_product_log
   -- Core prop:parameter-field (iv), (vii), restriction for arbitrary source currents.
   have _ := @ParameterFamilies.ReadsCurrent.force_of_splitBy
   have _ := @ParameterFamilies.ReadsCurrent.isSmallSource_of_splitBy
@@ -1170,17 +1165,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_third_boundary_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage.{0}
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
-  -- Core lem:chain-link, lem:product. The field of a link is the logarithm of its product.
-  have _ := @LocalisedSetting.IsChainLink.move_eq_productField
-  have _ := @MinimiserConstants.IsChainLinkConstants.exists_isProductLinkConstants
   -- Core lem:chain-link, lem:collar-flow. The identities on the bonds far from the domain.
-  have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two
+  have _ := @LocalisedSetting.IsFarBond.exists_forall_expU_ne_specialUnitary_two
   have _ := @LocalisedSetting.isFarBond_of_lt_dinf
   have _ := @LocalisedSetting.IsCollarFlow.exists_expU_eq_mul
-  -- Core def:chain-entries, lem:chain-link. Chains whose moves are the logarithms.
-  have _ := @LocalisedSetting.AreLinkMaps.areProductLinkMaps
-  have _ := @LocalisedSetting.IsCollarFlow.spacing_mul_norm_field_le
-  have _ := @Label.AreSmallOld.isBasedLinkChain_eval_product
   -- The hypotheses of the results on chains and lower scales can be met.
   have _ := @BaseSmooth.hypotheses_one
   have _ := @LastTestMove.of_one
@@ -1190,7 +1178,6 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.ThirdRowEstimates.of_eq_empty
   have _ := @Label.AreSmallOld.hasInnerBound_of_eq_zero
   have _ := @Label.AreSmallOld.inThirdSurfaceCharts_zero
-  have _ := @LocalisedSetting.usesProductLogOff_movedForm
   have _ := @TermAction.LowerScalePairs.lowerScalePairs_singleton_two.{0}
   have _ := @TermAction.LowerScalePairs.isMovedCouplingRead_of_config_eq_one.{0}
   -- Core lem:third-exists, sec:constants, the constants of the runs with these centres together.
@@ -1200,6 +1187,103 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_areSecondConfigMaps
   -- Core lem:third-exists along the runs.
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
+  -- Core sec:constants, def:evaluation-pairs, the radii of the pairs along the runs.
+  have _ := @PreCouplingConstants.eventually_isWilsonMoveSmall
+  -- Core def:chain-base, lem:layer-base, the bases at the new backgrounds along the runs.
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.isChainBase_newBackground
+  -- Core lem:third-exists at the evaluation pairs along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdPairRuns
+  have _ := @Label.AreSmallOld.BoundaryProfile.unitNorm_le_of_isWilsonMoveSmall
+  -- Core prop:third-configuration, case (4) on the cells of the two ends.
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage_cells
+  -- Core prop:third-configuration, the link with the gauge selected on cells.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cells.{0}
+  -- Core prop:third-configuration, charges at the ends for the source.
+  have _ := @Label.AreSmallOld.exists_third_box_distance
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.of_cells
+  -- Core prop:third-configuration, restriction and real base of the third link.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_inputs
+  have _ := @HasSupportMovedMinimiser.exists_third_label_inputs
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_real_inputs
+  -- Core prop:third-configuration, cut-offs on the label scales.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cutoffs.{0}
+  -- Core prop:third-configuration, the common thresholds and assembly.
+  have _ := @Label.AreSmallOld.exists_third_config_numbers
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_inputs.{0}
+  -- Core prop:third-configuration, the case without a component.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_empty
+  -- Core prop:third-configuration, original parameters at the cell gauge.
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_real
+  -- Core prop:third-configuration (ii), compare both blocks with their own centres.
+  have _ := @Label.AreSmallOld.StageSourceData.thirdStageBound_le_sum
+  have _ := @Label.AreSmallOld.stageSourceData_thirdStageData
+  -- Core prop:third-configuration (i), the source on the full stencil.
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.split_of_stencil
+  -- Core lem:third-exists and prop:third-configuration, the real pair and restriction.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_config_at_centre
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_boundary_average
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_restriction_of_rows
+  -- Core prop:third-configuration, holomorphy on the stage supports.
+  have _ := @Label.AreSmallOld.isAnalyticStageFrameValues_zero.{0}
+  have _ := @Label.AreSmallOld.IsStageFrameValues.analytic_of_small.{0}
+  have _ := @Label.AreSmallOld.IsAnalyticStageFrameValues.comp.{0, 0}
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt_of_frames
+  -- Core lem:stage-frame (b)–(d), logarithmic correction on common rows.
+  have _ := @Label.AreSmallOld.StageCells.stageCutoffCells
+  have _ := @Label.AreSmallOld.stageTransition_of_layer
+  have _ := @Label.AreSmallOld.StageCutoffGauges.stageCutoffCells
+  have _ := @Label.AreSmallOld.StageCutoffCells.hasStageRestriction
+  have _ := @Label.AreSmallOld.StageCutoffCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageCutoffCells.dataNorm_le
+  have _ := @Label.AreSmallOld.stageTransition_le_stageFrameOmega
+  -- Core lem:stage-frame (c), comparison on outgoing bonds and the deleted sites.
+  have _ := @Label.AreSmallOld.stageInnerForm_eq_zero_of_boundary
+  have _ := @Label.AreSmallOld.stageForms_of_parent
+  have _ := @Label.AreSmallOld.exists_ready_not_stageStar_gauge
+  -- Core lem:stage-frame (b),(c), full layer data and the axial gauges.
+  have _ := @Label.AreSmallOld.StageCutoffGauges.linkData_of_parent
+  have _ := @Label.IsSmallOld.IsStageFramePair.block_gauge
+  -- Core lem:stage-frame (b),(d), straight rows and the determining points.
+  have _ := @Label.AreSmallOld.stageStraight_rows
+  have _ := @StageFrameData.Ready.stageGauge_near
+  have _ := @StageFrameData.exists_stageCellsThreshold
+  -- Core lem:stage-frame (b)–(d) and (ii), downstream of the cutoff comparison.
+  have _ := @Label.AreSmallOld.exists_stageCutoffGauges_iff
+  have _ := @Label.AreSmallOld.holeStar_of_stageCells
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_cutoff_cells
+  -- Core lem:stage-frame (b)–(d), one gauge at the shared ends.
+  have _ := @LocalisedSetting.IsLinkExponent.eq_zero_of_spacingAt
+  have _ := @Label.AreSmallOld.StageSharedCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageSharedCells.dataNorm_le
+  have _ := @Label.AreSmallOld.linkData_of_parent
+  -- Core lem:stage-frame (c),(d), continuation across the hole.
+  have _ := @Label.AreSmallOld.stageHoleFrame_one
+  have _ := @Label.AreSmallOld.StageHoleFrame.tests
+  have _ := @Label.AreSmallOld.exists_ready_holeFrame
+  -- Core lem:stage-frame (b), the straight comparison in the box gauge.
+  have _ := @Label.AreSmallOld.stageBox_rows
+  -- Core lem:stage-frame (d), induction with the two continuations.
+  have _ := @Label.AreSmallOld.ready_run_of_shared_data
+  -- Core lem:stage-frame (d),(ii), the centre and the field of the run.
+  have _ := @Label.AreSmallOld.IsAddedStageEnd.group_of_centre
+  have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_shared_run
+  -- Core lem:chain-link. Its hypotheses, with the smallness on `Y'^∼`, hold for the trivial data.
+  have _ := @LocalisedSetting.isLinkArgument_one
+  -- Core prop:membership-moves. Its hypotheses make the forms of the three links small, as
+  -- lem:chain-link and the three configurations need.
+  have _ := @Label.AreSmallOld.isSmallForm_factorField.{0}
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_first.{0, 0}
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallForm_second
+  have _ := @Label.AreSmallOld.HasMoveSources.isSmallLinkArgument_third
+  -- Core prop:membership-moves, eq:move-smallness. With `ϑ₃` small in terms of the constants of the
+  -- first two configurations the three configurations apply, and the hypotheses can be met.
+  have _ := @moveThreshold_pos
+  have _ := @Label.AreSmallOld.IsMovePair.links_of_moveSmallness.{0, 0}
+  have _ := @isFactorField_zero.{0}
+  have _ := @HasMoveProfile.const
+  have _ := @Label.AreSmallOld.exists_hasMoveSources_of_eq_zero
+  have _ := @Label.AreSmallOld.exists_isMovePair_one.{0}
   trivial
 
 end CoreLean.WilsonLoop

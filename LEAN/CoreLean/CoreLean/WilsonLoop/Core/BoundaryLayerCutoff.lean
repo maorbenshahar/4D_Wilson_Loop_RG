@@ -28,10 +28,11 @@ the sources `n^β_{χ_i𝐇_i}` of `eq:chain-sources` contain the modulus of the
 
 ## Implementation notes
 
-The function is one on the complement of the domain `Y`, as the function `χ₁` in the proof of
-`prop:third-configuration` ("continued by one to the sites of `Y₁^∼` outside `Y₁`"), and it is
-defined on all sites.  The conditions are therefore stated with the distance from the complement of
-`Ω_n(Y)`, which is the union of the boundary layer and of the complement of `Y`.
+The function is defined on all sites.  Core `def:chain-entries` describes it on the sites of `Y`
+only. In the proof of `prop:second-configuration` it is "continued by one" to the sites outside `Y`,
+while `lem:chain-link` asks that it vanishes outside `S_∂ ⊆ Y^+`.  Here it decreases on both sides
+of the boundary layer, so that it is a cut-off of the lemma and `χ𝐇` reads the field `𝐇` near `Y`
+only, where `eq:boundary-field-condition` bounds it.
 
 ## References
 
@@ -69,14 +70,13 @@ variable {S : Scales} {eMc M₁ n : ℕ} {Y : Finset (Site S.size)} {χ : Site S
 
 /-- **The cut-off `χ_i` of a chain** (Core, `def:chain-entries`), for the domain `Y = Y_i` and the
 block size `M_c = L^{eMc}`: it has its values in `[0, 1]`, equals one within the distance `2a_n` of
-the complement of `Ω_n(Y)`, that is of the boundary layer `Y ∖ Ω_n(Y)` and of the complement of `Y`,
-vanishes at the sites farther than `M_c a_n` from it, and `a_n‖∂χ‖_∞ ≤ 16/M_c`,
-`a_n²‖∂∂χ‖_∞ ≤ 256/M_c²`. -/
+the boundary layer `Y ∖ Ω_n(Y)`, vanishes at the sites farther than `M_c a_n` from it, and
+`a_n‖∂χ‖_∞ ≤ 16/M_c`, `a_n²‖∂∂χ‖_∞ ≤ 256/M_c²`. -/
 structure IsLayerCutoff (S : Scales) (eMc M₁ n : ℕ) (Y : Finset (Site S.size))
     (χ : Site S.size → ℝ) : Prop where
   mem_Icc : ∀ x, χ x ∈ Set.Icc 0 1
-  eq_one : ∀ x ∈ siteNbhd (minimalΩ S eMc M₁ Y n n)ᶜ (2 * S.L ^ n), χ x = 1
-  eq_zero : ∀ x ∉ siteNbhd (minimalΩ S eMc M₁ Y n n)ᶜ (S.L ^ eMc * S.L ^ n), χ x = 0
+  eq_one : ∀ x ∈ siteNbhd (Y \ minimalΩ S eMc M₁ Y n n) (2 * S.L ^ n), χ x = 1
+  eq_zero : ∀ x ∉ siteNbhd (Y \ minimalΩ S eMc M₁ Y n n) (S.L ^ eMc * S.L ^ n), χ x = 0
   diff_le : ∀ x μ, (S.L : ℝ) ^ n * |χ (x + unit _ μ) - χ x| ≤ 16 / (S.L : ℝ) ^ eMc
   second_diff_le : ∀ x μ ν, ((S.L : ℝ) ^ n) ^ 2 *
     |(χ (x + unit _ μ + unit _ ν) - χ (x + unit _ μ)) - (χ (x + unit _ ν) - χ x)| ≤
@@ -97,7 +97,7 @@ theorem exists_isLayerCutoff (S : Scales) {eMc : ℕ} (M₁ n : ℕ) (hMc : 8 �
   have hq : (S.L : ℝ) ^ n * (m : ℝ)⁻¹ ≤ 8 / (S.L : ℝ) ^ eMc := by
     rw [← div_eq_mul_inv, div_le_div_iff₀ (by positivity) hc, mul_comm]
     exact_mod_cast hm₂
-  refine ⟨siteCutoff (minimalΩ S eMc M₁ Y n n)ᶜ (2 * S.L ^ n) m, siteCutoff_mem_Icc hm₀,
+  refine ⟨siteCutoff (Y \ minimalΩ S eMc M₁ Y n n) (2 * S.L ^ n) m, siteCutoff_mem_Icc hm₀,
     fun x hx ↦ siteCutoff_eq_one hm₀ hx, fun x hx ↦ siteCutoff_eq_zero hm₀ fun h ↦
       hx (siteNbhd_mono subset_rfl hm₁ h), fun x μ ↦ ?_, fun x μ ν ↦ ?_⟩
   · refine (mul_le_mul_of_nonneg_left (abs_siteCutoff_add_sub_le hm₀ x μ) (by positivity)).trans
@@ -128,7 +128,8 @@ theorem eq_zero_of_notMem_siteNbhd (H : IsLayerCutoff S eMc M₁ n Y χ) (hL : 1
     (hx : x ∉ siteNbhd Yᶜ (5 * S.L ^ eMc * S.L ^ n)) : χ x = 0 := by
   refine H.eq_zero x fun h ↦ hx ?_
   obtain ⟨y, hy, hxy⟩ := mem_siteNbhd.1 h
-  rw [mem_compl, minimalΩ_of_le le_rfl] at hy
+  have hy := (mem_sdiff.1 hy).2
+  rw [minimalΩ_of_le le_rfl] at hy
   obtain ⟨z, hz, hzy⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain hL hM₁ le_rfl hfit hy
   refine mem_siteNbhd.2 ⟨z, hz, (dinf_triangle x y z).trans ?_⟩
   rw [dinf_comm] at hzy
@@ -142,9 +143,11 @@ theorem isBoundaryCutoff {e R R' : ℕ} {he : e ≤ S.mT} {he' : eMc ≤ S.mT}
     (hM₁ : M₁ ≤ S.L ^ eMc) (hn : n ≤ S.k) (hMc : 16 ≤ S.L ^ eMc) :
     𝔖.IsBoundaryCutoff M₁ n Y χ where
   mem_Icc x _ := H.mem_Icc x
-  eq_one x _ hx := H.eq_one x (siteNbhd_mono (fun _ hy ↦ mem_compl.2 (mem_sdiff.1 hy).2) le_rfl hx)
+  eq_one x _ hx := H.eq_one x hx
   eq_zero x _ hx := H.eq_zero_of_notMem_siteNbhd hL hM₁ (by omega) fun h ↦
     hx (siteNbhd_mono subset_rfl (by gcongr; norm_num) h)
+  eq_zero_of_far x _ hx := H.eq_zero x fun h ↦ hx (siteNbhd_mono sdiff_subset
+    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by norm_num))) h)
   le_one b _ := (H.isUnitCutoff hMc).diff_le b.2 b.1
 
 end IsLayerCutoff

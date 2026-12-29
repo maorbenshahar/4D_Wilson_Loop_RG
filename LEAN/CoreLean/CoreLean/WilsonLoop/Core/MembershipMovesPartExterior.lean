@@ -101,8 +101,6 @@ structure ExteriorMoveData where
   modulus : 0 ≤ Cβ ν.βd
   one : 1 ≤ K
   mult : thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) ≤ K
-  log₂ : (𝔖₂).IsLogMove Λ₂.cutoff Λ₂.argument Λ₂.move
-  log₁ : (𝔖₁).IsLogMove Λ₁.cutoff Λ₁.argument Λ₁.move
   link : 5 * thirdLinkConst C.L ν.rate Cfl Cl (Cβ ν.βd) * ϑ₆ ≤ 1
   small : 10240 * Real.sqrt N * ((C.L : ℝ) ^ 2 * t + Λ₁.baseConst +
     chainExcessConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1
@@ -193,7 +191,7 @@ private theorem crude (h𝔑 : ∀ y ∈ (𝔖₃).Y, 𝔑 y ≤ A.ϑ₆)
     : ∀ y, S₁ y ≤ K * 𝔑 y :=
   (chain_flowSources_refined A.chain A.rows A.one A.mult A.modulus
     (A.holder.symm ▸ Q.βd_pos) (A.holder.symm ▸ Q.βd_lt_one.le)
-    A.log₂ A.log₁ h𝔑 A.link).1
+    h𝔑 A.link).1
 
 /-- Nonnegativity on the whole domain, including the collar. -/
 theorem excess_nonneg (h𝔑 : ∀ y ∈ (𝔖₃).Y, 𝔑 y ≤ A.ϑ₆)

@@ -192,6 +192,10 @@ theorem exists_isArgument_base {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput
       unitNorm_form_le := hB₂.unitNorm_form_le
       form_mem := fun _ _ ↦ (G.lieCSubmodule hG).zero_mem
       cutReference_eq := fun X' hX' _ b hb ↦ cutReference_pairArguments hX' hb
+      boundary_small := by
+        change C.toScales.IsSmallForm _ _ (AdF1 _ 0)
+        rw [AdF1_zero]
+        exact .zero (by norm_num)
       exists_le := ⟨m, 0, hm, le_rfl, fun x _ ↦ by
         change LocalisedSetting.unitNormOn _ _ _ _ (AdF1 _ 0) _ ≤ 0
         rw [AdF1_zero, LocalisedSetting.unitNormOn_zero], by linarith⟩ },

@@ -195,6 +195,10 @@ theorem exists_isSecondCentre_isSecondArgument_one {𝔫 : StageNumbers C G}
       form_mem := fun _ _ ↦ (G.lieCSubmodule 𝔫.cubeTest.hG).zero_mem
       cutReference_eq := fun X hX hXY b _ ↦ by
         rw [Scales.complexAverages_one, Pi.one_apply, hbox X hX hXY]
+      boundary_small := by
+        change C.toScales.IsSmallForm _ _ (AdF1 _ 0)
+        rw [AdF1_zero]
+        exact .zero (by norm_num)
       exists_le := ⟨0, 0, fun x _ ↦ by
         rw [← LocalisedSetting.unitNormOn_plusSites, LocalisedSetting.unitNormOn_zero,
           LocalisedSetting.unitNormOn_zero, add_zero], le_rfl, fun x _ ↦ by

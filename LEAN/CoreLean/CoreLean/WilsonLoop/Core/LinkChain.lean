@@ -31,7 +31,8 @@ these hypotheses.
 
 * `Label.AreSmallOld.isBasedLinkChain_of_links`, `Label.AreSmallOld.isBasedLinkChain_eval`: the
   links with the conclusions of the two lemmata, and those at admissible data, form a chain.
-* `LocalisedSetting.isLogMove_movedForm`: the logarithm of the product satisfies `IsLogMove`.
+* `LocalisedSetting.IsChainLink.isLogMove`: the field of a link satisfies `IsLogMove`, since it is
+  the logarithm of the product (`IsChainLink.move_eq`).
 
 ## Implementation notes
 
@@ -42,10 +43,8 @@ these hypotheses.
   Here each link has its own ones, `refConst` and `baseConst`.
 * **The logarithm.**  `lem:chain-link` takes "the field `𝒜` with
   `e^{ia₀𝒜} = e^{ia₀χ𝐇}e^{ia₀𝒜°}e^{ia₀𝔄}`", which in its proof is the logarithm of the product
-  (`lem:product`).  `IsChainLink` has the identity on all bonds of `Y'^∼`, but a bound of `𝒜` at the
-  sites within `a₀` of `Y'` only, so that on the other bonds it does not say which logarithm `𝒜` is.
-  The moduli of the first differences next to the boundary of `Y'` read `𝒜` there.  So
-  `LocalisedSetting.IsLogMove` is a condition of its own, for the statements with moduli.
+  (`lem:product`).  So `IsChainLink.move_eq` says it, and the statements with moduli, which read `𝒜`
+  on bonds of `Y'^∼` next to the boundary of `Y'`, use it as `LocalisedSetting.IsLogMove`.
 
 ## References
 
@@ -209,6 +208,18 @@ theorem isLogMove_movedForm : 𝔖.IsLogMove χ J (movedForm (S.spacing 0)
   have h₁₂ := mul_norm_movedForm_le le_rfl
     (A := scaleForm (fun z ↦ (χ z : ℂ)) J.outer) h₁ h₂ (by norm_num) (by norm_num)
   exact (mul_norm_movedForm_le le_rfl h₁₂ h₃ (by norm_num) (by norm_num)).trans (by norm_num)
+
+/-- **The field of a link is the logarithm of its product** (Core, `lem:chain-link`, `lem:product`),
+by the clause `IsChainLink.move_eq`. -/
+theorem IsChainLink.isLogMove [NeZero N] [NeZero R] [NeZero R'] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {n : ℕ} {Y₀ : Finset (Site S.size)} {r : ℝ} {hr : G.IsLogRadius r}
+    {hG : G.LieInput} {ν : FlowNumbers} {ϑcol ϑf ϑ Cl : ℝ}
+    {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S} {υ : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {U : SupportField G 𝔖.X} {Z : MinimiserCentre G S} {τ₀ s : ℝ}
+    (h : 𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ τ₀ s J A E υ) : 𝔖.IsLogMove χ J A :=
+  fun b hb h₁ h₂ h₃ ↦ by
+    rw [h.move_eq b hb]
+    exact isLogMove_movedForm (𝔖 := 𝔖) b hb h₁ h₂ h₃
 
 end LocalisedSetting
 

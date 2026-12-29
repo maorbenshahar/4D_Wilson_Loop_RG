@@ -253,7 +253,7 @@ from the pointwise tests of the second link (Core `prop:chain-excess`, last para
 Where the old unit is the new one, use `𝔑₂`. At the other sites the old unit is kept by
 the path inside the component. -/
 theorem AreChainLinks.second_field_of_tests (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
-    (hCβ : 0 ≤ Cβ ν.βd) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
+    (hCβ : 0 ≤ Cβ ν.βd)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (hfr : (fringe) ≤ a)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
@@ -286,7 +286,7 @@ theorem AreChainLinks.second_field_of_tests (H : links) (hβ : ν.βd ∈ Set.Io
   have hfield : (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ a * ((ratio) y * F y + R' y) := by
     rcases lt_or_ge ((old).spacingAt y) ((Dₙ).spacingAt y) with hlt | hge
     swap
-    · refine (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy).trans
+    · refine (H.second_field_early hβ hCβ h𝔑 hϑ y hy).trans
         (mul_le_mul hfr ?_ hn ha₀)
       exact ((h𝔑F y hyX).trans (le_mul_of_one_le_left hFy ((one_le_div h₃).2 hge))).trans
         (le_add_of_nonneg_right hRy)
@@ -312,7 +312,7 @@ theorem AreChainLinks.second_field_of_tests (H : links) (hβ : ν.βd ∈ Set.Io
           chainOldΩ_subset_chainNewΩ y)))
       exact (by omega : 2 ≤ C.L).trans ((Nat.le_self_pow (by omega) _).trans
         (Nat.pow_le_pow_right C.L_pos 𝔫.toBoundaryParams.eMc_add_two_le)))
-    refine (test.linkSource_le H.link₂ hlog (fun y hy z hz ↦
+    refine (test.linkSource_le H.link₂ (fun y hy z hz ↦
       mem_outerSetting_X_of_dinf_le H.one_le hy (hz.trans (Nat.succ_le_succ
         (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos
           (h𝒳.sc_le_of_Ω_subset hL (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y))))))

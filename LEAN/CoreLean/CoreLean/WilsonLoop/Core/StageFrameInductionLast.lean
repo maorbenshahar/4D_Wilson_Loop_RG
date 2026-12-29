@@ -295,6 +295,9 @@ structure LastStageInputs : Prop extends HasRealPoints N Q Qℝ where
   outer : ∀ p ∈ Q, ∀ d ∈ bondsIn (𝔖).X, D.outer p d.1 d.2 ∈ G.lieC
   cutoff : ∀ p ∈ Q, ∀ d ∈ bondsIn (𝔖).X, (d.2 ∈ (𝔖).boundarySites n Y ∨
     d.2 + unit _ d.1 ∈ (𝔖).boundarySites n Y) → D.inner p d.1 d.2 = 0
+  /-- The forms are small on all bonds of the enlarged domain, as `lem:chain-link` needs. -/
+  isSmall : ∀ p ∈ Q, (𝔖).IsSmallLinkArgument n Y
+    (stageLinkArgument (D.base p) (D.inner p) (D.outer p) 0)
   analytic : ∀ p ∈ Q, (𝔖).IsHolomorphicLinkAt
     (fun q ↦ stageLinkArgument (D.base q) (D.inner q) (D.outer q) 0) p
   real_config : ∀ p ∈ Qℝ, ∀ d ∈ bondsIn (𝔖).X, (D.base p).config d.1 d.2 ∈ G.carrier
@@ -361,8 +364,8 @@ theorem exists_lastStageReady
     hCl, hCfl, C.two_le_mT, 𝔫.two_mul_L_le_mul_pow_eMc, hcol, hU, ht, hv, hv', hz, hr, hr',
     hsmall⟩
   · refine ⟨h.toHasRealPoints, h.base, h.plus, h.gauge, h.inner, h.outer, h.cutoff, ?_, hb₀,
-      fun p hp x _ ↦ ((hh p hp).fields_le h₃ hk ha (ho p hp) hδ x).trans hfields, ?_,
-      h.real_config, h.real_gauge, h.real_fields, ?_⟩
+      fun p hp x _ ↦ ((hh p hp).fields_le h₃ hk ha (ho p hp) hδ x).trans hfields,
+      fun p hp ↦ { h.isSmall p hp with }, ?_, h.real_config, h.real_gauge, h.real_fields, ?_⟩
     · intro p hp
       have he := (hf p hp).exponent
       exact ⟨he.mem, he.eq_zero, fun i hi b hr hy ↦ (he.norm_le i hi b hr hy).trans hrows⟩

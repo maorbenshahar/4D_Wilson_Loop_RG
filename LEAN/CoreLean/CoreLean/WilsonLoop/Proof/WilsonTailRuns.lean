@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.WilsonTailTerm
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
+public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.WilsonPartRuns
@@ -434,7 +435,8 @@ def HasWilsonTailRuns (b : K.BoxConstants hr hG eMc) (C : PreCouplingConstants L
 are
 
 * numbers `Kd` of `thm:background-field` with `C'_d ≥ 15N`, `Kc` of `lem:critical-expansion`,
-  `c > 0` and `a` of the chain, for `c₀` and the factor `A(Kd)`, and factors `C₂₄`, `C₀`, `C₁`;
+  `c > 0` and `a` of the chain, for `c₀` and the factor `A(Kd)`, with constants of the bases for all
+  flows of the chain (`MinimiserConstants.HasLayerConstants`), and factors `C₂₄`, `C₀`, `C₁`;
 * a bound `a_∘ > 0` of `a_⋆`
 
 with the following property.  Let `Q` be numbers of a step with the rate `Q.O.δ₂ ≤ δ₂`, and let `C`
@@ -444,7 +446,9 @@ be constants chosen before `γ` which fit `Q`, with `p₀ > 0`, `κ_s ≤ ¼β` 
 def IsWilsonTailThreshold (b : K.BoxConstants hr hG eMc) (c₀ : ℝ) (A : BackgroundFieldNumbers → ℝ)
     (δ₂ : ℝ) (Mmin : ℕ) : Prop :=
   ∃ (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
-    0 < c ∧ 15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
+    0 < c ∧ 15 * N ≤ Kd.Cd' ∧
+    (∃ (CQ : ℝ) (KΛ : ℝ → ℝ), K.HasLayerConstants hr hG Kd c eMc CQ KΛ) ∧
+    1 ≤ C₂₄ ∧ 2 * K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
     ∀ Q, K.IsStepConstants hr hG eMc Q → Q.O.δ₂ ≤ δ₂ →
       ∀ C : PreCouplingConstants L, C.FitsStepConstants eMc Q → 0 < C.p₀ →
       C.κs ≤ wlCascadeBeta / 4 → Mmin ≤ L ^ C.m → ∀ aStar : ℝ, 0 < aStar → aStar ≤ aCirc →
@@ -509,7 +513,7 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
     PreCouplingConstants.exists_eventually_exists_isWLRun_hasWilsonPartTerms (G := G) r.2 L
   choose c₂ hc₂ Htail using fun r : {r // G.IsLogRadius r} ↦
     PreCouplingConstants.exists_eventually_hasWilsonTailTerms r.2 G.lieInput_of_compactSpace L
-  obtain ⟨f, hf⟩ := exists_eventually_chainRunConstants G L
+  obtain ⟨f, hf⟩ := exists_eventually_chainLayerRunConstants G L
     (c₀ := fun r ↦ if hr : G.IsLogRadius r then min (min (c₁ ⟨r, hr⟩) (c₂ ⟨r, hr⟩)) (c₀ r) else 1)
     (A := fun _ ↦ 1)
     (fun r ↦ by split_ifs; exacts [lt_min (lt_min (hc₁ _) (hc₂ _)) (hc₀ r ‹_›), one_pos])
@@ -528,14 +532,15 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
       · exact h.imp fun _ h _ ↦ h
       · exact ⟨0, fun h' ↦ (h h').elim⟩
   refine ⟨fun σ ↦ max (max (f σ) (f' σ)) (fe σ), δe, Mmin, hδe, ?_⟩
-  filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd⟩, ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc
-    hf' eMc he
+  filter_upwards [hf, hHc, hf'] with P ⟨⟨PN, Kd, Kc, c', a, hN, hCd, CQ, KΛ, hlay⟩,
+    ⟨Cu, a₂, ha₂, hCu⟩, hf⟩ hHc hf' eMc he
   have he₁ := (le_max_left _ _).trans ((le_max_left _ _).trans he)
   obtain ⟨hb, hH, hbox⟩ := hf eMc he₁
+  obtain ⟨hlay, -⟩ := hlay eMc he₁
   refine ⟨hb, fun b ↦ hMmin ⟨P.r, P.K⟩ P.isLogRadius eMc b ?_⟩
   rw [dite_eq_left P.isLogRadius] at hN
   -- the numbers of the chain for the factor which is asked, with a smaller number of the stages
-  obtain ⟨c, hc, -, hN⟩ := hN.exists_isChainCentreNumbers_factor
+  obtain ⟨c, hc, hcc, hN⟩ := hN.exists_isChainCentreNumbers_factor
     (lt_max_of_lt_left (one_pos.trans_le (hA ⟨P.r, P.isLogRadius⟩)) :
       0 < max (A ⟨P.r, P.isLogRadius⟩) (A₀ P.r Kd))
   have htest := (hf' eMc ((le_max_right _ _).trans ((le_max_left _ _).trans he))).2
@@ -544,8 +549,8 @@ theorem ZeroCouplingSetting.exists_eventually_isWilsonTailThreshold (G : GaugeGr
       (hCu eMc he₁) b
   obtain ⟨a₄, ha₄, M₂, Htail⟩ := Htail ⟨P.r, P.isLogRadius⟩ b (htest b)
   obtain ⟨a₅, ha₅, hHc⟩ := hHc eMc ((le_max_right _ _).trans he)
-  refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, min (min a₃ a₄) a₅,
-    by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
+  refine ⟨max M₁ M₂, Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, ⟨CQ, KΛ, hlay.mono hcc⟩, hC₂₄, hC₀,
+    hC₁, min (min a₃ a₄) a₅, by positivity, fun Q hQ hQδ C hC hp hκ hM aStar ha ha' ↦ ?_⟩
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ hQδ
   simp only [le_min_iff] at ha'
   filter_upwards [(H Q hQ).2 C hC hp hκ aStar ((le_max_left _ _).trans hM) ha ha'.1.1,
@@ -588,7 +593,10 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c a C₂₄ C₀ C₁ : ℝ),
       f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ ∃ aCirc > 0,
       ∀ CW : ℝ, 0 ≤ CW → ∀ ρ₀ : ℝ, 0 < ρ₀ → ∀ a₀ a₁ aα lam : ℝ, 1 ≤ lam →
         ∃ C : PreCouplingConstants L, C.toConstructionExponents = .wl ∧
           C.toConstructionExponents.IsStageZero ∧
@@ -609,9 +617,9 @@ theorem ZeroCouplingSetting.eventually_exists_hasWilsonTailRuns (G : GaugeGroup 
   obtain ⟨hb, H⟩ := H eMc ((le_max_left _ _).trans hf)
   have hex : ∃ hr : G.IsLogRadius P.r, Nonempty
     (P.K.BoxConstants hr G.lieInput_of_compactSpace eMc) := ⟨P.isLogRadius, hb⟩
-  obtain ⟨Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
+  obtain ⟨Kd, Kc, c, a, C₂₄, C₀, C₁, hc, hCd, hlay, hC₂₄, hC₀, hC₁, aCirc, ha, H⟩ := H hex.snd.some
   refine ⟨eMc, eM₂, Q, hex.snd.some, Kd, Kc, c, a, C₂₄, C₀, C₁, (le_max_right _ _).trans hf,
-    hQδ.trans (min_le_right _ _), hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc, ha, ?_⟩
+    hQδ.trans (min_le_right _ _), hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁, aCirc, ha, ?_⟩
   intro CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam
   obtain ⟨C, hwl, h₀, hA, hCδ, hm, h₂, hκ, hCW', hA₀, hA₁, hρ, hα₀, hα₁, hfit⟩ :=
     hC CW hCW ρ₀ hρ₀ a₀ a₁ aα lam hlam

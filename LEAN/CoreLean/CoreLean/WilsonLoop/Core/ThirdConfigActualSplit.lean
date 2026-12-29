@@ -416,6 +416,36 @@ local notation "rad" => thirdAverageRadius
   (CubeTestParams.hr (BoundaryParams.toCubeTestParams (StageNumbers.toBoundaryParams 𝔫)))
   (CubeTestParams.hG (BoundaryParams.toCubeTestParams (StageNumbers.toBoundaryParams 𝔫))) C.L
 
+/-- **The data of the third link without the glued form are small** (Core,
+`prop:third-configuration`, `lem:chain-link`) at the sizes of `third_configuration_pair`: `𝐒₀` and
+`𝔶₂` by the second configuration, also in the hole, `𝐇'₁` on the collar by assumption. -/
+theorem IsSecondOutput.isSmallLinkArgument_of_sizes (H₂out : output₂)
+    (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂) (hsub' : Y₂ ⊆ Y₃)
+    (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
+    (hχ₂ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ₂)
+    (h₂in : h𝒳.IsSecondArgument hL 𝔫 R s ν Y₃ Y₂ z Zr Z t τ₀ tΛ ϑbox e₃ ς B g₀ 𝔄 A k₃)
+    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hcβ : 0 ≤ Cβ β) (hc₂₈ : 0 ≤ C₂₈)
+    (hcoeff : 1 + Cfl + Cβ β + 1200 * (C₂₈ + 1) ≤ K₀) (hsize : K₀ * ϑ₅ ≤ 1 / 3100000)
+    (hς : 0 ≤ ς) (hς₅ : ς ≤ ϑ₅) (ht₀ : 0 ≤ t) (hτ₀ : 0 ≤ τ₀) (hτ : τ₀ ≤ ς)
+    {σ₂ ϑ₂ : ℝ} (hσ : 0 ≤ σ₂) (hS : ∀ x ∈ (𝔖₂).Y, S₂ x ≤ σ₂) (hsource : t + τ₀ + σ₂ ≤ ϑ₂)
+    (h₂ : (1 + 2 * Cfl) * ϑ₂ ≤ 1 / 1024)
+    (hHs : C.toScales.IsSmallForm ((𝔖₁).collarBonds n D₁) (1 / 2048) H) :
+    (𝔖₁).IsSmallLinkArgument n D₁ (thirdLinkArgument B₁ y₂ k₂ A.form₁) := by
+  have h₅ := hς.trans hς₅
+  have hϑ₅ : 1200 * (ϑ₅ * (C₂₈ + 1)) ≤ 1 / 3100000 := by
+    nlinarith only [hsize, mul_le_mul_of_nonneg_right hcoeff h₅, mul_nonneg hCfl h₅,
+      mul_nonneg hcβ h₅, h₅]
+  have h₅₀ := mul_nonneg h₅ hc₂₈
+  have hσ₂ : σ₂ ≤ ϑ₂ := by linarith only [hsource, ht₀, hτ₀]
+  refine H₂out.isSmallLinkArgument_thirdLinkArgument hY₂ hsub' h₁₂ hχ₂
+    (by positivity) (by nlinarith only [hϑ₅, mul_le_mul_of_nonneg_left hς₅ hc₂₈, hς, hς₅])
+    (fun x hx ↦ (H₂out.collarFlow.unitNorm_le_linkSource hδ hCfl hx (β := β)).trans ?_)
+    (.of_unitNorm_le (fun _ _ ↦ C.spacing_monotone (Nat.zero_le _)) fun b hb ↦
+      (h₂in.unitNorm_form_le b.2 (LocalisedSetting.Y_subset_plusSites _
+        (unionSites_mono hsub' (mem_bondsIn.1 hb).1))).trans
+          (by linarith only [hτ, hς₅, hϑ₅, h₅₀, h₅])) hHs
+  linarith only [mul_le_mul_of_nonneg_left ((hS x hx).trans hσ₂) hCfl, h₂, hσ.trans hσ₂]
+
 /-- Conditional assembly at `def:chain-pair` (v), with `C₃₁ = 68 K`.
 The centre and restriction are separate inputs. The surface and stage
 field bounds retain their local rates, as do box rows disjoint from the
@@ -456,7 +486,8 @@ theorem IsSecondOutput.third_configuration_pair (H₂out : output₂)
       dinf y z ≤ C.L ^ sc z) → χ X y = 1)
     (hK : 2 ≤ K) (hς : 0 ≤ ς) (hm₂ : 0 ≤ m₂) (hq : 0 ≤ qE) (hH₀ : 0 ≤ Hmax)
     (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅)
-    (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose)
+    (hlog : 68 * K * ϑ₅ ≤ (exists_bondRows_mem_lieC G).choose) (hs' : 68 * K * ϑ₅ ≤ 1 / 2048)
+    (hHs : C.toScales.IsSmallForm ((𝔖₁).collarBonds n D₁) (1 / 2048) H)
     (ht : (2 + 4 * (68 * K)) * ϑ₅ ≤ ϑ) (hτ : τ₀ ≤ ϑ)
     (hcol : (𝔖₁).D'.HasCollar (𝔖₁).Y)
     (hB : (𝔖₁).IsFlowBase 𝔫.cubeTest.hG ν U₁ M.centre τ₀ B₁)
@@ -584,10 +615,13 @@ theorem IsSecondOutput.third_configuration_pair (H₂out : output₂)
     rw [hzbox, hA]
     rw [hA] at hfirst
     exact hfirst.hasThirdBoxData (hXY.trans (hsub.trans hsub')) (hf X hX hXY)
+  have hsm := H₂out.isSmallLinkArgument_of_sizes (g₁ := g₁) hY₂.subset_of_nonempty_inter hsub'
+    h₁₂ hχ₂ h₂in hδ hC₀ hcβ hc₂₈ hcoeff hsize hς (by linarith only [hsum, hr, hq]) ht₀ hτ₀
+    (by linarith only [hsz, hϑ, htΛ]) hσ hS hsource (h₂'.trans (min_le_right _ _)) hHs
   have link := H₂out.third_configuration_of_layer_data hY hY₂ h1 hn hM hsub h₁₂ h₂₃ hδ hC
     hCl he hχ₂ hI hD hsh h₂in hsub' hF hbase hβ₀ hβd hd' ht₀ he₃ hτ₀ htΛ hϑ hcβ hc₂₈ hω
     hδn hsh₀ heps hκ hcoeff hsize hstageB hdiff hKE hdist hdj hmax hδ' hqE hκχ hKK hKK'
-    hsupp hone hK hς hm₂ hq hH₀ hsmall hlog ht hτ hcol hB hΨ hkX hH hm hboundary
+    hsupp hone hK hς hm₂ hq hH₀ hsmall hlog hs' hsm ht hτ hcol hB hΨ hkX hH hm hboundary
     (fun z hz T ↦ (hAd z hz T).1) hchart (by
       subst A
       exact fun _ _ _ hb hy hl ho hn _ ↦ H₂out.secondConfig.thirdConfig_average_plain

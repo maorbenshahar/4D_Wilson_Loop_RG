@@ -168,7 +168,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasChainCentreRuns (G : GaugeGroup
       ((1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧
         Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩) ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
       (∃ CR : ℝ, 0 ≤ CR ∧ b.HasChainCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r)
         (Bc P.r) (aᵥ P.r) Kα) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
@@ -197,7 +200,7 @@ theorem ZeroCouplingSetting.exists_eventually_hasChainCentreRuns (G : GaugeGroup
     eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ,
     eventually_exists_isLocalReferenceConstants G L] with P
     ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Hc, ⟨hAmin, hc₀, hf, hδ, a₂, ha₂, hHc⟩, hQ,
-      hc, hCd, hC₂₄, hC₀, hC₁, _, H⟩ hf' Hnum Href
+      hc, hCd, hlay, hC₂₄, hC₀, hC₁, _, H⟩ hf' Hnum Href
   have hB₆ : 0 ≤ 1 + Kd.B₆ := by linarith [Kd.B₆_nonneg]
   have hA₁₀ := zero_le_one.trans (hA₁ _ P.isLogRadius)
   have hB₃ := P.K.B₃_pos
@@ -238,7 +241,7 @@ theorem ZeroCouplingSetting.exists_eventually_hasChainCentreRuns (G : GaugeGroup
   obtain ⟨cR, CR, hR⟩ := Href eMc hQ.L_mul_R₂_add_one_mul_M₁_le
   exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _,
     ⟨(mul_le_mul_of_nonneg_left (le_max_right _ _) hB₆).trans hAmin, hc₀.trans (min_le_right _ _),
-      (le_max_right _ _).trans hf, hδ⟩, hQ, hc, hCd, hC₂₄, hC₀, hC₁,
+      (le_max_right _ _).trans hf, hδ⟩, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
     mul_nonneg P.K.B₃_nonneg (by positivity), ⟨CR, hR.nonneg, key hR⟩, key⟩
 
 end CoreLean.WilsonLoop
