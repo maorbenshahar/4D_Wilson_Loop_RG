@@ -66,6 +66,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarData
 public import CoreLean.WilsonLoop.Core.ChainFarLink
 public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
 public import CoreLean.WilsonLoop.Core.ChainFarCutoff
+public import CoreLean.WilsonLoop.Core.ChainFarLastLink
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty

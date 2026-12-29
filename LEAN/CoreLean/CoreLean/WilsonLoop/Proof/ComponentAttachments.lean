@@ -850,6 +850,12 @@ theorem componentAttachments : True := by
   have _ := @ChainFar.cutoff_holder
   have _ := @ChainFar.cutoff_zero
   have _ := @ChainFar.unitHolder_le_of_decay
+  -- At a common inner chart of a localised link (eq:background-derivative).
+  have _ := @ChainFar.exists_linkError_of_inner
+  have _ := @ChainFar.last_link
+  have _ := @ChainFar.isStep_equal
+  have _ := @ChainFar.outerPatch_one
+  have _ := @DomainSeq.outerDataConst_pos
   -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
   -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
   have _ := @DomainSeq.argumentConfig_gauge_right
