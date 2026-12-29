@@ -298,7 +298,7 @@ theorem stageHoleFrame_last (hI : ℓ.IsThirdPairInside P 𝒳 X G β e cr H₁ 
     intro Y hy h
     by_cases h' : Y = X
     · exact h'.subset
-    exact (h.ne_empty (disjoint_iff_inter_eq_empty.1 (Cubes.disjoint_of_mem_components
+    exact (h.ne_empty (disjoint_iff_inter_eq_empty.1 (Cubes.disjoint_of_mem_touchComponents
       (h𝒳 Y hy).mem_largeComponents (h𝒳 X hX).mem_largeComponents h'))).elim
   constructor
   · intro y hy hw
