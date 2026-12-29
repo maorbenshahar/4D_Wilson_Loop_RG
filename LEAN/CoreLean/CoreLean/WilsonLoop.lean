@@ -651,6 +651,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.Core.ComponentCreditSum
 public import CoreLean.WilsonLoop.Core.ComponentCubes
 public import CoreLean.WilsonLoop.Core.ComponentEvaluation
+public import CoreLean.WilsonLoop.Core.ComponentEvaluationBounds
 public import CoreLean.WilsonLoop.Core.ComponentFactor
 public import CoreLean.WilsonLoop.Core.ComponentFactorIntegral
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
