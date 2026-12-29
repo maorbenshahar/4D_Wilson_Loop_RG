@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindKinds
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindKindsTrivial
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
@@ -853,6 +854,9 @@ theorem chainAttachments : True := by
   -- Core cor:left-behind-pairs, the hypotheses on the third pairs hold together.
   have _ := @isThirdRotation_one
   have _ := @ConstructionChain.exists_isThirdReading_torus.{0, 0, 0}
+  -- Core cor:left-behind-pairs, the pieces of (K1), (K2) and (K4) from one structure each.
+  have _ := @Label.LeftBehindEntries.HasPieceReadings.pieces_leftBehindValues.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.HasActionReadings.pieces_wilsonTerm.{0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop

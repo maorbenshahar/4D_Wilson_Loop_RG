@@ -1456,6 +1456,7 @@ public import CoreLean.WilsonLoop.Core.LayerWeightedData
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
 public import CoreLean.WilsonLoop.Core.LeftBehindKinds
+public import CoreLean.WilsonLoop.Core.LeftBehindKindsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindKindsTrivial
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
