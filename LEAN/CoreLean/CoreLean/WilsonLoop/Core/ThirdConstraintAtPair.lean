@@ -90,6 +90,104 @@ variable [NeZero N] [CompactSpace G.carrier] {h𝒳 : ℓ.AreSmallOld P.toOperat
   {𝔓 : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
 
+/-- Outside `W⁺` a layer bond in the component interior lies at scale zero and reads the
+prescribed datum on both sides of the constraint (Core, `def:chain-pair`(i), `eq:third-constraint`,
+and the convention after `def:successive-sequences`). -/
+theorem bodyLabelData_eq_complexAverages_of_notMem_supportPlus (hX : X ∈ 𝒳)
+    {F₀ : Data G C.toScales} {F₂ : GField G C.size}
+    (hF : ∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n →
+      ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
+        F₀ i b.1 b.2 = (f X).old i b.1 b.2)
+    {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ ℓ.toDomainSeq.layerBonds i hi)
+    (hbI : b ∈ C.bondsWithin i hi (ℓ.componentInterior X))
+    (hbP : b ∉ C.bondsWithin i hi ℓ.supportPlus) :
+    i = 0 ∧ h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f i b.1 b.2 =
+      C.complexAverages (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig i b.1 b.2 := by
+  obtain rfl : i = 0 := by
+    by_contra h
+    have hsub := ℓ.hasCollar_supportPlus.bondCells_subset C.two_mul_L_le_mul_pow_eM hi
+      (Nat.pos_of_ne_zero h) le_rfl
+      (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb).1)
+    exact hbP (Scales.mem_bondsWithin.2
+      ⟨hsub (C.centre_mem_bondCells_left hi b), hsub (C.centre_mem_bondCells_right hi b)⟩)
+  refine ⟨rfl, ?_⟩
+  have ho : b ∈ C.bondsMeeting 0 hi (ℓ.oldNbhd X (P.oldOrder n) 1) := by
+    by_contra hn
+    exact hbP ((h𝒳 X hX).mem_bondsWithin_supportPlus_of_notMem_oldNbhd
+      (Scales.bondsWithin_mono (componentInterior_subset X) hbI) hn)
+  have hc : b ∈ C.bondsMeeting 0 hi (ℓ.chainNbhd P.toOperationParams 𝒳 1) :=
+    Scales.bondsMeeting_mono (fun _ hx ↦ mem_chainNbhd.2 ⟨X, hX, hx⟩) ho
+  have hc' : b ∈ C.bondsMeeting 0 hi
+      (ℓ.chainNbhd P.toOperationParams (ℓ.componentsIn 𝒳 (ℓ.bodyDomain X 0)) 1) :=
+    Scales.bondsMeeting_mono (fun _ hx ↦ mem_chainNbhd.2
+      ⟨X, mem_componentsIn.2 ⟨hX, unionSites_subset_bodyDomain⟩, hx⟩) ho
+  rw [bodyLabelData, ChainCentre.pairLabelData, gluedLabelData_of_mem_chainNbhd hc',
+    Data.toComplex_apply, Scales.complexAverages_of_le _ hi]
+  obtain ⟨μ, z⟩ := b
+  have hz : (z.cast C.cellNum_zero).cast C.cellNum_zero.symm = z := Site.cast_cast_symm ..
+  have e₁ : (C.cells 0 hi).centre z = z.cast C.cellNum_zero :=
+    (congrArg (C.cells 0 hi).centre hz).symm.trans (C.centre_cells_zero_cast _)
+  have e₂ : (C.cells 0 hi).centre (z + unit _ μ) = z.cast C.cellNum_zero + unit _ μ :=
+    (congrArg (fun y ↦ (C.cells 0 hi).centre (y + unit _ μ)) hz).symm.trans
+      (C.centre_cells_zero_cast_add_unit _ μ)
+  have hout : (μ, z.cast C.cellNum_zero) ∉ bondsIn (ℓ.chainOuterRegion P.toOperationParams 𝒳) := by
+    intro h
+    have h₂ := Scales.mem_bondsMeeting.1 (Scales.bondsMeeting_mono
+      (chainNbhd_mono (show 1 ≤ 2 by decide)) hc)
+    simp only [e₁, e₂] at h₂
+    exact h₂.elim (mem_compl.1 (mem_bondsIn.1 h).1) (mem_compl.1 (mem_bondsIn.1 h).2)
+  have hin : (μ, z.cast C.cellNum_zero) ∉ bondsIn (ℓ.chainInnerSites P.toOperationParams 𝒳) := by
+    intro h
+    apply hbP
+    rw [Scales.mem_bondsWithin]
+    simp only [e₁, e₂]
+    exact mem_bondsIn.1 (bondsIn_mono inter_subset_right h)
+  have hav (U : GField G C.size) :
+      C.complexAverage 0 hi U.toConfig μ z = U.toConfig μ (z.cast C.cellNum_zero) := by
+    rw [Scales.complexAverage, MultiscaleAverages.Mpow, Config.cast_apply_eq, Site.cast_cast]
+  rw [hav]
+  change ((f X).old 0 μ z : (Matrix (Fin N) (Fin N) ℂ)ˣ) = _
+  suffices h : h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂ μ (z.cast C.cellNum_zero) =
+      (f X).old 0 μ z from congrArg Subtype.val h.symm
+  rw [h𝒳.chainGluedField_of_notMem hL hout, chainInnerField, extend_of_notMem _ _ hin,
+    Data.background_apply, hz, chainInnerData_of_mem hi hc]
+  exact hF 0 hi (Nat.zero_le _) _ ho
+
+/-- The constraint of the glued pair vanishes on unsupported rows of the third field
+(Core, `eq:third-constraint`). No regularity of the continuation is needed here. -/
+theorem thirdFieldRows_chainGluedField_eq_zero_of_notMem_supportPlus (hX : X ∈ 𝒳)
+    {F₀ : Data G C.toScales} {F₂ : GField G C.size}
+    (hF : ∀ i (hi : i ≤ C.k), i ≤ P.oldOrder n →
+      ∀ b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1),
+        F₀ i b.1 b.2 = (f X).old i b.1 b.2)
+    {eW : ℕ} {hw : eW ≤ C.eM} (c' : LBond (ℓ.toDomainSeq.reblock eW hw).toSeqDom)
+    (hc' : (C.cells c'.scale c'.2.1).centre ((ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∈
+      ℓ.bodyDomain X 1)
+    (hP : (c'.1.2.2, (ℓ.toDomainSeq.reblock eW hw).lbondSite c') ∉
+      C.bondsWithin c'.scale c'.2.1 ℓ.supportPlus) :
+    ℓ.thirdFieldRows hw 𝒳 (h𝒳.bodyLabelData hL 𝔫 R s X 𝒵 𝔓 f)
+      (h𝒳.chainGluedField 𝔫.toBoundaryParams hL F₀ F₂).toConfig c' = 0 := by
+  classical
+  unfold thirdFieldRows DomainSeq.cutRows
+  split_ifs with hmem
+  swap
+  · rfl
+  obtain ⟨X', hX', hcX⟩ := mem_biUnion.1 hmem
+  obtain rfl := h𝒳.eq_of_inter_bodyCubes_nonempty hX (show 1 ≤ 3 by decide) hX' ⟨_, mem_inter.2
+    ⟨CubeGrid.mem_unionSites.1 (componentInterior_subset X' (Scales.mem_bondsWithin.1 hcX).1),
+      CubeGrid.mem_unionSites.1 hc'⟩⟩
+  obtain ⟨hzero, heq⟩ := h𝒳.bodyLabelData_eq_complexAverages_of_notMem_supportPlus
+    (𝔫 := 𝔫) (R := R) (s := s) (𝒵 := 𝒵) (𝔓 := 𝔓) (hL := hL) (F₂ := F₂) hX hF
+    ((ℓ.toDomainSeq.reblock eW hw).mem_layerBonds_lbondSite c') hcX hP
+  have hΩ : (ℓ.toDomainSeq.reblock eW hw).Ω c'.scale = univ := by
+    rw [hzero, DomainSeq.Ω_zero]
+  rw [ComplexData.principalConstraintField_toLayer_eq _ _ (by rw [hΩ]; exact mem_univ _)
+    (by rw [hΩ]; exact mem_univ _)]
+  dsimp only at heq
+  rw [ComplexData.toLayer, ComplexData.toLayer, heq, mul_inv_cancel, Units.val_one,
+    Logarithm.principalLog_one, smul_zero]
+
 variable (hX) in
 /-- **The data of the label of the body in the component** (Core, `def:chain-pair`(i),
 `def:label-data`(i)): on the bonds of the layers of the label with both ends in `X^{∼-1}` they are
