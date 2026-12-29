@@ -9,9 +9,9 @@ public import CoreLean.WilsonLoop.Core.ChainSourceBoundsBox
 
 In Core `prop:chain-excess`, the printed `𝔇₀` assigns `δ'_n` to the
 second (near) box case. The first (far) case also contains this term.
-We give the comparison for the envelope including both ends of box
-rows, and separately for the printed envelope when the datum can
-be paid out of the global size. Existing envelopes are unchanged.
+We give the comparison if `𝔇₀` has the datum at both ends of the row, as in
+`ChainStageData.withBoxData`, and separately for the printed envelope when
+the datum can be paid out of the global size.
 -/
 
 @[expose] public section
@@ -60,20 +60,6 @@ local notation "gain" => Scales.spacing (CubeSystem.toScales C) ord /
   Scales.spacing (CubeSystem.toScales C) n
 local notation "near" => siteNbhd hole (9 * (rad))
 
-variable (h𝒳 hL 𝔫 ν Y₁ T p) in
-open Classical in
-/-- Include the datum at either end of a box row of
-`prop:third-configuration`(ii). This changes `stageSourceAt` only where
-the printed envelope in `prop:chain-excess` does not yet cover `δ'_n`. -/
-def stageSourceAtBox (y : Site C.size) : ℝ :=
-  max (𝔇₀ y) (if ∃ c : Row, h𝒳.IsThirdExponentBond hL T.χ c.1 c.1.is_le c.2 ∧
-    c.2 ∈ (𝔖₁).D'.layerBonds c.1 c.1.is_le ∧ c.2 ∈ C.bondsWithin c.1 c.1.is_le (𝔖₁).Y ∧
-    c.1.val < n ∧ (∃ X, ∃ hX : X ∈ 𝒳, c.2 ∈ (h𝒳 X hX).boxBonds hL c.1 c.1.is_le) ∧
-    c.2 ∈ C.bondsMeeting c.1 c.1.is_le {y} then p.δ' else 0)
-
-local notation "𝔇₊" => DomainSeq.decaySup (LocalisedSetting.D' 𝔖₃) (FlowNumbers.rate ν / 2)
-  (fun _ ↦ True) id (stageSourceAtBox h𝒳 hL 𝔫 ν Y₁ T p)
-
 namespace StageSourceData
 
 variable (D : StageSourceData (P := P) 𝒳 ν Y₁ T p) {a k : ℝ}
@@ -84,16 +70,6 @@ theorem size_le_global : T.ς ≤ Q :=
   (le_mul_of_one_le_left D.size (show (1 : ℝ) ≤ C.M by
     exact_mod_cast (pow_pos C.L_pos _ : 0 < C.M))).trans
       (le_add_of_nonneg_right (supOn_nonneg chainSource_nonneg))
-
-/-- The corrected pointwise input still has the printed uniform
-bound of `prop:membership-moves` whenever the original does. -/
-theorem stageSourceAtBox_le {y : Site C.size} (h : 𝔇₀ y ≤ 2 * p.q + p.δ') :
-    h𝒳.stageSourceAtBox hL 𝔫 ν Y₁ T p y ≤ 2 * p.q + p.δ' := by
-  have := D.error
-  have := D.datum
-  unfold stageSourceAtBox
-  refine max_le h ?_
-  split <;> linarith
 
 private theorem third_le (ht : T.r' = chainThirdSize ℓ P 𝒳 Y₁ T.ς sₕ p.ω p.δ')
     (hk : 0 ≤ k) (hs : sₕ ≤ k * (gain * Q)) {y : Site C.size} {d : ℝ}
@@ -174,23 +150,22 @@ private theorem row_le (ht : T.r' = chainThirdSize ℓ P 𝒳 Y₁ T.ς sₕ p.�
     rw [mul_div_assoc, mul_comm T.ς]
     linarith only [h₁, h₂, h₃, h₄, h₅, hδ, hw]
 
-/-- Both cases of the box comparison in `prop:chain-excess` with the
-datum inserted at both ends. The coefficient is independent of depth. -/
-theorem box_corrected (ht : T.r' = chainThirdSize ℓ P 𝒳 Y₁ T.ς sₕ p.ω p.δ')
+/-- Both cases of the box comparison in `prop:chain-excess`, if `𝔇₀` has the
+datum at the ends of the bond. The coefficient is independent of depth. -/
+theorem box (ht : T.r' = chainThirdSize ℓ P 𝒳 Y₁ T.ς sₕ p.ω p.δ')
     (hk : 0 ≤ k) (hs : sₕ ≤ k * (gain * Q)) (ha : (1 + k) * C.L ≤ a)
-    (hl : b ∈ (𝔖₁).D'.layerBonds i hi) (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y)
-    (he : h𝒳.IsThirdExponentBond hL T.χ i hi b) (hin : i < n)
+    (hr : T.datum ⟨⟨i, Nat.lt_succ_of_le hi⟩, b⟩)
+    (he : h𝒳.IsThirdExponentBond hL T.χ i hi b)
     (hb : ∃ X, ∃ hX : X ∈ 𝒳, b ∈ (h𝒳 X hX).boxBonds hL i hi) :
     (if b ∈ C.bondsMeeting i hi near then T.r'
-      else T.ς * C.spacing i / C.spacing n + p.δ') ≤ a * (qₗ x₀ * Q + (p.ω + 𝔇₊ x₀)) := by
-  refine D.row_le ht hk hs he hb (DomainSeq.decaySup_nonneg fun z ↦
-    le_max_of_le_left (D.stage_nonneg z)) le_rfl ?_ (by simpa)
+      else T.ς * C.spacing i / C.spacing n + p.δ') ≤ a * (globalTerm) x₀ := by
+  refine D.row_le ht hk hs he hb (DomainSeq.decaySup_nonneg D.stage_nonneg) le_rfl ?_ (by simpa)
   rw [zero_mul, add_zero]
   refine le_trans ?_ (DomainSeq.le_decaySup_self (p := id) (i := x₀) trivial)
-  unfold stageSourceAtBox
-  refine le_max_of_le_right ?_
+  unfold stageSourceAt
+  refine le_max_of_le_left ?_
   rw [ite_eq_left]
-  exact ⟨⟨⟨i, Nat.lt_succ_of_le hi⟩, b⟩, he, hl, hy, hin, hb,
+  exact .inr ⟨⟨⟨i, Nat.lt_succ_of_le hi⟩, b⟩, .inr hr,
     Scales.mem_bondsMeeting.2 (.inl (mem_singleton_self _))⟩
 
 /-- A separate comparison for the original `𝔇` of `prop:chain-excess`.

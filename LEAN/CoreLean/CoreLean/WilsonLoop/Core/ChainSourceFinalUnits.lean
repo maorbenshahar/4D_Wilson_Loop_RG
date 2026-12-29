@@ -42,9 +42,6 @@ local notation "arg₁" => LinkObjects.argument Λ₁
 local notation "𝔑₂" => earlyChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) arg₁
   (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
-local notation "𝔇₀" => stageSourceAt h𝒳 hL 𝔫 ν Y₁ T p
-local notation "𝔇" => DomainSeq.decaySup (LocalisedSetting.D' 𝔖₃) (FlowNumbers.rate ν / 2)
-  (fun _ ↦ True) id 𝔇₀
 local notation "stages" => StageSourceData (P := P) 𝒳 ν Y₁ T p
 local notation "Q" => chainGlobalSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) arg₁
@@ -240,32 +237,5 @@ theorem AreChainLinks.localSecondField_of_scaled (H : links) (hβ : ν.βd ∈ S
   · intro z hz
     exact hb z (hz.trans (Nat.succ_le_succ (Nat.mul_le_mul_left _
       (Nat.pow_le_pow_right C.L_pos (ℓ.sc_toDomainSeq_le y)))))
-
-local notation "𝔇₊" => DomainSeq.decaySup (LocalisedSetting.D' 𝔖₃) (FlowNumbers.rate ν / 2)
-  (fun _ ↦ True) id (stageSourceAtBox h𝒳 hL 𝔫 ν Y₁ T p)
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- To use the original move theorems with the corrected envelope,
-reserve one extra datum in the tail budget of `eq:move-smallness`.
-This costs a factor two, independent of the depth. -/
-theorem StageSourceData.corrected_le_tail (D : stages) (h : p.δ' ≤ p.ω) (y : Site C.size) :
-    qₗ y * Q + (p.ω + 𝔇₊ y) ≤ 2 * (qₗ y * Q + (p.ω + 𝔇 y)) := by
-  have hw := D.tail
-  have hd : 0 ≤ 𝔇 y := DomainSeq.decaySup_nonneg D.stage_nonneg
-  have hq := D.size.trans (D.size_le_global (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Y₂ := Y₂)
-    (Y₃ := Y₃) (Z := Z) (Λ₁ := Λ₁) (Λ₂ := Λ₂) (Λ₃ := Λ₃))
-  have h₀ : 0 ≤ qₗ y * Q := mul_nonneg (chainUnitRatio_mem y).1.le hq
-  have h₁ : 𝔇₊ y ≤ p.ω + 𝔇 y := by
-    refine (DomainSeq.decaySup_le_iff (by positivity)).2 fun x _ ↦ ?_
-    have hδ := D.rate
-    unfold stageSourceAtBox
-    rw [mul_max_of_nonneg _ _ (Real.exp_nonneg _)]
-    refine max_le ((DomainSeq.exp_mul_le_decaySup (p := id) (i := x) trivial).trans
-      (le_add_of_nonneg_left hw)) (le_trans ?_ (le_add_of_nonneg_right hd))
-    refine le_trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _))
-      (mul_le_of_le_one_left hw (Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg
-        (by linarith) ((𝔖₃).D'.siteDist_nonneg _ _))))
-    split <;> assumption
-  linarith only [h₀, hd, h₁]
 
 end CoreLean.WilsonLoop.Label.AreSmallOld
