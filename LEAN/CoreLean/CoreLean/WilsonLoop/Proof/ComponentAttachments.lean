@@ -907,6 +907,10 @@ theorem componentAttachments : True := by
   -- def:chain-pair, def:chain-entries: the links at a pair, with the two configurations of
   -- prop:first-configuration and prop:second-configuration, form a chain with every third link.
   have _ := @MinimiserConstants.exists_isBasedLinkChain
+  -- prop:third-configuration, eq:third-smallness with no component in Y₁.
+  have _ := @Label.AreSmallOld.IsSecondConfig.isBasedLinkChain_of_componentsIn_eq_empty
+  have _ := @Label.AreSmallOld.thirdAverageRadius_pos
+  have _ := @Label.AreSmallOld.IsSecondConfig.isFrame_thirdConfig_of_componentsIn_eq_empty
   trivial
 
 end CoreLean.WilsonLoop
