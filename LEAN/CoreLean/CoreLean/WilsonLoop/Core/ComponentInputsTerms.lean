@@ -503,10 +503,10 @@ theorem hasRealTermBounds_iff (e : ComponentEvaluation b hρ hL 𝔫)
   intro hz
   have hboth : p.values.both ⊆ b.action.terms b.label := by
     subst p
-    exact TermAction.commonTerms_subset _ _ _ _ _ _ _ _ _
+    exact (filter_subset _ _).trans (TermAction.commonTerms_subset _ _ _ _ _ _ _ _ _)
   have hold : p.values.oldOnly ⊆ b.action.terms b.label := by
     subst p
-    exact sdiff_subset
+    exact (filter_subset _ _).trans sdiff_subset
   have hnew : p.values.newOnly ⊆ b'.action.terms b'.label := by
     rw [hu]
     have he : b'.action.terms (b.label.rLabel ρ hLR) =
@@ -518,7 +518,7 @@ theorem hasRealTermBounds_iff (e : ComponentEvaluation b hρ hL 𝔫)
       rw [TermAction.terms, ht, TermAction.terms]
     rw [he]
     subst p
-    exact sdiff_subset
+    exact (filter_subset _ _).trans sdiff_subset
   have hread : p.values.reading = b.action.readingSet b.label (ρ.treated.biUnion id) := by
     subst p
     rfl

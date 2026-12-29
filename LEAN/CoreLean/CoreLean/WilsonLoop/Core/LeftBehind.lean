@@ -69,6 +69,32 @@ variable {N : ℕ}
 
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+/-- The relics of order `n` are outputs of the operation. In Core `def:lower-cells`(ii)
+and `def:left-behind` only earlier relics enter (K1)–(K3). Use the order of the
+region since `TermIndex.scale` is zero on every relic. -/
+def TermIndex.IsTopRelic {C : CubeSystem} (n : ℕ) : TermIndex C → Prop
+  | .relic r _ => r.1 = n
+  | _ => False
+
+open Classical in
+/-- Split off the relics of the current order from the effective action
+(Core `def:left-behind`, `prop:r-local-terms`(i)). -/
+theorem TermAction.sum_except_topRelics {C : CubeSystem} {n : ℕ} {Q : Type*}
+    (T : TermAction N C Q) (ℓ : Label C n) (f : TermIndex C → ℂ) :
+    ∑ i ∈ T.terms ℓ with ¬ i.IsTopRelic n, f i = ∑ i ∈ T.terms ℓ, f i -
+      ∑ r ∈ ℓ.relics.attach with r.1.1 = n, f (.relic r.1 (ℓ.relic_scale_le_k r.2)) := by
+  classical
+  rw [eq_sub_iff_add_eq, add_comm]
+  conv_rhs => rw [← sum_filter_add_sum_filter_not _ (TermIndex.IsTopRelic n)]
+  congr 1
+  rw [sum_filter, sum_filter, T.sum_terms ℓ, sum_eq_zero (s := univ), zero_add]
+  · refine sum_congr rfl fun r _ ↦ ?_
+    exact ite_congr rfl (fun _ ↦ rfl) (fun _ ↦ rfl)
+  intro j _
+  refine sum_eq_zero fun i hi ↦ ite_eq_right fun hr ↦ ?_
+  have hs := T.scale_of_mem_scaleTerms ℓ hi
+  cases i <;> simp_all only [TermIndex.IsTopRelic, TermIndex.scale, Nat.zero_ne_add_one]
+
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ}
@@ -395,11 +421,15 @@ def boxFactor (X : Finset (C.pi n ℓ.ord_le).Idx) :
 open Classical in
 /-- **The values from which `𝖥(Y_ι)` is assembled** (Core `def:left-behind`), for the terms of the
 action `T` of the label `ℓ` and of the action `T'` of the new label `ℓ'`, with the families `D`, on
-the sets `𝔘` and `𝔓` of pairs of the two families. -/
+the sets `𝔘` and `𝔓` of pairs of the two families. Both lists omit
+relics of order `n` as in `def:lower-cells`(ii). -/
 def leftBehindValues : ℓ.LeftBehindValues (TermIndex C) where
-  both := T.commonTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓
-  oldOnly := T.ownTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓
-  newOnly := T'.ownTerms T D ℓ' ℓ (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓
+  both := (T.commonTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓).filter
+    fun i ↦ ¬ i.IsTopRelic n
+  oldOnly := (T.ownTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓).filter
+    fun i ↦ ¬ i.IsTopRelic n
+  newOnly := (T'.ownTerms T D ℓ' ℓ (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓).filter
+    fun i ↦ ¬ i.IsTopRelic n
   reading := T.readingSet ℓ (𝒳.biUnion id)
   newDomain := T'.termDomain ℓ'
   newReading := T'.readingSet ℓ' (𝒳.biUnion id)
@@ -482,25 +512,33 @@ theorem eq_of_readingSet_subset_bodyCubes {P : OperationParams} (h𝒳 : ℓ.Are
   by_contra hne
   exact disjoint_left.1 (h𝒳.disjoint_bodyCubes hX' hX hne) (h' hc) (h hc)
 
+open Classical in
 /-- **The terms which the components leave behind add up to the difference of the exponents** (Core
 `prop:r-local-terms`(i)): the old terms with the values `V` less the new ones with the values `V'`,
-the Wilson parts, the functions (K0), (K5), (K6), (K7) of the components, and the actions of the
-cubes outside the inner parts, where the pieces add up to the values of their terms
+each excluding its order-`n` relics, the Wilson parts, (K0), (K5), (K6), (K7), and the actions
+of the cubes outside the inner parts, where the pieces add up to the values of their terms
 (`LeftBehindValues.IsAtNewBackground`). -/
 theorem sum_leftBehindTerm {V V' : TermIndex C → ℂ}
     {w₁ w₂ : Finset (C.pi n ℓ.ord_le).Idx → ℂ} {b b' : (C.pi n ℓ.ord_le).Idx → ℂ}
     (h : (h𝒳.leftBehindValues hL 𝔫 R s φ 𝒵 E e p T T' D ℓ' 𝔘 𝔓 a₀ 𝔥 w 𝒳₁).IsAtNewBackground
       𝒳 V V' w₁ w₂ b b') :
     ∑ Y, h𝒳.leftBehindTerm hL 𝔫 R s φ 𝒵 E e p T T' D ℓ' 𝔘 𝔓 a₀ 𝔥 w 𝒳₁ Y =
-      ∑ i ∈ T.terms ℓ, V i - ∑ i ∈ T'.terms ℓ', V' i +
+      (∑ i ∈ T.terms ℓ, V i -
+        ∑ r ∈ ℓ.relics.attach with r.1.1 = n, V (.relic r.1 (ℓ.relic_scale_le_k r.2))) -
+      (∑ i ∈ T'.terms ℓ', V' i -
+        ∑ r ∈ ℓ'.relics.attach with r.1.1 = n, V' (.relic r.1 (ℓ'.relic_scale_le_k r.2))) +
         ∑ X ∈ 𝒳, (w₁ X + w₂ X + (ℓ.attachedNumber a₀ 𝔥 𝒳 w e.number X +
           h𝒳.outerWeight hL 𝔫 R s 𝒵 E e p X + h𝒳.stageFactor hL 𝔫 R s 𝒵 p X +
             boxFactor 𝔫 R e p 𝒳₁ X)) + ∑ Δ ∈ ℓ.outerPieces 𝒳, (b Δ - b' Δ) := by
   classical
-  rw [← T.sum_commonTerms_add_sum_ownTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓 V,
-    ← T'.sum_commonTerms_add_sum_ownTerms T D ℓ' ℓ (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓 V',
+  have he := h.sum_term h𝒳 (Disjoint.mono (filter_subset _ _) (filter_subset _ _)
+    disjoint_sdiff_self_right)
+  rw [← T.sum_except_topRelics, ← T'.sum_except_topRelics, sum_filter, sum_filter,
+    ← T.sum_commonTerms_add_sum_ownTerms T' D ℓ ℓ' (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓,
+    ← T'.sum_commonTerms_add_sum_ownTerms T D ℓ' ℓ (C.spacing 0 : ℂ) 𝔫.cubeTest.hG 𝔘 𝔓,
     T'.commonTerms_comm T D ℓ' ℓ]
-  exact h.sum_term h𝒳 (disjoint_sdiff_self_right)
+  simp only [leftBehindValues, sum_filter] at he
+  exact he
 
 end AreSmallOld
 
