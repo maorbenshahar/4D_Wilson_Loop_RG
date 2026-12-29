@@ -903,6 +903,12 @@ theorem componentAttachments : True := by
   have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
   have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
   have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
+  -- lem:frame-base at the links and its iteration in prop:membership-through.
+  have _ := @LocalisedSetting.IsChainBaseAt.exists_isFrameBaseInput
+  have _ := @MinimiserConstants.exists_isFrameBase_firstLink
+  have _ := @MinimiserConstants.exists_isFrameBase_secondLink
+  have _ := @Label.AreSmallOld.isFrameSetting_of_chain
+  have _ := @LocalisedSetting.exists_isFrameBase_over_frame
   trivial
 
 end CoreLean.WilsonLoop
