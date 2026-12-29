@@ -79,9 +79,9 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 data differ** (Core, the proof of `lem:boundary-field-third`, `lem:two-averages`,
 `lem:stage-frame`(ii)).  Let `F` be the axial minimiser on a support `Y` for data which are near
 those of the last stage of `X` (`IsLastStageNear`), with the regularity constant `a` and the
-distance `δ` of the data.  Let `b` be a bond of `T^{(i)}` with its blocks in `Y` and both ends in
-`X^{∼-1}`, with an end in the domain of its scale of `D` localised to `X`, and not with both ends in
-the collar `𝒲₃ \ 𝒲₁`.  Then the averages of `U^{(N)}_{n,X}` and of `F` at `b` are within
+distance `δ` of the data.  Let `b` have blocks in `X ∩ W⁺ ∩ Y`, both ends in `X^{∼-1}` and an end
+in the domain of its scale of `D` localised to `X`. Suppose its ends do not both lie in the
+collar `𝒲₃ \ 𝒲₁`.  Then the averages of `U^{(N)}_{n,X}` and of `F` at `b` are within
 `A (δ + a e^{-δ₂MR_n/8})` of each other.
 
 The data differ by more than `δ` next to `∂𝒲₂`, at the distance `M R_{h+1}` from `b`, and on the
@@ -107,7 +107,8 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
       restrict Y.sites F = axialMinimiser 𝔫.cubeTest.hr D Y.sites 𝔫.cubeTest.hG
         (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) 𝔫.cubeTest.a₀v
           𝔫.cubeTest.a₁v V →
-      ∀ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}, C.bondCells hi b ⊆ Y.sites →
+      ∀ {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)},
+        C.bondCells hi b ⊆ ℓ.componentSupport X ∩ Y.sites →
         b ∈ C.bondsWithin i hi (ℓ.componentInterior X) →
         b ∉ C.bondsWithin i hi (ℓ.chainCollar P 𝒳) →
         b ∈ C.bondsMeeting i hi ((D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁
@@ -126,13 +127,10 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
   have hX' := h𝒳 X hX
   have hlt := hX'.oldOrder_lt
   have hin' : P.oldOrder n + 1 ≤ C.k := (Nat.succ_le_of_lt hlt).trans ℓ.ord_le
-  have hbX := Scales.bondsWithin_mono (componentInterior_subset X) hbI
   obtain ⟨hI₁, hI₂⟩ := Scales.mem_bondsWithin.1 hbI
-  obtain ⟨hX₁, hX₂⟩ := Scales.mem_bondsWithin.1 hbX
-  have hY₁ := hbY (C.centre_mem_bondCells_left hi b)
-  have hY₂ := hbY (C.centre_mem_bondCells_right hi b)
-  have hbXY : b ∈ C.bondsWithin i hi ((C.pi n ℓ.ord_le).unionSites X ∩ Y.sites) :=
-    Scales.mem_bondsWithin.2 ⟨mem_inter.2 ⟨hX₁, hY₁⟩, mem_inter.2 ⟨hX₂, hY₂⟩⟩
+  have hbXY : b ∈ C.bondsWithin i hi (ℓ.componentSupport X ∩ Y.sites) :=
+    Scales.mem_bondsWithin.2 ⟨hbY (C.centre_mem_bondCells_left hi b),
+      hbY (C.centre_mem_bondCells_right hi b)⟩
   have HY := (hS.minimiserHyp hS.eMc_eq.ge D Y).toMinimiserUniquenessHyp
   set D' := D.localisedSeq 𝔫.cubeTest.eMc 𝔫.cubeTest.M₁ ((C.pi n ℓ.ord_le).unionSites X)
     𝔫.cubeTest.heMc le_rfl le_rfl n ℓ.ord_le with hD'
@@ -181,25 +179,24 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
     𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites X)
   have hR₂ : K.R₂ * C.L ^ K.eM₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by
     simpa only [MinimiserConstants.M₁_def, hS.eMc_eq] using hS.R₂_mul_M₁_le
-  let Z := Y.localisedInter (heMc := 𝔫.cubeTest.heMc) (heMc_le := le_rfl) (hR := le_rfl)
+  let Z₀ := Y.localisedInter (heMc := 𝔫.cubeTest.heMc) (heMc_le := le_rfl) (hR := le_rfl)
     (hp := ℓ.ord_le) hX₀
     ((K.eM₁_le_of_mul_le hS.R₂_mul_M₁_le).trans
       (hS.eMc_eq.ge.trans (Nat.le_succ _))) hS.cubeTest_M₁_pos hR₂
-  have hZ : Z.sites = (C.pi n ℓ.ord_le).unionSites X ∩ Y.sites := rfl
+  have hΩ₁ : D'.Ω 1 ⊆ ℓ.Ω 1 := by
+    simpa only [chainOldΩ_of_le_oldOrder hX'.isActive.one_le_oldOrder] using hold 1
+  obtain ⟨W₄, hW₄⟩ := hS.exists_support_toDomainSeq_eq_supportPlus ℓ
+  let Z := Z₀.inter (W₄.ofΩOneSubset hΩ₁)
+  have hZ : Z.sites = ℓ.componentSupport X ∩ Y.sites :=
+    (congrArg (Z₀.sites ∩ ·) hW₄).trans (inter_right_comm ..)
   have hUe := hU.trans (hX'.stageMinimiser_eq hL 𝔫
     (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp W)
   have HU := (hS.minimiserHyp_stageLocalSeq hX' hL P.depth).toMinimiserUniquenessHyp
   have hcells : C.bondCells hi b ⊆ Z.sites ∩ D'.Ω i := by
     obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbw
-    have hin : i ≤ n := by
-      by_contra h
-      rw [DomainSeq.localisedSeq_Ω_of_lt (not_le.1 h)] at h₁
-      exact notMem_empty _ h₁
-    exact subset_inter (subset_inter (C.bondCells_subset hi ((CubeGrid.isUnion_unionSites X).of_dvd
-      ((Scales.cells_side_dvd_cells hi ℓ.ord_le hin).trans (C.cells_side_dvd_pi ℓ.ord_le))) hX₁ hX₂)
-        hbY) (C.bondCells_subset hi (D'.isUnion_cells hi) h₁ h₂)
+    exact subset_inter (hZ ▸ hbY) (C.bondCells_subset hi (D'.isUnion_cells hi) h₁ h₂)
   have hregU : K.IsRegularMinimiser 𝔫.cubeTest.hr hG (hX'.stageLocalSeq hL 𝔫 P.depth)
-      ((C.pi n ℓ.ord_le).unionSites X) (a / 2) (hX'.stageLocalData hL 𝔫 P.depth W) U := by
+      (ℓ.componentSupport X) (a / 2) (hX'.stageLocalData hL 𝔫 P.depth W) U := by
     refine .of_restrict_eq (a₁v := K.a₁v) (B₃ := K.B₃) ?_ (by linarith) ?_ ?_
     · rw [← hS.a₀v_eq, ← hS.a₁v_eq]
       exact HU
@@ -223,7 +220,8 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
     (hfit (by norm_num) _) (hfit (by norm_num) D)
     (fun j x hx ↦ h𝒳.cutSeqOn_Ω_subset_stageLocalSeq hX hL 𝔫 j
       (mem_inter.2 ⟨hD.subset_Ω j (mem_inter.1 hx).1, (mem_inter.1 hx).2⟩))
-    (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) inter_subset_left inter_subset_right
+    (fun j ↦ DomainSeq.localisedSeq_Ω_subset j) (hZ.trans_subset inter_subset_left)
+    (hZ.trans_subset inter_subset_right)
     hregU hregF
     (fun j hj c hc hcZ ↦ ?_) hi hcells (d := C.M * C.R n / 4) fun z hz j hj c hc hcZ hne y hy ↦ ?_
   · rw [bondDeviation_comm]
@@ -238,7 +236,7 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
     calc A * (δ + (a / 2 + δ) * E) ≤ A * (2 * (δ + a * E)) := by gcongr; linarith
       _ ≤ _ := by nlinarith
   · -- the data and the averages
-    refine (E j hj c hc hcZ).imp (fun h ↦ (bondDeviation_comm ..).trans_le h) ?_
+    refine (E j hj c hc (hZ ▸ hcZ)).imp (fun h ↦ (bondDeviation_comm ..).trans_le h) ?_
     rintro ⟨-, A₁, A₂, h₁, h₂, h⟩
     exact ⟨A₁, A₂, h₁, h₂, (bondDeviation_comm ..).trans_le h⟩
   · -- the distance
@@ -249,7 +247,8 @@ theorem exists_bondDeviation_averages_le_exp_of_isLastStageNear {r : ℝ} (hr : 
     have hmΩ : x ∈ D'.Ω m := DomainSeq.mem_toDomSeq_Ω _ |>.1 ((D'.toDomSeq.mem_iff _ _).2 le_rfl)
     have hbcx : dinf x (SmallFieldBlocks.bc D'.toDomSeq x) ≤ C.L ^ m :=
       (SmallFieldBlocks.dinf_bc_lt _ _).le
-    rcases (E j hj c hc hcZ).resolve_left (fun h ↦ hne ((bondDeviation_comm ..).trans_le h)) with
+    rcases (E j hj c hc (hZ ▸ hcZ)).resolve_left
+      (fun h ↦ hne ((bondDeviation_comm ..).trans_le h)) with
       ⟨⟨hjh, hs⟩ | hs, -⟩
     · -- a bond next to the surface
       have hR : (C.R n : ℝ) ≤ C.R (P.oldOrder n + 1) := by
