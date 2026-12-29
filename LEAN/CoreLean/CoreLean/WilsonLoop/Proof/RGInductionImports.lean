@@ -624,6 +624,8 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainBaseRunsRadii
 public import CoreLean.WilsonLoop.Proof.ChainBaseRunsRadii
+public import CoreLean.WilsonLoop.Core.ChainBaseRunsBackground
+public import CoreLean.WilsonLoop.Proof.ChainBaseRuns
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

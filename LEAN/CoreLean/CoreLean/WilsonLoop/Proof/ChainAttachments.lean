@@ -1202,6 +1202,8 @@ theorem chainAttachments : True := by
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
   -- Core sec:constants, def:evaluation-pairs, the radii of the pairs along the runs.
   have _ := @PreCouplingConstants.eventually_isWilsonMoveSmall
+  -- Core def:chain-base, lem:layer-base, the bases at the new backgrounds along the runs.
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.isChainBase_newBackground
   trivial
 
 end CoreLean.WilsonLoop
