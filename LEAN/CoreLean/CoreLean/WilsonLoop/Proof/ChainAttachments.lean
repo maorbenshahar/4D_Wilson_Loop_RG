@@ -672,6 +672,10 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.AreLinkMaps.exists_stageFrameState
   have _ := @LocalisedSetting.IsStageFrameState.holder_le
   have _ := @LocalisedSetting.IsStageFrameState.continuation
+  -- Core lem:stage-frame (i), induction from the box and the affine recurrence.
+  have _ := @Label.AreSmallOld.exists_stageFrameRun
+  have _ := @Label.AreSmallOld.IsStageFrameRun.step
+  have _ := @Label.AreSmallOld.IsStageFrameRun.uniform_base
   trivial
 
 end CoreLean.WilsonLoop
