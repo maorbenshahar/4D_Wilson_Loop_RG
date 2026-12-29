@@ -1326,6 +1326,9 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.eventually_exists_hasSupportFieldDifferenceDecay
   have _ := @Label.AreSmallOld.stageFrameFamily_linkMomentBound
   have _ := @Label.AreSmallOld.stageFrameFamily_run_of_linkMomentBound
+  -- Core lem:stage-frame (c),(d), including the continuation through the hole.
+  have _ := @StageFrameData.Ready.exists_analytic_gauge_extension
+  have _ := @Label.AreSmallOld.stageFrameFamily_analytic_inputs
   trivial
 
 end CoreLean.WilsonLoop

@@ -2523,6 +2523,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
+public import CoreLean.WilsonLoop.Core.StageFrameGauges
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLast
