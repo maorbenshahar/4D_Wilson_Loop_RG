@@ -53,6 +53,7 @@ public import CoreLean.WilsonLoop.Core.AliasForm
 public import CoreLean.WilsonLoop.Core.AliasGaugeParameter
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AnchorReaction
+public import CoreLean.WilsonLoop.Core.AnchorReactionRoom
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.ArgumentAdmissibleOnCubes
@@ -1953,6 +1954,7 @@ public import CoreLean.WilsonLoop.Core.PieceReach
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 public import CoreLean.WilsonLoop.Core.PlainChain
+public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.PlainCovariance
 public import CoreLean.WilsonLoop.Core.PlaneWaveCurves
 public import CoreLean.WilsonLoop.Core.PlaneWaveFibreSumAbove

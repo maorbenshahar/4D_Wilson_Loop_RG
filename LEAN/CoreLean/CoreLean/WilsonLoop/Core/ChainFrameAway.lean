@@ -34,6 +34,8 @@ and it is no end of a boundary bond.
 
 * `LocalisedSetting.linkGauge_eq_mul_inv`: `k(y) = h(y)g(y)⁻¹` at a point of the determining set
   which is farther than `(6M_c + 1)a_n` from the complement of the domain.
+* `Label.AreSmallOld.linkGauge_firstSetting_eq_mul_inv`, `.linkGauge_outerSetting_eq_mul_inv`: this
+  in the settings of the three links, at a point `y` as above.
 * `Label.AreSmallOld.firstTransform_eq_inv`, `.secondGauge_eq_mul_inv`, `.thirdGauge_eq_mul_inv`:
   the three links at the point `y`.
 * `Label.AreSmallOld.thirdGauge_eq`: the identity of `lem:kept-anchors`(ii).
@@ -459,6 +461,46 @@ theorem secondGauge_eq_linkGauge (J : LinkArgument N C.toScales) (h : Site C.siz
 variable {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {ν : FlowNumbers}
   {ϑcol ϑf ϑ Cl τ₀ s' : ℝ} {Zr : MinimiserCentre G C.toScales} {χ' : Site C.size → ℝ}
 
+/-- **The transformation of a link in the setting of the first link, away from the treated
+components** (Core, the proof of `lem:kept-anchors`(ii)): `k(y) = h(y)g(y)⁻¹` for every
+transformation `h`. -/
+theorem linkGauge_firstSetting_eq_mul_inv {J : LinkArgument N C.toScales} {h : Site C.size → GLN}
+    {U : SupportField G
+      (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).X}
+    (hl : (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).IsChainLink n
+      ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl U Zr χ' τ₀ s' J (𝒜 J) (E J) (υ J))
+    (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq) (hyZ : y ∉ ℓ.treatedRegion 𝒳)
+    (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₃, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
+    (h𝒳.firstSetting 𝔫.toBoundaryParams hL ((C.pi n ℓ.ord_le).unionSites Y₃)).linkGauge 𝒜 E υ g J h
+      y = h y * (g ⟨J.toFlowBase, 𝒜 J, E J⟩ y)⁻¹ :=
+  LocalisedSetting.linkGauge_eq_mul_inv hl
+    (firstSetting_Ω_succ _) (mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY)
+    (bc_firstSetting_eq_self hyB hyZ (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _))
+    fun z hz ↦ 𝔫.toBoundaryParams.six_mul_add_one_mul_lt_of_pi_side_le hL (hyY z hz)
+
+/-- **The transformation of a link in the settings of the second and of the third link, away from
+the treated components** (Core, the proof of `lem:kept-anchors`(ii)): `k(y) = h(y)g(y)⁻¹` for every
+transformation `h`, if the given sequence agrees with that of the label at `y`. -/
+theorem linkGauge_outerSetting_eq_mul_inv {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+    {hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P.toOperationParams 𝒳 i}
+    (hyD : ∀ j, y ∈ D.Ω j ↔ y ∈ ℓ.toDomainSeq.Ω j) {J : LinkArgument N C.toScales}
+    {h : Site C.size → GLN}
+    {U : SupportField G
+      (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD ((C.pi n ℓ.ord_le).unionSites Y₂)).X}
+    (hl : (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD
+      ((C.pi n ℓ.ord_le).unionSites Y₂)).IsChainLink n
+      ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl U Zr χ' τ₀ s' J (𝒜 J) (E J) (υ J))
+    (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq) (hyZ : y ∉ ℓ.treatedRegion 𝒳)
+    (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₂, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
+    (h𝒳.outerSetting 𝔫.toBoundaryParams hL D hD ((C.pi n ℓ.ord_le).unionSites Y₂)).linkGauge 𝒜 E υ g
+      J h y = h y * (g ⟨J.toFlowBase, 𝒜 J, E J⟩ y)⁻¹ := by
+  have hyW : y ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2 := fun h ↦ by
+    simpa using h𝒳.lt_dinf_chainNbhd_of_notMem_treatedRegion 𝔫.toBoundaryParams.eMc_add_two_le hyZ h
+  exact LocalisedSetting.linkGauge_eq_mul_inv hl (outerSetting_Ω_succ _)
+    (mem_sdiff.2 ⟨mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY, hyW⟩)
+    (bc_outerSetting_eq_self hyD hyB hyZ (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _))
+    fun z hz ↦ 𝔫.toBoundaryParams.six_mul_add_one_mul_lt_of_pi_side_le hL (hyY z hz)
+
 /-- **The first link away from the treated components** (Core, the proof of `lem:kept-anchors`(ii)):
 `k₃(y) = g₃(y)⁻¹`. -/
 theorem firstTransform_eq_inv {B : FlowBase N C.toScales} {𝔄 H₃ : Form1 N C.size}
@@ -472,11 +514,8 @@ theorem firstTransform_eq_inv {B : FlowBase N C.toScales} {𝔄 H₃ : Form1 N C
     (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₃, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
     h𝒳.firstTransform hL 𝔫 R s Y₃ z 𝒜 E υ g B 𝔄 H₃ y =
       (g (ℓ.firstFlowArgument P 𝒳 𝔫 R s z 𝒜 E B 𝔄 H₃) y)⁻¹ := by
-  rw [firstTransform_eq_linkGauge, LocalisedSetting.linkGauge_eq_mul_inv hl
-    (firstSetting_Ω_succ _) (mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY)
-    (bc_firstSetting_eq_self hyB hyZ (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _))
-    fun z hz ↦ 𝔫.toBoundaryParams.six_mul_add_one_mul_lt_of_pi_side_le hL (hyY z hz),
-    boxTransform, glueTransform_of_notMem (ℓ := ℓ) fun X hX h ↦
+  rw [firstTransform_eq_linkGauge, linkGauge_firstSetting_eq_mul_inv hl hyB hyZ hyY, boxTransform,
+    glueTransform_of_notMem (ℓ := ℓ) fun X hX h ↦
       hyZ (mem_treatedRegion.2 ⟨X, hX, h⟩), one_mul]
   rfl
 
@@ -492,17 +531,11 @@ theorem secondGauge_eq_mul_inv {v k₃ : Site C.size → GLN} {A : ℓ.ChainArgu
     (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₂, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
     h𝒳.secondGauge hL 𝔫 Y₂ 𝒜 E υ g J (ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃) y =
       k₃ y * (g ⟨J.toFlowBase, 𝒜 J, E J⟩ y)⁻¹ := by
-  have hyW : y ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2 := fun h ↦ by
-    simpa using h𝒳.lt_dinf_chainNbhd_of_notMem_treatedRegion 𝔫.toBoundaryParams.eMc_add_two_le hyZ h
   have hyR : y ∉ ℓ.chainReducedRegion P.toOperationParams 𝒳 := fun h ↦ hyZ
     (h𝒳.treatedBoxRegion_subset_treatedRegion (h𝒳.chainReducedRegion_subset_treatedBoxRegion h))
-  rw [secondGauge_eq_linkGauge, LocalisedSetting.linkGauge_eq_mul_inv hl
-    (outerSetting_Ω_succ _)
-    (mem_sdiff.2 ⟨mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY, hyW⟩)
-    (bc_outerSetting_eq_self (fun j ↦ mem_chainOldΩ_of_notMem_treatedRegion hyZ) hyB hyZ
-      (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _))
-    fun z hz ↦ 𝔫.toBoundaryParams.six_mul_add_one_mul_lt_of_pi_side_le hL (hyY z hz),
-    secondPairTransform, secondTransform, ite_eq_right hyR, referenceTransform,
+  refine (linkGauge_outerSetting_eq_mul_inv
+    (fun j ↦ mem_chainOldΩ_of_notMem_treatedRegion hyZ) hl hyB hyZ hyY).trans ?_
+  rw [secondPairTransform, secondTransform, ite_eq_right hyR, referenceTransform,
     glueTransform_of_notMem (ℓ := ℓ) fun X hX h ↦ hyZ (mem_treatedRegion.2 ⟨X, hX, h⟩), one_mul]
 
 /-- **The third link away from the treated components** (Core, the proof of
@@ -524,7 +557,6 @@ theorem thirdGauge_eq_mul_inv {κ₁ v k₂ : Site C.size → GLN}
       k₂ y * (g ⟨J.toFlowBase, 𝒜 J, E J⟩ y)⁻¹ := by
   have hd := fun w hw ↦ h𝒳.lt_dinf_chainNbhd_of_notMem_treatedRegion (w := w)
     𝔫.toBoundaryParams.eMc_add_two_le hyZ hw
-  have hyW : y ∉ ℓ.chainNbhd P.toOperationParams 𝒳 2 := fun h ↦ by simpa using hd y h
   have hyN : y ∉ siteNbhd (ℓ.chainNbhd P.toOperationParams 𝒳 2)
       (9 * C.L ^ 𝔫.toBoundaryParams.eMc * C.L ^ P.oldOrder n) := fun h ↦ by
     obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 h
@@ -538,13 +570,8 @@ theorem thirdGauge_eq_mul_inv {κ₁ v k₂ : Site C.size → GLN}
   have hy₀ : bc (h𝒳.chainOldSeq hL).toDomSeq y = y :=
     (DomainSeq.bc_eq_of_mem_Ω_iff fun j ↦ mem_chainOldΩ_of_notMem_treatedRegion hyZ).trans
       ((mem_detB_iff_bc_eq _ y).1 hyB)
-  rw [thirdGauge, LocalisedSetting.linkGauge_eq_mul_inv hl
-    (outerSetting_Ω_succ _)
-    (mem_sdiff.2 ⟨mem_unionSites_of_pi_side_le (ℓ := ℓ) hyY, hyW⟩)
-    (bc_outerSetting_eq_self (fun _ ↦ Iff.rfl) hyB hyZ
-      (four_mul_lt_dinf_of_pi_side_le (ℓ := ℓ) hL hyY _))
-    fun z hz ↦ 𝔫.toBoundaryParams.six_mul_add_one_mul_lt_of_pi_side_le hL (hyY z hz),
-    thirdTransform, ite_eq_right hyN, dite_eq_right hyχ, hy₀]
+  refine (linkGauge_outerSetting_eq_mul_inv (fun _ ↦ Iff.rfl) hl hyB hyZ hyY).trans ?_
+  rw [thirdTransform, ite_eq_right hyN, dite_eq_right hyχ, hy₀]
 
 end First
 

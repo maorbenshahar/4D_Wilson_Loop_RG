@@ -431,6 +431,28 @@ theorem nearChainSource_le {ϑ₆ : ℝ} (hϑ₆ : 0 ≤ ϑ₆) (h : ∀ x ∈ (
     h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z χ₁ χ₂ χ₃ J₁ J₂ J₃ x ≤ ϑ₆ :=
   (RetainedSmallField.supOn_le_iff hϑ₆).2 fun x' hx' ↦ h x' hx'.1
 
+/-- **The product of the transformations of three links** (Core, the proof of
+`lem:kept-anchors`(ii)): `‖(g₃(y)⁻¹g₂(y)⁻¹g₁(y)⁻¹)^{±1} - 1‖ ≤ 8c_gC 𝔫₁(y)` for the three links of a
+chain, at a point `y` as in the lemma, if `𝔑 ≤ ϑ₆` on `Y₁ ∖ 𝒲₂` with `c_gCϑ₆ ≤ 1/16`. -/
+theorem anchorBound_inv_gauge
+    (H : h𝒳.IsLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃) {ϑ₆ : ℝ}
+    (hϑ₆ : 0 ≤ ϑ₆) (hsmall : cg * (chainSourceConst C.L ν.rate Cfl Cl * ϑ₆) ≤ 1 / 16)
+    (h𝔑 : ∀ x ∈ (𝔖₁).Y, 𝔑ᶜ x ≤ ϑ₆) {y : Site C.size} (hyB : y ∈ detB ℓ.toDomainSeq.toDomSeq)
+    (hyZ : y ∉ ℓ.treatedRegion 𝒳)
+    (hyY : ∀ z ∉ (C.pi n ℓ.ord_le).unionSites Y₁, (C.pi n ℓ.ord_le).side ≤ dinf y z) :
+    AnchorBound ((Λ₃.gauge y)⁻¹ * (Λ₂.gauge y)⁻¹ * (Λ₁.gauge y)⁻¹)
+      (8 * cg * chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ y) := by
+  have hC₀ := chainSourceConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
+  obtain ⟨h₃, h₂, h₁⟩ := norm_linkGauge_sub_one_le H hyB hyZ hyY
+  have hC := mul_le_mul_of_nonneg_left (nearChainSource_le hϑ₆ h𝔑 y) hC₀
+  have hε : cg * (chainSourceConst C.L ν.rate Cfl Cl * 𝔫ᶜ y) ≤ 1 / 16 := by
+    rcases le_total 0 cg with hcg | hcg
+    · exact (mul_le_mul_of_nonneg_left hC hcg).trans hsmall
+    · exact (mul_nonpos_of_nonpos_of_nonneg hcg (mul_nonneg hC₀
+        (RetainedSmallField.supOn_nonneg chainSource_nonneg))).trans (by norm_num)
+  have hmain := AnchorBound.inv_mul_inv_mul_inv hε h₃ h₂ h₁
+  rwa [← mul_assoc, ← mul_assoc] at hmain
+
 /-- **`lem:kept-anchors`(ii), the bound** (Core): `‖k₁(y)^{±1} - 1‖ ≤ K_a 𝔫₁(y)` with
 `K_a = 8c_gC`, at a point `y` of the determining set of the sequence of the label, outside the union
 `𝒵` of the components of `𝒳` and at an `ℓ^∞`-distance of at least `M a_n` from the complement of
@@ -460,18 +482,7 @@ theorem anchorBound_thirdGauge {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPer
         (h𝒳.thirdTransform hL 𝔫.toBoundaryParams.eMc κ₁ v χ kX k₂) y)
       (8 * cg * chainSourceConst C.L ν.rate Cfl Cl *
         h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z M₁.cutoff M₂.cutoff M₃.cutoff J₁ J₂ J₃ y) := by
-  have hC₀ := chainSourceConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
-  obtain ⟨h₃, h₂, h₁⟩ := norm_linkGauge_sub_one_le H hyB hyZ hyY
-  have hle := nearChainSource_le hϑ₆ h𝔑 y
-  have hC := mul_le_mul_of_nonneg_left hle hC₀
-  have hε : cg * (chainSourceConst C.L ν.rate Cfl Cl *
-      h𝒳.nearChainSource hL 𝔫 ν Y₁ Y₂ Y₃ Z M₁.cutoff M₂.cutoff M₃.cutoff J₁ J₂ J₃ y) ≤ 1 / 16 := by
-    rcases le_total 0 cg with hcg | hcg
-    · exact (mul_le_mul_of_nonneg_left hC hcg).trans hsmall
-    · exact (mul_nonpos_of_nonpos_of_nonneg hcg (mul_nonneg hC₀
-        (RetainedSmallField.supOn_nonneg chainSource_nonneg))).trans (by norm_num)
-  have hmain := AnchorBound.inv_mul_inv_mul_inv hε h₃ h₂ h₁
-  rw [← mul_assoc, ← mul_assoc] at hmain
+  have hmain := anchorBound_inv_gauge H hϑ₆ hsmall h𝔑 hyB hyZ hyY
   subst hJ₃
   have hk₁ := thirdGauge_eq (g₁ := M₁.gauge) (κ₁ := κ₁) (kX := kX) H.subset₁₂ H.subset₂₃ H.link₃
     hk₃ H.link₂ hk₂ hχ H.link₁ hyB hyZ hyY

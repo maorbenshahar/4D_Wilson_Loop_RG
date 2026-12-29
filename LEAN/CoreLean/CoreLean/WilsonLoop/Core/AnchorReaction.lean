@@ -21,6 +21,9 @@ those of the move up to the second term.  The supremum of the sources of the mov
 distance `D_a a_m` from the anchor: inside the anchor condition holds, and outside the weight is
 small, and the field has the profile of the layers.
 
+The statement about the plain chain is in `Core/PlainChainFrame.lean`, the last statement of the
+lemma in `Core/AnchorReactionRoom.lean`.
+
 ## Main definitions
 
 * `anchorMoveConst`, `anchorDistance`: the numbers `c_mv` and `D_a` of `eq:anchor-constants`.
