@@ -773,6 +773,8 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (d), summability of the charges and the suffix products.
   have _ := @Label.AreSmallOld.stageFrameFamily_pay
   have _ := @AdmissibleConstants.eventually_stageFamilyCharge
+  -- Core lem:stage-frame (ii), first differences on the component stencil.
+  have _ := @Label.AreSmallOld.holder_stageFrameProduct
   trivial
 
 end CoreLean.WilsonLoop

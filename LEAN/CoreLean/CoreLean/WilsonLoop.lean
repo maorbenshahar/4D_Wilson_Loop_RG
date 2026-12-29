@@ -2376,6 +2376,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameCellsStraight
 public import CoreLean.WilsonLoop.Core.StageFrameCellsSum
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyBase
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
+public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHole
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
