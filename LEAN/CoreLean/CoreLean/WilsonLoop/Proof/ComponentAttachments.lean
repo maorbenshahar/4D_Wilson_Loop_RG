@@ -903,6 +903,10 @@ theorem componentAttachments : True := by
   have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
   have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
   have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
+  -- prop:third-inside: the comparison of two minimisers in the axial gauge whose data differ on far
+  -- bonds, with the bounds of eq:third-inside-bounds.
+  have _ := @ComparisonConstants.ComparesAt.exists_isComparisonMove_and_restrict_eq
+  have _ := @IsComparisonMove.isMoveBoundAt
   trivial
 
 end CoreLean.WilsonLoop
