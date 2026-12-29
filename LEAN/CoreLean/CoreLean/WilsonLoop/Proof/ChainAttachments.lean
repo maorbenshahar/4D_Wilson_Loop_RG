@@ -694,6 +694,10 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (b), lem:minimiser-function (ii),(iv)
   have _ := @HasSupportMovedMinimiser.exists_stageFrameRestriction
   have _ := @LocalisedSetting.exists_hasStageRestriction
+  -- Core lem:stage-frame (a),(d), lem:frame-base and eq:link-smallness
+  have _ := @StageFrameData.State.exists_baseRep
+  have _ := @StageFrameData.State.exists_nestedBase
+  have _ := @StageFrameData.Ready.exists_ready_step
   trivial
 
 end CoreLean.WilsonLoop

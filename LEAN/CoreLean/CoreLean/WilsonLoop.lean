@@ -2376,10 +2376,12 @@ public import CoreLean.WilsonLoop.Core.StageFrameInductionRun
 public import CoreLean.WilsonLoop.Core.StageFrameInductionSources
 public import CoreLean.WilsonLoop.Core.StageFrameLast
 public import CoreLean.WilsonLoop.Core.StageFrameProduct
+public import CoreLean.WilsonLoop.Core.StageFrameReadyBase
 public import CoreLean.WilsonLoop.Core.StageFrameReadyChart
 public import CoreLean.WilsonLoop.Core.StageFrameReadyGauge
 public import CoreLean.WilsonLoop.Core.StageFrameReadyRestriction
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
+public import CoreLean.WilsonLoop.Core.StageFrameReadyStep
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StageFrameSources
