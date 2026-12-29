@@ -306,6 +306,7 @@ public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipFreePairs
 public import CoreLean.WilsonLoop.Core.MembershipThrough
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
+public import CoreLean.WilsonLoop.Core.ChainSourceBoundsExterior
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRestriction
 public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
