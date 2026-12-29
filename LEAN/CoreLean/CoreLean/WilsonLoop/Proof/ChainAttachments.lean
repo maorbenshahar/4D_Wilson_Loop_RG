@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
@@ -537,6 +538,8 @@ theorem chainAttachments : True := by
   -- of an operation is a family of transforms of the minimiser of the setting of its label.
   have _ := @Label.IsThirdPairOperation.exists_nearForm_mem_lieC
   have _ := @Label.IsThirdPairFamily.exists_isMinimiserFamily.{0}
+  -- the hypotheses on the first operation can be met: the trivial configuration.
+  have _ := @Label.exists_isThirdPairFamily_one.{0}
   trivial
 
 end CoreLean.WilsonLoop
