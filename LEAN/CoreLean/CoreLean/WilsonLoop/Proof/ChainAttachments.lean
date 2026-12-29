@@ -1318,6 +1318,11 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.pairLabelData_eq_oldField
   -- Core lem:nested-dirichlet(iii), (iv), for triples read on sets larger than the domains.
   have _ := @RetainedVariational.IsDirichletTriple.tripleSolCan_eq
+  -- Core lem:nested-dirichlet after def:chain-fields: at the parameters one the three fields on
+  -- their Dirichlet domains are those on the torus.
+  have _ := @Label.AreSmallOld.firstField_one_eq_univ
+  have _ := @Label.AreSmallOld.secondField_one_eq_univ
+  have _ := @Label.AreSmallOld.thirdField_one_eq_univ
   trivial
 
 end CoreLean.WilsonLoop

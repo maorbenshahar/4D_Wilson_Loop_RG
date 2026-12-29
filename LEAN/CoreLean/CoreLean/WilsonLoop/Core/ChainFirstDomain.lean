@@ -34,7 +34,8 @@ walks, and in particular for the first field `𝐇₃` of the chain, on the set 
   `def:chain-fields`).  On the domain here the walks stay near `Ω₁ ∪ 𝒵`, so the field does not read
   the configurations far from it.  The operators themselves agree on constraint fields which vanish
   off the bonds of the domain (`lem:nested-dirichlet`(i), (iv)), and the constraint field of `𝐇₃`
-  lives on bonds of the last layer with an end in a box.  This comparison is not formalised here.
+  lives on bonds of the last layer with an end in a box.  `Core/ChainFieldsNested.lean` has this
+  comparison at the parameters one.
 * **Contents of the domain.**  The first domain of the new sequence is `Ω₁'' ∪ 𝒵`, and it lies in
   `Ω₁ ∪ 𝒵` (`Label.AreSmallOld.chainNewSeq_Ω_one_subset`), so that the domain is wide.
 
