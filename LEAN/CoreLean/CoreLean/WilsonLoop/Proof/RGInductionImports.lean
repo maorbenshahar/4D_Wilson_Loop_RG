@@ -316,6 +316,7 @@ public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsExterior
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
 public import CoreLean.WilsonLoop.Core.MinimiserRestriction

@@ -603,6 +603,7 @@ public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsBox
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsCollar

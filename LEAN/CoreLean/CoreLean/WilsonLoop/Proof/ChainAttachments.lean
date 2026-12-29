@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsPlain
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -1028,6 +1029,18 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.ChainFarInputs.configuration
   have _ := @Label.AreSmallOld.ChainFarInputs.analytic
   have _ := @Label.AreSmallOld.ChainFarInputs.frame_pair
+  -- Core def:plain-chain, sizes and centres in lem:chain-far.
+  have _ := @LinkMaps.IsFor.eval_centre_eq
+  have _ := @LinkArgument.plain_isPlain
+  have _ := @Label.AreSmallOld.first_box_add_error_le
+  have _ := @Label.AreSmallOld.IsFirstArgument.exists_link_sizes
+  have _ := @Label.AreSmallOld.AreChainLinks.prescribes_plainSecond
+  have _ := @Label.AreSmallOld.AreChainLinks.prescribes_plainThird
+  have _ := @Label.AreSmallOld.IsPlainChainOf.prescribes
+  -- Core prop:second-configuration and prop:third-configuration.
+  have _ := @Label.AreSmallOld.secondReference_of_notMem_box
+  have _ := @Label.AreSmallOld.exists_prescribesSecond
+  have _ := @Label.AreSmallOld.IsSecondConfig.prescribes_third
   trivial
 
 end CoreLean.WilsonLoop
