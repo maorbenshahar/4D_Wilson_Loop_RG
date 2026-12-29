@@ -155,7 +155,7 @@ theorem exists_isLandauLine [ConnectedSpace G.carrier] :
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
   have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast (NeZero.pos N))
   refine ⟨r / Real.sqrt N, div_pos hr hN, Real.sqrt N * B₆, by positivity, ?_⟩
-  filter_upwards [eventually_regime_iff.2 ⟨Mc, fun P h ↦ h⟩] with P hMc n m B hB
+  filter_upwards [eventually_le_pow_e G L Mc] with P hMc n m B hB
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (n + 1)
     (Nat.succ_le_succ le_rfl)
   obtain ⟨φ, hφ, hagree⟩ := H D.toSeqDom rfl hMc P.twentySeven_le_R

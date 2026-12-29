@@ -468,7 +468,7 @@ theorem eventually_isOldActionChain_chainRegularLevel [ConnectedSpace G.carrier]
           (P.succ_le_k_chainScales n m)
           fun j ↦ ⋃ hj : j ≤ (P.chainScales n m).k, P.chainRegularLevel n m α j hj := by
   obtain ⟨Mc, hchain⟩ := exists_isOldActionChain_torusRegularLevel G L
-  filter_upwards [eventually_regime_iff.2 ⟨Mc, fun P h ↦ h⟩,
+  filter_upwards [eventually_le_pow_e G L Mc,
     eventually_mapsTo_chainRegularLevel, eventually_measurable_chainMovedExponent]
     with P hMc ⟨α₁, hα₁, hmaps⟩ ⟨α₂, hα₂, hmeas⟩
   obtain ⟨a, ha, ε₀, hε₀, hchain⟩ := hchain P.isLogRadius

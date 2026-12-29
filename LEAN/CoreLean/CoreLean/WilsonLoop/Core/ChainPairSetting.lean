@@ -119,7 +119,7 @@ variable {hG : G.LieInput} {P₀ : DerivedConstants hG L}
 and the threshold `max{M_*(κ₁), 2(27 + L)M_c}` depends on the numbers only. -/
 theorem eventually_blockThreshold_le (A : PairSettingNumbers P₀) :
     ∀ᶠ P in regime G L, A.blockThreshold ≤ L ^ P.e :=
-  eventually_regime_iff.2 ⟨A.blockThreshold, fun _ h ↦ h⟩
+  eventually_le_pow_e G L A.blockThreshold
 
 /-- **The pair setting of the numbers `A` on the level `j + 1`** of the torus `𝕋_m` of the chain
 (`PairSettingNumbers.toPairSetting` on `levelSeqDom`), when the block size `L^e` is above the

@@ -49,6 +49,10 @@ sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
   (`DensityConstants.stepCoeff_eq_stepMoment`).  The regime (`ZeroCouplingSetting.regime`) asks
   `L^e` large and nothing of the numbers of `thm:minimiser`, so the setting of a frame is in it for
   `e` large.
+* **Placement.**  `Scales.ext` and `CubeSystem.onTorus_L` (and its siblings) belong next to
+  `Scales` (`Core/Scales.lean`) and `CubeSystem.onTorus` (`Core/TorusAgreement.lean`); they are
+  here because editing those files rebuilds most of the library, and are to move there when those
+  files are next opened.
 
 ## References
 

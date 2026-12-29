@@ -75,8 +75,10 @@ of choice, for the filter `ZeroCouplingSetting.wlRegime`, the infimum of three:
   then `a^v_0` below bounds in terms of them (the proof of `thm:minimiser`, "Constants"):
   `ZeroCouplingSetting.minimiserThresholds`, the settings with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and
   `a^v_0 ≤ ā₀(eM₁, R₂)`;
-* `a^v_1` is chosen after `a^v_0`, and it is small: `ZeroCouplingSetting.regime`, the settings with
-  `2 B₃ a^v_1` below and `M` beyond numbers which do not depend on the setting;
+* `a^v_1` is chosen after `a^v_0`, with `2 B₃ a^v_1 ≤ a^v_0` (`thm:minimiser`), so it is small
+  with `a^v_0`.  `ZeroCouplingSetting.regime` is the settings with `M` beyond a number which does
+  not depend on the setting (no condition on `a^v_1`; the statements take the regularity constant
+  `ε₁` of the data small instead);
 * stage 3 chooses `M` after all these numbers: `ZeroCouplingSetting.largeBlock`.  Among its lower
   bounds is the layer condition `M_c ≥ L (R₂ + 1) M₁` of Core `eq:layer-condition` with
   `M ≥ L² M_c`.

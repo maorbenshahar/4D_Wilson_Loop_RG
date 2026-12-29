@@ -264,6 +264,7 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- block exponent, and the torus of the frame is a torus of the chain (the bridge U15-6, whose
   -- coefficient clause is to replace `exists_hasFirstFamilyCoefficients_historyStepBeta`).
   have _ := @ZeroCouplingSetting.eventually_ofFrame
+  have _ := @StepWorld.fortyNine_le_L
   have _ := @CubeSystem.toSeqDom_torus_eq_levelSeqDom
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
   -- cover is their limit and is unique; for the first family, the limit of the coefficients of the
