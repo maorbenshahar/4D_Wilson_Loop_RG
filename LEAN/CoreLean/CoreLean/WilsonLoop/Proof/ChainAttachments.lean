@@ -1060,14 +1060,15 @@ theorem chainAttachments : True := by
   have _ := @ConstructionChain.Fields.InitialLinks.exterior_inputs
   -- prop:chain-excess, eq:box-sources-far and prop:membership-moves(i).
   -- The exterior result uses the uniform comparisons. Record also the
-  -- alternatives that keep the original tail or allow a depth loss.
+  -- alternatives that keep the printed `𝔇₀` or allow a depth loss.
   have _ := @Label.AreSmallOld.exists_third_hole_cutoff
   have _ := @Label.AreSmallOld.AreChainLinks.hasLocalSecondField
   have _ := @Label.AreSmallOld.StageSourceData.box_printed
-  have _ := @Label.AreSmallOld.StageSourceData.stageSourceAtBox_le
+  have _ := @Label.AreSmallOld.StageSourceData.box
   have _ := @Label.AreSmallOld.chainSecondSize_lower
   have _ := @AdmissibleConstants.eventually_stage_errors
-  have _ := @Label.AreSmallOld.scaledSecondSource_of_empty
+  have _ := @Label.AreSmallOld.HasLocalSecondField.bound
+  have _ := @Label.AreSmallOld.AreChainLinks.hasSecondFieldBound
   have _ := @Label.AreSmallOld.membership_moves_outside_of_configurations
   -- Core lem:third-exists, `‖Ad_{k₂}^{±1}‖ ≤ 16` near the complement of `Y₁`.
   have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip

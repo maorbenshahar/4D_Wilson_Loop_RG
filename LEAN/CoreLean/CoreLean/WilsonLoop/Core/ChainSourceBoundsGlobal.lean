@@ -125,6 +125,34 @@ theorem StageSourceData.error_le (H : stages) {X y} (hX : X ∈ 𝒳) (hY : X �
   exact mul_nonneg (mul_nonneg (div_nonneg (ℓ.toDomainSeq.spacingAt_pos _).le
     (C.spacing_pos _).le) (Real.exp_nonneg _)) (H.data i).1
 
+/-- A site at which the unit of the label is not the new unit lies in a component,
+at a distance of more than `M a_n` from its complement (Core `prop:chain-excess`). -/
+theorem exists_component_of_sc_ne {y : Site C.size}
+    (h : ℓ.toDomainSeq.toDomSeq.sc y ≠ (Dₙ).toDomSeq.sc y) :
+    ∃ X ∈ 𝒳, y ∈ (πₙ).unionSites X ∧
+      ∀ z, dinf y z ≤ C.M * C.L ^ n → z ∈ (πₙ).unionSites X := by
+  have ht : y ∈ ℓ.treatedRegion 𝒳 := by
+    by_contra hn
+    exact h (DomainSeq.sc_eq_of_mem_Ω_iff
+      (h𝒳.mem_chainNewSeq_Ω_iff_of_notMem_treatedRegion hn)).symm
+  obtain ⟨X, hX, hyX⟩ := mem_treatedRegion.1 ht
+  have hx := h𝒳 X hX
+  have ho := hx.oldOrder_lt
+  have hn : n ≤ (Dₙ).toDomSeq.sc y :=
+    ((Dₙ).toDomSeq.mem_iff y n).1 (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hyX)
+  have hs := hx.sdiff_Ω (n - 1) (by omega) (by omega)
+  rw [Nat.sub_add_cancel (by omega)] at hs
+  have hy₈ : y ∈ ℓ.oldNbhd X (n - 1) 8 := by
+    rw [← hs]
+    refine mem_sdiff.2 ⟨hyX, fun hΩ ↦ h ?_⟩
+    exact (le_antisymm (ℓ.sc_toDomainSeq_le y) (ℓ.le_sc_iff.2 hΩ)).trans
+      (le_antisymm hn (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) y))
+  refine ⟨X, hX, hyX, fun z hz ↦ ?_⟩
+  apply hx.oldNbhd_subset_unionSites (j := n - 1) (by omega) (by omega) (by decide : 9 ≤ 10)
+  apply mem_oldNbhd_succ_of_dinf_le (by omega) hy₈
+  rw [Nat.sub_add_cancel (by omega)]
+  exact hz.trans (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+
 /-- The ratio is one near the third boundary, including the one-site
 enlargement (Core `prop:chain-excess`). -/
 theorem chainUnitRatio_eq_one_of_boundary (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
@@ -133,27 +161,7 @@ theorem chainUnitRatio_eq_one_of_boundary (hY : Cubes.IsUnionOfComponents 𝒳 Y
     qₗ y = 1 := by
   have he : ℓ.toDomainSeq.toDomSeq.sc y = (Dₙ).toDomSeq.sc y := by
     by_contra h
-    have ht : y ∈ ℓ.treatedRegion 𝒳 := by
-      by_contra hn
-      exact h (DomainSeq.sc_eq_of_mem_Ω_iff
-        (h𝒳.mem_chainNewSeq_Ω_iff_of_notMem_treatedRegion hn)).symm
-    obtain ⟨X, hX, hyX⟩ := mem_treatedRegion.1 ht
-    have hx := h𝒳 X hX
-    have ho := hx.oldOrder_lt
-    have hn : n ≤ (Dₙ).toDomSeq.sc y :=
-      ((Dₙ).toDomSeq.mem_iff y n).1 (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hyX)
-    have hs := hx.sdiff_Ω (n - 1) (by omega) (by omega)
-    rw [Nat.sub_add_cancel (by omega)] at hs
-    have hy₈ : y ∈ ℓ.oldNbhd X (n - 1) 8 := by
-      rw [← hs]
-      refine mem_sdiff.2 ⟨hyX, fun hΩ ↦ h ?_⟩
-      exact (le_antisymm (ℓ.sc_toDomainSeq_le y) (ℓ.le_sc_iff.2 hΩ)).trans
-        (le_antisymm hn (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) y))
-    have hfar (z) (hz : dinf y z ≤ C.M * C.L ^ n) : z ∈ (πₙ).unionSites X := by
-      apply hx.oldNbhd_subset_unionSites (j := n - 1) (by omega) (by omega) (by decide : 9 ≤ 10)
-      apply mem_oldNbhd_succ_of_dinf_le (by omega) hy₈
-      rw [Nat.sub_add_cancel (by omega)]
-      exact hz.trans (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (pow_pos C.L_pos _)))
+    obtain ⟨X, hX, -, hfar⟩ := exists_component_of_sc_ne h
     obtain ⟨z, hz, hyz⟩ := mem_siteNbhd.1 hy
     obtain ⟨v, hv, hyv⟩ := mem_siteNbhd.1 hb
     have hXY := hY.subset_of_mem_unionSites hX (hfar z (hyz.trans

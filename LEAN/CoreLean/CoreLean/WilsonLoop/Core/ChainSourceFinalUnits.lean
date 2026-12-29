@@ -6,10 +6,11 @@ public import CoreLean.WilsonLoop.Core.ChainSourceFinalTests
 # The local estimate at sites where the units differ
 
 Applying the depth-dependent constant of `AreChainLinks.hasLocalSecondField`
-in `eq:excess-room` can exhaust the move budget. Isolate exactly where
-the local estimate on the second *source* in `prop:chain-excess` is
-needed. Two old units suffice for the two successive stencils at the
-inner fringe. The actual field is still an output of the proof.
+in `eq:excess-room` can exhaust the move budget. Here the pointwise tests of
+the second link, with the old unit in the envelope, give its field at the sites
+read by the third link with a constant that does not depend on the depth
+(Core `prop:chain-excess`, last paragraph). Two old units suffice for the two
+successive stencils at the inner fringe.
 -/
 
 @[expose] public section
@@ -42,20 +43,11 @@ local notation "arg₁" => LinkObjects.argument Λ₁
 local notation "𝔑₂" => earlyChainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) arg₁
   (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
-local notation "𝔇₀" => stageSourceAt h𝒳 hL 𝔫 ν Y₁ T p
-local notation "𝔇" => DomainSeq.decaySup (LocalisedSetting.D' 𝔖₃) (FlowNumbers.rate ν / 2)
-  (fun _ ↦ True) id 𝔇₀
-local notation "stages" => StageSourceData (P := P) 𝒳 ν Y₁ T p
-local notation "Q" => chainGlobalSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
-  (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) arg₁
-  (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃) (ChainStageData.ς T)
 
 local notation "𝔖₂" =>
   secondSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (CubeGrid.unionSites πₙ Y₂)
 local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (ChainCentre.base Z)
-local notation "U₃" => SupportField.restrict (LocalisedSetting.X 𝔖₃) (ChainCentre.base Z)
 local notation "arg₂" => LinkObjects.argument Λ₂
-local notation "arg₃" => LinkObjects.argument Λ₃
 local notation "ord" => OperationParams.oldOrder (ROperationParams.toOperationParams P) n
 local notation "old" => chainOldSeq h𝒳 hL
 local notation "ratio" => fun y ↦ DomainSeq.spacingAt (LocalisedSetting.D 𝔖₂) y /
@@ -64,8 +56,6 @@ variable [NeZero N] [CompactSpace G.carrier] {R : ℝ} {hr : G.IsLogRadius R}
   {hG : G.LieInput} {ϑcol ϑf ϑ Cl Cfl cg ϑ₆ a : ℝ} {Cβ : ℝ → ℝ}
 local notation "links" => AreChainLinks h𝒳 hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ
   Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃
-local notation "K₃" =>
-  chainSourceConst (Scales.L (CubeSystem.toScales C)) (FlowNumbers.rate ν) Cfl Cl
 local notation "K₂" =>
   secondMoveConst (Scales.L (CubeSystem.toScales C)) (FlowNumbers.rate ν) Cfl Cl
 local notation "F₂" => secondFieldConst (Scales.L (CubeSystem.toScales C)) (FlowNumbers.rate ν)
@@ -79,32 +69,94 @@ local notation "V₂" => GField.toConfig (SupportField.extend 1 U₂)
 local notation "S₂" => LocalisedSetting.linkSource 𝔖₂ (FlowNumbers.rate ν) (FlowNumbers.βd ν)
   V₂ (LinkObjects.move Λ₂) (LinkObjects.exponent Λ₂)
 local notation "W₂" => Label.chainNbhd ℓ (ROperationParams.toOperationParams P) 𝒳 2
-variable {d : ℝ}
+variable {F R' : Site C.size → ℝ}
+local notation "d₃" => DomainSeq.siteDist (LocalisedSetting.D' 𝔖₃)
+local notation "raw₂" => LocalisedSetting.HasPointwiseSources 𝔖₂ n
+  (CubeGrid.unionSites πₙ Y₂) U₂ Λ₂ ν
 
-variable (h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ d) in
-/-- The local second-source comparison of `prop:chain-excess`. Only
-sites at which the second unit is smaller than the new unit require a
-test. The pointwise early source still contains the actual old-unit
-data, so the global collar estimate alone does not supply this test. -/
-def HasScaledSecondSource : Prop :=
-  ∀ y ∈ (𝔖₁).plusSites, (old).spacingAt y < (Dₙ).spacingAt y →
-    ∀ x, d1 x y ≤ 2 * C.L ^ (old).toDomSeq.sc y →
-      S₂ x ≤ d * ((ratio) y * 𝔑₂ y)
+variable (h𝒳 hL Y₁ F R') in
+/-- The envelope of the pointwise data of the second link in the proof of Core
+`prop:chain-excess`: the sources `F` in the old unit on `Y₁`, and as they are outside of it,
+with further sources `R'` which have no factor. -/
+def secondEnvelope (w : Site C.size) : ℝ :=
+  (if w ∈ (πₙ).unionSites Y₁ then (old).spacingAt w / (Dₙ).spacingAt w else 1) * F w + R' w
+
+local notation "envelope" => secondEnvelope h𝒳 hL Y₁ F R'
 
 omit [NeZero N] [CompactSpace G.carrier] in
-/-- In the plain case the two sequences agree everywhere. -/
-theorem scaledSecondSource_of_empty (he : 𝒳 = ∅) :
-    HasScaledSecondSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ d := by
-  intro y _ hlt
-  have hn : y ∉ ℓ.treatedRegion 𝒳 := by simp [mem_treatedRegion, he]
-  have heq := DomainSeq.sc_eq_of_mem_Ω_iff (h𝒳.mem_chainNewSeq_Ω_iff_of_notMem_treatedRegion
-    (hL := hL) hn)
-  have hle : ℓ.toDomainSeq.spacingAt y ≤ (old).spacingAt y :=
-    DomainSeq.spacingAt_le_of_Ω_subset h𝒳.Ω_subset_chainOldΩ y
-  rw [DomainSeq.spacingAt, DomainSeq.spacingAt, heq] at hlt
-  exact (not_lt_of_ge hle hlt).elim
+/-- The envelope of the second link in the distance of the second refinement is, at a
+centre in a component in `Y₁`, that of the first one in the old unit
+(Core `prop:chain-excess`, fact (a)). -/
+theorem decaySup_second_envelope_le (hδ : 0 ≤ ν.rate)
+    (hlog : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
+    (h₂₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₂) ⊆ (πₙ).unionSites Y₃)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hX₁ : X ⊆ Y₁) (hX₂ : X ⊆ Y₂)
+    (hF : ∀ y, 0 ≤ F y) (hR : ∀ y, 0 ≤ R' y)
+    (hF' : ∀ x y, Real.exp (-(ν.rate / 2) * d₃ x y) * F y ≤ F x)
+    (hR' : ∀ x y, Real.exp (-(ν.rate / 2) * d₃ x y) * R' y ≤ R' x)
+    {x : Site C.size} (hx : x ∈ (πₙ).unionSites X) (ha : 0 ≤ a) :
+    (𝔖₂).D'.decaySup (ν.rate / 2) (fun _ ↦ True) id (fun w ↦ a * (envelope) w) x ≤
+      a * (C.L * ((ratio) x * F x) + R' x) := by
+  have hq (y) : 0 ≤ (ratio) y := div_nonneg ((old).spacingAt_pos y).le ((Dₙ).spacingAt_pos y).le
+  have hsub := outerSetting_Ω_subset (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (D := old)
+    (hD := fun _ ↦ subset_rfl) (((πₙ).subset_enlargeSites 1 _).trans h₂₃)
+  have hx₀ := hq x
+  have hFx := hF x
+  have hRx := hR x
+  refine (DomainSeq.decaySup_le_iff (by positivity)).2 fun w _ ↦ ?_
+  simp only [id_eq]
+  rw [mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ?_ ha
+  rw [secondEnvelope, mul_add]
+  refine add_le_add ?_ ((mul_le_mul_of_nonneg_right (Real.exp_le_exp.2
+    (mul_le_mul_of_nonpos_left (DomainSeq.siteDist_le_of_Ω_subset hsub x w) (by linarith)))
+    (hR w)).trans (hR' x w))
+  have hu : (if w ∈ (πₙ).unionSites Y₁ then (ratio) w else 1) ≤
+      if w ∈ (πₙ).unionSites X then (ratio) w else 1 := by
+    have h₁ : (ratio) w ≤ 1 := (div_le_one ((Dₙ).spacingAt_pos _)).2
+      (DomainSeq.spacingAt_le_of_Ω_subset chainOldΩ_subset_chainNewΩ _)
+    by_cases hw : w ∈ (πₙ).unionSites X
+    · rw [ite_eq_left hw, ite_eq_left ((πₙ).unionSites_mono hX₁ hw)]
+    · rw [ite_eq_right hw]
+      split
+      exacts [h₁, le_rfl]
+  have h := exp_half_mul_ratio_le (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (D := old)
+    (hD := fun _ ↦ subset_rfl) hδ hlog h𝒳.Ω_subset_chainOldΩ h₂₃ hX hX₂ hx w
+  rw [← mul_assoc]
+  refine (mul_le_mul_of_nonneg_right ((mul_le_mul_of_nonneg_left hu
+    (Real.exp_nonneg _)).trans h) (hF w)).trans ?_
+  calc
+    _ = C.L * ((ratio) x * (Real.exp (-(ν.rate / 2) * d₃ x w) * F w)) := by
+      change _ * (ratio) x * _ = _
+      ring
+    _ ≤ _ := by gcongr; exact hF' x w
 
-private theorem second_field_of_ball (H : links) (hβ : 0 < ν.βd) (hc : 0 ≤ Cβ ν.βd)
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- An envelope in the first distance changes by a constant within two old units
+(Core `prop:chain-excess`). -/
+theorem envelope_le_of_dinf (hδ : 0 ≤ ν.rate) (hF : ∀ y, 0 ≤ F y)
+    (h₁₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₁) ⊆ (πₙ).unionSites Y₃)
+    (hF' : ∀ x y, Real.exp (-(ν.rate / 2) * d₃ x y) * F y ≤ F x)
+    {x y : Site C.size} (hy : y ∈ (πₙ).unionSites Y₁)
+    (hx : dinf y x ≤ 2 * C.L ^ (old).toDomSeq.sc y) :
+    F x ≤ Real.exp (4 * C.L * ν.rate) * F y := by
+  have hsc : (𝔖₃).D'.toDomSeq.sc y = (Dₙ).toDomSeq.sc y := sc_firstSetting_eq h₁₃ hy
+  have hd := (𝔖₃).D'.siteDist_le_of_dinf_le (c := 2)
+    (C.mul_L_le_mul_pow (by decide) 𝔫.one_le_eMc) (x := y) (y := x) (by
+      rw [hsc]
+      exact hx.trans (Nat.mul_le_mul_left _
+        (Nat.pow_le_pow_right C.L_pos (((Dₙ).toDomSeq.mem_iff y _).1
+          (chainOldΩ_subset_chainNewΩ _ ((old).toDomSeq.mem_sc y))))))
+  have h := mul_le_mul_of_nonneg_left (hF' y x) (Real.exp_nonneg (ν.rate / 2 * d₃ y x))
+  rw [← mul_assoc, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, one_mul] at h
+  refine h.trans (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (hF y))
+  push_cast at hd
+  linarith only [mul_le_mul_of_nonneg_left hd hδ]
+
+/-- The field of the second link at a site, from its source within two units of the old
+sequence. Two units suffice for the two stencils in a row at the inner fringe
+(Core `prop:chain-excess`, `eq:link-field-holder`). -/
+theorem AreChainLinks.second_field_of_ball (H : links) (hβ : 0 < ν.βd) (hc : 0 ≤ Cβ ν.βd)
     {y : Site C.size} (hy : y ∈ (𝔖₁).plusSites) {m : ℝ} (hm : 0 ≤ m)
     (hS : ∀ x, d1 x y ≤ 2 * C.L ^ (old).toDomSeq.sc y → S₂ x ≤ m) :
     (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ (2 + Cfl + Cβ ν.βd) * m := by
@@ -196,76 +248,116 @@ private theorem second_field_of_ball (H : links) (hβ : 0 < ν.βd) (hc : 0 ≤ 
   unfold LocalisedSetting.holderSize
   linarith only [hN, hH]
 
-/-- Uniform version of the previous field test in `prop:chain-excess`.
-Use the scaled source only where the old unit is smaller. -/
-theorem AreChainLinks.localSecondField_of_scaled (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
+/-- The field of the second link at the sites read by the third, in the unit of the label,
+from the pointwise tests of the second link (Core `prop:chain-excess`, last paragraph).
+Where the old unit is the new one, use `𝔑₂`. At the other sites the old unit is kept by
+the path inside the component. -/
+theorem AreChainLinks.second_field_of_tests (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
     (hCβ : 0 ≤ Cβ ν.βd) (hlog : (𝔖₂).IsLogMove Λ₂.cutoff arg₂ Λ₂.move)
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
-    (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (ha : (fringe) ≤ a)
-    (hS : HasScaledSecondSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ d)
-    (hd : 0 ≤ d) (hc : (2 + Cfl + Cβ ν.βd) * d ≤ a) :
-    HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a := by
-  intro y hy
+    (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (hfr : (fringe) ≤ a)
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
+    (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
+    (hF : ∀ y, 0 ≤ F y) (hR : ∀ y, 0 ≤ R' y)
+    (hF' : ∀ x y, Real.exp (-(ν.rate / 2) * d₃ x y) * F y ≤ F x)
+    (hR' : ∀ x y, Real.exp (-(ν.rate / 2) * d₃ x y) * R' y ≤ R' x)
+    (h𝔑F : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ F y) {A : ℝ} (hA : 0 ≤ A)
+    (test : raw₂ (fun w ↦ A * (envelope) w))
+    (ha : (2 + Cfl + Cβ ν.βd) * ((6210 + linkSourceConst Cl 1) *
+      (A * (C.L ^ 2 * Real.exp (4 * C.L * ν.rate)))) ≤ a)
+    {y : Site C.size} (hy : y ∈ (𝔖₁).plusSites) :
+    M₁ (arg₁).fluctuation y ≤ a * (qₗ y * F y + R' y) := by
   have h₁ := ℓ.toDomainSeq.spacingAt_pos y
   have h₂ := (old).spacingAt_pos y
   have h₃ := (Dₙ).spacingAt_pos y
-  have hn : 0 ≤ 𝔑₂ y := chainSource_nonneg y
+  have hd := H.rate_nonneg
+  have hfl := H.flowConst_nonneg
+  have hc : 0 ≤ linkSourceConst Cl 1 := by
+    have := H.linkConst_nonneg
+    unfold linkSourceConst
+    positivity
+  have hL₁ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  have ha₀ : 0 ≤ a := le_trans (by positivity) ha
   have hu : 0 ≤ (ratio) y := div_nonneg h₂.le h₃.le
-  have hfield : (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ a * ((ratio) y * 𝔑₂ y) := by
+  have hFy := hF y
+  have hRy := hR y
+  have hn : 0 ≤ 𝔑₂ y := chainSource_nonneg y
+  have hyX : y ∈ (πₙ).unionSites Y₃ := H.enlarge₁_subset₃ (mem_inter.1 hy).1
+  have hfield : (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ a * ((ratio) y * F y + R' y) := by
     rcases lt_or_ge ((old).spacingAt y) ((Dₙ).spacingAt y) with hlt | hge
-    · refine (second_field_of_ball H hβ.1 hCβ hy (by positivity) (hS y hy hlt)).trans ?_
-      rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right hc (mul_nonneg hu hn)
-    have hfl := H.flowConst_nonneg
-    have ha' : 0 ≤ a := le_trans (by positivity) hc
-    exact (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy).trans
-      (mul_le_mul ha (le_mul_of_one_le_left hn ((one_le_div h₃).2 hge)) hn ha')
-  have hmul : ℓ.toDomainSeq.spacingAt y / (old).spacingAt y * (a * ((ratio) y * 𝔑₂ y)) =
-      a * (qₗ y * 𝔑₂ y) := by
-    unfold chainUnitRatio
-    change _ * (a * ((old).spacingAt y / (Dₙ).spacingAt y * _)) = _
-    field_simp
-  rw [← hmul]
-  have hx : (𝔖₁).X ⊆ (𝔖₂).X := H.enlarge₁_subset.trans ((πₙ).subset_enlargeSites 1 _)
-  have hb (z) (hz : dinf y z ≤ 2 * C.L ^ n + 1) : z ∈ (𝔖₁).X :=
-    mem_outerSetting_X_of_dinf_le H.one_le hy hz
-  have hs := Nat.pow_le_pow_right C.L_pos (h𝒳.sc_le_of_Ω_subset hL
-    (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y)
-  refine (LocalisedSetting.holderSize_restrict_le (𝔖 := 𝔖₂) (𝔗 := 𝔖₁) hx
-    h𝒳.Ω_subset_chainOldΩ Z.base _ hβ.1.le ?_ ?_).trans
-    (mul_le_mul_of_nonneg_left hfield
-      (div_nonneg (ℓ.toDomainSeq.spacingAt_pos y).le ((old).spacingAt_pos y).le))
-  · intro z hz
-    exact hx (hb z (((dinf_comm _ _).trans_le ((𝔖₂).D.mem_unitCube.1 hz)).trans (by omega)))
-  · intro z hz
-    exact hb z (hz.trans (Nat.succ_le_succ (Nat.mul_le_mul_left _
-      (Nat.pow_le_pow_right C.L_pos (ℓ.sc_toDomainSeq_le y)))))
-
-local notation "𝔇₊" => DomainSeq.decaySup (LocalisedSetting.D' 𝔖₃) (FlowNumbers.rate ν / 2)
-  (fun _ ↦ True) id (stageSourceAtBox h𝒳 hL 𝔫 ν Y₁ T p)
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- To use the original move theorems with the corrected envelope,
-reserve one extra datum in the tail budget of `eq:move-smallness`.
-This costs a factor two, independent of the depth. -/
-theorem StageSourceData.corrected_le_tail (D : stages) (h : p.δ' ≤ p.ω) (y : Site C.size) :
-    qₗ y * Q + (p.ω + 𝔇₊ y) ≤ 2 * (qₗ y * Q + (p.ω + 𝔇 y)) := by
-  have hw := D.tail
-  have hd : 0 ≤ 𝔇 y := DomainSeq.decaySup_nonneg D.stage_nonneg
-  have hq := D.size.trans (D.size_le_global (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (Y₂ := Y₂)
-    (Y₃ := Y₃) (Z := Z) (Λ₁ := Λ₁) (Λ₂ := Λ₂) (Λ₃ := Λ₃))
-  have h₀ : 0 ≤ qₗ y * Q := mul_nonneg (chainUnitRatio_mem y).1.le hq
-  have h₁ : 𝔇₊ y ≤ p.ω + 𝔇 y := by
-    refine (DomainSeq.decaySup_le_iff (by positivity)).2 fun x _ ↦ ?_
-    have hδ := D.rate
-    unfold stageSourceAtBox
-    rw [mul_max_of_nonneg _ _ (Real.exp_nonneg _)]
-    refine max_le ((DomainSeq.exp_mul_le_decaySup (p := id) (i := x) trivial).trans
-      (le_add_of_nonneg_left hw)) (le_trans ?_ (le_add_of_nonneg_right hd))
-    refine le_trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _))
-      (mul_le_of_le_one_left hw (Real.exp_le_one_iff.2 (mul_nonpos_of_nonpos_of_nonneg
-        (by linarith) ((𝔖₃).D'.siteDist_nonneg _ _))))
-    split <;> assumption
-  linarith only [h₀, hd, h₁]
+    swap
+    · refine (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy).trans
+        (mul_le_mul hfr ?_ hn ha₀)
+      exact ((h𝔑F y hyX).trans (le_mul_of_one_le_left hFy ((one_le_div h₃).2 hge))).trans
+        (le_add_of_nonneg_right hRy)
+    obtain ⟨X, hX, hyX, hball⟩ := exists_component_of_sc_ne (h𝒳 := h𝒳) (hL := hL) (y := y)
+      fun he ↦ hlt.not_ge ((DomainSeq.spacingAt_le_of_Ω_subset
+        h𝒳.Ω_subset_chainOldΩ y).trans' (by unfold DomainSeq.spacingAt; rw [he]))
+    obtain ⟨w, hw, hyw⟩ := mem_siteNbhd.1 (mem_inter.1 hy).2
+    have hX₁ : X ⊆ Y₁ := hY.subset_of_mem_unionSites hX (hball w (hyw.trans
+      (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)))) (mem_sdiff.1 hw).1
+    refine (H.second_field_of_ball hβ.1 hCβ hy (m := (6210 + linkSourceConst Cl 1) *
+      (A * (C.L ^ 2 * Real.exp (4 * C.L * ν.rate))) * ((ratio) y * F y + R' y))
+      (by positivity) fun x hx ↦ ?_).trans ?_
+    swap
+    · rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right ha (by positivity)
+    have hyY₁ := (πₙ).unionSites_mono hX₁ hyX
+    have hyx : dinf y x ≤ 2 * C.L ^ (old).toDomSeq.sc y := by
+      rw [dinf_comm]
+      exact (dinf_le_d1 x y).trans hx
+    have hxX : x ∈ (πₙ).unionSites X := hball x (by
+      refine hyx.trans (Nat.mul_le_mul ?_
+        (Nat.pow_le_pow_right C.L_pos (h𝒳.sc_le_of_Ω_subset hL (D := old)
+          chainOldΩ_subset_chainNewΩ y)))
+      exact (by omega : 2 ≤ C.L).trans ((Nat.le_self_pow (by omega) _).trans
+        (Nat.pow_le_pow_right C.L_pos 𝔫.toBoundaryParams.eMc_add_two_le)))
+    refine (test.linkSource_le H.link₂ hlog (fun y hy z hz ↦
+      mem_outerSetting_X_of_dinf_le H.one_le hy (hz.trans (Nat.succ_le_succ
+        (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos
+          (h𝒳.sc_le_of_Ω_subset hL (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y))))))
+      hd H.linkConst_nonneg ⟨hβ.1.le, hβ.2⟩ x).trans ?_
+    rw [mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    refine (decaySup_second_envelope_le (F := F) (R' := R') hd hδ H.enlarge₂_subset hX hX₁
+      (hX₁.trans ((πₙ).unionSites_subset_unionSites.1 H.subset₁₂)) hF hR hF' hR' hxX hA).trans ?_
+    rw [mul_assoc]
+    refine mul_le_mul_of_nonneg_left ?_ hA
+    have hF₁ := envelope_le_of_dinf hd hF H.enlarge₁_subset₃ hF' hyY₁ hyx
+    have hR₁ := envelope_le_of_dinf hd hR H.enlarge₁_subset₃ hR' hyY₁ hyx
+    have hn' {v} (hv : v ∈ (πₙ).unionSites X) : (Dₙ).spacingAt v = C.spacing n :=
+      congrArg C.spacing (le_antisymm (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) v)
+        (((Dₙ).toDomSeq.mem_iff v n).1 (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hv)))
+    have hr : (ratio) x ≤ C.L * (ratio) y := by
+      have hs : (old).spacingAt x ≤ C.L * (old).spacingAt y := by
+        rcases le_or_gt ((old).toDomSeq.sc x) ((old).toDomSeq.sc y) with hs | hs
+        · exact (C.spacing_monotone hs).trans (le_mul_of_one_le_left h₂.le hL₁)
+        refine DomainSeq.spacingAt_le_mul_spacingAt (old) (by
+          have := C.two_mul_L_le_mul_pow_eM
+          omega) ?_
+        refine hyx.trans ((Nat.mul_le_mul_right _
+          (by omega : 2 ≤ C.L)).trans ?_)
+        rw [← pow_succ']
+        exact Nat.pow_le_pow_right C.L_pos hs
+      simp only
+      rw [← mul_div_assoc, hn' hxX, hn' hyX]
+      exact div_le_div_of_nonneg_right hs (C.spacing_pos n).le
+    have hFx := hF x
+    calc
+      _ ≤ C.L * (C.L * (ratio) y * (Real.exp (4 * C.L * ν.rate) * F y)) +
+          C.L ^ 2 * (Real.exp (4 * C.L * ν.rate) * R' y) := by
+        refine add_le_add (by gcongr) (hR₁.trans (le_mul_of_one_le_left (by positivity)
+          (one_le_pow₀ hL₁)))
+      _ = _ := by ring
+  refine (H.third_holder_le_of_second hβ.1.le hy hfield).trans ?_
+  have hle : ℓ.toDomainSeq.spacingAt y / (old).spacingAt y ≤ 1 := (div_le_one h₂).2
+    (DomainSeq.spacingAt_le_of_Ω_subset h𝒳.Ω_subset_chainOldΩ y)
+  rw [mul_left_comm]
+  refine mul_le_mul_of_nonneg_left ?_ ha₀
+  rw [mul_add]
+  refine add_le_add (le_of_eq ?_) (mul_le_of_le_one_left hRy hle)
+  unfold chainUnitRatio
+  change _ * ((old).spacingAt y / (Dₙ).spacingAt y * _) = _
+  field_simp
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

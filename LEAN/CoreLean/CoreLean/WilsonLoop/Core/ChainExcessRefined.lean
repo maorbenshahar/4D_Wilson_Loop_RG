@@ -28,7 +28,9 @@ variable {N : ℕ}
 
 /-- Numerical data of the stages in Core `lem:stage-frame`(ii) and
 `prop:third-configuration`. The distances to the stage bonds are in the
-weighted metric. The ordinary distances to the boxes are computed separately. -/
+weighted metric. The ordinary distances to the boxes are computed separately.
+`datum` is a set of further rows at the ends of which `𝔇₀` of `prop:chain-excess`
+is to contain `δ'_n`. The printed `𝔇₀` is the default, the empty set. -/
 structure ChainStageData {C : CubeSystem} {n : ℕ} (ℓ : Label C n) where
   χ : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℝ
   d : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℕ → ℝ
@@ -38,6 +40,7 @@ structure ChainStageData {C : CubeSystem} {n : ℕ} (ℓ : Label C n) where
   δmax : ℝ
   ς : ℝ
   r' : ℝ
+  datum : (i : Fin (C.k + 1)) × (Fin 4 × Site (C.cellNum i)) → Prop := fun _ ↦ False
 
 namespace Label.AreSmallOld
 
@@ -103,13 +106,29 @@ def nearBoxRow (c : Row) : Prop :=
     (∀ X ∈ 𝒳, ∀ z ∈ C.bondCells c.1.is_le c.2, T.χ X z = 0) ∧
     c.2 ∈ C.bondsMeeting c.1 c.1.is_le (siteNbhd hole (9 * (rad)))
 
+variable (h𝒳 hL 𝔫 Y₁ T) in
+/-- A bond of the third link in a box, below the layer `n`. In Core
+`prop:third-configuration`(ii) it carries `δ'_n` in the first (far) bound, and
+`r'_h` in the second (near) one. -/
+def IsBoxRow (c : Row) : Prop :=
+  h𝒳.IsThirdExponentBond hL T.χ c.1 c.1.is_le c.2 ∧
+    c.2 ∈ (𝔖₁).D'.layerBonds c.1 c.1.is_le ∧ c.2 ∈ C.bondsWithin c.1 c.1.is_le (𝔖₁).Y ∧
+    c.1.val < n ∧ ∃ X, ∃ hX : X ∈ 𝒳, c.2 ∈ (h𝒳 X hX).boxBonds hL c.1 c.1.is_le
+
+variable (h𝒳 hL 𝔫 Y₁ T) in
+/-- The same stage data, with `δ'_n` in `𝔇₀` at both ends of every box bond.
+The printed `𝔇₀` of Core `prop:chain-excess` has it only at the near ones. The far
+bound of `prop:third-configuration`(ii) contains `δ'_n` as well. -/
+def withBoxData : ChainStageData ℓ := { T with datum := h𝒳.IsBoxRow hL 𝔫 Y₁ T }
+
 variable (h𝒳 hL 𝔫 ν Y₁ T p) in
 open Classical in
 /-- `𝔇₀` in Core `prop:chain-excess`, taking the maximum on overlaps and including
-both ends of the bonds with the near bound. -/
+both ends of the bonds with the near bound, and of the further rows `T.datum`. -/
 def stageSourceAt (y : Site C.size) : ℝ :=
-  max (if y ∈ siteNbhd hole (8 * (rad)) ∨ ∃ c : Row, h𝒳.nearBoxRow hL 𝔫 Y₁ T c ∧
-      c.2 ∈ C.bondsMeeting c.1 c.1.is_le {y} then p.δ' else 0)
+  max (if y ∈ siteNbhd hole (8 * (rad)) ∨ ∃ c : Row,
+      (h𝒳.nearBoxRow hL 𝔫 Y₁ T c ∨ T.datum c) ∧
+        c.2 ∈ C.bondsMeeting c.1 c.1.is_le {y} then p.δ' else 0)
     (supOn (fun X ↦ X ∈ 𝒳 ∧ X ⊆ Y₁ ∧ T.χ X y ≠ 0) fun X ↦
       T.KE * ((∑ j ∈ Ico (ℓ.toDomainSeq.toDomSeq.sc y) n,
         ℓ.toDomainSeq.spacingAt y / C.spacing j * Real.exp (-ν.rate * T.d X y j) * T.δ j) +

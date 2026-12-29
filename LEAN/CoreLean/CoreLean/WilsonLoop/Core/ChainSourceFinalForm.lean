@@ -83,6 +83,36 @@ theorem exists_third_hole_cutoff (S : Scales) (h : ℕ) (W : Finset (Site S.size
     field_simp
     linarith
 
+/-- At a site whose stencil in the unit of the old sequence meets the
+eight-width region of `prop:third-configuration`(i), this unit is at most `a_h`,
+by the separation of `𝒲₂` from the higher old layers. -/
+theorem sc_chainOldSeq_le_of_stencil {x z : Site C.size}
+    (hx : dinf x z ≤ C.L ^ (chainOldSeq h𝒳 hL).toDomSeq.sc x + 1)
+    (hz : z ∈ siteNbhd hole (8 * (rad))) :
+    (chainOldSeq h𝒳 hL).toDomSeq.sc x ≤ ord := by
+  obtain ⟨w, hw, hd⟩ := mem_siteNbhd.1 hz
+  have hd' := dinf_triangle x z w
+  have he : 2 ≤ C.L ^ mc :=
+    (by omega : 2 ≤ C.L).trans (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
+  by_contra! ht
+  set s := (chainOldSeq h𝒳 hL).toDomSeq.sc x
+  have hsep := (h𝒳.distGE_chainNbhd_chainOldΩ_of_lt hL ht w hw x
+    ((chainOldSeq h𝒳 hL).toDomSeq.mem_sc x)).trans (Nat.sub_le _ _)
+  rw [dinf_comm] at hsep
+  have hm : 28 * (C.L ^ mc * C.L ^ s) ≤ C.M * C.L ^ (s - 1) := by
+    calc
+      _ ≤ C.L * (C.L ^ mc * C.L ^ s) := Nat.mul_le_mul_right _ hL
+      _ = C.L ^ (mc + 2) * C.L ^ (s - 1) := by
+        rw [← pow_add, ← pow_succ', ← pow_add]
+        congr 1
+        omega
+      _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right C.L_pos
+        𝔫.toBoundaryParams.eMc_add_two_le)
+  have := Nat.mul_le_mul_left (C.L ^ mc) (Nat.pow_le_pow_right C.L_pos ht.le)
+  have := Nat.mul_le_mul_right (C.L ^ s) he
+  have := pow_pos C.L_pos s
+  omega
+
 include h𝒳 hL in
 /-- The full stencil meeting the shortened surface support is in the
 eight-width region of `prop:third-configuration`(i). Even the scale at
@@ -94,24 +124,12 @@ theorem mem_surface_of_stencil {x z : Site C.size}
   have hd' := dinf_triangle x z w
   have he : 2 ≤ C.L ^ mc :=
     (by omega : 2 ≤ C.L).trans (Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 𝔫.one_le_eMc) _)
-  have hs : sc x ≤ ord := by
-    by_contra! ht
-    have hsep := (h𝒳.distGE_chainNbhd_chainOldΩ_of_lt hL ht w hw x
-      (h𝒳.Ω_subset_chainOldΩ _ (ℓ.toDomainSeq.toDomSeq.mem_sc x))).trans (Nat.sub_le _ _)
-    rw [dinf_comm] at hsep
-    have hm : 28 * (C.L ^ mc * C.L ^ sc x) ≤ C.M * C.L ^ (sc x - 1) := by
-      calc
-        _ ≤ C.L * (C.L ^ mc * C.L ^ sc x) := Nat.mul_le_mul_right _ hL
-        _ = C.L ^ (mc + 2) * C.L ^ (sc x - 1) := by
-          rw [← pow_add, ← pow_succ', ← pow_add]
-          congr 1
-          omega
-        _ ≤ _ := Nat.mul_le_mul_right _ (Nat.pow_le_pow_right C.L_pos
-          𝔫.toBoundaryParams.eMc_add_two_le)
-    have := Nat.mul_le_mul_left (C.L ^ mc) (Nat.pow_le_pow_right C.L_pos ht.le)
-    have := Nat.mul_le_mul_right (C.L ^ sc x) he
-    have := pow_pos C.L_pos (sc x)
-    omega
+  have hso : sc x ≤ (chainOldSeq h𝒳 hL).toDomSeq.sc x :=
+    ((chainOldSeq h𝒳 hL).toDomSeq.mem_iff x _).1
+      (h𝒳.Ω_subset_chainOldΩ _ (ℓ.toDomainSeq.toDomSeq.mem_sc x))
+  have hs : sc x ≤ ord := hso.trans (sc_chainOldSeq_le_of_stencil (h𝒳 := h𝒳) (hL := hL)
+    (hx.trans (Nat.succ_le_succ (Nat.pow_le_pow_right C.L_pos hso)))
+    (siteNbhd_mono subset_rfl (Nat.mul_le_mul_right _ (by norm_num)) hz))
   have := Nat.mul_le_mul he (Nat.pow_le_pow_right C.L_pos hs)
   have := pow_pos C.L_pos (sc x)
   exact mem_siteNbhd.2 ⟨w, hw, by omega⟩

@@ -129,19 +129,9 @@ private theorem second_row (I : src₂) (hc : 0 ≤ C₂₈) (hs : 0 ≤ T.ς)
   have ha₀ : 0 ≤ a := le_trans (by positivity) ha
   by_cases hd : b ∈ (old).layerBonds i hi
   · have hin := DomainSeq.le_of_mem_layerBonds (outerSetting_Ω_succ _) hl
-    have hx := ((old).toDomSeq.mem_iff x (i - 1)).1
-      ((old).bondCells_subset_Ω_pred C.two_mul_L_le_mul_pow_eM hi hd
-        (C.centre_mem_bondCells_left hi b))
-    have hq' : C.spacing i / C.spacing n ≤ (ratio) x * a := by
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left ha hq)
-      rw [mul_comm _ (C.L : ℝ), ← mul_div_assoc]
-      refine div_le_div₀ (mul_nonneg (Nat.cast_nonneg _) ((old).spacingAt_pos _).le)
-        ?_ ((Dₙ).spacingAt_pos _) (C.spacing_monotone
-          (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) _))
-      rw [DomainSeq.spacingAt, ← C.spacing_succ]
-      apply C.spacing_monotone
-      change i ≤ (old).toDomSeq.sc x + 1
-      omega
+    have hq' : C.spacing i / C.spacing n ≤ (ratio) x * a :=
+      (spacing_div_le_of_layer hd).trans
+        ((mul_comm _ _).trans_le (mul_le_mul_of_nonneg_left ha hq))
     rw [← mul_assoc]
     refine le_trans ?_ (mul_le_mul hq' hb (by positivity) (by positivity))
     rcases hin.eq_or_lt with rfl | ht
@@ -155,20 +145,20 @@ private theorem second_row (I : src₂) (hc : 0 ≤ C₂₈) (hs : 0 ≤ T.ς)
   rw [I.exponent_eq_zero i hi b hl hy (.inl hd), norm_zero]
   exact mul_nonneg hq (by positivity)
 
-/-- The scaled tests on all of the second enlargement and its boundary,
-and at the first end of every layer row (`prop:chain-excess`). -/
-theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
-    (hc : 0 ≤ C₂₈) (hs : 0 ≤ T.ς) (hA : C₂₈ * C.M * T.ς ≤ A)
-    (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ A)
+/-- The tests of the second link for any envelope above the early sources in the
+unit of the old sequence, given those of its inner form and its exponent
+(Core `prop:chain-excess`). -/
+theorem AreChainLinks.second_tests_of (H : links) (h : moves) {F : Site C.size → ℝ}
+    (hF₀ : ∀ y, 0 ≤ F y) (hF : ∀ y ∈ (πₙ).unionSites Y₃, (ratio) y * (a * 𝔑₂ y) ≤ F y)
     (hcap : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (ht : (2 + 2 * Cfl * K₃) * ϑ₆ ≤ 1 / 10240)
-    (ha : (C.L : ℝ) ≤ a) (hf : 2 * Cfl * K₃ ≤ a) :
-    raw₂ (fun y ↦ (ratio) y * (a * A)) := by
-  have ha₁ : 1 ≤ a := le_trans (by exact_mod_cast C.L_pos) ha
-  have ha₀ := zero_le_one.trans ha₁
-  have hA₀ : 0 ≤ A := le_trans (by positivity) hA
+    (ha : 1 ≤ a) (hf : 2 * Cfl * K₃ ≤ a)
+    (hinner : ∀ y ∈ (𝔖₂).plusSites, M₂ (arg₂).inner y ≤ F y)
+    (hrow : ∀ i hi, ∀ b ∈ (𝔖₂).D'.layerBonds i hi, b ∈ C.bondsWithin i hi (𝔖₂).Y →
+      ‖(arg₂).exponent i b.1 b.2‖ ≤ F ((C.cells i hi).centre b.2)) :
+    raw₂ F := by
+  have ha₀ := zero_le_one.trans ha
   have hq (y) : 0 ≤ (ratio) y := div_nonneg ((old).spacingAt_pos y).le ((Dₙ).spacingAt_pos y).le
-  have hn (y) : 0 ≤ (ratio) y * (a * A) := mul_nonneg (hq y) (by positivity)
   have hk := chainSourceConst_nonneg (C := C) (ν := ν) H.flowConst_nonneg H.linkConst_nonneg
   have hfl := H.flowConst_nonneg
   have hβ := h.holder
@@ -192,13 +182,14 @@ theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
     (holder_le_chainSource (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (ν := ν) (Y₁ := Y₁)
       (Y₂ := Y₂) (Y₃ := Y₃) (Z := Z) (χ₁ := Λ₁.cutoff) (χ₂ := Λ₂.cutoff) (χ₃ := Λ₃.cutoff)
       (J₁ := J) (J₂ := Λ₂.argument) (J₃ := Λ₃.argument) y).1 hy
-  have edge (y) (hy : y ∈ (𝔖₂).X) (he : qₗ y = 1) : 𝔑₂ y ≤ (ratio) y * (a * A) := by
-    refine (h𝔑 y (H.enlarge₂_subset hy)).trans ((le_mul_of_one_le_left hA₀ ha₁).trans
-      (le_mul_of_one_le_left (by positivity) ?_))
+  have edge (y) (hy : y ∈ (𝔖₂).X) (he : qₗ y = 1) : 𝔑₂ y ≤ F y := by
+    have h𝔑 : 0 ≤ 𝔑₂ y := chainSource_nonneg y
+    refine ((le_mul_of_one_le_left h𝔑 ha).trans
+      (le_mul_of_one_le_left (by positivity) ?_)).trans (hF y (H.enlarge₂_subset hy))
     rw [← he]
     exact div_le_div_of_nonneg_right (DomainSeq.spacingAt_le_of_Ω_subset
       h𝒳.Ω_subset_chainOldΩ y) ((Dₙ).spacingAt_pos y).le
-  refine ⟨hn, ?_, ?_, ?_, ?_, ?_, second_row I hc hs hA ha⟩
+  refine ⟨hF₀, ?_, ?_, hinner, ?_, ?_, hrow⟩
   · intro y hy
     have h₀ : 0 ≤ 𝔑₂ y := chainSource_nonneg y
     have h₁ := hcap y (H.enlarge₂_subset (mem_inter.1 hy).1)
@@ -212,7 +203,7 @@ theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
   · intro y hy
     by_cases hz : M₂ outer₂ y = 0
     · rw [hz]
-      exact hn y
+      exact hF₀ y
     refine (fields y hy).1.trans (edge y (mem_inter.1 hy).1 ?_)
     apply chainUnitRatio_eq_one_of_boundary (𝔫 := 𝔫) H.isUnionOfComponents₂
       (siteNbhd_mono sdiff_subset le_rfl (mem_inter.1 hy).2)
@@ -236,15 +227,8 @@ theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
     rw [mul_assoc, mul_assoc]
     omega
   · intro y hy
-    refine (I.inner_le y hy).trans ?_
-    rw [mul_comm C₂₈, mul_assoc]
-    refine mul_le_mul (spacing_ratio_le_of_outer_plus H.oldOrder_lt.le hy) ?_ (by positivity) (hq y)
-    exact (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hc
-      (by exact_mod_cast (pow_pos C.L_pos _ : 0 < C.M))) hs).trans
-      (hA.trans (le_mul_of_one_le_left hA₀ ha₁))
-  · intro y hy
-    exact (prev y hy).trans (mul_le_mul_of_nonneg_left (mul_le_mul hf
-      (h𝔑 y (H.enlarge₂_subset (mem_inter.1 hy).1)) (chainSource_nonneg y) ha₀) (hq y))
+    exact ((prev y hy).trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hf
+      (chainSource_nonneg y)) (hq y))).trans (hF y (H.enlarge₂_subset (mem_inter.1 hy).1))
   · intro y hy
     refine le_trans ?_ (edge y (mem_inter.1 (mem_inter.1 hy).1).1
       (chainUnitRatio_eq_one_of_boundary (𝔫 := 𝔫) H.isUnionOfComponents₂
@@ -257,9 +241,49 @@ theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
     exact (le_add_of_nonneg_left (LocalisedSetting.boundarySource_nonneg _)).trans
       (le_add_of_nonneg_right (LocalisedSetting.boundarySource_nonneg _))
 
+/-- The scaled tests on all of the second enlargement and its boundary,
+and at the first end of every layer row (`prop:chain-excess`). -/
+theorem AreChainLinks.second_tests (H : links) (h : moves) (I : src₂)
+    (hc : 0 ≤ C₂₈) (hs : 0 ≤ T.ς) (hA : C₂₈ * C.M * T.ς ≤ A)
+    (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ A)
+    (hcap : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
+    (ht : (2 + 2 * Cfl * K₃) * ϑ₆ ≤ 1 / 10240)
+    (ha : (C.L : ℝ) ≤ a) (hf : 2 * Cfl * K₃ ≤ a) :
+    raw₂ (fun y ↦ (ratio) y * (a * A)) := by
+  have ha₁ : 1 ≤ a := le_trans (by exact_mod_cast C.L_pos) ha
+  have ha₀ := zero_le_one.trans ha₁
+  have hA₀ : 0 ≤ A := le_trans (by positivity) hA
+  have hq (y) : 0 ≤ (ratio) y := div_nonneg ((old).spacingAt_pos y).le ((Dₙ).spacingAt_pos y).le
+  have hn (y) : 0 ≤ (ratio) y * (a * A) := mul_nonneg (hq y) (by positivity)
+  refine H.second_tests_of h hn (fun y hy ↦ mul_le_mul_of_nonneg_left
+    (mul_le_mul_of_nonneg_left (h𝔑 y hy) ha₀) (hq y)) hcap ht ha₁ hf (fun y hy ↦ ?_)
+    (second_row I hc hs hA ha)
+  refine (I.inner_le y hy).trans ?_
+  rw [mul_comm C₂₈, mul_assoc]
+  refine mul_le_mul (spacing_ratio_le_of_outer_plus H.oldOrder_lt.le hy) ?_ (by positivity) (hq y)
+  exact (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right hc
+    (by exact_mod_cast (pow_pos C.L_pos _ : 0 < C.M))) hs).trans
+    (hA.trans (le_mul_of_one_le_left hA₀ ha₁))
+
 local notation "sₕ" => collarSource h𝒳 hL 𝔫 ν Y₁ Y₂ Z Λ₂
 local notation "gain" => Scales.spacing (CubeSystem.toScales C) ord /
   Scales.spacing (CubeSystem.toScales C) n
+
+/-- The tests of the second link with the global size `𝔔` of `prop:chain-excess`. -/
+theorem AreChainLinks.second_tests_global (H : links) (h : moves) (I : src₂)
+    (hc : 1 ≤ C₂₈) (hs : 0 ≤ T.ς)
+    (hcap : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
+    (ht : (2 + 2 * Cfl * K₃) * ϑ₆ ≤ 1 / 10240)
+    (ha : (C.L : ℝ) ≤ a) (hf : 2 * Cfl * K₃ ≤ a) :
+    raw₂ (fun y ↦ (ratio) y * (a * (C₂₈ * Q))) := by
+  have hM : C.M * T.ς ≤ Q := le_add_of_nonneg_right (supOn_nonneg chainSource_nonneg)
+  have hn : 0 ≤ Q := le_trans (by positivity) hM
+  refine H.second_tests h I (zero_le_one.trans hc) hs ?_ (fun y hy ↦ ?_) hcap ht ha hf
+  · rw [mul_assoc]
+    exact mul_le_mul_of_nonneg_left hM (zero_le_one.trans hc)
+  · exact (chainSource_split y).1.trans ((le_supOn hy).trans
+      ((le_add_of_nonneg_left (by positivity : 0 ≤ C.M * T.ς)).trans
+        (le_mul_of_one_le_left hn hc)))
 
 /-- The scaled global collar estimate of `prop:chain-excess`. The second
 test uses `C₂₈ 𝔔` even when the move allowance is much larger. -/
@@ -274,14 +298,7 @@ theorem AreChainLinks.collar_le_global (H : links) (h : moves) (I : src₂)
   have hM : C.M * T.ς ≤ Q := le_add_of_nonneg_right (supOn_nonneg chainSource_nonneg)
   have hn : 0 ≤ Q := le_trans (by positivity) hM
   have hc₀ := zero_le_one.trans hc
-  have hb : C₂₈ * C.M * T.ς ≤ C₂₈ * Q := by
-    rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left hM hc₀
-  have h𝔑 (y) (hy : y ∈ (πₙ).unionSites Y₃) : 𝔑₂ y ≤ C₂₈ * Q :=
-    (chainSource_split y).1.trans ((le_supOn hy).trans
-      ((le_add_of_nonneg_left (by positivity : 0 ≤ C.M * T.ς)).trans
-        (le_mul_of_one_le_left hn hc)))
-  have test := H.second_tests h I hc₀ hs hb h𝔑 hcap ht ha hf
+  have test := H.second_tests_global h I hc hs hcap ht ha hf
   have h' : raw₂ (fun y ↦ (ratio) y * (a * (C₂₈ * Q + 0))) := by simpa using test
   let p₀ : MoveExcessParams := {
     B := 0, K := 0, K₅ := 0, C₃₁ := 0, δ := 0, β₀ := 0, ω := 0, δ' := 0, q := 0 }

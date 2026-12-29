@@ -86,70 +86,78 @@ private theorem spacing_exp_le {a b : ℝ} {j m : ℕ} (hδ : 0 ≤ δ)
   apply Real.exp_le_exp.2
   linarith only [mul_le_mul_of_nonneg_right hlog hs, mul_le_mul_of_nonneg_left hd hδ]
 
+variable {D : DomainSeq C.toScales C.eM C.eM_le_mT 27}
+  {hD : ∀ i, D.Ω i ⊆ ℓ.chainOldΩ P.toOperationParams 𝒳 i} {Y : Finset (C.pi n ℓ.ord_le).Idx}
+
+local notation "𝔖" =>
+  outerSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL D hD (CubeGrid.unionSites πₙ Y)
+
+/-- The domains of a link outside `𝒲₂` lie in those of the first link
+(Core `prop:chain-excess`, fact (a)), for the label and for the old sequence. -/
+theorem outerSetting_Ω_subset (hY : (πₙ).unionSites Y ⊆ (πₙ).unionSites Y₃) (i : ℕ) :
+    (𝔖).D'.Ω i ⊆ (𝔖₃).D'.Ω i :=
+  DomainSeq.localisedSeq_Ω_mono (hle := by exact le_rfl)
+    (hle' := by exact 𝔫.toBoundaryParams.eMc_le_eM) (hR := by exact le_rfl)
+    (hR' := by exact le_rfl) (fun j ↦ (cutΩ_subset j).trans
+      ((hD j).trans (chainOldΩ_subset_chainNewΩ j))) hY i
+
 /-- The half-rate of `eq:flow-holder-sources` pays for both the unit change
-and the half-rate of `eq:chain-sources`. At a centre in `Y₁ ∖ 𝒲₂` one can
-stop the path when it reaches the layer of the target or exits its component.
-This also covers targets outside the first domain (Core `prop:chain-excess`). -/
-theorem exp_half_mul_chainUnitRatio_le (hδ : 0 ≤ δ)
+and the half-rate of `eq:chain-sources`. At a centre in a component one can
+stop the path when it reaches the layer of the target or exits the component. So
+outside the component there is one in the place of the ratio (Core `prop:chain-excess`).
+The sequence `D` is that of the label or the old one. -/
+theorem exp_half_mul_ratio_le (hδ : 0 ≤ δ)
     (hlog : 4 * Real.log C.L ≤ δ * (27 * (C.L : ℝ) ^ C.eM))
-    (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
-    (h₁₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₁) ⊆ (πₙ).unionSites Y₃)
-    {x : Site C.size} (hx : x ∈ (𝔖₁).Y) (y : Site C.size) :
-    Real.exp (-(δ / 2) * (𝔖₁).D'.siteDist x y) * qₗ y ≤
-      C.L * Real.exp (-(δ / 2) * (𝔖₃).D'.siteDist x y) * qₗ x := by
-  have hsub := thirdSetting_Ω_subset (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
-    (((πₙ).subset_enlargeSites 1 _).trans h₁₃)
-  by_cases hq : qₗ y ≤ qₗ x
-  · have hL₀ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
-    exact mul_le_mul ((Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left
-      (DomainSeq.siteDist_le_of_Ω_subset hsub x y) (by linarith))).trans
-        (le_mul_of_one_le_left (Real.exp_nonneg _) hL₀)) hq
-          (chainUnitRatio_mem y).1.le (by positivity)
-  have hxT : x ∈ ℓ.treatedRegion 𝒳 := by
-    by_contra hn
-    apply hq
-    refine (chainUnitRatio_mem y).2.trans ?_
-    unfold chainUnitRatio DomainSeq.spacingAt
-    rw [DomainSeq.sc_eq_of_mem_Ω_iff (h𝒳.mem_chainNewSeq_Ω_iff_of_notMem_treatedRegion hn),
-      div_self (C.spacing_pos _).ne']
-  obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxT
-  have hXY := hY.subset_of_mem_unionSites hX hxX (mem_sdiff.1 hx).1
+    (hℓ : ∀ i, ℓ.Ω i ⊆ D.Ω i)
+    (h₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y) ⊆ (πₙ).unionSites Y₃)
+    {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : X ∈ 𝒳) (hXY : X ⊆ Y)
+    {x : Site C.size} (hxX : x ∈ (πₙ).unionSites X) (y : Site C.size) :
+    Real.exp (-(δ / 2) * (𝔖).D'.siteDist x y) *
+        (if y ∈ (πₙ).unionSites X then D.spacingAt y / (Dₙ).spacingAt y else 1) ≤
+      C.L * Real.exp (-(δ / 2) * (𝔖₃).D'.siteDist x y) *
+        (D.spacingAt x / (Dₙ).spacingAt x) := by
+  have hsub := outerSetting_Ω_subset (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫) (hD := hD)
+    (((πₙ).subset_enlargeSites 1 _).trans h₃)
   let V := (πₙ).unionSites X
-  let m := if y ∈ V then ℓ.toDomainSeq.toDomSeq.sc y else n
-  have hm : m ≤ n := by
-    unfold m
-    split
-    · exact ℓ.sc_toDomainSeq_le y
-    · exact le_rfl
   have hn (z) (hz : z ∈ V) : (Dₙ).toDomSeq.sc z = n :=
     le_antisymm (h𝒳.sc_le_of_Ω_subset hL (fun _ ↦ subset_rfl) z)
       (((Dₙ).toDomSeq.mem_iff z n).1 (h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hz))
-  have hy : qₗ y ≤ C.spacing m / C.spacing n := by
+  let m := if y ∈ V then D.toDomSeq.sc y else n
+  have hm : m ≤ n := by
     unfold m
     split
-    · next h => unfold chainUnitRatio DomainSeq.spacingAt; rw [hn y h]
+    · exact h𝒳.sc_le_of_Ω_subset hL (fun i ↦ (hD i).trans (chainOldΩ_subset_chainNewΩ i)) y
+    · exact le_rfl
+  have hy : (if y ∈ V then D.spacingAt y / (Dₙ).spacingAt y else 1) =
+      C.spacing m / C.spacing n := by
+    unfold m
+    split
+    · next h => unfold DomainSeq.spacingAt; rw [hn y h]
     · rw [div_self (C.spacing_pos _).ne']
-      exact (chainUnitRatio_mem y).2
-  have he : qₗ x = ℓ.toDomainSeq.spacingAt x / C.spacing n := by
-    unfold chainUnitRatio DomainSeq.spacingAt
+  have he : D.spacingAt x / (Dₙ).spacingAt x = D.spacingAt x / C.spacing n := by
+    unfold DomainSeq.spacingAt
     rw [hn x hxX]
-  rw [he] at hq ⊢
-  have hj : ℓ.toDomainSeq.toDomSeq.sc x < m := by
-    by_contra! h
-    exact hq (hy.trans (div_le_div_of_nonneg_right (C.spacing_monotone h) (C.spacing_pos n).le))
-  let U := V \ ℓ.Ω m
-  have hxU : x ∈ U := mem_sdiff.2 ⟨hxX, mt ℓ.le_sc_iff.2 hj.not_ge⟩
+  rw [hy, he]
+  rcases le_or_gt m (D.toDomSeq.sc x) with hj | hj
+  · have hL₀ : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+    exact mul_le_mul ((Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left
+      (DomainSeq.siteDist_le_of_Ω_subset hsub x y) (by linarith))).trans
+        (le_mul_of_one_le_left (Real.exp_nonneg _) hL₀))
+          (div_le_div_of_nonneg_right (C.spacing_monotone hj) (C.spacing_pos n).le)
+            (div_nonneg (C.spacing_pos _).le (C.spacing_pos _).le) (by positivity)
+  let U := V \ D.Ω m
+  have hxU : x ∈ U := mem_sdiff.2 ⟨hxX, mt (D.toDomSeq.mem_iff x m).1 hj.not_ge⟩
   have hyU : y ∉ U := by
     intro hyU
     obtain ⟨hyV, hno⟩ := mem_sdiff.1 hyU
-    exact hno (ℓ.le_sc_iff.1 (by simp [m, hyV]))
+    exact hno ((D.toDomSeq.mem_iff y m).2 (by simp [m, hyV]))
   have hU : U ⊆ (𝔖₃).D'.Ω m := by
     intro z hz
     have hzV := (mem_sdiff.1 hz).1
     exact ((𝔖₃).D'.toDomSeq.mem_iff z m).2 (by
-      rw [sc_firstSetting_eq h₁₃ ((πₙ).unionSites_mono hXY hzV), firstSetting_D, hn z hzV]
+      rw [sc_firstSetting_eq h₃ ((πₙ).unionSites_mono hXY hzV), firstSetting_D, hn z hzV]
       exact hm)
-  have hout : ∀ a ∈ U, ∀ b ∉ U, dinf a b ≤ 1 → b ∈ ℓ.Ω m := by
+  have hout : ∀ a ∈ U, ∀ b ∉ U, dinf a b ≤ 1 → b ∈ D.Ω m := by
     intro a ha b hb hab
     obtain ⟨haX, haΩ⟩ := mem_sdiff.1 ha
     have H := h𝒳 X hX
@@ -158,16 +166,44 @@ theorem exp_half_mul_chainUnitRatio_le (hδ : 0 ≤ δ)
     rw [Nat.sub_add_cancel (by omega)] at hs
     have ha₈ : a ∈ ℓ.oldNbhd X (n - 1) 8 := by
       rw [← hs]
-      exact mem_sdiff.2 ⟨haX, fun h ↦ haΩ (ℓ.le_sc_iff.1 (hm.trans (ℓ.le_sc_iff.2 h)))⟩
+      exact mem_sdiff.2 ⟨haX, fun h ↦ haΩ (D.Ω_anti hm (hℓ n h))⟩
     have hbV : b ∈ V := H.oldNbhd_subset_unionSites (by omega) (by omega)
       (by decide : 9 ≤ 10) (mem_oldNbhd_succ_of_dinf_le_two_mul (by omega) ha₈
         (hab.trans (by have := pow_pos C.L_pos (n - 1 + 1); omega)))
     exact by_contra fun h ↦ hb (mem_sdiff.2 ⟨hbV, h⟩)
-  have hd := DomainSeq.siteDist_add_layers_le (D := ℓ.toDomainSeq) hsub
-    (𝔖₁).Ω_subset hU sdiff_disjoint hout hxU hyU
-    (mt ℓ.le_sc_iff.2 (Nat.lt_succ_self _).not_ge) hj (hm.trans ℓ.ord_le)
-  refine (mul_le_mul_of_nonneg_left hy (Real.exp_nonneg _)).trans ?_
+  have hd := DomainSeq.siteDist_add_layers_le (D := D) hsub
+    (𝔖).Ω_subset hU sdiff_disjoint hout hxU hyU
+    (mt (D.toDomSeq.mem_iff x _).1 (Nat.lt_succ_self _).not_ge) hj (hm.trans ℓ.ord_le)
   rw [← mul_div_assoc, ← mul_div_assoc]
   exact div_le_div_of_nonneg_right (spacing_exp_le hδ hlog hj hd) (C.spacing_pos n).le
+
+/-- `exp_half_mul_ratio_le` for the third link, at every centre in `Y₁ ∖ 𝒲₂`.
+This also covers targets outside the first domain (Core `prop:chain-excess`). -/
+theorem exp_half_mul_chainUnitRatio_le (hδ : 0 ≤ δ)
+    (hlog : 4 * Real.log C.L ≤ δ * (27 * (C.L : ℝ) ^ C.eM))
+    (hY : Cubes.IsUnionOfComponents 𝒳 Y₁)
+    (h₁₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₁) ⊆ (πₙ).unionSites Y₃)
+    {x : Site C.size} (hx : x ∈ (𝔖₁).Y) (y : Site C.size) :
+    Real.exp (-(δ / 2) * (𝔖₁).D'.siteDist x y) * qₗ y ≤
+      C.L * Real.exp (-(δ / 2) * (𝔖₃).D'.siteDist x y) * qₗ x := by
+  by_cases hxT : x ∈ ℓ.treatedRegion 𝒳
+  · obtain ⟨X, hX, hxX⟩ := mem_treatedRegion.1 hxT
+    refine le_trans (mul_le_mul_of_nonneg_left ?_ (Real.exp_nonneg _))
+      (exp_half_mul_ratio_le (hD := h𝒳.Ω_subset_chainOldΩ) hδ hlog (fun _ ↦ subset_rfl) h₁₃ hX
+        (hY.subset_of_mem_unionSites hX hxX (mem_sdiff.1 hx).1) hxX y)
+    split
+    · exact le_rfl
+    · exact (chainUnitRatio_mem y).2
+  have hsub := thirdSetting_Ω_subset (h𝒳 := h𝒳) (hL := hL) (𝔫 := 𝔫)
+    (((πₙ).subset_enlargeSites 1 _).trans h₁₃)
+  have hq : qₗ y ≤ qₗ x := by
+    refine (chainUnitRatio_mem y).2.trans ?_
+    unfold chainUnitRatio DomainSeq.spacingAt
+    rw [DomainSeq.sc_eq_of_mem_Ω_iff (h𝒳.mem_chainNewSeq_Ω_iff_of_notMem_treatedRegion hxT),
+      div_self (C.spacing_pos _).ne']
+  exact mul_le_mul ((Real.exp_le_exp.2 (mul_le_mul_of_nonpos_left
+    (DomainSeq.siteDist_le_of_Ω_subset hsub x y) (by linarith))).trans
+      (le_mul_of_one_le_left (Real.exp_nonneg _) (by exact_mod_cast C.L_pos))) hq
+        (chainUnitRatio_mem y).1.le (by positivity)
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

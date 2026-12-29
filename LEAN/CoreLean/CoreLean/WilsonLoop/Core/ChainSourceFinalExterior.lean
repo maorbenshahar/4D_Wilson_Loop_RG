@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChainSourceFinalUnits
+public import CoreLean.WilsonLoop.Core.ChainSourceUnitsSecond
 public import CoreLean.WilsonLoop.Core.ChainSourceBoundsExterior
 
 /-!
@@ -10,9 +10,11 @@ In Core `prop:membership-moves`(i), use the data of the first and second
 configurations and the unsplit estimates of `prop:third-configuration`.
 There are two distinct constants. Use `b` for the box tests, including
 the scaled collar estimate, and `a` for the comparison with the global
-and local envelopes. To avoid a depth loss in the excess room, we use
-a local second-source comparison on the region of unequal units and
-allow the tail budget to include one extra datum.
+and local envelopes. The field of the second link is estimated with a constant
+independent of the depth, by `AreChainLinks.hasSecondFieldBound`. For this we use that
+the cut-offs do not vanish on the unit cubes of the stages, and `1 ≤ C₃₁`.
+The datum of the far box bonds is a part of `𝔇₀` in the proof, by
+`withBoxData`. The smallness condition allows `δ'_n` in `𝔇` at every site.
 -/
 
 @[expose] public section
@@ -96,7 +98,7 @@ open AverageHolo SequenceIndex
 variable {σ : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s e s₃ : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G} {B₃ : FlowBase N C.toScales}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
-  {𝔄 : Form1 N C.size} {b d ϑbox : ℝ}
+  {𝔄 : Form1 N C.size} {b ϑbox : ℝ}
   {χ : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℝ}
   {F₀ : ThirdSurfaceFields N C} {B₀ : Finset (Site C.size)} {d₂ : Form1 N C.size}
   {aX : Finset (C.pi n ℓ.ord_le).Idx → Form1 N C.size}
@@ -134,9 +136,14 @@ theorem membership_moves_outside_of_configurations
     (hδ : 4 * Real.log C.L ≤ ν.rate * (27 * (C.L : ℝ) ^ C.eM))
     (hK : factor ≤ K) (he : Real.exp (8 * C.L * ν.rate) ≤ a)
     (hc : (2 + a) * (ρ.ρ₀ n + 2 * p.B) ≤ 1 / 10240)
-    (hS : HasScaledSecondSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ d)
-    (hprev : (fringe) ≤ a) (hd' : 0 ≤ d) (hcoeff : (2 + Cfl + Cβ ν.βd) * d ≤ a)
-    (htail : p.δ' ≤ p.ω) (hglobal : 2 * ((1 + (cap₂) * C₂₈) * C.L) ≤ a)
+    (h₃₁ : 1 ≤ p.C₃₁)
+    (hone : ∀ X ∈ 𝒳, X ⊆ Y₁ → ∀ y, (∃ z ∈ ℓ.stageCells P.toOperationParams X,
+      dinf y z ≤ C.L ^ ℓ.toDomainSeq.toDomSeq.sc z) → T.χ X y ≠ 0)
+    (hprev : (fringe) ≤ a)
+    (hcoeff : (2 + Cfl + Cβ ν.βd) * ((6210 + linkSourceConst Cl 1) *
+      (C₂₈ * (Real.exp ((1 + 4 * (C.L : ℝ)) * ν.rate) * b) *
+        (C.L ^ 2 * Real.exp (4 * C.L * ν.rate)))) ≤ a)
+    (hglobal : (1 + (cap₂) * C₂₈) * C.L ≤ a)
     (hab : b ≤ a) (hcost : p.C₃₁ * (4 * (cost)) ≤ b)
     (h₂₈ : 1 ≤ C₂₈) (hc' : 10 * p.C₃₁ + b ≤ C₂₈)
     (hb₀ : (C.L : ℝ) ≤ b) (hf : 2 * Cfl * K₃ ≤ b)
@@ -217,6 +224,14 @@ theorem membership_moves_outside_of_configurations
     ∃ F, IsLayerPairRep C G Q.βd Q.Br Ω j (ρ.chainBounds Q.β n j)
       (data.pair Q.setting.hG X)
       (fun b ↦ ⟨data.gaugeField b.1.1 b.1.2, h_real _ _⟩) data.form F := by
+  -- The hypotheses do not mention `𝔇₀`, so its set of rows is free.
+  have D₀' : StageSourceData (P := P) 𝒳 ν Y₁ (h𝒳.withBoxData hL 𝔫 Y₁ T) p := { D₀ with }
+  replace hform : ThirdFormEstimates h𝒳 hL 𝔫 ν Y₁ Z Λ₁ (h𝒳.withBoxData hL 𝔫 Y₁ T) p ϑbox χ :=
+    { hform with }
+  replace hrow : ThirdRowEstimates h𝒳 hL 𝔫 ν Y₁ Λ₁ (h𝒳.withBoxData hL 𝔫 Y₁ T) p ϑbox :=
+    { hrow with }
+  clear D₀
+  rename' D₀' => D₀
   have hβd : ν.βd ∈ Set.Icc (0 : ℝ) 1 :=
     h_holder.symm ▸ ⟨Q.βd_pos.le, Q.βd_lt_one.le⟩
   have H := h_chain.toAreChainLinks
@@ -257,27 +272,22 @@ theorem membership_moves_outside_of_configurations
       ((show ρ.ρ₀ n + p.B ≤ ρ.ρ₀ n + 2 * p.B by linarith).trans hcap) (by positivity)
       (mul_nonneg (by norm_num) (hm.trans hle))
   have hβ' : ν.βd ∈ Set.Ioc (0 : ℝ) 1 := h_holder.symm ▸ ⟨Q.βd_pos, Q.βd_lt_one.le⟩
-  have hlocal := H.localSecondField_of_scaled hβ' h_modulus h_log₂ h𝔑 hlink hprev hS hd' hcoeff
+  have hr' : (∃ X ∈ 𝒳, X ⊆ Y₁) →
+      T.ς * (C.spacing (P.oldOrder n) / C.spacing n) ≤ T.r' := fun hX ↦ by
+    have hs₀ : 0 ≤ sₕ := supOn_nonneg fun _ ↦ LocalisedSetting.linkSource_nonneg
+    have := D₀.tail
+    have := D₀.datum
+    rw [hsize, chainThirdSize, ite_eq_left hX, ← mul_div_assoc]
+    linarith
+  have hlocal := H.hasSecondFieldBound (T := h𝒳.withBoxData hL 𝔫 Y₁ T) h I D₀ h₂₈ h₃₁ hr' hY
+    hone h𝔑 htest hβ' h_modulus h_log₂ hδ hlink hprev hb₀ hf hcoeff
   have hs := H.collar_le_global h I h₂₈ D₀.size h𝔑 htest hb₀ hf h_log₂ hδ
   have hk : 0 ≤ (cap₂) * C₂₈ := mul_nonneg hu' (zero_le_one.trans h₂₈)
-  have hcoef := hglobal
-  rw [mul_comm 2] at hcoef
-  have hh : (1 + (cap₂) * C₂₈) * C.L ≤ a :=
-    (le_mul_of_one_le_right (by positivity) (by norm_num : (1 : ℝ) ≤ 2)).trans hcoef
-  have hsurf := D₀.surface hsize hk hs hh
+  have hsurf := D₀.surface hsize hk hs hglobal
   have href := S.refined_of_moves D₀ hlocal H h hboxes hv hY hδ h_log₁ hβd hK he hc hsurf
-    (fun i hi c hl hy he hn hb ↦ by
-      have step := D₀.box_corrected hsize hk hs le_rfl hl hy he hn hb
-      refine step.trans ((mul_le_mul_of_nonneg_left
-        (D₀.corrected_le_tail htail _) (by positivity)).trans ?_)
-      rw [← mul_assoc]
-      have hQ := D₀.size
-      have hw := D₀.tail
-      refine mul_le_mul_of_nonneg_right hcoef (add_nonneg
-        (mul_nonneg (chainUnitRatio_mem _).1.le
-          (add_nonneg (by positivity) (supOn_nonneg chainSource_nonneg)))
-        (add_nonneg hw (DomainSeq.decaySup_nonneg D₀.stage_nonneg))))
-  let A : ExteriorMoveData h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p K Q X D O B J := {
+    (fun i hi c hl hy he hn hb ↦ D₀.box hsize hk hs hglobal ⟨he, hl, hy, hn, hb⟩ he hb)
+  let A : ExteriorMoveData h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ (h𝒳.withBoxData hL 𝔫 Y₁ T) p
+      K Q X D O B J := {
     radius := r
     logRadius := hr
     ϑcol := ϑcol
