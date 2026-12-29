@@ -1332,6 +1332,8 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (b)–(d), source and corrected exponent on the internal rows.
   have _ := @Label.AreSmallOld.stageFrameFamily_source
   have _ := @Label.AreSmallOld.stageFrameFamily_rows
+  -- Core lem:stage-frame (b), the common straight values and the restricted centre.
+  have _ := @Label.AreSmallOld.isLinkCentre_of_stageFrame
   trivial
 
 end CoreLean.WilsonLoop
