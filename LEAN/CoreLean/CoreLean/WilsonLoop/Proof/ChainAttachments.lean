@@ -735,6 +735,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageInnerForm_eq_zero_of_boundary
   have _ := @Label.AreSmallOld.stageForms_of_parent
   have _ := @Label.AreSmallOld.exists_ready_not_stageStar_gauge
+  -- Core lem:stage-frame (b),(c), full layer data and the axial gauges.
+  have _ := @Label.AreSmallOld.StageCutoffGauges.linkData_of_parent
+  have _ := @Label.IsSmallOld.IsStageFramePair.block_gauge
   trivial
 
 end CoreLean.WilsonLoop
