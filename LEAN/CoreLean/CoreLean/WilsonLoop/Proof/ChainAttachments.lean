@@ -1170,6 +1170,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage_cells
   -- Core prop:third-configuration, the link with the gauge selected on cells.
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cells.{0}
+  -- Core prop:third-configuration, charges at the ends for the source.
+  have _ := @Label.AreSmallOld.exists_third_box_distance
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.of_cells
   trivial
 
 end CoreLean.WilsonLoop
