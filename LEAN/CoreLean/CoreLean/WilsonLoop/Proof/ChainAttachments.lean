@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFirst
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.LinkProductsFar
 public import CoreLean.WilsonLoop.Core.LinkRepairMoves
@@ -1284,6 +1285,9 @@ theorem chainAttachments : True := by
   have _ := @HasMoveProfile.const
   have _ := @Label.AreSmallOld.exists_hasMoveSources_of_eq_zero
   have _ := @Label.AreSmallOld.exists_isMovePair_one.{0}
+  -- Core prop:boundary-fields, the first field at the pairs of the constructions.
+  have _ := @IsLayerPairRep.isBoxArgument
+  have _ := @MinimiserConstants.SuppliesFirstBoundary.of_explicitConditions.{0}
   trivial
 
 end CoreLean.WilsonLoop

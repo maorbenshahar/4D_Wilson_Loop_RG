@@ -27,6 +27,8 @@ and the constraint field is small.  The admissibility is `lem:argument-admissibl
 
 * `DomainSeq.IsRegularArgument.isArgumentOver`: a regular argument satisfies the hypotheses of
   `lem:boundary-field-first`.
+* `IsLayerPairRep.isRegularArgument_of_scaledBounds`: a pair of the constructions is a regular
+  argument.
 * `Label.IsBoxArgument.of_form`: the hypothesis on the boxes with another form `A'`.
 * `Label.AreSmallOld.isCubeFieldDefined_bodyFirst`: the field `𝐇₃` of the body is defined.
 * `MinimiserConstants.exists_isBodyFirstDefined`: with it its constraint field is small, so that
@@ -119,6 +121,58 @@ theorem DomainSeq.IsRegularArgument.isArgumentOver {G : GaugeGroup N} {hG : G.Li
     change q.toConfig b.1 b.2 = _
     rw [PairOn.toConfig_of_mem q hb, h.eq ⟨b, hb⟩]
     simp [moveC, SupportField.restrict, GField.toConfig, mul_smul]
+
+/-- The bounds of the explicit conditions with the radii `θρ` are at most the radii (Core
+`def:evaluation-pairs`): `θc_{j,i}ρ_{1,i} ≤ ρ_{1,i}`, `θc_{j,i}ρ_{0,i}/C_J ≤ ρ_{0,i}` and
+`θc_{j,i}ρ_{0,i} ≤ ρ_{0,i}`. -/
+theorem EvaluationRadii.scaledBounds_le_radii (R : EvaluationRadii) {β : ℝ}
+    (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (j i : ℕ) :
+    (R.scaledBounds β j).form i ≤ R.ρ₁ i ∧ (R.scaledBounds β j).size i ≤ R.ρ₀ i ∧
+      (R.scaledBounds β j).plaq i ≤ R.ρ₀ i := by
+  have h₀ := layerFactor_nonneg hβ₁ j i
+  have hle : R.θ * layerFactor β j i ≤ 1 :=
+    (mul_le_of_le_one_left h₀ R.θ_lt_one.le).trans (layerFactor_le_one hβ₀ j i)
+  exact ⟨mul_le_of_le_one_left (R.ρ₁_pos i).le hle,
+    (div_le_self (mul_nonneg (mul_nonneg R.θ_pos.le h₀) (R.ρ₀_pos i).le) R.one_le_CJ).trans
+      (mul_le_of_le_one_left (R.ρ₀_pos i).le hle), mul_le_of_le_one_left (R.ρ₀_pos i).le hle⟩
+
+/-- **A pair of the constructions is a regular argument** (Core `def:evaluation-pairs`, the first
+paragraph of the proof of `prop:membership-operation`): the restriction to `W` of a pair on `Y ⊇ W`
+over a gauge field `U₀` of the torus, with the explicit conditions with the radii `θρ`, where
+`ρ_{0,i} ≤ γ₀` and `ρ_{1,i} ≤ α`, if `U₀` is regular on `W`.  The sizes hold at the sites which lie
+in `W` with all sites within the distance `2`. -/
+theorem IsLayerPairRep.isRegularArgument_of_scaledBounds [NeZero N] {G : GaugeGroup N}
+    {hG : G.LieInput} {C : CubeSystem} {Ps : PairSpaceParams N C G} {e R : ℕ} {he : e ≤ C.mT}
+    [NeZero R] {D : DomainSeq C.toScales e he R} {n : ℕ} {Rρ : EvaluationRadii}
+    {Y W Z : Finset (Site C.size)} {q : PairOn N Y} {U₀ : GField G C.size}
+    {A' : Form1 N C.size} {F : SecondEntryForms N C.size}
+    (h : IsLayerPairRep C G Ps.βd Ps.Br D.Ω n (Rρ.scaledBounds Ps.β n) q
+      (SupportField.restrict Y U₀) A' F) (hW : W ⊆ Y) (hn : n ≤ C.k) (hΩ : D.Ω (n + 1) = ∅)
+    {t α γ₀ : ℝ} (hU : SupportField.restrict W U₀ ∈ regularFields D W hG t)
+    (hZ : ∀ x ∈ Z, ∀ y, dinf y x ≤ 2 → y ∈ W) (hα : ∀ i ≤ n, Rρ.ρ₁ i ≤ α)
+    (hγ₀ : ∀ i ≤ n, Rρ.ρ₀ i ≤ γ₀) :
+    D.IsRegularArgument hG n Ps.βd t α γ₀ Z (q.restrict hW) (SupportField.restrict W U₀) A' F := by
+  have hUW : SupportField.restrict W ((SupportField.restrict Y U₀).extend 1) =
+      SupportField.restrict W U₀ := by
+    funext b
+    simp [SupportField.restrict, SupportField.extend_of_mem 1 _ (bondsIn_mono hW b.2)]
+  have hle := Rρ.scaledBounds_le_radii Ps.β_pos.le Ps.β_lt_one.le n
+  have := h.isRegularArgument (hG := hG) (Z := Z) (t := t) (α := α) (γ₀ := γ₀) hW hn hΩ
+    (by rwa [hUW]) (fun x hx μ ν y hy ↦ ?_) (fun m hm ↦ (hle m).1.trans (hα m hm))
+    (fun m hm ↦ (hle m).2.1.trans (hγ₀ m hm))
+  · rwa [hUW] at this
+  · refine hZ x hx y ?_
+    have hd (y : Site C.size) (ν : Fin 4) : dinf (y + unit C.size ν) y ≤ 1 := dinf_add_unit y ν
+    have h₁ := hd x μ
+    have h₂ := hd x ν
+    have h₃ := (dinf_triangle _ (x + unit C.size μ) x).trans
+      (Nat.add_le_add (hd (x + unit C.size μ) ν) h₁)
+    simp only [plaqCorners, mem_insert, mem_singleton] at hy
+    rcases hy with rfl | rfl | rfl | rfl
+    · simp
+    · omega
+    · omega
+    · exact h₃
 
 /-- **The hypothesis on the boxes with another form `A'`** (Core `prop:first-configuration`): it
 reads the form through `2C'₃a_n‖A'‖ ≤ ε` in the components only. -/
@@ -279,40 +333,12 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
   obtain ⟨A', F, hrep⟩ := hq.1
   obtain rfl := h𝔫.L_eq
   have heMc : eMc + 2 ≤ C.eM := (Nat.add_le_add_right hM₂ 2).trans C.eM₂_add_two_le
-  have hle (i : ℕ) : Rρ.θ * layerFactor Ps.β n i ≤ 1 :=
-    (mul_le_of_le_one_left (layerFactor_nonneg Ps.β_lt_one.le n i) Rρ.θ_lt_one.le).trans
-      (layerFactor_le_one Ps.β_pos.le n i)
-  have hform (i : ℕ) : (Rρ.scaledBounds Ps.β n).form i ≤ Rρ.ρ₁ i :=
-    mul_le_of_le_one_left (Rρ.ρ₁_pos i).le (hle i)
-  have hsize (i : ℕ) : (Rρ.scaledBounds Ps.β n).size i ≤ Rρ.ρ₀ i :=
-    (div_le_self (mul_nonneg (mul_nonneg Rρ.θ_pos.le (layerFactor_nonneg Ps.β_lt_one.le n i))
-      (Rρ.ρ₀_pos i).le) Rρ.one_le_CJ).trans (mul_le_of_le_one_left (Rρ.ρ₀_pos i).le (hle i))
-  have hUX : SupportField.restrict (ℓ.bodyDomain X 3) (U.extend 1) =
-      SupportField.restrict (ℓ.bodyDomain X 3) U₀ := by
-    subst hU
-    funext b
-    simp [SupportField.restrict, SupportField.extend_of_mem 1 _ (bondsIn_mono hY b.2)]
+  subst hU
   -- the pair is a regular argument, at the sites of every set with a margin in `𝖻_X^{∼3}`
   have harg {Z : Finset (Site C.size)}
-      (hZ : ∀ x ∈ Z, ∀ y, dinf y x ≤ 2 → y ∈ ℓ.bodyDomain X 3) :
-      (h𝒳.chainNewSeq hL).IsRegularArgument hG n Ps.βd t α γ₀ Z (q.restrict hY)
-        (SupportField.restrict (ℓ.bodyDomain X 3) U₀) A' F := by
-    have := hrep.isRegularArgument (hG := hG) (Z := Z) (t := t) (α := α) (γ₀ := γ₀) hY ℓ.ord_le
-      Label.AreSmallOld.chainNewSeq_Ω_succ (by rwa [hUX]) (fun x hx μ ν y hy ↦ ?_)
-      (fun m hm ↦ (hform m).trans (hρ₁ m hm)) (fun m hm ↦ (hsize m).trans (hρ₀ m hm))
-    · rwa [hUX] at this
-    · refine hZ x hx y ?_
-      have hd (y : Site C.size) (ν : Fin 4) : dinf (y + unit C.size ν) y ≤ 1 := dinf_add_unit y ν
-      have h₁ := hd x μ
-      have h₂ := hd x ν
-      have h₃ := (dinf_triangle _ (x + unit C.size μ) x).trans
-        (Nat.add_le_add (hd (x + unit C.size μ) ν) h₁)
-      simp only [plaqCorners, mem_insert, mem_singleton] at hy
-      rcases hy with rfl | rfl | rfl | rfl
-      · simp
-      · omega
-      · omega
-      · exact h₃
+      (hZ : ∀ x ∈ Z, ∀ y, dinf y x ≤ 2 → y ∈ ℓ.bodyDomain X 3) :=
+    hrep.isRegularArgument_of_scaledBounds (hG := hG) hY ℓ.ord_le
+      Label.AreSmallOld.chainNewSeq_Ω_succ hreg hZ hρ₁ hρ₀
   have hside := C.nine_mul_add_two_le_pi_side hL heMc ℓ.ord_le
   -- the sites near a union of cubes `W` with `W^∼ ⊆ 𝖻_X^{∼3}`
   have hnear {W : Finset (Site C.size)}
@@ -352,7 +378,8 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
         exact mem_inter.2 ⟨hsub hb₀, h𝒳.unionSites_subset_chainNewSeq_Ω hL hX hb₀⟩)
       refine le_trans ?_ hρε
       rw [mul_assoc, mul_assoc]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hA'.trans (hform n))
+      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+        (hA'.trans (Rρ.scaledBounds_le_radii Ps.β_pos.le Ps.β_lt_one.le n n).1)
         (zero_le_one.trans hC₃)) zero_le_two)
   exact (H _ _ hC₁₉ |>.choose_spec.2 C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL _ _
     (h𝒳.subset_bodyCubes hX (by norm_num)) (h𝒳.subset_bodyCubes hX le_rfl) hY₃ _ _ κ E.new rfl
