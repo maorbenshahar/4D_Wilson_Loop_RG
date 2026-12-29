@@ -4548,6 +4548,8 @@ public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
+public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
+public import CoreLean.WilsonLoop.Proof.LargeFieldTermStopping
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
@@ -4637,6 +4639,7 @@ public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
 public import CoreLean.WilsonLoop.Proof.StepNumbers
 public import CoreLean.WilsonLoop.Proof.StepRemainder
+public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd

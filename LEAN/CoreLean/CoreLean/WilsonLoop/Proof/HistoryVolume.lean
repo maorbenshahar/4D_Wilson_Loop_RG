@@ -49,6 +49,9 @@ least `L⁴ M⁴` times it).
   and `ω_A(X) ≤ e^{C_w P(X)}` if `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
 * `Scales.pointCount_biUnion`, `Label.historyVolume_biUnion`: `|Y|_n` and the history volume are
   additive over disjoint sets.
+* `Label.historyVolume_inter_Z`, `Label.historyVolume_Z`: the history volume sees only the region
+  of large fields at the order of the label, so that the history volume of that region is the
+  history volume of the whole torus.
 * `Label.nonempty_inter_Z_iff`: a nonempty set meets the region of large fields exactly at the
   scales from its birth scale on, since the regions grow.
 * `Label.mul_le_historyVolume`, `Label.sub_birthScale_le_historyVolume`: **the count of [WL]
@@ -236,6 +239,20 @@ theorem historyVolume_biUnion {ι : Type*} {s : Finset ι} {f : ι → Finset (S
 @[simp]
 theorem historyVolume_empty : ℓ.historyVolume ∅ = 0 := by
   simp [historyVolume]
+
+/-- **Only the region of large fields at the order counts**: the regions of the earlier scales lie
+in it (`Label.Z_mono`). -/
+theorem historyVolume_inter_Z (X : Finset (Site C.size)) :
+    ℓ.historyVolume (X ∩ ℓ.Z ord) = ℓ.historyVolume X := by
+  refine sum_congr rfl fun n hn ↦ ?_
+  rw [← inter_assoc, inter_right_comm,
+    inter_eq_left.2 (ℓ.Z_mono (Nat.lt_succ_iff.1 (mem_range.1 hn)))]
+
+variable (ℓ) in
+/-- **The history volume of the region of large fields** at the order of the label is that of the
+whole torus, the total history volume `V` of Supplement `S-eq:carry-bound`. -/
+theorem historyVolume_Z : ℓ.historyVolume (ℓ.Z ord) = ℓ.historyVolume univ := by
+  rw [← historyVolume_inter_Z univ, univ_inter]
 
 theorem attachedWeight_pos (c : ℕ → ℝ) (X : Finset (Site C.size)) : 0 < ℓ.attachedWeight c X :=
   Real.exp_pos _

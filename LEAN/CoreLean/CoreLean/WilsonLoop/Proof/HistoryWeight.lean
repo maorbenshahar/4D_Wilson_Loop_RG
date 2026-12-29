@@ -23,7 +23,8 @@ region of large fields of the term, and sums the masses with their history facto
 * `Label.sum_historyVolume_largeComponents`: summed over the components of `Z_n`, the history
   volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`).
 * `StoppingTerms.historyWeight_eq_exp`: `∏_X e^{b P(X)} = e^{b P}`, with
-  `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields.
+  `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields, and
+  `StoppingTerms.historyWeight_eq_exp_historyVolume_univ`: that of the whole torus.
 * `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`: the sum of
   the masses with their history factors, by `prop:large-field-weight`.
 
@@ -97,6 +98,13 @@ theorem historyWeight_eq_exp (b : ℝ) (ℓ : T.expansion.Index) :
     T.historyWeight b ℓ = Real.exp (b * ∑ X, T.historyVolume ℓ X) := by
   rw [historyWeight, mul_sum, Real.exp_sum]
   rfl
+
+/-- `∏_X e^{b P(X)} = e^{b V}`, with the total history volume `V = P(𝕋)` of the label: the
+history volume of the region of large fields is that of the whole torus
+(`Label.historyVolume_Z`). -/
+theorem historyWeight_eq_exp_historyVolume_univ (b : ℝ) (ℓ : T.expansion.Index) :
+    T.historyWeight b ℓ = Real.exp (b * (T.label ℓ).historyVolume univ) := by
+  rw [historyWeight_eq_exp, sum_historyVolume, Label.historyVolume_Z]
 
 theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < T.historyWeight b ℓ := by
   rw [historyWeight_eq_exp]

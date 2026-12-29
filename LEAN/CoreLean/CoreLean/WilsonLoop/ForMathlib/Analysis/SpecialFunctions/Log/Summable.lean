@@ -23,6 +23,9 @@ the objects.
   of vectors indexed by the finite subsets with `‖g s‖ ≤ ∏_{i ∈ s} f i`.
 * `norm_tsum_le_exp_tsum_of_norm_le_prod`, `norm_tsum_nonempty_le_of_norm_le_prod`: the bounds
   by `exp (∑' i, f i)` and, over the nonempty subsets, `exp (∑' i, f i) - 1` for such a family.
+* `summable_and_norm_tsum_le_exp_tsum_mul_tsum`: `‖∑' S, g S‖ ≤ exp (∑' i, f i) · ∑' T, h T` if
+  `‖g S‖ ≤ (∏_{i ∈ S \ s} f i) · h (S ∩ s)`: the parts of the subsets in a set `s` are summed with
+  a weight `h` of their own.
 * `Complex.summable_norm_exp_sub_one`: `∑_i ‖exp a_i - 1‖` converges if `∑_i ‖a_i‖` does.
 * `Complex.hasSum_prod_exp_sub_one`: for an absolutely summable complex family,
   `∑_s ∏_{i ∈ s} (exp a_i - 1) = exp (∑_i a_i)`, the sum over the finite subsets converging
@@ -102,6 +105,39 @@ theorem norm_tsum_nonempty_le_of_norm_le_prod (hf0 : ∀ i, 0 ≤ f i) (hf : Sum
     fun s ↦ ?_).trans (Real.tsum_nonempty_finsetProd_le hf0 hf)
   rw [norm_indicator_eq_indicator_norm]
   exact Set.indicator_le_indicator (hg s)
+
+/-- **`‖∑_S g S‖ ≤ exp (∑_i f i) · ∑_T h T`, splitting the subsets along a set `s`**: for a family
+of vectors indexed by the finite subsets with `‖g S‖ ≤ (∏_{i ∈ S \ s} f i) · h (S ∩ s)`, for a
+summable `f ≥ 0` and a summable `h ≥ 0` on the finite subsets, the norms of `g` are summable and
+the sum is at most the product of `exp (∑_i f i)` and `∑_T h T`.  The parts of `S` outside `s` are
+summed freely, those in `s` with the weight `h`; a subset is determined by its two parts. -/
+theorem summable_and_norm_tsum_le_exp_tsum_mul_tsum (s : Set ι) [DecidablePred (· ∈ s)]
+    {h : Finset ι → ℝ} (hf0 : ∀ i, 0 ≤ f i) (hf : Summable f) (hh0 : ∀ T, 0 ≤ h T)
+    (hh : Summable h)
+    (hg : ∀ S, ‖g S‖ ≤ (∏ i ∈ S.filter (· ∉ s), f i) * h (S.filter (· ∈ s))) :
+    Summable (fun S ↦ ‖g S‖) ∧ ‖∑' S, g S‖ ≤ Real.exp (∑' i, f i) * ∑' T, h T := by
+  set φ : Finset ι → Finset ι × Finset ι := fun S ↦ (S.filter (· ∉ s), S.filter (· ∈ s))
+  have hφ : Function.Injective φ := fun S S' e ↦ by
+    classical
+    have e₁ : S.filter (· ∉ s) = S'.filter (· ∉ s) := (Prod.ext_iff.1 e).1
+    have e₂ : S.filter (· ∈ s) = S'.filter (· ∈ s) := (Prod.ext_iff.1 e).2
+    rw [← filter_union_filter_not_eq (· ∈ s) S, ← filter_union_filter_not_eq (· ∈ s) S', e₂]
+    exact congrArg _ e₁
+  have hp0 : ∀ S : Finset ι, 0 ≤ ∏ i ∈ S, f i := fun S ↦ prod_nonneg fun i _ ↦ hf0 i
+  have hp := summable_finsetProd_of_summable_nonneg hf0 hf
+  set F : Finset ι × Finset ι → ℝ := fun p ↦ (∏ i ∈ p.1, f i) * h p.2
+  have hF : Summable F := hp.mul_of_nonneg hh (fun S ↦ hp0 S) hh0
+  have hF0 : ∀ p, 0 ≤ F p := fun p ↦ mul_nonneg (hp0 _) (hh0 _)
+  have hn : Summable fun S ↦ ‖g S‖ :=
+    (hF.comp_injective hφ).of_nonneg_of_le (fun _ ↦ norm_nonneg _) hg
+  refine ⟨hn, (norm_tsum_le_tsum_norm hn).trans ?_⟩
+  calc ∑' S, ‖g S‖ ≤ ∑' p, F p := hn.tsum_le_tsum_of_inj φ hφ (fun p _ ↦ hF0 p) hg hF
+    _ = (∑' S : Finset ι, ∏ i ∈ S, f i) * ∑' T, h T :=
+        (tsum_mul_tsum_of_summable_norm (f := fun S : Finset ι ↦ ∏ i ∈ S, f i)
+          (hp.congr fun S ↦ (Real.norm_of_nonneg (hp0 S)).symm)
+          (hh.congr fun T ↦ (Real.norm_of_nonneg (hh0 T)).symm)).symm
+    _ ≤ Real.exp (∑' i, f i) * ∑' T, h T :=
+        mul_le_mul_of_nonneg_right (Real.tsum_finsetProd_le_exp_tsum hf0 hf) (tsum_nonneg hh0)
 
 end Normed
 

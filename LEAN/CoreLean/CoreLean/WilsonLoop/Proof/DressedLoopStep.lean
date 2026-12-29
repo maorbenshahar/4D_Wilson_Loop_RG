@@ -7,6 +7,8 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
+public import CoreLean.WilsonLoop.Proof.ConstantConditions
+public import CoreLean.WilsonLoop.Proof.LocalisationRun
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -253,6 +255,21 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   -- step and an operation carry.
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  -- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
+  -- analytic numbers are chosen before the minimiser constants; with `O` fixed as in the choice of
+  -- the run, small `γ` puts the whole fluctuation domain inside both radii.
+  have _ := fun [ConnectedSpace G.carrier] (Z : ZeroCouplingSetting G L)
+      (C : PreCouplingConstants L) (O : OldTestsConstants) (κ₁ : ℝ) ↦
+    let h := exists_stepLocalisationField Z.isLogRadius G.lieInput_of_compactSpace
+      Z.twentyEight_le_L
+    LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
+      h.choose_spec C O Z.K κ₁
+  -- The locality of `B'(A)` itself: on the bonds within a union `Y` of cells of `T^{(n+1)}` it
+  -- reads the fluctuation and the reference field within `Y` only, which makes the variables `B'`
+  -- of the components of the expansion local.
+  have _ := @HistoryTests.stepMoveField_apply_congr
+  -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
+  have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
   -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
   -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).

@@ -150,6 +150,18 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
   have _ := @exists_norm_nearCellSum_le
   have _ := @Density.IsStepFamilies.isCovariantFamily
   have _ := @isSmoothPair_ofCurrent
+  -- The conditions of the Core on a step and on its rate `κ` ([WL] `app:conditions`), and the
+  -- constants of the regular terms as values of Core `thm:small-field-step`
+  -- (`WLConstantConditions.exists_isSmallFieldStepValues`): the relation of the two radii, their
+  -- bounds by the block size and the lower bound of `E₀`.
+  have _ := @WLConstantConditions.fitsStepConstants
+  have _ := @WLConstantConditions.max_le_κ
+  have _ := @WLConstantConditions.seedLossRate_add_le
+  have _ := @WLConstantConditions.add_le_ten_ninths_mul
+  have _ := @WLConstantConditions.five_mul_pow_mul_ᾱ₀_le
+  have _ := @WLConstantConditions.pow_mul_ᾱ₁_le
+  have _ := @WLConstantConditions.pow_mul_ᾱ₀_le
+  have _ := @WLConstantConditions.sixty_six_mul_le_E₀
   sorry
 
 /-- **Core `eq:theorem-two`: the values of the regular sums** (Core `thm:inductive`(iii) for the

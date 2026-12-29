@@ -22,8 +22,12 @@ made at the step (`eq:production-clause`, `eq:species-production`).
   `eq:cross-bound` and `eq:sup-clause`.
 * `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
   rates `c_att`, `c'_*`), with the rate `η_w` of the tail weights.
+* `CoreLean.WilsonLoop.DressedLoopConstants.AttachedCondition`: the condition
+  `eq:attached-condition` on the cost of the local terms per cube.
 * `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step.
 * `CoreLean.WilsonLoop.insertionBound`: the right side of `eq:insertion-bound`.
+* `CoreLean.WilsonLoop.ordinaryInsertionBound`: the right side of `eq:insertion-bound` with the
+  constants of `ℓ₀`, which the ordinary groups of every term satisfy (`prop:old-regions`(ii)).
 
 ## References
 
@@ -65,7 +69,12 @@ wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent
 `eq:space-of-step` (`stepNbhd`): `c_𝖿` of the radius `𝖺_n` (`eq:step-radius`), `c_F ∈ (0, 1]`, and
 the Hölder exponent `β_d ∈ (0, 1)` of the Core.  [WL] gives `c_𝖿` as
 `min{c_mv c_a c_𝔈/(16(1 + β₀)), 1/(16 C_J)}/B_♯` from constants of the Core which are not
-formalised; here it is a positive constant.  The rate of the tail weights is
+formalised; here it is a positive constant.  The constant `C_fam` of the attached families
+(`eq:carry-product`) and the constant `C_□` of the local terms per cube of side `M R_n` (the proof
+of `lem:term-bound`) are constants of the class as well; that they do not depend on `c_𝒞` (they
+are in this structure, which `DressedRunConstants.AmplitudeLE` keeps fixed) is our reading of
+[WL], which fixes `C_w = C_fam + 1` before the bound on `γ_q` (`app:constants`, the remark after
+`eq:attached-weight`).  The rate of the tail weights is
 `η_w = 5ν/(16 Λ_*)` (`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements
 about the run take the rates independent of the representations as well
 (`DressedRunConstants.AmplitudeLE`). The constants of the bounds (`C_χ`, `C_c`, `C_{S'}`, …) enter
@@ -98,6 +107,18 @@ structure DressedLoopConstants (Λ : ℝ) where
   βd : ℝ
   βd_pos : 0 < βd
   βd_lt_one : βd < 1
+  /-- The constant `C_fam` of the compatible families of attached groups ([WL] `eq:carry-product`):
+  their sum is at most `e^{C_fam V}`, with the total history volume `V`.  It is the constant `C_*`
+  of Supplement `S-eq:carry-bound`, independent of the term and the step. -/
+  Cfam : ℝ
+  Cfam_nonneg : 0 ≤ Cfam
+  /-- The constant of the local terms per cube of side `M R_n` ([WL], the proof of
+  `lem:term-bound`): the local terms of the step `n` cost at most `C_□ M R_n C_lt τ̂_n²` per cube
+  of side `M R_n` of the region of large fields, where [WL] has `C_□ = 8 Λ_*` after increasing
+  `C_lt` by a fixed factor (at most `4 Λ_* M R_n` traversals per cube, and the exponential tail of
+  Supplement `S-eq:exposed-bound`). -/
+  Cblock : ℝ
+  Cblock_nonneg : 0 ≤ Cblock
 
 namespace DressedLoopConstants
 
@@ -123,6 +144,13 @@ theorem tailRate_pos (hΛ : 0 < Λ) : 0 < c.tailRate := by
 /-- The extent rate of the constants is positive (`0 < c_att ≤ ν_e / 8`). -/
 theorem extentRate_pos : 0 < extentRate c.ν Λ := by
   linarith [c.catt_pos, c.catt_le]
+
+/-- **[WL] `eq:attached-condition`** at the steps `n ≤ k`, with a factor `w`, for the bounds
+`τ n = C_lt τ̂_n²` of the local terms of the steps (`DressedLoopBounds.localBound`): the local terms
+of the step `n` cost at most `w` times the history volume of a cube of side `M R_n`,
+`C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` (`C_□ = c.Cblock`).  [WL] has `w = 1`. -/
+def AttachedCondition (C : CubeSystem) (τ : ℕ → ℝ) (w : ℝ) (k : ℕ) : Prop :=
+  ∀ n ≤ k, c.Cblock * (C.M * C.R n) * τ n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)
 
 end DressedLoopConstants
 
@@ -231,23 +259,51 @@ theorem insertionBound_nonneg (c : DressedLoopConstants Λ) {b : DressedLoopBoun
   unfold insertionBound
   positivity
 
-/-- **Without a large-field region** the insertion bound has only the deviation and the wrapping
-term: `e^{-c_att d_k(𝔫)/M}` vanishes at the distance `⊤` from the empty set, and there are no
+/-- **The right side of [WL] `eq:insertion-bound` with the constants of `ℓ₀`**: the deviation and
+the wrapping terms, without the terms of the large-field regions (`d_k(𝔫) = ∞` and `𝔪_k(𝔫) = 0`).
+The ordinary groups of a term with large fields (neither attached nor of the cross species)
+satisfy it ([WL] `prop:old-regions`(ii): they are groups of `ℓ₀` with the same insertions), with
+the deviation of the background of the term in its region `Ω_k` of small fields
+(`DressedLoopForm.IsDressed.ordinaryInsertionWeight_le`). -/
+def ordinaryInsertionBound (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
+    (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size)) (U : GField G C.size)
+    (𝔫 : κ × ℕ) : ℝ :=
+  b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k) (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k)
+    (boxConstant * C.M) U + b.wrapBound
+
+theorem ordinaryInsertionBound_nonneg (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
+    (hb : b.Nonneg) {k : ℕ} (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size))
+    (U : GField G C.size) (𝔫 : κ × ℕ) : 0 ≤ ordinaryInsertionBound c b ℓ γ U 𝔫 :=
+  add_nonneg (mul_nonneg hb.devCoeff (deviationQuantity_nonneg _ _ _ _ _ _)) hb.wrapBound
+
+/-- **The insertion bound is the bound with the constants of `ℓ₀` plus the two terms of the
+large-field regions**, `C ρ̂_k e^{-c_att d_k(𝔫)/M} + C ρ_{t,k} 𝔪_k(𝔫)`. -/
+theorem insertionBound_eq_ordinaryInsertionBound_add (c : DressedLoopConstants Λ)
+    (b : DressedLoopBounds) {k : ℕ} (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size))
+    (U : GField G C.size) (𝔫 : κ × ℕ) :
+    insertionBound c b ℓ γ U 𝔫 = ordinaryInsertionBound c b ℓ γ U 𝔫 +
+      (b.attCoeff * expDecay (c.catt / (C.M * C.L ^ k)) (setDist (traversalSites γ (C.L ^ k) 𝔫)
+          (ℓ.Z k)) +
+        b.markCoeff * markSum (C.pi k ℓ.ord_le) (ℓ.Z k) (2 * b.collarRange)
+          (c.cmark / (C.M * C.L ^ k)) (traversalSites γ (C.L ^ k) 𝔫)) := by
+  simp only [insertionBound, ordinaryInsertionBound]
+  ring
+
+/-- **Without a large-field region the insertion bound is the bound with the constants of
+`ℓ₀`**: `e^{-c_att d_k(𝔫)/M}` vanishes at the distance `⊤` from the empty set, and there are no
 marks. -/
 theorem insertionBound_of_Z_eq_empty (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
     {ℓ : Label C k} (hZ : ℓ.Z k = ∅) {κ : Type*} (γ : κ → List (Bond C.size))
     (U : GField G C.size) (𝔫 : κ × ℕ) :
-    insertionBound c b ℓ γ U 𝔫 = b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k)
-      (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k) (boxConstant * C.M) U + b.wrapBound := by
-  simp [insertionBound, hZ]
+    insertionBound c b ℓ γ U 𝔫 = ordinaryInsertionBound c b ℓ γ U 𝔫 := by
+  simp [insertionBound_eq_ordinaryInsertionBound_add, hZ]
 
 /-- **Without a large-field region the insertion bound is nonnegative** with nonnegative bounds:
 it is the deviation and the wrapping term. -/
 theorem insertionBound_nonneg_of_Z_eq_empty (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
     (hb : b.Nonneg) {k : ℕ} {ℓ : Label C k} (hZ : ℓ.Z k = ∅) {κ : Type*}
     (γ : κ → List (Bond C.size)) (U : GField G C.size) (𝔫 : κ × ℕ) :
-    0 ≤ insertionBound c b ℓ γ U 𝔫 := by
-  rw [insertionBound_of_Z_eq_empty c b hZ]
-  exact add_nonneg (mul_nonneg hb.devCoeff (deviationQuantity_nonneg _ _ _ _ _ _)) hb.wrapBound
+    0 ≤ insertionBound c b ℓ γ U 𝔫 :=
+  (insertionBound_of_Z_eq_empty c b hZ γ U 𝔫).symm ▸ ordinaryInsertionBound_nonneg c hb ℓ γ U 𝔫
 
 end CoreLean.WilsonLoop
