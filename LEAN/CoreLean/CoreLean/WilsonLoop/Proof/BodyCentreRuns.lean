@@ -416,7 +416,8 @@ So the conditions `M ≥ L^{m₀}`, `R_n ≥ L` and `M B₃ε₁ ≤ c_Λ` of `l
 choice of the constants.  The constant `c₀` of the chain and the rate of `lem:old-tests` are below
 any given positive bounds `cMax` and `δ₀`, the factor `A` of the chain is at least `(1 + B₆)A_min`
 for any given `A_min`, and the block size `M_c` is beyond any given bound `f₀`, so that other
-results on these numbers can be used with them. -/
+results on these numbers can be used with them.  The numbers of the chain have constants of the
+bases for all its flows (`MinimiserConstants.HasLayerConstants`). -/
 theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) :
     ∃ BΛ : ℝ → ℝ → ℝ, (∀ r, G.IsLogRadius r → ∀ β, 0 ≤ BΛ r β) ∧
@@ -428,7 +429,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le (G : Gauge
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₂₄ C₀ C₁ : ℝ),
       (1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
       (∃ CR : ℝ, 0 ≤ CR ∧
         b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r)) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
@@ -447,8 +451,8 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le (G : Gauge
         f₀ hδ₀,
     eventually_hasBodyCentreNumbers (G := G) (L := L) m₀ hcΛ haᵥ,
     eventually_exists_isLocalReferenceConstants G L]
-    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, aCirc,
-      ha, H⟩ Hnum Href
+    with P ⟨eMc, eM₂, Q, b, Kd, Kc, c, a, C₂₄, C₀, C₁, hf, hδ, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
+      aCirc, ha, H⟩ Hnum Href
   have H' {cR CR : ℝ} (hR : P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR) :
       b.HasBodyCentreRuns P.e eM₂ Q Kd Kc (min (c₀ P.r) (cMax P.r))
         ((1 + Kd.B₆) * max (A P.r) (Amin P.r)) c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) := by
@@ -470,7 +474,7 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le (G : Gauge
   exact ⟨eMc, eM₂, Q, b, Kd, Kc, min (c₀ P.r) (cMax P.r),
     (1 + Kd.B₆) * max (A P.r) (Amin P.r), c, a, C₂₄, C₀, C₁,
     mul_le_mul_of_nonneg_left (le_max_right _ _) (by linarith [Kd.B₆_nonneg]), min_le_right _ _,
-    hf, hδ, hQ, hc, hCd, hC₂₄, hC₀, hC₁, ⟨CR, hR.nonneg, H' hR⟩, H'⟩
+    hf, hδ, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁, ⟨CR, hR.nonneg, H' hR⟩, H'⟩
 
 /-- **All the choices of the constants for the centres of a component can be made together**:
 `ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns_of_le` without a lower bound of the factor
@@ -486,7 +490,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasBodyCentreRuns (G : GaugeGroup 
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₂₄ C₀ C₁ : ℝ),
       c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧ Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
       (∃ CR : ℝ, 0 ≤ CR ∧
         b.HasBodyCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r)) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →

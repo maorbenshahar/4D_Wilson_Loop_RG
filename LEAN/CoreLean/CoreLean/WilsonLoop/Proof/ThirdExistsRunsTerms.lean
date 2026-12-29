@@ -246,7 +246,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns (G : GaugeGroup
       ((1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧
         Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩) ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
       (∃ CR : ℝ, 0 ≤ CR ∧ b.HasThirdExistsRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (Bc P.r)
         (aᵥ P.r) Kα) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
@@ -262,12 +265,12 @@ theorem ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns (G : GaugeGroup
   refine ⟨aᵥ, Bc, fun r hr ↦ ⟨haᵥ r hr, fun β ↦ (hB r hr β).2⟩,
     fun {cMax} hcMax Amin f₀ {δ₀} hδ₀ ↦ ?_⟩
   filter_upwards [Hrun haᵥ hcMax Amin f₀ hδ₀] with P
-    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hC₂₄, hC₀, hC₁, hKα,
-      ⟨CR, hCR, hruns⟩, H'⟩
+    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
+      hKα, ⟨CR, hCR, hruns⟩, H'⟩
   have hMc := (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.le_succ _))).trans
     hQ.L_mul_R₂_add_one_mul_M₁_le
-  exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hC₂₄, hC₀, hC₁,
-    hKα, ⟨CR, hCR, H _ P.isLogRadius hQ.isMinimalOrbit hMc le_rfl hruns⟩,
+  exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Kα, hnum, hQ, hc, hCd, hlay, hC₂₄, hC₀,
+    hC₁, hKα, ⟨CR, hCR, H _ P.isLogRadius hQ.isMinimalOrbit hMc le_rfl hruns⟩,
     fun hR ↦ H _ P.isLogRadius hQ.isMinimalOrbit hMc le_rfl (H' hR)⟩
 
 end CoreLean.WilsonLoop

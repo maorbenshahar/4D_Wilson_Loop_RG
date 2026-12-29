@@ -409,7 +409,10 @@ theorem ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns_of_le (G :
       ((1 + Kd.B₆) * Amin P.r ≤ A ∧ c₀ ≤ cMax P.r ∧ f₀ ⟨P.r, P.K⟩ ≤ eMc ∧
         Q.O.δ₂ ≤ δ₀ ⟨P.r, P.K⟩ ∧ ∃ aCirc > 0, P.K.HasPlaquetteHistoriesBelow eMc Q Hc aCirc) ∧
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧
       (∃ CR : ℝ, 0 ≤ CR ∧ b.HasWilsonTailCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r)
         (aᵥ P.r) (P.K.B₃ * (2 * ((L : ℝ) ^ 2 * max (Hc.Kb P.K.B₃) 0)))) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
@@ -435,7 +438,7 @@ theorem ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns_of_le (G :
       (fun r hr ↦ lt_min (hcMax r hr) (hcMax₀ r hr)) Amin
       (fun σ ↦ max (max (f σ) (f' σ)) (f₀ σ)) (δ₀ := fun σ ↦ min (δ σ) (δ₀ σ))
       (fun σ ↦ lt_min (hδ σ) (hδ₀ σ)), hHc, hf'] with P
-    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, hAmin, hc₀, hf, hQδ, hQ, hc, hCd, hC₂₄,
+    ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, hAmin, hc₀, hf, hQδ, hQ, hc, hCd, hlay, hC₂₄,
       hC₀, hC₁, ⟨CR₀, hCR₀, H₀⟩, H⟩ hHc hf'
   obtain ⟨a₂, ha₂, hHc⟩ := hHc eMc ((le_max_left _ _).trans ((le_max_left _ _).trans hf))
   obtain ⟨Hc, -, hHc⟩ := hHc Q hQ (hQδ.trans (min_le_left _ _))
@@ -460,7 +463,7 @@ theorem ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns_of_le (G :
       (Hcentre hγ S 𝔇 hnum hop hN hthird hreg)
   exact ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, Hc,
     ⟨hAmin, hc₀.trans (min_le_right _ _), (le_max_right _ _).trans hf,
-      hQδ.trans (min_le_right _ _), a₂, ha₂, hHc⟩, hQ, hc, hCd, hC₂₄, hC₀, hC₁,
+      hQδ.trans (min_le_right _ _), a₂, ha₂, hHc⟩, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
     ⟨CR₀, hCR₀, key H₀⟩, fun hR ↦ key (H hR)⟩
 
 /-- **All the choices of the constants for the centres of the Wilson tail can be made together**
@@ -475,15 +478,19 @@ theorem ZeroCouplingSetting.exists_eventually_hasWilsonTailCentreRuns (G : Gauge
       (b : P.K.BoxConstants P.isLogRadius G.lieInput_of_compactSpace eMc)
       (Kd : BackgroundFieldNumbers) (Kc : CriticalExpansionNumbers) (c₀ A c a C₂₄ C₀ C₁ Kα : ℝ),
       P.K.IsStepConstants P.isLogRadius G.lieInput_of_compactSpace eMc Q ∧ 0 < c ∧
-      15 * N ≤ Kd.Cd' ∧ 1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
+      15 * N ≤ Kd.Cd' ∧
+      (∃ (CQ : ℝ) (KΛ : ℝ → ℝ),
+        P.K.HasLayerConstants P.isLogRadius G.lieInput_of_compactSpace Kd c eMc CQ KΛ) ∧
+      1 ≤ C₂₄ ∧ 2 * P.K.B₃ ≤ C₀ ∧ C₀ ≤ C₁ ∧ 0 ≤ Kα ∧
       (∃ CR : ℝ, 0 ≤ CR ∧ b.HasWilsonTailCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r)
         (aᵥ P.r) Kα) ∧
       ∀ {cR CR : ℝ}, P.K.IsLocalReferenceConstants G.lieInput_of_compactSpace eMc cR CR →
         b.HasWilsonTailCentreRuns P.e eM₂ Q Kd Kc c₀ A c a C₂₄ C₀ C₁ CR (BΛ P.r) (aᵥ P.r) Kα :=
   let ⟨BΛ, hBΛ, H⟩ := exists_eventually_hasWilsonTailCentreRuns_of_le G hsimple L
   ⟨BΛ, hBΛ, fun haᵥ ↦ (H haᵥ (cMax := 1) (fun _ _ ↦ one_pos) 0 0 (δ₀ := 1) fun _ ↦ one_pos).mono
-    fun P ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _, _, hQ, hc, hCd, hC₂₄, hC₀, hC₁, h⟩ ↦
-      ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _, hQ, hc, hCd, hC₂₄, hC₀, hC₁,
+    fun P ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _, _, hQ, hc, hCd, hlay, hC₂₄, hC₀,
+        hC₁, h⟩ ↦
+      ⟨eMc, eM₂, Q, b, Kd, Kc, c₀, A, c, a, C₂₄, C₀, C₁, _, hQ, hc, hCd, hlay, hC₂₄, hC₀, hC₁,
         mul_nonneg P.K.B₃_nonneg (by positivity), h⟩⟩
 
 end CoreLean.WilsonLoop

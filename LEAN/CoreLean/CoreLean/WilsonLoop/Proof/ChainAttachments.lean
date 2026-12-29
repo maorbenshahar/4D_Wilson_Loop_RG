@@ -1200,6 +1200,13 @@ theorem chainAttachments : True := by
   have _ := @MinimiserConstants.exists_areSecondConfigMaps
   -- Core lem:third-exists along the runs.
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdExistsRuns
+  -- Core sec:constants, def:evaluation-pairs, the radii of the pairs along the runs.
+  have _ := @PreCouplingConstants.eventually_isWilsonMoveSmall
+  -- Core def:chain-base, lem:layer-base, the bases at the new backgrounds along the runs.
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.isChainBase_newBackground
+  -- Core lem:third-exists at the evaluation pairs along the runs.
+  have _ := @ZeroCouplingSetting.exists_eventually_hasThirdPairRuns
+  have _ := @Label.AreSmallOld.BoundaryProfile.unitNorm_le_of_isWilsonMoveSmall
   trivial
 
 end CoreLean.WilsonLoop
