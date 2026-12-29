@@ -716,6 +716,25 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the refinement rows and eq:third-configuration.
   have _ := @Label.AreSmallOld.exists_third_link_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_local_data
+  -- Common base, outer blocks and supported rows of lem:chain-far.
+  have _ := @ChainFar.Comparison.exists_bounds
+  have _ := @DomainSeq.outerPatch_of_plaqDevLE
+  have _ := @ChainFar.outerModels_initial
+  have _ := @ChainFar.Comparison.Bounds.outerModels
+  have _ := @ChainFar.Comparison.Bounds.fits
+  have _ := @ChainFar.Comparison.Bounds.isStep_of_supported
+  -- Core lem:chain-far, prop:chain-excess on the plain arguments.
+  have _ := @Label.AreSmallOld.plain_pair_of_chain
+  -- Core lem:chain-far on the cut domain.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_chainFarCutMove
+  have _ := @Label.AreSmallOld.thirdConfig_cutMove
+  have _ := @Label.AreSmallOld.plainThird_cutMove
+  have _ := @Label.AreSmallOld.isStep_chainFarCut
+  have _ := @Label.AreSmallOld.chainFarConfiguration_cut
+  have _ := @Label.chainFar_spacingAt_of_interior
+  -- Core eq:chain-far, eq:chain-far-bound and the regularity of the comparison.
+  have _ := @Label.AreSmallOld.chainFar_frame
+  have _ := @DomainSeq.exists_chainFar_analytic
   trivial
 
 end CoreLean.WilsonLoop
