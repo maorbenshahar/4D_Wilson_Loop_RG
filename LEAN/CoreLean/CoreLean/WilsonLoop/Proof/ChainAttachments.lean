@@ -751,6 +751,10 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.StageSharedCells.isLinkExponent
   have _ := @Label.AreSmallOld.StageSharedCells.dataNorm_le
   have _ := @Label.AreSmallOld.linkData_of_parent
+  -- Core lem:stage-frame (c),(d), continuation across the hole.
+  have _ := @Label.AreSmallOld.stageHoleFrame_one
+  have _ := @Label.AreSmallOld.StageHoleFrame.tests
+  have _ := @Label.AreSmallOld.exists_ready_holeFrame
   trivial
 
 end CoreLean.WilsonLoop
