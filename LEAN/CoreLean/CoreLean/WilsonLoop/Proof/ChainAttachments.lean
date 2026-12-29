@@ -1006,6 +1006,20 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.ChainFarInputs.configuration
   have _ := @Label.AreSmallOld.ChainFarInputs.analytic
   have _ := @Label.AreSmallOld.ChainFarInputs.frame_pair
+  -- Core prop:third-pair-base, continuation across a common boundary.
+  have _ := @Label.IsThirdPairFamily.exists_isChainBase_baseForm.{0}
+  have _ := @ThroughFormation.Geometry.exists_membership_through_baseForm.{0}
+  -- Core prop:membership-through, operations and uniform numbers of the formation.
+  have _ := @Label.AreSmallOld.IsBasedLinkChain.linkFactor_refined
+  have _ := @ThroughFormation.Geometry.exists_reset
+  have _ := @ThroughFormation.Geometry.productNumbers_of_scale
+  have _ := @ThroughFormation.Geometry.Test.product
+  have _ := @ThroughFormation.Geometry.exists_frameNumbers
+  have _ := @ThroughFormation.Geometry.FrameInput.frame
+  have _ := @ThroughFormation.Geometry.GaugeInput.family
+  have _ := @ThroughFormation.Geometry.ThirdInput.step
+  have _ := @ThroughFormation.Geometry.OperationData.terminal
+  have _ := @ThroughFormation.Geometry.exists_membership_through_operations
   trivial
 
 end CoreLean.WilsonLoop

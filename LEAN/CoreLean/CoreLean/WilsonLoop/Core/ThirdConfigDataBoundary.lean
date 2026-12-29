@@ -65,25 +65,36 @@ local notation "near₉" => siteNbhd hole (9 * C.L ^ mc * C.L ^ hₛ)
 local notation "lab" => Label.toDomainSeq ℓ
 local notation "loc" => Label.labelSeqOn ℓ (StageNumbers.toBoundaryParams 𝔫) D₁
 
-/-- Away from the hole, localisation introduces exactly the same domains as
-the refinement at the third link (Core `lem:third-sequence`). -/
-theorem mem_thirdSetting_iff_labelSeqOn {x : Site C.size} (hx : x ∉ near₉) (j : ℕ) :
-    x ∈ (𝔖₁).D'.Ω j ↔ x ∈ (loc).Ω j := by
+/-- Outside `4M_c a_h` the cut in Core `lem:third-sequence` does not change
+the localised label sequence. This includes the region after the last reset
+in `prop:membership-through`. -/
+theorem mem_thirdSetting_iff_of_far {P' : OperationParams} {𝔟 : BoundaryParams C G}
+    {ho : ℓ.AreSmallOld P' 𝒳} {Y : Finset (Site C.size)} {x : Site C.size}
+    (hx : x ∉ siteNbhd (ℓ.chainNbhd P' 𝒳 2) (4 * C.L ^ 𝔟.eMc * C.L ^ P'.oldOrder n))
+    (j : ℕ) :
+    x ∈ (ho.thirdSetting 𝔟 hL Y).D'.Ω j ↔ x ∈ (ℓ.labelSeqOn 𝔟 Y).Ω j := by
   unfold thirdSetting outerSetting labelSeqOn
   rw [DomainSeq.holeSetting_D', DomainSeq.localisedSeq_Ω, DomainSeq.localisedSeq_Ω,
     DomainSeq.cutSeq_Ω, mem_inter, mem_inter]
   refine and_congr_left' ?_
-  rcases le_or_gt j hₛ with hj | hj
+  rcases le_or_gt j (P'.oldOrder n) with hj | hj
   · rw [cutΩ_of_le hj, mem_inter]
     refine and_iff_left (mem_union_left _ ?_)
     by_contra h
-    have := P.oldOrder_le n
+    have := P'.oldOrder_le n
     have := ℓ.ord_le
     obtain ⟨w, hw, hd⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain (by omega)
-      𝔫.toBoundaryParams.M₁_le hj (by have := 𝔫.toBoundaryParams.heMc; omega) h
+      𝔟.M₁_le hj (by have := 𝔟.heMc; omega) h
     rw [dinf_comm] at hd
-    exact hx (mem_siteNbhd.2 ⟨w, by simpa using hw, hd.trans (by gcongr; norm_num)⟩)
+    exact hx (mem_siteNbhd.2 ⟨w, by simpa using hw, hd⟩)
   rw [cutΩ_of_gt hj]
+
+/-- Away from the hole, localisation introduces exactly the same domains as
+the refinement at the third link (Core `lem:third-sequence`). -/
+theorem mem_thirdSetting_iff_labelSeqOn {x : Site C.size} (hx : x ∉ near₉) (j : ℕ) :
+    x ∈ (𝔖₁).D'.Ω j ↔ x ∈ (loc).Ω j := by
+  exact mem_thirdSetting_iff_of_far (fun h ↦ hx
+    (siteNbhd_mono Subset.rfl (by gcongr; norm_num) h)) j
 
 /-- On both cells of an outer bond the label and the old sequence have the
 same domains, even if the cells meet the outer shell of a component.
