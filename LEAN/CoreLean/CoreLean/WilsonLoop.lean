@@ -621,6 +621,7 @@ public import CoreLean.WilsonLoop.Core.ChainSourceFrame
 public import CoreLean.WilsonLoop.Core.ChainSourceSum
 public import CoreLean.WilsonLoop.Core.ChainSourceSupport
 public import CoreLean.WilsonLoop.Core.ChainSourceUnitsRows
+public import CoreLean.WilsonLoop.Core.ChainSourceUnitsSecond
 public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField

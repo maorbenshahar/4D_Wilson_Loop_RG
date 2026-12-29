@@ -81,7 +81,15 @@ Here `𝔑₂` uses the original units of the first two links. -/
 def HasLocalSecondField : Prop :=
   ∀ y ∈ (𝔖₁).plusSites, M₁ (J₁).fluctuation y ≤ a * (qₗ y * 𝔑₂ y)
 
-local notation "previous" => HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a
+variable (h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p a) in
+/-- What the last paragraph of the proof of `prop:chain-excess` uses of the field of the
+second link: its size at the sites read by the third link is within the local
+sources of `eq:chain-excess`, all of which may enter, and within the global one. -/
+structure HasSecondFieldBound : Prop where
+  local_bound : ∀ y ∈ (𝔖₁).plusSites, M₁ (J₁).fluctuation y ≤ a * (localTerm) y
+  global : ∀ y ∈ (𝔖₁).plusSites, M₁ (J₁).fluctuation y ≤ a * (qₗ y * Q)
+
+local notation "previous" => HasSecondFieldBound h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p a
 
 namespace StageSourceData
 
@@ -138,6 +146,18 @@ theorem exp_mul_lateChainSource_le (x y : Site C.size) :
 
 end StageSourceData
 
+/-- The estimate by the early source alone is sufficient (Core `prop:chain-excess`). -/
+theorem HasLocalSecondField.bound (I : HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a)
+    (D : stages) (ha : 0 ≤ a)
+    (h₁₃ : (πₙ).enlargeSites 1 ((πₙ).unionSites Y₁) ⊆ (πₙ).unionSites Y₃) : previous where
+  local_bound y hy := (I y hy).trans (mul_le_mul_of_nonneg_left
+    ((mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (stageBoxSource_mem D.rate D.size y).1)
+      (chainUnitRatio_mem y).1.le).trans (le_add_of_nonneg_right (D.late_terms_le y).1)) ha)
+  global y hy := (I y hy).trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    ((chainSource_split y).1.trans ((le_supOn (h₁₃ (mem_inter.1 hy).1)).trans
+      (le_add_of_nonneg_left (mul_nonneg (Nat.cast_nonneg _) D.size))))
+      (chainUnitRatio_mem y).1.le) ha)
+
 variable [NeZero N] [CompactSpace G.carrier] {hr : G.IsLogRadius r} {hG : G.LieInput}
 
 local notation "links" => AreChainLinks h𝒳 hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ
@@ -188,9 +208,7 @@ theorem ThirdSourceSplit.local_bound (B : rows) (D : stages) (I : previous) (H :
   · exact fun y hy ↦ (B.form y hy).trans
       ((add_le_add_left ((hterm y).2.1 hy).2 _).trans (h₁ y))
   · intro y hy
-    refine (I y hy).trans (mul_le_mul hcoef ?_ (mul_nonneg (hq y) (hn y)) (ha₀.trans hcoef))
-    exact (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (hB y)) (hq y)).trans
-      (le_add_of_nonneg_right (hterm y).1)
+    exact (I.local_bound y hy).trans (mul_le_mul_of_nonneg_right hcoef (h₀ y))
   · exact fun y hy ↦ ((hterm y).2.2.1 hy).trans (h₂ y)
   · intro i hi b hb hbY
     rw [LocalisedSetting.norm_eq_exponentSource hb hbY]

@@ -64,7 +64,7 @@ local notation "split₁" => ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁
 local notation "𝔑" => chainSource h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z (LinkObjects.cutoff Λ₁)
   (LinkObjects.cutoff Λ₂) (LinkObjects.cutoff Λ₃) (LinkObjects.argument Λ₁)
   (LinkObjects.argument Λ₂) (LinkObjects.argument Λ₃)
-local notation "previous" => HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a
+local notation "previous" => HasSecondFieldBound h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ T p a
 local notation "factor" => (6210 + linkSourceConst Cl 1) *
   ((coef) * Scales.L (CubeSystem.toScales C))
 
@@ -74,7 +74,8 @@ example (hν : 0 ≤ ν.rate) (hc : 0 ≤ p.C₃₁) (hw : 0 ≤ p.ω) (hd : 0 �
     (hq : 0 ≤ p.q) (ha : 0 ≤ a) (h : Λ₁.argument.IsPlain)
     (hz : Λ₁.argument.fluctuation = 0) :
     ∃ U : ChainStageData ℓ, StageSourceData (P := P) 𝒳 ν Y₁ U p ∧
-      ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁ U p a ∧ previous := by
+      ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁ U p a ∧
+      HasLocalSecondField h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₁ Λ₂ Λ₃ a := by
   let U : ChainStageData ℓ := {
     χ := fun _ _ ↦ 0
     d := fun _ _ _ ↦ 0
@@ -138,9 +139,7 @@ theorem ThirdSourceSplit.refined_of_moves (S : split₁) (D : stages) (I : previ
     (le_supOn (f := 𝔑) (H.enlarge₁_subset₃ (mem_inter.1 hy).1)).trans
       (le_add_of_nonneg_left (by positivity))
   have hp (y) (hy : y ∈ (𝔖₁).plusSites) :
-      M₁ Λ₁.argument.fluctuation y ≤ a * (qₗ y * 𝔔) :=
-    (I y hy).trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-      ((chainSource_split y).1.trans (hn y hy)) (chainUnitRatio_mem y).1.le) ha₀)
+      M₁ Λ₁.argument.fluctuation y ≤ a * (qₗ y * 𝔔) := I.global y hy
   have hMc : 16 ≤ C.L ^ 𝔫.toBoundaryParams.eMc :=
     le_trans (by omega : 16 ≤ C.L) (by
       simpa using Nat.pow_le_pow_right C.L_pos (show 1 ≤ 𝔫.toBoundaryParams.eMc from 𝔫.one_le_eMc))

@@ -1040,7 +1040,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.StageSourceData.box
   have _ := @Label.AreSmallOld.chainSecondSize_lower
   have _ := @AdmissibleConstants.eventually_stage_errors
-  have _ := @Label.AreSmallOld.scaledSecondSource_of_empty
+  have _ := @Label.AreSmallOld.HasLocalSecondField.bound
+  have _ := @Label.AreSmallOld.AreChainLinks.hasSecondFieldBound
   have _ := @Label.AreSmallOld.membership_moves_outside_of_configurations
   -- Core lem:third-exists, `‖Ad_{k₂}^{±1}‖ ≤ 16` near the complement of `Y₁`.
   have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip
