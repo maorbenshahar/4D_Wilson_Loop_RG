@@ -137,6 +137,15 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
   {Φ : StepFrame C G} {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)}
   {j : ℕ} {hj : j + 1 ≤ C.k} {E₀ : ℝ}
 
+/-- The pair setting of a step meets the five conditions of Core `prop:polarisation`. -/
+theorem StepWorld.isPolarisationSetting (𝒲 : StepWorld Φ) :
+    Φ.Q₀.IsPolarisationSetting 𝒲.P₀ where
+  L_eq := 𝒲.L_eq
+  sameNumbers := 𝒲.numbers.P_eq
+  ϱ_le_layer := 𝒲.ϱ_le_layer
+  blockSize_le := 𝒲.blockSize_le
+  βd_le_βb := 𝒲.βd_le_βb
+
 /-- **The error for the trace form is `N⁻¹` times ours** (Core `def:polarisation`): for a frame with
 the numbers of the steps, a family of old terms whose terms are those of `𝐄` at the scale `j + 1`,
 and the coefficients `P` of its polarisation for the trace form `Tr XY`, the number `β / N` is
@@ -147,9 +156,7 @@ theorem StepWorld.norm_div_sub_polBeta_le_iff (𝒲 : StepWorld Φ) (hE₀ : 0 <
     {ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj}
     {P : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) →
       LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → ℂ}
-    (hP : ∀ B₁ B₂ : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → G.lieCSubmodule Φ.c.hG,
-      polForm Φ.D₀.toSeqDom ch T.E B₁ B₂ = ∑ b, ∑ b', P b b' *
-        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hP : IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P)
     (β e : ℝ) :
     ‖((β / N : ℝ) : ℂ) - Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P‖ ≤ e ↔
       ‖(β : ℂ) - Φ.c.familyCoeff hj (E (j + 1) hj)‖ ≤ N * e := by
@@ -158,7 +165,7 @@ theorem StepWorld.norm_div_sub_polBeta_le_iff (𝒲 : StepWorld Φ) (hE₀ : 0 <
     push_cast
     rw [mul_sub, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 (NeZero.ne N))]
   rw [Φ.c.familyCoeff_eq_mul_polBeta E hj 𝒲.setting.isMinimalOrbit 𝒲.connected 𝒲.simple 𝒲.good
-    𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer 𝒲.blockSize_le 𝒲.βd_le_βb ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
+    𝒲.isPolarisationSetting ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
     𝒲.polarisation_rate_le T hT hP, h, norm_mul, Complex.norm_natCast,
     mul_le_mul_iff_right₀ (Nat.cast_pos.2 (NeZero.pos N))]
 
@@ -176,18 +183,19 @@ theorem StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le (𝒲 : StepWorld Φ
         N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 *
           Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ C.M *
           Real.exp (-(min Φ.ref.δ₆ (C.M : ℝ)⁻¹ / 4) * (Φ.ℓr / (4 * sp C.L C.k (j + 1))))) := by
+  have hQ := 𝒲.isPolarisationSetting
   have hj1 : 1 ≤ j + 1 := Nat.le_add_left 1 j
   rw [show (C.M : ℝ) = (C.L : ℝ) ^ C.eM by rw [CubeSystem.M, Nat.cast_pow]]
   constructor
   · rintro ⟨T', hT', ch, -, h⟩
     obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats
       𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
-    obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ 𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer
-      𝒲.blockSize_le 𝒲.βd_le_βb hj1 hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀ 𝒲.polarisation_rate_le T'
+    obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ hQ.L_eq hQ.sameNumbers hQ.ϱ_le_layer
+      hQ.blockSize_le hQ.βd_le_βb hj1 hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀ 𝒲.polarisation_rate_le T'
     exact (𝒲.norm_div_sub_polBeta_le_iff hE₀ hT' hP β _).1 (h P hP)
   · intro h
     obtain ⟨ch⟩ := zone_chart_univ Φ.c.hG G.isClosed_mats 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀
-      𝒲.L_eq 𝒲.numbers.P_eq 𝒲.ϱ_le_layer 𝒲.blockSize_le hj1 hj
+      hQ.L_eq hQ.sameNumbers hQ.ϱ_le_layer hQ.blockSize_le hj1 hj
     exact ⟨T, hT, ch, 𝒲.ℓr_le, fun P hP ↦ (𝒲.norm_div_sub_polBeta_le_iff hE₀ hT hP β _).2 h⟩
 
 /-- **The two notions of a reference coefficient agree** (Core `def:reference-coefficient`,
