@@ -12,6 +12,9 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.LeftBehindPairs
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
+public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
@@ -904,6 +907,31 @@ theorem chainAttachments : True := by
   -- and eq:third-exists.
   have _ := @Label.AreSmallOld.exists_isCentreBase_of_isChainBase.{0}
   have _ := @Label.spacingAt_mul_norm_le_of_unitNorm_AdF1_le
+  -- Core cor:left-behind-pairs, the terms of the label at the third pairs of the chains.
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.isThirdReading.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.isTermDefinedAt.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.analyticOnNhd_termAt.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.norm_termAt_le.{0, 0, 0}
+  have _ := @TermAction.isHolomorphicTermOn_regular.{0}
+  have _ := @TermAction.isHolomorphicTermOn_rTerm.{0}
+  have _ := @TermAction.isHolomorphicTermOn_boundary.{0}
+  have _ := @TermAction.isHolomorphicTermOn_relic.{0}
+  -- Core cor:left-behind-pairs, the rotation and the boundary field of a boundary or relic term.
+  have _ := @isAdmissibleArgument_thirdArgument.{0, 0, 0}
+  have _ := @adBound_thirdRotation
+  have _ := @AnchorBound.mul_le_two_pow
+  have _ := @IsRotationOff.isRotation
+  have _ := @IsRotationOff.mono
+  have _ := @isRotationOff_one
+  have _ := @isThirdBoundaryField_self
+  -- Core cor:left-behind-pairs, the pieces of (K1), (K2) and (K4).
+  have _ := @Label.LeftBehindEntries.IsThirdReading.pieceOf_term.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.pieceOf_term_of_dist.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.atBody.{0, 0, 0}
+  have _ := @TermAction.norm_termAt_relic_sub_le.{0}
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.pieceOf_cubeAction.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.bodyPieceOf_bodyFunction.{0, 0, 0}
+  have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop
