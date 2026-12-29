@@ -584,6 +584,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_configuration
   -- The excess and the matching identity at the second link, prop:third-configuration (iv).
   have _ := @Label.AreSmallOld.IsSecondOutput.gauge_thirdInner_on_strip
+  -- The inside and exterior rates of prop:third-configuration (i), (iii) and (iv).
+  have _ := @Label.AreSmallOld.third_inside_bounds
+  have _ := @Label.AreSmallOld.IsFirstFrame.thirdInner_surface
   trivial
 
 end CoreLean.WilsonLoop
