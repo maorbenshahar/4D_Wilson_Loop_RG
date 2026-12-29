@@ -17,16 +17,20 @@ In the Wilson-loop paper (`WILSON_LOOPS_CONTINUUM_LIMIT.tex`, `lem:galerkin`) `O
 the local operators of two runs of the renormalisation group whose fine lattices differ by one
 step, and `P = χ_A Q₁` is the block average.
 
+## Main definitions
+
+* `LinearMap.galerkinDefect P Pt OA OB`: the defect `P* O_A P - O_B`.
+
 ## Main statements
 
 * `LinearMap.galerkin_coarse`, `LinearMap.galerkin_fine`: the identities between linear maps over
-  a ring.  The transposes `L*` and `P*` are arbitrary linear maps, with `L* P* = 1` in the place of
-  `P L = 1` in the coarse identity.
+  a semiring.  The transposes `L*` and `P*` are arbitrary linear maps, with `L* P* = 1` in the place
+  of `P L = 1` in the coarse identity.
 * `LinearMap.IsAdjointPair.galerkin_coarse`, `LinearMap.IsAdjointPair.galerkin_fine`: the
   identities as the paper states them, with `L*` and `P*` the transposes for two pairings and the
   defect given by a source which represents the bilinear defect
   `β(F, A) = ⟨P F, O_A P A⟩_A - ⟨F, O_B A⟩_B`.
-* `LinearMap.IsAdjointPair.apply_galerkin_defect`: the operator `P* O_A P - O_B` represents `β`.
+* `LinearMap.IsAdjointPair.apply_galerkinDefect`: the Galërkin defect represents `β`.
 
 ## Implementation notes
 
@@ -45,47 +49,58 @@ public section
 
 namespace LinearMap
 
-section Ring
+section Semiring
 
-variable {R FA FB : Type*} [Ring R] [AddCommGroup FA] [Module R FA] [AddCommGroup FB] [Module R FB]
-  {P Lt : FB →ₗ[R] FA} {L Pt : FA →ₗ[R] FB} {OA GA : Module.End R FA} {OB GB : Module.End R FB}
+variable {R FA FB : Type*} [Semiring R] [AddCommGroup FA] [Module R FA] [AddCommGroup FB]
+  [Module R FB] {P Lt : FB →ₗ[R] FA} {L Pt : FA →ₗ[R] FB} {OA GA : Module.End R FA}
+  {OB GB : Module.End R FB}
+
+/-- **The Galërkin defect** `P* O_A P - O_B` of the operators `O_A` and `O_B` (`lem:galerkin`):
+the difference between `O_A`, pulled back by `P` and a transpose `P*` of `P`, and `O_B`. -/
+@[expose] def galerkinDefect (P : FB →ₗ[R] FA) (Pt : FA →ₗ[R] FB) (OA : Module.End R FA)
+    (OB : Module.End R FB) : Module.End R FB :=
+  Pt ∘ₗ OA ∘ₗ P - OB
+
+@[simp]
+theorem galerkinDefect_apply (x : FB) : galerkinDefect P Pt OA OB x = Pt (OA (P x)) - OB x := rfl
 
 /-- **The coarse Galërkin identity** (`eq:galerkin-coarse`), between linear maps:
 `P G_B - G_A L* = G_A L* (P* O_A P - O_B) G_B` if `L* P* = 1`, `G_A O_A = 1` and `O_B G_B = 1`. -/
 theorem galerkin_coarse (hL : Lt ∘ₗ Pt = .id) (hA : GA ∘ₗ OA = .id) (hB : OB ∘ₗ GB = .id) :
-    P ∘ₗ GB - GA ∘ₗ Lt = GA ∘ₗ Lt ∘ₗ (Pt ∘ₗ OA ∘ₗ P - OB) ∘ₗ GB := by
+    P ∘ₗ GB - GA ∘ₗ Lt = GA ∘ₗ Lt ∘ₗ galerkinDefect P Pt OA OB ∘ₗ GB := by
   ext x
   have hL' := LinearMap.congr_fun hL
   have hA' := LinearMap.congr_fun hA
   have hB' := LinearMap.congr_fun hB
   simp only [comp_apply, id_apply] at hL' hA' hB'
-  simp only [LinearMap.sub_apply, comp_apply, map_sub, hL', hA', hB']
+  simp only [LinearMap.sub_apply, comp_apply, galerkinDefect_apply, map_sub, hL', hA', hB']
 
 /-- **The fine Galërkin identity** (`eq:galerkin-fine`), between linear maps:
 `L G_A - G_B P* = -G_B (P* O_A P - O_B) L G_A` if `P L = 1`, `O_A G_A = 1` and `G_B O_B = 1`. -/
 theorem galerkin_fine (hL : P ∘ₗ L = .id) (hA : OA ∘ₗ GA = .id) (hB : GB ∘ₗ OB = .id) :
-    L ∘ₗ GA - GB ∘ₗ Pt = -(GB ∘ₗ (Pt ∘ₗ OA ∘ₗ P - OB) ∘ₗ L ∘ₗ GA) := by
+    L ∘ₗ GA - GB ∘ₗ Pt = -(GB ∘ₗ galerkinDefect P Pt OA OB ∘ₗ L ∘ₗ GA) := by
   ext x
   have hL' := LinearMap.congr_fun hL
   have hA' := LinearMap.congr_fun hA
   have hB' := LinearMap.congr_fun hB
   simp only [comp_apply, id_apply] at hL' hA' hB'
-  simp only [LinearMap.sub_apply, LinearMap.neg_apply, comp_apply, map_sub, hL', hA', hB', neg_sub]
+  simp only [LinearMap.sub_apply, LinearMap.neg_apply, comp_apply, galerkinDefect_apply, map_sub,
+    hL', hA', hB', neg_sub]
 
-end Ring
+end Semiring
 
 namespace IsAdjointPair
 
-variable {R FA FB N : Type*} [CommRing R] [AddCommGroup FA] [Module R FA] [AddCommGroup FB]
+variable {R FA FB N : Type*} [CommSemiring R] [AddCommGroup FA] [Module R FA] [AddCommGroup FB]
   [Module R FB] [AddCommGroup N] [Module R N] {I : R →+* R}
   {bA : FA →ₗ[R] FA →ₛₗ[I] N} {bB : FB →ₗ[R] FB →ₛₗ[I] N}
   {P Lt : FB →ₗ[R] FA} {L Pt : FA →ₗ[R] FB} {OA GA : Module.End R FA} {OB GB : Module.End R FB}
 
-/-- **The operator `P* O_A P - O_B` represents the bilinear defect** (`eq:bilinear-defect`)
+/-- **The Galërkin defect `P* O_A P - O_B` represents the bilinear defect** (`eq:bilinear-defect`)
 `β(F, A) = ⟨P F, O_A P A⟩_A - ⟨F, O_B A⟩_B`, if `P*` is the transpose of `P`. -/
-theorem apply_galerkin_defect (hP : IsAdjointPair bB bA P Pt) (F A : FB) :
-    bB F ((Pt ∘ₗ OA ∘ₗ P - OB) A) = bA (P F) (OA (P A)) - bB F (OB A) := by
-  rw [LinearMap.sub_apply, map_sub, comp_apply, comp_apply, ← hP]
+theorem apply_galerkinDefect (hP : IsAdjointPair bB bA P Pt) (F A : FB) :
+    bB F (galerkinDefect P Pt OA OB A) = bA (P F) (OA (P A)) - bB F (OB A) := by
+  rw [galerkinDefect_apply, map_sub, ← hP]
 
 /-- **The coarse Galërkin identity** (`lem:galerkin`, `eq:galerkin-coarse`): if `P L = 1`, `L*` is
 the transpose of `L`, and the source `s` represents the bilinear defect `β(·, G_B g)`, then
