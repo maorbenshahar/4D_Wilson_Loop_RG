@@ -463,6 +463,7 @@ public import CoreLean.WilsonLoop.Core.ChainAverageStencil
 public import CoreLean.WilsonLoop.Core.ChainBase
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.ChainBaseRunsBackground
+public import CoreLean.WilsonLoop.Core.ChainBaseRunsPairs
 public import CoreLean.WilsonLoop.Core.ChainBaseRunsRadii
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTerm
 public import CoreLean.WilsonLoop.Core.ChainBoxAtTermSmall
@@ -4201,6 +4202,7 @@ public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainAttachments
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainBaseRuns
+public import CoreLean.WilsonLoop.Proof.ChainBaseRunsPairs
 public import CoreLean.WilsonLoop.Proof.ChainBaseRunsRadii
 public import CoreLean.WilsonLoop.Proof.ChainCentreDomainsRuns
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
