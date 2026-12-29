@@ -3358,6 +3358,7 @@ public import CoreLean.WilsonLoop.Core.UniformLandauProducts
 public import CoreLean.WilsonLoop.Core.UnitAverage
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.UnitAverageBridge
+public import CoreLean.WilsonLoop.Core.UnitAverageChangeRadius
 public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitAverageCrossing
@@ -3394,6 +3395,7 @@ public import CoreLean.WilsonLoop.Core.UnitFluctIntegralBound
 public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
+public import CoreLean.WilsonLoop.Core.UnitFormChangeRadius
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
