@@ -151,6 +151,7 @@ public import CoreLean.WilsonLoop.Core.ComponentInputsTail
 public import CoreLean.WilsonLoop.Core.ComponentInputsTerms
 public import CoreLean.WilsonLoop.Core.ComponentInputsFields
 public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexUniform
 public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
 public import CoreLean.WilsonLoop.Core.ComponentIntegralReal
 public import CoreLean.WilsonLoop.Core.ComponentNumbers

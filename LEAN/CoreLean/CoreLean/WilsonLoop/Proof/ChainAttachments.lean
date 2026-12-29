@@ -782,6 +782,9 @@ theorem chainAttachments : True := by
   have _ := @zero_mem_constructionTwists
   -- prop:chain-membership(i). The backgrounds at zero rows along the runs.
   have _ := @ParameterConstants.ChainRunSetting.eventually_isConstructionPair_background_concrete
+  -- prop:component-integral-complex(i)–(iii) and the inputs to lem:lumped-oscillation(1),(2).
+  have _ := @AdmissibleConstants.eventually_componentIntegralComplex
+  have _ := @Label.ComponentEvaluation.HasComplexBounds.hasLumpedBounds
   trivial
 
 end CoreLean.WilsonLoop

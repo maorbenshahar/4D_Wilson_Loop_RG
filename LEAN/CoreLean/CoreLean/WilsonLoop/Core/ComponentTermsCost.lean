@@ -123,6 +123,13 @@ theorem sum_body_new :
   rw [sum_comm]
   simp
 
+open Classical in
+/-- Unattached (K1)–(K3) in the body, before taking real parts in `def:component-cost`. -/
+def labelPart
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (A : Finset ι) : ℂ :=
+  let u := { v with both := v.both \ A, oldOnly := v.oldOnly \ A }
+  ∑ Y ∈ (ℓ.bodyCubes X 0).powerset, (u.common 𝒳 Y + u.old 𝒳 Y + v.new 𝒳 Y)
+
 end LeftBehindValues
 
 /-! ## Estimates on one of the three lists -/
@@ -243,11 +250,11 @@ def HasTermEstimates (t : CoreTerm C G n) (Q : OperationParams)
 
 variable {t : CoreTerm C G n} {X : Finset (C.pi n t.label.ord_le).Idx}
 
-/-- Core `lem:component-cost`, a single list of terms at real parameters. -/
-theorem HasTermEstimates.sum_le (h : HasTermEstimates t Q X I f low E B)
+/-- Core `lem:component-cost`, a single list before taking real parts. -/
+theorem HasTermEstimates.norm_sum_le (h : HasTermEstimates t Q X I f low E B)
     (ht : t.HasCountableBoundaryTerms) (hx : t.label.IsSmallOld Q X)
     (hl : 0 ≤ low) (he : 0 ≤ E) (hb : 0 ≤ B) :
-    (∑ k ∈ I, f k).re ≤
+    ‖∑ k ∈ I, f k‖ ≤
       (low + B * (2 * PolymerGrid.D7) + E * (1 + 3 * PolymerGrid.D7)) *
         t.label.componentTermVolume Q X := by
   classical
@@ -266,7 +273,7 @@ theorem HasTermEstimates.sum_le (h : HasTermEstimates t Q X I f low E B)
     · intro i hi j hj hij
       exact (hgi i hi).symm.trans ((congrArg t.label.topTermIndex hij).trans (hgi j hj))
     · exact image_subset_iff.2 hg
-  refine (Complex.re_le_norm _).trans ((norm_sum_le _ _).trans ?_)
+  refine (_root_.norm_sum_le _ _).trans ?_
   have hsum : ∑ k ∈ I, ‖f k‖ ≤ (∑ k ∈ J ∪ K ∪ T, ‖f k‖) := by
     rw [← sum_filter_of_ne (p := fun k ↦ f k ≠ 0) (by simp)]
     refine sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ ↦ norm_nonneg _)
@@ -282,6 +289,15 @@ theorem HasTermEstimates.sum_le (h : HasTermEstimates t Q X I f low E B)
     exact mul_le_mul_of_nonneg_left ((sum_topTermWeight_le _ _).trans
       (mul_le_mul_of_nonneg_right ((le_add_of_nonneg_right (by positivity)).trans
         (le_add_of_nonneg_right (by positivity))) (by positivity))) he
+
+/-- Core `lem:component-cost`, a single list of terms at real parameters. -/
+theorem HasTermEstimates.sum_le (h : HasTermEstimates t Q X I f low E B)
+    (ht : t.HasCountableBoundaryTerms) (hx : t.label.IsSmallOld Q X)
+    (hl : 0 ≤ low) (he : 0 ≤ E) (hb : 0 ≤ B) :
+    (∑ k ∈ I, f k).re ≤
+      (low + B * (2 * PolymerGrid.D7) + E * (1 + 3 * PolymerGrid.D7)) *
+        t.label.componentTermVolume Q X :=
+  (Complex.re_le_norm _).trans (h.norm_sum_le ht hx hl he hb)
 
 end Families
 
@@ -317,21 +333,31 @@ def termCoefficient (low E B : ℝ) : ℝ :=
   4 * (low + B * (2 * PolymerGrid.D7) + E * (1 + 3 * PolymerGrid.D7))
 
 /-- Sum the unexpanded readings over the whole body (Core `lem:component-cost`). -/
+theorem HasRealTermBounds.norm_labelPart_le {p : t.label.ComponentCostPoint P X 𝔫}
+    (h : HasRealTermBounds t ρ p A low E B) (ht : t.HasCountableBoundaryTerms)
+    (hρ : t.label.AreSmallOld P.toOperationParams ρ.treated) (hx : X ∈ ρ.treated)
+    (hl : 0 ≤ low) (he : 0 ≤ E) (hb : 0 ≤ B) :
+    ‖p.values.labelPart ρ.treated X A‖ ≤
+      termCoefficient low E B * t.label.componentTermVolume P.toOperationParams X := by
+  classical
+  simp only [LeftBehindValues.labelPart]
+  rw [sum_add_distrib, sum_add_distrib, hρ.sum_body_common hx, hρ.sum_body_old hx,
+    LeftBehindValues.sum_body_new]
+  refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans (add_le_add
+    (h.common.norm_sum_le ht (hρ X hx) (by positivity) (by positivity) (by positivity))
+    (h.old.norm_sum_le ht (hρ X hx) hl he hb)))
+    (h.new.norm_sum_le ht (hρ X hx) hl he hb)).trans_eq ?_)
+  unfold termCoefficient
+  ring
+
+/-- Sum the unexpanded readings over the whole body (Core `lem:component-cost`). -/
 theorem HasRealTermBounds.labelCost_le {p : t.label.ComponentCostPoint P X 𝔫}
     (h : HasRealTermBounds t ρ p A low E B) (ht : t.HasCountableBoundaryTerms)
     (hρ : t.label.AreSmallOld P.toOperationParams ρ.treated) (hx : X ∈ ρ.treated)
     (hl : 0 ≤ low) (he : 0 ≤ E) (hb : 0 ≤ B) :
     p.labelCost ρ A ≤
-      termCoefficient low E B * t.label.componentTermVolume P.toOperationParams X := by
-  classical
-  simp only [labelCost]
-  rw [sum_add_distrib, sum_add_distrib, hρ.sum_body_common hx, hρ.sum_body_old hx,
-    LeftBehindValues.sum_body_new, Complex.add_re, Complex.add_re]
-  refine (add_le_add (add_le_add (h.common.sum_le ht (hρ X hx) (by positivity)
-    (by positivity) (by positivity)) (h.old.sum_le ht (hρ X hx) hl he hb))
-    (h.new.sum_le ht (hρ X hx) hl he hb)).trans_eq ?_
-  unfold termCoefficient
-  ring
+      termCoefficient low E B * t.label.componentTermVolume P.toOperationParams X :=
+  (Complex.re_le_norm _).trans (h.norm_labelPart_le ht hρ hx hl he hb)
 
 /-- Core `lem:component-cost`, "The terms of the label", with constants fixed before
 the coupling threshold. `E` bounds both regular families, the coupling and the remainder

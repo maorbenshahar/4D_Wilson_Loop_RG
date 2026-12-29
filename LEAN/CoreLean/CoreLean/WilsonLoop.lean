@@ -685,6 +685,13 @@ public import CoreLean.WilsonLoop.Core.ComponentInputsTerms
 public import CoreLean.WilsonLoop.Core.ComponentIntegral
 public import CoreLean.WilsonLoop.Core.ComponentIntegralBound
 public import CoreLean.WilsonLoop.Core.ComponentIntegralChangeOfVariables
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplex
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexAttached
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexBounds
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexRemainder
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexStage
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexUniform
+public import CoreLean.WilsonLoop.Core.ComponentIntegralComplexWeight
 public import CoreLean.WilsonLoop.Core.ComponentIntegralConstruction
 public import CoreLean.WilsonLoop.Core.ComponentIntegralNumbers
 public import CoreLean.WilsonLoop.Core.ComponentIntegralReal
