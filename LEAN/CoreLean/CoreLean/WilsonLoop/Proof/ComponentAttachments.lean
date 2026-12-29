@@ -833,6 +833,12 @@ theorem componentAttachments : True := by
   -- The outer rows in the recursion of lem:chain-far.
   have _ := @DomainSeq.exists_outerAverageChart
   have _ := @DomainSeq.HasOuterAverageChart.norm_bondRows_sub_le
+  -- The recursion of lem:chain-far and the pointwise input from a moved minimiser.
+  have _ := @ChainFar.three_links
+  have _ := @ChainFar.holderNorm_sub_le_of_decay
+  have _ := @DomainSeq.exists_linkError_le
+  have _ := @ChainFar.isStep_zero
+  have _ := @ChainFar.Source.ofSeq
   -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
   -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
   have _ := @DomainSeq.argumentConfig_gauge_right

@@ -167,7 +167,8 @@ private theorem InBlockDisc.cells {A : Form1 N S.size} (h : D.InBlockDisc G Y r 
     (h (μ, x) (mem_bondsIn.2 ⟨hY.subset hx, hY.subset hz⟩)).2
 
 omit [NeZero N] in
-private theorem InBlockDisc.block {A : Form1 N S.size} (h : D.InBlockDisc G Y r A)
+/-- Restriction to one determining block, at its own spacing. -/
+theorem InBlockDisc.block {A : Form1 N S.size} (h : D.InBlockDisc G Y r A)
     {p : BPt D.toSeqDom} (hp : D.blockSites p ⊆ Y) :
     ∀ c ∈ bondsIn (D.blockSites p),
       A c.1 c.2 ∈ G.lieC ∧ S.spacing p.val.1 * ‖A c.1 c.2‖ ≤ r := by
