@@ -665,6 +665,13 @@ theorem chainAttachments : True := by
   have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move
   have _ := @stageFrame_relative_gauge
   have _ := @unitNorm_stageFrame_relative_le
+  -- Core lem:stage-frame (d). Three kinds of cells and the continued base family.
+  have _ := @LocalisedSetting.isStageLinkData_of_cells
+  have _ := @LocalisedSetting.StageLinkInputs.isChainLinkFamily
+  have _ := @LocalisedSetting.stageLinkRadius_pos
+  have _ := @LocalisedSetting.AreLinkMaps.exists_stageFrameState
+  have _ := @LocalisedSetting.IsStageFrameState.holder_le
+  have _ := @LocalisedSetting.IsStageFrameState.continuation
   trivial
 
 end CoreLean.WilsonLoop
