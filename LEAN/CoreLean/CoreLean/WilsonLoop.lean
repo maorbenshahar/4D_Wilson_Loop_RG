@@ -662,6 +662,8 @@ public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComponentAttachedBoundary
+public import CoreLean.WilsonLoop.Core.ComponentAttachedReach
+public import CoreLean.WilsonLoop.Core.ComponentAttachedUpper
 public import CoreLean.WilsonLoop.Core.ComponentBody
 public import CoreLean.WilsonLoop.Core.ComponentBoxCost
 public import CoreLean.WilsonLoop.Core.ComponentCost
