@@ -602,6 +602,8 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the outer datum and the two gauge conventions.
   have _ := @Label.AreSmallOld.third_boundary_average
   have _ := @Label.AreSmallOld.third_boundary_flow_iff
+  -- Core prop:third-configuration, the gauge bound at all refinement centres.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_error
   trivial
 
 end CoreLean.WilsonLoop
