@@ -1321,6 +1321,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
   have _ := @Label.AreSmallOld.exists_ready_last_budget
   have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
+  -- Core prop:membership-moves, the pair over a base for the chain, with V₀[𝐔] in all components.
+  have _ := @Label.AreSmallOld.IsChainBase.exists_isMovePair.{0}
+  have _ := @Label.AreSmallOld.boxField_pairArguments
   trivial
 
 end CoreLean.WilsonLoop
