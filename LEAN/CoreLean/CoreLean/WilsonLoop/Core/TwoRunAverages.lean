@@ -10,8 +10,8 @@ The Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`, `def:two-l
 `lem:two-run-averages`) compares run A, with the lattices `T^{(0)}, …, T^{(k)}`, with run B, which
 has one more lattice `T^{(-1)}` below them. In the units of upstream's concrete layer the lattices
 of run A are `Site (nn h m k j)`, `L = 2h + 1`, and those of run B are `Site (nn h m (k + 1) j)`;
-the lattice of the index `j + 1` of run B is the lattice of the index `j` of run A (`nn_succ_succ`). For
-a configuration `U` of `T^{(-1)}` this file defines the one-step operators from `T^{(-1)}` to
+the lattice of the index `j + 1` of run B is the lattice of the index `j` of run A (`nn_succ_succ`).
+For a configuration `U` of `T^{(-1)}` this file defines the one-step operators from `T^{(-1)}` to
 `T^{(0)}` and proves the lemma:
 
 * (i) `Q^B_{n+1}(U) = Q^A_n(Ũ) Q₁` and `Q'^B_{n+1}(U) = Q'^A_n(Ũ) Q'₁`, with `Ũ = M(U)`

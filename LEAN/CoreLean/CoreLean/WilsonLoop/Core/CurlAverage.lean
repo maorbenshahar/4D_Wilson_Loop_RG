@@ -94,8 +94,8 @@ theorem mem_boxR_iff (hn : 4 * h + 4 ≤ n) {z : Site n} :
     exact hv
   · exact fun hz ↦ ⟨_, hz, (StraightExtension.ofs_rep y h z).symm⟩
 
-/-- **The axial gauge on the box of a plaquette** (Core, `lem:axial-box`): if the plaquettes of `U` in
-the box are at most `ω`, then `U^u`, `u(z) = U(τ_z)`, agrees on the bonds of the box with a
+/-- **The axial gauge on the box of a plaquette** (Core, `lem:axial-box`): if the plaquettes of `U`
+in the box are at most `ω`, then `U^u`, `u(z) = U(τ_z)`, agrees on the bonds of the box with a
 configuration within `(8h + 2) √N ω` of `1`. -/
 theorem exists_axialGauge (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField) {ω : ℝ}
     (hω : 0 ≤ ω) (hP : PlaqBoundHS U (boxR y (loD h) (hiD h μ ν)) ω) :
@@ -140,6 +140,40 @@ theorem regB_ofs_subset_boxR (hμν : μ ≠ ν) {c : Fin 4 → ℤ} (hc : IsCor
   rintro _ ⟨v, hv, rfl⟩
   exact ⟨c + v, corner_inD rfl hμν hc hv, LatticePaths.ofs_ofs _ _ _⟩
 
+variable {κ : Fin 4} {R : Set (Site n)} {U W : Config N n}
+  {u : Site n → Matrix.GeneralLinearGroup (Fin N) ℂ}
+
+/-- **The average in a gauge**: if `U^u = W` on the bonds of a set which contains the two blocks of
+the bond `(y, κ)`, then `M(W)(c) = u(c_-) M(U)(c) u(c_+)⁻¹`. -/
+theorem avgM_eq_of_gauge (hn : 4 * h + 2 ≤ n)
+    (hW : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → U.gauge u ρ z = W ρ z) (h₀ : RegB y h ⊆ R)
+    (h₁ : RegB (cPlus y κ h) h ⊆ R) :
+    avgM W y κ h = u y * avgM U y κ h * (u (cPlus y κ h))⁻¹ := by
+  rw [← avgM_gauge]
+  exact avgM_local hn fun ρ x hx hx' ↦
+    (hW ρ x (mem_of_inBox h₀ h₁ hx) (mem_of_inBox h₀ h₁ hx')).symm
+
+/-- **The linear part of the average in a gauge**: if moreover the plaquettes of the gauge field `U`
+in the set are at most `ω` with `2^{12} √N L² ω ≤ 1`, and `B = Ad_u A` on its bonds, then
+`Q(W)B = Ad_{u(c_-)} Q(U)A` at the bond `(y, κ)`. -/
+theorem Qlin_eq_of_gauge (hn : 4 * h + 2 ≤ n) (hU : U.IsGaugeField)
+    (hu : ∀ z, (u z : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ) {ω : ℝ}
+    (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1) (hP : PlaqBoundHS U R ω)
+    (hW : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → U.gauge u ρ z = W ρ z) (h₀ : RegB y h ⊆ R)
+    (h₁ : RegB (cPlus y κ h) h ⊆ R) {A B : Form1 N n}
+    (hB : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → B ρ z = Ad (u z) (A ρ z)) :
+    Qlin W y κ h B = Ad (u y) (Qlin U y κ h A) := by
+  have hu₁ (z) (X : Mat) : ‖Ad (u z) X‖ ≤ 2 * ‖X‖ := by
+    rw [SupportCont.opNorm_Ad_unitary (hu z)]
+    linarith [norm_nonneg X]
+  rw [← Qlin_gauge u (goodAt_of_plaqBoundHS hU (hP.mono h₀ le_rfl) hω)
+    (goodAt_of_plaqBoundHS hU (hP.mono h₁ le_rfl) hω)
+    (loopsGood_of_plaqBoundHS hU (hP.mono (Set.union_subset h₀ h₁) le_rfl) (by nlinarith))
+    (hu₁ _) (hu₁ _)]
+  exact Qlin_congr hn
+    (fun ρ x hx ↦ (hW ρ x (mem_of_inBox h₀ h₁ hx.1) (mem_of_inBox h₀ h₁ hx.2)).symm)
+    fun ρ x hx ↦ hB ρ x (mem_of_inBox h₀ h₁ hx.1) (mem_of_inBox h₀ h₁ hx.2)
+
 end Box
 
 /-! ### The average of a `2`-form -/
@@ -148,10 +182,10 @@ namespace MultiscaleAverages
 
 variable {h m k j : ℕ}
 
-/-- **The average of a `2`-form** (Supplement, `eq:two-form-average`): `(Q^{(2)}(V)F)(p')` is the mean
-over the `L^6` pairs of a point `x` of the block and a plaquette `p` of the translate `□_x` of `p'`
-of the values `Ad_{V(γ_p)} F(p)`, with `γ_p` the axial path from the centre of the block to the first
-corner of `p` (see the implementation notes for the choice of the path). -/
+/-- **The average of a `2`-form** (Supplement, `eq:two-form-average`): `(Q^{(2)}(V)F)(p')` is the
+mean over the `L^6` pairs of a point `x` of the block and a plaquette `p` of the translate `□_x` of
+`p'` of the values `Ad_{V(γ_p)} F(p)`, with `γ_p` the axial path from the centre of the block to the
+first corner of `p` (see the implementation notes for the choice of the path). -/
 def Q2step (h m k j : ℕ) (V : Config N (nn h m k j)) (F : Form2 N (nn h m k j)) :
     Form2 N (nn h m k (j + 1)) := fun μ ν y ↦
   (((2 * h + 1 : ℕ) : ℂ) ^ 2)⁻¹ •
@@ -186,8 +220,8 @@ theorem D1_one_eq_Ad {n : ℕ} [NeZero n] {V W : Config N n} {A B : Form1 N n}
   simp only [D1, Dfw, _root_.inv_one, one_smul, Ad_sub, hWμ, hWν, hBμ, hBν, hBμ', hBν', ← Ad_mul,
     inv_mul_cancel_right]
 
-/-- **The curl of the average at the trivial configuration** (Supplement, the first step of the proof
-of `lem:curl-average`; the theorem of Stokes, upstream's `RetainedUnit.circ_tstep`). -/
+/-- **The curl of the average at the trivial configuration** (Supplement, the first step of the
+proof of `lem:curl-average`; the theorem of Stokes, upstream's `RetainedUnit.circ_tstep`). -/
 theorem D1_one_Qstep_one (hj : j < k) (A : Form1 N (nn h m k j)) (μ ν : Fin 4)
     (y : Site (nn h m k (j + 1))) :
     D1 1 1 (Qstep h m k j 1 A) μ ν y = ((2 * h + 1 : ℕ) : ℂ)⁻¹ • (Fintype.card (Pts h) : ℂ)⁻¹ •
@@ -223,6 +257,30 @@ theorem norm_D1_one_sub_le {n : ℕ} [NeZero n] {W : Config N n} {B : Form1 N n}
       (mul_le_mul_of_nonneg_left hB' (by positivity)))).trans_eq ?_
   ring
 
+/-- A matrix near `1` is `e^{iX}` with a small `X`. -/
+theorem eq_expU_Apos_and_norm_le {n : ℕ} [NeZero n] {W : Config N n} {ρ : Fin 4} {z : Site n}
+    {a : ℝ} (hW : ‖(W ρ z : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a) (ha : a ≤ 1 / 2) :
+    W ρ z = expU (Complex.I • Apos W ρ z) ∧ ‖Apos W ρ z‖ ≤ 2 * a := by
+  refine ⟨Units.ext (by rw [expU_val, I_smul_Apos, exp_LogM (hW.trans_lt (by linarith))]), ?_⟩
+  rw [Apos, norm_smul, one_div, norm_inv, Complex.norm_I, _root_.inv_one, one_mul]
+  exact (norm_LogM_le (hW.trans ha)).trans (by linarith)
+
+/-- **`Q(W) - Q(1)` for a configuration near `1`**: at most `C a sup ‖B‖` if `W` is within `a` of
+`1` on every bond (Core, `prop:relative-average`(vii)). -/
+theorem exists_norm_Qstep_sub_Qstep_one_le (N h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, 4 * h + 4 ≤ nn h m k j →
+      ∀ {W : Config N (nn h m k j)} {B : Form1 N (nn h m k j)} {a M : ℝ}, a ≤ c → 0 ≤ M →
+      (∀ ρ z, ‖(W ρ z : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a) → (∀ ρ z, ‖B ρ z‖ ≤ M) →
+      ∀ κ y, ‖Qstep h m k j W B κ y - Qstep h m k j 1 B κ y‖ ≤ C * a * M := by
+  obtain ⟨c, C, hc, hC, hQ⟩ := exists_norm_Qlin_sub_Qlin_one_le N h
+  refine ⟨min (c / 2) (1 / 2), 2 * C, by positivity, by positivity, ?_⟩
+  intro m k j hn W B a M hac hM hW hB κ y
+  have ha : 0 ≤ a := (norm_nonneg _).trans (hW 0 0)
+  have h₁ : 2 * a ≤ c := by linarith [hac.trans (min_le_left _ _)]
+  exact (hQ hn W (fun ρ x ↦ Apos W ρ x) B (up h m k j y) κ (δ := 2 * a) (by positivity) h₁ hM
+    (fun ρ x _ ↦ eq_expU_Apos_and_norm_le (hW ρ x) (hac.trans (min_le_right _ _)))
+    fun ρ x _ ↦ hB ρ x).trans_eq (by ring)
+
 /-- **The curl of the average near the trivial configuration**: for `W` within `a` of `1` on every
 bond, `D_{M(W)}Q(W)B - D_1 Q(1)B` is at most `C a sup ‖B‖`. -/
 theorem exists_norm_D1_Qstep_sub_le (N h : ℕ) :
@@ -232,42 +290,36 @@ theorem exists_norm_D1_Qstep_sub_le (N h : ℕ) :
       (∀ ρ z, ‖(W ρ z : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a) → (∀ ρ z, ‖B ρ z‖ ≤ M) →
       W' μ y = avgM W (up h m k j y) μ h → W' ν y = avgM W (up h m k j y) ν h →
       ‖D1 1 W' (Qstep h m k j W B) μ ν y - D1 1 1 (Qstep h m k j 1 B) μ ν y‖ ≤ C * a * M := by
-  obtain ⟨c, C, hc, hC, hQ⟩ := exists_norm_Qlin_sub_Qlin_one_le N h
+  obtain ⟨c, C, hc, hC, hQ⟩ := exists_norm_Qstep_sub_Qstep_one_le N h
   have hL := Lr_pos h
-  refine ⟨min (c / 2) (1 / (1024 * Lr h)), 8 * C + 320 * Lr h * (1 + C * c),
+  refine ⟨min c (1 / (1024 * Lr h)), 4 * C + 320 * Lr h * (1 + C * c),
     lt_min (by positivity) (by positivity), by positivity, ?_⟩
   intro m k j hn W W' B μ ν y a M ha hac hM hW hB hμ hν
-  have hac₁ : 2 * a ≤ c := by linarith [hac.trans (min_le_left _ _)]
+  have hac₁ : a ≤ c := hac.trans (min_le_left _ _)
   have hac₂ : 1024 * Lr h * a ≤ 1 := by
     have := hac.trans (min_le_right _ _)
     rwa [le_div_iff₀ (by positivity), mul_comm] at this
   have hL1 : (1 : ℝ) ≤ Lr h := by exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
   have ha₂ : a ≤ 1 / 1024 := by nlinarith
   -- the averages of `B`
-  have hq (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
-      ‖Qstep h m k j W B κ z - Qstep h m k j 1 B κ z‖ ≤ 2 * C * a * M := by
-    refine (hQ hn W (fun ρ x ↦ Apos W ρ x) B (up h m k j z) κ (δ := 2 * a) (by positivity) hac₁ hM
-      (fun ρ x _ ↦ ⟨?_, ?_⟩) fun ρ x _ ↦ hB ρ x).trans_eq (by ring)
-    · exact Units.ext (by rw [expU_val, I_smul_Apos, exp_LogM ((hW ρ x).trans_lt (by linarith))])
-    · rw [Apos, norm_smul, one_div, norm_inv, Complex.norm_I, _root_.inv_one, one_mul]
-      exact (norm_LogM_le ((hW ρ x).trans (by linarith))).trans (by linarith [hW ρ x])
+  have hq := hQ hn hac₁ hM hW hB
   have hq₁ (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
       ‖Qstep h m k j W B κ z‖ ≤ (1 + C * c) * M := by
     calc _ ≤ ‖Qstep h m k j 1 B κ z‖ + ‖Qstep h m k j W B κ z - Qstep h m k j 1 B κ z‖ :=
           norm_le_norm_add_norm_sub' _ _
       _ ≤ M + C * c * M := by
           refine add_le_add (norm_Qstep_one_apply_le hB κ z) ((hq κ z).trans ?_)
-          rw [mul_comm 2 C, mul_assoc C]
           gcongr
       _ = _ := by ring
   -- the averages of `W`
-  have hM' (κ : Fin 4) : ‖(avgM W (up h m k j y) κ h : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 40 * (Lr h * a) :=
+  have hM' (κ : Fin 4) :
+      ‖(avgM W (up h m k j y) κ h : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 40 * (Lr h * a) :=
     (norm_avgM_sub_one_le _ κ hW hac₂).2
   have h₁ : ‖D1 1 W' (Qstep h m k j W B) μ ν y - D1 1 1 (Qstep h m k j W B) μ ν y‖ ≤
       8 * (40 * (Lr h * a)) * ((1 + C * c) * M) :=
     norm_D1_one_sub_le (by positivity) (by linarith) (hμ ▸ hM' μ) (hν ▸ hM' ν) (hq₁ _ _) (hq₁ _ _)
   have h₂ : ‖D1 1 1 (Qstep h m k j W B) μ ν y - D1 1 1 (Qstep h m k j 1 B) μ ν y‖ ≤
-      4 * (2 * C * a * M) := by
+      4 * (C * a * M) := by
     have e : D1 1 1 (Qstep h m k j W B) μ ν y - D1 1 1 (Qstep h m k j 1 B) μ ν y =
         (Qstep h m k j W B μ y - Qstep h m k j 1 B μ y) +
           (Qstep h m k j W B ν (y + unit _ μ) - Qstep h m k j 1 B ν (y + unit _ μ)) -
@@ -311,34 +363,20 @@ theorem exists_curl_eq_axialGauge (hj : j < k) (hn : 4 * h + 4 ≤ nn h m k j)
   set R := boxR (up h m k j y) (loD h) (hiD h μ ν)
   set u := uG V (up h m k j y) h
   have hu (z) : (u z : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := hol_unitary' V hV _
-  have hu₁ (z) (X : Mat) : ‖Ad (u z) X‖ ≤ 2 * ‖X‖ := by
-    rw [SupportCont.opNorm_Ad_unitary (hu z)]
-    linarith [norm_nonneg X]
   let B : Form1 N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then Ad (u z) (A ρ z) else 0
   have hB {ρ z} (hz : z ∈ R) (hz' : z + unit _ ρ ∈ R) : B ρ z = Ad (u z) (A ρ z) :=
     ite_eq_left ⟨hz, hz'⟩
   -- the bonds of `T^{(j+1)}` whose two blocks lie in the box
   have hplus (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
       cPlus (up h m k j z) κ h = up h m k j (z + unit _ κ) := SFCov.ofs_up_single h m k j hj z κ
-  have hsmall : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * ω) < 1 := by nlinarith
   have hQ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
-      Qstep h m k j W B κ z = Ad (u (up h m k j z)) (Qstep h m k j V A κ z) := by
-    rw [← hplus] at h₁
-    rw [Qstep_apply, Qstep_apply, ← Qlin_gauge u
-      (goodAt_of_plaqBoundHS hV (hP.mono h₀ le_rfl) hωc)
-      (goodAt_of_plaqBoundHS hV (hP.mono h₁ le_rfl) hωc)
-      (loopsGood_of_plaqBoundHS hV (hP.mono (Set.union_subset h₀ h₁) le_rfl) hsmall) (hu₁ _)
-      (hu₁ _)]
-    exact Qlin_congr (by omega)
-      (fun ρ x hx ↦ (hW ρ x (mem_of_inBox h₀ h₁ hx.1) (mem_of_inBox h₀ h₁ hx.2)).symm)
-      fun ρ x hx ↦ hB (mem_of_inBox h₀ h₁ hx.1) (mem_of_inBox h₀ h₁ hx.2)
+      Qstep h m k j W B κ z = Ad (u (up h m k j z)) (Qstep h m k j V A κ z) :=
+    Qlin_eq_of_gauge (by omega) hV hu hωc hP hW h₀ (hplus κ z ▸ h₁) fun _ _ ↦ hB
   have hM₁ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
       avgM W (up h m k j z) κ h = u (up h m k j z) * avgM V (up h m k j z) κ h *
         (u (up h m k j (z + unit _ κ)))⁻¹ := by
     rw [← hplus] at h₁ ⊢
-    rw [← avgM_gauge]
-    exact avgM_local (by omega) fun ρ x hx hx' ↦
-      (hW ρ x (mem_of_inBox h₀ h₁ hx) (mem_of_inBox h₀ h₁ hx')).symm
+    exact avgM_eq_of_gauge (by omega) hW h₀ h₁
   -- the corners of `p'`
   have hR₀ : RegB (up h m k j y) h ⊆ R := by
     have := regB_ofs_subset_boxR (h := h) (y := up h m k j y) hμν (c := 0) (by simp [IsCorner])
@@ -372,12 +410,12 @@ theorem exists_curl_eq_axialGauge (hj : j < k) (hn : 4 * h + 4 ≤ nn h m k j)
     exact (D1_one_eq_Ad u (hW _ _ h₁ h₂).symm (hW _ _ h₁ h₃).symm (hB h₁ h₂) (hB h₁ h₃)
       (hB h₃ (by rwa [add_right_comm])) (hB h₂ h₄)).symm
 
-/-- **The curl of an average** (Supplement, `lem:curl-average`, `eq:curl-average`). There are numbers
-`c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let `V` be a
-gauge field of `T^{(j)}`, of the spacing `a`, whose plaquettes in the box of the plaquette
+/-- **The curl of an average** (Supplement, `lem:curl-average`, `eq:curl-average`). There are
+numbers `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
+`V` be a gauge field of `T^{(j)}`, of the spacing `a`, whose plaquettes in the box of the plaquette
 `p' = p_{μν}(y)` of `T^{(j+1)}` are at most `ω ≤ c`, and let `V'` be equal to the average `M(V)` on
-the two bonds of `p'` at `y`. If `‖A‖ ≤ M` on the bonds of the box, then
-`‖(D_{V'}Q(V)A)(p') - (Q^{(2)}(V)D_V A)(p')‖ ≤ C ω |a|⁻¹ M`. -/
+the two bonds of `p'` at `y`. If `‖A‖ ≤ M` on the bonds of the box, then `‖(D_{V'}Q(V)A)(p') -
+(Q^{(2)}(V)D_V A)(p')‖ ≤ C ω |a|⁻¹ M`. -/
 theorem exists_norm_D1_Qstep_sub_Q2step_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ {V : Config N (nn h m k j)}, V.IsGaugeField → ∀ {V' : Config N (nn h m k (j + 1))}
@@ -394,7 +432,8 @@ theorem exists_norm_D1_Qstep_sub_Q2step_le (N h : ℕ) :
   have hL₁ : (1 : ℝ) ≤ (2 * h + 1 : ℕ) := by exact_mod_cast Nat.succ_pos (2 * h)
   set K : ℝ := (8 * h + 2 : ℕ) * Real.sqrt N with hK
   have hK₀ : 0 ≤ K := by positivity
-  refine ⟨min (min (c / (K + 1)) (1 / (2 * (K + 1)))) (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)),
+  refine ⟨min (min (c / (K + 1)) (1 / (2 * (K + 1))))
+      (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)),
     (C + 8 * (2 * h + 1 : ℕ)) * K, by positivity, by positivity, ?_⟩
   intro m k j hj hn V hV V' A μ ν y a ω M hμν hω hωc hM hP hμ hν hA
   have hω₁ : K * ω ≤ c := by

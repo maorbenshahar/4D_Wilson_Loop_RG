@@ -443,8 +443,9 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
 
 /-- **The square of a one-step average** (Supplement, `lem:average-square`). There are numbers
 `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
-`b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the bonds within the distance `2L` of
-`b`. If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the direction `μ` within this distance, and
+`b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the bonds within the
+distance `2L` of `b`. If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the direction `μ` within this
+distance, and
 `‖Y(b')‖ ≤ M` for all the bonds `b'` within it, then
 `‖((Q(V)ᵀQ(V) - 1)Y)(b)‖ ≤ K + C δ M`. In the Supplement `j` is the finest scale of run B, `A` is
 `a_{-1}` times its form, and `δ = α a_{-1}/a_j`. -/
