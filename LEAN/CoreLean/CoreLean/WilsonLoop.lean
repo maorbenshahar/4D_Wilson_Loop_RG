@@ -4546,6 +4546,7 @@ public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain
 public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
+public import CoreLean.WilsonLoop.Proof.FirstLayerAction
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
@@ -4622,8 +4623,10 @@ public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellBox
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
+public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RootedSums
