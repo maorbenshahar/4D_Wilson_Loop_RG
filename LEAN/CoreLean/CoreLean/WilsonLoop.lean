@@ -1770,6 +1770,10 @@ public import CoreLean.WilsonLoop.Core.MembershipChainCubes
 public import CoreLean.WilsonLoop.Core.MembershipChainExterior
 public import CoreLean.WilsonLoop.Core.MembershipChainFactors
 public import CoreLean.WilsonLoop.Core.MembershipChainRegions
+public import CoreLean.WilsonLoop.Core.MembershipFree
+public import CoreLean.WilsonLoop.Core.MembershipFreeEstimates
+public import CoreLean.WilsonLoop.Core.MembershipFreePairs
+public import CoreLean.WilsonLoop.Core.MembershipFreeStep
 public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
