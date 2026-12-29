@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.IntBox
+public import CoreLean.WilsonLoop.GaugeGroup
+public import CoreLean.WilsonLoop.GaugeGroup.ExpAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 public import CoreLean.WilsonLoop.GaugeGroup.ReductionPhase
 public import CoreLean.WilsonLoop.Lattice.AxialGauge
@@ -21,11 +23,15 @@ and `α_t` stays bounded and slowly varying along the path.
 * `CoreLean.WilsonLoop.LatticeBox.reductionGauge`: the gauge transformations `u_t`.
 * `CoreLean.WilsonLoop.LatticeBox.reducedField`: the fields `α_t`.
 * `CoreLean.WilsonLoop.LatticeBox.IsSlowlyVarying`: the hypotheses `eq:reduction-hypotheses`.
+* `CoreLean.WilsonLoop.plainDiffBound`, `CoreLean.WilsonLoop.reductionErrorBound`,
+  `CoreLean.WilsonLoop.reducedDiffBound`: the bounds `a''`, `r_Φ` and that of
+  `eq:reduced-difference`.
+* `CoreLean.WilsonLoop.IsReductionSmall`: the conditions `4aD, a, z ≤ ρ₀/2`.
 
 ## Main statements
 
-For `h : B.IsSlowlyVarying G U α ζ x₀ a a' z z'` and `hG : ReductionConstants G ρ₀ c`, which are
-together **`lem:gauge-reduction`**:
+For `h : B.IsSlowlyVarying G U α ζ x₀ a a' z z'`, `hc : ReductionConstants G ρ₀ c`
+and `hs : IsReductionSmall ρ₀ a z D`, which are together **`lem:gauge-reduction`**:
 
 * `LatticeBox.reductionGauge_base`, `IsSlowlyVarying.norm_reductionField_le`: `u_t(x₀) = 1` and
   `‖ω‖ ≤ 4aD`.
@@ -68,7 +74,56 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.LatticeBox
+namespace CoreLean.WilsonLoop
+
+/-! ### The bounds of the lemma -/
+
+/-- **The bound `a'' = a' + c_G z a`** of the plain differences of `α` ([WL] `lem:gauge-reduction`),
+from the bound `a'` of its covariant differences. -/
+def plainDiffBound (c a a' z : ℝ) : ℝ := a' + c * z * a
+
+/-- **The bound `r_Φ = c_G [2a(4aD + 2a + z) + 4aDz]`** of the remainder of second order ([WL]
+`lem:gauge-reduction`). -/
+def reductionErrorBound (c a z D : ℝ) : ℝ :=
+  c * (2 * a * (4 * a * D + 2 * a + z) + 4 * a * D * z)
+
+/-- **The bound of [WL] `eq:reduced-difference`**,
+`a'' + c_G z (2a + r_Φ) + c_G [(2a + z)a + (4aD + 2a + z)a'' + (4aD + 2a)z']`. -/
+def reducedDiffBound (c a a' z z' D : ℝ) : ℝ :=
+  plainDiffBound c a a' z + c * z * (2 * a + reductionErrorBound c a z D) +
+    c * ((2 * a + z) * a + (4 * a * D + 2 * a + z) * plainDiffBound c a a' z +
+      (4 * a * D + 2 * a) * z')
+
+/-- `a'' ≥ 0`. -/
+theorem plainDiffBound_nonneg {c a a' z : ℝ} (hc : 0 ≤ c) (ha : 0 ≤ a) (ha' : 0 ≤ a')
+    (hz : 0 ≤ z) : 0 ≤ plainDiffBound c a a' z := by
+  unfold plainDiffBound
+  positivity
+
+/-- `r_Φ ≥ 0`. -/
+theorem reductionErrorBound_nonneg {c a z D : ℝ} (hc : 0 ≤ c) (ha : 0 ≤ a) (hz : 0 ≤ z)
+    (hD : 0 ≤ D) : 0 ≤ reductionErrorBound c a z D := by
+  unfold reductionErrorBound
+  positivity
+
+/-- The bound of `eq:reduced-difference` is nonnegative. -/
+theorem reducedDiffBound_nonneg {c a a' z z' D : ℝ} (hc : 0 ≤ c) (ha : 0 ≤ a)
+    (ha'' : 0 ≤ plainDiffBound c a a' z) (hz : 0 ≤ z) (hz' : 0 ≤ z') (hD : 0 ≤ D) :
+    0 ≤ reducedDiffBound c a a' z z' D := by
+  have := reductionErrorBound_nonneg hc ha hz hD
+  unfold reducedDiffBound
+  positivity
+
+/-- **The smallness conditions `4aD, a, z ≤ ρ₀/2`** of [WL] `lem:gauge-reduction`. -/
+structure IsReductionSmall (ρ a z D : ℝ) : Prop where
+  /-- `4aD ≤ ρ₀/2`, the bound of `ω`. -/
+  field_le : 4 * a * D ≤ ρ / 2
+  /-- `a ≤ ρ₀/2`. -/
+  a_le : a ≤ ρ / 2
+  /-- `z ≤ ρ₀/2`. -/
+  z_le : z ≤ ρ / 2
+
+namespace LatticeBox
 
 variable {N n : ℕ} {B : LatticeBox n}
 
@@ -103,17 +158,10 @@ theorem offset_add_unit {x : Site n} {ν : Fin 4} (h : B.IsBond ⟨x, ν, true�
   obtain ⟨hx, h'⟩ := isBond_pos_iff.1 h
   rw [← offset_ofs h', ofs_add_single, ofs_offset hx, one_smul]
 
-/-- `x + e_ν` is a site of the box if `⟨x, x + e_ν⟩` is a bond of it. -/
-theorem add_unit_mem_sites {x : Site n} {ν : Fin 4} (h : B.IsBond ⟨x, ν, true⟩) :
-    x + unit n ν ∈ B.sites := by
-  have := B.neZero
-  obtain ⟨hx, h'⟩ := isBond_pos_iff.1 h
-  exact ⟨_, h', by rw [ofs_add_single, ofs_offset hx, one_smul]⟩
-
 /-- Two bonds of the box at `x` with different directions span a square of the box. -/
 theorem isBond_add_unit {x : Site n} {μ ν : Fin 4} (hμν : μ ≠ ν) (hμ : B.IsBond ⟨x, μ, true⟩)
     (hν : B.IsBond ⟨x, ν, true⟩) : B.IsBond ⟨x + unit n ν, μ, true⟩ := by
-  refine isBond_pos_iff.2 ⟨add_unit_mem_sites hν, fun σ ↦ ?_⟩
+  refine isBond_pos_iff.2 ⟨by simpa [Bond.plus] using hν.plus_mem, fun σ ↦ ?_⟩
   have h1 := (isBond_pos_iff.1 hμ).2 σ
   have h2 := (isBond_pos_iff.1 hν).2 σ
   rw [offset_add_unit hν]
@@ -221,11 +269,8 @@ theorem reductionGauge_zero (x : Site n) : B.reductionGauge α x₀ 0 x = 1 := b
 
 /-- The path `t ↦ u_t(x)` is continuous. -/
 theorem continuous_reductionGauge (x : Site n) :
-    Continuous fun t : ℝ ↦ (B.reductionGauge α x₀ t x : Mat) := by
-  simp only [reductionGauge, expU_val]
-  have hexp : Continuous (exp : Mat → Mat) :=
-    continuous_iff_continuousAt.2 fun A ↦ (NormedSpace.exp_analytic (𝕂 := ℂ) A).continuousAt
-  exact hexp.comp (by fun_prop)
+    Continuous fun t : ℝ ↦ (B.reductionGauge α x₀ t x : Mat) :=
+  Units.continuous_val.comp (continuous_expU.comp (by fun_prop))
 
 /-- `ω(x + e_ν) = ω(x) + α(⟨x₀, x₀ + e_ν⟩)` along the bonds of the box. -/
 theorem reductionField_add_unit {x : Site n} {ν : Fin 4} (h : B.IsBond ⟨x, ν, true⟩) :
@@ -269,9 +314,11 @@ structure IsSlowlyVarying (U : Config N n) (α ζ : Form1 N n) (x₀ : Site n) (
 
 namespace IsSlowlyVarying
 
+/-- `a ≥ 0`. -/
 theorem nonneg_a (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') : 0 ≤ a :=
   (norm_nonneg _).trans (h.norm_alpha_le 0 x₀ (h.isBond_base 0))
 
+/-- `z ≥ 0`. -/
 theorem nonneg_z (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') : 0 ≤ z :=
   (norm_nonneg _).trans (h.norm_zeta_le 0 x₀ (h.isBond_base 0))
 
@@ -301,8 +348,8 @@ theorem reductionField_mem (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hG 
 /-- `u_t` has values in `G^c`. -/
 theorem reductionGauge_mem_complexified (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
     (hG : G.LieInput) (t : ℝ) (x : Site n) : B.reductionGauge α x₀ t x ∈ G.complexified :=
-  Subgroup.subset_closure
-    ⟨_, (G.lieCSubmodule hG).smul_of_tower_mem t (h.reductionField_mem hG x), rfl⟩
+  GaugeGroup.expU_I_smul_mem_complexified
+    ((G.lieCSubmodule hG).smul_of_tower_mem t (h.reductionField_mem hG x))
 
 /-- The bounds of the four arguments of `Φ`. -/
 private theorem norm_arg_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') {t : ℝ}
@@ -315,23 +362,23 @@ private theorem norm_arg_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') {t 
     key.trans (h.norm_alpha_le μ x₀ (h.isBond_base μ))⟩
 
 private theorem norm_args_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
-    (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2) (hz : z ≤ ρ / 2) {t : ℝ}
+    (hs : IsReductionSmall ρ a z B.side) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n} (hb : B.IsBond ⟨x, μ, true⟩) :
     ‖(t • B.reductionField α x₀ x, α μ x, ζ μ x, t • α μ x₀)‖ ≤ ρ / 2 := by
   obtain ⟨h1, h2⟩ := h.norm_arg_le ht (isBond_pos_iff.1 hb).1 μ
-  exact max_le (h1.trans haD) (max_le ((h.norm_alpha_le μ x hb).trans ha)
-    (max_le ((h.norm_zeta_le μ x hb).trans hz) (h2.trans ha)))
+  exact max_le (h1.trans hs.field_le) (max_le ((h.norm_alpha_le μ x hb).trans hs.a_le)
+    (max_le ((h.norm_zeta_le μ x hb).trans hs.z_le) (h2.trans hs.a_le)))
 
 /-! ### The gauge transform -/
 
 /-- **`(e^{iα}U)^{u_t} = e^{iα_t}U` on the bonds of the box** ([WL] `lem:gauge-reduction`). -/
 theorem gauge_eq (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hc : ReductionConstants G ρ c)
-    (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2) (hz : z ≤ ρ / 2) {t : ℝ}
+    (hs : IsReductionSmall ρ a z B.side) {t : ℝ}
     (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n} (hb : B.IsBond ⟨x, μ, true⟩) :
     Config.gauge (fun μ x ↦ expU (I • α μ x) * U μ x) (B.reductionGauge α x₀ t) μ x =
       expU (I • B.reducedField α ζ x₀ t μ x) * U μ x := by
   have hlt := hc.norm_product_sub_one_lt _
-    ((h.norm_args_le haD ha hz ht hb).trans_lt (half_lt_self hc.pos))
+    ((h.norm_args_le hs ht hb).trans_lt (half_lt_self hc.pos))
   have hcancel : exp (-(I • ζ μ x)) * exp (I • ζ μ x) = 1 := by
     rw [← Matrix.exp_add_of_commute _ _ (Commute.refl (I • ζ μ x)).neg_left, neg_add_cancel,
       NormedSpace.exp_zero]
@@ -342,13 +389,13 @@ theorem gauge_eq (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hc : Reductio
 
 /-- **`α_t` has values in `𝔤^c`** ([WL] `lem:gauge-reduction`). -/
 theorem reducedField_mem (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hG : G.LieInput)
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) : B.reducedField α ζ x₀ t μ x ∈ G.lieC :=
   hc.phase_mem _ ((G.lieCSubmodule hG).smul_of_tower_mem t (h.reductionField_mem hG x)) _
     (h.alpha_mem μ x hb) _ (GaugeGroup.lie_subset_lieC (h.zeta_mem μ x hb)) _
     ((G.lieCSubmodule hG).smul_of_tower_mem t (h.alpha_mem μ x₀ (h.isBond_base μ)))
-    ((h.norm_args_le haD ha hz ht hb).trans_lt (half_lt_self hc.pos))
+    ((h.norm_args_le hs ht hb).trans_lt (half_lt_self hc.pos))
 
 /-! ### The plain differences of `α` -/
 
@@ -374,16 +421,17 @@ theorem norm_Dfw_sub_sub_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
 theorem norm_alpha_sub_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
     (hc : ReductionConstants G ρ c) (hz : z ≤ ρ / 2) {ν μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) (hb' : B.IsBond ⟨x + unit n ν, μ, true⟩)
-    (hν : B.IsBond ⟨x, ν, true⟩) : ‖α μ (x + unit n ν) - α μ x‖ ≤ a' + c * z * a := by
+    (hν : B.IsBond ⟨x, ν, true⟩) : ‖α μ (x + unit n ν) - α μ x‖ ≤ plainDiffBound c a a' z := by
   have h1 := h.norm_Dfw_sub_sub_le hc hz hν (f := α μ) (h.alpha_mem μ _ hb')
   have h2 : c * z * ‖α μ (x + unit n ν)‖ ≤ c * z * a :=
     mul_le_mul_of_nonneg_left (h.norm_alpha_le μ _ hb') (mul_nonneg hc.nonneg h.nonneg_z)
   have h3 := norm_le_norm_add_norm_sub (Dfw 1 U ν (α μ) x) (α μ (x + unit n ν) - α μ x)
+  rw [plainDiffBound]
   linarith [h.norm_Dfw_alpha_le ν μ x hb hb' hν]
 
-/-- `a'' = a' + c_G z a ≥ 0`. -/
-theorem nonneg_a'' (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hc : ReductionConstants G ρ c)
-    (hz : z ≤ ρ / 2) : 0 ≤ a' + c * z * a :=
+/-- `a'' ≥ 0`. -/
+theorem plainDiffBound_nonneg (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
+    (hc : ReductionConstants G ρ c) (hz : z ≤ ρ / 2) : 0 ≤ plainDiffBound c a a' z :=
   (norm_nonneg _).trans (h.norm_alpha_sub_le hc hz (h.isBond_base 0)
     (isBond_add_unit (by decide) (h.isBond_base 0) (h.isBond_base 1)) (h.isBond_base 1))
 
@@ -391,8 +439,8 @@ theorem nonneg_a'' (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hc : Reduct
 `μ` of the box ([WL] `lem:gauge-reduction`, proof). -/
 theorem norm_alpha_sub_base_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
     (hc : ReductionConstants G ρ c) (hz : z ≤ ρ / 2) {μ : Fin 4} {x : Site n}
-    (hb : B.IsBond ⟨x, μ, true⟩) : ‖α μ x - α μ x₀‖ ≤ 4 * B.side * (a' + c * z * a) :=
-  norm_sub_le_of_forall_isBond (h.nonneg_a'' hc hz)
+    (hb : B.IsBond ⟨x, μ, true⟩) : ‖α μ x - α μ x₀‖ ≤ 4 * B.side * plainDiffBound c a a' z :=
+  norm_sub_le_of_forall_isBond (h.plainDiffBound_nonneg hc hz)
     (fun _ _ hb hb' hν ↦ h.norm_alpha_sub_le hc hz hb hb' hν) hb (h.isBond_base μ)
 
 /-! ### The bounds of the reduced fields -/
@@ -400,63 +448,64 @@ theorem norm_alpha_sub_base_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
 /-- `‖Ψ(tω(x), α(b), ζ(b), tα(⟨x₀, x₀ + e_μ⟩))‖ ≤ r_Φ`, with
 `r_Φ = c_G [2a(4aD + 2a + z) + 4aDz]`. -/
 private theorem norm_remainder_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) :
     ‖reductionRemainder (t • B.reductionField α x₀ x, α μ x, ζ μ x, t • α μ x₀)‖ ≤
-      c * (2 * a * (4 * a * B.side + 2 * a + z) + 4 * a * B.side * z) := by
+      reductionErrorBound c a z B.side := by
   obtain ⟨h1, h4⟩ := h.norm_arg_le ht (isBond_pos_iff.1 hb).1 μ
   have h2 := h.norm_alpha_le μ x hb
   have h3 := h.norm_zeta_le μ x hb
   have := hc.nonneg
   have := h.nonneg_a
-  calc _ ≤ _ := hc.norm_reductionRemainder_le (h.norm_args_le haD ha hz ht hb)
+  calc _ ≤ _ := hc.norm_reductionRemainder_le (h.norm_args_le hs ht hb)
     _ ≤ c * ((a + a) * (4 * a * B.side + a + z + a) + 4 * a * B.side * z) := by gcongr
-    _ = _ := by ring
+    _ = _ := by rw [reductionErrorBound]; ring
 
 /-- **[WL] `eq:reduced-phase` at `t = 1`**: `‖α_1(b)‖ ≤ 4Da'' + r_Φ`, with `a'' = a' + c_G z a` and
 `r_Φ = c_G [2a(4aD + 2a + z) + 4aDz]`. -/
 theorem norm_reducedField_one_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {μ : Fin 4} {x : Site n} (hb : B.IsBond ⟨x, μ, true⟩) :
-    ‖B.reducedField α ζ x₀ 1 μ x‖ ≤ 4 * B.side * (a' + c * z * a) +
-      c * (2 * a * (4 * a * B.side + 2 * a + z) + 4 * a * B.side * z) := by
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {μ : Fin 4} {x : Site n} (hb : B.IsBond ⟨x, μ, true⟩) :
+    ‖B.reducedField α ζ x₀ 1 μ x‖ ≤ 4 * B.side * plainDiffBound c a a' z +
+      reductionErrorBound c a z B.side := by
   rw [reducedField, reductionPhase_eq]
-  refine norm_add_le_of_le ?_ (h.norm_remainder_le hc haD ha hz (right_mem_Icc.2 zero_le_one) hb)
-  simpa only [one_smul] using h.norm_alpha_sub_base_le hc hz hb
+  refine norm_add_le_of_le ?_ (h.norm_remainder_le hc hs (right_mem_Icc.2 zero_le_one) hb)
+  simpa only [one_smul] using h.norm_alpha_sub_base_le hc hs.z_le hb
 
 /-- **[WL] `eq:reduced-phase`**: `‖α_t(b)‖ ≤ 2a + r_Φ` for `t ∈ [0, 1]`, with
 `r_Φ = c_G [2a(4aD + 2a + z) + 4aDz]`. -/
 theorem norm_reducedField_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) :
-    ‖B.reducedField α ζ x₀ t μ x‖ ≤
-      2 * a + c * (2 * a * (4 * a * B.side + 2 * a + z) + 4 * a * B.side * z) := by
+    ‖B.reducedField α ζ x₀ t μ x‖ ≤ 2 * a + reductionErrorBound c a z B.side := by
   rw [reducedField, reductionPhase_eq]
-  refine norm_add_le_of_le ?_ (h.norm_remainder_le hc haD ha hz ht hb)
+  refine norm_add_le_of_le ?_ (h.norm_remainder_le hc hs ht hb)
   rw [two_mul]
   exact norm_sub_le_of_le (h.norm_alpha_le μ x hb) (h.norm_arg_le ht (isBond_pos_iff.1 hb).1 μ).2
 
 /-- The plain differences of `α_t`:
 `‖α_t(b + e) - α_t(b)‖ ≤ a'' + c_G [(2a + z)a + (4aD + 2a + z)a'' + (4aD + 2a)z']`. -/
 theorem norm_reducedField_sub_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z')
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) (hb' : B.IsBond ⟨x + unit n ν, μ, true⟩)
     (hν : B.IsBond ⟨x, ν, true⟩) :
     ‖B.reducedField α ζ x₀ t μ (x + unit n ν) - B.reducedField α ζ x₀ t μ x‖ ≤
-      (a' + c * z * a) + c * ((2 * a + z) * a + (4 * a * B.side + 2 * a + z) * (a' + c * z * a) +
-        (4 * a * B.side + 2 * a) * z') := by
+      plainDiffBound c a a' z + c * ((2 * a + z) * a +
+        (4 * a * B.side + 2 * a + z) * plainDiffBound c a a' z +
+          (4 * a * B.side + 2 * a) * z') := by
   obtain ⟨hX, hA⟩ := h.norm_arg_le ht (isBond_pos_iff.1 hb).1 μ
   have hX' := (h.norm_arg_le ht (isBond_pos_iff.1 hb').1 μ).1
-  have hα := h.norm_alpha_sub_le hc hz hb hb' hν
+  have hα := h.norm_alpha_sub_le hc hs.z_le hb hb' hν
   have hζ := h.norm_zeta_sub_le ν μ x hb hb' hν
   have hω : ‖t • B.reductionField α x₀ (x + unit n ν) - t • B.reductionField α x₀ x‖ ≤ a := by
     rw [reductionField_add_unit hν, smul_add, add_sub_cancel_left]
     exact (h.norm_arg_le ht (isBond_pos_iff.1 hb).1 ν).2
-  have hΨ := hc.norm_reductionRemainder_sub_le haD ha hz ha hX hX' (h.norm_alpha_le μ x hb)
-    (h.norm_alpha_le μ _ hb') (h.norm_zeta_le μ x hb) (h.norm_zeta_le μ _ hb') hA
+  have hΨ := hc.norm_reductionRemainder_sub_le hs.field_le hs.a_le hs.z_le hs.a_le hX hX'
+    (h.norm_alpha_le μ x hb) (h.norm_alpha_le μ _ hb') (h.norm_zeta_le μ x hb)
+    (h.norm_zeta_le μ _ hb') hA
   have hc0 := hc.nonneg
   have ha0 := h.nonneg_a
   have hz0 := h.nonneg_z
@@ -467,8 +516,8 @@ theorem norm_reducedField_sub_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z'
         rw [reducedField, reducedField, reductionPhase_eq, reductionPhase_eq]
         congr 1
         abel
-    _ ≤ (a' + c * z * a) + (c * (a + z + a) * a +
-          c * (4 * a * B.side + a + z + a) * (a' + c * z * a) +
+    _ ≤ plainDiffBound c a a' z + (c * (a + z + a) * a +
+          c * (4 * a * B.side + a + z + a) * plainDiffBound c a a' z +
           c * (4 * a * B.side + a + a) * z') := by
         refine norm_add_le_of_le hα (hΨ.trans ?_)
         gcongr
@@ -478,44 +527,40 @@ theorem norm_reducedField_sub_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z'
 `‖(δ_e α_t)(b)‖ ≤ a'' + c_G z (2a + r_Φ) + c_G [(2a + z)a + (4aD + 2a + z)a'' + (4aD + 2a)z']`, with
 `a'' = a' + c_G z a` and `r_Φ = c_G [2a(4aD + 2a + z) + 4aDz]`. -/
 theorem norm_Dfw_reducedField_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hG : G.LieInput)
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) (hb' : B.IsBond ⟨x + unit n ν, μ, true⟩)
     (hν : B.IsBond ⟨x, ν, true⟩) :
-    ‖Dfw 1 U ν (B.reducedField α ζ x₀ t μ) x‖ ≤
-      (a' + c * z * a) +
-        c * z * (2 * a + c * (2 * a * (4 * a * B.side + 2 * a + z) + 4 * a * B.side * z)) +
-        c * ((2 * a + z) * a + (4 * a * B.side + 2 * a + z) * (a' + c * z * a) +
-          (4 * a * B.side + 2 * a) * z') := by
-  have h1 := h.norm_Dfw_sub_sub_le hc hz hν (f := B.reducedField α ζ x₀ t μ)
-    (h.reducedField_mem hG hc haD ha hz ht hb')
-  have h2 := h.norm_reducedField_sub_le hc haD ha hz ht hb hb' hν
-  have h3 := mul_le_mul_of_nonneg_left (h.norm_reducedField_le hc haD ha hz ht hb')
+    ‖Dfw 1 U ν (B.reducedField α ζ x₀ t μ) x‖ ≤ reducedDiffBound c a a' z z' B.side := by
+  have h1 := h.norm_Dfw_sub_sub_le hc hs.z_le hν (f := B.reducedField α ζ x₀ t μ)
+    (h.reducedField_mem hG hc hs ht hb')
+  have h2 := h.norm_reducedField_sub_le hc hs ht hb hb' hν
+  have h3 := mul_le_mul_of_nonneg_left (h.norm_reducedField_le hc hs ht hb')
     (mul_nonneg hc.nonneg h.nonneg_z)
   have h4 := norm_le_norm_add_norm_sub' (Dfw 1 U ν (B.reducedField α ζ x₀ t μ) x)
     (B.reducedField α ζ x₀ t μ (x + unit n ν) - B.reducedField α ζ x₀ t μ x)
+  rw [reducedDiffBound]
   linarith
 
 /-- **[WL] `eq:reduced-difference`** for the unit vector `e = -e_ν`: the same bound for the backward
 difference at the bond `⟨x + e_ν, x + e_ν + e_μ⟩`. -/
 theorem norm_Dbw_reducedField_le (h : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hG : G.LieInput)
-    (hc : ReductionConstants G ρ c) (haD : 4 * a * B.side ≤ ρ / 2) (ha : a ≤ ρ / 2)
-    (hz : z ≤ ρ / 2) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
+    (hc : ReductionConstants G ρ c) (hs : IsReductionSmall ρ a z B.side)
+    {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) {ν μ : Fin 4} {x : Site n}
     (hb : B.IsBond ⟨x, μ, true⟩) (hb' : B.IsBond ⟨x + unit n ν, μ, true⟩)
     (hν : B.IsBond ⟨x, ν, true⟩) :
     ‖Dbw 1 U ν (B.reducedField α ζ x₀ t μ) (x + unit n ν)‖ ≤
-      (a' + c * z * a) +
-        c * z * (2 * a + c * (2 * a * (4 * a * B.side + 2 * a + z) + 4 * a * B.side * z)) +
-        c * ((2 * a + z) * a + (4 * a * B.side + 2 * a + z) * (a' + c * z * a) +
-          (4 * a * B.side + 2 * a) * z') := by
+      reducedDiffBound c a a' z z' B.side := by
   have := B.neZero
   have hU : U.val ⟨x + unit n ν, ν, false⟩ ∈ G.carrier := by
     simp only [Config.val, Bool.false_eq_true, ↓reduceIte, add_sub_cancel_right,
       h.config_eq ν x hν]
     exact G.carrier.inv_mem (GaugeGroup.expU_I_smul_mem (h.zeta_mem ν x hν))
   rw [Dbw_eq_neg_Ad_Dfw, norm_neg, GaugeGroup.opNorm_Ad hU, add_sub_cancel_right]
-  exact h.norm_Dfw_reducedField_le hG hc haD ha hz ht hb hb' hν
+  exact h.norm_Dfw_reducedField_le hG hc hs ht hb hb' hν
 
 end IsSlowlyVarying
 
-end CoreLean.WilsonLoop.LatticeBox
+end LatticeBox
+
+end CoreLean.WilsonLoop
