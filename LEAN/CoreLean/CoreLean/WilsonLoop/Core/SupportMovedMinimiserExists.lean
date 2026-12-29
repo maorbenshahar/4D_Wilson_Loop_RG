@@ -16,6 +16,10 @@ sequences of domains of this folder: there are numbers `K` of `thm:minimiser` an
 
 ## Main statements
 
+* `exists_isSupportBackgroundBase_hasBackgroundDifferenceDecay` and
+  `MinimiserConstants.eventually_hasSupportFieldDifferenceDecay` compare any two moves
+  at the same base, including the exterior part of the support (`lem:stage-frame` (c)).
+
 * `CoreLean.WilsonLoop.exists_isSupportBackgroundBase`: every continuation of a minimal
   configuration on a support is a base of the background field, on a polydisc whose radius depends
   on the cutoff `a^v_0` only.
@@ -116,9 +120,10 @@ The number `B₀` is `50` times the constant of upstream's moved minimiser of th
 factor `50` is the price of the change of the continuation in the norms
 (`backgroundFieldNorm_le_of_eqOn_bondsOf`).  It is the constant `C_mm` of the Core.
 
-The background field at these bases decays away from the data (`thm:background-field`(iv),
+Differences of the background field decay away from changed rows (`thm:background-field`(iv),
 `prop:comparison`(ii)), with a rate `δ₀` and a constant `C₀` of the same kind as `B₀`. -/
-theorem exists_isSupportBackgroundBase_hasBackgroundDecay [ConnectedSpace G.carrier]
+theorem exists_isSupportBackgroundBase_hasBackgroundDifferenceDecay
+    [ConnectedSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 3 ≤ L) :
     ∃ (e₁ R₀ : ℕ) (a₀ B₀ δ₀ C₀ : ℝ), 0 < a₀ ∧ 0 < δ₀ ∧ 0 ≤ C₀ ∧
       ∀ a, 0 < a → a ≤ a₀ → ∀ B : ℝ, ∃ ε₁ > 0, ∃ r₁ > 0,
@@ -126,9 +131,9 @@ theorem exists_isSupportBackgroundBase_hasBackgroundDecay [ConnectedSpace G.carr
         ∀ (V₀ : Data G S) (U₀ : SupportField G W), IsRegularData hr D W V₀ ε₁ →
           IsMinimal hr D W hG a V₀ U₀ → ∀ U : GField G S.size, SupportField.restrict W U = U₀ →
           ∀ ρ ≤ r₁, D.IsSupportBackgroundBase hG W a V₀ U ρ B₆ ∧
-            D.HasBackgroundDecay hG W V₀ U ρ B₆ δ₀ C₀ := by
+            D.HasBackgroundDifferenceDecay hG W V₀ U ρ B₆ δ₀ C₀ := by
   obtain ⟨m₁, R₁, R₂, ϱ, a₀, C, a₅, δ, C₁, hm₁, ha₀, hC, ha₅, hδ, hC₁, H⟩ :=
-    exists_isSupportLandauChart_hasRowDecay hG hL
+    exists_isSupportLandauChart_hasRowDifferenceDecay hG hL
   have hL₀ : 0 < L := by omega
   have hc₁ := regAvgSmallConst_pos G hr.pos hL₀
   obtain ⟨e₁, hme, hLe⟩ : ∃ e₁, m₁ ≤ e₁ ∧ L * R₂ * L ^ m₁ ≤ L ^ e₁ :=
@@ -195,7 +200,7 @@ theorem exists_isSupportBackgroundBase_hasBackgroundDecay [ConnectedSpace G.carr
   refine ⟨((D₂.isSupportBackgroundBase_of_isSupportLandauChart hchart hρ' hB₀ hsmall).of_reblock
     (he' := hme)).of_reblock (he' := hD.eM₁_le), ?_⟩
   have hc := supportedConfigValue_restrictSupport_cast hW₂ U
-  refine (DomainSeq.HasBackgroundDecay.of_isSupportLandauChart (D := D₂)
+  refine (DomainSeq.HasBackgroundDifferenceDecay.of_isSupportLandauChart (D := D₂)
     (V := (SupportField.restrict W.sites U).extend 1)
     (fun b hb ↦ SupportField.extend_of_mem _ _ hb) (Ω := _) (hΩ := hΩ)
     (F := F) (F₀ := F₀) (a := a) ?_ ?_
@@ -204,6 +209,25 @@ theorem exists_isSupportBackgroundBase_hasBackgroundDecay [ConnectedSpace G.carr
     exact hchart
   · rw [← hc]
     exact hdecay
+
+/-- The bound from the unmoved field of `prop:comparison`(ii) at the same numbers as the
+two-move comparison of `lem:stage-frame` (c). -/
+theorem exists_isSupportBackgroundBase_hasBackgroundDecay [ConnectedSpace G.carrier]
+    (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : 3 ≤ L) :
+    ∃ (e₁ R₀ : ℕ) (a₀ B₀ δ₀ C₀ : ℝ), 0 < a₀ ∧ 0 < δ₀ ∧ 0 ≤ C₀ ∧
+      ∀ a, 0 < a → a ≤ a₀ → ∀ B : ℝ, ∃ ε₁ > 0, ∃ r₁ > 0,
+      ∀ B₆, B₀ ≤ B₆ → B₆ ≤ B → HoldsOnSupportsAt L e₁ R₀ fun {S} {_} {_} {_} _ D W ↦
+        ∀ (V₀ : Data G S) (U₀ : SupportField G W), IsRegularData hr D W V₀ ε₁ →
+          IsMinimal hr D W hG a V₀ U₀ → ∀ U : GField G S.size, SupportField.restrict W U = U₀ →
+          ∀ ρ ≤ r₁, D.IsSupportBackgroundBase hG W a V₀ U ρ B₆ ∧
+            D.HasBackgroundDecay hG W V₀ U ρ B₆ δ₀ C₀ := by
+  obtain ⟨e₁, R₀, a₀, B₀, δ₀, C₀, ha₀, hδ, hC, H⟩ :=
+    exists_isSupportBackgroundBase_hasBackgroundDifferenceDecay hr hG hL
+  refine ⟨e₁, R₀, a₀, B₀, δ₀, C₀, ha₀, hδ, hC, fun a ha haa B ↦ ?_⟩
+  obtain ⟨ε₁, hε₁, r₁, hr₁, h⟩ := H a ha haa B
+  refine ⟨ε₁, hε₁, r₁, hr₁, fun B₆ hB₀ hB ↦ (h B₆ hB₀ hB).mono ?_ le_rfl le_rfl⟩
+  intro _ _ _ _ _ D W hD V₀ U₀ hV hU₀ U hU ρ hρ
+  exact (hD V₀ U₀ hV hU₀ U hU ρ hρ).imp_right fun hd ↦ hd.hasBackgroundDecay
 
 /-- **A continuation of a minimal configuration is a base of the background field** (Core,
 `lem:support-moved-minimiser`, `eq:support-moved-bounds`):
@@ -247,16 +271,16 @@ namespace MinimiserConstants
 constants `B₀`, `δ₀ > 0` and `C₀`, which depend on `G`, `L` and the log radius only, such that for
 the numbers `K` of the regime all `Kd` with bounded `C_d` and `B₀ ≤ B₆ ≤ B` and with a large enough
 `C'_d` satisfy `HasSupportMovedMinimiser`, and those with a rate `δ₂ ≤ δ₀` satisfy
-`HasSupportFieldDecay` with the constant `C₀`.  The bound of `C'_d` depends on `K`; see the
-implementation notes. -/
-theorem eventually_hasSupportFieldDecay [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+`HasSupportFieldDifferenceDecay` with the constant `C₀`.  The bound of `C'_d` depends on `K`.
+See the implementation notes. -/
+theorem eventually_hasSupportFieldDifferenceDecay [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
     (hG : G.LieInput) (hL : 3 ≤ L) :
     ∃ B₀ δ₀ C₀ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ ∀ᶠ K in orbitRegime L hr hG, ∀ Cd B : ℝ, ∃ c : ℝ,
       ∀ Kd : BackgroundFieldNumbers, Kd.Cd ≤ Cd → B₀ ≤ Kd.B₆ → Kd.B₆ ≤ B → c ≤ Kd.Cd' →
         HasSupportMovedMinimiser K hr hG Kd ∧
-          (Kd.δ₂ ≤ δ₀ → HasSupportFieldDecay K hr hG Kd C₀) := by
+          (Kd.δ₂ ≤ δ₀ → HasSupportFieldDifferenceDecay K hr hG Kd C₀) := by
   obtain ⟨e₁, R₀, a₀, B₀, δ₀, C₀, ha₀, hδ₀, hC₀, H⟩ :=
-    exists_isSupportBackgroundBase_hasBackgroundDecay (G := G) (L := L) hr hG hL
+    exists_isSupportBackgroundBase_hasBackgroundDifferenceDecay (G := G) (L := L) hr hG hL
   refine ⟨B₀, δ₀, C₀, hδ₀, hC₀,
     (eventually_holds ⟨e₁, R₀, fun _ _ ↦ a₀, fun _ _ ↦ ha₀⟩).mono fun K hK Cd B ↦ ?_⟩
   obtain ⟨ε₁, hε₁, r₁, hr₁, h⟩ := H K.a₀v K.a₀v_pos hK.a₀v_le B
@@ -278,6 +302,20 @@ theorem eventually_hasSupportFieldDecay [ConnectedSpace G.carrier] (hr : G.IsLog
     fun hδ ↦ hbase.mono (fun D W hD _ _ V₀ U₀ ε hε hε' hV₀ hU₀ U hU ↦
       (hD V₀ U₀ (hV₀.mono (hreg hε')) hU₀ U hU _ (hrad hε hε')).2.mono hδ le_rfl hC₀)
       hK.e₀_le hK.R₀_le⟩
+
+/-- The one-move estimate of Core `prop:comparison`(ii) follows by fixing the second
+endpoint to be zero in the comparison of `lem:stage-frame` (c). -/
+theorem eventually_hasSupportFieldDecay [ConnectedSpace G.carrier] (hr : G.IsLogRadius r)
+    (hG : G.LieInput) (hL : 3 ≤ L) :
+    ∃ B₀ δ₀ C₀ : ℝ, 0 < δ₀ ∧ 0 ≤ C₀ ∧ ∀ᶠ K in orbitRegime L hr hG, ∀ Cd B : ℝ, ∃ c : ℝ,
+      ∀ Kd : BackgroundFieldNumbers, Kd.Cd ≤ Cd → B₀ ≤ Kd.B₆ → Kd.B₆ ≤ B → c ≤ Kd.Cd' →
+        HasSupportMovedMinimiser K hr hG Kd ∧
+          (Kd.δ₂ ≤ δ₀ → HasSupportFieldDecay K hr hG Kd C₀) := by
+  obtain ⟨B₀, δ₀, C₀, hδ, hC, H⟩ := eventually_hasSupportFieldDifferenceDecay hr hG hL
+  refine ⟨B₀, δ₀, C₀, hδ, hC, H.mono fun K hK Cd B ↦ (hK Cd B).imp fun c hc Kd hCd hB₀ hB h ↦ ?_⟩
+  obtain ⟨hS, hd⟩ := hc Kd hCd hB₀ hB h
+  exact ⟨hS, fun hδ' ↦ (hd hδ').mono (fun D W hD hM hR V U ε hε hε' hV hU V' hV' ↦
+    (hD hM hR V U ε hε hε' hV hU V' hV').hasBackgroundDecay) le_rfl le_rfl⟩
 
 /-- **`HasSupportMovedMinimiser` holds in the regime of `thm:minimiser`** (Core,
 `lem:support-moved-minimiser`): there is a constant `B₀` such that for the numbers `K` of the
