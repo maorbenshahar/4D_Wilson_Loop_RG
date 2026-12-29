@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Complex.ExponentialBounds
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.FinsetFiber
 
 /-!
 # Composition of exponentially decaying kernels across shells
@@ -26,11 +27,14 @@ points are the blocks of a local sequence of domains, `d` is its weighted distan
 
 * `Real.rpow_mul_exp_neg_le_of_crossing`: one link, `L^{p k} e^{-(κ + ν) D} ≤ L^p e^{-κ D}`.  For a
   product of several kernels, apply it to each factor and then sum the chain.
-* `sum_le_rpow_mul_exp_neg_of_crossing`: the composition with the rate split in three arbitrary
+* `Real.sum_le_rpow_mul_exp_neg_of_crossing`: the composition with the rate split in three arbitrary
   parts, for the distance, the crossing of the shells, and the sum.
 * `IsShellDist.sum_le`: the composition with the rate split in thirds.
 * `IsShellDist.sum_le_of_card_fiber_le`: the same for an intermediate space which is mapped to the
-  first with at most `n` points over each point, at the cost of the factor `2 n`.
+  first with at most `n` points over each point, at the cost of the factor
+  `n e^{⅓ κ r}` if the map moves the points by at most `r`.
+* `IsShellDist.sum_le_two_mul_of_card_fiber_le`: the form of the source, `r = 2`, `κ ≤ 1` and the
+  factor `2 n`.
 * `Finset.sum_exp_neg_le_of_card_fiber_le`: the comparison of the two sums over the intermediate
   points.
 
@@ -74,7 +78,7 @@ theorem Real.rpow_mul_exp_neg_le_of_crossing {L p κ ν W k D : ℝ} (hL : 1 ≤
 `a w ≤ C L^{p k(w)} e^{-(κ + ν + μ) (e w + e' w)}`, where `e w` and `e' w` are the distances of `w`
 from two points at the distance `D ≤ e w + e' w`, the part `ν` of the rate absorbs the powers of
 `L`, and `μ` gives the sum over `w`, then `∑ w, a w ≤ L^p c C e^{-κ D}`. -/
-theorem sum_le_rpow_mul_exp_neg_of_crossing {ι : Type*} {s : Finset ι} {a k e e' : ι → ℝ}
+theorem Real.sum_le_rpow_mul_exp_neg_of_crossing {ι : Type*} {s : Finset ι} {a k e e' : ι → ℝ}
     {L p κ ν μ W C c D : ℝ} (hL : 1 ≤ L) (hp : 0 ≤ p) (hκ : 0 ≤ κ) (hν : 0 ≤ ν) (hμ : 0 ≤ μ)
     (hC : 0 ≤ C) (hW : p * log L ≤ ν * W) (he : ∀ w ∈ s, 0 ≤ e w) (he' : ∀ w ∈ s, 0 ≤ e' w)
     (hD : ∀ w ∈ s, D ≤ e w + e' w) (hk : ∀ w ∈ s, W * (k w - 1) ≤ e w + e' w)
@@ -105,18 +109,10 @@ theorem Finset.sum_exp_neg_le_of_card_fiber_le {ι X : Type*} [DecidableEq X] {t
     (hφ : ∀ i ∈ t, φ i ∈ s) (hn : ∀ x ∈ s, #{i ∈ t | φ i = x} ≤ n)
     (hr : ∀ i ∈ t, e (φ i) ≤ f i + r) :
     ∑ i ∈ t, exp (-(μ * f i)) ≤ n * exp (μ * r) * ∑ x ∈ s, exp (-(μ * e x)) := by
-  rw [← Finset.sum_fiberwise_of_maps_to hφ, Finset.mul_sum]
-  refine Finset.sum_le_sum fun x hx ↦ ?_
-  have hfib : ∀ i ∈ t.filter (φ · = x), exp (-(μ * f i)) ≤ exp (μ * r) * exp (-(μ * e x)) := by
-    intro i hi
-    obtain ⟨hit, rfl⟩ := Finset.mem_filter.1 hi
-    rw [← exp_add]
-    exact exp_le_exp.2 (by linarith [mul_le_mul_of_nonneg_left (hr i hit) hμ])
-  calc ∑ i ∈ t with φ i = x, exp (-(μ * f i))
-      ≤ #{i ∈ t | φ i = x} • (exp (μ * r) * exp (-(μ * e x))) := Finset.sum_le_card_nsmul _ _ _ hfib
-    _ ≤ n * (exp (μ * r) * exp (-(μ * e x))) := by
-        rw [nsmul_eq_mul]; gcongr; exact hn x hx
-    _ = n * exp (μ * r) * exp (-(μ * e x)) := by ring
+  simpa [mul_assoc, Finset.mul_sum] using Finset.sum_le_nsmul_sum_of_card_fiber_le
+    (g := fun x ↦ exp (μ * r) * exp (-(μ * e x))) (fun x _ ↦ by positivity) hφ hn fun i hi ↦ by
+      rw [← exp_add]
+      exact exp_le_exp.2 (by linarith [mul_le_mul_of_nonneg_left (hr i hi) hμ])
 
 /-- **A distance between points in shells of the width `W`**: `d` is nonnegative and satisfies the
 triangle inequality, and points of the shells `m x` and `m y` lie at the distance at least
@@ -158,30 +154,44 @@ theorem sum_le (hd : IsShellDist d m W) (hL : 1 ≤ L) (hp : 0 ≤ p) (hκ : 0 <
   refine sum_le_rpow_mul_exp_neg_of_crossing hL hp hκ'.le hκ'.le hκ'.le hC hW
     (fun w _ ↦ hd.nonneg z w) (fun w _ ↦ hd.nonneg w z') (fun w _ ↦ hd.triangle z w z')
     (fun w hw ↦ hd.crossing_add hW0 (hk w hw)) hsum fun w hw ↦ (ha w hw).trans_eq ?_
-  ring_nf
+  congr 2
+  ring
 
-/-- **Composition across the shells, for a finer intermediate space** (`lem:shell-composition`, the
-sum over the blocks of run B): if the intermediate points `t` are mapped by `φ` to the set `s`, with
-at most `n` points over each point and `d(z, φ w) ≤ d(z, w) + 2`, and `κ ≤ 1`, the bound of
-`IsShellDist.sum_le` holds with the further factor `2 n`, where `c` still bounds the sum over `s`.
-In the source `n = L⁴`, the number of the blocks of the extra shell in a block of the layer `0`. -/
+/-- **Composition across the shells, for a finer intermediate space**: if the intermediate points
+`t` are mapped by `φ` to the set `s`, with at most `n` points over each point and
+`d(z, φ w) ≤ d(z, w) + r`, the bound of `IsShellDist.sum_le` holds with the further factor
+`n e^{⅓ κ r}`, where `c` still bounds the sum over `s`. -/
 theorem sum_le_of_card_fiber_le [DecidableEq X] (hd : IsShellDist d m W) (hL : 1 ≤ L) (hp : 0 ≤ p)
-    (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hW : p * log L ≤ 1 / 3 * κ * W)
+    (hκ : 0 < κ) (hC : 0 ≤ C) (hW : p * log L ≤ 1 / 3 * κ * W)
+    (hsum : ∑ w ∈ s, exp (-(1 / 3 * κ * d z w)) ≤ c) {φ : X → X} {n : ℕ} {r : ℝ}
+    (hφ : ∀ w ∈ t, φ w ∈ s) (hn : ∀ x ∈ s, #{w ∈ t | φ w = x} ≤ n)
+    (hr : ∀ w ∈ t, d z (φ w) ≤ d z w + r)
+    (hk : ∀ w ∈ t, k w ≤ max |(m z : ℝ) - m w| |(m w : ℝ) - m z'|)
+    (ha : ∀ w ∈ t, a w ≤ C * L ^ (p * k w) * exp (-(κ * (d z w + d w z')))) :
+    ∑ w ∈ t, a w ≤
+      n * exp (1 / 3 * κ * r) * (L ^ p * c * C * exp (-(1 / 3 * κ * d z z'))) := by
+  have hsum' : ∑ w ∈ t, exp (-(1 / 3 * κ * d z w)) ≤ n * exp (1 / 3 * κ * r) * c :=
+    (Finset.sum_exp_neg_le_of_card_fiber_le (by positivity) hφ hn hr).trans (by gcongr)
+  exact (hd.sum_le hL hp hκ hC hW hsum' hk ha).trans_eq (by ring)
+
+/-- **Composition across the shells, for the blocks of a finer run** (`lem:shell-composition`, the
+sum over the blocks of run B): `IsShellDist.sum_le_of_card_fiber_le` for `r = 2` and `κ ≤ 1`, where
+the further factor is at most `2 n`.  In the source `n = L⁴`, the number of the blocks of the extra
+shell in a block of the layer `0`, and two points of a block are at the distance at most `2`. -/
+theorem sum_le_two_mul_of_card_fiber_le [DecidableEq X] (hd : IsShellDist d m W) (hL : 1 ≤ L)
+    (hp : 0 ≤ p) (hκ : 0 < κ) (hκ1 : κ ≤ 1) (hC : 0 ≤ C) (hW : p * log L ≤ 1 / 3 * κ * W)
     (hsum : ∑ w ∈ s, exp (-(1 / 3 * κ * d z w)) ≤ c) {φ : X → X} {n : ℕ}
     (hφ : ∀ w ∈ t, φ w ∈ s) (hn : ∀ x ∈ s, #{w ∈ t | φ w = x} ≤ n)
     (hr : ∀ w ∈ t, d z (φ w) ≤ d z w + 2)
     (hk : ∀ w ∈ t, k w ≤ max |(m z : ℝ) - m w| |(m w : ℝ) - m z'|)
     (ha : ∀ w ∈ t, a w ≤ C * L ^ (p * k w) * exp (-(κ * (d z w + d w z')))) :
     ∑ w ∈ t, a w ≤ 2 * n * (L ^ p * c * C * exp (-(1 / 3 * κ * d z z'))) := by
+  have hc : 0 ≤ c := (Finset.sum_nonneg fun _ _ ↦ (exp_pos _).le).trans hsum
   have hexp : exp (1 / 3 * κ * 2) ≤ 2 := by
     rw [← le_log_iff_exp_le two_pos]
     linarith [log_two_gt_d9]
-  have hsum' : ∑ w ∈ t, exp (-(1 / 3 * κ * d z w)) ≤ 2 * n * c :=
-    calc ∑ w ∈ t, exp (-(1 / 3 * κ * d z w))
-        ≤ n * exp (1 / 3 * κ * 2) * ∑ w ∈ s, exp (-(1 / 3 * κ * d z w)) :=
-          Finset.sum_exp_neg_le_of_card_fiber_le (by positivity) hφ hn hr
-      _ ≤ n * 2 * c := by gcongr
-      _ = 2 * n * c := by ring
-  exact (hd.sum_le hL hp hκ hC hW hsum' hk ha).trans_eq (by ring)
+  refine (hd.sum_le_of_card_fiber_le hL hp hκ hC hW hsum hφ hn hr hk ha).trans ?_
+  rw [mul_comm (2 : ℝ)]
+  gcongr
 
 end IsShellDist
