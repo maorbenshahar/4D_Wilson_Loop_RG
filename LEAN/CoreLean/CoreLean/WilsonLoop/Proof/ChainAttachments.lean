@@ -1329,6 +1329,9 @@ theorem chainAttachments : True := by
   have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_isMoveScale
   -- Core lem:base-current (ii), the forms of the current of the base on the domain of a link.
   have _ := @IsConstructionPair.exists_forms
+  -- Core prop:boundary-fields, the second field at any first configuration.
+  have _ := @MinimiserConstants.exists_second_boundary_at
+  have _ := @Label.AreSmallOld.IsFirstOutput.isCubeFieldDefined_of_scale
   trivial
 
 end CoreLean.WilsonLoop
