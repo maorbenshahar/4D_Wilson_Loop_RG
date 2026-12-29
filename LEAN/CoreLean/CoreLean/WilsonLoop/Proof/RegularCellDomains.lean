@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CellTermBound
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Proof.CellSmooth
@@ -16,7 +17,7 @@ public import CoreLean.WilsonLoop.Proof.CellSmooth
 ## Main statements
 
 * `Label.nearDomains_eq_cellDomains` identifies the domains in Core `lem:cell-smooth`.
-* `RegularFamily.localCellSum_eq_nearCellSum` changes to the gauge of the smooth pair.
+* `RegularFamily.sum_nearDomains_eq_nearCellSum` changes to the gauge of the smooth pair.
 * `RegularFamily.IsRegular.norm_cellSum_sub_localCellSum_le` bounds the discarded terms.
 * `RegularFamily.IsRegular.norm_cellSum_sub_le` combines the local and discarded terms.
 
@@ -48,9 +49,7 @@ namespace Label
 theorem cellLayer_eq_of_mem_inner {Ω : Finset (Site C.size)} (hi : i ≤ n)
     (hb : b ∈ (C.pi j hj).inner (layerOf ℓ.Ω n Ω i)) : ℓ.cellLayer hj b = i := by
   rw [ℓ.layerOf_eq hi] at hb
-  obtain ⟨hx, hx'⟩ := mem_sdiff.1 (mem_inter.1 (mem_inner.1 hb (centre_mem_sites b))).2
-  exact le_antisymm (Nat.le_of_not_gt fun h ↦ hx' (ℓ.toDomainSeq.Ω_anti h centre_mem_Ω_cellLayer))
-    (Nat.le_of_not_gt fun h ↦ centre_notMem_Ω h hx)
+  exact cellLayer_eq_iff.2 (mem_inter.1 (mem_inner.1 hb (centre_mem_sites b))).2
 
 /-- For a cell at least two scales below its layer, the restriction to `Λ_j` removes
 no near domain (Core `sec:regular-values`, “Near and far domains”). -/
@@ -124,8 +123,30 @@ theorem localCellSum_of_lt (hb : ℓ.cellLayer hj b < j + 2) :
         weightedAction ((C.cells j hj).hat z) U) := by
   simp only [localCellSum, ite_eq_right hb.not_ge, zero_sub, sum_neg_distrib, mul_sum]
 
-/-- Read the near domains in the gauge of Core `lem:cell-smooth` when its two readings agree.
-The action sees the same plaquettes in the restriction (Core `eq:cell-smooth`). -/
+/-- Read the near domains in the gauge of Core `lem:cell-smooth` when its two readings agree, for
+any configuration `V` with a second entry `J`. The action sees the same plaquettes in the
+restriction (Core `eq:cell-smooth`). -/
+theorem sum_nearDomains_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b) {V : Config N C.size}
+    {J : Form1 N C.size} (u : Site C.size → G.carrier)
+    (he : ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b), ∀ X ∈ ℓ.nearDomains hj b z,
+      ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj b,
+        E X (((PairOn.ofConfig (ℓ.cellCube hj b) V J).gauge fun x ↦ u x).interiorPart.restrict
+          hX) z = E X (PairOn.ofConfig _ V J) z) :
+    ∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b),
+      (∑ X ∈ ℓ.nearDomains hj b z, (E X (PairOn.ofConfig _ V J) z - E X .trivial z) -
+        (β : ℂ) * weightedAction ((C.cells j hj).hat z) V) =
+      E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofConfig (ℓ.cellCube hj b) V J) u := by
+  unfold nearCellSum
+  refine sum_congr rfl fun z hz ↦ ?_
+  have hn := Label.nearDomains_eq_cellDomains hb hz
+  rw [hn, ← sum_attach]
+  refine congrArg₂ (· - ·) (sum_congr rfl fun X _ ↦ ?_) (congrArg _ ?_)
+  · exact congrArg (· - E X .trivial z) (he z hz X (hn.symm.subset X.property)
+      (unionSites_subset_cellBox X.property)).symm
+  · exact (weightedAction_congr_of_bondsIn (PairOn.toConfig_ofConfig V _)
+      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_cellCube (mem_pointsIn.1 hz) hx μ ν).symm
+
+/-- `sum_nearDomains_eq_nearCellSum` at a configuration with its current. -/
 theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
     (u : Site C.size → G.carrier)
     (he : ∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.cellCube hj b,
@@ -134,15 +155,10 @@ theorem localCellSum_eq_nearCellSum (hb : j + 2 ≤ ℓ.cellLayer hj b)
           hX) z = E X (PairOn.ofCurrent a hG _ U) z) :
     E.localCellSum a hG β ℓ b U = E.nearCellSum β b (ℓ.cellReach hj b)
       (PairOn.ofCurrent a hG (ℓ.cellCube hj b) U) u := by
-  unfold localCellSum nearCellSum
-  refine sum_congr rfl fun z hz ↦ ?_
-  rw [ite_eq_left hb, Label.nearDomains_eq_cellDomains hb hz, ← sum_attach]
-  refine congrArg₂ (· - ·) (sum_congr rfl fun X _ ↦ ?_) (congrArg _ ?_)
-  · have h := (mem_cellDomains (mem_pointsIn.1 hz)).1 X.property
-    exact congrArg (· - E X .trivial z) (he _ (Cubes.mem_domains.2 h.1)
-      (unionSites_subset_cellBox X.property) z (mem_pointsIn.2 h.2.1)).symm
-  · exact (weightedAction_congr_of_bondsIn (PairOn.toConfig_ofConfig U _)
-      fun _ hx μ ν _ ↦ Label.plaqCorners_subset_cellCube (mem_pointsIn.1 hz) hx μ ν).symm
+  simp only [localCellSum, ite_eq_left hb]
+  refine sum_nearDomains_eq_nearCellSum hb u fun z _ X hX hQ ↦ ?_
+  obtain ⟨hc, hz, -, -⟩ := Label.mem_nearDomains.1 hX
+  exact he X (Cubes.mem_domains.2 hc) hQ z (mem_pointsIn.2 hz)
 
 variable {𝔘 : PairSets N (C.pi j hj)} {κ E₀ : ℝ}
 
@@ -155,15 +171,9 @@ theorem IsRegular.norm_sum_baseDomains_le (hE : E.IsRegular G 𝔘 E₀ κ)
     {z : (C.cells j hj).Idx} {s : Finset (Finset (C.pi j hj).Idx)} {D : ℝ}
     (hs : s ⊆ ℓ.baseDomains hj z) (hd : ∀ X ∈ s, D ≤ (C.pi j hj).linSize X) :
     ‖∑ X ∈ s, E X (PairOn.ofCurrent a hG _ V) z‖ ≤
-      E₀ * Real.exp (-((κ - kappaC) * D)) * PolymerGrid.D7 := by
-  refine CubeGrid.norm_sum_domains_le hκ h₀
-    ((C.pi j hj).cubeOf ((C.cells j hj).centre z)) ?_ hd _ ?_
-  · intro X hx
-    obtain ⟨hX, hz, -⟩ := mem_filter.1 (hs hx)
-    exact ⟨Cubes.mem_domains.1 hX, mem_unionSites.1 (mem_pointsIn.1 hz)⟩
-  · intro X hx
-    obtain ⟨hX, hz, hΛ⟩ := mem_filter.1 (hs hx)
-    exact hE.norm_le _ hX _ hz _ (hV X hX hΛ)
+      E₀ * Real.exp (-((κ - kappaC) * D)) * PolymerGrid.D7 :=
+  ℓ.norm_sum_baseDomains_le hκ h₀ hs hd fun X hx hX hz ↦
+    hE.norm_le _ hX _ hz _ (hV X hX (mem_filter.1 (hs hx)).2.2)
 
 variable [NeZero N]
 
