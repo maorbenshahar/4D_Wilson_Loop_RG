@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.LeftBehindKinds
 public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsPieces
 public import CoreLean.WilsonLoop.Core.LeftBehindPairsRotation
@@ -845,6 +846,9 @@ theorem chainAttachments : True := by
   have _ := @Label.LeftBehindEntries.HasThirdPairs.pieceOf_cubeAction.{0, 0, 0}
   have _ := @Label.LeftBehindEntries.HasThirdPairs.bodyPieceOf_bodyFunction.{0, 0, 0}
   have _ := @Label.AreSmallOld.bodyFunction_leftBehindValues.{0, 0}
+  -- Core cor:left-behind-pairs, the terms which read a pair only are defined and holomorphic.
+  have _ := @Density.IsDensity.hasHolomorphicFamilies
+  have _ := @TermAction.HasHolomorphicFamilies.isHolomorphicTermOn.{0}
   trivial
 
 end CoreLean.WilsonLoop
