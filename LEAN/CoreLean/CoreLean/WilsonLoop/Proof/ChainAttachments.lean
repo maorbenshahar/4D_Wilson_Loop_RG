@@ -735,6 +735,19 @@ theorem chainAttachments : True := by
   -- Core eq:chain-far, eq:chain-far-bound and the regularity of the comparison.
   have _ := @Label.AreSmallOld.chainFar_frame
   have _ := @DomainSeq.exists_chainFar_analytic
+  -- Core lem:chain-far, representatives and the two restricted minimisers.
+  have _ := @LocalisedSetting.IsChainLink.recentre
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_representative_restrict
+  have _ := @Label.AreSmallOld.third_representatives_cut
+  have _ := @Label.AreSmallOld.common_cut_moves
+  -- The three outer averages, eq:chain-far-configuration-bound and the plain frame.
+  have _ := @Label.AreSmallOld.outerCells_second
+  have _ := @Label.AreSmallOld.outerCells_third
+  have _ := @ChainFar.Comparison.exists_patch_radius
+  have _ := @ChainFar.Comparison.patch_initial
+  have _ := @ChainFar.Comparison.Supported.patch_atCentre
+  have _ := @ChainFar.internalUnitNorm_eq
+  have _ := @Label.AreSmallOld.IsLinkChain.chainFar_supported
   trivial
 
 end CoreLean.WilsonLoop
