@@ -354,6 +354,9 @@ theorem componentAttachments : True := by
   have _ := @Label.IsChainParameters.fieldCubes₂_subset
   have _ := @Label.IsChainParameters.fieldCubes₁_subset
   have _ := @LocalisationWalkConstants.SuppliesFamilies.exists_reblock
+  -- the families exist on every wide Dirichlet domain (prop:parameter-field, lem:nested-dirichlet)
+  have _ := @exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
+  have _ := @LocalisationWalkConstants.SuppliesWideFamiliesWith.exists_reblock
   -- lem:operation-tests: where the tests of the box and of the coordinates do not vanish, the other
   -- functions of the factor of a component equal one, by prop:preparatory-tests, prop:last-tests
   -- and the regularity of the data of the stages (lem:label-data-real(i)); its numbers are used
