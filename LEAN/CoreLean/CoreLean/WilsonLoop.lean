@@ -2561,6 +2561,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesGauge
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideBounds

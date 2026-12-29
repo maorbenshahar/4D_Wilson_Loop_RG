@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesGauge
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideData
 public import CoreLean.WilsonLoop.Core.ThirdInsideDataReal
@@ -943,6 +944,8 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.exists_areBodyConfigsReal_base
   -- lem:third-exists at a pair: the moves of the averages and of the data of the label.
   have _ := @MinimiserConstants.exists_hasThirdHypotheses_at_pair
+  -- lem:third-exists: the transformation of a gauged move has its values in G^c.
+  have _ := @DomainSeq.exists_moveGauge_mem_complexified
   trivial
 
 end CoreLean.WilsonLoop
