@@ -76,9 +76,7 @@ local notation "k₂" => secondGauge h𝒳 hL 𝔫 Y₂ (LinkMaps.move M₂) (Li
   (LinkMaps.factor M₂) (LinkMaps.gauge M₂) J₂ h₂
 local notation "c₁" => thirdConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (Label.supportPlus ℓ)
   D₁ D₂ D₃ Z A
-local notation "supp" => D₁ ⊓ Label.chainNewSupport ℓ 𝒳
-local notation "cr" => GField.toConfig (SupportField.extend 1
-  (SupportField.restrict supp (ChainCentre.field₁ Z)))
+local notation "cr" => GField.toConfig (ChainCentre.field₁ Z)
 local notation "ratio" => C.spacing hₛ / C.spacing n
 local notation "realSize" => 2 * (ThirdExistsNumbers.straight 𝒬 *
   (MinimiserConstants.B₃ K * (2 * ROperationParams.aStar P)) +
@@ -172,7 +170,7 @@ theorem HasThirdAtPair.inside_of_moveSmallness
     (hO : 𝔫.toBoundaryParams.IsOfMinimiser K) (hS : HasSupportMovedMinimiser K hr₁ hG₁ Kd)
     (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc) (h𝔱 : 𝔫.UsesMeanTransports)
     (hQ : 𝒬.IsFor K hr₁ hG₁ mc ν) (hY : ℓ.IsConfigDomain 𝒳 Y₁)
-    (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳) (hB₈ : 0 ≤ B₈)
+    (hB₈ : 0 ≤ B₈)
     (hB : B = ⟨expMul (C.spacing 0 : ℂ) S₀ U₀.toConfig, S₀, g₃⟩)
     (hA : A = args) (h₃ : in₃) (h₂in : in₂)
     (hH : ∀ μ x, H₁ μ x ∈ G.lieC)
@@ -270,7 +268,7 @@ theorem HasThirdAtPair.inside_of_moveSmallness
         (siteNbhd_mono subset_rfl hw₀ (mem_inter.1 hz).2) hz' hy
       simp only [AdF1, heq _ hx]
       rfl
-  · exact hp.inside hZ hK hO hS h𝔫 h𝔱 hQ hY hY₃ hWp hB₈ he₀ hB rfl h₃ h₂in hM'
+  · exact hp.inside hZ hK hO hS h𝔫 h𝔱 hQ hY hY₃ hB₈ he₀ hB rfl h₃ h₂in hM'
       (fun _ _ ↦ hH _ _) hstrip' hhalf hi hm href ha ha₀ ha₁ haε he hR hCR hη hηr hKh hb
       ht ht' hβ hβ' h₁ hC₂ h₃' hCd hκ D hD
 

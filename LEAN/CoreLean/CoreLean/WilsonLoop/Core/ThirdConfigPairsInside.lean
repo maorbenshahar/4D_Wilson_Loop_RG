@@ -75,9 +75,7 @@ local notation "Z₁" => Label.thirdLink (ROperationParams.toOperationParams P) 
   (StageNumbers.toBoundaryParams 𝔫) D₁ Z
 local notation "c₁" => thirdConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (Label.supportPlus ℓ)
   D₁ D₂ D₃ Z A
-local notation "supp" => D₁ ⊓ Label.chainNewSupport ℓ 𝒳
-local notation "cr" => GField.toConfig (SupportField.extend 1
-  (SupportField.restrict supp (ChainCentre.field₁ Z)))
+local notation "cr" => GField.toConfig (ChainCentre.field₁ Z)
 local notation "ratio" => C.spacing hₛ / C.spacing n
 local notation "realSize" => 2 * (ThirdExistsNumbers.straight 𝒬 *
   (MinimiserConstants.B₃ K * (2 * ROperationParams.aStar P)) +
@@ -98,7 +96,7 @@ theorem HasThirdAtPair.inside
     (hO : 𝔫.toBoundaryParams.IsOfMinimiser K) (hS : HasSupportMovedMinimiser K hr₁ hG₁ Kd)
     (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc) (h𝔱 : 𝔫.UsesMeanTransports)
     (hQ : 𝒬.IsFor K hr₁ hG₁ mc ν) (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hY₃ : Y₃.Nonempty)
-    (hWp : D₁ ⊆ ℓ.chainNewSupport 𝒳) (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε)
+    (hB₈ : 0 ≤ B₈) (hε : 0 ≤ ε)
     (hB : B = ⟨expMul (C.spacing 0 : ℂ) S₀ U₀.toConfig, S₀, g₃⟩)
     (hA : A = args) (h₃ : in₃) (h₂in : in₂) (hς : C.M * ς ≤ 𝒬.small)
     (hH : ∀ d ∈ bondsIn (ℓ.boundaryLayer 𝔫.toBoundaryParams D₁), H₁ d.1 d.2 ∈ G.lieC)
@@ -131,16 +129,17 @@ theorem HasThirdAtPair.inside
     have ht₀ := hZ.isFirstCentre.nonneg hY₃
     have hs := h₂in.sizes_le hY₃ ht₀ (by positivity)
     linarith only [hs, h₃.nonneg hY₃, hZ.tΛ_nonneg]
-  have hreg := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he₀ hZ.star_le).1
+  have hreg := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS he₀ hZ.star_le).1
   have hg := 𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
     (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁)
-  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn_chainNewSupport h𝒳 hL hg
+  obtain ⟨W, hW⟩ := hO.exists_support_labelSeqOn (ℓ := ℓ) hg
   have hBR := mul_le_mul_of_nonneg_left haε K.B₃_nonneg
   have hcent := hZ.isThirdCentreAt.isCentreAt
   have hηz := hηr.trans_eq hcent.radius_eq.symm
   have hdist : 0 ≤ Q.δ₂ * distₕ := by have := Q.δ₂_pos; positivity
   have hall (X : {X // X ∈ 𝒳 ∧ X ⊆ Y₁}) : ∃ F : ThirdInsideFields G C.toScales,
-      ℓ.IsThirdInside P X.val cr D.third F β cost (chainWidth C n P.toOperationParams / 4) := by
+      ℓ.IsThirdInside P X.val cr D.third F β cost (chainWidth C n P.toOperationParams / 4) ∧
+      F.half = (ℓ.boxHalfMinimiser P X 𝔫 (f X).old).extend (f X).old.background := by
     have hX := h𝒳 _ X.property.1
     have hmem : X.val ∈ ℓ.componentsIn 𝒳 D₁ :=
       mem_componentsIn.2 ⟨X.property.1, unionSites_mono X.property.2⟩
@@ -152,7 +151,7 @@ theorem HasThirdAtPair.inside
       ((mul_le_mul_of_nonneg_left hBR href.nonneg).trans hCR) (hhalf _ hmem) hsub W
       (by positivity : 0 ≤ 2 * P.aStar) ha₁ hQ.logBound_pos.le hη he₀ he hR hCR
     rw [hW] at hmin
-    obtain ⟨F, -, -, -, hF⟩ := hmin (Z := Z₁) (by rw [inter_eq_left.2 hWp]; exact hreg)
+    obtain ⟨F, -, -, hhalf', hF⟩ := hmin (Z := Z₁) hreg
       hh.isRegularData hh.averages_box hcent.bound_eq hηz hreal ht (by positivity)
     have hsize := third_inside_bounds hβ hβ' h₁ hC₂ h₃' hCd hϑ hϑς hratio hdist he₀ hδ haε
       ((mul_le_mul_of_nonneg_left hh.rows_mem.2 hKh).trans hb) ht' κ hκ _ le_rfl
@@ -163,9 +162,9 @@ theorem HasThirdAtPair.inside
     rw [hh.retainedBackgroundMovedData_eq] at hinside
     rw [hD, show Q.δ₂ * distₕ / 32 = Q.δ₂ / 32 * distₕ by ring]
     subst A
-    exact ⟨_, hinside⟩
+    exact ⟨_, hinside, hhalf' _⟩
   choose F hF using hall
-  exact ⟨_, hD, h𝒳.isThirdPairInside_glue hY.subset_of_nonempty_inter hL D hF le_rfl
-    (by omega)⟩
+  exact ⟨_, hD, h𝒳.isThirdPairInside_glue hY.subset_of_nonempty_inter hL D hZ.isThirdCentreAt
+    (F := F) (fun X ↦ (hF X).1) (fun X ↦ (hF X).2) le_rfl (by omega)⟩
 
 end CoreLean.WilsonLoop.Label.AreSmallOld

@@ -75,7 +75,7 @@ local notation "defined" =>
   DomainSeq.IsRegularCentre.exists_isComplexAxialMinimiserDefined_movedData
   (G := G) (r := 𝔫.cubeTest.r) hG₁ (Scales.L (CubeSystem.toScales C))
 
-local notation "supp" => D₁ ⊓ Label.chainNewSupport ℓ 𝒳
+local notation "supp" => D₁ ⊓ Label.supportPlus ℓ
 
 /-- Inputs at a complex pair from the conclusions of
 `MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainCentreTerm`.
@@ -105,16 +105,14 @@ theorem IsChainCentreAt.third_restriction_inputs
   obtain ⟨X, hX⟩ := hcomp
   have h := H X hX
   have hb := h.rows_mem.2
-  rw [inter_eq_left.2 hWp] at hb
   have hKh := (restriction hK).choose_spec.choose_spec.2.1
   obtain ⟨hdef, hreg, -, hres⟩ := hZ.isThirdCentreAt.third_restriction_pair hK hO hS
     hY h1 hn hWp he hZ.star_le h ha ha' hac haB hη hη' hηr hηB (hb.trans hc)
     ((mul_le_mul_of_nonneg_left hb hKh).trans hρ)
-  have hmin := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he hZ.star_le).2
+  have hmin := (hZ.isThirdCentreAt.third_minimiserHyp hK hO hS he hZ.star_le).2
   have hz : 0 ≤ Z.bound :=
     Kd.B₆_nonneg.trans_eq hZ.isThirdCentreAt.isCentreAt.bound_eq.symm
-  rw [inter_eq_left.2 hWp]
-  exact ⟨hmin.hasCollar, fun _ hx ↦ (mem_sdiff.1 hx).1, hz,
+  exact ⟨hmin.hasCollar, subset_inter sdiff_subset (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp), hz,
     hZ.hasSmallNumbers.toHasSmallPolydisc.mono hav, hν.symm ▸ hdef, hreg, hres⟩
 
 local notation "s₀" => c₉ * ((CubeSystem.M C : ℝ)⁻¹ ^ 10)
@@ -191,7 +189,7 @@ theorem IsChainCentreAt.third_link_inputs
     (hηr : 0 ≤ ηr) (hηr' : ηr < Real.log 2) (hηc : ηr ≤ Kd.Cd * ε)
     (hηB : Kd.B₆ * ηr ≤ (defined).choose) (hc : ηr ≤ (restriction hK).choose)
     (hρ : (restriction hK).choose_spec.choose * ηr ≤ Kd.Cd * ε)
-    (hav : (loc).AveragesAgree hr₁ D₁ Z.base) (hav₂ : (loc).AveragesAgree hr₁ D₁ Z.field₂)
+    (hav : (loc).AveragesAgree hr₁ supp Z.base) (hav₂ : (loc).AveragesAgree hr₁ supp Z.field₂)
     (h𝔫 : 𝔫.MinimiserSetting K hr₁ hG₁ mc)
     (hstar : Kd.Cd' * (2 * P.aStar) ≤ K.a₁v) (hsize : 2 * P.aStar ≤ (labSize).choose)
     (hB : ∀ X ∈ ℓ.componentsIn 𝒳 D₁, ∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ (labSize).choose)
@@ -237,7 +235,7 @@ theorem IsChainCentreAt.third_link_inputs
     (𝔖₁).IsLinkCentre hr₁ hG₁ ν ϑf U₁ ref Zr := by
   obtain ⟨-, -, -, hp, hdef, hreg, -⟩ := hZ.third_restriction_inputs
     hK hO hS hY h1 hn hWp he hν havr hne H har har' hac haB hηr hηr' hηc hηB hc hρ
-  rw [show supp = D₁ from inter_eq_left.2 hWp, hν] at hdef
+  rw [hν] at hdef
   have hWp₂ : (𝔖₂).Y ⊆ ℓ.supportPlus := h𝒳.sdiff_chainNbhd_subset_supportPlus
     ((unionSites_mono hD.second_subset_first).trans hD.subset_union_treatedRegion)
   have hc₂ := (hK.minimiserHyp_secondSetting h𝔫.toUsesMinimiserConstants

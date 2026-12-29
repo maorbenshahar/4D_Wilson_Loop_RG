@@ -135,7 +135,7 @@ local notation "Zc" => MinimiserCentre.mk (Data.averages hr₁ (ChainCentre.fiel
 local notation "V" => pairThirdData h𝒳 hL 𝔫 R s₀ 𝒵 f (PairOn.toConfig q) H₁ H₂ H₃ D₁ D₂ D₃ Z
 local notation "c₁" => thirdConfig h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL (Label.supportPlus ℓ)
   D₁ D₂ D₃ Z A
-local notation "supp" => D₁ ⊓ Label.chainNewSupport ℓ 𝒳
+local notation "supp" => D₁ ⊓ Label.supportPlus ℓ
 local notation "rad" => thirdAverageRadius hr₁ hG₁ C.L
 local notation "sizeAt" hK:arg => Exists.choose (exists_third_restriction_size (Kd := Kd) hK)
 

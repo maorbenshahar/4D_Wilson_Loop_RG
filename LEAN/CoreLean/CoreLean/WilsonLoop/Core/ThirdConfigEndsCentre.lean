@@ -73,7 +73,7 @@ local notation "defined" =>
   DomainSeq.IsRegularCentre.exists_isComplexAxialMinimiserDefined_movedData
   (G := G) (r := 𝔫.cubeTest.r) hG₁ (Scales.L (CubeSystem.toScales C))
 
-local notation "supp" => D₁ ⊓ Label.chainNewSupport ℓ 𝒳
+local notation "supp" => D₁ ⊓ Label.supportPlus ℓ
 
 local notation "s₀" => c₉ * ((CubeSystem.M C : ℝ)⁻¹ ^ 10)
 local notation "Uᵣ" => GField.toConfig (ChainCentre.base Z)
@@ -198,15 +198,19 @@ theorem IsChainCentreAt.third_config_at_centre
     (hstar : Kd.Cd' * (2 * P.aStar) ≤ K.a₁v) (hsize : 2 * P.aStar ≤ (labSize).choose)
     (hB : ∀ X ∈ ℓ.componentsIn 𝒳 D₁, ∀ m hm, ‖(f X).starForms ℓ X m hm‖ ≤ (labSize).choose)
     (h₂ : base₂ = real₂) : base₁ = real₁ := by
-  obtain ⟨hreg, hmin⟩ :=
-    hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he hZ.star_le
-  obtain ⟨hav, hout⟩ := hZ.third_base_averages hD hY.subset₁₂ hmin.hasCollar (hZ.t_le.trans ht)
+  obtain ⟨hreg, -⟩ :=
+    hZ.isThirdCentreAt.third_minimiserHyp hK hO hS he hZ.star_le
+  have hc := (hO.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+      (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁))).hasCollar
+  rw [inter_eq_left.2 hWp] at hc
+  obtain ⟨hav, hout⟩ := hZ.third_base_averages hD hY.subset₁₂ hc (hZ.t_le.trans ht)
   have hdata := fun X hX ↦ (hZ.isThirdCentreAt.labelData_base hS h𝔫 hO.L_mul_R₂_mul_M₁_le
     hstar hsize hX (hB X hX) (hout X hX)).1
-  unfold chainNewSupport at hWp
-  rw [thirdConfig, h₂, inter_eq_left.2 hWp]
+  rw [thirdConfig, h₂]
   refine DomainSeq.linkMinimiser_centre (D := ℓ.toDomainSeq) hreg.isBase ?_
   intro i hi b hb hw
+  have hw := Scales.bondsWithin_mono inter_subset_left hw
   rw [show (Z₁).data = ℓ.toDomainSeq.realLinkData hr₁
     (Z.realLabelData P.toOperationParams 𝒳 hr₁ D₁) Z.field₂ from rfl]
   by_cases h : b ∈ ℓ.toDomainSeq.layerBonds i hi
@@ -221,7 +225,7 @@ theorem IsChainCentreAt.third_config_at_centre
   · rw [DomainSeq.linkData_of_notMem hi h, show (Aᵣ).form₁ = 0 from rfl,
       DomainSeq.gaugedMove_zero, DomainSeq.realLinkData, Data.piecewise_apply_of_notMem hi h,
       Data.averages_apply_of_le _ _ hi]
-    exact hZ.third_second_average hK hO h𝔫 h1 hn hν hν' hD hY hmin.hasCollar ha hb hw h
+    exact hZ.third_second_average hK hO h𝔫 h1 hn hν hν' hD hY hc ha hb hw h
 
 private theorem exists_restriction_tests {r v A b D d B H R : ℝ}
     (hr : 0 < r) (hv : 0 < v) (hA : 0 < A) (hb : 0 ≤ b) (hD : 0 < D) (hd : 0 < d)
@@ -309,11 +313,11 @@ theorem IsChainCentreAt.third_boundary_average
     {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (𝔖₁).boundaryBonds n D₁ i hi) (hy : b ∈ C.bondsWithin i hi (𝔖₁).Y) :
     C.complexAverages real₁ i b.1 b.2 = C.complexAverages real₂ i b.1 b.2 := by
-  obtain ⟨hreg, hmin⟩ := hZ.isThirdCentreAt.third_minimiserHyp hK hO hS hWp he hZ.star_le
+  obtain ⟨hreg, hmin⟩ := hZ.isThirdCentreAt.third_minimiserHyp hK hO hS he hZ.star_le
   have H := hmin.toMinimiserUniquenessHyp
-  have hdata : (V₁).EqOnLayers loc D₁ (Z₁).data := by
+  have hdata : (V₁).EqOnLayers loc supp (Z₁).data := by
     refine H.containsLayerBlocks.averages_eqOnLayers_of_restrict_mem ?_
-    change SupportField.restrict D₁ (Z₁).field ∈ _
+    change SupportField.restrict supp (Z₁).field ∈ _
     rw [hreg.restrict_field]
     exact (H.isMinimal_axialMinimiser _ hreg.isRegularData).1.2
   have hc := (third_refinement_minimiserHyp (h𝒳 := h𝒳) (hL := hL) hK hO hDom h1 hn).hasCollar
@@ -324,8 +328,14 @@ theorem IsChainCentreAt.third_boundary_average
     rcases hx with rfl | rfl
     exacts [C.centre_mem_bondCells_left hi b, C.centre_mem_bondCells_right hi b]
   have hw : b ∈ C.bondsWithin i hi D₁ := Scales.bondsWithin_mono sdiff_subset hy
-  obtain ⟨hx, hx'⟩ := Scales.mem_bondsWithin.1 hw
-  have hav₂ := hZ.third_second_average hK hO h𝔫 h1 hn hν hν' hD hY hmin.hasCollar ha hloc hw hnot
+  have hsub : (𝔖₁).Y ⊆ supp :=
+    subset_inter sdiff_subset (h𝒳.sdiff_chainNbhd_subset_supportPlus hWp)
+  obtain ⟨hx, hx'⟩ := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono hsub hy)
+  have hcol := (hO.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
+    (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi
+      (isUnion_unionSites (g := C.pi n ℓ.ord_le) Y₁))).hasCollar
+  rw [inter_eq_left.2 hWp] at hcol
+  have hav₂ := hZ.third_second_average hK hO h𝔫 h1 hn hν hν' hD hY hcol ha hloc hw hnot
   have reg := Set.mem_of_eq_of_mem hreg.restrict_field
     (H.isMinimal_axialMinimiser (TransportRule.mean C.toScales hr₁ hG₁) hreg.isRegularData).1.1
   have hav := (avgSize).choose_spec.2 rfl loc H.two_mul_L_le hG₁ K.a₀v_pos.le
