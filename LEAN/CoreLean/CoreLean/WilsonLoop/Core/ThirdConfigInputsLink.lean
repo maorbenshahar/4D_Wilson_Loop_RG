@@ -34,7 +34,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {Zr : MinimiserCentre G C.toScales} {Wp : Finset (Site C.size)}
   {B : FlowBase N C.toScales} {A : ℓ.ChainArguments N}
   {h₀ : Finset (C.pi n ℓ.ord_le).Idx → GaugeTransform G.carrier (C.cellNum n)}
-  {θ χ₂ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ H₁ H₂ : Form1 N C.size}
+  {θ χ₂ : Site C.size → ℝ} {𝔄 A₀ y₃ 𝒜 y₂ Hinner Hreal : Form1 N C.size}
   {u₀ v k₃ h υ g₂ k₂ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) C.toScales}
   {D : ThirdPairData N C.toScales} {cr : Config N C.size} {ε : ℝ}
@@ -84,7 +84,7 @@ variable {sh : ℝ}
 local notation "K₂" => Label.thirdSurface ℓ P 𝒳 Y₁
 local notation "d₂" => movedForm (C.spacing 0) y₂ (-𝒜)
 local notation "a₂" => secondForm ℓ P 𝒳 Y₂ v y₃ (FlowBase.form B) A₀
-local notation "F₁" => ThirdPairData.surfaceFields D H₁ H₂ a₂ θ v
+local notation "F₁" => ThirdPairData.surfaceFields D Hinner Hreal a₂ θ v
 local notation "inner₁" => thirdInner (ℓ := ℓ) (P := P) (𝒳 := 𝒳) 𝔫 F₁ K₂ d₂ χ aX
 local notation "S₂" => LocalisedSetting.linkSource 𝔖₂ (FlowNumbers.rate ν) β V₂ 𝒜 E
 local notation "W₂" => expMul (C.spacing 0 : ℂ) y₂ (FlowBase.config B)
@@ -254,7 +254,7 @@ The global radii in `eq:third-smallness` are unchanged. -/
 theorem IsSecondOutput.third_configuration_cells (H₂out : output₂)
     {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
     {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
-    {U : Config N C.size} {H₃ : Form1 N C.size}
+    {U : Config N C.size} {H₁ H₂ H₃ : Form1 N C.size}
     (hA : A = h𝒳.pairArguments hL 𝔫 R s 𝒵 U f H₁ H₂ H₃)
     (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hY₂ : ℓ.IsConfigDomain 𝒳 Y₂)
     (h1 : 1 ≤ hₛ) (hn : hₛ < n) (hM : 2 ≤ 𝔫.toBoundaryParams.M₁)
@@ -262,7 +262,7 @@ theorem IsSecondOutput.third_configuration_cells (H₂out : output₂)
     (h₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 D₂ ⊆ D₃)
     (hδ : 0 ≤ ν.rate) (hC : Real.exp (8 * C.L * ν.rate) ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e)
     (hχ₂ : (𝔖₂).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n D₂ χ₂)
-    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr H₁ H₂ D) (hD : D.third = c₁)
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr Hinner Hreal D) (hD : D.third = c₁)
     (hsh : ∀ x ∈ (𝔖₁).Y, x ∈ siteNbhd hole (10 * C.L ^ mc * C.L ^ hₛ) → S₂ x ≤ sh)
     (h₂in : h𝒳.IsSecondArgument hL 𝔫 R s ν Y₃ Y₂ z Zr Z t τ₀ tΛ ϑbox e₃ ς B g₀ 𝔄 A k₃)
     (hsub' : Y₂ ⊆ Y₃)
@@ -531,7 +531,8 @@ theorem IsSecondOutput.third_configuration_cells (H₂out : output₂)
     refine ⟨max (coeff * min r d) (min p d),
       max_le (hmul.trans hdk) ((min_le_right _ _).trans hdK),
       max_le_max (mul_le_mul_of_nonneg_left (min_le_left _ _) hcf₀) (min_le_left _ _), ?_⟩
-    refine H₂out.third_stage_comparison_cells (D := D) (H₁ := H₁) (H₂ := H₂)
+    refine H₂out.third_stage_comparison_cells (D := D)
+      (H₁ := Hinner) (H₂ := Hreal)
       hsub hcol hmT hU ht₀ ht' hmove hb hy hb' hX hcut hsupp (hstageB X hX) (hone X hX)
       (hframe i hi b hb hy hb'.1 X hX hcut) (hχ X hX) ?_ ?_ ?_ (le_min hr₀ hd)
         ((min_le_right _ _).trans hrad) (le_min hp₀ hd)

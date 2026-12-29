@@ -2865,6 +2865,13 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigInputsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairs
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsApply
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsInside
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsLinks
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsMaps
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsNumbers
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairsRadii
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurfaceBounds
@@ -4467,6 +4474,7 @@ public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdConfigChainRuns
+public import CoreLean.WilsonLoop.Proof.ThirdConfigPairsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRuns
 public import CoreLean.WilsonLoop.Proof.ThirdExistsRunsTerms
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns

@@ -1321,6 +1321,19 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
   have _ := @Label.AreSmallOld.exists_ready_last_budget
   have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
+  -- Core prop:third-configuration, memberships on the enlarged domain of the link.
+  have _ := @Label.AreSmallOld.thirdField_mem_lieC
+  have _ := @Label.AreSmallOld.IsSecondOutput.extend_gauge
+  -- Core prop:membership-moves, eq:third-smallness and prop:third-inside.
+  have _ := @Label.AreSmallOld.exists_third_move_threshold
+  have _ := @Label.AreSmallOld.AreSecondConfigMaps.firstTwoLinks
+  have _ := @Label.AreSmallOld.HasMoveSources.third_smallness
+  have _ := @MinimiserConstants.IsCollarFlowConstants.exists_third_radius
+  have _ := @exists_third_log_bound
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside
+  -- Core prop:third-configuration on both bases of a run.
+  have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_moveSmallness
+  have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms
   trivial
 
 end CoreLean.WilsonLoop
