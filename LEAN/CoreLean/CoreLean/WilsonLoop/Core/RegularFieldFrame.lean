@@ -92,7 +92,7 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPair [NeZero N] {G : Gauge
     {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] {D : DomainSeq C.toScales e he R}
     {n w : ℕ} {hn : n ≤ C.k} {hG : G.LieInput} (hK : K.Supplies hG C.L)
     (hen : e + n ≤ C.mT + C.k) {κ : ℝ} {hw : w ≤ e}
-    {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ} {βd t : ℝ}
+    {ΩD} {E : ParameterFamilies (D.reblock w hw).toSeqDom hG C.eM n κ ΩD} {βd t : ℝ}
     (hE : K.AdmitsArguments D E βd t 0 ((C.L : ℝ) ^ 3 * t)) (heM : e ≤ C.eM)
     {A₀ B : Finset (C.pi n hn).Idx}
     {s : (C.pi n hn).Idx → ℂ} (hs : CubeSystem.IsCubeParameters κ A₀ B s) (hA₀ : A₀ ⊆ B)
@@ -120,6 +120,7 @@ theorem ArgumentNumbers.Supplies.isCubeFieldDefined_ofPair [NeZero N] {G : Gauge
     have hsub : (C.pi n hn).unionSites (CubeSystem.fieldCubes A₀ s) ⊆ Z :=
       CubeGrid.unionSites_mono (hs.fieldCubes_subset.trans (union_subset hA₀ subset_rfl))
     have hV' := eqOnBondsIn_toConfig_extend_restrict W V 1
+    have := E.fact_isWide
     refine admissible_QXT_eqOn G _ _ _ _ _
       (GridMaps.admissible_mono h fun x hx ↦ hZZ₁ (hsub hx)) ⟨?_, ?_, ?_⟩
     · intro x hx

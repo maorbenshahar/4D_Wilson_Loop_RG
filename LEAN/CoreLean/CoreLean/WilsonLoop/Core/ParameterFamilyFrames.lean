@@ -55,7 +55,8 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 section Defs
 
-variable (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT)))
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  (E : ParameterFamilies T hG m n κ ΩD) (Yc : Set (Tor (ellT T.L T.mT)))
   (σ : Finset (Tor (ellT T.L T.mT))) (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N)
   (k : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
 
@@ -73,7 +74,8 @@ def framedSourceSolution (𝔧 : Form1 N (SequenceAverages.N0 T)) (𝔟 : LBond 
 
 end Defs
 
-variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ Φ' : Quad T N}
   {k k' : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {𝔧 𝔧' : Form1 N (SequenceAverages.N0 T)} {𝔟 𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ}
@@ -199,6 +201,7 @@ private theorem isDefinedAt_transition (h : E.IsDefinedAt Yc σ s Φ)
     (h' : E.IsDefinedAt Yc σ s' Φ')
     (hF : AreFramesOn G (YSigma (S := T) m n Yc σ) Φ k Φ' k') :
     E.IsDefinedAt Yc σ s (Φ.gauge (transition (YSigma (S := T) m n Yc σ) k k')) :=
+  have := E.fact_isWide
   h.gauge hF.transition_mem (admissible_QXT_eqOn _ _ _ _ _ _ h'.adm hF.gauge_transition)
 
 /-- **The field `𝓗°` in a frame depends on the pair on `Y(σ)` only, and not on the frame** (Core

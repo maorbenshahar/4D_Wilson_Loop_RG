@@ -63,10 +63,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} 
 /-- **The constant of the source term of a source with bounded forms** (Core `lem:cut-source-size`,
 "The bound"): `C₁₉ (5 + 2e^{16L²c_□}) L^{2+β}`.  Besides `L`, `G` and `β`, the choice
 of `c_□` also depends on the walk exponent. -/
-def sourceConst (E : ParameterFamilies T hG m n κ) : ℝ :=
+def sourceConst {ΩD : Set (Tor (ellT T.L T.mT))} (E : ParameterFamilies T hG m n κ ΩD) : ℝ :=
   E.C₁₉ * ((5 + 2 * Real.exp (16 * (T.L : ℝ) ^ 2 * E.ccube)) * (T.L : ℝ) ^ 2 * (T.L : ℝ) ^ E.β)
 
-variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
 
 theorem sourceConst_nonneg : 0 ≤ E.sourceConst := by
@@ -146,7 +147,8 @@ namespace DomainSeq
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n hn).Idx}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B : Finset (C.pi n hn).Idx}
   {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} {𝔧 : Form1 N C.size}
 
 variable (E A₀ s) in

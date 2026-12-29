@@ -264,8 +264,9 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
       (∀ X ∈ 𝒳, X ⊆ Y₃ → ∀ b ∈ ℓ.treatedBoxBonds P X, A.cutReference n b.1 b.2 =
         ℓ.boxPairReferenceAt P X 𝔫 (R X) s (z X) (C.complexAverages A.config n) n b.1 b.2) →
       0 ≤ ϑ → 0 ≤ τ₀ → 0 ≤ tΛ → t ≤ ς₃ → ϑ ≤ ς₃ → τ₀ ≤ ς₃ → tΛ ≤ ς₃ → C.M * ς₃ ≤ c₀ →
-      ∀ {eW : ℕ} {hw : eW ≤ 𝔫.toBoundaryParams.eMc} {κ : ℝ}
-        (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].toSeqDom hG C.eM n κ),
+      ∀ {eW : ℕ} {hw : eW ≤ 𝔫.toBoundaryParams.eMc} {κ : ℝ} {ΩD}
+        (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].toSeqDom hG C.eM n κ
+          ΩD),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ (J : SecondEntryForms N C.size) (s₂ : (C.pi n ℓ.ord_le).Idx → ℂ),
       outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].IsCubeFieldDefined E
@@ -312,7 +313,7 @@ theorem exists_secondField_boundary_firstConfig {r : ℝ} (hr : G.IsLogRadius r)
   obtain ⟨C₃₇, hC₃₇, hfield⟩ := hfield C₁₉ θ hC₁₉
   refine ⟨C₃₇, hC₃₇, ?_⟩
   intro C hCL hmT n ℓ P 𝒳 h𝒳 hL 𝔫 R s ν Y₃ Y₂ z Zr Z Wp hr𝔫 hY hcol ha₀ hBd hsm Cfl Cl e ϑ t τ₀ β
-    tΛ ς₃ B 𝔄 y₃ A k₃ h₀ hZ hF hout hb hW₀ hϑ hτ₀ htΛ htς hϑς hτς htΛς hς eW hw κ E hE₁₉ hEθ hEβ
+    tΛ ς₃ B 𝔄 y₃ A k₃ h₀ hZ hF hout hb hW₀ hϑ hτ₀ htΛ htς hϑς hτς htΛς hς eW hw κ _ E hE₁₉ hEθ hEβ
     hθM J s₂ hdef a ha hc₁₂
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, hς₃⟩ := hς

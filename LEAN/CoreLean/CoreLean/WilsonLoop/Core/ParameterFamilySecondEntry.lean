@@ -66,7 +66,8 @@ variable {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
 (Core `lem:second-entry`(i), `eq:same-second-entry`): at two quadruples with one configuration in
 `Gᶜ` and antisymmetric `K`, which are admissible on the set `X(ω)` of the walk and have the same
 second entry at the interior bonds of `X(ω)`, the terms are the same. -/
-structure IsPairFunction (E : ParameterFamilies T hG m n κ) : Prop where
+structure IsPairFunction {ΩD : Set (Tor (ellT T.L T.mT))}
+    (E : ParameterFamilies T hG m n κ ΩD) : Prop where
   /-- The block size of the walks is at least `L³`, so that the bonds on which the fields live are
   interior bonds of `Y(σ)`. -/
   three_le : 3 ≤ T.mM
@@ -80,7 +81,8 @@ structure IsPairFunction (E : ParameterFamilies T hG m n κ) : Prop where
   Gt : GridMaps.SEProper (QXT (hM := E.hM) (hR := E.hR) G E.ccube E.cE E.RX E.γ E.β)
     (VOk G) E.ωT E.KT
 
-variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+variable {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ Φ' : Quad T N}
   {k k' : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {𝔟 𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ}
@@ -111,6 +113,7 @@ theorem IsPairFunction.solution_eq (hE : E.IsPairFunction) (h : E.IsDefinedAt Yc
     (hbb : ∀ c : LBond T, c.val.2.1 ∈ region T m n Yc σ → 𝔟 c = 𝔟' c) :
     (E.solution Yc σ s Φ 𝔟).val = (E.solution Yc σ s' Φ' 𝔟').val := by
   classical
+  have := E.fact_isWide
   set Y := YSigma (S := T) m n Yc σ
   set V := cutConfig Y Φ.U with hV
   have hVU {μ x} (hx : x ∈ Y) (hx' : x + unit _ μ ∈ Y) : V μ x = Φ.U μ x :=
@@ -173,6 +176,7 @@ theorem IsPairFunction.framedField_eq [CompactSpace G.carrier] [ConnectedSpace G
     (h𝔟' : E.IsSmallData Yc σ 1 (gaugeRow k'⁻¹ 𝔟')) :
     E.framedField Yc σ s Φ k 𝔟 = E.framedField Yc σ s' Φ' k' 𝔟' := by
   classical
+  have := E.fact_isWide
   set Y := YSigma (S := T) m n Yc σ
   -- the quadruple of the first frame, transformed to the second one
   set u : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ :=

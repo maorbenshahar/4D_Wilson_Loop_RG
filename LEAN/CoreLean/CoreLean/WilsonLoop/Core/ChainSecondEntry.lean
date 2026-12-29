@@ -110,7 +110,8 @@ namespace DomainSeq
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B B' : Finset (C.pi n hn).Idx}
+  {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B B' : Finset (C.pi n hn).Idx}
   {s s' : (C.pi n hn).Idx → ℂ} {F F' : PairFrame N C.size}
   {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 
@@ -212,7 +213,8 @@ variable {𝔫 : StageNumbers C G} {𝔟 : BoundaryParams C G} {hG : G.LieInput}
 /-- **The field `𝐇₃` reads the pair in `Y`, and not its frame** (Core, after `def:chain-fields`,
 with `lem:second-entry`(i)). -/
 theorem firstField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ C.eM}
-    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ} (hE : E.IsPairFunction)
+    {ΩD}
+    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD} (hE : E.IsPairFunction)
     (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (h : newWalkSeq[h𝒳, hL, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))
@@ -237,7 +239,7 @@ theorem firstField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ C.eM}
 `def:chain-fields`, with `lem:second-entry`(i)), here `Y`, for configurations `𝐔` which agree there
 and the same reference data in the boxes in `Y₃`. -/
 theorem secondField_eq_of_samePairOn {eW : ℕ} {hw : eW ≤ 𝔟.eMc}
-    {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD}
     (hE : E.IsPairFunction) (hY : Cubes.IsUnionOfComponents 𝒳 Y)
     (h : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
       (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y) t F (Cubes.shrink 1 Y))

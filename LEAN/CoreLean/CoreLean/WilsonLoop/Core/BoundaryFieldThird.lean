@@ -261,7 +261,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
       ∀ (Λ : Finset (C.pi n ℓ.ord_le).Idx → Finset (Site C.size)) (eW : ℕ) (hw : eW ≤ C.eM),
       h𝒳.IsSourceRegion hL Λ (ℓ.toDomainSeq.reblock eW hw) →
       (∀ X ∈ 𝒳, ℓ.oldNbhd X (P.oldOrder n) 3 ⊆ Λ X) →
-      ∀ (κ : ℝ) (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ),
+      ∀ (κ : ℝ) {ΩD} (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ (F : PairFrame N C.size), F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂) →
       ∀ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ, (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined E A₀ s₁ F
@@ -306,7 +306,7 @@ theorem exists_thirdField_boundary (L : ℕ) {K𝔳 : ℝ} (hK𝔳 : 0 ≤ K𝔳
   intro C₁₉ θ hC₁₉
   have hconst := boundaryFieldConst_nonneg L hC₁₉ θ
   refine ⟨boundaryFieldConst L C₁₉ θ * (K𝔳 + 1), by positivity, ?_⟩
-  intro C hCL n ℓ P 𝒳 h𝒳 hL eMc heMc Y₁ Y₂ A₀ hY₁ hA₀ Λ eW hw hS hΛ κ E hE₁₉ hEθ hEβ hθM F hF s₁
+  intro C hCL n ℓ P 𝒳 h𝒳 hL eMc heMc Y₁ Y₂ A₀ hY₁ hA₀ Λ eW hw hS hΛ κ _ E hE₁₉ hEθ hEβ hθM F hF s₁
     hdef 𝔟₁ 𝔧 ϑ' τ₁ hϑ' hτ hrow hrow₀ h𝔧 a ha hc₁₂
   subst hCL hE₁₉ hEθ
   have hr₀ : 0 ≤ K𝔳 * ϑ' := by positivity
@@ -381,7 +381,7 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
         (𝔟 : BoundaryParams C G), 7 ≤ C.R n → ∀ Y₁ Y₂ : Finset (C.pi n ℓ.ord_le).Idx,
       Cubes.IsUnionOfComponents 𝒳 Y₁ →
       ∀ (eW : ℕ) (hw : eW ≤ C.eM) (κ : ℝ)
-        (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ),
+        {ΩD} (E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ (F : PairFrame N C.size), F.IsBoundedOn G ((C.pi n ℓ.ord_le).unionSites Y₂) →
       ∀ s₁ : (C.pi n ℓ.ord_le).Idx → ℂ, (ℓ.toDomainSeq.reblock eW hw).IsCubeFieldDefined E
@@ -411,8 +411,8 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
         (C₃₈ * Real.exp (112 * κ - θ / 2 * C.M) *
           (ϑ' + Real.exp (-(1 / 8 * (θ / 2) * (C.L * C.M * C.R (P.oldOrder n + 1)))) * τ₁)) := by
   obtain ⟨C₃₈, hC₃₈, h⟩ := exists_thirdField_boundary G hG L hK𝔳 C₁₉ θ hC₁₉
-  refine ⟨C₃₈, hC₃₈, fun C hCL n ℓ P 𝒳 h𝒳 hL 𝔟 hR Y₁ Y₂ hY₁ eW hw κ E hE₁₉ hEθ hEβ hθM F hF s₁ hdef
-    V₀ ϑ' τ₁ hϑ' hτ hrow h𝔧 a ha hc₁₂ ↦ ?_⟩
+  refine ⟨C₃₈, hC₃₈, fun C hCL n ℓ P 𝒳 h𝒳 hL 𝔟 hR Y₁ Y₂ hY₁ eW hw κ _ E hE₁₉ hEθ hEβ hθM F hF s₁
+    hdef V₀ ϑ' τ₁ hϑ' hτ hrow h𝔧 a ha hc₁₂ ↦ ?_⟩
   obtain ⟨h₁, h₂⟩ := h C hCL n ℓ P 𝒳 h𝒳 hL 𝔟.eMc 𝔟.eMc_add_two_le Y₁ Y₂ _ hY₁ inter_subset_left _ eW
     hw (h𝒳.isSourceRegion_componentInterior hL hw hR le_rfl one_le_two)
     (fun X hX ↦ h𝒳.oldNbhd_three_subset_componentInterior hX one_le_two) κ E hE₁₉ hEθ hEβ hθM F hF
@@ -427,7 +427,8 @@ theorem Label.AreSmallOld.exists_unit_thirdField_le (L : ℕ) {K𝔳 C₁₉ : �
 @[simp]
 theorem DomainSeq.cubeForce_zero {C : CubeSystem} {e R n : ℕ} {he : e ≤ C.mT} [NeZero R]
     {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-    {E : ParameterFamilies D.toSeqDom hG C.eM n κ} (A₀ : Finset (C.pi n hn).Idx)
+    {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+    {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} (A₀ : Finset (C.pi n hn).Idx)
     (s : (C.pi n hn).Idx → ℂ) (F : PairFrame N C.size) : D.cubeForce E A₀ s F 0 = 0 := by
   have hJ : AdF1 (F.toGauge D)⁻¹ (Form1.cast D.size_eq_N0 (0 : Form1 N C.size)) = 0 := by
     rw [show Form1.cast D.size_eq_N0 (0 : Form1 N C.size) = 0 from
@@ -466,7 +467,7 @@ numbers be small. -/
 theorem Label.AreSmallOld.thirdField_boundary_hypotheses_one {C : CubeSystem} {n : ℕ}
     {ℓ : Label C n} (P : OperationParams) (𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx))
     (A₀ Y₂ : Finset (C.pi n ℓ.ord_le).Idx) {eW : ℕ} {hw : eW ≤ C.eM} {κ : ℝ}
-    {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
     (hc : 0 < E.ccube) (hE : 0 < E.cE) (hγ : 0 < E.γ) {s₁ : (C.pi n ℓ.ord_le).Idx → ℂ}
     (hs : CubeSystem.IsCubeParameters κ A₀ (Cubes.shrink 1 Y₂) s₁) {r₀ τ α : ℝ} (hr₀ : 0 ≤ r₀)
     (hτ : 0 ≤ τ) (hα : 0 ≤ α) (V : Finset (Site C.size)) :

@@ -102,7 +102,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
 /-- The radii of supplied families are positive. -/
 private theorem radii_pos [NeZero N] {T : SeqDom} {hG : G.LieInput} {m k : ℕ} {κ : ℝ}
-    {L : ℕ} {W : LocalisationWalkConstants L} {E : ParameterFamilies T hG m k κ} {γ : ℝ}
+    {L : ℕ} {W : LocalisationWalkConstants L} {ΩD : Set (Tor (ellT T.L T.mT))}
+    {E : ParameterFamilies T hG m k κ ΩD} {γ : ℝ}
     (hγ : 0 < γ) (h : W.IsSupplied γ E) : 0 < E.ccube ∧ 0 < E.cE ∧ 0 < E.γ ∧ 0 ≤ E.c₁₂ := by
   rw [h.ccube_eq, h.cE_eq, h.γ_eq, h.c₁₂_eq]
   exact ⟨W.cE_pos.trans_le W.cE_le, W.cE_pos, hγ, W.c₁₂_pos.le⟩

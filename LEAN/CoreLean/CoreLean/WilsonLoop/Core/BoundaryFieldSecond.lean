@@ -148,7 +148,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
         (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G) (Y₂ Y₃ : Finset (C.pi n ℓ.ord_le).Idx),
       Cubes.IsUnionOfComponents 𝒳 Y₂ → Cubes.IsUnionOfComponents 𝒳 Y₃ →
       ∀ (eW : ℕ) (hw : eW ≤ 𝔟.eMc) (κ : ℝ)
-        (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ),
+        {ΩD} (E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ (V : Config N C.size) (W₀ : ComplexData N C.toScales) (F : PairFrame N C.size) (ς₃ : ℝ),
       0 ≤ ς₃ → C.M * ς₃ ≤ c₀ →
@@ -192,7 +192,7 @@ theorem exists_secondField_boundary (L : ℕ) {K C𝔟 : ℝ} (hK : 1 ≤ K) (hC
     ⟨boundaryFieldConst L C₁₉ θ * (K₁ * (3 * C𝔟)), by
       have := boundaryFieldConst_nonneg L hC₁₉ θ
       positivity, ?_⟩⟩
-  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔟 Y₂ Y₃ hY₂ hY₃ eW hw κ E hE₁₉ hEθ hEβ hθM V W₀ F ς₃ hς₀ hς hbox hF
+  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔟 Y₂ Y₃ hY₂ hY₃ eW hw κ _ E hE₁₉ hEθ hEβ hθM V W₀ F ς₃ hς₀ hς hbox hF
     s₂ hdef a ha hc₁₂
   subst hCL hE₁₉ hEθ
   rw [le_div_iff₀ (by positivity)] at hς
@@ -252,7 +252,7 @@ theorem Label.AreSmallOld.secondField_boundary_hypotheses_one {C : CubeSystem} {
     {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
     (Y₃ : Finset (C.pi n ℓ.ord_le).Idx) {eW : ℕ} {hw : eW ≤ 𝔟.eMc} {κ : ℝ}
-    {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD}
     (hc : 0 < E.ccube) (hE : 0 < E.cE) (hγ : 0 < E.γ) {s₂ : (C.pi n ℓ.ord_le).Idx → ℂ}
     (hs : CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y₃)
       (Cubes.shrink 1 Y₃) s₂) {K σ α : ℝ} (hK : 1 ≤ K) (hσ : 0 ≤ σ) (hα : 0 ≤ α)

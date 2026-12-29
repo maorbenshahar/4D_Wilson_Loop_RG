@@ -277,7 +277,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {ϱ : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
   {s₀ κ : ℝ} {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
   {Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx} {eW : ℕ} {hw : eW ≤ C.eM}
-  {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+  {ΩD} {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD}
   {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size} {r₀ : ℝ}
 
 omit [NeZero N] [CompactSpace G.carrier] in
@@ -431,7 +431,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
       (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₃) ⊆
         (C.pi n ℓ.ord_le).unionSites Y →
       ∀ (eW : ℕ) (hw : eW ≤ C.eM) (κ : ℝ)
-        (E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ),
+        {ΩD} (E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD),
       E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ ε : ℝ, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
       ∀ (U : GField G C.size) (t n' : ℝ) (A : Form1 N C.size) (F : PairFrame N C.size),
@@ -467,7 +467,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_firstField_boundary
     (128 * C₁₉ * summationC1 L (1 / 2) (θ / 2)) * (6400 * B₈), by
       have := summationC1_nonneg L (1 / 2) (θ / 2)
       positivity, ?_⟩⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y eW hw κ E hE₁₉ hEθ hEβ hθM ε hε h16 h5 U t n'
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL Y₃ Y hY₃ hY hY₃Y eW hw κ _ E hE₁₉ hEθ hEβ hθM ε hε h16 h5 U t n'
     A F hF ht htc hn' s₃ hdef R ρ B₆ z hbA p hp hpR a ha hc₁₂
   obtain rfl := h𝔫.L_eq
   have heMc : 𝔫.cubeTest.eMc = eMc := by rw [h𝔫.cubeTest_eq]; rfl
@@ -536,7 +536,7 @@ theorem Label.AreSmallOld.firstField_boundary_hypotheses_one {C : CubeSystem} {n
     {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
     (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (hr : G.IsLogRadius r) (Y₃ Y : Finset (C.pi n ℓ.ord_le).Idx) {eW : ℕ} {hw : eW ≤ C.eM} {κ : ℝ}
-    {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies newWalkSeq[h𝒳, hL, hw].toSeqDom hG C.eM n κ ΩD}
     (hcu : 0 < E.ccube) (hE : 0 < E.cE) (hγ : 0 < E.γ) (hc₁₂ : 0 < E.c₁₂)
     {s₃ : (C.pi n ℓ.ord_le).Idx → ℂ}
     (hs : CubeSystem.IsCubeParameters κ (ℓ.chainFieldCentre P.toOperationParams 𝒳 Y)

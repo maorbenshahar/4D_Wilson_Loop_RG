@@ -354,7 +354,8 @@ theorem IsSourceFrame.pairSource_apply {V : Finset (Site C.size)}
       zero_mul]
 
 variable {e R : ℕ} {he' : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he' R} {hG : G.LieInput}
-  {κ : ℝ} {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n ℓ.ord_le).Idx}
+  {κ : ℝ} {ΩD : Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))}
+  {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ B : Finset (C.pi n ℓ.ord_le).Idx}
   {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size}
 
 /-- **The source term of the third field is `G̃(s₁)𝔧'` in the frame** (Core, the proof of
