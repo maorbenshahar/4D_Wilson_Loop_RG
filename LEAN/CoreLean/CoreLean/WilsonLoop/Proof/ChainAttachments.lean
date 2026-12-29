@@ -620,6 +620,10 @@ theorem chainAttachments : True := by
   have _ := @CoreTerm.IsDensityTerm.boundary_reading
   -- prop:lumped-real, (K4) outside the inner parts, with the spare exponential.
   have _ := @Label.LeftBehindValues.hasCubeTailBound_of_cubeExpansion.{0}
+  -- lem:component-cost, family bounds at the three lists and the new relic test.
+  have _ := @Density.IsDensity.componentFamilies
+  have _ := @CoreTerm.ComponentReading.common
+  have _ := @Label.ComponentEvaluation.hasRealTermBounds_iff
   trivial
 
 end CoreLean.WilsonLoop
