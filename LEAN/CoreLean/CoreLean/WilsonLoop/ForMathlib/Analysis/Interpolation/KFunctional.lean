@@ -28,7 +28,8 @@ and integrals with a factor, and only a new error pays the power, by `D_θ ≤ M
 * `le_two_mul_interpDist`: `R(f) ≤ 2 D_θ(f)` if `R ≤ 2 M`.
 * `interpDist_map_le`: a linear map with the bounds `A` in `M` and `B` in `R` costs at most
   `A^{1-θ} B^θ`; `interpDist_map_le_add` allows a displacement `ε`, which costs
-  `A^{1-θ} B^θ (2ε)^θ M(f)`; `interpDist_map_le_exp` is `eq:coefficient-distance`.
+  `A^{1-θ} B^θ (2ε)^θ M(f)`; `interpDist_map_le_exp` is the factor of `eq:coefficient-distance`, for
+  an abstract map whose bounds in `M` and `R` are hypotheses.
 * `le_sum_mul_kFunctional`: infima over finitely many approximants, chosen separately.
 * `exists_dyadic_approximants`: approximants at the parameters `t = 2^j`.
 * `le_mul_interpDist_of_le_rpow_mul_rpow`: a third seminorm `N ≤ c R^ϑ M^{1-ϑ}` is at most a
@@ -41,6 +42,10 @@ The two definitions take functions `M R : V → ℝ`; the theorems take elements
 file would stand in a new folder `Mathlib/Analysis/Interpolation/`, after
 `Mathlib/Analysis/Normed/Module/Seminorm/Basic.lean`.  The values are real: `D_θ` is the supremum
 of a bounded family for `θ ∈ [0, 1]` (`bddAbove_range_kFunctional`).
+`Real.le_rpow_mul_rpow_of_le` belongs in `Mathlib/Analysis/SpecialFunctions/Pow/Real.lean`.
+
+Open: the concrete form of `eq:coefficient-distance`, that is `interpDist_map_le_exp` for the
+alternating sum `CoreLean.ParamExp.boxDiff` of the Core's `lem:parameter-expansion`.
 
 ## References
 
@@ -72,11 +77,18 @@ theorem Real.le_rpow_mul_rpow_of_le {a b c θ : ℝ} (hθ : θ ∈ Icc (0 : ℝ)
       mul_le_mul (rpow_le_rpow hc ha (sub_nonneg.2 hθ.2)) (rpow_le_rpow hc hb hθ.1)
         (rpow_nonneg hc _) (rpow_nonneg (hc.trans ha) _)
 
+/-- A bound `y ≤ C D` for every `D > x` gives `y ≤ C x`. -/
+theorem Real.le_mul_of_forall_gt {x y C : ℝ} (h : ∀ D, x < D → y ≤ C * D) : y ≤ C * x := by
+  have hlim : Tendsto (fun D ↦ C * D) (𝓝[>] x) (𝓝 (C * x)) :=
+    ((continuous_const_mul C).tendsto x).mono_left nhdsWithin_le_nhds
+  exact ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono h)
+
 variable {V F G : Type*} [AddCommGroup V] [FunLike F V ℝ] [AddGroupSeminormClass F V ℝ]
   [FunLike G V ℝ] [AddGroupSeminormClass G V ℝ] {M : F} {R : G} {t θ : ℝ} {f : V}
 
 /-! ### The K-functional -/
 
+/-- The costs of the approximants are bounded below, by zero. -/
 theorem bddBelow_range_kFunctional (M : F) (R : G) (ht : 0 ≤ t) (f : V) :
     BddBelow (range fun g ↦ M (f - g) + t * R g) :=
   ⟨0, forall_mem_range.2 fun _ ↦
@@ -86,6 +98,7 @@ theorem bddBelow_range_kFunctional (M : F) (R : G) (ht : 0 ≤ t) (f : V) :
 theorem kFunctional_le (ht : 0 ≤ t) (f g : V) : kFunctional M R t f ≤ M (f - g) + t * R g :=
   ciInf_le (bddBelow_range_kFunctional M R ht f) g
 
+/-- The K-functional is nonnegative. -/
 theorem kFunctional_nonneg (ht : 0 ≤ t) (f : V) : 0 ≤ kFunctional M R t f :=
   Real.iInf_nonneg fun _ ↦ add_nonneg (apply_nonneg M _) (mul_nonneg ht (apply_nonneg R _))
 
@@ -97,14 +110,15 @@ theorem kFunctional_le_left (ht : 0 ≤ t) (f : V) : kFunctional M R t f ≤ M f
 theorem kFunctional_le_right (ht : 0 ≤ t) (f : V) : kFunctional M R t f ≤ t * R f := by
   simpa using kFunctional_le (M := M) (R := R) ht f f
 
+/-- At the parameter `t = 0` the approximant `f` costs nothing. -/
 @[simp]
 theorem kFunctional_zero_left (f : V) : kFunctional M R 0 f = 0 :=
   le_antisymm (by simpa using kFunctional_le_right (M := M) (R := R) le_rfl f)
     (kFunctional_nonneg le_rfl f)
 
 /-- Below every number larger than `K_f(t)` there is the cost of an approximant. -/
-theorem exists_lt_of_kFunctional_lt {V : Type*} [AddGroup V] {M R : V → ℝ} {f : V} {c : ℝ}
-    (h : kFunctional M R t f < c) :
+theorem exists_lt_of_kFunctional_lt {V : Type*} [Sub V] [Nonempty V] {M R : V → ℝ} {f : V}
+    {c : ℝ} (h : kFunctional M R t f < c) :
     ∃ g, M (f - g) + t * R g < c :=
   exists_lt_of_ciInf_lt h
 
@@ -124,6 +138,7 @@ theorem le_kFunctional (ht : 0 ≤ t) {c : ℝ}
     simp only [sub_zero, map_zero, mul_zero, add_zero] at this
     linarith
 
+/-- The K-functional is subadditive (Supplement, after `eq:interpolation-distance`). -/
 theorem kFunctional_add_le (ht : 0 ≤ t) (f₁ f₂ : V) :
     kFunctional M R t (f₁ + f₂) ≤ kFunctional M R t f₁ + kFunctional M R t f₂ := by
   refine le_ciInf_add_ciInf fun g₁ g₂ ↦ (kFunctional_le ht _ (g₁ + g₂)).trans ?_
@@ -153,17 +168,16 @@ theorem le_sum_mul_kFunctional {ι : Type*} [Fintype ι] {V : ι → Type*} [∀
     {M R : ∀ i, V i → ℝ} {w : ι → ℝ} (hw : ∀ i, 0 ≤ w i) {f : ∀ i, V i} {c : ℝ}
     (h : ∀ g : ∀ i, V i, c ≤ ∑ i, w i * (M i (f i - g i) + t * R i (g i))) :
     c ≤ ∑ i, w i * kFunctional (M i) (R i) t (f i) := by
-  have key (ε : ℝ) (hε : 0 < ε) :
-      c ≤ ∑ i, w i * (kFunctional (M i) (R i) t (f i) + ε) := by
+  have key : c - ∑ i, w i * kFunctional (M i) (R i) t (f i) ≤ (∑ i, w i) * 0 := by
+    refine Real.le_mul_of_forall_gt fun ε hε ↦ ?_
     have hex (i : ι) : ∃ g, M i (f i - g) + t * R i g < kFunctional (M i) (R i) t (f i) + ε :=
       have : Nonempty (V i) := ⟨f i⟩
-      exists_lt_of_ciInf_lt (lt_add_of_pos_right _ hε)
+      exists_lt_of_kFunctional_lt (lt_add_of_pos_right _ hε)
     choose g hg using hex
-    exact (h g).trans (sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hg i).le (hw i))
-  have hlim : Tendsto (fun ε : ℝ ↦ ∑ i, w i * (kFunctional (M i) (R i) t (f i) + ε)) (𝓝[>] 0)
-      (𝓝 (∑ i, w i * (kFunctional (M i) (R i) t (f i) + 0))) :=
-    (Continuous.tendsto (by fun_prop) 0).mono_left nhdsWithin_le_nhds
-  simpa using ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono key)
+    have h' := (h g).trans (sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hg i).le (hw i))
+    simp only [mul_add, sum_add_distrib, ← sum_mul] at h'
+    linarith
+  linarith
 
 /-! ### The interpolation distance -/
 
@@ -190,6 +204,7 @@ theorem bddAbove_range_kFunctional (M : F) (R : G) (hθ : θ ∈ Icc (0 : ℝ) 1
   rw [Real.rpow_neg (le_of_lt ht), inv_mul_le_iff₀ (Real.rpow_pos_of_pos ht θ)]
   exact kFunctional_le_rpow_mul hθ (le_of_lt ht) f
 
+/-- The interpolation distance is nonnegative. -/
 theorem interpDist_nonneg (M : F) (R : G) (θ : ℝ) (f : V) : 0 ≤ interpDist M R θ f :=
   Real.iSup_nonneg fun ⟨_, ht⟩ ↦
     mul_nonneg (Real.rpow_nonneg (le_of_lt ht) _) (kFunctional_nonneg (le_of_lt ht) f)
@@ -206,6 +221,10 @@ theorem kFunctional_le_rpow_mul_interpDist (hθ : θ ∈ Icc (0 : ℝ) 1) (ht : 
 theorem interpDist_le_rpow_mul_rpow (hθ : θ ∈ Icc (0 : ℝ) 1) (f : V) :
     interpDist M R θ f ≤ M f ^ (1 - θ) * R f ^ θ :=
   interpDist_le fun _ ht ↦ kFunctional_le_rpow_mul hθ ht.le f
+
+/-- `D_θ(f)` vanishes with `M(f)`. -/
+theorem interpDist_nonpos_of_left_nonpos (h : M f ≤ 0) : interpDist M R θ f ≤ 0 :=
+  interpDist_le fun t ht ↦ by simpa using (kFunctional_le_left (R := R) ht.le f).trans h
 
 /-- `D_θ(f) ≤ c^θ M(f)` if `R(f) ≤ c M(f)`; in the Supplement `c = 2`. -/
 theorem interpDist_le_rpow_mul_left (hθ : θ ∈ Icc (0 : ℝ) 1) {c : ℝ} (hc : 0 ≤ c)
@@ -239,11 +258,14 @@ theorem le_two_mul_interpDist (hθ : θ ∈ Icc (0 : ℝ) 1) (h : ∀ g, R g ≤
     (mul_le_mul_of_nonneg_right ?_ (interpDist_nonneg M R θ f))
   simpa using Real.rpow_le_rpow_of_exponent_le one_le_two (sub_le_self 1 hθ.1)
 
+/-- The interpolation distance of zero vanishes. -/
 @[simp]
 theorem interpDist_zero (M : F) (R : G) (θ : ℝ) : interpDist M R θ (0 : V) = 0 :=
   le_antisymm (interpDist_le fun t ht ↦ by
     simpa using kFunctional_le_left (M := M) (R := R) ht.le 0) (interpDist_nonneg M R θ 0)
 
+/-- **The interpolation distance is subadditive** (Supplement, after
+`eq:interpolation-distance`). -/
 theorem interpDist_add_le (hθ : θ ∈ Icc (0 : ℝ) 1) (f₁ f₂ : V) :
     interpDist M R θ (f₁ + f₂) ≤ interpDist M R θ f₁ + interpDist M R θ f₂ :=
   interpDist_le fun t ht ↦ by
@@ -252,6 +274,7 @@ theorem interpDist_add_le (hθ : θ ∈ Icc (0 : ℝ) 1) (f₁ f₂ : V) :
       (add_le_add (kFunctional_le_rpow_mul_interpDist hθ ht.le f₁)
         (kFunctional_le_rpow_mul_interpDist hθ ht.le f₂))
 
+/-- Subadditivity of the interpolation distance for finite sums. -/
 theorem interpDist_sum_le (hθ : θ ∈ Icc (0 : ℝ) 1) {ι : Type*} (s : Finset ι) (f : ι → V) :
     interpDist M R θ (∑ i ∈ s, f i) ≤ ∑ i ∈ s, interpDist M R θ (f i) :=
   le_sum_of_subadditive _ (interpDist_zero M R θ).le (interpDist_add_le hθ) s f
@@ -329,11 +352,9 @@ theorem interpDist_map_le_add (hθ : θ ∈ Icc (0 : ℝ) 1) (hA : 0 ≤ A) (hB 
       A ^ (1 - θ) * B ^ θ * (interpDist M R θ f + (2 * ε) ^ θ * M f) := by
   have hf := apply_nonneg M f
   have hD := interpDist_nonneg M R θ f
-  refine interpDist_le fun t ht ↦ ?_
   rcases hA.eq_or_lt with rfl | hA
-  · refine (kFunctional_le_left ht.le _).trans ((hM f).trans ?_)
-    rw [zero_mul]
-    positivity
+  · exact (interpDist_nonpos_of_left_nonpos (by simpa using hM f)).trans (by positivity)
+  refine interpDist_le fun t ht ↦ ?_
   have h : min A (2 * t * B * ε) ≤ t ^ θ * (A ^ (1 - θ) * B ^ θ) * (2 * ε) ^ θ := by
     refine (Real.le_rpow_mul_rpow_of_le hθ (by positivity) (min_le_left _ _)
       (min_le_right _ _)).trans_eq ?_
@@ -354,12 +375,10 @@ theorem interpDist_map_le (hθ : θ ∈ Icc (0 : ℝ) 1) (hA : 0 ≤ A) (hB : 0 
     (hM : ∀ g, M' (T g) ≤ A * M g) (hR : ∀ g, R' (T g) ≤ B * R g) (f : V) :
     interpDist M' R' θ (T f) ≤ A ^ (1 - θ) * B ^ θ * interpDist M R θ f := by
   -- `interpDist_map_le_add` with `ε = 0` has the term `0 ^ θ * M f`, not zero for `θ = 0`.
-  refine interpDist_le fun t ht ↦ ?_
+  have hD := interpDist_nonneg M R θ f
   rcases hA.eq_or_lt with rfl | hA
-  · refine (kFunctional_le_left ht.le _).trans ((hM f).trans ?_)
-    have := interpDist_nonneg M R θ f
-    rw [zero_mul]
-    positivity
+  · exact (interpDist_nonpos_of_left_nonpos (by simpa using hM f)).trans (by positivity)
+  refine interpDist_le fun t ht ↦ ?_
   have h := kFunctional_map_le_add hA hB le_rfl hM (fun g ↦ by simpa using hR g) ht.le f
   rw [mul_zero, min_eq_right hA.le, zero_mul, add_zero] at h
   refine h.trans ((mul_le_mul_of_nonneg_left
@@ -372,9 +391,13 @@ theorem interpDist_map_le_self (hθ : θ ∈ Icc (0 : ℝ) 1) (hM : ∀ g, M' (T
   simpa using interpDist_map_le hθ zero_le_one zero_le_one (fun g ↦ by simpa using hM g)
     (fun g ↦ by simpa using hR g) f
 
-/-- **The interpolation distance of a coefficient** (Supplement, `eq:coefficient-distance`): the
-coefficient of `q` parameters costs `(r - 1)^{-q}` in `M`, by Cauchy's formula on the discs of
-radius `r`, and `2^q` in `R`, as an alternating sum over the `2^q` real vertices. -/
+/-- **The factor of a coefficient** (Supplement, `eq:coefficient-distance`), for an abstract linear
+map `T`: if `T` has the bounds `(r - 1)^{-q}` in `M` and `2^q` in `R`, it costs
+`exp (-((1 - θ) log (r - 1) - θ log 2) q)`.  Both bounds are hypotheses.  In the Supplement `T`
+takes a reading to a coefficient of `q` parameters; the first bound is Cauchy's formula on the
+circles of the Core's `lem:parameter-expansion`, the second the alternating sum over the `2^q` real
+vertices.
+The concrete statement, for `CoreLean.ParamExp.boxDiff`, is open. -/
 theorem interpDist_map_le_exp (hθ : θ ∈ Icc (0 : ℝ) 1) {r : ℝ} (hr : 1 < r) {q : ℕ}
     (hM : ∀ g, M' (T g) ≤ ((r - 1) ^ q)⁻¹ * M g) (hR : ∀ g, R' (T g) ≤ 2 ^ q * R g) (f : V) :
     interpDist M' R' θ (T f) ≤
@@ -474,6 +497,63 @@ private theorem le_add_mul_inv_of_geometric_steps [AddGroupSeminormClass K V ℝ
   rw [sub_add_cancel] at h
   linarith [hsum n, hgeom n, hlast n]
 
+/-- The increments of the dyadic approximants in the third seminorm. -/
+private theorem apply_sub_succ_le (hθ : θ ∈ Icc (0 : ℝ) 1) (hϑ : ϑ ∈ Icc (0 : ℝ) 1) (hc : 0 ≤ c)
+    (hN : ∀ g, N g ≤ c * (R g ^ ϑ * M g ^ (1 - ϑ))) {D : ℝ} (hD : 0 ≤ D) {g : ℕ → V}
+    (hMg : ∀ j, M (f - g j) ≤ D * ((2 : ℝ) ^ j) ^ θ)
+    (hRg : ∀ j, 2 ^ j * R (g j) ≤ D * ((2 : ℝ) ^ j) ^ θ) (j : ℕ) :
+    N (g j - g (j + 1)) ≤ 3 * c * D * ((2 : ℝ) ^ (θ - ϑ)) ^ j := by
+  have hpow : ((2 : ℝ) ^ (j + 1)) ^ θ ≤ 2 * ((2 : ℝ) ^ j) ^ θ := by
+    rw [pow_succ', Real.mul_rpow two_pos.le (by positivity)]
+    gcongr
+    simpa using Real.rpow_le_rpow_of_exponent_le one_le_two hθ.2
+  have hDpow := mul_le_mul_of_nonneg_left hpow hD
+  have h₁ : M (g j - g (j + 1)) ≤ M (f - g (j + 1)) + M (f - g j) := by
+    simpa using map_sub_le_add M (f - g (j + 1)) (f - g j)
+  have h₂ := mul_le_mul_of_nonneg_left (map_sub_le_add R (g j) (g (j + 1)))
+    (by positivity : (0 : ℝ) ≤ 2 ^ j)
+  have h₃ := (hRg (j + 1)).trans hDpow
+  rw [pow_succ'] at h₃
+  have h₄ : 0 ≤ D * ((2 : ℝ) ^ j) ^ θ := by positivity
+  have h := le_mul_pow_of_le_rpow_mul_rpow (θ := θ) hc hϑ hN (E := 3 * D) (by positivity) j
+    (g := g j - g (j + 1)) (by linarith [hMg j, hMg (j + 1)]) (by linarith [hRg j])
+  linarith
+
+/-- The bound of `N f` by a number `D > D_θ(f)`. -/
+private theorem le_mul_of_interpDist_lt [AddGroupSeminormClass K V ℝ]
+    (hθ : 0 ≤ θ) (hθϑ : θ < ϑ) (hϑ : ϑ ≤ 1) (hc : 0 ≤ c) (hRM : ∀ g, R g ≤ 2 * M g)
+    (hN : ∀ g, N g ≤ c * (R g ^ ϑ * M g ^ (1 - ϑ))) {D : ℝ} (hD : interpDist M R θ f < D) :
+    N f ≤ 5 * c / (1 - 2 ^ (θ - ϑ)) * D := by
+  have hθ' : θ ∈ Icc (0 : ℝ) 1 := ⟨hθ, hθϑ.le.trans hϑ⟩
+  have hϑ' : ϑ ∈ Icc (0 : ℝ) 1 := ⟨hθ.trans hθϑ.le, hϑ⟩
+  have hD0 : 0 < D := (interpDist_nonneg M R θ f).trans_lt hD
+  obtain ⟨g, hMg, hRg⟩ := exists_dyadic_approximants hθ' hD
+  have hstep := apply_sub_succ_le hθ' hϑ' hc hN hD0.le hMg hRg
+  -- The first error.
+  have h₀ : N (f - g 0) ≤ 2 * c * D := by
+    have h₁ : M (f - g 0) ≤ D := by simpa using hMg 0
+    have h := le_mul_pow_of_le_rpow_mul_rpow (θ := θ) hc hϑ' hN (E := 2 * D) (by positivity) 0
+      (g := f - g 0) (by simp; linarith) (by simp; linarith [hRM (f - g 0)])
+    rw [pow_zero, mul_one] at h
+    linarith
+  -- The last approximant.
+  have hlast (n : ℕ) : N (g n) ≤ c * (M f + D) * ((2 : ℝ) ^ (θ - ϑ)) ^ n := by
+    have hMf := apply_nonneg M f
+    have h1 : 1 ≤ ((2 : ℝ) ^ n) ^ θ := Real.one_le_rpow (one_le_pow₀ one_le_two) hθ
+    refine le_mul_pow_of_le_rpow_mul_rpow hc hϑ' hN (by positivity) n ?_ ?_
+    · have h₁ : M (g n) ≤ M f + M (f - g n) := by simpa using map_sub_le_add M f (f - g n)
+      nlinarith [hMg n]
+    · nlinarith [hRg n]
+  set q : ℝ := 2 ^ (θ - ϑ)
+  have hq0 : 0 ≤ q := by positivity
+  have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (sub_neg.2 hθϑ)
+  have hf := le_add_mul_inv_of_geometric_steps hq0 hq1 (by positivity) h₀ hstep hlast
+  have hinv : 1 ≤ (1 - q)⁻¹ := (one_le_inv₀ (sub_pos.2 hq1)).2 (by linarith)
+  have hcD : 0 ≤ c * D := by positivity
+  calc N f ≤ 2 * (c * D) * 1 + 3 * c * D * (1 - q)⁻¹ := by linarith
+    _ ≤ 2 * (c * D) * (1 - q)⁻¹ + 3 * c * D * (1 - q)⁻¹ := by gcongr
+    _ = 5 * c / (1 - q) * D := by ring
+
 /-- **Return to a third seminorm** (Supplement, "Returning to a complex test").  Let `R ≤ 2 M`, and
 let `N` be a seminorm with `N ≤ c R^ϑ M^{1-ϑ}`.  Then `N ≤ 5 c (1 - 2^{-(ϑ-θ)})⁻¹ D_θ` for `θ < ϑ`:
 the approximants `g_j` at `t = 2^j` have increments with `N(g_{j+1} - g_j) ≤ 3 c D 2^{-j(ϑ-θ)}`.
@@ -484,60 +564,8 @@ the difference of the two runs on a smaller complex disc, and the hypothesis on 
 theorem le_mul_interpDist_of_le_rpow_mul_rpow [AddGroupSeminormClass K V ℝ]
     (hθ : 0 ≤ θ) (hθϑ : θ < ϑ) (hϑ : ϑ ≤ 1) (hc : 0 ≤ c)
     (hRM : ∀ g, R g ≤ 2 * M g) (hN : ∀ g, N g ≤ c * (R g ^ ϑ * M g ^ (1 - ϑ))) (f : V) :
-    N f ≤ 5 * c / (1 - 2 ^ (θ - ϑ)) * interpDist M R θ f := by
-  have hθ' : θ ∈ Icc (0 : ℝ) 1 := ⟨hθ, hθϑ.le.trans hϑ⟩
-  have hϑ' : ϑ ∈ Icc (0 : ℝ) 1 := ⟨hθ.trans hθϑ.le, hϑ⟩
-  set q : ℝ := 2 ^ (θ - ϑ)
-  have hq0 : 0 ≤ q := by positivity
-  have hq1 : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg one_lt_two (sub_neg.2 hθϑ)
-  have hq : 0 < 1 - q := sub_pos.2 hq1
-  -- It suffices to bound `N f` by every `D > D_θ(f)`.
-  have key (D : ℝ) (hD : interpDist M R θ f < D) : N f ≤ 5 * c / (1 - q) * D := by
-    have hD0 : 0 < D := (interpDist_nonneg M R θ f).trans_lt hD
-    obtain ⟨g, hMg, hRg⟩ := exists_dyadic_approximants hθ' hD
-    -- The first error.
-    have h₀ : N (f - g 0) ≤ 2 * c * D := by
-      have h₁ : M (f - g 0) ≤ D := by simpa using hMg 0
-      have h := le_mul_pow_of_le_rpow_mul_rpow (θ := θ) hc hϑ' hN (E := 2 * D) (by positivity) 0
-        (g := f - g 0) (by simp; linarith) (by simp; linarith [hRM (f - g 0)])
-      rw [pow_zero, mul_one] at h
-      linarith
-    -- The increments.
-    have hstep (j : ℕ) : N (g j - g (j + 1)) ≤ 3 * c * D * q ^ j := by
-      have hpow : ((2 : ℝ) ^ (j + 1)) ^ θ ≤ 2 * ((2 : ℝ) ^ j) ^ θ := by
-        rw [pow_succ', Real.mul_rpow two_pos.le (by positivity)]
-        gcongr
-        simpa using Real.rpow_le_rpow_of_exponent_le one_le_two hθ'.2
-      have hDpow := mul_le_mul_of_nonneg_left hpow hD0.le
-      have h₁ : M (g j - g (j + 1)) ≤ M (f - g (j + 1)) + M (f - g j) := by
-        simpa using map_sub_le_add M (f - g (j + 1)) (f - g j)
-      have h₂ := mul_le_mul_of_nonneg_left (map_sub_le_add R (g j) (g (j + 1)))
-        (by positivity : (0 : ℝ) ≤ 2 ^ j)
-      have h₄ : 0 ≤ D * ((2 : ℝ) ^ j) ^ θ := by positivity
-      have h₃ := (hRg (j + 1)).trans hDpow
-      rw [pow_succ'] at h₃
-      have h := le_mul_pow_of_le_rpow_mul_rpow (θ := θ) hc hϑ' hN (E := 3 * D) (by positivity) j
-        (g := g j - g (j + 1)) (by linarith [hMg j, hMg (j + 1)])
-        (by linarith [hRg j])
-      linarith
-    -- The last approximant.
-    have hlast (n : ℕ) : N (g n) ≤ c * (M f + D) * q ^ n := by
-      have hMf := apply_nonneg M f
-      have h1 : 1 ≤ ((2 : ℝ) ^ n) ^ θ := Real.one_le_rpow (one_le_pow₀ one_le_two) hθ
-      refine le_mul_pow_of_le_rpow_mul_rpow hc hϑ' hN (by positivity) n ?_ ?_
-      · have h₁ : M (g n) ≤ M f + M (f - g n) := by simpa using map_sub_le_add M f (f - g n)
-        nlinarith [hMg n]
-      · nlinarith [hRg n]
-    have hf := le_add_mul_inv_of_geometric_steps hq0 hq1 (by positivity) h₀ hstep hlast
-    have hinv : 1 ≤ (1 - q)⁻¹ := (one_le_inv₀ hq).2 (by linarith)
-    have hcD : 0 ≤ c * D := by positivity
-    calc N f ≤ 2 * (c * D) * 1 + 3 * c * D * (1 - q)⁻¹ := by linarith
-      _ ≤ 2 * (c * D) * (1 - q)⁻¹ + 3 * c * D * (1 - q)⁻¹ := by gcongr
-      _ = 5 * c / (1 - q) * D := by ring
-  have hlim : Tendsto (fun D ↦ 5 * c / (1 - q) * D) (𝓝[>] interpDist M R θ f)
-      (𝓝 (5 * c / (1 - q) * interpDist M R θ f)) :=
-    (Continuous.tendsto (by fun_prop) _).mono_left nhdsWithin_le_nhds
-  exact ge_of_tendsto hlim (eventually_mem_nhdsWithin.mono key)
+    N f ≤ 5 * c / (1 - 2 ^ (θ - ϑ)) * interpDist M R θ f :=
+  Real.le_mul_of_forall_gt fun _ hD ↦ le_mul_of_interpDist_lt hθ hθϑ hϑ hc hRM hN hD
 
 /-- **Return to a third seminorm, uniformly in `θ`**: for `θ ≤ ϑ / 2`, the choice of the Supplement,
 the constant depends on `c` and `ϑ` only. -/

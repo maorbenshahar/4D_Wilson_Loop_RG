@@ -109,10 +109,10 @@ theorem norm_le (hS : IsHolomorphicSlicing φ r S) (g : V) (z : ℂ) (hz : z ∈
 oscillation over the pairs. -/
 theorem oscSeminorm_le (hS : IsHolomorphicSlicing φ r S) {z : ℂ} (hz : z ∈ ball 0 r)
     (hQ : ∀ p p', (p, p') ∈ Q' → (φ z p, φ z p') ∈ Q) (g : V) :
-    (lp.oscSeminorm ℂ Q').comp V'.subtype (S g z) ≤ (lp.oscSeminorm ℂ Q).comp V.subtype g := by
-  refine (lp.oscSeminorm_le_iff (𝕜 := ℂ) (apply_nonneg _ _)).2 fun p p' h ↦ ?_
-  exact (congrArg norm (congrArg₂ (· - ·) (hS.apply_eq g z hz p) (hS.apply_eq g z hz p'))).trans_le
-    (lp.norm_sub_le_oscSeminorm (𝕜 := ℂ) (hQ p p' h) _)
+    pairedOsc V' Q' (S g z) ≤ pairedOsc V Q g := by
+  refine (pairedOsc_le_iff (apply_nonneg _ _)).2 fun p p' h ↦ ?_
+  rw [hS.apply_eq g z hz, hS.apply_eq g z hz]
+  exact norm_sub_le_pairedOsc (hQ p p' h) g
 
 variable [CompleteSpace E] [CompleteSpace V']
 
@@ -158,8 +158,7 @@ theorem pairedDist_iteratedDeriv_le (hS : IsHolomorphicSlicing φ r S) {δ ρ : 
   have hδr : δ < r :=
     (lt_mul_of_one_lt_right hδ (Polynomial.Chebyshev.one_lt_add_inv_div_two hρ)).trans hr
   exact interpDist_iteratedDeriv_le (M := normSeminorm ℂ V)
-    (R := (lp.oscSeminorm ℂ Q).comp V.subtype) (R' := (lp.oscSeminorm ℂ Q').comp V'.subtype)
-    (ev := S.toAddMonoidHom)
+    (R := pairedOsc V Q) (R' := pairedOsc V' Q') (ev := S.toAddMonoidHom)
     ((lp.continuous_oscSeminorm (𝕜 := ℂ) Q').comp continuous_subtype_val) hδ hρ hr
     hS.differentiableOn hS.norm_le
     (fun g x hx ↦ hS.oscSeminorm_le (by simpa using hx.trans_lt hδr) (hQ x hx) g) hθ k hx f
@@ -174,8 +173,7 @@ theorem pairedDist_iteratedDeriv_le_of_le_half (hS : IsHolomorphicSlicing φ r S
       2 ^ k * (∑' m : ℤ, |(m : ℝ)| ^ (2 * k) * (2 ^ (-(1 / 2) : ℝ)) ^ m.natAbs) * r⁻¹ ^ k *
         pairedDist V Q θ f :=
   interpDist_iteratedDeriv_le_of_le_half (M := normSeminorm ℂ V)
-    (R := (lp.oscSeminorm ℂ Q).comp V.subtype) (R' := (lp.oscSeminorm ℂ Q').comp V'.subtype)
-    (ev := S.toAddMonoidHom)
+    (R := pairedOsc V Q) (R' := pairedOsc V' Q') (ev := S.toAddMonoidHom)
     ((lp.continuous_oscSeminorm (𝕜 := ℂ) Q').comp continuous_subtype_val) hr
     hS.differentiableOn hS.norm_le
     (fun g x hx ↦ hS.oscSeminorm_le (by simpa using hx.trans_lt (half_lt_self hr)) (hQ x hx) g)
