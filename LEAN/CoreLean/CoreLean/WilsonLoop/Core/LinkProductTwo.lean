@@ -2,6 +2,7 @@ module
 
 public import CoreLean.FT1
 public import CoreLean.WilsonLoop.Core.BoxFrameField
+public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.GaugedDifference
 public import CoreLean.WilsonLoop.Core.LogMoveField
 public import CoreLean.WilsonLoop.Core.MembershipThroughLinks

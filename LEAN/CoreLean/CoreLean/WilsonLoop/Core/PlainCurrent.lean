@@ -2,6 +2,7 @@ module
 
 public import CoreLean.RetainedHaarDensity
 public import CoreLean.WilsonLoop.Core.ChainFarFrame
+public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.ThirdPairInside

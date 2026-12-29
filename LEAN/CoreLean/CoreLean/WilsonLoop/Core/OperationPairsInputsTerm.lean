@@ -161,7 +161,8 @@ theorem Tested.fresh (Z : (B.toParameterConstants γ hγ).ChainRunSetting G Q eM
     {y : t.Field} (hy : t.integrand y ≠ 0) :
     Tested (Z.constructionNumbers R b) Z.runData.c t y := by
   obtain ⟨j, rfl⟩ := ht
-  refine Tested.of_support (Z.runData.stateLocal_freshForm _ hn _ j)
+  refine Tested.of_support (Z.runData.stateLocal_freshForm
+      (Z.setting.stateLocal_historyForm Z.runData Z.run.β Z.run.x n hn.le) hn _ j)
     (Z.runData.hasHistories_fresh
       (Z.setting.stateLocal_historyForm Z.runData Z.run.β Z.run.x n hn.le)
       (Z.setting.hasHistories_historyDensity Z.runData Z.run.β Z.run.x hn.le) _ j)

@@ -145,7 +145,7 @@ theorem HasExplicitConditions.membership_step
   have hA := (hm.isMoveField (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _))
     P.setting.pair (R.ρ₂_pos n).le).mono hρ
   have hs := explicitConditions_step P.setting.hG hComplex P.setting.pair hL
-    (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega) hn hj
+    (show 1 ≤ C.eM by have := C.eM₂_add_two_le; omega) (Nat.le_of_succ_le hn) hj
     (by rw [hsep.zero]; exact Scales.toTorus_univ) (by rw [hΩ0]; exact Scales.toTorus_univ)
     (fun i hi y hy z hz ↦ hsep.sep i hi y hy z (by
       rwa [show Lattices.sp C.seqDom.L C.seqDom.k (i + 1) = C.spacing (i + 1)

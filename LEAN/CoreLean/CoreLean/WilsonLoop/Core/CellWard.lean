@@ -169,11 +169,11 @@ theorem fderiv_fderiv_pairGradient_eq_zero (hsimple : G.IsSimple)
     funext b
     cases b with
     | inl b =>
-      change _ - _ = toLieC hG (_ - _) + Complex.I • toLieC hG (_ - _)
+      change _ - _ = LieSpace.toLieC hG (_ - _) + Complex.I • LieSpace.toLieC hG (_ - _)
       simp only [map_sub, Pi.add_apply, Pi.smul_apply, smul_sub]
       exact add_sub_add_comm _ _ _ _
     | inr b => exact (show (0 : G.lieCSubmodule hG) =
-        toLieC hG 0 + Complex.I • toLieC hG 0 by simp)
+        LieSpace.toLieC hG 0 + Complex.I • LieSpace.toLieC hG 0 by simp)
   obtain ⟨A, B, hY⟩ := split_realField Y
   rw [hd, hY]
   simp only [map_add, map_smul, add_apply,

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.DeepMembership
+public import CoreLean.WilsonLoop.Core.DeepMembershipPairs
 
 /-!
 # The layer factors in the third configuration
