@@ -959,6 +959,29 @@ theorem chainAttachments : True := by
   have _ := @OperationPairs.membership_operation_family.{0}
   -- At equality a specified formation still needs the order test of def:evaluation-pairs(ii).
   have _ := @OperationPairs.same_order_trivial
+  -- prop:lower-scale-chain on the actual lists of lem:component-cost.
+  have _ := @exists_lowerCubeBound_of_pairs.{0}
+  have _ := @TermAction.far_or_remainder_of_notMem_lowerCubeTerms.{0}
+  have _ := @Label.ComponentEvaluation.realLowerScaleBounds_of_remainders
+  have _ := @PreCouplingConstants.eventually_lowerScaleNumbers
+  have _ := @ZeroCouplingSetting.WLConstruction.abs_βc_le
+  -- Real bases and the domains of the two families.
+  have _ := @IsConstructionPair.hs_plaq_base_cell_le.{0}
+  have _ := @IsConstructionPair.baseRead_of_currentGauge.{0}
+  have _ := @IsConstructionPair.baseRead_on_cell.{0}
+  have _ := @HasLowerRegularGauges.trivial
+  have _ := @IsConstructionPair.minimiser_changeDomains
+  have _ := @IsConstructionPair.mem_lowerLayer.{0}
+  have _ := @IsConstructionPair.mem_lowerRegular.{0}
+  have _ := @IsConstructionPair.mem_lowerSecond.{0}
+  -- The local choice of forms in prop:finer-second-order and case (c).
+  have _ := @AnQuint.anQuintPair.{0}
+  have _ := @TrivTerm.family_norm_sub_le_of_anQuintPair.{0}
+  have _ := @IsLayerPairRep.lowerSecondMove
+  have _ := @SecondMove.movedSecondRead
+  have _ := @EvaluationRadii.LowerScaleNumbers.isSecondFineRead
+  have _ := @eventually_lowerCouplingMove
+  have _ := @TermArgument.isMovedCouplingRead_of_field.{0}
   trivial
 
 end CoreLean.WilsonLoop

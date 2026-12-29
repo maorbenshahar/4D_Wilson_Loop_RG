@@ -1790,6 +1790,7 @@ public import CoreLean.WilsonLoop.Core.LoopWordTransportC
 public import CoreLean.WilsonLoop.Core.LoopsGauge
 public import CoreLean.WilsonLoop.Core.LoopsInBox
 public import CoreLean.WilsonLoop.Core.LowerCells
+public import CoreLean.WilsonLoop.Core.LowerScaleActualCoordinates
 public import CoreLean.WilsonLoop.Core.LowerScaleDomains
 public import CoreLean.WilsonLoop.Core.LumpedActionBoxCount
 public import CoreLean.WilsonLoop.Core.LumpedActionCentre
@@ -4225,6 +4226,13 @@ public import CoreLean.WilsonLoop.Proof.LoopDistance
 public import CoreLean.WilsonLoop.Proof.LoopLengths
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+public import CoreLean.WilsonLoop.Proof.LowerScaleActual
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualBase
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualBody
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualFamilies
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
