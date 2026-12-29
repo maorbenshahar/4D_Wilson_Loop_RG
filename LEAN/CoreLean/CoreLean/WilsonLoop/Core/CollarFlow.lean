@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BoxPairTrivial
 public import CoreLean.WilsonLoop.Core.ChainLink
 public import CoreLean.WilsonLoop.Core.ComplexMove
 public import CoreLean.WilsonLoop.Core.DomainSites
+public import CoreLean.WilsonLoop.Core.LinkArguments
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 
 /-!
@@ -25,8 +26,8 @@ need.  They are hypotheses of the propositions on the configurations of the chai
   (`eq:boundary-norm`), `e_E` (`eq:flow-sources`) and `n^β_𝒜` (`eq:flow-holder-sources`).
 * `LocalisedSetting.IsReferenceCentre`: the regular data `𝖵_U` of a reference field with their
   minimal configuration.
-* `FlowBase`, `FlowArgument`: the data `(W₀, 𝐒₀, g₀)` and `(𝒜, E)` of `lem:collar-flow`, with their
-  hypotheses `LocalisedSetting.IsFlowArgument`.
+* `LocalisedSetting.IsFlowArgument`: the hypotheses of `lem:collar-flow` on its data, which are
+  defined in `LinkArguments.lean`.
 * `LocalisedSetting.IsCollarFlow`, `IsCollarFlowMap`, `HasCollarFlow`: the conclusions of the lemma
   for one field `𝔶` and transformation `g`; for `𝔶` and `g` as functions of the data; and the lemma
   in one setting.
@@ -34,7 +35,7 @@ need.  They are hypotheses of the propositions on the configurations of the chai
   sequence, (G1) and (G2), and the example on `Y° ∖ 𝒲`.
 * **`MinimiserConstants.IsCollarFlowConstants`, `MinimiserConstants.CollarFlow`:
   `lem:collar-flow`.**
-* `LinkArgument`, `LocalisedSetting.IsLinkArgument`, `linkData`: the data of a link of a chain;
+* `LocalisedSetting.IsLinkArgument`, `linkData`: the data of a link of a chain;
   `LocalisedSetting.IsChainLink`, `IsChainLinkMap`, `HasChainLink`: the conclusions for a link.
 * **`MinimiserConstants.IsChainLinkConstants`, `MinimiserConstants.ChainLink`: `lem:chain-link`.**
 
@@ -253,32 +254,7 @@ end Norms
 
 end LocalisedSetting
 
-/-! ### The data of `lem:collar-flow` -/
-
-/-- **A base with its form and its transformation** (Core, `lem:collar-flow`): `W₀ = e^{ia₀𝐒₀}U` and
-`g₀`, with `W₀ = U_{Y'}(𝖵_{W₀})^{g₀}`. -/
-@[ext]
-structure FlowBase (N : ℕ) (S : Scales) where
-  /-- The configuration `W₀`. -/
-  config : Config N S.size
-  /-- The form `𝐒₀`. -/
-  form : Form1 N S.size
-  /-- The transformation `g₀`. -/
-  gauge : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The data of `lem:collar-flow`** (Core): a base, the `1`-form `𝒜` and the function `E` on the
-bonds of the layers. -/
-@[ext]
-structure FlowArgument (N : ℕ) (S : Scales) extends FlowBase N S where
-  /-- The form `𝒜`. -/
-  move : Form1 N S.size
-  /-- The function `E`. -/
-  exponent : LayerValues (Matrix (Fin N) (Fin N) ℂ) S
-
-/-- **The data `𝖣₁(c) = e^{iE(c)}M^i(e^{ia₀𝒜}W₀)(c)`** (Core, `lem:collar-flow`). -/
-def FlowArgument.data {S : Scales} (I : FlowArgument N S) : ComplexData N S := fun i μ y ↦
-  expU (Complex.I • I.exponent i μ y) *
-    S.complexAverages (expMul (S.spacing 0 : ℂ) I.move I.config) i μ y
+/-! ### The hypotheses and the conclusions of `lem:collar-flow` -/
 
 namespace LocalisedSetting
 
@@ -645,23 +621,6 @@ def ComplexData.transform {S : Scales} (h : Site S.size → GLN) (F : ComplexDat
   if hi : i ≤ S.k then
     h ((S.cells i hi).centre y) * F i μ y * (h ((S.cells i hi).centre (y + unit _ μ)))⁻¹
   else F i μ y
-
-/-- **The data of `lem:chain-link`** (Core): a base, the `1`-forms `𝔄`, `𝒜°` and `𝐇`, and the
-function `E°` on the bonds of the layers. -/
-@[ext]
-structure LinkArgument (N : ℕ) (S : Scales) extends FlowBase N S where
-  /-- The form `𝔄`, with `𝐔 = e^{ia₀𝔄}W₀`. -/
-  fluctuation : Form1 N S.size
-  /-- The form `𝒜°`. -/
-  inner : Form1 N S.size
-  /-- The form `𝐇`. -/
-  outer : Form1 N S.size
-  /-- The function `E°`. -/
-  exponent : LayerValues (Matrix (Fin N) (Fin N) ℂ) S
-
-/-- The configuration `𝐔 = e^{ia₀𝔄}W₀` before the link (Core, `lem:chain-link`). -/
-def LinkArgument.before {S : Scales} (J : LinkArgument N S) : Config N S.size :=
-  expMul (S.spacing 0 : ℂ) J.fluctuation J.config
 
 namespace LocalisedSetting
 
