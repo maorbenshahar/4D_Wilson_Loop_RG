@@ -57,6 +57,18 @@ structure HasPointwiseSources : Prop where
   row : ∀ i hi, ∀ b ∈ 𝔖.D'.layerBonds i hi, b ∈ S.bondsWithin i hi 𝔖.Y →
     ‖(J).exponent i b.1 b.2‖ ≤ F ((S.cells i hi).centre b.2)
 
+omit [NeZero R'] in
+theorem HasPointwiseSources.mono {F' : Site S.size → ℝ}
+    (h : 𝔖.HasPointwiseSources n Y U Λ ν F) (hF : ∀ y, F y ≤ F' y) :
+    𝔖.HasPointwiseSources n Y U Λ ν F' where
+  nonneg y := (h.nonneg y).trans (hF y)
+  small := h.small
+  cutoff y hy := (h.cutoff y hy).trans (hF y)
+  inner y hy := (h.inner y hy).trans (hF y)
+  previous y hy := (h.previous y hy).trans (hF y)
+  boundary y hy := (h.boundary y hy).trans (hF y)
+  row i hi b hb hbY := (h.row i hi b hb hbY).trans (hF _)
+
 variable [NeZero N] [NeZero R] [CompactSpace G.carrier] {r : ℝ}
   {hr : G.IsLogRadius r} {hG : G.LieInput} {ϑcol ϑf ϑ Cl : ℝ}
 

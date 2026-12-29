@@ -144,6 +144,27 @@ theorem AreChainLinks.second_field_early (H : links) (hβ : ν.βd ∈ Set.Ioc (
   exact le_add_of_nonneg_of_le (by positivity)
     (le_mul_of_one_le_right ht (Real.one_le_exp (by positivity)))
 
+/-- A bound of the previous field in the setting of the second link gives one in the
+setting of the third, with the ratio of the two units (Core `prop:chain-excess`). -/
+theorem AreChainLinks.third_holder_le_of_second (H : links) (hβ : 0 ≤ ν.βd)
+    {y : Site C.size} (hy : y ∈ (𝔖₁).plusSites) {m : ℝ}
+    (hm : (𝔖₂).holderSize U₂ ν (arg₁).fluctuation y ≤ m) :
+    M₁ (arg₁).fluctuation y ≤ ℓ.toDomainSeq.spacingAt y / (old).spacingAt y * m := by
+  have hx : (𝔖₁).X ⊆ (𝔖₂).X := H.enlarge₁_subset.trans ((πₙ).subset_enlargeSites 1 _)
+  have hb (z) (hz : dinf y z ≤ 2 * C.L ^ n + 1) : z ∈ (𝔖₁).X :=
+    mem_outerSetting_X_of_dinf_le H.one_le hy hz
+  have hs := Nat.pow_le_pow_right C.L_pos (h𝒳.sc_le_of_Ω_subset hL
+    (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y)
+  refine (LocalisedSetting.holderSize_restrict_le (𝔖 := 𝔖₂) (𝔗 := 𝔖₁) hx
+    h𝒳.Ω_subset_chainOldΩ Z.base _ hβ ?_ ?_).trans
+    (mul_le_mul_of_nonneg_left hm
+      (div_nonneg (ℓ.toDomainSeq.spacingAt_pos y).le ((old).spacingAt_pos y).le))
+  · intro z hz
+    exact hx (hb z (((dinf_comm _ _).trans_le ((𝔖₂).D.mem_unitCube.1 hz)).trans (by omega)))
+  · intro z hz
+    exact hb z (hz.trans (Nat.succ_le_succ (Nat.mul_le_mul_left _
+      (Nat.pow_le_pow_right C.L_pos (ℓ.sc_toDomainSeq_le y)))))
+
 /-- Transfer the second-field estimate from the old unit to the label
 unit on the full enlargement in `prop:chain-excess`. -/
 theorem AreChainLinks.second_field_label (H : links) (hβ : ν.βd ∈ Set.Ioc (0 : ℝ) 1)
@@ -151,21 +172,8 @@ theorem AreChainLinks.second_field_label (H : links) (hβ : ν.βd ∈ Set.Ioc (
     (h𝔑 : ∀ y ∈ (πₙ).unionSites Y₃, 𝔑₂ y ≤ ϑ₆)
     (hϑ : 5 * K₂ * ϑ₆ ≤ 1) (y : Site C.size) (hy : y ∈ (𝔖₁).plusSites) :
     M₁ (arg₁).fluctuation y ≤ ℓ.toDomainSeq.spacingAt y / (old).spacingAt y *
-      ((fringe) * 𝔑₂ y) := by
-  have hx : (𝔖₁).X ⊆ (𝔖₂).X := H.enlarge₁_subset.trans ((πₙ).subset_enlargeSites 1 _)
-  have hb (z) (hz : dinf y z ≤ 2 * C.L ^ n + 1) : z ∈ (𝔖₁).X :=
-    mem_outerSetting_X_of_dinf_le H.one_le hy hz
-  have hs := Nat.pow_le_pow_right C.L_pos (h𝒳.sc_le_of_Ω_subset hL
-    (D := (𝔖₂).D) chainOldΩ_subset_chainNewΩ y)
-  refine (LocalisedSetting.holderSize_restrict_le (𝔖 := 𝔖₂) (𝔗 := 𝔖₁) hx
-    h𝒳.Ω_subset_chainOldΩ Z.base _ hβ.1.le ?_ ?_).trans
-    (mul_le_mul_of_nonneg_left (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy)
-      (div_nonneg (ℓ.toDomainSeq.spacingAt_pos y).le ((old).spacingAt_pos y).le))
-  · intro z hz
-    exact hx (hb z (((dinf_comm _ _).trans_le ((𝔖₂).D.mem_unitCube.1 hz)).trans (by omega)))
-  · intro z hz
-    exact hb z (hz.trans (Nat.succ_le_succ (Nat.mul_le_mul_left _
-      (Nat.pow_le_pow_right C.L_pos (ℓ.sc_toDomainSeq_le y)))))
+      ((fringe) * 𝔑₂ y) :=
+  H.third_holder_le_of_second hβ.1.le hy (H.second_field_early hβ hCβ hlog h𝔑 hϑ y hy)
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- Within a treated component the unit on the enlargement is at
