@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseChain
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseChainNumbers
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamily
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFamilyLabel
@@ -543,6 +544,9 @@ theorem chainAttachments : True := by
   have _ := @Label.exists_isThirdPairFamily_one.{0}
   -- prop:third-pair-base, the condition (c): the smallness which the proof uses.
   have _ := @MinimiserConstants.exists_isThirdBaseSmall
+  -- prop:third-pair-base: the third pair is a base for the chain of an operation of a lower order.
+  have _ := @Label.IsThirdPairOperation.exists_gaugeField_and_centreGauge
+  have _ := @Label.IsThirdPairFamily.exists_isChainBase.{0}
   trivial
 
 end CoreLean.WilsonLoop
