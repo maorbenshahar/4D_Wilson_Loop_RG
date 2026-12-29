@@ -117,6 +117,34 @@ variable {t τ tΛ e K ρ₁ : ℝ} {Λ : LinkObjects N C.toScales G}
 local notation "ς" => chainSecondSize h𝒳 hL 𝔫 ν Y₂ Y₃ Z J₂ J₃ t τ tΛ e
 local notation "sₕ" => collarSource h𝒳 hL 𝔫 ν Y₁ Y₂ Z Λ
 
+/-- **The number `ς` of `eq:second-smallness` in terms of the radius** (Core, the proofs of
+`prop:membership-moves` and `prop:boundary-fields`): the field of the move and the boundary field of
+the first link are at most `ρ_{0,n}` each, and so is the boundary field of the second link. -/
+theorem HasMoveSources.chainSecondSize_le_add (h : Moves) (hv : ν₁ ≤ 6) :
+    ς ≤ t + τ + tΛ + 3 * r n + e := by
+  have hr := h.profile.nonneg n
+  unfold chainSecondSize
+  suffices H : ∀ y ∈ (𝔖₃).Y, (𝔖₃).weightedUnitNorm ν.rate ((U₃).extend 1).toConfig
+      J₃.fluctuation y + (𝔖₃).unitNormOn ((𝔖₃).boundarySites n (𝔖₃).Y)
+        ν.rate ((U₃).extend 1).toConfig J₃.outer y ≤ r n + r n by
+    linarith only [(supOn_le_iff (add_nonneg hr hr)).2 H, (supOn_le_iff hr).2
+      fun y (_ : y ∈ (𝔖₂).Y) ↦ boundary_le h.second h.profile hv y]
+  intro y _
+  refine add_le_add ?_ (boundary_le h.first h.profile hv y)
+  have hpr : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
+  refine le_trans ?_ ((h.move y).trans ((mul_le_of_le_one_left hpr
+    (by linarith only [hv])).trans (layerProfile_le_radius h.profile y)))
+  refine (LocalisedSetting.weightedUnitNorm_le_iff (DomainSeq.decaySup_nonneg
+    fun z ↦ unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).2 fun z hz ↦ ?_
+  refine (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_)
+    (unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).trans
+    (DomainSeq.exp_mul_le_decaySup (p := id) (i := z)
+      (f := fun w ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation
+        ((𝔖₃).D.spacingAt w) w) hz)
+  simp only [id]
+  have := mul_nonneg h.profile.rate ((𝔖₃).D'.siteDist_nonneg y z)
+  linarith
+
 /-- **The number `ς` of `eq:second-smallness` is small** (Core, the proof of
 `prop:membership-moves`): it is at most a multiple of `Mt + τ₀ + M⁷(ρ_{0,n} + ρ_{1,n})`, by the
 bounds of the move and of the boundary fields of the first two links. -/
@@ -130,26 +158,8 @@ theorem HasMoveSources.chainSecondSize_le (h : Moves) (hv : ν₁ ≤ 6) (hK : 1
     gcongr
     exact (le_add_of_nonneg_right hρ).trans
       (le_mul_of_one_le_left (add_nonneg hr hρ) (one_le_pow₀ hM))
-  unfold chainSecondSize
-  refine le_trans (add_le_add_left (add_le_add (add_le_add_right
-    ((supOn_le_iff (add_nonneg hr hr)).2 ?_) _)
-    ((supOn_le_iff hr).2 fun y _ ↦ boundary_le h.second h.profile hv y)) _) ?_
-  · intro y _
-    refine add_le_add ?_ (boundary_le h.first h.profile hv y)
-    have hpr : 0 ≤ (Dₙ).layerProfile n r y := mul_nonneg (by positivity) (h.profile.nonneg _)
-    refine le_trans ?_ ((h.move y).trans ((mul_le_of_le_one_left hpr
-      (by linarith only [hv])).trans (layerProfile_le_radius h.profile y)))
-    refine (LocalisedSetting.weightedUnitNorm_le_iff (DomainSeq.decaySup_nonneg
-      fun z ↦ unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).2 fun z hz ↦ ?_
-    refine (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_)
-      (unitNorm_nonneg ((𝔖₃).D.spacingAt_pos z).le)).trans
-      (DomainSeq.exp_mul_le_decaySup (p := id) (i := z)
-        (f := fun w ↦ unitNorm ((U₃).extend 1).toConfig J₃.fluctuation
-          ((𝔖₃).D.spacingAt w) w) hz)
-    simp only [id]
-    have := mul_nonneg h.profile.rate ((𝔖₃).D'.siteDist_nonneg y z)
-    linarith
-  · linarith only [hΛ, hb, hm, le_mul_of_one_le_left ht hM, le_mul_of_one_le_left hτ hK]
+  linarith only [h.chainSecondSize_le_add (t := t) (τ := τ) (tΛ := tΛ) (e := e) hv, hΛ, hb, hm,
+    le_mul_of_one_le_left ht hM, le_mul_of_one_le_left hτ hK]
 
 /-- `MoveSizes` from `eq:second-smallness`, the box and reference bounds,
 and the second-link estimate restricted to the collar in `prop:membership-moves`. -/
