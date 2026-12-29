@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsFields
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -1012,6 +1013,11 @@ theorem chainAttachments : True := by
   have _ := @ParameterFamilies.ReadsCurrent.isSmallSource_of_splitBy
   have _ := @ParameterFamilies.ReadsCurrent.sourceSolution_restrict
   have _ := @ParameterFamilies.ReadsCurrent.hasLocalSources
+  -- Core def:chain-fields and def:term-pieces, reading the two frames and hᶜ.
+  have _ := @Label.LeftBehindEntries.FieldChoices.areRegionFrames.{0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.frames_eq.{0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.readsFields.{0, 0}
+  have _ := @Label.LeftBehindEntries.FieldChoices.gauge_argument_eq.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop
