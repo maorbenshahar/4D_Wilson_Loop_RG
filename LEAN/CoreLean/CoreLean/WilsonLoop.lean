@@ -721,6 +721,7 @@ public import CoreLean.WilsonLoop.Core.ConstraintJacobian
 public import CoreLean.WilsonLoop.Core.ConstraintLocality
 public import CoreLean.WilsonLoop.Core.ConstructionClassChain
 public import CoreLean.WilsonLoop.Core.ConstructionClassMinimiser
+public import CoreLean.WilsonLoop.Core.ConstructionClassRoots
 public import CoreLean.WilsonLoop.Core.ConstructionClassTwist
 public import CoreLean.WilsonLoop.Core.ConstructionFamilies
 public import CoreLean.WilsonLoop.Core.ConstructionPairField
