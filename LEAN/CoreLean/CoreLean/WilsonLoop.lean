@@ -4165,6 +4165,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActual
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualBase
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualBody
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualCover
+public import CoreLean.WilsonLoop.Proof.LowerScaleActualDomains
 public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
