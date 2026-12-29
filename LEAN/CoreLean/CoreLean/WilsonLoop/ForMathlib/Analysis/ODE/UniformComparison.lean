@@ -27,7 +27,8 @@ family is an endpoint of its own finite recursion, possibly with a different sta
 
 This result belongs next to `Mathlib/Analysis/ODE/DiscreteGronwall.lean`. We apply the
 finite maximum principle twice, first to the first family with a proposed bound on the
-second, then to the endpoint values. The last family only needs `discrete_gronwall`.
+second, then to the endpoint values. The last family uses `discrete_gronwall_of_le_Ico`,
+which extends `discrete_gronwall` to signed data and a recurrence on a finite interval.
 
 ## References
 
@@ -66,42 +67,65 @@ private theorem le_mul_of_backward_sum {K n : ℕ} {e z m p u k : ℕ → ℝ}
     exact add_le_add (mul_le_mul_of_nonneg_left (he j (mem_Ioc.mp hj).2) hE₀)
       (mul_le_mul_of_nonneg_left (hz j hj) (hu j hj))
 
-/-- The unweighted birth estimate of Supplement `lem:young-constants`. A summable
-multiplicative loss preserves linear growth on any finite subinterval. -/
-private theorem le_mul_exp_of_recursion {l b i N : ℕ} {d s : ℕ → ℝ} {D S : ℝ}
-    (hD : 0 ≤ D) (hs : ∀ n, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
-    (hb : l ≤ b) (hi : b ≤ i) (hiN : i ≤ N)
-    (h₀ : d b ≤ D) (hstep : ∀ n ∈ Ico b N, d (n + 1) ≤ (1 + s n) * d n + D) :
-    d i ≤ exp S * (1 + (i - b : ℕ)) * D := by
-  -- Extend the positive part constantly beyond the final order for discrete Grönwall.
-  let x (n : ℕ) := max (d (min n N)) 0
+/-- Discrete Grönwall on a finite interval, as needed in Supplement `lem:young-constants`.
+Both `u` and the increments `b` may have either sign. Only the multipliers `1 + c n`
+must be nonnegative, and all hypotheses are local to the interval. -/
+theorem discrete_gronwall_of_le_Ico {u b c : ℕ → ℝ} {n₀ N i : ℕ}
+    (hu : ∀ n ∈ Ico n₀ N, u (n + 1) ≤ (1 + c n) * u n + b n)
+    (hc : ∀ n ∈ Ico n₀ N, 0 ≤ 1 + c n) (hi : i ∈ Icc n₀ N) :
+    u i ≤ (max (u n₀) 0 + ∑ n ∈ Ico n₀ i, max (b n) 0) *
+      exp (∑ n ∈ Ico n₀ i, max (c n) 0) := by
+  -- Extend the positive part constantly beyond N for Mathlib's discrete Grönwall lemma.
+  let x (n : ℕ) := max (u (min n N)) 0
   have hx (n : ℕ) : 0 ≤ x n := le_max_right _ _
-  have hrec (n : ℕ) (hn : b ≤ n) : x (n + 1) ≤ (1 + s n) * x n + D := by
-    have hsn := hs n
+  have hrec (n : ℕ) (hn : n₀ ≤ n) :
+      x (n + 1) ≤ (1 + max (c n) 0) * x n + max (b n) 0 := by
+    have hx₀ := hx n
     rcases lt_or_ge n N with h | h
-    · have hxn : d n ≤ x n := by unfold x; rw [min_eq_left h.le]; exact le_max_left _ _
-      have := hx n
-      change max (d (min (n + 1) N)) 0 ≤ _
+    · have hmem := mem_Ico.mpr ⟨hn, h⟩
+      have hxn : u n ≤ x n := by unfold x; rw [min_eq_left h.le]; exact le_max_left _ _
+      change max (u (min (n + 1) N)) 0 ≤ _
       rw [min_eq_left h]
-      exact max_le ((hstep n (mem_Ico.mpr ⟨hn, h⟩)).trans (by gcongr)) (by positivity)
+      refine max_le ((hu n hmem).trans ?_) (by positivity)
+      apply add_le_add _ (le_max_left _ _)
+      exact (mul_le_mul_of_nonneg_left hxn (hc n hmem)).trans
+        (mul_le_mul_of_nonneg_right (add_le_add_right (le_max_left _ _) _) hx₀)
     · have heq : x (n + 1) = x n := by
         unfold x
         rw [min_eq_right h, min_eq_right (by omega : N ≤ n + 1)]
-      rw [heq]
-      linarith only [hD, mul_nonneg hsn (hx n)]
-  have hsum : ∑ n ∈ Ico b i, s n ≤ S :=
-    (sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico hb hiN) (fun n _ _ ↦ hs n)).trans hS
-  have hxb : x b ≤ D := by
-    unfold x
-    rw [min_eq_left (hi.trans hiN)]
-    exact max_le h₀ hD
+      rw [heq, add_mul, one_mul]
+      exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (by positivity)) (le_max_right _ _)
+  obtain ⟨h₀, hN⟩ := mem_Icc.mp hi
   calc
-    d i ≤ x i := by unfold x; rw [min_eq_left hiN]; exact le_max_left _ _
-    _ ≤ (x b + ∑ _n ∈ Ico b i, D) * exp (∑ n ∈ Ico b i, s n) :=
-      discrete_gronwall (b := fun _ ↦ D) (hx b) hrec (fun n _ ↦ hs n) (fun _ _ ↦ hD) hi
+    u i ≤ x i := by unfold x; rw [min_eq_left hN]; exact le_max_left _ _
+    _ ≤ (x n₀ + ∑ n ∈ Ico n₀ i, max (b n) 0) * exp (∑ n ∈ Ico n₀ i, max (c n) 0) :=
+      discrete_gronwall (b := fun n ↦ max (b n) 0) (c := fun n ↦ max (c n) 0)
+        (hx n₀) hrec (fun _ _ ↦ le_max_right _ _) (fun _ _ ↦ le_max_right _ _) h₀
+    _ = _ := by unfold x; rw [min_eq_left (h₀.trans hN)]
+
+/-- Constant forcing in finite-interval Grönwall gives linear growth in the length of the
+interval when the total multiplicative loss is bounded (Supplement `lem:young-constants`). -/
+theorem discrete_gronwall_const_of_le_Ico {l b i N : ℕ} {d s : ℕ → ℝ} {D S : ℝ}
+    (hD : 0 ≤ D) (hs : ∀ n ∈ Ico l N, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
+    (hb : l ≤ b) (hi : b ≤ i) (hiN : i ≤ N)
+    (h₀ : d b ≤ D) (hstep : ∀ n ∈ Ico b N, d (n + 1) ≤ (1 + s n) * d n + D) :
+    d i ≤ exp S * (1 + (i - b : ℕ)) * D := by
+  have hsub : Ico b N ⊆ Ico l N := Ico_subset_Ico hb le_rfl
+  have hc (n : ℕ) (hn : n ∈ Ico b N) : 0 ≤ 1 + s n :=
+    add_nonneg zero_le_one (hs n (hsub hn))
+  have hsum : ∑ n ∈ Ico b i, max (s n) 0 ≤ S := by
+    refine le_trans ?_ hS
+    calc
+      _ = ∑ n ∈ Ico b i, s n := sum_congr rfl fun n hn ↦
+        max_eq_left (hs n (Ico_subset_Ico hb hiN hn))
+      _ ≤ _ := sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico hb hiN) (fun n hn _ ↦ hs n hn)
+  calc
+    d i ≤ (max (d b) 0 + ∑ _n ∈ Ico b i, max D 0) * exp (∑ n ∈ Ico b i, max (s n) 0) :=
+      discrete_gronwall_of_le_Ico (b := fun _ ↦ D) hstep hc (mem_Icc.mpr ⟨hi, hiN⟩)
     _ ≤ (D + ∑ _n ∈ Ico b i, D) * exp S := by
-      gcongr
-      exact add_nonneg hD (sum_nonneg fun _ _ ↦ hD)
+      rw [max_eq_left hD]
+      exact mul_le_mul (add_le_add_left (max_le h₀ hD) _) (exp_le_exp.mpr hsum)
+        (exp_pos _).le (add_nonneg hD (sum_nonneg fun _ _ ↦ hD))
     _ = _ := by rw [sum_const, Nat.card_Ico, nsmul_eq_mul]; ring
 
 /-- Sufficient numerical conditions for `hclose` and `hweight` of `uniform_comparison`
@@ -310,13 +334,13 @@ private theorem le_of_endpoint_le {zpol zMinus z : ℕ → ℝ} {v : ℕ → ℕ
 /-- The unweighted estimate from any birth in Supplement `lem:young-constants`.
 A bounded total multiplicative loss preserves linear growth in the age. -/
 theorem le_mul_exp_of_birth_recursion {d : ℕ → ℕ → ℝ} {s : ℕ → ℝ} {D : ℝ}
-    (hD : 0 ≤ D) (hs : ∀ n, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
+    (hD : 0 ≤ D) (hs : ∀ n ∈ Ico l N, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
     (hd : ∀ b ∈ Icc l N, d b b ≤ D ∧
       ∀ i ∈ Ico b N, d b (i + 1) ≤ (1 + s i) * d b i + D) :
     ∀ b i, l ≤ b → b ≤ i → i ≤ N → d b i ≤ exp S * (1 + (i - b : ℕ)) * D := by
   intro b i hb hi hiN
   obtain ⟨h₀, hinc⟩ := hd b (mem_Icc.mpr ⟨hb, hi.trans hiN⟩)
-  exact le_mul_exp_of_recursion hD hs hS hb hi hiN h₀ hinc
+  exact discrete_gronwall_const_of_le_Ico hD hs hS hb hi hiN h₀ hinc
 
 /-- **Uniform comparison on retained intervals**, the sequence argument of Supplement
 `lem:young-constants`. The forward system and the endpoint recursions are coupled via
@@ -331,7 +355,7 @@ theorem uniform_comparison (X : ForwardComparison J) (Y : EndpointComparison J X
     (hcover : ∀ j ∈ Icc J X.K, X.zpol j ≤ Y.v j j ∧
       (b₀ ≤ j → max (zMinus j) (z j) ≤ Y.v j j))
     (hB : 0 ≤ B) (hη : 0 ≤ η) (hclose : 1 + 4 * (B * (1 + E) + η * Z) ≤ Z)
-    (hs : ∀ n, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
+    (hs : ∀ n ∈ Ico l N, 0 ≤ s n) (hS : ∑ n ∈ Ico l N, s n ≤ S)
     (hopF : ∀ U V : ℝ, 0 ≤ U → 0 ≤ V → (∀ i ≤ X.K, X.e i ≤ U * X.m i) →
       (∀ j ∈ Icc J X.K, X.zpol j ≤ V * w) → (∀ j ∈ Icc b₀ X.K, max (zMinus j) (z j) ≤ V * w) →
       ∀ j ∈ Icc J X.K, ∀ n ∈ Ico (Y.a j) j, Y.F j n ≤ (B * (1 + U) + η * V) * w)
