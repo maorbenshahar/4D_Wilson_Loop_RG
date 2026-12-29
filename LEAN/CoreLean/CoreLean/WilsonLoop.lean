@@ -2007,6 +2007,7 @@ public import CoreLean.WilsonLoop.Core.OperationGluing
 public import CoreLean.WilsonLoop.Core.OperationIndex
 public import CoreLean.WilsonLoop.Core.OperationInstance
 public import CoreLean.WilsonLoop.Core.OperationInstanceCharts
+public import CoreLean.WilsonLoop.Core.OperationInstanceThird
 public import CoreLean.WilsonLoop.Core.OperationIntegrandGauge
 public import CoreLean.WilsonLoop.Core.OperationLocality
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
