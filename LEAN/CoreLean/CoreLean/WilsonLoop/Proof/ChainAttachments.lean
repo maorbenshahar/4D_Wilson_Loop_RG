@@ -1168,6 +1168,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
   -- Core prop:third-configuration, case (4) on the cells of the two ends.
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage_cells
+  -- Core prop:third-configuration, the link with the gauge selected on cells.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cells.{0}
   trivial
 
 end CoreLean.WilsonLoop

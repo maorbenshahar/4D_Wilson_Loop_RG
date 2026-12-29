@@ -295,6 +295,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigActualCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigActualSplit
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsLink
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference
