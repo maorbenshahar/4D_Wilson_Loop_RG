@@ -1174,7 +1174,8 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.IsChainLink.move_eq_productField
   have _ := @MinimiserConstants.IsChainLinkConstants.exists_isProductLinkConstants
   -- Core lem:chain-link, lem:collar-flow. The identities on the bonds far from the domain.
-  have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two
+  have _ := @LocalisedSetting.IsFarBond.exists_forall_expU_ne_specialUnitary_two
+  have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two_one
   have _ := @LocalisedSetting.isFarBond_of_lt_dinf
   have _ := @LocalisedSetting.IsCollarFlow.exists_expU_eq_mul
   -- Core def:chain-entries, lem:chain-link. Chains whose moves are the logarithms.
