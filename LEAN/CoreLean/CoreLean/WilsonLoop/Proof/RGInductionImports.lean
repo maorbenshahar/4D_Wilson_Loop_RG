@@ -247,6 +247,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSupport
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataBoundary
 public import CoreLean.WilsonLoop.Core.ThirdConfigDataCentres
+public import CoreLean.WilsonLoop.Core.ThirdConfigDataBox
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference

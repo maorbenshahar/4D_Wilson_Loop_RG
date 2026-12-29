@@ -604,6 +604,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_boundary_flow_iff
   -- Core prop:third-configuration, the gauge bound at all refinement centres.
   have _ := @Label.AreSmallOld.IsSecondOutput.third_error
+  -- Core prop:third-configuration, the box rows with a far end and with two near ends.
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_far
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_box_near
   trivial
 
 end CoreLean.WilsonLoop
