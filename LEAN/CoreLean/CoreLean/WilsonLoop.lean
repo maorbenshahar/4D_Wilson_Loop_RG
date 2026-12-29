@@ -2160,6 +2160,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyPairs
 public import CoreLean.WilsonLoop.Core.MinimiserFloors
+public import CoreLean.WilsonLoop.Core.MinimiserFrameRoot
 public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
 public import CoreLean.WilsonLoop.Core.MinimiserMultiplier

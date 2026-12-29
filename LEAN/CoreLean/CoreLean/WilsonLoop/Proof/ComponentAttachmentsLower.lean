@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.MinimiserFrameRoot
 public import CoreLean.WilsonLoop.Proof.LowerScaleRealRead
 
 /-!
@@ -24,6 +25,8 @@ theorem lowerScaleAttachments : True := by
   -- at a frame, and the closure of the sets of the second family under the transforms.
   have _ := @StepFrame.HasClass.isSecondFineRead_of_baseRead.{0}
   have _ := @StepFrame.HasClass.gauge_mem_derived
+  -- def:evaluation-pairs(i): the bases of the minimiser roots among the roots of a frame.
+  have _ := @MinimiserRoot.IsAdmissible.exists_selfRoot_mem_roots
   trivial
 
 end CoreLean.WilsonLoop
