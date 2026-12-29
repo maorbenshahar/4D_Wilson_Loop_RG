@@ -23,8 +23,10 @@ B with the same answers and agreeing labels (Supplement `S-lem:matched-terms`).
 * `CubeSystem.IsShift.innerCubes_map`, `.cascadeStart_map`, `.bondsAtBoundary_map`, `.badOf_map`,
   `.cascadeRegion_map`, `.map_mem_cascadeRegions`: the cubes of the tests and the cascade of the
   step of run B are the lifts of those of run A (`def:step-regions`(v), (vi)).
-* `Label.AgreeShifted.Z_succ_of_Z_one`, `Label.AgreeShifted.largeCubes_succ`: the regions of large
-  fields of run B at the scale `j + 1` are the preimages of those of run A at `j`, for every `j`.
+* `Label.AgreeShifted.largeCubes_succ`: the cubes of run B in its region of large fields at the
+  scale `j + 1` are the lifts of those of run A at the shared scale `j ≥ 1`;
+  `Label.AgreeShifted.Z_succ_of_Z_one`, `Label.AgreeShifted.largeCubes_succ_of_Z_one`: the same
+  for every `j` where run B has no large field at its extra step.
 * `Label.AgreeShifted.Zp_eq_map`, `.D₁_eq_map`, `.D₂_map`, `.D₃_map`, `.newΩ_map`,
   `.map_mem_newRegions`: the regions `Ω_{n+2}` of run B are the lifts of the regions `Ω_{n+1}` of
   run A (`def:step-regions`(i)–(iv), `eq:new-omega`).
@@ -272,6 +274,14 @@ theorem AgreeShifted.Z_succ_of_Z_one (h : ℓ.AgreeShifted ℓ') (hZ : ℓ'.Z 1 
   · rw [zero_add, hZ, Label.Z, ℓ.Λ_zero, compl_univ, blockPreimage_empty]
   · exact h.Z_succ hj
 
+/-- The cubes of `π_{j+1}` of run B in its region of large fields are the lifts of the cubes of
+`π_j` of run A in its region, at the shared scales `j ≥ 1`. -/
+theorem AgreeShifted.largeCubes_succ (hC : C.IsShift C') (h : ℓ.AgreeShifted ℓ') {j : ℕ}
+    (hj1 : 1 ≤ j) (hj : j ≤ C.k) (hj' : j + 1 ≤ C'.k) :
+    ℓ'.largeCubes (j + 1) hj' = (ℓ.largeCubes j hj).map (hC.isLift_pi hj hj').cubeEquiv.toEmbedding
+    := by
+  rw [largeCubes, largeCubes, h.Z_succ hj1, (hC.isLift_pi hj hj').inner_blockPreimage]
+
 section Step
 
 variable (hC : C.IsShift C') (h : ℓ.AgreeShifted ℓ') (hZ : ℓ'.Z 1 = ∅) (hk : n < C.k)
@@ -279,8 +289,9 @@ variable (hC : C.IsShift C') (h : ℓ.AgreeShifted ℓ') (hZ : ℓ'.Z 1 = ∅) (
 include hC h hZ
 
 /-- The cubes of `π_{j+1}` of run B in its region of large fields are the lifts of the cubes of
-`π_j` of run A in its region. -/
-theorem AgreeShifted.largeCubes_succ {j : ℕ} (hj : j ≤ C.k) (hj' : j + 1 ≤ C'.k) :
+`π_j` of run A in its region, at every scale `j` where run B has no large field at its extra
+step. -/
+theorem AgreeShifted.largeCubes_succ_of_Z_one {j : ℕ} (hj : j ≤ C.k) (hj' : j + 1 ≤ C'.k) :
     ℓ'.largeCubes (j + 1) hj' = (ℓ.largeCubes j hj).map (hC.isLift_pi hj hj').cubeEquiv.toEmbedding
     := by
   rw [largeCubes, largeCubes, h.Z_succ_of_Z_one hZ, (hC.isLift_pi hj hj').inner_blockPreimage]
@@ -288,7 +299,7 @@ theorem AgreeShifted.largeCubes_succ {j : ℕ} (hj : j ≤ C.k) (hj' : j + 1 ≤
 /-- `Z'_{n+1}` of run B is the lift of `Z'_n` of run A. -/
 theorem AgreeShifted.Zp_eq_map :
     ℓ'.Zp hk' = (ℓ.Zp hk).map (hC.isLift_r (j := n + 1) hk hk').cubeEquiv.toEmbedding := by
-  rw [Zp, Zp, h.largeCubes_succ hC hZ hk.le hk'.le,
+  rw [Zp, Zp, h.largeCubes_succ_of_Z_one hC hZ hk.le hk'.le,
     (hC.isLift_pi hk.le hk'.le).meet_map (hC.isLift_r (j := n + 1) hk hk')]
 
 /-- `D₁` of run B is the lift of `D₁` of run A (`def:step-regions`(i)). -/
