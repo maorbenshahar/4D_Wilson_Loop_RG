@@ -915,6 +915,10 @@ theorem componentAttachments : True := by
   have _ := @Label.IsSmallOld.hasInsideBounds
   -- the second identity: c_1^r is a move of U_{h,1/2} on Y_h.
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
+  -- the first identity: the rows of the averages of a minimiser at complex data.
+  have _ := @DomainSeq.exists_averageRows_complexAxialMinimiser
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_data_of_mem_rowPolydisc
+  have _ := @DomainSeq.exists_lieRows_eq_averageRows
   trivial
 
 end CoreLean.WilsonLoop
