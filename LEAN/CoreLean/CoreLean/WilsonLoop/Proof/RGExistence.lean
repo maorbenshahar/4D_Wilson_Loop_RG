@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
+public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -166,6 +167,12 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
         P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
             WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
           fun w ↦ w.HasDensities K := by
+  -- For the formulation on Core runs, use the frame numbers and the reference coefficients
+  -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have := hsimple.neZero
