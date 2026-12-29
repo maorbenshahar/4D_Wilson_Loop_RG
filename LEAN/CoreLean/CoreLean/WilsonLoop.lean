@@ -2817,6 +2817,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCells
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCutoffs
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsLink
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows

@@ -1179,6 +1179,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsChainCentreAt.third_real_inputs
   -- Core prop:third-configuration, cut-offs on the label scales.
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cutoffs.{0}
+  -- Core prop:third-configuration, the common thresholds and assembly.
+  have _ := @Label.AreSmallOld.exists_third_config_numbers
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_inputs.{0}
   trivial
 
 end CoreLean.WilsonLoop
