@@ -876,6 +876,19 @@ theorem chainAttachments : True := by
   have _ := @AdmissibleConstants.eventually_componentIntegralComplex_with_error
   -- lem:third-exists for every domain of the chain, at complex pairs.
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair
+  -- def:evaluation-pairs(ii) and prop:third-pair(i). The third pair on the
+  -- reading set and its real transforms in the gauge of a lower chain.
+  have _ := @ConstructionChain.readSites_subset
+  have _ := @ConstructionChain.Fields.isThird_of_operation
+  have _ := @ConstructionChain.Fields.IsThird.mem_readings_of_near
+  have _ := @Label.IsThirdPairFamily.exists_lowerGauge.{0}
+  -- prop:membership-moves(i). Combine the links, the numerical conclusion
+  -- of prop:membership-chain and the decreasing orders of the formation.
+  have _ := @ConstructionChain.Fields.AtCentres.isConstructionPair
+  have _ := @ConstructionChain.Fields.IsThird.of_estimates
+  have _ := @ConstructionChain.Fields.IsThird.isConstructionPair_frame
+  have _ := @ConstructionChain.Fields.IsThird.of_restriction
+  have _ := @ConstructionNumbers.exists_trivial_chain
   trivial
 
 end CoreLean.WilsonLoop
