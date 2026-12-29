@@ -1363,6 +1363,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.HasThirdAtPair.inside_of_box_size
   have _ := open MinimiserConstants.BoxConstants in
     @HasThirdConfigChainRunsWithBounds.exists_pair_terms_with_numbers
+  -- Core prop:third-configuration on the refinement containing components.
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.link_centre.{0}
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration.{0}
   trivial
 
 end CoreLean.WilsonLoop

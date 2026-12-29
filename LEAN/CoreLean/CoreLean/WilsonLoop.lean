@@ -2856,6 +2856,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigEnds
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsAnalytic
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigEndsForm
+public import CoreLean.WilsonLoop.Core.ThirdConfigEvaluation
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalLink
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigFinalSizes
