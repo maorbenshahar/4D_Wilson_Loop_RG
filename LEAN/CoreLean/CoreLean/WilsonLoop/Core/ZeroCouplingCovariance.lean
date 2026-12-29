@@ -97,7 +97,7 @@ case (`levelFunction_comp_translateBond`).
 ## Implementation notes
 
 * **Every setting.**  The symmetries hold for every `ZeroCouplingSetting`, near `B = 0`: they
-  need neither `a^v_1` small nor `M` large, so they are stated for every setting rather than in the
+  do not need `M` large, so they are stated for every setting rather than in the
   regime (`ZeroCouplingSetting.regime`).
 * **The group.**  The statements do not assume the group connected; the Core's group is compact and
   connected (`sec:group`).  Where `thm:minimiser` enters, it is the hypothesis `MinimalOrbit`,
