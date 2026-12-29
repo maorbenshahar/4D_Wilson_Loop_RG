@@ -318,6 +318,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairCurrent
 public import CoreLean.WilsonLoop.Core.ThirdPairCurrentEnds
 public import CoreLean.WilsonLoop.Core.UnitRegularField
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
+public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ChainEntryForms
 public import CoreLean.WilsonLoop.Core.ThirdPairEntry
 public import CoreLean.WilsonLoop.Core.ThirdPairEntrySize

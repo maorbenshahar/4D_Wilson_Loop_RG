@@ -386,12 +386,13 @@ theorem _root_.CoreLean.WilsonLoop.Label.mem_innerBondsIn_of_forall_dinf_le
   exact hx z (by omega)
 
 omit hI hD hL h14 heMc h𝒳 hY in
-/-- The plaquettes of `U_{h,1/2}` in the star of a bond, in the unit of its first end. -/
-private theorem hs_plaq_half_le (hα : 0 ≤ α) (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α D.half)
+/-- **The plaquettes in the star of a bond**, in the unit of its first end. -/
+theorem _root_.CoreLean.WilsonLoop.Label.HasThirdPlaquettes.hs_plaq_star_le
+    {U : Config N C.size} (hP : ℓ.HasThirdPlaquettes P 𝒳 Y α U) (hα : 0 ≤ α)
     {x : Site C.size} (hx : ∀ z, dinf x z ≤ 3 * C.L ^ P.oldOrder n → z ∈ ℓ.thirdBoxInner P 𝒳 Y)
     {μ ν : Fin 4} (hν : ν ≠ μ) {y : Site C.size}
     (hy : y ∈ ({x, x - unit _ ν} : Finset (Site C.size))) :
-    hs (((plaq D.half ν μ y : GLN) : Mat) - 1) ≤ (C.L : ℝ) ^ 2 * α *
+    hs (((plaq U ν μ y : GLN) : Mat) - 1) ≤ (C.L : ℝ) ^ 2 * α *
       (C.spacing 0 / C.spacing (ℓ.toDomainSeq.toDomSeq.sc x)) ^ 2 := by
   obtain ⟨h₁, h₂⟩ := mem_innerBondsIn.1 (mem_innerBondsIn_of_forall_dinf_le hx μ) ν hν
   rcases mem_insert.1 hy with rfl | hy
@@ -435,7 +436,7 @@ theorem current_config_eq [NeZero N] (hG : G.LieInput) (hGc : G.carrier ≤ G.co
     (C.spacing_monotone (Nat.zero_le _)) (insideForm_mem hI h𝒳 hY hL h14 heMc hG he' he₀) hb
     (fun ν _ y hy ↦ hB.unitNorm_le y ?_) (fun ν hν y hy ↦
       (hs_plaq_gauge_sub_one (hw' y) _ _ _).trans_le
-      (hs_plaq_half_le hα hP (fun z hz ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (hnear
+      (hP.hs_plaq_star_le hα (fun z hz ↦ thirdNear_subset_thirdBoxInner h𝒳 hY hL h14 heMc (hnear
         hz)) hν hy)) hαN ?_).trans_eq (by ring)
   · have h1 := Nat.one_le_pow (ℓ.toDomainSeq.toDomSeq.sc x) _ C.L_pos
     rcases mem_insert.1 hy with rfl | hy
@@ -484,7 +485,7 @@ theorem pow_mul_norm_current_moved_half_sub_le [NeZero N] (hG : G.LieInput)
   exact pow_mul_norm_current_twice_moved_sub_le hG hGc hh hI.realGauge_mem hI.real_mem
     (C.spacing_monotone (Nat.zero_le _)) hI.inner_mem hb
     (fun ν _ y hy ↦ (hI.real_le x hxi).unitNorm_le y (ball hy))
-    (fun ν _ y hy ↦ hB.unitNorm_le y (ball hy)) (fun ν hν y hy ↦ hs_plaq_half_le hα hP hx hν hy)
+    (fun ν _ y hy ↦ hB.unitNorm_le y (ball hy)) (fun ν hν y hy ↦ hP.hs_plaq_star_le hα hx hν hy)
     (hI.real_second_le x hxi μ) hB₂ (by positivity) hαN (hle.trans he)
 
 /-- **The currents of `R` and of `U_R` over `U_{h,1/2}`** (Core, the proof of

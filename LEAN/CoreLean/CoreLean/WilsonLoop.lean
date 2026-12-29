@@ -2570,6 +2570,7 @@ public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairMoved
+public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial
 public import CoreLean.WilsonLoop.Core.ThirdPairUnitGain
 public import CoreLean.WilsonLoop.Core.TopAnalyticVertices

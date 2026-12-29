@@ -905,12 +905,14 @@ theorem componentAttachments : True := by
   have _ := @Label.IsThirdPairInside.gauge_mem_complexified
   have _ := @Label.IsThirdPairInside.pow_mul_norm_current_gaugeField_le_of_end
   have _ := @Label.IsThirdPairInside.exists_pow_mul_norm_current_config_le_of_end
-  -- Regular in given units (eq:unit-regular), and the gain of finer units (eq:unit-gain).
+  -- lem:third-gauge-regular: U_R is regular in finer units, with the gain of eq:unit-gain.
   have _ := @IsUnitRegularOn.anti_unit
   have _ := @Label.AreSmallOld.unitGainOn_le_mul_div
   have _ := @Label.unitGainOn_eq_zero
   have _ := @Label.unitGainOn_le_one
+  have _ := @Label.isLastTestBackground_one
   have _ := @isUnitRegularOn_one
+  have _ := @Label.IsThirdPairInput.exists_isUnitRegularOn_gaugeField
   -- The forms K + K₁, ψ, p + p₁ of eq:chain-entry, and the five numbers at one site.
   have _ := @SecondEntryForms.IsOfSizeOn.of_near
   have _ := @SecondEntryForms.isOfSizeOn_ofMove_of_isUnitBoundAt
