@@ -1182,6 +1182,8 @@ theorem chainAttachments : True := by
   -- Core prop:third-configuration, the common thresholds and assembly.
   have _ := @Label.AreSmallOld.exists_third_config_numbers
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_inputs.{0}
+  -- Core prop:third-configuration, the case without a component.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_empty
   trivial
 
 end CoreLean.WilsonLoop

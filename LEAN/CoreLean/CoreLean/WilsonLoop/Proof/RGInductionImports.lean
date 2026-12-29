@@ -300,6 +300,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsCutoffs
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
+public import CoreLean.WilsonLoop.Core.ThirdConfigInputsEmpty
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference
