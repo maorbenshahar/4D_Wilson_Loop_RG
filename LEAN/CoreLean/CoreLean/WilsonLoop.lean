@@ -1772,6 +1772,7 @@ public import CoreLean.WilsonLoop.Core.MembershipChainFactors
 public import CoreLean.WilsonLoop.Core.MembershipChainRegions
 public import CoreLean.WilsonLoop.Core.MembershipThroughGeometry
 public import CoreLean.WilsonLoop.Core.MembershipThroughLinks
+public import CoreLean.WilsonLoop.Core.MembershipThroughRegular
 public import CoreLean.WilsonLoop.Core.MembershipThroughSmall
 public import CoreLean.WilsonLoop.Core.MembershipThroughSum
 public import CoreLean.WilsonLoop.Core.MidpointPhase
