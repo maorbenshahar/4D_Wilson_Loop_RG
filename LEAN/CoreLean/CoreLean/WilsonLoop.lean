@@ -601,6 +601,8 @@ public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.ChainWeight
+public import CoreLean.WilsonLoop.Core.ChainWeightSum
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChangeTermsComplex
@@ -3081,6 +3083,7 @@ public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.Core.SummedFactors
 public import CoreLean.WilsonLoop.Core.SupportActionExpansion
 public import CoreLean.WilsonLoop.Core.SupportAverageDerivative
 public import CoreLean.WilsonLoop.Core.SupportAverageLayers
@@ -4560,6 +4563,8 @@ public import CoreLean.WilsonLoop.Proof.CarrierChoices
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellEnergyPolarisation
+public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Proof.CellKernelForm
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
@@ -4590,6 +4595,7 @@ public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
+public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
