@@ -499,6 +499,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarFinalPair
 public import CoreLean.WilsonLoop.Core.ChainFarFits
 public import CoreLean.WilsonLoop.Core.ChainFarFrame
 public import CoreLean.WilsonLoop.Core.ChainFarFrames
+public import CoreLean.WilsonLoop.Core.ChainFarFramesBonds
 public import CoreLean.WilsonLoop.Core.ChainFarFramesCut
 public import CoreLean.WilsonLoop.Core.ChainFarFramesOuter
 public import CoreLean.WilsonLoop.Core.ChainFarLastLink
