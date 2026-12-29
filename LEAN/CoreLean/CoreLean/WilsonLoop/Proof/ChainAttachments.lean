@@ -615,6 +615,32 @@ theorem chainAttachments : True := by
   -- prop:third-pair-base: the third pair is a base for the chain of an operation of a lower order.
   have _ := @Label.IsThirdPairOperation.exists_gaugeField_and_centreGauge
   have _ := @Label.IsThirdPairFamily.exists_isChainBase.{0}
+  -- lem:stage-frame (a), (b). The domains are nested, but the common hole prevents
+  -- the comparison of the enlarged domain with the preceding support in lem:frame-base.
+  have _ := @Label.AreSmallOld.stageFrameSetting_Ω_mono
+  have _ := @Label.AreSmallOld.stageFrameSetting_Ω_subset_secondSetting
+  have _ := @Label.AreSmallOld.stageFrameSetting_sdiff_subset
+  have _ := @Label.AreSmallOld.isFiner_stageLocalisation
+  have _ := @Label.AreSmallOld.not_isFrameSetting_stageFrameSetting
+  have _ := @Label.AreSmallOld.not_isFrameSetting_secondSetting
+  -- lem:stage-frame (ii), product in the label unit. The source sums and the
+  -- factorisation of the gauge remain to be supplied by the individual links.
+  have _ := @Label.AreSmallOld.stageFrameProduct_config
+  have _ := @Label.AreSmallOld.stageFrameProduct_holder_le
+  have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds
+  have _ := @Label.AreSmallOld.hasStageProductSources_zero
+  -- Core, lem:stage-frame (b)–(d). Layer data, decay at a common base and the link.
+  have _ := @Label.IsSmallOld.IsLabelDataDefined.stageFrame_move
+  have _ := @DomainSeq.stageMove_sub_le
+  have _ := @LocalisedSetting.isLinkArgument_stageLinkArgument
+  have _ := @LocalisedSetting.stageLinkData_eq
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_link
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_le
+  have _ := @LocalisedSetting.AreLinkMaps.stageFrame_holder_le
+  -- Core, lem:stage-frame at N. The cut data give the box exponent on the common
+  -- bonds. The other rows can have different source sizes and separation distances.
+  have _ := @Label.AreSmallOld.exists_lastStageFrame_exponent
+  have _ := @DomainSeq.lastStageMove_sub_le.{0}
   trivial
 
 end CoreLean.WilsonLoop
