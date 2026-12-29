@@ -464,6 +464,8 @@ public import CoreLean.WilsonLoop.Core.CascadeRoom
 public import CoreLean.WilsonLoop.Core.CauchyConstituents
 public import CoreLean.WilsonLoop.Core.CauchyPot
 public import CoreLean.WilsonLoop.Core.CauchyPotentials
+public import CoreLean.WilsonLoop.Core.CellCancellation
+public import CoreLean.WilsonLoop.Core.CellCancellationFar
 public import CoreLean.WilsonLoop.Core.CellCancellationSetting
 public import CoreLean.WilsonLoop.Core.CellCancellationWeighted
 public import CoreLean.WilsonLoop.Core.CellCentreBall
