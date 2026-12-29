@@ -820,6 +820,16 @@ theorem componentAttachments : True := by
   have _ := @Label.RChoice.ChainHyp.exists_isPlainChainOf_newBackground
   have _ := @Label.AreSmallOld.IsPlainChainOf.isFrame
   have _ := @Label.AreSmallOld.firstConfig_eq_plainFirst
+  -- The two moved minimisers of lem:chain-far, the estimate at a link and its relative product.
+  have _ := @RetainedVariational.RetainedSupportedInnerBackgroundAt.hasBackgroundDerivativeBounds
+  have _ := @RetainedVariational.HasBackgroundDerivativeBounds.holderNorm_sub_le
+  have _ := @DomainSeq.unitNorm_backgroundForm_sub_le
+  have _ := @DomainSeq.retainedComparisonMoment_le_of_supported
+  have _ := @DomainSeq.exists_norm_moveGauge_mul_inv_sub_one_le
+  have _ := @DomainSeq.gaugedMove_eq_gauge_linkDifferenceForm
+  have _ := @DomainSeq.unitNorm_linkDifferenceForm_add_le
+  have _ := @DomainSeq.analyticAt_linkDifferenceForm.{0}
+  have _ := @DomainSeq.linkDifferenceForm_mem_lie
   -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
   -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
   have _ := @DomainSeq.argumentConfig_gauge_right

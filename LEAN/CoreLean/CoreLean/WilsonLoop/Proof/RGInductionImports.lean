@@ -163,6 +163,7 @@ public import CoreLean.WilsonLoop.Core.FactorFieldProduct
 public import CoreLean.WilsonLoop.Core.FluctuationFactor
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
+public import CoreLean.WilsonLoop.Core.GaugedDifference
 public import CoreLean.WilsonLoop.Core.GaugedMove
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
@@ -199,6 +200,8 @@ public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
 public import CoreLean.WilsonLoop.Core.LiftCurlDefect
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
+public import CoreLean.WilsonLoop.Core.LinkDifference
+public import CoreLean.WilsonLoop.Core.LinkProduct
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
