@@ -510,6 +510,10 @@ theorem chainAttachments : True := by
   have _ := @LocalisedSetting.AreLinkMaps.stageFrame_link
   have _ := @LocalisedSetting.AreLinkMaps.stageFrame_le
   have _ := @LocalisedSetting.AreLinkMaps.stageFrame_holder_le
+  -- Core, lem:stage-frame at N. The cut data give the box exponent on the common
+  -- bonds. The other rows can have different source sizes and separation distances.
+  have _ := @Label.AreSmallOld.exists_lastStageFrame_exponent
+  have _ := @DomainSeq.lastStageMove_sub_le.{0}
   trivial
 
 end CoreLean.WilsonLoop
