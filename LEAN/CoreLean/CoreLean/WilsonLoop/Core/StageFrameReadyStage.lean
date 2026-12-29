@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ComponentSupport
 public import CoreLean.WilsonLoop.Core.StageFrameReadyRestriction
 public import CoreLean.WilsonLoop.Core.StageFrameInductionMove
 
@@ -78,7 +79,7 @@ theorem HasSupportMovedMinimiser.exists_stageFrameRestriction
       (h𝒳 X hX).IsStageFramePair hL 𝔫 Z W B m s →
       ∃ T : MinimiserCentre G C.toScales,
         T = ((h𝒳 X hX).stageCentre hL 𝔫 Z m).restrictedCentre 𝔫.cubeTest.hr
-          ((C.pi n ℓ.ord_le).unionSites X) Kd ε ∧
+          (ℓ.componentSupport X) Kd ε ∧
         (𝓡 h𝒳 𝔫.toBoundaryParams hL hX m).D'.IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG
           (𝓡 h𝒳 𝔫.toBoundaryParams hL hX m).Y K.a₀v K.a₁v T ∧
         (𝓡 h𝒳 𝔫.toBoundaryParams hL hX m).D'.IsMinimiserAtDefined 𝔫.cubeTest.hG
@@ -107,11 +108,16 @@ theorem HasSupportMovedMinimiser.exists_stageFrameRestriction
     h𝔫.cubeTest_M₁_pos h₁ h₂
   have hsub := h𝒳.isFiner_stageLocalisation 𝔫.toBoundaryParams hL hX hm'
   have hMc' : C.L * K.R₂ * K.M₁ ≤ C.L ^ 𝔫.cubeTest.eMc := by rwa [h𝔫.eMc_eq]
+  have hsupport : ℓ.stageFrameSupport P 𝒳 X m ⊆ ℓ.componentSupport X := by
+    intro x hx
+    obtain ⟨hxX, hx₂⟩ := mem_sdiff.1 hx
+    exact (h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (stageFrameDomain_subset hxX)
+      (k := 2) fun h ↦ hx₂ (mem_chainNbhd.2 ⟨X, hX, h⟩)
   obtain ⟨hreg, hEq⟩ := H C.two_le_mT
     (h𝔫.fits h𝔫.eMc_eq.ge (by norm_num) ((h𝒳 X hX).stageLocalSeq hL 𝔫 m))
     (h𝔫.fits h𝔫.eMc_eq.ge (by norm_num) (𝓡 h𝒳 𝔫.toBoundaryParams hL hX m).D') hMc' le_rfl
     hsub.Ω_subset (h𝔫.stageSupport (h𝒳 X hX) hL m) hY.toSupport
-    (sdiff_subset.trans stageFrameDomain_subset) hcen hZ.bound_eq ha hac hs hsc hsr hae hse hε
+    hsupport hcen hZ.bound_eq ha hac hs hsc hsr hae hse hε
     (hZ.isRegularData m hm.le)
   exact ⟨_, rfl, hreg, hEq hpair.pair.isMoveOn_right⟩
 
