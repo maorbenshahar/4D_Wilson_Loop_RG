@@ -482,6 +482,8 @@ public import CoreLean.WilsonLoop.Core.ChainEntryForms
 public import CoreLean.WilsonLoop.Core.ChainExcess
 public import CoreLean.WilsonLoop.Core.ChainFarAverage
 public import CoreLean.WilsonLoop.Core.ChainFarConfiguration
+public import CoreLean.WilsonLoop.Core.ChainFarCut
+public import CoreLean.WilsonLoop.Core.ChainFarCutLayer
 public import CoreLean.WilsonLoop.Core.ChainFarCutoff
 public import CoreLean.WilsonLoop.Core.ChainFarData
 public import CoreLean.WilsonLoop.Core.ChainFarDerivative

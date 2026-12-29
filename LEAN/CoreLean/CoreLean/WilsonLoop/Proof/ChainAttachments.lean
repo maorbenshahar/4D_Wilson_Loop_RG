@@ -498,6 +498,14 @@ theorem chainAttachments : True := by
   have _ := @ChainFar.Previous.initial
   have _ := @ChainFar.Previous.of_linkError
   have _ := @Label.AreSmallOld.isStep_chain
+  -- Y₁° and the new layer bonds of lem:chain-far.
+  have _ := @Label.chainFarCut_of_empty
+  have _ := @Label.chainFarCut_enlarge_subset
+  have _ := @Label.AreSmallOld.chainFarCut_mem_domainSites
+  have _ := @Label.bondsWithin_chainFarCut
+  have _ := @Label.chainFarCutBonds_treated
+  have _ := @Label.chainFarCutBonds_outer_layer
+  have _ := @Label.chainFarCutBonds_separated
   trivial
 
 end CoreLean.WilsonLoop
