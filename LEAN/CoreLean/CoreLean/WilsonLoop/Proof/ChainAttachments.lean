@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsLog
 public import CoreLean.WilsonLoop.Core.ChainSharedInputsExterior
+public import CoreLean.WilsonLoop.Core.ChainSharedInputsSources
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
 public import CoreLean.WilsonLoop.Core.FieldReachedComponents
@@ -1006,6 +1007,11 @@ theorem chainAttachments : True := by
   -- Core prop:membership-moves, estimating the sources before the logarithms.
   have _ := @Label.AreSmallOld.MoveBoxInputs.chainSource_le
   have _ := @Label.AreSmallOld.membership_moves_outside_of_product_log
+  -- Core prop:parameter-field (iv), (vii), restriction for arbitrary source currents.
+  have _ := @ParameterFamilies.ReadsCurrent.force_of_splitBy
+  have _ := @ParameterFamilies.ReadsCurrent.isSmallSource_of_splitBy
+  have _ := @ParameterFamilies.ReadsCurrent.sourceSolution_restrict
+  have _ := @ParameterFamilies.ReadsCurrent.hasLocalSources
   trivial
 
 end CoreLean.WilsonLoop
