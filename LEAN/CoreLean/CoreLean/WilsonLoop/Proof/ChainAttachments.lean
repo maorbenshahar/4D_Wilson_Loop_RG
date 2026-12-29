@@ -691,6 +691,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.stageStrip_outer
   have _ := @Label.AreSmallOld.stageStrip_hole
   have _ := @Label.IsSmallOld.IsStageFramePair.exists_relative_move_on_strips
+  -- Core lem:stage-frame (b), lem:minimiser-function (ii),(iv)
+  have _ := @HasSupportMovedMinimiser.exists_stageFrameRestriction
+  have _ := @LocalisedSetting.exists_hasStageRestriction
   trivial
 
 end CoreLean.WilsonLoop
