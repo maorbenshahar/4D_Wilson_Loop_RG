@@ -255,6 +255,7 @@ theorem stageFrameFamily_run
     (hpay : ∀ i ≤ P.depth, Cfl * flow i ≤ s i ∧ 192 * edge i ≤ s i)
     (hflow : ∀ i ≤ P.depth, 2 * (|cg| * flow i) + (T i).γ ≤ 1 / 16)
     (hb : ∀ m < P.depth, 0 ≤ b m ∧ err m ≤ s m ∧ 6 * err m + 3 * out m ≤ (T m).a)
+    (hforms : ∀ m < P.depth, ∀ p ∈ Q, (Rₘ m).IsSmallLinkArgument n (Yₘ m) ((T m).argument p))
     (hana : ∀ m < P.depth, ∀ d ∈ bondsIn (Rₘ m).X,
       AnalyticOnNhd ℂ (fun p ↦ (κ (m + 1) p d.2 : Mat)) Q ∧
       AnalyticOnNhd ℂ (fun p ↦ f m p d.1 d.2) Q ∧
@@ -326,7 +327,8 @@ theorem stageFrameFamily_run
     (fun i hi p hp ↦ (hrel i hi p hp).1) (fun i hi p hp ↦ (hrel i hi p hp).2)
     (fun i hi p _ _ hx ↦ stageFrameFamily_transform hi p hx)
     (fun i hi p _ _ hx _ ↦ stageFrameFamily_gauge hi (hcol i hi) p hx)
-    ?_ hana ?_ ?_ hanRows ?_ hbase hform ?_ hgauge hreal hcol href hcentre hδ hsmall hsizes ?_
+    ?_ hforms hana ?_ ?_ hanRows ?_ hbase hform ?_ hgauge hreal hcol href hcentre hδ hsmall hsizes
+    ?_
   · dsimp only
     rw [hdepth]
     exact hinit
