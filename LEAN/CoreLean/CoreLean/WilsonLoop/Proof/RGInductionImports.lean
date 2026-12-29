@@ -194,9 +194,11 @@ public import CoreLean.WilsonLoop.Core.LargeFieldFactors
 public import CoreLean.WilsonLoop.Core.LastTestsExists
 public import CoreLean.WilsonLoop.Core.LastTestsSmall
 public import CoreLean.WilsonLoop.Core.LastTestsSupports
+public import CoreLean.WilsonLoop.Core.LayerBaseHistory
 public import CoreLean.WilsonLoop.Core.LayerConstantsBase
 public import CoreLean.WilsonLoop.Core.LayerGain
 public import CoreLean.WilsonLoop.Core.LayerLiftTrivial
+public import CoreLean.WilsonLoop.Core.LayerRepresentativeHistory
 public import CoreLean.WilsonLoop.Core.LiftCurlDefect
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
@@ -204,6 +206,8 @@ public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
 public import CoreLean.WilsonLoop.Core.LocalPartReal
+public import CoreLean.WilsonLoop.Core.LinkFamilyChain
+public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LocalPartSmall
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LowerCells
@@ -396,6 +400,7 @@ public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
+public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
@@ -408,6 +413,8 @@ public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
+public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
+public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral

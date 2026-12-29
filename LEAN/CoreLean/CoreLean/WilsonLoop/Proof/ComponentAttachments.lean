@@ -946,6 +946,42 @@ theorem componentAttachments : True := by
   have _ := @MinimiserConstants.IsLayerConstants.layer_base
   have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_history
   have _ := @MinimiserConstants.IsLayerConstants.layer_representative
+  -- lem:layer-base, last statement, with no hypothesis on the background: the background of a label
+  -- is critical and in the axial gauge, by prop:history-regular(i).
+  have _ := @HistoryNumbers.HistoryRegular.isCritical_backgroundField
+  have _ := @HistoryNumbers.HistoryRegular.isAxialGauge_backgroundField
+  have _ := @MinimiserConstants.IsLayerConstants.layer_base_of_historyRegular
+  -- One choice of the numbers for the chain, for its bases and for the run.
+  have _ := @MinimiserConstants.eventually_exists_isChainCentreNumbers_hasLayerConstants
+  have _ := @ZeroCouplingSetting.exists_eventually_chainLayerRunConstants
+  -- lem:root-base and lem:layer-base along the runs, for small γ.
+  have _ := @PreCouplingConstants.eventually_hasLayerConstants
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.root_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_base_of_history
+  -- lem:layer-representative at the backgrounds of data with a history, and along the runs.
+  have _ := @IsRegularData.averages_extend_background
+  have _ := @DomainSeq.mem_layerPolydiscC_of_layerwise
+  have _ := @MinimiserConstants.IsLayerConstants.layer_representative_of_historyRegular
+  have _ := @PreCouplingConstants.eventually_hasLayerRepresentativeNumbers
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative
+  have _ := @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history
+  have _ :=
+    @ParameterConstants.TubeSetting.HasLayerConstants.layer_representative_of_history_layerwise
+  -- lem:frame-base: the configurations of lem:collar-flow, for a holomorphic family of data with
+  -- real points, are a link family; the open balls and star-shaped sets of rows have real points.
+  have _ := @hasRealPoints_ball_lieC.{0}
+  have _ := @IsOpen.hasRealPoints_self.{0}
+  have _ := @LocalisedSetting.IsCollarFlowMap.exists_isLinkFamily
+  -- lem:frame-base(ii), (iii) with the condition of the Core on the numbers of the data.
+  have _ := @MinimiserConstants.eventually_isFrameNumbers
+  have _ := @LocalisedSetting.exists_isFrameBase
+  have _ := @LocalisedSetting.IsFrameBase.norm_gauge_sub_one_le_of_unitNorm_le.{0}
+  -- the same for the links of the chain: the data of lem:chain-link, at the first and the second
+  -- link.
+  have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
+  have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
+  have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
   trivial
 
 end CoreLean.WilsonLoop

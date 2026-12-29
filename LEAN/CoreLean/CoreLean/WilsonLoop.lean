@@ -1197,6 +1197,7 @@ public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
 public import CoreLean.WilsonLoop.Core.LabelBackground
+public import CoreLean.WilsonLoop.Core.LabelBackgroundCritical
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LabelBlocks
 public import CoreLean.WilsonLoop.Core.LabelBoundaryCovariance
@@ -1331,10 +1332,12 @@ public import CoreLean.WilsonLoop.Core.LatticeSymmLinearPart
 public import CoreLean.WilsonLoop.Core.LatticeSymmSignedPerm
 public import CoreLean.WilsonLoop.Core.LatticeTransport
 public import CoreLean.WilsonLoop.Core.LayerBase
+public import CoreLean.WilsonLoop.Core.LayerBaseHistory
 public import CoreLean.WilsonLoop.Core.LayerBondBridge
 public import CoreLean.WilsonLoop.Core.LayerBondRows
 public import CoreLean.WilsonLoop.Core.LayerBondTransport
 public import CoreLean.WilsonLoop.Core.LayerBoundsOn
+public import CoreLean.WilsonLoop.Core.LayerChainNumbers
 public import CoreLean.WilsonLoop.Core.LayerCongr
 public import CoreLean.WilsonLoop.Core.LayerConstants
 public import CoreLean.WilsonLoop.Core.LayerConstantsBase
@@ -1355,6 +1358,7 @@ public import CoreLean.WilsonLoop.Core.LayerRegion
 public import CoreLean.WilsonLoop.Core.LayerRegularData
 public import CoreLean.WilsonLoop.Core.LayerRepresentative
 public import CoreLean.WilsonLoop.Core.LayerRepresentativeBase
+public import CoreLean.WilsonLoop.Core.LayerRepresentativeHistory
 public import CoreLean.WilsonLoop.Core.LayerRows
 public import CoreLean.WilsonLoop.Core.LayerRowsFamily
 public import CoreLean.WilsonLoop.Core.LayerRowsTranslation
@@ -1598,6 +1602,10 @@ public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
 public import CoreLean.WilsonLoop.Core.LinkExtension
+public import CoreLean.WilsonLoop.Core.LinkFamily
+public import CoreLean.WilsonLoop.Core.LinkFamilyChain
+public import CoreLean.WilsonLoop.Core.LinkFamilyChainLink
+public import CoreLean.WilsonLoop.Core.LinkFamilyFrameBase
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LinkSource
@@ -3027,6 +3035,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPointsStarConvex
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
@@ -3856,6 +3865,7 @@ public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
+public import CoreLean.WilsonLoop.Proof.ChainLayerRunNumbers
 public import CoreLean.WilsonLoop.Proof.ChainRealRuns
 public import CoreLean.WilsonLoop.Proof.ChainRegularRuns
 public import CoreLean.WilsonLoop.Proof.ChainRunNumbers
@@ -3934,6 +3944,8 @@ public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LatticeInvariance
 public import CoreLean.WilsonLoop.Proof.LatticeSymmetry
+public import CoreLean.WilsonLoop.Proof.LayerBaseRuns
+public import CoreLean.WilsonLoop.Proof.LayerRepresentativeRuns
 public import CoreLean.WilsonLoop.Proof.LeadingWordStopping
 public import CoreLean.WilsonLoop.Proof.LengthsAtStep
 public import CoreLean.WilsonLoop.Proof.LevelChainRun
