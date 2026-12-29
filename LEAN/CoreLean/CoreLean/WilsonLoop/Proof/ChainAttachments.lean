@@ -1317,6 +1317,10 @@ theorem chainAttachments : True := by
   -- Core eq:boundary-field-condition for the first two fields, as prop:membership-moves uses it.
   have _ := @Label.AreSmallOld.boundaryProfile_first
   have _ := @Label.AreSmallOld.boundaryProfile_second
+  -- Core lem:stage-frame (a),(c),(d), fine bonds of the enlarged domain.
+  have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
+  have _ := @Label.AreSmallOld.exists_ready_last_budget
+  have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
   trivial
 
 end CoreLean.WilsonLoop

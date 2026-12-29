@@ -9,6 +9,8 @@ public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
 ## Main statements
 
 * `stageFrameFamily` computes the ordinary links down from the last link.
+* `stageFrameFamily_run_of_form_control` uses the full collar estimate
+  through the downward induction from the initial link.
 * `stageFrameFamily_run` validates this recursion for the given local estimates.
 
 ## Implementation notes
@@ -206,6 +208,206 @@ local notation "cut" => Exists.choose chart
 local notation "rowConst" => Exists.choose (And.right (Exists.choose_spec chart))
 local notation "restriction" => HasSupportMovedMinimiser.exists_stageFrameRestriction
 
+local notation "width" => 6 * C.L ^ 𝔫.cubeTest.eMc * C.L ^ n
+
+/-- The recursion of `lem:stage-frame` (a)–(d), with the fine bond
+bounds obtained from the initial link. The second option uses the same
+affine budget as on the one-site thickening. The product and the full
+collar estimates then follow from the formulas of the family. -/
+theorem stageFrameFamily_run_of_form_control
+    (hS : HasSupportMovedMinimiser K hr hG Kd) (hK : K.IsMinimalOrbit hr hG)
+    (hMc : l * K.R₂ * K.M₁ ≤ l ^ eMc) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
+    (htp : 𝔫.UsesMeanTransports)
+    (ha : 0 ≤ a) (hac : a ≤ (restriction hS hK hMc).choose) (haK : a ≤ K.a₁v)
+    (hσ : 0 ≤ σ) (hσc : σ ≤ (restriction hS hK hMc).choose) (hσr : σ ≤ Z.radius)
+    (haε : (restriction hS hK hMc).choose_spec.choose * a ≤ ε)
+    (hσε : (restriction hS hK hMc).choose_spec.choose * σ ≤ Kd.Cd * ε)
+    (hε : Kd.Cd' * ε ≤ K.a₁v) (hZ : (h𝒳 X hX).IsRegularCentre hL 𝔫 Kd a Z)
+    (hpair : ∀ m < P.depth, ∀ p ∈ Q, (h𝒳 X hX).IsStageFramePair hL 𝔫 Z (W p) (A p) m σ)
+    (ha₀ : 0 ≤ 𝔫.cubeTest.a₀v) (ha₀' : 𝔫.cubeTest.a₀v ≤ ρ)
+    (hB : 0 ≤ Z.bound) (hr₀ : Z.radius ≤ ρ) (hBρ : Z.bound * Z.radius ≤ ρ)
+    (hσ' : σ ≤ 1 / 9)
+    (hpl : K.B₃ * a ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1)
+    (hsize : Z.bound * Z.radius ≤ (stageGaugeConstants 𝔫.cubeTest.hG C.L).1 / 4)
+    (hsm : 2 * (Z.bound * Z.radius) ≤ 1 / 256)
+    (hR₁ : summationR1 C.L (1 / 2) δ₂ ≤ ((27 * C.L ^ 𝔫.cubeTest.eMc : ℕ) : ℝ))
+    (hchart : ∀ i < P.depth, ∃ F F₀ r₀ a₅ βb,
+      IsInnerLandauChart 𝔫.cubeTest.hG a₅ (seq i).toSeqDom (C.toTorus sites)
+        ((Z.field i).toConfig.cast (seq i).size_eq_N0) ((realRows i).toLayer (seq i)) F F₀ r₀ ∧
+      RetainedSupportedInnerBackgroundAt (S := (seq i).toSeqDom) 𝔫.cubeTest.hG (C.toTorus sites)
+        ((Z.field i).toConfig.cast (seq i).size_eq_N0) ((realRows i).toLayer (seq i))
+        F F₀ r₀ δ₂ βb Kd.B₆ Kd.B₆' ∧ Z.radius < r₀ ∧ Kd.B₆ * Z.radius ≤ a₅)
+    (hcoord : ∀ m < P.depth, ∀ p ∈ Q, ∀ h : ord + m < n, ∃ d : ℝ,
+      2 * (1 + 2 * C.L ^ 3 * unitConst 𝔫.cubeTest.r C.L) * ‖A p m h‖ ≤ d ∧ d ≤ 1 / 16 ∧
+      32 * (1 + 16 * (stageGaugeConstants 𝔫.cubeTest.hG C.L).2) * Kd.B₆ *
+        (8 * summationC1 C.L (1 / 2) δ₂ * Real.exp δ₂) * (48 * d) ≤ b m)
+    (hl : 0 ≤ Cl) (hfl : 0 ≤ Cfl) (hϑ : 0 < ϑ) (hϑ' : ϑ ≤ 1 / 16)
+    (hR : P.depth + 2 ≤ C.R n)
+    (hN : isReady P.depth L) (hinit : ∀ p ∈ Q, h𝒳.StageHoleFrame hL 𝔫 hX P.depth U
+      (cfg P.depth p) (L.gauge (Rₘ P.depth) p) (budget P.depth) (6 * budget P.depth))
+    (hlast : ∀ p ∈ Q, (L.base p).config = W₂ p)
+    (hresN : ∀ p ∈ Q, ∃ a d : ℝ, d ≤ 1 / 16 ∧
+      (Rₘ P.depth).HasStageRestriction n (Yₘ P.depth) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν a d
+        (L.a + L.b) U (L.argument p)
+        (cfg P.depth p) (L.transform p))
+    (hθ : IsHoleCutoff C.toScales 𝔫.cubeTest.eMc ord hole θ)
+    (ht : 0 ≤ τ) (hs : ∀ i ≤ P.depth, 0 ≤ s i)
+    (hsum : ∑ i ∈ range (P.depth + 1), s i ≤ 1)
+    (hτ : L.τ = budget (P.depth + 1))
+    (hpay : ∀ i ≤ P.depth, Cfl * flow i ≤ s i ∧ 192 * edge i ≤ s i)
+    (hflow : ∀ i ≤ P.depth, 2 * (|cg| * flow i) + (T i).γ ≤ 1 / 16)
+    (hb : ∀ m < P.depth, 0 ≤ b m ∧ err m ≤ s m ∧ 6 * err m + 3 * out m ≤ (T m).a)
+    (hcontrol : (∀ m < P.depth, ∀ p ∈ Q,
+        (Rₘ m).IsSmallLinkArgument n (Yₘ m) ((T m).argument p)) ∨
+      (∀ p ∈ Q, h𝒳.StageBondBounds hX hL 𝔫 P.depth L p (budget P.depth)) ∧
+      Real.exp 1 * (τ + ∑ i ∈ range (P.depth + 1), s i) ≤ 1 / 2048 ∧
+      (∀ i ≤ P.depth, (Rₘ i).IsBoundaryCutoff 𝔫.toBoundaryParams.M₁ n (Yₘ i) (T i).maps.cutoff))
+    (hana : ∀ m < P.depth, ∀ d ∈ bondsIn (Rₘ m).X,
+      AnalyticOnNhd ℂ (fun p ↦ (κ (m + 1) p d.2 : Mat)) Q ∧
+      AnalyticOnNhd ℂ (fun p ↦ f m p d.1 d.2) Q ∧
+      ∀ p ∈ Qℝ, κ (m + 1) p d.2 ∈ G.carrier ∧ f m p d.1 d.2 ∈ G.lie)
+    (hsource : ∀ m < P.depth, ∀ p ∈ Q, ∀ h : ord + m < n,
+      (Rₘ m).IsLinkExponent G (src m p h (κ (m + 1) p)) (M m).source)
+    (hcost : ∀ m < P.depth, (T m).maps.refConst ≤ cut ∧ (T m).τ ≤ cut ∧
+      (M m).correction ≤ 1 / 32 ∧ 34 * (M m).correction ≤ (exists_bondRows_mem_lieC G).choose)
+    (hinner : ∀ m < P.depth, ∀ p ∈ Q, ∃ t, 0 ≤ t ∧ t ≤ cut ∧ rowConst * t ≤ (M m).correction ∧
+      ∀ x ∈ (Rₘ m).Y, unitNorm U.toConfig (stageInnerForm θ (κ (m + 1) p) (f m p))
+        ((Rₘ m).D.spacingAt x) x ≤ t)
+    (hadded : ∀ m < P.depth, ∀ p ∈ Q, ∀ x, h𝒳.IsAddedStageEnd hX hL 𝔫 m x →
+      IsThirdRowFactor G (M m).correction ((paste m p x)⁻¹ * κ (m + 1) p x))
+    (hanRows : ∀ m < P.depth, ∀ i hi, ∀ d ∈ (Rₘ m).D'.layerBonds i hi,
+      d ∈ C.bondsWithin i hi (Rₘ m).Y →
+      AnalyticOnNhd ℂ (fun p ↦ (T m).exponent p i d.1 d.2) Q ∧
+        ∀ p ∈ Qℝ, (T m).exponent p i d.1 d.2 ∈ G.lie)
+    (hbase : ∀ m < P.depth, ∀ p ∈ Q, (Rₘ m).IsFlowBase 𝔫.cubeTest.hG ν
+      (restrict (Rₘ m).X U) (T m).maps.centre (T m).τ ((T m).base p))
+    (hform : ∀ m < P.depth, ∀ p ∈ Q, ∀ x ∈ (Rₘ (m + 1)).Y,
+      unitNorm U.toConfig ((T m).base p).form ((Rₘ (m + 1)).D.spacingAt x) x ≤
+        (T (m + 1)).nextForm Cl Cfl)
+    (hgauge : ∀ m < P.depth, ∀ p ∈ Q, ∀ x ∈ (Rₘ m).Y,
+      ‖(((T m).base p).gauge x : Mat) - 1‖ ≤ (T m).γ)
+    (hreal : ∀ m < P.depth, ∀ p ∈ Qℝ, ∀ x ∈ (Rₘ m).Y, ((T m).base p).gauge x ∈ G.carrier)
+    (hcol : ∀ m < P.depth, (Rₘ m).D'.HasCollar (Rₘ m).Y)
+    (href : ∀ m < P.depth, IsReferenceField (Rₘ m) 𝔫.cubeTest.hG
+      (T m).maps.refConst (restrict (Rₘ m).X U))
+    (hcentre : ∀ m < P.depth, 0 ≤ (T m).maps.centre.bound ∧
+      (T m).maps.centre.radius ≤ stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L ∧
+      (T m).maps.centre.bound * (T m).maps.centre.radius ≤
+        stageLinkRadius 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L)
+    {δ : ℝ}
+    (hδ : δ = (Ready.exists_ready_step 𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L hl hfl hϑ).choose)
+    (hsmall : Real.exp 1 * (τ + ∑ i ∈ range (P.depth + 1), s i) ≤ min δ (1 / 192))
+    (hsizes : ∀ m < P.depth, (T m).a + (T m).b ≤ δ ∧ (T m).γ ≤ 1 ∧ 0 ≤ (T m).b ∧
+        0 ≤ (T m).maps.refConst ∧ (T m).maps.refConst ≤ δ)
+    (hlink : ∀ m < P.depth, ∃ ϑcol ϑf, (Rₘ m).AreLinkMaps n (Yₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν
+        ϑcol ϑf ϑ Cl Cfl cg Cβ (restrict (Rₘ m).X U) (T m).maps ∧
+        ∀ p ∈ Q, ∃ (g : Site C.size → GLN) (η : ℝ),
+          (Rₘ m).IsLinkCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν ϑf (restrict (Rₘ m).X U) g (centre m) ∧
+          (∀ x ∈ (Rₘ m).Y, (paste m p * g⁻¹) (bc (Rₘ m).D'.toDomSeq x) ∈ G.complexified ∧
+            ‖((paste m p * g⁻¹) (bc (Rₘ m).D'.toDomSeq x) : Mat) - 1‖ ≤ η) ∧
+          0 ≤ η ∧ δ + η ≤ ϑ) :
+    h𝒳.IsStageFrameRun hL 𝔫 hX ν Cl Cfl cg Cβ U Q Qℝ cfg W₂ T ∧
+      (∀ m ≤ P.depth, isReady m (T m) ∧ (∀ p ∈ Q, keeps m p) ∧
+        ∀ p ∈ Q, ∃ a d : ℝ, d ≤ 1 / 16 ∧
+          (Rₘ m).HasStageRestriction n (Yₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν a d
+            ((T m).a + (T m).b) U ((T m).argument p) (cfg m p) ((T m).transform p)) ∧
+      ∀ m, (∏ i ∈ Ico m (P.depth + 1), (1 + s i)) ≤ Real.exp 1 := by
+  have hdepth : T P.depth = L := stageFrameFamily_depth
+  have hstep (i) (hi : i < P.depth) : T i = child i hi (T (i + 1)) := stageFrameFamily_step hi
+  have hrel (i) (hi : i < P.depth) (p) (hp : p ∈ Q) :
+      EqOnBondsIn sites (cfg i p)
+        ((expMul (C.spacing 0 : ℂ) (f i p) (cfg (i + 1) p)).gauge (z i p)) ∧
+      ∀ y ∈ siteNbhd (Yₘ i) width, ∀ j, StageStrip ℓ P.toOperationParams X i y j →
+        unitNorm (cfg (i + 1) p) (f i p) ((seq i).spacingAt y) y +
+          ChainFar.gaugeError (z i p y) ≤ b i * Real.exp (-(δ₂ / 4) * j) := by
+    obtain ⟨_, _, _, _, _, hc, hbg, hr', ha'⟩ := hchart i hi
+    have ho := stage_order_lt hi (h𝒳 X hX)
+    obtain ⟨d, hd, hd', hdb⟩ := hcoord i hi p hp ho
+    have hh := (hpair i hi p hp).relative_move_on_collar hL hZ h𝔫 ha haK hpl hsize
+      ho hσ' hd hd' hc hbg hr' ha' hR₁ hsm
+    exact And.intro hh.1 (fun y hy j hj ↦ (hh.2 y hy j hj).trans
+      (mul_le_mul_of_nonneg_right hdb (Real.exp_pos _).le))
+  have hw : 1 ≤ width := by
+    have := C.L_pos
+    exact Nat.one_le_iff_ne_zero.mpr (by positivity)
+  refine ready_run_of_shared_data_of_form_control («T» := T) («f» := f) («z» := z)
+    (b := b) («δ₂» := δ₂)
+    hl hfl hϑ hϑ' hR (hdepth.symm ▸ hN) ?_ ?_ ?_ hθ ht hs hsum ?_ hpay hflow hb
+    (fun i hi p hp ↦ (hrel i hi p hp).1)
+    (fun i hi p hp x hx ↦ (hrel i hi p hp).2 x (siteNbhd_mono Subset.rfl hw hx))
+    (fun i hi p _ _ hx ↦ stageFrameFamily_transform hi p hx)
+    (fun i hi p _ _ hx _ ↦ stageFrameFamily_gauge hi (hcol i hi) p hx)
+    ?_ ?_ hana ?_ ?_ hanRows ?_ hbase hform ?_ hgauge hreal hcol href hcentre hδ hsmall hsizes
+    ?_
+  · dsimp only
+    rw [hdepth]
+    exact hinit
+  · rwa [hdepth]
+  · rwa [hdepth]
+  · intro i hi
+    rcases hi.eq_or_lt with rfl | hi'
+    · rwa [hdepth]
+    rw [hstep i hi']
+    rfl
+  · intro i hi p
+    rw [hstep i hi]
+    exact ⟨rfl, rfl⟩
+  · refine hcontrol.imp_right ?_
+    rintro ⟨hfirst, htot, hχ⟩
+    refine ⟨?_, htot, hχ, fun i hi p hp ↦ (hrel i hi p hp).2, ?_⟩
+    · dsimp only
+      rwa [hdepth]
+    intro i hi p _ d _ _
+    rw [hstep i hi]
+    rfl
+  · intro i hi p hp j hj d hd
+    have ho : ord + i ≤ n := by
+      have := (h𝒳 X hX).isActive.depth_lt
+      unfold OperationParams.oldOrder
+      omega
+    exact (hpair 0 P.one_le_depth p hp).current.stage_average h𝔫 ha₀ ha₀' hB hr₀ hBρ ho hd
+  · intro i hi p hp ho
+    obtain ⟨href', hτ', hη, hlog⟩ := hcost i hi
+    obtain ⟨t, ht₀, ht', hKt, hunit⟩ := hinner i hi p hp
+    have hB' := (hbase i hi p hp).isBaseRep.congr
+      (eqOnBondsIn_toConfig_extend_restrict (Rₘ i).X U 1) (.refl _ _)
+    have hcells := stageSharedCells (Z := Z) (W := W p) (A := A p) («f» := f i p)
+      («z» := z i p) (k := κ (i + 1) p) ho hR hθ (hcol i hi)
+      (href i hi).mem_regularFields (hsizes i hi).2.2.2.1 href' hB' hτ' ht₀ ht' hKt hη hlog
+      (fun d hd ↦ by
+        obtain ⟨hk, hf, hre⟩ := hana i hi d (bondsIn_mono (Rₘ i).Y_subset_X hd)
+        exact ((stageForms_analytic_real hN.inputs.toHasRealPoints 𝔫.cubeTest.hG θ hk hf hre).2.2
+          p hp).1) hunit (fun _ _ _ _ _ _ x _ hx ↦ hadded i hi p hp x hx)
+    refine ⟨_, 68 * (M i).correction, ?_, hsource i hi p hp ho, ?_⟩
+    · rw [hstep i hi]
+      rfl
+    dsimp only at hcells ⊢
+    rw [hstep i hi] at hcells ⊢
+    exact hcells
+  · intro i hi p
+    rw [hstep i hi]
+    rfl
+  · intro i hi p _ x _ _ μ y _
+    rw [hstep i hi]
+    rfl
+  intro i hi
+  obtain ⟨u, v, hM, hg⟩ := hlink i hi
+  refine ⟨u, v, hM, ?_⟩
+  intro p hp
+  obtain ⟨g, η, hc, hw, hη, hsmall'⟩ := hg p hp
+  obtain ⟨B, rfl, _, _, hmin⟩ := (restriction hS hK hMc).choose_spec.choose_spec.2.2
+    h𝔫 htp h𝒳 hX (stage_order_lt hi (h𝒳 X hX)) ha hac hσ hσc hσr haε hσε hε hZ
+    (hpair i hi p hp)
+  refine ⟨_, g, (T i).transform p * g⁻¹, η, ?_, hc, ?_, hη, hsmall', hmin⟩
+  · funext x
+    simp only [Pi.mul_apply, Pi.inv_apply, inv_mul_cancel_right]
+  intro x hx
+  have he : (T i).transform p (bc (Rₘ i).D'.toDomSeq x) =
+      paste i p (bc (Rₘ i).D'.toDomSeq x) :=
+    stageFrameFamily_transform hi p ((Rₘ i).D'.bc_mem_of_Ω_one_subset
+      (hcol i hi).Ω_one_subset hx)
+  simpa only [Pi.mul_apply, he] using hw x hx
+
 /-- Downward induction for the recursively specified family of (a)–(d).
 The chart tests give both strip bounds with the same relative gauge.
 Restriction to the actual centre of the smaller support supplies the
@@ -305,89 +507,11 @@ theorem stageFrameFamily_run
         ∀ p ∈ Q, ∃ a d : ℝ, d ≤ 1 / 16 ∧
           (Rₘ m).HasStageRestriction n (Yₘ m) 𝔫.cubeTest.hr 𝔫.cubeTest.hG ν a d
             ((T m).a + (T m).b) U ((T m).argument p) (cfg m p) ((T m).transform p)) ∧
-      ∀ m, (∏ i ∈ Ico m (P.depth + 1), (1 + s i)) ≤ Real.exp 1 := by
-  have hdepth : T P.depth = L := stageFrameFamily_depth
-  have hstep (i) (hi : i < P.depth) : T i = child i hi (T (i + 1)) := stageFrameFamily_step hi
-  have hrel (i) (hi : i < P.depth) (p) (hp : p ∈ Q) :
-      EqOnBondsIn sites (cfg i p)
-        ((expMul (C.spacing 0 : ℂ) (f i p) (cfg (i + 1) p)).gauge (z i p)) ∧
-      ∀ y ∈ siteNbhd (Yₘ i) 1, ∀ j, StageStrip ℓ P.toOperationParams X i y j →
-        unitNorm (cfg (i + 1) p) (f i p) ((seq i).spacingAt y) y +
-          ChainFar.gaugeError (z i p y) ≤ b i * Real.exp (-(δ₂ / 4) * j) := by
-    obtain ⟨_, _, _, _, _, hc, hbg, hr', ha'⟩ := hchart i hi
-    have ho := stage_order_lt hi (h𝒳 X hX)
-    obtain ⟨d, hd, hd', hdb⟩ := hcoord i hi p hp ho
-    have hh := (hpair i hi p hp).relative_move_on_strips hL hZ h𝔫 ha haK hpl hsize
-      ho hσ' hd hd' hc hbg hr' ha' hR₁ hsm
-    exact And.intro hh.1 (fun y hy j hj ↦ (hh.2 y hy j hj).trans
-      (mul_le_mul_of_nonneg_right hdb (Real.exp_pos _).le))
-  refine ready_run_of_shared_data («T» := T) («f» := f) («z» := z)
-    (b := b) («δ₂» := δ₂)
-    hl hfl hϑ hϑ' hR (hdepth.symm ▸ hN) ?_ ?_ ?_ hθ ht hs hsum ?_ hpay hflow hb
-    (fun i hi p hp ↦ (hrel i hi p hp).1) (fun i hi p hp ↦ (hrel i hi p hp).2)
-    (fun i hi p _ _ hx ↦ stageFrameFamily_transform hi p hx)
-    (fun i hi p _ _ hx _ ↦ stageFrameFamily_gauge hi (hcol i hi) p hx)
-    ?_ hforms hana ?_ ?_ hanRows ?_ hbase hform ?_ hgauge hreal hcol href hcentre hδ hsmall hsizes
-    ?_
-  · dsimp only
-    rw [hdepth]
-    exact hinit
-  · rwa [hdepth]
-  · rwa [hdepth]
-  · intro i hi
-    rcases hi.eq_or_lt with rfl | hi'
-    · rwa [hdepth]
-    rw [hstep i hi']
-    rfl
-  · intro i hi p
-    rw [hstep i hi]
-    exact ⟨rfl, rfl⟩
-  · intro i hi p hp j hj d hd
-    have ho : ord + i ≤ n := by
-      have := (h𝒳 X hX).isActive.depth_lt
-      unfold OperationParams.oldOrder
-      omega
-    exact (hpair 0 P.one_le_depth p hp).current.stage_average h𝔫 ha₀ ha₀' hB hr₀ hBρ ho hd
-  · intro i hi p hp ho
-    obtain ⟨href', hτ', hη, hlog⟩ := hcost i hi
-    obtain ⟨t, ht₀, ht', hKt, hunit⟩ := hinner i hi p hp
-    have hB' := (hbase i hi p hp).isBaseRep.congr
-      (eqOnBondsIn_toConfig_extend_restrict (Rₘ i).X U 1) (.refl _ _)
-    have hcells := stageSharedCells (Z := Z) (W := W p) (A := A p) («f» := f i p)
-      («z» := z i p) (k := κ (i + 1) p) ho hR hθ (hcol i hi)
-      (href i hi).mem_regularFields (hsizes i hi).2.2.2.1 href' hB' hτ' ht₀ ht' hKt hη hlog
-      (fun d hd ↦ by
-        obtain ⟨hk, hf, hre⟩ := hana i hi d (bondsIn_mono (Rₘ i).Y_subset_X hd)
-        exact ((stageForms_analytic_real hN.inputs.toHasRealPoints 𝔫.cubeTest.hG θ hk hf hre).2.2
-          p hp).1) hunit (fun _ _ _ _ _ _ x _ hx ↦ hadded i hi p hp x hx)
-    refine ⟨_, 68 * (M i).correction, ?_, hsource i hi p hp ho, ?_⟩
-    · rw [hstep i hi]
-      rfl
-    dsimp only at hcells ⊢
-    rw [hstep i hi] at hcells ⊢
-    exact hcells
-  · intro i hi p
-    rw [hstep i hi]
-    rfl
-  · intro i hi p _ x _ _ μ y _
-    rw [hstep i hi]
-    rfl
-  intro i hi
-  obtain ⟨u, v, hM, hg⟩ := hlink i hi
-  refine ⟨u, v, hM, ?_⟩
-  intro p hp
-  obtain ⟨g, η, hc, hw, hη, hsmall'⟩ := hg p hp
-  obtain ⟨B, rfl, _, _, hmin⟩ := (restriction hS hK hMc).choose_spec.choose_spec.2.2
-    h𝔫 htp h𝒳 hX (stage_order_lt hi (h𝒳 X hX)) ha hac hσ hσc hσr haε hσε hε hZ
-    (hpair i hi p hp)
-  refine ⟨_, g, (T i).transform p * g⁻¹, η, ?_, hc, ?_, hη, hsmall', hmin⟩
-  · funext x
-    simp only [Pi.mul_apply, Pi.inv_apply, inv_mul_cancel_right]
-  intro x hx
-  have he : (T i).transform p (bc (Rₘ i).D'.toDomSeq x) =
-      paste i p (bc (Rₘ i).D'.toDomSeq x) :=
-    stageFrameFamily_transform hi p ((Rₘ i).D'.bc_mem_of_Ω_one_subset
-      (hcol i hi).Ω_one_subset hx)
-  simpa only [Pi.mul_apply, he] using hw x hx
+      ∀ m, (∏ i ∈ Ico m (P.depth + 1), (1 + s i)) ≤ Real.exp 1 :=
+  stageFrameFamily_run_of_form_control («M» := M) («s» := s) («τ» := τ) («L» := L)
+    (b := b) hS hK hMc h𝔫 htp ha hac haK hσ hσc hσr haε hσε hε hZ hpair
+    ha₀ ha₀' hB hr₀ hBρ hσ' hpl hsize hsm hR₁ hchart hcoord hl hfl hϑ hϑ' hR hN hinit
+    hlast hresN hθ ht hs hsum hτ hpay hflow hb (.inl hforms) hana hsource hcost hinner
+    hadded hanRows hbase hform hgauge hreal hcol href hcentre hδ hsmall hsizes hlink
 
 end CoreLean.WilsonLoop.Label.AreSmallOld
