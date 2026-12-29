@@ -268,6 +268,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairFirst
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
