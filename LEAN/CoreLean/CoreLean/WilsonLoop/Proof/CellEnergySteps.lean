@@ -37,14 +37,14 @@ the form of a kernel at an affine field (`Proof/CellKernelForm.lean`).
 
 ## Main statements
 
-* `DensityConstants.cellPhi_comp_adField`: `Φ_□` is invariant under the constant gauge
-  transformations near `0`.  Not proved.
 * `DensityConstants.polarisation_cellPhi_eq_cellKernelForm`: the second derivative of `Φ_□` at `0`
   is the form of its kernel.
-* `DensityConstants.exists_isCellKernel_cellKernel`: "The kernel of the cell", (W), (S), (Perm),
-  (Dec).  Not proved.
 * `DensityConstants.exists_norm_pairMoment_cellKernel_le`: "The moments", from (P) and the
   coefficient.  Not proved.
+
+The step "The kernel of the cell", the invariance of `Φ_□` under the constant gauge transformations
+(`DensityConstants.cellPhi_comp_adField`) and the properties (W), (S), (Perm), (Dec) of its kernel
+(`DensityConstants.exists_isCellKernel_cellKernel`), is in `Proof/CellKernel.lean`.
 * `DensityConstants.exists_norm_cellEnergy_sub_polarisation_le`: "The data of the affine field" and
   "The fine field": `𝔈_□(F̂)` is the second derivative of `Φ_□` at a unit field which is affine
   about the centre of the cell, up to an error.  Not proved.
@@ -162,29 +162,6 @@ def cellKernel (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) (β 
     (μ, x + C.piCentrePoint hj b)
     (ν, y + C.piCentrePoint hj b)
 
-/-- **`Φ_□` is invariant under the constant gauge transformations** near `0` (Core
-`lem:cell-energy`, the proof, "The kernel of the cell": "both families being invariant under the
-constant gauge transformations"): `Φ_□(Ad_w B) = Φ_□(B)` for `B` near `0`.  The minimal
-configuration of `e^{i Ad_w B}` is a gauge transform of the transform of that of `e^{iB}` by the
-constant `w`, its pairs lie in the spaces of pairs near `0`, and the terms and the plaquette action
-are gauge invariant there (`def:regular-terms`(ii)).  Not proved. -/
-theorem cellPhi_comp_adField [ConnectedSpace G.carrier] {L : ℕ} (hL : 49 ≤ L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) {Br : ℝ} {mc : ℕ} (hCL : C.L = L)
-    (hc : c.minimiser.IsMinimalOrbit c.hr c.hG) {Pp : PairSpaceParams N C G}
-    (hPp : Pp.HasNumbers P₀ βd Br mc) {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
-    {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) (β : ℝ) (b : (C.pi (j + 1) hj).Idx) (w : G.carrier) :
-    c.cellPhi hj E β b ∘ adField c.hG (Fin 4 × Site (C.cellNum (j + 1))) w =ᶠ[𝓝 0]
-      c.cellPhi hj E β b := by
-  -- the minimal configurations near `0` are gauge transforms of those of a chart, whose pairs lie
-  -- in the spaces of pairs, where the terms are gauge invariant
-  have _ := @eventually_torusMovedMinimiser_eq_gauge_cast_zoneE
-  have _ := @eventually_ofCurrent_zoneE_mem_pairSpace
-  have _ := @RegularFamily.IsRegular.sumIn_gauge
-  sorry
-
 /-- **The second derivative of `Φ_□` at `0` is the form of its kernel** (Core `lem:cell-energy`,
 the proof, "The kernel of the cell"; `def:polarisation`(ii)): for a simple group,
 `D²Φ_□(0)[B₁, B₂] = ∑_{μ,ν,x,y} ⟨B₁(μ, x + c), B₂(ν, y + c)⟩ K_{μν}(x, y)`. -/
@@ -208,46 +185,9 @@ theorem polarisation_cellPhi_eq_cellKernelForm (hsimple : G.IsSimple)
   rw [← Equiv.sum_comp (Equiv.addRight p)]
   rfl
 
-/-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell", the
-properties (W), (S), (Perm), (Dec)): for a simple group there are numbers `C_K` and `δ_K > 0`,
-which depend on `L`, the numbers `P₀`, `β_d`, `B_r`, `m_c`, the block size `M = L^{eM}`, `α₀`, `α₁`
-and `κ`, such that for every family `𝐄` with the constants `(α₀, α₁, E₀, κ)`, every number `β` and
-every cube `b` of `π_{j+1}`, the kernel of the cell about its centre (`cellKernel`) is a kernel of
-a cell (`IsCellKernel`) with the constant `C_K (E₀ + |β|)` and the rate `δ_K`.
-
-The terms of the family and the counterterm `β A(h_z, ·)` form one family of regular terms
-(`RegularFamily.subAction`, `RegularFamily.cellSum_eq_sum_sumIn`); its part of the cell is
-`upstream`'s `partialPhi` near `0`
-(`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`), with the
-facts of the single terms (`exists_hasNearBounds_toTermFamily`), the coefficients
-(`exists_coefficients`) and (Perm)
-(`RegularFamily.IsRegular.isCellKernel_partialKernel`).  Not proved. -/
-theorem exists_isCellKernel_cellKernel [ConnectedSpace G.carrier] (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hκ : polarisationKappa ≤ κ) :
-    ∃ CK δK : ℝ, 0 ≤ CK ∧ 0 < δK ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
-      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
-        {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
-      ∀ (β : ℝ) (b : (C.pi (j + 1) hj).Idx),
-        IsCellKernel (c.cellKernel hj E β b) (CK * (E₀ + |β|)) δK := by
-  -- the sum of the cell is that of the terms of one family of regular terms
-  have _ := @RegularFamily.cellSum_eq_sum_sumIn
-  have _ := @RegularFamily.IsRegular.subAction_pairSpace
-  -- its part of the cell, the facts of the single terms, the coefficients and (Perm)
-  have _ := @RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi
-  have _ := @exists_hasNearBounds_toTermFamily
-  have _ := @exists_coefficients
-  have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
-  sorry
-
 /-- **The moments of the kernel of a cell vanish up to an error** (Core `lem:cell-energy`, the
 proof, (P) and "The moments"): for a simple group there are numbers `C_m` and `δ_m > 0`, which
-depend on the numbers of `exists_isCellKernel_cellKernel` and `K₉`, such that for a family `𝐄` with
+depend on the numbers of the step "The kernel of the cell" and `K₉`, such that for a family `𝐄` with
 the covariance (`IsCovariantFamily`) and a coefficient `β` of it with the reference length `ℓ_r`,
 `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋`, the moments `T_{μκ,νλ}` (`pairMoment`) of the kernel of every cell are at
 most
@@ -297,7 +237,7 @@ theorem exists_norm_pairMoment_cellKernel_le [ConnectedSpace G.carrier] (hsimple
 /-- **The energy of the affine field is the second derivative of `Φ_□` at an affine unit field**
 (Core `lem:cell-energy`, the proof, "The data of the affine field" and "The fine field"): for a
 simple group there are numbers `C_f` and `δ_f > 0`, which depend on the numbers of
-`exists_isCellKernel_cellKernel`, with the following property.  Let `□` be the cube `b` of
+the step "The kernel of the cell", with the following property.  Let `□` be the cube `b` of
 `π_{j+1}`, `c` its centre, a point of `T^{(j+1)}`, `x₀` a site of `□`, `F̂` an antisymmetric family
 of elements of `𝔤` with `‖F̂_{κν}‖ ≤ f`, and `N = ℓ_𝕋/a_{j+1}`.  Then there are a unit field `B̃` of
 `T^{(j+1)}` with `‖B̃‖ ≤ C_f N a_{j+1}² f`, and `g_ν`, `G̃_{κν}` in `𝔤` with `‖g_ν‖, ‖G̃_{κν}‖ ≤
