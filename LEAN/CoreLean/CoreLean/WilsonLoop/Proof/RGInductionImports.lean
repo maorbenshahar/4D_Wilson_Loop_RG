@@ -216,7 +216,9 @@ public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrder
 public import CoreLean.WilsonLoop.Core.LumpedActionFirstOrderSum
 public import CoreLean.WilsonLoop.Core.LumpedActionReal
 public import CoreLean.WilsonLoop.Core.LumpedActionWeights
+public import CoreLean.WilsonLoop.Core.MinimiserAverageRows
 public import CoreLean.WilsonLoop.Core.MinimiserPairs
+public import CoreLean.WilsonLoop.Core.MinimiserRestriction
 public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.NearConstantGauge
@@ -307,6 +309,11 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintAtPair
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
+public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
+public import CoreLean.WilsonLoop.Core.ThirdInsideComplex
+public import CoreLean.WilsonLoop.Core.ThirdInsideHalf
+public import CoreLean.WilsonLoop.Core.ThirdInsideMove
+public import CoreLean.WilsonLoop.Core.ThirdInsideSurface
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity

@@ -211,6 +211,27 @@ theorem hasFormBounds_of_comparisonFieldSize_le {U : GField G S.size} {F : Form1
       Ds2 (S.spacing 0 : ℂ) U.toConfig (D1 (S.spacing 0 : ℂ) U.toConfig F) i z) μ)
         (by positivity)).trans (by linarith)⟩
 
+omit [NeZero N] in
+/-- **The bounds in the unit of a site on its cube `Q(x)`**: bounds in the units of the sites of the
+cube of `x` hold there in the unit `a(x)`, at the cost of `L³`, since for `2L ≤ RM` this unit is at
+most `L` times that of a site of the cube (`eq:separation`). -/
+theorem DomainSeq.hasFormBounds_of_mem_unitCube {e R : ℕ} {he : e ≤ S.mT} {D : DomainSeq S e he R}
+    {U : Config N S.size} {F : Form1 N S.size} {τ : ℝ} (hRM : 2 * S.L ≤ R * S.L ^ e)
+    {x z : Site S.size} (hz : z ∈ D.unitCube x) (h : HasFormBounds U F (D.spacingAt z) τ z) :
+    HasFormBounds U F (D.spacingAt x) ((S.L : ℝ) ^ 3 * τ) z := by
+  have hsc : D.toDomSeq.sc x ≤ D.toDomSeq.sc z + 1 := by
+    rcases Nat.eq_zero_or_pos (D.toDomSeq.sc x) with h0 | h0
+    · omega
+    refine D.toDomSeq.sc_le_succ_of_dinf_le_mul_pow_pred ?_
+    rw [D.toDomSeq_RM]
+    have h₁ := D.mem_unitCube.1 hz
+    have h₂ : 2 * S.L ^ D.toDomSeq.sc x = 2 * S.L * S.L ^ (D.toDomSeq.sc x - 1) := by
+      rw [mul_assoc, ← pow_succ']; congr 2; omega
+    rw [h₂] at h₁
+    exact_mod_cast h₁.trans (Nat.mul_le_mul_right _ hRM)
+  exact (h.mul_unit (D.spacingAt_pos z).le (by exact_mod_cast S.L_pos)).mono (D.spacingAt_pos x).le
+    ((S.spacing_monotone hsc).trans_eq (S.spacing_succ _)) le_rfl
+
 namespace LocalisedSetting
 
 variable {e₁ R₁ e' R' : ℕ} {he₁ : e₁ ≤ S.mT} {he' : e' ≤ S.mT}
@@ -224,20 +245,8 @@ at the cost of `L³`, since this unit is at most `L` times that of a site of the
 theorem hasFormBounds_unitCube {U : Config N S.size} (hRM : 2 * S.L ≤ R₁ * S.L ^ e₁)
     (h : ∀ z ∈ 𝔖.X, HasFormBounds U F (𝔖.D.spacingAt z) τ z) {x z : Site S.size} (hx : x ∈ 𝔖.Y)
     (hz : z ∈ 𝔖.D.unitCube x) :
-    HasFormBounds U F (𝔖.D.spacingAt x) ((S.L : ℝ) ^ 3 * τ) z := by
-  have hsc : 𝔖.D.toDomSeq.sc x ≤ 𝔖.D.toDomSeq.sc z + 1 := by
-    rcases Nat.eq_zero_or_pos (𝔖.D.toDomSeq.sc x) with h0 | h0
-    · omega
-    refine 𝔖.D.toDomSeq.sc_le_succ_of_dinf_le_mul_pow_pred ?_
-    rw [𝔖.D.toDomSeq_RM]
-    have h₁ := (𝔖.D.mem_unitCube).1 hz
-    have h₂ : 2 * S.L ^ 𝔖.D.toDomSeq.sc x = 2 * S.L * S.L ^ (𝔖.D.toDomSeq.sc x - 1) := by
-      rw [mul_assoc, ← pow_succ']; congr 2; omega
-    rw [h₂] at h₁
-    exact_mod_cast h₁.trans (Nat.mul_le_mul_right _ hRM)
-  exact ((h z (𝔖.unitCube_subset x hx hz)).mul_unit (𝔖.D.spacingAt_pos z).le
-    (by exact_mod_cast S.L_pos)).mono (𝔖.D.spacingAt_pos x).le
-      ((S.spacing_monotone hsc).trans_eq (S.spacing_succ _)) le_rfl
+    HasFormBounds U F (𝔖.D.spacingAt x) ((S.L : ℝ) ^ 3 * τ) z :=
+  DomainSeq.hasFormBounds_of_mem_unitCube hRM hz (h z (𝔖.unitCube_subset x hx hz))
 
 /-- **The current of a move by a form with the four bounds** (Core `eq:current-expansion`,
 `eq:current-remainder`; the proofs of `lem:reference-field`(ii), `lem:frame-base`(iii) and

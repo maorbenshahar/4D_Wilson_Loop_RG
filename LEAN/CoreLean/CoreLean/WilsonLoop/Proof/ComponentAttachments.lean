@@ -995,6 +995,26 @@ theorem componentAttachments : True := by
   have _ := @LocalisedSetting.IsChainLinkMap.isFlowFamily
   have _ := @Label.AreSmallOld.isChainLinkFamily_firstLinkArgument
   have _ := @Label.AreSmallOld.isChainLinkFamily_secondPairArgument
+  -- prop:third-inside: the comparison of two minimisers in the axial gauge whose data differ on far
+  -- bonds, with the bounds of eq:third-inside-bounds.
+  have _ := @ComparisonConstants.ComparesAt.exists_isComparisonMove_and_restrict_eq
+  have _ := @IsComparisonMove.isMoveBoundAt
+  -- the third identity: the configuration of the last test next to the surface of the hole.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
+  -- the first two identities: the bounds of a move on the sequence of the box, on the set Y_h^-.
+  have _ := @MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser
+  have _ := @Label.IsSmallOld.oldNbhd_two_subset_boxHalfInner
+  have _ := @Label.IsSmallOld.hasInsideBounds
+  -- the second identity: c_1^r is a move of U_{h,1/2} on Y_h.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_eq_move_boxHalfMinimiser
+  -- the first identity: the rows of the averages of a minimiser at complex data.
+  have _ := @DomainSeq.exists_averageRows_complexAxialMinimiser
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_data_of_mem_rowPolydisc
+  have _ := @DomainSeq.exists_lieRows_eq_averageRows
+  -- the restriction of a minimiser at complex data to a sequence with smaller domains.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_restrictionFamily
+  -- the first identity: c_1 is a move of c_1^r on Y_h, holomorphic in the data.
+  have _ := @MinimiserConstants.IsMinimalOrbit.exists_thirdFamily
   trivial
 
 end CoreLean.WilsonLoop
