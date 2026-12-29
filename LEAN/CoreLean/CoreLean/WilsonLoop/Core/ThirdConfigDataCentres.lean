@@ -276,6 +276,75 @@ local notation "F₁" => ThirdPairData.surfaceFields D H₁ H₂ a₂ θ v
 local notation "h₁" => thirdTransform h𝒳 hL mc (ThirdSurfaceFields.gauge F₁) v χ kX k₂
 local notation "sc" => DomSeq.sc (DomainSeq.toDomSeq (Label.toDomainSeq ℓ))
 
+/-- Part (iii) of `prop:third-configuration` on any selection of
+points in the region of `lem:stage-frame` (ii). -/
+theorem IsSecondOutput.third_error_of_region (H : output₂)
+    (hY : ℓ.IsConfigDomain 𝒳 Y₁) (hY₂ : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hsub : Y₁ ⊆ Y₂) (hsub' : Y₂ ⊆ Y₃)
+    (h₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 D₁ ⊆ D₂)
+    (h₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 D₂ ⊆ D₃)
+    (hc : (𝔖₁).D'.HasCollar (𝔖₁).Y) (hc₂ : (𝔖₂).D'.HasCollar (𝔖₂).Y)
+    (hc₃ : (𝔖₃).D'.HasCollar D₃)
+    (hU : IsReferenceField 𝔖₃ 𝔫.cubeTest.hG t U₃)
+    (ht : t ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
+    (hax : ∀ y ∈ (𝔖₃).X, ∀ m < (𝔖₃).D.toDomSeq.sc y,
+      (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG).chainStep 𝔫.cubeTest.hr
+        ((U₃).extend 1) m y = 1)
+    (hF : ℓ.IsSecondBoxes P 𝒳 Y₂ ((1 + ν.βd) / 2) tΛ Z.base.toConfig h₀ v A₀)
+    (hh : h = ℓ.secondPairTransform P 𝒳 𝔫 R s z v A k₃)
+    (hk : ∀ y, k₂ y = h (bc (𝔖₂).D'.toDomSeq y) * υ (bc (𝔖₂).D'.toDomSeq y) * (g₂ y)⁻¹)
+    (hGc : G.carrier ≤ G.complexified)
+    (hδ : 0 ≤ ν.rate) (hC : 1 ≤ Cfl) (hCl : 0 ≤ Cl) (he : 0 ≤ e)
+    (htΛ : 0 ≤ tΛ) (hρ : tΛ ≤ (variation).choose) (htς : tΛ ≤ ς)
+    (hI : ℓ.IsThirdPairInside P 𝒳 Y₁ G β ε cr H₁ H₂ D)
+    (hstage : ∀ X ∈ 𝒳, X ⊆ Y₁ → IsStageFrameBounds h𝒳 hL 𝔫 aX k₂ kX eX KE ν.rate
+      ϑbox δn δmax δ' ω DX dj Z.base.toConfig X)
+    (hmem : ∀ X ∈ 𝒳, ∀ y ∈ detB ℓ.toDomainSeq.toDomSeq, χ X y ≠ 0 → eX X y ∈ G.complexified)
+    (hsupp : ∀ X ∈ 𝒳, ∀ y, χ X y ≠ 0 → X ⊆ Y₁ ∧
+      y ∈ siteNbhd (ℓ.componentInterior X 2) (3 * C.L ^ n) ∧
+      ∀ z ∈ hole, chainWidth C n P.toOperationParams ≤ 2 * dinf y z)
+    (hD : ∀ X ∈ 𝒳, ∀ y, 0 ≤ DX X y)
+    (hqE : ∀ X ∈ 𝒳, X ⊆ Y₁ → KE * (P.depth + 1) * (δn + δmax) + ω X ≤ qE)
+    (hK : 1 ≤ K) (h₂₈ : 4 * C₂₈ ≤ K) (hg : 4 * cg ≤ K)
+    (hvar : 4 * (variation).choose_spec.choose ≤ K)
+    (hKE : 0 ≤ KE) (heK : KE ≤ K) (heps : 7 * ε ≤ K * (ς + m₂ + r'))
+    (hϑ : 0 ≤ ϑbox) (hς : ϑbox ≤ ς) (hn : 0 ≤ δn) (hmax : 0 ≤ δmax)
+    (hm₂ : 0 ≤ m₂) (hr : 0 ≤ r') (hq₀ : 0 ≤ qE) (hH : 0 ≤ Hmax)
+    (hsmall : C.M * ς + m₂ + Hmax + r' + qE ≤ ϑ₅) (hs : K * ϑ₅ ≤ 1 / 32)
+    (hm : ∀ z ∈ (𝔖₁).Y, 𝔪₂ z ≤ m₂)
+    (x : Site C.size) (hx : x ∈ (𝔖₁).Y) :
+    (h₁ * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq x) ∈ G.complexified ∧
+      ‖((h₁ * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq x) : Mat) - 1‖ ≤ 68 * K * (ς + m₂ + r') + qE := by
+  have hK₀ : 0 ≤ K := by linarith
+  have hς₀ := hϑ.trans hς
+  have hx' := (𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx
+  refine thirdError_centres (F := F₁) (a := a₂) (v := v) (θ := θ) (h₀₃ := ref₂)
+    (k₂ := k₂) (kX := kX) (χ := χ) (aX := aX) (eX := eX) (δ' := δ') (ω := ω)
+    (D := DX) (d := dj) (U := Z.base.toConfig) hY hI rfl hF.gauge_mem H.source.reference_mem
+    hGc hK hK₀ hKE le_rfl heK heps hδ hϑ hς hn hmax hm₂ hr hq₀ hH hsmall hs hx'
+    ((mem_detB_iff_bc_eq _ _).2 (bc_bc _ _)) ?_ ?_ (fun X hX ↦ hD X hX _)
+    (fun X hX hn ↦ hqE X hX (hsupp X hX _ hn).1)
+  · intro y hy _ hf
+    have hyD : y ∈ D₁ := (mem_sdiff.1 hy).1
+    have hΩ := mem_secondSetting_iff_old (h𝒳 := h𝒳) (hL := hL) h₁₂ hyD hf
+    obtain ⟨hky, hgy, hn⟩ := H.flow_at_old_centre h₁₂ hc₂ hk hy
+      (DomainSeq.bc_eq_of_mem_Ω_iff hΩ) (DomainSeq.sc_eq_of_mem_Ω_iff hΩ)
+      (m := m₂) fun z hz _ ↦ (H.sources_le_secondBound h₂₃ hδ hC hCl he (mem_sdiff.2
+        ⟨unionSites_mono hsub (mem_sdiff.1 hz).1, (mem_sdiff.1 hz).2⟩)).trans (hm z hz)
+    have key {c d : ℝ} (hc : 4 * c ≤ K) (hd : 0 ≤ d) (hle : d ≤ ς + m₂ + r') :
+        c * d ≤ K * (ς + m₂ + r') / 4 := by
+      linarith only [mul_le_mul_of_nonneg_right hc hd, mul_le_mul_of_nonneg_left hle hK₀]
+    obtain ⟨w, hw, hnw, hwy⟩ := H.frame_at_old_centre hsub hh hF.gauge_mem hGc hyD
+      (key h₂₈ hς₀ (by linarith)) fun h ↦
+        (box_gauge_old_centre hY₂ hsub hsub' hF hc₃ hU ht hax htΛ hρ hyD h).trans
+          (key hvar htΛ (by linarith))
+    exact ⟨w, g₂ (centre y), by rw [hky, hwy]; rfl, hw, hgy, hnw,
+      hn.trans (key hg hm₂ (by linarith))⟩
+  intro y _ hb hf X hX hχ
+  obtain ⟨hXY, hnear, hfar⟩ := hsupp X hX y hχ
+  have hdet := third_stage_centre hXY hb hf hnear
+  exact ⟨hdet, hmem X hX y hdet hχ, hstage X hX hXY, hnear, hfar⟩
+
 /-- The whole input `herr` to the third link (`prop:third-configuration` (iii)).
 Here `r'` is the surface size, and `K` dominates the constants of the second
 configuration, the axial estimate and the stage error. The two evaluation
@@ -316,36 +385,13 @@ theorem IsSecondOutput.third_error (H : output₂)
     (x : Site C.size) (hx : x ∈ (𝔖₁).Y) :
     (h₁ * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq x) ∈ G.complexified ∧
       ‖((h₁ * (ref₁)⁻¹) (bc (𝔖₁).D'.toDomSeq x) : Mat) - 1‖ ≤ 68 * K * (ς + m₂ + r') + qE := by
-  have hK₀ : 0 ≤ K := by linarith
-  have hς₀ := hϑ.trans hς
-  have hx' := (𝔖₁).D'.bc_mem_of_Ω_one_subset hc.Ω_one_subset hx
-  refine thirdError_centres (F := F₁) (a := a₂) (v := v) (θ := θ) (h₀₃ := ref₂)
-    (k₂ := k₂) (kX := kX) (χ := χ) (aX := aX) (eX := eX) (δ' := δ') (ω := ω)
-    (D := DX) (d := dj) (U := Z.base.toConfig) hY hI rfl hF.gauge_mem H.source.reference_mem
-    hGc hK hK₀ hKE le_rfl heK heps hδ hϑ hς hn hmax hm₂ hr hq₀ hH hsmall hs hx'
-    ((mem_detB_iff_bc_eq _ _).2 (bc_bc _ _)) ?_ ?_ (fun X hX ↦ hD X hX _)
-    (fun X hX hn ↦ hqE X hX (hsupp X hX _ hn).1)
-  · intro y hy _ hf
-    have hyD : y ∈ D₁ := (mem_sdiff.1 hy).1
-    have hΩ := mem_secondSetting_iff_old (h𝒳 := h𝒳) (hL := hL) h₁₂ hyD hf
-    obtain ⟨hky, hgy, hn⟩ := H.flow_at_old_centre h₁₂ hc₂ hk hy
-      (DomainSeq.bc_eq_of_mem_Ω_iff hΩ) (DomainSeq.sc_eq_of_mem_Ω_iff hΩ)
-      (m := m₂) fun z hz _ ↦ (H.sources_le_secondBound h₂₃ hδ hC hCl he (mem_sdiff.2
-        ⟨unionSites_mono hsub (mem_sdiff.1 hz).1, (mem_sdiff.1 hz).2⟩)).trans (hm z hz)
-    have key {c d : ℝ} (hc : 4 * c ≤ K) (hd : 0 ≤ d) (hle : d ≤ ς + m₂ + r') :
-        c * d ≤ K * (ς + m₂ + r') / 4 := by
-      linarith only [mul_le_mul_of_nonneg_right hc hd, mul_le_mul_of_nonneg_left hle hK₀]
-    obtain ⟨w, hw, hnw, hwy⟩ := H.frame_at_old_centre hsub hh hF.gauge_mem hGc hyD
-      (key h₂₈ hς₀ (by linarith)) fun h ↦
-        (box_gauge_old_centre hY₂ hsub hsub' hF hc₃ hU ht hax htΛ hρ hyD h).trans
-          (key hvar htΛ (by linarith))
-    exact ⟨w, g₂ (centre y), by rw [hky, hwy]; rfl, hw, hgy, hnw,
-      hn.trans (key hg hm₂ (by linarith))⟩
-  intro y _ hb hf X hX hχ
+  refine H.third_error_of_region hY hY₂ hsub hsub' h₁₂ h₂₃ hc hc₂ hc₃ hU ht hax hF hh hk hGc
+    hδ hC hCl he htΛ hρ htς hI hstage hmem ?_ hD hqE hK h₂₈ hg hvar hKE heK heps hϑ hς hn hmax
+    hm₂ hr hq₀ hH hsmall hs hm x hx
+  intro X hX y hχ
   obtain ⟨hXY, z, hz, hd⟩ := hsupp X hX y hχ
   obtain ⟨hnear, hfar, -⟩ := stage_stencil (h𝒳 := h𝒳) (hL := hL) hX hz hd (x := y) (by simp)
-  have hdet := third_stage_centre hXY hb hf hnear
-  exact ⟨hdet, hmem X hX y hdet hχ, hstage X hX hXY, hnear, hfar⟩
+  exact ⟨hXY, hnear, hfar⟩
 
 end Label.AreSmallOld
 

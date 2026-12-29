@@ -1207,6 +1207,41 @@ theorem chainAttachments : True := by
   -- Core lem:third-exists at the evaluation pairs along the runs.
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdPairRuns
   have _ := @Label.AreSmallOld.BoundaryProfile.unitNorm_le_of_isWilsonMoveSmall
+  -- Core prop:third-configuration, case (4) on the cells of the two ends.
+  have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage_cells
+  -- Core prop:third-configuration, the link with the gauge selected on cells.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cells.{0}
+  -- Core prop:third-configuration, charges at the ends for the source.
+  have _ := @Label.AreSmallOld.exists_third_box_distance
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.of_cells
+  -- Core prop:third-configuration, restriction and real base of the third link.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_link_inputs
+  have _ := @HasSupportMovedMinimiser.exists_third_label_inputs
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_real_inputs
+  -- Core prop:third-configuration, cut-offs on the label scales.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_cutoffs.{0}
+  -- Core prop:third-configuration, the common thresholds and assembly.
+  have _ := @Label.AreSmallOld.exists_third_config_numbers
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_inputs.{0}
+  -- Core prop:third-configuration, the case without a component.
+  have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_empty
+  -- Core prop:third-configuration, original parameters at the cell gauge.
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_real
+  -- Core prop:third-configuration (ii), compare both blocks with their own centres.
+  have _ := @Label.AreSmallOld.StageSourceData.thirdStageBound_le_sum
+  have _ := @Label.AreSmallOld.stageSourceData_thirdStageData
+  -- Core prop:third-configuration (i), the source on the full stencil.
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.split_of_stencil
+  -- Core lem:third-exists and prop:third-configuration, the real pair and restriction.
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_config_at_centre
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_boundary_average
+  have _ := @Label.AreSmallOld.IsChainCentreAt.third_restriction_of_rows
+  -- Core prop:third-configuration, holomorphy on the stage supports.
+  have _ := @Label.AreSmallOld.isAnalyticStageFrameValues_zero.{0}
+  have _ := @Label.AreSmallOld.IsStageFrameValues.analytic_of_small.{0}
+  have _ := @Label.AreSmallOld.IsAnalyticStageFrameValues.comp.{0, 0}
+  have _ := @Label.AreSmallOld.IsSecondConfigMap.third_analyticAt_of_frames
   trivial
 
 end CoreLean.WilsonLoop

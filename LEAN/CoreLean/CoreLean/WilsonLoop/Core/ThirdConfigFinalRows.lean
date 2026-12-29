@@ -341,6 +341,59 @@ local notation "bounds" => IsThirdRowComparison.exists_stage_average
 local notation "radius" => Exists.choose bounds
 local notation "coeff" => Exists.choose (And.right (Exists.choose_spec bounds))
 
+/-- The stage comparison in `prop:third-configuration` (ii) for a gauge
+selected by the nonzero set of `ψ`. Only the field uses the values of `χ`. -/
+theorem comparison_on {ψ : Finset (C.pi n ℓ.ord_le).Idx → Site C.size → ℝ}
+    (H : stage) (hX : X ∈ 𝒳)
+    (hb : h𝒳.IsThirdExponentBond hL χ i hi b)
+    {S : Finset (Site C.size)} {α t p : ℝ} {A : Form1 N C.size} {cX : Config N C.size}
+    (hm : 2 ≤ C.mT) (hα : 0 ≤ α) (hc : α ≤ radius)
+    (hU : SupportField.restrict S U ∈ regularFields ℓ.toDomainSeq S 𝔫.cubeTest.hG α)
+    (hS : C.bondCells hi b ⊆ S)
+    (hW : EqOnBondsIn (C.bondCells hi b) W₂ (expMul (C.spacing 0 : ℂ) A U.toConfig))
+    (hA : ∀ c ∈ bondsIn (C.bondCells hi b), A c.1 c.2 ∈ G.lieC ∧
+      ℓ.toDomainSeq.spacingAt c.2 * ‖A c.1 c.2‖ ≤ radius)
+    (hV : V i b.1 b.2 = C.complexAverage i hi cX b.1 b.2)
+    (hframe : EqOnBondsIn (C.bondCells hi b) cX
+      ((expMul (C.spacing 0 : ℂ) (aX X) W₂).gauge (kX X)))
+    (hz : ∀ x ∈ C.bondCells hi b, x ∈ zone ∧ (∀ z ∈ hole, σ ≤ 2 * dinf x z) ∧
+      x ∈ (C.pi n ℓ.ord_le).unionSites X)
+    (hχ : ∀ x ∈ C.bondCells hi b, χ X x ∈ Set.Icc (0 : ℝ) 1)
+    (ha : ∀ c ∈ bondsIn (C.bondCells hi b), aX X c.1 c.2 ∈ G.lieC)
+    (ht : ∀ x ∈ C.bondCells hi b, stageFieldBound C n KE δ ϑ δn δ'
+      (ℓ.toDomainSeq.toDomSeq.sc x) ((old).spacingAt x) (D X x) (d X x) (ω X) ≤ t)
+    (ht₀ : 0 ≤ t) (hs : t ≤ radius) (hp : 0 ≤ p)
+    (hdis : ∀ x ∈ C.bondCells hi b, ∀ Z ∈ 𝒳, ψ Z x ≠ 0 → Z = X)
+    (he : ∀ x, x = leftEnd ∨ x = rightEnd → ψ X x = 0 →
+      eX X x ∈ G.complexified ⊔ G.carrier ∧
+        KE * (δn + (old).spacingAt x / C.spacing n *
+          Real.exp (-(1 / 2) * δ * D X x) * ϑ + P.depth * δmax) + ω X ≤ p) :
+    IsThirdRowComparison G (max (coeff * t) p)
+      (V.transform (fun x ↦ (thirdTransform h𝒳 hL mc F.gauge F.v ψ kX k₂ x)⁻¹) i b.1 b.2)
+      (C.complexAverages W₁ i b.1 b.2) := by
+  obtain ⟨-, applyAvg⟩ := (bounds).choose_spec.2.choose_spec
+  have hav (I : Form1 N C.size) := applyAvg (S := C.toScales) rfl hm ℓ.toDomainSeq
+    C.two_mul_L_le_mul_pow_eM hα hc hU (i := i) (hi := hi) (b := b)
+    (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb.1).1) hS (I := I) ht₀ hs hW hA
+  have moves := H.row_moves (F := F) (Y := Y) (d₂ := d₂) hX hz hχ ha ht
+  obtain ⟨hm', had, hfull⟩ := hav (aX X)
+    fun c hc ↦ ⟨ha c hc, (moves c hc).2.1⟩
+  have hcut := (hav inner₁ fun c hc ↦ (moves c hc).2.2).2.2
+  have hend (x) (h : x = leftEnd ∨ x = rightEnd) (hx : x ∈ C.bondCells hi b)
+      (hbc : bc ℓ.toDomainSeq.toDomSeq x = x) :
+      IsThirdRowFactor G (max (coeff * t) p)
+        ((thirdTransform h𝒳 hL mc F.gauge F.v ψ kX k₂ x)⁻¹ * kX X x) := by
+    have hf := (outside_surface (Y := Y) (𝔫 := 𝔫) (hz _ hx).2.1 hL).1
+    exact (H.row_end hX ((mem_detB_iff_bc_eq _ _).2 hbc) (hz _ hx).1 hf (hz _ hx).2.1
+      (hdis _ hx) hp (he x h)).mono (le_max_right _ _)
+  obtain ⟨hl, hr⟩ := ℓ.toDomainSeq.bc_centre_of_mem_layerBonds hb.1
+  rw [ComplexData.transform, dite_eq_left hi, inv_inv, Scales.complexAverages_of_le _ hi]
+  refine .of_stage ?_ hm' had (hend _ (.inl rfl) (C.centre_mem_bondCells_left hi b) hl)
+    (hend _ (.inr rfl) (C.centre_mem_bondCells_right hi b) hr)
+    (hfull.mono (le_max_left _ _)) (hcut.mono (le_max_left _ _))
+  rw [hV, Scales.complexAverage_congr hframe, Scales.complexAverage_gauge, Config.gauge]
+  rfl
+
 /-- Case (4) of `prop:third-configuration` (ii), on a pair of blocks in the
 range of `lem:stage-frame` (ii). The datum is the average of the stage configuration
 `cX` on this bond. The frame identity for `cX` is stated separately since
@@ -373,27 +426,8 @@ theorem comparison (H : stage) (hX : X ∈ 𝒳)
           Real.exp (-(1 / 2) * δ * D X x) * ϑ + P.depth * δmax) + ω X ≤ p) :
     IsThirdRowComparison G (max (coeff * t) p)
       (V.transform (fun x ↦ ((h₁) x)⁻¹) i b.1 b.2) (C.complexAverages W₁ i b.1 b.2) := by
-  obtain ⟨-, applyAvg⟩ := (bounds).choose_spec.2.choose_spec
-  have hav (I : Form1 N C.size) := applyAvg (S := C.toScales) rfl hm ℓ.toDomainSeq
-    C.two_mul_L_le_mul_pow_eM hα hc hU (i := i) (hi := hi) (b := b)
-    (Scales.mem_bondsMeeting.2 ((DomainSeq.mem_layerBonds _).1 hb.1).1) hS (I := I) ht₀ hs hW hA
-  have moves := H.row_moves (F := F) (Y := Y) (d₂ := d₂) hX hz hχ ha ht
-  obtain ⟨hm', had, hfull⟩ := hav (aX X)
-    fun c hc ↦ ⟨ha c hc, (moves c hc).2.1⟩
-  have hcut := (hav inner₁ fun c hc ↦ (moves c hc).2.2).2.2
-  have hend (x) (h : x = leftEnd ∨ x = rightEnd) (hx : x ∈ C.bondCells hi b)
-      (hbc : bc ℓ.toDomainSeq.toDomSeq x = x) :
-      IsThirdRowFactor G (max (coeff * t) p) (((h₁) x)⁻¹ * kX X x) := by
-    have hf := (outside_surface (Y := Y) (𝔫 := 𝔫) (hz _ hx).2.1 hL).1
-    exact (H.row_end hX ((mem_detB_iff_bc_eq _ _).2 hbc) (hz _ hx).1 hf (hz _ hx).2.1
-      (hdis _ hx) hp (he x h)).mono (le_max_right _ _)
-  obtain ⟨hl, hr⟩ := ℓ.toDomainSeq.bc_centre_of_mem_layerBonds hb.1
-  rw [ComplexData.transform, dite_eq_left hi, inv_inv, Scales.complexAverages_of_le _ hi]
-  refine .of_stage ?_ hm' had (hend _ (.inl rfl) (C.centre_mem_bondCells_left hi b) hl)
-    (hend _ (.inr rfl) (C.centre_mem_bondCells_right hi b) hr)
-    (hfull.mono (le_max_left _ _)) (hcut.mono (le_max_left _ _))
-  rw [hV, Scales.complexAverage_congr hframe, Scales.complexAverage_gauge, Config.gauge]
-  rfl
+  exact H.comparison_on (ψ := χ) hX hb hm hα hc hU hS hW hA hV hframe hz hχ ha ht ht₀ hs hp
+    hdis he
 
 end IsStageFrameBounds
 
