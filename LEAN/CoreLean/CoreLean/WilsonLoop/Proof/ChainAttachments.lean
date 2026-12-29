@@ -641,6 +641,11 @@ theorem chainAttachments : True := by
   -- bonds. The other rows can have different source sizes and separation distances.
   have _ := @Label.AreSmallOld.exists_lastStageFrame_exponent
   have _ := @DomainSeq.lastStageMove_sub_le.{0}
+  -- Core lem:stage-frame (a). The enlarged domains and supports nest separately.
+  have _ := @LocalisedSetting.IsHoleRefinement.isNested
+  have _ := @LocalisedSetting.IsNested.isBaseBoundAt
+  have _ := @LocalisedSetting.IsNested.exists_isFlowBase.{0}
+  have _ := @DomainSeq.centreGauge_eq_one_of_mem_detB.{0}
   trivial
 
 end CoreLean.WilsonLoop
