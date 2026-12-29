@@ -936,6 +936,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsSecondOutput.adBound_secondGauge_boundaryStrip
   -- its proof from the second configuration as a move of the reference field.
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isFramedMoveOn
+  -- the statement over a base for the chain, with eq:third-exists as printed.
+  have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_of_isChainBase.{0}
   trivial
 
 end CoreLean.WilsonLoop

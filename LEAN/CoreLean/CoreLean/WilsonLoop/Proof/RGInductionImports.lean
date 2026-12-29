@@ -433,7 +433,9 @@ public import CoreLean.WilsonLoop.Core.ThirdPairLabel
 public import CoreLean.WilsonLoop.Core.ThirdPairBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairInput
 public import CoreLean.WilsonLoop.Core.ThirdPairForm
+public import CoreLean.WilsonLoop.Core.ThirdExistsApply
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMaps
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
 public import CoreLean.WilsonLoop.Core.ThirdPairInside
 public import CoreLean.WilsonLoop.Core.ThirdPairTrivial

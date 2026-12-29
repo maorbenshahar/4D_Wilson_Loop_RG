@@ -2754,7 +2754,9 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintAtPair
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdExists
+public import CoreLean.WilsonLoop.Core.ThirdExistsApply
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyFrame
+public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMaps
 public import CoreLean.WilsonLoop.Core.ThirdExistsApplyMoves
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
