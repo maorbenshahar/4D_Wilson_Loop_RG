@@ -68,11 +68,12 @@ theorem RunData.IsConstructionSetting.eventually_fieldRadius_le {N : ℕ} [NeZer
     (a : AdmissibleConstants) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ ⦃C : CubeSystem⦄ ⦃𝔇 : RunData C G⦄ ⦃P : ParameterSystem⦄ ⦃ĝ : ℕ → ℝ⦄,
       𝔇.IsConstructionSetting K a P ĝ → ĝ P.k ≤ γ → ∀ (margin : ℝ) (i : ℕ), 1 ≤ i → i ≤ C.k →
-        (𝔇.c.boundaryRadii P.coupling margin).field i ≤ η := by
+        (𝔇.c.boundaryRadii margin).field i ≤ η := by
   filter_upwards [a.eventually_mul_coupling_sq_div_le K.ch hη] with γ hγ C 𝔇 P ĝ h hg margin i h₁ hi
   obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' h₁
   have hi' : i ≤ C.k := (Nat.le_succ i).trans hi
-  rw [DensityConstants.boundaryRadii_field, h.fieldRadius_succ hi']
+  change 𝔇.c.boundaryFieldRadius (i + 1) ≤ η
+  rw [h.boundaryFieldRadius_succ hi']
   have hadm := h.isAdmissible
   obtain rfl := h.toCubeSystem_eq
   exact hγ hadm hg i hi'

@@ -268,7 +268,8 @@ theorem isHolomorphicTermOn_boundary {X : Finset (C.pi j hj).Idx}
     {𝒟 : Set (Finset (C.pi j hj).Idx)} (hX : X ∈ 𝒟)
     {𝔙 : (X : Finset (C.pi j hj).Idx) → Set (PairOn N ((T.B j hj).support X))}
     {Ω : ℕ → Finset (Site C.size)} {ρ : BoundaryRadii} {geo : BoundaryGeometry (C.pi j hj)}
-    {S : ℕ → Set (Fin 4 × Site C.size)} {adm : Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)}
+    {S : ℕ → Set (Fin 4 × Site C.size)}
+    {adm : Finset (C.pi j hj).Idx → Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)}
     (h : (T.B j hj).IsBoundaryShape G 𝒟 𝔙 Ω ρ geo S adm) :
     T.IsHolomorphicTermOn D ℓ a hG 𝔘 𝔓 𝒜 (.boundary j hj X)
       {A | T.argTriple ℓ (.boundary j hj X) A ∈ (T.B j hj).domain X A.fields A.pending ∩
@@ -281,7 +282,8 @@ theorem isHolomorphicTermOn_boundary {X : Finset (C.pi j hj).Idx}
 theorem isHolomorphicTermOn_relic {r : ℕ × Finset (Site C.size)} {hr : r.1 ≤ C.k}
     {𝔙 : (X : Finset (C.pi r.1 hr).Idx) → Set (PairOn N ((T.relic r hr).term.support X))}
     {Ω : ℕ → Finset (Site C.size)} {ρ : BoundaryRadii} {geo : BoundaryGeometry (C.pi r.1 hr)}
-    {S : ℕ → Set (Fin 4 × Site C.size)} {adm : Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)}
+    {S : ℕ → Set (Fin 4 × Site C.size)}
+    {adm : Finset (C.pi r.1 hr).Idx → Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)}
     (h : (T.relic r hr).term.IsBoundaryShape G {{(T.relic r hr).cube}} 𝔙 Ω ρ geo S adm) :
     T.IsHolomorphicTermOn D ℓ a hG 𝔘 𝔓 𝒜 (.relic r hr)
       {A | T.argTriple ℓ (.relic r hr) A ∈

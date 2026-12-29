@@ -50,7 +50,7 @@ theorem IsAttachedBoundaryRead.exists_counted_above {k : TermIndex C} {z : ℂ}
   change P.oldOrder n < i at hi
   have hin : i ≤ n := max_le (t.label.topLayer_le _) j.2
   have hji : (j : ℕ) + 1 ≤ i := le_max_right _ _
-  obtain ⟨_, hB⟩ := ht.boundary j
+  obtain ⟨_, hB, -⟩ := ht.boundary j
   constructor
   · have hv := (ht.boundary_reading (by linarith only [hκ]) hY hA (C.spacing 0) d.hG).1
     obtain ⟨x, hx, -⟩ := not_disjoint_iff.mp (mem_filter.mp hY).2.1

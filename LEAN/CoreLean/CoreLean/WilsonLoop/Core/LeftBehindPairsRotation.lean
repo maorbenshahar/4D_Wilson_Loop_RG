@@ -37,7 +37,7 @@ difference is the room for `tκ` and the shift.
 ## Implementation notes
 
 * **`IsRotation`.**  `CoreLean.WilsonLoop.IsRotation` asks for the bound of the layer `Ω_j \
-  Ω_{j+1}` on `Λ_j^{∼-1}` as well, and for none outside `Ω₁`.  It is `IsRotationOff` for `W = ∅`
+  Ω_{j+1}` on `Λ_j^{∼-1}` as well.  It is `IsRotationOff` for `W = ∅`
   (`IsRotationOff.isRotation`).  At a site of `Λ_j^{∼-1}` the chain gives no bound for `tκg` against
   `θ_j`, and the terms do not read the rotation there.
 * **Hypotheses.**  The bounds of `eq:boundary-field-shift` and of `lem:chain-boundary-fields`(i) are
@@ -112,7 +112,7 @@ theorem IsRotationOff.mono {W' S' : Finset (Site m)} (h : IsRotationOff G Ω ρ 
 /-- Without an exceptional set it is a rotation in the sense of the boundary terms. -/
 theorem IsRotationOff.isRotation (h : IsRotationOff G Ω ρ j ∅ S r) : IsRotation G Ω ρ j S r :=
   fun x hx ↦ ⟨(h x hx).1, fun i h₁ hij hxi hxi' ↦
-    (h x hx).2 (notMem_empty x) i h₁ hij (.inr hxi) hxi'⟩
+    (h x hx).2 (notMem_empty x) i h₁ hij hxi.symm hxi'⟩
 
 /-- The trivial rotation. -/
 theorem isRotationOff_one [NeZero N] (hρ : ρ.IsValid j) : IsRotationOff G Ω ρ j W S 1 := fun x _ ↦

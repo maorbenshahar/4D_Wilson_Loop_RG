@@ -85,7 +85,7 @@ theorem ReadsRelic.isRelicReading (h : f.ReadsRelic S X π φ r hr z z₀)
   refine ⟨r, hr, rfl, t.fluct x, t.pending x, ψ, hm, hψ, ⟨s, hs, rfl⟩, rfl, ?_⟩
   refine le_trans ?_ (EReal.le_coe_toReal ?_)
   · exact le_iSup₂_of_le ((f.split x).2 X) hx (le_iSup₂_of_le x rfl le_rfl)
-  obtain ⟨M, hM⟩ := (ht.relic r hr).exists_relicReadSup_le hB
+  obtain ⟨M, hM⟩ := (ht.relic r hr).choose_spec.1.exists_relicReadSup_le hB
   have hle : f.relicSupOn S X π φ r hr ≤ (M + d.B₀ * S.relicNumber r : ℝ) :=
     iSup₂_le fun _ _ ↦ iSup₂_le fun _ _ ↦ hM _ _
   exact (hle.trans_lt (EReal.coe_lt_top _)).ne

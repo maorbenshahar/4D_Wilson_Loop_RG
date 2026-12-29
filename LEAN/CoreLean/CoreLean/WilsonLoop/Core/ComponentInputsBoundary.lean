@@ -16,7 +16,23 @@ works for the difference of two readings.
 
 open Finset
 
-namespace CoreLean.WilsonLoop.CoreTerm
+namespace CoreLean.WilsonLoop
+
+/-- **The support of a boundary term contains the set `X^{∼w}` of its domain** (Core,
+`def:other-terms`(ii)): the support is the set `X^♮` of the label. -/
+theorem BoundaryFamily.IsBoundaryShape.enlarge_subset_support {C : CubeSystem} {ord N j k : ℕ}
+    {G : GaugeGroup N} {ℓ : Label C ord} {hk : k ≤ C.k} {T : Type*}
+    {B : BoundaryFamily N (C.pi k hk) j T} {𝒟 : Set (Finset (C.pi k hk).Idx)}
+    {𝔘 : (X : Finset (C.pi k hk).Idx) → Set (PairOn N (B.support X))}
+    {Ω : ℕ → Finset (Site C.size)} {ρ : BoundaryRadii} {S : ℕ → Set (Fin 4 × Site C.size)}
+    {adm : Finset (C.pi k hk).Idx → Set (Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ)}
+    (h : B.IsBoundaryShape G 𝒟 𝔘 Ω ρ (ℓ.boundaryGeometry k hk) S adm)
+    (X : Finset (C.pi k hk).Idx) (hX : X ∈ 𝒟) :
+    (C.pi k hk).unionSites (Cubes.enlargeIter B.width X) ⊆ B.support X := by
+  rw [h.support_eq X hX]
+  exact ℓ.enlargeIter_subset_boundarySupport k hk B.width B.range X
+
+namespace CoreTerm
 
 variable {C : CubeSystem} {n N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {t : CoreTerm C G n} {c : DensityConstants C G} {D : DensityCouplings N C}
@@ -35,7 +51,7 @@ theorem IsDensityTerm.isBodyBoundary_of_readingSet (ht : t.IsDensityTerm c D S)
     (hb : v ≤ B * boundaryIndexWeight (.boundary _ (t.label.succ_le_k j) Y)) :
     t.IsBodyBoundary Q X B (.boundary _ (t.label.succ_le_k j) Y) v := by
   classical
-  obtain ⟨_, hB⟩ := ht.boundary j
+  obtain ⟨_, hB, -⟩ := ht.boundary j
   have hs : (t.bFamily j).support Y ⊆ t.label.bodyDomain X 0 :=
     (TermAction.termSites_subset_readingSet _).trans
       ((CubeGrid.unionSites_mono hr).trans Label.unionSites_bodyCubes.subset)
@@ -57,7 +73,7 @@ theorem IsDensityTerm.boundary_reading (ht : t.IsDensityTerm c D S)
       t.action.termAt D t.label a hG (.boundary _ (t.label.succ_le_k j) Y) A = 0) ∧
     ‖t.action.termAt D t.label a hG (.boundary _ (t.label.succ_le_k j) Y) A‖ ≤
       c.B₀ * boundaryIndexWeight (.boundary _ (t.label.succ_le_k j) Y) := by
-  obtain ⟨_, hB⟩ := ht.boundary j
+  obtain ⟨_, hB, -⟩ := ht.boundary j
   let p := (A.pairOn ((t.bFamily j).support Y), A.rotation,
     fun i : Fin (j + 1) ↦ A.boundary (i + 1))
   have hb := hB.norm_le Y hY A.fields A.pending p hm

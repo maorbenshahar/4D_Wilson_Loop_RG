@@ -315,7 +315,7 @@ theorem attachedToOld_relic_of_readingSet (ht : t.IsDensityTerm c D S)
   let x := g.centre R.cube
   have hx : x ∈ g.sites R.cube := centre_mem_sites _
   have hxS : x ∈ R.term.support {R.cube} :=
-    (ht.relic r hr).enlarge_subset_support _ (Set.mem_singleton _)
+    (ht.relic r hr).choose_spec.1.enlarge_subset_support _ (Set.mem_singleton _)
       (unionSites_mono (Cubes.subset_enlargeIter _ _) (by simpa [x]))
   have hxB : x ∈ t.label.bodyDomain X 0 :=
     unionSites_bodyCubes.subset (unionSites_mono hs
@@ -405,7 +405,7 @@ private theorem counted_new (h : ComponentFamilies u c D S E)
     hw (mem_filter.1 hj).2.2.2).boundary h (hi hk) hn hw
   obtain ⟨x, hx, -⟩ := not_disjoint_iff.1 (mem_filter.1 hy).2.1
   have hxB := unionSites_mono (hs _ hk hn) (subset_topDomain (ℓ := u.label) Y hx)
-  obtain ⟨_, hB⟩ := h.term.boundary j
+  obtain ⟨_, hB, -⟩ := h.term.boundary j
   have hxS := hB.enlarge_subset_support Y hy
     (unionSites_mono (Cubes.subset_enlargeIter _ _) hx)
   have he : u.label.layerIndex ((u.bFamily j).support Y) (j + 1) = n :=

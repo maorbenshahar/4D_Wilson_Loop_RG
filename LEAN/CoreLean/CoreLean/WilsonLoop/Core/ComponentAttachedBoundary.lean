@@ -121,7 +121,7 @@ theorem IsAttachedBoundaryRead.exists_counted {k : TermIndex C} {z : ℂ}
   have hin := hi.trans (P.oldOrder_le n)
   have hji : (j : ℕ) + 1 ≤ i := le_max_right _ _
   obtain ⟨x, hx, hxz⟩ := not_disjoint_iff.mp (mem_filter.mp hY).2.2
-  obtain ⟨_, hB⟩ := ht.boundary j
+  obtain ⟨_, hB, -⟩ := ht.boundary j
   have hs := hB.enlarge_subset_support Y hY (unionSites_mono (subset_enlargeIter _ _) hx)
   have hbody : (t.bFamily j).support Y ⊆ t.label.bodyDomain X 0 :=
     (TermAction.termSites_subset_readingSet _).trans
