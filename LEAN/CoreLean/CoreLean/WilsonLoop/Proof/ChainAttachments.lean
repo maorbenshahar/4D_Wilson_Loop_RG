@@ -1304,9 +1304,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.HasThirdAtPair.thirdPairInputs
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRuns
   -- Core lem:stage-frame (a),(c),(d), fine bonds of the enlarged domain.
-  have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage
-  have _ := @Label.AreSmallOld.StageBondBounds.step
-  have _ := @StageFrameData.BondBounds.isSmall
+  have _ := @Label.AreSmallOld.IsSecondOutput.bondBounds_lastStage_of_thirdInner
+  have _ := @Label.AreSmallOld.exists_ready_last_budget
+  have _ := @Label.AreSmallOld.stageFrameFamily_run_of_form_control
   trivial
 
 end CoreLean.WilsonLoop

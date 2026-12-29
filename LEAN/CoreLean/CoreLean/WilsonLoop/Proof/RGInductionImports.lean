@@ -663,6 +663,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameFamilyBase
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyCost
 public import CoreLean.WilsonLoop.Core.StageFrameFamilyHolder
 public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
+public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
 public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
 public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
 

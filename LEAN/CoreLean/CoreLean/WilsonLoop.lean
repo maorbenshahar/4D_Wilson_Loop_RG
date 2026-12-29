@@ -2548,6 +2548,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameReadyStage
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStep
 public import CoreLean.WilsonLoop.Core.StageFrameReadyStrips
 public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
+public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
 public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
 public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
