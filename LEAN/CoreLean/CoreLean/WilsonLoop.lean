@@ -3877,6 +3877,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Invertible
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.KernelLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.LogIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.Mul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NearIdentity
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
