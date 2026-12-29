@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
+public import CoreLean.WilsonLoop.Core.LinkProducts
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
@@ -1143,6 +1144,9 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (ii). Start the field sum at the layer of the site.
   have _ := @AdmissibleConstants.eventually_stage_threshold_mono
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_stage_exponents
+  -- Core lem:chain-link, lem:product. The field of a link is the logarithm of its product.
+  have _ := @LocalisedSetting.IsChainLink.move_eq_productField
+  have _ := @MinimiserConstants.IsChainLinkConstants.exists_isProductLinkConstants
   trivial
 
 end CoreLean.WilsonLoop
