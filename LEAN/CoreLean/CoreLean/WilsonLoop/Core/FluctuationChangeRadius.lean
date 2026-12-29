@@ -98,8 +98,8 @@ theorem IsCoordinateSetting.eventually_unitD_congr_radius {B : Form1 N (L * m)}
   exact unitD_apply_congr_radius hr hr' hL hm hu hu' h₁ h₂
 
 /-- For a full lattice setting the two solutions in Core `prop:unit-linearising`(ii)
-have the same germ at zero. This is the full-torus form of the comparison for
-the germ at zero in the step functional of [WL] `lem:infinite-volume`(iv) (6g, A6).
+have the same germ at zero. This compares the solutions on the full torus when
+identifying the germs of the step functionals in [WL] `lem:infinite-volume`(iv).
 At a nonzero projected fluctuation the Jacobian uses the preceding local version. -/
 theorem unitD_congr_radius [NeZero m] (hS : S.coarse = Finset.univ) :
     unitD r L V =ᶠ[𝓝 0] unitD r' L V := by

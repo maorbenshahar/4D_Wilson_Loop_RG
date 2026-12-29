@@ -38,8 +38,8 @@ theorem fieldAverage_eq_of_toConfig_cast_eq {hr : G.IsLogRadius r} {hr' : G.IsLo
   cases e; exact GField.toConfig_injective h
 
 /-- The iterated averages in Core `def:average` agree on the common closed domain
-`𝒪` of `lem:average-domain`. This is the value comparison for the old-action
-induction (6g, A5) at regular fields, where no derivative of the average is needed. -/
+`𝒪` of `lem:average-domain`. This compares their values at regular fields in the
+induction on the old actions for [WL] `lem:infinite-volume`(iv). -/
 theorem fieldAverage_congr_radius (hr : G.IsLogRadius r) (hr' : G.IsLogRadius r')
     (hj : n ≤ S.k) {U : GField G S.size}
     (h : U.cast (S.fineSize_cellNum (hj.trans (Nat.le_add_left _ _))) ∈ avgDomain hr S.L n)

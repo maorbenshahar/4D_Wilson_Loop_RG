@@ -62,9 +62,6 @@ theorem inner_compressForm1L2_unitProj [NeZero m] (hr : 0 < r) (hr₁ : r ≤ 1)
   rw [h, inner_sub_left, inner_projForm1L2_unitH]
   rfl
 
-@[deprecated (since := "2026-12-29")]
-alias unitQc_eq_of_avgLoopsLtAt := unitQc_congr_radius
-
 /-- **The map `(L q_c)⁻¹ (L Q̃ B)(c)` does not depend on the radius of the logarithms** where the
 loops of the bond lie in both balls: there `Q̃` is upstream's `Q^{pl}` (`unitQ_apply_eq_Qpl`). -/
 theorem LocalBlockMap.starAverage_eq_of_avgLoopsLtAt (hr : 0 < r) (hr₁ : r ≤ 1) (hr' : 0 < r')

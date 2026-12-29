@@ -99,7 +99,8 @@ structure IsTorusStepDomain (hG : G.LieInput) (S : Scales) (e : ℕ) (he : e ≤
     (torusUnitData hG S e he R r n hn U.toConfig).config
 
 /-- A bound on the regularity parameter for Core `lem:average-domain` and
-`prop:unit-linearising`(iv), uniform in the torus, block size and level. -/
+`prop:unit-linearising`(iv). At fixed block size `S.L = L`, the bound is uniform
+in `e`, `R`, the depths `S.k` and `S.mT`, and the level `n`. -/
 def IsTorusStepThreshold (hG : G.LieInput) (r : ℝ) (L : ℕ) (β : ℝ) : Prop :=
   ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R],
     2 * S.L ≤ R * S.L ^ e → ∀ {n : ℕ} (hn : n + 1 ≤ S.k) {α : ℝ}, 0 ≤ α → α ≤ β →
@@ -154,11 +155,12 @@ variable [NeZero R] {hG : G.LieInput} {U : GField G S.size}
 
 section Forms
 
-variable (hr : G.IsLogRadius r) (hr' : G.IsLogRadius r')
+variable [NeZero N] (hr : G.IsLogRadius r) (hr' : G.IsLogRadius r')
   (h : U.AvgLoopsLtInBelow S r (n + 1)) (h' : U.AvgLoopsLtInBelow S r' (n + 1))
 
 include hr h
 
+omit [NeZero N] in
 /-- At the unit configuration `M^n U` the last loops are interior (Core `lem:average-domain`). -/
 theorem GField.AvgLoopsLtInBelow.avgLoopsLtIn_torusUnitData :
     (torusUnitData hG S e he R r n hn U.toConfig).config.AvgLoopsLtIn r S.L := by
@@ -167,6 +169,7 @@ theorem GField.AvgLoopsLtInBelow.avgLoopsLtIn_torusUnitData :
 
 include hr' h'
 
+omit [NeZero N] in
 /-- The reference configurations of the unit data agree (Core `eq:evaluation-field`).
 The data themselves retain the chosen radius in their `r` field. -/
 theorem torusUnitData_config_congr_radius :
@@ -177,8 +180,7 @@ theorem torusUnitData_config_congr_radius :
     fieldAverage_eq_of_avgLoopsLtInBelow hr hr' (Nat.le_of_succ_le hn)
       (h.mono n.le_succ) (h'.mono n.le_succ)]
 
-variable [NeZero N]
-  (hd : (torusUnitData hG S e he R r n hn U.toConfig).pair.AgreesWithHolomorphic)
+variable (hd : (torusUnitData hG S e he R r n hn U.toConfig).pair.AgreesWithHolomorphic)
   (hd' : (torusUnitData hG S e he R r' n hn U.toConfig).pair.AgreesWithHolomorphic)
 
 include hd hd'
@@ -194,7 +196,7 @@ theorem unitForm_torusUnitData_congr_radius :
 
 /-- The normalisation in [WL] `eq:gaussian-normalisation` agrees under loop bounds
 and agreement of the pair operators alone. This compares the normalising constants
-in the step functional of the old-action induction (6g, A5). -/
+of the step functionals in the induction on the old actions for [WL] `lem:infinite-volume`(iv). -/
 theorem gaussianNormalisation_congr_radius :
     gaussianNormalisation hG S e he R r n hn U.toConfig =
       gaussianNormalisation hG S e he R r' n hn U.toConfig := by
@@ -226,7 +228,7 @@ theorem IsTorusStepDomain.isCoordinateSetting_torusReference
   rw [torusUnitData_eq_stepData, DomainSeq.config_stepData_toConfig hr] at hv
   exact hv
 
-variable (hW : torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W =
+variable [NeZero N] (hW : torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W =
     torusBackground hr' hG S e he R a₀' a₁' (n + 1) hn W)
   (h : IsTorusStepDomain hG S e he R r n hn (torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W))
   (h' : IsTorusStepDomain hG S e he R r' n hn (torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W))
@@ -240,6 +242,7 @@ section Reference
 
 include hW
 
+omit [NeZero N] in
 /-- The two reference fields of Core `eq:evaluation-field` agree. -/
 theorem torusReference_congr_radius :
     torusReference hr hG S e he R a₀ a₁ n hn W =
@@ -249,7 +252,7 @@ theorem torusReference_congr_radius :
       (h.loops.mono n.le_succ) (h'.loops.mono n.le_succ)]
 
 /-- The form `Γ` of Core `thm:small-field-step`(iii) agrees at the two radii. -/
-theorem torusGaussForm_congr_radius [NeZero N] :
+theorem torusGaussForm_congr_radius :
     torusGaussForm hr hG S e he R a₀ a₁ n hn W =
       torusGaussForm hr' hG S e he R a₀' a₁' n hn W := by
   rw [torusGaussForm_eq_unitRealForm, torusGaussForm_eq_unitRealForm, ← hW]
@@ -263,6 +266,8 @@ theorem torusGaussForm_congr_radius [NeZero N] :
     (hv.unitProj_congr_radius hr hr' S.odd_L (S.two_le_cellNum _)
       h'.coordinates)
     (unitForm_torusUnitData_congr_radius hr hr' h.loops h'.loops h.agrees h'.agrees) _
+
+omit [NeZero N]
 
 /-- At the common reference in Core `eq:evaluation-field`, the coordinates are
 available at both log radii. -/
@@ -306,7 +311,7 @@ theorem torusJacobianRatio_congr_radius :
 
 end Reference
 
-variable [NeZero N] {ε : ℝ} (hε : 0 ≤ ε)
+variable {ε : ℝ} (hε : 0 ≤ ε)
   (hsmall : Real.sqrt N * (6 * (((S.L - 1) / 2 : ℕ) : ℝ) ^ 2 * ε) ≤
     min (meanRadiusOf r) (meanRadiusOf r'))
   (hV : IsRegularData hr (DomainSeq.torus S e he R n (Nat.le_of_succ_le hn)) univ
