@@ -1371,6 +1371,9 @@ theorem chainAttachments : True := by
   have _ := open MinimiserConstants.BoxConstants in
     @HasThirdConfigChainRunsWithBounds.exists_pair_terms_of_link
   have _ := @Label.RChoice.IsChainRegularTerm.starForms_le_of_chainRegularTerm
+  -- Core prop:third-configuration, the fixed tests and both cases at the evaluation pair.
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.reference_tests_of_term.{0}
+  have _ := @Label.AreSmallOld.IsThirdEvaluation.third_configuration_cases.{0}
   trivial
 
 end CoreLean.WilsonLoop
