@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -500,6 +501,10 @@ theorem chainAttachments : True := by
   have _ := @DomainSeq.axialGaugeAt_apply_bc
   have _ := @DomainSeq.isAxialGauge_gauge_axialGaugeAt
   have _ := @Label.AreSmallOld.isReferenceField_and_exists_isBoxFrame_gauge
+  -- prop:third-pair-base, "The transformation at the centres": eq:third-base-centres and the bound
+  -- eq:third-base-centre-bound.
+  have _ := @ThirdPairData.centreGauge_mem
+  have _ := @Label.IsThirdPairOperation.norm_centreGauge_mul_gauge_sub_one_le
   trivial
 
 end CoreLean.WilsonLoop
