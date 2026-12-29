@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.FieldReachedComponents
 public import CoreLean.WilsonLoop.Core.LabelTermSets
 public import CoreLean.WilsonLoop.Core.LeftBehind
 public import CoreLean.WilsonLoop.Core.LeftBehindAssembly
+public import CoreLean.WilsonLoop.Core.LeftBehindPairs
 public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
@@ -817,6 +818,15 @@ theorem chainAttachments : True := by
   have _ := @Label.ComponentEvaluation.cubeExpansion
   have _ := @CoreTerm.IsDensityTerm.bodyDomains
   have _ := @Label.ComponentEvaluation.hasComponentReadings
+  -- Core cor:left-behind-pairs, the terms of the label at the third pairs of the chains.
+  have _ := @Label.LeftBehindEntries.HasThirdPairs.isThirdReading.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.isTermDefinedAt.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.analyticOnNhd_termAt.{0, 0, 0}
+  have _ := @Label.LeftBehindEntries.IsThirdReading.norm_termAt_le.{0, 0, 0}
+  have _ := @TermAction.isHolomorphicTermOn_regular.{0}
+  have _ := @TermAction.isHolomorphicTermOn_rTerm.{0}
+  have _ := @TermAction.isHolomorphicTermOn_boundary.{0}
+  have _ := @TermAction.isHolomorphicTermOn_relic.{0}
   trivial
 
 end CoreLean.WilsonLoop
