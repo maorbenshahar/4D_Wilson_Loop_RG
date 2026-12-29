@@ -582,6 +582,8 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.thirdData_of_comparisons
   have _ := @Label.AreSmallOld.thirdData_transform
   have _ := @Label.AreSmallOld.third_configuration
+  -- The excess and the matching identity at the second link, prop:third-configuration (iv).
+  have _ := @Label.AreSmallOld.IsSecondOutput.gauge_thirdInner_on_strip
   trivial
 
 end CoreLean.WilsonLoop
