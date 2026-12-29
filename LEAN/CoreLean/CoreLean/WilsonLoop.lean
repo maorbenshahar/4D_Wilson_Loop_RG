@@ -3745,6 +3745,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyLinearTests
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ContDiffOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CriticalPointFamily
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.DifferentiableOnNormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LocallyUniformLimit
@@ -3846,6 +3847,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Symmetri
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.SymmetricExt
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TransverseDeterminant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.TwoSidedMul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.HolomorphicDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.KFunctional
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedDeriv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedIntegral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
@@ -3919,6 +3925,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.ExpMulProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
@@ -3955,6 +3962,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellComposition
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Expansion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.Chord
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
@@ -4123,6 +4131,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Boun
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CircleAverage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
