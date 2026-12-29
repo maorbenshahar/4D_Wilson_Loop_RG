@@ -312,6 +312,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsFrame
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsProfile
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsSecond
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsMaps
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
@@ -1291,6 +1292,7 @@ public import CoreLean.WilsonLoop.Core.FinerSmoothPair
 public import CoreLean.WilsonLoop.Core.FinerSum
 public import CoreLean.WilsonLoop.Core.FinerSumCube
 public import CoreLean.WilsonLoop.Core.FinerTerm
+public import CoreLean.WilsonLoop.Core.FirstConfigBeforeSecond
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstLayerAction
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
@@ -2137,6 +2139,9 @@ public import CoreLean.WilsonLoop.Core.MembershipMoves
 public import CoreLean.WilsonLoop.Core.MembershipMovesBoundary
 public import CoreLean.WilsonLoop.Core.MembershipMovesExcess
 public import CoreLean.WilsonLoop.Core.MembershipMovesFields
+public import CoreLean.WilsonLoop.Core.MembershipMovesLinks
+public import CoreLean.WilsonLoop.Core.MembershipMovesNumbers
+public import CoreLean.WilsonLoop.Core.MembershipMovesPair
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartExterior
 public import CoreLean.WilsonLoop.Core.MembershipMovesPartSources
 public import CoreLean.WilsonLoop.Core.MembershipMovesRoom

@@ -29,6 +29,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsAtPairSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsBase
 public import CoreLean.WilsonLoop.Core.BoundaryFieldsInputsNumbers
+public import CoreLean.WilsonLoop.Core.BoundaryFieldsMaps
 public import CoreLean.WilsonLoop.Core.BoundaryLayerCutoff
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
 public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
@@ -265,7 +266,11 @@ public import CoreLean.WilsonLoop.Core.LinkRepairNumbersTrivial
 public import CoreLean.WilsonLoop.Core.LinkRepairPair
 public import CoreLean.WilsonLoop.Core.LinkRepairTrivial
 public import CoreLean.WilsonLoop.Core.LinkProductTwo
+public import CoreLean.WilsonLoop.Core.FirstConfigBeforeSecond
 public import CoreLean.WilsonLoop.Core.MembershipMovesFields
+public import CoreLean.WilsonLoop.Core.MembershipMovesLinks
+public import CoreLean.WilsonLoop.Core.MembershipMovesNumbers
+public import CoreLean.WilsonLoop.Core.MembershipMovesPair
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFrame

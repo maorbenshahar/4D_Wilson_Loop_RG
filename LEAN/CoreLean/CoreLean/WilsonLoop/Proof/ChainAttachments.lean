@@ -1392,6 +1392,13 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.firstField_one_eq_univ
   have _ := @Label.AreSmallOld.secondField_one_eq_univ
   have _ := @Label.AreSmallOld.thirdField_one_eq_univ
+  -- Core prop:first-configuration, before the second field is formed.
+  have _ := @Label.AreSmallOld.IsFirstOutputMap.isFirstOutput_of_scale.{0, 0}
+  -- Core prop:boundary-fields, the numbers at the maps of the first two configurations.
+  have _ := @MinimiserConstants.exists_boundary_fields_with_maps
+  -- Core prop:membership-moves, the first two links with the third field as the only input.
+  have _ := @Label.AreSmallOld.AreSecondConfigMaps.exists_forms_firstTwoLinks.{0, 0}
+  have _ := @BoundaryFieldNumbers.HasScales.eventually_exists_move
   trivial
 
 end CoreLean.WilsonLoop
