@@ -36,7 +36,8 @@ open Lattices RetainedSmallField SeqDom SequenceAverages SequenceIndex WalkBridg
   WalkFamilies
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
-  {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
+  {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ Φ' : Quad T N}
   {k k' : Site (SequenceAverages.N0 T) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
   {𝔧 𝔧' : Form1 N (SequenceAverages.N0 T)} {𝔟 𝔟' : LBond T → Matrix (Fin N) (Fin N) ℂ}

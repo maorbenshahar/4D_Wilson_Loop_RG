@@ -55,18 +55,21 @@ variable {N : ℕ}
 /-! ### Families of equal sequences -/
 
 /-- **The families of a sequence as families of an equal one** (Core
-`def:parameter-operators`). -/
+`def:parameter-operators`), on the same Dirichlet domain. -/
 def ParameterFamilies.cast [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T T' : SeqDom}
-    {m n : ℕ} {κ : ℝ} (h : T = T') (E : ParameterFamilies T hG m n κ) :
-    ParameterFamilies T' hG m n κ :=
-  h ▸ E
+    {m n : ℕ} {κ : ℝ} {ΩD : Set (Tor (ellT T.L T.mT))} {ΩD' : Set (Tor (ellT T'.L T'.mT))}
+    (h : T = T') (hΩD : HEq ΩD ΩD') (E : ParameterFamilies T hG m n κ ΩD) :
+    ParameterFamilies T' hG m n κ ΩD' :=
+  _root_.cast (by subst h; rw [eq_of_heq hΩD]) E
 
 /-- Families with the numbers of the localisation field keep them. -/
 theorem LocalisationWalkConstants.IsSupplied.cast [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
     {T T' : SeqDom} {m n L : ℕ} {κ γ : ℝ} {W : LocalisationWalkConstants L}
-    {E : ParameterFamilies T hG m n κ} (hE : W.IsSupplied γ E) (h : T = T') :
-    W.IsSupplied γ (E.cast h) := by
+    {ΩD : Set (Tor (ellT T.L T.mT))} {ΩD' : Set (Tor (ellT T'.L T'.mT))}
+    {E : ParameterFamilies T hG m n κ ΩD} (hE : W.IsSupplied γ E) (h : T = T')
+    (hΩD : HEq ΩD ΩD') : W.IsSupplied γ (E.cast h hΩD) := by
   subst h
+  obtain rfl := eq_of_heq hΩD
   exact hE
 
 namespace DomainSeq
@@ -85,15 +88,24 @@ theorem toSeqDom_reblock_reblock {S : Scales} {e R m w : ℕ} {he : e ≤ S.mT} 
   congr 1
   exact reblock_separation_eq S R hm hw
 
+/-- A Dirichlet domain read for two sequences on the same torus. -/
+theorem heq_domain {S : Scales} {e e' R R' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.mT} [NeZero R]
+    [NeZero R'] (D : DomainSeq S e he R) (D' : DomainSeq S e' he' R')
+    (ΩD : Set (Tor (ellT S.L S.mT))) :
+    @HEq (Set (Tor (ellT D.toSeqDom.L D.toSeqDom.mT))) ΩD
+      (Set (Tor (ellT D'.toSeqDom.L D'.toSeqDom.mT))) ΩD :=
+  HEq.refl (α := Set (Tor (ellT S.L S.mT))) ΩD
+
 /-- **The conditions of a field with parameters do not distinguish equal sequences** (Core
 `prop:parameter-field`): two sequences with the same domains and equal separations. -/
 theorem isCubeFieldDefined_cast_iff [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem}
     {e R R' n : ℕ} {he : e ≤ C.mT} [NeZero R] [NeZero R'] {D : DomainSeq C.toScales e he R}
     {D' : DomainSeq C.toScales e he R'} (hR : R = R') (hΩ : D.Ω = D'.Ω)
     (h : D.toSeqDom = D'.toSeqDom) {hn : n ≤ C.k} {κ : ℝ}
-    {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ B : Finset (C.pi n hn).Idx}
-    {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} :
-    D'.IsCubeFieldDefined (E.cast h) A₀ s F B ↔ D.IsCubeFieldDefined E A₀ s F B := by
+    {ΩD : Set (Tor (ellT C.L C.mT))} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD}
+    {A₀ B : Finset (C.pi n hn).Idx} {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size} :
+    D'.IsCubeFieldDefined (E.cast h (D.heq_domain D' ΩD)) A₀ s F B ↔
+      D.IsCubeFieldDefined E A₀ s F B := by
   subst hR
   obtain rfl : D = D' := DomainSeq.ext hΩ
   rfl
@@ -112,10 +124,18 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
 
 /-- **The families of the sequence of the label, read first with the block size `M_c`** (Core
 `def:chain-fields`, `eq:layer-condition`): the same families, over an equal sequence. -/
-def labelReblock (E : ChainFamilies h𝒳 hL 𝔟 κ) :
+def labelReblock {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) :
     ParameterFamilies
-      ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).toSeqDom 𝔟.hG C.eM n κ :=
+      ((ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM).reblock E.eW E.eW_le).toSeqDom 𝔟.hG C.eM n κ
+      𝒟.label :=
   E.label.cast (ℓ.toDomainSeq.toSeqDom_reblock_reblock 𝔟.eMc_le_eM E.eW_le).symm
+    (DomainSeq.heq_domain _ _ _)
+
+/-- The families read first with the block size `M_c` keep the numbers of the walks. -/
+theorem IsSupplied.labelReblock {L : ℕ} {W : LocalisationWalkConstants L} {γ : ℝ}
+    {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟} (hE : E.IsSupplied W γ) :
+    W.IsSupplied γ E.labelReblock :=
+  hE.label.cast _ _
 
 /-- **The families of the sequence of the label admit the small arguments** (Core
 `def:parameter-operators`(i), `lem:argument-admissible`(ii)): the numerical hypotheses hold for the
@@ -123,11 +143,12 @@ numbers `K` and for all arguments with `t, α, γ₀ ≤ c`, over the sequence o
 size `M_c`.  It is for the third field what `Label.ChainFamilies.AdmitsSmallArguments` is for the
 first two.  There are families with both properties, by
 `ArgumentNumbers.exists_chainFamilies_admitsSmallArguments`. -/
-def AdmitsSmallLabelArguments (E : ChainFamilies h𝒳 hL 𝔟 κ) (K : ArgumentNumbers) (c : ℝ) : Prop :=
+def AdmitsSmallLabelArguments {𝒟 : FieldDomains C}
+    (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) (K : ArgumentNumbers) (c : ℝ) : Prop :=
   ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
     K.AdmitsArguments (ℓ.toDomainSeq.reblock 𝔟.eMc 𝔟.eMc_le_eM) E.labelReblock βd t α γ₀
 
-variable {E : ChainFamilies h𝒳 hL 𝔟 κ} {K : ArgumentNumbers} {c c' : ℝ}
+variable {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟} {K : ArgumentNumbers} {c c' : ℝ}
 
 /-- Families which admit the arguments up to `c` admit those up to a smaller number. -/
 theorem AdmitsSmallLabelArguments.mono (h : E.AdmitsSmallLabelArguments K c) (hc : c' ≤ c) :
@@ -147,13 +168,15 @@ theorem exists_admitsSmallLabelArguments (K : ArgumentNumbers) {L : ℕ}
     (W : LocalisationWalkConstants L) (hw : K.m₁ + 4 ≤ W.w) {γ : ℝ} (hγ : 0 < γ) :
     ∃ c > (0 : ℝ), ∀ {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : OperationParams}
       {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
-      {𝔟 : BoundaryParams C G} {κ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔟 κ}, C.L = L →
+      {𝔟 : BoundaryParams C G} {κ : ℝ} {𝒟 : Label.FieldDomains C}
+      {E : Label.ChainFamilies h𝒳 hL 𝔟 κ 𝒟}, C.L = L →
       (W.data 0).IsBlockSize 1 (L ^ 𝔟.eMc) → 10 * C.L ^ 𝔟.eMc < C.L ^ C.mT → E.IsSupplied W γ →
       E.AdmitsSmallLabelArguments K c := by
   obtain ⟨c, hc, hsm⟩ := K.exists_isSmall (L := L) (by have := W.hL; omega) (200 * L) W.w
     (lt_min W.cE_pos (by norm_num : (0 : ℝ) < 1 / 48)) hγ
-  refine ⟨c, hc, fun {C n ℓ P 𝒳 h𝒳 hL 𝔟 κ E} hCL hMc hT hE βd t α γ₀ hβ hβ₁ ht htc hα hγ₀ hγc ↦ ?_⟩
-  refine K.admitsArguments_of_isSupplied (hE.label.cast _) (hE.eW_eq ▸ K.isWalkFor W hCL hw hMc
+  refine ⟨c, hc, fun {C n ℓ P 𝒳 h𝒳 hL 𝔟 κ 𝒟 E} hCL hMc hT hE βd t α γ₀ hβ hβ₁ ht htc hα hγ₀
+    hγc ↦ ?_⟩
+  refine K.admitsArguments_of_isSupplied hE.labelReblock (hE.eW_eq ▸ K.isWalkFor W hCL hw hMc
     ℓ.ord_le (ℓ.Ω_of_lt (n + 1) n.lt_succ_self) hT) hγ hβ hβ₁ ht hγ₀ ?_
   rw [hE.eW_eq, show C.toScales.L = L from hCL]
   exact hsm _ _ _ htc hα hγc

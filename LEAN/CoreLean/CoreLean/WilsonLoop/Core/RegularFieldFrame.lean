@@ -222,7 +222,7 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
   {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
 
 variable {X : Finset (C.pi n ℓ.ord_le).Idx} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}
 
 /-- **The field `𝐇₂` of the body is defined at a regular gauge field** (Core,
 `lem:first-frame-admissible`(iii), `prop:membership-operation`), in the frame `(V, 0, 0, J(V))` and

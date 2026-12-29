@@ -106,7 +106,8 @@ variable [NeZero N] [CompactSpace G.carrier] {P : ROperationParams}
   (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-  {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) (𝔓 : PairFrame N C.size)
+  {κ : ℝ} {𝒟 : FieldDomains C}
+  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟) (𝔓 : PairFrame N C.size)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
   (t : ℓ.ChainParameters) (𝔣 : ChainFrames N C.size)
 
@@ -314,9 +315,9 @@ theorem areRealBodyFields_one (H : 𝒵.IsTrivial h𝒳 hL 𝔫 s) (ha : 0 ≤ �
     · rw [mul_zero, hE.label.c₁₂_eq]
       exact W.c₁₂_pos.le
     · dsimp only [ChainFrames.trivial]
-      rw [PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair, smoothPairSource, pairSource_one,
-        DomainSeq.cubeForce_zero]
-      exact DomainSeq.decaysFrom_zero _ _ _ _ _ le_rfl
+      rw [PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair, smoothPairSource, pairSource_one]
+      exact (congrArg (DomainSeq.DecaysFrom _ _ _ _ _ _) (DomainSeq.cubeForce_zero ..)).mpr
+        (DomainSeq.decaysFrom_zero _ _ _ _ _ le_rfl)
 
 end Label.AreSmallOld
 

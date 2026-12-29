@@ -47,7 +47,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFam
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ A₀' B B' W : Finset (C.pi n hn).Idx}
+  {ΩD} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ A₀' B B' W : Finset (C.pi n hn).Idx}
   {s s' : (C.pi n hn).Idx → ℂ} {F F' : PairFrame N C.size} {𝔧 𝔧' : Form1 N C.size}
   {𝔟 𝔟' : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 

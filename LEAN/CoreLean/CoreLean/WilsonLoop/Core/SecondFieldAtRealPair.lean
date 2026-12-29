@@ -51,7 +51,7 @@ section Values
 
 variable [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem} {e R n : ℕ}
   {he : e ≤ C.mT} [NeZero R] {D : DomainSeq C.toScales e he R} {hn : n ≤ C.k} {κ : ℝ}
-  {E : ParameterFamilies D.toSeqDom hG C.eM n κ} {A₀ : Finset (C.pi n hn).Idx}
+  {ΩD} {E : ParameterFamilies D.toSeqDom hG C.eM n κ ΩD} {A₀ : Finset (C.pi n hn).Idx}
   {s : (C.pi n hn).Idx → ℂ} {F : PairFrame N C.size}
   {𝔟 : LBond D.toSeqDom → Matrix (Fin N) (Fin N) ℂ}
 
@@ -145,7 +145,7 @@ frame `(F₃^{k⁻¹}, 0, 0, Ad_k⁻¹J; k)`, for a transformation `k` with valu
 theorem secondField_ofPairGauge_eq {𝔟 : BoundaryParams C G} {hG : G.LieInput}
     {Y : Finset (C.pi n ℓ.ord_le).Idx} (hY : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) {eW : ℕ}
     {hw : eW ≤ 𝔟.eMc} {κ : ℝ}
-    {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ}
+    {ΩD} {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, hw].toSeqDom hG C.eM n κ ΩD}
     (hE : E.IsPairFunction) {s₂ : (C.pi n ℓ.ord_le).Idx → ℂ} {W₀ : ComplexData N C.toScales}
     {V : Config N C.size} {F₃ : GField G C.size} {J : Form1 N C.size} {k : Site C.size → G.carrier}
     (h : outerWalkSeq[h𝒳, hL, 𝔟, hw].IsCubeFieldDefined E
@@ -214,7 +214,9 @@ theorem exists_secondField_ofPair_decaysNearBoundary (hG : G.LieInput) (L : ℕ)
       h𝒳.IsFirstConfigNearBoxes hL 𝔫.toBoundaryParams Y₃ W₀ F₃.toConfig ((9 / 4) ^ 2)
         (C𝔟 * (C.M * ς₃)) (C𝔟 * (C.M * ς₃)) (C𝔟 * (C.M * ς₃)) →
       ∀ {eW : ℕ} {hw : eW ≤ 𝔫.toBoundaryParams.eMc} {κ : ℝ}
-        {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].toSeqDom hG C.eM n κ},
+        {ΩD}
+        {E : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔫.toBoundaryParams, hw].toSeqDom hG
+          C.eM n κ ΩD},
       E.IsPairFunction → E.C₁₉ = C₁₉ → E.θ = θ → E.β ≤ 1 → 2 ≤ θ / 2 * C.M →
       ∀ {s₂ : (C.pi n ℓ.ord_le).Idx → ℂ},
       (∀ k : Site C.size → G.carrier,
@@ -239,7 +241,7 @@ theorem exists_secondField_ofPair_decaysNearBoundary (hG : G.LieInput) (L : ℕ)
   obtain ⟨C₃₇, hC₃₇, H⟩ := H C₁₉ θ hC₁₉
   refine ⟨C₃₇, hC₃₇, ?_⟩
   intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 ν Y₃ Y₂ Y' Z Wp hD K₁ τ₀ ς' ς₃ B y₃ k₃ h₀ F₃ W₀ V hframe hmove heq hk
-    hς₀ hς hnear eW hw κ E hE hE₁₉ hEθ hEβ hθM s₂ hdef hc₁₂ H₂ hH₂
+    hς₀ hς hnear eW hw κ ΩD E hE hE₁₉ hEθ hEβ hθM s₂ hdef hc₁₂ H₂ hH₂
   classical
   have hY₃ := hD.first.subset_of_nonempty_inter
   set J := current (C.spacing 0 : ℂ) hG F₃.toConfig

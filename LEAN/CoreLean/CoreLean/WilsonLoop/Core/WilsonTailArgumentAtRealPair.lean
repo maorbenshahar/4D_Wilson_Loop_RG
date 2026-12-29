@@ -142,7 +142,8 @@ theorem exists_isWilsonTailArgumentAt [ConnectedSpace G.carrier] (hr : G.IsLogRa
     ∀ {n : ℕ} {ℓ : Label S.toCubeSystem n} {P : ROperationParams}
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳},
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
       C₃₇ * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 → E.IsSupplied W γ →
       E.outer.IsPairFunction → E.AdmitsSmallArguments A cE →
     ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
@@ -201,9 +202,9 @@ theorem exists_isWilsonTailArgumentAt [ConnectedSpace G.carrier] (hr : G.IsLogRa
   obtain ⟨γ₂, hγ₂, hsize⟩ := (eventually_mem_nhdsWithin.and
     (aₛ.eventually_spacing_mul_norm_bodyThirdField_le (N := N) (G := G) W hc₀)).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ E hκ hroom hE hEp hEA R f 𝒵 aᵥ εs t tΛ Zr
-    Zr₂ U₀ y₃ k₃ haᵥ hZ hmap 𝔓 τ 𝔣 F F₃ ς hfields hs₂ h𝔣 hreg H₁ H₂ H₃ hH₁ hH₂ hH₃ β τ₀ m B 𝔄 A'
-    g₂ hB hς hB₂ hreal₂ hreal₁ hdef
+  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ 𝒟 E hκ hroom hE hEp hEA R f 𝒵 aᵥ εs t tΛ Zr
+    Zr₂ U₀ y₃ k₃ haᵥ hZ hmap 𝔓 τ 𝔣 F F₃ ς hfields hs₂ h𝔣 hreg H₁ H₂ H₃ hH₁ hH₂ hH₃ β τ₀ m B 𝔄 A' g₂
+    hB hς hB₂ hreal₂ hreal₁ hdef
   obtain ⟨hg₁, hg₂⟩ := le_min_iff.1 hg
   have hCL : S.L = L := h𝔫.L_eq
   simp only [le_min_iff] at hς
@@ -274,7 +275,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealFirstBase [ConnectedSpace G.carr
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth aₛ ĝ n → (∀ i ≤ n, P.δ' i = aₛ.opThreshold ĝ i) →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
       C₃₇ * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 → E.IsSupplied W γ →
       E.outer.IsPairFunction → E.AdmitsSmallArguments A₀ cE →
     ∀ {Y : Finset (Site S.size)} (hY : ℓ.bodyDomain X 3 ⊆ Y) {U₀ : GField G S.size}
@@ -343,7 +345,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealFirstBase [ConnectedSpace G.carr
   obtain ⟨γ₂, hγ₂, H⟩ := H ha hale aₛ M
   obtain ⟨γ₃, hγ₃, Harg⟩ := Harg aₛ M
   refine ⟨min γ₂ γ₃, lt_min hγ₂ hγ₃, ?_⟩
-  intro aᵥ γ₁ haᵥ haᵥ' hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ
+  intro aᵥ γ₁ haᵥ haᵥ' hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ 𝒟 E hκ
     hroom hE hEp hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
   simp only [le_min_iff] at hg
   obtain ⟨y₃, k₃, hmap, H⟩ := H (haᵥ.trans (min_le_left _ _)) hbd hS hSM (le_min hg.1.1 hg.2) hδM

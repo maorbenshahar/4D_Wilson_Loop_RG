@@ -135,7 +135,8 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
       HasScaledConditions Ps (h𝒳.chainNewSeq hL).Ω Rρ κ' n q U 𝔄₀ →
       (∀ i ≤ n, Rρ.ρ₀ i ≤ S.α₀ i) → (∀ i ≤ n, Rρ.ρ₁ i ≤ S.α₁ i) →
     ∀ {F : GField G S.size}, (q.restrict hY).toConfig = F.toConfig →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+      {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}
       {𝔓 : PairFrame N S.size} {τ : ℓ.ChainParameters} {𝔣 : ChainFrames N S.size},
       E.IsSupplied W γ → h𝒳.AreRealBodyFields hL 𝔫 R (c₉ * (S.M : ℝ)⁻¹ ^ 10) X 𝒵 E 𝔓 f τ 𝔣 F →
     ∀ {H₁ H₂ H₃ : Form1 N S.size} {F₃ F₂ : GField G S.size} {α : ℝ},
@@ -172,7 +173,7 @@ theorem MinimiserConstants.isBodyConfigDefined_of_areBodyConfigsReal
       (aₛ.eventually_spacing_mul_norm_bodyThirdField_le (G := G) W hδ))).exists
   refine ⟨min γ₁ (min γ₂ γ₃), lt_min hγ₁ (lt_min hγ₂ hγ₃), ?_⟩
   intro S ĝ hS hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' Y hY U₀ U hU R f 𝒵 ϑ₁ aᵥ εs t tΛ Zr
-    Zr₂ haᵥ hZ hrad hp Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF κ γ E 𝔓 τ 𝔣 hE hfields H₁ H₂ H₃ F₃ F₂ α
+    Zr₂ haᵥ hZ hrad hp Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF κ γ 𝒟 E 𝔓 τ 𝔣 hE hfields H₁ H₂ H₃ F₃ F₂ α
     hH₁ hH₂ hH₃ hconf hαc hreal
   simp only [le_min_iff] at hg haᵥ
   have hn := ℓ.ord_le

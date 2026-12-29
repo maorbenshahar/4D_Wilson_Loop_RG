@@ -59,7 +59,8 @@ theorem Label.AreSmallOld.ofPair_current_isBodyFrame {C : CubeSystem} {n : ℕ} 
     {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
     {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
     {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-    {κ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {F : PairFrame N C.size}
+    {κ : ℝ} {𝒟 : Label.FieldDomains C}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {F : PairFrame N C.size}
     {f : Finset (C.pi n ℓ.ord_le).Idx → Label.ComponentFields C n P.toOperationParams G}
     {τ : ℓ.ChainParameters} {F₃ : Config N C.size}
     (h : EqOnBondsIn (ℓ.bodyDomain X 2) (h𝒳.bodyFirstConfig hL 𝔫 R s X 𝒵 E F f τ) F₃) :
@@ -120,7 +121,8 @@ def MinimiserConstants.IsBodySecondBound (K : MinimiserConstants G r L) (hr : G.
       restrict (ℓ.bodyDomain X 2) F₃ ∈ regularFields
         (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) (ℓ.bodyDomain X 2)
           𝔫.cubeTest.hG (C₂₉ * ς) ∧
-      ∀ {κ βd : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ},
+      ∀ {κ βd : ℝ} {𝒟 : Label.FieldDomains C}
+      {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟},
         A.AdmitsArguments outerSeq[h𝒳, hL, 𝔫.toBoundaryParams] E.outer βd (C₂₉ * ς) 0
           ((C.L : ℝ) ^ 3 * (C₂₉ * ς)) →
         0 ≤ E.outer.C₁₉ → 2 ≤ E.outer.θ / 2 * C.M →
@@ -197,7 +199,7 @@ theorem MinimiserConstants.exists_isBodySecondBound [ConnectedSpace G.carrier]
         gcongr
         exact le_max_right _ _
   refine ⟨F₃, Label.AreSmallOld.eqOnBondsIn_firstConfig_of_isRealMinimiser hX hF₃, hreg,
-    fun {κ βd E} hE hC₁₉ hθ {s₂} hs ↦ ?_⟩
+    fun {κ βd 𝒟 E} hE hC₁₉ hθ {s₂} hs ↦ ?_⟩
   obtain rfl := h𝔫.L_eq
   have hdef := h𝒳.isCubeFieldDefined_bodySecond hX hA hE hs hreg
   refine ⟨hdef, fun {b} hb hc₁₂ ↦ ?_⟩

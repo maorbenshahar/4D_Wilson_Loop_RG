@@ -123,7 +123,8 @@ theorem AreSmallOld.chainArgument_trivial {P : ROperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
     {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
     {s : ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
-    {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝒴 : ℓ.ChainRegions} {t : ℓ.ChainParameters}
+    {𝒟 : FieldDomains C}
+    {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {𝒴 : ℓ.ChainRegions} {t : ℓ.ChainParameters}
     (H : 𝒵.IsTrivial h𝒳 hL 𝔫 s) (ha : 0 ≤ 𝔫.cubeTest.a₀v) (hs : 0 ≤ s)
     (hd : 𝒵.chain.labelData = fun _ ↦ 1) (hf : 𝒵.chain.field₁ = 1)
     (ht : ℓ.IsChainParameters P.toOperationParams 𝒳 κ 𝒴.pair 𝒴.third 𝒴.second t.s₃ t.s₂ t.s₁)

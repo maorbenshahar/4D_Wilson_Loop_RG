@@ -77,7 +77,8 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
   {s : ℝ} {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-  {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝔓 : PairFrame N C.size}
+  {κ : ℝ} {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {𝔓 : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {τ : ℓ.ChainParameters} {𝔣 : ChainFrames N C.size}
 
@@ -144,7 +145,7 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
         {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
         {hL : 28 ≤ C.L} {X : Finset (C.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}
-        {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ},
+        {κ : ℝ} {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟},
       e * Real.exp (112 * κ) ≤ E.label.c₁₂ → E.AdmitsSmallLabelArguments A₀ cE →
       ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {𝔓 : PairFrame N C.size}
@@ -230,8 +231,8 @@ theorem MinimiserConstants.isRealThirdField_of_isRealLabelStagesAt [ConnectedSpa
       (eventually_const_mul_le_nhdsGT_zero (16 * (480 * L * B)) (half_pos he)).and <|
       (eventually_const_mul_le_nhdsGT_zero ((L : ℝ) ^ 2) (lt_min hc₂ hc₃))).exists
   refine ⟨c, hc, ?_⟩
-  intro C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 hL X hX κ E hec hE R s 𝒵 𝔓 f a ϑ δ δB V' W ha hac hϑ hδ hδϑ hsum h hV'
-    hbox hcoord F₀ hF₀ hF₀X hZ hbd hpoly τ 𝔣₁ F₂ α hF₂ hα hαc hαa hτ k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
+  intro C 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 hL X hX κ 𝒟 E hec hE R s 𝒵 𝔓 f a ϑ δ δB V' W ha hac hϑ hδ hδϑ hsum h
+    hV' hbox hcoord F₀ hF₀ hF₀X hZ hbd hpoly τ 𝔣₁ F₂ α hF₂ hα hαc hαa hτ k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
   have h𝔫 := hS.toUsesMinimiserConstants
   have hCL := h𝔫.L_eq
   have hr𝔫 := h𝔫.r_eq
@@ -347,7 +348,8 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth aₛ ĝ n → (∀ i ≤ n, P.δ' i = aₛ.opThreshold ĝ i) →
-    ∀ {κ γ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ → E.IsSupplied W γ →
+    ∀ {κ γ : ℝ} {𝒟 : FieldDomains S.toCubeSystem}
+    {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ → E.IsSupplied W γ →
       E.AdmitsSmallLabelArguments A₀ cE →
     ∀ {Y : Finset (Site S.size)} (hY : ℓ.bodyDomain X 3 ⊆ Y) {U₀ : GField G S.size}
       {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
@@ -421,8 +423,8 @@ theorem MinimiserConstants.isRealThirdField_of_hasScaledConditions [ConnectedSpa
       (aₛ.eventually_forall_ref ((tendsto_couplingThreshold aₛ.A₁ aₛ.p₁).eventually
         (ge_mem_nhds (half_pos hc')))).and (aₛ.eventually_sum_opThreshold_le hL1 hc'))).exists
   refine ⟨min γ₁ (min γ₂ γ₃), lt_min hγ₁ (lt_min hγ₂ hγ₃), ?_⟩
-  intro S ĝ hS hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδP κ γ E hκ hE hEA Y hY U₀ U hU R f 𝒵 ϑ₁
-    aᵥ εs t tΛ Zr Zr₂ haᵥ hZ F₀ hF₀ hF₀X Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF 𝔓 h𝔓 τ hτ 𝔣₁ H₂ H₃ F₃ F₂ ς
+  intro S ĝ hS hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδP κ γ 𝒟 E hκ hE hEA Y hY U₀ U hU R f 𝒵
+    ϑ₁ aᵥ εs t tΛ Zr Zr₂ haᵥ hZ F₀ hF₀ hF₀X Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF 𝔓 h𝔓 τ hτ 𝔣₁ H₂ H₃ F₃ F₂ ς
     hH₃ hH₂ hF₂ hς hςc k 𝔣₂ ρ h𝔣₂ hρ hρc hdec
   simp only [le_min_iff] at hg hςc
   have hn := ℓ.ord_le

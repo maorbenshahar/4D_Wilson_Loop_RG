@@ -102,28 +102,44 @@ end Cubes
 
 /-! ### The families, the parameters and the frames -/
 
+/-- **The Dirichlet domains of the three fields of the chain** (Core `def:chain-fields`,
+`lem:nested-dirichlet`), subsets of the torus. -/
+structure FieldDomains (C : CubeSystem) where
+  /-- The domain of `𝐇₃`, for the new sequence. -/
+  new : Set (Tor (Lattices.ellT C.L C.mT))
+  /-- The domain of `𝐇₂`, for the outer part of the cut sequence. -/
+  outer : Set (Tor (Lattices.ellT C.L C.mT))
+  /-- The domain of `𝐇₁`, for the sequence of the label. -/
+  label : Set (Tor (Lattices.ellT C.L C.mT))
+
+/-- **The three fields are formed on the torus** (Core, after `def:chain-fields`). -/
+def FieldDomains.torus (C : CubeSystem) : FieldDomains C := ⟨Set.univ, Set.univ, Set.univ⟩
+
 /-- **The families of walk terms of the three sequences of the chain** (Core `def:chain-fields`,
 `def:parameter-operators`): of the new sequence, of the outer part of the cut sequence, and of the
-sequence of the label, each read with the block size `M_w` of the walks. -/
+sequence of the label, each read with the block size `M_w` of the walks, on the Dirichlet domains
+`𝒟`, by default the torus. -/
 structure ChainFamilies [NeZero N] {G : GaugeGroup N} {P : OperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (𝔟 : BoundaryParams C G) (κ : ℝ) where
+    (𝔟 : BoundaryParams C G) (κ : ℝ) (𝒟 : FieldDomains C := .torus C) where
   /-- The exponent of the block size `M_w = L^{eW}` of the walks. -/
   eW : ℕ
   /-- `M_w` divides `M_c` (Core `eq:layer-condition`). -/
   eW_le : eW ≤ 𝔟.eMc
   /-- The families of the new sequence, for `𝐇₃`. -/
   new : ParameterFamilies newWalkSeq[h𝒳, hL, eW_le.trans 𝔟.eMc_le_eM].toSeqDom 𝔟.hG C.eM n κ
+    𝒟.new
   /-- The families of the outer part of the cut sequence, for `𝐇₂`. -/
-  outer : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, eW_le].toSeqDom 𝔟.hG C.eM n κ
+  outer : ParameterFamilies outerWalkSeq[h𝒳, hL, 𝔟, eW_le].toSeqDom 𝔟.hG C.eM n κ 𝒟.outer
   /-- The families of the sequence of the label, for `𝐇₁`. -/
   label : ParameterFamilies (ℓ.toDomainSeq.reblock eW (eW_le.trans 𝔟.eMc_le_eM)).toSeqDom 𝔟.hG
-    C.eM n κ
+    C.eM n κ 𝒟.label
 
 /-- `M_w` divides the block size `M` of the labels. -/
 theorem ChainFamilies.eW_le_eM [NeZero N] {G : GaugeGroup N} {P : OperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
-    {𝔟 : BoundaryParams C G} {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔟 κ) : E.eW ≤ C.eM :=
+    {𝔟 : BoundaryParams C G} {κ : ℝ} {𝒟 : FieldDomains C}
+    (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) : E.eW ≤ C.eM :=
   E.eW_le.trans 𝔟.eMc_le_eM
 
 /-- **The parameters `s = (s₁, s₂, s₃)` of the chain**, functions on the cubes of `π_n` (Core
@@ -159,7 +175,7 @@ variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (�
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (X : Finset (C.pi n ℓ.ord_le).Idx) (φ : ℕ → Site C.size → ℝ)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) {κ : ℝ}
-  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) (F : PairFrame N C.size)
+  {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟) (F : PairFrame N C.size)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
   (t : ℓ.ChainParameters) (𝔣 : ChainFrames N C.size)
 

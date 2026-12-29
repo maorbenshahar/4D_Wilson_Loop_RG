@@ -222,7 +222,7 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {G : GaugeGroup N} [Compac
 local domains of the three sequences. -/
 structure ChainFamilies.IsSupplied {P : OperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
-    {𝔟 : BoundaryParams C G} {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔟 κ) {L : ℕ}
+    {𝔟 : BoundaryParams C G} {κ : ℝ} {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) {L : ℕ}
     (W : LocalisationWalkConstants L) (γ : ℝ) : Prop where
   /-- The block size of the walks is `M_w = L^w`. -/
   eW_eq : E.eW = W.w
@@ -237,7 +237,8 @@ structure ChainFamilies.IsSupplied {P : OperationParams}
 forms** (Core `lem:second-entry`(i)). -/
 structure ChainFamilies.IsPairFunction {P : OperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳} {hL : 28 ≤ C.L}
-    {𝔟 : BoundaryParams C G} {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔟 κ) : Prop where
+    {𝔟 : BoundaryParams C G} {κ : ℝ} {𝒟 : FieldDomains C}
+    (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) : Prop where
   /-- The families of the new sequence. -/
   new : E.new.IsPairFunction
   /-- The families of the outer part of the cut sequence. -/
@@ -312,7 +313,7 @@ variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {F : PairFrame N C.size}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {F : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {t : ℓ.ChainParameters} {𝔣 : ChainFrames N C.size}
 

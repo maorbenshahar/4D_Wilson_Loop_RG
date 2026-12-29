@@ -38,6 +38,8 @@ the third field, in the frame, satisfies `eq:cut-source-supposition` with
 * **(d)** is `DomainSeq.IsCubeFieldDefined`: `prop:parameter-field` applies at the frame of the
   field, by `lem:glued-admissible`.  The part of (d) for the outer part of the cut sequence is not
   used, since the transpose of the averages is estimated directly.
+* **The Dirichlet domain** of the families is any set which contains the sites of `N_𝒲`, where the
+  source is not zero.  On the torus this condition is empty, and a tactic proves it.
 * **(b)** is `IsSurfaceMove`.  The field `V` is the one of (d): `U'` on the bonds of `𝒴`, so that it
   is `1` near `𝒲₂`, and `U₂` on those of `𝒲₂`.  The form `𝔞''` is given off `𝒲₂` and is continued by
   `0` to the bonds of `𝒲₂`, next to which it vanishes.
@@ -114,7 +116,7 @@ variable {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {A J J₂ : Form1 N C.size} {F₀ : SecondEntryForms N C.size}
   {k : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ} {γ' κ : ℝ} {eW : ℕ} {hw : eW ≤ C.eM}
   {hG : G.LieInput}
-  {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+  {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
   {s : (C.pi n ℓ.ord_le).Idx → ℂ} {F : PairFrame N C.size}
 
 omit [NeZero N] in
@@ -159,7 +161,10 @@ theorem IsSourceFrame.decaysFrom_cubeForce [CompactSpace G.carrier] [ConnectedSp
         ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s))
           θ θ₁ V A J₂ F₀).IsOfUnitSizeOn (h𝒳.chainOldSeq hL) (expMul (C.spacing 0 : ℂ) A V)
       ((C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s))
-        E.β γ') :
+        E.β γ')
+    (hD : ∀ x ∈ ℓ.cutSourceNbhd P 𝒳, (ℓ.toDomainSeq.reblock eW hw).toSeqDom.ef
+      (x.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) ∈ ΩD := by
+        exact fun _ _ ↦ Set.mem_univ _) :
     (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P 𝒳)
       (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
       (E.sourceConst * Real.exp (16 * κ) * γ')
@@ -178,7 +183,8 @@ theorem IsSourceFrame.decaysFrom_cubeForce [CompactSpace G.carrier] [ConnectedSp
       _ = _ := by rw [← h]; group
   refine h𝒳.decaysFrom_cubeForce_cutSourceNbhd hL hw hwM hE hY hB h
     (H := H.gauge (F.gauge⁻¹ * k)) hγ' (fun b hb ↦ ?_) (((hs.gauge fun x hx ↦
-      G.unitary _ (hk x hx)).congr hcfg).of_Ω_subset E.hβ h𝒳.Ω_subset_chainOldΩ) fun x _ hx ↦ ?_
+      G.unitary _ (hk x hx)).congr hcfg).of_Ω_subset E.hβ h𝒳.Ω_subset_chainOldΩ)
+        (fun x _ hx ↦ ?_) hD
   · obtain ⟨hx, -⟩ := mem_bondsIn.1 (innerBondsIn_subset_bondsIn X hb)
     have h₁ := hF.pairEntry_eq (C.spacing 0 : ℂ) hb
     simp only [PairFrame.pairEntry, AdF1] at h₁
@@ -215,7 +221,7 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
       (_ : ∀ X ∈ 𝒳, (X ∩ Y).Nonempty → X ⊆ Y) (_ : B ⊆ Y)
       -- the families of walk terms of the sequence of the label
       {eW : ℕ} {hw : eW ≤ C.eM} (_ : eW ≤ 𝔟.eMc) {hG : G.LieInput} {κ β : ℝ} (_ : 0 ≤ κ)
-      {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+      {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
       (_ : E.ReadsCurrent) (_ : E.C₁₉ ≤ C₁₉) (_ : E.ccube ≤ cs) (_ : E.β = β) (_ : β ≤ 1)
       -- (a), (b), (c)
       {θ θ₁ : Site C.size → ℝ} {V : Config N C.size} {A J₂ : Form1 N C.size}
@@ -234,7 +240,11 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
             (1 - θ x : ℂ) • J₂ μ x)
       (_ : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites Y) F.pairConfig
         ((expMul (C.spacing 0 : ℂ) A V).gauge k))
-      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, (F.gauge x)⁻¹ * k x ∈ G.carrier),
+      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y, (F.gauge x)⁻¹ * k x ∈ G.carrier)
+      -- the Dirichlet domain of the families contains `N_𝒲`
+      (_ : ∀ x ∈ ℓ.cutSourceNbhd P 𝒳, (ℓ.toDomainSeq.reblock eW hw).toSeqDom.ef
+        (x.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) ∈ ΩD := by
+          exact fun _ _ ↦ Set.mem_univ _),
       (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P 𝒳)
         (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
         (C₃₉ * Real.exp (112 * κ) * (α₀ + r + γc))
@@ -245,8 +255,8 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
   have hc₀ : 0 ≤ cutSourceFormsConst N L Cμ := by unfold cutSourceFormsConst; positivity
   refine ⟨C₁₉ * ((5 + 2 * Real.exp (16 * (L : ℝ) ^ 2 * cs)) * (L : ℝ) ^ 2 * L) *
     cutSourceFormsConst N L Cμ, by positivity, min a r₀, lt_min ha hr₀, ?_⟩
-  intro C n ℓ P 𝒳 Y B h𝒳 𝔟 hL hCL he hY hB eW hw hwc hG κ β hκ E hE hE₁₉ hEc hEβ hβ₁ θ θ₁ V A J₂ F₀
-    α₀ r γc hα hr hγ hra H s F h U J k hS hU hk
+  intro C n ℓ P 𝒳 Y B h𝒳 𝔟 hL hCL he hY hB eW hw hwc hG κ β hκ ΩD E hE hE₁₉ hEc hEβ hβ₁ θ θ₁ V A J₂
+    F₀ α₀ r γc hα hr hγ hra H s F h U J k hS hU hk hD
   subst hEβ
   have hsub : (C.pi n ℓ.ord_le).unionSites (CubeSystem.fieldCubes (ℓ.labelFieldCentre 𝒳 Y) s) ⊆
       (C.pi n ℓ.ord_le).unionSites Y :=
@@ -261,7 +271,7 @@ theorem exists_decaysFrom_cubeForce_pairSource (G : GaugeGroup N) [CompactSpace 
   refine (AreSmallOld.IsSourceFrame.decaysFrom_cubeForce he hwM hE hY hB h H.isChainCut
     (hS.mono hsub) (hU.mono hsub) (fun x hx ↦ hk x (hsub hx)) (mul_nonneg hc₀ hS₀)
       (hsize hμ hCμ hCL he hY hsub E.hβ hβ₁ hα hr hγ (hra.trans (min_le_left _ _))
-        (hra.trans (min_le_right _ _)) H)).mono_const ?_
+        (hra.trans (min_le_right _ _)) H) hD).mono_const ?_
   have hconst : E.sourceConst ≤
       C₁₉ * ((5 + 2 * Real.exp (16 * (L : ℝ) ^ 2 * cs)) * (L : ℝ) ^ 2 * L) := by
     have hTL : ((ℓ.toDomainSeq.reblock eW hw).toSeqDom.L : ℝ) = L := congrArg Nat.cast hCL
@@ -302,7 +312,7 @@ theorem exists_decaysFrom_cutSource (G : GaugeGroup N) [CompactSpace G.carrier]
       (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) (_ : B ⊆ Y₂)
       -- the families of walk terms of the sequence of the label
       {eW : ℕ} {hw : eW ≤ C.eM} (_ : eW ≤ 𝔟.eMc) {hG : G.LieInput} {κ β : ℝ} (_ : 0 ≤ κ)
-      {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+      {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
       (_ : E.ReadsCurrent) (_ : E.C₁₉ ≤ C₁₉) (_ : E.ccube ≤ cs) (_ : E.β = β) (_ : β ≤ 1)
       -- (a), (b), (c)
       {θ θ₁ : Site C.size → ℝ} {V : Config N C.size} {A J₂ : Form1 N C.size}
@@ -323,7 +333,11 @@ theorem exists_decaysFrom_cutSource (G : GaugeGroup N) [CompactSpace G.carrier]
         F.pairEntry (C.spacing 0 : ℂ) b.1 b.2 = Ad (k b.2)
           ((θ b.2 : ℂ) • current (C.spacing 0 : ℂ) 𝔟.hG (expMul (C.spacing 0 : ℂ) A V) b.1 b.2 +
             (1 - θ b.2 : ℂ) • J₂ b.1 b.2))
-      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, (F.gauge x)⁻¹ * k x ∈ G.carrier),
+      (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂, (F.gauge x)⁻¹ * k x ∈ G.carrier)
+      -- the Dirichlet domain of the families contains `N_𝒲`
+      (_ : ∀ x ∈ ℓ.cutSourceNbhd P 𝒳, (ℓ.toDomainSeq.reblock eW hw).toSeqDom.ef
+        (x.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) ∈ ΩD := by
+          exact fun _ _ ↦ Set.mem_univ _),
       (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P 𝒳)
         (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
         (C₃₉ * Real.exp (112 * κ) * (α₀ + r + γc))
@@ -332,15 +346,15 @@ theorem exists_decaysFrom_cutSource (G : GaugeGroup N) [CompactSpace G.carrier]
   obtain ⟨C₃₉, hC₃₉, a, ha, hdecay⟩ := exists_decaysFrom_cubeForce_pairSource G hL₃ hC₁₉ cs
   obtain ⟨a', ha', hchart⟩ := exists_hasGaugeCharts G hL₃ hK
   refine ⟨C₃₉, hC₃₉, min a a', lt_min ha ha', ?_⟩
-  intro C n ℓ P 𝒳 Y₂ B h𝒳 𝔟 hL hCL he hY hB eW hw hwc hG κ β hκ E hE hE₁₉ hEc hEβ hβ₁ θ θ₁ V A J₂ F₀
-    α₀ r γc hα hr hγ hra H s₁ F h k hk hkn hU hJ hgauge
+  intro C n ℓ P 𝒳 Y₂ B h𝒳 𝔟 hL hCL he hY hB eW hw hwc hG κ β hκ ΩD E hE hE₁₉ hEc hEβ hβ₁ θ θ₁ V A J₂
+    F₀ α₀ r γc hα hr hγ hra H s₁ F h k hk hkn hU hJ hgauge hD
   refine hdecay hCL he hY hB hwc hκ hE hE₁₉ hEc hEβ hβ₁ hα hr hγ (hra.trans (min_le_left _ _)) H h
     (H.isSurfaceMove.isSourceFrame he hY hr (hCL ▸ hchart) ha'.le (hra.trans (min_le_right _ _)) hU
       (fun x hx μ ↦ hJ (μ, x) (innerBondsIn_mono ((siteNbhd_mono subset_rfl
         (Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _))).trans
           (h𝒳.siteNbhd_subset_unionSites 𝔟 hL hY hx))
             (mk_mem_innerBondsIn_siteNbhd (mem_singleton_self x) μ))) hk fun x hx _ ↦ hkn x hx)
-    hU hgauge
+    hU hgauge hD
 
 /-- **The source of the third field at the pair `𝒫₂`** (Core `lem:cut-source-size`, in the setting
 of `lem:boundary-field-third`), with the source `𝔧` of `eq:cut-source` formed with the functions
@@ -367,7 +381,7 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
       (_ : 4 ≤ 𝔫.toBoundaryParams.M₁) (_ : ∀ X ∈ 𝒳, (X ∩ Y₂).Nonempty → X ⊆ Y₂) (_ : B' ⊆ Y₂)
       -- the families of walk terms of the sequence of the label
       {eW : ℕ} {hw : eW ≤ C.eM} (_ : eW ≤ eMc) {hG : G.LieInput} {κ β : ℝ} (_ : 0 ≤ κ)
-      {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ}
+      {ΩD} {E : ParameterFamilies (ℓ.toDomainSeq.reblock eW hw).toSeqDom hG C.eM n κ ΩD}
       (_ : E.ReadsCurrent) (_ : E.C₁₉ ≤ C₁₉) (_ : E.ccube ≤ cs) (_ : E.β = β) (_ : β ≤ 1)
       -- (a)
       {U₂ : GField G C.size} {α₀ : ℝ} (_ : 0 ≤ α₀)
@@ -415,7 +429,11 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
             (ℓ.chainCutoff P.toOperationParams 𝒳 𝔫.toBoundaryParams.eMc (11 / 2)) c₂ U₂.toConfig J₂
               b.1 b.2)
       (_ : ∀ x ∈ (C.pi n ℓ.ord_le).unionSites Y₂,
-        (F.gauge x)⁻¹ * ℓ.surfaceGauge P 𝒳 Y₂ v k x ∈ G.carrier),
+        (F.gauge x)⁻¹ * ℓ.surfaceGauge P 𝒳 Y₂ v k x ∈ G.carrier)
+      -- the Dirichlet domain of the families contains `N_𝒲`
+      (_ : ∀ x ∈ ℓ.cutSourceNbhd P.toOperationParams 𝒳, (ℓ.toDomainSeq.reblock eW hw).toSeqDom.ef
+        (x.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) ∈ ΩD := by
+          exact fun _ _ ↦ Set.mem_univ _),
       (ℓ.toDomainSeq.reblock eW hw).DecaysFrom (ℓ.cutSourceNbhd P.toOperationParams 𝒳)
         (F.config.cast (ℓ.toDomainSeq.reblock eW hw).size_eq_N0) E.β (E.θ / 2)
         (C₃₉ * Real.exp (112 * κ) *
@@ -428,9 +446,9 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
   obtain ⟨a', ha', hchart⟩ := exists_hasGaugeCharts G hL₃ (show (1 : ℝ) ≤ 16 by norm_num)
   obtain ⟨e₀, he₀⟩ := exists_le_eMc_abs_chainCutoff_sub_le
   refine ⟨C₃₉, hC₃₉, min a a', lt_min ha ha', Filter.eventually_atTop.2 ⟨e₀, ?_⟩⟩
-  intro eMc heMc C n ℓ P 𝒳 Y₂ B' h𝒳 hL 𝔫 hCL hMc hM₁ hY hB' eW hw hwc hG κ β hκ E hE hE₁₉ hEc hEβ
+  intro eMc heMc C n ℓ P 𝒳 Y₂ B' h𝒳 hL 𝔫 hCL hMc hM₁ hY hB' eW hw hwc hG κ β hκ ΩD E hE hE₁₉ hEc hEβ
     hβ₁ U₂ α₀ hα hU₂ hreg U v k A y θ' B K t τ₀ ς s₂ sh H b tΛ h₀ hbox hr hra F₀ γ₀ hγ hF₀ hs₀ c₂ J₂
-    hc₂ hJ₂ hk hkG hkn s F h hU hJ hgauge
+    hc₂ hJ₂ hk hkG hkn s F h hU hJ hgauge hD
   subst hMc
   have hβ₀ : 0 ≤ β := hEβ ▸ E.hβ
   have hθ := isChainCut_chainCutoff (ℓ := ℓ) (P := P.toOperationParams) (𝒳 := 𝒳)
@@ -454,7 +472,7 @@ theorem exists_decaysFrom_cubeForce_smoothPairSource (G : GaugeGroup N) [Compact
   have hpair := H.eqOnBondsIn_gauge_surfaceGauge (U₂ := U₂.toConfig) hc₂ hk
   exact hdecay hCL 𝔫.one_le_eMc hY hB' hwc hκ hE hE₁₉ hEc hEβ hβ₁ hα
     (mul_nonneg zero_le_two hr) hγ (hra.trans (min_le_left _ _)) hdata h
-      (hframe.congr_pair hY hU hJ) (fun b hb ↦ (hU b hb).trans (hpair b hb)) hgauge
+      (hframe.congr_pair hY hU hJ) (fun b hb ↦ (hU b hb).trans (hpair b hb)) hgauge hD
 
 end Label
 

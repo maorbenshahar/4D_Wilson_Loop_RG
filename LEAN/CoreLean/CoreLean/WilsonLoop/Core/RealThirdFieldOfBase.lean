@@ -84,7 +84,8 @@ theorem isRealThirdField_of_isRealFirstBase (hr : G.IsLogRadius r) (hG : G.LieIn
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth aₛ ĝ n → (∀ i ≤ n, P.δ' i = aₛ.opThreshold ĝ i) →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
       C₃₇ * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 → E.IsSupplied W γ →
       E.outer.IsPairFunction → E.AdmitsSmallArguments A₀ cE →
       E.AdmitsSmallLabelArguments A₀ cE →
@@ -170,9 +171,9 @@ theorem isRealThirdField_of_isRealFirstBase (hr : G.IsLogRadius r) (hG : G.LieIn
   obtain ⟨γB, hγB, Hconf⟩ := Hconf aₛ M
   obtain ⟨γT, hγT, Hthird⟩ := Hthird aₛ M
   refine ⟨min γB γT, lt_min hγB hγT, ?_⟩
-  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ hroom hE hEp hEA hEL
-    Y hY U₀ U hU R f 𝒵 ϑ₁ aᵥ εs t tΛ Zr Zr₂ haᵥ hZ Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF 𝔓 h𝔓 τ hs₁ hs₂
-    H₃ hH₃ ς β τ₀ m B 𝔄 A' g₂ hB hς hB₂ F₃ hF₃ hreg 𝔣₁ H₂ h𝔣₁ hH₂ hreal₂
+  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ 𝒟 E hκ hroom hE hEp hEA hEL
+    Y hY U₀ U hU R f 𝒵 ϑ₁ aᵥ εs t tΛ Zr Zr₂ haᵥ hZ Ps Rρ κ' q 𝔄₀ hq hρ₀ hρ₁ F hF 𝔓 h𝔓 τ hs₁ hs₂ H₃
+    hH₃ ς β τ₀ m B 𝔄 A' g₂ hB hς hB₂ F₃ hF₃ hreg 𝔣₁ H₂ h𝔣₁ hH₂ hreal₂
   obtain ⟨hgB, hgT⟩ := le_min_iff.1 hg
   obtain ⟨hςB, hςT⟩ := le_min_iff.1 hς
   rw [Label.AreSmallOld.bodyFirstConfig, h𝔓, ← hH₃, ← Label.AreSmallOld.firstConfig_chainAt _ _
@@ -232,7 +233,8 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth aₛ ĝ n → (∀ i ≤ n, P.δ' i = aₛ.opThreshold ĝ i) →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
       C₃₇ * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 → E.IsSupplied W γ →
       E.outer.IsPairFunction → E.AdmitsSmallArguments A₀ cE →
       E.AdmitsSmallLabelArguments A₀ cE →
@@ -354,7 +356,7 @@ theorem exists_hasWilsonBodyOuterBound_of_realBases (hr : G.IsLogRadius r) (hG :
   obtain ⟨γF, hγF, Hthird⟩ := Hthird aₛ M
   obtain ⟨γD, hγD, Hd⟩ := Hd aₛ M
   refine ⟨min (min (min γB γT) γF) γD, by positivity, ?_⟩
-  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ hroom hE hEp hEA hEL
+  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ 𝒟 E hκ hroom hE hEp hEA hEL
     Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ Ps Rρ κ' q 𝔄₀ hβd hq hρ₀ hρ₁ F hF
   obtain ⟨hg, hgD⟩ := le_min_iff.1 hg
   obtain ⟨hgB, hgF⟩ := le_min_iff.1 hg

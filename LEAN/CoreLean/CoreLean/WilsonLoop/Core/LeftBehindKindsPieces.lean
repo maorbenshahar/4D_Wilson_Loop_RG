@@ -81,7 +81,7 @@ section Defs
 variable (e : V → LeftBehindEntries N ℓ K) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ)
+  {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟)
   (p : V → ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q) (𝒴 : ℓ.ChainRegions)
   (U : Set V) (r : ℝ) (t : V → (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) → Site C.size →
     (Matrix (Fin N) (Fin N) ℂ)ˣ)
@@ -178,7 +178,7 @@ end Defs
 variable {e : V → LeftBehindEntries N ℓ K} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}
   {p : V → ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q} {𝒴 : ℓ.ChainRegions}
   {U : Set V} {r κ₁ : ℝ} {t : V → (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) → Site C.size →
     (Matrix (Fin N) (Fin N) ℂ)ˣ}

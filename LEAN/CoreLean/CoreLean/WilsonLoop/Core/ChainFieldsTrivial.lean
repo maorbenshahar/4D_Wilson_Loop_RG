@@ -196,7 +196,8 @@ variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {�
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝒴 : ℓ.ChainRegions} {t : ℓ.ChainParameters}
+  {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {𝒴 : ℓ.ChainRegions} {t : ℓ.ChainParameters}
 
 section Trivial
 
@@ -291,8 +292,9 @@ theorem secondFieldRows_one {eW : ℕ} (hw : eW ≤ 𝔫.toBoundaryParams.eMc) :
 
 /-- The field `𝐇₃` vanishes at the trivial pair (Core `eq:chain-fields`), on any domains. -/
 theorem regionFirstField_one : h𝒳.regionFirstField hL 𝔫 R s 𝒵 E (.ofPair 1 0) 𝒴 t = 0 := by
-  rw [regionFirstField, firstField, PairFrame.pairConfig_ofPair, firstFieldRows_one H ha hs,
-    DomainSeq.paramCubeField_zero]
+  delta regionFirstField firstField
+  rw [PairFrame.pairConfig_ofPair, firstFieldRows_one H ha hs]
+  exact DomainSeq.paramCubeField_zero ..
 
 /-- `c₃ = 1` at the trivial pair (Core `def:chain-pair`(iii)), on any domains. -/
 theorem regionFirstConfig_one : h𝒳.regionFirstConfig hL 𝔫 R s 𝒵 E (.ofPair 1 0)
@@ -306,9 +308,10 @@ theorem regionFirstConfig_one : h𝒳.regionFirstConfig hL 𝔫 R s 𝒵 E (.ofP
 /-- The field `𝐇₂` vanishes at the trivial pair (Core `eq:chain-fields`), on any domains. -/
 theorem regionSecondField_one : h𝒳.regionSecondField hL 𝔫 R s 𝒵 E (.ofPair 1 0)
     (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 0 := by
-  rw [regionSecondField, PairFrame.pairConfig_ofPair, pairArguments_one H ha hs, secondField]
-  dsimp only [ChainFrames.trivial]
-  rw [PairFrame.pairConfig_ofPair, secondFieldRows_one, DomainSeq.paramCubeField_zero]
+  delta regionSecondField secondField ChainFrames.trivial
+  rw [PairFrame.pairConfig_ofPair, pairArguments_one H ha hs]
+  rw [secondFieldRows_one]
+  exact DomainSeq.paramCubeField_zero ..
 
 /-- `c₂ = 1` at the trivial pair (Core `def:chain-pair`(iv)), on any domains. -/
 theorem regionSecondConfig_one : h𝒳.regionSecondConfig hL 𝔫 R s 𝒵 E (.ofPair 1 0)
@@ -392,7 +395,8 @@ theorem regionThirdField_one
     h𝒳.regionThirdField hL 𝔫 R s 𝒵 E (.ofPair 1 0)
       (fun _ ↦ .trivial C n P.toOperationParams G) 𝒴 t (.trivial N C.size) = 0 := by
   have h := (isRegionDefined_one (R := R) (𝒴 := 𝒴) H ha hs le_rfl ht hγ hE).third
-  rw [regionThirdField, thirdField, regionLabelData_one H ha hs]
+  delta regionThirdField thirdField
+  rw [regionLabelData_one H ha hs]
   dsimp only [ChainFrames.trivial] at h ⊢
   rw [PairFrame.pairConfig_ofPair, PairFrame.pairEntry_ofPair, smoothPairSource, pairSource_one,
     thirdFieldRows, Scales.complexAverages_one, RetainedGauge.principalConstraintField_self',
