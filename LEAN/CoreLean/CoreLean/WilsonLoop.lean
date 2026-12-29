@@ -2857,6 +2857,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigInputsMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsNumbers
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigInputsSource
+public import CoreLean.WilsonLoop.Core.ThirdConfigPairs
 public import CoreLean.WilsonLoop.Core.ThirdConfigRows
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurface
 public import CoreLean.WilsonLoop.Core.ThirdConfigSurfaceBounds

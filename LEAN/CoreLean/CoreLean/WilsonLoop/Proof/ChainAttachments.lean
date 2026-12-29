@@ -1303,6 +1303,9 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.HasThirdAtEvaluationPairs.third_link
   have _ := @Label.AreSmallOld.HasThirdAtPair.thirdPairInputs
   have _ := @ZeroCouplingSetting.exists_eventually_hasThirdConfigChainRuns
+  -- Core prop:third-configuration, memberships on the enlarged domain of the link.
+  have _ := @Label.AreSmallOld.thirdField_mem_lieC
+  have _ := @Label.AreSmallOld.IsSecondOutput.extend_gauge
   trivial
 
 end CoreLean.WilsonLoop
