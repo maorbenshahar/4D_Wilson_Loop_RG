@@ -533,6 +533,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
+public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 
 /-!
 # The modules cited in the proof of the RG induction of [WL]

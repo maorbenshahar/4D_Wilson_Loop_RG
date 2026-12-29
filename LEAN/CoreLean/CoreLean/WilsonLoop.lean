@@ -2367,6 +2367,8 @@ public import CoreLean.WilsonLoop.Core.StageDeviation
 public import CoreLean.WilsonLoop.Core.StageEarlierTests
 public import CoreLean.WilsonLoop.Core.StageFrameBase
 public import CoreLean.WilsonLoop.Core.StageFrameBaseStep
+public import CoreLean.WilsonLoop.Core.StageFrameCells
+public import CoreLean.WilsonLoop.Core.StageFrameCellsCutoff
 public import CoreLean.WilsonLoop.Core.StageFrameInductionChart
 public import CoreLean.WilsonLoop.Core.StageFrameInductionGeometry
 public import CoreLean.WilsonLoop.Core.StageFrameInductionLast

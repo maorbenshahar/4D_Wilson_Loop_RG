@@ -723,6 +723,14 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (ii). Start the field sum at the layer of the site.
   have _ := @AdmissibleConstants.eventually_stage_threshold_mono
   have _ := @Label.AreSmallOld.IsStageFrameRun.field_from_stage_exponents
+  -- Core lem:stage-frame (b)–(d), logarithmic correction on common rows.
+  have _ := @Label.AreSmallOld.StageCells.stageCutoffCells
+  have _ := @Label.AreSmallOld.stageTransition_of_layer
+  have _ := @Label.AreSmallOld.StageCutoffGauges.stageCutoffCells
+  have _ := @Label.AreSmallOld.StageCutoffCells.hasStageRestriction
+  have _ := @Label.AreSmallOld.StageCutoffCells.isLinkExponent
+  have _ := @Label.AreSmallOld.StageCutoffCells.dataNorm_le
+  have _ := @Label.AreSmallOld.stageTransition_le_stageFrameOmega
   trivial
 
 end CoreLean.WilsonLoop
