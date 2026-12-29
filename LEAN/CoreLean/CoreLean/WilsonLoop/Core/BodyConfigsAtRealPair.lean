@@ -90,7 +90,8 @@ theorem exists_isArgument_of_isBodyFirstMap [ConnectedSpace G.carrier]
       ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
         {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
         {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
-      ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+      ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains C}
+      {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
         C₃₇ * C.M * Real.exp (112 * κ - W.rates.δ₅ * C.M) ≤ 1 → E.IsSupplied W γ →
         E.outer.IsPairFunction → E.AdmitsSmallArguments A cE →
       ∀ {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
@@ -148,9 +149,9 @@ theorem exists_isArgument_of_isBodyFirstMap [ConnectedSpace G.carrier]
   have he : 0 < e := Real.exp_pos _
   refine ⟨min c₁ (min (cE / ((L : ℝ) ^ 3 * C₂₉)) (W.c₁₂ / (16 * 16 * e * (K𝔟 + 1)))),
     by positivity, C₃₇, hC₃₇, ?_⟩
-  intro K eMc ν hK hMc hν₀ hδ hBd C 𝔫 h𝔫 hδM n ℓ P 𝒳 h𝒳 hL X hX κ γ E hκ hroom hE hEp hEA R 𝒵 f Zr
-    Zr₂ c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t ε y₃ k₃ hC₂₄ hB₈ hε hZ hsm hmap ς₃ β tΛ τ₀ m F F₃ H₃ 𝔄 A' B g₂ hB
-    hςϑ hς hB₂ hF₃ hreg s₂ hs₂ H₂ hH₂ hreal H₁
+  intro K eMc ν hK hMc hν₀ hδ hBd C 𝔫 h𝔫 hδM n ℓ P 𝒳 h𝒳 hL X hX κ γ 𝒟 E hκ hroom hE hEp hEA R 𝒵 f Zr
+    Zr₂ c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t ε y₃ k₃ hC₂₄ hB₈ hε hZ hsm hmap ς₃ β tΛ τ₀ m F F₃ H₃ 𝔄 A' B g₂ hB hςϑ
+    hς hB₂ hF₃ hreg s₂ hs₂ H₂ hH₂ hreal H₁
   have hne := (h𝒳.areConfigDomains_bodyCubes hX).first.isConn.nonempty
   have hA₁ := hB.isFirstArgument
   have hle := hB.le
@@ -227,7 +228,8 @@ theorem exists_areBodyConfigsReal_of_isRealFirstBase [ConnectedSpace G.carrier]
     ∀ {n : ℕ} {ℓ : Label S.toCubeSystem n} {P : ROperationParams}
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳},
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ →
       C₃₇ * S.M * Real.exp (112 * κ - W.rates.δ₅ * S.M) ≤ 1 → E.IsSupplied W γ →
       E.outer.IsPairFunction → E.AdmitsSmallArguments A cE →
     ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)}
@@ -278,7 +280,7 @@ theorem exists_areBodyConfigsReal_of_isRealFirstBase [ConnectedSpace G.carrier]
     (c := c₁₄) (Kc := 1) (C₂₄ := C₂₄) (δ := 1) (Cd := 0) (by positivity) hc₁₄ le_rfl hC₂₄ one_pos
       le_rfl 0 0 0 0 0 0
   refine ⟨γ₁, hγ₁, ?_⟩
-  intro S ĝ hS hSM hg₁ hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ E hκ hroom hE hEp hEA R f 𝒵 ϑ₁ aᵥ εs t
+  intro S ĝ hS hSM hg₁ hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ 𝒟 E hκ hroom hE hEp hEA R f 𝒵 ϑ₁ aᵥ εs t
     tΛ Zr Zr₂ U₀ haᵥ hZ F F₃ ς H₃ β τ₀ m B 𝔄 A' g₂ hB hς hB₂ hF₃ hreg s₂ hs₂ H₂ hH₂ hreal₂
   have hCL : S.L = L := h𝔫.L_eq
   have hn := ℓ.ord_le

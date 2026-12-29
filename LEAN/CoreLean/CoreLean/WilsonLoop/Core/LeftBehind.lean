@@ -332,7 +332,8 @@ namespace AreSmallOld
 variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ) (φ : ℕ → Site C.size → ℝ)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) {κ : ℝ}
-  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) {A Q : Type*} (e : LeftBehindEntries N ℓ A)
+  {𝒟 : FieldDomains C}
+  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟) {A Q : Type*} (e : LeftBehindEntries N ℓ A)
   (p : ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q)
   (T T' : TermAction N C Q) (D : DensityCouplings N C) (ℓ' : Label C n)
   (𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj))

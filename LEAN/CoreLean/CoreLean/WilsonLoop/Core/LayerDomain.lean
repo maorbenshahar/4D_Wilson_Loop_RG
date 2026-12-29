@@ -21,7 +21,8 @@ with one layer.  Here the set and the number of layers are arbitrary: the first 
 * `mem_layerDomain`, `exists_dist_le_of_mem_layerDomain`: it contains the points within `k Ma₀` of
   `A`, and lies within `(k + 1) Ma₀` of `A`.
 * `isWide_layerDomain`: it is a wide Dirichlet domain if `Ω₁ ⊆ A` and `5L ≤ kM`.
-* `gridDirichlet_layerDomain`: it is a union of cells of the walk grid.
+* `gridDirichlet_layerDomain`: it is a union of cells of the walk grid, by
+  `gridDirichlet_biUnion_cell`, which has this for every union of such cells.
 
 ## References
 
@@ -79,13 +80,14 @@ theorem isWide_layerDomain (hA : S.Ω 1 ⊆ A) (hk : 5 * S.L ≤ k * S.L ^ S.mM)
   rw [sp_succ, collarSide, ← mul_assoc, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hk) (Lattices.sp_pos S.Lpos 0).le
 
-/-- **The domain is a Dirichlet domain of the walks** (Core `def:dirichlet-domain`(i)): a union of
-cells of the walk grid of scale zero. -/
-theorem gridDirichlet_layerDomain (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) :
-    WalkBridge.GridDirichlet S hM hR (S.layerDomain k A) := by
+/-- **A union of cells of the walk grid is a Dirichlet domain of the walks** (Core
+`def:dirichlet-domain`(i)). -/
+theorem gridDirichlet_biUnion_cell (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
+    {A : Set (Tor (ellT S.L S.mT))} (hA : A ⊆ Lat (ellT S.L S.mT) S.collarSide) :
+    WalkBridge.GridDirichlet S hM hR (⋃ c ∈ A, cell S.collarSide c) := by
   refine Or.inr fun y hy ↦ ?_
   obtain ⟨c, hc, hyc⟩ := mem_iUnion₂.1 hy
-  choose g hg using hc.1
+  choose g hg using hA hc
   have hcg : WalkBridge.qT (ellT S.L S.mT) (fun i ↦ (g i : ℝ) * S.collarSide) = c :=
     funext fun ν ↦ (hg ν).symm
   refine ⟨g, ?_⟩
@@ -95,6 +97,12 @@ theorem gridDirichlet_layerDomain (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.
       S.collarSide / 2 → z ∈ _
   rw [hcg]
   exact ⟨hyc, fun z hz ↦ mem_iUnion₂.2 ⟨c, hc, hz⟩⟩
+
+/-- **The domain is a Dirichlet domain of the walks** (Core `def:dirichlet-domain`(i)): a union of
+cells of the walk grid of scale zero. -/
+theorem gridDirichlet_layerDomain (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) :
+    WalkBridge.GridDirichlet S hM hR (S.layerDomain k A) :=
+  gridDirichlet_biUnion_cell hM hR fun _ hc ↦ hc.1
 
 end Lattices.SeqDom
 

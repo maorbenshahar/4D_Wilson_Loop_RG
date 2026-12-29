@@ -149,7 +149,7 @@ fields of the entries read the parameters through its fields. -/
 structure IsReadAlong (e : V → LeftBehindEntries N ℓ K) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
     (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-    (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ)
+    {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟)
     (p : V → ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q) (𝒴 : ℓ.ChainRegions)
     (U : Set V) (r : ℝ) : Prop where
   /-- The entries read the parameters through the fields of the chain. -/
@@ -161,7 +161,7 @@ variable [NormedAddCommGroup V] [NormedSpace ℂ V]
   {e : V → LeftBehindEntries N ℓ K} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}
   {p : V → ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q} {𝒴 : ℓ.ChainRegions}
   {U : Set V} {κ₁ F : ℝ} {t : V → (Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ) → Site C.size →
     (Matrix (Fin N) (Fin N) ℂ)ˣ}
@@ -467,7 +467,8 @@ variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   [CompactSpace G.carrier] [NeZero N] {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
   {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {φ : ℕ → Site C.size → ℝ} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {K : Type*} {e e' : LeftBehindEntries N ℓ K}
+  {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {K : Type*} {e e' : LeftBehindEntries N ℓ K}
   {p p' : ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q} {T T' : TermAction N C Q}
   {D : DensityCouplings N C} {ℓ' : Label C n}
   {𝔘 𝔓 : (j : ℕ) → (hj : j ≤ C.k) → PairSets N (C.pi j hj)} {a₀ : K}

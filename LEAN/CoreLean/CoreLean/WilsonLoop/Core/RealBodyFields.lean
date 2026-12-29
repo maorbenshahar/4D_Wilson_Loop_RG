@@ -75,7 +75,8 @@ section Defs
 variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (X : Finset (C.pi n ℓ.ord_le).Idx) (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-  {κ : ℝ} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) (𝔓 : PairFrame N C.size)
+  {κ : ℝ} {𝒟 : FieldDomains C}
+  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟) (𝔓 : PairFrame N C.size)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
   (t : ℓ.ChainParameters) (𝔣 : ChainFrames N C.size)
 
@@ -135,7 +136,8 @@ end Defs
 variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-  {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝔓 : PairFrame N C.size}
+  {κ : ℝ} {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {𝔓 : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {t : ℓ.ChainParameters} {𝔣 : ChainFrames N C.size} {F F₃ : GField G C.size}
 
@@ -290,7 +292,8 @@ theorem exists_areRealBodyFields {K : MinimiserConstants G r L} {hr : G.IsLogRad
     ∀ {n : ℕ} {ℓ : Label S.toCubeSystem n} {P : ROperationParams}
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ → E.IsSupplied W γ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ → E.IsSupplied W γ →
       E.AdmitsSmallArguments A cE →
     ∀ {Y : Finset (Site S.size)} (hY : ℓ.bodyDomain X 3 ⊆ Y) {U₀ : GField G S.size}
       {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
@@ -346,8 +349,8 @@ theorem exists_areRealBodyFields {K : MinimiserConstants G r L} {hr : G.IsLogRad
         ((tendsto_couplingThreshold aₛ.Cα₁ aₛ.q₁).eventually
           (ge_mem_nhds (lt_min hcE one_pos))))))).exists
   refine ⟨min γ₁ γ₂, lt_min hγ₁ hγ₂, ?_⟩
-  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ E hκ hE hEA Y hY U₀ U hU t ht htc hreg R 𝒵
-    ρ B₆ C₃' A'' hbox Ps Rρ κ' q 𝔄₀ hβd hq hρ₀ hρ₁ F hF
+  intro S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX κ γ 𝒟 E hκ hE hEA Y hY U₀ U hU t ht htc hreg R
+    𝒵 ρ B₆ C₃' A'' hbox Ps Rρ κ' q 𝔄₀ hβd hq hρ₀ hρ₁ F hF
   have hn := ℓ.ord_le
   obtain ⟨hg₁, hg₂⟩ := le_min_iff.1 hg
   have hCL : S.L = L := h𝔫.L_eq

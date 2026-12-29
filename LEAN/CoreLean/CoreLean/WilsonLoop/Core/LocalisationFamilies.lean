@@ -25,7 +25,9 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 ## Main statements
 
 * `exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent`: the numbers of the walks
-  and the families exist, for all wide Dirichlet domains with the same numbers.
+  and the families exist, for all wide Dirichlet domains with the same numbers, and
+  `exists_localisationWalkConstants_suppliesWideFamiliesWith_radii` also gives the same radii `a₃`,
+  `a₅` of the fixed-point maps on all of them.
 * `exists_localisationWalkConstants_suppliesFamilies` gives a cutoff for the walk exponent such that
   at every exponent `w` above it there are numbers of the field, and
   `exists_localisationWalkConstants_supplies` the same for a step. The expansions identify the
@@ -182,6 +184,17 @@ theorem SuppliesFamiliesWith.mono {W : LocalisationWalkConstants L}
   fun h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ ↦
     (hf h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁).imp fun E ↦ And.imp_right (hPQ E)
 
+/-- Families on all wide domains with a further property have every weaker one. -/
+theorem SuppliesWideFamiliesWith.mono {W : LocalisationWalkConstants L}
+    {P Q : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} {ΩD : Set (Tor (ellT T.L T.mT))},
+      ParameterFamilies T hG m n κ ΩD → Prop}
+    (hf : W.SuppliesWideFamiliesWith hG P)
+    (hPQ : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} {ΩD : Set (Tor (ellT T.L T.mT))}
+      (E : ParameterFamilies T hG m n κ ΩD), P E → Q E) :
+    W.SuppliesWideFamiliesWith hG Q :=
+  fun h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ _ hM hR hD hw ↦
+    (hf h₁ h₂ h₃ h₄ h₅ h₆ h₇ h₈ h₉ h₁₀ h₁₁ hM hR hD hw).imp fun E ↦ And.imp_right (hPQ E)
+
 /-- Families with a further property are families. -/
 theorem SuppliesFamiliesWith.suppliesFamilies {W : LocalisationWalkConstants L}
     {P : ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ}, ParameterFamilies T hG m n κ → Prop}
@@ -244,13 +257,16 @@ one above a cutoff which depends on `L` and `G` only, and the numbers depend on 
 before the sequence, its block size, and the parameter `κ`.  The terms of the families read the
 second entry of a quadruple only (Core `lem:second-entry`(i)), and those of `G̃` read a source in
 divergence form through its current only (Core `prop:parameter-field`(i)).  The families exist on
-every wide Dirichlet domain (Core `lem:nested-dirichlet`), and their numbers do not depend on it. -/
-theorem exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
+every wide Dirichlet domain (Core `lem:nested-dirichlet`), and their numbers do not depend on it.
+The radii `a₃`, `a₅` of the balls of their fixed-point maps (Core `prop:triple-fixed-points`) depend
+on `W` and `κ` only, so that they are the same for two domains. -/
+theorem exists_localisationWalkConstants_suppliesWideFamiliesWith_radii
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom)
     (hL : 28 ≤ R₀.L) :
     ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
-    ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧
-      W.SuppliesWideFamiliesWith hG fun E ↦ E.IsPairFunction ∧ E.ReadsCurrent := by
+    ∃ (W : LocalisationWalkConstants R₀.L) (r₃ r₅ : ℝ → ℝ), W.w = w ∧
+      W.SuppliesWideFamiliesWith hG fun {_ _ _ κ _} E ↦
+        (E.IsPairFunction ∧ E.ReadsCurrent) ∧ E.a₃ = r₃ κ ∧ E.a₅ = r₅ κ := by
   obtain ⟨P, -⟩ := retained_propagator_corollary_at_reference R₀ G G.isClosed_mats hG
     G.isConnected_carrier zero_lt_one
   have hRW : 2 ≤ 200 * R₀.L := by omega
@@ -265,7 +281,7 @@ theorem exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
     hL, P, w, m₁_le := by omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
     ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
     c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
-  refine ⟨W, rfl, ?_⟩
+  refine ⟨W, a₃, a₅, rfl, ?_⟩
   intro T n m κ γ hTL hTw hΩ hsep h10 hest hmn hκ hγ hγ' hsmall ΩD hM hR hD hwide
   have : Fact (T.IsWide ΩD) := ⟨hwide⟩
   replace hTw : T.mM = w := hTw
@@ -304,12 +320,26 @@ theorem exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
     hθ := by positivity
     hC, hr := hest.field }
   refine ⟨E, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun Φ hadm hU hskew hψ ↦ ?_⟩,
-    ⟨by omega, seProper_tKH hD hme heM G hG hRW hRXW γb _,
+    ⟨⟨by omega, seProper_tKH hD hme heM G hG hRW hRXW γb _,
       seProper_tKH0 hD hme heM G hG hRW hRXW γb _, seProper_tKGt hD hme heM G hG hRW hRXW γb _⟩,
-    ⟨by omega, fun i ↦ (hrad i).2, hfac⟩⟩
+    ⟨by omega, fun i ↦ (hrad i).2, hfac⟩⟩, rfl, rfl⟩
   have hg := And.intro hadm (And.intro hU (And.intro hskew hψ))
   obtain ⟨Inv, -, hi, hi'⟩ := hexp₀ _ hg
   exact ⟨hexpH _ hg, hidH _ hg, ⟨Inv, hi, hi'⟩, hexpT _ hg, hidT _ hg⟩
+
+/-- **The families and numbers of the operators with parameters on a sequence of domains and a wide
+Dirichlet domain** (Core `def:parameter-operators`, `prop:parameter-field`), whose terms read the
+second entry of a quadruple only, and those of `G̃` a source in divergence form through its current
+only. -/
+theorem exists_localisationWalkConstants_suppliesWideFamiliesWith_readsCurrent
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom)
+    (hL : 28 ≤ R₀.L) :
+    ∃ w₀ : ℕ, ∀ w, w₀ ≤ w →
+    ∃ W : LocalisationWalkConstants R₀.L, W.w = w ∧
+      W.SuppliesWideFamiliesWith hG fun E ↦ E.IsPairFunction ∧ E.ReadsCurrent :=
+  (exists_localisationWalkConstants_suppliesWideFamiliesWith_radii hG R₀ hL).imp
+    fun _ h w hw ↦ (h w hw).imp fun _ ⟨_, _, hW⟩ ↦
+      ⟨hW.1, LocalisationWalkConstants.SuppliesWideFamiliesWith.mono hW.2 fun _ ↦ And.left⟩
 
 /-- **The families and numbers of the operators with parameters on a sequence of domains** (Core
 `def:parameter-operators`, `prop:parameter-field`) on the torus, whose terms read the second entry

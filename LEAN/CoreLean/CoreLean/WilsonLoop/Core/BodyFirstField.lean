@@ -227,7 +227,8 @@ def _root_.CoreLean.WilsonLoop.Label.bodyFieldSites (ℓ : Label C n)
 
 variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
   {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G}
-  {X : Finset (C.pi n ℓ.ord_le).Idx} {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}
+  {X : Finset (C.pi n ℓ.ord_le).Idx} {κ : ℝ} {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}
 
 /-- **The field `𝐇₃` of the body is defined at a regular argument** (Core
 `prop:membership-operation`, `lem:argument-admissible`(ii)), in the frame `(𝐔, K, ψ, p'')` and for
@@ -285,7 +286,8 @@ def MinimiserConstants.IsBodyFirstBound (K : MinimiserConstants G r L) (hr : G.I
     ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
       {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L}
       {X : Finset (C.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
-    ∀ {κ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {Ps : PairSpaceParams N C G}
+    ∀ {κ : ℝ} {𝒟 : Label.FieldDomains C}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {Ps : PairSpaceParams N C G}
       {t α γ₀ : ℝ}, A.AdmitsArguments (h𝒳.chainNewSeq hL) E.new Ps.βd t α γ₀ → t ≤ c → α ≤ 1 →
       0 ≤ E.new.C₁₉ → 2 ≤ E.new.θ / 2 * C.M →
     ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
@@ -328,7 +330,7 @@ theorem MinimiserConstants.IsFreeDataConstants.exists_isBodyFirstDefined
     ∃ c > (0 : ℝ), ∃ C₃ ≥ (1 : ℝ), K.IsBodyFirstBound hr hG eMc c₉ B₈ A c C₃ := by
   obtain ⟨c, hc₀, C₃, hC₃, H⟩ := hc.exists_firstField_boundary
   refine ⟨c, hc₀, C₃, hC₃, ?_⟩
-  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL X hX κ E Ps t α γ₀ hE htc hα1 hC₁₉ hθ ε hε h16 h5 Rρ hρ₀ hρ₁ hρε
+  intro C 𝔫 h𝔫 hM₂ n ℓ P 𝒳 h𝒳 hL X hX κ 𝒟 E Ps t α γ₀ hE htc hα1 hC₁₉ hθ ε hε h16 h5 Rρ hρ₀ hρ₁ hρε
     Y hY q U 𝔄₀ κ₀ hq U₀ hU hreg R ρ B₆ A'' z hbox p hp hpR a ha hc₁₂
   obtain ⟨A', F, hrep⟩ := hq.1
   obtain rfl := h𝔫.L_eq
@@ -419,12 +421,13 @@ arguments with `t, α, γ₀ ≤ c`, over the new sequence for the first field a
 the cut sequence for the second.  There are families with this property, by
 `ArgumentNumbers.exists_chainFamilies_admitsArguments`.  The families use Hölder exponent
 `1/2`, so the construction must choose the Core's `β_d ∈ (0, 1)` in `[1/2, 1)`. -/
-def AdmitsSmallArguments (E : ChainFamilies h𝒳 hL 𝔟 κ) (K : ArgumentNumbers) (c : ℝ) : Prop :=
+def AdmitsSmallArguments {𝒟 : FieldDomains C}
+    (E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟) (K : ArgumentNumbers) (c : ℝ) : Prop :=
   ∀ {βd t α γ₀ : ℝ}, 1 / 2 ≤ βd → βd < 1 → 0 ≤ t → t ≤ c → α ≤ c → 0 ≤ γ₀ → γ₀ ≤ c →
     K.AdmitsArguments (h𝒳.chainNewSeq hL) E.new βd t α γ₀ ∧
       K.AdmitsArguments outerSeq[h𝒳, hL, 𝔟] E.outer βd t α γ₀
 
-variable {E : ChainFamilies h𝒳 hL 𝔟 κ} {K : ArgumentNumbers} {c c' : ℝ}
+variable {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔟 κ 𝒟} {K : ArgumentNumbers} {c c' : ℝ}
 
 /-- Families which admit the arguments up to `c` admit those up to a smaller number. -/
 theorem AdmitsSmallArguments.mono (h : E.AdmitsSmallArguments K c) (hc : c' ≤ c) :

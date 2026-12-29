@@ -49,7 +49,8 @@ namespace CoreLean.WilsonLoop.ParameterFamilies
 open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFamilies PartitionUnity
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
-  {E : ParameterFamilies T hG m n κ} {Yc Yc' : Set (Tor (ellT T.L T.mT))}
+  {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {Yc Yc' : Set (Tor (ellT T.L T.mT))}
   {σ σ' : Finset (Tor (ellT T.L T.mT))} {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {𝔧 : Form1 N (SequenceAverages.N0 T)} {𝔟 : LBond T → Matrix (Fin N) (Fin N) ℂ}
 

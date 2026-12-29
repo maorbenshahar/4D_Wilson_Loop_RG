@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCutSource
+public import CoreLean.WilsonLoop.Core.ChainFieldRowsSupport
 public import CoreLean.WilsonLoop.Core.ChainFirstFields
 public import CoreLean.WilsonLoop.Core.PieceSumCentres
 public import CoreLean.WilsonLoop.Core.SupportFormOnTorus
@@ -75,16 +76,6 @@ variable {P : ROperationParams} {𝔫 : StageNumbers C G} {hL : 28 ≤ C.L} {ρ 
   {V W₀ : Data G C.toScales} {VΛ Vn : GField G (C.cellNum n)} {U : GField G C.size}
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {z : Finset (C.pi n ℓ.ord_le).Idx → BoxPairCentre C n G}
-
-omit [CompactSpace G.carrier] [NeZero N] in
-/-- A bond of `T^{(n)}` with an end in a box is a bond in `𝒵`. -/
-theorem bondsMeeting_treatedBoxRegion_subset_bondsWithin
-    (hρ : ρ.TreatsSmallOld P.toOperationParams) :
-    C.bondsMeeting n ℓ.ord_le (ℓ.treatedBoxRegion P.toOperationParams ρ.treated) ⊆
-      C.bondsWithin n ℓ.ord_le (ℓ.treatedRegion ρ.treated) := fun _ hb ↦ by
-  obtain ⟨X, hX, hbX⟩ := exists_mem_treatedBoxBonds hb
-  exact Scales.bondsWithin_mono (unionSites_subset_treatedRegion hX)
-    ((hρ X hX).treatedBoxBonds_subset_bondsWithin hbX)
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The data `𝖵^Λ` and `𝖵^n` agree on the bonds of the lower layer which the factors of their
@@ -279,8 +270,8 @@ theorem firstField_one_eq_complexAxialForm
       (newData_eq_chainBoxData_of_notMem (hj := hjk) H.newField_eq fun hbΛ ↦ hcW ?_).symm
     obtain ⟨rfl, hbox⟩ := mem_chainBoxBonds.1 hbΛ
     have hbW := Scales.mem_bondsWithin.1 (Scales.bondsWithin_mono
-      (subset_union_right (s₁ := ℓ.support)) (bondsMeeting_treatedBoxRegion_subset_bondsWithin
-        hρ hbox))
+      (subset_union_right (s₁ := ℓ.support))
+        (hρ.bondsMeeting_treatedBoxRegion_subset_bondsWithin ℓ.ord_le le_rfl hbox))
     refine (mem_retainedLayerBonds_ef_image_preimage_iff
       (S := (hρ.chainNewSeq hL).toSeqDom)).1 ?_
     rw [(hρ.chainNewSeq hL).ef_preimage_toTorus]
@@ -343,7 +334,7 @@ theorem exists_regionFirstConfig_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
     exact h₂ hCL h𝔫 H hK (hε₁.trans (min_le_right _ _)) hU n ℓ.ord_le b
       (hρ.mem_layerBonds_chainNewSeq hL hX ((hρ X hX).treatedBoxBonds_subset_bondsWithin hbX))
       (Scales.bondsWithin_mono (subset_union_right (s₁ := ℓ.supportPlus))
-        (bondsMeeting_treatedBoxRegion_subset_bondsWithin hρ hb))
+        (hρ.bondsMeeting_treatedBoxRegion_subset_bondsWithin ℓ.ord_le le_rfl hb))
   have hpair : F.pairConfig = U.toConfig :=
     (PairFrame.pairConfig_of_gauge_eq_one HT.gauge_eq).trans hF
   have hform : hρ.regionFirstField hL 𝔫 R s 𝒵 E F 𝒴 t =

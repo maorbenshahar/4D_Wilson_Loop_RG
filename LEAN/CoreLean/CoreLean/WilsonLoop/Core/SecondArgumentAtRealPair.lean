@@ -192,7 +192,8 @@ theorem MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase [Connecte
         (h𝒳.newSeqOn 𝔫.toBoundaryParams hL (ℓ.bodyDomain X 2)) (ℓ.bodyDomain X 2)
           𝔫.toBoundaryParams.hG t' →
       -- the families and the field
-      ∀ {κ βd : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, E.outer.IsPairFunction →
+      ∀ {κ βd : ℝ} {𝒟 : Label.FieldDomains C}
+      {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, E.outer.IsPairFunction →
         A.AdmitsArguments outerSeq[h𝒳, hL, 𝔫.toBoundaryParams] E.outer βd t' 0
           ((C.L : ℝ) ^ 3 * t') →
         E.outer.C₁₉ = C₁₉ → E.outer.θ = θ → 2 ≤ θ / 2 * C.M →
@@ -234,8 +235,8 @@ theorem MinimiserConstants.exists_isSecondArgument_of_isRealSecondBase [Connecte
   obtain ⟨C₃₇, hC₃₇, H⟩ := H C₁₉ θ hC₁₉
   refine ⟨C₃₇, hC₃₇, ?_⟩
   intro K eMc ν hK hMc hν₀ hδ hBd C 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 hL X hX R 𝒵 f Zr Zr₂ c₉ B₈ C₂₄ ρ B₆ ϑ₁ C₃ t ε ς₃
-    β tΛ τ₀ m Cfl Cl e V H₃ 𝔄 A' y₃ B k₃ h₀ hC₂₄ hB₈ hε hZ hsm hB hF hk hς F₃ t' hF₃ hreg κ βd E hE
-    hEA hE₁₉ hEθ hθM s₂ hs₂ hc₁₂ H₂ hH₂
+    β tΛ τ₀ m Cfl Cl e V H₃ 𝔄 A' y₃ B k₃ h₀ hC₂₄ hB₈ hε hZ hsm hB hF hk hς F₃ t' hF₃ hreg κ βd 𝒟 E
+    hE hEA hE₁₉ hEθ hθM s₂ hs₂ hc₁₂ H₂ hH₂
   simp only [le_min_iff] at hς
   obtain ⟨⟨hς₁, hς₂⟩, hς₃, hς₄⟩ := hς
   rw [le_div_iff₀ (by positivity)] at hς₃

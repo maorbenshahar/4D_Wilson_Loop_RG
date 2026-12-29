@@ -64,7 +64,7 @@ namespace Label.AreSmallOld
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
   {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
   {hL : 28 ≤ C.L} {𝔫 : StageNumbers C G} {X : Finset (C.pi n ℓ.ord_le).Idx} {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {V : GField G C.size}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {V : GField G C.size}
 
 /-- **The third field of the body is defined at a regular gauge field with its current** (Core,
 `lem:glued-admissible`(iii), at a real pair), in the gauge of any transformation `k` with values in

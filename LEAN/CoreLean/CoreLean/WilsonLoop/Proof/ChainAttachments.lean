@@ -1372,6 +1372,26 @@ theorem chainAttachments : True := by
   -- Core prop:first-configuration at both bases of prop:membership-moves.
   have _ := @StageNumbers.HasFirstBoxesAtPairs.isFirstBoxes
   have _ := @MinimiserConstants.BoxConstants.HasThirdConfigChainRuns.exists_pair_terms_with_boxes
+  -- Core def:chain-fields, lem:nested-dirichlet: the Dirichlet domains of the three fields lie in
+  -- the supports, and the families of the chain on them exist.
+  have _ := @Label.labelFieldDomain_subset_support
+  have _ := @Label.AreSmallOld.firstFieldDomain_subset
+  have _ := @Label.AreSmallOld.secondFieldDomain_subset_inter
+  have _ := @Label.exists_chainFamilies_fieldDomains
+  -- Core, after def:chain-fields: the constraint fields of the three fields vanish off the bonds of
+  -- their Dirichlet domains.
+  have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.thirdFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.cutRows_support_thirdFieldRows_eq_zero
+  have _ := @Label.AreSmallOld.pairLabelData_eq_oldField
+  -- Core lem:nested-dirichlet(iii), (iv), for triples read on sets larger than the domains.
+  have _ := @RetainedVariational.IsDirichletTriple.tripleSolCan_eq
+  -- Core lem:nested-dirichlet after def:chain-fields: at the parameters one the three fields on
+  -- their Dirichlet domains are those on the torus.
+  have _ := @Label.AreSmallOld.firstField_one_eq_univ
+  have _ := @Label.AreSmallOld.secondField_one_eq_univ
+  have _ := @Label.AreSmallOld.thirdField_one_eq_univ
   trivial
 
 end CoreLean.WilsonLoop

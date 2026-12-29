@@ -97,7 +97,8 @@ theorem AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le {L : �
       {X : Finset (S.pi n ℓ.ord_le).Idx}, X ∈ 𝒳 →
       ∀ {R : Finset (S.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s κ γ α : ℝ}
         {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-        {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {𝔓 : PairFrame N S.size}
+        {𝒟 : Label.FieldDomains S.toCubeSystem}
+        {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {𝔓 : PairFrame N S.size}
         {f : Finset (S.pi n ℓ.ord_le).Idx → ComponentFields S.toCubeSystem n P.toOperationParams G}
         {τ : ℓ.ChainParameters} {𝔣 : Label.ChainFrames N S.size} {F F₃ F₂ : GField G S.size},
       E.IsSupplied W γ → h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 F →
@@ -107,7 +108,7 @@ theorem AdmissibleConstants.eventually_spacing_mul_norm_bodyThirdField_le {L : �
       ∀ b ∈ bondsIn (ℓ.bodyDomain X 0 \ ℓ.componentNbhd X 1),
         S.spacing n * ‖h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 b.1 b.2‖ ≤ c := by
   filter_upwards [a.eventually_mul_exp_neg_mul_R_le (B := W.chainFieldConst)
-    (half_pos W.rates.δ₅_pos) hc] with γ₀ h S ĝ hS hSL hg hL 𝔫 n ℓ P 𝒳 h𝒳 X hX R s κ γ α 𝒵 E 𝔓 f τ
+    (half_pos W.rates.δ₅_pos) hc] with γ₀ h S ĝ hS hSL hg hL 𝔫 n ℓ P 𝒳 h𝒳 X hX R s κ γ α 𝒵 𝒟 E 𝔓 f τ
       𝔣 F F₃ F₂ hE hF hC b hb
   exact ((hF.areBodyFormsSmall hX hSL hE hC).form₁ b hb).trans (h hS hg n ℓ.ord_le)
 
@@ -171,7 +172,8 @@ theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r)
       {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
       {f : Finset (S.pi n ℓ.ord_le).Idx →
         ComponentFields S.toCubeSystem n P.toOperationParams G}
-      {κ γ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, E.IsSupplied W γ →
+      {κ γ : ℝ} {𝒟 : FieldDomains S.toCubeSystem}
+      {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, E.IsSupplied W γ →
     ∀ {𝔓 : PairFrame N S.size} {τ : ℓ.ChainParameters} {𝔣 : ChainFrames N S.size}
       {F : GField G S.size}, h𝒳.AreRealBodyFields hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 F →
     ∀ {H₁ H₂ H₃ : Form1 N S.size}, H₁ = h𝒳.bodyThirdField hL 𝔫 R s X 𝒵 E 𝔓 f τ 𝔣 →
@@ -205,7 +207,7 @@ theorem exists_hasWilsonBodyOuterBound_of_hasWilsonTailAt (hr : G.IsLogRadius r)
           (a.eventually_mul_exp_neg_mul_R_le (B := Ko * aStar) hδ₂
             (half_pos ha))))).exists
   refine ⟨γ₀, hγ₀, ?_⟩
-  intro S ĝ hS hg hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R s 𝒵 f κ γ E hE 𝔓 τ 𝔣 F hF H₁ H₂ H₃ e₁ e₂ e₃
+  intro S ĝ hS hg hL 𝔫 h𝔫 n ℓ P 𝒳 h𝒳 X hX hPa R s 𝒵 f κ γ 𝒟 E hE 𝔓 τ 𝔣 F hF H₁ H₂ H₃ e₁ e₂ e₃
     d b t hd hW hlinks g β φ hsep hφ hβ Y hY hYX w hw
   subst hPa e₁ e₂ e₃
   have hn := ℓ.ord_le
@@ -281,7 +283,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isWilsonTailBound (hr : G.IsLogRadius 
       {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {εs t tΛ : ℝ}
       {Zr Zr₂ : MinimiserCentre G S.toScales},
       h𝒳.IsWilsonTailCentreAt hL 𝔫 R hX 𝒵 f K Kd ν c₉ B₈ ϑ₁ aᵥ √(ĝ n) εs t tΛ Zr Zr₂ U₀ →
-    ∀ {κ γ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, E.IsSupplied W γ →
+    ∀ {κ γ : ℝ} {𝒟 : FieldDomains S.toCubeSystem}
+    {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, E.IsSupplied W γ →
     ∃ (y₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Form1 N S.size)
       (k₃ : FlowBase N S.toScales → Form1 N S.size → Form1 N S.size → Site S.size →
         (Matrix (Fin N) (Fin N) ℂ)ˣ),
@@ -313,7 +316,7 @@ theorem exists_hasWilsonBodyOuterBound_of_isWilsonTailBound (hr : G.IsLogRadius 
   obtain ⟨γ₀, hγ₀, H⟩ := H ha hale a
   refine ⟨γ₀, hγ₀, ?_⟩
   intro Kd ν c₉ B₈ C₂₄ C₃ K₁ ϑ₁ aᵥ c M γ₁ haᵥ hbd S ĝ hS hSM hg hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep
-    hδ' Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ hZ κ γ E hE
+    hδ' Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ hZ κ γ 𝒟 E hE
   obtain ⟨hg₀, hg₁⟩ := le_min_iff.1 hg
   obtain ⟨y₃, k₃, hmap, hbd⟩ := hbd hS hSM hg₁ h𝔫 h𝔱 (hX := hX) hPa hdep hδ' hY hU hZ
   refine ⟨y₃, k₃, hmap, ?_⟩

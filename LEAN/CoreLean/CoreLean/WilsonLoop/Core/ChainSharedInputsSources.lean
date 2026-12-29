@@ -35,7 +35,8 @@ open Lattices SeqDom SequenceAverages SequenceIndex WalkBridge WalkLocal WalkFam
   RetainedSmallField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ}
-  {E : ParameterFamilies T hG m n κ} {σ σ' : Finset (Tor (ellT T.L T.mT))}
+  {ΩD : Set (Tor (ellT T.L T.mT))}
+  {E : ParameterFamilies T hG m n κ ΩD} {σ σ' : Finset (Tor (ellT T.L T.mT))}
   {s s' : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {𝔧 : Form1 N (SequenceAverages.N0 T)} {𝔟 : LBond T → Matrix (Fin N) (Fin N) ℂ}
 
@@ -45,7 +46,8 @@ local notation "C₀" => region T m n ∅ σ'
 local notation "splitWalks" => SplitBy (hD := E.hD) (RW := E.RW) Y Y₀
 
 /-- Pointwise support at the first cube, as in the walk construction of `G̃`. -/
-def FirstCubeSupport (E : ParameterFamilies T hG m n κ) : Prop :=
+def FirstCubeSupport {ΩD : Set (Tor (ellT T.L T.mT))}
+    (E : ParameterFamilies T hG m n κ ΩD) : Prop :=
   ∀ i Φ f μ x, x ∉ enl (E.ωT i).first.1 0 → E.KT i Φ f μ x = 0
 
 private theorem ReadsCurrent.force_p (hE : E.ReadsCurrent) (h : E.IsDefinedAt ∅ σ s Φ)
@@ -162,7 +164,8 @@ local notation "op₀" => ParameterFamilies.operators E ∅ σ' s Φ
 /-- The fixed-point and row-operator estimates used in the construction of
 Core `prop:parameter-field`. These are the inputs of `solCan_mono` before
 specialising the force to the current of the quadruple. -/
-structure SourceEstimates (E : ParameterFamilies T hG m n κ) where
+structure SourceEstimates {ΩD : Set (Tor (ellT T.L T.mT))}
+    (E : ParameterFamilies T hG m n κ ΩD) where
   /-- The norm and radius constants at the fixed point. -/
   B : ℝ
   /-- Bound on the quadratic term. -/

@@ -270,7 +270,8 @@ section Body
 
 variable {𝔫 : StageNumbers C G} {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {X : Finset (C.pi n ℓ.ord_le).Idx} {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG}
-  {κ : ℝ} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {F F' : PairFrame N C.size}
+  {κ : ℝ} {𝒟 : FieldDomains C}
+  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {F F' : PairFrame N C.size}
   {f f' : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {t : ℓ.ChainParameters} {𝔣 𝔣' : ChainFrames N C.size}
 

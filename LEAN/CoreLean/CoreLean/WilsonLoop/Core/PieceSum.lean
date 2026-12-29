@@ -222,7 +222,7 @@ variable (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (�
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) (𝔷 : ℓ.ChainRegions → ℓ.ChainCentre G)
   {κ : ℝ}
-  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ) (F : PairFrame N C.size)
+  {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟) (F : PairFrame N C.size)
   (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
   (𝔣 : ℓ.ChainRegions → ℓ.ChainParameters → ChainFrames N C.size)
   (𝒴 𝒴' : ℓ.ChainRegions) (t : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ)
@@ -325,7 +325,7 @@ variable {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳} {hL : 28 ≤ C.L} {�
   {R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)} {s : ℝ}
   {𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG} {𝔷 : ℓ.ChainRegions → ℓ.ChainCentre G}
   {κ : ℝ}
-  {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ} {F : PairFrame N C.size}
+  {𝒟 : FieldDomains C} {E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟} {F : PairFrame N C.size}
   {f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G}
   {𝔣 : ℓ.ChainRegions → ℓ.ChainParameters → ChainFrames N C.size}
   {𝒴 𝒴' : ℓ.ChainRegions} {t : Fin 3 → (C.pi n ℓ.ord_le).Idx → ℂ}

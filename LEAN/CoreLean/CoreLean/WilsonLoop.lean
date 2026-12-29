@@ -474,6 +474,7 @@ public import CoreLean.WilsonLoop.Core.CellGaugeBall
 public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellGaugeDifference
 public import CoreLean.WilsonLoop.Core.CellGaugeSecond
+public import CoreLean.WilsonLoop.Core.CellInteriorDomain
 public import CoreLean.WilsonLoop.Core.CellKernelForm
 public import CoreLean.WilsonLoop.Core.CellKernelMoments
 public import CoreLean.WilsonLoop.Core.CellMoments
@@ -578,7 +579,10 @@ public import CoreLean.WilsonLoop.Core.ChainFarSupportedFirst
 public import CoreLean.WilsonLoop.Core.ChainFarSupportedNext
 public import CoreLean.WilsonLoop.Core.ChainFarSupportedUniform
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
+public import CoreLean.WilsonLoop.Core.ChainFieldDomains
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
+public import CoreLean.WilsonLoop.Core.ChainFieldRowsSupport
+public import CoreLean.WilsonLoop.Core.ChainFieldsNested
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstAdmissible
@@ -2235,6 +2239,7 @@ public import CoreLean.WilsonLoop.Core.NestedDirichletLifts
 public import CoreLean.WilsonLoop.Core.NestedDirichletLinearising
 public import CoreLean.WilsonLoop.Core.NestedDirichletOperators
 public import CoreLean.WilsonLoop.Core.NestedDirichletSolutions
+public import CoreLean.WilsonLoop.Core.NestedDirichletTriples
 public import CoreLean.WilsonLoop.Core.NestedLabels
 public import CoreLean.WilsonLoop.Core.NestedMinimisers
 public import CoreLean.WilsonLoop.Core.NestedScalarProjection
@@ -2460,6 +2465,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilies
 public import CoreLean.WilsonLoop.Core.ParameterFamilyAtOne
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFrames
+public import CoreLean.WilsonLoop.Core.ParameterFamilyNested
 public import CoreLean.WilsonLoop.Core.ParameterFamilySecondEntry
 public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 public import CoreLean.WilsonLoop.Core.ParameterFamilySourceEntry

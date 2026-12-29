@@ -74,7 +74,7 @@ variable {P : ROperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)}
 variable (d : FieldChoices N ℓ) (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
   (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
   (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG)
-  (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ)
+  {𝒟 : FieldDomains C} (E : ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟)
   (p : ℓ.LeftBehindPoint P.toOperationParams 𝔫.cubeTest.hG Q) (𝒴 : ℓ.ChainRegions)
   (t : ℓ.ChainParameters)
 

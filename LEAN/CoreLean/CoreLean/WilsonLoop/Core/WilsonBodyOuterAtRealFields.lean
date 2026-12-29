@@ -132,7 +132,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
       {𝒳 : Finset (Finset (S.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳}
       {X : Finset (S.pi n ℓ.ord_le).Idx} {hX : X ∈ 𝒳}, P.aStar = aStar →
       P.depth = S.depth aₛ ĝ n → (∀ i ≤ n, P.δ' i = aₛ.opThreshold ĝ i) →
-    ∀ {κ γ : ℝ} {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ}, κ ≤ κ₀ → E.IsSupplied W γ →
+    ∀ {κ γ : ℝ} {𝒟 : Label.FieldDomains S.toCubeSystem}
+    {E : Label.ChainFamilies h𝒳 hL 𝔫.toBoundaryParams κ 𝒟}, κ ≤ κ₀ → E.IsSupplied W γ →
       E.AdmitsSmallArguments A₀ cE →
     ∀ {Y : Finset (Site S.size)} (hY : ℓ.bodyDomain X 3 ⊆ Y) {U₀ : GField G S.size}
       {U : SupportField G Y}, SupportField.restrict Y U₀ = U →
@@ -192,8 +193,8 @@ theorem exists_hasWilsonBodyOuterBound_of_isRealThirdField (hr : G.IsLogRadius r
   obtain ⟨γ₂, hγ₂, H⟩ := H ha hale aₛ
   obtain ⟨γ₃, hγ₃, Hf⟩ := Hf aₛ M
   refine ⟨min γ₂ γ₃, lt_min hγ₂ hγ₃, ?_⟩
-  intro C₃ K₁ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ E hκ
-    hE hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
+  intro C₃ K₁ ϑ₁ aᵥ c γ₁ haᵥ hbd S ĝ hS hSM hg hδM hL 𝔫 h𝔫 h𝔱 n ℓ P 𝒳 h𝒳 X hX hPa hdep hδ' κ γ 𝒟 E
+    hκ hE hEA Y hY U₀ U hU R f 𝒵 εs t tΛ Zr Zr₂ htc hZ
   obtain ⟨hg₀, hg₁⟩ := le_min_iff.1 hg
   obtain ⟨hg₂, hg₃⟩ := le_min_iff.1 hg₀
   have hY₂ : ℓ.bodyDomain X 2 ⊆ ℓ.bodyDomain X 3 := Label.bodyDomain_mono (by norm_num)

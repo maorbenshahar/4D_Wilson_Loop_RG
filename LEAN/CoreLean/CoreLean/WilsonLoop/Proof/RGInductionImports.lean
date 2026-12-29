@@ -56,6 +56,9 @@ public import CoreLean.WilsonLoop.Core.BoxPlaquettes
 public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
+public import CoreLean.WilsonLoop.Core.ChainFieldDomains
+public import CoreLean.WilsonLoop.Core.ChainFieldRowsSupport
+public import CoreLean.WilsonLoop.Core.ChainFieldsNested
 public import CoreLean.WilsonLoop.Core.ChainSourceFar
 public import CoreLean.WilsonLoop.Core.ChainSourceSupport
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
@@ -268,6 +271,7 @@ public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFrame
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsGauge
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsProduct
+public import CoreLean.WilsonLoop.Core.NestedDirichletTriples
 public import CoreLean.WilsonLoop.Core.PlainChainFrame
 public import CoreLean.WilsonLoop.Core.LinkChainExists
 public import CoreLean.WilsonLoop.Core.ThirdLinkData
