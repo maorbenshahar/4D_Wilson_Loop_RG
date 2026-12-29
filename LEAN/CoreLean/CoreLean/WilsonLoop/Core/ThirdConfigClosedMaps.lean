@@ -61,8 +61,8 @@ def InThirdSurfaceCharts (F : ThirdSurfaceFields N C) (d₂ : Form1 N C.size)
     ‖scaleForm (fun z ↦ (1 - F.θ z : ℂ)) F.a μ x‖ < r ∧
   C.spacing 0 * ‖F.field μ x‖ + C.spacing 0 * ‖(-F.secondField d₂) μ x‖ < r
 
--- At the zero fields all four charts are available for either radius.
-example {r : ℝ} (hr : 0 < r) :
+/-- At the zero fields all four charts are available, for every radius. -/
+theorem inThirdSurfaceCharts_zero {r : ℝ} (hr : 0 < r) :
     InThirdSurfaceCharts (N := N) (C := C) ⟨0, 0, 1, 0, 0, 0, 1, 1, 1⟩ 0 r μ x := by
   simp [InThirdSurfaceCharts, ThirdSurfaceFields.field, ThirdSurfaceFields.secondField,
     AdF1_zero, movedForm_apply, psi, hr]

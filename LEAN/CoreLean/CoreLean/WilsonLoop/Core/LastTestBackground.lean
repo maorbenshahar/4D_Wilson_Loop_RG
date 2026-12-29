@@ -116,8 +116,9 @@ theorem HasLayerCurrent.gauge {b : LayerBounds} (hv : HasLayerCurrent P Ω j X b
 
 namespace LastTestMove
 
--- The hypotheses admit the trivial comparison on every such region, even across layers.
-example (hj : j ≤ C.k) (hx : X ⊆ 𝔖.Y)
+/-- **The trivial comparison satisfies the hypotheses of the last test** on every such region, also
+across the layers. -/
+theorem of_one (hj : j ≤ C.k) (hx : X ⊆ 𝔖.Y)
     (hl : ∀ i ≤ j, ∀ x ∈ layerOf Ω j X i, i ≤ 𝔖.D.toDomSeq.sc x)
     (hc : 0 ≤ θc) (hcb : θc ≤ θb) (hb : θb ≤ 1)
     (hr : ∀ i ≤ j, 2 ^ 13 * (C.M : ℝ) * P.Br * ρ.ρ₀ i ≤ 1) :

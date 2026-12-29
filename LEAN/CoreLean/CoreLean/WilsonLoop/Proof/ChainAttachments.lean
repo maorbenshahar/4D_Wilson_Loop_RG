@@ -2,6 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
+public import CoreLean.WilsonLoop.Core.LinkProducts
+public import CoreLean.WilsonLoop.Core.LinkProductsFar
+public import CoreLean.WilsonLoop.Core.LinkProductsChain
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
@@ -1167,6 +1170,29 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.exists_third_boundary_sizes
   have _ := @Label.AreSmallOld.IsSecondOutput.thirdExponent_stage.{0}
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_pair.{0}
+  -- Core lem:chain-link, lem:product. The field of a link is the logarithm of its product.
+  have _ := @LocalisedSetting.IsChainLink.move_eq_productField
+  have _ := @MinimiserConstants.IsChainLinkConstants.exists_isProductLinkConstants
+  -- Core lem:chain-link, lem:collar-flow. The identities on the bonds far from the domain.
+  have _ := @LocalisedSetting.not_hasChainLink_specialUnitary_two
+  have _ := @LocalisedSetting.isFarBond_of_lt_dinf
+  have _ := @LocalisedSetting.IsCollarFlow.exists_expU_eq_mul
+  -- Core def:chain-entries, lem:chain-link. Chains whose moves are the logarithms.
+  have _ := @LocalisedSetting.AreLinkMaps.areProductLinkMaps
+  have _ := @LocalisedSetting.IsCollarFlow.spacing_mul_norm_field_le
+  have _ := @Label.AreSmallOld.isBasedLinkChain_eval_product
+  -- The hypotheses of the results on chains and lower scales can be met.
+  have _ := @BaseSmooth.hypotheses_one
+  have _ := @LastTestMove.of_one
+  have _ := @Label.AreSmallOld.exists_thirdSourceSplit_of_isPlain
+  have _ := @Label.AreSmallOld.exists_moveBoxInputs_of_isPlain
+  have _ := @Label.AreSmallOld.ThirdFormEstimates.of_inner_eq_zero
+  have _ := @Label.AreSmallOld.ThirdRowEstimates.of_eq_empty
+  have _ := @Label.AreSmallOld.hasInnerBound_of_eq_zero
+  have _ := @Label.AreSmallOld.inThirdSurfaceCharts_zero
+  have _ := @LocalisedSetting.usesProductLogOff_movedForm
+  have _ := @TermAction.LowerScalePairs.lowerScalePairs_singleton_two.{0}
+  have _ := @TermAction.LowerScalePairs.isMovedCouplingRead_of_config_eq_one.{0}
   trivial
 
 end CoreLean.WilsonLoop

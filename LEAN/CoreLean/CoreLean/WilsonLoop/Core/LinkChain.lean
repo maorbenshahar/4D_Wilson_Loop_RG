@@ -29,7 +29,8 @@ these hypotheses.
 
 ## Main statements
 
-* `Label.AreSmallOld.isBasedLinkChain_eval`: the links at admissible data form a chain.
+* `Label.AreSmallOld.isBasedLinkChain_of_links`, `Label.AreSmallOld.isBasedLinkChain_eval`: the
+  links with the conclusions of the two lemmata, and those at admissible data, form a chain.
 * `LocalisedSetting.isLogMove_movedForm`: the logarithm of the product satisfies `IsLogMove`.
 
 ## Implementation notes
@@ -156,6 +157,18 @@ structure AreLinkMaps [NeZero N] [NeZero R] [NeZero R'] {G : GaugeGroup N} [Comp
   isChainLinkMap : 𝔖.IsChainLinkMap n Y₀ hr hG ν ϑcol ϑf ϑ Cl U M.centre M.cutoff M.move M.exponent
     M.factor
   isCollarFlowMap : 𝔖.IsCollarFlowMap hG ν ϑcol Cfl cg Cβ U M.centre M.refConst M.field M.gauge
+
+/-- **The conclusions of `lem:chain-link` and `lem:collar-flow` at the data `J`** (Core), for the
+objects which the maps `M` give there. -/
+def HasLinkAt [NeZero N] [NeZero R] [NeZero R'] {G : GaugeGroup N} [CompactSpace G.carrier]
+    (n : ℕ) (Y₀ : Finset (Site S.size)) {r : ℝ} (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (ν : FlowNumbers) (ϑcol ϑf ϑ Cl Cfl cg : ℝ) (Cβ : ℝ → ℝ) (U : SupportField G 𝔖.X)
+    (M : LinkMaps N S G) (τ₀ s : ℝ) (J : LinkArgument N S) : Prop :=
+  𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U M.centre M.cutoff τ₀ s J (M.eval τ₀ s J).move
+      (M.eval τ₀ s J).exponent (M.eval τ₀ s J).factor ∧
+    𝔖.IsCollarFlow hG ν Cfl cg Cβ U M.centre M.refConst τ₀
+      ⟨J.toFlowBase, (M.eval τ₀ s J).move, (M.eval τ₀ s J).exponent⟩ (M.eval τ₀ s J).field
+        (M.eval τ₀ s J).gauge
 
 /-- **The conclusions of the two lemmata for the objects of a link at admissible data** (Core,
 `lem:chain-link`, `lem:collar-flow`). -/
@@ -322,6 +335,56 @@ theorem flow₂' : (𝔖₂).IsCollarFlow hG ν Cfl cg Cβ U₂ Λ₂.centre Λ�
 
 end AreChainLinks
 
+/-- **Links with the conclusions of the two lemmata form a chain** (Core, `def:chain-entries`): for
+the objects of three maps at data `J₃`, `J₂`, `J₁`, such that the field of each link is the form `𝔄`
+of the next one, the form `𝒜°` of the first link vanishes and the first and the third link have one
+base. -/
+theorem isBasedLinkChain_of_links {M₁ M₂ M₃ : LinkMaps N C.toScales G}
+    {J₁ J₂ J₃ : LinkArgument N C.toScales} {t τ₁ τ₂ τ₃ s₁ s₂ s₃ : ℝ} (h1 : 1 ≤ P.oldOrder n)
+    (hn : P.oldOrder n < n) (hYc : Cubes.IsConn Y₂) (hY : Cubes.IsUnionOfComponents 𝒳 Y₂)
+    (hM₁ : 2 ≤ 𝔫.toBoundaryParams.M₁)
+    (hY₁₂ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₁) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y₂)
+    (hY₂₃ : (C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y₂) ⊆
+      (C.pi n ℓ.ord_le).unionSites Y₃)
+    (hδ : 0 ≤ ν.rate) (hCfl : 0 ≤ Cfl) (hCl : 0 ≤ Cl)
+    (h₃ : (𝔖₃).HasLinkAt n ((C.pi n ℓ.ord_le).unionSites Y₃) hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₃ M₃ τ₃
+      s₃ J₃)
+    (h₂ : (𝔖₂).HasLinkAt n ((C.pi n ℓ.ord_le).unionSites Y₂) hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₂ M₂ τ₂
+      s₂ J₂)
+    (h₁ : (𝔖₁).HasLinkAt n ((C.pi n ℓ.ord_le).unionSites Y₁) hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ U₁ M₁ τ₁
+      s₁ J₁)
+    (hJ₂ : (𝔖₂).IsLinkArgument n ((C.pi n ℓ.ord_le).unionSites Y₂) hG ν U₂ M₂.centre τ₂ s₂ J₂)
+    (hinner : J₃.inner = 0) (hfield₃ : J₂.fluctuation = (M₃.eval τ₃ s₃ J₃).field)
+    (hfield₂ : J₁.fluctuation = (M₂.eval τ₂ s₂ J₂).field)
+    (hW : EqOnBondsIn (𝔖₁).X J₁.config J₃.config) (ht : 0 ≤ t)
+    (hU : IsReferenceField 𝔖₁ hG t U₁) :
+    h𝒳.IsBasedLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z (M₁.eval τ₁ s₁ J₁)
+      (M₂.eval τ₂ s₂ J₂) (M₃.eval τ₃ s₃ J₃) t where
+  one_le_oldOrder := h1
+  oldOrder_lt := hn
+  isConn₂ := hYc
+  isUnionOfComponents₂ := hY
+  two_le_M₁ := hM₁
+  enlarge₁_subset := hY₁₂
+  enlarge₂_subset := hY₂₃
+  rate_nonneg := hδ
+  flowConst_nonneg := hCfl
+  linkConst_nonneg := hCl
+  inner₃ := hinner
+  link₃ := h₃.1
+  flow₃ := h₃.2
+  field₃_eq := hfield₃.symm
+  argument₂ := hJ₂
+  link₂ := h₂.1
+  flow₂ := h₂.2
+  field₂_eq := hfield₂.symm
+  link₁ := h₁.1
+  flow₁ := h₁.2
+  config_eq := hW
+  const_nonneg := ht
+  isReferenceField := hU
+
 /-- **The links at admissible data form a chain** (Core, `def:chain-entries`): for maps of the two
 lemmata in the three settings and data `J₃`, `J₂`, `J₁` which satisfy the hypotheses of
 `lem:chain-link` (`eq:link-smallness`), such that the field of each link is the form `𝔄` of the next
@@ -347,30 +410,9 @@ theorem isBasedLinkChain_eval {M₁ M₂ M₃ : LinkMaps N C.toScales G}
     (hW : EqOnBondsIn (𝔖₁).X J₁.config J₃.config) (ht : 0 ≤ t)
     (hU : IsReferenceField 𝔖₁ hG t U₁) :
     h𝒳.IsBasedLinkChain hL 𝔫 hr hG ν ϑcol ϑf ϑ Cl Cfl cg Cβ Y₁ Y₂ Y₃ Z (M₁.eval τ₁ s₁ J₁)
-      (M₂.eval τ₂ s₂ J₂) (M₃.eval τ₃ s₃ J₃) t where
-  one_le_oldOrder := h1
-  oldOrder_lt := hn
-  isConn₂ := hYc
-  isUnionOfComponents₂ := hY
-  two_le_M₁ := hM₁
-  enlarge₁_subset := hY₁₂
-  enlarge₂_subset := hY₂₃
-  rate_nonneg := hδ
-  flowConst_nonneg := hCfl
-  linkConst_nonneg := hCl
-  inner₃ := hinner
-  link₃ := (h₃.eval hτ₃ hs₃ hJ₃).1
-  flow₃ := (h₃.eval hτ₃ hs₃ hJ₃).2
-  field₃_eq := hfield₃.symm
-  argument₂ := hJ₂
-  link₂ := (h₂.eval hτ₂ hs₂ hJ₂).1
-  flow₂ := (h₂.eval hτ₂ hs₂ hJ₂).2
-  field₂_eq := hfield₂.symm
-  link₁ := (h₁.eval hτ₁ hs₁ hJ₁).1
-  flow₁ := (h₁.eval hτ₁ hs₁ hJ₁).2
-  config_eq := hW
-  const_nonneg := ht
-  isReferenceField := hU
+      (M₂.eval τ₂ s₂ J₂) (M₃.eval τ₃ s₃ J₃) t :=
+  isBasedLinkChain_of_links h1 hn hYc hY hM₁ hY₁₂ hY₂₃ hδ hCfl hCl (h₃.eval hτ₃ hs₃ hJ₃)
+    (h₂.eval hτ₂ hs₂ hJ₂) (h₁.eval hτ₁ hs₁ hJ₁) hJ₂ hinner hfield₃ hfield₂ hW ht hU
 
 end Label.AreSmallOld
 

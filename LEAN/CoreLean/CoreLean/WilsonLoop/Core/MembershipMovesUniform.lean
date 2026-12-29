@@ -203,8 +203,9 @@ theorem HasMoveSources.chainSource_le_moveSmallness {t τ ρ₁ ω δ q r' : ℝ
       (fun c _ ↦ add_le_add (add_le_add (h₃ c) (h₂.exponent c)) (h₁.exponent c)) x))) ?_
   exact le_of_eq (by ring)
 
--- The last-link premise holds for vanishing inner field and exponent at any level.
-example (h₁ : J₁.inner = 0) (he : J₁.exponent = 0) (hK : 0 ≤ K) :
+/-- **The bound of the inner field of the last link holds for a vanishing field and exponent**, at
+any level. -/
+theorem hasInnerBound_of_eq_zero (h₁ : J₁.inner = 0) (he : J₁.exponent = 0) (hK : 0 ≤ K) :
     (𝔖₁).HasInnerBound ((U₁).extend 1).toConfig ν.βd J₁ K where
   form _ _ := by simpa [h₁, LocalisedSetting.unitHolder_zero] using hK
   exponent _ := by simpa [LocalisedSetting.exponentSource, he] using hK

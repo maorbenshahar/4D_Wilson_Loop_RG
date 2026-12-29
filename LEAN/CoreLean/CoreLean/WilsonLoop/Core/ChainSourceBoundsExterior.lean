@@ -68,10 +68,10 @@ local notation "previous" => HasSecondFieldBound h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃
 local notation "factor" => (6210 + linkSourceConst Cl 1) *
   ((coef) * Scales.L (CubeSystem.toScales C))
 
--- Even with treated components present, the zero stage data and plain
--- third argument satisfy the local tests on the entire enlarged domain.
-example (hν : 0 ≤ ν.rate) (hc : 0 ≤ p.C₃₁) (hw : 0 ≤ p.ω) (hd : 0 ≤ p.δ')
-    (hq : 0 ≤ p.q) (ha : 0 ≤ a) (h : Λ₁.argument.IsPlain)
+/-- **The hypotheses on the sources of the third link can be met** (Core, `prop:chain-excess`): for
+vanishing stage data and a plain third argument they hold, also with treated components. -/
+theorem exists_thirdSourceSplit_of_isPlain (hν : 0 ≤ ν.rate) (hc : 0 ≤ p.C₃₁) (hw : 0 ≤ p.ω)
+    (hd : 0 ≤ p.δ') (hq : 0 ≤ p.q) (ha : 0 ≤ a) (h : Λ₁.argument.IsPlain)
     (hz : Λ₁.argument.fluctuation = 0) :
     ∃ U : ChainStageData ℓ, StageSourceData (P := P) 𝒳 ν Y₁ U p ∧
       ThirdSourceSplit h𝒳 hL 𝔫 ν Y₁ Y₃ Z Λ₁ U p a ∧
@@ -201,11 +201,11 @@ local notation "rawBoxes" => MoveBoxInputs h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ�
   (EvaluationRadii.ρ₀ ρ) a u C₂₈ g g₀
 
 omit [NeZero N] [CompactSpace G.carrier] in
--- The additional box tests admit the plain case of `def:plain-chain`
--- with the original profile, no stage errors and any nonnegative room.
-example (hempty : 𝒳 = ∅) (h₂ : Λ₂.argument.IsPlain) (h₃ : Λ₃.argument.IsPlain)
-    (hf : Λ₂.argument.fluctuation = 0) (ha : 0 ≤ a) (hu : 0 ≤ u) (hc : 0 ≤ C₂₈)
-    (hp : p.δ = ν.rate) (hb : 0 ≤ p.B) (hd : p.δ' = 0) (hq : p.q = 0)
+/-- **The inputs of the moves on a box can be met** (Core, `def:plain-chain`): they hold for plain
+arguments with vanishing stage data. -/
+theorem exists_moveBoxInputs_of_isPlain (hempty : 𝒳 = ∅) (h₂ : Λ₂.argument.IsPlain)
+    (h₃ : Λ₃.argument.IsPlain) (hf : Λ₂.argument.fluctuation = 0) (ha : 0 ≤ a) (hu : 0 ≤ u)
+    (hc : 0 ≤ C₂₈) (hp : p.δ = ν.rate) (hb : 0 ≤ p.B) (hd : p.δ' = 0) (hq : p.q = 0)
     (hl : 5 * p.C₃₁ * (1 + u) ≤ p.K / 2) (hrn : 0 ≤ ρ.ρ₀ n) :
     ∃ U : ChainStageData ℓ, MoveBoxInputs h𝒳 hL 𝔫 ν Y₁ Y₂ Y₃ Z Λ₂ Λ₃ U p ρ.ρ₀ a u C₂₈ 1 1 := by
   let U : ChainStageData ℓ := {

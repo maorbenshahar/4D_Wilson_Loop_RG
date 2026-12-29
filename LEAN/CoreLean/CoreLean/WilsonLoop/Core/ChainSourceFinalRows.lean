@@ -306,8 +306,9 @@ theorem ThirdFormEstimates.split
   exact (le_mul_of_one_le_right D.stage hs).trans
     (le_mul_of_one_le_left (mul_nonneg D.stage (zero_le_one.trans hs)) (by norm_num))
 
--- In the last clause of `prop:third-configuration` no exceptional row is present.
-example (h : 𝒳 = ∅) (hz : (J₁).exponent = fun _ _ _ ↦ 0) :
+/-- **The estimates of the rows of the third link hold without treated components** (Core, the last
+clause of `prop:third-configuration`): no row is exceptional. -/
+theorem ThirdRowEstimates.of_eq_empty (h : 𝒳 = ∅) (hz : (J₁).exponent = fun _ _ _ ↦ 0) :
     ThirdRowEstimates h𝒳 hL 𝔫 ν Y₁ Λ₁ T p ϑ := by
   constructor
   · simp [hz]

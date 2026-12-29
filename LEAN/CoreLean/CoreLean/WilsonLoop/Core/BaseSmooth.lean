@@ -554,17 +554,16 @@ theorem isSmoothPair_cellBox [NeZero N] (hG : G.LieInput) :
 
 end IsBaseRep
 
--- On every small cube the hypotheses of `lem:base-smooth` hold at the identity,
--- including at the threshold t = τ = 1/32.
-example [NeZero N] (hG : G.LieInput) (hρ : 4 * ρ < S.size) (ha : S.spacing j ≤ a)
-    (βd β' : ℝ) :
-    let Q := siteBox c ρ
-    IsGeodesicallyConvexAt Q a ∧
+/-- **The hypotheses of `lem:base-smooth` can be met** (Core): on a small cube they hold at the
+trivial field with vanishing forms, also at the threshold `t = τ = 1/32`. -/
+theorem BaseSmooth.hypotheses_one [NeZero N] (hG : G.LieInput) (hρ : 4 * ρ < S.size)
+    (ha : S.spacing j ≤ a) (βd β' : ℝ) :
+    IsGeodesicallyConvexAt (siteBox c ρ) a ∧
     IsSmoothPairRep (G := G) j βd (S.spacing j / a) (1 / 32) β'
-      (PairOn.ofCurrent (S.spacing 0 : ℂ) hG Q 1) 1 0 0 ∧
-    BaseSmooth.Move hG Q a βd (1 / 32) 1 0 1 ∧
-    (0 : SecondEntryForms N S.size).IsFormOf G (S.spacing 0 : ℂ) 1 Q 0 ∧
-    (0 : SecondEntryForms N S.size).HasBaseSize 1 Q a βd (1 / 32) := by
+      (PairOn.ofCurrent (S.spacing 0 : ℂ) hG (siteBox c ρ) 1) 1 0 0 ∧
+    BaseSmooth.Move hG (siteBox c ρ) a βd (1 / 32) 1 0 1 ∧
+    (0 : SecondEntryForms N S.size).IsFormOf G (S.spacing 0 : ℂ) 1 (siteBox c ρ) 0 ∧
+    (0 : SecondEntryForms N S.size).HasBaseSize 1 (siteBox c ρ) a βd (1 / 32) := by
   have hj := S.spacing_pos j
   have ha' := hj.trans_le ha
   have h₀ := S.spacing_pos 0
