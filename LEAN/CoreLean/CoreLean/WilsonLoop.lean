@@ -1774,6 +1774,8 @@ public import CoreLean.WilsonLoop.Core.MembershipChainFactors
 public import CoreLean.WilsonLoop.Core.MembershipChainRegions
 public import CoreLean.WilsonLoop.Core.MembershipThrough
 public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsCollar
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsFactors
+public import CoreLean.WilsonLoop.Core.MembershipThroughFieldsProduct
 public import CoreLean.WilsonLoop.Core.MembershipThroughGeometry
 public import CoreLean.WilsonLoop.Core.MembershipThroughLinks
 public import CoreLean.WilsonLoop.Core.MembershipThroughRegular

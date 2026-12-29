@@ -639,6 +639,14 @@ theorem chainAttachments : True := by
   -- prop:third-pair-base, the interior collar and the extra boundary sites.
   have _ := @ThroughFormation.Geometry.mem_Y₁_of_dinf_le_unit_add_two
   have _ := @exists_unitNorm_pos_of_boundary
+  -- Core prop:membership-through, the factors and the product since the last reset.
+  have _ := @Label.AreSmallOld.IsLinkChain.linkFactor
+  have _ := @Label.IsThirdPairOperation.exists_reset_linkFactor
+  have _ := @localLinkStep_restrict
+  have _ := @Label.IsThirdPairOperation.localLinkStep
+  have _ := @ThroughFormation.Geometry.mem_after_reset
+  have _ := @ThroughFormation.Geometry.ThroughLayers.root_linkFactor.{0}
+  have _ := @ThroughFormation.Geometry.nonempty_productAt.{0}
   trivial
 
 end CoreLean.WilsonLoop
