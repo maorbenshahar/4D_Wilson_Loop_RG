@@ -17,9 +17,11 @@ of regular terms with a multiple of `E₀` as its bound, and the facts of the si
 
 ## Main statements
 
+* `RegularFamily.IsRegular.nonneg_pairSpace`: `0 ≤ E₀` for a family on the spaces of pairs.
 * `DensityConstants.exists_norm_familyCoeff_le`: `|β(𝐄)| ≤ C_β E₀`.
 * `DensityConstants.IsRefCoeff.abs_le`: `|β| ≤ (C_β + |K₉|) E₀` for a coefficient with a
   reference length.
+* `DensityConstants.exists_abs_refCoeff_le`: the same with a multiple uniform in the setting.
 * `DensityConstants.exists_isRegular_subAction`: `𝐄 − β 𝒜` is a family of regular terms with the
   bound `A E₀`.
 
@@ -41,6 +43,16 @@ namespace WilsonLoop
 open RetainedSmallField Lattices
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
+
+/-- **The bound of a family of regular terms on the spaces of pairs is nonnegative**: the spaces
+contain the trivial pair (`PairOn.trivial_mem_pairSpace`, `RegularFamily.IsRegular.nonneg`). -/
+theorem RegularFamily.IsRegular.nonneg_pairSpace [CompactSpace G.carrier] {C : CubeSystem} {j : ℕ}
+    {hj : j + 1 ≤ C.k} {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
+    {Pp : PairSpaceParams N C G} {α₀ α₁ γ₀ E₀ κ : ℝ}
+    (hE : E.IsRegular G
+      (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ γ₀) E₀ κ)
+    (h₀ : 0 ≤ α₀) (h₁ : 0 ≤ α₁) (hγ : 0 ≤ γ₀) : 0 ≤ E₀ :=
+  hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace h₀ h₁ hγ⟩
 
 omit [NeZero N] in
 /-- A bound `E₀` of a family of regular terms can be increased. -/
@@ -108,6 +120,25 @@ theorem IsRefCoeff.abs_le {C : CubeSystem} {c : DensityConstants C G} {j : ℕ} 
   rw [Complex.norm_real, Real.norm_eq_abs] at h'
   linarith
 
+/-- **A coefficient with a reference length is at most a multiple of the bound of the family**,
+with a multiple uniform in the setting (Core `def:reference-coefficient`, `prop:polarisation`(i)):
+`|β| ≤ (C_β + |K₉|) E₀` (`exists_norm_familyCoeff_le`, `IsRefCoeff.abs_le`). -/
+theorem exists_abs_refCoeff_le {L : ℕ} (hL : 28 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (K₉ : ℝ) :
+    ∃ Bβ ≥ (0 : ℝ), ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ κ : ℝ}, 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ →
+      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β → |β| ≤ Bβ * E₀ := by
+  obtain ⟨Cβ, hCβ, H⟩ := exists_norm_familyCoeff_le hL hP₀ eM hα₀ hα₁
+  exact ⟨Cβ + |K₉|, by positivity, fun C hCL hCM c hc Pp hPp hβd j hj E E₀ κ hκ hE ℓr β hℓ hβ ↦
+    hβ.abs_le hℓ (hE.nonneg_pairSpace hα₀.le hα₁.le hα₀.le)
+      (H C hCL hCM c hc Pp hPp hβd hj E hκ hE)⟩
+
 /-- **A family of regular terms less its counterterm is one with a multiple of its bound** (Core
 `lem:cell-energy`): there are numbers `0 < α ≤ α₀` and `A`, which depend on `L`, the numbers `P₀`,
 the block size `M`, `α₀`, `α₁`, `κ` and `K₉`, such that for every family `𝐄` with the constants
@@ -128,7 +159,7 @@ theorem exists_isRegular_subAction {L : ℕ} (hL : 28 ≤ L)
       ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
         (E.subAction β).IsRegular G
           (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α α₁ α) (A * E₀) κ := by
-  obtain ⟨Cβ, hCβ, H⟩ := exists_norm_familyCoeff_le hL hP₀ eM hα₀ hα₁
+  obtain ⟨Bβ, hBβ, H⟩ := exists_abs_refCoeff_le hL hP₀ eM hα₀ hα₁ K₉
   have hN : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
   have hκ₀ : 0 ≤ κ := le_trans (by positivity) hκ
   set α := min α₀ (1 / 2 / √N)
@@ -136,10 +167,10 @@ theorem exists_isRegular_subAction {L : ℕ} (hL : 28 ≤ L)
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hN.le).trans_eq (mul_div_cancel₀ _ hN.ne')
   have hαα : α ≤ α₀ := min_le_left _ _
   set D := 96 * (√N * α) ^ 2 * Real.exp (80 * κ)
-  refine ⟨α, lt_min hα₀ (by positivity), hαα, 1 + (Cβ + |K₉|) * D, by positivity, ?_⟩
+  refine ⟨α, lt_min hα₀ (by positivity), hαα, 1 + Bβ * D, by positivity, ?_⟩
   intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE ℓr β hℓ hβ
-  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
-  have hβ' := hβ.abs_le hℓ hE₀ (H C hCL hCM c hc Pp hPp hβd hj E hκ hE)
+  have hE₀ := hE.nonneg_pairSpace hα₀.le hα₁.le hα₀.le
+  have hβ' := H C hCL hCM c hc Pp hPp hβd hj E hκ hE hℓ hβ
   refine ((hE.mono fun X ↦ pairSpace_mono hαα le_rfl hαα).subAction_pairSpace hα hκ₀
     β).mono_const ?_
   rw [Complex.norm_real, Real.norm_eq_abs]
