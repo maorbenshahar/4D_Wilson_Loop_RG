@@ -49,6 +49,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
+public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
@@ -611,6 +612,7 @@ public import CoreLean.WilsonLoop.Core.CirculationPullback
 public import CoreLean.WilsonLoop.Core.ClassConj
 public import CoreLean.WilsonLoop.Core.ClassNearJoined
 public import CoreLean.WilsonLoop.Core.ClassSymmetry
+public import CoreLean.WilsonLoop.Core.ClockBound
 public import CoreLean.WilsonLoop.Core.CloseFieldAverages
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseAverage
@@ -825,6 +827,8 @@ public import CoreLean.WilsonLoop.Core.CreatedSymm
 public import CoreLean.WilsonLoop.Core.CreatedTerms
 public import CoreLean.WilsonLoop.Core.CreatedTermsCorr
 public import CoreLean.WilsonLoop.Core.CreatedTransport
+public import CoreLean.WilsonLoop.Core.CreditNumbers
+public import CoreLean.WilsonLoop.Core.CreditRunOperation
 public import CoreLean.WilsonLoop.Core.CreditRunStep
 public import CoreLean.WilsonLoop.Core.CreditStep
 public import CoreLean.WilsonLoop.Core.CriticalActionComparison
@@ -1527,6 +1531,8 @@ public import CoreLean.WilsonLoop.Core.LaplacianSymbolJetBounds
 public import CoreLean.WilsonLoop.Core.LaplacianSymbolSecondDiff
 public import CoreLean.WilsonLoop.Core.LargeDomainTerms
 public import CoreLean.WilsonLoop.Core.LargeFieldFactors
+public import CoreLean.WilsonLoop.Core.LargeFieldInduction
+public import CoreLean.WilsonLoop.Core.LargeFieldInductionSmall
 public import CoreLean.WilsonLoop.Core.LargePlaquetteData
 public import CoreLean.WilsonLoop.Core.LastStageNear
 public import CoreLean.WilsonLoop.Core.LastStageOutside
@@ -2307,6 +2313,7 @@ public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
+public import CoreLean.WilsonLoop.Core.QuietComponents
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
 public import CoreLean.WilsonLoop.Core.RDecomposition
@@ -2769,6 +2776,7 @@ public import CoreLean.WilsonLoop.Core.StepDetTerms
 public import CoreLean.WilsonLoop.Core.StepDeviationFactors
 public import CoreLean.WilsonLoop.Core.StepExponentLink
 public import CoreLean.WilsonLoop.Core.StepExponentSum
+public import CoreLean.WilsonLoop.Core.StepFactorBoundSmall
 public import CoreLean.WilsonLoop.Core.StepFactorProducts
 public import CoreLean.WilsonLoop.Core.StepFactors
 public import CoreLean.WilsonLoop.Core.StepFactorsComponent
@@ -3052,6 +3060,7 @@ public import CoreLean.WilsonLoop.Core.StepWeightIdentity
 public import CoreLean.WilsonLoop.Core.StepWeightPart
 public import CoreLean.WilsonLoop.Core.StepWeightTerms
 public import CoreLean.WilsonLoop.Core.StepWeights
+public import CoreLean.WilsonLoop.Core.StepWithoutFailures
 public import CoreLean.WilsonLoop.Core.StepWordExpansion
 public import CoreLean.WilsonLoop.Core.StepWorld
 public import CoreLean.WilsonLoop.Core.StepWorldAction
