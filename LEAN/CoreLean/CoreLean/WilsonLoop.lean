@@ -2562,6 +2562,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameSourcesDecay
 public import CoreLean.WilsonLoop.Core.StageFrameSourcesGauge
 public import CoreLean.WilsonLoop.Core.StageFrameStep
 public import CoreLean.WilsonLoop.Core.StageFrameTests
+public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
 public import CoreLean.WilsonLoop.Core.StageFrameTestsEnds
 public import CoreLean.WilsonLoop.Core.StageGaugeAction
 public import CoreLean.WilsonLoop.Core.StageGaugeActionOfLabel
