@@ -2000,6 +2000,7 @@ public import CoreLean.WilsonLoop.Core.OperationPairs
 public import CoreLean.WilsonLoop.Core.OperationPairsBackground
 public import CoreLean.WilsonLoop.Core.OperationPairsConclusion
 public import CoreLean.WilsonLoop.Core.OperationPairsGauges
+public import CoreLean.WilsonLoop.Core.OperationPairsInputs
 public import CoreLean.WilsonLoop.Core.OperationPairsMoves
 public import CoreLean.WilsonLoop.Core.OperationPairsRoot
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers

@@ -873,6 +873,8 @@ theorem chainAttachments : True := by
   have _ := @OperationPairs.membership_operation_family.{0}
   -- At equality a specified formation still needs the order test of def:evaluation-pairs(ii).
   have _ := @OperationPairs.same_order_trivial
+  -- Core prop:membership-operation, the three polydiscs and the currents.
+  have _ := @OperationPairs.Family.membership_operation_product.{0}
   trivial
 
 end CoreLean.WilsonLoop
