@@ -654,6 +654,12 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.IsStageFieldSource.product_bounds
   have _ := @Label.AreSmallOld.stageFieldBound_lt_stageFieldSum
   have _ := @Label.AreSmallOld.isStageFieldSource_zero
+  -- Core lem:stage-frame (ii). Relative gauges in descending stage order.
+  have _ := @LocalisedSetting.IsCollarFlow.norm_stageGaugeFactor_sub_one_le
+  have _ := @IsStageGaugeSource.norm_error_le
+  have _ := @IsStageGaugeSource.refl
+  have _ := @Label.AreSmallOld.hasStageProductSources_of_stageSources
+  have _ := @Label.AreSmallOld.HasStageProductSources.isStageFrameBounds_and_qE
   trivial
 
 end CoreLean.WilsonLoop
