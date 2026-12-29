@@ -271,7 +271,7 @@ theorem ForwardComparison.e_le_mul_of_zpol_le (X : ForwardComparison J) {W T : �
     (hz : ∀ j ∈ Icc J X.K, X.zpol j ≤ T * W) :
     ∀ i ≤ X.K, X.e i ≤ T * E * X.m i := by
   have hmax : ∀ i ∈ Iic X.K, X.e i ≤ T * (E * X.m i) := by
-    refine le_of_weighted_bound (fun i hi ↦ mul_pos hE (X.hm i (mem_Iic.mp hi))) ?_
+    refine forall_le_mul_of_forall_lt_mul (fun i hi ↦ mul_pos hE (X.hm i (mem_Iic.mp hi))) ?_
     intro M hM he i hi
     have hM₁ := hT.trans_lt hM
     have hM₀ := zero_lt_one.trans hM₁
@@ -303,19 +303,17 @@ theorem EndpointComparison.endpoint_le_mul (Y : EndpointComparison J K w) {C : �
     ∀ j ∈ Icc J K, Y.v j j ≤ Z * w := by
   have hw := Y.hw
   suffices ∀ j ∈ Icc J K, Y.v j j ≤ 1 * (Z * w) by simpa using this
-  refine le_of_weighted_bound (x := fun j ↦ Y.v j j) (m := fun _ ↦ Z * w)
+  refine forall_le_mul_of_forall_lt_mul (x := fun j ↦ Y.v j j) (m := fun _ ↦ Z * w)
     (fun _ _ ↦ mul_pos hZ hw) ?_
   intro T hT hv j hj
   have hT₀ := zero_lt_one.trans hT
   have hbound : Y.v j j ≤ 4 * (T * C * w) + Y.D * Y.r ^ (j - Y.a j) := by
     refine le_add_geometric_of_sum_le (k := Y.R j) (c := 3 / 4) Y.hr Y.hr₁ (by positivity)
-      Y.hD (Y.hinit j hj) (fun n hn hn' ↦ Y.hR j hj n (mem_Ico.mpr ⟨hn, hn'⟩))
-      (fun n hn hn' ↦ Y.hrow j hj n (mem_Ico.mpr ⟨hn, hn'⟩)) ?_ (by norm_num)
-    intro n hn hn'
-    have hmem := mem_Ico.mpr ⟨hn, hn'⟩
-    apply (Y.hret j hj n hmem).trans
+      Y.hD (by norm_num) (Y.hinit j hj) (Y.hR j hj) (Y.hrow j hj) ?_
+    intro n hn
+    apply (Y.hret j hj n hn).trans
     apply add_le_add_right
-    linarith only [hF T hT hv j hj n hmem]
+    linarith only [hF T hT hv j hj n hn]
   refine lt_of_le_of_lt (hbound.trans (add_le_add_right (Y.htail j hj) _)) ?_
   linarith only [mul_lt_mul_of_pos_right hT hw, mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hclose hT₀.le) hw.le]

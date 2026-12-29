@@ -11,8 +11,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 * `le_add_geometric_of_sum_le` propagates a constant plus a geometric error when the
   exponentially weighted row sums of a triangular kernel are small.
 * `le_two_mul_add_geometric_of_recursion` treats a bounded recent part and a geometric tail.
-* `Finset.le_of_weighted_bound` tests a proposed bound at a maximizer of a ratio.
-* `weighted_sup_recursion` allows feedback from the current index in a geometric convolution.
+* `Finset.forall_le_mul_of_forall_lt_mul` tests a proposed bound at a maximizer of a ratio.
+* `le_two_mul_of_weighted_recursion` allows feedback from the current index.
 
 ## Implementation notes
 
@@ -33,7 +33,7 @@ open Finset Real
 /-- A strict improvement of every larger weighted bound implies the proposed bound.
 This is the finite maximum argument in Supplement `lem:loop-recursion` and
 `lem:young-constants`, including the case of an empty index set. -/
-theorem Finset.le_of_weighted_bound {ι : Type*} {s : Finset ι} {x m : ι → ℝ} {C : ℝ}
+theorem Finset.forall_le_mul_of_forall_lt_mul {ι : Type*} {s : Finset ι} {x m : ι → ℝ} {C : ℝ}
     (hm : ∀ i ∈ s, 0 < m i)
     (h : ∀ M > C, (∀ i ∈ s, x i ≤ M * m i) → ∀ i ∈ s, x i < M * m i) :
     ∀ i ∈ s, x i ≤ C * m i := by
@@ -69,43 +69,44 @@ private theorem sum_le_of_lag {s : Finset ℕ} {n : ℕ} {f : ℕ → ℝ} {C r 
 `lem:young-constants`. Only the row sums after weighting by the inverse decay are needed.
 The recurrence is required only up to the order under consideration. -/
 theorem le_add_geometric_of_sum_le {n₀ N : ℕ} {e : ℕ → ℝ} {k : ℕ → ℕ → ℝ}
-    {r A B c : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    {r A B c : ℝ} (hr : 0 < r) (hr₁ : r ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B) (hc : c ≤ 1)
     (h₀ : ∀ i ≤ n₀, e i ≤ B)
-    (hk : ∀ n, n₀ ≤ n → n < N → ∀ j ≤ n, 0 ≤ k n j)
-    (hrow : ∀ n, n₀ ≤ n → n < N →
+    (hk : ∀ n ∈ Ico n₀ N, ∀ j ≤ n, 0 ≤ k n j)
+    (hrow : ∀ n ∈ Ico n₀ N,
       ∑ j ∈ range (n + 1), k n j / r ^ (n + 1 - j) ≤ c)
-    (hrec : ∀ n, n₀ ≤ n → n < N →
-      e (n + 1) ≤ (∑ j ∈ range (n + 1), k n j * e j) + (1 - c) * A)
-    (hc : c ≤ 1) :
+    (hrec : ∀ n ∈ Ico n₀ N,
+      e (n + 1) ≤ (∑ j ∈ range (n + 1), k n j * e j) + (1 - c) * A) :
     e N ≤ A + B * r ^ (N - n₀) := by
-  induction N using Nat.strong_induction_on with
-  | ind N ih =>
-    by_cases hN : N ≤ n₀
-    · rw [Nat.sub_eq_zero_of_le hN, pow_zero, mul_one]
-      exact (h₀ N hN).trans (le_add_of_nonneg_left hA)
-    obtain _ | n := N
+  suffices ∀ i ≤ N, e i ≤ A + B * r ^ (i - n₀) from this N le_rfl
+  intro i
+  induction i using Nat.strong_induction_on with
+  | ind i ih =>
+    intro hi
+    by_cases hi₀ : i ≤ n₀
+    · rw [Nat.sub_eq_zero_of_le hi₀, pow_zero, mul_one]
+      exact (h₀ i hi₀).trans (le_add_of_nonneg_left hA)
+    obtain _ | n := i
     · omega
-    have hn : n₀ ≤ n := by omega
+    have hn : n ∈ Ico n₀ N := mem_Ico.mpr ⟨by omega, hi⟩
     let M := A + B * r ^ (n + 1 - n₀)
     have hM : 0 ≤ M := by unfold M; positivity
     have hterm (j : ℕ) (hj : j ≤ n) : e j * r ^ (n + 1 - j) ≤ M := by
-      have hprev := ih j (by omega) (fun i hi hi' ↦ hk i hi (by omega))
-        (fun i hi hi' ↦ hrow i hi (by omega)) (fun i hi hi' ↦ hrec i hi (by omega))
+      have hprev := ih j (by omega) (by omega)
       refine (mul_le_mul_of_nonneg_right hprev (by positivity)).trans ?_
       rw [add_mul, mul_assoc B, ← pow_add]
       exact add_le_add (mul_le_of_le_one_right hA (pow_le_one₀ hr.le hr₁))
         (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hr.le hr₁ (by omega)) hB)
-    apply (hrec n hn (Nat.lt_succ_self n)).trans
+    apply (hrec n hn).trans
     calc
       _ ≤ (∑ j ∈ range (n + 1), k n j / r ^ (n + 1 - j) * M) + (1 - c) * A := by
         refine add_le_add_left (sum_le_sum fun j hj ↦ ?_) _
         have hj' := Nat.le_of_lt_succ (mem_range.mp hj)
         rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_assoc]
-        exact mul_le_mul_of_nonneg_left (hterm j hj') (hk n hn (Nat.lt_succ_self n) j hj')
+        exact mul_le_mul_of_nonneg_left (hterm j hj') (hk n hn j hj')
       _ ≤ c * M + (1 - c) * A := by
         rw [← sum_mul]
         gcongr
-        exact hrow n hn (Nat.lt_succ_self n)
+        exact hrow n hn
       _ ≤ M := by
         have hAM : A ≤ M := le_add_of_nonneg_right (by positivity)
         linarith only [mul_nonneg (sub_nonneg.mpr hc) (sub_nonneg.mpr hAM)]
@@ -155,20 +156,26 @@ private theorem sum_div_pow_le {n Nt : ℕ} {θ : ℕ → ℝ} {μ ρ : ℝ}
       _ = 4 * ρ ^ (n - j) * (μ ^ (n - j) * (1 / 2)) := by rw [mul_pow]; ring
       _ ≤ _ := by gcongr
 
-/-- Supplement `lem:two-run-recursion` for real sequences. The depth `Nt` is arbitrary
-and `S'` can be any upper bound on the displayed sum, allowing a uniform choice over a
-range of exponents. The recent weights may be smaller than one. -/
-theorem le_two_mul_add_geometric_of_recursion {L Nt n₀ : ℕ} {βd κ E₀ s S' μ : ℝ}
+/-- Supplement `lem:two-run-recursion` for real sequences. The bound holds for all `n`,
+including the initial interval. We drop `n₀ ≥ 1` and `0 ≤ e j`, retaining `0 ≤ E₀` which
+follows in the source from `0 ≤ e 0 ≤ 2 * E₀`. We need the recursion and the bounds on the
+weights only up to the chosen horizon `N`. Recent weights need only be at most one.
+
+The depth `Nt` is arbitrary, `S'` can be any upper bound on the displayed sum, and `c` can
+be any nonnegative factor. With `c = exp (-2 * κ)` and `S' = twoRunSum L ᾱ₀`, the estimate
+`WLConstantConditions.exp_mul_twoRunSum_ᾱ₀_le` in `Proof/ConstantConditions.lean` is
+exactly the hypothesis `hsmall`. -/
+theorem le_two_mul_add_geometric_of_recursion {L Nt n₀ N : ℕ} {βd c E₀ s S' μ : ℝ}
     {e : ℕ → ℝ} {θ : ℕ → ℕ → ℝ} (hL : 2 ≤ L) (hβ : 0 < βd) (hE : 0 ≤ E₀)
-    (hs : 0 ≤ s) (hθ : ∀ n j, 0 ≤ θ n j)
-    (hθ₁ : ∀ n j, n < j + Nt + 1 → θ n j ≤ 1)
-    (hθ₂ : ∀ n j, j + Nt + 1 ≤ n → θ n j ≤ 2 * (L : ℝ) ^ (-βd * (n - j : ℝ)))
+    (hs : 0 ≤ s) (hc : 0 ≤ c) (hθ : ∀ n ∈ Ico n₀ N, ∀ j ≤ n, 0 ≤ θ n j)
+    (hθ₁ : ∀ n ∈ Ico n₀ N, ∀ j ≤ n, n < j + Nt + 1 → θ n j ≤ 1)
+    (hθ₂ : ∀ n ∈ Ico n₀ N, ∀ j ≤ n, j + Nt + 1 ≤ n →
+      θ n j ≤ 2 * (L : ℝ) ^ (-βd * (n - j : ℝ)))
     (hμ : μ = max ((L : ℝ) ^ (-βd / 2)) ((2 : ℝ) ^ (-1 / ((Nt : ℝ) + 2))))
     (hS : 2 * (Nt + 1 : ℝ) + 4 * (1 - (L : ℝ) ^ (-βd / 2))⁻¹ ≤ S')
-    (hκ : exp (-2 * κ) * S' ≤ 1 / 2) (h₀ : ∀ j ≤ n₀, e j ≤ 2 * E₀)
-    (hrec : ∀ n ≥ n₀, e (n + 1) ≤ exp (-2 * κ) * ∑ j ∈ range (n + 1), θ n j * e j + s)
-    (n : ℕ) :
-    e n ≤ 2 * s + 16 * (1 - (L : ℝ) ^ (-βd))⁻¹ * E₀ * μ ^ (n - n₀) := by
+    (hsmall : c * S' ≤ 1 / 2) (h₀ : ∀ j ≤ n₀, e j ≤ 2 * E₀)
+    (hrec : ∀ n ∈ Ico n₀ N, e (n + 1) ≤ c * ∑ j ∈ range (n + 1), θ n j * e j + s) :
+    e N ≤ 2 * s + 16 * (1 - (L : ℝ) ^ (-βd))⁻¹ * E₀ * μ ^ (N - n₀) := by
   have hL₁ : 1 < (L : ℝ) := by exact_mod_cast (show 1 < L by omega)
   have hL₀ := zero_lt_one.trans hL₁
   have hρ := rpow_lt_one_of_one_lt_of_neg hL₁ (show -βd / 2 < 0 by linarith)
@@ -186,32 +193,31 @@ theorem le_two_mul_add_geometric_of_recursion {L Nt n₀ : ℕ} {βd κ E₀ s S
     have hp := rpow_lt_one_of_one_lt_of_neg hL₁ (neg_lt_zero.mpr hβ)
     rw [← div_eq_mul_inv, le_div_iff₀ (sub_pos.mpr hp)]
     linarith [rpow_pos_of_pos hL₀ (-βd)]
-  refine le_add_geometric_of_sum_le (k := fun i j ↦ exp (-2 * κ) * θ i j)
-    (n₀ := n₀) (c := 1 / 2) hμ₀ hμ₁ (by positivity) (by positivity)
+  refine le_add_geometric_of_sum_le (k := fun i j ↦ c * θ i j)
+    (n₀ := n₀) (c := 1 / 2) hμ₀ hμ₁ (by positivity) (by positivity) (by norm_num)
     (fun j hj ↦ (h₀ j hj).trans (mul_le_mul_of_nonneg_right hK hE))
-    (fun i _ _ j _ ↦ mul_nonneg (exp_pos _).le (hθ i j)) ?_ ?_ (by norm_num)
-  · intro i _ _
+    (fun i hi j hj ↦ mul_nonneg hc (hθ i hi j hj)) ?_ ?_
+  · intro i hi
     simp only [mul_div_assoc, ← mul_sum]
-    refine le_trans ?_ hκ
-    apply mul_le_mul_of_nonneg_left _ (exp_pos _).le
+    refine le_trans ?_ hsmall
+    apply mul_le_mul_of_nonneg_left _ hc
     refine le_trans ?_ hS
     refine sum_div_pow_le (by positivity) hρ (hμ ▸ le_max_left _ _) hμ₁ hμ₀ hpow
-      (fun j _ ↦ hθ₁ i j) ?_
+      (hθ₁ i hi) ?_
     intro j hj
-    rw [← rpow_mul_natCast hL₀.le, ← rpow_mul_natCast hL₀.le,
-      Nat.cast_sub (by omega : j ≤ i)]
-    convert hθ₂ i j hj using 1
-    push_cast
-    ring_nf
-  · intro i hi _
+    have hji : j ≤ i := by omega
+    rw [← rpow_mul_natCast hL₀.le, ← rpow_mul_natCast hL₀.le, Nat.cast_ofNat,
+      div_mul_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0), Nat.cast_sub hji]
+    exact hθ₂ i hi j hji hj
+  · intro i hi
     rw [show (1 - 1 / 2) * (2 * s) = s by ring]
     simpa only [mul_sum, mul_assoc] using hrec i hi
 
-/-- The weighted maximum argument of Supplement `lem:loop-recursion`, from
+/-- The abstract half of S-lem:loop-recursion (Supplement `lem:loop-recursion`), from
 `eq:two-run-loop-step`. The sum includes the current order. The coefficient may vary
 with the order. At the initial order take it to be zero and include the individual
 bound for `y l` in `q l`. -/
-theorem weighted_sup_recursion {l N : ℕ} {y q ε : ℕ → ℝ} {C w a r : ℝ}
+theorem le_two_mul_of_weighted_recursion {l N : ℕ} {y q ε : ℕ → ℝ} {C w a r : ℝ}
     (hC : 0 ≤ C) (hw : 0 ≤ w) (ha : 0 ≤ a) (har : a < r) (hr : r ≤ 1)
     (hε : ∀ n ∈ Icc l N, 0 ≤ ε n)
     (hsmall : ∀ n ∈ Icc l N, ε n / (1 - a / r) ≤ 1 / 4)
@@ -221,7 +227,7 @@ theorem weighted_sup_recursion {l N : ℕ} {y q ε : ℕ → ℝ} {C w a r : ℝ
   have hr₀ := ha.trans_lt har
   let W (i : ℕ) := w + r ^ (i - l)
   have hW (i : ℕ) : 0 < W i := by unfold W; positivity
-  refine le_of_weighted_bound (fun i _ ↦ hW i) ?_
+  refine forall_le_mul_of_forall_lt_mul (fun i _ ↦ hW i) ?_
   intro M hM hy n hn
   have hM₀ : 0 < M := by linarith
   have hsum : ∑ i ∈ Icc l n, a ^ (n - i) * (y i + q i) ≤
