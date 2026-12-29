@@ -1015,6 +1015,7 @@ public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.FrameBase
 public import CoreLean.WilsonLoop.Core.FrameBaseAtLink
 public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkFirst
+public import CoreLean.WilsonLoop.Core.FrameBaseAtLinkSecond
 public import CoreLean.WilsonLoop.Core.FrameBaseCurrent
 public import CoreLean.WilsonLoop.Core.FrameBaseGauge
 public import CoreLean.WilsonLoop.Core.FreeActionBase
