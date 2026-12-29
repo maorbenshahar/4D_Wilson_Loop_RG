@@ -909,6 +909,10 @@ theorem componentAttachments : True := by
   have _ := @IsComparisonMove.isMoveBoundAt
   -- the third identity: the configuration of the last test next to the surface of the hole.
   have _ := @MinimiserConstants.IsMinimalOrbit.exists_boxHalfMinimiser_eq_move_one
+  -- the first two identities: the bounds of a move on the sequence of the box, on the set Y_h^-.
+  have _ := @MinimiserConstants.IsLocalReferenceConstants.hasUnitGaugeOn_axialMinimiser
+  have _ := @Label.IsSmallOld.oldNbhd_two_subset_boxHalfInner
+  have _ := @Label.IsSmallOld.hasInsideBounds
   trivial
 
 end CoreLean.WilsonLoop
