@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AnchorReaction
+public import CoreLean.WilsonLoop.Core.AnchorReactionRoom
 public import CoreLean.WilsonLoop.Core.AverageChainRule
 public import CoreLean.WilsonLoop.Core.AverageTranslates
 public import CoreLean.WilsonLoop.Core.AxialTransformUnique
@@ -24,6 +26,7 @@ public import CoreLean.WilsonLoop.Core.BondLiftCovariance
 public import CoreLean.WilsonLoop.Core.BondLiftCurrentSize
 public import CoreLean.WilsonLoop.Core.BoundaryFieldDecay
 public import CoreLean.WilsonLoop.Core.BoundaryFieldFirst
+public import CoreLean.WilsonLoop.Core.BoundaryLayerCutoff
 public import CoreLean.WilsonLoop.Core.BoxActionCritical
 public import CoreLean.WilsonLoop.Core.BoxActionCriticalLabel
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSecond
@@ -50,7 +53,10 @@ public import CoreLean.WilsonLoop.Core.BoxShellActionGradient
 public import CoreLean.WilsonLoop.Core.CascadeComponents
 public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
+public import CoreLean.WilsonLoop.Core.ChainSourceFar
+public import CoreLean.WilsonLoop.Core.ChainSourceSupport
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
+public import CoreLean.WilsonLoop.Core.ChainAnchorBound
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainBoxRegularData
 public import CoreLean.WilsonLoop.Core.ChainCentreArgument
@@ -62,6 +68,8 @@ public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
+public import CoreLean.WilsonLoop.Core.ChainEntry
+public import CoreLean.WilsonLoop.Core.ChainExcess
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
@@ -72,12 +80,14 @@ public import CoreLean.WilsonLoop.Core.ChainFirstFrame
 public import CoreLean.WilsonLoop.Core.ChainFirstNearBoxes
 public import CoreLean.WilsonLoop.Core.ChainFirstOutput
 public import CoreLean.WilsonLoop.Core.ChainFirstTrivial
+public import CoreLean.WilsonLoop.Core.ChainFrameAway
 public import CoreLean.WilsonLoop.Core.ChainGauged
 public import CoreLean.WilsonLoop.Core.ChainHypotheses
 public import CoreLean.WilsonLoop.Core.ChainIdentities
 public import CoreLean.WilsonLoop.Core.ChainLabelData
 public import CoreLean.WilsonLoop.Core.ChainLabelField
 public import CoreLean.WilsonLoop.Core.ChainLink
+public import CoreLean.WilsonLoop.Core.ChainLinkSource
 public import CoreLean.WilsonLoop.Core.ChainMatchedRegular
 public import CoreLean.WilsonLoop.Core.ChainMembers
 public import CoreLean.WilsonLoop.Core.ChainMinimiserSetting
@@ -106,6 +116,7 @@ public import CoreLean.WilsonLoop.Core.ChainSecondTrivial
 public import CoreLean.WilsonLoop.Core.ChainRegularTerm
 public import CoreLean.WilsonLoop.Core.ChainSequences
 public import CoreLean.WilsonLoop.Core.ChainSourceFrame
+public import CoreLean.WilsonLoop.Core.ChainSourceSum
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.CoarseLoop
 public import CoreLean.WilsonLoop.Core.CollarCount
@@ -202,6 +213,10 @@ public import CoreLean.WilsonLoop.Core.LayerRepresentativeHistory
 public import CoreLean.WilsonLoop.Core.LiftCurlDefect
 public import CoreLean.WilsonLoop.Core.LiftEstimate
 public import CoreLean.WilsonLoop.Core.LiftSums
+public import CoreLean.WilsonLoop.Core.LinkChain
+public import CoreLean.WilsonLoop.Core.PlainChainFrame
+public import CoreLean.WilsonLoop.Core.LinkChainExists
+public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkRealAverages
 public import CoreLean.WilsonLoop.Core.LinkRestriction
 public import CoreLean.WilsonLoop.Core.LocalPartInequality
