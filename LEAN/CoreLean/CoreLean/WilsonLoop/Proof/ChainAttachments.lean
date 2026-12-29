@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ArgumentRotation
 public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.ThirdExistsDomains
+public import CoreLean.WilsonLoop.Core.ThirdExistsDomainsBase
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
 public import CoreLean.WilsonLoop.Core.CubeFieldLocality
@@ -665,6 +666,10 @@ theorem chainAttachments : True := by
   have _ := @IsEvaluationFamily.membership_free.{0}
   -- lem:third-exists for every domain of the chain, at complex pairs.
   have _ := @MinimiserConstants.exists_hasThirdHypothesesOn_at_complexPair
+  -- its hypotheses on the base of the centre and on the boundary field, from def:chain-base
+  -- and eq:third-exists.
+  have _ := @Label.AreSmallOld.exists_isCentreBase_of_isChainBase.{0}
+  have _ := @Label.spacingAt_mul_norm_le_of_unitNorm_AdF1_le
   trivial
 
 end CoreLean.WilsonLoop
