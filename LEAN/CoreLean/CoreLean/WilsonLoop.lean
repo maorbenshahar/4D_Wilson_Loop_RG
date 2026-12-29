@@ -4172,6 +4172,7 @@ public import CoreLean.WilsonLoop.Proof.LowerScaleActualNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleChain
 public import CoreLean.WilsonLoop.Proof.LowerScaleReading
 public import CoreLean.WilsonLoop.Proof.LowerScaleRest
+public import CoreLean.WilsonLoop.Proof.LowerScaleRestNumbers
 public import CoreLean.WilsonLoop.Proof.LowerScaleRestOld
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
