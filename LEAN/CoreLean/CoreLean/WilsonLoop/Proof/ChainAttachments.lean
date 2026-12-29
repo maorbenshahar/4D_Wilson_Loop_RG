@@ -587,6 +587,11 @@ theorem chainAttachments : True := by
   -- The inside and exterior rates of prop:third-configuration (i), (iii) and (iv).
   have _ := @Label.AreSmallOld.third_inside_bounds
   have _ := @Label.AreSmallOld.IsFirstFrame.thirdInner_surface
+  -- Core prop:third-configuration (ii), classification and local comparisons.
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.box_or_stage
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_of_far_end
+  have _ := @Label.AreSmallOld.IsThirdExponentBond.comparison_surface
+  have _ := @Label.AreSmallOld.IsStageFrameBounds.comparison
   trivial
 
 end CoreLean.WilsonLoop
