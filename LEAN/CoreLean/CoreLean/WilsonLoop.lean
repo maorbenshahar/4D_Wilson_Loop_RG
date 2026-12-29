@@ -2559,6 +2559,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdConstraintDecay
 public import CoreLean.WilsonLoop.Core.ThirdExists
 public import CoreLean.WilsonLoop.Core.ThirdExistsData
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
 public import CoreLean.WilsonLoop.Core.ThirdFieldAtRealPair
 public import CoreLean.WilsonLoop.Core.ThirdInsideBounds
 public import CoreLean.WilsonLoop.Core.ThirdInsideComplex

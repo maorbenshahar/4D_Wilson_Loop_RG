@@ -312,12 +312,8 @@ theorem exists_areBodyConfigsReal_of_isRealFirstBase [ConnectedSpace G.carrier]
       (hςM.trans hςϑ₂) hς₄ hB₂ hF₃ hreg hs₂ hH₂ hreal₂ 0
   obtain ⟨-, F₃', F₂, hconf⟩ := Hconf h₁ h₂ h₃ (by linarith)
   -- Replace the extension of the first minimiser by the one used to form 𝐇₂.
-  have heq := hF₃.mono (inter_subset_left (s₂ := ℓ.chainNewSupport 𝒳))
-  have heq' := heq.symm.trans hconf.first.eq
-  refine ⟨hς₀, F₂, fun H₁ ↦ ⟨⟨hconf.first.defined, heq, ?_⟩, hconf.second⟩⟩
-  intro j hj p hp
-  rw [plaqDev_congr (heq'.mono ((mem_plaquettesIn.1 hp).2.trans inter_subset_left))]
-  exact hconf.first.plaqDev_le j hj p hp
+  exact ⟨hς₀, F₂, fun H₁ ↦ ⟨hconf.first.congr
+    (hF₃.mono (inter_subset_left (s₂ := ℓ.chainNewSupport 𝒳))), hconf.second⟩⟩
 
 end MinimiserConstants
 

@@ -18,6 +18,8 @@ the base `W₀`, and the hypotheses of `prop:first-configuration` hold for this 
 
 * `Label.AreSmallOld.exists_fieldAverage_eq_complexAverages`: the averages of the reference field in
   the components.
+* `Label.AreSmallOld.exists_boxPairAt_fieldAverage_eq`: the objects of the boxes at the reference
+  field.
 * `LocalisedSetting.IsFlowBase.congr`: a base is read on the bonds of `Y'^∼`.
 * `Label.AreSmallOld.exists_isFirstArgument_arguments`: the hypotheses of
   `prop:first-configuration` at the centre of the chain.
@@ -102,6 +104,39 @@ theorem exists_fieldAverage_eq_complexAverages {r : ℝ} (hr : G.IsLogRadius r) 
   rw [SupportField.extend_restrict] at h
   exact h.trans (Scales.complexAverages_of_le _ ℓ.ord_le ▸ rfl)
 
+/-- **The objects of the boxes at the reference field** (Core, `def:chain-pair`(i),
+`prop:box-pair`): in the box of a component `X ⊆ Y₃` the fields `V^r_Λ` and the reference data `V₀`
+which are formed at the averages of the reference field are `V^r_Λ[U]` and `V₀[U]`, formed at the
+holomorphic averages, if the field is regular on `Y₃^∼` with a constant which is small in terms of
+`G`, `r` and `L`. -/
+theorem exists_boxPairAt_fieldAverage_eq {r : ℝ} (hr : G.IsLogRadius r) (L : ℕ) :
+    ∃ c > (0 : ℝ), ∀ {C : CubeSystem}, C.L = L → ∀ {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
+      {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+      (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G), 𝔫.cubeTest.r = r →
+      ∀ {Y : Finset (C.pi n ℓ.ord_le).Idx} {hG : G.LieInput} {t : ℝ} {U : GField G C.size},
+      0 ≤ t → t ≤ c →
+      SupportField.restrict ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) U ∈
+        regularFields (h𝒳.chainNewSeq hL)
+          ((C.pi n ℓ.ord_le).enlargeSites 1 ((C.pi n ℓ.ord_le).unionSites Y)) hG t →
+      ∀ X ∈ 𝒳, X ⊆ Y → ∀ b ∈ ℓ.treatedBoxBonds P X, ∀ (R : SignedPerm (Fin 4)) (s : ℝ)
+        (z : BoxPairCentre C n G),
+        ℓ.boxPairBackgroundAt P X 𝔫 R s z
+            (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le U).toConfig b.1 b.2 =
+          ℓ.boxPairBackgroundAt P X 𝔫 R s z (C.complexAverages U.toConfig n) b.1 b.2 ∧
+        ℓ.boxPairReferenceAt P X 𝔫 R s z
+            (fieldAverage C.toScales 𝔫.cubeTest.hr n ℓ.ord_le U).toConfig n b.1 b.2 =
+          ℓ.boxPairReferenceAt P X 𝔫 R s z (C.complexAverages U.toConfig n) n b.1 b.2 := by
+  obtain ⟨c, hc, hav⟩ := exists_fieldAverage_eq_complexAverages hr L
+  refine ⟨c, hc, ?_⟩
+  intro C hCL n ℓ P 𝒳 h𝒳 hL 𝔫 hr' Y hG t U ht htc hU X hX hXY b hb R s z
+  subst hr'
+  have hbX := (h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb
+  have key := hav hCL h𝒳 hL ht htc hU X hX hXY
+  exact ⟨CubeTestParams.boxPairBackground_apply_congr (fun d hd ↦ key d (mem_sdiff.1 hd).1) hbX,
+    CubeTestParams.boxPairReference_apply_congr
+      ((CubeGrid.isUnion_unionSites X).of_dvd (C.cells_side_dvd_pi ℓ.ord_le))
+        (fun d hd ↦ key d (mem_sdiff.1 hd).1) hbX⟩
+
 /-- **The hypotheses of `prop:first-configuration` at the centre of the chain** (Core, the proof of
 `prop:second-configuration`, "The regular data and the link"): there is `c > 0`, depending on `G`,
 `r` and `L`, such that, if the hypotheses hold at a pair with the base `W₀ = e^{ia₀𝐒₀}U` and the
@@ -129,7 +164,7 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
       h𝒳.IsFirstArgument hL 𝔫 R s ν Y z Zr Z hr c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₂
         ⟨expMul (C.spacing 0 : ℂ) B.form Z.base.toConfig, B.form, B.gauge⟩ (-B.form) 0
           Z.arguments := by
-  obtain ⟨c, hc, hav⟩ := exists_fieldAverage_eq_complexAverages hr L
+  obtain ⟨c, hc, hav⟩ := exists_boxPairAt_fieldAverage_eq hr L
   refine ⟨c, hc, ?_⟩
   intro C hCL 𝔫 n ℓ P 𝒳 h𝒳 hL R s ν Y z Zr Z c₉ B₈ ρ B₆ C₃ t τ₀ ε ϑ₁ B 𝔄 A' A hr' ht htc hτ₀ hε hδ
     hZ hA hS ϑ₂ hle
@@ -149,15 +184,12 @@ theorem exists_isFirstArgument_arguments {r : ℝ} (hr : G.IsLogRadius r) (L : �
       config_eq_move := fun b _ ↦ by ext1; simp [expMul, ChainCentre.arguments]
       isBoxArgument := ⟨hA.isBoxArgument.plaq, fun X hX hXY b hb ↦ by simpa using hε,
         hA.isBoxArgument.centre_eq⟩
-      boxField_eq := fun X hX hXY b hb ↦ ?_
+      boxField_eq := fun X hX hXY b hb ↦ (hZ.boxField_eq X hX hXY b hb).trans
+        (hav hCL h𝒳 hL 𝔫 rfl ht htc hZ.isReferenceField.mem_regularFields X hX hXY b hb _ _ _).1
       exists_le := ⟨τ₀, fun x hx ↦ ?_, by linarith⟩ }
   · have hin := le_of_mem_layerBonds_newSeqOn hb
     exact C.bondCells_subset hi
       ((isUnion_cells_unionSites ℓ Y).of_dvd (Scales.grid_side_dvd _ _ hin)) hb₁ hb₂
-  · refine (hZ.boxField_eq X hX hXY b hb).trans ?_
-    refine CubeTestParams.boxPairBackground_apply_congr (fun d hd ↦ ?_)
-      ((h𝒳 X hX).bondsMeeting_treatedBox_subset_bondsWithin ℓ.ord_le le_rfl hb)
-    exact hav hCL h𝒳 hL ht htc hZ.isReferenceField.mem_regularFields X hX hXY d (mem_sdiff.1 hd).1
   · change _ + 𝔖.unitNormOn _ _ _ 0 x ≤ τ₀
     rw [LocalisedSetting.unitNormOn_zero, add_zero]
     exact LocalisedSetting.weightedUnitNorm_le_of_unitNorm_le hδ hτ₀ (fun y hy ↦ by

@@ -66,6 +66,19 @@ theorem DomainSeq.IsRealMinimiser.mono {S : Scales} {e : ℕ} {he : e ≤ S.mT} 
     D.IsRealMinimiser hG W a₀v Z V F α' :=
   ⟨h.defined, h.eq, h.plaqDev_le.mono (fun _ ↦ subset_rfl) subset_rfl hα⟩
 
+omit [CompactSpace G.carrier] in
+/-- A gauge field which is on the support the real minimiser is a representative of it. -/
+theorem DomainSeq.IsRealMinimiser.congr {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R]
+    {D : DomainSeq S e he R} {hG : G.LieInput} {W : Finset (Site S.size)} {a₀v : ℝ}
+    {Z : MinimiserCentre G S} {V : ComplexData N S} {F F' : GField G S.size} {α : ℝ}
+    (h : D.IsRealMinimiser hG W a₀v Z V F α)
+    (hF : EqOnBondsIn W (D.centredMinimiser hG W Z V) F'.toConfig) :
+    D.IsRealMinimiser hG W a₀v Z V F' α :=
+  ⟨h.defined, hF, fun j hj p hp ↦ by
+    rw [plaqDev_congr ((hF.symm.trans h.eq).mono ((mem_plaquettesIn.1 hp).2.trans
+      inter_subset_left))]
+    exact h.plaqDev_le j hj p hp⟩
+
 namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
