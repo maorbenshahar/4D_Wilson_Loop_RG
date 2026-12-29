@@ -875,6 +875,9 @@ theorem chainAttachments : True := by
   have _ := @OperationPairs.same_order_trivial
   -- Core prop:membership-operation, the three polydiscs and the currents.
   have _ := @OperationPairs.Family.membership_operation_product.{0}
+  -- The label, the order-zero test and the set of a piece in def:term-pieces.
+  have _ := @OperationPairs.Reading.ofScale
+  have _ := @OperationPairs.reading_at_piece.{0}
   trivial
 
 end CoreLean.WilsonLoop
