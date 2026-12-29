@@ -171,9 +171,9 @@ variable [NeZero N] [CompactSpace G.carrier]
   {g : Site C.size → G.carrier} {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L eMc : ℕ} {K : MinimiserConstants G r L}
 
-local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "W" => Label.componentSupport ℓ X
 local notation "𝔱" => TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-local notation "F" => SupportField.extend 1 (SupportField.restrict W (Z.field m))
+local notation "F" => SupportField.extend (Z.field m) (SupportField.restrict W (Z.field m))
 local notation "V" => SupportField.extend 1 (SupportField.restrict (LocalisedSetting.X R) U)
 local notation "avg" => fieldAverage C.toScales 𝔫.cubeTest.hr
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
@@ -205,7 +205,7 @@ theorem stageStraight_rows (hm : ord + m < n) (hR : P.depth + 2 ≤ C.R n)
       ‖((v : (Mat)ˣ) : Mat) - ((w : (Mat)ˣ) : Mat)‖ ≤ d := by
   obtain ⟨j, hj, T, hij, he, hT, hs, hΩ, hbT⟩ := stageStraight_region hm hR hb hy hd
   obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbT
-  have hw : T ⊆ W := hs.trans (sdiff_subset.trans stageFrameDomain_subset)
+  have hw : T ⊆ W := hs.trans (h𝒳.stageFrameSupport_subset_componentSupport hX)
   have hM := (h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL m).toMinimiserUniquenessHyp
   have hreg := hM.axialMinimiser_mem_regularFields 𝔱 ha ha' hA
   have hchain := hM.isAxialGaugeOn_axialMinimiser 𝔱 hZ.isRegularData
@@ -224,7 +224,7 @@ theorem stageStraight_rows (hm : ord + m < n) (hR : P.depth + 2 ≤ C.R n)
     (bondDeviation_le_ofReal_iff_norm_sub_le hd₀).1 hbd⟩
   · intro x μ ρ hp
     rw [plaqDev_gauge]
-    exact plaqDev_extend_le_of_mem_regularFields D 𝔫.cubeTest.hG hα hreg 1 hj
+    exact plaqDev_extend_le_of_mem_regularFields D 𝔫.cubeTest.hG hα hreg (Z.field m) hj
       (hp.trans (subset_inter hw (hΩ.trans inter_subset_left)))
   · intro x hx l hl
     have hsc := hl.trans_le (((D).toDomSeq.mem_iff x j).1

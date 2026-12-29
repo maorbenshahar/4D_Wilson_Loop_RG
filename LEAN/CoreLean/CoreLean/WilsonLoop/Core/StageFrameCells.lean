@@ -213,6 +213,7 @@ theorem dataNorm_le (hη : 0 ≤ η) {δ : ℝ} (hδ : 0 ≤ δ) (x : Site C.siz
 rows use the relative move of `lem:stage-frame` (c). -/
 theorem isStageLinkData
     (ha : ∀ l ∈ ({m, m + 1} : Finset ℕ), ∀ i hi, ∀ b ∈ (h𝒳 X hX).stageDataBonds hL 𝔫 l i hi,
+      b ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       (h𝒳 X hX).pairLabelData hL 𝔫 Z W A l i b.1 b.2 =
         C.complexAverage i hi ((h𝒳 X hX).pairLabelConfig hL 𝔫 Z W A l) b.1 b.2)
     (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) current
@@ -238,7 +239,8 @@ theorem isStageLinkData
     rfl
   rcases H with ⟨hb', hg, hh⟩ | ⟨hz, -, hg, hcut⟩
   · rw [hg _ (mem_insert_self ..), hg _ (mem_insert_of_mem (mem_singleton_self _)),
-      stageCommonRow hm hb' hb hy hk (fun l hl ↦ ha l hl i hi b)]
+      stageCommonRow hm hb' hb hy hk (fun l hl hd ↦ ha l hl i hi b hd
+        (Scales.bondsWithin_mono (h𝒳.stageFrameSupport_subset_componentSupport hX) hy))]
     rcases hh with ⟨he, hz⟩ | ⟨hz, ht⟩
     · have hu : EqOnBondsIn (C.bondCells hi b) innerMove B.config := fun d hd ↦ by
         rw [expMul, hz d hd, smul_zero, expU_zero, one_mul]
@@ -289,7 +291,7 @@ theorem StageCutoffCells.hasStageRestriction {ν : FlowNumbers} {z' u : Site C.s
       current (fun y ↦ z' y * u y * k y) := by
   have h₁ : (setting).Y ⊆ (parent).Y := stageFrameSupport_mono (Nat.le_succ m)
   exact (exists_hasStageRestriction G).choose_spec.2 hT hradius hbound ht hδ hf hreal
-    hz hu hk ha₀ hb₀ hd₀ hs (h.isStageLinkData ha hc
+    hz hu hk ha₀ hb₀ hd₀ hs (h.isStageLinkData (fun l hl i hi d hd _ ↦ ha l hl i hi d hd) hc
       (fun l hl ↦ hframe l (bondsIn_mono h₁ hl)) (hcol.containsLayerBlocks hwidth)) hmin
 
 /-- Include the transition rows with `ω_X` in `lem:stage-frame` (ii). The

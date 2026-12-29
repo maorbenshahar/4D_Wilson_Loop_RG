@@ -166,6 +166,15 @@ local notation "src" => fun proof ↦ Label.stageFrameExponent ℓ P X 𝔫.cube
 local notation "innerMove" => expMul (C.spacing 0 : ℂ) (stageInnerForm θ k f) B.config
 local notation "fullMove" => expMul (C.spacing 0 : ℂ) (stageOuterForm k f) B.config
 
+/-- The stage frame avoids the second neighbourhood, hence lies in the support of
+the component (Core, `lem:stage-frame`, convention after `def:successive-sequences`). -/
+theorem stageFrameSupport_subset_componentSupport (h𝒳 : ℓ.AreSmallOld P 𝒳) (hX : X ∈ 𝒳) :
+    ℓ.stageFrameSupport P 𝒳 X m ⊆ ℓ.componentSupport X := by
+  intro x hx
+  obtain ⟨hx, hn⟩ := mem_sdiff.1 hx
+  exact (h𝒳 X hX).mem_componentSupport_of_notMem_oldNbhd (stageFrameDomain_subset hx)
+    (k := 2) fun h ↦ hn (mem_chainNbhd.2 ⟨X, hX, h⟩)
+
 /-- The common row of `lem:stage-frame` (b), with the actual exponent on the
 fine bonds. There is no smallness test in this algebraic identity. -/
 theorem stageCommonRow (hm : ord < n) {i : ℕ} {hi : i ≤ C.k}

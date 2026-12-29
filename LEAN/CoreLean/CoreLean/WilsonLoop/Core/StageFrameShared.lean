@@ -512,6 +512,7 @@ theorem StageSharedCells.isStageLinkData {hm : ord + m < n}
     (hR : P.depth + 2 ≤ C.R n)
     (hθ : IsHoleCutoff C.toScales 𝔫.cubeTest.eMc ord hole θ)
     (ha : ∀ l ∈ ({m, m + 1} : Finset ℕ), ∀ i hi, ∀ b ∈ (h𝒳 X hX).stageDataBonds hL 𝔫 l i hi,
+      b ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       (h𝒳 X hX).pairLabelData hL 𝔫 Z W A l i b.1 b.2 =
         C.complexAverage i hi ((h𝒳 X hX).pairLabelConfig hL 𝔫 Z W A l) b.1 b.2)
     (hc : EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) current
@@ -531,7 +532,8 @@ theorem StageSharedCells.isStageLinkData {hm : ord + m < n}
   split_ifs at H with hd
   · have hn : b ∉ (R).boundaryBonds n Y i hi := fun he ↦
       (mem_sdiff.1 (mem_inter.1 he).1).2 hd
-    rw [ite_eq_right hn, stageCommonRow hm hd hb hy hk (fun l hl ↦ ha l hl i hi b)]
+    rw [ite_eq_right hn, stageCommonRow hm hd hb hy hk (fun l hl hd ↦ ha l hl i hi b hd
+        (Scales.bondsWithin_mono (h𝒳.stageFrameSupport_subset_componentSupport hX) hy))]
     rcases H with ⟨he, hg, hz⟩ | ⟨hz, ht⟩
     · have hu : EqOnBondsIn (C.bondCells hi b) moved B.config := fun d h ↦ by
         rw [expMul, hz d h, smul_zero, expU_zero, one_mul]

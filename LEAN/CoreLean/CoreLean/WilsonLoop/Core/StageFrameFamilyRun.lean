@@ -66,7 +66,7 @@ variable [NeZero N] [CompactSpace G.carrier]
 variable (h𝒳 hX hL 𝔫 Z W A m) in
 /-- The background field in the real chart of stage `m`. -/
 def stagePairForm (p : E) : Form1 N C.size :=
-  (seq m).backgroundForm 𝔫.cubeTest.hG ((C.pi n ℓ.ord_le).unionSites X)
+  (seq m).backgroundForm 𝔫.cubeTest.hG (ℓ.componentSupport X)
     ((h𝒳 X hX).realLabelData hL 𝔫 Z.data Z.coord m) (Z.field m) Z.radius Z.bound
     ((h𝒳 X hX).stageRows hL 𝔫 Z m ((h𝒳 X hX).pairLabelData hL 𝔫 Z (W p) (A p) m))
 
@@ -190,7 +190,7 @@ local notation "δ₂" => BackgroundFieldNumbers.δ₂ Kd
 local notation "ρ" => Exists.choose (DomainSeq.exists_complexAverages_complexAxialMinimiser_eq
   𝔫.cubeTest.hr 𝔫.cubeTest.hG C.L)
 local notation "realRows" => fun i ↦ realLabelData (h𝒳 X hX) hL 𝔫 Z.data Z.coord i
-local notation "sites" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "sites" => Label.componentSupport ℓ X
 local notation "centre" => fun i ↦ MinimiserCentre.restrictedCentre
   (stageCentre (h𝒳 X hX) hL 𝔫 Z i) 𝔫.cubeTest.hr sites Kd ε
 local notation "flow" => fun i ↦ stageFlowSize Cl (StageFrameData.a (T i) + StageFrameData.b (T i))
@@ -315,7 +315,7 @@ theorem stageFrameFamily_run_of_form_control
   have hdepth : T P.depth = L := stageFrameFamily_depth
   have hstep (i) (hi : i < P.depth) : T i = child i hi (T (i + 1)) := stageFrameFamily_step hi
   have hrel (i) (hi : i < P.depth) (p) (hp : p ∈ Q) :
-      EqOnBondsIn sites (cfg i p)
+      EqOnBondsIn ((C.pi n ℓ.ord_le).unionSites X) (cfg i p)
         ((expMul (C.spacing 0 : ℂ) (f i p) (cfg (i + 1) p)).gauge (z i p)) ∧
       ∀ y ∈ siteNbhd (Yₘ i) width, ∀ j, StageStrip ℓ P.toOperationParams X i y j →
         unitNorm (cfg (i + 1) p) (f i p) ((seq i).spacingAt y) y +

@@ -49,18 +49,19 @@ namespace Label.IsSmallOld
 variable {hX : ℓ.IsSmallOld P X}
 
 /-- Core `lem:stage-frame` (b). The average of the actual complex minimiser
-is the prescribed datum on every layer bond with both ends in the component.
+is the prescribed datum on every layer bond with both ends in `X ∩ W⁺`.
 The radius is independent of the stage and of the coupling. -/
 theorem IsLabelDataDefined.stage_average (h : hX.IsLabelDataDefined hL 𝔫 Z W A)
     (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
     (ha : 0 ≤ 𝔫.cubeTest.a₀v) (ha' : 𝔫.cubeTest.a₀v ≤ ρ)
     (hB : 0 ≤ Z.bound) (hr₀ : Z.radius ≤ ρ) (hBρ : Z.bound * Z.radius ≤ ρ)
     (hm : ord + m ≤ n) {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site (C.cellNum i)}
-    (hb : b ∈ hX.stageDataBonds hL 𝔫 m i hi) :
+    (hb : b ∈ hX.stageDataBonds hL 𝔫 m i hi)
+    (hs : b ∈ C.bondsWithin i hi (ℓ.componentSupport X)) :
     hX.pairLabelData hL 𝔫 Z W A m i b.1 b.2 =
       C.complexAverage i hi (hX.pairLabelConfig hL 𝔫 Z W A m) b.1 b.2 := by
-  obtain ⟨hb, hy⟩ := mem_inter.1 hb
-  obtain ⟨hx, hz⟩ := Scales.mem_bondsWithin.1 hy
+  have hb := (mem_inter.1 hb).1
+  obtain ⟨hx, hz⟩ := Scales.mem_bondsWithin.1 hs
   have H := h𝔫.minimiserHyp_stageLocalSeq hX hL m
   have hc := H.hasCollar.containsLayerBlocks H.two_mul_L_le i hi b hb hx hz
   have he := (Exists.choose_spec avgChart).2 rfl C.two_le_mT _ H.two_mul_L_le _ H.hasCollar _
@@ -76,6 +77,7 @@ theorem IsStageFramePair.stage_averages (h : hX.IsStageFramePair hL 𝔫 Z W A m
     (ha : 0 ≤ 𝔫.cubeTest.a₀v) (ha' : 𝔫.cubeTest.a₀v ≤ ρ)
     (hB : 0 ≤ Z.bound) (hr₀ : Z.radius ≤ ρ) (hBρ : Z.bound * Z.radius ≤ ρ) :
     ∀ l ∈ ({m, m + 1} : Finset ℕ), ∀ i hi, ∀ b ∈ hX.stageDataBonds hL 𝔫 l i hi,
+      b ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       hX.pairLabelData hL 𝔫 Z W A l i b.1 b.2 =
         C.complexAverage i hi (hX.pairLabelConfig hL 𝔫 Z W A l) b.1 b.2 := by
   intro l hl i hi b hb
@@ -193,13 +195,36 @@ namespace Label.IsSmallOld
 open Lattices DomainSeq RetainedGaugedBound
 
 variable {hX : ℓ.IsSmallOld P X}
+private theorem block_subset_or_eq {S : Scales} {e : ℕ} {he : e ≤ S.mT}
+    {R : ℕ} [NeZero R] {D : DomainSeq S e he R} {T : Finset (Site S.size)}
+    (hT : D.Ω 1 ⊆ T) {x y} (hy : y ∈ D.blockSites (D.blockPoint x)) :
+    D.blockSites (D.blockPoint x) ⊆ T ∨ y = x := by
+  have sub (i) (hi : i ≤ S.k) (e : i = (D.blockPoint x).val.1) :
+      (S.cells i hi).sites ((S.cells i hi).cubeOf x) = D.blockSites (D.blockPoint x) := by
+    subst i
+    rw [CubeGrid.mem_sites.1 (D.mem_blockSites_blockPoint x)]
+    rfl
+  have eq := sub _ (D.toDomSeq.sc_le x) (sc_eq_of_mem_blockSites (D.mem_blockSites_blockPoint x))
+  rcases Nat.eq_zero_or_pos (D.toDomSeq.sc x) with h₀ | hpos
+  · right
+    rw [← eq] at hy
+    have key : ∀ i (hi : i ≤ S.k), i = 0 →
+        y ∈ (S.cells i hi).sites ((S.cells i hi).cubeOf x) → y = x := by
+      rintro i hi rfl h
+      rw [← S.centre_cubeOf_zero y, ← S.centre_cubeOf_zero x, CubeGrid.mem_sites.1 h]
+    exact key _ _ h₀ hy
+  · left
+    rw [← eq]
+    exact isBlockUnion_of_Ω_one_subset hT x (hT (D.Ω_anti hpos (D.toDomSeq.mem_sc x)))
+
 local notation "D" => IsSmallOld.stageLocalSeq hX hL 𝔫 m
 local notation "Y" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
 local notation "c₊" => pairLabelConfig hX hL 𝔫 Z W A (m + 1)
 local notation "rows" => fun a ↦ hX.stageRows hL 𝔫 Z m (hX.pairLabelData hL 𝔫 Z W a m)
 local notation "U" => Z.field m
 local notation "V" => hX.realLabelData hL 𝔫 Z.data Z.coord m
-local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG Y V U Z.radius Z.bound
+local notation "H" => DomainSeq.backgroundForm D 𝔫.cubeTest.hG
+  (Label.componentSupport ℓ X) V U Z.radius Z.bound
 local notation "field₀" => DomainSeq.linkDifferenceForm D (GField.toConfig U)
   (H ((rows) A)) (H ((rows) (omitStage A m)))
 local notation "gauge₀" => DomainSeq.linkGauge D (GField.toConfig U)
@@ -213,8 +238,8 @@ of the new move gives the block constant. This applies to the current
 and omitted chart on the block of every site of the component. -/
 theorem IsStageFramePair.block_gauge (h : hX.IsStageFramePair hL 𝔫 Z W A m s)
     (hm : ord + m < n) (h𝔫 : 𝔫.MinimiserSetting K hr hG eMc)
-    (hZ : (D).IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG Y 𝔫.cubeTest.a₀v
-      𝔫.cubeTest.a₁v (hX.stageCentre hL 𝔫 Z m))
+    (hZ : (D).IsRegularCentre 𝔫.cubeTest.hr 𝔫.cubeTest.hG (ℓ.componentSupport X)
+      𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v (hX.stageCentre hL 𝔫 Z m))
     (ha : 0 ≤ 𝔫.cubeTest.a₀v) (ha' : 𝔫.cubeTest.a₀v ≤ regAvgSmallConst G 𝔫.cubeTest.r C.L)
     (hpl : 𝔫.cubeTest.a₀v ≤ t₀) (hb : 0 ≤ Z.bound)
     (hsm : Z.bound * Z.radius ≤ min t₀ (1 / 256)) :
@@ -253,19 +278,14 @@ theorem IsStageFramePair.block_gauge (h : hX.IsStageFramePair hL 𝔫 Z W A m s)
   refine ⟨he, ?_, ?_⟩
   · rw [gaugedMove_eq_gauge, hraw, Config.gauge_gauge, inv_mul_cancel_right]
     exact he
-  intro x hxY y hy
+  intro x _ y hy
   let p := (D).blockPoint x
   have hx := (D).mem_blockSites_blockPoint x
   have hsc := sc_eq_of_mem_blockSites hx
   have hM := h𝔫.minimiserHyp_stageLocalSeq hX hL m
-  have hsub : (D).blockSites p ⊆ Y := by
-    have hu := isBlockUnion_of_Ω_one_subset hM.hasCollar.Ω_one_subset x hxY
-    have heq (i) (hi : i ≤ C.k) (e : i = p.val.1) :
-        (C.cells i hi).sites ((C.cells i hi).cubeOf x) = (D).blockSites p := by
-      subst i
-      rw [CubeGrid.mem_sites.1 hx]
-      rfl
-    exact (heq _ ((D).toDomSeq.sc_le x) hsc).symm.subset.trans hu
+  rcases block_subset_or_eq hM.hasCollar.Ω_one_subset hy with hsub | rfl
+  swap
+  · rfl
   have hreg := (hM.toMinimiserUniquenessHyp.isMinimal_axialMinimiser
     (TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG) hZ.isRegularData).1.1
   rw [← hZ.restrict_field] at hreg
@@ -286,7 +306,8 @@ theorem IsStageFramePair.block_gauge (h : hX.IsStageFramePair hL 𝔫 Z W A m s)
   have haxNext : AxialOnBlock (D).toSeqDom p ((c₊).cast (D).size_eq_N0) := by
     have h₁ := (axialOnBlock_gauge_iff (ht h.omitted).1 (ht h.omitted).2).2 (hfollow J)
     rw [← gaugedMove_eq_gauge] at h₁
-    exact axialOnBlock_congr h₁ (agreesOnDeterminingBlock_cast (h.succ.mono hsub))
+    exact axialOnBlock_congr h₁
+      (agreesOnDeterminingBlock_cast (h.succ.mono (hsub.trans inter_subset_left)))
   have h₂ := (hfollow F).gauge (ht h.current).1 (ht h.omitted).2
   have he' : EqOnBondsIn ((D).blockSites p)
       ((moveC (U).toConfig ((C.spacing 0 : ℂ) • F)).gauge ((D).moveGauge J (U).toConfig))
@@ -295,7 +316,7 @@ theorem IsStageFramePair.block_gauge (h : hX.IsStageFramePair hL 𝔫 Z W A m s)
     rw [gaugedMove_eq_gauge, Config.gauge_gauge, Config.gauge_gauge, inv_mul_cancel,
       Config.gauge_one, DomainSeq.linkGauge, mul_inv_rev, inv_inv, inv_mul_cancel_right] at h'
     rw [hraw]
-    exact h'.mono hsub
+    exact h'.mono (hsub.trans inter_subset_left)
   have h₃ := h₂.congr_config he'
   have h₄ : (D).FollowsChains p (moveC c₊ ((C.spacing 0 : ℂ) • field₀))
       ((D).moveGauge field₀ c₊) := by

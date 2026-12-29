@@ -212,6 +212,7 @@ theorem ready_run_of_shared_data_of_form_control
       AnalyticOnNhd ℂ (fun p ↦ f m p d.1 d.2) Q ∧
       ∀ p ∈ Qℝ, κ (m + 1) p d.2 ∈ G.carrier ∧ f m p d.1 d.2 ∈ G.lie)
     (havg : ∀ l ≤ P.depth, ∀ p ∈ Q, ∀ i hi, ∀ d ∈ (h𝒳 X hX).stageDataBonds hL 𝔫 l i hi,
+      d ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       (h𝒳 X hX).pairLabelData hL 𝔫 Z (W p) (A p) l i d.1 d.2 =
         C.complexAverage i hi (cfg l p) d.1 d.2)
     (hrows : ∀ m < P.depth, ∀ p ∈ Q, ∀ h : ord + m < n, ∃ u η, (T m).b = max u η ∧
@@ -483,6 +484,7 @@ theorem ready_run_of_shared_data
       AnalyticOnNhd ℂ (fun p ↦ f m p d.1 d.2) Q ∧
       ∀ p ∈ Qℝ, κ (m + 1) p d.2 ∈ G.carrier ∧ f m p d.1 d.2 ∈ G.lie)
     (havg : ∀ l ≤ P.depth, ∀ p ∈ Q, ∀ i hi, ∀ d ∈ (h𝒳 X hX).stageDataBonds hL 𝔫 l i hi,
+      d ∈ C.bondsWithin i hi (ℓ.componentSupport X) →
       (h𝒳 X hX).pairLabelData hL 𝔫 Z (W p) (A p) l i d.1 d.2 =
         C.complexAverage i hi (cfg l p) d.1 d.2)
     (hrows : ∀ m < P.depth, ∀ p ∈ Q, ∀ h : ord + m < n, ∃ u η, (T m).b = max u η ∧

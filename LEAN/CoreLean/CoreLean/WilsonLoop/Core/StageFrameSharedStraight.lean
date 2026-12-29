@@ -47,7 +47,7 @@ variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {𝔫 : StageNumbers C G}
 local notation "D" => IsSmallOld.stageLocalSeq (h𝒳 X hX) hL 𝔫 m
 local notation "R" => stageFrameSetting h𝒳 (StageNumbers.toBoundaryParams 𝔫) hL hX m
 local notation "ord" => OperationParams.oldOrder (ROperationParams.toOperationParams P) n
-local notation "W" => CubeGrid.unionSites (C.pi n ℓ.ord_le) X
+local notation "W" => Label.componentSupport ℓ X
 local notation "Λ" => Label.treatedBox ℓ (ROperationParams.toOperationParams P) X
 local notation "A₃" => Label.oldNbhd ℓ X ord 3
 local notation "𝔱" => TransportRule.mean C.toScales 𝔫.cubeTest.hr 𝔫.cubeTest.hG
@@ -109,7 +109,7 @@ variable [NeZero N] [CompactSpace G.carrier]
   {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput}
   {L eMc : ℕ} {K : MinimiserConstants G r L}
 
-local notation "F" => SupportField.extend 1 (SupportField.restrict W (Z.field m))
+local notation "F" => SupportField.extend (Z.field m) (SupportField.restrict W (Z.field m))
 local notation "V" => SupportField.extend 1 (SupportField.restrict (LocalisedSetting.X R) U)
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
@@ -200,7 +200,7 @@ theorem stageBox_coarse (hm : ord + m < n)
   obtain ⟨hx, hy⟩ := mem_bondsIn.1 hc
   have hx' := CubeGrid.mem_pointsIn.1 hx
   have hy' := CubeGrid.mem_pointsIn.1 hy
-  have hw : T ⊆ W := hs.trans (sdiff_subset.trans stageFrameDomain_subset)
+  have hw : T ⊆ W := hs.trans (h𝒳.stageFrameSupport_subset_componentSupport hX)
   have hcells := C.bondCells_subset hj hT hx' hy'
   have hout (x) (hxt : x ∈ T) : x ∉ (D).Ω (j + 1) := by
     rcases hloc with ⟨e, _⟩ | ⟨e, hs'⟩ <;> subst j
@@ -233,7 +233,7 @@ theorem stageBox_coarse (hm : ord + m < n)
           h𝒳.stageΩ_subset_chainOldΩ hX P.depth _ h')
       exact mem_inter.2 ⟨(DomainSeq.mem_layerBonds _).2
         ⟨.inl ((h𝒳 X hX).stageLocalSeq_Ω_mono hL 𝔫 hm' n (hΩ hx')), hn _, hn _⟩,
-        Scales.bondsWithin_mono sdiff_subset hb⟩
+        Scales.bondsWithin_mono (sdiff_subset.trans inter_subset_left) hb⟩
     erw [heq, htop c hlN hb, fieldAverage_gauge, GField.gauge,
       hv _ (hw hx') (disjoint_left.1 hdis hx'), hv _ (hw hy') (disjoint_left.1 hdis hy')]
     erw [one_mul, inv_one, mul_one, sub_self, norm_zero]
@@ -285,7 +285,7 @@ theorem stageBox_rows (hm : ord + m < n)
         δ + ϑ + K₀ * t * (C.spacing ord / C.spacing n) := by
   obtain ⟨j, hj, T, hij, hT, hs, hΩ, hbT, hloc⟩ := stageBox_region hm hR hb hy hd
   obtain ⟨hx, hy⟩ := Scales.mem_bondsWithin.1 hbT
-  have hw : T ⊆ W := hs.trans (sdiff_subset.trans stageFrameDomain_subset)
+  have hw : T ⊆ W := hs.trans (h𝒳.stageFrameSupport_subset_componentSupport hX)
   have htX := hs.trans (R).Y_subset_X
   have hM := (h𝔫.minimiserHyp_stageLocalSeq (h𝒳 X hX) hL m).toMinimiserUniquenessHyp
   have hreg := hM.axialMinimiser_mem_regularFields 𝔱 ha ha' hA
@@ -331,7 +331,7 @@ theorem stageBox_rows (hm : ord + m < n)
       (add_nonneg (add_nonneg hN.δ_nonneg hN.ϑ_nonneg) hd₀)).1 hbd⟩
   · intro x μ ρ hp
     rw [plaqDev_gauge]
-    exact plaqDev_extend_le_of_mem_regularFields D 𝔫.cubeTest.hG hα hreg 1 hj
+    exact plaqDev_extend_le_of_mem_regularFields D 𝔫.cubeTest.hG hα hreg (Z.field m) hj
       (hp.trans (subset_inter hw (hΩ.trans inter_subset_left)))
   · intro x hx l hl
     have hsc := hl.trans_le (((D).toDomSeq.mem_iff x j).1
