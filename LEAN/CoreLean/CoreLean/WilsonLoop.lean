@@ -574,6 +574,7 @@ public import CoreLean.WilsonLoop.Core.ChainFarSupportedUniform
 public import CoreLean.WilsonLoop.Core.ChainFieldDecay
 public import CoreLean.WilsonLoop.Core.ChainFieldDomains
 public import CoreLean.WilsonLoop.Core.ChainFieldParameters
+public import CoreLean.WilsonLoop.Core.ChainFieldRowsSupport
 public import CoreLean.WilsonLoop.Core.ChainFieldsNonempty
 public import CoreLean.WilsonLoop.Core.ChainFieldsTrivial
 public import CoreLean.WilsonLoop.Core.ChainFirstAdmissible

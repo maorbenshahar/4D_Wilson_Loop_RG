@@ -1309,6 +1309,13 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.firstFieldDomain_subset
   have _ := @Label.AreSmallOld.secondFieldDomain_subset_inter
   have _ := @Label.exists_chainFamilies_fieldDomains
+  -- Core, after def:chain-fields: the constraint fields of the three fields vanish off the bonds of
+  -- their Dirichlet domains.
+  have _ := @Label.AreSmallOld.firstFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.secondFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.thirdFieldRows_eq_zero_of_notMem_domain
+  have _ := @Label.AreSmallOld.cutRows_support_thirdFieldRows_eq_zero
+  have _ := @Label.AreSmallOld.pairLabelData_eq_oldField
   trivial
 
 end CoreLean.WilsonLoop
