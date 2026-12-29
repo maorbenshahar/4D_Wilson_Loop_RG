@@ -27,6 +27,7 @@ The two are cases of one statement, for a sequence of domains inside the old seq
   `.hasCollarFlow_secondSetting`, `.hasCollarFlow_thirdSetting`: `lem:collar-flow`.
 * `MinimiserConstants.IsChainLinkConstants.hasChainLink_outerSetting`,
   `.hasChainLink_secondSetting`, `.hasChainLink_thirdSetting`: `lem:chain-link`.
+* `Label.AreSmallOld.isSupport_firstSetting`: the domain of the first link is a support.
 * `MinimiserConstants.IsMinimalOrbit.minimiserHyp_firstSetting`, `minimiserHyp_secondSetting`:
   `thm:minimiser` in the settings of the two links.
 
@@ -257,6 +258,21 @@ theorem IsChainLinkConstants.hasChainLink_thirdSetting
         Cl :=
   h.hasChainLink_outerSetting h𝔫 hMc hL h1 hn hYc hY (Label.chainOldΩ_of_le_oldOrder le_rfl).symm
 
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- **`Y₃` is a support in the setting of the first link** (Core, the remark after
+`def:localised-sequence`), for the grid `π^{M₁}_0` and the number `R₂` with `R₂ M₁ ≤ M_c`; the
+second setting is `Label.AreSmallOld.isSupport_outerSetting`. -/
+theorem _root_.CoreLean.WilsonLoop.Label.AreSmallOld.isSupport_firstSetting
+    (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L) {𝔟 : BoundaryParams C G} (hM₁ : 0 < 𝔟.M₁) {eM₁ : ℕ}
+    (heM₁ : eM₁ ≤ 𝔟.eMc) {R₂ : ℕ} (hR₂ : R₂ * C.L ^ eM₁ ≤ C.L ^ 𝔟.eMc)
+    (Y : Finset (C.pi n ℓ.ord_le).Idx) :
+    (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsSupport eM₁
+      (heM₁.trans (𝔟.heMc.trans (Nat.le_add_right _ _))) R₂ := by
+  have hu := 𝔟.isUnion_grid_of_isUnion_pi (CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y)
+  exact ⟨DomainSeq.localisedSeqSupport (D := h𝒳.chainNewSeq hL) (heMc_le := 𝔟.eMc_le_eM)
+    (hR := le_rfl) (hp := ℓ.ord_le) (hu.of_dvd (Scales.grid_side_dvd _ _ (by omega))) (fun _ ↦ hu)
+      hM₁ hR₂, rfl⟩
+
 /-- **The hypotheses of `thm:minimiser` hold for the new sequence localised to a domain `Y₃` of
 `𝐃_n`, on `Y₃`** (Core, `thm:minimiser`, the remark after `def:localised-sequence`), at the numbers
 of the tests. -/
@@ -270,13 +286,9 @@ theorem IsMinimalOrbit.minimiserHyp_firstSetting (hK : K.IsMinimalOrbit hr hG)
   refine 𝔫.toBoundaryParams_induction (p := fun 𝔟 ↦ (h𝒳.firstSetting 𝔟 hL
     ((C.pi n ℓ.ord_le).unionSites Y)).D'.MinimiserHyp 𝔟.hr ((C.pi n ℓ.ord_le).unionSites Y) 𝔟.hG
       K.a₀v K.a₁v K.B₃) h𝔫 fun hmT 𝔱 h₁ h₂ ↦ ?_
-  have hu := BoundaryParams.isUnion_grid_of_isUnion_pi
-    ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩
-    (CubeGrid.isUnion_unionSites (g := C.pi n ℓ.ord_le) Y)
   exact hK.minimiserHyp (K.fits_of_le rfl hmT hMc (by norm_num) le_rfl _)
-    (DomainSeq.localisedSeqSupport (heM₁ := by omega) (heMc_le := by omega) (hR := le_rfl)
-      (hu.of_dvd (Scales.grid_side_dvd _ _ (by change K.eM₁ ≤ eMc + 1; omega))) (fun _ ↦ hu)
-        K.M₁_pos hMc)
+    (h𝒳.isSupport_firstSetting hL (𝔟 := ⟨K.cubeTestParams hr hG C eMc hmT, 𝔱, h₁, h₂⟩) K.M₁_pos
+      he₁ hMc Y).toSupport
 
 /-- **The hypotheses of `thm:minimiser` hold for the refinement of the old sequence on `Y₂ ∖ 𝒲₂`**
 (Core, `lem:second-sequence`), at the numbers of the tests. -/
