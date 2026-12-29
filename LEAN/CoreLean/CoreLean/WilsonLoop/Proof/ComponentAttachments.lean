@@ -839,6 +839,11 @@ theorem componentAttachments : True := by
   have _ := @DomainSeq.exists_linkError_le
   have _ := @ChainFar.isStep_zero
   have _ := @ChainFar.Source.ofSeq
+  -- The two third configurations (eq:chain-far-configuration), including their dependence
+  -- on the logarithmic rows at a common base.
+  have _ := @Label.AreSmallOld.chainFarConfiguration
+  have _ := @DomainSeq.IsSupportBackgroundBase.exists_analyticAt_linkDifferenceForm
+  have _ := @DomainSeq.IsSupportBackgroundBase.linkDifferenceForm_real
   -- The third configuration in the gauge of its argument (lem:argument-gauge): ĉ₁ = W₁^{r̂}, the
   -- values and holomorphy of u for (i), the axial case (iii) and covariance on charts for (iv).
   have _ := @DomainSeq.argumentConfig_gauge_right
