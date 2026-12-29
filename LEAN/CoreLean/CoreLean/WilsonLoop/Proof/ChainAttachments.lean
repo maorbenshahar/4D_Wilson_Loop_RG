@@ -1080,6 +1080,9 @@ theorem chainAttachments : True := by
   -- Core prop:first-configuration, prop:second-configuration, the centre on all their domains.
   have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains
   have _ := @Label.RChoice.exists_isFirstCentre_isSecondCentre_of_areConfigDomains_of_boxGauge
+  -- Core lem:third-exists, the centre of the chain for all components of `Y₁` at once.
+  have _ := @Label.RChoice.IsChainRegularTerm.exists_isRegularData_thirdLink_of_isChainDomains
+  have _ := @HasSupportMovedMinimiser.exists_isChainCentreConstants
   trivial
 
 end CoreLean.WilsonLoop
