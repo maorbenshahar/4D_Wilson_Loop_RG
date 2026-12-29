@@ -672,6 +672,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameTestsEnds
 public import CoreLean.WilsonLoop.Core.StageFrameTestsCurrent
 public import CoreLean.WilsonLoop.Core.StageFrameTestsInitial
 public import CoreLean.WilsonLoop.Core.StageFrameTestsHolder
+public import CoreLean.WilsonLoop.Core.StageFrameRows
 public import CoreLean.WilsonLoop.Core.StageFrameGauges
 
 /-!

@@ -2553,6 +2553,7 @@ public import CoreLean.WilsonLoop.Core.StageFrameRegularForms
 public import CoreLean.WilsonLoop.Core.StageFrameRegularInner
 public import CoreLean.WilsonLoop.Core.StageFrameRegularLast
 public import CoreLean.WilsonLoop.Core.StageFrameRegularStep
+public import CoreLean.WilsonLoop.Core.StageFrameRows
 public import CoreLean.WilsonLoop.Core.StageFrameSettings
 public import CoreLean.WilsonLoop.Core.StageFrameShared
 public import CoreLean.WilsonLoop.Core.StageFrameSharedHole

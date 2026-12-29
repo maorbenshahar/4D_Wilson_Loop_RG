@@ -1329,6 +1329,9 @@ theorem chainAttachments : True := by
   -- Core lem:stage-frame (c),(d), including the continuation through the hole.
   have _ := @StageFrameData.Ready.exists_analytic_gauge_extension
   have _ := @Label.AreSmallOld.stageFrameFamily_analytic_inputs
+  -- Core lem:stage-frame (b)–(d), source and corrected exponent on the internal rows.
+  have _ := @Label.AreSmallOld.stageFrameFamily_source
+  have _ := @Label.AreSmallOld.stageFrameFamily_rows
   trivial
 
 end CoreLean.WilsonLoop
