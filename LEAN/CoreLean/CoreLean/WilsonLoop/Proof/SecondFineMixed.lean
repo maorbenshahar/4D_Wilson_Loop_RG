@@ -90,7 +90,9 @@ theorem MovedSecondRead.trivial {X : Finset (Site C.size)}
             family := M
             point := 0
             mem := Set.mem_univ _
-            complex := PairOn.trivial_memComplexified
+            mem_pairs := by
+              simpa only [second_zero, PairOn.fromFinerPair_one_zero] using
+                (hc 0 (by rw [map_zero]; exact one_pos)).mem.1
             agrees := PairOn.EqOnInterior.refl _
             analytic := ?_
             real_log := ?_
@@ -128,19 +130,20 @@ variable [NeZero N]
 /-- **Core `prop:lower-scale-chain`, all three cases.** Use the common size
 in both tests of `prop:finer-second-order` and in the final bound. -/
 theorem RegularFamily.IsRegularAlong.norm_sub_le_of_second_read {π c : CubeGrid C.size}
-    {E : RegularFamily N π c} {𝔓 : PairSets N π} {E₀ κ CJ ρ : ℝ}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))}
-    (hE : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) (hsimple : G.IsSimple)
+    {E : RegularFamily N π c} {𝔒 : PairSetsOver N π} {E₀ κ CJ ρ : ℝ}
+    (hE : E.IsRegularAlong G 𝔒 E₀ κ) (hsimple : G.IsSimple)
     (hji : j < i) (hi : i ≤ C.k) (he : h = C.spacing j / C.spacing i)
     (hs : s ∈ Set.Ioc (0 : ℝ) 1) (hβ : β ∈ Set.Icc (0 : ℝ) 1)
     {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
     {z : c.Idx} (hz : z ∈ c.pointsIn (π.unionSites X)) (hZ : π.unionSites X ⊆ Z)
     {δ : ℝ} {x₀ crd} (hg : BoxGeom C.seqDom (C.toTorus Z) j δ x₀ crd)
     (hw : w.Le N (finerWeight N C.L CJ ρ))
-    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w (𝒜 X) (𝔓 X))
+    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w
+      (overFamilies 𝔒 X) (overPairs 𝔒 X))
     (hsize : δ * (h * s) ≤ 1 / 2048)
     (hσ : finerWeight N C.L CJ ρ * δ * (3 * h ^ 2 * s + (h * s) ^ 2) ≤ 1 / 4)
-    {p : PairOn N (π.unionSites X)} (R : IsSecondFineRead hG C hZ j i β h s (𝒜 X) (𝔓 X) p) :
+    {p : PairOn N (π.unionSites X)}
+    (R : IsSecondFineRead hG C hZ j i β h s (overFamilies 𝔒 X) (overPairs 𝔒 X) p) :
     ‖E X p z - E X .trivial z‖ ≤ 32 * (E₀ * Real.exp (-(κ * π.linSize X))) *
       (finerWeight N C.L CJ ρ * δ * 4 * h ^ 2 * s) ^ 2 := by
   have hϱ := (hE.trivTerm hX hz hZ hc).bound_nonneg

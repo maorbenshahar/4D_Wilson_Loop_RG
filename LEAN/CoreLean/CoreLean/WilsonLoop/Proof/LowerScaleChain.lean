@@ -334,10 +334,10 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
       P.IsAdmissible a ĝ → a.cg = cg → P.L = L → P.eM = eM → ĝ P.k ≤ 1 →
       ∀ c : DensityConstants P.toCubeSystem G, c.minimiser.IsMinimalOrbit c.hr c.hG →
         c.IsConstructionConstants K ĝ →
-      ∀ (Pp : PairSpaceParams N P.toCubeSystem G) derived families relicFamilies,
-        Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ derived j hj X) →
+      ∀ (Pp : PairSpaceParams N P.toCubeSystem G) derivedOver relicFamilies,
+        Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ overPairs (derivedOver j hj) X) →
       ∀ {n : ℕ} (D : DensityCouplings N P.toCubeSystem),
-        D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derived families relicFamilies) n →
+        D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derivedOver relicFamilies) n →
         (∀ j (hj : j + 1 ≤ P.k), j + 1 < n → c.IsCovariantFamily hj (D.E (j + 1) hj)) →
       ∀ {ℓr : ℝ}, 32 * (P.M : ℝ) * P.L ^ P.k ≤ ℓr → ℓr ≤ P.size →
         D.HasReferenceCoefficients c K.refCoeff ℓr n →
@@ -349,7 +349,8 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
         (∀ j, 1 ≤ j → j < n → cρ * ĝ j ≤ ρ j) →
       ∀ t ∈ Set.Ioc (0 : ℝ) 1, (P.M : ℝ) * t ≤ cD →
         T.LowerScaleReading D ℓ G α hG 𝒜 Δ
-          ((DensitySpaces.core Pp ĝ derived families relicFamilies).regularPairs c) derived
+          ((DensitySpaces.core Pp ĝ derivedOver relicFamilies).regularPairs c)
+          (DensitySpaces.core Pp ĝ derivedOver relicFamilies).derived
           βd t β' K.κ cδ c.Ec (fun j ↦ finerWeight N P.L CJ (ρ j)) →
         T.IsLowerScaleBounded D ℓ α hG 𝒜 Δ ∧
         ∑ j ∈ univ.filter fun j : Fin n ↦ 1 ≤ (j : ℕ),
@@ -384,7 +385,7 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
     (B₁ := (2 * PolymerGrid.D7 + 24 * (Cβ + |K.refCoeff|)) * K.terms.E₀ * ((L ^ eM : ℕ) : ℝ) ^ 4)
     (by positivity) (by positivity) hβ'.1
   refine ⟨Clow, hClow, ?_⟩
-  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derived families relicFamilies hPp htriv n D hD hcov
+  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD hcov
     ℓr hr hrT hDβ hβc Pe T ℓ hs hφ Δ α hG 𝒜 ρ hρ t ht hMt hread
   have hM : P.M = L ^ eM := by rw [CubeSystem.M, hPL, hPM]
   have hEc (j : ℕ) (hj : j ≤ P.k) : c.Ec j = K.terms.Ec₀ * ĝ j ^ (K.terms.κ₀ - 4) := hcK.Ec_eq j hj
@@ -392,7 +393,7 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
     have h := hφ j hj hj₁ hjn.le
     rw [abs_of_nonneg (h.nonneg x)]
     exact h.le_one x
-  have hU : (DensitySpaces.core Pp ĝ derived families relicFamilies).regularPairs c =
+  have hU : (DensitySpaces.core Pp ĝ derivedOver relicFamilies).regularPairs c =
       fun i hi X ↦ pairSpace Pp i ((P.pi i hi).unionSites X) K.terms.ᾱ₀ K.terms.ᾱ₁ K.terms.ᾱ₀ := by
     rw [← hcK.ᾱ₀_eq, ← hcK.ᾱ₁_eq]
     rfl
@@ -418,7 +419,8 @@ theorem exists_lowerScaleChain_le (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ 
       (by linarith) hE₀.le (by positivity) (by positivity)
       hreg.norm_le (fun X ↦ PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le) hβ
       (fun hi A hA hA' ↦ H P.toCubeSystem hPL hPM c hc Pp hPp hj D hE₀.le hreg (hcov m hj hjn)
-        hr hrT hbeta t ht hMt ℓ T hs (hφ _ hj hj₁ hjn.le) Q hi α hG derived A hA hA')
+        hr hrT hbeta t ht hMt ℓ T hs (hφ _ hj hj₁ hjn.le) Q hi α hG
+        (DensitySpaces.core Pp ĝ derivedOver relicFamilies).derived A hA hA')
       hQ
   have hEc₀ (j : ℕ) (hj : j ≤ P.k) : 0 ≤ c.Ec j := by
     rw [hEc j hj]

@@ -32,23 +32,23 @@ theorem exists_eventually_componentFamilies {N : ℕ} [NeZero N] (G : GaugeGroup
             (fun w ↦ ∀ S, (w.runFamily.runData S).c.IsConstructionConstants K S.ref)
             (fun w ↦ ∀ (gbar : ℝ) (hg : 0 < gbar) (hle : gbar ≤ w.PC.γ₀)
               (S : w.PC.TubeSetting), S.tube = tube hg hle →
-              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derived families relicFamilies,
+              ∀ (Pp : PairSpaceParams N S.cubeSystem G) derivedOver relicFamilies,
               Pp.HasNumbers P₀ βd Br eMc →
               ∀ β₁ x, S.tube.IsHistory S.K S.k x → ∀ D, S.IsHistoryDensities (w.runFamily.runData S)
-                (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+                (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
                 (S.cubeSystem.size / 2) β₁ (w.βc S.K gbar) x D →
                 ∀ j, 1 ≤ j → j ≤ S.k → ∀ u : CoreTerm S.cubeSystem G j,
                   u.IsDensityTerm (w.runFamily.runData S).c D
-                    (DensitySpaces.core Pp S.ref derived families relicFamilies) →
+                    (DensitySpaces.core Pp S.ref derivedOver relicFamilies) →
                   ComponentFamilies u (w.runFamily.runData S).c D
-                    (DensitySpaces.core Pp S.ref derived families relicFamilies) E) := by
+                    (DensitySpaces.core Pp S.ref derivedOver relicFamilies) E) := by
   refine (exists_eventually_abs_β_le G L).mono ?_
   intro P T C eMc O Hc K hc h P₀ hP₀ βd Br hd
   obtain ⟨Cβ, _, hβ⟩ := h P₀ hP₀ βd Br hd
   let E := max (2 * T.E₀) ((Cβ * T.E₀ + T.C₉ * T.Cδ * T.E₀) * 24)
   have hE : 2 * T.E₀ ≤ E := le_max_left _ _
   refine ⟨E, (mul_nonneg zero_le_two T.E₀_pos.le).trans hE, hβ.mono ?_⟩
-  intro w hw hb gbar hg hle S ht Pp d f r hp β₁ x hx D hD j hj hjk u hu
+  intro w hw hb gbar hg hle S ht Pp d r hp β₁ x hx D hD j hj hjk u hu
   have ht₀ := w.isWLConstruction.hasTermBounds
   have he := ht₀.E₀_eq S
   have hec := w.isWLConstruction.Ec_le_E₀ S j
@@ -63,7 +63,7 @@ theorem exists_eventually_componentFamilies {N : ℕ} [NeZero N] (G : GaugeGroup
     (mul_le_mul_of_nonneg_left hr zero_le_two).trans hE, ?_⟩
   · rw [(hw S).κ_eq, kappaC]
     linarith [hc.two_pow_nine_mul_add_two_le_κ]
-  have h₁ := hb S Pp d f r hp β₁ _ x D hD j hj hjk
+  have h₁ := hb S Pp d r hp β₁ _ x D hD j hj hjk
   rw [hc.terms_eq] at h₁
   have h₂ : |D.βc j| ≤ T.C₉ * T.Cδ * T.E₀ := by
     rw [ht₀.Ec_eq] at hec

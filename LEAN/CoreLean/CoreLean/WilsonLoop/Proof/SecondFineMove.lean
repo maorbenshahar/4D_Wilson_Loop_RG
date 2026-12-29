@@ -96,8 +96,8 @@ structure MovedSecondRead (hG : G.LieInput) (C : CubeSystem) {X Z : Finset (Site
   point : Fin dim → ℂ
   /-- The read lies in the parameter domain. -/
   mem : point ∈ family.Ω
-  /-- The argument is complexified, as required by `def:derived-terms`(i). -/
-  complex : p.MemComplexified G
+  /-- The argument is a pair of `𝔓_j(X)`, at which `def:derived-terms`(i) gives the value. -/
+  mem_pairs : p ∈ 𝔓
   /-- Restriction to the entries used in `def:derived-terms`(i). -/
   agrees : ((family.pair point).restrict (hXZ.trans contains)).EqOnInterior p
   /-- Holomorphy of the quintuple in `prop:finer-second-order`. -/
@@ -116,20 +116,20 @@ variable [NeZero N]
 For any common bound `s ≥ secondMoveSize t r d`, use s₁ = hs and s₂ = 3h²s.
 Only the first differences of the product logarithm enter. -/
 theorem RegularFamily.IsRegularAlong.norm_sub_le_of_move {π c : CubeGrid C.size}
-    {E : RegularFamily N π c} {𝔓 : PairSets N π} {E₀ κ h Λ δ : ℝ} {w : QWeights}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))}
-    (hE : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) (hsimple : G.IsSimple)
+    {E : RegularFamily N π c} {𝔒 : PairSetsOver N π} {E₀ κ h Λ δ : ℝ} {w : QWeights}
+    (hE : E.IsRegularAlong G 𝔒 E₀ κ) (hsimple : G.IsSimple)
     (hji : j < i) (hi : i ≤ C.k) (he : h = C.spacing j / C.spacing i)
     (ht : t ∈ Set.Icc (0 : ℝ) (1 / 32)) (hr : 0 ≤ r) (hr' : (1 + 8 * t) * r ≤ 1 / 8)
     (hd : 0 ≤ d) (hβ : β ∈ Set.Icc (0 : ℝ) 1) (hs : secondMoveSize t r d ≤ s) (hs₀ : 0 < s)
     {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
     {z : c.Idx} (hz : z ∈ c.pointsIn (π.unionSites X)) (hZ : π.unionSites X ⊆ Z)
     {x₀ crd} (hg : BoxGeom C.seqDom (C.toTorus Z) j δ x₀ crd) (hw : w.Le N Λ)
-    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w (𝒜 X) (𝔓 X))
+    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w
+      (overFamilies 𝔒 X) (overPairs 𝔒 X))
     (hsize : δ * (h * s) ≤ 1 / 2048)
     (hσ : Λ * δ * (3 * h ^ 2 * s + (h * s) ^ 2) ≤ 1 / 4)
     {p : PairOn N (π.unionSites X)}
-    (R : MovedSecondRead hG C hZ j i β t β' r d (𝒜 X) (𝔓 X) p) :
+    (R : MovedSecondRead hG C hZ j i β t β' r d (overFamilies 𝔒 X) (overPairs 𝔒 X) p) :
     ‖E X p z - E X .trivial z‖ ≤ 8 * (E₀ * Real.exp (-(κ * π.linSize X))) *
       (Λ * δ * (3 * h ^ 2 * s + (h * s) ^ 2)) ^ 2 := by
   subst h
@@ -165,17 +165,16 @@ theorem RegularFamily.IsRegularAlong.norm_sub_le_of_move {π c : CubeGrid C.size
       rintro _ rfl _ _ _
       exact G.zero_mem_lie, R.real_log y hy hr₀ ν x₀⟩)
     (q := fun y ↦ (R.family.pair y).finerPair C)
-    (fun y hy ↦ (R.along y hy).analyticAt (hE.holomorphicAlong X hX z hz))
+    (fun y hy ↦ (R.along y hy).analyticAt (hE.along hX hz))
     (fun y hy hr₀ ↦ ⟨(R.along y hy).mem.1, R.real_pair y hy hr₀⟩)
     (Site.castGauge_mem C.size_eq_N0 R.family.u)
     (fun y hy _ ↦ ((rep y hy).smoothQuint_pair hG R.contains).1)
     (fun y hy _ ↦ ((rep y hy).smoothQuint_pair hG R.contains).2) R.mem
-  obtain ⟨hm, hp'⟩ := (R.along _ R.mem).mem
-  have heq := hE.interiorLocalOn X hX z hz _ hm hp' p R.complex (by
+  have hm := (R.along _ R.mem).mem.1
+  have heq := hE.interior_local X hX z hz _ hm p R.mem_pairs (by
     rw [PairOn.fromFinerPair_finerPair (hZ.trans R.contains)]
     exact (PairOn.eqOnInterior_interiorPart _).symm.trans R.agrees)
-  dsimp only at heq
-  rw [heq]
+  rw [← heq]
   simpa only [PairOn.fromFinerPair_one_zero] using hb
 
 end CoreLean.WilsonLoop

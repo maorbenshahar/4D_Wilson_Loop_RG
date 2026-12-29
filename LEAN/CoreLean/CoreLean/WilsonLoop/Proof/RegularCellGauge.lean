@@ -47,16 +47,15 @@ def ZeroCouplingSetting.WLConstruction.ForallRegularData {P : ZeroCouplingSettin
       (ℕ → (ℕ → ℝ) → ℝ) → (ℕ → ℝ) → Prop) : Prop :=
   ∀ S : w.PC.TubeSetting, S.Admits →
     ∀ (Pp : PairSpaceParams N S.cubeSystem G)
-    (derived : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → PairSets N (S.cubeSystem.pi j hj))
-    (families : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) → (X : Finset (S.cubeSystem.pi j hj).Idx) →
-      Set (PolydiscFamily (PairOn N ((S.cubeSystem.pi j hj).unionSites X))))
+    (derivedOver : (j : ℕ) → (hj : j ≤ S.cubeSystem.k) →
+      PairSetsOver N (S.cubeSystem.pi j hj))
     (relicFamilies : (m : ℕ) → (Y : Finset (Site S.cubeSystem.size)) →
       Set (PolydiscFamily (PairOn N Y × (Site S.cubeSystem.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) ×
         (Fin m → Form1 N S.cubeSystem.size)))),
     Pp.HasNumbers P₀ βd Br mc →
     ∀ β₁ βc x, S.tube.IsHistory S.K S.k x → ∀ D,
       S.IsHistoryDensities (w.runFamily.runData S)
-        (DensitySpaces.core Pp S.ref derived families relicFamilies) K.refCoeff
+        (DensitySpaces.core Pp S.ref derivedOver relicFamilies) K.refCoeff
         (S.cubeSystem.size / 2) β₁ βc x D → R S D (β₁ + βc) x
 
 /-- The estimates from Core `thm:minimiser`(iv) on the restriction to `Q_*`, in the
@@ -140,8 +139,8 @@ theorem exists_eventually_isSmoothPair_cellCube (G : GaugeGroup N) [CompactSpace
             p.label.HasCurrentGauge hj b (w.runFamily.runData S).c.hG
               (p.backgroundConfig y) t β') by
     refine gauges.mono ?_
-    intro w _ hg S hs Pp d f r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ
-    exact (hg S hs Pp d f r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ)
+    intro w _ hg S hs Pp d r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ
+    exact (hg S hs Pp d r hp β₁ βc x hx D hD n hn p hmem y hy hχ j hj hj₁ hjn b hb hi β' hβ)
       |>.isSmoothPair (p.isGField_backgroundConfig y) ht.1.le hβ
   -- Core “The gauge of the cell”, lem:layer-gauges at i or i+1.
   sorry

@@ -40,7 +40,7 @@ structure ComponentFamilies (u : CoreTerm C G n) (c : DensityConstants C G)
   regular : 1 ≤ n → (D.E n u.label.ord_le).IsRegular G
     (S.regularPairs c n u.label.ord_le) c.E₀ c.κ
   second : 1 ≤ n → (D.Ec n u.label.ord_le).IsRegularAlong G
-    (S.families n u.label.ord_le) (S.derived n u.label.ord_le) (c.Ec n) c.κ
+    (S.derivedOver n u.label.ord_le) (c.Ec n) c.κ
   first_le : 2 * c.E₀ ≤ E
   second_le : 2 * c.Ec n ≤ E
   remainder_le : 2 * c.ϱ n ≤ E

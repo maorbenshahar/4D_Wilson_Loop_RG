@@ -33,6 +33,28 @@ open SequenceOperators PairConcrete LatticePaths Blocks RetainedSmallField
 variable {N : ℕ} {G : GaugeGroup N} {hG : G.LieInput} {C : CubeSystem}
   {X Y Z : Finset (Site C.size)} {i j m : ℕ} {β t β' r d s : ℝ}
 
+/-- **The pair of a configuration which is a gauge field on the bonds of `X`** is real, with the
+second entry at the interior bonds only: there the current reads the bonds of `X` (Core
+`def:current`). -/
+theorem PairOn.isReal_interiorPart_ofCurrent {n : ℕ} [NeZero n] {X : Finset (Site n)} {a : ℂ}
+    (hG : G.LieInput) (ha : a.im = 0) {U : Config N n}
+    (hU : ∀ b ∈ bondsIn X, U b.1 b.2 ∈ G.carrier) :
+    (PairOn.ofCurrent a hG X U).interiorPart.IsReal G := by
+  classical
+  let U' : Config N n := fun μ x ↦ if (μ, x) ∈ bondsIn X then U μ x else 1
+  have hU' : LatticeKappa.IsGField G U' := fun μ x ↦ by
+    simp only [U']
+    split_ifs with hb
+    exacts [hU _ hb, G.carrier.one_mem]
+  have he : EqOnBondsIn X U U' := fun b hb ↦ (ite_eq_left hb).symm
+  intro b
+  refine ⟨hU b b.2, ?_⟩
+  simp only [PairOn.interiorPart, PairOn.ofCurrent, PairOn.ofConfig_J]
+  split_ifs with hb
+  · rw [current_congr_of_eqOnBondsIn a hG he hb]
+    exact (PairOn.isReal_ofCurrent (X := X) hG ha hU' b).2
+  · exact G.zero_mem_lie
+
 namespace SecondMoveFamily
 
 /-- Core `prop:third-pair` on the reading box Y. The fixed field is U_R.
@@ -88,30 +110,47 @@ private theorem IsThirdRead.real_restrict (H : M.IsThirdRead D c k w 𝒜 𝔓)
     · rfl
     · simp [Ad]
 
+/-- The pair of `c₁` read on `X` is real on the real slice: `R = c₁^t` is the move of the real base
+by a real field, and the transformation `t` is real there. -/
+private theorem IsThirdRead.isReal_third (H : M.IsThirdRead D c k w 𝒜 𝔓)
+    (hXY : X ⊆ Y) {y} (hy : y ∈ M.Ω) (hr : star y = y) :
+    (PairOn.ofCurrent (C.spacing 0) hG X (c y)).interiorPart.IsReal G := by
+  refine PairOn.isReal_interiorPart_ofCurrent hG (Complex.ofReal_im _) fun b hb ↦ ?_
+  have hbY := bondsIn_mono hXY hb
+  have hg := H.real_gauge y hy hr
+  have h₁ : (M.pair y).U ⟨b, hbY⟩ = (c y).gauge (D.withThird (c y) (k y) (w y)).gauge b.1 b.2 := by
+    rw [H.pair_eq y hy]; rfl
+  have h₂ : (c y).gauge (D.withThird (c y) (k y) (w y)).gauge b.1 b.2 ∈ G.carrier := by
+    rw [← h₁, (M.move y hy).cfg]
+    exact expMul_apply_mem_carrier _ (H.real_move y hy hr b hbY) (M.real_base b hbY)
+  have h₃ := G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.inv_mem (hg b.2)) h₂)
+    (hg (b.2 + unit _ b.1))
+  simpa only [Config.gauge, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one] using h₃
+
 end SecondMoveFamily
 
 /-- **The third configuration in Core `prop:lower-scale-chain`.** The
 term is evaluated on c₁, while the smooth representation is on R. Reality of
 the transformation between them is required only on the real slice. -/
 theorem RegularFamily.IsRegularAlong.norm_sub_le_of_third [NeZero N]
-    {π g : CubeGrid C.size} {E : RegularFamily N π g} {𝔓 : PairSets N π}
+    {π g : CubeGrid C.size} {E : RegularFamily N π g} {𝔒 : PairSetsOver N π}
     {E₀ κ h Λ δ : ℝ} {W : QWeights}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))}
-    (hE : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) (hsimple : G.IsSimple)
+    (hE : E.IsRegularAlong G 𝔒 E₀ κ) (hsimple : G.IsSimple)
     (hji : j < i) (hi : i ≤ C.k) (he : h = C.spacing j / C.spacing i)
     (ht : t ∈ Set.Icc (0 : ℝ) (1 / 512)) (hr : r ∈ Set.Icc (0 : ℝ) (1 / 512))
     (hd : 0 ≤ d) (hβ : β ∈ Set.Icc (0 : ℝ) 1) (hs : secondMoveSize t r d ≤ s) (hs₀ : 0 < s)
     {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
     {z : g.Idx} (hz : z ∈ g.pointsIn (π.unionSites X)) (hZ : π.unionSites X ⊆ Z)
     {x₀ crd} (hg : BoxGeom C.seqDom (C.toTorus Z) j δ x₀ crd) (hw : W.Le N Λ)
-    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β W (𝒜 X) (𝔓 X))
+    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β W
+      (overFamilies 𝔒 X) (overPairs 𝔒 X))
     (hsize : δ * (h * s) ≤ 1 / 2048)
     (hσ : Λ * δ * (3 * h ^ 2 * s + (h * s) ^ 2) ≤ 1 / 4)
     (hY : Z ⊆ Y) (hp : IsGeodesicallyConvexAt Y (C.spacing i))
     {M : SecondMoveFamily hG C Y j i β t β' r d m}
     {D : ThirdPairData N C.toScales} {c : (Fin m → ℂ) → Config N C.size}
     {k w : (Fin m → ℂ) → Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    (H : M.IsThirdRead D c k w (𝒜 X) (𝔓 X))
+    (H : M.IsThirdRead D c k w (overFamilies 𝔒 X) (overPairs 𝔒 X))
     (ha : ∀ y ∈ M.Ω, AnQuintPair (aC C.seqDom) hG
       (fun u ↦ (M.coords u).fin (S := C.seqDom) hG (C.toTorus Z) x₀ crd) y)
     {y} (hy : y ∈ M.Ω) :
@@ -159,7 +198,7 @@ theorem RegularFamily.IsRegularAlong.norm_sub_le_of_third [NeZero N]
   have along (u) (hu : u ∈ M.Ω) :
       AnalyticAt ℂ (fun v ↦ E X (PairOn.fromFinerPair C (π.unionSites X) (q v)) z) u := by
     simp only [eq]
-    exact (H.along u hu).analyticAt (hE.holomorphicAlong X hX z hz)
+    exact (H.along u hu).analyticAt (hE.along hX hz)
   suffices heq : ∀ u ∈ M.Ω, star u = u →
       E X (PairOn.fromFinerPair C (π.unionSites X)
         (((M.coords u).fin (S := C.seqDom) hG (C.toTorus Z) x₀ crd).cfg (aC C.seqDom),
@@ -189,7 +228,8 @@ theorem RegularFamily.IsRegularAlong.norm_sub_le_of_third [NeZero N]
     (u := Site.castGauge C.size_eq_N0 M.u) hpair.1 hpair.2
   rw [h₁, h₂, H.real_restrict (hZ.trans hY) hu hreal, PairOn.gauge_gauge,
     PairOn.gauge_gauge, eq]
-  refine hE.gauge_invariant X hX z hz _ (H.along u hu).mem.1 _ (fun x ↦
+  refine hE.gauge_invariant X hX z hz _ (H.along u hu).mem.1
+    (H.isReal_third (hZ.trans hY) hu hreal) _ (fun x ↦
     G.carrier.mul_mem (G.carrier.mul_mem (hfg _) (Site.castGauge_mem C.size_eq_N0 M.u _))
       (H.real_gauge u hu hreal x)) ?_
   rw [Set.mem_preimage] at hmem

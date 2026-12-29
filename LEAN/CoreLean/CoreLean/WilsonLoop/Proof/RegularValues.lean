@@ -181,8 +181,8 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
   refine ⟨R, fun β' ↦ (hB β').trans ((le_max_right _ _).trans (le_max_right _ _)),
     ((hcoeff.and (P.eventually_hasUnitPlaquetteBound T C eMc O Hc _)).and
       (hgauge.and hinv)).mono ?_⟩
-  intro w hw h S hS Pp d f r hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
-  have hDβ := h.1.1 S Pp d f r hp β₁ βc x D hD
+  intro w hw h S hS Pp d r hp β₁ βc x hx D hD n hn i β' hβ y hy hχ
+  have hDβ := h.1.1 S Pp d r hp β₁ βc x D hD
   have hu := h.1.2 S (β₁ + βc) x n hn _ ⟨i, rfl⟩ y hy hχ
   have hs := (S.isSpaced_label_historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn i).separated
   refine ⟨hu.hasBoundaryActionBound hs hDβ (le_max_left _ _), ?_⟩
@@ -195,10 +195,10 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N)
       ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)) (by positivity)
   intro hi
   obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hj₁)
-  have hpair := h.2.1 S hS Pp d f r hp β₁ βc x hx D hD n hn _ ⟨i, rfl⟩ y hy hχ
+  have hpair := h.2.1 S hS Pp d r hp β₁ βc x hx D hD n hn _ ⟨i, rfl⟩ y hy hχ
     _ hj hj₁ hjn b hb hi β' hβ
   have hcov := (hD.isStepFamilies j hj).isCovariantFamily
-    (h.2.2 S hS Pp d f r hp β₁ βc x hx D hD j hj)
+    (h.2.2 S hS Pp d r hp β₁ βc x hx D hD j hj)
   have hreg := (hD.isDensity n hn).regular _ hj hj₁ hjn
   unfold DensitySpaces.regularPairs at hreg
   rw [(hw S).ᾱ₀_eq, (hw S).ᾱ₁_eq, (hw S).E₀_eq, (hw S).κ_eq] at hreg

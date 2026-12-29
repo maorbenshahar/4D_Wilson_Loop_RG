@@ -160,8 +160,8 @@ theorem _root_.CoreLean.WilsonLoop.Density.IsDensity.hasHolomorphicFamilies [Com
     (ϱ.term i).action.HasHolomorphicFamilies n ϱ.couplings G (S.regularPairs c) S.derived
       S.families where
   regular j hj h₁ hjn X hX z hz :=
-    ((h.regular j hj h₁ hjn).holomorphicOn X hX z hz).holomorphicAlong
-  second j hj h₁ hjn := (h.regularC j hj h₁ hjn).holomorphicAlong
+    ((h.regular j hj h₁ hjn).holomorphicNear X hX z hz).holomorphicOn.holomorphicAlong
+  second j hj h₁ hjn X hX z hz := (h.regularC j hj h₁ hjn).along hX hz
   rTerm j hj h₁ hjn := by
     obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le' h₁
     exact ((h.term i).rTerm ⟨j, hjn⟩).holomorphicAlong

@@ -163,10 +163,10 @@ theorem exists_lowerCubeBound_of_pairs (hsimple : G.IsSimple) {L : ℕ} (hL : 49
       P.IsAdmissible a ĝ → a.cg = cg → P.L = L → P.eM = eM → ĝ P.k ≤ 1 →
       ∀ c : DensityConstants P.toCubeSystem G, c.minimiser.IsMinimalOrbit c.hr c.hG →
         c.IsConstructionConstants K ĝ →
-      ∀ (Pp : PairSpaceParams N P.toCubeSystem G) derived families relicFamilies,
-        Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ derived j hj X) →
+      ∀ (Pp : PairSpaceParams N P.toCubeSystem G) derivedOver relicFamilies,
+        Pp.HasNumbers P₀ βd Br mc → (∀ j hj X, PairOn.trivial ∈ overPairs (derivedOver j hj) X) →
       ∀ {n : ℕ} (D : DensityCouplings N P.toCubeSystem),
-        D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derived families relicFamilies) n →
+        D.IsRegularUpTo c (DensitySpaces.core Pp ĝ derivedOver relicFamilies) n →
         (∀ j (hj : j + 1 ≤ P.k), j + 1 < n → c.IsCovariantFamily hj (D.E (j + 1) hj)) →
       ∀ {ℓr : ℝ}, 32 * (P.M : ℝ) * P.L ^ P.k ≤ ℓr → ℓr ≤ P.size →
         D.HasReferenceCoefficients c K.refCoeff ℓr n →
@@ -180,10 +180,10 @@ theorem exists_lowerCubeBound_of_pairs (hsimple : G.IsSimple) {L : ℕ} (hL : 49
         (∀ j, 1 ≤ j → j < n → cρ * ĝ j ≤ R.ρ₂ j) →
         (∀ j, 1 ≤ j → j < n → Real.sqrt N * R.ρ₀ j ≤ 1 / 2 * (P.L : ℝ)⁻¹ ^ 2) →
         (∀ i ≤ n, 3 ≤ i → R.ρ₁ i ≤ 1 / 512) →
-        (DensitySpaces.core Pp ĝ derived families relicFamilies).ContainsLowerPairs ℓ Pp R 𝓚 →
+        (DensitySpaces.core Pp ĝ derivedOver relicFamilies).ContainsLowerPairs ℓ Pp R 𝓚 →
       ∀ t ∈ Set.Ioc (0 : ℝ) (1 / 512), (P.M : ℝ) * t ≤ cD →
         (∀ Δ ∈ B, T.LowerScalePairs ℓ hG 𝒜 Δ Pp
-          (DensitySpaces.core Pp ĝ derived families relicFamilies) R 𝓚 c.ᾱ₀ c.ᾱ₁ t β' (min cδ 1)) →
+          (DensitySpaces.core Pp ĝ derivedOver relicFamilies) R 𝓚 c.ᾱ₀ c.ᾱ₁ t β' (min cδ 1)) →
         ∀ (I : Finset (TermIndex P.toCubeSystem))
           (A : TermIndex P.toCubeSystem → TermArgument N P.size Pe),
           (∀ k ∈ I, A k ∈ 𝒜 k) →
@@ -193,9 +193,9 @@ theorem exists_lowerCubeBound_of_pairs (hsimple : G.IsSimple) {L : ℕ} (hL : 49
   refine ⟨cD, hcD, fun β' hβ' ↦ ?_⟩
   obtain ⟨Clow, hClow, h⟩ := H β' hβ'
   refine ⟨Clow, hClow, ?_⟩
-  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derived families relicFamilies hPp htriv n D hD hcov
+  intro a P ĝ ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv n D hD hcov
     ℓr hr hrT hDβ hβc Pe T ℓ hs hφ B α hG 𝒜 R 𝓚 hCJ hρ h₀ h₁ hP t ht hMt hread I A hA Δ hΔ
-  obtain ⟨hb, hsum⟩ := h ha hcga hPL hPM hγ c hc hcK Pp derived families relicFamilies hPp htriv
+  obtain ⟨hb, hsum⟩ := h ha hcga hPL hPM hγ c hc hcK Pp derivedOver relicFamilies hPp htriv
     D hD hcov hr hrT hDβ hβc T ℓ hs hφ Δ α hG 𝒜 R 𝓚 hCJ hρ h₀ h₁ hP t ht hMt (hread Δ hΔ)
   have hnn (k) : 0 ≤ T.termSup D ℓ α hG 𝒜 k := Real.iSup_nonneg fun _ ↦ norm_nonneg _
   refine le_trans ?_ ((Label.sum_lowerCubeTerms_le (ℓ := ℓ) Δ _ hnn).trans hsum)

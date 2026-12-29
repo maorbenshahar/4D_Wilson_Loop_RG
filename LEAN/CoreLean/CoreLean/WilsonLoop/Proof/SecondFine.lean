@@ -62,8 +62,8 @@ structure SmoothSecondRead (C : CubeSystem) (G : GaugeGroup N) {X Z : Finset (Si
   point : Fin dim → ℂ
   /-- The read lies in the parameter domain of `prop:finer-second-order`. -/
   mem : point ∈ family.Ω
-  /-- The argument has complexified entries as required by `def:derived-terms`(i). -/
-  complex : p.MemComplexified G
+  /-- The argument is a pair of `𝔓_j(X)`, at which `def:derived-terms`(i) gives the value. -/
+  mem_pairs : p ∈ 𝔓
   /-- Restriction to the bonds and interior second entries used by `def:derived-terms`(i). -/
   agrees : ((family.pair point).restrict (hXZ.trans contains)).EqOnInterior p
   /-- Holomorphy of the five coordinates in `prop:finer-second-order`. -/
@@ -107,7 +107,9 @@ theorem SmoothSecondRead.trivial {X : Finset (Site C.size)}
             family := M
             point := 0
             mem := Set.mem_univ _
-            complex := PairOn.trivial_memComplexified
+            mem_pairs := by
+              simpa only [second_zero, PairOn.fromFinerPair_one_zero] using
+                (hc 0 (by rw [map_zero]; exact one_pos)).mem.1
             agrees := PairOn.EqOnInterior.refl _
             analytic := ?_
             real_log := ?_
@@ -136,34 +138,33 @@ variable [NeZero N]
 `def:derived-terms` identifies the actual argument with the interior representative
 and gives holomorphy along the family. -/
 theorem RegularFamily.IsRegularAlong.norm_sub_le_of_smooth {π c : CubeGrid C.size}
-    {E : RegularFamily N π c} {𝔓 : PairSets N π} {E₀ κ CJ ρ : ℝ}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))}
-    (hE : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) (hsimple : G.IsSimple)
+    {E : RegularFamily N π c} {𝔒 : PairSetsOver N π} {E₀ κ CJ ρ : ℝ}
+    (hE : E.IsRegularAlong G 𝔒 E₀ κ) (hsimple : G.IsSimple)
     (hji : j < i) (hi : i ≤ C.k) (he : h = C.spacing j / C.spacing i)
     (ht : t ∈ Set.Ioc (0 : ℝ) 1) (hβ : β ∈ Set.Icc (0 : ℝ) 1)
     {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
     {z : c.Idx} (hz : z ∈ c.pointsIn (π.unionSites X)) (hZ : π.unionSites X ⊆ Z)
     {δ : ℝ} {x₀ crd} (hg : BoxGeom C.seqDom (C.toTorus Z) j δ x₀ crd)
     (hw : w.Le N (finerWeight N C.L CJ ρ))
-    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w (𝒜 X) (𝔓 X))
+    (hc : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w
+      (overFamilies 𝔒 X) (overPairs 𝔒 X))
     (hs : δ * (h * t) ≤ 1 / 2048)
     (hσ : finerWeight N C.L CJ ρ * δ * (3 * h ^ 2 * t + (h * t) ^ 2) ≤ 1 / 4)
     {p : PairOn N (π.unionSites X)}
-    (R : SmoothSecondRead C G hZ j β h t β' (𝒜 X) (𝔓 X) p) :
+    (R : SmoothSecondRead C G hZ j β h t β' (overFamilies 𝔒 X) (overPairs 𝔒 X) p) :
     ‖E X p z - E X .trivial z‖ ≤ 32 * (E₀ * Real.exp (-(κ * π.linSize X))) *
       (finerWeight N C.L CJ ρ * δ * 4 * h ^ 2 * t) ^ 2 := by
   have hf := hE.trivTerm hX hz hZ hc
   have hb := hf.finer_smooth_pair hsimple hji hi he ht hβ.1 hβ.2 R.contains hg hw hs hσ
     R.family R.analytic (fun s h₁ h₂ ν ↦ R.real_log s h₁ h₂ ν x₀)
-    (fun s h₁ ↦ (R.along s h₁).analyticAt (hE.holomorphicAlong X hX z hz))
+    (fun s h₁ ↦ (R.along s h₁).analyticAt (hE.along hX hz))
     (fun s h₁ h₂ ↦ ⟨(R.along s h₁).mem.1, R.real_pair s h₁ h₂⟩) R.mem
-  obtain ⟨hm, hp⟩ := (R.along _ R.mem).mem
+  have hm := (R.along _ R.mem).mem.1
   have hXY := hZ.trans R.contains
-  have heq := hE.interiorLocalOn X hX z hz _ hm hp p R.complex (by
+  have heq := hE.interior_local X hX z hz _ hm p R.mem_pairs (by
     rw [PairOn.fromFinerPair_finerPair hXY]
     exact (PairOn.eqOnInterior_interiorPart _).symm.trans R.agrees)
-  dsimp only at heq
-  rw [heq]
+  rw [← heq]
   simpa only [PairOn.fromFinerPair_one_zero] using hb
 
 variable {P : Type*}

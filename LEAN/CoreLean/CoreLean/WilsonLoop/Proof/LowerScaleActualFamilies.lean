@@ -103,7 +103,7 @@ theorem SecondMove.movedSecondRead
       (PairOn.ofCurrent (C.spacing 0) hG Y U) u A F₀) (hji : j ≤ i)
     (ht : t ≤ 1 / 512) (hr : r ≤ 1 / 512)
     (hA : ∀ b ∈ bondsIn Y, A b.1 b.2 ∈ G.lie) (hB : ∀ b ∈ bondsIn Y, B b.1 b.2 ∈ G.lie)
-    (hq : q.IsReal G) (hC : G.carrier ≤ G.complexified)
+    (hq : q.IsReal G) (hp : q.restrict (hXZ.trans hZY) ∈ 𝔓)
     {φ : PolydiscFamily (PairOn N X)} (hφ : φ ∈ 𝒜) (ha : φ.IsHolomorphic PairOn.toAmbient)
     (hD : Set.MapsTo φ.toFun φ.domain (𝔓 ∩ {p | p.MemComplexified G}))
     {v : Fin φ.dim → ℂ} (hv : v ∈ φ.domain)
@@ -124,7 +124,6 @@ theorem SecondMove.movedSecondRead
       B := fun _ ↦ B
       F := fun _ ↦ F
       move := fun _ _ ↦ h }
-  have hq' := hq.restrict (hXZ.trans hZY)
   refine ⟨{ Y := Y
             contains := hZY
             paths := hpath
@@ -132,7 +131,7 @@ theorem SecondMove.movedSecondRead
             family := M
             point := 0
             mem := Set.mem_univ _
-            complex := fun b ↦ ⟨hC (hq' b).1, G.lie_subset_lieC (hq' b).2⟩
+            mem_pairs := hp
             agrees := .refl _
             analytic := ?_
             real_log := ?_

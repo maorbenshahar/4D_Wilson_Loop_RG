@@ -100,6 +100,17 @@ theorem fromFinerPair_finerPair {X Y : Finset (Site C.size)} (h : X ⊆ Y) (q : 
         (q.eqOnInterior_interiorPart.2 _ (innerBondsIn_mono h hb)).symm
     · rfl
 
+/-- A pair with values in `G` and `𝔤` is read as a real pair on the domain `X` (Core
+`def:derived-terms`(ii)). -/
+theorem isReal_fromFinerPair (X : Finset (Site C.size))
+    {q : Config N (SequenceAverages.N0 C.seqDom) × Form1 N (SequenceAverages.N0 C.seqDom)}
+    (hq : IsRealPair G q) : (fromFinerPair C X q).IsReal G := fun b ↦ by
+  refine ⟨hq.cfg _ _, ?_⟩
+  simp only [fromFinerPair, interiorPart, ofConfig_J]
+  split_ifs
+  · exact hq.second _ _
+  · exact G.zero_mem_lie
+
 /-- The two gauge identities on `Z` of Core `prop:finer-second-order` imply the
 gauge identity on the domain `X` of `def:derived-terms`. -/
 theorem fromFinerPair_gauge {X Z : Finset (Site C.size)} (h : X ⊆ Z)
@@ -134,29 +145,38 @@ def IsTrivialCoordinateFamily (hG : G.LieInput) (C : CubeSystem) (X Z : Finset (
     PairOn.InFamilyAt G 𝒜 𝔓 (fun Q : QCoord hG C.seqDom ↦ PairOn.fromFinerPair C X
       (Q.toQuint.cfg (aC C.seqDom), Q.toQuint.second (aC C.seqDom) hG)) P
 
+/-- **The families of the pairs of the constructions over one gauge field** (Core
+`def:derived-terms`(i)), for the pairs `𝔒 X` with their gauge fields: the families along which the
+terms of `RegularFamily.IsRegularAlong` are holomorphic (`RegularFamily.IsRegularAlong.along`), and
+the classes `DensitySpaces.families` of a density. -/
+def overFamilies {n : ℕ} [NeZero n] {π : CubeGrid n} (𝔒 : PairSetsOver N π) (X : Finset π.Idx) :
+    Set (PolydiscFamily (PairOn N (π.unionSites X))) :=
+  {φ | ∃ U, ∀ w ∈ φ.domain, (φ.toFun w, U) ∈ 𝔒 X}
+
 /-- **Core `prop:lower-scale-chain`, the second family.** From the coordinate families
 and clauses (i)–(iii) of `def:derived-terms`, obtain a `TrivTerm` with the original
 exponential bound, before subtracting its value at the trivial pair. -/
 theorem RegularFamily.IsRegularAlong.trivTerm {π c : CubeGrid C.size}
-    {E : RegularFamily N π c} {𝔓 : PairSets N π}
-    {𝒜 : (X : Finset π.Idx) → Set (PolydiscFamily (PairOn N (π.unionSites X)))}
-    (hE : E.IsRegularAlong G 𝒜 𝔓 E₀ κ) {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
+    {E : RegularFamily N π c} {𝔒 : PairSetsOver N π}
+    (hE : E.IsRegularAlong G 𝔒 E₀ κ) {X : Finset π.Idx} (hX : X ∈ Cubes.domains π.num)
     {z : c.Idx} (hz : z ∈ c.pointsIn (π.unionSites X)) (hZ : π.unionSites X ⊆ Z)
-    (h : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w (𝒜 X) (𝔓 X)) :
+    (h : IsTrivialCoordinateFamily hG C (π.unionSites X) Z j β w (overFamilies 𝔒 X)
+      (overPairs 𝔒 X)) :
     TrivTerm (S := C.seqDom) hG (C.toTorus Z) j β w
-      (PairOn.fromFinerPair C (π.unionSites X) ⁻¹' 𝔓 X)
+      (PairOn.fromFinerPair C (π.unionSites X) ⁻¹' overPairs 𝔒 X)
       (fun q ↦ E X (PairOn.fromFinerPair C (π.unionSites X) q) z)
       (E₀ * Real.exp (-(κ * π.linSize X))) where
   mem P hP := (h P hP).mem.1
-  holo P hP := (h P hP).analyticAt (hE.holomorphicAlong X hX z hz)
+  holo P hP := (h P hP).analyticAt (hE.along hX hz)
   bound P hP := by
     rw [← neg_mul]
     exact hE.norm_le X hX z hz _ (h P hP).mem.1
-  gauge q hq q' hq' _ u hu hU hJ := by
+  gauge q hq q' hq' hr u hu hU hJ := by
     have he := PairOn.fromFinerPair_gauge hZ hU hJ
     rw [he]
-    exact hE.gauge_invariant X hX z hz _ hq _ (fun x ↦ hu _) (he ▸
-      (show PairOn.fromFinerPair C (π.unionSites X) q' ∈ 𝔓 X from hq'))
+    exact hE.gauge_invariant X hX z hz _ hq (PairOn.isReal_fromFinerPair _ hr) _
+      (fun x ↦ hu _) (he ▸
+        (show PairOn.fromFinerPair C (π.unionSites X) q' ∈ overPairs 𝔒 X from hq'))
 
 end CoreLean.WilsonLoop
 
