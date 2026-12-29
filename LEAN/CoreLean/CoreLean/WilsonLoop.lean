@@ -2562,6 +2562,7 @@ public import CoreLean.WilsonLoop.Core.ThirdExistsData
 public import CoreLean.WilsonLoop.Core.ThirdExistsMoves
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesAverages
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesCentre
+public import CoreLean.WilsonLoop.Core.ThirdExistsMovesComplex
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesFrames
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesGauge
 public import CoreLean.WilsonLoop.Core.ThirdExistsMovesLink
