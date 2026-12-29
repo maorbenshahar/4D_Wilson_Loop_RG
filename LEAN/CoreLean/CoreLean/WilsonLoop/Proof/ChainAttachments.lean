@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ArgumentRotation
+public import CoreLean.WilsonLoop.Core.ChainBaseGauge
 public import CoreLean.WilsonLoop.Core.PlainChain
 public import CoreLean.WilsonLoop.Core.WilsonPartComplexSmall
 public import CoreLean.WilsonLoop.Core.ChainPieceLocality
@@ -13,7 +14,6 @@ public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceConnected
 public import CoreLean.WilsonLoop.Core.PieceSum
 public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
-public import CoreLean.WilsonLoop.Core.ThirdPairBaseReference
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 
@@ -495,6 +495,11 @@ theorem chainAttachments : True := by
   have _ := @Label.IsThirdPairOperation.exists_isUnitRegularOn_gaugeField
   have _ := @Label.IsThirdPairOperation.isGField_gaugeField
   have _ := @Label.AreSmallOld.isReferenceField_settings
+  -- prop:third-pair-base, "The gauge field of the base": the transformation to the axial gauge with
+  -- given values on the determining set, and the conditions of def:chain-base for a transform.
+  have _ := @DomainSeq.axialGaugeAt_apply_bc
+  have _ := @DomainSeq.isAxialGauge_gauge_axialGaugeAt
+  have _ := @Label.AreSmallOld.isReferenceField_and_exists_isBoxFrame_gauge
   trivial
 
 end CoreLean.WilsonLoop
