@@ -621,6 +621,12 @@ theorem chainAttachments : True := by
   have _ := @Label.AreSmallOld.third_link_centre_of_comparisons
   -- Core prop:third-configuration, a common bound on the exceptional rows.
   have _ := @Label.AreSmallOld.IsSecondOutput.third_configuration_of_layer_data
+  -- Core prop:third-configuration, holomorphy and real arguments.
+  have _ := @Label.AreSmallOld.third_surface_analyticAt
+  have _ := @Label.AreSmallOld.third_surface_real
+  have _ := @Label.AreSmallOld.third_average_defined
+  have _ := @Label.AreSmallOld.third_objects_analyticAt
+  have _ := @Label.AreSmallOld.third_objects_real
   trivial
 
 end CoreLean.WilsonLoop

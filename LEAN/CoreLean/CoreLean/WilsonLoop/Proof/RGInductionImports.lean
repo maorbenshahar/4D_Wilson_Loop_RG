@@ -253,6 +253,7 @@ public import CoreLean.WilsonLoop.Core.ThirdConfigDataEmpty
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosed
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedCentre
 public import CoreLean.WilsonLoop.Core.ThirdConfigClosedRows
+public import CoreLean.WilsonLoop.Core.ThirdConfigClosedMaps
 public import CoreLean.WilsonLoop.Core.ThirdConfigGauge
 public import CoreLean.WilsonLoop.Core.LinkFieldModulus
 public import CoreLean.WilsonLoop.Core.LinkDifference
