@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.RealThirdFieldOfBase
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseBounds
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseCentres
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseFiner
+public import CoreLean.WilsonLoop.Core.ThirdPairBaseFinerGauges
 public import CoreLean.WilsonLoop.Core.ThirdPairBaseSites
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
@@ -518,6 +519,11 @@ theorem chainAttachments : True := by
   -- prop:third-pair-base, "The third configuration as a minimiser of the settings": the settings of
   -- the second operation are finer than that of the label of the first.
   have _ := @Label.AreSmallOld.isFiner_labelSetting
+  -- prop:third-pair-base, "The base as a transform of the minimiser" and "The current": a
+  -- holomorphic family of transforms of the minimiser of a coarser setting satisfies def:chain-base
+  -- in a finer one, over any reference field, and such a field has a centre.
+  have _ := @HasSupportMovedMinimiser.exists_isReferenceCentre
+  have _ := @LocalisedSetting.IsFiner.exists_isChainBaseAt_of_isMinimiserFamily.{0}
   trivial
 
 end CoreLean.WilsonLoop
