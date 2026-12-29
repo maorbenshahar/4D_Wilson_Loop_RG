@@ -176,10 +176,10 @@ theorem MinimiserConstants.exists_hasThirdHypotheses_at_complexPair (hr : G.IsLo
   -- the boundary layer of the body
   have hTs := (boundaryLayer_subset_boundaryStrip (𝔟 := 𝔫.toBoundaryParams)).trans
     (boundaryStrip_bodyDomain_subset hL (ℓ := ℓ) (X := X))
-  have hT₁ : (C.pi n ℓ.ord_le).enlargeSites 1
-      (ℓ.boundaryLayer 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) ⊆ ℓ.bodyDomain X 1 :=
-    (CubeGrid.enlargeSites_mono _ 1 boundaryLayer_subset).trans
-      (Label.enlargeSites_bodyDomain (k := 0) (l := 1)).subset
+  have hT₁ : DistGE ((7 * C.L ^ 𝔫.toBoundaryParams.eMc + 3) * C.L ^ n)
+      (ℓ.boundaryLayer 𝔫.toBoundaryParams (ℓ.bodyDomain X 0)) (ℓ.bodyDomain X 1)ᶜ :=
+    ((h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).distGE (by omega)).mono le_rfl
+      boundaryLayer_subset subset_rfl
   have hXs := (h𝒳.isChainDomains_bodyDomain hX 𝔫.toBoundaryParams).unionSites_subset
   have hTX : ∀ x ∈ ℓ.boundaryLayer 𝔫.toBoundaryParams (ℓ.bodyDomain X 0), ∀ X' ∈ 𝒳,
       x ∉ ℓ.componentInterior X' 2 := fun x hx ↦

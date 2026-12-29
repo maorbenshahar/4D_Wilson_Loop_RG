@@ -16,6 +16,8 @@ complement of `Y₁`, hence off the sets `X^{∼-1}`.
 
 ## Main definitions and statements
 
+* `CoreLean.WilsonLoop.Label.HasChainCollars.distGE`: `Y₁` has the distance `(7M_c + 3)a_n` from the
+  complement of `Y₂`, for either grid of `Y₁`; it is the form in which the collar is used.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.mem_chainOldΩ_iff_of_forall_notMem`,
   `mem_outerSeqOn_Ω_iff_labelSeqOn_of_forall_notMem`: the domains of the three sequences agree off
   the sets `X^{∼-2}`.
@@ -49,6 +51,65 @@ theorem _root_.CoreLean.WilsonLoop.CubeSystem.six_mul_pow_add_two_le_M {C : Cube
   have h₃ : C.L ^ e * 8 ≤ C.L ^ e * C.L ^ 2 := Nat.mul_le_mul_left _ (by nlinarith)
   rw [pow_add] at h₁
   omega
+
+/-! ### The distance of a domain of the chain from the complement of the next one -/
+
+section Collar
+
+variable {T Y : Finset (Site C.size)} {𝔟 : BoundaryParams C G}
+
+/-- **The layer of cubes about a set gives the distance of `def:chain-pair`** (Core): if
+`T^{∼1} ⊆ Y` for the cubes of `π_n`, the distance of `T` from the complement of `Y` is more than
+`M a_n`, and `M ≥ L²M_c`. -/
+theorem distGE_compl_of_enlargeSites_subset (hL : 11 ≤ C.L) {hn : n ≤ C.k}
+    (hT : (C.pi n hn).enlargeSites 1 T ⊆ Y) :
+    DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Yᶜ := fun x hx z hz ↦ by
+  have hzx : C.M * C.L ^ n < dinf x z := by
+    by_contra! h
+    exact mem_compl.1 hz (hT ((C.pi n hn).siteNbhd_subset_enlargeSites 1 T
+      (mem_siteNbhd.2 ⟨x, hx, by rwa [mul_one, C.pi_side, dinf_comm]⟩)))
+  have h₁ : C.L ^ (𝔟.eMc + 2) ≤ C.M := Nat.pow_le_pow_right C.L_pos 𝔟.eMc_add_two_le
+  have h₂ : 1 ≤ C.L ^ 𝔟.eMc := Nat.one_le_pow _ _ C.L_pos
+  have h₃ := Nat.mul_le_mul_left (C.L ^ 𝔟.eMc) (Nat.mul_le_mul hL hL)
+  rw [pow_add, pow_two] at h₁
+  have := Nat.mul_le_mul_right (C.L ^ n)
+    (by omega : 7 * C.L ^ 𝔟.eMc + 3 ≤ C.M)
+  omega
+
+/-- **The distance of `Y₁` from the complement of `Y₂`** (Core, `def:chain-pair`), for either grid
+of `Y₁`: "with `dist_∞(Y_1^∼, Y_2^c) ≥ (7M_c + 3)a_n` when `Y_1` uses the finer grid". -/
+theorem HasChainCollars.distGE {Y₁ Y₂ Y₃ Y : Finset (Site C.size)}
+    (h : ℓ.HasChainCollars 𝔟 Y₁ Y₂ Y₃ Y) (hL : 11 ≤ C.L) :
+    DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) Y₁ Y₂ᶜ :=
+  h.first.elim (fun h ↦ distGE_compl_of_enlargeSites_subset hL h.2) fun h ↦
+    h.2.2.mono le_rfl (CubeGrid.subset_enlargeSites _ 1 _) subset_rfl
+
+/-- A set at this distance from the complement of `Y` lies in `Y`. -/
+theorem subset_of_distGE_compl (hT : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Yᶜ) : T ⊆ Y :=
+  fun x hx ↦ by
+    by_contra hxY
+    have := hT x hx x (mem_compl.2 hxY)
+    have : 0 < (7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n := by have := C.L_pos; positivity
+    rw [dinf_self] at *
+    omega
+
+/-- **The sites near `T` lie in the domains of the minimal sequence of `Y`** (Core,
+`def:minimal-sequence`, `def:chain-pair`), if `T` has the distance `(7M_c + 3)a_n` from the
+complement of `Y`, for the orders `m ≤ n` and the sites within `2a_n` of `T`. -/
+theorem mem_minimalDomain_of_distGE_compl (hL : 11 ≤ C.L)
+    (hT : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Yᶜ) (hn : n ≤ C.k) {x y : Site C.size}
+    (hy : y ∈ T) (hxy : dinf x y ≤ 2 * C.L ^ n) {m : ℕ} (hm : m ≤ n) :
+    x ∈ minimalDomain C.toScales 𝔟.eMc 𝔟.M₁ Y m := by
+  refine CubeSystem.mem_minimalDomain_of_le_dinf hL 𝔟.M₁_le 𝔟.eMc_add_two_le hn (fun z hz ↦ ?_)
+    hxy hm
+  rw [dinf_comm]
+  have h := hT y hy z (mem_compl.2 hz)
+  have h' := Nat.mul_le_mul_right (C.L ^ n)
+    (by omega : 4 * C.L ^ 𝔟.eMc + 2 ≤ 7 * C.L ^ 𝔟.eMc + 3)
+  have : 0 < (7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n := by have := C.L_pos; positivity
+  omega
+
+end Collar
 
 /-! ### The sequences off the old regions -/
 
@@ -123,28 +184,30 @@ theorem AreSmallOld.mem_outerSeqOn_Ω_iff_labelSeqOn_of_forall_notMem (h𝒳 : �
       DomainSeq.localisedSeq_Ω_of_lt hj]
 
 /-- **At a distance from the complement of `Y` the localisation to `Y` does not change the domains**
-(Core, `def:localised-sequence`): at the sites of a set `T` with `T^{∼1} ⊆ Y`. -/
-theorem mem_labelSeqOn_Ω_iff_of_enlargeSites_subset (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
-    {T Y : Finset (Site C.size)} (hT : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ Y) (hx : x ∈ T)
-    (j : ℕ) : x ∈ (ℓ.labelSeqOn 𝔟 Y).Ω j ↔ x ∈ ℓ.Ω j := by
+(Core, `def:localised-sequence`): at the sites of a set `T` at the distance `(7M_c + 3)a_n` from
+it. -/
+theorem mem_labelSeqOn_Ω_iff_of_distGE_compl (hL : 28 ≤ C.L) (𝔟 : BoundaryParams C G)
+    {T Y : Finset (Site C.size)} (hT : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Yᶜ)
+    (hx : x ∈ T) (j : ℕ) : x ∈ (ℓ.labelSeqOn 𝔟 Y).Ω j ↔ x ∈ ℓ.Ω j := by
   rcases le_or_gt j n with hj | hj
   · rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_le hj, mem_inter]
-    exact and_iff_left (CubeSystem.mem_minimalDomain_of_enlargeSites_subset (by omega) 𝔟.M₁_le
-      𝔟.eMc_add_two_le hT hx (by simp) hj)
+    exact and_iff_left (mem_minimalDomain_of_distGE_compl (by omega) hT ℓ.ord_le hx (by simp) hj)
   · rw [labelSeqOn, DomainSeq.localisedSeq_Ω_of_lt hj, ℓ.Ω_of_lt j hj]
 
 variable {T Y : Finset (Site C.size)}
 
-/-- The sites of `T` off the sets `X^{∼-2}`, with `T^{∼1} ⊆ Y₂`, are in the same layer of the
+/-- The sites of `T` off the sets `X^{∼-2}`, at the distance `(7M_c + 3)a_n` from the
+complement of `Y₂`, are in the same layer of the
 sequence of the second link on `Y₂` and of the sequence of the label. -/
 theorem AreSmallOld.sc_outerSeqOn_eq_label (h𝒳 : ℓ.AreSmallOld P 𝒳) (hL : 28 ≤ C.L)
-    (𝔟 : BoundaryParams C G) (hT : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ Y) (hxT : x ∈ T)
+    (𝔟 : BoundaryParams C G) (hT : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Yᶜ)
+    (hxT : x ∈ T)
     (hx : ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) :
     (h𝒳.outerSeqOn 𝔟 hL Y).toDomSeq.sc x = ℓ.toDomainSeq.toDomSeq.sc x :=
   eq_of_forall_le_iff fun j ↦ by
     rw [← DomSeq.mem_iff, ← DomSeq.mem_iff, DomainSeq.mem_toDomSeq_Ω, DomainSeq.mem_toDomSeq_Ω,
       h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn_of_forall_notMem hL 𝔟 hx,
-      mem_labelSeqOn_Ω_iff_of_enlargeSites_subset hL 𝔟 hT hxT]
+      mem_labelSeqOn_Ω_iff_of_distGE_compl hL 𝔟 hT hxT]
     rfl
 
 /-- The sites off the sets `X^{∼-2}` are in the same layer of the old sequence and of the sequence

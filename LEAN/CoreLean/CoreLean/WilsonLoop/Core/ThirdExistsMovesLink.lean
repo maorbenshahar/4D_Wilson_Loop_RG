@@ -77,12 +77,13 @@ structure IsCentreBase {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperat
 the proof of `lem:third-exists`, with `prop:second-configuration`).  With the constants of
 `exists_secondMap_of_isSecondArgument` there are `ϑ₁, ϑ₄, c > 0` and `C₃, C₂₉ ≥ 1` with the
 following property.  Let `Y₃` and `Y₂` be domains of the chain with `Y₂ ∖ 𝒲₂ ⊆ W⁺`, and `T` a union
-of cells of `T^{(n)}` with `T^{∼1} ⊆ Y₂` which does not meet the sets `X^{∼-2}`.  Let a centre of
-the chain satisfy the hypotheses of the two propositions on the reference field `U`.  Then there are
-the field `y₃` and the transformation `k₃` of the first configuration (`IsFirstMap`), such that for
-a pair which satisfies the hypotheses of the two propositions at a number `ς` with `Mς ≤ ϑ₄`, and
-for a real base over `U` with a constant at most `ς` (`IsCentreBase`) whose transformation in the
-second link is on `T` within `ς` of that of the base of the pair,
+of cells of `T^{(n)}` at the distance `(7M_c + 3)a_n` from the complement of `Y₂` which does not
+meet the sets `X^{∼-2}`.  Let a centre of the chain satisfy the hypotheses of the two propositions
+on the reference field `U`.  Then there are the field `y₃` and the transformation `k₃` of the first
+configuration (`IsFirstMap`), such that for a pair which satisfies the hypotheses of the two
+propositions at a number `ς` with `Mς ≤ ϑ₄`, and for a real base over `U` with a constant at most
+`ς` (`IsCentreBase`) whose transformation in the second link is on `T` within `ς` of that of the
+base of the pair,
 
 * the fields `c₃^r`, `c₂^r` of the centre are the first two configurations at `U` and vanishing
   forms, with plaquettes at most `C₂₉Mς`;
@@ -109,7 +110,8 @@ theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG 
         P.oldOrder n < n → ℓ.AreConfigDomains 𝒳 ℓ.supportPlus Y₂ Y →
         (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus →
         ∀ {T : Finset (Site C.size)}, (C.cells n ℓ.ord_le).IsUnion T →
-        (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ →
+        DistGE ((7 * C.L ^ 𝔫.toBoundaryParams.eMc + 3) * C.L ^ n) T
+          ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ →
         (∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) →
         ∀ {ε : ℝ}, 0 < ε → (C.M : ℝ) ^ 16 * ε ≤ c → (C.M : ℝ) ^ 5 * C.R n * ε ≤ c →
         C₂₄ * (C.M : ℝ) ^ 7 * ε ≤ c₁₄ →
@@ -206,7 +208,7 @@ theorem exists_isFramedMoveOn_secondConfig {r : ℝ} (hr : G.IsLogRadius r) (hG 
   obtain ⟨hA₁', hA₂', hreal⟩ := Harg hK hMc hδ hB₈ hC₂₄ h𝔫 h1 hhn hD hε.le htc₁ hZ hA₀ hB₂ hS hg htΛ
     hsum (ϑ₂ := ϑ₁) (by linarith)
   have hTg : ∀ x ∈ T, g₁ x ∈ G.carrier := fun x hx ↦ hB₂.gauge_mem x
-    (mem_sdiff.2 ⟨((C.pi n ℓ.ord_le).subset_enlargeSites 1 T).trans hT₁ hx,
+    (mem_sdiff.2 ⟨subset_of_distGE_compl hT₁ hx,
       h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hx) (by norm_num)⟩)
   have hMα : C₂₉ * (C.M * (3 * ς)) = 3 * C₂₉ * (C.M * ς) := by ring
   obtain ⟨hbase, hrealc⟩ := Hconf hA₁' (hA₂' _) (by linarith)
@@ -245,24 +247,25 @@ theorem IsFirstCentre.plaqDevLE_base {C : CubeSystem} {n : ℕ} {ℓ : Label C n
 
 omit [NeZero N] [CompactSpace G.carrier] in
 /-- **The plaquettes of the second configuration in the units of the label** (Core, the proof of
-`lem:third-exists`): on a set `T` off the sets `X^{∼-2}`, with `T^{∼1} ⊆ Y₂`, the bound for the
-sequence of the second link on `Y₂` is one for the sequence of the label. -/
+`lem:third-exists`): on a set `T` off the sets `X^{∼-2}`, at the distance `(7M_c + 3)a_n` from the
+complement of `Y₂`, the bound for the sequence of the second link on `Y₂` is one for the sequence of
+the label. -/
 theorem plaqDevLE_of_outerSeqOn {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {P : ROperationParams}
     {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
     {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {Y₂ T : Finset (Site C.size)} {α : ℝ}
     {F : GField G C.size} (h : (h𝒳.outerSeqOn 𝔟 hL Y₂).PlaqDevLE
       (Y₂ ∩ (ℓ.chainOuterRegion P.toOperationParams 𝒳 ∩ ℓ.supportPlus)) α F)
     (hY₂ : Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 ⊆ ℓ.supportPlus)
-    (hT : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ Y₂)
+    (hT : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Y₂ᶜ)
     (hTX : ∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) : ℓ.toDomainSeq.PlaqDevLE T α F :=
   fun j hj p hp ↦ h j hj p (plaquettesIn_mono (fun x hx ↦ by
     obtain ⟨hxT, hxΩ⟩ := mem_inter.1 hx
-    have hxY := hT ((C.pi n ℓ.ord_le).subset_enlargeSites 1 T hxT)
+    have hxY := subset_of_distGE_compl hT hxT
     have hx₂ := h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hxT) (q := 2) (by norm_num)
     exact mem_inter.2 ⟨mem_inter.2 ⟨hxY, mem_inter.2
       ⟨mem_compl.2 hx₂, hY₂ (mem_sdiff.2 ⟨hxY, hx₂⟩)⟩⟩,
       (h𝒳.mem_outerSeqOn_Ω_iff_labelSeqOn_of_forall_notMem hL 𝔟 (hTX x hxT) j).2
-        ((mem_labelSeqOn_Ω_iff_of_enlargeSites_subset hL 𝔟 hT hxT j).2 hxΩ)⟩) hp)
+        ((mem_labelSeqOn_Ω_iff_of_distGE_compl hL 𝔟 hT hxT j).2 hxΩ)⟩) hp)
 
 /-- **The data of the third link at a complex pair are a small move of their centre** (Core,
 `lem:third-exists`, the proof, "The function `B̂_1`": `‖B̂_1‖_∞ ≤ Kϑ₇`), on a domain `Y₁` which is a

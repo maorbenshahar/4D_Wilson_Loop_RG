@@ -19,7 +19,8 @@ The transformations are near a function with values in `G` which does not depend
 ## Main statements
 
 * `CoreLean.WilsonLoop.Label.AreSmallOld.centre_notMem_of_mem_boundaryBonds_secondSetting`: no
-  boundary bond of the second link is near a set `T` with `T^{∼1} ⊆ Y₂`.
+  boundary bond of the second link is near a set `T` at the distance `(7M_c + 3)a_n` from the
+  complement of `Y₂`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsSecondOutput.exists_form_and_anchorBound`: at a pair with
   the conclusions of `prop:second-configuration`, `c₂ = (e^{ia₀A}U)^k` on `T`, with `a_n|A|` and
   `|kκ⁻¹ - 1|` at most `K M ς`, for `κ = h₀g₂⁻¹`.
@@ -50,12 +51,13 @@ namespace Label.AreSmallOld
 
 variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n}
 
-/-- **No boundary bond of the second link is near a set `T` with `T^{∼1} ⊆ Y₂`** (Core, the proof of
-`prop:second-configuration`): the sites of `S_∂` lie within `6M_c a_n` of the complement of `Y₂`. -/
+/-- **No boundary bond of the second link is near a set `T` at the distance `(7M_c + 3)a_n` from the
+complement of `Y₂`** (Core, the proof of `prop:second-configuration`): the sites of `S_∂` lie within
+`6M_c a_n` of the complement of `Y₂`. -/
 theorem centre_notMem_of_mem_boundaryBonds_secondSetting [CompactSpace G.carrier]
     {P : OperationParams} {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {h𝒳 : ℓ.AreSmallOld P 𝒳}
     {hL : 28 ≤ C.L} {𝔟 : BoundaryParams C G} {T Y₂ : Finset (Site C.size)}
-    (hY : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ Y₂) {i : ℕ} {hi : i ≤ C.k}
+    (hY : DistGE ((7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n) T Y₂ᶜ) {i : ℕ} {hi : i ≤ C.k}
     {b : Fin 4 × Site (C.cellNum i)}
     (hb : b ∈ (h𝒳.secondSetting 𝔟 hL Y₂).boundaryBonds n Y₂ i hi) {y : Site (C.cellNum i)}
     (hy : y = b.2 ∨ y = b.2 + unit _ b.1) : (C.cells i hi).centre y ∉ T := fun hyT ↦ by
@@ -69,17 +71,15 @@ theorem centre_notMem_of_mem_boundaryBonds_secondSetting [CompactSpace G.carrier
   have key {w : Site (C.cellNum i)} (hw : w = b.2 ∨ w = b.2 + unit _ b.1) :
       (C.cells i hi).centre w ∉ (h𝒳.secondSetting 𝔟 hL Y₂).boundarySites n Y₂ := fun h ↦ by
     obtain ⟨z, hz, hwz⟩ := mem_siteNbhd.1 (mem_inter.1 h).2
-    refine mem_compl.1 hz (hY (CubeGrid.siteNbhd_subset_enlargeSites _ 1 T
-      (mem_siteNbhd.2 ⟨_, hyT, ?_⟩)))
+    have h₀ := hY _ hyT z hz
     have h₁ := C.dinf_centre_le_of_mem_bondCells hcy hw
     have h₂ := dinf_triangle z ((C.cells i hi).centre w) ((C.cells i hi).centre y)
-    rw [dinf_comm z ((C.cells i hi).centre w),
+    rw [dinf_comm z ((C.cells i hi).centre w), dinf_comm z ((C.cells i hi).centre y),
       dinf_comm ((C.cells i hi).centre w) ((C.cells i hi).centre y)] at h₂
     have h₃ : C.L ^ i ≤ C.L ^ n := Nat.pow_le_pow_right C.L_pos hin
-    have h₄ := Nat.mul_le_mul_right (C.L ^ n)
-      (CubeSystem.six_mul_pow_add_two_le_M hL 𝔟.eMc_add_two_le)
-    rw [add_mul] at h₄
-    rw [mul_one, C.pi_side]
+    have h₄ : (7 * C.L ^ 𝔟.eMc + 3) * C.L ^ n =
+        6 * C.L ^ 𝔟.eMc * C.L ^ n + C.L ^ 𝔟.eMc * C.L ^ n + 3 * C.L ^ n := by ring
+    have h₅ : 0 < C.L ^ n := pow_pos C.L_pos n
     omega
   exact (Scales.mem_bondsMeeting.1 hb₂).elim (key (.inl rfl)) (key (.inr rfl))
 
@@ -97,12 +97,12 @@ local notation "U₂" => SupportField.restrict (LocalisedSetting.X 𝔖₂) (Cha
 
 /-- **The second configuration is the transform of a small move of the reference field** (Core, the
 proof of `lem:third-exists`, "The function `B̂_1`", from `prop:second-configuration`).  Let `T` be a
-union of blocks in `Y₂ ∖ 𝒲₂` with `T^{∼1} ⊆ Y₂`, whose sites are in the same layers of the given and
-of the localised sequence of the second link, and let the pair have the conclusions of the
-proposition, with sources and a base constant `τ₀` which are at most `ς`.  Let `g₁` be a function
-with values in `G` on `T` such that the transformation `g₂` of the base is there within `ς` of `g₁`;
-if the base is real this is `g₂`.  For `S = 2C_fl(2 + C_l) + 2C₂₈ + C_l` and `K = 4 + 4C₂₈ + (2C_fl
-+ 16|c_g|)S` let `K M ς ≤ 1`.  Then
+union of blocks in `Y₂ ∖ 𝒲₂` at the distance `(7M_c + 3)a_n` from the complement of `Y₂`, whose
+sites are in the same layers of the given and of the localised sequence of the second link, and let
+the pair have the conclusions of the proposition, with sources and a base constant `τ₀` which are at
+most `ς`.  Let `g₁` be a function with values in `G` on `T` such that the transformation `g₂` of the
+base is there within `ς` of `g₁`; if the base is real this is `g₂`.  For `S = 2C_fl(2 + C_l) + 2C₂₈
++ C_l` and `K = 4 + 4C₂₈ + (2C_fl + 16|c_g|)S` let `K M ς ≤ 1`.  Then
 
 * `e^{ia₀𝔶₂}W₀ = e^{ia₀A}U` on `T` for a form `A` with values in `𝔤^c` and `a_i|A| ≤ K M ς` in the
   layer `i`;
@@ -132,7 +132,8 @@ theorem IsSecondOutput.exists_form_and_anchorBound
       ν.rate ((U₂).extend 1).toConfig J.outer x ≤ ς)
     {T : Finset (Site C.size)} (hT : (𝔖₂).D'.IsBlockUnion T) (hTY : T ⊆ (𝔖₂).Y)
     (hsc : ∀ x ∈ T, (𝔖₂).D.toDomSeq.sc x = (𝔖₂).D'.toDomSeq.sc x)
-    (hT₁ : (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂)
+    (hT₁ : DistGE ((7 * C.L ^ 𝔫.toBoundaryParams.eMc + 3) * C.L ^ n) T
+      ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ)
     {g₁ : Site C.size → GLN}
     (hg : ∀ x ∈ T, g₁ x ∈ G.carrier ∧ AnchorBound (J.gauge x * (g₁ x)⁻¹) ς) {K : ℝ}
     (hK : K = 4 + 4 * C₂₈ + (2 * Cfl + 16 * |cg|) * (2 * Cfl * (2 + Cl) + 2 * C₂₈ + Cl))

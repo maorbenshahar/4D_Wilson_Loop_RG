@@ -112,12 +112,12 @@ and `𝐇₃`, the field and the transformation of the first configuration
 pair, such that at every pair which satisfies the hypotheses of the two propositions at a number `ς`
 with `Mς ≤ ϑ₄`
 
-* if `T` is a union of cells of `T^{(n)}` with `T^{∼1} ⊆ Y₂` which does not meet the sets `X^{∼-2}`,
-  and the transformation `g₂` of the base of the second link is on `T` within `ς` of a function `g₁`
-  with values in `G`, then `c₂ = (e^{ia₀F}U)^k` there, with `F` in `𝔤^c`, `a_i|F| ≤ C₂₉Mς` in the
-  units of the layers of the label, and `k` within `C₂₉Mς` of the function `h₀g₁⁻¹`
-  (`DomainSeq.IsFramedMoveOn`), so that at two pairs the transformations are near each other (the
-  proof of `lem:third-exists`, "The function `B̂_1`");
+* if `T` is a union of cells of `T^{(n)}` at the distance `(7M_c + 3)a_n` from the complement of
+  `Y₂` which does not meet the sets `X^{∼-2}`, and the transformation `g₂` of the base of the second
+  link is on `T` within `ς` of a function `g₁` with values in `G`, then `c₂ = (e^{ia₀F}U)^k` there,
+  with `F` in `𝔤^c`, `a_i|F| ≤ C₂₉Mς` in the units of the layers of the label, and `k` within
+  `C₂₉Mς` of the function `h₀g₁⁻¹` (`DomainSeq.IsFramedMoveOn`), so that at two pairs the
+  transformations are near each other (the proof of `lem:third-exists`, "The function `B̂_1`");
 * if the pair is real, the configurations `c₃` and `c₂` are on their supports gauge fields with
   plaquettes of the size `C₂₉Mς` (`cor:moved-plaquette`). -/
 theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
@@ -167,7 +167,8 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
                 (h𝒳.pairArguments hL 𝔫 R (c₉ * (C.M : ℝ)⁻¹ ^ 10) 𝒵 U f H₁ H₂ H₃) (k₃ B 𝔄 H₃) →
           C.M * ς ≤ ϑ₄ →
           (∀ {T : Finset (Site C.size)}, (C.cells n ℓ.ord_le).IsUnion T →
-            (C.pi n ℓ.ord_le).enlargeSites 1 T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ →
+            DistGE ((7 * C.L ^ 𝔫.toBoundaryParams.eMc + 3) * C.L ^ n) T
+              ((C.pi n ℓ.ord_le).unionSites Y₂)ᶜ →
             (∀ x ∈ T, ∀ X ∈ 𝒳, x ∉ ℓ.componentInterior X 2) → ∀ {g₁ : Site C.size → GLN},
             (∀ x ∈ T, g₁ x ∈ G.carrier ∧ AnchorBound (g₂ x * (g₁ x)⁻¹) ς) →
             ℓ.toDomainSeq.IsFramedMoveOn G T Z.base (fun x ↦ h₀ x * (g₁ x)⁻¹) (C₂₉ * (C.M * ς))
@@ -265,7 +266,7 @@ theorem exists_secondMap_of_isSecondArgument {r : ℝ} (hr : G.IsLogRadius r)
     (CubeGrid.unionSites_mono hD.second_subset_first) hδ hCfl hCl (zero_le_one.trans hC₂₈)
       (by positivity) (by linarith) hm₃ς (fun x hx ↦ (hm₂ x hx).trans (by linarith)) hx
   refine ⟨fun {T} hT hT₁ hTX {g₁} hg ↦ ?_, fun hreal ↦ ?_⟩
-  · have hTY₂ := ((C.pi n ℓ.ord_le).subset_enlargeSites 1 T).trans hT₁
+  · have hTY₂ := subset_of_distGE_compl hT₁
     have hTW : T ⊆ (C.pi n ℓ.ord_le).unionSites Y₂ \ ℓ.chainNbhd P.toOperationParams 𝒳 2 :=
       fun x hx ↦ mem_sdiff.2 ⟨hTY₂ hx, h𝒳.notMem_chainNbhd_of_forall_notMem (hTX x hx)
           (by norm_num)⟩
