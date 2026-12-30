@@ -57,7 +57,8 @@ theorem polymerRootRate_pos {ν Λ u : ℝ} {L : ℕ}
 
 /-- The finite covering argument of [WL] `eq:root-reduction`. A vertex with
 window `K v` can be charged to any cube of its nonempty polymer `M v`.
-This also allows the enlarged cluster families of [WL] `prop:collar-count`. -/
+For [WL] `prop:collar-count`, the arbitrary charge `g` can include the
+collar occurrences in the distance estimate. -/
 theorem rootedSumLE_of_polymerRootCharge {n : ℕ} [NeZero n] {V : Type*}
     {K M : V → Finset (Pt n)} {p : V → Prop} {f g : V → ℝ} {r B : ℝ}
     (hr : 0 < r) (hf : ∀ v, p v → 0 ≤ f v) (hne : ∀ v, p v → (M v).Nonempty)
@@ -233,8 +234,10 @@ theorem rootedSumLE_vertexCubes {ν : ℝ} (hν : 0 < ν) {f : Vertex → ℝ}
     (M.polymerRootRate_mul_reachHat_le hν hΛ' hu)
 
 /-- The common reduction for [WL] `prop:rooted-sums`(iv),(v) with the weight
-`w(v) exp(2 b(v))` of `eq:vertex-weights`. The predicate selects either class
-and the weight may include the extra activities of `prop:collar-count`. -/
+`w(v) exp(2 b(v))` of `eq:vertex-weights`. The predicate selects either class.
+For `prop:collar-count`, `w` may include the extra activities. This reduction
+and its series form account for collar occurrences in the reach and root
+charge only if they are stored among `M.clusters`. -/
 theorem rootedSumLE_polymerWeight {w : Vertex → ℝ} (hw : ∀ v : Vertex, p v → 0 ≤ w v)
     (hB : RootedSumLE (fun v : Vertex ↦ v.polymer) p (fun v ↦ wM(w, c.ν, Λ, v)) B) :
     RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) p (fun v ↦ wK(w, c.ν, Λ, v))
