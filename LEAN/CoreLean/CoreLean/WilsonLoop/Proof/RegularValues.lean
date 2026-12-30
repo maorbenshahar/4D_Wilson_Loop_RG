@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RegularValues
-public import CoreLean.WilsonLoop.Core.SmoothPair
-public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.LocalRegularValues
+public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.RunLabels
@@ -25,6 +25,8 @@ of a construction of [WL], from the property that they are densities
 
 ## Main statements
 
+* `exists_eventually_hasLocalRegularValues`: the local estimates for the densities of the histories,
+  from those of every density of the Core (`exists_hasLocalRegularValues_of_isDensity`).
 * `exists_eventually_hasRegularValues`: **Core `eq:theorem-two`** for the constructions with given
   constants, with a number `E₁(β')` uniform in the torus. Reduced to the local estimates
   `exists_eventually_hasLocalRegularValues`.
@@ -84,49 +86,11 @@ def ZeroCouplingSetting.WLConstruction.HasRegularValues {G : GaugeGroup N} [NeZe
         ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i).HasRegularValues
           (w.runFamily.runData S).c D (E₁ β') β'
 
-/-- The two local estimates for a cell (Core `sec:regular-values`): at the first two layers
-bound its base point actions. At subsequent layers use the gauge and the reading of
-`lem:cell-smooth` with the same bound `R`. -/
-def RegularFamily.HasLocalCellBound {C : CubeSystem} {n j : ℕ} {hj : j ≤ C.k} {G : GaugeGroup N}
-    (E : RegularFamily N (C.pi j hj) (C.cells j hj)) (a : ℝ) (hG : G.LieInput) (β : ℝ)
-    (ℓ : Label C n) (b : (C.pi j hj).Idx) (U : Config N C.size) (R : ℝ) : Prop :=
-  (ℓ.cellLayer hj b < j + 2 →
-    ‖(β : ℂ) * ∑ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).sites b),
-      weightedAction ((C.cells j hj).hat z) U‖ ≤ R) ∧
-  (j + 2 ≤ ℓ.cellLayer hj b → ∃ u : Site C.size → G.carrier,
-    (∀ X ∈ Cubes.domains (C.pi j hj).num, ∀ hX : (C.pi j hj).unionSites X ⊆ ℓ.lowerCellCube hj b,
-      ∀ z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X),
-        E X (((PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U).gauge fun x ↦
-            u x).interiorPart.restrict
-          hX) z = E X (PairOn.ofCurrent a hG _ U) z) ∧
-    ‖E.nearCellSum β b (ℓ.cellReach hj b) (PairOn.ofCurrent a hG (ℓ.lowerCellCube hj b) U) u‖ ≤ R)
-
-/-- Both readings bound the local part of the cell sum (Core `eq:cell-smooth`). -/
-theorem RegularFamily.HasLocalCellBound.norm_localCellSum_le {C : CubeSystem} {n j : ℕ}
-    {hj : j ≤ C.k} {G : GaugeGroup N} {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
-    {a β R : ℝ} {hG : G.LieInput} {ℓ : Label C n} {b : (C.pi j hj).Idx} {U : Config N C.size}
-    (h : E.HasLocalCellBound a hG β ℓ b U R) : ‖E.localCellSum a hG β ℓ b U‖ ≤ R := by
-  rcases lt_or_ge (ℓ.cellLayer hj b) (j + 2) with hb | hb
-  · rw [localCellSum_of_lt hb, norm_neg]
-    exact h.1 hb
-  · obtain ⟨u, he, hu⟩ := h.2 hb
-    rwa [localCellSum_eq_nearCellSum hb u he]
-
-/-- The estimates still needed at the backgrounds of a term (Core `eq:theorem-two`):
-the boundary action and each local sum, before adding the far domains. -/
-def CoreTerm.HasLocalRegularValues {C : CubeSystem} {n : ℕ} {G : GaugeGroup N} [NeZero N]
-    [CompactSpace G.carrier] (t : CoreTerm C G n) (c : DensityConstants C G)
-    (D : DensityCouplings N C) (B β' : ℝ) : Prop :=
-  ∀ x ∈ t.history, t.testFunction c x ≠ 0 →
-    D.HasBoundaryActionBound t.label (t.backgroundConfig x) B ∧
-      ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → ∀ b ∈ (C.pi j hj).inner (t.label.innerΛ j hj),
-        (D.E j hj).HasLocalCellBound (C.spacing 0) c.hG (D.β j) t.label b (t.backgroundConfig x)
-          (B * (C.M : ℝ) ^ 4 * ((C.L : ℝ) ^ (t.label.cellLayer hj b - j))⁻¹ ^ (4 + β'))
-
 /-- **The local bounds in Core `sec:regular-values`**, uniform over the same histories and
-spaces as `eq:theorem-two`. This requires the plaquette and coefficient estimates for the
-boundary and the first two layers, and the smooth gauge and covariance for the near sum
-(`prop:history-regular`(ii), `thm:minimiser`(iv), `def:regular-terms`(iv), `lem:cell-smooth`).
+spaces as `eq:theorem-two`.  They are those of every density of the Core whose backgrounds are
+regular fields with a small constant (`exists_hasLocalRegularValues_of_isDensity`), and the
+backgrounds of the history densities are such fields for small `γ`
+(`eventually_background_mem_regularFields`; `prop:history-regular`(i), `thm:minimiser`(i)).
 The extra factor `M⁴` of `lem:cell-smooth` is absorbed in `B`, chosen after the block size. -/
 theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
@@ -146,23 +110,25 @@ theorem exists_eventually_hasLocalRegularValues (G : GaugeGroup N) [NeZero N]
                   CoreTerm.HasLocalRegularValues
                     ((S.historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn).term i)
                     (w.runFamily.runData S).c D (B β') β') := by
-  -- Apply the near sum to the smooth gauge of the background with covariance from the step.
-  have _ := @exists_norm_nearCellSum_le
-  have _ := @Density.IsStepFamilies.isCovariantFamily
-  have _ := @isSmoothPair_ofCurrent
-  -- The conditions of the Core on a step and on its rate `κ` ([WL] `app:conditions`), and the
-  -- constants of the regular terms as values of Core `thm:small-field-step`
-  -- (`WLConstantConditions.exists_isSmallFieldStepValues`): the relation of the two radii, their
-  -- bounds by the block size and the lower bound of `E₀`.
-  have _ := @WLConstantConditions.fitsStepConstants
-  have _ := @WLConstantConditions.max_le_κ
-  have _ := @WLConstantConditions.seedLossRate_add_le
-  have _ := @WLConstantConditions.add_le_ten_ninths_mul
-  have _ := @WLConstantConditions.five_mul_pow_mul_ᾱ₀_le
-  have _ := @WLConstantConditions.pow_mul_ᾱ₁_le
-  have _ := @WLConstantConditions.pow_mul_ᾱ₀_le
-  have _ := @WLConstantConditions.sixty_six_mul_le_E₀
-  sorry
+  -- the block size of the setting is beyond that of `lem:cell-smooth`
+  by_cases hL : 49 ≤ L
+  swap
+  · exact ⟨fun _ ↦ default, .of_forall fun P ↦ absurd P.fortyNine_le_L hL⟩
+  obtain ⟨m₀, H⟩ := exists_hasLocalRegularValues_of_isDensity (G := G) hsimple hL
+  refine ⟨fun _ ↦ default, (ZeroCouplingSetting.eventually_le_blockExp fun _ ↦ m₀).mono ?_⟩
+  intro P hm₀ T C _ eMc O Hc K hc _ P₀ hP₀ βd Br hd
+  have hκ : polarisationKappa ≤ K.κ := by
+    refine le_trans ?_ hc.two_pow_fifteen_le_κ
+    unfold polarisationKappa
+    linarith [Real.log_two_lt_d9]
+  obtain ⟨η, B, hη, hB, H⟩ := H hP₀ hd Br eMc hm₀ K hκ
+  refine ⟨B, hB, (P.eventually_background_mem_regularFields T C eMc O Hc _ hη).mono ?_⟩
+  intro w hw hreg S hS Pp d r hp β₁ βc x _ D hD n hn i β' hβ
+  exact H S hS w.isWLConstruction.e_eq.symm (hw S)
+    (w.isWLConstruction.isWLRun.toIsSettingRun.isMinimalOrbit S) hp (hD.isDensity n hn)
+    (hD.hasReferenceCoefficients.mono hn) i
+    (S.isSpaced_label_historyDensity (w.runFamily.runData S) (β₁ + βc) x n hn i).separated
+    (fun hn₁ ↦ hreg S (β₁ + βc) x n hn hn₁ _ ⟨i, rfl⟩) β' hβ
 
 /-- **Core `eq:theorem-two`: the values of the regular sums** (Core `thm:inductive`(iii) for the
 first family, `sec:regular-values`; [WL] `thm:densities`(iii), `eq:balaban-theorem-two`).  For a
@@ -186,13 +152,11 @@ coefficient of the family with the reference length `ℓ_r`).  The remainder is
 The large domains are exponentially small in `L^{i−j}`.
 
 *What it uses of the hypotheses.*  Of the property that the densities are densities: that the first
-family is one of regular terms, its coefficients, and that the backgrounds are minimal; the
-regularity of the data comes from the run (`WLConstruction.hasPlaquetteHistories`).  The step
-`lem:cell-energy` needs also the covariance of the sum of the family under the isometries of
-`T^{(j)}` (`def:regular-terms`(iv)), which `IsRegular` does not contain (ledger #85).  At the
-minimal configurations of the torus it is to come from `Density.IsStepFamilies.torusTotal_eq` and
-the covariance of the step functional, which is proved for the functionals of order zero
-(`levelFunction_comp_latticeSymm`) and not yet for `torusLevelFunctional`. -/
+family is one of regular terms, that its sum is invariant under the isometries which map `T^{(j)}`
+onto itself at the minimal configurations for small data (`def:regular-terms`(iv),
+`Density.IsDensity.regular_sum`; `lem:cell-energy` needs it), its coefficients, and that the
+backgrounds are minimal; the regularity of the data comes from the run
+(`TubeSetting.HasRegularHistories.historyRegular`). -/
 theorem exists_eventually_hasRegularValues (G : GaugeGroup N) [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (L : ℕ) [NeZero L] :
     haveI := hsimple.neZero
