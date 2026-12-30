@@ -226,7 +226,7 @@ theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField
     simpa using (norm_nonneg _).trans_eq (hscale 1 C)
   have he : 1 < Real.exp k := Real.one_lt_exp_iff.2 (by linarith)
   rw [h.groupTensor_eq_coeff P τ]
-  refine WilsonLoop.norm_groupTensor_le_prod_members (σ := groupCubes P) (n := fun C ↦ #C.1)
+  refine norm_coeff_one_le_prod_div_mul_prod (σ := groupCubes P) (n := fun C ↦ #C.1)
     (Φ := Φ) (U := fun j ↦ M (groupMember P j)) hn hk hρ hx
     (fun t p j ↦ I (H p (B t)) (groupMember P j)) (fun t ht p hp ↦ ?_)
     (fun p hp t ht ↦ ?_) (fun t ht C hC ↦ ?_) (fun t ht p hp ↦ hM (t, p) ⟨ht, hp⟩)

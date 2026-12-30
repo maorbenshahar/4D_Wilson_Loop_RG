@@ -12,7 +12,7 @@ public import CoreLean.WilsonLoop.Proof.StepLoops
 
 * `IsStepLoops.arcLength_le` counts the fine bonds in the components, in step units.
 * `LocalisationField.hasTensorBound` bounds the coefficient of the ordered products of
-  transports of a group without members. `HasTensorBound.norm_groupTensor_le` gains the
+  transports of a group without members. `HasTensorBound.norm_le_mul_div` gains the
   factor `|B'|_Y / ε_H` of [WL] `lem:tensor-size`.
 
 ## Implementation notes
@@ -84,7 +84,7 @@ theorem HasTensorBound.nonneg {Y : X → E} {ε S : ℝ} (h : HasTensorBound Y �
 
 /-- **[WL] `lem:tensor-size`** for the single component of a group without members,
 including the zero field and the sphere of radius `ε_H`. -/
-theorem HasTensorBound.norm_groupTensor_le {Y : X → E} {ε S : ℝ}
+theorem HasTensorBound.norm_le_mul_div {Y : X → E} {ε S : ℝ}
     (h : HasTensorBound Y ε S) {x : X} (hx : ‖x‖ ≤ ε) :
     ‖Y x‖ ≤ S * (‖x‖ / ε) := by
   have hb (w) (hw : w ∈ ball (0 : X) ε) : ‖Y w - Y 0‖ ≤ S := by

@@ -12,7 +12,7 @@ the evaluation point `t = 1` even for a component larger than the radius.
 
 ## Main statement
 
-`norm_groupTensor_le_prod_members` combines the coefficient bound with the product of
+`ParamExp.norm_coeff_one_le_prod_div_mul_prod` combines the coefficient bound with the product of
 the member bounds and distributes the remaining exponential over the components.
 
 ## Implementation notes
@@ -110,12 +110,20 @@ theorem mem_tensorDisc_iff {x : Γ → ℝ} {ρ : ℝ} (h : ∀ Y, x Y ≤ ρ) {
     t ∈ tensorDisc x ρ ↔ ∀ Y, ‖t Y‖ * x Y ≤ ρ := by
   simp [tensorDisc, max_eq_left (h _)]
 
+end CoreLean.WilsonLoop
+
+namespace CoreLean.ParamExp
+
+open WilsonLoop
+
+variable {Γ : Type*}
+
 /-- **Coefficient estimate of [WL] `lem:tensor-members`**. The group has cubes `σ`,
 component sizes `n Y` and transport cost `exp ((1 + A) #σ)`, with
 `A = 4 Λ̄ M c'_π ‖a'‖_∞`. The factors `I t p w` are the insertions on the moved pairs.
 Any upper bounds `U w` work, in particular their norm suprema. The locality hypothesis
 `h0` expresses independence of one cube parameter when its scaled component vanishes. -/
-theorem norm_groupTensor_le_prod_members {ι W E : Type*} [Fintype Γ] [Fintype ι] [Fintype W]
+theorem norm_coeff_one_le_prod_div_mul_prod {ι W E : Type*} [Fintype Γ] [Fintype ι] [Fintype W]
     [DecidableEq ι] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     {F : W → Type*} [∀ w, SeminormedAddCommGroup (F w)] {σ : Finset ι} {n : Γ → ℕ}
     (hn : ∑ Y, n Y = #σ) {κ ρ A : ℝ} (hκ : 1 ≤ κ) (hρ : 0 < ρ) {x : Γ → ℝ}
@@ -166,4 +174,4 @@ theorem norm_groupTensor_le_prod_members {ι W E : Type*} [Fintype Γ] [Fintype 
     Real.exp_sub, Real.exp_add]
   field_simp
 
-end CoreLean.WilsonLoop
+end CoreLean.ParamExp

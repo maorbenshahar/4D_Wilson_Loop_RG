@@ -10,9 +10,9 @@ public import CoreLean.WilsonLoop.Proof.GroupTensor
 
 ## Main statements
 
-* `HasTensorBound.norm_groupTensor_even_le` and `HasTensorBound.norm_groupTensor_odd_le`
+* `HasTensorBound.norm_evenPart_comp_le` and `HasTensorBound.norm_oddPart_comp_le`
   give the two estimates for a field with a small even part.
-* `IsCoordinateSetting.norm_groupTensor_parity` applies them to the restriction of
+* `IsCoordinateSetting.norm_parts_comp_unitBprime_le` applies them to the restriction of
   `unitBprime` to the bonds of one component, with the constants of [WL] `eq:tensor-parity`.
 
 ## Implementation notes
@@ -44,7 +44,7 @@ variable {Y : X → E} {ε S : ℝ} {B : α → X} {x : α} {b d : ℝ}
 
 /-- **Even part** in [WL] `lem:tensor-parity`. The linear response costs only the size
 `d` of the even part of the restricted field `B`. The bound holds for all `b < ε`. -/
-theorem norm_groupTensor_even_le (h : HasTensorBound Y ε S) (hb : b < ε)
+theorem norm_evenPart_comp_le (h : HasTensorBound Y ε S) (hb : b < ε)
     (hx : ‖B x‖ ≤ b) (hn : ‖B (-x)‖ ≤ b) (he : ‖evenPart B x‖ ≤ d) :
     ‖evenPart (Y ∘ B) x‖ ≤ (d / ε + 2 * (b / ε) ^ 2) * S := by
   have hε := h.radius_pos
@@ -66,13 +66,13 @@ theorem norm_groupTensor_even_le (h : HasTensorBound Y ε S) (hb : b < ε)
     (norm_evenPart_le (hR x hx) (hR (-x) hn))).trans_eq (by ring))
 
 /-- **Odd part** in [WL] `lem:tensor-parity`, bounded by the first term alone. -/
-theorem norm_groupTensor_odd_le (h : HasTensorBound Y ε S) (hb : b ≤ ε)
+theorem norm_oddPart_comp_le (h : HasTensorBound Y ε S) (hb : b ≤ ε)
     (hx : ‖B x‖ ≤ b) (hn : ‖B (-x)‖ ≤ b) :
     ‖oddPart (Y ∘ B) x‖ ≤ b / ε * S := by
   have hε := h.radius_pos
   have hS := h.nonneg
   have hY (z) (hz : ‖B z‖ ≤ b) : ‖Y (B z)‖ ≤ S * (b / ε) := by
-    refine (h.norm_groupTensor_le (hz.trans hb)).trans ?_
+    refine (h.norm_le_mul_div (hz.trans hb)).trans ?_
     gcongr
   rw [mul_comm]
   exact norm_oddPart_le (f := Y ∘ B) (hY x hx) (hY (-x) hn)
@@ -110,7 +110,7 @@ theorem norm_evenPart_unitBprime_le {Z : Form1 N (L * m)} {a : ℝ}
 the unit lattice. The coordinates `q` read the bonds in the component, allowing a change of
 lattice indices. Only the values of the restriction `B` at the two fluctuations are used.
 Take `c₀ = 1 + 2 L³ C_ul` and `S = S_Y` from `LocalisationField.hasTensorBound`. -/
-theorem norm_groupTensor_parity {ι : Type*} [Fintype ι] {hG : G.LieInput}
+theorem norm_parts_comp_unitBprime_le {ι : Type*} [Fintype ι] {hG : G.LieInput}
     {Y : (ι → G.lieCSubmodule hG) → E} {ε S c₀ ry ϑ : ℝ} (hY : HasTensorBound Y ε S)
     (hc : 1 + 2 * L ^ 3 * unitConst r L ≤ c₀) (hb : 2 * c₀ * ry * ϑ ≤ ε / 2)
     {Z : Form1 N (L * m)} (hZ : ‖Z‖ ≤ ry * ϑ) (hsmall : ‖Z‖ ≤ coordMoveRadius r L)
@@ -153,10 +153,10 @@ theorem norm_groupTensor_parity {ι : Type*} [Fintype ι] {hG : G.LieInput}
   have hx' := hmove Z rfl x hx
   have hn' := hmove (-Z) (norm_neg _) (-x) hn
   constructor
-  · refine (hY.norm_groupTensor_even_le hpos hx' hn' he).trans_eq ?_
+  · refine (hY.norm_evenPart_comp_le hpos hx' hn' he).trans_eq ?_
     unfold tensorEvenConst
     ring
-  · refine (hY.norm_groupTensor_odd_le hpos.le hx' hn').trans ?_
+  · refine (hY.norm_oddPart_comp_le hpos.le hx' hn').trans ?_
     rw [mul_div_right_comm]
     exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right
       (by unfold tensorEvenConst; positivity)) hS

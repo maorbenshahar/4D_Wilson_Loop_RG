@@ -204,7 +204,7 @@ theorem norm_groupTensor_le {x : T → G.lieCSubmodule hG} (hx : ‖x‖ ≤ ε)
     ‖h.groupTensor g bc dep τ (H.moveTransportOver hG η U a (lieCForm hG T x) π) Y S P‖ ≤
       groupTensorWeight P η c A k * (‖x‖ / ε) := by
   exact (h.hasTensorBound_groupTensor P H hG η U a π τ hf hσ hk hR hc hπ ha hA hcost
-    T Y).norm_groupTensor_le hx
+    T Y).norm_le_mul_div hx
 
 /-- **[WL] `eq:tensor-parity`** for the block evaluated at the two restrictions of
 `unitBprime`. The insertions may vary freely, as the block touches no member. -/
@@ -227,7 +227,7 @@ theorem norm_groupTensor_parity {α : Type*} [Neg α] {L l : ℕ} [NeZero l] [Ne
           groupTensorWeight P η c A k := by
   have bound := h.hasTensorBound_groupTensor P H hG η U a π τ hf hσ hk hR hc hπ ha hA hcost T (Y x)
   simpa only [Function.comp_def, h.groupTensor_eq_transportProduct P H hG η U a π τ hf] using
-    hV.norm_groupTensor_parity hr hL hl bound hc₀ hb hZ hs q hx hn
+    hV.norm_parts_comp_unitBprime_le hr hL hl bound hc₀ hb hZ hs q hx hn
 
 end IsArcFamily
 
