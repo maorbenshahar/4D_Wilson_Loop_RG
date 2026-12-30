@@ -164,7 +164,7 @@ end TermAction
 namespace StepFrame.Run
 
 variable [NeZero N] [CompactSpace G.carrier] {Φ : StepFrame C G}
-  {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {hn : n ≤ C.k}
+  {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {hn : n ≤ C.k}
   (𝓡 : Φ.Run op hL s₀ K n hn)
 
 /-- The total volume read from the label is covered by the component histories of the
