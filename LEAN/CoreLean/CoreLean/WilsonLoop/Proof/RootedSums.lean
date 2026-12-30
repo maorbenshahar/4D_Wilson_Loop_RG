@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Exp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 
 /-!
@@ -109,13 +110,8 @@ theorem two_mul_rootRate_le {ν Λ ustar : ℝ} (hν : 0 ≤ ν) (hΛ : 0 ≤ Λ
 theorem summable_boxCount {ν Λ ustar : ℝ} (hν : 0 < ν) (hΛ : 0 < Λ) (hu : 0 < ustar) :
     Summable fun t : ℕ ↦
       ((t : ℝ) + 3) ^ 5 * Real.exp (-(rootRate ν Λ ustar * max ((t : ℝ) - 2 * Λ) 0)) := by
-  have hr : 0 < rootRate ν Λ ustar := div_pos hν (by positivity)
-  have hs := ((Real.summable_pow_mul_exp_neg_nat_mul 5 hr).comp_injective
-    (add_left_injective 3)).mul_right (Real.exp (rootRate ν Λ ustar * (2 * Λ + 3)))
-  refine hs.of_nonneg_of_le (fun _ ↦ by positivity) fun t ↦ ?_
-  simp only [Function.comp_apply, Nat.cast_add, Nat.cast_ofNat, mul_assoc, ← Real.exp_add]
-  gcongr
-  nlinarith [le_max_left ((t : ℝ) - 2 * Λ) 0]
+  exact Real.summable_pow_mul_exp_neg_mul_max_sub 5 (by norm_num : (0 : ℝ) ≤ 3) (2 * Λ)
+    (div_pos hν (by positivity))
 
 /-- `K_box ≥ 0`, for `Λ ≥ 0`. -/
 theorem boxCount_nonneg (ν : ℝ) {Λ : ℝ} (hΛ : 0 ≤ Λ) (ustar : ℝ) (L M : ℕ) :

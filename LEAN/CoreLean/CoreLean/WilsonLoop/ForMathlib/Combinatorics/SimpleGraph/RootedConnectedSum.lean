@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Algebra.Order.Group.Indicator
 
 /-!
@@ -35,6 +36,8 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 
 ## Main statements
 
+* `SimpleGraph.RootedSumLE.summable_and_tsum_le` and `SimpleGraph.RootedSumLE.of_summable_tsum_le`
+  pass between finite rooted bounds and series bounds for nonnegative weights.
 * `SimpleGraph.sum_le_card_mul_of_rootedSumLE`: the sum over the neighbours of a vertex `v` is at
   most `#K(v)` times the bound of the rooted sums.
 * `SimpleGraph.sum_prod_le_of_rootedSumLE`, `SimpleGraph.tsum_prod_le_of_rootedSumLE`: the sum
@@ -115,6 +118,31 @@ namespace RootedSumLE
 /-- The bound of rooted sums at a point is nonnegative: it bounds the empty sum. -/
 theorem nonneg (h : RootedSumLE K p f E) (x : κ) : 0 ≤ E := by
   simpa using h x ∅ (by simp)
+
+/-- The series form of a finite rooted bound, as in [WL] `eq:root-reduction`.
+Nonnegativity is needed only on the family being summed. -/
+theorem summable_and_tsum_le {V X : Type*} {K : V → Finset X}
+    {p : V → Prop} {f : V → ℝ} {B : ℝ} (h : RootedSumLE K p f B)
+    (hf : ∀ v, p v → 0 ≤ f v) (x : X) :
+    (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
+      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ B := by
+  have hle (s : Finset {v // x ∈ K v ∧ p v}) : ∑ v ∈ s, f v ≤ B := by
+    have hb := h x (s.map (Function.Embedding.subtype _)) fun v hv ↦ by
+      obtain ⟨u, _, rfl⟩ := mem_map.mp hv
+      exact u.property
+    rwa [sum_map] at hb
+  have hn : 0 ≤ fun v : {v // x ∈ K v ∧ p v} ↦ f v := fun v ↦ hf v v.property.2
+  exact ⟨summable_of_sum_le hn hle, Real.tsum_le_of_sum_le hn hle⟩
+
+/-- A uniform bound on the convergent series at each point bounds every finite
+rooted sum of nonnegative weights ([WL] `eq:root-reduction`). -/
+theorem of_summable_tsum_le (hf : ∀ v, p v → 0 ≤ f v)
+    (h : ∀ x, (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
+      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ E) :
+    RootedSumLE K p f E := by
+  intro x s hs
+  exact ((h x).1.sum_le_tsum_subtype (s := {v | x ∈ K v ∧ p v})
+    s hs fun v hv ↦ hf v hv.2).trans (h x).2
 
 /-- **The rooted sums of the vertices of two kinds add up**: the rooted sums over all the vertices
 are at most `E_f + E_d` if those over the vertices without and with the property `d` are at most
@@ -295,15 +323,19 @@ theorem tsum_prod_le_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hE :
     (hd : RootedSumLE K d (rootedWeight K ν w) E_d) (x : κ) :
     Summable (fun C : connectedFinsetsMeeting K d x ↦ ∏ i ∈ C.1, w i) ∧
       ∑' C : connectedFinsetsMeeting K d x, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
-  have hsum (𝒮 : Finset (connectedFinsetsMeeting K d x)) :
-      ∑ C ∈ 𝒮, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
-    have := sum_prod_le_of_rootedSumLE hw hν hE hf hd x (𝒮.map (Function.Embedding.subtype _))
-      fun C hC ↦ by
-        obtain ⟨C, -, rfl⟩ := mem_map.1 hC
-        exact C.2
-    rwa [sum_map] at this
-  have hnn (C : connectedFinsetsMeeting K d x) : 0 ≤ ∏ i ∈ C.1, w i := prod_nonneg fun i _ ↦ hw i
-  exact ⟨summable_of_sum_le hnn hsum, Real.tsum_le_of_sum_le hnn hsum⟩
+  classical
+  -- Regard each connected set as a vertex carrying the union of its point sets.
+  let p (C : Finset ι) := ((pointGraph K).induce (C : Set ι)).Connected ∧ ∀ v, d v → C ≠ {v}
+  have hmeet (y : κ) : connectedFinsetsMeeting K d y = {C | y ∈ C.biUnion K ∧ p C} := by
+    ext C
+    simp only [mem_connectedFinsetsMeeting, Set.mem_ofPred_eq, mem_biUnion, p, and_left_comm]
+  have h : RootedSumLE (fun C : Finset ι ↦ C.biUnion K) p (fun C ↦ ∏ i ∈ C, w i)
+      (E_f + 2 * (E_f + E_d) / ν * E_d) := by
+    intro y 𝒮 h𝒮
+    apply sum_prod_le_of_rootedSumLE hw hν hE hf hd y 𝒮
+    rwa [hmeet]
+  rw [hmeet]
+  exact h.summable_and_tsum_le (fun C _ ↦ prod_nonneg fun i _ ↦ hw i) x
 
 open scoped ENNReal
 
