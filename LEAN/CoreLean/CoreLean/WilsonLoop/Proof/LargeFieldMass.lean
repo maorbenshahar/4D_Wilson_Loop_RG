@@ -149,6 +149,29 @@ theorem expNegConst_ne_zero : t.expNegConst ≠ 0 :=
 
 end CoreTerm
 
+/-- **The common normalisation of the term majorants on the selected run**
+([WL] `eq:constant-difference`, `eq:term-majorant`). Given uniform frame bounds, choose
+`C_V` before the run. Use the same action identification and the same term of small
+fields for all the large-field terms. The identification for the selected actions and
+the pointwise estimate on the support remain inputs from the construction. -/
+theorem StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm (G : GaugeGroup N)
+    [NeZero N] [CompactSpace G.carrier] (E B : ℝ) :
+    ∃ CV : ℝ, 0 ≤ CV ∧
+      ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
+        {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
+        Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
+        (𝓡.last.density.term i₀).label = Label.top C n hn →
+        𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr →
+        ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' A : ℝ),
+          (∀ i : 𝓡.last.density.Index, (𝓡.last.density.term i).label.Z n ≠ ∅ →
+            Φ.HasPointwiseMajorant op heM₁ E₁ β' A (𝓡.last.density.term i) (𝓡.last.form i)) →
+          𝓡.HasTermMajorants heM₁ E₁ β' A CV (𝓡.last.density.term i₀).expNegConst := by
+  obtain ⟨Creg, Cr, hCV, hbounds⟩ := StepFrame.Run.exists_hasTrivialValueBounds G E B
+  refine ⟨Creg + Cr, hCV, ?_⟩
+  intro C Φ op hL s₀ K n hn 𝓡 hdata i₀ htop hform heM₁ E₁ β' A hpoint
+  have h := 𝓡.hasTrivialPairEstimates hCV htop hform (hbounds 𝓡 hdata i₀ htop)
+  exact 𝓡.hasTermMajorants_of_hasPointwiseMajorant hpoint h.hasConstantComparison
+
 /-- **A term of the small fields of an indexing with the marks `HistoryMark`** is a term with the
 trivial index and without large fields. -/
 theorem Density.HistoryIndexing.hasSmallFieldTerm_iff {C : CubeSystem} {G : GaugeGroup N}
@@ -395,9 +418,6 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
   -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
-  -- Common normalisation for `eq:term-majorant`, given the identification of the local
-  -- numbers and the bounds at the trivial pair (`eq:constant-difference`).
-  have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
@@ -408,9 +428,10 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
   -- On the selected last density, combine the three estimates on the support and integrate
-  -- with `eq:constant-difference` at E₀ = t₀.action.const, giving the factor t₀.expNegConst.
+  -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
+  -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
-  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  have _ := @StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm
   -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
   -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
   -- is such a sequence.
