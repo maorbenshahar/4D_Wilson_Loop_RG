@@ -9,15 +9,15 @@ public import CoreLean.WilsonLoop.Core.TwinTerms
 A term `t'` of a density *replays* a term `t` from the scale `e` on
 (`Density.ReplaysFrom e 𝔥 t' t`) if their labels and their indices agree from `e` on
 (`Label.AgreeFrom`, `CubeSystem.MarksAgreeFrom`), and `t'` has no large fields and trivial marks
-below `e`.  This file shows that the step and the operation of the Core
+below `e`.  The step and the operation of the Core
 (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-operation`, `def:r-operation`) keep this
 relation, as long as no operation of an old order `h < e` has acted on `t`:
 
-* **the step** (`Density.exists_replaysFrom_stepOpt`): below the scale `e` the replaying term makes
-  the trivial choice `(𝕋, ∅, 𝕋)` (`Label.univStepTermIndex`); at the scale `e` it makes the choice
-  of `t` from a label without large fields (`Label.newRegions_subset_of_Zp_eq_empty`: the region of
-  large fields of `t` at the scale `e` is *born* at the step `e`); above `e` it makes the choice of
-  `t` (`Label.newRegions_eq_of_Zp_eq`);
+* **the step** (`Density.exists_replaysFrom_stepOpt`, `Core/ReplayedTermsBirth.lean`, the case of a
+  constant scale of `Density.exists_replaysWith_stepOpt`): below the scale `e` the replaying term
+  makes the trivial choice `(𝕋, ∅, 𝕋)`; at the scale `e` it makes the choice of `t` from a label
+  without large fields (the region of large fields of `t` at the scale `e` is *born* at the step
+  `e`); above `e` it makes the choice of `t`;
 * **the operation** (`Density.exists_replaysFrom_rCoreMeanOn`): of an old order `h ≥ e` it treats
   the components which `t` treats (`Label.AgreeFrom.operationChoiceEquiv`); of an old order `h < e`
   it treats none, nor does that of `t` when its marks show no action at that order
@@ -36,8 +36,7 @@ there are no large fields at the scale `1` (`Proof/TwinHistoryLabels.lean`).
 
 * `Label.eq_empty_of_plainOn_operationIndex`: an operation whose marks are plain has treated and
   left no component.
-* `Density.exists_replaysFrom_stepOpt`, `Density.exists_replaysFrom_rCoreMeanOn`: the step and the
-  operation keep the relation.
+* `Density.exists_replaysFrom_rCoreMeanOn`: the operation keeps the relation.
 
 ## References
 
@@ -164,51 +163,6 @@ theorem label_term_mulFactor_stepOpt_some {ϱ : Density C G n} {hk : n < C.k}
     (((ϱ.stepOpt (some σ)).mulFactor a).term ⟨i, q⟩).label =
       (ϱ.term i).label.step q.choice (σ.setting i).hLR :=
   label_term_step σ i q
-
-/-- **The step keeps the replaying terms** (Core `def:step-regions`): if every term of `ϱ` whose
-marks are plain at the orders `O` is replayed from the scale `e` on, so is every such term of
-`F T ϱ`.  Below `e` the replaying term takes the trivial index `(𝕋, ∅, 𝕋)`
-(`Label.univStepTermIndex`); from `e` on it takes the index with the same sets
-(`Label.StepTermIndex.transfer`): at the scale `e` its label has no large fields at the scale
-`e - 1` (`Label.newRegions_subset_of_Zp_eq_empty`), above it the same region `Z_n`. -/
-theorem exists_replaysFrom_stepOpt {ϱ : Density C G n} {hk : n < C.k} {𝔥 : ϱ.TermMarks hk.le}
-    {O : Set ℕ}
-    (h : ∀ t, OperationMarks.historyMark.PlainOn O (𝔥 t) → ∃ t', ReplaysFrom e 𝔥 t' t)
-    {c : DensityConstants C G} (σ : Option (ϱ.StepData c hk)) (a : ℝ)
-    (i : ((ϱ.stepOpt σ).mulFactor a).Index)
-    (hi : OperationMarks.historyMark.PlainOn O (stepOptIndex .historyMark 𝔥 a σ i)) :
-    ∃ i', ReplaysFrom e (stepOptIndex .historyMark 𝔥 a σ) i' i := by
-  cases σ with
-  | none => exact i.elim
-  | some σ =>
-    obtain ⟨t, p⟩ := i
-    obtain ⟨t', ht'⟩ := h t (hi.of_stepIndex p .historyMark)
-    have hLR := (σ.setting t).hLR
-    rcases lt_or_ge (n + 1) e with hne | hen
-    · have hnl : (ϱ.term t').label.NoLargeFields :=
-        Label.noLargeFields_iff_Z_eq_empty.2 (ht'.Z_eq_empty n (by omega) le_rfl)
-      refine ⟨⟨t', Label.univStepTermIndex hnl⟩, ht'.agreeFrom.step p _ (fun h ↦ by omega) hLR,
-        fun j hj hjn ↦ ?_, ht'.marks.stepIndex .historyMark p _ fun h ↦ by omega,
-        ht'.isTrivialBelow.stepIndex .historyMark _ fun _ b ↦ ?_⟩
-      · rcases eq_or_ne j (n + 1) with rfl | hjn'
-        · rw [label_term_mulFactor_stepOpt_some, Label.Z, Label.step_Λ_succ,
-            Label.StepTermIndex.newΛ_choice, Label.univStepTermIndex_newΛ, unionSites_univ,
-            compl_univ]
-        · rw [label_term_mulFactor_stepOpt_some, Label.step_Z_of_ne _ _ hjn']
-          exact ht'.Z_eq_empty j hj (by omega)
-      · change ((Label.univStepTermIndex hnl).answers b, none) = HistoryMark.trivial
-        simp [Label.StepTermIndex.answers, HistoryMark.trivial]
-    · have hR : (ϱ.term t).label.newRegions hk ⊆ (ϱ.term t').label.newRegions hk :=
-        Label.newRegions_subset_of_Z_subset (by
-          rcases lt_or_ge n e with hne' | hen'
-          · exact (ht'.Z_eq_empty n hne' le_rfl).subset.trans (empty_subset _)
-          · exact (ht'.agreeFrom.Z_eq hen').subset)
-      refine ⟨⟨t', p.transfer hR⟩, ht'.agreeFrom.step p _ (fun _ ↦ ⟨p.region_transfer hR,
-          p.R_transfer hR, p.newΛ_transfer hR⟩) hLR,
-        fun j hj hjn ↦ ?_, ht'.marks.stepIndex .historyMark p _ fun _ ↦ p.answers_transfer hR,
-        ht'.isTrivialBelow.stepIndex .historyMark _ fun h ↦ by omega⟩
-      rw [label_term_mulFactor_stepOpt_some, Label.step_Z_of_ne _ _ (by omega)]
-      exact ht'.Z_eq_empty j hj (by omega)
 
 /-- **Replaying terms stay so under operations which may treat no component of them**: the
 operations keep their labels and their marks (`label_term_rCoreMeanOn_of_eq_empty`,

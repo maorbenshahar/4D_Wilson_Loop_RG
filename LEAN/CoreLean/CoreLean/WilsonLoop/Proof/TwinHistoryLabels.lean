@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoxUnion
-public import CoreLean.WilsonLoop.Core.ReplayedTerms
-public import CoreLean.WilsonLoop.Core.StepTrivialOn
+public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 
@@ -215,12 +214,14 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
       ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
           ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
         CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
-  -- The planned tools: the step of the twin, which has fewer large fields than the term, with the
-  -- sets of the term; its trivial part where the large fields are born later; two separated regions
-  -- of large fields in a component exclude an operation; the monotonicity of the old orders.
-  have _ := @Label.newRegions_subset_of_Zp_subset
-  have _ := @Label.StepTermIndex.exists_eq_of_Zp_subset
-  have _ := @Label.StepTermIndex.exists_trivialOn
+  -- The planned tools: the induction over the orders for a twin whose large fields are born at a
+  -- scale depending on the site, at the order `0` and at a step; the equality of the labels at the
+  -- end; two separated regions of large fields in a component exclude an operation; the
+  -- monotonicity of the old orders.
+  have _ := @Density.replaysWith_self_of_ord_eq_zero
+  have _ := @Density.exists_replaysWith_stepOpt
+  have _ := @Label.AgreeAbove.largeComponents_eq
+  have _ := @Label.AgreeAbove.eq_of_isTrivialBelow
   have _ := @Cubes.not_isBox_union_of_distGE
   have _ := @IsRunData.oldOrder_mono
   sorry
@@ -258,7 +259,7 @@ A term on which no operation of the old order `1` has acted is replayed from the
 term whose first step is trivial (`exists_isTrivialAtFirstStep_of_plainOn`), whatever the
 treatments of the old orders `h ≥ 2`: the operations read the label and the marks at the scales
 `j ≥ h` only, and the region of large fields of the scale `2` is born at the step `2`
-(`Label.newRegions_subset_of_Zp_eq_empty`).
+(`Label.newRegions_subset_of_Zp_subset`).
 The terms on which such an operation has acted, where the first class and the relics of the old
 order `1` enter, are `exists_isTrivialAtFirstStep_of_not_plainOn` (`sorry`). -/
 theorem exists_isTrivialAtFirstStep_of_mem_labels [ConnectedSpace G.carrier] (hR : S.IsRunData 𝔇)
