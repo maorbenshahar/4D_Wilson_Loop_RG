@@ -4558,6 +4558,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryDensityCongr
 public import CoreLean.WilsonLoop.Proof.HistoryDensityIsDensity
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
+public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryStepBetaContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryStepRegime
