@@ -60,9 +60,6 @@ theorem dirichletH1_retainedFluctuationQ (h : HasResponseOperators hG ΩD V J) {
     exact congrArg _ (funext fun c ↦ RelativeAverage.piProj_self hG (h.average f hf c))
   rw [e, dirichletH1_extend_restrict]
 
-/-- The values of `G₁` are supported on the domain. -/
-theorem piF1_dirichletG1 (f : Forms) : piF1 hG Dset (F₁ f) = F₁ f := P_cinv (piF1_idem hG _) f
-
 /-- The gradient identity of Core `eq:gauge-fixing-identities` in the range of `G₁`:
 `G₁DR = DG'R`. -/
 theorem dirichletG1_retainedFluctuationD (h : HasResponseOperators hG ΩD V J)

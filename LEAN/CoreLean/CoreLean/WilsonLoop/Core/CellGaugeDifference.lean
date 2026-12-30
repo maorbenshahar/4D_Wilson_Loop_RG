@@ -10,6 +10,14 @@ The increment of `upsilon` in the exponent is quadratic in the small fields. App
 Cauchy's Lipschitz estimate to the whole increment, first in the exponent, then in
 the residual field. This retains the extra factor of the scale ratio when comparing
 first differences with those at the centre.
+
+## Main definitions
+
+`upsilonDiff` records a difference of the logarithmic correction in the linear gauge.
+
+## Main statements
+
+`norm_upsilonDiff_scaled` gives the difference estimate in scale units.
 -/
 
 @[expose] public section

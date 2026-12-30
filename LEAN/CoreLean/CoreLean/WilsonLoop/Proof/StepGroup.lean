@@ -123,6 +123,18 @@ end MarkedConstituent
 
 namespace TermConstituent
 
+/-- Starting ends of the pieces in [WL] `def:groups-of-step`. Include the actual intervals
+of old groups, also inside occurrences. A marked polymer contributes its one-loop arc
+or, across loops, occupied fine bonds and intervals of touched members. -/
+def startsOf : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
+  | .inl (.inl W) => CyclicArc.head '' (W.2.intervals : Set _)
+  | .inl (.inr v) => ⋃ W ∈ v.1, CyclicArc.head '' (W.2.intervals : Set _)
+  | .inr M => match M.loopArc with
+    | some I => {CyclicArc.head I}
+    | none => {p | ∃ Y ∈ M.components,
+        (C.pi k hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ Y} ∪
+        ⋃ W ∈ M.touched, CyclicArc.head '' (W.2.intervals : Set _)
+
 /-- Validity in isolation of a group of [WL] `prop:regrouping`. -/
 theorem IsGroupFamily.singleton_iff
     {Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop}
@@ -274,18 +286,10 @@ theorem isTerm :
 
 section Geometry
 
-/-- Starting ends of the pieces in [WL] `def:groups-of-step`. Include the actual intervals
-of old groups, also inside occurrences. A marked polymer contributes its one-loop arc
-or, across loops, occupied fine bonds and intervals of touched members. -/
+/-- All piece starts of a step group. As in [WL] `prop:interior-groups`(i),
+the constituents alone determine the possible starts. -/
 def pieceStarts : Set (Σ c, Fin (γ c).length) :=
-  ⋃ u ∈ A.constituents, match u with
-    | .inl (.inl W) => CyclicArc.head '' (W.2.intervals : Set _)
-    | .inl (.inr v) => ⋃ W ∈ v.1, CyclicArc.head '' (W.2.intervals : Set _)
-    | .inr M => match M.loopArc with
-      | some I => {CyclicArc.head I}
-      | none => {p | ∃ Y ∈ M.components,
-          (C.pi k t.label.ord_le).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ Y} ∪
-          ⋃ W ∈ M.touched, CyclicArc.head '' (W.2.intervals : Set _)
+  ⋃ u ∈ A.constituents, startsOf u
 
 /-- Every class contributes a bond ([WL] `def:groups-of-step`). -/
 theorem arcSet_nonempty : ((mergeData F.Incompatible).arcSet A.constituents).Nonempty := by
@@ -395,15 +399,16 @@ private theorem exists_pieceStart_on_loop {p}
     cases h : M.loopArc with
     | some I =>
       rw [M.pieces_eq_of_loopArc_eq_some h] at hx
-      exact ⟨head I, Set.mem_iUnion₂.2 ⟨_, hu, by simp [h]⟩, (fst_eq_of_mem_places hx).symm⟩
+      exact ⟨head I, Set.mem_iUnion₂.2 ⟨_, hu, by simp [startsOf, h]⟩,
+        (fst_eq_of_mem_places hx).symm⟩
     | none =>
       rw [MarkedConstituent.pieces, hullPlaces_of_loopHull_eq_none h] at hx
       rcases hx with hx | hx
-      · exact ⟨x, Set.mem_iUnion₂.2 ⟨_, hu, by simp only [h]; exact .inl hx⟩, rfl⟩
+      · exact ⟨x, Set.mem_iUnion₂.2 ⟨_, hu, by simp only [startsOf, h]; exact .inl hx⟩, rfl⟩
       obtain ⟨W, hw, hx⟩ := Set.mem_iUnion₂.1 hx
       obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hx
       refine ⟨head I, Set.mem_iUnion₂.2 ⟨_, hu, ?_⟩, (fst_eq_of_mem_places hx).symm⟩
-      simp only [h]
+      simp only [startsOf, h]
       exact .inr (Set.mem_iUnion₂.2 ⟨W, hw, I, hi, rfl⟩)
   obtain ⟨u, hu, h⟩ := Set.mem_iUnion₂.1 h
   obtain ⟨v, -, h⟩ := Set.mem_iUnion₂.1 h
@@ -416,7 +421,7 @@ private theorem exists_pieceStart_on_loop {p}
   · obtain ⟨W, hw, he⟩ := hi
     exact Set.mem_iUnion₂.2 ⟨W, hw, old he⟩
   · have h : M.loopArc = some K := Eq.symm hi
-    simp [h]
+    simp [startsOf, h]
 
 /-- The first bond of a proper maximal arc starts a piece. An added gap or a
 traversal fill would also cover its predecessor ([WL] `def:groups-of-step`). -/
@@ -731,13 +736,10 @@ theorem card_domain_le :
     #A.toInsertionGroup.domain ≤ #(A.constituents.biUnion (TermConstituent.cubeSet Λ)) :=
   card_le_card (A.domain_subset hF hγ)
 
-/-- The traversal count of [WL] `lem:group-covering`(iv). -/
-theorem traversals_le :
-    #(A.toInsertionGroup.traversals C.M) ≤
-      ∑ u ∈ A.constituents, #(windowTraversals Λ u) := by
+/-- Every group traversal comes from a constituent window ([WL] `lem:group-covering`(iv)). -/
+theorem traversals_subset :
+    A.toInsertionGroup.traversals C.M ⊆ A.constituents.biUnion (windowTraversals Λ) := by
   have hs := CubeSystem.pi_side_div_M hk'
-  refine le_trans (card_le_card ?_) (card_biUnion_le (s := A.constituents)
-    (t := windowTraversals Λ))
   rw [InsertionGroup.traversals_eq_placeTraversals, hs]
   intro z hz
   obtain ⟨p, hp, rfl⟩ := mem_image.1 hz
@@ -746,6 +748,12 @@ theorem traversals_le :
   obtain ⟨q, hq, e⟩ := Set.exists_blk_eq_of_mem_blockFill hp'
   obtain ⟨u, hu, hqu, -⟩ := A.exists_mem_window hF hγ (Set.Subset.refl _) hq
   exact mem_biUnion.2 ⟨u, hu, mem_image.2 ⟨q, hqu, e⟩⟩
+
+/-- The traversal count of [WL] `lem:group-covering`(iv). -/
+theorem traversals_le :
+    #(A.toInsertionGroup.traversals C.M) ≤
+      ∑ u ∈ A.constituents, #(windowTraversals Λ u) :=
+  (card_le_card (A.traversals_subset hF hγ)).trans card_biUnion_le
 
 include hP in
 /-- The extent bound of [WL] `lem:group-covering`(iv). -/

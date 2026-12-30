@@ -10,6 +10,11 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 A `C^2` function `f` of compact support on a normed space has a constant `C` with
 `‖f (x + a + b) - f (x + a) - f (x + b) + f x‖ ≤ C ‖a‖ ‖b‖`: its derivative is Lipschitz, and the
 second difference is a difference of the function `x ↦ f (x + b) - f x`.
+
+## Main statements
+
+* `ContDiff.exists_norm_secondDiff_le_of_hasCompactSupport` applies the mean value bound
+  to the first difference. It belongs alongside `Mathlib/Analysis/Calculus/MeanValue.lean`.
 -/
 
 @[expose] public section
