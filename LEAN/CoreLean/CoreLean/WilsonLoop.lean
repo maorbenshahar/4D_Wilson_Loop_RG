@@ -313,11 +313,13 @@ public import CoreLean.WilsonLoop.Core.BoundaryMoveGauge
 public import CoreLean.WilsonLoop.Core.BoundaryMoveHolo
 public import CoreLean.WilsonLoop.Core.BoundaryMoveSize
 public import CoreLean.WilsonLoop.Core.BoundaryPotentials
+public import CoreLean.WilsonLoop.Core.BoundaryStrip
 public import CoreLean.WilsonLoop.Core.BoundarySupport
 public import CoreLean.WilsonLoop.Core.BoundaryTermsLink
 public import CoreLean.WilsonLoop.Core.BoundaryTransport
 public import CoreLean.WilsonLoop.Core.BoundaryTransportField
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.BoundaryWeight
 public import CoreLean.WilsonLoop.Core.BoundedFieldAdjoint
 public import CoreLean.WilsonLoop.Core.BoundedFieldBilinear
 public import CoreLean.WilsonLoop.Core.BoundedFieldCoefficients
@@ -478,6 +480,7 @@ public import CoreLean.WilsonLoop.Core.CellLinearGauge
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBond
 public import CoreLean.WilsonLoop.Core.CentralBondAverage
@@ -2433,6 +2436,7 @@ public import CoreLean.WilsonLoop.Core.RegionWeightSums
 public import CoreLean.WilsonLoop.Core.RegionWeights
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
+public import CoreLean.WilsonLoop.Core.RegularBoundaryAction
 public import CoreLean.WilsonLoop.Core.RegularCellSum
 public import CoreLean.WilsonLoop.Core.RegularCentre
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
@@ -4736,6 +4740,7 @@ public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellBox
+public import CoreLean.WilsonLoop.Proof.RegularCellCovariance
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
