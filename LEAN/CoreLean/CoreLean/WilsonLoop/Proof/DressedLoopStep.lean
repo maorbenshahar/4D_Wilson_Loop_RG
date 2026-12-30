@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -410,6 +411,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
   -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
+  -- [WL] `eq:root-reduction` in `prop:rooted-sums`(iv),(v). For both rooted totals,
+  -- move the root from the window to the polymer before summing its clusters,
+  -- components and touched members.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
