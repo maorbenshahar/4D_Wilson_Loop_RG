@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -832,6 +833,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @HistoryTests.IsFlatBackground.plaqDev_le
   have _ := @HistoryTests.IsFlatBackground.hasHistory
   have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
+  -- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers.
+  have _ := @exists_holderLandauAprioriAt
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
