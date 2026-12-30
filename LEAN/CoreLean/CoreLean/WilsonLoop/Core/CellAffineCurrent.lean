@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CellAffine
+public import CoreLean.WilsonLoop.Core.CellEnergyForm
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.Locality
@@ -34,28 +35,13 @@ open Blocks RelativeAverage GaugeGroup RetainedSmallField
 variable {n N : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- The forward step of the affine field inside the box of `lem:cell-energy`. -/
+/-- The forward step of the affine field inside the box of `lem:cell-energy`: the case
+`R = n / 4 + 1` of `constCurvatureForm_step`. -/
 theorem constCurvatureForm_step_of_twelve_le (hn : 12 ≤ n) (a : ℝ) {o x : Site n}
     (hx : dinf x o ≤ n / 4 + 1) (F : Fin 4 → Fin 4 → Mat) (μ ν : Fin 4) :
     constCurvatureForm a o F ν (x + unit n μ) =
       constCurvatureForm a o F ν x + (2 : ℂ)⁻¹ • (a : ℂ) • F μ ν := by
-  rw [constCurvatureForm_apply, constCurvatureForm_apply, ← smul_add]
-  congr 1
-  rw [← sub_eq_iff_eq_add', ← sum_sub_distrib, sum_eq_single μ]
-  · have hc : (x μ - o μ).valMinAbs.natAbs ≤ n / 4 + 1 := dinf_le_iff.mp hx μ
-    have he : ((x + unit n μ) μ - o μ).valMinAbs = (x μ - o μ).valMinAbs + 1 := by
-      refine (ZMod.valMinAbs_spec _ _).mpr ⟨?_, ?_⟩
-      · push_cast
-        rw [Pi.add_apply, unit, Pi.single_eq_same]
-        ring
-      · constructor <;> omega
-    rw [he, ← sub_smul]
-    push_cast
-    congr 1
-    ring
-  · intro i _ hi
-    simp [unit, hi]
-  · simp
+  rw [← sub_eq_iff_eq_add', constCurvatureForm_step hx (by omega), smul_comm]
 
 /-- Core `lem:cell-smooth`. The affine field has zero linearised current at
 every initial site in `Q_c`, including the boundary of `Q_c`. -/
