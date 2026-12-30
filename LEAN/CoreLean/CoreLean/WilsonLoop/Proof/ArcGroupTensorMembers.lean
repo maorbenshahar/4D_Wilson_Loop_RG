@@ -180,9 +180,12 @@ def memberDomain (x : GroupComponent P → ℝ) (ρ k : ℝ) :
   tensorDisc x ρ ×ˢ openPolydisc (groupCubes P) (Real.exp k)
 
 /-- **[WL] `eq:tensor-members` for the block of the word expansion.** Take
-`B t = t_Y B'` on each component, `x Y = |B'|_Y`, `ρ = min ε_H r_α` and
-`A = 4 Λ̄ M c'_π ‖a'‖_∞`. Only the norms of the scaled restrictions matter. The
-single-bond bound `exp R` and its budget are the inputs from `norm_bondTransportC_le`,
+`B t = B' + ∑ C, (t C - 1) • 1_C B'` and `x C = |B'|_C`. Disjointness gives
+`1_C (B t) = t C • 1_C B'`, hence `hscale`. Outside the components the field is
+unchanged, so `B 1 = B'` on the whole lattice.
+
+Take `ρ = min ε_H r_α` and `A = 4 Λ̄ M c'_π ‖a'‖_∞`. The single-bond bound `exp R`
+and its budget are the inputs from `norm_bondTransportC_le`,
 `groupArcLength_le` and `eq:epsilon-h`. The insertions `I` read the move over the
 background, including its current. Take `M` to be their individual norm suprema.
 
