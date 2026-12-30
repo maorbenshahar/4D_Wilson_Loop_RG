@@ -34,6 +34,62 @@ noncomputable section
 
 open Metric Finset Function
 
+namespace CoreLean.ParamExp
+
+variable {ι Γ E : Type*} [Fintype ι] {σ : Finset ι} {R : ℝ}
+
+/-- The open polydisc of [WL] `lem:tensor-members` in the parameters of the block.
+Parameters outside the block stay at zero. -/
+def openPolydisc (σ : Finset ι) (R : ℝ) : Set (ι → ℂ) :=
+  ball 0 R ∩ {p | ∀ i ∉ σ, p i = 0}
+
+/-- The real integration box lies inside the open parameter polydisc. -/
+theorem unitBox_subset_openPolydisc (hR : 1 < R) :
+    unitBox σ 0 ⊆ openPolydisc σ R := by
+  exact fun _ hp ↦ ⟨unitBox_subset_ball hR (mem_ball_self (zero_lt_one.trans hR)) hp, hp.2⟩
+
+variable [Fintype Γ] [DecidableEq ι] [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+
+/-- **[WL] `lem:tensor-members` on the open parameter polydisc.** For `κ₁ ≥ 1`, the
+closed polydisc of radius `1 + exp (κ₁ - 1)` lies strictly inside. Cauchy's estimate on
+it gives the full decay `exp (-(κ₁ - 1) #σ)`, including at `κ₁ = 1`. -/
+theorem norm_coeff_one_le_mul_exp_mul_prod_inv_of_openPolydisc
+    {σ : Finset ι} {κ₁ F : ℝ} (hκ : 1 ≤ κ₁)
+    {T : Γ → ℝ} (hT : ∀ Y, 1 ≤ T Y) {Φ : (Γ → ℂ) → (ι → ℂ) → E}
+    (hΦ : ∀ t ∈ Set.univ.pi fun Y ↦ closedBall (0 : ℂ) (T Y),
+      AnalyticOnNhd ℂ (Φ t) (openPolydisc σ (Real.exp κ₁)))
+    (hd : ∀ p ∈ unitBox σ 0,
+      DifferentiableOn ℂ (fun t ↦ Φ t p) (Set.univ.pi fun Y ↦ closedBall (0 : ℂ) (T Y)))
+    (hF : ∀ t ∈ Set.univ.pi (fun Y ↦ closedBall (0 : ℂ) (T Y)),
+      ∀ p ∈ openPolydisc σ (Real.exp κ₁), ‖Φ t p‖ ≤ F)
+    (h0 : ∀ t ∈ Set.univ.pi (fun Y ↦ closedBall (0 : ℂ) (T Y)), ∀ Y, t Y = 0 →
+      ∃ Δ ∈ σ, ∀ p ∈ unitBox σ 0, Φ t (update p Δ 1) = Φ t (update p Δ 0)) :
+    ‖coeff σ (Φ 1) 0‖ ≤ F * Real.exp (-(κ₁ - 1) * σ.card) * ∏ Y, (T Y)⁻¹ := by
+  have hR : 1 < 1 + Real.exp (κ₁ - 1) := lt_add_of_pos_right _ (Real.exp_pos _)
+  have hlt : 1 + Real.exp (κ₁ - 1) < Real.exp κ₁ := by
+    have he := Real.one_le_exp_iff.2 (sub_nonneg.2 hκ)
+    calc
+      _ ≤ Real.exp (κ₁ - 1) * 2 := by linarith
+      _ < Real.exp (κ₁ - 1) * Real.exp 1 :=
+        mul_lt_mul_of_pos_left (by linarith [Real.exp_one_gt_d9]) (Real.exp_pos _)
+      _ = _ := by rw [← Real.exp_add, sub_add_cancel]
+  have hsub : closedPolydisc σ (1 + Real.exp (κ₁ - 1)) 0 ⊆ openPolydisc σ (Real.exp κ₁) := by
+    intro p hp
+    refine ⟨mem_ball_zero_iff.2 ((pi_norm_le_iff_of_nonneg
+      (zero_le_one.trans hR.le)).2 ?_ |>.trans_lt hlt), hp.2⟩
+    intro i
+    by_cases hi : i ∈ σ
+    · exact hp.1 i hi
+    · simpa [hp.2 i hi] using zero_le_one.trans hR.le
+  have h1 : (1 : Γ → ℂ) ∈ Set.univ.pi fun Y ↦ closedBall (0 : ℂ) (T Y) :=
+    fun Y _ ↦ by simpa using hT Y
+  refine (norm_coeff_le_div_pow_mul_prod hR (fun Y ↦ zero_lt_one.trans_le (hT Y))
+    (fun t ht ↦ (hΦ t ht).mono hsub) hd (fun t ht p hp ↦ hF t ht p (hsub hp)) h0 h1).trans_eq ?_
+  simp only [Pi.one_apply, norm_one, one_mul, add_sub_cancel_left, div_eq_mul_inv]
+  rw [mul_comm _ (#σ : ℝ), Real.exp_nat_mul, Real.exp_neg, inv_pow]
+
+end CoreLean.ParamExp
+
 namespace CoreLean.WilsonLoop
 
 open ParamExp
@@ -65,20 +121,20 @@ theorem norm_groupTensor_le_prod_members {ι W E : Type*} [Fintype Γ] [Fintype 
     (hn : ∑ Y, n Y = #σ) {κ ρ A : ℝ} (hκ : 1 ≤ κ) (hρ : 0 < ρ) {x : Γ → ℝ}
     (hx : ∀ Y, 0 ≤ x Y)
     {Φ : (Γ → ℂ) → (ι → ℂ) → E} (I : (Γ → ℂ) → (ι → ℂ) → ∀ w, F w) {U : W → ℝ}
-    (hp : ∀ t ∈ tensorDisc x ρ, AnalyticOnNhd ℂ (Φ t) (closedPolydisc σ (Real.exp κ) 0))
+    (hp : ∀ t ∈ tensorDisc x ρ, AnalyticOnNhd ℂ (Φ t) (openPolydisc σ (Real.exp κ)))
     (ht : ∀ p ∈ unitBox σ 0, DifferentiableOn ℂ (fun t ↦ Φ t p) (tensorDisc x ρ))
     (h0 : ∀ t ∈ tensorDisc x ρ, ∀ Y, ‖t Y‖ * x Y = 0 → ∃ Δ ∈ σ,
       ∀ p ∈ unitBox σ 0, Φ t (update p Δ 1) = Φ t (update p Δ 0))
-    (hI : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc σ (Real.exp κ) 0,
+    (hI : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc σ (Real.exp κ),
       ∀ w, ‖I t p w‖ ≤ U w)
-    (hΦ : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc σ (Real.exp κ) 0,
+    (hΦ : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc σ (Real.exp κ),
       ‖Φ t p‖ ≤ Real.exp ((1 + A) * #σ) * ∏ w, ‖I t p w‖) :
     ‖coeff σ (Φ 1) 0‖ ≤ Real.exp (A * #σ) *
       (∏ Y, x Y / ρ * Real.exp (-(κ - 2) * n Y)) * ∏ w, U w := by
   have he : 1 < Real.exp κ := Real.one_lt_exp_iff.2 (by linarith)
-  have hbox := unitBox_subset_closedPolydisc (σ := σ) he.le 0
+  have hbox := unitBox_subset_openPolydisc (σ := σ) he
   have hU (w) : 0 ≤ U w := (norm_nonneg _).trans (hI 1 (one_mem_tensorDisc x ρ) _
-    (piecewise_zero_mem_closedPolydisc (Real.exp_pos κ).le 0) w)
+    ⟨mem_ball_self (Real.exp_pos κ), fun _ _ ↦ rfl⟩ w)
   by_cases hz : ∃ Y, x Y = 0
   · obtain ⟨Y, hY⟩ := hz
     obtain ⟨Δ, hΔ, h⟩ := h0 1 (one_mem_tensorDisc x ρ) Y (by rw [hY, mul_zero])
@@ -90,7 +146,7 @@ theorem norm_groupTensor_le_prod_members {ι W E : Type*} [Fintype Γ] [Fintype 
   have hT (Y) : 1 ≤ T Y := (one_le_div (hpos Y)).2 (le_max_right _ _)
   have hdisc : Set.univ.pi (fun Y ↦ closedBall (0 : ℂ) (T Y)) ⊆ tensorDisc x ρ :=
     fun t h Y ↦ (le_div_iff₀ (hpos Y)).1 (mem_closedBall_zero_iff.1 (h Y trivial))
-  have hbound := norm_coeff_one_le_mul_exp_mul_prod_inv (σ := σ) hκ hT (Φ := Φ) (s := 0)
+  have hbound := norm_coeff_one_le_mul_exp_mul_prod_inv_of_openPolydisc (σ := σ) hκ hT (Φ := Φ)
     (F := Real.exp ((1 + A) * #σ) * ∏ w, U w) (fun t h ↦ hp t (hdisc h))
     (fun p h ↦ (ht p h).mono hdisc)
     (fun t h p h' ↦ (hΦ t (hdisc h) p h').trans (mul_le_mul_of_nonneg_left

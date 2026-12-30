@@ -186,8 +186,9 @@ single-bond bound `exp R` and its budget are the inputs from `norm_bondTransport
 `groupArcLength_le` and `eq:epsilon-h`. The insertions `I` read the move over the
 background, including its current. Take `M` to be their individual norm suprema.
 
-Analyticity of the move and of each insertion along it on the closed discs is required
-explicitly. Membership of the moved pairs in the domains of the step remains separate.
+Analyticity of the move and of each insertion along it on the component discs
+and the open parameter polydisc is required explicitly. Membership of the moved pairs
+in the domains of the step remains separate.
 The disc includes `t = 1` and agrees with the source when `x Y ≤ ρ` by `mem_tensorDisc_iff`. -/
 theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField G n m g.Idx}
     {Δ : Fin 4 → Site n → g.Idx} {Δ' : Fin 4 → Site m → g.Idx}
@@ -199,15 +200,15 @@ theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField
     {k ρ A R : ℝ} (hk : 1 ≤ k) (hρ : 0 < ρ) {x : GroupComponent P → ℝ}
     (hscale : ∀ t C, ‖cubeIndicator Δ' (C.1 : Set g.Idx) (B t)‖ = ‖t C‖ * x C)
     (hB : ∀ t ∈ tensorDisc x ρ, ‖B t‖ < H.fieldRadius)
-    (hW : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc (groupCubes P) (Real.exp k) 0,
+    (hW : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc (groupCubes P) (Real.exp k),
       AnalyticAt ℂ (fun z ↦ H z.2 (B z.1)) (t, p))
-    (hI : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc (groupCubes P) (Real.exp k) 0,
+    (hI : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc (groupCubes P) (Real.exp k),
       ∀ W, AnalyticAt ℂ (fun z ↦ I (H z.2 (B z.1)) W) (t, p))
-    (hu : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc (groupCubes P) (Real.exp k) 0,
+    (hu : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc (groupCubes P) (Real.exp k),
       ∀ (i : Σ c, Fin (γ c).length) (hi : .inl i ∈ familyFactors ints 𝔅), ⟨.inl i, hi⟩ ∈ P.1 →
         ‖H.moveTransportOver hG η U a (B t) π p i.1 ((γ i.1).get i.2)‖ ≤ Real.exp R)
     (hcost : Fintype.card {j : P.1 // j.1.1.isLeft} * R ≤ (1 + A) * #(groupCubes P))
-    {M : 𝔅 → ℝ} (hM : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ closedPolydisc (groupCubes P) (Real.exp k) 0,
+    {M : 𝔅 → ℝ} (hM : ∀ t ∈ tensorDisc x ρ, ∀ p ∈ openPolydisc (groupCubes P) (Real.exp k),
       ∀ j, ‖I (H p (B t)) (groupMember P j)‖ ≤ M (groupMember P j)) :
     ‖h.groupTensor g bc dep τ (H.moveTransportOver hG η U a (B 1) π)
       (fun s ↦ I (H s (B 1))) S P‖ ≤ Real.exp (A * #(groupCubes P)) *
@@ -215,7 +216,7 @@ theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField
   let u := fun t ↦ H.moveTransportOver hG η U a (B t) π
   let Φ := fun t p ↦ h.blockTensor P (u t p) (I (H p (B t)))
   have hΦ (t) (ht : t ∈ tensorDisc x ρ) (p)
-      (hp : p ∈ closedPolydisc (groupCubes P) (Real.exp k) 0) :
+      (hp : p ∈ openPolydisc (groupCubes P) (Real.exp k)) :
       AnalyticAt ℂ (fun z ↦ Φ z.1 z.2) (t, p) := by
     refine h.analyticAt_blockTensor P (x := (t, p))
       (𝒜 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) (u := fun z ↦ u z.1 z.2)
@@ -232,7 +233,7 @@ theorem norm_groupTensor_le_prod_members {d : κ → ℕ} {H : LocalisationField
     (fun t p j ↦ I (H p (B t)) (groupMember P j)) (fun t ht p hp ↦ ?_)
     (fun p hp t ht ↦ ?_) (fun t ht C hC ↦ ?_) hM (fun t ht p hp ↦ ?_)
   · exact (hΦ t ht p hp).comp (analyticAt_const.prod analyticAt_id)
-  · have hp' := unitBox_subset_closedPolydisc he.le 0 hp
+  · have hp' := unitBox_subset_openPolydisc he hp
     exact ((hΦ t ht p hp').comp (f := fun w ↦ (w, p))
       (analyticAt_id.prod analyticAt_const)).differentiableAt.differentiableWithinAt
   · obtain ⟨i, hi⟩ := Finpartition.nonempty_of_mem_parts _ C.2
