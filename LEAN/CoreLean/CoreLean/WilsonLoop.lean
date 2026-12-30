@@ -2404,6 +2404,7 @@ public import CoreLean.WilsonLoop.Core.PlaquetteComparison
 public import CoreLean.WilsonLoop.Core.PlaquetteCorners
 public import CoreLean.WilsonLoop.Core.PlaquetteHolder
 public import CoreLean.WilsonLoop.Core.PlaquetteImage
+public import CoreLean.WilsonLoop.Core.PlaquetteIncrement
 public import CoreLean.WilsonLoop.Core.PlaquettePosBond
 public import CoreLean.WilsonLoop.Core.PlaquetteSites
 public import CoreLean.WilsonLoop.Core.PlaquetteSummation
