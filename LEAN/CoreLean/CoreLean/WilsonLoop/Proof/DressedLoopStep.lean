@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -474,6 +475,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @FullDressedLoopForm.IsFullyDressed.mem_realConf_of_integrand_ne_zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_subtracted_le_madeSize.{0}
+  -- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
+  -- the new group in a gauge bounded by its local curvature (`lem:background-gauge`).
+  have _ := @exists_gauge_background_norm_le
   -- The groups made at the step `n + 1` are at the places of that step (`IsMadeAtStep` at the new
   -- order is `IsMadeAt`); a group of an ordinary step has its geometric size (`u_⋆ = 1`).
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
