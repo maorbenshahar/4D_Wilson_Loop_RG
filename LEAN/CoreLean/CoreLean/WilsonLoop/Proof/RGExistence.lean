@@ -281,10 +281,11 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- identity (iii) of the step at the data of a regular minimal configuration of a level, with the
   -- prefactor of the step as the normalisation of the level ([WL] lem:zero-coupling-family, the
   -- proof) and the old totals through old families on one torus (Core def:old-terms), for the
-  -- first family of the step of a density on a frame (Core thm:step-density(ii)); the sequence of
-  -- the step is a level sequence. Left: the old families of the frame as `IsOldFamiliesOn`, and
+  -- first family of the step of a density on a frame (Core thm:step-density(ii)), with the
+  -- thresholds chosen before the step; the sequence of the step is a level sequence. Left: the
+  -- frame's steps within the thresholds, the old families of the frame as `IsOldFamiliesOn`, and
   -- the first family `𝒯.E` read on the level (its real part).
-  have _ := @StepFrame.IsFirstStepFamily.exists_eventually_isLevelStepFamily
+  have _ := @StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies
   have _ := @TorusStep.geo_S_eq_levelSeqDom
   have _ := @StepWorld.fortyNine_le_L
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every

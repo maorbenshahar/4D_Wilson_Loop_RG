@@ -104,8 +104,8 @@ same numbers and potentials (`exists_levelStep`), formed at data with `ε₁ = 0
 families of `exists_isOldFamilyChain` and the coefficients `β_1, …, β_j` of the statement.  The
 clauses are read from the conclusions of the theorem in `Core/LevelFamilyAssembly.lean`; the
 identity is the comparison of the fluctuation integral of a step with that of its level
-(`eventually_levelFluctuationStep`).  Here we choose the constants: `α`, then `ρ` for which the
-regular minimal configurations are configurations of data of a step
+(`eventually_levelFluctuationStep_of_stepTheorem`).  Here we choose the constants: `α`, then `ρ`
+for which the regular minimal configurations are configurations of data of a step
 (`eventually_exists_stepData_of_mem_chainRegularLevel`), then `γ`.
 
 ## References
