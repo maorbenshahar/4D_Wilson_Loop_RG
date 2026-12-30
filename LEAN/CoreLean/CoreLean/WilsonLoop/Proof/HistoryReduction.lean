@@ -73,7 +73,8 @@ theorem refine_cover_of_mem_largeComponents (hU : ℓ.Z n = (C.r n ℓ.ord_le).u
     (C.pi_side_dvd_r ℓ.ord_le)
 
 /-- **The cubes of `𝗋_n` which cover a component** of a region which is a union `U` of cubes of
-`𝗋_n` form a component of `U`. -/
+`𝗋_n` form a component of `U`.  The case of the label of a step, with `U` the complement of
+`Λ_{n+1}`, is `Label.compCubes_mem`. -/
 theorem cover_mem_touchComponents (hU : ℓ.Z n = (C.r n ℓ.ord_le).unionSites U)
     (hX : X ∈ ℓ.largeComponents) :
     cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X ∈ touchComponents U := by
@@ -100,7 +101,8 @@ theorem cover_mem_touchComponents (hU : ℓ.Z n = (C.r n ℓ.ord_le).unionSites 
   rw [parent_cubeOf hdvd, hy]
 
 /-- **A product over the components of a region** which is a union `U` of cubes of `𝗋_n`, in cubes
-of `π_n`, is the product over the components of `U`, in cubes of `𝗋_n`. -/
+of `π_n`, is the product over the components of `U`, in cubes of `𝗋_n`.  The case of the label of a
+step, with `U` the complement of `Λ_{n+1}`, is `Label.prod_touchComponents_eq`. -/
 theorem prod_largeComponents_eq {M : Type*} [CommMonoid M]
     (hU : ℓ.Z n = (C.r n ℓ.ord_le).unionSites U) (f : Finset (C.r n ℓ.ord_le).Idx → M) :
     ∏ X ∈ ℓ.largeComponents, f (cover (C.pi n ℓ.ord_le) (C.r n ℓ.ord_le) X) =
@@ -159,7 +161,8 @@ theorem DensityExpansion.HasHistoryMajorants.of_largeComponents {C : CubeSystem}
 
 /-! ### The reduction for a sequence of densities of the Core -/
 
-theorem _root_.ENNReal.mul_ofReal_exp_le {F : ℝ≥0∞} {a b c d e : ℝ} (h : a + b ≤ c + (d + e)) :
+/-- The product of a number with two exponentials is monotone in the sum of the exponents. -/
+private theorem mul_ofReal_exp_le {F : ℝ≥0∞} {a b c d e : ℝ} (h : a + b ≤ c + (d + e)) :
     F * ENNReal.ofReal (Real.exp a) * ENNReal.ofReal (Real.exp b) ≤
       ENNReal.ofReal (Real.exp c) *
         (F * ENNReal.ofReal (Real.exp d) * ENNReal.ofReal (Real.exp e)) := by
@@ -229,7 +232,7 @@ theorem factor_mul_exp_le_weightedFactor (hι : ι ≤ 𝔠.reserve Φ.s n)
     · gcongr
     · exact le_rfl
   rw [weightedFactor, creditedFactor_of_mem heM₁ E₁ β' 𝔠 _ _ i X.2]
-  refine ENNReal.mul_ofReal_exp_le ?_
+  refine mul_ofReal_exp_le ?_
   have := mul_le_mul_of_nonneg_left hP hBh
   linarith
 

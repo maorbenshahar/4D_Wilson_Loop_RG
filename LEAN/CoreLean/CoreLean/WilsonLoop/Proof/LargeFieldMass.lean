@@ -350,9 +350,9 @@ is fixed to `V^ω`.  For the sequences of densities of the Core this is
 * The history volume in `V^ω` is that of [WL], which continues through the components of the second
   class (`StepFrame.Run.historyVolume`).  The weights `e^{B_h P(X)}` of the statement are formed
   with the volume read from the label of the term (`Label.historyVolume`), which is at most the
-  history volume (`StepFrame.Run.historyVolume_label_le_historyVolume`).
-  So the statement follows from the bound of [WL], and is weaker than it for a term with a component
-  of the second class.
+  history volume (`StepFrame.Run.historyVolume_label_le_historyVolume`).  As far as the weights are
+  concerned, the statement asks no more than [WL]: `B_h ≥ 0`, and the label volume is the smaller
+  one, strictly so only for a term with a component of the second class.
 * The bound of the majorants by `e^{-(ι + μ D(X) 1_big(X))} V^ω(X; t)` uses that the credits of
   `V^ω` are at least `ι_{K'} + μ_{K'} D_{K'}(X) 1_big(X)`.
 
