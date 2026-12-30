@@ -70,18 +70,6 @@ theorem isTrivialBelow_two_iff {hn : n ≤ C.k} {𝔥 : C.HistorySlot n hn → A
 
 end CubeSystem
 
-namespace Density.OperationMarks
-
-variable {C : CubeSystem} {n : ℕ} {A : Type} {a₀ : A} {m : OperationMarks A a₀} {O : Set ℕ}
-
-/-- The marks of the earlier orders are those of the index before the step. -/
-theorem PlainOn.of_stepIndex {hk : n < C.k} {ℓ : Label C n} {𝔥 : C.HistorySlot n hk.le → A}
-    (p : ℓ.StepTermIndex hk) (s : StepMarks A a₀) (h : m.PlainOn O (p.index s 𝔥)) :
-    m.PlainOn O 𝔥 := fun q hq ↦
-  (p.index_castSucc s 𝔥 q).symm ▸ h q.castSucc hq
-
-end Density.OperationMarks
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {ℓ : Label C n} {P : OperationParams}
@@ -154,15 +142,6 @@ theorem replaysFrom_self_of_ord_eq_zero {ϱ : Density C G 0} {h0 : 0 ≤ C.k} (�
   Z_eq_empty j _ hj := by rw [Nat.le_zero.1 hj, Label.Z_zero]
   marks := .refl e _
   isTrivialBelow q := q.1.elim0
-
-/-- **The label of a term of `F T ϱ`** is the label of its term of `ϱ` extended by the step of the
-choice of its index (`label_term_step`). -/
-theorem label_term_mulFactor_stepOpt_some {ϱ : Density C G n} {hk : n < C.k}
-    {c : DensityConstants C G} (σ : ϱ.StepData c hk) (a : ℝ) (i : ϱ.Index)
-    (q : (ϱ.term i).label.StepTermIndex hk) :
-    (((ϱ.stepOpt (some σ)).mulFactor a).term ⟨i, q⟩).label =
-      (ϱ.term i).label.step q.choice (σ.setting i).hLR :=
-  label_term_step σ i q
 
 /-- **Replaying terms stay so under operations which may treat no component of them**: the
 operations keep their labels and their marks (`label_term_rCoreMeanOn_of_eq_empty`,

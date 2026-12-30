@@ -21,6 +21,12 @@ made trivial in `K`, for indices of the steps of two labels.  The label and the 
 steps then agree outside `K` and are trivial in `K` (`IsTrivializedOn.newS_choice`,
 `IsTrivializedOn.answers_eq`, `IsTrivializedOn.answers_eq_trivial`).
 
+## Implementation notes
+
+The home of the lemmas on `Cubes.HasFreeCollar` is next to its definition (`Core/StepGluing.lean`),
+that of `Label.StepTermIndex.answers_eq_trivial_of_mem_newΛ` is `Core/StepTermIndex.lean`; they are
+here to spare the dependents of those files a rebuild.
+
 ## References
 
 * Core `lem:step-gluing`, `def:step-regions`, `eq:step-term`; [WL] `lem:matched-decomposition`,
@@ -31,7 +37,48 @@ steps then agree outside `K` and are trivial in `K` (`IsTrivializedOn.newS_choic
 
 open Finset
 
-namespace CoreLean.WilsonLoop.Label.StepTermIndex
+namespace CoreLean.WilsonLoop
+
+/-! ### Collars -/
+
+namespace Cubes
+
+variable {m : ℕ} [NeZero m] {K N Y : Finset (Fin 4 → ZMod m)}
+
+/-- The boundary of the empty union of cubes has no collar. -/
+@[simp]
+theorem hasFreeCollar_empty : HasFreeCollar ∅ N := by simp [HasFreeCollar]
+
+/-- The boundary of the union of all cubes has no collar. -/
+@[simp]
+theorem hasFreeCollar_univ : HasFreeCollar univ N := by
+  simp [HasFreeCollar, sdiff_eq_empty_iff_subset.2 (subset_univ _)]
+
+/-- **The boundary layer of `Y ∪ K` is that of `Y` outside `K`**, if `Y` contains the cubes about
+the boundary of `K`: no cube of `K` touches a cube outside `Y ∪ K`, and a cube outside `K` touches
+only cubes of `K` which lie in `Y`. -/
+theorem HasFreeCollar.sdiff_shrink_union (hK : HasFreeCollar K Yᶜ) :
+    (Y ∪ K) \ shrink 1 (Y ∪ K) = (Y \ shrink 1 Y) \ K := by
+  have hcol : ∀ {Q}, Q ∈ enlarge K \ shrink 1 K → Q ∈ Y := fun hQ ↦ by
+    simpa using disjoint_right.1 hK hQ
+  ext Q
+  by_cases hQ : Q ∈ K
+  · have : Q ∈ shrink 1 (Y ∪ K) := mem_shrink.2 fun Q' hQQ' ↦
+      mem_union.2 <| or_iff_not_imp_right.2 fun hQ' ↦ hcol <| mem_sdiff.2
+        ⟨mem_enlarge.2 ⟨Q, hQ, hQQ'⟩, fun hs ↦ hQ' (shrink_subset 1 _ hs)⟩
+    simp [this, hQ]
+  · have : Q ∈ shrink 1 (Y ∪ K) ↔ Q ∈ shrink 1 Y :=
+      ⟨fun hs ↦ mem_shrink.2 fun Q' hQQ' ↦ (mem_union.1 (mem_shrink.1 hs Q' hQQ')).elim id
+        fun hQ' ↦ hcol <| mem_sdiff.2 ⟨subset_enlarge _ hQ',
+          fun hs' ↦ hQ (mem_shrink.1 hs' Q hQQ'.symm)⟩,
+        fun hs ↦ shrink_mono subset_union_left 1 hs⟩
+    simp [this, hQ]
+
+end Cubes
+
+/-! ### The step which is trivial in `K` -/
+
+namespace Label.StepTermIndex
 
 open Cubes CubeGrid
 
@@ -98,31 +145,18 @@ theorem answers_eq_trivial {c : (C.s (ord + 1) hk).Idx}
   p'.answers_eq_trivial_of_mem_newΛ (h.newΛ_eq ▸ mem_union_right _ hc)
 
 /-- **The set `S_{n+1}` of the second index is that of the first without `K`** (Core, `eq:new-s`),
-if `Λ_{n+1}` contains the cubes about the boundary of `K`: then so does `Ω_{n+1}`, and
-`Ω_{n+1} ∪ K` has the boundary layer of `Ω_{n+1}` outside `K` and none in `K`. -/
+if `Λ_{n+1}` contains the cubes about the boundary of `K`: then so does `Ω_{n+1}`
+(`Cubes.HasFreeCollar.sdiff_shrink_union`). -/
 theorem newS_choice (hK : HasFreeCollar K p.newΛᶜ) :
     p'.choice.newS = p.choice.newS \ (C.r (ord + 1) hk).unionSites K := by
-  have hΛΩ := CubeSystem.subset_of_mem_cascadeRegions p.newΛ_mem_cascadeRegions
-  have hcol : ∀ {Q}, Q ∈ enlarge K \ shrink 1 K → Q ∈ (p.region : Finset _) := fun hQ ↦
-    hΛΩ (by simpa using disjoint_right.1 hK hQ)
-  have hlayer : ((p.region : Finset _) ∪ K) \ shrink 1 ((p.region : Finset _) ∪ K) =
-      ((p.region : Finset _) \ shrink 1 p.region) \ K := by
-    ext Q
-    by_cases hQ : Q ∈ K
-    · have : Q ∈ shrink 1 ((p.region : Finset _) ∪ K) := mem_shrink.2 fun Q' hQQ' ↦
-        mem_union.2 <| or_iff_not_imp_right.2 fun hQ' ↦ hcol <| mem_sdiff.2
-          ⟨mem_enlarge.2 ⟨Q, hQ, hQQ'⟩, fun hs ↦ hQ' (shrink_subset 1 _ hs)⟩
-      simp [this, hQ]
-    · have : Q ∈ shrink 1 ((p.region : Finset _) ∪ K) ↔ Q ∈ shrink 1 (p.region : Finset _) :=
-        ⟨fun hs ↦ mem_shrink.2 fun Q' hQQ' ↦ (mem_union.1 (mem_shrink.1 hs Q' hQQ')).elim id
-          fun hQ' ↦ hcol <| mem_sdiff.2 ⟨subset_enlarge _ hQ',
-            fun hs' ↦ hQ (mem_shrink.1 hs' Q hQQ'.symm)⟩,
-          fun hs ↦ shrink_mono subset_union_left 1 hs⟩
-      simp [this, hQ]
+  have hΩ : HasFreeCollar K (p.region : Finset (C.r (ord + 1) hk).Idx)ᶜ := hK.mono <|
+    compl_subset_compl.2 (CubeSystem.subset_of_mem_cascadeRegions p.newΛ_mem_cascadeRegions)
   rw [StepChoice.newS, StepChoice.newS, R_choice, R_choice, StepChoice.ofCascade_region,
-    StepChoice.ofCascade_region, h.region_eq, h.R_eq, hlayer, unionSites_sdiff _ K,
+    StepChoice.ofCascade_region, h.region_eq, h.R_eq, hΩ.sdiff_shrink_union, unionSites_sdiff _ K,
     unionSites_sdiff _ (refine _ _ K), unionSites_refine (C.s_side_dvd_r hk), union_sdiff_distrib]
 
 end IsTrivializedOn
 
-end CoreLean.WilsonLoop.Label.StepTermIndex
+end Label.StepTermIndex
+
+end CoreLean.WilsonLoop
