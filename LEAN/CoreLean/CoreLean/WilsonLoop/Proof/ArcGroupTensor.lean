@@ -83,7 +83,11 @@ def groupBond (j : GroupPlace P) : Bond n :=
   (γ j.2.1.1).get (heads (𝔅.biUnion ints) j.2.1.1)[j.2.1.2]
 
 /-- The iterated projective tensor product on the places of `P` ([WL] `lem:tensor-size`). -/
-def groupProduct (d : κ → ℕ) :=
+def groupProduct (d : κ → ℕ) :
+    ContinuousMultilinearMap ℂ
+      (fun j : GroupPlace P ↦ Matrix (Fin (d j.2.1.1)) (Fin (d j.2.1.1)) ℂ)
+      (⨂[ℂ] j : P.1, ⨂[ℂ] i : familyFactorPlaces ints 𝔅 j.1,
+        Matrix (Fin (d i.1.1)) (Fin (d i.1.1)) ℂ) :=
   (tprodL ℂ).compContinuousMultilinearMap
     (fun j : P.1 ↦ tprodL ℂ (E := fun i : familyFactorPlaces ints 𝔅 j.1 ↦
       Matrix (Fin (d i.1.1)) (Fin (d i.1.1)) ℂ))
@@ -109,11 +113,10 @@ theorem groupTensor_eq_transportProduct (hf : ∀ j : P.1, j.1.1.isLeft) (B : Fo
   rw [ContinuousMultilinearMap.PartitionSplitting.ofPiTensorProduct_blockProd]
   unfold transportProduct groupProduct
   rw [ContinuousMultilinearMap.compContinuousMultilinearMap_apply]
-  congr 1
-  funext j
+  refine congrArg _ (funext fun j ↦ ?_)
   specialize hf j
   obtain ⟨⟨x | W, hx⟩, hj⟩ := j
-  · rfl
+  · exact h.factorTensor_inl _ _ hx
   · contradiction
 
 /-- **Restriction to the component** in [WL] `lem:tensor-size`, `lem:tensor-parity`.
