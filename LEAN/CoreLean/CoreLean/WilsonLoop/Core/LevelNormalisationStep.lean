@@ -94,11 +94,7 @@ theorem exists_levelNormalisationStep [ConnectedSpace G.carrier] :
   refine (h hj hα hαβ U hU X eS hΛ hΩ hbg).levelNormalisationStep ?_
   have eh : hG = G.lieInput_of_compactSpace := Subsingleton.elim _ _
   subst hG
-  obtain ⟨S, _⟩ := 𝒢
-  change S = _ at eS
-  subst S
-  rw [levelTotal]
-  erw [← hbg]
+  rw [P.levelTotal_eq_finsum_of_eq eS E U.toConfig hbg]
   exact hid.total_eq_zeroTotal
 
 end ZeroCouplingSetting

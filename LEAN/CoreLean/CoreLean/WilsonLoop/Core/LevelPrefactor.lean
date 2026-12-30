@@ -31,6 +31,8 @@ in that form, at every regular configuration of every level of the chain.
   `log Z^{(j)}(U) - levelZeroConstant`, with one threshold for all levels and tori of the chain.
 * `ZeroCouplingSetting.LevelPrefactor.prefactor_mul_gauss_eq`: so the prefactor of the step is
   `e^{-levelZeroConstant} Z^{(j)}(U)`.
+* `ZeroCouplingSetting.levelTotal_eq_finsum_of_eq`: the total of a family of a level is its sum
+  in the coordinates of a step on the sequence of the level.
 
 ## Proof
 
@@ -135,6 +137,20 @@ def levelZeroConstant (n m j : ℕ) (hj : j ≤ n) (γr : ℝ) : ℝ :=
       Real.log L +
     ((Module.finrank ℝ (LieSpace G.lieInput_of_compactSpace) *
       (P.levelSets n m j hj).starBonds.card : ℕ) : ℝ) / 2 * Real.log (2 * Real.pi / γr)
+
+/-- **The total of a family of a level in the coordinates of a step**: for a sequence `S` equal to
+that of the level `j` and a configuration `U'` on it equal to the cast of `U`, the total of `E` at
+`U` is the sum of the transported family `eS ▸ E` over the points of the level at `U'`. -/
+theorem levelTotal_eq_finsum_of_eq {n m j : ℕ} {hj : j ≤ n} {S : SeqDom}
+    (eS : S = P.levelSeqDom n m j hj) (E : TermFamily (N := N) (P.levelSeqDom n m j hj))
+    (U : Config N (P.chainScales n m).size) {U' : Config N (SequenceAverages.N0 S)}
+    (hU : U' = U.cast ((P.size_eq_N0_levelSeqDom hj).trans
+      (congrArg SequenceAverages.N0 eS.symm))) :
+    P.levelTotal n m j hj E U =
+      ∑ᶠ (z : Tor (ellT S.L S.mT)) (_ : z ∈ S.TL (j + 1)),
+        regularSumAt G.lieInput_of_compactSpace (j + 1) (eS.symm ▸ E) U' z := by
+  subst hU eS
+  rfl
 
 /-- **The constant of the step at a regular configuration** ([WL] `lem:zero-coupling-family`,
 the proof): `c = log Z^{(j)}(U) - levelZeroConstant`, with the Gaussian integral `gauss` written in

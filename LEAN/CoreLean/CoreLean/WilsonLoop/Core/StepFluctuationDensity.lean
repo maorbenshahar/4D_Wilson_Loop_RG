@@ -15,6 +15,8 @@ public import CoreLean.WilsonLoop.Core.CutoffIntegral
   when the density exponents agree on the support of the cut-off.
 * `FluctStep.exp_zeroTotal_eq`, `FluctStep.exp_zeroIdentity_eq` identify the prefactor of the
   step with the exponential of the order-zero sum.
+* `StepTheorem.exp_newE_eq`, `StepTheorem.stepIdentities`: Core `thm:small-field-step`(iii) at
+  other data, with the prefactor as the exponential of `zeroTotal`.
 
 ## Proof
 
@@ -207,6 +209,22 @@ variable {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
   {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
   {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
 
+/-- **Core `thm:small-field-step`(iii) with the prefactor as an exponential** ([WL]
+`eq:zero-coupling-family`): at other data `D` on the torus, with a step `Y` of the same cut-off,
+`exp Σ_z 𝐄^{(n+1)}(U, z) = exp(zeroTotal Y) · ∫ … ` for the new family of `X` at the background
+`U = D.U`. No family of order zero enters (`exp_zeroTotal_eq`). -/
+theorem StepTheorem.exp_newE_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    {X : FluctStep 𝔫 𝒢 𝒞}
+    {𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀}
+    (hs : StepTheorem X 𝒱) (hΛ : 𝒢.Λ = univ)
+    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h : B₃ * D.ε₁ ≤ cloc}
+    (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)) (hcut : Y.cut = X.cut) :
+    Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
+        regularSumAt hG (n + 1) (X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br) D.U z) =
+      Complex.exp Y.zeroTotal * Y.integral 𝒱 := by
+  obtain ⟨hq, hfull⟩ := hs.identity D h Y hcut
+  rw [hfull 1 one_pos, Y.exp_zeroTotal_eq hΛ hq]
+
 /-- **Core `thm:small-field-step`(iii) and [WL] `eq:zero-coupling-family` at the
 same data.** The two families are fixed at the original step. The new step supplies
 the Gaussian and the integral for the new background. -/
@@ -218,8 +236,7 @@ theorem StepTheorem.stepIdentities [CompactSpace G.carrier] [ConnectedSpace G.ca
     (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)) (hcut : Y.cut = X.cut) :
     Y.StepIdentities 𝒱 (X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br) (X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br) := by
   have hzero := hz.identity D h Y
-  obtain ⟨hq, hfull⟩ := hs.identity D h Y hcut
-  refine ⟨hzero, (hfull 1 one_pos).trans ?_⟩
-  rw [Y.exp_zeroIdentity_eq hΛ hzero hq]
+  refine ⟨hzero, (hs.exp_newE_eq hΛ Y hcut).trans ?_⟩
+  rw [hzero.total_eq_zeroTotal]
 
 end CoreLean.WalkFamilies
