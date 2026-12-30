@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Core.StepTrivialOn
 Let `b` give a scale `b(x)` for every site `x`, the *birth scale* of the large fields at `x`.  Two
 labels of the same order *agree above `b`* (`Label.AgreeAbove`) if at every site `x` they have the
 same sets `Ω_j`, `Λ_j`, `S_j` at the scales `j ≥ b(x)`; a label is *trivial below `b`*
-(`Label.IsTrivialBelow`) if it has no large fields at `x` at the scales `j < b(x)`.  The marks of
+(`Label.IsTrivialBelowAt`) if it has no large fields at `x` at the scales `j < b(x)`.  The marks of
 the indices are compared in the same way (`CubeSystem.MarksAgreeAbove`,
 `CubeSystem.IsTrivialBelowAt`).  At a constant `b` these are the notions of
 `Core/LabelAgreeFrom.lean`.
@@ -35,28 +35,33 @@ label about its boundary (`Label.IsUnbornRegion`).  It can do so
 
 ## Main definitions
 
-* `Label.AgreeAbove b O E ℓ ℓ'`, `Label.IsTrivialBelow b ℓ`.
+* `Label.AgreeAbove b O E ℓ ℓ'`, `Label.IsTrivialBelowAt b ℓ`.
 * `CubeSystem.MarksAgreeAbove b O m 𝔥 𝔥'`, `CubeSystem.IsTrivialBelowAt b a₀ 𝔥`.
 * `Label.IsUnbornRegion b ℓ K`: the union `K` of cubes contains the sites whose large fields are
   born after the order of `ℓ`, and `ℓ` has no other large field in `K` and none about its boundary.
 
 ## Main statements
 
-* `Label.agreeFrom_iff_agreeAbove`, `Label.isTrivialBelow_const_iff`,
+* `Label.AgreeFrom.agreeAbove`, `CubeSystem.MarksAgreeFrom.marksAgreeAbove`,
+  `Label.agreeFrom_iff_agreeAbove`, `Label.isTrivialBelowAt_const_iff`,
   `CubeSystem.marksAgreeFrom_iff_marksAgreeAbove`, `CubeSystem.isTrivialBelowAt_const_iff`: the case
   of a constant scale.
 * `Label.AgreeAbove.Z_inter_eq`, `Label.AgreeAbove.Z_subset`, `Label.AgreeAbove.Zp_subset`,
   `Label.AgreeAbove.largeComponents_eq`: the regions of large fields.
-* `Label.AgreeAbove.eq_of_isTrivialBelow`: labels which agree above `b` and are trivial below `b`
+* `Label.AgreeAbove.eq_of_isTrivialBelowAt`: labels which agree above `b` and are trivial below `b`
   are equal.
-* `Label.AgreeAbove.exists_isTrivializedOn`, `Label.AgreeAbove.step`, `Label.IsTrivialBelow.step`,
+* `Label.AgreeAbove.exists_isTrivializedOn`, `Label.AgreeAbove.step`, `Label.IsTrivialBelowAt.step`,
   `CubeSystem.MarksAgreeAbove.stepIndex`, `CubeSystem.IsTrivialBelowAt.stepIndex`: the step.
 
 ## Implementation notes
 
 The home of `CubeGrid.mem_unionSites_iff_parent_mem` is next to
-`CubeGrid.sites_subset_unionSites_iff` (`Core/CubeUnionTwoGrids.lean`); it is here to spare the
-dependents of that file a rebuild.
+`CubeGrid.sites_subset_unionSites_iff` (`Core/CubeUnionTwoGrids.lean`), that of
+`Label.step_S_of_ne` and `Label.inner_step_Λ_succ` is next to `Label.step_Λ_of_ne`
+(`Core/StepRegions.lean`) and `Label.StepTermIndex.newΛ_choice` (`Core/StepTermIndex.lean`), that of
+`Label.agreeIn_top_of_subset_Λ` is `Core/StepLocality.lean`, and that of
+`Density.OperationMarks.IsPlainPart` is `Core/OperationIndex.lean`; they are here to spare the
+dependents of those files a rebuild.
 
 ## References
 
@@ -93,27 +98,37 @@ same sets `Ω_j`, `Λ_j`, `S_j` (Core `def:label`) at the scales `j ≥ b(x)`, e
 sites of `E j`, and the relic regions of `ℓ'` are those of `ℓ` of an order which is not in `O`. -/
 structure AgreeAbove (b : Site C.size → ℕ) (O : Set ℕ) (E : ℕ → Set (Site C.size))
     (ℓ ℓ' : Label C n) : Prop where
+  /-- The sets `Ω_j` agree at the scales `j ≥ b(x)`, except at the sites of `E j`. -/
   mem_Ω_iff : ∀ j x, b x ≤ j → x ∉ E j → (x ∈ ℓ'.Ω j ↔ x ∈ ℓ.Ω j)
+  /-- The sets `Λ_j` agree at the scales `j ≥ b(x)`. -/
   mem_Λ_iff : ∀ j x, b x ≤ j → (x ∈ ℓ'.Λ j ↔ x ∈ ℓ.Λ j)
+  /-- The sets `S_j` agree at the scales `j ≥ b(x)`. -/
   mem_S_iff : ∀ j x, b x ≤ j → (x ∈ ℓ'.S j ↔ x ∈ ℓ.S j)
+  /-- The relic regions of the second label are those of the first of an order outside `O`. -/
   mem_relics_iff : ∀ r, r ∈ ℓ'.relics ↔ r ∈ ℓ.relics ∧ r.1 ∉ O
 
 /-- **A label without large fields below the birth scale `b`**: every site `x` lies in `Λ_j` at the
 scales `j < b(x)` up to the order of the label.  Then it lies in `Ω_j` and not in `S_j`. -/
-def IsTrivialBelow (b : Site C.size → ℕ) (ℓ : Label C n) : Prop :=
+def IsTrivialBelowAt (b : Site C.size → ℕ) (ℓ : Label C n) : Prop :=
   ∀ j ≤ n, ∀ x, j < b x → x ∈ ℓ.Λ j
 
 variable {b : Site C.size → ℕ} {O : Set ℕ} {E : ℕ → Set (Site C.size)} {s : ℕ} {ℓ ℓ' : Label C n}
 
+/-- **Labels which agree from the scale `s` on agree above the constant birth scale `s`**, if the
+first has no relic region of an order in `O`. -/
+theorem AgreeFrom.agreeAbove (h : ℓ.AgreeFrom s ℓ') (hO : ∀ r ∈ ℓ.relics, r.1 ∉ O) :
+    ℓ.AgreeAbove (fun _ ↦ s) O E ℓ' where
+  mem_Ω_iff j x hj _ := by rw [h.Ω_eq j hj]
+  mem_Λ_iff j x hj := by rw [h.Λ_eq j hj]
+  mem_S_iff j x hj := by rw [h.S_eq j hj]
+  mem_relics_iff r := by
+    rw [h.relics_eq]
+    exact (and_iff_left_of_imp (hO r)).symm
+
 /-- **At a constant scale `s`, without exceptions, `AgreeAbove` is `AgreeFrom`.** -/
 theorem agreeFrom_iff_agreeAbove :
     ℓ.AgreeFrom s ℓ' ↔ ℓ.AgreeAbove (fun _ ↦ s) ∅ (fun _ ↦ ∅) ℓ' :=
-  ⟨fun h ↦
-    { mem_Ω_iff := fun j x hj _ ↦ by rw [h.Ω_eq j hj]
-      mem_Λ_iff := fun j x hj ↦ by rw [h.Λ_eq j hj]
-      mem_S_iff := fun j x hj ↦ by rw [h.S_eq j hj]
-      mem_relics_iff := fun r ↦ by simp [h.relics_eq] },
-    fun h ↦
+  ⟨fun h ↦ h.agreeAbove fun _ _ ↦ Set.notMem_empty _, fun h ↦
     { Ω_eq := fun j hj ↦ Finset.ext fun x ↦ h.mem_Ω_iff j x hj (Set.notMem_empty x)
       Λ_eq := fun j hj ↦ Finset.ext fun x ↦ h.mem_Λ_iff j x hj
       S_eq := fun j hj ↦ Finset.ext fun x ↦ h.mem_S_iff j x hj
@@ -121,9 +136,9 @@ theorem agreeFrom_iff_agreeAbove :
 
 /-- **At a constant scale `s`** a label is trivial below `s` iff it has no large fields at the
 scales `j < s`. -/
-theorem isTrivialBelow_const_iff :
-    ℓ.IsTrivialBelow (fun _ ↦ s) ↔ ∀ j < s, j ≤ n → ℓ.Z j = ∅ := by
-  simp only [IsTrivialBelow, Z, compl_eq_empty_iff, eq_univ_iff_forall]
+theorem isTrivialBelowAt_const_iff :
+    ℓ.IsTrivialBelowAt (fun _ ↦ s) ↔ ∀ j < s, j ≤ n → ℓ.Z j = ∅ := by
+  simp only [IsTrivialBelowAt, Z, compl_eq_empty_iff, eq_univ_iff_forall]
   exact ⟨fun h j hj hjn x ↦ h j hjn x hj, fun h j hjn x hj ↦ h j hj hjn x⟩
 
 namespace AgreeAbove
@@ -148,7 +163,7 @@ theorem largeComponents_eq (hn : ∀ x, b x ≤ n) : ℓ'.largeComponents = ℓ.
   rw [largeComponents, largeComponents, largeCubes, largeCubes, h.Z_eq hn]
 
 /-- **The second label has fewer large fields** if it is trivial below `b`. -/
-theorem Z_subset (h' : ℓ'.IsTrivialBelow b) {j : ℕ} (hj : j ≤ n) : ℓ'.Z j ⊆ ℓ.Z j := by
+theorem Z_subset (h' : ℓ'.IsTrivialBelowAt b) {j : ℕ} (hj : j ≤ n) : ℓ'.Z j ⊆ ℓ.Z j := by
   refine compl_subset_compl.2 fun x hx ↦ ?_
   rcases lt_or_ge j (b x) with hb | hb
   exacts [h' j hj x hb, (h.mem_Λ_iff j x hb).2 hx]
@@ -156,12 +171,12 @@ theorem Z_subset (h' : ℓ'.IsTrivialBelow b) {j : ℕ} (hj : j ≤ n) : ℓ'.Z 
 /-- **The second label has fewer cubes in `Z'_n`** (Core, `def:step-regions`) if it is trivial below
 `b`, so that its step has all the choices of the step of the first
 (`newRegions_subset_of_Zp_subset`). -/
-theorem Zp_subset {hk : n < C.k} (h' : ℓ'.IsTrivialBelow b) : ℓ'.Zp hk ⊆ ℓ.Zp hk :=
+theorem Zp_subset {hk : n < C.k} (h' : ℓ'.IsTrivialBelowAt b) : ℓ'.Zp hk ⊆ ℓ.Zp hk :=
   Zp_subset_of_Z_subset (h.Z_subset h' le_rfl)
 
 /-- **Labels which agree above `b` and are trivial below `b` are equal**, if the sets `Ω_j` agree at
 the exceptions too and the first label has no relic region of an order in `O`. -/
-theorem eq_of_isTrivialBelow (h₀ : ℓ.IsTrivialBelow b) (h' : ℓ'.IsTrivialBelow b)
+theorem eq_of_isTrivialBelowAt (h₀ : ℓ.IsTrivialBelowAt b) (h' : ℓ'.IsTrivialBelowAt b)
     (hE : ∀ j, ∀ x ∈ E j, x ∈ ℓ'.Ω j ↔ x ∈ ℓ.Ω j) (hO : ∀ r ∈ ℓ.relics, r.1 ∉ O) : ℓ' = ℓ := by
   have hb : ∀ j x, b x ≤ j ∨ n < j ∨ (x ∈ ℓ.Λ j ∧ x ∈ ℓ'.Λ j) := fun j x ↦ by
     rcases le_or_gt (b x) j with hb | hb
@@ -209,9 +224,8 @@ the order `n` or before, all cubes if they are born later. -/
 theorem exists_isUnbornRegion_const (ℓ : Label C n) (s : ℕ) :
     ∃ K, ℓ.IsUnbornRegion (fun _ ↦ s) K := by
   rcases le_or_gt s n with hs | hs
-  · exact ⟨∅, by simp [HasFreeCollar], fun _ hx ↦ absurd hx hs.not_gt, fun x hx ↦ by simp at hx⟩
-  · exact ⟨univ, by simp [HasFreeCollar, sdiff_eq_empty_iff_subset.2 (subset_univ _)],
-      fun x _ ↦ by simp, fun _ _ hx ↦ absurd hx hs.not_ge⟩
+  · exact ⟨∅, hasFreeCollar_empty, fun _ hx ↦ absurd hx hs.not_gt, fun x hx ↦ by simp at hx⟩
+  · exact ⟨univ, hasFreeCollar_univ, fun x _ ↦ by simp, fun _ _ hx ↦ absurd hx hs.not_ge⟩
 
 /-- A label which is trivial in `S` at its order agrees in `S` with the label without large
 fields. -/
@@ -230,11 +244,18 @@ section Step
 variable {hk : n < C.k} {p : ℓ.StepTermIndex hk} {p' : ℓ'.StepTermIndex hk}
   {hLR : 27 < 8 * C.L * C.R (n + 1)} {K : Finset (C.r (n + 1) hk).Idx}
 
+/-- A step keeps the sets `S_j` of the earlier scales. -/
+theorem step_S_of_ne (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {j : ℕ}
+    (hj : j ≠ n + 1) : (ℓ.step σ hLR).S j = ℓ.S j :=
+  Function.update_of_ne hj ..
+
 /-- The cubes of the region `Λ_{n+1}` of the label of a step are those of the index. -/
 theorem inner_step_Λ_succ (p : ℓ.StepTermIndex hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
     (C.r (n + 1) hk).inner ((ℓ.step p.choice hLR).Λ (n + 1)) = p.newΛ := by
   rw [step_Λ_succ, StepTermIndex.newΛ_choice, inner_unionSites]
 
+/-- For the label of a step the cubes about the boundary of `K` lie in the region `Λ_{n+1}` of the
+index. -/
 theorem IsUnbornRegion.hasFreeCollar_newΛ (hK : (ℓ.step p.choice hLR).IsUnbornRegion b K) :
     HasFreeCollar K p.newΛᶜ := by
   simpa only [inner_step_Λ_succ] using hK.hasFreeCollar
@@ -245,7 +266,7 @@ the second label, which agrees with the first above `b` and is trivial below `b`
 fields, so that the sets of the index `p` give an index of its step
 (`StepTermIndex.exists_eq_of_Zp_subset`), and it is trivial in `K`, where that index can be made
 trivial (`StepTermIndex.exists_trivialOn`). -/
-theorem AgreeAbove.exists_isTrivializedOn (h : ℓ.AgreeAbove b O E ℓ') (h' : ℓ'.IsTrivialBelow b)
+theorem AgreeAbove.exists_isTrivializedOn (h : ℓ.AgreeAbove b O E ℓ') (h' : ℓ'.IsTrivialBelowAt b)
     (hK : (ℓ.step p.choice hLR).IsUnbornRegion b K) :
     ∃ p' : ℓ'.StepTermIndex hk, p.IsTrivializedOn K p' := by
   obtain ⟨q, hΩ, hR, hΛ⟩ := StepTermIndex.exists_eq_of_Zp_subset (h.Zp_subset h') p
@@ -282,15 +303,14 @@ theorem AgreeAbove.step (h : ℓ.AgreeAbove b O E ℓ')
   · rw [step_S_succ, hp.newS_choice hK.hasFreeCollar_newΛ, mem_sdiff, ← step_S_succ _ hLR]
     exact and_iff_left_of_imp fun hS hx ↦
       disjoint_left.1 (Label.disjoint_S_Λ _ _) hS (hΛ x hb hx)
-  · change x ∈ Function.update ℓ'.S (n + 1) _ j ↔ x ∈ Function.update ℓ.S (n + 1) _ j
-    rw [Function.update_of_ne hj, Function.update_of_ne hj]
+  · rw [step_S_of_ne _ _ hj, step_S_of_ne _ _ hj]
     exact h.mem_S_iff j x hb
 
 /-- **The step keeps a label trivial below `b`** if it is trivial in a set `K` of cubes which
 contains the sites whose large fields are born later. -/
-theorem IsTrivialBelow.step (h' : ℓ'.IsTrivialBelow b)
+theorem IsTrivialBelowAt.step (h' : ℓ'.IsTrivialBelowAt b)
     (hK : ∀ x, n + 1 < b x → x ∈ (C.r (n + 1) hk).unionSites K) (hp : K ⊆ p'.newΛ) :
-    (ℓ'.step p'.choice hLR).IsTrivialBelow b := fun j hj x hb ↦ by
+    (ℓ'.step p'.choice hLR).IsTrivialBelowAt b := fun j hj x hb ↦ by
   rcases eq_or_ne j (n + 1) with rfl | hjn
   · rw [step_Λ_succ, StepTermIndex.newΛ_choice]
     exact unionSites_mono hp (hK x hb)
@@ -322,6 +342,7 @@ def Density.OperationMarks.IsPlainPart {A : Type} {a₀ : A} (m : OperationMarks
     (a' a : A) : Prop :=
   a' ∈ m.plain ∧ (a = a' ∨ ∃ o, a = m.mark a' o)
 
+/-- A mark without the part of an operation is its own plain part. -/
 theorem Density.OperationMarks.isPlainPart_self {A : Type} {a₀ : A} {m : OperationMarks A a₀}
     {a : A} (ha : a ∈ m.plain) : m.IsPlainPart a a :=
   ⟨ha, .inl rfl⟩
@@ -335,8 +356,10 @@ marks at the slots `(j, □)` for which `□` has a site `x` with `b(x) ≤ j`, 
 the marks of `𝔥'` are those of `𝔥` without the part of the operation of the order `j`. -/
 structure MarksAgreeAbove (b : Site C.size → ℕ) (O : Set ℕ) (m : Density.OperationMarks A a₀)
     (𝔥 𝔥' : C.HistorySlot n hn → A) : Prop where
+  /-- At the orders outside `O` the marks are the same. -/
   eq : ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 ∉ O → ∀ x ∈ q.sites, b x ≤ (q.1 : ℕ) + 1 →
     𝔥' q = 𝔥 q
+  /-- At the orders in `O` the second mark is the first without the part of the operation. -/
   isPlainPart : ∀ q : C.HistorySlot n hn, (q.1 : ℕ) + 1 ∈ O → ∀ x ∈ q.sites,
     b x ≤ (q.1 : ℕ) + 1 → m.IsPlainPart (𝔥' q) (𝔥 q)
 
@@ -347,11 +370,21 @@ def IsTrivialBelowAt (b : Site C.size → ℕ) (a₀ : A) (𝔥 : C.HistorySlot 
 
 variable {b : Site C.size → ℕ} {O : Set ℕ} {m : Density.OperationMarks A a₀}
 
+/-- **Indices which agree from the scale `s` on agree above the constant birth scale `s`**, if the
+first has no mark of an operation of an order in `O`. -/
+theorem MarksAgreeFrom.marksAgreeAbove {𝔥 𝔥' : C.HistorySlot n hn → A}
+    (h : MarksAgreeFrom s 𝔥 𝔥') (hO : m.PlainOn O 𝔥) :
+    MarksAgreeAbove (fun _ ↦ s) O m 𝔥 𝔥' where
+  eq q _ _ _ hq := h q hq
+  isPlainPart q hqO _ _ hq := by
+    rw [h q hq]
+    exact Density.OperationMarks.isPlainPart_self (hO q hqO)
+
 /-- **At a constant scale `s`, without operations left out, `MarksAgreeAbove` is
 `MarksAgreeFrom`.** -/
 theorem marksAgreeFrom_iff_marksAgreeAbove {𝔥 𝔥' : C.HistorySlot n hn → A} :
     MarksAgreeFrom s 𝔥 𝔥' ↔ MarksAgreeAbove (fun _ ↦ s) ∅ m 𝔥 𝔥' :=
-  ⟨fun h ↦ ⟨fun q _ _ _ hq ↦ h q hq, fun _ hq ↦ absurd hq (Set.notMem_empty _)⟩,
+  ⟨fun h ↦ h.marksAgreeAbove fun _ hq ↦ absurd hq (Set.notMem_empty _),
     fun h q hq ↦ q.sites_nonempty.elim fun x hx ↦ h.eq q (Set.notMem_empty _) x hx hq⟩
 
 /-- **At a constant scale `s`, `IsTrivialBelowAt` is `IsTrivialBelow`.** -/

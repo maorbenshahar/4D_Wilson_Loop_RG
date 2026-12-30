@@ -63,11 +63,11 @@ structure ReplaysWith (b : Site C.size → ℕ) (O : Set ℕ) (E : ℕ → Set (
   /-- The labels agree above `b`. -/
   agreeAbove : (ϱ.term t).label.AgreeAbove b O E (ϱ.term t').label
   /-- The replaying term has no large fields below `b`. -/
-  isTrivialBelow : (ϱ.term t').label.IsTrivialBelow b
+  label_isTrivialBelowAt : (ϱ.term t').label.IsTrivialBelowAt b
   /-- The indices agree above `b`. -/
   marks : CubeSystem.MarksAgreeAbove b O .historyMark (𝔥 t) (𝔥 t')
   /-- The replaying term has trivial marks below `b`. -/
-  isTrivialBelowAt : CubeSystem.IsTrivialBelowAt b .trivial (𝔥 t')
+  marks_isTrivialBelowAt : CubeSystem.IsTrivialBelowAt b .trivial (𝔥 t')
 
 /-- **A term which replays `t` from the scale `e` on replays it with the constant birth scale `e`**,
 if no operation of an order in `O` has acted on `t`: its marks are plain at these orders, and it has
@@ -76,20 +76,10 @@ theorem ReplaysWith.of_replaysFrom {ϱ : Density C G n} {hn : n ≤ C.k} {𝔥 :
     {t' t : ϱ.Index} (h : ReplaysFrom e 𝔥 t' t) (hO : OperationMarks.historyMark.PlainOn O (𝔥 t))
     (hr : ∀ r ∈ (ϱ.term t).label.relics, r.1 ∉ O) :
     ReplaysWith (fun _ ↦ e) O E 𝔥 t' t where
-  agreeAbove :=
-    { mem_Ω_iff := fun j x hj _ ↦ by rw [h.agreeFrom.Ω_eq j hj]
-      mem_Λ_iff := fun j x hj ↦ by rw [h.agreeFrom.Λ_eq j hj]
-      mem_S_iff := fun j x hj ↦ by rw [h.agreeFrom.S_eq j hj]
-      mem_relics_iff := fun r ↦ by
-        rw [h.agreeFrom.relics_eq]
-        exact (and_iff_left_of_imp (hr r)).symm }
-  isTrivialBelow := Label.isTrivialBelow_const_iff.2 h.Z_eq_empty
-  marks :=
-    { eq := fun q _ _ _ hq ↦ h.marks q hq
-      isPlainPart := fun q hqO _ _ hq ↦ by
-        rw [h.marks q hq]
-        exact OperationMarks.isPlainPart_self (hO q hqO) }
-  isTrivialBelowAt := CubeSystem.isTrivialBelowAt_const_iff.2 h.isTrivialBelow
+  agreeAbove := h.agreeFrom.agreeAbove hr
+  label_isTrivialBelowAt := Label.isTrivialBelowAt_const_iff.2 h.Z_eq_empty
+  marks := h.marks.marksAgreeAbove hO
+  marks_isTrivialBelowAt := CubeSystem.isTrivialBelowAt_const_iff.2 h.isTrivialBelow
 
 /-- **`ReplaysFrom` is `ReplaysWith` at a constant birth scale**, with no operation left out and no
 exceptions. -/
@@ -99,19 +89,19 @@ theorem replaysFrom_iff_replaysWith {ϱ : Density C G n} {hn : n ≤ C.k} {𝔥 
   ⟨fun h ↦ .of_replaysFrom h (fun _ hq ↦ absurd hq (Set.notMem_empty _))
       fun _ _ ↦ Set.notMem_empty _,
     fun h ↦ ⟨Label.agreeFrom_iff_agreeAbove.2 h.agreeAbove,
-      Label.isTrivialBelow_const_iff.1 h.isTrivialBelow,
+      Label.isTrivialBelowAt_const_iff.1 h.label_isTrivialBelowAt,
       CubeSystem.marksAgreeFrom_iff_marksAgreeAbove.2 h.marks,
-      CubeSystem.isTrivialBelowAt_const_iff.1 h.isTrivialBelowAt⟩⟩
+      CubeSystem.isTrivialBelowAt_const_iff.1 h.marks_isTrivialBelowAt⟩⟩
 
 /-- Every term of the order `0` replays itself, whatever the birth scale. -/
 theorem replaysWith_self_of_ord_eq_zero {ϱ : Density C G 0} {h0 : 0 ≤ C.k} (𝔥 : ϱ.TermMarks h0)
     (t : ϱ.Index) : ReplaysWith b O E 𝔥 t t where
   agreeAbove := ⟨fun _ _ _ _ ↦ Iff.rfl, fun _ _ _ ↦ Iff.rfl, fun _ _ _ ↦ Iff.rfl, by simp⟩
-  isTrivialBelow j hj x _ := by
+  label_isTrivialBelowAt j hj x _ := by
     rw [Nat.le_zero.1 hj, Label.Λ_zero]
     exact mem_univ x
   marks := ⟨fun q ↦ q.1.elim0, fun q ↦ q.1.elim0⟩
-  isTrivialBelowAt q := q.1.elim0
+  marks_isTrivialBelowAt q := q.1.elim0
 
 variable [CompactSpace G.carrier] [NeZero N]
 
@@ -127,12 +117,12 @@ theorem ReplaysWith.exists_step {ϱ : Density C G n} {hk : n < C.k} {𝔥 : ϱ.T
     (hK : ((ϱ.term t).label.step p.choice (σ.setting t).hLR).IsUnbornRegion b K) :
     ∃ p' : (ϱ.term t').label.StepTermIndex hk,
       ReplaysWith b O E (stepOptIndex .historyMark 𝔥 a (some σ)) ⟨t', p'⟩ ⟨t, p⟩ := by
-  obtain ⟨p', hp⟩ := h.agreeAbove.exists_isTrivializedOn h.isTrivialBelow hK
+  obtain ⟨p', hp⟩ := h.agreeAbove.exists_isTrivializedOn h.label_isTrivialBelowAt hK
   have hKΛ : K ⊆ p'.newΛ := hp.newΛ_eq ▸ subset_union_right
   exact ⟨p', h.agreeAbove.step hK hp,
-    h.isTrivialBelow.step (hLR := (σ.setting t').hLR) hK.mem_of_lt hKΛ,
+    h.label_isTrivialBelowAt.step (hLR := (σ.setting t').hLR) hK.mem_of_lt hKΛ,
     h.marks.stepIndex StepMarks.historyMark_mem_plain hK hp,
-    h.isTrivialBelowAt.stepIndex hK.mem_of_lt hKΛ⟩
+    h.marks_isTrivialBelowAt.stepIndex hK.mem_of_lt hKΛ⟩
 
 /-- **The step keeps the terms which are replayed with the birth scale `b`** (Core
 `def:step-regions`, `lem:step-gluing`; [WL] `lem:matched-decomposition`): if every term of `ϱ` whose
