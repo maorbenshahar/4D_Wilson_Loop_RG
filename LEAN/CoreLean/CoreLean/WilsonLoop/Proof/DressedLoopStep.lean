@@ -217,9 +217,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
   have _ := @HistoryRun.agree_and_freshAgree
-  -- Restrict the history to the preceding orders and recover the step with its operation
-  -- and the same two coefficients of [WL] `eq:history-factor`.
-  have _ := @HistoryRun.familiesAgree
   -- Start at order zero, then recover each step from the preceding orders with its
   -- operation and the same two coefficients of [WL] `eq:history-factor`.
   have _ := @StepFrame.Run.isWLPrefix_zero
