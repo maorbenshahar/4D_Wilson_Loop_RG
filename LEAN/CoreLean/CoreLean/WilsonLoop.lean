@@ -1016,6 +1016,7 @@ public import CoreLean.WilsonLoop.Core.DataDeviation
 public import CoreLean.WilsonLoop.Core.DataGauge
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.DataMean
+public import CoreLean.WilsonLoop.Core.DataOperatorKernels
 public import CoreLean.WilsonLoop.Core.DataRows
 public import CoreLean.WilsonLoop.Core.DeepMembership
 public import CoreLean.WilsonLoop.Core.DeepMembershipFamilies
@@ -4332,6 +4333,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormSesq
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealFormTopology
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RestrictScalars
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Trace
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Determinant.PiMap
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DrazinInverse
