@@ -89,6 +89,7 @@ public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.AveragePlaquetteEnergy
 public import CoreLean.WilsonLoop.Core.AveragePlaquettes
 public import CoreLean.WilsonLoop.Core.AverageRowContinuity
+public import CoreLean.WilsonLoop.Core.AverageSquare
 public import CoreLean.WilsonLoop.Core.AverageStencil
 public import CoreLean.WilsonLoop.Core.AverageTranslation
 public import CoreLean.WilsonLoop.Core.AveragedData
@@ -208,6 +209,7 @@ public import CoreLean.WilsonLoop.Core.BlockAverageContinuousAt
 public import CoreLean.WilsonLoop.Core.BlockAverageLocality
 public import CoreLean.WilsonLoop.Core.BlockAverageNearOne
 public import CoreLean.WilsonLoop.Core.BlockBondFields
+public import CoreLean.WilsonLoop.Core.BlockBoxes
 public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockCirculation
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
@@ -878,6 +880,8 @@ public import CoreLean.WilsonLoop.Core.CubeUnion
 public import CoreLean.WilsonLoop.Core.CubeUnionDetour
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.CubesGrid
+public import CoreLean.WilsonLoop.Core.CurlAverage
+public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
 public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
@@ -1023,6 +1027,7 @@ public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
+public import CoreLean.WilsonLoop.Core.DivergenceRelations
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.DomainChange
 public import CoreLean.WilsonLoop.Core.DomainChangeClasses
@@ -1075,6 +1080,7 @@ public import CoreLean.WilsonLoop.Core.ExplicitStep
 public import CoreLean.WilsonLoop.Core.ExponentIntegral
 public import CoreLean.WilsonLoop.Core.ExponentParts
 public import CoreLean.WilsonLoop.Core.ExponentSplitting
+public import CoreLean.WilsonLoop.Core.FaceAverage
 public import CoreLean.WilsonLoop.Core.FaceCorrection
 public import CoreLean.WilsonLoop.Core.FaceField
 public import CoreLean.WilsonLoop.Core.FaceLift
@@ -3356,6 +3362,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.TwoMoves
 public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.UncutFamily
 public import CoreLean.WilsonLoop.Core.UncutMembers
@@ -3953,6 +3960,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.WithLp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.InvSMul
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Continuity
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Multilinear.Interleave
@@ -4076,6 +4084,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.PiFinsetUnion
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.Sum
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finsupp.Graph
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
+public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.SumUpdate
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
