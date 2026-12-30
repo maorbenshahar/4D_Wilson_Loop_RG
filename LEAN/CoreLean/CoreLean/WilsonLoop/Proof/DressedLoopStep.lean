@@ -577,6 +577,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_faceN_mem_lieC
   have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
   have _ := @MultiscaleAverages.norm_faceInv_le
+  have _ := @MultiscaleAverages.faceInv_mem_lieC
+  have _ := @MultiscaleAverages.faceLift_mem_lieC
   have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
   have _ := @MultiscaleAverages.Qstep_faceLift_eq
   have _ := @MultiscaleAverages.Qstep_faceLift_top

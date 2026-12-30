@@ -21,6 +21,7 @@ defect of `Q₁ T` without inverting a lattice operator.
 * `straightStepT_apply` gives the inverse transports in the transpose.
 * `Qstep_crossMask_straightStepT` identifies the diagonal blocks `faceN`.
 * `exists_norm_faceN_sub_le` estimates them in the gauge of the cube.
+* `faceInv_mem_lieC` and `faceLift_mem_lieC` give preservation of the complexified Lie algebra.
 * `Qstep_faceLift_eq` and `Qstep_faceLift_top` are the local and torus right inverses.
 
 ## Implementation notes
@@ -149,6 +150,18 @@ theorem straightStepT_apply (hj : j < k) (Z : Form1 N Coarse) (s : Site Fine) :
   · intro ν _ hν
     refine sum_eq_zero fun w _ ↦ ?_
     simp [Q0L, sum_apply, single1, hν, Ad, ntr]
+
+/-- The straight transpose preserves forms with values in the complexified Lie algebra
+(Supplement, `lem:form-lift`(ii)). -/
+theorem straightStepT_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
+    (hV : IsGField G V) {Z : Form1 N Coarse} (hZ : ∀ ν z, Z ν z ∈ G.lieC)
+    (ν : Fin 4) (z : Site Fine) : straightStepT V Z ν z ∈ G.lieC := by
+  rw [straightStepT_apply V ν hj, ← GaugeGroup.mem_lieCSubmodule hG]
+  refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun t _ ↦ ?_)
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
+  rw [hx, lineBack_ofs]
+  exact Submodule.smul_mem _ _ (Submodule.sum_mem _ fun Γ _ ↦
+    Ad_mem_lieC_of_mem G (G.carrier.inv_mem (hV.hol_mem _)) (hZ _ _))
 
 /-! ### Positive crossings -/
 
@@ -486,16 +499,9 @@ theorem faceN_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
     {W : Mat} (hW : W ∈ G.lieC) : faceN V μ y hj W ∈ G.lieC := by
   change Qlin V (up h m k j y) μ h (Form1.cutOff (CrossesBlock hj)
     (straightStepT V (fun _ _ ↦ W))) ∈ G.lieC
-  have hS (X : Mat) : X ∈ G.lieC ↔ X ∈ G.lieCSubmodule hG :=
-    (GaugeGroup.mem_lieCSubmodule hG).symm
-  refine LocalLevels.Qlin_mem_at hG hr (Form1.cutOff_apply_mem
-    ((hS _).2 (Submodule.zero_mem _)) fun ν z _ ↦ ?_)
-  rw [straightStepT_apply V ν hj, hS]
-  refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun t _ ↦ ?_)
-  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
-  rw [hx, lineBack_ofs]
-  exact Submodule.smul_mem _ _ (Submodule.sum_mem _ fun Γ _ ↦
-    (hS _).1 (Ad_mem_lieC_of_mem G (G.carrier.inv_mem (hV.hol_mem _)) hW))
+  exact LocalLevels.Qlin_mem_at hG hr (Form1.cutOff_apply_mem (S := G.lieC)
+    (G.lieCSubmodule hG).zero_mem fun ν z _ ↦
+      straightStepT_mem_lieC V hj hG hV (fun _ _ ↦ hW) ν z)
 
 /-- Local small plaquettes suffice for preservation of `𝔤ᶜ` by `N_c`
 (Supplement, `lem:form-lift`(i), Core, `prop:relative-average`). -/
@@ -546,6 +552,24 @@ theorem faceN_faceInv {hj : j < k} (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 
   exact apply_ringInverse_apply
     (isUnit_of_norm_apply_sub_le (by norm_num) (norm_faceN_apply_sub_le V μ y hN)) W
 
+/-- The inverse block preserves each complex subspace preserved by the block
+(Supplement, `lem:form-lift`(i)). -/
+theorem faceInv_mem {hj : j < k} (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 / 8)
+    (S : Submodule ℂ Mat) (hS : ∀ W ∈ S, faceN V μ y hj W ∈ S) {W : Mat} (hW : W ∈ S) :
+    faceInv V μ y hj W ∈ S := by
+  have hu := isUnit_of_norm_apply_sub_le (by norm_num) (norm_faceN_apply_sub_le V μ y hN)
+  rw [faceInv, smul_apply]
+  exact S.smul_mem _ (mapsTo_ringInverse (S := S) hu
+    (fun X hX ↦ S.smul_mem _ (hS X hX)) hW)
+
+/-- The inverse block acts on the complexified Lie algebra (Supplement, `lem:form-lift`(i)). -/
+theorem faceInv_mem_lieC {hj : j < k} {G : GaugeGroup N} (hG : G.LieInput)
+    (hV : IsGField G V) (hr : LocalLevels.RayAt G V (up h m k j y) μ h)
+    (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 / 8) {W : Mat} (hW : W ∈ G.lieC) :
+    faceInv V μ y hj W ∈ G.lieC := by
+  exact faceInv_mem V μ y hN (G.lieCSubmodule hG)
+    (fun _ h ↦ faceN_mem_lieC V μ y hj hG hV hr h) hW
+
 /-- The corrected straight transpose `𝒯 - 1_F 𝒯 N⁻¹ χ_A (Q₁ 𝒯 - 1)`
 (Supplement, `lem:form-lift`(ii)). -/
 def faceLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ[ℂ] Form1 N Fine :=
@@ -553,6 +577,30 @@ def faceLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ[ℂ
     (LinearMap.pi fun ν ↦ LinearMap.pi fun z ↦
       (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap) ∘ₗ
     (Form1.restrictOn D).toLinearMap ∘ₗ (Qstep h m k j V ∘ₗ straightStepT V - LinearMap.id)
+
+/-- The corrected lift preserves values in the complexified Lie algebra
+(Supplement, `lem:form-lift`(ii)). Only retained bonds need the ray and norm bounds. -/
+theorem faceLift_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
+    (hV : IsGField G V) (D : Site Coarse → Prop)
+    (hr : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → LocalLevels.RayAt G V (up h m k j z) ν h)
+    (hN : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → ‖Lc • faceN V ν z hj - 1‖ ≤ 1 / 8)
+    {X : Form1 N Coarse} (hX : ∀ ν z, X ν z ∈ G.lieC) (ν : Fin 4) (z : Site Fine) :
+    faceLift V hj D X ν z ∈ G.lieC := by
+  have hT := straightStepT_mem_lieC V hj hG hV hX
+  have hY (κ : Fin 4) (w : Site Coarse) :
+      faceInv V κ w hj (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ w) ∈
+        G.lieC := by
+    by_cases hw : (κ, w) ∈ Form1.bondsIn D
+    · rw [Form1.restrictOn_apply_of_mem _ hw, Pi.sub_apply, Pi.sub_apply, Qstep_apply]
+      exact faceInv_mem_lieC V κ w hG hV (hr κ w hw) (hN κ w hw)
+        ((G.lieCSubmodule hG).sub_mem (LocalLevels.Qlin_mem_at hG (hr κ w hw) hT) (hX κ w))
+    · rw [Form1.restrictOn_apply_of_notMem _ hw, map_zero]
+      exact (G.lieCSubmodule hG).zero_mem
+  simp only [faceLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply, crossMask_apply,
+    LinearMap.id_apply, coe_coe]
+  refine (G.lieCSubmodule hG).sub_mem (hT ν z) ?_
+  exact Form1.cutOff_apply_mem (S := G.lieC) (G.lieCSubmodule hG).zero_mem
+    (fun ρ w _ ↦ straightStepT_mem_lieC V hj hG hV hY ρ w) ν z
 
 /-- The diagonal operator commutes with the Dirichlet restriction
 (Supplement, `lem:form-lift`(i)). -/
