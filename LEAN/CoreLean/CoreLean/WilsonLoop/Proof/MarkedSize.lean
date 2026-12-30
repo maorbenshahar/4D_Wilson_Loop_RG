@@ -28,6 +28,34 @@ The radius hypotheses enter through `HasTensorBound.norm_groupTensor_le`,
 Their application to the word and its moved pairs belongs to the inductive step.
 We allow arbitrary real upper bounds `B` for the member norms, including the step suprema.
 
+## Plan for the term ℓ₀ in the inductive step
+
+Work with each `D : Z.InductiveStepData …` for which `D.newTerm.label.NoLargeFields`. Several
+indices may have this label. Identify the old term index `i` entering the step and take each
+family and each component set of `lem:word-expansion` for `D.oldForm i`. The data currently give
+the old forms and the new term. The word, its fluctuation data and the evaluation space
+before construction of the new form have yet to be defined from them. Both statements
+below need the same marked activity.
+
+* **[WL] `prop:marked-polymers`** (planned `InductiveStepData.innerExpectation_prod_groupTensor`).
+  Form the marked word from its groups, with `D_G` given by `MarkedWord.support`. Use
+  `stepGeometry` with those marks, the even bond cutoffs, the potentials of the inner exponent
+  and the tensors `Y_G` of this word. Identify the old inner integrals with and without the
+  tensors up to the same nonzero scalar. With `eq:marked-data-conditions` prove the Core
+  identity setting at the background and apply `MarkedScales.markedExpansion` to get `I(1) ≠ 0`
+  and `eq:marked-expansion` for the normalized expectation. Include absolute convergence,
+  `‖Ψ(M)‖ ≤ c #(M)` and the dependence of `Ĥ(M)` on its contained groups and of `Ψ_≥(T)` on `T`.
+* **[WL] `prop:marked-size`** (planned `InductiveStepData.norm_markedActivity_le`). For each
+  internally marked polymer `M`, construct the operators at the background and at every pair
+  of the new step space whose quadruple on `M` is of case (b). In addition to the four data
+  conditions and `eq:expansion-condition`, use `b_n ≤ ½ min(ε_H, r_α)` and
+  `4 Λ̄ M c'_π 𝔯_{n+1} ≤ L`. Only the expansion and count conditions are currently in
+  `ChainRunSetting.StepConditions`. Restrict the field by locality before applying
+  `lem:tensor-parity` on the whole field. Derive `TensorEstimates` with the ratios above, then
+  `eq:marked-size` with the product of `(D.oldForm i).toDressedLoopForm.stepNorm W` in `ℝ≥0∞`
+  over the touched members. Derive the threshold comparisons of `eq:tube-threshold-ratio`
+  to conclude both bounds by `c_a ρ_n`.
+
 ## References
 
 [WL] `eq:marked-size-constants`, `eq:marked-size`, `eq:marked-size-ca`.
