@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
+public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -236,6 +237,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
+  -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
+  -- Keep the estimate with θ for each generation, then use space inclusion for the current
+  -- supremum and sum the generations to bound the old sum and the cross term.
+  have _ := @DressedLoopForm.crossProduction_le.{0}
+  have _ := @DressedLoopForm.wrapProduction_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
+  have _ := @DressedLoopForm.HasSpeciesProduction.of_madeWeight.{0}
+  have _ := @oldSum_runBounds_le
+  have _ := @tsum_crossGroups_runBounds_le
   -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
   -- about the real configurations of the step, on which the estimates of Schwarz of
   -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts
