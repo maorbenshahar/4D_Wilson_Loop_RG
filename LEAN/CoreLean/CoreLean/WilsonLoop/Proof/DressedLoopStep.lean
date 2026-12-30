@@ -49,7 +49,6 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
-public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CollarActivity
@@ -745,9 +744,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
-  -- Common normalisation of the terms carrying the loops in `prop:large-field-weight`
-  -- ([WL] `eq:constant-difference`).
-  have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
