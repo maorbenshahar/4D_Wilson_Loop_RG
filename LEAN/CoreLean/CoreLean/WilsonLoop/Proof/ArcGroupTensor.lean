@@ -114,10 +114,7 @@ theorem groupTensor_eq_transportProduct (hf : ∀ j : P.1, j.1.1.isLeft) (B : Fo
   unfold transportProduct groupProduct
   rw [ContinuousMultilinearMap.compContinuousMultilinearMap_apply]
   refine congrArg _ (funext fun j ↦ ?_)
-  specialize hf j
-  obtain ⟨⟨x | W, hx⟩, hj⟩ := j
-  · exact h.factorTensor_inl _ _ hx
-  · contradiction
+  exact h.factorTensor_of_isLeft _ _ (hf j)
 
 /-- **Restriction to the component** in [WL] `lem:tensor-size`, `lem:tensor-parity`.
 At a full field in the domain, locality identifies the tensor with its value on the
@@ -141,15 +138,8 @@ theorem groupTensor_eq_localisationGroupTensor (hf : ∀ j : P.1, j.1.1.isLeft)
 ([WL] `lem:tensor-size`). -/
 theorem card_groupPlace (hf : ∀ j : P.1, j.1.1.isLeft) :
     Fintype.card (GroupPlace P) = #P.1 := by
-  unfold GroupPlace
-  rw [Fintype.card_sigma]
-  refine Eq.trans (b := ∑ _j : P.1, 1) ?_ (by simp)
-  refine sum_congr rfl fun j _ ↦ ?_
-  specialize hf j
-  obtain ⟨⟨x | W, hx⟩, hj⟩ := j
-  · rw [Fintype.card_coe, familyFactorPlaces_inl_of_notMem (inl_mem_familyFactors.1 hx),
-      card_singleton]
-  · contradiction
+  simp only [GroupPlace, Fintype.card_sigma, card_familyFactorPlaces_of_isLeft (hf _)]
+  simp
 
 /-- **Length in step units** in [WL] `lem:tensor-size` and `lem:tensor-members`.
 Count any set of free factors of a touched block. For the memberless case take all of
@@ -181,6 +171,10 @@ theorem groupArcLength_le [Nonempty κ] {s M l u : ℕ} [NeZero l] {e : s * l = 
   rw [← Sum.inl_getLeft _ (hf _ j.2)] at hb
   exact hb
 
+/-- The weight `S_Y` from [WL] `lem:tensor-parity`, before the Schwarz gain. -/
+def groupTensorWeight (η : ℂ) (c A k : ℝ) : ℝ :=
+  Real.exp (c * A * (‖η‖ * Fintype.card (GroupPlace P))) * Real.exp (-(k - 2) * #(groupCubes P))
+
 variable {T : Finset (Fin 4 × Site m)} {k ε c A : ℝ}
   (hf : ∀ j : P.1, j.1.1.isLeft) (hσ : (groupCubes P).Nonempty)
   (hk : 1 ≤ k) (hR : H.IsTensorRadius k ε) (hc : 0 ≤ c)
@@ -191,18 +185,26 @@ variable {T : Finset (Fin 4 × Site m)} {k ε c A : ℝ}
 
 include hf hσ hk hR hc hπ ha hA hcost
 
+/-- **The block bound before Schwarz** ([WL] `lem:tensor-size`, `lem:tensor-parity`).
+For a free block the estimates are independent of all insertions. -/
+theorem hasTensorBound_groupTensor (T : Finset (Fin 4 × Site m))
+    (Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    HasTensorBound (fun x ↦ h.groupTensor g bc dep τ
+      (H.moveTransportOver hG η U a (lieCForm hG T x) π) Y S P) ε
+      (groupTensorWeight P η c A k) := by
+  simp only [h.groupTensor_eq_transportProduct P H hG η U a π τ hf]
+  exact H.hasTensorBound hG T hσ hk hR U (fun j : GroupPlace P ↦ π j.2.1.1)
+    (groupBond P) (groupProduct P d) η a (norm_groupProduct_le P d) hc hπ ha hA hcost
+
 /-- **[WL] `eq:tensor-size`** on the closed ball of restricted fields, with
 `‖η‖ * card (GroupPlace P)` the arc length in step units. For a full field in the open
 domain use `groupTensor_eq_localisationGroupTensor` to pass to the restriction. -/
 theorem norm_groupTensor_le {x : T → G.lieCSubmodule hG} (hx : ‖x‖ ≤ ε)
     (Y : (g.Idx → ℂ) → ∀ W : 𝔅, ⨂[ℂ] I : ints W, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
     ‖h.groupTensor g bc dep τ (H.moveTransportOver hG η U a (lieCForm hG T x) π) Y S P‖ ≤
-      Real.exp (c * A * (‖η‖ * Fintype.card (GroupPlace P))) *
-        Real.exp (-(k - 2) * #(groupCubes P)) * (‖x‖ / ε) := by
-  rw [h.groupTensor_eq_transportProduct P H hG η U a π τ hf]
-  have bound := H.hasTensorBound hG T hσ hk hR U (fun j : GroupPlace P ↦ π j.2.1.1)
-    (groupBond P) (groupProduct P d) η a (norm_groupProduct_le P d) hc hπ ha hA hcost
-  exact bound.norm_groupTensor_le hx
+      groupTensorWeight P η c A k * (‖x‖ / ε) := by
+  exact (h.hasTensorBound_groupTensor P H hG η U a π τ hf hσ hk hR hc hπ ha hA hcost
+    T Y).norm_groupTensor_le hx
 
 /-- **[WL] `eq:tensor-parity`** for the block evaluated at the two restrictions of
 `unitBprime`. The insertions may vary freely, as the block touches no member. -/
@@ -218,18 +220,14 @@ theorem norm_groupTensor_parity {α : Type*} [Neg α] {L l : ℕ} [NeZero l] [Ne
     ‖evenPart (fun z ↦ h.groupTensor g bc dep τ
       (H.moveTransportOver hG η U a (lieCForm hG T (B z)) π) (Y z) S P) x‖ ≤
         tensorEvenConst L (unitConst r L) c₀ ry ε * ϑ ^ 2 *
-          (Real.exp (c * A * (‖η‖ * Fintype.card (GroupPlace P))) *
-            Real.exp (-(k - 2) * #(groupCubes P))) ∧
+          groupTensorWeight P η c A k ∧
     ‖oddPart (fun z ↦ h.groupTensor g bc dep τ
       (H.moveTransportOver hG η U a (lieCForm hG T (B z)) π) (Y z) S P) x‖ ≤
         (2 * c₀ * ry / ε * ϑ + tensorEvenConst L (unitConst r L) c₀ ry ε * ϑ ^ 2) *
-          (Real.exp (c * A * (‖η‖ * Fintype.card (GroupPlace P))) *
-            Real.exp (-(k - 2) * #(groupCubes P))) := by
-  simp only [h.groupTensor_eq_transportProduct P H hG η U a π τ hf]
-  exact hV.norm_groupTensor_parity hr hL hl
-    (H.hasTensorBound hG T hσ hk hR U (fun j : GroupPlace P ↦ π j.2.1.1)
-      (groupBond P) (groupProduct P d) η a (norm_groupProduct_le P d) hc hπ ha hA hcost)
-    hc₀ hb hZ hs q hx hn
+          groupTensorWeight P η c A k := by
+  have bound := h.hasTensorBound_groupTensor P H hG η U a π τ hf hσ hk hR hc hπ ha hA hcost T (Y x)
+  simpa only [Function.comp_def, h.groupTensor_eq_transportProduct P H hG η U a π τ hf] using
+    hV.norm_groupTensor_parity hr hL hl bound hc₀ hb hZ hs q hx hn
 
 end IsArcFamily
 
