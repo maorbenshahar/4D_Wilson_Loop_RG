@@ -9,6 +9,11 @@ public import CoreLean.WilsonLoop.Core.CreditStep
 /-!
 # History majorants on a selected run — [WL] `prop:large-field-weight`
 
+## Main definitions
+
+* `historyCountThreshold` is the lower bound on the logarithm that pays for volume and counting.
+* `ParameterConstants.wlCreditData` gives the credits of [WL] on a selected run.
+
 ## Main statements
 
 * `CubeSystem.PaysHistoryCount.of_logInv_ge` pays for the continued volume and for counting
@@ -99,41 +104,29 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : C
   {Φ : StepFrame C G} {n : ℕ} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers}
   {K : StepConsts G} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn)
   {heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k} {E₁ β' : ℝ} {𝔠 : CreditData}
-  {D : ThresholdData} {A CV Bh ι μ : ℝ} {s : ℝ≥0}
-
-/-- Combine [WL] `eq:term-majorant` and `eq:history-payment` using just the payment on
-the last density and nonnegativity of the clock credit at its order. -/
-theorem hasHistoryMajorants_of_payment (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
-    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) (hω : 0 ≤ 𝔠.stepCredit Φ.s n)
-    (hBh : 0 ≤ Bh)
-    (hpaid : ∀ U : Finset (Site C.size),
-      ∑' i : {i : 𝓡.last.density.Index // (𝓡.last.density.term i).label.Z n = U},
-        ∏ X ∈ (𝓡.last.density.term i.1).label.largeComponents,
-          𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i.1 X ≤ 1) :
-    𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
-      𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
-  .of_largeComponents (hm.mass_mul_le 𝓡 hι hμ hω hBh) hpaid
+  {A CV ι μ : ℝ} {s : ℝ≥0}
 
 /-- **The fixed witness** of [WL] `prop:large-field-weight` from the summed system of
-Core `prop:summed-factors`. The credits and the term estimate refer to the same factors. -/
-theorem hasHistoryMajorants_of_isSummedSystem (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
+Core `prop:summed-factors`. The history coefficient is nonnegative since the label can
+record less volume than descent through the operations. -/
+theorem hasHistoryMajorants_of_isSummedSystem {Bh : ℝ≥0}
+    (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
     (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁ E₁ β' 𝔠)
-    (hs : Φ.s.IsAdmissible D C) (he : 𝔠.e = 4 * D.r + 1)
-    (hγ : historyCountThreshold C.L C.M (CV + Bh) ≤ logInv D.γ)
-    (hCV : 0 ≤ CV) (hBh : 0 ≤ Bh) (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) :
+    (hcount : C.PaysHistoryCount Φ.s 𝔠.e (CV + Bh) n)
+    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) :
     𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
       𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
-  hm.hasHistoryMajorants_of_payment 𝓡 hι hμ (hΦ.toIsCreditSystem.stepCredit_nonneg hn) hBh
-    (𝓡.tsum_prod_weightedFactor_le_one hΦ (.of_logInv_ge hn hs he (add_nonneg hCV hBh) hγ))
+  hm.hasHistoryMajorants_of_payment 𝓡 hι hμ (hΦ.toIsCreditSystem.stepCredit_nonneg hn) Bh.coe_nonneg
+    (𝓡.tsum_prod_weightedFactor_le_one hΦ hcount)
 
 /-- **The sum over the terms** of [WL] `prop:large-field-weight` for a nonempty region.
 The sum is over indices of the last density after the operation. Its weights use descent
 through all retained components and need not be constant on the fibres of the label. -/
-theorem tsum_mass_mul_exp_historyVolume_le (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
+theorem tsum_mass_mul_exp_historyVolume_le {Bh : ℝ}
+    (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
     (hΦ : Φ.IsSummedSystem op hL s₀ K heM₁ E₁ β' 𝔠)
-    (hs : Φ.s.IsAdmissible D C) (he : 𝔠.e = 4 * D.r + 1)
-    (hγ : historyCountThreshold C.L C.M (CV + Bh) ≤ logInv D.γ)
-    (hCV : 0 ≤ CV) (hBh : 0 ≤ Bh) (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n)
+    (hcount : C.PaysHistoryCount Φ.s 𝔠.e (CV + Bh) n)
+    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n)
     (U : Finset (C.r n hn).Idx) (hU : U.Nonempty) :
     ∑' i : {i : 𝓡.last.density.Index //
         (𝓡.last.density.term i).label.Z n = (C.r n hn).unionSites U},
@@ -142,8 +135,7 @@ theorem tsum_mass_mul_exp_historyVolume_le (hm : 𝓡.HasTermMajorants heM₁ E�
           ENNReal.ofReal (Real.exp (Bh * 𝓡.historyVolume i.1 X)) ≤
       s * ENNReal.ofReal (Real.exp A) *
         ∏ Y ∈ touchComponents U, ENNReal.ofReal (Real.exp (-C.componentCredit hn ι μ Y)) := by
-  have hpaid := 𝓡.tsum_prod_weightedFactor_le_one hΦ
-    (.of_logInv_ge hn hs he (add_nonneg hCV hBh) hγ) ((C.r n hn).unionSites U)
+  have hpaid := 𝓡.tsum_prod_weightedFactor_le_one hΦ hcount ((C.r n hn).unionSites U)
   refine (tsum_le_tsum fun i ↦ ?_).trans
     (ENNReal.tsum_mul_left.trans_le ((mul_le_mul' le_rfl hpaid).trans_eq (mul_one _)))
   have hi : (𝓡.last.density.term i.1).label.Z n ≠ ∅ := by
@@ -160,42 +152,54 @@ end StepFrame.Run.HasTermMajorants
 
 /-! ### The reference couplings and credits of a tube -/
 
-/-- The box credit of Core `prop:summed-factors` covers the cost per box used in the sum
-over the terms of [WL] `prop:large-field-weight`. -/
+/-- Core `prop:summed-factors` pays the full box credit of [WL] `prop:large-field-weight`,
+including the factor `CS`. Only the extra rare-step factor is discarded. -/
 theorem CreditData.mul_rpow_le_boxCredit {C : CubeSystem} {𝔠 : CreditData} {s : StepNumbers}
-    {j : ℕ} (hCS : 1 ≤ 𝔠.CS) (hℓ : 0 ≤ logInv (s.ĝ j)) :
-    2 * 52 ^ 4 * logInv (s.ĝ j) ^ 𝔠.e ≤ 𝔠.boxCredit C s j := by
-  have hρ := CreditData.one_le_rareFactor (C := C) j
-  have hp := Real.rpow_nonneg hℓ 𝔠.e
-  rw [boxCredit, cubeCost, mul_assoc]
-  exact mul_le_mul (le_mul_of_one_le_right zero_le_two hρ)
-    (mul_le_mul_of_nonneg_right (le_mul_of_one_le_right (by norm_num) hCS) hp)
-    (by positivity) (by positivity)
+    {j : ℕ} (hCS : 0 ≤ 𝔠.CS) (hℓ : 0 ≤ logInv (s.ĝ j)) :
+    2 * 52 ^ 4 * 𝔠.CS * logInv (s.ĝ j) ^ 𝔠.e ≤ 𝔠.boxCredit C s j := by
+  rw [boxCredit, cubeCost, mul_assoc (2 : ℝ) (52 ^ 4) 𝔠.CS, mul_assoc (2 : ℝ) (52 ^ 4 * 𝔠.CS)]
+  exact mul_le_mul_of_nonneg_right
+    (le_mul_of_one_le_right zero_le_two (one_le_rareFactor j))
+    (mul_nonneg (mul_nonneg (by positivity) hCS) (Real.rpow_nonneg hℓ _))
+
+/-- The credits in [WL] `prop:large-field-weight`, with the exponents of Core
+`prop:large-field-factors`. -/
+@[simps] def ParameterConstants.wlCreditData {L : ℕ} (PC : ParameterConstants L)
+    (cstar CS : ℝ) : CreditData :=
+  ⟨cstar, 2 * PC.p₁ - 14 * PC.r, CS, 4 * PC.r + 1⟩
+
+/-- The real power in Core's cube cost is the natural power of the logarithm in
+[WL] `prop:large-field-weight`. -/
+theorem ParameterConstants.rpow_wlCreditData_e {L : ℕ} (PC : ParameterConstants L)
+    (cstar CS y : ℝ) : y ^ (PC.wlCreditData cstar CS).e = y ^ (4 * PC.r + 1) := by
+  rw [← Real.rpow_natCast y]
+  simp
 
 namespace ParameterConstants.TubeSetting.HistoryRun.IsWL
 
 /-- **Both history estimates for a selected run** ([WL] `prop:large-field-weight`,
 `eq:term-majorant`, `eq:history-payment`). The cutoff is chosen before the tube, the history
 and the run. The witness on components of the region is fixed, and the sum retains the full
-volume on the original indices. The normalisation can in particular be `t₀.expNegConst`
-for the selected term of small fields. -/
+volume on the original indices. Both use the full factor `CS` in the box credit. The
+normalisation can in particular be `t₀.expNegConst` for the selected term of small fields. -/
 theorem hasHistoryMajorants_of_isSummedSystem (L m : ℕ) {CV Bh : ℝ}
-    (hCV : 0 ≤ CV) (hBh : 2 ≤ Bh) :
+    (hCV : 0 ≤ CV) (hBh : 0 ≤ Bh) :
     ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ (PC : ParameterConstants L), PC.m = m → PC.γ ≤ γ₀ →
       ∀ {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
         (S : PC.TubeSetting) (x : ℕ → ℝ) (R : S.HistoryRun G)
         (K : DensityConstructionConstants) (Oop : ROperationConstants),
         R.IsWL x K Oop → S.tube.IsHistory S.K S.k x →
         ∀ (heM₁ : R.Φ.c.minimiser.eM₁ ≤ S.cubeSystem.mT + S.cubeSystem.k)
-          (E₁ β' cstar CS Cf : ℝ) (s : ℝ≥0), 1 ≤ CS →
+          (E₁ β' cstar CS Cf : ℝ) (s : ℝ≥0) {y : ℝ},
+          Real.log (S.ref S.k ^ (-2 : ℤ)) = y →
           R.Φ.IsSummedSystem R.op R.hL R.s₀ R.K heM₁ E₁ β'
-            ⟨cstar, 2 * PC.p₁ - 14 * PC.r, CS, 4 * PC.r + 1⟩ →
+            (PC.wlCreditData cstar CS) →
           R.run.HasTermMajorants heM₁ E₁ β' (Cf * (S.cubeSystem.cellNum S.k : ℝ) ^ 4) CV s →
           (R.run.last.density.toDensityExpansion.HasHistoryMajorants le_rfl Bh
             (Cf * (S.cubeSystem.cellNum S.k : ℝ) ^ 4)
-            (cstar / 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (2 * PC.p₁ - 14 * PC.r))
-            (2 * 52 ^ 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (4 * PC.r + 1)) s fun i Y ↦
-              R.run.weightedFactor heM₁ E₁ β' ⟨cstar, 2 * PC.p₁ - 14 * PC.r, CS, 4 * PC.r + 1⟩
+            (cstar / 4 * y ^ (2 * PC.p₁ - 14 * PC.r))
+            (2 * 52 ^ 4 * CS * y ^ (4 * PC.r + 1)) s fun i Y ↦
+              R.run.weightedFactor heM₁ E₁ β' (PC.wlCreditData cstar CS)
                 (CV + Bh) i (refine (S.cubeSystem.pi S.k le_rfl) (S.cubeSystem.r S.k le_rfl) Y)) ∧
           ∀ U : Finset (S.cubeSystem.r S.k le_rfl).Idx, U.Nonempty →
             ∑' i : {i : R.run.last.density.Index // (R.run.last.density.term i).label.Z S.k =
@@ -206,32 +210,31 @@ theorem hasHistoryMajorants_of_isSummedSystem (L m : ℕ) {CV Bh : ℝ}
               s * ENNReal.ofReal (Real.exp (Cf * (S.cubeSystem.cellNum S.k : ℝ) ^ 4)) *
                 ∏ Y ∈ touchComponents U, ENNReal.ofReal (Real.exp
                   (-S.cubeSystem.componentCredit (j := S.k) le_rfl
-                    (cstar / 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (2 * PC.p₁ - 14 * PC.r))
-                    (2 * 52 ^ 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (4 * PC.r + 1)) Y)) := by
+                    (cstar / 4 * y ^ (2 * PC.p₁ - 14 * PC.r))
+                    (2 * 52 ^ 4 * CS * y ^ (4 * PC.r + 1)) Y)) := by
   obtain ⟨γ₀, h₀, _, hcut⟩ := exists_gamma_historyCountThreshold L (L ^ m) (CV + Bh)
   refine ⟨γ₀, h₀, ?_⟩
-  intro PC hm hγ N _ G _ S x R K Oop h hx heM₁ E₁ β' cstar CS Cf s hCS hΦ ht
+  intro PC hm hγ N _ G _ S x R K Oop h hx heM₁ E₁ β' cstar CS Cf s y hy hΦ ht
   have hpos := PC.isSmallCoupling.γ_pos
   have hs := h.isAdmissible hx hpos fun j _ ↦ S.tube.ref_le_gamma (S.K - j)
   have hsmall : historyCountThreshold S.cubeSystem.L S.cubeSystem.M (CV + Bh) ≤
       logInv PC.γ := by
     rw [CubeSystem.M, S.cubeSystem_L, S.cubeSystem_eM, hm]
     exact hcut _ hpos hγ
-  let 𝔠 : CreditData := ⟨cstar, 2 * PC.p₁ - 14 * PC.r, CS, 4 * PC.r + 1⟩
-  have hlog : logInv (R.Φ.s.ĝ S.k) = Real.log (S.ref S.k ^ (-2 : ℤ)) := by
-    rw [h.isFor.s_eq, ParameterSystem.stepNumbers_ĝ, logInv_eq_log_zpow]
-  have hι : cstar / 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (2 * PC.p₁ - 14 * PC.r) =
-      𝔠.reserve R.Φ.s S.k := by
-    rw [CreditData.reserve, CreditData.gain, hlog, div_mul_eq_mul_div]
-  have hμ : 2 * 52 ^ 4 * Real.log (S.ref S.k ^ (-2 : ℤ)) ^ (4 * PC.r + 1) ≤
-      𝔠.boxCredit S.cubeSystem R.Φ.s S.k := by
-    refine le_of_eq_of_le ?_ (CreditData.mul_rpow_le_boxCredit hCS (hΦ.logInv_nonneg S.k le_rfl))
-    rw [hlog, ← Real.rpow_natCast (Real.log _)]
-    push_cast
-    rfl
-  have hBh₀ := zero_le_two.trans hBh
-  exact ⟨ht.hasHistoryMajorants_of_isSummedSystem R.run hΦ hs rfl hsmall hCV hBh₀ hι.le hμ,
-    ht.tsum_mass_mul_exp_historyVolume_le R.run hΦ hs rfl hsmall hCV hBh₀ hι.le hμ⟩
+  have hcount : S.cubeSystem.PaysHistoryCount R.Φ.s (PC.wlCreditData cstar CS).e
+      (CV + Bh) S.k := .of_logInv_ge le_rfl hs rfl (add_nonneg hCV hBh) hsmall
+  have hlog : logInv (R.Φ.s.ĝ S.k) = y := by
+    rw [h.isFor.s_eq, ParameterSystem.stepNumbers_ĝ, logInv_eq_log_zpow, hy]
+  have hι : cstar / 4 * y ^ (2 * PC.p₁ - 14 * PC.r) =
+      (PC.wlCreditData cstar CS).reserve R.Φ.s S.k := by
+    simp [CreditData.reserve, CreditData.gain, hlog, div_mul_eq_mul_div]
+  have hμ : 2 * 52 ^ 4 * CS * y ^ (4 * PC.r + 1) ≤
+      (PC.wlCreditData cstar CS).boxCredit S.cubeSystem R.Φ.s S.k := by
+    refine le_of_eq_of_le ?_ (CreditData.mul_rpow_le_boxCredit hΦ.CS_nonneg
+      (hΦ.logInv_nonneg S.k le_rfl))
+    rw [hlog, ParameterConstants.rpow_wlCreditData_e, ParameterConstants.wlCreditData_CS]
+  exact ⟨ht.hasHistoryMajorants_of_isSummedSystem (Bh := ⟨Bh, hBh⟩) R.run hΦ hcount hι.le hμ,
+    ht.tsum_mass_mul_exp_historyVolume_le R.run hΦ hcount hι.le hμ⟩
 
 end ParameterConstants.TubeSetting.HistoryRun.IsWL
 

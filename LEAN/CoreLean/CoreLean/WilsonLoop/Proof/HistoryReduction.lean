@@ -34,7 +34,13 @@ of cubes of `𝗋_n` they correspond to each other.
   `π_n` and in cubes of `𝗋_n`.
 * `DensityExpansion.HasHistoryMajorants.of_largeComponents`: the majorants and the payment from
   those for the components in cubes of `π_n`, for an arbitrary density.
-* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants`: the reduction.
+* `StepFrame.Run.factor_mul_exp_historyVolume_le_weightedFactor` compares the component
+  factors with the full history by descent.
+* `StepFrame.Run.HasTermMajorants.mass_mul_exp_historyVolume_le` bounds the mass weighted
+  by that history before any grouping by label.
+* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants_of_payment` combines the term majorants
+  with payment at the last density.
+* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants` applies the reduction to paid factors.
 
 ## References
 
@@ -288,6 +294,19 @@ theorem HasTermMajorants.mass_mul_le (hm : 𝓡.HasTermMajorants heM₁ E₁ β'
   gcongr
   exact 𝓡.historyVolume_label_le_historyVolume i X.2
 
+/-- Combine [WL] `eq:term-majorant` and `eq:history-payment` using just the payment on
+the last density and nonnegativity of the clock credit at its order. -/
+theorem HasTermMajorants.hasHistoryMajorants_of_payment (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
+    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) (hω : 0 ≤ 𝔠.stepCredit Φ.s n)
+    (hBh : 0 ≤ Bh)
+    (hpaid : ∀ U : Finset (Site C.size),
+      ∑' i : {i : 𝓡.last.density.Index // (𝓡.last.density.term i).label.Z n = U},
+        ∏ X ∈ (𝓡.last.density.term i.1).label.largeComponents,
+          𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i.1 X ≤ 1) :
+    𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
+      𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
+  .of_largeComponents (hm.mass_mul_le 𝓡 hι hμ hω hBh) hpaid
+
 /-- **The majorants of the terms and the payment of their histories, with `V = V^ω`** ([WL], the
 proof of `prop:large-field-weight`): for a sequence of densities of the construction whose last
 density has the majorants `eq:term-majorant` and whose factors satisfy the inequalities of a step
@@ -302,7 +321,7 @@ theorem HasTermMajorants.hasHistoryMajorants (hm : 𝓡.HasTermMajorants heM₁ 
     (hγ : (C.L * C.L) ^ 4 + (1 + C.sPerR) ≤ logInv D.γ) :
     𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
       𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
-  .of_largeComponents (hm.mass_mul_le 𝓡 hι hμ hω hBh)
+  hm.hasHistoryMajorants_of_payment 𝓡 hι hμ hω hBh
     (h.tsum_prod_le_one 𝓡 he hs (add_nonneg hCV hBh) hγ₁ hγB hγ)
 
 end StepFrame.Run

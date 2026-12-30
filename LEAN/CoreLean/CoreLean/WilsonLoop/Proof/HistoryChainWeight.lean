@@ -161,6 +161,13 @@ theorem chainWeight_succ_mul_exp_historyVolume (e B : ℝ) {j : ℕ} (hj : j < n
 
 /-! ### The sum over terms with a given region -/
 
+/-- At order zero the run has no earlier components to count ([WL] `eq:history-quantities`).
+This form of `TermGenealogy.historyVolume_zero` matches the pair indexing the run. -/
+@[simp] theorem genealogy_historyVolume_zero (h : 0 ≤ n) (i : (𝓡.after 0 h).density.Index)
+    (X : Finset (C.pi 0 (h.trans hn)).Idx) :
+    𝓡.genealogy.historyVolume (n := 0) ⟨h, i⟩ X = 0 :=
+  𝓡.genealogy.historyVolume_zero _ _
+
 @[simp] theorem chainWeight_zero (e : ℝ) (h : 0 ≤ n) (i : (𝓡.after 0 h).density.Index)
     (X : ((𝓡.after 0 h).density.term i).label.largeComponents) :
     𝓡.chainWeight e 0 h i X = 1 := rfl
@@ -181,11 +188,7 @@ theorem isWeightSummable_chainWeight_mul_exp
     have : Subsingleton (𝓡.after 0 hj).density.Index :=
       ⟨fun i i' ↦ (𝓡.after 0 hj).injective_index (funext fun q ↦
         (𝓡.index_zero i q).trans (𝓡.index_zero i' q).symm)⟩
-    have hzero (i : (𝓡.after 0 hj).density.Index)
-        (X : ((𝓡.after 0 hj).density.term i).label.largeComponents) :
-        𝓡.genealogy.historyVolume (n := 0) ⟨hj, i⟩ X.1 = 0 :=
-      𝓡.genealogy.historyVolume_zero _ _
-    simp only [chainWeight_zero, hzero, Nat.cast_zero, mul_zero,
+    simp only [chainWeight_zero, genealogy_historyVolume_zero, Nat.cast_zero, mul_zero,
       Real.exp_zero, ENNReal.ofReal_one, mul_one, prod_const_one, ENNReal.tsum_const]
     exact_mod_cast (ENat.card_le_one_iff_subsingleton _).2 inferInstance
   | succ j ih =>
