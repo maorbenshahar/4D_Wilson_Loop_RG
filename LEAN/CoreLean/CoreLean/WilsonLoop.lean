@@ -652,6 +652,7 @@ public import CoreLean.WilsonLoop.Core.ChartAverage
 public import CoreLean.WilsonLoop.Core.ChartDerivative
 public import CoreLean.WilsonLoop.Core.ChartPart
 public import CoreLean.WilsonLoop.Core.ChartSource
+public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.ChartTangent
 public import CoreLean.WilsonLoop.Core.ChartTranslation
 public import CoreLean.WilsonLoop.Core.Circulation
