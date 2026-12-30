@@ -37,6 +37,8 @@ upstream's with the threshold `0`.
 
 * `hasNearCellComparison` proves the comparison, from "The linear gauge" to "The quadratic
   part".
+* `RegularFamily.IsRegular.interiorPart_gauge_eq_of_restrict` agrees the readings if the restriction
+  of the original pair has values in `G^c` and `𝔤^c`.
 * `exists_norm_nearCellSum_le_of_comparison` sums the errors and applies `lem:cell-energy`.
 * `exists_norm_nearCellSum_le_all_mc` states Core `lem:cell-smooth` for the families of
   `lem:cell-energy`, for every block size `M_c`.
@@ -68,6 +70,43 @@ open RetainedSmallField
 variable {N n : ℕ} [NeZero n]
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+
+/-- Agreement of the readings in Core `lem:cell-smooth`, "The near domains", if the restriction of
+the original pair to the domain has values in `G^c` and `𝔤^c`. This implies upstream's
+`RegularFamily.IsRegular.interiorPart_gauge_eq` (the whole pair in `G^c` and `𝔤^c`) and its earlier
+form (the restriction in the space of pairs). -/
+theorem RegularFamily.IsRegular.interiorPart_gauge_eq_of_restrict {C : CubeSystem} {j : ℕ}
+    {hj : j ≤ C.k} {E : RegularFamily N (C.pi j hj) (C.cells j hj)} {P : PairSpaceParams N C G}
+    {α₀ α₁ E₀ κ : ℝ}
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    {X : Finset (C.pi j hj).Idx} (hX : X ∈ Cubes.domains (C.pi j hj).num)
+    {Q : Finset (Site C.size)} (hQ : (C.pi j hj).unionSites X ⊆ Q)
+    {q : PairOn N Q} {u : Site C.size → G.carrier}
+    (hu : (q.gauge fun x ↦ u x).interiorPart.restrict hQ ∈
+      pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀)
+    (hq : (q.restrict hQ).MemComplexified G)
+    (z : (C.cells j hj).Idx) (hz : z ∈ (C.cells j hj).pointsIn ((C.pi j hj).unionSites X)) :
+    E X ((q.gauge fun x ↦ u x).interiorPart.restrict hQ) z = E X (q.restrict hQ) z := by
+  have hmem : ∀ r ∈ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀,
+      PairOn.MemComplexified G r := by
+    rintro r ⟨_, _, hr, _⟩ b
+    exact ⟨hr.U_mem_complexified P.setting.hG b, hr.J_mem b⟩
+  have hloc := hE.interiorLocalOn P.setting.hG
+    (fun _ _ ↦ pairSpace_interiorSaturated _ _ _ _ _ _) hX hz
+  have hqu : ((q.gauge fun x ↦ u x).restrict hQ).MemComplexified G := by
+    rw [PairOn.restrict_gauge]
+    exact hq.gauge P.setting.hG fun x ↦ G.carrier_le_complexified (u x).2
+  have hagree := (PairOn.eqOnInterior_interiorPart
+    (q.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ))).restrict hQ
+  have hqs := pairSpace_interiorSaturated _ _ _ _ _ _ _ hu _ hqu hagree.symm
+  have e : ((q.gauge fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)).restrict hQ).gauge
+      (fun x ↦ ((u x)⁻¹ : G.carrier)) = q.restrict hQ := by
+    rw [PairOn.restrict_gauge, PairOn.gauge_gauge,
+      show (fun x ↦ (((u x)⁻¹ : G.carrier) : (Matrix (Fin N) (Fin N) ℂ)ˣ)) *
+          (fun x ↦ (u x : (Matrix (Fin N) (Fin N) ℂ)ˣ)) = 1 from
+        funext fun x ↦ by simp, PairOn.gauge_one]
+  rw [← e, hE.gauge_invariant X hX z hz _ hqs _ fun x ↦ ((u x)⁻¹).2]
+  exact (hloc _ hu (hmem _ hu) _ hqu hagree.symm).symm
 
 /-- The comparison in Core `lem:cell-smooth`, from "The linear gauge" to "The quadratic
 part". The four real curvatures are used for polarising a complex curvature. The error
@@ -220,7 +259,9 @@ theorem exists_norm_nearCellSum_le_of_comparison (hsimple : G.IsSimple) {L : ℕ
       (show IsSmoothPairRep _ P.βd _ _ _ q u A F by rw [hP.βd_eq]; exact H)
     intro X hX hQ
     have hrq := PairOn.restrict_mem_pairSpace hq hQ hj
-    exact ⟨hrq, hE.interiorPart_gauge_eq hX hQ hrq⟩
+    refine ⟨hrq, fun hq' ↦ hE.interiorPart_gauge_eq_of_restrict hX hQ hrq ?_⟩
+    obtain ⟨_, _, hr, _⟩ := hq'
+    exact fun b ↦ ⟨hr.U_mem_complexified P.setting.hG b, hr.J_mem b⟩
   obtain ⟨x₀, hx, W, f, hw, ha, hf, hscale, R, hR, hsum⟩ :=
     hcmp C e e' c hc P hP hj E hE hcov hr hrT hβ m hm hmR t ht (le_min_iff.1 hmt).2 b q u A F H
   have hE₀ : 0 ≤ E₀ := by
