@@ -368,7 +368,7 @@ theorem isScaled_stepRemainderData (S : PC.TubeSetting) {Λ : ℝ}
       le_margin := by
         have : ((L ^ (j₀ - j) : ℕ) : ℝ) ≤ S.cubeSystem.cellNum j :=
           Nat.cast_le.2 (S.pow_sub_le_cellNum hj₀)
-        simp only [stepRemainderData]
+        simp only [stepRemainderData, Scales.torusMargin]
         push_cast at this
         gcongr
       blockSize_eq := by simp [stepRemainderData, CubeSystem.M]
