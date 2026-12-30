@@ -509,18 +509,14 @@ theorem hasSum_preGrouping_of_summable_norm (h : F.IsDressed π c b a hG) {hk' :
     (w : PreGroupingTerm γ t.label.ord_le hk' → ℂ)
     (hs : Summable fun t' : {t' : PreGroupingTerm γ t.label.ord_le hk' //
         t'.IsValid F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P)} ↦
-      ‖TermConstituent.termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
-          (vacuumOccurrenceFactor (Cubes.clusterWeight P H₀)) F.clusterNumber
-          t'.1.toConstituents *
+      ‖TermConstituent.numericalFactor F H H₀ t'.1.toConstituents *
         ((∏ M ∈ t'.1.polymers, Complex.exp (-Psi P H₀ M)) * w t'.1.base)‖) :
     HasSum (fun b : Base F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P) ↦
         F.interaction b.1.members *
           ((∏ M ∈ b.1.polymers, Complex.exp (-Psi P H M)) * Qm P H b.1.polymers) * w b.1)
       (∑' t' : {t' : PreGroupingTerm γ t.label.ord_le hk' //
           t'.IsValid F.Incompatible R F.IsReferenceCluster (Cubes.IsCluster P)},
-        TermConstituent.termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
-            (vacuumOccurrenceFactor (Cubes.clusterWeight P H₀)) F.clusterNumber
-            t'.1.toConstituents *
+        TermConstituent.numericalFactor F H H₀ t'.1.toConstituents *
           ((∏ M ∈ t'.1.polymers, Complex.exp (-Psi P H₀ M)) * w t'.1.base)) := by
   have hb := hasSum_base_of_summable_norm
     (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P H₀))
