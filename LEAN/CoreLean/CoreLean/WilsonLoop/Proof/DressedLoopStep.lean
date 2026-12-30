@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ChartSource
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -618,6 +619,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- S-lem:chart-source for S-prop:core-minimisers
+  have _ := @RetainedVariational.chart_source
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
