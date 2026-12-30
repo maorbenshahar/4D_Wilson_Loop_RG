@@ -29,7 +29,8 @@ from `Core/FamilyNearBounds.lean`).  This file proves that the two functions agr
 * `eventually_torusMovedMinimiser_eq_gauge_cast_zoneE`: the minimal configurations are gauge
   transforms of those of the chart.
 * `RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`: the part of the
-  sum at the minimal configurations `U_{j+1}(e^{iB})`, for `B` near `0`.
+  sum at the minimal configurations `U_{j+1}(e^{iB})`, for `B` near `0`;
+  `RegularFamily.IsRegular.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi`: the total.
 
 ## Implementation notes
 
@@ -138,6 +139,35 @@ end CubeSystem
 
 /-! ### A part of the sum at the configurations of a chart -/
 
+omit [NeZero N] in
+/-- **A part of the sum of a family at a configuration is that of upstream's terms** (Core
+`eq:regular-sum`): the sum over the points of `T^{(j+1)}` in `T` of the terms of the domains in `Λ`
+at the pair of `U` and its current. -/
+theorem RegularFamily.sum_toTermFamily_restrictPair (hG : G.LieInput)
+    (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) (Λ T : Finset (Site C.size))
+    (U : Config N C.size) :
+    ∑ y, ∑ X ∈ C.cellDomains hj Λ T y, E.toTermFamily X (restrictPair C.seqDom X
+        (U.cast C.size_eq_N0) (current (PairConcrete.aC C.seqDom) hG (U.cast C.size_eq_N0)))
+        (levelPoint C.seqDom (j + 1) y) =
+      ∑ z ∈ (C.cells (j + 1) hj).pointsIn T, E.sumIn (C.spacing 0 : ℂ) hG Λ U z := by
+  classical
+  have key : ∀ y, ∑ X ∈ C.cellDomains hj Λ T y, E.toTermFamily X (restrictPair C.seqDom X
+        (U.cast C.size_eq_N0) (current (PairConcrete.aC C.seqDom) hG (U.cast C.size_eq_N0)))
+        (levelPoint C.seqDom (j + 1) y) =
+        if C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn T then
+          E.sumIn (C.spacing 0 : ℂ) hG Λ U (C.levelCellEquiv hj y) else 0 := fun y ↦ by
+    split_ifs with hy
+    · rw [CubeSystem.cellDomains, ite_eq_left hy, Finset.sum_image fun _ _ _ _ h ↦
+        CubeSystem.domainSet_injective h, sumIn]
+      refine Finset.sum_congr rfl fun F hF ↦ ?_
+      rw [CubeSystem.levelPoint_eq_emb_centre (hj := hj)]
+      refine (E.toTermFamily_apply (Finset.mem_filter.1 hF).1 _ _).trans ?_
+      exact congrArg (E F · _) (C.pairOnEquiv_symm_restrictPair hG _ U)
+    · rw [CubeSystem.cellDomains_eq_empty hy, Finset.sum_empty]
+  refine (Finset.sum_congr rfl fun y _ ↦ key y).trans ?_
+  rw [(C.levelCellEquiv hj).sum_comp fun z ↦ if z ∈ (C.cells (j + 1) hj).pointsIn T then
+    E.sumIn (C.spacing 0 : ℂ) hG Λ U z else 0, Finset.sum_ite_mem, Finset.univ_inter]
+
 /-- **A part of the sum of a family at the configurations of a chart is that of upstream's terms**
 (Core `lem:cell-energy`, "The kernel of the cell"): the sum over the points of `T^{(j+1)}` in `S` of
 the terms of the domains in `Λ` at the configuration `e^{ia₀ℋ(B)}` of the chart is `partialPhi`. -/
@@ -148,26 +178,8 @@ theorem RegularFamily.partialPhi_toTermFamily {hG : G.LieInput} {Q : PairSetting
     partialPhi C.seqDom c E.toTermFamily (C.cellDomains hj Λ S) B =
       ∑ z ∈ (C.cells (j + 1) hj).pointsIn S, E.sumIn (C.spacing 0 : ℂ) hG Λ
         ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm) z := by
-  classical
-  have key : ∀ y, ∑ X ∈ C.cellDomains hj Λ S y,
-      nearTerm c E.toTermFamily X (levelPoint C.seqDom (j + 1) y) B =
-        if C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn S then
-          E.sumIn (C.spacing 0 : ℂ) hG Λ ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm)
-            (C.levelCellEquiv hj y) else 0 := fun y ↦ by
-    split_ifs with hy
-    · rw [CubeSystem.cellDomains, ite_eq_left hy, Finset.sum_image fun _ _ _ _ h ↦
-        CubeSystem.domainSet_injective h, sumIn]
-      refine Finset.sum_congr rfl fun F hF ↦ ?_
-      rw [CubeSystem.levelPoint_eq_emb_centre (hj := hj)]
-      refine (E.toTermFamily_apply (Finset.mem_filter.1 hF).1 _ _).trans ?_
-      refine congrArg (E F · _) ?_
-      rw [← C.pairOnEquiv_symm_restrictPair hG, Config.cast_cast, Config.cast_rfl]
-      rfl
-    · rw [CubeSystem.cellDomains_eq_empty hy, Finset.sum_empty]
-  refine (Finset.sum_congr rfl fun y _ ↦ key y).trans ?_
-  rw [(C.levelCellEquiv hj).sum_comp fun z ↦ if z ∈ (C.cells (j + 1) hj).pointsIn S then
-    E.sumIn (C.spacing 0 : ℂ) hG Λ ((zoneE c (dataL hG _ B)).cast C.size_eq_N0.symm) z else 0,
-    Finset.sum_ite_mem, Finset.univ_inter]
+  rw [← E.sum_toTermFamily_restrictPair, Config.cast_cast, Config.cast_rfl]
+  rfl
 
 omit [NeZero N] in
 /-- **The sum of a family over the domains of a point is invariant under the gauge transformations
@@ -245,6 +257,30 @@ theorem RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_part
   obtain ⟨w, hw, hU⟩ := hU
   rw [E.partialPhi_toTermFamily c Λ S, hU]
   exact Finset.sum_congr rfl fun z _ ↦ hE.sumIn_gauge _ _ hB hw z
+
+/-- **The total of a family at the minimal configurations of the torus is upstream's function of the
+chart** (Core `def:polarisation`): the case `S = Λ = 𝕋`. -/
+theorem RegularFamily.IsRegular.eventually_torusTotal_torusMovedMinimiser_eq_partialPhi
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
+    {P₀ : DerivedConstants P.setting.hG C.L} (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
+    {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ} {K : MinimiserConstants G r L}
+    {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R] (H : K.IsMinimalOrbit hr P.setting.hG)
+    (hK : K.Fits (DomainSeq.torus C.toScales e he R (j + 1) hj)) (hR : 27 ≤ R)
+    (hLe : C.L ≤ C.L ^ e) (c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj)
+    {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) :
+    ∀ᶠ B in 𝓝 (0 : Fin 4 × Site (C.cellNum (j + 1)) → GaugeGroup.LieSpace P.setting.hG),
+      E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) B =
+      partialPhi C.seqDom c E.toTermFamily (C.cellDomains hj Finset.univ Finset.univ)
+        (zoneField C.seqDom P.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm B) := by
+  refine (hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi hP₀ hP hL H hK hR hLe c hα₀
+    hα₁ Finset.univ Finset.univ).mono fun B hB ↦ ?_
+  rw [← hB]
+  simp [RegularFamily.torusTotal, CubeGrid.pointsIn]
 
 end WilsonLoop
 

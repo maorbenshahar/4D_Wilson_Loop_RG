@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.SameNumbers
 public import CoreLean.WilsonLoop.Core.StepWorld
 
 /-!
@@ -28,22 +29,6 @@ off the common numbers `StepWorld` of the steps of a frame `Φ`, for its pair se
 namespace CoreLean
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
-
-namespace RetainedSmallField.DerivedConstants.SameNumbers
-
-variable {hG : G.LieInput} {L L₀ : ℕ} {P : DerivedConstants hG L} {P₀ : DerivedConstants hG L₀}
-
-/-- Constants with the same numbers have the same number `ϱ` of the layers. -/
-theorem ϱ_eq (h : P.SameNumbers P₀) : P.ϱ = P₀.ϱ := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := h
-  exact h
-
-/-- Constants with the same numbers have the same Hölder exponent `β_b`. -/
-theorem βb_eq (h : P.SameNumbers P₀) : P.βb = P₀.βb := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h⟩ := h
-  exact h
-
-end RetainedSmallField.DerivedConstants.SameNumbers
 
 namespace WilsonLoop.StepWorld
 
