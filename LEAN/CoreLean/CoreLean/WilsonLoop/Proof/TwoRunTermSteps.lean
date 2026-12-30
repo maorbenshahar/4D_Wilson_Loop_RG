@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
@@ -283,6 +284,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
+  -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
+  have _ := @HolderCurvature.landauLocalHolderNorm_le
+  have _ := @exists_landauFieldNorm_green_divergence_le
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
