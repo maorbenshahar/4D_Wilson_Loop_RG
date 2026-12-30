@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 import CoreLean.WilsonLoop.Core.ShellReduction
+public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -292,6 +293,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
+  have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
+  have _ := @exists_isLocalisedWeight_stepZeta
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
