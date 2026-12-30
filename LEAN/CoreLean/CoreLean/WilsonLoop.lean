@@ -457,6 +457,7 @@ public import CoreLean.WilsonLoop.Core.BoxTorusExtension
 public import CoreLean.WilsonLoop.Core.BoxTreeGauge
 public import CoreLean.WilsonLoop.Core.BoxTreeLinear
 public import CoreLean.WilsonLoop.Core.BoxTreeValues
+public import CoreLean.WilsonLoop.Core.BoxUnion
 public import CoreLean.WilsonLoop.Core.BoxWeight
 public import CoreLean.WilsonLoop.Core.BoxWeightDistance
 public import CoreLean.WilsonLoop.Core.BoxWeightLocality
@@ -3105,6 +3106,7 @@ public import CoreLean.WilsonLoop.Core.StepTorusRTerms
 public import CoreLean.WilsonLoop.Core.StepTorusTerms
 public import CoreLean.WilsonLoop.Core.StepTransfer
 public import CoreLean.WilsonLoop.Core.StepTransportGauge
+public import CoreLean.WilsonLoop.Core.StepTrivialOn
 public import CoreLean.WilsonLoop.Core.StepTurnRadii
 public import CoreLean.WilsonLoop.Core.StepUncutNums
 public import CoreLean.WilsonLoop.Core.StepUncutTerms
