@@ -135,4 +135,12 @@ theorem sixteen_mul_dependenceRange_le_torusMargin (S : PC.TubeSetting) (hL : 19
   have h := S.torus_condition hL hq hk hj
   h.2.trans h.1
 
+/-- The composite of [WL] `lem:torus-condition` on every torus admitting the step. -/
+theorem Admits.sixteen_mul_dependenceRange_le_torusMargin (h : S.Admits) (hL : 192 ≤ L)
+    {j : ℕ} (hj : j ≤ S.k) : S.cubeSystem.TorusCondition j := by
+  rw [CubeSystem.TorusCondition, cubeSystem_L]
+  exact (mul_le_mul_of_nonneg_left
+    (S.dependenceRange_le_dependenceRangeBound (by omega) (hj.trans S.le_cutoff))
+    (by positivity)).trans (h.sixteen_mul_dependenceRangeBound_le_torusMargin hL hj)
+
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
