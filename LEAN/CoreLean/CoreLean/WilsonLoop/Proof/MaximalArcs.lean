@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CyclicArcHull
+public import CoreLean.WilsonLoop.Proof.FiniteCyclicArc
 
 /-!
 # Maximal arcs of a set of places — [WL] `def:groups-of-step`
@@ -17,11 +18,6 @@ open Finset Fin.NatCast Fin.CommRing
 noncomputable section
 
 namespace CoreLean.WilsonLoop.CyclicArc
-
-instance {n : ℕ} : Finite (CyclicArc n) :=
-  Finite.of_injective (fun a ↦ (a.start, (⟨a.len, Nat.lt_succ_of_le a.len_le⟩ : Fin (n + 1)))) (by
-    rintro ⟨_, _, _⟩ ⟨_, _, _⟩ h
-    simpa using h)
 
 private theorem union_from_offset {n : ℕ} {a b : CyclicArc n} {d : ℕ}
     (hd : d < a.len) (he : a.pos d = b.start) :
@@ -93,6 +89,7 @@ def maximalArcs (S E : Set (Σ c, Fin (P c))) : Finset (Σ c, CyclicArc (P c)) :
     ∀ J, places J = places I → startRank E I ≤ startRank E J}).toFinset
 
 omit [DecidableEq κ] in
+/-- Membership in the ranked family of maximal arcs ([WL] `def:groups-of-step`). -/
 theorem mem_maximalArcs : I ∈ maximalArcs S E ↔
     0 < I.2.len ∧ (places I : Set _) ⊆ S ∧
     (∀ J, places I ⊆ places J → (places J : Set _) ⊆ S → places J ⊆ places I) ∧
