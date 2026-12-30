@@ -9,7 +9,9 @@ public import CoreLean.WilsonLoop.Proof.TorusMargin
 ## Main statements
 
 * `TubeSetting.Admits.sixteen_mul_dependenceRangeBound_le_torusMargin`
-  bounds the quarter period at every earlier step of a torus admitting the last step.
+  bounds the quarter period from below at each step up to the last admitted step.
+* `TubeSetting.Admits.sixteen_mul_dependenceRange_le_torusMargin` proves
+  `CubeSystem.TorusCondition` throughout that same range.
 * `TubeSetting.sixteen_mul_dependenceRangeBound_le_torusMargin`
   obtains the bound from the level and stopping conditions.
 * `TubeSetting.dependenceRange_le_dependenceRangeBound` sums the widths of all steps.

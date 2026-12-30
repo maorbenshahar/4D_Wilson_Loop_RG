@@ -17,6 +17,9 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 
 ## Implementation notes
 
+`periodPreimage` filters the finite set of all sites because `Finset.preimage` requires
+injectivity on the preimage, which a nontrivial cover generally lacks.
+
 A relic box is specified by a corner and four arc lengths. On small grids an arc may cover
 the circle. We take at most one period in each coordinate, then use every lift of the corner.
 Projection is bijective on each copy. The offset of a lifted site determines its corner.
@@ -48,6 +51,7 @@ def periodPreimage (X : Finset (Site n)) : Finset (Site n') :=
 theorem mem_periodPreimage {X : Finset (Site n)} {x : Site n'} :
     x ∈ periodPreimage hd X ↔ red hd x ∈ X := by simp [periodPreimage]
 
+/-- Taking all periodic copies preserves inclusion of regions ([WL] §6). -/
 theorem periodPreimage_mono {X Y : Finset (Site n)} (h : X ⊆ Y) :
     periodPreimage hd X ⊆ periodPreimage hd Y :=
   fun _ hx ↦ (mem_periodPreimage hd).2 (h ((mem_periodPreimage hd).1 hx))
@@ -58,7 +62,8 @@ variable [NeZero n]
 theorem periodPreimage_compl (X : Finset (Site n)) :
     periodPreimage hd Xᶜ = (periodPreimage hd X)ᶜ := by ext; simp
 
-/-- Separation of regions in Core `def:label` is preserved by periodic pullback. -/
+/-- The same lower bound on separation holds for all periodic copies of two regions,
+since projection is 1-Lipschitz (Core `def:label`). -/
 theorem DistGE.periodPreimage {D : ℕ} {X Y : Finset (Site n)} (h : DistGE D X Y) :
     DistGE D (periodPreimage hd X) (periodPreimage hd Y) := by
   intro x hx y hy
@@ -119,6 +124,29 @@ theorem cubeOf_criticalRegularPeriodReduction (x : Site n') :
   apply mem_sites.1
   rw [← image_sites_criticalRegularPeriodReduction hd hs]
   exact mem_image_of_mem _ (mem_sites_cubeOf x)
+
+/-- A union of cubes projects onto the union of the projected cubes
+(Core `def:grid-maps`(i), [WL] §6). -/
+theorem image_unionSites_criticalRegularPeriodReduction (Y : Finset g'.Idx) :
+    (g'.unionSites Y).image (red hd) = g.unionSites (Y.image (red (num_dvd_num hs hd))) := by
+  rw [unionSites_eq_biUnion, unionSites_eq_biUnion, biUnion_image, image_biUnion]
+  exact biUnion_congr rfl fun c _ ↦ image_sites_criticalRegularPeriodReduction hd hs c
+
+/-- If distinct cubes have distinct projections, the covering map is injective on all their
+sites. Inside one cube the diameter is strictly less than the smaller period ([WL] §6). -/
+theorem injOn_unionSites_criticalRegularPeriodReduction {Y : Finset g'.Idx}
+    (hY : Set.InjOn (red (num_dvd_num hs hd)) Y) :
+    Set.InjOn (red hd) (g'.unionSites Y) := by
+  intro x hx y hy hxy
+  have he : g'.cubeOf x = g'.cubeOf y := by
+    apply hY (mem_unionSites.1 hx) (mem_unionSites.1 hy)
+    rw [← cubeOf_criticalRegularPeriodReduction hd hs,
+      ← cubeOf_criticalRegularPeriodReduction hd hs, hxy]
+  apply RetainedVariational.eq_of_criticalRegularPeriodReduction_eq hd hxy
+  refine (dinf_le_side_sub_one he).trans_lt ?_
+  rw [hs]
+  exact (Nat.sub_lt g.side_pos one_pos).trans_le
+    (Nat.le_of_dvd (NeZero.pos _) ⟨g.num, g.side_mul_num.symm⟩)
 
 /-- All copies of the cubes of a region give precisely its full inverse image ([WL] §6). -/
 theorem unionSites_periodPreimage (X : Finset g.Idx) :
@@ -252,24 +280,11 @@ theorem exists_copies :
       (min_le_left _ _).trans (hl μ).2⟩, rfl⟩, ?_⟩
     have hc := (mem_filter.1 hb).2
     have him : (B b).image (red hd) = g.unionSites (Cubes.box c l) := by
-      unfold B
-      rw [← hc, ← Cubes.image_box_criticalRegularPeriodReduction,
-        CubeGrid.unionSites_eq_biUnion, CubeGrid.unionSites_eq_biUnion, biUnion_image,
-        image_biUnion]
-      exact biUnion_congr rfl fun d _ ↦ CubeGrid.image_sites_criticalRegularPeriodReduction hd hs d
+      rw [← hc, ← Cubes.image_box_criticalRegularPeriodReduction]
+      exact CubeGrid.image_unionSites_criticalRegularPeriodReduction hd hs _
     rw [← him, coe_image]
-    apply Set.InjOn.bijOn_image
-    intro x hx y hy hxy
-    have he : g'.cubeOf x = g'.cubeOf y := by
-      apply Cubes.injOn_box_criticalRegularPeriodReduction e b l (CubeGrid.mem_unionSites.1 hx)
-        (CubeGrid.mem_unionSites.1 hy)
-      rw [← CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs,
-        ← CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs, hxy]
-    apply RetainedVariational.eq_of_criticalRegularPeriodReduction_eq hd hxy
-    refine (CubeGrid.dinf_le_side_sub_one he).trans_lt ?_
-    rw [hs]
-    exact (Nat.sub_lt g.side_pos one_pos).trans_le
-      (Nat.le_of_dvd (NeZero.pos _) ⟨g.num, g.side_mul_num.symm⟩)
+    exact (CubeGrid.injOn_unionSites_criticalRegularPeriodReduction hd hs
+      (Cubes.injOn_box_criticalRegularPeriodReduction e b l)).bijOn_image
   · intro x hx
     have hx' := CubeGrid.mem_unionSites.1 hx
     rw [CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs] at hx'
@@ -449,9 +464,14 @@ variable {N : ℕ} {P P' : Type*} (T : TermAction N C P) (U : TermAction N (C.on
 
 /-- Install the pullbacks of `T`'s cutoffs in `U` ([WL] `lem:action-two-tori`).
 All other data, including pending variables and the families of terms, come from `U`. -/
-@[simps]
+@[simps R collected B const relic]
 def liftCutoffs : TermAction N (C.onTorus m hm) P' :=
   { U with cutoff := fun j ↦ T.cutoff j ∘ red (CubeSystem.size_dvd_size_onTorus hm) }
+
+@[simp]
+theorem liftCutoffs_cutoff_apply (j : ℕ) (x : Site (C.onTorus m hm).size) :
+    (T.liftCutoffs hm U).cutoff j x = T.cutoff j (red (CubeSystem.size_dvd_size_onTorus hm) x) :=
+  rfl
 
 /-- Lifted cutoffs satisfy Core `def:density`(i) for the lifted label. -/
 theorem areCutoffs_lift {k : ℕ} {ℓ : Label C k} (h : ℓ.AreCutoffs T.cutoff) :

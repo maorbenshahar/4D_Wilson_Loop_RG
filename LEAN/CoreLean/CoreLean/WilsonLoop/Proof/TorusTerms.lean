@@ -6,12 +6,22 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 /-!
 # Local terms on a cover
 
-`StepFrame.FamiliesAgree.exists_lift_terms_of_localShift` compares both regular families
-and the 𝐑-family on every lift of a connected domain ([WL] `lem:action-two-tori`).
+## Main statements
 
-The 𝐑-term reads pairs on the enlarged domain. We lift that support first and restrict the
-same shift for the two regular terms. `SameSystem.sameScales` supplies the grid conditions
-for two step worlds. Identification of the families made by a run is separate.
+* `LocalShift.exists_isConn_image_onTorus` identifies the image of a connected domain
+  under a given shift with a connected domain on the cover.
+* `StepFrame.FamiliesAgree.exists_lift_terms_of_localShift` proves `StepFrame.TermsAgreeOn`
+  on every such lift, comparing both regular families and the 𝐑-family.
+
+## Implementation notes
+
+The 𝐑-term reads pairs on the enlarged domain. We restrict the given shift on that support
+to compare the regular terms. `SameSystem.sameScales` supplies the grid conditions for two
+step worlds. Identification of the families made by a run is separate.
+
+## References
+
+[WL] §6, `lem:action-two-tori`, `prop:torus-consistency`(iii). Core `def:grid-maps`(i).
 -/
 
 @[expose] public section

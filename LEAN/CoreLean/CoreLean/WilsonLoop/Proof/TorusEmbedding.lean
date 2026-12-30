@@ -23,7 +23,6 @@ under the torus condition a set which does not embed is large (the proof of
 
 ## Main statements
 
-* `Scales.torusMargin_mul_pow`: `ι_{T,j}` in fine units is `ℓ_𝕋/4`, for `j ≤ m_T + k`.
 * `CubeSystem.embeds_iff`: `S` embeds iff `16 diam < ℓ_𝕋` for its dependence set, in fine
   sites: the condition does not depend on the scale in whose units it is read.
 * `CubeSystem.Embeds.exists_localShift`: every part of the dependence set of a set which embeds

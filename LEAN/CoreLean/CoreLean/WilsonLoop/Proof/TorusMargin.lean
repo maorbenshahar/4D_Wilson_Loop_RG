@@ -10,8 +10,11 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 
 * `Scales.torusMargin` is a quarter period in units of the given scale.
   `Scales.L_mul_torusMargin_succ` changes units at the next scale.
+  `Scales.torusMargin_mul_pow` gives the margin in fine units for `j ≤ m_T + k`.
 * `CubeSystem.dependenceRange` adds the widths of the current and earlier steps.
+  `CubeSystem.dependenceRange_nonneg` proves the sum is nonnegative.
   `CubeSystem.dependenceRangeBound` is the upper bound `6 L² M R_j`.
+* `CubeSystem.TorusCondition` says that the margin dominates `16 L` times the range.
 * `hasSum_one_add_mul_mul_inv_pow` sums the weight series of `eq:dependence-range`.
 
 ## Implementation notes
