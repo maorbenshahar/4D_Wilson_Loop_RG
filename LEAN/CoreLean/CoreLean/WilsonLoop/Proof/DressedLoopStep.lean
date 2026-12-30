@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
@@ -672,6 +673,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Common normalisation of the terms carrying the loops in `prop:large-field-weight`
   -- ([WL] `eq:constant-difference`).
   have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
+  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
+  have _ := @exists_norm_localised_artefact_le
+  have _ := @exists_norm_action_average_sub_le_of_isMinimal
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
