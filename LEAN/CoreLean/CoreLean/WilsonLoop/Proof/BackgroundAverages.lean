@@ -2,11 +2,11 @@ module
 
 public import CoreLean.WilsonLoop.Core.AxialStraightAverages
 public import CoreLean.WilsonLoop.Core.HistoryBackgroundLayers
+public import CoreLean.WilsonLoop.Core.HistoryRegularOperation
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
 public import CoreLean.WilsonLoop.Core.LinkExtension
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
-public import CoreLean.WilsonLoop.Core.OldDataRegular
-public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
+public import CoreLean.WilsonLoop.Core.StepTestsMeanDomain
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 
@@ -21,7 +21,8 @@ descent of the test functions:
 
 * the test function `χ_n` does not vanish, every cube contributes to it as the label is flat, and so
   the plaquettes of `V_n` are at most `2 (1 + κ_s) ε_n`;
-* the fine plaquettes of `U_n` are at most `(5/2) B₃ ε_n (a₀/a_n)²` (Core `thm:minimiser`(i)), and
+* the fine plaquettes of `U_n` are at most `2 (1 + κ_s) B₃ ε_n (a₀/a_n)²` (Core
+  `thm:minimiser`(i)), hence at most `(5/2) B₃ ε_n (a₀/a_n)²` as `κ_s ≤ 1/4`, and
   those of `V*_i`, `i < n`, at most `c_* ε_i` with `c_* = 5 (1 + β₀) B₃ L⁻²`;
 * `U_n` is minimal for `V*_i`, and is the background `U_i(V*_i)` (Core `prop:comparison`(i)).
 
@@ -137,28 +138,19 @@ variable [CompactSpace G.carrier] [NeZero N]
 ([WL] `lem:background-averages`, the first paragraph of the proof; the top layer argument of Core
 `prop:history-regular` with `prop:regular-averages`(ii)): the label has no relic regions and
 `Ω_n = 𝕋`, so every cube of `𝗌_n` contributes to `χ_n`, `f_□(V_n) < (1 + κ_s) ε_n` for every cube,
-and the plaquettes of `V_n` are at most `2 (1 + κ_s) ε_n`.  The label need not be formed by a
-step. -/
+and the plaquettes of `V_n` are at most `2 (1 + κ_s) ε_n`
+(`HistoryTests.plaqDev_le_of_regionTest_ne_zero`).  The label need not be formed by a step. -/
 theorem HistoryTests.plaqDev_le_of_labelTest_ne_zero {C : CubeSystem} {H : HistoryTests C G}
     {n : ℕ} {ℓ : Label C n} (hℓ : ℓ.NoLargeFields) (hn : n ≠ 0)
-    (heMc : H.cubeTest.eMc ≤ C.eM₂) (hM₁ : H.cubeTest.M₁ ≤ C.L ^ H.cubeTest.eMc)
-    (ha₀ : 0 ≤ H.cubeTest.a₀v) (hc : H.cubeTest.a₀v ≤ regAvgSmallConst G H.cubeTest.r C.L)
-    (hR : 20 ≤ C.R n) (hκ : 0 < H.κs) (hε : H.ε n ≠ 0) (hε' : H.ε n ≠ ∞)
-    {V : GField G (C.cellNum n)} (hV : H.labelTest ℓ V ≠ 0)
+    (hP : H.cubeTest.ParameterBounds) (hR : 7 ≤ C.R n) (hκ : 0 < H.κs) (hε : H.ε n ≠ 0)
+    (hε' : H.ε n ≠ ∞) {V : GField G (C.cellNum n)} (hV : H.labelTest ℓ V ≠ 0)
     {p : Site (C.cellNum n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
     (plaqDev V p : ℝ) ≤ 2 * ((1 + H.κs) * (H.ε n).toReal) := by
   have hrel : ℓ.relicsAt n = ∅ := subset_empty.1 (hℓ.relics_eq_empty ▸ ℓ.relicsAt_subset n)
-  rw [H.labelTest_of_relicsAt_eq_empty ℓ hrel, H.regionTest_of_ne_zero hn,
-    CubeTestParams.testProduct_eq_softProduct, softProduct_ne_zero_iff hκ hε hε'] at hV
-  set x := (C.cells n ℓ.ord_le).centre p.1
-  have hx : (C.s n ℓ.ord_le).cubeOf x ∈ (C.s n ℓ.ord_le).inner (ℓ.Ω n) :=
-    CubeGrid.mem_inner.2 (hℓ.Ω_eq_univ le_rfl ▸ subset_univ _)
-  refine CubeTestParams.plaqDev_le_of_plaquetteTest_le heMc hM₁ hR
-    (mul_nonneg (by linarith) ENNReal.toReal_nonneg) ha₀ hc ?_
-    (C.plaqCornerSites_subset_cubeSupport_cubeOf hp (z := x) (mem_insert_self _ _))
-  rw [CubeTestParams.plaquetteTest_of_ne_zero _ hn, ENNReal.ofReal_mul (by linarith),
-    ENNReal.ofReal_add zero_le_one hκ.le, ENNReal.ofReal_one, ENNReal.ofReal_toReal hε']
-  exact (hV _ hx).le
+  rw [H.labelTest_of_relicsAt_eq_empty ℓ hrel] at hV
+  exact H.plaqDev_le_of_regionTest_ne_zero hP hn hR hκ hε hε' hV hp
+    (z := (C.cells n ℓ.ord_le).centre p.1) (mem_insert_self _ _)
+    (CubeGrid.mem_inner.2 (hℓ.Ω_eq_univ le_rfl ▸ subset_univ _))
 
 /-! ### The background of a label for its own averages -/
 
@@ -171,7 +163,8 @@ variable {C : CubeSystem} {H : HistoryTests C G} {r : ℝ} {L : ℕ} {K : Minimi
 include hS
 
 /-- **The averages of the background of a label are regular data of a label with smaller domains**
-(Core, `lem:two-minimisers`(i)), with the constant `2 L² B₃ ε`. -/
+(Core, `lem:two-minimisers`(i), for the background of a label; for a general field see
+`isRegularData_averages_extend_of_mem_regularFields`), with the constant `2 L² B₃ ε`. -/
 theorem isRegularData_averages_backgroundField (hn : n ≠ 0) (hΩ : ∀ j, ℓ'.Ω j ⊆ ℓ.Ω j)
     (hW : ℓ'.supportPlus ⊆ ℓ.supportPlus) (hε₀ : 0 ≤ ε) (hε : ε ≤ H.cubeTest.a₁v)
     (hsmall : 2 * ((C.L : ℝ) ^ 2 * (K.B₃ * ε)) ≤ H.cubeTest.a₁v)
@@ -291,34 +284,53 @@ theorem ten_mul_ε_le_a₁v :
   exact (mul_le_mul_of_nonneg_left z.toReal_ε_le_c₈ (by positivity)).trans
     Z.isRunData.isOldTestsConstants.isC₈Choice.ten_mul_B₃_mul_le
 
-/-- **The plaquettes of the block field of a flat term** ([WL] `lem:background-averages`):
-`|V_n(∂p) - 1| ≤ 2 (1 + κ_s) ε_n ≤ (5/2) ε_n` at a field of the support, as `χ_n` does not vanish
-there (`mem_history`). -/
+/-- `2 (1 + κ_s) ε_n ≤ (5/2) ε_n` at the order of a term, as `κ_s ≤ 1/4`. -/
+theorem two_mul_one_add_κs_mul_ε_le :
+    2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal ≤
+      5 / 2 * (Z.runData.c.ε z.n).toReal := by
+  obtain ⟨_, -, h⟩ := z.exists_oldTestsNumbers
+  have hκ : Z.runData.c.κs ≤ 1 / 4 := h.κs_le
+  gcongr
+  linarith
+
+/-- **The plaquettes of the block field of a flat term** ([WL] `lem:background-averages`, the first
+paragraph of the proof): `|V_n(∂p) - 1| ≤ 2 (1 + κ_s) ε_n` at a field of the support, as `χ_n` does
+not vanish there (`mem_history`). -/
 theorem plaqDev_data_le (hZ : z.term.label.NoLargeFields)
     {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
-    (plaqDev (z.term.data z.y z.n) p : ℝ) ≤ 5 / 2 * (Z.runData.c.ε z.n).toReal := by
+    (plaqDev (z.term.data z.y z.n) p : ℝ) ≤
+      2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal := by
   obtain ⟨m, hm, h⟩ := z.exists_oldTestsNumbers
-  have hR : 20 ≤ Z.setting.cubeSystem.R z.n := by
+  have hR : 7 ≤ Z.setting.cubeSystem.R z.n := by
     rw [hm]
-    exact (by norm_num : 20 ≤ 50).trans h.fifty_le_R
+    exact (by norm_num : 7 ≤ 50).trans h.fifty_le_R
   have hdata : z.term.data z.y z.n = z.term.toBlock z.y :=
     (Z.runData.stateLocal_runForm _ _ (Density.stateLocal_initialForm _) z.n z.n_le z.i).data_self _
-  have hκ := h.κs_le
-  have hε : 0 ≤ (Z.runData.c.ε z.n).toReal := ENNReal.toReal_nonneg
-  rw [hdata]
-  refine (HistoryTests.plaqDev_le_of_labelTest_ne_zero (H := Z.runData.c.historyTests) hZ
-    (Nat.one_le_iff_ne_zero.1 z.one_le) h.eMc_le_eM₂ ?_ Z.runData.c.minimiser.a₀v_pos.le
-    Z.runData.c.minimiser.a₀v_le_regAvgSmallConst hR h.κs_pos (hm ▸ h.ε_succ_ne_zero)
-    (hm ▸ h.ε_succ_ne_top) z.mem_history.2 hp).trans ?_
-  · exact z.minimiserSetting.M₁_le
-  · change 2 * ((1 + Z.runData.c.historyTests.κs) * (Z.runData.c.ε z.n).toReal) ≤ _
-    nlinarith
+  rw [hdata, mul_assoc]
+  exact HistoryTests.plaqDev_le_of_labelTest_ne_zero (H := Z.runData.c.historyTests) hZ
+    (Nat.one_le_iff_ne_zero.1 z.one_le) z.minimiserSetting.parameterBounds hR h.κs_pos
+    (hm ▸ h.ε_succ_ne_zero) (hm ▸ h.ε_succ_ne_top) z.mem_history.2 hp
 
-/-- **The data of a flat term are regular with the constant `(5/2) ε_n`** (`plaqDev_data_le`). -/
+/-- `|V_n(∂p) - 1| ≤ (5/2) ε_n` at a field of the support of a flat term, as `κ_s ≤ 1/4`
+(`plaqDev_data_le`). -/
+theorem plaqDev_data_le_five_halves (hZ : z.term.label.NoLargeFields)
+    {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
+    (plaqDev (z.term.data z.y z.n) p : ℝ) ≤ 5 / 2 * (Z.runData.c.ε z.n).toReal :=
+  (z.plaqDev_data_le hZ hp).trans z.two_mul_one_add_κs_mul_ε_le
+
+/-- **The data of a flat term are regular with the constant `2 (1 + κ_s) ε_n`**
+(`plaqDev_data_le`). -/
 theorem isRegularData_data (hZ : z.term.label.NoLargeFields) :
     IsRegularData Z.runData.c.hr z.term.label.toDomainSeq z.term.label.supportPlus
-      (z.term.data z.y) (5 / 2 * (Z.runData.c.ε z.n).toReal) :=
+      (z.term.data z.y) (2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal) :=
   hZ.isRegularData fun _ hp ↦ z.plaqDev_data_le hZ hp
+
+/-- The data of a flat term are regular with the constant `(5/2) ε_n` ([WL]
+`lem:background-averages`, the second paragraph of the proof), as `κ_s ≤ 1/4`. -/
+theorem isRegularData_data_five_halves (hZ : z.term.label.NoLargeFields) :
+    IsRegularData Z.runData.c.hr z.term.label.toDomainSeq z.term.label.supportPlus
+      (z.term.data z.y) (5 / 2 * (Z.runData.c.ε z.n).toReal) :=
+  hZ.isRegularData fun _ hp ↦ z.plaqDev_data_le_five_halves hZ hp
 
 /-- `(5/2) ε_n ≤ a^v_1` and `5 L² B₃ ε_n ≤ a^v_1` at the order of a term. -/
 theorem flatData_small :
@@ -341,17 +353,20 @@ theorem backgroundField_eq :
   rfl
 
 /-- **The fine plaquettes of the background of a flat term** ([WL] `lem:background-averages`; Core
-`thm:minimiser`(i)): `|U_n(∂p) - 1| ≤ (5/2) B₃ ε_n (a₀/a_n)²` at every plaquette, in the units of
-`plaq_backgroundConfig_le`.  The lemma asserts the sharper `2 B₃ ε_n`, which its proof derives from
-this bound through the descent of the test functions. -/
+`thm:minimiser`(i)): `|U_n(∂p) - 1| ≤ 2 (1 + κ_s) B₃ ε_n (a₀/a_n)²` at every plaquette, in the units
+of `plaq_backgroundConfig_le`.  The lemma asserts the sharper `2 B₃ ε_n`, which its proof derives
+through the descent of the test functions. -/
 theorem plaqDev_backgroundField_le (hZ : z.term.label.NoLargeFields)
     (p : Site Z.setting.cubeSystem.size × Fin 4 × Fin 4) :
     (plaqDev (z.term.backgroundField z.y) p : ℝ) ≤
-      5 / 2 * P.K.B₃ * (Z.runData.c.ε z.n).toReal *
+      2 * (1 + Z.runData.c.κs) * P.K.B₃ * (Z.runData.c.ε z.n).toReal *
         (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
-  have hε : 0 ≤ 5 / 2 * (Z.runData.c.ε z.n).toReal := by positivity
+  obtain ⟨_, -, h⟩ := z.exists_oldTestsNumbers
+  have hκ : 0 < Z.runData.c.κs := h.κs_pos
+  have hε : 0 ≤ 2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal := by positivity
   have hU := (z.minimiserSetting.background_mem_constraintSet (Nat.one_le_iff_ne_zero.1 z.one_le)
-    z.term.label hε z.flatData_small.1 (z.isRegularData_data hZ)).1
+    z.term.label hε (z.two_mul_one_add_κs_mul_ε_le.trans z.flatData_small.1)
+    (z.isRegularData_data hZ)).1
   rw [z.backgroundField_eq, Label.backgroundField_eq]
   refine (plaqDev_extend_le_of_mem_regularFields _ _
     (mul_nonneg Z.runData.c.minimiser.B₃_nonneg hε) hU _ z.term.label.ord_le ?_).trans_eq ?_
@@ -361,6 +376,19 @@ theorem plaqDev_backgroundField_le (hZ : z.term.label.NoLargeFields)
   · have hK : P.K.B₃ = Z.runData.c.minimiser.B₃ := Z.hasPreCouplingNumbers.B₃_eq.symm
     rw [hK]
     ring
+
+/-- The fine plaquettes of the background of a flat term are at most `(5/2) B₃ ε_n (a₀/a_n)²` ([WL]
+`lem:background-averages`, the second paragraph of the proof), as `κ_s ≤ 1/4`
+(`plaqDev_backgroundField_le`). -/
+theorem plaqDev_backgroundField_le_five_halves (hZ : z.term.label.NoLargeFields)
+    (p : Site Z.setting.cubeSystem.size × Fin 4 × Fin 4) :
+    (plaqDev (z.term.backgroundField z.y) p : ℝ) ≤
+      5 / 2 * P.K.B₃ * (Z.runData.c.ε z.n).toReal *
+        (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 := by
+  refine (z.plaqDev_backgroundField_le hZ p).trans ?_
+  gcongr ?_ * _
+  rw [mul_right_comm, mul_right_comm (5 / 2 : ℝ)]
+  exact mul_le_mul_of_nonneg_right z.two_mul_one_add_κs_mul_ε_le P.K.B₃_nonneg
 
 /-- **The plaquettes of the averages of the background of a flat term** ([WL]
 `lem:background-averages`; Core `prop:regular-averages`(ii)): for `i ≤ n` those of
@@ -375,7 +403,8 @@ theorem plaqDev_averages_le (hZ : z.term.label.NoLargeFields) {i : ℕ} (hi : i 
   rw [Data.averages_apply_of_le _ _ (hi.trans z.term.label.ord_le)]
   refine (plaqDev_fieldAverage_le_two_mul_pow_of_le Z.runData.c.hr (R := univ)
     z.term.label.ord_le (fun _ _ _ _ ↦ mem_univ _) hi (by positivity) ?_
-    (fun x ν ρ _ ↦ z.plaqDev_backgroundField_le hZ (x, ν, ρ)) p (subset_univ _)).trans_eq ?_
+    (fun x ν ρ _ ↦ z.plaqDev_backgroundField_le_five_halves hZ (x, ν, ρ)) p
+    (subset_univ _)).trans_eq ?_
   · refine le_trans (Z.runData.c.minimiser.le_regAvgSmallConst_of_two_mul_le ?_)
       (regAvgSmallConst_le_regAvgUniformConst G Z.runData.c.hr.pos.le PC.odd_L.pos)
     have hK : Z.runData.c.minimiser.B₃ = P.K.B₃ := Z.hasPreCouplingNumbers.B₃_eq
@@ -466,7 +495,7 @@ theorem restrict_backgroundField_eq_axialMinimiser (hZ : z.term.label.NoLargeFie
   have hW : ℓ.supportPlus ⊆ z.term.label.supportPlus :=
     hZ.supportPlus_eq_univ.symm ▸ subset_univ _
   have hε : 0 ≤ 5 / 2 * (Z.runData.c.ε z.n).toReal := by positivity
-  have hd := z.isRegularData_data hZ
+  have hd := z.isRegularData_data_five_halves hZ
   obtain ⟨h₁, h₂⟩ := z.flatData_small
   rw [z.backgroundField_eq]
   exact ⟨(z.minimiserSetting.isRegularData_averages_backgroundField hn (hZ.Ω_subset hi ℓ) hW hε h₁
@@ -492,8 +521,8 @@ theorem isMinimal_restrict_backgroundField (hZ : z.term.label.NoLargeFields) (hi
 /-- **The background of a flat term is the background of the earlier orders for its averages** ([WL]
 `lem:background-averages`: "whose configuration in the axial gauge is the background `U_i(V*_i)`";
 Core `prop:comparison`(i), `def:axial-gauge`): for a flat label of an order `i ≤ n` and data with
-`V_i = M^i(U_n)`, `U_i(V) = U_n`.  At `i = 0` the background is the datum `V₀ = U_n` itself; at
-`i = n` the data may be those of the term. -/
+`V_i = M^i(U_n)`, `U_i(V) = U_n`.  At `i = 0` the background is the datum
+`V₀ = U_n` itself. -/
 theorem backgroundField_averages_eq (hZ : z.term.label.NoLargeFields) (hi : i ≤ z.n)
     (hℓ : ℓ.NoLargeFields)
     (hV : V i = Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) :
