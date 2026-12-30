@@ -435,14 +435,11 @@ theorem card_domain_le :
     #A.toInsertionGroup.domain ≤ #(A.constituents.biUnion (TermConstituent.cubeSet Λ)) :=
   card_le_card (A.domain_subset hF hγ)
 
-/-- The traversal count of [WL] `lem:group-covering`(iv). -/
-theorem traversals_le :
-    #(A.toInsertionGroup.traversals C.M) ≤
-      ∑ u ∈ A.constituents, #(windowTraversals Λ u) := by
+/-- Every group traversal comes from a constituent window ([WL] `lem:group-covering`(iv)). -/
+theorem traversals_subset :
+    A.toInsertionGroup.traversals C.M ⊆ A.constituents.biUnion (windowTraversals Λ) := by
   have hs : (C.pi (k + 1) hk').side / C.M = C.L ^ (k + 1) := by
     rw [C.pi_side, CubeSystem.M, Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)]
-  refine le_trans (card_le_card ?_) (card_biUnion_le (s := A.constituents)
-    (t := windowTraversals Λ))
   rw [InsertionGroup.traversals_eq_placeTraversals, hs]
   intro z hz
   obtain ⟨p, hp, rfl⟩ := mem_image.1 hz
@@ -453,6 +450,12 @@ theorem traversals_le :
   obtain ⟨q, hq, e⟩ := Set.exists_blk_eq_of_mem_blockFill hp'
   obtain ⟨u, hu, hqu, -⟩ := A.exists_mem_window hF hγ (Set.Subset.refl _) hq
   exact mem_biUnion.2 ⟨u, hu, mem_image.2 ⟨q, hqu, e⟩⟩
+
+/-- The traversal count of [WL] `lem:group-covering`(iv). -/
+theorem traversals_le :
+    #(A.toInsertionGroup.traversals C.M) ≤
+      ∑ u ∈ A.constituents, #(windowTraversals Λ u) :=
+  (card_le_card (A.traversals_subset hF hγ)).trans card_biUnion_le
 
 include hP in
 /-- The extent bound of [WL] `lem:group-covering`(iv). -/

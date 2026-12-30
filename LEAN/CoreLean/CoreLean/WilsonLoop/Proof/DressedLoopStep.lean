@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -415,6 +416,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.card_domain_le.{0}
   have _ := @StepGroup.traversals_le.{0}
   have _ := @StepGroup.extent_le.{0}
+  -- Polymer vertices for the rooted sums (`lem:cube-set-sizes`(ii)) and the reduction
+  -- to connected sets with a product of vertex weights (`lem:group-weight`).
+  have _ := @StepGroup.reach_le_reachHat.{0}
+  have _ := @StepGroup.polymerCubeSize_le.{0}
+  have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
+  have _ := @StepGroup.vertexSize_vertexOf_le.{0}
+  have _ := @StepGroup.connected_vertexSet.{0}
+  -- Still to supply `ClusterBounds` at `B = φ̄` from Core `lem:fluctuation-kp`(iv), the vacuum
+  -- activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`, and `hH` from [WL] `prop:marked-size` and
+  -- Core `lem:fluctuation-kp`(ii) with `R` as in `eq:polymer-activity` without the clusters.
+  have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
   -- two members of a family of compatible merge classes (not merged, admissible across), so that
