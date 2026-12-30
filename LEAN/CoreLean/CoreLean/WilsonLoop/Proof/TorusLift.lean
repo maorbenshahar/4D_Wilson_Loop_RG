@@ -10,8 +10,10 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 * `periodPreimage` takes all copies of a region. It commutes with `CubeGrid.unionSites` and
   `CubeGrid.shrinkSites` on grids of equal side.
 * `Label.lift` takes preimages of the regions and keeps the copies of each relic box separate.
-* `TermAction.lift` pulls the cutoffs back into the action on the cover. They still satisfy
-  `Label.AreCutoffs` and give the pullback of the position-dependent coupling.
+* `Label.AreCutoffs.lift` and `invCouplingSq_comp` give validity of the pulled-back cutoffs
+  and the corresponding position-dependent coupling.
+* `TermAction.liftCutoffs` installs these cutoffs in a supplied action on the cover.
+  Identifying the cutoffs chosen for the term of the density on the cover remains open.
 
 ## Implementation notes
 
@@ -416,22 +418,10 @@ theorem lift_innerΛ (j : ℕ) (hj : j ≤ C.k) :
       periodPreimage (CubeSystem.size_dvd_size_onTorus hm) (ℓ.innerΛ j hj) := by
   exact CubeGrid.shrinkSites_periodPreimage _ (by rfl) _ _
 
-end Label
-
-namespace TermAction
-
-variable {N : ℕ} {P P' : Type*} (T : TermAction N C P) (U : TermAction N (C.onTorus m hm) P')
-
-/-- Lift the label-dependent cutoffs into the term action on the cover ([WL]
-`lem:action-two-tori`). The cover supplies its own families, collected domains, constant and
-relic terms, with possibly different pending variables. -/
-@[simps]
-def lift : TermAction N (C.onTorus m hm) P' :=
-  { U with cutoff := fun j ↦ T.cutoff j ∘ reducePeriod (CubeSystem.size_dvd_size_onTorus hm) }
-
-/-- Lifted cutoffs satisfy Core `def:density`(i) for the lifted label. -/
-theorem areCutoffs_lift {k : ℕ} {ℓ : Label C k} (h : ℓ.AreCutoffs T.cutoff) :
-    (ℓ.lift hm).AreCutoffs (T.lift hm U).cutoff := by
+/-- Pullback along the covering map preserves the cutoff conditions of Core
+`def:density`(i) on the lifted label. -/
+theorem AreCutoffs.lift {ℓ : Label C k} {φ : ℕ → Site C.size → ℝ} (h : ℓ.AreCutoffs φ) :
+    (ℓ.lift hm).AreCutoffs (fun j ↦ φ j ∘ reducePeriod (CubeSystem.size_dvd_size_onTorus hm)) := by
   intro j hj hj₁ hjk
   have hφ := h j hj hj₁ hjk
   refine ⟨fun _ ↦ hφ.nonneg _, fun _ ↦ hφ.le_one _, fun x hx ↦ hφ.eq_zero _ ?_,
@@ -440,13 +430,38 @@ theorem areCutoffs_lift {k : ℕ} {ℓ : Label C k} (h : ℓ.AreCutoffs T.cutoff
   · rw [ℓ.lift_innerΛ hm j hj] at hx
     exact (mem_periodPreimage _).1 hx
 
-/-- **Couplings agree** on all lifts ([WL] `lem:action-two-tori`, `eq:position-coupling`). -/
+end Label
+
+/-- The position-dependent inverse squared coupling commutes with pullback of the cutoff
+family along any map of sites ([WL] `eq:position-coupling`). -/
+theorem invCouplingSq_comp {n n' : ℕ} (g : ℕ → ℝ) (φ : ℕ → Site n → ℝ)
+    (f : Site n' → Site n) (k : ℕ) (x : Site n') :
+    invCouplingSq g (fun j ↦ φ j ∘ f) k x = invCouplingSq g φ k (f x) := by
+  simp only [invCouplingSq_eq, Function.comp_apply]
+
+namespace TermAction
+
+variable {N : ℕ} {P P' : Type*} (T : TermAction N C P) (U : TermAction N (C.onTorus m hm) P')
+
+/-- Install the pullbacks of `T`'s cutoffs in `U` ([WL] `lem:action-two-tori`).
+All other data, including pending variables and the families of terms, come from `U`. -/
+@[simps]
+def liftCutoffs : TermAction N (C.onTorus m hm) P' :=
+  { U with cutoff := fun j ↦ T.cutoff j ∘ reducePeriod (CubeSystem.size_dvd_size_onTorus hm) }
+
+/-- Lifted cutoffs satisfy Core `def:density`(i) for the lifted label. -/
+theorem areCutoffs_lift {k : ℕ} {ℓ : Label C k} (h : ℓ.AreCutoffs T.cutoff) :
+    (ℓ.lift hm).AreCutoffs (T.liftCutoffs hm U).cutoff :=
+  h.lift hm
+
+/-- For the cutoffs installed by `liftCutoffs`, the inverse squared coupling is the pullback
+of the original one ([WL] `lem:action-two-tori`). Identifying these cutoffs with those of the
+density's term `ℓ♯` on the cover is a separate step. -/
 @[simp]
 theorem invCouplingSq_lift (g : ℕ → ℝ) (k : ℕ) (x : Site (C.onTorus m hm).size) :
-    invCouplingSq g (T.lift hm U).cutoff k x =
-      invCouplingSq g T.cutoff k (reducePeriod (CubeSystem.size_dvd_size_onTorus hm) x) := by
-  rw [invCouplingSq_eq, invCouplingSq_eq]
-  rfl
+    invCouplingSq g (T.liftCutoffs hm U).cutoff k x =
+      invCouplingSq g T.cutoff k (reducePeriod (CubeSystem.size_dvd_size_onTorus hm) x) :=
+  invCouplingSq_comp g T.cutoff (reducePeriod (CubeSystem.size_dvd_size_onTorus hm)) k x
 
 end TermAction
 

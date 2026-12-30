@@ -516,14 +516,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
   -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii)).
-  -- Lift labels and cutoffs periodically. On a small domain use one section of the cover for
-  -- both regular families and the 𝐑-term (`lem:action-two-tori`). The run still has to identify
-  -- its families and the terms on the cover.
+  -- Periodic pullback gives valid cutoffs and pulls back the coupling. It remains to show
+  -- that the density's term ℓ♯ uses these cutoffs and to identify the families made by the run.
+  -- Compare the regular and 𝐑-terms through any common shift (`lem:action-two-tori`).
   have _ := @RetainedVariational.injOn_criticalRegularPeriodReduction
   have _ := @Label.lift_top
   have _ := @Label.mem_lift_relic_iff
-  have _ := @TermAction.areCutoffs_lift.{0, 0}
-  have _ := @TermAction.invCouplingSq_lift.{0, 0}
+  have _ := @Label.AreCutoffs.lift
+  have _ := @invCouplingSq_comp
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
   have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
   -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
