@@ -1913,6 +1913,7 @@ public import CoreLean.WilsonLoop.Core.MarkedFamilies
 public import CoreLean.WilsonLoop.Core.MarkedOddFactors
 public import CoreLean.WilsonLoop.Core.MarkedOldComponents
 public import CoreLean.WilsonLoop.Core.MarkedPolymerSum
+public import CoreLean.WilsonLoop.Core.MarkedSeeds
 public import CoreLean.WilsonLoop.Core.MatchedTerms
 public import CoreLean.WilsonLoop.Core.MeanActivityTerm
 public import CoreLean.WilsonLoop.Core.MeanAtPairs
@@ -2300,6 +2301,7 @@ public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.PolymerExpansion
 public import CoreLean.WilsonLoop.Core.PolymerGas
 public import CoreLean.WilsonLoop.Core.PolymerIncompatibility
+public import CoreLean.WilsonLoop.Core.PolymerRestriction
 public import CoreLean.WilsonLoop.Core.PotentialCollection
 public import CoreLean.WilsonLoop.Core.PotentialContinuity
 public import CoreLean.WilsonLoop.Core.PotentialData
@@ -4067,6 +4069,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Intermedi
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Linkings
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.Separated
+public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.TouchingPart
 public import CoreLean.WilsonLoop.ForMathlib.Data.Fin.Tuple.NeZero
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.CardTwo
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finset.GlueOn
