@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -635,6 +636,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @hessBil_eq_realPart_add
   have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
+  -- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`.
+  have _ := @MultiscaleAverages.exists_movedAverageAt
+  have _ := @MultiscaleAverages.MovedAverageAt.norm_le_sq
+  have _ := @MultiscaleAverages.norm_fderiv_firstRemainder
+  have _ := @PairConcrete.Bseq_succ_firstAverage
+  have _ := @PairConcrete.levelRelativeAverage_succ_firstAverage
+  have _ := @PairConcrete.levelRemainder_succ_firstAverage
+  have _ := @PairConcrete.C2_eq_levelC2
+  have _ := @PairConcrete.levelC2_succ_firstAverage
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
