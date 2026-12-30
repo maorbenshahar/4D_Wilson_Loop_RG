@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
+public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -283,6 +284,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf_and_isOfSizeOn
+  have _ := @resolvent_dif.{0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
