@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.Core.StepUnitFormSetting
 
 The step of Core `thm:small-field-step` on a torus writes the exponential of its family as a
 prefactor, the Gaussian integral `∫ e^{-⟨A, ΓA⟩/2} dA` times the factor
-`(γ_r/2π)^{N/2} ∏_c |det(L q_c)|⁻¹` of Core `lem:determinant-polymers`(iii) and
+`(γ_r/2π)^{N/2} (L^{-3d})^{N_c} ∏_c |det(L q_c)|⁻¹` (`FluctStep.prefactor`) of Core
+`lem:determinant-polymers`(iii) and
 `lem:jacobian-factor`, times the normalised fluctuation integral (`eq:step-torus-identity`).
 [WL] `lem:zero-coupling-family` identifies the prefactor with the normalisation `Z^{(j)}(U)` of
 the Gaussian measure of the level, up to an explicit constant. Its proof is a statement on
@@ -159,7 +160,8 @@ the free variables of the level (`gaussianNormalisation_eq`, quadratic form `C* 
 `e^{-levelZeroConstant} Z^{(j)}(U)` (`LevelPrefactor.prefactor_mul_gauss_eq`). -/
 structure LevelPrefactor (n m j : ℕ) (hj : j ≤ n) (U : GField G (P.chainScales n m).size)
     (γr gauss : ℝ) (c : ℂ) : Prop where
-  /-- No volume factor is lost in passing to functions on the free bonds. -/
+  /-- The Gaussian integral is that of the form of the level over the free bonds (no volume
+  factor is lost in passing to functions on the free bonds). -/
   gaussian : gauss = ∫ A, Real.exp (-unitRealForm G.lieInput_of_compactSpace
     (P.levelUnitData n m j hj U.toConfig) (P.levelSets n m j hj).starBonds A / 2)
   /-- The normalisation is positive. -/
@@ -315,8 +317,9 @@ theorem exists_levelPrefactor [ConnectedSpace G.carrier] :
 
 variable {P} in
 /-- **The prefactor of Core `eq:step-torus-identity` is `e^{-levelZeroConstant} Z^{(j)}(U)`**
-([WL] `lem:zero-coupling-family`): `(γ_r/2π)^{N/2} (L^{-3d})^{N_c} ∏_c |det(L q_c)|⁻¹` times the
-Gaussian integral of the step, for the step of `exists_levelPrefactor` (`exp_zeroTotal_eq`). -/
+([WL] `lem:zero-coupling-family`): the prefactor `(γ_r/2π)^{N/2} (L^{-3d})^{N_c} ∏_c |det(L q_c)|⁻¹`
+(`FluctStep.prefactor`) times the Gaussian integral of the step, for the step of
+`exists_levelPrefactor` (`exp_zeroTotal_eq`). -/
 theorem LevelPrefactor.prefactor_mul_gauss_eq [ConnectedSpace G.carrier] {n m j : ℕ} {hj : j ≤ n}
     {U : GField G (P.chainScales n m).size} {R₀ : SeqDom}
     {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L} {ν : SettingNumbers}
@@ -325,16 +328,8 @@ theorem LevelPrefactor.prefactor_mul_gauss_eq [ConnectedSpace G.carrier] {n m j 
     {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀} {X : FluctStep 𝔫 𝒢 𝒞}
     (h : P.LevelPrefactor n m j hj U 𝔫.F.γr X.gauss X.zeroTotal) (hΛ : 𝒢.Λ = univ)
     (hq : ∀ c : Bd 𝒢.S (j + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
-    (((𝔫.F.γr / (2 * Real.pi)) ^
-          (((Module.finrank ℝ (VR G.lieInput_of_compactSpace) * X.nBonds : ℕ) : ℝ) / 2) *
-        (1 * ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR G.lieInput_of_compactSpace)))⁻¹) ^
-          Fintype.card (Bd 𝒢.S (j + 1)) : ℝ) : ℂ) *
-        ((∏ c : Bd 𝒢.S (j + 1),
-          (1 * |LinearMap.det (restrR G.lieInput_of_compactSpace
-            (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S)) (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) *
-          X.gauss =
-      Complex.exp (-(P.levelZeroConstant n m j hj 𝔫.F.γr : ℂ)) *
-        (P.levelNormalisation n m j hj U.toConfig : ℂ) :=
+    (X.prefactor hq : ℂ) * X.gauss = Complex.exp (-(P.levelZeroConstant n m j hj 𝔫.F.γr : ℂ)) *
+      (P.levelNormalisation n m j hj U.toConfig : ℂ) :=
   (X.exp_zeroTotal_eq hΛ hq).symm.trans h.exp_eq
 
 end ZeroCouplingSetting
