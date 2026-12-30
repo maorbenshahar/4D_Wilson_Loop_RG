@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TreatedMass
 public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Gaussian.PiNormSq
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
@@ -24,10 +25,10 @@ the integral bound of `prop:lumped-real` from a bound of the exponent.
 
 * `Label.IsSmallOld.treatedMass_eq`: `m_X` is the product of the masses of the box, of the stages,
   and of the Gaussian integrals of the outer variables.
-* `Label.stageVariableMeasure_univ_le_one`: a stage has at most the mass one if `δ'_j ≤ 1/2`.
 * `Label.lintegral_exp_cplVariableMeasure_le`: the integral of an outer variable is at most
   `(8π/γ₀)^{𝖽 #𝖡^out/2}`.
-* `Label.IsSmallOld.treatedMass_le`: the three bounds together.
+* `Label.IsSmallOld.treatedMass_le`: the three bounds together; this is
+  `Label.IsSmallOld.lintegral_exp_fluctVariableMeasure_le` (`Core/TreatedMass.lean`) for `m_X`.
 * `Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le`: **the integral of `prop:lumped-real`**.
 
 ## Implementation notes
@@ -69,15 +70,6 @@ section Stage
 
 variable {ℓ : Label C n} {P : ROperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
   {𝔫 : StageNumbers C G} {j : ℕ} {hj : j < n}
-
-/-- **The coordinates of a stage have at most the mass one** (Core, `lem:component-cost`, "The mass
-`m_X`") if `δ'_j ≤ 1/2`: the Jacobian `g_j^{𝖽 #D*_j}` changes the coordinates to `g_j B_j`, and the
-ball `‖Y‖ < δ'_j` of `𝔤` has at most the volume one. -/
-theorem stageVariableMeasure_univ_le_one (hg : 0 < 𝔫.g j) (hδ : P.δ' j ≤ 1 / 2) :
-    ℓ.stageVariableMeasure P X 𝔫 j hj Set.univ ≤ 1 := by
-  rw [stageVariableMeasure_univ hg]
-  exact pow_le_one₀ zero_le ((measure_mono (LieSpace.opBall_subset_ball _)).trans
-    (InnerProductSpace.volume_ball_le_one 0 hδ))
 
 /-- **The Gaussian integral of an outer variable** (Core, `lem:component-cost`, "The mass `m_X`"):
 the measure `χ^{(j)}_cpl ν^{(j)}_X` is at most the Lebesgue measure, so that
@@ -165,12 +157,8 @@ theorem treatedMass_le {γ₀ : ℝ} (hγ₀ : 0 < γ₀) (hg : ∀ m < P.depth,
     hX.treatedMass hL 𝔫 t R γ₀ ≤ ENNReal.ofReal (√(8 * Real.pi / γ₀) ^
       (Module.finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ∑ m : Fin P.depth,
         #(ℓ.componentOuterBonds X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2)))) := by
-  rw [treatedMass_eq, mul_sum, ← prod_pow_eq_pow_sum,
-    ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ by positivity]
-  refine (mul_le_of_le_one_left' (hX.boxVariableMeasure_univ_le_one hL _ R)).trans ?_
-  refine (mul_le_of_le_one_left' (prod_le_one fun m _ ↦
-    stageVariableMeasure_univ_le_one (hg _ m.2) (hδ _ m.2))).trans ?_
-  exact prod_le_prod fun m _ ↦ lintegral_exp_cplVariableMeasure_le hγ₀ _
+  rw [mul_sum, ← prod_pow_eq_pow_sum]
+  exact hX.lintegral_exp_fluctVariableMeasure_le hL t R hg hδ hγ₀
 
 /-! ### The integral -/
 
