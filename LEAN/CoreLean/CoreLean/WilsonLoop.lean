@@ -498,6 +498,7 @@ public import CoreLean.WilsonLoop.Core.CellAssembly
 public import CoreLean.WilsonLoop.Core.CellAtOrigin
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.CellCancellationFar
+public import CoreLean.WilsonLoop.Core.CellCancellationNear
 public import CoreLean.WilsonLoop.Core.CellCancellationSetting
 public import CoreLean.WilsonLoop.Core.CellCancellationWeighted
 public import CoreLean.WilsonLoop.Core.CellCentreBall
