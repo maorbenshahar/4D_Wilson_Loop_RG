@@ -394,6 +394,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- The classes of `prop:regrouping` and their geometry for the count and the new form
   -- (`lem:group-covering`(iii)–(iv)).
   have _ := @StepGroup.ofFamily.{0}
+  have _ := @StepGroup.nonempty_of_mem_groups.{0}
+  have _ := @StepGroup.exists_insertionGroup.{0}
+  -- Read the ordered product from a piece boundary even on a fully covered loop.
+  have _ := @StepGroup.head_mem_pieceStarts.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}
