@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellKernelForm
 public import CoreLean.WilsonLoop.Core.CellKernelMoments
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
 
 /-!

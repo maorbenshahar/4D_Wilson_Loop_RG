@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ActionMoments
 public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
@@ -35,12 +36,6 @@ open Filter Set
 open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
-
-/-- At nonnegative distances a smaller decay rate gives a larger exponential bound
-(Core `lem:cell-energy`, the common rate for the moments). -/
-theorem Real.exp_neg_mul_le_exp_neg_mul {δ δ' n : ℝ} (hδ : δ ≤ δ') (hn : 0 ≤ n) :
-    Real.exp (-δ' * n) ≤ Real.exp (-δ * n) :=
-  Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right (neg_le_neg hδ) hn)
 
 namespace CoreLean
 
