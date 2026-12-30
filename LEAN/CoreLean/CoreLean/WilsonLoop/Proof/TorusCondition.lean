@@ -112,6 +112,14 @@ theorem dependenceRange_le_dependenceRangeBound (S : PC.TubeSetting) (hL : 36 �
   field_simp
   nlinarith [sq_nonneg ((L : ℝ) - 36)]
 
+/-- The second inequality of [WL] `lem:torus-condition`. It uses only the numerical
+dependence-range estimate, independently of the stopping step. -/
+theorem sixteen_mul_dependenceRange_le_sixteen_mul_dependenceRangeBound
+    (S : PC.TubeSetting) (hL : 36 ≤ L) {j : ℕ} (hj : j ≤ S.K) :
+    16 * (L : ℝ) * S.cubeSystem.dependenceRange j ≤
+      16 * (L : ℝ) * S.cubeSystem.dependenceRangeBound j :=
+  mul_le_mul_of_nonneg_left (S.dependenceRange_le_dependenceRangeBound hL hj) (by positivity)
+
 /-- **The torus condition** ([WL] `lem:torus-condition`, both inequalities).
 At every scale up to stopping, `16 L` times the numerical radius of `eq:dependence-range` fits in
 a quarter period (`dependenceRange` is a number; containment of dependence sets is not claimed
@@ -123,24 +131,22 @@ theorem torus_condition (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ} (hq : S.
       16 * (L : ℝ) * S.cubeSystem.dependenceRange j ≤
         16 * (L : ℝ) * S.cubeSystem.dependenceRangeBound j :=
   ⟨S.sixteen_mul_dependenceRangeBound_le_torusMargin hL hq hk hj,
-    mul_le_mul_of_nonneg_left
-      (S.dependenceRange_le_dependenceRangeBound (by omega) (hj.trans S.le_cutoff)) (by positivity)⟩
-
-/-- `16 L R_D^{(j)} ≤ ι_{T,j}` ([WL] `lem:torus-condition`, the two inequalities composed), the
-form used by the embedding test ("`ι/4 - 2 R_D ≥ ι/8`"). -/
-theorem sixteen_mul_dependenceRange_le_torusMargin (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ}
-    (hq : S.IsLevel q) (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
-    {j : ℕ} (hj : j ≤ S.k) :
-    16 * (L : ℝ) * S.cubeSystem.dependenceRange j ≤ S.cubeSystem.torusMargin j :=
-  have h := S.torus_condition hL hq hk hj
-  h.2.trans h.1
+    S.sixteen_mul_dependenceRange_le_sixteen_mul_dependenceRangeBound
+      (by omega) (hj.trans S.le_cutoff)⟩
 
 /-- The composite of [WL] `lem:torus-condition` on every torus admitting the step. -/
 theorem Admits.sixteen_mul_dependenceRange_le_torusMargin (h : S.Admits) (hL : 192 ≤ L)
     {j : ℕ} (hj : j ≤ S.k) : S.cubeSystem.TorusCondition j := by
   rw [CubeSystem.TorusCondition, cubeSystem_L]
-  exact (mul_le_mul_of_nonneg_left
-    (S.dependenceRange_le_dependenceRangeBound (by omega) (hj.trans S.le_cutoff))
-    (by positivity)).trans (h.sixteen_mul_dependenceRangeBound_le_torusMargin hL hj)
+  exact (S.sixteen_mul_dependenceRange_le_sixteen_mul_dependenceRangeBound
+    (by omega) (hj.trans S.le_cutoff)).trans
+      (h.sixteen_mul_dependenceRangeBound_le_torusMargin hL hj)
+
+/-- `16 L R_D^{(j)} ≤ ι_{T,j}` ([WL] `lem:torus-condition`, the two inequalities composed), the
+form used by the embedding test ("`ι/4 - 2 R_D ≥ ι/8`"). -/
+theorem sixteen_mul_dependenceRange_le_torusMargin (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ}
+    (hq : S.IsLevel q) (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
+    {j : ℕ} (hj : j ≤ S.k) : S.cubeSystem.TorusCondition j :=
+  (S.admits_of_add_stoppingIndex_le hk hq).sixteen_mul_dependenceRange_le_torusMargin hL hj
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
