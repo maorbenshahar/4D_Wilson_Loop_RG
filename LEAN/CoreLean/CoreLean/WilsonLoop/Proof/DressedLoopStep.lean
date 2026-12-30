@@ -671,8 +671,18 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Label.mem_lift_relic_iff
   have _ := @Label.AreCutoffs.lift
   have _ := @invCouplingSq_comp
+  -- Install the cutoffs while keeping the other data of the action on the cover.
+  have _ := @TermAction.liftCutoffs.{0, 0}
+  have _ := @TermAction.liftCutoffs_cutoff_apply.{0, 0}
+  have _ := @TermAction.liftCutoffs_R.{0, 0}
+  have _ := @TermAction.liftCutoffs_collected.{0, 0}
+  have _ := @TermAction.liftCutoffs_B.{0, 0}
+  have _ := @TermAction.liftCutoffs_const.{0, 0}
+  have _ := @TermAction.liftCutoffs_relic.{0, 0}
+  have _ := @TermAction.areCutoffs_lift.{0, 0}
+  have _ := @TermAction.invCouplingSq_lift.{0, 0}
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
-  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+  have _ := @StepFrame.FamiliesAgree.exists_termsAgreeOn
   -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
