@@ -43,6 +43,15 @@ def oldRootedTotal (K CS' E ρ : ℝ) : ℝ :=
 def sizeBoundTotal (ν A B O : ℝ) : ℝ :=
   A + B + 2 / ν * (A + B + O) * O + 2 / ν * (B + O) * A
 
+/-- Counting every polymer as a free root saves the last, nonnegative term in
+[WL] `eq:size-bound-new`. Taking `A = Eα + E'α` gives the bracket of `eq:collar-count`
+for groups modelled by `StepGroup`. The count with collar occurrences, exterior
+tensors and suprema over outer fields and the collar space remains open. -/
+theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO : 0 ≤ B + O) :
+    A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
+  rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
+  exact le_add_of_nonneg_right (by positivity)
+
 /-- [WL] `eq:size-constant`. The factor six includes both the subtraction and the
 passage from cubes to traversals. -/
 def productionConstant (ν β₀ Cα : ℝ) : ℝ :=

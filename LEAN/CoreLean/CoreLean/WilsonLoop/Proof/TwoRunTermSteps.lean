@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -291,6 +292,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf_and_isOfSizeOn
   have _ := @resolvent_dif.{0}
+  -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
+  have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
+  have _ := @exists_isLocalisedWeight_stepZeta
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

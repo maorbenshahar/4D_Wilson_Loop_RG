@@ -27,8 +27,9 @@ integral through the old families.
 * `ZeroCouplingSetting.levelOldTotal`: the total `Σ_{i ≤ j} (Σ_z 𝐄^{(i)}(U, z) - β_i A(U))` of the
   old terms.
 * `ZeroCouplingSetting.chainOldAction`: the old action of the level `j` on a torus of the chain;
-  `chainFieldAverage`, `chainGaussForm`, `chainRemainder`, `chainLevelFunctional`: the averages,
-  the form `Γ`, the remainder `𝐏` and the step functional there (abbreviations).
+  `chainFieldAverage`, `chainGaussForm`, `chainRemainder`, `chainExponent`,
+  `chainLevelFunctional`: the averages, the form `Γ`, the remainder `𝐏`, the exponent of the
+  fluctuation integral and the step functional there (abbreviations).
 * `ZeroCouplingSetting.IsOldFamiliesOn`: old families of a step on one torus, with what the old
   action reads of them (the step functional on the regular minimal configurations of their levels,
   and the gauge invariance of their totals there); no pair setting.
@@ -144,6 +145,16 @@ abbrev chainRemainder (P : ZeroCouplingSetting G L) (n m j : ℕ)
       j hj) : ℝ :=
   torusRemainder P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
     Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g W A
+
+/-- **The exponent of the fluctuation integral of the step `j → j + 1`** on the torus `𝕋_m` of the
+chain, with the coupling `g` and the old action `E`, at the averages `W` (`torusExponent`). -/
+abbrev chainExponent (P : ZeroCouplingSetting G L) (n m j : ℕ)
+    (hj : j + 1 ≤ (P.chainScales n m).k) (g : ℝ) (E : GField G (P.chainScales n m).size → ℝ)
+    (W : GField G ((P.chainScales n m).cellNum (j + 1)))
+    (A : TorusFluct G.lieInput_of_compactSpace (P.chainScales n m) P.e Scales.le_mT_torusChain P.R
+      j hj) : ℝ :=
+  torusExponent P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+    Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g E W A
 
 /-- **The step functional of the level `j + 1`** on the torus `𝕋_m` of the chain
 (`torusLevelFunctional`). -/
@@ -525,9 +536,8 @@ theorem eventually_exp_torusExponent_eq_of_isOldFamiliesOn [ConnectedSpace G.car
                     (P.chainMovedMinimiser n m j (Nat.succ_le_succ j.is_le) (g j) U
                       A).toConfig -
                   P.levelOldTotal β j.is_le T U.toConfig)) =
-            Real.exp (torusExponent P.isLogRadius G.lieInput_of_compactSpace
-              (P.chainScales n m) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j
-              (Nat.succ_le_succ j.is_le) (g j) (P.chainOldAction g β χ n m j)
+            Real.exp (P.chainExponent n m j (Nat.succ_le_succ j.is_le) (g j)
+              (P.chainOldAction g β χ n m j)
               (P.chainFieldAverage n m (j + 1) (Nat.succ_le_succ j.is_le) U) A) := by
   filter_upwards [eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn,
     eventually_mapsTo_chainRegularLevel] with P ⟨ρ₁, hρ₁, hold⟩ ⟨ρ₂, hρ₂, hmaps⟩
@@ -572,9 +582,8 @@ theorem eventually_exp_torusExponent_eq [ConnectedSpace G.carrier] (hL : Odd L) 
                     (P.chainMovedMinimiser n (m + l) j (Nat.succ_le_succ j.is_le) (g j) U
                       A).toConfig -
                   P.levelOldTotal β j.is_le (fun i ↦ (T i l).E) U.toConfig)) =
-            Real.exp (torusExponent P.isLogRadius G.lieInput_of_compactSpace
-              (P.chainScales n (m + l)) P.e Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j
-              (Nat.succ_le_succ j.is_le) (g j) (P.chainOldAction g β χ n (m + l) j)
+            Real.exp (P.chainExponent n (m + l) j (Nat.succ_le_succ j.is_le) (g j)
+              (P.chainOldAction g β χ n (m + l) j)
               (P.chainFieldAverage n (m + l) (j + 1) (Nat.succ_le_succ j.is_le) U) A) := by
   exact eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn hL h28 K
     eventually_exp_torusExponent_eq_of_isOldFamiliesOn

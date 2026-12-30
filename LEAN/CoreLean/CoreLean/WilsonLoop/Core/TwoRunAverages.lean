@@ -157,6 +157,12 @@ theorem pairForm0_blockLift (hj : j < k) (V : Config N (nn h m k j)) (a : ℂ)
 
 end SequenceOperators
 
+/-- The transport of a `0`-form for Core `eq:block-average` is substitution of the size. -/
+theorem Form0.castₗ_eq_transport {n n' : ℕ} (e : n = n') (l : Form0 N n) :
+    Form0.castₗ e l = (e ▸ l : Form0 N n') := by
+  subst e
+  rfl
+
 /-! ### The first step of run B -/
 
 namespace MultiscaleAverages
@@ -186,36 +192,47 @@ def firstQ (U : Config N (nn h m (k + 1) 0)) :
 theorem firstQ_apply (U : Config N (nn h m (k + 1) 0)) (A : Form1 N (nn h m (k + 1) 0)) :
     firstQ U A = Form1.castₗ (nn_succ_succ h m k 0) (Qstep h m (k + 1) 0 U A) := rfl
 
+/-- A rule on fine sites evaluated at the coarse-grid site `Ly` commutes with transport
+of the two lattice sizes (Core `def:relative-average-order`, `eq:block-average`). The
+additional input `A` can be a site field or a bond field. -/
+theorem cast_coarsen_apply {α : ℕ → Type*} {β : Type*} (h : ℕ)
+    (F : ∀ n [NeZero n], Config N n → α n → Site n → β)
+    {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
+    (V : Config N n₀) (A : α n₀) (y : Site n₁') :
+    F n₀ V A (fun ν ↦ (((2 * h + 1) * (y.cast e₁.symm ν).val : ℕ) : ZMod n₀)) =
+      F n₀' (V.cast e₀) (e₀ ▸ A) (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) := by
+  subst e₀ e₁
+  rfl
+
+/-- Transport of a per-bond map of a configuration and a `1`-form at the coarse-grid sites.
+This covers both the linear and logarithmic steps of Core `def:relative-average-order`. -/
+theorem cast_coarsen (h : ℕ) (F : ∀ n [NeZero n], Config N n → Form1 N n → Site n → Fin 4 → Mat)
+    {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
+    (V : Config N n₀) (B : Form1 N n₀) :
+    Form1.cast e₁ (fun μ (y : Site n₁) ↦
+      F n₀ V B (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) μ) =
+    fun μ (y : Site n₁') ↦ F n₀' (V.cast e₀) (Form1.cast e₀ B)
+      (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) μ := by
+  funext μ y
+  rw [Form1.cast_apply_eq]
+  exact congrFun (cast_coarsen_apply (α := Form1 N) h F e₀ e₁ V B y) μ
+
 /-- The average `M` of a step depends on the lattices only through their sizes. -/
 theorem Mcfg_succ_cast (j : ℕ) (V : Config N (nn h m (k + 1) (j + 1))) :
     (Mcfg h m (k + 1) inN log (j + 1) V).cast (nn_succ_succ h m k (j + 1)) =
       Mcfg h m k inN log j (V.cast (nn_succ_succ h m k j)) := by
-  have key : ∀ {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
-      (V : Config N n₀),
-      Config.cast e₁ (fun κ (y : Site n₁) ↦ AverageHolo.avgG inN log V
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) κ h (2 * h + 1)) =
-      fun κ (y : Site n₁') ↦ AverageHolo.avgG inN log (V.cast e₀)
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) κ h (2 * h + 1) := by
-    intro n₀ n₀' n₁ n₁' _ _ e₀ e₁ V
-    subst e₀ e₁
-    rfl
-  exact key _ _ V
+  funext μ y
+  rw [Config.cast_apply_eq]
+  exact cast_coarsen_apply (α := fun _ ↦ Unit) h
+    (fun _ _ W _ x ↦ AverageHolo.avgG inN log W x μ h (2 * h + 1))
+    _ (nn_succ_succ h m k (j + 1)) V () y
 
 /-- The linear part `Q(V)` of a step depends on the lattices only through their sizes. -/
 theorem castₗ_Qstep_succ (j : ℕ) (V : Config N (nn h m (k + 1) (j + 1)))
     (A : Form1 N (nn h m (k + 1) (j + 1))) :
     Form1.castₗ (nn_succ_succ h m k (j + 1)) (Qstep h m (k + 1) (j + 1) V A) =
-      Qstep h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) A) := by
-  have key : ∀ {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
-      (V : Config N n₀) (A : Form1 N n₀),
-      Form1.cast e₁ (fun κ (y : Site n₁) ↦ Qlin V
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) κ h A) =
-      fun κ (y : Site n₁') ↦ Qlin (V.cast e₀)
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) κ h (Form1.cast e₀ A) := by
-    intro n₀ n₀' n₁ n₁' _ _ e₀ e₁ V A
-    subst e₀ e₁
-    rfl
-  exact key _ _ V A
+      Qstep h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) A) :=
+  cast_coarsen h (fun _ _ W B x μ ↦ Qlin W x μ h B) _ _ V A
 
 /-- **`M^{j+1}_B(U) = M^j_A(Ũ)`** (Supplement, the proof of `lem:two-run-averages`(i)). -/
 theorem Mpow_succ_cast (U : Config N (nn h m (k + 1) 0)) :
@@ -266,16 +283,10 @@ theorem castₗ_QpStep_succ (j : ℕ) (V : Config N (nn h m (k + 1) (j + 1)))
     (lam : Form0 N (nn h m (k + 1) (j + 1))) :
     Form0.castₗ (nn_succ_succ h m k (j + 1)) (QpStep h m (k + 1) (j + 1) V lam) =
       QpStep h m k j (V.cast (nn_succ_succ h m k j)) (Form0.castₗ (nn_succ_succ h m k j) lam) := by
-  have key : ∀ {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
-      (V : Config N n₀) (l : Form0 N n₀),
-      Form0.castₗ e₁ (fun y : Site n₁ ↦ blockAvg V l
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) h) =
-      fun y : Site n₁' ↦ blockAvg (V.cast e₀) (Form0.castₗ e₀ l)
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) h := by
-    intro n₀ n₀' n₁ n₁' _ _ e₀ e₁ V l
-    subst e₀ e₁
-    rfl
-  exact key _ _ V lam
+  funext y
+  rw [Form0.castₗ_eq_transport (nn_succ_succ h m k j)]
+  exact cast_coarsen_apply (α := Form0 N) h (fun _ _ W l x ↦ blockAvg W l x h)
+    _ (nn_succ_succ h m k (j + 1)) V lam y
 
 /-- **`Q'^B_{n+1}(U) = Q'^A_n(Ũ) Q'₁`** (Supplement, `lem:two-run-averages`(i)), on the lattice
 `T^{(n)}` of run A. -/
