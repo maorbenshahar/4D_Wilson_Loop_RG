@@ -1,16 +1,24 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
-public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Polymer vertices without members
 
+## Main definitions
+
+`MemberlessVertexData` encodes the vertices, their cube counts and the numerical conditions.
+`PolymerFiber` records the choices at one polymer. `PolymerKPInput` collects the two
+cluster estimates and the smallness conditions for `polymerMajorant`.
+
 ## Main statements
 
 `rootedSumLE_polymer` counts vertices whose polymer contains a given cube.
 `rootedSumLE_collar` applies the root reduction and adds the two totals.
+`IsDressed.rootedSumLE_polymerWeight_on` supplies the reduction on occurring vertices.
+`PolymerKPInput.of_forall` derives both smallness conditions from the uniform KP estimates.
 
 ## Implementation notes
 
@@ -119,18 +127,102 @@ def polymerMajorant (B B₀ : Multiset (Finset (Cube m)) → ℝ) (ν a r c κ' 
     (∏ Γ ∈ T, weightedCharge (linkArgument B Γ) Γ) *
     ∏ Γ ∈ T', weightedCharge (2 * (B Γ + B₀ Γ)) Γ
 
+/-- Nonnegativity of the majorant after [WL] `eq:root-reduction`, also for
+combinations of components and clusters absent from the vertex set. -/
+theorem polymerMajorant_nonneg {a : ℝ} (ha : 0 ≤ a) (hB : ∀ Γ, 0 ≤ B Γ)
+    (hB₀ : ∀ Γ, 0 ≤ B₀ Γ) (P : Finset (Cube m)) (y : Finset ι)
+    (t t' : Finset (Multiset (Finset (Cube m)))) :
+    0 ≤ polymerMajorant B B₀ ν a r c κ' P y t t' := by
+  exact mul_nonneg (mul_nonneg (by positivity)
+    (prod_nonneg fun Γ _ ↦ weightedCharge_nonneg (linkArgument_nonneg (hB Γ)) Γ))
+    (prod_nonneg fun Γ _ ↦ weightedCharge_nonneg
+      (mul_nonneg zero_le_two (add_nonneg (hB Γ) (hB₀ Γ))) Γ)
+
+/-- The two local cluster bounds and the smallness estimates used in
+[WL] `prop:collar-count`. Uniform KP bounds supply this input by `of_forall`. -/
+structure PolymerKPInput (M : Finset (Cube m)) (B B₀ : Multiset (Finset (Cube m)) → ℝ)
+    (c : ℝ) : Prop where
+  present : WeightedClusterBound M B (c * #M)
+  reference : WeightedClusterBound M B₀ (c * #M)
+  linkArgument_le_one : ∀ Γ, ClusterNotSim Γ M → linkArgument B Γ ≤ 1
+  exp_two_add_le : ∀ Γ, ClusterNotSim Γ M → exp (2 * (B Γ + B₀ Γ)) ≤ exp 1
+
+/-- Apply Core `lem:fluctuation-kp`(iv) at one cube incompatible with the cluster.
+The resulting bound pays for the exponential in [WL] `eq:vertex-constants`. -/
+theorem WeightedClusterBound.exp_mul_le_of_forall
+    (h : ∀ P, WeightedClusterBound P B (c * #P)) {M Γ} (hΓ : ClusterNotSim Γ M) :
+    exp (9 * log 2 * clusterVolume Γ) * B Γ ≤ c := by
+  obtain ⟨Z, hZ, i, hi, j, _, hij⟩ := hΓ
+  have hj : ClusterNotSim Γ {j} := ⟨Z, hZ, i, hi, j, mem_singleton_self _, hij⟩
+  have hb := (h {j}).sum_le {Γ} (by simpa using hj)
+  rw [sum_singleton, card_singleton, Nat.cast_one, mul_one] at hb
+  rw [mul_comm]
+  exact (mul_le_mul_of_nonneg_left
+    (exp_le_exp.mpr (le_add_of_nonneg_right (clusterVolume_nonneg Γ)))
+    ((h {j}).nonneg Γ)).trans hb
+
+/-- In [WL] `prop:collar-count` the uniform KP bounds on the two terms suffice
+for both smallness conditions, under the existing absorption inequality. -/
+theorem PolymerKPInput.of_forall (hc : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1)
+    (h : ∀ P, WeightedClusterBound P B (c * #P))
+    (h₀ : ∀ P, WeightedClusterBound P B₀ (c * #P)) (M : Finset (Cube m)) :
+    PolymerKPInput M B B₀ c := by
+  have hsmall : 4 * c ≤ 1 := by
+    by_contra! hc'
+    nlinarith [exp_one_gt_two]
+  refine ⟨h M, h₀ M, ?_, ?_⟩
+  · intro Γ hΓ
+    rw [linkArgument, mul_assoc]
+    linarith [WeightedClusterBound.exp_mul_le_of_forall h hΓ]
+  intro Γ hΓ
+  have hd : 1 ≤ exp (9 * log 2 * clusterVolume Γ) :=
+    one_le_exp_iff.mpr (mul_nonneg (mul_nonneg (by norm_num) (log_nonneg (by norm_num)))
+      (clusterVolume_nonneg Γ))
+  have hb : B Γ ≤ c := (le_mul_of_one_le_left ((h M).nonneg Γ) hd).trans
+    (WeightedClusterBound.exp_mul_le_of_forall h hΓ)
+  have hb₀ : B₀ Γ ≤ c := (le_mul_of_one_le_left ((h₀ M).nonneg Γ) hd).trans
+    (WeightedClusterBound.exp_mul_le_of_forall h₀ hΓ)
+  exact exp_le_exp.mpr (by linarith)
+
+/-- At fixed polymer, the three choices in [WL] `prop:rooted-sums`(iv)
+and `prop:collar-count`. The polymer here need not be connected. -/
+structure PolymerFiber (s : Finset V) (M : Finset (Cube m)) (F : Finset ι)
+    (Y : V → Finset ι) (T T' : V → Finset (Multiset (Finset (Cube m)))) : Prop where
+  injOn : Set.InjOn (fun v ↦ (Y v, T v, T' v)) s
+  fine : ∀ v ∈ s, (Y v).Nonempty ∧ Y v ⊆ F
+  links : ∀ v ∈ s, ∀ Γ ∈ T v, ClusterNotSim Γ M
+  collar : ∀ v ∈ s, ∀ Γ ∈ T' v, ClusterNotSim Γ M
+
+/-- Encoding and numerical conditions for the vertices without members in
+[WL] `prop:rooted-sums`(iv). The index type `ι` names the fine cubes. -/
+structure MemberlessVertexData (U : Set V) (M : V → Finset (Cube m)) (ι : Type*)
+    (L : ℕ) (ν Λ r c κ' : ℝ) where
+  /-- Available fine cubes of each polymer. -/
+  fine : Finset (Cube m) → Finset ι
+  /-- Union of the cubes of the selected components. -/
+  selected : V → Finset ι
+  /-- Clusters carried by the vertex. -/
+  links : V → Finset (Multiset (Finset (Cube m)))
+  /-- Further clusters from `eq:collar-occurrences`. -/
+  collar : V → Finset (Multiset (Finset (Cube m)))
+  injOn : Set.InjOn (fun v ↦ (M v, selected v, links v, collar v)) U
+  isConn : ∀ v ∈ U, IsConn (M v)
+  card_fine_le : ∀ v ∈ U, #(fine (M v)) ≤ L ^ 4 * #(M v)
+  fine_nonempty_subset : ∀ v ∈ U, (selected v).Nonempty ∧ selected v ⊆ fine (M v)
+  link_notSim : ∀ v ∈ U, ∀ Γ ∈ links v, ClusterNotSim Γ (M v)
+  collar_notSim : ∀ v ∈ U, ∀ Γ ∈ collar v, ClusterNotSim Γ (M v)
+  one_le : 1 ≤ Λ
+  reserve_le : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)
+  ten_le_rate : 10 ≤ r
+  component_le : (L : ℝ) ^ 4 * exp (-κ') ≤ 1
+  cost_le : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1
+
 /-- Sum the three independent upper bounds at fixed polymer, as in the proof of
 [WL] `prop:collar-count`. Injectivity prevents counting the same data twice. -/
 theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F : Finset ι)
     (hF : #F ≤ L ^ 4 * #M) (hκ : (L : ℝ) ^ 4 * exp (-κ') ≤ 1)
     (hc : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1)
-    (hB : WeightedClusterBound M B (c * #M)) (hB₀ : WeightedClusterBound M B₀ (c * #M))
-    (hx : ∀ Γ, ClusterNotSim Γ M → linkArgument B Γ ≤ 1)
-    (he : ∀ Γ, ClusterNotSim Γ M → exp (2 * (B Γ + B₀ Γ)) ≤ exp 1)
-    (s : Finset V) (hi : Set.InjOn (fun v ↦ (Y v, T v, T' v)) s)
-    (hy : ∀ v ∈ s, (Y v).Nonempty ∧ Y v ⊆ F)
-    (ht : ∀ v ∈ s, ∀ Γ ∈ T v, ClusterNotSim Γ M)
-    (ht' : ∀ v ∈ s, ∀ Γ ∈ T' v, ClusterNotSim Γ M) :
+    (kp : PolymerKPInput M B B₀ c) {s : Finset V} (data : PolymerFiber s M F Y T T') :
     ∑ v ∈ s, polymerMajorant B B₀ ν a r c κ' M (Y v) (T v) (T' v) ≤
       exp (198 * ν) * a * ((L : ℝ) ^ 4 * exp (-κ')) * exp (-(r - 3) * #M) := by
   classical
@@ -140,37 +232,31 @@ theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F
     ∏ Γ ∈ t, weightedCharge (linkArgument B Γ) Γ
   let j := fun t : Finset (Multiset (Finset (Cube m))) ↦
     ∏ Γ ∈ t, weightedCharge (2 * (B Γ + B₀ Γ)) Γ
-  have hl (t) : 0 ≤ l t := by
-    refine prod_nonneg fun Γ _ ↦ ?_
-    have := hB.nonneg Γ
-    unfold weightedCharge linkArgument
-    positivity
-  have hj (t) : 0 ≤ j t := by
-    refine prod_nonneg fun Γ _ ↦ ?_
-    have := hB.nonneg Γ
-    have := hB₀.nonneg Γ
-    unfold weightedCharge
-    positivity
+  have hl (t) : 0 ≤ l t := prod_nonneg fun Γ _ ↦
+    weightedCharge_nonneg (linkArgument_nonneg (kp.present.nonneg Γ)) Γ
+  have hj (t) : 0 ≤ j t := prod_nonneg fun Γ _ ↦
+    weightedCharge_nonneg (mul_nonneg zero_le_two
+      (add_nonneg (kp.present.nonneg Γ) (kp.reference.nonneg Γ))) Γ
   have hD : 0 ≤ D := by unfold D; positivity
-  have hf (y) : 0 ≤ f y := (exp_pos _).le
-  have hlink := hB.sum_link_le hx (s.image T) (by
+  have hlink := kp.present.sum_link_le kp.linkArgument_le_one (s.image T) (by
     rintro _ h
     obtain ⟨v, hv, rfl⟩ := mem_image.mp h
-    exact ht v hv)
-  have hcol := hB.sum_collar_le hB₀ he (s.image T') (by
+    exact data.links v hv)
+  have hcol := kp.present.sum_collar_le kp.reference kp.exp_two_add_le (s.image T') (by
     rintro _ h
     obtain ⟨v, hv, rfl⟩ := mem_image.mp h
-    exact ht' v hv)
+    exact data.collar v hv)
   let P := F.powerset.erase ∅
   calc
     _ ≤ ∑ z ∈ P ×ˢ (s.image T ×ˢ s.image T'), D * f z.1 * l z.2.1 * j z.2.2 := by
-      refine sum_le_sum_of_injOn _ hi ?_ (fun _ _ ↦ le_rfl) ?_
+      refine sum_le_sum_of_injOn _ data.injOn ?_ (fun _ _ ↦ le_rfl) ?_
       · intro z hz
         obtain ⟨v, hv, rfl⟩ := mem_image.mp hz
-        exact mem_product.mpr ⟨mem_erase.mpr ⟨(hy v hv).1.ne_empty,
-          mem_powerset.mpr (hy v hv).2⟩,
+        exact mem_product.mpr ⟨mem_erase.mpr ⟨(data.fine v hv).1.ne_empty,
+          mem_powerset.mpr (data.fine v hv).2⟩,
           mem_product.mpr ⟨mem_image_of_mem T hv, mem_image_of_mem T' hv⟩⟩
-      · exact fun _ _ _ ↦ mul_nonneg (mul_nonneg (mul_nonneg hD (hf _)) (hl _)) (hj _)
+      · exact fun z _ _ ↦ polymerMajorant_nonneg (ν := ν) (r := r) (κ' := κ') (c := c)
+          ha kp.present.nonneg kp.reference.nonneg M z.1 z.2.1 z.2.2
     _ = D * (∑ y ∈ P, f y) * (∑ t ∈ s.image T, l t) * (∑ t ∈ s.image T', j t) := by
       simp only [sum_product, ← mul_sum, ← sum_mul]
     _ ≤ D * ((L : ℝ) ^ 4 * exp (-κ') * exp (2 * #M)) *
@@ -185,28 +271,40 @@ theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F
       unfold D
       ring
 
-variable [NeZero m] {U : Set V} {M : V → Finset (Cube m)} {F : Finset (Cube m) → Finset ι}
-  {K : V → Finset (Cube m)} {w b g : V → ℝ}
-  (hΛ : 1 ≤ Λ) (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hr : 10 ≤ r)
-  (hκ : (L : ℝ) ^ 4 * exp (-κ') ≤ 1) (hc : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1)
-  (hi : Set.InjOn (fun v ↦ (M v, Y v, T v, T' v)) U)
-  (hm : ∀ v ∈ U, IsConn (M v))
-  (hF : ∀ v ∈ U, #(F (M v)) ≤ L ^ 4 * #(M v))
-  (hy : ∀ v ∈ U, (Y v).Nonempty ∧ Y v ⊆ F (M v))
-  (ht : ∀ v ∈ U, ∀ Γ ∈ T v, ClusterNotSim Γ (M v))
-  (ht' : ∀ v ∈ U, ∀ Γ ∈ T' v, ClusterNotSim Γ (M v))
-  (hB : ∀ v ∈ U, WeightedClusterBound (M v) B (c * #(M v)))
-  (hB₀ : ∀ v ∈ U, WeightedClusterBound (M v) B₀ (c * #(M v)))
-  (hx : ∀ v ∈ U, ∀ Γ, ClusterNotSim Γ (M v) → linkArgument B Γ ≤ 1)
-  (he : ∀ v ∈ U, ∀ Γ, ClusterNotSim Γ (M v) → exp (2 * (B Γ + B₀ Γ)) ≤ exp 1)
+variable {U : Set V} {M : V → Finset (Cube m)}
+  (D : MemberlessVertexData U M ι L ν Λ r c κ')
 
-include hΛ hν hr hκ hc hi hm hF hy ht ht' hB hB₀ hx he
+/-- Restrict the encoding of [WL] `prop:rooted-sums`(iv) to a single polymer. -/
+theorem MemberlessVertexData.fiber {s : Finset V} (hs : ∀ v ∈ s, v ∈ U)
+    (P : Finset (Cube m)) :
+    PolymerFiber (s.filter fun v ↦ M v = P) P (D.fine P) D.selected D.links D.collar := by
+  have hv (v) (h : v ∈ s.filter fun i ↦ M i = P) : v ∈ U ∧ M v = P :=
+    ⟨hs v (mem_filter.mp h).1, (mem_filter.mp h).2⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro v h w k heq
+    exact D.injOn (hv v h).1 (hv w k).1 (Prod.ext ((hv v h).2.trans (hv w k).2.symm) heq)
+  · intro v h
+    rw [← (hv v h).2]
+    exact D.fine_nonempty_subset v (hv v h).1
+  · intro v h
+    rw [← (hv v h).2]
+    exact D.link_notSim v (hv v h).1
+  · intro v h
+    rw [← (hv v h).2]
+    exact D.collar_notSim v (hv v h).1
+
+/-- The pointwise majorant of [WL] `prop:collar-count` evaluated at an encoded vertex. -/
+def MemberlessVertexData.majorant (B B₀ : Multiset (Finset (Cube m)) → ℝ) (a : ℝ)
+    (v : V) : ℝ :=
+  polymerMajorant B B₀ ν a r c κ' (M v) (D.selected v) (D.links v) (D.collar v)
+
+variable [NeZero m] {K : V → Finset (Cube m)} {w b g : V → ℝ}
 
 /-- [WL] `prop:rooted-sums`(iv) at a cube of the polymer, for any amplitude and
 any subclass of the vertices without members. -/
-theorem rootedSumLE_polymer {a : ℝ} (ha : 0 ≤ a) {p : V → Prop}
-    (hw : ∀ v ∈ U, p v → w v * exp (2 * b v + g v) ≤
-      polymerMajorant B B₀ ν a r c κ' (M v) (Y v) (T v) (T' v)) :
+theorem rootedSumLE_polymer (kp : ∀ v ∈ U, PolymerKPInput (M v) B B₀ c)
+    {a : ℝ} (ha : 0 ≤ a) {p : V → Prop}
+    (hw : ∀ v ∈ U, p v → w v * exp (2 * b v + g v) ≤ D.majorant B B₀ a v) :
     RootedSumLE M (fun v ↦ v ∈ U ∧ p v) (fun v ↦ w v * exp (2 * b v + g v))
       (2 * a * (L : ℝ) ^ 4 * exp (-κ')) := by
   classical
@@ -217,7 +315,7 @@ theorem rootedSumLE_polymer {a : ℝ} (ha : 0 ≤ a) {p : V → Prop}
   have hconn : ∀ P ∈ s.image M, x ∈ P ∧ IsConn P := by
     intro P hP
     obtain ⟨v, hv, rfl⟩ := mem_image.mp hP
-    exact ⟨(hs v hv).1, hm v (hu v hv)⟩
+    exact ⟨(hs v hv).1, D.isConn v (hu v hv)⟩
   rw [← sum_fiberwise_of_maps_to (g := M) (t := s.image M)
     (fun v hv ↦ mem_image_of_mem M hv)]
   calc
@@ -225,46 +323,34 @@ theorem rootedSumLE_polymer {a : ℝ} (ha : 0 ≤ a) {p : V → Prop}
       refine sum_le_sum fun P hP ↦ ?_
       obtain ⟨u, hu', rfl⟩ := mem_image.mp hP
       have huU := hu u hu'
-      have hv (v) (h : v ∈ s.filter fun i ↦ M i = M u) : v ∈ U ∧ M v = M u :=
-        ⟨hu v (mem_filter.mp h).1, (mem_filter.mp h).2⟩
-      refine le_trans (sum_le_sum fun v h ↦ ?_) (le_trans
-        (sum_polymerMajorant_le (ν := ν) (r := r) (Y := Y) (T := T) (T' := T')
-          ha (M u) _ (hF u huU) hκ hc (hB u huU) (hB₀ u huU) (hx u huU) (he u huU)
-          _ ?_ ?_ ?_ ?_) ?_)
-      · have hv' := (hs v (mem_filter.mp h).1).2
-        simpa only [(hv v h).2] using hw v hv'.1 hv'.2
-      · intro v hv' v' hv'' heq
-        exact hi (hv v hv').1 (hv v' hv'').1
-          (Prod.ext ((hv v hv').2.trans (hv v' hv'').2.symm) heq)
-      · intro v h
-        simpa only [(hv v h).2] using hy v (hv v h).1
-      · intro v h
-        simpa only [(hv v h).2] using ht v (hv v h).1
-      · intro v h
-        simpa only [(hv v h).2] using ht' v (hv v h).1
+      have hf := sum_polymerMajorant_le (ν := ν) (r := r) ha (M u) _
+        (D.card_fine_le u huU) D.component_le D.cost_le (kp u huU) (D.fiber hu (M u))
+      refine le_trans (sum_le_sum fun v hv ↦ ?_) (hf.trans ?_)
+      · have hp := (hs v (mem_filter.mp hv).1).2
+        simpa only [MemberlessVertexData.majorant, (mem_filter.mp hv).2] using hw v hp.1 hp.2
       · exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr
           (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _))) hA
     _ ≤ A := by
       rw [← mul_sum]
-      exact mul_le_of_le_one_right hA (sum_exp_connected_le hr x _ hconn)
+      exact mul_le_of_le_one_right hA (sum_exp_connected_le D.ten_le_rate x _ hconn)
     _ ≤ _ := by
       rw [mul_assoc (2 * a)]
       exact mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (exp_reserve_le_two hΛ hν) ha) (by positivity)
+        (mul_le_mul_of_nonneg_right (exp_reserve_le_two D.one_le D.reserve_le) ha) (by positivity)
 
 /-- The ordinary and collar totals for the vertices without members in [WL]
 `prop:rooted-sums`(iv) and `eq:collar-total`. The input `hred` is `eq:root-reduction`
 in the form that transports any uniform bound on the sums at polymer cubes.
 With the other two classes the condition is `Eα + E'α + Eβ + Eo ≤ ν / 2`. -/
-theorem rootedSumLE_collar {Croot ca ρ ϖ : ℝ} (ha : 0 ≤ ca * ρ) (hϖ : 0 ≤ ϖ)
-    (N : Finset (Cube m))
+theorem rootedSumLE_collar (kp : ∀ v ∈ U, PolymerKPInput (M v) B B₀ c)
+    {Croot ca ρ ϖ : ℝ} (ha : 0 ≤ ca * ρ) (hϖ : 0 ≤ ϖ) (N : Finset (Cube m))
     (hred : ∀ (p : V → Prop) (E : ℝ),
       RootedSumLE M (fun v ↦ v ∈ U ∧ p v) (fun v ↦ w v * exp (2 * b v + g v)) E →
       RootedSumLE K (fun v ↦ v ∈ U ∧ p v) (fun v ↦ w v * exp (2 * b v)) (Croot * E))
     (hplain : ∀ v ∈ U, ¬(∃ x ∈ M v, x ∈ N) → w v * exp (2 * b v + g v) ≤
-      polymerMajorant B B₀ ν (ca * ρ) r c κ' (M v) (Y v) (T v) (T' v))
+      D.majorant B B₀ (ca * ρ) v)
     (hcollar : ∀ v ∈ U, (∃ x ∈ M v, x ∈ N) → w v * exp (2 * b v + g v) ≤
-      polymerMajorant B B₀ ν ϖ r c κ' (M v) (Y v) (T v) (T' v)) :
+      D.majorant B B₀ ϖ v) :
     RootedSumLE K (fun v ↦ v ∈ U ∧ ¬(∃ x ∈ M v, x ∈ N)) (fun v ↦ w v * exp (2 * b v))
         (2 * Croot * ca * (L : ℝ) ^ 4 * exp (-κ') * ρ) ∧
     RootedSumLE K (fun v ↦ v ∈ U ∧ ∃ x ∈ M v, x ∈ N) (fun v ↦ w v * exp (2 * b v))
@@ -275,8 +361,8 @@ theorem rootedSumLE_collar {Croot ca ρ ϖ : ℝ} (ha : 0 ≤ ca * ρ) (hϖ : 0 
   let d := fun v ↦ ∃ x ∈ M v, x ∈ N
   have h (p : V → Prop) (a : ℝ) (ha : 0 ≤ a)
       (hw : ∀ v ∈ U, p v → w v * exp (2 * b v + g v) ≤
-        polymerMajorant B B₀ ν a r c κ' (M v) (Y v) (T v) (T' v)) :=
-    hred p _ (rootedSumLE_polymer hΛ hν hr hκ hc hi hm hF hy ht ht' hB hB₀ hx he ha hw)
+        D.majorant B B₀ a v) :=
+    hred p _ (rootedSumLE_polymer D kp ha hw)
   have h₁ := h (¬d ·) _ ha hplain
   have h₂ := h d _ hϖ hcollar
   rw [show Croot * (2 * (ca * ρ) * (L : ℝ) ^ 4 * exp (-κ')) =
@@ -290,3 +376,34 @@ theorem rootedSumLE_collar {Croot ca ρ ϖ : ℝ} (ha : 0 ≤ ca * ρ) (hϖ : 0 
   simp only [Set.indicator_of_mem (hs v hv).2]
 
 end CoreLean.WilsonLoop.Cubes
+
+namespace CoreLean.WilsonLoop.DressedLoopForm.IsDressed
+
+variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Fintype κ]
+  {γ : κ → List (Bond C.size)} {k : ℕ} {hk' : k + 1 ≤ C.k}
+  {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+  {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
+  {Λ : ℝ} {σ : ∀ c, UnitaryRep G (d c)} {c : DressedLoopConstants Λ}
+  {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+  {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
+
+local notation "Vertex" => MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
+  (TermGroup C γ t.label.ord_le)
+
+/-- [WL] `eq:root-reduction` on every subclass of the occurring vertices in `U`.
+This supplies `hred` in `Cubes.rootedSumLE_collar` for the step geometry. -/
+theorem rootedSumLE_polymerWeight_on (hF : F.IsDressed σ c b a hG)
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z)
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hΛ : 2 ≤ Λ) (hL : 81 * Λ ≤ C.L) {U : Set Vertex} {w : Vertex → ℝ}
+    (hu : ∀ v ∈ U, ∃ A : StepGroup hk' F P, .inr v ∈ A.vertexSet)
+    (hw : ∀ v ∈ U, 0 ≤ w v) (p : Vertex → Prop) (E : ℝ)
+    (h : RootedSumLE (fun v : Vertex ↦ v.polymer) (fun v ↦ v ∈ U ∧ p v)
+      (fun v ↦ w v * exp (2 * (c.ν * #(v.vertexCubes Λ)) + v.rootCharge c.ν)) E) :
+    RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) (fun v ↦ v ∈ U ∧ p v)
+      (fun v ↦ w v * exp (2 * (c.ν * #(v.vertexCubes Λ))))
+      (polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * E) := by
+  exact hF.rootedSumLE_polymerWeight hP hγ hΛ hL (fun v hv ↦ hu v hv.1)
+    (fun v hv ↦ hw v hv.1) h
+
+end CoreLean.WilsonLoop.DressedLoopForm.IsDressed

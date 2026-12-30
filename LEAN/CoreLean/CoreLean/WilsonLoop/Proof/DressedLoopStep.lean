@@ -689,6 +689,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
   have _ := @norm_collarFactor_le
   have _ := @Cubes.collar_cost_le_one
+  have _ := @Cubes.PolymerKPInput.of_forall
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   sorry
 
