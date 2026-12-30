@@ -1898,6 +1898,8 @@ public import CoreLean.WilsonLoop.Core.LocalisationGroups
 public import CoreLean.WilsonLoop.Core.LocalisationLocality
 public import CoreLean.WilsonLoop.Core.LocalisationNumbers
 public import CoreLean.WilsonLoop.Core.LocalisationWalkConstants
+public import CoreLean.WilsonLoop.Core.LocalisedArtefact
+public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.LocalisedBackground
 public import CoreLean.WilsonLoop.Core.LocalisedBackgroundStep
 public import CoreLean.WilsonLoop.Core.LocalisedBoundaryBackground
