@@ -1,6 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BoxUnion
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
+public import CoreLean.WilsonLoop.Core.StepTrivialOn
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 
@@ -190,7 +192,7 @@ left `X`, or treated it in the first or in the second class.  The argument of [W
 treated there as in the term (second class at `m`, whose relic `hrel` makes a later treatment
 absorb; or `X` left at `m` and treated at an order `m' > m`), with `h_X ≥ 2` the old order of that
 treatment
-(`Label.newRegions_subset_of_Zp_eq_empty`, `Label.StepTermIndex.transfer`); it replays the term
+(`Label.newRegions_subset_of_Zp_subset`, `Label.StepTermIndex.transfer`); it replays the term
 elsewhere.  One point is not settled: the replay outside `X` needs the locality of the steps (the
 cascade of `def:step-regions` and its `fill`) and of the freeness (v) of `def:treated-components`
 over several components.  The marks which the operation has written in `X` stay in the index, and a
@@ -213,10 +215,13 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
       ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
           ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
         CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
-  -- The planned tools: the birth of `X` at the step `h_X`, the index of that step with the sets of
-  -- the term, and the monotonicity of the old orders.
-  have _ := @Label.newRegions_subset_of_Zp_eq_empty
-  have _ := @Label.StepTermIndex.transfer
+  -- The planned tools: the step of the twin, which has fewer large fields than the term, with the
+  -- sets of the term; its trivial part where the large fields are born later; two separated regions
+  -- of large fields in a component exclude an operation; the monotonicity of the old orders.
+  have _ := @Label.newRegions_subset_of_Zp_subset
+  have _ := @Label.StepTermIndex.exists_eq_of_Zp_subset
+  have _ := @Label.StepTermIndex.exists_trivialOn
+  have _ := @Cubes.not_isBox_union_of_distGE
   have _ := @IsRunData.oldOrder_mono
   sorry
 
