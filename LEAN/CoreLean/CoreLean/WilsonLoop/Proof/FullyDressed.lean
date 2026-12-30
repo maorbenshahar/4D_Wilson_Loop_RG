@@ -27,8 +27,8 @@ to the class of [WL] and its base case.
 * `TermGroup.productionNbhd`: the set `𝒮_{j(W)}(V)|_{X^+_W}` of the production of a group.
 * `FullDressedLoopForm.productionSpace`, `FullDressedLoopForm.productionSup`: the pairs of `𝒟_W`
   with their outer variables, and the supremum of `‖Y_W‖` there.
-* `FullDressedLoopForm.madeWeight`: `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, the weight of a group in the
-  production clauses of the step at which it was made.
+* `FullDressedLoopForm.productionMadeWeight` multiplies `madeWeight` by `e^{θ(W)}` to give
+  `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W` in both production clauses.
 * `FullDressedLoopForm.IsFullyDressed`: the strong class.
 * `FullDressedLoopForm.IsFullyDressedFormOf`: a form in the strong class whose value is a given
   function on the support.
@@ -65,17 +65,17 @@ to the class of [WL] and its base case.
   The size `S_W` is data, and not the supremum over `𝒟_W`, so that the clause (4) can later be
   joined by the bound over the whole space of the step `j(W)` of [WL] (`def:dressed-loop`(vii)).
 * **Two sizes, two production clauses at the step `k`.**  The size recorded at the production
-  (`madeSize`, with `madeWeight`) is not the size read off the form at the step `k`
+  (`madeSize`, with `productionMadeWeight`) is not the size read off the form at the step `k`
   (`DressedLoopForm.productionSize`, with `productionWeight`, a supremum over the space of the
   step `k`, which is data of the form); no inequality relates them yet.  `IsDressed` states
   `eq:production-clause` at the step `k` with the latter, the strong class at every step `j ≤ k`
   with the former, so that at `j = k` the clause is stated twice, once with each size.  The two
   become one when the space of the step is defined (plan item 7: restrictions of the points of the
   constructions of the term), and then `productionSize W ≤ madeSize W` for `j(W) = k`.
-* **The weights `θ`.**  [WL] writes `eq:production-clause` at the step `j` with the weight
-  `e^{θ_j(W)}` of that step.  The weights of the earlier steps are not recorded; the clause (5)
-  omits the factor, which is at least `1` (`θ_j ≥ 0`), so that [WL]'s clause implies it, and the
-  proofs which read it at a later step bound `θ` there by `ν σ(W)/16` (clause (i)).
+* **The weights `θ`.**  Each `TermGroup` carries its production step `j(W)`. The form records
+  one `DressedLoopForm.θ W` per group, fixed at that step ([WL] `prop:carried-sup`).
+  Clause (i) gives `0 ≤ θ(W) ≤ ν σ(W)/16`. Clause (5) keeps `e^{θ(W)}` at every step `j ≤ k`,
+  so that `eq:generation-production` uses the same weight as `eq:carried-pointwise`.
 
 ## References
 
@@ -177,12 +177,24 @@ theorem enorm_insertion_le_productionSup (c : DressedLoopConstants Λ)
     (hp : p ∈ F.productionSpace c bs W) : ‖F.insertion W p.1 p.2‖ₑ ≤ F.productionSup c bs W :=
   le_iSup₂ (f := fun p (_ : p ∈ F.productionSpace c bs W) ↦ ‖F.insertion W p.1 p.2‖ₑ) p hp
 
-/-- **The weighted size of a group at the step of its production** ([WL] `eq:production-clause`
-at the step `j(W)`, without the weight `e^{θ_j(W)} ≥ 1` of that step):
-`e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, with the size `S_W` of the production and the number
-`ℓ_W = #_j(X_W)` of the cubes of the domain. -/
+/-- The factor `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W` of [WL] `eq:production-clause`, with the size
+`S_W` at production and the number `ℓ_W = #_j(X_W)` of cubes of the domain. Clause (5) multiplies
+this by the interaction weight `e^{θ(W)}` in `productionMadeWeight`. -/
 def madeWeight (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (W.sizeWeight c.ν Λ) * W.2.domain.card) * F.madeSize W
+
+/-- The full weight of a group made at step `j(W)` in [WL] `eq:production-clause` and
+`eq:species-production`, with the interaction exponent fixed at production. -/
+def productionMadeWeight (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
+  ENNReal.ofReal (Real.exp (F.θ W)) * F.madeWeight c W
+
+/-- The summand in [WL] `eq:production-clause`, with the same exponential and cube count
+as `DressedLoopForm.productionWeight` and the recorded size `S_W`. -/
+theorem productionMadeWeight_eq (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) :
+    F.productionMadeWeight c W =
+      ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ) * W.2.domain.card) * F.madeSize W := by
+  rw [Real.exp_add, mul_assoc, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_assoc]
+  rfl
 
 variable [Fintype κ]
 
@@ -202,7 +214,7 @@ spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `
 * ([WL] `def:dressed-loop`(vii)) `sup_{𝒟_W} ‖Y_W‖ + |c_W| ≤ S_W`;
 * ([WL] `eq:production-clause`, `eq:species-production` at every step `j ≤ k`) on the term without
   large-field regions, at every traversal of the step `j` and every cube of `π_j`, the weights
-  `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W` of the groups made at the step `j` at it sum to at most
+  `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W` of the groups made at the step `j` there sum to at most
   `2 C_{S'} ρ_j` (`(bs j).productionBound`), those of the cross species to at most
   `2 C_{S'} ρ_j e^{-ν_× d_j/M}` and those of the wrapping species to at most
   `2 C_{S'} ρ_j e^{-c_att N^{(j)}_min/M}`;
@@ -222,13 +234,13 @@ structure IsFullyDressed (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoop
     F.productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.madeSize W
   tsum_madeWeight_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
     ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
-      (F.madeWeight c) W ≤ ENNReal.ofReal (bs j).productionBound
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).productionBound
   tsum_madeWeight_cross_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
     ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
-      (F.madeWeight c) W ≤ ENNReal.ofReal (bs j).crossProductionBound
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).crossProductionBound
   tsum_madeWeight_wrapping_le : t.label.NoLargeFields → ∀ j (hj : j ≤ k) p,
     ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) p}.indicator
-      (F.madeWeight c) W ≤ ENNReal.ofReal (bs j).wrapProductionBound
+      (F.productionMadeWeight c) W ≤ ENNReal.ofReal (bs j).wrapProductionBound
   insertion_trivial : ∀ W, F.IsDeviationSpecies W → F.insertion W PairOn.trivial 0 = 0
 
 namespace IsFullyDressed
