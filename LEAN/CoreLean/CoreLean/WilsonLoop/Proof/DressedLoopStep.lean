@@ -28,6 +28,8 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+public import CoreLean.WilsonLoop.Proof.TorusLift
+public import CoreLean.WilsonLoop.Proof.TorusTerms
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -585,13 +587,18 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
-  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii), not yet a
-  -- clause of the class): the objects which embed (`CubeSystem.Embeds`, the `R_D`-neighbourhood of
-  -- the network has a diameter below `ι_{T,k}/4`) lift isometrically to every larger torus, as the
-  -- small shifts along which the Core compares the families of two tori (`lem:action-two-tori`);
-  -- those which do not embed have a diameter of at least `ι_{T,k}/8` by `lem:torus-condition`
-  -- (the clusters of `Ψ⁰_∘(M)`, `eq:vacuum-factor-pair`).
+  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii)).
+  -- Periodic pullback gives valid cutoffs and pulls back the coupling. It remains to show
+  -- that the density's term ℓ♯ uses these cutoffs and to identify the families made by the run.
+  -- Compare the regular and 𝐑-terms through any common shift (`lem:action-two-tori`).
+  have _ := @RetainedVariational.injOn_criticalRegularPeriodReduction
+  have _ := @Label.lift_top
+  have _ := @Label.mem_lift_relic_iff
+  have _ := @Label.AreCutoffs.lift
+  have _ := @invCouplingSq_comp
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+  -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
   -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for

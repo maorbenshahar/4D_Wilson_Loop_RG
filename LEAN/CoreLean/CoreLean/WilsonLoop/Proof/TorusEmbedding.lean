@@ -12,7 +12,7 @@ torus `T' ∈ 𝔗` over `T` is then injective on its lifts". The same definitio
 (with its domain in the place of the network), to a local term (with its cluster), and to the
 localisation domains of `lem:action-two-tori`. This file states it for a set of fine sites, the
 network, and proves the two facts [WL] uses: a set which embeds lifts isometrically to every
-cover, as a small shift (`LocalShift`) with which the Core compares the families of two tori; and
+cover, as a small shift (`LocalShift`) of the type used by the Core; and
 under the torus condition a set which does not embed is large (the proof of
 `prop:torus-consistency`(iii), the clusters of `Ψ⁰_∘(M)`).
 
@@ -23,7 +23,6 @@ under the torus condition a set which does not embed is large (the proof of
 
 ## Main statements
 
-* `Scales.torusMargin_mul_pow`: `ι_{T,j}` in fine units is `ℓ_𝕋/4`, for every scale `j`.
 * `CubeSystem.embeds_iff`: `S` embeds iff `16 diam < ℓ_𝕋` for its dependence set, in fine
   sites: the condition does not depend on the scale in whose units it is read.
 * `CubeSystem.Embeds.exists_localShift`: every part of the dependence set of a set which embeds
@@ -63,35 +62,26 @@ namespace CoreLean.WilsonLoop
 
 open Blocks RetainedVariational
 
-/-- `ι_{T,j}` in fine units is a quarter of the side of the torus, at every scale `j`
-([WL] `eq:torus-margin`). -/
-theorem Scales.torusMargin_mul_pow (S : Scales) {j : ℕ} (hj : j ≤ S.mT + S.k) :
-    S.torusMargin j * (S.L : ℝ) ^ j = S.size / 4 := by
-  rw [torusMargin, cellNum, size, div_mul_eq_mul_div]
-  norm_cast
-  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hj]
-
 namespace CubeSystem
 
 variable (C : CubeSystem)
 
-theorem dependenceRange_nonneg (j : ℕ) : 0 ≤ C.dependenceRange j := by
-  unfold dependenceRange
-  positivity
-
 /-- **The dependence set** ([WL] after `lem:torus-condition`): the `R^{(k)}_D`-neighbourhood of a
 set `S` of fine sites (the network of an object of the step `k + 1`), with the numerical radius
-`CubeSystem.dependenceRange k` of `eq:dependence-range` in units of the scale `k`. -/
+`CubeSystem.dependenceRange k` of `eq:dependence-range` in units of the scale `k`.
+`InsertionGroup.dependenceSet` uses the radius `8M` for the support of an insertion. -/
 def dependenceSet (k : ℕ) (S : Finset (Site C.size)) : Finset (Site C.size) :=
   siteNbhd S ⌊C.dependenceRange k * (C.L : ℝ) ^ k⌋₊
 
 /-- **A set embeds in the torus** at the scale `k` ([WL] after `lem:torus-condition`): its
-dependence set has a diameter less than `ι_{T,k}/4`, in units of the scale `k`. -/
+dependence set has a diameter less than `ι_{T,k}/4`, in units of the scale `k`.
+`InsertionGroup.Embeds` tests the comparison regions of [WL] `def:dressed-loop`(ii). -/
 def Embeds (k : ℕ) (S : Finset (Site C.size)) : Prop :=
   (dinfDiam (C.dependenceSet k S) : ℝ) < C.torusMargin k * (C.L : ℝ) ^ k / 4
 
 variable {C}
 
+/-- The network lies in its [WL] `eq:dependence-range` neighbourhood. -/
 theorem subset_dependenceSet (k : ℕ) (S : Finset (Site C.size)) : S ⊆ C.dependenceSet k S :=
   subset_siteNbhd _ _
 
@@ -108,7 +98,7 @@ theorem embeds_iff {k : ℕ} (hk : k ≤ C.mT + C.k) {S : Finset (Site C.size)} 
 "the dependence set of `Γ` embeds isometrically in `T'`"): every part `Y` of its dependence set
 (the domains of its terms) has a lift to the torus of side `n'`, `ℓ_𝕋 ∣ n'`, as a small shift
 with the vector `0` (for any `d`), which is a section of the covering map and isometric on `Y`.
-These are the shifts along which the Core compares the families of two tori
+These shifts have the type with which the Core compares the families of two tori
 (`StepFrame.FamiliesAgree`): the regular terms and the `𝐑`-terms of `lem:action-two-tori`. -/
 theorem Embeds.exists_localShift {k : ℕ} (hk : k ≤ C.mT + C.k) {S : Finset (Site C.size)}
     (h : C.Embeds k S) {Y : Finset (Site C.size)} (hY : Y ⊆ C.dependenceSet k S) {n' : ℕ}
@@ -149,7 +139,7 @@ theorem dinfDiam_dependenceSet_le (k : ℕ) (S : Finset (Site C.size)) :
 
 /-- `16 L R^{(k)}_D ≤ ι_{T,k}` gives `16 R^{(k)}_D ≤ ι_{T,k}`, in fine units. -/
 theorem sixteen_mul_dependenceRange_mul_pow_le {k : ℕ}
-    (hR : 16 * (C.L : ℝ) * C.dependenceRange k ≤ C.torusMargin k) :
+    (hR : C.TorusCondition k) :
     16 * (C.dependenceRange k * C.L ^ k) ≤ C.torusMargin k * C.L ^ k := by
   have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
   rw [← mul_assoc]
@@ -163,7 +153,7 @@ connected support of diameter at least `ι_{T,k}/8` in the units of the scale `k
 of at least `ι_{T,k}/8`, in units of the scale `k`. -/
 theorem torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds {k : ℕ}
     {S : Finset (Site C.size)} (hS : ¬C.Embeds k S)
-    (hR : 16 * (C.L : ℝ) * C.dependenceRange k ≤ C.torusMargin k) :
+    (hR : C.TorusCondition k) :
     C.torusMargin k * (C.L : ℝ) ^ k ≤ 8 * dinfDiam S := by
   have hne := not_lt.1 hS
   linarith [C.dinfDiam_dependenceSet_le k S, sixteen_mul_dependenceRange_mul_pow_le hR]
@@ -171,7 +161,7 @@ theorem torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds {k : ℕ}
 /-- **A set of diameter less than `ι_{T,k}/8` embeds** (the converse of
 `torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds`), if `16 L R^{(k)}_D ≤ ι_{T,k}`. -/
 theorem embeds_of_eight_mul_dinfDiam_lt {k : ℕ} {S : Finset (Site C.size)}
-    (hR : 16 * (C.L : ℝ) * C.dependenceRange k ≤ C.torusMargin k)
+    (hR : C.TorusCondition k)
     (hS : 8 * (dinfDiam S : ℝ) < C.torusMargin k * C.L ^ k) : C.Embeds k S := by
   unfold Embeds
   linarith [C.dinfDiam_dependenceSet_le k S, sixteen_mul_dependenceRange_mul_pow_le hR]
@@ -187,21 +177,19 @@ proof of (iii), with `lem:torus-condition`): at every scale `j ≤ k` up to the 
 of fine sites which does not embed has a diameter of at least `ι_{T,j}/8`, in units of the scale
 `j`. -/
 theorem torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds (S : PC.TubeSetting)
-    (hL : 192 ≤ L) {q : ℕ} (hq : S.IsLevel q)
-    (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) {j : ℕ}
+    (h : S.Admits) (hL : 192 ≤ L) {j : ℕ}
     (hj : j ≤ S.k) {X : Finset (Site S.cubeSystem.size)} (hX : ¬S.cubeSystem.Embeds j X) :
     S.cubeSystem.torusMargin j * (L : ℝ) ^ j ≤ 8 * dinfDiam X := by
   simpa only [cubeSystem_L] using
     CubeSystem.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds hX
-      (by simpa only [cubeSystem_L] using S.sixteen_mul_dependenceRange_le_torusMargin hL hq hk hj)
+      (h.sixteen_mul_dependenceRange_le_torusMargin hL hj)
 
 /-- **Points embed, at the scales of a run**: under `lem:torus-condition` every single site
 embeds, so that `CubeSystem.Embeds` is not vacuous there. -/
-theorem embeds_singleton (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ} (hq : S.IsLevel q)
-    (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K) {j : ℕ}
+theorem embeds_singleton (S : PC.TubeSetting) (h : S.Admits) (hL : 192 ≤ L) {j : ℕ}
     (hj : j ≤ S.k) (x : Site S.cubeSystem.size) : S.cubeSystem.Embeds j {x} := by
   refine CubeSystem.embeds_of_eight_mul_dinfDiam_lt
-    (by simpa only [cubeSystem_L] using S.sixteen_mul_dependenceRange_le_torusMargin hL hq hk hj) ?_
+    (h.sixteen_mul_dependenceRange_le_torusMargin hL hj) ?_
   rw [dinfDiam_singleton, Nat.cast_zero, mul_zero, S.cubeSystem.torusMargin_mul_pow
     (hj.trans (Nat.le_add_left _ _))]
   have : 0 < S.cubeSystem.size := NeZero.pos _
