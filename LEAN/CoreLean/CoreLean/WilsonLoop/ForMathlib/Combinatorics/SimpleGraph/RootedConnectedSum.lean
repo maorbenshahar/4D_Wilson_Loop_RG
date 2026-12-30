@@ -66,7 +66,7 @@ open Finset
 
 namespace SimpleGraph
 
-variable {ι κ : Type*} (K : ι → Finset κ)
+variable {ι κ I : Type*} (K : ι → Finset κ)
 
 /-- **The graph of the vertices whose sets meet**: two distinct vertices are adjacent when their
 sets `K v` have a point in common ([WL] `eq:vertex-weights`, the relation `v ∼ v'` of the cube
@@ -125,6 +125,32 @@ theorem add (hf : RootedSumLE K (¬d ·) f E_f) (hd : RootedSumLE K d f E_d) :
   rw [← sum_filter_not_add_sum_filter s d]
   exact add_le_add (hf x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
     (hd x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
+
+/-- Restrict a rooted estimate to a smaller class of vertices and decrease the
+weight on that class ([WL] `prop:rooted-sums`). -/
+theorem mono (h : RootedSumLE K p f E) (hp : ∀ v, d v → p v)
+    (hm : ∀ v, d v → m v ≤ f v) : RootedSumLE K d m E := by
+  intro x s hs
+  exact (sum_le_sum fun v hv ↦ hm v (hs v hv).2).trans
+    (h x s fun v hv ↦ ⟨(hs v hv).1, hp v (hs v hv).2⟩)
+
+/-- Extend the weights on a set of vertices by zero, preserving the rooted bound
+([WL] `prop:rooted-sums`). -/
+theorem indicator {U : Set ι}
+    (h : RootedSumLE K (fun v ↦ v ∈ U ∧ p v) f E) : RootedSumLE K p (U.indicator f) E := by
+  classical
+  intro x s hs
+  simp_rw [Set.indicator, ← sum_filter]
+  refine h x _ fun v hv ↦ ?_
+  obtain ⟨hvs, hvU⟩ := mem_filter.1 hv
+  exact ⟨(hs v hvs).1, hvU, (hs v hvs).2⟩
+
+/-- Extend the first factor of a product by zero in a rooted estimate
+([WL] `prop:rooted-sums`). -/
+theorem indicator_mul {U : Set ι} {g : ι → ℝ}
+    (h : RootedSumLE K (fun v ↦ v ∈ U ∧ d v) (fun v ↦ w v * g v) E) :
+    RootedSumLE K d (fun v ↦ U.indicator w v * g v) E :=
+  fun x s hs ↦ by simpa only [Set.indicator_mul_left] using h.indicator x s hs
 
 end RootedSumLE
 
@@ -279,57 +305,26 @@ theorem tsum_prod_le_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hE :
   have hnn (C : connectedFinsetsMeeting K d x) : 0 ≤ ∏ i ∈ C.1, w i := prod_nonneg fun i _ ↦ hw i
   exact ⟨summable_of_sum_le hnn hsum, Real.tsum_le_of_sum_le hnn hsum⟩
 
-/-- Restrict a rooted estimate to a smaller class of vertices and decrease the
-weight on that class ([WL] `prop:rooted-sums`). -/
-theorem RootedSumLE.mono (h : RootedSumLE K p f E) (hp : ∀ v, d v → p v)
-    (hm : ∀ v, d v → m v ≤ f v) : RootedSumLE K d m E := by
-  intro x s hs
-  exact (sum_le_sum fun v hv ↦ hm v (hs v hv).2).trans
-    (h x s fun v hv ↦ ⟨(hs v hv).1, hp v (hs v hv).2⟩)
-
-/-- Extend the weights on a set of vertices by zero, preserving the rooted bound
-([WL] `prop:rooted-sums`). -/
-theorem RootedSumLE.indicator {U : Set ι}
-    (h : RootedSumLE K (fun v ↦ v ∈ U ∧ p v) f E) : RootedSumLE K p (U.indicator f) E := by
-  classical
-  intro x s hs
-  simp_rw [Set.indicator, ← sum_filter]
-  refine h x _ fun v hv ↦ ?_
-  obtain ⟨hvs, hvU⟩ := mem_filter.1 hv
-  exact ⟨(hs v hvs).1, hvU, (hs v hvs).2⟩
-
-section Fibres
-
 open scoped ENNReal
-
-variable {V Q I : Type*} {K : V → Finset Q} {w : V → ℝ} {d : V → Prop}
-  {ν F O : ℝ}
-
-/-- Extend the first factor of a product by zero in a rooted estimate
-([WL] `prop:rooted-sums`). -/
-theorem RootedSumLE.indicator_mul {U : Set V} {f : V → ℝ}
-    (h : RootedSumLE K (fun v ↦ v ∈ U ∧ d v) (fun v ↦ w v * f v) F) :
-    RootedSumLE K d (fun v ↦ U.indicator w v * f v) F :=
-  fun x s hs ↦ by simpa only [Set.indicator_mul_left] using h.indicator x s hs
 
 /-- [WL] `thm:size-bound`, the count with an arbitrary map `S` to vertex sets.
 Only the fibres hit by the contributing objects `s` need a bound, which may count
 all objects of the fibre. Free vertices may form singleton sets. -/
-theorem tsum_indicator_le_of_rootedSumLE (s : Set I) (S : I → Finset V) (a : I → ℝ≥0∞)
-    (x : Q) (hw : ∀ v, 0 ≤ w v) (hν : 0 < ν) (hE : F + O ≤ ν / 2)
-    (hf : RootedSumLE K (¬d ·) (rootedWeight K ν w) F)
-    (hd : RootedSumLE K d (rootedWeight K ν w) O)
+theorem tsum_indicator_le_of_rootedSumLE (s : Set I) (S : I → Finset ι) (a : I → ℝ≥0∞)
+    (x : κ) (hw : ∀ v, 0 ≤ w v) (hν : 0 < ν) (hE : E_f + E_d ≤ ν / 2)
+    (hf : RootedSumLE K (¬d ·) (rootedWeight K ν w) E_f)
+    (hd : RootedSumLE K d (rootedWeight K ν w) E_d)
     (hmem : ∀ i ∈ s, S i ∈ connectedFinsetsMeeting K d x)
     (hfibre : ∀ i ∈ s, ∑' j : {j // S j = S i}, a j ≤
       ENNReal.ofReal (Real.exp (2 * ν) / ν) * ∏ v ∈ S i, ENNReal.ofReal (w v)) :
     ∑' i, s.indicator a i ≤
-      ENNReal.ofReal (Real.exp (2 * ν) / ν * (F + 2 * (F + O) / ν * O)) := by
+      ENNReal.ofReal (Real.exp (2 * ν) / ν * (E_f + 2 * (E_f + E_d) / ν * E_d)) := by
   classical
   obtain ⟨hsum, htree⟩ := tsum_prod_le_of_rootedSumLE hw hν hE hf hd x
   let T := connectedFinsetsMeeting K d x
-  let b := fun C : Finset V ↦ ENNReal.ofReal (Real.exp (2 * ν) / ν) *
+  let b := fun C : Finset ι ↦ ENNReal.ofReal (Real.exp (2 * ν) / ν) *
     ENNReal.ofReal (∏ v ∈ C, w v)
-  have hle (C : Finset V) :
+  have hle (C : Finset ι) :
       ∑' j : S ⁻¹' {C}, s.indicator a j ≤ T.indicator b C := by
     by_cases hit : ∃ i ∈ s, S i = C
     · obtain ⟨i, hi, rfl⟩ := hit
@@ -346,7 +341,5 @@ theorem tsum_indicator_le_of_rootedSumLE (s : Set I) (S : I → Finset V) (a : I
   rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg
     (fun _ ↦ prod_nonneg fun v _ ↦ hw v) hsum, ENNReal.ofReal_mul (by positivity)]
   exact mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal htree)
-
-end Fibres
 
 end SimpleGraph
