@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -381,6 +382,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.card_domain_le.{0}
   have _ := @StepGroup.traversals_le.{0}
   have _ := @StepGroup.extent_le.{0}
+  -- Polymer vertices for the rooted sums (`lem:cube-set-sizes`(ii)) and the reduction
+  -- to connected sets with a product of vertex weights (`lem:group-weight`).
+  have _ := @StepGroup.reach_le_reachHat.{0}
+  have _ := @StepGroup.polymerCubeSize_le.{0}
+  have _ := @StepGroup.near_of_mem_polymerCubeSet.{0}
+  have _ := @StepGroup.connected_vertexSet.{0}
+  have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
   -- two members of a family of compatible merge classes (not merged, admissible across), so that
