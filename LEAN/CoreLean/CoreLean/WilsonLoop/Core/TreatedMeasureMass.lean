@@ -27,8 +27,8 @@ the integral bound of `prop:lumped-real` from a bound of the exponent.
   and of the Gaussian integrals of the outer variables.
 * `Label.lintegral_exp_cplVariableMeasure_le`: the integral of an outer variable is at most
   `(8π/γ₀)^{𝖽 #𝖡^out/2}`.
-* `Label.IsSmallOld.treatedMass_le`: the three bounds together, with the bound
-  `Label.stageVariableMeasure_univ_le_one` of a stage (`Core/TreatedMass.lean`).
+* `Label.IsSmallOld.treatedMass_le`: the three bounds together; this is
+  `Label.IsSmallOld.lintegral_exp_fluctVariableMeasure_le` (`Core/TreatedMass.lean`) for `m_X`.
 * `Label.IsSmallOld.lintegral_exp_re_treatedMeasure_le`: **the integral of `prop:lumped-real`**.
 
 ## Implementation notes
@@ -157,12 +157,8 @@ theorem treatedMass_le {γ₀ : ℝ} (hγ₀ : 0 < γ₀) (hg : ∀ m < P.depth,
     hX.treatedMass hL 𝔫 t R γ₀ ≤ ENNReal.ofReal (√(8 * Real.pi / γ₀) ^
       (Module.finrank ℝ (LieSpace 𝔫.cubeTest.hG) * ∑ m : Fin P.depth,
         #(ℓ.componentOuterBonds X (P.oldOrder n + m) (hX.isActive.oldOrder_add_lt m.2)))) := by
-  rw [treatedMass_eq, mul_sum, ← prod_pow_eq_pow_sum,
-    ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ by positivity]
-  refine (mul_le_of_le_one_left' (hX.boxVariableMeasure_univ_le_one hL _ R)).trans ?_
-  refine (mul_le_of_le_one_left' (prod_le_one fun m _ ↦
-    stageVariableMeasure_univ_le_one (hg _ m.2) (hδ _ m.2))).trans ?_
-  exact prod_le_prod fun m _ ↦ lintegral_exp_cplVariableMeasure_le hγ₀ _
+  rw [mul_sum, ← prod_pow_eq_pow_sum]
+  exact hX.lintegral_exp_fluctVariableMeasure_le hL t R hg hδ hγ₀
 
 /-! ### The integral -/
 
