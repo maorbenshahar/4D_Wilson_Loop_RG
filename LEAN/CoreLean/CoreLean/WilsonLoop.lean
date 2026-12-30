@@ -1750,6 +1750,7 @@ public import CoreLean.WilsonLoop.Core.LevelPairingCurrent
 public import CoreLean.WilsonLoop.Core.LevelPairingStencil
 public import CoreLean.WilsonLoop.Core.LevelPlainSetting
 public import CoreLean.WilsonLoop.Core.LevelPolarisation
+public import CoreLean.WilsonLoop.Core.LevelPrefactor
 public import CoreLean.WilsonLoop.Core.LevelRegularFactorJet
 public import CoreLean.WilsonLoop.Core.LevelRegularFamily
 public import CoreLean.WilsonLoop.Core.LevelRegularGammaOne
@@ -4406,6 +4407,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SecondCountable
 public import CoreLean.WilsonLoop.ForMathlib.Topology.SemicontinuousIte
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences.LimUnderShift
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import CoreLean.WilsonLoop.GaugeGroup
