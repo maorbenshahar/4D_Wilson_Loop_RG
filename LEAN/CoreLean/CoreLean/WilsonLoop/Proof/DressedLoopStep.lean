@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -815,6 +816,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
+  -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
+  -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
+  -- sharp bound, the averages have a history, and the integrands do not vanish.
+  have _ := @Label.Formation.exists_isFlat
+  have _ := @Label.NoLargeFields.backgroundField_eq
+  have _ := @HistoryTests.IsFlatBackground.mono
+  have _ := @HistoryTests.IsFlatBackground.labelTest_eq_one
+  have _ := @HistoryTests.IsFlatBackground.plaqDev_le
+  have _ := @HistoryTests.IsFlatBackground.hasHistory
+  have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
