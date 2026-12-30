@@ -15,7 +15,8 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 
 `polymerRootRate` and `polymerRootCount` give the rate and shell series of
 [WL] `eq:count-constants`. The cost of moving the root from the window to the
-polymer is `MarkedConstituent.rootCharge`.
+polymer is `MarkedConstituent.rootCharge`. The resulting weight at a polymer
+cube is `polymerRootWeight`.
 
 ## Main statements
 
@@ -218,6 +219,33 @@ theorem polymerRootRate_mul_reachHat_le {ν Λ u : ℝ} (hν : 0 < ν) (hΛ : 0 
 
 end MarkedConstituent
 
+-- The two sides of [WL] `eq:root-reduction`, at a window cube and a polymer
+-- cube respectively. Keep the expanded expressions in the public statements.
+local notation "wK(" w ", " ν ", " Λ ", " v ")" =>
+  w v * Real.exp (2 * (ν * #(MarkedConstituent.vertexCubes v Λ)))
+local notation "wM(" w ", " ν ", " Λ ", " v ")" =>
+  w v * Real.exp (2 * (ν * #(MarkedConstituent.vertexCubes v Λ)) + MarkedConstituent.rootCharge v ν)
+
+section
+
+variable [Finite κ]
+  (w : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk) → ℝ)
+  (ν Λ : ℝ) (v : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk))
+
+/-- The weight `w(v) exp(2 b(v) + g(v))` at a polymer cube on the right of
+[WL] `eq:root-reduction`. -/
+abbrev polymerRootWeight : ℝ :=
+  wM(w, ν, Λ, v)
+
+/-- Moving the root to a polymer cube adds the charge `g(v)` to the exponent
+of the window weight ([WL] `eq:vertex-weights`, `eq:root-reduction`). -/
+@[simp] theorem polymerRootWeight_apply :
+    polymerRootWeight w ν Λ v =
+      rootedWeight (fun u ↦ u.vertexCubes Λ) ν w v * Real.exp (v.rootCharge ν) := by
+  rw [polymerRootWeight, rootedWeight_apply, Real.exp_add, mul_assoc]
+
+end
+
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
 
@@ -301,29 +329,25 @@ theorem rootedSumLE_vertexCubes {ν : ℝ} (hν : 0 < ν) {f : Vertex → ℝ}
 `w(v) exp(2 b(v))` of `eq:vertex-weights`. The predicate selects either class
 and the weight may include the extra activities of `prop:collar-count`. -/
 theorem rootedSumLE_polymerWeight {w : Vertex → ℝ} (hw : ∀ v : Vertex, p v → 0 ≤ w v)
-    (hB : RootedSumLE (fun v : Vertex ↦ v.polymer) p (fun v ↦ w v *
-      Real.exp (2 * (c.ν * #(v.vertexCubes Λ)) + v.rootCharge c.ν)) B) :
-    RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) p
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(v.vertexCubes Λ))))
+    (hB : RootedSumLE (fun v : Vertex ↦ v.polymer) p (fun v ↦ wM(w, c.ν, Λ, v)) B) :
+    RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) p (fun v ↦ wK(w, c.ν, Λ, v))
       (polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * B) := by
   refine hF.rootedSumLE_vertexCubes hP hγ hΛ hL hp c.ν_pos
     (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) ?_
-  simpa only [Real.exp_add, mul_assoc] using hB
+  convert hB using 1
+  funext v
+  exact (polymerRootWeight_apply w c.ν Λ v).symm
 
 /-- The series version of [WL] `eq:root-reduction`, with any uniform upper
 bound for the sums on the right. Summability is part of both bounds. -/
 theorem summable_and_tsum_polymerWeight_le {w : Vertex → ℝ}
     (hw : ∀ v : Vertex, p v → 0 ≤ w v)
     (hB : ∀ Δ₀ : (C.pi (k + 1) hk').Idx,
-      (Summable fun v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v} ↦
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)) + v.val.rootCharge c.ν)) ∧
-      ∑' v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v},
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)) + v.val.rootCharge c.ν) ≤ B)
+      (Summable fun v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v} ↦ wM(w, c.ν, Λ, v.val)) ∧
+      ∑' v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v}, wM(w, c.ν, Λ, v.val) ≤ B)
     (Δ : (C.pi (k + 1) hk').Idx) :
-    (Summable fun v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v} ↦
-      w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)))) ∧
-    ∑' v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v},
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ))) ≤
+    (Summable fun v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v} ↦ wK(w, c.ν, Λ, v.val)) ∧
+    ∑' v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v}, wK(w, c.ν, Λ, v.val) ≤
       polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * B := by
   refine (hF.rootedSumLE_polymerWeight hP hγ hΛ hL hp hw ?_).summable_and_tsum_le
     (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) Δ

@@ -425,6 +425,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- [WL] `eq:root-reduction` in `prop:rooted-sums`(iv),(v). For both rooted totals,
   -- move the root from the window to the polymer before summing its clusters,
   -- components and touched members.
+  have _ := @Real.summable_pow_mul_exp_neg_mul_max_sub
+  have _ := @SimpleGraph.RootedSumLE.of_summable_tsum_le.{0, 0}
+  have _ := @polymerRootWeight_apply.{0}
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
