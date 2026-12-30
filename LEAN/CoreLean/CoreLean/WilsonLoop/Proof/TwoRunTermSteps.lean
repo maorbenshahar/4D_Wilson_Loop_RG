@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -279,6 +280,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsShift.δ_succ
   have _ := @ParameterConstants.TubeSetting.IsShift.δ'_succ
   have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
+  -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
+  have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
+  have _ := @exists_isLocalisedWeight_stepZeta
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
