@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -174,6 +175,8 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
+  -- For [WL] `lem:infinite-volume`(ii), compare compatible choices on the covers at every order.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.familiesAgree
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
