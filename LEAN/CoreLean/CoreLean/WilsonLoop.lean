@@ -2119,6 +2119,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserSmallerBound
 public import CoreLean.WilsonLoop.Core.MinimiserSmallness
 public import CoreLean.WilsonLoop.Core.MinimiserSplit
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
+public import CoreLean.WilsonLoop.Core.MinimiserSupportRows
 public import CoreLean.WilsonLoop.Core.MinimiserTests
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
@@ -2882,6 +2883,13 @@ public import CoreLean.WilsonLoop.Core.StageMeasure
 public import CoreLean.WilsonLoop.Core.StageNearPlaquettes
 public import CoreLean.WilsonLoop.Core.StageNewBackground
 public import CoreLean.WilsonLoop.Core.StageNumbersMinimiser
+public import CoreLean.WilsonLoop.Core.StageOuterAverages
+public import CoreLean.WilsonLoop.Core.StageOuterBox
+public import CoreLean.WilsonLoop.Core.StageOuterCases
+public import CoreLean.WilsonLoop.Core.StageOuterComparison
+public import CoreLean.WilsonLoop.Core.StageOuterMove
+public import CoreLean.WilsonLoop.Core.StageOuterNear
+public import CoreLean.WilsonLoop.Core.StageOuterRows
 public import CoreLean.WilsonLoop.Core.StageOuterVariables
 public import CoreLean.WilsonLoop.Core.StageReadBonds
 public import CoreLean.WilsonLoop.Core.StageReadLayerBonds
@@ -2889,6 +2897,7 @@ public import CoreLean.WilsonLoop.Core.StageReferenceContinuity
 public import CoreLean.WilsonLoop.Core.StageRegularStep
 public import CoreLean.WilsonLoop.Core.StageStepComparison
 public import CoreLean.WilsonLoop.Core.StageSumReal
+public import CoreLean.WilsonLoop.Core.StageSurfaceConfig
 public import CoreLean.WilsonLoop.Core.StageTestAction
 public import CoreLean.WilsonLoop.Core.StageTestExponents
 public import CoreLean.WilsonLoop.Core.StageTests
@@ -3402,6 +3411,7 @@ public import CoreLean.WilsonLoop.Core.ThirdOuterBox
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
 public import CoreLean.WilsonLoop.Core.ThirdOuterOff
+public import CoreLean.WilsonLoop.Core.ThirdOuterSurface
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
