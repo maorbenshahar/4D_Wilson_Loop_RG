@@ -34,7 +34,7 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open Finset Blocks
-open RetainedVariational renaming criticalRegularPeriodReduction → reducePeriod
+local notation "red" => RetainedVariational.criticalRegularPeriodReduction
 
 section Grids
 
@@ -42,11 +42,11 @@ variable {n n' : ℕ} [NeZero n'] (hd : n ∣ n')
 
 /-- The full inverse image under the covering map of [WL] §6, also used on cube indices. -/
 def periodPreimage (X : Finset (Site n)) : Finset (Site n') :=
-  univ.filter fun x ↦ reducePeriod hd x ∈ X
+  univ.filter fun x ↦ red hd x ∈ X
 
 @[simp]
 theorem mem_periodPreimage {X : Finset (Site n)} {x : Site n'} :
-    x ∈ periodPreimage hd X ↔ reducePeriod hd x ∈ X := by simp [periodPreimage]
+    x ∈ periodPreimage hd X ↔ red hd x ∈ X := by simp [periodPreimage]
 
 theorem periodPreimage_mono {X Y : Finset (Site n)} (h : X ⊆ Y) :
     periodPreimage hd X ⊆ periodPreimage hd Y :=
@@ -67,12 +67,12 @@ theorem DistGE.periodPreimage {D : ℕ} {X Y : Finset (Site n)} (h : DistGE D X 
 
 omit [NeZero n] in
 /-- Every ball projects onto the ball of the same radius, even on the grid of cube indices. -/
-theorem exists_reducePeriod_eq_of_dinf_le {x : Site n'} {y : Site n} {r : ℕ}
-    (h : dinf y (reducePeriod hd x) ≤ r) :
-    ∃ z, reducePeriod hd z = y ∧ dinf z x ≤ r := by
-  refine ⟨fun μ ↦ ((y μ - reducePeriod hd x μ).valMinAbs : ZMod n') + x μ, ?_, ?_⟩
+theorem exists_criticalRegularPeriodReduction_eq_of_dinf_le {x : Site n'} {y : Site n} {r : ℕ}
+    (h : dinf y (red hd x) ≤ r) :
+    ∃ z, red hd z = y ∧ dinf z x ≤ r := by
+  refine ⟨fun μ ↦ ((y μ - red hd x μ).valMinAbs : ZMod n') + x μ, ?_, ?_⟩
   · funext μ
-    simp [reducePeriod, map_add, map_intCast]
+    simp [RetainedVariational.criticalRegularPeriodReduction, map_add, map_intCast]
   · refine dinf_le_iff.2 fun μ ↦ ?_
     rw [add_sub_cancel_right]
     exact (cd_intCast_le _).trans (dinf_le_iff.1 h μ)
@@ -89,11 +89,11 @@ theorem num_dvd_num (hd : n ∣ n') : g.num ∣ g'.num := by
   rwa [g.side_mul_num, ← hs, g'.side_mul_num]
 
 /-- The centre of a cube projects to the centre of the projected cube. -/
-theorem reducePeriod_centre (c : g'.Idx) :
-    reducePeriod hd (g'.centre c) = g.centre (reducePeriod (num_dvd_num hs hd) c) := by
+theorem criticalRegularPeriodReduction_centre (c : g'.Idx) :
+    red hd (g'.centre c) = g.centre (red (num_dvd_num hs hd) c) := by
   funext μ
   have h := ZMod.coe_valMinAbs (c μ)
-  simp only [reducePeriod, centre]
+  simp only [RetainedVariational.criticalRegularPeriodReduction, centre]
   rw [blockCtr_eq_intCast g'.side_mul_num h, map_intCast, hs]
   symm
   apply blockCtr_eq_intCast g.side_mul_num
@@ -101,23 +101,23 @@ theorem reducePeriod_centre (c : g'.Idx) :
     (congrArg _ h)
 
 /-- The sites of a single cube project onto the corresponding cube (Core `def:grids`). -/
-theorem image_sites_reducePeriod (c : g'.Idx) :
-    (g'.sites c).image (reducePeriod hd) = g.sites (reducePeriod (num_dvd_num hs hd) c) := by
+theorem image_sites_criticalRegularPeriodReduction (c : g'.Idx) :
+    (g'.sites c).image (red hd) = g.sites (red (num_dvd_num hs hd) c) := by
   ext y
-  rw [sites, sites, mem_siteBox, ← reducePeriod_centre hd hs, ← hs, mem_image]
+  rw [sites, sites, mem_siteBox, ← criticalRegularPeriodReduction_centre hd hs, ← hs, mem_image]
   simp only [mem_siteBox]
   constructor
   · rintro ⟨z, hz, rfl⟩
     exact (RetainedVariational.dinf_criticalRegularPeriodReduction_le hd z _).trans hz
   · intro hy
-    obtain ⟨z, hz, hz'⟩ := exists_reducePeriod_eq_of_dinf_le hd hy
+    obtain ⟨z, hz, hz'⟩ := exists_criticalRegularPeriodReduction_eq_of_dinf_le hd hy
     exact ⟨z, hz', hz⟩
 
 /-- Taking the cube of a site commutes with projection (Core `def:grid-maps`(i)). -/
-theorem cubeOf_reducePeriod (x : Site n') :
-    g.cubeOf (reducePeriod hd x) = reducePeriod (num_dvd_num hs hd) (g'.cubeOf x) := by
+theorem cubeOf_criticalRegularPeriodReduction (x : Site n') :
+    g.cubeOf (red hd x) = red (num_dvd_num hs hd) (g'.cubeOf x) := by
   apply mem_sites.1
-  rw [← image_sites_reducePeriod hd hs]
+  rw [← image_sites_criticalRegularPeriodReduction hd hs]
   exact mem_image_of_mem _ (mem_sites_cubeOf x)
 
 /-- All copies of the cubes of a region give precisely its full inverse image ([WL] §6). -/
@@ -125,7 +125,7 @@ theorem unionSites_periodPreimage (X : Finset g.Idx) :
     g'.unionSites (periodPreimage (num_dvd_num hs hd) X) = periodPreimage hd (g.unionSites X) := by
   ext x
   rw [mem_unionSites, mem_periodPreimage, mem_periodPreimage, mem_unionSites,
-    cubeOf_reducePeriod hd hs]
+    cubeOf_criticalRegularPeriodReduction hd hs]
 
 include hs in
 /-- Unions of cubes lift to unions of cubes ([WL] §6, Core `def:label`(i),(iii)). -/
@@ -142,17 +142,17 @@ theorem shrinkSites_periodPreimage (X : Finset (Site n)) (r : ℕ) :
   ext x
   have e := num_dvd_num hs hd
   simp only [shrinkSites, mem_periodPreimage, mem_unionSites, Cubes.mem_shrink, mem_inner,
-    cubeOf_reducePeriod hd hs]
+    cubeOf_criticalRegularPeriodReduction hd hs]
   constructor
   · intro h c hc y hy
-    obtain ⟨b, rfl, hb⟩ := exists_reducePeriod_eq_of_dinf_le e hc.symm
-    rw [← image_sites_reducePeriod hd hs] at hy
+    obtain ⟨b, rfl, hb⟩ := exists_criticalRegularPeriodReduction_eq_of_dinf_le e hc.symm
+    rw [← image_sites_criticalRegularPeriodReduction hd hs] at hy
     obtain ⟨z, hz, rfl⟩ := mem_image.1 hy
     exact (mem_periodPreimage hd).1 (h b (Cubes.Near.symm hb) hz)
   · intro h b hb z hz
-    refine (mem_periodPreimage hd).2 (h (reducePeriod e b)
+    refine (mem_periodPreimage hd).2 (h (red e b)
       ((RetainedVariational.dinf_criticalRegularPeriodReduction_le e _ _).trans hb) ?_)
-    rw [← image_sites_reducePeriod hd hs]
+    rw [← image_sites_criticalRegularPeriodReduction hd hs]
     exact mem_image_of_mem _ hz
 
 end CubeGrid
@@ -166,15 +166,15 @@ variable {n n' : ℕ} [NeZero n'] (hd : n ∣ n') {c : Site n} {b : Site n'}
 
 /-- On a box of at most one period in each direction the offsets survive projection. -/
 private theorem box_offset {x : Site n'} (hx : x ∈ box b (fun μ ↦ min (l μ) n)) (μ : Fin 4) :
-    (reducePeriod hd x μ - reducePeriod hd b μ).val = (x μ - b μ).val := by
+    (red hd x μ - red hd b μ).val = (x μ - b μ).val := by
   have h := (lt_min_iff.1 (mem_arc.1 (mem_box.1 hx μ))).2
-  simp only [reducePeriod, ← map_sub]
+  simp only [RetainedVariational.criticalRegularPeriodReduction, ← map_sub]
   conv_lhs => rw [← ZMod.natCast_zmod_val (x μ - b μ), map_natCast, ZMod.val_natCast,
     Nat.mod_eq_of_lt h]
 
 /-- One period per coordinate makes projection injective, including for full arcs. -/
-theorem injOn_box_reducePeriod (b : Site n') (l : Fin 4 → ℕ) :
-    Set.InjOn (reducePeriod hd) (box b fun μ ↦ min (l μ) n) := by
+theorem injOn_box_criticalRegularPeriodReduction (b : Site n') (l : Fin 4 → ℕ) :
+    Set.InjOn (red hd) (box b fun μ ↦ min (l μ) n) := by
   intro x hx y hy he
   funext μ
   have h : x μ - b μ = y μ - b μ := by
@@ -185,8 +185,8 @@ theorem injOn_box_reducePeriod (b : Site n') (l : Fin 4 → ℕ) :
 variable [NeZero n]
 
 /-- Each copy of a relic box projects onto the entire original box (Core `def:label`). -/
-theorem image_box_reducePeriod (b : Site n') (l : Fin 4 → ℕ) :
-    (box b (fun μ ↦ min (l μ) n)).image (reducePeriod hd) = box (reducePeriod hd b) l := by
+theorem image_box_criticalRegularPeriodReduction (b : Site n') (l : Fin 4 → ℕ) :
+    (box b (fun μ ↦ min (l μ) n)).image (red hd) = box (red hd b) l := by
   ext y
   constructor
   · rintro hy
@@ -195,23 +195,25 @@ theorem image_box_reducePeriod (b : Site n') (l : Fin 4 → ℕ) :
     rw [box_offset hd hx]
     exact (lt_min_iff.1 (mem_arc.1 (mem_box.1 hx μ))).1
   · intro hy
-    refine mem_image.2 ⟨fun μ ↦ ((y μ - reducePeriod hd b μ).val : ZMod n') + b μ,
+    refine mem_image.2 ⟨fun μ ↦ ((y μ - red hd b μ).val : ZMod n') + b μ,
       mem_box.2 fun μ ↦ mem_arc.2 ?_, ?_⟩
-    · have h := ZMod.val_lt (y μ - reducePeriod hd b μ)
+    · have h := ZMod.val_lt (y μ - red hd b μ)
       rw [add_sub_cancel_right, ZMod.val_natCast,
         Nat.mod_eq_of_lt (h.trans_le (Nat.le_of_dvd (NeZero.pos n') hd))]
       exact lt_min (mem_arc.1 (mem_box.1 hy μ)) h
     · funext μ
-      simp only [reducePeriod, map_add, map_natCast, ZMod.natCast_zmod_val, sub_add_cancel]
+      simp only [RetainedVariational.criticalRegularPeriodReduction, map_add, map_natCast,
+        ZMod.natCast_zmod_val, sub_add_cancel]
 
 /-- A site above a box determines the unique lift of its corner ([WL] §6). -/
-theorem existsUnique_mem_box {x : Site n'} (hx : reducePeriod hd x ∈ box c l) :
-    ∃! b, reducePeriod hd b = c ∧ x ∈ box b (fun μ ↦ min (l μ) n) := by
-  refine ⟨fun μ ↦ x μ - ((reducePeriod hd x μ - c μ).val : ZMod n'), ⟨?_, ?_⟩, ?_⟩
+theorem existsUnique_mem_box {x : Site n'} (hx : red hd x ∈ box c l) :
+    ∃! b, red hd b = c ∧ x ∈ box b (fun μ ↦ min (l μ) n) := by
+  refine ⟨fun μ ↦ x μ - ((red hd x μ - c μ).val : ZMod n'), ⟨?_, ?_⟩, ?_⟩
   · funext μ
-    simp only [reducePeriod, map_sub, map_natCast, ZMod.natCast_zmod_val, sub_sub_cancel]
+    simp only [RetainedVariational.criticalRegularPeriodReduction, map_sub, map_natCast,
+      ZMod.natCast_zmod_val, sub_sub_cancel]
   · refine mem_box.2 fun μ ↦ mem_arc.2 ?_
-    have h := ZMod.val_lt (reducePeriod hd x μ - c μ)
+    have h := ZMod.val_lt (red hd x μ - c μ)
     rw [sub_sub_cancel, ZMod.val_natCast,
       Nat.mod_eq_of_lt (h.trans_le (Nat.le_of_dvd (NeZero.pos n') hd))]
     exact lt_min (mem_arc.1 (mem_box.1 hx μ)) h
@@ -233,8 +235,8 @@ original region bijectively ([WL] "The two tori of the clause (vi)", Core after 
 theorem exists_copies :
     ∃ B : Finset (Finset (Site (C.onTorus m hm).size)),
       (∀ Y ∈ B, (C.onTorus m hm).IsRelicBox j Y ∧
-        Set.BijOn (reducePeriod (size_dvd_size_onTorus hm)) Y X) ∧
-      ∀ x, reducePeriod (size_dvd_size_onTorus hm) x ∈ X → ∃! Y, Y ∈ B ∧ x ∈ Y := by
+        Set.BijOn (red (size_dvd_size_onTorus hm)) Y X) ∧
+      ∀ x, red (size_dvd_size_onTorus hm) x ∈ X → ∃! Y, Y ∈ B ∧ x ∈ Y := by
   obtain ⟨hj, c, l, hl, rfl⟩ := h
   let g := C.r j hj
   let g' := (C.onTorus m hm).r j hj
@@ -243,24 +245,26 @@ theorem exists_copies :
   have e := CubeGrid.num_dvd_num hs hd
   let a := fun μ ↦ min (l μ) g.num
   let B := fun b ↦ g'.unionSites (Cubes.box b a)
-  refine ⟨(univ.filter fun b ↦ reducePeriod e b = c).image B, ?_, ?_⟩
+  refine ⟨(univ.filter fun b ↦ red e b = c).image B, ?_, ?_⟩
   · intro Y hY
     obtain ⟨b, hb, rfl⟩ := mem_image.1 hY
     refine ⟨⟨hj, b, a, fun μ ↦ ⟨le_min (hl μ).1 (NeZero.pos g.num),
       (min_le_left _ _).trans (hl μ).2⟩, rfl⟩, ?_⟩
     have hc := (mem_filter.1 hb).2
-    have him : (B b).image (reducePeriod hd) = g.unionSites (Cubes.box c l) := by
+    have him : (B b).image (red hd) = g.unionSites (Cubes.box c l) := by
       unfold B
-      rw [← hc, ← Cubes.image_box_reducePeriod, CubeGrid.unionSites_eq_biUnion,
-        CubeGrid.unionSites_eq_biUnion, biUnion_image, image_biUnion]
-      exact biUnion_congr rfl fun d _ ↦ CubeGrid.image_sites_reducePeriod hd hs d
+      rw [← hc, ← Cubes.image_box_criticalRegularPeriodReduction,
+        CubeGrid.unionSites_eq_biUnion, CubeGrid.unionSites_eq_biUnion, biUnion_image,
+        image_biUnion]
+      exact biUnion_congr rfl fun d _ ↦ CubeGrid.image_sites_criticalRegularPeriodReduction hd hs d
     rw [← him, coe_image]
     apply Set.InjOn.bijOn_image
     intro x hx y hy hxy
     have he : g'.cubeOf x = g'.cubeOf y := by
-      apply Cubes.injOn_box_reducePeriod e b l (CubeGrid.mem_unionSites.1 hx)
+      apply Cubes.injOn_box_criticalRegularPeriodReduction e b l (CubeGrid.mem_unionSites.1 hx)
         (CubeGrid.mem_unionSites.1 hy)
-      rw [← CubeGrid.cubeOf_reducePeriod hd hs, ← CubeGrid.cubeOf_reducePeriod hd hs, hxy]
+      rw [← CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs,
+        ← CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs, hxy]
     apply RetainedVariational.eq_of_criticalRegularPeriodReduction_eq hd hxy
     refine (CubeGrid.dinf_le_side_sub_one he).trans_lt ?_
     rw [hs]
@@ -268,7 +272,7 @@ theorem exists_copies :
       (Nat.le_of_dvd (NeZero.pos _) ⟨g.num, g.side_mul_num.symm⟩)
   · intro x hx
     have hx' := CubeGrid.mem_unionSites.1 hx
-    rw [CubeGrid.cubeOf_reducePeriod hd hs] at hx'
+    rw [CubeGrid.cubeOf_criticalRegularPeriodReduction hd hs] at hx'
     obtain ⟨b, ⟨hb, hx⟩, hu⟩ := Cubes.existsUnique_mem_box e hx'
     refine ⟨B b, ⟨mem_image.2 ⟨b, mem_filter.2 ⟨mem_univ _, hb⟩, rfl⟩,
       CubeGrid.mem_unionSites.2 hx⟩, ?_⟩
@@ -282,17 +286,17 @@ def copies (h : C.IsRelicBox j X) : Finset (Finset (Site (C.onTorus m hm).size))
 
 /-- Projection maps each separate relic box bijectively onto the original. -/
 theorem of_mem_copies {Y} (hY : Y ∈ h.copies hm) :
-    (C.onTorus m hm).IsRelicBox j Y ∧ Set.BijOn (reducePeriod (size_dvd_size_onTorus hm)) Y X :=
+    (C.onTorus m hm).IsRelicBox j Y ∧ Set.BijOn (red (size_dvd_size_onTorus hm)) Y X :=
   (h.exists_copies hm).choose_spec.1 Y hY
 
 /-- Each site above the relic lies in exactly one copy. -/
-theorem existsUnique_copy {x} (hx : reducePeriod (size_dvd_size_onTorus hm) x ∈ X) :
+theorem existsUnique_copy {x} (hx : red (size_dvd_size_onTorus hm) x ∈ X) :
     ∃! Y, Y ∈ h.copies hm ∧ x ∈ Y :=
   (h.exists_copies hm).choose_spec.2 x hx
 
 /-- Projection sends each site of a copy to the given relic. -/
-theorem reducePeriod_mem {Y} (hY : Y ∈ h.copies hm) {x} (hx : x ∈ Y) :
-    reducePeriod (size_dvd_size_onTorus hm) x ∈ X :=
+theorem criticalRegularPeriodReduction_mem {Y} (hY : Y ∈ h.copies hm) {x} (hx : x ∈ Y) :
+    red (size_dvd_size_onTorus hm) x ∈ X :=
   (h.of_mem_copies hm hY).2.mapsTo hx
 
 end CubeSystem.IsRelicBox
@@ -353,13 +357,13 @@ def lift : Label (C.onTorus m hm) k where
     obtain ⟨X, hX, h⟩ := (ℓ.mem_liftRelics hm).1 hY
     apply (mem_periodPreimage _).2
     apply ℓ.relic_subset_Ω _ hX
-    exact (ℓ.relic_box _ hX).reducePeriod_mem hm h hx
+    exact (ℓ.relic_box _ hX).criticalRegularPeriodReduction_mem hm h hx
   relic_disjoint_Λ := by
     rintro ⟨j, Y⟩ hY
     obtain ⟨X, hX, h⟩ := (ℓ.mem_liftRelics hm).1 hY
     refine disjoint_left.2 fun x hx hy ↦ disjoint_left.1 (ℓ.relic_disjoint_Λ _ hX) ?_
       ((mem_periodPreimage _).1 hy)
-    exact (ℓ.relic_box _ hX).reducePeriod_mem hm h hx
+    exact (ℓ.relic_box _ hX).criticalRegularPeriodReduction_mem hm h hx
   relic_box := by
     rintro ⟨j, Y⟩ hY
     obtain ⟨X, hX, h⟩ := (ℓ.mem_liftRelics hm).1 hY
@@ -369,8 +373,8 @@ def lift : Label (C.onTorus m hm) k where
     obtain ⟨A, hA, h⟩ := (ℓ.mem_liftRelics hm).1 hY
     obtain ⟨B, hB, h'⟩ := (ℓ.mem_liftRelics hm).1 hZ
     refine disjoint_left.2 fun x hx hy ↦ ?_
-    have ha := (ℓ.relic_box _ hA).reducePeriod_mem hm h hx
-    have hb := (ℓ.relic_box _ hB).reducePeriod_mem hm h' hy
+    have ha := (ℓ.relic_box _ hA).criticalRegularPeriodReduction_mem hm h hx
+    have hb := (ℓ.relic_box _ hB).criticalRegularPeriodReduction_mem hm h' hy
     by_cases e : (i, A) = (j, B)
     · cases e
       exact hne (congrArg (Prod.mk i) (((ℓ.relic_box _ hA).existsUnique_copy hm ha).unique
@@ -402,11 +406,11 @@ theorem lift_top (hk : k ≤ C.k) :
 /-- A site of a relic region lifts into a relic of the same scale, and conversely. -/
 theorem mem_lift_relic_iff (j : ℕ) (x : Site (C.onTorus m hm).size) :
     (∃ Y, (j, Y) ∈ (ℓ.lift hm).relics ∧ x ∈ Y) ↔
-      ∃ X, (j, X) ∈ ℓ.relics ∧ reducePeriod (CubeSystem.size_dvd_size_onTorus hm) x ∈ X := by
+      ∃ X, (j, X) ∈ ℓ.relics ∧ red (CubeSystem.size_dvd_size_onTorus hm) x ∈ X := by
   constructor
   · rintro ⟨Y, hY, hx⟩
     obtain ⟨X, hX, h⟩ := (ℓ.mem_liftRelics hm).1 hY
-    exact ⟨X, hX, (ℓ.relic_box _ hX).reducePeriod_mem hm h hx⟩
+    exact ⟨X, hX, (ℓ.relic_box _ hX).criticalRegularPeriodReduction_mem hm h hx⟩
   · rintro ⟨X, hX, hx⟩
     obtain ⟨Y, ⟨hY, hy⟩, -⟩ := (ℓ.relic_box _ hX).existsUnique_copy hm hx
     exact ⟨Y, (ℓ.mem_liftRelics hm).2 ⟨X, hX, hY⟩, hy⟩
@@ -421,7 +425,7 @@ theorem lift_innerΛ (j : ℕ) (hj : j ≤ C.k) :
 /-- Pullback along the covering map preserves the cutoff conditions of Core
 `def:density`(i) on the lifted label. -/
 theorem AreCutoffs.lift {ℓ : Label C k} {φ : ℕ → Site C.size → ℝ} (h : ℓ.AreCutoffs φ) :
-    (ℓ.lift hm).AreCutoffs (fun j ↦ φ j ∘ reducePeriod (CubeSystem.size_dvd_size_onTorus hm)) := by
+    (ℓ.lift hm).AreCutoffs (fun j ↦ φ j ∘ red (CubeSystem.size_dvd_size_onTorus hm)) := by
   intro j hj hj₁ hjk
   have hφ := h j hj hj₁ hjk
   refine ⟨fun _ ↦ hφ.nonneg _, fun _ ↦ hφ.le_one _, fun x hx ↦ hφ.eq_zero _ ?_,
@@ -447,7 +451,7 @@ variable {N : ℕ} {P P' : Type*} (T : TermAction N C P) (U : TermAction N (C.on
 All other data, including pending variables and the families of terms, come from `U`. -/
 @[simps]
 def liftCutoffs : TermAction N (C.onTorus m hm) P' :=
-  { U with cutoff := fun j ↦ T.cutoff j ∘ reducePeriod (CubeSystem.size_dvd_size_onTorus hm) }
+  { U with cutoff := fun j ↦ T.cutoff j ∘ red (CubeSystem.size_dvd_size_onTorus hm) }
 
 /-- Lifted cutoffs satisfy Core `def:density`(i) for the lifted label. -/
 theorem areCutoffs_lift {k : ℕ} {ℓ : Label C k} (h : ℓ.AreCutoffs T.cutoff) :
@@ -460,8 +464,8 @@ density's term `ℓ♯` on the cover is a separate step. -/
 @[simp]
 theorem invCouplingSq_lift (g : ℕ → ℝ) (k : ℕ) (x : Site (C.onTorus m hm).size) :
     invCouplingSq g (T.liftCutoffs hm U).cutoff k x =
-      invCouplingSq g T.cutoff k (reducePeriod (CubeSystem.size_dvd_size_onTorus hm) x) :=
-  invCouplingSq_comp g T.cutoff (reducePeriod (CubeSystem.size_dvd_size_onTorus hm)) k x
+      invCouplingSq g T.cutoff k (red (CubeSystem.size_dvd_size_onTorus hm) x) :=
+  invCouplingSq_comp g T.cutoff (red (CubeSystem.size_dvd_size_onTorus hm)) k x
 
 end TermAction
 
