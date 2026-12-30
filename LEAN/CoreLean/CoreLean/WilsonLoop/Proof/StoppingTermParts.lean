@@ -25,8 +25,8 @@ from them.
   `eq:attached-condition` through the stopping step
   (`ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping`, proved) and on the
   bound of the regular groups summed over the traversals of the stopping step
-  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`), which is
-  not yet proved.
+  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`, proved in
+  `Proof/InsertionTotalRate.lean`).
 
 ## Implementation notes
 
@@ -131,8 +131,7 @@ gives the bound of the regular groups with the constants of `ℓ₀` (`prop:old-
 `DressedLoopForm.IsDressed.ordinaryInsertionWeight_le`); the proof rests on
 `eq:attached-condition` (`WLConstruction.exists_attachedConditionAtStopping`, proved) and the sum
 of the latter bounds over the traversals of the stopping step
-(`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`), which is not
-yet proved.
+(`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`, proved).
 
 The proof does not use the densities, nor that `L` is odd, which [WL] assumes throughout; the
 statement is without the latter (it keeps the connectedness of `G`, which the inductive step uses),

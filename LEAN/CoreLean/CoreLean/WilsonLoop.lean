@@ -4576,6 +4576,7 @@ public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellKernelForm
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
@@ -4743,6 +4744,7 @@ public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.SmallCubes
+public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 public import CoreLean.WilsonLoop.Proof.SmallLoops
 public import CoreLean.WilsonLoop.Proof.SoftShells
@@ -4765,6 +4767,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesRate
 public import CoreLean.WilsonLoop.Proof.StoppingRates
 public import CoreLean.WilsonLoop.Proof.StoppingRun
+public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermParts
@@ -4792,7 +4795,6 @@ public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
-public import CoreLean.WilsonLoop.Proof.TrivialTermValues
 public import CoreLean.WilsonLoop.Proof.Tube
 public import CoreLean.WilsonLoop.Proof.TubeCubes
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover

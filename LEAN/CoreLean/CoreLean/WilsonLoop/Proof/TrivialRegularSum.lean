@@ -8,7 +8,8 @@ public import CoreLean.WilsonLoop.Core.TrivialLabelAction
 
 ## Main definitions and statements
 
-* `TermAction.firstRegularPart` keeps the first family and its counterterm together.
+* `TermAction.firstRegularPart` and `TermAction.secondRegularPart` keep each family with its
+  counterterm; `TermAction.regularPart_eq_firstRegularPart_add_secondRegularPart`.
 * `DensityCouplings.HasRegularValues.norm_firstRegularPart_le` sums Core `eq:theorem-two`
   over the scales. The only nonempty layer is the last one and the collar is empty.
 * `TermAction.regularSum_ge_of_hasRegularValues` adds the bound for the second family
@@ -39,6 +40,27 @@ def TermAction.firstRegularPart (T : TermAction N C P) (D : DensityCouplings N C
       ((D.E (j + 1) (ℓ.succ_le_k j)).sumIn a hG (ℓ.Λ (j + 1)) U z -
         (D.E (j + 1) (ℓ.succ_le_k j)).sumIn a hG (ℓ.Λ (j + 1)) 1 z)) -
       (D.β (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1)) U)
+
+/-- The second family of [WL] `eq:regular-part` (the families `𝖤^c_j` of the collected terms),
+including the subtraction at the trivial pair and the counterterm `β^c_j A(φ_j, U)` of the second
+clause of Core `eq:theorem-two`. -/
+def TermAction.secondRegularPart (T : TermAction N C P) (D : DensityCouplings N C)
+    (ℓ : Label C n) (a : ℂ) (hG : G.LieInput) (U : Config N C.size) : ℂ :=
+  ∑ j : Fin n,
+    ((∑ z ∈ (C.cells (j + 1) (ℓ.succ_le_k j)).pointsIn (ℓ.innerΛ (j + 1) (ℓ.succ_le_k j)),
+      ((D.Ec (j + 1) (ℓ.succ_le_k j)).sumIn a hG (ℓ.Λ (j + 1)) U z -
+        (D.Ec (j + 1) (ℓ.succ_le_k j)).sumIn a hG (ℓ.Λ (j + 1)) 1 z)) -
+      (D.βc (j + 1) : ℂ) * weightedAction (T.cutoff (j + 1)) U)
+
+/-- The regular part of [WL] `eq:regular-part` is the sum of its two families, each with its
+counterterm. -/
+theorem TermAction.regularPart_eq_firstRegularPart_add_secondRegularPart :
+    T.regularPart D ℓ a hG U = T.firstRegularPart D ℓ a hG U + T.secondRegularPart D ℓ a hG U := by
+  rw [regularPart, firstRegularPart, secondRegularPart, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [Finset.sum_add_distrib]
+  push_cast
+  ring
 
 /-- On the full torus only the last layer contributes to Core `eq:theorem-two`
 ([WL] `prop:large-field-weight`). -/
@@ -95,8 +117,7 @@ theorem DensityCouplings.HasRegularValues.norm_firstRegularPart_le
       E * (1 - (C.L : ℝ) ^ (-β))⁻¹ * (C.cellNum n : ℝ) ^ 4 := by
   let q := (C.L : ℝ) ^ (-β)
   have hq : 0 ≤ q := Real.rpow_nonneg (by positivity) _
-  have hL : (1 : ℝ) < C.L := by
-    exact_mod_cast lt_of_lt_of_le (by norm_num : 1 < 3) C.three_le_L
+  have hL : (1 : ℝ) < C.L := by exact_mod_cast C.one_lt_L
   have hq' : q < 1 := Real.rpow_lt_one_of_one_lt_of_neg hL (neg_neg_of_pos hβ)
   have hsum : ∑ j : Fin n, q ^ (n - (j + 1 : ℕ)) ≤ (1 - q)⁻¹ := by
     have hinj : Set.InjOn (fun j : Fin n ↦ n - (j + 1 : ℕ)) (↑(univ : Finset (Fin n))) := by
@@ -125,16 +146,11 @@ theorem DensityCouplings.HasRegularValues.norm_firstRegularPart_le
 first-family estimate on the full torus ([WL] `eq:regular-part`, `eq:trivial-term-lower`). -/
 theorem TermAction.regularSum_ge_of_hasRegularValues (hv : D.HasRegularValues ℓ a hG E β U)
     (h : ℓ.NoLargeFields) (hφ : ℓ.AreCutoffs T.cutoff) (hE : 0 ≤ E) (hβ : 0 < β)
-    (hrest : ‖T.regularPart D ℓ a hG U - T.firstRegularPart D ℓ a hG U + T.rPart ℓ a hG U‖ ≤
-      B * (C.cellNum n : ℝ) ^ 4) :
+    (hrest : ‖T.secondRegularPart D ℓ a hG U + T.rPart ℓ a hG U‖ ≤ B * (C.cellNum n : ℝ) ^ 4) :
     -((E * (1 - (C.L : ℝ) ^ (-β))⁻¹ + B) * (C.cellNum n : ℝ) ^ 4) ≤
       (T.regularPart D ℓ a hG U + T.rPart ℓ a hG U).re := by
   refine neg_le.mp ((neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans ?_))
-  have he : T.regularPart D ℓ a hG U + T.rPart ℓ a hG U =
-      T.firstRegularPart D ℓ a hG U +
-        (T.regularPart D ℓ a hG U - T.firstRegularPart D ℓ a hG U + T.rPart ℓ a hG U) := by
-    abel
-  rw [he, add_mul]
+  rw [regularPart_eq_firstRegularPart_add_secondRegularPart, add_assoc, add_mul]
   exact (norm_add_le _ _).trans
     (add_le_add (hv.norm_firstRegularPart_le h hφ hE hβ) hrest)
 
