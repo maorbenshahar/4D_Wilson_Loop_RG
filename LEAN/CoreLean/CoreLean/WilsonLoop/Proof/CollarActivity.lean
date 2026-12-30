@@ -40,6 +40,9 @@ bounded by the supremum of its marked factors alone.
   factors (`eq:mayer-resummed`: these bonds lie in `Y₀(𝐃)`), so the activity does not change if
   the marked factors are cut off there (`cutMarks`).  The cut factors have the bound of the
   original ones at every shifted field.
+* **The marked sets** are only asked to be nonempty parts of the supports `D_G`: [WL] marks the
+  groups on `D_G ∩ Λ_{k+1}`. Such a part can have more components than the group, which the
+  constant `c_κ` pays for (`MarkedWord.markedActivityBound_le_of_subset`).
 * **The mean.**  The parameter `l` ranges over the evaluation points and the real outer fields are
   parameters of the data `D` and of the mean; `σ_k = 0` is one of their values.  The tensors which
   do not depend on the inner field are not marks of `D`.
@@ -216,6 +219,26 @@ theorem IsMeanActivitySetting.cutMarks {c : FibrePairing F W} {ηm Cν : ℝ}
     IsMeanActivitySetting K D.cutMarks m c ν 𝓛 κ E₀ εV t κ₁ δI M X cA CA ηm Cν a :=
   { h with isActivitySetting_shift := fun μ hμ ↦ (h.isActivitySetting_shift μ hμ).cutMarks }
 
+/-- **The cut-offs of data with a mean vanish above the threshold `t`** (Core,
+`def:fluctuation-data`(i)). The setting asks this of the shifted data, at `4/3 t`; a field `X` with
+`ν X ≥ t` is moved above `4/3 t` by the shift `t / (3 ν X) • X`. -/
+theorem IsMeanActivitySetting.cutoff_eq_zero {c : FibrePairing F W} {ηm Cν : ℝ}
+    {a : P → (T → F) × (T → F)}
+    (h : IsMeanActivitySetting K D m c ν 𝓛 κ E₀ εV t κ₁ δI M X cA CA ηm Cν a) (h𝓛 : 𝓛.Nonempty)
+    (b : T) (Y : F) (hY : t ≤ ν Y) : D.cutoff b Y = 0 := by
+  obtain ⟨l, hl⟩ := h𝓛
+  have ht : 0 < t := by linarith [(h.isActivitySetting hl).t_pos]
+  have hν : 0 < ν Y := ht.trans_le hY
+  have hr : 0 ≤ t / 3 / ν Y := by positivity
+  have hrn : ν ((t / 3 / ν Y) • Y) = t / 3 := by
+    rw [map_smul_eq_mul, Real.norm_of_nonneg hr, div_mul_cancel₀ _ hν.ne']
+  have hν' : 4 / 3 * t ≤ ν (Y + (t / 3 / ν Y) • Y) := by
+    rw [show Y + (t / 3 / ν Y) • Y = (1 + t / 3 / ν Y) • Y by rw [add_smul, one_smul],
+      map_smul_eq_mul, Real.norm_of_nonneg (by linarith), add_mul, div_mul_cancel₀ _ hν.ne']
+    linarith
+  simpa using (h.isActivitySetting_shift (fun _ ↦ (t / 3 / ν Y) • Y) fun _ ↦ hrn.le
+    ).isData.cutoff_eq_zero b _ hν'
+
 end Setting
 
 /-! ### The product of the group bounds -/
@@ -261,12 +284,15 @@ variable [NeZero n] {T F P ι : Type*} {E : J → Type*} [NormedAddCommGroup F] 
 background exponential of the text has been bounded by `exp (#G)`: with `r = b_k / ε_H` and
 `r' = b_k / min ε_H r_α`, [WL] `lem:tensor-size` for a group without members and
 `lem:tensor-members` for the others, at the fields below the threshold `t`. These are the clauses
-of `TensorEstimates` without the parity. -/
+of `TensorEstimates` without the parity, for marked sets which can be smaller than `D_G`. -/
 structure GroupEstimates (s : Finset J) (K : FluctuationGeometry T ι J g.Idx)
     (D : FluctuationData T F P ι J E) (ν : Seminorm ℝ F) (𝓛 : Set P) (t κ₁ r r' : ℝ)
     (B : U → ℝ) : Prop where
-  /-- The marked cubes `D_G` are the supports of the groups. -/
-  support_eq : K.markedCubes = w.support
+  /-- The marked set of a group lies in its support `D_G`; at the collar it is
+  `D_G ∩ Λ_{k+1}` ([WL] `sec:new-region`). -/
+  markedCubes_subset : ∀ i, K.markedCubes i ⊆ w.support i
+  /-- The marked sets are nonempty: the marks are the groups whose `D_G` meets `Λ_{k+1}`. -/
+  markedCubes_nonempty : ∀ i, (K.markedCubes i).Nonempty
   /-- `0 ≤ b_k / ε_H`. -/
   nonneg : 0 ≤ r
   /-- `b_k / ε_H ≤ b_k / min ε_H r_α`. -/
@@ -392,7 +418,9 @@ omit [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] [DecidableEq T
 /-- The tensor inputs of [WL] `prop:marked-size` contain those of `prop:collar-size`. -/
 theorem TensorEstimates.groupEstimates {s : Finset J} {t κ₁ r r' e : ℝ} {B : U → ℝ}
     (h : w.TensorEstimates s K D ν 𝓛 t κ₁ r r' e B) : w.GroupEstimates s K D ν 𝓛 t κ₁ r r' B :=
-  { h with }
+  { h with
+    markedCubes_subset := fun i ↦ (congrFun h.support_eq i).subset
+    markedCubes_nonempty := fun i ↦ h.support_eq ▸ w.support_nonempty i }
 
 /-- **[WL] `prop:collar-size`**, `eq:collar-size`, for the data of a fluctuation integral with a
 mean `ã = a(λ)`, at an evaluation with the Core operators of the case (b) for `M`; the background
@@ -405,7 +433,11 @@ is a special case (`IsBackgroundActivityOperators.isActivityOperatorsOn`). With
 where `r(M)` is `r = b_k/ε_H` if no member is touched and `r' = b_k/min(ε_H, r_α)` otherwise. The
 bounds `hY` of the tensors are those of the factors without the shift, below the threshold `t` of
 their cut-offs. No parity is used, so a single component without members gives `r` and not the
-second order of `norm_markedActivity_le`. -/
+second order of `norm_markedActivity_le`.
+
+The setting with the mean `h`, the operators `hO` and the bounds `hY` are hypotheses: for the
+proposition of [WL] they are still to be proved at the pairs of the collar space (Core
+`prop:inner-pairs`, [WL] `lem:tensor-size`, `lem:tensor-members`). -/
 theorem norm_markedActivityWithMean_le {M : Finset G.Idx}
     {γf CB Cν cA CA Cm κ E₀ εV εs t δI Mb X ηm κ₁ r r' : ℝ} {B : U → ℝ}
     {a : P → (T → F) × (T → F)} (hc : IsMeanTermConstants.{0} c γf CB Cν cA CA Cm)
@@ -413,7 +445,6 @@ theorem norm_markedActivityWithMean_le {M : Finset G.Idx}
       cA CA ηm Cν a)
     (hO : IsActivityOperatorsOn c K O M (4 * κ) 𝓛 γf (cA / Mb ^ 4) CB)
     (hA : IsActivitySumSetting g G K κ (4 * κ))
-    (hχ : ∀ b X, t ≤ ν X → D.cutoff b X = 0)
     (hθ : Cm * ηm ^ 2 * Mb ^ 4 ≤ 1) (hεs : εV ≤ εs)
     (hε : 324 * markedActivityConstant (Cm * ηm ^ 2 * Mb ^ 4) (G.side / g.side : ℕ) Mb κ E₀ εs cA
       (cutoffWeight cA Mb (4 / 3 * t)) ≤ 1)
@@ -430,12 +461,13 @@ theorem norm_markedActivityWithMean_le {M : Finset G.Idx}
     (by norm_num)).trans hε
   have hbound := hc.norm_activity_activityRestrict_restrictParamTerm_le_marked
     (m' := PiTensorProduct.tprodL ℂ) h.cutMarks hO hA
-    (fun μ _ l hl A _ ↦ hY.norm_tprodL_cutMarks_le hχ hl A μ) hθ hε' hl
+    (fun μ _ l hl A _ ↦ hY.norm_tprodL_cutMarks_le (h.cutoff_eq_zero ⟨_, hl⟩) hl A μ) hθ hε' hl
   have hr : 0 ≤ if w.touched s = ∅ then r else r' := by
     split_ifs
     exacts [hY.nonneg, hY.nonneg.trans hY.le]
   rw [← FluctuationData.markedActivityWithMean_cutMarks (D := D) hS.isMarkedOn]
-  refine (hbound.trans (markedActivityBound_le hY.support_eq hM
+  refine (hbound.trans (markedActivityBound_le_of_subset hY.markedCubes_subset
+    hY.markedCubes_nonempty hM
     (_root_.CoreLean.PolymerGrid.kappa2_nonneg.trans hS.kappa2_le) (hθ.trans one_le_two)
     (mul_nonneg (by positivity) (prod_nonneg fun u _ ↦ hY.member_nonneg u)))).trans_eq ?_
   rw [show -(κ₁ - 3 - supportCost (G.side / g.side) κ) * (w.cubeCount s : ℝ) =
