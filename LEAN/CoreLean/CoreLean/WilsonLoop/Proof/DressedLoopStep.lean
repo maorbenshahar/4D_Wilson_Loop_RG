@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -732,6 +733,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `lem:two-run-linearising`, abstract (instance after
+  -- `lem:two-run-parameter-operators`, #46).
+  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
+  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
+  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
+  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
