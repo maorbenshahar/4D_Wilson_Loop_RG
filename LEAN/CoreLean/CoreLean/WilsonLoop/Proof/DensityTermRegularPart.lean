@@ -8,6 +8,12 @@ public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 
 ## Main statements
 
+* `coreIntegrand_inj` shows that a nonzero prefactor makes the integrand injective
+  in the real exponent.
+* `TermAction.eval_sub_eval` identifies the difference of two effective actions with the
+  difference of their regular parts when the couplings agree through the order of the term.
+* `CoreTerm.IsDensityTerm.im_exponent_eq_zero` shows that the exponent is real on the
+  history set wherever the test function is nonzero.
 * `CoreTerm.IsDensityTerm.regularPart_eq_of_ne_zero` recovers the regular part at a
   background from the integrand, for any label. The data must agree on the couplings
   up to the order of the term.
@@ -17,7 +23,8 @@ public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 
 ## References
 
-Core `eq:density`, [WL] `eq:regular-part` and the proof of `prop:large-field-weight`.
+Core `eq:density`, [WL] `eq:effective-action`, `eq:regular-part` and the proof of
+`prop:large-field-weight`.
 -/
 
 @[expose] public section

@@ -34,8 +34,9 @@ the densities of the run are densities with such spaces is a statement of its ow
   history has a term of small fields, Core `lem:numbers-form` (`Proof/SmallFieldTermRun.lean`).
 * `exists_eventually_isSmallFieldIndex_of_hasDensities`: the term of small fields at the stopping
   step, Core `lem:numbers-form`, [WL] `thm:densities`.
-* `exists_eventually_hasCoreSecondRegularValues_of_hasDensities` leaves open the uniform
-  numbers of the Core spaces and the summed bound on top terms for one choice of shared data.
+* `exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities` leaves open
+  the uniform numbers of the Core spaces and the summed bound on top terms for one choice of
+  shared data.
 * `exists_eventually_hasCoreNumbers_of_hasDensities` projects the spaces and their numbers.
 * `exists_eventually_hasRegularValues_stoppingRuns`: the first family of Core `eq:theorem-two` on
   every term of `ϱ_{K'}`, for the spaces of the Core with given numbers; from
@@ -195,9 +196,11 @@ regularity and pair memberships at its backgrounds (upstream #95 and #96). At `Y
 use `StepFrame.exists_norm_secondPartIn_le` and `StepFrame.exists_norm_rPartIn_le`, the
 separate estimates behind `StepFrame.exists_norm_termsIn_le`. It remains to identify
 `secondPartIn` on the torus with the second-family sum before its counterterm and
-`rPartIn` with `rPart`. Bound the counterterm by `CoreTerm.norm_sum_coupling_le` and
-Core `prop:polarisation`(i). Only the last layer contributes on a top label. -/
-theorem exists_eventually_hasCoreSecondRegularValues_of_hasDensities :
+`rPartIn` with `rPart`. Split the action as `A(φ_j, U) = ∑ z, A(φ_j h_z, U)` and bound
+the counterterm by `CoreTerm.norm_sum_coupling_le` and Core `prop:polarisation`(i).
+Only the last layer contributes on a top label. For `κ₀ > 8`, `StepFrame.IsFor.cell_le`
+bounds the scale sum `∑_{j=1}^n ĝ_j⁻² (E^c_j + ϱ_j)` by `cellConst` uniformly in `n`. -/
+theorem exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       ∃ P₀ : DerivedConstants G.lieInput_of_compactSpace L, P₀.Good ∧ ∃ βd Br : ℝ, βd ≤ P₀.βb ∧
@@ -221,7 +224,7 @@ stopping run is a density with spaces `DensitySpaces.core` with these numbers an
 `M_c = L^{eMc}` of the construction (`DensitySpaces.HasCoreNumbers`), and some shared data.
 `WLConstruction.HasDensities` gives spaces of the Core on each tube setting
 but leaves their numbers existential. Here we project the uniform choice from
-`exists_eventually_hasCoreSecondRegularValues_of_hasDensities`. -/
+`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`. -/
 theorem exists_eventually_hasCoreNumbers_of_hasDensities :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
@@ -231,7 +234,8 @@ theorem exists_eventually_hasCoreNumbers_of_hasDensities :
             ∃ (𝒮 : DensitySpaces N S.cubeSystem) (D : DensityCouplings N S.cubeSystem),
               𝒮.HasCoreNumbers S.ref P₀ βd Br eMc ∧ w.IsRunDensities K S 𝔇 𝒮 x D := by
   have := hsimple.neZero
-  refine (exists_eventually_hasCoreSecondRegularValues_of_hasDensities G hsimple L).mono ?_
+  refine (exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities
+    G hsimple L).mono ?_
   rintro P T C eMc O Hc K _ ⟨P₀, hP₀, βd, Br, hβ, _, _, hv⟩
   refine ⟨P₀, hP₀, βd, Br, hβ, hv.mono fun _ _ h ↦ h.mono ?_⟩
   rintro S 𝔇 β x n hn ⟨𝒮, D, h𝒮, hD, -⟩
@@ -289,7 +293,8 @@ The step allows a free increment of the second family (`Density.IsStepFamilies.a
 Every term of the run has weight one. At each background with nonzero test function the
 integrand therefore determines the sum of the two regular families.
 The first-family bounds for the two choices of shared data then transfer the estimate
-from the witnesses of `exists_eventually_hasCoreSecondRegularValues_of_hasDensities`. -/
+from the witnesses of
+`exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities`. -/
 theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
@@ -302,8 +307,8 @@ theorem exists_eventually_hasRemainingRegularBound_of_hasDensities :
                   ∀ i, ((S.historyDensity 𝔇 β x n hn).term i).label = Label.top S.cubeSystem n hn →
                     ((S.historyDensity 𝔇 β x n hn).term i).HasRemainingRegularBound 𝔇.c D B := by
   have := hsimple.neZero
-  refine ((exists_eventually_hasCoreSecondRegularValues_of_hasDensities G hsimple L).and
-    (exists_eventually_hasRegularValues_stoppingRuns G hsimple L)).mono ?_
+  refine ((exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities
+    G hsimple L).and (exists_eventually_hasRegularValues_stoppingRuns G hsimple L)).mono ?_
   rintro P T C eMc O Hc K _ ⟨hcore, hfirst⟩ P₀ hP₀ βd Br hβ
   obtain ⟨P₁, hP₁, d, r, hd, B₀, hB₀, hcore⟩ := hcore
   -- The two choices of spaces may have different numbers.
