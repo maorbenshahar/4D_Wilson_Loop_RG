@@ -328,7 +328,7 @@ open scoped ComplexOrder in
 block coordinate is the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`),
 and `e^{-A/g₀²}` is a continuous positive function.  So it is continuous on every region `U` and
 positive at every field `V`. -/
-theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
+theorem hasContinuousPositiveTopTerm_initial_of_blockField (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
     (U : Set (GField G (C.cellNum 0))) (V : GField G (C.cellNum 0)) :
     (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U V := by
   have he (i h hf) : (fun V ↦ ((initial (C := C) (G := G) g).term i).integrand
@@ -342,6 +342,18 @@ theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
     exact (continuous_initialWeight _).continuousAt
   · rw [congrFun (he _ _ _) V]
     exact (isPositive_initial g PUnit.unit V).lt_of_ne' (Complex.exp_ne_zero _)
+
+set_option linter.unusedSectionVars false in -- the statement keeps the instance `NeZero N`
+open scoped ComplexOrder in
+/-- **The term of `ϱ₀ = e^{-A/g₀²}` is continuous everywhere and positive at the trivial field**
+([WL] `sec:reference-gas` at the order `0`): it carries the trivial label, its block coordinate is
+the identity (the component form of the order `0`, `ComponentForm.ofOrdZero`), and `e^{-A/g₀²}`
+is continuous and `1` at the trivial field.  So it is continuous on every region `U`.
+It is `hasContinuousPositiveTopTerm_initial_of_blockField` at `V = 1`. -/
+theorem hasContinuousPositiveTopTerm_initial (g : ℕ → ℝ) (h0 : 0 ≤ C.k)
+    (U : Set (GField G (C.cellNum 0))) :
+    (initial (C := C) (G := G) g).HasContinuousPositiveTopTerm h0 U 1 :=
+  hasContinuousPositiveTopTerm_initial_of_blockField g h0 U 1
 
 end Density
 

@@ -39,8 +39,9 @@ there; that all of them have such representatives is `Proof/TrivialTermRepresent
   (`HistoryTests.StepIdentitySetting.ae_plaqDev_stepField_ne`).
 * `TubeSetting.mem_topReach_succ_of_plaqDev_ne`, `one_mem_topReach`: a block field with no plaquette
   at the levels `ε'` of the steps lies in the region, as the trivial field does.
-* `TubeSetting.hasContinuousPositiveTopTerm_historyFresh`: the step carries the continuity on the
-  region, and the positivity at the field `V^{(n)}` of a block field to that block field.
+* `TubeSetting.hasContinuousPositiveTopTerm_historyFresh_of_blockField`: the step carries the
+  continuity on the region, and the positivity at the field `V^{(n)}` of a block field to that block
+  field; `TubeSetting.hasContinuousPositiveTopTerm_historyFresh` is the case of the trivial field.
 * `TubeSetting.hasContinuousPositiveTopTerm_historyDensity`: the integrand of one term with the
   label of `ℓ₀`, the term of the trivial term, is continuous on the region and positive at the
   trivial field, by induction on the order.
@@ -282,10 +283,10 @@ The term is the new term of `(Ω_{n+1}, 𝖱, Λ_{n+1}) = (𝕋, ∅, 𝕋)` of 
 one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests on
 `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`): `topReach (n + 1)` is the
 region `fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its positivity
-is that of `Density.integrand_term_mulFactor_step_univ_pos`, with the bounded factor of the step
-(`stepData_factorHyp_historyDensity`); `V` lies in the set `𝒲` of the step, since `χ_{n+1}(𝕋)` does
-not vanish at it (`StepIdentitySetting.plaqDev_le_of_regionTest_ne_zero`). -/
-theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)
+is that of `Density.integrand_term_mulFactor_step_univ_pos_of_blockField`, with the bounded
+factor of the step (`stepData_factorHyp_historyDensity`); `V` lies in the set `𝒲` of the step, since
+`χ_{n+1}(𝕋)` does not vanish at it (`StepIdentitySetting.plaqDev_le_of_regionTest_ne_zero`). -/
+theorem hasContinuousPositiveTopTerm_historyFresh_of_blockField (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
     {V : GField G (S.cubeSystem.cellNum (n + 1))}
@@ -322,9 +323,39 @@ theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)
     ⟨Density.stepOptComponentForm _ (some σ) _⟩, fun W hW ↦
       Density.continuousAt_integrand_term_mulFactor_step_univ σ _ hΛ (hF i) hc φ₀
         ((S.mem_topReach_succ 𝔇 β x hn).1 hW σ hmem i hi φ₀) _,
-    Density.integrand_term_mulFactor_step_univ_pos σ _ hΛ (hF i)
+    Density.integrand_term_mulFactor_step_univ_pos_of_blockField σ _ hΛ (hF i)
       (S.isPositive_historyDensity 𝔇 β x n _ i) φ₀ hW hχV (hi ▸ hχc) (hi ▸ hχ) (hc _ hV) hpos
       (DensityTerm.toBlock_blockEquiv_symm _ _ _)⟩
+
+/-- **The step keeps a term with the label of `ℓ₀` continuous on the region of the fluctuations and
+positive at the trivial field** (Core, `lem:step-term`, `def:step-operation`, `thm:step-density`;
+[WL] `sec:reference-gas`): if a term of `ϱ^h_n` with the label of `ℓ₀` is continuous on
+`topReach n` and positive at `V_n = 1` in its block coordinate, and `1 ∈ topReach n`, a term of the
+fresh density `F_{n+1} T ϱ^h_n` with the label of `ℓ₀` is continuous on `topReach (n + 1)` and
+positive at `V_{n+1} = 1` in its block coordinate.
+
+It is `hasContinuousPositiveTopTerm_historyFresh_of_blockField` at `V = 1`, whose field `V^{(n)}` is
+trivial (`MinimiserSetting.torusReference_one`). -/
+theorem hasContinuousPositiveTopTerm_historyFresh (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
+    (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (h : (S.historyDensity 𝔇 β x n (Nat.le_of_succ_le hn)).HasContinuousPositiveTopTerm
+      (Nat.le_of_succ_le hn) (S.topReach 𝔇 β x n (Nat.le_of_succ_le hn)) 1)
+    (h1 : 1 ∈ S.topReach 𝔇 β x n (Nat.le_of_succ_le hn)) :
+    (𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
+        (historyCoeff β x n)).HasContinuousPositiveTopTerm hn (S.topReach 𝔇 β x (n + 1) hn) 1 := by
+  have hS := (hnum n le_rfl).minimiserSetting
+  have hκ := (hnum n le_rfl).stepIdentityHyp.choose_spec.numbers.κs_pos
+  have hε := (hnum n le_rfl).stepIdentityHyp.choose_spec.numbers.ε_pos
+  have h𝔱 := hS.torusReference_one
+    ((hnum n le_rfl).usesMeanTransports.transport_eq ▸ TransportRule.mean_transportsOne _ _) hn
+  refine S.hasContinuousPositiveTopTerm_historyFresh_of_blockField 𝔇 β x hR hop hx hn hnum
+    ((hS.regionTest_one hκ (n + 1) hn _).trans_ne one_ne_zero) ?_ ?_ ?_ ?_ <;> rw [h𝔱]
+  · exact continuousAt_const.congr
+      ((hS.eventually_labelTest_eq_one hκ hε _).mono fun _ hV ↦ hV.symm)
+  · exact (hS.labelTest_one hκ _).trans_ne one_ne_zero
+  · exact h
+  · exact h1
 
 /-- **The term of the trivial term is continuous on the region of the fluctuations and positive at
 the trivial field** ([WL] `sec:reference-gas`: "its reference data, the trivial field, lie in the
@@ -351,26 +382,13 @@ theorem hasContinuousPositiveTopTerm_historyDensity [ConnectedSpace G.carrier] (
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     (S.historyDensity 𝔇 β x n hn).HasContinuousPositiveTopTerm hn (S.topReach 𝔇 β x n hn) 1 := by
   induction n with
-  | zero => exact Density.hasContinuousPositiveTopTerm_initial _ hn _ _
+  | zero => exact Density.hasContinuousPositiveTopTerm_initial _ hn _
   | succ n ih =>
-    have h := hnum n n.lt_succ_self
-    have hS := h.minimiserSetting
-    have hκ := h.stepIdentityHyp.choose_spec.numbers.κs_pos
-    have h1 := hS.torusReference_one
-      (h.usesMeanTransports.transport_eq ▸ TransportRule.mean_transportsOne _ _) hn
-    refine 𝔇.hasContinuousPositiveTopTerm_next
+    exact 𝔇.hasContinuousPositiveTopTerm_next
       (S.hasContinuousPositiveTopTerm_historyFresh 𝔇 β x hR hop hx hn
-        (fun j hj ↦ hnum j (Nat.lt_succ_of_le hj)) ?_ ?_ ?_ ?_ ?_)
-    · exact (hS.regionTest_one hκ (n + 1) hn _).trans_ne one_ne_zero
-    · rw [h1]
-      exact continuousAt_const.congr ((hS.eventually_labelTest_eq_one hκ
-        h.stepIdentityHyp.choose_spec.numbers.ε_pos _).mono fun _ hV ↦ hV.symm)
-    · rw [h1, hS.labelTest_one hκ]
-      exact one_ne_zero
-    · rw [h1]
-      exact ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj)
-    · rw [h1]
-      exact S.one_mem_topReach 𝔇 β x _
+        (fun j hj ↦ hnum j (Nat.lt_succ_of_le hj))
+        (ih (Nat.le_of_succ_le hn) fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj))
+        (S.one_mem_topReach 𝔇 β x (Nat.le_of_succ_le hn)))
 
 end ParameterConstants.TubeSetting
 

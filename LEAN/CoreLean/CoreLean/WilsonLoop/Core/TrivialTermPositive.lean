@@ -37,14 +37,15 @@ to be continuous and not to vanish at `V^{(n)}`.  At the trivial field `V^{(n)} 
   `DensityTerm.ComponentForm.fibreReducedIntegrand_eq_div`: the integrand divided by `χ_n(Ω_n)`.
 * `HistoryTests.MinimiserSetting.torusReference_one`: the field `V^{(n)}` of the trivial field is
   trivial.
-* `CoreTerm.integrand_newStepTerm_univ_pos`: the new term of `(𝕋, ∅, 𝕋)` is positive over a block
-  field.
+* `CoreTerm.integrand_newStepTerm_univ_pos_of_blockField`: the new term of `(𝕋, ∅, 𝕋)` is
+  positive over a block field; `CoreTerm.integrand_newStepTerm_univ_pos` over the trivial one.
 * `CoreTerm.Z_newStepTerm_univ`, `CoreTerm.nonempty_componentForm_newStepTerm_univ`: the new term of
   `(𝕋, ∅, 𝕋)` has no large fields at the order `n + 1` and a component form, so that it has a
   block coordinate.
 * `Density.label_term_mulFactor_step_univ`: the term of `F T ϱ` of the index `(𝕋, ∅, 𝕋)` of a term
   without large fields has the label of `ℓ₀`.
-* `Density.integrand_term_mulFactor_step_univ_pos`: it is positive over a block field.
+* `Density.integrand_term_mulFactor_step_univ_pos_of_blockField`: it is positive over a block field;
+  `Density.integrand_term_mulFactor_step_univ_pos` over the trivial block field.
 
 ## References
 
@@ -186,8 +187,9 @@ block coordinate, continuous and positive at the field `V^{(n)}` of `W`
 The step reads the function `Φ`, the integrand divided by `χ_n(Ω_n)`
 (`DensityTerm.ComponentForm.fibreReducedIntegrand_eq_div`), at the fields over `W`, which tend to
 `V^{(n)}` as the fluctuation tends to zero (`StepIdentitySetting.stepTermIntegrand_univ_pos`). -/
-theorem integrand_newStepTerm_univ_pos (hΛ : t.label.NoLargeFields) (hF : t.StepFactorHyp c T)
-    (hpos : t.IsPositive) (φ : f.Fields) {W : GField G (C.cellNum (n + 1))}
+theorem integrand_newStepTerm_univ_pos_of_blockField (hΛ : t.label.NoLargeFields)
+    (hF : t.StepFactorHyp c T) (hpos : t.IsPositive) (φ : f.Fields)
+    {W : GField G (C.cellNum (n + 1))}
     (hW : ∀ Vout, GField.restrict _ W ∈
       (T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout)
     (hχW : c.historyTests.regionTest (n + 1) hk univ W ≠ 0)
@@ -234,6 +236,36 @@ theorem integrand_newStepTerm_univ_pos (hΛ : t.label.NoLargeFields) (hF : t.Ste
     Subsingleton.elim (stepTermFibre y) φ]
   exact key _ _
 
+/-- **The new term of `(𝕋, ∅, 𝕋)` is positive at a field over the trivial block field** (Core,
+`lem:step-term`, `def:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
+positive term without large fields, under the hypotheses with which the step carries a factor
+(`StepFactorHyp`: `Φ` bounded, the integrand of the new term Borel, `ϑ_n ≤ (π/2) C₁₂ ε_n`), when
+its integrand is continuous and positive at the trivial field in the block coordinate
+(`integrand_newStepTerm_univ_pos_of_blockField` at `W = 1`, where `V^{(n)} = 1` and `χ_n(Ω_n) = 1`
+nearby, `StepIdentitySetting.eventually_labelTest_eq_one`). -/
+theorem integrand_newStepTerm_univ_pos (hΛ : t.label.NoLargeFields) (hF : t.StepFactorHyp c T)
+    (hpos : t.IsPositive)
+    (hc : ContinuousAt (fun V ↦ t.integrand
+      ((t.blockEquiv (Label.noLargeFields_iff_Z_eq_empty.1 hΛ) ⟨f⟩).symm V)) 1)
+    (h1 : 0 < t.integrand ((t.blockEquiv (Label.noLargeFields_iff_Z_eq_empty.1 hΛ) ⟨f⟩).symm 1))
+    {y : (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).Field}
+    (hy : (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).toBlock y = 1) :
+    0 < (t.newStepTerm c f T hT (Label.univRegion hΛ) ∅ t' univ).integrand y := by
+  have h𝔱 := T.minimiserSetting.torusReference_one T.transportsOne hk
+  have hκ := T.hyp.numbers.κs_pos
+  have φ : f.Fields := fun X ↦ (Label.isEmpty_largeComponents_of_Z_eq_empty
+    (Label.noLargeFields_iff_Z_eq_empty.1 hΛ)).elim X
+  have hW (Vout) : GField.restrict _ (1 : GField G (C.cellNum (n + 1))) ∈
+      (T.componentFibre hT f φ).regularSet (Label.univRegion hΛ) Vout :=
+    (T.componentFibre hT f φ).one_mem_regularSet (Label.coe_univRegion hΛ) Vout
+  have hχc : ContinuousAt (c.historyTests.labelTest t.label) 1 :=
+    continuousAt_const.congr ((T.eventually_labelTest_eq_one t.label).mono fun _ hV ↦ hV.symm)
+  have hχ : c.historyTests.labelTest t.label 1 ≠ 0 :=
+    (T.minimiserSetting.labelTest_one hκ _).trans_ne one_ne_zero
+  rw [← h𝔱] at hc h1 hχc hχ
+  exact integrand_newStepTerm_univ_pos_of_blockField hΛ hF hpos φ hW
+    ((T.minimiserSetting.regionTest_one hκ ..).trans_ne one_ne_zero) hχc hχ hc h1 hy
+
 /-- **The new term of `(𝕋, ∅, 𝕋)` of a term without large fields has the label of `ℓ₀`** (Core,
 `eq:step-term`; `Label.step_eq_top_iff`). -/
 theorem label_newStepTerm_univ (hΛ : t.label.NoLargeFields) :
@@ -276,10 +308,11 @@ theorem label_term_mulFactor_step_univ (σ : ϱ.StepData c hk) (a : ℝ) {i : ϱ
 /-- **The term of `F T ϱ` of the index `(𝕋, ∅, 𝕋)` of a term without large fields is positive
 over a block field** (Core, `lem:step-term`, `thm:step-density`; [WL] `lem:background-averages`,
 `sec:reference-gas`, `eq:history-factor`): the new term is
-(`CoreTerm.integrand_newStepTerm_univ_pos`), and the factor `F` of a history is a positive real
-number (`CoreTerm.historyFactor_pos`). -/
-theorem integrand_term_mulFactor_step_univ_pos (σ : ϱ.StepData c hk) (a : ℝ) {i : ϱ.Index}
-    (hΛ : (ϱ.term i).label.NoLargeFields) (hF : (ϱ.term i).StepFactorHyp c (σ.setting i))
+(`CoreTerm.integrand_newStepTerm_univ_pos_of_blockField`), and the factor `F` of a history is a
+positive real number (`CoreTerm.historyFactor_pos`). -/
+theorem integrand_term_mulFactor_step_univ_pos_of_blockField (σ : ϱ.StepData c hk) (a : ℝ)
+    {i : ϱ.Index} (hΛ : (ϱ.term i).label.NoLargeFields)
+    (hF : (ϱ.term i).StepFactorHyp c (σ.setting i))
     (hpos : (ϱ.term i).IsPositive) (φ : (σ.componentForm i).Fields)
     {W : GField G (C.cellNum (n + 1))}
     (hW : ∀ Vout, GField.restrict _ W ∈ ((σ.setting i).componentFibre (σ.hasReferenceFamilies i)
@@ -297,7 +330,26 @@ theorem integrand_term_mulFactor_step_univ_pos (σ : ϱ.StepData c hk) (a : ℝ)
     {y : (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).Field}
     (hy : (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).toBlock y = W) :
     0 < (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).integrand y :=
-  mul_pos (CoreTerm.integrand_newStepTerm_univ_pos hΛ hF hpos φ hW hχW hχc hχ hc h1 hy)
+  mul_pos
+    (CoreTerm.integrand_newStepTerm_univ_pos_of_blockField hΛ hF hpos φ hW hχW hχc hχ hc h1 hy)
+    (CoreTerm.historyFactor_pos _ _ _)
+
+/-- **The term of `F T ϱ` of the index `(𝕋, ∅, 𝕋)` of a term without large fields is positive at
+the field over the trivial block field** (Core, `lem:step-term`, `thm:step-density`; [WL]
+`sec:reference-gas`, `eq:history-factor`): the new term is
+(`CoreTerm.integrand_newStepTerm_univ_pos`), and the factor `F` of a history is a positive real
+number (`CoreTerm.historyFactor_pos`). -/
+theorem integrand_term_mulFactor_step_univ_pos (σ : ϱ.StepData c hk) (a : ℝ) {i : ϱ.Index}
+    (hΛ : (ϱ.term i).label.NoLargeFields) (hF : (ϱ.term i).StepFactorHyp c (σ.setting i))
+    (hpos : (ϱ.term i).IsPositive)
+    (hc : ContinuousAt (fun V ↦ (ϱ.term i).integrand (((ϱ.term i).blockEquiv
+      (Label.noLargeFields_iff_Z_eq_empty.1 hΛ) ⟨σ.componentForm i⟩).symm V)) 1)
+    (h1 : 0 < (ϱ.term i).integrand (((ϱ.term i).blockEquiv
+      (Label.noLargeFields_iff_Z_eq_empty.1 hΛ) ⟨σ.componentForm i⟩).symm 1))
+    {y : (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).Field}
+    (hy : (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).toBlock y = 1) :
+    0 < (((ϱ.step σ).mulFactor a).term ⟨i, Label.univStepTermIndex hΛ⟩).integrand y :=
+  mul_pos (CoreTerm.integrand_newStepTerm_univ_pos hΛ hF hpos hc h1 hy)
     (CoreTerm.historyFactor_pos _ _ _)
 
 end Density

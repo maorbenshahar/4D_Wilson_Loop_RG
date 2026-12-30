@@ -23,8 +23,8 @@ the term, and `χ_i ≠ 0` there.  These hold where the integrand does not vanis
 term is positive at `V*_i`.  By induction on `i` this term is continuous on the region
 `TubeSetting.topReach`, which contains `V*_i`, and positive at `V*_i`: a step carries the positivity
 at the field `V^{(i)}` of a block field to the block field
-(`TubeSetting.hasContinuousPositiveTopTerm_historyFresh`), and the field `V^{(i)}` of `V*_{i+1}` is
-`V*_i` (`HistoryTests.IsFlatBackground.torusReference_averages`).
+(`TubeSetting.hasContinuousPositiveTopTerm_historyFresh_of_blockField`), and the field `V^{(i)}` of
+`V*_{i+1}` is `V*_i` (`HistoryTests.IsFlatBackground.torusReference_averages`).
 
 ## Main definitions
 
@@ -100,14 +100,14 @@ theorem hasContinuousPositiveTopTerm_of_isFlatBackground {i : ℕ} (hi : i ≤ n
       (Z.setting.topReach Z.runData Z.run.β Z.run.x i (hi.trans hn))
       (Data.averages Z.runData.c.historyTests.cubeTest.hr U i) := by
   induction i with
-  | zero => exact Density.hasContinuousPositiveTopTerm_initial _ _ _ _
+  | zero => exact Density.hasContinuousPositiveTopTerm_initial_of_blockField _ _ _ _
   | succ i ih =>
     have hS := (Z.isStepNumbers i (hi.trans hn)).minimiserSetting
     have hO := Z.isRunData.isOldTestsConstants
     have hV := h.torusReference_averages hS hi
     refine Z.runData.hasContinuousPositiveTopTerm_next
-      (Z.setting.hasContinuousPositiveTopTerm_historyFresh Z.runData Z.run.β Z.run.x Z.isRunData
-        Z.isOperationNumbers Z.isHistory (hi.trans hn)
+      (Z.setting.hasContinuousPositiveTopTerm_historyFresh_of_blockField Z.runData Z.run.β
+        Z.run.x Z.isRunData Z.isOperationNumbers Z.isHistory (hi.trans hn)
         (fun j hj ↦ Z.isStepNumbers j (hj.trans_lt (hi.trans hn)))
         (h.regionTest_ne_zero hS hO hχ hi) ?_ ?_ ?_ ?_)
     all_goals rw [hV]
