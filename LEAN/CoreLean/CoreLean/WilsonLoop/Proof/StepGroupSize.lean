@@ -167,8 +167,9 @@ variable {τ : ℝ} (hΛ : 2 ≤ Λ) (hτ : τ ≤ c.ν / C.M)
   {Ef Eo : ℝ}
 
 variable (hk F P c φb R w) in
-/-- The majorant and the free and dependent totals of [WL] `prop:rooted-sums` and
-`eq:rooted-totals`. Each marked vertex pays once for each of its clusters. -/
+/-- Bounds on the rooted sums of [WL] `prop:rooted-sums` over the occurring vertices
+by arbitrary totals `Ef` (polymer roots) and `Eo` (member and occurrence roots), with
+a majorant `w` of the vertex weights. In [WL] the totals are those of `eq:rooted-totals`. -/
 structure RootedTotals (Ef Eo : ℝ) : Prop where
   nonneg : ∀ v ∈ occurringVertices hk F P, 0 ≤ w v
   majorant : ∀ v ∈ occurringVertices hk F P,
