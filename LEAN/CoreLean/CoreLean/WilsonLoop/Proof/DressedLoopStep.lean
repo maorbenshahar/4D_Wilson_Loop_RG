@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -243,6 +244,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := hC.q₀_pos
+  -- For Schwarz in `prop:one-carried`, `lem:space-inclusion`(iii) gives the linear and
+  -- quadratic factors at j. Use degree three for the real current with K = ψ = 0.
+  have _ := @mem_stepNbhd_runBounds_mul
+  have _ := @mem_stepNbhd_runBounds_mul_carriedRadiusConstant
+  have _ := @runBounds_stepRadius_mul_inv_pow_le
+  have _ := @carriedKappa_mul_inv_pow_le
   -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
   -- of the step about the real configurations (`lem:complexified-covariance` starts from it), and
   -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
