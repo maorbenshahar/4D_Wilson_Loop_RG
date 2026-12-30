@@ -19,9 +19,10 @@ polymer logarithms whose terms `𝖤(X)` differ by at most `2 η` times the boun
 
 The activities are interpolated by `H_A + t (H_B - H_A)` on the disc `|t| < η⁻¹`, where the bound of
 `thm:polymer-logarithm` holds, and the lemma of Schwarz
-(`Complex.norm_sub_le_two_mul_mul_of_forall_norm_sub_le`) is applied to `𝖤(X)`. The second half of
-the source's statement, for the terms of an exponentiation over seeds, needs the Core's
-`prop:seed-exponentiation` and is not stated here.
+(`Complex.norm_sub_le_two_mul_mul_of_forall_norm_sub_le`) is applied to `𝖤(X)`. For a given
+holomorphic family of activities, with the lemma of Schwarz already applied, see
+`CubeGrid.norm_polymerLog_sub_le_of_ball`. The second half of the source's statement, for the terms
+of an exponentiation over seeds, needs the Core's `prop:seed-exponentiation` and is not stated here.
 
 ## References
 

@@ -332,7 +332,7 @@ theorem norm_iteratedFDeriv_le_of_isNearCell (H : CellHyp hG Γ δ r CΦ Φ0 ϑ 
 `eq:cell-cancellation-weighted`): let `□'` be a near cell, `y` a vertex of `ℤ⁴` in `□'`,
 `1 ≤ m ≤ 4`, `‖B''‖ ≤ r`, and `‖F_i(c)‖ ≤ f_i (1 + |n_y(c)|₁)^{p_i}`, `p_i ≤ 3`, at the bonds of `Q`
 and `‖F_i(c)‖ ≤ f'_i` at the other edges. Then `|D^m 𝔚_□'(B'')[F₁, …, F_m]|` is at most
-`C (C_Φ / r)^m (2 + M)^16 Φ⁰ ∑_s (ϑ + e^{-δR/8})^{[s ≠ ∅]} ∏_{i ∈ s} f'_i ∏_{i ∉ s} f_i`. -/
+`C (C_Φ / r)^m (2 + M)^16 Φ⁰ ∑_s ε_R^{[s ≠ ∅]} ∏_{i ∈ s} f'_i ∏_{i ∉ s} f_i`. -/
 theorem norm_iteratedFDeriv_cellSum_le (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
     (hδ : 0 < δ) (hδM : δ * M ≤ 128) (hMR : 4 * M ≤ R) (hr : 0 < r) (hCΦ : 0 ≤ CΦ)
     (hk : IsNearCell q R M k) (hy : lpt y ∈ cell M k) {m : ℕ} (hm₁ : 1 ≤ m) (hm₄ : m ≤ 4)
@@ -342,17 +342,17 @@ theorem norm_iteratedFDeriv_cellSum_le (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cell
     (hFout : ∀ i c, (∀ b, Γ.bond b ≠ c) → ‖F i c‖ ≤ f' i) :
     ‖iteratedFDeriv ℂ m (cellSum cells Wf k) B'' F‖ ≤
       cellWeightedC δ * (CΦ / r) ^ m * (2 + M) ^ 16 * Φ0 * ∑ s : Finset (Fin m),
-        (if s.Nonempty then ϑ + Real.exp (-δ * R / 8) else 1) *
+        (if s.Nonempty then cellError δ R ϑ else 1) *
           ((∏ i ∈ s, f' i) * ∏ i ∈ sᶜ, f i) := by
   have hq (s : Finset (Fin m)) : 0 ≤ (∏ i ∈ s, f' i) * ∏ i ∈ sᶜ, f i :=
     mul_nonneg (prod_nonneg fun i _ ↦ hf' i) (prod_nonneg fun i _ ↦ hf i)
   -- the sum over the sets of the cell, for a set `s` of outer arguments
   have hsum (s : Finset (Fin m)) : ∑ X with cells X = k, Φx X * (2 + diam (Xs X)) ^ 16 *
       (if s.Nonempty then (if diam (Xs X) < R / 4 then Real.exp (-δ * R / 8) else 1) else 1) ≤
-        Real.exp 4 * ((if s.Nonempty then ϑ + Real.exp (-δ * R / 8) else 1) * Φ0) := by
+        Real.exp 4 * ((if s.Nonempty then cellError δ R ϑ else 1) * Φ0) := by
     have h := H.sum_cell_le hδ hδM hMR hk hy
     by_cases hs : s.Nonempty
-    · simpa only [ite_eq_left hs] using h.2 _ (Real.exp_pos _).le
+    · simpa only [ite_eq_left hs, cellError] using h.2 _ (Real.exp_pos _).le
     · simpa only [ite_eq_right hs, mul_one, one_mul] using h.1
   have hderiv : iteratedFDeriv ℂ m (cellSum cells Wf k) B'' =
       ∑ X with cells X = k, iteratedFDeriv ℂ m (Wf X) B'' :=

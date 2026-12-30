@@ -159,7 +159,8 @@ theorem psiField_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) (ha : 0 ≤ a) {b
     (by rwa [Complex.norm_ofReal_smul_of_nonneg ha])
 
 /-- **The field of a product is holomorphic in the two fields** (Supplement, `lem:product-field`),
-at each bond. -/
+at each bond, as a function of the two values there. For finitely many bonds this is the holomorphy
+of `psiField a A₁ A₂` in the pair `(A₁, A₂)`, by composition with the evaluation at the bond. -/
 theorem differentiableOn_psiField (ha : 0 ≤ a) :
     DifferentiableOn ℂ (fun w : Matrix (Fin N) (Fin N) ℂ × Matrix (Fin N) (Fin N) ℂ ↦
       (a : ℂ)⁻¹ • psi ((a : ℂ) • w.1) ((a : ℂ) • w.2))

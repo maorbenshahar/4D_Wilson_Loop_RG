@@ -22,6 +22,8 @@ upstream's `CoreLean.RetainedNear` (`NCGraph`, `V`, `DataBounds`).
   by zero to the other edges.
 * `RetainedNear.CellHyp`: the hypotheses (a′), (b′), (c′) of `lem:cell-cancellation`.
 * `RetainedNear.CellNumbers`, `RetainedNear.CellData`: the conditions on the numbers and the data.
+* `RetainedNear.cellError δ R ϑ`, `RetainedNear.cellBracket h β ε`: the number `ε_R` and the bracket
+  of `eq:cell-cancellation`.
 
 ## Main statements
 
@@ -325,6 +327,21 @@ theorem smul {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) :
     α_le := (mul_le_of_le_one_left hn.α_pos.le hε₁).trans hn.α_le }
 
 end CellNumbers
+
+/-- The number `ε_R = ϑ + e^{-δR/8}` of `eq:cell-cancellation` (Supplement). -/
+def cellError (δ R ϑ : ℝ) : ℝ := ϑ + Real.exp (-δ * R / 8)
+
+theorem le_cellError (δ R ϑ : ℝ) : ϑ ≤ cellError δ R ϑ :=
+  le_add_of_nonneg_right (Real.exp_pos _).le
+
+theorem cellError_nonneg {ϑ : ℝ} (hϑ : 0 ≤ ϑ) (δ R : ℝ) : 0 ≤ cellError δ R ϑ :=
+  hϑ.trans (le_cellError δ R ϑ)
+
+/-- The bracket `h^β + h⁻⁴ ε` of `eq:cell-cancellation` (Supplement). -/
+def cellBracket (h β ε : ℝ) : ℝ := h ^ β + (h⁻¹) ^ 4 * ε
+
+theorem cellBracket_nonneg {h ε : ℝ} (hh : 0 ≤ h) (hε : 0 ≤ ε) (β : ℝ) : 0 ≤ cellBracket h β ε :=
+  add_nonneg (Real.rpow_nonneg hh β) (mul_nonneg (by positivity) hε)
 
 /-- **The data `B` and `δB`** of Core, `lem:near-cancellation`: both vanish outside the bonds of `Q`
 and satisfy `eq:near-cancellation-data`, with `α` and `α'`, and `δB` vanishes at the bonds whose

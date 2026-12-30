@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.NCPoly
 public import CoreLean.RetainedJetCancellation
 public import CoreLean.WilsonLoop.Core.CellCancellationFar
 public import CoreLean.WilsonLoop.Core.CellCancellationWeighted
@@ -15,6 +16,7 @@ on the linear forms of constant curvature.
 
 ## Main definitions
 
+* `RetainedNear.CellProblem`: the data of `lem:cell-cancellation`, with its hypotheses.
 * `RetainedNear.NearCellBound`: the bound of a near cell, at the end of Step 6.
 * `RetainedNear.CellCancellationBound`: `eq:cell-cancellation`.
 * `RetainedNear.CellJetCancellationBound`: the conclusions of `lem:cell-jet-cancellation`.
@@ -64,50 +66,121 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 /-! ### The statements -/
 
+/-- **The data of `lem:cell-cancellation`** (Supplement), for the rate `δ`: the graph `𝒢` around the
+point `q`, the numbers, the terms `𝔚_{□',X}` with the hypotheses (a′), (b′), (c′), and `B` and `δB`.
+The condition `2¹² R h α ≤ r`, which `lem:cell-jet-cancellation` does not have, is
+`CellProblem.IsSmall`. -/
+structure CellProblem (hG : G.LieInput) (δ : ℝ) where
+  {q : P}
+  {R h r CΦ Φ0 ϑ α α' β : ℝ}
+  {M : ℕ}
+  {Ed : Type u}
+  [fintypeEd : Fintype Ed]
+  {Γ : NCGraph q R Ed}
+  {ι : Type v}
+  [fintypeι : Fintype ι]
+  {cells : ι → Z4}
+  {Xs : ι → Set P}
+  {Wf : ι → V hG Ed → ℂ}
+  {Φx : ι → ℝ}
+  {B δB : V hG Ed}
+  numbers : CellNumbers M R h δ r CΦ Φ0 ϑ α α' β
+  hyp : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx
+  data : CellData Γ h α α' β B δB
+
+attribute [instance] CellProblem.fintypeEd CellProblem.fintypeι
+
+namespace CellProblem
+
+variable {hG : G.LieInput} {δ : ℝ}
+
+/-- The condition `2¹² R h α ≤ r` of `lem:cell-cancellation` (Supplement). -/
+@[expose] def IsSmall (D : CellProblem.{u, v} hG δ) : Prop :=
+  2 ^ 12 * D.R * D.h * D.α ≤ D.r
+
+/-- The right side `C (1 + C_Φ/r)⁴ (2 + M)^21 Φ⁰ α α' (h^β + h⁻⁴ ε_R)` of `eq:cell-cancellation`
+(Supplement). -/
+@[expose] def bound (D : CellProblem.{u, v} hG δ) (C : ℝ) : ℝ :=
+  C * (1 + D.CΦ / D.r) ^ 4 * (2 + D.M) ^ 21 * D.Φ0 * D.α * D.α' *
+    cellBracket D.h D.β (cellError δ D.R D.ϑ)
+
+theorem bound_eq_mul (D : CellProblem.{u, v} hG δ) (C : ℝ) : D.bound C = C * D.bound 1 := by
+  unfold bound
+  ring
+
+theorem bound_one_nonneg (D : CellProblem.{u, v} hG δ) : 0 ≤ D.bound 1 := by
+  have hn := D.numbers
+  have := hn.CΦ_div_nonneg
+  have := hn.Φ0_pos
+  have := hn.α_pos
+  have := hn.α'_pos
+  have := cellBracket_nonneg hn.h_pos.le (cellError_nonneg hn.ϑ_nonneg δ D.R) D.β
+  unfold bound
+  positivity
+
+theorem bound_mono (D : CellProblem.{u, v} hG δ) {C C' : ℝ} (hC : C ≤ C') :
+    D.bound C ≤ D.bound C' := by
+  rw [D.bound_eq_mul C, D.bound_eq_mul C']
+  exact mul_le_mul_of_nonneg_right hC D.bound_one_nonneg
+
+/-- The data `ε B` and `δB` with the number `ε α`, for `0 < ε ≤ 1`. -/
+@[expose] def smul (D : CellProblem.{u, v} hG δ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) :
+    CellProblem.{u, v} hG δ where
+  numbers := D.numbers.smul hε hε₁
+  hyp := D.hyp
+  data := ⟨D.data.data.smul D.Γ hε.le, D.data.dataVariation, D.data.eq_zero⟩
+
+theorem bound_smul (D : CellProblem.{u, v} hG δ) {ε : ℝ} (hε : 0 < ε) (hε₁ : ε ≤ 1) (C : ℝ) :
+    (D.smul hε hε₁).bound C = ε * D.bound C := by
+  simp only [bound, smul]
+  ring
+
+end CellProblem
+
 /-- **The bound of a near cell** (Supplement, `lem:cell-cancellation`, the end of Step 6), with the
 number `C`: `|D𝔚_□'(B)[δB]|` is at most
 `C (1 + C_Φ/r)⁴ (2 + M)^19 Φ⁰ α α' (ϑ M² h² + h^{4+β} + (2 + M) ε_R)`, `ε_R = ϑ + e^{-δR/8}`. The
 source has `ε_R` in the place of `(2 + M) ε_R`; see the implementation notes. -/
 @[expose] def NearCellBound (hG : G.LieInput) (δ C : ℝ) : Prop :=
-  ∀ {q : P} {R h r CΦ Φ0 ϑ α α' β : ℝ} {M : ℕ} {Ed : Type u} [Fintype Ed] {Γ : NCGraph q R Ed}
-    {ι : Type v} [Fintype ι] {cells : ι → Z4} {Xs : ι → Set P} {Wf : ι → V hG Ed → ℂ}
-    {Φx : ι → ℝ} {B δB : V hG Ed} {k : Z4}, CellNumbers M R h δ r CΦ Φ0 ϑ α α' β →
-    CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx → CellData Γ h α α' β B δB →
-    2 ^ 12 * R * h * α ≤ r → IsNearCell q R M k →
-    ‖fderiv ℂ (cellSum cells Wf k) B δB‖ ≤ C * (1 + CΦ / r) ^ 4 * (2 + M) ^ 19 * Φ0 * α * α' *
-      (ϑ * M ^ 2 * h ^ 2 + h ^ (4 + β) + (2 + M) * (ϑ + Real.exp (-δ * R / 8)))
+  ∀ (D : CellProblem.{u, v} hG δ) (k : Z4), D.IsSmall → IsNearCell D.q D.R D.M k →
+    ‖fderiv ℂ (cellSum D.cells D.Wf k) D.B D.δB‖ ≤
+      C * (1 + D.CΦ / D.r) ^ 4 * (2 + D.M) ^ 19 * D.Φ0 * D.α * D.α' *
+        (D.ϑ * D.M ^ 2 * D.h ^ 2 + D.h ^ (4 + D.β) + (2 + D.M) * cellError δ D.R D.ϑ)
 
 /-- **`eq:cell-cancellation`** (Supplement, `lem:cell-cancellation`) with the number `C`: under the
 hypotheses (a′), (b′), (c′) and for data `B`, `δB` with `2¹² R h α ≤ r`, `|D𝔚(B)[δB]|` is at most
 `C (1 + C_Φ/r)⁴ (2 + M)^21 Φ⁰ α α' (h^β + h⁻⁴ ε_R)`, `ε_R = ϑ + e^{-δR/8}`. -/
 @[expose] def CellCancellationBound (hG : G.LieInput) (δ C : ℝ) : Prop :=
-  ∀ {q : P} {R h r CΦ Φ0 ϑ α α' β : ℝ} {M : ℕ} {Ed : Type u} [Fintype Ed] {Γ : NCGraph q R Ed}
-    {ι : Type v} [Fintype ι] {cells : ι → Z4} {Xs : ι → Set P} {Wf : ι → V hG Ed → ℂ}
-    {Φx : ι → ℝ} {B δB : V hG Ed}, CellNumbers M R h δ r CΦ Φ0 ϑ α α' β →
-    CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx → CellData Γ h α α' β B δB →
-    2 ^ 12 * R * h * α ≤ r →
-    ‖fderiv ℂ (Wsum Wf) B δB‖ ≤ C * (1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 * α * α' *
-      (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8)))
+  ∀ D : CellProblem.{u, v} hG δ, D.IsSmall → ‖fderiv ℂ (Wsum D.Wf) D.B D.δB‖ ≤ D.bound C
 
 /-- **The conclusions of `lem:cell-jet-cancellation`** (Supplement) with the number `C`, for data
 without the condition `2¹² R h α ≤ r`: Core, `eq:jet-cancellation`, with the bound of
 `eq:cell-cancellation` as the first term of its bracket, and Core, `eq:jet-remainder`, if
 `h α ≤ r / 2`. Here `p_{k+1} = pTerm 𝔚 B δB k`. -/
 @[expose] def CellJetCancellationBound (hG : G.LieInput) (δ C : ℝ) : Prop :=
-  ∀ {q : P} {R h r CΦ Φ0 ϑ α α' β : ℝ} {M : ℕ} {Ed : Type u} [Fintype Ed] {Γ : NCGraph q R Ed}
-    {ι : Type v} [Fintype ι] {cells : ι → Z4} {Xs : ι → Set P} {Wf : ι → V hG Ed → ℂ}
-    {Φx : ι → ℝ} {B δB : V hG Ed}, CellNumbers M R h δ r CΦ Φ0 ϑ α α' β →
-    CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx → CellData Γ h α α' β B δB →
-    ‖pTerm (Wsum Wf) B δB 1 + pTerm (Wsum Wf) B δB 2 + pTerm (Wsum Wf) B δB 3‖ ≤
-      41 * max 1 ((2 ^ 12 * R * h * α / r) ^ 2) *
-        (C * (1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 * α * α' *
-          (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8))) +
-            CΦ / r ^ 2 * Φ0 * R * h ^ 2 * α * α') ∧
-    (h * α ≤ r / 2 → ‖fderiv ℂ (Wsum Wf) B δB - (pTerm (Wsum Wf) B δB 1 +
-      pTerm (Wsum Wf) B δB 2 + pTerm (Wsum Wf) B δB 3)‖ ≤
-        2 ^ 13 * (CΦ / r) * Φ0 * R ^ 4 * h * α' * (h * α / r) ^ 4)
+  ∀ D : CellProblem.{u, v} hG δ,
+    ‖pTerm (Wsum D.Wf) D.B D.δB 1 + pTerm (Wsum D.Wf) D.B D.δB 2 +
+        pTerm (Wsum D.Wf) D.B D.δB 3‖ ≤
+      41 * max 1 ((2 ^ 12 * D.R * D.h * D.α / D.r) ^ 2) *
+        (D.bound C + D.CΦ / D.r ^ 2 * D.Φ0 * D.R * D.h ^ 2 * D.α * D.α') ∧
+    (D.h * D.α ≤ D.r / 2 →
+      ‖fderiv ℂ (Wsum D.Wf) D.B D.δB - (pTerm (Wsum D.Wf) D.B D.δB 1 +
+        pTerm (Wsum D.Wf) D.B D.δB 2 + pTerm (Wsum D.Wf) D.B D.δB 3)‖ ≤
+        2 ^ 13 * (D.CΦ / D.r) * D.Φ0 * D.R ^ 4 * D.h * D.α' * (D.h * D.α / D.r) ^ 4)
 
 /-! ### The near cells -/
+
+/-- The constant of `eq:cell-cancellation-weighted` is at most a power of `1/δ` times a number. -/
+theorem cellWeightedC_le {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) :
+    cellWeightedC δ ≤ Real.exp 4 * 31457280 ^ 4 * (1 / δ) ^ 16 := by
+  have h₁ : 1 ≤ 1 / δ := (one_le_div hδ₀).2 hδ₁
+  have h₂ : max (shellC (δ / 4)) 1 ≤ 31457280 * (1 / δ) ^ 4 := by
+    refine max_le ((shellC_le (by positivity) (by linarith)).trans_eq ?_) ?_
+    · field_simp
+      norm_num
+    · linarith [one_le_pow₀ (n := 4) h₁]
+  calc _ ≤ Real.exp 4 * (31457280 * (1 / δ) ^ 4) ^ 4 := by unfold cellWeightedC; gcongr
+    _ = _ := by ring
 
 /-- **The near cells** (Supplement, `lem:cell-cancellation`, Steps 3, 4 and 6): `NearCellBound`
 holds with a number which is at most a power of `1/δ` times a number of `G`.
@@ -116,13 +189,19 @@ Step 2 (`CellHyp.norm_iteratedFDeriv_cellSum_le`) and Step 5
 (`IsGaugeInvariantAt.iteratedFDeriv_two_onBonds_eval`) are proved. What remains is Step 3, the
 passage to the gauge in which `B` vanishes at `y` and the expansion of `D𝔚_□'` to the fourth order;
 Step 4, the splitting of the data in this gauge into affine parts and remainders; and Step 6, the
-insertion of the bounds. -/
+insertion of the bounds.
+
+For these steps: upstream's lemmas on the gauge (`bond_x_inCube`, `lamB_norm`) take the base point
+in `Q₂`, while `y` is here only in a near cell (`IsNearCell.abs_sub_lt`), so they have to be
+generalised to `y ∈ Q₁`; `outF_bond` and `outF_of_forall_ne` split the data; and `cellWeightedC_le`
+gives the power of `1/δ`. -/
 theorem exists_nearCellBound_cellSum (hG : G.LieInput) :
     ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧
       ∀ δ, 0 < δ → δ ≤ 1 → NearCellBound.{u, v} hG δ (C * (1 / δ) ^ p) := by
   have _ := @CellHyp.norm_iteratedFDeriv_cellSum_le.{u, v}
   have _ := @IsGaugeInvariantAt.iteratedFDeriv_two_onBonds_eval.{u}
   have _ := @AffineOneForm.norm_potential_sub_le.{0, 0}
+  have _ := @cellWeightedC_le
   sorry
 
 /-- **The number of the near cells** (Supplement, `lem:cell-cancellation`, Step 7) is at most
@@ -160,7 +239,7 @@ theorem card_le_of_isNearCell {q : P} {R : ℝ} {M : ℕ} (hM : 1 ≤ M) (hMR : 
 private theorem near_arith {h ϑ ε m β : ℝ} (hh : 0 < h) (hh₁ : h ≤ 1) (hϑ : 0 ≤ ϑ) (hϑε : ϑ ≤ ε)
     (hm : 0 ≤ m) :
     (h⁻¹) ^ 4 * ((2 + m) ^ 19 * (ϑ * m ^ 2 * h ^ 2 + h ^ (4 + β) + (2 + m) * ε)) ≤
-      2 * ((2 + m) ^ 21 * (h ^ β + (h⁻¹) ^ 4 * ε)) := by
+      2 * ((2 + m) ^ 21 * cellBracket h β ε) := by
   have hε := hϑ.trans hϑε
   have hβ : (h⁻¹) ^ 4 * h ^ (4 + β) = h ^ β := by
     rw [Real.rpow_add hh, ← mul_assoc, show (4 : ℝ) = (4 : ℕ) by norm_num, Real.rpow_natCast,
@@ -182,12 +261,12 @@ private theorem near_arith {h ϑ ε m β : ℝ} (hh : 0 < h) (hh₁ : h ≤ 1) (
         have h₄ : 0 ≤ (2 + m) ^ 2 * h ^ β := by positivity
         exact mul_le_mul_of_nonneg_left (add_le_add (by linarith)
           (mul_le_mul_of_nonneg_left (by linarith) (by positivity))) (by positivity)
-    _ = _ := by ring
+    _ = _ := by unfold cellBracket; ring
 
 /-- The arithmetic of Step 7 for the far cells: `R⁴ h² = M⁴ h⁻²`. -/
 private theorem far_arith {R h ε m β : ℝ} (hh : 0 < h) (hh₁ : h ≤ 1) (hε : 0 ≤ ε) (hm : 0 ≤ m)
     (hRh : R * h = m) :
-    R ^ 4 * h ^ 2 * ε ≤ (2 + m) ^ 21 * (h ^ β + (h⁻¹) ^ 4 * ε) := by
+    R ^ 4 * h ^ 2 * ε ≤ (2 + m) ^ 21 * cellBracket h β ε := by
   have h₁ : R ^ 4 * h ^ 2 = m ^ 4 * (h⁻¹) ^ 2 := by
     rw [← hRh]
     field_simp
@@ -199,116 +278,90 @@ private theorem far_arith {R h ε m β : ℝ} (hh : 0 < h) (hh₁ : h ≤ 1) (h�
     _ ≤ _ := mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (Real.rpow_nonneg hh.le _))
         (by positivity)
 
-/-- The sum of the bounds of the near and the far cells. -/
-private theorem near_add_far (C a b c d d' e : ℝ) :
-    2 ^ 9 * C * (a * b * c * (d * d') * e) + 2 ^ 13 * (a * b * c * (d * d') * e) =
-      (2 ^ 9 * C + 2 ^ 13) * a * b * c * d * d' * e := by
-  ring
+namespace CellProblem
 
-section Step7
-
-variable {hG : G.LieInput} {q : P} {R h δ r CΦ Φ0 ϑ α α' β C : ℝ} {M : ℕ} {Ed : Type u}
-  [Fintype Ed] {Γ : NCGraph q R Ed} {ι : Type v} [Fintype ι] {cells : ι → Z4} {Xs : ι → Set P}
-  {Wf : ι → V hG Ed → ℂ} {Φx : ι → ℝ} {B δB : V hG Ed}
+variable {hG : G.LieInput} {δ C : ℝ} (D : CellProblem.{u, v} hG δ)
 
 /-- **The sum over the near cells** (Supplement, `lem:cell-cancellation`, Step 7). -/
-theorem NearCellBound.norm_sum_near_le (hC : 0 ≤ C) (hnear : NearCellBound.{u, v} hG δ C)
-    (hn : CellNumbers M R h δ r CΦ Φ0 ϑ α α' β) (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
-    (hd : CellData Γ h α α' β B δB) (hsm : 2 ^ 12 * R * h * α ≤ r) {K : Finset Z4}
-    (hK : ∀ k ∈ K, IsNearCell q R M k) :
-    ‖∑ k ∈ K, fderiv ℂ (cellSum cells Wf k) B δB‖ ≤
-      2 ^ 9 * C * ((1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 * (α * α') *
-        (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8)))) := by
-  have hh := hn.h_pos
+theorem norm_sum_near_le (hC : 0 ≤ C) (hnear : NearCellBound.{u, v} hG δ C) (hD : D.IsSmall)
+    {K : Finset Z4} (hK : ∀ k ∈ K, IsNearCell D.q D.R D.M k) :
+    ‖∑ k ∈ K, fderiv ℂ (cellSum D.cells D.Wf k) D.B D.δB‖ ≤ D.bound (2 ^ 9 * C) := by
+  have hn := D.numbers
   have hcard := card_le_of_isNearCell hn.one_le_M hn.four_mul_le hK
   rw [← hn.h_eq] at hcard
-  have hT : 0 ≤ C * (1 + CΦ / r) ^ 4 * Φ0 * (α * α') :=
-    mul_nonneg (mul_nonneg (mul_nonneg hC (pow_nonneg (by linarith [hn.CΦ_div_nonneg]) 4))
-      hn.Φ0_pos.le) (mul_nonneg hn.α_pos.le hn.α'_pos.le)
-  have harith := near_arith (β := β) hh (hn.h_le.trans (by norm_num)) hn.ϑ_nonneg
-    (le_add_of_nonneg_right (Real.exp_pos (-δ * R / 8)).le) (Nat.cast_nonneg M)
-  have hF : 0 ≤ (2 + (M : ℝ)) ^ 19 * (ϑ * M ^ 2 * h ^ 2 + h ^ (4 + β) +
-      (2 + M) * (ϑ + Real.exp (-δ * R / 8))) := by
+  set T := C * (1 + D.CΦ / D.r) ^ 4 * D.Φ0 * (D.α * D.α') with hTdef
+  set F := (2 + (D.M : ℝ)) ^ 19 * (D.ϑ * D.M ^ 2 * D.h ^ 2 + D.h ^ (4 + D.β) +
+    (2 + D.M) * cellError δ D.R D.ϑ) with hFdef
+  have hT : 0 ≤ T := mul_nonneg (mul_nonneg (mul_nonneg hC (pow_nonneg (by
+    linarith [hn.CΦ_div_nonneg]) 4)) hn.Φ0_pos.le) (mul_nonneg hn.α_pos.le hn.α'_pos.le)
+  have harith : (D.h⁻¹) ^ 4 * F ≤ _ := near_arith (β := D.β) hn.h_pos
+    (hn.h_le.trans (by norm_num)) hn.ϑ_nonneg (le_cellError δ D.R D.ϑ) (Nat.cast_nonneg D.M)
+  have hF : 0 ≤ F := by
     have := hn.ϑ_nonneg
+    have := cellError_nonneg hn.ϑ_nonneg δ D.R
+    have := hn.h_pos
     positivity
-  calc _ ≤ ∑ _k ∈ K, C * (1 + CΦ / r) ^ 4 * Φ0 * (α * α') * ((2 + (M : ℝ)) ^ 19 *
-        (ϑ * M ^ 2 * h ^ 2 + h ^ (4 + β) + (2 + M) * (ϑ + Real.exp (-δ * R / 8)))) :=
-        norm_sum_le_of_le _ fun k hk ↦ (hnear hn H hd hsm (hK k hk)).trans_eq (by ring)
-    _ ≤ 2 ^ 8 * (h⁻¹) ^ 4 * (C * (1 + CΦ / r) ^ 4 * Φ0 * (α * α') * ((2 + (M : ℝ)) ^ 19 *
-        (ϑ * M ^ 2 * h ^ 2 + h ^ (4 + β) + (2 + M) * (ϑ + Real.exp (-δ * R / 8))))) := by
+  calc _ ≤ ∑ _k ∈ K, T * F := norm_sum_le_of_le _ fun k hk ↦
+        (hnear D k hD (hK k hk)).trans_eq (by rw [hTdef, hFdef]; ring)
+    _ ≤ 2 ^ 8 * (D.h⁻¹) ^ 4 * (T * F) := by
         rw [sum_const, nsmul_eq_mul]
         exact mul_le_mul_of_nonneg_right hcard (mul_nonneg hT hF)
-    _ = 2 ^ 8 * (C * (1 + CΦ / r) ^ 4 * Φ0 * (α * α')) * ((h⁻¹) ^ 4 * ((2 + (M : ℝ)) ^ 19 *
-        (ϑ * M ^ 2 * h ^ 2 + h ^ (4 + β) + (2 + M) * (ϑ + Real.exp (-δ * R / 8))))) := by ring
-    _ ≤ 2 ^ 8 * (C * (1 + CΦ / r) ^ 4 * Φ0 * (α * α')) * (2 * ((2 + (M : ℝ)) ^ 21 *
-        (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8))))) :=
-        mul_le_mul_of_nonneg_left harith (mul_nonneg (by norm_num) hT)
-    _ = _ := by ring
+    _ = 2 ^ 8 * T * ((D.h⁻¹) ^ 4 * F) := by ring
+    _ ≤ 2 ^ 8 * T * (2 * ((2 + (D.M : ℝ)) ^ 21 *
+          cellBracket D.h D.β (cellError δ D.R D.ϑ))) := by gcongr
+    _ = _ := by rw [hTdef, bound]; ring
 
-/-- The bound of the far cells (`CellHyp.norm_sum_far_le`) in the form of `eq:cell-cancellation`
-(Supplement, `lem:cell-cancellation`, Step 7). -/
-theorem CellHyp.norm_sum_far_le' (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
-    (hn : CellNumbers M R h δ r CΦ Φ0 ϑ α α' β) (hd : CellData Γ h α α' β B δB)
-    (hα : h * α ≤ r) {K : Finset Z4} (hK : ∀ k ∈ K, ¬IsNearCell q R M k) :
-    ‖∑ k ∈ K, fderiv ℂ (cellSum cells Wf k) B δB‖ ≤
-      2 ^ 13 * ((1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 * (α * α') *
-        (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8)))) := by
+/-- **The sum over the far cells** (Supplement, `lem:cell-cancellation`, Step 7): the bound of Step
+1 (`CellHyp.norm_sum_far_le`) in the form of `eq:cell-cancellation`. -/
+theorem norm_sum_far_le (hα : D.h * D.α ≤ D.r) {K : Finset Z4}
+    (hK : ∀ k ∈ K, ¬IsNearCell D.q D.R D.M k) :
+    ‖∑ k ∈ K, fderiv ℂ (cellSum D.cells D.Wf k) D.B D.δB‖ ≤ D.bound (2 ^ 13) := by
+  have hn := D.numbers
   have hCr := hn.CΦ_div_nonneg
-  have hαα' : 0 ≤ α * α' := mul_nonneg hn.α_pos.le hn.α'_pos.le
+  have hαα' : 0 ≤ D.α * D.α' := mul_nonneg hn.α_pos.le hn.α'_pos.le
   have hΦ0 := hn.Φ0_pos.le
-  have hε : 0 ≤ ϑ + Real.exp (-δ * R / 8) := add_nonneg hn.ϑ_nonneg (Real.exp_pos _).le
-  have hsq : (CΦ / r) ^ 2 ≤ (1 + CΦ / r) ^ 4 :=
+  have hε := cellError_nonneg hn.ϑ_nonneg δ D.R
+  have hsq : (D.CΦ / D.r) ^ 2 ≤ (1 + D.CΦ / D.r) ^ 4 :=
     (pow_le_pow_left₀ hCr (by linarith) 2).trans (pow_le_pow_right₀ (by linarith) (by norm_num))
-  have harith := far_arith (β := β) hn.h_pos (hn.h_le.trans (by norm_num)) hε (Nat.cast_nonneg M)
-    hn.R_mul_h
-  have hR : 0 ≤ R ^ 4 * h ^ 2 * (ϑ + Real.exp (-δ * R / 8)) := by positivity
-  calc _ ≤ 2 ^ 13 * ((CΦ / r) ^ 2 * Φ0 * (α * α') *
-        (R ^ 4 * h ^ 2 * (ϑ + Real.exp (-δ * R / 8)))) :=
-        (H.norm_sum_far_le hn hd hα K hK).trans_eq (by ring)
-    _ ≤ 2 ^ 13 * ((1 + CΦ / r) ^ 4 * Φ0 * (α * α') * ((2 + (M : ℝ)) ^ 21 *
-        (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8))))) := by gcongr
-    _ = _ := by ring
+  have harith := far_arith (β := D.β) hn.h_pos (hn.h_le.trans (by norm_num)) hε
+    (Nat.cast_nonneg D.M) hn.R_mul_h
+  have hR : 0 ≤ D.R ^ 4 * D.h ^ 2 * cellError δ D.R D.ϑ := by positivity
+  calc _ ≤ 2 ^ 13 * ((D.CΦ / D.r) ^ 2 * D.Φ0 * (D.α * D.α') *
+        (D.R ^ 4 * D.h ^ 2 * cellError δ D.R D.ϑ)) :=
+        (D.hyp.norm_sum_far_le hn D.data hα K hK).trans_eq (by ring)
+    _ ≤ 2 ^ 13 * ((1 + D.CΦ / D.r) ^ 4 * D.Φ0 * (D.α * D.α') * ((2 + (D.M : ℝ)) ^ 21 *
+        cellBracket D.h D.β (cellError δ D.R D.ϑ))) := by gcongr
+    _ = _ := by rw [bound]; ring
 
-/-- **`eq:cell-cancellation` from the bound of a near cell** (Supplement, `lem:cell-cancellation`,
-Step 7): the sum over the near cells, at most `2⁸ h⁻⁴` in number, and the far cells. -/
-theorem NearCellBound.norm_fderiv_Wsum_le (hC : 0 ≤ C) (hnear : NearCellBound.{u, v} hG δ C)
-    (hn : CellNumbers M R h δ r CΦ Φ0 ϑ α α' β) (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
-    (hd : CellData Γ h α α' β B δB) (hsm : 2 ^ 12 * R * h * α ≤ r) :
-    ‖fderiv ℂ (Wsum Wf) B δB‖ ≤ (2 ^ 9 * C + 2 ^ 13) * (1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 *
-      α * α' * (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8))) := by
-  classical
-  have hhα : 0 ≤ h * α := mul_nonneg hn.h_pos.le hn.α_pos.le
-  have hα : h * α ≤ r := by nlinarith [hn.four_le_R]
-  have hB : B ∈ ball 0 (2 * r) :=
-    mem_ball_zero_iff.2 (by linarith [hd.data.norm_le hhα, hn.r_pos])
-  rw [H.fderiv_Wsum_eq_sum_cellSum hB, _root_.sum_apply,
-    ← sum_filter_add_sum_filter_not _ (IsNearCell q R M)]
-  refine (norm_add_le _ _).trans ((add_le_add
-    (hnear.norm_sum_near_le hC hn H hd hsm fun _ hk ↦ (mem_filter.1 hk).2)
-    (H.norm_sum_far_le' hn hd hα fun _ hk ↦ (mem_filter.1 hk).2)).trans_eq (near_add_far ..))
-
-end Step7
+end CellProblem
 
 /-- **Step 7 of the proof of `lem:cell-cancellation`** (Supplement): the bound of a near cell with
-the number `C` gives `eq:cell-cancellation` with the number `2⁹ C + 2¹³`. -/
+the number `C` gives `eq:cell-cancellation` with the number `2⁹ C + 2¹³`, by the sum over the near
+cells, at most `2⁸ h⁻⁴` in number, and the far cells. -/
 theorem NearCellBound.cellCancellationBound {hG : G.LieInput} {δ C : ℝ} (hC : 0 ≤ C)
     (hnear : NearCellBound.{u, v} hG δ C) :
-    CellCancellationBound.{u, v} hG δ (2 ^ 9 * C + 2 ^ 13) :=
-  fun hn H hd hsm ↦ NearCellBound.norm_fderiv_Wsum_le hC hnear hn H hd hsm
+    CellCancellationBound.{u, v} hG δ (2 ^ 9 * C + 2 ^ 13) := by
+  classical
+  intro D hD
+  have hn := D.numbers
+  have hhα : 0 ≤ D.h * D.α := mul_nonneg hn.h_pos.le hn.α_pos.le
+  have hα : D.h * D.α ≤ D.r := by
+    have : 2 ^ 12 * D.R * D.h * D.α ≤ D.r := hD
+    nlinarith [hn.four_le_R]
+  have hB : D.B ∈ ball 0 (2 * D.r) :=
+    mem_ball_zero_iff.2 (by linarith [D.data.data.norm_le hhα, hn.r_pos])
+  rw [D.hyp.fderiv_Wsum_eq_sum_cellSum hB, _root_.sum_apply,
+    ← sum_filter_add_sum_filter_not _ (IsNearCell D.q D.R D.M), D.bound_eq_mul, add_mul,
+    ← D.bound_eq_mul, ← D.bound_eq_mul]
+  exact (norm_add_le _ _).trans (add_le_add
+    (D.norm_sum_near_le hC hnear hD fun _ hk ↦ (mem_filter.1 hk).2)
+    (D.norm_sum_far_le hα fun _ hk ↦ (mem_filter.1 hk).2))
 
 /-- The bound is monotone in its number. -/
 theorem CellCancellationBound.mono {hG : G.LieInput} {δ C C' : ℝ}
     (h : CellCancellationBound.{u, v} hG δ C) (hC : C ≤ C') :
-    CellCancellationBound.{u, v} hG δ C' := by
-  intro q R h' r CΦ Φ0 ϑ α α' β M Ed _ Γ ι _ cells Xs Wf Φx B δB hn H hd hsm
-  refine (h hn H hd hsm).trans ?_
-  have := hn.CΦ_div_nonneg
-  have := hn.Φ0_pos
-  have := hn.α_pos
-  have := hn.α'_pos
-  have := hn.h_pos
-  have := hn.ϑ_nonneg
-  gcongr
+    CellCancellationBound.{u, v} hG δ C' :=
+  fun D hD ↦ (h D hD).trans (D.bound_mono hC)
 
 /-- **The relevant part of a sum of cell functions** (Supplement, `lem:cell-cancellation`): there is
 a number `C_cc`, at most a power of `1/δ` times a number of `G`, for which `eq:cell-cancellation`
@@ -400,57 +453,58 @@ private theorem jet_arith {R h r CΦ Φ0 α α' ε₀ : ℝ} (hR : 0 < R) (hh : 
     _ = CΦ / r ^ 2 * Φ0 * R * h ^ 2 * α * α' / 2 ^ 23 := by field_simp
     _ ≤ _ := div_le_self (by positivity) (by norm_num)
 
+/-- The largest factor `ε₀ ≤ 1` with `ε₀ ≤ r / c`. -/
+private theorem exists_small_factor {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ ε₀ ≤ r / c ∧ 1 / ε₀ ^ 2 ≤ max 1 ((c / r) ^ 2) := by
+  refine ⟨min 1 (r / c), lt_min one_pos (div_pos hr hc), min_le_left _ _, min_le_right _ _, ?_⟩
+  rcases min_choice 1 (r / c) with h | h <;> rw [h]
+  · simp
+  · rw [one_div, ← inv_pow, inv_div]
+    exact le_max_right _ _
+
 /-- **The proof of `lem:cell-jet-cancellation` from `lem:cell-cancellation`** (Supplement), with the
 same number: the bound of `lem:cell-cancellation` at the data `ε B` and `δB` for small `ε`. -/
 theorem CellCancellationBound.cellJetCancellationBound {hG : G.LieInput} {δ C : ℝ}
     (hC : CellCancellationBound.{u, v} hG δ C) : CellJetCancellationBound.{u, v} hG δ C := by
-  intro _ R h r CΦ Φ0 ϑ α α' β M _ _ Γ _ _ _ _ Wf _ B δB hn H hd
+  intro D
+  have hn := D.numbers
   have hh := hn.h_pos
   have hr := hn.r_pos
   have hα := hn.α_pos
-  have hR : 0 < R := by linarith [hn.four_le_R]
-  have hhα : 0 < h * α := mul_pos hh hα
-  have hB := hd.data.norm_le hhα.le
-  have hW := H.analyticOnNhd_Wsum
-  have hW₀ := H.fderiv_Wsum_zero hr
-  have hK (B'') (hB'' : ‖B''‖ ≤ r) := H.norm_fderiv_Wsum_le hn hd hB''
+  have hR : 0 < D.R := by linarith [hn.four_le_R]
+  have hhα : 0 < D.h * D.α := mul_pos hh hα
+  have hB := D.data.data.norm_le hhα.le
+  have hW := D.hyp.analyticOnNhd_Wsum
+  have hW₀ := D.hyp.fderiv_Wsum_zero hr
+  have hK (B'') (hB'' : ‖B''‖ ≤ D.r) := D.hyp.norm_fderiv_Wsum_le hn D.data hB''
   refine ⟨?_, fun hsmall ↦ (norm_fderiv_sub_pTerm_le hW hW₀ hr hhα hB hK hsmall).trans_eq
     (by ring)⟩
   -- the small factors
-  have hc : 0 < 2 ^ 12 * R * h * α := by positivity
-  obtain ⟨ε₀, hε₀, hε₁, hεc, hεinv⟩ : ∃ ε₀ : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧
-      ε₀ ≤ r / (2 ^ 12 * R * h * α) ∧ 1 / ε₀ ^ 2 ≤ max 1 ((2 ^ 12 * R * h * α / r) ^ 2) := by
-    refine ⟨min 1 (r / (2 ^ 12 * R * h * α)), lt_min one_pos (div_pos hr hc), min_le_left _ _,
-      min_le_right _ _, ?_⟩
-    rcases min_choice 1 (r / (2 ^ 12 * R * h * α)) with h | h <;> rw [h]
-    · simp
-    · rw [one_div, ← inv_pow, inv_div]
-      exact le_max_right _ _
-  have hε₂ : ε₀ ≤ r / (h * α) / 2 := by
+  have hc : 0 < 2 ^ 12 * D.R * D.h * D.α := by positivity
+  obtain ⟨ε₀, hε₀, hε₁, hεc, hεinv⟩ := exists_small_factor hr hc
+  have hε₂ : ε₀ ≤ D.r / (D.h * D.α) / 2 := by
     refine hεc.trans ?_
     rw [div_div]
     exact div_le_div_of_nonneg_left hr.le (by positivity) (by nlinarith [hn.four_le_R])
-  set A := C * (1 + CΦ / r) ^ 4 * (2 + M) ^ 21 * Φ0 * α * α' *
-    (h ^ β + (h⁻¹) ^ 4 * (ϑ + Real.exp (-δ * R / 8))) with hA
   have hεA (ε : ℝ) (hε : 0 < ε) (hεε₀ : ε ≤ ε₀) :
-      ‖fderiv ℂ (Wsum Wf) ((ε : ℂ) • B) δB‖ ≤ ε * A := by
-    have hsm : 2 ^ 12 * R * h * (ε * α) ≤ r := by
-      have := (le_div_iff₀ hc).1 (hεε₀.trans hεc)
-      linarith
-    refine (hC (hn.smul hε (hεε₀.trans hε₁)) H
-      ⟨hd.data.smul Γ hε.le, hd.dataVariation, hd.eq_zero⟩ hsm).trans_eq ?_
-    rw [hA]
-    ring
-  have hA₀ : 0 ≤ A := nonneg_of_mul_nonneg_right ((norm_nonneg _).trans (hεA ε₀ hε₀ le_rfl)) hε₀
-  have hCΦ : 0 ≤ CΦ := by linarith [hn.one_le_CΦ]
+      ‖fderiv ℂ (Wsum D.Wf) ((ε : ℂ) • D.B) D.δB‖ ≤ ε * D.bound C := by
+    rw [← D.bound_smul hε (hεε₀.trans hε₁)]
+    refine hC (D.smul hε (hεε₀.trans hε₁)) ?_
+    change 2 ^ 12 * D.R * D.h * (ε * D.α) ≤ D.r
+    linarith [(le_div_iff₀ hc).1 (hεε₀.trans hεc)]
+  have hA₀ : 0 ≤ D.bound C :=
+    nonneg_of_mul_nonneg_right ((norm_nonneg _).trans (hεA ε₀ hε₀ le_rfl)) hε₀
+  have hCΦ : 0 ≤ D.CΦ := by linarith [hn.one_le_CΦ]
   have harith := jet_arith hR hh hr hCΦ hn.Φ0_pos.le hα hn.α'_pos.le hε₀.le hεc
-  have hT : 0 ≤ CΦ / r ^ 2 * Φ0 * R * h ^ 2 * α * α' :=
+  have hT : 0 ≤ D.CΦ / D.r ^ 2 * D.Φ0 * D.R * D.h ^ 2 * D.α * D.α' :=
     mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (by positivity) hn.Φ0_pos.le) hR.le)
-      (sq_nonneg h)) hα.le) hn.α'_pos.le
-  calc _ ≤ 41 * (A + 2 * (2 ^ 12 * (CΦ / r) * Φ0 * R ^ 4 * (h * α')) * ε₀ ^ 3 *
-          (h * α / r) ^ 4) / ε₀ ^ 2 := norm_pTerm_add_le hW hW₀ hr hhα hB hK hε₀ hε₁ hε₂ hεA
-    _ ≤ 41 * (A + CΦ / r ^ 2 * Φ0 * R * h ^ 2 * α * α') / ε₀ ^ 2 := by gcongr
-    _ = 41 * (1 / ε₀ ^ 2) * (A + CΦ / r ^ 2 * Φ0 * R * h ^ 2 * α * α') := by ring
+      (sq_nonneg _)) hα.le) hn.α'_pos.le
+  calc _ ≤ 41 * (D.bound C + 2 * (2 ^ 12 * (D.CΦ / D.r) * D.Φ0 * D.R ^ 4 * (D.h * D.α')) *
+          ε₀ ^ 3 * (D.h * D.α / D.r) ^ 4) / ε₀ ^ 2 :=
+        norm_pTerm_add_le hW hW₀ hr hhα hB hK hε₀ hε₁ hε₂ hεA
+    _ ≤ 41 * (D.bound C + D.CΦ / D.r ^ 2 * D.Φ0 * D.R * D.h ^ 2 * D.α * D.α') / ε₀ ^ 2 := by gcongr
+    _ = 41 * (1 / ε₀ ^ 2) *
+          (D.bound C + D.CΦ / D.r ^ 2 * D.Φ0 * D.R * D.h ^ 2 * D.α * D.α') := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hεinv (by norm_num))
         (add_nonneg hA₀ hT)
 

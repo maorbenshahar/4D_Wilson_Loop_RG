@@ -261,12 +261,12 @@ theorem exp_le_of_not_isNearCell (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs W
       _ ≤ _ := by rw [Real.exp_add]; gcongr
 
 /-- **The far cells** (Supplement, `lem:cell-cancellation`, Step 1): the sum of `D𝔚_□'(B)[δB]` over
-the cells `□'` which are not near is at most `2¹³ (C_Φ / r)² Φ⁰ R⁴ h² α α' (ϑ + e^{-δR/8})`. -/
+the cells `□'` which are not near is at most `2¹³ (C_Φ / r)² Φ⁰ R⁴ h² α α' ε_R`. -/
 theorem norm_sum_far_le (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
     (hn : CellNumbers M R h δ r CΦ Φ0 ϑ α α' β) {B δB : V hG Ed} (hd : CellData Γ h α α' β B δB)
     (hα : h * α ≤ r) (K : Finset Z4) (hK : ∀ k ∈ K, ¬IsNearCell q R M k) :
     ‖∑ k ∈ K, fderiv ℂ (cellSum cells Wf k) B δB‖ ≤
-      2 ^ 13 * (CΦ / r) ^ 2 * Φ0 * R ^ 4 * h ^ 2 * α * α' * (ϑ + Real.exp (-δ * R / 8)) := by
+      2 ^ 13 * (CΦ / r) ^ 2 * Φ0 * R ^ 4 * h ^ 2 * α * α' * cellError δ R ϑ := by
   have hr := hn.r_pos
   have hCr := hn.CΦ_div_nonneg
   have hα₀ : 0 ≤ h * α := mul_nonneg hn.h_pos.le hn.α_pos.le
@@ -320,7 +320,7 @@ theorem norm_sum_far_le (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs Wf Φx)
         have : 0 ≤ (if R / 4 ≤ diam (Xs X) then (1 : ℝ) else 0) := by split_ifs <;> norm_num
         positivity
     _ ≤ 2 * (CΦ / r) ^ 2 * (h * α) * (h * α') *
-          (2 ^ 12 * R ^ 4 * ((ϑ + Real.exp (-δ * R / 8)) * Φ0)) := by
+          (2 ^ 12 * R ^ 4 * (cellError δ R ϑ * Φ0)) := by
         rw [← mul_sum]
         gcongr
         exact H.sum_dataEnds_weighted_le (by linarith [hn.four_le_R]) hn.Φ0_pos.le hn.ϑ_nonneg
