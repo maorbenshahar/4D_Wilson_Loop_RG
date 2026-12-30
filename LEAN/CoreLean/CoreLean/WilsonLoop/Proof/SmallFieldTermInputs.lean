@@ -185,8 +185,12 @@ theorem exists_eventually_isSmallFieldIndex_of_hasDensities (_hΛ : 2 ≤ Λstar
     (ZeroCouplingSetting.WLConstruction.isStepNumbers_levelTubeSetting _) _
 
 /-- **Core spaces and the last two estimates of `eq:theorem-two` for the stopping runs**
-(Core `thm:inductive`(ii) with fixed numbers and (iii), second and third clauses,
-[WL] `thm:densities`(ii)–(iii)). Not proved.
+([WL] `thm:densities`(ii)–(iii)). Not proved.
+
+In `BALABAN_CORE.tex`, Core `thm:inductive`(ii) gives the density with the constants of
+the construction (line 23682). Core `thm:inductive`(iii), `eq:theorem-two` (lines 23683–23687),
+states the bounds for the second family with its counterterm and the uncollected 𝐑-terms
+on line 23687. The proof for these two bounds is on lines 23940–23958.
 
 The constants fix the numbers of the spaces and one bound `E₁` before the construction.
 On each stopping run the estimates hold for all terms with the same shared data. The
