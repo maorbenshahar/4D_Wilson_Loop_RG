@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -700,8 +701,22 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Label.mem_lift_relic_iff
   have _ := @Label.AreCutoffs.lift
   have _ := @invCouplingSq_comp
+  -- Install the cutoffs while keeping the other data of the action on the cover.
+  have _ := @TermAction.liftCutoffs.{0, 0}
+  have _ := @TermAction.liftCutoffs_cutoff_apply.{0, 0}
+  have _ := @TermAction.liftCutoffs_R.{0, 0}
+  have _ := @TermAction.liftCutoffs_collected.{0, 0}
+  have _ := @TermAction.liftCutoffs_B.{0, 0}
+  have _ := @TermAction.liftCutoffs_const.{0, 0}
+  have _ := @TermAction.liftCutoffs_relic.{0, 0}
+  have _ := @TermAction.areCutoffs_lift.{0, 0}
+  have _ := @TermAction.invCouplingSq_lift.{0, 0}
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
-  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+  have _ := @StepFrame.FamiliesAgree.exists_termsAgreeOn
+  -- For the comparison of ℓ₀ on both tori, follow its trivial marks through the step
+  -- and the operation (Core `lem:numbers-form`).
+  have _ := @historyMarks_succ
+  have _ := @RunData.hasTrivialTopTerm_run
   -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
@@ -738,8 +753,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelRemainder_succ_firstAverage
   have _ := @PairConcrete.C2_eq_levelC2
   have _ := @PairConcrete.levelC2_succ_firstAverage
-  -- Compare estimates at a common exponential decay rate.
-  have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- S-lem:tensor-divergence for S-prop:two-run-gradients
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
