@@ -719,8 +719,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelRemainder_succ_firstAverage
   have _ := @PairConcrete.C2_eq_levelC2
   have _ := @PairConcrete.levelC2_succ_firstAverage
-  -- Compare estimates at a common exponential decay rate.
-  have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- S-lem:tensor-divergence for S-prop:two-run-gradients
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
