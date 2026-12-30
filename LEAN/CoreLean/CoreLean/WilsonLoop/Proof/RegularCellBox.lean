@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.UnitBound
-public import CoreLean.WilsonLoop.Proof.BoxFrameMono
+public import CoreLean.WilsonLoop.Core.BoxFrameUnits
 
 /-!
 # The gauge of a cell in a regular configuration
