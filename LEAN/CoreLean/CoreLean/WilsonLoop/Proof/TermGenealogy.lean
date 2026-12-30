@@ -332,12 +332,12 @@ theorem prod_weight_succ (c : ℕ → ℝ) (i : 𝒯.After (n + 1)) :
 
 /-! ### The sum of the weights -/
 
-/-- The gain `c_n` of a cube at the step to the order `n + 1` pays for the choices of the old region
-and of the marks of the step (Core, the proof of `prop:summed-factors`, "A step").  The old region is counted here as a union
-of cubes of `π_n`, with `2^{(L R_{n+1})⁴}` choices per cube of `𝗋_{n+1}`, where the Core counts the
-unions of cubes of `𝗋_n`, with `2^{L⁴}`; and the marks with the number `stepChoices n` of the
-genealogy, `2 · 2^{K_𝗌}` for the constructions, where the Core has `8^{K_𝗌}`.  The gains
-`ℓ_n^{4r+1}` pay for either number (`paysChoices_of_R_le`). -/
+/-- The gain `c_n` of a cube at the step to the order `n + 1` pays for the choices of the old
+region and of the marks of the step (Core, the proof of `prop:summed-factors`, "A step"). The old
+region is counted here as a union of cubes of `π_n`, with `2^{(L R_{n+1})⁴}` choices per cube of
+`𝗋_{n+1}`, where the Core counts the unions of cubes of `𝗋_n`, with `2^{L⁴}`; and the marks with
+the number `stepChoices n` of the genealogy, `2 · 2^{K_𝗌}` for the constructions, where the Core
+has `8^{K_𝗌}`. The gains `ℓ_n^{4r+1}` pay for either number (`paysChoices_of_R_le`). -/
 def PaysChoices (c : ℕ → ℝ) : Prop :=
   ∀ n < C.k, ((2 ^ (C.L * C.R (n + 1)) ^ 4 * 𝒯.stepChoices n : ℕ) : ℝ≥0∞) * decay (c n) ≤ 1
 
