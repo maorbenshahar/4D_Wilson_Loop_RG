@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.IndicatorComparison
 public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 
@@ -200,6 +201,18 @@ theorem vertexOf_of_not_mem_touched {W}
 
 /-- The polymer vertex keeps the carried clusters ([WL] `eq:vertex-weights`). -/
 @[simp] theorem vertexOf_inr (M) : A.vertexOf (.inr M) = .inr M.forgetLinks := rfl
+
+/-- [WL] `eq:vertex-weights`. A constituent assigned to a member or occurrence
+vertex is that vertex itself. -/
+theorem vertexOf_eq_self_of_isLeft {u} (h : (A.vertexOf u).isLeft) :
+    A.vertexOf u = u := by
+  rcases u with ((W | o) | M)
+  · by_cases ht : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched
+    · obtain ⟨M, hM, hW⟩ := ht
+      simp [A.vertexOf_of_mem_touched hM hW] at h
+    exact A.vertexOf_of_not_mem_touched ht
+  · exact A.vertexOf_inl_inr o
+  · simp at h
 
 /-- The vertex covers all the cubes and traversals of its constituent
 ([WL] `lem:group-weight`). -/
@@ -412,6 +425,13 @@ def clusterCharge (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℝ≥0∞ :
   let x := 2 * Real.exp (9 * Real.log 2 * (Γ.map card).sum) * B Γ
   ENNReal.ofReal (x * Real.exp x)
 
+omit [Fintype κ] in
+/-- The charge of a carried cluster is the selection charge at its size
+and coefficient bound ([WL] `eq:vertex-constants`). -/
+theorem clusterCharge_eq (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) :
+    clusterCharge B Γ = selectionCharge (Γ.map card).sum (B Γ) :=
+  rfl
+
 variable (S : Finset (TermConstituent γ t.label.ord_le hk'))
 
 variable (P) in
@@ -433,17 +453,11 @@ variable {M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
     (TermGroup C γ t.label.ord_le)}
   {Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)}
 
-private theorem admissible :
-    (A.constituents : Set (TermConstituent γ t.label.ord_le hk')).Pairwise
-      (TermConstituent.Admissible fun W W' ↦ ¬F.Incompatible W W') :=
-  A.isGroup.pairwise_admissible _ (mem_singleton_self _)
-
 open scoped Classical in
 /-- The polymer vertices are exactly the images of the marked constituents
 under `forgetLinks` ([WL] `lem:group-weight`). -/
 theorem toRight_vertexSet :
     A.vertexSet.toRight = A.constituents.toRight.image MarkedConstituent.forgetLinks := by
-  classical
   ext v
   rw [mem_toRight, vertexSet, mem_image, mem_image]
   constructor
@@ -452,27 +466,24 @@ theorem toRight_vertexSet :
       · obtain ⟨L, hL, hW⟩ := h
         rw [A.vertexOf_of_mem_touched hL hW] at e
         exact ⟨L, mem_toRight.2 hL, Sum.inr.inj e⟩
-      simp [vertexOf, h] at e
-    · simp [vertexOf] at e
-    · exact ⟨M, mem_toRight.2 hu, Sum.inr.inj e⟩
+      simp [A.vertexOf_of_not_mem_touched h] at e
+    · simp at e
+    · rw [A.vertexOf_inr] at e
+      exact ⟨M, mem_toRight.2 hu, Sum.inr.inj e⟩
   rintro ⟨M, hM, rfl⟩
-  exact ⟨_, mem_toRight.1 hM, rfl⟩
+  exact ⟨_, mem_toRight.1 hM, A.vertexOf_inr M⟩
 
 private theorem mem_of_inl_mem_vertexSet {o} (ho : .inl o ∈ A.vertexSet) :
     .inl o ∈ A.constituents := by
   classical
-  obtain ⟨((W | v) | M), hu, e⟩ := mem_image.1 ho
-  · rw [vertexOf] at e
-    split at e
-    · contradiction
-    exact e ▸ hu
-  · exact e ▸ hu
-  · simp [vertexOf] at e
+  obtain ⟨u, hu, e⟩ := mem_image.1 ho
+  have h : (A.vertexOf u).isLeft := by simp [e]
+  rwa [← e, A.vertexOf_eq_self_of_isLeft h]
 
 private theorem polymer_injOn :
     Set.InjOn MarkedConstituent.polymer {M | M ∈ A.constituents.toRight} := by
   intro M hM L hL
-  exact A.isTerm.eq_of_polymer_eq A.admissible (mem_toRight.1 hM) (mem_toRight.1 hL)
+  exact A.isTerm.eq_of_polymer_eq A.pairwise_admissible (mem_toRight.1 hM) (mem_toRight.1 hL)
 
 private theorem forgetLinks_injOn :
     Set.InjOn MarkedConstituent.forgetLinks {M | M ∈ A.constituents.toRight} := by
@@ -518,10 +529,10 @@ private theorem constituents_subset_of_selections (A' : StepGroup hk' F P)
       exact A'.isTerm.touchingValid.mem_of_mem_touched M (marked M hM) W hW
     apply A'.mem_of_inl_mem_vertexSet
     rw [← he]
-    exact mem_image.2 ⟨_, hu, by rw [vertexOf, dite_eq_right h]⟩
+    exact mem_image.2 ⟨_, hu, A.vertexOf_of_not_mem_touched h⟩
   · apply A'.mem_of_inl_mem_vertexSet
     rw [← he]
-    exact mem_image.2 ⟨_, hu, rfl⟩
+    exact mem_image.2 ⟨_, hu, A.vertexOf_inl_inr o⟩
   exact marked L hu
 
 open scoped Classical in
@@ -534,14 +545,13 @@ open scoped Classical in
 private theorem contacts_vertexSet :
     contacts A.vertexSet Γ =
       (A.constituents.toRight.image MarkedConstituent.polymer).filter (Cubes.ClusterNotSim Γ) := by
-  rw [contacts, toRight_vertexSet, image_image]
-  rfl
+  simp only [contacts, toRight_vertexSet, image_image, Function.comp_def,
+    MarkedConstituent.polymer_forgetLinks]
 
 private theorem card_contacts :
     #(contacts A.vertexSet Γ) = vacuumCount A.constituents Γ := by
   classical
-  rw [contacts_vertexSet, filter_image, card_image_of_injOn]
-  · rfl
+  rw [contacts_vertexSet, filter_image, vacuumCount_eq_card_filter, card_image_of_injOn]
   exact fun _ h _ h' ↦ A.polymer_injOn (mem_filter.1 h).1 (mem_filter.1 h').1
 
 /-- Validity for a retained cluster, before relaxing the carrier choices
@@ -601,7 +611,7 @@ private theorem tsum_clusterProduct_le_prod_sum :
   classical
   have hS (g : {g : StepGroup hk' F P // g.vertexSet = S}) : g.1.vertexSet = S := g.property
   simp_rw [clusterProduct_eq, hS, prod_sigma' S.toRight MarkedConstituent.clusters]
-  refine tsum_prod_le_prod_sum (S.toRight.sigma MarkedConstituent.clusters)
+  refine ENNReal.tsum_prod_le_prod_sum (S.toRight.sigma MarkedConstituent.clusters)
     (fun i ↦ clusterSelections (contacts S i.2) i.1.polymer)
     (fun i t ↦ ∏ j ∈ t, selectionFactor D φ φ₀ #(contacts S i.2) i.2 j)
     (fun (g : {g : StepGroup hk' F P // g.vertexSet = S}) i ↦
@@ -635,8 +645,9 @@ theorem tsum_clusterProduct_le (hb : ClusterBounds P D φ φ₀ B) :
   obtain ⟨L, hL, rfl⟩ := mem_image.1 hM
   rw [MarkedConstituent.clusters_forgetLinks] at hΓ
   obtain ⟨hcl, hp⟩ := A.retained_cluster hL hΓ
+  rw [clusterCharge_eq]
   exact sum_clusterSelections_le D φ φ₀ hp
-    (A.card_contacts.trans_le (vacuumCount_le A.admissible Γ))
+    (A.card_contacts.trans_le (vacuumCount_le A.pairwise_admissible Γ))
     (hb.norm_φ₀_le Γ hcl) (hb.norm_φ_le Γ hcl) (hb.small Γ hcl)
 
 variable (H : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')

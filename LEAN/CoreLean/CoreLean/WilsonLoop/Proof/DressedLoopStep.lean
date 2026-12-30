@@ -1,12 +1,19 @@
 module
 
+import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
+public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
@@ -19,10 +26,12 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -291,6 +300,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
   have _ := @StepGroup.tsum_interior_le.{0}
   have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
+  -- [WL] `prop:region-attached`. Before the operation take Z = Ω_{n+1}ᶜ and spend a quarter
+  -- of the extent in the old supremum sum and the interior production sum of clause (ii).
+  have _ := @DressedLoopForm.IsDressed.tsum_attached_carried_le.{0}
+  have _ := @StepGroup.tsum_attached_made_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
@@ -414,6 +427,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
   -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
+  -- [WL] `eq:root-reduction` in `prop:rooted-sums`(iv),(v). For both rooted totals,
+  -- move the root from the window to the polymer before summing its clusters,
+  -- components and touched members.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
@@ -597,11 +615,40 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
   -- the new group in a gauge bounded by its local curvature (`lem:background-gauge`).
   have _ := @exists_gauge_background_norm_le
+  -- [WL] `lem:background-averages`, first half: the background of the term without large-field
+  -- regions is the background of every earlier order for its averages, which satisfy the
+  -- hypotheses of Core `lem:old-tests` there for small `γ`.  With the descent of the tests it
+  -- places the averages among the fields at which the clauses of the old forms are read
+  -- (`prop:new-deviation`, `prop:carried-real`(i), `prop:one-carried`).
+  have _ := @ChainRunSetting.TermField.plaqDev_backgroundField_le
+  have _ := @ChainRunSetting.TermField.plaqDev_averages_le_flatAverageConst
+  have _ := @ChainRunSetting.TermField.isRegularData_averages
+  have _ := @ChainRunSetting.TermField.isMinimal_restrict_backgroundField
+  have _ := @ChainRunSetting.TermField.backgroundField_averages_eq
+  have _ := @PreCouplingConstants.eventually_flatData_le
   -- The groups made at the step `n + 1` are at the places of that step (`IsMadeAtStep` at the new
   -- order is `IsMadeAt`); a group of an ordinary step has its geometric size (`u_⋆ = 1`).
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
   have _ := @InsertionGroup.toTaggedGroup.{0, 0}
   have _ := @InsertionGroup.geomSize_toTaggedGroup.{0, 0}
+  -- Step 9, before collecting the groups (Supplement `def:letters`, `lem:letter-pieces`(i),
+  -- `eq:operation-expansion`). Apply chain reality and covariance to the readings of the
+  -- input letters, including the plain chain at the empty triple.
+  have _ := @mem_traversalBonds.{0}
+  have _ := @DressedLoopForm.Letter.eval_traversal_eq_prod
+  have _ := @DressedLoopForm.Letter.eval_insertion
+  have _ := @DressedLoopForm.Letter.atBackground_traversal
+  have _ := @DressedLoopForm.Letter.atBackground_insertion
+  have _ := @DressedLoopForm.Letter.norm_eval_traversal_le
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_traversal
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_insertion
+  have _ := @DressedLoopForm.Letter.CoversOuter.subset_readingSet
+  have _ := @DressedLoopForm.Letter.pieceRegions_pair
+  have _ := @DressedLoopForm.Letter.domain_subset_enlargeIter_indexDomain
+  have _ := @DressedLoopForm.Letter.piece_empty_of_meets
+  have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground
+  have _ := @DressedLoopForm.Letter.norm_piece_le
+  have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
@@ -669,6 +716,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelC2_succ_firstAverage
   -- Compare estimates at a common exponential decay rate.
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
@@ -680,6 +733,23 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- S-prop:data-operators(ii), (iii)
+  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
+  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
+  have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
+  -- correct the straight transpose on crossings at the extra step.
+  have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
+  have _ := @MultiscaleAverages.faceN_one
+  have _ := @MultiscaleAverages.exists_faceN_mem_lieC
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
+  have _ := @MultiscaleAverages.norm_faceInv_le
+  have _ := @MultiscaleAverages.faceInv_mem_lieC
+  have _ := @MultiscaleAverages.straightLift_mem_lieC
+  have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
+  have _ := @MultiscaleAverages.Qstep_straightLift_eq
+  have _ := @MultiscaleAverages.Qstep_straightLift_top
+  have _ := @MultiscaleAverages.straightLift_eq_top
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
