@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 import CoreLean.WilsonLoop.Core.ShellReduction
+public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
@@ -810,6 +811,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.tsum_supMultiplier_le_of_perInsertion.{0}
   have _ := @FullDressedLoopForm.tsum_carried_sup_le.{0}
   have _ := @FullDressedLoopForm.tsum_sup_clause_le.{0}
+  -- S-prop:scalar-defect for P-prop:local-defect
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
+  have _ := @SequenceOperators.norm_averagingSource_le
+  have _ := @exists_scalarDefect_sources
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

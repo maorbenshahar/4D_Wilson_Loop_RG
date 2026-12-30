@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
+public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -332,6 +333,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.
+  have _ := @Lattices.SeqDom.exists_isLocalShift_univ
+  have _ := @Lattices.SeqDom.IsLocalShift.N0_fine
+  -- S-prop:scalar-defect for P-prop:local-defect
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
+  have _ := @SequenceOperators.norm_averagingSource_le
+  have _ := @exists_scalarDefect_sources
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
