@@ -6,7 +6,6 @@ public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Exp
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 
 /-!
@@ -179,29 +178,6 @@ theorem rootedSumLE_of_polymerRootCharge {n : ℕ} [NeZero n] {V : Type*}
       rw [← sum_mul]
       exact mul_le_mul_of_nonneg_right (sum_exp_dinf_le_polymerRootCount x hr) (hB.nonneg x)
 
-end WilsonLoop
-
-end CoreLean
-
-/-- The series form of a finite rooted bound, as in [WL] `eq:root-reduction`.
-Nonnegativity is needed only on the family being summed. -/
-theorem SimpleGraph.RootedSumLE.summable_and_tsum_le {V X : Type*} {K : V → Finset X}
-    {p : V → Prop} {f : V → ℝ} {B : ℝ} (h : RootedSumLE K p f B)
-    (hf : ∀ v, p v → 0 ≤ f v) (x : X) :
-    (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
-      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ B := by
-  have hle (s : Finset {v // x ∈ K v ∧ p v}) : ∑ v ∈ s, f v ≤ B := by
-    have hb := h x (s.map (Function.Embedding.subtype _)) fun v hv ↦ by
-      obtain ⟨u, _, rfl⟩ := mem_map.mp hv
-      exact u.property
-    rwa [sum_map] at hb
-  have hn : 0 ≤ fun v : {v // x ∈ K v ∧ p v} ↦ f v := fun v ↦ hf v v.property.2
-  exact ⟨summable_of_sum_le hn hle, Real.tsum_le_of_sum_le hn hle⟩
-
-namespace CoreLean.WilsonLoop
-
-open Blocks
-
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
 
@@ -351,10 +327,11 @@ theorem summable_and_tsum_polymerWeight_le {w : Vertex → ℝ}
       polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * B := by
   refine (hF.rootedSumLE_polymerWeight hP hγ hΛ hL hp hw ?_).summable_and_tsum_le
     (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) Δ
-  intro Δ₀ s hs
-  exact ((hB Δ₀).1.sum_le_tsum_subtype (s := {v : Vertex | Δ₀ ∈ v.polymer ∧ p v})
-    s hs fun v hv ↦ mul_nonneg (hw v hv.2) (Real.exp_pos _).le).trans (hB Δ₀).2
+  exact RootedSumLE.of_summable_tsum_le
+    (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) hB
 
 end DressedLoopForm.IsDressed
 
-end CoreLean.WilsonLoop
+end WilsonLoop
+
+end CoreLean

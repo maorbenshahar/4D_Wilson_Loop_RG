@@ -643,20 +643,18 @@ theorem rootedSumLE_occurrenceWeight (h : F.IsDressed π c b a hG)
       (fun v ↦ (F.occurrenceWeight c hk' v.1 v.2).toReal *
         Real.exp (2 * (c.ν * #(TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ))))
       (3 * (boxCount c.ν Λ (unitConstant Λ) C.L C.M * b.productionBound)) := by
-  intro Δ s hs
+  refine SimpleGraph.RootedSumLE.of_summable_tsum_le (fun _ _ ↦ by positivity) fun Δ ↦ ?_
   have hΛ : 0 ≤ Λ := by linarith [one_div_pos.1 (c.ν_pos.trans_le hν)]
   have hK := boxCount_nonneg c.ν hΛ (unitConstant Λ) C.L C.M
-  have hle := (sum_le_tsum s).trans (h.tsum_occurrenceWeight_cubeSet_le hZ hk' hγ hν hL hρ Δ)
-  rw [sum_congr rfl fun v hv ↦ Set.indicator_of_mem
-      (show v ∈ {v : Multiset (TermGroup C γ t.label.ord_le) × ℕ | F.IsReferenceCluster v.1 ∧
-        1 ≤ v.2 ∧ Δ ∈ TermGroup.clusterCubeSet v.1 (C.pi (k + 1) hk') Λ} from
-        ⟨(hs v hv).2.1, (hs v hv).2.2, (hs v hv).1⟩) _,
-    sum_congr rfl fun v _ ↦ (congrArg (· * _) (ENNReal.ofReal_toReal (by
-      simp [occurrenceWeight, ENNReal.mul_ne_top]))).symm.trans
-      (ENNReal.ofReal_mul ENNReal.toReal_nonneg).symm,
-    ← ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ by positivity, ← ENNReal.ofReal_ofNat 3,
-    ← ENNReal.ofReal_mul (by norm_num)] at hle
-  exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hle
+  have hle := h.tsum_occurrenceWeight_cubeSet_le hZ hk' hγ hν hL hρ Δ
+  simp_rw [← and_assoc, and_comm (a := F.IsReferenceCluster _ ∧ _)] at hle
+  rw [← _root_.tsum_subtype, ← ENNReal.ofReal_ofNat 3, ← ENNReal.ofReal_mul (by norm_num)] at hle
+  have hfin := hle.trans_lt ENNReal.ofReal_lt_top
+  have hb := ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
+  rw [ENNReal.tsum_toReal_eq (ne_top_of_tsum_ne_top hfin.ne),
+    ENNReal.toReal_ofReal (by positivity)] at hb
+  simpa only [ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le] using!
+    And.intro (ENNReal.summable_toReal hfin.ne) hb
 
 end IsDressed
 
