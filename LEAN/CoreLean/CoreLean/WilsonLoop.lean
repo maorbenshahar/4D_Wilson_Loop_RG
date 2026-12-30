@@ -4727,6 +4727,7 @@ public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupExtent
 public import CoreLean.WilsonLoop.Proof.GroupSum
+public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
@@ -4789,6 +4790,7 @@ public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
 public import CoreLean.WilsonLoop.Proof.PlaquetteTest
 public import CoreLean.WilsonLoop.Proof.PlaquetteTestAnalytic
 public import CoreLean.WilsonLoop.Proof.PolarisationCoefficients
+public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
