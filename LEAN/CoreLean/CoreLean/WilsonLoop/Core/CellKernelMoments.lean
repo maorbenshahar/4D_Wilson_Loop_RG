@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
-public import CoreLean.WilsonLoop.Core.CellMoments
+public import CoreLean.WilsonLoop.Core.CellTotalMoments
 public import CoreLean.WilsonLoop.Core.SiteSets
 
 /-!
@@ -30,7 +30,7 @@ moments (`IsCellKernel.norm_pairMoment_le`).
 ## Implementation notes
 
 * The errors are explicit: `C M⁴ A e^{−(m/4 − 3)}`, `m = n/M`, for the domains outside the cubes
-  `Q'_c` (`Core/CellMoments.lean`), and `C (n + 2)¹³ M⁴ A e^{−ρ(n/2 − 2)}` from the seam of the
+  `Q'_c` (`Core/CellTotalMoments.lean`), and `C (n + 2)¹³ M⁴ A e^{−ρ(n/2 − 2)}` from the seam of the
   torus, `n = ℓ_𝕋/a_{j+1}`.
 
 ## References

@@ -47,8 +47,10 @@ A part of the sum is given by a finite set `D y` of domains for every point `y` 
   `eq_of_sum_mul_trace_eq`, their uniqueness (the general form of upstream's
   `WardData.coefficients_unique`).
   `HasNearBounds.exists_wardCoefficients`: without the decay, for any set of domains.
-* `IsDecayingCoeff.isCellKernel`: if the coefficients are invariant under the permutations of the
-  coordinates about `p` (`bondPermAbout`), the kernel is the kernel of a cell (`IsCellKernel`).  For
+  `exists_coefficients`: the same with the trace representation written out.
+* `IsDecayingCoeff.isCellKernel_of_perm`: if the coefficients are invariant under the permutations
+  of the coordinates about `p` (`bondPermAbout`), the kernel is the kernel of a cell
+  (`IsCellKernel`); `IsDecayingCoeff.isCellKernel`, the same for a form which is invariant.  For
   the cells of `lem:cell-energy` this is proved in `Core/PartialCovariance.lean`.
 
 ## Implementation notes
@@ -541,6 +543,25 @@ theorem HasNearBounds.exists_isDecayingCoeff (hG : G.LieInput) (hGc : IsClosed G
     refine ((le_div_iff₀ htrn).2 hdec).trans_eq ?_
     ring
 
+/-- `HasNearBounds.exists_isDecayingCoeff` with the trace representation written out (upstream's
+statement, used by `exists_cellKernel`). -/
+theorem exists_coefficients (hG : G.LieInput) (hGc : IsClosed G.mats) (hsimple : SimpleLie hG) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {S : SeqDom} {Q : PairSetting hG S} {j : ℕ} {hj : j ≤ S.k}
+      {c : ZoneChart S Q univ j hj} {E : TermFamily (N := N) S} {r A κ δ : ℝ}
+      {D : Site (nn (hS S) S.mT S.k j) → Finset (Set (Tor (ellT S.L S.mT)))},
+      HasNearBounds c E r A κ δ → (∀ y, D y ⊆ polDomains S hj (levelPoint S j y)) →
+      2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ →
+      ∀ {ρ : ℝ}, 0 ≤ ρ → 2 * ρ ≤ δ → 2 * ρ * (S.L : ℝ) ^ S.mM ≤ 1 →
+      ∀ {Y : Finset (Site (nn (hS S) S.mT S.k j))}, (∀ y, y ∉ Y → D y = ∅) →
+      ∀ {p : Site (nn (hS S) S.mT S.k j)},
+        (∀ y ∈ Y, dist (levelPoint S j y) (levelPoint S j p) / sp S.L S.k j ≤ (S.L : ℝ) ^ S.mM) →
+      ∃ P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ,
+        (∀ B₁ B₂, partialForm S c E D B₁ B₂ =
+          ∑ b, ∑ b', P b b' *
+            trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) ∧
+        IsDecayingCoeff P p (C * Y.card * A) ρ :=
+  HasNearBounds.exists_isDecayingCoeff hG hGc hsimple
+
 /-! ### The kernel -/
 
 /-- **The kernel of a coefficient matrix about the site `p`**: `K_{μν}(x, y)` is the coefficient
@@ -574,8 +595,9 @@ theorem bondPermAbout_zoneBond (σ : Equiv.Perm (Fin 4)) (p x : Site (nn (hS S) 
 kernel about `p` of a coefficient matrix has the properties (W), (S), (Dec) if the coefficients
 decay from `p`, and (Perm) if they are invariant under the permutations of the coordinates about
 `p`.  For the coefficients of a form this is the invariance of the form
-(`HasNearBounds.coeff_imageBond`). -/
-theorem IsDecayingCoeff.isCellKernel
+(`HasNearBounds.coeff_imageBond`); for a form invariant under the permutations,
+`IsDecayingCoeff.isCellKernel`. -/
+theorem IsDecayingCoeff.isCellKernel_of_perm
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
     {p : Site (nn (hS S) S.mT S.k j)} {C ρ : ℝ} (h : IsDecayingCoeff P p C ρ) (hC : 0 ≤ C)
     (hρ : 0 ≤ ρ) (hperm : ∀ (σ : Equiv.Perm (Fin 4)) b b',
@@ -606,6 +628,23 @@ theorem IsDecayingCoeff.isCellKernel
     refine (h.norm_le _ _).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hC)
     have := mul_le_mul_of_nonneg_left (add_le_add (hd x μ i) (hd y ν k)) hρ
     linarith
+
+/-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell"): the
+kernel about `p` of the coefficients of a form has the properties (W), (S), (Dec) if they decay from
+`p`, and (Perm) if the form is invariant under the permutations of the coordinates about `p`
+(`IsDecayingCoeff.isCellKernel_of_perm` with `coeff_apply_equiv`). -/
+theorem IsDecayingCoeff.isCellKernel
+    {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
+    {p : Site (nn (hS S) S.mT S.k j)} {C ρ : ℝ} (h : IsDecayingCoeff P p C ρ) (hC : 0 ≤ C)
+    (hρ : 0 ≤ ρ) {T : Matrix (Fin N) (Fin N) ℂ} (hT : T ∈ G.lieCSubmodule hG) (hT0 : T ≠ 0)
+    {F : (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) →
+      (LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG) → ℂ}
+    (hF : ∀ B₁ B₂, F B₁ B₂ = ∑ b, ∑ b', P b b' *
+      trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hperm : ∀ (σ : Equiv.Perm (Fin 4)) B₁ B₂,
+      F (B₁ ∘ bondPermAbout S Q hj σ p) (B₂ ∘ bondPermAbout S Q hj σ p) = F B₁ B₂) :
+    IsCellKernel (partialKernel P p) C ρ :=
+  h.isCellKernel_of_perm hC hρ fun σ ↦ coeff_apply_equiv hT hT0 hF _ (hperm σ)
 
 end WilsonLoop
 

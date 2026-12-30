@@ -268,7 +268,7 @@ theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL :
   have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
     hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
   rw [hT _ _, sum_sum_mul_trace_zoneField_eq T (C.cellPoint hj a), norm_mul, Complex.norm_natCast]
-  have key := hK.norm_kernelForm_self_le heven hρ.le hmom
+  have key := hK.norm_innerKernelForm_self_le heven hρ.le hmom
     (B := fun μ x ↦ B (μ, x + C.cellPoint hj a)) (g := g) (F := F) (b := b)
     (s := C.cellNum (j + 1) / 16) (by rw [hn']; exact fun μ x ↦ hB _) (by rwa [hn']) hF hBa
   rw [hn'] at key

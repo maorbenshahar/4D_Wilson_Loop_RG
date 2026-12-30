@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.PartialCovariance
 public import CoreLean.WilsonLoop.Core.SmallMinConst
 public import CoreLean.WilsonLoop.Core.TorusIsometryCells
-public import CoreLean.WilsonLoop.Proof.CovariantFamily
+public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
