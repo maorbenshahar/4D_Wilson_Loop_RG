@@ -214,6 +214,7 @@ public import CoreLean.WilsonLoop.Core.BlockBondFields
 public import CoreLean.WilsonLoop.Core.BlockCentre
 public import CoreLean.WilsonLoop.Core.BlockCirculation
 public import CoreLean.WilsonLoop.Core.BlockClosedAverages
+public import CoreLean.WilsonLoop.Core.BlockDistances
 public import CoreLean.WilsonLoop.Core.BlockFieldLog
 public import CoreLean.WilsonLoop.Core.BlockFormInverseCompression
 public import CoreLean.WilsonLoop.Core.BlockGradAtGaugeField
@@ -380,6 +381,7 @@ public import CoreLean.WilsonLoop.Core.BoxFormGauge
 public import CoreLean.WilsonLoop.Core.BoxFormLower
 public import CoreLean.WilsonLoop.Core.BoxFrameCover
 public import CoreLean.WilsonLoop.Core.BoxFrameField
+public import CoreLean.WilsonLoop.Core.BoxFrameUnits
 public import CoreLean.WilsonLoop.Core.BoxFrames
 public import CoreLean.WilsonLoop.Core.BoxFreeBonds
 public import CoreLean.WilsonLoop.Core.BoxGauge
@@ -908,6 +910,7 @@ public import CoreLean.WilsonLoop.Core.CurrentTermSplit
 public import CoreLean.WilsonLoop.Core.CurrentVertexWard
 public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
+public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource

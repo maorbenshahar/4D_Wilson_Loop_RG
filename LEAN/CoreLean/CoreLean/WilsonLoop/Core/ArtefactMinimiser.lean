@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArtefactVariation
 public import CoreLean.WilsonLoop.Core.AverageCurvature
+public import CoreLean.WilsonLoop.Core.BlockDistances
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.MinimiserNearPoint
 public import CoreLean.WilsonLoop.Core.SmoothGaugeCurvature
@@ -58,25 +59,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open AverageHolo BlockHolonomies BlockPaths Blocks LatticeKappa LatticePaths RegularAverages
 
-/-- The curvature vanishes at a degenerate plaquette. -/
-theorem curv_self [NeZero n] (a : ℂ) (hG : G.LieInput) (U : Config N n) (μ : Fin 4) (x : Site n) :
-    curv a hG U μ μ x = 0 := by
-  ext i j
-  have h := congrFun₂ (congrFun (curv_antisymm a hG U μ μ) x) i j
-  rw [Matrix.neg_apply] at h
-  rw [Matrix.zero_apply]
-  linear_combination h / 2
-
-/-- **The curvature is bounded by the plaquette** (Core, the proof of `lem:current-plaquettes`):
-`‖F(U)(p)‖ ≤ √N |a|⁻² |U(∂p) - 1|` for a gauge field. -/
-theorem norm_curv_le_hs [NeZero n] [NeZero N] (a : ℂ) (hG : G.LieInput) {U : Config N n}
-    (hU : U.IsGaugeField) (μ ν : Fin 4) (x : Site n) :
-    ‖curv a hG U μ ν x‖ ≤ ‖a‖⁻¹ ^ 2 * (Real.sqrt N * hs (((plaq U μ ν x : GLN) : Mat) - 1)) := by
-  rw [curv, norm_smul, norm_inv, norm_pow, ← inv_pow]
-  refine mul_le_mul_of_nonneg_left ((opNorm_le_sqrt_mul_hs _).trans ?_) (by positivity)
-  exact mul_le_mul_of_nonneg_left ((hs_proj_le hG _).trans (hs_imW_le (hol_isU hU _)))
-    (Real.sqrt_nonneg _)
-
 namespace WilsonLoop
 
 /-! ### The two parts on one pair of lattices -/
@@ -84,20 +66,6 @@ namespace WilsonLoop
 section Local
 
 variable [NeZero n] {L : ℕ} [NeZero (L * n)] {X : Config N (L * n)} {y : Site n}
-
-omit [NeZero n] in
-/-- The coordinates of a site near the centre of a block, for a site of the box `Δ(p')`. -/
-theorem rep_le_of_mem_boxR (hn : 2 * L + 2 ≤ L * n) (hL : Odd L) {μ ν : Fin 4} {z : Site (L * n)}
-    (hz : z ∈ boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) (σ : Fin 4) :
-    AxialReference.rep (scaleSite L y) (L / 2) z σ ≤ 3 * (L / 2 : ℕ) + 1 := by
-  have hh := Nat.two_mul_div_two_add_one_of_odd hL
-  obtain ⟨m, hm, rfl⟩ := hz
-  have hm' (σ : Fin 4) : -((L / 2 : ℕ) : ℤ) ≤ m σ ∧ m σ ≤ 3 * (L / 2 : ℕ) + 1 := by
-    have h₁ := hm σ
-    simp only [loD, hiD] at h₁
-    split_ifs at h₁ <;> omega
-  rw [AxialReference.rep_ofs _ _ fun σ ↦ ⟨(hm' σ).1, (hm' σ).2.trans (by omega)⟩]
-  exact (hm' σ).2
 
 omit [NeZero n] in
 /-- **The mean curvature is a mean** (Supplement, the proof of `lem:artefact-minimiser`): its
@@ -125,7 +93,7 @@ theorem norm_meanCurv_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (a : ℂ) (
     rfl
   rw [e, norm_smul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ hL0]
   refine norm_card_inv_smul_sum_le hω fun x i hi j hj ↦ h _ fun σ ↦ ?_
-  exact rep_le_of_mem_boxR hn hL
+  exact rep_le_of_mem_boxR hL hn
     (plaqIn_translate hμν (offP_inM _ x) (i := i) (j := j) (by omega) (by omega)).1 σ
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
@@ -157,13 +125,7 @@ theorem exists_norm_artefactCurv_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
     positivity
   have hLpos := hL.pos
   have hball {z} (hz : z ∈ boxR (scaleSite L y) (loD (L / 2)) (hiD (L / 2) μ ν)) :
-      dinf z (scaleSite L y) ≤ 5 * L := by
-    refine dinf_le_iff.2 fun σ ↦ ?_
-    rw [← AxialReference.rep_cast (scaleSite L y) (L / 2) z σ]
-    refine (cd_intCast_le _).trans ?_
-    have := (AxialReference.rep_range (scaleSite L y) (L / 2) z σ).1
-    have := rep_le_of_mem_boxR hn hL hz σ
-    omega
+      dinf z (scaleSite L y) ≤ 5 * L := (dinf_le_of_mem_boxR hL hn hz).trans (by omega)
   have h₁ := H hL hn X a y μ ν hα fun μ' ν' z hz ↦
     hP μ' ν' z ⟨hball hz.1, hball hz.2.1, hball hz.2.2.1, hball hz.2.2.2⟩
   rw [Complex.norm_real, Real.norm_of_nonneg ha.le, ← le_div_iff₀' (by positivity)] at h₁
@@ -195,25 +157,6 @@ theorem norm_artefactSource_le_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.Lie
   have hLpos : (0 : ℝ) < L := by exact_mod_cast hL.pos
   have hh := Nat.two_mul_div_two_add_one_of_odd hL
   have h2n : 2 ≤ n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
-  -- a plaquette which crosses the bond has its first corner near the block
-  have hcross {μ ν : Fin 4} {x : Site (L * n)} {ρ' : Fin 4} {y' : Site n}
-      (h : IsCrossedBy L μ ν x ρ' y') :
-      dinf x (scaleSite L y') ≤ L / 2 + 1 := by
-    obtain ⟨z, hz, rfl, -⟩ := h
-    have h₁ : dinf x z ≤ 1 := by
-      rcases hz with ⟨-, rfl | rfl⟩ | ⟨-, rfl | rfl⟩
-      · simp
-      · rw [dinf_comm]; exact dinf_add_unit _ _
-      · simp
-      · rw [dinf_comm]; exact dinf_add_unit _ _
-    have h₂ : dinf z (scaleSite L (blockSite L n z)) ≤ L / 2 := by
-      refine dinf_le_iff.2 fun σ ↦ ?_
-      rw [← AxialReference.rep_cast (scaleSite L (blockSite L n z)) (L / 2) z σ]
-      refine (cd_intCast_le _).trans ?_
-      have := bm_blockSite hL h2n z σ
-      omega
-    have := dinf_triangle x z (scaleSite L (blockSite L n z))
-    omega
   have hb : ‖(a : ℂ) / L‖ = a / L := by
     rw [norm_div, Complex.norm_real, Real.norm_of_nonneg ha.le, Complex.norm_natCast]
   refine (norm_artefactSource_le hr hG hL hn ha X (φ := (a / L)⁻¹ ^ 2 * (Real.sqrt N * α)) hα
@@ -221,8 +164,8 @@ theorem norm_artefactSource_le_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.Lie
     (fun μ ν x hx ↦ ?_)).trans_eq ?_
   · have hd {w} (hw : blockPair L ρ' y' w) : dinf w (scaleSite L y) ≤ 5 * L := by
       have h₁ := dinf_scaleSite_le_of_blockPair hw
-      have h₂ := hcross hx'
-      have h₃ := hcross hx
+      have h₂ := hx'.dinf_le hL h2n
+      have h₃ := hx.dinf_le hL h2n
       have h₄ := dinf_triangle w (scaleSite L y') (scaleSite L y)
       have h₅ := dinf_triangle (scaleSite L y') x (scaleSite L y)
       rw [dinf_comm (scaleSite L y') x] at h₅
@@ -231,7 +174,7 @@ theorem norm_artefactSource_le_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.Lie
   · have h₁ := norm_curv_le_hs ((a : ℂ) / L) hG X.isGaugeField_toConfig μ ν x
     rw [hb] at h₁
     refine h₁.trans ?_
-    have h₂ := hcross hx
+    have h₂ := hx.dinf_le hL h2n
     have hstep (w : Site (L * n)) (σ) : dinf (w + unit _ σ) (scaleSite L y) ≤
         dinf w (scaleSite L y) + 1 := by
       have := dinf_triangle (w + unit _ σ) w (scaleSite L y)
@@ -313,27 +256,6 @@ theorem IsSmoothForm.exists_norm_Ad_uG_curv_cast_sub_le [NeZero n] {L m : ℕ} [
   have h := H.norm_Ad_uG_curv_sub_le hG X.isGField_toConfig hu hb (h := L / 2) (by rwa [hh]) ht hΛ
     hz μ ν
   rwa [hh] at h
-
-/-- The units of the two runs: `a_{-1}/a_{j-1} = a_0/a_j`. -/
-theorem Scales.IsShift.spacing_zero_div (h : S.IsShift S') (j : ℕ) :
-    S'.spacing 0 / S'.spacing j = S.spacing 0 / S.spacing j := by
-  have h₁ := (S.spacing_pos 0).ne'
-  have h₂ := (S'.spacing_pos 0).ne'
-  have h₃ : (S.L : ℝ) ^ j ≠ 0 := pow_ne_zero _ (by exact_mod_cast S.L_pos.ne')
-  rw [S.spacing_eq_pow_mul j, S'.spacing_eq_pow_mul j, h.L_eq]
-  field_simp
-
-omit [NeZero N] in
-/-- The centre of the block of a site `y` of the layer `j` lies in the layer `j + 1` of run B. -/
-theorem DomainSeq.IsShift.sc_cast_scaleSite {h : S.IsShift S'} {e e' : ℕ} {he : e ≤ S.mT}
-    {he' : e' ≤ S'.mT} {R R' : ℕ} {D : DomainSeq S e he R} {D' : DomainSeq S' e' he' R'}
-    (hD : D.IsShift h D') (y : Site S.size) :
-    D'.toDomSeq.sc ((scaleSite S.L y).cast h.size_eq.symm) = D.toDomSeq.sc y + 1 := by
-  have key {m : ℕ} (e : m = S.L * S.size) :
-      blockSite S.L S.size ((scaleSite S.L y).cast e.symm) = y := by
-    subst e
-    exact blockSite_scaleSite S.odd_L y
-  rw [hD.sc_eq, key h.size_eq]
 
 omit [NeZero N] in
 /-- **The plaquettes of a regular configuration of run B near the block of a site** `y` of the layer

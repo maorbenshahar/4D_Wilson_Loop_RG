@@ -20,7 +20,6 @@ second order in the plaquettes.
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.averageLiftConst`: the number `c_𝓛` of `lem:average-lift`.
 * `CoreLean.WilsonLoop.artefactCurv`, `CoreLean.WilsonLoop.artefactSource`: the forms `K_X`, `q_X`.
 
 ## Main statements
@@ -122,50 +121,7 @@ theorem hasDerivAt_blockAverage_expMul {r : ℝ} (hL : Odd L) (hr : r ≤ 1) {U 
   simp only [e]
   exact h1.congr_of_eventuallyEq (hnear.fun_comp fun W : GLN ↦ (W : Mat))
 
-/-! ### The number `c_𝓛` and the lift of the forms with values in `𝔤^c` -/
-
-/-- **The number `c_𝓛`** of the Supplement, `lem:average-lift`, for the average with the ball of the
-radius `r`: for `L² α ≤ c_𝓛` the maps `𝒯_c` are invertible and the loops lie inside the ball.  The
-source also asks for `c_𝓛 ≤ c₂`, with the number `c₂` of the regular averages; that is not claimed
-here, and not used. -/
-def averageLiftConst (N : ℕ) (r : ℝ) : ℝ :=
-  min (1 / (2 ^ 14 * Real.sqrt N)) (r / (8 * Real.sqrt N))
-
-theorem averageLiftConst_pos [NeZero N] {r : ℝ} (hr : 0 < r) : 0 < averageLiftConst N r := by
-  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  exact lt_min (by positivity) (by positivity)
-
-section Const
-
-variable [NeZero N] {r α : ℝ} (hs : (L : ℝ) ^ 2 * α ≤ averageLiftConst N r)
-include hs
-
-omit [NeZero n] [NeZero (L * n)] in
-theorem two_pow_mul_le_one_of_le_averageLiftConst :
-    2 ^ 14 * ((L : ℝ) ^ 2 * (Real.sqrt N * α)) ≤ 1 := by
-  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have h := (le_div_iff₀ (by positivity)).1 (hs.trans (min_le_left _ _))
-  linarith
-
-variable {G : GaugeGroup N} {μ : Fin 4} {y : Site n}
-
-omit [NeZero n] [NeZero (L * n)] in
-theorem sqrt_mul_lt_of_le_averageLiftConst (hr : 0 < r) :
-    Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) < r := by
-  have hN : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast NeZero.pos N)
-  have h := (le_div_iff₀ (by positivity)).1 (hs.trans (min_le_right _ _))
-  linarith
-
-/-- The loops of a bond lie strictly inside the ball of the average if the plaquettes on its two
-blocks are at most `α`, `L² α ≤ c_𝓛` (Core, `lem:average-domain`(i)). -/
-theorem GField.avgLoopsLtAt_of_le_averageLiftConst (hr : G.IsLogRadius r) (hL : Odd L)
-    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) (hα : 0 ≤ α)
-    (hP : PlaqBoundHS X.toConfig {z | blockPair L μ y z} α) :
-    X.toConfig.AvgLoopsLtAt r L μ y :=
-  (Config.avgLoopsLtAt_iff_loopsIn hL).2
-    (loopsIn_ball_of_plaqBoundHS hL hn X hα (sqrt_mul_lt_of_le_averageLiftConst hs hr.pos) hP)
-
-end Const
+/-! ### The lift of the forms with values in `𝔤^c` -/
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
 
@@ -184,24 +140,6 @@ theorem axialLift_mem_lieC (hr : G.IsLogRadius r) (hG : G.LieInput)
   obtain rfl : Y = A + Complex.I • B := funext₂ h
   refine ⟨_, key hA, _, key hB, ?_⟩
   simp only [← axialLiftLinearMap_apply, map_add, map_smul, Pi.add_apply, Pi.smul_apply]
-
-/-- **The commutator bound for the block average** (Supplement, `lem:average-lift`(ii),
-`eq:lift-commutator`), under the condition `L² α ≤ c_𝓛`: with `W = M(X)`,
-`‖((D_X 𝓛 - 𝓛₂ D_W)Y)(p)‖ ≤ 2¹⁶ √N L⁴ a⁻¹ α M`, if the plaquettes of `X` with corners in `B¹(c)` are
-at most `α` and `‖Y(c)‖ ≤ M` for the bonds `c` crossed by `∂p`
-(`exists_norm_curl_axialLift_blockAverage_sub_le`, with the number `c_𝓛`). -/
-theorem norm_axialLiftCommutator_blockAverage_le (hr : G.IsLogRadius r) (hL : Odd L)
-    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) (a : ℂ) {Y : Form1 N n} {α M : ℝ} (hα : 0 ≤ α)
-    (hs : (L : ℝ) ^ 2 * α ≤ averageLiftConst N r) (hM : 0 ≤ M) {μ ν : Fin 4} {x : Site (L * n)}
-    (hP : ∀ ρ y, IsCrossedBy L μ ν x ρ y → PlaqBoundHS X.toConfig {z | blockPair L ρ y z} α)
-    (hY : ∀ ρ y, IsCrossedBy L μ ν x ρ y → ‖Y ρ y‖ ≤ M) :
-    ‖axialLiftCommutator a L X.toConfig (blockAverage G hr L X).toConfig Y μ ν x‖ ≤
-      2 ^ 16 * (L : ℝ) ^ 4 * ‖a‖⁻¹ * (Real.sqrt N * α) * M :=
-  norm_curl_axialLift_sub_le hL hn X.isGaugeField_toConfig
-    (mul_nonneg (Real.sqrt_nonneg _) hα) (two_pow_mul_le_one_of_le_averageLiftConst hs) hM a
-    (fun ρ y h ↦ plaqBound_boxR_of_plaqBoundHS hn (hP ρ y h)) hY
-    fun ρ y h ↦ (coe_blockAverage_apply G hr L X ρ y).trans (Config.blockAverage_eq_avgM hL
-      (X.avgLoopsLtAt_of_le_averageLiftConst hs hr hL hn hα (hP ρ y h)).avgLoopsAt)
 
 /-! ### The parts of the first variation -/
 
@@ -297,7 +235,7 @@ theorem norm_artefactSource_le (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : Od
   refine (norm_axialLiftCommutatorTranspose_le hL hn ha
     (B := 2 ^ 16 * (L : ℝ) ^ 4 * a⁻¹ * (Real.sqrt N * α)) (by positivity) hφ
     (fun μ ν x hx Z ↦ ?_) hF).trans_eq (by field_simp)
-  have h := norm_axialLiftCommutator_blockAverage_le hr hL hn X (a : ℂ) hα hs (norm_nonneg Z)
+  have h := norm_curl_axialLift_blockAverage_sub_le hr hL hn X (a : ℂ) hα hs (norm_nonneg Z)
     (Y := single1 ρ y Z) (hP μ ν x hx) fun ρ' y' _ ↦ by
       rw [single1_apply]
       split_ifs <;> simp

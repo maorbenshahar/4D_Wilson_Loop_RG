@@ -261,6 +261,15 @@ theorem sc_eq (x : Site S'.size) :
   rw [mem_sdiff] at hx ⊢
   rwa [hD.mem_Ω_succ_iff, hD.mem_Ω_succ_iff]
 
+/-- The centre of the block of a site `y` of the layer `j` lies in the layer `j + 1` of run B. -/
+theorem sc_cast_scaleSite (y : Site S.size) :
+    D'.toDomSeq.sc ((scaleSite S.L y).cast h.size_eq.symm) = D.toDomSeq.sc y + 1 := by
+  have key {m : ℕ} (e : m = S.L * S.size) :
+      blockSite S.L S.size ((scaleSite S.L y).cast e.symm) = y := by
+    subst e
+    exact blockSite_scaleSite S.odd_L y
+  rw [hD.sc_eq, key h.size_eq]
+
 /-! ### The layers and the data -/
 
 /-- **The layer of the scale `a_{-1}` is empty**: it has no bonds. -/
@@ -469,6 +478,13 @@ theorem le_a₁v (E : K.EqualData hr D V ε₁) : ε₁ ≤ K.a₁v := by
 /-- **The separation in the form `eq:equal-data-separation`**: `R M ≥ 27 L (R₂ + 1) M₁`. -/
 theorem separation (E : K.EqualData hr D V ε₁) : 27 * (L * (K.R₂ + 1) * K.M₁) ≤ R * L ^ e :=
   Nat.mul_le_mul E.le_R E.le_M
+
+/-- (H1) contains `L R₂M₁ ≤ M` for the block size `M = L^e`. -/
+theorem L_mul_le (E : K.EqualData hr D V ε₁) : L * (K.R₂ * K.M₁) ≤ L ^ e := by
+  refine le_trans ?_ E.le_M
+  rw [← mul_assoc]
+  gcongr
+  exact Nat.le_succ _
 
 /-- The sequence of run A fits the numbers of `thm:minimiser` (Supplement, after (H2)). -/
 theorem fits (E : K.EqualData hr D V ε₁) : K.Fits D := by

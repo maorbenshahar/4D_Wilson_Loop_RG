@@ -2,10 +2,12 @@ module
 
 public import CoreLean.CurvatureProduct
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
-public import CoreLean.WilsonLoop.Core.AxialLift
 public import CoreLean.WilsonLoop.Core.BlockCirculation
+public import CoreLean.WilsonLoop.Core.BlockDistances
 public import CoreLean.WilsonLoop.Core.BoxFrames
+public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
+public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
 /-!
 # The curvature of a field with a smooth gauge
@@ -50,18 +52,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 open Blocks LatticeKappa LatticePaths RegularAverages RelativeAverage Transports
-
-/-- The covariance of the curvature at one plaquette: `F(U^u)(p) = Ad_{u(p₋)} F(U)(p)`, if
-`u(p₋) ∈ G` (Core, `eq:current-covariance`). -/
-theorem curv_gauge_apply [NeZero n] (a : ℂ) (hG : G.LieInput) (U : Config N n) (u : Site n → GLN)
-    (μ ν : Fin 4) {x : Site n} (hu : u x ∈ G.carrier) :
-    curv a hG (U.gauge u) μ ν x = Ad (u x) (curv a hG U μ ν x) := by
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · exact Subsingleton.elim _ _
-  · have : NeZero N := ⟨hN.ne'⟩
-    simp only [curv, plaq_gauge, imW_conj]
-    rw [← CoreLean.Ad, proj_Ad_of_mem_lieCStabilizer hG (GaugeGroup.carrier_le_lieCStabilizer hu),
-      Ad_smul]
 
 namespace WilsonLoop
 
@@ -339,13 +329,8 @@ theorem IsSmoothForm.norm_Ad_uG_curv_sub_le [NeZero N] (hG : G.LieInput) {X : Co
   rw [ofs_zero] at hc
   set γ := stair y₀ (AxialReference.rep y₀ h z) [0, 1, 2, 3] 0 with hγ
   have hy₀ : IsInnerSite Λ y₀ := hΛ y₀ (by simp)
-  have hzi : IsInnerSite Λ z := by
-    refine hΛ z (dinf_le_iff.2 fun σ ↦ ?_)
-    rw [← AxialReference.rep_cast y₀ h z σ]
-    refine (cd_intCast_le _).trans ?_
-    have := (AxialReference.rep_range y₀ h z σ).1
-    have := hz σ
-    omega
+  have hzi : IsInnerSite Λ z :=
+    hΛ z (dinf_le_of_rep_le (h := h) (d := 3 * h + 1) (by omega) fun σ ↦ by exact_mod_cast hz σ)
   have hmem {x} (hx : IsInnerSite Λ x) : u x ∈ G.carrier := hu x (mem_bondsIn.1 (hx 0).1).1
   have hin : ∀ c ∈ γ, IsInnerSite Λ c.site ∧ IsInnerSite Λ c.plus := fun c hc ↦
     ⟨hΛ _ (hsites c hc).1, hΛ _ (hsites c hc).2⟩
