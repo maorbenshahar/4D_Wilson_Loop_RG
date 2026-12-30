@@ -29,6 +29,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -778,6 +779,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MarkedWord.norm_markedActivityWithMean_le.{0, 0, 0}
   have _ := @MarkedWord.TensorEstimates.groupEstimates.{0, 0}
   have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
+  -- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+  -- members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
+  -- `eq:collar-total` in `prop:collar-count`.
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
+  have _ := @norm_collarFactor_le
+  have _ := @Cubes.collar_cost_le_one
+  have _ := @Cubes.PolymerKPInput.of_forall
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
+  have _ := @Cubes.rootedSumLE_collar.{0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

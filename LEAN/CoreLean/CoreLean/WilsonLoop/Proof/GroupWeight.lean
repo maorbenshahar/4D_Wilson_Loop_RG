@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 ## Main definitions
 
 `StepGroup.vertexSet` groups touched members with their marked polymers and
-retains the distinct clusters carried by each polymer.
+retains the distinct clusters carried by each polymer. `Cubes.linkArgument`
+gives the argument of `StepGroup.clusterCharge` in `eq:vertex-constants`.
 
 ## Main statements
 
@@ -41,6 +42,22 @@ namespace CoreLean.WilsonLoop
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
+
+namespace Cubes
+
+open _root_.CoreLean.PolymerGrid
+
+variable {m : ℕ}
+
+/-- The argument of the link charge `ξ` in [WL] `eq:vertex-constants`. -/
+def linkArgument (B : Multiset (Finset (Cube m)) → ℝ) (Γ : Multiset (Finset (Cube m))) : ℝ :=
+  2 * Real.exp (9 * Real.log 2 * clusterVolume Γ) * B Γ
+
+/-- The link argument of [WL] `eq:vertex-constants` preserves nonnegativity. -/
+theorem linkArgument_nonneg {B : Multiset (Finset (Cube m)) → ℝ} {Γ} (h : 0 ≤ B Γ) :
+    0 ≤ linkArgument B Γ := mul_nonneg (by positivity) h
+
+end Cubes
 
 namespace MarkedConstituent
 
@@ -422,7 +439,7 @@ def clusterProduct : ℝ≥0∞ :=
 
 /-- The factor `ξ` for each distinct carried cluster ([WL] `eq:vertex-constants`). -/
 def clusterCharge (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℝ≥0∞ :=
-  let x := 2 * Real.exp (9 * Real.log 2 * (Γ.map card).sum) * B Γ
+  let x := Cubes.linkArgument B Γ
   ENNReal.ofReal (x * Real.exp x)
 
 omit [Fintype κ] in
@@ -443,7 +460,7 @@ structure ClusterBounds : Prop where
   /-- Uniform estimate over the evaluation set. -/
   norm_φ_le : ∀ Γ, Cubes.IsCluster P Γ → ∀ x ∈ D, ‖φ x Γ‖ ≤ B Γ
   /-- Smallness needed to count all selections of links. -/
-  small : ∀ Γ, Cubes.IsCluster P Γ → 9 * ((Γ.map card).sum : ℝ) * B Γ ≤ 1 / 1000
+  small : ∀ Γ, Cubes.IsCluster P Γ → 9 * Cubes.clusterVolume Γ * B Γ ≤ 1 / 1000
 
 section Selections
 
