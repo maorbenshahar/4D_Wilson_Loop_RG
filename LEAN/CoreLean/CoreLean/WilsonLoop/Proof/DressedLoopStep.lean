@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
@@ -656,6 +657,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelC2_succ_firstAverage
   -- Compare estimates at a common exponential decay rate.
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
+  -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
