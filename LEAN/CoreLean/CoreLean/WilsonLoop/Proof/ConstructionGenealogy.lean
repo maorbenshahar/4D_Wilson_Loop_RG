@@ -224,11 +224,12 @@ theorem IsStepTermOf.exists_label_eq {hk : n < C.k} {K : StepConsts G} {D : Dens
   exact ⟨d.T.hLR, rfl⟩
 
 /-- **The label of the new term of an operation** (Core `thm:r-operation`(i)). -/
-theorem IsOperationTermOf.exists_label_eq {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ}
+theorem IsOperationTermOf.exists_label_eq {hL : 28 ≤ C.L} {K : StepConsts G}
+    {op : ℕ → ROperationParams} {s : LumpedNumbers} {D₀ : DensityCouplings N C}
     {t : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)}
-    {ρ : t.1.label.RChoice} {u : FormedTerm C G n} (h : Φ.IsOperationTermOf hL P s t r ρ u) :
+    {ρ : t.1.label.RChoice} {u : FormedTerm C G n} (h : Φ.IsOperationTermOf hL K op s D₀ t r ρ u) :
     ∃ hLR, u.1.label = t.1.label.rLabel ρ hLR := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, rfl⟩ := h
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, -, rfl⟩ := h
   exact ⟨C.lt_L_mul_R_of_le_L hL n, rfl⟩
 
 namespace IsStepOf
@@ -289,20 +290,20 @@ end IsStepOf
 
 namespace IsOperationOf
 
-variable {hn : n ≤ C.k} {hL : 28 ≤ C.L} {P : ROperationParams} {s : ℝ}
-  {ϱ ϱ' : IndexedDensity C G n hn} (h : Φ.IsOperationOf hL P s ϱ ϱ')
+variable {hn : n ≤ C.k} {hL : 28 ≤ C.L} {K : StepConsts G} {op : ℕ → ROperationParams}
+  {s : LumpedNumbers} {ϱ ϱ' : IndexedDensity C G n hn} (h : Φ.IsOperationOf hL K op s ϱ ϱ')
 
 /-- The fresh term and the choice of the operation from which a new term is formed. -/
 def origin (i' : ϱ'.density.Index) :
-    Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) ×
-      (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i) :=
+    Σ i, (ϱ.density.term i).label.Orientations (ϱ.oldComponents (op n) i) ×
+      (ϱ.density.term i).label.SmallOldChoice (op n).toOperationParams (ϱ.oldComponents (op n) i) :=
   (h.exists_part i').choose
 
 /-- No component of the first class remains in a term. -/
 theorem first_origin (i' : ϱ'.density.Index) : (h.origin i').2.2.choice.first = ∅ :=
   (h.exists_part i').choose_spec.1
 
-theorem index_eq (i' : ϱ'.density.Index) : ϱ'.index i' = operationIndex ϱ P (h.origin i') :=
+theorem index_eq (i' : ϱ'.density.Index) : ϱ'.index i' = operationIndex ϱ (op n) (h.origin i') :=
   (h.exists_part i').choose_spec.2.1
 
 theorem exists_label_eq (i' : ϱ'.density.Index) :
@@ -326,7 +327,7 @@ theorem label_Z_subset (i' : ϱ'.density.Index) (m : ℕ) :
 
 /-- The answer of a component to a choice without a first class: no treatment, or the second class
 with its orientation. -/
-def answer {i : ϱ.density.Index}
+def answer {P : ROperationParams} {i : ϱ.density.Index}
     (p : (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) ×
       (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i))
     (X : ϱ.oldComponents P i) : Option (SignedPerm (Fin 4)) :=
@@ -335,7 +336,7 @@ def answer {i : ϱ.density.Index}
 omit [NeZero N] in
 /-- **The index of a part without a first class is determined by the answers** (Core
 `lem:operation-gluing`). -/
-theorem operationIndex_congr_answer {i : ϱ.density.Index}
+theorem operationIndex_congr_answer {P : ROperationParams} {i : ϱ.density.Index}
     {p p' : (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) ×
       (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i)}
     (hp : p.2.choice.first = ∅) (hp' : p'.2.choice.first = ∅) (hpp' : answer p = answer p') :
@@ -355,19 +356,21 @@ theorem operationIndex_congr_answer {i : ϱ.density.Index}
 `prop:summed-factors`, "An operation"): at most `1 + 384` at every component on which the operation
 may act. -/
 theorem encard_le (i : ϱ.density.Index) :
-    {i' | (h.origin i').1 = i}.encard ≤ (385 ^ #(ϱ.oldComponents P i) : ℕ) := by
+    {i' | (h.origin i').1 = i}.encard ≤ (385 ^ #(ϱ.oldComponents (op n) i) : ℕ) := by
   classical
   have H (i' : ϱ'.density.Index) (hi' : i' ∈ {i' | (h.origin i').1 = i}) :
-      ∃ p : (ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) ×
-        (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i),
-        p.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ P ⟨i, p⟩ := by
+      ∃ p : (ϱ.density.term i).label.Orientations (ϱ.oldComponents (op n) i) ×
+        (ϱ.density.term i).label.SmallOldChoice (op n).toOperationParams
+          (ϱ.oldComponents (op n) i),
+        p.2.choice.first = ∅ ∧ ϱ'.index i' = operationIndex ϱ (op n) ⟨i, p⟩ := by
     obtain rfl := hi'
     exact ⟨_, h.first_origin i', h.index_eq i'⟩
-  have : Nonempty ((ϱ.density.term i).label.Orientations (ϱ.oldComponents P i) ×
-      (ϱ.density.term i).label.SmallOldChoice P.toOperationParams (ϱ.oldComponents P i)) :=
-    ⟨(fun _ ↦ 1, .ofSubset (ϱ.oldComponents_subset P i) (empty_subset _) (empty_subset _))⟩
+  have : Nonempty ((ϱ.density.term i).label.Orientations (ϱ.oldComponents (op n) i) ×
+      (ϱ.density.term i).label.SmallOldChoice (op n).toOperationParams
+        (ϱ.oldComponents (op n) i)) :=
+    ⟨(fun _ ↦ 1, .ofSubset (ϱ.oldComponents_subset (op n) i) (empty_subset _) (empty_subset _))⟩
   choose! p hp hindex using H
-  calc _ ≤ (Set.univ : Set (ϱ.oldComponents P i → Option (SignedPerm (Fin 4)))).encard :=
+  calc _ ≤ (Set.univ : Set (ϱ.oldComponents (op n) i → Option (SignedPerm (Fin 4)))).encard :=
         Set.encard_le_encard_of_injOn (f := fun i' ↦ answer (p i')) (fun _ _ ↦ Set.mem_univ _)
           fun i' hi' j' hj' hij ↦ ϱ'.injective_index <| by
             rw [hindex i' hi', hindex j' hj',
@@ -389,7 +392,8 @@ theorem _root_.Set.encard_psigma_le {p : Prop} {A : p → Type*} (h : p) {S : Se
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {hn : n ≤ C.k}
+variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G}
+  {hn : n ≤ C.k}
 
 /-- **The genealogy of the terms of a sequence of densities of the construction** (Core
 `thm:inductive`): the terms `After j` are those of `ϱ_j`, `j ≤ n`, and `Fresh j` those of

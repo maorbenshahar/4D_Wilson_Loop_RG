@@ -14,7 +14,6 @@ reads the label of the order `n` only through `Z'_n`, the cubes of `𝗋_{n+1}` 
 the regions `Λ_{n+1}` of the cascade are formed from `Z'_n` and the choices `𝖯`, `𝖰`, `𝖱` and the
 failing bonds.  This file shows that
 
-* two labels with the same `Z_n` have the same choices of a step (`Label.newRegions_eq_of_Zp_eq`);
 * a label **with fewer large fields at its order** can make every choice of the step
   (`Label.newRegions_subset_of_Zp_subset`): for `Z'_n(ℓ') ⊆ Z'_n(ℓ)` every region `Ω_{n+1}` of a
   step of `ℓ` is one of `ℓ'`.  The region `Ω(𝖯, 𝖰)` depends on `(𝖯, Z'_n)` only through
@@ -22,7 +21,7 @@ failing bonds.  This file shows that
   can be added to `𝖯'` for `ℓ'`: they lie in `D₁(ℓ')`, and every union of cubes of `𝗋_{n+1}`
   is `𝖷'` for a union `𝖷` of cubes of `𝗌_{n+1}` in it (`CubeGrid.exists_subset_refine_meet_eq`);
 * in particular a label **without large fields at its order** can make every choice of the step of
-  any label (`Label.newRegions_subset_of_Zp_eq_empty`).
+  any label.
 
 So a step can create, at the scale `n + 1`, every region which the step of a label with large
 fields at the scale `n` creates there: a region of large fields can be *born* at the step `n + 1`
@@ -34,9 +33,8 @@ sets is `Label.StepTermIndex.transfer`.
 * `CoreLean.WilsonLoop.CubeGrid.exists_subset_refine_meet_eq`: every union of cubes of a coarser
   grid is the contraction of a union of cubes of the finer grid in it.
 * `CoreLean.WilsonLoop.Label.newRegions_subset_of_Zp_subset`: the step is monotone in `Z'_n`;
-  `Label.newRegions_eq_of_Zp_eq`, `Label.newRegions_subset_of_Zp_eq_empty`,
-  `Label.newRegions_subset_of_Z_subset`: its cases.  `Label.exists_D₂_eq_of_Zp_subset`: the set
-  `D₂` on which it rests.
+  `Label.newRegions_subset_of_Z_subset`: the form for `Z_n`.
+  `Label.exists_D₂_eq_of_Zp_subset`: the set `D₂` on which it rests.
 * `Label.StepTermIndex.transfer`: the index with the same three sets;
   `Label.StepTermIndex.exists_eq_of_Zp_subset`: it exists for a label with fewer large fields.
 
@@ -127,11 +125,6 @@ variable {C : CubeSystem} {ord : ℕ} {ℓ ℓ' : Label C ord} {hk : ord < C.k}
 theorem Zp_subset_of_Z_subset (h : ℓ'.Z ord ⊆ ℓ.Z ord) : ℓ'.Zp hk ⊆ ℓ.Zp hk :=
   meet_mono (inner_mono h)
 
-/-- **Two labels with the same `Z_n` have the same regions `Ω_{n+1}` of a step** (Core,
-`def:step-regions`): the step reads the label only through `Z'_n`. -/
-theorem newRegions_eq_of_Zp_eq (h : ℓ'.Zp hk = ℓ.Zp hk) : ℓ'.newRegions hk = ℓ.newRegions hk := by
-  simp only [newRegions, D₁, D₃, D₂, newΩ, h]
-
 /-- **`D₂` of a step from a label with fewer large fields at its order** (Core,
 `def:step-regions`(i), (ii)): if `Z'_n(ℓ') ⊆ Z'_n(ℓ)`, then for every `𝖯` in `D₁(ℓ)` some `𝖯̃` in
 `D₁(ℓ')` gives the same `D₂`.  It is `𝖯 ∪ 𝖷` with `𝖷' = Z'^{∼4}_n(ℓ) \ Z'^{∼4}_n(ℓ')`, for which
@@ -157,12 +150,6 @@ theorem newRegions_subset_of_Zp_subset (h : ℓ'.Zp hk ⊆ ℓ.Zp hk) :
   have hΩ' : ℓ'.newΩ hk P' Q = ℓ.newΩ hk P Q := by rw [newΩ, newΩ, hD]
   rw [← hΩ']
   exact newΩ_mem_newRegions _ _ hP' (by rwa [D₃, hD])
-
-/-- **A label without large fields at its order can make every choice of a step of another label**
-(Core, `def:step-regions`): the case `Z'_n(ℓ') = ∅` of `newRegions_subset_of_Zp_subset`. -/
-theorem newRegions_subset_of_Zp_eq_empty (h : ℓ'.Zp hk = ∅) :
-    ℓ.newRegions hk ⊆ ℓ'.newRegions hk :=
-  newRegions_subset_of_Zp_subset (h.subset.trans (empty_subset _))
 
 /-- **The step is monotone in `Z_n`** (`newRegions_subset_of_Zp_subset`). -/
 theorem newRegions_subset_of_Z_subset (h : ℓ'.Z ord ⊆ ℓ.Z ord) :
@@ -197,12 +184,6 @@ theorem R_transfer : (p.transfer h).R = p.R := by
 @[simp]
 theorem newΛ_transfer : (p.transfer h).newΛ = p.newΛ := by
   unfold transfer; rfl
-
-/-- The index with the same sets has the same answers (`def:local-density`). -/
-@[simp]
-theorem answers_transfer : (p.transfer h).answers = p.answers := by
-  unfold answers
-  rw [region_transfer, R_transfer, newΛ_transfer]
 
 /-- **Every new term of a step has its three sets in the step of a label with fewer large fields**
 (Core, `def:step-regions`, `eq:step-term`): the index is `transfer`, by the monotonicity of the
