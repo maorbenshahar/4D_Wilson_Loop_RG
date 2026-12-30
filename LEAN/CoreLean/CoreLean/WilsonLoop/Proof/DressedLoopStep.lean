@@ -16,7 +16,8 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
-public import CoreLean.WilsonLoop.Proof.TorusEmbedding
+public import CoreLean.WilsonLoop.Proof.TorusLift
+public import CoreLean.WilsonLoop.Proof.TorusTerms
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -514,13 +515,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
-  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii), not yet a
-  -- clause of the class): the objects which embed (`CubeSystem.Embeds`, the `R_D`-neighbourhood of
-  -- the network has a diameter below `ι_{T,k}/4`) lift isometrically to every larger torus, as the
-  -- small shifts along which the Core compares the families of two tori (`lem:action-two-tori`);
-  -- those which do not embed have a diameter of at least `ι_{T,k}/8` by `lem:torus-condition`
-  -- (the clusters of `Ψ⁰_∘(M)`, `eq:vacuum-factor-pair`).
-  have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii)).
+  -- Lift labels and cutoffs periodically. On a small domain use one section of the cover for
+  -- both regular families and the 𝐑-term (`lem:action-two-tori`). The run still has to identify
+  -- its families and the terms on the cover.
+  have _ := @RetainedVariational.injOn_criticalRegularPeriodReduction
+  have _ := @Label.lift_top
+  have _ := @Label.mem_lift_relic_iff
+  have _ := @TermAction.areCutoffs_lift.{0, 0}
+  have _ := @TermAction.invCouplingSq_lift.{0, 0}
+  have _ := @StepFrame.FamiliesAgree.exists_lift_terms
+  -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
   -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for
