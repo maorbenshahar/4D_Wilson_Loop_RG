@@ -2606,6 +2606,7 @@ public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 public import CoreLean.WilsonLoop.Core.SameNumbers
+public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.ScaleTransformInterpolation
@@ -3484,6 +3485,7 @@ public import CoreLean.WilsonLoop.Core.TwoBoxSeam
 public import CoreLean.WilsonLoop.Core.TwoBoxTree
 public import CoreLean.WilsonLoop.Core.TwoFreeMinimisers
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
+public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.TwoMinimisers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
 public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
