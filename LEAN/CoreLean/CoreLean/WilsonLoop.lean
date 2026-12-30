@@ -4654,6 +4654,7 @@ public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
+public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BlockAverage
