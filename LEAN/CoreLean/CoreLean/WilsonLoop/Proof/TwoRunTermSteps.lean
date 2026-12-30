@@ -290,8 +290,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
-  have _ := @SecondEntryForms.IsFormFrom.isFormOf_and_isOfSizeOn
-  have _ := @resolvent_dif.{0}
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta

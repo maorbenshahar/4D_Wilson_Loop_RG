@@ -5,11 +5,25 @@ public import CoreLean.LocalRepresentation
 /-!
 # The free Hodge identity and tensor potentials on the covering lattice
 
-For Supplement `lem:tensor-divergence`, in units of the coarse spacing, `freeCurl` and
-`freeDiv` give the two forms of the potential in `exists_divergenceForms_of_bounded`.
-The gain comes from the minimum positive distance in `holder_of_bounded` and the second
-difference estimates of Core `prop:free-schauder`. A closed real subspace can itself serve
-as the Banach space of values.
+## Main definitions
+
+In units of the coarse spacing, `freeCurl` and `freeDiv` give the two forms of a
+potential. `freeDs2` is the adjoint derivative of a two-form on the cover.
+
+## Main statements
+
+* `free_hodge` identifies the sum of the two second derivatives with the Laplacian.
+* `exists_divergenceForms_of_bounded` constructs the potential and bounds its differences.
+
+## Implementation notes
+
+The minimum positive mesh distance gives the Hölder gain. A closed real subspace can
+itself serve as the Banach space of values.
+
+## References
+
+Supplement `lem:tensor-divergence`, Core `prop:free-schauder`. The difference and
+resolvent lemmas extend the API of `HeatHigher.lean` and `LocalRepresentation.lean`.
 -/
 
 @[expose] public section
@@ -48,6 +62,17 @@ def freeCurl (ε : ℝ) (X : Fin 4 → Λ → V) (ν μ : Fin 4) (x : Λ) : V :=
 /-- The free adjoint derivative of a one-form (Supplement `lem:tensor-divergence`). -/
 def freeDiv (ε : ℝ) (X : Fin 4 → Λ → V) (x : Λ) : V := ∑ ν, dbw ε ν (X ν) x
 
+/-- Free analogue of `Ds2` on the cover, omitting the diagonal even for a general
+tensor (Supplement `lem:tensor-divergence`). -/
+def freeDs2 (ε : ℝ) (K : Fin 4 → Fin 4 → Λ → V) (μ : Fin 4) (x : Λ) : V :=
+  ∑ ν, if ν ≠ μ then dbw ε ν (K ν μ) x else 0
+
+/-- The three backward differences read by `freeDs2` (Supplement `lem:tensor-divergence`). -/
+theorem freeDs2_eq_sum_erase (ε : ℝ) (K : Fin 4 → Fin 4 → Λ → V) (μ : Fin 4) (x : Λ) :
+    freeDs2 ε K μ x = ∑ ν ∈ univ.erase μ, dbw ε ν (K ν μ) x := by
+  rw [freeDs2, ← sum_filter, filter_ne']
+
+/-- The free curl is antisymmetric (Supplement `lem:tensor-divergence`). -/
 theorem freeCurl_swap (ε : ℝ) (X : Fin 4 → Λ → V) (ν μ : Fin 4) :
     freeCurl ε X ν μ = -freeCurl ε X μ ν := by
   funext x
@@ -56,11 +81,10 @@ theorem freeCurl_swap (ε : ℝ) (X : Fin 4 → Λ → V) (ν μ : Fin 4) :
 /-- Free Hodge identity, with the diagonal excluded as in `Ds2`
 (Supplement `lem:tensor-divergence`). -/
 theorem free_hodge (ε : ℝ) (X : Fin 4 → Λ → V) (μ : Fin 4) (x : Λ) :
-    (∑ ν, if ν ≠ μ then dbw ε ν (freeCurl ε X ν μ) x else 0) +
-      dfw ε μ (freeDiv ε X) x = lap ε (X μ) x := by
+    freeDs2 ε (freeCurl ε X) μ x + dfw ε μ (freeDiv ε X) x = lap ε (X μ) x := by
   have hd : dfw ε μ (freeDiv ε X) x = ∑ ν, dfw ε μ (dbw ε ν (X ν)) x :=
     dif_sum univ ε true μ (fun ν ↦ dbw ε ν (X ν)) x
-  rw [hd, ← sum_add_distrib]
+  rw [freeDs2, hd, ← sum_add_distrib]
   refine sum_congr rfl fun ν _ ↦ ?_
   have hc : dfw ε μ (dbw ε ν (X ν)) = dbw ε ν (dfw ε μ (X ν)) :=
     dif_comm ε true false μ ν (X ν)
@@ -73,7 +97,7 @@ theorem free_hodge (ε : ℝ) (X : Fin 4 → Λ → V) (μ : Fin 4) (x : Λ) :
 
 omit [NormedSpace ℝ V] in
 /-- Minimum mesh distance gives the Hölder gain in Supplement `lem:tensor-divergence`. -/
-theorem holder_of_bounded (hε : 0 < ε) (hβ : 0 ≤ β) {f : Λ → V}
+theorem norm_sub_le_mul_rpow_of_norm_le_mul (hε : 0 < ε) (hβ : 0 ≤ β) {f : Λ → V}
     (hf : ∀ x, ‖f x‖ ≤ B * ε) (x z : Λ) :
     ‖f (x + z) - f x‖ ≤ 2 * B * ε ^ (1 - β) * (ε * l1 z) ^ β := by
   have hB : 0 ≤ B := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hf x)) hε
@@ -98,7 +122,7 @@ variable [CompleteSpace V]
 
 /-- The massive propagator commutes with either difference on bounded sources
 (Supplement `lem:tensor-divergence`). -/
-theorem resolvent_dif {M : ℝ} {f : Λ → V} (hf : ∀ x, ‖f x‖ ≤ M)
+theorem resolvent_dif_comm {M : ℝ} {f : Λ → V} (hf : ∀ x, ‖f x‖ ≤ M)
     (ε : ℝ) (b : Bool) (μ : Fin 4) :
     resolvent ε (dif ε b μ f) = dif ε b μ (resolvent ε f) := by
   funext x
@@ -113,8 +137,7 @@ theorem exists_divergenceForms_of_bounded (hε : 0 < ε) (hβ : 0 < β) (hβ' : 
     {T : Fin 4 → Fin 4 → Λ → V} (hT : ∀ ρ μ x, ‖T ρ μ x‖ ≤ B * ε) :
     ∃ X : Fin 4 → Λ → V,
       (∀ μ x, freeDiv ε (fun ρ ↦ T ρ μ) x =
-        (∑ ν, if ν ≠ μ then dbw ε ν (freeCurl ε X ν μ) x else 0) +
-          dfw ε μ (freeDiv ε X) x + X μ x) ∧
+        freeDs2 ε (freeCurl ε X) μ x + dfw ε μ (freeDiv ε X) x + X μ x) ∧
       (∀ μ x, ‖X μ x‖ ≤ 8 * B * ε) ∧
       (∀ b ν μ x, ‖dif ε b ν (X μ) x‖ ≤ 8 * CS β * B * ε ^ (1 - β)) ∧
       ∀ b ν μ x z, ‖dif ε b ν (X μ) (x + z) - dif ε b ν (X μ) x‖ ≤
@@ -123,7 +146,7 @@ theorem exists_divergenceForms_of_bounded (hε : 0 < ε) (hβ : 0 < β) (hβ' : 
   let X := fun μ x ↦ ∑ ρ, R μ ρ x
   have hB : 0 ≤ B := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans (hT 0 0 0)) hε
   have hF : 0 ≤ 2 * B * ε ^ (1 - β) := by positivity
-  have hh := fun ρ μ ↦ holder_of_bounded hε hβ.le (hT ρ μ)
+  have hh := fun ρ μ ↦ norm_sub_le_mul_rpow_of_norm_le_mul hε hβ.le (hT ρ μ)
   refine ⟨X, ?_, ?_, ?_, ?_⟩
   · intro μ x
     rw [free_hodge, LocalLaplacian.lap_sum (R μ), ← sum_add_distrib]

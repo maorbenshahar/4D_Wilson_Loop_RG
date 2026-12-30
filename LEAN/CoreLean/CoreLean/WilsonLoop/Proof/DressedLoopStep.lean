@@ -670,7 +670,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
-  have _ := @SecondEntryForms.IsFormFrom.isFormOf_and_isOfSizeOn
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
