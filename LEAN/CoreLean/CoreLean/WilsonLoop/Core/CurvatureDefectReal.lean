@@ -2,6 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
 import CoreLean.LAGridExtend
+import CoreLean.CriticalRegularArith
+import CoreLean.RelativeAverageLevels
+import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
 /-!
 # The real plaquette term in the defect of the one-form operator
@@ -337,13 +340,67 @@ theorem exists_norm_hessRealZ_Qstep_le (N h : ℕ) :
 
 /-- The local inputs of Supplement `lem:curvature-term` at a fine site `s`. In each plane
 only the at most four readers of `s` matter. The two coarse bonds at the first corner
-must agree with the average, and the coarse plaquette must have size at most `ω'`. -/
+must agree with the average, and the coarse plaquette must have size at most `ω'`.
+For Supplement `def:two-local-sequences`(iii), Core `prop:regular-averages` gives
+`ω' = 2L²ω` by `regular_averages_i` (see `exists_realPlaquetteBounds_of_Mcfg`). -/
 def RealPlaquetteBounds (s : Site (nn h m k j)) (ω' : ℝ) : Prop :=
   ∀ κ ν y, κ ≠ ν → y ∈ plaqReaders hj s κ ν →
     s ∈ boxR (up h m k j y) (loD h) (hiD h κ ν) →
     boxR (up h m k j y) (loD h) (hiD h κ ν) ⊆ Ω →
     V' κ y = avgM V (up h m k j y) κ h ∧ V' ν y = avgM V (up h m k j y) ν h ∧
       hs ((plaq V' κ ν y).val - 1) ≤ ω'
+
+/-- **Core `prop:regular-averages`(i) on the readers of a site.** In the setting of
+Supplement `def:two-local-sequences`(iii) it suffices that the coarse bonds agree with
+the average where both endpoint blocks lie in `Ω`. The threshold depends only on `N, L`. -/
+theorem exists_realPlaquetteBounds_of_Mcfg (N h : ℕ) [NeZero N] :
+    ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
+    ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))}, V.IsGaugeField →
+    ∀ {ω : ℝ} {Ω : Set (Site (nn h m k j))}, 0 ≤ ω → ω ≤ c → PlaqBoundHS V Ω ω →
+    (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
+      V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
+    ∀ s, RealPlaquetteBounds hj V V' Ω s (2 * ((2 * h + 1 : ℕ) : ℝ) ^ 2 * ω) := by
+  have hN : 0 < (N : ℝ) := by exact_mod_cast NeZero.pos N
+  let G := RetainedUnit.unitaryGauge (N := N)
+  have hG : IsClosed G.mats := RetainedUnit.unitaryGauge_isClosed
+  obtain ⟨c, hc, hreg⟩ := regular_averages_i_G G hG (NeZero.pos N)
+  choose d hd hchart using fun ρ : Fin 4 ↦ avgM_eq_avgB G hG h ρ
+  have hd' : 0 < univ.inf' univ_nonempty d := (lt_inf'_iff _).2 fun ρ _ ↦ hd ρ
+  let L : ℝ := (2 * h + 1 : ℕ)
+  have hL : 0 < L := by unfold L; positivity
+  refine ⟨min (univ.inf' univ_nonempty d) (min (c / L ^ 2) (1 / (2 ^ 27 * N * L ^ 2))),
+    by positivity, ?_⟩
+  intro m k j hj hn V V' hV ω Ω hω hsmall hP hM s μ ν y hμν _ _ hbox
+  simp only [le_min_iff] at hsmall
+  obtain ⟨hdω, hcω, hq⟩ := hsmall
+  have edge (ρ z) (h₀ : RegB (up h m k j z) h ⊆ Ω)
+      (h₁ : RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω) :
+      V' ρ z = avgM V (up h m k j z) ρ h ∧
+      V' ρ z = avgB G V (up h m k j z) ρ (2 * h + 1) (offP h) (ordG h) := by
+    have e : V' ρ z = avgM V (up h m k j z) ρ h := by
+      rw [hM ρ z h₀ h₁, Mcfg, avgM_eq_avgG]
+      push_cast
+      rfl
+    refine ⟨e, e.trans (hchart ρ V hV hn _ ω hω (hdω.trans (inf'_le _ (mem_univ ρ))) ?_)⟩
+    intro κ τ x hx
+    rw [← cPlus_up hj] at h₁
+    exact hP κ τ x (hx.mono fun _ hz ↦ mem_of_inBox h₀ h₁
+      (bm_or_bp_of_mem_boxR (by omega) hz))
+  obtain ⟨h₀, hμ, hν, hμν'⟩ := regB_corners_subset_boxR hj hμν y
+  have eμ := edge μ y (h₀.trans hbox) (hμ.trans hbox)
+  have eν := edge ν y (h₀.trans hbox) (hν.trans hbox)
+  refine ⟨eμ.1, eν.1, ?_⟩
+  have ep : plaq V' μ ν y = plaqAvg G V (up h m k j y) μ ν (2 * h + 1) (offP h) (ordG h) := by
+    rw [plaq_eq, eμ.2, eν.2, (edge ν _ (hμ.trans hbox) (hμν'.trans hbox)).2,
+      (edge μ _ (hν.trans hbox) (by rw [add_right_comm]; exact hμν'.trans hbox)).2,
+      ← cPlus_up hj, ← cPlus_up hj]
+    rfl
+  rw [ep]
+  obtain ⟨ha, hb⟩ := hreg V hV h hn _ μ ν hμν ω hω ((le_div_iff₀ (by positivity)).1 hcω)
+    fun ρ σ z hz ↦ hP ρ σ z (hz.mono hbox)
+  rw [mul_assoc]
+  exact (ha.trans (add_le_add hb le_rfl)).trans (CriticalRegularArith.average_plaquettes
+    hω ((le_div_iff₀' (by positivity)).1 hq))
 
 /-- The two component estimates before collecting constants in Supplement `lem:curvature-term`.
 Both transpose bounds read only boxes containing the queried site. The forward
@@ -451,12 +508,16 @@ private theorem collect_real_bounds {r K C D L ω a ℓ M P t u x : ℝ}
   change _ = _ * x * G
   ring
 
+private theorem shell_size (hh : 1 ≤ h) (hm : 2 ≤ m + (k - j)) : 4 * h + 4 ≤ nn h m k j := by
+  exact le_trans (show 4 * h + 4 ≤ 2 * (2 * h + 1) ^ 2 by nlinarith)
+    (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by omega) hm))
+
 /-- **Supplement `lem:curvature-term`, the real part at a bond.** For a fixed coarse
 plaquette factor `K` (of order `L²` in the proof), the threshold and constant depend only
 on `N, L, K`. The variable `J` is the shared spacing `a_j`, and `a` is the extra fine
 spacing. The local upper bounds `M, P` may be taken to be the suprema within `4a₀`.
 The shell range includes `ℓ = a`. -/
-theorem exists_realSourceOn_shell_bound (N h : ℕ) (K : ℝ) (hh : 1 ≤ h) :
+theorem exists_realSourceOn_shell_bound_of_bounds (N h : ℕ) (K : ℝ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 2 ≤ m + (k - j) →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
     V.IsGaugeField → V'.IsGaugeField →
@@ -476,9 +537,7 @@ theorem exists_realSourceOn_shell_bound (N h : ℕ) (K : ℝ) (hh : 1 ≤ h) :
   refine ⟨min c 1 / 6, (1 + D * (6 * L)) * (3 * (Real.sqrt N * K) ^ 2 *
     (C * (6 * L) + 2)) + 6 * Real.sqrt N ^ 2, by positivity, by positivity, ?_⟩
   intro m k j hj hm V V' hV hV' a J ℓ α M P Ω s B ha haJ haℓ hℓJ hα hαc hM hP hp hb hB hg μ ν
-  have hn : 4 * h + 4 ≤ nn h m k j := by
-    exact le_trans (show 4 * h + 4 ≤ 2 * (2 * h + 1) ^ 2 by nlinarith)
-      (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by omega) hm))
+  have hn := shell_size hh hm
   have hJ := ha.trans_le haJ
   have hℓ := ha.trans_le haℓ
   let ω := 6 * α * (a / J) ^ 2
@@ -508,6 +567,37 @@ theorem exists_realSourceOn_shell_bound (N h : ℕ) (K : ℝ) (hh : 1 ≤ h) :
   rw [Complex.norm_real, Real.norm_of_nonneg ha.le] at bounds
   exact collect_real_bounds hC hD hL₀ hω ha hℓ hM hP (by positivity) hscale hsmall
     bounds.1 bounds.2
+
+/-- **Supplement `lem:curvature-term`, real part including the extra shell `ℓ = a`.**
+Core `prop:regular-averages` supplies the coarse plaquette bound, so the threshold
+and constant depend only on `N, L`. The upper bounds `M, P` are local to radius `4a₀`. -/
+theorem exists_realSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 2 ≤ m + (k - j) →
+    ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
+    V.IsGaugeField → V'.IsGaugeField →
+    ∀ {a J ℓ α M P : ℝ} {Ω : Set (Site (nn h m k j))} {s : Site (nn h m k j)}
+      {B : Form1 N (nn h m k j)}, 0 < a → a ≤ J → a ≤ ℓ → ℓ ≤ (2 * h + 1 : ℕ) * J →
+    0 ≤ α → α ≤ c → 0 ≤ M → 0 ≤ P →
+    PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
+    (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
+      V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    ∀ μ ν, ‖realSource1On a hj V V' B Ω μ ν s‖ + ℓ * ‖realSource0On a hj V V' B Ω ν s‖ ≤
+      C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
+  obtain ⟨d, hd, hreg⟩ := exists_realPlaquetteBounds_of_Mcfg N h
+  obtain ⟨c, C, hc, hC, H⟩ :=
+    exists_realSourceOn_shell_bound_of_bounds N h (2 * ((2 * h + 1 : ℕ) : ℝ) ^ 2) hh
+  refine ⟨min c (d / 6), C, by positivity, hC, ?_⟩
+  intro m k j hj hm V V' hV hV' a J ℓ α M P Ω s B ha haJ haℓ hℓJ hα hαc hM hP hp he
+  obtain ⟨hcα, hdα⟩ := le_min_iff.mp hαc
+  have hJ := ha.trans_le haJ
+  have hω : 6 * α * (a / J) ^ 2 ≤ d :=
+    (mul_le_of_le_one_right (by positivity : 0 ≤ 6 * α)
+      (pow_le_one₀ (by positivity) ((div_le_one hJ).2 haJ))).trans
+        ((le_div_iff₀' (by norm_num)).1 hdα)
+  exact H hj hm hV hV' ha haJ haℓ hℓJ hα hcα hM hP hp
+    (hreg hj (shell_size hh hm) hV (by positivity) hω hp he s)
 
 end MultiscaleAverages
 
