@@ -17,6 +17,13 @@ The algebra and (W3) of the Supplement, `lem:two-run-calculus`(i).
 * `HasFibreMajorant.mixedProduct` counts the linked tuples and averages over the defect
   position. The number of possible next keys is the only geometric input to the count.
 
+## Implementation notes
+
+`HasLinkBound.sum_prod_le` generalizes `WalkFamilies.chain_majorant` to arbitrary first keys.
+For tuples satisfying `WalkFamilies.ChainLinked`, use `RWalk.key` and `linkKeys`.
+The bound `card_linkKeys_le` needs the separation hypothesis of `WalkFamilies.chain_majorant`.
+At smaller separation the application must supply its own count of possible next keys.
+
 The common kernel in `chainComp_sub_le` is supplied by the mixed block estimates. The
 triangle inequality there is a separate input, as in `ObjKind.IsSeminormKind.add_le`.
 -/
