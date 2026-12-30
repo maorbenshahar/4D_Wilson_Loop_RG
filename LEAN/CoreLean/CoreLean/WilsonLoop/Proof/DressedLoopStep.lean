@@ -544,6 +544,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
   -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
   -- restricted products and average the mixed bounds without increasing (W3).
+  -- Planned for leaf 14 (`exists_eventually_hasPairEstimates_of_hasDensities`),
+  -- parked here until U20-1 fixes the interface.
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
