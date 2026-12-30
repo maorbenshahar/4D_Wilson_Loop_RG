@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
+public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
@@ -393,6 +395,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
   -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
+  -- Common normalisation for `eq:term-majorant`, given the identification of the local
+  -- numbers and the bounds at the trivial pair (`eq:constant-difference`).
+  have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
@@ -405,11 +410,14 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- On the selected last density, combine the three estimates on the support and integrate
   -- with `eq:constant-difference` at E₀ = t₀.action.const, giving the factor t₀.expNegConst.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
-  have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
+  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
   -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
   -- is such a sequence.
   have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
+  -- On the post-operation density of the chosen run, the chain comparison and the count
+  -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
+  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   sorry
 
 open Filter Topology in

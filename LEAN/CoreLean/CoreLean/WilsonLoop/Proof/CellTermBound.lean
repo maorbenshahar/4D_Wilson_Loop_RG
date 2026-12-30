@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LabelInterior
+public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Core.RealPairSpace
 public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
@@ -30,13 +31,6 @@ namespace CoreLean.WilsonLoop
 open Lattices RetainedSmallField Blocks CubeGrid _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {C : CubeSystem} {n j : ℕ} {ℓ : Label C n} {hj : j ≤ C.k}
-
-/-- **The field `U` is regular inside the set `Y`**: on every set of points of `Ω_i`, `1 ≤ i ≤ n`, at a distance of at least `Ma_i` from the complement of `Y`, its plaquettes and its current
-have the bounds of `𝔘(α)` in the unit `a_i` (Core `eq:plaquette-regular`). -/
-def Label.IsRegularInside (ℓ : Label C n) (hG : G.LieInput) (Y : Finset (Site C.size)) (α : ℝ) (U : GField G C.size) : Prop :=
-  ∀ i, 1 ≤ i → i ≤ n → ∀ S ⊆ ℓ.Ω i, (∀ x ∈ S, ∀ y ∉ Y, C.M * C.L ^ i ≤ dinf x y) →
-    (∀ p ∈ plaquettesIn S, (plaqDev U p : ℝ) ≤ α * (C.spacing 0 / C.spacing i) ^ 2) ∧
-      ∀ b ∈ innerBondsIn S, ‖current (C.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ α / C.spacing i ^ 3
 
 /-- A field which is regular inside `Y` is regular near a cell of the layer `i ≥ 2` at a distance of at least `Ma_n` from the complement of `Y`. -/
 theorem Label.IsRegularInside.isRegularNearCell {hG : G.LieInput} {Y : Finset (Site C.size)} {α : ℝ} {U : GField G C.size} (h : ℓ.IsRegularInside hG Y α U) (hL : 13 ≤ C.L)
@@ -158,7 +152,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
     ∀ {α₀ α₁ κ E₀ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → 0 < E₀ → ∀ K₉ : ℝ, ∃ (ᾱ : ℝ) (B : ℝ → ℝ), 0 < ᾱ ∧ (∀ β', 0 ≤ B β') ∧
       ∀ C : CubeSystem, C.L = L → C.eM = eM → ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc → ∀ {n : ℕ} (ℓ : Label C n), ℓ.Formation → ℓ.Separated → (∀ i ≤ n, 24 ≤ C.R i) →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 ≤ n → ∀ (T : TermAction N C P) (D : DensityCouplings N C),
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), j + 1 ≤ n → ∀ {P : Type} (T : TermAction N C P) (D : DensityCouplings N C),
         (D.E (j + 1) hj).IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
         c.IsCovariantFamily hj (D.E (j + 1) hj) → ℓ.IsCutoff (j + 1) hj (T.cutoff (j + 1)) →
       ∀ {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size → c.IsRefCoeff K₉ ℓr hj (D.E (j + 1) hj) E₀ (D.β (j + 1)) →
@@ -197,7 +191,7 @@ theorem exists_norm_cellTerm_le [NeZero N] [CompactSpace G.carrier] [ConnectedSp
   · have h1 := (by positivity : 0 ≤ 24 * (Cβ * E₀)).trans (hB₁ β')
     have h2 := PolymerGrid.D7_pos
     positivity
-  intro C hCL hCe c hK Pp hp n ℓ hf hs hR j hj hjn T D hE hcov hφ ℓr hℓr hℓs href Y U hU b β' hβ'
+  intro C hCL hCe c hK Pp hp n ℓ hf hs hR j hj hjn P T D hE hcov hφ ℓr hℓr hℓs href Y U hU b β' hβ'
   subst hCL
   have hB₁0 : 0 ≤ B₁ β' := (by positivity : 0 ≤ 24 * (Cβ * E₀)).trans (hB₁ β')
   have hβd1 : βd < 1 := hp.βd_eq ▸ Pp.βd_lt_one
