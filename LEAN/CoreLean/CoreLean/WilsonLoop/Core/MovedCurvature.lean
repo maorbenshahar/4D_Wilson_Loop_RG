@@ -3,12 +3,11 @@ module
 public import CoreLean.CentralBond
 public import CoreLean.CurrentRemainder
 public import CoreLean.HolderNorm
-public import CoreLean.HolderTelescope
-public import CoreLean.SA2d
 public import CoreLean.WilsonLoop.Core.AverageCurvature
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyConvex
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
+public import CoreLean.WilsonLoop.Lattice.PathIncrement
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 /-!
@@ -16,9 +15,11 @@ public import CoreLean.WilsonLoop.Lattice.PlaqIn
 
 ## Main statements
 
-* `MovedCurvature.exists_bound` controls the four-exponential product at two points.
+* `MovedCurvature.exists_norm_defect_sub_le` controls the four-exponential product at two points.
 * `exists_moved_curvature_split` splits the curvature into real Lie algebra valued forms
   and estimates them and the moved plaquettes.
+* `MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn` gives the
+  transported estimate when both transverse strips lie in the set.
 
 ## Implementation notes
 
@@ -62,11 +63,12 @@ theorem piIm_mem_lie (hG : G.LieInput) (Z : Mat) : piIm hG Z ∈ G.lie := by
 
 namespace MovedCurvature
 
-/-- The two positive exponentials in Supplement `lem:moved-curvature`. -/
+/-- The positive pair at `z = (u,u',w,w')` in Supplement `lem:moved-curvature`. -/
 def left (z : Quad) : Mat :=
   exp (Complex.I • z.1) * exp (Complex.I • (z.2.1 + z.2.2.1))
 
-/-- The two negative exponentials, in boundary order (Supplement `lem:moved-curvature`). -/
+/-- The negative pair at `z = (u,u',w,w')` in boundary order (Supplement
+`lem:moved-curvature`). -/
 def right (z : Quad) : Mat :=
   exp (Complex.I • -(z.1 + z.2.2.2)) * exp (Complex.I • -z.2.1)
 
@@ -81,11 +83,11 @@ private theorem differentiable_defect :
     (he.comp ?_) (he.comp ?_)) (Differentiable.mul (he.comp ?_) (he.comp ?_))) ?_ <;>
     fun_prop
 
-@[simp] theorem defect_first (u : Mat) : defect (u, 0, 0, 0) = 0 := by
+@[simp] theorem defect_fst_axis (u : Mat) : defect (u, 0, 0, 0) = 0 := by
   simp only [defect, left, right, add_zero, smul_zero, exp_zero, mul_one, neg_zero, smul_neg]
   rw [BakerCampbellHausdorff.exp_mul_exp_neg ℂ, sub_self]
 
-@[simp] theorem defect_second (v : Mat) : defect (0, v, 0, 0) = 0 := by
+@[simp] theorem defect_snd_axis (v : Mat) : defect (0, v, 0, 0) = 0 := by
   simp only [defect, left, right, add_zero, smul_zero, exp_zero, one_mul, neg_zero, smul_neg]
   rw [BakerCampbellHausdorff.exp_mul_exp_neg ℂ, sub_self]
 
@@ -112,9 +114,13 @@ private theorem axis_bound {f : Quad → Mat} {B m : ℝ} (hB : 0 < B)
   gcongr
   linarith
 
+private theorem norm_quad_le_iff {z : Quad} {m : ℝ} :
+    ‖z‖ ≤ m ↔ ‖z.1‖ ≤ m ∧ ‖z.2.1‖ ≤ m ∧ ‖z.2.2.1‖ ≤ m ∧ ‖z.2.2.2‖ ≤ m := by
+  simp only [Prod.norm_def, max_le_iff]
+
 /-- The two-point inequality of Supplement `lem:moved-curvature`. The product norm makes
 the maximum exactly the largest of the eight input norms. -/
-theorem exists_bound :
+theorem exists_norm_defect_sub_le :
     ∃ C > (0 : ℝ), ∀ z z' : Quad, ‖z‖ ≤ 2 → ‖z'‖ ≤ 2 →
       ‖defect z - defect z'‖ ≤ C * (‖z.2.2.1 - z'.2.2.1‖ + ‖z.2.2.2 - z'.2.2.2‖ +
         max ‖z‖ ‖z'‖ * (‖z.1 - z'.1‖ + ‖z.2.1 - z'.2.1‖)) := by
@@ -138,22 +144,21 @@ theorem exists_bound :
   have hm : m ≤ 2 := max_le hz hz'
   have h : ‖(u, v, w, t)‖ ≤ m ∧ ‖(u', v', w', t')‖ ≤ m :=
     ⟨le_max_left _ _, le_max_right _ _⟩
-  simp only [Prod.norm_def, max_le_iff] at h
+  rw [norm_quad_le_iff, norm_quad_le_iff] at h
   obtain ⟨⟨hu, hv, hw, ht⟩, hu', hv', hw', ht'⟩ := h
-  have h₁ := axis_bound hB hd hb defect_first (hu.trans hm) (hu'.trans hm)
-    (y := (v, w, t)) (by simp only [Prod.norm_def, max_le_iff]; exact ⟨hv, hw, ht⟩) hm
+  have h₁ := axis_bound hB hd hb defect_fst_axis (hu.trans hm) (hu'.trans hm)
+    (y := (v, w, t)) (max_le hv (max_le hw ht)) hm
   have h₂ := axis_bound (f := fun z : Quad ↦ defect (z.2.1, z.1, z.2.2)) hB
     (hd.comp (f := fun z : Quad ↦ (z.2.1, z.1, z.2.2)) (by fun_prop))
     (fun z hz ↦ hb _ (by
-      simp only [Prod.norm_def, max_le_iff] at hz ⊢
-      exact ⟨hz.2.1, hz.1, hz.2.2⟩)) (fun v ↦ defect_second v)
+      rw [norm_quad_le_iff] at hz ⊢
+      exact ⟨hz.2.1, hz.1, hz.2.2⟩)) (fun v ↦ defect_snd_axis v)
     (hv.trans hm) (hv'.trans hm) (y := (u', w, t))
-    (by simp only [Prod.norm_def, max_le_iff]; exact ⟨hu', hw, ht⟩) hm
+    (max_le hu' (max_le hw ht)) hm
   have hmid : ‖(u', v', w', t)‖ ≤ 2 :=
-    le_trans (b := m) (by simp only [Prod.norm_def, max_le_iff]; exact ⟨hu', hv', hw', ht⟩) hm
+    ((norm_quad_le_iff (z := (u', v', w', t))).mpr ⟨hu', hv', hw', ht⟩).trans hm
   have h₃ := hL (z := (u', v', w, t)) (t := (u', v', w', t))
-    (le_trans (b := m) (by simp only [Prod.norm_def, max_le_iff]; exact ⟨hu', hv', hw, ht⟩) hm)
-    hmid
+    (((norm_quad_le_iff (z := (u', v', w, t))).mpr ⟨hu', hv', hw, ht⟩).trans hm) hmid
   have h₄ := hL hmid hz'
   simp only [Prod.mk_sub_mk, sub_self, Prod.norm_def, norm_zero, norm_nonneg,
     sup_of_le_left, sup_of_le_right] at h₃ h₄
@@ -166,14 +171,17 @@ theorem exists_bound :
 
 variable [NeZero n]
 
-private def inputs (a : ℝ) (V : Config N n) (H : Form1 N n) (μ ν : Fin 4) (x : Site n) :
+/-- The coordinates `(u,u',w,w')` of Supplement `lem:moved-curvature`. -/
+def inputs (a : ℝ) (V : Config N n) (H : Form1 N n) (μ ν : Fin 4) (x : Site n) :
     Quad :=
   (a • H μ x, a • H ν x, a ^ 2 • gradU a V H (μ, ν) x, a ^ 2 • gradU a V H (ν, μ) x)
 
-private def errorTerm (z : Quad) (P : Mat) :=
+/-- The terms containing the original plaquette defect in Supplement `lem:moved-curvature`. -/
+def errorTerm (z : Quad) (P : Mat) :=
   (left z - 1) * (P - 1) * right z + (P - 1) * (right z - 1)
 
-private def project (a : ℝ) (hG : G.LieInput) : Mat →ₗ[ℝ] Mat :=
+/-- The scaled projection used for both parts of Supplement `eq:moved-curvature`. -/
+def project (a : ℝ) (hG : G.LieInput) : Mat →ₗ[ℝ] Mat :=
   (a ^ 2)⁻¹ • piIm hG
 
 variable {a r ρ t : ℝ} {S : Set (Site n)} {V : Config N n} {H : Form1 N n}
@@ -188,11 +196,11 @@ private theorem project_bound [NeZero N] (ha : 0 < a) (hr : 0 < r)
     (hG : G.LieInput) {X : Mat} (hX : ‖X‖ ≤ t * (a / r) ^ 2) :
     r ^ 2 * ‖project a hG X‖ ≤ Real.sqrt N * t := by
   rw [project, LinearMap.smul_apply, norm_smul, Real.norm_of_nonneg (by positivity)]
-  refine le_trans (b := r ^ 2 * ((a ^ 2)⁻¹ * (Real.sqrt N * (t * (a / r) ^ 2)))) ?_
-    (by field_simp; exact le_rfl)
-  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
-    ((norm_piIm_le hG _).trans (mul_le_mul_of_nonneg_left hX (by positivity)))
-    (by positivity)) (by positivity)
+  calc
+    _ ≤ r ^ 2 * ((a ^ 2)⁻¹ * (Real.sqrt N * (t * (a / r) ^ 2))) := by
+      gcongr
+      exact (norm_piIm_le hG _).trans (mul_le_mul_of_nonneg_left hX (by positivity))
+    _ = Real.sqrt N * t := by field_simp
 
 /-- Core `eq:product-exponents` followed by the splitting of Supplement `lem:moved-curvature`. -/
 private theorem plaq_sub_eq (ha : 0 < a) (V : Config N n) (H : Form1 N n)
@@ -224,8 +232,9 @@ private theorem curv_eq_project (a : ℝ) (hG : G.LieInput)
 private theorem scaled_norm {X : Mat} (ha : 0 < a) (hr : 0 < r)
     (h : r * ‖X‖ ≤ ρ) : ‖a • X‖ ≤ ρ * (a / r) := by
   rw [norm_smul, Real.norm_of_nonneg ha.le]
-  exact le_trans (b := (r * ‖X‖) * (a / r)) (by field_simp; exact le_rfl)
-    (mul_le_mul_of_nonneg_right h (by positivity))
+  calc
+    _ = (r * ‖X‖) * (a / r) := by field_simp
+    _ ≤ ρ * (a / r) := mul_le_mul_of_nonneg_right h (by positivity)
 
 private theorem pair_bound [NeZero N] {X Y : Mat} (hx : X ∈ G.lie) (hy : Y ∈ G.lie)
     (hX : ‖X‖ ≤ t) (hY : ‖Y‖ ≤ t) :
@@ -282,23 +291,24 @@ private theorem error_bound [NeZero N] (ha : 0 < a) (hr : 0 < r)
     (mul_le_mul hl h (norm_nonneg _) hm)) hq (norm_nonneg _) (mul_nonneg hm ht))
     (mul_le_mul h hr' (norm_nonneg _) ht)
 
-private def Sized (t ρ : ℝ) (z : Quad) : Prop :=
+/-- The four coordinate bounds at relative spacing `t` in Supplement `eq:moved-curvature`. -/
+def Sized (t ρ : ℝ) (z : Quad) : Prop :=
   ‖z.1‖ ≤ ρ * t ∧ ‖z.2.1‖ ≤ ρ * t ∧ ‖z.2.2.1‖ ≤ ρ * t ^ 2 ∧ ‖z.2.2.2‖ ≤ ρ * t ^ 2
 
 private theorem Sized.norm_le {z : Quad} (hz : Sized t ρ z) (ht : t ∈ Set.Icc (0 : ℝ) 1)
     (hρ : ρ ≤ 1) : ‖z‖ ≤ t := by
   have h₁ := mul_le_of_le_one_left ht.1 hρ
   have h₂ := (mul_le_of_le_one_left (sq_nonneg t) hρ).trans (sq_le ht.1 ht.2)
-  simp only [Prod.norm_def, max_le_iff]
+  rw [norm_quad_le_iff]
   exact ⟨hz.1.trans h₁, hz.2.1.trans h₁, hz.2.2.1.trans h₂, hz.2.2.2.trans h₂⟩
 
 /-- The two-point inequality with inputs of orders `t` and `t²`, for both the pointwise
 and the transported bounds in Supplement `eq:moved-curvature`. -/
-private theorem exists_scaled_bound :
+theorem exists_scaled_bound :
     ∃ B > (0 : ℝ), ∀ {t ρ : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 → ∀ {z z' : Quad},
       ‖z‖ ≤ t → ‖z'‖ ≤ t → Sized t ρ (z - z') →
       ‖defect z - defect z'‖ ≤ B * ρ * t ^ 2 := by
-  obtain ⟨C, hC, h⟩ := exists_bound (N := N)
+  obtain ⟨C, hC, h⟩ := exists_norm_defect_sub_le (N := N)
   refine ⟨4 * C, by positivity, fun {t ρ} ht {z z'} hz hz' hd ↦ ?_⟩
   have ht₂ := ht.2.trans (by norm_num : (1 : ℝ) ≤ 2)
   refine (h z z' (hz.trans ht₂) (hz'.trans ht₂)).trans ?_
@@ -339,68 +349,41 @@ private theorem project_defect_act (a : ℝ) (hG : G.LieInput) {g : Matˣ}
 /-- In the path argument of Supplement `lem:moved-curvature`, read the difference at the
 positive representative of the bond, also when traversing it backwards. -/
 private theorem along_path (ha : 0 < a) (hr : 0 < r)
-    (hV : ∀ i z, z ∈ S → z + unit n i ∈ S → V i z ∈ G.carrier)
     {γ : List (Bond n)} (hγ : IsShortest x y γ)
-    (hs : ∀ b ∈ γ, b.site ∈ S ∧ b.plus ∈ S)
+    (hV : ∀ b ∈ γ, V b.posCoord.1 b.posCoord.2 ∈ G.carrier)
     (hD : ∀ b ∈ γ, r ^ 2 * ‖gradU a V H (b.dir, μ) b.posCoord.2‖ ≤ ρ) :
-    V.hol γ ∈ G.carrier ∧
     r * ‖Ad (V.hol γ) (H μ y) - H μ x‖ ≤ ρ * (a * Blocks.d1 x y / r) := by
-  have hv {π : List (Bond n)} (hp : π ⊆ γ) : V.hol π ∈ G.carrier := by
-    apply WalkFamilies.hol_mem_G
-    rintro ⟨z, i, p⟩ hb
-    obtain ⟨h₁, h₂⟩ := hs _ (hp hb)
-    cases p
-    · exact G.carrier.inv_mem (hV i _ h₂ (by simpa [Bond.plus] using h₁))
-    · exact hV i _ h₁ h₂
   have hf {i z} (hp : r ^ 2 * ‖gradU a V H (i, μ) z‖ ≤ ρ) :
       ‖Ad (V i z) (H μ (z + unit n i)) - H μ z‖ ≤ a * (ρ / r ^ 2) := by
     rw [productExponent_two a (by exact_mod_cast ha.ne'), add_sub_cancel_left,
       Complex.coe_smul, norm_smul, Real.norm_of_nonneg ha.le]
     exact mul_le_mul_of_nonneg_left ((le_div_iff₀' (by positivity)).2 hp) ha.le
-  have ht := telescope_le V (H μ) (C := 1) γ x 1 hγ.1 fun π hp Z ↦ by
-    rw [Ad_one, G.opNorm_Ad (hv hp.subset), one_mul]
-  rw [Ad_one, hγ.2.1, one_mul] at ht
-  have hsum := List.sum_le_length_nsmul (γ.map fun b ↦ ‖bondDiff V (H μ) b‖)
-    (a * (ρ / r ^ 2)) fun u hu ↦ by
-      obtain ⟨⟨z, i, p⟩, hb, rfl⟩ := List.mem_map.1 hu
-      have hp := hD _ hb
-      obtain ⟨hz, hplus⟩ := hs _ hb
-      cases p
-      · have h := hV i (z - unit n i) hplus (by simpa using hz)
-        have e : bondDiff V (H μ) ⟨z, i, false⟩ = -Ad (V i (z - unit n i))⁻¹
-            (Ad (V i (z - unit n i)) (H μ (z - unit n i + unit n i)) - H μ (z - unit n i)) := by
-          simp [bondDiff, Config.val, Bond.plus, Ad_sub, ← Ad_mul]
-        rw [e, norm_neg, G.opNorm_Ad (G.carrier.inv_mem h)]
-        exact hf hp
-      · exact hf hp
-  rw [List.length_map, hγ.2.2, nsmul_eq_mul] at hsum
-  exact ⟨hv (by rfl), (mul_le_mul_of_nonneg_left (ht.trans hsum) hr.le).trans_eq
-    (by field_simp)⟩
+  have ht := norm_transport_sub_le_of_forall_bond hγ hV (f := H μ)
+    (δ := a * (ρ / r ^ 2)) fun b hb ↦ hf (hD b hb)
+  exact (mul_le_mul_of_nonneg_left ht hr.le).trans_eq (by field_simp)
 
 /-- Apply the two different powers of the spacing to the transported differences in
 Supplement `eq:moved-curvature`. -/
 private theorem sized_transport (ha : 0 < a) (hr : 0 < r) (hρ : 0 ≤ ρ)
-    (hV : ∀ i z, z ∈ S → z + unit n i ∈ S → V i z ∈ G.carrier)
     {γ : List (Bond n)} (hγ : IsShortest x y γ)
-    (hs : ∀ b ∈ γ, b.site ∈ S ∧ b.plus ∈ S)
+    (hV : ∀ b ∈ γ, V b.posCoord.1 b.posCoord.2 ∈ G.carrier)
     (hD : ∀ b ∈ γ, ∀ i ∈ ({μ, ν} : Set (Fin 4)),
       r ^ 2 * ‖gradU a V H (b.dir, i) b.posCoord.2‖ ≤ ρ)
     {β : ℝ} (hβ : β ≤ 1) (hd : a * Blocks.d1 x y ≤ r)
     (hΔ : ∀ i ∈ ({(μ, ν), (ν, μ)} : Set (Fin 4 × Fin 4)),
       r ^ 2 * ‖Ad (V.hol γ) (gradU a V H i y) - gradU a V H i x‖ ≤
         ρ * (a * Blocks.d1 x y / r) ^ β) :
-    V.hol γ ∈ G.carrier ∧ Sized (a / r) (ρ * (a * Blocks.d1 x y / r) ^ β)
+    Sized (a / r) (ρ * (a * Blocks.d1 x y / r) ^ β)
       (act (V.hol γ) (inputs a V H μ ν y) - inputs a V H μ ν x) := by
   have hq := Real.self_le_rpow_of_le_one (by positivity)
     ((div_le_one hr).2 hd) hβ
-  have hμ := along_path ha hr hV hγ hs (μ := μ) fun b hb ↦ hD b hb μ (by simp)
-  have hν := along_path ha hr hV hγ hs (μ := ν) fun b hb ↦ hD b hb ν (by simp)
+  have hμ := along_path ha hr hγ hV (μ := μ) fun b hb ↦ hD b hb μ (by simp)
+  have hν := along_path ha hr hγ hV (μ := ν) fun b hb ↦ hD b hb ν (by simp)
   have e (s : ℝ) (Z : Mat) : Ad (V.hol γ) (s • Z) = s • Ad (V.hol γ) Z := by
     rw [← Complex.coe_smul, Ad_smul, Complex.coe_smul]
-  refine ⟨hμ.1, ?_⟩
   simp only [Sized, act, inputs, Prod.mk_sub_mk, e, ← smul_sub, div_pow]
   have h := mul_le_mul_of_nonneg_left hq hρ
-  exact ⟨scaled_norm ha hr (hμ.2.trans h), scaled_norm ha hr (hν.2.trans h),
+  exact ⟨scaled_norm ha hr (hμ.trans h), scaled_norm ha hr (hν.trans h),
     scaled_norm (by positivity) (by positivity) (hΔ (μ, ν) (by simp)),
     scaled_norm (by positivity) (by positivity) (hΔ (ν, μ) (by simp))⟩
 
@@ -426,6 +409,172 @@ private theorem moved_hs_bound [NeZero N] {P W X Y : Mat} {B C s u v : ℝ}
   gcongr
   nlinarith [mul_nonneg hB hu, mul_nonneg hs₀ hv₀]
 
+/-! ### The two forms and their estimates -/
+
+/-- The four local hypotheses of Supplement `lem:moved-curvature`. -/
+structure Bounds (G : GaugeGroup N) (a r ρ₀ ρ₁ : ℝ) (S : Set (Site n))
+    (V : Config N n) (H : Form1 N n) : Prop where
+  gauge : ∀ i z, z ∈ S → z + unit n i ∈ S → V i z ∈ G.carrier
+  field : ∀ i z, z ∈ S → z + unit n i ∈ S → H i z ∈ G.lie ∧ r * ‖H i z‖ ≤ ρ₁
+  gradient : ∀ i j z, PlaqIn S i j z → r ^ 2 * ‖gradU a V H (i, j) z‖ ≤ ρ₁
+  plaquette : ∀ i j z, i ≠ j → PlaqIn S i j z →
+    hs ((plaq V i j z : Mat) - 1) ≤ ρ₀ * (a / r) ^ 2
+
+/-- The regular two-form of Supplement `eq:moved-curvature`. -/
+def regularIncrement (a : ℝ) (hG : G.LieInput) (V : Config N n) (H : Form1 N n) : Form2 N n :=
+  fun μ ν x ↦ project a hG (defect (inputs a V H μ ν x))
+
+/-- The small two-form of Supplement `eq:moved-curvature`. -/
+def smallIncrement (a : ℝ) (hG : G.LieInput) (V : Config N n) (H : Form1 N n) : Form2 N n :=
+  fun μ ν x ↦ project a hG (errorTerm (inputs a V H μ ν x) (plaq V μ ν x))
+
+/-- A common constant for Supplement `eq:moved-curvature`, depending only on dimension. -/
+def incrementConstant (N : ℕ) : ℝ :=
+  let B := (exists_scaled_bound (N := N)).choose
+  let s := Real.sqrt N
+  max (s * B) (max (s * (4 * s)) (B + 4 * s + 1))
+
+theorem incrementConstant_pos (N : ℕ) : 0 < incrementConstant N := by
+  have hB := (exists_scaled_bound (N := N)).choose_spec.1
+  exact lt_of_lt_of_le (lt_of_lt_of_le (by positivity) (le_max_right _ _)) (le_max_right _ _)
+
+variable (hG : G.LieInput)
+
+omit [NeZero n] in
+theorem regularIncrement_mem_lie : regularIncrement a hG V H μ ν x ∈ G.lie := by
+  exact project_mem _ _ _
+
+omit [NeZero n] in
+theorem smallIncrement_mem_lie : smallIncrement a hG V H μ ν x ∈ G.lie := by
+  exact project_mem _ _ _
+
+omit [NeZero n] in
+theorem smallIncrement_eq_zero (hp : plaq V μ ν x = 1) :
+    smallIncrement a hG V H μ ν x = 0 := by
+  simp [smallIncrement, hp, errorTerm]
+
+namespace Bounds
+
+variable {ρ₀ ρ₁ : ℝ} (h : Bounds G a r ρ₀ ρ₁ S V H) (ha : 0 < a) (har : a ≤ r)
+  (h₀ : ρ₀ ∈ Set.Icc (0 : ℝ) 1) (h₁ : ρ₁ ∈ Set.Icc (0 : ℝ) 1)
+
+include h ha
+
+/-- The curvature identity in Supplement `lem:moved-curvature`. -/
+theorem curv_sub_eq (hx : PlaqIn S μ ν x) :
+    curv a hG (expMul a H V) μ ν x - curv a hG V μ ν x =
+      regularIncrement a hG V H μ ν x + smallIncrement a hG V H μ ν x := by
+  have hW (i z) (hz : z ∈ S) (hi : z + unit n i ∈ S) : expMul a H V i z ∈ G.carrier :=
+    G.carrier.mul_mem ((h.field i z hz hi).1.2 a) (h.gauge i z hz hi)
+  rw [curv_eq_project a hG hW hx, curv_eq_project a hG h.gauge hx, ← map_sub,
+    sub_sub_sub_cancel_right, plaq_sub_eq ha, map_add]
+  rfl
+
+include har h₁
+
+omit [NeZero n] in
+private theorem norm_defect_le (hx : PlaqIn S μ ν x) :
+    ‖defect (inputs a V H μ ν x)‖ ≤
+      (exists_scaled_bound (N := N)).choose * ρ₁ * (a / r) ^ 2 := by
+  have hr := ha.trans_le har
+  have ht : a / r ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hr).2 har⟩
+  have size := sized_inputs ha hr (fun i z hz hi ↦ (h.field i z hz hi).2) h.gradient hx
+  have hf := (exists_scaled_bound (N := N)).choose_spec.2 (ρ := ρ₁) (z' := 0) ht
+    (size.norm_le ht h₁.2) (by rw [norm_zero]; exact ht.1) (by rwa [sub_zero])
+  rwa [show defect (0 : Quad) = 0 from defect_fst_axis 0, sub_zero] at hf
+
+variable [NeZero N]
+
+omit [NeZero n] in
+/-- The regular supremum bound in Supplement `eq:moved-curvature`. -/
+theorem norm_regularIncrement_le (hx : PlaqIn S μ ν x) :
+    r ^ 2 * ‖regularIncrement a hG V H μ ν x‖ ≤ incrementConstant N * ρ₁ := by
+  refine (project_bound ha (ha.trans_le har) hG (h.norm_defect_le ha har h₁ hx)).trans ?_
+  rw [← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (le_max_left _ _) h₁.1
+
+include h₀ in
+/-- The small supremum bound in Supplement `eq:moved-curvature`. -/
+theorem norm_smallIncrement_le (hne : μ ≠ ν) (hx : PlaqIn S μ ν x) :
+    r ^ 2 * ‖smallIncrement a hG V H μ ν x‖ ≤ incrementConstant N * ρ₀ * ρ₁ * (a / r) := by
+  have hr := ha.trans_le har
+  have herr := error_bound ha hr h.gauge h.field hx (h.plaquette _ _ _ hne hx)
+  refine (project_bound ha hr hG herr).trans ?_
+  rw [← mul_assoc, ← mul_assoc, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) h₀.1) h₁.1)
+    (by positivity)
+
+include h₀ in
+/-- The moved plaquette estimate of Supplement `lem:moved-curvature`. -/
+theorem hs_plaq_expMul_le (hne : μ ≠ ν) (hx : PlaqIn S μ ν x) :
+    hs ((plaq (expMul a H V) μ ν x : Mat) - 1) ≤
+      incrementConstant N * (ρ₀ + ρ₁) * (a / r) ^ 2 := by
+  have hr := ha.trans_le har
+  have hp := h.plaquette _ _ _ hne hx
+  exact moved_hs_bound (ht := ⟨by positivity, (div_le_one hr).2 har⟩) (hu := h₀.1)
+    (hv := h₁) (hB := (exists_scaled_bound (N := N)).choose_spec.1.le)
+    (hs₀ := by positivity) (hC := (le_max_right _ _).trans (le_max_right _ _))
+    (he := plaq_sub_eq ha V H μ ν x) (hp := hp) (hx := h.norm_defect_le ha har h₁ hx)
+    (hy := error_bound ha hr h.gauge h.field hx hp)
+
+variable {γ : List (Bond n)} {β : ℝ}
+
+/-- The transported estimate of Supplement `eq:moved-curvature` with the two gradient
+components specified along the path (upstream #110). -/
+theorem norm_transport_regularIncrement_sub_le (hx : PlaqIn S μ ν x) (hy : PlaqIn S μ ν y)
+    (hγ : IsShortest x y γ) (hS : ∀ b ∈ γ, b.site ∈ S ∧ b.plus ∈ S)
+    (hpath : ∀ b ∈ γ, ∀ i ∈ ({μ, ν} : Set (Fin 4)),
+      r ^ 2 * ‖gradU a V H (b.dir, i) b.posCoord.2‖ ≤ ρ₁)
+    (hβ : β ≤ 1) (hd : a * Blocks.d1 x y ≤ r)
+    (hΔ : ∀ i ∈ ({(μ, ν), (ν, μ)} : Set (Fin 4 × Fin 4)),
+      r ^ 2 * ‖Ad (V.hol γ) (gradU a V H i y) - gradU a V H i x‖ ≤
+        ρ₁ * (a * Blocks.d1 x y / r) ^ β) :
+    r ^ 2 * ‖Ad (V.hol γ) (regularIncrement a hG V H μ ν y) - regularIncrement a hG V H μ ν x‖ ≤
+      incrementConstant N * ρ₁ * (a * Blocks.d1 x y / r) ^ β := by
+  have hr := ha.trans_le har
+  have ht : a / r ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hr).2 har⟩
+  have bound {z} (hz : PlaqIn S μ ν z) :=
+    (sized_inputs ha hr (fun i w hw hi ↦ (h.field i w hw hi).2) h.gradient hz).norm_le ht h₁.2
+  have hv : ∀ b ∈ γ, V b.posCoord.1 b.posCoord.2 ∈ G.carrier := by
+    rintro ⟨z, i, p⟩ hb
+    obtain ⟨h₁, h₂⟩ := hS _ hb
+    cases p
+    · exact h.gauge i _ h₂ (by simpa [Bond.plus] using h₁)
+    · exact h.gauge i _ h₁ h₂
+  have hg := hol_mem_of_forall_bond hv
+  have hdiff := sized_transport ha hr h₁.1 hγ hv hpath hβ hd hΔ
+  have hf := (exists_scaled_bound (N := N)).choose_spec.2 ht
+    (by rw [norm_act hg]; exact bound hy) (bound hx) hdiff
+  unfold regularIncrement
+  rw [project_defect_act a hG hg, ← map_sub]
+  refine (project_bound ha hr hG hf).trans ?_
+  simp only [← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_max_left _ _) h₁.1)
+    (by positivity)
+
+/-- When both transverse strips lie in `S`, the square bounds supply all the differences
+used on the path in Supplement `eq:moved-curvature`. -/
+theorem norm_transport_regularIncrement_sub_le_of_ladderIn
+    (hx : PlaqIn S μ ν x) (hy : PlaqIn S μ ν y) (hγ : IsShortest x y γ)
+    (hL : ∀ i ∈ ({μ, ν} : Set (Fin 4)), LadderIn S (unit n i) γ)
+    (hβ : β ≤ 1) (hd : a * Blocks.d1 x y ≤ r)
+    (hΔ : ∀ i ∈ ({(μ, ν), (ν, μ)} : Set (Fin 4 × Fin 4)),
+      r ^ 2 * ‖Ad (V.hol γ) (gradU a V H i y) - gradU a V H i x‖ ≤
+        ρ₁ * (a * Blocks.d1 x y / r) ^ β) :
+    r ^ 2 * ‖Ad (V.hol γ) (regularIncrement a hG V H μ ν y) - regularIncrement a hG V H μ ν x‖ ≤
+      incrementConstant N * ρ₁ * (a * Blocks.d1 x y / r) ^ β := by
+  refine h.norm_transport_regularIncrement_sub_le hG ha har h₁ hx hy hγ ?_ ?_ hβ hd hΔ
+  · exact fun b hb ↦ ⟨(hL μ (by simp) b hb).1, (hL μ (by simp) b hb).2.1⟩
+  rintro ⟨z, i, p⟩ hb j hj
+  apply h.gradient
+  obtain ⟨hz, hi, hj', hij⟩ := hL j hj _ hb
+  cases p
+  · exact ⟨hi, by simpa using hz, hij, by simpa using hj'⟩
+  · exact ⟨hz, hi, hj', hij⟩
+
+end Bounds
+
 end MovedCurvature
 
 open MovedCurvature
@@ -435,7 +584,10 @@ separately. For every shortest path in `S` we use the transported gradient bound
 the two components at its endpoints and the gradient supremum along each bond, for
 the two directions of the plaquettes. If gradients are given only on squares in `S`,
 the latter bound follows when both transverse strips lie in `S`. For arbitrary `S`
-membership of the path alone does not guarantee this. -/
+the source's path estimate fails (upstream #110). On two parallel squares two steps
+apart joined only by the midpoint, take `V = 1` and constant noncommuting Pauli matrices
+on one square, zero elsewhere. The local differences vanish but the regular curvature
+difference stays bounded away from zero as the spacing tends to zero. -/
 theorem exists_moved_curvature_split [NeZero N] (hG : G.LieInput) :
     ∃ C > (0 : ℝ), ∀ {n : ℕ} [NeZero n] {a r ρ₀ ρ₁ : ℝ}, 0 < a → a ≤ r →
       ρ₀ ∈ Set.Icc (0 : ℝ) 1 → ρ₁ ∈ Set.Icc (0 : ℝ) 1 →
@@ -464,52 +616,15 @@ theorem exists_moved_curvature_split [NeZero N] (hG : G.LieInput) :
               ρ₁ * (a * Blocks.d1 x y / r) ^ β) →
           r ^ 2 * ‖Ad (V.hol γ) (kr μ ν y) - kr μ ν x‖ ≤
             C * ρ₁ * (a * Blocks.d1 x y / r) ^ β := by
-  obtain ⟨B, hB, hb⟩ := exists_scaled_bound (N := N)
-  let s := Real.sqrt N
-  let C := max (s * B) (max (s * (4 * s)) (B + 4 * s + 1))
-  have hs : 0 ≤ s := Real.sqrt_nonneg _
-  have hreg : s * B ≤ C := le_max_left _ _
-  have hsmall : s * (4 * s) ≤ C := (le_max_left _ _).trans (le_max_right _ _)
-  have hsum : B + 4 * s + 1 ≤ C := (le_max_right _ _).trans (le_max_right _ _)
-  refine ⟨C, lt_of_lt_of_le (by positivity) hsum, ?_⟩
+  refine ⟨incrementConstant N, incrementConstant_pos N, ?_⟩
   intro n _ a r ρ₀ ρ₁ ha har h₀ h₁ S V H hV hH hD hP
-  have hr := ha.trans_le har
-  have ht : a / r ∈ Set.Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hr).2 har⟩
-  have hρ := h₁.1
-  have hW (i z) (hz : z ∈ S) (hi : z + unit n i ∈ S) : expMul a H V i z ∈ G.carrier :=
-    G.carrier.mul_mem ((hH i z hz hi).1.2 a) (hV i z hz hi)
-  have size {μ ν x} (hx : PlaqIn S μ ν x) :=
-    sized_inputs ha hr (fun i z hz hi ↦ (hH i z hz hi).2) hD hx
-  have bound {μ ν x} (hx : PlaqIn S μ ν x) := (size hx).norm_le ht h₁.2
-  refine ⟨fun μ ν x ↦ project a hG (defect (inputs a V H μ ν x)),
-    fun μ ν x ↦ project a hG (errorTerm (inputs a V H μ ν x) (plaq V μ ν x)),
-    fun _ _ _ ↦ ⟨project_mem _ _ _, project_mem _ _ _⟩, ?_, ?_⟩
-  · intro μ ν x hne hx
-    have hp := hP μ ν x hne hx
-    have he := plaq_sub_eq ha V H μ ν x
-    have herr := error_bound ha hr hV hH hx hp
-    have hz : defect (0 : Quad) = 0 := defect_first 0
-    have hf := hb (ρ := ρ₁) (z' := 0) ht (bound hx) (by rw [norm_zero]; exact ht.1)
-      (by rw [sub_zero]; exact size hx)
-    rw [hz, sub_zero] at hf
-    refine ⟨?_, ?_, ?_, ?_, moved_hs_bound ht h₀.1 h₁ hB.le (by positivity) hsum he hp hf herr⟩
-    · rw [curv_eq_project a hG hW hx, curv_eq_project a hG hV hx, ← map_sub,
-        sub_sub_sub_cancel_right, he, map_add]
-    · refine (project_bound ha hr hG hf).trans ?_
-      rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right hreg hρ
-    · refine (project_bound ha hr hG herr).trans ?_
-      rw [← mul_assoc, ← mul_assoc, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_right hsmall h₀.1) hρ) ht.1
-    · intro h
-      simp [h, errorTerm]
-  · intro μ ν x y hx hy γ hγ hS hpath β hβ hd hΔ
-    obtain ⟨hg, hdiff⟩ := sized_transport ha hr hρ hV hγ hS hpath hβ hd hΔ
-    have hf := hb ht (by rw [norm_act hg]; exact bound hy) (bound hx) hdiff
-    rw [project_defect_act a hG hg, ← map_sub]
-    refine (project_bound ha hr hG hf).trans ?_
-    simp only [← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hreg hρ) (by positivity)
+  have h : Bounds G a r ρ₀ ρ₁ S V H := ⟨hV, hH, hD, hP⟩
+  exact ⟨regularIncrement a hG V H, smallIncrement a hG V H,
+    fun _ _ _ ↦ ⟨regularIncrement_mem_lie hG, smallIncrement_mem_lie hG⟩,
+    fun _ _ _ hne hx ↦ ⟨h.curv_sub_eq hG ha hx, h.norm_regularIncrement_le hG ha har h₁ hx,
+      h.norm_smallIncrement_le hG ha har h₀ h₁ hne hx, smallIncrement_eq_zero hG,
+      h.hs_plaq_expMul_le ha har h₀ h₁ hne hx⟩,
+    fun _ _ _ _ hx hy _ hγ hS hpath _ ↦
+      h.norm_transport_regularIncrement_sub_le hG ha har h₁ hx hy hγ hS hpath⟩
 
 end CoreLean.WilsonLoop
