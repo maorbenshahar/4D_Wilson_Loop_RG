@@ -1394,6 +1394,7 @@ public import CoreLean.WilsonLoop.Core.GaugeTreeBound
 public import CoreLean.WilsonLoop.Core.GaugeWard
 public import CoreLean.WilsonLoop.Core.GaugeYAdmissible
 public import CoreLean.WilsonLoop.Core.GaugedMove
+public import CoreLean.WilsonLoop.Core.GaugedMoveAverage
 public import CoreLean.WilsonLoop.Core.GaugedMoveCovariance
 public import CoreLean.WilsonLoop.Core.GaugedMoveSequences
 public import CoreLean.WilsonLoop.Core.GaussianConditioning
@@ -2132,6 +2133,7 @@ public import CoreLean.WilsonLoop.Core.MoveExcess
 public import CoreLean.WilsonLoop.Core.MoveFamilies
 public import CoreLean.WilsonLoop.Core.MoveGaugeBlock
 public import CoreLean.WilsonLoop.Core.MoveGaugeBound
+public import CoreLean.WilsonLoop.Core.MoveGaugeComplex
 public import CoreLean.WilsonLoop.Core.MoveGaugeUnique
 public import CoreLean.WilsonLoop.Core.MoveOfBase
 public import CoreLean.WilsonLoop.Core.MoveRead
@@ -2638,6 +2640,7 @@ public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
 public import CoreLean.WilsonLoop.Core.RelativeFactor
 public import CoreLean.WilsonLoop.Core.RelativeForm
+public import CoreLean.WilsonLoop.Core.RelativeMoveAverage
 public import CoreLean.WilsonLoop.Core.RelicAnchors
 public import CoreLean.WilsonLoop.Core.RelicBox
 public import CoreLean.WilsonLoop.Core.RelicCount
@@ -3341,6 +3344,7 @@ public import CoreLean.WilsonLoop.Core.SupportedGaugeBridge
 public import CoreLean.WilsonLoop.Core.SupportedMinimalOrbit
 public import CoreLean.WilsonLoop.Core.SupportedMinimiserFamily
 public import CoreLean.WilsonLoop.Core.SupportedTheorems
+public import CoreLean.WilsonLoop.Core.SurfaceAverages
 public import CoreLean.WilsonLoop.Core.SurfaceForms
 public import CoreLean.WilsonLoop.Core.SurfaceMoveOfFrame
 public import CoreLean.WilsonLoop.Core.SymbolBridges
@@ -3391,8 +3395,12 @@ public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
 public import CoreLean.WilsonLoop.Core.ThirdLinkIdentity
 public import CoreLean.WilsonLoop.Core.ThirdLinkLayers
+public import CoreLean.WilsonLoop.Core.ThirdOuterAverages
+public import CoreLean.WilsonLoop.Core.ThirdOuterBoundary
+public import CoreLean.WilsonLoop.Core.ThirdOuterBox
 public import CoreLean.WilsonLoop.Core.ThirdOuterDomains
 public import CoreLean.WilsonLoop.Core.ThirdOuterMove
+public import CoreLean.WilsonLoop.Core.ThirdOuterOff
 public import CoreLean.WilsonLoop.Core.ThirdPairRead
 public import CoreLean.WilsonLoop.Core.ThirdPairRegular
 public import CoreLean.WilsonLoop.Core.ThirdSurfaceConfig
