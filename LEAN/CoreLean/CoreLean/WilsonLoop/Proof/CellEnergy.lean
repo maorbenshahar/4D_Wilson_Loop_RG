@@ -80,7 +80,8 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
   enter in the sum over the translations of the grid, where the Core has their error anyway.  That
   sum bounds the second moments of the kernel by those of the polarisation of the family
-  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`, `Core/CellTotalMoments.lean`).
+  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`,
+  `Core/CellTotalMoments.lean`).
   The family of the lemma has the facts of the single terms which this step uses
   (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
   on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
