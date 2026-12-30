@@ -1,10 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FamilyPolarisation
 public import CoreLean.WilsonLoop.Core.OldTermsLink
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.Core.RegularTermsLink
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
+public import CoreLean.WilsonLoop.Proof.PolarisationCoefficients
 public import CoreLean.MinSums12
 public import CoreLean.PolarisationProp
 
@@ -73,12 +73,7 @@ moment `Σ_x Π_{12}(x) x₁x₂` in the directions `1, 2 : Fin 4` (`Cover.polBe
 directions `0, 1`. -/
 theorem polBeta_eq_sum_zero_one
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hP : ∀ (r : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))}
-      (ht : (zoneT S Q univ j hj).ef t ∈ (zoneT S Q univ j hj).TL j)
-      (b b' : LBond (zoneT S Q univ j hj)),
-      P (r.lbImg (zoneT S Q univ j hj) (zone_isoData S Q hj r ht) b)
-          (r.lbImg (zoneT S Q univ j hj) (zone_isoData S Q hj r ht) b') =
-        lbSign r (zoneT S Q univ j hj) b * lbSign r (zoneT S Q univ j hj) b' * P b b') :
+    (hP : IsIsometryInvariant S Q hj P) :
     Cover.polBeta S Q hj P =
       ∑ x, polK S Q hj P 0 1 x * ((Polarisation.nc x 0 : ℂ) * (Polarisation.nc x 1 : ℂ)) := by
   -- the rotation `0 ↦ 1 ↦ 2 ↦ 3 ↦ 0` of the directions
@@ -104,10 +99,10 @@ regular terms this is `RegularTerms.contDiffAt_polPhi`. -/
 theorem OldFamily.contDiffAt_polPhi {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {j : ℕ}
     {hj : j ≤ S.k} {α₀ α₁ E₀ κ : ℝ} (T : OldFamily Q j α₀ α₁ E₀ κ) (c : ZoneChart S Q univ j hj)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} (hP₀ : P₀.Good) (hL : S.L = R₀.L)
-    (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
-    (hM : 2 * (27 + S.L) * S.L ^ Q.mc ≤ S.L ^ S.mM) (hβd : Q.βd ≤ Q.P.βb) (hj1 : 1 ≤ j)
+    {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L} (hP₀ : P₀.Good)
+    (hQ : Q.IsPolarisationSetting P₀) (hj1 : 1 ≤ j)
     (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) : ContDiffAt ℂ 2 (polPhi S c T.E) 0 := by
+  obtain ⟨hL, hSame, hϱ, hM, hβd⟩ := hQ
   obtain ⟨a₆, _, _, _, _, _, ha₆, -, -, -, -, -, hsums⟩ :=
     minimal_sums_complete G hG hGc hconn R₀ P₀ hP₀
   obtain ⟨⟨ϱ, -, hϱ0, -, -, -, hT⟩, -⟩ := hsums S Q hL hSame hϱ hM hβd hj1 hj c (lt_min hα₀ ha₆)
@@ -135,21 +130,11 @@ theorem polarisationKernel_eq_mul_polK [Nontrivial (GaugeGroup.LieSpace hG)]
     {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = polPhi S c E (zoneField S Q hj hn B))
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hP : ∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
-      polForm S c E B₁ B₂ = ∑ b, ∑ b', P b b' *
-        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
+    (hP : IsPolarisationCoeff S c E P)
     (μ ν : Fin 4) (x : Site n) :
     polarisationKernel F μ ν x = N * polK S Q hj P μ ν (x.cast hn.symm) := by
-  classical
-  refine polarisationCoeff_eq_of_forall fun X Y ↦ ?_
-  have h := polarisation_eq_iteratedFDeriv_of_eventuallyEq_comp (zoneField S Q hj hn) hΦ hF
-    (Pi.single (μ, 0) X) (Pi.single (ν, x) Y)
-  rw [← polForm, hP, zoneField_single, zoneField_single, sum_sum_mul_trace_single,
-    GaugeGroup.LieSpace.coe_toLieC, GaugeGroup.LieSpace.coe_toLieC,
-    GaugeGroup.LieSpace.trace_val_mul_val] at h
-  rw [h, polK, levelBondEquiv_apply, levelBondEquiv_apply, Site.cast_zero, Complex.real_smul]
-  push_cast
-  ring
+  simpa only [polarisationKernel, polK, levelBondEquiv_apply, Site.cast_zero] using
+    polarisationCoeff_eq_mul_of_zoneField hΦ hn hF hP (μ, 0) (ν, x)
 
 /-- **The coefficient of a complex function of the real fields is `N` times upstream's** (Core
 `eq:coefficient`): in the setting of `polarisationKernel_eq_mul_polK`, `β(F) = N β(P)` if the
@@ -160,15 +145,8 @@ theorem polarisationBeta_eq_mul_polBeta [Nontrivial (GaugeGroup.LieSpace hG)]
     {F : (Fin 4 × Site n → GaugeGroup.LieSpace hG) → ℂ}
     (hF : ∀ᶠ B in 𝓝 0, F B = polPhi S c E (zoneField S Q hj hn B))
     {P : LBond (zoneT S Q univ j hj) → LBond (zoneT S Q univ j hj) → ℂ}
-    (hP : ∀ B₁ B₂ : LBond (zoneT S Q univ j hj) → G.lieCSubmodule hG,
-      polForm S c E B₁ B₂ = ∑ b, ∑ b', P b b' *
-        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
-    (hinv : ∀ (r : SignedPerm) {t : Site (SequenceAverages.N0 (zoneT S Q univ j hj))}
-      (ht : (zoneT S Q univ j hj).ef t ∈ (zoneT S Q univ j hj).TL j)
-      (b b' : LBond (zoneT S Q univ j hj)),
-      P (r.lbImg (zoneT S Q univ j hj) (zone_isoData S Q hj r ht) b)
-          (r.lbImg (zoneT S Q univ j hj) (zone_isoData S Q hj r ht) b') =
-        lbSign r (zoneT S Q univ j hj) b * lbSign r (zoneT S Q univ j hj) b' * P b b') :
+    (hP : IsPolarisationCoeff S c E P)
+    (hinv : IsIsometryInvariant S Q hj P) :
     polarisationBeta (d := 2) F = N * Cover.polBeta S Q hj P := by
   have hK := polarisationKernel_eq_mul_polK hΦ hn hF hP 0 1
   rw [polBeta_eq_sum_zero_one S Q hj hinv]
@@ -202,9 +180,8 @@ The minimal configuration is a transform of `e^{ia₀ℋ(ιB)}` by a gauge trans
 `G`, whose pairs lie in every class of pairs, and the terms are gauge invariant there. -/
 theorem eventually_familyTotal_eq_polPhi (H : c.minimiser.IsMinimalOrbit c.hr c.hG)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
-    {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L} (hP₀ : P₀.Good) (hL : C.L = R₀.L)
-    {Q : PairSetting c.hG D.toSeqDom} (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
-    (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβd : Q.βd ≤ Q.P.βb)
+    {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L} (hP₀ : P₀.Good)
+    {Q : PairSetting c.hG D.toSeqDom} (hQ : Q.IsPolarisationSetting P₀)
     (ch : ZoneChart D.toSeqDom Q univ (j + 1) hj) {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (T : OldFamily Q (j + 1) α₀ α₁ E₀ κ) (hT : T.E = regularTermFamily D E (j + 1)) :
     ∀ᶠ B in 𝓝 0, c.familyTotal hj (E (j + 1) hj) B =
@@ -219,6 +196,7 @@ theorem eventually_familyTotal_eq_polPhi (H : c.minimiser.IsMinimalOrbit c.hr c.
     refine le_trans ?_ c.L_mul_R₂_add_one_mul_M₁_le
     rw [mul_assoc]
     exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (Nat.succ_pos _) c.minimiser.M₁_pos)
+  obtain ⟨hL, hSame, hϱ, hM, hβd⟩ := hQ
   obtain ⟨a₆, _, _, _, _, _, ha₆, -, -, -, -, -, hsums⟩ :=
     minimal_sums_complete G c.hG G.isClosed_mats hconn R₀ P₀ hP₀
   -- the family with radii below those of upstream's theorem
@@ -249,29 +227,26 @@ of the polarisation of the terms (`polForm`, for the trace form `Tr XY`).  They 
 (upstream's `prop_polarisation`). -/
 theorem familyCoeff_eq_mul_polBeta (H : c.minimiser.IsMinimalOrbit c.hr c.hG)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (hsimple : G.IsSimple)
-    {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L} (hP₀ : P₀.Good) (hL : C.L = R₀.L)
-    {Q : PairSetting c.hG D.toSeqDom} (hSame : Q.P.SameNumbers P₀) (hϱ : Q.P.ϱ ≤ Q.layer.ϱb)
-    (hM : 2 * (27 + C.L) * C.L ^ Q.mc ≤ C.L ^ C.eM) (hβd : Q.βd ≤ Q.P.βb)
+    {R₀ : SeqDom} {P₀ : DerivedConstants c.hG R₀.L} (hP₀ : P₀.Good)
+    {Q : PairSetting c.hG D.toSeqDom} (hQ : Q.IsPolarisationSetting P₀)
     (ch : ZoneChart D.toSeqDom Q univ (j + 1) hj) {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hE₀ : 0 < E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ)
     (T : OldFamily Q (j + 1) α₀ α₁ E₀ κ) (hT : T.E = regularTermFamily D E (j + 1))
     {P : LBond (zoneT D.toSeqDom Q univ (j + 1) hj) →
       LBond (zoneT D.toSeqDom Q univ (j + 1) hj) → ℂ}
-    (hP : ∀ B₁ B₂ : LBond (zoneT D.toSeqDom Q univ (j + 1) hj) → G.lieCSubmodule c.hG,
-      polForm D.toSeqDom ch T.E B₁ B₂ = ∑ b, ∑ b', P b b' *
-        Matrix.trace ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ))) :
+    (hP : IsPolarisationCoeff D.toSeqDom ch T.E P) :
     c.familyCoeff hj (E (j + 1) hj) = N * Cover.polBeta D.toSeqDom Q hj P := by
   have := GaugeGroup.IsSimple.nontrivial_lieSpace hsimple c.hG
   obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ :=
     prop_polarisation G c.hG G.isClosed_mats hconn R₀ P₀ hP₀ (hsimple.simpleLie c.hG)
-  obtain ⟨P', -, huniq, -, -, hinv, -⟩ := hpol D.toSeqDom Q hL hSame hϱ hM hβd
-    (Nat.le_add_left 1 j) hj ch hα₀ hα₁ hE₀ hκ T
+  obtain ⟨P', -, huniq, -, -, hinv, -⟩ := hpol D.toSeqDom Q hQ.L_eq hQ.sameNumbers
+    hQ.ϱ_le_layer hQ.blockSize_le hQ.βd_le_βb (Nat.le_add_left 1 j) hj ch hα₀ hα₁ hE₀ hκ T
   obtain rfl := huniq P hP
   rw [c.familyCoeff_eq_polarisationBeta_familyTotal]
   exact polarisationBeta_eq_mul_polBeta
-    (T.contDiffAt_polPhi ch G.isClosed_mats hconn hP₀ hL hSame hϱ hM hβd (Nat.le_add_left 1 j)
+    (T.contDiffAt_polPhi ch G.isClosed_mats hconn hP₀ hQ (Nat.le_add_left 1 j)
       hα₀ hα₁) (D.cellNum_eq_nn hj).symm
-    (c.eventually_familyTotal_eq_polPhi E hj H hconn hP₀ hL hSame hϱ hM hβd ch hα₀ hα₁ T hT) hP hinv
+    (c.eventually_familyTotal_eq_polPhi E hj H hconn hP₀ hQ ch hα₀ hα₁ T hT) hP hinv
 
 end DensityConstants
 
