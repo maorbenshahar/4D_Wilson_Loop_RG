@@ -3,8 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
-public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
+public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -338,8 +338,10 @@ has `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants`.  Not proved.
 terms with a region, `DensityExpansion.HasLargeFieldMassBound.tsum_le` with the normalisation of the
 term of the trivial index (take for `V` the ratio of the two sides at one component; module
 docstring of `Proof/HistoryMajorants.lean`).  The statement becomes the two steps of [WL] once `V`
-is fixed to `V^ω`, which needs the relative factor of Core `def:relative-factor` (Core §13, cited
-here by name only).
+is fixed to `V^ω`.  For the sequences of densities of the Core this is
+`StepFrame.Run.HasTermMajorants.hasHistoryMajorants`: the majorants `eq:term-majorant`
+(`StepFrame.Run.HasTermMajorants`) and the inequalities of the factors
+(`StepFrame.Run.HasPaidFactors`) give `DensityExpansion.HasHistoryMajorants` with `V = V^ω`.
 
 *What it stands for.*  The numbers `V(X; t)` are those of [WL] `eq:history-payment`,
 `V^ω_{K'}(X; t) = 𝔗^rel_{K'}(X) e^{credit(X) + (C_V + B_h) P(X)}`, with the relative factor of Core
@@ -356,8 +358,15 @@ here by name only).
   and `eq:summed-operation` at the operations.  It is proved for the sequences of densities of the
   Core from these two inequalities (`StepFrame.Run.HasPaidFactors.tsum_prod_le_one`).  There a term
   after an operation has no component of the first class.  The density of the run used here keeps a
-  term for every choice of a first class, so that the payment with `V = V^ω` does not follow for it:
-  the removed components leave the product, and their number is not bounded.
+  term for every choice of a first class, so that the payment with `V = V^ω` is not
+  expected to follow for it: the removed components leave the product, and their number is not
+  bounded.
+* The history volume in `V^ω` is that of [WL], which continues through the components of the second
+  class (`StepFrame.Run.historyVolume`).  The weights `e^{B_h P(X)}` of the statement are formed
+  with the volume read from the label of the term (`Label.historyVolume`), which is at most the
+  history volume (`StepFrame.Run.historyVolume_label_le_historyVolume`).  As far as the weights are
+  concerned, the statement asks no more than [WL]: `B_h ≥ 0`, and the label volume is the smaller
+  one, strictly so only for a term with a component of the second class.
 * The bound of the majorants by `e^{-(ι + μ D(X) 1_big(X))} V^ω(X; t)` uses that the credits of
   `V^ω` are at least `ι_{K'} + μ_{K'} D_{K'}(X) 1_big(X)`.
 
@@ -392,9 +401,10 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
-  -- The payment of the histories with the numbers `V^ω` (`eq:history-payment`), for the sequences
-  -- of densities of the Core; to be used once the run here is such a sequence.
-  have _ := @StepFrame.Run.HasPaidFactors.tsum_prod_le_one
+  -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
+  -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
+  -- is such a sequence.
+  have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
   sorry
 
 open Filter Topology in
