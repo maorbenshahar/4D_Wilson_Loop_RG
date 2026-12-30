@@ -3,17 +3,19 @@ module
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.Minimiser
-public import CoreLean.WilsonLoop.Core.StepLift
+public import CoreLean.WilsonLoop.Core.ScalesShift
+public import CoreLean.WilsonLoop.Core.SequenceTruncate
 
 /-!
-# Two runs at equal data: the lattices, the sequences of domains and the data
+# Two runs at equal data: the average, the sequences of domains and the data
 
 The Supplement (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`, `def:equal-data`) compares
 run A, the Core on the lattices `T^{(0)}, …, T^{(k)}` with a sequence of domains `Ω_0, …, Ω_k`, and
 run B, the Core on `T^{(-1)}, T^{(0)}, …, T^{(k)}` with the sequence `𝕋, 𝕋, Ω_1, …, Ω_k`, at the
 same data `V`.  Here the scales of run B are counted from `0`, so the scale `j + 1` of run B is the
-scale `j` of run A.  This file defines the relation of the two runs for the lattices, the sequences
-and the data, and proves the three facts stated after the definition:
+scale `j` of run A.  The relation of the lattices is `Scales.IsShift` (`Core/ScalesShift.lean`).
+This file defines the relation of the two runs for the sequences and the data, and proves the three
+facts stated after the definition:
 
 * the plaquettes of the data of the two runs are the same, so `V` is regular for run B iff it is
   regular for run A (`DomainSeq.IsShift.isRegularData_shift_iff`);
@@ -25,9 +27,6 @@ and the data, and proves the three facts stated after the definition:
 
 ## Main definitions
 
-* `CoreLean.WilsonLoop.Scales.IsShift S S'`: `S'` has one more step than `S`, on the same torus;
-  `Scales.succ S` is the one such `S'` (`Scales.IsShift.eq_succ`), and the scales of a shifted cube
-  system are shifted (`CubeSystem.IsShift.scales`).
 * `CoreLean.WilsonLoop.Scales.IsShift.average`: the average `M` from the fine lattice of run B to
   that of run A.
 * `CoreLean.WilsonLoop.DomainSeq.IsShift h D D'`: the domains of `D'` at the scales `j + 1` are the
@@ -43,6 +42,8 @@ and the data, and proves the three facts stated after the definition:
 * `DomainSeq.IsShift.sc_eq`: `j_B(x) = j_A(φ x) + 1`, for the block `φ x` of a site `x`.
 * `MinimiserConstants.EqualData.minimalOrbit`, `.minimalOrbit_shift`: `thm:minimiser` applies to
   both runs.
+* `MinimiserConstants.exists_equalData`: the hypotheses (H1), (H2) can be met, for every number of
+  steps.
 
 ## Implementation notes
 
@@ -122,122 +123,6 @@ theorem blockPreimage_univ [NeZero m] : blockPreimage s n (univ : Finset (Site m
   simp
 
 end Blocking
-
-/-! ### The lattices of the two runs -/
-
-namespace Scales
-
-/-- **The scales of run B for those of run A** (Supplement, `def:equal-data`): one more step, the
-same blocking factor and the same torus.  The lattice `T^{(j)}` of `S` is the lattice `T^{(j+1)}` of
-`S'` (`IsShift.cellNum_succ`, `IsShift.spacing_succ`). -/
-structure IsShift (S S' : Scales) : Prop where
-  /-- The same blocking factor. -/
-  L_eq : S'.L = S.L
-  /-- One more step. -/
-  k_eq : S'.k = S.k + 1
-  /-- The same torus. -/
-  mT_eq : S'.mT = S.mT
-
-/-- **The scales with one more step** on the same torus: the fine lattice is refined by `L`. -/
-def succ (S : Scales) : Scales := { S with k := S.k + 1 }
-
-theorem isShift_succ (S : Scales) : S.IsShift S.succ := ⟨rfl, rfl, rfl⟩
-
-namespace IsShift
-
-variable {S S' : Scales} {j : ℕ}
-
-/-- The scales of run B are determined by those of run A. -/
-theorem eq_succ (h : S.IsShift S') : S' = S.succ := by
-  obtain ⟨L, _, _, k, mT, _⟩ := S'
-  obtain ⟨rfl, rfl, rfl⟩ := h
-  rfl
-
-variable (h : S.IsShift S')
-include h
-
-/-- The scale `j + 1` is a scale of run B iff `j` is one of run A. -/
-theorem succ_le_k_iff : j + 1 ≤ S'.k ↔ j ≤ S.k := by
-  rw [h.k_eq, Nat.succ_le_succ_iff]
-
-/-- The fine lattice of run B has `L` times as many sites per side. -/
-theorem size_eq : S'.size = S.L * S.size := by
-  rw [size, size, h.L_eq, h.mT_eq, h.k_eq, ← add_assoc, pow_succ]
-  ring
-
-/-- **The lattice `T^{(j+1)}` of run B is the lattice `T^{(j)}` of run A.** -/
-theorem cellNum_succ (j : ℕ) : S'.cellNum (j + 1) = S.cellNum j := by
-  rw [cellNum, cellNum, h.L_eq, h.mT_eq, h.k_eq, ← add_assoc, Nat.add_sub_add_right]
-
-/-- The spacing of the scale `j + 1` of run B is that of the scale `j` of run A. -/
-theorem spacing_succ (j : ℕ) : S'.spacing (j + 1) = S.spacing j := by
-  rw [spacing, spacing, h.L_eq, h.k_eq]
-  congr 1
-  push_cast
-  ring
-
-/-- `a_{-1} = a_0 / L`. -/
-theorem spacing_zero : S'.spacing 0 = S.spacing 0 / S.L := by
-  rw [← h.spacing_succ 0, S'.spacing_succ 0, h.L_eq,
-    mul_div_cancel_left₀ _ (by exact_mod_cast S.L_pos.ne')]
-
-/-- The grid of run B of the side `L^{e+1}` is the lift of the grid of run A of the side `L^e`. -/
-theorem isLift_grid {e e' : ℕ} (he : e ≤ S.mT + S.k) (he' : e' ≤ S'.mT + S'.k) (hee : e' = e + 1) :
-    CubeGrid.IsLift S.L (S.grid e he) (S'.grid e' he') := by
-  subst hee
-  obtain rfl := h.eq_succ
-  exact ⟨pow_succ' _ _, congrArg (2 * S.L ^ ·) (Nat.add_sub_add_right _ 1 _)⟩
-
-/-- The cells of run B of the scale `j + 1` are the lifts of those of run A of the scale `j`. -/
-theorem isLift_cells (hj : j ≤ S.k) (hj' : j + 1 ≤ S'.k) :
-    CubeGrid.IsLift S.L (S.cells j hj) (S'.cells (j + 1) hj') :=
-  h.isLift_grid _ _ rfl
-
-/-- **The block of the point of `T^{(j+1)}` of run B of a point of `T^{(j)}` of run A** is the
-point. -/
-theorem blockSite_centre_cast (hj : j ≤ S.k) (hj' : j + 1 ≤ S'.k) (y : Site (S.cellNum j)) :
-    blockSite S.L S.size ((S'.cells (j + 1) hj').centre
-        (y.cast (h.cellNum_succ j).symm : Site (S'.cellNum (j + 1)))) = (S.cells j hj).centre y :=
-  (h.isLift_cells hj hj').blockSite_centre_cubeEquiv y
-
-/-- The block of the other end of a transported bond is the other end of the bond. -/
-theorem blockSite_centre_cast_add_unit (hj : j ≤ S.k) (hj' : j + 1 ≤ S'.k)
-    (y : Site (S.cellNum j)) (μ : Fin 4) :
-    blockSite S.L S.size ((S'.cells (j + 1) hj').centre
-        ((y.cast (h.cellNum_succ j).symm : Site (S'.cellNum (j + 1))) + unit _ μ)) =
-      (S.cells j hj).centre (y + unit _ μ) := by
-  exact (congrArg (blockSite S.L S.size <| (S'.cells (j + 1) hj').centre ·)
-    (Site.cast_add_unit (h.cellNum_succ j).symm y μ).symm).trans (h.blockSite_centre_cast hj hj' _)
-
-/-- The block of the corner `y + e_μ + e_ν` of a transported plaquette is the corner. -/
-theorem blockSite_centre_cast_add_unit_add_unit (hj : j ≤ S.k) (hj' : j + 1 ≤ S'.k)
-    (y : Site (S.cellNum j)) (μ ν : Fin 4) :
-    blockSite S.L S.size ((S'.cells (j + 1) hj').centre
-        ((y.cast (h.cellNum_succ j).symm : Site (S'.cellNum (j + 1))) + unit _ μ + unit _ ν)) =
-      (S.cells j hj).centre (y + unit _ μ + unit _ ν) := by
-  have e : (y.cast (h.cellNum_succ j).symm : Site (S'.cellNum (j + 1))) + unit _ μ + unit _ ν =
-      (y + unit _ μ + unit _ ν).cast (h.cellNum_succ j).symm := by
-    rw [Site.cast_add_unit, Site.cast_add_unit]
-  exact (congrArg (blockSite S.L S.size <| (S'.cells (j + 1) hj').centre ·) e).trans
-    (h.blockSite_centre_cast hj hj' _)
-
-/-- The blocks of the corners of a transported plaquette are the corners of the plaquette. -/
-theorem image_plaqCornerSites_cast (hj : j ≤ S.k) (hj' : j + 1 ≤ S'.k) (y : Site (S.cellNum j))
-    (μ ν : Fin 4) :
-    (DomainSeq.plaqCornerSites (j + 1) hj' (y.cast (h.cellNum_succ j).symm, μ, ν)).image
-        (blockSite S.L S.size) = DomainSeq.plaqCornerSites j hj (y, μ, ν) := by
-  simp only [DomainSeq.plaqCornerSites, image_insert, image_singleton,
-    h.blockSite_centre_cast hj hj', h.blockSite_centre_cast_add_unit hj hj',
-    h.blockSite_centre_cast_add_unit_add_unit hj hj']
-
-end IsShift
-
-end Scales
-
-/-- The scales of two shifted cube systems ([WL] `lem:shared-parameters`) are shifted. -/
-theorem CubeSystem.IsShift.scales {C C' : CubeSystem} (h : C.IsShift C') :
-    C.toScales.IsShift C'.toScales :=
-  ⟨h.L_eq, h.k_eq, h.mT_eq⟩
 
 /-! ### The average from the fine lattice of run B to that of run A -/
 
@@ -632,6 +517,43 @@ theorem exists_isMinimal_pair (E : K.EqualData hr D V ε₁) (hK : K.IsMinimalOr
   exact ⟨UB, hU, hmin, (hD.mem_fieldsWithData_shift_iff hr X V).1 hmin.1.2⟩
 
 end EqualData
+
+/-- **The hypotheses (H1), (H2) can be met**: for all numbers `K` of `thm:minimiser` with an odd
+`L ≥ 3` and every number of steps `k` there are a sequence of domains with the separation `27` and
+an `ε₁ > 0` for which the trivial data satisfy them; the domains are the whole torus. -/
+theorem exists_equalData (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hodd : Odd L)
+    (h3 : 3 ≤ L) (k : ℕ) :
+    ∃ (S : Scales) (e : ℕ) (he : e ≤ S.mT) (D : DomainSeq S e he 27) (ε₁ : ℝ),
+      S.k = k ∧ 0 < ε₁ ∧ (∀ j ≤ k, D.Ω j = univ) ∧ K.EqualData hr D (1 : Data G S) ε₁ := by
+  obtain ⟨e, he⟩ : ∃ e, L * (K.R₂ + 1) * K.M₁ ≤ L ^ e :=
+    ⟨_, (Nat.lt_pow_self (n := L * (K.R₂ + 1) * K.M₁) (by omega : 1 < L)).le⟩
+  have hR : (0 : ℝ) < K.R₂ := by exact_mod_cast K.R₂_pos
+  have hM : (0 : ℝ) < K.M₁ := by exact_mod_cast K.M₁_pos
+  have hLe : (0 : ℝ) < (L : ℝ) ^ e := pow_pos (by exact_mod_cast K.L_pos) _
+  have ha := K.a₁v_pos
+  obtain ⟨ε₁, hε, h₁, h₂, h₃⟩ : ∃ ε₁ : ℝ, 0 < ε₁ ∧ ε₁ ≤ 1 ∧ ε₁ ≤ K.a₁v / 3 ∧
+      ε₁ ≤ K.a₁v * K.R₂ * K.M₁ / (40 * (L : ℝ) ^ e) :=
+    ⟨min 1 (min (K.a₁v / 3) (K.a₁v * K.R₂ * K.M₁ / (40 * (L : ℝ) ^ e))), by positivity,
+      min_le_left _ _, (min_le_right _ _).trans (min_le_left _ _),
+      (min_le_right _ _).trans (min_le_right _ _)⟩
+  refine ⟨⟨L, hodd, h3, k, e + 3, by omega⟩, e, Nat.le_add_right e 3,
+    DomainSeq.torus _ e _ 27 k le_rfl, ε₁, rfl, hε, fun j hj ↦ DomainSeq.torus_Ω_of_le hj, ?_⟩
+  exact
+    { L_eq := rfl
+      le_M := he
+      le_R := le_rfl
+      ten_mul_lt := by
+        have h0 : 0 < L ^ e := pow_pos K.L_pos _
+        have : 27 ≤ L ^ 3 := Nat.pow_le_pow_left h3 3
+        change 10 * L ^ e < L ^ (e + 3)
+        rw [pow_add]
+        nlinarith
+      isRegularData := (isRegularData_one hr _ _).mono hε.le
+      le_one := h₁
+      three_mul_le := by linarith
+      forty_mul_le := by
+        rw [le_div_iff₀ (by positivity)] at h₃
+        linarith }
 
 end MinimiserConstants
 
