@@ -22,6 +22,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+public import CoreLean.WilsonLoop.Proof.SecondRegularValues
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 
@@ -576,6 +577,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- own flat witness.
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- For the small-field term in [WL] `prop:large-field-weight`, sum the last two
+  -- clauses of Core `eq:theorem-two` and transfer the bound by the integrand identity.
+  have _ := @CoreTerm.HasSecondRegularValues.hasRemainingRegularBound
+  have _ := @CoreTerm.IsDensityTerm.regularPart_eq_of_ne_zero
+  have _ := @CoreTerm.hasRemainingRegularBound_of_regularPart_eq
   -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
   -- restricted products and average the mixed bounds without increasing (W3).
   have _ := @chainComp_sub_eq_sum
