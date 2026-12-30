@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -311,6 +312,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Supplement `lem:two-run-calculus`(i),(ii) for `prop:two-run-families`.
+  -- Insert the outer multiplier defect and sum over positions in the parametrix series.
+  have _ := @norm_kernel_commutator_le.{0, 0, 0, 0, 0}
+  have _ := @HasFibreMajorant.sigma_mul_index.{0, 0}
+  have _ := @hasSum_neumann_defect.{0, 0, 0}
+  have _ := @norm_neumann_defect_le.{0, 0, 0}
+  have _ := @norm_parametrix_defect_le.{0, 0, 0, 0, 0}
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta

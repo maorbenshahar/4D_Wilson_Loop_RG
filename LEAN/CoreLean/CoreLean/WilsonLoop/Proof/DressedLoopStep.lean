@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -710,6 +711,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- Supplement `lem:two-run-calculus`(i),(ii) for `prop:two-run-families`.
+  -- Insert the outer multiplier defect and sum over positions in the parametrix series.
+  have _ := @norm_kernel_commutator_le.{0, 0, 0, 0, 0}
+  have _ := @HasFibreMajorant.sigma_mul_index.{0, 0}
+  have _ := @hasSum_neumann_defect.{0, 0, 0}
+  have _ := @norm_neumann_defect_le.{0, 0, 0}
+  have _ := @norm_parametrix_defect_le.{0, 0, 0, 0, 0}
   -- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
   -- Split off the commutators and use the real plaquette sources on the enlarged cube.
   have _ := @hessBil_eq_realPart_add
