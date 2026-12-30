@@ -44,6 +44,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
@@ -759,6 +760,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
   -- S-lem:chart-source for S-prop:core-minimisers
   have _ := @RetainedVariational.chart_source
+  -- The groups at the collar of a new region ([WL] `prop:collar-size`): the marked activity with
+  -- the mean of the inner integral, for `prop:collar-count` and the expansion at an old region.
+  -- Still to do: the data and the mean at the pairs of the collar space.
+  have _ := @MarkedWord.norm_markedActivityWithMean_le.{0, 0, 0}
+  have _ := @MarkedWord.TensorEstimates.groupEstimates.{0, 0}
+  have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
