@@ -16,6 +16,7 @@ the objects.
 ## Main statements
 
 * `Real.tprod_one_add_le_exp_tsum`: `∏' i, (1 + f i) ≤ exp (∑' i, f i)`.
+* `Real.sum_finsetProd_le_exp` bounds the finite subfamilies on a set of permitted indices.
 * `Real.tsum_finsetProd_le_exp_tsum`: `∑' s, ∏ i ∈ s, f i ≤ exp (∑' i, f i)`; and
   `Real.tsum_nonempty_finsetProd_le`: over the nonempty subsets the sum is at most
   `exp (∑' i, f i) - 1`.
@@ -52,6 +53,24 @@ theorem tprod_one_add_le_exp_tsum (hf0 : ∀ i, 0 ≤ f i) (hf : Summable f) :
     ∏' i, (1 + f i) ≤ exp (∑' i, f i) :=
   hasProd_le_of_prod_le (Real.multipliable_one_add_of_summable hf).hasProd fun s ↦
     (prod_one_add_le_exp_sum s hf0).trans (exp_le_exp.2 (hf.sum_le_tsum s fun i _ ↦ hf0 i))
+
+/-- For a finite family of subsets of the permitted indices, bound the sum of products
+by the exponential of a uniform bound on the permitted finite subsums. -/
+theorem sum_finsetProd_le_exp {p : ι → Prop} {f : ι → ℝ} {A : ℝ}
+    (hf : ∀ i, 0 ≤ f i) (h : ∀ t : Finset ι, (∀ i ∈ t, p i) → ∑ i ∈ t, f i ≤ A)
+    (s : Finset (Finset ι)) (hs : ∀ t ∈ s, ∀ i ∈ t, p i) :
+    ∑ t ∈ s, ∏ i ∈ t, f i ≤ exp A := by
+  classical
+  let u := s.biUnion id
+  have hu : ∀ i ∈ u, p i := by
+    intro i hi
+    obtain ⟨t, ht, hit⟩ := mem_biUnion.mp hi
+    exact hs t ht i hit
+  refine le_trans ?_ ((prod_one_add_le_exp_sum u hf).trans (exp_le_exp.mpr (h u hu)))
+  rw [prod_one_add]
+  exact sum_le_sum_of_subset_of_nonneg
+    (fun _ ht ↦ mem_powerset.mpr (subset_biUnion_of_mem id ht))
+    fun _ _ _ ↦ prod_nonneg fun i _ ↦ hf i
 
 /-- **`∑_s ∏_{i ∈ s} f i ≤ exp (∑_i f i)`**, the sum over the finite subsets, for a summable
 `f ≥ 0`. -/

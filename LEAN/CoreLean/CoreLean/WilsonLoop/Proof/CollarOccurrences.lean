@@ -8,6 +8,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeries
 /-!
 # Collar occurrences and their weighted sums
 
+## Main definitions
+
+`Cubes.weightedCharge` includes the factor from the root reduction.
+`Cubes.WeightedClusterBound` bounds the finite subsums of the weighted cluster series.
+
 ## Main statements
 
 * `CubeGrid.IsVacuumBounded.hasSum_collarOccurrences` expands the change between two
@@ -18,7 +23,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeries
 ## Implementation notes
 
 The cluster bound of Core `lem:fluctuation-kp`(iv) enters as bounds on finite subsums.
-Both counts use the same estimate for a product over a finite subset.
+Both counts use `Real.sum_finsetProd_le_exp` from
+`ForMathlib/Analysis/SpecialFunctions/Log/Summable.lean`.
 
 ## References
 
@@ -28,7 +34,6 @@ Both counts use the same estimate for a product over a finite subset.
 @[expose] public section
 
 open Finset Real
-open scoped ENNReal
 
 noncomputable section
 
@@ -37,7 +42,8 @@ namespace CoreLean.WilsonLoop
 open _root_.CoreLean.PolymerGrid
 
 /-- [WL] `eq:collar-occurrences` for two absolutely summable restrictions. Only
-incompatible clusters with a nonzero change can be selected. -/
+incompatible clusters with a nonzero change can be selected. As in `hasSum_prod_linkFactor`,
+we apply `Complex.hasSum_prod_exp_sub_one`, here on this smaller index set. -/
 theorem ClusterIncidence.hasSum_prod_collarOccurrences {ι β : Type*}
     {inc : ι → β → Prop} {M : β} {φ φ₀ : ι → ℂ}
     (h : Summable fun i ↦ ‖{j | inc j M}.indicator φ i‖)
@@ -103,65 +109,20 @@ theorem norm_collarFactor_le {z w : ℂ} {a b : ℝ} (hz : ‖z‖ ≤ a) (hw : 
 
 end CoreLean.WilsonLoop
 
-/-- The finite subfamilies version of `Real.tsum_finsetProd_le_exp_tsum`, allowing a
-restriction on the indices as in [WL] `prop:rooted-sums`(iv). -/
-theorem Real.sum_finsetProd_le_exp {ι : Type*} {p : ι → Prop} {f : ι → ℝ} {A : ℝ}
-    (hf : ∀ i, 0 ≤ f i) (h : ∀ t : Finset ι, (∀ i ∈ t, p i) → ∑ i ∈ t, f i ≤ A)
-    (s : Finset (Finset ι)) (hs : ∀ t ∈ s, ∀ i ∈ t, p i) :
-    ∑ t ∈ s, ∏ i ∈ t, f i ≤ exp A := by
-  classical
-  let u := s.biUnion id
-  have hu : ∀ i ∈ u, p i := by
-    intro i hi
-    obtain ⟨t, ht, hit⟩ := mem_biUnion.mp hi
-    exact hs t ht i hit
-  refine le_trans ?_ ((prod_one_add_le_exp_sum u hf).trans (exp_le_exp.mpr (h u hu)))
-  rw [prod_one_add]
-  exact sum_le_sum_of_subset_of_nonneg
-    (fun _ ht ↦ mem_powerset.mpr (subset_biUnion_of_mem id ht))
-    fun _ _ _ ↦ prod_nonneg fun i _ ↦ hf i
-
-/-- Extended nonnegative version of the product estimate in [WL] `prop:rooted-sums`(iv). -/
-theorem ENNReal.tsum_finsetProd_le_ofReal_exp {ι : Type*} {a : ι → ℝ≥0∞} {A : ℝ}
-    (hA : 0 ≤ A) (ha : ∑' i, a i ≤ ENNReal.ofReal A) :
-    ∑' t : Finset ι, ∏ i ∈ t, a i ≤ ENNReal.ofReal (exp A) := by
-  have ht := ne_top_of_le_ne_top ENNReal.ofReal_ne_top ha
-  have hi := _root_.ne_top_of_tsum_ne_top ht
-  have h := (ENNReal.le_ofReal_iff_toReal_le ht hA).mp ha
-  rw [ENNReal.tsum_toReal_eq hi] at h
-  have hs := ENNReal.summable_toReal ht
-  have h₀ : ∀ i, 0 ≤ (a i).toReal := fun _ ↦ ENNReal.toReal_nonneg
-  have hb := ENNReal.ofReal_le_ofReal
-    ((Real.tsum_finsetProd_le_exp_tsum h₀ hs).trans (exp_le_exp.mpr h))
-  rw [ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ prod_nonneg fun i _ ↦ h₀ i)
-    (summable_finsetProd_of_summable_nonneg h₀ hs)] at hb
-  simpa only [ENNReal.ofReal_prod_of_nonneg (fun i _ ↦ h₀ i),
-    ENNReal.ofReal_toReal (hi _)] using hb
-
 namespace CoreLean.WilsonLoop.Cubes
 
 open _root_.CoreLean.PolymerGrid
 
 variable {m : ℕ}
 
-/-- Total cube count `N(Γ)` with multiplicities ([WL] `eq:vertex-constants`). -/
-def clusterVolume (Γ : Multiset (Finset (Cube m))) : ℝ := (Γ.map card).sum
-
-/-- The argument of the link charge `ξ` in [WL] `eq:vertex-constants`. -/
-def linkArgument (B : Multiset (Finset (Cube m)) → ℝ) (Γ : Multiset (Finset (Cube m))) : ℝ :=
-  2 * exp (9 * log 2 * clusterVolume Γ) * B Γ
-
 /-- The charge `x exp x` with the extra weight of [WL] `eq:root-reduction`. -/
 def weightedCharge (x : ℝ) (Γ : Multiset (Finset (Cube m))) : ℝ :=
   x * exp x * exp (clusterVolume Γ / 800)
 
-/-- At the step grid this is exactly the charge used in `lem:group-weight`, before
-the extra exponential in `prop:rooted-sums`(iv). -/
-theorem clusterCharge_eq {C : CubeSystem} {k : ℕ} {hk : k + 1 ≤ C.k}
-    (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ) (Γ) :
-    StepGroup.clusterCharge (hk' := hk) B Γ =
-      ENNReal.ofReal (linkArgument B Γ * exp (linkArgument B Γ)) := by
-  rfl
+/-- The charge used in [WL] `prop:rooted-sums`(iv) is nonnegative for `x ≥ 0`. -/
+theorem weightedCharge_nonneg {x : ℝ} (hx : 0 ≤ x) (Γ : Multiset (Finset (Cube m))) :
+    0 ≤ weightedCharge x Γ :=
+  mul_nonneg (mul_nonneg hx (exp_pos _).le) (exp_pos _).le
 
 variable {M : Finset (Cube m)} {B B₀ : Multiset (Finset (Cube m)) → ℝ} {A A₀ c : ℝ}
 
@@ -189,14 +150,13 @@ theorem WeightedClusterBound.sum_weightedCharge_le (h : WeightedClusterBound M B
     (s : Finset (Finset (Multiset (Finset (Cube m)))))
     (hs : ∀ t ∈ s, ∀ Γ ∈ t, ClusterNotSim Γ M) :
     ∑ t ∈ s, ∏ Γ ∈ t, weightedCharge (x Γ) Γ ≤ exp (2 * exp 1 * A) := by
-  refine Real.sum_finsetProd_le_exp (fun Γ ↦
-    mul_nonneg (mul_nonneg (hx Γ) (exp_pos _).le) (exp_pos _).le) ?_ s hs
+  refine Real.sum_finsetProd_le_exp (fun Γ ↦ weightedCharge_nonneg (hx Γ) Γ) ?_ s hs
   intro t ht
   refine le_trans ?_ (mul_le_mul_of_nonneg_left (h.sum_le t ht)
     (show 0 ≤ 2 * exp 1 by positivity))
   rw [mul_sum]
   refine sum_le_sum fun Γ hΓ ↦ ?_
-  have hN : 0 ≤ clusterVolume Γ := Nat.cast_nonneg _
+  have hN := clusterVolume_nonneg Γ
   have hΓ' := ht Γ hΓ
   calc
     weightedCharge (x Γ) Γ ≤ linkArgument B Γ * exp 1 * exp (clusterVolume Γ) :=
@@ -212,7 +172,7 @@ theorem WeightedClusterBound.sum_link_le (h : WeightedClusterBound M B (c * #M))
     (hs : ∀ t ∈ s, ∀ Γ ∈ t, ClusterNotSim Γ M) :
     ∑ t ∈ s, ∏ Γ ∈ t, weightedCharge (linkArgument B Γ) Γ ≤ exp (2 * exp 1 * c * #M) := by
   rw [mul_assoc (2 * exp 1)]
-  exact h.sum_weightedCharge_le (fun Γ ↦ mul_nonneg (by positivity) (h.nonneg Γ))
+  exact h.sum_weightedCharge_le (fun Γ ↦ linkArgument_nonneg (h.nonneg Γ))
     (fun _ _ ↦ le_rfl) (fun Γ hΓ ↦ exp_le_exp.mpr (hx Γ hΓ)) s hs
 
 /-- Sets of collar occurrences in [WL] `prop:collar-count`, with both KP contributions. -/
@@ -228,7 +188,7 @@ theorem WeightedClusterBound.sum_collar_le (h : WeightedClusterBound M B (c * #M
     (fun Γ ↦ mul_nonneg zero_le_two (hb.nonneg Γ)) ?_ he s hs
   intro Γ _
   have hl : 0 ≤ log 2 := log_nonneg (by norm_num)
-  have hN : 0 ≤ clusterVolume Γ := Nat.cast_nonneg _
+  have hN := clusterVolume_nonneg Γ
   refine mul_le_mul_of_nonneg_right ?_ (hb.nonneg Γ)
   exact le_mul_of_one_le_right zero_le_two (one_le_exp_iff.mpr (by positivity))
 

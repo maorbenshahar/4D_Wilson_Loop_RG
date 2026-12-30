@@ -688,7 +688,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `eq:collar-total` in `prop:collar-count`.
   have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
   have _ := @norm_collarFactor_le
-  have _ := @Cubes.clusterCharge_eq
   have _ := @Cubes.collar_cost_le_one
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   sorry
