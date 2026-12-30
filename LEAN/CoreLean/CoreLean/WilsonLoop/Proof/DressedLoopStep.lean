@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
@@ -599,6 +600,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
   -- the new group in a gauge bounded by its local curvature (`lem:background-gauge`).
   have _ := @exists_gauge_background_norm_le
+  -- [WL] `lem:background-averages`, first half: the background of the term without large-field
+  -- regions is the background of every earlier order for its averages, which satisfy the
+  -- hypotheses of Core `lem:old-tests` there for small `γ`.  With the descent of the tests it
+  -- places the averages among the fields at which the clauses of the old forms are read
+  -- (`prop:new-deviation`, `prop:carried-real`(i), `prop:one-carried`).
+  have _ := @ChainRunSetting.TermField.plaqDev_backgroundField_le
+  have _ := @ChainRunSetting.TermField.plaqDev_averages_le_flatAverageConst
+  have _ := @ChainRunSetting.TermField.isRegularData_averages
+  have _ := @ChainRunSetting.TermField.isMinimal_restrict_backgroundField
+  have _ := @ChainRunSetting.TermField.backgroundField_averages_eq
+  have _ := @PreCouplingConstants.eventually_flatData_le
   -- The groups made at the step `n + 1` are at the places of that step (`IsMadeAtStep` at the new
   -- order is `IsMadeAt`); a group of an ordinary step has its geometric size (`u_⋆ = 1`).
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
