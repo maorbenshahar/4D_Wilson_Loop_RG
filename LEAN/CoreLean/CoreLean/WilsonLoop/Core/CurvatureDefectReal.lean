@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.MultiscaleBridge
 
 ## Main definitions
 
+* `hessBilCommPart` is the commutator summand of the polarised Hessian.
 * `hessRealZ` is the two-form multiplying the curl of the test field in Core
   `eq:hessian-form`, after polarisation.
 * `realSource1` and `realSource0` are the sources on the fine lattice.
@@ -60,6 +61,11 @@ def hessBilRealPart (a : ℂ) (U : Config N n) (F A : Form1 N n) : ℂ :=
     a ^ 4 * ntr ((2 : ℂ)⁻¹ • (D1 a U F μ ν x * D1 a U A μ ν x +
       D1 a U A μ ν x * D1 a U F μ ν x) * (reW (plaq U μ ν x) - 1)) else 0
 
+/-- The six commutators of Core `eq:hessian-form`, polarised before taking the trace. -/
+def hessBilCommPart (a : ℂ) (U : Config N n) (F A : Form1 N n) : ℂ :=
+  ∑ x, ∑ μ, ∑ ν, if μ < ν then Complex.I * a ^ 2 *
+    ntr (commPBil (pexp F U μ ν x) (pexp A U μ ν x) * imW (plaq U μ ν x)) else 0
+
 /-- The coefficient of the curl of the test field in Supplement `lem:curvature-term`.
 The same formula works in both orientations since the real plaquette is invariant. -/
 def hessRealZ (a : ℂ) (U : Config N n) (A : Form1 N n) : Form2 N n := fun μ ν x ↦
@@ -76,15 +82,20 @@ theorem hessRealZ_swap (μ ν : Fin 4) :
   simp only [neg_mul, mul_neg, ← neg_add, smul_neg]
 
 omit [NeZero n] in
+/-- The curl is the difference of the two forward gradient entries (Core `def:differences`). -/
+theorem D1_eq_gradU_sub (μ ν : Fin 4) (x : Site n) :
+    D1 a U A μ ν x = gradU a U A (μ, ν) x - gradU a U A (ν, μ) x := by
+  rfl
+
+omit [NeZero n] in
+/-- The real plaquette coefficient has zero diagonal because the curl does. -/
 @[simp] theorem hessRealZ_diag (μ : Fin 4) (x : Site n) : hessRealZ a U A μ μ x = 0 := by
-  simp [hessRealZ, D1]
+  simp [hessRealZ, D1_eq_gradU_sub]
 
 /-- Core `eq:hessian-form` for general matrix fields, keeping the imaginary term unprojected. -/
 theorem hessBil_eq_realPart_add :
-    hessBil a F A U = hessBilRealPart a U F A +
-      ∑ x, ∑ μ, ∑ ν, if μ < ν then Complex.I * a ^ 2 *
-        ntr (commPBil (pexp F U μ ν x) (pexp A U μ ν x) * imW (plaq U μ ν x)) else 0 := by
-  simp only [hessBil, hessTermBil, hessBilRealPart, ← sum_add_distrib]
+    hessBil a F A U = hessBilRealPart a U F A + hessBilCommPart a U F A := by
+  simp only [hessBil, hessTermBil, hessBilRealPart, hessBilCommPart, ← sum_add_distrib]
   refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
   split_ifs <;> simp
 
@@ -103,6 +114,7 @@ theorem hessBilRealPart_eq_pair2 :
   · simp only [pair0, hessRealZ, cyc]
   · simp
 
+/-- At the identity configuration the real plaquette term vanishes for every pair of fields. -/
 @[simp] theorem hessBilRealPart_one : hessBilRealPart a 1 F A = 0 := by
   have e : reW (1 : GLN) = 1 := by
     rw [reW, _root_.inv_one, Units.val_one]
@@ -132,9 +144,8 @@ theorem pair2_eq_sum_gradU {Z : Form2 N n} (hZ : ∀ μ ν, Z ν μ = fun x ↦ 
   simp only [← sum_add_distrib]
   refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
   split_ifs
-  · unfold D1
-    rw [pair0_sub_left]
-    simp only [f, gradU, hZ μ ν, pair0_neg_right, sub_eq_add_neg]
+  · rw [funext (D1_eq_gradU_sub a U F μ ν), pair0_sub_left]
+    simp only [f, hZ μ ν, pair0_neg_right, sub_eq_add_neg]
   · rw [add_zero]
 
 /-- The quadratic cancellation of Supplement `lem:curvature-term` before taking the trace. -/
@@ -187,6 +198,7 @@ theorem realSource1_swap (μ ν : Fin 4) :
   simp only [realSource1, Pi.sub_apply, Q2stepT_swap hj V (hessRealZ_swap _ _ _ μ ν),
     hessRealZ_swap a V B μ ν, neg_sub_neg, neg_sub]
 
+/-- The transposed average and the fine coefficient both vanish on the diagonal. -/
 @[simp] theorem realSource1_diag (μ : Fin 4) (x : Site (nn h m k j)) :
     realSource1 hj a V V' B μ μ x = 0 := by
   simp [realSource1, Q2stepT, Ad]
@@ -197,25 +209,18 @@ theorem hessBil_realPart_defect_eq (T : Form1 N (nn h m k j)) :
     hessBilRealPart (a * (2 * h + 1 : ℕ)) V' (Qstep h m k j V T) (Qstep h m k j V B) -
       hessBilRealPart a V T B =
     pair2 a (realSource1 hj a V V' B) (D1 a V T) + pair1 a (realSource0 hj a V V' B) T := by
-  have sub {r : ℕ} [NeZero r] (b : ℂ) (X Y Z : Form2 N r) :
-      pair2 b (X - Y) Z = pair2 b X Z - pair2 b Y Z := by
-    rw [sub_eq_add_neg, ← neg_one_smul ℂ Y, pair2_add_left, pair2_smul_left, neg_one_mul,
-      sub_eq_add_neg]
-  rw [hessBilRealPart_eq_pair2, hessBilRealPart_eq_pair2, realSource1, sub, pair2_Q2stepT,
-    realSource0, ← pairForm1_apply, pairForm1_curlRemainderT hj V V' a
+  rw [hessBilRealPart_eq_pair2, hessBilRealPart_eq_pair2, realSource1, pair2_sub_left,
+    pair2_Q2stepT, realSource0, ← pairForm1_apply, pairForm1_curlRemainderT hj V V' a
       (fun μ ν _ ↦ hessRealZ_swap _ _ _ μ ν)]
-  have sub' {r : ℕ} [NeZero r] (b : ℂ) (X Y Z : Form2 N r) :
-      pair2 b Z (X - Y) = pair2 b Z X - pair2 b Z Y := by
-    rw [pair2_comm, sub, pair2_comm _ X, pair2_comm _ Y]
   change _ = _ + pair2 _ _ (D1 _ V' (Qstep h m k j V T) - Q2step h m k j V (D1 a V T))
-  rw [sub']
+  rw [pair2_sub_right]
   abel
 
 /-! ## Restriction to the enlarged cube -/
 
 /-- Every coarse plaquette box with property `P` lies in `Ω` (Supplement `lem:curvature-term`).
 We use containment of a bond for the test and containment of a plaquette for its curl. -/
-def plaqBoxesIn (h m k j : ℕ) (Ω : Set (Site (nn h m k j)))
+def PlaqBoxesIn (h m k j : ℕ) (Ω : Set (Site (nn h m k j)))
     (P : Set (Site (nn h m k j)) → Prop) : Prop :=
   ∀ κ ν y, κ ≠ ν → P (boxR (up h m k j y) (loD h) (hiD h κ ν)) →
     boxR (up h m k j y) (loD h) (hiD h κ ν) ⊆ Ω
@@ -225,18 +230,22 @@ variable (Ω : Set (Site (nn h m k j)))
 open scoped Classical in
 /-- The curl source on the plaquettes visible to tests supported as in
 Supplement `lem:curvature-term`, extended by zero. -/
-def realSource1On : Form2 N (nn h m k j) := fun μ ν s ↦
-  if plaqBoxesIn h m k j Ω (fun R ↦ PlaqIn R μ ν s) then realSource1 hj a V V' B μ ν s else 0
+def realSource1On (hj : j < k) (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j))
+    (Ω : Set (Site (nn h m k j))) : Form2 N (nn h m k j) := fun μ ν s ↦
+  if PlaqBoxesIn h m k j Ω (fun R ↦ PlaqIn R μ ν s) then realSource1 hj a V V' B μ ν s else 0
 
 open scoped Classical in
 /-- The zeroth-order source restricted to the test bonds of Supplement `lem:curvature-term`. -/
-def realSource0On : Form1 N (nn h m k j) := fun μ s ↦
-  if plaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R) then
+def realSource0On (hj : j < k) (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j))
+    (Ω : Set (Site (nn h m k j))) : Form1 N (nn h m k j) := fun μ s ↦
+  if PlaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R) then
     realSource0 hj a V V' B μ s else 0
 
 /-- The plaquette restriction in Supplement `lem:curvature-term` preserves antisymmetry. -/
 theorem realSource1On_swap (μ ν : Fin 4) :
-    realSource1On a hj V V' B Ω ν μ = fun x ↦ -realSource1On a hj V V' B Ω μ ν x := by
+    realSource1On hj a V V' B Ω ν μ = fun x ↦ -realSource1On hj a V V' B Ω μ ν x := by
   funext x
   have e : (fun R ↦ PlaqIn R ν μ x) = (fun R ↦ PlaqIn R μ ν x) :=
     funext fun _ ↦ propext plaqIn_comm
@@ -248,22 +257,19 @@ theorem realSource1On_swap (μ ν : Fin 4) :
 sources work for every test supported on bonds whose boxes lie in the enlarged cube `Ω`.
 The input `B` may be arbitrary. -/
 theorem hessBil_realPart_defect_on_eq (T : Form1 N (nn h m k j))
-    (hT : ∀ μ s, T μ s ≠ 0 → plaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R)) :
+    (hT : ∀ μ s, T μ s ≠ 0 → PlaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R)) :
     hessBilRealPart (a * (2 * h + 1 : ℕ)) V' (Qstep h m k j V T) (Qstep h m k j V B) -
       hessBilRealPart a V T B =
-    (∑ μ, ∑ ν, pair0 a (gradU a V T (μ, ν)) (realSource1On a hj V V' B Ω μ ν)) +
-      pair1 a T (realSource0On a hj V V' B Ω) := by
+    (∑ μ, ∑ ν, pair0 a (gradU a V T (μ, ν)) (realSource1On hj a V V' B Ω μ ν)) +
+      pair1 a T (realSource0On hj a V V' B Ω) := by
   have hD (μ ν s) (hd : D1 a V T μ ν s ≠ 0) :
-      plaqBoxesIn h m k j Ω (fun R ↦ PlaqIn R μ ν s) := by
+      PlaqBoxesIn h m k j Ω (fun R ↦ PlaqIn R μ ν s) := by
     intro κ τ y hκ hp
     by_contra hout
     have hz (ρ z) (hz : z ∈ boxR (up h m k j y) (loD h) (hiD h κ τ))
         (hz' : z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h κ τ)) : T ρ z = 0 :=
       Classical.byContradiction fun ht ↦ hout (hT ρ z ht κ τ y hκ ⟨hz, hz'⟩)
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := hp
-    apply hd
-    simp only [D1, Dfw, hz _ _ h₁ h₂, hz _ _ h₁ h₃, hz _ _ h₂ h₄,
-      hz _ _ h₃ (by rwa [add_right_comm]), BlockAverageTransports.Ad_zero, sub_self, smul_zero]
+    exact hd (D1_eq_zero_of_plaqIn a V hp hz)
   rw [hessBil_realPart_defect_eq a hj,
     ← pair2_eq_sum_gradU a V T (realSource1On_swap a hj V V' B Ω),
     ← pairForm1_apply, pairForm1_symm, pairForm1_apply]
@@ -290,7 +296,6 @@ theorem norm_Q2step_apply_le {V : Config N (nn h m k j)} (hV : V.IsGaugeField)
     {y : Site (nn h m k (j + 1))} {M : ℝ} (hM : 0 ≤ M)
     (hZ : ∀ z, PlaqIn (boxR (up h m k j y) (loD h) (hiD h μ ν)) μ ν z → ‖Z μ ν z‖ ≤ M) :
     ‖Q2step h m k j V Z μ ν y‖ ≤ M := by
-  have hL : (0 : ℝ) < (2 * h + 1 : ℕ) := by positivity
   rw [Q2step_apply, norm_smul, norm_inv, norm_pow, Complex.norm_natCast,
     inv_mul_le_iff₀ (by positivity)]
   exact norm_meanTransport_le (G := RetainedUnit.unitaryGauge) hV hμν (offP_inM h) hM hZ
@@ -310,7 +315,7 @@ theorem dinf_le_of_mem_plaqBox {y z s : Site n} {μ ν : Fin 4}
 omit [NeZero n] in
 private theorem norm_curl_le {U : Config N n} {A : Form1 N n} {x : Site n} {P : ℝ}
     (hA : ∀ q, ‖gradU a U A q x‖ ≤ P) (μ ν : Fin 4) : ‖D1 a U A μ ν x‖ ≤ 2 * P := by
-  rw [D1, two_mul]
+  rw [D1_eq_gradU_sub, two_mul]
   exact (norm_sub_le _ _).trans (add_le_add (hA (μ, ν)) (hA (ν, μ)))
 
 /-- The coarse real coefficient of Supplement `lem:curvature-term` on one box.
@@ -415,10 +420,10 @@ theorem exists_norm_realSourceOn_le (N h : ℕ) :
     PlaqBoundHS V Ω ω → RealPlaquetteBounds hj V V' Ω s ω' →
     (∀ ρ z, Blocks.dinf z s ≤ 2 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
     (∀ q z, Blocks.dinf z s ≤ 2 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
-    ∀ μ ν, ‖realSource1On a hj V V' B Ω μ ν s‖ ≤
+    ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ ≤
         (Real.sqrt N * ω') ^ 2 / 2 * (C * ω * ‖a‖⁻¹ * M + 2 * P) +
         (Real.sqrt N * ω) ^ 2 / 2 * (2 * P) ∧
-      ‖realSource0On a hj V V' B Ω ν s‖ ≤ D * ω * ‖a‖⁻¹ *
+      ‖realSource0On hj a V V' B Ω ν s‖ ≤ D * ω * ‖a‖⁻¹ *
         ((Real.sqrt N * ω') ^ 2 / 2 * (C * ω * ‖a‖⁻¹ * M + 2 * P)) := by
   obtain ⟨c, C, hc, hC, H⟩ := exists_norm_hessRealZ_Qstep_le N h
   obtain ⟨d, D, hd, hD, R⟩ := exists_norm_QstepT_Ds2_sub_Ds2_Q2stepT_le N h
@@ -528,7 +533,7 @@ theorem exists_realSourceOn_shell_bound_of_bounds (N h : ℕ) (K : ℝ) (hh : 1 
     RealPlaquetteBounds hj V V' Ω s (K * (6 * α * (a / J) ^ 2)) →
     (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
     (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
-    ∀ μ ν, ‖realSource1On a hj V V' B Ω μ ν s‖ + ℓ * ‖realSource0On a hj V V' B Ω ν s‖ ≤
+    ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ + ℓ * ‖realSource0On hj a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨c, C, D, hc, hC, hD, H⟩ := exists_norm_realSourceOn_le N h
   let L : ℝ := (2 * h + 1 : ℕ)
@@ -583,7 +588,7 @@ theorem exists_realSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
       V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
     (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
     (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
-    ∀ μ ν, ‖realSource1On a hj V V' B Ω μ ν s‖ + ℓ * ‖realSource0On a hj V V' B Ω ν s‖ ≤
+    ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ + ℓ * ‖realSource0On hj a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨d, hd, hreg⟩ := exists_realPlaquetteBounds_of_Mcfg N h
   obtain ⟨c, C, hc, hC, H⟩ :=
