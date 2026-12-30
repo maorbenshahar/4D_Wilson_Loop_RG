@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -835,6 +836,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   -- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers.
   have _ := @exists_holderLandauAprioriAt
+  -- Supplement `lem:two-run-linearising`, abstract (instance after
+  -- `lem:two-run-parameter-operators`, #46).
+  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
+  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
+  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
+  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -343,6 +344,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- Supplement `lem:two-run-linearising`, abstract (instance after
+  -- `lem:two-run-parameter-operators`, #46).
+  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
+  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
+  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
+  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
