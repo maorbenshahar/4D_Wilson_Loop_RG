@@ -435,7 +435,7 @@ def genealogy (𝓡 : Φ.Run op hL s₀ K n hn) : TermGenealogy C where
   encard_op_le := by
     rintro j ⟨h, i⟩
     refine (Set.encard_psigma_le h fun i' hi' ↦ ?_).trans ((𝓡.isOperationOf j h).encard_le i)
-    simpa using Set.mem_setOf.1 hi'
+    simpa using Set.mem_ofPred.1 hi'
   opChoices_pos := by norm_num
 
 variable (𝓡 : Φ.Run op hL s₀ K n hn) {D : ThresholdData} {B : ℝ}
