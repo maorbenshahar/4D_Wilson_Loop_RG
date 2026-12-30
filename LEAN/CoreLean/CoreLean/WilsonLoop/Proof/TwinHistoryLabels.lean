@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ReplayedTerms
 public import CoreLean.WilsonLoop.Core.StepTrivialOn
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 
 /-!
 # The terms of run B with the trivial extra step are matched — Supplement `S-lem:matched-terms`
@@ -223,6 +224,8 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
   have _ := @Label.StepTermIndex.exists_trivialOn
   have _ := @Cubes.not_isBox_union_of_distGE
   have _ := @IsRunData.oldOrder_mono
+  -- Glue the trivial step on the sites where the marks prescribe a later birth.
+  have _ := @birthMap_collar
   sorry
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for the labels of one run** (corrected;
