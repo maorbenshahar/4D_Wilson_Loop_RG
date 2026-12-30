@@ -563,6 +563,7 @@ species made at the step `j` may have grown by `2^{n-j+1}` (`crossGrowth`, `eq:c
 a factor `1 + C_𝐑 𝔢_k ≤ 2` at each step).  The collar of the marks
 has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
 `2𝗊_n` layers (`stepRange_le_cubeRange`). -/
+@[simps -isSimp]
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
     (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds where
   constBound :=

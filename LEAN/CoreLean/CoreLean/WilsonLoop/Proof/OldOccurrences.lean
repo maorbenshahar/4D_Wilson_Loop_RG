@@ -45,9 +45,13 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
   every term.
 * `DressedLoopForm.summable_norm_clusterNumber_of_kp`: the condition of Kotecký and Preiss for the
   reference gas gives `Σ_Γ |φ_k(Γ)| < ∞`, discharging that clause where it holds.
-* `InsertionGroup.instFinite`: on finitely many loops, a grid carries finitely many groups.
 
 ## Implementation notes
+
+The instances `CyclicArc.instFinite` and `InsertionGroup.instFinite` (on finitely many loops, a
+grid carries finitely many geometries of groups) wait here for their home,
+`Core/InsertionGroups.lean`; nothing here uses them, the groups of a term, which carry tags and
+sizes, not being finite in number.
 
 [WL] writes `eq:old-occurrences` over the sequences `(Γ_1, …, Γ_m)` with the factor `(-1)^m / m!`
 and passes to the multiplicities when it counts (`sec:count`: "the old occurrences with their
@@ -59,8 +63,8 @@ is the hypothesis of `hasSum_interaction`; in the class it is the clause
 `IsDressed.summable_clusterNumber`.  Where the reference gas satisfies the condition of Kotecký and
 Preiss (on the terms without large-field regions, `IsDressed.kp_referenceGas` in
 `Proof/OccurrenceVertices.lean`), that clause follows
-(`summable_norm_clusterNumber_of_kp`), because the groups of a term are finite in number, so that
-the rooted bound at the set of all of them bounds every cluster.
+(`summable_norm_clusterNumber_of_kp`) if `Σ_W |c_W| e^{a(W) + d(W)} < ∞` over the groups made at
+the step, so that the rooted bound at the set of all of them bounds every cluster.
 
 ## References
 
@@ -79,7 +83,7 @@ namespace CoreLean.WilsonLoop
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C G k}
   {κ : Type*} [DecidableEq κ] {d : κ → ℕ} {γ : κ → List (Bond C.size)}
 
-/-! ### The groups of a term are finite in number -/
+/-! ### The geometries of the groups are finite in number -/
 
 -- The home of these instances is next to `CyclicArc` and `InsertionGroup`
 -- (`Core/InsertionGroups.lean`); they are here to spare the many dependents of that file a
@@ -219,19 +223,24 @@ theorem summable_norm_occurrenceVertices {𝔅 : Finset (TermGroup C γ t.label.
 /-! ### The convergence of the old occurrences -/
 
 /-- **The condition of Kotecký and Preiss makes the numbers of the clusters summable** ([WL]
-`lem:root-bound`, `eq:kp-condition`): on finitely many loops, if the reference gas of the step `k`
-satisfies the condition of Kotecký and Preiss with the weights `|c_W| e^{d(W)}`, `d ≥ 0`, and `a`,
-then `Σ_Γ |φ_k(Γ)| < ∞` over all the multisets of groups of the term.  The groups are finite in
-number, so that the rooted bound (`HardCoreGas.summable_norm_clusterWeight_mul_exp`) at the set of
-all of them bounds every cluster.  This discharges the clause `IsDressed.summable_clusterNumber` of
-the class wherever the condition holds, as on the terms without large-field regions
+`lem:root-bound`, `eq:kp-condition`): if the reference gas of the step `k` satisfies the condition
+of Kotecký and Preiss with the weights `|c_W| e^{d(W)}`, `d ≥ 0`, and `a`, and
+`Σ_W |c_W| e^{a(W) + d(W)} < ∞` over the groups made at the step `k`, then `Σ_Γ |φ_k(Γ)| < ∞` over
+all the multisets of groups of the term: the rooted bound
+(`HardCoreGas.summable_norm_clusterWeight_mul_exp`) at the set of all the groups bounds every
+cluster.  [WL] has the summability from the production clause `eq:production-clause` (the groups
+made at the step `k` at each of the finitely many cubes of `π_k`); the groups of a term not being
+finite in number, it is not automatic.  This discharges the clause
+`IsDressed.summable_clusterNumber` of the class wherever the condition holds, as on the terms
+without large-field regions
 (`IsDressed.kp_referenceGas`, in `Proof/OccurrenceVertices.lean`). -/
-theorem summable_norm_clusterNumber_of_kp [Finite κ] {d a : F.madeGroups → ℝ} (hd : ∀ W, 0 ≤ d W)
-    (hKP : F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (d W)) a) :
+theorem summable_norm_clusterNumber_of_kp {d a : F.madeGroups → ℝ} (hd : ∀ W, 0 ≤ d W)
+    (hKP : F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (d W)) a)
+    (hs : Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ * Real.exp (a W + d W)) :
     Summable fun Γ : Multiset (TermGroup C γ t.label.ord_le) ↦ ‖F.clusterNumber Γ‖ := by
-  -- the clusters of the reference gas, which contain a polymer of the finite set of all of them
+  -- the clusters of the reference gas, which contain one of its polymers
   have hgas := F.referenceGas.summable_norm_clusterWeight_mul_exp (hbar := fun W ↦ ‖F.subtracted W‖)
-    (fun _ ↦ le_rfl) hKP (N := Set.univ) Summable.of_finite
+    (fun _ ↦ le_rfl) hKP (N := Set.univ) ((Equiv.Set.univ _).summable_iff.2 hs)
   have hw : Summable fun Γ : Multiset F.madeGroups ↦ ‖F.referenceGas.clusterWeight Γ‖ := by
     refine hgas.of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun Γ ↦ ?_
     rcases Multiset.empty_or_exists_mem Γ with rfl | ⟨W, hW⟩
