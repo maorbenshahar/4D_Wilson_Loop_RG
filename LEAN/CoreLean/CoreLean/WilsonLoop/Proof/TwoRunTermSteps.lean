@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.HolderInterpolation
+import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -343,6 +345,15 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- Supplement `lem:two-run-one-cube` (e), then the split of the divergence sources
+  -- in `eq:split-scale`, `eq:split-means` and `eq:split-bounds`.
+  have _ := @norm_sub_le_rpow_mul_of_holder_of_bounded.{0, 0}
+  have _ := @norm_discreteDeriv_le_interp.{0}
+  have _ := @Real.split_scale_exponents
+  have _ := @norm_sub_boxMean_boxMean_le.{0}
+  have _ := @norm_fwdDiff_boxMean_boxMean_le.{0}
+  have _ := @norm_fwdDiff_fwdDiff_boxMean_boxMean_le.{0}
+  have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
