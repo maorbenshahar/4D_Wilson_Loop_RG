@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -547,6 +548,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
+  -- Split off the commutators and use the real plaquette sources on the enlarged cube.
+  have _ := @hessBil_eq_realPart_add
+  have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
+  have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
