@@ -2628,6 +2628,7 @@ public import CoreLean.WilsonLoop.Core.SameNumbers
 public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.ScaleTransformInterpolation
+public import CoreLean.WilsonLoop.Core.ScaledActivities
 public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
@@ -4454,6 +4455,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussian
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianPhase
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianProd
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTilted
+public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexGaussianTiltedSmul
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ComplexInvFormBound
 public import CoreLean.WilsonLoop.ForMathlib.Probability.ExpNormSq
 public import CoreLean.WilsonLoop.ForMathlib.Probability.GaussianForm
