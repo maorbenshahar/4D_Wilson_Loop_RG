@@ -387,7 +387,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.reach_le_reachHat.{0}
   have _ := @StepGroup.polymerCubeSize_le.{0}
   have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
+  have _ := @StepGroup.vertexSize_vertexOf_le.{0}
   have _ := @StepGroup.connected_vertexSet.{0}
+  -- Still to supply `ClusterBounds` at `B = φ̄` from Core `lem:fluctuation-kp`(iv), the vacuum
+  -- activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`, and `hH` from [WL] `prop:marked-size` and
+  -- Core `lem:fluctuation-kp`(ii) with `R` as in `eq:polymer-activity` without the clusters.
   have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between

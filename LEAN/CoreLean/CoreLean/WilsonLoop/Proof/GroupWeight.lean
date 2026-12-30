@@ -53,16 +53,48 @@ omit [DecidableEq κ] in
   simp [forgetLinks, support, domain, clusters, sup_union, sup_image, Function.comp_def,
     union_assoc]
 
+section
+omit [DecidableEq κ]
+
+@[simp] theorem touched_forgetLinks : M.forgetLinks.touched = M.touched := rfl
+@[simp] theorem polymer_forgetLinks : M.forgetLinks.polymer = M.polymer := rfl
+@[simp] theorem clusters_forgetLinks : M.forgetLinks.clusters = M.clusters := by
+  simp [clusters, forgetLinks]
+@[simp] theorem cubeCount_forgetLinks : M.forgetLinks.cubeCount = M.cubeCount := by
+  simp [cubeCount]
+
+end
+
+@[simp] theorem reach_forgetLinks : M.forgetLinks.reach = M.reach := by
+  simp [reach, body]
+@[simp] theorem occupied_forgetLinks : M.forgetLinks.occupied = M.occupied := rfl
 @[simp] theorem window_forgetLinks [Finite κ] (Λ : ℝ) :
     M.forgetLinks.window Λ = M.window Λ := by
-  have hr : M.forgetLinks.reach = M.reach := by
-    simp only [reach, body, support_forgetLinks]
-    rfl
-  unfold window
-  rw [hr]
-  rfl
+  simp [window, loopArc]
+
+@[simp] theorem vertexCubes_forgetLinks [Finite κ] (Λ : ℝ) :
+    M.forgetLinks.vertexCubes Λ = M.vertexCubes Λ := by
+  simp [vertexCubes, TermConstituent.cubeSet, TermConstituent.bodyCubes]
+@[simp] theorem vertexTraversals_forgetLinks [Finite κ] (Λ : ℝ) :
+    M.forgetLinks.vertexTraversals Λ = M.vertexTraversals Λ := by
+  simp [vertexTraversals, TermConstituent.windowTraversals, TermConstituent.window]
+@[simp] theorem polymerCubeSize_forgetLinks [Finite κ] (Λ : ℝ) :
+    M.forgetLinks.polymerCubeSize Λ = M.polymerCubeSize Λ := by
+  simp [polymerCubeSize]
 
 end MarkedConstituent
+
+open scoped Classical in
+/-- Count a shared cube or traversal only once in an occurrence ([WL] `lem:group-weight`). -/
+theorem TermGroup.card_clusterCubeSet_add_le_clusterCubeSize [Finite κ]
+    (Γ : Multiset (TermGroup C γ hk)) (g : CubeGrid C.size) (s : ℕ) (Λ : ℝ) :
+    #(TermGroup.clusterCubeSet Γ g Λ) +
+      #(placeTraversals γ s (Γ.toFinset.biUnion fun W ↦ W.window Λ)) / (C.M : ℝ) ≤
+      TermGroup.clusterCubeSize Γ g s Λ := by
+  simp only [TermGroup.clusterCubeSize, TermGroup.cubeSize, sum_add_distrib, ← sum_div,
+    TermGroup.clusterCubeSet, TermGroup.windowTraversals, placeTraversals, biUnion_image]
+  exact add_le_add (by exact_mod_cast card_biUnion_le)
+    (div_le_div_of_nonneg_right (by exact_mod_cast card_biUnion_le) (by positivity))
 
 namespace TermConstituent
 
@@ -85,18 +117,22 @@ def vertexSize : TermConstituent γ hk hk' → ℝ
   | .inl (.inr o) => TermGroup.clusterCubeSize o.1 (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ
   | .inr M => M.polymerCubeSize Λ
 
+open scoped Classical in
+/-- Member, occurrence and polymer bounds from [WL] `lem:cube-set-sizes`, with
+the class size of each tagged member. -/
+def vertexSizeBound : TermConstituent γ hk hk' → ℝ
+  | .inl (.inl W) => 3000 * Λ + 3 * 10 ^ 4 * Λ * (unitConstant Λ * W.2.size) / C.L
+  | .inl (.inr o) => ∑ W ∈ o.1.toFinset,
+      (3000 * Λ + 3 * 10 ^ 4 * Λ * (unitConstant Λ * W.2.size) / C.L)
+  | .inr M => 33 + 121 * Λ * M.cubeCount +
+      ∑ W ∈ M.touched, (3001 * Λ + 30100 * Λ * (unitConstant Λ * W.2.size) / C.L)
+
 /-- The geometric cost of a vertex is at most its size ([WL] `lem:group-weight`). -/
 theorem le_vertexSize (v : TermConstituent γ hk hk') :
     #(vertexCubes Λ v) + #(vertexTraversals Λ v) / (C.M : ℝ) ≤ vertexSize Λ v := by
-  classical
   rcases v with ((W | o) | M)
   · exact le_rfl
-  · simp only [vertexCubes, vertexTraversals, vertexSize, windowTraversals, window,
-      placeTraversals, cubeSet, TermGroup.clusterCubeSet, TermGroup.clusterCubeSize,
-      TermGroup.cubeSize, TermGroup.windowTraversals, biUnion_image, sum_add_distrib,
-      ← sum_div]
-    exact add_le_add (by exact_mod_cast card_biUnion_le)
-      (div_le_div_of_nonneg_right (by exact_mod_cast card_biUnion_le) (by positivity))
+  · exact TermGroup.card_clusterCubeSet_add_le_clusterCubeSize o.1 _ _ Λ
   · exact le_rfl
 
 end TermConstituent
@@ -124,6 +160,13 @@ open scoped Classical in
 def vertexSet : Finset (TermConstituent γ t.label.ord_le hk') :=
   A.constituents.image A.vertexOf
 
+/-- A touched member is assigned to its unique touching polymer ([WL] `lem:group-weight`). -/
+theorem vertexOf_of_mem_touched {M W} (hM : .inr M ∈ A.constituents) (hW : W ∈ M.touched) :
+    A.vertexOf (.inl (.inl W)) = .inr M.forgetLinks := by
+  have h : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched := ⟨M, hM, hW⟩
+  rw [vertexOf, dite_eq_left h, A.isTerm.touchingValid.eq_of_mem_touched _ _ h.choose_spec.1 hM W
+    h.choose_spec.2 hW]
+
 /-- The vertex covers all the cubes and traversals of its constituent
 ([WL] `lem:group-weight`). -/
 theorem vertexOf_covers [Finite κ] (Λ : ℝ) (u : TermConstituent γ t.label.ord_le hk') :
@@ -131,23 +174,63 @@ theorem vertexOf_covers [Finite κ] (Λ : ℝ) (u : TermConstituent γ t.label.o
       windowTraversals Λ u ⊆ vertexTraversals Λ (A.vertexOf u) := by
   classical
   rcases u with ((W | o) | M)
-  · rw [vertexOf]
-    split
-    · rename_i h
-      exact ⟨fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, h.choose_spec.2, hx⟩),
-        fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, h.choose_spec.2, hx⟩)⟩
+  · by_cases h : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched
+    · obtain ⟨M, hM, hW⟩ := h
+      rw [A.vertexOf_of_mem_touched hM hW]
+      simp only [vertexCubes, vertexTraversals, MarkedConstituent.vertexCubes_forgetLinks,
+        MarkedConstituent.vertexTraversals_forgetLinks]
+      exact ⟨fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, hW, hx⟩),
+        fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, hW, hx⟩)⟩
+    rw [vertexOf, dite_eq_right h]
     exact ⟨Subset.rfl, Subset.rfl⟩
   · exact ⟨Subset.rfl, Subset.rfl⟩
-  · simp only [vertexOf, vertexCubes, vertexTraversals, MarkedConstituent.vertexCubes,
-      MarkedConstituent.vertexTraversals, TermConstituent.cubeSet, bodyCubes, windowTraversals,
-      window, MarkedConstituent.support_forgetLinks, MarkedConstituent.window_forgetLinks]
+  · simp only [vertexOf, vertexCubes, vertexTraversals, MarkedConstituent.vertexCubes_forgetLinks,
+      MarkedConstituent.vertexTraversals_forgetLinks]
     exact ⟨subset_union_left, subset_union_left⟩
+
+theorem cubeSet_subset_vertexCubes_vertexOf [Finite κ] (Λ : ℝ)
+    (u : TermConstituent γ t.label.ord_le hk') :
+    TermConstituent.cubeSet Λ u ⊆ vertexCubes Λ (A.vertexOf u) :=
+  (A.vertexOf_covers Λ u).1
+
+theorem windowTraversals_subset_vertexTraversals_vertexOf [Finite κ] (Λ : ℝ)
+    (u : TermConstituent γ t.label.ord_le hk') :
+    windowTraversals Λ u ⊆ vertexTraversals Λ (A.vertexOf u) :=
+  (A.vertexOf_covers Λ u).2
 
 variable [Fintype κ] {Λ : ℝ} {π : ∀ c, UnitaryRep G (d c)}
   {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
   {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {r : ℕ}
   (hF : F.IsDressed π c b a hG) (hP : ∀ Z ∈ P, Cubes.IsConn Z)
   (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ r)
+
+include hF hP in
+/-- The three size estimates of [WL] `lem:cube-set-sizes` at the vertex used by
+`thm:size-bound`. A touched member is charged to its polymer. -/
+theorem vertexSize_vertexOf_le
+    (hloop : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
+    (hΛ : 2 ≤ Λ) (hL : 81 * Λ ≤ C.L) {u} (hu : u ∈ A.constituents) :
+    vertexSize Λ (A.vertexOf u) ≤ vertexSizeBound Λ (A.vertexOf u) := by
+  classical
+  have hW (W) (hw : W ∈ F.groups) :
+      W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ ≤
+        3000 * Λ + 3 * 10 ^ 4 * Λ * (unitConstant Λ * W.2.size) / C.L := by
+    refine (W.cubeSize_le hk' hloop (hF.isConnected_domain W hw) hL).trans ?_
+    gcongr
+    exact hF.geomSize_le W hw
+  have hM (M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
+      (TermGroup C γ t.label.ord_le)) (hmem : .inr M ∈ A.constituents) :
+      vertexSize Λ (.inr M.forgetLinks) ≤ vertexSizeBound Λ (.inr M.forgetLinks) := by
+    simpa [vertexSize, vertexSizeBound] using A.polymerCubeSize_le hF hP hloop hΛ hL hmem
+  rcases u with ((W | o) | M)
+  · rw [vertexOf]
+    split
+    · rename_i h
+      exact hM _ h.choose_spec.1
+    exact hW W (A.mem_groups W hu)
+  · have ho := (A.isTerm.isValidConstituent_inl_inr hu).2
+    exact sum_le_sum fun W hw ↦ hW W (F.madeGroups_subset (ho.2 W (Multiset.mem_toFinset.1 hw)))
+  · exact hM M hu
 
 include hF hγ
 
@@ -175,8 +258,8 @@ theorem connected_vertexSet :
     rcases eq_or_ne (A.vertexOf u) (A.vertexOf v) with h | h
     · rw [h]
     obtain ⟨-, x, hx, hy⟩ := pointGraph_adj.1 e.1
-    exact (pointGraph_adj.2 ⟨h, x, (A.vertexOf_covers Λ u).1 hx,
-      (A.vertexOf_covers Λ v).1 hy⟩).reachableIn (mem u e.2.1) (mem v e.2.2)
+    exact (pointGraph_adj.2 ⟨h, x, A.cubeSet_subset_vertexCubes_vertexOf Λ u hx,
+      A.cubeSet_subset_vertexCubes_vertexOf Λ v hy⟩).reachableIn (mem u e.2.1) (mem v e.2.2)
 
 /-- The exponent may be charged to the vertices even when constituents share
 a traversal ([WL] `lem:group-weight`). -/
@@ -190,22 +273,13 @@ theorem size_le_sum_vertexSize :
     refine (A.card_domain_le hF hγ).trans ((card_le_card ?_).trans card_biUnion_le)
     intro x hx
     obtain ⟨u, hu, h⟩ := mem_biUnion.1 hx
-    exact mem_biUnion.2 ⟨_, mem_image_of_mem _ hu, (A.vertexOf_covers Λ u).1 h⟩
+    exact mem_biUnion.2 ⟨_, mem_image_of_mem _ hu, A.cubeSet_subset_vertexCubes_vertexOf Λ u h⟩
   norm_cast
-  refine (card_le_card ?_).trans card_biUnion_le
-  have hs : (C.pi (k + 1) hk').side / C.M = C.L ^ (k + 1) := by
-    rw [C.pi_side, CubeSystem.M, Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)]
-  rw [InsertionGroup.traversals_eq_placeTraversals, hs]
+  refine (card_le_card ((A.traversals_subset hF hγ).trans ?_)).trans card_biUnion_le
   intro z hz
-  obtain ⟨p, hp, rfl⟩ := mem_image.1 hz
-  have hp' : p ∈ (mergeData F.Incompatible).arcSet A.constituents := by
-    rw [← A.places_toInsertionGroup]
-    exact hp
-  rw [ArcMergeData.arcSet_apply, mergeData_fill, hs] at hp'
-  obtain ⟨q, hq, e⟩ := Set.exists_blk_eq_of_mem_blockFill hp'
-  obtain ⟨u, hu, hqu, -⟩ := A.exists_mem_window hF hγ (Set.Subset.refl _) hq
-  exact mem_biUnion.2 ⟨_, mem_image_of_mem _ hu, (A.vertexOf_covers Λ u).2
-    (mem_image.2 ⟨q, hqu, e⟩)⟩
+  obtain ⟨u, hu, h⟩ := mem_biUnion.1 hz
+  exact mem_biUnion.2 ⟨_, mem_image_of_mem _ hu,
+    A.windowTraversals_subset_vertexTraversals_vertexOf Λ u h⟩
 
 omit hF hγ
 
@@ -215,7 +289,7 @@ def groupProduct (τ : ℝ) (p : ℝ≥0∞) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (τ * #(A.toInsertionGroup.traversals C.M))) * p
 
 /-- The summand of [WL] `eq:group-weight`, with `ℓ` the domain count. -/
-def weight (c : DressedLoopConstants Λ) (τ : ℝ) (p : ℝ≥0∞) : ℝ≥0∞ :=
+def groupWeight (c : DressedLoopConstants Λ) (τ : ℝ) (p : ℝ≥0∞) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (5 / 2 * c.ν * A.toInsertionGroup.size C.M +
     extentRate c.ν Λ * A.toInsertionGroup.extent C.M (boxConstant * C.M))) *
     A.groupProduct τ p * #A.toInsertionGroup.domain
@@ -226,18 +300,17 @@ include hF hP hγ hΛ hτ in
 /-- Uniform cost of the domain, comparison regions and transports in
 [WL] `lem:group-weight`. Only `τ ≤ ν/M` of the transport constraint is needed. -/
 theorem weight_le {s : ℝ} (hs : A.toInsertionGroup.size C.M ≤ s) (p : ℝ≥0∞) :
-    A.weight c τ p ≤ ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
+    A.groupWeight c τ p ≤ ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
       ENNReal.ofReal (Real.exp (4 * c.ν * s)) * p := by
-  let W := A.toInsertionGroup
-  let n := (#(W.traversals C.M) : ℝ)
-  let q := (#W.domain : ℝ)
+  set W := A.toInsertionGroup
+  set n := (#(W.traversals C.M) : ℝ)
+  set q := (#W.domain : ℝ)
   have hν := c.ν_pos
   have hq : 0 ≤ q := by positivity
   have hn : 0 ≤ n := by positivity
   have he : extentRate c.ν Λ * W.extent C.M (boxConstant * C.M) ≤
       c.ν / 2 * q + 2 * c.ν := by
     refine (mul_le_mul_of_nonneg_left (A.extent_le hF hP hγ) c.extentRate_pos.le).trans ?_
-    change extentRate c.ν Λ * (2 * q + 3 * boxConstant + 1) ≤ _
     have hr : extentRate c.ν Λ ≤ c.ν / (2 * boxConstant) := by
       rw [extentRate, ← div_div]
       exact div_le_self (by positivity) (by linarith)
@@ -246,13 +319,12 @@ theorem weight_le {s : ℝ} (hs : A.toInsertionGroup.size C.M ≤ s) (p : ℝ≥
     nlinarith
   have hcost : 5 / 2 * c.ν * W.size C.M + extentRate c.ν Λ * W.extent C.M (boxConstant * C.M)
       + τ * n + c.ν * q ≤ 2 * c.ν + 4 * c.ν * s := by
-    change q + n / C.M ≤ s at hs
-    change 5 / 2 * c.ν * (q + n / C.M) + _ + _ + _ ≤ _
+    rw [InsertionGroup.size] at hs ⊢
     have ht := mul_le_mul_of_nonneg_right hτ hn
     rw [div_mul_eq_mul_div, mul_div_assoc] at ht
     linarith only [he, ht, mul_le_mul_of_nonneg_left hs hν.le,
       mul_nonneg hν.le (div_nonneg hn (Nat.cast_nonneg C.M))]
-  rw [weight, groupProduct, ← mul_assoc, mul_right_comm _ p, ← ENNReal.ofReal_natCast,
+  rw [groupWeight, groupProduct, ← mul_assoc, mul_right_comm _ p, ← ENNReal.ofReal_natCast,
     ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
   refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
@@ -271,7 +343,7 @@ theorem tsum_weight_le {V I : Type*} (S : Finset V) (s : V → ℝ) (act : V →
     (g : I → StepGroup hk' F P) (p : I → ℝ≥0∞)
     (hs : ∀ i, (g i).toInsertionGroup.size C.M ≤ ∑ v ∈ S, s v)
     (hp : ∑' i, p i ≤ ∏ v ∈ S, act v) :
-    ∑' i, (g i).weight c τ (p i) ≤ ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
+    ∑' i, (g i).groupWeight c τ (p i) ≤ ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
       ∏ v ∈ S, (ENNReal.ofReal (Real.exp (4 * c.ν * s v)) * act v) := by
   refine (tsum_le_tsum fun i ↦ (g i).weight_le hF hP hγ hΛ hτ (hs i) (p i)).trans ?_
   rw [ENNReal.tsum_mul_left, mul_assoc, prod_mul_distrib, mul_sum, Real.exp_sum,
@@ -297,16 +369,21 @@ def clusterCharge (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℝ≥0∞ :
 
 variable (S : Finset (TermConstituent γ t.label.ord_le hk'))
 
+variable (P) in
 /-- The cluster estimate used in [WL] `lem:group-weight`. The bound on `9 N φ̄`
 is the consequence of Core `lem:fluctuation-kp`(iv) used in the count. -/
-def ClusterBounds : Prop :=
-  ∀ Γ, Cubes.IsCluster P Γ → ‖φ₀ Γ‖ ≤ B Γ ∧ (∀ x ∈ D, ‖φ x Γ‖ ≤ B Γ) ∧
-    9 * ((Γ.map card).sum : ℝ) * B Γ ≤ 1 / 1000
+structure ClusterBounds : Prop where
+  /-- Vacuum estimate. -/
+  norm_φ₀_le : ∀ Γ, Cubes.IsCluster P Γ → ‖φ₀ Γ‖ ≤ B Γ
+  /-- Uniform estimate over the evaluation set. -/
+  norm_φ_le : ∀ Γ, Cubes.IsCluster P Γ → ∀ x ∈ D, ‖φ x Γ‖ ≤ B Γ
+  /-- Smallness needed to count all selections of links. -/
+  small : ∀ Γ, Cubes.IsCluster P Γ → 9 * ((Γ.map card).sum : ℝ) * B Γ ≤ 1 / 1000
 
 omit [Fintype κ] in
 /-- [WL] `lem:group-weight`, the clusters. For each carrier and cluster, sum over
 nonempty selections of links and a possible vacuum occurrence. -/
-theorem tsum_clusterProduct_le (hb : ClusterBounds (P := P) D φ φ₀ B) :
+theorem tsum_clusterProduct_le (hb : ClusterBounds P D φ φ₀ B) :
     ∑' g : {g : StepGroup hk' F P // g.vertexSet = S}, g.1.clusterProduct D φ φ₀ ≤
       ∏ M ∈ S.toRight, ∏ Γ ∈ M.clusters, clusterCharge B Γ := by
   sorry
@@ -333,11 +410,14 @@ def factorProduct : ℝ≥0∞ :=
 
 include hF hP hγ hΛ hτ in
 /-- [WL] `eq:group-weight` on any evaluation set. Use `eq:polymer-activity` without
-the cluster factors for `R`. The only marked input is the uniform bound on that set. -/
-theorem tsum_weight_vertexSet_le (hb : ClusterBounds (P := P) D φ φ₀ B)
+the cluster factors for `R`. The step still needs `ClusterBounds` at `B = φ̄` from Core
+`lem:fluctuation-kp`(iv), the vacuum activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`,
+and `hH` from [WL] `prop:marked-size` and Core `lem:fluctuation-kp`(ii). -/
+theorem tsum_weight_vertexSet_le (hb : ClusterBounds P D φ φ₀ B)
     (hH : ∀ M ∈ S.toRight, ∀ x ∈ D, H M x ≤ R M) :
     ∑' g : {g : StepGroup hk' F P // g.vertexSet = S},
-      g.1.weight c τ (g.1.factorProduct D φ φ₀ H) ≤ ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
+      g.1.groupWeight c τ (g.1.factorProduct D φ φ₀ H) ≤
+      ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν) *
         ∏ v ∈ S, (ENNReal.ofReal (Real.exp (4 * c.ν * vertexSize Λ v)) *
           vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge B Γ) v) := by
   refine tsum_weight_le hF hP hγ hΛ hτ S (vertexSize Λ) _
