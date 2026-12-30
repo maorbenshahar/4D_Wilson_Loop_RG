@@ -17,7 +17,8 @@ public import CoreLean.WilsonLoop.Proof.TermValidity
 ## Main statements
 
 * `MarkedWord.markedActivityBound_le` changes the decay in relative linear size to decay in
-  the number of cubes, with the price of the support of [WL] `prop:marked-size`.
+  the number of cubes, with the price of the support of [WL] `prop:marked-size`;
+  `MarkedWord.markedActivityBound_le_of_subset` allows marked sets inside the supports.
 * `MarkedScales.markedExpansion` applies the Core expansion to the tensor product of the marks.
 
 ## Implementation notes
@@ -102,27 +103,49 @@ def touched [DecidableEq U] := s.biUnion w.members
 
 variable {w s} {T ι : Type*} {K : FluctuationGeometry T ι 𝔊 g.Idx}
 
-/-- **[WL] `eq:support-counts`**. Count the connected enlargements of individual cubes
-and take three more layers before projecting to the coarse grid. -/
+/-- The supports `D_G` are nonempty. -/
+theorem support_nonempty (w : MarkedWord g 𝔊 U) (i : 𝔊) : (w.support i).Nonempty := by
+  obtain ⟨Y, hY⟩ := w.nonempty i
+  obtain ⟨a, ha⟩ := w.cubes_nonempty i Y hY
+  exact ⟨a, subset_enlarge _ (le_sup (f := id) hY ha)⟩
+
+/-- **The counts of the support for marked sets inside the `D_G`**, such as `D_G ∩ Λ_{k+1}` in
+[WL] `sec:new-region`. A part of `D_G` can have more components than `G`, so the components are
+counted by their cubes; the cubes of the centre lie within four layers of those of the groups. -/
+theorem support_counts_of_subset (hK : ∀ i, K.markedCubes i ⊆ w.support i) (G : CubeGrid n)
+    (s : Finset 𝔊) :
+    #(components (K.markedUnion s)) ≤ 81 * w.cubeCount s ∧
+      #(K.markedCentre g G s) ≤ 6561 * w.cubeCount s := by
+  let A := s.biUnion w.cubes
+  have hA : #A ≤ w.cubeCount s := card_biUnion_le
+  have hsub : K.markedUnion s ⊆ enlargeIter 1 A := by
+    rw [FluctuationGeometry.markedUnion, enlargeIter_biUnion]
+    simp only [enlargeIter_one]
+    exact biUnion_mono fun i _ ↦ hK i
+  refine ⟨(card_components_le_card _).trans ((card_le_card hsub).trans
+    ((card_enlargeIter_le_two_mul_add_one 1 A).trans (Nat.mul_le_mul_left 81 hA))), ?_⟩
+  rw [FluctuationGeometry.markedCentre, CubeGrid.activityCentre]
+  refine card_image_le.trans ((card_le_card (enlargeIter_mono hsub 3)).trans ?_)
+  rw [enlargeIter_enlargeIter]
+  exact (card_enlargeIter_le_two_mul_add_one 4 A).trans (Nat.mul_le_mul_left 6561 hA)
+
+/-- **[WL] `eq:support-counts`**, for the full supports `D_G`: count the connected enlargements
+of individual cubes. The count of the centre is that of `support_counts_of_subset`. -/
 theorem support_counts (hK : K.markedCubes = w.support) (G : CubeGrid n) (s : Finset 𝔊) :
     #(components (K.markedUnion s)) ≤ w.cubeCount s ∧
       #(K.markedCentre g G s) ≤ 194481 * w.cubeCount s := by
+  refine ⟨?_, (support_counts_of_subset (fun i ↦ (congrFun hK i).subset) G s).2.trans
+    (Nat.mul_le_mul_right _ (by norm_num))⟩
   let A := s.biUnion w.cubes
   have hA : #A ≤ w.cubeCount s := card_biUnion_le
-  have eq : K.markedUnion s = enlargeIter 1 A := by
-    rw [FluctuationGeometry.markedUnion, hK, enlargeIter_biUnion]
+  have eq : K.markedUnion s = enlargeIter 1 (A.biUnion fun c ↦ {c}) := by
+    rw [biUnion_singleton_eq_self, FluctuationGeometry.markedUnion, hK, enlargeIter_biUnion]
     simp only [enlargeIter_one]
     rfl
-  constructor
-  · have hu : A.biUnion (fun c ↦ {c}) = A := by simp
-    rw [eq, ← hu, enlargeIter_biUnion]
-    refine (card_components_biUnion_le _ _).trans ?_
-    simpa only [card_components_of_isConn ((isConn_singleton _).enlargeIter 1),
-      sum_const, smul_eq_mul, mul_one] using hA
-  · rw [FluctuationGeometry.markedCentre, CubeGrid.activityCentre, eq]
-    refine card_image_le.trans ((card_enlargeIter_le_two_mul_add_one 3 _).trans ?_)
-    exact (Nat.mul_le_mul_left 2401 ((card_enlargeIter_le_two_mul_add_one 1 A).trans
-      (Nat.mul_le_mul_left 81 hA))).trans_eq (by rw [← mul_assoc]; rfl)
+  rw [eq, enlargeIter_biUnion]
+  refine (card_components_biUnion_le _ _).trans ?_
+  simpa only [card_components_of_isConn ((isConn_singleton _).enlargeIter 1),
+    sum_const, smul_eq_mul, mul_one] using hA
 
 /-- **[WL] `eq:marked-size-constants`**, the price of the support, including the allowance
 for the mean in `prop:collar-size`. -/
@@ -130,22 +153,16 @@ def supportCost (L : ℕ) (κ : ℝ) := 194481 * (3 * (L : ℝ) ^ 4 + 1 + κ / 4
 
 variable [Fintype 𝔊] {M : Finset G.Idx}
 
-/-- **The cubes of `M`** in [WL] `prop:marked-size`. Every component meets the centre.
-The centre need not lie in `M`. -/
-theorem card_le_of_isInternallyMarked (hK : K.markedCubes = w.support)
+/-- **The cubes of `M`** in [WL] `prop:marked-size`, for any nonempty marked sets. Every
+component meets the centre. The centre need not lie in `M`. -/
+theorem card_le_of_isInternallyMarked (hne : ∀ i, (K.markedCubes i).Nonempty)
     (hM : IsInternallyMarked (K.markedCover g G) M) :
     (#M : ℝ) ≤ 81 * #(K.markedCentre g G (marksIn (K.markedCover g G) M)) +
       324 * G.linSizeRel M (K.markedCentre g G (marksIn (K.markedCover g G) M)) := by
   let s := marksIn (K.markedCover g G) M
-  have hne (i : 𝔊) : (K.markedCover g G i).Nonempty := by
-    obtain ⟨Y, hY⟩ := w.nonempty i
-    obtain ⟨a, ha⟩ := w.cubes_nonempty i Y hY
-    refine Nonempty.image ?_ _
-    rw [hK]
-    exact ⟨a, subset_enlarge _ (le_sup (f := id) hY ha)⟩
   have hmeet (C) (hC : C ∈ components M) : (C ∩ K.markedCentre g G s).Nonempty := by
     obtain ⟨a, ha⟩ := IsMarkedPolymer.inter_biUnion_marksIn_nonempty hM
-      (fun i _ ↦ mem_marksIn.1 i.2) (fun i ↦ hne i) hC
+      (fun i _ ↦ mem_marksIn.1 i.2) (fun i ↦ (hne i).image _) hC
     obtain ⟨haC, haD⟩ := mem_inter.1 ha
     obtain ⟨i, -, hi⟩ := mem_biUnion.1 haD
     exact ⟨a, mem_inter.2 ⟨haC, CubeGrid.cover_mono
@@ -155,28 +172,43 @@ theorem card_le_of_isInternallyMarked (hK : K.markedCubes = w.support)
     (add_le_add_left (mul_le_mul_of_nonneg_left
       (Nat.cast_le.mpr (card_le_card inter_subset_left)) (by norm_num)) _)
 
-/-- **The geometric factor of [WL] `prop:marked-size`**, also valid with a mean of cost
-`θ ≤ 2`. The relative decay pays for `exp (-(κ / 360) * #M)`. -/
-theorem markedActivityBound_le (hK : K.markedCubes = w.support)
-    (hM : IsInternallyMarked (K.markedCover g G) M) {κ θ X : ℝ}
-    (hκ : 0 ≤ κ) (hθ : θ ≤ 2) (hX : 0 ≤ X) :
+/-- **The geometric factor of [WL] `prop:marked-size` and `prop:collar-size`**, for nonempty
+marked sets inside the supports `D_G` and a mean of cost `θ ≤ 2`. The relative decay pays for
+`exp (-(κ / 360) * #M)`, and the price `supportCost` of the full supports also pays for the
+additional components of `support_counts_of_subset`. -/
+theorem markedActivityBound_le_of_subset (hK : ∀ i, K.markedCubes i ⊆ w.support i)
+    (hne : ∀ i, (K.markedCubes i).Nonempty) (hM : IsInternallyMarked (K.markedCover g G) M)
+    {κ θ X : ℝ} (hκ : 0 ≤ κ) (hθ : θ ≤ 2) (hX : 0 ≤ X) :
     K.markedActivityBound g G (marksIn (K.markedCover g G) M) θ κ X M ≤
       X * Real.exp (supportCost (G.side / g.side) κ *
         w.cubeCount (marksIn (K.markedCover g G) M)) * Real.exp (-(κ / 360) * #M) := by
   set s := marksIn (K.markedCover g G) M
-  have hm := card_le_of_isInternallyMarked hK hM
-  obtain ⟨hd, hc⟩ := support_counts hK G s
-  have hd' : (#(components (K.markedUnion s)) : ℝ) ≤ w.cubeCount s := by exact_mod_cast hd
-  have hc' : (#(K.markedCentre g G s) : ℝ) ≤ 194481 * w.cubeCount s := by exact_mod_cast hc
+  have hm := card_le_of_isInternallyMarked hne hM
+  obtain ⟨hd, hc⟩ := support_counts_of_subset hK G s
+  have hd' : (#(components (K.markedUnion s)) : ℝ) ≤ 81 * w.cubeCount s := by exact_mod_cast hd
+  have hc' : (#(K.markedCentre g G s) : ℝ) ≤ 6561 * w.cubeCount s := by exact_mod_cast hc
   set L : ℝ := ((G.side / g.side : ℕ) : ℝ)
   rw [FluctuationGeometry.markedActivityBound, supportCost]
   simp only [mul_assoc, ← Real.exp_add]
   apply mul_le_mul_of_nonneg_left _ hX
   apply Real.exp_le_exp.mpr
+  have hN : (0 : ℝ) ≤ w.cubeCount s := Nat.cast_nonneg _
   linarith only [mul_le_mul_of_nonneg_left hd' hκ, mul_le_mul_of_nonneg_left hm hκ,
-    mul_le_mul_of_nonneg_left hc' (by positivity : 0 ≤ 3 * L ^ 4 + 1 + κ / 4),
+    mul_le_mul_of_nonneg_left hc' hκ,
+    mul_le_mul_of_nonneg_left hc' (by positivity : 0 ≤ 3 * L ^ 4 + 1),
     mul_le_mul_of_nonneg_right hθ (by positivity : 0 ≤ L ^ 4 * #(K.markedCentre g G s)),
-    mul_nonneg hκ (Nat.cast_nonneg (α := ℝ) #(K.markedCentre g G s))]
+    mul_nonneg hκ hN, mul_nonneg hκ (Nat.cast_nonneg (α := ℝ) #(K.markedCentre g G s)),
+    mul_nonneg (by positivity : 0 ≤ L ^ 4) hN]
+
+/-- **The geometric factor of [WL] `prop:marked-size`** for the full supports `D_G`. -/
+theorem markedActivityBound_le (hK : K.markedCubes = w.support)
+    (hM : IsInternallyMarked (K.markedCover g G) M) {κ θ X : ℝ}
+    (hκ : 0 ≤ κ) (hθ : θ ≤ 2) (hX : 0 ≤ X) :
+    K.markedActivityBound g G (marksIn (K.markedCover g G) M) θ κ X M ≤
+      X * Real.exp (supportCost (G.side / g.side) κ *
+        w.cubeCount (marksIn (K.markedCover g G) M)) * Real.exp (-(κ / 360) * #M) :=
+  markedActivityBound_le_of_subset (fun i ↦ (congrFun hK i).subset)
+    (fun i ↦ hK ▸ w.support_nonempty i) hM hκ hθ hX
 
 end MarkedWord
 
