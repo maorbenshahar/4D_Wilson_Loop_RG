@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 
 ## Main definitions
 
+`Cubes.clusterCubeCount` counts cubes with multiplicity inside a cluster.
 `MarkedConstituent.clusters` forgets which links carried a cluster. The reach
 `reachHat` uses `cubeCount` and the sizes of the tagged groups. The number
 `polymerCubeSize` counts `vertexCubes` and `vertexTraversals`, including the windows
@@ -39,6 +40,24 @@ namespace CoreLean.WilsonLoop
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
 
+namespace Cubes
+
+open _root_.CoreLean.PolymerGrid
+
+variable {m : ℕ}
+
+/-- Total cube count `N(Γ)` with multiplicities ([WL] `eq:polymer-reach`). -/
+def clusterCubeCount (Γ : Multiset (Finset (Cube m))) : ℕ := (Γ.map card).sum
+
+/-- Real-valued `N(Γ)` in [WL] `eq:vertex-constants`. -/
+def clusterVolume (Γ : Multiset (Finset (Cube m))) : ℝ := clusterCubeCount Γ
+
+/-- The volume in [WL] `eq:vertex-constants` is nonnegative. -/
+theorem clusterVolume_nonneg (Γ : Multiset (Finset (Cube m))) : 0 ≤ clusterVolume Γ :=
+  Nat.cast_nonneg _
+
+end Cubes
+
 namespace MarkedConstituent
 
 variable (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk))
@@ -50,7 +69,7 @@ def clusters : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)) :=
 /-- Cube count of the polymer and its clusters, with multiplicities inside each cluster
 ([WL] `eq:polymer-reach`). -/
 def cubeCount : ℕ :=
-  #M.polymer + ∑ Γ ∈ M.clusters, (Γ.map card).sum
+  #M.polymer + ∑ Γ ∈ M.clusters, Cubes.clusterCubeCount Γ
 
 /-- The reach in coarse cube widths ([WL] `eq:polymer-reach`). -/
 def reachHat (u : ℝ) : ℝ :=

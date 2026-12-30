@@ -111,11 +111,6 @@ structure Torus.IsTrivialFull (𝒯 : 𝒲.Torus n) : Prop where
   /-- The domain of cells of the step is the whole torus. -/
   ΩD_eq_univ : 𝒯.ΩD = univ
 
-/-- The sequence of the geometry of a torus is the frame's sequence. -/
-@[simp]
-theorem Torus.geo_S (𝒯 : 𝒲.Torus n) : 𝒯.geo.S = Φ.D₀.toSeqDom :=
-  DomainSeq.Support.IsStepSupport.toStepGeometry_S _ _ _ _ _ _
-
 variable (𝒲)
 
 /-- **A step exists at the thresholds of the world** (Core `thm:small-field-step`, every setting

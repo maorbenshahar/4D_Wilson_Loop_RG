@@ -1,11 +1,19 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
+public import CoreLean.WilsonLoop.Core.ArtefactBracket
+public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
+import CoreLean.WilsonLoop.Core.ShellReduction
+public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.StraightFaceLift
+public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -14,10 +22,14 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CouplingSums
+public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
+public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -25,6 +37,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -38,9 +51,9 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
-public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
@@ -222,6 +235,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
+  -- Replay of the run prefixes for [WL] `lem:matched-decomposition`.
+  have _ := @exists_replaysWith_historyDensity
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
   have _ := @HistoryRun.agree_and_freshAgree
@@ -311,11 +326,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.isDeviationSpecies_or_isWrappingSpecies.{0}
   -- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term.
   have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
-  -- Clause (vii): `eq:production-clause` and `eq:species-production` bound the groups made at a
-  -- step.  [WL] reads them at the step `j ≤ n` at which each carried group was made
-  -- (`prop:carried-real`, `lem:cross-wrapping`(ii)); the strong class of the old forms has them at
-  -- every step `j ≤ n` (`FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le`), and at the step
-  -- `n` the class of [WL] has them with the size read at that step.
+  -- Clause (vii). The strong class records `eq:production-clause` and `eq:species-production`
+  -- at every step `j ≤ n`, with the same `θ(W)` fixed at production as in `prop:carried-sup`.
+  -- At step `n` the class of [WL] also bounds the sums with the size read at that step.
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
@@ -325,12 +338,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
   -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
-  -- Recover both species from the recorded sizes by space inclusion. The spare size
-  -- exponents pay for θ in the old sum and the cross term.
+  -- Space inclusion transfers both species bounds with `e^{θ(W)}` intact to `eq:species-sums`
+  -- and to the sum over the cross groups of each generation.
   have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
+  have _ := @tsum_species_runBounds_le
+  have _ := @tsum_crossGroups_runBounds_le
+  -- The old sum and the cross term at reduced size rates also admit the θ-free inputs.
   have _ := @FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction.{0}
   have _ := @oldSum_runBounds_le
   have _ := @tsum_crossWeight_runBounds_le
@@ -717,9 +735,22 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  -- Supplement `S-lem:difference-near-function` (i), for the two-run potentials.
+  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   -- [WL] `prop:large-field-weight` on the selected run, retaining the volume of
@@ -732,6 +763,78 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
+  -- correct the straight transpose on crossings at the extra step.
+  have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
+  have _ := @MultiscaleAverages.faceN_one
+  have _ := @MultiscaleAverages.exists_faceN_mem_lieC
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
+  have _ := @MultiscaleAverages.norm_faceInv_le
+  have _ := @MultiscaleAverages.faceInv_mem_lieC
+  have _ := @MultiscaleAverages.straightLift_mem_lieC
+  have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
+  have _ := @MultiscaleAverages.Qstep_straightLift_eq
+  have _ := @MultiscaleAverages.Qstep_straightLift_top
+  have _ := @MultiscaleAverages.straightLift_eq_top
+  -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.scalarDefect1_gauge
+  have _ := @MultiscaleAverages.scalarDefect1_apply_of_no_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
+  -- S-lem:chart-source for S-prop:core-minimisers
+  have _ := @RetainedVariational.chart_source
+  -- The groups at the collar of a new region ([WL] `prop:collar-size`): the marked activity with
+  -- the mean of the inner integral, for `prop:collar-count` and the expansion at an old region.
+  -- Still to do: the data and the mean at the pairs of the collar space.
+  have _ := @MarkedWord.norm_markedActivityWithMean_le.{0, 0, 0}
+  have _ := @MarkedWord.TensorEstimates.groupEstimates.{0, 0}
+  have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
+  -- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+  -- members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
+  -- `eq:collar-total` in `prop:collar-count`.
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
+  have _ := @norm_collarFactor_le
+  have _ := @Cubes.collar_cost_le_one
+  have _ := @Cubes.PolymerKPInput.of_forall
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
+  have _ := @Cubes.rootedSumLE_collar.{0, 0}
+  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
+  have _ := @exists_norm_localised_artefact_le
+  have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  -- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
+  -- sums for the losses, then sum the fibres from `eq:composite-mass` at a fixed family
+  -- and charge each new atom its inflation once in the ordinary iteration.
+  have _ := @exists_cross_carry_rate_ge
+  have _ := @exists_carry_prod_le
+  have _ := @fixed_family_le.{0, 0, 0}
+  have _ := @attached_slot_factor_le
+  have _ := @cross_carry_le.{0}
+  have _ := @carry_bound
+  -- [WL] `prop:carried-sup`: use production with θ at the earlier steps, the real
+  -- backgrounds at this step, then add the newly made groups for `eq:sup-clause`.
+  have _ := @FullDressedLoopForm.tsum_excess_le.{0}
+  have _ := @DressedLoopForm.tsum_supMultiplier_le_of_perInsertion.{0}
+  have _ := @FullDressedLoopForm.tsum_carried_sup_le.{0}
+  have _ := @FullDressedLoopForm.tsum_sup_clause_le.{0}
+  -- S-prop:scalar-defect for P-prop:local-defect
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
+  have _ := @SequenceOperators.norm_averagingSource_le
+  have _ := @exists_scalarDefect_sources
+  -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
+  -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
+  -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
+  -- sharp bound, the averages have a history, and the integrands do not vanish.
+  have _ := @Label.Formation.exists_isFlat
+  have _ := @Label.NoLargeFields.backgroundField_eq
+  have _ := @HistoryTests.IsFlatBackground.mono
+  have _ := @HistoryTests.IsFlatBackground.labelTest_eq_one
+  have _ := @HistoryTests.IsFlatBackground.plaqDev_le
+  have _ := @HistoryTests.IsFlatBackground.hasHistory
+  have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

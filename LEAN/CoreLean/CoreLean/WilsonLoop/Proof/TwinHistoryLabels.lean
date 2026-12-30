@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.TwinTerms
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
+public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 
 /-!
 # The terms of run B with the trivial extra step are matched — Supplement `S-lem:matched-terms`
@@ -218,19 +219,17 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
       ∃ t', ((S.historyDensity 𝔇 β x (n + 1) hn).term t').label =
           ((S.historyDensity 𝔇 β x (n + 1) hn).term t).label ∧
         CubeSystem.IsTrivialAtFirstStep .trivial (S.historyMarks 𝔇 β x (n + 1) hn t') := by
-  -- The planned tools: the induction over the orders for a twin whose large fields are born at a
-  -- scale depending on the site, at the order `0` and at a step; the equality of the labels at the
-  -- end; two separated regions of large fields in a component exclude an operation; the
-  -- monotonicity of the old orders.
-  have _ := @Density.replaysWith_self_of_ord_eq_zero
-  have _ := @Density.exists_replaysWith_stepOpt
-  have _ := @Label.AgreeAbove.largeComponents_eq
-  have _ := @Label.AgreeAbove.eq_of_isTrivialBelowAt
-  have _ := @Cubes.not_isBox_union_of_distGE
-  have _ := @IsRunData.oldOrder_mono
-  -- Glue the trivial step on the sites where the marks prescribe a later birth.
-  have _ := @birthMap_collar
-  sorry
+  -- Replay applies even to plain histories. Here it gives the second disjunct directly.
+  have _ := ht
+  obtain ⟨t', hr⟩ := exists_replaysWith_historyDensity (β := β) (hn := hn) hR
+    (fun j hj ↦ S.hasROperationData_historyDensity 𝔇 β x hR hop hx hreg (hj.trans hn)
+      fun k hk ↦ hnum k (hk.trans_lt hj))
+    t (birthMap_compatible hR hop hreg hx hnum t) le_rfl t (fun _ _ ↦ rfl)
+  refine .inr ⟨t', label_eq_of_replaysWith_birthMap hR hop hreg hx hnum hr hZ hrel,
+    CubeSystem.isTrivialBelow_two_iff.1 ?_⟩
+  intro q hq
+  obtain ⟨y, hy⟩ := q.sites_nonempty
+  exact hr.marks_isTrivialBelowAt q y hy (hq.trans_le CubeSystem.two_le_birthMap)
 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for the labels of one run** (corrected;
 MathePhysics/4D_Wilson_Loop_RG#81): for a tube setting with run data under which the run has the
