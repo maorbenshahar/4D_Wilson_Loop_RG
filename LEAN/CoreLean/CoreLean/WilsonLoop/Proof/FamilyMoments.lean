@@ -4,8 +4,8 @@ public import CoreLean.WilsonLoop.Core.ActionMoments
 public import CoreLean.WilsonLoop.Core.ActionTorusTotal
 public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
-public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -22,7 +22,7 @@ action are `T_{μνκλ}` up to such an error (`lem:action-coefficient`(iii)), a
 * `DensityConstants.exists_norm_polarisationMoment_subAction_le`: the second moments of the
   polarisation of the total of `𝐄 − β 𝒜` at the minimal configurations.
 * `DensityConstants.IsCovariantFamily.subAction`: the total less the counterterm is invariant under
-  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CovariantFamily.lean`).
+  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CellEnergy.lean`).
 
 ## References
 

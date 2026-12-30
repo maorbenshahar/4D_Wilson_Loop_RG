@@ -484,6 +484,7 @@ public import CoreLean.WilsonLoop.Core.CellAffineBounds
 public import CoreLean.WilsonLoop.Core.CellAffineCurrent
 public import CoreLean.WilsonLoop.Core.CellAffineData
 public import CoreLean.WilsonLoop.Core.CellAssembly
+public import CoreLean.WilsonLoop.Core.CellAtOrigin
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellChart
@@ -493,7 +494,9 @@ public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellDirections
 public import CoreLean.WilsonLoop.Core.CellDomainSum
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellEnergyOrigin
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
+public import CoreLean.WilsonLoop.Core.CellFineField
 public import CoreLean.WilsonLoop.Core.CellFormSymm
 public import CoreLean.WilsonLoop.Core.CellGauge
 public import CoreLean.WilsonLoop.Core.CellGaugeBall
@@ -961,6 +964,9 @@ public import CoreLean.WilsonLoop.Core.CutSourceSizes
 public import CoreLean.WilsonLoop.Core.CutStationaryTest
 public import CoreLean.WilsonLoop.Core.CutTrivialField
 public import CoreLean.WilsonLoop.Core.CutWalks
+public import CoreLean.WilsonLoop.Core.CutoffAffineData
+public import CoreLean.WilsonLoop.Core.CutoffAffineField
+public import CoreLean.WilsonLoop.Core.CutoffCoordinates
 public import CoreLean.WilsonLoop.Core.CutoffForms
 public import CoreLean.WilsonLoop.Core.CutoffIntegral
 public import CoreLean.WilsonLoop.Core.CutoffIntegralBound
@@ -2543,6 +2549,7 @@ public import CoreLean.WilsonLoop.Core.RemainderBackground
 public import CoreLean.WilsonLoop.Core.RepPart
 public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
+public import CoreLean.WilsonLoop.Core.ResponseDecay
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
@@ -3244,6 +3251,7 @@ public import CoreLean.WilsonLoop.Core.TermPairSets
 public import CoreLean.WilsonLoop.Core.TermQuotient
 public import CoreLean.WilsonLoop.Core.TermRegroup
 public import CoreLean.WilsonLoop.Core.TermResample
+public import CoreLean.WilsonLoop.Core.TermSecondForm
 public import CoreLean.WilsonLoop.Core.TermState
 public import CoreLean.WilsonLoop.Core.TermStepIdentity
 public import CoreLean.WilsonLoop.Core.TermsOnLink
@@ -3624,6 +3632,7 @@ public import CoreLean.WilsonLoop.Core.WeightedActionGradient
 public import CoreLean.WilsonLoop.Core.WeightedDistancePaths
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.Core.WeightedPotentials
+public import CoreLean.WilsonLoop.Core.WeightedResponse
 public import CoreLean.WilsonLoop.Core.WeightsAtBackground
 public import CoreLean.WilsonLoop.Core.WilsonBasePlaquettes
 public import CoreLean.WilsonLoop.Core.WilsonBodyOuter
@@ -4685,6 +4694,7 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarrierChoices
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
+public import CoreLean.WilsonLoop.Proof.CellEnergyAllBlockSizes
 public import CoreLean.WilsonLoop.Proof.CellEnergyBounds
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellSmooth
@@ -4720,7 +4730,6 @@ public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
-public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets

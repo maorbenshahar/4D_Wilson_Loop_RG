@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Core.SpacingsWeightedDistance
 public import CoreLean.WilsonLoop.Core.WeightedActionCongr
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TaylorRemainder
 public import CoreLean.WilsonLoop.Proof.CellEnergy
+public import CoreLean.WilsonLoop.Proof.CellEnergyAllBlockSizes
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 
 /-!
@@ -37,10 +38,12 @@ public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 
 ## Main statements
 
-* `exists_norm_nearCellSum_le` states Core `lem:cell-smooth` for the families of
-  `exists_norm_cellEnergy_le`. The proof reduces it to the comparison with real affine
-  energies and per-domain errors in "The quadratic part".
+* `exists_norm_nearCellSum_le_all_mc` states Core `lem:cell-smooth` for the families of
+  `lem:cell-energy`, for every block size `M_c` of the spaces of pairs. The proof reduces it
+  to the comparison with real affine energies and per-domain errors in "The quadratic part".
   `hasNearCellComparison` proves the comparison before either sum.
+* `exists_norm_nearCellSum_le` is upstream's statement, with `M_c` beyond the threshold of
+  `exists_norm_cellEnergy_le`; it is the case of the threshold `0` of the former.
 * `exists_mem_pairSpace_of_isSmoothPairRep` proves membership on the box.
 * `RegularFamily.IsRegular.norm_sub_quadratic_le` bounds the Taylor remainder on a line
   in equivariant coordinates. The coordinates must map the line into the term's domain.
@@ -395,7 +398,7 @@ theorem exists_norm_nearCellSum_le_of_comparison (hsimple : G.IsSimple) {L : ℕ
   obtain ⟨d, hd, hmem⟩ := exists_mem_pairSpace_of_isSmoothPairRep
     (le_trans (by norm_num) hL) hP₀ hα₀ hα₁
   obtain ⟨Ce, δ, hδ, henergy⟩ :=
-    exists_norm_cellEnergy_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
+    exists_norm_cellEnergy_le_all_mc hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
   obtain ⟨d', hd', hcmp⟩ := comparison
   refine ⟨min d d', lt_min hd hd', fun β' hβ' ↦ ?_⟩
   obtain ⟨B, hB, hcmp⟩ := hcmp β' hβ'
@@ -447,7 +450,8 @@ theorem exists_norm_nearCellSum_le_of_comparison (hsimple : G.IsSimple) {L : ℕ
   exact le_trans (add_le_add le_rfl (le_mul_of_one_le_right hkr (one_le_pow₀ hM (n := 8))))
     (le_of_eq (by unfold K; ring))
 
-/-- **Core `lem:cell-smooth`**. At scale `j + 1`, put `h = L⁻ᵐ` and `D_* = ⌊L^(m-1)/8⌋`.
+/-- **Core `lem:cell-smooth`**, for every block size `M_c` of the spaces of pairs. At scale
+`j + 1`, put `h = L⁻ᵐ` and `D_* = ⌊L^(m-1)/8⌋`.
 The gauged pair lies in the space on every domain in `Q_*` and gives the original value
 whenever the original restriction also lies in the space. With the coefficient of this
 family the near sum is at most `C'_D(β') E₀ M⁸ h^(4+β')` in norm. The construction-wide
@@ -456,8 +460,9 @@ The extra bound at scale `j + 1 + m` does not require this scale to be at most `
 
 `hasNearCellComparison` handles the linear gauge, Taylor expansion and comparison
 with the affine energies. The proof here applies `exists_norm_nearCellSum_le_of_comparison`
-for membership, equality of readings, the two sums and the use of `lem:cell-energy`. -/
-theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
+for membership, equality of readings, the two sums and the use of `lem:cell-energy`
+(`exists_norm_cellEnergy_le_all_mc`, which has no threshold on `M_c`). -/
+theorem exists_norm_nearCellSum_le_all_mc (hsimple : G.IsSimple) {L : ℕ}
     (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
     (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
@@ -490,5 +495,46 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
   have comparison := hasNearCellComparison hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
   exact exists_norm_nearCellSum_le_of_comparison hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
     comparison
+
+/-- **Core `lem:cell-smooth`**. At scale `j + 1`, put `h = L⁻ᵐ` and `D_* = ⌊L^(m-1)/8⌋`.
+The gauged pair lies in the space on every domain in `Q_*` and gives the original value
+whenever the original restriction also lies in the space. With the coefficient of this
+family the near sum is at most `C'_D(β') E₀ M⁸ h^(4+β')` in norm. The construction-wide
+lower bound on the reference length is the standing assumption of `sec:regular-values`.
+The extra bound at scale `j + 1 + m` does not require this scale to be at most `k`.
+The block size `M_c` of the pair spaces is beyond the threshold of `lem:cell-energy`.
+The threshold `0` will do: this is a case of `exists_norm_nearCellSum_le_all_mc`. -/
+theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
+    (hL : 49 ≤ L) : ∃ Mc : ℕ, ∀ {P₀ : DerivedConstants G.lieInput_of_compactSpace L}, P₀.Good →
+    ∀ {βd : ℝ}, βd ≤ P₀.βb → ∀ (Br : ℝ) (mc eM : ℕ), Mc ≤ L ^ mc →
+    ∀ {α₀ α₁ κ : ℝ}, 0 < α₀ → 0 < α₁ → polarisationKappa ≤ κ → ∀ K₉ : ℝ,
+    ∃ cD : ℝ, 0 < cD ∧ ∀ β' ∈ Set.Ioc 0 βd, ∃ CD : ℝ,
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+        c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (m : ℕ), 2 ≤ m → 32 * (C.M : ℝ) * C.L ^ (j + 1 + m) ≤ ℓr →
+      ∀ t ∈ Set.Ioc (0 : ℝ) 1, (C.M : ℝ) * t ≤ cD →
+      ∀ (b : (C.pi (j + 1) hj).Idx)
+        (q : PairOn N ((C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8)))
+        (u : Site C.size → G.carrier) (A : Form1 N C.size) (F : SecondEntryForms N C.size),
+        IsSmoothPairRep (j + 1) βd ((C.L : ℝ) ^ m)⁻¹ t β' q u A F →
+        (∀ X ∈ Cubes.domains (C.pi (j + 1) hj).num,
+          ∀ hX : (C.pi (j + 1) hj).unionSites X ⊆
+              (C.pi (j + 1) hj).cellBox b (C.L ^ (m - 1) / 8),
+            (q.gauge fun x ↦ u x).interiorPart.restrict hX ∈
+              pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ ∧
+            (q.restrict hX ∈ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ →
+              ∀ z ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).unionSites X),
+                E X ((q.gauge fun x ↦ u x).interiorPart.restrict hX) z = E X (q.restrict hX) z)) ∧
+        ‖E.nearCellSum β b (C.L ^ (m - 1) / 8) q u‖ ≤
+          CD * E₀ * (C.M : ℝ) ^ 8 * ((C.L : ℝ) ^ m)⁻¹ ^ (4 + β') :=
+  ⟨0, fun {_} hP₀ {_} hβd Br mc eM _ {_ _ _} hα₀ hα₁ hκ K₉ ↦
+    exists_norm_nearCellSum_le_all_mc hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉⟩
 
 end CoreLean.WilsonLoop

@@ -82,7 +82,7 @@ theorem exists_nearCellBound (hsimple : G.IsSimple) (hL : 49 ≤ L)
           (PairOn.ofCurrent (S.cubeSystem.spacing 0) c.hG (ℓ.lowerCellCube hj b) U) u‖ ≤
           B β' * (S.cubeSystem.M : ℝ) ^ 4 * ((L : ℝ) ^ (ℓ.cellLayer hj b - (j + 1)))⁻¹ ^
             (4 + β') := by
-  obtain ⟨cD, hcD, H⟩ := exists_norm_nearCellSum_le hsimple hL hP₀ hd Br mc eM
+  obtain ⟨cD, hcD, H⟩ := exists_norm_nearCellSum_le_all_mc hsimple hL hP₀ hd Br mc eM
     K.terms.ᾱ₀_pos K.terms.ᾱ₁_pos hκ K.refCoeff
   choose! D hD using H
   have hLp : 0 < (L : ℝ) := by exact_mod_cast (by omega : 0 < L)
