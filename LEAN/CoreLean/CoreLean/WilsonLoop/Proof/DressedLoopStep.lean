@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -479,6 +480,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
+  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii), not yet a
+  -- clause of the class): the objects which embed (`CubeSystem.Embeds`, the `R_D`-neighbourhood of
+  -- the network has a diameter below `ι_{T,k}/4`) lift isometrically to every larger torus, as the
+  -- small shifts along which the Core compares the families of two tori (`lem:action-two-tori`);
+  -- those which do not embed have a diameter of at least `ι_{T,k}/8` by `lem:torus-condition`
+  -- (the clusters of `Ψ⁰_∘(M)`, `eq:vacuum-factor-pair`).
+  have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
+  have _ := @TubeSetting.embeds_singleton
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
