@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Proof.RemainderSum
 * `oldSum_runBounds_le` bounds the old sum of the term without large-field regions.
 * `tsum_crossGroups_runBounds_le` bounds the cross groups of one generation by the
   perimeter at production times the production bound per traversal.
+* `tsum_crossWeight_runBounds_le` spends the spare size exponent on θ in `eq:cross-bound`.
 
 ## Implementation notes
 
@@ -28,7 +29,7 @@ Both decays scale by `L^{k-j}`, including when the loop distance is infinite.
 @[expose] public section
 
 open Finset
-open scoped ENNReal
+open scoped ENNReal Matrix.Norms.L2Operator TensorProduct
 
 noncomputable section
 
@@ -40,20 +41,38 @@ variable {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L} {S : PC.Tube
   {t : CoreTerm S.cubeSystem G k} {d : Fin E.loops.length → ℕ}
   {F : DressedLoopForm t (S.loopPath hj₀ E) (d := d)}
 
-/-- [WL] `lem:cross-wrapping`(iii), first assertion. The two estimates of
-`eq:species-sums` use the iterated `eq:rho-ratio` and one lower bound on the scale. -/
+/-- The fine separation needed by `DressedLoopForm.crossProduction_le` in [WL]
+`lem:cross-wrapping`(i). Refinement scales the minimum distance between lattice loops,
+including when the minimum exceeds one coarse bond. -/
+theorem mul_loopDist_le_dinf_loopPath (hj : j₀ ≤ S.mT + S.k)
+    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (i i' : Fin E.loops.length) (hne : i ≠ i')
+    (p : Fin (S.loopPath hj E i).length) (q : Fin (S.loopPath hj E i').length) :
+    (L : ℕ∞) ^ j₀ * E.loopDist ≤
+      Blocks.dinf ((S.loopPath hj E i).get p).site ((S.loopPath hj E i').get q).site := by
+  sorry
+
+/-- The two numerical inputs to [WL] `lem:cross-wrapping`(ii) at step `k`. -/
+structure SpeciesSumConditions (S : PC.TubeSetting) (c : DressedRunConstants Λ PC.A₁ PC.p₀)
+    (x : ℕ → ℝ) (j₀ k : ℕ) : Prop where
+  /-- Iterated [WL] `eq:rho-ratio` along the tube history, with `(1 + β₀)^6 ≤ 3`. -/
+  rho_le : ∀ j ∈ Icc 1 k, c.params.rho ((S.parameterSystem x).coupling j) ≤
+    3 ^ (k - j) * c.params.rho ((S.parameterSystem x).coupling k)
+  /-- [WL] `lem:stopping-index` and `min(ν_×, c_att) L² (log γ_q⁻²)^r ≥ 2` for `k ≤ K'`. -/
+  scale_le : 2 ≤ min c.remainder.νx c.catt * (L : ℝ) ^ (j₀ - k) / S.cubeSystem.M
+
+/-- [WL] `lem:cross-wrapping`(iii), first assertion. The species inputs remain a debt
+of the run until `lem:space-inclusion`(ii) bounds the current sizes by the recorded ones. -/
 theorem oldSum_runBounds_le {π : ∀ i, UnitaryRep G (d i)} {a : ℂ} {hG : G.LieInput}
     (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E k) a hG)
     (hZ : t.label.NoLargeFields) (hk : k ≤ j₀)
-    (hρ : ∀ j ∈ Icc 1 k, c.params.rho ((S.parameterSystem x).coupling j) ≤
-      3 ^ (k - j) * c.params.rho ((S.parameterSystem x).coupling k))
-    (hs : 2 ≤ min c.remainder.νx c.catt * (L : ℝ) ^ (j₀ - k) / S.cubeSystem.M)
+    (hc : S.SpeciesSumConditions c x j₀ k)
     (hx : F.HasSpeciesProduction c.toDressedLoopConstants {W | F.IsCrossSpecies W}
       (fun j ↦ (S.runBounds c x E j).crossProductionBound))
     (hw : F.HasSpeciesProduction c.toDressedLoopConstants {W | F.IsWrappingSpecies W}
       (fun j ↦ (S.runBounds c x E j).wrapProductionBound)) :
     F.oldSum c.toDressedLoopConstants ≤
       ENNReal.ofReal ((c.Cc + 8 * c.CS') * c.params.rho ((S.parameterSystem x).coupling k)) := by
+  obtain ⟨hρ, hs⟩ := hc
   let ρ (j : ℕ) := c.params.rho ((S.parameterSystem x).coupling j)
   have hρk : 0 ≤ ρ k := c.params.rho_nonneg _
   have bound (P : Set (TermGroup S.cubeSystem (S.loopPath hj₀ E) t.label.ord_le))
@@ -61,13 +80,12 @@ theorem oldSum_runBounds_le {π : ∀ i, UnitaryRep G (d i)} {a : ℂ} {hG : G.L
       (hp : F.HasSpeciesProduction c.toDressedLoopConstants P
         (fun j ↦ 2 * c.CS' * ρ j * expDecay (r * (L : ℝ) ^ (k - j)) D)) (𝔫) :
       ∑' W, {W | W ∈ P ∧ 𝔫 ∈ W.2.traversalsAt (L ^ k)}.indicator
-        (F.speciesWeight c.toDressedLoopConstants) W ≤ ENNReal.ofReal (4 * c.CS' * ρ k) := by
-    have hle : expDecay r D ≤ 1 := by
-      simpa [expDecay] using expDecay_anti hr (bot_le : (0 : ℕ∞) ≤ D)
+        (F.withoutTheta.stepWeight c.toDressedLoopConstants) W ≤
+          ENNReal.ofReal (4 * c.CS' * ρ k) := by
     have hCS := c.CS'_nonneg
     exact (hp.tsum_species_le_of_decay hCS hρk hρ PC.three_le_L hD 𝔫).trans
-      (ENNReal.ofReal_le_ofReal (mul_le_of_le_one_right (by positivity) hle))
-  refine h.oldSum_le hZ rfl c.Cc_nonneg c.CS'_nonneg hρk ?_ ?_
+      (ENNReal.ofReal_le_ofReal (mul_le_of_le_one_right (by positivity) (expDecay_le_one hr D)))
+  refine h.oldSum_le hZ le_rfl c.Cc_nonneg c.CS'_nonneg hρk ?_ ?_
   · let r := c.remainder.νx * (L : ℝ) ^ (j₀ - k) / S.cubeSystem.M
     have hr : 2 ≤ r := hs.trans (div_le_div_of_nonneg_right
       (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)) (by positivity))
@@ -96,12 +114,9 @@ theorem oldSum_runBounds_le {π : ∀ i, UnitaryRep G (d i)} {a : ℂ} {hG : G.L
       exact hs.trans (div_le_div_of_nonneg_right
         (mul_le_mul (min_le_right _ _) ha (by positivity) h0.le) (by positivity))
     intro j hj m
-    have hcell : S.cubeSystem.cellNum j = S.cubeSystem.cellNum k * L ^ (k - j) := by
-      change 2 * L ^ (S.mT + S.k - j) = 2 * L ^ (S.mT + S.k - k) * L ^ (k - j)
-      rw [mul_assoc, ← pow_add, show S.mT + S.k - k + (k - j) = S.mT + S.k - j by omega]
     have he : r * (L : ℝ) ^ (k - j) * S.cubeSystem.cellNum k =
         c.catt * S.cubeSystem.cellNum j / S.cubeSystem.M := by
-      rw [hcell, Nat.cast_mul, Nat.cast_pow]
+      rw [S.cellNum_eq_cellNum_mul_pow hj (hk.trans hj₀), Nat.cast_mul, Nat.cast_pow]
       unfold r
       ring
     simp only [expDecay_natCast, he]
@@ -110,7 +125,7 @@ theorem oldSum_runBounds_le {π : ∀ i, UnitaryRep G (d i)} {a : ℂ} {hG : G.L
 /-- [WL] `lem:cross-wrapping`(iii), second assertion, with `P_j = L^{j₀-j} P_q`.
 The bound per traversal is `2 C_{S'} ρ_j exp(-ν_× d_j / M)`. -/
 theorem tsum_crossGroups_runBounds_le {j : ℕ} (hj : j ≤ k) (hj' : j ≤ j₀)
-    (hx : F.HasSpeciesProduction c.toDressedLoopConstants {W | F.IsCrossSpecies W}
+    (hx : F.HasWeightedSpeciesProduction c.toDressedLoopConstants {W | F.IsCrossSpecies W}
       (fun i ↦ (S.runBounds c x E i).crossProductionBound)) :
     ∑' W, (F.crossGroups j).indicator (fun W ↦
       ENNReal.ofReal (Real.exp (F.θ W + c.ν * W.2.size)) * F.stepNorm W) W ≤
@@ -125,5 +140,24 @@ theorem tsum_crossGroups_runBounds_le {j : ℕ} (hj : j ≤ k) (hj' : j ≤ j₀
   rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by positivity),
     ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_natCast, ENNReal.ofReal_natCast]
   exact mul_le_mul' (by exact_mod_cast S.card_loopTraversals_loopPath_le E hj₀ hj') le_rfl
+
+/-- The contribution of generation `j` to [WL] `eq:cross-bound` from the θ-free production
+clause. The size rate `15/16` leaves exactly enough room for the current θ. -/
+theorem tsum_crossWeight_runBounds_le {π : ∀ i, UnitaryRep G (d i)} {a : ℂ} {hG : G.LieInput}
+    (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E k) a hG)
+    {y : t.Field} (hy : t.integrand y ≠ 0) {j : ℕ} (hj : j ≤ k) (hj' : j ≤ j₀)
+    (hx : F.HasSpeciesProduction c.toDressedLoopConstants {W | F.IsCrossSpecies W}
+      (fun i ↦ (S.runBounds c x E i).crossProductionBound)) :
+    ∑' W, (F.crossGroups j).indicator (fun W ↦
+      ENNReal.ofReal (F.crossWeight c.toDressedLoopConstants a hG y W)) W ≤
+      ENNReal.ofReal (E.perimeterSum * (L : ℝ) ^ (j₀ - j) *
+        (S.runBounds c x E j).crossProductionBound) := by
+  refine le_trans ?_ (tsum_crossGroups_runBounds_le (F := F.withoutTheta) hj hj' hx)
+  refine tsum_le_tsum fun W ↦ Set.indicator_le_indicator' fun hW ↦ ?_
+  rw [DressedLoopForm.crossWeight, ENNReal.ofReal_mul (Real.exp_pos _).le, ofReal_norm]
+  refine mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 ?_))
+    (h.enorm_insertionAt_le_stepNorm hy W)
+  simp only [DressedLoopForm.withoutTheta, Pi.zero_apply, zero_add, crossSizeRate]
+  linarith [h.θ_le W hW.1.1]
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

@@ -292,14 +292,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
   -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
-  -- Keep the estimate with θ for each generation, then use space inclusion for the current
-  -- supremum and sum the generations to bound the old sum and the cross term.
+  -- Recover both species from the recorded sizes by space inclusion. The spare size
+  -- exponents pay for θ in the old sum and the cross term.
+  have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
-  have _ := @DressedLoopForm.HasSpeciesProduction.of_madeWeight.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction.{0}
   have _ := @oldSum_runBounds_le
-  have _ := @tsum_crossGroups_runBounds_le
+  have _ := @tsum_crossWeight_runBounds_le
   -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
   -- about the real configurations of the step, on which the estimates of Schwarz of
   -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts

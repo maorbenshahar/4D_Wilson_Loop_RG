@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.InsertionDeviation
+public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 
@@ -226,13 +227,7 @@ theorem wrapBound_runBounds_le {n : ℕ} (hn : n ≤ S.mT + S.k) (hL : 2 ≤ L) 
     positivity
   have hcell : ∀ j ∈ Icc 1 n, (S.cubeSystem.cellNum j : ℝ) =
       S.cubeSystem.cellNum n * (L : ℝ) ^ (n - j) := fun j hj ↦ by
-    have hjn := (mem_Icc.1 hj).2
-    have : S.cubeSystem.cellNum j = S.cubeSystem.cellNum n * L ^ (n - j) := by
-      change 2 * L ^ (S.mT + S.k - j) = 2 * L ^ (S.mT + S.k - n) * L ^ (n - j)
-      rw [mul_assoc, ← pow_add]
-      congr 2
-      omega
-    exact_mod_cast this
+    exact_mod_cast S.cellNum_eq_cellNum_mul_pow (mem_Icc.1 hj).2 hn
   have key := sum_Icc_pow_mul_exp_le_wrapSum (L := (L : ℝ)) hb (by exact_mod_cast hL) h0 hρ
   calc (S.runBounds c x E n).wrapBound
       = 2 * c.CS' * ∑ j ∈ Icc 1 n, (L : ℝ) ^ (n - j) *
