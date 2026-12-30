@@ -9,13 +9,12 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 
 ## Main definitions
 
-`StepGroup.vertices` consists of the vertices occurring in groups of the step.
+`StepGroup.occurringVertices` consists of the vertices occurring in groups of the step.
 The dependent vertices are the left summands, members and old occurrences.
+`StepGroup.RootedTotals` packages the majorant and the two bounds on rooted sums.
 
 ## Main statements
 
-* `SimpleGraph.tsum_indicator_le_of_rootedSumLE` sums a bound on the fibres of a
-  map to finite vertex sets over the objects contributing at a point.
 * `StepGroup.vertexSet_mem_connectedFinsetsMeeting` places each new group in the count.
 * `StepGroup.sizeBound_of_rootedSumLE` supplies the cube estimate for
   `StepGroup.tsum_production_le`, given the rooted totals and group products.
@@ -41,68 +40,7 @@ open scoped ENNReal
 
 noncomputable section
 
-namespace SimpleGraph
-
-variable {V Q I : Type*} {K : V → Finset Q} {w : V → ℝ} {d : V → Prop}
-  {ν F O : ℝ}
-
-/-- Restrict the rooted estimate to a set of vertices, extending the weights by zero
-([WL] `prop:rooted-sums`, used on the vertices that occur in the count). -/
-theorem RootedSumLE.indicator_mul {U : Set V} {f : V → ℝ}
-    (h : RootedSumLE K (fun v ↦ v ∈ U ∧ d v) (fun v ↦ w v * f v) F) :
-    RootedSumLE K d (fun v ↦ U.indicator w v * f v) F := by
-  classical
-  intro x s hs
-  simp_rw [← Set.indicator_mul_left U w f, Set.indicator, ← sum_filter]
-  refine h x _ fun v hv ↦ ?_
-  obtain ⟨hvs, hvU⟩ := mem_filter.1 hv
-  exact ⟨(hs v hvs).1, hvU, (hs v hvs).2⟩
-
-/-- [WL] `thm:size-bound`, the count with an arbitrary map `S` to vertex sets.
-Only the fibres hit by the contributing objects `s` need a bound, which may count
-all objects of the fibre. Free vertices may form singleton sets. -/
-theorem tsum_indicator_le_of_rootedSumLE (s : Set I) (S : I → Finset V) (a : I → ℝ≥0∞)
-    (x : Q) (hw : ∀ v, 0 ≤ w v) (hν : 0 < ν) (hE : F + O ≤ ν / 2)
-    (hf : RootedSumLE K (¬d ·) (fun v ↦ w v * Real.exp (2 * (ν * #(K v)))) F)
-    (hd : RootedSumLE K d (fun v ↦ w v * Real.exp (2 * (ν * #(K v)))) O)
-    (hmem : ∀ i ∈ s, S i ∈ connectedFinsetsMeeting K d x)
-    (hfibre : ∀ i ∈ s, ∑' j : {j // S j = S i}, a j ≤
-      ENNReal.ofReal (Real.exp (2 * ν) / ν) * ∏ v ∈ S i, ENNReal.ofReal (w v)) :
-    ∑' i, s.indicator a i ≤
-      ENNReal.ofReal (Real.exp (2 * ν) / ν * (F + 2 * (F + O) / ν * O)) := by
-  classical
-  obtain ⟨hsum, htree⟩ := tsum_prod_le_of_rootedSumLE hw hν hE hf hd x
-  let T := connectedFinsetsMeeting K d x
-  let b := fun C : Finset V ↦ ENNReal.ofReal (Real.exp (2 * ν) / ν) *
-    ENNReal.ofReal (∏ v ∈ C, w v)
-  have hle (C : Finset V) :
-      ∑' j : S ⁻¹' {C}, s.indicator a j ≤ T.indicator b C := by
-    by_cases hit : ∃ i ∈ s, S i = C
-    · obtain ⟨i, hi, rfl⟩ := hit
-      rw [Set.indicator_of_mem (hmem i hi)]
-      dsimp only [b]
-      rw [ENNReal.ofReal_prod_of_nonneg fun v _ ↦ hw v]
-      exact (tsum_le_tsum fun j : S ⁻¹' {S i} ↦ s.indicator_le_self a j).trans (hfibre i hi)
-    have hout (j : S ⁻¹' {C}) : (j : I) ∉ s := fun hj ↦ hit ⟨j, hj, j.property⟩
-    simp [hout]
-  rw [← tsum_fiberwise (s.indicator a) S]
-  refine (tsum_le_tsum hle).trans ?_
-  rw [← _root_.tsum_subtype T b]
-  dsimp only [b]
-  rw [ENNReal.tsum_mul_left, ← ENNReal.ofReal_tsum_of_nonneg
-    (fun _ ↦ prod_nonneg fun v _ ↦ hw v) hsum, ENNReal.ofReal_mul (by positivity)]
-  exact mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal htree)
-
-end SimpleGraph
-
 namespace CoreLean.WilsonLoop
-
-/-- Counting every polymer as a free root saves the last, nonnegative term in
-[WL] `eq:size-bound-new`. At the collar take `A = Eα + E'α` (`prop:collar-count`). -/
-theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO : 0 ≤ B + O) :
-    A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
-  rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
-  exact le_add_of_nonneg_right (by positivity)
 
 namespace StepGroup
 
@@ -116,22 +54,40 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond 
 variable (hk F P) in
 /-- The vertex universe of the count in [WL] `thm:size-bound`. In particular a
 polymer occurs with its set of clusters after forgetting the link choices. -/
-def vertices : Set (TermConstituent γ t.label.ord_le hk) :=
+def occurringVertices : Set (TermConstituent γ t.label.ord_le hk) :=
   {v | ∃ A : StepGroup hk F P, v ∈ A.vertexSet}
 
-theorem vertexSet_subset_vertices : (A.vertexSet : Set _) ⊆ vertices hk F P :=
-  fun _ hv ↦ ⟨A, hv⟩
+variable (hk F P) in
+/-- Free roots in [WL] `prop:rooted-sums` are the occurring polymer vertices. -/
+abbrev freeVertices (v : TermConstituent γ t.label.ord_le hk) : Prop :=
+  v ∈ occurringVertices hk F P ∧ ¬v.isLeft
+
+variable (hk F P) in
+/-- Dependent roots are the occurring members and old occurrences. -/
+abbrev dependentVertices (v : TermConstituent γ t.label.ord_le hk) : Prop :=
+  v ∈ occurringVertices hk F P ∧ v.isLeft
+
+@[simp]
+theorem mem_occurringVertices {v : TermConstituent γ t.label.ord_le hk} :
+    v ∈ occurringVertices hk F P ↔ ∃ A : StepGroup hk F P, v ∈ A.vertexSet :=
+  Iff.rfl
+
+/-- Every group contributes only vertices in the count of [WL] `thm:size-bound`. -/
+theorem vertexSet_subset_occurringVertices :
+    (A.vertexSet : Set _) ⊆ occurringVertices hk F P :=
+  fun _ hv ↦ mem_occurringVertices.2 ⟨A, hv⟩
 
 /-- [WL] `eq:vertex-weights`. A constituent assigned to a member or occurrence
 vertex is that vertex itself. -/
 theorem vertexOf_eq_self_of_isLeft {u} (h : (A.vertexOf u).isLeft) :
     A.vertexOf u = u := by
-  classical
   rcases u with ((W | o) | M)
-  · rw [vertexOf] at h ⊢
-    split_ifs at h ⊢ <;> first | contradiction | rfl
-  · rfl
-  · contradiction
+  · by_cases ht : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched
+    · obtain ⟨M, hM, hW⟩ := ht
+      simp [A.vertexOf_of_mem_touched hM hW] at h
+    exact A.vertexOf_of_not_mem_touched ht
+  · exact A.vertexOf_inl_inr o
+  · simp at h
 
 /-- A singleton on the dependent side comes from a single old member
 ([WL] `thm:size-bound`). An occurrence must be tied to a member. -/
@@ -161,13 +117,11 @@ theorem weightedSize_groupProduct (c : DressedLoopConstants Λ) (τ : ℝ) (p : 
   rw [weightedSize, zero_add, ENNReal.ofReal_mul (Real.exp_pos _).le,
     ENNReal.ofReal_natCast, mul_right_comm, groupWeight]
 
-/-- A finite cube sum provides real product bounds for [WL] `eq:group-product`.
-The exponential and the cube count are strictly positive. This lets us pass to a
-real product on contributing groups even for factors defined by suprema. -/
+/-- Pointwise finiteness of the contributing weights gives real products for
+[WL] `eq:group-product`, even when the individual factors are defined by suprema. -/
 theorem exists_ofReal_eq_groupProduct {c : DressedLoopConstants Λ} {τ : ℝ}
     {p : StepGroup hk F P → ℝ≥0∞}
-    (hfin : ∀ Δ, ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inr Δ)}.indicator
-      (fun A ↦ A.groupWeight c τ (p A)) A < ⊤) :
+    (hfin : ∀ (A : StepGroup hk F P) Δ, A.IsMadeAt (.inr Δ) → A.groupWeight c τ (p A) ≠ ⊤) :
     ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧ ∀ A Δ, A.IsMadeAt (.inr Δ) →
       ENNReal.ofReal (B A) = A.groupProduct τ (p A) := by
   classical
@@ -175,14 +129,7 @@ theorem exists_ofReal_eq_groupProduct {c : DressedLoopConstants Λ} {τ : ℝ}
       ∀ Δ, A.IsMadeAt (.inr Δ) → ENNReal.ofReal b = A.groupProduct τ (p A) := by
     by_cases h : ∃ Δ, A.IsMadeAt (.inr Δ)
     · obtain ⟨Δ, hΔ⟩ := h
-      have hlt := lt_of_le_of_lt (le_tsum _ A) (hfin Δ)
-      rw [Set.indicator_of_mem hΔ] at hlt
-      have hprod : A.groupProduct τ (p A) ≠ ⊤ := by
-        intro htop
-        have hcard := card_pos.2 A.toInsertionGroup.domain_nonempty
-        rw [groupWeight, htop, ENNReal.mul_top (by positivity),
-          ENNReal.top_mul (by positivity)] at hlt
-        exact lt_irrefl _ hlt
+      have hprod := A.groupProduct_ne_top_of_groupWeight_ne_top (hfin A Δ hΔ)
       exact ⟨_, ENNReal.toReal_nonneg, fun _ _ ↦ ENNReal.ofReal_toReal hprod⟩
     exact ⟨0, le_rfl, fun Δ hΔ ↦ (h ⟨Δ, hΔ⟩).elim⟩
   choose B hB hprod using hex
@@ -216,58 +163,63 @@ variable {τ : ℝ} (hΛ : 2 ≤ Λ) (hτ : τ ≤ c.ν / C.M)
     (TermGroup C γ t.label.ord_le) → ℝ≥0∞}
   {w : TermConstituent γ t.label.ord_le hk → ℝ}
   (hb : ClusterBounds P D φ φ₀ φb)
-  (hH : ∀ M, .inr M ∈ vertices hk F P → ∀ x ∈ D, H M x ≤ R M)
-  (hw : ∀ v ∈ vertices hk F P, 0 ≤ w v)
-  (hmajor : ∀ v ∈ vertices hk F P,
-    ENNReal.ofReal (Real.exp (4 * c.ν * vertexSize Λ v)) *
-      vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge φb Γ) v ≤
-        ENNReal.ofReal (w v))
+  (hH : ∀ M, .inr M ∈ occurringVertices hk F P → ∀ x ∈ D, H M x ≤ R M)
   {Ef Eo : ℝ}
 
-include hF hP hγ hΛ hτ hb hH hw hmajor in
+variable (hk F P c φb R w) in
+/-- The majorant and the free and dependent totals of [WL] `prop:rooted-sums` and
+`eq:rooted-totals`. Each marked vertex pays once for each of its clusters. -/
+structure RootedTotals (Ef Eo : ℝ) : Prop where
+  nonneg : ∀ v ∈ occurringVertices hk F P, 0 ≤ w v
+  majorant : ∀ v ∈ occurringVertices hk F P,
+    ENNReal.ofReal (Real.exp (4 * c.ν * vertexSize Λ v)) *
+      vertexActivity F (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge φb Γ) v ≤
+        ENNReal.ofReal (w v)
+  free : RootedSumLE (vertexCubes Λ) (freeVertices hk F P)
+    (rootedWeight (vertexCubes Λ) c.ν w) Ef
+  dependent : RootedSumLE (vertexCubes Λ) (dependentVertices hk F P)
+    (rootedWeight (vertexCubes Λ) c.ν w) Eo
+
+include hF hP hγ hΛ hτ hb hH in
 /-- [WL] `thm:size-bound` for the actual product of factors on any evaluation set.
 The free total `Ef` counts all polymer roots, and `Eo` counts member and occurrence
 roots. Both rooted sums run only over vertices realised by groups. -/
-theorem tsum_groupWeight_le_of_rootedSumLE (hE : Ef + Eo ≤ c.ν / 2)
-    (hf : RootedSumLE (vertexCubes Λ) (fun v ↦ v ∈ vertices hk F P ∧ ¬v.isLeft)
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(vertexCubes Λ v)))) Ef)
-    (ho : RootedSumLE (vertexCubes Λ) (fun v ↦ v ∈ vertices hk F P ∧ v.isLeft)
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(vertexCubes Λ v)))) Eo)
+theorem tsum_groupWeight_le_of_rootedSumLE
+    (hR : RootedTotals hk F P c φb R w Ef Eo) (hE : Ef + Eo ≤ c.ν / 2)
     (Δ : (C.pi (k + 1) hk).Idx) :
     ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inr Δ)}.indicator
         (fun A ↦ A.groupWeight c τ (A.factorProduct D φ φ₀ H)) A ≤
       ENNReal.ofReal (Real.exp (2 * c.ν) / c.ν * (Ef + 2 * (Ef + Eo) / c.ν * Eo)) := by
   refine tsum_indicator_le_of_rootedSumLE _ vertexSet _ Δ
-    (Set.indicator_nonneg hw) c.ν_pos hE hf.indicator_mul ho.indicator_mul
+    (Set.indicator_nonneg hR.nonneg) c.ν_pos hE hR.free.indicator_mul hR.dependent.indicator_mul
     (fun A ha ↦ A.vertexSet_mem_connectedFinsetsMeeting hF hP hγ ha) ?_
   intro A _
-  have hM := fun M h ↦ hH M (A.vertexSet_subset_vertices (mem_toRight.1 h))
+  have hM := fun M h ↦ hH M (A.vertexSet_subset_occurringVertices (mem_toRight.1 h))
   refine (tsum_weight_vertexSet_le hF hP hγ hΛ hτ D φ φ₀ φb A.vertexSet H R hb hM).trans ?_
   refine mul_le_mul' le_rfl (prod_le_prod fun v hv ↦ ?_)
-  have hv' := A.vertexSet_subset_vertices hv
+  have hv' := A.vertexSet_subset_occurringVertices hv
   rw [Set.indicator_of_mem hv']
-  exact hmajor v hv'
+  exact hR.majorant v hv'
 
-variable {Eα Eβ : ℝ} (hα : 0 ≤ Eα) (hβ : 0 ≤ Eβ)
-  (hE : Eα + Eβ + Eo ≤ c.ν / 2)
-  (hf : RootedSumLE (vertexCubes Λ) (fun v ↦ v ∈ vertices hk F P ∧ ¬v.isLeft)
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(vertexCubes Λ v)))) (Eα + Eβ))
-  (ho : RootedSumLE (vertexCubes Λ) (fun v ↦ v ∈ vertices hk F P ∧ v.isLeft)
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(vertexCubes Λ v)))) Eo)
+variable {Eα Eβ : ℝ} (hR : RootedTotals hk F P c φb R w (Eα + Eβ) Eo)
+  (hα : 0 ≤ Eα) (hβ : 0 ≤ Eβ) (hE : Eα + Eβ + Eo ≤ c.ν / 2)
 
-include hF hP hγ hΛ hτ hb hH hw hmajor hα hβ hE hf ho
+include hF hP hγ hΛ hτ hb hH hR hα hβ hE
 
 /-- The cube inequality of [WL] `eq:size-bound-new`, in the form used by
-`tsum_production_le`. Any partition supplying the two totals suffices. For
-`eq:collar-count` use `Eα + E'α` in place of `Eα` throughout. The real product
-`B` need agree with `eq:group-product` only on contributing groups. -/
+`tsum_production_le`. Any partition supplying the two totals suffices. The real product
+`B` need agree with `eq:group-product` only on contributing groups.
+
+Replacing `Eα` by `Eα + E'α` gives the bracket of `eq:collar-count` for `StepGroup`.
+The full `prop:collar-count` still needs the collar occurrences `ξ'`, exterior tensors
+and suprema over outer fields and the collar space. -/
 theorem sizeBound_of_rootedSumLE
     {B : StepGroup hk F P → ℝ}
     (hB : ∀ A Δ, A.IsMadeAt (.inr Δ) →
       ENNReal.ofReal (B A) = A.groupProduct τ (A.factorProduct D φ φ₀ H)) :
     SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
   intro Δ
-  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hw hmajor hE hf ho Δ
+  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hE Δ
   refine le_trans (le_of_eq (tsum_congr ?_)) (h.trans ?_)
   · intro A
     by_cases ha : A.IsMadeAt (.inr Δ)
@@ -275,22 +227,28 @@ theorem sizeBound_of_rootedSumLE
         A.weightedSize_groupProduct]
     rw [Set.indicator_of_notMem ha, Set.indicator_of_notMem ha]
   · exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left
-      (le_sizeBoundTotal c.ν_pos.le hα (add_nonneg hβ (ho.nonneg Δ)))
+      (le_sizeBoundTotal c.ν_pos.le hα (add_nonneg hβ (hR.dependent.nonneg Δ)))
       (div_nonneg (Real.exp_pos _).le c.ν_pos.le))
 
 /-- [WL] `thm:size-bound` with a choice of nonnegative real products. The
 rooted estimates themselves ensure finiteness wherever the production estimate
-needs the product, also with the totals of `prop:collar-count`. -/
+needs the product. The substitution `Eα ↦ Eα + E'α` gives only the bracket of
+`eq:collar-count` for `StepGroup`. Groups with collar occurrences or exterior tensors
+and the suprema over outer fields and the collar space remain outside this result. -/
 theorem exists_sizeBound_of_rootedSumLE :
     ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧
       (∀ A Δ, A.IsMadeAt (.inr Δ) →
         ENNReal.ofReal (B A) = A.groupProduct τ (A.factorProduct D φ φ₀ H)) ∧
       SizeBound c.ν (extentRate c.ν Λ) (sizeBoundTotal c.ν Eα Eβ Eo) B := by
-  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hw hmajor hE hf ho
-  obtain ⟨B, hB, hprod⟩ :=
-    exists_ofReal_eq_groupProduct fun Δ ↦ (h Δ).trans_lt ENNReal.ofReal_lt_top
+  have h := tsum_groupWeight_le_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hE
+  have hfin (A : StepGroup hk F P) (Δ) (hΔ : A.IsMadeAt (.inr Δ)) :
+      A.groupWeight c τ (A.factorProduct D φ φ₀ H) ≠ ⊤ := by
+    have hle := (le_tsum _ A).trans (h Δ)
+    rw [Set.indicator_of_mem hΔ] at hle
+    exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle
+  obtain ⟨B, hB, hprod⟩ := exists_ofReal_eq_groupProduct hfin
   exact ⟨B, hB, hprod,
-    sizeBound_of_rootedSumLE hF hP hγ hΛ hτ hb hH hw hmajor hα hβ hE hf ho hprod⟩
+    sizeBound_of_rootedSumLE hF hP hγ hΛ hτ hb hH hR hα hβ hE hprod⟩
 
 end StepGroup
 
