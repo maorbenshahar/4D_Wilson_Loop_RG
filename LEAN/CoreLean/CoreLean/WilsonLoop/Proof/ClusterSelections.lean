@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeriesTail
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Log.Summable
 public import CoreLean.WilsonLoop.Proof.TermFactors
 public import Mathlib.Data.Finset.Interval
 
@@ -15,8 +15,7 @@ At a fixed carrier and cluster, `some T` denotes the link with set `T`, and
 
 ## Main statements
 
-`TermConstituent.vacuumCount_le` bounds the number of incompatible marked polymers.
-`sum_clusterSelections_le` charges all selections to one factor of `eq:vertex-constants`.
+`sum_clusterSelections_le` charges all selections to one `selectionCharge` of `eq:vertex-constants`.
 
 ## Implementation notes
 
@@ -37,36 +36,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-open _root_.CoreLean.PolymerGrid in
-/-- Distinct admissible marked polymers have distinct witnesses in the closed wall
-neighbourhood of the cluster support ([WL] `lem:group-weight`). -/
-theorem TermConstituent.vacuumCount_le {C : CubeSystem} {κ : Type*}
-    {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
-    {R : TermGroup C γ hk → TermGroup C γ hk → Prop}
-    {s : Finset (TermConstituent γ hk hk')}
-    (hs : (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R))
-    (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) :
-    vacuumCount s Γ ≤ 9 * (Γ.map card).sum := by
-  classical
-  have hcard : #Γ.sup ≤ (Γ.map card).sum := by
-    induction Γ using Multiset.induction_on with
-    | empty => simp
-    | cons Z Γ ih =>
-      rw [Multiset.sup_cons, Multiset.map_cons, Multiset.sum_cons]
-      exact (card_union_le _ _).trans (Nat.add_le_add_left ih _)
-  refine le_trans ?_ ((card_nbhd Γ.sup).trans (Nat.mul_le_mul_left 9 hcard))
-  let U := s.toRight.filter fun M ↦ Cubes.ClusterNotSim Γ M.polymer
-  have witness (M : U) : ∃ c ∈ M.1.polymer, c ∈ nbhd Γ.sup := by
-    obtain ⟨Z, hZ, hi⟩ := (mem_filter.1 M.2).2
-    exact exists_mem_nbhd (notSim_comm.1 (hi.mono (Multiset.le_sup hZ) Subset.rfl))
-  choose c hc hc' using witness
-  refine card_le_card_of_injective (f := fun M : U ↦ ⟨c M, hc' M⟩) ?_
-  intro M M' e
-  have he : c M = c M' := congrArg Subtype.val e
-  exact Subtype.ext (eq_of_not_disjoint_polymer hs
-    (mem_toRight.1 (mem_filter.1 M.2).1) (mem_toRight.1 (mem_filter.1 M'.2).1)
-    (not_disjoint_iff.2 ⟨_, hc M, he.symm ▸ hc M'⟩))
-
 section Estimate
 
 variable {β ι X : Type*} (D : Set X) (φ : X → ι → ℂ) (φ₀ : ι → ℂ)
@@ -82,26 +51,11 @@ def clusterSelections [DecidableEq β] (I : Finset β) (p : β) :
     Finset (Finset (Option (Finset β))) :=
   (insertNone (Icc {p} I)).powerset.erase ∅
 
-private theorem enorm_exp_sub_one_le {z : ℂ} {r : ℝ} (h : ‖z‖ ≤ r) :
-    ‖Complex.exp z - 1‖ₑ ≤ ENNReal.ofReal (r * Real.exp r) := by
-  rw [← ofReal_norm]
-  exact ENNReal.ofReal_le_ofReal ((Complex.norm_exp_sub_one_le_exp_norm_sub_one z).trans
-    ((sub_le_sub (Real.exp_le_exp.mpr h) (le_refl 1)).trans (Real.exp_sub_one_le_mul_exp r)))
-
-private theorem sum_nonempty_le {α : Type*} [DecidableEq α] (s : Finset α)
-    (f : α → ℝ≥0∞) (w : α → ℝ) (hw : ∀ i, 0 ≤ w i)
-    (hf : ∀ i, f i ≤ ENNReal.ofReal (w i)) {x : ℝ} (hx : ∑ i ∈ s, w i ≤ x) :
-    ∑ t ∈ s.powerset.erase ∅, ∏ i ∈ t, f i ≤ ENNReal.ofReal (x * Real.exp x) := by
-  calc
-    _ ≤ ENNReal.ofReal (∑ t ∈ s.powerset.erase ∅, ∏ i ∈ t, w i) := by
-      rw [ENNReal.ofReal_sum_of_nonneg fun _ _ ↦ prod_nonneg fun i _ ↦ hw i]
-      refine sum_le_sum fun t _ ↦ ?_
-      rw [ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hw i]
-      exact prod_le_prod fun i _ ↦ hf i
-    _ ≤ _ := by
-      rw [sum_erase_eq_sub (empty_mem_powerset _), prod_empty, ← prod_one_add]
-      refine ENNReal.ofReal_le_ofReal (le_trans ?_ (Real.exp_sub_one_le_mul_exp x))
-      exact sub_le_sub ((Real.prod_one_add_le_exp_sum s hw).trans (Real.exp_le_exp.2 hx)) le_rfl
+/-- The charge `ξ` of [WL] `eq:vertex-constants` for a cluster of size `n`
+with coefficient bound `b`. -/
+def selectionCharge (n : ℕ) (b : ℝ) : ℝ≥0∞ :=
+  let x := 2 * Real.exp (9 * Real.log 2 * n) * b
+  ENNReal.ofReal (x * Real.exp x)
 
 private theorem selection_cost_le {s n : ℕ} {b : ℝ} (hs : 1 ≤ s) (hn : s ≤ 9 * n)
     (hb : 0 ≤ b) (hsmall : 9 * (n : ℝ) * b ≤ 1 / 1000) :
@@ -133,19 +87,18 @@ theorem sum_clusterSelections_le [DecidableEq β] {I : Finset β} {p : β}
     (h₀ : ‖φ₀ Γ‖ ≤ b) (hφ : ∀ x ∈ D, ‖φ x Γ‖ ≤ b)
     (hsmall : 9 * (n : ℝ) * b ≤ 1 / 1000) :
     ∑ t ∈ clusterSelections I p, ∏ i ∈ t, selectionFactor D φ φ₀ #I Γ i ≤
-      ENNReal.ofReal (2 * Real.exp (9 * Real.log 2 * n) * b *
-        Real.exp (2 * Real.exp (9 * Real.log 2 * n) * b)) := by
+      selectionCharge n b := by
   have hs : 1 ≤ #I := card_pos.mpr ⟨_, hp⟩
   have hb := (norm_nonneg _).trans h₀
   let w (i : Option (Finset β)) : ℝ :=
     i.elim (↑(#I - 1) * b * Real.exp (↑(#I - 1) * b)) fun _ ↦ 2 * b * Real.exp (2 * b)
-  refine sum_nonempty_le _ _ w ?_ ?_ ?_
+  refine ENNReal.sum_nonempty_le _ _ w ?_ ?_ ?_
   · rintro (_ | T) <;> simp only [w, Option.elim] <;> positivity
   · rintro (_ | T)
-    · apply enorm_exp_sub_one_le
+    · apply Complex.enorm_exp_sub_one_le
       rw [norm_mul, ← Nat.cast_one (R := ℂ), ← Nat.cast_sub hs, Complex.norm_natCast]
       exact mul_le_mul_of_nonneg_left h₀ (by positivity)
-    · refine iSup₂_le fun x hx ↦ enorm_exp_sub_one_le ?_
+    · refine iSup₂_le fun x hx ↦ Complex.enorm_exp_sub_one_le ?_
       rw [norm_mul, norm_pow, norm_neg, norm_one, one_pow, one_mul, two_mul]
       exact (norm_sub_le _ _).trans (add_le_add (hφ x hx) h₀)
   · simp only [sum_insertNone, w, Option.elim, sum_const, nsmul_eq_mul,
@@ -164,9 +117,11 @@ def selection : Finset (Option (Finset (Finset G.Idx))) :=
   (M.links.filter (·.2 = Γ)).image (fun l ↦ some l.1) ∪
     if Γ ∈ M.vacuum then {none} else ∅
 
+/-- A selected link at `Γ` corresponds to the pair `(T, Γ)` in `M.links`. -/
 @[simp] theorem some_mem_selection (T) : some T ∈ M.selection Γ ↔ (T, Γ) ∈ M.links := by
   by_cases h : Γ ∈ M.vacuum <;> simp [selection, h]
 
+/-- The vacuum flag records membership in `M.vacuum`. -/
 @[simp] theorem none_mem_selection : none ∈ M.selection Γ ↔ Γ ∈ M.vacuum := by
   by_cases h : Γ ∈ M.vacuum <;> simp [selection, h]
 
@@ -195,23 +150,5 @@ theorem prod_selection {R : Type*} [CommMonoid R]
   simp
 
 end MarkedConstituent
-
-/-- Relax an injective encoding to independent finite choices at each index.
-In [WL] `lem:group-weight` the indices are carrier and cluster pairs. -/
-theorem tsum_prod_le_prod_sum {α β ι : Type*} (s : Finset ι) (t : ι → Finset β)
-    (f : ι → β → ℝ≥0∞) (c : α → ι → β) (hc : ∀ a, ∀ i ∈ s, c a i ∈ t i)
-    (hinj : ∀ a b, (∀ i ∈ s, c a i = c b i) → a = b) :
-    ∑' a, ∏ i ∈ s, f i (c a i) ≤ ∏ i ∈ s, ∑ j ∈ t i, f i j := by
-  classical
-  let u : α → (i : s) → ↥(t i) := fun a i ↦ ⟨c a i, hc a _ i.2⟩
-  have hu : Function.Injective u := by
-    intro a b h
-    exact hinj a b fun i hi ↦ congrArg Subtype.val (congrFun h ⟨i, hi⟩)
-  have h := tsum_comp_le_tsum_of_injective hu
-    (fun v ↦ ∏ i : s, f i (v i))
-  rw [tsum_fintype (β := (i : s) → ↥(t i)),
-    ← Fintype.prod_sum (fun (i : s) (j : t i) ↦ f i j)] at h
-  simp_rw [← prod_coe_sort s]
-  simpa only [sum_coe_sort] using h
 
 end CoreLean.WilsonLoop

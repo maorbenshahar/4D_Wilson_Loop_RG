@@ -13,7 +13,8 @@ from `s` on (`CubeSystem.MarksAgreeFrom`) if they have the same marks at the slo
 `def:step-regions`, `def:treated-components`, `def:r-operation`) keep the agreement:
 
 * a step reads the label only through `Z_n` (`Core/StepTransfer.lean`), so that the steps with the
-  same new sets give agreeing new labels (`Label.AgreeFrom.step`);
+  same new sets give agreeing new labels; this is the case of a constant scale of
+  `Label.AgreeAbove.step` and `CubeSystem.MarksAgreeAbove.stepIndex` (`Core/LabelAgreeAbove.lean`);
 * an operation of an old order `h ≥ s` reads the label at the scales `j ≥ h` and the marks at the
   slots of the scales `h ≤ j < n` (Core `def:treated-components`(i)–(v)), so that it has the same
   small and old components for the two labels (`Label.AgreeFrom.markedOldComponents_eq`), the same
@@ -37,7 +38,6 @@ another term (`Core/ReplayedTerms.lean`).
   is equality.
 * `Label.AgreeFrom.eq_of_Z_eq_empty`: labels which agree from a scale `s ≤ j + 1` on and have no
   large fields at the scale `j` are equal.
-* `Label.AgreeFrom.step`, `CubeSystem.MarksAgreeFrom.stepIndex`: the step.
 * `Label.AgreeFrom.isSmallOld_iff`, `Label.AgreeFrom.markedOldComponents_eq`,
   `Label.AgreeFrom.rLabel`, `CubeSystem.MarksAgreeFrom.operationIndex`: the operation of an old
   order `h ≥ s`.
@@ -145,31 +145,6 @@ theorem AgreeFrom.oldNbhd_eq {X : Finset (C.pi n ℓ.ord_le).Idx} {j : ℕ} (hj 
   split_ifs with hjn
   · rw [h.largeCubes_eq hj]
   · rfl
-
-/-! ### The step -/
-
-/-- **Steps with the same new sets keep the agreement** (Core `def:step-regions`): the step adds the
-sets `Ω_{n+1}`, `Λ_{n+1}`, `S_{n+1}` of its index and keeps the relic regions; at a new scale below
-`s` the sets need not agree. -/
-theorem AgreeFrom.step {hk : n < C.k} (p : ℓ.StepTermIndex hk) (p' : ℓ'.StepTermIndex hk)
-    (hp : s ≤ n + 1 → (p'.region : Finset (C.r (n + 1) hk).Idx) = p.region ∧ p'.R = p.R ∧
-      p'.newΛ = p.newΛ) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
-    (ℓ.step p.choice hLR).AgreeFrom s (ℓ'.step p'.choice hLR) := by
-  refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_, fun j hj ↦ ?_, h.relics_eq⟩
-  · rcases eq_or_ne j (n + 1) with rfl | hjn
-    · rw [step_Ω_succ, step_Ω_succ, StepChoice.ofCascade_region, StepChoice.ofCascade_region,
-        (hp hj).1]
-    · rw [step_Ω_of_ne _ _ hjn, step_Ω_of_ne _ _ hjn, h.Ω_eq j hj]
-  · rcases eq_or_ne j (n + 1) with rfl | hjn
-    · rw [step_Λ_succ, step_Λ_succ, StepTermIndex.newΛ_choice, StepTermIndex.newΛ_choice,
-        (hp hj).2.2]
-    · rw [step_Λ_of_ne _ _ hjn, step_Λ_of_ne _ _ hjn, h.Λ_eq j hj]
-  · rcases eq_or_ne j (n + 1) with rfl | hjn
-    · rw [step_S_succ, step_S_succ, StepChoice.newS, StepChoice.newS, StepTermIndex.R_choice,
-        StepTermIndex.R_choice, StepChoice.ofCascade_region, StepChoice.ofCascade_region,
-        (hp hj).1, (hp hj).2.1]
-    · change Function.update ℓ'.S (n + 1) _ j = Function.update ℓ.S (n + 1) _ j
-      rw [Function.update_of_ne hjn, Function.update_of_ne hjn, h.S_eq j hj]
 
 /-! ### The operation -/
 
@@ -302,40 +277,6 @@ theorem MarksAgreeFrom.hasNoRemainingMarks_iff {𝔥 𝔥' : C.HistorySlot n hn 
     C.HasNoRemainingMarks m P X 𝔥' ↔ C.HasNoRemainingMarks m P X 𝔥 :=
   forall_congr' fun q ↦ forall_congr' fun _ ↦ forall_congr' fun hq ↦ by
     rw [h q (hs.trans hq)]
-
-section Step
-
-variable {hk : n < C.k} {ℓ ℓ' : Label C n} (sm : Density.StepMarks A a₀)
-  {𝔥 𝔥' : C.HistorySlot n hk.le → A}
-
-/-- **The marks of steps with the same answers at the new scale keep the agreement** (Core
-`def:local-density`); at a new scale below `s` the answers need not agree. -/
-theorem MarksAgreeFrom.stepIndex (h : MarksAgreeFrom s 𝔥 𝔥') (p : ℓ.StepTermIndex hk)
-    (p' : ℓ'.StepTermIndex hk) (hp : s ≤ n + 1 → p'.answers = p.answers) :
-    MarksAgreeFrom s (p.index sm 𝔥) (p'.index sm 𝔥') := by
-  rintro ⟨i, b⟩ hq
-  induction i using Fin.lastCases with
-  | last =>
-    simp only [Fin.val_last] at hq
-    exact (p'.index_last sm 𝔥' b).trans
-      ((congrArg sm.mark (congrFun (hp hq) b)).trans (p.index_last sm 𝔥 b).symm)
-  | cast i =>
-    exact (p'.index_castSucc sm 𝔥' ⟨i, b⟩).trans
-      ((h ⟨i, b⟩ (by simpa using hq)).trans (p.index_castSucc sm 𝔥 ⟨i, b⟩).symm)
-
-/-- **The marks of a step keep the trivial marks below the scale `s`** if its answers at a new scale
-below `s` are marked trivially. -/
-theorem IsTrivialBelow.stepIndex (h : IsTrivialBelow s a₀ 𝔥') (p' : ℓ'.StepTermIndex hk)
-    (hp : n + 1 < s → ∀ b, sm.mark (p'.answers b) = a₀) :
-    IsTrivialBelow s a₀ (p'.index sm 𝔥') := by
-  rintro ⟨i, b⟩ hq
-  induction i using Fin.lastCases with
-  | last =>
-    simp only [Fin.val_last] at hq
-    exact (p'.index_last sm 𝔥' b).trans (hp hq b)
-  | cast i => exact (p'.index_castSucc sm 𝔥' ⟨i, b⟩).trans (h ⟨i, b⟩ (by simpa using hq))
-
-end Step
 
 section Operation
 
