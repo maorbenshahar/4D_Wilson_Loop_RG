@@ -92,6 +92,39 @@ def Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (F : Form2 N (nn h m k (j +
     Ad (uG V (up h m k j (blockIndex hj (z - s • unit _ μ - t • unit _ ν))) h z)⁻¹
       (F μ ν (blockIndex hj (z - s • unit _ μ - t • unit _ ν)))
 
+/-- **The readers of the fine plaquettes** (Supplement, `eq:two-form-average`): the pairs of a
+coarse plaquette `p_{μν}(y)`, a point `x` of the block of `y` and a shift `(s, t)` of the square
+`□_x` enumerate the fine sites `z` together with the shifts, through `z = x + s e_μ + t e_ν`. -/
+theorem sum_readers_eq {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4)
+    (f : Site (nn h m k j) → ℕ → ℕ → M) :
+    ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      f (ofs (up h m k j y) (offP h x)) s t =
+    ∑ z, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      f (z - s • unit _ μ - t • unit _ ν) s t := by
+  rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
+      ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+        f (ofs (up h m k j y) (offP h x)) s t,
+    (blockDec_bijective h m k j hj).sum_comp fun w ↦
+      ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1), f w s t, sum_comm,
+    sum_comm (s := univ)]
+  refine sum_congr rfl fun s _ ↦ ?_
+  rw [sum_comm, sum_comm (s := univ)]
+  refine sum_congr rfl fun t _ ↦ ?_
+  simp only [sub_sub]
+  exact ((Equiv.subRight (s • unit _ μ + t • unit _ ν)).sum_comp fun w ↦ f w s t).symm
+
+/-- **Every fine plaquette is read `L²` times** (Supplement, the proof of `lem:curl-average`):
+a sum over the fine sites is `L⁻²` times the sum over the readers. -/
+theorem sum_readers_translate {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4)
+    (g : Site (nn h m k j) → M) :
+    ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      g (ofs (up h m k j y) (offP h x) + s • unit _ μ + t • unit _ ν) =
+    ((2 * h + 1) ^ 2) • ∑ z, g z := by
+  rw [sum_readers_eq hj μ ν fun w s t ↦ g (w + s • unit _ μ + t • unit _ ν)]
+  have e (z : Site (nn h m k j)) (s t : ℕ) :
+      z - s • unit _ μ - t • unit _ ν + s • unit _ μ + t • unit _ ν = z := by abel
+  simp only [e, sum_const, card_range, smul_sum, smul_smul, sq]
+
 /-- The transpose of the average of a `2`-form, in one plane. -/
 theorem pair0_Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (a : ℂ)
     (F : Form2 N (nn h m k (j + 1))) (G : Form2 N (nn h m k j)) (μ ν : Fin 4) :
@@ -117,22 +150,7 @@ theorem pair0_Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (a : ℂ)
     refine sum_congr rfl fun s _ ↦ sum_congr rfl fun t _ ↦ ?_
     have e : z - s • unit _ μ - t • unit _ ν + s • unit _ μ + t • unit _ ν = z := by abel
     rw [e, ntr_Ad_mul, inv_inv]
-  have h₃ : ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-      f (ofs (up h m k j y) (offP h x)) s t =
-        ∑ z, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-          f (z - s • unit _ μ - t • unit _ ν) s t := by
-    rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
-        ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-          f (ofs (up h m k j y) (offP h x)) s t,
-      (blockDec_bijective h m k j hj).sum_comp fun w ↦
-        ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1), f w s t, sum_comm,
-      sum_comm (s := univ)]
-    refine sum_congr rfl fun s _ ↦ ?_
-    rw [sum_comm, sum_comm (s := univ)]
-    refine sum_congr rfl fun t _ ↦ ?_
-    simp only [sub_sub]
-    exact ((Equiv.subRight (s • unit _ μ + t • unit _ ν)).sum_comp fun w ↦ f w s t).symm
-  simp only [pair0, h₁, h₂, ← mul_sum, h₃]
+  simp only [pair0, h₁, h₂, ← mul_sum, sum_readers_eq hj μ ν]
   field_simp
 
 /-- **`⟨Q^{(2)}(V)ᵀF, G⟩ = ⟨F, Q^{(2)}(V)G⟩`** for the pairings at the spacings `a` and `La`. -/
