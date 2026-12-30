@@ -24,6 +24,7 @@ records the equation and value spaces at all bonds starting in the domain.
 
 ## Implementation notes
 
+`covDfw` and `covDbw` use an arbitrary bond field on the cover.
 The coarse spacing on the cover is one. The first cutoff need only have bounded
 differences on the stencils being tested. The torus statement uses physical units.
 
@@ -136,6 +137,61 @@ theorem norm_ad_error_le {W : GLN} (hu : IsU W) (hw : ‖(W : Mat) - 1‖ ≤ α
       gcongr
     _ = _ := by field_simp
 
+/-- Covariant forward difference for an arbitrary bond field on the cover
+(Core `eq:forward-difference`, Supplement `lem:tensor-divergence`). -/
+def covDfw (ε : ℝ) (U : Fin 4 → Λ → GLN) (μ : Fin 4) (f : Λ → Mat) (x : Λ) : Mat :=
+  ε⁻¹ • (Ad (U μ x) (f (x + e4 μ)) - f x)
+
+/-- Covariant backward difference on the cover (Core `eq:backward-difference`).
+The positive bond starts one step before the evaluation site. -/
+def covDbw (ε : ℝ) (U : Fin 4 → Λ → GLN) (μ : Fin 4) (f : Λ → Mat) (x : Λ) : Mat :=
+  ε⁻¹ • (Ad (U μ (x - e4 μ))⁻¹ (f (x - e4 μ)) - f x)
+
+/-- The backward transport correction in Supplement `lem:tensor-divergence`. -/
+theorem covDbw_eq_dbw_add (ε : ℝ) (U : Fin 4 → Λ → GLN) (i : Fin 4) (f : Λ → Mat) (x : Λ) :
+    covDbw ε U i f x = dbw ε i f x +
+      ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (f (x - e4 i)) - f (x - e4 i)) := by
+  rw [covDbw, dbw, ← smul_add]
+  congr 1
+  abel
+
+/-- The forward transport correction in Supplement `lem:tensor-divergence` (ii). -/
+theorem norm_covDfw_sub_dfw_le {U : Fin 4 → Λ → GLN} {i : Fin 4}
+    (hu : IsU (U i x)) (hw : ‖(U i x : Mat) - 1‖ ≤ α * ε) (hε : 0 < ε) (f : Λ → Mat) :
+    ‖covDfw ε U i f x - dfw ε i f x‖ ≤ 2 * α * ‖f (x + e4 i)‖ := by
+  rw [covDfw, dfw, ← smul_sub, sub_sub_sub_cancel_right]
+  exact norm_ad_error_le hu hw hε _
+
+variable {n : ℕ} [NeZero n]
+
+/-- Projection of a backward step in Supplement `lem:tensor-divergence`. -/
+theorem ofs_sub_e4 (z : Λ) (i : Fin 4) :
+    ofs (0 : Site n) (z - e4 i) = ofs 0 z - unit n i := by
+  rw [eq_sub_iff_add_eq, ← ofs_add_single_one, sub_add_cancel]
+
+omit [NeZero n] in
+/-- Read Core `def:differences` (i) through a lift respecting the forward bond.
+For `cubeLift`, the hypotheses are `ofs_cubeLift` and `cubeLift_add_unit`. -/
+theorem D0_lift (ε : ℝ) (U : Config N n) (ψ : Λ → Mat) (l : Site n → Λ)
+    (y : Site n) (μ : Fin 4) (hy : ofs 0 (l y) = y)
+    (hl : l (y + unit n μ) = l y + e4 μ) :
+    D0 ε U (ψ ∘ l) μ y = covDfw ε (fun i z ↦ U i (ofs 0 z)) μ ψ (l y) := by
+  simp only [D0, Dfw, Function.comp_apply, covDfw, hy, hl, ← Complex.ofReal_inv,
+    Complex.coe_smul]
+
+/-- Read Core `def:differences` (ii) through a lift respecting the three backward bonds
+in Supplement `lem:tensor-divergence`. -/
+theorem Ds2_lift (ε : ℝ) (U : Config N n) (K : Fin 4 → Fin 4 → Λ → Mat)
+    (l : Site n → Λ) (y : Site n) (μ : Fin 4) (hy : ofs 0 (l y) = y)
+    (hl : ∀ i ≠ μ, l (y - unit n i) = l y - e4 i) :
+    Ds2 ε U (fun i j ↦ K i j ∘ l) μ y =
+      ∑ i, if i ≠ μ then covDbw ε (fun j z ↦ U j (ofs 0 z)) i (K i μ) (l y) else 0 := by
+  refine sum_congr rfl fun i _ ↦ ?_
+  split_ifs with hi
+  · simp only [Dbw, Config.val, Bool.false_eq_true, ↓reduceIte, Function.comp_apply,
+      hl i hi, covDbw, ofs_sub_e4, hy, ← Complex.ofReal_inv, Complex.coe_smul]
+  · rfl
+
 /-- Summation by parts on the cover for a finitely supported source column
 (Supplement `lem:tensor-divergence` (ii)). -/
 theorem sum_mul_dbw (s : Finset Λ) (φ T : Λ → Mat) (i : Fin 4) (ε : ℝ)
@@ -164,7 +220,7 @@ theorem norm_pairing_le [NeZero N] (s : Finset Λ) (φ g p : Λ → Mat)
     (hT : ∀ i x, ‖T i x‖ ≤ B * ε) (hp : ∀ x ∈ s, ‖p x‖ ≤ B * η)
     (he : ∀ x, χ x ≠ 0 → g x = freeDiv ε T x + p x) :
     ‖∑ x ∈ s, ntr (φ x * (χ x • g x))‖ ≤
-      ∑ x ∈ s, ((∑ i, (‖ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ x)‖ +
+      ∑ x ∈ s, ((∑ i, (‖covDfw ε U i φ x‖ +
         2 * α * ‖φ (x + e4 i)‖) * (B * ε)) +
         ‖φ x‖ * (B * η + 4 * (κ * (B * ε)))) := by
   have hcut (x) (hx : x ∈ s) := cutoff_tensor univ T (p x) (hc x hx)
@@ -188,17 +244,12 @@ theorem norm_pairing_le [NeZero N] (s : Finset Λ) (φ g p : Λ → Mat)
   rw [← ntr_sum, eq]
   refine (norm_ntr_le_opNorm _).trans (norm_sum_le_of_le _ fun x hx ↦ ?_)
   refine (norm_add_le _ _).trans (add_le_add (norm_sum_le_of_le _ fun i _ ↦ ?_) ?_)
-  · have h : dfw ε i φ x = ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ x) -
-        ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ (x + e4 i)) := by
-      rw [dfw, ← smul_sub]
-      congr 1
-      abel
-    refine (norm_mul_le _ _).trans (le_trans (b := ‖dfw ε i φ x‖ * (B * ε))
+  · refine (norm_mul_le _ _).trans (le_trans (b := ‖dfw ε i φ x‖ * (B * ε))
       (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)) ?_)
     · exact (norm_cutoff_le (hc x hx) _).trans (hT i x)
-    · rw [h]
-      exact mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans
-        (add_le_add le_rfl (norm_ad_error_le (hu x hx i).1 (hu x hx i).2 hε _))) (by positivity)
+    · have h := norm_covDfw_sub_dfw_le (hu x hx i).1 (hu x hx i).2 hε φ
+      exact mul_le_mul_of_nonneg_right ((norm_le_norm_add_norm_sub _ _).trans
+        (add_le_add le_rfl h)) (by positivity)
   · refine (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
     refine (hcut x hx).2.trans ?_
     simpa using add_le_add (hp x hx) (le_refl (4 * (κ * (B * ε))))
@@ -228,33 +279,30 @@ theorem norm_Ad_list_prod_sub_le {γ : List GLN} (hγ : ∀ W ∈ γ, IsU W ∧ 
     _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
 
 /-- Supplement `lem:tensor-divergence`, the four corrections to the remainder at a
-single bond. The three backward bonds use `W i` and the forward bond uses `U`.
+single bond. The three backward bonds and the forward bond are read from `U`.
 The subspace must be preserved by these transports, as are both Lie algebras. -/
 theorem covariant_forms (S : Submodule ℝ Mat) (μ : Fin 4) (K : Fin 4 → Fin 4 → Λ → S) (ψ : Λ → S)
-    (p : S) (g : Mat) (U : GLN) (W : Fin 4 → GLN) {A P : ℝ}
+    (p : S) (g : Mat) (U : Fin 4 → Λ → GLN) {A P : ℝ}
     (hα : 0 ≤ α) (hε : 0 < ε)
-    (hu : IsU U ∧ ‖(U : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad U Z ∈ S)
-    (hw : ∀ i ≠ μ, IsU (W i) ∧ ‖(W i : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad (W i) Z ∈ S)
+    (hu : IsU (U μ x) ∧ ‖(U μ x : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad (U μ x) Z ∈ S)
+    (hw : ∀ i ≠ μ, IsU (U i (x - e4 i))⁻¹ ∧
+      ‖(↑((U i (x - e4 i))⁻¹ : GLN) : Mat) - 1‖ ≤ α * ε ∧
+      ∀ Z ∈ S, Ad (U i (x - e4 i))⁻¹ Z ∈ S)
     (hK : ∀ i ≠ μ, ‖K i μ (x - e4 i)‖ ≤ A) (hψ : ‖ψ (x + e4 μ)‖ ≤ P)
     (he : g = ↑(freeDs2 ε K μ x + dfw ε μ ψ x + p : S)) :
-    ∃ r : S, g = (∑ i, if i ≠ μ then
-        ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ x : Mat)) else 0) +
-      ε⁻¹ • (Ad U (ψ (x + e4 μ)) - (ψ x : Mat)) + (r : Mat) ∧
+    ∃ r : S, g = (∑ i, if i ≠ μ then covDbw ε U i (fun z ↦ K i μ z) x else 0) +
+      covDfw ε U μ (fun z ↦ ψ z) x + (r : Mat) ∧
       ‖r‖ ≤ ‖p‖ + 3 * (2 * α * A) + 2 * α * P := by
-  let E := fun i ↦ ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ (x - e4 i) : Mat))
-  let F := ε⁻¹ • (Ad U (ψ (x + e4 μ)) - (ψ (x + e4 μ) : Mat))
+  let E := fun i ↦ ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (K i μ (x - e4 i)) - (K i μ (x - e4 i) : Mat))
+  let F := ε⁻¹ • (Ad (U μ x) (ψ (x + e4 μ)) - (ψ (x + e4 μ) : Mat))
   let s := univ.erase μ
   have hE : ∑ i ∈ s, E i ∈ S := S.sum_mem fun i hi ↦ S.smul_mem _
     (S.sub_mem ((hw i (mem_erase.mp hi).1).2.2 _ (K i μ _).property) (K i μ _).property)
   have hF : F ∈ S := S.smul_mem _ (S.sub_mem (hu.2.2 _ (ψ _).property) (ψ _).property)
   refine ⟨p - ⟨_, hE⟩ - ⟨_, hF⟩, ?_, ?_⟩
-  · have e (i) : ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ x : Mat)) =
-        ↑(dbw ε i (K i μ) x : S) + E i := by
-      simp only [E, dbw, Submodule.coe_smul, Submodule.coe_sub, smul_sub]
-      abel
-    rw [he, freeDs2_eq_sum_erase, ← sum_filter, filter_ne']
-    simp only [e, sum_add_distrib, Submodule.coe_sub, Submodule.coe_add, Submodule.coe_sum,
-      F, dfw, Submodule.coe_smul, smul_sub, s]
+  · rw [he, freeDs2_eq_sum_erase, ← sum_filter, filter_ne']
+    simp only [covDbw_eq_dbw_add, sum_add_distrib, Submodule.coe_sub, Submodule.coe_add,
+      Submodule.coe_sum, F, E, covDfw, dbw, dfw, Submodule.coe_smul, smul_sub, s]
     abel
   · have hsum : ‖∑ i ∈ s, E i‖ ≤ 3 * (2 * α * A) := by
       refine (norm_sum_le_of_le _ (n := fun _ ↦ 2 * α * A) ?_).trans_eq
@@ -389,9 +437,8 @@ theorem exists_covariantForms_of_tensor (S : Submodule ℝ Mat) (Ω : Set Λ)
       (∀ i μ, CellBound (N := N) ε β α (tensorDivConst c α β B η) (fun x ↦ K i μ x)) ∧
       CellBound (N := N) ε β α (tensorDivConst c α β B η) (fun x ↦ ψ x) ∧
       ∀ μ x, x ∈ Ω → ‖r μ x‖ ≤ tensorDivConst c α β B η ∧ c.χ x • g μ x =
-        (∑ i, if i ≠ μ then ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (K i μ (x - e4 i)) -
-          (K i μ x : Mat)) else 0) +
-          ε⁻¹ • (Ad (U μ x) (ψ (x + e4 μ)) - (ψ x : Mat)) + (r μ x : Mat) := by
+        (∑ i, if i ≠ μ then covDbw ε U i (fun z ↦ K i μ z) x else 0) +
+          covDfw ε U μ (fun z ↦ ψ z) x + (r μ x : Mat) := by
   obtain ⟨X, hX, hsup, hdif, hhol⟩ :=
     exists_divergenceForms_of_bounded (T := fun i μ ↦ c.χ • T i μ) hε hβ hβ'
       (fun i μ x ↦ (norm_cutoff_le (c.norm_χ_le x) _).trans (hT i μ x))
@@ -415,7 +462,7 @@ theorem exists_covariantForms_of_tensor (S : Submodule ℝ Mat) (Ω : Set Λ)
         exact (hq μ x hx).1)
   choose! r hr using fun μ x (hx : x ∈ Ω) ↦
     covariant_forms S μ (fun i j ↦ c.θ • freeCurl ε X i j) (c.θ • freeDiv ε X) (v μ x)
-      (c.χ x • g μ x) (U μ x) (fun i ↦ (U i (x - e4 i))⁻¹) hα hε
+      (c.χ x • g μ x) U hα hε
       (hU x hx μ _ (Set.mem_insert _ _)) (fun i _ ↦ hU x hx i _ (by simp))
       (fun i _ ↦ (ht _ _).trans (hK i μ _)) ((ht _ _).trans (hψ _)) (by
         rw [← (hv μ x hx).1, Submodule.coe_smul]
