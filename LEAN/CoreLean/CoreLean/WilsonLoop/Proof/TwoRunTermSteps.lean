@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
@@ -288,6 +289,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
+  -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
+  -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
+  -- squares.
+  have _ := @exists_norm_actionTerm_expMul_sub_le
+  have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
+  have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
