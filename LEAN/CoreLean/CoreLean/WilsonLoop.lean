@@ -1123,6 +1123,7 @@ public import CoreLean.WilsonLoop.Core.FailedTestBackground
 public import CoreLean.WilsonLoop.Core.FailedTestPair
 public import CoreLean.WilsonLoop.Core.FailedTestSum
 public import CoreLean.WilsonLoop.Core.FamilyContinuity
+public import CoreLean.WilsonLoop.Core.FamilyFactorTensor
 public import CoreLean.WilsonLoop.Core.FamilyGridCovariance
 public import CoreLean.WilsonLoop.Core.FamilyInsertions
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
