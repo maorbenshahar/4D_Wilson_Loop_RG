@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StepRelativeCosts
 public import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
+public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
 
 /-!
@@ -53,8 +54,9 @@ variable [CompactSpace G.carrier] [NeZero N] (t : CoreTerm C G n)
   (c : DensityConstants C G) (g : ℕ → ℝ) (op : ℕ → ROperationParams) (γr : ℝ)
 
 open Classical in
-/-- The signed sum for [WL] `eq:constant-difference`. Use the step number at the full torus
-as the reference in every slot, with exactly the conventions of Core `def:relative-factor`. -/
+/-- The signed sum `∑_{i,□} (e(i,□;t) − ε_i(□;𝕋,𝕋))` over cubes of `𝗌_i` whose enlargement
+meets `Z_i`, with the numbers of `𝖪_n` (Core `def:relative-factor`, [WL] `eq:constant-difference`).
+-/
 def signedNumbersSum : ℝ :=
   ∑ j : Fin n, ∑ q : (C.s (j + 1) (t.label.succ_le_k j)).Idx with
       ¬ Disjoint ((C.s (j + 1) (t.label.succ_le_k j)).unionSites (Cubes.enlarge {q}))
@@ -86,26 +88,6 @@ namespace Label
 
 variable (ℓ : Label C n)
 
-/-- The volume of [WL] `eq:history-quantities` read from the label, indexed as in
-Core `def:local-density`. Order zero contributes nothing. -/
-theorem historyVolume_eq_sum_fin (X : Finset (Site C.size)) :
-    ℓ.historyVolume X =
-      ∑ j : Fin n, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
-  rw [historyVolume, sum_range_succ', ℓ.Z_zero, empty_inter, Scales.pointCount_empty,
-    mul_zero, add_zero, Fin.sum_univ_eq_sum_range
-      (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X))]
-
-/-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
-corresponding multiple of the total label volume. -/
-theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin n → E}
-    {b : ℝ} (hf : ∀ j : Fin n,
-      ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1))) :
-    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ := by
-  rw [historyVolume_eq_sum_fin, Nat.cast_sum, mul_sum]
-  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
-  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
-  exact hf j
-
 /-- The two regular families at the trivial pair at order `j + 1`, evaluated on `Λ` and
 summed over its inner region (Core `def:local-density`, [WL] `eq:constant-difference`). -/
 def regularTrivialValue (D : DensityCouplings N C) (a : ℂ) (hG : G.LieInput) (j : Fin n) : ℂ :=
@@ -130,8 +112,7 @@ def rTrivialValue : ℂ :=
 theorem tildeConst_sub_const :
     T.tildeConst D ℓ a hG - T.const =
       (∑ j, ℓ.regularTrivialValue D a hG j) + T.rTrivialValue ℓ a hG := by
-  rw [tildeConst, add_assoc, add_sub_cancel_left]
-  rfl
+  simp only [tildeConst, Label.regularTrivialValue, rTrivialValue, add_assoc, add_sub_cancel_left]
 
 variable (T₀ : TermAction N C P₀) (ℓ₀ : Label C n)
 

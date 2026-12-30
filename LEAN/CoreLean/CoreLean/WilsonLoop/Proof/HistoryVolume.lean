@@ -249,6 +249,32 @@ determined by the label. -/
 def historyVolume (X : Finset (Site C.size)) : ℕ :=
   ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
 
+/-- The positive orders in the label volume of [WL] `eq:history-quantities`.
+The order zero region is empty. -/
+theorem historyVolume_eq_sum_range_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume, sum_range_succ', ℓ.Z_zero, empty_inter, Scales.pointCount_empty,
+    mul_zero, add_zero]
+
+/-- The label volume of [WL] `eq:history-quantities` indexed as in Core `def:local-density`. -/
+theorem historyVolume_eq_sum_fin_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume_eq_sum_range_succ, Fin.sum_univ_eq_sum_range
+    (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X))]
+
+/-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
+corresponding multiple of the total label volume. -/
+theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin ord → E}
+    {b : ℝ} (hf : ∀ j : Fin ord,
+      ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1))) :
+    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ := by
+  rw [historyVolume_eq_sum_fin_succ, Nat.cast_sum, mul_sum]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
+  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
+  exact hf j
+
 /-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of
 fine sites, the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions,
 `∑_{n ≤ ord} C_{A,n} #_n(Z_n ∩ X)`.  It is at most `C_w P(X)`, the exponent of the weight
