@@ -137,6 +137,10 @@ the covariance is used for the domains in the ball `Q'_c` of the radius `⌊n/4�
 are large, and are among the domains which contribute an error only (Core, the proof, (P)). -/
 def Scales.halfRadius (S : Scales) : ℕ := S.size / 4 - 1
 
+/-- In lattice steps the inner radius of Core `lem:cell-energy` falls one short
+of a quarter of the torus side. -/
+theorem Scales.halfRadius_eq (S : Scales) : S.halfRadius = S.size / 4 - 1 := rfl
+
 /-- **The cube `Q'_c` fits in half the torus** (Core `lem:cell-energy`): the size `2 L^{m_𝕋 + k}`
 of the torus is not divisible by `4`, so that the sites within `¼ ℓ_𝕋 - a₀` of `c`, the ball of the
 radius `S.halfRadius`, lie in a cube of `½ ℓ_𝕋 - 2 a₀` sites.  The Core's cube `Q_c` of the side
@@ -148,7 +152,7 @@ theorem Scales.fitsHalfTorus_siteBox (S : Scales) (c : Site S.size) :
   obtain ⟨a, ha⟩ := S.odd_L.pow (n := S.mT + S.k)
   have : S.size = 2 * S.L ^ (S.mT + S.k) := rfl
   have h4 : 4 < S.size := by simpa using S.four_mul_pow_lt_size (j := 0) (Nat.zero_le _)
-  rw [halfRadius]
+  rw [halfRadius_eq]
   omega
 
 end WilsonLoop

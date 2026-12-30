@@ -10,6 +10,10 @@ Core `lem:cell-smooth`. Index both sums by all domains through the cell.
 The residual is the difference of the two readings on near domains, the
 negative affine term on omitted domains in the energy box, and zero outside
 the box. Charge the action difference to the singleton.
+
+## Main statements
+
+`CellTaylorAt.exists_cellResidual` expresses the error as a sum over domains.
 -/
 
 @[expose] public section
@@ -145,7 +149,7 @@ theorem CellTaylorAt.exists_cellResidual
   let w := fun X ↦ E₀ * (C.M : ℝ) ^ 4 * h ^ (4 + β') * Real.exp (-κ * π.linSize X) *
     (π.linSize X + 2) ^ 4
   have hw (X) : 0 ≤ w X := by unfold w h; positivity
-  have hJ : 0 ≤ cellOmittedConst C.L δ := by unfold cellOmittedConst; positivity
+  have hJ : 0 ≤ cellOmittedConst C.L δ := cellOmittedConst_nonneg _ _
   have hD' : 0 ≤ K * D * 24 := by positivity
   let f := fun z (X : π.cellDomains b cut) ↦
     E X.val ((q.gauge fun x ↦ u x).interiorPart.restrict

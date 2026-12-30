@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.CellGauge
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.AffineOneForm
 
 /-!
 # The affine part of the field in the linear gauge
@@ -10,6 +11,16 @@ Core `lem:cell-smooth`, "The affine part". The quadratic potential includes the
 diagonal correction for a forward difference. Its gradient leaves precisely the
 affine field of `lem:cell-energy`. On long paths the uniform gradient estimate
 supplements the estimate relative to the centre.
+
+## Main definitions
+
+The value and first differences at the centre determine the affine field `cellAffine`,
+its curvature `cellCurvature` and the potential `cellPotential`.
+
+## Main statements
+
+`cellAffine_eq` separates the exact form from the curvature term.
+`IsSmoothPairRep.cellAffine_remainder` controls the error and its differences.
 -/
 
 @[expose] public section
@@ -36,10 +47,12 @@ This is the curvature used in `lem:cell-energy`. -/
 def cellCurvature (a : ℝ) (o : Site n) (B : Form1 N n) (μ ν : Fin 4) : Mat :=
   D1 (a : ℂ) 1 B μ ν o
 
+/-- The curvature used in Core `lem:cell-energy` is antisymmetric. -/
 theorem cellCurvature_antisymm (a : ℝ) (o : Site n) (B : Form1 N n) (μ ν : Fin 4) :
     cellCurvature a o B ν μ = -cellCurvature a o B μ ν := by
   simp [cellCurvature, D1]
 
+/-- The affine approximation agrees with the field at the centre (Core `lem:cell-smooth`). -/
 @[simp] theorem cellAffine_self (a : ℝ) (o : Site n) (B : Form1 N n) (ν : Fin 4) :
     cellAffine a o B ν o = B ν o := by
   simp [cellAffine, linExp, crdAt]
@@ -54,12 +67,32 @@ def cellPotential (a : ℝ) (o : Site n) (B : Form1 N n) : Form0 N n :=
 
 variable {a : ℝ} {o x : Site n} {R : ℕ} {μ ν : Fin 4} {B : Form1 N n}
 
-private theorem linExp_add_smul (a : ℝ) (C D : Fin 4 → Mat) (o x : Site n) :
-    linExp a (fun i ↦ C i + (a : ℂ) • D i) (crdAt o) x =
-      linExp a C (crdAt o) x + (a : ℂ) • linExp a D (crdAt o) x := by
-  simp only [linExp, smul_add, sum_add_distrib, smul_sum]
+/-- The potential of Core `lem:cell-smooth` in integer coordinates. One factor of
+`a` converts a difference to a bond integral, another scales the linear part. -/
+theorem cellPotential_eq (a : ℝ) (o x : Site n) (B : Form1 N n) :
+    cellPotential a o B x = (a : ℂ) • AffineOneForm.potential (fun ν ↦ B ν o)
+      (fun μ ν ↦ (a : ℂ) • Dfw (a : ℂ) 1 μ (B ν) o) (fun i ↦ (crdAt o x i : ℂ)) := by
+  let T := fun i j ↦ Dfw (a : ℂ) 1 i (B j) o
+  let z := fun i ↦ (crdAt o x i : ℂ)
+  have hsym : (∑ i, ∑ j, (z i * z j) • (⅟2 : ℂ) •
+      ((a : ℂ) • T i j + (a : ℂ) • T j i)) =
+      ∑ i, ∑ j, (z i * z j) • (a : ℂ) • T j i := by
+    simp only [smul_add, sum_add_distrib]
+    rw [sum_comm (f := fun i j ↦ (z i * z j) • (⅟2 : ℂ) • (a : ℂ) • T i j),
+      ← sum_add_distrib]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [← sum_add_distrib]
+    refine sum_congr rfl fun j _ ↦ ?_
+    rw [mul_comm (z j), ← smul_add, ← two_smul ℂ, smul_invOf_smul]
+  rw [AffineOneForm.potential, hsym]
+  simp only [cellPotential, linExp, z, T, Complex.ofReal_mul, Complex.ofReal_intCast,
+    invOf_eq_inv, smul_sub, sum_sub_distrib, smul_sum, smul_add]
+  rw [sub_add_eq_add_sub, add_sub_assoc]
   congr 1
-  exact sum_congr rfl fun _ _ ↦ smul_comm _ _ _
+  · exact sum_congr rfl fun i _ ↦ by rw [smul_smul]
+  congr 1
+  · exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ by module
+  · exact sum_congr rfl fun i _ ↦ by module
 
 variable [NeZero n]
 
@@ -73,40 +106,26 @@ theorem Dfw_cellAffine (ha : 0 < a) (hR : 2 * (4 * R + 1) < n)
     h, add_sub_add_left_eq_sub, add_sub_cancel_left,
     inv_smul_smul₀ (show (a : ℂ) ≠ 0 by exact_mod_cast ha.ne')]
 
-private theorem quad_step (a : ℝ) (hR : 2 * (4 * R + 1) < n)
-    (hx : (ν, x) ∈ bondsIn (siteBox o R)) (T : Fin 4 → Fin 4 → Mat) :
-    linExp a (fun i ↦ linExp a (fun k ↦ T k i) (crdAt o) (x + unit n ν)) (crdAt o)
-        (x + unit n ν) =
-      linExp a (fun i ↦ linExp a (fun k ↦ T k i) (crdAt o) x) (crdAt o) x +
-        (a : ℂ) • linExp a (T ν) (crdAt o) x +
-        (a : ℂ) • (linExp a (fun k ↦ T k ν) (crdAt o) x + (a : ℂ) • T ν ν) := by
-  have step (C : Fin 4 → Mat) := linExp_step (a := a) (linChart_siteBox o hR) C
-    (κ := ν) (x := x) (mem_bondsIn.mp hx)
-  rw [step]
-  simp_rw [step]
-  rw [linExp_add_smul]
-
 /-- The affine part is the gradient of `λ` plus `L^{F̂}` of Core `lem:cell-energy`. -/
 theorem cellAffine_eq (ha : 0 < a) (hR : 2 * (4 * R + 1) < n)
     (hx : (ν, x) ∈ bondsIn (siteBox o R)) (B : Form1 N n) :
     cellAffine a o B ν x = D0 (a : ℂ) 1 (cellPotential a o B) ν x +
       constCurvatureForm a o (cellCurvature a o B) ν x := by
-  let T := fun μ ν ↦ Dfw (a : ℂ) 1 μ (B ν) o
-  have hF : constCurvatureForm a o (cellCurvature a o B) ν x =
-      (2 : ℂ)⁻¹ • (linExp a (fun k ↦ T k ν) (crdAt o) x - linExp a (T ν) (crdAt o) x) := by
-    simp only [constCurvatureForm_apply, cellCurvature, D1, linExp, crdAt, T, smul_sub,
-      sum_sub_distrib]
-  have step (C : Fin 4 → Mat) := linExp_step (a := a) (linChart_siteBox o hR) C
-    (κ := ν) (x := x) (mem_bondsIn.mp hx)
-  rw [hF, D0, Dfw, Pi.one_apply, Pi.one_apply, Ad_one, cellPotential, cellPotential,
-    step (fun i ↦ B i o),
-    quad_step a hR hx T, step (fun i ↦ T i i), cellAffine]
+  let T := fun i j ↦ Dfw (a : ℂ) 1 i (B j) o
+  let z := fun i ↦ (crdAt o x i : ℂ)
+  have step : (fun i ↦ (crdAt o (x + unit n ν) i : ℂ)) = z + Pi.single ν 1 := by
+    rw [(linChart_siteBox o hR).step ν x (mem_bondsIn.mp hx)]
+    funext i
+    by_cases hi : i = ν <;> simp [z, hi]
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  apply (smul_right_injective _ ha')
-  dsimp only
-  rw [smul_add, smul_add, smul_inv_smul₀ ha']
-  dsimp [T]
-  module
+  rw [D0, Dfw, Pi.one_apply, Pi.one_apply, Ad_one, cellPotential_eq, cellPotential_eq,
+    step, ← smul_sub, inv_smul_smul₀ ha']
+  have h := AffineOneForm.eval_eq_potential_add_linearOfCurvature
+    (fun i ↦ B i o) (fun i j ↦ (a : ℂ) • T i j) ν z
+  simp only [AffineOneForm.eval, AffineOneForm.linearOfCurvature, invOf_eq_inv,
+    ← smul_sub, smul_smul, mul_comm _ (a : ℂ)] at h
+  simpa only [cellAffine, linExp, constCurvatureForm_apply, cellCurvature, D1, T,
+    z, crdAt, Complex.ofReal_mul, Complex.ofReal_intCast] using h
 
 /-- The first differences of the remainder are exactly the variations of the first
 differences from the centre (Core `lem:cell-smooth`). -/

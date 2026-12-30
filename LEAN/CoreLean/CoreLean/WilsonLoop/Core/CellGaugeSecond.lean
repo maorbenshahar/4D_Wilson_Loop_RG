@@ -9,6 +9,16 @@ public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 Core `lem:cell-smooth`, "The linear gauge". Subtract the centre values of the
 transformed forms. The correction to the rest is the sum of the differences
 of the adjoint maps across the bonds in the divergence and the gradient.
+
+## Main definitions
+
+`adStep` measures the change of the adjoint action across a bond.
+`SecondEntryForms.cellGauge` gives the transformed divergence, gradient and remainder.
+
+## Main statements
+
+`SecondEntryForms.cellGauge_eq` identifies their sum with the transformed second entry.
+`IsSmoothPairRep.cellGauge_second` supplies the size bounds.
 -/
 
 @[expose] public section

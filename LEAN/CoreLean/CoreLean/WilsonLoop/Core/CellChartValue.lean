@@ -9,6 +9,16 @@ public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 Core `lem:cell-smooth`. Restrict the reading on the original box to the term's
 domain. Use the smaller box to estimate its gauge transform, preserving the
 actual second entry even at the boundary of the smaller box.
+
+## Main definitions
+
+`cellReading` evaluates the transformed pair. `RegularFamily.cellJet` is the quadratic
+term for the curvature `gaugeCurvature`. The coefficient `cellTaylorConst` bounds
+the error at a given chart radius.
+
+## Main statements
+
+`RegularFamily.IsRegular.norm_cellReading_sub_jet_le` bounds the Taylor error.
 -/
 
 @[expose] public section
@@ -104,6 +114,15 @@ end Reading
 def cellTaylorConst (δ : ℝ) : ℝ :=
   2 * (20000000 / δ) ^ 3 + 6 * (20000000 / δ) ^ 2
 
+/-- The cubic and quadratic contributions to the Taylor bound (Core `lem:cell-smooth`). -/
+theorem cellTaylorConst_eq (δ : ℝ) :
+    cellTaylorConst δ = 2 * (20000000 / δ) ^ 3 + 6 * (20000000 / δ) ^ 2 := rfl
+
+/-- The Taylor constant of Core `lem:cell-smooth` is nonnegative on nonnegative radii. -/
+theorem cellTaylorConst_nonneg {δ : ℝ} (hδ : 0 ≤ δ) : 0 ≤ cellTaylorConst δ := by
+  rw [cellTaylorConst_eq]
+  positivity
+
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {C : CubeSystem} {P : PairSpaceParams N C G} {P₀ : DerivedConstants P.setting.hG C.L}
     {j R : ℕ} {hj : j ≤ C.k} {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
@@ -131,8 +150,6 @@ theorem RegularFamily.IsRegular.norm_cellReading_sub_jet_le
       E.cellJet (C.spacing 0) P.setting.hG o (gaugeCurvature (C.spacing 0) o A) z X‖ ≤
       cellTaylorConst δ * (E₀ * Real.exp (-κ * (C.pi j hj).linSize X)) * D ^ 4 *
         h ^ (4 + β) := by
-  have ht₀ := ht.1
-  have hh₀ := hh.1
   obtain ⟨U, V, W, l, hl, hu, hv, hw, heq, hv', hv₀⟩ :=
     H.cellReading_chart P.setting.hG hr hR hh ⟨ht.1.le, ht.2⟩ he hs hD hd
       ⟨P.βd_pos.le, P.βd_lt_one.le⟩ hβ hY hQ
@@ -146,14 +163,17 @@ theorem RegularFamily.IsRegular.norm_cellReading_sub_jet_le
   have h₀ : pairExp P.setting.hG ((C.pi j hj).unionSites X) 0 = (.trivial : PairOn N _) := by
     ext b : 2 <;> simp [pairExp, PairOn.trivial]
   have hk := hE.norm_pairTerm_sub_le_of_cellSize hsimple hL hP₀ hP hα₀ hα₁ hX hz hδ hm
-    hl hu hv hw (by unfold cellFirstSize; positivity) (by unfold cellRestSize; positivity) hp
-  rw [cellJet, ha, ← heq, ← h₀]
+    hl hu hv hw (cellFirstSize_pos (zero_lt_one.trans_le hD) hh.1 ht.1)
+    (cellRestSize_pos (zero_lt_one.trans_le hD) hh.1 ht.1) hp
+  rw [cellJet, ha, ← heq, ← h₀, cellTaylorConst_eq]
   refine hk.trans ?_
-  apply cell_cross_terms_le (K := 20000000 / δ) hD (by positivity) (by positivity) hh
+  have hfirst : cellFirstSize D h t / δ ≤ 20000000 / δ * D * h ^ 2 * t := by
+    rw [cellFirstSize_eq]
+    exact le_of_eq (by ring)
+  refine cell_cross_terms_le (K := 20000000 / δ) hD (by positivity) (by positivity) hh
     ⟨ht.1.le, ht.2⟩ ⟨hβ.1, hβ.2.trans P.βd_lt_one.le⟩
-  · unfold cellRestSize; positivity
-  · unfold cellFirstSize; exact le_of_eq (by ring)
-  · unfold cellFirstSize; exact le_of_eq (by ring)
-  · unfold cellRestSize; exact le_of_eq (by ring)
+    (div_nonneg (cellRestSize_nonneg hh.1.le ht.1.le) hδ.le) hfirst hfirst ?_
+  rw [cellRestSize_eq]
+  exact le_of_eq (by ring)
 
 end CoreLean.WilsonLoop

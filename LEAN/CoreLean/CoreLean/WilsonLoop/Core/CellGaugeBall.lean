@@ -9,6 +9,11 @@ public import CoreLean.WilsonLoop.Core.SmoothPairSpace
 Core `lem:cell-smooth`, "The third order". The linear gauge with **any** coefficient
 of size at most `2 h t` takes the smooth pair into the pair space. For this purpose
 a bound of order `h t` on the transformed field suffices.
+
+## Main statements
+
+`IsSmoothPairRep.linGauge_field` controls the transformed field as the coefficients vary.
+`exists_mem_pairSpace_linGauge` places the resulting pairs in the pair space.
 -/
 
 @[expose] public section

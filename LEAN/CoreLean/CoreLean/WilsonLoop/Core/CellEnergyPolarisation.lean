@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.RestrictScalars
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.LinePolarisation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
@@ -12,6 +12,11 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 Core `lem:cell-smooth`, "The quadratic part". The real line derivative defining
 `cellEnergy` is the diagonal of a complex bilinear form on the span of the real
 and imaginary curvatures. Thus four real curvatures suffice in `lem:cell-energy`.
+
+## Main statements
+
+`IsRegular.cellEnergy_bilinear` identifies the Hessian on a plane of curvatures.
+`IsRegular.exists_norm_cellEnergy_le_sum` bounds the complex energy by four real energies.
 -/
 
 @[expose] public section
@@ -32,39 +37,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-private theorem analyticAt_cellSum_plane
-    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
-    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
-    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size))
-    (T : (ℂ × ℂ) →ₗ[ℂ] Form1 N C.size) (hT : ∀ w μ x, T w μ x ∈ G.lieC) :
-    AnalyticAt ℂ (fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
-      (expMul (C.spacing 0 : ℂ) (T w) 1)) 0 := by
-  have ha : AnalyticAt ℂ T 0 := T.toContinuousLinearMap.analyticAt _
-  refine Finset.analyticAt_fun_sum _ fun z _ ↦ AnalyticAt.sub
-    (Finset.analyticAt_fun_sum _ fun X hX ↦ ?_) (analyticAt_const.mul <|
-      Finset.analyticAt_fun_sum _ fun x _ ↦ Finset.analyticAt_fun_sum _ fun μ _ ↦
-        Finset.analyticAt_fun_sum _ fun ν _ ↦ ?_)
-  · obtain ⟨hX, hz, -⟩ := Finset.mem_filter.1 hX
-    have ht : Tendsto T (𝓝 0) (𝓝 0) :=
-      T.toContinuousLinearMap.continuous.tendsto' 0 0 (map_zero T)
-    have hmem := (ht.eventually (eventually_ofCurrent_expMul_mem_pairSpace hP₀ hP hL hj
-      ((C.pi j hj).unionSites X) hα₀ hα₁)).mono fun w hw ↦ hw (hT w)
-    obtain ⟨V, hV, hVo, hV0⟩ := eventually_nhds_iff.mp hmem
-    refine ((hE.holomorphicNear X hX z hz).holomorphicOn.differentiableOn_comp (U := V)
-      (fun w _ ↦ ?_) fun w hw ↦ ⟨hV w hw, PairOn.memComplexified_ofCurrent _ _
-        (expMul_mem_complexified P.setting.hG (fun _ _ ↦ G.complexified.one_mem) (hT w))⟩
-      ).analyticAt_of_finiteDimensional (hVo.mem_nhds hV0)
-    exact (PairOn.analyticAt_toAmbient_ofCurrent _ _ _ (expMul_family_analyticAt _ (fun _ ↦ 1)
-      T (fun _ _ ↦ analyticAt_const) fun μ x ↦ by
-        let D : (ℂ × ℂ) →ₗ[ℂ] Mat :=
-          (LinearMap.proj x).comp ((LinearMap.proj μ).comp T)
-        exact D.toContinuousLinearMap.analyticAt w)).differentiableAt.differentiableWithinAt
-  · split_ifs
-    · exact analyticAt_const.mul <| AnalyticAt.comp
-        (g := fun A : Form1 N C.size ↦ actionTerm (expMul (C.spacing 0 : ℂ) A 1) μ ν x)
-        (f := T) (analyticAt_actionTerm_expMul _ _ _ _ _ _) ha
-    · exact analyticAt_const
-
 /-- Core `lem:cell-smooth`, "The quadratic part". The energy on any complex
 plane of curvatures is the diagonal of a complex bilinear form. -/
 theorem IsRegular.cellEnergy_bilinear
@@ -81,21 +53,32 @@ theorem IsRegular.cellEnergy_bilinear
       fun i _ ↦ (G.lieCSubmodule P.setting.hG).smul_mem _ (hW w i μ))
   let f := fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S (expMul (C.spacing 0 : ℂ) (T w) 1)
   have hf : ContDiffAt ℂ 2 f 0 :=
-    (analyticAt_cellSum_plane hE hP₀ hP hL hα₀ hα₁ β Q S T hT).contDiffAt
+    (hE.analyticAt_cellSum_expMul_comp hP₀ hP hL hα₀ hα₁ β Q S (A := T)
+      (T.toContinuousLinearMap.analyticAt _) (map_zero T) hT).contDiffAt
   refine ⟨fderiv ℂ (fderiv ℂ f) 0, fun v ↦ ?_⟩
-  have h := (hf.restrict_scalars ℝ).iteratedDeriv_comp_line (k := 2) v le_rfl
-  rw [iteratedFDeriv_two_apply, hf.fderiv_fderiv_restrictScalars_apply] at h
-  simpa only [zero_add, f, ← Complex.coe_smul, map_smul, T, LinearMap.comp_apply,
-    cellEnergy] using h
+  have h := hf.iteratedDeriv_comp_ofReal_smul v
+  rw [iteratedFDeriv_two_apply] at h
+  simpa only [f, map_smul, T, LinearMap.comp_apply, cellEnergy] using h
 
 private theorem norm_diagonal_add_I_smul_le
     (H : (ℂ × ℂ) →L[ℂ] (ℂ × ℂ) →L[ℂ] ℂ) (a b : ℂ × ℂ) :
     ‖H (a + Complex.I • b) (a + Complex.I • b)‖ ≤
       ‖H a a‖ + ‖H b b‖ + ‖H (a + b) (a + b)‖ + ‖H (a - b) (a - b)‖ := by
-  have he : H (a + Complex.I • b) (a + Complex.I • b) =
-      H a a - H b b + Complex.I * (H (a + b) (a + b) - H (a - b) (a - b)) / 2 := by
-    simp [smul_eq_mul]
-    linear_combination H b b * Complex.I_mul_I
+  -- The diagonal of H is the second line derivative of its half-quadratic form.
+  let f := fun v ↦ H v v / 2
+  have hf : ContDiffAt ℂ 2 f 0 := by unfold f; fun_prop
+  have hq (v : ℂ × ℂ) : iteratedDeriv 2 (fun t : ℝ ↦ f ((t : ℂ) • v)) 0 = H v v := by
+    have h (t : ℝ) : f ((t : ℂ) • v) = (t : ℂ) ^ 2 * (H v v / 2) := by
+      simp only [f, map_smul, _root_.smul_apply, smul_eq_mul]
+      ring
+    have hg : ContDiffAt ℂ 2 (fun t : ℂ ↦ t ^ 2 * (H v v / 2)) ((0 : ℝ) : ℂ) := by
+      fun_prop
+    simp_rw [h]
+    rw [hg.iteratedDeriv_comp_ofReal, iteratedDeriv_mul_const_field, iteratedDeriv_pow]
+    norm_num [Nat.descFactorial]
+    ring
+  have he := hf.iteratedDeriv_two_comp_ofReal_smul_add_I_smul a b
+  simp only [hq, smul_eq_mul, div_mul_eq_mul_div] at he
   rw [he, add_assoc]
   refine (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) ?_)
   rw [norm_div, norm_mul, Complex.norm_I, one_mul, show ‖(2 : ℂ)‖ = 2 by norm_num]
