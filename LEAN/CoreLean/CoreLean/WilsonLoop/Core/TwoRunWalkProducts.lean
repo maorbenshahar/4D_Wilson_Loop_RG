@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WalkLemmaStatements
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Combination
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Comp
 
 /-!
 # Products of walk terms at two cutoffs
@@ -98,19 +99,6 @@ theorem sum_le_centerMass {E : Type*} [AddCommMonoid E] (p : E → ℝ) (hp : p 
 
 end Averaging
 
-/-- The product rule for defects (Supplement `lem:two-run-calculus`(i)). Taking either
-pair of maps to be outer multipliers retains their commutator with the comparison map. -/
-theorem comp_sub_comp_eq_add {A B C D E F : Type*}
-    [NormedAddCommGroup A] [NormedSpace ℂ A] [NormedAddCommGroup B] [NormedSpace ℂ B]
-    [NormedAddCommGroup C] [NormedSpace ℂ C] [NormedAddCommGroup D] [NormedSpace ℂ D]
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
-    (P : B →L[ℂ] A) (Q : D →L[ℂ] C) (R : F →L[ℂ] E)
-    (a : C →L[ℂ] A) (b : D →L[ℂ] B) (u : E →L[ℂ] C) (v : F →L[ℂ] D) :
-    P.comp (b.comp v) - (a.comp u).comp R =
-      (P.comp b - a.comp Q).comp v + a.comp (Q.comp v - u.comp R) := by
-  rw [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
-  simp only [ContinuousLinearMap.comp_assoc, sub_add_sub_cancel]
-
 /-- A mixed product with `D i` inserted at position `i` (Supplement `lem:two-run-calculus`(i)).
 Keep the A restrictions through position `i` and the B restrictions from `i + 1` onwards. -/
 def chainDefectTerm : (n : ℕ) → (A B : Fin (n + 1) → Type) →
@@ -184,8 +172,8 @@ theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
       (fun i => hR i.succ)
     let u := chainComp n (fun i => A i.succ) (fun i => RA i.succ) (fun i => KA i.succ)
     let v := chainComp n (fun i => B i.succ) (fun i => RB i.succ) (fun i => KB i.succ)
-    have step := comp_sub_comp_eq_add (P 0) (P (Fin.succ 0)) (P (Fin.last n).succ)
-      (KA 0) (KB 0) u v
+    have step := ContinuousLinearMap.comp_sub_comp_eq_add
+      (P 0) (P (Fin.succ 0)) (P (Fin.last n).succ) (KA 0) (KB 0) u v
     rw [ht] at step
     rw [Fin.sum_univ_succ, chainDefectTerm_zero]
     simp_rw [chainDefectTerm_succ]
