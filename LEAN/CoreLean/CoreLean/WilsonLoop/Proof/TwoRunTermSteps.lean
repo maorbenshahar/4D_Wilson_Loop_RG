@@ -5,6 +5,9 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
+import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
@@ -366,6 +369,19 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+  have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @fixedPoint_sub_source.{0, 0}
+  have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
+  -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
+  have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
+  have _ := @parameter_expansion_sub.{0, 0}
+  have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
+  have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
+  have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
+  have _ := @Complex.norm_mixedDiff_le.{0}
+  have _ := @Complex.norm_sub_le_of_affine_bound.{0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
