@@ -25,6 +25,7 @@ which the application needs.
   the last step half the side is a reference length.
 * `StepWorld.norm_div_sub_polBeta_le_iff`: the error of `β / N` for upstream's coefficient is
   `N⁻¹` times that of `β` for ours.
+* `StepFrame.refCoeff`: the constant `N C_* M⁶ C₉` of the error of a reference coefficient.
 * `StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le`: a reference coefficient of the Core's step
   is a number near the coefficient `β(𝐄)` of our torus.
 * `DensityConstants.isRefCoeff_iff_isCoefficient`: the two notions of a reference coefficient agree.
@@ -169,20 +170,38 @@ theorem StepWorld.norm_div_sub_polBeta_le_iff (𝒲 : StepWorld Φ) (hE₀ : 0 <
     𝒲.polarisation_rate_le T hT hP, h, norm_mul, Complex.norm_natCast,
     mul_le_mul_iff_right₀ (Nat.cast_pos.2 (NeZero.pos N))]
 
+variable (Φ) in
+/-- **The constant `N C_* M⁶ C₉` of a family of bound one** (Core `eq:reference-coefficient`), in
+the normalised trace convention: the number `K₉` of `CubeSystem.refBound` for the frame `Φ`. It is
+common to the two families of the frame. -/
+def StepFrame.refCoeff : ℝ :=
+  N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 *
+    Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ 1 C.M)
+
+variable (Φ) in
+/-- **The error prefactor is linear in the bound of the family** (Core `eq:reference-coefficient`):
+`N C_* M⁶ C₉(E) = StepFrame.refCoeff Φ · E`. -/
+theorem StepFrame.refCoeff_mul (E : ℝ) :
+    Φ.refCoeff * E = N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 *
+      Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ E C.M) := by
+  obtain ⟨a, ha⟩ := RetainedUnit.refBound_linear Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct
+    Φ.ref.Cs Φ.c.ᾱ₀ Φ.c.ᾱ₁ C.M 1
+  simp only [mul_one] at ha
+  rw [StepFrame.refCoeff, ha 1, ha E, one_mul, mul_assoc, mul_comm a]
+
 /-- **The reference coefficients of the step of the Core are the numbers near the coefficient of
 our torus** (Core `def:reference-coefficient`, `def:polarisation`): for a frame with the numbers of
 the steps and a family whose terms of the scale `j + 1` are those of a family of old terms, `β` is a
 reference coefficient in the sense of the step if and only if
 `|β - β(𝐄)| ≤ N C_* M⁶ C₉E₀ e^{-δ₄ ℓ_r/(4 a_{j+1})}`, `δ₄ = ¼ min{δ₆, M⁻¹}`, with `β(𝐄)` read at our
-minimal configurations (`DensityConstants.familyCoeff`). -/
+minimal configurations (`DensityConstants.familyCoeff`) and `N C_* M⁶ C₉ = StepFrame.refCoeff Φ`. -/
 theorem StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
     (T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ)
     (hT : T.E = regularTermFamily Φ.D₀ E (j + 1)) (β : ℝ) :
     Φ.IsCoefficient E E₀ β (j + 1) hj ↔
-      ‖(β : ℂ) - Φ.c.familyCoeff hj (E (j + 1) hj)‖ ≤
-        N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 *
-          Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ C.M *
-          Real.exp (-(min Φ.ref.δ₆ (C.M : ℝ)⁻¹ / 4) * (Φ.ℓr / (4 * sp C.L C.k (j + 1))))) := by
+      ‖(β : ℂ) - Φ.c.familyCoeff hj (E (j + 1) hj)‖ ≤ Φ.refCoeff * E₀ *
+        Real.exp (-(min Φ.ref.δ₆ (C.M : ℝ)⁻¹ / 4) * (Φ.ℓr / (4 * sp C.L C.k (j + 1)))) := by
+  rw [Φ.refCoeff_mul E₀, mul_assoc (N : ℝ)]
   have hQ := 𝒲.isPolarisationSetting
   have hj1 : 1 ≤ j + 1 := Nat.le_add_left 1 j
   rw [show (C.M : ℝ) = (C.L : ℝ) ^ C.eM by rw [CubeSystem.M, Nat.cast_pow]]
@@ -201,16 +220,14 @@ theorem StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le (𝒲 : StepWorld Φ
 /-- **The two notions of a reference coefficient agree** (Core `def:reference-coefficient`,
 `eq:reference-coefficient`): in the setting of
 `StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le`, for a block size with `δ₆ M ≥ 1` (Core
-`def:block-size`) and the number `K₉` with `K₉ E₀ = N C_* M⁶ C₉E₀`, a number `β` is a coefficient of
-the family of the scale `j + 1` in our sense (`DensityConstants.IsRefCoeff`), with the reference
-length `L^k ℓ_r` in the units `a₀ = 1`, if and only if it is one in the sense of the step of the
-Core, with the reference length `ℓ_r` in the units `a_k = 1`. -/
+`def:block-size`) and the number `K₉ = N C_* M⁶ C₉` (`StepFrame.refCoeff`), a number `β` is a
+coefficient of the family of the scale `j + 1` in our sense (`DensityConstants.IsRefCoeff`), with
+the reference length `L^k ℓ_r` in the units `a₀ = 1`, if and only if it is one in the sense of the
+step of the Core, with the reference length `ℓ_r` in the units `a_k = 1`. -/
 theorem DensityConstants.isRefCoeff_iff_isCoefficient (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
     (hδ : (C.M : ℝ)⁻¹ ≤ Φ.ref.δ₆) (T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ)
-    (hT : T.E = regularTermFamily Φ.D₀ E (j + 1)) {K₉ : ℝ}
-    (hK : K₉ * E₀ = N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 *
-      Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ C.M)) (β : ℝ) :
-    Φ.c.IsRefCoeff K₉ ((C.L : ℝ) ^ C.k * Φ.ℓr) hj (E (j + 1) hj) E₀ β ↔
+    (hT : T.E = regularTermFamily Φ.D₀ E (j + 1)) (β : ℝ) :
+    Φ.c.IsRefCoeff Φ.refCoeff ((C.L : ℝ) ^ C.k * Φ.ℓr) hj (E (j + 1) hj) E₀ β ↔
       Φ.IsCoefficient E E₀ β (j + 1) hj := by
   have hL : (0 : ℝ) < C.L := Nat.cast_pos.2 C.L_pos
   have hM : (0 : ℝ) < C.M := Nat.cast_pos.2 (pow_pos C.L_pos _)
@@ -220,6 +237,6 @@ theorem DensityConstants.isRefCoeff_iff_isCoefficient (𝒲 : StepWorld Φ) (hE�
     field_simp
     ring
   rw [StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le 𝒲 hE₀ T hT, IsRefCoeff,
-    CubeSystem.refBound, hK, hexp, mul_assoc (N : ℝ)]
+    CubeSystem.refBound, hexp]
 
 end CoreLean.WilsonLoop

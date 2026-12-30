@@ -75,8 +75,8 @@ private theorem sum_finsum_fiberwise {α β ι M : Type*} [Fintype α] [Fintype 
 
 variable {hL : 28 ≤ C.L} {P : ROperationParams} {s₀ : ℝ} {K : StepConsts G}
 
-/-- A step with factor one preserves the integral of one. Sum the integral identity over the
-old terms (Core `thm:step-density`(i)). -/
+/-- A step with coefficient `0`, so with the factor `e⁰ = 1`, preserves the integral of one.
+Sum the integral identity over the old terms (Core `thm:step-density`(i)). -/
 theorem IsStepOf.complexIntegral_one {hk : n < C.k} {ρ : IndexedDensity C G n hk.le}
     {ρ' : IndexedDensity C G (n + 1) hk} (h : Φ.IsStepOf hk K 0 ρ ρ') :
     ρ'.density.complexIntegral (fun _ ↦ (1 : ℂ)) = ρ.density.complexIntegral (fun _ ↦ (1 : ℂ)) := by
@@ -115,7 +115,9 @@ variable {op : ℕ → ROperationParams} {k : ℕ} {hk : k ≤ C.k} (R : Φ.Run 
 
 /-- Hypotheses of Core `lem:r-integrals` for each fresh density before order `n` is reached.
 The operation identity of `Run` identifies a sum of parts, whose integral is evaluated using
-these hypotheses. -/
+these hypotheses. This is the counterpart, for a run of the Core, of
+`ParameterConstants.TubeSetting.HasRIntegralsSteps` for the concrete run of a tube, which it
+replaces once that run is retired. -/
 def HasRIntegralsSteps (n : ℕ) (hn : n ≤ k) : Prop :=
   ∀ j (hj : j < n), (R.fresh j (hj.trans_le hn)).density.IsRIntegralsSetting (op (j + 1))
     ((R.fresh j (hj.trans_le hn)).oldComponents (op (j + 1))) hL (Φ.c.stageNumbers Φ.s.g) s₀

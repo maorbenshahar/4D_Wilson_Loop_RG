@@ -173,7 +173,7 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
-  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_of_isFlow
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have := hsimple.neZero
