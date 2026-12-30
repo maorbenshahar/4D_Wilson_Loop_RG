@@ -524,7 +524,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Label.mem_lift_relic_iff
   have _ := @TermAction.areCutoffs_lift.{0, 0}
   have _ := @TermAction.invCouplingSq_lift.{0, 0}
-  have _ := @StepFrame.FamiliesAgree.exists_lift_terms
+  have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
   -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
