@@ -2053,6 +2053,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedConfigAverages
+public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
@@ -4647,6 +4648,7 @@ public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 public import CoreLean.WilsonLoop.Lattice.Glue
 public import CoreLean.WilsonLoop.Lattice.GlueCast
 public import CoreLean.WilsonLoop.Lattice.GlueIntegral
+public import CoreLean.WilsonLoop.Lattice.PathIncrement
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.WilsonLoop.Lattice.Resample
 public import CoreLean.WilsonLoop.Lattice.ResampleComm
