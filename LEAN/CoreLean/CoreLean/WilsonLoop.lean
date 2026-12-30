@@ -929,6 +929,7 @@ public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.CubeCountDilation
 public import CoreLean.WilsonLoop.Core.CubeDataRegular
 public import CoreLean.WilsonLoop.Core.CubeField
+public import CoreLean.WilsonLoop.Core.CubeGridDistance
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
 public import CoreLean.WilsonLoop.Core.CubeParameters
@@ -1102,6 +1103,7 @@ public import CoreLean.WilsonLoop.Core.DeviationTestAction
 public import CoreLean.WilsonLoop.Core.DeviationTestSetting
 public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
+public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceRelations
@@ -4571,6 +4573,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Group.Connected
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ByParts
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Comparison
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Exp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.FinsetProd
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.IndicatorComparison
