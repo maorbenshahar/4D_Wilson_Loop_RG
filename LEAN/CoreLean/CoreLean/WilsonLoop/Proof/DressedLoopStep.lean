@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -250,6 +251,21 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- from the large-field regions of the earlier steps and from the collars about them.
   have _ := @Label.Separated.mem_compl_Ω_succ_of_dinf_le
   have _ := @Label.Separated.collar_subset_compl_Ω_succ
+  -- Interior groups on the term with a new region (`sec:new-region`). Compare the tensors,
+  -- activities and clusters (`lem:interior-constituents`), then use the same contraction on
+  -- the flat group and the union of the two evaluation spaces (`prop:interior-groups`).
+  have _ := @IsArcFamily.groupTensor_moveTransport_eq_of_interior.{0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_comapBonds_eq_of_interior.{0, 0, 0, 0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_eq_of_interior.{0, 0, 0, 0}
+  have _ := @TermConstituent.termFactor_congr.{0}
+  have _ := @StepGroup.constituents_toFlat.{0}
+  have _ := @StepGroup.toInsertionGroup_toFlat.{0}
+  have _ := @StepGroup.isAtCollar_of_sub_ne_zero.{0}
+  have _ := @StepGroup.isInterior_univ.{0}
+  have _ := @StepGroup.IsInterior.siteNbhd_domain_subset.{0}
+  have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
+  have _ := @StepGroup.tsum_interior_le.{0}
+  have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
