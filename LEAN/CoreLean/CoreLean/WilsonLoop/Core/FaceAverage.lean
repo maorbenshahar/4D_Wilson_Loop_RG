@@ -53,11 +53,6 @@ variable {h m k j : ℕ}
 
 /-! ### The mean over the crossing bonds -/
 
-/-- The points on the face of a block in the direction `κ` are those with the last coordinate. -/
-theorem offP_eq_iff {x : Pts h} {κ : Fin 4} : offP h x κ = h ↔ x κ = Fin.last (2 * h) := by
-  rw [Fin.ext_iff, Fin.val_last, offP]
-  omega
-
 variable (h m k j) in
 /-- **The mean over the crossing bonds** (Supplement, `lem:divergence-relations`): `(𝖥(V)v)(c)` is
 the mean, over the `L³` bonds `b` in the direction `κ` which lead from the block of `c_-` to that of
@@ -119,7 +114,7 @@ theorem faceAverage_one_sub (hj : j < k) (v : Form1 N (nn h m k j)) (κ : Fin 4)
       Fin.val_add_one _
     have hsub (c w : Fin 4 → ℤ) (hcw : c = w + Pi.single κ 1) (q : Site (nn h m k j)) :
         ofs q c - unit _ κ = ofs q w := by rw [hcw, ofs1, add_sub_cancel_right]
-    simp only [offP_eq_iff]
+    simp only [offP_eq_iff_eq_last]
     split_ifs with h'
     · rw [hz, LatticePaths.ofs_ofs, hsub _ (offP h x)]
       funext σ
@@ -174,7 +169,7 @@ theorem faceAverage_one_eq_sum (v : Form1 N (nn h m k j)) (κ : Fin 4)
       omega
     · simp [offP, hσ]
   rw [sum_product, faceAverage_apply, ← oneC_eq_one]
-  simp only [trans_oneC, Ad_one, sum_const, card_range, ← smul_sum, hx, offP_eq_iff]
+  simp only [trans_oneC, Ad_one, sum_const, card_range, ← smul_sum, hx, offP_eq_iff_eq_last]
   rw [Fintype.sum_update_eq_card_smul (β := fun _ ↦ Fin (2 * h + 1)) κ (Fin.last (2 * h))
       fun x ↦ v κ (ofs (up h m k j y) (offP h x)), Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ,
     ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, smul_smul]

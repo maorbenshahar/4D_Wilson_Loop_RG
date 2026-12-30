@@ -14,7 +14,8 @@ public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 Let `Q₁ = Q(V)` be the linear part of the relative average of one step, from the lattice `T^{(j)}`
 to `T^{(j+1)}`, and `Q₁ᵀ` its transpose for the pairings of the two lattices. The Supplement
 (`Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`, `lem:average-square`) shows that `Q₁ᵀQ₁` is
-close to a mean: in a gauge in which `V = e^{iA}` with `‖A‖ ≤ δ` near a bond `b`,
+close to a mean: in a gauge in which `V = e^{iA}` with `‖A‖ ≤ δ` on the boxes of the bonds of
+`T^{(j+1)}` whose averages read a bond `b` of `T^{(j)}`,
 
 `‖((Q₁ᵀQ₁ - 1)Y)(b)‖ ≤ sup_{b'} ‖Y(b') - Y(b)‖ + C δ sup_{b'} ‖Y(b')‖`,
 
@@ -309,16 +310,17 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
 /-- **The square of a one-step average** (Supplement, `lem:average-square`). There are numbers
 `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
 `b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the boxes of the
-bonds `(y, κ)` of `T^{(j+1)}` whose averages read `b` (these boxes lie within the distance `2L` of
-`b`, `RelativeAverage.dinf_le_of_inBoxB`). If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the
-direction `μ` within the distance `2L`, and `‖Y(b')‖ ≤ M` for all the bonds `b'` within it, then
-`‖((Q(V)ᵀQ(V) - 1)Y)(b)‖ ≤ K + C δ M`. In the Supplement `j` is the finest scale of run B, `A` is
-`a_{-1}` times its form, and `δ = α a_{-1}/a_j`. -/
+bonds `(y, κ)` of `T^{(j+1)}` whose averages read `b`, i.e. whose boxes contain `s` and `s + e_μ`
+(`BoxBond`; these boxes lie within the distance `2L` of `b`, `RelativeAverage.dinf_le_of_inBoxB`).
+If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the direction `μ` within the distance `2L`, and
+`‖Y(b')‖ ≤ M` for all the bonds `b'` within it, then `‖((Q(V)ᵀQ(V) - 1)Y)(b)‖ ≤ K + C δ M`.
+In the Supplement `j` is the finest scale of run B, `A` is `a_{-1}` times its form, and
+`δ = α a_{-1}/a_j`. -/
 theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j)) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ K M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
-      (∀ κ y, (Bm (up h m k j y) h s ∨ Bp (up h m k j y) h κ s) →
+      (∀ κ y, BoxBond (up h m k j y) h κ μ s →
         ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
       (∀ z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y μ z - Y μ s‖ ≤ K) →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
@@ -333,11 +335,11 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
       (hz : BoxBond (up h m k j y) h κ ν z) : dinf z s ≤ 2 * (2 * h + 1) :=
     (dinf_le_of_inBoxB hz.1 hs).trans (by omega)
   have hE {κ : Fin 4} {y : Site (nn h m k (j + 1))}
-      (hs : Bm (up h m k j y) h s ∨ Bp (up h m k j y) h κ s) {B : Form1 N (nn h m k j)} {M' : ℝ}
+      (hs : BoxBond (up h m k j y) h κ μ s) {B : Form1 N (nn h m k j)} {M' : ℝ}
       (hM' : 0 ≤ M') (hB : ∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖B ν z‖ ≤ M') :
       ‖Qstep h m k j V B κ y - Qstep h m k j 1 B κ y‖ ≤ C * δ * M' :=
     hpert hn V A B _ κ hδ hδc hM' (fun ν z hz ↦ hV κ y hs ν z hz)
-      fun ν z hz ↦ hB ν z (hbox hs hz)
+      fun ν z hz ↦ hB ν z (hbox hs.1 hz)
   -- `Q(V)Y` at the bonds which read `(s, μ)`
   have hQ (κ : Fin 4) (y : Site (nn h m k (j + 1))) (hb : BoxBond (up h m k j y) h κ μ s) :
       ‖Qstep h m k j V Y κ y‖ ≤ (1 + C * c) * M := by
@@ -351,15 +353,15 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
       · simpa using hM
     calc ‖Qstep h m k j V Y κ y‖ ≤ ‖Qstep h m k j 1 Y κ y‖ +
           ‖Qstep h m k j V Y κ y - Qstep h m k j 1 Y κ y‖ := norm_le_norm_add_norm_sub' _ _
-      _ ≤ M + C * c * M := add_le_add h₁ ((hE hb.1 hM hY).trans (by gcongr))
+      _ ≤ M + C * c * M := add_le_add h₁ ((hE hb hM hY).trans (by gcongr))
       _ = (1 + C * c) * M := by ring
   have h₁ := norm_QstepT_one_Qstep_one_sub_le hj Y μ s hK
   have h₂ : ‖QstepT h m k j 1 (Qstep h m k j V Y - Qstep h m k j 1 Y) μ s‖ ≤ C * δ * M := by
     rw [QstepT_one_apply hj]
     refine norm_inv_smul_sum_le (Nat.succ_pos _) (card_range _) fun t ht ↦ ?_
-    exact hE (mem_box_blockIndex_sub hj μ s (mem_range.1 ht)) hM hY
+    exact hE (boxBond_blockIndex_sub hj μ s (mem_range.1 ht)) hM hY
   have h₃ := norm_QstepT_sub_QstepT_one_le hj (V := V) (μ := μ) (s := s) (ε := C * δ)
-    (by positivity) (by positivity) (fun κ y hb X ↦ hE hb.1 (norm_nonneg X) fun ν z _ ↦
+    (by positivity) (by positivity) (fun κ y hb X ↦ hE hb (norm_nonneg X) fun ν z _ ↦
       norm_single1_apply_le μ s X ν z) hQ
   have e : QstepT h m k j V (Qstep h m k j V Y) μ s - Y μ s =
       (QstepT h m k j 1 (Qstep h m k j 1 Y) μ s - Y μ s) +

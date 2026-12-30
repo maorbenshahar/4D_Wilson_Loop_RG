@@ -25,6 +25,8 @@ of `T^{(j+1)}` read a given site of `T^{(j)}`.
   `MultiscaleAverages.regB_corners_subset_boxR`: the blocks in the box of a bond and of a plaquette.
 * `CoreLean.ofs_mem_boxR`, `MultiscaleAverages.line_mem_box`: the lines of a bond lie in its box.
 * `CoreLean.MultiscaleAverages.mem_readers_of_boxBond`, `mem_plaqReaders`.
+* `CoreLean.MultiscaleAverages.boxBond_blockIndex_sub`: the bonds in the direction `μ` from the
+  blocks of `s - t e_μ`, `t < L`, read the bond `(s, μ)`.
 
 ## References
 
@@ -43,6 +45,13 @@ namespace CoreLean
 
 open RelativeAverage BlockPaths LatticePaths AxialReference RegularAverages BlockHolonomies
   WilsonLoop Blocks
+
+/-- The points on the upper face of a block in the direction `κ` are those with the last
+coordinate. -/
+theorem BlockPaths.offP_eq_iff_eq_last {h : ℕ} {x : Pts h} {κ : Fin 4} :
+    offP h x κ = h ↔ x κ = Fin.last (2 * h) := by
+  rw [Fin.ext_iff, Fin.val_last, offP]
+  omega
 
 /-! ### The boxes of a bond and of a plaquette -/
 
@@ -233,6 +242,18 @@ theorem mem_box_blockIndex_sub (hj : j < k) (μ : Fin 4) (s : Site (nn h m k j))
   obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (s - t • unit _ μ)
   have := line_mem_box hj (blockIndex hj (s - t • unit _ μ)) μ x ht
   rwa [← hx, sub_add_cancel] at this
+
+/-- The average at the bond in the direction `μ` from the block of `s - t e_μ` reads the bond
+`(s, μ)`: both `s` and `s + e_μ` lie in its box. -/
+theorem boxBond_blockIndex_sub (hj : j < k) (μ : Fin 4) (s : Site (nn h m k j)) {t : ℕ}
+    (ht : t < 2 * h + 1) :
+    BoxBond (up h m k j (blockIndex hj (s - t • unit _ μ))) h μ μ s := by
+  refine ⟨mem_box_blockIndex_sub hj μ s ht, ?_⟩
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (s - t • unit _ μ)
+  have := bm_or_bp_of_mem_boxR (by have := four_mul_add_two_le_nn h m k j hj; omega)
+    (ofs_mem_boxR (y := up h m k j (blockIndex hj (s - t • unit _ μ))) (κ := μ)
+      (offP_inM h x) (i := t + 1) (by omega))
+  rwa [← hx, add_smul, one_smul, ← add_assoc, sub_add_cancel] at this
 
 /-- The plaquettes in the plane `μν` of `T^{(j+1)}` whose boxes can contain the site `s`. -/
 def plaqReaders (hj : j < k) (s : Site (nn h m k j)) (μ ν : Fin 4) :
