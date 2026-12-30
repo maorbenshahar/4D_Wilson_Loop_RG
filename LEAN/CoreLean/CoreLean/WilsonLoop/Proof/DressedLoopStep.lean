@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -835,6 +836,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   -- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers.
   have _ := @exists_holderLandauAprioriAt
+  -- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
+  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
+  have _ := @affineActionHessian_eq
+  have _ := @cellIdentity_infiniteVolume
+  have _ := @exists_unit_curvature
+  have _ := @abs_beta_sub_le
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
