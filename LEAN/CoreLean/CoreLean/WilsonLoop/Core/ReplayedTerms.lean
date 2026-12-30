@@ -70,18 +70,6 @@ theorem isTrivialBelow_two_iff {hn : n ≤ C.k} {𝔥 : C.HistorySlot n hn → A
 
 end CubeSystem
 
-namespace Density.OperationMarks
-
-variable {C : CubeSystem} {n : ℕ} {A : Type} {a₀ : A} {m : OperationMarks A a₀} {O : Set ℕ}
-
-/-- The marks of the earlier orders are those of the index before the step. -/
-theorem PlainOn.of_stepIndex {hk : n < C.k} {ℓ : Label C n} {𝔥 : C.HistorySlot n hk.le → A}
-    (p : ℓ.StepTermIndex hk) (s : StepMarks A a₀) (h : m.PlainOn O (p.index s 𝔥)) :
-    m.PlainOn O 𝔥 := fun q hq ↦
-  (p.index_castSucc s 𝔥 q).symm ▸ h q.castSucc hq
-
-end Density.OperationMarks
-
 namespace Label
 
 variable {C : CubeSystem} {n : ℕ} {hn : n ≤ C.k} {ℓ : Label C n} {P : OperationParams}

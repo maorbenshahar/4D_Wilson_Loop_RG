@@ -184,23 +184,26 @@ old order `1` has acted** (`sorry`): the case of `exists_isTrivialAtFirstStep_of
 `exists_isTrivialAtFirstStep_of_plainOn` leaves, a term whose marks carry the mark of an
 operation of an old order `h ≤ 1` (MathePhysics/4D_Wilson_Loop_RG#81).
 
-Such an operation, at an order `m`, found a component `X` of the old order `1` which it could
-treat, and marked the slots of its order in `X` with its answers (Core `lem:operation-gluing`): it
-left `X`, or treated it in the first or in the second class.  The argument of [WL] (see
-`exists_isTrivialAtFirstStep_of_mem_labels`) replaces the term by one in which `X` is never formed
-(first class at `m`), or in which `X` is born at the step `h_X` of its later treatment and is
-treated there as in the term (second class at `m`, whose relic `hrel` makes a later treatment
-absorb; or `X` left at `m` and treated at an order `m' > m`), with `h_X ≥ 2` the old order of that
-treatment
-(`Label.newRegions_subset_of_Zp_subset`, `Label.StepTermIndex.transfer`); it replays the term
-elsewhere.  One point is not settled: the replay outside `X` needs the locality of the steps (the
-cascade of `def:step-regions` and its `fill`) and of the freeness (v) of `def:treated-components`
-over several components.  The marks which the operation has written in `X` stay in the index, and a
-later operation of an old order `h' < h_X` reads them in its condition (iv); this reduces to the
-first point, since the old orders do not decrease along the run
-(`TubeSetting.IsRunData.oldOrder_mono`): marks of the first class are not remaining, and where the
-remaining marks block an operation in the term, the condition (iii) blocks it in the replaying
-term. -/
+Such an operation, at an order `j`, found a component `E` of the old order `1` which it could treat,
+and marked the slots of its order in `E` with its answers (Core `lem:operation-gluing`): it left
+`E`, or treated it in the first or in the second class.  The planned proof replays the term by a
+twin (`Density.ReplaysWith`) which makes the trivial first step and performs no operation of the old
+order `1`, and in which the large fields of `E` are born later, at the birth scale `j` or `j + 1`
+after the last such operation on `E`, and elsewhere at the scale `2` (`CubeSystem.birthMap`).  The
+birth scale on `E` (`CubeSystem.birthOrder`) is `j + 1` if `E` was treated in the first class, or if
+no other component of the order `j` joins `E` at the step `j + 1` (`CubeSystem.Fuses`); otherwise it
+is `j`.  It is not the old order `h` of a later treatment of `E`:
+with such a birth the twin can have small and old components which the term has not, at the
+operations between.  The steps keep the relation (`Density.exists_replaysWith_stepOpt`), if at
+every order the sites whose large fields are not yet born are separated from the other large fields
+of the term (`Label.IsUnbornRegion`).  For the large fields which the marks record this is
+`CubeSystem.RecordsBirths.lt_birthMap_of_near`, by the freeness (v) of `def:treated-components`.
+Not yet proved are that the recorded large fields (`CubeSystem.stepSites`) are the regions `Z_i` of
+the labels after the steps, that the operations of the old orders `h ≥ 2` may treat the same
+components in the twin and in the term, and that they keep the relation.  At the end every
+such `E` has been erased by a treatment, by `hZ` and `hrel` (a relic of a treatment of the second
+class at `j` is excluded by `hrel` unless a later treatment absorbs it), so that the two labels are
+trivial below the birth scale and equal (`Label.AgreeAbove.eq_of_isTrivialBelowAt`). -/
 theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
     (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇) (hreg : S.HasRegularHistories 𝔇)
     (β : ℕ → (ℕ → ℝ) → ℝ) {x : ℕ → ℝ} (hx : S.tube.IsHistory S.K S.k x) {n : ℕ}
@@ -222,7 +225,7 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
   have _ := @Density.replaysWith_self_of_ord_eq_zero
   have _ := @Density.exists_replaysWith_stepOpt
   have _ := @Label.AgreeAbove.largeComponents_eq
-  have _ := @Label.AgreeAbove.eq_of_isTrivialBelow
+  have _ := @Label.AgreeAbove.eq_of_isTrivialBelowAt
   have _ := @Cubes.not_isBox_union_of_distGE
   have _ := @IsRunData.oldOrder_mono
   -- Glue the trivial step on the sites where the marks prescribe a later birth.
@@ -252,11 +255,9 @@ treatment and the old order `h_m` of the operation at `m`:
   excludes (a later operation which absorbs that relic falls under one of the other two cases at
   the later order);
 * **second class with `h_m ≥ 2`**: the label keeps `X`, `S_m ∩ X` and the relic `(m, X)`, and it is
-  the label of the twin term in which the region is born at the step `h_m` instead: what the label
-  and the conditions (i)–(v) at `m` read is determined by `Z_{h_m} ∩ X` and the steps after `h_m`,
-  and a choice `𝖯` of the step `h_m` with the same set `D₂` (`Label.D₂ = (𝖯'^∼ ∪ Z'^{∼5})ᶜ`, on
-  which `D₃`, `Ω(𝖯, 𝖰)`, the inner cubes and the cascade depend) reproduces it; `h_m ≥ 2` makes
-  this step other than the first.
+  the label of a twin term in which the region is born at a later step than the first: at the step
+  `2` if no operation of the old order `1` has acted in `X` before, and otherwise at the birth scale
+  described at `exists_isTrivialAtFirstStep_of_not_plainOn`.
 
 A term on which no operation of the old order `1` has acted is replayed from the scale `2` on by a
 term whose first step is trivial (`exists_isTrivialAtFirstStep_of_plainOn`), whatever the

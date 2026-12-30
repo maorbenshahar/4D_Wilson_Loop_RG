@@ -2,8 +2,13 @@ module
 
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
+import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+
 public import CoreLean.WilsonLoop.Core.MovedCurvature
+public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -286,6 +291,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
@@ -299,6 +310,19 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
   have _ := @exists_landauFieldNorm_green_divergence_le
+  -- S-prop:data-operators(ii), (iii)
+  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
+  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
+  have _ := @DataShell.data_defect_le.{0}
+  -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @boundaryDegree_eq_zero
+  have _ := @SequenceOperators.scalarBoundarySource_eq_zero
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

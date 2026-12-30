@@ -77,18 +77,6 @@ theorem vertexSet_subset_occurringVertices :
     (A.vertexSet : Set _) ⊆ occurringVertices hk F P :=
   fun _ hv ↦ mem_occurringVertices.2 ⟨A, hv⟩
 
-/-- [WL] `eq:vertex-weights`. A constituent assigned to a member or occurrence
-vertex is that vertex itself. -/
-theorem vertexOf_eq_self_of_isLeft {u} (h : (A.vertexOf u).isLeft) :
-    A.vertexOf u = u := by
-  rcases u with ((W | o) | M)
-  · by_cases ht : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched
-    · obtain ⟨M, hM, hW⟩ := ht
-      simp [A.vertexOf_of_mem_touched hM hW] at h
-    exact A.vertexOf_of_not_mem_touched ht
-  · exact A.vertexOf_inl_inr o
-  · simp at h
-
 /-- A singleton on the dependent side comes from a single old member
 ([WL] `thm:size-bound`). An occurrence must be tied to a member. -/
 theorem exists_single_member_of_vertexSet_eq_singleton
@@ -167,8 +155,9 @@ variable {τ : ℝ} (hΛ : 2 ≤ Λ) (hτ : τ ≤ c.ν / C.M)
   {Ef Eo : ℝ}
 
 variable (hk F P c φb R w) in
-/-- The majorant and the free and dependent totals of [WL] `prop:rooted-sums` and
-`eq:rooted-totals`. Each marked vertex pays once for each of its clusters. -/
+/-- Bounds on the rooted sums of [WL] `prop:rooted-sums` over the occurring vertices
+by arbitrary totals `Ef` (polymer roots) and `Eo` (member and occurrence roots), with
+a majorant `w` of the vertex weights. In [WL] the totals are those of `eq:rooted-totals`. -/
 structure RootedTotals (Ef Eo : ℝ) : Prop where
   nonneg : ∀ v ∈ occurringVertices hk F P, 0 ≤ w v
   majorant : ∀ v ∈ occurringVertices hk F P,

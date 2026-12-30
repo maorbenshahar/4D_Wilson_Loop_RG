@@ -179,6 +179,12 @@ theorem isTerm :
     IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P) A.constituents :=
   A.isGroup.valid _ (mem_singleton_self _)
 
+/-- Distinct constituents of a step group are admissible ([WL] `def:groups-of-step`). -/
+theorem pairwise_admissible :
+    (A.constituents : Set (TermConstituent γ t.label.ord_le hk')).Pairwise
+      (TermConstituent.Admissible fun W W' ↦ ¬F.Incompatible W W') :=
+  A.isGroup.pairwise_admissible _ (mem_singleton_self _)
+
 section Geometry
 
 variable [Finite κ]
