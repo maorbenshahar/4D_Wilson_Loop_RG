@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -662,6 +663,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
+  -- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+  -- members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
+  -- `eq:collar-total` in `prop:collar-count`.
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
+  have _ := @norm_collarFactor_le
+  have _ := @Cubes.clusterCharge_eq
+  have _ := @Cubes.collar_cost_le_one
+  have _ := @Cubes.rootedSumLE_collar.{0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
