@@ -23,8 +23,8 @@ import CoreLean.WilsonLoop.Core.DataMean
 ## Implementation notes
 
 Write `r = b_k / ε_H`, `r' = b_k / min ε_H r_α`, `e = c_ev ϑ_k²`. Thus `0 ≤ r ≤ r'`.
-The radius hypotheses enter through `HasTensorBound.norm_groupTensor_le`,
-`norm_groupTensor_le_prod_members` and `IsCoordinateSetting.norm_groupTensor_parity`.
+The radius hypotheses enter through `IsArcFamily.norm_groupTensor_le`,
+`IsArcFamily.norm_groupTensor_le_prod_members` and `IsArcFamily.norm_groupTensor_parity`.
 Their application to the word and its moved pairs belongs to the inductive step.
 We allow arbitrary real upper bounds `B` for the member norms, including the step suprema.
 

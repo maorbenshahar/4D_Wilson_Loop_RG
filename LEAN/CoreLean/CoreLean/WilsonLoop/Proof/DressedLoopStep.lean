@@ -252,7 +252,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @IsArcFamily.norm_groupTensor_parity.{0, 0, 0}
   -- On the support of the marks the component discs have the radii of eq:member-radius.
   have _ := @mem_tensorDisc_iff.{0}
-  have _ := @norm_groupTensor_le_prod_members.{0, 0, 0, 0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
   -- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀. See the plan in `MarkedSize`.
   -- Identify the two inner integrals for the same word, then bound its activity at
   -- the background and at case (b) pairs using the preceding tensor estimates.
@@ -261,7 +261,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MarkedWord.cover_support.{0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
-  have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
