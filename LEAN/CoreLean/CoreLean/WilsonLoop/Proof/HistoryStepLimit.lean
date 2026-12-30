@@ -63,10 +63,23 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 enter the comparison. -/
 structure DensityConstants.MatchesStepMoment {C : CubeSystem} (d : DensityConstants C G)
     (P : ZeroCouplingSetting G C.L) (ϑ : ℕ → ℝ) (j : ℕ) : Prop where
+  /-- The frame and the chain use the same log radius for Core `thm:minimiser`. -/
   r_eq : d.r = P.r
+  /-- The minimal orbit is sought in the same class `𝔘(a^v_0)` (Core `thm:minimiser`). -/
   a₀v_eq : d.a₀v = P.K.a₀v
+  /-- The regularity bound `a^v_1` for the data agrees (Core `thm:minimiser`). -/
   a₁v_eq : d.a₁v = P.K.a₁v
+  /-- The cut-off thresholds agree through the last order read in [WL] `eq:beta-definition`. -/
   ϑ_eq : ∀ i ≤ j, (d.ϑ i).toReal = ϑ i
+
+/-- With matching constants, the step coefficient on a dilation of a chain torus equals
+the moment on that torus ([WL] `lem:infinite-volume`(i)). -/
+theorem DensityConstants.MatchesStepMoment.stepCoeff_eq_stepMoment {C : CubeSystem}
+    {d : DensityConstants C G} {P : ZeroCouplingSetting G C.L} {ϑ : ℕ → ℝ}
+    {n m : ℕ} {hn : n + 1 ≤ C.k} (h : d.MatchesStepMoment P ϑ n)
+    (hS : C.toScales.IsDilation (P.chainScales n m)) (hPe : P.e ≤ C.mT) (g β : ℕ → ℝ) :
+    d.stepCoeff g β n hn = (P.stepMoment ϑ g β n m : ℂ) :=
+  d.stepCoeff_eq_stepMoment P hn hS hPe h.r_eq h.a₀v_eq h.a₁v_eq h.ϑ_eq g β
 
 /-- Step worlds with common constants and blocking factor have the same log radius.
 Core `lem:average-domain` uses the radius `r_M = r / (16 L)` in the fluctuation numbers. -/
@@ -139,10 +152,12 @@ On each sufficiently large cover we have the finite identity with that cover's c
 and earlier coefficients. Nothing is prescribed at `β 0` or beyond `β j`. The moments
 converge to the real number `b` in the normalised trace convention. -/
 structure HasFirstFamilyLimit : Prop where
+  /-- On large covers the first moment equals the step coefficient ([WL] `eq:beta-definition`). -/
   finite : ∀ᶠ c in atTop, ∃ g β : ℕ → ℝ,
     (∀ i ≤ j, g i = (S.parameterSystem x).coupling i) ∧
     (∀ i < j, β (i + 1) = P.historyStepBeta (S.parameterSystem x).ϑ i x) ∧
     (Φ c).c.familyCoeff hj (E c (j + 1) hj) = (Φ c).c.stepCoeff g β j hj
+  /-- The first moments on the covers converge to `b` ([WL] `lem:infinite-volume`(iii)). -/
   tendsto : Tendsto (fun c ↦ (Φ c).c.familyCoeff hj (E c (j + 1) hj)) atTop (𝓝 (b : ℂ))
 
 variable {S Φ E hj P x b} {P' : ZeroCouplingSetting G L}
@@ -183,8 +198,7 @@ theorem eventually_familyCoeff_eq_stepMoment (h : S.HasFirstFamilyLimit Φ E hj 
     omega
   rw [hE, (Φ c).c.stepCoeff_congr hj hg
     (β' := P.stepBeta (S.parameterSystem x).ϑ (S.parameterSystem x).coupling) hβ]
-  exact (Φ c).c.stepCoeff_eq_stepMoment P hj hS he hnum.r_eq hnum.a₀v_eq hnum.a₁v_eq
-    hnum.ϑ_eq _ _
+  exact hnum.stepCoeff_eq_stepMoment hS he _ _
 
 /-- Convergence of the first moments on the covers gives convergence on the full chain
 of step `j + 1` ([WL] `eq:beta-definition`, `lem:infinite-volume`(iii)). -/
@@ -241,11 +255,15 @@ end HasFirstFamilyLimit
 
 end ParameterConstants.TubeSetting
 
-/-- For the two settings choose a single positive threshold before the history, the frames
-and the families. Below it, the first limit in [WL] `lem:infinite-volume`(iii), when it is a
-reference coefficient on each cover (Core `cor:infinite-volume-coefficient`), supplies the
-history coefficient required on every cover in (i). This is conditional on the finite identity
-and the limit data, with no uniformity in the choice of frames. -/
+/-- For fixed settings `P` and `P'`, a single positive threshold `θ` works for all histories
+with `ϑ i ≤ θ` through `j` and frames matching `P'` on sufficiently large covers. Given the
+finite identity, the first limit in [WL] `lem:infinite-volume`(iii), when it is a reference
+coefficient on each cover (Core `cor:infinite-volume-coefficient`), supplies the history
+coefficient required on every cover in (i).
+
+When `matchesStepMoment_ofFrame` supplies the match, `P' = ofFrame (Φ 0) …` depends on the
+base frame. Thus `θ` may depend on the history through that frame. Meeting the bound uniformly
+over histories remains open (#96 X5′/X8). -/
 theorem ZeroCouplingSetting.exists_isCoefficient_historyStepBeta [ConnectedSpace G.carrier]
     (P P' : ZeroCouplingSetting G L) :
     ∃ θ > (0 : ℝ), ∀ {PC : ParameterConstants L} {S : PC.TubeSetting} {x : ℕ → ℝ} {j : ℕ},

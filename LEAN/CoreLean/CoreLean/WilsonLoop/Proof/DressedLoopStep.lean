@@ -593,13 +593,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @RunData.outerVariables_run_eq_zero
   -- For the coupling of the underlying density step, identify the first family's real
   -- moment in the chart of the frame ([WL] `lem:infinite-volume`(iii)).
-  have _ := @StepFrame.HasStepWith.im_familyCoeff_first
+  have _ := @DensityConstants.im_familyCoeff_realPart
+  have _ := @TorusStep.im_familyCoeff_E
   have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
   have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
   -- The limit on covers supplies the history coefficient of this density step
   -- on the original torus as well ([WL] `lem:infinite-volume`(i)).
-  have _ := @matchesStepMoment_ofFrame
+  have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
   have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- The new loop is the factor which the step and the operation carry from the old loop
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
