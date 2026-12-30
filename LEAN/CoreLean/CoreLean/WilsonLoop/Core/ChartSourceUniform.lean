@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.RetainedBackgroundUniformTriple
+public import CoreLean.RetainedCriticalCurrentContinuation
+public import CoreLean.RetainedCriticalReference
 public import CoreLean.RetainedConstraintRemainder
+public import CoreLean.RetainedDivergenceFixedPoints
 public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.ChartSource
 
@@ -18,24 +20,26 @@ of domains.
 ## Main statements
 
 * `CoreLean.RetainedVariational.exists_linearisingTransposeBounds_of_hBound`: the bounds at a field
-  regular near a wide Dirichlet domain, given the bound of the operator `H`.
-* `CoreLean.RetainedVariational.exists_linearisingTransposeBounds`: the bounds at a regular field,
-  for the full torus as Dirichlet domain.
+  regular near a wide Dirichlet domain, given the bound of the operator `H`;
+  `exists_linearisingTransposeBounds_of_divergenceOperatorsAt`: given the operators at the pair.
+* `CoreLean.RetainedVariational.exists_retainedDivergenceOperatorsAt_of_isWide`: the operators at
+  the pair of such a field and its current, uniformly.
+* `CoreLean.RetainedVariational.exists_linearisingTransposeBounds_of_isWide`: the bounds for a wide
+  Dirichlet domain; `exists_linearisingTransposeBounds`: for the full torus, at a regular field.
 * `CoreLean.RetainedVariational.chart_source`: `lem:chart-source`, for the full torus as Dirichlet
   domain.
 
 ## Implementation notes
 
 **The Dirichlet domain.**  The source allows every wide Dirichlet domain (Core, `def:pair-setting`).
-`exists_linearisingTransposeBounds` and `chart_source` are for the full torus only, since the
-uniform bound of `H` which they use (`retained_background_uniform_triple`) is.  For another wide
-domain, the bound of `H` is a hypothesis of `exists_linearisingTransposeBounds_of_hBound`, and
-`LinearisingTransposeBounds.chart_source` holds for every domain.
+`chart_source` is stated for the full torus only.  For another wide domain, apply
+`LinearisingTransposeBounds.chart_source` to the bounds of
+`exists_linearisingTransposeBounds_of_isWide`.
 
 ## References
 
 * Supplement, `lem:chart-source`; Core, `prop:linearising`, `def:pair-setting`,
-  `def:operator-triple`, `prop:triple-fixed-points`, `eq:minimiser-transpose-weighted`.
+  `prop:divergence-operators`, `prop:triple-fixed-points`, `eq:minimiser-transpose-weighted`.
 -/
 
 @[expose] public section
@@ -173,11 +177,182 @@ theorem exists_linearisingTransposeBounds_of_hBound (T : SeqDom) (hG : G.LieInpu
     (by rw [hES, hSL]; exact haR) (by rw [hSL']; exact haε) (by rw [hES, hSL']; exact haM)
   rwa [hES, hSL'] at h
 
+/-- **The bounds of the linearising transformation and of the transposes, given the operators at a
+pair in divergence form** (Core, `prop:divergence-operators`, `prop:linearising`): for every wide
+Dirichlet domain `ΩD` and every field `U` regular near `ΩD`, if the operators at the pair of `U` and
+a form `p`, equal to the current `J(U)` near `ΩD`, have the bound `B` with the rate `θ`, then the
+bounds `LinearisingTransposeBounds` hold for the pair `(U, J(U))` with the rate `θ/4`. -/
+theorem exists_linearisingTransposeBounds_of_divergenceOperatorsAt (T : SeqDom) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    {B θ : ℝ} (hB : 1 ≤ B) (hθ : 0 < θ) :
+    ∃ ϱ c a BT CD : ℝ, 0 < c ∧ 0 < a ∧ T.L * (3 * a) ≤ 1 / 32 ∧ 0 ≤ BT ∧ 0 ≤ CD ∧
+    ∀ S : SeqDom, S.L = T.L → 2 ≤ S.mM → 21 * S.L ≤ S.R →
+      ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) →
+    ∀ ΩD : Set (Tor (ellT S.L S.mT)), S.IsWide ΩD →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → IsGField G U →
+      S.toDomSeq.RegWide G S.mM U α (dirichletRegularSites S ΩD) → (S.L : ℝ) ^ S.mM * α ≤ c →
+    ∀ p : Form1 N (SequenceAverages.N0 S),
+      (∀ μ x, x ∈ nearD S (S.ef ⁻¹' ΩD) → current (aC S) hG U μ x = p μ x) →
+    ∀ {δ Bg κ γb CT β γ CQ : ℝ},
+      RetainedDivergenceOperatorsAt hG ΩD U 0 0 0 p δ Bg θ B κ γb CT 0 β γ CQ →
+      LinearisingTransposeBounds hG ΩD U (current (aC S) hG U) (θ / 4) a BT CD := by
+  obtain ⟨ϱ, c, a, BT, CD, hc, ha, haL, hBT, hCD, h⟩ :=
+    exists_linearisingTransposeBounds_of_hBound T hG hGc hconn hB (half_pos hθ)
+  refine ⟨ϱ, c, a, BT, CD, hc, ha, haL, hBT, hCD, ?_⟩
+  intro S hSL hm hR hϱ ΩD hΩ U α hα hU hReg hαc p hp δ Bg κ γb CT β γ CQ hOp
+  have hRM : 2 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    exact_mod_cast (Nat.mul_le_mul (by norm_num) (Nat.le_self_pow two_ne_zero S.L)).trans
+      (eight_mul_sq_le_separation hm hR)
+  rw [show θ / 4 = θ / 2 / 2 by ring]
+  exact h S hSL hm hR hϱ ΩD hΩ U α hα hU hReg hαc _
+    (retained_critical_supported_lift_bounds hG ΩD U p (retainedFluctuation_wideDom_of_isWide hΩ) hm
+      hRM hp hθ.le hB hOp).1
+
+/-- **A field regular near a wide Dirichlet domain is in the setting of a pair** (Core,
+`def:pair-setting`, (S1)–(S5)), with a smallness condition fixed before the sequence of domains. -/
+theorem exists_retainedPairBackgroundSetting (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) {L : ℕ} (hL : 0 < L)
+    (P : RetainedPropagatorCorollaryParameters L) {cPair cAvg c₆ cS : ℝ} (hcPair : 0 < cPair)
+    (hcAvg : 0 < cAvg) (hc₆ : 0 < c₆) (hcS : 0 < cS) :
+    ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom) (hSL : S.L = L) (θ ϱ : ℝ)
+      (ΩD : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (α : ℝ),
+      S.IsWide ΩD → P.size.R_sf ≤ S.R → P.size.m₁ ≤ S.mM →
+      max ϱ (max (4 * (S.L : ℝ) ^ 2) (S.toContSeq.r1 (1 / 2) (θ / 2))) ≤
+        ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 16 ≤ ellT S.L S.mT →
+      (∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R), WalkBridge.GridDirichlet S hM hR ΩD) →
+      0 ≤ α → IsGField G U → S.toDomSeq.RegWide G S.mM U α (dirichletRegularSites S ΩD) →
+      (S.L : ℝ) ^ S.mM * α ≤ c →
+      ∃ εp, RetainedPairBackgroundSetting G ΩD U 0 (hSL.symm ▸ P) cPair cAvg c₆ cS θ ϱ α 0 εp := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
+  have hcut := (retained_propagator_corollary_cutoff_bounds (N := N) hL P hcAvg).1
+  set cut : ℝ := min (P.cutoff N cAvg / 2) (min cPair (min (cAvg / (L : ℝ) ^ 2)
+    (min (c₆ / ((Real.sqrt N + 10 * (L : ℝ) ^ 2) * (L : ℝ) ^ 2)) (cS / 18)))) with hcutEq
+  have hcut₀ : 0 < cut := by positivity
+  refine ⟨cut / (30 * N * (L : ℝ) ^ 3), by positivity, ?_⟩
+  intro S hSL θ ϱ ΩD U α hΩ hR hm hϱ hT hGrid hα hU hReg hαc
+  subst hSL
+  rw [le_div_iff₀ (by positivity)] at hαc
+  refine ⟨_, (retained_regular_pair_setting hG hGc hconn P cPair cAvg c₆ cS θ ϱ hcAvg ΩD U
+    ⟨hΩ, hR, hϱ, hT, Or.inl ⟨hm, hGrid⟩⟩ hU α hα hReg 0 0 le_rfl
+    (fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem) (regCovFieldOn_zero _ U) ?_).1⟩
+  rw [add_zero, retainedRegularSettingCutoff, ← hcutEq]
+  linarith
+
+omit [NeZero N] in
+/-- The zero form has every local Hölder bound. -/
+theorem localHolder_zero_of_nonneg (V : Config N (SequenceAverages.N0 S))
+    (y : Site (SequenceAverages.N0 S)) {ι : Type*} (β : ℝ) {c : ℝ} (hc : 0 ≤ c) :
+    Transports.LocalHolder S.toDomSeq V y
+      (fun _ : ι ↦ (0 : Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ)) β c :=
+  ⟨0, 0, le_rfl, le_rfl, by simpa using hc, by simp, by simp [Ad]⟩
+
+/-- **The operators at a pair in divergence form, for a wide Dirichlet domain** (Core,
+`prop:divergence-operators`), at the pair of a field `U`, regular near `ΩD`, and its current, cut
+off near `ΩD`.  The constants `B` and `θ` are fixed before the sequence of domains; `θ` is the rate
+`θ_b` of the Core.  The Dirichlet domain is a union of cubes of the grid, and the current is
+small near `ΩD` in the units of the layers. -/
+theorem exists_retainedDivergenceOperatorsAt_of_isWide (T : SeqDom) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+    ∃ (mMin RMin : ℕ) (ϱ c B θ : ℝ), 0 < c ∧ 1 ≤ B ∧ 0 < θ ∧
+    ∀ S : SeqDom, S.L = T.L → mMin ≤ S.mM → RMin ≤ S.R →
+      ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
+    ∀ ΩD : Set (Tor (ellT S.L S.mT)), S.IsWide ΩD →
+      (∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R), WalkBridge.GridDirichlet S hM hR ΩD) →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → IsGField G U →
+      S.toDomSeq.RegWide G S.mM U α (dirichletRegularSites S ΩD) → (S.L : ℝ) ^ S.mM * α ≤ c →
+      (∀ i x, x ∈ nearD S (S.ef ⁻¹' ΩD) →
+        vectorBlockSpacing S x ^ 3 * ‖current (aC S) hG U i x‖ ≤ c) →
+      ∃ δ Bg κ γb CT β γ CQ : ℝ, RetainedDivergenceOperatorsAt hG ΩD U 0 0 0
+        (truncD S (S.ef ⁻¹' ΩD) (current (aC S) hG U)) δ Bg θ B κ γb CT 0 β γ CQ := by
+  have hN : (0 : ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hc₆ : 0 < min (1 / 512 : ℝ) ((48 * Real.sqrt N)⁻¹) := by positivity
+  have hcS : 0 < retainedVectorSchauderGaugeCutoff N := by
+    unfold retainedVectorSchauderGaugeCutoff; positivity
+  obtain ⟨P, cPair, θ, ϱ, hcPair, hθ, -, -, hOps⟩ :=
+    retained_divergence_fixed_points_with_operators G hGc hG hconn T one_pos hc₆.le
+      (min_le_left _ _) (min_le_right _ _) le_rfl
+  obtain ⟨cDiv, B, _, _, _, _, _, _, _, hcDiv, -, hB, _, _, _, _, _, _, _, _, hPair⟩ :=
+    hOps (1 / 2) (by norm_num) (by norm_num)
+  obtain ⟨c, hc, hSet⟩ :=
+    exists_retainedPairBackgroundSetting hG hGc hconn T.Lpos P hcPair one_pos hc₆ hcS
+  refine ⟨P.size.m₁, P.size.R_sf,
+    max ϱ (max (4 * (T.L : ℝ) ^ 2) (T.toContSeq.r1 (1 / 2) (θ / 2))), min c cDiv, B, θ,
+    lt_min hc hcDiv, hB, hθ, ?_⟩
+  intro S hSL hm hR hϱ hWalk ΩD hΩ hGrid U α hα hU hReg hαc hJ
+  have hϱ' : max ϱ (max (4 * (S.L : ℝ) ^ 2) (S.toContSeq.r1 (1 / 2) (θ / 2))) ≤
+      ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
+    refine le_trans (le_of_eq ?_) hϱ
+    simp only [Summation.ContSeq.r1, show S.toContSeq.L = S.L from rfl,
+      show T.toContSeq.L = T.L from rfl, hSL]
+  have hT : 16 ≤ ellT S.L S.mT := by
+    have := Nat.one_le_pow S.mM S.L S.Lpos
+    unfold ellT
+    exact_mod_cast Nat.mul_le_mul_left 2 (show 8 ≤ S.L ^ S.mT by omega)
+  obtain ⟨εp, hBg⟩ := hSet S hSL θ ϱ ΩD U α hΩ hR hm hϱ' hT hGrid hα hU hReg
+    (hαc.trans (min_le_left _ _))
+  -- the current, cut off near `ΩD`, as a source of values
+  set p := truncD S (S.ef ⁻¹' ΩD) (current (aC S) hG U) with hp
+  have hpLie (i x) : p i x ∈ G.lieC := by
+    rw [hp, truncD]
+    split
+    · exact current_mem (aC S) hG
+        (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hU i x)) i x
+    · exact (G.lieCSubmodule hG).zero_mem
+  have hpNorm (i x) : vectorBlockSpacing S x ^ 3 * ‖p i x‖ ≤ cDiv := by
+    rw [hp, truncD]
+    split
+    · next hx => exact (hJ i x hx).trans (min_le_right _ _)
+    · simpa using hcDiv.le
+  have hWitness (V : Config N (SequenceAverages.N0 S)) : RetainedPairDivergenceWitness G V
+      (landauDivergenceCurrent V 0 0 p) (1 / 2) cDiv 0 0 p := by
+    refine ⟨fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem, fun _ _ _ ↦ by simp,
+      fun _ ↦ (G.lieCSubmodule hG).zero_mem, hpLie, rfl, fun y ↦ ?_, fun y ↦ ?_, hpNorm⟩
+    · simpa only [Pi.zero_apply, smul_zero] using
+        localHolder_zero_of_nonneg V y (ι := Fin 4 × Fin 4) (1 / 2) hcDiv.le
+    · simpa only [Pi.zero_apply, smul_zero] using
+        localHolder_zero_of_nonneg V y (ι := Unit) (1 / 2) hcDiv.le
+  obtain ⟨_, a, CQ, κ, γb, CT, _, _, _, _, _, _, _, _, _, _, _, _, hOp, _⟩ :=
+    hPair.2 S hSL ΩD U 0 0 0 p α 0 εp cDiv hcDiv.le le_rfl hBg (Or.inl hWalk) (hWitness _)
+  exact ⟨_, _, _, _, _, _, _, _, hOp⟩
+
+/-- **The bounds of the linearising transformation and of the transposes for a wide Dirichlet
+domain** (Core, `prop:linearising` and the proof of `prop:triple-fixed-points`).  There are
+constants, fixed before the sequence of domains, such that the bounds `LinearisingTransposeBounds`
+hold for every wide Dirichlet domain `ΩD`, a union of cubes of the grid, and every field `U` which
+is regular near `ΩD` and has a small current there, for the operator `H` of the pair `(U, J(U))`.
+The rate `θ` is a quarter of the rate of the operators at the pair, as `θ_b/4` in the source. -/
+theorem exists_linearisingTransposeBounds_of_isWide (T : SeqDom) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+    ∃ (mMin RMin : ℕ) (ϱ c θ a BT CD : ℝ), 2 ≤ mMin ∧ 21 * T.L ≤ RMin ∧ 0 < c ∧ 0 < θ ∧ 0 < a ∧
+      T.L * (3 * a) ≤ 1 / 32 ∧ 0 ≤ BT ∧ 0 ≤ CD ∧
+    ∀ S : SeqDom, S.L = T.L → mMin ≤ S.mM → RMin ≤ S.R →
+      ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
+    ∀ ΩD : Set (Tor (ellT S.L S.mT)), S.IsWide ΩD →
+      (∀ (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R), WalkBridge.GridDirichlet S hM hR ΩD) →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → IsGField G U →
+      S.toDomSeq.RegWide G S.mM U α (dirichletRegularSites S ΩD) → (S.L : ℝ) ^ S.mM * α ≤ c →
+      (∀ i x, x ∈ nearD S (S.ef ⁻¹' ΩD) →
+        vectorBlockSpacing S x ^ 3 * ‖current (aC S) hG U i x‖ ≤ c) →
+      LinearisingTransposeBounds hG ΩD U (current (aC S) hG U) θ a BT CD := by
+  obtain ⟨m₀, R₀, ϱ₀, c₀, B, θ, hc₀, hB, hθ, hOp⟩ :=
+    exists_retainedDivergenceOperatorsAt_of_isWide T hG hGc hconn
+  obtain ⟨ϱ, c, a, BT, CD, hc, ha, haL, hBT, hCD, h⟩ :=
+    exists_linearisingTransposeBounds_of_divergenceOperatorsAt T hG hGc hconn hB hθ
+  refine ⟨max 2 m₀, max R₀ (21 * T.L), max ϱ₀ ϱ, min c₀ c, θ / 4, a, BT, CD, le_max_left _ _,
+    le_max_right _ _, lt_min hc₀ hc, by positivity, ha, haL, hBT, hCD, ?_⟩
+  intro S hSL hm hR hϱ hT ΩD hΩ hGrid U α hα hU hReg hαc hJ
+  obtain ⟨δ, Bg, κ, γb, CT, β, γ, CQ, hAt⟩ := hOp S hSL ((le_max_right _ _).trans hm)
+    ((le_max_left _ _).trans hR) ((le_max_left _ _).trans hϱ) hT ΩD hΩ hGrid U α hα hU hReg
+    (hαc.trans (min_le_left _ _)) fun i x hx ↦ (hJ i x hx).trans (min_le_left _ _)
+  exact h S hSL ((le_max_left _ _).trans hm) (hSL ▸ (le_max_right _ _).trans hR)
+    ((le_max_right _ _).trans hϱ) ΩD hΩ U α hα hU hReg (hαc.trans (min_le_right _ _)) _
+    (fun μ x hx ↦ (truncD_of_mem hx).symm) hAt
+
 /-- **The bounds of the linearising transformation and of the transposes at a regular field**, for
-the full torus as Dirichlet domain (Core, `prop:linearising` and the proof of
-`prop:triple-fixed-points`).  There are constants, fixed before the sequence of domains, such that
-the bounds `LinearisingTransposeBounds` hold at every regular field `U`, for the operator `H` of the
-pair `(U, J(U))`.  The rate `θ` is half the rate of the uniform triple at `(U, J(U))`. -/
+the full torus as Dirichlet domain: the case `ΩD = univ` of
+`exists_linearisingTransposeBounds_of_isWide`, where the bound of the current is part of the
+regularity of `U`. -/
 theorem exists_linearisingTransposeBounds (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
     ∃ (mMin RMin : ℕ) (ϱ c θ a BT CD : ℝ), 2 ≤ mMin ∧ 21 * T.L ≤ RMin ∧ 0 < c ∧ 0 < θ ∧ 0 < a ∧
@@ -187,37 +362,40 @@ theorem exists_linearisingTransposeBounds (T : SeqDom) (hG : G.LieInput) (hGc : 
     ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
       S.toDomSeq.RegWide G S.mM U α Set.univ true → (S.L : ℝ) ^ S.mM * α ≤ c →
       LinearisingTransposeBounds hG Set.univ U (current (aC S) hG U) θ a BT CD := by
-  obtain ⟨m₀, R₀, ϱ₀, c₀, B, θ, _, _, _, _, _, hm₀, _, hc₀, hB, hθ, _, _, _, _, _, _, hTriple⟩ :=
-    retained_background_uniform_triple T hG hGc hconn (β := 1 / 2) (by norm_num) (by norm_num)
-  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.pos N)
-  obtain ⟨ϱ, c, a, BT, CD, hc, ha, haL, hBT, hCD, h⟩ :=
-    exists_linearisingTransposeBounds_of_hBound T hG hGc hconn
-      (one_le_mul_of_one_le_of_one_le hB hN) hθ
-  refine ⟨m₀, max R₀ (21 * T.L), max ϱ₀ ϱ, min c₀ c, θ / 2, a, BT, CD, hm₀, le_max_right _ _,
-    lt_min hc₀ hc, half_pos hθ, ha, haL, hBT, hCD, ?_⟩
+  obtain ⟨mMin, RMin, ϱ, c, θ, a, BT, CD, hm₂, hR₂, hc, hθ, ha, haL, hBT, hCD, h⟩ :=
+    exists_linearisingTransposeBounds_of_isWide T hG hGc hconn
+  have hL : (0 : ℝ) < T.L := by exact_mod_cast T.Lpos
+  refine ⟨mMin, RMin, ϱ, min c (c / (T.L : ℝ) ^ 3), θ, a, BT, CD, hm₂, hR₂, by positivity, hθ, ha,
+    haL, hBT, hCD, ?_⟩
   intro S hSL hm hR hϱ hT U α hα hReg hWide hαc
-  have hops := (hTriple S hSL hm ((le_max_left _ _).trans hR) ((le_max_left _ _).trans hϱ) hT U α hα
-    hReg hWide (hαc.trans (min_le_left _ _))).1
-  have hH := retainedTripleLift_bound hG Set.univ U _ (zero_le_one.trans hB) hops
-  rw [retained_background_triple_lift] at hH
-  exact h S hSL (hm₀.trans hm) (hSL ▸ (le_max_right _ _).trans hR) ((le_max_right _ _).trans hϱ)
-    Set.univ (Or.inl rfl) U α hα hReg.1 (retained_critical_first_order_regular U α _ hWide)
-    (hαc.trans (min_le_right _ _)) _ hH
+  have hSL' : (S.L : ℝ) = T.L := by exact_mod_cast hSL
+  have hαc' : (S.L : ℝ) ^ 3 * α ≤ c := by
+    have h₁ : α ≤ (S.L : ℝ) ^ S.mM * α :=
+      le_mul_of_one_le_left hα (one_le_pow₀ (by exact_mod_cast S.Lpos))
+    rw [hSL', mul_comm]
+    exact (le_div_iff₀ (by positivity)).1 ((h₁.trans hαc).trans (min_le_right _ _))
+  have hRM : 4 * S.L ≤ S.R * S.L ^ S.mM :=
+    (Nat.mul_le_mul (by norm_num) (Nat.le_self_pow two_ne_zero S.L)).trans
+      (eight_mul_sq_le_separation (hm₂.trans hm) (hSL ▸ hR₂.trans hR))
+  exact h S hSL hm hR hϱ hT Set.univ (Or.inl rfl) (fun _ _ ↦ Or.inl rfl) U α hα hReg.1
+    (retained_critical_first_order_regular U α _ hWide) (hαc.trans (min_le_left _ _))
+    fun i x _ ↦ (retained_critical_reference_current_norm hG U hReg hRM i x).trans hαc'
 
 /-- **A source in divergence form through the derivative of the chart** (Supplement,
 `lem:chart-source`), for the full torus as Dirichlet domain.  There are constants, fixed before the
 sequence of domains, such that at every regular field `U` the following holds.  A linearising map
 `𝖣` exists on a ball of a radius `r > a`.  Let `𝖣` be a linearising map on a ball of any radius `r`,
 `‖A'‖_{∞,(-1)} < r`, `‖A'‖_{∞,(-1)} ≤ a`, `W = e^{ia₀T(A')}U` with `T(A') = A' - H𝖣(A')`
-(`linearisedField`), and let `τ` be the derivative of the chart `A' ↦ W` (`IsChartDerivative`).  For
-every `2`-form `K`, every `1`-form `q` and every weight `ϖ` of rate at most `θ` there is a `1`-form
-`q'` with
+(`landauChartField`), and let `τ` be the derivative of the chart `A' ↦ W` (`IsChartDerivative`).
+For every `2`-form `K`, every `1`-form `q` and every weight `ϖ` of rate at most `θ` there is a
+`1`-form `q'` with
 
 `⟨τδ, D^*_W K + q⟩ = ⟨δ, D^*_U K + q'⟩`,
 `‖ϖq'‖_{∞,(-3)} ≤ C(‖A'‖_{∞,(-1)}‖ϖK‖_{∞,(-2)} + ‖ϖq‖_{∞,(-3)})`:
 
 first for all matrix valued `δ`, and secondly with `q'` in `𝔤^c`, for `δ` in `𝔤^c`, which is the
-statement of the source.  The rate `θ` is half the rate of the uniform triple at `(U, J(U))`. -/
+statement of the source.  The rate `θ` is a quarter of the rate of the operators
+at the pair `(U, J(U))`. -/
 theorem chart_source (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
     ∃ (mMin RMin : ℕ) (ϱ c θ a C : ℝ), 0 < c ∧ 0 < θ ∧ 0 < a ∧ 0 ≤ C ∧
@@ -236,7 +414,7 @@ theorem chart_source (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
       ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
       (∃ q' : Form1 N (SequenceAverages.N0 S),
         (∀ δ, pair1 (aC S) (τ δ)
-            (Ds2 (aC S) (linearisedField hG Set.univ U (current (aC S) hG U) D A') K + q) =
+            (Ds2 (aC S) (landauChartField hG Set.univ U (current (aC S) hG U) D A') K + q) =
           pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
         landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
           landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
@@ -244,7 +422,7 @@ theorem chart_source (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
       ∃ q' : Form1 N (SequenceAverages.N0 S), (∀ i x, q' i x ∈ G.lieC) ∧
         (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
           pair1 (aC S) (τ δ)
-              (Ds2 (aC S) (linearisedField hG Set.univ U (current (aC S) hG U) D A') K + q) =
+              (Ds2 (aC S) (landauChartField hG Set.univ U (current (aC S) hG U) D A') K + q) =
             pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
         landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
           landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +

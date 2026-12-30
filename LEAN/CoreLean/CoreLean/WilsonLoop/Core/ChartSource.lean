@@ -27,7 +27,7 @@ fixed before the sequence of domains, and `lem:chart-source` itself, are in
 
 ## Main definitions
 
-* `CoreLean.RetainedVariational.linearisedField`: the field `W = e^{ia₀T(A')}U₀`.
+* `CoreLean.RetainedVariational.landauChartField`: the field `W = e^{ia₀T(A')}U₀`.
 * `CoreLean.RetainedVariational.IsChartDerivative`: `τ` is the derivative of `A' ↦ W` at `A'`.
 * `CoreLean.RetainedVariational.LinearisingTransposeBounds`: the bounds of `T`, `𝔇(A')ᵀ` and `Hᵀ`.
 
@@ -251,7 +251,7 @@ theorem landauValueNorm_expDeriv_sub_le {ρ : ℝ} (hU : IsGField G U) (hρ : 0 
 variable (hG ΩD U J) in
 /-- **The field in the Landau gauge of `U`** (Supplement, `lem:chart-source`):
 `W = e^{ia₀T(A)}U`, with the linearising transformation `T(A) = A - H𝖣(A)` of the map `C = 𝖣`. -/
-def linearisedField (C : Forms → Rows) (A : Forms) : Config N (SequenceAverages.N0 S) :=
+def landauChartField (C : Forms → Rows) (A : Forms) : Config N (SequenceAverages.N0 S) :=
   AverageHolo.moveC U (aC S • T[C] A)
 
 variable (hG ΩD U J) in
@@ -259,8 +259,8 @@ variable (hG ΩD U J) in
 `lem:chart-source`): the linear map `τ` of the `1`-forms with
 `W(A + sδ) = e^{ia₀(sτδ + O(s²))}W(A)`. -/
 def IsChartDerivative (C : Forms → Rows) (A : Forms) (τ : Forms →ₗ[ℂ] Forms) : Prop :=
-  ∀ δ i x, HasDerivAt (fun s : ℂ ↦ ((linearisedField hG ΩD U J C (A + s • δ) i x *
-    (linearisedField hG ΩD U J C A i x)⁻¹ : Matˣ) : Mat)) ((Complex.I * aC S) • τ δ i x) 0
+  ∀ δ i x, HasDerivAt (fun s : ℂ ↦ ((landauChartField hG ΩD U J C (A + s • δ) i x *
+    (landauChartField hG ΩD U J C A i x)⁻¹ : Matˣ) : Mat)) ((Complex.I * aC S) • τ δ i x) 0
 
 /-- **The derivative of the chart exists** (Supplement, the proof of `lem:chart-source`): it is
 `τ = 𝒟 ∘ (I - H𝔇(A))`. -/
@@ -390,7 +390,7 @@ theorem LinearisingTransposeBounds.exists_source {θ a BT CD r : ℝ}
     {K : Form2 N (SequenceAverages.N0 S)} (hK : ∀ i j x, K i j x = -K j i x) (q : Forms)
     (hw : landauWeightOfRate θ w) :
     ∃ q' : Forms,
-      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (landauChartField hG ΩD U J C A) K + q) =
         pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
       𝑝[w, q'] ≤ (192 * S.L ^ 3 * Real.exp (6 * θ) + 2 +
         CD * BT * (1 + a * (192 * S.L ^ 3 * Real.exp (6 * θ) + 2))) *
@@ -406,7 +406,7 @@ theorem LinearisingTransposeBounds.exists_source {θ a BT CD r : ℝ}
   have hk₀ : 0 ≤ k := landauValueNorm_nonneg w hw₀ _ _
   have hp₀ : 0 ≤ p := landauValueNorm_nonneg w hw₀ _ _
   -- the source `q₁` of the exponential chart
-  set f := expDeriv (aC S) (-T[C] A) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q)
+  set f := expDeriv (aC S) (-T[C] A) (Ds2 (aC S) (landauChartField hG ΩD U J C A) K + q)
   set q₁ := f - Ds2 (aC S) U K with hq₁
   have hq₁le : 𝑝[w, q₁] ≤ C₁ * (u * k + p) := by
     have h₁ := landauValueNorm_expDeriv_sub_le hU hθ hRM hw
@@ -450,12 +450,12 @@ theorem LinearisingTransposeBounds.chart_source {θ a BT CD r : ℝ}
     {K : Form2 N (SequenceAverages.N0 S)} (hK : ∀ i j x, K i j x = -K j i x) (q : Forms)
     (hw : landauWeightOfRate θ w) :
     (∃ q' : Forms,
-      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (landauChartField hG ΩD U J C A) K + q) =
         pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
       𝑝[w, q'] ≤ chartSourceConstant N S.L θ a BT CD * (𝑣[A] * 𝑘[w, K] + 𝑝[w, q])) ∧
     ∃ q' : Forms, (∀ i x, q' i x ∈ G.lieC) ∧
       (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
-        pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+        pair1 (aC S) (τ δ) (Ds2 (aC S) (landauChartField hG ΩD U J C A) K + q) =
           pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
       𝑝[w, q'] ≤ chartSourceConstant N S.L θ a BT CD * (𝑣[A] * 𝑘[w, K] + 𝑝[w, q]) := by
   obtain ⟨q', hpair, hbound⟩ := h.exists_source hU hθ hRM ha hBT hCD hC hAr hAa hτ hK q hw
