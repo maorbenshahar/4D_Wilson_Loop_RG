@@ -4811,6 +4811,7 @@ public import CoreLean.WilsonLoop.Proof.MarkedWord
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
+public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.Normalisation
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Observable
@@ -4835,6 +4836,8 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
+public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
