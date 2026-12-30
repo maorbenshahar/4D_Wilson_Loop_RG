@@ -3,8 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.VacuumClusters
 public import CoreLean.WilsonLoop.Proof.GroupExtent
-public import CoreLean.WilsonLoop.Proof.MaximalArcs
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.PieceStarts
 public import CoreLean.WilsonLoop.Proof.TermValidity
 
 /-!
@@ -122,18 +122,6 @@ theorem pieces_subset_window : M.pieces ⊆ M.window Λ := by
 end MarkedConstituent
 
 namespace TermConstituent
-
-/-- Starting ends of the pieces in [WL] `def:groups-of-step`. Include the actual intervals
-of old groups, also inside occurrences. A marked polymer contributes its one-loop arc
-or, across loops, occupied fine bonds and intervals of touched members. -/
-def startsOf : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
-  | .inl (.inl W) => CyclicArc.head '' (W.2.intervals : Set _)
-  | .inl (.inr v) => ⋃ W ∈ v.1, CyclicArc.head '' (W.2.intervals : Set _)
-  | .inr M => match M.loopArc with
-    | some I => {CyclicArc.head I}
-    | none => {p | ∃ Y ∈ M.components,
-        (C.pi k hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ Y} ∪
-        ⋃ W ∈ M.touched, CyclicArc.head '' (W.2.intervals : Set _)
 
 /-- Validity in isolation of a group of [WL] `prop:regrouping`. -/
 theorem IsGroupFamily.singleton_iff
@@ -423,19 +411,29 @@ private theorem exists_pieceStart_on_loop {p}
   · have h : M.loopArc = some K := Eq.symm hi
     simp [startsOf, h]
 
+private theorem mem_maximalArcs_hullPlaces {I} (hi : I ∈ A.toInsertionGroup.intervals) :
+    I ∈ CyclicArc.maximalArcs
+      (CyclicArc.hullPlaces ((mergeData F.Incompatible).arcSet A.constituents)) A.pieceStarts :=
+  hi
+
 /-- The first bond of a proper maximal arc starts a piece. An added gap or a
 traversal fill would also cover its predecessor ([WL] `def:groups-of-step`). -/
 theorem head_mem_pieceStarts_of_lt {I} (hi : I ∈ A.toInsertionGroup.intervals)
     (hl : I.2.len < (γ I.1).length) : CyclicArc.head I ∈ A.pieceStarts := by
-  sorry
+  have hm := A.mem_maximalArcs_hullPlaces hi
+  have hn := CyclicArc.prevPlace_head_notMem hm hl
+  obtain ⟨hpos, hs, -⟩ := CyclicArc.mem_maximalArcs.1 hm
+  have hp := CyclicArc.mem_of_mem_hullPlaces_of_prevPlace_notMem
+    (hs (CyclicArc.head_mem_places hpos)) hn
+  obtain ⟨u, hu, h⟩ := exists_mem_startsOf_of_mem_arcSet hp
+    (fun h ↦ hn (CyclicArc.subset_hullPlaces _ h))
+  exact Set.mem_iUnion₂.2 ⟨u, hu, h⟩
 
 /-- Every loop covered in full is read from a piece boundary
 ([WL] `def:groups-of-step`). -/
 theorem head_mem_pieceStarts_of_full {I} (hi : I ∈ A.toInsertionGroup.intervals)
     (hl : I.2.len = (γ I.1).length) : CyclicArc.head I ∈ A.pieceStarts := by
-  have h := CyclicArc.mem_maximalArcs.1 (show I ∈ CyclicArc.maximalArcs
-    (CyclicArc.hullPlaces ((mergeData F.Incompatible).arcSet A.constituents)) A.pieceStarts
-    from hi)
+  have h := CyclicArc.mem_maximalArcs.1 (A.mem_maximalArcs_hullPlaces hi)
   have hp := h.2.1 (CyclicArc.head_mem_places h.1)
   obtain ⟨p, hp, he⟩ : ∃ p ∈ (mergeData F.Incompatible).arcSet A.constituents, p.1 = I.1 := by
     cases e : CyclicArc.loopHull ((mergeData F.Incompatible).arcSet A.constituents) with
