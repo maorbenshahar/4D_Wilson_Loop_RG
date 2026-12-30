@@ -112,10 +112,10 @@ private theorem norm_sub_counterterm_le {M MA T b : ℂ} {β A E₀ Cβ Cac K₉
   rw [key]
   refine ((norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add t₁ t₂))
     t₃)).trans ?_
-  have := mul_nonneg (mul_nonneg hA hE₀) hY
-  have : 0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y := by positivity
-  have : 0 ≤ 2 * |K₉| * E₀ * X := by positivity
-  linear_combination this + ‹0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y› + ‹0 ≤ A * E₀ * Y›
+  have s₁ := mul_nonneg (mul_nonneg hA hE₀) hY
+  have s₂ : 0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y := by positivity
+  have s₃ : 0 ≤ 2 * |K₉| * E₀ * X := by positivity
+  linear_combination s₁ + s₂ + s₃
 
 /-- **The second moments of the polarisation of a family less its counterterm vanish** (Core
 `lem:cell-energy`, the proof, "The moments"): for a simple group there are numbers `C_m` and

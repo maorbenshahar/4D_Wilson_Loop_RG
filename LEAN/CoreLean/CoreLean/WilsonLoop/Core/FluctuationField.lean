@@ -245,7 +245,7 @@ private theorem exists_fluctuationField_of_le_mT (hG : G.LieInput) (L : ℕ) {β
       ((le_max_left _ _).trans (Nat.le_succ _)) h16 p hF (fun x ↦ ω (x.cast D.size_eq_N0.symm))
       ⟨fun x ↦ hω.pos _, fun x x' ↦ by
         rw [← dinf_cast D.size_eq_N0.symm]
-        exact hω.le _ _⟩
+        exact hω.le_exp_mul _ _⟩
       (dStarD (aC D.toSeqDom) RelativeAverage.oneC F) ((a0 D.toSeqDom)⁻¹ ^ 2 * (√N * M))
       (fun μ x ↦ norm_dStarD_oneC_valForm_formCast_le D.size_eq_N0 ha₀ (hω.pos _).le A (hM _ _))
       _ hYF.symm

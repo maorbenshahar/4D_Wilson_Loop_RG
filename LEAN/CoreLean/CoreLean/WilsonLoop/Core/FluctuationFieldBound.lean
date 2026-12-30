@@ -17,8 +17,15 @@ fluctuation covariance `𝔊` at a pair of Core `def:pair-setting` in every weig
 This file reads it at the trivial pair, where all the sizes of the setting vanish, and for a source
 `f` without a divergence part, and gives the pointwise bounds on a full sequence.
 
+## Main definitions
+
+* `CoreLean.WalkLocal.SiteWeightOfRate` bounds the growth of a positive weight on sites
+  in units of a given length.
+
 ## Main statements
 
+* `CoreLean.WalkLocal.SiteWeightOfRate.landauWeightOfRate` restricts the site weight to
+  determining blocks on a full sequence.
 * `CoreLean.WalkLocal.landauLocalHolder_sample_le`: a difference quotient is at most the local
   Hölder norm.
 * `CoreLean.WilsonLoop.retainedPairBackgroundSetting_oneC`: the trivial pair is in the setting.
@@ -50,7 +57,40 @@ structure SiteWeightOfRate {n : ℕ} (ℓ r : ℝ) (ω : Site n → ℝ) : Prop 
   /-- The weight is strictly positive everywhere. -/
   pos : ∀ x, 0 < ω x
   /-- Growth in the supremum metric, measured in units of `ℓ`. -/
-  le : ∀ x x', ω x ≤ Real.exp (r * (dinf x x' / ℓ)) * ω x'
+  le_exp_mul : ∀ x x', ω x ≤ Real.exp (r * (dinf x x' / ℓ)) * ω x'
+
+/-- The unit weight is admissible at any nonnegative rate and length
+(Core `prop:divergence-operators` (iv)). -/
+theorem SiteWeightOfRate.one {n : ℕ} {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    SiteWeightOfRate ℓ r (1 : Site n → ℝ) := by
+  refine ⟨fun _ ↦ one_pos, fun x x' ↦ ?_⟩
+  rw [Pi.one_apply, Pi.one_apply, mul_one]
+  exact Real.one_le_exp (by positivity)
+
+/-- The exponential of minus the distance to the cell centre is an admissible
+weight for Core `prop:divergence-operators` (iv). -/
+theorem siteWeightOfRate_exp_dinf {n : ℕ} [NeZero n] (c : Site n) {ℓ r : ℝ}
+    (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    SiteWeightOfRate ℓ r (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) := by
+  refine ⟨fun _ ↦ Real.exp_pos _, fun x x' ↦ ?_⟩
+  rw [← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
+    rw [dinf_comm x x']; exact_mod_cast dinf_triangle x' x c
+  have hd := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h hℓ) hr
+  rw [add_div] at hd
+  linarith
+
+/-- On a full sequence the block distance dominates site distance in units of `L^p`,
+so restricting the weight to the block centres preserves its rate
+(Core `eq:divergence-fluctuation`). -/
+theorem SiteWeightOfRate.landauWeightOfRate {S : SeqDom} {p : ℕ} {r : ℝ}
+    {ω : Site (SequenceAverages.N0 S) → ℝ} (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
+    (hp : S.IsFull p) (hr : 0 ≤ r) :
+    WalkLocal.landauWeightOfRate (S := S) r (fun y ↦ ω y.1) := by
+  refine ⟨fun y ↦ hω.pos y.1, fun y z ↦ (hω.le_exp_mul y.1 z.1).trans ?_⟩
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <| mul_le_mul_of_nonneg_left
+    (S.dF_ge_dinf (hp.Ω_eq_empty_of_lt (Nat.lt_succ_self p)) y.1 z.1) hr) (hω.pos _).le
 
 variable {S : SeqDom} {ι : Type*}
 
@@ -220,7 +260,7 @@ private theorem dinf_bc_of_isFull (hp : S.IsFull p) (x : Site (SequenceAverages.
 private theorem weight_le_of_dinf_le (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
     (hr : 0 ≤ r) (hx : dinf x x' ≤ S.L ^ p) : ω x ≤ Real.exp r * ω x' := by
   have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
-  exact (hω.le x x').trans <| mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <|
+  exact (hω.le_exp_mul x x').trans <| mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <|
     mul_le_of_le_one_right hr <| (div_le_one hq).2 (by exact_mod_cast hx)) (hω.pos _).le
 
 /-- Compare the weight at a site and its value at the determining block centre
@@ -342,9 +382,7 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
   have hM₀ : 0 ≤ M := (mul_nonneg (hω 0).le (norm_nonneg _)).trans (hM 0 0)
   have hsp (x) : vectorBlockSpacing S x = a := by rw [vectorBlockSpacing, hp.sc_eq]
   let w : Bp S → ℝ := fun y ↦ ω y.1
-  have hw : landauWeightOfRate r w := ⟨fun y ↦ hω _, fun y z ↦ (hwω.le _ _).trans <|
-    mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <| mul_le_mul_of_nonneg_left
-      (S.dF_ge_dinf (hp.Ω_eq_empty_of_lt (Nat.lt_succ_self p)) y.1 z.1) hr.le) (hω _).le⟩
+  have hw : landauWeightOfRate r w := hwω.landauWeightOfRate hp hr.le
   obtain ⟨hω₂, hω₃⟩ := landauSiteWeight_bounds hp hwω hr.le
   have hf : landauValueNorm w (-3) f ≤ Real.exp r * a ^ 3 * M := by
     refine landauValueNorm_le _ _ f fun i x ↦ ?_
