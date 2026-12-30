@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -746,6 +747,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.Qstep_straightLift_eq
   have _ := @MultiscaleAverages.Qstep_straightLift_top
   have _ := @MultiscaleAverages.straightLift_eq_top
+  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
+  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
+  have _ := @MultiscaleAverages.pairForm1_straightLiftT
+  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
@@ -306,6 +307,11 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
+  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
+  have _ := @MultiscaleAverages.pairForm1_straightLiftT
+  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
