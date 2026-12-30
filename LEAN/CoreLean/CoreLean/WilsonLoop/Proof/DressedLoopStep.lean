@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
@@ -232,6 +233,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
   -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
   have _ := @stepRange_le_cubeRange
+  -- The collar for replaying a step of a history ([WL] `lem:matched-decomposition`).
+  have _ := @birthMap_collar
   -- `lem:regions`(ii), (iii): the field which a step integrates, on the bonds of `Ω_{m+1}`, is far
   -- from the large-field regions of the earlier steps and from the collars about them.
   have _ := @Label.Separated.mem_compl_Ω_succ_of_dinf_le
