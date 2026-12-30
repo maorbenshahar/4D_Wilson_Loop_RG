@@ -19,6 +19,8 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CouplingSums
+public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -792,6 +794,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  -- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
+  -- sums for the losses, then sum the fibres from `eq:composite-mass` at a fixed family
+  -- and charge each new atom its inflation once in the ordinary iteration.
+  have _ := @exists_cross_carry_rate_ge
+  have _ := @exists_carry_prod_le
+  have _ := @fixed_family_le.{0, 0, 0}
+  have _ := @attached_slot_factor_le
+  have _ := @cross_carry_le.{0}
+  have _ := @carry_bound
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
