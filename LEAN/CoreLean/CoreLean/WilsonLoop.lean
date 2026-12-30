@@ -1322,6 +1322,7 @@ public import CoreLean.WilsonLoop.Core.FreeHessianGauge
 public import CoreLean.WilsonLoop.Core.FreeHessianKernel
 public import CoreLean.WilsonLoop.Core.FreeHessianPair
 public import CoreLean.WilsonLoop.Core.FreeHessianUpper
+public import CoreLean.WilsonLoop.Core.FreeHodge
 public import CoreLean.WilsonLoop.Core.FreeMinimiserContinuity
 public import CoreLean.WilsonLoop.Core.FreeMinimiserFamily
 public import CoreLean.WilsonLoop.Core.FreeMinimiserRegular
@@ -3312,6 +3313,7 @@ public import CoreLean.WilsonLoop.Core.TailPotentials
 public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 public import CoreLean.WilsonLoop.Core.TaylorSymbolComp
 public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
+public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.TermActionCut
 public import CoreLean.WilsonLoop.Core.TermClass
 public import CoreLean.WilsonLoop.Core.TermConstruction

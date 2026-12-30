@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 public import CoreLean.WilsonLoop.Core.MovedCurvature
+public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
@@ -285,6 +286,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
