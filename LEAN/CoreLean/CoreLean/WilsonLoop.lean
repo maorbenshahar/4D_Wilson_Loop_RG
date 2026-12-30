@@ -1082,6 +1082,7 @@ public import CoreLean.WilsonLoop.Core.EvaluationFamilies
 public import CoreLean.WilsonLoop.Core.EvaluationPairs
 public import CoreLean.WilsonLoop.Core.EvaluationReference
 public import CoreLean.WilsonLoop.Core.EvaluationRoots
+public import CoreLean.WilsonLoop.Core.EvenOddNorm
 public import CoreLean.WilsonLoop.Core.ExactDecomposition
 public import CoreLean.WilsonLoop.Core.ExactDecompositionProof
 public import CoreLean.WilsonLoop.Core.ExpFieldChart
@@ -4644,6 +4645,8 @@ public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath
