@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
@@ -683,6 +684,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @TermAction.invCouplingSq_lift.{0, 0}
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
   have _ := @StepFrame.FamiliesAgree.exists_termsAgreeOn
+  -- For the comparison of ℓ₀ on both tori, follow its trivial marks through the step
+  -- and the operation (Core `lem:numbers-form`).
+  have _ := @historyMarks_succ
+  have _ := @RunData.hasTrivialTopTerm_run
   -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
