@@ -334,6 +334,27 @@ theorem exists_norm_D1_Qstep_sub_le (N h : ℕ) :
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h₁ h₂).trans_eq ?_)
   ring
 
+/-- The blocks of the four corners of a plaquette `p_{μν}(y)` of `T^{(j+1)}` lie in its box. -/
+theorem regB_corners_subset_boxR (hj : j < k) {μ ν : Fin 4} (hμν : μ ≠ ν)
+    (y : Site (nn h m k (j + 1))) :
+    RegB (up h m k j y) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
+      RegB (up h m k j (y + unit _ μ)) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
+      RegB (up h m k j (y + unit _ ν)) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
+      RegB (up h m k j (y + unit _ μ + unit _ ν)) h ⊆
+        boxR (up h m k j y) (loD h) (hiD h μ ν) := by
+  have hplus (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
+      cPlus (up h m k j z) κ h = up h m k j (z + unit _ κ) := SFCov.ofs_up_single h m k j hj z κ
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have := regB_ofs_subset_boxR (h := h) (y := up h m k j y) hμν (c := 0) (by simp [IsCorner])
+    rwa [ofs_zero] at this
+  · rw [← hplus]
+    exact regB_ofs_subset_boxR hμν ⟨by simp, by simp [hμν.symm], fun σ hσ _ ↦ by simp [hσ]⟩
+  · rw [← hplus]
+    exact regB_ofs_subset_boxR hμν ⟨by simp [hμν], by simp, fun σ _ hσ ↦ by simp [hσ]⟩
+  · rw [← hplus, cPlus, ← hplus, cPlus, LatticePaths.ofs_ofs]
+    exact regB_ofs_subset_boxR hμν
+      ⟨by simp [hμν], by simp [hμν.symm], fun σ hσ hσ' ↦ by simp [hσ, hσ']⟩
+
 /-! ### The curl of an average -/
 
 /-- **The reduction to the axial gauge** (Supplement, the second step of the proof of
@@ -378,19 +399,7 @@ theorem exists_curl_eq_axialGauge (hj : j < k) (hn : 4 * h + 4 ≤ nn h m k j)
     rw [← hplus] at h₁ ⊢
     exact avgM_eq_of_gauge (by omega) hW h₀ h₁
   -- the corners of `p'`
-  have hR₀ : RegB (up h m k j y) h ⊆ R := by
-    have := regB_ofs_subset_boxR (h := h) (y := up h m k j y) hμν (c := 0) (by simp [IsCorner])
-    rwa [ofs_zero] at this
-  have hRμ : RegB (up h m k j (y + unit _ μ)) h ⊆ R := by
-    rw [← hplus]
-    exact regB_ofs_subset_boxR hμν ⟨by simp, by simp [hμν.symm], fun σ hσ _ ↦ by simp [hσ]⟩
-  have hRν : RegB (up h m k j (y + unit _ ν)) h ⊆ R := by
-    rw [← hplus]
-    exact regB_ofs_subset_boxR hμν ⟨by simp [hμν], by simp, fun σ _ hσ ↦ by simp [hσ]⟩
-  have hRμν : RegB (up h m k j (y + unit _ μ + unit _ ν)) h ⊆ R := by
-    rw [← hplus, cPlus, ← hplus, cPlus, LatticePaths.ofs_ofs]
-    exact regB_ofs_subset_boxR hμν
-      ⟨by simp [hμν], by simp [hμν.symm], fun σ hσ hσ' ↦ by simp [hσ, hσ']⟩
+  obtain ⟨hR₀, hRμ, hRν, hRμν⟩ := regB_corners_subset_boxR hj hμν y
   have hu₀ : u (up h m k j y) = 1 := uG_base V hn _
   refine ⟨W, fun κ z ↦ avgM W (up h m k j z) κ h, B, hW₁, fun ρ z ↦ ?_, rfl, rfl, ?_, ?_⟩
   · dsimp only [B]

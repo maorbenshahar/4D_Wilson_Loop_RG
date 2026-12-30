@@ -104,6 +104,25 @@ theorem eq_of_forall_ntr_mul_eq {X Y : Mat} (h : ∀ Z : Mat, ntr (Z * X) = ntr 
     rw [mul_sub, ntr_sub, h, sub_self, norm_zero, zero_mul]
   rwa [mul_zero, norm_le_zero_iff, sub_eq_zero] at this
 
+/-- A form carried by one bond vanishes at the other bonds. -/
+theorem single1_apply_of_ne {n : ℕ} {μ ν : Fin 4} {s z : Site n} (X : Mat)
+    (h : (ν, z) ≠ (μ, s)) : single1 μ s X ν z = 0 := by
+  by_cases hν : ν = μ
+  · subst hν
+    rw [single1, Pi.single_eq_same, Pi.single_eq_of_ne]
+    rintro rfl
+    exact h rfl
+  · rw [single1, Pi.single_eq_of_ne hν, Pi.zero_apply]
+
+/-- A form carried by one bond is at most its value there. -/
+theorem norm_single1_apply_le {n : ℕ} (μ : Fin 4) (s : Site n) (X : Mat) (ν : Fin 4)
+    (z : Site n) : ‖single1 μ s X ν z‖ ≤ ‖X‖ := by
+  by_cases h : (ν, z) = (μ, s)
+  · obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 h
+    simp [single1]
+  · rw [single1_apply_of_ne X h, norm_zero]
+    exact norm_nonneg X
+
 /-- The pairing with a form carried by one bond is the trace at this bond. -/
 theorem pairForm1_single1 {n : ℕ} [NeZero n] (a : ℂ) (μ : Fin 4) (s : Site n) (X : Mat)
     (B : Form1 N n) : pairForm1 a (single1 μ s X) B = a ^ 4 * ntr (X * B μ s) := by
@@ -414,13 +433,10 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
     · rw [ite_eq_left (mem_readers_of_boxBond hj hb)]
       exact (norm_ntr_mul_le_opNorm _ _).trans
         (mul_le_mul (hV κ y hb X) (hZ κ y hb) (norm_nonneg _) (by positivity))
-    · have h0 : ∀ ν z, BoxBond (up h m k j y) h κ ν z → single1 μ s X ν z = 0 := fun ν z hz ↦ by
-        by_cases hν : ν = μ
-        · subst hν
-          rw [single1, Pi.single_eq_same, Pi.single_eq_of_ne]
-          rintro rfl
-          exact hb hz
-        · rw [single1, Pi.single_eq_of_ne hν, Pi.zero_apply]
+    · have h0 : ∀ ν z, BoxBond (up h m k j y) h κ ν z → single1 μ s X ν z = 0 := fun ν z hz ↦
+        single1_apply_of_ne X fun e ↦ hb (by
+          obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 e
+          exact hz)
       rw [Qstep_apply_eq_zero hj V h0, Qstep_apply_eq_zero hj 1 h0, sub_self, zero_mul, ntr,
         Matrix.trace_zero, mul_zero, norm_zero]
       split_ifs <;> positivity
@@ -494,12 +510,8 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
     rw [sub_zero]
     exact hE (mem_box_blockIndex_sub hj μ s (mem_range.1 ht)) hM hY
   have h₃ := norm_QstepT_sub_QstepT_one_le hj (V := V) (μ := μ) (s := s) (ε := C * δ)
-    (by positivity) (by positivity) (fun κ y hb X ↦ hE hb.1 (norm_nonneg X) fun ν z _ ↦ by
-      by_cases hν : ν = μ
-      · subst hν
-        rw [single1, Pi.single_eq_same, Pi.single_apply]
-        split_ifs <;> simp
-      · simp [single1, hν]) hQ
+    (by positivity) (by positivity) (fun κ y hb X ↦ hE hb.1 (norm_nonneg X) fun ν z _ ↦
+      norm_single1_apply_le μ s X ν z) hQ
   have e : QstepT h m k j V (Qstep h m k j V Y) μ s - Y μ s =
       (QstepT h m k j 1 (Qstep h m k j 1 Y) μ s - Y μ s) +
         QstepT h m k j 1 (Qstep h m k j V Y - Qstep h m k j 1 Y) μ s +
