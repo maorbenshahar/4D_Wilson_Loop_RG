@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -198,6 +199,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
   have _ := @HistoryRun.familiesAgree
+  -- Restrict the history to the preceding orders and recover the step with its operation
+  -- and the same two coefficients of [WL] `eq:history-factor`.
+  have _ := @HistoryRun.IsWL.isWLPrefix
+  have _ := @StepFrame.Run.IsWLPrefix.truncate
+  have _ := @StepFrame.Run.IsWLPrefix.append
+  have _ := @StepFrame.Run.append_truncate
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
