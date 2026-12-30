@@ -17,16 +17,16 @@ from them.
 * `eventually_hasTrivialTermBounds_of_hasDensities`: the bounds on `ℓ₀` with the quantities of
   `eq:nonvanishing-quantities`, and the bound of the leading words of `prop:nonvanishing`, proved in
   `Proof/TrivialTermBounds.lean` from `cor:dressed-every-step`.  It rests on one
-  statement which is not yet proved, `thm:inductive-step` term by term
-  (`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`).
+  statement which is not yet proved, `thm:inductive-step` in the strong class at one new term
+  (`ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`).
 * `exists_eventually_hasLargeFieldTermBounds_of_hasDensities`: `eq:term-bound` on the terms
   `ℓ ≠ ℓ₀`, with the constant `C_w = C_fam + 1` of the attached weights, proved in
   `Proof/LargeFieldTermStopping.lean`.  It rests, besides `thm:inductive-step`, on
   `eq:attached-condition` through the stopping step
   (`ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping`, proved) and on the
   bound of the regular groups summed over the traversals of the stopping step
-  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`), which is
-  not yet proved.
+  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`, proved in
+  `Proof/InsertionTotalRate.lean`).
 
 ## Implementation notes
 
@@ -65,8 +65,8 @@ No property of the densities is assumed.  What the bounds rest on is that the lo
 the stopping step are dressed loops of the class ([WL] `cor:dressed-every-step`), which is the
 field `isEnsembleDressedAt` of `ZeroCouplingSetting.WLConstruction.IsDressedAtStopping`.  Every
 construction with these constants has it by `forallWLConstructionsBelow_isDressedAtStopping`, which
-rests on `thm:inductive-step`, whose statement term by term is not yet proved
-(`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`). -/
+rests on `thm:inductive-step`, whose statement in the strong class at one new term is not yet
+proved (`ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`). -/
 theorem ZeroCouplingSetting.forallWLConstructionsBelow_hasTrivialTermBounds {G : GaugeGroup N}
     [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} [NeZero L]
     (P : ZeroCouplingSetting G L)
@@ -131,8 +131,7 @@ gives the bound of the regular groups with the constants of `ℓ₀` (`prop:old-
 `DressedLoopForm.IsDressed.ordinaryInsertionWeight_le`); the proof rests on
 `eq:attached-condition` (`WLConstruction.exists_attachedConditionAtStopping`, proved) and the sum
 of the latter bounds over the traversals of the stopping step
-(`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`), which is not
-yet proved.
+(`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`, proved).
 
 The proof does not use the densities, nor that `L` is odd, which [WL] assumes throughout; the
 statement is without the latter (it keeps the connectedness of `G`, which the inductive step uses),

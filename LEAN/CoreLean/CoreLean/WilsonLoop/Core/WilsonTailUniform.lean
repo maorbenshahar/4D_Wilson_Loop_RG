@@ -161,19 +161,9 @@ theorem brackets_sub_outerCoupling_eq [NeZero N]
     ℓ.wilsonBrackets X g φ body full c₀.toConfig box free - ℓ.wilsonOuterCoupling X g φ body =
     ℓ.wilsonBrackets X g φ c₁.toConfig c₃.toConfig c₀.toConfig U₀.toConfig Uₙ.toConfig -
       ℓ.wilsonOuterCoupling X g φ c₁.toConfig := by
-  have he : plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 box =
-      plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 U₀.toConfig :=
-    plaquetteActionOn_eq_of_eqOnBondsIn_gauge (u := 1) (by rw [Config.gauge_one]; exact h.box_eq)
-  rw [← wilsonActions_sub_localInner_eq, ← wilsonActions_sub_localInner_eq,
-    weightedAction_congr_of_bondsIn h.body_eq (fun _ hx _ _ hμν ↦
-      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
-    weightedAction_congr_of_bondsIn h.full_eq (fun _ hx _ _ hμν ↦
-      plaqCorners_subset_bodyDomain (Set.mem_of_indicator_ne_zero hx) hμν.ne),
-    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
-      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.box_eq,
-    plaquetteAction_congr_of_eqOnBondsIn (ζ := ℓ.boxActionWeight X)
-      (fun _ ↦ boxActionWeight_eq_zero_of_not_subset) h.free_eq,
-    localWilsonPartInner, he, localWilsonPartInner]
+  have key := h.brackets_add_error_eq g φ
+  rw [wilsonCouplingError, wilsonCouplingError] at key
+  linear_combination key
 
 /-- **The coupling term of the outer plaquettes, in the layers of the body** (Core,
 `lem:wilson-tail`): at most `3 (N+1) β_max 𝒩_𝖻 t²`. -/

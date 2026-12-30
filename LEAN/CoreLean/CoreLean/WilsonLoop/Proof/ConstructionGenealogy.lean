@@ -228,7 +228,7 @@ theorem IsOperationTermOf.exists_label_eq {hL : 28 ≤ C.L} {P : ROperationParam
     {t : FormedTerm C G n} {r : Finset (C.pi n t.1.label.ord_le).Idx → SignedPerm (Fin 4)}
     {ρ : t.1.label.RChoice} {u : FormedTerm C G n} (h : Φ.IsOperationTermOf hL P s t r ρ u) :
     ∃ hLR, u.1.label = t.1.label.rLabel ρ hLR := by
-  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, rfl⟩ := h
+  obtain ⟨D, w, F, hF, 𝒜, S, hS, -, -, rfl⟩ := h
   exact ⟨C.lt_L_mul_R_of_le_L hL n, rfl⟩
 
 namespace IsStepOf

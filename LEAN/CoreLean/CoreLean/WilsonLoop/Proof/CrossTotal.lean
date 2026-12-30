@@ -128,10 +128,8 @@ theorem summable_and_tsum_cross_le_sum (h : F.IsDressed π c b a hG) {y : t.Fiel
     intro W
     refine mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 ?_) (norm_nonneg _)
     have hν := c.ν_pos
-    have hσ : 0 ≤ W.2.size C.M := by
-      unfold InsertionGroup.size
-      positivity
-    have : 0 ≤ crossSizeRate * c.ν * W.2.size C.M := by
+    have hσ := W.2.size_nonneg
+    have : 0 ≤ crossSizeRate * c.ν * W.2.size := by
       unfold crossSizeRate
       positivity
     linarith
