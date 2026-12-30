@@ -288,11 +288,12 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
     Q.δ₂_pos.le hj g fun V₁' V₂' hnear hdata' U₁ U₂ hU₁ hU₂ hax₁ hax₂ ↦ HA 𝔟 hK hcomp hnum h𝒳 hX𝒳
       (fun c hc hw ↦ ?_) (fun i hi c hc hw ↦ ?_) hdata' hU₁ hU₂ (t := .mean) (t' := .mean) hax₁
       hax₂ j hj g
-  · have h := of_not_not (fun hn ↦ h0 (ite_eq_right hn))
+  · have h := wilsonInnerWeight_ne_zero_iff.1 h0
     have hc (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
-      mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) (h z hz)
+      mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) fun y hy ↦
+        le_two_mul_dinf_of_wilsonInnerWeight_ne_zero h0 hz (mem_compl.1 hy)
     have hz := hc p.1 (mem_plaqCorners_self _ _ _)
-    exact ⟨by unfold wilsonInnerWeight; split <;> norm_num,
+    exact ⟨abs_wilsonInnerWeight_le_one p,
       ℓ.unionSites_subset_componentNbhd X hz.1, fun z hz ↦ hWB (hc z hz).1, fun z hz ↦ (hc z hz).1,
       hWΩ hz.1, DomainSeq.mem_Ω_of_sc_eq hz.2.1⟩
   · obtain ⟨h₀, h₁⟩ := heq c hc hw

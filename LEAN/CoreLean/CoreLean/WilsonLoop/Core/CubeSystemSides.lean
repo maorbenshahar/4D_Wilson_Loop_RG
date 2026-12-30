@@ -14,6 +14,8 @@ them, for the margins of the steps: `L` cubes of `𝗌_j` fit in the side of a c
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.CubeSystem.odd_M_mul_R_mul_pow`: `M R_j L^i` is odd, so that half of it is
+  never a whole number of lattice spacings.
 * `CoreLean.WilsonLoop.CubeSystem.s_side_eq_mul_m_side`: `s = L m`.
 * `CoreLean.WilsonLoop.CubeSystem.mul_s_side_le_r_side`: `L s ≤ M R_j a_j`.
 * `CoreLean.WilsonLoop.CubeSystem.mul_pow_mul_pow_le_m_side`: `c M_c a_j ≤ m` for `M_c ≤ M₂`
@@ -41,6 +43,12 @@ namespace WilsonLoop
 namespace CubeSystem
 
 variable (C : CubeSystem) {j : ℕ}
+
+/-- **`M R_j L^i` is odd**, a power of the odd `L`: the doubled distance `M R_j a_j` of the
+half-side conditions "at distance at least `½ M R_j a_j`" is odd, so that they read the same on
+points and on cells (`mem_farSites_iff_le_of_odd`). -/
+theorem odd_M_mul_R_mul_pow (j i : ℕ) : Odd (C.M * C.R j * C.L ^ i) :=
+  (C.odd_L.pow.mul C.odd_L.pow).mul C.odd_L.pow
 
 /-- The side of the cubes of `𝗌_j` is `L` times that of the cubes of `𝗆_j`
 (Core, `def:parameters`(ii)). -/

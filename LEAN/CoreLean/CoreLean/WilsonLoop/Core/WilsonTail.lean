@@ -11,12 +11,19 @@ public import CoreLean.WilsonLoop.Core.WilsonPart
 ## Main definitions and statements
 
 * `Label.wilsonInnerWeight`, `Label.wilsonOuterWeight` and `Label.wilsonCollarWeight` are the
-  three indicators of the proof.
+  three indicators of the proof.  `χ_in` selects the plaquettes with every corner in the inner sites
+  `Label.wilsonInnerSites`; `Label.wilsonInnerWeight_eq_ite_le` reads its condition on points.
 * `Label.localWilsonPartInner` is the local part `W^loc_X`.
 * `Label.AreSmallOld.wilsonPart_sub_localInner_eq` splits its difference from the Wilson part into
   the five differences `Label.wilsonBrackets` and the coupling term `Label.wilsonOuterCoupling`, at
   the three given forms.
 * `Label.IsSmallOld.norm_wilsonOuterCoupling_le` bounds the coupling term.
+* `Label.localWilsonPart` is the local part before the repair of the Core, with the change of the
+  coupling on all the plaquettes of `X`;
+  `Label.localWilsonPart_eq_localWilsonPartInner_sub` compares the two.
+  `Label.AreSmallOld.wilsonPart_sub_local_eq` splits the difference from it into
+  `Label.wilsonBrackets` and `Label.wilsonCouplingError`, and
+  `Label.IsSmallOld.norm_wilsonCouplingError_le` bounds the two coupling terms together.
 
 ## Implementation notes
 
@@ -26,7 +33,8 @@ has layer `n` by separation from the other components.
 
 The local part has the change of the coupling on the inner plaquettes only.  The plaquettes next to
 the complement of `X` could not be counted with it: their number in the units of the layers is not
-bounded in `n` (`Label.localWilsonPartInner`).
+bounded in `n` (`Label.localWilsonPartInner`).  `Label.localWilsonPart` is kept for
+`Core/WilsonTailReal.lean`.
 
 ## References
 
@@ -88,15 +96,61 @@ namespace Label
 
 variable {C : CubeSystem} {n : ℕ} (ℓ : Label C n) (X : Finset (C.pi n ℓ.ord_le).Idx)
 
-/-- **`χ_in`** (Core, `lem:wilson-tail`). Each corner is at least `½ M R_n a_n` from the
-complement of `X`. Distances are in units of `a₀` and doubled to keep the exact half width. -/
+/-- **`χ_in`** (Core, `lem:wilson-tail`): the indicator of the plaquettes with every corner at the
+distance at least `½ M R_n a_n` from the complement of `X`, that is, in the inner sites
+`Label.wilsonInnerSites`.  `wilsonInnerWeight_eq_ite_le` reads the condition on points. -/
 def wilsonInnerWeight (p : Site C.size × Fin 4 × Fin 4) : ℝ :=
-  if ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ,
-    C.M * C.R n * C.L ^ n ≤ 2 * dinf z y then 1 else 0
+  if plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X then 1 else 0
 
 section InnerWeight
 
-variable {ℓ X}
+variable {ℓ X} {p : Site C.size × Fin 4 × Fin 4}
+
+/-- `χ_in = 1` on a plaquette with every corner in the inner sites. -/
+theorem wilsonInnerWeight_eq_one_of_subset
+    (h : plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X) : ℓ.wilsonInnerWeight X p = 1 :=
+  ite_eq_left h
+
+/-- `χ_in = 0` on a plaquette with a corner outside the inner sites. -/
+theorem wilsonInnerWeight_eq_zero_of_not_subset
+    (h : ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X) : ℓ.wilsonInnerWeight X p = 0 :=
+  ite_eq_right h
+
+theorem wilsonInnerWeight_eq_one_iff :
+    ℓ.wilsonInnerWeight X p = 1 ↔ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+theorem wilsonInnerWeight_eq_zero_iff :
+    ℓ.wilsonInnerWeight X p = 0 ↔ ¬plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+theorem wilsonInnerWeight_ne_zero_iff :
+    ℓ.wilsonInnerWeight X p ≠ 0 ↔ plaqCorners p.1 p.2.1 p.2.2 ⊆ ℓ.wilsonInnerSites X := by
+  unfold wilsonInnerWeight
+  split_ifs with h <;> simp [h]
+
+/-- **The corners of the plaquettes of `χ_in`, read on points**: each corner `z` of a plaquette with
+`χ_in ≠ 0` has `M R_n L^n ≤ 2 |z - y|_∞` for every site `y` outside `X`. -/
+theorem le_two_mul_dinf_of_wilsonInnerWeight_ne_zero (hw : ℓ.wilsonInnerWeight X p ≠ 0)
+    {z y : Site C.size} (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2)
+    (hy : y ∉ (C.pi n ℓ.ord_le).unionSites X) : C.M * C.R n * C.L ^ n ≤ 2 * dinf z y :=
+  (mem_wilsonInnerSites.1 (wilsonInnerWeight_ne_zero_iff.1 hw hz)).2 y (mem_compl.2 hy)
+
+variable (p) in
+/-- **`χ_in` read on points**: as `M R_n L^n` is odd, `χ_in(p) = 1` iff every corner `z` of `p` has
+`M R_n L^n ≤ 2 |z - y|_∞` for every site `y` outside `X` (`Label.mem_wilsonInnerSites`); a corner
+outside `X` fails this at `y = z`. -/
+theorem wilsonInnerWeight_eq_ite_le : ℓ.wilsonInnerWeight X p =
+    if ∀ z ∈ plaqCorners p.1 p.2.1 p.2.2, ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ,
+      C.M * C.R n * C.L ^ n ≤ 2 * dinf z y then 1 else 0 := by
+  refine if_congr ⟨fun h z hz ↦ (mem_wilsonInnerSites.1 (h hz)).2, fun h z hz ↦
+    mem_wilsonInnerSites.2 ⟨by_contra fun hx ↦ ?_, h z hz⟩⟩ rfl rfl
+  have := h z hz z (mem_compl.2 hx)
+  rw [dinf_self] at this
+  have := C.one_le_M_mul_R_mul_pow n
+  omega
 
 /-- `χ_in` is an indicator. -/
 theorem wilsonInnerWeight_eq_zero_or_one (p : Site C.size × Fin 4 × Fin 4) :
@@ -133,6 +187,16 @@ def wilsonCollarWeight : Site C.size × Fin 4 × Fin 4 → ℝ :=
 
 variable (g : ℕ → ℝ) (φ : ℕ → Site C.size → ℝ)
 
+/-- **The local Wilson part before the repair** (Core, `lem:wilson-tail`, `def:support`(iii)), with
+the change of the coupling on all the plaquettes of `X`: `-A(g''(·)⁻²χ_X, c_X^{(0)}) + g_n⁻²A(χ_X,
+U^r_0)`.  Since `c_X^{(0)}` and `U^r_0` are configurations on the support `X`, both sums run over
+`plaquettesIn X`, so their values are independent of continuation across the boundary.  The Core
+now has `Label.localWilsonPartInner`; `Label.localWilsonPart_eq_localWilsonPartInner_sub` compares
+the two. -/
+def localWilsonPart (c₀ U₀ : Config N C.size) : ℂ :=
+  -plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) (fun p ↦ invCouplingSq g φ n p.1) c₀ +
+    ((g n ^ 2)⁻¹ : ℝ) * plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X) 1 U₀
+
 /-- **The local Wilson part `W^loc_X`** (Core, `lem:wilson-tail`, `prop:wilson-local-complex`):
 `-A(g_n⁻²χ_X + eχ_in, c_X^{(0)}) + g_n⁻²A(χ_X, U^r_0)`, `e = g''(·)⁻² - g_n⁻²`.
 
@@ -143,7 +207,8 @@ The change `e` of the coupling is on the plaquettes of `χ_in` only.  There the 
 of `X` outside `W_h` in the units of their layers is at most `C(L M R_{h+1})⁴N`
 (`Label.IsSmallOld.scaledSiteCount_sdiff_oldNbhd_le`).  In all of `X` this number is at least
 `(M L^n)³` (`Label.IsSmallOld.pow_three_le_scaledSiteCount`), as the sequence of `c_X^{(0)}` is
-localised to `X` and has the layer `0` next to the complement of `X`; `e` has no decay there. -/
+localised to `X` and has the layer `0` next to the complement of `X`; `e` has no decay there.  This
+is why the change of the coupling on all of `X` (`Label.localWilsonPart`) was replaced. -/
 def localWilsonPartInner (c₀ U₀ : Config N C.size) : ℂ :=
   -plaquetteActionOn ((C.pi n ℓ.ord_le).unionSites X)
       (fun p ↦ (g n ^ 2)⁻¹ + (invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonInnerWeight X p) c₀ +
@@ -165,6 +230,15 @@ def wilsonBrackets (c₁ c₃ c₀ U₀ V : Config N C.size) : ℂ :=
 /-- `A(eχ_out, c₁)` (Core, proof of `lem:wilson-tail`), with `e = g''⁻² - g_n⁻²`. -/
 def wilsonOuterCoupling (c₁ : Config N C.size) : ℂ :=
   plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonOuterWeight X) c₁
+
+/-- `A(eχ_coll, c_X^{(0)})` (Core, proof of `lem:wilson-tail`), with `e = g''⁻² - g_n⁻²`. -/
+def wilsonCollarCoupling (c₀ : Config N C.size) : ℂ :=
+  plaquetteAction ((fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonCollarWeight X) c₀
+
+/-- **The two coupling terms** `-A(eχ_out, c₁) + A(eχ_coll, c_X^{(0)})` (Core, proof of
+`lem:wilson-tail`, for `Label.localWilsonPart`). -/
+def wilsonCouplingError (c₁ c₀ : Config N C.size) : ℂ :=
+  -ℓ.wilsonOuterCoupling X g φ c₁ + ℓ.wilsonCollarCoupling X g φ c₀
 
 variable {g} in
 /-- The five differences read the couplings up to the order `n` only. -/
@@ -192,7 +266,7 @@ variable {ℓ X g φ} {P : OperationParams} {p : Site C.size × Fin 4 × Fin 4}
 /-- **`ζ_X ≤ χ_in`** (Core, proof of `lem:wilson-tail`). -/
 theorem boxActionWeight_le_wilsonInnerWeight (p : Site C.size × Fin 4 × Fin 4) :
     ℓ.boxActionWeight X p ≤ ℓ.wilsonInnerWeight X p := by
-  unfold wilsonInnerWeight
+  rw [wilsonInnerWeight_eq_ite_le]
   split_ifs with h
   · exact (boxActionWeight_mem_Icc p).2
   push Not at h
@@ -210,7 +284,7 @@ theorem IsSmallOld.wilsonInnerWeight_eq_one_of_mem_oldNbhd (hX : ℓ.IsSmallOld 
   have h₂ := hX.isActive.baseOrder_add_one_lt
   have hx' : p.1 ∈ ℓ.oldNbhd X (n - 1) 0 :=
     hX.oldNbhd_subset_oldNbhd le_rfl (by omega) (by omega) (by norm_num) hx
-  unfold wilsonInnerWeight
+  rw [wilsonInnerWeight_eq_ite_le]
   refine ite_eq_left ?_
   intro z hz y hy
   have hxz : dinf p.1 z ≤ 1 := dinf_le_iff.2 <| Cubes.near_iff.1 <|
@@ -222,13 +296,33 @@ theorem IsSmallOld.wilsonInnerWeight_eq_one_of_mem_oldNbhd (hX : ℓ.IsSmallOld 
 /-- **`χ_in` vanishes unless all four corners lie in `X`** (Core, `lem:wilson-tail`). -/
 theorem wilsonInnerWeight_eq_zero_of_notMem {z : Site C.size}
     (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) (hx : z ∉ (C.pi n ℓ.ord_le).unionSites X) :
-    ℓ.wilsonInnerWeight X p = 0 := by
-  unfold wilsonInnerWeight
-  refine ite_eq_right fun h ↦ ?_
-  have := h z hz z (mem_compl.2 hx)
-  rw [dinf_self] at this
-  have := C.one_le_M_mul_R_mul_pow n
-  omega
+    ℓ.wilsonInnerWeight X p = 0 :=
+  wilsonInnerWeight_eq_zero_of_not_subset fun h ↦ hx (wilsonInnerSites_subset (h hz))
+
+variable (ℓ X g φ) in
+/-- **The two local Wilson parts differ by the coupling term of the collar** (Core,
+`lem:wilson-tail`): `W^loc_X = W^loc'_X - A(eχ_coll, c_X^{(0)})`, with the local part before the
+repair on the left and `Label.localWilsonPartInner` on the right. -/
+theorem localWilsonPart_eq_localWilsonPartInner_sub (c₀ U₀ : Config N C.size) :
+    ℓ.localWilsonPart X g φ c₀ U₀ =
+      ℓ.localWilsonPartInner X g φ c₀ U₀ - ℓ.wilsonCollarCoupling X g φ c₀ := by
+  have hw : (fun p ↦ if plaqCorners p.1 p.2.1 p.2.2 ⊆ (C.pi n ℓ.ord_le).unionSites X
+        then invCouplingSq g φ n p.1 else 0) =
+      (fun p ↦ if plaqCorners p.1 p.2.1 p.2.2 ⊆ (C.pi n ℓ.ord_le).unionSites X
+        then (g n ^ 2)⁻¹ + (invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonInnerWeight X p
+        else 0) +
+      (fun p ↦ invCouplingSq g φ n p.1 - (g n ^ 2)⁻¹) * ℓ.wilsonCollarWeight X := by
+    funext p
+    simp only [Pi.add_apply, Pi.mul_apply, wilsonCollarWeight, Pi.sub_apply]
+    split_ifs with h
+    · ring
+    · obtain ⟨z, hz, hx⟩ := not_subset.1 h
+      rw [wilsonInnerWeight_eq_zero_of_notMem hz hx]
+      ring
+  simp only [localWilsonPart, localWilsonPartInner, wilsonCollarCoupling,
+    plaquetteActionOn_eq_plaquetteAction_ite]
+  rw [hw, plaquetteAction_add]
+  ring
 
 variable (ℓ X g φ) in
 /-- **The algebraic identity of `lem:wilson-tail`** at arbitrary configurations in all five
@@ -286,6 +380,37 @@ theorem AreSmallOld.wilsonPart_sub_localInner_eq {ℓ : Label C n} {P : ROperati
       ℓ.wilsonOuterCoupling X 𝔫.g φ (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃) :=
   wilsonActions_sub_localInner_eq ℓ X 𝔫.g φ _ _ c₀ _ _
 
+variable (ℓ X g φ) in
+/-- **The algebraic identity of `lem:wilson-tail` for `Label.localWilsonPart`**: the five
+differences and the two coupling terms `Label.wilsonCouplingError`. -/
+theorem wilsonActions_sub_local_eq (c₁ c₃ c₀ U₀ V : Config N C.size) :
+    -weightedAction ((ℓ.componentNbhd X 1 : Set (Site C.size)).indicator (invCouplingSq g φ n)) c₁ +
+      ((g n ^ 2)⁻¹ : ℝ) *
+        weightedAction ((ℓ.componentNbhd X 1 : Set (Site C.size)).indicator 1) c₃ +
+      ((g n ^ 2)⁻¹ : ℝ) * plaquetteAction (ℓ.boxActionWeight X) U₀ -
+      ((g n ^ 2)⁻¹ : ℝ) * plaquetteAction (ℓ.boxActionWeight X) V - ℓ.localWilsonPart X g φ c₀ U₀ =
+    ℓ.wilsonBrackets X g φ c₁ c₃ c₀ U₀ V + ℓ.wilsonCouplingError X g φ c₁ c₀ := by
+  rw [localWilsonPart_eq_localWilsonPartInner_sub, wilsonCouplingError]
+  linear_combination ℓ.wilsonActions_sub_localInner_eq X g φ c₁ c₃ c₀ U₀ V
+
+/-- **The Wilson tail at the given forms for `Label.localWilsonPart`** (Core, `def:wilson-part`,
+`lem:wilson-tail`). The configuration of `def:label-data` is supplied as `c₀`. No identity at
+truncated parameters is needed. -/
+theorem AreSmallOld.wilsonPart_sub_local_eq {ℓ : Label C n} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)} {G : GaugeGroup N} [CompactSpace G.carrier]
+    [NeZero N] (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
+    (R : Finset (C.pi n ℓ.ord_le).Idx → SignedPerm (Fin 4)) (s : ℝ)
+    (X : Finset (C.pi n ℓ.ord_le).Idx) (φ : ℕ → Site C.size → ℝ)
+    (𝒵 : ℓ.BodyCentre P.toOperationParams G 𝔫.cubeTest.hG) (U : Config N C.size)
+    (f : Finset (C.pi n ℓ.ord_le).Idx → ComponentFields C n P.toOperationParams G)
+    (H₁ H₂ H₃ : Form1 N C.size) (c₀ : Config N C.size) :
+    h𝒳.wilsonPart hL 𝔫 R s X φ 𝒵 U f H₁ H₂ H₃ -
+      ℓ.localWilsonPart X 𝔫.g φ c₀ (𝒵.boxConfig 𝔫 R s X U) =
+    ℓ.wilsonBrackets X 𝔫.g φ (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃)
+      (h𝒳.fullConfig hL 𝔫 X 𝒵 U) c₀ (𝒵.boxConfig 𝔫 R s X U) (𝒵.freeConfig 𝔫 X U) +
+      ℓ.wilsonCouplingError X 𝔫.g φ (h𝒳.bodyConfig hL 𝔫 R s X 𝒵 U f H₁ H₂ H₃) c₀ :=
+  ℓ.wilsonActions_sub_local_eq X 𝔫.g φ _ _ c₀ _ _
+
 /-- **Support of the outer and collar indicators** (Core, `lem:wilson-tail`). For either
 indicator, its difference from `χ_in` can be nonzero only outside `W_h`, where it is one. -/
 theorem IsSmallOld.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (hX : ℓ.IsSmallOld P X)
@@ -299,8 +424,7 @@ theorem IsSmallOld.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero (hX : �
     exact hne (by rw [ite_eq_right h, wilsonInnerWeight_eq_zero_of_notMem hz hx, sub_self])
   have hχ : ℓ.wilsonInnerWeight X p ≠ 1 := fun hi ↦ hne (by rw [ite_eq_left ha, hi, sub_self])
   refine ⟨ha, fun h ↦ hχ (hX.wilsonInnerWeight_eq_one_of_mem_oldNbhd hp h), ?_⟩
-  unfold wilsonInnerWeight at hχ ⊢
-  exact ite_eq_right fun h ↦ hχ (ite_eq_left h)
+  exact (wilsonInnerWeight_eq_zero_or_one p).resolve_right hχ
 
 /-- **The sites of `𝖻_X^{∼3}` outside `X` have the layer `n` of the label** (Core, proof of
 `lem:wilson-tail`): they do not belong to another component of `Z_n`, so they lie in
@@ -413,6 +537,34 @@ theorem IsSmallOld.norm_wilsonOuterCoupling_le [NeZero N] {G : GaugeGroup N}
     (by simpa [wilsonOuterWeight, Set.indicator] using hn)
   exact ⟨mem_sdiff.2 ⟨hx, hw⟩, by simp [wilsonOuterWeight, hx, hi],
     h₁ p hp (mem_sdiff.2 ⟨hx, hw⟩) hn⟩
+
+/-- **The two coupling terms cost at most `6 (N+1) β_max 𝒩_𝖻 t²`** (Core, `lem:wilson-tail`, for
+`Label.localWilsonPart`). Here `j` records the layer units at the base points. Only the plaquettes
+in the respective outer sets need the bound, and both counts fit in `X^∼` outside `W_h`. -/
+theorem IsSmallOld.norm_wilsonCouplingError_le [NeZero N] {G : GaugeGroup N}
+    (hX : ℓ.IsSmallOld P X) (h : ℓ.Separated) (hφ : ℓ.AreCutoffs φ) {β t : ℝ}
+    (hβ : ∀ i, P.oldOrder n ≤ i → i ≤ n → |(g (i - 1) ^ 2)⁻¹ - (g i ^ 2)⁻¹| ≤ β)
+    (j : Site C.size → ℕ) (c₁ c₀ : GField G C.size)
+    (h₁ : ∀ p, p.2.1 < p.2.2 → p.1 ∈ ℓ.componentNbhd X 1 \ ℓ.oldNbhd X (P.oldOrder n) 0 →
+      ℓ.wilsonOuterWeight X p ≠ 0 →
+      (plaqDev c₁ p : ℝ) ≤ t * (C.spacing 0 / C.spacing (j p.1)) ^ 2)
+    (h₀ : ∀ p, p.2.1 < p.2.2 →
+      p.1 ∈ (C.pi n ℓ.ord_le).unionSites X \ ℓ.oldNbhd X (P.oldOrder n) 0 →
+      ℓ.wilsonCollarWeight X p ≠ 0 →
+      (plaqDev c₀ p : ℝ) ≤ t * (C.spacing 0 / C.spacing (j p.1)) ^ 2) :
+    ‖ℓ.wilsonCouplingError X g φ c₁.toConfig c₀.toConfig‖ ≤
+      6 * (P.depth + 1) * β * ℓ.wilsonCount P X j * t ^ 2 := by
+  rw [wilsonCouplingError]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_neg]
+  refine (add_le_add (hX.norm_wilsonOuterCoupling_le h hφ hβ j c₁ h₁)
+    (hX.norm_plaquetteAction_coupling_le (t := t) h hφ hβ j _ c₀ fun p hp hn ↦ ?_)).trans_eq
+      (by ring)
+  obtain ⟨hc, hw, hi⟩ := hX.mem_sdiff_of_indicator_sub_wilsonInnerWeight_ne_zero
+    (p := p) id hp hn
+  have hx := hc (mem_plaqCorners_self _ _ _)
+  exact ⟨mem_sdiff.2 ⟨ℓ.unionSites_subset_componentNbhd X hx, hw⟩,
+    by simp [wilsonCollarWeight, hc, hi], h₀ p hp (mem_sdiff.2 ⟨hx, hw⟩) hn⟩
 
 end Label
 

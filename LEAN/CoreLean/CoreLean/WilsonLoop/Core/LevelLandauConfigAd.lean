@@ -95,7 +95,7 @@ theorem eventually_levelLandauConfig_adField [ConnectedSpace G.carrier] :
         (P.levelLandauConfig n m j hj B).gauge fun _ ↦ (w : (Matrix (Fin N) (Fin N) ℂ)ˣ) := by
   obtain ⟨Mc, hAd⟩ := exists_trivialLandauField_AdF1 G.lieInput_of_compactSpace G.isClosed_mats
     G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
+  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc]
     with P hMc n m j hj w
   set D := P.levelTorus n m j hj
   have ht : Tendsto (D.layerRows G.lieInput_of_compactSpace (j + 1)) (𝓝 0) (𝓝 0) :=

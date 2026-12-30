@@ -174,7 +174,7 @@ theorem IsSmallOld.fst_mem_of_wilsonInnerWeight_ne_zero (hX : ℓ.IsSmallOld P X
     {p : Site C.size × Fin 4 × Fin 4} (hp : p ∈ plaquettesIn ((C.pi n ℓ.ord_le).unionSites X))
     (h₃ : p ∉ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) (h : ℓ.wilsonInnerWeight X p ≠ 0) :
     p.1 ∈ ℓ.wilsonInnerSites X \ ℓ.oldNbhd X (P.oldOrder n) 0 :=
-  mem_sdiff.2 ⟨mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero h (mem_plaqCorners_self ..),
+  mem_sdiff.2 ⟨wilsonInnerWeight_ne_zero_iff.1 h (mem_plaqCorners_self ..),
     hX.fst_notMem_oldNbhd_of_notMem hL hp h₃⟩
 
 end Label
