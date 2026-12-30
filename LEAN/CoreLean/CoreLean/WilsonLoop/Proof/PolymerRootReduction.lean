@@ -175,15 +175,8 @@ variable (A : StepGroup hk' F P)
 theorem exists_forgetLinks_eq_of_mem_vertexSet {v : Vertex} (hv : .inr v ∈ A.vertexSet) :
     ∃ M, .inr M ∈ A.constituents ∧ M.forgetLinks = v := by
   classical
-  obtain ⟨u, hu, he⟩ := mem_image.mp hv
-  rcases u with ((W | o) | M)
-  · rw [vertexOf] at he
-    split at he
-    · rename_i h
-      exact ⟨_, h.choose_spec.1, Sum.inr.inj he⟩
-    · contradiction
-  · simp [vertexOf] at he
-  · exact ⟨M, hu, Sum.inr.inj he⟩
+  rw [← mem_toRight, toRight_vertexSet, mem_image] at hv
+  exact hv.imp fun M hM ↦ ⟨mem_toRight.mp hM.1, hM.2⟩
 
 end StepGroup
 

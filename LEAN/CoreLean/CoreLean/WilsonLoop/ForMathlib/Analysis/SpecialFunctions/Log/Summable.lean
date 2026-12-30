@@ -16,8 +16,8 @@ the objects.
 
 ## Main statements
 
-* `Real.sum_nonempty_finsetProd_le` and `ENNReal.sum_nonempty_le` bound the sum of products over
-  the nonempty subsets of a finite set.
+* `Real.sum_nonempty_finsetProd_le` and `ENNReal.sum_nonempty_finsetProd_le_mul_exp` bound
+  the sum of products over the nonempty subsets of a finite set.
 * `Real.tprod_one_add_le_exp_tsum`: `∏' i, (1 + f i) ≤ exp (∑' i, f i)`.
 * `Real.tsum_finsetProd_le_exp_tsum`: `∑' s, ∏ i ∈ s, f i ≤ exp (∑' i, f i)`; and
   `Real.tsum_nonempty_finsetProd_le`: over the nonempty subsets the sum is at most
@@ -88,8 +88,9 @@ end Real
 
 open scoped ENNReal in
 /-- For extended nonnegative weights with real majorants of sum at most `x`,
-the sum of products over nonempty subsets is at most `x exp x`. -/
-theorem ENNReal.sum_nonempty_le [DecidableEq ι] (s : Finset ι)
+the sum of products over nonempty subsets is at most `x exp x`
+([WL] `lem:group-weight`, the clusters). -/
+theorem ENNReal.sum_nonempty_finsetProd_le_mul_exp [DecidableEq ι] (s : Finset ι)
     (f : ι → ℝ≥0∞) (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i)
     (hf : ∀ i, f i ≤ ENNReal.ofReal (w i)) {x : ℝ} (hx : ∑ i ∈ s, w i ≤ x) :
     ∑ t ∈ s.powerset.erase ∅, ∏ i ∈ t, f i ≤ ENNReal.ofReal (x * Real.exp x) := by
