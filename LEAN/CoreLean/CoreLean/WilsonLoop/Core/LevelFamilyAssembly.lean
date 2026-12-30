@@ -174,7 +174,7 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
       exact ((hU (g h) (β h) (stepCutoff ϑ) ϑ (hg h).g_pos
         (fun i ↦ ⟨isStepCutoff_stepCutoff ((hg h).ϑ_pos i), ((hg h).ϑ_le i).trans hγ⟩)
         (hon ρ (hρ'.trans (min_le_right _ _)) (g h) (β h) (stepCutoff ϑ) (hT h) l) U
-        hUρ (X h l) 𝒱 rfl rfl rfl _ rfl rfl rfl
+        hUρ (X h l) 𝒱 rfl rfl rfl (P.isTorus_levelOldTermData _ _ _ _ _) rfl (fun _ ↦ rfl)
         (fun i ↦ congrArg (·.E)
           (oldRegularTerms_succ (hE₀ := α.E₀_pos.le) (T := fun i ↦ T h i l) i))
         hrM hεf (hχ h l) _ rfl D' hD' Y

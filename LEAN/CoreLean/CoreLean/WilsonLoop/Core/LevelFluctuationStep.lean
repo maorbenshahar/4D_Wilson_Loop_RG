@@ -218,8 +218,9 @@ def levelExponent (β : ℕ → ℝ) (hj : j ≤ n)
 omit [ConnectedSpace G.carrier] [Nontrivial (LieSpace G.lieInput_of_compactSpace)] in
 /-- **The fluctuation integral of a step at a configuration of a level** (Core
 `eq:fluctuation-weight`, `thm:fluctuation-integral`): for a torus step `X` whose sequence is that of
-the level, with the whole torus as its domains, the configuration `U` as its background, the old
-terms of the level and the families `T` as its old families, if its density matches that of the
+the level, with the whole torus as its domains, the configuration `U` as its background, the data
+of the old terms of the torus (`OldTermData.IsTorus`) and the families `T` as its old families
+(with the coefficients `β_{i+1}`, `i < j`), if its density matches that of the
 level (`MatchesDensity`) and its Gaussian integral is that of the level, then its normalised
 integral is `F = ∫ χ(A) exp(levelExponent) dμ_Γ(A)` (`LevelFluctuationIntegral`). -/
 theorem levelFluctuationIntegral_of_matchesDensity
@@ -233,8 +234,8 @@ theorem levelFluctuationIntegral_of_matchesDensity
     (eS : 𝒢.S = P.levelSeqDom n m j hj) (hΛ : 𝒢.Λ = univ) (hΩ : 𝒢.ΩD = univ)
     (hbg : 𝒢.D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom hj).trans
       (congrArg SequenceAverages.N0 eS.symm)))
-    (Nt : ℕ) (hOD : 𝒢.OD = eS.symm ▸ P.levelOldTermData n m j hj Nt)
-    (hβ : 𝒞.β = β) (hT : ∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i)
+    (hOD : 𝒢.OD.IsTorus) (hβ : ∀ i : Fin j, 𝒞.β (i + 1) = β (i + 1))
+    (hT : ∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i)
     (hcut : IsStepCutoff χ 𝔫.εf) (hχ : ∀ b, X.cut.χ b = χ)
     (hgauss : X.gauss = ∫ A, Real.exp (-unitRealForm G.lieInput_of_compactSpace
       (P.levelUnitData n m j hj U.toConfig) (P.levelSets n m j hj).starBonds A / 2))
@@ -274,8 +275,7 @@ theorem levelFluctuationIntegral_of_matchesDensity
   · rw [hbg]
     exact supportedMinimalField_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW hmin
   unfold StepGeometry.dExp
-  rw [hbg, hOD, hβ]
-  rw [levelExponent]
+  rw [hbg, levelExponent]
   conv_rhs => rw [← add_assoc]
   rw [← hexp]
   refine congrArg₂ (· + ·) ?_ ?_
@@ -285,11 +285,18 @@ theorem levelFluctuationIntegral_of_matchesDensity
     have hVa := actionOn_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW (hG V)
     have hUa := actionOn_of_univ (T := oldSeq (P.levelSeqDom n m j hj) j) hW (hG U)
     exact congrArg (· + _) (congrArg (_ * ·) (congrArg (· + _) (congrArg₂ (· - ·) hVa hUa)))
-  have hold := P.finsum_oldTerm_value_eq_levelOldTotal β hj Nt
-    (E := fun i ↦ (𝒞.T i).E) (E' := T) hT
+  have hold := P.finsum_oldTerm_value_eq_levelOldTotal_of_isTorus hj hOD
+    (E := fun i ↦ (𝒞.T i).E) (E' := T) hT hβ
   erw [← hold V.toConfig, ← hold U.toConfig]
   have hk : j ≤ (P.levelSeqDom n m j hj).k := hj.trans n.le_succ
-  exact finsum_mem_sub_distrib _ _ (oldTerms_finite hk (P.levelOldTermData n m j hj Nt))
+  exact finsum_mem_sub_distrib _ _ (oldTerms_finite hk _)
+
+omit [ConnectedSpace G.carrier] [Nontrivial (LieSpace G.lieInput_of_compactSpace)] in
+/-- The data of the old terms of a level, read on an equal sequence, are those of the torus. -/
+theorem isTorus_levelOldTermData_cast {S : SeqDom} (eS : S = P.levelSeqDom n m j hj) (Nt : ℕ) :
+    (eS.symm ▸ P.levelOldTermData n m j hj Nt).IsTorus := by
+  subst eS
+  exact P.isTorus_levelOldTermData n m j hj Nt
 
 end Comparison
 
@@ -319,8 +326,8 @@ theorem eventually_levelFluctuationStep_of_stepTheorem
           {𝒞 : StepCouplings ρ' 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
           (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM
             ρ' α₀ α₁ E₀) (eS : 𝒢.S = P.levelSeqDom n m j j.is_le), 𝒢.Λ = univ →
-          𝒢.ΩD = univ → ∀ Nt, 𝒢.OD = eS.symm ▸ P.levelOldTermData n m j j.is_le Nt →
-          𝒞.g = g j → 𝒞.β = β → (∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i) →
+          𝒢.ΩD = univ → 𝒢.OD.IsTorus → 𝒞.g = g j → (∀ i : Fin j, 𝒞.β (i + 1) = β (i + 1)) →
+          (∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ T i) →
           𝔫.rM = rM → 𝔫.εf = t j → (∀ b, X.cut.χ b = χ j) →
           ∀ E : TermFamily (N := N) (P.levelSeqDom n m j j.is_le),
           eS.symm ▸ E = X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br →
@@ -343,14 +350,14 @@ theorem eventually_levelFluctuationStep_of_stepTheorem
   obtain ⟨ε₂, hε₂, hI⟩ := hI ρ hρ hr₂
   refine ⟨min ε₁ ε₂, lt_min hε₁ hε₂, ?_⟩
   intro g β χ t hg hχ n m j T hT U hU R₀ P₀ ν κ mm cloc α₀ α₁ E₀ k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS hΛ hΩ
-    Nt hOD hgj hβ hterms er et hcut E he D h Y hy hbg _ rfl
+    hOD hgj hβ hterms er et hcut E he D h Y hy hbg _ rfl
   -- the prefactor of `Y` is the normalisation of the level
   have hpre := hz j.is_le hρ.le hr₃ U hU Y eS hΛ hΩ hbg
   have hden := hd j.is_le U hU (hg j).le (hχ j).1.pos.le ((hχ j).2.trans (min_le_left _ _))
   rw [← er, ← et, ← hgj] at hden
   have hfl := hI g β χ t hg (fun i ↦ ⟨(hχ i).1, (hχ i).2.trans (min_le_right _ _)⟩) hT U hU
   change (𝒞.withD D h).g = g j at hgj
-  have hint := P.levelFluctuationIntegral_of_matchesDensity (T := T) Y 𝒱 eS hΛ hΩ hbg Nt hOD hβ
+  have hint := P.levelFluctuationIntegral_of_matchesDensity (T := T) Y 𝒱 eS hΛ hΩ hbg hOD hβ
     hterms (χ := χ j) (by rw [et]; exact (hχ j).1) (by rw [hy]; exact hcut) hpre.gaussian hU hden
     (by rw [hgj]; exact hfl)
   refine ⟨hint, fun hs ↦ hpre.levelFluctuationStep ?_⟩
@@ -399,7 +406,8 @@ theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
   obtain ⟨ε, hε, h⟩ := h ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM
   refine ⟨ε, hε, fun g β χ t hg hχ n m j E₀ T hT l U hU R₀ P₀ ν κ mm cloc k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS
     hΛ hΩ Nt hOD hgj hβ hterms er et hcut E he ↦ ?_⟩
-  exact h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l) U hU X 𝒱 eS hΛ hΩ Nt
-    hOD hgj hβ hterms er et hcut E he
+  exact h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l) U hU X 𝒱 eS hΛ hΩ
+    (hOD ▸ P.isTorus_levelOldTermData_cast eS Nt) hgj (fun i ↦ congrFun hβ (i + 1)) hterms er et
+    hcut E he
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
