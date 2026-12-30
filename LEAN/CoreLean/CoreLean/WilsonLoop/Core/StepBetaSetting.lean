@@ -5,9 +5,15 @@ public import CoreLean.WilsonLoop.Core.StepBeta
 public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
 public import CoreLean.WilsonLoop.Core.TorusStepChangeRadius
 public import CoreLean.WilsonLoop.Core.WLRegime
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Sequences.LimUnderShift
 
 /-!
 # Independence of the coefficients of the first family from the setting
+
+## Main definitions
+
+* `ZeroCouplingSetting.IsStepComparison P P' α θ`: the conditions under which both settings can
+  be read on the chain of the first, with regularity constant `α` and cut-off bound `θ`.
 
 ## Main statements
 
@@ -46,44 +52,6 @@ open _root_.CoreLean.GaugeGroup
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-! ### The fluctuation integral and the step at two radii -/
-
-section Radius
-
-variable {r r' : ℝ} {hr : G.IsLogRadius r} {hr' : G.IsLogRadius r'} {hG : G.LieInput}
-  {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {j : ℕ} {hj : j + 1 ≤ S.k}
-  {a₀ a₁ a₀' a₁' g : ℝ} {χ : ℝ → ℝ} {E E' : GField G S.size → ℝ}
-  {W : GField G (S.cellNum (j + 1))}
-  (hW : torusBackground hr hG S e he R a₀ a₁ (j + 1) hj W =
-    torusBackground hr' hG S e he R a₀' a₁' (j + 1) hj W)
-  (h : IsTorusStepDomain hG S e he R r j hj (torusBackground hr hG S e he R a₀ a₁ (j + 1) hj W))
-  (h' : IsTorusStepDomain hG S e he R r' j hj (torusBackground hr hG S e he R a₀ a₁ (j + 1) hj W))
-  (hA : ∀ A, torusCutoff hG S e he R j hj χ g A ≠ 0 →
-    torusExponent hr hG S e he R a₀ a₁ j hj g E W A =
-      torusExponent hr' hG S e he R a₀' a₁' j hj g E' W A)
-
-include hW h h' hA
-
-/-- The fluctuation integrals at two log radii agree if the backgrounds agree and
-the exponents agree on the cut-off support (Core `eq:step-torus-identity`). -/
-theorem torusFluctIntegral_congr_radius :
-    torusFluctIntegral hr hG S e he R a₀ a₁ j hj g χ E W =
-      torusFluctIntegral hr' hG S e he R a₀' a₁' j hj g χ E' W :=
-  (congrArg (fun Q ↦ fluctIntegral Q χ g (torusExponent hr hG S e he R a₀ a₁ j hj g E W))
-    (torusGaussForm_congr_radius hW h h')).trans (fluctIntegral_congr _ hA)
-
-/-- The same comparison includes the Gaussian normalisation ([WL] `eq:beta-split`,
-Core `eq:step-torus-identity`). -/
-theorem torusStepFunctional_congr_radius :
-    torusStepFunctional hr hG S e he R a₀ a₁ j hj g χ E W =
-      torusStepFunctional hr' hG S e he R a₀' a₁' j hj g χ E' W :=
-  congrArg₂ (fun z I ↦ Real.log z + Real.log I)
-    ((gaussianNormalisation_congr_radius hr hr' h.loops h'.loops h.agrees h'.agrees).trans
-      (congrArg (gaussianNormalisation hG S e he R r' j hj ∘ GField.toConfig) hW))
-    (torusFluctIntegral_congr_radius hW h h' hA)
-
-end Radius
-
 namespace ZeroCouplingSetting
 
 variable {L : ℕ} {P P' : ZeroCouplingSetting G L} {ϑ g : ℕ → ℝ}
@@ -104,16 +72,9 @@ theorem stepBeta_eq_of_stepMoment_eq {n : ℕ}
     rcases j with _ | k
     · rw [stepBeta_zero, stepBeta_zero]
     rw [stepBeta_succ, stepBeta_succ]
-    have hm : P.stepMoment ϑ g (P.stepBeta ϑ g) k ∘ (· + P'.e) =
-        P'.stepMoment ϑ g (P'.stepBeta ϑ g) k ∘ (· + P.e) := by
-      funext m
-      refine (h k (by omega) _ (m + P'.e) (m + P.e) (by omega)).trans ?_
-      exact congrArg (polarisationBeta (d := 2))
-        (P'.stepFunctional_congr (fun _ _ ↦ rfl) (fun i hi ↦ ih (i + 1) (by omega) (by omega))
-          (fun _ _ ↦ rfl) (m + P.e))
-    have hmap := congrArg (fun f ↦ map f atTop) hm
-    simp only [← map_map, map_add_atTop_eq_nat] at hmap
-    exact congrArg lim hmap
+    refine limUnder_atTop_eq_of_comp_add (a := P'.e) (b := P.e) fun m ↦ ?_
+    exact (h k (by omega) _ (m + P'.e) (m + P.e) (by omega)).trans (stepMoment_congr
+      (fun _ _ ↦ rfl) (fun i hi ↦ ih (i + 1) (by omega) (by omega)) (fun _ _ ↦ rfl) _)
 
 /-- Read the moment of the second setting on the first chain at the same side length,
 with the first chain's block size and separation ([WL] `eq:polarisation-coefficient`).
@@ -146,6 +107,17 @@ theorem stepBeta_withBlockExp (P : ZeroCouplingSetting G L) (e : ℕ) (he : P.e 
   exact (stepMoment_eq_torusLevelFunctional (n := k) hm ϑ g b).symm
 
 /-! ### Common bounds on the regular chain -/
+
+/-- **Minimiser constants with `R₂ M₁ ≤ L^e` fit every sequence of domains of the chain** (Core
+`thm:minimiser`, `MinimiserConstants.Fits`), whatever their radius: `fitsBlock_chainScales` for
+constants other than those of the setting. -/
+theorem fits_chainScales_of_mul_le (P : ZeroCouplingSetting G L) {r' : ℝ}
+    {K : MinimiserConstants G r' L} (hM : K.R₂ * K.M₁ ≤ L ^ P.e) {n m : ℕ}
+    (D : DomainSeq (P.chainScales n m) P.e Scales.le_mT_torusChain P.R) : K.Fits D where
+  L_eq := rfl
+  eM₁_le := K.eM₁_le_of_mul_le hM
+  R₂_mul_le := hM.trans (Nat.le_mul_of_pos_left _ (NeZero.pos P.R))
+  ten_mul_lt := K.ten_mul_lt_of_mul_le hM Scales.le_mT_torusChain
 
 /-- Conditions for reading two settings on the first chain (Core `thm:minimiser`,
 `def:regular-data`, `thm:fluctuation-coordinates`). The regularity parameter is `α`
@@ -216,7 +188,7 @@ theorem eventually_exists_isStepComparison [ConnectedSpace G.carrier]
   set θ := min (min t c) (min (fluctCoordRadius P.r L) (fluctCoordRadius P'.r L))
   have hθ : 0 < θ := lt_min (lt_min ht hc) hcoord
   refine ⟨α, θ, hθ, {
-    fits := fun n m ↦ ?_
+    fits := fun _ _ ↦ P.fits_chainScales_of_mul_le hM _
     pos := hα
     regular := hreg
     common := hcommon.mono (by linarith)
@@ -226,30 +198,14 @@ theorem eventually_exists_isStepComparison [ConnectedSpace G.carrier]
     cutoff := min_le_right _ _
     averages := hav α hα.le had
     move := fun n m j hj g hg U hU A hA ↦ ?_ }⟩
-  · exact {
-      L_eq := rfl
-      eM₁_le := P'.K.eM₁_le_of_mul_le hM
-      R₂_mul_le := hM.trans (Nat.le_mul_of_pos_left _ (NeZero.pos P.R))
-      ten_mul_lt := P'.K.ten_mul_lt_of_mul_le hM Scales.le_mT_torusChain }
-  · have ht' : θ ≤ t := (min_le_left _ _).trans (min_le_left _ _)
-    have hc'' : θ ≤ c := (min_le_left _ _).trans (min_le_right _ _)
-    exact ⟨hmap n m j hj g θ hg ht' U hU A hA,
-      hmove n m j hj g θ hg hθ.le hc'' U (torusRegularLevel_mono hc' _ hU) A hA⟩
+  have ht' : θ ≤ t := (min_le_left _ _).trans (min_le_left _ _)
+  have hc'' : θ ≤ c := (min_le_left _ _).trans (min_le_right _ _)
+  exact ⟨hmap n m j hj g θ hg ht' U hU A hA,
+    hmove n m j hj g θ hg hθ.le hc'' U (torusRegularLevel_mono hc' _ hU) A hA⟩
 
 /-! ### A step on the regular chain -/
 
 variable {α θ : ℝ} {n m j : ℕ}
-
-/-- At every datum of a regular level the plaquette bound is `2α`
-(Core `prop:regular-averages`(ii)), also at level zero. -/
-theorem isRegularData_of_mem_chainRegularData (P : ZeroCouplingSetting G L) (hα : 0 ≤ α)
-    (hc : α ≤ regAvgSmallConst G P.r L) (hj : j ≤ (P.chainScales n m).k)
-    {W : GField G ((P.chainScales n m).cellNum j)} (hW : W ∈ P.chainRegularData n m α j) :
-    IsRegularData P.isLogRadius
-      (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j hj)
-      Finset.univ (Data.ofLayer j W) (2 * α) := by
-  obtain ⟨_, U, hU, rfl⟩ := hW
-  exact DomainSeq.isRegularData_torus_ofLayer_fieldAverage hj hα hc hU.2
 
 section Chain
 
@@ -372,8 +328,9 @@ theorem torusLevelFunctional_eq_of_mem_chainRegularData
 
 /-! ### Germs and moments -/
 
-/-- The step functionals have the same germ at zero when both are read on the
-first torus (Core `def:polarisation`, [WL] `eq:polarisation-coefficient`). -/
+/-- Under `IsStepComparison P P' α θ`, for couplings `g_i ≥ 0` and cut-offs `χ_i` of thresholds
+`ϑ_i ≤ θ`, `i ≤ n`, the step functionals of the two settings have the same germ at zero when both
+are read on the first torus (Core `def:polarisation`, [WL] `eq:polarisation-coefficient`). -/
 theorem stepFunctional_eventuallyEq_setting
     (hs : ∀ i ≤ n, 0 ≤ g i ∧ IsStepCutoff (χ i) (ϑ i) ∧ ϑ i ≤ θ) (β : ℕ → ℝ) (m : ℕ) :
     P.stepFunctional g β χ n m =ᶠ[𝓝 0] fun B ↦
@@ -385,8 +342,10 @@ theorem stepFunctional_eventuallyEq_setting
   exact torusLevelFunctional_eq_of_mem_chainRegularData H (P.succ_le_k_chainScales n m)
     hs β ⟨_, _, hU, hav⟩
 
-/-- The moments on tori of equal size agree ([WL] `eq:polarisation-coefficient`).
-The second functional can be read with the block parameters of the first. -/
+/-- Under `IsStepComparison P P' α θ`, for couplings `g_i ≥ 0` and thresholds `0 < ϑ_i ≤ θ`,
+`i ≤ n`, the moments of the two settings on tori of equal size agree, for every sequence of
+earlier coefficients ([WL] `eq:polarisation-coefficient`). The second functional can be read
+with the block parameters of the first. -/
 theorem stepMoment_eq_setting {m' : ℕ} (hm : P.e + m = P'.e + m')
     (hs : ∀ i ≤ n, 0 ≤ g i ∧ 0 < ϑ i ∧ ϑ i ≤ θ) (β : ℕ → ℝ) :
     P.stepMoment ϑ g β n m = P'.stepMoment ϑ g β n m' := by
