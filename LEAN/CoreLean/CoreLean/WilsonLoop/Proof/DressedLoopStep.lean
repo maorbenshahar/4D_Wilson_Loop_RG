@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
@@ -541,6 +542,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- own flat witness.
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
+  -- restricted products and average the mixed bounds without increasing (W3).
+  have _ := @chainComp_sub_eq_sum
+  have _ := @chainComp_sub_le.{0}
+  have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
