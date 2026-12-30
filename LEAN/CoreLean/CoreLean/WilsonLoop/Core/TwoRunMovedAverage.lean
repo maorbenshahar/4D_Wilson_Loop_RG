@@ -30,8 +30,7 @@ Supplement `lem:moved-average`, `eq:moved-average-field`, in the torus setting o
 
 noncomputable section
 
-open Filter
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean
 
@@ -337,6 +336,131 @@ theorem hasFDerivAt_firstRemainder_apply (U : Config N (nn h m (k + 1) 0)) (a : 
   exact (hC.hasFDerivAt.comp X ((hasFDerivAt_id X).const_smul a)).const_smul
     (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹
 
+/-! ### The common radius of the relative average -/
+
+/-- Common smallness radius for the plaquette bound and the dimensionless field in
+Supplement `lem:moved-average`. This is the minimum of the radii for Core
+`prop:relative-average` at zero background perturbation and the two site-factor thresholds,
+over all four directions. The consumer `lem:two-run-linearising` must check
+`c_cube ≤ movedAverageRadius G hG h` when using admissibility in `def:two-run-step`(ii).
+The plaquette estimate in (iv) alone gives no such comparison. -/
+def movedAverageRadius [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) : ℝ :=
+  let L : ℝ := (2 * h + 1 : ℕ)
+  let δ := (RetainedGauge.siteFactor_mem_of_real G hG).choose
+  min (relAvg_near_uniform (N := N) h).choose <|
+  min (relative_average_box_uniform (N := N) h).choose <|
+  min (δ / (200 * Real.sqrt N * L ^ 2)) <|
+  min (δ / (48 * Real.pi * L)) <|
+  Finset.univ.inf' Finset.univ_nonempty fun μ ↦
+    min (relative_average_lie G hG h μ).choose <|
+    min (relative_average_lieC G hG h μ).choose
+      (relLog_core_differentiableAt (N := N) h μ).choose
+
+/-- Comparing a proposed radius with all the bounds needed in `lem:moved-average`(i),(iii). -/
+theorem le_movedAverageRadius_iff [NeZero N] {G : GaugeGroup N} {hG : IsClosed G.mats} {c : ℝ} :
+    c ≤ movedAverageRadius G hG h ↔
+      c ≤ (relAvg_near_uniform (N := N) h).choose ∧
+      c ≤ (relative_average_box_uniform (N := N) h).choose ∧
+      c ≤ (RetainedGauge.siteFactor_mem_of_real G hG).choose /
+        (200 * Real.sqrt N * ((2 * h + 1 : ℕ) : ℝ) ^ 2) ∧
+      c ≤ (RetainedGauge.siteFactor_mem_of_real G hG).choose /
+        (48 * Real.pi * (2 * h + 1 : ℕ)) ∧
+      ∀ μ, c ≤ (relative_average_lie G hG h μ).choose ∧
+        c ≤ (relative_average_lieC G hG h μ).choose ∧
+        c ≤ (relLog_core_differentiableAt (N := N) h μ).choose := by
+  simp only [movedAverageRadius, le_min_iff, Finset.le_inf'_iff, Finset.mem_univ,
+    forall_true_left]
+
+/-- The common radius of Supplement `lem:moved-average` is positive independently of the torus. -/
+theorem movedAverageRadius_pos [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) :
+    0 < movedAverageRadius G hG h := by
+  have hN := NeZero.pos N
+  have hδ := (RetainedGauge.siteFactor_mem_of_real G hG).choose_spec.1
+  have hπ := Real.pi_pos
+  refine lt_min (relAvg_near_uniform (N := N) h).choose_spec.1 ?_
+  obtain ⟨_, _, _, _, hc, _⟩ := (relative_average_box_uniform (N := N) h).choose_spec
+  refine lt_min hc (lt_min (by positivity) (lt_min (by positivity) ?_))
+  exact (Finset.lt_inf'_iff _).2 fun μ _ ↦
+    lt_min (relative_average_lie G hG h μ).choose_spec.1
+      (lt_min (relative_average_lieC G hG h μ).choose_spec.1
+        (relLog_core_differentiableAt (N := N) h μ).choose_spec.1)
+
+/-- Core `prop:relative-average` at one bond with `A' = 0`. The analytic conclusions only
+require a gauge field. The Lie algebra and site-factor conclusions use its values in `G`. -/
+structure ZeroBackgroundAt {n : ℕ} [NeZero n] (G : GaugeGroup N) (U : Config N n)
+    (B : Form1 N n) (w : Site n) (μ : Fin 4) (h : ℕ) [DecidablePred (InBoxB w h μ)]
+    (C₂ C₃ : ℝ) : Prop where
+  near : ‖(relAvg U B w μ h : Mat) - 1‖ < 1
+  diff : DifferentiableAt ℂ (fun W ↦ relLog U W w μ h) B
+  norm_le : ‖Crem U B w μ h‖ ≤ C₂ * ‖restrictF B (InBoxB w h μ)‖ ^ 2
+  deriv_le : ∀ Z, ‖fderiv ℂ (fun W ↦ Crem U W w μ h) B Z‖ ≤
+    C₃ * ‖restrictF B (InBoxB w h μ)‖ * ‖restrictF Z (InBoxB w h μ)‖
+  complex : IsGField G U → (∀ ρ z, B ρ z ∈ G.lieC) → relLog U B w μ h ∈ G.lieC
+  real : IsGField G U → (∀ ρ z, B ρ z ∈ G.lie) → relLog U B w μ h ∈ G.lie
+  site : 1 ≤ h → IsGField G U → (∀ ρ z, B ρ z ∈ G.lie) →
+    siteFactor U B w h ∈ G.carrier ∧ siteFactor U B (cPlus w μ h) h ∈ G.carrier
+
+/-- Core `eq:site-factor` at the two endpoints of the bond. Only bonds with both ends
+in the box contribute to the smallness hypothesis. -/
+private theorem siteFactor_mem_ends [NeZero N] {G : GaugeGroup N} (hG : IsClosed G.mats)
+    {n : ℕ} [NeZero n] {U : Config N n} {B : Form1 N n} {w : Site n} {μ : Fin 4}
+    [DecidablePred (InBoxB w h μ)] (hn : 4 * h + 2 ≤ n)
+    (hbox : PlaqBoundHS U (boxR w (loD h) (hiD h μ μ)) (movedAverageRadius G hG h))
+    (hB : ‖restrictF B (InBoxB w h μ)‖ < movedAverageRadius G hG h)
+    (hh : 1 ≤ h) (hU : IsGField G U) (hBr : ∀ ρ z, B ρ z ∈ G.lie) :
+    siteFactor U B w h ∈ G.carrier ∧ siteFactor U B (cPlus w μ h) h ∈ G.carrier := by
+  obtain ⟨-, -, hp, hb, -⟩ := le_movedAverageRadius_iff.mp
+    (le_refl (movedAverageRadius G hG h))
+  have bm (x : Site n) {z : Site n} (hz : z ∈ RegB x h) : AxialReference.Bm x h z := by
+    obtain ⟨v, hv, rfl⟩ := hz
+    exact AxialReference.bm_ofs hn hv
+  have hv (x : Site n) (hx : RegB x h ⊆ boxR w (loD h) (hiD h μ μ))
+      (hi : ∀ z ∈ RegB x h, InBoxB w h μ z) : siteFactor U B x h ∈ G.carrier := by
+    apply (RetainedGauge.siteFactor_mem_of_real G hG).choose_spec.2 U hU B hBr x h hh
+      (hbox.mono hx hp)
+    intro ρ z hz hz'
+    rw [← restrictF_box_apply B (show BoxBond w h μ ρ z from ⟨hi z hz, hi _ hz'⟩)]
+    exact ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)).trans (hB.le.trans hb)
+  exact ⟨hv w (regB_subset_boxR w μ) (fun _ hz ↦ Or.inl (bm w hz)),
+    hv _ (regB_cPlus_subset_boxR w μ) (fun _ hz ↦ Or.inr (bp_of_bm_plus hn (bm _ hz)))⟩
+
+/-- The zero-background kernels of Core `prop:relative-average` on any box. The same
+constants work in every direction and on every torus that holds the box. -/
+theorem exists_zeroBackgroundAt [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) :
+    ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      ∀ {n : ℕ} [NeZero n] (U : Config N n), U.IsGaugeField → 4 * h + 4 ≤ n →
+      ∀ (w : Site n) (μ : Fin 4) [DecidablePred (InBoxB w h μ)],
+        PlaqBoundHS U (boxR w (loD h) (hiD h μ μ)) (movedAverageRadius G hG h) →
+      ∀ B : Form1 N n, ‖restrictF B (InBoxB w h μ)‖ < movedAverageRadius G hG h →
+        ZeroBackgroundAt G U B w μ h C₂ C₃ := by
+  let c := movedAverageRadius G hG h
+  have hc := (movedAverageRadius_pos G hG h).le
+  obtain ⟨hc₁, hc₂, -, -, hμ⟩ := le_movedAverageRadius_iff.mp (le_refl c)
+  obtain ⟨_, _, C₂, C₃, _, -, -, h₂, h₃, bound⟩ :=
+    (relative_average_box_uniform (N := N) h).choose_spec
+  refine ⟨C₂, C₃, h₂, h₃, ?_⟩
+  intro n _ U hU hn w μ _ hbox B hB
+  obtain ⟨hr, hr', hd⟩ := hμ μ
+  have hz : ∀ ρ z, BoxBond w h μ ρ z → ‖(0 : Form1 N n) ρ z‖ ≤ 0 :=
+    fun _ _ _ ↦ norm_zero.le
+  have near := (relAvg_near_uniform (N := N) h).choose_spec.2 μ U hU hn w c 0 hc le_rfl
+    hc₁ (hc.trans hc₁) hbox 0 hz B (hB.trans_le hc₁)
+  have diff := (relLog_core_differentiableAt (N := N) h μ).choose_spec.2 U hU hn w c 0
+    hc le_rfl hd (hc.trans hd) hbox 0 hz B (hB.trans_le hd)
+  have bd := (bound μ U hU hn w c 0 hc le_rfl hc₂ (hc.trans hc₂) hbox 0 hz B).2.2
+    (hB.trans_le hc₂)
+  rw [RelativeAverage.moveC_zero] at near diff bd
+  refine ⟨near, diff, bd.1, bd.2, ?_, ?_, siteFactor_mem_ends hG (by omega) hbox hB⟩
+  · intro hV hC
+    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
+    simpa only [RelativeAverage.moveC_zero] using
+      (relative_average_lieC G hG h μ).choose_spec.2 U hV hn w c 0 hc le_rfl hr' (hc.trans hr')
+        hbox 0 (fun _ _ ↦ 𝔤.zero_mem) hz B hC (hB.trans_le hr')
+  · intro hV hR
+    simpa only [RelativeAverage.moveC_zero] using
+      (relative_average_lie G hG h μ).choose_spec.2 U hV hn w c 0 hc le_rfl hr (hc.trans hr)
+        hbox 0 (fun _ _ ↦ G.zero_mem_lie) hz B hR (hB.trans_le hr)
+
 open Classical in
 /-- The one-bond conclusions of Supplement `lem:moved-average`(i) and the first two bounds
 of (iii). The background average uses the holomorphic rule of Core `eq:average-of-product`.
@@ -378,6 +502,55 @@ private theorem rescale_firstRemainder {l : ℕ} (hl : 0 < l) {a t C x z : ℝ} 
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM (by positivity)) ht.le).trans ?_
   exact le_of_eq (by field_simp)
 
+/-- Supplement `lem:moved-average`(i),(iii) for any radius below the common threshold. -/
+theorem exists_movedAverageAt_of_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) {c : ℝ} (hc : c ≤ movedAverageRadius G hG h) :
+    ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      ∀ {m k : ℕ}, 1 ≤ m + k → ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
+      ∀ (R : Set (Site (nn h m (k + 1) 0))) (ω : ℝ), PlaqBoundHS U R ω → ω ≤ c →
+      ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
+      ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
+        boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
+  classical
+  let L : ℝ := (2 * h + 1 : ℕ)
+  obtain ⟨C₂, C₃, h₂, h₃, kernel⟩ := exists_zeroBackgroundAt G hG h
+  refine ⟨C₂, C₃ * (L⁻¹) ^ 2, h₂, by positivity, ?_⟩
+  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
+  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
+    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
+      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
+  let w := up h m (k + 1) 0 y
+  have H := kernel U hU.gauge hn w μ (hP.mono hy (hω.trans hc)) ((a : ℂ) • X)
+    ((norm_restrictF_le _ _).trans_lt (hX.trans_le hc))
+  have hD := hasFDerivAt_firstRemainder_apply U a X μ y H.diff
+  refine ⟨?_, ?_, ?_, ?_, hD.differentiableAt, ?_⟩
+  · rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM, firstAverage, Config.cast_apply_cast,
+      Mcfg_LogM, firstMovedField_apply,
+      smul_inv_smul₀ (mul_ne_zero (Lc_ne h) (Complex.ofReal_ne_zero.mpr ha.ne'))]
+    exact avgM_moveC _ _ _ _ _ H.near
+  · intro hcomplex
+    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
+    rw [firstMovedField_apply]
+    exact 𝔤.smul_mem _ (H.complex hU fun ρ z ↦ 𝔤.smul_mem (a : ℂ) (hcomplex ρ z))
+  · intro hreal
+    have hBr : ∀ ρ z, ((a : ℂ) • X) ρ z ∈ G.lie := fun ρ z ↦ G.smul_mem_lie (hreal ρ z) a
+    refine ⟨?_, H.site hh hU hBr⟩
+    rw [firstMovedField_apply]
+    simpa only [L, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_natCast] using
+      G.smul_mem_lie (H.real hU hBr) (L * a)⁻¹
+  · rw [firstRemainder_apply, sq (t * _), ← mul_assoc]
+    apply rescale_firstRemainder (by omega) ha ht
+    simpa only [← restrictBoxL_apply, map_smul, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg ha.le, sq, mul_assoc] using H.norm_le
+  · intro Z
+    rw [hD.fderiv]
+    apply rescale_firstRemainder (l := 2 * h + 1) (by omega) ha ht
+    have hZ := (H.deriv_le ((a : ℂ) • Z)).trans
+      (mul_le_mul (mul_le_mul_of_nonneg_left (norm_restrictF_le _ _) h₃)
+        (norm_restrictF_le _ _) (norm_nonneg _) (by positivity))
+    simp only [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le] at hZ
+    exact hZ
+
 /-- **One moved average**, Supplement `lem:moved-average`(i) and the first two estimates
 of (iii). A common Core `prop:relative-average` radius works at every bond in the region
 `R`. One can take `ω = α(a/t)²` from `def:two-run-step`(iv) within the common radius.
@@ -391,91 +564,8 @@ theorem exists_movedAverageAt [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mat
       ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
       ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
         boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
-  classical
-  obtain ⟨c₁, hc₁, near⟩ := relAvg_near_uniform (N := N) h
-  obtain ⟨c₂, _C₀, _C₁, C₂, C₃, hc₂, -, -, h₂, h₃, bound⟩ := relative_average_box_uniform (N := N) h
-  obtain ⟨δ, hδ, site⟩ := RetainedGauge.siteFactor_mem_of_real G hG
-  choose r hr real using relative_average_lie G hG h
-  choose r' hr' cplx using relative_average_lieC G hG h
-  choose d hd diff using relLog_core_differentiableAt (N := N) h
-  -- There are only four directions, so we can shrink all the radii simultaneously.
-  let L : ℝ := (2 * h + 1 : ℕ)
-  have hL : 0 < L := by unfold L; positivity
-  have hsmall (μ : Fin 4) : ∀ᶠ c : ℝ in 𝓝[>] 0, c ≤ r μ ∧ c ≤ r' μ ∧ c ≤ d μ := by
-    filter_upwards [Ioo_mem_nhdsGT (hr μ), Ioo_mem_nhdsGT (hr' μ), Ioo_mem_nhdsGT (hd μ)]
-      with c hr hr' hd using ⟨hr.2.le, hr'.2.le, hd.2.le⟩
-  have hN : 0 < N := NeZero.pos N
-  have hπ := Real.pi_pos
-  have hs : ∀ᶠ c : ℝ in 𝓝[>] 0, 0 < c ∧ c ≤ c₁ ∧ c ≤ c₂ ∧
-      c ≤ δ / (200 * Real.sqrt N * L ^ 2) ∧ c ≤ δ / (48 * Real.pi * L) ∧
-      ∀ μ, c ≤ r μ ∧ c ≤ r' μ ∧ c ≤ d μ := by
-    filter_upwards [Ioo_mem_nhdsGT hc₁, Ioo_mem_nhdsGT hc₂,
-      Ioo_mem_nhdsGT (show 0 < δ / (200 * Real.sqrt N * L ^ 2) by positivity),
-      Ioo_mem_nhdsGT (show 0 < δ / (48 * Real.pi * L) by positivity), eventually_all.2 hsmall]
-      with c h₁ h₂ h₃ h₄ h₅ using ⟨h₁.1, h₁.2.le, h₂.2.le, h₃.2.le, h₄.2.le, h₅⟩
-  obtain ⟨c, hc, hc₁', hc₂', hp, hb, hμ⟩ := hs.exists
-  refine ⟨c, C₂, C₃ * (L⁻¹) ^ 2, hc, h₂, by positivity, ?_⟩
-  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
-  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
-    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
-      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
-  -- Apply Core `prop:relative-average` at zero background perturbation.
-  let w := up h m (k + 1) 0 y
-  let B := (a : ℂ) • X
-  have hB : ‖restrictF B (InBoxB w h μ)‖ < c := (norm_restrictF_le B _).trans_lt hX
-  have hbox := hP.mono hy hω
-  have hz : ∀ ρ z, BoxBond w h μ ρ z → ‖(0 : Form1 N (nn h m (k + 1) 0)) ρ z‖ ≤ 0 :=
-    fun _ _ _ ↦ norm_zero.le
-  have hnear := near μ U hU.gauge hn w c 0 hc.le le_rfl hc₁' hc₁.le hbox 0 hz B
-    (hB.trans_le hc₁')
-  have hdiff := diff μ U hU.gauge hn w c 0 hc.le le_rfl (hμ μ).2.2 (hd μ).le hbox 0 hz B
-    (hB.trans_le (hμ μ).2.2)
-  have hbd := (bound μ U hU.gauge hn w c 0 hc.le le_rfl hc₂' hc₂.le hbox 0 hz B).2.2
-    (hB.trans_le hc₂')
-  rw [RelativeAverage.moveC_zero] at hnear hdiff hbd
-  have hD := hasFDerivAt_firstRemainder_apply U a X μ y hdiff
-  constructor
-  · rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM, firstAverage, Config.cast_apply_cast,
-      Mcfg_LogM, firstMovedField_apply,
-      smul_inv_smul₀ (mul_ne_zero (Lc_ne h) (Complex.ofReal_ne_zero.mpr ha.ne'))]
-    exact avgM_moveC _ _ _ _ _ hnear
-  · intro hcomplex
-    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
-    have hY := cplx μ U hU hn w c 0 hc.le le_rfl (hμ μ).2.1 (hr' μ).le hbox 0
-      (fun _ _ ↦ 𝔤.zero_mem) hz B (fun ρ z ↦ 𝔤.smul_mem (a : ℂ) (hcomplex ρ z))
-      (hB.trans_le (hμ μ).2.1)
-    rw [RelativeAverage.moveC_zero] at hY
-    rw [firstMovedField_apply]
-    exact 𝔤.smul_mem _ hY
-  · intro hreal
-    have hBr : ∀ ρ z, B ρ z ∈ G.lie := fun ρ z ↦ G.smul_mem_lie (hreal ρ z) a
-    have hY := real μ U hU hn w c 0 hc.le le_rfl (hμ μ).1 (hr μ).le hbox 0
-      (fun _ _ ↦ G.zero_mem_lie) hz B hBr (hB.trans_le (hμ μ).1)
-    rw [RelativeAverage.moveC_zero] at hY
-    have hv (x) (hx : RegB x h ⊆ boxR w (loD h) (hiD h μ μ)) :
-        siteFactor U B x h ∈ G.carrier :=
-      site U hU B hBr x h hh (hbox.mono hx hp) fun ρ z _ _ ↦
-        ((norm_le_pi_norm (B ρ) z).trans (norm_le_pi_norm B ρ)).trans (hX.le.trans hb)
-    refine ⟨?_, hv w (regB_subset_boxR w μ), hv _ (regB_cPlus_subset_boxR w μ)⟩
-    rw [firstMovedField_apply]
-    simpa only [L, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_natCast] using
-      G.smul_mem_lie hY (L * a)⁻¹
-  · rw [firstRemainder_apply, sq (t * _), ← mul_assoc]
-    apply rescale_firstRemainder (by omega) ha ht
-    have heq : ‖restrictF B (InBoxB w h μ)‖ = a * ‖restrictBoxL w h μ X‖ := by
-      rw [← restrictBoxL_apply, show B = (a : ℂ) • X from rfl, map_smul, norm_smul,
-        Complex.norm_real, Real.norm_of_nonneg ha.le]
-    simpa only [heq, sq, mul_assoc] using hbd.1
-  · exact hD.differentiableAt
-  · intro Z
-    rw [hD.fderiv]
-    have hz' (W : Form1 N (nn h m (k + 1) 0)) :
-        ‖restrictF ((a : ℂ) • W) (InBoxB w h μ)‖ ≤ a * ‖W‖ := by
-      apply (norm_restrictF_le _ _).trans
-      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-    have hZ := (hbd.2 ((a : ℂ) • Z)).trans
-      (mul_le_mul (mul_le_mul_of_nonneg_left (hz' X) h₃) (hz' Z) (norm_nonneg _) (by positivity))
-    exact rescale_firstRemainder (l := 2 * h + 1) (by omega) ha ht hZ
+  obtain ⟨C₂, C₃, h₂, h₃, H⟩ := exists_movedAverageAt_of_le G hG h hh le_rfl
+  exact ⟨_, C₂, C₃, movedAverageRadius_pos G hG h, h₂, h₃, H⟩
 
 variable {G : GaugeGroup N} {U : Config N (nn h m (k + 1) 0)} {a t C₂ C₃ : ℝ}
   {X : Form1 N (nn h m (k + 1) 0)}
