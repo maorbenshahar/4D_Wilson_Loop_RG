@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.BlockCirculation
 public import CoreLean.WilsonLoop.Core.BlockDistances
 public import CoreLean.WilsonLoop.Core.BoxFrames
 public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 
@@ -57,32 +58,93 @@ namespace WilsonLoop
 
 variable [NeZero n] {b s t w : ℝ} {Λ : Finset (Site n)} {V : Config N n} {A : Form1 N n}
 
+/-- The remainder of `curvature_product` for `m₀ = t / s`, `m₁ = t / s²` in the unit `s`. -/
+private theorem sq_mul_curvature_remainder_le {b s t c : ℝ} (hc : 0 ≤ c) (hs : 0 < s) (hb : 0 < b)
+    (hbs : b ≤ s) (ht₀ : 0 ≤ t) (ht : t ≤ 1) :
+    s ^ 2 * (c * b * (6 * (t / s) * (t / s ^ 2) + b * (t / s ^ 2) ^ 2 + 44 * (t / s) ^ 3)) ≤
+      51 * c * t ^ 2 * (b / s) := by
+  have e : s ^ 2 * (c * b * (6 * (t / s) * (t / s ^ 2) + b * (t / s ^ 2) ^ 2 +
+      44 * (t / s) ^ 3)) = c * (6 * t ^ 2 + b / s * t ^ 2 + 44 * t ^ 3) * (b / s) := by
+    field_simp
+  have h₁ : b / s * t ^ 2 ≤ t ^ 2 := mul_le_of_le_one_left (sq_nonneg t) ((div_le_one hs).2 hbs)
+  have h₂ : t ^ 3 ≤ t ^ 2 := pow_le_pow_of_le_one ht₀ ht (by norm_num)
+  rw [e]
+  calc _ ≤ c * (51 * t ^ 2) * (b / s) := by gcongr; linarith
+    _ = _ := by ring
+
 /-- **A smooth form of a configuration on a set**: `V = e^{ibA}` on the bonds of `Λ` with a form
 `A` with values in `𝔤`, `s‖A‖ ≤ t` and `s²‖∇A‖ ≤ t` in the unit `s`, and the first differences at
-two sites differ by at most `w / s²`.  The first differences are those of the trivial gauge field,
-and they are read in `Λ`. -/
+two inner sites differ by at most `w / s²`.  A frame `IsBoxFrame` in the unit `a_n` gives one for
+the spacing `b = a₀` and the unit `s = a_n` (`IsBoxFrame.isSmoothForm`); here `b` and `s` are
+arbitrary, and the Hölder bound is replaced by one number `w`. -/
 structure IsSmoothForm (G : GaugeGroup N) (b s : ℝ) (Λ : Finset (Site n)) (V : Config N n)
     (A : Form1 N n) (t w : ℝ) : Prop where
+  /-- The form has its values in `𝔤`. -/
   form_mem : ∀ c ∈ bondsIn Λ, A c.1 c.2 ∈ G.lie
+  /-- `V = e^{ibA}`. -/
   eq_expU : ∀ c ∈ bondsIn Λ, V c.1 c.2 = expU ((Complex.I * (b : ℂ)) • A c.1 c.2)
+  /-- The bound of the form. -/
   norm_le : ∀ c ∈ bondsIn Λ, s * ‖A c.1 c.2‖ ≤ t
+  /-- The bound of the first differences. -/
   norm_gradU_le : ∀ x, IsInnerSite Λ x → s ^ 2 * ‖fun i ↦ gradU (b : ℂ) 1 A i x‖ ≤ t
+  /-- The bound of the oscillation of the first differences. -/
   norm_gradU_sub_le : ∀ x z, IsInnerSite Λ x → IsInnerSite Λ z →
     s ^ 2 * ‖fun i ↦ gradU (b : ℂ) 1 A i z - gradU (b : ℂ) 1 A i x‖ ≤ w
 
 namespace IsSmoothForm
 
+/-- A smooth form on a set is one on every smaller set. -/
+theorem mono (h : IsSmoothForm G b s Λ V A t w) {Λ' : Finset (Site n)} (hΛ : Λ' ⊆ Λ) :
+    IsSmoothForm G b s Λ' V A t w where
+  form_mem c hc := h.form_mem c (bondsIn_mono hΛ hc)
+  eq_expU c hc := h.eq_expU c (bondsIn_mono hΛ hc)
+  norm_le c hc := h.norm_le c (bondsIn_mono hΛ hc)
+  norm_gradU_le x hx := h.norm_gradU_le x (hx.mono hΛ)
+  norm_gradU_sub_le x z hx hz := h.norm_gradU_sub_le x z (hx.mono hΛ) (hz.mono hΛ)
+
+/-- A smooth form with two constants is one with all larger constants. -/
+theorem mono_const (h : IsSmoothForm G b s Λ V A t w) {t' w' : ℝ} (ht : t ≤ t') (hw : w ≤ w') :
+    IsSmoothForm G b s Λ V A t' w' where
+  form_mem := h.form_mem
+  eq_expU := h.eq_expU
+  norm_le c hc := (h.norm_le c hc).trans ht
+  norm_gradU_le x hx := (h.norm_gradU_le x hx).trans ht
+  norm_gradU_sub_le x z hx hz := (h.norm_gradU_sub_le x z hx hz).trans hw
+
+/-- A smooth form, continued by `0` to a form on all bonds with values in `𝔤^c`. -/
+theorem exists_extension (h : IsSmoothForm G b s Λ V A t w) (hG : G.LieInput) :
+    ∃ A' : Form1 N n, (∀ μ x, A' μ x ∈ G.lieC) ∧ ∀ c ∈ bondsIn Λ, A' c.1 c.2 = A c.1 c.2 := by
+  classical
+  refine ⟨fun μ x ↦ if (μ, x) ∈ bondsIn Λ then A μ x else 0, fun μ x ↦ ?_,
+    fun c hc ↦ ite_eq_left hc⟩
+  dsimp only
+  split_ifs with hc
+  · exact G.lie_subset_lieC (h.form_mem _ hc)
+  · exact (GaugeGroup.lieCSubmodule hG).zero_mem
+
+/-- At a plaquette with an inner first corner `F(V) = F(e^{ibA'})` for a form `A'` equal to `A` on
+the bonds of `Λ`. -/
+theorem curv_expMul_one_eq (h : IsSmoothForm G b s Λ V A t w) (hG : G.LieInput) {A' : Form1 N n}
+    (hA' : ∀ c ∈ bondsIn Λ, A' c.1 c.2 = A c.1 c.2) {x : Site n} (hx : IsInnerSite Λ x)
+    (μ ν : Fin 4) : curv (b : ℂ) hG (expMul (b : ℂ) A' 1) μ ν x = curv (b : ℂ) hG V μ ν x := by
+  have hexp {μ x} (hc : (μ, x) ∈ bondsIn Λ) : expMul (b : ℂ) A' 1 μ x = V μ x := by
+    rw [expMul, hA' _ hc, h.eq_expU _ hc, Pi.one_apply, Pi.one_apply, mul_one]
+  simp only [curv, plaq_eq, hexp (hx μ).1, hexp (hx ν).1, hexp ((hx ν).2 μ), hexp ((hx μ).2 ν)]
+
 variable (h : IsSmoothForm G b s Λ V A t w) (hs : 0 < s) {x z : Site n}
 include h hs
 
+/-- `‖A‖ ≤ t / s` at the inner sites. -/
 theorem norm_apply_le (hx : IsInnerSite Λ x) (μ : Fin 4) : ‖A μ x‖ ≤ t / s :=
   (le_div_iff₀' hs).2 (h.norm_le (μ, x) (hx μ).1)
 
+/-- `‖∂_μ A_ν‖ ≤ t / s²` at the inner sites. -/
 theorem norm_Dfw_le (hx : IsInnerSite Λ x) (μ ν : Fin 4) :
     ‖Dfw (b : ℂ) 1 μ (A ν) x‖ ≤ t / s ^ 2 :=
   (norm_le_pi_norm (fun i ↦ gradU (b : ℂ) 1 A i x) (μ, ν)).trans
     ((le_div_iff₀' (by positivity)).2 (h.norm_gradU_le x hx))
 
+/-- `∂_μ A_ν` at two inner sites differs by at most `w / s²`. -/
 theorem norm_Dfw_sub_le (hx : IsInnerSite Λ x) (hz : IsInnerSite Λ z) (μ ν : Fin 4) :
     ‖Dfw (b : ℂ) 1 μ (A ν) z - Dfw (b : ℂ) 1 μ (A ν) x‖ ≤ w / s ^ 2 :=
   (norm_le_pi_norm (fun i ↦ gradU (b : ℂ) 1 A i z - gradU (b : ℂ) 1 A i x) (μ, ν)).trans
@@ -104,31 +166,16 @@ theorem norm_curv_sub_le [NeZero N] (hG : G.LieInput) (hb : 0 < b) (hbs : b ≤ 
     (hx : IsInnerSite Λ x) (μ ν : Fin 4) :
     s ^ 2 * ‖curv (b : ℂ) hG V μ ν x - D1 (b : ℂ) 1 A μ ν x -
       Complex.I • (A μ x * A ν x - A ν x * A μ x)‖ ≤ 51 * Real.sqrt N * t ^ 2 * (b / s) := by
-  classical
   have ht₀ : 0 ≤ t := (mul_nonneg hs.le (norm_nonneg _)).trans (h.norm_le (μ, x) (hx μ).1)
-  have hts : 0 ≤ t / s := by positivity
-  -- the form, continued by `0`
-  set A' : Form1 N n := fun μ x ↦ if (μ, x) ∈ bondsIn Λ then A μ x else 0 with hA'
-  have hA'x {μ x} (hc : (μ, x) ∈ bondsIn Λ) : A' μ x = A μ x := ite_eq_left hc
-  have hexp {μ x} (hc : (μ, x) ∈ bondsIn Λ) : expMul (b : ℂ) A' 1 μ x = V μ x := by
-    rw [expMul, hA'x hc, h.eq_expU _ hc, Pi.one_apply, Pi.one_apply, mul_one]
-  have hcurv : curv (b : ℂ) hG (expMul (b : ℂ) A' 1) μ ν x = curv (b : ℂ) hG V μ ν x := by
-    simp only [curv, plaq_eq, hexp (hx μ).1, hexp (hx ν).1, hexp ((hx ν).2 μ), hexp ((hx μ).2 ν)]
-  have hone : curv (b : ℂ) hG (1 : Config N n) μ ν x = 0 := by
-    have : plaq (1 : Config N n) μ ν x = 1 := by simp [plaq_eq]
-    simp [curv, this, imW, proj_of_mem hG (GaugeGroup.lieCSubmodule hG).zero_mem]
+  obtain ⟨A', hA'C, hA'⟩ := h.exists_extension hG
+  have hA'x {μ x} (hc : (μ, x) ∈ bondsIn Λ) : A' μ x = A μ x := hA' _ hc
   have hD (μ ν : Fin 4) : Dfw (b : ℂ) (1 : Config N n) μ (A' ν) x = Dfw (b : ℂ) 1 μ (A ν) x := by
     simp only [Dfw, hA'x (hx ν).1, hA'x ((hx ν).2 μ)]
   have hval {μ z} (hc : (μ, z) ∈ bondsIn Λ) : ‖A μ z‖ ≤ t / s :=
     (le_div_iff₀' hs).2 (h.norm_le (μ, z) hc)
+  have hts : 0 ≤ t / s := by positivity
   have key := curvature_product (b : ℂ) hG (Complex.ofReal_ne_zero.2 hb.ne') 1
-    (fun _ _ ↦ one_mem _) A' (fun μ x ↦ by
-      by_cases hc : (μ, x) ∈ bondsIn Λ
-      · rw [hA'x hc]
-        exact G.lie_subset_lieC (h.form_mem _ hc)
-      · rw [hA']
-        simp only [hc, ite_false]
-        exact (GaugeGroup.lieCSubmodule hG).zero_mem) μ ν x (m₀ := t / s) (m₁ := t / s ^ 2) (ω := 0)
+    (fun _ _ ↦ one_mem _) A' hA'C μ ν x (m₀ := t / s) (m₁ := t / s ^ 2) (ω := 0)
     (by rw [hA'x (hx μ).1]; exact hval (hx μ).1) (by rw [hA'x (hx ν).1]; exact hval (hx ν).1)
     (by
       rw [Pi.one_apply, Pi.one_apply, Ad_one, hA'x ((hx ν).2 μ)]
@@ -140,22 +187,45 @@ theorem norm_curv_sub_le [NeZero N] (hG : G.LieInput) (hb : 0 < b) (hbs : b ≤ 
     (by simp [plaq_eq]) (by norm_num) (by
       rw [Complex.norm_real, Real.norm_of_nonneg hb.le, ← mul_div_assoc, div_le_iff₀ hs]
       nlinarith)
-  rw [hcurv, hone, sub_zero, D1, hD, hD, ← D1, hA'x (hx μ).1, hA'x (hx ν).1, Complex.norm_real,
+  rw [h.curv_expMul_one_eq hG hA' hx, curv_one, Pi.zero_apply, Pi.zero_apply, Pi.zero_apply,
+    sub_zero, D1, hD, hD, ← D1, hA'x (hx μ).1, hA'x (hx ν).1, Complex.norm_real,
     Real.norm_of_nonneg hb.le, mul_zero, mul_zero, add_zero] at key
-  refine (mul_le_mul_of_nonneg_left key (by positivity)).trans ?_
-  set σ := b / s with hσ
-  have hσ₀ : 0 ≤ σ := by positivity
-  have hσ₁ : σ ≤ 1 := (div_le_one hs).2 hbs
-  have e : s ^ 2 * (Real.sqrt N * b * (6 * (t / s) * (t / s ^ 2) + b * (t / s ^ 2) ^ 2 +
-      44 * (t / s) ^ 3)) = Real.sqrt N * (6 * t ^ 2 + σ * t ^ 2 + 44 * t ^ 3) * σ := by
-    rw [hσ]; field_simp
-  have h₁ : σ * t ^ 2 ≤ t ^ 2 := mul_le_of_le_one_left (sq_nonneg t) hσ₁
-  have h₂ : t ^ 3 ≤ t ^ 2 := pow_le_pow_of_le_one ht₀ (by linarith) (by norm_num)
-  rw [e]
-  calc _ ≤ Real.sqrt N * (51 * t ^ 2) * σ := by gcongr; linarith
-    _ = _ := by ring
+  exact (mul_le_mul_of_nonneg_left key (by positivity)).trans
+    (sq_mul_curvature_remainder_le (Real.sqrt_nonneg _) hs hb hbs ht₀ (by linarith))
 
-variable {y₀ : Site n} {k : ℕ}
+/-- **The form changes along a path of `m` bonds by at most `m b t / s²`**, if the sites of the path
+are inner sites. -/
+theorem norm_endpt_sub_le [NeZero N] (hb : 0 < b) (ht₀ : 0 ≤ t) {γ : List (Bond n)} (hc : Chain x γ)
+    (hγ : ∀ c ∈ γ, IsInnerSite Λ c.site ∧ IsInnerSite Λ c.plus) {m : ℕ} (hm : γ.length ≤ m)
+    (σ : Fin 4) : ‖A σ (endpt x γ) - A σ x‖ ≤ m * (b * (t / s ^ 2)) := by
+  classical
+  have h₁ := norm_BsumL_sub_gradient_le (B := 0) (g := A σ) (W := univ.filter (IsInnerSite Λ))
+    (ρ := b * (t / s ^ 2)) (by positivity) (fun c hc ↦ by
+      rw [Pi.zero_apply, Pi.zero_apply, zero_sub, norm_neg]
+      exact h.norm_add_unit_sub_le hs hb (mem_filter.1 (mem_bondsIn.1 hc).1).2 c.1 σ)
+    (γ := γ) (fun c hc ↦ by simpa using hγ c hc) hc
+  rw [map_zero, zero_sub, norm_neg] at h₁
+  exact h₁.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hm) (by positivity))
+
+/-- **The transport along a short path is near `1`**: `‖V(γ) - 1‖ ≤ 2 |γ| b t / s` for a path `γ` of
+inner sites with `|γ| b t / s ≤ 1 / 8`. -/
+theorem norm_hol_sub_one_le (hb : 0 < b) (ht₀ : 0 ≤ t) {γ : List (Bond n)}
+    (hγ : ∀ c ∈ γ, IsInnerSite Λ c.site ∧ IsInnerSite Λ c.plus)
+    (hlen : γ.length * (b * (t / s)) ≤ 1 / 8) :
+    ‖((V.hol γ : GLN) : Mat) - 1‖ ≤ 2 * (γ.length * (b * (t / s))) := by
+  have h₁ := Config.norm_hol_sub_one_le_exp (U := V) (S := IsInnerSite Λ) (a := b * (t / s))
+    (fun ρ x hx _ ↦ by
+      have e : V ρ x = expU ((Complex.I * (b : ℂ)) • A ρ x) := h.eq_expU (ρ, x) (hx ρ).1
+      have h₂ : ‖(Complex.I * (b : ℂ)) • A ρ x‖ ≤ b * (t / s) := by
+        rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
+          Real.norm_of_nonneg hb.le]
+        exact mul_le_mul_of_nonneg_left (h.norm_apply_le hs hx ρ) hb.le
+      have h₃ := norm_expU_sub_one_le ((Complex.I * (b : ℂ)) • A ρ x)
+      have h₄ := Real.exp_le_exp.2 h₂
+      rw [e]
+      exact ⟨h₃.1.trans (by linarith), h₃.2.trans (by linarith)⟩) hγ
+  have h₀ : 0 ≤ γ.length * (b * (t / s)) := by positivity
+  linarith [exp_sub_one_le_eighth h₀ hlen]
 
 /-- **The oscillation of the curvature** (Supplement, the proof of `lem:artefact-minimiser`): if `z`
 is reached from `y₀` along a path of at most `m` bonds, whose sites are inner sites, then
@@ -166,38 +236,15 @@ theorem norm_curv_sub_curv_le [NeZero N] (hG : G.LieInput) (hb : 0 < b) (hbs : b
     (hz : IsInnerSite Λ (endpt x γ)) {m : ℕ} (hm : γ.length ≤ m) (hm₁ : 1 ≤ m) (μ ν : Fin 4) :
     s ^ 2 * ‖curv (b : ℂ) hG V μ ν (endpt x γ) - curv (b : ℂ) hG V μ ν x‖ ≤
       2 * w + 106 * Real.sqrt N * t ^ 2 * (m * b / s) := by
-  classical
   have ht₀ : 0 ≤ t := (mul_nonneg hs.le (norm_nonneg _)).trans (h.norm_le (μ, x) (hx μ).1)
-  set z := endpt x γ with hzdef
+  have hA (σ : Fin 4) := h.norm_endpt_sub_le hs hb ht₀ hc hγ hm σ
+  set z := endpt x γ
   have hm₁' : (1 : ℝ) ≤ m := by exact_mod_cast hm₁
-  -- the form at the two ends
-  have hA (σ : Fin 4) : ‖A σ z - A σ x‖ ≤ m * (b * (t / s ^ 2)) := by
-    have h₁ := norm_BsumL_sub_gradient_le (B := 0) (g := A σ) (W := univ.filter (IsInnerSite Λ))
-      (ρ := b * (t / s ^ 2)) (by positivity) (fun c hc ↦ by
-        rw [Pi.zero_apply, Pi.zero_apply, zero_sub, norm_neg]
-        exact h.norm_add_unit_sub_le hs hb (mem_filter.1 (mem_bondsIn.1 hc).1).2 c.1 σ)
-      (γ := γ) (fun c hc ↦ by simpa using hγ c hc) hc
-    rw [map_zero, zero_sub, norm_neg] at h₁
-    refine h₁.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hm) (by positivity))
-  set q := t / s with hq
-  have hq₀ : 0 ≤ q := by positivity
   have hcomm : ‖Complex.I • (A μ z * A ν z - A ν z * A μ z) -
-      Complex.I • (A μ x * A ν x - A ν x * A μ x)‖ ≤ 4 * (q * (m * (b * (t / s ^ 2)))) := by
-    have hmul {P P' Q Q' : Mat} {δ : ℝ} (hP : ‖P‖ ≤ q) (hQ' : ‖Q'‖ ≤ q) (h₁ : ‖P - P'‖ ≤ δ)
-        (h₂ : ‖Q - Q'‖ ≤ δ) : ‖P * Q - P' * Q'‖ ≤ 2 * (q * δ) := by
-      have e : P * Q - P' * Q' = P * (Q - Q') + (P - P') * Q' := by noncomm_ring
-      rw [e]
-      refine (norm_add_le _ _).trans ?_
-      have i₁ := (norm_mul_le P (Q - Q')).trans
-        (mul_le_mul hP h₂ (norm_nonneg _) hq₀)
-      have i₂ := (norm_mul_le (P - P') Q').trans
-        (mul_le_mul h₁ hQ' (norm_nonneg _) ((norm_nonneg _).trans h₁))
-      linarith
-    rw [← smul_sub, norm_smul, Complex.norm_I, one_mul, sub_sub_sub_comm]
-    refine (norm_sub_le _ _).trans ?_
-    have i₁ := hmul (h.norm_apply_le hs hz μ) (h.norm_apply_le hs hx ν) (hA μ) (hA ν)
-    have i₂ := hmul (h.norm_apply_le hs hz ν) (h.norm_apply_le hs hx μ) (hA ν) (hA μ)
-    linarith
+      Complex.I • (A μ x * A ν x - A ν x * A μ x)‖ ≤ 4 * (t / s * (m * (b * (t / s ^ 2)))) := by
+    rw [← smul_sub, norm_smul, Complex.norm_I, one_mul]
+    exact norm_commutator_sub_commutator_le (h.norm_apply_le hs hz μ) (h.norm_apply_le hs hz ν)
+      (h.norm_apply_le hs hx μ) (h.norm_apply_le hs hx ν) (hA μ) (hA ν)
   have hD : ‖D1 (b : ℂ) 1 A μ ν z - D1 (b : ℂ) 1 A μ ν x‖ ≤ 2 * (w / s ^ 2) := by
     rw [D1, D1, sub_sub_sub_comm]
     refine (norm_sub_le _ _).trans ?_
@@ -219,7 +266,6 @@ theorem norm_curv_sub_curv_le [NeZero N] (hG : G.LieInput) (hb : 0 < b) (hbs : b
     field_simp
   have hC' : s ^ 2 * ‖Cz - Cx‖ ≤ 4 * t ^ 2 * (m * b / s) := by
     refine (mul_le_mul_of_nonneg_left hcomm (by positivity)).trans_eq ?_
-    rw [hq]
     field_simp
   have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le (n := N))
   have hσ : b / s ≤ m * b / s := by
@@ -305,6 +351,31 @@ theorem length_stair_rep_le {y₀ z : Site n} {h : ℕ}
     rw [e, e']
     exact ⟨hball hv, hball hv'⟩
 
+/-- **The curvature transported along a path, read in a gauge** `u` with values in `G` at the two
+ends of the path `γ` from `y₀` to `z`: `Ad_{X(γ)} F(X)(z)` differs from `Ad_{u(y₀)}⁻¹ F(X^u)(y₀)` by
+at most `2 ‖X^u(γ) - 1‖ ‖F(X^u)(z)‖ + ‖F(X^u)(z) - F(X^u)(y₀)‖`. -/
+theorem norm_Ad_hol_curv_sub_le (a : ℂ) (hG : G.LieInput) {X : Config N n} (hX : IsGField G X)
+    {u : Site n → GLN} {y₀ : Site n} {γ : List (Bond n)} (hc : Chain y₀ γ)
+    (h₀ : u y₀ ∈ G.carrier) (h₁ : u (endpt y₀ γ) ∈ G.carrier) (μ ν : Fin 4) :
+    ‖Ad (X.hol γ) (curv a hG X μ ν (endpt y₀ γ)) -
+        Ad (u y₀)⁻¹ (curv a hG (X.gauge u) μ ν y₀)‖ ≤
+      2 * ‖(((X.gauge u).hol γ : GLN) : Mat) - 1‖ *
+          ‖curv a hG (X.gauge u) μ ν (endpt y₀ γ)‖ +
+        ‖curv a hG (X.gauge u) μ ν (endpt y₀ γ) - curv a hG (X.gauge u) μ ν y₀‖ := by
+  have hhol := RegularAverages.hol_gauge X u γ y₀ hc
+  have hgG : (X.gauge u).hol γ ∈ G.carrier := hhol ▸
+    mul_mem (mul_mem h₀ (hX.hol_mem _)) (inv_mem h₁)
+  have e : Ad (X.hol γ) (curv a hG X μ ν (endpt y₀ γ)) -
+      Ad (u y₀)⁻¹ (curv a hG (X.gauge u) μ ν y₀) =
+      Ad (u y₀)⁻¹ (Ad ((X.gauge u).hol γ) (curv a hG (X.gauge u) μ ν (endpt y₀ γ)) -
+        curv a hG (X.gauge u) μ ν y₀) := by
+    rw [curv_gauge_apply _ hG X u μ ν h₁, Ad_sub, ← Ad_mul, ← Ad_mul, hhol]
+    congr 2
+    group
+  rw [e, G.opNorm_Ad (inv_mem h₀),
+    ← sub_add_sub_cancel _ (curv a hG (X.gauge u) μ ν (endpt y₀ γ)) (curv a hG (X.gauge u) μ ν y₀)]
+  exact (norm_add_le _ _).trans (add_le_add_left (norm_Ad_sub_le_of_isU (G.unitary _ hgG) _) _)
+
 /-- **The oscillation of the curvature transported along the axial paths** (Supplement, the proof of
 `lem:artefact-minimiser`, "The bound of `K_X`"): let `X` be a gauge field with a gauge `u` on `Λ` in
 which it has a smooth form in the unit `s`.  If `Λ` contains the sites near the box
@@ -335,65 +406,33 @@ theorem IsSmoothForm.norm_Ad_uG_curv_sub_le [NeZero N] (hG : G.LieInput) {X : Co
   have hin : ∀ c ∈ γ, IsInnerSite Λ c.site ∧ IsInnerSite Λ c.plus := fun c hc ↦
     ⟨hΛ _ (hsites c hc).1, hΛ _ (hsites c hc).2⟩
   have ht₀ : 0 ≤ t := (mul_nonneg hs.le (norm_nonneg _)).trans (H.norm_le (μ, y₀) (hy₀ μ).1)
-  have hhol := RegularAverages.hol_gauge X u γ y₀ hc
-  rw [he] at hhol
-  set V := X.gauge u with hV
-  set g := V.hol γ with hg
-  have hgG : g ∈ G.carrier := hhol ▸
-    mul_mem (mul_mem (hmem hy₀) (hX.hol_mem _)) (inv_mem (hmem hzi))
-  -- the transport along the path is near `1`
   set σ := (2 * h + 1 : ℕ) * b / s with hσ
   have hσ₀ : 0 ≤ σ := by positivity
   have hσ₁ : σ ≤ 1 := (div_le_one hs).2 hbs
-  have hg₁ : ‖(g : Mat) - 1‖ ≤ 12 * (σ * t) := by
-    have h₁ := Config.norm_hol_sub_one_le_exp (U := V) (S := IsInnerSite Λ) (a := b * (t / s))
-      (fun ρ x hx _ ↦ by
-        have e := H.eq_expU (ρ, x) (hx ρ).1
-        have h₂ : ‖(Complex.I * (b : ℂ)) • A ρ x‖ ≤ b * (t / s) := by
-          rw [norm_smul, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-            Real.norm_of_nonneg hb.le]
-          exact mul_le_mul_of_nonneg_left (H.norm_apply_le hs hx ρ) hb.le
-        have h₃ := norm_expU_sub_one_le ((Complex.I * (b : ℂ)) • A ρ x)
-        have h₄ := Real.exp_le_exp.2 h₂
-        simp only at e
-        rw [e]
-        exact ⟨h₃.1.trans (by linarith), h₃.2.trans (by linarith)⟩) (γ := γ) hin
+  -- the transport along the path is near `1`
+  have hg : ‖(((X.gauge u).hol γ : GLN) : Mat) - 1‖ ≤ 12 * (σ * t) := by
     have h₂ : (γ.length : ℝ) * (b * (t / s)) ≤ 6 * (σ * t) := by
       have : (γ.length : ℝ) ≤ 6 * (2 * h + 1 : ℕ) := by exact_mod_cast hlen
       calc _ ≤ 6 * ((2 * h + 1 : ℕ) : ℝ) * (b * (t / s)) := by gcongr
         _ = _ := by rw [hσ]; field_simp
-    have h₃ : 6 * (σ * t) ≤ 1 / 8 := by nlinarith
-    have h₄ := exp_sub_one_le_eighth (by positivity : 0 ≤ 6 * (σ * t)) h₃
-    have h₅ := Real.exp_le_exp.2 h₂
-    have h₆ : 0 ≤ σ * t := by positivity
-    linarith
+    linarith [H.norm_hol_sub_one_le hs hb ht₀ hin (h₂.trans (by nlinarith))]
   have hFz := H.norm_curv_le hs hG hb hbs' ht hzi μ ν
   have hosc := H.norm_curv_sub_curv_le hs hG hb hbs' ht hc hin hy₀ (he.symm ▸ hzi) hlen
     (by omega) μ ν
-  rw [he] at hosc
-  set Fz := curv (b : ℂ) hG V μ ν z with hFzdef
-  set F₀ := curv (b : ℂ) hG V μ ν y₀
-  -- the two values in the gauge
-  have e₁ : Ad (uG X y₀ h z) (curv (b : ℂ) hG X μ ν z) - Ad (u y₀)⁻¹ F₀ =
-      Ad (u y₀)⁻¹ (Ad g Fz - F₀) := by
-    rw [hFzdef, hV, curv_gauge_apply _ hG X u μ ν (hmem hzi), Ad_sub, ← Ad_mul, ← Ad_mul, hhol]
-    congr 2
-    rw [uG, ← hγ]
-    group
-  rw [e₁, G.opNorm_Ad (inv_mem (hmem hy₀))]
-  have h₁ : ‖Ad g Fz - F₀‖ ≤ 2 * ‖(g : Mat) - 1‖ * ‖Fz‖ + ‖Fz - F₀‖ := by
-    rw [← sub_add_sub_cancel _ Fz F₀]
-    exact (norm_add_le _ _).trans (add_le_add_left (norm_Ad_sub_le_of_isU (G.unitary _ hgG) Fz) _)
-  have h₂ : 2 * ‖(g : Mat) - 1‖ * (s ^ 2 * ‖Fz‖) ≤
-      2 * (12 * (σ * t)) * (5 * Real.sqrt N * t) := by gcongr
-  have h₃ := mul_le_mul_of_nonneg_left h₁ (by positivity : (0 : ℝ) ≤ s ^ 2)
+  have h₁ := norm_Ad_hol_curv_sub_le (b : ℂ) hG hX hc (hmem hy₀) (he.symm ▸ hmem hzi) μ ν
+  rw [he] at hosc h₁
   have e₂ : ((6 * (2 * h + 1) : ℕ) : ℝ) * b / s = 6 * σ := by
     rw [hσ, Nat.cast_mul]
     push_cast
     ring
   rw [e₂] at hosc
+  set Fz := curv (b : ℂ) hG (X.gauge u) μ ν z
+  have h₂ : 2 * ‖(((X.gauge u).hol γ : GLN) : Mat) - 1‖ * (s ^ 2 * ‖Fz‖) ≤
+      2 * (12 * (σ * t)) * (5 * Real.sqrt N * t) := by gcongr
+  have h₃ := mul_le_mul_of_nonneg_left h₁ (by positivity : (0 : ℝ) ≤ s ^ 2)
   have h₄ : 0 ≤ Real.sqrt N * t ^ 2 * σ := by positivity
-  nlinarith
+  refine h₃.trans ?_
+  linarith
 
 end WilsonLoop
 

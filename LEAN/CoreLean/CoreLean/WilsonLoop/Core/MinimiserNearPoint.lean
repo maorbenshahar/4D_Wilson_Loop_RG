@@ -15,9 +15,14 @@ Hölder continuous.  This is the form in which the comparison of two runs uses `
 of the Core (Supplement, `Continuum Limit Manuscripts/BALABAN_SUPPLEMENT.tex`,
 `lem:minimiser-near-point`).
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.HasFrameNear`, `CoreLean.WilsonLoop.HasFramesNear`: a field is small in a
+  gauge near a site, or near every site, at the unit of the layer of the site.
+
 ## Main statements
 
-* `CoreLean.WilsonLoop.exists_boxFrame_near_of_mem_regularFields`: the gauge near a site, for every
+* `CoreLean.WilsonLoop.exists_boxFrame_near_of_mem_regularFields`: the frame near a site, for every
   configuration of `𝔘_W(α)`.
 * `CoreLean.WilsonLoop.exists_boxFrame_near_of_isMinimal`: **`lem:minimiser-near-point`**, for the
   minimal configurations of the two runs.
@@ -87,14 +92,65 @@ theorem DomainSeq.siteBox_subset_Ω_pred {S : Scales} {e : ℕ} {he : e ≤ S.mT
     have := mem_siteBox.1 hx
     omega
 
+/-- The sites near a ball lie in the larger ball. -/
+theorem siteNbhd_siteBox_subset {m : ℕ} [NeZero m] {y : Site m} {ρ r r' : ℕ} (h : ρ + r ≤ r') :
+    siteNbhd (siteBox y ρ) r ⊆ siteBox y r' := fun x hx ↦ by
+  obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hx
+  have := mem_siteBox.1 hz
+  have := dinf_triangle x z y
+  exact mem_siteBox.2 (by omega)
+
+/-- The sites within `2 L M a_{j-1}` of a site of the layer `j` lie in `Ω_{j-1}`, for a block size
+`L^e ≥ L M`; for `j = 0` the number `j - 1` is `0`. -/
+theorem DomainSeq.siteBox_subset_Ω_sc_pred {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
+    (D : DomainSeq S e he R) {M : ℕ} (hMe : S.L * M ≤ S.L ^ e) (hR : 2 ≤ R) (y : Site S.size) :
+    siteBox y (2 * (S.L * M * S.L ^ (D.toDomSeq.sc y - 1))) ⊆ D.Ω (D.toDomSeq.sc y - 1) := by
+  have hy := (mem_sdiff.1 (D.mem_sdiff_sc y)).1
+  have hk := D.toDomSeq.sc_le y
+  generalize D.toDomSeq.sc y = j at hy hk ⊢
+  cases j with
+  | zero => exact D.Ω_zero ▸ subset_univ _
+  | succ j =>
+    refine D.siteBox_subset_Ω_pred hy hk ?_
+    rw [Nat.add_sub_cancel, mul_assoc R]
+    exact Nat.mul_le_mul hR (Nat.mul_le_mul_right _ hMe)
+
+/-- A length `L M a_n`, `n ≤ k`, is less than a fifth of the torus, if `L M ≤ L^e` and
+`10 L^e < L^{m_𝕋}`. -/
+theorem Scales.five_mul_lt_size (S : Scales) {e M n : ℕ} (hMe : S.L * M ≤ S.L ^ e)
+    (hmT : 10 * S.L ^ e < S.L ^ S.mT) (hn : n ≤ S.k) : 5 * (S.L * M * S.L ^ n) < S.size := by
+  have h₁ : S.L * M * S.L ^ n ≤ S.L ^ e * S.L ^ S.k :=
+    Nat.mul_le_mul hMe (Nat.pow_le_pow_right S.L_pos hn)
+  have h₂ : 10 * S.L ^ e * S.L ^ S.k < S.L ^ S.mT * S.L ^ S.k :=
+    Nat.mul_lt_mul_of_pos_right hmT (pow_pos S.L_pos _)
+  calc 5 * (S.L * M * S.L ^ n) ≤ 5 * (S.L ^ e * S.L ^ S.k) := Nat.mul_le_mul_left _ h₁
+    _ ≤ 10 * S.L ^ e * S.L ^ S.k := by rw [mul_assoc]; exact Nat.mul_le_mul_right _ (by norm_num)
+    _ < S.L ^ S.mT * S.L ^ S.k := h₂
+    _ ≤ S.size := by rw [Scales.size, pow_add]; exact Nat.le_mul_of_pos_left _ two_pos
+
+/-- **A field is small in a gauge near the site `y`**, at the unit `a_j` of its layer (Supplement,
+`eq:minimiser-near-point`): there are one gauge `v` and one form `A` such that, for every exponent
+`0 < β < 1`, `(v, A)` is a frame of `U` in the unit `a_j` on the sites within `M a_j` of `y`, with
+the constant `t β`. -/
+def HasFrameNear {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    (U : GField G S.size) (M : ℕ) (t : ℝ → ℝ) (y : Site S.size) : Prop :=
+  ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size),
+    ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame S G (D.toDomSeq.sc y) β (t β)
+      (siteBox y (M * S.L ^ D.toDomSeq.sc y)) U.toConfig v A
+
+/-- **A field is small in a gauge near every site**, at the unit of the layer of the site
+(Supplement, the conclusion of `lem:minimiser-near-point`). -/
+def HasFramesNear {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R)
+    (U : GField G S.size) (M : ℕ) (t : ℝ → ℝ) : Prop :=
+  ∀ y, HasFrameNear D U M t y
+
 /-- **A regular configuration near a site** (Supplement, `lem:minimiser-near-point`, for a
-configuration in `𝔘_W(α)`; see the implementation notes).  There are `m₀`, `c > 0` and
-`B(β) ≥ 0`, which depend on `G` and `L` only, with the following property.  Let `D` be a sequence of
-domains with a block size `L^e ≥ L M`, `M ≥ L^{m₀}`, a separation of at least `27` and
-`10 L^e < L^{m_𝕋}`, and `W ⊇ Ω₁` a set of sites.  Then every `U ∈ 𝔘_W(α)` with `M α ≤ c` has, for
-every site `y` of the layer `j` whose neighbourhood of the radius `2 L M a_j` lies in `W`, a gauge
-`v` with `U^v = e^{ia₀A}` on the sites within `M a_j` of `y`, and `(v, A)` is a frame there in the
-unit `a_j`, with the constant `B(β) M α` for every exponent `0 < β < 1`. -/
+configuration in `𝔘_W(α)`; see the implementation notes).  There are `m₀` and `c > 0`, which depend
+on `G` and `L`, and `B(β) ≥ 0`, which depends on `G`, `L` and `β`, with the following property.  Let
+`D` be a sequence of domains with a block size `L^e ≥ L M`, `M ≥ L^{m₀}`, a separation of at least
+`27` and `10 L^e < L^{m_𝕋}`, and `W ⊇ Ω₁` a set of sites.  Then every `U ∈ 𝔘_W(α)` with `M α ≤ c`
+has a frame near every site `y` whose neighbourhood of the radius `2 L M a_{j-1}` lies in `W`, where
+`j` is the layer of `y` and `a_{j-1}` is `a_0` for `j = 0`, with the constants `B(β) M α`. -/
 theorem exists_boxFrame_near_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c : ℝ) (B : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ B β) ∧
       ∀ {S : Scales}, S.L = L → ∀ {e : ℕ} {he : e ≤ S.mT} {R : ℕ}
@@ -102,10 +158,8 @@ theorem exists_boxFrame_near_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (h
         10 * L ^ e < L ^ S.mT →
       ∀ {W : Finset (Site S.size)}, D.Ω 1 ⊆ W →
       ∀ {α : ℝ}, 0 ≤ α → M * α ≤ c → ∀ {U : SupportField G W}, U ∈ regularFields D W hG α →
-      ∀ (y : Site S.size), siteBox y (2 * (L * M * L ^ D.toDomSeq.sc y)) ⊆ W →
-      ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size),
-        ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame S G (D.toDomSeq.sc y) β (B β * (M * α))
-          (siteBox y (M * L ^ D.toDomSeq.sc y)) (U.extend 1).toConfig v A := by
+      ∀ (y : Site S.size), siteBox y (2 * (L * M * L ^ (D.toDomSeq.sc y - 1))) ⊆ W →
+        HasFrameNear D (U.extend 1) M (fun β ↦ B β * (M * α)) y := by
   obtain ⟨m₀, c, B, B', hc, hB, hB', H⟩ := exists_boxGauge_of_mem_regularFields (G := G) hG hL
   have hLr : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
   have hB₀ : ∀ β, 0 ≤ B' β := fun β ↦ hB.trans (hB' β)
@@ -114,97 +168,59 @@ theorem exists_boxFrame_near_of_mem_regularFields (hG : G.LieInput) {L : ℕ} (h
   intro S hSL e he R D M hM hMe hR hmT W hW α hα hαc U hU y hy
   subst hSL
   have : NeZero R := ⟨by omega⟩
-  set j := D.toDomSeq.sc y with hj
-  have hjk : j ≤ S.k := D.toDomSeq.sc_le y
-  -- the unit `a_n` of the box theorem, with `n = j - 1`, or `n = 0` for `j = 0`
-  set n := j - 1 with hn
-  have hnj : S.L ^ n ≤ S.L ^ j := Nat.pow_le_pow_right S.L_pos (by omega)
-  have hjn : S.L ^ j ≤ S.L * S.L ^ n := by
-    rw [← pow_succ']
-    exact Nat.pow_le_pow_right S.L_pos (by omega)
+  have hΩ := D.siteBox_subset_Ω_sc_pred hMe (by omega) y
+  have hjk : D.toDomSeq.sc y ≤ S.k := D.toDomSeq.sc_le y
+  rw [HasFrameNear]
+  set j := D.toDomSeq.sc y
+  -- the box theorem in the unit `a_{j-1}`, for the cube about `y`
   have hMpos : 0 < M := (pow_pos S.L_pos _).trans_le hM
-  have hLn : 0 < S.L ^ n := pow_pos S.L_pos n
+  have hLn : 0 < S.L ^ (j - 1) := pow_pos S.L_pos _
   set ρ := M * S.L ^ j with hρ
-  have hρn : ρ ≤ S.L * M * S.L ^ n := by
-    rw [hρ, mul_comm S.L M, mul_assoc]
-    exact Nat.mul_le_mul_left _ hjn
-  have h₁ : 1 ≤ S.L * M * S.L ^ n := Nat.mul_pos (Nat.mul_pos S.L_pos hMpos) hLn
-  have h₂ : S.L ^ n ≤ S.L * M * S.L ^ n := Nat.le_mul_of_pos_left _ (Nat.mul_pos S.L_pos hMpos)
-  -- the cube is smaller than the torus
-  have hsize : 5 * (S.L * M * S.L ^ n) < S.size := by
-    have h₃ : S.L * M * S.L ^ n ≤ S.L ^ e * S.L ^ S.k :=
-      Nat.mul_le_mul hMe (Nat.pow_le_pow_right S.L_pos (by omega))
-    have h₄ : 10 * S.L ^ e * S.L ^ S.k < S.L ^ S.mT * S.L ^ S.k :=
-      Nat.mul_lt_mul_of_pos_right hmT (pow_pos S.L_pos _)
-    rw [Scales.size, pow_add]
-    linarith
+  have hρn : ρ ≤ S.L * M * S.L ^ (j - 1) := by
+    rw [hρ, mul_comm S.L M, mul_assoc, ← pow_succ']
+    exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right S.L_pos (by omega))
+  have h₁ : S.L ^ (j - 1) ≤ S.L * M * S.L ^ (j - 1) :=
+    Nat.le_mul_of_pos_left _ (Nat.mul_pos S.L_pos hMpos)
+  have hsize := S.five_mul_lt_size hMe hmT (by omega : j - 1 ≤ S.k)
   have hball : siteBox y ρ = Cubes.box (fun μ ↦ y μ - (ρ : ZMod S.size)) fun _ ↦ 2 * ρ + 1 :=
     siteBox_eq_box y (by omega)
-  have hnbhd : siteNbhd (siteBox y ρ) (S.L * M * S.L ^ n) ⊆
-      siteBox y (2 * (S.L * M * S.L ^ n)) := by
-    intro x hx
-    obtain ⟨z, hz, hxz⟩ := mem_siteNbhd.1 hx
-    have := mem_siteBox.1 hz
-    have := dinf_triangle x z y
-    exact mem_siteBox.2 (by omega)
-  have hΩ : siteBox y (2 * (S.L * M * S.L ^ n)) ⊆ D.Ω n := by
-    have hyj := (mem_sdiff.1 (D.mem_sdiff_sc y)).1
-    rw [← hj] at hyj
-    rcases Nat.eq_zero_or_pos j with h₀ | h₀
-    · rw [hn, h₀, D.Ω_zero]
-      exact subset_univ _
-    · refine D.siteBox_subset_Ω_pred (by rwa [hn, Nat.sub_add_cancel h₀]) (by omega) ?_
-      calc 2 * (S.L * M * S.L ^ n) ≤ R * (S.L ^ e * S.L ^ n) :=
-            Nat.mul_le_mul (by omega) (Nat.mul_le_mul_right _ hMe)
-        _ = _ := (mul_assoc _ _ _).symm
+  have hnbhd : siteNbhd (siteBox y ρ) (S.L * M * S.L ^ (j - 1)) ⊆
+      siteBox y (2 * (S.L * M * S.L ^ (j - 1))) := siteNbhd_siteBox_subset (by omega)
   obtain ⟨v, A, hA⟩ := H rfl D (M := S.L * M) (hM.trans (Nat.le_mul_of_pos_left _ S.L_pos)) hMe hR
-    (n := n) (by omega) (x₀ := fun μ ↦ y μ - (ρ : ZMod S.size)) (q := 2 * ρ + 1) (by omega)
-    (by omega) (by omega) hW
-    (hball ▸ subset_inter ((hnbhd.trans (siteBox_mono y (by gcongr))).trans hy) (hnbhd.trans hΩ)) hα
+    (n := j - 1) (by omega) (x₀ := fun μ ↦ y μ - (ρ : ZMod S.size)) (q := 2 * ρ + 1) (by omega)
+    (by omega) (by omega) hW (hball ▸ subset_inter (hnbhd.trans hy) (hnbhd.trans hΩ)) hα
     (by
       rw [le_div_iff₀ (by linarith)] at hαc
       push_cast
       linarith) hU
   refine ⟨v, A, fun β hβ hβ₁ ↦ ?_⟩
-  have h := hA.isBoxFrame β hβ hβ₁
-  have ht : 0 ≤ B' β * ((S.L * M : ℕ) * α) := mul_nonneg (hB₀ β) (by positivity)
-  have e : 2 * (S.L : ℝ) ^ 3 * (B' β * ((S.L * M : ℕ) * α)) =
-      2 * S.L ^ 3 * (B' β * S.L) * (M * α) := by push_cast; ring
+  have h := (hA.isBoxFrame β hβ hβ₁).of_pred hβ.le hβ₁.le (mul_nonneg (hB₀ β) (by positivity))
   rw [← hball] at h
-  rw [← e]
-  rcases Nat.eq_zero_or_pos j with h₀ | h₀
-  · have hn₀ : n = j := by omega
-    rw [hn₀] at h
-    refine h.mono_const (le_mul_of_one_le_left ht ?_)
-    nlinarith [one_le_pow₀ hLr (n := 3)]
-  · have := h.succ hβ.le hβ₁.le ht
-    rwa [hn, Nat.sub_add_cancel h₀] at this
+  convert h using 1
+  push_cast
+  ring
 
 /-- **The minimisers near a point** (Supplement, `lem:minimiser-near-point`; see the implementation
-notes for the constants).  There are `m₀`, `c > 0` and `B(β) ≥ 0`, which depend on `G` and `L` only,
-such that under (H1) and (H2), with `m₀ ≤ eM₁` for `M₁ = L^{eM₁}` and `R₂M₁B₃ε₁ ≤ c`, a minimal
-configuration `U^A` of run A and a minimal configuration `U^B` of run B have at every site `y` a
-gauge `v` on `Q_y`, the sites within `R₂M₁a_j` of `y`, with `U^v = e^{ia₀A}` and the bounds
-`eq:minimiser-near-point`, where `a_j` is the unit of the layer of `y`, `a₀` is the spacing of the
-finest lattice of the run, and the constant is `B(β) R₂M₁B₃ε₁`. -/
+notes for the constants).  There are `m₀` and `c > 0`, which depend on `G` and `L`, and `B(β) ≥ 0`,
+which depends on `G`, `L` and `β`, such that under (H1) and (H2), with `m₀ ≤ eM₁` for
+`M₁ = L^{eM₁}` and `R₂M₁B₃ε₁ ≤ c`, the minimal configurations `U^A` of run A and `U^B` of run B have
+frames near all sites: at a site `y` a gauge `v` on `Q_y`, the sites within `R₂M₁a_j` of `y`, with
+`U^v = e^{ia₀A}` and the bounds `eq:minimiser-near-point`, where `a_j` is the unit of the layer of
+`y`, `a₀` is the spacing of the finest lattice of the run, and the constant is `B(β) R₂M₁B₃ε₁`. -/
 theorem exists_boxFrame_near_of_isMinimal (hG : G.LieInput) {L : ℕ} (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c : ℝ) (B : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ B β) ∧
       ∀ {r : ℝ} {hr : G.IsLogRadius r} {K : MinimiserConstants G r L}, K.IsMinimalOrbit hr hG →
         m₀ ≤ K.eM₁ →
       ∀ {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e he R} {V : Data G S}
         {ε₁ : ℝ}, K.EqualData hr D V ε₁ → (K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁) ≤ c →
-      (∀ {U : SupportField G univ}, IsMinimal hr D univ hG K.a₀v V U → ∀ y : Site S.size,
-        ∃ (v : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S.size),
-          ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame S G (D.toDomSeq.sc y) β
-            (B β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁)))
-            (siteBox y (K.R₂ * K.M₁ * L ^ D.toDomSeq.sc y)) (U.extend 1).toConfig v A) ∧
+      (∀ {U : SupportField G univ}, IsMinimal hr D univ hG K.a₀v V U →
+        HasFramesNear D (U.extend 1) (K.R₂ * K.M₁)
+          fun β ↦ B β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁))) ∧
       ∀ {S' : Scales} {h : S.IsShift S'} {he' : e ≤ S'.mT} {D' : DomainSeq S' e he' R},
         D.IsShift h D' → ∀ (X : GField G (S'.cellNum 0)) {U : SupportField G univ},
-        IsMinimal hr D' univ hG K.a₀v (V.shift h X) U → ∀ y : Site S'.size,
-        ∃ (v : Site S'.size → (Matrix (Fin N) (Fin N) ℂ)ˣ) (A : Form1 N S'.size),
-          ∀ β : ℝ, 0 < β → β < 1 → IsBoxFrame S' G (D'.toDomSeq.sc y) β
-            (B β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁)))
-            (siteBox y (K.R₂ * K.M₁ * L ^ D'.toDomSeq.sc y)) (U.extend 1).toConfig v A := by
+        IsMinimal hr D' univ hG K.a₀v (V.shift h X) U →
+        HasFramesNear D' (U.extend 1) (K.R₂ * K.M₁)
+          fun β ↦ B β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁)) := by
   obtain ⟨m₀, c, B, hc, hB, H⟩ := exists_boxFrame_near_of_mem_regularFields (G := G) hG hL
   refine ⟨m₀, c, B, hc, hB, ?_⟩
   intro r hr K hK hm S e he R D V ε₁ E hεc

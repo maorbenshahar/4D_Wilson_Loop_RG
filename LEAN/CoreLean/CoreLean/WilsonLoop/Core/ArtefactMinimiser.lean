@@ -416,9 +416,11 @@ theorem exists_artefact_bounds_of_mem_regularFields (hr : G.IsLogRadius r) (hG :
     (subset_univ _) hα hc₁ hX
     ((scaleSite S.L y).cast h.size_eq.symm) (subset_univ _)
   rw [SupportField.extend_restrict_univ, hD.sc_cast_scaleSite] at hA
+  have h3 : 3 * S.L ≤ M * S'.L ^ (D.toDomSeq.sc y + 1) := by
+    rw [h.L_eq, mul_comm 3]
+    exact Nat.mul_le_mul hLM (S.three_le_L.trans (Nat.le_self_pow (Nat.succ_ne_zero _) S.L))
   replace hA (β : ℝ) (hβ : 0 < β) (hβ₁ : β < 1) := (hA β hβ hβ₁).mono (siteBox_mono _
-    (show 3 * S.L ≤ M * S.L ^ (D.toDomSeq.sc y + 1) from (mul_comm _ _).trans_le (Nat.mul_le_mul hLM
-      ((by omega : 3 ≤ S.L).trans (Nat.le_self_pow (Nat.succ_ne_zero _) S.L)))))
+    h3)
   have hplaq := hplaq y
   set a := S.spacing 0
   set s := S.spacing (D.toDomSeq.sc y)

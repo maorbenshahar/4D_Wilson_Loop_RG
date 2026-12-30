@@ -15,7 +15,8 @@ the unit `a_{n+1}`.
 * `CoreLean.WilsonLoop.IsBoxFrame.norm_gradU_le`,
   `CoreLean.WilsonLoop.IsBoxFrame.norm_gradU_sub_le`:
   the bounds of the first differences, the second one for sites at any distance.
-* `CoreLean.WilsonLoop.IsBoxFrame.succ`: a frame in the unit `a_n` is one in the unit `a_{n+1}`.
+* `CoreLean.WilsonLoop.IsBoxFrame.succ`: a frame in the unit `a_n` is one in the unit `a_{n+1}`;
+  `CoreLean.WilsonLoop.IsBoxFrame.of_pred` starts from `a_{j-1}`.
 
 ## References
 
@@ -127,6 +128,16 @@ theorem mono_const {t' : ℝ} (ht : t ≤ t') : IsBoxFrame S G n β t' Λ U v A 
     unitNorm_le := fun x hx ↦ (h.unitNorm_le x hx).trans ht
     gradIncrement_le := fun x z γ hx hz hγ hd ↦ (h.gradIncrement_le x z γ hx hz hγ hd).trans
       (mul_le_mul_of_nonneg_right ht (by positivity)) }
+
+omit h in
+/-- A frame in the unit `a_{j-1}`, or `a_0` for `j = 0`, is one in the unit `a_j`. -/
+theorem of_pred {j : ℕ} (h : IsBoxFrame S G (j - 1) β t Λ U v A) (hβ : 0 ≤ β) (hβ₁ : β ≤ 1)
+    (ht : 0 ≤ t) : IsBoxFrame S G j β (2 * S.L ^ 3 * t) Λ U v A := by
+  cases j with
+  | zero =>
+    have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.L_pos
+    exact h.mono_const (le_mul_of_one_le_left ht (by nlinarith [one_le_pow₀ hL (n := 3)]))
+  | succ j => exact h.succ hβ hβ₁ ht
 
 end IsBoxFrame
 
