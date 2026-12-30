@@ -215,8 +215,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @IsArcFamily.card_groupPlace.{0, 0}
   have _ := @IsArcFamily.groupArcLength_le.{0, 0}
   have _ := @IsArcFamily.groupTensor_eq_localisationGroupTensor.{0, 0}
+  -- Take a smaller field radius for the closed field ball needed in the size estimate.
+  have _ := @LocalisationField.isTensorRadius_of_lt.{0}
   have _ := @IsArcFamily.norm_groupTensor_le.{0, 0}
   have _ := @IsArcFamily.norm_groupTensor_parity.{0, 0, 0}
+  -- On the support of the marks the component discs have the radii of eq:member-radius.
+  have _ := @mem_tensorDisc_iff.{0}
   have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
