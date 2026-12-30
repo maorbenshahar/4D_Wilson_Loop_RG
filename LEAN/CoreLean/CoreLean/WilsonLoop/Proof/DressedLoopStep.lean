@@ -134,8 +134,8 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
    groups with the same insertions, flat values, coefficients `b_W` and sizes `S_W`
    (`InductiveStepData.hasEnsembleFlatRegularParts_oldForm`), and the conclusion asks the same of
    the new form at the step `n + 1`, the witness being a new form of the same step at a flat term
-   (`InductiveStepData.IsFlatOf`): the new form at the flat child of the old witness, by the steps
-   2–7 on that term;
+   (`InductiveStepData.withNewIndex`, which exists by `InductiveStepData.exists_noLargeFields`):
+   the new form at the flat child of the old witness, by the steps 2–7 on that term;
 9. at an `𝐑`-step the operation (Supplement `S-lem:letter-pieces`, `S-prop:ensemble-operation`,
    `S-lem:marked-seeds`, `S-prop:operation-groups`);
 10. the normalisation: the step factor of 6 is the recovered one
@@ -497,10 +497,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
-  -- Step 8: on a flat term a fully dressed form is its own flat witness; the flat data of the
-  -- step are the data at a new term without large-field regions.
-  have _ := @HasFlatRegularPart.of_noLargeFields.{0}
-  have _ := @ChainRunSetting.InductiveStepData.withNewIndex_isFlatOf_iff
+  -- Step 8: the step has a new term without large-field regions, and on it a new form is its
+  -- own flat witness.
+  have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
+  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
@@ -551,11 +551,8 @@ theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
       { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
         oldForm := F, isEnsembleFullyDressedAt_oldForm := hF,
         hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := p }
-    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_, fun p ↦ ?_⟩
-    · rw [hZ.ensembleStepFactor_succ hκ h]
-      exact (hD p).choose_spec.1
-    · rw [hZ.ensembleStepFactor_succ hκ h]
-      exact (hD p).choose_spec.2.hasFlatRegularPart
+    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_, fun p ↦ ?_⟩ <;> rw [hZ.ensembleStepFactor_succ hκ h]
+    exacts [(hD p).choose_spec.1, (hD p).choose_spec.2.hasFlatRegularPart]
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: for the
 constants `C` of the construction chosen before `γ` (stage 0 of [WL] `app:constants`) and every

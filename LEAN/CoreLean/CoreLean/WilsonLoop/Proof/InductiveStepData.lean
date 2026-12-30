@@ -17,10 +17,10 @@ The setting in which [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_L
 * `ParameterConstants.ChainRunSetting.InductiveStepData`: the data of the inductive step at one
   new term: the setting, the forms of the step `n` in the strong class with flat witnesses of
   their regular groups, and a term of `𝐑 F_{n+1} T ϱ^h_n`.
+* `InductiveStepData.NewForm`: the forms of the dressed loops on the new term.
 * `InductiveStepData.IsNewForm`: a form of the new term in the strong class whose value is the
   carried loop; `InductiveStepData.HasNewFlatRegularPart`: its flat clause.
-* `InductiveStepData.withNewIndex`, `InductiveStepData.IsFlatOf`: the same step at another new
-  term, and at a new term without large-field regions.
+* `InductiveStepData.withNewIndex`: the same step at another new term.
 
 ## Main statements
 
@@ -29,6 +29,10 @@ The setting in which [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_L
 * `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`: the
   normalisation of the step `n + 1` from that of the step `n`, for step factors recovered from the
   run ([WL] `eq:recover-step`).
+* `ParameterConstants.ChainRunSetting.exists_noLargeFields_density`: the run has a term without
+  large-field regions at every order at which it has a term (the order `n + 1` is `sorry`).
+* `InductiveStepData.HasNewFlatRegularPart.of_noLargeFields`: on a flat new term a new form is its
+  own flat witness.
 
 ## References
 
@@ -157,6 +161,34 @@ namespace ParameterConstants.ChainRunSetting
 variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
 
+/-! ### The term without large-field regions -/
+
+omit [NeZero L] in
+/-- **The run has a term without large-field regions at the order `n + 1` if it has a term
+there** ([WL] `sec:reference-gas`, `prop:interior-groups`: the term `ℓ₀` of the step; `sorry`).
+The plan: a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` comes from a term of `ϱ^h_n`, so that the step
+data exist and, by induction (`exists_noLargeFields_density`), `ϱ^h_n` has a term without
+large-field regions; of the new terms of its step exactly one has `Λ_{n+1} = 𝕋`
+(`CoreTerm.existsUnique_stepTermIndex_newΛ_eq_univ`, Core `def:step-regions`(vi)); the operation
+drops no term of the run (`TubeSetting.hasROperationData_historyDensity`) and leaves a term without
+components as it is, so that this term is a term of `ϱ^h_{n+1}` without large-field regions. -/
+theorem exists_noLargeFields_density_succ (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ)
+    (h : n + 1 ≤ Z.k) (i : (Z.density (n + 1) h).Index) :
+    ∃ i₀, ((Z.density (n + 1) h).term i₀).label.NoLargeFields := by
+  sorry
+
+omit [NeZero L] in
+/-- **The run has a term without large-field regions at every order at which it has a term**
+([WL] `sec:reference-gas`: the term `ℓ₀`): at the order `0` every term is without large-field
+regions (`Label.Z_zero`), and at the order `n + 1` this is
+`exists_noLargeFields_density_succ`. -/
+theorem exists_noLargeFields_density (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ)
+    (hn : n ≤ Z.k) (i : (Z.density n hn).Index) :
+    ∃ i₀, ((Z.density n hn).term i₀).label.NoLargeFields :=
+  match n with
+  | 0 => ⟨i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _)⟩
+  | n + 1 => Z.exists_noLargeFields_density_succ n hn i
+
 /-- **The data of the inductive step at one new term** ([WL] `thm:inductive-step`,
 `sec:inductive-class`): for the chain run `Z`, the bound `Λ_*` of the chord–arc constants, the
 bound `γ_♯`, the constants `c` of the class, the level `q`, the ensemble `𝒞` on `𝕋_q` and a step
@@ -204,18 +236,26 @@ variable {Z : PC.ChainRunSetting G P eMc O Hc} {Λstar : ℝ} {γs : StoppingCou
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
   (D : Z.InductiveStepData Λstar γs c q E n h)
 
+include D in
+/-- The level `q` of the loops is a level of the torus of the run. -/
+theorem isLevel : Z.setting.IsLevel q :=
+  D.isInductiveStepSetting.isLevel
+
 /-- **The new term**, the term `newIndex` of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`. -/
 abbrev newTerm : CoreTerm Z.setting.cubeSystem G (n + 1) :=
   (Z.setting.historyDensity (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
     (n + 1) h).term D.newIndex
 
+/-- The forms of the dressed loops of the ensemble on the new term. -/
+abbrev NewForm : Type _ :=
+  FullDressedLoopForm D.newTerm (Z.setting.loopPath D.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim)
+
 /-- **The loop carried to the new term** ([WL] `eq:carried-step`): the factor which the step and
 the operation of the step `n + 1` carry from the loop of the step `n` (`carriedLoop_succ`). -/
 abbrev newLoop : D.newTerm.Field → ℂ :=
   Z.setting.carriedLoop (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
-    (Z.setting.ensembleObservable D.isInductiveStepSetting.isLevel.le E)
-    (Z.setting.measurable_ensembleObservable D.isInductiveStepSetting.isLevel.le E) (n + 1) h
-    D.newIndex
+    (Z.setting.ensembleObservable D.isLevel.le E)
+    (Z.setting.measurable_ensembleObservable D.isLevel.le E) (n + 1) h D.newIndex
 
 /-- **The normalisation of the new term**, `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`: that of the
 construction at the step `n` times the step factors recovered from the words of the run
@@ -226,27 +266,20 @@ abbrev newNormalisation : ℂ :=
     (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod
 
 /-- **A form of the new term in the strong class** ([WL] `thm:inductive-step`, the conclusion at
-one new term): `F` is fully dressed (`FullDressedLoopForm.IsFullyDressed`) with the bounds of the
-run at every step, the spacing of the current and the Lie input, and its value with the
-normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` (`newNormalisation`) is the loop carried to the new
-term at every field of the support. -/
-def IsNewForm (F : FullDressedLoopForm D.newTerm
-    (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim)) :
-    Prop :=
-  F.IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants
-      (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
-      D.lieInput ∧
-    ∀ y, D.newTerm.integrand y ≠ 0 → D.newLoop y =
-      F.value (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
-        D.lieInput D.newNormalisation y
+one new term): `F` is fully dressed with the bounds of the run at every step, the spacing of the
+current and the Lie input, and its value with the normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`
+(`newNormalisation`) is the loop carried to the new term at every field of the support
+(`FullDressedLoopForm.IsFullyDressedFormOf`). -/
+def IsNewForm (F : D.NewForm) : Prop :=
+  F.IsFullyDressedFormOf (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants
+    (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
+    D.newNormalisation D.newLoop
 
 /-- **A new form carries a fully dressed loop**: the loop carried to the new term is a dressed loop
 of the step `n + 1` in the strong class. -/
-theorem IsNewForm.isFullyDressedLoop {F : FullDressedLoopForm D.newTerm
-    (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim)}
-    (hF : D.IsNewForm F) :
+theorem IsNewForm.isFullyDressedLoop {F : D.NewForm} (hF : D.IsNewForm F) :
     IsFullyDressedLoop D.newTerm (fun c ↦ E.loops[c].2.toUnitaryRep)
-      (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) c.toDressedLoopConstants
+      (Z.setting.loopPath D.isLevel.le E) c.toDressedLoopConstants
       (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
       D.newNormalisation D.newLoop :=
   ⟨F, hF⟩
@@ -261,45 +294,40 @@ theorem withNewIndex_newIndex (p : (Z.setting.historyDensity (Z.run.runData ⟨Z
     Z.setting_eq⟩) Z.run.β Z.run.x (n + 1) h).Index) : (D.withNewIndex p).newIndex = p :=
   rfl
 
-/-- **`D₀` is the data of the step of `D` at a flat term** (the data `D.flat` of the plan of the
-inductive step; [WL] `prop:old-regions`(ii), `prop:interior-groups`: the step on the term `ℓ₀`
-without large-field regions): `D₀` is `D` at another new term (`withNewIndex`), and that term has
-no large-field regions.  Several terms of `ϱ^h_{n+1}` may carry the label of `ℓ₀`, so that `D₀`
-is not a function of `D`. -/
-structure IsFlatOf (D₀ D : Z.InductiveStepData Λstar γs c q E n h) : Prop where
-  eq_withNewIndex : D₀ = D.withNewIndex D₀.newIndex
-  noLargeFields : D₀.newTerm.label.NoLargeFields
-
-/-- The data of the step at a new term without large-field regions are flat data of the step. -/
-theorem withNewIndex_isFlatOf_iff (p : (Z.setting.historyDensity (Z.run.runData ⟨Z.setting,
-    Z.setting_eq⟩) Z.run.β Z.run.x (n + 1) h).Index) :
-    (D.withNewIndex p).IsFlatOf D ↔ (D.withNewIndex p).newTerm.label.NoLargeFields :=
-  ⟨IsFlatOf.noLargeFields, fun hp ↦ ⟨rfl, hp⟩⟩
+/-- **A flat new term** (the step on the term `ℓ₀` without large-field regions, [WL]
+`prop:interior-groups`): the step has a new term without large-field regions
+(`ChainRunSetting.exists_noLargeFields_density`). -/
+theorem exists_noLargeFields :
+    ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields :=
+  Z.exists_noLargeFields_density (n + 1) h D.newIndex
 
 /-- **The flat clause at the new term** ([WL] `prop:old-regions`(ii) at the step `n + 1`): the
 regular groups of the form `F` of the new term are regular groups, with the same data
-(`FullDressedLoopForm.RegularPartIn`), of a new form (`IsNewForm`) of the same step at a flat term
-(`IsFlatOf`). -/
-def HasNewFlatRegularPart (F : FullDressedLoopForm D.newTerm
-    (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim)) :
-    Prop :=
-  ∃ p, (D.withNewIndex p).IsFlatOf D ∧
+(`FullDressedLoopForm.RegularPartIn`), of a new form (`IsNewForm`) of the same step at a new term
+`p` without large-field regions (`withNewIndex`; the data `D.flat` of the plan of the inductive
+step).  Several terms of `ϱ^h_{n+1}` may carry the label of `ℓ₀`, so that the flat term is not a
+function of `D`. -/
+def HasNewFlatRegularPart (F : D.NewForm) : Prop :=
+  ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
     ∃ F₀, (D.withNewIndex p).IsNewForm F₀ ∧ F.RegularPartIn F₀
+
+/-- **On a flat new term a new form is its own flat witness**. -/
+theorem HasNewFlatRegularPart.of_noLargeFields {F : D.NewForm}
+    (hp : D.newTerm.label.NoLargeFields) (hF : D.IsNewForm F) : D.HasNewFlatRegularPart F :=
+  ⟨D.newIndex, hp, F, hF, .refl F⟩
 
 /-- **The flat clause at the new term is that of the run at the step `n + 1`**
 (`TubeSetting.HasFlatRegularPart`), with the normalisation of the new term. -/
-theorem HasNewFlatRegularPart.hasFlatRegularPart {F : FullDressedLoopForm D.newTerm
-    (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim)}
-    (hF : D.HasNewFlatRegularPart F) :
+theorem HasNewFlatRegularPart.hasFlatRegularPart {F : D.NewForm} (hF : D.HasNewFlatRegularPart F) :
     Z.setting.HasFlatRegularPart (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
-      (Z.setting.ensembleObservable D.isInductiveStepSetting.isLevel.le E)
-      (Z.setting.measurable_ensembleObservable D.isInductiveStepSetting.isLevel.le E)
-      (fun c ↦ E.loops[c].2.toUnitaryRep)
-      (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E) c.toDressedLoopConstants
-      (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
-      D.lieInput D.newNormalisation (n + 1) h D.newIndex F :=
+      (Z.setting.ensembleObservable D.isLevel.le E)
+      (Z.setting.measurable_ensembleObservable D.isLevel.le E)
+      (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.loopPath D.isLevel.le E)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
+      (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput D.newNormalisation (n + 1) h
+      D.newIndex F :=
   let ⟨p, hp, F₀, hF₀, hreg⟩ := hF
-  ⟨p, F₀, hp.noLargeFields, hF₀.1, hF₀.2, hreg⟩
+  ⟨p, F₀, hp, hF₀, hreg⟩
 
 end InductiveStepData
 

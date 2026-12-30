@@ -30,6 +30,8 @@ to the class of [WL] and its base case.
 * `FullDressedLoopForm.madeWeight`: `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, the weight of a group in the
   production clauses of the step at which it was made.
 * `FullDressedLoopForm.IsFullyDressed`: the strong class.
+* `FullDressedLoopForm.IsFullyDressedFormOf`: a form in the strong class whose value is a given
+  function on the support.
 * `FullDressedLoopForm.RegularPartIn`: the regular groups of a form are regular groups of another
   form, with the same data ([WL] `prop:old-regions`(ii)).
 * `CoreLean.WilsonLoop.IsFullyDressedLoop`: a function of the fields of the term which is the
@@ -310,35 +312,44 @@ theorem isFullyDressed_leading (hb : (bs k).Nonneg)
     simp [DressedLoopForm.leading, DressedLoopForm.IsWrappingSpecies]
   insertion_trivial _ _ := rfl
 
+/-! ### Fully dressed forms of a function -/
+
+variable (π c bs a hG) in
+/-- **A fully dressed form of `W`** ([WL] `def:dressed-loop`, in the strong class): `F` is in the
+strong class (`IsFullyDressed`) and its value with the normalisation `κ₀` is `W` at every field of
+the support. -/
+structure IsFullyDressedFormOf (κ₀ : ℂ) (W : t.Field → ℂ) : Prop where
+  /-- The form is in the strong class. -/
+  isFullyDressed : F.IsFullyDressed π c bs a hG
+  /-- The value of the form is `W` on the support. -/
+  value_eq : ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
+
 /-! ### The regular groups of a term among the groups of another -/
 
 /-- **The regular groups of `F` are regular groups of `F₀`, with the same data** ([WL]
 `prop:old-regions`(ii): "the regular groups of the term at the step `k + 1` are among the groups
 of `ℓ₀` with the same insertions, and they satisfy … with the constants of `ℓ₀`"), for forms on
-two terms of the same order: every group of `F` which is not attached (`DressedLoopForm.attached`)
-is a group of `F₀` which is not attached there, with the same insertion (the same function of the
-pair on its dependence set and of the outer variables), the same flat value `c_W`, the same
-coefficient `b_W` of `eq:per-insertion` and the same size `S_W` at its production.  The domain,
-the intervals, the size and the extent are those of the group itself (`TermGroup`). -/
+two terms of the same order: every regular group of `F` (`DressedLoopForm.regularGroups`, the
+groups which are not attached) is a regular group of `F₀`, with the same insertion (the same
+function of the pair on its dependence set and of the outer variables), the same flat value `c_W`,
+the same coefficient `b_W` of `eq:per-insertion` and the same size `S_W` at its production.  The
+domain, the intervals, the size and the extent are those of the group itself (`TermGroup`). -/
 structure RegularPartIn {t₀ : CoreTerm C G k} (F₀ : FullDressedLoopForm t₀ γ (d := d)) :
     Prop where
-  mem_groups : ∀ W ∈ F.groups, W ∉ F.attached → W ∈ F₀.groups
-  notMem_attached : ∀ W ∈ F.groups, W ∉ F.attached → W ∉ F₀.attached
-  insertion_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.insertion W = F₀.insertion W
-  subtracted_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.subtracted W = F₀.subtracted W
-  perInsertionCoeff_eq :
-    ∀ W ∈ F.groups, W ∉ F.attached → F.perInsertionCoeff W = F₀.perInsertionCoeff W
-  madeSize_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.madeSize W = F₀.madeSize W
+  regularGroups_subset : F.regularGroups ⊆ F₀.regularGroups
+  insertion_eq : ∀ W ∈ F.regularGroups, F.insertion W = F₀.insertion W
+  subtracted_eq : ∀ W ∈ F.regularGroups, F.subtracted W = F₀.subtracted W
+  perInsertionCoeff_eq : ∀ W ∈ F.regularGroups, F.perInsertionCoeff W = F₀.perInsertionCoeff W
+  madeSize_eq : ∀ W ∈ F.regularGroups, F.madeSize W = F₀.madeSize W
 
 omit [Fintype κ] in
 /-- The regular groups of a form are among its own groups. -/
 theorem RegularPartIn.refl : F.RegularPartIn F where
-  mem_groups _ h _ := h
-  notMem_attached _ _ h := h
-  insertion_eq _ _ _ := rfl
-  subtracted_eq _ _ _ := rfl
-  perInsertionCoeff_eq _ _ _ := rfl
-  madeSize_eq _ _ _ := rfl
+  regularGroups_subset := subset_rfl
+  insertion_eq _ _ := rfl
+  subtracted_eq _ _ := rfl
+  perInsertionCoeff_eq _ _ := rfl
+  madeSize_eq _ _ := rfl
 
 end FullDressedLoopForm
 
@@ -349,11 +360,10 @@ variable [Fintype κ] (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBou
 
 /-- **A dressed loop of the step `k` in the strong class** on the term `t`: a function of the
 fields of the term which, at every field of the support, is the value `eq:dressed-loop` of a form
-with the data of the earlier steps in the strong class (`FullDressedLoopForm.IsFullyDressed`, for
-the bounds `bs j` of the steps `j ≤ k`). -/
+with the data of the earlier steps in the strong class (`FullDressedLoopForm.IsFullyDressedFormOf`,
+for the bounds `bs j` of the steps `j ≤ k`). -/
 def IsFullyDressedLoop (W : t.Field → ℂ) : Prop :=
-  ∃ F : FullDressedLoopForm t γ (d := d), F.IsFullyDressed π c bs a hG ∧
-    ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
+  ∃ F : FullDressedLoopForm t γ (d := d), F.IsFullyDressedFormOf π c bs a hG κ₀ W
 
 variable {t π γ c bs a hG κ₀} in
 /-- **A dressed loop in the strong class is a dressed loop** ([WL] `def:dressed-loop`, with the
@@ -361,7 +371,7 @@ bounds of the step `k`). -/
 theorem IsFullyDressedLoop.isDressedLoop {W : t.Field → ℂ}
     (h : IsFullyDressedLoop t π γ c bs a hG κ₀ W) :
     IsDressedLoop t π γ c (bs k) a hG κ₀ W :=
-  let ⟨F, hF, hW⟩ := h
-  ⟨F.toDressedLoopForm, hF.isDressed, hW⟩
+  let ⟨F, hF⟩ := h
+  ⟨F.toDressedLoopForm, hF.isFullyDressed.isDressed, hF.value_eq⟩
 
 end CoreLean.WilsonLoop

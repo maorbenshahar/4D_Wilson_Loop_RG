@@ -141,10 +141,9 @@ variable {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : 
 omit [Fintype κ] in
 variable (F a hG) in
 /-- **The weights of the regular groups** `e^{θ(W)} ‖Y_W‖` at the field `x`, on the groups of the
-term which are not attached, and `0` off them. -/
+term which are not attached (`regularGroups`), and `0` off them. -/
 def regularWeight (x : t.Field) (W : TermGroup C γ t.label.ord_le) : ℝ :=
-  {W | W ∈ F.groups ∧ W ∉ F.attached}.indicator
-    (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W
+  F.regularGroups.indicator (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖) W
 
 omit [Fintype κ] in
 theorem regularWeight_nonneg (x : t.Field) (W : TermGroup C γ t.label.ord_le) :
@@ -157,7 +156,7 @@ theorem regularWeight_of_attached_eq_empty (h : F.attached = ∅) (x : t.Field) 
     F.regularWeight a hG x =
       F.groups.indicator fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG x W‖ := by
   ext W
-  simp [regularWeight, h]
+  simp [regularWeight, regularGroups, h]
 
 namespace IsDressed
 
@@ -197,7 +196,7 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.IsDressed π c
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W := by
   have h₂ := (h.summable_and_tsum_cross_le hy).1
   have := summable_and_tsum_indicator_le_sum_indicator (s := (univ : Finset Bool))
-    (A := {W | W ∈ F.groups ∧ W ∉ F.attached})
+    (A := F.regularGroups)
     (f := fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖)
     (u := fun i ↦ bif i then {W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}
       else {W | F.IsCrossSpecies W})

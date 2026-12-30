@@ -79,15 +79,13 @@ variable (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x
 
 /-- **The forms of the terms of `ϱ^h_n` are fully dressed loops of the carried loop** (the
 induction statement of [WL] `cor:dressed-every-step`, in the strong class): every form is in the
-strong class (`FullDressedLoopForm.IsFullyDressed`, for the constants `c`, the bounds `bs j` of the
-steps `j ≤ n` and the spacing `a` of the current), and its value with the normalisation `κ₀` is the
-loop carried to the term (`carriedLoop`) at every field of the support. -/
+strong class and its value with the normalisation `κ₀` is the loop carried to the term
+(`carriedLoop`) at every field of the support (`FullDressedLoopForm.IsFullyDressedFormOf`, for the
+constants `c`, the bounds `bs j` of the steps `j ≤ n` and the spacing `a` of the current). -/
 def IsFullyDressedAt {Λ : ℝ} (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
     (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ) (hn : n ≤ S.k)
     (F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)) : Prop :=
-  ∀ i, (F i).IsFullyDressed π c bs a hG ∧
-    ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
-      S.carriedLoop 𝔇 β x W hW n hn i y = (F i).value π a hG κ₀ y
+  ∀ i, (F i).IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)
 
 variable {S 𝔇 β x W hW π γ} {Λ : ℝ} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ}
@@ -145,9 +143,7 @@ def HasFlatRegularPart (n : ℕ) (hn : n ≤ S.k) (i : (S.historyDensity 𝔇 β
   ∃ (i₀ : (S.historyDensity 𝔇 β x n hn).Index)
     (F₀ : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i₀) γ (d := d)),
     ((S.historyDensity 𝔇 β x n hn).term i₀).label.NoLargeFields ∧
-      F₀.IsFullyDressed π c bs a hG ∧
-      (∀ y, ((S.historyDensity 𝔇 β x n hn).term i₀).integrand y ≠ 0 →
-        S.carriedLoop 𝔇 β x W hW n hn i₀ y = F₀.value π a hG κ₀ y) ∧
+      F₀.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i₀) ∧
       F.RegularPartIn F₀
 
 /-- **On a term without large-field regions a fully dressed form is its own flat witness**
@@ -156,11 +152,9 @@ theorem HasFlatRegularPart.of_noLargeFields {n : ℕ} {hn : n ≤ S.k}
     {i : (S.historyDensity 𝔇 β x n hn).Index}
     {F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)}
     (hi : ((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields)
-    (hF : F.IsFullyDressed π c bs a hG)
-    (hv : ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
-      S.carriedLoop 𝔇 β x W hW n hn i y = F.value π a hG κ₀ y) :
+    (hF : F.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)) :
     S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG κ₀ n hn i F :=
-  ⟨i, F, hi, hF, hv, .refl F⟩
+  ⟨i, F, hi, hF, .refl F⟩
 
 variable (c a hG) in
 /-- **The base of the flat clause** ([WL] `prop:old-regions`(ii) at the step `0`): every term of
@@ -170,8 +164,8 @@ theorem hasFlatRegularPart_leading
     (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) (hb : (bs 0).Nonneg)
     (h : 0 ≤ S.k) (i : (S.historyDensity 𝔇 β x 0 h).Index) :
     S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG 1 0 h i (.leading _ γ) :=
-  have hl := isFullyDressedAt_leading c a hG hWγ hb h i
-  .of_noLargeFields (Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _)) hl.1 hl.2
+  .of_noLargeFields (Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _))
+    (isFullyDressedAt_leading c a hG hWγ hb h i)
 
 variable (S 𝔇 β x hW) in
 /-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the

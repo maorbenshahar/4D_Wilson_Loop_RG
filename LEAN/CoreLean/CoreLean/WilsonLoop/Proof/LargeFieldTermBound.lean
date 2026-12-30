@@ -99,7 +99,7 @@ theorem norm_familyTerm_le_mul_attachedFamilyWeight
     congr 1
     · refine prod_congr rfl fun W hW ↦ (Set.indicator_of_mem (h.1 (mem_filter.1 hW).1) _).trans ?_
       rw [regularWeight, Set.indicator_of_mem
-        (show W ∈ {W | W ∈ F.groups ∧ W ∉ F.attached} from
+        (show W ∈ F.regularGroups from
           ⟨h.1 (mem_filter.1 hW).1, (mem_filter.1 hW).2⟩)]
     · rw [attachedFamilyWeight, Set.indicator_of_mem
         (show 𝔅.filter (· ∈ F.attached) ∈
