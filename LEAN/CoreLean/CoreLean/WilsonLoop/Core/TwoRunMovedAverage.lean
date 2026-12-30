@@ -2,36 +2,58 @@ module
 
 public import CoreLean.RelAvgLie
 public import CoreLean.RelativeAverageKernelsUniform
+public import CoreLean.RemainderAnalytic
 public import CoreLean.RetainedAdmissibleReal
 public import CoreLean.WilsonLoop.Core.AverageOrderMoved
 public import CoreLean.WilsonLoop.Core.BlockBoxes
-public import CoreLean.WilsonLoop.Core.SequenceSecondOrder
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Differentiable
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Equiv
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
 
 /-!
 # One moved average and the shift of the constraint
 
-Supplement `lem:moved-average`, `eq:moved-average-field`, in the torus setting of
-`def:two-run-step`. Run B starts one step below run A. We read the common lattice at order
-`j + 1` of B as the lattice at order `j` of A by `nn_succ_succ`.
+Run B starts one step below run A. The first average of run B determines the initial
+field of run A and the correction to its constraint.
 
-* `firstMovedField` and `firstRemainder` are the dimensionful fields `Y` and `r₁`.
-* `Bseq_succ_firstAverage` shifts the dimensionless recursion (Core
-  `def:relative-average-order`). Dividing by the common spacing gives the identities for
-  the constraint and its remainder (Core `def:constraint-field`).
-* `levelC2_succ_firstAverage` gives the bilinear second-order identity. Only here do the
-  algebraic identities need analyticity at zero.
-* `exists_movedAverageAt` supplies a common radius for the moved configuration, reality
-  and the first two estimates, uniform in the direction and independent of the torus.
+## Main definitions
+
+* `firstMovedField`, `firstRemainder` and `firstC2` are the dimensionful field `Y`, its
+  remainder `r₁` and the polarised quadratic part `r₁⁽²⁾`.
+* `levelRelativeAverage`, `levelRemainder` and `levelC2` are the corresponding quantities
+  on the full lattice at any order.
+* `movedAverageRadius` is the common threshold for plaquettes and the dimensionless
+  field. `ZeroBackgroundAt` collects the local conclusions of Core at this threshold.
+
+## Main statements
+
+* `Bseq_succ_firstAverage` shifts the dimensionless recursion. Dividing by the shared
+  spacing gives `levelRelativeAverage_succ_firstAverage` and `levelRemainder_succ_firstAverage`.
+* `levelC2_succ_firstAverage` gives the bilinear second-order identity.
+* `exists_movedAverageAt_of_le` gives the moved configuration, reality and the first two
+  estimates at every radius below the common threshold, uniformly in direction and torus.
+
+## Implementation notes
+
+The identification `nn_succ_succ` transports order `j + 1` of B to order `j` of A,
+including order zero. The shift is algebraic. We impose analyticity only for taking
+second derivatives. The comparison of `c_cube` with `movedAverageRadius` is left to
+the application to `lem:two-run-linearising`.
+
+## References
+
+* Supplement `def:two-run-step`, `lem:moved-average`(i), (ii) and the first two estimates
+  of (iii), `eq:moved-average-field`.
+* Core `def:relative-average`, `prop:relative-average`, `def:relative-average-order`,
+  `def:constraint-field`.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Filter
-open scoped Topology Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean
 
@@ -40,6 +62,20 @@ open MultiscaleAverages RelativeAverage RemainderLink PairConcrete
 variable {N h m k : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+namespace RemainderLink
+
+/-- The single step of Core `def:relative-average-order` at a coarse bond. -/
+@[simp] theorem Phi_apply {j : ℕ} (V : Config N (nn h m k j)) (B : Form1 N (nn h m k j))
+    (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Phi h m k j V B μ y = relLog V B (up h m k j y) μ h := rfl
+
+/-- The one-step relative average of Core `def:relative-average-order` vanishes at zero. -/
+@[simp] theorem Phi_zero {j : ℕ} (V : Config N (nn h m k j)) : Phi h m k j V 0 = 0 := by
+  funext μ y
+  simp only [Phi_apply, relLog_zero, Pi.zero_apply]
+
+end RemainderLink
 
 namespace MultiscaleAverages
 
@@ -59,7 +95,7 @@ theorem firstMovedField_apply (μ : Fin 4) (y : Site (nn h m (k + 1) 1)) :
     firstMovedField U a X μ (y.cast (nn_succ_succ h m k 0)) =
       (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹ • relLog U (a • X) (up h m (k + 1) 0 y) μ h := by
   rw [firstMovedField, Pi.smul_apply, Pi.smul_apply, Form1.castₗ_apply,
-    Form1.cast_apply_cast, Phi]
+    Form1.cast_apply_cast, Phi_apply]
 
 theorem firstRemainder_apply (μ : Fin 4) (y : Site (nn h m (k + 1) 1)) :
     firstRemainder U a X μ (y.cast (nn_succ_succ h m k 0)) =
@@ -67,10 +103,7 @@ theorem firstRemainder_apply (μ : Fin 4) (y : Site (nn h m (k + 1) 1)) :
   rw [firstRemainder, Pi.smul_apply, Pi.smul_apply, Form1.castₗ_apply, Form1.cast_apply_cast]
 
 @[simp] theorem firstMovedField_zero : firstMovedField U a 0 = 0 := by
-  funext μ y
-  rw [firstMovedField, Pi.smul_apply, Pi.smul_apply, Form1.castₗ_apply, Form1.cast_apply_eq,
-    smul_zero, Phi, relLog_zero, smul_zero]
-  rfl
+  simp only [firstMovedField, smul_zero, Phi_zero, map_zero]
 
 @[simp] theorem firstRemainder_zero : firstRemainder U a 0 = 0 := by
   funext μ y
@@ -100,25 +133,61 @@ theorem firstMovedField_eq (ha : a ≠ 0) :
     ← map_smul, ← map_add]
   congr 1
   funext μ y
-  rw [Phi, linear_part, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, Qstep_apply,
+  rw [Phi_apply, linear_part, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, Qstep_apply,
     map_smul, smul_smul]
+
+/-- Supplement `eq:moved-average-field`, solved for the remainder as a function of the field. -/
+theorem firstRemainder_eq_sub (ha : a ≠ 0) :
+    firstRemainder U a = fun W ↦ firstMovedField U a W - firstQ U W := by
+  funext W
+  rw [firstMovedField_eq U a W ha, add_sub_cancel_left]
+
+/-- The polarised quadratic part `r₁⁽²⁾` of the first remainder in Supplement
+`lem:moved-average`(ii), with the same half-Hessian convention as Core `def:constraint-field`. -/
+def firstC2 (Z : Form1 N (nn h m (k + 1) 0)) : Form1 N (nn h m k 0) :=
+  (2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ (firstRemainder U a)) 0 X Z
+
+theorem firstC2_apply (Z : Form1 N (nn h m (k + 1) 0)) :
+    firstC2 U a X Z = (2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ (firstRemainder U a)) 0 X Z := rfl
+
+section
+
+variable {a}
+
+/-- The derivative of the first field at zero (Supplement `eq:moved-average-field`). -/
+theorem hasFDerivAt_firstMovedField
+    (ha : a ≠ 0) (hU : DiffLevel U h) :
+    HasFDerivAt (firstMovedField U a) (LinearMap.toContinuousLinearMap (firstQ U)) 0 := by
+  let s : Form1 N (nn h m (k + 1) 0) →L[ℂ] Form1 N (nn h m (k + 1) 0) := a • .id ℂ _
+  let e := (Form1.castₗ (N := N) (nn_succ_succ h m k 0)).toContinuousLinearEquiv
+  have hd := Phi_hasFDerivAt h m (k + 1) 0 hU
+  rw [← map_zero s] at hd
+  refine ((e.hasFDerivAt.comp 0 (hd.comp 0 s.hasFDerivAt)).const_smul
+    (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹).congr_fderiv ?_
+  ext W : 1
+  change (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹ •
+    e (((2 * h + 1 : ℕ) : ℂ) • Qstep h m (k + 1) 0 U (a • W)) = e (Qstep h m (k + 1) 0 U W)
+  rw [map_smul, map_smul, map_smul, smul_smul _ a, inv_smul_smul₀ (mul_ne_zero (Lc_ne h) ha)]
+
+/-- The regularity used when taking second-order parts in Supplement `lem:moved-average`(ii). -/
+theorem analyticAt_firstMovedField
+    (hU : AnLevel U h) (a : ℂ) :
+    AnalyticAt ℂ (firstMovedField U a) 0 := by
+  let s : Form1 N (nn h m (k + 1) 0) →L[ℂ] Form1 N (nn h m (k + 1) 0) := a • .id ℂ _
+  let e := (Form1.castₗ (N := N) (nn_succ_succ h m k 0)).toContinuousLinearEquiv
+  have hΦ := (Phi_analyticAt h m (k + 1) 0 hU).comp_of_eq (s.analyticAt 0) (map_zero s)
+  exact ((e.toContinuousLinearMap.analyticAt _).comp hΦ).const_smul
+    (c := (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹)
+
+end
 
 /-- One logarithmic step commutes with the identification of shared lattices
 (Core `def:relative-average-order`). -/
 theorem castₗ_Phi_succ (j : ℕ) (V : Config N (nn h m (k + 1) (j + 1)))
     (B : Form1 N (nn h m (k + 1) (j + 1))) :
     Form1.castₗ (nn_succ_succ h m k (j + 1)) (Phi h m (k + 1) (j + 1) V B) =
-      Phi h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) B) := by
-  have key : ∀ {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
-      (W : Config N n₀) (A : Form1 N n₀),
-      Form1.cast e₁ (fun μ (y : Site n₁) ↦ relLog W A
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) μ h) =
-      fun μ (y : Site n₁') ↦ relLog (W.cast e₀) (Form1.cast e₀ A)
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) μ h := by
-    intro n₀ n₀' n₁ n₁' _ _ e₀ e₁ W A
-    subst e₀ e₁
-    rfl
-  exact key _ _ V B
+      Phi h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) B) :=
+  cast_coarsen h (fun _ _ W A x μ ↦ relLog W A x μ h) _ _ V B
 
 end MultiscaleAverages
 
@@ -204,31 +273,6 @@ theorem fderiv_levelRemainder_zero (ha : a ≠ 0)
     (((2 * h + 1 : ℕ) : ℂ) ^ j • Q (a • W)) = Q W
   rw [map_smul, smul_smul _ a, inv_smul_smul₀ (mul_ne_zero (pow_ne_zero _ (Lc_ne h)) ha)]
 
-/-- The derivative of the first field at zero (Supplement `eq:moved-average-field`). -/
-theorem _root_.CoreLean.MultiscaleAverages.hasFDerivAt_firstMovedField
-    (ha : a ≠ 0) (hU : DiffLevel U h) :
-    HasFDerivAt (firstMovedField U a) (LinearMap.toContinuousLinearMap (firstQ U)) 0 := by
-  let s : Form1 N (nn h m (k + 1) 0) →L[ℂ] Form1 N (nn h m (k + 1) 0) := a • .id ℂ _
-  let e := (Form1.castₗ (N := N) (nn_succ_succ h m k 0)).toContinuousLinearEquiv
-  have hd := Phi_hasFDerivAt h m (k + 1) 0 hU
-  rw [← map_zero s] at hd
-  refine ((e.hasFDerivAt.comp 0 (hd.comp 0 s.hasFDerivAt)).const_smul
-    (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹).congr_fderiv ?_
-  ext W : 1
-  change (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹ •
-    e (((2 * h + 1 : ℕ) : ℂ) • Qstep h m (k + 1) 0 U (a • W)) = e (Qstep h m (k + 1) 0 U W)
-  rw [map_smul, map_smul, map_smul, smul_smul _ a, inv_smul_smul₀ (mul_ne_zero (Lc_ne h) ha)]
-
-/-- The regularity used when taking second-order parts in Supplement `lem:moved-average`(ii). -/
-theorem _root_.CoreLean.MultiscaleAverages.analyticAt_firstMovedField
-    (hU : AnLevel U h) (a : ℂ) :
-    AnalyticAt ℂ (firstMovedField U a) 0 := by
-  let s : Form1 N (nn h m (k + 1) 0) →L[ℂ] Form1 N (nn h m (k + 1) 0) := a • .id ℂ _
-  let e := (Form1.castₗ (N := N) (nn_succ_succ h m k 0)).toContinuousLinearEquiv
-  have hΦ := (Phi_analyticAt h m (k + 1) 0 hU).comp_of_eq (s.analyticAt 0) (map_zero s)
-  exact ((e.toContinuousLinearMap.analyticAt _).comp hΦ).const_smul
-    (c := (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹)
-
 end Second
 
 /-- The bilinear second-order part of the remainder on a full lattice
@@ -245,9 +289,7 @@ theorem Cseq_eq_levelRemainder (S : SeqDom) (V : Config N (SequenceAverages.N0 S
     (c : LBond S) (A : Form1 N (SequenceAverages.N0 S)) :
     Cseq S inN log V c A = (c.ac : ℂ) •
       levelRemainder inN log V (aC S) c.1.1 A c.1.2.2 (crd S c.1.1 c.1.2.1) := by
-  have hc : (c.ac : ℂ) ≠ 0 := by
-    rw [ac_eq]
-    exact mul_ne_zero (pow_ne_zero _ (Lc_ne _)) (aC_ne S)
+  have hc : (c.ac : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr c.ac_pos.ne'
   rw [Cseq, Lseq_apply, Qseq_apply]
   simp only [levelRemainder, levelRelativeAverage, Pi.sub_apply, Pi.smul_apply, smul_sub,
     ← ac_eq S c, smul_inv_smul₀ hc, remMap]
@@ -262,9 +304,7 @@ theorem C2_eq_levelC2 (S : SeqDom) (V : Config N (SequenceAverages.N0 S))
     (c.ac : ℂ) • (ContinuousLinearMap.proj (R := ℂ) (φ := fun _ ↦ Mat)
       (crd S c.1.1 c.1.2.1)).comp (ContinuousLinearMap.proj (R := ℂ)
         (φ := fun _ : Fin 4 ↦ Site (nn (hS S) S.mT S.k c.1.1) → Mat) c.1.2.2)
-  have hc : (c.ac : ℂ) ≠ 0 := by
-    rw [ac_eq]
-    exact mul_ne_zero (pow_ne_zero _ (Lc_ne _)) (aC_ne S)
+  have hc : (c.ac : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr c.ac_pos.ne'
   have he : Cseq S inN log V c = fun W ↦ e (levelRemainder inN log V (aC S) c.1.1 W) := by
     exact funext (Cseq_eq_levelRemainder inN log S V c)
   have h := analyticAt_levelRemainder (j := c.1.1) (fun i hi ↦ hV i (hi.trans_le c.2.1)) (aC S)
@@ -281,18 +321,14 @@ theorem levelC2_succ_firstAverage (ha : a ≠ 0) (hU : AnLevel U h)
     (Z : Form1 N (nn h m (k + 1) 0)) :
     Form1.castₗ (nn_succ_succ h m k j) (levelC2 inN log U a (j + 1) X Z) =
       levelC2 inN log (firstAverage inN log U) ((2 * h + 1 : ℕ) * a) j (firstQ U X) (firstQ U Z) +
-      Qcomp h m k inN log (firstAverage inN log U) j
-        ((2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ (firstRemainder U a)) 0 X Z) := by
+      Qcomp h m k inN log (firstAverage inN log U) j (firstC2 U a X Z) := by
   let b := ((2 * h + 1 : ℕ) : ℂ) * a
   let R := levelRemainder inN log (firstAverage inN log U) b j
   let Q := LinearMap.toContinuousLinearMap (Qcomp h m k inN log (firstAverage inN log U) j)
   let e := (Form1.castₗ (N := N) (nn_succ_succ h m k j)).toContinuousLinearEquiv
   have hY : ContDiffAt ℂ 2 (firstMovedField U a) 0 := (analyticAt_firstMovedField U hU a).contDiffAt
   have hr : ContDiffAt ℂ 2 (firstRemainder U a) 0 := by
-    have hr' : firstRemainder U a = fun W ↦ firstMovedField U a W - firstQ U W := by
-      funext W
-      rw [firstMovedField_eq U a W ha, add_sub_cancel_left]
-    rw [hr']
+    rw [firstRemainder_eq_sub U a ha]
     exact hY.sub (LinearMap.toContinuousLinearMap (firstQ U)).contDiff.contDiffAt
   have hR : ContDiffAt ℂ 2 R (firstMovedField U a 0) := by
     rw [firstMovedField_zero]
@@ -313,7 +349,7 @@ theorem levelC2_succ_firstAverage (ha : a ≠ 0) (hU : AnLevel U h)
   rw [he, fderiv_fderiv_add (g := fun W ↦ Q (firstRemainder U a W))
     (hR.comp 0 hY) (Q.contDiff.contDiffAt.comp 0 hr),
     add_apply, add_apply, hD, Q.fderiv_fderiv_comp_left_apply hr] at hess
-  rw [levelC2, map_smul, levelC2, map_smul, ← smul_add]
+  rw [levelC2, map_smul, levelC2, firstC2_apply, map_smul, ← smul_add]
   exact congrArg ((2 : ℂ)⁻¹ • ·) hess.symm
 
 end PairConcrete
@@ -337,6 +373,137 @@ theorem hasFDerivAt_firstRemainder_apply (U : Config N (nn h m (k + 1) 0)) (a : 
   exact (hC.hasFDerivAt.comp X ((hasFDerivAt_id X).const_smul a)).const_smul
     (((2 * h + 1 : ℕ) : ℂ) * a)⁻¹
 
+/-! ### The common radius of the relative average -/
+
+/-- Common smallness radius for the plaquette bound and the dimensionless field in
+Supplement `lem:moved-average`. This is the minimum of the radii for Core
+`prop:relative-average` at zero background perturbation and the two site-factor thresholds,
+over all four directions. The consumer `lem:two-run-linearising` must check
+`c_cube ≤ movedAverageRadius G hG h` when using admissibility in `def:two-run-step`(ii).
+The plaquette estimate in (iv) alone gives no such comparison. -/
+def movedAverageRadius [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) : ℝ :=
+  let L : ℝ := (2 * h + 1 : ℕ)
+  let δ := (RetainedGauge.siteFactor_mem_of_real G hG).choose
+  min (relAvg_near_uniform (N := N) h).choose <|
+  min (relative_average_box_uniform (N := N) h).choose <|
+  min (δ / (200 * Real.sqrt N * L ^ 2)) <|
+  min (δ / (48 * Real.pi * L)) <|
+  Finset.univ.inf' Finset.univ_nonempty fun μ ↦
+    min (relative_average_lie G hG h μ).choose <|
+    min (relative_average_lieC G hG h μ).choose
+      (relLog_core_differentiableAt (N := N) h μ).choose
+
+/-- Comparing a proposed radius with all the bounds needed in `lem:moved-average`(i),(iii). -/
+theorem le_movedAverageRadius_iff [NeZero N] {G : GaugeGroup N} {hG : IsClosed G.mats} {c : ℝ} :
+    c ≤ movedAverageRadius G hG h ↔
+      c ≤ (relAvg_near_uniform (N := N) h).choose ∧
+      c ≤ (relative_average_box_uniform (N := N) h).choose ∧
+      c ≤ (RetainedGauge.siteFactor_mem_of_real G hG).choose /
+        (200 * Real.sqrt N * ((2 * h + 1 : ℕ) : ℝ) ^ 2) ∧
+      c ≤ (RetainedGauge.siteFactor_mem_of_real G hG).choose /
+        (48 * Real.pi * (2 * h + 1 : ℕ)) ∧
+      ∀ μ, c ≤ (relative_average_lie G hG h μ).choose ∧
+        c ≤ (relative_average_lieC G hG h μ).choose ∧
+        c ≤ (relLog_core_differentiableAt (N := N) h μ).choose := by
+  simp only [movedAverageRadius, le_min_iff, Finset.le_inf'_iff, Finset.mem_univ,
+    forall_true_left]
+
+/-- The common radius of Supplement `lem:moved-average` is positive independently of the torus. -/
+theorem movedAverageRadius_pos [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) :
+    0 < movedAverageRadius G hG h := by
+  have hN := NeZero.pos N
+  have hδ := (RetainedGauge.siteFactor_mem_of_real G hG).choose_spec.1
+  have hπ := Real.pi_pos
+  refine lt_min (relAvg_near_uniform (N := N) h).choose_spec.1 ?_
+  obtain ⟨_, _, _, _, hc, _⟩ := (relative_average_box_uniform (N := N) h).choose_spec
+  refine lt_min hc (lt_min (by positivity) (lt_min (by positivity) ?_))
+  exact (Finset.lt_inf'_iff _).2 fun μ _ ↦
+    lt_min (relative_average_lie G hG h μ).choose_spec.1
+      (lt_min (relative_average_lieC G hG h μ).choose_spec.1
+        (relLog_core_differentiableAt (N := N) h μ).choose_spec.1)
+
+/-- Core `prop:relative-average` at one bond with `A' = 0`. The analytic conclusions only
+require a gauge field. The Lie algebra and site-factor conclusions use its values in `G`. -/
+structure ZeroBackgroundAt {n : ℕ} [NeZero n] (G : GaugeGroup N) (U : Config N n)
+    (B : Form1 N n) (w : Site n) (μ : Fin 4) (h : ℕ) [DecidablePred (InBoxB w h μ)]
+    (C₂ C₃ : ℝ) : Prop where
+  near : ‖(relAvg U B w μ h : Mat) - 1‖ < 1
+  diff : DifferentiableAt ℂ (fun W ↦ relLog U W w μ h) B
+  norm_le : ‖Crem U B w μ h‖ ≤ C₂ * ‖restrictF B (InBoxB w h μ)‖ ^ 2
+  deriv_le : ∀ Z, ‖fderiv ℂ (fun W ↦ Crem U W w μ h) B Z‖ ≤
+    C₃ * ‖restrictF B (InBoxB w h μ)‖ * ‖restrictF Z (InBoxB w h μ)‖
+  complex : IsGField G U → (∀ ρ z, B ρ z ∈ G.lieC) → relLog U B w μ h ∈ G.lieC
+  real : IsGField G U → (∀ ρ z, B ρ z ∈ G.lie) → relLog U B w μ h ∈ G.lie
+  site : 1 ≤ h → IsGField G U → (∀ ρ z, B ρ z ∈ G.lie) →
+    siteFactor U B w h ∈ G.carrier ∧ siteFactor U B (cPlus w μ h) h ∈ G.carrier
+
+/-- Core `eq:site-factor` at the two endpoints of the bond. Only bonds with both ends
+in the box contribute to the smallness hypothesis. -/
+private theorem siteFactor_mem_ends [NeZero N] {G : GaugeGroup N} (hG : IsClosed G.mats)
+    {n : ℕ} [NeZero n] {U : Config N n} {B : Form1 N n} {w : Site n} {μ : Fin 4}
+    [DecidablePred (InBoxB w h μ)] (hn : 4 * h + 2 ≤ n)
+    (hbox : PlaqBoundHS U (boxR w (loD h) (hiD h μ μ)) (movedAverageRadius G hG h))
+    (hB : ‖restrictF B (InBoxB w h μ)‖ < movedAverageRadius G hG h)
+    (hh : 1 ≤ h) (hU : IsGField G U) (hBr : ∀ ρ z, B ρ z ∈ G.lie) :
+    siteFactor U B w h ∈ G.carrier ∧ siteFactor U B (cPlus w μ h) h ∈ G.carrier := by
+  obtain ⟨-, -, hp, hb, -⟩ := le_movedAverageRadius_iff.mp
+    (le_refl (movedAverageRadius G hG h))
+  have bm (x : Site n) {z : Site n} (hz : z ∈ RegB x h) : AxialReference.Bm x h z := by
+    obtain ⟨v, hv, rfl⟩ := hz
+    exact AxialReference.bm_ofs hn hv
+  have hv (x : Site n) (hx : RegB x h ⊆ boxR w (loD h) (hiD h μ μ))
+      (hi : ∀ z ∈ RegB x h, InBoxB w h μ z) : siteFactor U B x h ∈ G.carrier := by
+    apply (RetainedGauge.siteFactor_mem_of_real G hG).choose_spec.2 U hU B hBr x h hh
+      (hbox.mono hx hp)
+    intro ρ z hz hz'
+    rw [← restrictF_box_apply B (show BoxBond w h μ ρ z from ⟨hi z hz, hi _ hz'⟩)]
+    exact ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)).trans (hB.le.trans hb)
+  exact ⟨hv w (regB_subset_boxR w μ) (fun _ hz ↦ Or.inl (bm w hz)),
+    hv _ (regB_cPlus_subset_boxR w μ) (fun _ hz ↦ Or.inr (bp_of_bm_plus hn (bm _ hz)))⟩
+
+/-- The zero-background kernels of Core `prop:relative-average` on any box. The same
+constants work in every direction and on every torus that holds the box. -/
+theorem exists_zeroBackgroundAt [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) :
+    ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      ∀ {n : ℕ} [NeZero n] (U : Config N n), U.IsGaugeField → 4 * h + 4 ≤ n →
+      ∀ (w : Site n) (μ : Fin 4) [DecidablePred (InBoxB w h μ)],
+        PlaqBoundHS U (boxR w (loD h) (hiD h μ μ)) (movedAverageRadius G hG h) →
+      ∀ B : Form1 N n, ‖restrictF B (InBoxB w h μ)‖ < movedAverageRadius G hG h →
+        ZeroBackgroundAt G U B w μ h C₂ C₃ := by
+  let c := movedAverageRadius G hG h
+  have hc := (movedAverageRadius_pos G hG h).le
+  obtain ⟨hc₁, hc₂, -, -, hμ⟩ := le_movedAverageRadius_iff.mp (le_refl c)
+  obtain ⟨_, _, C₂, C₃, _, -, -, h₂, h₃, bound⟩ :=
+    (relative_average_box_uniform (N := N) h).choose_spec
+  refine ⟨C₂, C₃, h₂, h₃, ?_⟩
+  intro n _ U hU hn w μ _ hbox B hB
+  obtain ⟨hr, hr', hd⟩ := hμ μ
+  have hz : ∀ ρ z, BoxBond w h μ ρ z → ‖(0 : Form1 N n) ρ z‖ ≤ 0 :=
+    fun _ _ _ ↦ norm_zero.le
+  have near := (relAvg_near_uniform (N := N) h).choose_spec.2 μ U hU hn w c 0 hc le_rfl
+    hc₁ (hc.trans hc₁) hbox 0 hz B (hB.trans_le hc₁)
+  have diff := (relLog_core_differentiableAt (N := N) h μ).choose_spec.2 U hU hn w c 0
+    hc le_rfl hd (hc.trans hd) hbox 0 hz B (hB.trans_le hd)
+  have bd := (bound μ U hU hn w c 0 hc le_rfl hc₂ (hc.trans hc₂) hbox 0 hz B).2.2
+    (hB.trans_le hc₂)
+  rw [RelativeAverage.moveC_zero] at near diff bd
+  refine ⟨near, diff, bd.1, bd.2, ?_, ?_, siteFactor_mem_ends hG (by omega) hbox hB⟩
+  · intro hV hC
+    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
+    simpa only [RelativeAverage.moveC_zero] using
+      (relative_average_lieC G hG h μ).choose_spec.2 U hV hn w c 0 hc le_rfl hr' (hc.trans hr')
+        hbox 0 (fun _ _ ↦ 𝔤.zero_mem) hz B hC (hB.trans_le hr')
+  · intro hV hR
+    simpa only [RelativeAverage.moveC_zero] using
+      (relative_average_lie G hG h μ).choose_spec.2 U hV hn w c 0 hc le_rfl hr (hc.trans hr)
+        hbox 0 (fun _ _ ↦ G.zero_mem_lie) hz B hR (hB.trans_le hr)
+
+section
+
+local notation "toRunA" => Site.cast (nn_succ_succ h m k 0)
+local notation "fineSite" => up h m (k + 1) 0
+local notation "canonicalAverage" => firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
+
 open Classical in
 /-- The one-bond conclusions of Supplement `lem:moved-average`(i) and the first two bounds
 of (iii). The background average uses the holomorphic rule of Core `eq:average-of-product`.
@@ -346,28 +513,29 @@ structure MovedAverageAt (G : GaugeGroup N) (U : Config N (nn h m (k + 1) 0))
     (a t : ℝ) (X : Form1 N (nn h m (k + 1) 0)) (μ : Fin 4) (y : Site (nn h m (k + 1) 1))
     (C₂ C₃ : ℝ) : Prop where
   move :
-    firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) (moveC U ((a : ℂ) • X)) μ
-        (y.cast (nn_succ_succ h m k 0)) =
-      siteFactor U ((a : ℂ) • X) (up h m (k + 1) 0 y) h *
+    canonicalAverage (moveC U ((a : ℂ) • X)) μ (toRunA y) =
+      siteFactor U ((a : ℂ) • X) (fineSite y) h *
         expU (Complex.I • ((((2 * h + 1 : ℕ) : ℂ) * a) •
-          firstMovedField U a X μ (y.cast (nn_succ_succ h m k 0)))) *
-        firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U μ (y.cast (nn_succ_succ h m k 0)) *
-        (siteFactor U ((a : ℂ) • X) (cPlus (up h m (k + 1) 0 y) μ h) h)⁻¹
+          firstMovedField U a X μ (toRunA y))) *
+        canonicalAverage U μ (toRunA y) *
+        (siteFactor U ((a : ℂ) • X) (cPlus (fineSite y) μ h) h)⁻¹
   complex : (∀ ν z, X ν z ∈ G.lieC) →
-    firstMovedField U a X μ (y.cast (nn_succ_succ h m k 0)) ∈ G.lieC
+    firstMovedField U a X μ (toRunA y) ∈ G.lieC
   real : (∀ ν z, X ν z ∈ G.lie) →
-    firstMovedField U a X μ (y.cast (nn_succ_succ h m k 0)) ∈ G.lie ∧
-    siteFactor U ((a : ℂ) • X) (up h m (k + 1) 0 y) h ∈ G.carrier ∧
-    siteFactor U ((a : ℂ) • X) (cPlus (up h m (k + 1) 0 y) μ h) h ∈ G.carrier
+    firstMovedField U a X μ (toRunA y) ∈ G.lie ∧
+    siteFactor U ((a : ℂ) • X) (fineSite y) h ∈ G.carrier ∧
+    siteFactor U ((a : ℂ) • X) (cPlus (fineSite y) μ h) h ∈ G.carrier
   norm_le :
-    t * ‖firstRemainder U a X μ (y.cast (nn_succ_succ h m k 0))‖ ≤
+    t * ‖firstRemainder U a X μ (toRunA y)‖ ≤
       C₂ * (((2 * h + 1 : ℕ) : ℝ)⁻¹) ^ 2 * ((2 * h + 1 : ℕ) * a / t) *
-        (t * ‖restrictBoxL (up h m (k + 1) 0 y) h μ X‖) ^ 2
+        (t * ‖restrictBoxL (fineSite y) h μ X‖) ^ 2
   diff : DifferentiableAt ℂ
-    (fun W ↦ firstRemainder U a W μ (y.cast (nn_succ_succ h m k 0))) X
+    (fun W ↦ firstRemainder U a W μ (toRunA y)) X
   deriv_le : ∀ Z,
-    t * ‖fderiv ℂ (fun W ↦ firstRemainder U a W μ (y.cast (nn_succ_succ h m k 0))) X Z‖ ≤
+    t * ‖fderiv ℂ (fun W ↦ firstRemainder U a W μ (toRunA y)) X Z‖ ≤
       C₃ * ((2 * h + 1 : ℕ) * a / t) * (t * ‖X‖) * (t * ‖Z‖)
+
+end
 
 /-- Rescaling the quadratic and derivative estimates in Supplement `lem:moved-average`(iii). -/
 private theorem rescale_firstRemainder {l : ℕ} (hl : 0 < l) {a t C x z : ℝ} (ha : 0 < a)
@@ -378,9 +546,60 @@ private theorem rescale_firstRemainder {l : ℕ} (hl : 0 < l) {a t C x z : ℝ} 
   refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hM (by positivity)) ht.le).trans ?_
   exact le_of_eq (by field_simp)
 
+/-- Supplement `lem:moved-average`(i) and the first two estimates of (iii) for any
+radius at most `movedAverageRadius`. -/
+theorem exists_movedAverageAt_of_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) (hh : 1 ≤ h) {c : ℝ} (hc : c ≤ movedAverageRadius G hG h) :
+    ∃ C₂ C₃ : ℝ, 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+      ∀ {m k : ℕ}, 1 ≤ m + k → ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
+      ∀ (R : Set (Site (nn h m (k + 1) 0))) (ω : ℝ), PlaqBoundHS U R ω → ω ≤ c →
+      ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
+      ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
+        boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
+  classical
+  let L : ℝ := (2 * h + 1 : ℕ)
+  obtain ⟨C₂, C₃, h₂, h₃, kernel⟩ := exists_zeroBackgroundAt G hG h
+  refine ⟨C₂, C₃ * (L⁻¹) ^ 2, h₂, by positivity, ?_⟩
+  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
+  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
+    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
+      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
+  let w := up h m (k + 1) 0 y
+  have H := kernel U hU.gauge hn w μ (hP.mono hy (hω.trans hc)) ((a : ℂ) • X)
+    ((norm_restrictF_le _ _).trans_lt (hX.trans_le hc))
+  have hD := hasFDerivAt_firstRemainder_apply U a X μ y H.diff
+  refine ⟨?_, ?_, ?_, ?_, hD.differentiableAt, ?_⟩
+  · rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM, firstAverage, Config.cast_apply_cast,
+      Mcfg_LogM, firstMovedField_apply,
+      smul_inv_smul₀ (mul_ne_zero (Lc_ne h) (Complex.ofReal_ne_zero.mpr ha.ne'))]
+    exact avgM_moveC _ _ _ _ _ H.near
+  · intro hcomplex
+    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
+    rw [firstMovedField_apply]
+    exact 𝔤.smul_mem _ (H.complex hU fun ρ z ↦ 𝔤.smul_mem (a : ℂ) (hcomplex ρ z))
+  · intro hreal
+    have hBr : ∀ ρ z, ((a : ℂ) • X) ρ z ∈ G.lie := fun ρ z ↦ G.smul_mem_lie (hreal ρ z) a
+    refine ⟨?_, H.site hh hU hBr⟩
+    rw [firstMovedField_apply]
+    simpa only [L, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_natCast] using
+      G.smul_mem_lie (H.real hU hBr) (L * a)⁻¹
+  · rw [firstRemainder_apply, sq (t * _), ← mul_assoc]
+    apply rescale_firstRemainder (by omega) ha ht
+    simpa only [← restrictBoxL_apply, map_smul, norm_smul, Complex.norm_real,
+      Real.norm_of_nonneg ha.le, sq, mul_assoc] using H.norm_le
+  · intro Z
+    rw [hD.fderiv]
+    apply rescale_firstRemainder (l := 2 * h + 1) (by omega) ha ht
+    have hZ := (H.deriv_le ((a : ℂ) • Z)).trans
+      (mul_le_mul (mul_le_mul_of_nonneg_left (norm_restrictF_le _ _) h₃)
+        (norm_restrictF_le _ _) (norm_nonneg _) (by positivity))
+    simp only [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le] at hZ
+    exact hZ
+
 /-- **One moved average**, Supplement `lem:moved-average`(i) and the first two estimates
-of (iii). A common Core `prop:relative-average` radius works at every bond in the region
-`R`. One can take `ω = α(a/t)²` from `def:two-run-step`(iv) within the common radius.
+of (iii). The Core `prop:relative-average` radius `movedAverageRadius G hG h` works at
+every bond in the region `R`. For `ω = α(a/t)²` from `def:two-run-step`(iv), the consumer
+must verify `ω ≤ movedAverageRadius G hG h`.
 Only the plaquettes in the box of the bond are used. The torus condition includes
 `m = 0` when run A has at least one averaging level. -/
 theorem exists_movedAverageAt [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
@@ -391,91 +610,8 @@ theorem exists_movedAverageAt [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mat
       ∀ (a t : ℝ), 0 < a → 0 < t → ∀ X : Form1 N (nn h m (k + 1) 0), ‖(a : ℂ) • X‖ < c →
       ∀ (μ : Fin 4) (y : Site (nn h m (k + 1) 1)),
         boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ μ) ⊆ R → MovedAverageAt G U a t X μ y C₂ C₃ := by
-  classical
-  obtain ⟨c₁, hc₁, near⟩ := relAvg_near_uniform (N := N) h
-  obtain ⟨c₂, _C₀, _C₁, C₂, C₃, hc₂, -, -, h₂, h₃, bound⟩ := relative_average_box_uniform (N := N) h
-  obtain ⟨δ, hδ, site⟩ := RetainedGauge.siteFactor_mem_of_real G hG
-  choose r hr real using relative_average_lie G hG h
-  choose r' hr' cplx using relative_average_lieC G hG h
-  choose d hd diff using relLog_core_differentiableAt (N := N) h
-  -- There are only four directions, so we can shrink all the radii simultaneously.
-  let L : ℝ := (2 * h + 1 : ℕ)
-  have hL : 0 < L := by unfold L; positivity
-  have hsmall (μ : Fin 4) : ∀ᶠ c : ℝ in 𝓝[>] 0, c ≤ r μ ∧ c ≤ r' μ ∧ c ≤ d μ := by
-    filter_upwards [Ioo_mem_nhdsGT (hr μ), Ioo_mem_nhdsGT (hr' μ), Ioo_mem_nhdsGT (hd μ)]
-      with c hr hr' hd using ⟨hr.2.le, hr'.2.le, hd.2.le⟩
-  have hN : 0 < N := NeZero.pos N
-  have hπ := Real.pi_pos
-  have hs : ∀ᶠ c : ℝ in 𝓝[>] 0, 0 < c ∧ c ≤ c₁ ∧ c ≤ c₂ ∧
-      c ≤ δ / (200 * Real.sqrt N * L ^ 2) ∧ c ≤ δ / (48 * Real.pi * L) ∧
-      ∀ μ, c ≤ r μ ∧ c ≤ r' μ ∧ c ≤ d μ := by
-    filter_upwards [Ioo_mem_nhdsGT hc₁, Ioo_mem_nhdsGT hc₂,
-      Ioo_mem_nhdsGT (show 0 < δ / (200 * Real.sqrt N * L ^ 2) by positivity),
-      Ioo_mem_nhdsGT (show 0 < δ / (48 * Real.pi * L) by positivity), eventually_all.2 hsmall]
-      with c h₁ h₂ h₃ h₄ h₅ using ⟨h₁.1, h₁.2.le, h₂.2.le, h₃.2.le, h₄.2.le, h₅⟩
-  obtain ⟨c, hc, hc₁', hc₂', hp, hb, hμ⟩ := hs.exists
-  refine ⟨c, C₂, C₃ * (L⁻¹) ^ 2, hc, h₂, by positivity, ?_⟩
-  intro m k hmk U hU R ω hP hω a t ha ht X hX μ y hy
-  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
-    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
-      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
-  -- Apply Core `prop:relative-average` at zero background perturbation.
-  let w := up h m (k + 1) 0 y
-  let B := (a : ℂ) • X
-  have hB : ‖restrictF B (InBoxB w h μ)‖ < c := (norm_restrictF_le B _).trans_lt hX
-  have hbox := hP.mono hy hω
-  have hz : ∀ ρ z, BoxBond w h μ ρ z → ‖(0 : Form1 N (nn h m (k + 1) 0)) ρ z‖ ≤ 0 :=
-    fun _ _ _ ↦ norm_zero.le
-  have hnear := near μ U hU.gauge hn w c 0 hc.le le_rfl hc₁' hc₁.le hbox 0 hz B
-    (hB.trans_le hc₁')
-  have hdiff := diff μ U hU.gauge hn w c 0 hc.le le_rfl (hμ μ).2.2 (hd μ).le hbox 0 hz B
-    (hB.trans_le (hμ μ).2.2)
-  have hbd := (bound μ U hU.gauge hn w c 0 hc.le le_rfl hc₂' hc₂.le hbox 0 hz B).2.2
-    (hB.trans_le hc₂')
-  rw [RelativeAverage.moveC_zero] at hnear hdiff hbd
-  have hD := hasFDerivAt_firstRemainder_apply U a X μ y hdiff
-  constructor
-  · rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM, firstAverage, Config.cast_apply_cast,
-      Mcfg_LogM, firstMovedField_apply,
-      smul_inv_smul₀ (mul_ne_zero (Lc_ne h) (Complex.ofReal_ne_zero.mpr ha.ne'))]
-    exact avgM_moveC _ _ _ _ _ hnear
-  · intro hcomplex
-    let 𝔤 := G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hG)
-    have hY := cplx μ U hU hn w c 0 hc.le le_rfl (hμ μ).2.1 (hr' μ).le hbox 0
-      (fun _ _ ↦ 𝔤.zero_mem) hz B (fun ρ z ↦ 𝔤.smul_mem (a : ℂ) (hcomplex ρ z))
-      (hB.trans_le (hμ μ).2.1)
-    rw [RelativeAverage.moveC_zero] at hY
-    rw [firstMovedField_apply]
-    exact 𝔤.smul_mem _ hY
-  · intro hreal
-    have hBr : ∀ ρ z, B ρ z ∈ G.lie := fun ρ z ↦ G.smul_mem_lie (hreal ρ z) a
-    have hY := real μ U hU hn w c 0 hc.le le_rfl (hμ μ).1 (hr μ).le hbox 0
-      (fun _ _ ↦ G.zero_mem_lie) hz B hBr (hB.trans_le (hμ μ).1)
-    rw [RelativeAverage.moveC_zero] at hY
-    have hv (x) (hx : RegB x h ⊆ boxR w (loD h) (hiD h μ μ)) :
-        siteFactor U B x h ∈ G.carrier :=
-      site U hU B hBr x h hh (hbox.mono hx hp) fun ρ z _ _ ↦
-        ((norm_le_pi_norm (B ρ) z).trans (norm_le_pi_norm B ρ)).trans (hX.le.trans hb)
-    refine ⟨?_, hv w (regB_subset_boxR w μ), hv _ (regB_cPlus_subset_boxR w μ)⟩
-    rw [firstMovedField_apply]
-    simpa only [L, Complex.ofReal_inv, Complex.ofReal_mul, Complex.ofReal_natCast] using
-      G.smul_mem_lie hY (L * a)⁻¹
-  · rw [firstRemainder_apply, sq (t * _), ← mul_assoc]
-    apply rescale_firstRemainder (by omega) ha ht
-    have heq : ‖restrictF B (InBoxB w h μ)‖ = a * ‖restrictBoxL w h μ X‖ := by
-      rw [← restrictBoxL_apply, show B = (a : ℂ) • X from rfl, map_smul, norm_smul,
-        Complex.norm_real, Real.norm_of_nonneg ha.le]
-    simpa only [heq, sq, mul_assoc] using hbd.1
-  · exact hD.differentiableAt
-  · intro Z
-    rw [hD.fderiv]
-    have hz' (W : Form1 N (nn h m (k + 1) 0)) :
-        ‖restrictF ((a : ℂ) • W) (InBoxB w h μ)‖ ≤ a * ‖W‖ := by
-      apply (norm_restrictF_le _ _).trans
-      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-    have hZ := (hbd.2 ((a : ℂ) • Z)).trans
-      (mul_le_mul (mul_le_mul_of_nonneg_left (hz' X) h₃) (hz' Z) (norm_nonneg _) (by positivity))
-    exact rescale_firstRemainder (l := 2 * h + 1) (by omega) ha ht hZ
+  obtain ⟨C₂, C₃, h₂, h₃, H⟩ := exists_movedAverageAt_of_le G hG h hh le_rfl
+  exact ⟨_, C₂, C₃, movedAverageRadius_pos G hG h, h₂, h₃, H⟩
 
 variable {G : GaugeGroup N} {U : Config N (nn h m (k + 1) 0)} {a t C₂ C₃ : ℝ}
   {X : Form1 N (nn h m (k + 1) 0)}
