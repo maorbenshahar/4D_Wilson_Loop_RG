@@ -2617,6 +2617,7 @@ public import CoreLean.WilsonLoop.Core.RunWidths
 public import CoreLean.WilsonLoop.Core.SFCovBridge
 public import CoreLean.WilsonLoop.Core.SFOneLayerFibreAPI
 public import CoreLean.WilsonLoop.Core.SameNumbers
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaleSite
 public import CoreLean.WilsonLoop.Core.ScaleTorusDistance
 public import CoreLean.WilsonLoop.Core.ScaleTransformInterpolation
