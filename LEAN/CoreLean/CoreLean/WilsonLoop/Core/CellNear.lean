@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ActionFamily
 public import CoreLean.WilsonLoop.Core.CellChartValue
 public import CoreLean.WilsonLoop.Core.FamilyNearBounds
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
+public import CoreLean.WilsonLoop.Proof.CellSmooth
 
 /-!
 # The near domains and their scale bounds
@@ -13,15 +14,18 @@ action are read on the same box and compared with the same affine field.
 
 ## Main definitions
 
-* `CubeGrid.cellBox`, `CubeGrid.cellDomains`: the cube `Q_*` about a cell and the near domains.
-* `RegularFamily.nearCellSum` sums the near domains and subtracts the counterterm.
 * `CellTaylorAt` bounds the error of the quadratic approximation on each near domain.
 
 ## Main statements
 
-* `CubeGrid.weightedAction_cellBox_gauge`, `CubeGrid.plaqCorners_centre_subset_cellBox`: the
-  counterterm and the plaquettes of the centre are read in `Q_*`.
+* `CubeGrid.plaqCorners_centre_subset_cellBox`: the plaquettes of the centre are read in `Q_*`.
 * `exists_cellTaylorAt` gives uniform constants for that approximation.
+
+## Implementation notes
+
+The cube `Q_*` about a cell, the near domains and the near sum (`CubeGrid.cellBox`,
+`CubeGrid.cellDomains`, `RegularFamily.nearCellSum`) and the reading of the counterterm in `Q_*`
+(`CubeGrid.weightedAction_cellBox_gauge`) are upstream's, in `Proof/CellSmooth.lean`.
 -/
 
 @[expose] public section
@@ -39,48 +43,7 @@ variable {N n : ℕ} [NeZero n]
 
 namespace CubeGrid
 
-/-- The cube about the centre of a cell with half side `(D + 2) M a_j`
-(Core `lem:cell-smooth`, "The near domains"). -/
-def cellBox (π : CubeGrid n) (b : π.Idx) (D : ℕ) : Finset (Site n) :=
-  siteBox (π.centre b) ((D + 2) * π.side)
-
-/-- Domains through a cell up to linear size `D` (Core `eq:cell-smooth`).
-Every base point in the cell gives the same domains. For a spatial cutoff instead
-of a linear size cutoff see `CubeSystem.cellDomains`. -/
-def cellDomains (π : CubeGrid n) (b : π.Idx) (D : ℕ) : Finset (Finset π.Idx) :=
-  (Cubes.domains π.num).filter fun X ↦ b ∈ X ∧ π.linSize X ≤ D
-
-variable {π : CubeGrid n} {b : π.Idx} {D : ℕ} {X : Finset π.Idx}
-
-/-- Test a near domain at any site of the cell (Core `eq:cell-smooth`). -/
-theorem mem_cellDomains {x : Site n} (hx : x ∈ π.sites b) :
-    X ∈ π.cellDomains b D ↔ Cubes.IsConn X ∧ x ∈ π.unionSites X ∧ π.linSize X ≤ D := by
-  rw [cellDomains, mem_filter, Cubes.mem_domains, mem_unionSites, mem_sites.1 hx]
-
-/-- The near domains lie in the cube `Q_*` (Core `lem:cell-smooth`). -/
-theorem unionSites_subset_cellBox (hX : X ∈ π.cellDomains b D) :
-    π.unionSites X ⊆ π.cellBox b D := by
-  obtain ⟨hc, hb, hd⟩ := mem_filter.1 hX
-  exact unionSites_subset_siteBox_centre (Cubes.mem_domains.1 hc) hd hb
-
-open Blocks in
-/-- The plaquettes of the base-point weight lie in `Q_*`, so the configuration of the
-gauged pair gives exactly the original action (Core `lem:cell-smooth`, "The near domains"). -/
-theorem weightedAction_cellBox_gauge {c : CubeGrid n} (hs : c.side ≤ π.side)
-    {z : c.Idx} (hz : z ∈ c.pointsIn (π.sites b)) (q : PairOn N (π.cellBox b D))
-    (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-    weightedAction (c.hat z) (q.gauge u).toConfig = weightedAction (c.hat z) q.toConfig := by
-  refine Eq.trans (weightedAction_congr_of_bondsIn (q.eqOnBondsIn_toConfig_gauge u) ?_)
-    (weightedAction_gauge _ _ _)
-  intro x hx μ ν hμν y hy
-  have h₀ := dinf_le_one_of_mem_plaqCorners hμν.ne hy (mem_plaqCorners_self x μ ν)
-  have h₁ := dinf_lt_of_hat_ne_zero hx
-  have h₂ := mem_siteBox.1 (sites_subset_siteBox b (mem_pointsIn.1 hz))
-  have h₃ := dinf_triangle y x (c.centre z)
-  have h₄ := dinf_triangle y (c.centre z) (π.centre b)
-  refine mem_siteBox.2 (le_trans ?_ (Nat.mul_le_mul_right π.side
-    (show 2 ≤ D + 2 by omega)))
-  omega
+variable {π : CubeGrid n} {b : π.Idx} {D : ℕ}
 
 /-- The plaquettes at the centre of a cell lie in the cube `Q_*` about it. -/
 theorem plaqCorners_centre_subset_cellBox {κ ν : Fin 4} (hκν : κ ≠ ν) :
@@ -89,17 +52,6 @@ theorem plaqCorners_centre_subset_cellBox {κ ν : Fin 4} (hκν : κ ≠ ν) :
     (by have := π.side_pos; exact_mod_cast Nat.one_le_iff_ne_zero.2 (by positivity))
 
 end CubeGrid
-
-/-- **The near sum Δ_* of a cell** (Core `eq:cell-smooth`). The regular terms are read in
-the gauge `u` of the smooth pair, the action in the given gauge. -/
-def RegularFamily.nearCellSum {π c : CubeGrid n} (E : RegularFamily N π c) (β : ℝ)
-    (b : π.Idx) (D : ℕ) (q : PairOn N (π.cellBox b D)) {G : GaugeGroup N}
-    (u : Site n → G.carrier) : ℂ :=
-  ∑ z ∈ c.pointsIn (π.sites b),
-    ((∑ X ∈ (π.cellDomains b D).attach,
-      (E X.val ((q.gauge fun x ↦ u x).interiorPart.restrict
-        (CubeGrid.unionSites_subset_cellBox X.property)) z - E X.val .trivial z)) -
-      (β : ℂ) * weightedAction (c.hat z) q.toConfig)
 
 variable {C : CubeSystem} {j m : ℕ} {hj : j ≤ C.k} {d : ℝ}
 

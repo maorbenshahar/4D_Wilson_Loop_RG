@@ -17,8 +17,7 @@ successive tori. Here we supply the one-torus input, including the trace normali
 * `StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta` identifies every trace moment of a family
   with real moment in the normalised trace convention.
 * `StepFrame.IsCoefficient.exists_isPolarisationCoeff` supplies a trace expansion in the
-  reference chart. `StepFrame.HasStepWith.im_familyCoeff_first` gives reality when the
-  first family is obtained by taking real parts.
+  reference chart.
 * `StepFrame.isCoefficient_mul_of_isRefCoefficient` returns a real reference coefficient
   to the frame in the normalised trace convention.
 
@@ -194,14 +193,5 @@ theorem StepFrame.HasStepWith.exists_isCoefficient_first
   obtain ⟨_, _, ⟨β, hβ⟩, _⟩ := h
   refine ⟨β, fun b bc ↦ hβ.congr fun hi ↦ ?_⟩
   rw [DensityCouplings.extend_E_self, DensityCouplings.extend_E_self]
-
-/-- The first moment of a step is real whenever the family is obtained by taking real
-parts (Core `real-density-terms`, [WL] `lem:infinite-volume`(iii)). At a torus step the
-witness is given by the definition of `TorusStep.E`. -/
-theorem StepFrame.HasStepWith.im_familyCoeff_first
-    (_h : Φ.HasStepWith hj Rf ϱ E Ec Rf') (hE : ∃ F, E hj = RegularFamily.realPart F) :
-    (Φ.c.familyCoeff hj (E hj)).im = 0 := by
-  obtain ⟨F, hF⟩ := hE
-  rw [hF, Φ.c.im_familyCoeff_realPart]
 
 end CoreLean.WilsonLoop

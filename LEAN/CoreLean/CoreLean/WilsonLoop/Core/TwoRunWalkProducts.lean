@@ -1,7 +1,8 @@
 module
 
 public import CoreLean.WalkLemmaStatements
-public import Mathlib.Analysis.Convex.Combination
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Combination
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Module.ContinuousLinearMap.Comp
 
 /-!
 # Products of walk terms at two cutoffs
@@ -15,6 +16,13 @@ The algebra and (W3) of the Supplement, `lem:two-run-calculus`(i).
   of Supplement `def:two-run-families`, including when all the errors vanish.
 * `HasFibreMajorant.mixedProduct` counts the linked tuples and averages over the defect
   position. The number of possible next keys is the only geometric input to the count.
+
+## Implementation notes
+
+`HasLinkBound.sum_prod_le` generalizes `WalkFamilies.chain_majorant` to arbitrary first keys.
+For tuples satisfying `WalkFamilies.ChainLinked`, use `RWalk.key` and `linkKeys`.
+The bound `card_linkKeys_le` needs the separation hypothesis of `WalkFamilies.chain_majorant`.
+At smaller separation the application must supply its own count of possible next keys.
 
 The common kernel in `chainComp_sub_le` is supplied by the mixed block estimates. The
 triangle inequality there is a separate input, as in `ObjKind.IsSeminormKind.add_le`.
@@ -33,7 +41,8 @@ section Averaging
 variable {T κ J : Type*}
 
 /-- Nonnegative walk numbers and their common finite-subset bound on each fibre
-(Core `eq:walk-expansion-majorant`). For walks, take `key` to be the first cube and radius. -/
+(Core `eq:walk-expansion-majorant`). For walks, take `key` to be `RWalk.key`,
+whose radius lies in `Fin (RW + 1)` as required by `linkKeys`. -/
 structure HasFibreMajorant (key : T → κ) (b : T → ℝ) (B : ℝ) : Prop where
   nonneg : ∀ t, 0 ≤ b t
   bound_nonneg : 0 ≤ B
@@ -61,11 +70,8 @@ variable [Fintype J] {ε : J → ℝ} {β : J → T → ℝ}
 When the denominator vanishes every weight vanishes as well. -/
 theorem sum_mul_centerMass_apply (hε : ∀ i, 0 ≤ ε i) (β : J → T → ℝ) (t : T) :
     (∑ i, ε i) * univ.centerMass ε β t = ∑ i, ε i * β i t := by
-  simp only [Finset.centerMass, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
-  by_cases h : ∑ i, ε i = 0
-  · have hz := (sum_eq_zero_iff_of_nonneg fun i _ => hε i).mp h
-    simp [fun i => hz i (mem_univ i)]
-  · exact mul_inv_cancel_left₀ h _
+  simpa only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply] using
+    congrFun (univ.sum_smul_centerMass β (fun i _ => hε i)) t
 
 /-- The weighted mean in Supplement `lem:two-run-calculus`(i) preserves the exact bound
 of Core `eq:walk-expansion-majorant`, also for an empty family or zero total weight. -/
@@ -90,28 +96,15 @@ theorem HasFibreMajorant.centerMass (hε : ∀ i, 0 ≤ ε i) (hB : 0 ≤ B)
 /-- Combine mixed estimates with a common kernel factor (Supplement
 `lem:two-run-calculus`(i), Core `eq:walk-expansion-term`). Only the value at zero
 and subadditivity of the output block seminorm are used. -/
-theorem sum_le_centerMass {E : Type*} [AddCommMonoid E] (p : E → ℝ) (hp : p 0 ≤ 0)
-    (hadd : ∀ x y, p (x + y) ≤ p x + p y) (hε : ∀ i, 0 ≤ ε i)
-    (β : J → T → ℝ) (t : T) (K : ℝ) (v : J → E)
+theorem le_sum_mul_centerMass_of_subadditive {E : Type*} [AddCommMonoid E]
+    (p : E → ℝ) (hp : p 0 ≤ 0) (hadd : ∀ x y, p (x + y) ≤ p x + p y)
+    (hε : ∀ i, 0 ≤ ε i) (β : J → T → ℝ) (t : T) (K : ℝ) (v : J → E)
     (hv : ∀ i, p (v i) ≤ ε i * β i t * K) :
     p (∑ i, v i) ≤ (∑ i, ε i) * univ.centerMass ε β t * K := by
   rw [sum_mul_centerMass_apply hε, sum_mul]
   exact (le_sum_of_subadditive p hp hadd univ v).trans (sum_le_sum fun i _ => hv i)
 
 end Averaging
-
-/-- The product rule for defects (Supplement `lem:two-run-calculus`(i)). Taking either
-pair of maps to be outer multipliers retains their commutator with the comparison map. -/
-theorem comp_sub_comp_eq_add {A B C D E F : Type*}
-    [NormedAddCommGroup A] [NormedSpace ℂ A] [NormedAddCommGroup B] [NormedSpace ℂ B]
-    [NormedAddCommGroup C] [NormedSpace ℂ C] [NormedAddCommGroup D] [NormedSpace ℂ D]
-    [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
-    (P : B →L[ℂ] A) (Q : D →L[ℂ] C) (R : F →L[ℂ] E)
-    (a : C →L[ℂ] A) (b : D →L[ℂ] B) (u : E →L[ℂ] C) (v : F →L[ℂ] D) :
-    P.comp (b.comp v) - (a.comp u).comp R =
-      (P.comp b - a.comp Q).comp v + a.comp (Q.comp v - u.comp R) := by
-  rw [ContinuousLinearMap.sub_comp, ContinuousLinearMap.comp_sub]
-  simp only [ContinuousLinearMap.comp_assoc, sub_add_sub_cancel]
 
 /-- A mixed product with `D i` inserted at position `i` (Supplement `lem:two-run-calculus`(i)).
 Keep the A restrictions through position `i` and the B restrictions from `i + 1` onwards. -/
@@ -169,12 +162,22 @@ variable (n : ℕ) (A B : Fin (n + 1) → Type)
     (KB : ∀ i : Fin n, B i.succ →L[ℂ] B i.castSucc)
     (P : ∀ i, B i →L[ℂ] A i)
 
+variable {n A B} in
+/-- The defects of the individual factors in Supplement `lem:two-run-calculus`(i).
+At position `i`, compare after the B factor or before the A factor. -/
+def chainDefect (i : Fin n) : B i.succ →L[ℂ] A i.castSucc :=
+  (P i.castSucc).comp (KB i) - (KA i).comp (P i.succ)
+
+variable {n A B} in
+@[simp] theorem chainDefect_apply (i : Fin n) :
+    chainDefect KA KB P i = (P i.castSucc).comp (KB i) - (KA i).comp (P i.succ) :=
+  rfl
+
 /-- The telescope of Supplement `lem:two-run-calculus`(i) for restrictions commuting with
 the comparisons. At length zero this is just commutation at the sole position. -/
 theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i)) :
     (P 0).comp (chainComp n B RB KB) - (chainComp n A RA KA).comp (P (Fin.last n)) =
-      ∑ i, chainDefectTerm n A B RA RB KA KB
-        (fun j => (P j.castSucc).comp (KB j) - (KA j).comp (P j.succ)) i := by
+      ∑ i, chainDefectTerm n A B RA RB KA KB (chainDefect KA KB P) i := by
   induction n with
   | zero =>
     rw [chainComp, chainComp, Fin.sum_univ_zero, sub_eq_zero]
@@ -186,11 +189,12 @@ theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
       (fun i => hR i.succ)
     let u := chainComp n (fun i => A i.succ) (fun i => RA i.succ) (fun i => KA i.succ)
     let v := chainComp n (fun i => B i.succ) (fun i => RB i.succ) (fun i => KB i.succ)
-    have step := comp_sub_comp_eq_add (P 0) (P (Fin.succ 0)) (P (Fin.last n).succ)
-      (KA 0) (KB 0) u v
+    have step := ContinuousLinearMap.comp_sub_comp_eq_add
+      (P 0) (P (Fin.succ 0)) (P (Fin.last n).succ) (KA 0) (KB 0) u v
     rw [ht] at step
-    rw [Fin.sum_univ_succ, chainDefectTerm_zero]
+    rw [Fin.sum_univ_succ, chainDefectTerm_zero, chainDefect_apply]
     simp_rw [chainDefectTerm_succ]
+    -- Unfold the head of `chainComp` to identify `Fin.castSucc 0` with `0` before using `hR`.
     change ((P 0).comp (RB 0)).comp ((KB 0).comp v) -
       (RA 0).comp (((KA 0).comp u).comp (P (Fin.last n).succ)) = _
     rw [hR 0]
@@ -208,16 +212,15 @@ theorem chainComp_sub_le (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
     (p : A 0 → ℝ) (hp : p 0 ≤ 0) (hadd : ∀ x y, p (x + y) ≤ p x + p y)
     {ε : Fin n → ℝ} (hε : ∀ i, 0 ≤ ε i) {T : Type*} (β : Fin n → T → ℝ)
     (t : T) (K : ℝ) (x : B (Fin.last n))
-    (hterm : ∀ i, p (chainDefectTerm n A B RA RB KA KB
-      (fun j => (P j.castSucc).comp (KB j) - (KA j).comp (P j.succ)) i x) ≤
-        ε i * β i t * K) :
+    (hterm : ∀ i, p (chainDefectTerm n A B RA RB KA KB (chainDefect KA KB P) i x) ≤
+      ε i * β i t * K) :
     p (P 0 (chainComp n B RB KB x) - chainComp n A RA KA (P (Fin.last n) x)) ≤
       (∑ i, ε i) * univ.centerMass ε β t * K := by
   have h := congrArg (fun F : B (Fin.last n) →L[ℂ] A 0 => F x)
     (chainComp_sub_eq_sum n A B RA RB KA KB P hR)
   simp only [sub_apply, ContinuousLinearMap.comp_apply, _root_.sum_apply] at h
   rw [h]
-  exact sum_le_centerMass p hp hadd hε β t K _ hterm
+  exact le_sum_mul_centerMass_of_subadditive p hp hadd hε β t K _ hterm
 
 end Products
 

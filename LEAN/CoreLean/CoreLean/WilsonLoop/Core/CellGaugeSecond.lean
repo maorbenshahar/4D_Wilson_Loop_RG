@@ -374,7 +374,7 @@ theorem cellGauge_second (hG : G.LieInput) (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) 
       ‖linExp (S.spacing 0) C (crdAt o) x‖ ≤ 1 / 32 := by
     have hd := (d1_le_four_dinf o x).trans
       (Nat.mul_le_mul_left 4 ((dinf_comm o x).trans_le (mem_siteBox.mp hx)))
-    refine (norm_linExp_crdAt_le hc o x).trans (le_trans
+    refine (norm_linExp_crdAt_le_of_spacing hc o x).trans (le_trans
       (b := (4 * R : ℝ) / S.L ^ j * (2 * (h * t))) ?_ (by linarith only [hs]))
     gcongr
     exact_mod_cast hd
@@ -395,7 +395,7 @@ theorem cellGauge_second (hG : G.LieInput) (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) 
     simpa using Real.rpow_le_rpow_of_exponent_le hr₁ hβ.2
   refine H.isOfSizeOn_cellGauge hr hh ht hβ hY (fun x hx y hy ↦ ?_) ?_ ?_ ?_
   · rw [linExp_sub_crdAt hR hx hy]
-    exact norm_linExp_crdAt_le hc x y
+    exact norm_linExp_crdAt_le_of_spacing hc x y
   · calc
       _ ≤ 4 * h ^ (2 + β') * t * (1 + r) + 16 * (1 + r) * h ^ (2 + β') * t := by
         gcongr

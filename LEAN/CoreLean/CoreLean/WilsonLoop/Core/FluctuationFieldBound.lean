@@ -28,7 +28,8 @@ This file reads it at the trivial pair, where all the sizes of the setting vanis
   determining blocks on a full sequence.
 * `CoreLean.WalkLocal.landauLocalHolder_sample_le`: a difference quotient is at most the local
   Hölder norm.
-* `CoreLean.WilsonLoop.retainedPairBackgroundSetting_oneC`: the trivial pair is in the setting.
+* `CoreLean.WilsonLoop.retainedPairBackgroundSetting_oneC_of_nonneg`: the trivial pair is in the
+  setting, for all nonnegative constants.
 * `CoreLean.WilsonLoop.exists_fluctuationCovariance_oneC_le`: the bound of the norms of `𝔊f`.
 * `CoreLean.WilsonLoop.exists_fluctuationCovariance_oneC_le_of_isFull`: the values, the gradient
   and the Hölder quotients of the gradient of `𝔊f` on a full sequence.
@@ -150,7 +151,7 @@ variable {G : GaugeGroup N}
 
 /-- **The trivial pair is a pair of Core `def:pair-setting`** with all the sizes `0`, on a sequence
 with large blocks and a large separation. -/
-theorem retainedPairBackgroundSetting_oneC {S : SeqDom}
+theorem retainedPairBackgroundSetting_oneC_of_nonneg {S : SeqDom}
     (P : RetainedPropagatorCorollaryParameters S.L) {cPair cAvg c₆ cS θ ϱ : ℝ} (hG : G.LieInput)
     (h₁ : 0 ≤ cPair)
     (h₂ : 0 < cAvg) (h₃ : 0 ≤ c₆) (h₄ : 0 ≤ cS) (hm : P.size.m_sf ≤ S.mM) (hR : P.size.R_sf ≤ S.R)
@@ -218,7 +219,7 @@ theorem exists_fluctuationCovariance_oneC_le [CompactSpace G.carrier]
   subst hS
   have hV := RetainedUnit.moveC_truncD_zero S Set.univ (oneC : Config N (SequenceAverages.N0 S))
   have h₁ := h S rfl Set.univ oneC 0 0 0 0 0 0 0 0 le_rfl hcD.le
-    (retainedPairBackgroundSetting_oneC P hG hcP.le one_pos zero_le_one
+    (retainedPairBackgroundSetting_oneC_of_nonneg P hG hcP.le one_pos zero_le_one
       WalkFamilies.schauderGaugeCutoff_pos.le hm ((le_max_left _ _).trans hR) (hR₁.trans ?_) h16)
     (Or.inr ⟨hm, 1, fun _ ↦ one_mem _, ?_⟩) ?_
   · have h₂ := h₁.2.2.2.1.1

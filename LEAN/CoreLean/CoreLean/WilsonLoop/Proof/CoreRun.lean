@@ -9,7 +9,8 @@ public import CoreLean.WilsonLoop.Proof.CoreRunMass
 ## Main definitions
 
 * `ROperationConstants`: the numbers of the operations which the construction fixes for all
-  orders, histories and tori: `β`, `M₀`, `a_⋆`, the smallness `s₀` of the boxes and `c_⋆`.
+  orders, histories and tori: `β`, `M₀`, `a_⋆`, the numbers `s₀` of the lumped terms (with the
+  smallness of the boxes) and `c_⋆`.
 * `ParameterConstants.TubeSetting.HistoryRun` records a run of the Core and two sequences of
   coefficients. `HistoryRun.IsWL` relates them to a history of the tube and to the constants of
   the construction.
@@ -34,7 +35,8 @@ public import CoreLean.WilsonLoop.Proof.CoreRunMass
 * **What `IsWL` pins.** The numbers of the steps (those of the history), the constants `κ`, `κ₀`,
   `E^c_0`, `c_θ`, `c_h` of `DensityConstructionConstants`, the numbers of the operations (the depth
   `N_j` of [WL] `def:depth`, the thresholds `δ'_j`, and `β`, `M₀`, `a_⋆` of `ROperationConstants`),
-  the smallness `s₀` of the boxes, the constant `c_⋆` of `thm:r-operation`(vi), and the reference
+  the numbers `s₀` of the lumped terms (with the smallness of the boxes), the constant `c_⋆` of
+  `thm:r-operation`(vi), and the reference
   length. These constants are parameters of `IsWL`, so that a statement which quantifies them
   before the history and the torus has them uniform, as [WL] `prop:construction-admissible` says.
 * **What `IsWL` leaves open.** The coefficients `β`, `βc` are those of the fresh densities' own
@@ -71,7 +73,7 @@ variable {C : CubeSystem} {Φ : StepFrame C G}
 /-- Convert a frame coefficient to fine-lattice units (Core `def:reference-coefficient`).
 Its witness supplies the old family. Only this conversion uses the inequality of
 `def:block-size` which selects the rate `1/(4M)`. -/
-theorem IsCoefficient.isRefCoeff
+theorem IsCoefficient.isRefCoeff_of_stepWorld
     {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)}
     {j : ℕ} {hj : j + 1 ≤ C.k} {E₀ β : ℝ} (h : Φ.IsCoefficient E E₀ β (j + 1) hj)
     (𝒲 : StepWorld Φ) (hE : 0 < E₀) (hδ : (C.M : ℝ)⁻¹ ≤ Φ.ref.δ₆) :
@@ -83,7 +85,8 @@ end StepFrame
 /-- **The numbers of the operations fixed with the constants of the construction** (Core
 `thm:r-operation`, `def:admissible`, `lem:box-cutoffs`; [WL] `prop:construction-admissible`): the
 number `β` of the cascade, the cutoff `M₀`, the constant `a_⋆` of the regularity of the data, the
-smallness `s₀` of the boxes, and the positive constant `c_⋆` of the mass of a component
+numbers `s₀` of the lumped terms (`LumpedNumbers`, among them the smallness of the boxes), and the
+positive constant `c_⋆` of the mass of a component
 (`thm:r-operation`(vi)). They are common to all orders, and chosen before the torus and the
 history, as in `exists_construction`. The depth and the thresholds `δ'_j` of an order are not
 constants: they are read off the numbers of the steps (`StepFrame.IsOperationNumbers`). -/
@@ -94,8 +97,9 @@ structure ROperationConstants where
   M₀ : ℝ
   /-- The constant `a_⋆` of the regularity of the data in the treated components. -/
   aStar : ℝ
-  /-- The smallness `s₀` of the boxes. -/
-  s₀ : ℝ
+  /-- The numbers of the lumped terms (Core `def:left-behind`), among them the smallness `s₀` of
+  the boxes. -/
+  s₀ : LumpedNumbers
   /-- The constant `c_⋆` of the bound `exp(-c_⋆ ℓ_n^{p_⋆} / 8)` of Core `thm:r-operation`(vi). -/
   cstar : ℝ
   cstar_pos : 0 < cstar
@@ -114,8 +118,8 @@ structure HistoryRun (S : PC.TubeSetting) where
   op : ℕ → ROperationParams
   /-- The bound `28 ≤ L` under which `StepFrame.Run` takes the operations. -/
   hL : 28 ≤ S.cubeSystem.L
-  /-- Smallness parameter of the boxes. -/
-  s₀ : ℝ
+  /-- The numbers of the lumped terms, among them the smallness of the boxes. -/
+  s₀ : LumpedNumbers
   /-- Constants of the steps, one choice for all the steps of the run. -/
   K : StepConsts G
   /-- Both the fresh and the resulting densities, with the step and operation identities. -/
@@ -190,8 +194,8 @@ structure IsWL (x : ℕ → ℝ) (K : DensityConstructionConstants) (O : ROperat
   /-- The constants of the frame carry the operations of the run. -/
   op_eq : R.Φ.c.op = R.op
   /-- The constants of the frame carry the smallness of the boxes of the run. -/
-  boxSmallness_eq : R.Φ.c.boxSmallness = R.s₀
-  /-- The smallness of the boxes is that of the constants `O`. -/
+  boxSmallness_eq : R.Φ.c.boxSmallness = R.s₀.smallness
+  /-- The numbers of the lumped terms are those of the constants `O`. -/
   s₀_eq : R.s₀ = O.s₀
   /-- Half the side, in units of the last scale ([WL] `lem:infinite-volume`(i)). -/
   refLength_eq : R.Φ.ℓr = ellT L S.mT / 2
@@ -203,7 +207,7 @@ structure IsWL (x : ℕ → ℝ) (K : DensityConstructionConstants) (O : ROperat
   βc_eq : ∀ j (hj : j < S.k), (R.run.fresh j hj).density.couplings.βc (j + 1) = R.βc j
   /-- Core `thm:r-operation` at every order, with the constant `c_⋆` of `O`. -/
   hasOperation : ∀ j (hj : j < S.k),
-    R.Φ.HasOperation R.hL R.s₀ (R.op (j + 1)) O.cstar (2 * PC.p₁ - 14 * PC.r)
+    R.Φ.HasOperation R.op R.hL R.s₀ R.K O.cstar (2 * PC.p₁ - 14 * PC.r)
       (R.run.fresh j hj) (R.density (j + 1) hj)
 
 namespace IsWL
@@ -277,8 +281,8 @@ theorem isRefCoeff {j : ℕ} (hj : j < S.k)
         ((R.density (j + 1) hj).density.couplings.Ec (j + 1) hj) (R.Φ.c.Ec (j + 1)) (R.βc j) := by
   rw [← h.refLength_mul]
   obtain ⟨hb, hc⟩ := h.isCoefficient hj
-  exact ⟨(hb.withSeq hD).isRefCoeff 𝒲 𝒲.E₀_pos hδ,
-    (hc.withSeq hD).isRefCoeff 𝒲 (𝒲.Ec_pos _ hj (Nat.le_add_left 1 j)) hδ⟩
+  exact ⟨(hb.withSeq hD).isRefCoeff_of_stepWorld 𝒲 𝒲.E₀_pos hδ,
+    (hc.withSeq hD).isRefCoeff_of_stepWorld 𝒲 (𝒲.Ec_pos _ hj (Nat.le_add_left 1 j)) hδ⟩
 
 /-- The mass on a nonnegative flow is the bare mass under Core `lem:r-integrals`
 ([WL] `thm:densities`(i), `sec:two-integrals`). -/

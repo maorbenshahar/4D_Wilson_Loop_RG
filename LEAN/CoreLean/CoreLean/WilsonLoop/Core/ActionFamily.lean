@@ -213,9 +213,10 @@ end CubeGrid
 
 /-- The weighted action estimate with a cutoff of absolute value at most one,
 as used in Core `prop:lower-scale-chain`, "The second family". The plaquettes need to be small
-only in the support of the weight. -/
-theorem norm_weightedAction_mul_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : Config N n}
-    {φ : Site n → ℝ} (hφ : ∀ x, |φ x| ≤ 1)
+only in the support of the weight. `norm_weightedAction_mul_hat_le` (Proof/CellTermBound.lean) is the
+case of a nonnegative weight. -/
+theorem norm_weightedAction_mul_hat_le_of_abs_le [NeZero N] {c : CubeGrid n} {z : c.Idx}
+    {U : Config N n} {φ : Site n → ℝ} (hφ : ∀ x, |φ x| ≤ 1)
     {ε : ℝ} (hε₂ : ε ≤ 1 / 2)
     (hU : ∀ x, (φ * c.hat z) x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
       ‖((plaq U μ ν x : GLN) : Mat) - 1‖ ≤ ε / (c.side : ℝ) ^ 2) :
@@ -272,7 +273,7 @@ theorem norm_weightedAction_hat_le [NeZero N] {c : CubeGrid n} {z : c.Idx} {U : 
     (hU : ∀ x, c.hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
       ‖((plaq U μ ν x : GLN) : Mat) - 1‖ ≤ ε / (c.side : ℝ) ^ 2) :
     ‖weightedAction (c.hat z) U‖ ≤ 96 * ε ^ 2 := by
-  simpa using norm_weightedAction_mul_hat_le (φ := 1) (by simp) hε₂ (by simpa using hU)
+  simpa using norm_weightedAction_mul_hat_le_of_abs_le (φ := 1) (by simp) hε₂ (by simpa using hU)
 
 /-! ### The family of the action -/
 

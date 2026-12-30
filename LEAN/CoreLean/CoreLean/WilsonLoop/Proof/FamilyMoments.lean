@@ -1,11 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionMoments
+public import CoreLean.WilsonLoop.Core.ActionTorusTotal
 public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.PartialTotal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
+public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
-public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -22,7 +23,7 @@ action are `T_{μνκλ}` up to such an error (`lem:action-coefficient`(iii)), a
 * `DensityConstants.exists_norm_polarisationMoment_subAction_le`: the second moments of the
   polarisation of the total of `𝐄 − β 𝒜` at the minimal configurations.
 * `DensityConstants.IsCovariantFamily.subAction`: the total less the counterterm is invariant under
-  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CovariantFamily.lean`).
+  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CellEnergy.lean`).
 
 ## References
 
@@ -55,8 +56,8 @@ theorem familyTotal_subAction (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j
     c.familyTotal hj (E.subAction β) = c.familyTotal hj E + fun B ↦ -β * action
       (torusMovedMinimiser c.hr c.hG C.toScales c.eMc c.heMc c.minimiser.R₂ c.a₀v c.a₁v j hj B) :=
   haveI : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  E.torusTotal_subAction β (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos (C.cells_side_dvd_pi hj))
-    (C.two_le_cellNum _) _ _ _
+  E.torusTotal_subAction_eq_add β
+    (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos (C.cells_side_dvd_pi hj)) (C.two_le_cellNum _) _ _ _
 
 /-- **A family less its counterterm is covariant if the family is** (Core `lem:cell-energy`, the
 proof): the action at the minimal configurations is invariant under the isometries. -/
