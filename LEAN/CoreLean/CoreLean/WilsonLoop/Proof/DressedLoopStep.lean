@@ -322,11 +322,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.isDeviationSpecies_or_isWrappingSpecies.{0}
   -- Clause (vii): `eq:sup-clause` bounds the insertions at the backgrounds of the term.
   have _ := @DressedLoopForm.IsDressed.enorm_insertionAt_le_stepNorm.{0}
-  -- Clause (vii): `eq:production-clause` and `eq:species-production` bound the groups made at a
-  -- step.  [WL] reads them at the step `j ≤ n` at which each carried group was made
-  -- (`prop:carried-real`, `lem:cross-wrapping`(ii)); the strong class of the old forms has them at
-  -- every step `j ≤ n` (`FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le`), and at the step
-  -- `n` the class of [WL] has them with the size read at that step.
+  -- Clause (vii). The strong class records `eq:production-clause` and `eq:species-production`
+  -- at every step `j ≤ n`, with the same `θ(W)` fixed at production as in `prop:carried-sup`.
+  -- At step `n` the class of [WL] also bounds the sums with the size read at that step.
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
@@ -336,12 +334,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
   -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
-  -- Recover both species from the recorded sizes by space inclusion. The spare size
-  -- exponents pay for θ in the old sum and the cross term.
+  -- Space inclusion transfers both species bounds with `e^{θ(W)}` intact to `eq:species-sums`
+  -- and to the sum over the cross groups of each generation.
   have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
+  have _ := @tsum_species_runBounds_le
+  have _ := @tsum_crossGroups_runBounds_le
+  -- The old sum and the cross term at reduced size rates also admit the θ-free inputs.
   have _ := @FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction.{0}
   have _ := @oldSum_runBounds_le
   have _ := @tsum_crossWeight_runBounds_le
