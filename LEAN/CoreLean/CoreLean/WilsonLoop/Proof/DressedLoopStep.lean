@@ -386,7 +386,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- to connected sets with a product of vertex weights (`lem:group-weight`).
   have _ := @StepGroup.reach_le_reachHat.{0}
   have _ := @StepGroup.polymerCubeSize_le.{0}
-  have _ := @StepGroup.near_of_mem_polymerCubeSet.{0}
+  have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
   have _ := @StepGroup.connected_vertexSet.{0}
   have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old

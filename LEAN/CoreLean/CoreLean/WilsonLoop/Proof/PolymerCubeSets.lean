@@ -8,11 +8,14 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 ## Main definitions
 
 `MarkedConstituent.clusters` forgets which links carried a cluster. The reach
-`reachHat` uses the sizes of the tagged groups. Both `vertexCubes` and
-`vertexTraversals` include the windows of the touched members, counting overlaps once.
+`reachHat` uses `cubeCount` and the sizes of the tagged groups. The number
+`polymerCubeSize` counts `vertexCubes` and `vertexTraversals`, including the windows
+of the touched members and counting overlaps once.
 
 ## Main statements
 
+`reach_le_reachHat` bounds the diameter and `exists_dinf_le_of_mem_vertexCubes`
+bounds the distance from any vertex cube to any polymer cube.
 `polymerCubeSize_le` bounds the size of a marked vertex in terms of the number of
 polymer and cluster cubes and the sizes of its members.
 
@@ -85,14 +88,22 @@ variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M))
   (hΛ : 2 ≤ Λ) (hL : 81 * Λ ≤ C.L) (hM : .inr M ∈ A.constituents)
 
-include hF hP hΛ hL hM
+include hM
 
+omit [Fintype κ] in
+/-- Every touched member belongs to the old form ([WL] `lem:cube-set-sizes`(ii)). -/
+theorem mem_groups_of_mem_touched {W} (hw : W ∈ M.touched) : W ∈ F.groups :=
+  A.mem_groups W (A.isTerm.touchingValid.mem_of_mem_touched M hM W hw)
+
+omit [Fintype κ] in
 /-- The width of a connected union of cubes and member bodies in fine units
 ([WL] `lem:cube-set-sizes`(ii)). One site represents a unit cell. -/
-theorem reach_le_sum_reach :
+theorem reach_le_sum_reach (hconn : ∀ Γ ∈ M.clusters, ∀ Z ∈ Γ, Cubes.IsConn Z) :
     M.reach ≤ M.cubeCount * (C.pi (k + 1) hk').side +
       ∑ W ∈ M.touched, (W.reach + 1) := by
   sorry
+
+include hF hP hΛ hL
 
 /-- The width of the connected union in [WL] `lem:cube-set-sizes`(ii), before using
 the size clause. A touched body costs one extra old cube width for its neighbourhood. -/
@@ -100,9 +111,15 @@ theorem reach_le_sum_width :
     (M.reach : ℝ) ≤ M.cubeCount * ((C.pi (k + 1) hk').side : ℝ) +
       ∑ W ∈ M.touched, (#W.2.domain + 1 : ℝ) * C.M * C.L ^ k := by
   norm_cast
-  refine (A.reach_le_sum_reach hF hP hΛ hL hM).trans (Nat.add_le_add_left (sum_le_sum ?_) _)
+  refine (A.reach_le_sum_reach hM ?_).trans (Nat.add_le_add_left (sum_le_sum ?_) _)
+  · intro Γ hΓ Z hZ
+    apply hP Z
+    rcases mem_union.1 hΓ with h | h
+    · obtain ⟨l, hl, rfl⟩ := mem_image.1 h
+      exact (A.isTerm.isVac_of_mem_links hM hl).2 Z hZ
+    exact (A.isTerm.isVac_of_mem_vacuum hM h).2 Z hZ
   intro W hw
-  have hW := A.mem_groups W (A.isTerm.touchingValid.mem_of_mem_touched M hM W hw)
+  have hW := A.mem_groups_of_mem_touched hM hw
   have hs : (C.groupGrid t.label.ord_le W.1).side ≤ C.M * C.L ^ k := by
     rw [CubeSystem.pi_side]
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right C.L_pos W.1.isLt)
@@ -123,8 +140,7 @@ theorem reach_le_reachHat :
   refine (A.reach_le_sum_width hF hP hΛ hL hM).trans ?_
   rw [MarkedConstituent.reachHat, add_mul, sum_mul]
   refine add_le_add le_rfl (sum_le_sum fun W hW ↦ ?_)
-  have hg := hF.geomSize_le W (A.mem_groups W
-    (A.isTerm.touchingValid.mem_of_mem_touched M hM W hW))
+  have hg := hF.geomSize_le W (A.mem_groups_of_mem_touched hM hW)
   have h := (W.2.card_domain_le_geomSize C.M).trans hg
   have hL₀ : (0 : ℝ) < C.L := by exact_mod_cast C.L_pos
   rw [C.pi_side, Nat.cast_mul, Nat.cast_pow, pow_succ]
@@ -136,7 +152,7 @@ include hγ
 /-- The part of the count outside the windows of touched members
 ([WL] `lem:cube-set-sizes`(ii)). On one loop use the length of the extended
 shortest arc. Across loops count the traversals in the polymer cubes instead. -/
-theorem window_cost_le :
+theorem card_vertexCubes_sdiff_add_le :
     (#(M.vertexCubes Λ \
         M.touched.biUnion fun W ↦ W.cubeSet (C.pi (k + 1) hk') Λ) : ℝ) +
       #(M.vertexTraversals Λ \
@@ -152,7 +168,7 @@ theorem polymerCubeSize_le_of_reach :
       33 + 81 * M.cubeCount + 80 * Λ *
         max (M.reach / ((C.pi (k + 1) hk').side : ℝ)) M.cubeCount +
         ∑ W ∈ M.touched, W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ := by
-  have h := A.window_cost_le hF hP hγ hΛ hL hM
+  have h := A.card_vertexCubes_sdiff_add_le hF hP hγ hΛ hL hM
   refine le_trans ?_ (add_le_add_left h _)
   simp only [MarkedConstituent.polymerCubeSize, TermGroup.cubeSize, sum_add_distrib, ← sum_div]
   rw [add_add_add_comm, ← add_div]
@@ -170,8 +186,8 @@ theorem polymerCubeSize_le :
     (A.reach_le_reachHat hF hP hΛ hL hM)
   have hc : (M.cubeCount : ℝ) ≤ M.reachHat (unitConstant Λ) := by
     refine le_add_of_nonneg_right (sum_nonneg fun W hw ↦ ?_)
-    have hs := (W.2.one_le_geomSize C.M).trans (hF.geomSize_le W
-      (A.mem_groups W (A.isTerm.touchingValid.mem_of_mem_touched M hM W hw)))
+    have hs := (W.2.one_le_geomSize C.M).trans
+      (hF.geomSize_le W (A.mem_groups_of_mem_touched hM hw))
     exact div_nonneg (by linarith) hL₀.le
   refine (A.polymerCubeSize_le_of_reach hF hP hγ hΛ hL hM).trans
     ((add_le_add_left (add_le_add_right
@@ -180,7 +196,7 @@ theorem polymerCubeSize_le :
     ← sum_add_distrib]
   refine add_le_add ?_ (sum_le_sum fun W hW ↦ ?_)
   · nlinarith [Nat.cast_nonneg (α := ℝ) M.cubeCount]
-  have hw := A.mem_groups W (A.isTerm.touchingValid.mem_of_mem_touched M hM W hW)
+  have hw := A.mem_groups_of_mem_touched hM hW
   refine (add_le_add_right (W.cubeSize_le hk' hγ (hF.isConnected_domain W hw) hL) _).trans ?_
   have hs := hF.geomSize_le W hw
   have h1 := (W.2.one_le_geomSize C.M).trans hs
@@ -199,7 +215,7 @@ theorem exists_near_body_of_mem_vertexCubes {Δ} (h : Δ ∈ M.vertexCubes Λ) :
 
 /-- [WL] `lem:cube-set-sizes`(ii), distance from every cube of the marked polymer.
 We exhibit sites of the two cubes, in fine units. -/
-theorem near_of_mem_polymerCubeSet {Δ Δ'} (h : Δ ∈ M.vertexCubes Λ) (h' : Δ' ∈ M.polymer) :
+theorem exists_dinf_le_of_mem_vertexCubes {Δ Δ'} (h : Δ ∈ M.vertexCubes Λ) (h' : Δ' ∈ M.polymer) :
     ∃ x ∈ (C.pi (k + 1) hk').sites Δ, ∃ y ∈ (C.pi (k + 1) hk').sites Δ',
       (Blocks.dinf x y : ℝ) ≤
         9 * Λ * M.reachHat (unitConstant Λ) * (C.pi (k + 1) hk').side := by
