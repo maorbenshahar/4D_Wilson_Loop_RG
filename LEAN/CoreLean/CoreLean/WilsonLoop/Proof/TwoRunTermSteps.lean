@@ -1,5 +1,8 @@
 module
 
+import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
@@ -287,6 +290,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
+  -- S-prop:data-operators(ii), (iii)
+  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
+  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
+  have _ := @DataShell.data_defect_le.{0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
