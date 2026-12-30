@@ -37,6 +37,23 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- The cell sum on a complex plane of curvatures is twice differentiable at zero
+(Core `lem:cell-smooth`, "The quadratic part"). -/
+private theorem IsRegular.contDiffAt_cellSum_plane
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (β : ℝ) (Q S : Finset (Site C.size)) (o : Site C.size)
+    (W : (ℂ × ℂ) →ₗ[ℂ] (Fin 4 → Fin 4 → Mat)) (hW : ∀ w μ ν, W w μ ν ∈ G.lieC) :
+    ContDiffAt ℂ 2 (fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
+      (expMul (C.spacing 0 : ℂ) (constCurvatureForm (C.spacing 0) o (W w)) 1)) 0 := by
+  let T := (constCurvatureForm (C.spacing 0) o).comp W
+  have hT (w : ℂ × ℂ) (μ : Fin 4) (x : Site C.size) : T w μ x ∈ G.lieC := by
+    simp only [T, LinearMap.comp_apply, constCurvatureForm_apply]
+    exact (G.lieCSubmodule P.setting.hG).smul_mem _ ((G.lieCSubmodule P.setting.hG).sum_mem
+      fun i _ ↦ (G.lieCSubmodule P.setting.hG).smul_mem _ (hW w i μ))
+  exact (hE.analyticAt_cellSum_expMul_comp hP₀ hP hL hα₀ hα₁ β Q S (A := T)
+    (T.toContinuousLinearMap.analyticAt _) (map_zero T) hT).contDiffAt
+
 /-- Core `lem:cell-smooth`, "The quadratic part". The energy on any complex
 plane of curvatures is the diagonal of a complex bilinear form. -/
 theorem IsRegular.cellEnergy_bilinear
@@ -46,43 +63,13 @@ theorem IsRegular.cellEnergy_bilinear
     (W : (ℂ × ℂ) →ₗ[ℂ] (Fin 4 → Fin 4 → Mat)) (hW : ∀ w μ ν, W w μ ν ∈ G.lieC) :
     ∃ H : (ℂ × ℂ) →L[ℂ] (ℂ × ℂ) →L[ℂ] ℂ,
       ∀ v, E.cellEnergy (C.spacing 0) P.setting.hG β Q S o (W v) = H v v := by
-  let T := (constCurvatureForm (C.spacing 0) o).comp W
-  have hT (w : ℂ × ℂ) (μ : Fin 4) (x : Site C.size) : T w μ x ∈ G.lieC := by
-    simp only [T, LinearMap.comp_apply, constCurvatureForm_apply]
-    exact (G.lieCSubmodule P.setting.hG).smul_mem _ ((G.lieCSubmodule P.setting.hG).sum_mem
-      fun i _ ↦ (G.lieCSubmodule P.setting.hG).smul_mem _ (hW w i μ))
-  let f := fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S (expMul (C.spacing 0 : ℂ) (T w) 1)
-  have hf : ContDiffAt ℂ 2 f 0 :=
-    (hE.analyticAt_cellSum_expMul_comp hP₀ hP hL hα₀ hα₁ β Q S (A := T)
-      (T.toContinuousLinearMap.analyticAt _) (map_zero T) hT).contDiffAt
+  let f := fun w ↦ E.cellSum (C.spacing 0) P.setting.hG β Q S
+    (expMul (C.spacing 0 : ℂ) (constCurvatureForm (C.spacing 0) o (W w)) 1)
+  have hf := hE.contDiffAt_cellSum_plane hP₀ hP hL hα₀ hα₁ β Q S o W hW
   refine ⟨fderiv ℂ (fderiv ℂ f) 0, fun v ↦ ?_⟩
   have h := hf.iteratedDeriv_comp_ofReal_smul v
   rw [iteratedFDeriv_two_apply] at h
-  simpa only [f, map_smul, T, LinearMap.comp_apply, cellEnergy] using h
-
-private theorem norm_diagonal_add_I_smul_le
-    (H : (ℂ × ℂ) →L[ℂ] (ℂ × ℂ) →L[ℂ] ℂ) (a b : ℂ × ℂ) :
-    ‖H (a + Complex.I • b) (a + Complex.I • b)‖ ≤
-      ‖H a a‖ + ‖H b b‖ + ‖H (a + b) (a + b)‖ + ‖H (a - b) (a - b)‖ := by
-  -- The diagonal of H is the second line derivative of its half-quadratic form.
-  let f := fun v ↦ H v v / 2
-  have hf : ContDiffAt ℂ 2 f 0 := by unfold f; fun_prop
-  have hq (v : ℂ × ℂ) : iteratedDeriv 2 (fun t : ℝ ↦ f ((t : ℂ) • v)) 0 = H v v := by
-    have h (t : ℝ) : f ((t : ℂ) • v) = (t : ℂ) ^ 2 * (H v v / 2) := by
-      simp only [f, map_smul, _root_.smul_apply, smul_eq_mul]
-      ring
-    have hg : ContDiffAt ℂ 2 (fun t : ℂ ↦ t ^ 2 * (H v v / 2)) ((0 : ℝ) : ℂ) := by
-      fun_prop
-    simp_rw [h]
-    rw [hg.iteratedDeriv_comp_ofReal, iteratedDeriv_mul_const_field, iteratedDeriv_pow]
-    norm_num [Nat.descFactorial]
-    ring
-  have he := hf.iteratedDeriv_two_comp_ofReal_smul_add_I_smul a b
-  simp only [hq, smul_eq_mul, div_mul_eq_mul_div] at he
-  rw [he, add_assoc]
-  refine (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) ?_)
-  rw [norm_div, norm_mul, Complex.norm_I, one_mul, show ‖(2 : ℂ)‖ = 2 by norm_num]
-  exact (half_le_self (norm_nonneg _)).trans (norm_sub_le _ _)
+  simpa only [f, map_smul, cellEnergy] using h
 
 /-- Core `lem:cell-smooth`, "The quadratic part". Use the four real curvatures
 `A,B,A+B,A-B` for `F=A+iB`. The pointwise bound loses only a factor two, independent
@@ -129,16 +116,20 @@ theorem IsRegular.exists_norm_cellEnergy_le_sum
       (G.lieCSubmodule P.setting.hG).add_mem
         ((G.lieCSubmodule P.setting.hG).smul_mem w.1 (GaugeGroup.lie_subset_lieC (hA μ ν)))
         ((G.lieCSubmodule P.setting.hG).smul_mem w.2 (GaugeGroup.lie_subset_lieC (hB μ ν)))
-    obtain ⟨H, hH⟩ := hE.cellEnergy_bilinear hP₀ hP hL hα₀ hα₁ β Q S o W hm
+    have hdiff := hE.contDiffAt_cellSum_plane hP₀ hP hL hα₀ hα₁ β Q S o W hm
     let a : ℂ × ℂ := (1, 0)
     let b : ℂ × ℂ := (0, 1)
     have hua : W a = A := by simp [hw, a]
     have hub : W b = B := by simp [hw, b]
     have hs : A + Complex.I • B = F := funext fun μ ↦ funext fun ν ↦
       realPart_add_I_smul_imaginaryPart (F μ ν)
-    have h := norm_diagonal_add_I_smul_le H a b
-    simp only [← hH] at h
-    simp only [map_add, map_smul, map_sub, hua, hub, hs] at h
-    simpa [Fin.sum_univ_four, add_assoc] using h
+    have hpol := hdiff.iteratedDeriv_two_comp_ofReal_smul_add_I_smul a b
+    simp only [map_smul, ← cellEnergy.eq_def] at hpol
+    simp only [map_add, map_smul, map_sub, hua, hub, hs] at hpol
+    rw [Fin.sum_univ_four, hpol, add_assoc]
+    refine (norm_add_le _ _).trans (add_le_add (norm_sub_le _ _) ?_)
+    rw [norm_smul, norm_div, Complex.norm_I, show ‖(2 : ℂ)‖ = 2 by norm_num,
+      div_mul_eq_mul_div, one_mul]
+    exact (half_le_self (norm_nonneg _)).trans (norm_sub_le _ _)
 
 end CoreLean.WilsonLoop.RegularFamily

@@ -169,20 +169,48 @@ private theorem IsFluctuationField.hasUnitBounds {S : Scales} {p : ℕ} {hp : p 
   rw [show C₁ * ℓ * (C₃ * f / S.size) * θ = C₁ * C₃ * θ * f * (ℓ / S.size) by ring]
   exact mul_le_of_le_one_right (by positivity) ((div_le_one hsz).2 hsz')
 
-/-- The exponential of minus the distance to the cell centre is an admissible
-weight for Core `prop:divergence-operators` (iv). -/
-private theorem siteWeightOfRate_exp_dinf {n : ℕ} [NeZero n] (c : Site n) {ℓ r : ℝ}
-    (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
-    WalkLocal.SiteWeightOfRate ℓ r (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) := by
-  refine ⟨fun _ ↦ Real.exp_pos _, fun x x' ↦ ?_⟩
-  rw [← Real.exp_add]
-  refine Real.exp_le_exp.2 ?_
-  have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
-    rw [dinf_comm x x']; exact_mod_cast dinf_triangle x' x c
-  have := mul_le_mul_of_nonneg_left
-    (div_le_div_of_nonneg_right h (by positivity : 0 ≤ ℓ)) hr
-  rw [add_div] at this
-  linarith
+/-- A current supported outside the inner cube gains the exponential of its distance
+from the centre (Core `lem:cell-energy`, "The fine field"). -/
+private theorem exp_mul_norm_le_of_eq_zero_near {E : Type*} [SeminormedAddCommGroup E]
+    {m : ℕ} [NeZero m] {x c : Site m} {r ℓ M : ℝ} {v : E}
+    (hr : 0 ≤ r) (hℓ : 0 ≤ ℓ)
+    (hv : ‖v‖ ≤ M ∧ ((∀ i, 8 * |nc (x - c) i| + 24 ≤ m) → v = 0)) :
+    Real.exp (-(r * (dinf x c / ℓ))) * ‖v‖ ≤
+      M * Real.exp (-(r * (((m : ℝ) - 24) / 8 / ℓ))) := by
+  have hM := (norm_nonneg _).trans hv.1
+  by_cases h : ∀ i, 8 * |nc (x - c) i| + 24 ≤ m
+  · rw [hv.2 h, norm_zero, mul_zero]
+    exact mul_nonneg hM (Real.exp_pos _).le
+  obtain ⟨i, hi⟩ := not_forall.1 h
+  have hd : (m : ℤ) ≤ 8 * (dinf x c : ℤ) + 24 := by
+    have hi' := abs_nc_le_of_dinf (le_refl (dinf x c)) i
+    omega
+  have hdist : ((m : ℝ) - 24) / 8 ≤ dinf x c := by
+    have : (m : ℝ) ≤ 8 * (dinf x c : ℝ) + 24 := by exact_mod_cast hd
+    linarith
+  rw [mul_comm]
+  exact mul_le_mul hv.1 (Real.exp_le_exp.2 (neg_le_neg
+    (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hdist hℓ) hr))) (Real.exp_pos _).le hM
+
+/-- Within distance `m / 16` of the centre, the source weight is exponentially small
+relative to the site weight (Core `lem:cell-energy`, "The fine field"). -/
+private theorem exp_le_mul_exp_of_mem_siteBox {m : ℕ} [NeZero m] {x c : Site m}
+    {r ℓ n : ℝ} (hr : 0 ≤ r) (hℓ : 1 ≤ ℓ) (hs : (m : ℝ) = ℓ * n)
+    (hx : x ∈ siteBox c (m / 16)) :
+    Real.exp (-(r * (((m : ℝ) - 24) / 8 / ℓ))) ≤
+      Real.exp (3 * r) * Real.exp (-(r / 16) * n) * Real.exp (-(r * (dinf x c / ℓ))) := by
+  have hℓ₀ : 0 < ℓ := lt_of_lt_of_le zero_lt_one hℓ
+  have h₁ : (dinf x c : ℝ) / ℓ ≤ n / 16 := by
+    rw [div_le_iff₀ hℓ₀]
+    have hd : (dinf x c : ℝ) ≤ m / 16 :=
+      (Nat.cast_le.2 (mem_siteBox.1 hx)).trans Nat.cast_div_le
+    rw [hs] at hd
+    linarith
+  have h₂ : n / 8 - 3 ≤ ((m : ℝ) - 24) / 8 / ℓ := by
+    rw [le_div_iff₀ hℓ₀, hs]
+    linarith
+  rw [← Real.exp_add, ← Real.exp_add]
+  exact Real.exp_le_exp.2 (by linear_combination r * h₁ + r * h₂)
 
 variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
@@ -242,8 +270,7 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
   have hP := hY.hasUnitBounds hC₁ hC₃ hf hsz'
   refine ⟨A - Y, by rw [map_sub, hY.average_eq_zero, sub_zero], hY.critical,
     fun Z ↦ ⟨fun hZ ↦ ?_, fun hZ ↦ ?_⟩⟩
-  · have hy := hP Z 1 1 (fun _ ↦ 1) ⟨fun _ ↦ one_pos,
-      fun x x' ↦ by rw [mul_one]; exact Real.one_le_exp (by positivity)⟩
+  · have hy := hP Z 1 1 (fun _ ↦ 1) (WalkLocal.SiteWeightOfRate.one (by positivity) hr.le)
       (fun μ x ↦ by rw [one_mul, mul_one]; exact (hA₃ μ x).1) (fun _ _ ↦ by simp) zero_le_one
     have h := ((H₂ S p hp hn16 c _ F f hc hF Z).sub hy).sub
       (hasUnitBounds_affineField hp hn16 hc hF hZ β)
@@ -257,34 +284,9 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
     linear_combination h₁
   · have hy := hP Z (Real.exp (3 * r) * Real.exp (-(r / 16) * n))
       (Real.exp (-(r * ((S.size - 24) / 8 / ℓ))))
-      _ (siteWeightOfRate_exp_dinf c (by positivity) hr.le)
-      (fun μ x ↦ by
-        by_cases h : ∀ i, 8 * |nc (x - c) i| + 24 ≤ S.size
-        · rw [(hA₃ μ x).2 h, norm_zero, mul_zero]; positivity
-        · obtain ⟨i, hi⟩ := not_forall.1 h
-          have h₁ : (S.size : ℤ) ≤ 8 * (dinf x c : ℤ) + 24 := by
-            have := abs_nc_le_of_dinf (le_refl (dinf x c)) i
-            omega
-          have h₂ : ((S.size : ℝ) - 24) / 8 ≤ dinf x c := by
-            have : (S.size : ℝ) ≤ 8 * (dinf x c : ℝ) + 24 := by exact_mod_cast h₁
-            linarith
-          rw [mul_comm]
-          refine mul_le_mul (hA₃ μ x).1 (Real.exp_le_exp.2 (neg_le_neg ?_)) (Real.exp_pos _).le
-            (by positivity)
-          gcongr)
-      (fun x hx ↦ by
-        rw [← Real.exp_add, ← Real.exp_add]
-        refine Real.exp_le_exp.2 ?_
-        have h₁ : (dinf x c : ℝ) / ℓ ≤ n / 16 := by
-          rw [div_le_iff₀ (by positivity)]
-          have h : (dinf x c : ℝ) ≤ S.size / 16 :=
-            (Nat.cast_le.2 (mem_siteBox.1 (hZ hx))).trans Nat.cast_div_le
-          rw [hs'] at h
-          linarith
-        have h₂ : n / 8 - 3 ≤ ((S.size : ℝ) - 24) / 8 / ℓ := by
-          rw [le_div_iff₀ (by positivity), hs']
-          nlinarith
-        nlinarith) (by positivity)
+      _ (WalkLocal.siteWeightOfRate_exp_dinf c (by positivity) hr.le)
+      (fun μ x ↦ exp_mul_norm_le_of_eq_zero_near hr.le (by positivity) (hA₃ μ x))
+      (fun _ hx ↦ exp_le_mul_exp_of_mem_siteBox hr.le hℓ₁ hs' (hZ hx)) (by positivity)
     have h := hy.neg.congr (B' := A - Y - affineField x₀ F) fun μ x hx ↦ by
       have : A (μ, x) = affineField x₀ F (μ, x) := cutAffineField_eq_affineField hc μ fun i ↦ by
         have := abs_nc_le_of_dinf (mem_siteBox.1 (hZ hx)) i

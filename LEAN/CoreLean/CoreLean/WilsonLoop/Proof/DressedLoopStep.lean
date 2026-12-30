@@ -645,6 +645,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelRemainder_succ_firstAverage
   have _ := @PairConcrete.C2_eq_levelC2
   have _ := @PairConcrete.levelC2_succ_firstAverage
+  -- Compare estimates at a common exponential decay rate.
+  have _ := @Real.exp_neg_mul_le_exp_neg_mul
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
