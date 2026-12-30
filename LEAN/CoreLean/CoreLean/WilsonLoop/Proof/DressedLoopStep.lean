@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
+import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -665,6 +666,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground
   have _ := @DressedLoopForm.Letter.norm_piece_le
   have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
+  -- Expand the links and the quotient for each local factor (Supplement `def:letter-parts`(iii),
+  -- `lem:marked-seeds`, `eq:operation-expansion`), then sum the weights of the domains in H
+  -- at a cube (`eq:seed-variation`).
+  have _ := @exp_sum_eq_mul_sum_powerset_link.{0, 0}
+  have _ := @CubeGrid.inv_partitionFunction_smul_sum_eq_sum_powerset_markedIntegral.{0, 0, 0}
+  have _ := @CubeGrid.sum_exp_card_mul_norm_exp_neg_polymerLog_sub_one_le_of_rate.{0, 0}
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
