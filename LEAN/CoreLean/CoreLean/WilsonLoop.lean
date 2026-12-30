@@ -535,6 +535,7 @@ public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.CellTermsRest
 public import CoreLean.WilsonLoop.Core.CellTermsSum
 public import CoreLean.WilsonLoop.Core.CellTotalMoments
+public import CoreLean.WilsonLoop.Core.CellUnionBall
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CellsOn
 public import CoreLean.WilsonLoop.Core.CentralBond
