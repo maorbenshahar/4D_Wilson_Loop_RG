@@ -23,6 +23,8 @@ the suprema over the bonds within the distance `2L` of `b`, in units of the latt
 
 ## Main definitions
 
+* `CoreLean.MultiscaleAverages.HasChartOnReadingBoxes` records the chart bound on every
+  box whose coarse average reads a given fine bond.
 * `CoreLean.MultiscaleAverages.QstepT`: `Q(V)ᵀ`, with `⟨Q(V)ᵀZ, B⟩ = ⟨Z, Q(V)B⟩` for the pairings at
   every pair of spacings `a`, `La` (`pairForm1_QstepT`).
 
@@ -307,6 +309,13 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
 
 /-! ### The square of the average -/
 
+/-- The chart of Supplement `lem:average-square` at a fine bond. On the box of every
+coarse bond reading it, `V = exp(iA)` with `‖A‖ ≤ δ`. -/
+def HasChartOnReadingBoxes (V : Config N (nn h m k j)) (A : Form1 N (nn h m k j))
+    (μ : Fin 4) (s : Site (nn h m k j)) (δ : ℝ) : Prop :=
+  ∀ κ y, BoxBond (up h m k j y) h κ μ s →
+    ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ
+
 /-- **The square of a one-step average** (Supplement, `lem:average-square`). There are numbers
 `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
 `b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the boxes of the
@@ -320,8 +329,7 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j)) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ K M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
-      (∀ κ y, BoxBond (up h m k j y) h κ μ s →
-        ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
+      HasChartOnReadingBoxes V A μ s δ →
       (∀ z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y μ z - Y μ s‖ ≤ K) →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
       ‖QstepT h m k j V (Qstep h m k j V Y) μ s - Y μ s‖ ≤ K + C * δ * M := by
