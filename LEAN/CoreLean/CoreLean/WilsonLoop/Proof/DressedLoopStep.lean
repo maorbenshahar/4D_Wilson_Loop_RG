@@ -217,11 +217,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- activities and clusters (`lem:interior-constituents`), then use the same contraction on
   -- the flat group and the union of the two evaluation spaces (`prop:interior-groups`).
   have _ := @IsArcFamily.groupTensor_moveTransport_eq_of_interior.{0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_comapBonds_eq_of_interior.{0, 0, 0, 0, 0}
   have _ := @FluctuationGeometry.activity_pairSum_eq_of_interior.{0, 0, 0, 0}
+  have _ := @TermConstituent.termFactor_congr.{0}
+  have _ := @StepGroup.constituents_toFlat.{0}
+  have _ := @StepGroup.toInsertionGroup_toFlat.{0}
   have _ := @StepGroup.isAtCollar_of_sub_ne_zero.{0}
   have _ := @StepGroup.isInterior_univ.{0}
   have _ := @StepGroup.IsInterior.siteNbhd_domain_subset.{0}
   have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
+  have _ := @StepGroup.tsum_interior_le.{0}
   have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).

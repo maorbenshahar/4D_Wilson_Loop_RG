@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.IndicatorComparison
 public import CoreLean.WilsonLoop.Proof.InteriorConstituents
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.TermFactors
@@ -15,6 +16,8 @@ public import CoreLean.WilsonLoop.Proof.TermFactors
 
 ## Main statements
 
+* `TermConstituent.termFactor_congr` compares factors using only the marked supports.
+* `tsum_production_le_of_injective` compares sums of production weights along any injection.
 * `StepGroup.toInsertionGroup_toFlat` preserves the geometry, including the intervals,
   size and extent. `StepGroup.IsInterior.numericalFactor_toFlat` compares all scalar factors
   given the interior activity equalities at the configuration and reference data.
@@ -27,8 +30,8 @@ public import CoreLean.WilsonLoop.Proof.TermFactors
 
 The old form is common to the two terms. Their vacuum polymers are the connected unions
 meeting `Λ` and all connected unions, respectively. `StepGroup` records links and vacuum
-occurrences. Collar occurrences are separate in [WL]. A domain containing one must meet
-the collar, so the interior groups use just the existing data. The injection of these data
+occurrences. Collar occurrences and exterior tensors in [WL] `sec:new-region` force a
+group to meet the collar. The injection on the constituents recorded by `StepGroup`
 works even without the collar test. The comparison of factors uses that test.
 
 ## References
@@ -64,11 +67,47 @@ theorem TermConstituent.IsTerm.mono_vacuum
   · exact ⟨hs.isMarked ha, fun _ hl ↦ h _ (hs.isVac_of_mem_links ha hl),
       fun _ hΓ ↦ h _ (hs.isVac_of_mem_vacuum ha hΓ)⟩
 
-namespace StepGroup
+/-- [WL] `prop:interior-groups`(ii)–(iii). With common insertions and subtracted numbers,
+one can enlarge the evaluation sets and sum over all selected indices in the target. -/
+theorem tsum_production_le_of_injective {α β : Type*} {i : α → β} (hi : Function.Injective i)
+    (I : Set α) (s : Set β) {X E : β → Type*} [∀ b, NormedAddCommGroup (E b)]
+    (S S₀ : ∀ b, Set (X b)) (Y : ∀ b, X b → E b) (c : β → ℂ) (W : β → ℝ≥0∞) :
+    ∑' a, (I ∩ i ⁻¹' s).indicator
+      (fun a ↦ W (i a) * ((⨆ p ∈ S (i a), ‖Y (i a) p‖ₑ) + ‖c (i a)‖ₑ)) a ≤
+    ∑' b, s.indicator (fun b ↦ W b * ((⨆ p ∈ S₀ b ∪ S b, ‖Y b p‖ₑ) + ‖c b‖ₑ)) b :=
+  tsum_indicator_le_tsum_of_injective hi I s _ _ fun _ _ _ ↦
+    mul_le_mul' le_rfl (add_le_add (biSup_mono Set.subset_union_right) le_rfl)
 
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)}
-  {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
+
+/-- The numerical factors agree for any set of constituents whose marked supports
+avoid the collar ([WL] `prop:interior-groups`(i)). The carrier multiplicities are unchanged. -/
+theorem TermConstituent.termFactor_congr {Λ : Finset (Site C.size)} {w : ℕ}
+    {H R : Cubes.polymersMeeting ((C.pi (k + 1) hk').inner Λ) → ℂ}
+    {H₀ R₀ : Cubes.domains (C.pi (k + 1) hk').num → ℂ}
+    {s : Finset (TermConstituent γ t.label.ord_le hk')}
+    (hs : ∀ M, .inr M ∈ s → Disjoint M.support (collarCubes (C.pi (k + 1) hk') Λᶜ w))
+    (hH : (C.pi (k + 1) hk').InteriorAgreement Λ w H H₀)
+    (hR : (C.pi (k + 1) hk').InteriorAgreement Λ w R R₀) :
+    numericalFactor F H₀ R₀ s = numericalFactor F H R s := by
+  unfold numericalFactor termFactor
+  refine prod_congr rfl ?_
+  rintro ((W | o) | M) hM <;> simp only [constituentFactor]
+  have hd := hs M hM
+  apply congrArg₂ (· * ·)
+  · refine prod_congr rfl fun l hl ↦ ?_
+    have hΓ := fun Z hZ ↦ hd.mono_left ((M.subset_domain_of_mem_links hl (Z := Z) hZ).trans
+      subset_union_left)
+    rw [linkFactor, linkFactor, hH.clusterWeight_eq hΓ, hR.clusterWeight_eq hΓ]
+  · refine prod_congr rfl fun Γ hΓ ↦ ?_
+    have hc := fun Z (hZ : Z ∈ Γ) ↦ hd.mono_left ((Multiset.le_sup hZ).trans
+      ((le_sup (f := Multiset.sup) hΓ).trans subset_union_right))
+    rw [vacuumOccurrenceFactor, vacuumOccurrenceFactor, hR.clusterWeight_eq hc]
+
+namespace StepGroup
+
+variable {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
   {U : Finset (C.pi (k + 1) hk').Idx}
 
 /-- [WL] `prop:interior-groups`(i), the group on `ℓ₀`. Every polymer meeting `U` is a
@@ -109,7 +148,8 @@ theorem toInsertionGroup_toFlat (A : StepGroup hk' F (Cubes.polymersMeeting U)) 
 def IsInterior (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   Disjoint A.toInsertionGroup.domain (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q))
 
-/-- A group at the collar of [WL] `def:interior-groups`. -/
+/-- The collar test of [WL] `def:interior-groups` for groups without collar occurrences
+or exterior tensors. The remaining collar groups of `sec:new-region` are outside `StepGroup`. -/
 def IsAtCollar (A : StepGroup hk' F P) (Λ : Finset (Site C.size)) (q : ℕ) : Prop :=
   ¬A.IsInterior Λ q
 
@@ -117,6 +157,7 @@ variable {A : StepGroup hk' F P} {Λ : Finset (Site C.size)} {q : ℕ}
   {M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
     (TermGroup C γ t.label.ord_le)}
 
+/-- A cube witnessing that the group is at the collar ([WL] `def:interior-groups`). -/
 theorem isAtCollar_iff :
     A.IsAtCollar Λ q ↔
       ∃ c ∈ A.toInsertionGroup.domain, c ∈ collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q) :=
@@ -146,12 +187,11 @@ theorem IsInterior.disjoint_polymer (hA : A.IsInterior Λ q) (hM : .inr M ∈ A.
     Disjoint M.polymer (collarCubes (C.pi (k + 1) hk') Λᶜ (2 * q)) :=
   (hA.disjoint_support hM).mono_left (M.polymer_subset_domain.trans subset_union_left)
 
-/-- The scalar part of a group insertion ([WL] `def:groups-of-step`). The activities `H`
-are taken at the evaluation point, `R` at the reference data. The factors `exp(-Ψ⁰)`
+/-- Scalar factor of a group without collar occurrences or exterior tensors ([WL]
+`def:groups-of-step`, `sec:new-region`). There are no factors `z_𝒞` here. The factors `exp(-Ψ⁰)`
 belong to the marked tensors. -/
 def numericalFactor (A : StepGroup hk' F P) (H R : P → ℂ) : ℂ :=
-  termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P R))
-    (vacuumOccurrenceFactor (Cubes.clusterWeight P R)) F.clusterNumber A.constituents
+  TermConstituent.numericalFactor F H R A.constituents
 
 variable {H R : Cubes.polymersMeeting ((C.pi (k + 1) hk').inner Λ) → ℂ}
   {H₀ R₀ : Cubes.domains (C.pi (k + 1) hk').num → ℂ}
@@ -175,26 +215,13 @@ theorem IsInterior.numericalFactor_toFlat
     (hB : B.IsInterior Λ q)
     (hH : (C.pi (k + 1) hk').InteriorAgreement Λ (2 * q) H H₀)
     (hR : (C.pi (k + 1) hk').InteriorAgreement Λ (2 * q) R R₀) :
-    B.toFlat.numericalFactor H₀ R₀ = B.numericalFactor H R := by
-  unfold numericalFactor termFactor
-  rw [constituents_toFlat]
-  refine prod_congr rfl ?_
-  rintro ((W | o) | M) hM <;> simp only [constituentFactor]
-  have hd := hB.disjoint_support hM
-  apply congrArg₂ (· * ·)
-  · refine prod_congr rfl fun l hl ↦ ?_
-    have hΓ := fun Z hZ ↦ hd.mono_left ((M.subset_domain_of_mem_links hl (Z := Z) hZ).trans
-      subset_union_left)
-    rw [linkFactor, linkFactor, hH.clusterWeight_eq hΓ, hR.clusterWeight_eq hΓ]
-  · refine prod_congr rfl fun Γ hΓ ↦ ?_
-    have hc := fun Z (hZ : Z ∈ Γ) ↦ hd.mono_left ((Multiset.le_sup hZ).trans
-      ((le_sup (f := Multiset.sup) hΓ).trans subset_union_right))
-    rw [vacuumOccurrenceFactor, vacuumOccurrenceFactor, hR.clusterWeight_eq hc]
+    B.toFlat.numericalFactor H₀ R₀ = B.numericalFactor H R :=
+  termFactor_congr (fun _ ↦ hB.disjoint_support) hH hR
 
 /-- The comparison of [WL] `prop:interior-groups`(i) through a common contraction. Freeze
 the transports, untouched insertions and flat normalisations in `word`. The remaining
 inputs are the marked tensors, which may have different types for different polymers.
-The contraction itself can be arbitrary. -/
+For arbitrary `word`, the tensor comparison follows solely from equality of the marked inputs. -/
 theorem IsInterior.numericalFactor_smul_eq
     {B : StepGroup hk' F (Cubes.polymersMeeting ((C.pi (k + 1) hk').inner Λ))}
     (hB : B.IsInterior Λ q)
@@ -218,15 +245,8 @@ theorem tsum_interior_le (Λ : Finset (Site C.size)) (q : ℕ)
     (f₀ : StepGroup hk' F (Cubes.domains (C.pi (k + 1) hk').num) → ℝ≥0∞)
     (h : ∀ B, B.IsInterior Λ q → B.toFlat ∈ s → f B ≤ f₀ B.toFlat) :
     ∑' B, {B | B.IsInterior Λ q ∧ B.toFlat ∈ s}.indicator f B ≤
-      ∑' B, s.indicator f₀ B := by
-  refine le_trans ?_ (tsum_comp_le_tsum_of_injective
-    (toFlat_injective (U := U)) (s.indicator f₀))
-  refine tsum_le_tsum fun B ↦ ?_
-  by_cases hB : B.IsInterior Λ q ∧ B.toFlat ∈ s
-  · rw [Set.indicator_of_mem hB]
-    exact (h B hB.1 hB.2).trans_eq (Set.indicator_of_mem hB.2 f₀).symm
-  · rw [Set.indicator_of_notMem hB]
-    exact zero_le
+      ∑' B, s.indicator f₀ B :=
+  tsum_indicator_le_tsum_of_injective toFlat_injective {B | B.IsInterior Λ q} s f f₀ h
 
 /-- The production sum over the present interior groups is bounded by the flat sum
 with suprema over the union of the two spaces ([WL] `prop:interior-groups`(ii)–(iii)).
@@ -247,10 +267,9 @@ theorem tsum_production_interior_le (Λ : Finset (Site C.size)) (q : ℕ)
         W B.toFlat * #B.toInsertionGroup.domain *
         ((⨆ p ∈ S B.toFlat, ‖Y B.toFlat p‖ₑ) + ‖c B.toFlat‖ₑ)) B ≤
     ∑' B, s.indicator (fun B ↦ W B * #B.toInsertionGroup.domain *
-      ((⨆ p ∈ S₀ B ∪ S B, ‖Y B p‖ₑ) + ‖c B‖ₑ)) B := by
-  refine tsum_interior_le Λ q s _ _ fun B _ _ ↦ ?_
-  rw [toInsertionGroup_toFlat]
-  exact mul_le_mul' le_rfl (add_le_add (biSup_mono Set.subset_union_right) le_rfl)
+      ((⨆ p ∈ S₀ B ∪ S B, ‖Y B p‖ₑ) + ‖c B‖ₑ)) B :=
+  tsum_production_le_of_injective toFlat_injective {B | B.IsInterior Λ q} s S S₀ Y c
+    fun B ↦ W B * #B.toInsertionGroup.domain
 
 end StepGroup
 
