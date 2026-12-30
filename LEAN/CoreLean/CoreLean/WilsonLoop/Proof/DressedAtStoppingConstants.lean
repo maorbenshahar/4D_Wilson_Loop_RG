@@ -66,8 +66,8 @@ class which are comparable have the same reserve `ν`. -/
 theorem ν_eq_of_le (h : c ≤ c') : c'.ν = c.ν := by
   rw [← h.toDressedLoopConstants_eq]
 
-/-- **The constant `C_□` of the local terms per cube does not depend on the amplitudes**:
-constants of the class which are comparable have the same `C_□`. -/
+/-- Comparable constants have the same factor `Cblock` in the cost per cube
+([WL] `eq:attached-condition`). The traversal bound includes the varying factor `C_lt`. -/
 theorem Cblock_eq_of_le (h : c ≤ c') : c'.Cblock = c.Cblock := by
   rw [← h.toDressedLoopConstants_eq]
 
@@ -150,12 +150,11 @@ theorem exists_one_le_div_M_mul_pow_sub {r : ℝ} (hr : 0 < r) :
 
 /-- **[WL] `eq:attached-condition` through the stopping step**, for constants `c(t)` of the class:
 at every level `q ≥ q_♯(t, ḡ)` and every target `(K, ḡ)` with `K > j_q`, at the steps
-`n ≤ K' = K - j_q` of the run of the target, `C_□ M R_n C_lt τ̂_n² ≤ L⁴ (M R_n)⁴`
-(`DressedLoopConstants.AttachedCondition` with `w = 1`), with the cost `C_□ M R_n C_lt τ̂_n²` of
-the local scalar terms per cube of side `M R_n` (`DressedLoopConstants.Cblock`; [WL] has
-`C_□ = 8 Λ_*` times a fixed factor) and the couplings `g_n` of the history of the run
-(`τ̂_n² = τ̂²(g_n)`, `eq:scalar-bounds`).  [WL] (the end of the proof of `lem:term-bound`) shows
-that it holds for `γ_q` small, depending on `c_𝒞`. -/
+`n ≤ K' = K - j_q` of the run, `C_□ Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`
+(`DressedLoopConstants.AttachedCondition` with `w = 1`). Here `C_□` is a fixed multiple of
+`C_lt`, so `Cblock * Clt` accounts for `C_□ Λ_*` and `τ̂_n² = τ̂²(g_n)` uses the coupling
+of the history (`eq:scalar-bounds`). The proof of `lem:term-bound` gives the condition for
+`γ_q` small depending on `c_𝒞`. -/
 def AttachedConditionAtStopping {Λ A₁ p₀ : ℝ} (c : ℝ → DressedRunConstants Λ A₁ p₀) : Prop :=
   ∀ {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {mT q K : ℕ}
     (hK : w.rg.stoppingIndex gbar q < K) {t : ℝ}, 0 ≤ t → w.rg.constants.qsharp t gbar ≤ q →
@@ -165,17 +164,17 @@ def AttachedConditionAtStopping {Λ A₁ p₀ : ℝ} (c : ℝ → DressedRunCons
         (c t).params.tauHatSq ((S.parameterSystem (w.rg.invSq K gbar)).coupling n))
       1 (K - w.rg.stoppingIndex gbar q)
 
-/-- **[WL] `eq:attached-condition` below a bound `γ_♯`** (the end of the proof of `lem:term-bound`:
-"`R_n ≤ 2L(log g_n⁻²)^r` by `lem:tube-cubes`(i) and `τ̂_n² ≤ C g_n² (log g_n⁻²)^{6p₀}`.  Thus
-`eq:attached-condition` holds uniformly through the stopping step at small `γ_q`"): for constants
-`c(t)` of the class, nondecreasing in `t`, whose cutoff radius `r(g) = A₁ (log g⁻²)^{p₀}` has
-`A₁, p₀ > 0`, there is a bound `γ_♯(t)` such that every construction of [WL] whose `γ_♯` is at most
-it satisfies `eq:attached-condition` through the stopping step at every level `q ≥ q_♯(t, ḡ)`. -/
+/-- **[WL] `eq:attached-condition` below a bound `γ_♯`**. The proof of `lem:term-bound` uses
+`M R_n ≥ 1` to reduce the condition to `C_□ Λ_* τ̂_n² ≤ 1` through the stopping step.
+Suppose the constants `c(t)` are nondecreasing in `t` and the cutoff radius
+`r(g) = A₁ (log g⁻²)^{p₀}` has `A₁, p₀ > 0`. There is a bound `γ_♯(t)` such that every
+construction of [WL] with `γ_♯` at most this bound satisfies `eq:attached-condition` through
+the stopping step at every level `q ≥ q_♯(t, ḡ)`. -/
 theorem exists_attachedConditionAtStopping {Λ A₁ p₀ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 0 < p₀)
     (c : ℝ → DressedRunConstants Λ A₁ p₀) (hmono : MonotoneOn c (Set.Ici 0)) :
     ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs →
       w.AttachedConditionAtStopping c := by
-  -- below `γ_♯(t)`, `C_□ C_lt(t) τ̂²_t(g) ≤ 1`; the condition weakens as `t` decreases
+  -- Below `γ_♯(t)`, `Cblock C_lt(t) τ̂²_t(g) ≤ 1`. The condition weakens as `t` decreases.
   have hanti (t t' : ℝ) (ht : 0 ≤ t) (htt' : t ≤ t') (g : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
       (h : (c t').Cblock * ((c t').Clt * (c t').params.tauHatSq g) ≤ 1) :
       (c t).Cblock * ((c t).Clt * (c t).params.tauHatSq g) ≤ 1 := by

@@ -52,9 +52,9 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
   half; Supplement `S-lem:matched-terms` at the order `K'`, for every construction
   (`ZeroCouplingSetting.WLConstruction.hasShiftedLabels`, whose proof rests on Supplement
   `S-lem:matched-terms` at every order, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels`).
-* `exists_eventually_hasUnshiftedLabels_of_hasDensities`: [WL] `lem:matched-decomposition`, last
-  sentence, at the scale `e = N + 1` of the unmatched terms (MathePhysics/4D_Wilson_Loop_RG#81;
-  `ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`, whose proof rests on the twin labels,
+* `exists_eventually_hasUnshiftedLabels_of_hasDensities` gives the label version of [WL]
+  `lem:matched-decomposition` at the scale `e = N + 1` of the unmatched terms
+  (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`, whose proof rests on the twin labels,
   `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`).
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, from the estimates of the pairs and `prop:large-field-weight`
@@ -134,8 +134,8 @@ theorem exists_eventually_hasShiftedLabels_of_hasDensities (G : GaugeGroup N)
   ⟨fun _ ↦ default, .of_forall fun _ _ _ _ _ _ _ _ _ _ ↦
     .of_forall fun w _ ↦ w.hasShiftedLabels Λstar⟩
 
-/-- **[WL] `lem:matched-decomposition`, last sentence, for every construction with the densities
-of the Core**, corrected (MathePhysics/4D_Wilson_Loop_RG#81; `StoppingTerms.HasUnshiftedLabels`).
+/-- **The label version of the last assertion of [WL] `lem:matched-decomposition` for every
+construction with the densities of the Core** (`StoppingTerms.HasUnshiftedLabels`).
 For a simple group, every `Λ_*` and every `L` there is a threshold of the constants such that every
 construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
 small `γ` and the densities of the Core has every label of run B with no large field at a scale `e`
@@ -144,9 +144,9 @@ among the shifts of the labels of run A, with `2 e ≤ K' + 2`
 loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, every label of run B at `K' + 1` with `Z^B_e = ∅`
 agrees at the shared scales with a label of run A at `K' = K - j_q`.
 
-[WL] states it at `e = 1`, which fails for the labels of the Lean run where run B's operation is
-of the old order `1` (#81, explained at `StoppingTerms.Matching.Covers`); the scale is `e = N + 1`
-with `N` the largest depth of run B's operations, and `2 e ≤ K' + 2` for `K` large by [WL]
+The claim at `e = 1` fails for labels when an operation of old order `1` leaves a relic in
+run B (`StoppingTerms.Matching.Covers`). Take `e = N + 1` with `N` the largest depth of run B's
+operations. Then `2 e ≤ K' + 2` for `K` large by [WL]
 `lem:depth`(ii) (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`, whose proof rests on the
 twin labels, `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`).  It holds for every
 construction, so that the conditions `Λ_* ≥ 2`, `L` odd and `L ≥ L₀(Λ_*)` of [WL] are not needed.
@@ -162,8 +162,8 @@ theorem exists_eventually_hasUnshiftedLabels_of_hasDensities (G : GaugeGroup N)
   ⟨fun _ ↦ default, .of_forall fun _ _ _ _ _ _ _ _ _ _ ↦
     .of_forall fun w _ ↦ w.hasUnshiftedLabels Λstar⟩
 
-/-- **[WL] `lem:matched-decomposition` for every construction with the densities of the Core**,
-with the unmatched terms of run B at a scale `e` (MathePhysics/4D_Wilson_Loop_RG#81).  For a
+/-- **[WL] `lem:matched-decomposition` for the labelled terms of every construction with
+the densities of the Core**, with the unmatched terms of run B at a scale `e`. For a
 simple group, every `Λ_*` and every `L` there is a threshold of the constants such that every
 construction of [WL] at constants with the conditions of [WL] beyond it, a small bound `γ_♯`, a
 small `γ` and the densities of the Core has matched terms on two runs
@@ -171,9 +171,9 @@ small `γ` and the densities of the Core has matched terms on two runs
 loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and `K` large, matching the choices at the shared scales is an
 injection of the labelled terms of run A at `K' = K - j_q` into those of run B at `K' + 1` under
 which matched terms have the same labels at the shared scales (Supplement `S-lem:matched-terms`),
-which sends `ℓ₀` to `ℓ₀`, whose range has the trivial choices at the extra step and contains every
-term of run B with no large field at a scale `e` with `2 e ≤ K' + 2` (`StoppingTerms.Matching`,
-`StoppingTerms.Matching.Covers`; [WL] has `e = 1`).
+which sends `ℓ₀` to `ℓ₀`. The labels in the range have `Z^B_1 = ∅`, and the range includes
+every term of run B with `Z^B_e = ∅` at a scale `e` with `2 e ≤ K' + 2` (`StoppingTerms.Matching`,
+`StoppingTerms.Matching.Covers`).
 
 The matching is a statement about the labels of the two runs
 (`ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff`), whose two halves are
@@ -206,9 +206,9 @@ variables (`StoppingTerms.PairPresentation`; any presentation will do, the witne
 physical one of Supplement `S-lem:matched-terms`) with `eq:lf-comparison`, the bound of the words
 (`lem:term-bound`), the bound of their difference (`S-prop:dressed-loops-two-runs`) and the
 excesses of `eq:three-piece` (`thm:lf-comparison`; `prop:stopping-shells` with `lem:soft-shells`
-for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`.  It is **tentative** where
-a term of run B is merged into a matched term (MathePhysics/4D_Wilson_Loop_RG#81), as
-`HasPairBounds` is.
+for `ℓ₀`), at the rate `C a_K` relative to the history factors `e^{b P}`. As in `HasPairBounds`,
+the estimates include any terms of run B merged into a matched term by equality of labels
+in the first indexing of the Core (`lem:operation-gluing`).
 
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
 (`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
@@ -318,9 +318,9 @@ comparison and constants `C`, `c > 0`, `0 ≤ ρ < 1` such that for `K` large, e
 constant (the scalar constant of its trivial label in [WL] `sec:cauchy-proof`), the masses and the
 numerators of the all-small-field pair differ by at most `a_K (Z_A + Z_B)`, and those of the other
 young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
-`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`).  It is **tentative**
-where a term of run B is merged into a matched term (MathePhysics/4D_Wilson_Loop_RG#81,
-`ZeroCouplingSetting.WLConstruction.HasPairBounds`).
+`a_K = C (ρ^K + e^{-cH} + H^{2 - a_*} + x^W_K)` ([WL] `eq:cauchy-sequence`). The masses and
+numerators include all contributions with the same label in the first indexing of the Core
+(`lem:operation-gluing`, `ZeroCouplingSetting.WLConstruction.HasPairBounds`).
 
 [WL] proves it in `sec:cauchy-proof` from the estimates of the pairs in common variables
 (`exists_eventually_hasPairEstimates_of_hasDensities`) and `prop:large-field-weight`

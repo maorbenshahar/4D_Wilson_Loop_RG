@@ -27,8 +27,8 @@ and proves that with the three parts of the estimates at the stopping step
 * `ZeroCouplingSetting.WLConstruction.HasShiftedLabels`,
   `ZeroCouplingSetting.WLConstruction.HasUnshiftedLabels`: the two halves of the matching, on the
   labels: the labels of run A have shifts among those of run B (Supplement `S-lem:matched-terms`),
-  and those of run B with no large field at the scale `e` are shifts ([WL] has `e = 1`, false for
-  the runs of Lean, MathePhysics/4D_Wilson_Loop_RG#81).
+  and those of run B with no large field at the scale `e` are shifts. For these labels
+  `e = 1` is false (`StoppingTerms.Matching.Covers`).
 * `ZeroCouplingSetting.WLConstruction.HasPairBounds`: the bounds of the all-small-field pair and
   of the other young pairs by `C a_K (Z_A + Z_B)`, for the two runs each divided by a constant
   ([WL] `thm:lf-comparison`, `prop:stopping-shells`, the proof of `thm:cauchy`).
@@ -162,10 +162,9 @@ data of the form of the loop on `ℓ₀`, which the matching does not read, and 
 run B without large fields at a scale `e` of run B with `2 e ≤ K' + 2`
 (`StoppingTerms.Matching.Covers`).
 
-[WL] has `e = 1`; the statement asserts some `e` with `2 e ≤ K' + 2` (for the construction,
-`N + 1`, one more than the depth of the operations of run B; MathePhysics/4D_Wilson_Loop_RG#81,
-`StoppingTerms.Matching.Covers`).  It is a statement about the
-labels of the two runs alone (`hasMatchedTerms_iff`). -/
+This is a statement about the labels alone (`hasMatchedTerms_iff`). For a construction
+we can take `e = N + 1`, one more than the largest depth of run B's operations
+(`StoppingTerms.Matching.Covers`). -/
 def HasMatchedTerms (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
@@ -194,16 +193,15 @@ def HasShiftedLabels (Λstar : ℝ) : Prop :=
           (w.stoppingTermsSucc hg hle hmq hK.le E DB)
 
 variable (w) in
-/-- **The labels of run B with no large field at a scale `e` are shifts of those of run A** ([WL]
-`lem:matched-decomposition`, last sentence, in contrapositive, with `e = 1` in [WL];
-`StoppingTerms.HasUnshiftedLabels`): in the setting of `HasMatchedTerms`, for `K` large there is a
+/-- **The labels of run B with no large field at a scale `e` are shifts of those of run A.**
+This is the label version of the last assertion of [WL] `lem:matched-decomposition`
+(`StoppingTerms.HasUnshiftedLabels`). In the setting of `HasMatchedTerms`, for `K` large there is a
 scale `e` of run B with `2 e ≤ K' + 2` such that every label of run B at `K' + 1` with `Z^B_e = ∅`
 agrees at the shared scales with a label of run A at `K'`.
 
-With `e = 1` the statement is false (MathePhysics/4D_Wilson_Loop_RG#81; explained, with the
-faithful form, at `StoppingTerms.Matching.Covers`).  The construction has it for `e` one more than
-the largest depth of the operations of run B (`hasUnshiftedLabels`, `Proof/UnshiftedLabels.lean`).
--/
+For labels `e = 1` is false because a relic can retain an earlier birth erased from the
+label (`StoppingTerms.Matching.Covers`, Supplement `S-def:matched-terms`(iii)). The construction
+uses `e` one more than the largest depth of run B's operations (`hasUnshiftedLabels`). -/
 def HasUnshiftedLabels (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
@@ -278,15 +276,13 @@ docstring).  The dressed loops of run B keep its constant (module docstring); th
 masses and dressed loops are those of the runs, whatever the supplied data of the form of the loop
 on `ℓ₀`.
 
-**Tentative**: a term of run B whose extra step was not trivial but whose region born there was
-treated by a later operation has `Z^B_1 = ∅` (Core, the new label after `lem:r-integrals`).  The
-labelled terms are indexed by their labels, so when its label is that of a matched term it is merged
-into that term.  This is the Lean form of the source's own resummation: in the exponentiated
-indexing of the Core (`thm:r-operation`(iii), (iv), `lem:operation-seeds`), which [WL] matches,
-the histories of the first class are summed into the exponent of the term in which they are regions
-of small fields.  Its mass then enters a young or an old pair; the Supplement's comparison of the
-operations of the two runs (`S-prop:two-run-density-operation`) does not mention the seeds born at
-the extra step (MathePhysics/4D_Wilson_Loop_RG#81). -/
+In the first indexing of the Core (`lem:operation-gluing`), a later treatment can erase
+the large fields of a nontrivial extra step from the label (the new label after
+`lem:r-integrals`). If the resulting label is that of a matched term, Lean merges the terms
+and counts their combined mass in the pair. In the exponentiated indexing used in [WL]
+(Core `thm:r-operation`(iii), (iv), `lem:operation-seeds`), first-class histories enter the
+exponent of the term on which the treated regions are small. A second-class relic retains
+its history by descent (Supplement `S-def:matched-terms`(iii)). -/
 def HasPairBounds (Λstar : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →

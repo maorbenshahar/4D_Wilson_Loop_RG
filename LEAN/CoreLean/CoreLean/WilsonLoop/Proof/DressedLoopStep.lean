@@ -205,12 +205,11 @@ would be false).  The step factors of `D.rg` are the recovered ones at every ste
 (`hasRunRecoveredStepFactorsAt`), which the step `n` reads: for a foreign normalisation `E_const`
 would absorb the logarithm of a ratio which no hypothesis bounds within the budget of the step.
 
-**The order of `C_𝐑` and `C^𝐑_cr`.**  The cross groups which the operation makes are bounded with
-the constant `C_𝐑` of Supplement `S-prop:operation-groups`(iv), and `eq:cross-bound` bounds them by
-`C^𝐑_cr`, so the proof needs `C^𝐑_cr` chosen after `C_𝐑`, and `C_𝐑` independent of `C^𝐑_cr` and of
-the constants `C^R_E`, `C^{𝐑×}_E` of the remainders of the operation.  The Supplement lets `C_𝐑`
-depend "on the constants of the construction, of the class, and on `Λ_*`", and [WL]
-`app:constants` does not place `C^𝐑_cr` in the order (`DressedRunConstants.CRcr`). -/
+**The order of `C_𝐑` and `C^𝐑_cr`.** [WL] `app:constants` chooses the production constant
+`C_𝐑` first, then `C^𝐑_cr ≥ 2 C_𝐑` for the cross groups in `eq:cross-bound`
+(`lem:cross-wrapping`(i), `DressedRunConstants.CRcr`), then the remainder constants
+`C^R_E`, `c^R_E`, `C^{𝐑×}_E`. Supplement `S-prop:operation-groups`(iv) makes `C_𝐑` depend
+only on the construction, `Λ_*` and the input bounds of the class. -/
 theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
     (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
