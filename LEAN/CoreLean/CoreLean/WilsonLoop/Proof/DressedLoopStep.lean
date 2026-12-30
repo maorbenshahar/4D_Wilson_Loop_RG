@@ -668,6 +668,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Common normalisation of the terms carrying the loops in `prop:large-field-weight`
   -- ([WL] `eq:constant-difference`).
   have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
+  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
