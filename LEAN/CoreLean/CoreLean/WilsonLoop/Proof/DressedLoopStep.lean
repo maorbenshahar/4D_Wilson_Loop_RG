@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -274,6 +275,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
   have _ := @StepGroup.tsum_interior_le.{0}
   have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
+  -- [WL] `prop:region-attached`. Before the operation take Z = Ω_{n+1}ᶜ and spend a quarter
+  -- of the extent in the old supremum sum and the interior production sum of clause (ii).
+  have _ := @DressedLoopForm.IsDressed.tsum_attached_carried_le.{0}
+  have _ := @StepGroup.tsum_attached_made_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
