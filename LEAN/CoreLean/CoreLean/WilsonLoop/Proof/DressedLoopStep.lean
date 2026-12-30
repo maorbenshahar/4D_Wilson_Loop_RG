@@ -621,7 +621,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
-  have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
+  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
