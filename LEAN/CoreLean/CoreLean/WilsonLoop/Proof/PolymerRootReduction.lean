@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.EnlargeCount
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Exp
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 
@@ -103,17 +104,8 @@ def polymerRootCount (r : ℝ) : ℝ :=
 theorem summable_polymerRootCount {r : ℝ} (hr : 0 < r) :
     Summable fun t : ℕ ↦
       8 * (2 * (t : ℝ) + 1) ^ 3 * Real.exp (-(r * max ((t : ℝ) - 1) 0)) := by
-  have hs := ((Real.summable_pow_mul_exp_neg_nat_mul 3 hr).comp_injective
-    (add_left_injective 1)).mul_right (Real.exp (2 * r))
-  refine (hs.mul_left 64).of_nonneg_of_le (fun _ ↦ by positivity) fun t ↦ ?_
-  simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one, mul_assoc, ← Real.exp_add]
-  have hm : -(r * max ((t : ℝ) - 1) 0) ≤ -r * ((t : ℝ) + 1) + 2 * r := by
-    nlinarith [le_max_left ((t : ℝ) - 1) 0]
-  rw [← mul_assoc 8, ← mul_assoc 64]
-  refine mul_le_mul ?_ (Real.exp_le_exp.mpr hm) (by positivity) (by positivity)
-  calc
-    _ ≤ 8 * (2 * ((t : ℝ) + 1)) ^ 3 := by gcongr; linarith
-    _ = _ := by ring
+  have hs := Real.summable_pow_mul_exp_neg_mul_max_sub 3 (by norm_num : (0 : ℝ) ≤ 1 / 2) 1 hr
+  exact (hs.mul_left 64).congr fun t ↦ by ring
 
 /-- The total decay from a cube is bounded independently of the period
 ([WL] `eq:root-reduction`). -/
