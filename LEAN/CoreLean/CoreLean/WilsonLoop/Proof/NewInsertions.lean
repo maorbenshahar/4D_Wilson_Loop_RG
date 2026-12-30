@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Core.CovariantInsertion
 public import CoreLean.WilsonLoop.Core.PairFamilies
 
 /-!
@@ -8,9 +8,11 @@ public import CoreLean.WilsonLoop.Core.PairFamilies
 
 ## Main statements
 
-* `StepGroup.holomorphicOn_insertion` and `StepGroup.isCovariantInsertion` pass holomorphy
-  and the gauge law from the factors to their contraction on the domain of the group.
-* `prodSize_le` bounds the supremum after subtraction plus the absolute flat value.
+* `PairOn.HolomorphicOn.continuousMultilinearMap_comp` and
+  `IsCovariantInsertion.continuousMultilinearMap_comp` pass holomorphy and the gauge law
+  from the factors to their contraction.
+* `InsertionGroup.prodSize_le` bounds the supremum after subtraction plus the absolute
+  flat value.
 
 ## Implementation notes
 
@@ -18,6 +20,14 @@ The input to the contraction is a finite family. Scalar factors can occupy their
 The marked activities, transports and old insertions must be supplied with their analytic
 and transformation laws. The contraction must intertwine the actions on the pieces and
 on the intervals. The estimates allow any set of evaluation points, including a collar.
+
+## Open items
+
+To obtain `DressedLoopForm.insertion`, extend the construction on `X_G` to pairs on
+`X_G^+` by restriction and include the outer variables. For a full loop the ordered
+product needs an interval starting at a piece end to intertwine the gauge actions.
+The production clause also requires summing over the fibre of each `TermGroup`
+geometry, since several `StepGroup`s can have that geometry.
 
 ## References
 
@@ -37,6 +47,7 @@ namespace CoreLean.WilsonLoop
 variable {ι : Type*} {E : ι → Type*} [∀ i, NormedAddCommGroup (E i)]
   [∀ i, NormedSpace ℂ (E i)]
 
+-- The natural home of this lemma is beside `HolomorphicOnSet.sum` in Core/PairFamilies.lean.
 /-- Finite tuples of holomorphic functions are holomorphic. This collects the factors
 of [WL] `lem:new-insertions` before applying the contraction. -/
 theorem HolomorphicOnSet.pi [Fintype ι] {X B : Type*} [NormedAddCommGroup B] [NormedSpace ℂ B]
@@ -50,21 +61,16 @@ theorem HolomorphicOnSet.pi [Fintype ι] {X B : Type*} [NormedAddCommGroup B] [N
   ext j
   simp
 
-namespace StepGroup
+section
 
-variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Finite κ]
-  {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k}
-  {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
-  {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
-  (A : StepGroup hk F P)
-  {D : Set (PairOn N ((C.pi (k + 1) hk).unionSites A.toInsertionGroup.domain))}
-  (T : ContinuousMultilinearMap ℂ E (⨂[ℂ] I : A.toInsertionGroup.intervals,
-    Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ))
-  {f : ∀ i, PairOn N ((C.pi (k + 1) hk).unionSites A.toInsertionGroup.domain) → E i}
+variable {n N : ℕ} [NeZero n] {G : GaugeGroup N} {Y : Finset (Site n)}
+  {D : Set (PairOn N Y)} {f : ∀ i, PairOn N Y → E i}
 
 /-- The analytic part of [WL] `lem:new-insertions` for a contraction of holomorphic
-factors on the pairs restricted to `X`. -/
-theorem holomorphicOn_insertion [Finite ι] (hf : ∀ i, PairOn.HolomorphicOn G D (f i)) :
+factors on the pairs restricted to `Y`. -/
+theorem PairOn.HolomorphicOn.continuousMultilinearMap_comp [Finite ι]
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
+    (T : ContinuousMultilinearMap ℂ E V) (hf : ∀ i, PairOn.HolomorphicOn G D (f i)) :
     PairOn.HolomorphicOn G D (fun q ↦ T (fun i ↦ f i q)) := by
   classical
   let := Fintype.ofFinite ι
@@ -74,34 +80,26 @@ theorem holomorphicOn_insertion [Finite ι] (hf : ∀ i, PairOn.HolomorphicOn G 
 /-- The covariance part of [WL] `lem:new-insertions`. The action `R` on each factor
 can in particular be trivial for scalar weights. The intertwining identity is independent
 of the point at which the factors are evaluated. -/
-theorem isCovariantInsertion (π : ∀ c, UnitaryRep G (d c))
-    (R : GaugeTransform G.carrier C.size → ∀ i, E i → E i)
+theorem IsCovariantInsertion.continuousMultilinearMap_comp {κ : Type*}
+    {γ : κ → List (Bond n)} {d : κ → ℕ} {S : Finset (Σ c, CyclicArc (γ c).length)}
+    (T : ContinuousMultilinearMap ℂ E (⨂[ℂ] I : S, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ))
+    (π : ∀ c, UnitaryRep G (d c)) (R : GaugeTransform G.carrier n → ∀ i, E i → E i)
     (hT : ∀ v x, T (fun i ↦ R v i (x i)) =
-      insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) A.toInsertionGroup.intervals (T x))
-    (hf : ∀ (v : GaugeTransform G.carrier C.size), ∀ q ∈ D,
+      insertionConj ℂ γ (v.repUnits fun c ↦ (π c).toGL) S (T x))
+    (hf : ∀ (v : GaugeTransform G.carrier n), ∀ q ∈ D,
       GaugeTransform.map G.carrier.subtype v • q ∈ D →
         ∀ i, f i (GaugeTransform.map G.carrier.subtype v • q) = R v i (f i q)) :
-    IsCovariantInsertion ℂ γ (fun c ↦ (π c).toGL) A.toInsertionGroup.intervals D
-      (fun q ↦ T (fun i ↦ f i q)) := by
+    IsCovariantInsertion ℂ γ (fun c ↦ (π c).toGL) S D (fun q ↦ T (fun i ↦ f i q)) := by
   intro v q hq hvq
   exact (congrArg T (funext (hf v q hq hvq))).trans (hT v (fun i ↦ f i q))
 
-end StepGroup
+end
 
 variable {X V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] {D : Set X}
 
-/-- [WL] `eq:group-sup` for a contraction of norm at most one. Each factor can use
-any majorant on the chosen evaluation set. -/
-theorem norm_contraction_le_prod [Fintype ι] (T : ContinuousMultilinearMap ℂ E V) (hT : ‖T‖ ≤ 1)
-    {f : ∀ i, X → E i} {b : ι → ℝ} (hf : ∀ i, ∀ x ∈ D, ‖f i x‖ ≤ b i)
-    {x : X} (hx : x ∈ D) : ‖T (fun i ↦ f i x)‖ ≤ ∏ i, b i := by
-  refine (T.le_opNorm _).trans ?_
-  exact (mul_le_of_le_one_left (prod_nonneg fun i _ ↦ norm_nonneg _) hT).trans
-    (prod_le_prod₀ (fun i _ ↦ norm_nonneg _) fun i _ ↦ hf i x hx)
-
 /-- [WL] `cor:production-bound`, the pointwise bound on `S`. The reference value has
 norm `‖c‖` in the split case. In the unsplit case take `c = 0` and zero transport. -/
-theorem prodSize_le {Y U : X → V} {c : ℂ} {P z : ℝ} (hz : 0 ≤ z)
+theorem iSup_enorm_sub_smul_add_enorm_le {Y U : X → V} {c : ℂ} {P z : ℝ} (hz : 0 ≤ z)
     (hY : ∀ x ∈ D, ‖Y x‖ ≤ P) (hU : ∀ x ∈ D, ‖U x‖ ≤ Real.exp z)
     (hc : c = 0 ∨ ∃ x ∈ D, ‖c‖ ≤ ‖Y x‖) :
     (⨆ x ∈ D, ‖Y x - c • U x‖ₑ) + ‖c‖ₑ ≤ ENNReal.ofReal (3 * Real.exp z * P) := by
@@ -119,11 +117,12 @@ theorem prodSize_le {Y U : X → V} {c : ℂ} {P z : ℝ} (hz : 0 ≤ z)
       exact (ENNReal.ofReal_le_ofReal (hY x hx)).trans hB
     · rw [eNorm_smul, mul_comm, ← ofReal_norm]
       exact mul_le_mul' (ENNReal.ofReal_le_ofReal (hU x hx)) hP
-  refine (add_le_add hsub (hP.trans hB)).trans_eq ?_
-  rw [mul_assoc, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat,
-    ENNReal.ofReal_mul (Real.exp_pos _).le]
-  change B + B + B = 3 * B
-  ring
+  calc
+    _ ≤ B + B + B := add_le_add hsub (hP.trans hB)
+    _ = 3 * B := by ring
+    _ = _ := by
+      rw [mul_assoc, ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat,
+        ENNReal.ofReal_mul (Real.exp_pos _).le]
 
 /-- [WL] `cor:production-bound` for the contraction of `eq:group-product`. On any
 evaluation set, the bound on each transport costs at most `ν σ` in the exponent when
@@ -138,8 +137,9 @@ theorem InsertionGroup.prodSize_le [Fintype ι] {n M : ℕ} {κ : Type*} [Decida
     (⨆ x ∈ D, ‖T (fun i ↦ f i x) - c • U x‖ₑ) + ‖c‖ₑ ≤
       ENNReal.ofReal (3 * Real.exp (ν * W.size M) * ∏ i, b i) := by
   have hσ : 0 ≤ W.size M := zero_le_one.trans (W.one_le_size M)
-  refine WilsonLoop.prodSize_le (mul_nonneg hν hσ)
-    (fun _ hx ↦ norm_contraction_le_prod T hT hf hx) (fun x hx ↦ ?_) hc
+  refine iSup_enorm_sub_smul_add_enorm_le (mul_nonneg hν hσ) ?_ (fun x hx ↦ ?_) hc
+  · intro x hx
+    simpa using T.le_mul_prod_of_opNorm_le_of_le hT fun i ↦ hf i x hx
   refine (hU x hx).trans (Real.exp_le_exp.mpr ?_)
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   calc

@@ -279,8 +279,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
   -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
   -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).
-  have _ := @StepGroup.holomorphicOn_insertion.{0, 0, 0}
-  have _ := @StepGroup.isCovariantInsertion.{0, 0, 0}
+  have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
+  have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
