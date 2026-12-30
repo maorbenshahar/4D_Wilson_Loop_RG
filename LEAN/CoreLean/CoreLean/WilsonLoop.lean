@@ -4655,6 +4655,9 @@ public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupSum
+public import CoreLean.WilsonLoop.Proof.GroupTensor
+public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
