@@ -25,6 +25,8 @@ same background at two radii. This is one step towards strengthening [WL]
   the Gaussian form and normalisation of [WL] `eq:gaussian-normalisation`.
 * `torusMovedField_congr_radius` and `torusExponent_congr_radius` compare the
   moved field and exponent of Core `eq:fluctuation-weight` and `eq:localised-action`.
+* `torusFluctIntegral_congr_radius` and `torusStepFunctional_congr_radius` compare the
+  fluctuation integral and the step functional of Core `eq:step-torus-identity`.
 
 ## Implementation notes
 
@@ -212,6 +214,8 @@ end Forms
 
 /-! ### The objects of a step at the same two minimal configurations -/
 
+section Background
+
 variable {hr : G.IsLogRadius r} {hr' : G.IsLogRadius r'} {a₀ a₁ a₀' a₁' : ℝ}
   {W : GField G (S.cellNum (n + 1))}
 
@@ -355,5 +359,46 @@ theorem torusExponent_congr_radius {E E' : GField G S.size → ℝ}
   rw [torusExponent_eq, torusExponent_eq, ← torusMovedBackground_def,
     ← torusMovedBackground_def, torusRemainder_congr_radius h h' hg hmem hε hsmall hV hW hA,
     ← hA, ← hW, hEW, hEA]
+
+end Background
+
+/-! ### The fluctuation integral and the step at two radii -/
+
+section Radius
+
+variable [NeZero N] {hr : G.IsLogRadius r} {hr' : G.IsLogRadius r'}
+  {a₀ a₁ a₀' a₁' g : ℝ} {χ : ℝ → ℝ} {E E' : GField G S.size → ℝ}
+  {W : GField G (S.cellNum (n + 1))}
+  (hW : torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W =
+    torusBackground hr' hG S e he R a₀' a₁' (n + 1) hn W)
+  (h : IsTorusStepDomain hG S e he R r n hn (torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W))
+  (h' : IsTorusStepDomain hG S e he R r' n hn (torusBackground hr hG S e he R a₀ a₁ (n + 1) hn W))
+  (hA : ∀ A, torusCutoff hG S e he R n hn χ g A ≠ 0 →
+    torusExponent hr hG S e he R a₀ a₁ n hn g E W A =
+      torusExponent hr' hG S e he R a₀' a₁' n hn g E' W A)
+
+include hW h h' hA
+
+/-- The fluctuation integrals at two log radii agree if the backgrounds agree, the background
+lies in the step domain `IsTorusStepDomain` at both radii, and the exponents agree on the cut-off
+support (Core `eq:step-torus-identity`). -/
+theorem torusFluctIntegral_congr_radius :
+    torusFluctIntegral hr hG S e he R a₀ a₁ n hn g χ E W =
+      torusFluctIntegral hr' hG S e he R a₀' a₁' n hn g χ E' W :=
+  (congrArg (fun Q ↦ fluctIntegral Q χ g (torusExponent hr hG S e he R a₀ a₁ n hn g E W))
+    (torusGaussForm_congr_radius hW h h')).trans (fluctIntegral_congr _ hA)
+
+/-- Under the same hypotheses (equal backgrounds, the step domain at both radii, equal exponents
+on the cut-off support) the step functionals agree, Gaussian normalisation included ([WL]
+`eq:beta-split`, Core `eq:step-torus-identity`). -/
+theorem torusStepFunctional_congr_radius :
+    torusStepFunctional hr hG S e he R a₀ a₁ n hn g χ E W =
+      torusStepFunctional hr' hG S e he R a₀' a₁' n hn g χ E' W :=
+  congrArg₂ (fun z I ↦ Real.log z + Real.log I)
+    ((gaussianNormalisation_congr_radius hr hr' h.loops h'.loops h.agrees h'.agrees).trans
+      (congrArg (gaussianNormalisation hG S e he R r' n hn ∘ GField.toConfig) hW))
+    (torusFluctIntegral_congr_radius hW h h' hA)
+
+end Radius
 
 end CoreLean.WilsonLoop
