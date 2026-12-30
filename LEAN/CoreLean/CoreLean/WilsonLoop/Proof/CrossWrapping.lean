@@ -106,6 +106,45 @@ theorem cellNum_le_of_not_embeds (hX : IsTouchConn W.2.domain) (hc : ¬W.2.IsCro
         (Nat.mul_pos hB hn)
     _ = _ := by ring
 
+variable {P : Set (TermGroup C γ hk)} {f g : TermGroup C γ hk → ℝ≥0∞} {B : ℝ≥0∞} {j : ℕ}
+
+/-- Count arbitrary weights over a finite traversal cover ([WL] `lem:cross-wrapping`(iii)). -/
+theorem tsum_made_le (hj : j ≤ k)
+    (h : ∀ 𝔪 : κ × ℕ, ∑' W, {W | W ∈ P ∧ W.IsMadeAtStep j (hj.trans hk) (.inl 𝔪)}.indicator
+      g W ≤ B) {A : Set (TermGroup C γ hk)} (hfg : ∀ W ∈ A, f W ≤ g W) (V : Finset (κ × ℕ))
+    (hA : ∀ W ∈ A, W ∈ P ∧ (W.1 : ℕ) + 1 = j ∧ ∃ m ∈ V, m ∈ W.2.traversalsAt (C.L ^ j)) :
+    ∑' W, A.indicator f W ≤ #V * B := by
+  rw [← nsmul_eq_mul, ← sum_const]
+  refine le_trans ?_ (sum_le_sum (s := V) fun m _ ↦ h m)
+  refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W hW ↦ ?_
+  obtain ⟨hP, he, m, hm, hm'⟩ := hA W hW
+  exact ⟨m, hm, ⟨hP, he, hm'⟩, hfg W hW⟩
+
+/-- Cover a traversal by its `L^(k-j)` earlier traversals in [WL] `eq:generation-production`
+and `eq:species-sums`, allowing different current and production weights. -/
+theorem tsum_generation_le (hjk : j ≤ k)
+    (h : ∀ 𝔪 : κ × ℕ, ∑' W, {W | W ∈ P ∧ W.IsMadeAtStep j (hjk.trans hk) (.inl 𝔪)}.indicator
+      g W ≤ B) (𝔫 : κ × ℕ)
+    (hfg : ∀ W ∈ P, (W.1 : ℕ) + 1 = j → 𝔫 ∈ W.2.traversalsAt (C.L ^ k) → f W ≤ g W) :
+    ∑' W, {W | W ∈ P ∧ (W.1 : ℕ) + 1 = j ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}.indicator f W ≤
+      (C.L : ℝ≥0∞) ^ (k - j) * B := by
+  let r := C.L ^ (k - j)
+  let I := Ico (𝔫.2 * r) (𝔫.2 * r + r)
+  refine (tsum_made_le hjk h ?_ (I.image (Prod.mk 𝔫.1)) ?_).trans ?_
+  · exact fun W hW ↦ hfg W hW.1 hW.2.1 hW.2.2
+  · rintro W ⟨hP, he, hn⟩
+    obtain ⟨m, hm, hm'⟩ := W.2.exists_mem_traversalsAt_liesIn (pow_pos C.L_pos j)
+      (pow_dvd_pow C.L hjk) hn
+    have hdiv : m.2 / r = 𝔫.2 := by
+      have heq : C.L ^ k = r * C.L ^ j := by rw [← pow_add, Nat.sub_add_cancel hjk]
+      simpa only [heq, Nat.mul_div_mul_right _ _ (pow_pos C.L_pos j)] using hm'.2
+    refine ⟨hP, he, m, mem_image.2 ⟨m.2, ?_, Prod.ext hm'.1.symm rfl⟩, hm⟩
+    rw [mem_Ico, ← hdiv]
+    exact ⟨Nat.div_mul_le_self _ _, Nat.lt_div_mul_add (pow_pos C.L_pos _)⟩
+  · refine mul_le_mul' ?_ le_rfl
+    rw [← Nat.cast_pow]
+    exact Nat.cast_le.2 (card_image_le.trans (by simp [I, r]))
+
 end TermGroup
 
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ} {Λ : ℝ}
@@ -307,11 +346,7 @@ theorem tsum_species_made_le (h : F.HasWeightedSpeciesProduction c P b) {j : ℕ
     {A : Set (TermGroup C γ t.label.ord_le)} (V : Finset (κ × ℕ))
     (hA : ∀ W ∈ A, W ∈ P ∧ (W.1 : ℕ) + 1 = j ∧ ∃ m ∈ V, m ∈ W.2.traversalsAt (C.L ^ j)) :
     ∑' W, A.indicator (F.stepWeight c) W ≤ #V * ENNReal.ofReal (b j) := by
-  rw [← nsmul_eq_mul, ← sum_const]
-  refine le_trans ?_ (sum_le_sum (s := V) fun m _ ↦ h j hj m)
-  refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W hW ↦ ?_
-  obtain ⟨hP, he, m, hm, hm'⟩ := hA W hW
-  exact ⟨m, hm, ⟨hP, he, hm'⟩, F.stepNorm_le_productionWeight c W⟩
+  exact TermGroup.tsum_made_le hj (h j hj) (fun W _ ↦ F.stepNorm_le_productionWeight c W) V hA
 
 /-- [WL] `lem:cross-wrapping`(ii), the first inequality of both lines of `eq:species-sums`. -/
 theorem tsum_species_le (h : F.HasWeightedSpeciesProduction c P b) (𝔫 : κ × ℕ) :
@@ -325,21 +360,8 @@ theorem tsum_species_le (h : F.HasWeightedSpeciesProduction c P b) (𝔫 : κ ×
       ⟨hW.1, rfl, hW.2⟩, le_rfl⟩
   intro j hj
   have hjk := (mem_Icc.1 hj).2
-  let r := C.L ^ (k - j)
-  let I := Ico (𝔫.2 * r) (𝔫.2 * r + r)
-  refine (h.tsum_species_made_le hjk (I.image (Prod.mk 𝔫.1)) ?_).trans ?_
-  · rintro W ⟨hP, he, hn⟩
-    obtain ⟨m, hm, hm'⟩ := W.2.exists_mem_traversalsAt_liesIn (pow_pos C.L_pos j)
-      (pow_dvd_pow C.L hjk) hn
-    have hdiv : m.2 / r = 𝔫.2 := by
-      have heq : C.L ^ k = r * C.L ^ j := by rw [← pow_add, Nat.sub_add_cancel hjk]
-      simpa only [heq, Nat.mul_div_mul_right _ _ (pow_pos C.L_pos j)] using hm'.2
-    refine ⟨hP, he, m, mem_image.2 ⟨m.2, ?_, Prod.ext hm'.1.symm rfl⟩, hm⟩
-    rw [mem_Ico, ← hdiv]
-    exact ⟨Nat.div_mul_le_self _ _, Nat.lt_div_mul_add (pow_pos C.L_pos _)⟩
-  · refine mul_le_mul' ?_ le_rfl
-    rw [← Nat.cast_pow]
-    exact Nat.cast_le.2 (card_image_le.trans (by simp [I, r]))
+  exact TermGroup.tsum_generation_le hjk (h j hjk) 𝔫
+    (fun W _ _ _ ↦ F.stepNorm_le_productionWeight c W)
 
 /-- Both inequalities of [WL] `eq:species-sums` together, including infinite separation. -/
 theorem tsum_species_le_of_decay {CS : ℝ} (hCS : 0 ≤ CS) {ρ : ℕ → ℝ} (hρ : 0 ≤ ρ k)

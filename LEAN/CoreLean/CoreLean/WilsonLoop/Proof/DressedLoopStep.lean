@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
+public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
@@ -803,6 +804,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @attached_slot_factor_le
   have _ := @cross_carry_le.{0}
   have _ := @carry_bound
+  -- [WL] `prop:carried-sup`: use production with θ at the earlier steps, the real
+  -- backgrounds at this step, then add the newly made groups for `eq:sup-clause`.
+  have _ := @FullDressedLoopForm.tsum_excess_le.{0}
+  have _ := @DressedLoopForm.tsum_supMultiplier_le_of_perInsertion.{0}
+  have _ := @FullDressedLoopForm.tsum_carried_sup_le.{0}
+  have _ := @FullDressedLoopForm.tsum_sup_clause_le.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
