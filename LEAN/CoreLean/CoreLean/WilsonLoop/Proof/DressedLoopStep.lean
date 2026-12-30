@@ -338,8 +338,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
   -- condition, and bound the sum over the connected vertex sets which meet a cube.
   have _ := @SimpleGraph.tsum_prod_le_of_rootedSumLE.{0, 0}
-  -- Use the rooted totals to supply the cube bound of `tsum_production_le`
-  -- ([WL] `thm:size-bound`), adding the extra polymer total for `prop:collar-count`.
+  -- Use [WL] `thm:size-bound` for the cube bound of `tsum_production_le`. Adding E'α
+  -- gives the bracket of `eq:collar-count` for `StepGroup` only. Collar occurrences,
+  -- exterior tensors and suprema over outer fields and the collar space remain open.
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
   -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use

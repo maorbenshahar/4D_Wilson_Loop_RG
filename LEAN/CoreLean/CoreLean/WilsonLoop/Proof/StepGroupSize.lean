@@ -98,7 +98,9 @@ end SimpleGraph
 namespace CoreLean.WilsonLoop
 
 /-- Counting every polymer as a free root saves the last, nonnegative term in
-[WL] `eq:size-bound-new`. At the collar take `A = Eα + E'α` (`prop:collar-count`). -/
+[WL] `eq:size-bound-new`. Taking `A = Eα + E'α` gives the bracket of `eq:collar-count`
+for groups modelled by `StepGroup`. The count with collar occurrences, exterior
+tensors and suprema over outer fields and the collar space remains open. -/
 theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO : 0 ≤ B + O) :
     A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
   rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
@@ -258,9 +260,12 @@ variable {Eα Eβ : ℝ} (hα : 0 ≤ Eα) (hβ : 0 ≤ Eβ)
 include hF hP hγ hΛ hτ hb hH hw hmajor hα hβ hE hf ho
 
 /-- The cube inequality of [WL] `eq:size-bound-new`, in the form used by
-`tsum_production_le`. Any partition supplying the two totals suffices. For
-`eq:collar-count` use `Eα + E'α` in place of `Eα` throughout. The real product
-`B` need agree with `eq:group-product` only on contributing groups. -/
+`tsum_production_le`. Any partition supplying the two totals suffices. The real product
+`B` need agree with `eq:group-product` only on contributing groups.
+
+Replacing `Eα` by `Eα + E'α` gives the bracket of `eq:collar-count` for `StepGroup`.
+The full `prop:collar-count` still needs the collar occurrences `ξ'`, exterior tensors
+and suprema over outer fields and the collar space. -/
 theorem sizeBound_of_rootedSumLE
     {B : StepGroup hk F P → ℝ}
     (hB : ∀ A Δ, A.IsMadeAt (.inr Δ) →
@@ -280,7 +285,9 @@ theorem sizeBound_of_rootedSumLE
 
 /-- [WL] `thm:size-bound` with a choice of nonnegative real products. The
 rooted estimates themselves ensure finiteness wherever the production estimate
-needs the product, also with the totals of `prop:collar-count`. -/
+needs the product. The substitution `Eα ↦ Eα + E'α` gives only the bracket of
+`eq:collar-count` for `StepGroup`. Groups with collar occurrences or exterior tensors
+and the suprema over outer fields and the collar space remain outside this result. -/
 theorem exists_sizeBound_of_rootedSumLE :
     ∃ B : StepGroup hk F P → ℝ, (∀ A, 0 ≤ B A) ∧
       (∀ A Δ, A.IsMadeAt (.inr Δ) →
