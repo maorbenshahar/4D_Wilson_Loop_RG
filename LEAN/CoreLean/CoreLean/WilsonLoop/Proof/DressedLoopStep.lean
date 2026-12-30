@@ -22,6 +22,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.FramePolarisation
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -541,6 +542,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
+  -- For the coupling of the underlying density step, identify the first family's real
+  -- moment in the chart of the frame ([WL] `lem:infinite-volume`(iii)).
+  have _ := @StepFrame.HasStepWith.exists_real_polBeta_first
   -- The new loop is the factor which the step and the operation carry from the old loop
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
