@@ -3572,6 +3572,7 @@ public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.Core.UncutFamily
