@@ -251,13 +251,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @IsCoordinateSetting.norm_groupTensor_parity.{0, 0, 0}
   have _ := @mem_tensorDisc_iff.{0}
   have _ := @norm_groupTensor_le_prod_members.{0, 0, 0, 0, 0}
-  -- [WL] `prop:marked-polymers`, `prop:marked-size`. Use the preceding tensor estimates
-  -- for the groups contained in each polymer of the expansion on ℓ₀.
+  -- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀. See the plan in `MarkedSize`.
+  -- Identify the two inner integrals for the same word, then bound its activity at
+  -- the background and at case (b) pairs using the preceding tensor estimates.
   have _ := @MarkedScales.markedExpansion.{0, 0}
   have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
   have _ := @MarkedWord.cover_support.{0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
-  have _ := @MarkedScales.singleAmplitude_le
+  have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
