@@ -3,27 +3,63 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellComposition
 
 /-!
-# Reduction of a defect over shells
+# Shell weights for the Galerkin defect
 
-In [WL] `lem:shell-reduction`, a block on shell `n` contributes a factor
-`shellWeight L β n` from `eq:defect-sources` and a possible loss of the ratio of the
-spacings. The two choices in `IsShellExponent` bound their product by a power of the
-shell separation. `IsShellDist.sum_mul_defect_le` then uses `IsShellDist.sum_le` once,
-over all blocks together. This replaces the geometric series in the paper by a single
-power of `L`.
+## Main definitions
+
+* `shellWeight L β n` is the factor ϖ in the source bound on shell `n`.
+* `IsShellExponent` records the two choices of exponent and constant for the ratio
+  of the spacings in [WL] `lem:shell-reduction`.
+
+## Main statements
+
+* `shellWeight_mul_max_le` controls the product of the weight and the spacing loss
+  on arbitrary shells. `shellWeight_mul_max_le_of_le_add_one` uses exponent `β` when
+  the intermediate shell is at most one above the output.
+* `IsShellDist.sum_mul_defect_le` sums the contributions from the two legs of the defect.
+
+## Implementation notes
+
+After cancellation of the intermediate spacing, the cost grows with the shell
+separation. Applying `IsShellDist.sum_le` once over all blocks absorbs this growth
+and replaces the geometric series in the paper by a single power of `L`.
+
+## References
+
+* [WL] `lem:shell-reduction`, `eq:defect-sources`, `eq:shell-reduction`,
+  `eq:shell-reduction-general`.
+* Core `lem:summation` and Supplement `lem:shell-composition`.
 -/
 
 public section
 
+namespace CoreLean.WilsonLoop
+
 open Real
 
-namespace Real
+section Weight
 
 variable {L β : ℝ} {n j : ℤ}
 
 /-- The weight ϖ of [WL] `eq:defect-sources`, extended by one to all negative shells. -/
 @[expose] noncomputable def shellWeight (L β : ℝ) (n : ℤ) : ℝ :=
   L ^ (-β * max (n : ℝ) 0)
+
+/-- The weight of [WL] `eq:defect-sources` is positive for positive block size. -/
+theorem shellWeight_pos (hL : 0 < L) : 0 < shellWeight L β n :=
+  rpow_pos_of_pos hL _
+
+/-- Nonnegativity of the weight of [WL] `eq:defect-sources`. -/
+theorem shellWeight_nonneg (hL : 0 ≤ L) : 0 ≤ shellWeight L β n :=
+  rpow_nonneg hL _
+
+/-- The extra shell and shell zero have unit weight in [WL] `eq:defect-sources`. -/
+@[simp] theorem shellWeight_of_nonpos (hn : n ≤ 0) : shellWeight L β n = 1 := by
+  rw [shellWeight, max_eq_right (show (n : ℝ) ≤ 0 by exact_mod_cast hn), mul_zero, rpow_zero]
+
+/-- The weight on the shared shells of [WL] `eq:defect-sources`. -/
+theorem shellWeight_of_nonneg (hn : 0 ≤ n) : shellWeight L β n = L ^ (-β * n) := by
+  rw [shellWeight, max_eq_left (show (0 : ℝ) ≤ n by exact_mod_cast hn)]
 
 /-- Transport the weight of [WL] `eq:defect-sources` to the output shell. -/
 theorem shellWeight_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (n j : ℤ) :
@@ -39,8 +75,7 @@ theorem shellWeight_mul_max_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (hβ' : β ≤ 1)
     shellWeight L β n * max 1 (L ^ ((n : ℝ) - j)) ≤
       L ^ (-β * j) * L ^ (max β (1 - β) * |(j : ℝ) - n|) := by
   have h : 0 < L := by linarith
-  rw [mul_max_of_nonneg _ _ (show 0 ≤ shellWeight L β n by unfold shellWeight; positivity),
-    mul_one, max_le_iff]
+  rw [mul_max_of_nonneg _ _ (shellWeight_pos h).le, mul_one, max_le_iff]
   constructor
   · refine (shellWeight_le hL hβ n j).trans ?_
     gcongr
@@ -62,9 +97,9 @@ theorem shellWeight_mul_max_le_of_le_add_one (hL : 1 ≤ L) (hβ : 0 ≤ β) (hn
     linarith
   rw [mul_comm]
   exact mul_le_mul (max_le hL h) (shellWeight_le hL hβ n j)
-    (by unfold shellWeight; positivity) (by positivity)
+    (shellWeight_nonneg (zero_le_one.trans hL)) (by positivity)
 
-end Real
+end Weight
 
 variable {X : Type*} {d : X → X → ℝ} {m : X → ℤ} {s : Finset X} {y : X}
   {L β p K W η A B r c : ℝ}
@@ -82,7 +117,7 @@ theorem IsShellExponent.weight_mul_one_add_le (hp : IsShellExponent m s y L β p
     (hL : 1 ≤ L) (hβ : 0 ≤ β) (hβ' : β ≤ 1) {w : X} (hw : w ∈ s) :
     shellWeight L β (m w) * (1 + L ^ ((m w : ℝ) - m y)) ≤
       (1 + K) * (L ^ (-β * m y) * L ^ (p * |(m y : ℝ) - m w|)) := by
-  have h : 0 ≤ shellWeight L β (m w) := by unfold shellWeight; positivity
+  have h : 0 ≤ shellWeight L β (m w) := shellWeight_nonneg (zero_le_one.trans hL)
   rw [mul_add, mul_one, add_mul, one_mul]
   refine add_le_add ((shellWeight_le hL hβ (m w) (m y)).trans ?_) ?_
   · have : β ≤ p := by cases hp <;> simp
@@ -127,3 +162,5 @@ theorem IsShellDist.sum_mul_defect_le (hd : IsShellDist d m W)
       gcongr _ * ?_ * _
       exact hp.weight_mul_one_add_le hL hβ hβ' hw
     _ = _ := by ring
+
+end CoreLean.WilsonLoop

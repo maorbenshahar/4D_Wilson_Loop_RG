@@ -668,10 +668,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
   have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).

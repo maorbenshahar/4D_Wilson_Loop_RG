@@ -1,14 +1,21 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellReduction
+public import CoreLean.WilsonLoop.Core.ShellWeight
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.SesquilinearForm.Galerkin
 public import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Shell reduction for the Galerkin defect of two runs
 
+## Main definitions
+
 * `HasBlockKernelBound` tests an operator on sources supported in a single block.
   The two lattices, block families and fibres may differ.
+* `weightedShellNorm` takes the supremum of the local shell norms with exponential
+  decay and the ratio of the two shell spacings.
+
+## Main statements
+
 * `HasBlockKernelBound.of_lift_neighbors` and `.of_lift_tails` estimate the leg
   from a defect source to the evaluation point, using the lift on propagator rows.
 * `weightedShellNorm_le` gives the weighted extension for the other leg.
@@ -16,8 +23,17 @@ public import Mathlib.Analysis.Normed.Group.Basic
   `lem:shell-reduction`. It takes the source estimates as inputs so that Supplement
   `prop:data-operators`(i) can use it before `prop:form-galerkin`.
 
+## Implementation notes
+
 The block index set can include the extra shell, with empty output blocks there.
 We use arbitrary nonnegative upper bounds for sup norms, including on empty blocks.
+
+## References
+
+* [WL] `lem:galerkin`, `lem:shell-reduction`, `eq:defect-sources`, `eq:leg-one`,
+  `eq:leg-two`, `eq:lift-tails`, `eq:weighted-shell-norm`, `eq:shell-reduction`,
+  `eq:shell-reduction-general`.
+* Supplement `prop:data-operators`(i) and `prop:form-galerkin`.
 -/
 
 public section
@@ -45,11 +61,11 @@ theorem mono {T : (Y → F) → X → E} {l : ι → κ → ℝ} (h : HasBlockKe
   intro y w x hx f hf M hM hfM
   exact (h hx hf hM hfM).trans (mul_le_mul_of_nonneg_right (hle y w) hM)
 
-open Classical in
 /-- A bound on each point entry and a sum over each source block give the block
 test. In [WL] `eq:leg-one`, the entry bound comes from pairing a point source
 against the lifted row of the symmetric propagator, including the volume factor. -/
-theorem of_row_sum [Fintype Y] {T : (Y → F) →ₗ[R] (X → E)} {row : X → Y → ℝ}
+theorem of_row_sum [Fintype Y] [DecidableEq Y] [∀ w, DecidablePred (· ∈ b w)]
+    {T : (Y → F) →ₗ[R] (X → E)} {row : X → Y → ℝ}
     (hr : ∀ x z, 0 ≤ row x z)
     (he : ∀ x z u, ‖T (Pi.single z u) x‖ ≤ row x z * ‖u‖)
     (hs : ∀ y w x, x ∈ a y → ∑ z ∈ (b w).toFinset, row x z ≤ k y w) :
@@ -183,10 +199,19 @@ theorem HasBlockKernelBound.of_value_bound
 
 end Lift
 
-/-- [WL] `eq:weighted-shell-norm` of a field with local shell norms `u v`. -/
+/-- [WL] `eq:weighted-shell-norm` of a field with local shell norms `u v`.
+For the finite family of blocks of a local sequence, this is a maximum. For an infinite
+family unbounded above, the real supremum in Lean is zero. -/
 @[expose] noncomputable def weightedShellNorm (d : ι → ι → ℝ) (ℓ : ι → ℝ)
     (δ : ℝ) (u : ι → ℝ) (w : ι) : ℝ :=
   ⨆ v, exp (-(δ * d w v)) * (ℓ w / ℓ v) * u v
+
+/-- Each term in [WL] `eq:weighted-shell-norm` is bounded by the weighted norm
+on a finite family of blocks. -/
+theorem le_weightedShellNorm [Finite ι] (d : ι → ι → ℝ) (ℓ : ι → ℝ) (δ : ℝ)
+    (u : ι → ℝ) (w v : ι) :
+    exp (-(δ * d w v)) * (ℓ w / ℓ v) * u v ≤ weightedShellNorm d ℓ δ u w :=
+  le_ciSup (Set.finite_range fun i ↦ exp (-(δ * d w i)) * (ℓ w / ℓ i) * u i).bddAbove v
 
 /-- The weighted extension of [WL] `lem:shell-reduction`, with the local bound of
 `Gᴮ g` in the possibly larger distance of run B. -/
@@ -224,7 +249,7 @@ theorem HasBlockKernelBound.norm_le_of_defect {b : ι → Set Y} {T : (Y → F) 
     {x : X} (hx : x ∈ a y) :
     ‖T s x‖ ≤ ∑ w, A * (ℓ y + ℓ y ^ 2 / ℓ w) * exp (-(r * d y w)) *
       (B * shellWeight L β (m w) * ℓ w * exp (-(r * d w y'))) := by
-  have hw (w : ι) : 0 ≤ shellWeight L β (m w) := by unfold shellWeight; positivity
+  have hw (w : ι) : 0 ≤ shellWeight L β (m w) := shellWeight_nonneg (zero_le_one.trans hL)
   refine (hT.norm_le_sum_of_cover hb (fun w ↦ ?_) hs hx).trans (Finset.sum_le_sum fun w _ ↦ ?_)
   · have := hw w
     have := hq w
@@ -289,7 +314,7 @@ theorem shell_reduction {U V H J : Type*} [NormedAddCommGroup H] [Module R H]
   have ht (w : ι) : 0 ≤ ℓ y + ℓ y ^ 2 / ℓ w :=
     add_nonneg (hpos y).le (div_nonneg (sq_nonneg _) (hpos w).le)
   have hg := mul_nonneg hB (norm_nonneg g)
-  have h := hd.sum_mul_defect_le hp hL hβ hβ' hη hℓ hA hg hr hW hsum y'
+  have h := IsShellDist.sum_mul_defect_le hd hp hL hβ hβ' hη hℓ hA hg hr hW hsum y'
   have e₂ := (h₂.norm_le_of_defect hb₂ hd hdB hr.le hρ hδ hL hA hg
     (fun w ↦ (hpos w).le) ht (fun _ ↦ le_rfl) hs₂ hx).trans h
   have e₁ := (h₁.norm_le_of_defect hb₁ hd hdB hr.le hρ hδ hL hA hg
