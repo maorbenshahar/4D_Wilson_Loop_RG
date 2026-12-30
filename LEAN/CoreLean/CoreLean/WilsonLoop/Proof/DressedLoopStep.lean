@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.BackgroundGauge
+public import CoreLean.WilsonLoop.Core.ScaledActivities
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -537,6 +538,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- own flat witness.
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
+  -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
+  have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
