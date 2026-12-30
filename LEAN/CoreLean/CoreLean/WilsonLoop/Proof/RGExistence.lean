@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
@@ -280,6 +281,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- coefficients with those of the construction on each history ([WL] lem:infinite-volume(iv)).
   have _ := @ZeroCouplingSetting.exists_stepBeta_eq
   have _ := @ZeroCouplingSetting.historyStepBeta_eq_of_le
+  -- At each order use the common constants of the step worlds to compare the first
+  -- limit on the covers with the history coefficient, then use it on every cover.
+  have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
+  have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- L5 of U15-6 (the frame's first families are step families of our functional) reads the
   -- prefactor of the step as the normalisation of its level ([WL] lem:zero-coupling-family, the
   -- proof) and the old totals through old families on one torus (Core def:old-terms).

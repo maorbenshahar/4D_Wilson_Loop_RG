@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
@@ -556,6 +557,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
   have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
+  -- The limit on covers supplies the history coefficient of this density step
+  -- on the original torus as well ([WL] `lem:infinite-volume`(i)).
+  have _ := @matchesStepMoment_ofFrame
+  have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- The new loop is the factor which the step and the operation carry from the old loop
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
