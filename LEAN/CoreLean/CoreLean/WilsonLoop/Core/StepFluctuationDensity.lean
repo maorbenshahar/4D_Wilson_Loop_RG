@@ -13,8 +13,8 @@ public import CoreLean.WilsonLoop.Core.CutoffIntegral
   the torus is the whole torus.
 * `FluctStep.integral_eq_gaussianOfForm` transports the integral to the free bonds
   when the density exponents agree on the support of the cut-off.
-* `FluctStep.exp_zeroIdentity_eq` identifies the prefactor of the step with the
-  exponential of the order-zero sum.
+* `FluctStep.exp_zeroTotal_eq`, `FluctStep.exp_zeroIdentity_eq` identify the prefactor of the
+  step with the exponential of the order-zero sum.
 
 ## Proof
 
@@ -146,14 +146,12 @@ theorem integral_eq_gaussianOfForm (hχ₀ : IsStepCutoff χ 𝔫.εf) (hχ : �
 
 end Density
 
-/-- **The prefactor of Core `eq:step-torus-identity`** is the exponential of the
-order-zero sum ([WL] `eq:zero-coupling-family`). Take `σ₀ = 1` as it cancels at each
-coarse bond. -/
-theorem exp_zeroIdentity_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hΛ : 𝒢.Λ = univ) {E : TermFamily (N := N) 𝒢.S} (hid : X.ZeroIdentity E)
+/-- **The prefactor of Core `eq:step-torus-identity`** is the exponential of `zeroTotal`, the
+value of the order-zero sum ([WL] `eq:zero-coupling-family`), with no family. Take `σ₀ = 1` as it
+cancels at each coarse bond. -/
+theorem exp_zeroTotal_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hΛ : 𝒢.Λ = univ)
     (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
-    Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
-        regularSumAt hG (n + 1) E 𝒢.D.U z) =
+    Complex.exp X.zeroTotal =
       (((𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
         (1 * ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR hG)))⁻¹) ^
           Fintype.card (Bd 𝒢.S (n + 1)) : ℝ) : ℂ) *
@@ -165,14 +163,30 @@ theorem exp_zeroIdentity_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   have hπ : 0 < 2 * Real.pi := by positivity
   have hdet (d : ℝ) : Real.exp (Real.log X.gauss - d * Real.log (2 * Real.pi / 𝔫.F.γr)) =
       (𝔫.F.γr / (2 * Real.pi)) ^ d * X.gauss := by
-    rw [sub_eq_neg_add, Real.exp_add, Real.exp_log hid.pos,
+    rw [sub_eq_neg_add, Real.exp_add, Real.exp_log (X.sum_Ed le_rfl).1,
       Real.rpow_def_of_pos (div_pos hγ hπ), ← inv_div (2 * Real.pi), Real.log_inv]
     ring_nf
-  rw [hid.total, Complex.exp_add, ← Complex.ofReal_exp, hdet, Complex.exp_sum]
+  rw [zeroTotal, Complex.exp_add, ← Complex.ofReal_exp, hdet, Complex.exp_sum]
   simp_rw [fun c ↦ (hJ c).2 1 one_pos]
   rw [← Complex.ofReal_prod, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
   push_cast
   ring
+
+/-- **The prefactor of Core `eq:step-torus-identity`** is the exponential of the
+order-zero sum ([WL] `eq:zero-coupling-family`) (`exp_zeroTotal_eq`). -/
+theorem exp_zeroIdentity_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    (hΛ : 𝒢.Λ = univ) {E : TermFamily (N := N) 𝒢.S} (hid : X.ZeroIdentity E)
+    (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
+    Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
+        regularSumAt hG (n + 1) E 𝒢.D.U z) =
+      (((𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
+        (1 * ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR hG)))⁻¹) ^
+          Fintype.card (Bd 𝒢.S (n + 1)) : ℝ) : ℂ) *
+        ((∏ c : Bd 𝒢.S (n + 1),
+          (1 * |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
+            (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) * X.gauss := by
+  rw [hid.total_eq_zeroTotal]
+  exact X.exp_zeroTotal_eq hΛ hq
 
 /-- The two identities needed at a new background in Core `eq:step-torus-identity`.
 The order-zero sum accounts for all factors outside the normalised integral. -/
