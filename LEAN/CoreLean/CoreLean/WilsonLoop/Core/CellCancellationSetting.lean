@@ -133,6 +133,16 @@ theorem onBonds_of_forall_ne (Γ : NCGraph q R Ed) (y : Z4) (A : Fin 4 → (Fin 
     {c : Ed} (hc : ∀ b, Γ.bond b ≠ c) : onBonds Γ y A c = 0 :=
   Function.extend_apply' _ _ _ fun ⟨b, hb⟩ ↦ hc b hb
 
+/-- The restriction to the edges other than the bonds of `Q` vanishes at the bonds of `Q`. -/
+@[simp]
+theorem outF_bond (Γ : NCGraph q R Ed) (F : V hG Ed) (b : BondQ q R) : outF Γ F (Γ.bond b) = 0 :=
+  ite_eq_left ⟨b, rfl⟩
+
+/-- The restriction to the edges other than the bonds of `Q` keeps the values at these edges. -/
+theorem outF_of_forall_ne (Γ : NCGraph q R Ed) (F : V hG Ed) {c : Ed} (hc : ∀ b, Γ.bond b ≠ c) :
+    outF Γ F c = F c :=
+  ite_eq_right fun ⟨b, hb⟩ ↦ hc b hb
+
 /-- **An affine form is exact up to its curvature** (Supplement, `lem:cell-cancellation`, Step 5),
 on the edges of `𝒢`: `𝟏_Q A = dμ + 𝟏_Q L^F_y - 𝟏_o dμ` for `A_ν(n) = g_ν + ∑_κ n_κ G_{κν}` and `F =
 G - Gᵀ`, where `𝟏_o` is the restriction to the edges other than the bonds of `Q`. -/
@@ -156,15 +166,11 @@ theorem onBonds_eval (Γ : NCGraph q R Ed) (y : Z4) (g : Fin 4 → gc hG)
     have hsrc : (fun i ↦ lpt b.1.1 i - (y i : ℝ)) = fun i ↦ ((b.1.1 - y) i : ℝ) := by
       funext i
       simp
-    have hout : outF Γ (dl Γ fun w ↦ AffineOneForm.potential g S fun i ↦ w i - y i)
-        (Γ.bond b) = 0 := ite_eq_left ⟨b, rfl⟩
-    rw [Pi.add_apply, Pi.sub_apply, hout, onBonds_bond, onBonds_bond, sub_zero, dl, Γ.src_bond,
+    rw [Pi.add_apply, Pi.sub_apply, outF_bond, onBonds_bond, onBonds_bond, sub_zero, dl, Γ.src_bond,
       Γ.tgt_bond, htgt, hsrc]
     exact AffineOneForm.eval_eq_potential_add_linearOfCurvature g S b.1.2 _
   · have hc' : ∀ b, Γ.bond b ≠ c := fun b hb ↦ hc ⟨b, hb⟩
-    have hout : outF Γ (dl Γ fun w ↦ AffineOneForm.potential g S fun i ↦ w i - y i) c =
-        dl Γ (fun w ↦ AffineOneForm.potential g S fun i ↦ w i - y i) c := ite_eq_right hc
-    rw [Pi.add_apply, Pi.sub_apply, hout, onBonds_of_forall_ne Γ y _ hc',
+    rw [Pi.add_apply, Pi.sub_apply, outF_of_forall_ne Γ _ hc', onBonds_of_forall_ne Γ y _ hc',
       onBonds_of_forall_ne Γ y _ hc', zero_sub, add_neg_cancel]
 
 /-- **Step 5 of the proof of `lem:cell-cancellation`** (Supplement): for a gauge-invariant function

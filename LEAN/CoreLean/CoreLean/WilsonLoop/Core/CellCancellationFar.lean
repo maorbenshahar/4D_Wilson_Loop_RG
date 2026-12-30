@@ -254,9 +254,7 @@ theorem exp_le_of_not_isNearCell (H : CellHyp hG Γ δ r CΦ Φ0 ϑ M cells Xs W
     linarith [Real.exp_pos (-δ * infDist e (Xs X) / 64)]
   · have h₁ := mul_le_mul_of_nonneg_left (H.le_infDist_of_not_isNearCell hk he) hδ₀.le
     have h₂ := mul_lt_mul_of_pos_left (not_le.1 hX) hδ₀
-    have h₃ : Real.exp (1 / 2) ≤ 2 := by
-      have hsq : Real.exp (1 / 2) ^ 2 = Real.exp 1 := by rw [← Real.exp_nat_mul]; norm_num
-      exact le_of_sq_le_sq (by linarith [Real.exp_one_lt_d9]) (by norm_num)
+    have h₃ := RelativeAverage.exp_half_le_two
     rw [zero_add, ← Real.exp_add]
     calc _ ≤ Real.exp (1 / 2 + (-δ * R / 8 + -δ * infDist e (Xs X) / 64)) :=
           Real.exp_le_exp.2 (by linarith)
