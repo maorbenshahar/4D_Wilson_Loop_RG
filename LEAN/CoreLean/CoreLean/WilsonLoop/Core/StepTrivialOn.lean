@@ -16,6 +16,10 @@ fields (`Label.univStepTermIndex`).
 
 A term can thus omit in `K` the large fields which another term creates there, and create them at a
 later step (`Core/StepTransfer.lean`); [WL] `lem:matched-decomposition` compares such terms.
+`Label.StepTermIndex.IsTrivializedOn K p p'` says that the sets of the index `p'` are those of `p`
+made trivial in `K`, for indices of the steps of two labels.  The label and the marks of the two
+steps then agree outside `K` and are trivial in `K` (`IsTrivializedOn.newS_choice`,
+`IsTrivializedOn.answers_eq`, `IsTrivializedOn.answers_eq_trivial`).
 
 ## References
 
@@ -52,5 +56,73 @@ theorem exists_trivialOn (hℓ : ℓ.AgreeIn (top C ord hk.le) ((C.r (ord + 1) h
       union_comm]
   · rw [hR, univStepTermIndex_R, glueOn, empty_inter, empty_union]
   · rw [hΛ, univStepTermIndex_newΛ, glueOn, univ_inter, union_sdiff_self_eq_union, union_comm]
+
+/-! ### Indices with the same sets outside `K` -/
+
+/-- **A cube of `𝗌_{n+1}` in `Λ_{n+1}` has the trivial answers** (Core, `def:local-density`): it
+lies in `Ω_{n+1}` and not in `𝖱`. -/
+theorem answers_eq_trivial_of_mem_newΛ (p : ℓ.StepTermIndex hk) {c : (C.s (ord + 1) hk).Idx}
+    (hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ p.newΛ) :
+    p.answers c = (true, false, true) := by
+  have hΩ := CubeSystem.subset_of_mem_cascadeRegions p.newΛ_mem_cascadeRegions hc
+  have hR : c ∉ p.R := fun h ↦
+    CubeSystem.parent_notMem_of_mem_cascadeRegions p.newΛ_mem_cascadeRegions h hc
+  simp only [answers, hΩ, hR, hc, decide_true, decide_false]
+
+variable {ℓ' : Label C ord}
+
+/-- **The index `p'` has the sets of the index `p` outside the union `K` of cubes of `𝗋_{n+1}`, and
+is trivial in `K`** (Core, `lem:step-gluing`, for the trivial index in `K`), where `Ω_{n+1}` and
+`Λ_{n+1}` contain every cube and `𝖱` none.  The indices belong to the steps of two labels. -/
+structure IsTrivializedOn (K : Finset (C.r (ord + 1) hk).Idx) (p : ℓ.StepTermIndex hk)
+    (p' : ℓ'.StepTermIndex hk) : Prop where
+  region_eq : (p'.region : Finset (C.r (ord + 1) hk).Idx) = (p.region : Finset _) ∪ K
+  R_eq : p'.R = p.R \ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) K
+  newΛ_eq : p'.newΛ = p.newΛ ∪ K
+
+namespace IsTrivializedOn
+
+variable {p : ℓ.StepTermIndex hk} {p' : ℓ'.StepTermIndex hk} (h : p.IsTrivializedOn K p')
+include h
+
+/-- Outside `K` the two indices have the same answers. -/
+theorem answers_eq {c : (C.s (ord + 1) hk).Idx}
+    (hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∉ K) : p'.answers c = p.answers c := by
+  simp only [answers, h.region_eq, h.R_eq, h.newΛ_eq, mem_union, mem_sdiff, mem_refine, hc,
+    or_false, not_false_eq_true, and_true]
+
+/-- In `K` the second index has the trivial answers. -/
+theorem answers_eq_trivial {c : (C.s (ord + 1) hk).Idx}
+    (hc : parent (C.s (ord + 1) hk) (C.r (ord + 1) hk) c ∈ K) :
+    p'.answers c = (true, false, true) :=
+  p'.answers_eq_trivial_of_mem_newΛ (h.newΛ_eq ▸ mem_union_right _ hc)
+
+/-- **The set `S_{n+1}` of the second index is that of the first without `K`** (Core, `eq:new-s`),
+if `Λ_{n+1}` contains the cubes about the boundary of `K`: then so does `Ω_{n+1}`, and
+`Ω_{n+1} ∪ K` has the boundary layer of `Ω_{n+1}` outside `K` and none in `K`. -/
+theorem newS_choice (hK : HasFreeCollar K p.newΛᶜ) :
+    p'.choice.newS = p.choice.newS \ (C.r (ord + 1) hk).unionSites K := by
+  have hΛΩ := CubeSystem.subset_of_mem_cascadeRegions p.newΛ_mem_cascadeRegions
+  have hcol : ∀ {Q}, Q ∈ enlarge K \ shrink 1 K → Q ∈ (p.region : Finset _) := fun hQ ↦
+    hΛΩ (by simpa using disjoint_right.1 hK hQ)
+  have hlayer : ((p.region : Finset _) ∪ K) \ shrink 1 ((p.region : Finset _) ∪ K) =
+      ((p.region : Finset _) \ shrink 1 p.region) \ K := by
+    ext Q
+    by_cases hQ : Q ∈ K
+    · have : Q ∈ shrink 1 ((p.region : Finset _) ∪ K) := mem_shrink.2 fun Q' hQQ' ↦
+        mem_union.2 <| or_iff_not_imp_right.2 fun hQ' ↦ hcol <| mem_sdiff.2
+          ⟨mem_enlarge.2 ⟨Q, hQ, hQQ'⟩, fun hs ↦ hQ' (shrink_subset 1 _ hs)⟩
+      simp [this, hQ]
+    · have : Q ∈ shrink 1 ((p.region : Finset _) ∪ K) ↔ Q ∈ shrink 1 (p.region : Finset _) :=
+        ⟨fun hs ↦ mem_shrink.2 fun Q' hQQ' ↦ (mem_union.1 (mem_shrink.1 hs Q' hQQ')).elim id
+          fun hQ' ↦ hcol <| mem_sdiff.2 ⟨subset_enlarge _ hQ',
+            fun hs' ↦ hQ (mem_shrink.1 hs' Q hQQ'.symm)⟩,
+          fun hs ↦ shrink_mono subset_union_left 1 hs⟩
+      simp [this, hQ]
+  rw [StepChoice.newS, StepChoice.newS, R_choice, R_choice, StepChoice.ofCascade_region,
+    StepChoice.ofCascade_region, h.region_eq, h.R_eq, hlayer, unionSites_sdiff _ K,
+    unionSites_sdiff _ (refine _ _ K), unionSites_refine (C.s_side_dvd_r hk), union_sdiff_distrib]
+
+end IsTrivializedOn
 
 end CoreLean.WilsonLoop.Label.StepTermIndex
