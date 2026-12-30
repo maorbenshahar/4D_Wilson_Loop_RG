@@ -474,6 +474,7 @@ public import CoreLean.WilsonLoop.Core.CauchyPotentials
 public import CoreLean.WilsonLoop.Core.CellCentreBall
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellLinearGauge
 public import CoreLean.WilsonLoop.Core.CellMoments
 public import CoreLean.WilsonLoop.Core.CellNorms
 public import CoreLean.WilsonLoop.Core.CellReindex
@@ -601,6 +602,8 @@ public import CoreLean.WilsonLoop.Core.ChainSupports
 public import CoreLean.WilsonLoop.Core.ChainThirdCentre
 public import CoreLean.WilsonLoop.Core.ChainThirdField
 public import CoreLean.WilsonLoop.Core.ChainTorusSides
+public import CoreLean.WilsonLoop.Core.ChainWeight
+public import CoreLean.WilsonLoop.Core.ChainWeightSum
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChangeTermsComplex
@@ -2142,6 +2145,7 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationTreatedCosts
 public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
 public import CoreLean.WilsonLoop.Core.OrderZeroGrid
 public import CoreLean.WilsonLoop.Core.OrderZeroStep
@@ -2494,6 +2498,12 @@ public import CoreLean.WilsonLoop.Core.ScalesCellCentres
 public import CoreLean.WilsonLoop.Core.ScalesDilation
 public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.ScalesShift
+public import CoreLean.WilsonLoop.Core.SecondClassAction
+public import CoreLean.WilsonLoop.Core.SecondClassCosts
+public import CoreLean.WilsonLoop.Core.SecondClassFactor
+public import CoreLean.WilsonLoop.Core.SecondClassGain
+public import CoreLean.WilsonLoop.Core.SecondClassMass
+public import CoreLean.WilsonLoop.Core.SecondClassSupport
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
@@ -3083,6 +3093,7 @@ public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
 public import CoreLean.WilsonLoop.Core.SuccessiveSequences
 public import CoreLean.WilsonLoop.Core.SummationNumbers
+public import CoreLean.WilsonLoop.Core.SummedFactors
 public import CoreLean.WilsonLoop.Core.SupportActionExpansion
 public import CoreLean.WilsonLoop.Core.SupportAverageDerivative
 public import CoreLean.WilsonLoop.Core.SupportAverageLayers
@@ -4565,6 +4576,8 @@ public import CoreLean.WilsonLoop.Proof.CarrierChoices
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellEnergyPolarisation
+public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Proof.CellKernelForm
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
@@ -4595,6 +4608,7 @@ public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
+public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
@@ -4624,6 +4638,7 @@ public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.Haar
