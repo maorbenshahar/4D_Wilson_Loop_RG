@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -842,6 +843,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
+  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
+  have _ := @affineActionHessian_eq
+  have _ := @cellIdentity_infiniteVolume
+  have _ := @exists_unit_curvature
+  have _ := @abs_beta_sub_le
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

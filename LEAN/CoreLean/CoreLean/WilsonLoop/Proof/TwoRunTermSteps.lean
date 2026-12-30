@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -263,6 +264,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- The coefficients of the two runs are those of the families of the construction on both tori
   -- (eq:coupling-differences, eq:beta-definition).
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
+  -- Supplement `lem:cell-identity` and `lem:affine-two-runs` at a common physical scale.
+  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
+  have _ := @affineActionHessian_eq
+  have _ := @cellIdentity_infiniteVolume
+  have _ := @exists_unit_curvature
+  have _ := @abs_beta_sub_le
   -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
   -- `lem:two-run-recursion`).
   have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
