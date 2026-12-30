@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
+public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -401,6 +402,10 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
+  -- On the selected last density, combine the three estimates on the support and integrate
+  -- with `eq:constant-difference` at E₀ = t₀.action.const, giving the factor t₀.expNegConst.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
+  have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
   -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
   -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
   -- is such a sequence.
