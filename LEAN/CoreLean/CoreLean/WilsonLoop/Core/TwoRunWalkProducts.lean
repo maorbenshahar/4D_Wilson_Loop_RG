@@ -33,7 +33,8 @@ section Averaging
 variable {T κ J : Type*}
 
 /-- Nonnegative walk numbers and their common finite-subset bound on each fibre
-(Core `eq:walk-expansion-majorant`). For walks, take `key` to be the first cube and radius. -/
+(Core `eq:walk-expansion-majorant`). For walks, take `key` to be `RWalk.key`,
+whose radius lies in `Fin (RW + 1)` as required by `linkKeys`. -/
 structure HasFibreMajorant (key : T → κ) (b : T → ℝ) (B : ℝ) : Prop where
   nonneg : ∀ t, 0 ≤ b t
   bound_nonneg : 0 ≤ B
