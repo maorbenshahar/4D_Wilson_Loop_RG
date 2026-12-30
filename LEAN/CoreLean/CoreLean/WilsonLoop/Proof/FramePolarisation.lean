@@ -14,11 +14,11 @@ successive tori. Here we supply the one-torus input, including the trace normali
 * `DensityConstants.familyTotal_realPart` and `DensityConstants.im_familyCoeff_realPart` give
   the total and the reality of the moment after taking the real part of each term.
 * `TorusStep.im_familyCoeff_E` applies this to the first family at any minimiser constants.
-* `StepWorld.real_polBeta_of_im_familyCoeff_eq_zero` identifies every trace moment of a family
+* `StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta` identifies every trace moment of a family
   with real moment in the normalised trace convention.
 * `StepFrame.IsCoefficient.exists_isPolarisationCoeff` supplies a trace expansion in the
-  reference chart. `StepFrame.HasStepWith.exists_real_polBeta_first` gives the real moments
-  there for the first family of a matching torus step.
+  reference chart. `StepFrame.HasStepWith.im_familyCoeff_first` gives reality when the
+  first family is obtained by taking real parts.
 * `StepFrame.isCoefficient_mul_of_isRefCoefficient` returns a real reference coefficient
   to the frame in the normalised trace convention.
 
@@ -30,8 +30,8 @@ The family inside `StepFrame.IsCoefficient` is an `OldFamily`. The complex ident
 We keep the chart, reference length and constants fixed in both directions.
 
 In the proof of `step_density_tori`, the world is available on the frame with the torus
-sequence. Apply `StepFrame.HasStepWith.exists_real_polBeta_first` there, before transporting
-the step back, or use `StepFrame.HasStepWith.of_withSeq` with `StepFrame.SeqAgree.symm`.
+sequence. Apply `StepFrame.HasStepWith.exists_isCoefficient_first` and then
+`StepFrame.IsCoefficient.exists_isPolarisationCoeff` there before transporting the step back.
 The real coefficient obtained in this frame can return to the original sequence by
 `StepFrame.IsCoefficient.withSeq`.
 
@@ -115,28 +115,41 @@ section GradedFamily
 variable {E : (i : ℕ) → (hi : i ≤ C.k) → RegularFamily N (C.pi i hi) (C.cells i hi)}
   {E₀ β : ℝ}
 
-/-- For every trace expansion in a chart of the matching old family, a real normalised
-moment gives a real trace moment and equals `N` times its real part (Core `def:polarisation`,
-[WL] `eq:polarisation-coefficient`). -/
-theorem StepWorld.real_polBeta_of_im_familyCoeff_eq_zero (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
+section Trace
+
+variable (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
     (hreal : (Φ.c.familyCoeff hj (E (j + 1) hj)).im = 0)
     {T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ}
     (hT : T.E = regularTermFamily Φ.D₀ E (j + 1))
     {ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj}
     {P : LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) →
       LBond (zoneT Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj) → ℂ}
-    (hP : IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P) :
-    (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).im = 0 ∧
-      Φ.c.familyCoeff hj (E (j + 1) hj) =
-        ((N * (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).re : ℝ) : ℂ) := by
+    (hP : IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P)
+
+include 𝒲 hE₀ hreal hT hP
+
+/-- Every trace expansion of a family with real normalised moment has real trace moment
+(Core `def:polarisation`, [WL] `eq:polarisation-coefficient`). -/
+theorem StepWorld.im_polBeta_eq_zero_of_im_familyCoeff_eq_zero :
+    (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).im = 0 := by
   have heq := Φ.c.familyCoeff_eq_mul_polBeta E hj 𝒲.setting.isMinimalOrbit 𝒲.connected
     𝒲.simple 𝒲.good 𝒲.isPolarisationSetting ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
     𝒲.polarisation_rate_le T hT hP
   rw [heq, ← Complex.ofReal_natCast, Complex.im_ofReal_mul] at hreal
-  have him := (mul_eq_zero.mp hreal).resolve_left (Nat.cast_ne_zero.2 (NeZero.ne N))
-  refine ⟨him, ?_⟩
-  rw [heq, Complex.ofReal_mul, Complex.ofReal_natCast]
+  exact (mul_eq_zero.mp hreal).resolve_left (Nat.cast_ne_zero.2 (NeZero.ne N))
+
+/-- The normalised moment of a family with real moment is `N` times the real part of
+its trace moment (Core `def:polarisation`, [WL] `eq:polarisation-coefficient`). -/
+theorem StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta :
+    Φ.c.familyCoeff hj (E (j + 1) hj) =
+      ((N * (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).re : ℝ) : ℂ) := by
+  have him := 𝒲.im_polBeta_eq_zero_of_im_familyCoeff_eq_zero hE₀ hreal hT hP
+  rw [Φ.c.familyCoeff_eq_mul_polBeta E hj 𝒲.setting.isMinimalOrbit 𝒲.connected
+    𝒲.simple 𝒲.good 𝒲.isPolarisationSetting ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
+    𝒲.polarisation_rate_le T hT hP, Complex.ofReal_mul, Complex.ofReal_natCast]
   exact congrArg ((N : ℂ) * ·) (Complex.ext rfl (him.trans (Complex.ofReal_im _).symm))
+
+end Trace
 
 /-- A frame coefficient supplies an old family and a chart with a trace expansion of its
 polarisation (Core `def:reference-coefficient`, `prop:polarisation`). The same witnesses
@@ -150,13 +163,7 @@ theorem StepFrame.IsCoefficient.exists_isPolarisationCoeff
           Φ.D₀.toSeqDom Φ.Q₀ hj ch T (β / N) Φ.ℓr ∧
         ∃ P, IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P := by
   obtain ⟨T, hT, ch, href⟩ := hβ
-  have hQ := 𝒲.isPolarisationSetting
-  obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats
-    𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
-  obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ hQ.L_eq hQ.sameNumbers hQ.ϱ_le_layer
-    hQ.blockSize_le hQ.βd_le_βb (Nat.le_add_left 1 j) hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
-    𝒲.polarisation_rate_le T
-  exact ⟨T, hT, ch, href, P, hP⟩
+  exact ⟨T, hT, ch, href, 𝒲.exists_isPolarisationCoeff hE₀ ch T⟩
 
 /-- A real reference coefficient in trace units gives the frame coefficient `N b` at the
 same constants and length (Core `def:reference-coefficient`, [WL] `lem:infinite-volume`(i)).
@@ -188,31 +195,13 @@ theorem StepFrame.HasStepWith.exists_isCoefficient_first
   refine ⟨β, fun b bc ↦ hβ.congr fun hi ↦ ?_⟩
   rw [DensityCouplings.extend_E_self, DensityCouplings.extend_E_self]
 
-/-- For the first family of a matching torus step, the reference chart of the step admits a
-trace expansion and every such expansion has real moment (Core `thm:step-density`(ii),
-`cor:infinite-volume-coefficient`, [WL] `lem:infinite-volume`(iii)). The family at the new scale
-is independent of the two numbers used to extend the couplings. The equality `hE` identifies
-it explicitly, since `HasStepWith` alone does not specify which families the step produces. -/
-theorem StepFrame.HasStepWith.exists_real_polBeta_first
-    (h : Φ.HasStepWith hj Rf ϱ E Ec Rf') (𝒲 : StepWorld Φ)
-    {Ψ : StepFrame C G} {𝒱 : StepWorld Ψ} (𝒯 : TorusStep 𝒱 hj Rf ϱ.couplings)
-    (hE : E hj = 𝒯.E) (b bc : ℝ) :
-    ∃ (β : ℝ) (T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.E₀ Φ.c.κ),
-      T.E = regularTermFamily Φ.D₀ (ϱ.couplings.extend j b bc E Ec).E (j + 1) ∧
-      ∃ ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj,
-        Cover.IsRefCoefficient Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆ Φ.ref.Ct Φ.ref.Cs
-          Φ.D₀.toSeqDom Φ.Q₀ hj ch T (β / N) Φ.ℓr ∧
-        (∃ P, IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P) ∧
-        ∀ P, IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P →
-          (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).im = 0 ∧
-          Φ.c.familyCoeff hj (E hj) =
-            ((N * (Cover.polBeta Φ.D₀.toSeqDom Φ.Q₀ hj P).re : ℝ) : ℂ) := by
-  obtain ⟨β, hβ⟩ := h.exists_isCoefficient_first
-  obtain ⟨T, hT, ch, href, hex⟩ := (hβ b bc).exists_isPolarisationCoeff 𝒲 𝒲.E₀_pos
-  refine ⟨β, T, hT, ch, href, hex, fun P hP ↦ ?_⟩
-  have hreal : (Φ.c.familyCoeff hj ((ϱ.couplings.extend j b bc E Ec).E (j + 1) hj)).im = 0 := by
-    rw [DensityCouplings.extend_E_self, hE, 𝒯.im_familyCoeff_E]
-  have hpol := 𝒲.real_polBeta_of_im_familyCoeff_eq_zero 𝒲.E₀_pos hreal hT hP
-  rwa [DensityCouplings.extend_E_self] at hpol
+/-- The first moment of a step is real whenever the family is obtained by taking real
+parts (Core `real-density-terms`, [WL] `lem:infinite-volume`(iii)). At a torus step the
+witness is given by the definition of `TorusStep.E`. -/
+theorem StepFrame.HasStepWith.im_familyCoeff_first
+    (_h : Φ.HasStepWith hj Rf ϱ E Ec Rf') (hE : ∃ F, E hj = RegularFamily.realPart F) :
+    (Φ.c.familyCoeff hj (E hj)).im = 0 := by
+  obtain ⟨F, hF⟩ := hE
+  rw [hF, Φ.c.im_familyCoeff_realPart]
 
 end CoreLean.WilsonLoop

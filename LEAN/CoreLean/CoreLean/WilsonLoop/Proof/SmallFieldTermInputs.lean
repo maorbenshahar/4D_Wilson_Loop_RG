@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.RegularValues
+public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
@@ -28,8 +29,10 @@ the densities of the run are densities with such spaces is a statement of its ow
 
 * `ParameterConstants.TubeSetting.half_coupling_le_ε` compares the coupling to the
   plaquette threshold by [WL] `lem:tube-couplings`(i).
-* `exists_eventually_isSmallFieldIndex_of_hasDensities` (not proved): the term of small fields,
-  Core `lem:numbers-form`, [WL] `thm:densities`.
+* `ParameterConstants.TubeSetting.exists_isSmallFieldIndex_historyDensity`: every density of a
+  history has a term of small fields, Core `lem:numbers-form` (`Proof/SmallFieldTermRun.lean`).
+* `exists_eventually_isSmallFieldIndex_of_hasDensities`: the term of small fields at the stopping
+  step, Core `lem:numbers-form`, [WL] `thm:densities`.
 * `exists_eventually_hasCoreNumbers_of_hasDensities` (not proved): the densities of the stopping
   runs are densities with spaces of the Core with fixed numbers (ledger #89).
 * `exists_eventually_hasRegularValues_stoppingRuns`: the first family of Core `eq:theorem-two` on
@@ -98,6 +101,30 @@ structure Density.TermMarks.IsSmallFieldIndex {C : CubeSystem} {G : GaugeGroup N
   ae_weight_eq_one :
     ∀ᵐ y ∂(ϱ.term i).measure, (ϱ.term i).testFunction c y = 1 → (ϱ.term i).weight y = 1
 
+/-- **A term with the trivial marks, the label `top` and the weight one is a term of small
+fields**: the weight one everywhere gives the third condition at every constants `c`. -/
+theorem Density.HasTrivialTopTerm.exists_isSmallFieldIndex {C : CubeSystem} {G : GaugeGroup N}
+    [NeZero N] [CompactSpace G.carrier] {n : ℕ} {ϱ : Density C G n} {hn : n ≤ C.k}
+    {𝔥 : ϱ.TermMarks hn} (h : ϱ.HasTrivialTopTerm .trivial 𝔥)
+    (hw : ∀ i, (ϱ.term i).weight = 1) (c : DensityConstants C G) :
+    ∃ i, 𝔥.IsSmallFieldIndex c i :=
+  let ⟨i, h𝔥, hℓ⟩ := h
+  ⟨i, h𝔥, hℓ, .of_forall fun y _ ↦ by rw [hw i, Pi.one_apply]⟩
+
+/-- **Every density `ϱ^h_n` of a history has a term of small fields** (Core `lem:numbers-form`;
+[WL], the proof of `prop:large-field-weight`), for run data of the tube whose steps have the
+numbers of the Core at the orders below `n`: the term of
+`ParameterConstants.TubeSetting.hasTrivialTopTerm_historyDensity`, whose weight is one
+(`ParameterConstants.TubeSetting.weight_term_historyDensity`). -/
+theorem ParameterConstants.TubeSetting.exists_isSmallFieldIndex_historyDensity {G : GaugeGroup N}
+    [NeZero N] [CompactSpace G.carrier] {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting)
+    {𝔇 : RunData S.cubeSystem G} (hR : S.IsRunData 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+    {n : ℕ} (hn : n ≤ S.k) (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (c : DensityConstants S.cubeSystem G) :
+    ∃ i, (S.historyMarks 𝔇 β x n hn).IsSmallFieldIndex c i :=
+  (S.hasTrivialTopTerm_historyDensity 𝔇 β x hR hn hnum).exists_isSmallFieldIndex
+    (S.weight_term_historyDensity 𝔇 β x hn) c
+
 /-- The inputs for the term of small fields of a marked density (Core `lem:numbers-form`,
 `eq:theorem-two`): a term of small fields with the bound of the first family per scale and a bound
 of the sum over the scales of the second family and the uncollected terms. -/
@@ -126,22 +153,34 @@ def DensitySpaces.HasCoreNumbers {C : CubeSystem} {G : GaugeGroup N} [NeZero N]
 variable (G : GaugeGroup N) [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ) [NeZero L]
 
+omit [ConnectedSpace G.carrier] in
 /-- **The term of small fields at the stopping step** ([WL] `thm:densities`, the proof of
 `prop:large-field-weight`: "`ℓ₀` is its term of small fields, the term of the trivial index";
-Core `lem:numbers-form`, `def:local-density`). Not proved.
+Core `lem:numbers-form`, `def:local-density`).
 
 Every density `ϱ_{K'}` of a stopping run has a term of the trivial index with the label `top` whose
-weight is one where its test passes. The trivial index must persist under the steps, each step
-keeping the term without large fields and with the empty product of component weights (the
-operation puts the weight `1`, `ROperationData.rCoreTerm`). -/
-theorem exists_eventually_isSmallFieldIndex_of_hasDensities (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+weight is one where its test passes: the steps keep the term without large fields with the trivial
+marks, and every term of the run has the weight one, the operation putting the weight `1`
+(`ParameterConstants.TubeSetting.exists_isSmallFieldIndex_historyDensity`, at the run data of the
+stopping run, whose steps have the numbers of the Core).  This holds for every construction and
+every choice of the constants: the hypotheses `HasDensities K`, `2 ≤ Λ_*`, `L` odd and
+`L ≥ L₀(Λ_*)` are not used (nor is the connectedness of the group); they are kept so that the
+statement has the form of the other inputs of
+`exists_eventually_hasTrivialTermValues_of_hasDensities`. -/
+theorem exists_eventually_isSmallFieldIndex_of_hasDensities (_hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
+    (_hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) fun w ↦
         w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
           ∃ i, (S.historyMarks 𝔇 β x n hn).IsSmallFieldIndex 𝔇.c i := by
-  sorry
+  have := hsimple.neZero
+  refine ForallWLConstantsBeyond.of_forall fun P T C eMc O Hc K _ ↦
+    ZeroCouplingSetting.ForallWLConstructionsBelow.of_forall fun w _ ↦ ?_
+  intro mT q _ g hg hle _ _ K' hK'
+  exact (w.stoppingTubeSetting hg hle mT q K' hK'.le).exists_isSmallFieldIndex_historyDensity
+    (w.runFamily.isRunData _) _ _ le_rfl
+    (ZeroCouplingSetting.WLConstruction.isStepNumbers_levelTubeSetting _) _
 
 /-- **The densities of the stopping runs are densities with spaces of the Core with fixed
 numbers** (ledger #89; [WL] `thm:densities`(ii), Core `def:density`). Not proved.

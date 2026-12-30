@@ -7,7 +7,9 @@ public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -254,6 +256,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- The terms with any factor of the cut-offs are, too, by the last statement of
   -- `lem:activity-term`.
   have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- The coefficient of the second family is continuous on the histories
+  -- (`IsCollectedCoeff.continuousOn`, [WL] `prop:coefficients`(ii)), given the continuity of the
+  -- first summand below, the continuity of the sums of the moments on the covers on the histories
+  -- longer by one entry (Core `prop:coupling-continuity`) and their uniform convergence
+  -- (`lem:infinite-volume`(iii)); these two are to come from the runs on the covers.
+  have _ := @ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover
+  have _ := @ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover
   -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
   -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
   filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
@@ -280,6 +289,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- coefficients with those of the construction on each history ([WL] lem:infinite-volume(iv)).
   have _ := @ZeroCouplingSetting.exists_stepBeta_eq
   have _ := @ZeroCouplingSetting.historyStepBeta_eq_of_le
+  -- At each order use the common constants of the step worlds to compare the first
+  -- limit on the covers with the history coefficient, then use it on every cover.
+  have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
+  have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- L5 of U15-6 (the frame's first families are step families of our functional) reads the
   -- prefactor of the step as the normalisation of its level ([WL] lem:zero-coupling-family, the
   -- proof) and the old totals through old families on one torus (Core def:old-terms).
@@ -305,7 +318,11 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
   -- For the first family of the torus step, use the real trace moments in the reference
   -- charts, then return the limit to the frame at the same constants and length.
-  have _ := @StepFrame.HasStepWith.exists_real_polBeta_first
+  have _ := @TorusStep.im_familyCoeff_E
+  have _ := @StepFrame.HasStepWith.im_familyCoeff_first
+  have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
+  have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
+  have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
   have _ := @StepFrame.isCoefficient_mul_of_isRefCoefficient
   -- The property of the densities is the conclusion of Core `thm:inductive` for the histories
   -- (`isDensity_historyDensity`), with the second coefficients those of the construction; on the

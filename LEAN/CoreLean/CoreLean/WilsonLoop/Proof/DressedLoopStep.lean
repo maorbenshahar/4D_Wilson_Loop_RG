@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -14,6 +15,10 @@ public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
+public import CoreLean.WilsonLoop.Proof.NewInsertions
+public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.ProductionConstant
+public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -21,10 +26,13 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.SecondRegularValues
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+public import CoreLean.WilsonLoop.Proof.TorusLift
+public import CoreLean.WilsonLoop.Proof.TorusTerms
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -244,10 +252,27 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
   -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
   have _ := @stepRange_le_cubeRange
+  -- The collar for replaying a step of a history ([WL] `lem:matched-decomposition`).
+  have _ := @birthMap_collar
   -- `lem:regions`(ii), (iii): the field which a step integrates, on the bonds of `Ω_{m+1}`, is far
   -- from the large-field regions of the earlier steps and from the collars about them.
   have _ := @Label.Separated.mem_compl_Ω_succ_of_dinf_le
   have _ := @Label.Separated.collar_subset_compl_Ω_succ
+  -- Interior groups on the term with a new region (`sec:new-region`). Compare the tensors,
+  -- activities and clusters (`lem:interior-constituents`), then use the same contraction on
+  -- the flat group and the union of the two evaluation spaces (`prop:interior-groups`).
+  have _ := @IsArcFamily.groupTensor_moveTransport_eq_of_interior.{0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_comapBonds_eq_of_interior.{0, 0, 0, 0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_eq_of_interior.{0, 0, 0, 0}
+  have _ := @TermConstituent.termFactor_congr.{0}
+  have _ := @StepGroup.constituents_toFlat.{0}
+  have _ := @StepGroup.toInsertionGroup_toFlat.{0}
+  have _ := @StepGroup.isAtCollar_of_sub_ne_zero.{0}
+  have _ := @StepGroup.isInterior_univ.{0}
+  have _ := @StepGroup.IsInterior.siteNbhd_domain_subset.{0}
+  have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
+  have _ := @StepGroup.tsum_interior_le.{0}
+  have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
@@ -274,14 +299,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
   -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
-  -- Keep the estimate with θ for each generation, then use space inclusion for the current
-  -- supremum and sum the generations to bound the old sum and the cross term.
+  -- Recover both species from the recorded sizes by space inclusion. The spare size
+  -- exponents pay for θ in the old sum and the cross term.
+  have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
-  have _ := @DressedLoopForm.HasSpeciesProduction.of_madeWeight.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction.{0}
   have _ := @oldSum_runBounds_le
-  have _ := @tsum_crossGroups_runBounds_le
+  have _ := @tsum_crossWeight_runBounds_le
   -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
   -- about the real configurations of the step, on which the estimates of Schwarz of
   -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts
@@ -318,6 +344,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
   -- condition, and bound the sum over the connected vertex sets which meet a cube.
   have _ := @SimpleGraph.tsum_prod_le_of_rootedSumLE.{0, 0}
+  -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
+  -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
+  -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).
+  have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
+  have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.tsum_production_le.{0}
+  have _ := @ClassParameterConstants.eventually_productionBound_le
   -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
@@ -553,18 +587,30 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @RunData.outerVariables_run_eq_zero
   -- For the coupling of the underlying density step, identify the first family's real
   -- moment in the chart of the frame ([WL] `lem:infinite-volume`(iii)).
-  have _ := @StepFrame.HasStepWith.exists_real_polBeta_first
+  have _ := @StepFrame.HasStepWith.im_familyCoeff_first
+  have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
+  have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
+  have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
+  -- The limit on covers supplies the history coefficient of this density step
+  -- on the original torus as well ([WL] `lem:infinite-volume`(i)).
+  have _ := @matchesStepMoment_ofFrame
+  have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- The new loop is the factor which the step and the operation carry from the old loop
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
-  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii), not yet a
-  -- clause of the class): the objects which embed (`CubeSystem.Embeds`, the `R_D`-neighbourhood of
-  -- the network has a diameter below `ι_{T,k}/4`) lift isometrically to every larger torus, as the
-  -- small shifts along which the Core compares the families of two tori (`lem:action-two-tori`);
-  -- those which do not embed have a diameter of at least `ι_{T,k}/8` by `lem:torus-condition`
-  -- (the clusters of `Ψ⁰_∘(M)`, `eq:vacuum-factor-pair`).
+  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii)).
+  -- Periodic pullback gives valid cutoffs and pulls back the coupling. It remains to show
+  -- that the density's term ℓ♯ uses these cutoffs and to identify the families made by the run.
+  -- Compare the regular and 𝐑-terms through any common shift (`lem:action-two-tori`).
+  have _ := @RetainedVariational.injOn_criticalRegularPeriodReduction
+  have _ := @Label.lift_top
+  have _ := @Label.mem_lift_relic_iff
+  have _ := @Label.AreCutoffs.lift
+  have _ := @invCouplingSq_comp
   have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+  -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
   have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
   have _ := @TubeSetting.embeds_singleton
   -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for
@@ -573,6 +619,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
+  -- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order.
+  have _ := @ChainRunSetting.exists_noLargeFields_density_succ
   -- Step 8: the step has a new term without large-field regions, and on it a new form is its
   -- own flat witness.
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields

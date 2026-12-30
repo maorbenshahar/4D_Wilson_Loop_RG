@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
+public import CoreLean.WilsonLoop.Proof.RunFlatTerm
 
 /-!
 # The data of the inductive step — [WL] `thm:inductive-step`
@@ -30,7 +31,7 @@ The setting in which [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_L
   normalisation of the step `n + 1` from that of the step `n`, for step factors recovered from the
   run ([WL] `eq:recover-step`).
 * `ParameterConstants.ChainRunSetting.exists_noLargeFields_density`: the run has a term without
-  large-field regions at every order at which it has a term (the order `n + 1` is `sorry`).
+  large-field regions at every order at which it has a term.
 * `InductiveStepData.HasNewFlatRegularPart.of_noLargeFields`: on a flat new term a new form is its
   own flat witness.
 
@@ -164,30 +165,51 @@ variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetti
 /-! ### The term without large-field regions -/
 
 omit [NeZero L] in
-/-- **The run has a term without large-field regions at the order `n + 1` if it has a term
-there** ([WL] `sec:reference-gas`, `prop:interior-groups`: the term `ℓ₀` of the step; `sorry`).
-The plan: a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` comes from a term of `ϱ^h_n`, so that the step
-data exist and, by induction (`exists_noLargeFields_density`), `ϱ^h_n` has a term without
-large-field regions; of the new terms of its step exactly one has `Λ_{n+1} = 𝕋`
-(`CoreTerm.existsUnique_stepTermIndex_newΛ_eq_univ`, Core `def:step-regions`(vi)); the operation
-drops no term of the run (`TubeSetting.hasROperationData_historyDensity`) and leaves a term without
-components as it is, so that this term is a term of `ϱ^h_{n+1}` without large-field regions. -/
-theorem exists_noLargeFields_density_succ (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ)
-    (h : n + 1 ≤ Z.k) (i : (Z.density (n + 1) h).Index) :
-    ∃ i₀, ((Z.density (n + 1) h).term i₀).label.NoLargeFields := by
-  sorry
+/-- An index at order `n + 1` supplies step data and a parent at order `n` (Core
+`thm:r-operation`(i), [WL] `sec:reference-gas`). -/
+theorem isSome_stepData_and_nonempty_of_density_succ (Z : PC.ChainRunSetting G P eMc O Hc)
+    (n : ℕ) (h : n + 1 ≤ Z.k) (i : (Z.density (n + 1) h).Index) :
+    (Z.runData.stepData (Z.setting.historyForm Z.runData Z.run.β Z.run.x n
+      (Nat.le_of_succ_le h)) h).isSome ∧ Nonempty (Z.density n (Nat.le_of_succ_le h)).Index :=
+  Z.runData.isSome_stepData_and_nonempty_of_next
+    (𝔥 := Z.setting.historyMarks Z.runData Z.run.β Z.run.x n (Nat.le_of_succ_le h))
+    (a := TubeSetting.historyCoeff Z.run.β Z.run.x n) i
+
+omit [NeZero L] in
+/-- **The step on a flat term** ([WL] `prop:interior-groups`, `sec:reference-gas`).
+The given index at order `n + 1` ensures that the step has data. The flat parent can be
+chosen independently of this index. -/
+theorem exists_noLargeFields_density_succ_of_noLargeFields
+    (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ) (h : n + 1 ≤ Z.k)
+    (i : (Z.density (n + 1) h).Index) {i₀ : (Z.density n (Nat.le_of_succ_le h)).Index}
+    (h₀ : ((Z.density n (Nat.le_of_succ_le h)).term i₀).label.NoLargeFields) :
+    ∃ i₁, ((Z.density (n + 1) h).term i₁).label.NoLargeFields :=
+  Z.runData.exists_noLargeFields_next
+    (𝔥 := Z.setting.historyMarks Z.runData Z.run.β Z.run.x n (Nat.le_of_succ_le h))
+    (a := TubeSetting.historyCoeff Z.run.β Z.run.x n)
+    (Z.isSome_stepData_and_nonempty_of_density_succ n h i).1 h₀
 
 omit [NeZero L] in
 /-- **The run has a term without large-field regions at every order at which it has a term**
-([WL] `sec:reference-gas`: the term `ℓ₀`): at the order `0` every term is without large-field
-regions (`Label.Z_zero`), and at the order `n + 1` this is
-`exists_noLargeFields_density_succ`. -/
+([WL] `sec:reference-gas`, the term `ℓ₀`). At order zero all terms are flat. At a successor
+order, descend to the parent, apply induction and take the step on the resulting flat term. -/
 theorem exists_noLargeFields_density (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ)
     (hn : n ≤ Z.k) (i : (Z.density n hn).Index) :
-    ∃ i₀, ((Z.density n hn).term i₀).label.NoLargeFields :=
-  match n with
-  | 0 => ⟨i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _)⟩
-  | n + 1 => Z.exists_noLargeFields_density_succ n hn i
+    ∃ i₀, ((Z.density n hn).term i₀).label.NoLargeFields := by
+  induction n with
+  | zero => exact ⟨i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _)⟩
+  | succ n ih =>
+    obtain ⟨j⟩ := (Z.isSome_stepData_and_nonempty_of_density_succ n hn i).2
+    obtain ⟨i₀, h₀⟩ := ih (Nat.le_of_succ_le hn) j
+    exact Z.exists_noLargeFields_density_succ_of_noLargeFields n hn i h₀
+
+omit [NeZero L] in
+/-- **A flat term at the new order** ([WL] `prop:interior-groups`), by the induction
+`exists_noLargeFields_density` applied at `n + 1`. -/
+theorem exists_noLargeFields_density_succ (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ)
+    (h : n + 1 ≤ Z.k) (i : (Z.density (n + 1) h).Index) :
+    ∃ i₀, ((Z.density (n + 1) h).term i₀).label.NoLargeFields :=
+  Z.exists_noLargeFields_density (n + 1) h i
 
 /-- **The data of the inductive step at one new term** ([WL] `thm:inductive-step`,
 `sec:inductive-class`): for the chain run `Z`, the bound `Λ_*` of the chord–arc constants, the

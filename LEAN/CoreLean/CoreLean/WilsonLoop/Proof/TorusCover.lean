@@ -35,9 +35,14 @@ of the families of two tori (`StepFrame.FamiliesAgree`) is stated.
 
 The lift of a site `x` is the integer point `x₀ + (x - x₀)` with both summands represented by
 their least absolute residues (`ZMod.valMinAbs`): it lies in the box of side `2D + 1` about the
-representative of the centre `x₀`. A tighter box (of side `D + 1`) would need the minimum of the
-coordinates over the set; the factor two costs nothing in [WL], where the sets which are lifted
-have diameters below a sixteenth of the period.
+representative of the centre `x₀`. This suffices for embedding objects of diameter
+less than `n/16`. Comparison regions can have diameter `D = (n - 2)/4 < n/4`, where
+`2 (2D + 1) < n` fails. A shift there needs a tighter box, e.g. of side `D + 1`.
+
+The distance bounds make public the arguments of the private `critical_regular_period_cd_le`
+and `critical_regular_periodReduction_dinf_le` in `RetainedCriticalRegularDomain`. For the
+`Tor` and `SeqDom` representation see `Cover.IsCover.exists_gridMap` in `Core/CoverGridMap`
+and the Core's `exists_lift_margin`.
 
 ## References
 
@@ -69,17 +74,19 @@ namespace RetainedVariational
 
 open Blocks
 
-variable {n n' : ℕ} [NeZero n] [NeZero n']
+variable {n n' : ℕ}
 
 /-- **The covering map does not increase distances**: `|p x - p y|_∞ ≤ |x - y|_∞`. -/
-theorem dinf_criticalRegularPeriodReduction_le (hd : n ∣ n') (x y : Site n') :
+theorem dinf_criticalRegularPeriodReduction_le [NeZero n] [NeZero n']
+    (hd : n ∣ n') (x y : Site n') :
     dinf (criticalRegularPeriodReduction hd x) (criticalRegularPeriodReduction hd y) ≤
       dinf x y :=
   Finset.sup_le fun ν _ ↦ by
     simpa only [criticalRegularPeriodReduction, ← map_sub] using
       (cd_castHom_le hd (x ν - y ν)).trans (cd_le_dinf x y ν)
 
-omit [NeZero n] in
+variable [NeZero n']
+
 /-- Two sites of `𝕋'` with the same image under the covering map and at a distance less than `n`
 are equal. -/
 theorem eq_of_criticalRegularPeriodReduction_eq (hd : n ∣ n') {x y : Site n'}
@@ -94,7 +101,6 @@ theorem eq_of_criticalRegularPeriodReduction_eq (hd : n ∣ n') {x y : Site n'}
   have hlt : (x ν - y ν).valMinAbs.natAbs < n := (cd_le_dinf x y ν).trans_lt hxy
   rw [Int.eq_zero_of_abs_lt_dvd hν (by rw [Int.abs_eq_natAbs]; exact_mod_cast hlt), Int.cast_zero]
 
-omit [NeZero n] in
 /-- **The covering map is injective on every set of diameter less than the period** of the
 smaller torus ([WL], "The two tori of the clause (vi)": `p` is injective on every set whose
 diameter is less than half the smallest period of `𝕋`). -/
@@ -111,15 +117,20 @@ open Blocks RetainedVariational
 
 namespace LocalShift
 
-variable {n n' : ℕ} [NeZero n] [NeZero n']
+variable {n n' : ℕ}
 
 /-- The integer lift `x₀ + (x - x₀)` of a site, both summands by their least absolute residues. -/
 def liftAbout (x₀ x : Site n) (μ : Fin 4) : ℤ := (x₀ μ).valMinAbs + (x μ - x₀ μ).valMinAbs
 
-omit [NeZero n] in
-theorem liftAbout_cast (x₀ x : Site n) (μ : Fin 4) : ((liftAbout x₀ x μ : ℤ) : ZMod n) = x μ := by
+/-- The integer lift reduces to the original coordinate. -/
+@[simp]
+theorem intCast_liftAbout (x₀ x : Site n) (μ : Fin 4) :
+    ((liftAbout x₀ x μ : ℤ) : ZMod n) = x μ := by
   simp [liftAbout, ZMod.coe_valMinAbs]
 
+variable [NeZero n]
+
+/-- Lifting about the centre keeps each coordinate within the radius of the ball. -/
 theorem abs_liftAbout_sub_le {x₀ x : Site n} {D : ℕ} (hx : dinf x x₀ ≤ D) (μ : Fin 4) :
     |liftAbout x₀ x μ - (x₀ μ).valMinAbs| ≤ D := by
   rw [liftAbout, add_sub_cancel_left, Int.abs_eq_natAbs]
@@ -137,7 +148,7 @@ def ofBall (x₀ : Site n) (D d : ℕ) (hD : 2 * (2 * D + 1) < n) (hn : n ≤ n'
   v := 0
   corner μ := (x₀ μ).valMinAbs - D
   side := 2 * D + 1
-  lift_spec x _ μ := liftAbout_cast x₀ x μ
+  lift_spec x _ μ := intCast_liftAbout x₀ x μ
   lift_box x hx μ := by
     have h := abs_le.1 (abs_liftAbout_sub_le (hX x hx) μ)
     constructor <;> push_cast <;> omega
@@ -147,18 +158,20 @@ def ofBall (x₀ : Site n) (D d : ℕ) (hD : 2 * (2 * D + 1) < n) (hn : n ≤ n'
 variable {x₀ : Site n} {D d : ℕ} {hD : 2 * (2 * D + 1) < n} {hn : n ≤ n'} {X : Set (Site n)}
   {hX : ∀ x ∈ X, dinf x x₀ ≤ D}
 
-omit [NeZero n'] in
+/-- Coordinates of the shift in Core `def:grid-maps`(i) for a lifted ball. -/
+@[simp]
 theorem map_ofBall_apply (x : Site n) (μ : Fin 4) :
     (ofBall (n' := n') x₀ D d hD hn X hX).map x μ = ((liftAbout x₀ x μ : ℤ) : ZMod n') := by
   simp [map, ofBall]
 
-omit [NeZero n'] in
 /-- **The lift is a section of the covering map**: `p (x̃) = x` for every site. -/
 @[simp]
 theorem criticalRegularPeriodReduction_map_ofBall (hd : n ∣ n') (x : Site n) :
     criticalRegularPeriodReduction hd ((ofBall x₀ D d hD hn X hX).map x) = x := by
   funext μ
-  rw [criticalRegularPeriodReduction, map_ofBall_apply, map_intCast, liftAbout_cast]
+  rw [criticalRegularPeriodReduction, map_ofBall_apply, map_intCast, intCast_liftAbout]
+
+variable [NeZero n']
 
 /-- **The lift is isometric on the ball** ([WL] `lem:locality`(i): "the dependence set of `Γ`
 embeds isometrically in `T'`"): `|x̃ - ỹ|_∞ = |x - y|_∞` for `x`, `y` within `D` of `x₀`. -/
@@ -172,7 +185,7 @@ theorem dinf_map_ofBall {x y : Site n} (hx : dinf x x₀ ≤ D) (hy : dinf y x�
       omega
     have hxy : x μ - y μ = ((liftAbout x₀ x μ - liftAbout x₀ y μ : ℤ) : ZMod n) := by
       push_cast
-      rw [liftAbout_cast, liftAbout_cast]
+      rw [intCast_liftAbout, intCast_liftAbout]
     rw [map_ofBall_apply, map_ofBall_apply, ← Int.cast_sub, hxy, cd_intCast_eq (by omega),
       cd_intCast_eq (by omega)]
   simp only [dinf, key]

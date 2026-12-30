@@ -33,6 +33,7 @@ factors of the groups (`PreGroupingTerm.hasSum_regrouping_termFactor_mul`).
   vacuum occurrence is incompatible.
 * `TermConstituent.constituentFactor u v φ s a`, `TermConstituent.termFactor u v φ s`: the
   numerical factor of a constituent in a set of constituents, and the factor of the set.
+* `TermConstituent.numericalFactor` specializes `termFactor` to the vacuum activities and old form.
 
 ## Main statements
 
@@ -112,6 +113,15 @@ def constituentFactor (s : Finset (TermConstituent γ hk hk')) : TermConstituent
 the factors of its constituents (`constituentFactor`). -/
 def termFactor (s : Finset (TermConstituent γ hk hk')) : K :=
   ∏ a ∈ s, constituentFactor u v φ s a
+
+/-- Numerical factor of a set of constituents for the vacuum activities `H` at the
+configuration and `R` at the reference data ([WL] `eq:pre-grouping`, `def:groups-of-step`).
+This is for terms without collar occurrences or exterior tensors (`sec:new-region`). -/
+def numericalFactor {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+    (F : DressedLoopForm t γ (d := d)) {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
+    (H R : P → ℂ) (s : Finset (TermConstituent γ t.label.ord_le hk')) : ℂ :=
+  termFactor (linkFactor (Cubes.clusterWeight P H) (Cubes.clusterWeight P R))
+    (vacuumOccurrenceFactor (Cubes.clusterWeight P R)) F.clusterNumber s
 
 omit [DecidableEq κ] in
 /-- The term without constituents has the factor `1`. -/
