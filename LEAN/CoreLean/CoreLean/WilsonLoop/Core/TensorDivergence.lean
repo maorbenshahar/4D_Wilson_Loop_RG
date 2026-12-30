@@ -3,7 +3,7 @@ module
 public import CoreLean.LocalDerivative
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.FreeHodge
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.TensorPartition
 public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 
 /-!
@@ -20,10 +20,12 @@ records the equation and value spaces at all bonds starting in the domain.
 * `exists_covariantForms_of_tensor` combines two product rules with the free Hodge estimate.
 * `norm_pairing_le` uses finite sums, independently of the propagator.
 * `exists_forms_of_tensorDivergence` asks for both the equation and the remainder
-  bound even at bonds leaving the domain. Its proof remains open.
+  bound even at bonds leaving the domain. The partition and summation reduce it to
+  `exists_cellForms_of_tensorFrame`, where the descent to the torus remains open.
 
 ## Implementation notes
 
+`covDfw` and `covDbw` use an arbitrary bond field on the cover.
 The coarse spacing on the cover is one. The first cutoff need only have bounded
 differences on the stencils being tested. The torus statement uses physical units.
 
@@ -136,6 +138,61 @@ theorem norm_ad_error_le {W : GLN} (hu : IsU W) (hw : ‖(W : Mat) - 1‖ ≤ α
       gcongr
     _ = _ := by field_simp
 
+/-- Covariant forward difference for an arbitrary bond field on the cover
+(Core `eq:forward-difference`, Supplement `lem:tensor-divergence`). -/
+def covDfw (ε : ℝ) (U : Fin 4 → Λ → GLN) (μ : Fin 4) (f : Λ → Mat) (x : Λ) : Mat :=
+  ε⁻¹ • (Ad (U μ x) (f (x + e4 μ)) - f x)
+
+/-- Covariant backward difference on the cover (Core `eq:backward-difference`).
+The positive bond starts one step before the evaluation site. -/
+def covDbw (ε : ℝ) (U : Fin 4 → Λ → GLN) (μ : Fin 4) (f : Λ → Mat) (x : Λ) : Mat :=
+  ε⁻¹ • (Ad (U μ (x - e4 μ))⁻¹ (f (x - e4 μ)) - f x)
+
+/-- The backward transport correction in Supplement `lem:tensor-divergence`. -/
+theorem covDbw_eq_dbw_add (ε : ℝ) (U : Fin 4 → Λ → GLN) (i : Fin 4) (f : Λ → Mat) (x : Λ) :
+    covDbw ε U i f x = dbw ε i f x +
+      ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (f (x - e4 i)) - f (x - e4 i)) := by
+  rw [covDbw, dbw, ← smul_add]
+  congr 1
+  abel
+
+/-- The forward transport correction in Supplement `lem:tensor-divergence` (ii). -/
+theorem norm_covDfw_sub_dfw_le {U : Fin 4 → Λ → GLN} {i : Fin 4}
+    (hu : IsU (U i x)) (hw : ‖(U i x : Mat) - 1‖ ≤ α * ε) (hε : 0 < ε) (f : Λ → Mat) :
+    ‖covDfw ε U i f x - dfw ε i f x‖ ≤ 2 * α * ‖f (x + e4 i)‖ := by
+  rw [covDfw, dfw, ← smul_sub, sub_sub_sub_cancel_right]
+  exact norm_ad_error_le hu hw hε _
+
+variable {n : ℕ} [NeZero n]
+
+/-- Projection of a backward step in Supplement `lem:tensor-divergence`. -/
+theorem ofs_sub_e4 (z : Λ) (i : Fin 4) :
+    ofs (0 : Site n) (z - e4 i) = ofs 0 z - unit n i := by
+  rw [eq_sub_iff_add_eq, ← ofs_add_single_one, sub_add_cancel]
+
+omit [NeZero n] in
+/-- Read Core `def:differences` (i) through a lift respecting the forward bond.
+For `cubeLift`, the hypotheses are `ofs_cubeLift` and `cubeLift_add_unit`. -/
+theorem D0_lift (ε : ℝ) (U : Config N n) (ψ : Λ → Mat) (l : Site n → Λ)
+    (y : Site n) (μ : Fin 4) (hy : ofs 0 (l y) = y)
+    (hl : l (y + unit n μ) = l y + e4 μ) :
+    D0 ε U (ψ ∘ l) μ y = covDfw ε (fun i z ↦ U i (ofs 0 z)) μ ψ (l y) := by
+  simp only [D0, Dfw, Function.comp_apply, covDfw, hy, hl, ← Complex.ofReal_inv,
+    Complex.coe_smul]
+
+/-- Read Core `def:differences` (ii) through a lift respecting the three backward bonds
+in Supplement `lem:tensor-divergence`. -/
+theorem Ds2_lift (ε : ℝ) (U : Config N n) (K : Fin 4 → Fin 4 → Λ → Mat)
+    (l : Site n → Λ) (y : Site n) (μ : Fin 4) (hy : ofs 0 (l y) = y)
+    (hl : ∀ i ≠ μ, l (y - unit n i) = l y - e4 i) :
+    Ds2 ε U (fun i j ↦ K i j ∘ l) μ y =
+      ∑ i, if i ≠ μ then covDbw ε (fun j z ↦ U j (ofs 0 z)) i (K i μ) (l y) else 0 := by
+  refine sum_congr rfl fun i _ ↦ ?_
+  split_ifs with hi
+  · simp only [Dbw, Config.val, Bool.false_eq_true, ↓reduceIte, Function.comp_apply,
+      hl i hi, covDbw, ofs_sub_e4, hy, ← Complex.ofReal_inv, Complex.coe_smul]
+  · rfl
+
 /-- Summation by parts on the cover for a finitely supported source column
 (Supplement `lem:tensor-divergence` (ii)). -/
 theorem sum_mul_dbw (s : Finset Λ) (φ T : Λ → Mat) (i : Fin 4) (ε : ℝ)
@@ -164,7 +221,7 @@ theorem norm_pairing_le [NeZero N] (s : Finset Λ) (φ g p : Λ → Mat)
     (hT : ∀ i x, ‖T i x‖ ≤ B * ε) (hp : ∀ x ∈ s, ‖p x‖ ≤ B * η)
     (he : ∀ x, χ x ≠ 0 → g x = freeDiv ε T x + p x) :
     ‖∑ x ∈ s, ntr (φ x * (χ x • g x))‖ ≤
-      ∑ x ∈ s, ((∑ i, (‖ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ x)‖ +
+      ∑ x ∈ s, ((∑ i, (‖covDfw ε U i φ x‖ +
         2 * α * ‖φ (x + e4 i)‖) * (B * ε)) +
         ‖φ x‖ * (B * η + 4 * (κ * (B * ε)))) := by
   have hcut (x) (hx : x ∈ s) := cutoff_tensor univ T (p x) (hc x hx)
@@ -188,17 +245,12 @@ theorem norm_pairing_le [NeZero N] (s : Finset Λ) (φ g p : Λ → Mat)
   rw [← ntr_sum, eq]
   refine (norm_ntr_le_opNorm _).trans (norm_sum_le_of_le _ fun x hx ↦ ?_)
   refine (norm_add_le _ _).trans (add_le_add (norm_sum_le_of_le _ fun i _ ↦ ?_) ?_)
-  · have h : dfw ε i φ x = ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ x) -
-        ε⁻¹ • (Ad (U i x) (φ (x + e4 i)) - φ (x + e4 i)) := by
-      rw [dfw, ← smul_sub]
-      congr 1
-      abel
-    refine (norm_mul_le _ _).trans (le_trans (b := ‖dfw ε i φ x‖ * (B * ε))
+  · refine (norm_mul_le _ _).trans (le_trans (b := ‖dfw ε i φ x‖ * (B * ε))
       (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)) ?_)
     · exact (norm_cutoff_le (hc x hx) _).trans (hT i x)
-    · rw [h]
-      exact mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans
-        (add_le_add le_rfl (norm_ad_error_le (hu x hx i).1 (hu x hx i).2 hε _))) (by positivity)
+    · have h := norm_covDfw_sub_dfw_le (hu x hx i).1 (hu x hx i).2 hε φ
+      exact mul_le_mul_of_nonneg_right ((norm_le_norm_add_norm_sub _ _).trans
+        (add_le_add le_rfl h)) (by positivity)
   · refine (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg _))
     refine (hcut x hx).2.trans ?_
     simpa using add_le_add (hp x hx) (le_refl (4 * (κ * (B * ε))))
@@ -228,33 +280,30 @@ theorem norm_Ad_list_prod_sub_le {γ : List GLN} (hγ : ∀ W ∈ γ, IsU W ∧ 
     _ ≤ _ := mul_le_mul_of_nonneg_left hp (by positivity)
 
 /-- Supplement `lem:tensor-divergence`, the four corrections to the remainder at a
-single bond. The three backward bonds use `W i` and the forward bond uses `U`.
+single bond. The three backward bonds and the forward bond are read from `U`.
 The subspace must be preserved by these transports, as are both Lie algebras. -/
 theorem covariant_forms (S : Submodule ℝ Mat) (μ : Fin 4) (K : Fin 4 → Fin 4 → Λ → S) (ψ : Λ → S)
-    (p : S) (g : Mat) (U : GLN) (W : Fin 4 → GLN) {A P : ℝ}
+    (p : S) (g : Mat) (U : Fin 4 → Λ → GLN) {A P : ℝ}
     (hα : 0 ≤ α) (hε : 0 < ε)
-    (hu : IsU U ∧ ‖(U : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad U Z ∈ S)
-    (hw : ∀ i ≠ μ, IsU (W i) ∧ ‖(W i : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad (W i) Z ∈ S)
+    (hu : IsU (U μ x) ∧ ‖(U μ x : Mat) - 1‖ ≤ α * ε ∧ ∀ Z ∈ S, Ad (U μ x) Z ∈ S)
+    (hw : ∀ i ≠ μ, IsU (U i (x - e4 i))⁻¹ ∧
+      ‖(↑((U i (x - e4 i))⁻¹ : GLN) : Mat) - 1‖ ≤ α * ε ∧
+      ∀ Z ∈ S, Ad (U i (x - e4 i))⁻¹ Z ∈ S)
     (hK : ∀ i ≠ μ, ‖K i μ (x - e4 i)‖ ≤ A) (hψ : ‖ψ (x + e4 μ)‖ ≤ P)
     (he : g = ↑(freeDs2 ε K μ x + dfw ε μ ψ x + p : S)) :
-    ∃ r : S, g = (∑ i, if i ≠ μ then
-        ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ x : Mat)) else 0) +
-      ε⁻¹ • (Ad U (ψ (x + e4 μ)) - (ψ x : Mat)) + (r : Mat) ∧
+    ∃ r : S, g = (∑ i, if i ≠ μ then covDbw ε U i (fun z ↦ K i μ z) x else 0) +
+      covDfw ε U μ (fun z ↦ ψ z) x + (r : Mat) ∧
       ‖r‖ ≤ ‖p‖ + 3 * (2 * α * A) + 2 * α * P := by
-  let E := fun i ↦ ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ (x - e4 i) : Mat))
-  let F := ε⁻¹ • (Ad U (ψ (x + e4 μ)) - (ψ (x + e4 μ) : Mat))
+  let E := fun i ↦ ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (K i μ (x - e4 i)) - (K i μ (x - e4 i) : Mat))
+  let F := ε⁻¹ • (Ad (U μ x) (ψ (x + e4 μ)) - (ψ (x + e4 μ) : Mat))
   let s := univ.erase μ
   have hE : ∑ i ∈ s, E i ∈ S := S.sum_mem fun i hi ↦ S.smul_mem _
     (S.sub_mem ((hw i (mem_erase.mp hi).1).2.2 _ (K i μ _).property) (K i μ _).property)
   have hF : F ∈ S := S.smul_mem _ (S.sub_mem (hu.2.2 _ (ψ _).property) (ψ _).property)
   refine ⟨p - ⟨_, hE⟩ - ⟨_, hF⟩, ?_, ?_⟩
-  · have e (i) : ε⁻¹ • (Ad (W i) (K i μ (x - e4 i)) - (K i μ x : Mat)) =
-        ↑(dbw ε i (K i μ) x : S) + E i := by
-      simp only [E, dbw, Submodule.coe_smul, Submodule.coe_sub, smul_sub]
-      abel
-    rw [he, freeDs2_eq_sum_erase, ← sum_filter, filter_ne']
-    simp only [e, sum_add_distrib, Submodule.coe_sub, Submodule.coe_add, Submodule.coe_sum,
-      F, dfw, Submodule.coe_smul, smul_sub, s]
+  · rw [he, freeDs2_eq_sum_erase, ← sum_filter, filter_ne']
+    simp only [covDbw_eq_dbw_add, sum_add_distrib, Submodule.coe_sub, Submodule.coe_add,
+      Submodule.coe_sum, F, E, covDfw, dbw, dfw, Submodule.coe_smul, smul_sub, s]
     abel
   · have hsum : ‖∑ i ∈ s, E i‖ ≤ 3 * (2 * α * A) := by
       refine (norm_sum_le_of_le _ (n := fun _ ↦ 2 * α * A) ?_).trans_eq
@@ -389,9 +438,8 @@ theorem exists_covariantForms_of_tensor (S : Submodule ℝ Mat) (Ω : Set Λ)
       (∀ i μ, CellBound (N := N) ε β α (tensorDivConst c α β B η) (fun x ↦ K i μ x)) ∧
       CellBound (N := N) ε β α (tensorDivConst c α β B η) (fun x ↦ ψ x) ∧
       ∀ μ x, x ∈ Ω → ‖r μ x‖ ≤ tensorDivConst c α β B η ∧ c.χ x • g μ x =
-        (∑ i, if i ≠ μ then ε⁻¹ • (Ad (U i (x - e4 i))⁻¹ (K i μ (x - e4 i)) -
-          (K i μ x : Mat)) else 0) +
-          ε⁻¹ • (Ad (U μ x) (ψ (x + e4 μ)) - (ψ x : Mat)) + (r μ x : Mat) := by
+        (∑ i, if i ≠ μ then covDbw ε U i (fun z ↦ K i μ z) x else 0) +
+          covDfw ε U μ (fun z ↦ ψ z) x + (r μ x : Mat) := by
   obtain ⟨X, hX, hsup, hdif, hhol⟩ :=
     exists_divergenceForms_of_bounded (T := fun i μ ↦ c.χ • T i μ) hε hβ hβ'
       (fun i μ x ↦ (norm_cutoff_le (c.norm_χ_le x) _).trans (hT i μ x))
@@ -415,7 +463,7 @@ theorem exists_covariantForms_of_tensor (S : Submodule ℝ Mat) (Ω : Set Λ)
         exact (hq μ x hx).1)
   choose! r hr using fun μ x (hx : x ∈ Ω) ↦
     covariant_forms S μ (fun i j ↦ c.θ • freeCurl ε X i j) (c.θ • freeDiv ε X) (v μ x)
-      (c.χ x • g μ x) (U μ x) (fun i ↦ (U i (x - e4 i))⁻¹) hα hε
+      (c.χ x • g μ x) U hα hε
       (hU x hx μ _ (Set.mem_insert _ _)) (fun i _ ↦ hU x hx i _ (by simp))
       (fun i _ ↦ (ht _ _).trans (hK i μ _)) ((ht _ _).trans (hψ _)) (by
         rw [← (hv μ x hx).1, Submodule.coe_smul]
@@ -503,6 +551,248 @@ theorem SecondEntryForms.IsFormFrom.isFormOf {G : GaugeGroup N} {E : Set Mat}
 def tensorDivergenceSize (S : Scales) (j : ℕ) (β α B η : ℝ) : ℝ :=
   2 ^ 22 * (1 + CS β) * (1 + α) * B * ((S.spacing 0 / S.spacing j) ^ (1 - β) + η)
 
+namespace TensorDivergence
+
+open CubeGrid Blocks
+
+variable {n : ℕ} [NeZero n] {d : CubeGrid n} {X : Finset (Site n)} {q : d.Idx}
+
+/-- The patch keeps only cells inside the domain (Supplement `lem:tensor-divergence`). -/
+theorem tensorPatch_subset : d.tensorPatch X q ⊆ X :=
+  (unionSites_mono inter_subset_left).trans (unionSites_inner_subset X)
+
+/-- A site of the domain at most a cell side from `q` belongs to its patch
+(Supplement `lem:tensor-divergence`). -/
+theorem mem_tensorPatch_iff (hX : d.IsUnion X) {x : Site n} (hx : x ∈ X) :
+    x ∈ d.tensorPatch X q ↔ d.cellDist q x ≤ d.side := by
+  have h : d.cubeOf x ∈ d.inner X := mem_unionSites.1 (by rwa [hX.unionSites_inner])
+  rw [tensorPatch, mem_unionSites, mem_inter, and_iff_right h, ← Cubes.enlargeIter_one,
+    Cubes.mem_enlargeIter]
+  simp only [mem_singleton, exists_eq_left]
+  rw [show Cubes.Near 1 q (d.cubeOf x) ↔ Cubes.Near 1 (d.cubeOf x) q from
+    ⟨Cubes.Near.symm, Cubes.Near.symm⟩, near_cubeOf_iff_dinf_centre_le, cellDist]
+  omega
+
+/-- Pull the two domain cutoffs to the cover. The backward difference is read
+only above the patch (Supplement `lem:tensor-divergence`). -/
+def domainCutoffs (hX : d.IsUnion X) (hs : 6 ≤ d.side) (hq : q ∈ d.inner X) :
+    CutoffPair (d.side : ℝ)⁻¹ {z | ofs 0 z ∈ d.tensorPatch X q} where
+  χ z := d.tensorPartition X q (ofs 0 z)
+  θ z := d.tensorCutoff q (ofs 0 z)
+  κ := 2 ^ 10
+  κ₁ := 3
+  κ_nonneg := by positivity
+  κ₁_nonneg := by norm_num
+  norm_χ_le z := norm_tensorPartition_le hq _
+  norm_dbw_le z hz i := by
+    have hx : ofs 0 z ∈ X := tensorPatch_subset hz
+    have hy := dinf_sub_unit (ofs 0 z : Site n) i
+    rw [dbw, ofs_sub_e4, inv_inv, norm_smul, Real.norm_natCast, Real.norm_eq_abs]
+    exact (le_div_iff₀' (by exact_mod_cast d.side_pos : 0 < (d.side : ℝ))).1
+      (abs_tensorPartition_sub_le hX hs hq (mem_siteNbhd.2 ⟨_, hx, hy⟩)
+        (subset_siteNbhd _ 1 hx) hy)
+  norm_θ_le z := by
+    rw [Real.norm_eq_abs, abs_le]
+    exact ⟨le_min (by norm_num) (le_max_of_le_right (by norm_num)), min_le_left _ _⟩
+  θ_eq_one _ := tensorCutoff_eq_one
+  norm_dfw_le i z := by
+    rw [dfw, ofs_add_single_one, inv_inv, norm_smul, Real.norm_natCast, Real.norm_eq_abs]
+    refine (le_div_iff₀' (by exact_mod_cast d.side_pos : 0 < (d.side : ℝ))).1 ?_
+    exact (abs_min_sub_min_le_max _ _ _ _).trans (max_le
+      (by rw [sub_self, abs_zero]; positivity) (abs_tensorRamp_sub_le 2 q (dinf_add_unit _ i)))
+
+/-- The sum can afford a factor six for pairs of separation at least a third
+of a side, using the supremum at both ends (Supplement `lem:tensor-divergence`). -/
+theorem six_mul_tensorDivConst_le {S : Scales} {j : ℕ} {hj : j ≤ S.k}
+    {X : Finset (Site S.size)} {q : (S.cells j hj).Idx}
+    (hX : (S.cells j hj).IsUnion X) (hs : 6 ≤ (S.cells j hj).side)
+    (hq : q ∈ (S.cells j hj).inner X)
+    (hβ : 0 < β) (hβ' : β < 1) (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η) :
+    6 * tensorDivConst (domainCutoffs hX hs hq) α β B η ≤
+      tensorDivergenceSize S j β α B η / 162 := by
+  have hc := LocalLaplacian.CS_pos hβ hβ'
+  simp only [tensorDivConst, domainCutoffs, tensorDivergenceSize, S.spacing_div_spacing,
+    Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast, Scales.cells_side, Nat.cast_pow]
+  rw [← mul_assoc, ← mul_assoc, ← mul_assoc]
+  simp only [div_eq_mul_inv, mul_right_comm _ _ (162 : ℝ)⁻¹]
+  gcongr ?_ * _ * _ * _
+  linarith
+
+/-- Componentwise sum for Supplement `lem:tensor-divergence`. -/
+def sumForms {ι : Type*} (s : Finset ι) (F : ι → SecondEntryForms N n) : SecondEntryForms N n :=
+  ⟨fun μ ν x ↦ ∑ i ∈ s, (F i).K μ ν x, fun x ↦ ∑ i ∈ s, (F i).ψ x,
+    fun μ x ↦ ∑ i ∈ s, (F i).p μ x⟩
+
+/-- Sum the five estimates of Core `eq:local-divergence-size` and the remainder
+bound at every first end (Supplement `lem:tensor-divergence`). -/
+theorem isOfSizeOn_sum {S : Scales} {j : ℕ} {γ : ℝ} {d : CubeGrid S.size}
+    {X : Finset (Site S.size)} {V : Config N S.size} {F : d.Idx → SecondEntryForms N S.size}
+    (hγ : 0 ≤ γ) (hsize : ∀ q ∈ d.inner X, (F q).IsOfSizeOn V X X j β (γ / 162))
+    (hp : ∀ q ∈ d.inner X, ∀ x ∈ X, ∀ μ, S.spacing j ^ 3 * ‖(F q).p μ x‖ ≤ γ / 162)
+    (hzero : ∀ q ∈ d.inner X, ∀ x ∈ X, q ∉ Cubes.enlarge {d.cubeOf x} →
+      (F q).ψ x = 0 ∧ (∀ i μ, (F q).K i μ x = 0) ∧ ∀ μ, (F q).p μ x = 0) :
+    (sumForms (d.inner X) F).IsOfSizeOn V X X j β γ ∧
+      ∀ x ∈ X, ∀ μ, S.spacing j ^ 3 * ‖(sumForms (d.inner X) F).p μ x‖ ≤ γ := by
+  have ha := S.spacing_pos j
+  unfold sumForms
+  have hA (x) (hx : x ∈ X) (μ) : S.spacing j ^ 3 * ‖∑ q ∈ d.inner X, (F q).p μ x‖ ≤ γ :=
+    CubeGrid.mul_norm_sum_le_of_cell_support (d := d) (X := X) x (by positivity) hγ
+      (fun q hq ↦ hp q hq x hx μ) (fun q hq h ↦ (hzero q hq x hx h).2.2 μ)
+  refine ⟨?_, hA⟩
+  · have hγ' : 0 ≤ γ / S.spacing j ^ 2 := by positivity
+    refine {
+      K_le := fun x hx μ ν h ↦ CubeGrid.mul_norm_sum_le_of_cell_support (d := d) (X := X)
+        x (by positivity) hγ (fun q hq ↦ (hsize q hq).K_le x hx μ ν h)
+        (fun q hq h ↦ (hzero q hq x hx h).2.1 μ ν)
+      ψ_le := fun x hx h ↦ CubeGrid.mul_norm_sum_le_of_cell_support (d := d) (X := X)
+        x (by positivity) hγ (fun q hq ↦ (hsize q hq).ψ_le x hx h)
+        (fun q hq h ↦ (hzero q hq x hx h).1)
+      p_le := fun b _ hx ↦ hA b.2 hx b.1
+      K_holder := HolderBoundOn.sum_of_cell_support (d := d)
+        (f := fun q (i : Fin 4 × Fin 4) ↦ (F q).K i.1 i.2) hγ' ?_
+        (fun q hq x hx h i ↦ (hzero q hq x hx h).2.1 i.1 i.2)
+      ψ_holder := HolderBoundOn.sum_of_cell_support (d := d)
+        (f := fun q (_ : Unit) ↦ (F q).ψ) hγ' ?_
+        (fun q hq x hx h _ ↦ (hzero q hq x hx h).1) }
+    · intro q hq
+      rw [div_right_comm]
+      exact (hsize q hq).K_holder
+    · intro q hq
+      rw [div_right_comm]
+      exact (hsize q hq).ψ_holder
+
+/-- Addition of the equations in Supplement `lem:tensor-divergence` on all bonds
+starting in `X`. No restriction to interior bonds is needed. -/
+theorem isFormFrom_sum {ι : Type*} {s : Finset ι} {a : ℂ} {V : Config N n}
+    {g : ι → Form1 N n} {F : ι → SecondEntryForms N n} {S : Submodule ℝ Mat}
+    (h : ∀ i ∈ s, (F i).IsFormFrom S a V X (g i)) :
+    (sumForms s F).IsFormFrom S a V X (fun μ x ↦ ∑ i ∈ s, g i μ x) := by
+  unfold sumForms
+  refine {
+    K_mem := fun x hx μ ν ↦ S.sum_mem fun i hi ↦ (h i hi).K_mem x hx μ ν
+    K_antisymm := fun x hx μ ν ↦ ?_
+    ψ_mem := fun x hx ↦ S.sum_mem fun i hi ↦ (h i hi).ψ_mem x hx
+    p_mem := fun x hx μ ↦ S.sum_mem fun i hi ↦ (h i hi).p_mem x hx μ
+    eq := fun x hx μ ↦ ?_ }
+  · rw [← sum_neg_distrib]
+    exact sum_congr rfl fun i hi ↦ (h i hi).K_antisymm x hx μ ν
+  · rw [sum_congr rfl (fun i hi ↦ (h i hi).eq x hx μ), sum_add_distrib, sum_add_distrib]
+    simp only [Ds2, D0, Dbw, Dfw, Ad_sum, ← sum_sub_distrib, smul_sum]
+    rw [sum_comm (s := s)]
+    simp only [sum_ite_irrel, sum_const_zero]
+
+/-- Outside the neighbouring cells the equation forces the remainder to vanish.
+No claim on its support at the boundary of the cutoff is needed
+(Supplement `lem:tensor-divergence`). -/
+theorem eq_zero_of_notMem {a : ℂ} {V : Config N n} {E : Set Mat} {g : Form1 N n}
+    {F : SecondEntryForms N n}
+    (hf : F.IsFormFrom E a V X (fun μ y ↦ d.tensorPartition X q y • g μ y))
+    (hz : ∀ y ∈ siteNbhd X 1, d.tensorCutoff q y = 0 → F.ψ y = 0 ∧ ∀ i μ, F.K i μ y = 0)
+    {x : Site n} (hx : x ∈ X) (hq : q ∉ Cubes.enlarge {d.cubeOf x}) :
+    F.ψ x = 0 ∧ (∀ i μ, F.K i μ x = 0) ∧ ∀ μ, F.p μ x = 0 := by
+  have h {y} (hy : dinf y x ≤ 1) := hz y (mem_siteNbhd.2 ⟨x, hx, hy⟩)
+    (tensorCutoff_eq_zero_of_notMem hq hy)
+  obtain ⟨hψ, hK⟩ := h (by simp : dinf x x ≤ 1)
+  have hc : d.tensorPartition X q x = 0 := by
+    by_contra hn
+    have := tensorCutoff_eq_zero_of_notMem hq (by simp : dinf x x ≤ 1)
+    rw [tensorCutoff_eq_one hn] at this
+    exact one_ne_zero this
+  have hb (i) := (h (dinf_sub_unit x i)).2 i
+  refine ⟨hψ, hK, fun μ ↦ ?_⟩
+  simpa [hc, Ds2, D0, Dbw, Dfw, hψ, hK, hb, (h (dinf_add_unit x μ)).1, Ad] using
+    (hf.eq x hx μ).symm
+
+/-- Supplement `lem:tensor-divergence` (iii), one summand after undoing the frame.
+Only the two differentiated forms have cutoff support. Short pairs require the
+transport estimate in the patch, longer ones cost at most six suprema. -/
+theorem exists_cellForms_of_tensorFrame (G : GaugeGroup N) (E : Submodule ℝ Mat)
+    (hE : ∀ W ∈ G.carrier, ∀ Z ∈ E, Ad W Z ∈ E) (C : Scales)
+    (j : ℕ) (hj : j ≤ C.k) (X : Finset (Site C.size))
+    (hX : (C.cells j hj).IsUnion X) (hs : 6 ≤ (C.cells j hj).side)
+    (V : Config N C.size) (g : Form1 N C.size)
+    (hV : ∀ b ∈ bondsIn (siteNbhd X 1), V b.1 b.2 ∈ G.carrier)
+    (hg : ∀ x ∈ X, ∀ μ, g μ x ∈ E) (hβ : 0 < β) (hβ' : β < 1)
+    (hα : 0 ≤ α) (hB : 0 ≤ B) (hη : 0 ≤ η)
+    (q : (C.cells j hj).Idx) (hq : q ∈ (C.cells j hj).inner X)
+    (hf : HasTensorFrame G E j V g ((C.cells j hj).tensorPatch X q) α B η) :
+    ∃ F : SecondEntryForms N C.size,
+      F.IsFormFrom E (C.spacing 0) V X (fun μ x ↦ (C.cells j hj).tensorPartition X q x • g μ x) ∧
+      F.IsOfSizeOn V X X j β (6 * tensorDivConst (domainCutoffs hX hs hq) α β B η) ∧
+      (∀ x ∈ X, ∀ μ, C.spacing j ^ 3 * ‖F.p μ x‖ ≤
+        6 * tensorDivConst (domainCutoffs hX hs hq) α β B η) ∧
+      ∀ x ∈ siteNbhd X 1, (C.cells j hj).tensorCutoff q x = 0 →
+        F.ψ x = 0 ∧ ∀ i μ, F.K i μ x = 0 := by
+  obtain ⟨u, T, p, hu, hT, hp⟩ := hf
+  let Y := (C.cells j hj).tensorPatch X q
+  let a := C.spacing j
+  let ε := ((C.cells j hj).side : ℝ)⁻¹
+  have ha : 0 < a := C.spacing_pos j
+  have hε : C.spacing 0 / a = ε := by
+    simp [a, ε, C.spacing_div_spacing]
+  have he : 0 < ε := hε ▸ div_pos (C.spacing_pos 0) ha
+  have he' : ε ≤ 1 := hε ▸ (div_le_one ha).2 (C.spacing_monotone (Nat.zero_le j))
+  let U := V.gauge (fun x ↦ u x)
+  -- In coarse units the tensor has weight two, the source and remainder weight three.
+  let R (i μ z) : E := a ^ 2 • (⟨T i μ (ofs 0 z), (hT i μ _).1⟩ : E)
+  let r (μ : Fin 4) (z : Λ) : E := if h : ofs 0 z ∈ Y then
+    a ^ 3 • (⟨p μ (ofs 0 z), (hp _ h μ).1⟩ : E) else 0
+  let f (μ : Fin 4) (z : Λ) := a ^ 3 • Ad (u (ofs 0 z)) (g μ (ofs 0 z))
+  have hU (b) (hb : b ∈ bondsIn (siteNbhd Y 1)) :
+      U b.1 b.2 ∈ G.carrier ∧ ‖(U b.1 b.2 : Mat) - 1‖ ≤ α * ε := by
+    have hY : Y ⊆ X := tensorPatch_subset
+    have hv := hV b (bondsIn_mono (siteNbhd_mono hY le_rfl) hb)
+    refine ⟨G.carrier.mul_mem (G.carrier.mul_mem (u _).2 hv) (G.carrier.inv_mem (u _).2), ?_⟩
+    rw [← hε, ← mul_div_assoc]
+    exact hu b hb
+  obtain ⟨K, ψ, P, hK, hz, hKβ, hψβ, hP⟩ := exists_covariantForms_of_tensor (ε := ε) E _
+    (fun i z ↦ U i (ofs 0 z)) f R r (domainCutoffs hX hs hq) he he' hβ hβ' hα hB hη
+    (by
+      intro z hx i W hw
+      have hm := subset_siteNbhd Y 1 hx
+      rcases hw with rfl | hw
+      · have h := hU (i, ofs 0 z) (mem_bondsIn.2
+          ⟨hm, mem_siteNbhd.2 ⟨_, hx, dinf_add_unit _ _⟩⟩)
+        exact ⟨G.unitary _ h.1, h.2, hE _ h.1⟩
+      · rw [Set.mem_singleton_iff, ofs_sub_e4] at hw
+        have h := hU (i, ofs 0 z - unit C.size i) (mem_bondsIn.2
+          ⟨mem_siteNbhd.2 ⟨_, hx, dinf_sub_unit _ _⟩, by simpa using hm⟩)
+        rw [hw, norm_inv_sub_one' (G.unitary _ h.1)]
+        exact ⟨G.unitary _ (G.carrier.inv_mem h.1), h.2, hE _ (G.carrier.inv_mem h.1)⟩)
+    (by
+      intro i μ z
+      rw [← hε, ← mul_div_assoc, le_div_iff₀ ha]
+      dsimp only [R]
+      rw [norm_smul, Real.norm_of_nonneg (sq_nonneg _), mul_comm, ← mul_assoc, ← pow_succ']
+      exact (hT i μ _).2)
+    (by
+      intro μ z hz
+      simp only [r, dite_eq_left (show ofs 0 z ∈ Y from hz), norm_smul,
+        Real.norm_of_nonneg (pow_nonneg ha.le 3)]
+      exact (hp _ hz μ).2.1)
+    (by
+      intro μ z hz _
+      have hm : ofs 0 z ∈ Y := hz
+      simp only [f, (hp _ hm μ).2.2, smul_add, r, dite_eq_left hm, Submodule.coe_add,
+        Submodule.coe_smul, freeDiv, Submodule.coe_sum, Ds1, smul_sum]
+      congr 1
+      refine sum_congr rfl fun i _ ↦ ?_
+      simp only [R, Dbw, Config.val, Bool.false_eq_true, ↓reduceIte, Pi.one_apply, inv_one,
+        Ad_one, dbw, Submodule.coe_smul, Submodule.coe_sub, ofs_sub_e4, ← smul_sub,
+        ← Complex.ofReal_inv, Complex.coe_smul, smul_smul]
+      rw [← hε, inv_div]
+      congr 1
+      ring)
+  -- Descend through a lift respecting the bonds, then undo the local frame.
+  have _ := @D0_lift
+  have _ := @Ds2_lift
+  have _ := @mem_tensorPatch_iff
+  sorry
+
+end TensorDivergence
+
+open TensorDivergence
+
 /-- Supplement `lem:tensor-divergence` (iii) on an arbitrary union of scale-`j` cubes.
 The proof bounds `p` at every bond starting in `X`, including those outside the
 interior bonds tested by `IsOfSizeOn.p_le`. The same constant works for all five sizes. Choose
@@ -520,8 +810,35 @@ theorem exists_forms_of_tensorDivergence (G : GaugeGroup N) (hG : G.LieInput)
     ∃ F : SecondEntryForms N C.size, F.IsFormFrom E (C.spacing 0) V X g ∧
       F.IsOfSizeOn V X X j β (tensorDivergenceSize C.toScales j β α B η) ∧
       ∀ x ∈ X, ∀ μ, C.spacing j ^ 3 * ‖F.p μ x‖ ≤ tensorDivergenceSize C.toScales j β α B η := by
-  -- The partition of unity and the sum after undoing the local frames remain.
-  have _ := @TensorDivergence.exists_covariantForms_of_tensor
-  sorry
+  let d := C.cells j hj
+  have hd : d.IsUnion X := hX.of_dvd (C.cells_side_dvd_pi hj)
+  have hs : 6 ≤ d.side := (show 6 ≤ C.L by omega).trans (Nat.le_self_pow (by omega) _)
+  let γ := tensorDivergenceSize C.toScales j β α B η
+  have ha := C.spacing_pos j
+  have hγ : 0 ≤ γ := by
+    have := C.spacing_pos 0
+    have := LocalLaplacian.CS_pos hβ hβ'
+    unfold γ tensorDivergenceSize
+    positivity
+  obtain ⟨S, rfl, hS⟩ : ∃ S : Submodule ℝ Mat, E = ↑S ∧
+      ∀ W ∈ G.carrier, ∀ Z ∈ S, Ad W Z ∈ S := by
+    rcases hE with e | e
+    · exact ⟨G.lieSubmodule hG, e, fun _ hW _ ↦ GaugeGroup.Ad_mem_lie hW⟩
+    · exact ⟨(G.lieCSubmodule hG).restrictScalars ℝ, e,
+        fun _ hW _ ↦ GaugeGroup.Ad_mem_lieC_of_mem hW⟩
+  choose! F hF hsize hp hz using fun q hq ↦ exists_cellForms_of_tensorFrame G S hS
+    C.toScales j hj X hd hs V g hV hg hβ hβ' hα hB hη q hq (hf q hq)
+  have hD (q) (hq : q ∈ d.inner X) :=
+    six_mul_tensorDivConst_le hd hs hq hβ hβ' hα hB hη
+  have hzero (q) (hq : q ∈ d.inner X) (x) (hx : x ∈ X) :=
+    eq_zero_of_notMem (hF q hq) (hz q hq) hx
+  refine ⟨sumForms (d.inner X) F, ?_, isOfSizeOn_sum hγ
+    (fun q hq ↦ (hsize q hq).mono_const (hD q hq))
+    (fun q hq x hx μ ↦ (hp q hq x hx μ).trans (hD q hq)) hzero⟩
+  have h := isFormFrom_sum hF
+  refine { h with eq := fun x hx μ ↦ ?_ }
+  have he := h.eq x hx μ
+  rw [← sum_smul, CubeGrid.sum_tensorPartition hd hs (subset_siteNbhd X 1 hx), one_smul] at he
+  exact he
 
 end CoreLean.WilsonLoop

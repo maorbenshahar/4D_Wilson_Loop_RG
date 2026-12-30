@@ -3369,6 +3369,7 @@ public import CoreLean.WilsonLoop.Core.TaylorFibreSymbol
 public import CoreLean.WilsonLoop.Core.TaylorSymbolComp
 public import CoreLean.WilsonLoop.Core.TaylorSymbolEquation
 public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.TensorPartition
 public import CoreLean.WilsonLoop.Core.TermActionCut
 public import CoreLean.WilsonLoop.Core.TermClass
 public import CoreLean.WilsonLoop.Core.TermConstruction
