@@ -21,9 +21,9 @@ carries the dressed loops of an ensemble from the step `n` to the step `n + 1` o
 (`cor:dressed-every-step`).  The proof reads, at the step `n`, more than the clauses of
 `def:dressed-loop` at that step (the production clauses of every earlier step, the holomorphy on
 the domains of the production), and builds the dressed loop of a new term from those of the old
-terms; the induction is therefore made in the strong class on the forms of the run
-(`Proof/FullyDressedRun.lean`), one new term at a time (`ChainRunSetting.InductiveStepData`), and
-the class of [WL] at every step follows by forgetting.
+terms; the induction is therefore made in the strong class (`Proof/FullyDressedRun.lean`), one new
+term at a time (`ChainRunSetting.InductiveStepData`), and the class of [WL] at every step follows by
+forgetting.
 
 The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 
@@ -32,8 +32,8 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 * `ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`: **[WL]
   `thm:inductive-step`** in the strong class, at one new term, with the step factors of the
   construction recovered from the run (`sorry`).
-* `ParameterConstants.TubeSetting.exists_isEnsembleFullyDressed_runForm`: the induction in the
-  strong class, a rule of the step whose forms of the run are fully dressed at every step.
+* `ParameterConstants.TubeSetting.exists_isEnsembleFullyDressedAt`: the induction in the strong
+  class: at every step there are fully dressed forms on the terms.
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt`: **[WL] `cor:dressed-every-step`**,
   structural part, by forgetting.
 
@@ -47,15 +47,9 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
   normalisation of the step alone, which the step factors of a general RG construction do not
   determine; the bounds before the operation are
   `ParameterConstants.TubeSetting.runBoundsBeforeOperation`.
-* **The normalisation is recovered.**  The inductive step is stated for RG constructions whose
-  step factors `κ_{n+1}(C, χ)` are those recovered from the words of the run
-  (`RGConstruction.HasRunRecoveredStepFactorsAt`, `ParameterConstants.ChainRun.recoveredStepFactor`,
-  [WL] `eq:recover-step`), a number which the run determines, and not with coefficients per
-  traversal and per corner quantified existentially ([WL] `def:step-factor`): by `thm:flat-part`
-  and `prop:r-flat-part` the recovered factor is the exponential of the flat exponent of those
-  coefficients (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  For a construction
-  with other step factors the constant `E_const` would have to absorb the logarithm of a ratio
-  which no hypothesis bounds, so the hypothesis is carried by the induction.
+* **The normalisation is recovered.**  The inductive step is stated with the step factors
+  recovered from the words of the run, for RG constructions whose step factors are those; see the
+  docstring of `ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`.
 
 ## References
 
@@ -94,11 +88,13 @@ on `𝕋_q`, every step `n + 1 ≤ k` and all data of the inductive step at a ne
 step factors are those recovered from the run, and forms of the step `n` in the strong class with
 the carried loop as their values), the loop carried to the new term is a dressed loop of the step
 `n + 1` in the strong class (`IsFullyDressedLoop`), with the bounds of the run at every step and the
-normalisation `Π_i Π_{j ≤ n + 1} κ_j(C_i, χ_i)` of the construction.
-
-The rule of the step which makes the new forms from the old (`DressedFormStep`) and the induction
-are `exists_isEnsembleFullyDressed_runForm`; the class of [WL] at every step follows by forgetting
-(`exists_isEnsembleDressedAt`).
+normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`: that of the step `n`, times the step factors
+`κ_{n+1}(C_i, χ_i)` recovered from the words of the run
+(`ParameterConstants.ChainRun.recoveredStepFactor`).
+For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `n + 1`
+(`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`), and the induction is
+`exists_isEnsembleFullyDressedAt`; the class of [WL] at every step follows by forgetting
+(`exists_isEnsembleDressedAt`), whose docstring discusses the quantifiers and the hypotheses.
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
 1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`);
@@ -123,12 +119,17 @@ are `exists_isEnsembleFullyDressed_runForm`; the class of [WL] at every step fol
    `prop:old-regions`; (iii) from `lem:new-insertions`, `lem:space-inclusion`; (vii) from
    `lem:group-covering`, `cor:production-bound`, `prop:carried-sup`;
 8. on a term with large-field regions the regular groups are groups of the term without them
-   (`prop:interior-groups`, `prop:old-regions`(ii));
+   (`prop:interior-groups`, `prop:old-regions`(ii)).  [WL] proves `prop:old-regions`(ii) by
+   induction on the step, reading it at the step `n`; the strong class holds the forms of the terms
+   each on its own (`TubeSetting.IsFullyDressedAt`), and on a term with large-field regions it asks
+   little of the old groups (the real configurations of the earlier steps may be empty there).  A
+   clause linking the regular groups of every term with large-field regions to the form of a flat
+   term (the same insertion, size and production data), with the flat term of the step, has to be
+   added to the induction, on both sides of this statement, before steps 5–8 are stated;
 9. at an `𝐑`-step the operation (Supplement `S-lem:letter-pieces`, `S-prop:ensemble-operation`,
    `S-lem:marked-seeds`, `S-prop:operation-groups`);
 10. the normalisation: the step factor of 6 is the recovered one
-   (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`), the step factor of `rg` by the
-   hypothesis `hasRunRecoveredStepFactorsAt`.
+   (`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).
 
 **The outer variables.**  The real configurations carry the outer variables of the term, and the
 decrease of the real configurations of the new form (on the term without large-field regions) asks
@@ -143,72 +144,21 @@ be added to the strong class with the attached masses.
 the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-regions`,
 `lem:cross-wrapping`(ii)), the holomorphy of the insertions on the domains `𝒟_W` of their
 production and the vanishing of the deviation species at the reference data, which are the strong
-class (`FullDressedLoopForm.IsFullyDressed`).  The step factors of `rg` are those recovered from
-the run: for a foreign normalisation the constant `E_const` would absorb the logarithm of a ratio
-which no hypothesis bounds within the budget of the step.
+class (`FullDressedLoopForm.IsFullyDressed`).
 
-**The recovery is part of the claim.**  The recovered factor is a limit (`limUnder`, through
-`LoopFunctional.recoveredStepFactor`), and a proof of this statement includes [WL]'s recovery
-claim: the limit converges, to the step factor `κ_{n+1}(C, χ)` of `def:step-factor` with the
-coefficients of the step and of the operation (`thm:flat-part`, `prop:r-flat-part`,
-`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  Were the limit not to exist, the
-`limUnder` would be a junk value, and the statement would no longer be [WL]'s (not that it would
-be provably false); the statement is no weaker for not naming the coefficients.
-
-**The normalisation.**  [WL] `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v +
-Σ_c z_{v_c,w_c})` with coefficients per traversal and per corner which depend on neither the loop,
-the term nor the torus (`StepCoefficients`), and the paragraph before `eq:recover-step` reads it off
-the words of the run (`thm:flat-part`, `prop:r-flat-part`: the ratios of the words factorise with
-these coefficients, `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  The recovered
-factor is that number, determined by the run, so that no coefficients are quantified here; the
-identification with the step factors of an RG construction is
-`RGConstruction.HasRunRecoveredStepFactorsAt.stepFactor_eq` (`sec:normalisation`).
-
-**The standing hypotheses of `thm:main`.**  Of the hypotheses `Odd L`, `G.IsSimple`,
-`[ConnectedSpace G.carrier]` and `HasDensities` of the main theorem, the statement takes only the
-connectedness of `G` separately.  `Odd L` is a field of the setting `P` of the zero coupling
-(`ZeroCouplingSetting.odd_L`, Core `def:lattices`).  The simplicity of `𝔤` enters only the
-flow of the couplings (`b₀ > 0`), which the statement receives as the history of the tube
-(`ChainRunSetting.isHistory`) and the bound on `γ_q`.  The content of `HasDensities` used by
-the step (the densities of the run and the hypotheses of Core `prop:history-regular`,
-`thm:r-operation` and `thm:minimiser` at the numbers of the run) is in the fields of the
-chain-run setting `Z` (`ChainRunSetting`), and the forms of the step `n` in the strong class are
-in the data `D`.
-[WL] (`sec:lattice-theory`) and the Core (`sec:group`) take `G` compact and connected
-throughout, and the expansion of the words at the configuration of integration attached below
-(`StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`, through
-`movedPair_memComplexified`) uses it, so the statement assumes `[ConnectedSpace G.carrier]`, as
-the statements resting on it do.
-
-**The order of the choices** ([WL] `app:constants`, `sec:cauchy-proof`).  The constants of the class
-and `γ_♯` depend on the constants of the construction and on `Λ_*` only (group (b) of the derived
-constants; "`γ_♯(c)` … depends only on the constants of the construction and on `Λ_*`"), and the
-coupling `γ` is chosen last, "small in terms of everything before it": the requirements of the
-first kind, upper bounds on `ḡ`, are met by `ḡ ≤ γ` (`eq:tube-class`, `Tube.gbar_le_gamma`), so
-that the threshold `γ₀` of [WL] `thm:main` is the eventuality in `γ`.  The constants of the
-construction are here `C` (stages 0 to 6 before `γ`), the setting `P` of the zero coupling, the
-block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of
-`prop:history-regular`(ii) (stage 3 and the numbers of the Core), which the run data of the
-construction record (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`,
-`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
-
-**The chain runs are those of the construction.**  The chain run carries these numbers with the
-hypotheses of the Core on them (`ParameterConstants.ChainRunSetting`:
-`RunData.HasPreCouplingNumbers`, `TubeSetting.HasRegularHistories`,
-`TubeSetting.IsOperationNumbers`, `TubeSetting.HasPlaquetteHistories`), as the run data of the
-construction do (`RunFamily.IsWLRun`, `ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
-The estimates of the backgrounds which the step uses (the plaquettes, `K_b ≥ B₃`, and the
-criticality, `δ̄_n ≤ a^v_1`) depend on these numbers, so a
-statement over chain runs with free numbers of `thm:minimiser`, `O` and `Hc` is not available.
-
-**The torus and the stopping index.**  As in [WL], `q` is a level of the torus (`sec:results`:
-`m_𝕋 + q ≥ 1`, `TubeSetting.IsLevel`), and the stopping index `j_q` of the construction is that of
-[WL] `def:stopping-index` for the tube (for the construction of the target,
-`RGConstruction.IsWLConstruction.stoppingIndex_eq`).  The torus of the run admits the step `k`
-(`ChainRunSetting.admits`), as [WL] forms the densities on such tori only (`def:construction`);
-for the torus of the run of a level `q` and `k ≤ K - j_q` this follows from these two conditions
-(`TubeSetting.admits_of_add_stoppingIndex_le`, [WL] `lem:infinite-volume`: "`𝕋` admits the steps
-up to `K'`").
+**The normalisation** ([WL] `def:step-factor`, `eq:recover-step`, `sec:normalisation`).
+`def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v + Σ_c z_{v_c,w_c})` with coefficients
+per traversal and per corner which depend on neither the loop, the term nor the torus
+(`StepCoefficients`), and the paragraph before `eq:recover-step` reads it off the words of the run
+(`thm:flat-part`, `prop:r-flat-part`: the ratios of the words factorise with these coefficients,
+`LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq`).  The statement names the recovered
+factor, a number which the run determines, and quantifies no coefficients; it is no weaker for
+that.  The recovered factor is a limit (`limUnder`, through `LoopFunctional.recoveredStepFactor`),
+so a proof includes [WL]'s recovery claim: the limit converges, to the step factor of
+`def:step-factor` (were the limit not to exist the statement would no longer be [WL]'s, not that it
+would be false).  The step factors of `D.rg` are the recovered ones at every step
+(`hasRunRecoveredStepFactorsAt`), which the step `n` reads: for a foreign normalisation `E_const`
+would absorb the logarithm of a ratio which no hypothesis bounds within the budget of the step.
 
 **The order of `C_𝐑` and `C^𝐑_cr`.**  The cross groups which the operation makes are bounded with
 the constant `C_𝐑` of Supplement `S-prop:operation-groups`(iv), and `eq:cross-bound` bounds them by
@@ -231,7 +181,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
           (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E)
           (c E.repConst).toDressedLoopConstants (Z.setting.runBounds (c E.repConst) Z.run.x E)
           (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
-          (D.rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E (n + 1)) D.newLoop := by
+          (D.rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
+            (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod) D.newLoop := by
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
@@ -507,7 +458,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- subtracted numbers being summable by the production clause.
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
-  -- The strong class of the old forms (`D.isEnsembleFullyDressed_oldForm`): on the term without
+  -- The strong class of the old forms (`D.isEnsembleFullyDressedAt_oldForm`): on the term without
   -- large-field regions the real configurations of the steps `j ≤ n` contain the reference data
   -- and the backgrounds of the support, about which the Schwarz estimates of `prop:new-deviation`
   -- and `prop:one-carried` are made; the insertions and the subtracted numbers of the groups are
@@ -524,21 +475,26 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
+  -- The new loop is the factor which the step and the operation carry from the old loop
+  -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
+  -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
+  have _ := @isEnsembleDressedAt_succ_iff
   sorry
 
-/-- **[WL] `thm:inductive-step` and `cor:dressed-every-step` in the strong class: the forms of the
-run** (`sec:inductive-class`, `lem:label-locality`): with the bound `γ_♯` and the constants
+/-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
 `c(c_𝒞)` of `exists_isFullyDressedLoop_newLoop`, for all small `γ`, every RG construction in the
 setting of the inductive step whose step factors are those recovered from the run, and the Lie
-input, there is a rule of the step (`DressedFormStep`) whose forms of the run (`runForm`) are, at
-every step `n ≤ k`, fully dressed loops of the ensemble (`IsEnsembleFullyDressed`), with the bounds
-of the run and the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the construction.
+input, there are at every step `n ≤ k` forms on the terms of `ϱ^h_n` which are fully dressed loops
+of the ensemble (`IsEnsembleFullyDressedAt`), with the bounds of the run and the normalisation
+`Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the construction.
 
 The proof is the induction of [WL]: at the step `0` the forms without groups
-(`isEnsembleFullyDressed_runForm_zero`); at the step `n + 1` the rule takes, on every new term, a
-form of `exists_isFullyDressedLoop_newLoop` for the forms of the step `n` when these are fully
-dressed (the inductive step at the term), and the form without groups otherwise. -/
-theorem exists_isEnsembleFullyDressed_runForm [NeZero L] [ConnectedSpace G.carrier]
+(`isEnsembleFullyDressedAt_leading`); at the step `n + 1`, on every new term, a form of
+`exists_isFullyDressedLoop_newLoop` for fully dressed forms of the step `n`, with the normalisation
+of the construction (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`).  The forms
+are chosen at each step and on each term on its own (see the implementation notes of
+`Proof/FullyDressedRun.lean`). -/
+theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
     (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
@@ -550,26 +506,23 @@ theorem exists_isEnsembleFullyDressed_runForm [NeZero L] [ConnectedSpace G.carri
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
         (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ hG : G.LieInput, ∃ σ : DressedFormStep Z.setting (Z.run.runData ⟨Z.setting, Z.setting_eq⟩)
-          Z.run.β Z.run.x (Z.setting.loopPath hZ.isLevel.le E) (d := fun c ↦ E.loops[c].2.dim),
-        ∀ (n : ℕ) (hn : n ≤ Z.k), Z.setting.IsEnsembleFullyDressed rg Z.run Z.setting_eq
-          (c E.repConst) q hZ.isLevel.le E hG n hn (runForm σ n hn) := by
+      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F, Z.setting.IsEnsembleFullyDressedAt rg
+        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F := by
   obtain ⟨γs, c, hmono, hc⟩ := exists_isFullyDressedLoop_newLoop C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
-  filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG
-  classical
-  refine ⟨⟨fun n h F p ↦ if hF : Z.setting.IsEnsembleFullyDressed rg Z.run Z.setting_eq
-      (c E.repConst) q hZ.isLevel.le E hG n (Nat.le_of_succ_le h) F
-    then (hc hγ Z q E n h ⟨rg, hZ, hκ, hG, F, hF, p⟩).choose else .leading _ _⟩, fun n ↦ ?_⟩
+  filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n
   induction n with
-  | zero => exact fun h ↦ isEnsembleFullyDressed_runForm_zero rg Z.run Z.setting_eq _ q _ E hG _ h
+  | zero =>
+    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
   | succ n ih =>
-    intro h p
-    have hF := ih (Nat.le_of_succ_le h)
-    rw [runForm_succ]
-    dsimp only
-    rw [dite_eq_left hF]
-    exact (hc hγ Z q E n h ⟨rg, hZ, hκ, hG, _, hF, p⟩).choose_spec
+    intro h
+    obtain ⟨F, hF⟩ := ih (Nat.le_of_succ_le h)
+    have hD p := hc hγ Z q E n h
+      { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
+        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF, newIndex := p }
+    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_⟩
+    rw [hZ.ensembleStepFactor_succ hκ h]
+    exact (hD p).choose_spec
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: for the
 constants `C` of the construction chosen before `γ` (stage 0 of [WL] `app:constants`) and every
@@ -581,10 +534,54 @@ every step `n ≤ k`, with the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)`
 construction and the bounds of the run.
 The constants depend on `C`, `P`, `M_c`, `O`, `Hc`, `Λ_*` and `c_𝒞` only, and not on `γ`, the RG
 construction, the tube, the cutoff, the run, the torus, the level, the number of loops or the
-loops.  The proof is [WL]'s induction, made in the strong class on the forms of the run
-(`exists_isEnsembleFullyDressed_runForm`, with the inductive step
-`exists_isFullyDressedLoop_newLoop`), and forgetting
-(`IsEnsembleFullyDressed.isEnsembleDressedAt`).
+loops.  The proof is [WL]'s induction, made in the strong class
+(`exists_isEnsembleFullyDressedAt`, with the inductive step `exists_isFullyDressedLoop_newLoop`),
+and forgetting (`IsEnsembleFullyDressedAt.isEnsembleDressedAt`).
+
+**The standing hypotheses of `thm:main`.**  Of the hypotheses `Odd L`, `G.IsSimple`,
+`[ConnectedSpace G.carrier]` and `HasDensities` of the main theorem, the statement takes only the
+connectedness of `G` separately.  `Odd L` is a field of the setting `P` of the zero coupling
+(`ZeroCouplingSetting.odd_L`, Core `def:lattices`).  The simplicity of `𝔤` enters only the
+flow of the couplings (`b₀ > 0`), which the statement receives as the history of the tube
+(`ChainRunSetting.isHistory`) and the bound on `γ_q`.  The content of `HasDensities` used by
+the step (the densities of the run and the hypotheses of Core `prop:history-regular`,
+`thm:r-operation` and `thm:minimiser` at the numbers of the run) is in the fields of the
+chain-run setting `Z` (`ChainRunSetting`).
+[WL] (`sec:lattice-theory`) and the Core (`sec:group`) take `G` compact and connected
+throughout, and the expansion of the words at the configuration of integration attached to the
+inductive step (`StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong`,
+through `movedPair_memComplexified`) uses it, so the statement assumes
+`[ConnectedSpace G.carrier]`, as the statements resting on it do.
+
+**The order of the choices** ([WL] `app:constants`, `sec:cauchy-proof`).  The constants of the class
+and `γ_♯` depend on the constants of the construction and on `Λ_*` only (group (b) of the derived
+constants; "`γ_♯(c)` … depends only on the constants of the construction and on `Λ_*`"), and the
+coupling `γ` is chosen last, "small in terms of everything before it": the requirements of the
+first kind, upper bounds on `ḡ`, are met by `ḡ ≤ γ` (`eq:tube-class`, `Tube.gbar_le_gamma`), so
+that the threshold `γ₀` of [WL] `thm:main` is the eventuality in `γ`.  The constants of the
+construction are here `C` (stages 0 to 6 before `γ`), the setting `P` of the zero coupling, the
+block size `M_c = L^{eMc}`, the numbers `O` of `lem:old-tests` and the numbers `Hc` of
+`prop:history-regular`(ii) (stage 3 and the numbers of the Core), which the run data of the
+construction record (`ZeroCouplingSetting.WLConstruction.hasPreCouplingNumbers`,
+`ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
+
+**The chain runs are those of the construction.**  The chain run carries these numbers with the
+hypotheses of the Core on them (`ParameterConstants.ChainRunSetting`:
+`RunData.HasPreCouplingNumbers`, `TubeSetting.HasRegularHistories`,
+`TubeSetting.IsOperationNumbers`, `TubeSetting.HasPlaquetteHistories`), as the run data of the
+construction do (`RunFamily.IsWLRun`, `ZeroCouplingSetting.WLConstruction.hasPlaquetteHistories`).
+The estimates of the backgrounds which the step uses (the plaquettes, `K_b ≥ B₃`, and the
+criticality, `δ̄_n ≤ a^v_1`) depend on these numbers, so a
+statement over chain runs with free numbers of `thm:minimiser`, `O` and `Hc` is not available.
+
+**The torus and the stopping index.**  As in [WL], `q` is a level of the torus (`sec:results`:
+`m_𝕋 + q ≥ 1`, `TubeSetting.IsLevel`), and the stopping index `j_q` of the construction is that of
+[WL] `def:stopping-index` for the tube (for the construction of the target,
+`RGConstruction.IsWLConstruction.stoppingIndex_eq`).  The torus of the run admits the step `k`
+(`ChainRunSetting.admits`), as [WL] forms the densities on such tori only (`def:construction`);
+for the torus of the run of a level `q` and `k ≤ K - j_q` this follows from these two conditions
+(`TubeSetting.admits_of_add_stoppingIndex_le`, [WL] `lem:infinite-volume`: "`𝕋` admits the steps
+up to `K'`").
 
 **Wiring.**  `ZeroCouplingSetting.ExistsWLConstruction` chooses the constants `C`, the numbers
 `M_c`, `O` and `Hc` of the run data and then the bound `γ_♯` of the level threshold before `γ`, as
@@ -606,11 +603,10 @@ theorem exists_isEnsembleDressedAt [NeZero L] [ConnectedSpace G.carrier]
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k),
         Z.setting.IsEnsembleDressedAt rg Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n
           hn := by
-  obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleFullyDressed_runForm C hC P eMc O Hc Λstar hΛ hL
+  obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleFullyDressedAt C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n hn
-  obtain ⟨σ, hσ⟩ := hc hγ rg Z q E hZ hκ hG
-  exact (hσ n hn).isEnsembleDressedAt
+  exact (hc hγ rg Z q E hZ hκ hG n hn).choose_spec.isEnsembleDressedAt
 
 end ParameterConstants.TubeSetting
 

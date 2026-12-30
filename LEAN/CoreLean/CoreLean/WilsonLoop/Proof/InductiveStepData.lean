@@ -22,6 +22,9 @@ The setting in which [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_L
 
 * `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.isStepLoops`: the loops of the ensemble
   read at a step `n + 1 ≤ k` (`IsStepLoops`, [WL] `lem:stopping-index`).
+* `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`: the
+  normalisation of the step `n + 1` from that of the step `n`, for step factors recovered from the
+  run ([WL] `eq:recover-step`).
 
 ## References
 
@@ -91,6 +94,23 @@ theorem IsInductiveStepSetting.lt_sub_stoppingIndex {Z : PC.ChainRunSetting G P 
   rw [← Z.setting_K, ← Z.setting_tube]
   exact Nat.lt_of_succ_le (h.trans hZ.k_le)
 
+/-- **The normalisation at the step `n + 1`** ([WL] `eq:recover-step`, `sec:normalisation`): in the
+setting of the inductive step, if the step factors of `rg` are those recovered from the run, then at
+every step `n + 1 ≤ k`, `κ^{(n+1)} = κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)` with the recovered factors
+(`RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt`). -/
+theorem IsInductiveStepSetting.ensembleStepFactor_succ {Z : PC.ChainRunSetting G P eMc O Hc}
+    {Λstar : ℝ} {γs : StoppingCouplingBound} {rg : RGConstruction G L} {q : ℕ}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    (hZ : Z.IsInductiveStepSetting Λstar γs rg q E)
+    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) {n : ℕ}
+    (h : n + 1 ≤ Z.k) :
+    rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E (n + 1) =
+      rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
+        (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod := by
+  rw [ensembleStepFactor_setting, ensembleStepFactor_setting]
+  exact RGConstruction.ensembleStepFactor_succ_of_hasRunRecoveredStepFactorsAt hZ.isChainLoopAt hκ
+    (hZ.lt_sub_stoppingIndex h)
+
 omit [NeZero L] in
 /-- In the setting of the inductive step, the run reaches no further than the lattice `𝕋_q` of the
 loops: `k ≤ K - j_q ≤ K - q`, since `q ≤ j_q` (`StoppingData.level_le_stoppingIndex`). -/
@@ -140,7 +160,7 @@ bound `γ_♯`, the constants `c` of the class, the level `q`, the ensemble `�
 (`IsInductiveStepSetting`) whose step factors are those recovered from the run, the Lie input, forms
 of the dressed loops on the terms of `ϱ^h_n` in the strong class with the loop carried to the terms
 as their values and the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the construction
-(`TubeSetting.IsEnsembleFullyDressed`, the induction hypothesis), and a term of
+(`TubeSetting.IsEnsembleFullyDressedAt`, the induction hypothesis), and a term of
 `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` (`newIndex`).  The loops at the step are
 `isInductiveStepSetting.isStepLoops`. -/
 structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
@@ -161,7 +181,7 @@ structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
       (Nat.le_of_succ_le h)).term i) (Z.setting.loopPath isInductiveStepSetting.isLevel.le E)
     (d := fun c ↦ E.loops[c].2.dim)
   /-- The forms of the step `n` are fully dressed loops of the ensemble. -/
-  isEnsembleFullyDressed_oldForm : Z.setting.IsEnsembleFullyDressed rg Z.run Z.setting_eq c q
+  isEnsembleFullyDressedAt_oldForm : Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q
     isInductiveStepSetting.isLevel.le E lieInput n (Nat.le_of_succ_le h) oldForm
   /-- The new term, a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`. -/
   newIndex : (Z.setting.historyDensity (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
