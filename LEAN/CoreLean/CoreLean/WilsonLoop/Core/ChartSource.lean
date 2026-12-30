@@ -1,9 +1,9 @@
 module
 
+public import CoreLean.LPV1b
 public import CoreLean.RAF14
-public import CoreLean.RetainedBackgroundUniformTriple
-public import CoreLean.RetainedConstraintRemainder
 public import CoreLean.RetainedTripleLinearisingTranspose
+public import CoreLean.RetainedTripleQuadraticResponse
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.ChartDerivative
 public import CoreLean.WilsonLoop.Core.FixedPointPair
@@ -20,25 +20,32 @@ source in divergence form at `W` back to the variable `A'`:
 `τᵀ(D^*_W K + q) = D^*_{U₀} K + q'`,
 `‖ϖq'‖_{∞,(-3)} ≤ C_τ (‖A'‖ ‖ϖK‖_{∞,(-2)} + ‖ϖq‖_{∞,(-3)})`.
 
+This file proves the statement at one field, for any Dirichlet domain, from the bounds of the
+linearising transformation and of the transposes (`LinearisingTransposeBounds`).  The constants
+fixed before the sequence of domains, and `lem:chart-source` itself, are in
+`WilsonLoop/Core/ChartSourceUniform.lean`.
+
+## Main definitions
+
+* `CoreLean.RetainedVariational.linearisedField`: the field `W = e^{ia₀T(A')}U₀`.
+* `CoreLean.RetainedVariational.IsChartDerivative`: `τ` is the derivative of `A' ↦ W` at `A'`.
+* `CoreLean.RetainedVariational.LinearisingTransposeBounds`: the bounds of `T`, `𝔇(A')ᵀ` and `Hᵀ`.
+
 ## Main statements
 
 * `CoreLean.RetainedVariational.IsLinearisingOn.landauValueNorm_fderiv_transpose_le`: the bound
   `‖ϖ𝔇(A')ᵀμ‖_{∞,(-3)} ≤ C‖ϖμ‖_{∞,(-3)}` of the transpose of the derivative of `𝖣`.
 * `CoreLean.RetainedVariational.landauValueNorm_expDeriv_sub_le`: the bound of the source
   `q₁ = 𝒟ᵀ(D^*_W K + q) - D^*_{U₀} K`, for the derivative `𝒟` of the exponential chart.
-* `CoreLean.RetainedVariational.exists_linearising_transpose_bounds`: the bounds of `T`, `𝔇(A')ᵀ`
-  and `Hᵀ` at a regular field, with constants fixed before the sequence of domains.
-* `CoreLean.RetainedVariational.chart_source`: `lem:chart-source`, for the pairing with all matrix
-  valued forms and for the pairing with the forms with values in `𝔤^c`.
+* `CoreLean.RetainedVariational.isChartDerivative_expDeriv_comp`, `IsChartDerivative.apply_eq`: the
+  derivative of the chart is `τ = 𝒟 ∘ (I - H𝔇(A'))`.
+* `CoreLean.RetainedVariational.LinearisingTransposeBounds.chart_source`: `lem:chart-source` at one
+  field, for the pairing with all matrix valued forms and with the forms with values in `𝔤^c`.
 
 ## Implementation notes
 
 * **The linearising map.**  The statements hold for every map `𝖣` with `IsLinearisingOn` on a ball
-  larger than that of `A'`; such maps agree near `A'` (`IsLinearisingOn.eqOn`), so a consumer may
-  use the one it has.
-* **The map `τ`.**  It is given by its property, that `ia₀τδ` is the derivative of
-  `s ↦ e^{ia₀T(A' + sδ)}U₀ W⁻¹` at `0`.  `hasDerivAt_chart` shows that
-  `τ = 𝒟 ∘ (I - H𝔇(A'))` has it.
+  which contains `A'` in its interior; such maps agree near `A'` (`IsLinearisingOn.eqOn`).
 * **The norm of `A'`.**  The norm `‖A'‖_{∞,(-1)}` is enough, where the source has the larger norm
   `‖A'‖_{∞,*}`.
 
@@ -57,7 +64,7 @@ noncomputable section
 namespace CoreLean.RetainedVariational
 
 open Lattices SeqDom SequenceIndex SequenceAverages PairConcrete ConcretePairing WalkLocal
-  BlockFormDirichlet RetainedGauge LatticeKappa SFBounds Filter Topology
+  BlockFormDirichlet RetainedGauge LatticeKappa SFBounds SequenceOperators Filter Topology
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {S : SeqDom}
   {ΩD : Set (Tor (ellT S.L S.mT))} {U : Config N (SequenceAverages.N0 S)}
@@ -128,6 +135,7 @@ theorem IsLinearisingOn.landauValueNorm_fderiv_transpose_le {C : Forms → Rows}
     ((retainedTripleLayerOrderThreeNorm_le ΩD w (fun y ↦ (hw.1 y).le) ν hν).1 le_rfl)).1.trans ?_
   gcongr
 
+variable (hG ΩD J) in
 /-- **The transpose of the lift `H`** (Core, `eq:minimiser-transpose-weighted`):
 `‖ϖHᵀ(D^*_U K + p)‖_{∞,(-3)} ≤ B'_T(‖ϖK‖_{∞,(-2)} + ‖ϖp‖_{∞,(-3)})`, with `B'_T = 32NBC` for the
 bound `B` of `H` and the sum `C` over the blocks. -/
@@ -157,6 +165,26 @@ theorem retainedTripleLayerOrderThreeNorm_liftTranspose_le {B θ σ Csum : ℝ}
 
 /-! ### The derivative of the exponential chart, with weights -/
 
+/-- **The values at a neighbouring site in the units of the site** (Core, `eq:neighbour-weights`): a
+value of order `k` at `x - ae_ν` costs the factor `e^{6ρ}L^k` in the units of `x`. -/
+theorem landauSiteWeight_mul_norm_sub_unit_le {ι : Type*} [Finite ι] {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hRM : 8 * (S.L : ℝ) ^ 2 ≤ RM) (hw : landauWeightOfRate ρ w) (k : ℕ)
+    (f : ι → Site (SequenceAverages.N0 S) → Mat) (i : ι) (x : Site (SequenceAverages.N0 S))
+    (ν : Fin 4) :
+    landauSiteWeight w x * vectorBlockSpacing S x ^ k * ‖f i (x - unit _ ν)‖ ≤
+      Real.exp (6 * ρ) * S.L ^ k * landauValueNorm w (-k) f := by
+  set z := x - unit _ ν
+  have hω : 0 ≤ landauSiteWeight w z := (hw.1 _).le
+  have hx := (vectorBlockSpacing_pos S x).le
+  obtain ⟨hnear, hspacing⟩ := landau_near_weight_spacing hρ hRM w hw x z
+    ((d1_sub_unit_le x ν).trans (by norm_num))
+  calc _ ≤ Real.exp (6 * ρ) * landauSiteWeight w z * (S.L * vectorBlockSpacing S z) ^ k *
+          ‖f i z‖ := by gcongr
+    _ = Real.exp (6 * ρ) * S.L ^ k *
+          (landauSiteWeight w z * vectorBlockSpacing S z ^ k * ‖f i z‖) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left
+      (landauSiteWeight_mul_vectorBlockSpacing_pow_mul_norm_le w k f i z) (by positivity)
+
 /-- **The source `q₁` of the exponential chart** (Supplement, the proof of `lem:chart-source`):
 `q₁ = 𝒟ᵀ(D^*_{e^{ia₀A}U}K + q) - D^*_U K` satisfies
 `‖ϖq₁‖_{∞,(-3)} ≤ 64L³e^{6ρ}‖A‖_{∞,(-1)}‖ϖK‖_{∞,(-2)} + 2‖ϖq‖_{∞,(-3)}` for a weight of rate `ρ`. -/
@@ -177,40 +205,26 @@ theorem landauValueNorm_expDeriv_sub_le {ρ : ℝ} (hU : IsGField G U) (hρ : 0 
   have hs₀ : 0 < s := vectorBlockSpacing_pos S x
   have hω₀ : 0 < ω := hw.1 _
   have has : a0 S ≤ s := a0_le_correctionSpacing S x
-  have hvA (ν : Fin 4) (z : Site (SequenceAverages.N0 S)) :
-      vectorBlockSpacing S z * ‖A ν z‖ ≤ 𝑣[A] := by
-    have h := vectorBlockSpacing_pow_mul_norm_le_landauValueNorm 1 A ν z
-    rwa [pow_one, Nat.cast_one] at h
-  have hvK (i j : Fin 4) (z : Site (SequenceAverages.N0 S)) :
-      landauSiteWeight w z * vectorBlockSpacing S z ^ 2 * ‖K i j z‖ ≤ 𝑘[w, K] :=
-    landauSiteWeight_mul_vectorBlockSpacing_pow_mul_norm_le w 2
-      (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) (i, j) z
-  have hnear (ν : Fin 4) := landau_near_weight_spacing hρ hRM w hw x (x - unit _ ν)
-    ((d1_sub_unit_le x ν).trans (by norm_num))
   -- the values of `A` and `K` at the bond, in the units of `x`
   have hA₁ (ν : Fin 4) : ‖A ν (x - unit _ ν)‖ ≤ S.L * 𝑣[A] / s := by
     rw [le_div_iff₀' hs₀]
-    calc _ ≤ S.L * vectorBlockSpacing S (x - unit _ ν) * ‖A ν (x - unit _ ν)‖ :=
-          mul_le_mul_of_nonneg_right (hnear ν).2 (norm_nonneg _)
-      _ ≤ _ := by rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (hvA ν _) (by positivity)
+    simpa [landauSiteWeight] using landauSiteWeight_mul_norm_sub_unit_le (w := fun _ ↦ 1) le_rfl
+      hRM ⟨fun _ ↦ one_pos, by simp⟩ 1 A ν x ν
   have hA₀ : ‖A μ x‖ ≤ S.L * 𝑣[A] / s := by
+    have h := vectorBlockSpacing_pow_mul_norm_le_landauValueNorm 1 A μ x
+    rw [pow_one, Nat.cast_one] at h
     rw [le_div_iff₀' hs₀]
-    exact (hvA μ x).trans (le_mul_of_one_le_left hu hL)
+    exact h.trans (le_mul_of_one_le_left hu hL)
   have hK₁ (ν : Fin 4) :
       ‖K ν μ (x - unit _ ν)‖ ≤ Real.exp (6 * ρ) * S.L ^ 2 * 𝑘[w, K] / (ω * s ^ 2) := by
     rw [le_div_iff₀' (by positivity)]
-    have hz := vectorBlockSpacing_pos S (x - unit _ ν)
-    calc _ ≤ Real.exp (6 * ρ) * landauSiteWeight w (x - unit _ ν) *
-            (S.L * vectorBlockSpacing S (x - unit _ ν)) ^ 2 * ‖K ν μ (x - unit _ ν)‖ := by
-          gcongr
-          exacts [mul_nonneg (Real.exp_nonneg _) (hw₀ _), (hnear ν).1, (hnear ν).2]
-      _ = Real.exp (6 * ρ) * S.L ^ 2 * (landauSiteWeight w (x - unit _ ν) *
-            vectorBlockSpacing S (x - unit _ ν) ^ 2 * ‖K ν μ (x - unit _ ν)‖) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (hvK ν μ _) (by positivity)
+    exact landauSiteWeight_mul_norm_sub_unit_le hρ hRM hw 2 (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2)
+      (ν, μ) x ν
   have hK₀ (ν : Fin 4) : ‖K ν μ x‖ ≤ Real.exp (6 * ρ) * S.L ^ 2 * 𝑘[w, K] / (ω * s ^ 2) := by
     rw [le_div_iff₀' (by positivity)]
-    exact (hvK ν μ x).trans (le_mul_of_one_le_left hk
-      (one_le_mul_of_one_le_of_one_le he (one_le_pow₀ hL)))
+    exact (landauSiteWeight_mul_vectorBlockSpacing_pow_mul_norm_le w 2
+      (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) (ν, μ) x).trans (le_mul_of_one_le_left hk
+        (one_le_mul_of_one_le_of_one_le he (one_le_pow₀ hL)))
   have hγ : a0 S * (S.L * 𝑣[A] / s) ≤ 1 / 32 := by
     rw [mul_div_assoc', div_le_iff₀ hs₀]
     calc _ ≤ s * (1 / 32) := mul_le_mul has hA (by positivity) hs₀.le
@@ -234,14 +248,26 @@ theorem landauValueNorm_expDeriv_sub_le {ρ : ℝ} (hU : IsGField G U) (hρ : 0 
 
 /-! ### The derivative of the chart -/
 
-/-- **The derivative of the chart `A' ↦ e^{ia₀T(A')}U`** (Supplement, the proof of
-`lem:chart-source`): in the trivialisation by the right multiplication it is `ia₀τ` with
-`τ = 𝒟 ∘ (I - H𝔇(A'))`. -/
-theorem hasDerivAt_chart {C : Forms → Rows} (hC : DifferentiableAt ℂ C A) (δ : Forms) (i : Fin 4)
-    (x : Site (SequenceAverages.N0 S)) :
-    HasDerivAt (fun s : ℂ ↦ ((AverageHolo.moveC U (aC S • T[C] (A + s • δ)) i x *
-        (AverageHolo.moveC U (aC S • T[C] A) i x)⁻¹ : Matˣ) : Mat))
-      ((Complex.I * aC S) • expDeriv (aC S) (T[C] A) (δ - H (fderiv ℂ C A δ)) i x) 0 := by
+variable (hG ΩD U J) in
+/-- **The field in the Landau gauge of `U`** (Supplement, `lem:chart-source`):
+`W = e^{ia₀T(A)}U`, with the linearising transformation `T(A) = A - H𝖣(A)` of the map `C = 𝖣`. -/
+def linearisedField (C : Forms → Rows) (A : Forms) : Config N (SequenceAverages.N0 S) :=
+  AverageHolo.moveC U (aC S • T[C] A)
+
+variable (hG ΩD U J) in
+/-- **The derivative of the chart `A' ↦ W(A') = e^{ia₀T(A')}U` at `A`** (Supplement,
+`lem:chart-source`): the linear map `τ` of the `1`-forms with
+`W(A + sδ) = e^{ia₀(sτδ + O(s²))}W(A)`. -/
+def IsChartDerivative (C : Forms → Rows) (A : Forms) (τ : Forms →ₗ[ℂ] Forms) : Prop :=
+  ∀ δ i x, HasDerivAt (fun s : ℂ ↦ ((linearisedField hG ΩD U J C (A + s • δ) i x *
+    (linearisedField hG ΩD U J C A i x)⁻¹ : Matˣ) : Mat)) ((Complex.I * aC S) • τ δ i x) 0
+
+/-- **The derivative of the chart exists** (Supplement, the proof of `lem:chart-source`): it is
+`τ = 𝒟 ∘ (I - H𝔇(A))`. -/
+theorem isChartDerivative_expDeriv_comp {C : Forms → Rows} (hC : DifferentiableAt ℂ C A) :
+    IsChartDerivative hG ΩD U J C A (expDeriv (aC S) (T[C] A) ∘ₗ
+      (LinearMap.id - H ∘ₗ (fderiv ℂ C A).toLinearMap)) := by
+  intro δ i x
   have hl : HasDerivAt (fun s : ℂ ↦ A + s • δ) δ 0 := by
     simpa using ((hasDerivAt_id (0 : ℂ)).smul_const δ).const_add A
   have hD : HasDerivAt (fun s : ℂ ↦ C (A + s • δ)) (fderiv ℂ C A δ) 0 :=
@@ -249,7 +275,16 @@ theorem hasDerivAt_chart {C : Forms → Rows} (hC : DifferentiableAt ℂ C A) (�
   have hT : HasDerivAt (fun s : ℂ ↦ T[C] (A + s • δ)) (δ - H (fderiv ℂ C A δ)) 0 :=
     hl.sub ((LinearMap.toContinuousLinearMap H).hasFDerivAt.comp_hasDerivAt 0 hD)
   have h := hasDerivAt_expMul_mul_inv (aC S) U hT i x
-  simpa only [expMul_eq_moveC, zero_smul, add_zero] using h
+  simp only [expMul_eq_moveC, zero_smul, add_zero] at h
+  exact h
+
+/-- **The derivative of the chart is unique**: `τδ = 𝒟(δ - H𝔇(A)δ)`. -/
+theorem IsChartDerivative.apply_eq {C : Forms → Rows} {τ : Forms →ₗ[ℂ] Forms}
+    (h : IsChartDerivative hG ΩD U J C A τ) (hC : DifferentiableAt ℂ C A) (δ : Forms) :
+    τ δ = expDeriv (aC S) (T[C] A) (δ - H (fderiv ℂ C A δ)) := by
+  ext1 i; ext1 x
+  exact smul_right_injective _ (mul_ne_zero Complex.I_ne_zero (aC_ne S))
+    ((h δ i x).unique (isChartDerivative_expDeriv_comp hC δ i x))
 
 /-- **The transpose of the derivative of the chart** (Supplement, the proof of `lem:chart-source`):
 `⟨𝒟(δ - H𝔇(A')δ), f⟩ = ⟨δ, 𝒟ᵀf - 𝔇(A')ᵀHᵀ𝒟ᵀf⟩`. -/
@@ -266,306 +301,173 @@ theorem pair1_chart_derivative (C' : Forms →ₗ[ℂ] Rows) (A₁ δ f : Forms)
   rw [pair1_expDeriv, pair1_sub_right, ← h, ← pairForm1_apply, map_sub, LinearMap.sub_apply,
     pairForm1_apply, pairForm1_apply]
 
-/-! ### The constants at a regular field -/
+/-! ### The bounds of the linearising transformation and of the transposes -/
 
-omit [NeZero N] in
-/-- The size of the separation, from `M ≥ L²` and `R ≥ 21L`. -/
-theorem eight_mul_sq_le_separation (hm : 2 ≤ S.mM) (hR : 21 * S.L ≤ S.R) :
-    8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM :=
-  Nat.mul_le_mul (by have := S.three_le_L; omega) (Nat.pow_le_pow_right S.Lpos hm)
+variable (hG ΩD U J) in
+/-- **The bounds which `lem:chart-source` uses** (Core, `prop:linearising` and the proof of
+`prop:triple-fixed-points`), at a field `U` with the operator `H` of the pair `(U, J)`, for the
+Dirichlet domain `ΩD`, for the forms with `‖A‖_{∞,(-1)} ≤ a` and the weights of rate `θ`. -/
+structure LinearisingTransposeBounds (θ a BT CD : ℝ) : Prop where
+  /-- There is a linearising map on a ball of a radius larger than `a`. -/
+  exists_isLinearisingOn : ∃ r C, a < r ∧ IsLinearisingOn hG ΩD U J r C
+  /-- `‖T(A)‖_{∞,(-1)} ≤ 3‖A‖_{∞,(-1)}`. -/
+  transform_le : ∀ ⦃r C⦄, IsLinearisingOn hG ΩD U J r C → ∀ ⦃A : Forms⦄, 𝑣[A] < r → 𝑣[A] ≤ a →
+    𝑣[T[C] A] ≤ 3 * 𝑣[A]
+  /-- `‖ϖ𝔇(A)ᵀμ‖_{∞,(-3)} ≤ C_D‖A‖_{∞,(-1)}‖ϖμ‖_{∞,(-3)}`. -/
+  fderiv_transpose_le : ∀ ⦃r C⦄, IsLinearisingOn hG ΩD U J r C → ∀ ⦃A : Forms⦄, 𝑣[A] < r →
+    𝑣[A] ≤ a → ∀ ⦃w : Bp S → ℝ⦄, landauWeightOfRate θ w → ∀ μ : Rows,
+      𝑝[w, retainedConstraintTranspose ΩD (fderiv ℂ C A).toLinearMap μ] ≤ CD * 𝑣[A] * 𝑙[w, μ]
+  /-- `‖ϖHᵀ(D^*_U K + p)‖_{∞,(-3)} ≤ B_T(‖ϖK‖_{∞,(-2)} + ‖ϖp‖_{∞,(-3)})`. -/
+  liftTranspose_le : ∀ ⦃w : Bp S → ℝ⦄, landauWeightOfRate θ w →
+    ∀ ⦃K : Form2 N (SequenceAverages.N0 S)⦄, (∀ i j x, K i j x = -K j i x) → ∀ p : Forms,
+      𝑙[w, Hᵀ (Ds2 (aC S) U K + p)] ≤ BT * (𝑘[w, K] + 𝑝[w, p])
 
-/-- **The bounds of the linearising transformation and of the transposes at a regular field**
-(Core, `prop:linearising` and the proof of `prop:triple-fixed-points`).  There are constants, fixed
-before the sequence of domains, such that at every regular field `U`, for the operator `H` of the
-pair `(U, J(U))` and every weight `ϖ` of rate at most `θ`:
-
-* there is a linearising map `𝖣` on a ball of a radius `r > a`;
-* for every such map and `‖A'‖_{∞,(-1)} ≤ a`, `‖T(A')‖_{∞,(-1)} ≤ 3‖A'‖_{∞,(-1)}` and
-  `‖ϖ𝔇(A')ᵀμ‖_{∞,(-3)} ≤ C‖A'‖_{∞,(-1)}‖ϖμ‖_{∞,(-3)}`;
-* `‖ϖHᵀ(D^*_U K + p)‖_{∞,(-3)} ≤ B_T(‖ϖK‖_{∞,(-2)} + ‖ϖp‖_{∞,(-3)})`. -/
-theorem exists_linearising_transpose_bounds (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
-    ∃ (mMin RMin : ℕ) (ϱ c θ a BT C : ℝ), 2 ≤ mMin ∧ 21 * T.L ≤ RMin ∧ 0 < c ∧ 0 < θ ∧ 0 < a ∧
-      T.L * (3 * a) ≤ 1 / 32 ∧ 0 ≤ BT ∧ 0 ≤ C ∧
-    ∀ S : SeqDom, S.L = T.L → mMin ≤ S.mM → RMin ≤ S.R →
-      ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
-    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
-      S.toDomSeq.RegWide G S.mM U α Set.univ true → (S.L : ℝ) ^ S.mM * α ≤ c →
-      (∃ r D, a < r ∧ IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D) ∧
-      (∀ r D, a < r → IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D →
-        ∀ A' : Form1 N (SequenceAverages.N0 S), landauValueNorm (fun _ ↦ 1) (-1) A' ≤ a →
-        landauValueNorm (fun _ ↦ 1) (-1)
-          (retainedNestedDirichletTransform hG Set.univ U (current (aC S) hG U) D A') ≤
-            3 * landauValueNorm (fun _ ↦ 1) (-1) A' ∧
-        ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
-        ∀ μ : retainedLayerBonds S Set.univ → Matrix (Fin N) (Fin N) ℂ,
-          landauValueNorm w (-3)
-            (retainedConstraintTranspose Set.univ (fderiv ℂ D A').toLinearMap μ) ≤
-          C * landauValueNorm (fun _ ↦ 1) (-1) A' *
-            retainedTripleLayerOrderThreeNorm Set.univ w μ) ∧
-      ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
-        ∀ K : Form2 N (SequenceAverages.N0 S), (∀ i j x, K i j x = -K j i x) →
-        ∀ p : Form1 N (SequenceAverages.N0 S),
-          retainedTripleLayerOrderThreeNorm Set.univ w
-            (retainedDivergenceLiftTranspose Set.univ
-              (retainedLinearisingHpi hG Set.univ U (current (aC S) hG U))
-              (Ds2 (aC S) U K + p)) ≤
-          BT * (landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) p) := by
-  obtain ⟨m₀, R₀, ϱ₀, c₀, B, θ, _, _, _, _, _, hm₀, _, hc₀, hB, hθ, _, _, _, _, _, _, hTriple⟩ :=
-    retained_background_uniform_triple T hG hGc hconn (β := 1 / 2) (by norm_num) (by norm_num)
-  obtain ⟨aR, ε, η, C₂, C₃, C_Q, C_K, haR, hε, -, -, hC₂, hC₃, -, hCK, hRow⟩ :=
-    retained_constraint_remainder_of_wide_row_chart G hGc hconn T.L T.three_le_L
-  have hL : (1 : ℝ) ≤ T.L := by exact_mod_cast T.Lpos
-  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.pos N)
-  -- the constants of the Core for the bound `B√N` of `H` and the rate `δ/8 = θ`
-  set E : ℝ := (T.L : ℝ) ^ 3 * Real.exp (8 * θ * T.L) with hE
-  set Csum : ℝ := 2 ^ 21 * (T.L : ℝ) ^ 8 * Real.exp θ * (θ / 2)⁻¹ ^ 4
-  set BT : ℝ := 32 * N * (B * Real.sqrt N * Csum)
-  set M : ℝ := 16 * N * (E * (C_K * (T.L * 3))) with hM
-  set R₁ : ℝ := retainedLinearisingRadius T.L ε ((C₂ + 1) * (T.L : ℝ) ^ 2)
-    ((C₃ + 1) * T.L * E) (B * Real.sqrt N) with hR₁
-  have hB' : 1 ≤ B * Real.sqrt N := one_le_mul_of_one_le_of_one_le hB hN
-  have hE₀ : 0 < E := by positivity
-  have hCsum₀ : 0 < Csum := by positivity
-  have hBT₀ : 0 ≤ BT := by positivity
-  have hM₀ : 0 ≤ M := by positivity
-  have hR₁₀ : 0 < R₁ := by rw [hR₁, retainedLinearisingRadius]; positivity
-  set a : ℝ := min (R₁ / 2) (min (ε / (6 * T.L)) (min (1 / (96 * T.L)) (1 / (2 * (BT * M) + 1))))
-  have ha₀ : 0 < a := by positivity
-  have haR₁ : a < R₁ := (min_le_left _ _).trans_lt (half_lt_self hR₁₀)
-  have haε : a ≤ ε / (6 * T.L) := (min_le_right _ _).trans (min_le_left _ _)
-  have haL : a ≤ 1 / (96 * T.L) :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
-  have haM : a ≤ 1 / (2 * (BT * M) + 1) :=
-    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  rw [le_div_iff₀ (by positivity)] at haε haL haM
-  refine ⟨m₀, max R₀ (21 * T.L), max ϱ₀ (T.toContSeq.r1 (1 / 2) θ), min c₀ aR, θ / 2, a, BT,
-    2 * M, hm₀, le_max_right _ _, lt_min hc₀ haR, half_pos hθ, ha₀, by linarith, hBT₀,
-    by positivity, ?_⟩
-  intro S hSL hm hR hϱ hT U α hα hReg hWide hc
-  have hUG : IsGField G U := hReg.1
-  have hR21 : 21 * S.L ≤ S.R := hSL ▸ (le_max_right _ _).trans hR
-  have hm₂ : 2 ≤ S.mM := hm₀.trans hm
-  have hsep : 8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM := eight_mul_sq_le_separation hm₂ hR21
-  have hsep' : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hsep
-  have hSL' : (S.L : ℝ) = T.L := by exact_mod_cast hSL
-  have hEloss : retainedAverageWeightLoss S (8 * θ) = E := by
-    rw [retainedAverageWeightLoss, hSL', hE]
-  -- the triple of operators at `U` bounds `H`
-  have hops := (hTriple S hSL hm ((le_max_left _ _).trans hR) ((le_max_left _ _).trans hϱ) hT U α hα
-    hReg hWide (hc.trans (min_le_left _ _))).1
-  have hH := retainedTripleLift_bound hG Set.univ U _ (zero_le_one.trans hB) hops
-  rw [retained_background_triple_lift] at hH
-  -- the remainder of the constraint at `U`
-  have hrem := hRow S hSL hm₂ hR21 ((Nat.mul_le_mul_right _ (by norm_num)).trans hsep) Set.univ
-    (Or.inl rfl) U α hα hUG (retained_critical_first_order_regular U α _ hWide) 0 0 (8 * θ) le_rfl
-    (by positivity) (fun _ _ _ ↦ (G.lieCSubmodule hG).zero_mem) (regCovFieldOn_zero _ U)
-    (by rw [add_zero]; exact hc.trans (min_le_right _ _))
-  rw [retained_critical_moved_zero] at hrem
-  have h₀ := retainedLinearisingPairAt_fixedPoint Set.univ _ hB' hθ (by linarith) hε hC₂ hC₃ hH
-    hrem.1
-  rw [hEloss, hSL'] at h₀
-  have hlin := h₀.isLinearisingOn
-  have hrad : retainedLinearisingRadius S.L ε ((C₂ + 1) * (T.L : ℝ) ^ 2) ((C₃ + 1) * T.L * E)
-      (B * Real.sqrt N) = R₁ := by rw [hSL]
-  rw [hrad] at hlin
-  -- the transpose of `H`
-  have hr1 : S.toContSeq.r1 (1 / 2) θ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    refine le_trans (le_of_eq ?_) ((le_max_right _ _).trans hϱ)
-    simp only [Summation.ContSeq.r1, show S.toContSeq.L = S.L from rfl,
-      show T.toContSeq.L = T.L from rfl, hSL]
-  have hSum (b : Bp S) : ∑ y : Bp S, Real.exp (-((θ - θ / 2) * dB S y b)) ≤ Csum := by
-    have h := retainedTriple_regional_block_sum hθ hr1 b
-    rw [hSL'] at h
-    rwa [sub_half]
-  have hHt (w : Bp S → ℝ) (hw : landauWeightOfRate (θ / 2) w)
-      (K : Form2 N (SequenceAverages.N0 S)) (hK : ∀ i j x, K i j x = -K j i x)
-      (p : Form1 N (SequenceAverages.N0 S)) :=
-    retainedTripleLayerOrderThreeNorm_liftTranspose_le (hG := hG) (ΩD := Set.univ)
-      (J := current (aC S) hG U)
-      (fun i x ↦ AverageHolo.carrier_le_complexified G hGc hconn (hUG i x))
-      (fun y x γ _ _ _ Z ↦ (GaugeGroup.opNorm_Ad (hUG.hol_mem γ) Z).trans_le
-        (le_mul_of_one_le_left (norm_nonneg Z) (by norm_num)))
-      hsep' (zero_le_one.trans hB') hθ.le hCsum₀.le hSum hH hw hK p
-  refine ⟨⟨R₁, _, haR₁, hlin⟩, fun r D har hD A' hA' ↦ ?_, hHt⟩
-  have hu : 0 ≤ landauValueNorm (fun _ ↦ 1) (-1) A' :=
-    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hTA := hD.landauValueNorm_transform_le h₀ (hA'.trans har.le)
-    (by rw [hrad]; exact hA'.trans haR₁.le)
-  refine ⟨hTA, fun w hw μ ↦ ?_⟩
-  have hw' : RetainedAverageWeight S (8 * θ) w := by
-    refine ⟨hw.1, fun y z ↦ (hw.2 y z).trans (mul_le_mul_of_nonneg_right
-      (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right ?_ (S.dF_nonneg _ _))) (hw.1 z).le)⟩
-    linarith
-  have hC : 16 * N * (retainedAverageWeightLoss S (8 * θ) *
-      (C_K * (S.L * (3 * landauValueNorm (fun _ ↦ 1) (-1) A')))) =
-      M * landauValueNorm (fun _ ↦ 1) (-1) A' := by
-    rw [hEloss, hSL', hM]; ring
-  have h := hD.landauValueNorm_fderiv_transpose_le (hA'.trans_lt har) (by positivity) hε hCK
-    (by nlinarith [S.Lpos, (by exact_mod_cast S.Lpos : (1 : ℝ) ≤ S.L)]) hrem.2 hw' hBT₀
-    (fun X ↦ ?_) hTA ?_ ?_ μ
-  · rwa [hC, ← mul_assoc] at h
-  · -- the bound of `Hᵀ` at `K = 0`
-    have h := hHt w hw 0 (fun _ _ _ ↦ by simp) X
-    have h0 : Ds2 (aC S) U (0 : Form2 N (SequenceAverages.N0 S)) = 0 := by
-      ext1 i; ext1 x
-      simp [Ds2, Dbw, Ad]
-    have hn : landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦
-        (0 : Form2 N (SequenceAverages.N0 S)) i.1 i.2) ≤ 0 :=
-      landauValueNorm_le w (-2) _ fun i x ↦ by simp
-    rw [h0, zero_add] at h
-    exact h.trans (mul_le_mul_of_nonneg_left (by linarith) hBT₀)
-  · rw [hSL']
-    linarith [mul_le_mul_of_nonneg_left hA' (zero_le_one.trans hL)]
-  · rw [hC, ← mul_assoc]
-    linarith [mul_le_mul_of_nonneg_left hA' (mul_nonneg hBT₀ hM₀)]
+/-- The bounds of `LinearisingTransposeBounds` from one linearising map, the bounds of the rows of
+the remainder of the constraint, and the bound of `Hᵀ`, for a small radius `a`. -/
+theorem LinearisingTransposeBounds.of_pairAt {C₀ : Forms → Rows}
+    {B θ₀ θ δ ε κ κ' C₂ C₃ C_Q C_K a BT : ℝ}
+    (h₀ : RetainedLinearisingPairAt ΩD U H B θ₀ ε κ κ' C₀)
+    (hrow : ConstraintRemainderRowBounds U ε C₂ C₃ C_Q C_K) (hε : 0 < ε) (hCK : 0 ≤ C_K)
+    (hRM : 4 * (S.L : ℝ) ≤ RM) (hδ : 0 ≤ δ) (hθδ : θ ≤ δ / 8) (hBT : 0 ≤ BT)
+    (hHt : ∀ ⦃w : Bp S → ℝ⦄, landauWeightOfRate θ w →
+      ∀ ⦃K : Form2 N (SequenceAverages.N0 S)⦄, (∀ i j x, K i j x = -K j i x) → ∀ p : Forms,
+        𝑙[w, Hᵀ (Ds2 (aC S) U K + p)] ≤ BT * (𝑘[w, K] + 𝑝[w, p]))
+    (ha : a < retainedLinearisingRadius S.L ε κ κ' B) (haε : S.L * (3 * a) ≤ ε / 2)
+    (hsmall : BT * (16 * N * (retainedAverageWeightLoss S δ * (C_K * (S.L * 3)))) * a ≤ 1 / 2) :
+    LinearisingTransposeBounds hG ΩD U J θ a BT
+      (2 * (16 * N * (retainedAverageWeightLoss S δ * (C_K * (S.L * 3))))) where
+  exists_isLinearisingOn := ⟨_, C₀, ha, h₀.isLinearisingOn⟩
+  transform_le _ _ hC _ hAr hAa := hC.landauValueNorm_transform_le h₀ hAr.le (hAa.trans ha.le)
+  liftTranspose_le := hHt
+  fderiv_transpose_le r C hC A hAr hAa w hw μ := by
+    have hE : 0 ≤ retainedAverageWeightLoss S δ := by unfold retainedAverageWeightLoss; positivity
+    set M : ℝ := 16 * N * (retainedAverageWeightLoss S δ * (C_K * (S.L * 3))) with hM
+    have hM₀ : 0 ≤ M := by positivity
+    have hMA : 16 * N * (retainedAverageWeightLoss S δ * (C_K * (S.L * (3 * 𝑣[A])))) =
+        M * 𝑣[A] := by rw [hM]; ring
+    -- the bound of `Hᵀ` at `K = 0`
+    have hHt₀ (X : Forms) : 𝑙[w, Hᵀ X] ≤ BT * 𝑝[w, X] := by
+      have h := hHt hw (K := 0) (fun _ _ _ ↦ by simp) X
+      have h0 : 𝑘[w, (0 : Form2 N (SequenceAverages.N0 S))] ≤ 0 :=
+        landauValueNorm_le w (-2) _ fun i x ↦ by simp
+      rw [WalkFamilies.Ds2_zero, zero_add] at h
+      exact h.trans (mul_le_mul_of_nonneg_left (by linarith) hBT)
+    have h := hC.landauValueNorm_fderiv_transpose_le hAr hδ hε hCK hRM hrow
+      (retainedLinearisingWeight_mono w hθδ hw) hBT hHt₀
+      (hC.landauValueNorm_transform_le h₀ hAr.le (hAa.trans ha.le))
+      (haε.trans' (by gcongr)) ?_ μ
+    · rwa [hMA, ← mul_assoc] at h
+    · rw [hMA, ← mul_assoc]
+      exact hsmall.trans' (mul_le_mul_of_nonneg_left hAa (mul_nonneg hBT hM₀))
 
 /-! ### The source -/
 
 /-- A source tested with forms with values in `𝔤^c` may be taken with values in `𝔤^c`. -/
-theorem pair1_add_piProj (hG : G.LieInput) {δ : Forms} (hδ : ∀ i x, δ i x ∈ G.lieC)
+theorem pair1_add_piF1 (hG : G.LieInput) {δ : Forms} (hδ : ∀ i x, δ i x ∈ G.lieC)
     (f q : Forms) :
-    pair1 (aC S) δ (f + fun i x ↦ piProj hG (q i x)) = pair1 (aC S) δ (f + q) := by
+    pair1 (aC S) δ (f + piF1 hG Set.univ q) = pair1 (aC S) δ (f + q) := by
   rw [pair1_add_right, pair1_add_right]
-  simp only [pair1, pair0, ntr_mul_proj hG (hδ _ _)]
+  simp only [pair1, pair0, piF1_univ_apply, ntr_mul_proj hG (hδ _ _)]
 
-/-- The projection of a form to `𝔤^c` costs the factor `√N`. -/
-theorem landauValueNorm_piProj_le (hG : G.LieInput) (hw : ∀ y, 0 ≤ w y) (σ : ℝ) (q : Forms) :
-    landauValueNorm w σ (fun i x ↦ piProj hG (q i x)) ≤
-      Real.sqrt N * landauValueNorm w σ q := by
-  refine landauValueNorm_le w σ _ fun i x ↦ ?_
-  have hk : 0 ≤ landauSiteWeight w x * vectorBlockSpacing S x ^ (-σ) :=
-    mul_nonneg (hw _) (Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _)
-  calc _ ≤ landauSiteWeight w x * vectorBlockSpacing S x ^ (-σ) * (Real.sqrt N * ‖q i x‖) :=
-        mul_le_mul_of_nonneg_left (opNorm_proj_le hG _) hk
-    _ = Real.sqrt N * (landauSiteWeight w x * vectorBlockSpacing S x ^ (-σ) * ‖q i x‖) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (landauValue_sample_le w σ q i x) (Real.sqrt_nonneg _)
+/-- **The constant `C_τ` of `lem:chart-source`** for a block size `L` and the constants of
+`LinearisingTransposeBounds`; the factor `√N` is the cost of the projection to `𝔤^c`. -/
+def chartSourceConstant (N L : ℕ) (θ a BT CD : ℝ) : ℝ :=
+  Real.sqrt N * (192 * L ^ 3 * Real.exp (6 * θ) + 2 +
+    CD * BT * (1 + a * (192 * L ^ 3 * Real.exp (6 * θ) + 2)))
 
-/-- **A source in divergence form through the derivative of the chart** (Supplement,
-`lem:chart-source`).  There are constants, fixed before the sequence of domains, such that at every
-regular field `U` the following holds.  A linearising map `𝖣` exists on a ball of a radius `r > a`.
-Let `𝖣` be such a map, `‖A'‖_{∞,(-1)} ≤ a`, `T(A') = A' - H𝖣(A')` and `W = e^{ia₀T(A')}U`, and let
-`ia₀τδ` be the derivative of `s ↦ e^{ia₀T(A' + sδ)}U W⁻¹` at `0`.  For every `2`-form `K`, every
-`1`-form `q` and every weight `ϖ` of rate at most `θ` there is a `1`-form `q'` with
+omit [NeZero N] in
+theorem chartSourceConstant_nonneg (L : ℕ) (θ : ℝ) {a BT CD : ℝ} (ha : 0 ≤ a) (hBT : 0 ≤ BT)
+    (hCD : 0 ≤ CD) : 0 ≤ chartSourceConstant N L θ a BT CD := by
+  unfold chartSourceConstant; positivity
 
-`⟨τδ, D^*_W K + q⟩ = ⟨δ, D^*_U K + q'⟩`,
-`‖ϖq'‖_{∞,(-3)} ≤ C(‖A'‖_{∞,(-1)}‖ϖK‖_{∞,(-2)} + ‖ϖq‖_{∞,(-3)})`:
-
-first for all matrix valued `δ`, and secondly with `q'` in `𝔤^c`, for `δ` in `𝔤^c`, which is the
-statement of the source. -/
-theorem chart_source (T : SeqDom) (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
-    ∃ (mMin RMin : ℕ) (ϱ c θ a C : ℝ), 0 < c ∧ 0 < θ ∧ 0 < a ∧ 0 ≤ C ∧
-    ∀ S : SeqDom, S.L = T.L → mMin ≤ S.mM → RMin ≤ S.R →
-      ϱ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 10 * S.L ^ S.mM < S.L ^ S.mT →
-    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → RegularField S hG U α →
-      S.toDomSeq.RegWide G S.mM U α Set.univ true → (S.L : ℝ) ^ S.mM * α ≤ c →
-      (∃ r D, a < r ∧ IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D) ∧
-      ∀ r D, a < r → IsLinearisingOn hG Set.univ U (current (aC S) hG U) r D →
-      ∀ A' : Form1 N (SequenceAverages.N0 S), landauValueNorm (fun _ ↦ 1) (-1) A' ≤ a →
-      ∀ τ : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S),
-        (∀ δ i x, HasDerivAt (fun s : ℂ ↦
-          ((AverageHolo.moveC U (aC S • retainedNestedDirichletTransform hG Set.univ U
-              (current (aC S) hG U) D (A' + s • δ)) i x *
-            (AverageHolo.moveC U (aC S • retainedNestedDirichletTransform hG Set.univ U
-              (current (aC S) hG U) D A') i x)⁻¹ : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
-            Matrix (Fin N) (Fin N) ℂ)) ((Complex.I * aC S) • τ δ i x) 0) →
-      ∀ (K : Form2 N (SequenceAverages.N0 S)) (q : Form1 N (SequenceAverages.N0 S)),
-        (∀ i j x, K i j x = -K j i x) →
-      ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
-      (∃ q' : Form1 N (SequenceAverages.N0 S),
-        (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (AverageHolo.moveC U
-            (aC S • retainedNestedDirichletTransform hG Set.univ U (current (aC S) hG U) D A')) K +
-              q) = pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q)) ∧
-      ∃ q' : Form1 N (SequenceAverages.N0 S), (∀ i x, q' i x ∈ G.lieC) ∧
-        (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
-          pair1 (aC S) (τ δ) (Ds2 (aC S) (AverageHolo.moveC U
-            (aC S • retainedNestedDirichletTransform hG Set.univ U (current (aC S) hG U) D A')) K +
-              q) = pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q) := by
-  obtain ⟨mMin, RMin, ϱ, c, θ, a, BT, C, hm₂, hR₂, hc, hθ, ha, haL, hBT, hC, hbounds⟩ :=
-    exists_linearising_transpose_bounds T hG hGc hconn
-  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.pos N)
-  -- the constants of `q₁` and of `q'`
-  set C₁ : ℝ := 192 * (T.L : ℝ) ^ 3 * Real.exp (6 * θ) + 2 with hC₁
-  set C₂ : ℝ := C₁ + C * BT * (1 + a * C₁) with hC₂
-  have hC₁₀ : 0 ≤ C₁ := by positivity
-  have hC₂₀ : 0 ≤ C₂ := by positivity
-  refine ⟨mMin, RMin, ϱ, c, θ, a, Real.sqrt N * C₂, hc, hθ, ha, by positivity, ?_⟩
-  intro S hSL hm hR hϱ hT U α hα hReg hWide hαc
-  obtain ⟨hD, hD', hHt⟩ := hbounds S hSL hm hR hϱ hT U α hα hReg hWide hαc
-  refine ⟨hD, fun r D har hDr A' hA' τ hτ K q hK w hw ↦ ?_⟩
-  obtain ⟨hTA, hDt⟩ := hD' r D har hDr A' hA'
-  have hSL' : (S.L : ℝ) = T.L := by exact_mod_cast hSL
-  have hR21 : 21 * S.L ≤ S.R := hSL ▸ hR₂.trans hR
-  have hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    exact_mod_cast eight_mul_sq_le_separation (hm₂.trans hm) hR21
+/-- **The source `q'`** (Supplement, the proof of `lem:chart-source`):
+`τᵀ(D^*_W K + q) = D^*_U K + q'` with `q' = q₁ - 𝔇(A)ᵀHᵀ(D^*_U K + q₁)`. -/
+theorem LinearisingTransposeBounds.exists_source {θ a BT CD r : ℝ}
+    (h : LinearisingTransposeBounds hG ΩD U J θ a BT CD) (hU : IsGField G U) (hθ : 0 ≤ θ)
+    (hRM : 8 * (S.L : ℝ) ^ 2 ≤ RM) (ha : S.L * (3 * a) ≤ 1 / 32) (hBT : 0 ≤ BT) (hCD : 0 ≤ CD)
+    {C : Forms → Rows} (hC : IsLinearisingOn hG ΩD U J r C) (hAr : 𝑣[A] < r) (hAa : 𝑣[A] ≤ a)
+    {τ : Forms →ₗ[ℂ] Forms} (hτ : IsChartDerivative hG ΩD U J C A τ)
+    {K : Form2 N (SequenceAverages.N0 S)} (hK : ∀ i j x, K i j x = -K j i x) (q : Forms)
+    (hw : landauWeightOfRate θ w) :
+    ∃ q' : Forms,
+      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+        pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
+      𝑝[w, q'] ≤ (192 * S.L ^ 3 * Real.exp (6 * θ) + 2 +
+        CD * BT * (1 + a * (192 * S.L ^ 3 * Real.exp (6 * θ) + 2))) *
+          (𝑣[A] * 𝑘[w, K] + 𝑝[w, q]) := by
   have hw₀ (y : Bp S) := (hw.1 y).le
-  set A := retainedNestedDirichletTransform hG Set.univ U (current (aC S) hG U) D A'
-  set u := 𝑣[A']
+  have hTA := h.transform_le hC hAr hAa
+  set C₁ : ℝ := 192 * S.L ^ 3 * Real.exp (6 * θ) + 2 with hC₁
+  set u := 𝑣[A]
   set k := 𝑘[w, K]
   set p := 𝑝[w, q]
+  have hC₁₀ : 0 ≤ C₁ := by positivity
   have hu₀ : 0 ≤ u := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hk₀ : 0 ≤ k := landauValueNorm_nonneg w hw₀ _ _
   have hp₀ : 0 ≤ p := landauValueNorm_nonneg w hw₀ _ _
-  -- `τ = 𝒟 ∘ (I - H𝔇(A'))`, since a derivative is unique
-  have hτ' (δ : Form1 N (SequenceAverages.N0 S)) : τ δ = expDeriv (aC S) A
-      (δ - retainedLinearisingHpi hG Set.univ U (current (aC S) hG U) (fderiv ℂ D A' δ)) := by
-    ext1 i; ext1 x
-    exact smul_right_injective _ (mul_ne_zero Complex.I_ne_zero (aC_ne S))
-      ((hτ δ i x).unique (hasDerivAt_chart (hDr.analytic A' (hA'.trans har.le)).differentiableAt
-        δ i x))
   -- the source `q₁` of the exponential chart
-  set f := expDeriv (aC S) (-A) (Ds2 (aC S) (AverageHolo.moveC U (aC S • A)) K + q)
+  set f := expDeriv (aC S) (-T[C] A) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q)
   set q₁ := f - Ds2 (aC S) U K with hq₁
   have hq₁le : 𝑝[w, q₁] ≤ C₁ * (u * k + p) := by
-    have h := landauValueNorm_expDeriv_sub_le (A := A) hReg.1 hθ.le hRM hw
-      (by rw [hSL']; exact (mul_le_mul_of_nonneg_left (hTA.trans (by gcongr))
-        (Nat.cast_nonneg _)).trans haL) K q
-    rw [expMul_eq_moveC, hSL'] at h
-    refine h.trans ?_
-    calc _ ≤ 64 * (T.L : ℝ) ^ 3 * Real.exp (6 * θ) * (3 * u) * k + 2 * p := by gcongr
-      _ ≤ _ := by
-        rw [hC₁]
-        have h₁ : 0 ≤ 192 * (T.L : ℝ) ^ 3 * Real.exp (6 * θ) * p := by positivity
-        have h₂ : 0 ≤ u * k := by positivity
-        linarith
-  -- the source `q'`
-  set q₂ := retainedConstraintTranspose Set.univ (fderiv ℂ D A').toLinearMap
-    (retainedDivergenceLiftTranspose Set.univ
-      (retainedLinearisingHpi hG Set.univ U (current (aC S) hG U)) f)
-  have hq₂le : 𝑝[w, q₂] ≤ C * BT * (1 + a * C₁) * (u * k + p) := by
-    have h := hHt w hw K hK q₁
-    rw [hq₁, add_sub_cancel] at h
-    calc _ ≤ C * u * (BT * (k + 𝑝[w, q₁])) := (hDt w hw _).trans (by gcongr)
-      _ ≤ C * u * (BT * (k + C₁ * (u * k + p))) := by gcongr
-      _ = C * BT * (u * k + u * (C₁ * (u * k + p))) := by ring
-      _ ≤ C * BT * (u * k + p + a * (C₁ * (u * k + p))) := by
+    have h₁ := landauValueNorm_expDeriv_sub_le hU hθ hRM hw
+      (ha.trans' (mul_le_mul_of_nonneg_left (hTA.trans (by gcongr)) (Nat.cast_nonneg _))) K q
+    rw [expMul_eq_moveC] at h₁
+    have h₂ : 0 ≤ 192 * (S.L : ℝ) ^ 3 * Real.exp (6 * θ) * p := by positivity
+    have h₃ : 0 ≤ u * k := by positivity
+    calc _ ≤ 64 * S.L ^ 3 * Real.exp (6 * θ) * (3 * u) * k + 2 * p := h₁.trans (by gcongr)
+      _ ≤ _ := by rw [hC₁]; linarith
+  -- the source `q₂ = 𝔇(A)ᵀHᵀ(D^*_U K + q₁)`
+  set q₂ := retainedConstraintTranspose ΩD (fderiv ℂ C A).toLinearMap (Hᵀ f)
+  have hq₂le : 𝑝[w, q₂] ≤ CD * BT * (1 + a * C₁) * (u * k + p) := by
+    have h₁ := h.liftTranspose_le hw hK q₁
+    rw [hq₁, add_sub_cancel] at h₁
+    calc _ ≤ CD * u * (BT * (k + 𝑝[w, q₁])) :=
+          (h.fderiv_transpose_le hC hAr hAa hw _).trans (by gcongr)
+      _ ≤ CD * u * (BT * (k + C₁ * (u * k + p))) := by gcongr
+      _ = CD * BT * (u * k + u * (C₁ * (u * k + p))) := by ring
+      _ ≤ CD * BT * (u * k + p + a * (C₁ * (u * k + p))) := by
         gcongr
         exact le_add_of_nonneg_right hp₀
       _ = _ := by ring
-  have hbound : 𝑝[w, q₁ - q₂] ≤ C₂ * (u * k + p) := by
-    refine (retainedTripleValueNorm_sub_le w hw₀ _ _ _).trans ?_
-    rw [hC₂, add_mul]
+  refine ⟨q₁ - q₂, fun δ ↦ ?_, (retainedTripleValueNorm_sub_le w hw₀ _ _ _).trans ?_⟩
+  · rw [hτ.apply_eq (hC.analytic A hAr.le).differentiableAt,
+      show Ds2 (aC S) U K + (q₁ - q₂) = f - q₂ by rw [hq₁]; abel]
+    exact pair1_chart_derivative (fderiv ℂ C A).toLinearMap (T[C] A) δ _
+  · rw [add_mul]
     exact add_le_add hq₁le hq₂le
-  have hpair (δ : Form1 N (SequenceAverages.N0 S)) :
-      pair1 (aC S) (τ δ) (Ds2 (aC S) (AverageHolo.moveC U (aC S • A)) K + q) =
-        pair1 (aC S) δ (Ds2 (aC S) U K + (q₁ - q₂)) := by
-    rw [hτ', show Ds2 (aC S) U K + (q₁ - q₂) = f - q₂ by rw [hq₁]; abel]
-    exact pair1_chart_derivative (fderiv ℂ D A').toLinearMap A δ _
-  have hbound₀ : 0 ≤ C₂ * (u * k + p) := by positivity
-  refine ⟨⟨q₁ - q₂, hpair, hbound.trans ?_⟩, fun i x ↦ piProj hG ((q₁ - q₂) i x),
-    fun i x ↦ proj_mem hG _, fun δ hδ ↦ (hpair δ).trans (pair1_add_piProj hG hδ _ _).symm,
-    (landauValueNorm_piProj_le hG hw₀ _ _).trans ?_⟩
-  · rw [mul_assoc]
-    exact le_mul_of_one_le_left hbound₀ hN
-  · rw [mul_assoc]
-    exact mul_le_mul_of_nonneg_left hbound (Real.sqrt_nonneg _)
+
+/-- **A source in divergence form through the derivative of the chart** (Supplement,
+`lem:chart-source`), at one field `U` and for any Dirichlet domain, from the bounds
+`LinearisingTransposeBounds`: there is a `1`-form `q'` with `τᵀ(D^*_W K + q) = D^*_U K + q'` and
+`‖ϖq'‖_{∞,(-3)} ≤ C_τ(‖A‖_{∞,(-1)}‖ϖK‖_{∞,(-2)} + ‖ϖq‖_{∞,(-3)})`, first for the pairing with all
+matrix valued forms, and secondly with values in `𝔤^c`, for the pairing with the forms with values
+in `𝔤^c`. -/
+theorem LinearisingTransposeBounds.chart_source {θ a BT CD r : ℝ}
+    (h : LinearisingTransposeBounds hG ΩD U J θ a BT CD) (hU : IsGField G U) (hθ : 0 ≤ θ)
+    (hRM : 8 * (S.L : ℝ) ^ 2 ≤ RM) (ha : S.L * (3 * a) ≤ 1 / 32) (hBT : 0 ≤ BT) (hCD : 0 ≤ CD)
+    {C : Forms → Rows} (hC : IsLinearisingOn hG ΩD U J r C) (hAr : 𝑣[A] < r) (hAa : 𝑣[A] ≤ a)
+    {τ : Forms →ₗ[ℂ] Forms} (hτ : IsChartDerivative hG ΩD U J C A τ)
+    {K : Form2 N (SequenceAverages.N0 S)} (hK : ∀ i j x, K i j x = -K j i x) (q : Forms)
+    (hw : landauWeightOfRate θ w) :
+    (∃ q' : Forms,
+      (∀ δ, pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+        pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
+      𝑝[w, q'] ≤ chartSourceConstant N S.L θ a BT CD * (𝑣[A] * 𝑘[w, K] + 𝑝[w, q])) ∧
+    ∃ q' : Forms, (∀ i x, q' i x ∈ G.lieC) ∧
+      (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
+        pair1 (aC S) (τ δ) (Ds2 (aC S) (linearisedField hG ΩD U J C A) K + q) =
+          pair1 (aC S) δ (Ds2 (aC S) U K + q')) ∧
+      𝑝[w, q'] ≤ chartSourceConstant N S.L θ a BT CD * (𝑣[A] * 𝑘[w, K] + 𝑝[w, q]) := by
+  obtain ⟨q', hpair, hbound⟩ := h.exists_source hU hθ hRM ha hBT hCD hC hAr hAa hτ hK q hw
+  have hw₀ (y : Bp S) := (hw.1 y).le
+  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.pos N)
+  have hq'₀ : 0 ≤ 𝑝[w, q'] := landauValueNorm_nonneg w hw₀ _ _
+  rw [chartSourceConstant, mul_assoc (Real.sqrt N)]
+  have hbound' := mul_le_mul_of_nonneg_left hbound (Real.sqrt_nonneg N)
+  refine ⟨⟨q', hpair, (le_mul_of_one_le_left hq'₀ hN).trans hbound'⟩, piF1 hG Set.univ q',
+    fun i x ↦ ?_, fun δ hδ ↦ (hpair δ).trans (pair1_add_piF1 hG hδ _ _).symm,
+    (retainedTripleCompression_value_bound hG Set.univ w hw₀ _ _).trans hbound'⟩
+  rw [piF1_univ_apply]
+  exact proj_mem hG _
 
 end CoreLean.RetainedVariational

@@ -56,6 +56,7 @@ def expDeriv (a : ℂ) (A : Form1 N n) : Form1 N n →ₗ[ℂ] Form1 N n where
   map_add' Y Z := by ext1 μ; ext1 x; exact map_add _ _ _
   map_smul' c Y := by ext1 μ; ext1 x; exact map_smul _ c _
 
+/-- The value of `𝒟` at a bond. -/
 theorem expDeriv_apply (a : ℂ) (A Y : Form1 N n) (μ : Fin 4) (x : Site n) :
     expDeriv a A Y μ x = Eop ((Complex.I * a) • A μ x) (Y μ x) := rfl
 
@@ -80,7 +81,8 @@ theorem hasDerivAt_exp_mul_exp_neg {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgeb
 
 /-- **`𝒟` is the derivative of the chart** `A ↦ e^{iaA}U` in the trivialisation by the right
 multiplication: `d/ds (e^{iaB(s)}U)(b) (e^{iaB(0)}U)(b)⁻¹ = ia (𝒟B'(0))(b)` for every curve `B` of
-`1`-forms which is differentiable at `0`. -/
+`1`-forms which is differentiable at `0`.  Upstream's `hasDerivAt_expMul_add` is the case of a line,
+without the trivialisation. -/
 theorem hasDerivAt_expMul_mul_inv [NeZero n] (a : ℂ) (U : Config N n) {B : ℂ → Form1 N n}
     {Y : Form1 N n} (hB : HasDerivAt B Y 0) (μ : Fin 4) (x : Site n) :
     HasDerivAt (fun s ↦ ((expMul a (B s) U μ x * (expMul a (B 0) U μ x)⁻¹ : Matˣ) : Mat))
