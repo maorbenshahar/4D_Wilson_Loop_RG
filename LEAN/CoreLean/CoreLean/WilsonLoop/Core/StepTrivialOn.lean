@@ -44,7 +44,7 @@ theorem exists_trivialOn (hℓ : ℓ.AgreeIn (top C ord hk.le) ((C.r (ord + 1) h
       (q'.region : Finset (C.r (ord + 1) hk).Idx) = (q.region : Finset _) ∪ K ∧
       q'.R = q.R \ refine (C.s (ord + 1) hk) (C.r (ord + 1) hk) K ∧
       q'.newΛ = q.newΛ ∪ K := by
-  have htop : (top C ord hk.le).NoLargeFields := by simp [NoLargeFields]
+  have htop : (top C ord hk.le).NoLargeFields := noLargeFields_iff_eq_top.2 rfl
   obtain ⟨q', hΩ, hR, hΛ⟩ := exists_glueOn hℓ (.refl ℓ _) (univStepTermIndex htop) q
     (by simp [HasFreeCollar]) hK
   refine ⟨q', ?_, ?_, ?_⟩

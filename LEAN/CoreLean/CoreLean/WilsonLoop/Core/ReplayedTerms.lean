@@ -199,10 +199,10 @@ theorem exists_replaysFrom_stepOpt {ϱ : Density C G n} {hk : n < C.k} {𝔥 : �
       · change ((Label.univStepTermIndex hnl).answers b, none) = HistoryMark.trivial
         simp [Label.StepTermIndex.answers, HistoryMark.trivial]
     · have hR : (ϱ.term t).label.newRegions hk ⊆ (ϱ.term t').label.newRegions hk :=
-        Label.newRegions_subset_of_Z (by
+        Label.newRegions_subset_of_Z_subset (by
           rcases lt_or_ge n e with hne' | hen'
-          · exact .inl (ht'.Z_eq_empty n hne' le_rfl)
-          · exact .inr (ht'.agreeFrom.Z_eq hen'))
+          · exact (ht'.Z_eq_empty n hne' le_rfl).subset.trans (empty_subset _)
+          · exact (ht'.agreeFrom.Z_eq hen').subset)
       refine ⟨⟨t', p.transfer hR⟩, ht'.agreeFrom.step p _ (fun _ ↦ ⟨p.region_transfer hR,
           p.R_transfer hR, p.newΛ_transfer hR⟩) hLR,
         fun j hj hjn ↦ ?_, ht'.marks.stepIndex .historyMark p _ fun _ ↦ p.answers_transfer hR,

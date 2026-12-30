@@ -14,6 +14,11 @@ A small and old component has a box as its region of large fields at every scale
 on (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `def:treated-components`(ii)); two separated
 regions of large fields at one of these scales exclude it.
 
+## Implementation notes
+
+The home of these lemmas is next to `Cubes.IsBox.mem_touchComponents`
+(`Core/TouchComponents.lean`); they are here to spare the dependents of that file a rebuild.
+
 ## References
 
 * Core `def:treated-components`, `def:localisation`; [WL] `lem:matched-decomposition`.
