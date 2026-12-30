@@ -34,6 +34,8 @@ of the fluctuation on one bond takes the plaquette off the level
 
 * `HistoryTests.frontier_stepRegularSet_subset`: the frontier of `𝒲` lies in the level sets of the
   plaquettes of the layer `n + 1`.
+* `HistoryTests.StepIdentitySetting.restrict_mem_regularSet_univ`: at `Ω_{n+1} = 𝕋`, a block field
+  with plaquettes at most `ε'` lies in `𝒲`.
 * `HistoryTests.StepIdentitySetting.restrict_notMem_frontier_regularSet_univ`: at `Ω_{n+1} = 𝕋`, a
   block field with no plaquette at the level `ε'` is off the frontier of `𝒲`.
 * `HistoryTests.StepIdentitySetting.mem_fibreReach_of_plaqDev_ne`: such a block field lies in
@@ -117,6 +119,26 @@ the step: the setting has the hypotheses of `lem:old-tests` at every choice of t
 theorem newDataConstant_pos (Ω : ℓ.newRegions hk) : 0 < H.newDataConstant T.ε :=
   H.newDataConstant_pos (by linarith [T.hyp.numbers.κs_pos])
     ((T.oldTestsParams (.ofCascade Ω ∅ univ)).pos T.hyp.numbers)
+
+/-- **At `Ω_{n+1} = 𝕋` a block field lies in `𝒲` if its plaquettes are at most `ε'`** (Core, the
+proof of `thm:step-identity`, `def:regular-data`): the only layer of the new data with plaquettes is
+`n + 1`, where they are those of the block field (`dataPlaqField_stepNewData_univ`).  The converse
+is `plaqSmallOn_of_restrict_mem_regularSet_univ`. -/
+theorem restrict_mem_regularSet_univ {Ω : ℓ.newRegions hk}
+    (hΩ : (Ω : Finset (C.r (n + 1) hk).Idx) = univ) {V : GField G (C.cellNum (n + 1))}
+    (hV : ∀ p : Site (C.cellNum (n + 1)) × Fin 4 × Fin 4, p.2.1 < p.2.2 →
+      (plaqDev V p : ℝ) ≤ H.newDataConstant T.ε)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    GField.restrict (ℓ.stepCoordinateSets T.hLR Ω).coarse V ∈ T.regularSet Ω Vout := by
+  intro j hj p hp _
+  obtain ⟨hlt, ⟨x, hx, hxΩ⟩, hout⟩ := (ℓ.stepSeq T.hLR Ω).mem_layerPlaquettes.1 hp
+  rcases lt_trichotomy j (n + 1) with hjn | rfl | hjn
+  · exact absurd ((Label.stepSeq_Ω_eq_univ T.hLR hΩ hjn).symm ▸ mem_univ x) (hout x hx)
+  · rw [dataPlaqField_stepNewData_univ hΩ]
+    exact hV p hlt
+  · have := (ℓ.stepSeq T.hLR Ω).Ω_anti (Nat.succ_le_of_lt hjn) hxΩ
+    rw [Label.stepSeq_Ω_add_two] at this
+    exact absurd this (notMem_empty x)
 
 /-- **At `Ω_{n+1} = 𝕋` a block field with no plaquette at the level `ε'` is off the frontier of
 `𝒲`** (Core, the proof of `thm:step-identity`, `def:regular-data`): the plaquettes of the data of
