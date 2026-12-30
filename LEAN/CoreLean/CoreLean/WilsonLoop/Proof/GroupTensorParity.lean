@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LocalFactor
+public import CoreLean.WilsonLoop.Core.EvenOddNorm
 public import CoreLean.WilsonLoop.Core.UnitBprime
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzRemainder
 public import CoreLean.WilsonLoop.Proof.GroupTensor
@@ -38,12 +38,6 @@ namespace CoreLean.WilsonLoop
 variable {α E X : Type*} [Neg α] [NormedAddCommGroup E] [NormedSpace ℂ E]
   [NormedAddCommGroup X] [NormedSpace ℂ X]
 
-/-- The even part inherits a bound at opposite fields ([WL] `lem:tensor-parity`). -/
-theorem norm_evenPart_le {f : α → E} {x : α} {r : ℝ} (hx : ‖f x‖ ≤ r) (hn : ‖f (-x)‖ ≤ r) :
-    ‖evenPart f x‖ ≤ r := by
-  rw [evenPart_apply, norm_smul, norm_inv, Complex.norm_ofNat]
-  exact (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans (by linarith)
-
 namespace HasTensorBound
 
 variable {Y : X → E} {ε S : ℝ} {B : α → X} {x : α} {b d : ℝ}
@@ -67,9 +61,7 @@ theorem norm_groupTensor_even_le (h : HasTensorBound Y ε S) (hb : b < ε)
   have hsum : Y ∘ B = (L ∘ B) + R := by
     funext z
     exact (add_sub_cancel _ _).symm
-  have hlin : evenPart (L ∘ B) x = L (evenPart B x) := by
-    simp only [evenPart_apply, Function.comp_apply, map_smul, map_add]
-  rw [hsum, evenPart_add, Pi.add_apply, hlin]
+  rw [hsum, evenPart_add, Pi.add_apply, evenPart_comp_linearMap, Function.comp_apply]
   exact (norm_add_le _ _).trans ((add_le_add hL
     (norm_evenPart_le (hR x hx) (hR (-x) hn))).trans_eq (by ring))
 
@@ -82,10 +74,8 @@ theorem norm_groupTensor_odd_le (h : HasTensorBound Y ε S) (hb : b ≤ ε)
   have hY (z) (hz : ‖B z‖ ≤ b) : ‖Y (B z)‖ ≤ S * (b / ε) := by
     refine (h.norm_groupTensor_le (hz.trans hb)).trans ?_
     gcongr
-  rw [oddPart_apply, norm_smul, norm_inv, Complex.norm_ofNat, Function.comp_apply,
-    Function.comp_apply]
-  refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)).trans ?_
-  linarith [hY x hx, hY (-x) hn]
+  rw [mul_comm]
+  exact norm_oddPart_le (f := Y ∘ B) (hY x hx) (hY (-x) hn)
 
 end HasTensorBound
 
@@ -113,12 +103,8 @@ theorem norm_evenPart_unitBprime_le {Z : Form1 N (L * m)} {a : ℝ}
     refine (hV.norm_unitLinearising_sub_le hr hL hm (hz.trans ha)).trans ?_
     gcongr
   have hneg : ‖C (-Z)‖ ≤ a := by rw [map_neg, norm_neg]; exact hZ
-  have he : evenPart (B - ⇑C) Z = evenPart B Z := by
-    rw [evenPart_apply, evenPart_apply, Pi.sub_apply, Pi.sub_apply, map_neg]
-    congr 1
-    abel
-  rw [← he]
-  exact norm_evenPart_le (h Z hZ) (h (-Z) hneg)
+  simpa only [evenPart_sub, evenPart_linearMap_eq_zero, sub_zero] using
+    norm_evenPart_le (f := B - ⇑C) (h Z hZ) (h (-Z) hneg)
 
 /-- **[WL] `lem:tensor-parity`** on the support `‖Z‖ ≤ r_y ϑ_k`, for `Z = g_k A_k` on
 the unit lattice. The coordinates `q` read the bonds in the component, allowing a change of
