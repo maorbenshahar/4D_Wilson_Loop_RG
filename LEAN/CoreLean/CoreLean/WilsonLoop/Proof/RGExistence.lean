@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -250,6 +251,13 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- The terms with any factor of the cut-offs are, too, by the last statement of
   -- `lem:activity-term`.
   have _ := @IsActivitySetting.tendstoUniformlyOn_factorParamTerm.{0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- The coefficient of the second family is continuous on the histories
+  -- (`IsCollectedCoeff.continuousOn`, [WL] `prop:coefficients`(ii)), given the continuity of the
+  -- first summand below, the continuity of the sums of the moments on the covers on the histories
+  -- longer by one entry (Core `prop:coupling-continuity`) and their uniform convergence
+  -- (`lem:infinite-volume`(iii)); these two are to come from the runs on the covers.
+  have _ := @ParameterConstants.TubeSetting.continuousOn_secondCoeff_of_cover
+  have _ := @ParameterConstants.TubeSetting.continuousOn_histories_of_norm_sub_le_refBound_cover
   -- The first summand of `FlowData.continuousOn_β` in [WL] `prop:coefficients`(ii) is defined
   -- by `eq:beta-definition`, with `eq:beta-split` as its decomposition. Stage 0 gives `1/2 < p₀`.
   filter_upwards [(ZeroCouplingSetting.eventually_continuousOn_historyStepBeta hsimple).filter_mono
