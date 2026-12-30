@@ -54,25 +54,87 @@ variable (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ h
 def support : Finset (C.pi (k + 1) hk').Idx :=
   M.domain ∪ M.vacuum.sup Multiset.sup
 
+section Support
+
+omit [DecidableEq κ]
+
+/-- The domain contributes to the support ([WL] `eq:bodies`). -/
+theorem domain_subset_support : M.domain ⊆ M.support := subset_union_left
+
+/-- The support contains the marked polymer ([WL] `eq:bodies`). -/
+theorem polymer_subset_support : M.polymer ⊆ M.support :=
+  M.polymer_subset_domain.trans M.domain_subset_support
+
+/-- A carried vacuum cluster contributes its whole support ([WL] `eq:bodies`). -/
+theorem sup_subset_support_of_mem_vacuum {o} (ho : o ∈ M.vacuum) : o.sup ⊆ M.support :=
+  (le_sup (f := Multiset.sup) ho).trans subset_union_right
+
+open CubeGrid Cubes in
+/-- Domain contact suffices for a common coarse cube ([WL] `lem:group-covering`(ii)). -/
+theorem not_disjoint_enlarge_support_meeting {X} (h : M.DomainMeetsSites X) :
+    ¬Disjoint (enlarge M.support) ((C.pi (k + 1) hk').meeting X) := by
+  let g := C.pi (k + 1) hk'
+  obtain ⟨x, hx, y, hy, hxy⟩ := h
+  have hy' := cubeOf_mem_enlargeIter_of_mem_siteNbhd (g := g) (r := 1)
+    (by rw [mul_one]; exact g.side_pos : 1 ≤ g.side * 1)
+    (mem_siteNbhd.2 ⟨x, hx, Near.symm (touch_of_eq_or_adj hxy)⟩)
+  rw [enlargeIter_one] at hy'
+  exact not_disjoint_iff.2 ⟨_, enlarge_mono M.domain_subset_support hy',
+    mem_meeting_iff_exists_cubeOf_eq.2 ⟨y, hy, rfl⟩⟩
+
+end Support
+
 /-- The body of a marked polymer in fine sites ([WL] `eq:bodies`). -/
 def body : Finset (Site C.size) :=
   (C.pi (k + 1) hk').unionSites M.support ∪ M.touched.biUnion TermGroup.body
 
-/-- The width of the marked body in fine units ([WL] `eq:bodies`). Fine sites label
-unit cells on the torus. Including their width accounts for wall contact between polymers. -/
+/-- The diameter d(M) in [WL] `sec:count`, in fine units. For the closed cubes of
+the polymer the extra unit counts cell width at wall contact. Member bodies instead
+use site distances. The half-period caps every site distance on the torus. -/
 def reach : ℕ := min (C.size / 2) (Blocks.dinfDiam M.body + 1)
 
-/-- The window of a marked polymer, or its pieces if they lie on several loops
-([WL] `sec:count`, before `lem:group-covering`). -/
-def window [Finite κ] (Λ : ℝ) : Finset (Σ c, Fin (γ c).length) := by
-  classical
-  exact match M.loopArc with
-    | none => (Set.toFinite M.occupied).toFinset
-    | some I => CyclicArc.places ⟨I.1, I.2.extend ⌊2 * Λ * M.reach⌋₊⟩
+variable [Finite κ] (Λ : ℝ)
+
+open scoped Classical in
+/-- The window on one loop, or the occupied places across loops ([WL] `sec:count`). -/
+def window : Finset (Σ c, Fin (γ c).length) :=
+  match M.loopArc with
+  | none => (Set.toFinite M.occupied).toFinset
+  | some I => CyclicArc.places ⟨I.1, I.2.extend ⌊2 * Λ * M.reach⌋₊⟩
+
+/-- Across loops the window is the occupied set ([WL] `sec:count`). -/
+theorem window_of_loopArc_eq_none (h : M.loopArc = none) :
+    (M.window Λ : Set _) = M.occupied := by simp [window, h]
+
+/-- On one loop the window extends the piece at both ends ([WL] `sec:count`). -/
+theorem window_of_loopArc_eq_some {I} (h : M.loopArc = some I) :
+    M.window Λ = CyclicArc.places ⟨I.1, I.2.extend ⌊2 * Λ * M.reach⌋₊⟩ := by simp [window, h]
+
+/-- Windows contain the pieces ([WL] `lem:group-covering`(iii)). -/
+theorem pieces_subset_window : M.pieces ⊆ M.window Λ := by
+  cases h : M.loopArc with
+  | none =>
+    rw [M.window_of_loopArc_eq_none Λ h, pieces, CyclicArc.hullPlaces_of_loopHull_eq_none h]
+  | some I =>
+    rw [M.window_of_loopArc_eq_some Λ h, M.pieces_eq_of_loopArc_eq_some h]
+    exact coe_subset.2 (map_subset_map.2 (CyclicArc.positions_subset_extend _ _))
 
 end MarkedConstituent
 
 namespace TermConstituent
+
+/-- Validity in isolation of a group of [WL] `prop:regrouping`. -/
+theorem IsGroupFamily.singleton_iff
+    {Inc R : TermGroup C γ hk → TermGroup C γ hk → Prop}
+    {V : Finset (TermConstituent γ hk hk') → Prop} {s : Finset (TermConstituent γ hk hk')} :
+    IsGroupFamily Inc R V {s} ↔ s.IsMergeConnected (mergeData Inc).merging ∧
+      (s : Set (TermConstituent γ hk hk')).Pairwise (Admissible R) ∧ V s := by
+  constructor
+  · intro h
+    exact ⟨h.isMergeConnected _ (mem_singleton_self _),
+      h.pairwise_admissible _ (mem_singleton_self _), h.valid _ (mem_singleton_self _)⟩
+  · rintro ⟨hc, hp, hv⟩
+    exact ⟨by simpa using hc, by simpa using hp, by simpa using hv, by simp⟩
 
 open scoped Classical in
 /-- Coarse cubes meeting the body ([WL] `eq:bodies`, `lem:group-covering`(i)).
@@ -82,6 +144,41 @@ def bodyCubes : TermConstituent γ hk hk' → Finset (C.pi (k + 1) hk').Idx
   | .inl (.inr v) => v.1.toFinset.biUnion fun W ↦ (C.pi (k + 1) hk').meeting W.body
   | .inr M => Cubes.enlarge M.support ∪
       M.touched.biUnion fun W ↦ (C.pi (k + 1) hk').meeting W.body
+
+open scoped Classical in
+/-- Fine-site union of the pieces of [WL] `eq:bodies`, grouping the members of
+one occurrence at its vertex. -/
+def bodySites : TermConstituent γ hk hk' → Finset (Site C.size)
+  | .inl (.inl W) => W.body
+  | .inl (.inr v) => v.1.toFinset.biUnion TermGroup.body
+  | .inr M => M.body
+
+open CubeGrid Cubes in
+/-- Coarse body cubes include all meeting cubes, and any extras touch one of them
+([WL] `lem:group-covering`(i)). -/
+theorem bodyCubes_bounds (u : TermConstituent γ hk hk') :
+    (C.pi (k + 1) hk').meeting (bodySites u) ⊆ bodyCubes u ∧
+      bodyCubes u ⊆ enlarge ((C.pi (k + 1) hk').meeting (bodySites u)) := by
+  classical
+  let g := C.pi (k + 1) hk'
+  have h (s : Finset (TermGroup C γ hk)) :
+      g.meeting (s.biUnion TermGroup.body) = s.biUnion fun W ↦ g.meeting W.body := by
+    ext
+    simp only [mem_meeting_iff_exists_cubeOf_eq, mem_biUnion]
+    grind
+  rcases u with ((W | v) | M)
+  · exact ⟨Subset.rfl, subset_enlarge _⟩
+  · rw [bodySites, h]
+    exact ⟨Subset.rfl, subset_enlarge _⟩
+  have he : g.meeting M.body =
+      M.support ∪ g.meeting (M.touched.biUnion TermGroup.body) := by
+    conv_rhs => lhs; rw [← meeting_unionSites (g := g) M.support]
+    ext
+    simp only [MarkedConstituent.body, mem_union, mem_meeting_iff_exists_cubeOf_eq]
+    grind
+  rw [bodySites, he, h]
+  exact ⟨union_subset_union (subset_enlarge _) Subset.rfl,
+    union_subset (enlarge_mono subset_union_left) (subset_union_right.trans (subset_enlarge _))⟩
 
 variable [Finite κ] (Λ : ℝ)
 
@@ -149,19 +246,14 @@ def ofFamily {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk'))}
       (IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P)) 𝔉)
     {s} (hs : s ∈ 𝔉) (h : ∀ W, .inl (.inl W) ∈ s → W ∈ F.groups) : StepGroup hk' F P where
   constituents := s
-  isGroup := by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · simpa using h𝔉.isMergeConnected s hs
-    · simpa using h𝔉.pairwise_admissible s hs
-    · simpa using h𝔉.valid s hs
-    · simp
+  isGroup := IsGroupFamily.singleton_iff.2 ⟨h𝔉.isMergeConnected s hs,
+    h𝔉.pairwise_admissible s hs, h𝔉.valid s hs⟩
   mem_groups := h
 
 /-- An old member on its own gives a step group ([WL] `def:groups-of-step`). -/
 theorem nonempty_of_mem_groups {W} (hW : W ∈ F.groups) : Nonempty (StepGroup hk' F P) := by
   refine ⟨⟨{.inl (.inl W)}, ?_, ?_⟩⟩
-  · refine ⟨by simp [isMergeConnected_singleton], by simp, ?_, by simp⟩
-    simp only [mem_singleton, forall_eq]
+  · refine IsGroupFamily.singleton_iff.2 ⟨isMergeConnected_singleton _, by simp, ?_⟩
     constructor
     · refine ⟨?_, ?_, ?_, ?_⟩
       · constructor <;> simp
@@ -392,72 +484,117 @@ variable [Fintype κ] {Λ : ℝ} {π : ∀ c, UnitaryRep G (d c)}
   (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ r)
 
 include hF hP in
+/-- The pieces of each body form chains with gaps of at most one fine site
+([WL] `lem:group-covering`(i)). For a marked polymer these are the support cubes
+and touched members. This site statement also serves the diameter estimate in
+`lem:cube-set-sizes`(ii). -/
+theorem connected_bodySites {u} (hu : u ∈ A.constituents) :
+    ((siteGraph C.size).induce (bodySites u : Set (Site C.size))).Connected := by
+  sorry
+
+include hF hP in
 /-- The cubes of each body are connected ([WL] `lem:group-covering`(i)), including the
 union over the groups of a single old occurrence. -/
 theorem isTouchConn_bodyCubes {u} (hu : u ∈ A.constituents) :
     Cubes.IsTouchConn (bodyCubes u) := by
-  sorry
+  let g := C.pi (k + 1) hk'
+  let T := Cubes.touchGraph g.num
+  have hs := A.connected_bodySites hF hP hu
+  obtain ⟨lo, upper⟩ := bodyCubes_bounds u
+  have hmem (x) (hx : x ∈ bodySites u) : g.cubeOf x ∈ bodyCubes u :=
+    lo (CubeGrid.mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, hx, rfl⟩)
+  have join {x y} (hx : x ∈ bodyCubes u) (hy : y ∈ bodyCubes u) (hxy : Cubes.Touch x y) :
+      T.ReachableIn (bodyCubes u) x y := by
+    rcases eq_or_ne x y with rfl | h
+    · exact .rfl
+    exact (Cubes.touchGraph_adj.2 ⟨h, hxy⟩).reachableIn hx hy
+  obtain ⟨b⟩ := hs.nonempty
+  refine connected_induce_iff_reachableIn.2 ⟨⟨_, hmem _ b.2⟩, fun x hx y hy ↦ ?_⟩
+  obtain ⟨i, hi, hix⟩ := Cubes.mem_enlarge.1 (upper hx)
+  obtain ⟨j, hj, hjy⟩ := Cubes.mem_enlarge.1 (upper hy)
+  obtain ⟨p, hp, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hi
+  obtain ⟨q, hq, rfl⟩ := CubeGrid.mem_meeting_iff_exists_cubeOf_eq.1 hj
+  refine (join (hmem p hp) hx hix).symm.trans (ReachableIn.trans ?_ (join (hmem q hq) hy hjy))
+  have h := (connected_induce_iff_reachableIn.1 hs).2 p hp q hq
+  clear hq hj hjy
+  induction h with
+  | refl => exact .rfl
+  | tail _ e ih =>
+    exact ih.trans (join (hmem _ e.2.1) (hmem _ e.2.2)
+      (CubeGrid.near_of_dinf_le (e.1.2.trans (by rw [one_mul]; exact g.side_pos))))
 
-open CubeGrid Cubes in
+open CubeGrid Cubes
+
+include hF in
+private theorem bodyCubes_meet_old_member {o V}
+    (hu : .inl (.inr o) ∈ A.constituents) (hv : .inl (.inl V) ∈ A.constituents)
+    (huv : ∃ q ∈ o.1, F.Incompatible q V) :
+    ¬Disjoint (bodyCubes (hk' := hk') (.inl (.inr o))) (bodyCubes (.inl (.inl V))) := by
+  classical
+  let g := C.pi (k + 1) hk'
+  obtain ⟨q, hq, hqV⟩ := huv
+  have hq' := (A.isTerm.isValidConstituent_inl_inr hu).2.2 q hq
+  obtain ⟨x, hx, hxV⟩ := not_disjoint_iff.1
+    (hF.domains_meet q hq'.1 V (A.mem_groups V hv) hqV)
+  have h1 : 1 ≤ 8 * C.M := Nat.mul_pos (by decide) (pow_pos C.L_pos _)
+  exact not_disjoint_iff.2 ⟨g.cubeOf x, mem_biUnion.2 ⟨q, Multiset.mem_toFinset.2 hq,
+    mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, q.2.dependenceSet_mono h1 hx, rfl⟩⟩,
+    mem_meeting_iff_exists_cubeOf_eq.2
+      ⟨x, V.2.unionSites_domain_subset_dependenceSet _ hxV, rfl⟩⟩
+
+omit [Fintype κ] in
+private theorem bodyCubes_meet_marked_member {M V}
+    (hu : .inr M ∈ A.constituents) (hv : .inl (.inl V) ∈ A.constituents)
+    (huv : M.TouchesSites V.body ∨ M.DomainMeetsSites V.body) :
+    ¬Disjoint (bodyCubes (.inr M)) (bodyCubes (.inl (.inl V))) := by
+  classical
+  rcases huv with h | h
+  · have ht := A.isTerm.touchingValid.mem_touched M hu V hv h
+    obtain ⟨x, hx⟩ := unionSites_nonempty.2 V.2.domain_nonempty
+    have hx' : (C.pi (k + 1) hk').cubeOf x ∈ (C.pi (k + 1) hk').meeting V.body :=
+      mem_meeting_iff_exists_cubeOf_eq.2
+        ⟨x, V.2.unionSites_domain_subset_dependenceSet _ hx, rfl⟩
+    exact not_disjoint_iff.2 ⟨_, mem_union_right _ (mem_biUnion.2 ⟨V, ht, hx'⟩), hx'⟩
+  exact fun hd ↦ M.not_disjoint_enlarge_support_meeting h (hd.mono_left subset_union_left)
+
+omit [Fintype κ] in
+private theorem bodyCubes_meet_marked_old {M o}
+    (h : Tie F.Incompatible (hk' := hk') (.inr M) (.inl (.inr o))) :
+    ¬Disjoint (bodyCubes (.inr M)) (bodyCubes (.inl (.inr o))) := by
+  classical
+  obtain ⟨q, hq, h⟩ := h
+  obtain ⟨x, hx, hxq⟩ := not_disjoint_iff.1 (M.not_disjoint_enlarge_support_meeting h)
+  exact not_disjoint_iff.2 ⟨x, mem_union_left _ hx,
+    mem_biUnion.2 ⟨q, Multiset.mem_toFinset.2 hq, hxq⟩⟩
+
+omit [Fintype κ] in
+private theorem bodyCubes_meet_marked_marked {M M'} (hu : .inr M ∈ A.constituents)
+    (huv : M.Carries M' ∨ M.LinkMeets M') :
+    ¬Disjoint (bodyCubes (.inr M)) (bodyCubes (.inr M')) := by
+  classical
+  have key : PolymerGrid.NotSim M.support M'.support := by
+    rcases huv with (⟨l, hl, hm⟩ | ⟨o, ho, Z, hZ, h⟩) | h
+    · obtain ⟨Z, hZ, h⟩ :=
+        (A.isTerm.carriersValid.carriesValidly M hu).notSim_of_mem_links l hl _ hm
+      exact h.mono ((M.subset_domain_of_mem_links hl hZ).trans M.domain_subset_support)
+        M'.polymer_subset_support
+    · exact h.mono ((Multiset.le_sup hZ).trans (M.sup_subset_support_of_mem_vacuum ho))
+        M'.polymer_subset_support
+    · exact ((M.notSim_domain_iff M').2 (.inr (.inl h))).mono
+        M.domain_subset_support M'.domain_subset_support
+  obtain ⟨x, hx, y, hy, hxy⟩ := key
+  exact not_disjoint_iff.2 ⟨y, mem_union_left _ (mem_enlarge.2 ⟨x, hx, touch_of_eq_or_adj hxy⟩),
+    mem_union_left _ (subset_enlarge _ hy)⟩
+
 include hF in
 private theorem bodyCubes_meet_of_tie {u v} (hu : u ∈ A.constituents) (hv : v ∈ A.constituents)
     (huv : Tie F.Incompatible u v) : ¬Disjoint (bodyCubes u) (bodyCubes v) := by
-  classical
-  let g := C.pi (k + 1) hk'
-  have marked (M : MarkedConstituent (C.pi k t.label.ord_le) g
-      (TermGroup C γ t.label.ord_le)) (W : TermGroup C γ t.label.ord_le)
-      (h : M.DomainMeetsSites W.body) :
-      ¬Disjoint (enlarge M.support) (g.meeting W.body) := by
-    obtain ⟨x, hx, y, hy, hxy⟩ := h
-    have hyx : Touch y x :=
-      Near.symm (touch_of_eq_or_adj hxy)
-    have hy' := cubeOf_mem_enlargeIter_of_mem_siteNbhd (g := g) (r := 1)
-      (by rw [mul_one]; exact g.side_pos : 1 ≤ g.side * 1)
-      (mem_siteNbhd.2 ⟨x, hx, hyx⟩)
-    rw [enlargeIter_one] at hy'
-    exact not_disjoint_iff.2 ⟨_, enlarge_mono (subset_union_left (s₂ := M.vacuum.sup Multiset.sup))
-      hy', mem_meeting_iff_exists_cubeOf_eq.2 ⟨y, hy, rfl⟩⟩
   rcases u with ((W | o) | M) <;> rcases v with ((V | w) | M') <;>
     simp only [Tie] at huv
-  · obtain ⟨q, hq, hqV⟩ := huv
-    have hq' := (A.isTerm.isValidConstituent_inl_inr hu).2.2 q hq
-    obtain ⟨x, hx, hxV⟩ := not_disjoint_iff.1
-      (hF.domains_meet q hq'.1 V (A.mem_groups V hv) hqV)
-    have h1 : 1 ≤ 8 * C.M := Nat.mul_pos (by decide) (pow_pos C.L_pos _)
-    exact not_disjoint_iff.2 ⟨g.cubeOf x, mem_biUnion.2 ⟨q, Multiset.mem_toFinset.2 hq,
-      mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, q.2.dependenceSet_mono h1 hx, rfl⟩⟩,
-      mem_meeting_iff_exists_cubeOf_eq.2
-        ⟨x, V.2.unionSites_domain_subset_dependenceSet _ hxV, rfl⟩⟩
-  · rcases huv with h | h
-    · have ht := A.isTerm.touchingValid.mem_touched M hu V hv h
-      obtain ⟨x, hx⟩ := unionSites_nonempty.2 V.2.domain_nonempty
-      have hx' : g.cubeOf x ∈ g.meeting V.body :=
-        mem_meeting_iff_exists_cubeOf_eq.2
-          ⟨x, V.2.unionSites_domain_subset_dependenceSet _ hx, rfl⟩
-      exact not_disjoint_iff.2 ⟨_, mem_union_right _ (mem_biUnion.2 ⟨V, ht, hx'⟩), hx'⟩
-    exact fun hd ↦ marked M V h (hd.mono_left subset_union_left)
-  · obtain ⟨q, hq, h⟩ := huv
-    obtain ⟨x, hx, hxq⟩ := not_disjoint_iff.1 (marked M q h)
-    exact not_disjoint_iff.2 ⟨x, mem_union_left _ hx,
-      mem_biUnion.2 ⟨q, Multiset.mem_toFinset.2 hq, hxq⟩⟩
-  · have key : PolymerGrid.NotSim M.support M'.support := by
-      have mono {X Y : Finset g.Idx} (hX : X ⊆ M.support) (hY : Y ⊆ M'.support)
-          (h : PolymerGrid.NotSim X Y) : PolymerGrid.NotSim M.support M'.support := by
-        obtain ⟨x, hx, y, hy, hxy⟩ := h
-        exact ⟨x, hX hx, y, hY hy, hxy⟩
-      have hM' : M'.polymer ⊆ M'.support := M'.polymer_subset_domain.trans subset_union_left
-      rcases huv with (⟨l, hl, hm⟩ | ⟨o, ho, Z, hZ, h⟩) | h
-      · obtain ⟨Z, hZ, h⟩ :=
-          (A.isTerm.carriersValid.carriesValidly M hu).notSim_of_mem_links l hl _ hm
-        exact mono ((M.subset_domain_of_mem_links hl hZ).trans subset_union_left) hM' h
-      · exact mono ((Multiset.le_sup hZ).trans
-          ((le_sup (f := Multiset.sup) ho).trans subset_union_right)) hM' h
-      · exact mono subset_union_left subset_union_left
-          ((M.notSim_domain_iff M').2 (.inr (.inl h)))
-    obtain ⟨x, hx, y, hy, hxy⟩ := key
-    have h : Touch x y := touch_of_eq_or_adj hxy
-    exact not_disjoint_iff.2 ⟨y, mem_union_left _ (mem_enlarge.2 ⟨x, hx, h⟩),
-      mem_union_left _ (subset_enlarge _ hy)⟩
+  · exact A.bodyCubes_meet_old_member hF hu hv huv
+  · exact A.bodyCubes_meet_marked_member hu hv huv
+  · exact bodyCubes_meet_marked_old (F := F) huv
+  · exact A.bodyCubes_meet_marked_marked hu huv
 
 include hF in
 /-- Tied constituents have a common body cube ([WL] `lem:group-covering`(ii)). -/
@@ -476,6 +613,12 @@ theorem exists_mem_window {S : Set (TermConstituent γ t.label.ord_le hk')}
     (hS : S ⊆ A.constituents) {p} (hp : p ∈ (mergeData F.Incompatible).preArcSet S) :
     ∃ u ∈ S, p ∈ window Λ u ∧ ∀ Δ ∈ (C.pi (k + 1) hk').bondCubes ((γ p.1).get p.2),
       ∃ x ∈ bodyCubes u, (Cubes.touchGraph _).ReachableIn A.toInsertionGroup.domain Δ x := by
+  by_cases h : ∃ W, Sum.inl (.inl W) ∈ S ∧ p ∈ W.2.places
+  · obtain ⟨W, hw, hp⟩ := h
+    exact ⟨_, hw, W.places_subset_windowPlaces _ hp, fun _ hΔ ↦
+      ⟨_, W.2.bondCubes_subset_meeting_dependenceSet _ hp _ hΔ, .rfl⟩⟩
+  -- Marked pieces still need paths to occupied ends, gaps the chord-arc estimate.
+  have _ := MarkedConstituent.pieces_subset_window (γ := γ) (hk := t.label.ord_le) (hk' := hk')
   sorry
 
 /-- A cube of the filled arc set is covered by a constituent in the same set and joined
