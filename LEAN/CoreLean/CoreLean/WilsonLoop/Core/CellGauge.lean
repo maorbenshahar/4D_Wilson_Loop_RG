@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.SmoothPair
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
 
 /-!
 # The configuration in the linear gauge of a cell
@@ -132,19 +133,20 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 theorem norm_linExp_crdAt_le {C : Fin 4 → Matrix (Fin N) (Fin N) ℂ} {m : ℝ}
     (hC : ∀ i, S.spacing j * ‖C i‖ ≤ m) (o x : Site S.size) :
     ‖linExp (S.spacing 0) C (crdAt o) x‖ ≤ (d1 o x : ℝ) / S.L ^ j * m := by
-  have ha := S.spacing_pos 0
-  have hl : 0 < (S.L : ℝ) ^ j := pow_pos (by exact_mod_cast S.L_pos) _
-  rw [d1, Nat.cast_sum, div_eq_mul_inv, sum_mul, sum_mul]
-  refine norm_sum_le_of_le _ fun i _ ↦ ?_
-  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos ha,
-    ← Int.cast_abs, Int.abs_eq_natAbs, cd_sub_comm]
-  have h := hC i
-  rw [S.spacing_eq_pow_mul j, mul_assoc, ← le_div_iff₀' hl] at h
-  change _ ≤ ((crdAt o x i).natAbs : ℝ) * _ * _
-  exact le_trans (le_of_eq (by ring :
-    S.spacing 0 * ↑(crdAt o x i).natAbs * ‖C i‖ =
-      ↑(crdAt o x i).natAbs * (S.spacing 0 * ‖C i‖)))
-    ((mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (by ring))
+  have hl : 0 < (S.L : ℝ) ^ j := pow_pos (Nat.cast_pos.2 S.L_pos) _
+  have hd : ∑ i, |(crdAt o x i : ℝ)| = (d1 o x : ℝ) := by
+    rw [d1, Nat.cast_sum]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [← Int.cast_abs, Int.abs_eq_natAbs, cd_sub_comm]
+    rfl
+  have h := AffineOneForm.norm_eval_le (g := fun _ ↦ (0 : Mat))
+    (G := fun i _ ↦ (S.spacing 0 : ℂ) • C i) 0 (fun i ↦ (crdAt o x i : ℝ))
+    (a := 0) (b := m / (S.L : ℝ) ^ j) (by simp) fun i ↦ by
+      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (S.spacing_pos 0).le,
+        le_div_iff₀' hl, ← mul_assoc, ← S.spacing_eq_pow_mul]
+      exact hC i
+  rw [AffineOneForm.eval, zero_add, zero_add, hd, ← mul_div_assoc, mul_div_right_comm] at h
+  simpa only [linExp, Complex.ofReal_mul, ← Complex.coe_smul, smul_smul, mul_comm] using h
 
 /-- The linear gauge centred at `o` removes the constant part of `A` (Core
 `lem:cell-smooth`, "The linear gauge"). -/
