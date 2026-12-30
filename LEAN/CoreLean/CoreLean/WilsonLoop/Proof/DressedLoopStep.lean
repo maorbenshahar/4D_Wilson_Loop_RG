@@ -600,6 +600,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
+  -- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order.
+  have _ := @ChainRunSetting.exists_noLargeFields_density_succ
   -- Step 8: the step has a new term without large-field regions, and on it a new form is its
   -- own flat witness.
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
