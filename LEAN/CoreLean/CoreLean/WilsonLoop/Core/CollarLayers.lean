@@ -226,7 +226,7 @@ theorem exists_dinf_le_of_wilsonInnerWeight_eq_zero {p : Site C.size × Fin 4 ×
     (hp : p.2.1 ≠ p.2.2) (hw : ℓ.wilsonInnerWeight X p = 0) {z : Site C.size}
     (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :
     ∃ y ∉ (C.pi n ℓ.ord_le).unionSites X, 2 * dinf z y ≤ width + 2 := by
-  unfold wilsonInnerWeight at hw
+  rw [wilsonInnerWeight_eq_ite_le] at hw
   split_ifs at hw with h
   · exact (one_ne_zero hw).elim
   push Not at h
@@ -235,17 +235,6 @@ theorem exists_dinf_le_of_wilsonInnerWeight_eq_zero {p : Site C.size × Fin 4 ×
     (touch_of_corners hp (by simpa [plaqCorners] using hz) (by simpa [plaqCorners] using hu)))
   have := dinf_triangle z u v
   exact ⟨v, mem_compl.1 hv, by omega⟩
-
-/-- **The corners of the plaquettes of `χ_in`** lie in the inner sites. -/
-theorem mem_wilsonInnerSites_of_wilsonInnerWeight_ne_zero {p : Site C.size × Fin 4 × Fin 4}
-    (hw : ℓ.wilsonInnerWeight X p ≠ 0) {z : Site C.size}
-    (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) : z ∈ ℓ.wilsonInnerSites X := by
-  refine mem_wilsonInnerSites.2 ⟨by_contra fun h ↦ hw (wilsonInnerWeight_eq_zero_of_notMem hz h),
-    ?_⟩
-  unfold wilsonInnerWeight at hw
-  split_ifs at hw with h
-  · exact h z hz
-  · exact (hw rfl).elim
 
 /-! ### The sequences of the stages, and the count -/
 
