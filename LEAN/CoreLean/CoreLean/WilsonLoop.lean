@@ -239,6 +239,7 @@ public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
 public import CoreLean.WilsonLoop.Core.BlockSizeGrowth
 public import CoreLean.WilsonLoop.Core.BlockStepSymbol
+public import CoreLean.WilsonLoop.Core.BlockTransportUnitary
 public import CoreLean.WilsonLoop.Core.BlockWeightedAction
 public import CoreLean.WilsonLoop.Core.BlocksPatches
 public import CoreLean.WilsonLoop.Core.BodyCentreReference
