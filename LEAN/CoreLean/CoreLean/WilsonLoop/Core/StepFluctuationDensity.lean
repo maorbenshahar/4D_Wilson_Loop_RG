@@ -13,8 +13,12 @@ public import CoreLean.WilsonLoop.Core.CutoffIntegral
   the torus is the whole torus.
 * `FluctStep.integral_eq_gaussianOfForm` transports the integral to the free bonds
   when the density exponents agree on the support of the cut-off.
+* `FluctStep.prefactor`: the prefactor `(γ_r/2π)^{N/2} (L^{-3d})^{N_c} ∏_c |det(L q_c)|⁻¹` of
+  Core `eq:step-torus-identity`.
 * `FluctStep.exp_zeroTotal_eq`, `FluctStep.exp_zeroIdentity_eq` identify the prefactor of the
-  step with the exponential of the order-zero sum.
+  step, times its Gaussian integral, with the exponential of the order-zero sum.
+* `StepTheorem.exp_newE_eq`, `StepTheorem.stepIdentities`: Core `thm:small-field-step`(iii) at
+  other data, with the prefactor as the exponential of `zeroTotal`.
 
 ## Proof
 
@@ -146,18 +150,37 @@ theorem integral_eq_gaussianOfForm (hχ₀ : IsStepCutoff χ 𝔫.εf) (hχ : �
 
 end Density
 
-/-- **The prefactor of Core `eq:step-torus-identity`** is the exponential of `zeroTotal`, the
-value of the order-zero sum ([WL] `eq:zero-coupling-family`), with no family. Take `σ₀ = 1` as it
-cancels at each coarse bond. -/
-theorem exp_zeroTotal_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hΛ : 𝒢.Λ = univ)
+/-- **The prefactor of Core `eq:step-torus-identity`** at `σ₀ = 1` (it cancels at each coarse
+bond): `c_N ∏_c |det(L q_c)|⁻¹` with `c_N = (γ_r/2π)^{N/2} (L^{-3d})^{N_c}`, for `N` the dimension
+of the free field and `N_c` the number of the coarse bonds. -/
+def prefactor (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
+    ℝ :=
+  (𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
+    ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR hG)))⁻¹ ^ Fintype.card (Bd 𝒢.S (n + 1)) *
+    ∏ c : Bd 𝒢.S (n + 1), |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
+      (JacF.Lq_mem_lie (hq c)))|⁻¹
+
+/-- The factor of Core `thm:small-field-step`(iii) (`StepTheorem.identity`) at `σ₀ = 1` is the
+prefactor. -/
+theorem ofReal_prefactor_eq
     (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
-    Complex.exp X.zeroTotal =
-      (((𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
+    (((𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
         (1 * ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR hG)))⁻¹) ^
           Fintype.card (Bd 𝒢.S (n + 1)) : ℝ) : ℂ) *
         ((∏ c : Bd 𝒢.S (n + 1),
           (1 * |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
-            (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) * X.gauss := by
+            (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) = X.prefactor hq := by
+  simp only [one_mul, prefactor, Finset.prod_inv_distrib]
+  push_cast
+  ring
+
+/-- **The prefactor of Core `eq:step-torus-identity`** times the Gaussian integral of the step is
+the exponential of `zeroTotal`, the value of the order-zero sum ([WL] `eq:zero-coupling-family`),
+with no family. -/
+theorem exp_zeroTotal_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hΛ : 𝒢.Λ = univ)
+    (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
+    Complex.exp X.zeroTotal = X.prefactor hq * X.gauss := by
+  rw [← X.ofReal_prefactor_eq hq]
   obtain ⟨_, hJ⟩ := X.exp_zc G.isClosed_mats G.isConnected_carrier hΛ
   have hγ : 0 < 𝔫.F.γr := X.walks.2.2.2.2
   have hπ : 0 < 2 * Real.pi := by positivity
@@ -178,13 +201,7 @@ theorem exp_zeroIdentity_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (hΛ : 𝒢.Λ = univ) {E : TermFamily (N := N) 𝒢.S} (hid : X.ZeroIdentity E)
     (hq : ∀ c : Bd 𝒢.S (n + 1), ∀ B ∈ G.lie, qc X.avg (X.bot c) c.1 (hS 𝒢.S) B ∈ G.lie) :
     Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
-        regularSumAt hG (n + 1) E 𝒢.D.U z) =
-      (((𝔫.F.γr / (2 * Real.pi)) ^ (((Module.finrank ℝ (VR hG) * X.nBonds : ℕ) : ℝ) / 2) *
-        (1 * ((𝒢.S.L : ℝ) ^ (3 * Module.finrank ℝ (VR hG)))⁻¹) ^
-          Fintype.card (Bd 𝒢.S (n + 1)) : ℝ) : ℂ) *
-        ((∏ c : Bd 𝒢.S (n + 1),
-          (1 * |LinearMap.det (restrR hG (JacF.Lq X.avg (X.bot c) c.1 (hS 𝒢.S))
-            (JacF.Lq_mem_lie (hq c)))|)⁻¹ : ℝ) : ℂ) * X.gauss := by
+        regularSumAt hG (n + 1) E 𝒢.D.U z) = X.prefactor hq * X.gauss := by
   rw [hid.total_eq_zeroTotal]
   exact X.exp_zeroTotal_eq hΛ hq
 
@@ -207,6 +224,22 @@ variable {hG : G.LieInput} {R₀ : SeqDom} {P₀ : DerivedConstants hG R₀.L}
   {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM}
   {𝒞 : StepCouplings ρ 𝒢 α₀ α₁ E₀}
 
+/-- **Core `thm:small-field-step`(iii) with the prefactor as an exponential** ([WL]
+`eq:zero-coupling-family`): at other data `D` on the torus, with a step `Y` of the same cut-off,
+`exp Σ_z 𝐄^{(n+1)}(U, z) = exp(zeroTotal Y) · ∫ … ` for the new family of `X` at the background
+`U = D.U`. No family of order zero enters (`exp_zeroTotal_eq`). -/
+theorem StepTheorem.exp_newE_eq [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    {X : FluctStep 𝔫 𝒢 𝒞}
+    {𝒱 : LAPots 𝔫 hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM ρ α₀ α₁ E₀}
+    (hs : StepTheorem X 𝒱) (hΛ : 𝒢.Λ = univ)
+    {D : StepData hG 𝒢.S aV0 aV1 B₃ εBF 𝒢.W} {h : B₃ * D.ε₁ ≤ cloc}
+    (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)) (hcut : Y.cut = X.cut) :
+    Complex.exp (∑ᶠ (z : 𝒢.Tr) (_ : z ∈ 𝒢.S.TL (n + 1)),
+        regularSumAt hG (n + 1) (X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br) D.U z) =
+      Complex.exp Y.zeroTotal * Y.integral 𝒱 := by
+  obtain ⟨hq, hfull⟩ := hs.identity D h Y hcut
+  rw [hfull 1 one_pos, Y.exp_zeroTotal_eq hΛ hq, ← Y.ofReal_prefactor_eq hq]
+
 /-- **Core `thm:small-field-step`(iii) and [WL] `eq:zero-coupling-family` at the
 same data.** The two families are fixed at the original step. The new step supplies
 the Gaussian and the integral for the new background. -/
@@ -218,8 +251,7 @@ theorem StepTheorem.stepIdentities [CompactSpace G.carrier] [ConnectedSpace G.ca
     (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)) (hcut : Y.cut = X.cut) :
     Y.StepIdentities 𝒱 (X.zeroE 𝒢.Q.Br 𝒢.Q.one_le_Br) (X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br) := by
   have hzero := hz.identity D h Y
-  obtain ⟨hq, hfull⟩ := hs.identity D h Y hcut
-  refine ⟨hzero, (hfull 1 one_pos).trans ?_⟩
-  rw [Y.exp_zeroIdentity_eq hΛ hzero hq]
+  refine ⟨hzero, (hs.exp_newE_eq hΛ Y hcut).trans ?_⟩
+  rw [hzero.total_eq_zeroTotal]
 
 end CoreLean.WalkFamilies
