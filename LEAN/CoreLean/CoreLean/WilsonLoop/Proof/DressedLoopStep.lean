@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 
 /-!
@@ -611,6 +612,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- The groups at the collar of a new region ([WL] `prop:collar-size`): the marked activity with
+  -- the mean of the inner integral, for `prop:collar-count` and the expansion at an old region.
+  -- Still to do: the data and the mean at the pairs of the collar space.
+  have _ := @MarkedWord.norm_markedActivityWithMean_le.{0, 0, 0}
+  have _ := @MarkedWord.TensorEstimates.groupEstimates.{0, 0}
+  have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
