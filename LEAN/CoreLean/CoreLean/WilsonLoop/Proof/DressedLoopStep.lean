@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -874,6 +875,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
+  have _ := @exists_changeOfBase
+  have _ := @exists_changeOfBase_forms
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -372,6 +373,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
+  have _ := @exists_changeOfBase
+  have _ := @exists_changeOfBase_forms
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
