@@ -20,7 +20,7 @@ second class with one of the `384` orientations.
 ## Main definitions
 
 * `StepFrame.Run.genealogy`: the genealogy of the terms of a sequence.
-* `StepFrame.historyNumber`: the number `V_n(X; t)` of a component of a term.
+* `StepFrame.creditedFactor`: the number `V_n(X; t)` of a component of a term.
 * `StepFrame.Run.HasPaidFactors`: the inequalities `eq:summed-step` and `eq:summed-operation` for
   these numbers, an input from the Core which is not proved.
 
@@ -63,11 +63,6 @@ variable {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
 theorem step_Z_succ (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) :
     (ℓ.step σ hLR).Z (n + 1) = (C.r (n + 1) hk).unionSites σ.newΛᶜ := by
   rw [Z, step_Λ_succ, unionSites_compl]
-
-/-- A step does not change the regions of the earlier orders. -/
-theorem step_Z_of_le (σ : ℓ.StepChoice hk) (hLR : 27 < 8 * C.L * C.R (n + 1)) {m : ℕ}
-    (hm : m ≤ n) : (ℓ.step σ hLR).Z m = ℓ.Z m := by
-  rw [Z, step_Λ_of_ne σ hLR (by omega), Z]
 
 /-- The number of the cubes of `𝗌_{n+1}` in a cube of `𝗋_{n+1}` (`K_𝗌` in the proof of Core
 `prop:summed-factors`). -/
@@ -385,6 +380,13 @@ end IsOperationOf
 
 /-! ### The genealogy of a sequence -/
 
+/-- A set of points over a proposition has at most as many points as a set which contains its points
+over one proof. -/
+theorem _root_.Set.encard_psigma_le {p : Prop} {A : p → Type*} (h : p) {S : Set (Σ' h, A h)}
+    {T : Set (A h)} (hST : ∀ a, ⟨h, a⟩ ∈ S → a ∈ T) : S.encard ≤ T.encard :=
+  Set.encard_le_encard_of_injOn (f := fun a ↦ a.2) (fun a ha ↦ hST a.2 ha)
+    fun _ _ _ _ hab ↦ PSigma.ext rfl (heq_of_eq hab)
+
 namespace Run
 
 variable {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {hn : n ≤ C.k}
@@ -420,26 +422,20 @@ def genealogy (𝓡 : Φ.Run op hL s₀ K n hn) : TermGenealogy C where
     rintro j ⟨h, i⟩ m hm
     obtain ⟨hLR, hl⟩ := (𝓡.isStepOf j h).exists_label_eq i
     dsimp only
-    rw [hl, Label.step_Z_of_le _ _ hm]
+    rw [hl, Label.step_Z_of_ne _ _ (by omega)]
   label_Z_last i := (𝓡.isOperationOf _ i.1).label_Z_last i.2
   label_Z_subset i m := (𝓡.isOperationOf _ i.1).label_Z_subset i.2 m
   encard_step_le := by
     rintro j ⟨h, i⟩ S
     by_cases hj : j < n
-    · refine le_trans ?_ ((𝓡.isStepOf j hj).encard_le i S)
-      refine Set.encard_le_encard_of_injOn (f := fun i' ↦ i'.2) ?_ fun _ _ _ _ hij ↦ ?_
-      · rintro ⟨_, i'⟩ ⟨hi', hS⟩
-        exact ⟨by simpa using hi', hS⟩
-      · exact PSigma.ext rfl (heq_of_eq hij)
+    · refine (Set.encard_psigma_le hj fun i' hi' ↦ ?_).trans ((𝓡.isStepOf j hj).encard_le i S)
+      exact ⟨by simpa using hi'.1, hi'.2⟩
     · have : IsEmpty (Σ' h : j < n, (𝓡.fresh j h).density.Index) := ⟨fun i ↦ hj i.1⟩
       simp [Set.eq_empty_of_isEmpty]
   encard_op_le := by
     rintro j ⟨h, i⟩
-    refine le_trans ?_ ((𝓡.isOperationOf j h).encard_le i)
-    refine Set.encard_le_encard_of_injOn (f := fun i' ↦ i'.2) ?_ fun _ _ _ _ hij ↦ ?_
-    · rintro ⟨_, i'⟩ hi'
-      simpa using hi'
-    · exact PSigma.ext rfl (heq_of_eq hij)
+    refine (Set.encard_psigma_le h fun i' hi' ↦ ?_).trans ((𝓡.isOperationOf j h).encard_le i)
+    simpa using Set.mem_setOf.1 hi'
   opChoices_pos := by norm_num
 
 variable (𝓡 : Φ.Run op hL s₀ K n hn) {D : ThresholdData} {B : ℝ}
@@ -491,9 +487,10 @@ variable (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' : ℝ) (𝔠 :
 
 open Classical in
 /-- **The number `V_n(X; t)` of a component** of a term of a density (Core `prop:summed-factors`):
-its relative factor times the exponential of its credit for its clock, the factor of `X` in
-`StepFrame.HasSummedFactors`. -/
-def _root_.CoreLean.WilsonLoop.StepFrame.historyNumber {m : ℕ} {hm : m ≤ C.k}
+its relative factor times the exponential of its credit for its clock, and `0` for a set `X` which
+is not a component. The products of these numbers over the components of a term are those of
+`StepFrame.HasSummedFactors` (`prod_creditedFactor`, `hasSummedFactors_iff`). -/
+def _root_.CoreLean.WilsonLoop.StepFrame.creditedFactor {m : ℕ} {hm : m ≤ C.k}
     (ϱ : IndexedDensity C G m hm) (clk : Clocks ϱ) (i : ϱ.density.Index)
     (X : Finset (C.pi m hm).Idx) : ℝ≥0∞ :=
   if hX : X ∈ (ϱ.density.term i).label.largeComponents then
@@ -501,17 +498,54 @@ def _root_.CoreLean.WilsonLoop.StepFrame.historyNumber {m : ℕ} {hm : m ≤ C.k
       ENNReal.ofReal (Real.exp (𝔠.credit C Φ.s op hm X (sInf {b | clk i X b})))
   else 0
 
+section CreditedFactor
+
+variable {m : ℕ} {hm : m ≤ C.k} (ϱ : IndexedDensity C G m hm) (clk : Clocks ϱ)
+  (i : ϱ.density.Index)
+
+theorem _root_.CoreLean.WilsonLoop.StepFrame.creditedFactor_of_mem {X : Finset (C.pi m hm).Idx}
+    (hX : X ∈ (ϱ.density.term i).label.largeComponents) :
+    creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 ϱ clk i X =
+      Φ.factor op K heM₁ E₁ β' (ϱ.formed i) ⟨X, hX⟩ *
+        ENNReal.ofReal (Real.exp (𝔠.credit C Φ.s op hm X (sInf {b | clk i X b}))) :=
+  dite_eq_left hX
+
+/-- The product of the numbers of the components of a term. -/
+theorem _root_.CoreLean.WilsonLoop.StepFrame.prod_creditedFactor :
+    ∏ X ∈ (ϱ.density.term i).label.largeComponents,
+        creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 ϱ clk i X =
+      ∏ X : (ϱ.density.term i).label.largeComponents,
+        Φ.factor op K heM₁ E₁ β' (ϱ.formed i) X *
+          ENNReal.ofReal (Real.exp (𝔠.credit C Φ.s op hm X (sInf {b | clk i X b}))) := by
+  rw [← prod_coe_sort]
+  exact prod_congr rfl fun X _ ↦ creditedFactor_of_mem heM₁ E₁ β' 𝔠 ϱ clk i X.2
+
+/-- **The bound of the Core for the sum over the histories** (`prop:summed-factors`,
+`eq:summed-factors`) in terms of the numbers `V_n(X; t)`. -/
+theorem _root_.CoreLean.WilsonLoop.StepFrame.hasSummedFactors_iff :
+    Φ.HasSummedFactors op K heM₁ E₁ β' 𝔠 ϱ clk ↔ ∀ U : Finset (C.r m hm).Idx,
+      ∑' i : {i // (ϱ.density.term i).label.Z m = (C.r m hm).unionSites U},
+        ∏ X ∈ (ϱ.density.term i.1).label.largeComponents,
+          creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 ϱ clk i.1 X ≤ 1 := by
+  simp only [HasSummedFactors, prod_creditedFactor]
+
+end CreditedFactor
+
 /-- **The factors of a construction satisfy the inequalities of a step and of an operation** (Core
 `eq:summed-step`, `eq:summed-operation`, proved there with `lem:step-relative-factor` and
 `prop:large-field-factors`), with the gain `m ℓ_n^{4r+1}` of every cube of `𝗋_{n+1}` at the step to
-the order `n + 1`, for the numbers `V_n(X; t)` formed with the credits `𝔠`.  The Core proves them
-for every `C_𝖲` beyond a threshold, and `m` more in `C_𝖲` gives `m` more in the gain; [WL] uses them
-with `C_𝖲 + 2`.  It is not a clause of `StepFrame.Run.HasFactors`, which has the conclusion
-`eq:summed-factors` only. -/
+the order `n + 1`, for the numbers `V_n(X; t)` formed with the credits `𝔠`.
+
+The proof of the Core gives them under two conditions: the couplings are small, `γ ≤ γ₀(C_𝖲, m)`,
+for every `C_𝖲` beyond a threshold; and `200 s_n ≤ ℓ_𝕋` for the side `s_n` of the cubes of `𝗋_n`
+and that of the torus, which follows from the hypothesis `516 M R_i L^i ≤ size` of the theorem on
+the construction. Then `m` more in `C_𝖲` gives `m` more in the gain, and [WL] uses them with
+`C_𝖲 + 2`.  This is a hypothesis on a sequence: it does not follow from
+`StepFrame.Run.HasFactors`, which has the conclusion `eq:summed-factors` only, for one `C_𝖲`. -/
 def HasPaidFactors (m : ℝ) : Prop :=
   𝓡.genealogy.IsPaid (fun j ↦ logInv (Φ.s.ĝ j) ^ 𝔠.e) m
-    (fun i ↦ historyNumber (op := op) (K := K) heM₁ E₁ β' 𝔠 (𝓡.after _ i.1) (𝓡.clocks _ i.1) i.2)
-    (fun {j} i ↦ historyNumber (op := op) (K := K) heM₁ E₁ β' 𝔠 (𝓡.fresh _ i.1)
+    (fun i ↦ creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 (𝓡.after _ i.1) (𝓡.clocks _ i.1) i.2)
+    (fun {j} i ↦ creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 (𝓡.fresh _ i.1)
       (Φ.IsFreshClock K (Φ.stepFactor (𝓡.fresh j i.1)) (𝓡.clocks j i.1.le) (𝓡.fresh j i.1)) i.2)
 
 variable {heM₁ E₁ β' 𝔠}
@@ -525,7 +559,7 @@ theorem HasPaidFactors.tsum_prod_le_one (h : 𝓡.HasPaidFactors heM₁ E₁ β'
     (hγ : (C.L * C.L) ^ 4 + (1 + C.sPerR) ≤ logInv D.γ) (U : Finset (Site C.size)) :
     ∑' i : {i : 𝓡.last.density.Index // (𝓡.last.density.term i).label.Z n = U},
       ∏ X ∈ (𝓡.last.density.term i.1).label.largeComponents,
-        historyNumber (op := op) (K := K) heM₁ E₁ β' 𝔠 𝓡.last (𝓡.clocks n le_rfl) i.1 X *
+        creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 𝓡.last (𝓡.clocks n le_rfl) i.1 X *
           ENNReal.ofReal (Real.exp (B * (𝓡.last.density.term i.1).label.historyVolume
             ((C.pi n hn).unionSites X))) ≤ 1 := by
   rw [HasPaidFactors, he] at h

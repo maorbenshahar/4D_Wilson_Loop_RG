@@ -83,21 +83,6 @@ variable {n : ℕ} {ℓ ℓ' : Label C n}
 theorem largeComponents_congr (h : ℓ.Z n = ℓ'.Z n) : ℓ.largeComponents = ℓ'.largeComponents := by
   rw [largeComponents, largeComponents, largeCubes, largeCubes, h]
 
-/-- The region of large fields is the union of its components. -/
-theorem biUnion_unionSites_largeComponents (ℓ : Label C n) :
-    ℓ.largeComponents.biUnion (C.pi n ℓ.ord_le).unionSites = ℓ.Z n := by
-  ext x
-  refine ⟨fun hx ↦ ?_, fun hx ↦ mem_biUnion.2
-    ⟨_, compAt_mem_largeComponents hx, mem_unionSites_compAt hx⟩⟩
-  obtain ⟨X, hX, hx⟩ := mem_biUnion.1 hx
-  exact unionSites_subset_Z_of_mem_largeComponents hX hx
-
-/-- The sets of the components are pairwise disjoint. -/
-theorem pairwiseDisjoint_unionSites_largeComponents (ℓ : Label C n) :
-    (ℓ.largeComponents : Set (Finset (C.pi n ℓ.ord_le).Idx)).PairwiseDisjoint
-      (C.pi n ℓ.ord_le).unionSites :=
-  fun _ hX _ hY h ↦ disjoint_unionSites_of_mem_largeComponents hX hY h
-
 variable {k : ℕ} {ℓ : Label C n} {ℓ' : Label C k}
 
 /-- **A component of a region lies in exactly one component of a larger region of a later order**
@@ -144,11 +129,8 @@ theorem rCubeCount_biUnion {ι : Type*} {n : ℕ} (hn : n ≤ C.k) {s : Finset �
     have := (C.r n hn).side_pos
     rw [r_side] at this
     exact pow_pos (Nat.pos_of_mul_pos_right this) 4
-  have hUs : (C.r n hn).IsUnion (s.biUnion f) := fun x hx ↦ by
-    obtain ⟨i, hi, hx⟩ := mem_biUnion.1 hx
-    exact (hU i hi x hx).trans (subset_biUnion_of_mem f hi)
   refine Nat.eq_of_mul_eq_mul_right hpos ?_
-  rw [rCubeCount_mul_eq_pointCount hn hUs, Scales.pointCount_biUnion n hf, sum_mul]
+  rw [rCubeCount_mul_eq_pointCount hn (IsUnion.biUnion hU), Scales.pointCount_biUnion n hf, sum_mul]
   exact sum_congr rfl fun i hi ↦ (rCubeCount_mul_eq_pointCount hn (hU i hi)).symm
 
 end CubeSystem
@@ -166,6 +148,13 @@ theorem _root_.ENNReal.tsum_comp_le_tsum_mul {α β : Type*} (φ : α → β) (w
     _ ≤ m b * w b := by
         gcongr
         exact_mod_cast h b
+
+/-- The points of a subtype over a point of the base are at most the points over it. -/
+theorem _root_.Set.encard_preimage_subtype_le {α β γ : Type*} {p : α → Prop} {φ : {a // p a} → β}
+    {f : β → γ} {ψ : α → γ} (h : ∀ a, f (φ a) = ψ a.1) (b : β) :
+    (φ ⁻¹' {b}).encard ≤ {a | ψ a = f b ∧ p a}.encard :=
+  Set.encard_le_encard_of_injOn (f := Subtype.val)
+    (fun a ha ↦ ⟨by rw [← h, Set.mem_singleton_iff.1 ha], a.2⟩) Subtype.val_injective.injOn
 
 /-! ### The genealogy of the terms of a construction -/
 
@@ -246,7 +235,7 @@ theorem label_Z_subset_freshLabel (j : 𝒯.Fresh n) :
 theorem sum_cubeCount (j : 𝒯.Fresh n) :
     ∑ X ∈ (𝒯.freshLabel j).largeComponents, 𝒯.cubeCount j X =
       C.rCubeCount (n + 1) ((𝒯.freshLabel j).Z (n + 1)) := by
-  rw [← (𝒯.freshLabel j).biUnion_unionSites_largeComponents]
+  rw [← (𝒯.freshLabel j).biUnion_largeComponents]
   exact (CubeSystem.rCubeCount_biUnion (𝒯.freshLabel j).ord_le
     (𝒯.freshLabel j).pairwiseDisjoint_unionSites_largeComponents (𝒯.isUnion_component j)).symm
 
@@ -261,7 +250,7 @@ theorem decay_add (x y : ℝ) : decay (x + y) = decay x * decay y := by
 @[simp]
 theorem decay_zero : decay 0 = 1 := by simp [decay]
 
-theorem decay_anti {x y : ℝ} (h : x ≤ y) : decay y ≤ decay x := by
+theorem decay_antitone : Antitone decay := fun x y h ↦ by
   unfold decay
   gcongr
 
@@ -270,6 +259,9 @@ theorem decay_sum {ι : Type*} (s : Finset ι) (x : ι → ℝ) :
   rw [decay, ← sum_neg_distrib, Real.exp_sum, ENNReal.ofReal_prod_of_nonneg
     fun _ _ ↦ (Real.exp_pos _).le]
   rfl
+
+theorem decay_mul_natCast (x : ℝ) (m : ℕ) : decay (x * m) = decay x ^ m := by
+  rw [mul_comm, ← nsmul_eq_mul, ← Fin.sum_const, decay_sum, Fin.prod_const]
 
 /-- The weight of a component of a fresh term, for given numbers `w` of the components of its
 parent: `e^{-c_n Q_X}` times the product of the numbers of the components in it. -/
@@ -334,7 +326,11 @@ theorem prod_weight_succ (c : ℕ → ℝ) (i : 𝒯.After (n + 1)) :
 /-! ### The sum of the weights -/
 
 /-- The gain `c_n` of a cube at the step to the order `n + 1` pays for the choices of the old region
-and of the marks of the step (Core, the proof of `prop:summed-factors`, "A step"). -/
+and of the marks of the step (Core, the proof of `prop:summed-factors`, "A step").  The old region is counted here as a union
+of cubes of `π_n`, with `2^{(L R_{n+1})⁴}` choices per cube of `𝗋_{n+1}`, where the Core counts the
+unions of cubes of `𝗋_n`, with `2^{L⁴}`; and the marks with the number `stepChoices n` of the
+genealogy, `2 · 2^{K_𝗌}` for the constructions, where the Core has `8^{K_𝗌}`.  The gains
+`ℓ_n^{4r+1}` pay for either number (`paysChoices_of_R_le`). -/
 def PaysChoices (c : ℕ → ℝ) : Prop :=
   ∀ n < C.k, ((2 ^ (C.L * C.R (n + 1)) ^ 4 * 𝒯.stepChoices n : ℕ) : ℝ≥0∞) * decay (c n) ≤ 1
 
@@ -360,6 +356,35 @@ theorem exists_finset_regions (hn : n < C.k) {S : Finset (Site C.size)}
       mul_comm]
   · exact mem_pointsIn.2 (hU (mem_inner.1 hc (centre_mem_sites _)))
 
+variable {𝒯} in
+/-- **The sum over the fresh terms with the region `S` of a function of their parents** whose sum
+over the terms with a given region is at most one: at most the number of the choices of the old
+region and of the marks of the step. -/
+theorem tsum_stepParent_le (hn : n < C.k) {S : Finset (Site C.size)}
+    (hS : (C.r (n + 1) hn).IsUnion S) {w : 𝒯.After n → ℝ≥0∞}
+    (hw : ∀ U : Finset (Site C.size), ∑' i : {i : 𝒯.After n // (𝒯.label i).Z n = U}, w i ≤ 1) :
+    ∑' j : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = S}, w (𝒯.stepParent j) ≤
+      (𝒯.stepChoices n ^ C.rCubeCount (n + 1) S : ℕ) *
+        ((2 ^ (C.L * C.R (n + 1)) ^ 4) ^ C.rCubeCount (n + 1) S : ℕ) := by
+  obtain ⟨𝒰, h𝒰, hmem⟩ := exists_finset_regions hn hS
+  -- The parents have their region in the finite set `𝒰`.
+  let φ : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = S} →
+      ⋃ U ∈ 𝒰, {i : 𝒯.After n | (𝒯.label i).Z n = U} := fun j ↦
+    ⟨𝒯.stepParent j.1, Set.mem_biUnion (hmem _ ((𝒯.label_Z_subset_freshLabel j.1).trans j.2.subset)
+      ((𝒯.label _).isUnion_Z le_rfl)) rfl⟩
+  refine (ENNReal.tsum_comp_le_tsum_mul φ (fun i ↦ w i)
+    (fun _ ↦ 𝒯.stepChoices n ^ C.rCubeCount (n + 1) S) fun i ↦
+      (Set.encard_preimage_subtype_le (φ := φ) (f := Subtype.val) (fun _ ↦ rfl) i).trans
+        (𝒯.encard_step_le i.1 S)).trans ?_
+  rw [ENNReal.tsum_mul_left]
+  gcongr
+  calc _ ≤ ∑ U ∈ 𝒰, ∑' i : {i : 𝒯.After n // (𝒯.label i).Z n = U}, w i :=
+        tsum_biUnion_le w 𝒰 fun U ↦ {i | (𝒯.label i).Z n = U}
+    _ ≤ ∑ _U ∈ 𝒰, 1 := sum_le_sum fun U _ ↦ hw U
+    _ ≤ _ := by
+        rw [sum_const, nsmul_one]
+        exact Nat.cast_le.2 h𝒰
+
 /-- **The sum of the weights over the terms with a given region is at most one**, before the
 operation. -/
 theorem tsum_prod_freshWeight_le_one {c : ℕ → ℝ} (hc : 𝒯.PaysChoices c)
@@ -371,41 +396,21 @@ theorem tsum_prod_freshWeight_le_one {c : ℕ → ℝ} (hc : 𝒯.PaysChoices c)
   · simp
   have hn : n < C.k := (𝒯.freshLabel j₀).ord_le
   have hS : (C.r (n + 1) hn).IsUnion S := by
-    rw [← hj₀, ← (𝒯.freshLabel j₀).biUnion_unionSites_largeComponents]
-    intro x hx
-    obtain ⟨X, hX, hx⟩ := mem_biUnion.1 hx
-    exact (𝒯.isUnion_component j₀ X hX x hx).trans (subset_biUnion_of_mem _ hX)
-  obtain ⟨𝒰, h𝒰, hmem⟩ := exists_finset_regions hn hS
+    rw [← hj₀, ← (𝒯.freshLabel j₀).biUnion_largeComponents]
+    exact IsUnion.biUnion (𝒯.isUnion_component j₀)
   set Q := C.rCubeCount (n + 1) S
-  let w : 𝒯.After n → ℝ≥0∞ := fun i ↦ ∏ Z ∈ (𝒯.label i).largeComponents, 𝒯.weight c i Z
-  -- The parents have their region in the finite set `𝒰`.
-  let φ : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = S} →
-      ⋃ U ∈ 𝒰, {i : 𝒯.After n | (𝒯.label i).Z n = U} := fun j ↦
-    ⟨𝒯.stepParent j.1, Set.mem_biUnion (hmem _ ((𝒯.label_Z_subset_freshLabel j.1).trans j.2.subset)
-      ((𝒯.label _).isUnion_Z le_rfl)) rfl⟩
-  have hsum : ∑' j, w (φ j) ≤ (𝒯.stepChoices n ^ Q : ℕ) * #𝒰 := by
-    refine (ENNReal.tsum_comp_le_tsum_mul φ (fun i ↦ w i) (fun _ ↦ 𝒯.stepChoices n ^ Q)
-      fun i ↦ ?_).trans ?_
-    · refine le_trans ?_ (𝒯.encard_step_le i.1 S)
-      refine Set.encard_le_encard_of_injOn (f := Subtype.val) (fun j hj ↦ ⟨?_, j.2⟩)
-        Subtype.val_injective.injOn
-      exact congrArg Subtype.val (Set.mem_singleton_iff.1 hj)
-    · rw [ENNReal.tsum_mul_left]
-      gcongr
-      refine (tsum_biUnion_le w 𝒰 fun U ↦ {i | (𝒯.label i).Z n = U}).trans ?_
-      exact (sum_le_sum fun U _ ↦ ih U).trans (by simp)
-  have hdecay : decay (c n * Q) = decay (c n) ^ Q := by
-    rw [mul_comm, ← nsmul_eq_mul, ← Fin.sum_const, decay_sum, Fin.prod_const]
   calc ∑' j : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = S},
         ∏ X ∈ (𝒯.freshLabel j.1).largeComponents, 𝒯.freshWeight c j.1 X
-      = decay (c n * Q) * ∑' j, w (φ j) := by
+      = decay (c n * Q) * ∑' j : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = S},
+          ∏ Z ∈ (𝒯.label (𝒯.stepParent j.1)).largeComponents, 𝒯.weight c (𝒯.stepParent j.1) Z := by
         rw [← ENNReal.tsum_mul_left]
         exact tsum_congr fun j ↦ by rw [𝒯.prod_freshWeight, j.2]
     _ ≤ decay (c n) ^ Q * ((𝒯.stepChoices n ^ Q : ℕ) *
           ((2 ^ (C.L * C.R (n + 1)) ^ 4) ^ Q : ℕ)) := by
-        rw [hdecay]
+        rw [decay_mul_natCast]
         gcongr
-        exact hsum.trans (by gcongr)
+        exact tsum_stepParent_le hn hS (w := fun i ↦
+          ∏ Z ∈ (𝒯.label i).largeComponents, 𝒯.weight c i Z) ih
     _ = (((2 ^ (C.L * C.R (n + 1)) ^ 4 * 𝒯.stepChoices n : ℕ) : ℝ≥0∞) * decay (c n)) ^ Q := by
         push_cast
         ring
@@ -434,9 +439,8 @@ theorem tsum_prod_weight_le_one {c : ℕ → ℝ} (hc : 𝒯.PaysChoices c) (n :
       _ ≤ ∑' j, (𝒯.opChoices ^ #(𝒯.old j.1) : ℕ) * w j := by
           refine ENNReal.tsum_comp_le_tsum_mul φ w (fun j ↦ 𝒯.opChoices ^ #(𝒯.old j.1))
             fun j ↦ le_trans ?_ (𝒯.encard_op_le j.1)
-          exact Set.encard_le_encard_of_injOn (f := Subtype.val)
-            (fun i hi ↦ congrArg Subtype.val (Set.mem_singleton_iff.1 hi))
-            Subtype.val_injective.injOn
+          exact (Set.encard_preimage_subtype_le (φ := φ) (f := Subtype.val) (fun _ ↦ rfl) j).trans
+            (Set.encard_le_encard fun _ hi ↦ hi.1)
       _ = ∑' j : {j : 𝒯.Fresh n // (𝒯.freshLabel j).Z (n + 1) = U},
             ∏ X ∈ (𝒯.freshLabel j.1).largeComponents, 𝒯.freshWeight c j.1 X := by
           refine tsum_congr fun j ↦ ?_
@@ -677,11 +681,11 @@ theorem IsPaid.mul_exp_historyVolume (hB0 : 0 ≤ B) {m : ℝ}
       mul_comm (∏ Z ∈ 𝒯.oldIn j X, V (𝒯.stepParent j) Z) (decay _),
       ← mul_assoc (decay _) (decay _), ← decay_add]
     gcongr
-    refine decay_anti ?_
+    refine decay_antitone ?_
     have := mul_historyVolume_freshLabel_le hB j hX
     rw [sum_neg_distrib]
     linarith
-  kept_le i X hX hold := mul_le_mul' (hV.kept_le i X hX hold) (decay_anti (neg_le_neg
+  kept_le i X hX hold := mul_le_mul' (hV.kept_le i X hX hold) (decay_antitone (neg_le_neg
     (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (𝒯.historyVolume_label_le i _)) hB0)))
   old_le i X hold := by
     obtain ⟨h, a, Z, x, hd, hle⟩ := hV.old_le i X hold
@@ -692,7 +696,7 @@ theorem IsPaid.mul_exp_historyVolume (hB0 : 0 ≤ B) {m : ℝ}
     rw [mul_right_comm, mul_assoc _ (decay _) (decay _), ← decay_add, mul_assoc, mul_assoc,
       mul_comm (V a Z), ← mul_assoc (decay _), ← decay_add]
     gcongr
-    refine decay_anti ?_
+    refine decay_antitone ?_
     linarith
 
 end PaysHistoryVolume
