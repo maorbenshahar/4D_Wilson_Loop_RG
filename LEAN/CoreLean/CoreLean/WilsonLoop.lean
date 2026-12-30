@@ -3983,6 +3983,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularVa
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLog
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceLogRestrict
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.PairNorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
@@ -4788,6 +4789,7 @@ public import CoreLean.WilsonLoop.Proof.TermRegrouping
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.ThirdLinkRuns
+public import CoreLean.WilsonLoop.Proof.TorusCondition
 public import CoreLean.WilsonLoop.Proof.TorusDist
 public import CoreLean.WilsonLoop.Proof.TrivialRegularSum
 public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
