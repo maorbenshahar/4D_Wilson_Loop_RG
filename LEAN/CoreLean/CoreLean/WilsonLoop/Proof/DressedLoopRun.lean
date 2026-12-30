@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
+public import CoreLean.WilsonLoop.Proof.TorusMargin
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Statement
@@ -514,7 +515,7 @@ def stepRemainderData {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x
   corners := E.cornerCount
   isolationPrev := E.minIsolation * (L : ℝ) ^ (j₀ - (j - 1))
   isolation := E.minIsolation * (L : ℝ) ^ (j₀ - j)
-  margin := (S.cubeSystem.cellNum j : ℝ) / 4
+  margin := S.cubeSystem.torusMargin j
   scale := (L : ℝ) ^ (j₀ - j)
   blockSize := S.cubeSystem.M
   cubeSize := S.cubeSystem.R j

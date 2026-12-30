@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.TorusMargin
-public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # The torus condition up to the stopping step
@@ -14,7 +13,8 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 * `TubeSetting.sixteen_mul_dependenceRangeBound_le_torusMargin`
   obtains the bound from the level and stopping conditions.
 * `TubeSetting.dependenceRange_le_dependenceRangeBound` sums the widths of all steps.
-* `TubeSetting.torus_condition` gives both inequalities of [WL] `eq:torus-condition`.
+* `TubeSetting.torus_condition` gives both inequalities of [WL] `eq:torus-condition`, and
+  `TubeSetting.sixteen_mul_dependenceRange_le_torusMargin` their composite.
 
 ## Implementation notes
 
@@ -54,32 +54,15 @@ theorem Admits.sixteen_mul_dependenceRangeBound_le_torusMargin
       exact_mod_cast hL
     _ = _ := by ring
 
-/-- **The torus condition** ([WL] `lem:torus-condition`, first inequality). The ensemble
-enters only through `IsLevel`, i.e. `m_T + q ≥ 1`. Take the order of the setting to be
-the stopping step to obtain the estimate simultaneously for all `j ≤ K'`. -/
+/-- The first inequality of [WL] `lem:torus-condition`. The ensemble enters only through
+`IsLevel`, i.e. `m_T + q ≥ 1`. Take the order of the setting to be the stopping step to obtain
+the estimate simultaneously for all `j ≤ K'`. -/
 theorem sixteen_mul_dependenceRangeBound_le_torusMargin
     (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ} (hq : S.IsLevel q)
     (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
     {j : ℕ} (hj : j ≤ S.k) :
     16 * (L : ℝ) * S.cubeSystem.dependenceRangeBound j ≤ S.cubeSystem.torusMargin j :=
   (S.admits_of_add_stoppingIndex_le hk hq).sixteen_mul_dependenceRangeBound_le_torusMargin hL hj
-
-/-- The geometric series of [WL] `eq:dependence-range`, including the current scale. -/
-theorem hasSum_dependenceWeights {x : ℝ} (hx : 1 < x) :
-    HasSum (fun m : ℕ ↦ (1 + (x + 1) * m) * x⁻¹ ^ m) (2 * x ^ 2 / (x - 1) ^ 2) := by
-  have hx₀ : 0 < x := zero_lt_one.trans hx
-  have hi : ‖x⁻¹‖ < 1 := by
-    rw [Real.norm_of_nonneg (by positivity)]
-    exact inv_lt_one_of_one_lt₀ hx
-  have hs := (hasSum_geometric_of_norm_lt_one hi).add
-    ((hasSum_coe_mul_geometric_of_norm_lt_one hi).mul_left (x + 1))
-  have he : (1 - x⁻¹)⁻¹ + (x + 1) * (x⁻¹ / (1 - x⁻¹) ^ 2) = 2 * x ^ 2 / (x - 1) ^ 2 := by
-    have : 0 < x - 1 := sub_pos.mpr hx
-    rw [show 1 - x⁻¹ = (x - 1) / x by field_simp]
-    field_simp
-    ring
-  rw [← he]
-  exact hs.congr_fun fun m ↦ by ring
 
 /-- The grid ratio at lag `m`, including `m = 0` ([WL] `eq:dependence-range`).
 For positive lags use `m ^ β₀ ≤ m` in `eq:tube-two-nine`. -/
@@ -106,7 +89,7 @@ theorem dependenceRange_le_mul_tsum (S : PC.TubeSetting) {j : ℕ} (hj : j ≤ S
   rw [CubeSystem.dependenceRange, cubeSystem_L, mul_assoc _ (S.cubeSystem.R j : ℝ)]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   refine le_trans ?_ (mul_le_mul_of_nonneg_left
-    ((hasSum_dependenceWeights hL).summable.sum_le_tsum (Finset.range (j + 1))
+    ((hasSum_one_add_mul_mul_inv_pow hL).summable.sum_le_tsum (Finset.range (j + 1))
       (fun _ _ ↦ by positivity)) (by positivity))
   rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun m hm ↦ ?_
@@ -122,7 +105,7 @@ theorem dependenceRange_le_dependenceRangeBound (S : PC.TubeSetting) (hL : 36 �
   have h : (36 : ℝ) ≤ L := by exact_mod_cast hL
   have h₁ : (1 : ℝ) < L := by linarith
   refine (S.dependenceRange_le_mul_tsum hj).trans ?_
-  rw [(hasSum_dependenceWeights h₁).tsum_eq, CubeSystem.dependenceRangeBound, cubeSystem_L,
+  rw [(hasSum_one_add_mul_mul_inv_pow h₁).tsum_eq, CubeSystem.dependenceRangeBound, cubeSystem_L,
     mul_right_comm _ (S.cubeSystem.R j : ℝ), mul_right_comm _ (S.cubeSystem.M : ℝ)]
   refine mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right ?_ (by positivity)) (by positivity)
   have : 0 < (L : ℝ) - 1 := sub_pos.mpr h₁
@@ -130,7 +113,9 @@ theorem dependenceRange_le_dependenceRangeBound (S : PC.TubeSetting) (hL : 36 �
   nlinarith [sq_nonneg ((L : ℝ) - 36)]
 
 /-- **The torus condition** ([WL] `lem:torus-condition`, both inequalities).
-At every scale up to stopping, the enlarged dependence range fits in a quarter period. -/
+At every scale up to stopping, `16 L` times the numerical radius of `eq:dependence-range` fits in
+a quarter period (`dependenceRange` is a number; containment of dependence sets is not claimed
+here). -/
 theorem torus_condition (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ} (hq : S.IsLevel q)
     (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
     {j : ℕ} (hj : j ≤ S.k) :
@@ -140,5 +125,14 @@ theorem torus_condition (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ} (hq : S.
   ⟨S.sixteen_mul_dependenceRangeBound_le_torusMargin hL hq hk hj,
     mul_le_mul_of_nonneg_left
       (S.dependenceRange_le_dependenceRangeBound (by omega) (hj.trans S.le_cutoff)) (by positivity)⟩
+
+/-- `16 L R_D^{(j)} ≤ ι_{T,j}` ([WL] `lem:torus-condition`, the two inequalities composed), the
+form used by the embedding test ("`ι/4 - 2 R_D ≥ ι/8`"). -/
+theorem sixteen_mul_dependenceRange_le_torusMargin (S : PC.TubeSetting) (hL : 192 ≤ L) {q : ℕ}
+    (hq : S.IsLevel q) (hk : S.k + (PC.stoppingDataOf S.tube).stoppingIndex S.tube.gbar q ≤ S.K)
+    {j : ℕ} (hj : j ≤ S.k) :
+    16 * (L : ℝ) * S.cubeSystem.dependenceRange j ≤ S.cubeSystem.torusMargin j :=
+  have h := S.torus_condition hL hq hk hj
+  h.2.trans h.1
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
