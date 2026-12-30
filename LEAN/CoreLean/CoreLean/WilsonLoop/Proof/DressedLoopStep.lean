@@ -8,6 +8,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CouplingSums
+public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -682,6 +684,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
+  -- sums for the losses, then sum the fibres from `eq:composite-mass` at a fixed family
+  -- and charge each new atom its inflation once in the ordinary iteration.
+  have _ := @exists_cross_carry_rate_ge
+  have _ := @exists_carry_prod_le
+  have _ := @fixed_family_le.{0, 0, 0}
+  have _ := @attached_slot_factor_le
+  have _ := @cross_carry_le.{0}
+  have _ := @carry_bound
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
