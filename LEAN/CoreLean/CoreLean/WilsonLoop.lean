@@ -4644,6 +4644,7 @@ public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.FullyDressed
+public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.Haar
@@ -4658,6 +4659,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryStepBetaContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryStepRegime
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
+public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InsertionDeviation
 public import CoreLean.WilsonLoop.Proof.InsertionTotal
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRate

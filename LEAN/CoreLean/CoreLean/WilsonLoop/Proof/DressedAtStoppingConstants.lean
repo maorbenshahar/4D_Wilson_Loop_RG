@@ -30,8 +30,8 @@ the constants `C` of the construction; their rates do not depend on `c_𝒞`
   `ZeroCouplingSetting.forallWLConstructionsBelow_isDressedAtStopping`: every construction with
   small `γ_♯` and `γ` has dressed loops at the stopping step, with a constant `C_fam` of
   `eq:carry-product` chosen before `γ_♯`.  It rests on `thm:inductive-step`,
-  whose statement term by term is not yet proved
-  (`ParameterConstants.TubeSetting.exists_isEnsembleDressedNext_recoveredStepFactor`).
+  whose statement in the strong class at one new term is not yet proved
+  (`ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`).
 
 ## References
 
