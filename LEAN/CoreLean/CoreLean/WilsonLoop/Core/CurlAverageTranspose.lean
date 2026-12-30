@@ -58,6 +58,25 @@ variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
+/-- The curl vanishes on any plaquette whose four bonds carry zero values. -/
+theorem D1_eq_zero_of_plaqIn {n : ℕ} (a : ℂ) (U : Config N n) {A : Form1 N n}
+    {μ ν : Fin 4} {x : Site n} {R : Set (Site n)} (hp : PlaqIn R μ ν x)
+    (hA : ∀ ρ z, z ∈ R → z + unit _ ρ ∈ R → A ρ z = 0) : D1 a U A μ ν x = 0 := by
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := hp
+  simp only [D1, Dfw, hA _ _ h₁ h₂, hA _ _ h₁ h₃, hA _ _ h₂ h₄,
+    hA _ _ h₃ (by rwa [add_right_comm]), BlockAverageTransports.Ad_zero, sub_self, smul_zero]
+
+/-- Subtraction in the first argument of the two-form pairing. -/
+theorem pair2_sub_left {n : ℕ} [NeZero n] (a : ℂ) (F F' G : Form2 N n) :
+    pair2 a (F - F') G = pair2 a F G - pair2 a F' G := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℂ F', pair2_add_left, pair2_smul_left, neg_one_mul,
+    sub_eq_add_neg]
+
+/-- Subtraction in the second argument of the two-form pairing. -/
+theorem pair2_sub_right {n : ℕ} [NeZero n] (a : ℂ) (F G G' : Form2 N n) :
+    pair2 a F (G - G') = pair2 a F G - pair2 a F G' := by
+  rw [pair2_comm, pair2_sub_left, pair2_comm a G, pair2_comm a G']
+
 namespace MultiscaleAverages
 
 variable {h m k j : ℕ}
@@ -172,10 +191,8 @@ theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
   have h₂ : Q2step h m k j V (D1 a V A) μ ν y = 0 := by
     rw [Q2step_apply, meanTransport, sum_eq_zero fun x _ ↦ sum_eq_zero fun s hs ↦
       sum_eq_zero fun t ht ↦ ?_, smul_zero, smul_zero]
-    obtain ⟨h₁, h₂, h₃, h₄⟩ := plaqIn_translate (y₀ := up h m k j y) hμν (offP_inM h x)
-      (mem_range.1 hs) (mem_range.1 ht)
-    simp only [D1, Dfw, hA _ _ h₁ h₂, hA _ _ h₁ h₃, hA _ _ h₂ h₄,
-      hA _ _ h₃ (by rwa [add_right_comm]), BlockAverageTransports.Ad_zero, sub_self, smul_zero]
+    rw [D1_eq_zero_of_plaqIn a V (plaqIn_translate (y₀ := up h m k j y) hμν (offP_inM h x)
+      (mem_range.1 hs) (mem_range.1 ht)) hA, BlockAverageTransports.Ad_zero]
   rw [h₂, D1, Dfw, Dfw, hQ μ y hR₀ hRμ, hQ ν y hR₀ hRν, hQ ν _ hRμ hRμν,
     hQ μ _ hRν (by rwa [add_right_comm])]
   simp [Ad]
@@ -195,12 +212,8 @@ theorem pairForm1_curlRemainderT (hj : j < k) (V : Config N (nn h m k j))
     simp only [pairForm1_apply', wpair_apply, pair1, pair0]
   rw [map_sub, LinearMap.sub_apply, pairForm1_QstepT, pairForm1_symm, h₁, ← pair2_D1 _ _ _ _ hZ,
     pairForm1_symm, h₁, ← pair2_D1 _ _ _ _ fun μ ν hμν ↦ Q2stepT_swap hj V (hZ μ ν hμν),
-    pair2_comm a, pair2_Q2stepT, pair2_comm _ Z, pair2_comm _ Z]
-  simp only [pair2, ← sum_sub_distrib]
-  refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-  split_ifs
-  · exact (pair0_sub_left _ _ _ _).symm
-  · rw [sub_zero]
+    pair2_comm a, pair2_Q2stepT, pair2_comm _ (D1 _ V' _), ← pair2_sub_right]
+  rfl
 
 /-- **The curl of an average, for the transposes** (Supplement, `lem:curl-average`). There are
 numbers `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
