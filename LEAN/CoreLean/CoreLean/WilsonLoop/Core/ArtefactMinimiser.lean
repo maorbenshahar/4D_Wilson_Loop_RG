@@ -85,12 +85,6 @@ section Local
 
 variable [NeZero n] {L : ℕ} [NeZero (L * n)] {X : Config N (L * n)} {y : Site n}
 
-omit [NeZero n] [NeZero (L * n)] in
-theorem two_le_of_two_mul_add_two_le (hn : 2 * L + 2 ≤ L * n) : 2 ≤ n := by
-  by_contra! h
-  have := Nat.mul_le_mul_left L (show n ≤ 1 by omega)
-  omega
-
 omit [NeZero n] in
 /-- The coordinates of a site near the centre of a block, for a site of the box `Δ(p')`. -/
 theorem rep_le_of_mem_boxR (hn : 2 * L + 2 ≤ L * n) (hL : Odd L) {μ ν : Fin 4} {z : Site (L * n)}
@@ -139,8 +133,8 @@ variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
 /-- **The bound of `K_X`** (Supplement, the proof of `lem:artefact-minimiser`, "The bound of
 `K_X`"), on one pair of lattices: if the plaquettes of `X` near the centre of the block of `y` are
 at most `α`, and the values of `F(X)` there, transported along the axial paths, lie within `ω` of
-one matrix, then `‖K_X(p_{μν}(y))‖ ≤ C L⁴ a⁻² α² + 2ω`, with a constant `C` which depends on `G` and the
-radius of the average only. -/
+one matrix, then `‖K_X(p_{μν}(y))‖ ≤ C L⁴ a⁻² α² + 2ω`, with a constant `C` which depends on `G` and
+the radius of the average only. -/
 theorem exists_norm_artefactCurv_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ C : ℝ, 0 < C ∧ ∀ {n : ℕ} [NeZero n] {L : ℕ} [NeZero (L * n)], Odd L → 2 * L + 2 ≤ L * n →
       ∀ {a : ℝ}, 0 < a → ∀ (X : GField G (L * n)) (y : Site n) (μ ν : Fin 4) {α ω : ℝ}, 0 ≤ α →
@@ -174,10 +168,10 @@ theorem exists_norm_artefactCurv_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
     hP μ' ν' z ⟨hball hz.1, hball hz.2.1, hball hz.2.2.1, hball hz.2.2.2⟩
   rw [Complex.norm_real, Real.norm_of_nonneg ha.le, ← le_div_iff₀' (by positivity)] at h₁
   have h₂ := norm_meanCurv_sub_le (X := X.toConfig) (y := y) hL hn a hG hμν hω hZ
-  have h2n := two_le_of_two_mul_add_two_le hn
+  have h2n : 2 ≤ n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   have h₃ := norm_axialLift₂Transpose_sub_le (X := X.toConfig)
     (F := curv ((a : ℂ) / L) hG X.toConfig) hL h2n hμν (y := y) (Z := Z) (ω := ω)
-    fun x hx _ _ ↦ hZ x fun σ ↦ by
+    fun x hx _ ↦ hZ x fun σ ↦ by
       have := (bm_blockSite hL h2n x σ).2
       rw [hx] at this
       omega
@@ -200,7 +194,7 @@ theorem norm_artefactSource_le_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.Lie
       6 * 2 ^ 16 * N ^ 2 * (L : ℝ) ^ 5 * α ^ 2 / a ^ 3 := by
   have hLpos : (0 : ℝ) < L := by exact_mod_cast hL.pos
   have hh := Nat.two_mul_div_two_add_one_of_odd hL
-  have h2n := two_le_of_two_mul_add_two_le hn
+  have h2n : 2 ≤ n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   -- a plaquette which crosses the bond has its first corner near the block
   have hcross {μ ν : Fin 4} {x : Site (L * n)} {ρ' : Fin 4} {y' : Site n}
       (h : IsCrossedBy L μ ν x ρ' y') :

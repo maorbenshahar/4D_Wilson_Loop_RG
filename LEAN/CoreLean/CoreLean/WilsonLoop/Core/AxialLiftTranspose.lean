@@ -2,6 +2,8 @@ module
 
 public import CoreLean.ConcretePairing
 public import CoreLean.CubicCauchy
+public import CoreLean.HessianBound
+public import CoreLean.UnitFormBound
 public import CoreLean.WilsonLoop.Core.AxialLift
 public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 
@@ -17,6 +19,7 @@ through the transposes `𝓛₂ᵀ` and `𝒫ᵀ` with respect to the pairings o
 
 ## Main definitions
 
+* `CoreLean.WilsonLoop.IsCornerPlaquette`: the corner plaquettes.
 * `CoreLean.WilsonLoop.axialLift₂Transpose`: `𝓛₂ᵀ`, by the formula of `eq:artefact-parts`.
 * `CoreLean.WilsonLoop.axialLiftCommutator`: `𝒫 = D_X 𝓛 - 𝓛₂ D_W`, a linear map.
 * `CoreLean.WilsonLoop.axialLiftCommutatorTranspose`: `𝒫ᵀ`.
@@ -131,15 +134,22 @@ theorem card_filter_blockSite_exits (hL : Odd L) (hn : 2 ≤ n) (y : Site n) (S 
     prod_const, filter_notMem_eq_sdiff, card_sdiff_of_subset (subset_univ S), card_univ,
     Fintype.card_fin]
 
+/-- **The corner plaquettes** (Supplement, before `lem:average-lift`): both bonds of `p_{μν}(x)` at
+`x` leave the block of `x`. -/
+def IsCornerPlaquette (L : ℕ) (μ ν : Fin 4) (x : Site (L * n)) : Prop :=
+  blockSite L n (x + unit _ μ) ≠ blockSite L n x ∧ blockSite L n (x + unit _ ν) ≠ blockSite L n x
+
+instance (L : ℕ) (μ ν : Fin 4) : DecidablePred (IsCornerPlaquette (n := n) L μ ν) :=
+  fun _ ↦ instDecidableAnd
+
 /-- The `L²` corner plaquettes of a plaquette of the block lattice (Supplement, before
 `lem:average-lift`). -/
 theorem card_filter_corner (hL : Odd L) (hn : 2 ≤ n) (y : Site n) {μ ν : Fin 4} (hμν : μ ≠ ν) :
-    (univ.filter fun x : Site (L * n) ↦ blockSite L n x = y ∧
-      ¬ (blockSite L n (x + unit _ μ) = blockSite L n x ∨
-        blockSite L n (x + unit _ ν) = blockSite L n x)).card = L ^ 2 := by
+    (univ.filter fun x : Site (L * n) ↦
+      blockSite L n x = y ∧ IsCornerPlaquette L μ ν x).card = L ^ 2 := by
   have h := card_filter_blockSite_exits hL hn y {μ, ν}
   rw [card_pair hμν] at h
-  simpa only [mem_insert, mem_singleton, forall_eq_or_imp, forall_eq, ne_eq, not_or] using h
+  exact (congrArg card (filter_congr fun x _ ↦ by simp [IsCornerPlaquette])).trans h
 
 open Classical in
 /-- **A bond of the block lattice is crossed by the boundaries of at most `6 L³` positive
@@ -179,13 +189,24 @@ section Transpose₂
 
 variable [NeZero n] {L : ℕ} [NeZero (L * n)] {X : Config N (L * n)}
 
+omit [NeZero n] in
+/-- `𝓛₂Z` at a corner plaquette. -/
+theorem axialLift₂_apply_of_isCornerPlaquette (Z : Form2 N n) {μ ν : Fin 4} {x : Site (L * n)}
+    (h : IsCornerPlaquette L μ ν x) : axialLift₂ L X Z μ ν x = ((L : ℂ) ^ 2) •
+      Ad (uG X (scaleSite L (blockSite L n x)) (L / 2) x)⁻¹ (Z μ ν (blockSite L n x)) :=
+  ite_eq_right (not_or.2 h)
+
+omit [NeZero n] in
+/-- `𝓛₂Z` vanishes at the plaquettes which are no corner plaquettes. -/
+theorem axialLift₂_apply_of_not_isCornerPlaquette (Z : Form2 N n) {μ ν : Fin 4} {x : Site (L * n)}
+    (h : ¬ IsCornerPlaquette L μ ν x) : axialLift₂ L X Z μ ν x = 0 :=
+  ite_eq_left (not_not.1 fun h' ↦ h (not_or.1 h'))
+
 /-- **The transpose `𝓛₂ᵀ`** (Supplement, `eq:artefact-parts`): at the plaquette `p_{μν}(y)` of the
 block lattice, `L⁻² Σ_p Ad_{X_ax(L y, p₋)} F(p)`, the sum over its corner plaquettes. -/
 def axialLift₂Transpose (L : ℕ) [NeZero (L * n)] (X : Config N (L * n)) :
     Form2 N (L * n) →ₗ[ℂ] Form2 N n where
-  toFun F μ ν y := ((L : ℂ) ^ 2)⁻¹ • ∑ x with blockSite L n x = y ∧
-      ¬ (blockSite L n (x + unit _ μ) = blockSite L n x ∨
-        blockSite L n (x + unit _ ν) = blockSite L n x),
+  toFun F μ ν y := ((L : ℂ) ^ 2)⁻¹ • ∑ x with blockSite L n x = y ∧ IsCornerPlaquette L μ ν x,
     Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x)
   map_add' F F' := by
     funext μ ν y
@@ -197,10 +218,9 @@ def axialLift₂Transpose (L : ℕ) [NeZero (L * n)] (X : Config N (L * n)) :
 
 omit [NeZero n] in
 theorem axialLift₂Transpose_apply (F : Form2 N (L * n)) (μ ν : Fin 4) (y : Site n) :
-    axialLift₂Transpose L X F μ ν y = ((L : ℂ) ^ 2)⁻¹ • ∑ x with blockSite L n x = y ∧
-      ¬ (blockSite L n (x + unit _ μ) = blockSite L n x ∨
-        blockSite L n (x + unit _ ν) = blockSite L n x),
-      Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x) := rfl
+    axialLift₂Transpose L X F μ ν y = ((L : ℂ) ^ 2)⁻¹ •
+      ∑ x with blockSite L n x = y ∧ IsCornerPlaquette L μ ν x,
+        Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x) := rfl
 
 /-- **`⟨𝓛₂Z, F⟩ = ⟨Z, 𝓛₂ᵀF⟩`** for the pairings of the fine lattice, of the spacing `a / L`, and of
 the block lattice, of the spacing `a` (Supplement, `lem:artefact-variation`). -/
@@ -218,11 +238,11 @@ theorem pair2_axialLift₂ (hL : L ≠ 0) (a : ℂ) (Z : Form2 N n) (F : Form2 N
   conv_rhs => rw [← filter_filter, sum_filter, mul_sum, mul_sum]
   refine sum_congr rfl fun x hx ↦ ?_
   obtain rfl := (mem_filter.1 hx).2
-  change _ * ntr (ite _ _ _ * _) = _
-  by_cases hc : blockSite L n (x + unit _ μ) = blockSite L n x ∨
-      blockSite L n (x + unit _ ν) = blockSite L n x
-  · simp [hc, ntr]
-  · rw [ite_eq_right hc, ite_eq_left hc, Matrix.smul_mul, ntr_smul, ntr_Ad_mul, inv_inv]
+  by_cases hc : IsCornerPlaquette L μ ν x
+  swap
+  · simp [axialLift₂_apply_of_not_isCornerPlaquette _ hc, hc, ntr]
+  · rw [axialLift₂_apply_of_isCornerPlaquette _ hc, ite_eq_left hc, Matrix.smul_mul, ntr_smul,
+      ntr_Ad_mul, inv_inv]
     field_simp
 
 /-- **`(𝓛₂ᵀF)(p')` is a mean** of the transported values of `F` at the corner plaquettes of `p'`,
@@ -230,16 +250,14 @@ with weights which add up to one (Supplement, `eq:artefact-parts`, the proof of
 `lem:artefact-minimiser`): its distance from `Z` is at most that of these values. -/
 theorem norm_axialLift₂Transpose_sub_le (hL : Odd L) (hn : 2 ≤ n) {F : Form2 N (L * n)}
     {μ ν : Fin 4} (hμν : μ ≠ ν) {y : Site n} {Z : Mat} {ω : ℝ}
-    (h : ∀ x, blockSite L n x = y → blockSite L n (x + unit _ μ) ≠ blockSite L n x →
-      blockSite L n (x + unit _ ν) ≠ blockSite L n x →
-        ‖Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x) - Z‖ ≤ ω) :
+    (h : ∀ x, blockSite L n x = y → IsCornerPlaquette L μ ν x →
+      ‖Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x) - Z‖ ≤ ω) :
     ‖axialLift₂Transpose L X F μ ν y - Z‖ ≤ ω := by
   have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := by have := hL.pos; positivity
   have hL1 : ((L : ℂ) ^ 2) ≠ 0 := pow_ne_zero 2 (Nat.cast_ne_zero.2 hL.pos.ne')
   have hcard := card_filter_corner hL hn y hμν
-  set s := univ.filter fun x : Site (L * n) ↦ blockSite L n x = y ∧
-    ¬ (blockSite L n (x + unit _ μ) = blockSite L n x ∨
-      blockSite L n (x + unit _ ν) = blockSite L n x) with hs
+  set s := univ.filter fun x : Site (L * n) ↦
+    blockSite L n x = y ∧ IsCornerPlaquette L μ ν x with hs
   have e : axialLift₂Transpose L X F μ ν y - Z = ((L : ℂ) ^ 2)⁻¹ •
       ∑ x ∈ s, (Ad (uG X (scaleSite L y) (L / 2) x) (F μ ν x) - Z) := by
     rw [sum_sub_distrib, sum_const, hcard, smul_sub, axialLift₂Transpose_apply,
@@ -248,7 +266,7 @@ theorem norm_axialLift₂Transpose_sub_le (hL : Odd L) (hn : 2 ≤ n) {F : Form2
     refine (norm_sum_le_of_le _ fun x hx ↦ ?_).trans_eq
       (by rw [sum_const, hcard, nsmul_eq_mul, Nat.cast_pow])
     obtain ⟨h1, h2⟩ := (mem_filter.1 hx).2
-    exact h x h1 (not_or.1 h2).1 (not_or.1 h2).2
+    exact h x h1 h2
   rw [e, norm_smul, norm_inv, norm_pow, Complex.norm_natCast]
   exact (inv_mul_le_iff₀ hL0).2 h1
 
@@ -318,11 +336,13 @@ theorem axialLiftCommutator_apply_eq_zero (hL : Odd L) (hn : 2 * L + 2 ≤ L * n
       h1 (.inl ⟨rfl, .inr rfl⟩), h1 (.inl ⟨rfl, .inl rfl⟩)]
     simp [Ad]
   have hD₂ : axialLift₂ L X (D1 a W Y) μ ν x = 0 := by
-    change ite _ _ _ = _
-    split_ifs with hc
-    · rfl
-    obtain ⟨hμ, hν⟩ := not_or.1 hc
-    suffices h : D1 a W Y μ ν (blockSite L n x) = 0 by rw [h]; simp [Ad]
+    by_cases hc : IsCornerPlaquette L μ ν x
+    swap
+    · exact axialLift₂_apply_of_not_isCornerPlaquette _ hc
+    obtain ⟨hμ, hν⟩ := id hc
+    suffices h : D1 a W Y μ ν (blockSite L n x) = 0 by
+      rw [axialLift₂_apply_of_isCornerPlaquette _ hc, h]
+      simp [Ad]
     rcases eq_or_ne μ ν with rfl | hμν
     · exact sub_self _
     have e {ρ : Fin 4} (h : blockSite L n (x + unit _ ρ) ≠ blockSite L n x) :
@@ -354,25 +374,32 @@ theorem pair1_axialLiftCommutatorTranspose {a : ℝ} (ha : 0 < a) (Y : Form1 N n
   rw [← pairForm1_apply, pairForm1_symm, axialLiftCommutatorTranspose, transpose_spec,
     pairForm2_apply, pair2_comm]
 
-/-- **The operator norm by duality with the normalised trace**: if `|tr(Z q)| ≤ K ‖Z‖` for every
-matrix `Z`, then `‖q‖ ≤ N K` (Supplement, the proof of `lem:artefact-variation`, with
-`Z = q^*`). -/
-theorem norm_le_of_forall_norm_ntr_mul_le {q : Mat} {K : ℝ} (hK : 0 ≤ K)
-    (h : ∀ Z : Mat, ‖ntr (Z * q)‖ ≤ K * ‖Z‖) : ‖q‖ ≤ N * K := by
-  rcases (norm_nonneg q).eq_or_lt with h0 | h0
-  · rw [← h0]; positivity
-  have h1 : hs q ^ 2 ≤ K * ‖q‖ := by
-    rw [hs_sq, hs2]
-    have := h qᴴ
-    rw [Matrix.l2_opNorm_conjTranspose] at this
-    exact ((le_abs_self _).trans (Complex.abs_re_le_norm _)).trans this
-  have h2 : ‖q‖ ^ 2 ≤ N * hs q ^ 2 := by
-    have := pow_le_pow_left₀ (norm_nonneg q) (opNorm_le_sqrt_mul_hs q) 2
-    rwa [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)] at this
-  refine le_of_mul_le_mul_right ?_ h0
-  calc ‖q‖ * ‖q‖ = ‖q‖ ^ 2 := (sq _).symm
-    _ ≤ N * (K * ‖q‖) := h2.trans (mul_le_mul_of_nonneg_left h1 (Nat.cast_nonneg _))
-    _ = _ := by ring
+omit [NeZero n] in
+/-- **The pairing of `2`-forms, one of which lives on a set of plaquettes**: `|⟨P, F⟩_b|` is at most
+`#s |b|⁴ K`, if `P` vanishes at the positive plaquettes off `s` and `‖P(p)‖ ‖F(p)‖ ≤ K` on `s`. -/
+theorem norm_pair2_le_card_mul [NeZero N] {m : ℕ} [NeZero m] {b : ℂ} {P F : Form2 N m} {K : ℝ}
+    (s : Finset (Fin 4 × Fin 4 × Site m)) (hK : 0 ≤ K)
+    (h0 : ∀ p : Fin 4 × Fin 4 × Site m, p.1 < p.2.1 → p ∉ s → P p.1 p.2.1 p.2.2 = 0)
+    (h : ∀ p ∈ s, ‖P p.1 p.2.1 p.2.2‖ * ‖F p.1 p.2.1 p.2.2‖ ≤ K) :
+    ‖pair2 b P F‖ ≤ s.card * (‖b‖ ^ 4 * K) := by
+  have e : pair2 b P F = ∑ p : Fin 4 × Fin 4 × Site m,
+      if p.1 < p.2.1 then b ^ 4 * ntr (P p.1 p.2.1 p.2.2 * F p.1 p.2.1 p.2.2) else 0 := by
+    simp only [pair2, pair0, Fintype.sum_prod_type]
+    refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
+    split_ifs <;> simp
+  rw [e, ← sum_subset (subset_univ s) fun p _ hp ↦ ?_]
+  · refine (norm_sum_le_of_le _ (n := fun _ ↦ ‖b‖ ^ 4 * K) fun p hp ↦ ?_).trans_eq
+      (by rw [sum_const, nsmul_eq_mul])
+    split_ifs
+    · rw [norm_mul, norm_pow]
+      gcongr
+      exact (RetainedUnit.norm_ntr_le_mul _ _).trans (h p hp)
+    · rw [norm_zero]
+      positivity
+  · split_ifs with hlt
+    · rw [h0 p hlt hp, zero_mul]
+      simp [ntr]
+    · rfl
 
 /-- **The bound of `𝒫ᵀF` at a bond `c`** (Supplement, the proof of the second part of
 `eq:artefact-parts`): if `‖(𝒫Y)(p)‖ ≤ B ‖Z‖` for the forms `Y` with the value `Z` at `c` and `0`
@@ -390,47 +417,25 @@ theorem norm_axialLiftCommutatorTranspose_le (hL : Odd L) (hn : 2 * L + 2 ≤ L 
     simp
   have : NeZero N := ⟨hN.ne'⟩
   have hL0 : (0 : ℝ) < L := by exact_mod_cast hL.pos
-  have hn2 : 2 ≤ n := by
-    by_contra h
-    have : L * n ≤ L * 1 := Nat.mul_le_mul_left L (by omega)
-    omega
-  refine (norm_le_of_forall_norm_ntr_mul_le (K := 6 * (L : ℝ)⁻¹ * B * φ) (by positivity)
+  have hn2 : 2 ≤ n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
+  refine (WalkFamilies.norm_le_of_ntr_le (K := 6 * (L : ℝ)⁻¹ * B * φ) (by positivity)
     fun Z ↦ ?_).trans_eq (by ring)
   have e := pair1_axialLiftCommutatorTranspose (X := X) (W := W) ha (single1 ρ y Z) F
   rw [pair1_single1] at e
-  set P := axialLiftCommutator (a : ℂ) L X W (single1 ρ y Z)
   -- the pairing is a sum over the plaquettes which cross `c`
-  have h1 : ‖pair2 ((a : ℂ) / L) P F‖ ≤ (6 * L ^ 3 : ℕ) * ((a / L) ^ 4 * (B * ‖Z‖ * φ)) := by
-    have e1 : pair2 ((a : ℂ) / L) P F = ∑ p : Fin 4 × Fin 4 × Site (L * n),
-        if p.1 < p.2.1 then ((a : ℂ) / L) ^ 4 * ntr (P p.1 p.2.1 p.2.2 * F p.1 p.2.1 p.2.2)
-          else 0 := by
-      simp only [pair2, pair0, Fintype.sum_prod_type]
-      refine sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
-      split_ifs <;> simp
-    rw [e1, ← sum_filter, ← sum_filter_of_ne (p := fun p ↦ IsCrossedBy L p.1 p.2.1 p.2.2 ρ y),
-      filter_filter]
-    · refine (norm_sum_le_of_le (f := _) (n := fun _ ↦ (a / L) ^ 4 * (B * ‖Z‖ * φ)) _
-        fun p hp ↦ ?_).trans ?_
-      · have hc := (mem_filter.1 hp).2.2
-        rw [norm_mul, norm_pow, norm_div, Complex.norm_real, Complex.norm_natCast,
-          Real.norm_of_nonneg ha.le]
-        gcongr
-        exact (RetainedUnit.norm_ntr_le_mul _ _).trans (mul_le_mul (hP _ _ _ hc Z) (hF _ _ _ hc)
-          (norm_nonneg _) (by positivity))
-      · rw [sum_const, nsmul_eq_mul]
-        gcongr
-        exact card_filter_isCrossedBy_le hL hn2 ρ y
-    · intro p _ hp
-      by_contra hc
-      refine hp ?_
-      have h0 : P p.1 p.2.1 p.2.2 = 0 := axialLiftCommutator_apply_eq_zero hL hn _ fun ρ' y' h ↦ by
-        by_cases h1 : ρ' = ρ
-        · subst h1
-          have h2 : y' ≠ y := fun h2 ↦ hc (h2 ▸ h)
-          simp [single1, Pi.single_eq_of_ne h2]
-        · simp [single1, Pi.single_eq_of_ne h1]
-      rw [h0, zero_mul]
-      simp [ntr]
+  have h1 := norm_pair2_le_card_mul (b := (a : ℂ) / L) (F := F) (K := B * ‖Z‖ * φ)
+    (P := axialLiftCommutator (a : ℂ) L X W (single1 ρ y Z))
+    (univ.filter fun p : Fin 4 × Fin 4 × Site (L * n) ↦
+      p.1 < p.2.1 ∧ IsCrossedBy L p.1 p.2.1 p.2.2 ρ y) (by positivity)
+    (fun p hlt hp ↦ axialLiftCommutator_apply_eq_zero hL hn _ fun ρ' y' h ↦ by
+      rw [single1_apply, ite_eq_right]
+      rintro ⟨rfl, rfl⟩
+      exact hp (mem_filter.2 ⟨mem_univ _, hlt, h⟩))
+    fun p hp ↦ mul_le_mul (hP _ _ _ (mem_filter.1 hp).2.2 Z) (hF _ _ _ (mem_filter.1 hp).2.2)
+      (norm_nonneg _) (by positivity)
+  replace h1 := h1.trans (mul_le_mul_of_nonneg_right
+    (Nat.cast_le.2 (card_filter_isCrossedBy_le hL hn2 ρ y)) (by positivity))
+  rw [norm_div, Complex.norm_real, Complex.norm_natCast, Real.norm_of_nonneg ha.le] at h1
   rw [← e, norm_mul, norm_pow, Complex.norm_real, Real.norm_of_nonneg ha.le] at h1
   refine le_of_mul_le_mul_left (h1.trans_eq ?_) (pow_pos ha 4)
   push_cast
