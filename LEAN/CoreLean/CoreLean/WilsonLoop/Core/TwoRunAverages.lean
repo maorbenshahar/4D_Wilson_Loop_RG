@@ -1,5 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.BlockMeanTransports
+public import CoreLean.WilsonLoop.Core.ConeMeanTransports
 public import CoreLean.WilsonLoop.Core.LevelGaugeAverage
 public import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 
@@ -12,11 +15,12 @@ has one more lattice `T^{(-1)}` below them. In the units of upstream's concrete 
 of run A are `Site (nn h m k j)`, `L = 2h + 1`, and those of run B are `Site (nn h m (k + 1) j)`;
 the lattice of the index `j + 1` of run B is the lattice of the index `j` of run A (`nn_succ_succ`).
 For a configuration `U` of `T^{(-1)}` this file defines the one-step operators from `T^{(-1)}` to
-`T^{(0)}` and proves the lemma:
+`T^{(0)}` and proves the lemma, except for one half of (iv) (see the implementation notes):
 
 * (i) `Q^B_{n+1}(U) = Q^A_n(Ũ) Q₁` and `Q'^B_{n+1}(U) = Q'^A_n(Ũ) Q'₁`, with `Ũ = M(U)`
   (`castₗ_Qcomp_succ`, `castₗ_Qpcomp_succ`);
-* (ii) `Q₁ D_U = D_Ũ Q'₁` (`firstQ_D0L_apply`), at each bond where the average is regular;
+* (ii) `Q₁ D_U = D_Ũ Q'₁` (`firstQ_D0L_apply`), at each bond where the average is regular, in
+  particular where the plaquettes are small on the two blocks (`firstQ_D0L_apply_of_plaqBoundHS`);
 * (iii) `Q'₁ 𝓛' = 1` and `𝓛' = Q'₁ᵀ` (`firstQp_firstLift`, `firstLift_eq_transpose`);
 * (iv) `0 ≤ 𝖺_n - 𝖺_{n+1} ≤ 𝖺_n L^{-2n}` (`aseq_succ_le`,
   `aseq_sub_aseq_succ_le`), and `𝖺₀ = 𝖺₁ = 𝖺` by definition.
@@ -39,6 +43,12 @@ For a configuration `U` of `T^{(-1)}` this file defines the one-step operators f
 * (iii) holds for every configuration, not only for a small one: `Ad_g⁻¹ Ad_g = 1`, and the trace is
   invariant under conjugation.
 
+* **What is missing of (iv).** Only the numbers `𝖺_n` are treated. It is not stated here that the
+  coefficient of the scalar constraint form on the layer at the shell `n` is `𝖺_n` in run A and
+  `𝖺_{n+1}` in run B, nor that the coefficient of the constraint form of the `1`-forms is `𝖺` on
+  every layer: both need the shells which the two runs share (`def:two-local-sequences`(i)), which
+  are not yet formalised.
+
 ## References
 
 * Supplement, `def:two-local-sequences`(iii), (iv), `lem:two-run-averages`.
@@ -52,7 +62,7 @@ noncomputable section
 
 namespace CoreLean
 
-open RelativeAverage BlockPaths LatticePaths StraightExtension
+open RelativeAverage BlockPaths LatticePaths StraightExtension BlockHolonomies WilsonLoop
 
 variable {N : ℕ}
 
@@ -77,7 +87,7 @@ theorem Qstep_D0L_apply {inN : GLN → Prop} {log : GLN → Mat} (hj : j < k)
       SequenceOperators.D0L (a * (2 * h + 1 : ℕ)) (Mcfg h m k inN log j V)
         (SequenceOperators.QpStep h m k j V lam) κ y := by
   have hplus : cPlus (up h m k j y) κ h = up h m k j (y + unit _ κ) :=
-    SFCov.ofs_up_single h m k j hj y κ
+    cPlus_up hj y κ
   rw [Qstep_apply, D0L_eq_smul_Dfine, ContinuousLinearMap.map_smul,
     Qlin_D hg (hplus ▸ hg') hl, D0L_eq_smul_Dfine, Pi.smul_apply, Pi.smul_apply, smul_smul, mul_inv]
   simp only [Dfine, SequenceOperators.QpStep_apply, Mcfg_apply_eq_avgM_of_loopsIn hin hlog, hplus]
@@ -296,6 +306,30 @@ theorem firstQ_D0L_apply {U : Config N (nn h m (k + 1) 0)} {κ : Fin 4}
     LinearEquiv.symm_apply_apply, firstQ_apply]
   rw [Form1.castₗ_apply, Form1.castₗ_apply, Form1.cast_apply_cast, Form1.cast_apply_cast]
   exact Qstep_D0L_apply (Nat.succ_pos k) hg hg' hl hin hlog a lam
+
+/-- **`Q₁ D_U λ = D_Ũ Q'₁ λ` for small plaquettes** (Supplement, `lem:two-run-averages`(ii)): the
+regularity assumed in `firstQ_D0L_apply` holds for a gauge field whose plaquettes in the two blocks
+of the bond are at most `ω`, with `2^{12} √N L² ω ≤ 1` and `4 √N L² ω ≤ r`; the average is taken in
+the ball of the radius `r`. -/
+theorem firstQ_D0L_apply_of_plaqBoundHS {U : Config N (nn h m (k + 1) 0)} (hU : U.IsGaugeField)
+    {κ : Fin 4} {y : Site (nn h m (k + 1) 1)} {ω r : ℝ} (hω : 0 ≤ ω)
+    (hP : PlaqBoundHS U (RegB (up h m (k + 1) 0 y) h ∪
+      RegB (up h m (k + 1) 0 (y + unit _ κ)) h) ω)
+    (hc : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
+    (hr : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * ω) ≤ r)
+    (hlog : ∀ W : GLN, Average.InBall r W → log W = LogM (W : Mat)) (a : ℂ)
+    (lam : Form0 N (nn h m (k + 1) 0)) :
+    firstQ U (D0L a U lam) κ (y.cast (nn_succ_succ h m k 0)) =
+      D0L (a * (2 * h + 1 : ℕ)) (firstAverage (Average.InBall r) log U) (firstQp U lam) κ
+        (y.cast (nn_succ_succ h m k 0)) := by
+  have hplus : cPlus (up h m (k + 1) 0 y) κ h = up h m (k + 1) 0 (y + unit _ κ) :=
+    cPlus_up (Nat.succ_pos k) y κ
+  have hs : 0 ≤ Real.sqrt N * (2 * h + 1) ^ 2 * ω := by positivity
+  exact firstQ_D0L_apply
+    (goodAt_of_plaqBoundHS hU (hP.mono Set.subset_union_left le_rfl) hc)
+    (goodAt_of_plaqBoundHS hU (hP.mono Set.subset_union_right le_rfl) hc)
+    (loopsGood_of_plaqBoundHS hU (by rwa [hplus]) (by nlinarith))
+    (fun x Γ Γ' ↦ (loopsIn_of_plaqBoundHS hU hω (by rwa [hplus]) x Γ Γ').trans hr) hlog a lam
 
 /-- **`Q'₁ 𝓛' = 1`** (Supplement, `lem:two-run-averages`(iii)). -/
 theorem firstQp_firstLift (U : Config N (nn h m (k + 1) 0)) (μ : Form0 N (nn h m k 0)) :

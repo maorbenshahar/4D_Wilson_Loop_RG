@@ -459,17 +459,18 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
 
 /-- **The square of a one-step average** (Supplement, `lem:average-square`). There are numbers
 `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following property. Let
-`b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the bonds within the
-distance `2L` of `b`. If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the direction `μ` within this
-distance, and
-`‖Y(b')‖ ≤ M` for all the bonds `b'` within it, then
+`b = (s, μ)` be a bond of `T^{(j)}`, and let `V = e^{iA}` with `‖A‖ ≤ δ ≤ c` on the boxes of the
+bonds `(y, κ)` of `T^{(j+1)}` whose averages read `b` (these boxes lie within the distance `2L` of
+`b`, `RelativeAverage.dinf_le_of_inBoxB`). If `‖Y(b') - Y(b)‖ ≤ K` for the bonds `b'` in the
+direction `μ` within the distance `2L`, and `‖Y(b')‖ ≤ M` for all the bonds `b'` within it, then
 `‖((Q(V)ᵀQ(V) - 1)Y)(b)‖ ≤ K + C δ M`. In the Supplement `j` is the finest scale of run B, `A` is
 `a_{-1}` times its form, and `δ = α a_{-1}/a_j`. -/
 theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j)) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ K M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
-      (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
+      (∀ κ y, (Bm (up h m k j y) h s ∨ Bp (up h m k j y) h κ s) →
+        ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
       (∀ z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y μ z - Y μ s‖ ≤ K) →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
       ‖QstepT h m k j V (Qstep h m k j V Y) μ s - Y μ s‖ ≤ K + C * δ * M := by
@@ -486,7 +487,7 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
       (hs : Bm (up h m k j y) h s ∨ Bp (up h m k j y) h κ s) {B : Form1 N (nn h m k j)} {M' : ℝ}
       (hM' : 0 ≤ M') (hB : ∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖B ν z‖ ≤ M') :
       ‖Qstep h m k j V B κ y - Qstep h m k j 1 B κ y‖ ≤ C * δ * M' :=
-    hpert hn V A B _ κ hδ hδc hM' (fun ν z hz ↦ hV ν z (hbox hs hz))
+    hpert hn V A B _ κ hδ hδc hM' (fun ν z hz ↦ hV κ y hs ν z hz)
       fun ν z hz ↦ hB ν z (hbox hs hz)
   -- `Q(V)Y` at the bonds which read `(s, μ)`
   have hQ (κ : Fin 4) (y : Site (nn h m k (j + 1))) (hb : BoxBond (up h m k j y) h κ μ s) :
