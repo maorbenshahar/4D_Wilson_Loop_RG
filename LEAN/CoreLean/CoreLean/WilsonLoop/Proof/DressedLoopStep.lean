@@ -658,8 +658,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Compare estimates at a common exponential decay rate.
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
   have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
   have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.scalarDefect1_gauge
+  have _ := @MultiscaleAverages.scalarDefect1_apply_of_no_interior
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder

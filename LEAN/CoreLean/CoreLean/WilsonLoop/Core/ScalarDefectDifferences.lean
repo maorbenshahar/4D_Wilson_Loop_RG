@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.Lattice.PathIncrement
 import CoreLean.SequenceSymmetry
-import CoreLean.StepPartsReal
+import CoreLean.SFGaugeTransfer
 import CoreLean.UnitLatticeIIIProof
 import CoreLean.WilsonLoop.Core.L1Dist
 import CoreLean.WilsonLoop.Core.LinfDist
@@ -22,14 +22,17 @@ import CoreLean.WilsonLoop.GaugeGroup.TwistFunction
 ## Main statements
 
 * `pairForm1_D0_indicator_firstQp_sub` splits the pairing for arbitrary fine forms.
+* `scalarDefect1_gauge` proves covariance using regularity only on interior bonds.
 * The pointwise estimates distinguish bonds read only by interior bonds from general bonds.
 
 ## Implementation notes
 
 The equality uses run A's lattice for the cut-off. For the estimates we use the indices of
 run B throughout and allow any step. We work in the gauge of the cube as in `lem:average-square`.
-This loses nothing by `D0_gauge`, covariance of the averages and their transposes, and invariance
-of the trace and operator norm under unitary conjugation. The supremum of the gradient covers
+By `D0_gauge` and `scalarDefect1_gauge`, the one-form source for a transformed gradient is
+conjugated at its base point, preserving its norm there for a unitary transformation. The
+boundary and Hölder estimates require unitary transports only on the block and paths used.
+The supremum of the gradient covers
 all directions, since the perturbation of the straight average reads transverse bonds too.
 
 ## References
@@ -51,6 +54,9 @@ open RelativeAverage BlockPaths LatticePaths BlockHolonomies ConcretePairing Blo
   MultiscaleAverages SequenceOperators WilsonLoop
 
 variable {N n h m k j : ℕ}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 section Boundary
 
@@ -183,6 +189,23 @@ theorem pairForm1_D0_indicator_firstQp_sub (W : Config N (nn h m k 0))
 
 variable {U}
 
+/-- The intertwining of Supplement `lem:two-run-averages` (ii) for the uncut logarithm
+of the cube. Only regularity at the ends and on the loops of interior bonds is used. -/
+theorem firstQ_D0L_on_bondsIn
+    (hreg : ∀ μ (y : Site (nn h m (k + 1) 1)),
+      (μ, y.cast (nn_succ_succ h m k 0)) ∈ Form1.bondsIn (· ∈ D) →
+      GoodAt U (up h m (k + 1) 0 y) h ∧
+      GoodAt U (up h m (k + 1) 0 (y + unit _ μ)) h ∧
+      LoopsGood U (up h m (k + 1) 0 y) μ h) :
+    ∀ f μ z, (μ, z) ∈ Form1.bondsIn (· ∈ D) → firstQ U (D0L a U f) μ z =
+      D0L (a * (2 * h + 1 : ℕ)) (firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) U)
+        (firstQp U f) μ z := by
+  intro f μ z
+  obtain ⟨y, rfl⟩ := (Site.castEquiv (nn_succ_succ h m k 0)).surjective z
+  intro hz
+  obtain ⟨hg, hg', hl⟩ := hreg μ y hz
+  exact firstQ_D0L_apply hg hg' hl loopsIn_true (fun _ _ ↦ rfl) a f
+
 /-- Small plaquettes suffice for the interior intertwining used in
 `pairForm1_D0_indicator_firstQp_sub` (Supplement `lem:two-run-averages` (ii)). -/
 theorem firstQ_D0L_on_bondsIn_of_plaqBoundHS (hU : U.IsGaugeField)
@@ -197,9 +220,26 @@ theorem firstQ_D0L_on_bondsIn_of_plaqBoundHS (hU : U.IsGaugeField)
     (hlog : ∀ W, Average.InBall r W → log W = LogM (W : Matrix (Fin N) (Fin N) ℂ)) :
     ∀ f μ z, (μ, z) ∈ Form1.bondsIn (· ∈ D) → firstQ U (D0L a U f) μ z =
       D0L (a * (2 * h + 1 : ℕ)) (firstAverage (Average.InBall r) log U) (firstQp U f) μ z := by
+  have hbox (μ : Fin 4) (y : Site (nn h m (k + 1) 1))
+      (hy : (μ, y.cast (nn_succ_succ h m k 0)) ∈ Form1.bondsIn (· ∈ D)) :
+      PlaqBoundHS U (RegB (up h m (k + 1) 0 y) h ∪
+        RegB (cPlus (up h m (k + 1) 0 y) μ h) h) ω := by
+    rw [cPlus_up (Nat.succ_pos k)]
+    exact hP μ y hy
+  have hs : 0 ≤ Real.sqrt N * (2 * h + 1) ^ 2 * ω := by positivity
+  have hQ := firstQ_D0L_on_bondsIn a (U := U) D fun μ y hy ↦
+    ⟨goodAt_of_plaqBoundHS hU ((hP μ y hy).mono Set.subset_union_left le_rfl) hc,
+     goodAt_of_plaqBoundHS hU ((hP μ y hy).mono Set.subset_union_right le_rfl) hc,
+     loopsGood_of_plaqBoundHS hU (hbox μ y hy) (by nlinarith)⟩
   intro f μ z
   obtain ⟨y, rfl⟩ := (Site.castEquiv (nn_succ_succ h m k 0)).surjective z
-  exact fun hz ↦ firstQ_D0L_apply_of_plaqBoundHS hU hω (hP μ y hz) hc hr hlog a f
+  intro hz
+  have hin := (loopsIn_of_plaqBoundHS hU hω (hbox μ y hz)).mono
+    (inN' := Average.InBall r) fun _ hw ↦ hw.trans hr
+  rw [hQ f μ _ hz, Site.castEquiv_apply, D0L_apply, D0L_apply, D0, D0, Dfw, Dfw,
+    firstAverage, firstAverage, Config.cast_apply_cast, Config.cast_apply_cast,
+    Mcfg_apply_eq_avgM_of_loopsIn hin hlog,
+    Mcfg_apply_eq_avgM_of_loopsIn loopsIn_true (fun _ _ ↦ rfl)]
 
 variable (U) (A : Form0 N (nn h m (k + 1) 0)) (y : Site (nn h m (k + 1) 1)) (x : Pts h)
 
@@ -220,20 +260,20 @@ theorem scalarBoundarySource_eq_zero
   simp [boundaryMass, hy, Ad]
 
 /-- The sharp blockwise estimate for the boundary term (Supplement `prop:scalar-defect`).
-`GoodAt` follows from the small plaquette bound by `goodAt_of_plaqBoundHS`. -/
-theorem norm_scalarBoundarySource_le (hU : U.IsGaugeField)
-    (hg : GoodAt U (up h m (k + 1) 0 y) h) {M : ℝ}
+Only the transports of the block of `y` need to be unitary. -/
+theorem norm_scalarBoundarySource_le
+    (ht : ∀ p : Pts h, (trans U (up h m (k + 1) 0 y) h p : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    {M : ℝ}
     (hA : ∀ p : Pts h, ‖A (ofs (up h m (k + 1) 0 y) (offP h p))‖ ≤ M) :
     ‖scalarBoundarySource U D a A (ofs (up h m (k + 1) 0 y) (offP h x))‖ ≤
       8 * (‖a‖⁻¹) ^ 2 * M := by
-  have ht := RetainedUnit.trans_unitary (G := RetainedUnit.unitaryGauge) hU hg
   have hQ : ‖firstQp U A (y.cast (nn_succ_succ h m k 0))‖ ≤ M := by
     rw [firstQp_apply, Form0.castₗ_apply_cast, QpStep_apply, blockAvg, ← Nat.cast_pow]
     refine norm_inv_smul_sum_le (by positivity) (by rw [card_univ, card_pts]) fun p _ ↦ ?_
     rw [SupportCont.opNorm_Ad_unitary (ht p)]
     exact hA p
-  rw [scalarBoundarySource_apply_ofs, SupportCont.opNorm_Ad_unitary
-    (RetainedUnit.unitaryGauge.unitary _ (RetainedUnit.unitaryGauge.carrier.inv_mem (ht x))),
+  rw [scalarBoundarySource_apply_ofs,
+    SupportCont.opNorm_Ad_unitary (SupportCont.unitary_inv (ht x)),
     boundaryMass, norm_smul, norm_mul, norm_pow, norm_inv, Complex.norm_natCast, mul_comm 8]
   have hd : (boundaryDegree D (y.cast (nn_succ_succ h m k 0)) : ℝ) ≤ 8 := by
     exact_mod_cast boundaryDegree_le D _
@@ -262,6 +302,71 @@ theorem QstepT_apply_congr (hj : j < k) (V : Config N (nn h m k j))
     exact fun ν z hz ↦ (single1_apply ..).trans
       (ite_eq_right fun ⟨hν, hs⟩ ↦ hb (hν ▸ hs ▸ hz))
 
+/-- A bond read by no interior average contributes only the negative fine term to
+Supplement `prop:scalar-defect`. No chart is needed at such a bond. -/
+theorem scalarDefect1_apply_of_no_interior (hj : j < k) (V : Config N (nn h m k j))
+    (Y : Form1 N (nn h m k j))
+    (ho : ∀ κ y, BoxBond (up h m k j y) h κ μ s → (κ, y) ∉ Form1.bondsIn (· ∈ D)) :
+    scalarDefect1 V D Y μ s = -Y μ s := by
+  have hzero := QstepT_apply_congr hj V
+    (Z := Form1.restrictOn (· ∈ D) (Qstep h m k j V Y)) (Z' := 0) (μ := μ) (s := s)
+    fun κ y hb ↦ Form1.restrictOn_apply_of_notMem _ (ho κ y hb)
+  rw [scalarDefect1, Pi.sub_apply, Pi.sub_apply, hzero, map_zero, Pi.zero_apply,
+    Pi.zero_apply, zero_sub]
+
+/-- Covariance of the restricted transpose in Supplement `prop:scalar-defect`. It suffices
+that the forward map intertwines on the retained bonds and that the two coarse inputs agree
+there after gauge transformation. -/
+theorem QstepT_restrictOn_gauge (u : Site (nn h m k j) → GLN)
+    (hQ : ∀ B κ y, (κ, y) ∈ Form1.bondsIn (· ∈ D) →
+      Qstep h m k j (V.gauge u) (AdF1 u B) κ y =
+        Ad (u (up h m k j y)) (Qstep h m k j V B κ y))
+    {Z Z' : Form1 N (nn h m k (j + 1))}
+    (hZ : ∀ κ y, (κ, y) ∈ Form1.bondsIn (· ∈ D) → Z' κ y = Ad (u (up h m k j y)) (Z κ y)) :
+    QstepT h m k j (V.gauge u) (Form1.restrictOn (· ∈ D) Z') =
+      AdF1 u (QstepT h m k j V (Form1.restrictOn (· ∈ D) Z)) := by
+  refine sub_eq_zero.mp ((pairForm1_nondegenerate (N := N) (n := nn h m k j) one_pos).1 _ ?_)
+  intro X
+  obtain ⟨B, rfl⟩ : ∃ B, AdF1 u B = X := by
+    refine ⟨AdF1 (fun z ↦ (u z)⁻¹) X, ?_⟩
+    funext μ s
+    simp only [AdF1, ← Ad_mul, mul_inv_cancel, Ad_one]
+  rw [map_sub, LinearMap.sub_apply, sub_eq_zero, SFBounds.pairForm1_AdF1,
+    pairForm1_QstepT, pairForm1_QstepT, pairForm1_apply, pairForm1_apply, pair1, pair1]
+  refine sum_congr rfl fun κ _ ↦ ?_
+  rw [pair0, pair0]
+  refine sum_congr rfl fun y _ ↦ ?_
+  by_cases hy : (κ, y) ∈ Form1.bondsIn (· ∈ D)
+  · rw [Form1.restrictOn_apply_of_mem _ hy, Form1.restrictOn_apply_of_mem _ hy,
+      hQ B κ y hy, hZ κ y hy, ntr_Ad_mul, Ad_inv_Ad]
+  · rw [Form1.restrictOn_apply_of_notMem _ hy, Form1.restrictOn_apply_of_notMem _ hy,
+      zero_mul, zero_mul]
+
+/-- Gauge reduction in the proof of Supplement `prop:scalar-defect`, by Core
+`prop:relative-average` (ii). Only the centres of the retained blocks need a unitary
+change of gauge, and only the retained coarse bonds need regularity. -/
+theorem scalarDefect1_gauge (hj : j < k) (u : Site (nn h m k j) → GLN)
+    (hu : ∀ y ∈ D, (u (up h m k j y) : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hreg : ∀ κ y, (κ, y) ∈ Form1.bondsIn (· ∈ D) → GoodAt V (up h m k j y) h ∧
+      GoodAt V (up h m k j (y + unit _ κ)) h ∧ LoopsGood V (up h m k j y) κ h)
+    (Y : Form1 N (nn h m k j)) :
+    scalarDefect1 (V.gauge u) D (AdF1 u Y) = AdF1 u (scalarDefect1 V D Y) := by
+  have hQ (B : Form1 N (nn h m k j)) (κ : Fin 4) (y : Site (nn h m k (j + 1)))
+      (hy : (κ, y) ∈ Form1.bondsIn (· ∈ D)) :
+      Qstep h m k j (V.gauge u) (AdF1 u B) κ y =
+        Ad (u (up h m k j y)) (Qstep h m k j V B κ y) := by
+    obtain ⟨hg, hg', hl⟩ := hreg κ y hy
+    have hAd (z : Site (nn h m k (j + 1))) (hz : z ∈ D) (X : Mat) :
+        ‖Ad (u (up h m k j z)) X‖ ≤ 2 * ‖X‖ := by
+      rw [SupportCont.opNorm_Ad_unitary (hu z hz)]
+      exact le_mul_of_one_le_left (norm_nonneg _) (by norm_num)
+    have he := cPlus_up hj y κ
+    rw [Qstep_apply, Qstep_apply]
+    exact Qlin_gauge u hg (he.symm ▸ hg') hl (hAd y hy.1) (by rw [he]; exact hAd _ hy.2) B
+  rw [scalarDefect1, scalarDefect1, QstepT_restrictOn_gauge u hQ (hQ Y)]
+  funext μ s
+  simp only [AdF1, Pi.sub_apply, Ad_sub]
+
 /-- On an interior stencil the source is the unrestricted square minus the identity
 (Supplement `prop:scalar-defect`). -/
 theorem scalarDefect1_apply_of_interior (hj : j < k) (V : Config N (nn h m k j))
@@ -271,14 +376,20 @@ theorem scalarDefect1_apply_of_interior (hj : j < k) (V : Config N (nn h m k j))
   exact congrArg (· - Y μ s) (QstepT_apply_congr hj V (Z := Form1.restrictOn (· ∈ D)
     (Qstep h m k j V Y)) fun κ y hb ↦ Form1.restrictOn_apply_of_mem _ (hi κ y hb))
 
+/-- The chart of Supplement `lem:average-square` at a fine bond. On the box of every
+coarse bond reading it, `V = exp(iA)` with `‖A‖ ≤ δ`. -/
+def HasChartOnReadingBoxes (V : Config N (nn h m k j)) (A : Form1 N (nn h m k j))
+    (μ : Fin 4) (s : Site (nn h m k j)) (δ : ℝ) : Prop :=
+  ∀ κ y, BoxBond (up h m k j y) h κ μ s →
+    ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ
+
 /-- Interior bound of Supplement `prop:scalar-defect` from `lem:average-square`. -/
 theorem exists_norm_scalarDefect1_le_of_interior (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j))
         (D : Set (Site (nn h m k (j + 1)))) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ K M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
-      (∀ κ y, BoxBond (up h m k j y) h κ μ s →
-        ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
+      HasChartOnReadingBoxes V A μ s δ →
       (∀ κ y, BoxBond (up h m k j y) h κ μ s → (κ, y) ∈ Form1.bondsIn (· ∈ D)) →
       (∀ z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y μ z - Y μ s‖ ≤ K) →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
@@ -296,8 +407,7 @@ theorem exists_norm_scalarDefect1_le (N h : ℕ) :
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j))
         (D : Set (Site (nn h m k (j + 1)))) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
-      (∀ κ y, BoxBond (up h m k j y) h κ μ s →
-        ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
+      HasChartOnReadingBoxes V A μ s δ →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
       ‖scalarDefect1 V D Y μ s‖ ≤ C * M := by
   obtain ⟨c, C, hc, hC, hpert⟩ := exists_norm_Qlin_sub_Qlin_one_le N h
@@ -338,12 +448,13 @@ theorem exists_norm_scalarDefect1_le (N h : ℕ) :
 
 /-- Removing the transports from the Hölder quotient in Supplement `prop:scalar-defect`.
 Here `a` is the fine spacing. Only one shortest path in the cube per comparison is needed. -/
-theorem norm_sub_le_of_transport_holder [NeZero n] {U : Config N n} (hU : U.IsGaugeField)
+theorem norm_sub_le_of_transport_holder [NeZero n] {U : Config N n}
     {Y : Form0 N n} {s z : Site n} {δ a ℓ H M β : ℝ} {L : ℕ} (hz : dinf z s ≤ 2 * L)
     (hδ : 0 ≤ δ) (hc : δ ≤ 1 / 32) (ha : 0 ≤ a) (hℓ : 0 < ℓ) (hH : 0 ≤ H)
     (hβ : 0 ≤ β) (hβ' : β ≤ 1) (hM : ‖Y z‖ ≤ M)
     {γ : List (Bond n)} (hγ : Transports.IsShortest s z γ)
-    (hA : ∀ b ∈ γ, ∃ X : Matrix (Fin N) (Fin N) ℂ,
+    (hU : ∀ b ∈ γ, (U b.dir b.posCoord.2 : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hA : ∀ b ∈ γ, ∃ X : Mat,
       U b.dir b.posCoord.2 = expU (Complex.I • X) ∧ ‖X‖ ≤ δ)
     (hY : ‖Ad (U.hol γ) (Y z) - Y s‖ ≤ H * ((d1 s z : ℝ) * a / ℓ) ^ β) :
     ‖Y z - Y s‖ ≤ 8 * H * (a * L / ℓ) ^ β + 24 * L * δ * M := by
@@ -352,7 +463,7 @@ theorem norm_sub_le_of_transport_holder [NeZero n] {U : Config N n} (hU : U.IsGa
     exact_mod_cast (d1_le_four_dinf s z).trans (by omega : 4 * dinf s z ≤ 8 * L)
   have ht : ‖Ad (U.hol γ) (Y z) - Y z‖ ≤ (d1 s z : ℝ) * (3 * δ * M) := by
     refine norm_transport_sub_le_of_forall_bond (G := RetainedUnit.unitaryGauge)
-      (V := U) (f := fun _ ↦ Y z) hγ (fun b _ ↦ hU _ _) fun b hb ↦ ?_
+      (V := U) (f := fun _ ↦ Y z) hγ hU fun b hb ↦ ?_
     obtain ⟨X, he, hx⟩ := hA b hb
     rw [he]
     exact (norm_Ad_expU_sub_le_three (hx.trans hc) _).trans (by gcongr)
@@ -373,27 +484,30 @@ theorem norm_sub_le_of_transport_holder [NeZero n] {U : Config N n} (hU : U.IsGa
     (hY.trans (mul_le_mul_of_nonneg_left hd' hH))).trans_eq (by ring)
 
 /-- The interior shell estimate of Supplement `prop:scalar-defect`. The multiple `M` bounds
-both the gradient and its scaled Hölder quotient at `ℓ = L^p a₀`. The exponential chart and
-Hölder control are needed only along the paths of comparison and on the averaging boxes. -/
+both the gradient and its scaled Hölder quotient at `ℓ = L^p a₀`. As in Core `eq:holder`,
+only distinct sites within `L^(p+1)` steps are compared using a path. At larger distances
+`d₁ ≤ 8L` gives `L^p < 8`, so the supremum bound suffices. Unitarity of the fine field is
+only required along the comparison paths. -/
 theorem exists_norm_scalarDefect1_le_of_holder (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j))
         (D : Set (Site (nn h m k (j + 1)))) (μ : Fin 4)
-        (s : Site (nn h m k j)) {δ M a ℓ β : ℝ} (p : ℕ), V.IsGaugeField →
+        (s : Site (nn h m k j)) {δ M a ℓ β : ℝ} (p : ℕ),
       0 ≤ δ → δ ≤ c → 0 ≤ M → 0 < a → ℓ = a * (2 * h + 1 : ℕ) * (2 * h + 1 : ℕ) ^ p →
       δ ≤ (((2 * h + 1 : ℕ) : ℝ) ^ p)⁻¹ → 0 ≤ β → β ≤ 1 →
-      (∀ κ y, BoxBond (up h m k j y) h κ μ s →
-        ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ) →
+      HasChartOnReadingBoxes V A μ s δ →
       (∀ κ y, BoxBond (up h m k j y) h κ μ s → (κ, y) ∈ Form1.bondsIn (· ∈ D)) →
       (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
-      (∀ z, dinf z s ≤ 2 * (2 * h + 1) → ∃ γ, Transports.IsShortest s z γ ∧
-        (∀ b ∈ γ, ∃ X : Matrix (Fin N) (Fin N) ℂ,
+      (∀ z, dinf z s ≤ 2 * (2 * h + 1) → s ≠ z → d1 s z ≤ (2 * h + 1) ^ (p + 1) →
+        ∃ γ, Transports.IsShortest s z γ ∧
+        (∀ b ∈ γ, (V b.dir b.posCoord.2 : Matrix (Fin N) (Fin N) ℂ) ∈
+          Matrix.unitaryGroup (Fin N) ℂ ∧ ∃ X : Matrix (Fin N) (Fin N) ℂ,
           V b.dir b.posCoord.2 = expU (Complex.I • X) ∧ ‖X‖ ≤ δ) ∧
         ‖Ad (V.hol γ) (Y μ z) - Y μ s‖ ≤ M * ((d1 s z : ℝ) * a / ℓ) ^ β) →
       ‖scalarDefect1 V D Y μ s‖ ≤ C * (((2 * h + 1 : ℕ) : ℝ) ^ (-(β * p))) * M := by
   obtain ⟨c, C, hc, hC, hs⟩ := exists_norm_scalarDefect1_le_of_interior N h
-  refine ⟨min c (1 / 32), 8 + 24 * (2 * h + 1 : ℕ) + C, by positivity, by positivity, ?_⟩
-  intro m k j hj hn V A Y D μ s δ M a ℓ β p hU hδ hδc hM ha hℓ hd hβ hβ' hV hi hY hH
+  refine ⟨min c (1 / 32), 16 + 24 * (2 * h + 1 : ℕ) + C, by positivity, by positivity, ?_⟩
+  intro m k j hj hn V A Y D μ s δ M a ℓ β p hδ hδc hM ha hℓ hd hβ hβ' hV hi hY hH
   let L : ℝ := (2 * h + 1 : ℕ)
   have hL : 1 ≤ L := by unfold L; exact_mod_cast Nat.succ_pos (2 * h)
   have hL' : 0 < L := zero_lt_one.trans_le hL
@@ -404,10 +518,32 @@ theorem exists_norm_scalarDefect1_le_of_holder (N h : ℕ) :
   have hp : (L ^ p)⁻¹ ≤ ((L ^ p)⁻¹) ^ β :=
     Real.self_le_rpow_of_le_one (by positivity) (inv_le_one_of_one_le₀ (one_le_pow₀ hL)) hβ'
   have hK (z : Site (nn h m k j)) (hz : dinf z s ≤ 2 * (2 * h + 1)) :
-      ‖Y μ z - Y μ s‖ ≤ 8 * M * (a * L / ℓ) ^ β + 24 * L * δ * M := by
-    obtain ⟨γ, hγ, hA, htr⟩ := hH z hz
-    exact norm_sub_le_of_transport_holder hU hz hδ (le_min_iff.mp hδc).2 ha.le hℓ' hM
-      hβ hβ' (hY μ z hz) hγ hA htr
+      ‖Y μ z - Y μ s‖ ≤ 16 * M * (a * L / ℓ) ^ β + 24 * L * δ * M := by
+    by_cases he : s = z
+    · rw [he, sub_self, norm_zero]
+      positivity
+    by_cases hd₁ : d1 s z ≤ (2 * h + 1) ^ (p + 1)
+    · obtain ⟨γ, hγ, hA, htr⟩ := hH z hz he hd₁
+      refine (norm_sub_le_of_transport_holder hz hδ (le_min_iff.mp hδc).2 ha.le hℓ' hM
+        hβ hβ' (hY μ z hz) hγ (fun b hb ↦ (hA b hb).1) (fun b hb ↦ (hA b hb).2) htr).trans ?_
+      gcongr
+      norm_num
+    -- The comparison exceeds the Hölder radius, so even the trivial oscillation suffices.
+    have hsmall : L ^ p < 8 := by
+      have hd₁' : (2 * h + 1) ^ (p + 1) < 8 * (2 * h + 1) :=
+        (lt_of_not_ge hd₁).trans_le ((d1_le_four_dinf s z).trans (by rw [dinf_comm]; omega))
+      rw [pow_succ] at hd₁'
+      unfold L
+      exact_mod_cast Nat.lt_of_mul_lt_mul_right hd₁'
+    have hscale : 1 ≤ 8 * ((L ^ p)⁻¹) ^ β :=
+      calc
+        _ = L ^ p * (L ^ p)⁻¹ := (mul_inv_cancel₀ (by positivity)).symm
+        _ ≤ _ := mul_le_mul hsmall.le hp (by positivity) (by norm_num)
+    have hsum := (norm_sub_le _ _).trans (add_le_add (hY μ z hz)
+      (hY μ s (by rw [dinf_self]; exact Nat.zero_le _)))
+    rw [hr]
+    refine hsum.trans (le_add_of_le_of_nonneg ?_ (by positivity))
+    exact (le_mul_of_one_le_right (by positivity : 0 ≤ M + M) hscale).trans_eq (by ring)
   refine (hs hj hn V A Y D μ s hδ (le_min_iff.mp hδc).1 hM hV hi hK hY).trans ?_
   have hd' : δ ≤ ((L ^ p)⁻¹) ^ β := hd.trans hp
   rw [hr, Real.rpow_neg (by positivity), mul_comm β, Real.rpow_natCast_mul (by positivity),
