@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
@@ -86,18 +87,25 @@ small `γ`, for every chain run `Z` of the constants `C` at `γ`, every level `q
 on `𝕋_q`, every step `n + 1 ≤ k` and all data of the inductive step at a new term
 (`ChainRunSetting.InductiveStepData`: an RG construction in the setting of the inductive step whose
 step factors are those recovered from the run, and forms of the step `n` in the strong class with
-the carried loop as their values), the loop carried to the new term is a dressed loop of the step
-`n + 1` in the strong class (`IsFullyDressedLoop`), with the bounds of the run at every step and the
+the carried loop as their values, whose regular groups are groups of such forms on terms without
+large-field regions), the new term has a form in the strong class whose value is the loop carried
+to it (`InductiveStepData.IsNewForm`; the loop is a dressed loop of the step `n + 1` in the strong
+class, `IsNewForm.isFullyDressedLoop`), with the bounds of the run at every step and the
 normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`: that of the step `n`, times the step factors
 `κ_{n+1}(C_i, χ_i)` recovered from the words of the run
-(`ParameterConstants.ChainRun.recoveredStepFactor`).
+(`ParameterConstants.ChainRun.recoveredStepFactor`); and the regular groups of this form are
+groups, with the same data, of such a form of the same step at a term without large-field regions
+(`InductiveStepData.HasNewFlatRegularPart`, [WL] `prop:old-regions`(ii) at the step `n + 1`).
 For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `n + 1`
 (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`), and the induction is
 `exists_isEnsembleFullyDressedAt`; the class of [WL] at every step follows by forgetting
 (`exists_isEnsembleDressedAt`), whose docstring discusses the quantifiers and the hypotheses.
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
-1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`);
+1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
+   `PreCouplingConstants.eventually_stepConditions`: `eq:expansion-condition` and
+   `eq:count-conditions`, for large `κ₁` and then small `γ`; the conditions which read numbers of
+   the Core not yet in Lean are listed in `Proof/InductiveStepConditions.lean`);
 2. the step identity (`prop:step-identity`: the new factor is `⟨F⟩`) and its dependence on the
    outer variables through `σ_n` (`lem:outer-conditional`);
 3. the expansion of the words (`lem:word-expansion`) and of the marked polymers
@@ -120,12 +128,13 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
    `lem:group-covering`, `cor:production-bound`, `prop:carried-sup`;
 8. on a term with large-field regions the regular groups are groups of the term without them
    (`prop:interior-groups`, `prop:old-regions`(ii)).  [WL] proves `prop:old-regions`(ii) by
-   induction on the step, reading it at the step `n`; the strong class holds the forms of the terms
-   each on its own (`TubeSetting.IsFullyDressedAt`), and on a term with large-field regions it asks
-   little of the old groups (the real configurations of the earlier steps may be empty there).  A
-   clause linking the regular groups of every term with large-field regions to the form of a flat
-   term (the same insertion, size and production data), with the flat term of the step, has to be
-   added to the induction, on both sides of this statement, before steps 5–8 are stated;
+   induction on the step, reading it at the step `n`: the hypothesis gives each old form a flat
+   witness, a fully dressed form on a term without large-field regions which contains its regular
+   groups with the same insertions, flat values, coefficients `b_W` and sizes `S_W`
+   (`InductiveStepData.hasEnsembleFlatRegularParts_oldForm`), and the conclusion asks the same of
+   the new form at the step `n + 1`, the witness being a new form of the same step at a flat term
+   (`InductiveStepData.IsFlatOf`): the new form at the flat child of the old witness, by the steps
+   2–7 on that term;
 9. at an `𝐑`-step the operation (Supplement `S-lem:letter-pieces`, `S-prop:ensemble-operation`,
    `S-lem:marked-seeds`, `S-prop:operation-groups`);
 10. the normalisation: the step factor of 6 is the recovered one
@@ -144,7 +153,8 @@ be added to the strong class with the attached masses.
 the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-regions`,
 `lem:cross-wrapping`(ii)), the holomorphy of the insertions on the domains `𝒟_W` of their
 production and the vanishing of the deviation species at the reference data, which are the strong
-class (`FullDressedLoopForm.IsFullyDressed`).
+class (`FullDressedLoopForm.IsFullyDressed`), and `prop:old-regions`(ii) at the step `n`, which is
+the flat clause of step 8 (`TubeSetting.HasEnsembleFlatRegularParts`).
 
 **The normalisation** ([WL] `def:step-factor`, `eq:recover-step`, `sec:normalisation`).
 `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v + Σ_c z_{v_c,w_c})` with coefficients
@@ -177,12 +187,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
-        IsFullyDressedLoop D.newTerm (fun c ↦ E.loops[c].2.toUnitaryRep)
-          (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E)
-          (c E.repConst).toDressedLoopConstants (Z.setting.runBounds (c E.repConst) Z.run.x E)
-          (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
-          (D.rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
-            (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod) D.newLoop := by
+        ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
@@ -479,6 +484,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
+  -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for
+  -- large `κ₁` and then small `γ`; their first two count conditions are the hypotheses of
+  -- `prop:rooted-sums`(ii) (`IsDressed.tsum_memberWeight_cubeSet_le`).
+  have _ := @PreCouplingConstants.eventually_stepConditions
+  have _ := @CountConditions.ν_le
+  have _ := @CountConditions.le_L
+  -- Step 8: on a flat term a fully dressed form is its own flat witness; the flat data of the
+  -- step are the data at a new term without large-field regions.
+  have _ := @HasFlatRegularPart.of_noLargeFields.{0}
+  have _ := @ChainRunSetting.InductiveStepData.withNewIndex_isFlatOf_iff
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
@@ -488,10 +503,15 @@ input, there are at every step `n ≤ k` forms on the terms of `ϱ^h_n` which ar
 of the ensemble (`IsEnsembleFullyDressedAt`), with the bounds of the run and the normalisation
 `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the construction.
 
+The regular groups of the forms are groups, with the same data, of fully dressed forms on terms
+without large-field regions (`HasEnsembleFlatRegularParts`, [WL] `prop:old-regions`(ii)).
+
 The proof is the induction of [WL]: at the step `0` the forms without groups
-(`isEnsembleFullyDressedAt_leading`); at the step `n + 1`, on every new term, a form of
-`exists_isFullyDressedLoop_newLoop` for fully dressed forms of the step `n`, with the normalisation
-of the construction (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`).  The forms
+(`isEnsembleFullyDressedAt_leading`), their own flat witnesses
+(`hasEnsembleFlatRegularParts_leading`); at the step `n + 1`, on every new term, a form of
+`exists_isFullyDressedLoop_newLoop` for fully dressed forms of the step `n` with flat witnesses,
+with the normalisation of the construction
+(`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`).  The forms
 are chosen at each step and on each term on its own (see the implementation notes of
 `Proof/FullyDressedRun.lean`). -/
 theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
@@ -507,22 +527,28 @@ theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
         (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F, Z.setting.IsEnsembleFullyDressedAt rg
-        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F := by
+        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F ∧
+        Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq (c E.repConst) q
+          hZ.isLevel.le E hG n hn F := by
   obtain ⟨γs, c, hmono, hc⟩ := exists_isFullyDressedLoop_newLoop C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n
   induction n with
   | zero =>
-    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
+    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h,
+      Z.setting.hasEnsembleFlatRegularParts_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
   | succ n ih =>
     intro h
-    obtain ⟨F, hF⟩ := ih (Nat.le_of_succ_le h)
+    obtain ⟨F, hF, hflat⟩ := ih (Nat.le_of_succ_le h)
     have hD p := hc hγ Z q E n h
       { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
-        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF, newIndex := p }
-    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_⟩
-    rw [hZ.ensembleStepFactor_succ hκ h]
-    exact (hD p).choose_spec
+        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF,
+        hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := p }
+    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_, fun p ↦ ?_⟩
+    · rw [hZ.ensembleStepFactor_succ hκ h]
+      exact (hD p).choose_spec.1
+    · rw [hZ.ensembleStepFactor_succ hκ h]
+      exact (hD p).choose_spec.2.hasFlatRegularPart
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: for the
 constants `C` of the construction chosen before `γ` (stage 0 of [WL] `app:constants`) and every
@@ -606,7 +632,7 @@ theorem exists_isEnsembleDressedAt [NeZero L] [ConnectedSpace G.carrier]
   obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleFullyDressedAt C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n hn
-  exact (hc hγ rg Z q E hZ hκ hG n hn).choose_spec.isEnsembleDressedAt
+  exact (hc hγ rg Z q E hZ hκ hG n hn).choose_spec.1.isEnsembleDressedAt
 
 end ParameterConstants.TubeSetting
 

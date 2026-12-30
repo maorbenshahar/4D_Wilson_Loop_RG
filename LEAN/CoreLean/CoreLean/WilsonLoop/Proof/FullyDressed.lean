@@ -30,6 +30,8 @@ to the class of [WL] and its base case.
 * `FullDressedLoopForm.madeWeight`: `e^{ν σ(W) + ν_e ext(W)} S_W ℓ_W`, the weight of a group in the
   production clauses of the step at which it was made.
 * `FullDressedLoopForm.IsFullyDressed`: the strong class.
+* `FullDressedLoopForm.RegularPartIn`: the regular groups of a form are regular groups of another
+  form, with the same data ([WL] `prop:old-regions`(ii)).
 * `CoreLean.WilsonLoop.IsFullyDressedLoop`: a function of the fields of the term which is the
   value of a form of the strong class.
 
@@ -37,8 +39,7 @@ to the class of [WL] and its base case.
 
 * `FullDressedLoopForm.IsFullyDressed.isDressed`, `IsFullyDressedLoop.isDressedLoop`: the strong
   class lies in the class of [WL].
-* `FullDressedLoopForm.isFullyDressed_leading`, `isFullyDressedLoop_leadingWord`: the base case,
-  the form without groups.
+* `FullDressedLoopForm.isFullyDressed_leading`: the base case, the form without groups.
 
 ## Implementation notes
 
@@ -309,6 +310,36 @@ theorem isFullyDressed_leading (hb : (bs k).Nonneg)
     simp [DressedLoopForm.leading, DressedLoopForm.IsWrappingSpecies]
   insertion_trivial _ _ := rfl
 
+/-! ### The regular groups of a term among the groups of another -/
+
+/-- **The regular groups of `F` are regular groups of `F₀`, with the same data** ([WL]
+`prop:old-regions`(ii): "the regular groups of the term at the step `k + 1` are among the groups
+of `ℓ₀` with the same insertions, and they satisfy … with the constants of `ℓ₀`"), for forms on
+two terms of the same order: every group of `F` which is not attached (`DressedLoopForm.attached`)
+is a group of `F₀` which is not attached there, with the same insertion (the same function of the
+pair on its dependence set and of the outer variables), the same flat value `c_W`, the same
+coefficient `b_W` of `eq:per-insertion` and the same size `S_W` at its production.  The domain,
+the intervals, the size and the extent are those of the group itself (`TermGroup`). -/
+structure RegularPartIn {t₀ : CoreTerm C G k} (F₀ : FullDressedLoopForm t₀ γ (d := d)) :
+    Prop where
+  mem_groups : ∀ W ∈ F.groups, W ∉ F.attached → W ∈ F₀.groups
+  notMem_attached : ∀ W ∈ F.groups, W ∉ F.attached → W ∉ F₀.attached
+  insertion_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.insertion W = F₀.insertion W
+  subtracted_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.subtracted W = F₀.subtracted W
+  perInsertionCoeff_eq :
+    ∀ W ∈ F.groups, W ∉ F.attached → F.perInsertionCoeff W = F₀.perInsertionCoeff W
+  madeSize_eq : ∀ W ∈ F.groups, W ∉ F.attached → F.madeSize W = F₀.madeSize W
+
+omit [Fintype κ] in
+/-- The regular groups of a form are among its own groups. -/
+theorem RegularPartIn.refl : F.RegularPartIn F where
+  mem_groups _ h _ := h
+  notMem_attached _ _ h := h
+  insertion_eq _ _ _ := rfl
+  subtracted_eq _ _ _ := rfl
+  perInsertionCoeff_eq _ _ _ := rfl
+  madeSize_eq _ _ _ := rfl
+
 end FullDressedLoopForm
 
 /-! ### Fully dressed loops -/
@@ -332,17 +363,5 @@ theorem IsFullyDressedLoop.isDressedLoop {W : t.Field → ℂ}
     IsDressedLoop t π γ c (bs k) a hG κ₀ W :=
   let ⟨F, hF, hW⟩ := h
   ⟨F.toDressedLoopForm, hF.isDressed, hW⟩
-
-/-- **The normalised product of the leading words is a dressed loop of every step in the strong
-class**, for bounds of the step `k` which are nonnegative and an insertion bound which is
-nonnegative on the support: it is the value of the form without groups
-(`FullDressedLoopForm.leading`); at the step `0` this is the base of the induction of [WL]
-`cor:dressed-every-step`. -/
-theorem isFullyDressedLoop_leadingWord (hb : (bs k).Nonneg)
-    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
-      0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) :
-    IsFullyDressedLoop t π γ c bs a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, FullDressedLoopForm.isFullyDressed_leading π hb hins, fun x _ ↦ by
-    simp⟩
 
 end CoreLean.WilsonLoop
