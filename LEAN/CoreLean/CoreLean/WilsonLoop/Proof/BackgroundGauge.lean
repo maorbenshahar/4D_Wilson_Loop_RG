@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.RetainedSupportedMinimalOrbitUniform
-public import CoreLean.WilsonLoop.Core.BoxFrameCover
+public import CoreLean.WilsonLoop.Core.CoverGaugeTransform
 public import CoreLean.WilsonLoop.Core.CubeComparison
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
 public import CoreLean.WilsonLoop.Core.MinimalSequenceBridge
@@ -12,11 +12,13 @@ public import CoreLean.WilsonLoop.Core.SupportRestrictAverages
 /-!
 # A gauge bounded by the local curvature
 
-## Main statement
+## Main statements
 
 * `exists_gauge_background_norm_le` proves [WL] `lem:background-gauge` for a critical field
   on a support, in units of the top scale. The field need only be critical for the original
   sequence. Its regularity constant on the whole support does not enter the conclusion.
+* `isRegularData_averages_of_top_cells` gives `2E` on unions of top cells. The general
+  `isRegularData_averages` uses a collar and gives `2L²α`.
 
 ## Implementation notes
 
@@ -189,43 +191,6 @@ private theorem norm_current_le_of_mem_regularFields {hG : G.LieInput} {α : ℝ
   have hj := ((restrict_mem_regularFields_iff U).1 h).2 S.k le_rfl b hinner (bondsIn_mono hQ hb)
   simpa [Scales.spacing] using hj
 
-/-- Read the supported covering gauge on the torus, extending the gauge by the identity
-outside the cube ([WL] `eq:background-gauge`). -/
-private theorem exists_gauge_of_background_cover {K J : ℝ} {x₀ : Site S.size} {q : ℕ}
-    {u : CoverSite → (Matrix (Fin N) (Fin N) ℂ)ˣ}
-    {A : Fin 4 → CoverSite → Matrix (Fin N) (Fin N) ℂ} {P : Set CoverSite}
-    {hG : G.LieInput} (hq : q < S.size)
-    (hlift : ∀ x ∈ Cubes.box x₀ (fun _ ↦ q), cubeLift x₀ x ∈ P)
-    (h : IsCoverGauge S G S.k K P U.toConfig u A)
-    (hj : ∀ b ∈ bondsIn (Cubes.box x₀ fun _ ↦ q),
-      ‖current (S.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ J) :
-    ∃ (u : GaugeTransform G.carrier S.size) (A : Form1 N S.size),
-      (∀ μ x, A μ x ∈ G.lie) ∧
-      (∀ b ∈ bondsIn (Cubes.box x₀ fun _ ↦ q),
-        (u • U).toConfig b.1 b.2 = expU (Complex.I • ((S.spacing 0 : ℂ) • A b.1 b.2)) ∧
-        ‖A b.1 b.2‖ ≤ K ∧ ‖current (S.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ J) ∧
-      ∀ x ∈ Cubes.box x₀ (fun _ ↦ q), ∀ i, ‖gradU (S.spacing 0 : ℂ) 1 A i x‖ ≤ K := by
-  let Q := Cubes.box x₀ fun _ ↦ q
-  let v : GaugeTransform G.carrier S.size := GaugeTransform.ofFun fun x ↦
-    if hx : x ∈ Q then ⟨u (cubeLift x₀ x), h.gauge_mem _ (hlift x hx)⟩ else 1
-  have hv (x) (hx : x ∈ Q) : (v x : (Matrix (Fin N) (Fin N) ℂ)ˣ) = u (cubeLift x₀ x) := by
-    simp [v, GaugeTransform.ofFun, hx]
-  have hsp : S.spacing S.k = 1 := by simp [Scales.spacing]
-  refine ⟨v, fun μ x ↦ A μ (cubeLift x₀ x), fun μ x ↦ h.form_mem _ _, ?_, ?_⟩
-  · intro b hb
-    obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
-    have hz' := hlift _ hx'
-    rw [cubeLift_add_unit hq hx] at hz'
-    have heq := h.gauge_eq b.1 _ (hlift _ hx) hz'
-    rw [ofs_cubeLift] at heq
-    refine ⟨?_, ?_, hj b hb⟩
-    · rw [GField.toConfig_smul_eq_gauge, Config.gauge, hv _ hx, hv _ hx', cubeLift_add_unit hq hx]
-      exact heq
-    · simpa only [hsp, one_mul] using (h.bounds b.1 _ (hlift _ hx)).1
-  · intro x hx i
-    rw [gradU_comp_cubeLift A _ hq hx]
-    simpa only [hsp, one_pow, one_mul] using (h.bounds i.2 _ (hlift _ hx)).2.1 i.1
-
 variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
   {r : ℝ} {hr : G.IsLogRadius r} {hG : G.LieInput} {a₀ a₁ B₃ : ℝ}
   {m R₂ : ℕ} {V : Data G S}
@@ -255,8 +220,9 @@ private theorem exists_isCoverGauge_of_critical [NeZero R]
   have hdata := (isRegularData_iff_supportedRegularData_of_le_avgDomainConst hr hRM
     hW.Ω_one_subset hgrid havg).1 hV
   rw [← D.ef_preimage_toTorus] at hdata
-  obtain ⟨X, hX, -, horbit, -, hcover⟩ := hK D.toSeqDom rfl rfl hR ht (S.toTorus W)
-    hW' _ (Data.toLayer_mem D V) (2 * E) (by positivity) hε hdata
+  obtain ⟨X, hX, -, horbit, -, hcover⟩ :=
+    hK D.toSeqDom D.toSeqDom_L D.toSeqDom_mM hR ht (S.toTorus W) hW' _
+      (Data.toLayer_mem D V) (2 * E) (by positivity) hε hdata
   have hcrit' := (isCritical_iff_supported hRM (DomainSeq.supportCollar_iff.2 hW)
     ha₀ hc).1 hcrit
   rw [isSupportedCritical_iff, SupportField.toSupported_restrict, ← D.ef_preimage_toTorus] at hcrit'
@@ -285,10 +251,121 @@ private theorem exists_isCoverGauge_of_critical [NeZero R]
   have hcov := hcover.minimiserCoverData _ _ _ _ _ _ _ _ _ S.k le_rfl B hB₀
   subst w
   simp only [hsp, mul_one, div_one] at hcov
-  rw [show D.toSeqDom.L ^ e = S.L ^ e from rfl, ← hs] at hcov
+  rw [congrArg (· ^ e) D.toSeqDom_L, ← hs] at hcov
   have h := hcov hmin (by linarith only [hmax]) ⟨_, hy', ht'⟩ hreg
   rw [show s * (B₃ * (2 * E) / 2) = s * B₃ * E by ring] at h
   exact h
+
+/-! ### The second sequence and the aligned cube -/
+
+/-- Reblocking preserves the collar in Core `def:support` since it preserves all domains. -/
+theorem DomainSeq.hasCollar_reblock_iff {m : ℕ} (hme : m ≤ e) :
+    (D.reblock m hme).HasCollar W ↔ D.HasCollar W := by
+  simp only [DomainSeq.HasCollar, DomainSeq.reblock_Ω]
+
+/-- The second sequence and the support needed for [WL] `lem:background-gauge`.
+The one-block neighbourhood of `Q` fits in both the top domain and the support. -/
+private structure IsBackgroundSupport {m R' : ℕ} {hm : m ≤ S.mT} [NeZero R']
+    (D : DomainSeq S e he R) (Q : Finset (Site S.size)) (R₂ : ℕ)
+    (T : DomainSeq S m hm R') (X : Finset (Site S.size)) : Prop where
+  subset : X ⊆ siteNbhd Q (15 * (S.L ^ e * S.L ^ S.k))
+  domains : ∀ j, T.Ω j ⊆ D.Ω j
+  top : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ T.Ω S.k
+  margin : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ X
+  collar : T.HasCollar X
+  wide : RetainedSupportWideCollar T.toSeqDom m R₂ (S.toTorus X)
+  cells : (S.cells S.k le_rfl).IsUnion X
+  grid : (S.grid 1 (S.one_le_mT.trans le_self_add)).IsUnion X
+  separation : R₂ ≤ R'
+  period : 10 * S.L ^ m < S.L ^ S.mT
+  scale : 2 * S.L ≤ R' * S.L ^ m
+  block : 2 * S.L ≤ S.L ^ e
+  pad : 2 * R₂ * (S.L ^ m * S.L ^ S.k) ≤ S.L ^ e * S.L ^ S.k
+
+/-- Five layers of top blocks give a support of the minimal sequence reblocked to `M₁`,
+with enough room for the covering cube in Core `eq:minimiser-cube`. -/
+private theorem exists_background_support {m R₂ : ℕ} {Q : Finset (Site S.size)}
+    (hL : 11 ≤ S.L) (hk : 1 ≤ S.k) (hm : 2 ≤ m) (hR : 1 ≤ R₂)
+    (hM : S.L * R₂ * S.L ^ m ≤ S.L ^ e)
+    (hQ : siteNbhd Q (15 * (S.L ^ e * S.L ^ S.k)) ⊆ D.Ω S.k) :
+    ∃ (hmT : m ≤ S.mT) (T : DomainSeq S m hmT (27 * S.L ^ (e - m))) (X : Finset (Site S.size)),
+      IsBackgroundSupport D Q R₂ T X := by
+  let g := S.grid (e + S.k) (Nat.add_le_add_right he _)
+  let X := g.enlargeSites 5 Q
+  have hg : g.side = S.L ^ e * S.L ^ S.k := pow_add _ _ _
+  have hX : X ⊆ siteNbhd Q (15 * (S.L ^ e * S.L ^ S.k)) :=
+    (g.enlargeSites_subset_siteNbhd 5 Q).trans (siteNbhd_mono Subset.rfl (by rw [hg]; omega))
+  have hΩ : X ⊆ D.Ω S.k := hX.trans hQ
+  have hme := le_of_mul_pow_le_pow S.one_lt_L (Nat.mul_pos S.L_pos hR) hM
+  have hm' : 2 * S.L ≤ S.L ^ m := S.two_mul_L_le_sq.trans (Nat.pow_le_pow_right S.L_pos hm)
+  have hR₂ : 2 * R₂ * S.L ^ m ≤ S.L ^ e :=
+    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right R₂ (by omega : 2 ≤ S.L))).trans hM
+  -- The second sequence, reblocked to M₁.
+  let D₀ := minimalSeq S e (S.L ^ m) X he S.k le_rfl
+  have hfit : D₀.FitsBlock S.L m R₂ := by
+    refine ⟨rfl, hme, ?_, ?_⟩
+    · rw [mul_assoc] at hR₂
+      omega
+    · have := Nat.pow_le_pow_right S.L_pos he
+      have h : 11 * S.L ^ m ≤ S.L ^ e :=
+        (Nat.mul_le_mul_right _ (hL.trans (Nat.le_mul_of_pos_right _ hR))).trans hM
+      have := pow_pos S.L_pos m
+      omega
+  let T := D₀.reblock m hme
+  have hRM' : 2 * S.L ≤ 27 * S.L ^ (e - m) * S.L ^ m :=
+    hm'.trans (Nat.le_mul_of_pos_left _ (Nat.mul_pos (by decide) (pow_pos S.L_pos _)))
+  have hΩ' : ∀ j, T.Ω j ⊆ D.Ω j := by
+    rw [D₀.reblock_Ω hme]
+    exact minimalSeq_Ω_subset_of_subset (heMc := he) (hn := le_rfl) hΩ
+  have hcol : T.HasCollar X := (DomainSeq.hasCollar_reblock_iff hme).2
+    (DomainSeq.supportCollar_iff.1 (minimalSeq_supportCollar hm'))
+  have hgrid := g.isUnion_enlargeSites 5 Q
+  have hwide : RetainedSupportWideCollar T.toSeqDom m R₂ (S.toTorus X) :=
+    retainedSupportWideCollar_minimalSeq e m X he S.k le_rfl hk (Nat.add_le_add_right he _) hgrid hM
+  have hgrid1 : (S.grid 1 (S.one_le_mT.trans le_self_add)).IsUnion X :=
+    hgrid.of_dvd (pow_dvd_pow S.L (by omega : 1 ≤ e + S.k))
+  have htop : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ T.Ω S.k := by
+    rw [D₀.reblock_Ω hme]
+    exact siteNbhd_subset_background_top he hme hL Q
+  have hpadX : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ X :=
+    (siteNbhd_mono Subset.rfl (show S.L ^ e * S.L ^ S.k ≤ g.side * 5 by rw [hg]; omega)).trans
+      (g.siteNbhd_subset_enlargeSites 5 Q)
+  exact ⟨hme.trans he, T, X, {
+    subset := hX, domains := hΩ', top := htop, margin := hpadX
+    collar := hcol, wide := hwide, grid := hgrid1
+    cells := hgrid.of_dvd (pow_dvd_pow S.L (by omega : S.k ≤ e + S.k))
+    separation := hfit.le_reblock_R, period := hfit.ten_mul_lt, scale := hRM'
+    block := hm'.trans (Nat.pow_le_pow_right S.L_pos hme)
+    pad := by rw [← mul_assoc]; exact Nat.mul_le_mul_right _ hR₂ }⟩
+
+/-- Lift a grid-aligned cube and project its enlarged covering box into the two sets
+containing the margin ([WL] `lem:background-gauge`, Core `eq:minimiser-cube`). -/
+private theorem lift_aligned_cube {q d : ℕ} {x₀ : Site S.size} {X Y : Finset (Site S.size)}
+    (hw : Odd w) (hcorner : ∀ i, B.firstFine w 0 i = ((x₀ i).val : ℤ))
+    (hside : ∀ i, B.cells i * w = q)
+    (htop : siteNbhd (Cubes.box x₀ fun _ ↦ q) d ⊆ Y)
+    (hpadX : siteNbhd (Cubes.box x₀ fun _ ↦ q) d ⊆ X) :
+    (∀ x ∈ Cubes.box x₀ (fun _ ↦ q), cubeLift x₀ x ∈ B.fineSites w 0) ∧
+    (∃ z, z ∈ B.fineSites w 0) ∧ (∀ z ∈ B.fineSites w 0, ofs 0 z ∈ X) ∧
+    ∀ z ∈ minimalOrbitCoverBox (eta S.L S.k) B w d,
+      (fun i ↦ (z i : AddCircle (ellT S.L S.mT))) ∈ S.toTorus Y ∩ S.toTorus X := by
+  let Q := Cubes.box x₀ fun _ ↦ q
+  have hlift : ∀ x ∈ Q, cubeLift x₀ x ∈ B.fineSites w 0 := by
+    intro x hx
+    apply (mem_background_cube hw hcorner hside 0 _).2
+    simpa using cubeLift_mem hx
+  have hsub : ∀ z ∈ B.fineSites w 0, ofs 0 z ∈ X := by
+    intro z hz
+    apply (subset_siteNbhd Q d).trans hpadX
+    apply ofs_mem_box
+    simpa using (mem_background_cube hw hcorner hside 0 _).1 hz
+  have htouch : ∃ z, z ∈ B.fineSites w 0 := by
+    have hq' : 0 < q := (hside 0) ▸ Nat.mul_pos (B.cells_pos 0) hw.pos
+    refine ⟨fun i ↦ (x₀ i).val, (mem_background_cube hw hcorner hside 0 _).2 ?_⟩
+    simp [hq']
+  refine ⟨hlift, htouch, hsub, fun z hz ↦ ?_⟩
+  have h := mem_toTorus_of_mem_background_cube (S := S) hw hcorner hside hz
+  exact ⟨Scales.toTorus_mono htop h, Scales.toTorus_mono hpadX h⟩
 
 /-! ### The gauge on the torus -/
 
@@ -297,8 +374,10 @@ private theorem exists_isCoverGauge_of_critical [NeZero R]
 the enlarged cube in its top domain. Earlier domains need not be full. The cube of
 side `s` need only align with the `M₁` grid and have side at least `2 R₂ M₁`. Its fine
 side is `q`. Only the cube itself needs to fit strictly within a period. Of
-`eq:background-gauge-conditions`, only the last condition is needed. It implies
-`2E ≤ a₁ ≤ a₀ ≤ c₂`, and comparison uses the field's own averages without moving the data.
+`eq:background-gauge-conditions` only the last is assumed. With `s ≥ 2 R₂ M₁` it gives
+`2E ≤ a₁`. We require `a₁ ≤ a₀ ≤ c₂` separately (`ha₁`, `hc`). The first follows from
+`2 B₃ a₁ ≤ a₀` and `B₃ ≥ 1` in the Core. For the second one can shrink the cutoffs by
+`RetainedSupportedOrbitSelection.with_background_caps` without changing `B₃`.
 When `E = 0` the transformed bonds are the identity and the current vanishes. -/
 theorem exists_gauge_background_norm_le [NeZero R]
     (hK : RetainedSupportOrbitAtCutoffs hG S.L m R₂ a₀ a₁ B₃)
@@ -324,42 +403,10 @@ theorem exists_gauge_background_norm_le [NeZero R]
         ‖A b.1 b.2‖ ≤ s * B₃ * E ∧ ‖current (S.spacing 0 : ℂ) hG U.toConfig b.1 b.2‖ ≤ 2 * B₃ * E) ∧
       ∀ x ∈ Cubes.box x₀ (fun _ ↦ q), ∀ i, ‖gradU (S.spacing 0 : ℂ) 1 A i x‖ ≤ s * B₃ * E := by
   let Q := Cubes.box x₀ fun _ ↦ q
-  let g := S.grid (e + S.k) (Nat.add_le_add_right he _)
-  let X := g.enlargeSites 5 Q
-  have hg : g.side = S.L ^ e * S.L ^ S.k := pow_add _ _ _
-  have hX : X ⊆ siteNbhd Q (15 * (S.L ^ e * S.L ^ S.k)) :=
-    (g.enlargeSites_subset_siteNbhd 5 Q).trans (siteNbhd_mono Subset.rfl (by rw [hg]; omega))
-  have hΩ : X ⊆ D.Ω S.k := hX.trans hQ
-  have hXW : X ⊆ W := (hΩ.trans (D.Ω_anti hk)).trans hW.Ω_one_subset
-  have hme := le_of_mul_pow_le_pow S.one_lt_L (Nat.mul_pos S.L_pos hR) hM
-  have hm' : 2 * S.L ≤ S.L ^ m := S.two_mul_L_le_sq.trans (Nat.pow_le_pow_right S.L_pos hm)
-  have hR₂ : 2 * R₂ * S.L ^ m ≤ S.L ^ e :=
-    (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right R₂ (by omega : 2 ≤ S.L))).trans hM
-  -- The second sequence, reblocked to M₁.
-  let D₀ := minimalSeq S e (S.L ^ m) X he S.k le_rfl
-  have hfit : D₀.FitsBlock S.L m R₂ := by
-    refine ⟨rfl, hme, ?_, ?_⟩
-    · rw [mul_assoc] at hR₂
-      omega
-    · have := Nat.pow_le_pow_right S.L_pos he
-      have h : 11 * S.L ^ m ≤ S.L ^ e :=
-        (Nat.mul_le_mul_right _ (hL.trans (Nat.le_mul_of_pos_right _ hR))).trans hM
-      have := pow_pos S.L_pos m
-      omega
-  let T := D₀.reblock m hme
-  have hRM' : 2 * S.L ≤ 27 * S.L ^ (e - m) * S.L ^ m :=
-    hm'.trans (Nat.le_mul_of_pos_left _ (Nat.mul_pos (by decide) (pow_pos S.L_pos _)))
-  have hΩ' : ∀ j, T.Ω j ⊆ D.Ω j :=
-    minimalSeq_Ω_subset_of_subset (heMc := he) (hn := le_rfl) hΩ
-  have hcol : T.HasCollar X := by
-    have h : D₀.HasCollar X := DomainSeq.supportCollar_iff.1 (minimalSeq_supportCollar hm')
-    exact h
-  have hRM : 2 * S.L ≤ R * S.L ^ e :=
-    (hm'.trans (Nat.pow_le_pow_right S.L_pos hme)).trans (Nat.le_mul_of_pos_left _ (NeZero.pos R))
-  have hcrit' := hcrit.restrict_averages_of_Ω_subset hΩ' hRM hRM' hW hcol hXW
-  have hgrid := g.isUnion_enlargeSites 5 Q
-  have hwide : RetainedSupportWideCollar T.toSeqDom m R₂ (S.toTorus X) :=
-    retainedSupportWideCollar_minimalSeq e m X he S.k le_rfl hk (Nat.add_le_add_right he _) hgrid hM
+  obtain ⟨hmT, T, X, H⟩ := exists_background_support hL hk hm hR hM hQ
+  have hXW := ((H.subset.trans hQ).trans (D.Ω_anti hk)).trans hW.Ω_one_subset
+  have hRM := H.block.trans (Nat.le_mul_of_pos_left _ (NeZero.pos R))
+  have hcrit' := hcrit.restrict_averages_of_Ω_subset H.domains hRM H.scale hW H.collar hXW
   -- The local data constant comes from the side and the bound on sE.
   have hε : 2 * E ≤ a₁ := by
     have := S.L_pos
@@ -368,53 +415,22 @@ theorem exists_gauge_background_norm_le [NeZero R]
   have ha₀ : 0 ≤ a₀ := (by positivity : 0 ≤ 2 * E).trans (hε.trans ha₁)
   have h₂ : E ≤ regAvgSmallConst G r S.L := by linarith only [hE, hε, ha₁, hc]
   have hdata : IsRegularData hr T X (Data.averages hr U) (2 * E) :=
-    isRegularData_averages_of_top_cells hr
-      (hgrid.of_dvd (pow_dvd_pow S.L (by omega : S.k ≤ e + S.k))) hE h₂
-      (fun x μ ν hx ↦ hU x μ ν (hx.trans hX))
-  have hgrid1 : (S.grid 1 (S.one_le_mT.trans le_self_add)).IsUnion X :=
-    hgrid.of_dvd (pow_dvd_pow S.L (by omega : 1 ≤ e + S.k))
-  -- The whole cover cube with its margin projects into the top domain and the support.
-  have htop : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ T.Ω S.k :=
-    siteNbhd_subset_background_top he hme hL Q
-  have hpadX : siteNbhd Q (S.L ^ e * S.L ^ S.k) ⊆ X :=
-    (siteNbhd_mono Subset.rfl (show S.L ^ e * S.L ^ S.k ≤ g.side * 5 by rw [hg]; omega)).trans
-      (g.siteNbhd_subset_enlargeSites 5 Q)
+    isRegularData_averages_of_top_cells hr H.cells hE h₂
+      (fun x μ ν hx ↦ hU x μ ν (hx.trans H.subset))
   let w := S.L ^ m * S.L ^ S.k
   have hw : Odd w := S.odd_L.pow.mul S.odd_L.pow
   have hside (i) : B.cells i * w = q := by rw [hB₀ i]; exact hqB.symm
-  have hlift : ∀ x ∈ Q, cubeLift x₀ x ∈ B.fineSites w 0 := by
-    intro x hx
-    apply (mem_background_cube hw hcorner hside 0 _).2
-    simpa using cubeLift_mem hx
-  have hsub : ∀ z ∈ B.fineSites w 0, ofs 0 z ∈ X := by
-    intro z hz
-    apply g.subset_enlargeSites 5 Q
-    apply ofs_mem_box
-    simpa using (mem_background_cube hw hcorner hside 0 _).1 hz
-  have htouch : ∃ z, z ∈ B.fineSites w 0 := by
-    have hq' : 0 < q := (hside 0) ▸ Nat.mul_pos (B.cells_pos 0) hw.pos
-    refine ⟨fun i ↦ (x₀ i).val, (mem_background_cube hw hcorner hside 0 _).2 ?_⟩
-    simp [hq']
-  have hpad : ∀ z ∈ minimalOrbitCoverBox (eta S.L S.k) B w (2 * R₂ * w),
-      (fun i ↦ (z i : AddCircle (ellT S.L S.mT))) ∈ S.toTorus (T.Ω S.k) ∩ S.toTorus X := by
-    intro z hz
-    have h := mem_toTorus_of_mem_background_cube (S := S) hw hcorner hside hz
-    have hle : 2 * R₂ * w ≤ S.L ^ e * S.L ^ S.k := by
-      unfold w
-      rw [← mul_assoc]
-      exact Nat.mul_le_mul_right _ hR₂
-    exact ⟨Scales.toTorus_mono ((siteNbhd_mono Subset.rfl hle).trans htop) h,
-      Scales.toTorus_mono ((siteNbhd_mono Subset.rfl hle).trans hpadX) h⟩
-  -- Apply the orbit estimate and descend to the original field on the torus.
+  obtain ⟨hlift, htouch, hsub, hpad⟩ := lift_aligned_cube hw hcorner hside
+    ((siteNbhd_mono Subset.rfl H.pad).trans H.top) ((siteNbhd_mono Subset.rfl H.pad).trans H.margin)
   obtain ⟨hreg, u, A, h⟩ := exists_isCoverGauge_of_critical (D := T) (w := w) hK ha₀ hc hB
-    hfit.le_reblock_R hfit.ten_mul_lt hRM' hcol hwide hgrid1 hcrit' hE hε
+    H.separation H.period H.scale H.collar H.wide H.grid hcrit' hE hε
     (hε.trans (ha₁.trans (hc.trans (regAvgSmallConst_le_avgDomainConst G)))) hdata rfl hB₀
     hs hmin hmax htouch hsub hpad
-  apply exists_gauge_of_background_cover hq hlift h
+  apply h.exists_gaugeTransform_box hq hlift
   intro b hb
-  have h1 : siteNbhd Q 1 ⊆ X :=
-    (siteNbhd_mono Subset.rfl (Nat.mul_pos (pow_pos S.L_pos e) (pow_pos S.L_pos S.k))).trans hpadX
-  have hQ' := (subset_siteNbhd Q _).trans htop
+  have hpos := Nat.mul_pos (pow_pos S.L_pos e) (pow_pos S.L_pos S.k)
+  have h1 := (siteNbhd_mono Subset.rfl hpos).trans H.margin
+  have hQ' := (subset_siteNbhd Q _).trans H.top
   exact (norm_current_le_of_mem_regularFields hreg hQ' h1 b hb).trans_eq (by ring)
 
 end CoreLean.WilsonLoop
