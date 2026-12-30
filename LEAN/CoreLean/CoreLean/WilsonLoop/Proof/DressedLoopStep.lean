@@ -728,7 +728,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
   -- S-prop:data-operators(ii), (iii)
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
