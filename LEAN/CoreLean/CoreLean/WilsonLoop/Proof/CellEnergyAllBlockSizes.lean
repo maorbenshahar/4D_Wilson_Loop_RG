@@ -47,9 +47,9 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   `M_c = L^{m_c}` of the spaces of pairs.  Upstream's `exists_norm_cellEnergy_le`
   (`Proof/CellEnergy.lean`), proved by another route, asks `M_c` beyond a threshold which depends
   on the group and `L`; this statement has no threshold, so it implies that one (take the
-  threshold `0`).  `lem:cell-smooth` (`exists_norm_nearCellSum_le_all_mc`, `Proof/CellSmooth.lean`)
-  and the regular values (`Proof/RegularNearSum.lean`) use it, so that this step bounds the block
-  size of the construction from below by nothing.
+  threshold `0`).  `lem:cell-smooth` (`exists_norm_nearCellSum_le_all_mc`,
+  `Proof/CellSmoothAllBlockSizes.lean`) and the regular values (`Proof/RegularNearSum.lean`) use
+  it, so that this step bounds the block size of the construction from below by nothing.
 
 ## Implementation notes
 

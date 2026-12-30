@@ -139,7 +139,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The exponent at a site is controlled by the distance to the chosen origin
 (Core `lem:cell-smooth`, "The linear gauge"). -/
-theorem norm_linExp_crdAt_le {C : Fin 4 → Matrix (Fin N) (Fin N) ℂ} {m : ℝ}
+theorem norm_linExp_crdAt_le_of_spacing {C : Fin 4 → Matrix (Fin N) (Fin N) ℂ} {m : ℝ}
     (hC : ∀ i, S.spacing j * ‖C i‖ ≤ m) (o x : Site S.size) :
     ‖linExp (S.spacing 0) C (crdAt o) x‖ ≤ (d1 o x : ℝ) / S.L ^ j * m := by
   have hl : 0 < (S.L : ℝ) ^ j := pow_pos (Nat.cast_pos.2 S.L_pos) _
@@ -238,7 +238,7 @@ private theorem exponent_le (hr : 2 ≤ R) (hh : 0 ≤ h) (ht : 0 ≤ t)
     ‖linExp (S.spacing 0) (fun i ↦ A i x₀) (crdAt x₀) z‖ ≤ 1 / 512 := by
   have hd := (d1_le_four_dinf x₀ z).trans (Nat.mul_le_mul_left 4
     ((dinf_comm x₀ z).trans_le (mem_siteBox.mp hz)))
-  refine (norm_linExp_crdAt_le (H.centre_le hr) x₀ z).trans (le_trans ?_ hs)
+  refine (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z).trans (le_trans ?_ hs)
   gcongr
   exact_mod_cast hd
 
@@ -311,7 +311,7 @@ theorem norm_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size)
     rw [norm_zero, mul_zero]
     positivity
   exact (norm_upsilonDiff_scaled hl hh ht he (by positivity)
-    (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
+    (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs (mem_bondsIn.mp hz).1)
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
@@ -343,7 +343,7 @@ theorem norm_grad_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size
   have hd := (Scales.scaled_norm_sq _ _ _).trans_le (H.norm_grad_sub_le x₀ z μ ν ho hz)
   rw [smul_sub] at hd
   have key := (norm_upsilonDiff_scaled hl hh ht he (by positivity)
-    (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
+    (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs h₀)
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr μ))

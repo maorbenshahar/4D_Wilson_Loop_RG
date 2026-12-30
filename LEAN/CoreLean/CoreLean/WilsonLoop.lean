@@ -506,6 +506,7 @@ public import CoreLean.WilsonLoop.Core.CellCrossTerms
 public import CoreLean.WilsonLoop.Core.CellDirections
 public import CoreLean.WilsonLoop.Core.CellDomainSum
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.CellEnergyForm
 public import CoreLean.WilsonLoop.Core.CellEnergyOrigin
 public import CoreLean.WilsonLoop.Core.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Core.CellFineField
@@ -735,6 +736,7 @@ public import CoreLean.WilsonLoop.Core.ComplexDerivQuadratic
 public import CoreLean.WilsonLoop.Core.ComplexDerivSandwich
 public import CoreLean.WilsonLoop.Core.ComplexExponentIntegral
 public import CoreLean.WilsonLoop.Core.ComplexFDerivApply
+public import CoreLean.WilsonLoop.Core.ComplexGaugeTerm
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.ComplexGaussian
 public import CoreLean.WilsonLoop.Core.ComplexGaussianBound
@@ -1891,7 +1893,11 @@ public import CoreLean.WilsonLoop.Core.LieFormExtendByZero
 public import CoreLean.WilsonLoop.Core.LieValuedAverages
 public import CoreLean.WilsonLoop.Core.LinearAverageOne
 public import CoreLean.WilsonLoop.Core.LinearGauge
+public import CoreLean.WilsonLoop.Core.LinearGaugeField
+public import CoreLean.WilsonLoop.Core.LinearGaugeHolder
 public import CoreLean.WilsonLoop.Core.LinearGaugeIdentities
+public import CoreLean.WilsonLoop.Core.LinearGaugePair
+public import CoreLean.WilsonLoop.Core.LinearGaugeSplit
 public import CoreLean.WilsonLoop.Core.LinearSize
 public import CoreLean.WilsonLoop.Core.LinearSizeBounds
 public import CoreLean.WilsonLoop.Core.LinearSizeCard
@@ -2092,6 +2098,10 @@ public import CoreLean.WilsonLoop.Core.MovedRebaseMin
 public import CoreLean.WilsonLoop.Core.MovedTransport
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
 public import CoreLean.WilsonLoop.Core.NearOldRegion
+public import CoreLean.WilsonLoop.Core.NearPairChart
+public import CoreLean.WilsonLoop.Core.NearPairExpansion
+public import CoreLean.WilsonLoop.Core.NearTermAffine
+public import CoreLean.WilsonLoop.Core.NearTermResidual
 public import CoreLean.WilsonLoop.Core.NearTermSymm
 public import CoreLean.WilsonLoop.Core.NearTrivialOpen
 public import CoreLean.WilsonLoop.Core.NearbyClause
@@ -2691,6 +2701,7 @@ public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.SiteSets
 public import CoreLean.WilsonLoop.Core.SiteTranslationFinrank
 public import CoreLean.WilsonLoop.Core.SitesWithBlocksIn
+public import CoreLean.WilsonLoop.Core.SlowGaugeForms
 public import CoreLean.WilsonLoop.Core.SmallCouplings
 public import CoreLean.WilsonLoop.Core.SmallCubeAverages
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
@@ -4725,6 +4736,7 @@ public import CoreLean.WilsonLoop.Proof.CellEnergyAllBlockSizes
 public import CoreLean.WilsonLoop.Proof.CellEnergyBounds
 public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellSmooth
+public import CoreLean.WilsonLoop.Proof.CellSmoothAllBlockSizes
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
 public import CoreLean.WilsonLoop.Proof.ChainBackgroundPlaquettes
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients

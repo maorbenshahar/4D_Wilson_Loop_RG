@@ -35,7 +35,7 @@ variable {n N : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The forward step of the affine field inside the box of `lem:cell-energy`. -/
-theorem constCurvatureForm_step (hn : 12 ≤ n) (a : ℝ) {o x : Site n}
+theorem constCurvatureForm_step_of_twelve_le (hn : 12 ≤ n) (a : ℝ) {o x : Site n}
     (hx : dinf x o ≤ n / 4 + 1) (F : Fin 4 → Fin 4 → Mat) (μ ν : Fin 4) :
     constCurvatureForm a o F ν (x + unit n μ) =
       constCurvatureForm a o F ν x + (2 : ℂ)⁻¹ • (a : ℂ) • F μ ν := by
@@ -71,8 +71,8 @@ theorem dStarD_constCurvatureForm (hn : 12 ≤ n) (a : ℝ) (F : Fin 4 → Fin 4
   refine sum_eq_zero fun ν _ ↦ ?_
   split_ifs
   · simp only [Dbw, Config.val, Pi.one_apply, _root_.inv_one, ite_self, Ad_one, D1, Dfw,
-      constCurvatureForm_step hn a (h ν),
-      constCurvatureForm_step hn a (show dinf x o ≤ n / 4 + 1 by omega),
+      constCurvatureForm_step_of_twelve_le hn a (h ν),
+      constCurvatureForm_step_of_twelve_le hn a (show dinf x o ≤ n / 4 + 1 by omega),
       add_sub_cancel_left, sub_self, smul_zero]
   · rfl
 

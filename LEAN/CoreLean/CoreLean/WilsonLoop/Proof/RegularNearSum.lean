@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.CellSmooth
+public import CoreLean.WilsonLoop.Proof.CellSmoothAllBlockSizes
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 
 /-!

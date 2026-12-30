@@ -104,7 +104,7 @@ private theorem affine_field_size (hn : 12 ≤ S.size) (hQ : Q ⊆ siteBox o (S.
     have hn' (i : Fin 4) : S.spacing j * ‖F i ν‖ ≤ 32832 * h ^ 2 * t / S.spacing j := by
       rw [le_div_iff₀' hj, ← mul_assoc, ← sq]
       exact hb i ν
-    refine (mul_le_mul_of_nonneg_left (norm_linExp_crdAt_le hn' o x) hj.le).trans ?_
+    refine (mul_le_mul_of_nonneg_left (norm_linExp_crdAt_le_of_spacing hn' o x) hj.le).trans ?_
     rw [mul_left_comm, mul_div_cancel₀ _ hj.ne']
     exact mul_le_mul_of_nonneg_right (hd x hx) (by positivity)
   constructor
@@ -121,7 +121,7 @@ private theorem affine_field_size (hn : 12 ≤ S.size) (hQ : Q ⊆ siteBox o (S.
     have hu : dinf x o ≤ S.size / 4 + 1 := (mem_siteBox.mp
       (hQ (hx (mem_plaqCorners_self _ _ _)))).trans (by omega)
     have ha : (S.spacing 0 : ℂ) ≠ 0 := by exact_mod_cast (S.spacing_pos 0).ne'
-    rw [Dfw, Pi.one_apply, Pi.one_apply, Ad_one, constCurvatureForm_step hn _ hu,
+    rw [Dfw, Pi.one_apply, Pi.one_apply, Ad_one, constCurvatureForm_step_of_twelve_le hn _ hu,
       add_sub_cancel_left, smul_comm, inv_smul_smul₀ ha, norm_smul, norm_inv,
       show ‖(2 : ℂ)‖ = 2 by norm_num, mul_left_comm, cellFirstSize_eq]
     have := mul_le_mul_of_nonneg_right hD (show 0 ≤ h ^ 2 * t by positivity)
