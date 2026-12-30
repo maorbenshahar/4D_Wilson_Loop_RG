@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -732,6 +733,19 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
+  -- correct the straight transpose on crossings at the extra step.
+  have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
+  have _ := @MultiscaleAverages.faceN_one
+  have _ := @MultiscaleAverages.exists_faceN_mem_lieC
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
+  have _ := @MultiscaleAverages.norm_faceInv_le
+  have _ := @MultiscaleAverages.faceInv_mem_lieC
+  have _ := @MultiscaleAverages.straightLift_mem_lieC
+  have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
+  have _ := @MultiscaleAverages.Qstep_straightLift_eq
+  have _ := @MultiscaleAverages.Qstep_straightLift_top
+  have _ := @MultiscaleAverages.straightLift_eq_top
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
