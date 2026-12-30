@@ -13,10 +13,28 @@ At real minimal configurations, taking norms in `eq:step-torus-identity` determi
 total exactly. The additive constant from [WL] `lem:zero-coupling-family` disappears
 under polarisation (Core `def:polarisation`, [WL] `eq:beta-split`, `eq:beta-definition`).
 
+## Main definitions
+
+* `TorusStep.HasLevelStepFamilies` supplies the block, regularity and cut-off thresholds.
+* `StepFrame.torusFrame` equips the frame with the sequence on the full torus.
+* `StepWorld.IsLevelSetting` matches the run to the level at the given world's numbers.
+* `StepFrame.HasOldLevelFamilies` identifies the earlier families on that level.
+
+## Main statements
+
 * `ZeroCouplingSetting.IsStepFamilyOn.re_levelTotal_eq` takes the real logarithm.
 * `TorusStep.familyTotal_eq` reads the real part of the level total on the frame.
 * `StepFrame.IsFirstStepFamily.torusTotal_eq` and `familyCoeff_eq_stepCoeff` give the
   first-family clause of `Density.IsStepFamilies` and its coefficient.
+
+## Implementation notes
+
+The thresholds are chosen before the step. The nonnegative fluctuation integral is
+positive because the exponential is nonzero, so the real logarithm applies.
+
+## References
+
+Core `thm:small-field-step`(iii), `thm:step-density`(ii) and [WL] `lem:zero-coupling-family`.
 -/
 
 @[expose] public section
@@ -125,6 +143,29 @@ def cutoff (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e)
   (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
     ρ hρ hle rM hrM).choose
 
+variable (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e)
+  (ρ : ℝ) (hρ : 0 < ρ) (hle : ρ ≤ H.regularity P hM) (rM : ℝ) (hrM : 0 < rM)
+
+/-- The regularity threshold in Core `eq:step-torus-identity` is positive. -/
+theorem regularity_pos : 0 < H.regularity P hM :=
+  ((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.1
+
+/-- The uniform cut-off threshold in Core `thm:small-field-step`(iii) is positive. -/
+theorem cutoff_pos : 0 < H.cutoff P hM ρ hρ hle rM hrM :=
+  (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
+    ρ hρ hle rM hrM).choose_spec.1
+
+/-- Every full torus step at these numbers satisfies Core `eq:step-torus-identity`
+at the chosen cut-off threshold. -/
+theorem isLevelStepFamilyAt_cutoff {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {hk : j < C.k}
+    {Rf : ∀ i (hi : i ≤ C.k), RTermFamily N (C.pi i hi)} {Dc : DensityCouplings N C}
+    (𝒯 : TorusStep 𝒲 hk Rf Dc) (ha₀ : Φ.c.a₀v = a₀) (ha₁ : Φ.c.a₁v = a₁)
+    (hB : 𝒲.B₃ = B₃) (hε : 𝒲.εBF = εBF) (hr : 𝒲.𝔫.rM = rM)
+    (hloc : 2 * B₃ * ρ ≤ 𝒲.cloc) (h𝒯 : 𝒯.IsTrivialFull) :
+    𝒯.IsLevelStepFamilyAt P ρ (H.cutoff P hM ρ hρ hle rM hrM) :=
+  (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
+    ρ hρ hle rM hrM).choose_spec.2 𝒯 ha₀ ha₁ hB hε hr hloc h𝒯
+
 end TorusStep.HasLevelStepFamilies
 
 variable {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {hk : j < C.k}
@@ -140,7 +181,7 @@ theorem rM_pos (𝒲 : StepWorld Φ) : 0 < 𝒲.𝔫.rM := by
   exact div_pos Φ.c.hr.pos (by positivity)
 
 /-- The setting of a frame for Core `thm:step-density`(ii), [WL] `eq:beta-definition`.
-The frame construction (#96 X5′, X8) must supply the minimiser numbers as in
+The frame construction must supply the minimiser numbers as in
 `ZeroCouplingSetting.ofFrame`, with the block exponent and separation of the actual sequence.
 The smallness conditions compare the run with the thresholds of `H`, chosen before the step.
 The positive sequences may be extended constantly after `j`. -/
@@ -221,9 +262,8 @@ theorem isStepFamilyOn (h𝒯 : 𝒯.IsTrivialFull)
     P.IsStepFamilyOn g Dc.β (ZeroCouplingSetting.stepCutoff ϑ)
       (P.regularLevelSets ρ ⟨j, Nat.lt_succ_of_le hj⟩ m) F
       (Complex.exp (-(P.levelZeroConstant n m j hj 𝒲.𝔫.F.γr : ℂ))) := by
-  have hu := (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P
-    hs.large).choose_spec.2 ρ hs.pos hs.regular _ 𝒲.rM_pos).choose_spec.2
-      𝒯 rfl rfl rfl rfl rfl hs.localise h𝒯
+  have hu := H.isLevelStepFamilyAt_cutoff P hs.large ρ hs.pos hs.regular _ 𝒲.rM_pos
+    𝒯 rfl rfl rfl rfl rfl hs.localise h𝒯
   let t (i : ℕ) := if i = j then 5 / 3 * ϑ i else ϑ i
   have hcut (i : ℕ) : IsStepCutoff (ZeroCouplingSetting.stepCutoff ϑ i) (t i) := by
     unfold t
@@ -269,11 +309,10 @@ theorem familyTotal_eq (h𝒯 : 𝒯.IsTrivialFull)
     Φ.c.familyTotal hk 𝒯.E =ᶠ[𝓝 0] fun B ↦
       ((Φ.c.stepFunctional Dc.coupling Dc.β j hk B -
         P.levelZeroConstant n m j hj 𝒲.𝔫.F.γr : ℝ) : ℂ) := by
-  have transport {S S' : SeqDom} (e : S = S') (A : TermFamily (N := N) S) :
-      ∃ F : TermFamily (N := N) S', e.symm ▸ F = A := by
-    subst S'
-    exact ⟨A, rfl⟩
-  obtain ⟨F, he⟩ := transport eS (𝒯.X₀.newE (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq)
+  let A : TermFamily (N := N) Φ.D₀.toSeqDom := 𝒯.X₀.newE (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq
+  obtain ⟨F, he⟩ : ∃ F : TermFamily (N := N) (P.levelSeqDom n m j hj), eS.symm ▸ F = A := by
+    refine ⟨eS ▸ A, ?_⟩
+    exact eq_of_heq (eqRec_heq_iff.mpr (eqRec_heq_iff.mpr HEq.rfl))
   have ht := familyTotal_realPart_eq hs eS (𝒯.isStepFamilyOn h𝒯 hs ho he)
   rw [he] at ht
   exact ht
@@ -295,32 +334,19 @@ abbrev torusFrame (Φ : StepFrame C G) (hk : j < C.k) : StepFrame C G :=
 
 namespace IsFirstStepFamily
 
-variable [ConnectedSpace G.carrier] [Nontrivial (LieSpace G.lieInput_of_compactSpace)]
-  {ϱ : Density C G j} {E : RegularFamily N (C.pi (j + 1) hk) (C.cells (j + 1) hk)}
-  (h : Φ.IsFirstStepFamily hk Rf ϱ E)
-
-/-- A witnessing world of the first family (Core `thm:step-density`(ii)). For a specified
-witness use `TorusStep.familyTotal_eq` directly. -/
-def world : StepWorld (Φ.torusFrame hk) :=
-  h.exists_hasLevelStepFamilies.choose
-
-/-- The uniform theorem at the numbers of the witnessing world
-(Core `thm:small-field-step`(iii)). -/
-theorem levelStepFamilies :
-    TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v h.world.B₃ h.world.εBF :=
-  h.exists_hasLevelStepFamilies.choose_spec.choose_spec.2.2.2
-
-variable (hs : h.world.IsLevelSetting hk ϱ.couplings P m hj h.levelStepFamilies ρ g ϑ)
+variable {ϱ : Density C G j} {E : RegularFamily N (C.pi (j + 1) hk) (C.cells (j + 1) hk)}
+  (W : StepWorld (Φ.torusFrame hk))
+  {hF : TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v W.B₃ W.εBF}
   {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j hj)}
 
 /-- First-family clause of `Density.IsStepFamilies` (Core `eq:step-torus-identity`,
-`thm:step-density`(ii)). Here `familyTotal` is the torus total at the moved minimisers. -/
-theorem torusTotal_eq
+`thm:step-density`(ii)). The caller supplies the step and checks the thresholds in its world. -/
+theorem torusTotal_eq (𝒯 : TorusStep W hk Rf ϱ.couplings) (he : E = 𝒯.E) (h𝒯 : 𝒯.IsTrivialFull)
+    (hs : W.IsLevelSetting hk ϱ.couplings P m hj hF ρ g ϑ)
     (ho : (Φ.torusFrame hk).HasOldLevelFamilies ϱ.couplings P m hj hs.sequence ρ g ϑ T) :
     ∃ a : ℂ, Φ.c.familyTotal hk E =ᶠ[𝓝 0]
       fun B ↦ (Φ.c.stepFunctional ϱ.couplings.coupling ϱ.couplings.β j hk B : ℂ) + a := by
-  obtain ⟨𝒯, -, h𝒯, he, -⟩ := h.exists_hasLevelStepFamilies.choose_spec
-  refine ⟨-(P.levelZeroConstant n m j hj h.world.𝔫.F.γr : ℂ), ?_⟩
+  refine ⟨-(P.levelZeroConstant n m j hj W.𝔫.F.γr : ℂ), ?_⟩
   filter_upwards [𝒯.familyTotal_eq h𝒯 hs ho] with B hB
   refine (congrArg (fun F ↦ Φ.c.familyTotal hk F B) he).trans (hB.trans ?_)
   rw [Complex.ofReal_sub, sub_eq_add_neg]
@@ -328,10 +354,11 @@ theorem torusTotal_eq
 
 /-- The first coefficient is the coefficient of the step functional (Core
 `def:polarisation`, [WL] `eq:beta-definition`), in the normalised trace convention. -/
-theorem familyCoeff_eq_stepCoeff
+theorem familyCoeff_eq_stepCoeff (𝒯 : TorusStep W hk Rf ϱ.couplings) (he : E = 𝒯.E)
+    (h𝒯 : 𝒯.IsTrivialFull) (hs : W.IsLevelSetting hk ϱ.couplings P m hj hF ρ g ϑ)
     (ho : (Φ.torusFrame hk).HasOldLevelFamilies ϱ.couplings P m hj hs.sequence ρ g ϑ T) :
-    Φ.c.familyCoeff hk E = Φ.c.stepCoeff ϱ.couplings.coupling ϱ.couplings.β j hk := by
-  exact Φ.c.familyCoeff_eq_stepCoeff_of_torusTotal_eq (h.torusTotal_eq hs ho)
+    Φ.c.familyCoeff hk E = Φ.c.stepCoeff ϱ.couplings.coupling ϱ.couplings.β j hk :=
+  Φ.c.familyCoeff_eq_stepCoeff_of_torusTotal_eq (torusTotal_eq W 𝒯 he h𝒯 hs ho)
 
 end IsFirstStepFamily
 end StepFrame

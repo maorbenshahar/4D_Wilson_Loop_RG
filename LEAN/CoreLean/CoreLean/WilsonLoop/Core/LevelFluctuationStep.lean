@@ -217,9 +217,9 @@ def levelExponent (β : ℕ → ℝ) (hj : j ≤ n)
       P.levelOldTotal β hj T U.toConfig)
 
 /-- Data of a fluctuation step on a level of the chain (Core `thm:small-field-step`(iii),
-`eq:step-torus-identity`). The integral comparison uses the whole torus for the Dirichlet
-domain `Ω`. When matching the input data of a torus step we can leave its domain unchanged
-until we have the full-domain hypothesis. Only the old orders `1,…,j` enter. -/
+`eq:step-torus-identity`). The default `Ω := univ` requires the full Dirichlet domain for
+the integral comparison. Passing `Ω := 𝒢.ΩD` makes `domain` reflexive, so the other data
+can be matched before proving fullness. Only the old orders `1,…,j` enter. -/
 structure IsLevelStepData
     {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
     {ν : SettingNumbers} {κ mm cloc α₀ α₁ E₀ : ℝ} {k mM : ℕ} {ρ : RefNumbers} {𝔫 : FluctNums}

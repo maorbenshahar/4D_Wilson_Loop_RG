@@ -224,7 +224,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  -- L5 of U15-6, the first family on one torus and its coefficient ([WL] `eq:beta-definition`).
+  -- The first family on one torus and its coefficient ([WL] `eq:beta-definition`).
+  have _ := @TorusStep.HasLevelStepFamilies.regularity_pos
+  have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
   have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
   have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   -- For the formulation on Core runs, compare the families entering the step on the covers
@@ -695,8 +697,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
   -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
   -- restricted products and average the mixed bounds without increasing (W3).
-  -- Planned for leaf 14 (`exists_eventually_hasPairEstimates_of_hasDensities`),
-  -- parked here until U20-1 fixes the interface.
+  -- For `exists_eventually_hasPairEstimates_of_hasDensities` the interface is still open.
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}

@@ -14,7 +14,7 @@ The first family of a frame (Core `thm:step-density`(ii)) is built from the new 
 (`ZeroCouplingSetting.IsStepFamilyOn`, Core `eq:step-torus-identity`, [WL]
 `lem:zero-coupling-family`) for **these new terms** on regular minimal configurations,
 given `IsOldFamiliesOn`. The thresholds precede the step. Applying the result requires the
-frame's setting in the regime and `(5/3)ϑ_n ≤ ε` (#96 X5′, X8). Passing to the real part in
+frame's setting in the regime and `(5/3)ϑ_n ≤ ε`. Passing to the real part in
 the frame's family `𝒯.E` is a separate argument.
 
 ## Main definitions
