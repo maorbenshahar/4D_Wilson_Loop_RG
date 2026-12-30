@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
+public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -250,6 +251,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @mem_stepNbhd_runBounds_mul_carriedRadiusConstant
   have _ := @runBounds_stepRadius_mul_inv_pow_le
   have _ := @carriedKappa_mul_inv_pow_le
+  -- [WL] `prop:one-carried`: inclusion for every gap, Schwarz for the plain excess,
+  -- then gauge reduction and Schwarz on the reduced pair for the covariant excess.
+  have _ := @DressedLoopForm.enorm_insertion_le_stepNorm_of_subset.{0}
+  have _ := @enorm_insertion_le.{0}
+  have _ := @hasCarriedCurvature_of_le
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le.{0}
+  have _ := @ChainRunSetting.eventually_hasReducedPair
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced.{0}
   -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
   -- of the step about the real configurations (`lem:complexified-covariance` starts from it), and
   -- `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
