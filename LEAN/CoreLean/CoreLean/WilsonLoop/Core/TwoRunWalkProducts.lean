@@ -89,9 +89,9 @@ theorem HasFibreMajorant.centerMass (hε : ∀ i, 0 ≤ ε i) (hB : 0 ≤ B)
 /-- Combine mixed estimates with a common kernel factor (Supplement
 `lem:two-run-calculus`(i), Core `eq:walk-expansion-term`). Only the value at zero
 and subadditivity of the output block seminorm are used. -/
-theorem sum_le_centerMass {E : Type*} [AddCommMonoid E] (p : E → ℝ) (hp : p 0 ≤ 0)
-    (hadd : ∀ x y, p (x + y) ≤ p x + p y) (hε : ∀ i, 0 ≤ ε i)
-    (β : J → T → ℝ) (t : T) (K : ℝ) (v : J → E)
+theorem le_sum_mul_centerMass_of_subadditive {E : Type*} [AddCommMonoid E]
+    (p : E → ℝ) (hp : p 0 ≤ 0) (hadd : ∀ x y, p (x + y) ≤ p x + p y)
+    (hε : ∀ i, 0 ≤ ε i) (β : J → T → ℝ) (t : T) (K : ℝ) (v : J → E)
     (hv : ∀ i, p (v i) ≤ ε i * β i t * K) :
     p (∑ i, v i) ≤ (∑ i, ε i) * univ.centerMass ε β t * K := by
   rw [sum_mul_centerMass_apply hε, sum_mul]
@@ -187,6 +187,7 @@ theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
     rw [ht] at step
     rw [Fin.sum_univ_succ, chainDefectTerm_zero, chainDefect_apply]
     simp_rw [chainDefectTerm_succ]
+    -- Unfold the head of `chainComp` to identify `Fin.castSucc 0` with `0` before using `hR`.
     change ((P 0).comp (RB 0)).comp ((KB 0).comp v) -
       (RA 0).comp (((KA 0).comp u).comp (P (Fin.last n).succ)) = _
     rw [hR 0]
@@ -212,7 +213,7 @@ theorem chainComp_sub_le (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
     (chainComp_sub_eq_sum n A B RA RB KA KB P hR)
   simp only [sub_apply, ContinuousLinearMap.comp_apply, _root_.sum_apply] at h
   rw [h]
-  exact sum_le_centerMass p hp hadd hε β t K _ hterm
+  exact le_sum_mul_centerMass_of_subadditive p hp hadd hε β t K _ hterm
 
 end Products
 
