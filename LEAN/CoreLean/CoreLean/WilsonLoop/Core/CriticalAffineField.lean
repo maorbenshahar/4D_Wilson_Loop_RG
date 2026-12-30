@@ -147,7 +147,44 @@ end Bounds
 
 /-! ### The critical field -/
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+variable {N : ℕ} {G : GaugeGroup N}
+
+/-- Remove the weight on a set where it has a lower bound (Core `lem:cell-energy`,
+"The fine field"). The loss is the ratio `θ` of the source and target weights. -/
+private theorem IsFluctuationField.hasUnitBounds {S : Scales} {p : ℕ} {hp : p ≤ S.mT + S.k}
+    {hG : G.LieInput} {A Y : Fin 4 × Site S.size → LieSpace hG} {β C₁ C₃ r f : ℝ}
+    (hY : IsFluctuationField S p hp β C₁ r A Y) (hC₁ : 0 < C₁) (hC₃ : 0 ≤ C₃)
+    (hf : 0 ≤ f) (hsz' : (S.L : ℝ) ^ p ≤ S.size)
+    (Z : Finset (Site S.size)) (θ t : ℝ) (ω : Site S.size → ℝ)
+    (hω : WalkLocal.SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
+    (hM : ∀ μ x, ω x * ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤
+      C₃ * f / S.size * t) (hZ : ∀ x ∈ Z, t ≤ θ * ω x) (hθ : 0 ≤ θ) :
+    HasUnitBounds S p β Z Y (C₁ * C₃ * θ * f) := by
+  have hsz : 0 < (S.size : ℝ) := Nat.cast_pos.2 (NeZero.pos _)
+  set ℓ := (S.L : ℝ) ^ p
+  obtain ⟨h₀, h₁, h₂⟩ := hY.bounds ω hω _ hM
+  refine (HasUnitBounds.of_weight (K := C₁ * ℓ * (C₃ * f / S.size)) (by positivity) hω.pos hZ
+    (fun μ x ↦ (h₀ μ x).trans_eq (by ring)) (fun ν μ x ↦ (h₁ ν μ x).trans_eq (by ring))
+    fun ν μ x x' hd ↦ (h₂ ν μ x x' hd).trans_eq (by ring)).mono ?_
+  rw [show C₁ * ℓ * (C₃ * f / S.size) * θ = C₁ * C₃ * θ * f * (ℓ / S.size) by ring]
+  exact mul_le_of_le_one_right (by positivity) ((div_le_one hsz).2 hsz')
+
+/-- The exponential of minus the distance to the cell centre is an admissible
+weight for Core `prop:divergence-operators` (iv). -/
+private theorem siteWeightOfRate_exp_dinf {n : ℕ} [NeZero n] (c : Site n) {ℓ r : ℝ}
+    (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    WalkLocal.SiteWeightOfRate ℓ r (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) := by
+  refine ⟨fun _ ↦ Real.exp_pos _, fun x x' ↦ ?_⟩
+  rw [← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
+    rw [dinf_comm x x']; exact_mod_cast dinf_triangle x' x c
+  have := mul_le_mul_of_nonneg_left
+    (div_le_div_of_nonneg_right h (by positivity : 0 ≤ ℓ)) hr
+  rw [add_div] at this
+  linarith
+
+variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- **The critical field with the averages of the cut affine field** (Core `lem:cell-energy`, the
 proof, "The fine field"): there are numbers `K, r > 0` and `n₀`, which depend on `L`, `G` and the
@@ -199,23 +236,12 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
   set ℓ : ℝ := (S.L : ℝ) ^ p with hℓ
   set n : ℝ := (S.cellNum p : ℝ) with hn_def
   set A := cutAffineField c (nc (c - x₀)) F with hA
-  obtain ⟨Y, hY₀, hYc, hY⟩ := H₁ S rfl p hp ((le_max_left _ _).trans hn) A
+  obtain ⟨Y, hY⟩ := H₁ S rfl p hp ((le_max_left _ _).trans hn) A
   have hA₃ := H₃ S.size hev h16 c (nc (c - x₀)) F f hc hF
-  have hsz : 0 < (S.size : ℝ) := by rw [hs']; positivity
   have hsz' : ℓ ≤ S.size := by rw [hs']; exact le_mul_of_one_le_right (by positivity) hn₁
-  -- the bounds of `Y` on a set from those in a weight
-  have hP (Z : Finset (Site S.size)) (θ t : ℝ) (ω : Site S.size → ℝ)
-      (hω : WalkLocal.SiteWeightOfRate ℓ r ω)
-      (hM : ∀ μ x, ω x * ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤
-        C₃ * f / S.size * t) (hZ : ∀ x ∈ Z, t ≤ θ * ω x) (hθ : 0 ≤ θ) :
-      HasUnitBounds S p β Z Y (C₁ * C₃ * θ * f) := by
-    obtain ⟨h₀, h₁, h₂⟩ := hY ω hω _ hM
-    refine (HasUnitBounds.of_weight (K := C₁ * ℓ * (C₃ * f / S.size)) (by positivity) hω.pos hZ
-      (fun μ x ↦ (h₀ μ x).trans_eq (by ring)) (fun ν μ x ↦ (h₁ ν μ x).trans_eq (by ring))
-      fun ν μ x x' hd ↦ (h₂ ν μ x x' hd).trans_eq (by ring)).mono ?_
-    rw [show C₁ * ℓ * (C₃ * f / S.size) * θ = C₁ * C₃ * θ * f * (ℓ / S.size) by ring]
-    exact mul_le_of_le_one_right (by positivity) ((div_le_one hsz).2 hsz')
-  refine ⟨A - Y, by rw [map_sub, hY₀, sub_zero], hYc, fun Z ↦ ⟨fun hZ ↦ ?_, fun hZ ↦ ?_⟩⟩
+  have hP := hY.hasUnitBounds hC₁ hC₃ hf hsz'
+  refine ⟨A - Y, by rw [map_sub, hY.average_eq_zero, sub_zero], hY.critical,
+    fun Z ↦ ⟨fun hZ ↦ ?_, fun hZ ↦ ?_⟩⟩
   · have hy := hP Z 1 1 (fun _ ↦ 1) ⟨fun _ ↦ one_pos,
       fun x x' ↦ by rw [mul_one]; exact Real.one_le_exp (by positivity)⟩
       (fun μ x ↦ by rw [one_mul, mul_one]; exact (hA₃ μ x).1) (fun _ _ ↦ by simp) zero_le_one
@@ -231,16 +257,7 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
     linear_combination h₁
   · have hy := hP Z (Real.exp (3 * r) * Real.exp (-(r / 16) * n))
       (Real.exp (-(r * ((S.size - 24) / 8 / ℓ))))
-      (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) ⟨fun _ ↦ Real.exp_pos _,
-      fun x x' ↦ by
-        rw [← Real.exp_add]
-        refine Real.exp_le_exp.2 ?_
-        have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
-          rw [dinf_comm x x']; exact_mod_cast dinf_triangle x' x c
-        have := mul_le_mul_of_nonneg_left
-          (div_le_div_of_nonneg_right h (by positivity : 0 ≤ ℓ)) hr.le
-        rw [add_div] at this
-        linarith⟩
+      _ (siteWeightOfRate_exp_dinf c (by positivity) hr.le)
       (fun μ x ↦ by
         by_cases h : ∀ i, 8 * |nc (x - c) i| + 24 ≤ S.size
         · rw [(hA₃ μ x).2 h, norm_zero, mul_zero]; positivity
