@@ -181,7 +181,6 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
   -- For [WL] `lem:infinite-volume`(ii), compare compatible choices on the covers at every order.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.agree_and_freshAgree
-  have _ := @ParameterConstants.TubeSetting.HistoryRun.familiesAgree
   -- Package the completed induction on each torus with the prescribed coefficients.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.isWL_ofRun
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
