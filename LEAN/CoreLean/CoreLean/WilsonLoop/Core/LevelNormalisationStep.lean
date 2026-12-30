@@ -68,8 +68,8 @@ theorem LevelPrefactor.levelNormalisationStep {n m j : ℕ} {hj : j ≤ n}
     {U : GField G (P.chainScales n m).size} {E : TermFamily (N := N) (P.levelSeqDom n m j hj)}
     {γr gauss : ℝ} {c : ℂ} (h : P.LevelPrefactor n m j hj U γr gauss c)
     (hE : P.levelTotal n m j hj E U.toConfig = c) :
-    P.LevelNormalisationStep n m j hj U E γr gauss :=
-  by rw [LevelNormalisationStep, hE]; exact h
+    P.LevelNormalisationStep n m j hj U E γr gauss := by
+  rwa [LevelNormalisationStep, hE]
 
 /-- **Comparison of a torus step with the normalisation of its level** ([WL]
 `lem:zero-coupling-family`). One regularity threshold works for the entire chain.

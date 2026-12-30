@@ -71,7 +71,7 @@ variable {C : CubeSystem} {Φ : StepFrame C G}
 /-- Convert a frame coefficient to fine-lattice units (Core `def:reference-coefficient`).
 Its witness supplies the old family. Only this conversion uses the inequality of
 `def:block-size` which selects the rate `1/(4M)`. -/
-theorem IsCoefficient.isRefCoeff
+theorem IsCoefficient.isRefCoeff_of_stepWorld
     {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)}
     {j : ℕ} {hj : j + 1 ≤ C.k} {E₀ β : ℝ} (h : Φ.IsCoefficient E E₀ β (j + 1) hj)
     (𝒲 : StepWorld Φ) (hE : 0 < E₀) (hδ : (C.M : ℝ)⁻¹ ≤ Φ.ref.δ₆) :
@@ -277,8 +277,8 @@ theorem isRefCoeff {j : ℕ} (hj : j < S.k)
         ((R.density (j + 1) hj).density.couplings.Ec (j + 1) hj) (R.Φ.c.Ec (j + 1)) (R.βc j) := by
   rw [← h.refLength_mul]
   obtain ⟨hb, hc⟩ := h.isCoefficient hj
-  exact ⟨(hb.withSeq hD).isRefCoeff 𝒲 𝒲.E₀_pos hδ,
-    (hc.withSeq hD).isRefCoeff 𝒲 (𝒲.Ec_pos _ hj (Nat.le_add_left 1 j)) hδ⟩
+  exact ⟨(hb.withSeq hD).isRefCoeff_of_stepWorld 𝒲 𝒲.E₀_pos hδ,
+    (hc.withSeq hD).isRefCoeff_of_stepWorld 𝒲 (𝒲.Ec_pos _ hj (Nat.le_add_left 1 j)) hδ⟩
 
 /-- The mass on a nonnegative flow is the bare mass under Core `lem:r-integrals`
 ([WL] `thm:densities`(i), `sec:two-integrals`). -/

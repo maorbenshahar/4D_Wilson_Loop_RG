@@ -5,11 +5,13 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
+public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
+public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -180,6 +182,8 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
   -- For [WL] `lem:infinite-volume`(ii), compare compatible choices on the covers at every order.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.agree_and_freshAgree
+  -- Package the completed induction on each torus with the prescribed coefficients.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.isWL_ofRun
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
@@ -299,8 +303,17 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.LevelPrefactor.prefactor_mul_gauss_eq
   have _ := @ZeroCouplingSetting.exists_levelPrefactor
   have _ := @ZeroCouplingSetting.eventually_ofReal_levelFluctIntegral_eq_of_isOldFamiliesOn
+  -- L2 and L5 of U15-6 (the frame's first families are step families of our functional): the
+  -- identity (iii) of the step at the data of a regular minimal configuration of a level, with the
+  -- prefactor of the step as the normalisation of the level ([WL] lem:zero-coupling-family, the
+  -- proof) and the old totals through old families on one torus (Core def:old-terms), for the
+  -- first family of the step of a density on a frame (Core thm:step-density(ii)), with the
+  -- thresholds chosen before the step; the sequence of the step is a level sequence. Left: the
+  -- frame's steps within the thresholds, the old families of the frame as `IsOldFamiliesOn`, and
+  -- the first family `𝒯.E` read on the level (its real part).
+  have _ := @StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies
+  have _ := @TorusStep.geo_S_eq_levelSeqDom
   have _ := @StepWorld.fortyNine_le_L
-  have _ := @CubeSystem.toSeqDom_torus_eq_levelSeqDom
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
   -- cover is their limit and is unique; for the first family, the limit of the coefficients of the
   -- step functionals.  Bounds on every cover pass to it: with the families of the second family
@@ -318,8 +331,8 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
   -- For the first family of the torus step, use the real trace moments in the reference
   -- charts, then return the limit to the frame at the same constants and length.
+  have _ := @DensityConstants.im_familyCoeff_realPart
   have _ := @TorusStep.im_familyCoeff_E
-  have _ := @StepFrame.HasStepWith.im_familyCoeff_first
   have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
   have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta

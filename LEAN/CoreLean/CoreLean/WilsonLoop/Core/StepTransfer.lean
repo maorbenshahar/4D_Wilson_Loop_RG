@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.StepGluing
 public import CoreLean.WilsonLoop.Core.StepTermIndex
 
 /-!
-# The choices of a step from a label without large fields at its order — `def:step-regions`
+# The choices of a step are monotone in the large fields — `def:step-regions`
 
 A step `n → n + 1` of the Core (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-regions`)
 reads the label of the order `n` only through `Z'_n`, the cubes of `𝗋_{n+1}` which meet its region
@@ -35,7 +35,8 @@ sets is `Label.StepTermIndex.transfer`.
   grid is the contraction of a union of cubes of the finer grid in it.
 * `CoreLean.WilsonLoop.Label.newRegions_subset_of_Zp_subset`: the step is monotone in `Z'_n`;
   `Label.newRegions_eq_of_Zp_eq`, `Label.newRegions_subset_of_Zp_eq_empty`,
-  `Label.newRegions_subset_of_Z_subset`, `Label.newRegions_subset_of_Z`: its cases.
+  `Label.newRegions_subset_of_Z_subset`: its cases.  `Label.exists_D₂_eq_of_Zp_subset`: the set
+  `D₂` on which it rests.
 * `Label.StepTermIndex.transfer`: the index with the same three sets;
   `Label.StepTermIndex.exists_eq_of_Zp_subset`: it exists for a label with fewer large fields.
 
@@ -46,7 +47,12 @@ sets is `Label.StepTermIndex.transfer`.
 all the cubes of `𝗌_{n+1}` in a union `X` of cubes of `𝗋_{n+1}` adds `X^∼` to `𝖯'`
 (`CubeGrid.meet_refine`), one layer too many for a label with large fields.  We add only the central
 cube of `𝗌_{n+1}` in each cube of `X`, which touches no other cube of `𝗋_{n+1}` since the ratio of
-the sides is at least `L ≥ 3` (`CubeSystem.s_side_lt_r_side`).
+the sides is odd and more than `1` (`CubeSystem.s_side_lt_r_side`).
+
+The home of `CubeGrid.exists_subset_refine_meet_eq` is `Core/CubeUnionTwoGrids.lean`, that of
+`Cubes.enlarge_sdiff_union_enlargeIter` is next to `Cubes.enlargeIter_union`
+(`Core/Localisation.lean`), and that of `CubeSystem.s_side_lt_r_side` is
+`Core/CubeSystemSides.lean`; they are here to spare the dependents of those files a rebuild.
 
 ## References
 
@@ -77,17 +83,14 @@ theorem CubeGrid.exists_subset_refine_meet_eq {n : ℕ} [NeZero n] {g G : CubeGr
   have hmul := div_side_mul_num h
   -- the ratio of the sides is at least `3`
   have hone : 1 ≤ (G.side / g.side - 1) / 2 := by
-    have h1 : G.side / g.side ≠ 1 := fun h1 ↦ by
-      have := side_mul_div_side h
-      rw [h1, mul_one] at this
-      exact hlt.ne this
+    have h1 := (Nat.lt_div_iff_mul_lt' h 1).2 (by simpa using hlt)
     obtain ⟨a, ha⟩ := ht
     omega
   let ctr : G.Idx → g.Idx := fun Q μ ↦ blockCtr (G.side / g.side) (Q μ)
   -- a cube which touches the central cube of `Q` lies in `Q`
   have hpar : ∀ {Q : G.Idx} {q : g.Idx}, Touch (ctr Q) q → parent g G q = Q := fun hq ↦
     funext fun μ ↦ (cd_sub_blockCtr_le_iff_eq hmul ht _ _).1 ((near_iff'.1 hq μ).trans hone)
-  have hself : ∀ Q, Touch (ctr Q) (ctr Q) := fun Q ↦ near_iff.2 fun μ ↦ by simp [cd_zero]
+  have hself : ∀ Q, Touch (ctr Q) (ctr Q) := fun Q ↦ near_refl _ _
   refine ⟨X.image ctr, image_subset_iff.2 fun Q hQ ↦ mem_refine.2 ((hpar (hself Q)).symm ▸ hQ), ?_⟩
   ext Q
   rw [mem_meet]
@@ -106,11 +109,11 @@ theorem Cubes.enlarge_sdiff_union_enlargeIter {m : ℕ} [NeZero m] {X Y : Finset
   rw [enlargeIter_succ, enlargeIter_succ, ← enlarge_union,
     sdiff_union_of_subset (enlargeIter_mono h k)]
 
-/-- The cubes of `𝗌_j` are strictly smaller than those of `𝗋_j`: `L M₂ < M`, since `L² M₂ ≤ M`
-(Core, `def:parameters`). -/
+/-- The cubes of `𝗌_j` are strictly smaller than those of `𝗋_j`, in whose side `L > 1` of them fit
+(Core, `def:parameters`; `CubeSystem.mul_s_side_le_r_side`). -/
 theorem CubeSystem.s_side_lt_r_side {C : CubeSystem} {j : ℕ} (hj : j ≤ C.k) :
     (C.s j hj).side < (C.r j hj).side :=
-  Nat.pow_lt_pow_right C.one_lt_L (by have := C.eM₂_add_two_le; omega)
+  (lt_mul_left (C.s j hj).side_pos C.one_lt_L).trans_le (C.mul_s_side_le_r_side hj)
 
 /-! ### The regions of two steps -/
 
@@ -120,21 +123,9 @@ open CubeGrid
 
 variable {C : CubeSystem} {ord : ℕ} {ℓ ℓ' : Label C ord} {hk : ord < C.k}
 
-/-- **`Z'_n` is read from `Z_n`.** -/
-theorem Zp_eq_of_Z_eq (h : ℓ'.Z ord = ℓ.Z ord) : ℓ'.Zp hk = ℓ.Zp hk := by
-  simp only [Zp, largeCubes, h]
-
 /-- `Z'_n` is monotone in `Z_n`. -/
 theorem Zp_subset_of_Z_subset (h : ℓ'.Z ord ⊆ ℓ.Z ord) : ℓ'.Zp hk ⊆ ℓ.Zp hk :=
   meet_mono (inner_mono h)
-
-/-- Without large fields at the order `n`, `Z'_n` is empty. -/
-theorem Zp_eq_empty_of_Z_eq_empty (h : ℓ.Z ord = ∅) : ℓ.Zp hk = ∅ := by
-  simp only [Zp, largeCubes, h]
-  rw [eq_empty_iff_forall_notMem]
-  intro Q hQ
-  obtain ⟨q, -, c, hc, -⟩ := mem_meet.1 hQ
-  exact notMem_empty _ (mem_inner.1 hc (centre_mem_sites c))
 
 /-- **Two labels with the same `Z_n` have the same regions `Ω_{n+1}` of a step** (Core,
 `def:step-regions`): the step reads the label only through `Z'_n`. -/
@@ -177,12 +168,6 @@ theorem newRegions_subset_of_Zp_eq_empty (h : ℓ'.Zp hk = ∅) :
 theorem newRegions_subset_of_Z_subset (h : ℓ'.Z ord ⊆ ℓ.Z ord) :
     ℓ.newRegions hk ⊆ ℓ'.newRegions hk :=
   newRegions_subset_of_Zp_subset (Zp_subset_of_Z_subset h)
-
-/-- **The regions `Ω_{n+1}` of a step of `ℓ` are regions of a step of `ℓ'`** if `ℓ'` has no large
-fields at the order `n`, or the same as `ℓ`. -/
-theorem newRegions_subset_of_Z (h : ℓ'.Z ord = ∅ ∨ ℓ'.Z ord = ℓ.Z ord) :
-    ℓ.newRegions hk ⊆ ℓ'.newRegions hk :=
-  newRegions_subset_of_Z_subset (h.elim (fun h ↦ h.subset.trans (empty_subset _)) Eq.subset)
 
 /-! ### The index with the same sets -/
 
