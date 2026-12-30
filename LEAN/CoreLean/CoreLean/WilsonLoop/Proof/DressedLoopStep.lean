@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -234,6 +235,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
+  -- Replay of the run prefixes for [WL] `lem:matched-decomposition`.
+  have _ := @exists_replaysWith_historyDensity
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
   have _ := @HistoryRun.agree_and_freshAgree
