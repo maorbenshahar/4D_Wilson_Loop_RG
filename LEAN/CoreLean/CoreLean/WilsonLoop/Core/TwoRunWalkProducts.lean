@@ -155,12 +155,22 @@ variable (n : ℕ) (A B : Fin (n + 1) → Type)
     (KB : ∀ i : Fin n, B i.succ →L[ℂ] B i.castSucc)
     (P : ∀ i, B i →L[ℂ] A i)
 
+variable {n A B} in
+/-- The defects of the individual factors in Supplement `lem:two-run-calculus`(i).
+At position `i`, compare after the B factor or before the A factor. -/
+def chainDefect (i : Fin n) : B i.succ →L[ℂ] A i.castSucc :=
+  (P i.castSucc).comp (KB i) - (KA i).comp (P i.succ)
+
+variable {n A B} in
+@[simp] theorem chainDefect_apply (i : Fin n) :
+    chainDefect KA KB P i = (P i.castSucc).comp (KB i) - (KA i).comp (P i.succ) :=
+  rfl
+
 /-- The telescope of Supplement `lem:two-run-calculus`(i) for restrictions commuting with
 the comparisons. At length zero this is just commutation at the sole position. -/
 theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i)) :
     (P 0).comp (chainComp n B RB KB) - (chainComp n A RA KA).comp (P (Fin.last n)) =
-      ∑ i, chainDefectTerm n A B RA RB KA KB
-        (fun j => (P j.castSucc).comp (KB j) - (KA j).comp (P j.succ)) i := by
+      ∑ i, chainDefectTerm n A B RA RB KA KB (chainDefect KA KB P) i := by
   induction n with
   | zero =>
     rw [chainComp, chainComp, Fin.sum_univ_zero, sub_eq_zero]
@@ -175,7 +185,7 @@ theorem chainComp_sub_eq_sum (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
     have step := ContinuousLinearMap.comp_sub_comp_eq_add
       (P 0) (P (Fin.succ 0)) (P (Fin.last n).succ) (KA 0) (KB 0) u v
     rw [ht] at step
-    rw [Fin.sum_univ_succ, chainDefectTerm_zero]
+    rw [Fin.sum_univ_succ, chainDefectTerm_zero, chainDefect_apply]
     simp_rw [chainDefectTerm_succ]
     change ((P 0).comp (RB 0)).comp ((KB 0).comp v) -
       (RA 0).comp (((KA 0).comp u).comp (P (Fin.last n).succ)) = _
@@ -194,9 +204,8 @@ theorem chainComp_sub_le (hR : ∀ i, (P i).comp (RB i) = (RA i).comp (P i))
     (p : A 0 → ℝ) (hp : p 0 ≤ 0) (hadd : ∀ x y, p (x + y) ≤ p x + p y)
     {ε : Fin n → ℝ} (hε : ∀ i, 0 ≤ ε i) {T : Type*} (β : Fin n → T → ℝ)
     (t : T) (K : ℝ) (x : B (Fin.last n))
-    (hterm : ∀ i, p (chainDefectTerm n A B RA RB KA KB
-      (fun j => (P j.castSucc).comp (KB j) - (KA j).comp (P j.succ)) i x) ≤
-        ε i * β i t * K) :
+    (hterm : ∀ i, p (chainDefectTerm n A B RA RB KA KB (chainDefect KA KB P) i x) ≤
+      ε i * β i t * K) :
     p (P 0 (chainComp n B RB KB x) - chainComp n A RA KA (P (Fin.last n) x)) ≤
       (∑ i, ε i) * univ.centerMass ε β t * K := by
   have h := congrArg (fun F : B (Fin.last n) →L[ℂ] A 0 => F x)
