@@ -18,6 +18,11 @@ the layer of `p'` and of `c` (Supplement, `Continuum Limit Manuscripts/BALABAN_S
 a point: `F(M(X))` and `𝓛₂ᵀF(X)` are means of the transported values of `F(X)` near `p'`, up to the
 second order in the plaquettes.  The second is the quadratic bound of `q_X`.
 
+## Main definitions
+
+* `CoreLean.WilsonLoop.IsArtefactBounded`: the conclusion of `lem:artefact-minimiser` for a field of
+  run B.
+
 ## Main statements
 
 * `CoreLean.WilsonLoop.exists_norm_artefactCurv_le`: the bound of `K_X` by the plaquettes and the
@@ -35,6 +40,10 @@ second order in the plaquettes.  The second is the quadratic bound of `q_X`.
   transformations, so this step is not needed.
 * The constants are those of `Core/MinimiserNearPoint.lean`: `ε₁` appears as `R₂M₁B₃ε₁`, under the
   condition `R₂M₁B₃ε₁ ≤ c`, for the source's `L²B₃ε₁ ≤ c_𝓛` and `2¹⁴√N R₂M₁B₃ε₁ ≤ 1`.
+* **Whole torus only.**  The statements are for minimisers on the whole torus, as the source's
+  lemma.  The version on a support `W` (Supplement, `cor:core-minimisers-support`) needs a run B
+  whose first domain is `Ω'` and not the torus, which `DomainSeq.IsShift` does not cover; it is to
+  be planned before `prop:core-minimisers`.
 
 ## References
 
@@ -282,6 +291,27 @@ theorem plaqBoundHS_cast_of_mem_regularFields {h : S.IsShift S'} {e : ℕ} {he :
   rw [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← dinf_cast h.size_eq z,
     Site.cast_symm_cast]
 
+/-- `a₀/a_j ≤ (a₀/a_j)^β` for `β ≤ 1`. -/
+theorem Scales.spacing_zero_div_le_rpow (S : Scales) (j : ℕ) {β : ℝ} (hβ₁ : β ≤ 1) :
+    S.spacing 0 / S.spacing j ≤ (S.spacing 0 / S.spacing j) ^ β := by
+  simpa using Real.rpow_le_rpow_of_exponent_ge
+    (div_pos (S.spacing_pos 0) (S.spacing_pos j)) (S.spacing_zero_div_le_one j) hβ₁
+
+/-- A distance `24 L` on the fine lattice of run B in the unit `L^{j+1}`, to the power `β`, is at
+most `24 (a₀/a_j)^β`. -/
+theorem Scales.rpow_mul_div_pow_succ_le (S : Scales) (j : ℕ) {β : ℝ} (hβ₁ : β ≤ 1) :
+    (((24 * S.L : ℕ) : ℝ) / S.L ^ (j + 1)) ^ β ≤ 24 * (S.spacing 0 / S.spacing j) ^ β := by
+  have hL₀ : (0 : ℝ) < S.L := by exact_mod_cast S.L_pos
+  have hs := S.spacing_pos j
+  have ha := S.spacing_pos 0
+  have e : ((24 * S.L : ℕ) : ℝ) / S.L ^ (j + 1) = 24 * (S.spacing 0 / S.spacing j) := by
+    rw [S.spacing_eq_pow_mul j, pow_succ]
+    push_cast
+    field_simp
+  rw [e, Real.mul_rpow (by norm_num) (by positivity)]
+  gcongr
+  simpa using Real.rpow_le_rpow_of_exponent_le (x := 24) (by norm_num) hβ₁
+
 /-- **The oscillation of the transported curvature near a block of run B** (Supplement, the proof of
 `lem:artefact-minimiser`), from a frame of run B on the sites within `3L` of the centre of the
 block, in the unit `a_j` of run A. -/
@@ -313,45 +343,166 @@ theorem IsBoxFrame.exists_norm_Ad_uG_curv_cast_sub_le (h : S.IsShift S') (hG : G
   have eb : (S.L : ℝ) * S'.spacing 0 = S.spacing 0 := by
     rw [h.spacing_zero]
     field_simp
-  have hle : S.spacing 0 ≤ S.spacing j := S.spacing_monotone (Nat.zero_le j)
   rw [h.spacing_succ] at hsm
   obtain ⟨Z, hZ⟩ := hsm.exists_norm_Ad_uG_curv_cast_sub_le h.size_eq S.odd_L hG H.gauge_mem
-    (S'.spacing_pos 0) (by rwa [eb]) ht' (y := y) (fun x hx ↦
+    (S'.spacing_pos 0) (eb.trans_le (S.spacing_monotone (Nat.zero_le j))) ht' (y := y) (fun x hx ↦
       isInnerSite_of_forall_dinf_le (x := y') (r := 3 * (S.L / 2) + 1)
         (fun z hz ↦ mem_siteBox.2 (by rw [dinf_comm]; omega)) (by rwa [dinf_comm])) μ ν
   refine ⟨Z, fun z hz ↦ ?_⟩
   have h₁ := hZ z hz
-  rw [eb, h.spacing_zero, Complex.ofReal_div, Complex.ofReal_natCast] at h₁
+  rw [eb, h.spacing_zero, Complex.ofReal_div, Complex.ofReal_natCast, h.L_eq] at h₁
   refine h₁.trans ?_
-  have hσ₀ : 0 < S.spacing 0 / S.spacing j := by positivity
-  have hσ₁ : S.spacing 0 / S.spacing j ≤ 1 := (div_le_one hs).2 hle
-  have hσβ : S.spacing 0 / S.spacing j ≤ (S.spacing 0 / S.spacing j) ^ β := by
-    simpa using Real.rpow_le_rpow_of_exponent_ge hσ₀ hσ₁ hβ₁
-  have e₁ : ((24 * S.L : ℕ) : ℝ) / S'.L ^ (j + 1) = 24 * (S.spacing 0 / S.spacing j) := by
-    rw [h.L_eq, S.spacing_eq_pow_mul j, pow_succ]
-    push_cast
-    field_simp
-  have h₂ : (((24 * S.L : ℕ) : ℝ) / S'.L ^ (j + 1)) ^ β ≤
-      24 * (S.spacing 0 / S.spacing j) ^ β := by
-    rw [e₁, Real.mul_rpow (by norm_num) hσ₀.le]
-    gcongr
-    simpa using Real.rpow_le_rpow_of_exponent_le (x := 24) (by norm_num) hβ₁
+  have hσβ := S.spacing_zero_div_le_rpow j hβ₁
+  have h₂ := S.rpow_mul_div_pow_succ_le j hβ₁
   have h₃ := mul_le_mul_of_nonneg_left h₂ ht
   have h₄ := mul_le_mul_of_nonneg_left hσβ
     (by positivity : 0 ≤ 2 ^ 10 * Real.sqrt N * t' ^ 2)
   linarith
 
-variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ}
+/-- The bound of `lem:artefact-minimiser` for `K_X` in the unit `s`, from the bound on one pair of
+lattices with the plaquettes `α (a/s)²` and the oscillation `κ τ (a/s)^β / s²`. -/
+private theorem sq_mul_curv_bound_le {a s α τ κ c β : ℝ} (ha : 0 < a) (hs : 0 < s)
+    (has : a / s ≤ (a / s) ^ β) (h₁ : a / s ≤ 1) (hα : 0 ≤ α) (hατ : α ≤ τ) (hτ : τ ≤ 1)
+    (hc : 0 ≤ c) :
+    s ^ 2 * (c * (α * (a / s) ^ 2) ^ 2 / a ^ 2 + 2 * (κ * τ * (a / s) ^ β / s ^ 2)) ≤
+      (c + 2 * κ) * τ * (a / s) ^ β := by
+  have hσ₀ : 0 < a / s := by positivity
+  have e : s ^ 2 * (c * (α * (a / s) ^ 2) ^ 2 / a ^ 2 + 2 * (κ * τ * (a / s) ^ β / s ^ 2)) =
+      c * (α ^ 2 * (a / s) ^ 2) + 2 * κ * τ * (a / s) ^ β := by
+    field_simp
+  have h₂ : α ^ 2 ≤ τ := (pow_le_of_le_one hα (hατ.trans hτ) two_ne_zero).trans hατ
+  have h₃ : (a / s) ^ 2 ≤ (a / s) ^ β := (pow_le_of_le_one hσ₀.le h₁ two_ne_zero).trans has
+  have h₄ : α ^ 2 * (a / s) ^ 2 ≤ τ * (a / s) ^ β :=
+    mul_le_mul h₂ h₃ (by positivity) (hα.trans hατ)
+  rw [e]
+  linarith [mul_le_mul_of_nonneg_left h₄ hc]
+
+variable [CompactSpace G.carrier] {r : ℝ}
+
+/-- **The blocking artefact is small in the units of the layers** (Supplement, the conclusion of
+`lem:artefact-minimiser`): for a field `X` of run B with plaquettes of the size `α`, the hypothesis
+of `lem:average-lift`(ii) and the bounds `eq:artefact-minimiser` of `K_X` and `q_X`, with the
+constants `t β` of the first one for the exponents `0 < β < 1`.  A bound at the site `y` of the
+layer `j` of run A concerns the plaquettes with the first corner `y` and the bonds from `y`. -/
+structure IsArtefactBounded (hr : G.IsLogRadius r) (hG : G.LieInput) (h : S.IsShift S') {e : ℕ}
+    {he : e ≤ S.mT} {R : ℕ} (D : DomainSeq S e he R) (X : GField G S'.size) (α : ℝ)
+    (t : ℝ → ℝ) : Prop where
+  /-- `L² α ≤ c_𝓛`. -/
+  sq_mul_le : (S.L : ℝ) ^ 2 * α ≤ averageLiftConst N r
+  /-- The plaquettes on the blocks of every bond are at most `α`. -/
+  plaqBound : ∀ μ y, PlaqBoundHS (X.cast h.size_eq).toConfig {z | blockPair S.L μ y z} α
+  /-- `a_j²‖K_X(p')‖ ≤ t(β) (a₀/a_j)^β`. -/
+  norm_curv_le : ∀ (y : Site S.size) (β : ℝ), 0 < β → β < 1 → ∀ μ ν : Fin 4,
+    S.spacing (D.toDomSeq.sc y) ^ 2 * ‖artefactCurv (S.spacing 0 : ℂ) hG S.L
+        (X.cast h.size_eq).toConfig (h.average hr X).toConfig μ ν y‖ ≤
+      t β * (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) ^ β
+  /-- `a_j³‖q_X(c)‖ ≤ 6 · 2¹⁶ N² L⁵ α² a₀/a_j`. -/
+  norm_source_le : ∀ (y : Site S.size) (ρ : Fin 4),
+    S.spacing (D.toDomSeq.sc y) ^ 3 * ‖artefactSource (S.spacing_pos 0) hG S.L
+        (X.cast h.size_eq).toConfig (h.average hr X).toConfig ρ y‖ ≤
+      6 * 2 ^ 16 * N ^ 2 * (S.L : ℝ) ^ 5 * α ^ 2 * (S.spacing 0 / S.spacing (D.toDomSeq.sc y))
+
+section Bounds
+
+variable {h : S.IsShift S'} {e : ℕ} {he : e ≤ S.mT} {he' : e ≤ S'.mT} {R : ℕ}
+  {D : DomainSeq S e he R} {D' : DomainSeq S' e he' R}
+
+/-- **The bound of `q_X` in the units of the layers** (Supplement, the proof of
+`lem:artefact-minimiser`, "The bound of `q_X`"). -/
+theorem norm_artefactSource_le_of_mem_regularFields (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hD : D.IsShift h D') {α : ℝ} (hα : 0 ≤ α) (hs : (S.L : ℝ) ^ 2 * α ≤ averageLiftConst N r)
+    {X : GField G S'.size} (hX : SupportField.restrict univ X ∈ regularFields D' univ hG α)
+    (hR : 5 * S.L ≤ R * S.L ^ e) (y : Site S.size) (ρ : Fin 4) :
+    S.spacing (D.toDomSeq.sc y) ^ 3 * ‖artefactSource (S.spacing_pos 0) hG S.L
+        (X.cast h.size_eq).toConfig (h.average hr X).toConfig ρ y‖ ≤
+      6 * 2 ^ 16 * N ^ 2 * (S.L : ℝ) ^ 5 * α ^ 2 *
+        (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) := by
+  have ha := S.spacing_pos 0
+  have hs₀ := S.spacing_pos (D.toDomSeq.sc y)
+  have h₀ : 0 ≤ S.spacing 0 / S.spacing (D.toDomSeq.sc y) := by positivity
+  have h₁ := norm_artefactSource_le_of_plaqBoundHS hr hG S.odd_L
+    (S.two_mul_L_add_two_le (Nat.zero_le _)) ha (X.cast h.size_eq) (by positivity)
+    ((mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hα
+      (pow_le_one₀ h₀ (S.spacing_zero_div_le_one _))) (by positivity)).trans hs) ρ y
+    (plaqBoundHS_cast_of_mem_regularFields hD hα hX hR y)
+  refine (mul_le_mul_of_nonneg_left h₁ (by positivity)).trans_eq ?_
+  field_simp
+
+/-- **The bound of `K_X` in the units of the layers, from a frame** (Supplement, the proof of
+`lem:artefact-minimiser`, "The bound of `K_X`"): there is `C > 0`, which depends on `G` and the
+radius of the average, such that at every site `y` with a frame of `X` at the centre of its block,
+with the constants `B(β) τ`, `B(1/2) τ ≤ 1/48` and `α ≤ τ ≤ 1`,
+`a_j²‖K_X(p')‖ ≤ (C L⁴ + 192 B(β) + 2¹¹ √N B(1/2)) τ (a₀/a_j)^β`. -/
+theorem exists_norm_artefactCurv_le_of_hasFrameNear (hr : G.IsLogRadius r) (hG : G.LieInput) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {S S' : Scales} {h : S.IsShift S'} {e : ℕ} {he : e ≤ S.mT}
+      {he' : e ≤ S'.mT} {R : ℕ} {D : DomainSeq S e he R} {D' : DomainSeq S' e he' R},
+      D.IsShift h D' → ∀ {M : ℕ}, S.L ≤ M → 5 * S.L ≤ R * S.L ^ e →
+      ∀ {α τ : ℝ} {B : ℝ → ℝ}, 0 ≤ α → α ≤ τ → τ ≤ 1 → (∀ β, 0 ≤ B β) → B (1 / 2) * τ ≤ 1 / 48 →
+      ∀ {X : GField G S'.size}, SupportField.restrict univ X ∈ regularFields D' univ hG α →
+      ∀ {y : Site S.size}, HasFrameNear D' X M (fun β ↦ B β * τ)
+        ((scaleSite S.L y).cast h.size_eq.symm) →
+      ∀ {β : ℝ}, 0 < β → β < 1 → ∀ μ ν : Fin 4, S.spacing (D.toDomSeq.sc y) ^ 2 *
+          ‖artefactCurv (S.spacing 0 : ℂ) hG S.L (X.cast h.size_eq).toConfig
+            (h.average hr X).toConfig μ ν y‖ ≤
+        (C * S.L ^ 4 + 192 * B β + 2 ^ 11 * Real.sqrt N * B (1 / 2)) * τ *
+          (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) ^ β := by
+  obtain ⟨C, hC, HK⟩ := exists_norm_artefactCurv_le (G := G) hr hG
+  refine ⟨C, hC, ?_⟩
+  intro S S' h e he he' R D D' hD M hLM hR α τ B hα hατ hτ hB hBτ X hX y ⟨v, A, hA⟩ β hβ hβ₁ μ ν
+  have ha := S.spacing_pos 0
+  have hs₀ := S.spacing_pos (D.toDomSeq.sc y)
+  have hτ₀ := hα.trans hατ
+  have h3 : 3 * S.L ≤ M * S'.L ^ (D.toDomSeq.sc y + 1) := by
+    rw [h.L_eq, mul_comm 3]
+    exact Nat.mul_le_mul hLM (S.three_le_L.trans (Nat.le_self_pow (Nat.succ_ne_zero _) S.L))
+  rw [hD.sc_cast_scaleSite] at hA
+  -- the oscillation of the transported curvature
+  obtain ⟨Z, hZ⟩ := ((hA β hβ hβ₁).mono (siteBox_mono _ h3)).exists_norm_Ad_uG_curv_cast_sub_le h hG
+    ((hA (1 / 2) (by norm_num) (by norm_num)).mono (siteBox_mono _ h3)) hβ.le hβ₁.le
+    (mul_nonneg (hB β) hτ₀) hBτ μ ν
+  have hκ : 96 * (B β * τ) + 2 ^ 10 * Real.sqrt N * (B (1 / 2) * τ) ^ 2 ≤
+      (96 * B β + 2 ^ 10 * Real.sqrt N * B (1 / 2)) * τ := by
+    have h₁ : (B (1 / 2) * τ) ^ 2 ≤ B (1 / 2) * τ :=
+      pow_le_of_le_one (mul_nonneg (hB _) hτ₀) (by linarith) two_ne_zero
+    linarith [mul_le_mul_of_nonneg_left h₁ (by positivity : 0 ≤ 2 ^ 10 * Real.sqrt N)]
+  have hω : 0 ≤ (96 * B β + 2 ^ 10 * Real.sqrt N * B (1 / 2)) * τ *
+      (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) ^ β / S.spacing (D.toDomSeq.sc y) ^ 2 := by
+    have := hB β
+    have := hB (1 / 2)
+    positivity
+  have h₁ := HK S.odd_L (S.two_mul_L_add_two_le (Nat.zero_le _)) ha (X.cast h.size_eq) y μ ν
+    (by positivity) (plaqBoundHS_cast_of_mem_regularFields hD hα hX hR y) hω fun z hz ↦ by
+      rw [le_div_iff₀' (by positivity)]
+      exact (hZ z hz).trans (mul_le_mul_of_nonneg_right hκ (by positivity))
+  refine (mul_le_mul_of_nonneg_left h₁ (by positivity)).trans
+    ((sq_mul_curv_bound_le ha hs₀ (S.spacing_zero_div_le_rpow _ hβ₁.le)
+      (S.spacing_zero_div_le_one _) hα hατ hτ (by positivity)).trans_eq ?_)
+  ring
+
+omit [NeZero N] [CompactSpace G.carrier] in
+/-- The plaquettes on the blocks of every bond of a regular configuration of run B. -/
+theorem plaqBoundHS_blockPair_of_mem_regularFields {hG : G.LieInput} (hD : D.IsShift h D') {α : ℝ}
+    (hα : 0 ≤ α) {X : GField G S'.size}
+    (hX : SupportField.restrict univ X ∈ regularFields D' univ hG α)
+    (hR : 5 * S.L ≤ R * S.L ^ e) (μ : Fin 4) (y : Site S.size) :
+    PlaqBoundHS (X.cast h.size_eq).toConfig {z | blockPair S.L μ y z} α := by
+  have hL := S.L_pos
+  refine (plaqBoundHS_cast_of_mem_regularFields hD hα hX hR y).mono (fun w hw ↦ ?_)
+    (mul_le_of_le_one_right hα (pow_le_one₀ ?_ (S.spacing_zero_div_le_one _)))
+  · exact (dinf_scaleSite_le_of_blockPair hw).trans (by omega)
+  · exact (div_pos (S.spacing_pos _) (S.spacing_pos _)).le
+
+end Bounds
+
+variable [ConnectedSpace G.carrier]
 
 /-- **The blocking artefact at a regular configuration of run B** (Supplement,
 `lem:artefact-minimiser`, for every configuration of `𝔘(α)`; see the implementation notes).  There
-are `m₀`, `c > 0` and `C(β) ≥ 0`, which depend on `G`, `L` and the radius of the average only, with
-the following property.  Let `D`, `D'` be the sequences of the two runs, with a block size
-`L^e ≥ L M`, `M ≥ L^{m₀}`, a separation of at least `27` and `10 L^e < L^{m_𝕋}`.  Then every
-`X ∈ 𝔘(α)` of run B with `M α ≤ c` satisfies the hypothesis of `lem:average-lift`(ii), and for a
-site `y` of the layer `j` of run A, at the plaquettes with the first corner `y` and the bonds from
-`y`, `a_j²‖K_X(p')‖ ≤ C(β) M α (a₀/a_j)^β` for `0 < β < 1` and
-`a_j³‖q_X(c)‖ ≤ 6 · 2¹⁶ N² L⁵ α² a₀/a_j`. -/
+are `m₀` and `c > 0`, which depend on `G`, `L` and the radius of the average, and `C(β) ≥ 0`, which
+depends on these and `β`, with the following property.  Let `D`, `D'` be the sequences of the two
+runs, with a block size `L^e ≥ L M`, `M ≥ L^{m₀}`, a separation of at least `27` and
+`10 L^e < L^{m_𝕋}`.  Then the artefact is bounded (`IsArtefactBounded`) for every `X ∈ 𝔘(α)` of
+run B with `M α ≤ c`, with the constants `C(β) M α`. -/
 theorem exists_artefact_bounds_of_mem_regularFields (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c : ℝ) (C : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ C β) ∧
@@ -360,20 +511,9 @@ theorem exists_artefact_bounds_of_mem_regularFields (hr : G.IsLogRadius r) (hG :
       ∀ {M : ℕ}, L ^ m₀ ≤ M → L * M ≤ L ^ e → 27 ≤ R → 10 * L ^ e < L ^ S.mT →
       ∀ {α : ℝ}, 0 ≤ α → M * α ≤ c → ∀ {X : GField G S'.size},
         SupportField.restrict univ X ∈ regularFields D' univ hG α →
-      (S.L : ℝ) ^ 2 * α ≤ averageLiftConst N r ∧
-      (∀ μ y, PlaqBoundHS (X.cast h.size_eq).toConfig {z | blockPair S.L μ y z} α) ∧
-      ∀ y : Site S.size,
-        (∀ β : ℝ, 0 < β → β < 1 → ∀ μ ν : Fin 4, S.spacing (D.toDomSeq.sc y) ^ 2 *
-          ‖artefactCurv (S.spacing 0 : ℂ) hG S.L (X.cast h.size_eq).toConfig
-            (h.average hr X).toConfig μ ν y‖ ≤
-            C β * (M * α) * (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) ^ β) ∧
-        ∀ ρ : Fin 4, S.spacing (D.toDomSeq.sc y) ^ 3 *
-          ‖artefactSource (S.spacing_pos 0) hG S.L (X.cast h.size_eq).toConfig
-            (h.average hr X).toConfig ρ y‖ ≤
-            6 * 2 ^ 16 * N ^ 2 * (L : ℝ) ^ 5 * α ^ 2 *
-              (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) := by
+        IsArtefactBounded hr hG h D X α fun β ↦ C β * (M * α) := by
   obtain ⟨m₀, c, B, hc, hB, Hnear⟩ := exists_boxFrame_near_of_mem_regularFields (G := G) hG hL
-  obtain ⟨C, hC, HK⟩ := exists_norm_artefactCurv_le (G := G) hr hG
+  obtain ⟨C, hC, HK⟩ := exists_norm_artefactCurv_le_of_hasFrameNear (G := G) hr hG
   have hLr : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
   have hcL := averageLiftConst_pos (N := N) hr.pos
   have hB₂ := hB (1 / 2)
@@ -383,104 +523,30 @@ theorem exists_artefact_bounds_of_mem_regularFields (hr : G.IsLogRadius r) (hG :
   intro S S' hSL h e he he' R D D' hD M hM hMe hR hmT α hα hαc X hX
   subst hSL
   obtain ⟨⟨hc₁, hc₂⟩, hc₃, hc₄⟩ := by simpa only [le_min_iff] using hαc
+  have hM' : S.L ^ m₀ ≤ M := (Nat.pow_le_pow_right S.L_pos (le_max_left _ _)).trans hM
   have hLM : S.L ≤ M := (Nat.le_self_pow (by omega) S.L).trans hM
-  have hM₁ : (1 : ℝ) ≤ M := by exact_mod_cast (by omega : 1 ≤ M)
-  have hM₀ : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-  have hαM : α ≤ M * α := le_mul_of_one_le_left hα hM₁
+  have hαM : α ≤ M * α := le_mul_of_one_le_left hα (by exact_mod_cast (by omega : 1 ≤ M))
   have hs : (S.L : ℝ) ^ 2 * α ≤ averageLiftConst N r := by
-    rw [le_div_iff₀ (by positivity)] at hc₄
-    nlinarith [mul_le_mul_of_nonneg_left hαM (sq_nonneg (S.L : ℝ))]
-  have hn : 2 * S.L + 2 ≤ S.L * S.size := by
-    have := S.four_mul_pow_lt_size (Nat.zero_le _)
-    rw [pow_zero] at this
-    have := Nat.mul_le_mul_left S.L (show 5 ≤ S.size by omega)
-    omega
-  have hO := S.odd_L
-  -- the plaquettes near the centre of the block of a site of the layer `i`
+    rw [le_div_iff₀' (by positivity)] at hc₄
+    exact (mul_le_mul_of_nonneg_left hαM (by positivity)).trans hc₄
+  have hBα : B (1 / 2) * (M * α) ≤ 1 / 48 := by
+    rw [le_div_iff₀ (by positivity)] at hc₃
+    linarith [hα.trans hαM]
   have hR₅ : 5 * S.L ≤ R * S.L ^ e :=
     Nat.mul_le_mul (by omega) ((Nat.le_mul_of_pos_right _ (by omega)).trans hMe)
-  have hplaq := plaqBoundHS_cast_of_mem_regularFields hD hα hX hR₅
-  have hσ₁ (y : Site S.size) : S.spacing 0 / S.spacing (D.toDomSeq.sc y) ≤ 1 :=
-    (div_le_one (S.spacing_pos _)).2 (S.spacing_monotone (Nat.zero_le _))
-  refine ⟨hs, fun μ y μ' ν' z hz ↦ ?_, fun y ↦ ?_⟩
-  · have hd {w} (hw : blockPair S.L μ y w) : dinf w (scaleSite S.L y) ≤ 5 * S.L :=
-      (dinf_scaleSite_le_of_blockPair hw).trans (by omega)
-    refine (hplaq y μ' ν' z ⟨hd hz.1, hd hz.2.1, hd hz.2.2.1, hd hz.2.2.2⟩).trans
-      (mul_le_of_le_one_right hα (pow_le_one₀ ?_ (hσ₁ y)))
-    exact (div_pos (S.spacing_pos _) (S.spacing_pos _)).le
-  have ha := S.spacing_pos 0
-  have hs₀ := S.spacing_pos (D.toDomSeq.sc y)
-  have hσ₁ := hσ₁ y
-  obtain ⟨v, A, hA⟩ := Hnear h.L_eq D'
-    ((Nat.pow_le_pow_right S.L_pos (le_max_left _ _)).trans hM) hMe hR (h.mT_eq ▸ hmT)
-    (subset_univ _) hα hc₁ hX
+  refine ⟨hs, plaqBoundHS_blockPair_of_mem_regularFields hD hα hX hR₅, fun y β hβ hβ₁ ↦ ?_,
+    norm_artefactSource_le_of_mem_regularFields hr hG hD hα hs hX hR₅⟩
+  have hA := Hnear h.L_eq D' hM' hMe hR (h.mT_eq ▸ hmT) (subset_univ _) hα hc₁ hX
     ((scaleSite S.L y).cast h.size_eq.symm) (subset_univ _)
-  rw [SupportField.extend_restrict_univ, hD.sc_cast_scaleSite] at hA
-  have h3 : 3 * S.L ≤ M * S'.L ^ (D.toDomSeq.sc y + 1) := by
-    rw [h.L_eq, mul_comm 3]
-    exact Nat.mul_le_mul hLM (S.three_le_L.trans (Nat.le_self_pow (Nat.succ_ne_zero _) S.L))
-  replace hA (β : ℝ) (hβ : 0 < β) (hβ₁ : β < 1) := (hA β hβ hβ₁).mono (siteBox_mono _
-    h3)
-  have hplaq := hplaq y
-  set a := S.spacing 0
-  set s := S.spacing (D.toDomSeq.sc y)
-  set σ := a / s with hσ
-  have hσ₀ : 0 < σ := by positivity
-  rw [Scales.IsShift.average_def]
-  refine ⟨fun β hβ hβ₁ μ ν ↦ ?_, fun ρ ↦ ?_⟩
-  · have hσβ : σ ≤ σ ^ β := by
-      simpa using Real.rpow_le_rpow_of_exponent_ge hσ₀ hσ₁ hβ₁.le
-    -- the oscillation of the transported curvature
-    have ht₁ : B (1 / 2) * (M * α) ≤ 1 / 48 := by
-      rw [le_div_iff₀ (by positivity)] at hc₃
-      nlinarith [mul_nonneg hM₀ hα]
-    obtain ⟨Z, hZ⟩ := (hA β hβ hβ₁).exists_norm_Ad_uG_curv_cast_sub_le h hG
-      (hA (1 / 2) (by norm_num) (by norm_num)) hβ.le hβ₁.le
-      (mul_nonneg (hB β) (mul_nonneg hM₀ hα)) ht₁ μ ν
-    replace hZ (z) (hz : ∀ σ, AxialReference.rep (scaleSite S.L y) (S.L / 2) z σ ≤
-        3 * (S.L / 2 : ℕ) + 1) :
-        ‖Ad (uG (X.cast h.size_eq).toConfig (scaleSite S.L y) (S.L / 2) z)
-            (curv ((a : ℂ) / S.L) hG (X.cast h.size_eq).toConfig μ ν z) - Z‖ ≤
-          (96 * B β + 2 ^ 10 * Real.sqrt N * B (1 / 2)) * (M * α) * σ ^ β / s ^ 2 := by
-      rw [le_div_iff₀' (by positivity)]
-      refine (hZ z hz).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
-      have h₀ : 0 ≤ B (1 / 2) * (M * α) := mul_nonneg hB₂ (mul_nonneg hM₀ hα)
-      have h₁ : (B (1 / 2) * (M * α)) ^ 2 ≤ B (1 / 2) * (M * α) := by nlinarith
-      have := mul_le_mul_of_nonneg_left h₁ (by positivity : 0 ≤ 2 ^ 10 * Real.sqrt N)
-      linarith
-    have h₁ := HK hO hn ha (X.cast h.size_eq) y μ ν (by positivity) hplaq
-      (by have := hB β; positivity) hZ
-    refine (mul_le_mul_of_nonneg_left h₁ (by positivity)).trans ?_
-    have e₁ : s ^ 2 * (C * (S.L : ℝ) ^ 4 * (α * σ ^ 2) ^ 2 / a ^ 2 +
-        2 * ((96 * B β + 2 ^ 10 * Real.sqrt N * B (1 / 2)) * (M * α) * σ ^ β / s ^ 2)) =
-        C * (S.L : ℝ) ^ 4 * (α ^ 2 * σ ^ 2) +
-          (192 * B β + 2 ^ 11 * Real.sqrt N * B (1 / 2)) * (M * α) * σ ^ β := by
-      rw [hσ]
-      field_simp
-      ring
-    have h₂ : α ^ 2 * σ ^ 2 ≤ (M * α) * σ ^ β := by
-      have : α ^ 2 ≤ M * α := by nlinarith
-      have : σ ^ 2 ≤ σ ^ β := by nlinarith
-      gcongr
-    have h₃ := mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ C * (S.L : ℝ) ^ 4)
-    rw [e₁]
-    linarith
-  · have h₁ := norm_artefactSource_le_of_plaqBoundHS hr hG hO hn ha (X.cast h.size_eq)
-      (α := α * σ ^ 2) (by positivity)
-      ((mul_le_mul_of_nonneg_left (mul_le_of_le_one_right hα (pow_le_one₀ hσ₀.le hσ₁))
-        (by positivity)).trans hs) ρ y hplaq
-    refine (mul_le_mul_of_nonneg_left h₁ (by positivity)).trans_eq ?_
-    rw [hσ]
-    field_simp
+  rw [SupportField.extend_restrict_univ] at hA
+  exact HK hD hLM hR₅ hα hαM hc₂ hB hBα hX hA hβ hβ₁
 
 /-- **The blocking artefact at the minimisers of run B** (Supplement, `lem:artefact-minimiser`; see
-the implementation notes for the constants).  There are `m₀`, `c > 0` and `C(β) ≥ 0`, which depend
-on `G`, `L` and the radius of the average only, such that under (H1) and (H2), with `m₀ ≤ eM₁` for
-`M₁ = L^{eM₁}` and `R₂M₁B₃ε₁ ≤ c`, every gauge transform `X = (U^B)^w` of a minimal configuration of
-run B satisfies the hypothesis of `lem:average-lift`(ii) and the bounds `eq:artefact-minimiser`: for
-a site `y` of the layer `j` of run A, `a_j²‖K_X(p')‖ ≤ C(β) R₂M₁B₃ε₁ (a₀/a_j)^β` at the plaquettes
-with the first corner `y`, for `0 < β < 1`, and `a_j³‖q_X(c)‖ ≤ 6 · 2¹⁶ N² L⁵ (B₃ε₁)² a₀/a_j` at the
-bonds from `y`. -/
+the implementation notes for the constants).  There are `m₀` and `c > 0`, which depend on `G`, `L`
+and the radius of the average, and `C(β) ≥ 0`, which depends on these and `β`, such that under (H1)
+and (H2), with `m₀ ≤ eM₁` for `M₁ = L^{eM₁}` and `R₂M₁B₃ε₁ ≤ c`, the artefact is bounded
+(`IsArtefactBounded`) for every gauge transform `X = (U^B)^w` of a minimal configuration of run B,
+with the plaquettes `B₃ε₁` and the constants `C(β) R₂M₁B₃ε₁`. -/
 theorem exists_artefact_bounds_of_isMinimal (hr : G.IsLogRadius r) (hG : G.LieInput) {L : ℕ}
     (hL : 5 ≤ L) :
     ∃ (m₀ : ℕ) (c : ℝ) (C : ℝ → ℝ), 0 < c ∧ (∀ β, 0 ≤ C β) ∧
@@ -491,19 +557,8 @@ theorem exists_artefact_bounds_of_isMinimal (hr : G.IsLogRadius r) (hG : G.LieIn
       ∀ (X₀ : GField G (S'.cellNum 0)) {U : SupportField G univ},
         IsMinimal hr D' univ hG K.a₀v (V.shift h X₀) U →
       ∀ (w : Site S'.size → G.carrier) {X : GField G S'.size}, X = (U.extend 1).gauge w →
-      (S.L : ℝ) ^ 2 * (K.B₃ * ε₁) ≤ averageLiftConst N r ∧
-      (∀ μ y, PlaqBoundHS (X.cast h.size_eq).toConfig {z | blockPair S.L μ y z} (K.B₃ * ε₁)) ∧
-      ∀ y : Site S.size,
-        (∀ β : ℝ, 0 < β → β < 1 → ∀ μ ν : Fin 4, S.spacing (D.toDomSeq.sc y) ^ 2 *
-          ‖artefactCurv (S.spacing 0 : ℂ) hG S.L (X.cast h.size_eq).toConfig
-            (h.average hr X).toConfig μ ν y‖ ≤
-            C β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁)) *
-              (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) ^ β) ∧
-        ∀ ρ : Fin 4, S.spacing (D.toDomSeq.sc y) ^ 3 *
-          ‖artefactSource (S.spacing_pos 0) hG S.L (X.cast h.size_eq).toConfig
-            (h.average hr X).toConfig ρ y‖ ≤
-            6 * 2 ^ 16 * N ^ 2 * (L : ℝ) ^ 5 * (K.B₃ * ε₁) ^ 2 *
-              (S.spacing 0 / S.spacing (D.toDomSeq.sc y)) := by
+        IsArtefactBounded hr hG h D X (K.B₃ * ε₁)
+          fun β ↦ C β * ((K.R₂ * K.M₁ : ℕ) * (K.B₃ * ε₁)) := by
   obtain ⟨m₀, c, C, hc, hC, H⟩ := exists_artefact_bounds_of_mem_regularFields (G := G) hr hG hL
   refine ⟨m₀, c, C, hc, hC, ?_⟩
   intro K hK hm S S' h e he he' R D D' hD V ε₁ E hεc X₀ U hU w X hX

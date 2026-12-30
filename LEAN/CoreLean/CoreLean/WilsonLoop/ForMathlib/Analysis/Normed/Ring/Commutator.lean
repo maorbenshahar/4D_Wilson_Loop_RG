@@ -32,4 +32,5 @@ theorem norm_commutator_sub_commutator_le (hp : ‖p‖ ≤ c) (hq : ‖q‖ ≤
     ‖(p * q - q * p) - (p' * q' - q' * p')‖ ≤ 4 * (c * δ) := by
   rw [sub_sub_sub_comm]
   refine (norm_sub_le _ _).trans ?_
-  linarith [norm_mul_sub_mul_le_of_norm_le hp hq' h₁ h₂, norm_mul_sub_mul_le_of_norm_le hq hp' h₂ h₁]
+  linarith [norm_mul_sub_mul_le_of_norm_le hp hq' h₁ h₂,
+    norm_mul_sub_mul_le_of_norm_le hq hp' h₂ h₁]
