@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
@@ -746,6 +747,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.Qstep_straightLift_eq
   have _ := @MultiscaleAverages.Qstep_straightLift_top
   have _ := @MultiscaleAverages.straightLift_eq_top
+  -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.scalarDefect1_gauge
+  have _ := @MultiscaleAverages.scalarDefect1_apply_of_no_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
