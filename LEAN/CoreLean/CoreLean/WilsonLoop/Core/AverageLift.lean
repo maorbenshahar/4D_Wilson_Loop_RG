@@ -3,6 +3,7 @@ module
 public import CoreLean.UnitFormLocal
 public import CoreLean.WilsonLoop.Core.BondLoops
 public import CoreLean.WilsonLoop.Core.FaceLift
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NearIdentity
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
@@ -24,6 +25,8 @@ axial ones, and its estimate is not uniform in `L`.
 * `CoreLean.RelativeAverage.crossForm`: the form with a constant value on the bonds which cross.
 * `CoreLean.RelativeAverage.axialFaceLift₀`, `CoreLean.RelativeAverage.axialFaceMean`: the maps
   `𝓛⁰` and `𝒯_c` on one bond.
+* `CoreLean.RelativeAverage.HasPlaqBoundAt`, `CoreLean.RelativeAverage.IsSmallAt`: the hypotheses on
+  the field at a bond, a bound of the plaquettes on the two blocks and its smallness.
 
 ## Main statements
 
@@ -31,12 +34,13 @@ axial ones, and its estimate is not uniform in `L`.
 * `CoreLean.RelativeAverage.avgM_moveC_crossForm`,
   `CoreLean.RelativeAverage.norm_Qpl_crossForm_sub_le`: the average, and its linear part, along a
   constant form on the face.
-* `CoreLean.RelativeAverage.norm_axialFaceMean_sub_le`: **`‖𝒯_c - 1‖ ≤ 2¹² L² α`**, for
+* `CoreLean.RelativeAverage.IsSmallAt.norm_axialFaceMean_sub_le`: **`‖𝒯_c - 1‖ ≤ 2¹² L² α`**, for
   `2¹⁴ L² α ≤ 1`.
 * `CoreLean.RelativeAverage.axialFaceMean_congr`: `𝒯_c` reads the field on `B¹(c)` only;
   `CoreLean.RelativeAverage.mapsTo_axialFaceMean_lie`: it preserves `𝔤`.
-* `CoreLean.RelativeAverage.norm_inverse_axialFaceMean_le`,
-  `CoreLean.RelativeAverage.norm_inverse_axialFaceMean_sub_le`: the inverse.
+* `CoreLean.RelativeAverage.IsSmallAt.isUnit_axialFaceMean`,
+  `CoreLean.RelativeAverage.IsSmallAt.norm_inverse_axialFaceMean_le`,
+  `CoreLean.RelativeAverage.IsSmallAt.norm_inverse_axialFaceMean_sub_le`: the inverse.
 
 ## Implementation notes
 
@@ -407,28 +411,51 @@ theorem norm_Qpl_crossForm_sub_le (hn : 4 * h + 4 ≤ n) {V : Config N n} {a : �
   rw [div_div_eq_mul_div, div_one]
   nlinarith [mul_nonneg (mul_nonneg hL.le ha0) hW.le]
 
+/-! ### Small plaquettes on the two blocks of a bond -/
+
+/-- **Plaquettes at most `α` on the two blocks of a bond**: `U` is a gauge field whose plaquettes on
+the blocks of `c = (y, y + (2h + 1) e_μ)` are within `α` of `1` in the operator norm, on a lattice
+on which the two blocks have an axial gauge (Supplement, the hypothesis of `lem:average-lift`(i)
+without the smallness). -/
+structure HasPlaqBoundAt (U : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (α : ℝ) : Prop where
+  /-- The lattice is large enough for the axial gauge of the two blocks. -/
+  le_sites : 4 * h + 4 ≤ n
+  /-- The field is unitary. -/
+  isGaugeField : U.IsGaugeField
+  /-- The bound is not negative. -/
+  nonneg : 0 ≤ α
+  /-- The plaquettes on the two blocks are within `α` of `1`. -/
+  plaqBound : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α
+
+/-- **Small plaquettes on the two blocks of a bond** (Supplement, the hypothesis of
+`lem:average-lift`(i)): `HasPlaqBoundAt` with `2¹⁴ L² α ≤ 1`, `L = 2h + 1`. -/
+structure IsSmallAt (U : Config N n) (y : Site n) (μ : Fin 4) (h : ℕ) (α : ℝ) : Prop
+    extends HasPlaqBoundAt U y μ h α where
+  /-- The smallness of the bound. -/
+  small : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1
+
 /-! ### The axial lift on one bond -/
 
 /-- **In the axial gauge of the two blocks a field with small plaquettes is near `1`**: if `U` is
 unitary with plaquettes within `α` of `1` in the operator norm on the two blocks of the bond
 `(y, y + (2h + 1) e_μ)`, then `‖U^u(b) - 1‖ ≤ (8h + 2) α`, `u(z) = U_ax(y, z)`, on the bonds `b` of
 the two blocks (upstream's `gauge_bound`; Core, `lem:axial-box`). -/
-theorem norm_gauge_uG_sub_one_le (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) {ν : Fin 4} {z : Site n}
-    (hz : BoxBond y h μ ν z) :
+theorem HasPlaqBoundAt.norm_gauge_uG_sub_one_le {U : Config N n} {α : ℝ}
+    (H : HasPlaqBoundAt U y μ h α) {ν : Fin 4} {z : Site n} (hz : BoxBond y h μ ν z) :
     ‖(U.gauge (uG U y h) ν z : Mat) - 1‖ ≤ ((8 * h + 2 : ℕ) : ℝ) * α := by
-  obtain ⟨h1, h2⟩ := box_bond hn hz
-  have := gauge_bound U hU hn y μ μ hα hP (rep y h z) ν h1 h2
+  obtain ⟨h1, h2⟩ := box_bond H.le_sites hz
+  have := gauge_bound U H.isGaugeField H.le_sites y μ μ H.nonneg H.plaqBound (rep y h z) ν h1 h2
   rwa [StraightExtension.ofs_rep] at this
 
 /-- In the axial gauge a field with small plaquettes on the two blocks of a bond agrees there with a
 configuration which is near `1` on all bonds. -/
-theorem exists_eq_gauge_uG_and_norm_sub_one_le (hn : 4 * h + 4 ≤ n) {U : Config N n}
-    (hU : U.IsGaugeField) {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) :
+theorem HasPlaqBoundAt.exists_eq_gauge_uG_and_norm_sub_one_le {U : Config N n} {α : ℝ}
+    (H : HasPlaqBoundAt U y μ h α) :
     ∃ W : Config N n, (∀ ν z, BoxBond y h μ ν z → U.gauge (uG U y h) ν z = W ν z) ∧
       ∀ ν z, ‖(W ν z : Mat) - 1‖ ≤ 4 * Lr h * α := by
   classical
   have hL := Lr_pos h
+  have hα := H.nonneg
   have ha : ((8 * h + 2 : ℕ) : ℝ) * α ≤ 4 * Lr h * α := by
     refine mul_le_mul_of_nonneg_right ?_ hα
     simp only [Lr]
@@ -438,20 +465,19 @@ theorem exists_eq_gauge_uG_and_norm_sub_one_le (hn : 4 * h + 4 ≤ n) {U : Confi
     fun ν z hz ↦ (ite_eq_left hz).symm, fun ν z ↦ ?_⟩
   dsimp only
   split_ifs with hz
-  · exact (norm_gauge_uG_sub_one_le hn hU hα hP hz).trans ha
+  · exact (H.norm_gauge_uG_sub_one_le hz).trans ha
   · simp only [Units.val_one, sub_self, norm_zero]
     positivity
 
 /-- **In the axial gauge the average is near `1`** (Core, `lem:average-domain`(i), with an absolute
 constant): `‖M(U^u)(c) - 1‖ ≤ 160 L² α`. -/
-theorem norm_avgM_gauge_uG_sub_one_le (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) :
+theorem IsSmallAt.norm_avgM_gauge_uG_sub_one_le {U : Config N n} {α : ℝ}
+    (H : IsSmallAt U y μ h α) :
     ‖(avgM (U.gauge (uG U y h)) y μ h : Mat) - 1‖ ≤ 160 * (Lr h ^ 2 * α) := by
-  obtain ⟨W, hW, hWa⟩ := exists_eq_gauge_uG_and_norm_sub_one_le hn hU hα hP
-  have hL2 : 0 ≤ Lr h ^ 2 * α := by positivity
-  rw [avgM_local (V' := W) (by omega) fun ν z hz hz' ↦ hW ν z ⟨hz, hz'⟩]
-  exact (norm_avgM_sub_one_le y μ hWa (by linarith)).2.trans_eq (by ring)
+  obtain ⟨W, hW, hWa⟩ := H.exists_eq_gauge_uG_and_norm_sub_one_le
+  have hL2 : 0 ≤ Lr h ^ 2 * α := mul_nonneg (sq_nonneg _) H.nonneg
+  rw [avgM_local (V' := W) (by have := H.le_sites; omega) fun ν z hz hz' ↦ hW ν z ⟨hz, hz'⟩]
+  exact (norm_avgM_sub_one_le y μ hWa (by linarith [H.small])).2.trans_eq (by ring)
 
 open scoped Classical in
 /-- **The axial lift `𝓛⁰`** of a datum `Z` on the bond `c = (y, y + L e_μ)`, `L = 2h + 1`
@@ -512,7 +538,7 @@ theorem axialFaceMean_congr (hn : 4 * h + 2 ≤ n) {V V' : Config N n}
   have hQ : Qpl V y μ h = Qpl V' y μ h := Qt_local hn hVV
   refine ContinuousLinearMap.ext fun Z ↦ ?_
   rw [axialFaceMean_apply, axialFaceMean_apply, hQ]
-  congr 1
+  refine congrArg (Qpl V' y μ h) ?_
   funext ν z
   by_cases hz : Bm y h z ∧ Bp y h μ (z + unit n ν)
   · rw [axialFaceLift₀_apply_of_cross _ _ hz.1 hz.2, axialFaceLift₀_apply_of_cross _ _ hz.1 hz.2,
@@ -536,13 +562,13 @@ theorem AdF_uG_axialFaceLift₀ (V : Config N n) (Z : Mat) :
 `‖𝒯_c Z - Z‖ ≤ 2¹² L² α ‖Z‖` for a gauge field `U` whose plaquettes on `B¹(c)` are within `α` of
 `1`, `2¹⁴ L² α ≤ 1`.  The constants are absolute, as the plaquettes are measured in the operator
 norm, which is at most `√N` times the norm `|·|` of the source (`opNorm_le_sqrt_mul_hs`). -/
-theorem norm_axialFaceMean_sub_le (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
-    ‖axialFaceMean U y μ h Z - Z‖ ≤ 2 ^ 12 * (Lr h ^ 2 * α) * ‖Z‖ := by
+theorem IsSmallAt.norm_axialFaceMean_sub_le {U : Config N n} {α : ℝ} (H : IsSmallAt U y μ h α)
+    (Z : Mat) : ‖axialFaceMean U y μ h Z - Z‖ ≤ 2 ^ 12 * (Lr h ^ 2 * α) * ‖Z‖ := by
   have hL := Lr_pos h
+  have hn := H.le_sites
+  have hs := H.small
   obtain ⟨u, hu⟩ : ∃ u, u = uG U y h := ⟨_, rfl⟩
-  obtain ⟨W, hW, hWa⟩ := exists_eq_gauge_uG_and_norm_sub_one_le hn hU hα hP
+  obtain ⟨W, hW, hWa⟩ := H.exists_eq_gauge_uG_and_norm_sub_one_le
   rw [← hu] at hW
   have h1 : axialFaceMean U y μ h Z =
       Qpl W y μ h (crossForm y μ h (((2 * h + 1 : ℕ) : ℂ) • Z)) := by
@@ -559,51 +585,36 @@ theorem norm_axialFaceMean_sub_le (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : 
   ring
 
 /-- The hypothesis of the lemma gives `‖𝒯_c - 1‖ ≤ 1/4`. -/
-private theorem norm_axialFaceMean_sub_le_quarter (hn : 4 * h + 4 ≤ n) {U : Config N n}
-    (hU : U.IsGaugeField) {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
-    ‖axialFaceMean U y μ h Z - Z‖ ≤ 1 / 4 * ‖Z‖ :=
-  (norm_axialFaceMean_sub_le hn hU hα hP hs Z).trans
-    (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg Z))
+private theorem IsSmallAt.norm_axialFaceMean_sub_le_quarter {U : Config N n} {α : ℝ}
+    (H : IsSmallAt U y μ h α) (Z : Mat) : ‖axialFaceMean U y μ h Z - Z‖ ≤ 1 / 4 * ‖Z‖ :=
+  (H.norm_axialFaceMean_sub_le Z).trans
+    (mul_le_mul_of_nonneg_right (by linarith [H.small]) (norm_nonneg Z))
 
 /-- **`𝒯_c` is invertible** (Supplement, the proof of `lem:average-lift`(ii)). -/
-theorem isUnit_axialFaceMean (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) : IsUnit (axialFaceMean U y μ h) := by
-  have h1 : ‖1 - axialFaceMean U y μ h‖ < 1 := by
-    refine (ContinuousLinearMap.opNorm_le_bound _ (by norm_num : (0 : ℝ) ≤ 1 / 4)
-      fun Z ↦ ?_).trans_lt (by norm_num)
-    rw [_root_.sub_apply, one_apply_eq_self, norm_sub_rev]
-    exact norm_axialFaceMean_sub_le_quarter hn hU hα hP hs Z
-  simpa using isUnit_one_sub_of_norm_lt_one h1
+theorem IsSmallAt.isUnit_axialFaceMean {U : Config N n} {α : ℝ} (H : IsSmallAt U y μ h α) :
+    IsUnit (axialFaceMean U y μ h) :=
+  ContinuousLinearMap.isUnit_of_norm_apply_sub_le (by norm_num) H.norm_axialFaceMean_sub_le_quarter
 
 /-- `𝒯_c 𝒯_c⁻¹ = 1`. -/
-theorem axialFaceMean_inverse_apply (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
-    axialFaceMean U y μ h (Ring.inverse (axialFaceMean U y μ h) Z) = Z :=
-  congrArg (fun T : Mat →L[ℂ] Mat ↦ T Z)
-    (Ring.mul_inverse_cancel _ (isUnit_axialFaceMean hn hU hα hP hs))
+theorem IsSmallAt.axialFaceMean_inverse_apply {U : Config N n} {α : ℝ} (H : IsSmallAt U y μ h α)
+    (Z : Mat) : axialFaceMean U y μ h (Ring.inverse (axialFaceMean U y μ h) Z) = Z :=
+  ContinuousLinearMap.apply_ringInverse_apply H.isUnit_axialFaceMean Z
 
 /-- **`‖𝒯_c⁻¹‖ ≤ 2`** (Supplement, the proof of `lem:average-lift`(ii)). -/
-theorem norm_inverse_axialFaceMean_le (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
-    {α : ℝ} (hα : 0 ≤ α) (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α)
-    (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
-    ‖Ring.inverse (axialFaceMean U y μ h) Z‖ ≤ 2 * ‖Z‖ := by
-  have h1 := norm_axialFaceMean_sub_le_quarter hn hU hα hP hs
-    (Ring.inverse (axialFaceMean U y μ h) Z)
-  rw [axialFaceMean_inverse_apply hn hU hα hP hs] at h1
-  linarith [norm_le_norm_add_norm_sub Z (Ring.inverse (axialFaceMean U y μ h) Z), norm_nonneg Z]
+theorem IsSmallAt.norm_inverse_axialFaceMean_le {U : Config N n} {α : ℝ} (H : IsSmallAt U y μ h α)
+    (Z : Mat) : ‖Ring.inverse (axialFaceMean U y μ h) Z‖ ≤ 2 * ‖Z‖ := by
+  linarith [ContinuousLinearMap.mul_norm_ringInverse_apply_le (by norm_num)
+    H.norm_axialFaceMean_sub_le_quarter Z, norm_nonneg Z]
 
 /-- **`‖𝒯_c⁻¹ - 1‖ ≤ 2¹³ L² α`** (Supplement, the proof of `lem:average-lift`(ii)). -/
-theorem norm_inverse_axialFaceMean_sub_le (hn : 4 * h + 4 ≤ n) {U : Config N n}
-    (hU : U.IsGaugeField) {α : ℝ} (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
+theorem IsSmallAt.norm_inverse_axialFaceMean_sub_le {U : Config N n} {α : ℝ}
+    (H : IsSmallAt U y μ h α) (Z : Mat) :
     ‖Ring.inverse (axialFaceMean U y μ h) Z - Z‖ ≤ 2 ^ 13 * (Lr h ^ 2 * α) * ‖Z‖ := by
-  have h1 := norm_axialFaceMean_sub_le hn hU hα hP hs (Ring.inverse (axialFaceMean U y μ h) Z)
-  rw [axialFaceMean_inverse_apply hn hU hα hP hs, norm_sub_rev] at h1
-  refine h1.trans ((mul_le_mul_of_nonneg_left (norm_inverse_axialFaceMean_le hn hU hα hP hs Z)
-    (by positivity)).trans_eq (by ring))
+  have h1 := H.norm_axialFaceMean_sub_le (Ring.inverse (axialFaceMean U y μ h) Z)
+  rw [H.axialFaceMean_inverse_apply, norm_sub_rev] at h1
+  refine h1.trans ((mul_le_mul_of_nonneg_left (H.norm_inverse_axialFaceMean_le Z) ?_).trans_eq
+    (by ring))
+  exact mul_nonneg (by norm_num) (mul_nonneg (sq_nonneg _) H.nonneg)
 
 /-! ### Values in the Lie algebra -/
 
@@ -625,7 +636,9 @@ theorem eventually_loopsIn_ball {V : Config N n} {r : ℝ}
 open Filter Topology in
 /-- **`Q^{pl}(V)` maps `𝔤` to `𝔤`** for a gauge field `V` with values in `G` whose loops at the bond
 lie strictly inside the ball of a radius of the logarithm (`GaugeGroup.IsLogRadius`): for a form `B`
-with values in `𝔤` and small real `t`, `M(e^{itB}V)(c) M(V)(c)⁻¹` is an element of `G` near `1`. -/
+with values in `𝔤` and small real `t`, `M(e^{itB}V)(c) M(V)(c)⁻¹` is an element of `G` near `1`.
+Upstream's `RetainedUnit.LQt_mem_lie` has the same conclusion under its own hypothesis on the bonds
+(`RetainedUnit.BondHyp`) instead of the loops. -/
 theorem Qpl_mem_lie {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ} (hr : G.IsLogRadius r)
     (hG : G.LieInput) {V : Config N n} (hV : IsGField G V)
     (hl : LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < r) V y μ h) {B : Form1 N n}
@@ -680,7 +693,8 @@ theorem mapsTo_axialFaceMean_lie {G : GaugeGroup N} [CompactSpace G.carrier] {r 
   · rw [axialFaceLift₀_apply_of_not_cross _ _ hz]
     exact G.zero_mem_lie
 
-/-- **`𝒯_c⁻¹` maps `𝔤` into itself**, where `𝒯_c` is invertible (`isUnit_axialFaceMean`). -/
+/-- **`𝒯_c⁻¹` maps `𝔤` into itself**, where `𝒯_c` is invertible
+(`IsSmallAt.isUnit_axialFaceMean`). -/
 theorem mapsTo_inverse_axialFaceMean_lie {G : GaugeGroup N} [CompactSpace G.carrier] {r : ℝ}
     (hr : G.IsLogRadius r) (hG : G.LieInput) {V : Config N n} (hV : IsGField G V)
     (hl : LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < r) V y μ h) (hu : IsUnit (axialFaceMean V y μ h)) :

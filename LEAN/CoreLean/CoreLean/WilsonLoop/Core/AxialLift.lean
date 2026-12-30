@@ -33,12 +33,15 @@ of the action on the block lattice to the fine lattice (`lem:artefact-variation`
 * `CoreLean.WilsonLoop.norm_curl_axialLift_sub_le`: **`‖(𝒫Y)(p)‖ ≤ 2¹⁶ L⁴ a⁻¹ α M`**, and
   `CoreLean.WilsonLoop.exists_norm_curl_axialLift_blockAverage_sub_le` for `W = M(X)`;
   `CoreLean.WilsonLoop.curl_axialLift_eq_zero`: `(𝒫Y)(p) = 0` if `∂p` stays in the blocks.
+* `CoreLean.WilsonLoop.mapsTo_axialFaceMean_lie_of_plaqBoundHS`,
+  `CoreLean.WilsonLoop.axialLift_mem_lie_of_plaqBoundHS`: `𝒯_c` and `𝓛` preserve `𝔤`.
 
 ## Implementation notes
 
 * The closed paths of the source are values in the axial gauge of the first block of the bond:
-  `u(z) X(b) u(z')⁻¹` on a bond inside the two blocks (`norm_Ad_Ad_uG_sub_le`), and the comparison
-  with the average on a bond which crosses (`norm_Ad_Ad_uG_cPlus_sub_le`).
+  `u(z) X(b) u(z')⁻¹` on a bond inside the two blocks (`HasPlaqBoundAt.norm_Ad_Ad_uG_sub_le`), and
+  the comparison with the average on a bond which crosses
+  (`IsSmallAt.norm_Ad_Ad_uG_cPlus_sub_le`).
 * The general statements take `W` as a configuration equal to upstream's average `avgM` at the bonds
   crossed; the statement for the block average with values in `G` adds the condition that the loops
   lie in the ball of its radius, on which the two agree.
@@ -102,10 +105,7 @@ theorem blockSite_add_unit (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (z : Site (L 
         Bm (scaleSite L (blockSite L n z)) (L / 2) (z + unit _ ν)) ∨
       (blockSite L n (z + unit _ ν) = blockSite L n z + unit _ ν ∧
         Bp (scaleSite L (blockSite L n z)) (L / 2) ν (z + unit _ ν)) := by
-  have hn2 : 2 ≤ n := by
-    by_contra h
-    have : L * n ≤ L * 1 := Nat.mul_le_mul_left L (by omega)
-    omega
+  have hn2 : 1 < n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   have hz := bm_blockSite hL hn2 z
   obtain ⟨h, rfl⟩ := hL
   rw [show (2 * h + 1) / 2 = h by omega] at hz ⊢
@@ -126,13 +126,6 @@ theorem blockSite_add_unit (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (z : Site (L 
       · subst hσ; omega
       · exact ⟨fun _ ↦ by omega, fun h ↦ absurd h hσ⟩
     exact .inr ⟨funext fun σ ↦ blockIdx_of_bp hb σ, hb⟩
-
-omit [NeZero n] in
-/-- Neighbouring sites of the block lattice are different. -/
-theorem add_unit_ne_self (hn : 2 ≤ n) (y : Site n) (ν : Fin 4) : y + unit n ν ≠ y := fun h ↦ by
-  have h1 := congrFun (add_eq_left.1 h) ν
-  have : Fact (1 < n) := ⟨hn⟩
-  simp [unit] at h1
 
 omit [NeZero n] [NeZero (L * n)] in
 /-- Whether a bond in the direction `μ` crosses to the next block is read off its `μ`-coordinate:
@@ -196,10 +189,7 @@ theorem axialLift₀_apply_eq_axialFaceLift₀ (hL : Odd L) (hn : 2 * L + 2 ≤ 
     (μ : Fin 4) (y : Site n) {ν : Fin 4} {z : Site (L * n)}
     (hz : BoxBond (scaleSite L y) (L / 2) μ ν z) :
     axialLift₀ L X Y ν z = axialFaceLift₀ X (scaleSite L y) μ (L / 2) (Y μ y) ν z := by
-  have hn2 : 2 ≤ n := by
-    by_contra h
-    have : L * n ≤ L * 1 := Nat.mul_le_mul_left L (by omega)
-    omega
+  have hn2 : 1 < n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   obtain ⟨h, rfl⟩ := hL
   rw [show (2 * h + 1) / 2 = h by omega] at hz ⊢
   have hn4 : 4 * h + 4 ≤ (2 * h + 1) * n := by omega
@@ -210,7 +200,7 @@ theorem axialLift₀_apply_eq_axialFaceLift₀ (hL : Odd L) (hn : 2 * L + 2 ≤ 
     have e1 : blockSite (2 * h + 1) n z = y := funext fun σ ↦ blockIdx_of_bm hz1 σ
     have e2 : blockSite (2 * h + 1) n (z + unit _ ν) = y + unit _ ν :=
       funext fun σ ↦ blockIdx_of_bp hz2 σ
-    rw [axialLift₀_apply_of_ne _ (by rw [e1, e2]; exact add_unit_ne_self hn2 y ν), e1,
+    rw [axialLift₀_apply_of_ne _ (by rw [e1, e2]; exact add_unit_ne hn2 y ν), e1,
       axialFaceLift₀_apply_of_cross _ _ hz1 hz2, show (2 * h + 1) / 2 = h by omega]
   · exact absurd hz2 (not_bm_add_unit_of_bp hn4 hz1 ν)
   · rw [axialLift₀_apply_of_eq, axialFaceLift₀_apply_of_not_cross _ _ fun h' ↦ disj h'.1 hz1]
@@ -238,7 +228,7 @@ def axialLift (L : ℕ) [NeZero (L * n)] (X : Config N (L * n)) (Y : Form1 N n) 
   axialLift₀ L X fun μ y ↦ Ring.inverse (axialFaceMean X (scaleSite L y) μ (L / 2)) (Y μ y)
 
 /-- **`Q^{pl}(X)𝓛 = 1`** (Supplement, `lem:average-lift`(ii)) at a bond where `𝒯_c` is invertible,
-as it is for a field with small plaquettes on the two blocks (`isUnit_axialFaceMean`). -/
+as it is for a field with small plaquettes on the two blocks (`IsSmallAt.isUnit_axialFaceMean`). -/
 theorem Qpl_axialLift (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (Y : Form1 N n) {μ : Fin 4}
     {y : Site n}
     (hu : IsUnit (axialFaceMean X (scaleSite L y) μ (L / 2))) :
@@ -249,12 +239,6 @@ theorem Qpl_axialLift (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (Y : Form1 N n) {�
 end Lift
 
 /-! ### Closed paths in the two blocks of a bond -/
-
-section Transports
-
-open AverageHolo BlockPaths
-
-variable [NeZero n] {y : Site n} {μ : Fin 4} {h : ℕ} {U : Config N n} {α : ℝ}
 
 /-- A unitary matrix has norm at most `1`, also for `N = 0`. -/
 theorem norm_le_one_of_isU {g : GLN} (hg : IsU g) : ‖(g : Mat)‖ ≤ 1 := by
@@ -267,17 +251,27 @@ theorem norm_Ad_sub_le_of_isU {g : GLN} (hg : IsU g) (Z : Mat) :
   refine (norm_Ad_sub_le g Z).trans (mul_le_of_le_one_right (by positivity) ?_)
   exact norm_le_one_of_isU hg.inv
 
+end WilsonLoop
+
+namespace RelativeAverage
+
+section Transports
+
+open AverageHolo BlockPaths WilsonLoop
+
+variable [NeZero n] {y : Site n} {μ : Fin 4} {h : ℕ} {U : Config N n} {α : ℝ}
+
 /-- **The axial transports of the two ends of a bond in a block**: with `u(z) = U_ax(y, z)`,
 `‖Ad_{U(b)} Ad_{u(z')}⁻¹ Z - Ad_{u(z)}⁻¹ Z‖ ≤ 8 L α ‖Z‖` for the bond `b = (z, z')` of the two
 blocks of `c`; `u(z) U(b) u(z')⁻¹` is the value of `U` on a closed path (Supplement, the proof of
 `lem:average-lift`(ii), the case that `p` is no corner plaquette). -/
-theorem norm_Ad_Ad_uG_sub_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) {ν : Fin 4} {z : Site n}
+theorem HasPlaqBoundAt.norm_Ad_Ad_uG_sub_le (H : HasPlaqBoundAt U y μ h α) {ν : Fin 4} {z : Site n}
     (hz : BoxBond y h μ ν z) (Z : Mat) :
     ‖Ad (U ν z) (Ad (uG U y h (z + unit n ν))⁻¹ Z) - Ad (uG U y h z)⁻¹ Z‖ ≤
       8 * (Lr h * α) * ‖Z‖ := by
+  have hU := H.isGaugeField
   have hu (z : Site n) : IsU (uG U y h z) := hol_unitary' U hU _
-  obtain ⟨W, hW, hWa⟩ := exists_eq_gauge_uG_and_norm_sub_one_le hn hU hα hP
+  obtain ⟨W, hW, hWa⟩ := H.exists_eq_gauge_uG_and_norm_sub_one_le
   have h1 := hWa ν z
   rw [← hW ν z hz] at h1
   set g := U.gauge (uG U y h) ν z with hg
@@ -292,14 +286,14 @@ theorem norm_Ad_Ad_uG_sub_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα :
 
 /-- The average in the axial gauge: `M(U)(c) = M(U^u)(c) u(c_+)`, and `M(U^u)(c)` and its inverse
 are near `1`. -/
-theorem avgM_eq_mul_uG (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) :
+theorem IsSmallAt.avgM_eq_mul_uG (H : IsSmallAt U y μ h α) :
     ∃ M : GLN, avgM U y μ h = M * uG U y h (cPlus y μ h) ∧ ‖(M : Mat)‖ ≤ 101 / 100 ∧
       ‖((M⁻¹ : GLN) : Mat)‖ ≤ 101 / 100 ∧ ‖((M⁻¹ : GLN) : Mat) - 1‖ ≤ 162 * (Lr h ^ 2 * α) := by
-  have hq : 0 ≤ Lr h ^ 2 * α := by positivity
-  have h1 := norm_avgM_gauge_uG_sub_one_le hn hU hα hP hs
+  have hq : 0 ≤ Lr h ^ 2 * α := mul_nonneg (sq_nonneg _) H.nonneg
+  have hs := H.small
+  have h1 := H.norm_avgM_gauge_uG_sub_one_le
   have e := avgM_gauge U (uG U y h) y μ h
-  rw [uG_base U hn, one_mul] at e
+  rw [uG_base U H.le_sites, one_mul] at e
   set M := avgM (U.gauge (uG U y h)) y μ h
   have h2 := norm_inv_le_of_near_one (a := 1 / 101) (by norm_num) (h1.trans (by linarith))
   have h3 : ‖((M⁻¹ : GLN) : Mat)‖ ≤ 101 / 100 := h2.trans_eq (by norm_num)
@@ -315,12 +309,11 @@ theorem avgM_eq_mul_uG (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤
       _ ≤ 162 * (Lr h ^ 2 * α) := by linarith
 
 /-- `‖Ad_{M(U)(c)} Z‖ ≤ (11/10) ‖Z‖` for a gauge field `U` with small plaquettes. -/
-theorem norm_Ad_avgM_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1) (Z : Mat) :
+theorem IsSmallAt.norm_Ad_avgM_le (H : IsSmallAt U y μ h α) (Z : Mat) :
     ‖Ad (avgM U y μ h) Z‖ ≤ 11 / 10 * ‖Z‖ := by
-  obtain ⟨M, hM, h1, h2, -⟩ := avgM_eq_mul_uG hn hU hα hP hs
+  obtain ⟨M, hM, h1, h2, -⟩ := H.avgM_eq_mul_uG
   rw [hM, Ad_mul]
-  have h3 := SupportCont.opNorm_Ad_unitary (hol_unitary' U hU
+  have h3 := SupportCont.opNorm_Ad_unitary (hol_unitary' U H.isGaugeField
     (stair y (rep y h (cPlus y μ h)) [0, 1, 2, 3] 0)) Z
   set Z' := Ad (uG U y h (cPlus y μ h)) Z
   replace h3 : ‖Z'‖ = ‖Z‖ := h3
@@ -333,11 +326,14 @@ theorem norm_Ad_avgM_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 �
 /-- **The axial transport of the second block in the axial gauge of the first**: for `z'` in the
 block of `c_+`, `‖u(c_+) U_ax(c_+, z') u(z')⁻¹ - 1‖ ≤ 8 L² α` with `u(z) = U_ax(c_-, z)`: it is the
 value of `U^u` on a path of at most `4h` bonds of `B(c_+)`. -/
-theorem norm_uG_cPlus_sub_one_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) {z' : Site n} (hz' : Bm (cPlus y μ h) h z') :
+theorem HasPlaqBoundAt.norm_uG_cPlus_sub_one_le (H : HasPlaqBoundAt U y μ h α) {z' : Site n}
+    (hz' : Bm (cPlus y μ h) h z') :
     ‖((uG U y h (cPlus y μ h) * uG U (cPlus y μ h) h z' * (uG U y h z')⁻¹ : GLN) : Mat) - 1‖ ≤
       8 * (Lr h ^ 2 * α) := by
   have hL := Lr_pos h
+  have hn := H.le_sites
+  have hU := H.isGaugeField
+  have hα := H.nonneg
   set γ := stair (cPlus y μ h) (rep (cPlus y μ h) h z') [0, 1, 2, 3] 0 with hγ
   have hc := chain_endpt_stair (cPlus y μ h) (rep (cPlus y μ h) h z') [0, 1, 2, 3] 0
   rw [ofs_zero, zero_add, offs_perm _ (List.Perm.refl _), StraightExtension.ofs_rep, ← hγ] at hc
@@ -347,7 +343,7 @@ theorem norm_uG_cPlus_sub_one_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (h
   rw [← e]
   have hu (z : Site n) : IsU (uG U y h z) := hol_unitary' U hU _
   have hV : (U.gauge (uG U y h)).IsGaugeField := fun ν z ↦ ((hu z).mul (hU ν z)).mul (hu _).inv
-  obtain ⟨W, hW, hWa⟩ := exists_eq_gauge_uG_and_norm_sub_one_le hn hU hα hP
+  obtain ⟨W, hW, hWa⟩ := H.exists_eq_gauge_uG_and_norm_sub_one_le
   have hpos {ν : Fin 4} {z : Site n} (h1 : Bm (cPlus y μ h) h z)
       (h2 : Bm (cPlus y μ h) h (z + unit n ν)) :
       ‖(U.gauge (uG U y h) ν z : Mat) - 1‖ ≤ 4 * Lr h * α := by
@@ -375,18 +371,20 @@ theorem norm_uG_cPlus_sub_one_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (h
 compared with the average** (Supplement, the proof of `lem:average-lift`(ii), the bound of
 `Ad_{H₁₂} - Ad_{W(c₁)}`): for `z ∈ B(c_-)`, `z' = z + e_μ ∈ B(c_+)`,
 `‖Ad_{U(z, z')} Ad_{U_ax(c_+, z')}⁻¹ Z - Ad_{U_ax(c_-, z)}⁻¹ Ad_{M(U)(c)} Z‖ ≤ 2⁹ L² α ‖Z‖`. -/
-theorem norm_Ad_Ad_uG_cPlus_sub_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) (hα : 0 ≤ α)
-    (hP : PlaqBound U (boxR y (loD h) (hiD h μ μ)) α) (hs : 2 ^ 14 * (Lr h ^ 2 * α) ≤ 1)
-    {z : Site n} (hz : Bm y h z) (hz' : Bm (cPlus y μ h) h (z + unit n μ)) (Z : Mat) :
+theorem IsSmallAt.norm_Ad_Ad_uG_cPlus_sub_le (H : IsSmallAt U y μ h α) {z : Site n}
+    (hz : Bm y h z) (hz' : Bm (cPlus y μ h) h (z + unit n μ)) (Z : Mat) :
     ‖Ad (U μ z) (Ad (uG U (cPlus y μ h) h (z + unit n μ))⁻¹ Z) -
         Ad (uG U y h z)⁻¹ (Ad (avgM U y μ h) Z)‖ ≤ 2 ^ 9 * (Lr h ^ 2 * α) * ‖Z‖ := by
+  have hn := H.le_sites
+  have hU := H.isGaugeField
+  have hα := H.nonneg
   have hu (z : Site n) : IsU (uG U y h z) := hol_unitary' U hU _
   have hL1 : (1 : ℝ) ≤ Lr h := by exact_mod_cast (by omega : 1 ≤ 2 * h + 1)
   have hq : 0 ≤ Lr h ^ 2 * α := by positivity
   have hLα : Lr h * α ≤ Lr h ^ 2 * α := mul_le_mul_of_nonneg_right (by nlinarith) hα
-  obtain ⟨M, hM, hM1, hM2, hM3⟩ := avgM_eq_mul_uG hn hU hα hP hs
-  have hT := norm_uG_cPlus_sub_one_le hn hU hα hP hz'
-  obtain ⟨W, hW, hWa⟩ := exists_eq_gauge_uG_and_norm_sub_one_le hn hU hα hP
+  obtain ⟨M, hM, hM1, hM2, hM3⟩ := H.avgM_eq_mul_uG
+  have hT := H.norm_uG_cPlus_sub_one_le hz'
+  obtain ⟨W, hW, hWa⟩ := H.exists_eq_gauge_uG_and_norm_sub_one_le
   have hg := hWa μ z
   rw [← hW μ z ⟨.inl hz, .inr (bp_of_bm_plus (by omega) hz')⟩] at hg
   set z' := z + unit n μ
@@ -423,13 +421,17 @@ theorem norm_Ad_Ad_uG_cPlus_sub_le (hn : 4 * h + 4 ≤ n) (hU : U.IsGaugeField) 
     rw [e1, Units.val_mul]
     exact (norm_mul_le _ _).trans ((mul_le_of_le_one_right (norm_nonneg _)
       (norm_le_one_of_isU (hgU.mul hTU.inv).inv)).trans hM1)
-  have hw := norm_Ad_avgM_le hn hU hα hP hs Z
+  have hw := H.norm_Ad_avgM_le Z
   rw [e, SupportCont.opNorm_Ad_unitary (hu z).inv]
   refine (norm_Ad_sub_le q _).trans ?_
   calc _ ≤ 2 * (174 * (Lr h ^ 2 * α)) * (11 / 10 * ‖Z‖) * (101 / 100) := by gcongr
     _ ≤ 2 ^ 9 * (Lr h ^ 2 * α) * ‖Z‖ := by nlinarith [mul_nonneg hq (norm_nonneg Z)]
 
 end Transports
+
+end RelativeAverage
+
+namespace WilsonLoop
 
 /-! ### The commutator with the covariant difference -/
 
@@ -492,10 +494,7 @@ theorem norm_diff_axialLift_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX :
   have hn4 : 4 * (L / 2) + 4 ≤ L * n := by
     have := Nat.two_mul_div_two_add_one_of_odd hL
     omega
-  have hn2 : 2 ≤ n := by
-    by_contra h
-    have : L * n ≤ L * 1 := Nat.mul_le_mul_left L (by omega)
-    omega
+  have hn2 : 1 < n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   by_cases hν : blockSite L n (x + unit _ ν) = blockSite L n x
   · rw [ite_eq_left (.inr hν), axialLift, axialLift₀_apply_of_eq _ hν,
       axialLift₀_apply_of_eq _ ((blockSite_add_unit_add_unit_eq_iff hμν.symm x).2 hν)]
@@ -505,15 +504,16 @@ theorem norm_diff_axialLift_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX :
   obtain ⟨Y', hY'⟩ : ∃ Y' : Form1 N n, Y' = fun μ y ↦
     Ring.inverse (axialFaceMean X (scaleSite L y) μ (L / 2)) (Y μ y) := ⟨_, rfl⟩
   rw [axialLift, ← hY', axialLift₀_apply_of_ne _ hν, axialLift₀_apply_of_ne _ hν']
-  have hs' : 2 ^ 14 * (Lr (L / 2) ^ 2 * α) ≤ 1 := by rwa [hLr]
+  have hS {ρ : Fin 4} {y : Site n} (hc : IsCrossedBy L μ ν x ρ y) :
+      IsSmallAt X (scaleSite L y) ρ (L / 2) α := ⟨⟨hn4, hX, hα, hP ρ y hc⟩, by rwa [hLr]⟩
   have hY1 {ρ : Fin 4} {y : Site n} (hc : IsCrossedBy L μ ν x ρ y) : ‖Y' ρ y‖ ≤ 2 * M := by
     rw [hY']
-    exact (norm_inverse_axialFaceMean_le hn4 hX hα (hP ρ y hc) hs' _).trans
+    exact ((hS hc).norm_inverse_axialFaceMean_le _).trans
       (by linarith [hY ρ y hc])
   have hY2 {ρ : Fin 4} {y : Site n} (hc : IsCrossedBy L μ ν x ρ y) :
       ‖Y' ρ y - Y ρ y‖ ≤ 2 ^ 13 * ((L : ℝ) ^ 2 * α) * M := by
     rw [hY']
-    refine (norm_inverse_axialFaceMean_sub_le hn4 hX hα (hP ρ y hc) hs' _).trans ?_
+    refine ((hS hc).norm_inverse_axialFaceMean_sub_le _).trans ?_
     rw [hLr]
     exact mul_le_mul_of_nonneg_left (hY ρ y hc) (by positivity)
   have hcν : IsCrossedBy L μ ν x ν (blockSite L n x) := ⟨x, .inr ⟨rfl, .inl rfl⟩, rfl, hν⟩
@@ -524,7 +524,7 @@ theorem norm_diff_axialLift_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX :
   rcases blockSite_add_unit hL hn x μ with ⟨hμ, hxμ⟩ | ⟨hμ, hxμ⟩
   · -- the bonds in the direction `μ` stay in the blocks: `p` is no corner plaquette
     rw [ite_eq_left (.inl hμ), sub_zero, hμ, ← smul_sub, norm_smul, Complex.norm_natCast]
-    have h1 := norm_Ad_Ad_uG_sub_le hn4 hX hα (hP _ _ hcν) (ν := μ) ⟨.inl hx, .inl hxμ⟩
+    have h1 := (hS hcν).norm_Ad_Ad_uG_sub_le (ν := μ) ⟨.inl hx, .inl hxμ⟩
       (Y' ν (blockSite L n x))
     rw [hLr] at h1
     calc _ ≤ (L : ℝ) * (8 * (L * α) * (2 * M)) := by
@@ -534,7 +534,7 @@ theorem norm_diff_axialLift_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX :
       _ ≤ 16 * ((L : ℝ) ^ 3 * α * M) := by gcongr; norm_num
       _ ≤ _ := by linarith [show 0 ≤ (L : ℝ) ^ 3 * α * M by positivity]
   · -- `p` is a corner plaquette
-    have hμ0 : blockSite L n (x + unit _ μ) ≠ blockSite L n x := hμ ▸ add_unit_ne_self hn2 _ _
+    have hμ0 : blockSite L n (x + unit _ μ) ≠ blockSite L n x := hμ ▸ add_unit_ne hn2 _ _
     have hcμ : IsCrossedBy L μ ν x μ (blockSite L n x) := ⟨x, .inl ⟨rfl, .inl rfl⟩, rfl, hμ0⟩
     have hx' := bm_blockSite hL hn2 (x + unit _ μ)
     have hc : scaleSite L (blockSite L n x + unit _ μ) =
@@ -543,9 +543,9 @@ theorem norm_diff_axialLift_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX :
     rw [hμ] at hx' hcν'
     rw [ite_eq_right (not_or.2 ⟨hμ0, hν⟩), hμ, hW _ _ hcμ]
     rw [hc] at hx' ⊢
-    have h1 := norm_Ad_Ad_uG_cPlus_sub_le hn4 hX hα (hP _ _ hcμ) hs' hx hx'
+    have h1 := (hS hcμ).norm_Ad_Ad_uG_cPlus_sub_le hx hx'
       (Y' ν (blockSite L n x + unit _ μ))
-    have h2 := norm_Ad_avgM_le hn4 hX hα (hP _ _ hcμ) hs'
+    have h2 := (hS hcμ).norm_Ad_avgM_le
       (Y' ν (blockSite L n x + unit _ μ) - Y ν (blockSite L n x + unit _ μ))
     rw [hLr] at h1
     set w := avgM X (scaleSite L (blockSite L n x)) μ (L / 2)
@@ -661,17 +661,28 @@ theorem plaqBound_boxR_of_plaqBoundHS (hn : 2 * L + 2 ≤ L * n) {μ : Fin 4} {y
   exact fun μ' ν' z _ hz ↦ (opNorm_le_sqrt_mul_hs _).trans (mul_le_mul_of_nonneg_left
     (hP μ' ν' z ⟨hsub hz.1, hsub hz.2.1, hsub hz.2.2.1, hsub hz.2.2.2⟩) (Real.sqrt_nonneg _))
 
+omit [NeZero n] in
+/-- **Small plaquettes in the norm of the source** (Supplement, the hypothesis of
+`lem:average-lift`(i)): a gauge field `X` with plaquettes at most `α` on `B¹(c)`,
+`2¹⁴ √N L² α ≤ 1`, satisfies the hypothesis `IsSmallAt` at the bond `c` with `√N α`. -/
+theorem isSmallAt_of_plaqBoundHS (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX : X.IsGaugeField)
+    (hα : 0 ≤ α) (hs : 2 ^ 14 * ((L : ℝ) ^ 2 * (Real.sqrt N * α)) ≤ 1) {μ : Fin 4} {y : Site n}
+    (hP : BlockHolonomies.PlaqBoundHS X {z | blockPair L μ y z} α) :
+    IsSmallAt X (scaleSite L y) μ (L / 2) (Real.sqrt N * α) where
+  le_sites := by have := Nat.two_mul_div_two_add_one_of_odd hL; omega
+  isGaugeField := hX
+  nonneg := mul_nonneg (Real.sqrt_nonneg _) hα
+  plaqBound := plaqBound_boxR_of_plaqBoundHS hn hP
+  small := by rwa [Lr, Nat.two_mul_div_two_add_one_of_odd hL]
+
 /-- **`Q^{pl}(X)𝓛Y = Y`** (Supplement, `lem:average-lift`(ii)) at a bond `c` for a gauge field `X`
 with plaquettes at most `α` on `B¹(c)`, `2¹⁴ √N L² α ≤ 1`. -/
 theorem Qpl_axialLift_of_plaqBoundHS (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (hX : X.IsGaugeField)
     (hα : 0 ≤ α) (hs : 2 ^ 14 * ((L : ℝ) ^ 2 * (Real.sqrt N * α)) ≤ 1) (Y : Form1 N n)
     {μ : Fin 4} {y : Site n}
     (hP : BlockHolonomies.PlaqBoundHS X {z | blockPair L μ y z} α) :
-    Qpl X (scaleSite L y) μ (L / 2) (axialLift L X Y) = Y μ y := by
-  have hh := Nat.two_mul_div_two_add_one_of_odd hL
-  refine Qpl_axialLift hL hn Y (isUnit_axialFaceMean (by omega) hX
-    (mul_nonneg (Real.sqrt_nonneg _) hα) (plaqBound_boxR_of_plaqBoundHS hn hP) ?_)
-  rwa [Lr, hh]
+    Qpl X (scaleSite L y) μ (L / 2) (axialLift L X Y) = Y μ y :=
+  Qpl_axialLift hL hn Y (isSmallAt_of_plaqBoundHS hL hn hX hα hs hP).isUnit_axialFaceMean
 
 /-- **The commutator bound for the block average** (Supplement, `lem:average-lift`(ii),
 `eq:lift-commutator`): there is `c > 0`, depending on `G` and the radius of the average only, such
@@ -704,6 +715,82 @@ theorem exists_norm_curl_axialLift_blockAverage_sub_le {G : GaugeGroup N} [Compa
     ((hP ρ y h).mono (fun _ hz ↦ blockPair_of_mem_regB hL hn hz) le_rfl)
 
 end Commutator
+
+/-! ### Values in the Lie algebra -/
+
+section Lie
+
+variable [NeZero n] {L : ℕ} [NeZero (L * n)] {G : GaugeGroup N} [CompactSpace G.carrier] {r α : ℝ}
+
+omit [CompactSpace G.carrier] in
+/-- **The loops of the average lie in the ball of the radius of the logarithm** at a bond `c`, for a
+gauge field with values in `G` whose plaquettes on `B¹(c)` are at most `α`, `4 √N L² α < r` (Core,
+`lem:block-holonomies`(ii), in the form of the hypothesis of `mapsTo_axialFaceMean_lie`). -/
+theorem loopsIn_ball_of_plaqBoundHS (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n))
+    (hα : 0 ≤ α) (hs : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) < r) {μ : Fin 4} {y : Site n}
+    (hP : BlockHolonomies.PlaqBoundHS X.toConfig {z | blockPair L μ y z} α) :
+    LoopsIn (fun W ↦ ‖(W : Mat) - 1‖ < r) X.toConfig (scaleSite L y) μ (L / 2) := by
+  have h2 := Nat.two_mul_div_two_add_one_of_odd hL
+  refine (loopsIn_of_plaqBoundHS X.isGaugeField_toConfig hα (hP.mono (fun z hz ↦
+    blockPair_of_mem_regB hL hn (by rwa [cPlus, h2] at hz)) le_rfl)).mono fun W hW ↦
+      lt_of_le_of_lt hW ?_
+  rwa [Nat.two_mul_cast_div_two_add_one_of_odd hL]
+
+/-- **`𝒯_c` maps `𝔤` into itself** (Supplement, `lem:average-lift`(i)) for a gauge field with values
+in `G` whose plaquettes on `B¹(c)` are at most `α`, `4 √N L² α < r`. -/
+theorem mapsTo_axialFaceMean_lie_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) (hα : 0 ≤ α)
+    (hs : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) < r) {μ : Fin 4} {y : Site n}
+    (hP : BlockHolonomies.PlaqBoundHS X.toConfig {z | blockPair L μ y z} α) :
+    Set.MapsTo (axialFaceMean X.toConfig (scaleSite L y) μ (L / 2)) G.lie G.lie :=
+  mapsTo_axialFaceMean_lie hr hG X.isGField_toConfig (loopsIn_ball_of_plaqBoundHS hL hn X hα hs hP)
+
+/-- **`𝒯_c⁻¹` maps `𝔤` into itself** (Supplement, `lem:average-lift`) for a gauge field with values
+in `G` whose plaquettes on `B¹(c)` are at most `α`, `4 √N L² α < r` and `2¹⁴ √N L² α ≤ 1`. -/
+theorem mapsTo_inverse_axialFaceMean_lie_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.LieInput)
+    (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) (hα : 0 ≤ α)
+    (hs : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) < r)
+    (hs' : 2 ^ 14 * ((L : ℝ) ^ 2 * (Real.sqrt N * α)) ≤ 1) {μ : Fin 4} {y : Site n}
+    (hP : BlockHolonomies.PlaqBoundHS X.toConfig {z | blockPair L μ y z} α) :
+    Set.MapsTo (Ring.inverse (axialFaceMean X.toConfig (scaleSite L y) μ (L / 2)) :
+      Mat →L[ℂ] Mat) G.lie G.lie :=
+  mapsTo_inverse_axialFaceMean_lie hr hG X.isGField_toConfig
+    (loopsIn_ball_of_plaqBoundHS hL hn X hα hs hP)
+    (isSmallAt_of_plaqBoundHS hL hn X.isGaugeField_toConfig hα hs' hP).isUnit_axialFaceMean
+
+omit [NeZero n] [CompactSpace G.carrier] in
+/-- `𝓛Y` has its value at a bond `(z, z')` in `𝔤`, if `𝒯_c⁻¹ Y(c) ∈ 𝔤` for the bond `c` which
+`(z, z')` crosses, if any. -/
+theorem axialLift_mem_lie {X : Config N (L * n)} (hX : LatticeKappa.IsGField G X) {Y : Form1 N n}
+    {ν : Fin 4} {z : Site (L * n)}
+    (hY : blockSite L n (z + unit _ ν) ≠ blockSite L n z →
+      Ring.inverse (axialFaceMean X (scaleSite L (blockSite L n z)) ν (L / 2))
+        (Y ν (blockSite L n z)) ∈ G.lie) : axialLift L X Y ν z ∈ G.lie := by
+  rw [axialLift]
+  by_cases hz : blockSite L n (z + unit _ ν) = blockSite L n z
+  · rw [axialLift₀_apply_of_eq _ hz]
+    exact G.zero_mem_lie
+  · rw [axialLift₀_apply_of_ne _ hz]
+    have := G.smul_mem_lie (G.Ad_mem_lie
+      (U := (uG X (scaleSite L (blockSite L n z)) (L / 2) z)⁻¹)
+      (G.carrier.inv_mem (hX.hol_mem _)) (hY hz)) (L : ℝ)
+    rwa [Complex.ofReal_natCast] at this
+
+/-- **The lift `𝓛` preserves `𝔤`** (Supplement, `lem:average-lift`; used for the variations of
+`lem:artefact-variation`): for a gauge field `X` with values in `G` with small plaquettes on
+`B¹(c)`, `𝓛Y` has its values in `𝔤` on the bonds which cross `c` if `Y(c) ∈ 𝔤`.  The bond `c` is the
+one from the block of `z` in the direction `ν`. -/
+theorem axialLift_mem_lie_of_plaqBoundHS (hr : G.IsLogRadius r) (hG : G.LieInput) (hL : Odd L)
+    (hn : 2 * L + 2 ≤ L * n) (X : GField G (L * n)) (hα : 0 ≤ α)
+    (hs : Real.sqrt N * (4 * (L : ℝ) ^ 2 * α) < r)
+    (hs' : 2 ^ 14 * ((L : ℝ) ^ 2 * (Real.sqrt N * α)) ≤ 1) {Y : Form1 N n} {ν : Fin 4}
+    {z : Site (L * n)}
+    (hP : BlockHolonomies.PlaqBoundHS X.toConfig {w | blockPair L ν (blockSite L n z) w} α)
+    (hY : Y ν (blockSite L n z) ∈ G.lie) : axialLift L X.toConfig Y ν z ∈ G.lie :=
+  axialLift_mem_lie X.isGField_toConfig fun _ ↦
+    mapsTo_inverse_axialFaceMean_lie_of_plaqBoundHS hr hG hL hn X hα hs hs' hP hY
+
+end Lie
 
 end WilsonLoop
 
