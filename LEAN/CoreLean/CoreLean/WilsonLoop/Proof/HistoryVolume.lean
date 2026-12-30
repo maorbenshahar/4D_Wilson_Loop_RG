@@ -163,6 +163,20 @@ theorem rCubeCount_of_le {n : ℕ} (hn : n ≤ C.k) (Y : Finset (Site C.size)) :
     C.rCubeCount n Y = #((C.r n hn).inner Y) := by
   simp [rCubeCount, hn]
 
+/-- For a union of cubes of `𝗋_n`, the count in [WL] `eq:history-quantities` uses exactly
+the covering cubes of Core `eq:summed-step`. -/
+theorem cubeCount_eq_card_cover {n : ℕ} (hn : n ≤ C.k) {X : Finset (C.pi n hn).Idx}
+    (hX : (C.r n hn).IsUnion ((C.pi n hn).unionSites X)) :
+    C.rCubeCount n ((C.pi n hn).unionSites X) =
+      #(CubeGrid.cover (C.pi n hn) (C.r n hn) X) := by
+  have hdvd := C.pi_side_dvd_r hn
+  rw [rCubeCount_of_le hn]
+  apply congrArg Finset.card
+  apply Subset.antisymm
+  · rw [← CubeGrid.unionSites_subset_unionSites, hX.unionSites_inner]
+    exact CubeGrid.unionSites_subset_cover hdvd X
+  · rw [CubeGrid.cover_subset_iff_unionSites hdvd, hX.unionSites_inner]
+
 @[simp]
 theorem rCubeCount_empty (n : ℕ) : C.rCubeCount n ∅ = 0 := by
   unfold rCubeCount
