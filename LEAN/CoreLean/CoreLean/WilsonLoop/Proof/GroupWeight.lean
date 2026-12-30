@@ -167,6 +167,19 @@ theorem vertexOf_of_mem_touched {M W} (hM : .inr M ∈ A.constituents) (hW : W �
   rw [vertexOf, dite_eq_left h, A.isTerm.touchingValid.eq_of_mem_touched _ _ h.choose_spec.1 hM W
     h.choose_spec.2 hW]
 
+/-- An untouched member is its own vertex ([WL] `eq:vertex-weights`). -/
+theorem vertexOf_of_not_mem_touched {W}
+    (h : ¬ ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched) :
+    A.vertexOf (.inl (.inl W)) = .inl (.inl W) := by
+  rw [vertexOf, dite_eq_right h]
+
+/-- An old occurrence retains its cluster and multiplicity ([WL] `eq:vertex-weights`). -/
+@[simp] theorem vertexOf_inl_inr (o) :
+    A.vertexOf (.inl (.inr o)) = .inl (.inr o) := rfl
+
+/-- The polymer vertex keeps the carried clusters ([WL] `eq:vertex-weights`). -/
+@[simp] theorem vertexOf_inr (M) : A.vertexOf (.inr M) = .inr M.forgetLinks := rfl
+
 /-- The vertex covers all the cubes and traversals of its constituent
 ([WL] `lem:group-weight`). -/
 theorem vertexOf_covers [Finite κ] (Λ : ℝ) (u : TermConstituent γ t.label.ord_le hk') :
@@ -181,11 +194,12 @@ theorem vertexOf_covers [Finite κ] (Λ : ℝ) (u : TermConstituent γ t.label.o
         MarkedConstituent.vertexTraversals_forgetLinks]
       exact ⟨fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, hW, hx⟩),
         fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, hW, hx⟩)⟩
-    rw [vertexOf, dite_eq_right h]
+    rw [A.vertexOf_of_not_mem_touched h]
     exact ⟨Subset.rfl, Subset.rfl⟩
-  · exact ⟨Subset.rfl, Subset.rfl⟩
-  · simp only [vertexOf, vertexCubes, vertexTraversals, MarkedConstituent.vertexCubes_forgetLinks,
-      MarkedConstituent.vertexTraversals_forgetLinks]
+  · rw [vertexOf_inl_inr]
+    exact ⟨Subset.rfl, Subset.rfl⟩
+  · simp only [vertexOf_inr, vertexCubes, vertexTraversals,
+      MarkedConstituent.vertexCubes_forgetLinks, MarkedConstituent.vertexTraversals_forgetLinks]
     exact ⟨subset_union_left, subset_union_left⟩
 
 theorem cubeSet_subset_vertexCubes_vertexOf [Finite κ] (Λ : ℝ)
@@ -223,10 +237,11 @@ theorem vertexSize_vertexOf_le
       vertexSize Λ (.inr M.forgetLinks) ≤ vertexSizeBound Λ (.inr M.forgetLinks) := by
     simpa [vertexSize, vertexSizeBound] using A.polymerCubeSize_le hF hP hloop hΛ hL hmem
   rcases u with ((W | o) | M)
-  · rw [vertexOf]
-    split
-    · rename_i h
-      exact hM _ h.choose_spec.1
+  · by_cases h : ∃ M, Sum.inr M ∈ A.constituents ∧ W ∈ M.touched
+    · obtain ⟨M, hm, hw⟩ := h
+      rw [A.vertexOf_of_mem_touched hm hw]
+      exact hM M hm
+    rw [A.vertexOf_of_not_mem_touched h]
     exact hW W (A.mem_groups W hu)
   · have ho := (A.isTerm.isValidConstituent_inl_inr hu).2
     exact sum_le_sum fun W hw ↦ hW W (F.madeGroups_subset (ho.2 W (Multiset.mem_toFinset.1 hw)))
@@ -293,6 +308,15 @@ def groupWeight (c : DressedLoopConstants Λ) (τ : ℝ) (p : ℝ≥0∞) : ℝ�
   ENNReal.ofReal (Real.exp (5 / 2 * c.ν * A.toInsertionGroup.size C.M +
     extentRate c.ν Λ * A.toInsertionGroup.extent C.M (boxConstant * C.M))) *
     A.groupProduct τ p * #A.toInsertionGroup.domain
+
+/-- Finiteness of the weight implies finiteness of the product in [WL] `eq:group-weight`,
+since the exponential and the domain count are positive. -/
+theorem groupProduct_ne_top_of_groupWeight_ne_top {τ : ℝ} {p : ℝ≥0∞}
+    (h : A.groupWeight c τ p ≠ ⊤) : A.groupProduct τ p ≠ ⊤ := by
+  intro htop
+  apply h
+  have hcard := card_pos.2 A.toInsertionGroup.domain_nonempty
+  rw [groupWeight, htop, ENNReal.mul_top (by positivity), ENNReal.top_mul (by positivity)]
 
 variable {τ : ℝ} (hΛ : 2 ≤ Λ) (hτ : τ ≤ c.ν / C.M)
 
