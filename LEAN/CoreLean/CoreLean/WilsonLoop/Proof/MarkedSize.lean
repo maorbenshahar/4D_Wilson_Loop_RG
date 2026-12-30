@@ -94,7 +94,7 @@ theorem DomainGeometry.HasPotentialBounds.add_reflection {T F P ι : Type*}
 namespace MarkedScales
 
 /-- The one-component amplitude `a⁽¹⁾_k` of [WL] `eq:marked-size-constants`. -/
-def singleAmplitude (p : MarkedScales) (L : ℕ) (r e : ℝ) :=
+def singleAmplitude (p : MarkedScales) (L : ℕ) (r e : ℝ) : ℝ :=
   e + 9 * p.C₁₀ * p.εf * p.M ^ p.q / p.ceiling L * (r + e)
 
 /-- **[WL] `eq:marked-size-ca`** after the threshold comparisons, with
@@ -195,7 +195,7 @@ namespace MarkedWord
 variable (w : MarkedWord g J U) (s : Finset J)
 
 /-- The three cases of [WL] `eq:marked-size`, with `a` the parity amplitude. -/
-def markedAmplitude (a r r' : ℝ) :=
+def markedAmplitude (a r r' : ℝ) : ℝ :=
   if w.touched s = ∅ ∧ w.componentCount s = 1 then a
   else (if w.touched s = ∅ then r else r') ^ w.componentCount s
 
@@ -216,14 +216,21 @@ tensor product. The cut-off hypothesis is local to the marked support. -/
 structure TensorEstimates (K : FluctuationGeometry T ι J g.Idx)
     (D : FluctuationData T F P ι J E) (ν : Seminorm ℝ F) (𝓛 : Set P)
     (t κ₁ r r' e : ℝ) (B : U → ℝ) : Prop where
+  /-- The marked cubes of `G` are the enlarged support `D_G`. -/
   support_eq : K.markedCubes = w.support
+  /-- The ratio `r = b_k / ε_H` is nonnegative. -/
   nonneg : 0 ≤ r
+  /-- The ratio `r′ = b_k / min(ε_H, r_α)` dominates `r`. -/
   le : r ≤ r'
+  /-- The even amplitude `e = c_ev ϑ_k²` is nonnegative. -/
   even_nonneg : 0 ≤ e
+  /-- Each bound `B W` for the member norm `‖Y_W‖_(k)` is nonnegative. -/
   member_nonneg : ∀ u, 0 ≤ B u
+  /-- The bound for `Y_G` on the cutoff domain, with a factor `B W` per `W ∈ 𝔅(G)`. -/
   group : ∀ i ∈ s, ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ D.markedBonds i, ν (A b) < t) →
     ‖D.marked i l A‖ ≤ (if w.members i = ∅ then r else r') ^ #(w.parts i) *
       Real.exp (-(κ₁ - 3) * #(w.cubes i)) * ∏ u ∈ w.members i, B u
+  /-- The bounds for `𝒳_M^ev` and `𝒳_M^od` when `𝔅(M) = ∅` and `n(M) = 1`. -/
   parity : w.touched s = ∅ ∧ w.componentCount s = 1 →
     ∀ l ∈ 𝓛, ∀ A : T → F, (∀ b ∈ K.bondsIn (K.markedUnion s), ν (A b) < t) →
       ‖evenPart (fun A ↦ PiTensorProduct.tprodL ℂ fun i : s ↦ D.marked i l A) A‖ ≤
