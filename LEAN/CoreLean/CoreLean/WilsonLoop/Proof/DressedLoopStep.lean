@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -569,6 +570,15 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`.
+  have _ := @MultiscaleAverages.exists_movedAverageAt
+  have _ := @MultiscaleAverages.MovedAverageAt.norm_le_sq
+  have _ := @MultiscaleAverages.norm_fderiv_firstRemainder
+  have _ := @PairConcrete.Bseq_succ_firstAverage
+  have _ := @PairConcrete.levelRelativeAverage_succ_firstAverage
+  have _ := @PairConcrete.levelRemainder_succ_firstAverage
+  have _ := @PairConcrete.C2_eq_levelC2
+  have _ := @PairConcrete.levelC2_succ_firstAverage
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
