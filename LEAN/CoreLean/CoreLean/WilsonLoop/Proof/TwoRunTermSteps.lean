@@ -288,6 +288,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
+  -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.
+  have _ := @Lattices.SeqDom.exists_isLocalShift_univ
+  have _ := @Lattices.SeqDom.IsLocalShift.N0_fine
   -- S-prop:scalar-defect for P-prop:local-defect
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le

@@ -10,7 +10,7 @@ public import CoreLean.SFProjBridge
 ## Main definitions and statements
 
 * `SeqDom.IsLocalShift` builds run B from A and the domain at B's first positive scale.
-* `Γ_succ` identifies the layers and `Qpseq_shift` compares the Dirichlet averages.
+* `fine_Γ_succ` identifies the layers and `Qpseq_shift` compares the Dirichlet averages.
 
 ## Implementation notes and references
 
@@ -56,7 +56,7 @@ namespace IsLocalShift
 variable {A : SeqDom} (s : A.IsLocalShift)
 
 /-- Run B of Supplement `def:two-local-sequences`, with the same torus, grid and separation. -/
-@[reducible] def fine : SeqDom where
+abbrev fine : SeqDom where
   L := A.L
   L_odd := A.L_odd
   three_le_L := A.three_le_L
@@ -88,37 +88,49 @@ variable {A : SeqDom} (s : A.IsLocalShift)
     | 1, _, h => by rw [A.sp_shift]; exact s.sep (by omega)
     | n + 2, _, h => by rw [A.sp_shift]; exact A.sep (n + 1) (by omega) (by omega)
 
+@[simp] theorem fine_L : s.fine.L = A.L := rfl
+@[simp] theorem fine_k : s.fine.k = A.k + 1 := rfl
+@[simp] theorem fine_mT : s.fine.mT = A.mT := rfl
+@[simp] theorem fine_mM : s.fine.mM = A.mM := rfl
+@[simp] theorem fine_R : s.fine.R = A.R := rfl
+
+/-- The size of B's fine lattice in A's parameters. -/
+theorem N0_fine : SequenceAverages.N0 s.fine = nn (hS A) A.mT (A.k + 1) 0 := rfl
+
+/-- The two sequences have the same lattice on each shared scale. -/
+@[simp] theorem fine_TL_succ (n : ℕ) : s.fine.TL (n + 1) = A.TL n := by
+  exact congrArg (Lat (ellT A.L A.mT)) (A.sp_shift n)
+
 /-- A's Dirichlet domain, read on its fine sites (Supplement `def:two-local-sequences`(ii)). -/
 def dir : Set (Site (SequenceAverages.N0 A)) := A.ef ⁻¹' s.E
 
-@[simp] theorem Ω_one : s.fine.Ω 1 = s.E := rfl
+@[simp] theorem fine_Ω_one : s.fine.Ω 1 = s.E := rfl
 
 /-- [WL] `eq:shared-shells` at positive scales. -/
-theorem Ω_succ {n : ℕ} (hn : 0 < n) : s.fine.Ω (n + 1) = A.Ω n := by
+theorem fine_Ω_succ {n : ℕ} (hn : 0 < n) : s.fine.Ω (n + 1) = A.Ω n := by
   cases n with
   | zero => omega
   | succ => rfl
 
-/-- The shared layers of Supplement `def:two-local-sequences`(i), including the cut at zero. -/
-theorem Γ_succ (n : ℕ) : s.fine.Γ (n + 1) = A.Γ n ∩ s.E := by
-  have hΩ : s.fine.Ω (n + 1) = A.Ω n ∩ s.E := by
-    cases n with
-    | zero => rw [A.Ω_zero, univ_inter, s.Ω_one]
-    | succ n => exact (inter_eq_left.mpr ((A.Ω_anti (Nat.succ_pos n)).trans s.sub)).symm
-  have ht : s.fine.TL (n + 1) = A.TL n := by
-    change Lat _ (sp A.L (A.k + 1) (n + 1)) = _
-    rw [A.sp_shift]
-    rfl
-  rw [Γ, hΩ, ht, s.Ω_succ (Nat.succ_pos n), Γ]
-  grind
+/-- At positive shared scales the whole layer agrees ([WL] `eq:shared-shells`). -/
+theorem fine_Γ_succ_of_pos {n : ℕ} (hn : 0 < n) : s.fine.Γ (n + 1) = A.Γ n := by
+  rw [Γ, s.fine_Ω_succ hn, s.fine_TL_succ, s.fine_Ω_succ (Nat.succ_pos n), Γ]
 
-theorem Γ_succ_of_pos {n : ℕ} (hn : 0 < n) : s.fine.Γ (n + 1) = A.Γ n := by
-  rw [s.Γ_succ]
+/-- The shared layers of Supplement `def:two-local-sequences`(i), including the cut at zero. -/
+theorem fine_Γ_succ (n : ℕ) : s.fine.Γ (n + 1) = A.Γ n ∩ s.E := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [Γ, s.fine_Ω_one, s.fine_TL_succ, s.fine_Ω_succ one_pos, Γ, A.Ω_zero]
+    grind
+  rw [s.fine_Γ_succ_of_pos hn]
+  symm
   exact inter_eq_left.mpr fun _ hy ↦ s.sub (A.Ω_anti hn hy.1.1)
 
 /-- The same determining point on B's layer (Supplement `lem:two-run-averages`(iv)). -/
 def shift (y : BPt A) (hy : y.1.2 ∈ s.E) : BPt s.fine :=
-  ⟨(y.1.1 + 1, y.1.2), Nat.succ_le_succ y.2.1, (s.Γ_succ _).symm ▸ ⟨y.2.2, hy⟩⟩
+  ⟨(y.1.1 + 1, y.1.2), Nat.succ_le_succ y.2.1, (s.fine_Γ_succ _).symm ▸ ⟨y.2.2, hy⟩⟩
+
+@[simp] theorem shift_fst (y : BPt A) (hy : y.1.2 ∈ s.E) :
+    (s.shift y hy).1 = (y.1.1 + 1, y.1.2) := rfl
 
 @[simp] theorem ay_shift (y : BPt A) (hy : y.1.2 ∈ s.E) : (s.shift y hy).ay = y.ay :=
   A.sp_shift _
@@ -133,16 +145,15 @@ theorem crd_shift (y : BPt A) :
   change levelPoint A y.1.1 _ = levelPoint A y.1.1 _
   rw [levelPoint_crd A y.2.1 y.2.2.1.2]
   have ht : y.1.2 ∈ s.fine.TL (y.1.1 + 1) := by
-    change y.1.2 ∈ Lat _ (sp A.L (A.k + 1) (y.1.1 + 1))
-    rw [A.sp_shift]
+    rw [s.fine_TL_succ]
     exact y.2.2.1.2
   have hk : y.1.1 + 1 ≤ s.fine.k := Nat.succ_le_succ y.2.1
   refine Eq.trans ?_ (levelPoint_crd s.fine hk ht)
   funext ν
   rw [levelPoint_apply A y.2.1, levelPoint_apply s.fine hk]
-  erw [Site.val_cast_apply (nn_succ_succ (hS A) A.mT A.k y.1.1) _ ν]
-  rw [show sp s.fine.L s.fine.k (y.1.1 + 1) = sp A.L A.k y.1.1 from A.sp_shift _]
-  rfl
+  simp only [fine_L, fine_k, fine_mT, A.sp_shift]
+  exact congrArg (fun a : ℕ ↦ ((a * sp A.L A.k y.1.1 : ℝ) : AddCircle (ellT A.L A.mT)))
+    (Site.val_cast_apply (nn_succ_succ (hS A) A.mT A.k y.1.1) _ ν)
 
 variable {N : ℕ}
 
@@ -157,8 +168,7 @@ theorem Qpseq_indicator (V : Config N (SequenceAverages.N0 A))
   · rw [Qpseq_scale_zero _ _ _ _ _ _ h, Qpseq_scale_zero _ _ _ _ _ _ h]
     apply indicator_of_mem
     change A.ef (crd A 0 y.1.2) ∈ s.E
-    rwa [show A.ef (crd A 0 y.1.2) = y.1.2 from
-      levelPoint_crd A (Nat.zero_le _) (T_zero_of_mem A y.2.2.1.2)]
+    rwa [BlockFormDirichlet.LayerBump.ef_crd0 A (T_zero_of_mem A y.2.2.1.2)]
   obtain ⟨hz, he⟩ := ptOfBP_spec A y
   have hj : 1 ≤ A.toDomSeq.sc (ptOfBP A y) :=
     h.trans_eq (congrArg (fun b : BPt A ↦ b.1.1) he.symm)
@@ -180,9 +190,8 @@ theorem Qpseq_shift (U : Config N (SequenceAverages.N0 s.fine))
     (fun _ ↦ True) logM U f y.1.1) (crd A y.1.1 y.1.2)
   refine Eq.trans ?_ he
   rw [← s.crd_shift y]
-  erw [Form0.castₗ_apply_cast]
-  rfl
-
+  symm
+  apply Form0.castₗ_apply_cast
 
 /-- Transfer a sum on A with zero terms off the Dirichlet domain to B with zero terms
 on the extra shell (Supplement `prop:scalar-defect`, averaging part). -/
@@ -193,10 +202,10 @@ theorem sum_shift {M : Type*} [AddCommMonoid M] (f : BPt A → M) (g : BPt s.fin
     (fun _ _ _ ↦ Finset.mem_univ _) ?_ ?_ (fun y _ _ ↦ h y _)
   · intro y _ _ z _ _ he
     apply Subtype.ext
-    simpa [shift, Prod.ext_iff] using congrArg Subtype.val he
+    simpa [Prod.ext_iff] using congrArg Subtype.val he
   · rintro ⟨⟨_ | n, p⟩, hk, hp⟩ _ hn
     · exact (hn (hB _ rfl)).elim
-    rw [s.Γ_succ] at hp
+    rw [s.fine_Γ_succ] at hp
     let y : BPt A := ⟨(n, p), Nat.le_of_succ_le_succ hk, hp.1⟩
     exact ⟨y, Finset.mem_univ _, by rw [h y hp.2]; exact hn, rfl⟩
 

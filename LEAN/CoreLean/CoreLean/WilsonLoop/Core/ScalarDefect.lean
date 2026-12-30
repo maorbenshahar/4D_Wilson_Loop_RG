@@ -1,8 +1,8 @@
 module
 
+public import CoreLean.WilsonLoop.Core.CellUnionBall
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
-public import CoreLean.CubeGeometry
 public import CoreLean.SFFarTerm
 public import CoreLean.WalkSmall
 public import CoreLean.WalkHloc
@@ -65,12 +65,16 @@ theorem pairForm0_shellSource (f v : Form0 N (SequenceAverages.N0 S)) :
   push_cast
   field_simp
 
+/-- The scalar constraint operator uses the layer coefficients of Core `eq:constraint-forms`. -/
+theorem constraintOp0_eq_shellSource (aa : ℝ) (v : Form0 N (SequenceAverages.N0 S)) :
+    constraintOp0 S inN log U aa v = shellSource S inN log U (aseq aa S.L) v := rfl
+
 /-- The scalar bilinear constraint form, Core `eq:constraint-forms`. -/
-theorem constraintOp0_bilinear (aa : ℝ) (f v : Form0 N (SequenceAverages.N0 S)) :
+theorem pairForm0_constraintOp0 (aa : ℝ) (f v : Form0 N (SequenceAverages.N0 S)) :
     pairForm0 (aC S) f (constraintOp0 S inN log U aa v) =
       ∑ y : BPt S, (aseq aa S.L y.1.1 : ℂ) * (y.ay : ℂ) ^ 2 *
         ntr (Qpseq S inN log U f y * Qpseq S inN log U v y) := by
-  exact pairForm0_shellSource S inN log U (aseq aa S.L) f v
+  rw [constraintOp0_eq_shellSource, pairForm0_shellSource]
 
 /-- The signed coefficients in B's indices (Supplement `prop:scalar-defect`). -/
 def averagingCoeff (aa : ℝ) (L : ℕ) : ℕ → ℝ
@@ -99,8 +103,7 @@ theorem Qpseq_restrictQp_eq_zero (v : Form0 N (SequenceAverages.N0 s.fine))
   rw [Qpseq_scale_zero _ _ _ _ _ _ h, restrictQp]
   apply Set.indicator_of_notMem
   change A.ef (crd A 0 y.1.2) ∉ s.E
-  rwa [show A.ef (crd A 0 y.1.2) = y.1.2 from
-    RetainedGauge.levelPoint_crd A (Nat.zero_le _) (T_zero_of_mem A y.2.2.1.2)]
+  rwa [BlockFormDirichlet.LayerBump.ef_crd0 A (T_zero_of_mem A y.2.2.1.2)]
 
 /-- The averaging part of Supplement `prop:scalar-defect`, as an identity on all forms. -/
 theorem averagingDefect_eq (aa : ℝ) (f v : Form0 N (SequenceAverages.N0 s.fine)) :
@@ -110,7 +113,7 @@ theorem averagingDefect_eq (aa : ℝ) (f v : Form0 N (SequenceAverages.N0 s.fine
       pairForm0 (aC s.fine) f (constraintOp0 s.fine (fun _ ↦ True) logM U aa v) =
       pairForm0 (aC s.fine) f
         (shellSource s.fine (fun _ ↦ True) logM U (averagingCoeff aa A.L) v) := by
-  rw [constraintOp0_bilinear, constraintOp0_bilinear, pairForm0_shellSource,
+  rw [pairForm0_constraintOp0, pairForm0_constraintOp0, pairForm0_shellSource,
     sub_eq_iff_eq_add, ← Finset.sum_add_distrib]
   apply s.sum_shift
   · intro y hy
@@ -119,7 +122,7 @@ theorem averagingDefect_eq (aa : ℝ) (f v : Form0 N (SequenceAverages.N0 s.fine
     simp [hy, averagingCoeff, aseq]
   · intro y hy
     rw [s.Qpseq_shift U f y hy, s.Qpseq_shift U v y hy, s.ay_shift]
-    simp only [shift, averagingCoeff, fine, restrictQp, Complex.ofReal_sub]
+    simp only [shift_fst, averagingCoeff, fine_L, restrictQp, Complex.ofReal_sub]
     ring
 
 end Lattices.SeqDom.IsLocalShift
@@ -259,22 +262,23 @@ local notation "LB" => cubeSpec s.fine e m' r hme heM (j + 1) (Nat.succ_le_succ 
 
 /-- The radii of the two sequences agree ([WL] `eq:local-sequence`). -/
 theorem cubeSpec_ρ_succ (n : ℕ) : (LB).ρ (n + 1) = (LA).ρ n := by
-  simp only [cubeSpec, sM, fine, ← Finset.sum_Ico_add' _ n j 1, S.sp_shift]
+  simp only [cubeSpec, sM, ← Finset.sum_Ico_add' _ n j 1, S.sp_shift]
 
 /-- The grid sides of the local sequences agree (Supplement `def:two-local-sequences`). -/
 theorem cubeSpec_sl_succ (n : ℕ) : (LB).sl (n + 1) = (LA).sl n := by
-  simp only [LocalSpec.sl, cubeSpec, fine, S.sp_shift]
+  simp only [LocalSpec.sl, cubeSpec, S.sp_shift]
 
 /-- Positive domains of the same cube in both runs ([WL] `eq:shared-shells`). -/
 theorem cubeSpec_Ω_succ (hj₀ : 0 < j) {n : ℕ} (hn : 0 < n) :
     (LB).Ωl (n + 1) = (LA).Ωl n := by
   rw [LocalSpec.Ωl_of_ne _ (Nat.succ_ne_zero _), LocalSpec.Ωl_of_ne _ hn.ne',
     s.cubeSpec_sl_succ r hme heM hj c n]
-  have hρ₁ : (LB).ρ1 = (LA).ρ1 := by simp only [cubeSpec, sM, fine, S.sp_shift]
+  have hρ₁ : (LB).ρ1 = (LA).ρ1 := by
+    simp only [cubeSpec, sM, S.sp_shift]
   congr 1
   rw [LocalSpec.tgt, LocalSpec.tgt, show (LB).j = j + 1 from rfl, show (LA).j = j from rfl,
     s.cubeSpec_ρ_succ r hme heM hj c n, s.cubeSpec_ρ_succ r hme heM hj c j, hρ₁,
-    s.Ω_succ hj₀, s.Ω_succ (Nat.succ_pos j)]
+    s.fine_Ω_succ hj₀, s.fine_Ω_succ (Nat.succ_pos j)]
   simp only [Nat.succ_eq_add_one, Nat.add_lt_add_iff_right, Nat.add_right_cancel_iff]
   rfl
 
@@ -288,59 +292,96 @@ def cubeShift (hj₀ : 0 < j) : (LA).toSeqDom.IsLocalShift where
     exact (LB).toSeqDom.Ω_succ 1
   cells := by
     have h := (LB).toSeqDom.cubes 1 le_rfl (Nat.succ_pos _)
-    simpa only [LocalSpec.toSeqDom, fine, S.sp_shift, cubeSpec] using h
+    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
   sep := by
     intro hk
     change 0 < S.k at hk
     have h := (LB).toSeqDom.sep 1 le_rfl (Nat.succ_lt_succ hk)
     change _ → ((LA).Ωl 1).Nonempty → _ < setDist _ ((LA).Ωl 1)
     rw [← s.cubeSpec_Ω_succ r hme heM hj c hj₀ one_pos]
-    simpa only [LocalSpec.toSeqDom, fine, S.sp_shift, cubeSpec] using h
+    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
 
 /-- Run B really is the `cubeSpec` of the same centre at the next scale. -/
 theorem cubeShift_fine (hj₀ : 0 < j) :
     (s.cubeShift r hme heM hj c hj₀).fine = (LB).toSeqDom := by
-  refine (SeqDom.mk.injEq ..).mpr ⟨rfl, rfl, rfl, rfl, rfl, heq_of_eq ?_⟩
+  let t := s.cubeShift r hme heM hj c hj₀
+  refine (SeqDom.mk.injEq ..).mpr
+    ⟨t.fine_L, t.fine_k, t.fine_mT, t.fine_mM, t.fine_R, heq_of_eq ?_⟩
   funext n
   match n with
   | 0 => rfl
   | 1 => rfl
   | n + 2 => exact (s.cubeSpec_Ω_succ r hme heM hj c hj₀ (Nat.succ_pos n)).symm
 
-/-- A closed cube centred at a grid corner with integral radius is a union of grid cells
+/-- The side of the walk grid is an integral multiple of the finest local cell side
 ([WL] `eq:local-sequence`). -/
-theorem _root_.CoreLean.WalkLocal.cellUnion_ball_corner {p a : ℝ} (ha : 0 < a) {z : Tor p}
-    (hz : ∀ ν, CubeGeometry.IsCornerC p a (z ν)) (R : ℕ) :
-    cellUnion a (Metric.closedBall z ((R + 1) * a)) =
-      Metric.closedBall z ((R + 1) * a) := by
-  refine Set.Subset.antisymm (cellUnion_subset _ _) fun x hx ↦ ?_
-  rw [Metric.mem_closedBall, dist_eq_norm] at hx
-  choose g hg hxg hgz using fun ν ↦ CubeGeometry.coord_cover ha (hz ν) R
-    (t := x ν) ((coord_le (x - z) ν).trans hx)
-  refine Set.mem_iUnion₂.mpr ⟨g, ⟨hg, ?_⟩, mem_cell.mpr
-    ((pi_norm_le_iff_of_nonneg (by positivity)).mpr hxg)⟩
-  intro y hy
-  rw [Metric.mem_closedBall, dist_eq_norm]
-  have h : ‖g - z‖ ≤ (R + 1 / 2) * a := (pi_norm_le_iff_of_nonneg (by positivity)).mpr hgz
-  exact (norm_sub_le_norm_sub_add_norm_sub y g z).trans (by linarith [mem_cell.mp hy])
+theorem sM_eq_mul_sl : sM S j = ((S.L ^ (S.mM - m' + j) : ℕ) : ℝ) * (LA).sl 0 := by
+  have hpow : (S.L : ℝ) ^ (S.mM - m' + j) * S.L ^ m' =
+      (S.L : ℝ) ^ S.mM * S.L ^ j := by rw [← pow_add, ← pow_add]; congr 1; omega
+  simp only [sM, LocalSpec.sl, cubeSpec, sp, pow_zero, Nat.cast_pow]
+  linear_combination -eta S.L S.k * hpow
+
+/-- The Dirichlet radius is a positive integral multiple of the finest local cell side
+([WL] `eq:local-sequence`). -/
+theorem ρ_zero_eq_mul_sl : ∃ R : ℕ, (LA).ρ 0 = (R + 1 : ℝ) * (LA).sl 0 := by
+  let R := (5 + r) * S.L ^ (S.mM - m' + j) + 2 * S.L ^ (e - m') * ∑ i ∈ Finset.Ico 0 j, S.L ^ i
+  have hR : 0 < R := by unfold R; have := S.Lpos; positivity
+  obtain ⟨a, ha⟩ := Nat.exists_eq_succ_of_ne_zero hR.ne'
+  refine ⟨a, ?_⟩
+  rw [← Nat.cast_succ, ← ha]
+  change (5 + r : ℝ) * sM S j + 2 * ((S.L ^ e : ℕ) : ℝ) *
+    ∑ i ∈ Finset.Ico 0 j, sp S.L S.k i = _
+  rw [sM_eq_mul_sl r hme heM hj c]
+  have hpow : (S.L : ℝ) ^ (e - m') * S.L ^ m' = (S.L : ℝ) ^ e := by
+    rw [← pow_add, Nat.sub_add_cancel (by omega)]
+  simp only [R, LocalSpec.sl, cubeSpec, sp, pow_zero, ← Finset.sum_mul]
+  push_cast
+  linear_combination -2 * (∑ i ∈ Finset.Ico 0 j, (S.L : ℝ) ^ i) * eta S.L S.k * hpow
+
+section WalkCube
+
+variable (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
+  {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
+  (hq₀ : 0 < q.1.val)
+
+/-- Run B's local sequence at the shared centre (Supplement `def:two-local-sequences`(i)). -/
+def walkCubeSpecB : LocalSpec s.fine :=
+  cubeSpec s.fine e m' r hme heM (q.1.val + 1) (Nat.succ_le_succ (isWalkCube_of_InD hM hR hq).hj)
+    (cubeC (S := S) hM hR (q := q))
+
+/-- The shift on the local sequences of a walk cube (Supplement `def:two-local-sequences`(i)). -/
+def walkCubeShift : (cubeLoc hM hR hme heM (r := r) hq).toSeqDom.IsLocalShift :=
+  s.cubeShift r hme heM (isWalkCube_of_InD hM hR hq).hj (cubeC (S := S) hM hR (q := q)) hq₀
+
+/-- The shifted local sequence is the one for B at the next scale. -/
+theorem walkCubeShift_fine :
+    (s.walkCubeShift r hme heM hM hR hq hq₀).fine =
+      (s.walkCubeSpecB r hme heM hM hR hq).toSeqDom :=
+  s.cubeShift_fine r hme heM _ _ hq₀
+
+/-- The Dirichlet domain on B's fine sites (Supplement `def:two-local-sequences`(ii)). -/
+def walkCubeDomB : Set (Site (SequenceAverages.N0 s.fine)) :=
+  {x | dist (s.fine.ef x) (cubeC (S := S) hM hR (q := q)) ≤
+    (s.walkCubeSpecB r hme heM hM hR hq).ρ 0}
+
+/-- The configurations of a cube in Supplement `def:two-local-sequences`(iii). For the
+enlargement of order `r` the same nine layers of smallness are required around it. -/
+def IsCubePair (G : GaugeGroup N) (q : (WalkBridge.toScales S hM hR).Idx)
+    (U : Config N (SequenceAverages.N0 s.fine)) (α : ℝ) : Prop :=
+  SmallOn G s.fine (q.1.val + 1)
+    (tcube s.fine (q.1.val + 1) (cubeC (S := S) hM hR (q := q)) (r + 9)) U α 0 ∧
+  SmallOn G S q.1 (tcube S q.1 (cubeC (S := S) hM hR (q := q)) (r + 9))
+    (firstAverage (fun _ ↦ True) logM U) α 0
 
 /-- The index one domain of B restricted to A's sites is `cubeDir` ([WL] `eq:shared-shells`).
 The faces are at half-odd multiples of the cell side, so no site is on one. -/
-theorem cubeShift_dir (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
-    {q : (WalkBridge.toScales S hM hR).Idx} (hq : (WalkBridge.toDomains S hM hR).InD q)
-    (hq₀ : 0 < q.1.val) :
-    (s.cubeShift r hme heM (isWalkCube_of_InD hM hR hq).hj
-      (cubeC (S := S) hM hR (q := q)) hq₀).dir =
-      cubeDir hM hR hme heM (r := r) hq := by
+theorem cubeShift_dir :
+    (s.walkCubeShift r hme heM hM hR hq hq₀).dir = cubeDir hM hR hme heM (r := r) hq := by
   let j := q.1.val
   let z := cubeC hM hR (q := q)
   let l := cubeLoc hM hR hme heM (r := r) hq
   let K := S.L ^ (S.mM - m' + j)
-  have hside : sM S j = (K : ℝ) * l.sl 0 := by
-    have hpow : (S.L : ℝ) ^ (S.mM - m' + j) * S.L ^ m' =
-        (S.L : ℝ) ^ S.mM * S.L ^ j := by rw [← pow_add, ← pow_add]; congr 1; omega
-    simp only [sM, K, l, LocalSpec.sl, cubeLoc, cubeSpec, sp, pow_zero, Nat.cast_pow]
-    linear_combination -eta S.L S.k * hpow
+  have hside : sM S j = (K : ℝ) * l.sl 0 := sM_eq_mul_sl r hme heM l.hj z
   have hz (ν) : CubeGeometry.IsCornerC (ellT S.L S.mT) (l.sl 0) (z ν) := by
     obtain ⟨d, hd⟩ : Odd K := S.L_odd.pow
     refine ⟨((q.2 ν).val * K + d + 1 : ℕ), ?_⟩
@@ -349,25 +390,15 @@ theorem cubeShift_dir (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R)
     congr 1
     push_cast
     ring
-  let R := (5 + r) * K + 2 * S.L ^ (e - m') * ∑ i ∈ Finset.Ico 0 j, S.L ^ i
-  have hr : l.ρ 0 = (R : ℝ) * l.sl 0 := by
-    change (5 + r : ℝ) * sM S j + 2 * ((S.L ^ e : ℕ) : ℝ) *
-      ∑ i ∈ Finset.Ico 0 j, sp S.L S.k i = _
-    rw [hside]
-    have hpow : (S.L : ℝ) ^ (e - m') * S.L ^ m' = (S.L : ℝ) ^ e := by
-      rw [← pow_add, Nat.sub_add_cancel (by omega)]
-    simp only [R, l, LocalSpec.sl, cubeLoc, cubeSpec, sp, pow_zero, ← Finset.sum_mul]
-    push_cast
-    linear_combination -2 * (∑ i ∈ Finset.Ico 0 j, (S.L : ℝ) ^ i) * eta S.L S.k * hpow
-  have hR' : 0 < R := by unfold R K; have := S.Lpos; positivity
-  obtain ⟨a, ha⟩ := Nat.exists_eq_succ_of_ne_zero hR'.ne'
-  rw [ha, Nat.cast_succ] at hr
-  let b := cubeSpec s.fine e m' r hme heM (j + 1) (Nat.succ_le_succ l.hj) z
+  obtain ⟨a, hr⟩ : ∃ a : ℕ, l.ρ 0 = (a + 1 : ℝ) * l.sl 0 := ρ_zero_eq_mul_sl r hme heM l.hj z
+  let b := s.walkCubeSpecB r hme heM hM hR hq
   change S.ef ⁻¹' b.Ωl 1 = S.ef ⁻¹' Metric.closedBall z (l.ρ 0)
   rw [b.Ωl_of_ne one_ne_zero, b.tgt_lt (show 1 < j + 1 from Nat.succ_lt_succ hq₀),
     show b.sl 1 = l.sl 0 from s.cubeSpec_sl_succ r hme heM l.hj z 0,
     show b.ρ 1 = l.ρ 0 from s.cubeSpec_ρ_succ r hme heM l.hj z 0, hr]
   exact congrArg (Set.preimage S.ef) (cellUnion_ball_corner (l.sl_pos 0) hz a)
+
+end WalkCube
 
 /-- [WL] `eq:defect-form`, `eq:defect-sources` for the scalar operators, with B's indices.
 The exponent is zero on the extra shell and the first shared shell. -/
@@ -390,27 +421,19 @@ end Lattices.SeqDom.IsLocalShift
 
 /-- Supplement `prop:scalar-defect`, with the smallness threshold chosen uniformly in the
 walk regime before the fields, and the constant independent of both sequences and the cube.
-The centre of B's cube is given directly, avoiding a cast of the partition index. -/
-theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) (hL : 28 ≤ L) :
+The case `r = 0` is the original cube. For `r > 0` both local sequences and the region
+of smallness are enlarged by `r`. -/
+theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
-      ∀ (S : SeqDom) (_ : S.L = L) (s : S.IsLocalShift)
-        (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (e m' : ℕ)
+      ∀ (S : SeqDom) (hSL : S.L = L) (s : S.IsLocalShift)
+        (hM : 12 ≤ S.L ^ S.mM) (hR : 12 * S.L ≤ S.R) (e m' r : ℕ)
         (hme : m' + 1 ≤ e) (heM : e + 1 ≤ S.mM) (q : (WalkBridge.toScales S hM hR).Idx)
         (hq : (WalkBridge.toDomains S hM hR).InD q) (hj : 0 < q.1.val)
-        (U : Config N (SequenceAverages.N0 s.fine)),
-        SmallOn G s.fine (q.1.val + 1)
-          (tcube s.fine (q.1.val + 1) (cubeC (S := S) hM hR (q := q)) 9) U α 0 →
-        SmallOn G S q.1 (tcube S q.1 (cubeC (S := S) hM hR (q := q)) 9)
-          (firstAverage (fun _ ↦ True) logM U) α 0 →
-        (s.cubeShift 0 hme heM (isWalkCube_of_InD hM hR hq).hj
-          (cubeC (S := S) hM hR (q := q)) hj).HasScalarDefectSources U
-          {x | dist (s.fine.ef x) (cubeC (S := S) hM hR (q := q)) ≤
-            (cubeSpec s.fine e m' 0 hme heM (q.1.val + 1)
-              (Nat.succ_le_succ (isWalkCube_of_InD hM hR hq).hj)
-              (cubeC (S := S) hM hR (q := q))).ρ 0}
-          aa β C := by
+        (U : Config N (SequenceAverages.N0 s.fine)), s.IsCubePair r hM hR G q U α →
+        (s.walkCubeShift r hme heM hM hR hq hj).HasScalarDefectSources U
+          (s.walkCubeDomB r hme heM hM hR hq) aa β C := by
   -- The remaining steps are unitarity of the cube transports and the difference part.
-  have _ := @SeqDom.IsLocalShift.cubeShift_fine
+  have _ := @SeqDom.IsLocalShift.walkCubeShift_fine
   have _ := @SeqDom.IsLocalShift.cubeShift_dir
   have _ := @SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @norm_averagingSource_le
