@@ -4734,6 +4734,7 @@ public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.BackgroundAverages
+public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath

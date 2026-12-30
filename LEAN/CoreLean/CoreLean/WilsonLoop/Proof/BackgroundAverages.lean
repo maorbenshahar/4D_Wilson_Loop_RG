@@ -27,7 +27,8 @@ descent of the test functions:
 * `U_n` is minimal for `V*_i`, and is the background `U_i(V*_i)` (Core `prop:comparison`(i)).
 
 The descent of the test functions (`χ_i = 1` at `V*_i`), the history of `V*_i` and the sharp bound
-`2 B₃ ε_n` of the fine plaquettes are the second half of the lemma and are not proved here.
+`2 B₃ ε_n` of the fine plaquettes are in `Proof/BackgroundHistory.lean`, and the lemma on the runs
+in `Proof/BackgroundAveragesRun.lean`.
 
 ## Main definitions
 

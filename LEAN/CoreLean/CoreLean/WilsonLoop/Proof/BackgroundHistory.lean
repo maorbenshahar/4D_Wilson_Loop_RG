@@ -2,7 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.LabelValue
 public import CoreLean.WilsonLoop.Core.StepTopLayer
-public import CoreLean.WilsonLoop.Core.TrivialFactorSymmetry
+public import CoreLean.WilsonLoop.Core.StepOuterWeightContinuity
+public import CoreLean.WilsonLoop.Core.TrivialStepWeight
 public import CoreLean.WilsonLoop.Core.TrivialTerm
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 
@@ -36,12 +37,16 @@ of `χ_i`, since `M(V*_{i-1}) = V*_i`, and the argument descends.
 * `OldTestsConstants.Holds.deviation_le_of_stepEvaluationField_eq`: `lem:old-tests`(iii) at a field
   which is its own evaluation field.
 * `OldTestsConstants.Holds.deviationTestProduct_eq_one`, `.stepTestsPass_of_region_eq_univ`,
-  `.labelTest_eq_one`: one step of the descent.
-* `HistoryTests.IsFlatBackground.regionTest_eq_one`, `.stepTestsPass`: the descent.
+  `.regionTest_eq_one`: one step of the descent.
+* `HistoryTests.IsFlatBackground.regionTest_eq_one`, `.labelTest_eq_one`, `.stepTestsPass`: the
+  descent.
 * `HistoryTests.IsFlatBackground.plaqDev_le`: the bound of the fine plaquettes.
 * `HistoryTests.IsFlatBackground.hasHistory`: the averages have a history.
-* `ParameterConstants.ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground` (open): the
-  integrand of a flat term of the run does not vanish at the averages.
+* `HistoryTests.IsFlatBackground.torusReference_averages`, `.plaqDev_averages_lt`,
+  `.continuousAt_regionTest`: `V^{(i)} = V*_i` at the block field `V*_{i+1}`, the plaquettes of the
+  averages lie strictly below the levels of the steps, and the test functions are continuous there.
+  `Proof/BackgroundAveragesRun.lean` derives from them that the integrands of the flat terms of the
+  run do not vanish at the averages.
 
 ## Implementation notes
 
@@ -238,10 +243,6 @@ theorem regionTest_eq_one (X : Finset (Site C.size)) : H.regionTest n hk.le X Vn
     rw [hσ, univ_subset_iff.1 (subset_enlarge univ), unionSites_univ]
     exact mem_inner.2 (subset_univ _)
 
-/-- **The test function of every label of the order `n` equals one** (`regionTest_eq_one`). -/
-theorem labelTest_eq_one (ℓ' : Label C n) : H.labelTest ℓ' Vn = 1 :=
-  h.regionTest_eq_one hnum hσ hP hreg hV _
-
 end OldTestsConstants.Holds
 
 /-! ### The history of data along a flat formation -/
@@ -372,6 +373,21 @@ theorem stepEvaluationField_eq (h : H.IsFlatBackground O n hn ε U)
       ← Label.background_of_ord_ne_zero _ _ i.succ_ne_zero, ← Label.backgroundField_eq, hU]
   rw [H.stepEvaluationField_eq, hmin, Data.averages_apply_of_le]
 
+/-- **`V^{(i)} = V*_i` at the block field `V*_{i+1}`** ([WL] `lem:background-averages`), for the
+field `V^{(i)}` of the flat step as a function of the block field (`torusReference`). -/
+theorem torusReference_averages (h : H.IsFlatBackground O n hn ε U)
+    (hS : H.MinimiserSetting K hr hG eMc) {i : ℕ} (hi : i < n) :
+    H.torusReference (hi.trans_le hn) (Data.averages H.cubeTest.hr U (i + 1)) =
+      Data.averages H.cubeTest.hr U i := by
+  have hℓ : (Label.top C i (hi.le.trans hn)).NoLargeFields := Label.noLargeFields_iff_eq_top.2 rfl
+  have hLR := (h.numbers i hi).lt_eight_mul_L_mul_R
+  refine Eq.trans ?_ (h.stepEvaluationField_eq hS hi (hk := hi.trans_le hn) (hLR := hLR)
+    (Label.univStepTermIndex hℓ).newΛ_choice)
+  refine (DomainSeq.evaluationField_torus_congr H.cubeTest.hr ?_ rfl _ _ _ _ i _ ?_).symm
+  · rw [Label.toDomainSeq_step]
+    exact hℓ.stepSeq_eq rfl
+  · rw [Data.afterStep_averages, Function.update_self]
+
 variable (h : H.IsFlatBackground O n hn ε U) (hS : H.MinimiserSetting K hr hG eMc)
   (hO : K.IsOldTestsConstants hr hG eMc O)
 include h hS hO
@@ -380,7 +396,7 @@ include h hS hO
 `χ_i = 1` at `V*_i`, and the deviation factors of the step `i + 1` are one there. -/
 private theorem descent_step {i : ℕ} (hi : i < n)
     (hP : H.regionTest (i + 1) (hi.trans_le hn) univ (Data.averages H.cubeTest.hr U (i + 1)) ≠ 0) :
-    H.regionTest i (hi.trans_le hn).le univ (Data.averages H.cubeTest.hr U i) = 1 ∧
+    (∀ X, H.regionTest i (hi.trans_le hn).le X (Data.averages H.cubeTest.hr U i) = 1) ∧
       H.deviationTestProduct i (hi.trans_le hn) univ (Data.averages H.cubeTest.hr U i) = 1 := by
   have hk := hi.trans_le hn
   have hℓ : (Label.top C i hk.le).NoLargeFields := Label.noLargeFields_iff_eq_top.2 rfl
@@ -392,7 +408,7 @@ private theorem descent_step {i : ℕ} (hi : i < n)
   have hreg := h.oldTestsRegular hi hℓ (hk := hk) (Label.univStepTermIndex hℓ).choice
     hnum.lt_eight_mul_L_mul_R (heM₁ := hS.eM₁_le) (R₂ := K.R₂)
   have hV := h.stepEvaluationField_eq hS hi (hLR := hnum.lt_eight_mul_L_mul_R) hσ
-  exact ⟨hH.regionTest_eq_one hnum rfl hP' hreg hV univ,
+  exact ⟨hH.regionTest_eq_one hnum rfl hP' hreg hV,
     hH.deviationTestProduct_eq_one hnum rfl hP' hreg hV⟩
 
 variable (hχ : H.regionTest n hn univ (Data.averages H.cubeTest.hr U n) ≠ 0)
@@ -403,26 +419,24 @@ theorem regionTest_ne_zero {i : ℕ} (hi : i ≤ n) :
     H.regionTest i (hi.trans hn) univ (Data.averages H.cubeTest.hr U i) ≠ 0 := by
   induction hi using Nat.decreasingInduction with
   | self => exact hχ
-  | of_succ i hi ih => exact (h.descent_step hS hO hi ih).1 ▸ one_ne_zero
+  | of_succ i hi ih => exact (h.descent_step hS hO hi ih).1 univ ▸ one_ne_zero
 
 /-- **Every factor of `χ_i` equals one at `V*_i`** for `i < n` ([WL] `lem:background-averages`),
-if `χ_n(𝕋)` does not vanish at `V*_n`. -/
-theorem regionTest_eq_one {i : ℕ} (hi : i < n) :
-    H.regionTest i (hi.trans_le hn).le univ (Data.averages H.cubeTest.hr U i) = 1 :=
-  (h.descent_step hS hO hi (h.regionTest_ne_zero hS hO hχ hi)).1
+on every set `X` of sites, if `χ_n(𝕋)` does not vanish at `V*_n`. -/
+theorem regionTest_eq_one {i : ℕ} (hi : i < n) (X : Finset (Site C.size)) :
+    H.regionTest i (hi.trans_le hn).le X (Data.averages H.cubeTest.hr U i) = 1 :=
+  (h.descent_step hS hO hi (h.regionTest_ne_zero hS hO hχ hi)).1 X
 
 /-- **The deviation factors of the step `i + 1` equal one at `V*_i`** for `i < n`. -/
 theorem deviationTestProduct_eq_one {i : ℕ} (hi : i < n) :
     H.deviationTestProduct i (hi.trans_le hn) univ (Data.averages H.cubeTest.hr U i) = 1 :=
   (h.descent_step hS hO hi (h.regionTest_ne_zero hS hO hχ hi)).2
 
-/-- **The test function of a label without large-field regions equals one at `V*_i`** for
-`i < n`. -/
-theorem labelTest_eq_one {i : ℕ} (hi : i < n) {ℓ : Label C i} (hℓ : ℓ.NoLargeFields) :
-    H.labelTest ℓ (Data.averages H.cubeTest.hr U i) = 1 := by
-  rw [H.labelTest_of_relicsAt_eq_empty ℓ (by simp [Label.relicsAt, hℓ.relics_eq_empty]),
-    hℓ.Ω_eq_univ le_rfl]
-  exact h.regionTest_eq_one hS hO hχ hi
+/-- **The test function `χ_i` of every label of the order `i < n` equals one at `V*_i`** ([WL]
+`lem:background-averages`), whatever its region and its relics. -/
+theorem labelTest_eq_one {i : ℕ} (hi : i < n) (ℓ : Label C i) :
+    H.labelTest ℓ (Data.averages H.cubeTest.hr U i) = 1 :=
+  h.regionTest_eq_one hS hO hχ hi _
 
 /-- **The tests of a flat step `i + 1 ≤ n` pass at `V*_i`**. -/
 theorem stepTestsPass {i : ℕ} (hi : i < n) {ℓ : Label C i} {hk : i < C.k} {σ : ℓ.StepChoice hk}
@@ -431,6 +445,62 @@ theorem stepTestsPass {i : ℕ} (hi : i < n) {ℓ : Label C i} {hk : i < C.k} {�
   refine ⟨?_, (h.deviationTestProduct_eq_one hS hO hχ hi).symm ▸ one_ne_zero⟩
   have := h.regionTest_ne_zero hS hO hχ hi
   rwa [H.regionTest_of_ne_zero i.succ_ne_zero, ← Data.stepAverage_averages _ _ hk] at this
+
+/-- **The plaquettes of the averages lie strictly below the levels of the steps** ([WL]
+`lem:background-averages`; Core `prop:regular-averages`(ii), `lem:old-tests`): for `i < n` and
+`a ≥ ε_i` those of `V*_{i+1}` are below `ε' = 2 L² (1 + κ_s) a`.  They are at most
+`2 (1 + κ_s) ε_{i+1}`, as `χ_{i+1}` does not vanish, and `ε_{i+1} ≤ 2 ε_i`, `L ≥ 3`. -/
+theorem plaqDev_averages_lt {i : ℕ} (hi : i < n) {a : ℝ} (ha : (H.ε i).toReal ≤ a)
+    (p : Site (C.cellNum (i + 1)) × Fin 4 × Fin 4) :
+    (plaqDev (Data.averages H.cubeTest.hr U (i + 1)) p : ℝ) < H.newDataConstant a := by
+  have hnum := h.numbers i hi
+  have hε := hnum.toReal_ε_pos
+  have hκ := hnum.κs_pos
+  obtain ⟨y, μ, ν⟩ := p
+  rcases eq_or_ne μ ν with rfl | hμν
+  · simp only [coe_plaqDev, LatticePaths.plaq_self, Units.val_one, sub_self,
+      CoreLean.SupportCont.hs_zero]
+    exact H.newDataConstant_pos (add_pos zero_lt_one hκ) (hε.trans_le ha)
+  have hL : (3 : ℝ) ≤ C.L := by exact_mod_cast C.three_le_L
+  have hsq : (2 : ℝ) < (C.L : ℝ) ^ 2 := by nlinarith only [hL]
+  unfold newDataConstant
+  calc (plaqDev (Data.averages H.cubeTest.hr U (i + 1)) (y, μ, ν) : ℝ)
+      ≤ 2 * ((1 + H.κs) * (H.ε (i + 1)).toReal) :=
+        plaqDev_le_of_regionTest_ne_zero hS.parameterBounds i.succ_ne_zero
+          ((by norm_num : 7 ≤ 50).trans hnum.fifty_le_R) hκ hnum.ε_succ_ne_zero hnum.ε_succ_ne_top
+          (h.regionTest_ne_zero hS hO hχ hi) hμν
+          (DomainSeq.centre_mem_plaqCornerSites (hi.trans_le hn) y μ ν).1
+          (mem_inner.2 (subset_univ _))
+    _ ≤ 2 * ((1 + H.κs) * (2 * (H.ε i).toReal)) := by gcongr; exact hnum.toReal_ε_succ_le
+    _ = 2 * 2 * (1 + H.κs) * (H.ε i).toReal := by ring
+    _ < 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * (H.ε i).toReal := by gcongr
+    _ ≤ 2 * (C.L : ℝ) ^ 2 * (1 + H.κs) * a := by gcongr
+
+/-- **The test functions are continuous at the averages** (Core, `def:soft-test`, `thm:minimiser`),
+up to the order `n`: the plaquettes of `V*_{i+1}` are below `ε' < a^v_1` (`plaqDev_averages_lt`),
+where the plaquette tests are continuous (`MinimiserSetting.continuousAt_test`). -/
+theorem continuousAt_regionTest {i : ℕ} (hi : i ≤ n) (X : Finset (Site C.size)) :
+    ContinuousAt (H.regionTest i (hi.trans hn) X) (Data.averages H.cubeTest.hr U i) := by
+  cases i with
+  | zero =>
+    exact continuousAt_const.congr (.of_forall fun V ↦ (H.regionTest_zero _ X V).symm)
+  | succ i =>
+    have hnum := h.numbers i hi
+    have hℓ : (Label.top C i (Nat.le_of_succ_le (hi.trans hn))).NoLargeFields :=
+      Label.noLargeFields_iff_eq_top.2 rfl
+    have hreg := h.oldTestsRegular hi hℓ (hk := hi.trans hn) (Label.univStepTermIndex hℓ).choice
+      hnum.lt_eight_mul_L_mul_R (heM₁ := hS.eM₁_le) (R₂ := K.R₂)
+    have hP := hreg.toOldTestsParams
+    have h0 := hP.newDataConstant_nonneg hnum
+    have hlt := h.plaqDev_averages_lt hS hO hχ hi
+      ((ENNReal.toReal_mono ENNReal.ofReal_ne_top (h.ε_le i hi)).trans_eq
+        (ENNReal.toReal_ofReal (hP.pos hnum).le))
+    have ha : H.newDataConstant (ε i) < H.cubeTest.a₁v := by
+      have h4 := hO.isC₈Choice.four_mul_B₃_mul_newDataConstant_le hS.L_eq hnum hP
+      rw [hS.a₁v_eq]
+      nlinarith [K.one_le_B₃, K.a₁v_pos]
+    exact H.continuousAt_regionTest hnum.κs_pos hnum.ε_succ_ne_zero fun c _ ↦
+      hS.continuousAt_test c (H.isRegularData_cubeData_of_plaqSmallOn h0 fun p _ ↦ (hlt p).le) ha
 
 /-- **The fine plaquettes of the flat background** ([WL] `lem:background-averages`, last
 assertion): `|U(∂p) - 1| ≤ 2 B₃ ε_n (a₀/a_n)²`, where `(a₀/a_n)² = L^{-2n}`, for every fine
@@ -471,42 +541,5 @@ theorem IsFlatBackground.hasHistory [NeZero N] {H : HistoryNumbers C G} {O : Old
     fun _ _ hj ↦ (h.deviationTestProduct_eq_one hS hO hχ (hj.trans_le hi)).symm ▸ one_ne_zero
 
 end HistoryTests
-
-/-! ### The integrands of the run at the averages -/
-
-namespace ParameterConstants.ChainRunSetting
-
-variable [NeZero N] {L : ℕ} {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
-  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
-
-/-- **The averages of a flat background are fields of the flat terms of the run** ([WL]
-`lem:background-averages`: "for every `i ≤ k` the field `V^*_i` is a field of the term without
-large-field regions of `ϱ_i`"): below the order `n` some term of `ϱ^h_i` without large-field
-regions has a field with the block field `V*_i` at which its integrand does not vanish.
-
-The history and the test function are `HistoryTests.IsFlatBackground.hasHistory` and
-`.labelTest_eq_one`.  What remains is the function under the operation of the step: it is an
-integral over the fluctuation, positive at `V*_{i+1}` if the integrand of the order `i` is
-continuous and positive at `V*_i`, as at the trivial field
-(`CoreTerm.integrand_newStepTerm_univ_pos`, `TubeSetting.ae_stepField_mem_topReach`).  The strict
-bounds `hreg` put `V*_{i+1}` in the interior of the set `𝒲` of the step `i + 1`, where the
-integrands are continuous (`CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`). -/
-theorem exists_integrand_ne_zero_of_isFlatBackground [ConnectedSpace G.carrier]
-    (Z : PC.ChainRunSetting G P eMc O Hc) {n : ℕ} (hn : n ≤ Z.k) (j : (Z.density n hn).Index)
-    {ε : ℕ → ℝ} {U : GField G Z.setting.cubeSystem.size}
-    (h : Z.runData.c.historyTests.IsFlatBackground Z.runData.O n hn ε U)
-    (hχ : Z.runData.c.historyTests.regionTest n hn univ
-      (Data.averages Z.runData.c.historyTests.cubeTest.hr U n) ≠ 0)
-    (hreg : ∀ i, i + 1 < n → ∀ p,
-      (plaqDev (Data.averages Z.runData.c.historyTests.cubeTest.hr U (i + 1)) p : ℝ) <
-        Z.runData.c.historyTests.newDataConstant
-          (max (Z.runData.c.ε i).toReal (Z.runData.δ i))) {i : ℕ} (hi : i < n) :
-    ∃ i₀, ((Z.density i (hi.le.trans hn)).term i₀).label.NoLargeFields ∧
-      ∃ y, ((Z.density i (hi.le.trans hn)).term i₀).toBlock y =
-          Data.averages Z.runData.c.historyTests.cubeTest.hr U i ∧
-        ((Z.density i (hi.le.trans hn)).term i₀).integrand y ≠ 0 := by
-  sorry
-
-end ParameterConstants.ChainRunSetting
 
 end CoreLean.WilsonLoop

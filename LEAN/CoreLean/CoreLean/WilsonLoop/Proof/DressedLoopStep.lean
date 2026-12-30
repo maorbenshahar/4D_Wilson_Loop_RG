@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
-public import CoreLean.WilsonLoop.Proof.BackgroundAverages
+public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
@@ -662,15 +662,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
   -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
-  -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
-  -- sharp bound, the averages have a history, and the integrands do not vanish.
+  -- (`lem:background-averages`, for small `γ`): the test functions are one there, `U_{n+1}` is the
+  -- background of the averages, the fine plaquettes obey the sharp bound, and a flat term has a
+  -- field over them, with a history along its formation, at which its integrand does not vanish.
+  have _ := @PreCouplingConstants.eventually_hasBackgroundAverages
   have _ := @Label.Formation.exists_isFlat
   have _ := @Label.NoLargeFields.backgroundField_eq
   have _ := @HistoryTests.IsFlatBackground.mono
   have _ := @HistoryTests.IsFlatBackground.labelTest_eq_one
   have _ := @HistoryTests.IsFlatBackground.plaqDev_le
   have _ := @HistoryTests.IsFlatBackground.hasHistory
-  have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
