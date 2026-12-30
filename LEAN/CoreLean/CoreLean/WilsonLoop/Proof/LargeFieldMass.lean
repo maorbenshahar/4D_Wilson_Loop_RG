@@ -158,7 +158,7 @@ theorem StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm (G : GaugeGroup 
     [NeZero N] [CompactSpace G.carrier] (E B : ℝ) :
     ∃ CV : ℝ, 0 ≤ CV ∧
       ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
-        {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
+        {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
         Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
         (𝓡.last.density.term i₀).label = Label.top C n hn →
         𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr →

@@ -16,8 +16,14 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
 
 * `CoreTerm.signedNumbersSum` sums the differences in Core `def:relative-factor` over the
   slots meeting the large-field region of their order.
+* `Density.HasNumbersForm` identifies the real part of `Ẽ` with the sum of the local
+  numbers up to a common constant. `Density.HasSignedNumbers` gives the resulting signed
+  difference from the term of small fields.
 * `Label.regularTrivialValue` and `TermAction.rTrivialValue` split the correction `Ẽ - E`
   into the values of the two regular families and of the uncollected 𝐑-terms.
+* `Density.HasTrivialValueBounds` bounds the change in the regular values at each order
+  and in the total 𝐑-value. `StepFrame.HasTrivialPairData` records the frame bounds and
+  membership of the trivial pair used for these estimates.
 * `StepFrame.Run.HasTrivialPairEstimates` combines the signed identity and the estimates
   for all the large-field terms of the last density.
 
@@ -27,6 +33,8 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
   components. Their sets of slots can overlap.
 * `CoreTerm.abs_const_sub_le_numbersCost_add` compares arbitrary terms given a bound on
   the change in the entire correction.
+* `StepFrame.Run.exists_hasTrivialValueBounds` (open) asks for constants uniform in the
+  torus, order and run under `StepFrame.HasTrivialPairData`.
 * `StepFrame.Run.HasTrivialPairEstimates.hasConstantComparison` gives the common
   normalisation of [WL] `eq:constant-difference` for `eq:term-majorant`.
 
@@ -267,7 +275,7 @@ structure StepFrame.HasTrivialPairData [CompactSpace G.carrier] [NeZero N] (Φ :
 namespace StepFrame.Run
 
 variable [NeZero N] [CompactSpace G.carrier] {Φ : StepFrame C G}
-  {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {hn : n ≤ C.k}
+  {op : ℕ → ROperationParams} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {hn : n ≤ C.k}
   (𝓡 : Φ.Run op hL s₀ K n hn)
 
 /-- The total volume read from the label is covered by the component histories of the
@@ -322,7 +330,7 @@ large-field label must be charged at the collection order. -/
 theorem exists_hasTrivialValueBounds (G : GaugeGroup N) [CompactSpace G.carrier] (E B : ℝ) :
   ∃ Creg Cr : ℝ, 0 ≤ Creg + Cr ∧
     ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
-      {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
+      {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
       Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
       (𝓡.last.density.term i₀).label = Label.top C n hn →
         𝓡.last.density.HasTrivialValueBounds Φ.c.hG i₀ Creg Cr := by
@@ -337,8 +345,8 @@ theorem hasTrivialPairEstimates (hCV : 0 ≤ Creg + Cr)
     (htop : (𝓡.last.density.term i₀).label = Label.top C n hn)
     (hform : 𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr)
     (hvalues : 𝓡.last.density.HasTrivialValueBounds Φ.c.hG i₀ Creg Cr) :
-    𝓡.HasTrivialPairEstimates i₀ Creg Cr := by
-  exact ⟨hCV, hform.hasSignedNumbers htop, hvalues⟩
+    𝓡.HasTrivialPairEstimates i₀ Creg Cr :=
+  ⟨hCV, hform.hasSignedNumbers htop, hvalues⟩
 
 /-- **The common normalisation for the term majorants** ([WL] `eq:constant-difference`,
 `eq:term-majorant`), with `E₀ = E^{ℓ₀}` and `C_V = Creg + Cr`. -/

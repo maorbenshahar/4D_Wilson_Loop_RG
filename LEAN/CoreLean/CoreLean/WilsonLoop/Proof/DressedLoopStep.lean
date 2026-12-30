@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -25,8 +26,7 @@ public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
-public import CoreLean.WilsonLoop.Proof.GroupTensorParity
-public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -37,6 +37,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
+public import CoreLean.WilsonLoop.Core.ScaledActivities
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -240,23 +241,27 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- reads the fluctuation and the reference field within `Y` only, which makes the variables `B'`
   -- of the components of the expansion local.
   have _ := @HistoryTests.stepMoveField_apply_congr
-  -- [WL] `lem:tensor-size`, `lem:tensor-parity`, `lem:tensor-members`. Restrict the move
-  -- to the group, count its transports and estimate the tensor for the marked activity.
-  have _ := @IsStepLoops.arcLength_le.{0}
-  have _ := @LocalisationField.IsLocal.coeff_eq_groupTensor.{0, 0}
+  -- [WL] `lem:tensor-size`, `lem:tensor-parity`, `lem:tensor-members` for the blocks of
+  -- `lem:word-expansion`. Count free places and restrict the field before estimating the marks.
+  have _ := @LocalisationField.moveTransportOver_zero.{0, 0}
+  have _ := @IsArcFamily.card_groupPlace.{0, 0}
+  have _ := @IsArcFamily.groupArcLength_le.{0, 0}
+  have _ := @IsArcFamily.groupTensor_eq_localisationGroupTensor.{0, 0}
+  -- Take a smaller field radius for the closed field ball needed in the size estimate.
   have _ := @LocalisationField.isTensorRadius_of_lt.{0}
-  have _ := @LocalisationField.hasTensorBound.{0, 0, 0}
-  have _ := @HasTensorBound.norm_groupTensor_le.{0, 0}
-  have _ := @IsCoordinateSetting.norm_groupTensor_parity.{0, 0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_le.{0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_parity.{0, 0, 0}
+  -- On the support of the marks the component discs have the radii of eq:member-radius.
   have _ := @mem_tensorDisc_iff.{0}
-  have _ := @norm_groupTensor_le_prod_members.{0, 0, 0, 0, 0}
-  -- [WL] `prop:marked-polymers`, `prop:marked-size`. Use the preceding tensor estimates
-  -- for the groups contained in each polymer of the expansion on ℓ₀.
+  have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
+  -- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀. See the plan in `MarkedSize`.
+  -- Identify the two inner integrals for the same word, then bound its activity at
+  -- the background and at case (b) pairs using the preceding tensor estimates.
   have _ := @MarkedScales.markedExpansion.{0, 0}
   have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
   have _ := @MarkedWord.cover_support.{0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
-  have _ := @MarkedScales.singleAmplitude_le
+  have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
@@ -405,6 +410,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
   -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
+  -- [WL] `eq:root-reduction` in `prop:rooted-sums`(iv),(v). For both rooted totals,
+  -- move the root from the window to the polymer before summing its clusters,
+  -- components and touched members.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
@@ -665,6 +675,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
+  -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
+  have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

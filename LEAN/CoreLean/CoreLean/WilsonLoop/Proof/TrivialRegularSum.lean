@@ -86,6 +86,20 @@ theorem Label.NoLargeFields.layerCount_univ (h : ℓ.NoLargeFields) {i : ℕ} (h
     rw [Fintype.card_fun, Fintype.card_fin, ZMod.card]
   · exact card_empty
 
+/-- The sum of the layer counts in Core `eq:theorem-two` on the full torus without
+large fields. Only the last layer contributes, for any starting scale up to `n`. -/
+theorem Label.NoLargeFields.sum_layerCount_univ (h : ℓ.NoLargeFields) {j : ℕ} (hj : j ≤ n) :
+    ∑ i ∈ univ.filter fun i : Fin (n + 1) ↦ j ≤ i,
+      (ℓ.toDomainSeq.layerCount ((Nat.lt_succ_iff.1 i.2).trans ℓ.ord_le) univ : ℝ) =
+        (C.cellNum n : ℝ) ^ 4 := by
+  rw [sum_eq_single (Fin.last n)]
+  · rw [h.layerCount_univ (Nat.lt_succ_iff.1 (Fin.last n).2), Fin.val_last, ite_eq_left rfl,
+      Nat.cast_pow]
+  · intro i _ hi
+    have hin : (i : ℕ) ≠ n := fun e ↦ hi (Fin.ext e)
+    rw [h.layerCount_univ (Nat.lt_succ_iff.1 i.2), ite_eq_right hin, Nat.cast_zero]
+  · exact fun hn ↦ (hn (mem_filter.2 ⟨mem_univ _, hj⟩)).elim
+
 private theorem layer_sum_eq (h : ℓ.NoLargeFields) (j : Fin n) (β : ℝ) :
     ∑ i ∈ univ.filter fun i : Fin (n + 1) ↦ (j : ℕ) + 1 ≤ i,
       ((C.L : ℝ) ^ (-(β * ((i : ℕ) - ((j : ℕ) + 1 : ℕ) : ℝ))) *
@@ -99,14 +113,12 @@ private theorem layer_sum_eq (h : ℓ.NoLargeFields) (j : Fin n) (β : ℝ) :
   have hs := sdiff_eq_empty_iff_subset.mpr
     (subset_univ ((C.r (j + 1) (ℓ.succ_le_k j)).enlargeSites 1 univ))
   simp only [hs, hc, Nat.cast_zero, add_zero]
-  rw [sum_eq_single (Fin.last n)]
-  · rw [h.layerCount_univ (Nat.lt_succ_iff.1 (Fin.last n).2), Fin.val_last]
-    simp only [↓reduceIte]
-    rw [Nat.cast_pow, ← Real.rpow_mul_natCast (by positivity), neg_mul, Nat.cast_sub j.isLt]
-  · intro i _ hi
-    have hin : (i : ℕ) ≠ n := fun h' ↦ hi (Fin.ext h')
-    simp only [h.layerCount_univ (Nat.lt_succ_iff.1 i.2), hin, ↓reduceIte, Nat.cast_zero, mul_zero]
-  · exact fun hn ↦ (hn (mem_filter.mpr ⟨mem_univ _, j.isLt⟩)).elim
+  rw [← h.sum_layerCount_univ (j := (j : ℕ) + 1) j.isLt, mul_sum]
+  refine sum_congr rfl fun i _ ↦ ?_
+  by_cases hi : (i : ℕ) = n
+  · refine congrArg (· * _) ?_
+    rw [hi, ← Real.rpow_mul_natCast (by positivity), neg_mul, Nat.cast_sub j.isLt]
+  · simp only [h.layerCount_univ (Nat.lt_succ_iff.1 i.2), hi, ↓reduceIte, Nat.cast_zero, mul_zero]
 
 /-- Core `eq:theorem-two` for the first family summed on the term without large fields.
 The geometric factor is independent of the order ([WL] `prop:large-field-weight`). -/

@@ -233,7 +233,7 @@ structure HasComponentEstimates (D : DensityCouplings N C) (t : CoreTerm C G n)
 
 namespace Run
 
-variable {Φ op heM₁ E₁ β' A} {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {hn : n ≤ C.k}
+variable {Φ op heM₁ E₁ β' A} {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {hn : n ≤ C.k}
   (𝓡 : Φ.Run op hL s₀ K n hn)
 
 /-- **Comparison of the action constants** ([WL] `eq:constant-difference`). The difference

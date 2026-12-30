@@ -53,7 +53,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 namespace StepFrame.Run
 
 variable {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams}
-  {hL : 28 ≤ C.L} {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k}
+  {hL : 28 ≤ C.L} {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k}
 
 /-- The two sequences determine the run of Core `thm:inductive`. -/
 @[ext] theorem ext {R R' : Φ.Run op hL s₀ K n hn}
@@ -105,7 +105,7 @@ theorem snocFresh_of_lt {j : ℕ} (hj : j < n) :
 
 variable {F A} {cstar pstar : ℝ}
   (hF : R.IsNext hk F)
-  (hop : Φ.IsOperationOf hL (op (n + 1)) s₀ F A)
+  (hop : Φ.IsOperationOf hL K op s₀ F A)
   (hc : Φ.IsConstructed (operationWidth op (n + 1)) A)
 
 /-- One order of the induction in Core `thm:inductive` for [WL] `thm:densities`.
@@ -158,7 +158,7 @@ def snocOf : Φ.Run op hL s₀ K (n + 1) hk where
   · exact fun _ hj ↦ R.snocAfter_of_le hk A hj
   · exact fun _ hj ↦ R.snocFresh_of_lt hk F hj
 
-variable (hA : Φ.HasOperation hL s₀ (op (n + 1)) cstar pstar F A)
+variable (hA : Φ.HasOperation op hL s₀ K cstar pstar F A)
 
 /-- Extend by one step and the operation of Core `thm:r-operation`.
 The resulting width is `operationWidth op (n + 1)` by definition. -/
@@ -215,7 +215,7 @@ end StepFrame.Run
 
 variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting}
   {Φ : StepFrame S.cubeSystem G} {op : ℕ → ROperationParams} {hL : 28 ≤ S.cubeSystem.L}
-  {s₀ : ℝ} {K : StepConsts G} {n : ℕ} {hn : n ≤ S.k}
+  {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ S.k}
 
 namespace StepFrame.Run
 
@@ -226,7 +226,7 @@ def IsWLPrefix (R : Φ.Run op hL s₀ K n hn) (β βc : ℕ → ℝ) (O : ROpera
   ∀ j (hj : j < n),
     (R.fresh j hj).density.couplings.β (j + 1) = β j ∧
     (R.fresh j hj).density.couplings.βc (j + 1) = βc j ∧
-    Φ.HasOperation hL s₀ (op (j + 1)) O.cstar (2 * PC.p₁ - 14 * PC.r)
+    Φ.HasOperation op hL s₀ K O.cstar (2 * PC.p₁ - 14 * PC.r)
       (R.fresh j hj) (R.after (j + 1) hj)
 
 /-- At order zero [WL] `thm:densities` has no steps or operations to prescribe. -/
@@ -242,7 +242,7 @@ order suffice once the step and operation of Core `thm:inductive` have been supp
 theorem IsWLPrefix.snoc (h : R.IsWLPrefix β βc O) {hk : n < S.k}
     {F A : IndexedDensity S.cubeSystem G (n + 1) hk}
     (hF : R.IsNext hk F)
-    (hA : Φ.HasOperation hL s₀ (op (n + 1)) O.cstar (2 * PC.p₁ - 14 * PC.r) F A)
+    (hA : Φ.HasOperation op hL s₀ K O.cstar (2 * PC.p₁ - 14 * PC.r) F A)
     (hβ : F.density.couplings.β (n + 1) = β n)
     (hβc : F.density.couplings.βc (n + 1) = βc n) :
     (R.snoc hk hF hA).IsWLPrefix β βc O := by
@@ -282,7 +282,7 @@ and reference length. The step constants `K` are those of the given run. -/
 theorem isWL_ofRun {R : Φ.Run op hL s₀ K S.k le_rfl} (h : R.IsWLPrefix β βc O)
     (hΦ : Φ.IsFor ((S.parameterSystem x).stepNumbers S.ref) D.κ D.terms.κ₀ D.terms.Ec₀ D.cθ D.ch)
     (hnum : Φ.IsOperationNumbers op PC.admissibleConstants.thresholdData O.β O.M₀ O.aStar)
-    (hop : Φ.c.op = op) (hbox : Φ.c.boxSmallness = s₀) (hs : s₀ = O.s₀)
+    (hop : Φ.c.op = op) (hbox : Φ.c.boxSmallness = s₀.smallness) (hs : s₀ = O.s₀)
     (href : Φ.ℓr = ellT L S.mT / 2) :
     (ofRun R β βc).IsWL x D O where
   isFor := hΦ
