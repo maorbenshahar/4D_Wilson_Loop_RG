@@ -45,9 +45,11 @@ The amplitudes `ρ̄`, `𝔞̄` and `S^𝐑` are at most a constant times `ĝ_{K
 
 * **The bound of the plaquettes of the background.**  `insertionTotal` takes a number `e` which
   bounds them in the units of the step.  The statements are for `e = K_b ε̄_n`, with any `K_b ≥ 0`
-  and the threshold `ε̄_n` of the backgrounds of the cascade, the bound proved on a chain run
-  (`ParameterConstants.ChainRunSetting.TermField.norm_familySum_le_exp_insertionTotal_sub_one`);
-  [WL] has `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
+  and the threshold `ε̄_n` of the backgrounds of the cascade.  On a chain run the regular sum of
+  every term uses `K_b = L² max(K_b', 1)`, with the constant `K_b'` of the layer bounds of the
+  history and one layer crossing at the inner boundary of `Ω_n`
+  (`ParameterConstants.ChainRunSetting.exists_regularInsertionTotal_stoppingIndex_le`); [WL] has
+  `2 c_σ (1 + 2κ_s) B₃ ε_n`.  Both are `ĝ_n` times a power of `log ĝ_n⁻²`.
 * **The exponent.**  [WL] does not give a value of `m'`.  Its proof leads to
   `r + 5p₀ - min(q₀, q₁)` for the first term of `eq:insertion-total`, to `r + 4p₀` for the second
   and to at most `r + 6p₀` for the cross total.  Here all terms are bounded with the power `6p₀` of

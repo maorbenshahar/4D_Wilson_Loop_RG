@@ -1169,6 +1169,7 @@ public import CoreLean.WilsonLoop.Core.FluctCoordRadius
 public import CoreLean.WilsonLoop.Core.FluctIntegralCoupling
 public import CoreLean.WilsonLoop.Core.FluctMomentContinuity
 public import CoreLean.WilsonLoop.Core.FluctuationActivities
+public import CoreLean.WilsonLoop.Core.FluctuationChangeRadius
 public import CoreLean.WilsonLoop.Core.FluctuationChart
 public import CoreLean.WilsonLoop.Core.FluctuationConstants
 public import CoreLean.WilsonLoop.Core.FluctuationCoordinateGauge
@@ -2499,6 +2500,10 @@ public import CoreLean.WilsonLoop.Core.ScalesPlaquetteFactor
 public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.SecondClassAction
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
+public import CoreLean.WilsonLoop.Core.SecondClassFactor
+public import CoreLean.WilsonLoop.Core.SecondClassGain
+public import CoreLean.WilsonLoop.Core.SecondClassMass
+public import CoreLean.WilsonLoop.Core.SecondClassSupport
 public import CoreLean.WilsonLoop.Core.SecondConfigReal
 public import CoreLean.WilsonLoop.Core.SecondConstraintBound
 public import CoreLean.WilsonLoop.Core.SecondDiffClass
@@ -3251,6 +3256,7 @@ public import CoreLean.WilsonLoop.Core.TorusSettingRegion
 public import CoreLean.WilsonLoop.Core.TorusShift
 public import CoreLean.WilsonLoop.Core.TorusStencil
 public import CoreLean.WilsonLoop.Core.TorusStep
+public import CoreLean.WilsonLoop.Core.TorusStepChangeRadius
 public import CoreLean.WilsonLoop.Core.TorusStepFormTranslation
 public import CoreLean.WilsonLoop.Core.TorusStepMeasurable
 public import CoreLean.WilsonLoop.Core.TorusStepTerms
@@ -3363,6 +3369,7 @@ public import CoreLean.WilsonLoop.Core.UniformLandauProducts
 public import CoreLean.WilsonLoop.Core.UnitAverage
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
 public import CoreLean.WilsonLoop.Core.UnitAverageBridge
+public import CoreLean.WilsonLoop.Core.UnitAverageChangeRadius
 public import CoreLean.WilsonLoop.Core.UnitAverageContinuity
 public import CoreLean.WilsonLoop.Core.UnitAverageCovariance
 public import CoreLean.WilsonLoop.Core.UnitAverageCrossing
@@ -3399,6 +3406,7 @@ public import CoreLean.WilsonLoop.Core.UnitFluctIntegralBound
 public import CoreLean.WilsonLoop.Core.UnitForm
 public import CoreLean.WilsonLoop.Core.UnitFormAnalytic
 public import CoreLean.WilsonLoop.Core.UnitFormBridge
+public import CoreLean.WilsonLoop.Core.UnitFormChangeRadius
 public import CoreLean.WilsonLoop.Core.UnitFormCovariance
 public import CoreLean.WilsonLoop.Core.UnitFormCurrentPairing
 public import CoreLean.WilsonLoop.Core.UnitFormDataCast
@@ -4568,6 +4576,7 @@ public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellEnergyPolarisation
 public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Proof.CellKernel
 public import CoreLean.WilsonLoop.Proof.CellKernelForm
 public import CoreLean.WilsonLoop.Proof.CellSmooth
 public import CoreLean.WilsonLoop.Proof.CentreSymmetry
@@ -4631,6 +4640,7 @@ public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.Haar
@@ -4735,6 +4745,7 @@ public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.SmallCubes
+public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 public import CoreLean.WilsonLoop.Proof.SmallLoops
 public import CoreLean.WilsonLoop.Proof.SoftShells
@@ -4757,6 +4768,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesAdd
 public import CoreLean.WilsonLoop.Proof.StoppingQuantitiesRate
 public import CoreLean.WilsonLoop.Proof.StoppingRates
 public import CoreLean.WilsonLoop.Proof.StoppingRun
+public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.StoppingShells
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingTermParts
@@ -4784,7 +4796,6 @@ public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
 public import CoreLean.WilsonLoop.Proof.TrivialTermValue
-public import CoreLean.WilsonLoop.Proof.TrivialTermValues
 public import CoreLean.WilsonLoop.Proof.Tube
 public import CoreLean.WilsonLoop.Proof.TubeCubes
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover

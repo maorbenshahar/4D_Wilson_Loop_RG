@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.ENNRealFiberwise
+public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 
 /-!
 # The rooted sums of the member vertices
@@ -176,7 +177,7 @@ theorem TermGroup.four_mul_cubeSize_add_le [Finite κ] {hk : k ≤ C.k} (W : Ter
   set g := C.pi (k + 1) hk'
   set σ := W.2.size
   set s := W.cubeSize g (C.L ^ (k + 1)) Λ
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ0 : (0 : ℝ) < Λ := by linarith [hγ.two_le]
   have hσ0 := W.2.size_pos
   have hL0 : (0 : ℝ) < C.L := by nlinarith
@@ -369,7 +370,7 @@ theorem exists_mem_traversalsNear_exp_le [Fintype κ] {hk : k ≤ C.k} (hk' : k 
       Real.exp (ν / 16 * W.2.size) ≤
         Real.exp (-(rootRate ν Λ ustar * max ((nearShell γ hk' Δ 𝔫 : ℝ) - 2 * Λ) 0)) *
           Real.exp (supSizeRate * ν * W.2.size + extentRate ν Λ * W.extent) := by
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hΛ := hγ.two_le
   set U := C.M * C.L ^ k
   have hU : 0 < U := Nat.mul_pos (pow_pos C.L_pos _) (pow_pos C.L_pos _)
@@ -439,8 +440,7 @@ theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : 
   have := Fintype.ofFinite κ
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ hk) := ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   have hL2 : 2 ≤ C.L := by
     have : (2 : ℝ) ≤ C.L := by linarith [hγ.two_le]
     exact_mod_cast this
@@ -451,28 +451,19 @@ theorem tsum_cubeSet_le [Finite κ] {hk : k ≤ C.k} (hk' : k + 1 ≤ C.k) {m : 
     W.2.size + extentRate ν Λ * W.extent)) * u W
   set A : κ × ℕ → Set (TermGroup C γ hk) := fun 𝔫 ↦
     {W | W ∈ S ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ k)}
-  -- each group at `Δ` is charged to a traversal of one of its intervals near `Δ`
-  have hpt : ∀ W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
-      (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size)) * u W) W ≤
-        ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := by
-    intro W
-    by_cases hW : W ∈ {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}
-    swap
-    · rw [Set.indicator_of_notMem hW]
-      exact zero_le
-    rw [Set.indicator_of_mem hW]
-    obtain ⟨𝔫, hV, h𝔫, hle⟩ := exists_mem_traversalsNear_exp_le hk' hγ hL hν hu (hS W hW.1)
-      (hσS W hW.1) hW.2
-    refine le_trans ?_ (single_le_sum (f := fun 𝔫 ↦ φ 𝔫 * (A 𝔫).indicator w W)
-      (fun _ _ ↦ zero_le) hV)
-    rw [Set.indicator_of_mem (show W ∈ A 𝔫 from ⟨hW.1, h𝔫⟩)]
-    simp only [φ, w]
-    rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
-    exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hle) _
-  calc ∑' W, _ ≤ ∑' W, ∑ 𝔫 ∈ V, φ 𝔫 * (A 𝔫).indicator w W := tsum_le_tsum hpt
+  calc ∑' W, {W | W ∈ S ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
+        (fun W ↦ ENNReal.ofReal (Real.exp (ν / 16 * W.2.size)) * u W) W
+      ≤ ∑ 𝔫 ∈ V, ∑' W, (A 𝔫).indicator (fun W ↦ φ 𝔫 * w W) W := by
+        -- each group at `Δ` is charged to a traversal of one of its intervals near `Δ`
+        refine ENNReal.tsum_indicator_le_sum_tsum_indicator fun W hW ↦ ?_
+        obtain ⟨𝔫, hV, h𝔫, hle⟩ := exists_mem_traversalsNear_exp_le hk' hγ hL hν hu (hS W hW.1)
+          (hσS W hW.1) hW.2
+        refine ⟨𝔫, hV, ⟨hW.1, h𝔫⟩, ?_⟩
+        simp only [φ, w]
+        rw [← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+        exact mul_le_mul_left (ENNReal.ofReal_le_ofReal hle) _
     _ = ∑ 𝔫 ∈ V, φ 𝔫 * ∑' W, (A 𝔫).indicator w W := by
-        rw [Summable.tsum_finsetSum fun _ _ ↦ CompleteLattice.summable]
-        simp_rw [ENNReal.tsum_mul_left]
+        simp_rw [Set.indicator_mul_right _ (fun _ ↦ φ _), ENNReal.tsum_mul_left]
     _ ≤ ∑ 𝔫 ∈ V, φ 𝔫 * B := sum_le_sum fun 𝔫 _ ↦ mul_le_mul' le_rfl (hB 𝔫)
     _ = (∑ 𝔫 ∈ V, φ 𝔫) * B := (sum_mul _ _ _).symm
     _ ≤ _ := mul_le_mul' (hγ.sum_nearShell_le_boxCount hk' hL2 hν (by linarith) Δ C.size) le_rfl
@@ -543,9 +534,7 @@ theorem tsum_stepNorm_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ 
         ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c := by
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ t.label.ord_le) :=
-      ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   refine TermGroup.tsum_cubeSet_le hk' hγ hL c.ν_pos (one_le_unitConstant (by linarith [hγ.two_le]))
     (fun W hW ↦ h.isConnected_domain W hW) (fun W hW ↦ h.geomSize_le W hW) F.stepNorm
     (fun 𝔫 ↦ le_trans (tsum_le_tsum fun W ↦ ?_) (F.tsum_supWeight_le_oldSum c 𝔫)) Δ
@@ -573,9 +562,7 @@ theorem tsum_productionSize_cubeSet_le (h : F.IsDressed π c b a hG)
         ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M * b.productionBound) := by
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ t.label.ord_le) :=
-      ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   have hset : {W : TermGroup C γ t.label.ord_le | W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k ∧
       Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ} = {W | W ∈ {W : TermGroup C γ t.label.ord_le |
         W ∈ F.groups ∧ (W.1 : ℕ) + 1 = k} ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ} :=
@@ -617,7 +604,7 @@ theorem memberWeight_mul_le (h : F.IsDressed π c b a hG) (hk' : k + 1 ≤ C.k)
         ENNReal.ofReal (Real.exp (2 * (c.ν * #(W.cubeSet (C.pi (k + 1) hk') Λ)))) ≤
       ENNReal.ofReal (Real.exp (1 / 60)) *
         (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W) := by
-  have : Nonempty κ := ⟨W.2.loops_nonempty.choose⟩
+  have := W.2.nonempty_index
   have hexp := W.four_mul_cubeSize_add_le hk' hγ (h.isConnected_domain W hW)
     (one_le_unitConstant (by linarith [hγ.two_le])) (h.geomSize_le W hW) c.ν_pos.le hν hL
   have hσ : c.ν / 32 * W.2.size ≤ c.ν / 16 * W.2.size := by
@@ -646,9 +633,7 @@ theorem tsum_memberWeight_cubeSet_le (h : F.IsDressed π c b a hG) (hk' : k + 1 
           (ENNReal.ofReal (boxCount c.ν Λ (unitConstant Λ) C.L C.M) * F.oldSum c) := by
   -- without loops there are no groups
   rcases isEmpty_or_nonempty κ with hκ | hκ
-  · have : IsEmpty (TermGroup C γ t.label.ord_le) :=
-      ⟨fun W ↦ hκ.false W.2.loops_nonempty.choose⟩
-    simp
+  · simp
   calc _ ≤ ∑' W, {W | W ∈ F.groups ∧ Δ ∈ W.cubeSet (C.pi (k + 1) hk') Λ}.indicator
         (fun W ↦ ENNReal.ofReal (Real.exp (1 / 60)) *
           (ENNReal.ofReal (Real.exp (c.ν / 16 * W.2.size)) * F.stepNorm W)) W := by

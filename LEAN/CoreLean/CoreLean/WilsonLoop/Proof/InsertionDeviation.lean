@@ -10,10 +10,10 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotal
 
 ## Main statements
 
-* `Label.LayerPlaquettesLE.deviationQuantity_le_of_soft_tests` bounds the deviation in `Ωₙ`
+* `Label.LayerPlaquettesLE.deviationQuantity_le` bounds the deviation in `Ωₙ`
   for any field with the layer estimates of the tested history.
-* `ParameterConstants.TubeSetting.devCoeff_mul_le` converts a deviation bound in step units
-  into the first term per traversal of [WL] `eq:insertion-total`.
+* `ParameterConstants.TubeSetting.runBounds_devCoeff_mul_le` converts a deviation bound in
+  step units into the first term per traversal of [WL] `eq:insertion-total`.
 
 ## Implementation notes
 
@@ -42,7 +42,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 (Core `eq:layer-plaquettes-all`). If all layer bounds are at most `b > 0`, a plaquette meeting
 `Ωₙ` costs at most `L² b` in step units, including one crossing to the preceding layer.
 On a run one can use `K_b ε̄ₙ` for `b`, with a positive upper bound for `K_b`. -/
-theorem Label.LayerPlaquettesLE.deviationQuantity_le_of_soft_tests
+theorem Label.LayerPlaquettesLE.deviationQuantity_le
     {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {U : GField G C.size} {β : ℕ → ℝ}
     (h : ℓ.LayerPlaquettesLE U β) (hn : 1 ≤ n) {b : ℝ} (hb : 0 < b)
     (hβ : ∀ j ≤ n, β j ≤ b) {η : ℝ} (hη : 0 < η) (T : Finset (Site C.size)) (R₀ : ℕ) :
@@ -66,10 +66,10 @@ theorem Label.LayerPlaquettesLE.deviationQuantity_le_of_soft_tests
 
 /-- **The deviation part per traversal** ([WL] `eq:insertion-total`). A bound `S_w e` for the
 deviation in step units and `ρₙ ≤ ρ̄` suffice, independently of the label. -/
-theorem ParameterConstants.TubeSetting.devCoeff_mul_le
+theorem ParameterConstants.TubeSetting.runBounds_devCoeff_mul_le
     {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {Λ : ℝ}
     {c : DressedRunConstants Λ PC.A₁ PC.p₀} {x : ℕ → ℝ} {j₀ n : ℕ}
-    (E : Ensemble (S.cubeSystem.cellNum j₀) G) (hn : n ≤ S.k) {D e rhobar : ℝ}
+    {E : Ensemble (S.cubeSystem.cellNum j₀) G} (hn : n ≤ S.k) {D e rhobar : ℝ}
     (he : 0 ≤ e) (hD : D ≤ tailSum c.tailRate 1 * e)
     (hρ : c.params.rho ((S.parameterSystem x).coupling n) ≤ rhobar) :
     (S.runBounds c x E n).devCoeff * D ≤
@@ -79,8 +79,7 @@ theorem ParameterConstants.TubeSetting.devCoeff_mul_le
   have hSw := tailSum_nonneg c.tailRate 1
   have hχ := c.Cχ_nonneg
   refine (mul_le_mul_of_nonneg_left hD (S.runBounds_nonneg c x E hn).devCoeff).trans ?_
-  simp only [runBounds, div_mul_eq_mul_div]
-  rw [mul_mul_mul_comm]
+  rw [runBounds_devCoeff, div_mul_eq_mul_div, mul_mul_mul_comm]
   exact div_le_div_of_nonneg_right
     (by rw [← mul_assoc]; gcongr) hmin.le
 

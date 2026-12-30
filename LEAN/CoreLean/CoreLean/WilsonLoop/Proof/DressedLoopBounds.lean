@@ -288,6 +288,16 @@ def ordinaryInsertionBound (c : DressedLoopConstants Λ) (b : DressedLoopBounds)
   b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k) (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k)
     (boxConstant * C.M) U + b.wrapBound
 
+/-- The defining equation of `ordinaryInsertionBound`: the deviation term `C_χ ρ̃_k δ*_𝔫(U)` plus
+the wrapping term. -/
+theorem ordinaryInsertionBound_eq (c : DressedLoopConstants Λ) (b : DressedLoopBounds) {k : ℕ}
+    (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size)) (U : GField G C.size)
+    (𝔫 : κ × ℕ) :
+    ordinaryInsertionBound c b ℓ γ U 𝔫 =
+      b.devCoeff * deviationQuantity c.tailRate (ℓ.Ω k) (traversalSites γ (C.L ^ k) 𝔫) (C.L ^ k)
+        (boxConstant * C.M) U + b.wrapBound :=
+  rfl
+
 theorem ordinaryInsertionBound_nonneg (c : DressedLoopConstants Λ) {b : DressedLoopBounds}
     (hb : b.Nonneg) {k : ℕ} (ℓ : Label C k) {κ : Type*} (γ : κ → List (Bond C.size))
     (U : GField G C.size) (𝔫 : κ × ℕ) : 0 ≤ ordinaryInsertionBound c b ℓ γ U 𝔫 :=
