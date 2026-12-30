@@ -44,6 +44,14 @@ variable {N : ℕ} [NeZero N]
 
 namespace WalkLocal
 
+/-- The site version of `landauWeightOfRate` for Core `prop:divergence-operators` (iv).
+A distance of `ℓ` lattice steps allows the weight to grow by a factor of `exp r`. -/
+structure SiteWeightOfRate {n : ℕ} (ℓ r : ℝ) (ω : Site n → ℝ) : Prop where
+  /-- The weight is strictly positive everywhere. -/
+  pos : ∀ x, 0 < ω x
+  /-- Growth in the supremum metric, measured in units of `ℓ`. -/
+  le : ∀ x x', ω x ≤ Real.exp (r * (dinf x x' / ℓ)) * ω x'
+
 variable {S : SeqDom} {ι : Type*}
 
 omit [NeZero N] in
@@ -204,9 +212,7 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
     ∃ C > 0, ∃ r > 0, ∃ m₀ R₀ : ℕ, ∀ S : SeqDom, S.L = L → m₀ ≤ S.mM → R₀ ≤ S.R →
       16 ≤ ellT S.L S.mT → ∀ p : ℕ, S.IsFull p →
-      ∀ ω : Site (SequenceAverages.N0 S) → ℝ, (∀ x, 0 < ω x) →
-      (∀ x x' : Site (SequenceAverages.N0 S),
-        ω x ≤ Real.exp (r * (dinf x x' / (L : ℝ) ^ p)) * ω x') →
+      ∀ ω : Site (SequenceAverages.N0 S) → ℝ, SiteWeightOfRate ((L : ℝ) ^ p) r ω →
       ∀ (f : Form1 N (SequenceAverages.N0 S)) (M : ℝ), (∀ i x, ω x * ‖f i x‖ ≤ M) →
       ∀ Y, Y = retainedFluctuationCovariance hG Set.univ oneC 0 f →
       (∀ i x, ω x * ‖Y i x‖ ≤ C * (a0 S * (L : ℝ) ^ p) ^ 2 * M) ∧
@@ -216,7 +222,8 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
           C * (a0 S * (L : ℝ) ^ p) * M * ((d1 x x' : ℝ) / (L : ℝ) ^ p) ^ β := by
   obtain ⟨B, hB, r, hr, m₀, R₀, h⟩ := exists_fluctuationCovariance_oneC_le hG L hβ hβ₁
   refine ⟨4 * B * Real.exp (3 * r), by positivity, r, hr, m₀, R₀,
-    fun S hS hm hR h16 p hp ω hω hωr f M hM Y hY ↦ ?_⟩
+    fun S hS hm hR h16 p hp ω hwω f M hM Y hY ↦ ?_⟩
+  obtain ⟨hω, hωr⟩ := hwω
   subst hS
   have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
   set a := a0 S * (S.L : ℝ) ^ p with ha

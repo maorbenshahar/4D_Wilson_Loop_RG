@@ -205,19 +205,19 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
   have hsz' : ℓ ≤ S.size := by rw [hs']; exact le_mul_of_one_le_right (by positivity) hn₁
   -- the bounds of `Y` on a set from those in a weight
   have hP (Z : Finset (Site S.size)) (θ t : ℝ) (ω : Site S.size → ℝ)
-      (hω : ∀ x, 0 < ω x) (hωr : ∀ x x', ω x ≤ Real.exp (r * (dinf x x' / ℓ)) * ω x')
+      (hω : WalkLocal.SiteWeightOfRate ℓ r ω)
       (hM : ∀ μ x, ω x * ‖bondDivergence (LieSpace hG) (fun b ↦ bondCurvature A b.1 μ b.2) x‖ ≤
         C₃ * f / S.size * t) (hZ : ∀ x ∈ Z, t ≤ θ * ω x) (hθ : 0 ≤ θ) :
       HasUnitBounds S p β Z Y (C₁ * C₃ * θ * f) := by
-    obtain ⟨h₀, h₁, h₂⟩ := hY ω hω hωr _ hM
-    refine (HasUnitBounds.of_weight (K := C₁ * ℓ * (C₃ * f / S.size)) (by positivity) hω hZ
+    obtain ⟨h₀, h₁, h₂⟩ := hY ω hω _ hM
+    refine (HasUnitBounds.of_weight (K := C₁ * ℓ * (C₃ * f / S.size)) (by positivity) hω.pos hZ
       (fun μ x ↦ (h₀ μ x).trans_eq (by ring)) (fun ν μ x ↦ (h₁ ν μ x).trans_eq (by ring))
       fun ν μ x x' hd ↦ (h₂ ν μ x x' hd).trans_eq (by ring)).mono ?_
     rw [show C₁ * ℓ * (C₃ * f / S.size) * θ = C₁ * C₃ * θ * f * (ℓ / S.size) by ring]
     exact mul_le_of_le_one_right (by positivity) ((div_le_one hsz).2 hsz')
   refine ⟨A - Y, by rw [map_sub, hY₀, sub_zero], hYc, fun Z ↦ ⟨fun hZ ↦ ?_, fun hZ ↦ ?_⟩⟩
-  · have hy := hP Z 1 1 (fun _ ↦ 1) (fun _ ↦ one_pos)
-      (fun x x' ↦ by rw [mul_one]; exact Real.one_le_exp (by positivity))
+  · have hy := hP Z 1 1 (fun _ ↦ 1) ⟨fun _ ↦ one_pos,
+      fun x x' ↦ by rw [mul_one]; exact Real.one_le_exp (by positivity)⟩
       (fun μ x ↦ by rw [one_mul, mul_one]; exact (hA₃ μ x).1) (fun _ _ ↦ by simp) zero_le_one
     have h := ((H₂ S p hp hn16 c _ F f hc hF Z).sub hy).sub
       (hasUnitBounds_affineField hp hn16 hc hF hZ β)
@@ -231,8 +231,8 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
     linear_combination h₁
   · have hy := hP Z (Real.exp (3 * r) * Real.exp (-(r / 16) * n))
       (Real.exp (-(r * ((S.size - 24) / 8 / ℓ))))
-      (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) (fun _ ↦ Real.exp_pos _)
-      (fun x x' ↦ by
+      (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) ⟨fun _ ↦ Real.exp_pos _,
+      fun x x' ↦ by
         rw [← Real.exp_add]
         refine Real.exp_le_exp.2 ?_
         have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
@@ -240,7 +240,7 @@ theorem exists_criticalAffineField (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ :
         have := mul_le_mul_of_nonneg_left
           (div_le_div_of_nonneg_right h (by positivity : 0 ≤ ℓ)) hr.le
         rw [add_div] at this
-        linarith)
+        linarith⟩
       (fun μ x ↦ by
         by_cases h : ∀ i, 8 * |nc (x - c) i| + 24 ≤ S.size
         · rw [(hA₃ μ x).2 h, norm_zero, mul_zero]; positivity
