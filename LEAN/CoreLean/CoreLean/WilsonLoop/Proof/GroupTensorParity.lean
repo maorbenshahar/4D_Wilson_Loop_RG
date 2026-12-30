@@ -146,8 +146,8 @@ theorem norm_groupTensor_parity {ι : Type*} [Fintype ι] {hG : G.LieInput}
     refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
     change ‖(B w i).val‖ ≤ _
     rw [hw]
-    refine (norm_le_pi_norm _ _).trans ((norm_le_pi_norm _ _).trans
-      ((hV.norm_unitBprime_le hr hL hm (hz.trans_le hsmall)).trans ?_))
+    refine (Form1.norm_apply_le _ _ _).trans
+      ((hV.norm_unitBprime_le hr hL hm (hz.trans_le hsmall)).trans ?_)
     rw [coordMoveConst, hz]
     gcongr
   have he : ‖evenPart B x‖ ≤ 2 * L ^ 3 * (unitConst r L * (c₀ * (ry * ϑ)) ^ 2) := by
@@ -160,8 +160,8 @@ theorem norm_groupTensor_parity {ι : Type*} [Fintype ι] {hG : G.LieInput}
       simp [evenPart_apply, hx, hn]
     change ‖(evenPart B x i).val‖ ≤ _
     rw [eq]
-    refine (norm_le_pi_norm _ _).trans ((norm_le_pi_norm _ _).trans
-      ((hV.norm_evenPart_unitBprime_le hr hL hm le_rfl hp).trans ?_))
+    refine (Form1.norm_apply_le _ _ _).trans
+      ((hV.norm_evenPart_unitBprime_le hr hL hm le_rfl hp).trans ?_)
     gcongr
   have hpos := hb.trans_lt (half_lt_self hε)
   have hx' := hmove Z rfl x hx

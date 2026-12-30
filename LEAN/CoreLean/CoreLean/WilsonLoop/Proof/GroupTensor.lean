@@ -145,7 +145,7 @@ theorem norm_transportProduct_le [NeZero n] {c A : ℝ} (hK : ‖K‖ ≤ 1)
     have hc := (mul_nonneg zero_le_two (π j).repConst_nonneg).trans (hπ j)
     gcongr
     · exact hπ j
-    · exact (norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)
+    · exact Form1.norm_apply_le _ _ _
     · exact hA j
 
 end Transports
