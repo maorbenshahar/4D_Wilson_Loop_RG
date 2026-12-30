@@ -41,6 +41,7 @@ species of the groups and the class are in `Proof/DressedLoopClass.lean`.
   the constant `E_const,k`, the local terms and the numbers `c_W` subtracted at the production.
 * `DressedLoopForm.madeGroups`, `DressedLoopForm.referenceGas`: the groups made at the step `k`,
   and the reference gas of the step, their hard-core gas with the activities `c_W`.
+* `DressedLoopForm.regularGroups`: the groups which are not attached.
 * `DressedLoopForm.clusterNumber`, `DressedLoopForm.IsReferenceCluster`: the numbers `φ_k(Γ)` of
   the multisets of groups of the term, the cluster weights of the reference gas (`0` on the
   multisets which are not clusters of it), and its clusters.
@@ -271,6 +272,18 @@ theorem mem_madeGroups {W : TermGroup C γ t.label.ord_le} :
   Iff.rfl
 
 theorem madeGroups_subset : F.madeGroups ⊆ F.groups := fun _ h ↦ h.1
+
+/-- **The regular groups** ([WL] (ii), `prop:old-regions`): the groups of the term which are not
+attached (`attached`). -/
+def regularGroups : Set (TermGroup C γ t.label.ord_le) :=
+  {W | W ∈ F.groups ∧ W ∉ F.attached}
+
+@[simp]
+theorem mem_regularGroups {W : TermGroup C γ t.label.ord_le} :
+    W ∈ F.regularGroups ↔ W ∈ F.groups ∧ W ∉ F.attached :=
+  Iff.rfl
+
+theorem regularGroups_subset : F.regularGroups ⊆ F.groups := fun _ h ↦ h.1
 
 /-- **The reference gas of the step `k`** ([WL] `sec:reference-gas`, `prop:rooted-sums`(iii)): the
 hard-core gas of the groups made at the step `k`, with the incompatibility of the groups and the
