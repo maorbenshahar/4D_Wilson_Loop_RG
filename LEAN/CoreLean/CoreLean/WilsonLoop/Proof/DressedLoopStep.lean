@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
+public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
@@ -625,6 +626,24 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
   have _ := @InsertionGroup.toTaggedGroup.{0, 0}
   have _ := @InsertionGroup.geomSize_toTaggedGroup.{0, 0}
+  -- Step 9, before collecting the groups (Supplement `def:letters`, `lem:letter-pieces`(i),
+  -- `eq:operation-expansion`). Apply chain reality and covariance to the readings of the
+  -- input letters, including the plain chain at the empty triple.
+  have _ := @mem_traversalBonds.{0}
+  have _ := @DressedLoopForm.Letter.eval_traversal_eq_prod
+  have _ := @DressedLoopForm.Letter.eval_insertion
+  have _ := @DressedLoopForm.Letter.atBackground_traversal
+  have _ := @DressedLoopForm.Letter.atBackground_insertion
+  have _ := @DressedLoopForm.Letter.norm_eval_traversal_le
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_traversal
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_insertion
+  have _ := @DressedLoopForm.Letter.CoversOuter.subset_readingSet
+  have _ := @DressedLoopForm.Letter.pieceRegions_pair
+  have _ := @DressedLoopForm.Letter.domain_subset_enlargeIter_indexDomain
+  have _ := @DressedLoopForm.Letter.piece_empty_of_meets
+  have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground
+  have _ := @DressedLoopForm.Letter.norm_piece_le
+  have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
