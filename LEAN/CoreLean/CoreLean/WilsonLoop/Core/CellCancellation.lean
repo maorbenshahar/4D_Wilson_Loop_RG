@@ -21,8 +21,8 @@ on the linear forms of constant curvature.
 
 ## Main statements
 
-* `RetainedNear.exists_nearCellBound`: Steps 3, 4 and 6 of the proof of `lem:cell-cancellation`, not
-  yet proved.
+* `RetainedNear.exists_nearCellBound_cellSum`: Steps 3, 4 and 6 of the proof of
+  `lem:cell-cancellation`, not yet proved.
 * `RetainedNear.NearCellBound.cellCancellationBound`: Step 7, the sum over the cells.
 * `RetainedNear.exists_cellCancellationBound`: `lem:cell-cancellation`, from the previous two.
 * `RetainedNear.CellCancellationBound.cellJetCancellationBound`: the proof of
@@ -117,7 +117,7 @@ Step 2 (`CellHyp.norm_iteratedFDeriv_cellSum_le`) and Step 5
 passage to the gauge in which `B` vanishes at `y` and the expansion of `D𝔚_□'` to the fourth order;
 Step 4, the splitting of the data in this gauge into affine parts and remainders; and Step 6, the
 insertion of the bounds. -/
-theorem exists_nearCellBound (hG : G.LieInput) :
+theorem exists_nearCellBound_cellSum (hG : G.LieInput) :
     ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧
       ∀ δ, 0 < δ → δ ≤ 1 → NearCellBound.{u, v} hG δ (C * (1 / δ) ^ p) := by
   have _ := @CellHyp.norm_iteratedFDeriv_cellSum_le.{u, v}
@@ -316,7 +316,7 @@ holds. -/
 theorem exists_cellCancellationBound (hG : G.LieInput) :
     ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧
       ∀ δ, 0 < δ → δ ≤ 1 → CellCancellationBound.{u, v} hG δ (C * (1 / δ) ^ p) := by
-  obtain ⟨C, p, hC, h⟩ := exists_nearCellBound.{u, v} hG
+  obtain ⟨C, p, hC, h⟩ := exists_nearCellBound_cellSum.{u, v} hG
   refine ⟨2 ^ 9 * C + 2 ^ 13, p, by positivity, fun δ hδ₀ hδ₁ ↦
     CellCancellationBound.mono
       (NearCellBound.cellCancellationBound (by positivity) (h δ hδ₀ hδ₁)) ?_⟩
