@@ -122,7 +122,7 @@ theorem IsSmallOld.sum_collarSites_layer_decay_le (hX : ℓ.IsSmallOld P X) {δ 
     ∑ x ∈ ℓ.collarSites P X, (C.spacing 0 / C.spacing (σ x)) ^ 4 *
         Real.exp (-(δ / 4 * (27 * (C.L : ℝ) ^ eMc * ((n - σ x - 2 : ℕ) : ℝ)))) ≤
       C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4 :=
-  hX.sum_layer_decay_le (sdiff_subset.trans sdiff_subset) hδ σ
+  hX.sum_layer_decay_le hδ (sdiff_subset.trans sdiff_subset) σ
 
 end Label
 
