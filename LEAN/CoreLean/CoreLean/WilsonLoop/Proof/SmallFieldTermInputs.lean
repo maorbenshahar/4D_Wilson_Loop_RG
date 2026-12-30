@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.DensityTermRegularPart
 public import CoreLean.WilsonLoop.Proof.RegularValues
-public import CoreLean.WilsonLoop.Proof.SecondRegularValues
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
