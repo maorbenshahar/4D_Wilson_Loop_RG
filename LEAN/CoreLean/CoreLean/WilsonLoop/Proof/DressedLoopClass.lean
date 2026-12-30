@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.DressedLoop
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 public import CoreLean.WilsonLoop.Proof.StepNeighbourhood
+public import CoreLean.WilsonLoop.Proof.StepRemainder
 
 /-!
 # The class of dressed loops — [WL] `def:dressed-loop`
@@ -111,10 +112,13 @@ satisfy the clauses.
   class formalised here is therefore larger than [WL]'s; its clauses bound the size of the dressed
   loop on every term (`Proof/LargeFieldTermBound.lean`), but not the inputs which the inductive
   step reads.  Clause (v) (uniformity) is the order
-  of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).  The
-  bound `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) holds with `u_⋆ = 1` by the definition of the
-  size (`InsertionGroup.size`), a fortiori with [WL]'s `u_⋆ = 2⁸ K_D Λ_* ≥ 1` (`unitConstant`), and
-  is not a clause.
+  of the quantifiers in the statements which use the class (`Proof/DressedLoopRun.lean`).
+* **Sizes.**  The size `σ(W)` of a group is data of the group (`TaggedGroup.size`, `σ(W) ≥ 1`),
+  fixed at the step at which it is made, and the clauses weight the groups with it.  The bound
+  `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` of (vii) is the clause `geomSize_le`, with [WL]'s unit constant
+  `u_⋆ = 2⁸ K_D Λ_*` (`unitConstant`); the groups of an ordinary step have the size
+  `#_j(X_W) + n_j(W)/M` and satisfy it with `u_⋆ = 1`, those which the `𝐑`-operation makes need
+  `u_⋆` (Supplement `S-eq:operation-group-size`).
 * **Clause (ii).**  A traversal `𝔫 = (c, m)` of the step `k` is the run of `L^k` fine bonds of the
   loop `γ_c` at the positions `p` with `⌊p / L^k⌋ = m`, and `W ∋ 𝔫` if `𝔫` is one of the traversals
   of the step `k` of the positions of the intervals of `W` (`InsertionGroup.traversalsAt`).  The
@@ -227,11 +231,12 @@ def Embeds : Prop :=
 `def:dressed-loop`(ii)), with the extent rate `ν_e = ν/(2 C_box Λ_*)`, both taken at the step at
 which `W` was made. -/
 def sizeWeight (ν Λ : ℝ) : ℝ :=
-  ν * W.2.size C.M + extentRate ν Λ * W.extent
+  ν * W.2.size + extentRate ν Λ * W.extent
 
 theorem sizeWeight_nonneg {ν Λ : ℝ} (hν : 0 ≤ ν) (hΛ : 0 ≤ Λ) : 0 ≤ W.sizeWeight ν Λ := by
   have := W.2.extent_nonneg C.M (boxConstant * C.M)
-  unfold sizeWeight extent InsertionGroup.size extentRate
+  have := W.2.size_nonneg
+  unfold sizeWeight extent extentRate
   positivity
 
 /-- **A group made at the step `k` is at a place** `p` ([WL] `def:dressed-loop`(vii)): the places
@@ -363,7 +368,7 @@ def wrappingWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.Li
 `e^{θ(W) + (15/16) ν σ(W)} ‖Y_W‖` at the field `x`. -/
 def crossWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieInput) (x : t.Field)
     (W : TermGroup C γ t.label.ord_le) : ℝ :=
-  Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size C.M) * ‖F.insertionAt a hG x W‖
+  Real.exp (F.θ W + crossSizeRate * c.ν * W.2.size) * ‖F.insertionAt a hG x W‖
 
 /-- **The ordinary groups at a traversal**: the groups of the term which are regular (not
 attached) and not cross groups, i.e. of the deviation or the wrapping species
@@ -493,8 +498,9 @@ for the clauses not yet formalised):
   most `C_□ M R_n C_lt τ̂_n²` per cube of side `M R_n` of `Z_n` (`c.Cblock`, with the count
   `#_n(Z_n)` of `CubeSystem.rCubeCount`), the form in which the proof of `lem:term-bound` reads
   Supplement `S-prop:attached`(iii);
-* (vii) the domain of every group is connected through cubes which touch, and the domains of two
-  incompatible groups have a point in common (their sites are within distance one); the space of
+* (vii) the domain of every group is connected through cubes which touch, its geometric count is at
+  most `u_⋆` times its size, `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` (`unitConstant`), and the domains of
+  two incompatible groups have a point in common (their sites are within distance one); the space of
   the step contains the pairs of the backgrounds of the term, with its outer variables, the
   reference data, and the sets `𝒮_k(U)` of `eq:space-of-step` of the radius `𝖺_k`
   (`b.stepRadius`) about the real configurations `(U, o)` of the step, with their outer variables
@@ -514,7 +520,7 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
     (hG : G.LieInput) : Prop where
   summable_familyTerm : ∀ x, t.integrand x ≠ 0 → Summable fun 𝔅 ↦ ‖F.familyTerm π a hG x 𝔅‖
   θ_nonneg : ∀ W ∈ F.groups, 0 ≤ F.θ W
-  θ_le : ∀ W ∈ F.groups, F.θ W ≤ c.ν * W.2.size C.M / 16
+  θ_le : ∀ W ∈ F.groups, F.θ W ≤ c.ν * W.2.size / 16
   summable_clusterNumber : Summable fun Γ ↦ ‖F.clusterNumber Γ‖
   tsum_incompatible_le : ∀ W ∈ F.groups,
     ∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, F.Incompatible q W}.indicator
@@ -587,6 +593,8 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
       C.rCubeCount (j + 1) (t.label.Z (j + 1))
   isConnected_domain : ∀ W ∈ F.groups,
     Cubes.IsTouchConn W.2.domain
+  /-- `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` with `u_⋆ = unitConstant Λ` (`def:dressed-loop`(vii)). -/
+  geomSize_le : ∀ W ∈ F.groups, W.2.geomSize C.M ≤ unitConstant Λ * W.2.size
   domains_meet : ∀ W ∈ F.groups, ∀ W' ∈ F.groups, F.Incompatible W W' →
     ¬Disjoint (siteNbhd ((C.groupGrid t.label.ord_le W.1).unionSites W.2.domain) 1)
       ((C.groupGrid t.label.ord_le W'.1).unionSites W'.2.domain)
@@ -596,7 +604,7 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
   stepNbhdPoints_subset_stepSpace : t.stepNbhdPoints c.βd c.cF b.stepRadius ⊆ F.stepSpace
   tsum_stepNorm_le : t.label.NoLargeFields → ∀ 𝔫 : κ × ℕ,
     ∑' W, (F.deviationGroups 𝔫).indicator (fun W ↦ ENNReal.ofReal
-      (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size C.M + extentRate c.ν Λ * W.extent)) *
+      (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size + extentRate c.ν Λ * W.extent)) *
         F.stepNorm W) W ≤ ENNReal.ofReal b.supBound
   tsum_productionWeight_le : t.label.NoLargeFields → ∀ p,
     ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W ≤
@@ -835,6 +843,7 @@ theorem isDressed_leading (hb : b.Nonneg)
       tsum_eq_single ∅ fun 𝔅 h𝔅 ↦ Set.indicator_of_notMem h𝔅 _]
     simpa using Real.one_le_exp (mul_nonneg c.Cfam_nonneg (Nat.cast_nonneg _))
   isConnected_domain _ h := (Set.notMem_empty _ h).elim
+  geomSize_le _ h := (Set.notMem_empty _ h).elim
   domains_meet _ h := (Set.notMem_empty _ h).elim
   ofCurrent_mem_stepSpace _ _ := Set.mem_univ _
   reference_mem_stepSpace := Set.mem_univ _

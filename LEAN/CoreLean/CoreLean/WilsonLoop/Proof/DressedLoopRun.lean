@@ -70,12 +70,11 @@ the insertions, the normalisation (the step factors of the construction, the sca
   to the stopping step are at most `γ_q`.
 * `ParameterConstants.TubeSetting.runBounds_nonneg`: the bounds of the run are nonnegative at the
   steps `n ≤ k`.
-* `ParameterConstants.TubeSetting.isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is
-  dressed at the step `0`** ([WL], the remark after `def:dressed-loop`).
 * `ParameterConstants.TubeSetting.isDressedAt_succ_iff`, `isEnsembleDressedAt_succ_iff`: dressed at
   the step `n + 1` is dressed on the terms of `𝐑 F_{n+1} T ϱ^h_n`, with the factor which the step
   and the operation carry (`carriedLoop_succ`), and `RGConstruction.ensembleStepFactor_succ`.
-  The inductive step itself is in `Proof/DressedLoopStep.lean`.
+  The base of the induction (`isDressedAt_zero`, `isEnsembleDressedAt_zero`) is in
+  `Proof/FullyDressedRun.lean`, the inductive step in `Proof/DressedLoopStep.lean`.
 
 ## Implementation notes
 
@@ -498,27 +497,6 @@ theorem isDressedAt_succ_iff {Λ : ℝ} (c : DressedLoopConstants Λ) (b : Dress
           (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n) p) :=
   Iff.rfl
 
-variable {W π γ} in
-/-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the
-step `0` is therefore the product `Π_i f^{(i)}_0` of the leading words at the background of order
-zero, which is the field `V₀` itself, and this product is the observable `W_𝒞`"), with every
-constant, the normalisation `1` and bounds of which those read at the step `0` are nonnegative
-(at the step `0` there is no large-field region, so that the insertion bound has only its
-deviation and wrapping terms), for an observable which is the product of the leading words of the
-loops. -/
-theorem isDressedAt_zero (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ)
-    {Λ : ℝ} (c : DressedLoopConstants Λ) {b : DressedLoopBounds} (hb : b.Nonneg) (a : ℂ)
-    (hG : G.LieInput) (h : 0 ≤ S.k) :
-    S.IsDressedAt 𝔇 β x W hW π γ c b a hG 1 0 h := fun i ↦ by
-  obtain ⟨F, hF, hFW⟩ := isDressedLoop_leadingWord
-    ((S.historyDensity 𝔇 β x 0 h).term i) π γ c b a hG 1 hb fun _ _ ↦
-      insertionBound_nonneg_of_Z_eq_empty c hb (Label.Z_zero _) _ _
-  refine ⟨F, hF, fun y hy ↦ Eq.trans ?_ (hFW y hy)⟩
-  change W y = 1 * (Density.initialTerm _).leadingWord π γ y
-  rw [one_mul]
-  exact (hWγ y).trans
-    (congrArg (GField.leadingWord π γ) (Density.backgroundField_initialTerm _ y).symm)
-
 /-! ### The bounds of the run -/
 
 /-- **The numbers of the step `j` of the run for an ensemble** ([WL] `eq:step-remainder`), for the
@@ -563,6 +541,7 @@ species made at the step `j` may have grown by `2^{n-j+1}` (`crossGrowth`, `eq:c
 a factor `1 + C_𝐑 𝔢_k ≤ 2` at each step).  The collar of the marks
 has `2(⌊R_n/8⌋ + 1)` layers, with the cube size `R_n` of the step, which contains [WL]'s collar of
 `2𝗊_n` layers (`stepRange_le_cubeRange`). -/
+@[simps -isSimp]
 def runBounds {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (x : ℕ → ℝ) {j₀ : ℕ}
     (E : Ensemble (S.cubeSystem.cellNum j₀) G) (n : ℕ) : DressedLoopBounds where
   constBound :=
@@ -771,17 +750,6 @@ def IsEnsembleDressedAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
     (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
     c.toDressedLoopConstants (S.runBounds c R.x E n) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
     (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn
-
-/-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`), with
-every constant. -/
-theorem isEnsembleDressedAt_zero (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
-    (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
-    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
-    (hG : G.LieInput) (h : 0 ≤ S.k) : S.IsEnsembleDressedAt rg R hS c q hq E hG 0 h := by
-  unfold IsEnsembleDressedAt
-  rw [RGConstruction.ensembleStepFactor_zero]
-  exact S.isDressedAt_zero _ _ _ _ (S.ensembleObservable_eq_leadingWord hq E) _
-    (S.runBounds_nonneg c R.x E h) _ hG h
 
 /-- **The ensemble is dressed at the step `n + 1` with the normalisation `κ`, term by term on
 `𝐑 F_{n+1} T ϱ^h_n`**: on every term of the density `𝐑 F_{n+1} T ϱ^h_n` of the run, the factor
