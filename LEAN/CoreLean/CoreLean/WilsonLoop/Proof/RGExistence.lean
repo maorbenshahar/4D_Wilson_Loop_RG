@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepBetaSetting
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
+public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
@@ -167,6 +169,12 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
         P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
             WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
           fun w ↦ w.HasDensities K := by
+  -- For the formulation on Core runs, use the frame numbers and the reference coefficients
+  -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have := hsimple.neZero
@@ -264,6 +272,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- block exponent, and the torus of the frame is a torus of the chain (the bridge U15-6, whose
   -- coefficient clause is to replace `exists_hasFirstFamilyCoefficients_historyStepBeta`).
   have _ := @ZeroCouplingSetting.eventually_ofFrame
+  -- L7 of U15-6 uses the common cut-off threshold to identify the frame's first-family
+  -- coefficients with those of the construction on each history ([WL] lem:infinite-volume(iv)).
+  have _ := @ZeroCouplingSetting.exists_stepBeta_eq
+  have _ := @ZeroCouplingSetting.historyStepBeta_eq_of_le
   have _ := @StepWorld.fortyNine_le_L
   have _ := @CubeSystem.toSeqDom_torus_eq_levelSeqDom
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every

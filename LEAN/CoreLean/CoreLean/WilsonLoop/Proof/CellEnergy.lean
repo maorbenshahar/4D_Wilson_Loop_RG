@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.PolarisationSymmetry
 public import CoreLean.WilsonLoop.Core.SmoothPair
-public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Proof.CellKernel
 
 /-!
 # The energy of an affine field in a cell is exponentially small — Core `lem:cell-energy`
@@ -17,9 +17,9 @@ the affine field `L^{F̂}` of constant curvature is at most
 `N = ℓ_𝕋/a_j`, `N_r = ℓ_r/a_j`.  This is the statement by which the counterterm cancels the terms of
 the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 
-The steps of the proof are stated in `Proof/CellEnergySteps.lean`, the covariance
-`DensityConstants.IsCovariantFamily` of the families (Core `def:regular-terms`(iv)) in
-`Proof/CovariantFamily.lean`; this file assembles them.
+The steps of the proof are stated in `Proof/CellEnergySteps.lean`, the step "The kernel of the
+cell" in `Proof/CellKernel.lean`, the covariance `DensityConstants.IsCovariantFamily` of the
+families (Core `def:regular-terms`(iv)) in `Proof/CovariantFamily.lean`; this file assembles them.
 
 ## Main statements
 

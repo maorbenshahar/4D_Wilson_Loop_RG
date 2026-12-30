@@ -323,8 +323,8 @@ theorem norm_cellEnergy_le_of_refLength {C : CubeSystem} {j m : ℕ} (hj : j ≤
 before the last paragraph of the proof, `Δ_*(□) = ½ 𝔈_□(F̂) + O(E₀ M⁸ h^{4+β'})`.  The site `x₀`
 is the centre of the cell, and `F̂ = linearGaugeCurvature a₀ x₀ 𝐀` is the curvature `G - Gᵀ`,
 `G_{κν} = ∇_κ 𝐁_ν(x₀)`, of the form `𝐁` of `𝐀` in the linear gauge about `x₀` ("The linear gauge",
-"The affine part"); it has its values in `𝔤^c` and `a_j² |F̂| ≤ 2¹⁴ h² t`
-(`IsSmoothPairRep.linearGaugeCurvature_mem_lieC`,
+"The affine part"); when `h ≤ 1` and `t ≤ 1/128` it has its values in `𝔤^c` and
+`a_j² |F̂| ≤ 2¹⁴ h² t` (`IsSmoothPairRep.linearGaugeCurvature_mem_lieC`,
 `IsSmoothPairRep.spacing_sq_mul_norm_linearGaugeCurvature_le`).  The statement says that the
 error is a sum over the base points `z` of the cell and the domains `X ∋ □` of numbers `R(z, X)`
 with `|R(z, X)| ≤ B E₀ M⁴ h^{4+β'} e^{-κ d_j(X)} (d_j(X) + 2)⁴`.  The intended `R(z, X)` (not part
@@ -334,8 +334,10 @@ part `½ H_{X,z}[L^{F̂}, L^{F̂}]`, for the domains in `Q_c` with `d_j(X) > D_*
 of the second order.
 
 Not proved.  The steps of the Core are "The linear gauge" (`lem:linear-gauge`,
-`expU_linearGaugeForm`), "The affine part" (`Dfw_linearGaugeForm`,
-`affineForm_eq_Dfw_add_constCurvatureForm`), "The third order"
+`expU_linearGaugeForm`, and the bounds of `𝐁` on a cube,
+`IsSmoothPairRep.spacing_mul_norm_linearGaugeForm_le`,
+`IsSmoothPairRep.spacing_sq_mul_norm_Dfw_linearGaugeForm_le`), "The affine part"
+(`Dfw_linearGaugeForm`, `affineForm_eq_Dfw_add_constCurvatureForm`), "The third order"
 (`RegularFamily.IsRegular.norm_sub_quadratic_le` on the disc of `exists_mem_pairSpace_line`) and
 "The quadratic part" (the Ward identity of the gauge directions); "The near domains" is
 `CubeGrid.unionSites_subset_cellBox`, `CubeGrid.weightedAction_cellBox_gauge` and
@@ -378,6 +380,8 @@ theorem exists_nearCellSum_eq_half_cellEnergy_add (hsimple : G.IsSimple) {L : �
   have _ := @CubeGrid.weightedAction_cellBox_gauge
   -- "The linear gauge" and "The affine part": the form `𝐁` and the curvature `F̂`
   have _ := @expU_linearGaugeForm
+  have _ := @IsSmoothPairRep.spacing_mul_norm_linearGaugeForm_le
+  have _ := @IsSmoothPairRep.spacing_sq_mul_norm_Dfw_linearGaugeForm_le
   have _ := @Dfw_linearGaugeForm
   have _ := @affineForm_eq_Dfw_add_constCurvatureForm
   -- "The third order": the disc of the line and the Taylor remainder
@@ -429,6 +433,7 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
     exists_norm_cellEnergy_le hsimple hL hP₀ hβd Br mc eM hα₀ hα₁ hκ K₉
   refine ⟨min d (min d' (1 / 128)), lt_min hd (lt_min hd' (by norm_num)), fun β' hβ' ↦ ?_⟩
   obtain ⟨B, hB, hcmp⟩ := hcmp β' hβ'
+  -- `2 ^ 15 = 2 · 2¹⁴`: twice the bound of `F̂` (`spacing_sq_mul_norm_linearGaugeCurvature_le`)
   set K := |Ce| * (polyExpSup 17 δ + polyExpSup 11 δ) * (2 ^ 15) ^ 2
   refine ⟨16 * B * PolymerGrid.D7 + 3 * K, ?_⟩
   intro C e e' c hc P hP j hj E E₀ hE hcov ℓr β hr hrT hβ m hm hmR t ht hmt b q u A F H
@@ -493,6 +498,6 @@ theorem exists_norm_nearCellSum_le (hsimple : G.IsSimple) {L : ℕ}
   have hM8 : K * E₀ * r ≤ K * E₀ * r * (C.M : ℝ) ^ 8 := le_mul_of_one_le_right hkr (one_le_pow₀ hM)
   calc 2⁻¹ * ‖_‖ + ‖_‖ ≤ 2⁻¹ * (3 * (K * E₀ * r)) +
         (C.M : ℝ) ^ 4 * (16 * (B * E₀ * (C.M : ℝ) ^ 4 * r) * PolymerGrid.D7) := by gcongr
-    _ ≤ _ := by nlinarith
+    _ ≤ _ := by linarith
 
 end CoreLean.WilsonLoop
