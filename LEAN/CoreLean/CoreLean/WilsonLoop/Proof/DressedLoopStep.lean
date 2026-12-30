@@ -5,8 +5,10 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
+public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 
@@ -274,6 +276,10 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   -- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
   -- [WL]'s collar of `2𝗊_n` layers (`lem:regions`(iii)).
   have _ := @stepRange_le_cubeRange
+  -- `lem:regions`(ii), (iii): the field which a step integrates, on the bonds of `Ω_{m+1}`, is far
+  -- from the large-field regions of the earlier steps and from the collars about them.
+  have _ := @Label.Separated.mem_compl_Ω_succ_of_dinf_le
+  have _ := @Label.Separated.collar_subset_compl_Ω_succ
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
@@ -518,8 +524,16 @@ theorem exists_isEnsembleDressedNext_recoveredStepFactor [NeZero L] [ConnectedSp
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
   -- The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
   -- for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
-  -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite.
+  -- `n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite, the weighted
+  -- subtracted numbers being summable by the production clause.
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  -- The induction runs in the strong class (the plan of the inductive step): the clauses which
+  -- the proof reads at the earlier steps (holomorphy on `𝒟_W`, the production clauses of every
+  -- step, vanishing at the reference data), with the forgetful map to `IsDressedLoop` and the
+  -- base case of the form without groups.
+  have _ := @IsFullyDressedLoop.isDressedLoop.{0}
+  have _ := @isFullyDressedLoop_leadingWord.{0}
   sorry
 
 /-- **[WL] `thm:inductive-step`, the inductive step, structural part**: for the constants

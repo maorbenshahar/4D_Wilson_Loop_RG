@@ -19,9 +19,9 @@ the block size `M = L^e` of the construction after the numbers `M₁`, `R₂`, `
 of Core `thm:minimiser`: `M_c` is the least power of `L` with the conditions of Core
 `eq:layer-condition` (the first being `M_c ≥ L (R₂ + 1) M₁`), `M₂ ≥ M_c`, `M ≥ L² M₂` (Core
 `def:parameters`, `eq:block-size`), and `M` satisfies the other lower bounds of the Core, in terms
-of the earlier constants.  The filter `ZeroCouplingSetting.regime` of the settings with `a^v_1`
-small and `M` large takes `M` large uniformly, not after the numbers of `thm:minimiser` of the
-setting: in every set of it there are settings whose `R₂` exceeds `M`
+of the earlier constants.  The filter `ZeroCouplingSetting.regime` of the settings with `M` large
+takes `M` large uniformly, not after the numbers of `thm:minimiser` of the setting: in every set
+of it there are settings whose `R₂` exceeds `M`
 (`ZeroCouplingSetting.frequently_not_layerCondition_regime`).  The filter
 `ZeroCouplingSetting.largeBlock` takes `M` large depending on these numbers, and
 `ZeroCouplingSetting.wlRegime` is the refinement of `regime` by both.
@@ -200,7 +200,7 @@ theorem hasBasis_largeBlock :
 /-- **The settings of the construction of [WL]** ([WL] Appendix A), in the order of choice of their
 numbers (`minimiserThresholds ⊓ regime ⊓ largeBlock`): of the numbers of `thm:minimiser`, `M₁` and
 `R₂` large and then `a^v_0` small depending on them (Core `thm:minimiser`; [WL] stage 2); then
-`a^v_1` small; then the block size `M = L^e` large, beyond a bound and beyond a bound in terms of
+the block size `M = L^e` large, beyond a bound and beyond a bound in terms of
 `r_G` and all the numbers of `thm:minimiser` of the setting (stage 3). -/
 def wlRegime : Filter (ZeroCouplingSetting G L) :=
   minimiserThresholds G L ⊓ regime G L ⊓ largeBlock G L
@@ -214,33 +214,27 @@ theorem wlRegime_le_regime : wlRegime G L ≤ regime G L :=
 theorem wlRegime_le_largeBlock : wlRegime G L ≤ largeBlock G L :=
   inf_le_right
 
-/-- The basis of `wlRegime`: the settings with numbers beyond `T(r_G)`, `2 B₃ a^v_1 ≤ α`,
-`M_c ≤ L^e` and `B(r_G, K) ≤ e`, for `α > 0`. -/
+/-- The basis of `wlRegime`: the settings with numbers beyond `T(r_G)`, `M_c ≤ L^e` and
+`B(r_G, K) ≤ e`. -/
 theorem hasBasis_wlRegime :
     (wlRegime G L).HasBasis
-      (fun i : ((ℝ → MinimiserThresholds) × (ℝ × ℕ)) × ((Σ r, MinimiserConstants G r L) → ℕ) ↦
-        0 < i.1.2.1)
-      fun i ↦ {P | (i.1.1 P.r).Holds P.K ∧
-        (2 * P.K.B₃ * P.K.a₁v ≤ i.1.2.1 ∧ i.1.2.2 ≤ L ^ P.e) ∧ i.2 ⟨P.r, P.K⟩ ≤ P.e} :=
+      (fun _ : ((ℝ → MinimiserThresholds) × ℕ) × ((Σ r, MinimiserConstants G r L) → ℕ) ↦ True)
+      fun i ↦ {P | (i.1.1 P.r).Holds P.K ∧ i.1.2 ≤ L ^ P.e ∧ i.2 ⟨P.r, P.K⟩ ≤ P.e} :=
   (((hasBasis_minimiserThresholds G L).inf (hasBasis_regime G L)).inf
     (hasBasis_largeBlock G L)).congr (fun _ ↦ by simp)
       fun _ _ ↦ Set.ext fun _ ↦ and_assoc
 
 variable {G L}
 
-/-- A property holds in `wlRegime` iff for some thresholds `T(r_G)`, `α > 0`, `M_c` and bound
-`B(r_G, K)` it holds at every setting with numbers beyond `T(r_G)`, `2 B₃ a^v_1 ≤ α`, `M_c ≤ L^e`
-and `B(r_G, K) ≤ e`. -/
+/-- A property holds in `wlRegime` iff for some thresholds `T(r_G)`, `M_c` and bound `B(r_G, K)`
+it holds at every setting with numbers beyond `T(r_G)`, `M_c ≤ L^e` and `B(r_G, K) ≤ e`. -/
 theorem eventually_wlRegime_iff {Q : ZeroCouplingSetting G L → Prop} :
-    (∀ᶠ P in wlRegime G L, Q P) ↔ ∃ T : ℝ → MinimiserThresholds, ∃ α > (0 : ℝ), ∃ (Mc : ℕ)
+    (∀ᶠ P in wlRegime G L, Q P) ↔ ∃ (T : ℝ → MinimiserThresholds) (Mc : ℕ)
       (B : (Σ r, MinimiserConstants G r L) → ℕ), ∀ P : ZeroCouplingSetting G L,
-        (T P.r).Holds P.K → 2 * P.K.B₃ * P.K.a₁v ≤ α → Mc ≤ L ^ P.e → B ⟨P.r, P.K⟩ ≤ P.e →
-          Q P :=
+        (T P.r).Holds P.K → Mc ≤ L ^ P.e → B ⟨P.r, P.K⟩ ≤ P.e → Q P :=
   (hasBasis_wlRegime G L).eventually_iff.trans
-    ⟨fun ⟨i, hi, h⟩ ↦ ⟨i.1.1, i.1.2.1, hi, i.1.2.2, i.2,
-        fun _ h₁ h₂ h₃ h₄ ↦ h ⟨h₁, ⟨h₂, h₃⟩, h₄⟩⟩,
-      fun ⟨T, α, hα, Mc, B, h⟩ ↦ ⟨((T, (α, Mc)), B), hα,
-        fun P ⟨h₁, ⟨h₂, h₃⟩, h₄⟩ ↦ h P h₁ h₂ h₃ h₄⟩⟩
+    ⟨fun ⟨i, _, h⟩ ↦ ⟨i.1.1, i.1.2, i.2, fun _ h₁ h₂ h₃ ↦ h ⟨h₁, h₂, h₃⟩⟩,
+      fun ⟨T, Mc, B, h⟩ ↦ ⟨((T, Mc), B), trivial, fun P ⟨h₁, h₂, h₃⟩ ↦ h P h₁ h₂ h₃⟩⟩
 
 /-- **The numbers `eM₁`, `R₂`, `a^v_0` are eventually beyond given thresholds** (Core
 `thm:minimiser`, "Constants"), which may depend on the log radius. -/
@@ -354,16 +348,16 @@ theorem eventually_layerCondition : ∀ᶠ P in wlRegime G L, P.LayerCondition :
 
 variable (G) in
 /-- **There are settings of the construction of [WL]** for a compact connected group and an odd
-`L ≥ 49`: a setting beyond the thresholds on the numbers of `thm:minimiser`, with `a^v_1` small and
-the block size large (`exists_minimiserThresholds_regime`), with its block exponent raised beyond
+`L ≥ 49`: a setting beyond the thresholds on the numbers of `thm:minimiser`, with the block size
+large (`exists_minimiserThresholds_regime`), with its block exponent raised beyond
 the bound in terms of these numbers (`withBlockExp`). -/
 theorem wlRegime_neBot [ConnectedSpace G.carrier] (hL : Odd L) (h49 : 49 ≤ L) :
     (wlRegime G L).NeBot := by
   refine (hasBasis_wlRegime G L).neBot_iff.2 ?_
-  rintro ⟨⟨T, i⟩, B⟩ hi
-  obtain ⟨P, ⟨he, hR, ha⟩, h₁, h₂⟩ := exists_minimiserThresholds_regime G hL h49 T hi i.2
+  rintro ⟨⟨T, Mc⟩, B⟩ -
+  obtain ⟨P, ⟨he, hR, ha⟩, -, h₂⟩ := exists_minimiserThresholds_regime G hL h49 T one_pos Mc
   refine ⟨P.withBlockExp (P.e + B ⟨P.r, P.K⟩) (Nat.le_add_right _ _), ⟨he, hR, ha⟩,
-    ⟨h₁, h₂.trans ?_⟩, Nat.le_add_left _ _⟩
+    h₂.trans ?_, Nat.le_add_left _ _⟩
   exact Nat.pow_le_pow_right (by omega) (Nat.le_add_right _ _)
 
 variable (G) in
@@ -377,8 +371,8 @@ theorem frequently_not_layerCondition_regime [ConnectedSpace G.carrier] (hL : Od
   have hne := regime_neBot G hL h49
   rw [Filter.Frequently]
   intro hev
-  obtain ⟨α, hα, Mc, h⟩ := eventually_regime_iff.1 hev
-  obtain ⟨P₀, h₁, h₂⟩ := (hasBasis_regime G L).neBot_iff.1 hne (i := (α, Mc)) hα
+  obtain ⟨Mc, h⟩ := eventually_regime_iff.1 hev
+  obtain ⟨P₀, h₂⟩ := (hasBasis_regime G L).neBot_iff.1 hne (i := Mc) trivial
   let K' : MinimiserConstants G P₀.r L :=
     { P₀.K with
       R₂ := P₀.K.R₂ + L ^ P₀.e
@@ -397,7 +391,7 @@ theorem frequently_not_layerCondition_regime [ConnectedSpace G.carrier] (hL : Od
         calc K'.R₂ * L ^ P₀.K.eM₁ ≤ P₀.R + K'.R₂ * L ^ P₀.K.eM₁ := Nat.le_add_left _ _
           _ = (P₀.R + K'.R₂ * L ^ P₀.K.eM₁) * 1 := (mul_one _).symm
           _ ≤ _ := Nat.mul_le_mul_left _ this }
-  refine h P h₁ h₂ fun hP ↦ ?_
+  refine h P h₂ fun hP ↦ ?_
   have hx : 1 ≤ L ^ 3 * P.K.M₁ := Nat.one_le_iff_ne_zero.2 (by have := P.K.M₁_pos; positivity)
   have : P.K.R₂ + 1 ≤ L ^ P.e :=
     calc P.K.R₂ + 1 = (P.K.R₂ + 1) * 1 := (mul_one _).symm

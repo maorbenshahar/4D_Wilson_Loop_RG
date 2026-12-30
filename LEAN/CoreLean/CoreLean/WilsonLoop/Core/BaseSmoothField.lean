@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Lattice.ConfigHol
 
 `BaseComponent.plain` removes the transport. `BaseSmooth.Field.of_covariant` also changes
 the background in the gradient. `BaseSmooth.Field.movedForm` bounds the logarithm of a product.
+`norm_sub_le_of_norm_Dfw_le` telescopes bounded first differences along a shortest path.
 
 ## Implementation notes
 
@@ -206,16 +207,16 @@ theorem BaseComponent.plain {P : Site S.size → Prop} {f : Form0 N S.size}
     rw [← two_mul]
     exact le_mul_of_one_le_right (by positivity) hr
 
-namespace BaseSmooth.Field
-
-/-- Telescope the first differences on the set where the `ν`-bonds exist
-(Core `lem:base-smooth`, "The field"). -/
-theorem sub_le (G : GaugeGroup N)
-    (hg : ∀ x μ ν, plaqCorners x μ ν ⊆ Q →
-      ‖Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤ 2 * (t / a ^ 2))
+/-- **Telescoping the first differences** (Core `lem:base-smooth`, "The field";
+`lem:cell-smooth`, "The linear gauge"): if the first differences of `𝐀` at the trivial gauge
+field are at most `g` on the plaquettes of `Q`, then `‖𝐀_ν(z) - 𝐀_ν(x)‖ ≤ |z - x|₁ a₀ g` for two
+bonds of the direction `ν` of `Q` whose sites are close enough for `Q` to contain the shortest
+paths between them.  The gauge group `G` only supplies the trivial gauge field. -/
+theorem norm_sub_le_of_norm_Dfw_le (G : GaugeGroup N) {g : ℝ}
+    (hg : ∀ x μ ν, plaqCorners x μ ν ⊆ Q → ‖Dfw (S.spacing 0 : ℂ) 1 μ (A ν) x‖ ≤ g)
     (hQ : IsGeodesicallyConvexAt Q a) {ν : Fin 4} (hx : (ν, x) ∈ bondsIn Q)
     (hz : (ν, z) ∈ bondsIn Q) (hd : S.spacing 0 * d1 x z ≤ a) :
-    ‖A ν z - A ν x‖ ≤ d1 x z * (S.spacing 0 * (2 * (t / a ^ 2))) := by
+    ‖A ν z - A ν x‖ ≤ d1 x z * (S.spacing 0 * g) := by
   let X := Q.filter fun y ↦ y + unit _ ν ∈ Q
   have hX : IsGeodesicallyConvexAt X a := by
     intro y w hy hw hd' p hp
@@ -234,6 +235,8 @@ theorem sub_le (G : GaugeGroup N)
   rw [norm_Ad_sub_eq]
   exact mul_le_mul_of_nonneg_left (hg _ _ _ (plaqCorners_subset_iff.2
     ⟨h₁, h₃, h₂, h₄⟩)) (S.spacing_pos 0).le
+
+namespace BaseSmooth.Field
 
 /-- Ordinary first differences of the field over the smooth background (Core
 `lem:base-smooth`). The error is the commutator `efun` evaluated at the far endpoint. -/
@@ -273,10 +276,11 @@ theorem of_covariant (hQ : IsGeodesicallyConvexAt Q a) (ha : 3 * S.spacing 0 ≤
   rw [Dfw_eq_add_efun (A := A) _ (he _ h'), Dfw_eq_add_efun (A := A) _ (he _ h),
     add_sub_add_comm] at hcov
   have hdiff := efun_lipschitz h₀ (hs _ h) (hs _ h') (B ν (x + unit _ μ)) (B ν (z + unit _ μ))
-  have hB := sub_le G grad hQ (ν := ν) (mem_bondsIn.2 ⟨q, r⟩) (mem_bondsIn.2 ⟨q', r'⟩)
+  have hB := norm_sub_le_of_norm_Dfw_le G grad hQ (ν := ν) (mem_bondsIn.2 ⟨q, r⟩)
+    (mem_bondsIn.2 ⟨q', r'⟩)
     (by rwa [WalkLocal.d1_add_add])
   rw [WalkLocal.d1_add_add] at hB
-  have hA := sub_le G H.grad hQ h h' hd
+  have hA := norm_sub_le_of_norm_Dfw_le G H.grad hQ h h' hd
   have hE : ‖efun (S.spacing 0) (A μ z) (B ν (z + unit _ μ)) -
       efun (S.spacing 0) (A μ x) (B ν (x + unit _ μ))‖ ≤
       2 * (τ / a ^ 2) * (S.spacing 0 * d1 x z / a) := by
@@ -407,8 +411,9 @@ theorem movedForm (G : GaugeGroup N) (hQ : IsGeodesicallyConvexAt Q a)
         rwa [WalkLocal.d1_add_add]
       unfold w
       rw [← smul_sub, hn, ← WalkLocal.d1_add_add y z (unit _ μ)]
-      exact mul_le_mul_of_nonneg_left (max_le (sub_le G H.grad hQ hb hb' hd')
-        (sub_le G H'.grad hQ hb hb' hd')) h₀.le
+      exact mul_le_mul_of_nonneg_left
+        (max_le (norm_sub_le_of_norm_Dfw_le G H.grad hQ hb hb' hd')
+          (norm_sub_le_of_norm_Dfw_le G H'.grad hQ hb hb' hd')) h₀.le
     have hr : ‖w ν (z + unit _ μ) - w ν (y + unit _ μ) - w ν z + w ν y‖ ≤
         S.spacing 0 * (S.spacing 0 * (8 * (t / a ^ 2) * (S.spacing 0 * d1 y z / a) ^ β)) := by
       simp only [w, ← smul_sub, ← smul_add, hn]
