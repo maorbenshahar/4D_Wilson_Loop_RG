@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.MarkedWord
+public import CoreLean.WilsonLoop.Proof.StepRemainder
 import CoreLean.WilsonLoop.Core.DataMean
 
 /-!
@@ -15,7 +16,7 @@ import CoreLean.WilsonLoop.Core.DataMean
 ## Main statements
 
 * `IsActivitySetting.mono_εV` raises the potential bound to the ceiling.
-* `MarkedScales.singleAmplitude_le` gives both comparisons with `c_a ρ_k`.
+* `MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho` gives both comparisons with `c_a ρ_k`.
 * `MarkedWord.norm_markedActivity_le` bounds the projective norm at the background or
   a quadruple of case (b), using the even cut-offs and the small potentials of `ℓ₀`.
 
@@ -128,7 +129,26 @@ theorem singleAmplitude_le {p : MarkedScales} {L : ℕ} {a c f ϑ g R C : ℝ}
     _ ≤ c * x ^ 2 + d * (f * x) * (a * x + c * x) := by gcongr
     _ = _ := by ring
 
+/-- **[WL] `eq:marked-size-ca`**, the constant `c_a` for `a = 2c₀ r_y / ε_H` and `c = c_ev`.
+Only construction constants enter, independently of the thresholds `ϑ_k` and `εᶠ`. -/
+def amplitudeConst (p : MarkedScales) (L : ℕ) {A₁ p₀ : ℝ} (P : ClassParameterConstants A₁ p₀)
+    (a c ry : ℝ) : ℝ :=
+  1 / P.Cρ * max (c + 9 * p.C₁₀ * p.M ^ p.q * max (5 / 3) ry / p.ceiling L * (a + c)) (a ^ 2)
+
 variable {p : MarkedScales} {L : ℕ}
+
+/-- **The last assertion of [WL] `prop:marked-size`** with the class size `ρ_k` of
+`eq:class-parameters`, given the comparisons from `eq:tube-threshold-ratio`. -/
+theorem singleAmplitude_le_amplitudeConst_mul_rho {A₁ p₀ : ℝ} (P : ClassParameterConstants A₁ p₀)
+    {a c ry ϑ g : ℝ} (hC : 0 < P.Cρ) (hA : 0 ≤ A₁) (ha : 0 ≤ a) (hc : 0 ≤ c)
+    (ht : 0 ≤ ϑ) (hg : 0 ≤ g) (hg' : g ≤ 1) (hϑ : ϑ ≤ g * cutoffRadius A₁ p₀ g)
+    (hf : p.εf ≤ max (5 / 3) ry * (g * cutoffRadius A₁ p₀ g))
+    (hp : 0 ≤ 9 * p.C₁₀ * p.M ^ p.q / p.ceiling L) :
+    max (p.singleAmplitude L (a * ϑ) (c * ϑ ^ 2)) ((a * ϑ) ^ 2) ≤
+      p.amplitudeConst L P a c ry * P.rho g := by
+  exact singleAmplitude_le hC ha hc ht hg hg'
+    (cutoffRadius_nonneg p₀ hA (by rwa [abs_of_nonneg hg])) hϑ hf
+    (le_max_of_le_left (by norm_num)) hp
 
 /-- The two radius comparisons in the first case of [WL] `prop:marked-size`. -/
 theorem DataConditions.radius_bounds
