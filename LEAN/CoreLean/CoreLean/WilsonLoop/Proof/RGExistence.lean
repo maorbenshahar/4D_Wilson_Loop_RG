@@ -310,8 +310,8 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
   -- For the first family of the torus step, use the real trace moments in the reference
   -- charts, then return the limit to the frame at the same constants and length.
+  have _ := @DensityConstants.im_familyCoeff_realPart
   have _ := @TorusStep.im_familyCoeff_E
-  have _ := @StepFrame.HasStepWith.im_familyCoeff_first
   have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
   have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
