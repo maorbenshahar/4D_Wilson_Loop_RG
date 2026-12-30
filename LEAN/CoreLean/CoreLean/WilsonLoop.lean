@@ -2065,6 +2065,7 @@ public import CoreLean.WilsonLoop.Core.MeanAtPairs
 public import CoreLean.WilsonLoop.Core.MeanBaseChange
 public import CoreLean.WilsonLoop.Core.MeanBounds
 public import CoreLean.WilsonLoop.Core.MeanChainsRegular
+public import CoreLean.WilsonLoop.Core.MeanDivergence
 public import CoreLean.WilsonLoop.Core.MeanDomain
 public import CoreLean.WilsonLoop.Core.MeanGauge
 public import CoreLean.WilsonLoop.Core.MeanIntegral
@@ -3597,6 +3598,7 @@ public import CoreLean.WilsonLoop.Core.TwoBoxSeam
 public import CoreLean.WilsonLoop.Core.TwoBoxTree
 public import CoreLean.WilsonLoop.Core.TwoFreeMinimisers
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
+public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.TwoMinimisers
 public import CoreLean.WilsonLoop.Core.TwoMinimisersComparison
