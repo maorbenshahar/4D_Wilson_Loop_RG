@@ -2,6 +2,8 @@ module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GaugeFixingDefect
+import CoreLean.WilsonLoop.Core.ThreeKernelShell
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -757,6 +759,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
+  have _ := @LinearMap.gaugeFixing_split.{0, 0, 0, 0}
+  have _ := @LinearMap.gaugeFixing_source_eq.{0, 0, 0}
+  have _ := @LinearMap.projectionDefect_eq.{0, 0, 0, 0, 0}
+  have _ := @LinearMap.projectionDefect_data_eq.{0, 0, 0, 0, 0, 0}
+  have _ :=
+    @HasBlockKernelBound.norm_comp_three_le_weightedShellNorm.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
   -- correct the straight transpose on crossings at the extra step.
   have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
