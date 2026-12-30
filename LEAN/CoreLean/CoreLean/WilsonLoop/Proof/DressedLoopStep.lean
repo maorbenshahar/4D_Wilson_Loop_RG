@@ -25,8 +25,7 @@ public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
-public import CoreLean.WilsonLoop.Proof.GroupTensorParity
-public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -241,14 +240,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- reads the fluctuation and the reference field within `Y` only, which makes the variables `B'`
   -- of the components of the expansion local.
   have _ := @HistoryTests.stepMoveField_apply_congr
-  -- [WL] `lem:tensor-size`, `lem:tensor-parity`, `lem:tensor-members`. Restrict the move
-  -- to the group, count its transports and estimate the tensor for the marked activity.
-  have _ := @IsStepLoops.arcLength_le.{0}
-  have _ := @LocalisationField.IsLocal.coeff_eq_groupTensor.{0, 0}
+  -- [WL] `lem:tensor-size`, `lem:tensor-parity`, `lem:tensor-members` for the blocks of
+  -- `lem:word-expansion`. Count free places and restrict the field before estimating the marks.
+  have _ := @LocalisationField.moveTransportOver_zero.{0, 0}
+  have _ := @IsArcFamily.card_groupPlace.{0, 0}
+  have _ := @IsArcFamily.groupArcLength_le.{0, 0}
+  have _ := @IsArcFamily.groupTensor_eq_localisationGroupTensor.{0, 0}
+  -- Take a smaller field radius for the closed field ball needed in the size estimate.
   have _ := @LocalisationField.isTensorRadius_of_lt.{0}
-  have _ := @LocalisationField.hasTensorBound.{0, 0, 0}
-  have _ := @HasTensorBound.norm_groupTensor_le.{0, 0}
-  have _ := @IsCoordinateSetting.norm_groupTensor_parity.{0, 0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_le.{0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_parity.{0, 0, 0}
+  -- On the support of the marks the component discs have the radii of eq:member-radius.
   have _ := @mem_tensorDisc_iff.{0}
   have _ := @norm_groupTensor_le_prod_members.{0, 0, 0, 0, 0}
   -- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀. See the plan in `MarkedSize`.
@@ -259,6 +261,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MarkedWord.cover_support.{0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
+  have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
