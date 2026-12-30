@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.MarkedWord
+import CoreLean.WilsonLoop.Core.DataMean
 
 /-!
 # The size of a marked activity — [WL] `prop:marked-size`
@@ -13,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.MarkedWord
 
 ## Main statements
 
+* `IsActivitySetting.mono_εV` raises the potential bound to the ceiling.
 * `MarkedScales.singleAmplitude_le` gives both comparisons with `c_a ρ_k`.
 * `MarkedWord.norm_markedActivity_le` bounds the projective norm at the background or
   a quadruple of case (b), using the even cut-offs and the small potentials of `ℓ₀`.
@@ -39,6 +41,55 @@ open Finset Metric
 namespace CoreLean.WilsonLoop
 
 open Cubes
+
+/-- **Enlarging the potential bound** in [WL] `prop:marked-size`. The same kernels work
+at any larger `ε_V` satisfying the last smallness condition of Core `eq:activity-conditions`. -/
+theorem IsActivitySetting.mono_εV {T F P ι J E' Q : Type*} {E : J → Type*}
+    [Fintype T] [Fintype ι] [Fintype J] [DecidableEq Q] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] [MeasurableSpace F] [NormedAddCommGroup P] [NormedSpace ℂ P]
+    [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace ℂ (E i)] [∀ i, MeasurableSpace (E i)]
+    [NormedAddCommGroup E'] [NormedSpace ℂ E'] {K : FluctuationGeometry T ι J Q}
+    {D : FluctuationData T F P ι J E} {m : ContinuousMultilinearMap ℂ E E'}
+    {ν : Seminorm ℝ F} {𝓛 : Set P} {κ E₀ εV εV' t κ₁ δI M X cA CA : ℝ}
+    (h : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M X cA CA)
+    (hε : εV ≤ εV') (hc : 2 * εV' * M ^ 8 ≤ cA) :
+    IsActivitySetting K D m ν 𝓛 κ E₀ εV' t κ₁ δI M X cA CA :=
+  { h with
+    isData := { h.isData with
+      εV_nonneg := h.εV_pos.le.trans hε
+      potential_decomposition := h.isData.isKernelBounded.mono h.E₀_pos.le hε hε }
+    εV_pos := h.εV_pos.trans_le hε
+    εV_le := hc }
+
+/-- **Potential bounds under reflection** in [WL] `prop:marked-size`. Combine the two kernels
+at `A` and `−A` with the same coefficients as the potentials. -/
+theorem DomainGeometry.HasPotentialBounds.add_reflection {T F P ι : Type*}
+    [AddCommGroup F] [Module ℝ F] {Y : DomainGeometry T ι} {ν : Seminorm ℝ F}
+    {𝓛 : Set P} {κ E₀ εV εV' t : ℝ} {V : ι → P → (T → F) → ℂ} {a b : ℂ}
+    (h : Y.HasPotentialBounds ν 𝓛 κ E₀ εV t V) (hE : 0 ≤ E₀)
+    (hab : (‖a‖ + ‖b‖) * εV ≤ εV') :
+    Y.HasPotentialBounds ν 𝓛 κ E₀ εV' t (fun y l A ↦ a * V y l A + b * V y l (-A)) := by
+  intro y l hl A hA
+  have bound {x x' : ℂ} {z : ℝ} (hz : 0 ≤ z) (hx : ‖x‖ ≤ εV * z)
+      (hx' : ‖x'‖ ≤ εV * z) : ‖a * x + b * x'‖ ≤ εV' * z := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_mul, norm_mul]
+    exact (add_le_add (mul_le_mul_of_nonneg_left hx (norm_nonneg _))
+      (mul_le_mul_of_nonneg_left hx' (norm_nonneg _))).trans
+        (by rw [← add_mul, ← mul_assoc]; gcongr)
+  obtain ⟨Q, hQ, hv⟩ := h y l hl A hA
+  obtain ⟨Q', hQ', hv'⟩ := h y l hl (-A) (by simpa using hA)
+  refine ⟨fun i j ↦ a • Q i j + b • Q' i j, ?_, ?_⟩
+  · intro i j X Y
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, mul_assoc]
+    exact bound (by positivity) (by simpa only [mul_assoc] using hQ i j X Y)
+      (by simpa only [mul_assoc] using hQ' i j X Y)
+  · simp only [Pi.neg_apply, map_neg, LinearMap.neg_apply, neg_neg] at hv'
+    rw [mul_comm E₀, mul_assoc] at hv hv' ⊢
+    have hb := bound (by positivity) hv hv'
+    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum]
+    refine le_trans (le_of_eq (congrArg norm ?_)) hb
+    ring
 
 namespace MarkedScales
 
@@ -128,36 +179,16 @@ theorem MarkedScales.isEvenOddSplitting (h : D.IsData K.toDomainGeometry ν 𝓛
       (fun y l ↦ evenPart (D.potential y l)) (fun y l ↦ oddPart (D.potential y l))
       (p.ceiling L / p.εV - 1) := by
   apply FluctuationData.IsEvenOddSplitting.of_parts hχ
-  intro u hu y l hl A hA
-  let a := (1 + u) / 2
-  let b := (1 - u) / 2
-  have hab : (‖a‖ + ‖b‖) * p.εV ≤ p.ceiling L := by
+  intro u hu
+  have hab : (‖((1 + u) / 2)‖ + ‖((1 - u) / 2)‖) * p.εV ≤ p.ceiling L := by
     apply (le_div_iff₀ hε).mp
     rw [mem_ball_zero_iff] at hu
-    simp only [a, b, norm_div, Complex.norm_ofNat]
+    simp only [norm_div, Complex.norm_ofNat]
     linarith [norm_add_le (1 : ℂ) u, norm_sub_le (1 : ℂ) u, norm_one (α := ℂ)]
-  have bound {x x' : ℂ} {z : ℝ} (hz : 0 ≤ z) (hx : ‖x‖ ≤ p.εV * z)
-      (hx' : ‖x'‖ ≤ p.εV * z) : ‖a * x + b * x'‖ ≤ p.ceiling L * z := by
-    refine (norm_add_le _ _).trans ?_
-    rw [norm_mul, norm_mul]
-    exact (add_le_add (mul_le_mul_of_nonneg_left hx (norm_nonneg _))
-      (mul_le_mul_of_nonneg_left hx' (norm_nonneg _))).trans
-        (by rw [← add_mul, ← mul_assoc]; gcongr)
-  obtain ⟨Q, hQ, hv⟩ := h.potential_decomposition y l hl A hA
-  obtain ⟨Q', hQ', hv'⟩ := h.potential_decomposition y l hl (-A) (by simpa using hA)
-  refine ⟨fun i j ↦ a • Q i j + b • Q' i j, ?_, ?_⟩
-  · intro i j X Y
-    simp only [LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, mul_assoc]
-    exact bound (by positivity) (by simpa only [mul_assoc] using hQ i j X Y)
-      (by simpa only [mul_assoc] using hQ' i j X Y)
-  · simp only [Pi.neg_apply, map_neg, LinearMap.neg_apply, neg_neg] at hv'
-    rw [mul_comm p.E₀, mul_assoc] at hv hv' ⊢
-    have hb := bound (by positivity) hv hv'
-    simp only [Pi.add_apply, Pi.smul_apply, evenPart_apply, oddPart_apply,
-      LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, sum_add_distrib, ← mul_sum]
-    refine le_trans (le_of_eq (congrArg norm ?_)) hb
-    unfold a b
-    ring
+  convert h.hasPotentialBounds.add_reflection hE hab using 1
+  ext y l A
+  simp only [Pi.add_apply, Pi.smul_apply, evenPart_apply, oddPart_apply, smul_eq_mul]
+  ring
 
 namespace MarkedWord
 
@@ -167,6 +198,17 @@ variable (w : MarkedWord g J U) (s : Finset J)
 def markedAmplitude (a r r' : ℝ) :=
   if w.touched s = ∅ ∧ w.componentCount s = 1 then a
   else (if w.touched s = ∅ then r else r') ^ w.componentCount s
+
+omit [NeZero n] in
+/-- Nonnegativity of all three amplitudes of [WL] `eq:marked-size` at the data ceiling. -/
+theorem markedAmplitude_nonneg {r r' e : ℝ} (hp : p.DataConditions L) (hε : 0 < p.εV)
+    (hr : 0 ≤ r) (hr' : r ≤ r') (he : 0 ≤ e) :
+    0 ≤ w.markedAmplitude s (p.singleAmplitude L r e) r r' := by
+  have hu : 0 ≤ 9 * p.C₁₀ * p.εf * p.M ^ p.q := by linarith [hp.three_mul_le.1]
+  have hc := hu.trans hp.small
+  have hn := hr.trans hr'
+  unfold markedAmplitude MarkedScales.singleAmplitude
+  split_ifs <;> positivity
 
 /-- The tensor inputs to [WL] `prop:marked-size` after bounding the background exponential
 by `exp (#G)`. In the parity clause the target of `lem:tensor-parity` is the one-factor
@@ -223,6 +265,40 @@ theorem TensorEstimates.norm_prod_le (h : w.TensorEstimates s K D ν 𝓛 t κ�
 variable [FiniteDimensional ℝ F] [BorelSpace F] [DecidableEq T] [Fintype ι] [Fintype J]
   [∀ i, FiniteDimensional ℂ (E i)] [∀ i, BorelSpace (E i)]
 
+/-- **One component without members** in [WL] `prop:marked-size`. Use the even part
+directly and charge the odd part only at the inverse Schwarz radius. -/
+theorem norm_markedActivity_le_of_single {M : Finset G.Idx} {γf CB CA δI X : ℝ}
+    (hc : IsActivityTermConstants.{0} c γf CB p.cA CA)
+    (h : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ (p.ceiling L) p.t
+      (4 * p.κ) δI p.M X p.cA CA)
+    (hO : IsActivityOperatorsOn c K O M (4 * p.κ) 𝓛 γf (p.cA / p.M ^ 4) CB)
+    (hA : IsActivitySumSetting g G K p.κ (4 * p.κ))
+    (hp : p.DataConditions L) (he : 0 < p.εV) (hl : l ∈ 𝓛)
+    (hv : D.IsEvenOddSplitting K.toDomainGeometry ν 𝓛 p.κ p.E₀ (p.ceiling L) p.t
+      (fun y l ↦ evenPart (D.potential y l)) (fun y l ↦ oddPart (D.potential y l))
+      (p.ceiling L / p.εV - 1))
+    (hε : 324 * markedActivityConstant 0 (G.side / g.side : ℕ) p.M p.κ p.E₀ (p.ceiling L)
+      p.cA (cutoffWeight p.cA p.M p.t) ≤ 1)
+    (hs : s = marksIn (K.markedCover g G) M)
+    (hY : w.TensorEstimates s K D ν 𝓛 p.t κ₁ r r' e B)
+    (h1 : w.touched s = ∅ ∧ w.componentCount s = 1) :
+    ‖D.markedActivity K c O l M‖ ≤ K.markedActivityBound g G s 0 p.κ
+      (p.singleAmplitude L r e * Real.exp (-(κ₁ - 3) * w.cubeCount s)) M := by
+  subst s
+  set s := marksIn (K.markedCover g G) M
+  obtain ⟨hR, hinv⟩ := hp.radius_bounds he
+  have hr : (p.ceiling L / p.εV - 1) / 2 < p.ceiling L / p.εV - 1 := by linarith
+  borelize (PiTensorProduct ℂ (fun i : s ↦ E i))
+  have hodd := hc.norm_activity_activityRestrict_restrictParamTerm_le_marked_odd
+    (m' := PiTensorProduct.tprodL ℂ) h hO hA hε hl hv hR hr
+    (fun l hl A hA ↦ (hY.parity h1 l hl A hA).1)
+    (fun l hl A hA ↦ (hY.parity h1 l hl A hA).2)
+  have hn := hY.nonneg
+  have hev := hY.even_nonneg
+  refine hodd.trans (FluctuationGeometry.markedActivityBound_mono (by positivity) ?_ le_rfl)
+  rw [MarkedScales.singleAmplitude, add_mul e, mul_assoc _ (r + e)]
+  gcongr
+
 /-- **[WL] `prop:marked-size`**, at any evaluation with the Core operators of case (b),
 including the background. The word rate `κ₁` is independent of the Core parameter `4κ`. -/
 theorem norm_markedActivity_le {M : Finset G.Idx} {γf CB CA δI X : ℝ}
@@ -244,52 +320,25 @@ theorem norm_markedActivity_le {M : Finset G.Idx} {γf CB CA δI X : ℝ}
   set L := G.side / g.side
   have hL : 1 ≤ L := le_trans (by norm_num : 1 ≤ 49) hA.le_ratio
   have hk := _root_.CoreLean.PolymerGrid.kappa2_nonneg.trans h.kappa2_le
-  have hv := MarkedScales.isEvenOddSplitting (L := L) h.isData hχ h.E₀_pos.le h.εV_pos
-  obtain ⟨hR, hinv⟩ := hp.radius_bounds h.εV_pos
-  set R := (p.ceiling L / p.εV - 1) / 2
-  have hr : R < p.ceiling L / p.εV - 1 := by unfold R at *; linarith
+  have hle : p.εV ≤ p.ceiling L := by linarith [hp.three_mul_le.1, hp.small, h.εV_pos]
+  have h' := h.mono_εV hle (p.ceiling_le hL h.M_pos hc.cA_pos h.E₀_pos.le hk)
   have hε := hp.marked_le hL hc.cA_pos h.M_pos (θ := 0) (by norm_num)
-  have h₀ := hp.three_mul_le
-  have hpos : 0 < p.ceiling L := (mul_pos (by norm_num : (0 : ℝ) < 3) h.εV_pos).trans_le
-    (h₀.1.trans h₀.2)
-  have hv' := hv.hasPotentialBounds 1 (mem_ball_zero_iff.mpr (by
-    rw [norm_one]; exact hR.trans_lt hr))
-  rw [one_smul, ← hv.potential_eq] at hv'
-  have h' : IsActivitySetting K D (PiTensorProduct.tprodL ℂ) ν 𝓛 p.κ p.E₀ (p.ceiling L) p.t
-      (4 * p.κ) δI p.M X p.cA CA :=
-    { h with
-      isData := { h.isData with εV_nonneg := hpos.le, potential_decomposition := hv' }
-      εV_pos := hpos
-      εV_le := p.ceiling_le hL h.M_pos hc.cA_pos h.E₀_pos.le hk }
   set a := w.markedAmplitude s (p.singleAmplitude L r e) r r'
   set d := Real.exp (-(κ₁ - 3) * w.cubeCount s)
-  have he := hY.even_nonneg
-  have hn := hY.nonneg
-  have hd : 0 < d := Real.exp_pos _
+  have ha := w.markedAmplitude_nonneg s hp h.εV_pos hY.nonneg hY.le hY.even_nonneg
   have hbound : ‖D.markedActivity K c O l M‖ ≤
       K.markedActivityBound g G s 0 p.κ (a * d * ∏ u ∈ w.touched s, B u) M := by
     by_cases h1 : w.touched s = ∅ ∧ w.componentCount s = 1
     · rw [show a = _ from ite_eq_left h1, h1.1, prod_empty, mul_one]
-      borelize (PiTensorProduct ℂ (fun i : s ↦ E i))
-      have hodd := hc.norm_activity_activityRestrict_restrictParamTerm_le_marked_odd
-        (m' := PiTensorProduct.tprodL ℂ) h' hO hA hε hl hv hR hr
-        (fun l hl A hA ↦ (hY.parity h1 l hl A hA).1)
-        (fun l hl A hA ↦ (hY.parity h1 l hl A hA).2)
-      refine hodd.trans (FluctuationGeometry.markedActivityBound_mono
-        (by positivity) ?_ le_rfl)
-      rw [MarkedScales.singleAmplitude, add_mul e _ d, mul_assoc _ (r + e)]
-      gcongr
+      exact norm_markedActivity_le_of_single hc h' hO hA hp h.εV_pos hl
+        (MarkedScales.isEvenOddSplitting h.isData hχ h.E₀_pos.le h.εV_pos) hε rfl hY h1
     · rw [show a = _ from ite_eq_right h1]
       exact hc.norm_activity_activityRestrict_restrictParamTerm_le_marked
         (m' := PiTensorProduct.tprodL ℂ) h' hO hA
         (fun _ hl A hA ↦ hY.norm_prod_le hl A hA) hε hl
-  have ha : 0 ≤ a := by
-    have hn' := hn.trans hY.le
-    have hu : 0 ≤ 9 * p.C₁₀ * p.εf * p.M ^ p.q := by linarith [h₀.1, h.εV_pos]
-    unfold a markedAmplitude MarkedScales.singleAmplitude
-    split_ifs <;> positivity
+  have hd : 0 ≤ d := (Real.exp_pos _).le
   refine (hbound.trans (markedActivityBound_le hY.support_eq hM hk (by norm_num)
-    (mul_nonneg (mul_nonneg ha hd.le) (prod_nonneg fun u _ ↦ hY.member_nonneg u)))).trans_eq ?_
+    (mul_nonneg (mul_nonneg ha hd) (prod_nonneg fun u _ ↦ hY.member_nonneg u)))).trans_eq ?_
   rw [neg_sub, sub_mul, Real.exp_sub]
   unfold d
   rw [neg_mul, Real.exp_neg]
