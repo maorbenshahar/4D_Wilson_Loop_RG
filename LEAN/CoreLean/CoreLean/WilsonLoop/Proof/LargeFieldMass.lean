@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
+public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
@@ -394,6 +395,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
   -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
+  -- Common normalisation for `eq:term-majorant`, given the identification of the local
+  -- numbers and the bounds at the trivial pair (`eq:constant-difference`).
+  have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).

@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
+public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
@@ -664,6 +665,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- Common normalisation of the terms carrying the loops in `prop:large-field-weight`
+  -- ([WL] `eq:constant-difference`).
+  have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
