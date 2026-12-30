@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 
@@ -878,6 +879,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  -- Supplement `lem:two-lattice-products` for the local products in
+  -- `prop:two-run-gradients`, before applying `eq:tensor-form`.
+  have _ := @exists_localFormProduct_tensor.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
