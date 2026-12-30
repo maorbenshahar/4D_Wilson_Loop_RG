@@ -2175,6 +2175,7 @@ public import CoreLean.WilsonLoop.Core.OuterReality
 public import CoreLean.WilsonLoop.Core.OuterSecondEntry
 public import CoreLean.WilsonLoop.Core.OuterVanishing
 public import CoreLean.WilsonLoop.Core.OuterVariables
+public import CoreLean.WilsonLoop.Core.OuterWeightChain
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.PairAnalytic
 public import CoreLean.WilsonLoop.Core.PairArgsClass
@@ -2513,6 +2514,7 @@ public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.SecondClassAction
 public import CoreLean.WilsonLoop.Core.SecondClassChain
 public import CoreLean.WilsonLoop.Core.SecondClassCosts
+public import CoreLean.WilsonLoop.Core.SecondClassDensity
 public import CoreLean.WilsonLoop.Core.SecondClassFactor
 public import CoreLean.WilsonLoop.Core.SecondClassGain
 public import CoreLean.WilsonLoop.Core.SecondClassIntegral
@@ -3189,6 +3191,7 @@ public import CoreLean.WilsonLoop.Core.TestFactorisation
 public import CoreLean.WilsonLoop.Core.TestedCube
 public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
+public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
