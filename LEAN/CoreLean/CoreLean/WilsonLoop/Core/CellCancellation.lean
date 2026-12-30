@@ -3,6 +3,7 @@ module
 public import CoreLean.NCPoly
 public import CoreLean.RetainedJetCancellation
 public import CoreLean.WilsonLoop.Core.CellCancellationFar
+public import CoreLean.WilsonLoop.Core.CellCancellationNear
 public import CoreLean.WilsonLoop.Core.CellCancellationWeighted
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
 
@@ -24,7 +25,7 @@ on the linear forms of constant curvature.
 ## Main statements
 
 * `RetainedNear.exists_nearCellBound_cellSum`: Steps 3, 4 and 6 of the proof of
-  `lem:cell-cancellation`, not yet proved.
+  `lem:cell-cancellation`, with Step 6 open in `norm_fderiv_cellSum_le_of_cellGauge`.
 * `RetainedNear.NearCellBound.cellCancellationBound`: Step 7, the sum over the cells.
 * `RetainedNear.exists_cellCancellationBound`: `lem:cell-cancellation`, from the previous two.
 * `RetainedNear.CellCancellationBound.cellJetCancellationBound`: the proof of
@@ -182,27 +183,58 @@ theorem cellWeightedC_le {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) :
   calc _ ≤ Real.exp 4 * (31457280 * (1 / δ) ^ 4) ^ 4 := by unfold cellWeightedC; gcongr
     _ = _ := by ring
 
-/-- **The near cells** (Supplement, `lem:cell-cancellation`, Steps 3, 4 and 6): `NearCellBound`
-holds with a number which is at most a power of `1/δ` times a number of `G`.
-
-Step 2 (`CellHyp.norm_iteratedFDeriv_cellSum_le`) and Step 5
-(`IsGaugeInvariantAt.iteratedFDeriv_two_onBonds_eval`) are proved. What remains is Step 3, the
-passage to the gauge in which `B` vanishes at `y` and the expansion of `D𝔚_□'` to the fourth order;
-Step 4, the splitting of the data in this gauge into affine parts and remainders; and Step 6, the
-insertion of the bounds.
-
-For these steps: upstream's lemmas on the gauge (`bond_x_inCube`, `lamB_norm`) take the base point
-in `Q₂`, while `y` is here only in a near cell (`IsNearCell.abs_sub_lt`), so they have to be
-generalised to `y ∈ Q₁`; `outF_bond` and `outF_of_forall_ne` split the data; and `cellWeightedC_le`
-gives the power of `1/δ`. -/
-theorem exists_nearCellBound_cellSum (hG : G.LieInput) :
-    ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧
-      ∀ δ, 0 < δ → δ ≤ 1 → NearCellBound.{u, v} hG δ (C * (1 / δ) ^ p) := by
+/-- **Insertion in the gauge** (Supplement `lem:cell-cancellation`, Step 6).
+Apply (c′) to the two curvature forms. Step 2 bounds the remaining terms of the
+expansion, with at most four extra powers of `2 + M` for two outer arguments. -/
+theorem norm_fderiv_cellSum_le_of_cellGauge (hG : G.LieInput) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ {δ : ℝ} (D : CellProblem.{u, v} hG δ) (k y : Z4) (E : V hG D.Ed),
+      D.IsSmall → IsNearCell D.q D.R D.M k → lpt y ∈ cell D.M k →
+      HasDerivAt (fun t : ℂ ↦ gaugeMap D.Γ (lamB D.Γ D.B y) (D.B + t • D.δB)) E 0 →
+      ‖gaugeMap D.Γ (lamB D.Γ D.B y) D.B‖ ≤ 2 ^ 10 * D.R * D.h * D.α →
+      ‖E‖ ≤ 2 * D.h * D.α' → (∀ c, D.δB c = 0 → E c = 0) →
+      ‖fderiv ℂ (cellSum D.cells D.Wf k) (gaugeMap D.Γ (lamB D.Γ D.B y) D.B) E‖ ≤
+        C * cellWeightedC δ * (1 + D.CΦ / D.r) ^ 4 * (2 + D.M) ^ 19 * D.Φ0 * D.α * D.α' *
+          (D.ϑ * D.M ^ 2 * D.h ^ 2 + D.h ^ (4 + D.β) + (2 + D.M) * cellError δ D.R D.ϑ) := by
+  have _ := @cellGauge_expansion.{u}
+  have _ := @cellGauge_base_eq_zero.{u}
+  have _ := @cellData_affine_add_remainder.{u}
+  have _ := @cellIncrement_affine_add_remainder.{u}
   have _ := @CellHyp.norm_iteratedFDeriv_cellSum_le.{u, v}
   have _ := @IsGaugeInvariantAt.iteratedFDeriv_two_onBonds_eval.{u}
   have _ := @AffineOneForm.norm_potential_sub_le.{0, 0}
-  have _ := @cellWeightedC_le
   sorry
+
+/-- **The near cells** (Supplement `lem:cell-cancellation`, Steps 3, 4 and 6).
+Use the lower corner of each near cell and the uniform bound on `cellWeightedC`. -/
+theorem exists_nearCellBound_cellSum (hG : G.LieInput) :
+    ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧
+      ∀ δ, 0 < δ → δ ≤ 1 → NearCellBound.{u, v} hG δ (C * (1 / δ) ^ p) := by
+  obtain ⟨C, hC, bound⟩ := norm_fderiv_cellSum_le_of_cellGauge.{u, v} hG
+  refine ⟨C * (Real.exp 4 * 31457280 ^ 4), 16, by positivity, ?_⟩
+  intro δ hδ hδ' D k hs hk
+  have hn := D.numbers
+  let y : Z4 := fun i ↦ D.M * k i
+  have hy : lpt y ∈ cell D.M k := by
+    intro i
+    simp only [lpt_apply, y, Int.cast_mul, Int.cast_natCast]
+    exact ⟨le_rfl, mul_lt_mul_of_pos_left (lt_add_one _) hn.M_pos⟩
+  have hy' : lpt y ∈ cube D.q (2 * D.R) := fun i ↦
+    (hk.abs_sub_lt hy i).le.trans (by linarith [hn.four_mul_le, hn.M_pos])
+  have hw : AnalyticOnNhd ℂ (cellSum D.cells D.Wf k) (ball 0 (2 * D.r)) :=
+    Finset.analyticOnNhd_fun_sum _ fun X _ ↦ D.hyp.analyticOnNhd X
+  obtain ⟨E, he, hA, hE, hz, eq⟩ :=
+    cellGauge_fderiv_eq hn D.data hs hy' (D.hyp.isGaugeInvariantAt k) hw
+  rw [eq]
+  refine (bound D k y E hs hk hy he hA hE hz).trans ?_
+  have := hn.Φ0_pos
+  have := hn.α_pos
+  have := hn.α'_pos
+  have := hn.ϑ_nonneg
+  have := hn.h_pos
+  have := cellError_nonneg hn.ϑ_nonneg δ D.R
+  have hc := mul_le_mul_of_nonneg_left (cellWeightedC_le hδ hδ') hC
+  rw [← mul_assoc C] at hc
+  gcongr
 
 /-- **The number of the near cells** (Supplement, `lem:cell-cancellation`, Step 7) is at most
 `2⁸ h⁻⁴`, for `h = M / R ≤ 1/4`. -/
