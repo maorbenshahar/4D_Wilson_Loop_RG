@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.ChainRunSetting
+public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 
 /-!
@@ -24,8 +25,8 @@ localisation parameters large after the reserve `ν`, the rate `κ` and `L`, and
 * `markedSizeConstant`, `markedPolymerRate`, `componentRate`: the numbers `c_κ`, `r_κ` of
   `eq:marked-size-constants` and the rate `κ' = κ₁ - 3 - c_κ` of the components.
 * `CountConditions`: [WL] `eq:count-conditions`.
-* `ParameterConstants.ChainRunSetting.InductiveStepData.StepConditions`: the conditions of the
-  step at the data of the inductive step.
+* `ParameterConstants.ChainRunSetting.StepConditions`: the conditions of the step `n` of a chain
+  run.
 
 ## Main statements
 
@@ -36,22 +37,25 @@ localisation parameters large after the reserve `ν`, the rate `κ` and `L`, and
   is a term of `L₀(Λ)` (`app:conditions`, stage 1).
 * `eventually_countConditions`: `eq:count-conditions` holds for all large `κ₁`
   (`app:conditions`, stage 3).
-* `PreCouplingConstants.eventually_stepConditions`: the conditions of the step, for all large `κ₁`
-  and then all small `γ`.
+* `eventually_stepConditions`: the conditions of the step, for all large `κ₁` (a threshold
+  depending on `ν`, `Λ_*`, `L` and `κ` only), then every choice of the later numbers, and then all
+  small `γ`.
 
 ## Implementation notes
 
 * **The numbers of the Core.**  The constant `C_𝐇 = 4 C₁₉ c₁(½, δ₅) e^{112 κ₁}` is that of the
   numbers of the localisation expansion (`LocalisationNumbers.fieldConst`), and the number
-  `C₂₂ ≥ 13` of Core `prop:space-stability` is a parameter: the statements hold for every value
-  fixed before `γ`.  The rate `κ` of the terms and the rate `κ₁` of the localisation parameters
-  are parameters as well; [WL] fixes `κ` at stage 3 with `κ ≥ 2⁹ (2 + 16 log 2)`
-  (`WLConstantConditions.two_pow_nine_mul_le_κ`) and `κ₁` after it.
+  `C₂₂ ≥ 13` of Core `prop:space-stability` (`spaceStabilityC22 N`) and the log radius `r` of
+  the group are parameters: the statements hold for every value fixed before `γ`, so that a
+  consumer passes the Core's values and nothing is lost by not pinning them here.  The rate `κ`
+  of the terms and the rate `κ₁` of the localisation parameters are parameters as well; [WL]
+  fixes `κ` at stage 3 with `κ ≥ 2⁹ (2 + 16 log 2)` (`WLConstantConditions.two_pow_nine_mul_le_κ`)
+  and `κ₁` after it.
 * **Conditions still to be named.**  `eq:marked-data-conditions`, the condition
   `b_n ≤ ½ min(ε_H, r_α)` of `prop:marked-size` and the conditions of `lem:group-weight`
   (`4 Λ̄ M c'_π 𝔯_{n+1} ≤ ν`) read numbers of the Core which Lean does not have yet (`C₁₀`, `q`,
   `ε_𝐑`, `ε*_V`, `ε_H`, the constant `c_π` of the representations); they are to be joined to
-  `InductiveStepData.StepConditions` with those numbers.
+  `ChainRunSetting.StepConditions` with those numbers.
 
 ## References
 
@@ -152,7 +156,7 @@ theorem PreCouplingConstants.eventually_expansionCondition {L : ℕ} [NeZero L]
   rw [ParameterConstants.ChainRunSetting.localisedFieldBound,
     ParameterConstants.ChainRunSetting.moveFieldBound, Z.stepRadius_eq_couplingThreshold,
     mul_couplingThreshold, mul_couplingThreshold, mul_couplingThreshold, mul_couplingThreshold]
-  rw [show (C.toParameterConstants γ hγ).A₀ = C.A₀ from rfl]
+  simp only [toParameterConstants_toPreCouplingConstants]
   congr 1
   ring
 
@@ -212,7 +216,7 @@ theorem eventually_countConditions {ν Λ : ℝ} {L : ℕ} {κ : ℝ} (hΛ : 0 <
     (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ)) (hL : blockingThreshold Λ ≤ L)
     (hκ : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ κ) :
     ∀ᶠ κ₁ in atTop, CountConditions ν Λ L κ κ₁ := by
-  have hu : 0 < unitConstant Λ := by unfold unitConstant; positivity
+  have hu := unitConstant_pos hΛ
   have hlim : Tendsto (fun κ₁ ↦ (L : ℝ) ^ 4 * Real.exp (-componentRate L κ κ₁)) atTop (𝓝 0) := by
     have h := (Real.tendsto_exp_neg_atTop_nhds_zero.comp
       (tendsto_atTop_add_const_right _ (-(3 + markedSizeConstant L κ)) tendsto_id)).const_mul
@@ -227,54 +231,56 @@ theorem eventually_countConditions {ν Λ : ℝ} {L : ℕ} {κ : ℝ} (hΛ : 0 <
   exact ⟨hν, (six_mul_mul_unitConstant_le_blockingThreshold Λ).trans hL,
     ten_le_markedPolymerRate hκ, h⟩
 
-/-! ### The conditions at the data of the inductive step -/
+/-! ### The conditions of the step -/
 
-namespace ParameterConstants.ChainRunSetting.InductiveStepData
+namespace ParameterConstants.ChainRunSetting
 
 variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
-  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc}
-  {Λstar : ℝ} {γs : StoppingCouplingBound} {c : DressedRunConstants Λstar PC.A₁ PC.p₀} {q : ℕ}
-  {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
+  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
 
 /-- **The conditions of the inductive step** ([WL] `thm:inductive-step`, `app:conditions`) at the
-data `D` of the step `n`, for the numbers `LP` of the localisation expansion with the rate `κ₁`
-(the constant `C_𝐇 = LP.fieldConst κ₁`), the number `C₂₂` of Core `prop:space-stability` and the
-rate `κ` of the terms: `eq:expansion-condition` at the step `n` and `eq:count-conditions` with the
-reserve `ν` of the class.  The other conditions of the step are listed in the module docstring. -/
-structure StepConditions (D : Z.InductiveStepData Λstar γs c q E n h) {r : ℝ}
-    (LP : LocalisationNumbers G r L) (κ₁ C₂₂ κ : ℝ) : Prop where
+step `n` of the chain run `Z`, for the constants `c` of the class, the numbers `LP` of the
+localisation expansion with the rate `κ₁` (the constant `C_𝐇 = LP.fieldConst κ₁`), the number
+`C₂₂` of Core `prop:space-stability` and the rate `κ` of the terms: `eq:expansion-condition` at
+the step `n` and `eq:count-conditions` with the reserve `ν` of the class.  They read the step and
+the constants, not the term of the step.  The Core's values are `C₂₂ = spaceStabilityC22 N` and
+the log radius `r` of the group; the statements hold for every value.  The other conditions of the
+step are listed in the module docstring. -/
+structure StepConditions (Z : PC.ChainRunSetting G P eMc O Hc) {Λstar : ℝ}
+    (c : DressedRunConstants Λstar PC.A₁ PC.p₀) (n : ℕ) {r : ℝ} (LP : LocalisationNumbers G r L)
+    (κ₁ C₂₂ κ : ℝ) : Prop where
   /-- [WL] `eq:expansion-condition` at the step `n`. -/
   expansionCondition :
     Z.ExpansionCondition c.toDressedLoopConstants C₂₂ (LP.fieldConst κ₁) r n
   /-- [WL] `eq:count-conditions`. -/
   countConditions : CountConditions c.ν Λstar L κ κ₁
 
-end ParameterConstants.ChainRunSetting.InductiveStepData
+end ParameterConstants.ChainRunSetting
 
 /-- **The conditions of the inductive step hold in the order of [WL] `app:constants`** (step 1 of
-the outline of `TubeSetting.exists_isFullyDressedLoop_newLoop`): for the constants `C`
-with the exponents of stage 0, `Λ_* > 0` with `L ≥ L₀(Λ_*)`, a rate `κ ≥ 2⁹ (2 + 16 log 2)`,
-constants of the class with `ν ≤ 1/(1.2 · 10⁶ Λ_*)`, the numbers `LP` of the localisation
-expansion and the number `C₂₂`, for every large enough rate `κ₁` and then every small enough `γ`,
-the conditions of the step hold at all data of the inductive step of every chain run of the
-constants `C` at `γ`. -/
-theorem PreCouplingConstants.eventually_stepConditions {L : ℕ} [NeZero L]
-    (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
-    (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
-    (Hc : HistoryPlaquetteConstants) {Λstar : ℝ} (hΛ : 0 < Λstar)
-    (hL : blockingThreshold Λstar ≤ L) {κ : ℝ} (hκ : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ κ)
-    (γs : StoppingCouplingBound) (c : DressedRunConstants Λstar C.A₁ C.p₀)
-    (hν : c.ν ≤ 1 / (1.2 * 10 ^ 6 * Λstar)) {r : ℝ} (LP : LocalisationNumbers G r L)
-    (C₂₂ : ℝ) :
-    ∀ᶠ κ₁ in atTop, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
-      (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
-      (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs c q E n h),
-        D.StepConditions LP κ₁ C₂₂ κ := by
-  filter_upwards [eventually_countConditions hΛ c.ν_pos hν hL hκ] with κ₁ hcount
+the outline of `TubeSetting.exists_isFullyDressedLoop_newLoop`): for `Λ_* > 0` with
+`L ≥ L₀(Λ_*)`, a rate `κ ≥ 2⁹ (2 + 16 log 2)` and a reserve `0 < ν ≤ 1/(1.2 · 10⁶ Λ_*)` (stage 3),
+for every large enough rate `κ₁`, and then for all constants `C` with the exponents of stage 0
+(the block size among them), the numbers of the run, the constants `c` of the class with the
+reserve `ν` (`c_𝖿` among them), the numbers `LP` of the localisation expansion and the number
+`C₂₂`, for every small enough `γ`, the conditions of the step hold at every step of every chain
+run of the constants `C` at `γ`.  So the threshold of `κ₁` depends on `ν`, `Λ_*`, `L` and `κ`
+only, and every number which [WL] fixes after `κ₁` is chosen after it here. -/
+theorem eventually_stepConditions {L : ℕ} [NeZero L] {Λstar : ℝ} (hΛ : 0 < Λstar)
+    (hL : blockingThreshold Λstar ≤ L) {κ : ℝ} (hκ : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ κ) {ν : ℝ}
+    (hν₀ : 0 < ν) (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λstar)) :
+    ∀ᶠ κ₁ in atTop, ∀ (C : PreCouplingConstants L) (_ : C.toConstructionExponents.IsStageZero)
+      (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
+      (Hc : HistoryPlaquetteConstants) (c : DressedRunConstants Λstar C.A₁ C.p₀) (_ : c.ν = ν)
+      {r : ℝ} (LP : LocalisationNumbers G r L) (C₂₂ : ℝ),
+      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (n : ℕ),
+          Z.StepConditions c n LP κ₁ C₂₂ κ := by
+  filter_upwards [eventually_countConditions hΛ hν₀ hν hL hκ] with κ₁ hcount C hC P eMc O Hc c hc
+    r LP C₂₂
   filter_upwards [C.eventually_expansionCondition hC P eMc O Hc c.toDressedLoopConstants C₂₂
-    (LP.fieldConst κ₁) r] with γ hexp hγ Z q E n h D
-  exact ⟨hexp hγ Z n, hcount⟩
+    (LP.fieldConst κ₁) r] with γ hexp hγ Z n
+  exact ⟨hexp hγ Z n, hc ▸ hcount⟩
 
 end WilsonLoop
 

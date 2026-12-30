@@ -104,7 +104,7 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
 1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
-   `PreCouplingConstants.eventually_stepConditions`: `eq:expansion-condition` and
+   `eventually_stepConditions`: `eq:expansion-condition` and
    `eq:count-conditions`, for large `κ₁` and then small `γ`; the conditions which read numbers of
    the Core not yet in Lean are listed in `Proof/InductiveStepConditions.lean`);
 2. the step identity (`prop:step-identity`: the new factor is `⟨F⟩`) and its dependence on the
@@ -494,7 +494,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for
   -- large `κ₁` and then small `γ`; their first two count conditions are the hypotheses of
   -- `prop:rooted-sums`(ii) (`IsDressed.tsum_memberWeight_cubeSet_le`).
-  have _ := @PreCouplingConstants.eventually_stepConditions
+  have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
   -- Step 8: on a flat term a fully dressed form is its own flat witness; the flat data of the
