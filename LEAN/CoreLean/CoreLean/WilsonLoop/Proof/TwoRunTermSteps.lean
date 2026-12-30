@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergence
+import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
@@ -296,6 +297,17 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta

@@ -2745,6 +2745,8 @@ public import CoreLean.WilsonLoop.Core.SequenceTruncateSucc
 public import CoreLean.WilsonLoop.Core.SettingSupport
 public import CoreLean.WilsonLoop.Core.ShellComparison
 public import CoreLean.WilsonLoop.Core.ShellForest
+public import CoreLean.WilsonLoop.Core.ShellReduction
+public import CoreLean.WilsonLoop.Core.ShellWeight
 public import CoreLean.WilsonLoop.Core.ShiftedData
 public import CoreLean.WilsonLoop.Core.ShortBox
 public import CoreLean.WilsonLoop.Core.SignedPermLabels

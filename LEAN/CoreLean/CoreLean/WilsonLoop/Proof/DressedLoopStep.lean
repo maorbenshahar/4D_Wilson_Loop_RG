@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
+import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
@@ -721,6 +722,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
