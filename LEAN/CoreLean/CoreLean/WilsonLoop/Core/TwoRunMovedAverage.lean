@@ -107,17 +107,8 @@ theorem firstMovedField_eq (ha : a ≠ 0) :
 theorem castₗ_Phi_succ (j : ℕ) (V : Config N (nn h m (k + 1) (j + 1)))
     (B : Form1 N (nn h m (k + 1) (j + 1))) :
     Form1.castₗ (nn_succ_succ h m k (j + 1)) (Phi h m (k + 1) (j + 1) V B) =
-      Phi h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) B) := by
-  have key : ∀ {n₀ n₀' n₁ n₁' : ℕ} [NeZero n₀] [NeZero n₀'] (e₀ : n₀ = n₀') (e₁ : n₁ = n₁')
-      (W : Config N n₀) (A : Form1 N n₀),
-      Form1.cast e₁ (fun μ (y : Site n₁) ↦ relLog W A
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀)) μ h) =
-      fun μ (y : Site n₁') ↦ relLog (W.cast e₀) (Form1.cast e₀ A)
-        (fun ν ↦ (((2 * h + 1) * (y ν).val : ℕ) : ZMod n₀')) μ h := by
-    intro n₀ n₀' n₁ n₁' _ _ e₀ e₁ W A
-    subst e₀ e₁
-    rfl
-  exact key _ _ V B
+      Phi h m k j (V.cast (nn_succ_succ h m k j)) (Form1.castₗ (nn_succ_succ h m k j) B) :=
+  cast_coarsen h (fun _ _ W A x μ ↦ relLog W A x μ h) _ _ V B
 
 end MultiscaleAverages
 
