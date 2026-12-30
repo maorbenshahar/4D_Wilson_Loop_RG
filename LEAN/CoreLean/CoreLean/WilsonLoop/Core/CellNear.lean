@@ -14,12 +14,14 @@ action are read on the same box and compared with the same affine field.
 ## Main definitions
 
 * `CubeGrid.cellBox`, `CubeGrid.cellDomains`: the cube `Q_*` about a cell and the near domains.
-* `RegularFamily.nearCellSum`: the sum `Δ_*` of the near domains less the counterterm.
+* `RegularFamily.nearCellSum` sums the near domains and subtracts the counterterm.
+* `CellTaylorAt` bounds the error of the quadratic approximation on each near domain.
 
 ## Main statements
 
 * `CubeGrid.weightedAction_cellBox_gauge`, `CubeGrid.plaqCorners_centre_subset_cellBox`: the
   counterterm and the plaquettes of the centre are read in `Q_*`.
+* `exists_cellTaylorAt` gives uniform constants for that approximation.
 -/
 
 @[expose] public section
@@ -43,12 +45,14 @@ def cellBox (π : CubeGrid n) (b : π.Idx) (D : ℕ) : Finset (Site n) :=
   siteBox (π.centre b) ((D + 2) * π.side)
 
 /-- Domains through a cell up to linear size `D` (Core `eq:cell-smooth`).
-Every base point in the cell gives the same domains. -/
+Every base point in the cell gives the same domains. For a spatial cutoff instead
+of a linear size cutoff see `CubeSystem.cellDomains`. -/
 def cellDomains (π : CubeGrid n) (b : π.Idx) (D : ℕ) : Finset (Finset π.Idx) :=
   (Cubes.domains π.num).filter fun X ↦ b ∈ X ∧ π.linSize X ≤ D
 
 variable {π : CubeGrid n} {b : π.Idx} {D : ℕ} {X : Finset π.Idx}
 
+/-- Test a near domain at any site of the cell (Core `eq:cell-smooth`). -/
 theorem mem_cellDomains {x : Site n} (hx : x ∈ π.sites b) :
     X ∈ π.cellDomains b D ↔ Cubes.IsConn X ∧ x ∈ π.unionSites X ∧ π.linSize X ≤ D := by
   rw [cellDomains, mem_filter, Cubes.mem_domains, mem_unionSites, mem_sites.1 hx]
@@ -212,8 +216,10 @@ theorem exists_cellTaylorAt {L : ℕ} (hL : 49 ≤ L)
     (Nat.cast_nonneg cut) le_rfl (R := (cut + 2) * (C.pi j hj).side) (by simp)
   have hs := (cell_chart_small hL hm (le_refl (cut : ℝ)) (Nat.cast_nonneg _)
     hmin ht.1.le hmt₂).1.trans hε'
-  have hval := hcont P rfl hP hj hr hR hh ht hβ.1.le hβ.2 htε
-    ((mul_le_mul_of_nonneg_right hd₀ (mul_nonneg hh.1.le ht.1.le)).trans hs) H hE X hX hsub z hz
+  have hval : E X (cellReading (C.spacing 0) ((C.pi j hj).centre b) hsub q u A) z =
+      E X ((q.gauge fun x ↦ u x).interiorPart.restrict hsub) z :=
+    hcont P rfl hP hj hr hR hh ht hβ.1.le hβ.2 htε
+      ((mul_le_mul_of_nonneg_right hd₀ (mul_nonneg hh.1.le ht.1.le)).trans hs) H hE X hX hsub z hz
   obtain ⟨hr', hR', hd', he, hs'⟩ := cellGauge_radius hj hL hm hlen le_rfl ht.1.le hmt₁
     hd.1 hd.2 rfl
   have hp := (cell_chart_small hL hm hd.2 hd.1 hmin ht.1.le hmt₂).2
@@ -227,7 +233,7 @@ theorem exists_cellTaylorAt {L : ℕ} (hL : 49 ≤ L)
   have hE₀ : 0 ≤ E₀ := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans
     (hE.norm_le X hX z hz _ (PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le)))
     (Real.exp_pos _)
-  erw [← hval]
+  rw [← hval]
   exact (hE.norm_cellReading_sub_jet_le hsimple hl hP₀ hP hα₀ hα₁ hδ (hmem P rfl hP hj)
     hE₀ hX hz H hr' hR' hh ht he hs' hD hd' ⟨hβ.1.le, hβ.2⟩ hp' hsub' hbox).trans_eq (by ring)
 

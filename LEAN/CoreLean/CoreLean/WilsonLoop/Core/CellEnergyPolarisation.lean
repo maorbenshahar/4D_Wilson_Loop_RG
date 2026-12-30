@@ -12,6 +12,11 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieSubspace
 Core `lem:cell-smooth`, "The quadratic part". The real line derivative defining
 `cellEnergy` is the diagonal of a complex bilinear form on the span of the real
 and imaginary curvatures. Thus four real curvatures suffice in `lem:cell-energy`.
+
+## Main statements
+
+`IsRegular.cellEnergy_bilinear` identifies the Hessian on a plane of curvatures.
+`IsRegular.exists_norm_cellEnergy_le_sum` bounds the complex energy by four real energies.
 -/
 
 @[expose] public section

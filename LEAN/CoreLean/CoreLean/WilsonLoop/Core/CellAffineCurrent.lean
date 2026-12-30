@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CellAffine
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.Locality
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
 # The current of the affine field to first order
@@ -12,6 +13,11 @@ Core `lem:cell-smooth`, "The quadratic part". On the quarter-torus box the
 exterior derivative of the affine field is constant. Thus the derivative of
 the current vanishes there. This is a local assertion, since the coordinates
 of the affine field jump on the far side of the torus.
+
+## Main statements
+
+`dStarD_constCurvatureForm` gives zero divergence of the constant curvature.
+`RegularFamily.IsRegular.iteratedDeriv_affine_eq` identifies the affine second derivative.
 -/
 
 @[expose] public section
@@ -118,7 +124,7 @@ private theorem hasDerivAt_insertCurrent (hG : G.LieInput) {a : ℝ} (ha : 0 < a
       split
       · next hb =>
         apply Subtype.ext
-        rw [show (oneC : Config N n) = 1 from rfl]
+        rw [RelativeAverage.oneC_eq_one]
         simp [hQ _ hb _, piProj]
       · rfl
   change HasDerivAt (fun t : ℝ ↦ insertCurrent hG Q

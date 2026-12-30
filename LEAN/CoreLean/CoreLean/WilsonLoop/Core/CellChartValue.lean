@@ -9,6 +9,16 @@ public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 Core `lem:cell-smooth`. Restrict the reading on the original box to the term's
 domain. Use the smaller box to estimate its gauge transform, preserving the
 actual second entry even at the boundary of the smaller box.
+
+## Main definitions
+
+`cellReading` evaluates the transformed pair. `RegularFamily.cellJet` is the quadratic
+term for the curvature `gaugeCurvature`. The coefficient `cellTaylorConst` bounds
+the error at a given chart radius.
+
+## Main statements
+
+`RegularFamily.IsRegular.norm_cellReading_sub_jet_le` bounds the Taylor error.
 -/
 
 @[expose] public section

@@ -11,6 +11,16 @@ Core `lem:cell-smooth`, "The affine part". The quadratic potential includes the
 diagonal correction for a forward difference. Its gradient leaves precisely the
 affine field of `lem:cell-energy`. On long paths the uniform gradient estimate
 supplements the estimate relative to the centre.
+
+## Main definitions
+
+The value and first differences at the centre determine the affine field `cellAffine`,
+its curvature `cellCurvature` and the potential `cellPotential`.
+
+## Main statements
+
+`cellAffine_eq` separates the exact form from the curvature term.
+`IsSmoothPairRep.cellAffine_remainder` controls the error and its differences.
 -/
 
 @[expose] public section
@@ -37,10 +47,12 @@ This is the curvature used in `lem:cell-energy`. -/
 def cellCurvature (a : ℝ) (o : Site n) (B : Form1 N n) (μ ν : Fin 4) : Mat :=
   D1 (a : ℂ) 1 B μ ν o
 
+/-- The curvature used in Core `lem:cell-energy` is antisymmetric. -/
 theorem cellCurvature_antisymm (a : ℝ) (o : Site n) (B : Form1 N n) (μ ν : Fin 4) :
     cellCurvature a o B ν μ = -cellCurvature a o B μ ν := by
   simp [cellCurvature, D1]
 
+/-- The affine approximation agrees with the field at the centre (Core `lem:cell-smooth`). -/
 @[simp] theorem cellAffine_self (a : ℝ) (o : Site n) (B : Form1 N n) (ν : Fin 4) :
     cellAffine a o B ν o = B ν o := by
   simp [cellAffine, linExp, crdAt]

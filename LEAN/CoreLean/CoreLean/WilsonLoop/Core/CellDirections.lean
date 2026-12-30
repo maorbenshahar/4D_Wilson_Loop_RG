@@ -10,6 +10,15 @@ public import CoreLean.WilsonLoop.Core.CellChart
 Core `lem:cell-smooth`. The sizes use a bound `D ≥ 1` on the distance in scale
 units. For a domain through the cell one can use `D = 8(d+2)M`. The affine
 direction is also needed for domains beyond the cutoff.
+
+## Main definitions
+
+`cellFirstSize` and `cellRestSize` bound the leading directions and the remainder.
+
+## Main statements
+
+`exists_affine_cellSize` handles the curvature direction on its own.
+`IsSmoothPairRep.exists_cellDirections` constructs all three directions simultaneously.
 -/
 
 @[expose] public section
@@ -118,7 +127,7 @@ private theorem affine_field_size (hn : 12 ≤ S.size) (hQ : Q ⊆ siteBox o (S.
     have := mul_le_mul_of_nonneg_right hD (show 0 ≤ h ^ 2 * t by positivity)
     linarith only [this, hb μ ν, show 0 ≤ h ^ 2 * t by positivity]
 
-/-- The affine direction on any domain inside the energy box, including those
+/-- The affine direction in Core `lem:cell-smooth` on domains in the energy box, including those
 omitted from the near sum in `eq:cell-smooth`. -/
 theorem exists_affine_cellSize (hG : G.LieInput) (hn : 12 ≤ S.size)
     (hQ : Q ⊆ siteBox o (S.size / 4)) (hd : ∀ x ∈ Q, (d1 o x : ℝ) / S.L ^ j ≤ D)

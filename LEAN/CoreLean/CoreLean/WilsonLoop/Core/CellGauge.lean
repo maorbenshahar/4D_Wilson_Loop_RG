@@ -14,6 +14,15 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneFor
 
 Core `lem:cell-smooth`, "The linear gauge". Use the centre of the cell as the
 origin and translate the positive bonds along shortest paths in the cube.
+
+## Main definitions
+
+`cellGaugeForm` removes the value at the centre by a linear gauge transformation.
+
+## Main statements
+
+`IsSmoothPairRep.norm_cellGaugeForm_le` and `IsSmoothPairRep.norm_grad_cellGaugeForm_le`
+control the transformed field and its gradient.
 -/
 
 @[expose] public section
@@ -154,6 +163,7 @@ def cellGaugeForm (a : ℝ) (o : Site n) (A : Form1 N n) : Form1 N n :=
   gaugedForm a (fun i ↦ A i o) (crdAt o) (fun i x ↦ A i x - A i o)
 
 omit [NeZero n] in
+/-- The linear gauge sets the field to zero at its centre (Core `lem:cell-smooth`). -/
 @[simp]
 theorem cellGaugeForm_self [NeZero N] (a : ℝ) (o : Site n) (A : Form1 N n) (ν : Fin 4) :
     cellGaugeForm a o A ν o = 0 := by

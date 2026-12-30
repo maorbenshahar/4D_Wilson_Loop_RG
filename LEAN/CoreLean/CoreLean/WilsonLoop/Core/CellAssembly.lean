@@ -10,6 +10,10 @@ Core `lem:cell-smooth`. Index both sums by all domains through the cell.
 The residual is the difference of the two readings on near domains, the
 negative affine term on omitted domains in the energy box, and zero outside
 the box. Charge the action difference to the singleton.
+
+## Main statements
+
+`CellTaylorAt.exists_cellResidual` expresses the error as a sum over domains.
 -/
 
 @[expose] public section

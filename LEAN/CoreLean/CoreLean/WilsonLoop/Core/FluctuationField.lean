@@ -182,7 +182,7 @@ structure IsFluctuationField {hG : G.LieInput} (S : Scales) (p : ℕ) (hp : p �
           C * (S.L : ℝ) ^ p * M * ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β
 
 /-- `exists_fluctuationField_of_le_cellNum` for `m_𝕋 ≥ m₀`. -/
-private theorem exists_fluctuationField_aux (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β)
+private theorem exists_fluctuationField_of_le_mT (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β)
     (hβ₁ : β < 1) :
     ∃ C > 0, ∃ r > 0, ∃ m₀ : ℕ, ∀ S : Scales, S.L = L → m₀ ≤ S.mT → ∀ (p : ℕ) (hp : p ≤ S.k),
       ∀ A : Fin 4 × Site S.size → LieSpace hG, ∃ Y : Fin 4 × Site S.size → LieSpace hG,
@@ -265,7 +265,7 @@ theorem exists_fluctuationField_of_le_cellNum (hG : G.LieInput) (L : ℕ) {β : 
       n₀ ≤ S.cellNum p → ∀ A : Fin 4 × Site S.size → LieSpace hG,
       ∃ Y : Fin 4 × Site S.size → LieSpace hG,
         IsFluctuationField S p hp β C r A Y := by
-  obtain ⟨C, hC, r, hr, m₀, H⟩ := exists_fluctuationField_aux hG L hβ hβ₁
+  obtain ⟨C, hC, r, hr, m₀, H⟩ := exists_fluctuationField_of_le_mT hG L hβ hβ₁
   refine ⟨C, hC, r, hr, 2 * L ^ (max m₀ 1), fun S hS p hp hn A ↦ ?_⟩
   subst hS
   have hm : max m₀ 1 ≤ S.mT + S.k - p :=

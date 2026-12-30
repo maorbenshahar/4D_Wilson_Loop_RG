@@ -9,6 +9,14 @@ Core `lem:cell-smooth`, "The quadratic part". The affine direction may be too
 large for Taylor expansion at its endpoint. Cauchy's estimate at the origin
 still bounds the quadratic term. Two spare powers of the diameter give the
 gain in the scale ratio while keeping the exponential weight of each domain.
+
+## Main definitions
+
+`cellOmittedConst` is the uniform coefficient of the quadratic tail.
+
+## Main statements
+
+`RegularFamily.IsRegular.norm_cellJet_omitted_le` bounds a jet beyond the cutoff.
 -/
 
 @[expose] public section
