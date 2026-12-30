@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+public import CoreLean.WilsonLoop.Proof.MarkedSize
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -229,6 +230,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @IsCoordinateSetting.norm_groupTensor_parity.{0, 0, 0}
   have _ := @mem_tensorDisc_iff.{0}
   have _ := @norm_groupTensor_le_prod_members.{0, 0, 0, 0, 0}
+  -- [WL] `prop:marked-polymers`, `prop:marked-size`. Use the preceding tensor estimates
+  -- for the groups contained in each polymer of the expansion on ℓ₀.
+  have _ := @MarkedScales.markedExpansion.{0, 0}
+  have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
+  have _ := @MarkedWord.cover_support.{0, 0}
+  have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
+  have _ := @MarkedScales.singleAmplitude_le
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
