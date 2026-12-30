@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
+public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -350,6 +351,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
   -- condition, and bound the sum over the connected vertex sets which meet a cube.
   have _ := @SimpleGraph.tsum_prod_le_of_rootedSumLE.{0, 0}
+  -- Use the rooted totals to supply the cube bound of `tsum_production_le`
+  -- ([WL] `thm:size-bound`), adding the extra polymer total for `prop:collar-count`.
+  have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
   -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
   -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).
