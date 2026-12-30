@@ -4,7 +4,7 @@ public import CoreLean.WilsonLoop.Core.GridCounts
 public import CoreLean.WilsonLoop.Core.VacuumClusters
 public import CoreLean.WilsonLoop.Proof.GroupExtent
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
-public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping
+public import CoreLean.WilsonLoop.Proof.TermValidity
 
 /-!
 # Groups of the step — [WL] `def:groups-of-step`, `lem:group-covering`
@@ -245,7 +245,7 @@ private theorem bodyCubes_meet_of_tie {u v} (hu : u ∈ A.constituents) (hv : v 
       ¬Disjoint (enlarge M.support) (g.meeting W.body) := by
     obtain ⟨x, hx, y, hy, hxy⟩ := h
     have hyx : Touch y x :=
-      Near.symm (hxy.elim (fun e ↦ by rw [e]; exact near_refl _ _) touch_of_adj)
+      Near.symm (touch_of_eq_or_adj hxy)
     have hy' := cubeOf_mem_enlargeIter_of_mem_siteNbhd (g := g) (r := 1)
       (by rw [mul_one]; exact g.side_pos : 1 ≤ g.side * 1)
       (mem_siteNbhd.2 ⟨x, hx, hyx⟩)
@@ -290,7 +290,7 @@ private theorem bodyCubes_meet_of_tie {u v} (hu : u ∈ A.constituents) (hv : v 
       · exact mono subset_union_left subset_union_left
           ((M.notSim_domain_iff M').2 (.inr (.inl h)))
     obtain ⟨x, hx, y, hy, hxy⟩ := key
-    have h : Touch x y := hxy.elim (fun e ↦ by rw [e]; exact near_refl _ _) touch_of_adj
+    have h : Touch x y := touch_of_eq_or_adj hxy
     exact not_disjoint_iff.2 ⟨y, mem_union_left _ (mem_enlarge.2 ⟨x, hx, h⟩),
       mem_union_left _ (subset_enlarge _ hy)⟩
 
@@ -302,17 +302,6 @@ theorem bodyCubes_meet {u v} (hu : u ∈ A.constituents) (hv : v ∈ A.constitue
   rcases (ties_adj F.Incompatible).1 huv with ⟨-, h | h⟩
   · exact A.bodyCubes_meet_of_tie hF hu hv h
   · exact fun hd ↦ A.bodyCubes_meet_of_tie hF hv hu h hd.symm
-
-omit [DecidableEq κ] [Fintype κ] in
-include hγ in
-/-- The cube of a fine bond added in the final filling already meets one of the
-original bonds of its traversal ([WL] `lem:group-covering`(iii)). -/
-theorem _root_.CoreLean.WilsonLoop.IsStepLoops.exists_mem_bondCubes_of_mem_traversalFill
-    {S : Set (Σ c, Fin (γ c).length)} {p}
-    (hp : p ∈ traversalFill (γ := γ) (C.L ^ (k + 1)) S)
-    {Δ} (hΔ : Δ ∈ (C.pi (k + 1) hk').bondCubes ((γ p.1).get p.2)) :
-    ∃ q ∈ S, Δ ∈ (C.pi (k + 1) hk').bondCubes ((γ q.1).get q.2) := by
-  sorry
 
 include hF hγ
 
@@ -331,8 +320,7 @@ theorem exists_reachableIn_bodyCubes {S : Set (TermConstituent γ t.label.ord_le
     {Δ} (hΔ : Δ ∈ (C.pi (k + 1) hk').bondCubes ((γ p.1).get p.2)) :
     ∃ u ∈ S, Δ ∈ TermConstituent.cubeSet Λ u ∧ ∃ x ∈ bodyCubes u,
       (Cubes.touchGraph _).ReachableIn A.toInsertionGroup.domain Δ x := by
-  rw [ArcMergeData.arcSet_apply, mergeData_fill, C.pi_side, CubeSystem.M,
-    Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)] at hp
+  rw [ArcMergeData.arcSet_apply, mergeData_fill, CubeSystem.pi_side_div_M] at hp
   obtain ⟨q, hq, hqΔ⟩ := hγ.exists_mem_bondCubes_of_mem_traversalFill hp hΔ
   obtain ⟨u, hu, hw, hr⟩ := A.exists_mem_window hF hγ hS hq
   refine ⟨u, hu, ?_, hr Δ hqΔ⟩
@@ -439,8 +427,7 @@ theorem card_domain_le :
 theorem traversals_le :
     #(A.toInsertionGroup.traversals C.M) ≤
       ∑ u ∈ A.constituents, #(windowTraversals Λ u) := by
-  have hs : (C.pi (k + 1) hk').side / C.M = C.L ^ (k + 1) := by
-    rw [C.pi_side, CubeSystem.M, Nat.mul_div_cancel_left _ (pow_pos C.L_pos _)]
+  have hs := CubeSystem.pi_side_div_M hk'
   refine le_trans (card_le_card ?_) (card_biUnion_le (s := A.constituents)
     (t := windowTraversals Λ))
   rw [InsertionGroup.traversals_eq_placeTraversals, hs]
