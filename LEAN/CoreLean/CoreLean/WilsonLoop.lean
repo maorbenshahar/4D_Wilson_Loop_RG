@@ -4618,6 +4618,7 @@ public import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 public import CoreLean.WilsonLoop.Lattice.Glue
 public import CoreLean.WilsonLoop.Lattice.GlueCast
 public import CoreLean.WilsonLoop.Lattice.GlueIntegral
+public import CoreLean.WilsonLoop.Lattice.PathIncrement
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 public import CoreLean.WilsonLoop.Lattice.Resample
 public import CoreLean.WilsonLoop.Lattice.ResampleComm
