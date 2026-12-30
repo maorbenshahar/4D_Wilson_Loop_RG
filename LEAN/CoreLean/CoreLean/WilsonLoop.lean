@@ -4978,6 +4978,7 @@ public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
 public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
+public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellBox
