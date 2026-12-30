@@ -577,6 +577,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
 public import CoreLean.WilsonLoop.Core.ChainCutoffs
 public import CoreLean.WilsonLoop.Core.ChainDomainChange
+public import CoreLean.WilsonLoop.Core.ChainDomainStages
 public import CoreLean.WilsonLoop.Core.ChainDomains
 public import CoreLean.WilsonLoop.Core.ChainEntries
 public import CoreLean.WilsonLoop.Core.ChainErrorSmall
@@ -1308,6 +1309,7 @@ public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.Formations
+public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
 public import CoreLean.WilsonLoop.Core.FreeData
@@ -3361,6 +3363,11 @@ public import CoreLean.WilsonLoop.Core.TestsAtMinimiserConstants
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
+public import CoreLean.WilsonLoop.Core.ThirdInsideBox
+public import CoreLean.WilsonLoop.Core.ThirdInsideConfig
+public import CoreLean.WilsonLoop.Core.ThirdInsideMove
+public import CoreLean.WilsonLoop.Core.ThirdInsideReal
+public import CoreLean.WilsonLoop.Core.ThirdInsideRows
 public import CoreLean.WilsonLoop.Core.ThirdLinkAtTerm
 public import CoreLean.WilsonLoop.Core.ThirdLinkBase
 public import CoreLean.WilsonLoop.Core.ThirdLinkGauged
