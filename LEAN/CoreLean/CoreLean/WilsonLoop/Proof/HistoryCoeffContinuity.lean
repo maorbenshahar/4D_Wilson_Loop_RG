@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.UniformConvergence
 public import CoreLean.WilsonLoop.Proof.ChainCoefficients
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 
@@ -47,6 +48,10 @@ the torus of a tube setting and to the coefficient of the second family.
 * The continuity of the sums on the finite tori and the uniform bounds are hypotheses.  The first is
   Core `prop:coupling-continuity`, the second [WL] `lem:infinite-volume`(iii).  They are asked of
   all large covers only, since a small torus need not admit the step.
+* [WL] proves (ii) by induction on `k`.  The induction belongs to the proof of the first hypothesis:
+  Core `prop:coupling-continuity` at the step `k + 1` asks that the coefficients of the earlier
+  steps are continuous in the history (Core `def:system-family`), which is (ii) at these steps.
+  This file proves what follows it in the inductive step.
 
 ## References
 
@@ -206,12 +211,9 @@ theorem continuousOn_histories_of_abs_sub_le (hB : IsCausalCoeff B) (hk : k < K)
     {ι : Type*} {l : Filter ι} [l.NeBot] {F : ι → (ℕ → ℝ) → ℝ} {err : ι → ℝ}
     (hF : ∀ᶠ c in l, ContinuousOn (F c) (T.histories K (k + 1)))
     (h : ∀ᶠ c in l, ∀ y ∈ T.histories K (k + 1), |F c y - B k y| ≤ err c)
-    (herr : Tendsto err l (𝓝 0)) : ContinuousOn (B k) (T.histories K k) := by
-  refine hB.continuousOn_histories_of_tendstoUniformlyOn hk hF.frequently
-    (Metric.tendstoUniformlyOn_iff.2 fun ε hε ↦ ?_)
-  filter_upwards [h, herr.eventually_lt_const hε] with c hc hcε y hy
-  rw [dist_comm, Real.dist_eq]
-  exact (hc y hy).trans_lt hcε
+    (herr : Tendsto err l (𝓝 0)) : ContinuousOn (B k) (T.histories K k) :=
+  hB.continuousOn_histories_of_tendstoUniformlyOn hk hF.frequently
+    (tendstoUniformlyOn_of_dist_le h herr)
 
 end IsCausalCoeff
 
