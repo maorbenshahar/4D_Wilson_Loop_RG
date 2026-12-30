@@ -99,6 +99,7 @@ variable {hG : G.LieInput} {Q : PairSetting hG S} {hj : j ≤ S.k} {E : TermFami
 local notation "𝔽" => Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG
 
 omit [NeZero N] in
+/-- The field form in Core `lem:cell-energy` sums the Hessians at the base points. -/
 theorem fieldForm_apply (A B : 𝔽) : fieldForm hG E D A B = ∑ y, ∑ X ∈ D y,
     iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0 ![A, B] :=
   rfl

@@ -65,6 +65,52 @@ private theorem add_two_pow_mul_exp_neg_le (p : ℕ) {ε n : ℝ} (hε : 0 < ε)
 
 namespace DensityConstants
 
+/-- Put the moment, boundary and polynomial tail estimates at the same decay rate
+(Core `lem:cell-energy`, "The moments"). -/
+private theorem cellKernel_error_le {n ℓ u ρ δm δT m E₀ Cm C_G A₁ : ℝ} (N : ℕ)
+    (hn : 0 ≤ n) (hℓ : 0 ≤ ℓ) (hρ : 0 < ρ) (hCm : 0 ≤ Cm) (hC_G : 0 < C_G)
+    (hA₁ : 0 ≤ A₁) (hE₀ : 0 ≤ E₀) (hu : u / 4 - 3 = 1 / (4 * m) * n - 3)
+    (hδ₁ : δT ≤ δm) (hδ₂ : δT ≤ 1 / (4 * m)) (hδ₃ : δT ≤ ρ / 4) :
+    m ^ 4 * (Cm * E₀ * (Real.exp (-δm * n) + Real.exp (-δm * ℓ)) +
+      N * kernelDecayConst ρ * (A₁ * E₀ * Real.exp (-(u / 4 - 3))) * expMoment 4 2 (ρ / 2)) +
+      10 * (n + 2) ^ 13 * (C_G * m ^ 4 * A₁ * E₀ * Real.exp (-ρ * (n / 2 - 2))) ≤
+    (m ^ 4 * (Cm + N * (kernelDecayConst ρ * expMoment 4 2 (ρ / 2)) * A₁ * Real.exp 3) +
+      10 * (2 ^ 13 * ((13 : ℕ).factorial / (ρ / 4) ^ 13 * Real.exp (ρ / 4))) *
+        (C_G * m ^ 4 * A₁ * Real.exp (2 * ρ))) * E₀ *
+          (Real.exp (-δT * n) + Real.exp (-δT * ℓ)) := by
+  set M₄ := m ^ 4
+  have hM₄ : 0 ≤ M₄ := by positivity
+  set D := kernelDecayConst ρ * expMoment 4 2 (ρ / 2)
+  have hD : 0 ≤ D := mul_nonneg (kernelDecayConst_nonneg _) (expMoment_nonneg _ _)
+  set S := 2 ^ 13 * ((13 : ℕ).factorial / (ρ / 4) ^ 13 * Real.exp (ρ / 4))
+  set X := Real.exp (-δT * n)
+  set Y := Real.exp (-δT * ℓ)
+  have hX : 0 ≤ X := (Real.exp_pos _).le
+  have hY : 0 ≤ Y := (Real.exp_pos _).le
+  have e₁ := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hn
+  have e₂ := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hℓ
+  have e₃ : Real.exp (-(u / 4 - 3)) ≤ Real.exp 3 * X := by
+    rw [hu, neg_sub, sub_eq_add_neg, Real.exp_add, ← neg_mul]
+    exact mul_le_mul_of_nonneg_left (Real.exp_neg_mul_le_exp_neg_mul hδ₂ hn) (Real.exp_pos _).le
+  have e₄ : (n + 2) ^ 13 * Real.exp (-ρ * (n / 2 - 2)) ≤ S * (Real.exp (2 * ρ) * X) := by
+    have h₂ := add_two_pow_mul_exp_neg_le 13 (ε := ρ / 4) (by positivity) hn
+    have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
+        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
+      rw [← Real.exp_add]
+      ring_nf
+    have h₄ : Real.exp (-(ρ / 4 * n)) ≤ X :=
+      by rw [← neg_mul]; exact Real.exp_neg_mul_le_exp_neg_mul hδ₃ hn
+    have h₅ := h₂.trans (mul_le_mul_of_nonneg_left h₄ (by positivity))
+    rw [h₃, mul_left_comm, mul_left_comm S]
+    exact mul_le_mul_of_nonneg_left h₅ (Real.exp_pos _).le
+  have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂) (mul_nonneg hCm hE₀)
+  have t₂ := mul_le_mul_of_nonneg_left e₃ (show 0 ≤ N * D * (A₁ * E₀) by positivity)
+  have t₃ := mul_le_mul_of_nonneg_left e₄ (show 0 ≤ 10 * (C_G * M₄ * A₁ * E₀) by positivity)
+  have t₄ := mul_le_mul_of_nonneg_left (add_le_add t₁ t₂) (show 0 ≤ M₄ by positivity)
+  have s₁ : 0 ≤ M₄ * (N * D * A₁ * Real.exp 3) * E₀ * Y := by positivity
+  have s₂ : 0 ≤ 10 * S * (C_G * M₄ * A₁ * Real.exp (2 * ρ)) * E₀ * Y := by positivity
+  linear_combination t₄ + t₃ + s₁ + s₂
+
 /-- **The kernel of a cell of a family less its counterterm, and its moments** (Core
 `lem:cell-energy`, the proof, "The kernel of the cell" and "The moments"): for a simple group there
 are numbers `C_K`, `C_T` and `ρ, δ_T > 0`, which depend on `L`, the numbers `P₀`, the block size
@@ -156,7 +202,6 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
     ring
   refine ⟨T, hT, hconst ▸ hK, fun μ κ' ν l ↦ (hmom μ κ' ν l).trans ?_⟩
   rw [hconst, hCM']
-  -- the exponentials
   set n : ℝ := ((C.cellNum (j + 1) : ℕ) : ℝ)
   have hn : 0 ≤ n := Nat.cast_nonneg _
   have hnum : (((C.pi (j + 1) hj).num : ℕ) : ℝ) / 4 - 3 = 1 / (4 * (C.L : ℝ) ^ eM) * n - 3 := by
@@ -164,38 +209,10 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
       rw [← hCM', ← Nat.cast_mul, ← C.cellNum_eq_M_mul_num_pi hj]
     rw [h]
     field_simp
-  have hℓ' : 0 ≤ ℓr / (C.L : ℝ) ^ (j + 1) := by positivity
-  set X := Real.exp (-δT * n)
-  set Y := Real.exp (-δT * (ℓr / C.L ^ (j + 1)))
-  have hX : 0 ≤ X := (Real.exp_pos _).le
-  have hY : 0 ≤ Y := (Real.exp_pos _).le
-  have hδ₁ : δT ≤ δm := min_le_left _ _
-  have hδ₂ : δT ≤ 1 / (4 * (C.L : ℝ) ^ eM) := (min_le_right _ _).trans (min_le_left _ _)
-  have hδ₃ : δT ≤ ρ / 4 := (min_le_right _ _).trans (min_le_right _ _)
-  have e₁ : Real.exp (-δm * n) ≤ X := Real.exp_le_exp.2 (by nlinarith)
-  have e₂ : Real.exp (-δm * (ℓr / C.L ^ (j + 1))) ≤ Y := Real.exp_le_exp.2 (by nlinarith)
-  have e₃ : Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3)) ≤ Real.exp 3 * X := by
-    rw [hnum, ← Real.exp_add]
-    refine Real.exp_le_exp.2 ?_
-    linarith [mul_le_mul_of_nonneg_right hδ₂ hn]
-  have e₄ : (n + 2) ^ 13 * Real.exp (-ρ * (n / 2 - 2)) ≤ S * (Real.exp (2 * ρ) * X) := by
-    have h₂ := add_two_pow_mul_exp_neg_le 13 (ε := ρ / 4) (by positivity) hn
-    have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
-        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
-      rw [← Real.exp_add]
-      ring_nf
-    have h₄ : Real.exp (-(ρ / 4 * n)) ≤ X :=
-      Real.exp_le_exp.2 (by linarith [mul_le_mul_of_nonneg_right hδ₃ hn])
-    have h₅ := h₂.trans (mul_le_mul_of_nonneg_left h₄ (by positivity))
-    rw [h₃, mul_left_comm, mul_left_comm S]
-    exact mul_le_mul_of_nonneg_left h₅ (Real.exp_pos _).le
-  have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂) (mul_nonneg hCm hE₀)
-  have t₂ := mul_le_mul_of_nonneg_left e₃ (show 0 ≤ N * D * (A₁ * E₀) by positivity)
-  have t₃ := mul_le_mul_of_nonneg_left e₄ (show 0 ≤ 10 * (C_G * M₄ * A₁ * E₀) by positivity)
-  have t₄ := mul_le_mul_of_nonneg_left (add_le_add t₁ t₂) (show 0 ≤ M₄ by positivity)
-  have s₁ : 0 ≤ M₄ * (N * D * A₁ * Real.exp 3) * E₀ * Y := by positivity
-  have s₂ : 0 ≤ 10 * S * (C_G * M₄ * A₁ * Real.exp (2 * ρ)) * E₀ * Y := by positivity
-  linear_combination t₄ + t₃ + s₁ + s₂
+  rw [show (C₀ / min (min α α₁) a₀) ^ 2 * (A * E₀) = A₁ * E₀ by rw [← mul_assoc]]
+  exact cellKernel_error_le N hn (by positivity) hρ hCm hC_G hA₁ hE₀ hnum
+    (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _))
+    ((min_le_right _ _).trans (min_le_right _ _))
 
 /-- **The energy of a cell at data which are affine near its centre** (Core `lem:cell-energy`, the
 proof, "The data of the affine field"): for a simple group there are numbers `C_b` and `δ_b > 0`,
@@ -266,8 +283,9 @@ theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL :
   set X := Real.exp (-δ * n)
   set Y := Real.exp (-δ * (ℓr / C.L ^ (j + 1)))
   have hY : 0 ≤ Y := (Real.exp_pos _).le
-  have e₁ : Real.exp (-δT * n) ≤ X := Real.exp_le_exp.2 (by nlinarith)
-  have e₂ : Real.exp (-δT * (ℓr / C.L ^ (j + 1))) ≤ Y := Real.exp_le_exp.2 (by nlinarith)
+  have e₁ : Real.exp (-δT * n) ≤ X := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hn₀
+  have e₂ : Real.exp (-δT * (ℓr / C.L ^ (j + 1))) ≤ Y :=
+    Real.exp_neg_mul_le_exp_neg_mul hδ₁ hℓ'
   have e₃ : (n + 2) ^ 14 * Real.exp (-ρ * (n / 2 - 2)) ≤ Real.exp (2 * ρ) * S₁ * X := by
     have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
         Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by

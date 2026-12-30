@@ -8,6 +8,15 @@ public import CoreLean.WilsonLoop.Core.CellNear
 Use `actionFamily` for the Taylor comparison in Core `lem:cell-smooth`.
 The action reads the cubes touching the cell. Its error can be charged to
 the singleton in the sum, whose linear size is zero.
+
+## Main definitions
+
+`RegularFamily.cellAction` represents the weighted plaquette action as a regular family.
+
+## Main statements
+
+`CellTaylorAt.action` applies the Taylor bound to the action.
+`RegularFamily.IsRegular.half_cellEnergy_eq` collects the quadratic terms.
 -/
 
 @[expose] public section
@@ -24,10 +33,12 @@ open RetainedSmallField
 variable {n N : ℕ} [NeZero n] {π c : CubeGrid n} {G : GaugeGroup N}
     {b : π.Idx} {z : c.Idx}
 
+/-- A single cube has linear size zero (Core `lem:cell-smooth`). -/
 theorem CubeGrid.linSize_singleton (b : π.Idx) : π.linSize {b} = 0 :=
   le_antisymm ((linSize_le_card_sub_one (Cubes.isConn_singleton b)).trans (by simp))
     (linSize_nonneg _)
 
+/-- Enlarging a cell retains its base points (Core `lem:cell-smooth`). -/
 theorem CubeGrid.pointsIn_enlarge (hz : z ∈ c.pointsIn (π.sites b)) :
     z ∈ c.pointsIn (π.unionSites (Cubes.enlarge {b})) :=
   mem_pointsIn.mpr (mem_unionSites.mpr (by

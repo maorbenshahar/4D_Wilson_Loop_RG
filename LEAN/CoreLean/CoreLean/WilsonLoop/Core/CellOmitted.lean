@@ -9,6 +9,14 @@ Core `lem:cell-smooth`, "The quadratic part". The affine direction may be too
 large for Taylor expansion at its endpoint. Cauchy's estimate at the origin
 still bounds the quadratic term. Two spare powers of the diameter give the
 gain in the scale ratio while keeping the exponential weight of each domain.
+
+## Main definitions
+
+`cellOmittedConst` is the uniform coefficient of the quadratic tail.
+
+## Main statements
+
+`RegularFamily.IsRegular.norm_cellJet_omitted_le` bounds a jet beyond the cutoff.
 -/
 
 @[expose] public section
@@ -45,6 +53,15 @@ private theorem norm_half_chart_le {V W : Type*} [NormedAddCommGroup V] [NormedS
 def cellOmittedConst (L : ℕ) (δ : ℝ) : ℝ :=
   2 * (20000000 * 8 / δ) ^ 2 * (8 * L)
 
+/-- The coefficient of the quadratic tail in Core `lem:cell-smooth`. -/
+theorem cellOmittedConst_eq (L : ℕ) (δ : ℝ) :
+    cellOmittedConst L δ = 2 * (20000000 * 8 / δ) ^ 2 * (8 * L) := rfl
+
+/-- Nonnegativity of the quadratic tail constant in Core `lem:cell-smooth`. -/
+theorem cellOmittedConst_nonneg (L : ℕ) (δ : ℝ) : 0 ≤ cellOmittedConst L δ := by
+  rw [cellOmittedConst_eq]
+  positivity
+
 private theorem omitted_le {L m : ℕ} (hL : 1 ≤ L) (hm : 1 ≤ m) {d M β t B δ : ℝ}
     (hd : ((L ^ (m - 1) / 8 : ℕ) : ℝ) < d) (hM : 1 ≤ M) (hβ : β ≤ 1)
     (ht : t ∈ Set.Ioc (0 : ℝ) 1) (hB : 0 ≤ B) :
@@ -53,12 +70,12 @@ private theorem omitted_le {L m : ℕ} (hL : 1 ≤ L) (hm : 1 ≤ m) {d M β t B
   have ht' : t ^ 2 ≤ 1 := pow_le_one₀ ht.1.le ht.2
   calc
     _ = 2 * (20000000 * 8 / δ) ^ 2 * B * (((d + 2) * M) ^ 2 * ((L : ℝ) ^ m)⁻¹ ^ 4)
-        * t ^ 2 := by unfold cellFirstSize; ring
+        * t ^ 2 := by rw [cellFirstSize_eq]; ring
     _ ≤ 2 * (20000000 * 8 / δ) ^ 2 * B *
         (8 * L * ((d + 2) * M) ^ 4 * ((L : ℝ) ^ m)⁻¹ ^ (4 + β)) * 1 := by
       exact mul_le_mul (mul_le_mul_of_nonneg_left
         (cell_omitted_factor_le hL hm hd hM hβ) (by positivity)) ht' (by positivity) (by positivity)
-    _ = _ := by unfold cellOmittedConst; ring
+    _ = _ := by rw [cellOmittedConst_eq]; ring
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {C : CubeSystem} {P : PairSpaceParams N C G}
@@ -90,12 +107,8 @@ theorem RegularFamily.IsRegular.norm_cellJet_omitted_le
     (Nat.le_ceil d) hb
   obtain ⟨V, hV, hv, hJ⟩ := exists_affine_cellSize (S := C.toScales) P.setting.hG hn hQ
     (fun _ hx ↦ cell_dist_le (cell_radius_le hj hd₀) (hdist hx)) hD ht.1.le P.βd hF hf
-  have hr : 0 < cellFirstSize (8 * (d + 2) * C.M) ((C.L : ℝ) ^ m)⁻¹ t := by
-    have := ht.1
-    have := C.L_pos
-    have := lt_of_lt_of_le zero_lt_one hM
-    unfold cellFirstSize
-    positivity
+  have hr : 0 < cellFirstSize (8 * (d + 2) * C.M) ((C.L : ℝ) ^ m)⁻¹ t :=
+    cellFirstSize_pos (zero_lt_one.trans_le hD) (by have := C.L_pos; positivity) ht.1
   obtain ⟨T, p, _, _, hT, hp, -, -, hp', -⟩ := hV.exists_chart hV hV hr hr hδ
   have ha := hE.analyticOnNhd_pairTerm_chart hX hz T (fun v h ↦ hm (hT v h))
   have hc := (hE.pairTerm_ward hsimple hL hP₀ rfl hP hα₀ hα₁ hX hz).1

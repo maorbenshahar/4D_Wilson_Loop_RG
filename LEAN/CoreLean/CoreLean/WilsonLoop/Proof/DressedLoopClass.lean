@@ -56,8 +56,6 @@ satisfy the clauses.
   `DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le`: `eq:production-clause` and
   `eq:species-production` read with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}`, the form in which the proofs
   of `prop:carried-real` and `lem:cross-wrapping` use them.
-* `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
-  dressed loop ([WL], the remark after `def:dressed-loop`, at the step `0`).
 
 ## Implementation notes
 
@@ -877,16 +875,5 @@ formalised). -/
 def IsDressedLoop (W : t.Field → ℂ) : Prop :=
   ∃ F : DressedLoopForm t γ (d := d), F.IsDressed π c b a hG ∧
     ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
-
-/-- **The normalised product of the leading words is a dressed loop of every step**, with every
-constant and all nonnegative bounds: it is the value of the form without groups
-(`DressedLoopForm.leading`).  At the step `0` this is [WL]'s remark after `def:dressed-loop` that
-the observable is a dressed loop. -/
-theorem isDressedLoop_leadingWord (hb : b.Nonneg)
-    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
-      0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
-    IsDressedLoop t π γ c b a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb hins,
-    fun x _ ↦ by simp⟩
 
 end CoreLean.WilsonLoop

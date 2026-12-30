@@ -6,6 +6,8 @@ public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -174,6 +176,8 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.le_refLength_mul
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isRefCoeff
+  -- For [WL] `lem:infinite-volume`(ii), compare compatible choices on the covers at every order.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.agree_and_freshAgree
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
@@ -299,6 +303,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- as it asks.
   have _ := @ZeroCouplingSetting.eventually_exists_familyCoeff_isRefCoeff_cover
   have _ := @Density.IsStepFamilies.exists_familyTotal_second_eq
+  -- For the first family of the torus step, use the real trace moments in the reference
+  -- charts, then return the limit to the frame at the same constants and length.
+  have _ := @StepFrame.HasStepWith.exists_real_polBeta_first
+  have _ := @StepFrame.isCoefficient_mul_of_isRefCoefficient
   -- The property of the densities is the conclusion of Core `thm:inductive` for the histories
   -- (`isDensity_historyDensity`), with the second coefficients those of the construction; on the
   -- covers of a torus it makes them the limits of the coefficients of the second families.

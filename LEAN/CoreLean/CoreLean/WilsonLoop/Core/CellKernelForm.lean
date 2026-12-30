@@ -55,10 +55,12 @@ def innerKernelForm (K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → Z
 
 variable {K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V}
 
+/-- The kernel form in Core `lem:cell-energy` is additive in the left field. -/
 theorem innerKernelForm_add_left (B₁ B₂ B' : Fin 4 → (Fin 4 → ZMod n) → W) :
     innerKernelForm K (B₁ + B₂) B' = innerKernelForm K B₁ B' + innerKernelForm K B₂ B' := by
   simp only [innerKernelForm, Pi.add_apply, inner_add_left, add_smul, sum_add_distrib]
 
+/-- The kernel form in Core `lem:cell-energy` is additive in the right field. -/
 theorem innerKernelForm_add_right (B B₁ B₂ : Fin 4 → (Fin 4 → ZMod n) → W) :
     innerKernelForm K B (B₁ + B₂) = innerKernelForm K B B₁ + innerKernelForm K B B₂ := by
   simp only [innerKernelForm, Pi.add_apply, inner_add_right, add_smul, sum_add_distrib]

@@ -8,6 +8,16 @@ public import CoreLean.WilsonLoop.Core.CellCrossTerms
 Core `lem:cell-smooth`, "The third order". Bound the seven numbers of a pair
 direction by a common size. Three such directions, each normalised to one
 third of the available radius, give a linear chart on the unit polydisc.
+
+## Main definitions
+
+`CellSize` controls a direction and its second entry. `IsCellRadius` specifies a radius
+on which the chart takes values in the pair space.
+
+## Main statements
+
+`CellSize.exists_chart` constructs the simultaneous chart.
+`exists_isCellRadius` supplies a uniform radius.
 -/
 
 @[expose] public section
@@ -38,10 +48,12 @@ namespace CellSize
 
 variable {U V : CellPairIdx S.size → G.lieCSubmodule hG}
 
+/-- A larger radius preserves the size bound in Core `lem:cell-smooth`. -/
 theorem mono (h : CellSize S Q j β r V) (hrs : r ≤ s) : CellSize S Q j β s V := by
   obtain ⟨⟨A, hm, he, ha⟩, hd⟩ := h
   exact ⟨⟨A, hm, he, ha.mono_const hrs⟩, hd.mono_const hrs⟩
 
+/-- Bounds on two chart directions add in Core `lem:cell-smooth`. -/
 theorem add (hu : CellSize S Q j β r U) (hv : CellSize S Q j β s V) :
     CellSize S Q j β (r + s) (U + V) := by
   obtain ⟨⟨A, hm, he, ha⟩, hd⟩ := hu
@@ -51,6 +63,7 @@ theorem add (hu : CellSize S Q j β r U) (hv : CellSize S Q j β s V) :
   intro b h
   simp only [Pi.add_apply, Submodule.coe_add, he b h, hf b h, smul_add]
 
+/-- Scaling a chart direction scales its bound by the modulus (Core `lem:cell-smooth`). -/
 theorem smul (h : CellSize S Q j β r V) (z : ℂ) :
     CellSize S Q j β (‖z‖ * r) (z • V) := by
   obtain ⟨⟨A, hm, he, ha⟩, F, hf, hs⟩ := h
