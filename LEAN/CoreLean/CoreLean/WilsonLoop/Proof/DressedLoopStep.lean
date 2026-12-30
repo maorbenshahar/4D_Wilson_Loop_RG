@@ -10,6 +10,9 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Proof.NewInsertions
+public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
@@ -273,6 +276,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
   -- condition, and bound the sum over the connected vertex sets which meet a cube.
   have _ := @SimpleGraph.tsum_prod_le_of_rootedSumLE.{0, 0}
+  -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
+  -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
+  -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).
+  have _ := @StepGroup.holomorphicOn_insertion.{0, 0, 0}
+  have _ := @StepGroup.isCovariantInsertion.{0, 0, 0}
+  have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.tsum_production_le.{0}
+  have _ := @ClassParameterConstants.eventually_productionBound_le
   -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
