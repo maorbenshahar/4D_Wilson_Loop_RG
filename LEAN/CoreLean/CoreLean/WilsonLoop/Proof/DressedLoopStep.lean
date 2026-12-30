@@ -188,7 +188,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
             (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod) D.newLoop := by
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
-  have _ := @HistoryRun.familiesAgree
+  have _ := @HistoryRun.agree_and_freshAgree
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=

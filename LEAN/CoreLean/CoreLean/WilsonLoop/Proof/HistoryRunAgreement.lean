@@ -4,25 +4,25 @@ public import CoreLean.WilsonLoop.Core.StepTori
 public import CoreLean.WilsonLoop.Proof.CoreRun
 
 /-!
-# Agreement of history runs on covers of a tube setting
+# Agreement of history runs on covers of a tube setting — [WL] `lem:infinite-volume`(ii)
 
 ## Main definitions
 
 * `HistoryRun.Agree` and `HistoryRun.FreshAgree` compare the first, collected and R families
   and both coefficients on two covers, in both directions.
 * `HistoryRun.StepWitness` gives the change of sequence, world and step on the previous density.
-  `HasMatchingStep` identifies the two fresh entries with the outputs at common coefficients.
+  `HistoryRun.MatchingStep` identifies both fresh entries with the outputs at common coefficients.
 * `HistoryRun.OperationAgrees` asks only for the comparison of the resulting top R families.
 
 ## Main statements
 
 * `StepFrame.FamiliesAgreeBoth.step` applies to two preceding densities, even while the
   runs end at that order.
-* `HistoryRun.step_outputs_agree` compares the outputs for arbitrary common scalars. The families
+* `HistoryRun.outputsAgree` compares the outputs for arbitrary common scalars. The families
   can thus be compared before taking the limits that define the next coefficients.
 * `HistoryRun.freshAgree` transfers this comparison to the fresh entries of the two runs.
   `HistoryRun.agree_succ` passes through the operations.
-* `HistoryRun.familiesAgree` gives both comparisons at all orders under the two local conditions.
+* `HistoryRun.agree_and_freshAgree` gives both comparisons at all orders under these conditions.
 
 ## Implementation notes
 
@@ -30,7 +30,12 @@ The covers need no ordering. `LocalShift` already requires the domain to fit on 
 The open classes for the collected terms at order `j + 1` read the R families only through
 `j`. We use their congruence on the reference sequences of the steps, then change back.
 The construction must choose compatible steps and operations. `HistoryRun.IsWL` alone does
-not give these identifications. The separate walk family of order zero is outside the comparison.
+not give these identifications. The comparison excludes the order-zero walk family `𝐄₀`
+(Supplement `lem:zero-order-family`, Core `lem:pair-terms`(iii)).
+
+The lemmas on `StepFrame.FamiliesAgree`, the definition and lemmas of
+`StepFrame.FamiliesAgreeBoth`, and `StepFrame.IsStepDensity.isRFamily_atStep` are general
+`StepFrame` API. They could move upstream alongside Core's comparison on two tori.
 
 ## References
 
@@ -282,14 +287,33 @@ theorem agree_zero : R.Agree R' 0 (Nat.zero_le _) :=
 
 variable {j : ℕ}
 
-/-- Local choice required from Core `thm:step-density`(ii)–(iii). Both directions use these
-same witnesses. The coefficients may depend on the order. -/
+/-- Compatible choices at one order of [WL] `lem:infinite-volume`(ii). Both directions
+of comparison use the same witnesses. -/
+structure MatchingStep (hj : j < S.k) where
+  /-- Step on the first cover. -/
+  left : R.StepWitness hj
+  /-- Step on the second cover. -/
+  right : R'.StepWitness hj
+  /-- Both worlds use the same construction constants (Core `sec:labels`). -/
+  consts_eq : right.world.consts = left.world.consts
+  /-- Common coefficient of the first family. -/
+  β : ℝ
+  /-- Common coefficient of the collected family. -/
+  βc : ℝ
+  /-- The step produces the fresh entry on the first cover. -/
+  left_matches : left.Matches β βc
+  /-- The step produces the fresh entry on the second cover. -/
+  right_matches : right.Matches β βc
+
+/-- The construction chooses steps giving the fresh entries (Core `thm:step-density`(ii)–(iii),
+upstream #95 T1 and #96 X1–X2). Both tori use the same coefficients by [WL]
+`eq:beta-definition` and `lem:infinite-volume`(i), and the same step constants by Core
+`sec:labels` (upstream #95 point 2). -/
 def HasMatchingStep (hj : j < S.k) : Prop :=
-  ∃ (w : R.StepWitness hj) (w' : R'.StepWitness hj), w'.world.consts = w.world.consts ∧
-    ∃ β βc, w.Matches β βc ∧ w'.Matches β βc
+  Nonempty (R.MatchingStep R' hj)
 
 /-- The remaining comparison from Core `thm:r-operation`(iii) on the chosen densities.
-Part (ii) already holds on a run. -/
+Part (ii) already holds on a run. Upstream #95 T2 must supply compatible operations. -/
 def OperationAgrees (hj : j < S.k) : Prop :=
   R.FreshAgree R' hj →
     ((R.density (j + 1) hj).rTerms (j + 1) hj).Agrees
@@ -308,7 +332,7 @@ def OutputsAgree (w : R.StepWitness hj) (w' : R'.StepWitness hj) (β βc : ℝ) 
 /-- **Comparison before choosing the next coefficients** ([WL] `lem:infinite-volume`(ii),
 `eq:beta-definition`). Apply Core `thm:step-density`(iii) on both tori for the same two
 arbitrary scalars. Only the agreement of the preceding entries is needed. -/
-theorem step_outputs_agree (ha : R.Agree R' j hj.le)
+theorem outputsAgree (ha : R.Agree R' j hj.le)
     (w : R.StepWitness hj) (w' : R'.StepWitness hj) (hc : w'.world.consts = w.world.consts)
     (β βc : ℝ) : OutputsAgree w w' β βc :=
   StepFrame.FamiliesAgreeBoth.step ha (R.isConstructed j hj.le).isStepDensity
@@ -328,7 +352,7 @@ This stage uses no operation comparison. -/
 theorem freshAgree (ha : R.Agree R' j hj.le)
     {w : R.StepWitness hj} {w' : R'.StepWitness hj} (hc : w'.world.consts = w.world.consts)
     {β βc : ℝ} (hm : w.Matches β βc) (hm' : w'.Matches β βc) : R.FreshAgree R' hj :=
-  freshAgree_of_outputs (step_outputs_agree ha w w' hc β βc) hm hm'
+  freshAgree_of_outputs (outputsAgree ha w w' hc β βc) hm hm'
 
 /-- **The operation preserves agreement** (Core `thm:r-operation`(ii)–(iii)). On the
 sequences of the steps the classes see only the unchanged R families. This uses neither
@@ -349,16 +373,17 @@ theorem agree_succ (ha : R.FreshAgree R' hj)
 at this step alone. -/
 theorem HasMatchingStep.agree (hm : R.HasMatchingStep R' hj) (hop : R.OperationAgrees R' hj)
     (ha : R.Agree R' j hj.le) : R.FreshAgree R' hj ∧ R.Agree R' (j + 1) hj := by
-  obtain ⟨w, w', hc, β, βc, hw, hw'⟩ := hm
-  have hf := freshAgree ha hc hw hw'
-  exact ⟨hf, agree_succ hf w.seqAgree w'.seqAgree w.world.classes w'.world.classes hop⟩
+  obtain ⟨s⟩ := hm
+  have hf := freshAgree ha s.consts_eq s.left_matches s.right_matches
+  exact ⟨hf, agree_succ hf s.left.seqAgree s.right.seqAgree
+    s.left.world.classes s.right.world.classes hop⟩
 
 variable (R R')
 
 /-- **Agreement on covers at all orders**, conditional form of [WL] `lem:infinite-volume`(ii)
 for the first, collected and R families. Core `thm:inductive`(ii) alternates the step and
 the operation. Each comparison is required only for the choices at that order. -/
-theorem familiesAgree (hm : ∀ j (hj : j < S.k), R.HasMatchingStep R' hj)
+theorem agree_and_freshAgree (hm : ∀ j (hj : j < S.k), R.HasMatchingStep R' hj)
     (hop : ∀ j (hj : j < S.k), R.OperationAgrees R' hj) :
     (∀ n (hn : n ≤ S.k), R.Agree R' n hn) ∧ ∀ j (hj : j < S.k), R.FreshAgree R' hj := by
   have after : ∀ n (hn : n ≤ S.k), R.Agree R' n hn := by
@@ -368,12 +393,6 @@ theorem familiesAgree (hm : ∀ j (hj : j < S.k), R.HasMatchingStep R' hj)
     | succ j ih =>
       exact ((hm j hn).agree (hop j hn) (ih (Nat.le_of_succ_le hn))).2
   exact ⟨after, fun j hj ↦ ((hm j hj).agree (hop j hj) (after j hj.le)).1⟩
-
-/-- With zero horizon the two conclusions of [WL] `lem:infinite-volume`(ii) for the runs
-require no step or operation data. -/
-theorem familiesAgree_of_k_eq_zero (hk : S.k = 0) :
-    (∀ n (hn : n ≤ S.k), R.Agree R' n hn) ∧ ∀ j (hj : j < S.k), R.FreshAgree R' hj := by
-  apply R.familiesAgree R' <;> intro j hj <;> omega
 
 end Covers
 
