@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BodyLayerSum
+public import CoreLean.WilsonLoop.Core.ReadsTerms
 public import CoreLean.WilsonLoop.Proof.TermsInSetBound
 
 /-!
@@ -9,7 +10,6 @@ public import CoreLean.WilsonLoop.Proof.TermsInSetBound
 Core (`BALABAN_CORE.tex`), `prop:lumped-real` and `lem:component-cost`, "The terms of the label": the regular terms of both families, the terms of the coupling, and the `𝐑`-terms of a label which
 count in the body of a component (`TermAction.regularPartIn`, `TermAction.rPartIn`), read at a real configuration which is regular inside the body.
 
-* `StepFrame.ReadsTermsIn`: the conditions on the configuration at which the terms are read.
 * `StepFrame.exists_norm_termsIn_le`: the sum is at most `∑_i E (1/(1 - L^{-β'}) + ∑_{l ≤ i} ĝ_l^{-2} (E^c_l + ϱ_l)) N_i(Y)`, the sum over the layers with the weights of `𝖤_n`.
 -/
 
@@ -27,24 +27,6 @@ open Lattices SeqDom SequenceAverages SequenceIndex SequenceOperators _root_.Cor
 
 variable {N : ℕ} {G : GaugeGroup N} {P : Type*}
 
-/-- A field which is regular inside a set is so with a larger constant. -/
-theorem Label.IsRegularInside.mono {C : CubeSystem} {n : ℕ} {ℓ : Label C n} {hG : G.LieInput} {Y : Finset (Site C.size)} {α α' : ℝ} {U : GField G C.size} (h : ℓ.IsRegularInside hG Y α U) (hα : α ≤ α') :
-    ℓ.IsRegularInside hG Y α' U := fun i hi hin S hS hSY =>
-  ⟨fun p hp => ((h i hi hin S hS hSY).1 p hp).trans (mul_le_mul_of_nonneg_right hα (sq_nonneg _)),
-    fun b hb => ((h i hi hin S hS hSY).2 b hb).trans (div_le_div_of_nonneg_right hα (pow_pos (C.spacing_pos i) 3).le)⟩
-
-/-- **The configuration `U` reads the terms of a label which count in `Y`** (Core `prop:chain-membership`(iii), `prop:lower-scale-chain`): it is regular inside `Y`, and its pairs lie in the spaces of the
-terms which count in `Y`; at the scale `n` its plaquettes at the terms of the coupling are at most `½ (a₀/a_n)²`. -/
-structure StepFrame.ReadsTermsIn [NeZero N] [CompactSpace G.carrier] {C : CubeSystem} (Φ : StepFrame C G) {n : ℕ} (ℓ : Label C n) (T : TermAction N C P) (Y : Finset (Site C.size)) (α : ℝ) (U : GField G C.size) : Prop where
-  regular : ℓ.IsRegularInside Φ.c.hG Y α U
-  first : ∀ j : Fin n, (j : ℕ) + 1 = n → ∀ X ∈ ℓ.domainsIn Y j, (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1) → ∀ V ∈ ({U.toConfig, 1} : Set (Config N C.size)),
-    PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ V ∈ pairSpace Φ.Pd (j + 1) ((C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X) Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.ᾱ₀
-  second : ∀ j : Fin n, ∀ X ∈ ℓ.domainsIn Y j, (C.pi (j + 1) (ℓ.succ_le_k j)).unionSites X ⊆ ℓ.Λ (j + 1) →
-    PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ U.toConfig ∈ Φ.Sp.derived (j + 1) (ℓ.succ_le_k j) X
-  rTerm : ∀ j : Fin n, ∀ X ∈ T.rDomains ℓ j, X ∈ ℓ.domainsIn Y j → ∀ V ∈ ({U.toConfig, 1} : Set (Config N C.size)), PairOn.ofCurrent (C.spacing 0 : ℂ) Φ.c.hG _ V ∈ (T.R (j + 1) (ℓ.succ_le_k j)).domain X
-  coupling : ∀ j : Fin n, (j : ℕ) + 1 = n → ∀ z, ℓ.couplingDomain j z ∈ ℓ.domainsIn Y j → ∀ x, T.cutoff (j + 1) x ≠ 0 → (C.cells (j + 1) (ℓ.succ_le_k j)).hat z x ≠ 0 → ∀ μ ν : Fin 4, μ < ν →
-    ‖((plaq U.toConfig μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ 1 / 2 / ((C.cells (j + 1) (ℓ.succ_le_k j)).side : ℝ) ^ 2
-
 /-- **The regular terms and the `𝐑`-terms of a label in a set** (Core `prop:lumped-real`, "The terms attached to `Z`"; `lem:component-cost`, "The terms of the label"), at a configuration which reads
 them: for coefficients with `|β_n| ≤ C_β E₀` and `|β^c_j| ≤ C_β E^c_j` they are together at most the sum over the layers in the set with the weights of `𝖤_n`. -/
 theorem StepFrame.exists_norm_termsIn_le [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (R₀ : SeqDom) (hL : 49 ≤ R₀.L) {h : ℕ} (hLh : R₀.L = 2 * h + 1) (hh : 1 ≤ h) :
@@ -56,7 +38,7 @@ theorem StepFrame.exists_norm_termsIn_le [NeZero N] [CompactSpace G.carrier] [Co
         Φ.Q₀.P.SameNumbers P₀ → Φ.Q₀.P.ϱ ≤ Φ.Q₀.layer.ϱb → 2 * (27 + C.L) * C.L ^ Φ.Q₀.mc ≤ C.L ^ C.eM → 27 ≤ Φ.R₁ → Φ.c.κ = κ → Φ.c.ᾱ₀ = ᾱ₀ → Φ.c.ᾱ₁ = ᾱ₁ → Φ.ρ.CJ = CJ → Φ.ρ.c = cρ →
         (∀ i, 0 < Φ.ρ.ρ₀ i) → Monotone Φ.ρ.ρ₀ → ∀ {n : ℕ} (t : CoreTerm C G n), t.label.Formation → t.label.Separated → (∀ i ≤ n, 24 ≤ C.R i) → (∀ i ≤ n, Φ.D₀.toSeqDom.Ω i = Set.univ) →
         (∀ i ≤ n, 0 < Φ.ρ.ρ₁ i ∧ Φ.ρ.ρ₁ i ≤ τ ∧ Φ.ρ.ρ₁ i ≤ τ * Φ.c.ᾱ₀ ∧ Φ.ρ.ρ₁ i ≤ Φ.c.ᾱ₁ ∧ Φ.ρ.ρ₀ i ≤ CJ * Φ.c.ᾱ₀ ∧ cr * Φ.s.ĝ i ≤ Φ.ρ.ρ₀ i ∧ 0 < Φ.s.ĝ i ∧ Φ.s.ĝ i ≤ 1 ∧ 0 ≤ Φ.c.Ec i) →
-      ∀ (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+      ∀ {P : Type} (T : TermAction N C P) (D : DensityCouplings N C) {ℓr : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
         (∀ j : Fin n, (D.E (j + 1) (t.label.succ_le_k j)).IsRegular G (fun X ↦ pairSpace Φ.Pd (j + 1) ((C.pi (j + 1) (t.label.succ_le_k j)).unionSites X) ᾱ₀ ᾱ₁ ᾱ₀) E₀ κ ∧
           Φ.c.IsCovariantFamily (t.label.succ_le_k j) (D.E (j + 1) (t.label.succ_le_k j)) ∧ t.label.IsCutoff (j + 1) (t.label.succ_le_k j) (T.cutoff (j + 1)) ∧
           Φ.c.IsRefCoeff K₉ ℓr (t.label.succ_le_k j) (D.E (j + 1) (t.label.succ_le_k j)) E₀ (D.β (j + 1)) ∧ |D.β (j + 1)| ≤ Cβ * E₀ ∧ |D.βc (j + 1)| ≤ Cβ * Φ.c.Ec (j + 1)) →
@@ -65,10 +47,10 @@ theorem StepFrame.exists_norm_termsIn_le [NeZero N] [CompactSpace G.carrier] [Co
       ∀ {Y : Finset (Site C.size)} {U : GField G C.size}, Φ.ReadsTermsIn t.label T Y ᾱ U → ∀ β' ∈ Set.Ioc 0 βd,
         ‖T.regularPartIn D t.label (C.spacing 0 : ℂ) Φ.c.hG Y U.toConfig + T.rPartIn t.label (C.spacing 0 : ℂ) Φ.c.hG Y U.toConfig‖ ≤
           ∑ i : Fin n, B β' * (1 / (1 - (C.L : ℝ) ^ (-β')) + ∑ l ∈ Icc 1 ((i : ℕ) + 1), (Φ.s.ĝ l ^ 2)⁻¹ * (Φ.c.Ec l + Φ.c.ϱ l)) * (t.layerCount (i + 1) (t.label.succ_le_k i) Y : ℝ) := by
-  obtain ⟨Mc, m₁, H₁⟩ := exists_norm_sum_cellTerm_le (P := P) hsimple hL hLh hh
+  obtain ⟨Mc, m₁, H₁⟩ := exists_norm_sum_cellTerm_le hsimple hL hLh hh
   refine ⟨Mc, fun {P₀} hP₀ hpg => ?_⟩
   obtain ⟨m₂, H₂⟩ := StepFrame.exists_norm_secondPartIn_le G.lieInput_of_compactSpace hsimple R₀ hL hP₀
-  obtain ⟨m₃, H₃⟩ := StepFrame.exists_norm_rPartIn_le (P := P) G.lieInput_of_compactSpace hsimple hL
+  obtain ⟨m₃, H₃⟩ := StepFrame.exists_norm_rPartIn_le G.lieInput_of_compactSpace hsimple hL
   refine ⟨max m₁ (max m₂ m₃), fun {βd} hd Br mc eM hMc hm {ᾱ₀ ᾱ₁ κ E₀} hᾱ₀ hᾱ₁ hκ hκ1 hE₀ K₉ CJ cρ cr Cβ hCJ hcρ hcρ1 hcr hCβ => ?_⟩
   obtain ⟨hm1, hm2, hm3⟩ : m₁ ≤ eM ∧ m₂ ≤ eM ∧ m₃ ≤ eM := ⟨(le_max_left _ _).trans hm, ((le_max_left _ _).trans (le_max_right _ _)).trans hm, ((le_max_right _ _).trans (le_max_right _ _)).trans hm⟩
   obtain ⟨α₁, B₁, hα₁, hB₁, H₁⟩ := H₁ hP₀ hpg hd Br mc eM hMc hm1 hᾱ₀ hᾱ₁ hκ hE₀ K₉
@@ -81,7 +63,7 @@ theorem StepFrame.exists_norm_termsIn_le [NeZero N] [CompactSpace G.carrier] [Co
   have hQ0 : 0 ≤ Q := by rw [hQ]; positivity
   refine ⟨min (min α₁ α₂) (min α₃ (1 / (2 * (Real.sqrt N + 1)))), τ, fun β' => 2 * B₁ β' + 2 * E₀ * PolymerGrid.D7 + B₂ + B₃ + Q * E₀ + Q, lt_min (lt_min hα₁ hα₂) (lt_min hα₃ (by positivity)), hτ,
     fun β' => by have := hB₁ β'; positivity, ?_⟩
-  intro C hCL hCe Φ hcl hmin hPn hP hϱ hM hR₁ hΦκ hΦ₀ hΦ₁ hΦJ hΦc h0 hmono n t hf hs hR hΩ hrad T D ℓr hℓr hℓs hfam hEc hRf Y U hU β' hβ'
+  intro C hCL hCe Φ hcl hmin hPn hP hϱ hM hR₁ hΦκ hΦ₀ hΦ₁ hΦJ hΦc h0 hmono n t hf hs hR hΩ hrad P T D ℓr hℓr hℓs hfam hEc hRf Y U hU β' hβ'
   have hL0 : (1 : ℝ) < C.L := by exact_mod_cast (by omega : 1 < C.L)
   -- the parts
   have hU₁ := hU.regular.mono (min_le_left (min α₁ α₂) (min α₃ (1 / (2 * (Real.sqrt N + 1)))))

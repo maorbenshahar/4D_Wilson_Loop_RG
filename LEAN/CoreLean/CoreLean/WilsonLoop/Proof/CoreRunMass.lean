@@ -73,7 +73,7 @@ private theorem sum_finsum_fiberwise {α β ι M : Type*} [Fintype α] [Fintype 
   rw [← Finset.sum_fiberwise_of_maps_to hm, Finset.sum_image hf.injOn]
   simp only [finsum_mem_eq_toFinset_sum, Set.toFinset_ofPred]
 
-variable {hL : 28 ≤ C.L} {P : ROperationParams} {s₀ : ℝ} {K : StepConsts G}
+variable {hL : 28 ≤ C.L} {op : ℕ → ROperationParams} {s₀ : LumpedNumbers} {K : StepConsts G}
 
 /-- A step with coefficient `0`, so with the factor `e⁰ = 1`, preserves the integral of one.
 Sum the integral identity over the old terms (Core `thm:step-density`(i)). -/
@@ -93,13 +93,14 @@ theorem IsStepOf.complexIntegral_one {hk : n < C.k} {ρ : IndexedDensity C G n h
 /-- Sum the pieces of the operation by their history marks, then apply Core `lem:r-integrals`
 to the mean over orientations (Core `thm:r-operation`(i), [WL] `sec:two-integrals`). -/
 theorem IsOperationOf.complexIntegral_one [ConnectedSpace G.carrier]
-    {ϱ' : IndexedDensity C G n hn} (h : Φ.IsOperationOf hL P s₀ ϱ ϱ')
-    (hr : ϱ.density.IsRIntegralsSetting P (ϱ.oldComponents P) hL (Φ.c.stageNumbers Φ.s.g) s₀) :
+    {ϱ' : IndexedDensity C G n hn} (h : Φ.IsOperationOf hL K op s₀ ϱ ϱ')
+    (hr : ϱ.density.IsRIntegralsSetting (op n) (ϱ.oldComponents (op n)) hL
+      (Φ.c.stageNumbers Φ.s.g) s₀) :
     ϱ'.density.complexIntegral (fun _ ↦ (1 : ℂ)) = ϱ.density.complexIntegral (fun _ ↦ (1 : ℂ)) := by
   classical
   have := Fintype.ofFinite ϱ'.density.Index
-  let μ := ϱ.density.rOperationMean P (ϱ.oldComponents P) hL (Φ.c.stageNumbers Φ.s.g) s₀ Φ.c
-    Φ.c.historyTests.𝔱
+  let μ := ϱ.density.rOperationMean (op n) (ϱ.oldComponents (op n)) hL (Φ.c.stageNumbers Φ.s.g)
+    s₀ Φ.c Φ.c.historyTests.𝔱
   have := Fintype.ofFinite μ.Index
   rw [← Density.complexIntegral_rOperationMean (c := Φ.c) (𝔱 := Φ.c.historyTests.𝔱) hr
     (fun _ ↦ Finset.filter_subset _ _) (fun _ ↦ Label.isRIntegralsTest_const _ _ _ _ _),
@@ -111,7 +112,7 @@ theorem IsOperationOf.complexIntegral_one [ConnectedSpace G.carrier]
 
 namespace Run
 
-variable {op : ℕ → ROperationParams} {k : ℕ} {hk : k ≤ C.k} (R : Φ.Run op hL s₀ K k hk)
+variable {k : ℕ} {hk : k ≤ C.k} (R : Φ.Run op hL s₀ K k hk)
 
 /-- Hypotheses of Core `lem:r-integrals` for each fresh density before order `n` is reached.
 The operation identity of `Run` identifies a sum of parts, whose integral is evaluated using

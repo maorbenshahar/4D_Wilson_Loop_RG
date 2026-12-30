@@ -23,8 +23,14 @@ public import CoreLean.WilsonLoop.Proof.TermValidity
 ## Implementation notes
 
 We work with fluctuation data at one evaluation point. The mark index can be the parts of
-`MarkedConstituent.groups`. The Core allows links through sets extending beyond the polymer.
-In a family these give exactly the same graph on each member as the internal links.
+`MarkedConstituent.groups`. The corresponding condition for the groups of a single term
+constituent is `MarkedConstituent.IsMarked.isMarkedPolymer`. The Core allows links through sets
+extending beyond the polymer. In a family these give the same graph on each member as internal
+links.
+
+For the expansion and activity estimates we use the level-zero instance of the common universe
+of `IsActivityTermConstants.bound` for the finite bond, potential and group indices and their
+parameter and tensor spaces, as in the application to the step. The fibre can be larger.
 
 ## References
 
@@ -69,10 +75,15 @@ variable {n : ℕ} [NeZero n] {g G : CubeGrid n} {𝔊 U : Type*}
 /-- The data from [WL] `lem:word-expansion` read by `prop:marked-size`. Distinct groups
 touch disjoint families of members because a common member links the components. -/
 structure MarkedWord (g : CubeGrid n) (𝔊 U : Type*) where
+  /-- The components `Y ∈ G` of the word group `G`. -/
   parts : 𝔊 → Finset (Finset g.Idx)
+  /-- The members `𝔅(G)` touched by the components of `G`. -/
   members : 𝔊 → Finset U
+  /-- Every group `G ∈ 𝔊` contains at least one component `Y`. -/
   nonempty : ∀ i, (parts i).Nonempty
+  /-- Each `Y ∈ G` contains at least one cube of `π_k`. -/
   cubes_nonempty : ∀ i, ∀ Y ∈ parts i, Y.Nonempty
+  /-- Distinct groups `G, G′` have disjoint sets `𝔅(G), 𝔅(G′)`. -/
   disjoint : Pairwise (fun i j ↦ Disjoint (members i) (members j))
 
 namespace MarkedWord
@@ -82,23 +93,24 @@ open Cubes
 variable (w : MarkedWord g 𝔊 U) (s : Finset 𝔊)
 
 /-- The fine cubes of a group, before taking the neighbours in [WL] `prop:marked-polymers`. -/
-def cubes (i : 𝔊) := (w.parts i).sup id
+def cubes (i : 𝔊) : Finset g.Idx := (w.parts i).sup id
 
 /-- The supports `D_G` on the fine grid in [WL] `prop:marked-polymers`. -/
-def support (i : 𝔊) := enlarge (w.cubes i)
+def support (i : 𝔊) : Finset g.Idx := enlarge (w.cubes i)
 
 /-- The support on the coarse grid is the one used in term validity. -/
 @[simp] theorem cover_support (G : CubeGrid n) (i : 𝔊) :
     CubeGrid.cover g G (w.support i) = CubeGrid.markCover g G (w.parts i) := rfl
 
-/-- The number `#(G_M)` of [WL] `prop:marked-size` for the groups `s = 𝔊(M)`. -/
-def cubeCount := ∑ i ∈ s, #(w.cubes i)
+/-- The sum of the union sizes over `s = 𝔊(M)`. For disjoint components within each
+group this equals `#(G_M)` of [WL] `prop:marked-size`. -/
+def cubeCount : ℕ := ∑ i ∈ s, #(w.cubes i)
 
 /-- The number `n(M)` of [WL] `prop:marked-size`. -/
-def componentCount := ∑ i ∈ s, #(w.parts i)
+def componentCount : ℕ := ∑ i ∈ s, #(w.parts i)
 
 /-- The touched members `𝔅(M)` of [WL] `prop:marked-size`. -/
-def touched [DecidableEq U] := s.biUnion w.members
+def touched [DecidableEq U] : Finset U := s.biUnion w.members
 
 variable {w s} {T ι : Type*} {K : FluctuationGeometry T ι 𝔊 g.Idx}
 
@@ -126,7 +138,8 @@ theorem support_counts (hK : K.markedCubes = w.support) (G : CubeGrid n) (s : Fi
 
 /-- **[WL] `eq:marked-size-constants`**, the price of the support, including the allowance
 for the mean in `prop:collar-size`. -/
-def supportCost (L : ℕ) (κ : ℝ) := 194481 * (3 * (L : ℝ) ^ 4 + 1 + κ / 4) + 15 * κ
+def supportCost (L : ℕ) (κ : ℝ) : ℝ :=
+  194481 * (3 * (L : ℝ) ^ 4 + 1 + κ / 4) + 15 * κ
 
 variable [Fintype 𝔊] {M : Finset G.Idx}
 
@@ -183,14 +196,23 @@ end MarkedWord
 /-- The input numbers for the potentials on `ℓ₀` in [WL] `sec:marked-polymers`.
 The Core rate for activity estimates is `4κ`. The word rate is chosen separately. -/
 structure MarkedScales where
+  /-- The block size `M` in the bounds for the potentials. -/
   M : ℝ
+  /-- The decay rate `κ` of the potentials. -/
   κ : ℝ
+  /-- The constant `E₀` in the bound for the remainder of each potential. -/
   E₀ : ℝ
+  /-- The constant `c_A` of Core `lem:activity-term`, with `γ₂ = c_A M⁻⁴`. -/
   cA : ℝ
+  /-- The cutoff threshold `𝖙 = ϑ_k / g_k` in the fluctuation field. -/
   t : ℝ
+  /-- The constant `C₁₀(κ, ᾱ₀)` of Core `prop:localised-action`. -/
   C₁₀ : ℝ
+  /-- The exponent `q` of `M` in Core `prop:localised-action`. -/
   q : ℕ
+  /-- The threshold `εᶠ = max (5ϑ_k / 3) (π C₁₂ ε_k)` of the step potentials. -/
   εf : ℝ
+  /-- The larger bound for the `𝐑`-potentials divided by `E₀`, denoted by `ε_𝐑`. -/
   εR : ℝ
 
 namespace MarkedScales
@@ -200,19 +222,23 @@ open _root_.CoreLean.PolymerGrid
 variable (p : MarkedScales)
 
 /-- The actual size of the potentials, [WL] `eq:marked-data-constant`. -/
-def εV := 2 * p.C₁₀ * p.εf * p.M ^ p.q + p.εR
+def εV : ℝ := 2 * p.C₁₀ * p.εf * p.M ^ p.q + p.εR
 
 /-- The larger size used in the parity argument, [WL] `eq:marked-data-ceiling`. -/
-def ceiling (L : ℕ) :=
+def ceiling (L : ℕ) : ℝ :=
   p.cA / (2 ^ 12 * 81 * (L : ℝ) ^ 4 * D7 *
     Real.exp (15 * p.κ + 3 * 2 ^ 9 + p.cA * p.E₀ / p.M ^ 8) * p.M ^ 8)
 
 /-- **[WL] `eq:marked-data-conditions`**. Here `cutoffWeight` uses `r = t / 2`. -/
 structure DataConditions (L : ℕ) : Prop where
+  /-- The remainder `ε_𝐑` is at most `C₁₀ εᶠ M^q`. -/
   remainder : p.εR ≤ p.C₁₀ * p.εf * p.M ^ p.q
+  /-- The ceiling `ε*_V` dominates `9 C₁₀ εᶠ M^q`. -/
   small : 9 * p.C₁₀ * p.εf * p.M ^ p.q ≤ p.ceiling L
+  /-- The vacuum activity sum at `ε⁰_V` satisfies `2¹¹ ε_𝖧 ≤ exp (−5κ)`. -/
   vacuum : 2 ^ 11 * activitySumConstant 377 L p.M p.κ p.E₀ p.εV p.cA
     (cutoffWeight p.cA p.M p.t) ≤ Real.exp (-5 * p.κ)
+  /-- The cutoff weight `exp (−γ₂ 𝖙² / 8)` pays for `2¹² (LM)⁴ exp (390κ + 96)`. -/
   tail : 2 ^ 12 * ((L : ℝ) * p.M) ^ 4 * Real.exp (390 * p.κ + 96) *
     cutoffWeight p.cA p.M p.t ≤ 1
 
@@ -264,7 +290,8 @@ variable {F W : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteD
 the pairs read by the activity so the same definition applies in case (b). -/
 def FluctuationData.markedActivity (D : FluctuationData T F P ι J E)
     (K : FluctuationGeometry T ι J g.Idx) (c : FibrePairing F W)
-    (O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) (l : P) (M : Finset G.Idx) :=
+    (O : P → Finset g.Idx → (G.Idx → ℂ) → ConditioningOperators T W) (l : P) (M : Finset G.Idx) :
+    PiTensorProduct ℂ (fun i : marksIn (K.markedCover g G) M ↦ E i) :=
   activity g G (activityRestrict g G M
     (D.restrictParamTerm K (marksIn (K.markedCover g G) M) (PiTensorProduct.tprodL ℂ) c O l 0)) M
 
