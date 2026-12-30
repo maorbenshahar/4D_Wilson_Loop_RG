@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StepBetaSetting
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
@@ -271,6 +272,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- block exponent, and the torus of the frame is a torus of the chain (the bridge U15-6, whose
   -- coefficient clause is to replace `exists_hasFirstFamilyCoefficients_historyStepBeta`).
   have _ := @ZeroCouplingSetting.eventually_ofFrame
+  -- L7 of U15-6 uses the common cut-off threshold to identify the frame's first-family
+  -- coefficients with those of the construction on each history ([WL] lem:infinite-volume(iv)).
+  have _ := @ZeroCouplingSetting.exists_stepBeta_eq
+  have _ := @ZeroCouplingSetting.historyStepBeta_eq_of_le
   have _ := @StepWorld.fortyNine_le_L
   have _ := @CubeSystem.toSeqDom_torus_eq_levelSeqDom
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
