@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -185,6 +186,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
           (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
           (D.rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
             (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod) D.newLoop := by
+  -- For the formulation on Core runs, compare the families entering the step on the covers
+  -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
+  have _ := @HistoryRun.familiesAgree
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
