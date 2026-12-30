@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
+public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
@@ -745,6 +746,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  -- Supplement `S-lem:difference-near-function` (i), for the two-run potentials.
+  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
