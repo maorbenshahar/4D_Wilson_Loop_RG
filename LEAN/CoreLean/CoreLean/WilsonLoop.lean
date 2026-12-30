@@ -4706,6 +4706,8 @@ public import CoreLean.WilsonLoop.Proof.InsertionDeviation
 public import CoreLean.WilsonLoop.Proof.InsertionTotal
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRate
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
+public import CoreLean.WilsonLoop.Proof.InteriorConstituents
+public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
