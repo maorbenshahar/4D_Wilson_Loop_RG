@@ -663,13 +663,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
-  have _ := @StepFrame.Run.hasTermMajorants_of_le_massDensity
+  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   -- Common normalisation of the terms carrying the loops in `prop:large-field-weight`
   -- ([WL] `eq:constant-difference`).
   have _ := @StepFrame.Run.abs_const_sub_le_historyVolume
-  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
