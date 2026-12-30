@@ -247,6 +247,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- For Schwarz in `prop:one-carried`, `lem:space-inclusion`(iii) gives the linear and
   -- quadratic factors at j. Use degree three for the real current with K = ψ = 0.
   have _ := @mem_stepNbhd_runBounds_mul
+  have _ := @mem_stepNbhd_runBounds_mul_carriedRadiusConstant
   have _ := @runBounds_stepRadius_mul_inv_pow_le
   have _ := @carriedKappa_mul_inv_pow_le
   -- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space

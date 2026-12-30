@@ -18,9 +18,11 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 * `isLeast_generationThreshold` proves existence and minimality in `eq:generation-threshold`.
 * `ParameterConstants.TubeSetting.runBounds_stepRadius_mul_inv_pow_le` compares the radii in
   fine lattice units in every degree, including one, two and three in `lem:space-inclusion`.
-* `isStepNbhdRep_mul` proves (iii) for the neighbourhoods of `eq:space-of-step` on any set of
-  sites and about any configuration. `ParameterConstants.TubeSetting.mem_stepNbhd_runBounds_mul`
-  applies it to the radii of the run.
+* `IsStepNbhdRep.carriedStepBounds` proves (iii) for the neighbourhoods of `eq:space-of-step` on
+  any set of sites and about any configuration, for every `K_𝖿 ≥ 1`.
+  `ParameterConstants.TubeSetting.mem_stepNbhd_runBounds_mul` applies it to the radii of the run,
+  and `ParameterConstants.TubeSetting.mem_stepNbhd_runBounds_mul_carriedRadiusConstant` takes for
+  `K_𝖿` the constant of `eq:radius-constant`.
 
 ## Implementation notes
 
@@ -53,18 +55,20 @@ def carriedKappa (β₀ : ℝ) (m : ℕ) : ℝ := (1 + β₀) ^ 2 * √(m : ℝ)
 theorem carriedKappa_nonneg (β₀ : ℝ) (m : ℕ) : 0 ≤ carriedKappa β₀ m :=
   mul_nonneg (sq_nonneg _) (Real.sqrt_nonneg _)
 
-/-- The constant `K_𝖿` of [WL] `eq:radius-constant`, with `lam = C^α_1 / C^α_0` and `B = B_♯`. -/
-def carriedRadiusConstant (lam B cF cf : ℝ) : ℝ := max lam lam⁻¹ / (4 * B * cF * cf)
+/-- The constant `K_𝖿 = max(λ_r, λ_r⁻¹) / (4 B c_F c_𝖿)` of [WL] `eq:radius-constant`, with
+`lamR = λ_r = C^α_1 / C^α_0` and `B = B_♯`. -/
+def carriedRadiusConstant (lamR B cF cf : ℝ) : ℝ := max lamR lamR⁻¹ / (4 * B * cF * cf)
 
-/-- In [WL] `eq:radius-constant`, `K_𝖿 ≥ 1`. The choice before `eq:step-radius` gives
-`c_𝖿 ≤ 1/(16 B_♯ C_J)` with `C_J ≥ 1`, so even `4 B_♯ c_F c_𝖿 ≤ 1` suffices here. -/
-theorem one_le_carriedRadiusConstant {lam B cF cf : ℝ} (hlam : 0 < lam)
+/-- `K_𝖿 ≥ 1` for any `B > 0` with `4 B c_F c_𝖿 ≤ 1`, in particular for `B_♯`: this follows from
+[WL] `eq:radius-constant` and the choice `c_𝖿 ≤ 1/(16 B_♯ C_J)` before `eq:step-radius`, since
+`C_J ≥ 1` and `c_F ≤ 1`. -/
+theorem one_le_carriedRadiusConstant {lamR B cF cf : ℝ} (hlamR : 0 < lamR)
     (hpos : 0 < 4 * B * cF * cf) (hle : 4 * B * cF * cf ≤ 1) :
-    1 ≤ carriedRadiusConstant lam B cF cf := by
+    1 ≤ carriedRadiusConstant lamR B cF cf := by
   refine (one_le_div hpos).2 (hle.trans ?_)
-  rcases le_total 1 lam with h | h
+  rcases le_total 1 lamR with h | h
   · exact le_max_of_le_left h
-  · exact le_max_of_le_right ((one_le_inv₀ hlam).2 h)
+  · exact le_max_of_le_right ((one_le_inv₀ hlamR).2 h)
 
 /-- The multiplier of a quantity of degree `d` in inverse length, `K_𝖿 ϰ_m L^{-dm}`
 ([WL] `lem:space-inclusion`(iii)). -/
@@ -74,7 +78,8 @@ def carriedRadiusFactor (L : ℕ) (β₀ Kf : ℝ) (m d : ℕ) : ℝ :=
 variable {L j m : ℕ} {β₀ Kf a a' : ℝ}
 
 /-- Under [WL] `eq:carried-blocking-condition` the factor `ϰ_m L^{-m}` is at most `1/20`.
-The estimate includes `m = 0` where `ϰ_0 = 0`. -/
+The estimate includes `m = 0` where `ϰ_0 = 0`. In `prop:one-carried` it bounds the factors
+`ϰ_m L^{-m}` at every generation `m ≥ 1`, before `eq:generation-threshold` is used. -/
 theorem carriedKappa_mul_inv_pow_le (hL : 2 ≤ L) (hblock : 20 * (1 + β₀) ^ 2 ≤ L) (m : ℕ) :
     carriedKappa β₀ m * ((L : ℝ) ^ m)⁻¹ ≤ 1 / 20 := by
   have h : (2 : ℝ) ≤ L := by exact_mod_cast hL
@@ -105,9 +110,14 @@ theorem isLeast_generationThreshold (hL : 1 < L) (β₀ Kf : ℝ) :
   rw [pow_one, pow_right_comm, Real.sqrt_div (by positivity), Real.sqrt_sq (by positivity)] at hm'
   simpa only [carriedRadiusFactor, carriedKappa, pow_one, div_eq_mul_inv, mul_assoc] using hm'.le
 
+/-- The threshold `m₀` of [WL] `eq:generation-threshold` is a positive generation. -/
+theorem one_le_generationThreshold (hL : 1 < L) (β₀ Kf : ℝ) : 1 ≤ generationThreshold L β₀ Kf :=
+  (isLeast_generationThreshold hL β₀ Kf).1.1
+
 /-- Each further power of inverse length gains another `L^{-m}` beyond the `1/20` of
 [WL] `eq:generation-threshold`, as used in `prop:one-carried`. -/
-theorem carriedRadiusFactor_le (hL : 1 < L) (hm : generationThreshold L β₀ Kf ≤ m) (d : ℕ) :
+theorem carriedRadiusFactor_succ_le (hL : 1 < L) (hm : generationThreshold L β₀ Kf ≤ m)
+    (d : ℕ) :
     carriedRadiusFactor L β₀ Kf m (d + 1) ≤ 1 / 20 * ((L : ℝ) ^ m)⁻¹ ^ d := by
   have h := (isLeast_generationThreshold hL β₀ Kf).1.2 m hm
   rw [carriedRadiusFactor, pow_one] at h
@@ -119,8 +129,7 @@ theorem carriedRadiusFactor_le (hL : 1 < L) (hm : generationThreshold L β₀ Kf
 /-- Scaling in [WL] `lem:space-inclusion`(iii) in every degree. Take `d = 1` for the field,
 `d = 2` for the differences and curvature and `d = 3` for the current with `K = ψ = 0`.
 The comparison of the radii is the only input from `sec:carried-complex`(d). -/
-theorem mul_inv_pow_le_carriedRadiusFactor (ha' : a' ≤ Kf * carriedKappa β₀ m * a)
-    (L j d : ℕ) :
+theorem mul_inv_pow_le_carriedRadiusFactor (ha' : a' ≤ Kf * carriedKappa β₀ m * a) (d : ℕ) :
     a' * ((L : ℝ) ^ (j + m))⁻¹ ^ d ≤
       carriedRadiusFactor L β₀ Kf m d * a * ((L : ℝ) ^ j)⁻¹ ^ d := by
   refine (mul_le_mul_of_nonneg_right ha' (by positivity)).trans_eq ?_
@@ -134,11 +143,16 @@ theorem Scales.spacing_div_spacing_add (S : Scales) (j m : ℕ) :
     S.spacing j / S.spacing (j + m) = ((S.L : ℝ) ^ m)⁻¹ := by
   rw [S.spacing_div_spacing, Nat.cast_add, sub_add_cancel_left, zpow_neg, zpow_natCast]
 
+/-- The fine spacing in the units of the scale `n`, `a₀ / a_n = L^{-n}` (Core `eq:spacings`). -/
+theorem Scales.spacing_zero_div_spacing (S : Scales) (n : ℕ) :
+    S.spacing 0 / S.spacing n = ((S.L : ℝ) ^ n)⁻¹ := by
+  simpa only [zero_add] using S.spacing_div_spacing_add 0 n
+
 /-! ### The four strict bounds at the earlier step -/
 
 open LatticePaths
 
-variable {N : ℕ} {G : GaugeGroup N} {βd cF : ℝ} {X : Finset (Site S.size)}
+variable {N : ℕ} {G : GaugeGroup N} {βd cF a₁ a₂ b₁ b₂ : ℝ} {X : Finset (Site S.size)}
   {U : Config N S.size} {q : PairOn N X} {A' : Form1 N S.size}
 
 /-- The four bounds of [WL] `eq:space-of-step` with radius `a₁` for the field and the sharper
@@ -159,13 +173,32 @@ structure CarriedStepBounds (G : GaugeGroup N) (S : Scales) (βd cF : ℝ) (j : 
   /-- A common strict bound for the five numbers of Core `eq:local-divergence-size`. -/
   size : ∃ γ, 0 ≤ γ ∧ γ < a₂ ∧ HasDivergenceSize G S U X j βd γ q.J
 
+namespace CarriedStepBounds
+
+/-- The pair lies in `𝒮_j(U)` with the radius `a₁` of the field. -/
+theorem mem_stepNbhd (h : CarriedStepBounds G S βd cF j a₁ a₂ U q A') :
+    q ∈ stepNbhd G S βd cF j a₁ U X :=
+  ⟨A', h.rep⟩
+
+/-- **The bounds grow with both radii.** -/
+theorem mono (h : CarriedStepBounds G S βd cF j a₁ a₂ U q A') (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂)
+    (hcF : 0 ≤ cF) : CarriedStepBounds G S βd cF j b₁ b₂ U q A' where
+  rep := h.rep.mono h₁ hcF
+  grad_lt x μ ν hp := (h.grad_lt x μ ν hp).trans_le h₂
+  plaq_lt x μ ν hμν hp := (h.plaq_lt x μ ν hμν hp).trans_le <|
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₂ hcF) (sq_nonneg _)
+  size := let ⟨γ, hγ, hγa, hJ⟩ := h.size; ⟨γ, hγ, hγa.trans_le h₂, hJ⟩
+
+end CarriedStepBounds
+
 /-- **[WL] `lem:space-inclusion`(iii) for a representative.** At generation `m ≥ m₀` the pair
 belongs to `𝒮_j(U)`, with factors `K_𝖿 ϰ_m L^{-m}` for the field and `K_𝖿 ϰ_m L^{-2m}` for
-the differences, plaquettes and all five numbers of the second entry. The hypothesis on
-`a'` allows the enlarged neighbourhood of radius `K_𝖿 𝖺_{j+m}` as well. -/
-theorem isStepNbhdRep_mul (hm : generationThreshold S.L β₀ Kf ≤ m)
-    (hβ : 0 ≤ βd) (hcF : 0 ≤ cF) (ha : 0 ≤ a) (ha' : a' ≤ Kf * carriedKappa β₀ m * a)
-    (h : IsStepNbhdRep G S βd cF (j + m) a' U q A') :
+the differences, plaquettes and all five numbers of the second entry. Here `K_𝖿` is any
+number with `m₀(L, β₀, K_𝖿) ≤ m`. The hypothesis on `a'` allows the enlarged neighbourhood of
+radius `K_𝖿 𝖺_{j+m}` as well. -/
+theorem IsStepNbhdRep.carriedStepBounds (h : IsStepNbhdRep G S βd cF (j + m) a' U q A')
+    (hm : generationThreshold S.L β₀ Kf ≤ m) (hβ : 0 ≤ βd) (hcF : 0 ≤ cF) (ha : 0 ≤ a)
+    (ha' : a' ≤ Kf * carriedKappa β₀ m * a) :
     q ∈ stepNbhd G S βd cF j a U X ∧
       CarriedStepBounds G S βd cF j (carriedRadiusFactor S.L β₀ Kf m 1 * a)
         (carriedRadiusFactor S.L β₀ Kf m 2 * a) U q A' := by
@@ -173,34 +206,33 @@ theorem isStepNbhdRep_mul (hm : generationThreshold S.L β₀ Kf ≤ m)
   have hs (d : ℕ) :
       a' * (S.spacing 0 / S.spacing (j + m)) ^ d ≤
         carriedRadiusFactor S.L β₀ Kf m d * a * (S.spacing 0 / S.spacing j) ^ d := by
-    simpa only [S.spacing_div_spacing, Nat.cast_zero, zero_sub, zpow_neg, zpow_natCast] using
-      mul_inv_pow_le_carriedRadiusFactor ha' S.L j d
+    rw [S.spacing_zero_div_spacing, S.spacing_zero_div_spacing]
+    exact mul_inv_pow_le_carriedRadiusFactor ha' d
   have hs₁ := hs 1
   rw [pow_one, pow_one] at hs₁
   have hrep := h.of_scale_le (Nat.le_add_right j m) (hγ.trans hγa.le) hβ hcF hs₁
   have hle : carriedRadiusFactor S.L β₀ Kf m 1 ≤ 1 :=
-    (carriedRadiusFactor_le S.one_lt_L hm 0).trans (by norm_num)
+    (carriedRadiusFactor_succ_le S.one_lt_L hm 0).trans (by norm_num)
   have hr : 0 < S.spacing j / S.spacing (j + m) :=
     div_pos (S.spacing_pos _) (S.spacing_pos _)
   have h₂ : (S.spacing j / S.spacing (j + m)) ^ 2 * a' ≤
       carriedRadiusFactor S.L β₀ Kf m 2 * a := by
     rw [S.spacing_div_spacing_add, mul_comm]
     simpa only [zero_add, pow_zero, inv_one, one_pow, mul_one] using
-      mul_inv_pow_le_carriedRadiusFactor ha' S.L 0 2
-  refine ⟨mem_stepNbhd.mpr ⟨A', hrep.mono (mul_le_of_le_one_left ha hle) hcF⟩, {
+      mul_inv_pow_le_carriedRadiusFactor (L := S.L) (j := 0) ha' 2
+  have hb : CarriedStepBounds G S βd cF j (carriedRadiusFactor S.L β₀ Kf m 1 * a)
+      (carriedRadiusFactor S.L β₀ Kf m 2 * a) U q A' := {
     rep := hrep
-    grad_lt := ?_
-    plaq_lt := ?_
+    grad_lt := fun x μ ν hp ↦ by
+      have hg := mul_lt_mul_of_pos_left (h.grad_lt x μ ν hp) (pow_pos hr 2)
+      rw [← mul_assoc, ← mul_pow, div_mul_cancel₀ _ (S.spacing_pos _).ne'] at hg
+      exact hg.trans_le h₂
+    plaq_lt := fun x μ ν hμν hp ↦ (h.plaq_lt x μ ν hμν hp).trans_le <| by
+      rw [mul_assoc, mul_assoc cF]
+      exact mul_le_mul_of_nonneg_left (hs 2) hcF
     size := ⟨_, by positivity, (mul_lt_mul_of_pos_left hγa (pow_pos hr 2)).trans_le h₂,
-      hJ.of_scale_le (Nat.le_add_right j m) hγ hβ⟩ }⟩
-  · intro x μ ν hp
-    have hg := mul_lt_mul_of_pos_left (h.grad_lt x μ ν hp) (pow_pos hr 2)
-    rw [← mul_assoc, ← mul_pow, div_mul_cancel₀ _ (S.spacing_pos _).ne'] at hg
-    exact hg.trans_le h₂
-  · intro x μ ν hμν hp
-    refine (h.plaq_lt x μ ν hμν hp).trans_le ?_
-    rw [mul_assoc, mul_assoc cF]
-    exact mul_le_mul_of_nonneg_left (hs 2) hcF
+      hJ.of_scale_le (Nat.le_add_right j m) hγ hβ⟩ }
+  exact ⟨stepNbhd_mono (mul_le_of_le_one_left ha hle) hcF hb.mem_stepNbhd, hb⟩
 
 /-! ### The radii along the run -/
 
@@ -237,16 +269,38 @@ theorem runBounds_stepRadius_mul_inv_pow_le (hq₀ : 0 ≤ PC.q₀) (hm : 1 ≤ 
     (hK : 1 ≤ Kf) (d : ℕ) :
     (T.runBounds c x E (j + m)).stepRadius * ((L : ℝ) ^ (j + m))⁻¹ ^ d ≤
       carriedRadiusFactor L PC.β₀ Kf m d * (T.runBounds c x E j).stepRadius * ((L : ℝ) ^ j)⁻¹ ^ d :=
-  mul_inv_pow_le_carriedRadiusFactor (T.runBounds_stepRadius_le_mul x c E hq₀ hm hn hK) L j d
+  mul_inv_pow_le_carriedRadiusFactor (T.runBounds_stepRadius_le_mul x c E hq₀ hm hn hK) d
 
-/-- **[WL] `lem:space-inclusion`(iii) for the step neighbourhoods along the run.**
-Here `B` is `B_♯` and `hcf` is the part of the choice of `c_𝖿` before `eq:step-radius` used
-to bound `K_𝖿` below by one. The run records `c_𝖿` as a free positive constant.
-As in `stepNbhd_runBounds_subset`, `hq₀` follows from stage zero of `app:constants`. -/
-theorem mem_stepNbhd_runBounds_mul (hq₀ : 0 ≤ PC.q₀) {B : ℝ} (hB : 0 < B)
-    (hcf : 4 * B * c.cF * c.cf ≤ 1) (hn : j + m ≤ T.k)
-    (hm : generationThreshold L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) ≤ m)
+/-- **[WL] `lem:space-inclusion`(iii) for the step neighbourhoods along the run**, for every
+`K_𝖿 ≥ 1` with `m₀(L, β₀, K_𝖿) ≤ m`: the factors are those of `K_𝖿`, and `K_𝖿 = 1` gives the
+sharpest form. [WL]'s constant `eq:radius-constant` is
+`mem_stepNbhd_runBounds_mul_carriedRadiusConstant`. As in `stepNbhd_runBounds_subset`, `hq₀`
+follows from stage zero of `app:constants`. -/
+theorem mem_stepNbhd_runBounds_mul (hq₀ : 0 ≤ PC.q₀) (hK : 1 ≤ Kf)
+    (hm : generationThreshold L PC.β₀ Kf ≤ m) (hn : j + m ≤ T.k)
     {U : Config N T.cubeSystem.size} {X : Finset (Site T.cubeSystem.size)} {q : PairOn N X}
+    (hq : q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF (j + m)
+      (T.runBounds c x E (j + m)).stepRadius U X) :
+    q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF j (T.runBounds c x E j).stepRadius U X ∧
+      ∃ A', CarriedStepBounds G T.cubeSystem.toScales c.βd c.cF j
+        (carriedRadiusFactor L PC.β₀ Kf m 1 * (T.runBounds c x E j).stepRadius)
+        (carriedRadiusFactor L PC.β₀ Kf m 2 * (T.runBounds c x E j).stepRadius) U q A' := by
+  have hm' := (one_le_generationThreshold T.cubeSystem.toScales.one_lt_L _ _).trans hm
+  have ha := T.runBounds_stepRadius_le_mul x c E hq₀ hm' hn hK
+  have hj := (T.runBounds_stepRadius_pos x c E ((Nat.le_add_right j m).trans hn)).le
+  obtain ⟨A', h⟩ := mem_stepNbhd.mp hq
+  exact (h.carriedStepBounds (S := T.cubeSystem.toScales) hm c.βd_pos.le c.cF_pos.le hj
+    ha).imp_right fun hb ↦ ⟨A', hb⟩
+
+/-- **[WL] `lem:space-inclusion`(iii) along the run, with the constant `K_𝖿` of
+`eq:radius-constant`**, `λ_r = C^α_1 / C^α_0`, for any `B > 0` with `4 B c_F c_𝖿 ≤ 1`, in
+particular for `B_♯` under the choice of `c_𝖿` before `eq:step-radius`
+(`one_le_carriedRadiusConstant`). The run records `c_𝖿` as a free positive constant. -/
+theorem mem_stepNbhd_runBounds_mul_carriedRadiusConstant (hq₀ : 0 ≤ PC.q₀) {B : ℝ}
+    (hB : 0 < B) (hcf : 4 * B * c.cF * c.cf ≤ 1)
+    (hm : generationThreshold L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) ≤ m)
+    (hn : j + m ≤ T.k) {U : Config N T.cubeSystem.size} {X : Finset (Site T.cubeSystem.size)}
+    {q : PairOn N X}
     (hq : q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF (j + m)
       (T.runBounds c x E (j + m)).stepRadius U X) :
     q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF j (T.runBounds c x E j).stepRadius U X ∧
@@ -254,16 +308,10 @@ theorem mem_stepNbhd_runBounds_mul (hq₀ : 0 ≤ PC.q₀) {B : ℝ} (hB : 0 < B
         (carriedRadiusFactor L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) m 1 *
           (T.runBounds c x E j).stepRadius)
         (carriedRadiusFactor L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) m 2 *
-          (T.runBounds c x E j).stepRadius) U q A' := by
-  have hK := one_le_carriedRadiusConstant (div_pos PC.Cα₁_pos PC.Cα₀_pos)
-    (mul_pos (mul_pos (mul_pos (by norm_num) hB) c.cF_pos) c.cf_pos) hcf
-  have hL : 1 < L := T.cubeSystem.toScales.one_lt_L
-  have hm' := (isLeast_generationThreshold hL _ _).1.1.trans hm
-  have ha := T.runBounds_stepRadius_le_mul x c E hq₀ hm' hn hK
-  have hj := (T.runBounds_stepRadius_pos x c E ((Nat.le_add_right j m).trans hn)).le
-  obtain ⟨A', h⟩ := mem_stepNbhd.mp hq
-  exact (isStepNbhdRep_mul (S := T.cubeSystem.toScales) (j := j) hm c.βd_pos.le c.cF_pos.le
-    hj ha h).imp_right fun hb ↦ ⟨A', hb⟩
+          (T.runBounds c x E j).stepRadius) U q A' :=
+  T.mem_stepNbhd_runBounds_mul x c E hq₀ (one_le_carriedRadiusConstant
+    (div_pos PC.Cα₁_pos PC.Cα₀_pos) (by have := c.cF_pos; have := c.cf_pos; positivity) hcf)
+    hm hn hq
 
 end ParameterConstants.TubeSetting
 
