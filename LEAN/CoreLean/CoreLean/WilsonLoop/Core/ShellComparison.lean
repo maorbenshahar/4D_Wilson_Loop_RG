@@ -140,9 +140,9 @@ theorem norm_plaquetteAction_sub_le_of_layers {U U' : Config N C.size}
 `def:minimal-sequence`): for `32 log L ≤ 27 δM_c` the decay across the layers beats their count, and
 the sum of `norm_plaquetteAction_sub_le_of_layers` is at most `L⁸ (100 L M R_n)⁴`, for any set of
 sites of `X`. -/
-theorem IsSmallOld.sum_layer_decay_le (hX : ℓ.IsSmallOld P X)
-    {T : Finset (Site C.size)} (hT : T ⊆ (C.pi n ℓ.ord_le).unionSites X) {δ : ℝ} {eMc : ℕ}
-    (hδ : 32 * Real.log C.L ≤ 27 * δ * (C.L : ℝ) ^ eMc) (σ : Site C.size → ℕ) :
+theorem IsSmallOld.sum_layer_decay_le (hX : ℓ.IsSmallOld P X) {δ : ℝ} {eMc : ℕ}
+    (hδ : 32 * Real.log C.L ≤ 27 * δ * (C.L : ℝ) ^ eMc) {T : Finset (Site C.size)}
+    (hT : T ⊆ (C.pi n ℓ.ord_le).unionSites X) (σ : Site C.size → ℕ) :
     ∑ x ∈ T, (C.spacing 0 / C.spacing (σ x)) ^ 4 *
         Real.exp (-(δ / 4 * (27 * (C.L : ℝ) ^ eMc * ((n - σ x - 2 : ℕ) : ℝ)))) ≤
       C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4 :=
@@ -530,7 +530,7 @@ theorem exists_norm_shell_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.LieIn
   have hle := norm_plaquetteAction_sub_le_of_layers hσ σ
     (H 𝔟 hK hcomp hnum hX hkm hBD hZB hYB hZW₁ hlabel hV hV' hU hU' hax hax' hw₀ hw₁
       (fun p hp h ↦ ⟨(hw p hp h _ (mem_plaqCorners_self ..)).1, hw p hp h⟩) σ fun _ _ ↦ le_rfl)
-  have key := hX.sum_layer_decay_le Subset.rfl hδL σ
+  have key := hX.sum_layer_decay_le hδL Subset.rfl σ
   rw [norm_mul, Complex.norm_of_nonneg (by positivity)]
   calc _ ≤ (g ^ 2)⁻¹ * (A * a ^ 2 * (C.L ^ 8 * (100 * (C.L * C.M * C.R n)) ^ 4) *
         Real.exp (-(Q.δ₂ * (C.M * C.R n) / 8))) := by
