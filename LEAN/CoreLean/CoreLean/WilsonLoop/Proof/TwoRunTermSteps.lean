@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -324,6 +325,14 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- S-lem:two-lattice-current Step 1
+  have _ := @Complex.iteratedDeriv_comp_quadratic_eq_zero_of_isBigO.{0, 0, 0}
+  have _ := @Complex.weightedCubic_eq_iteratedDeriv.{0, 0, 0}
+  have _ := @Complex.weightedCubic_smul.{0, 0, 0}
+  have _ := @Complex.norm_iteratedFDeriv_three_inl_le.{0, 0, 0}
+  have _ := @Complex.norm_iteratedFDeriv_two_inl_inr_le.{0, 0, 0}
+  have _ := @Complex.norm_weightedCubic_sub_le.{0, 0, 0}
+  have _ := @Complex.norm_inv_pow_three_smul_sub_weightedCubic_le.{0, 0, 0}
   -- S-prop:scalar-defect, the differences
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
   have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
