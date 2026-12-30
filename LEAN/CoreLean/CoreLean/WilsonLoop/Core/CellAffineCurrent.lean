@@ -1,9 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CellAffine
+public import CoreLean.WilsonLoop.Core.CellEnergyForm
 public import CoreLean.WilsonLoop.Core.CellWard
 public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.Locality
+public import CoreLean.WilsonLoop.Core.UnitAverageTrivial
 
 /-!
 # The current of the affine field to first order
@@ -12,6 +14,11 @@ Core `lem:cell-smooth`, "The quadratic part". On the quarter-torus box the
 exterior derivative of the affine field is constant. Thus the derivative of
 the current vanishes there. This is a local assertion, since the coordinates
 of the affine field jump on the far side of the torus.
+
+## Main statements
+
+`dStarD_constCurvatureForm` gives zero divergence of the constant curvature.
+`RegularFamily.IsRegular.iteratedDeriv_affine_eq` identifies the affine second derivative.
 -/
 
 @[expose] public section
@@ -28,28 +35,13 @@ open Blocks RelativeAverage GaugeGroup RetainedSmallField
 variable {n N : ℕ} [NeZero n] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- The forward step of the affine field inside the box of `lem:cell-energy`. -/
-theorem constCurvatureForm_step (hn : 12 ≤ n) (a : ℝ) {o x : Site n}
+/-- The forward step of the affine field inside the box of `lem:cell-energy`: the case
+`R = n / 4 + 1` of `constCurvatureForm_step`. -/
+theorem constCurvatureForm_step_of_twelve_le (hn : 12 ≤ n) (a : ℝ) {o x : Site n}
     (hx : dinf x o ≤ n / 4 + 1) (F : Fin 4 → Fin 4 → Mat) (μ ν : Fin 4) :
     constCurvatureForm a o F ν (x + unit n μ) =
       constCurvatureForm a o F ν x + (2 : ℂ)⁻¹ • (a : ℂ) • F μ ν := by
-  rw [constCurvatureForm_apply, constCurvatureForm_apply, ← smul_add]
-  congr 1
-  rw [← sub_eq_iff_eq_add', ← sum_sub_distrib, sum_eq_single μ]
-  · have hc : (x μ - o μ).valMinAbs.natAbs ≤ n / 4 + 1 := dinf_le_iff.mp hx μ
-    have he : ((x + unit n μ) μ - o μ).valMinAbs = (x μ - o μ).valMinAbs + 1 := by
-      refine (ZMod.valMinAbs_spec _ _).mpr ⟨?_, ?_⟩
-      · push_cast
-        rw [Pi.add_apply, unit, Pi.single_eq_same]
-        ring
-      · constructor <;> omega
-    rw [he, ← sub_smul]
-    push_cast
-    congr 1
-    ring
-  · intro i _ hi
-    simp [unit, hi]
-  · simp
+  rw [← sub_eq_iff_eq_add', constCurvatureForm_step hx (by omega), smul_comm]
 
 /-- Core `lem:cell-smooth`. The affine field has zero linearised current at
 every initial site in `Q_c`, including the boundary of `Q_c`. -/
@@ -65,8 +57,8 @@ theorem dStarD_constCurvatureForm (hn : 12 ≤ n) (a : ℝ) (F : Fin 4 → Fin 4
   refine sum_eq_zero fun ν _ ↦ ?_
   split_ifs
   · simp only [Dbw, Config.val, Pi.one_apply, _root_.inv_one, ite_self, Ad_one, D1, Dfw,
-      constCurvatureForm_step hn a (h ν),
-      constCurvatureForm_step hn a (show dinf x o ≤ n / 4 + 1 by omega),
+      constCurvatureForm_step_of_twelve_le hn a (h ν),
+      constCurvatureForm_step_of_twelve_le hn a (show dinf x o ≤ n / 4 + 1 by omega),
       add_sub_cancel_left, sub_self, smul_zero]
   · rfl
 
@@ -118,7 +110,7 @@ private theorem hasDerivAt_insertCurrent (hG : G.LieInput) {a : ℝ} (ha : 0 < a
       split
       · next hb =>
         apply Subtype.ext
-        rw [show (oneC : Config N n) = 1 from rfl]
+        rw [RelativeAverage.oneC_eq_one]
         simp [hQ _ hb _, piProj]
       · rfl
   change HasDerivAt (fun t : ℝ ↦ insertCurrent hG Q

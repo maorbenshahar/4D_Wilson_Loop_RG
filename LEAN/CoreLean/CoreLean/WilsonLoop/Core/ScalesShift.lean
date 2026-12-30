@@ -49,6 +49,10 @@ namespace WilsonLoop
 
 namespace Scales
 
+/-- The unit `a_j` is at least the spacing `a_0`. -/
+theorem spacing_zero_div_le_one (S : Scales) (j : ℕ) : S.spacing 0 / S.spacing j ≤ 1 :=
+  (div_le_one (S.spacing_pos _)).2 (S.spacing_monotone (Nat.zero_le _))
+
 /-- **The scales of run B for those of run A** (Supplement, `def:equal-data`): one more step, the
 same blocking factor and the same torus.  The lattice `T^{(j)}` of `S` is the lattice `T^{(j+1)}` of
 `S'` (`IsShift.cellNum_succ`, `IsShift.spacing_succ`). -/
@@ -102,6 +106,13 @@ theorem spacing_succ (j : ℕ) : S'.spacing (j + 1) = S.spacing j := by
 theorem spacing_zero : S'.spacing 0 = S.spacing 0 / S.L := by
   rw [← h.spacing_succ 0, S'.spacing_succ 0, h.L_eq,
     mul_div_cancel_left₀ _ (by exact_mod_cast S.L_pos.ne')]
+
+/-- The units of the two runs: `a_{-1}/a_{j-1} = a_0/a_j`. -/
+theorem spacing_zero_div (j : ℕ) :
+    S'.spacing 0 / S'.spacing j = S.spacing 0 / S.spacing j := by
+  have hL : (S'.L : ℝ) ≠ 0 := by exact_mod_cast S'.L_pos.ne'
+  rw [← mul_div_mul_left _ _ hL, ← S'.spacing_succ, ← S'.spacing_succ, h.spacing_succ,
+    h.spacing_succ]
 
 /-- The grid of run B of the side `L^{e+1}` is the lift of the grid of run A of the side `L^e`. -/
 theorem isLift_grid {e e' : ℕ} (he : e ≤ S.mT + S.k) (he' : e' ≤ S'.mT + S'.k) (hee : e' = e + 1) :

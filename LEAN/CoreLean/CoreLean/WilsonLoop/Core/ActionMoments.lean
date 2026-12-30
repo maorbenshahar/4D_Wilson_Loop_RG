@@ -19,10 +19,10 @@ counterterm of `lem:cell-energy` cancels the second moments of the family.
 
 ## Main statements
 
-* `RegularFamily.torusTotal_subAction`: the total of a family less its counterterm is the total of
-  the family less `β` times the action.
-* `action_torusMovedMinimiser_fieldEquiv`: the action at the minimal configurations is invariant
-  under the isometries of the torus.
+* `RegularFamily.torusTotal_subAction_eq_add`: the total of a family less its counterterm is the
+  total of the family less `β` times the action, as functions (upstream's pointwise
+  `RegularFamily.torusTotal_subAction` asks `NeZero N`).  The invariance of the action at the
+  minimal configurations is upstream's `action_torusMovedMinimiser_fieldEquiv`.
 * `exists_norm_polarisationMoment_action_sub_le`: **Core `lem:action-coefficient`(iii)**, the second
   moments.
 
@@ -50,7 +50,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 omit [NeZero N] in
 /-- **The total of a family less its counterterm** (Core `eq:base-point-partition`): as
 `∑_z h_z = 1`, it is the total of the family less `β` times the action. -/
-theorem RegularFamily.torusTotal_subAction {n p : ℕ} [NeZero n] {π c : CubeGrid n}
+theorem RegularFamily.torusTotal_subAction_eq_add {n p : ℕ} [NeZero n] {π c : CubeGrid n}
     (E : RegularFamily N π c) (β : ℂ) (hπ : c.side ≤ π.side) (hc : 2 ≤ c.num) (a : ℂ)
     (hG : G.LieInput) {V : Type*} (U : (Fin 4 × Site p → V) → Config N n) :
     (E.subAction β).torusTotal a hG U = E.torusTotal a hG U + fun B ↦ -β * action (U B) := by
@@ -58,22 +58,6 @@ theorem RegularFamily.torusTotal_subAction {n p : ℕ} [NeZero n] {π c : CubeGr
   rw [Pi.add_apply, ← weightedAction_one, CubeGrid.weightedAction_eq_sum_hat hc]
   simp only [torusTotal, E.sumIn_subAction β hπ a hG (Finset.subset_univ _), sub_eq_add_neg,
     Finset.sum_add_distrib, Finset.mul_sum, one_mul, neg_mul, Finset.sum_neg_distrib]
-
-/-- **The action at the minimal configurations is invariant under the isometries of the torus**
-(Core `prop:polarisation`(ii), the proof): `U_j(e^{ihB})` is a gauge transform of the image of
-`U_j(e^{iB})` (`torusMovedMinimiser_latticeSymm`). -/
-theorem action_torusMovedMinimiser_fieldEquiv [CompactSpace G.carrier] {hG : G.LieInput}
-    {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} [NeZero R] {n : ℕ} {hn : n + 1 ≤ S.k} {r : ℝ}
-    {hr : G.IsLogRadius r} {a₀v a₁v B₃ : ℝ} (hRM : 2 * S.L ≤ R * S.L ^ e)
-    (H : MinimalOrbit hr (DomainSeq.torus S e he R (n + 1) hn) Finset.univ hG a₀v a₁v B₃)
-    (ha₁ : 0 ≤ a₁v) (h : LatticeSymm (S.cellNum (n + 1)))
-    (B : Fin 4 × Site (S.cellNum (n + 1)) → GaugeGroup.LieSpace hG) :
-    action (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn
-      (h.fieldEquiv (GaugeGroup.LieSpace hG) B)) =
-        action (torusMovedMinimiser hr hG S e he R a₀v a₁v n hn B) := by
-  obtain ⟨u, -, hu⟩ := torusMovedMinimiser_latticeSymm hRM H ha₁ h B
-  rw [hu, action_gauge]
-  exact LatticeSymm.action_pullback _ _
 
 /-- **Core `lem:action-coefficient`(iii), the second moments**: for a simple group there are numbers
 `C_ac` and `δ_ac > 0`, which depend on the numbers `P₀` and the group only, such that

@@ -249,7 +249,12 @@ def Component.sites {ℓ : T.expansion.Index} (X : T.Component ℓ) :
   (T.cubeSystem.pi K' (T.label ℓ).ord_le).unionSites X.1
 
 /-- The history volume `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` of a component ([WL]
-`eq:history-quantities`, `Label.historyVolume`). -/
+`eq:history-quantities`, `Label.historyVolume`).
+
+This is the volume read from the label of the term. It is at most the volume of [WL], which
+continues through the components of the second class (`Label.historyVolume`), so that for a term
+with such a component the bound of the masses (`prop:large-field-weight`) asks less than [WL] and
+the bound of the loop (`lem:term-bound`, `StoppingTerms.LargeFieldTermBound`) asks more. -/
 def historyVolume (ℓ : T.expansion.Index) (X : T.Component ℓ) : ℝ :=
   (T.label ℓ).historyVolume X.sites
 

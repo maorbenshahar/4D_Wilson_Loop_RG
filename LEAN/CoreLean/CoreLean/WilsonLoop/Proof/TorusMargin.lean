@@ -10,8 +10,11 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 
 * `Scales.torusMargin` is a quarter period in units of the given scale.
   `Scales.L_mul_torusMargin_succ` changes units at the next scale.
+  `Scales.torusMargin_mul_pow` gives the margin in fine units for `j ≤ m_T + k`.
 * `CubeSystem.dependenceRange` adds the widths of the current and earlier steps.
+  `CubeSystem.dependenceRange_nonneg` proves the sum is nonnegative.
   `CubeSystem.dependenceRangeBound` is the upper bound `6 L² M R_j`.
+* `CubeSystem.TorusCondition` says that the margin dominates `16 L` times the range.
 * `hasSum_one_add_mul_mul_inv_pow` sums the weight series of `eq:dependence-range`.
 
 ## Implementation notes
@@ -39,6 +42,14 @@ theorem Scales.L_mul_torusMargin_succ (S : Scales) {j : ℕ} (hj : j < S.mT + S.
     S.L * S.torusMargin (j + 1) = S.torusMargin j := by
   rw [torusMargin, torusMargin, ← S.L_mul_cellNum_succ hj, Nat.cast_mul, mul_div_assoc]
 
+/-- `ι_{T,j}` in fine units is a quarter of the side of the torus, for `j ≤ m_T + k`
+([WL] `eq:torus-margin`). -/
+theorem Scales.torusMargin_mul_pow (S : Scales) {j : ℕ} (hj : j ≤ S.mT + S.k) :
+    S.torusMargin j * (S.L : ℝ) ^ j = S.size / 4 := by
+  rw [torusMargin, cellNum, size, div_mul_eq_mul_div]
+  norm_cast
+  rw [mul_assoc, ← pow_add, Nat.sub_add_cancel hj]
+
 /-- A choice of the radius `R_D^{(j)}` of [WL] `eq:dependence-range`. Charge each step
 `i ≤ j` its full width `(2L² + 1024) M R_i` and convert to units of scale `j`.
 
@@ -52,6 +63,15 @@ def CubeSystem.dependenceRange (C : CubeSystem) (j : ℕ) : ℝ :=
 /-- The uniform upper bound on the dependence range ([WL] `eq:dependence-range`). -/
 def CubeSystem.dependenceRangeBound (C : CubeSystem) (j : ℕ) : ℝ :=
   6 * (C.L : ℝ) ^ 2 * C.M * C.R j
+
+/-- Every summand of the numerical range in [WL] `eq:dependence-range` is nonnegative. -/
+theorem CubeSystem.dependenceRange_nonneg (C : CubeSystem) (j : ℕ) : 0 ≤ C.dependenceRange j := by
+  unfold dependenceRange
+  positivity
+
+/-- The bound on the numerical range used in [WL] `lem:torus-condition`. -/
+def CubeSystem.TorusCondition (C : CubeSystem) (j : ℕ) : Prop :=
+  16 * (C.L : ℝ) * C.dependenceRange j ≤ C.torusMargin j
 
 end CoreLean.WilsonLoop
 

@@ -10,6 +10,15 @@ public import CoreLean.WilsonLoop.Core.CellChart
 Core `lem:cell-smooth`. The sizes use a bound `D ≥ 1` on the distance in scale
 units. For a domain through the cell one can use `D = 8(d+2)M`. The affine
 direction is also needed for domains beyond the cutoff.
+
+## Main definitions
+
+`cellFirstSize` and `cellRestSize` bound the leading directions and the remainder.
+
+## Main statements
+
+`exists_affine_cellSize` handles the curvature direction on its own.
+`IsSmoothPairRep.exists_cellDirections` constructs all three directions simultaneously.
 -/
 
 @[expose] public section
@@ -41,6 +50,36 @@ def cellFirstSize (D h t : ℝ) : ℝ := 20000000 * D * h ^ 2 * t
 /-- Size of the remainder with its second entry. -/
 def cellRestSize (D h t β : ℝ) : ℝ := 20000000 * D ^ 2 * h ^ (2 + β) * t
 
+/-- The first direction grows linearly with the chart radius (Core `lem:cell-smooth`). -/
+theorem cellFirstSize_eq (D h t : ℝ) :
+    cellFirstSize D h t = 20000000 * D * h ^ 2 * t := rfl
+
+/-- Nonnegativity of the first size in Core `lem:cell-smooth`. -/
+theorem cellFirstSize_nonneg (hD : 0 ≤ D) (ht : 0 ≤ t) : 0 ≤ cellFirstSize D h t := by
+  rw [cellFirstSize_eq]
+  positivity
+
+/-- The remainder carries the Hölder gain in Core `lem:cell-smooth`. -/
+theorem cellRestSize_eq (D h t β : ℝ) :
+    cellRestSize D h t β = 20000000 * D ^ 2 * h ^ (2 + β) * t := rfl
+
+/-- Nonnegativity of the remainder size in Core `lem:cell-smooth`. -/
+theorem cellRestSize_nonneg (hh : 0 ≤ h) (ht : 0 ≤ t) : 0 ≤ cellRestSize D h t β := by
+  rw [cellRestSize_eq]
+  positivity
+
+/-- The leading direction admits a positive chart radius (Core `lem:cell-smooth`). -/
+theorem cellFirstSize_pos (hD : 0 < D) (hh : 0 < h) (ht : 0 < t) :
+    0 < cellFirstSize D h t := by
+  rw [cellFirstSize_eq]
+  positivity
+
+/-- The remainder admits a positive chart radius (Core `lem:cell-smooth`). -/
+theorem cellRestSize_pos (hD : 0 < D) (hh : 0 < h) (ht : 0 < t) :
+    0 < cellRestSize D h t β := by
+  rw [cellRestSize_eq]
+  positivity
+
 private theorem exists_cellDirection (hG : G.LieInput) {A : Form1 N S.size}
     (hA : ∀ b ∈ bondsIn Q, A b.1 b.2 ∈ G.lieC)
     {J : bondsIn Q → Mat} (hJ : ∀ b, J b ∈ G.lieC) :
@@ -65,7 +104,7 @@ private theorem affine_field_size (hn : 12 ≤ S.size) (hQ : Q ⊆ siteBox o (S.
     have hn' (i : Fin 4) : S.spacing j * ‖F i ν‖ ≤ 32832 * h ^ 2 * t / S.spacing j := by
       rw [le_div_iff₀' hj, ← mul_assoc, ← sq]
       exact hb i ν
-    refine (mul_le_mul_of_nonneg_left (norm_linExp_crdAt_le hn' o x) hj.le).trans ?_
+    refine (mul_le_mul_of_nonneg_left (norm_linExp_crdAt_le_of_spacing hn' o x) hj.le).trans ?_
     rw [mul_left_comm, mul_div_cancel₀ _ hj.ne']
     exact mul_le_mul_of_nonneg_right (hd x hx) (by positivity)
   constructor
@@ -75,20 +114,20 @@ private theorem affine_field_size (hn : 12 ≤ S.size) (hQ : Q ⊆ siteBox o (S.
     rw [norm_smul, norm_inv, show ‖(2 : ℂ)‖ = 2 by norm_num, mul_left_comm]
     exact (mul_le_mul_of_nonneg_left (hc _ _ (mem_bondsIn.mp hb').1)
       (by norm_num : 0 ≤ (2 : ℝ)⁻¹)).trans (by
-        unfold cellFirstSize
+        rw [cellFirstSize_eq]
         have : 0 ≤ D := by linarith
         linarith only [show 0 ≤ D * h ^ 2 * t by positivity])
   · intro x μ ν hx
     have hu : dinf x o ≤ S.size / 4 + 1 := (mem_siteBox.mp
       (hQ (hx (mem_plaqCorners_self _ _ _)))).trans (by omega)
     have ha : (S.spacing 0 : ℂ) ≠ 0 := by exact_mod_cast (S.spacing_pos 0).ne'
-    rw [Dfw, Pi.one_apply, Pi.one_apply, Ad_one, constCurvatureForm_step hn _ hu,
+    rw [Dfw, Pi.one_apply, Pi.one_apply, Ad_one, constCurvatureForm_step_of_twelve_le hn _ hu,
       add_sub_cancel_left, smul_comm, inv_smul_smul₀ ha, norm_smul, norm_inv,
-      show ‖(2 : ℂ)‖ = 2 by norm_num, mul_left_comm, cellFirstSize]
+      show ‖(2 : ℂ)‖ = 2 by norm_num, mul_left_comm, cellFirstSize_eq]
     have := mul_le_mul_of_nonneg_right hD (show 0 ≤ h ^ 2 * t by positivity)
     linarith only [this, hb μ ν, show 0 ≤ h ^ 2 * t by positivity]
 
-/-- The affine direction on any domain inside the energy box, including those
+/-- The affine direction in Core `lem:cell-smooth` on domains in the energy box, including those
 omitted from the near sum in `eq:cell-smooth`. -/
 theorem exists_affine_cellSize (hG : G.LieInput) (hn : 12 ≤ S.size)
     (hQ : Q ⊆ siteBox o (S.size / 4)) (hd : ∀ x ∈ Q, (d1 o x : ℝ) / S.L ^ j ≤ D)
@@ -107,7 +146,7 @@ theorem exists_affine_cellSize (hG : G.LieInput) (hn : 12 ≤ S.size)
       fun i _ ↦ (G.lieCSubmodule hG).smul_mem _ (hm i _))
   obtain ⟨V, hV, h₀⟩ := exists_cellDirection hG ha (J := 0)
     (fun _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie)
-  have hs : 0 ≤ cellFirstSize D h t := by unfold cellFirstSize; positivity
+  have hs : 0 ≤ cellFirstSize D h t := cellFirstSize_nonneg (zero_le_one.trans hD) ht
   refine ⟨V, ⟨⟨_, ha, hV, affine_field_size hn hQ hd hD ht hb⟩, ?_⟩,
     fun b ↦ hV _ b.property, fun b ↦ Subtype.ext (h₀ b)⟩
   refine HasDivergenceSize.of_norm_le hs fun b hb ↦ ?_
@@ -131,7 +170,7 @@ private theorem first_field_size :
       (cellGaugeForm (S.spacing 0) o A) := by
   have ht₀ := ht.1
   have h₁ := mul_le_mul_of_nonneg_right hD (show 0 ≤ h ^ 2 * t by positivity)
-  unfold cellFirstSize
+  rw [cellFirstSize_eq]
   constructor
   · intro b hb
     have h₂ := mul_le_mul_of_nonneg_right (cell_dist_le hd (mem_bondsIn.mp hb).1)
@@ -157,7 +196,7 @@ private theorem rest_field_size (hβ : β ∈ Set.Icc (0 : ℝ) 1) :
     refine le_trans (b := 20000000 * h ^ (2 + β) * t * D ^ 2) ?_ ?_
     · gcongr
       norm_num
-    · unfold cellRestSize
+    · rw [cellRestSize_eq]
       exact le_of_eq (by ring)
   obtain ⟨h₁, h₂⟩ := H.cellAffine_remainder hr hR hh ht he hs hβ
   exact ⟨fun b hb ↦ (h₁ b hb).trans (bound (mem_bondsIn.mp hb).1
@@ -211,7 +250,7 @@ theorem exists_cellDirections (hG : G.LieInput) (hβ : β ∈ Set.Icc (0 : ℝ) 
       (H.rest_field_size hr hR hh ht he hs hD hd hβ).mono hQ⟩, ?_⟩,
     fun b ↦ hu _ b.property, hu', hv', hv₀⟩
   · rw [show (fun b : bondsIn Q ↦ (U (.inr b.val)).val) = J by exact funext hu']
-    exact hJ.mono_const (by unfold cellFirstSize; gcongr)
+    exact hJ.mono_const (by rw [cellFirstSize_eq]; gcongr)
   · exact fun b hb ↦ (G.lieCSubmodule hG).sub_mem (hB' b hb) (ha _ _)
   · intro b hb
     have heq := cellAffine_eq (S.spacing_pos 0) hR (bondsIn_mono hQ hb) B
@@ -225,7 +264,7 @@ theorem exists_cellDirections (hG : G.LieInput) (hβ : β ∈ Set.Icc (0 : ℝ) 
   · rw [show (fun b : bondsIn Q ↦ (W (.inr b.val)).val) = J by exact funext hw]
     have hd₂ := hd'.trans (mul_le_mul_of_nonneg_left (le_self_pow₀ hD
       (by decide : (2 : ℕ) ≠ 0)) (by norm_num))
-    exact hJ.mono_const (by unfold cellRestSize; gcongr)
+    exact hJ.mono_const (by rw [cellRestSize_eq]; gcongr)
 
 end IsSmoothPairRep
 

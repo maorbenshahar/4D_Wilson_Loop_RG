@@ -234,7 +234,7 @@ theorem le_linearSize_of_mem_outerDomains
       obtain ⟨b, hb⟩ := h2
       omega
     have h6 := Nat.mul_le_mul_left (C.pi (j + 1) hj).side h5
-    rw [Nat.sub_add_cancel (by omega), Scales.halfRadius]
+    rw [Nat.sub_add_cancel (by omega), Scales.halfRadius_eq]
     have h7 : (C.pi (j + 1) hj).side * ((C.pi (j + 1) hj).num / 4 * 4 + 2) =
         4 * ((C.pi (j + 1) hj).num / 4 * (C.pi (j + 1) hj).side) + 2 * (C.pi (j + 1) hj).side := by
       ring

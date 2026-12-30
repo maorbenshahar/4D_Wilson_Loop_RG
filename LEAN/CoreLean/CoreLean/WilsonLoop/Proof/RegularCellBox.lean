@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.RegularFieldsRestrict
 public import CoreLean.WilsonLoop.Core.SmoothPair
 public import CoreLean.WilsonLoop.Core.UnitBound
-public import CoreLean.WilsonLoop.Proof.BoxFrameMono
+public import CoreLean.WilsonLoop.Core.BoxFrameUnits
 
 /-!
 # The gauge of a cell in a regular configuration
@@ -151,7 +151,7 @@ theorem Label.four_mul_lowerCellCube_radius_le (hL : 16 ≤ C.L) (hi : j + 2 ≤
 
 /-- **The neighbourhood of a cell in the next domain** (Core `eq:separation`): for a cell of a layer
 `i ≥ j + 2` the sites within the distance `27 M a_{i-1}` of its centre lie in `Ω_{i-1}`. -/
-theorem Label.siteBox_centre_subset_Ω (hi : j + 2 ≤ ℓ.cellLayer hj b) :
+theorem Label.siteBox_centre_subset_Ω_of_add_two_le (hi : j + 2 ≤ ℓ.cellLayer hj b) :
     siteBox ((C.pi j hj).centre b) (27 * (C.M * C.L ^ (ℓ.cellLayer hj b - 1))) ⊆
       ℓ.Ω (ℓ.cellLayer hj b - 1) := fun x hx ↦ by
   have hin : ℓ.cellLayer hj b ≤ n := ℓ.topLayer_le _
@@ -209,7 +209,7 @@ theorem Label.exists_ball_subset_box (hL : 16 ≤ C.L) (hi : j + 2 ≤ ℓ.cellL
         ℓ.Ω (ℓ.cellLayer hj b - 1) := by
   obtain ⟨x₀, q, h₁, h₂, h₃, h₄, h₅⟩ := ℓ.exists_ball_subset_box_subset_siteBox hL hi
   exact ⟨x₀, q, h₁, h₂, h₃, h₄, h₅.trans ((siteBox_mono _ (Nat.mul_le_mul_right _
-    (by norm_num))).trans (Label.siteBox_centre_subset_Ω hi))⟩
+    (by norm_num))).trans (Label.siteBox_centre_subset_Ω_of_add_two_le hi))⟩
 
 end Cube
 
@@ -429,6 +429,6 @@ theorem exists_hasCurrentGauge_of_mem_regularFields [CompactSpace G.carrier]
   obtain ⟨α, hα, h⟩ := H hβd ht heM
   exact ⟨α, hα, fun hCL hCe _ ℓ _ _ _ hi _ hW _ hU ↦ h hCL hCe ℓ hi ℓ.toDomainSeq le_rfl le_rfl
     ((siteBox_mono _ (Nat.mul_le_mul_right _ (by norm_num))).trans
-      (Label.siteBox_centre_subset_Ω hi)) hW hU⟩
+      (Label.siteBox_centre_subset_Ω_of_add_two_le hi)) hW hU⟩
 
 end CoreLean.WilsonLoop

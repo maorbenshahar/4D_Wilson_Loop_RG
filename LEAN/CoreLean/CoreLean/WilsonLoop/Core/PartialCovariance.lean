@@ -291,7 +291,7 @@ theorem isCellKernel_partialKernel (hsimple : G.IsSimple)
       ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre a))) C₁ ρ) :
     IsCellKernel (partialKernel T ((C.levelCellEquiv hj).symm
       ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre a)))) C₁ ρ := by
-  refine hdec.isCellKernel hC₁ hρ fun σ b b' ↦ ?_
+  refine hdec.isCellKernel_of_perm hC₁ hρ fun σ b b' ↦ ?_
   have hd := C.cells_side_dvd_pi hj
   -- the permutation about the centre maps the cell and `Q'_c` onto themselves
   have hΛ : (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius).image

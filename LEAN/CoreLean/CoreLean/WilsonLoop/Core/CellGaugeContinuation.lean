@@ -11,6 +11,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalyti
 Core `lem:cell-smooth`, "The third order". For a prescribed complex coefficient
 `C = X + iY`, continue from the real points on the two-dimensional slice
 `w₁ X + w₂ Y` of the coefficient ball.
+
+## Main statements
+
+`RegularFamily.IsRegular.linGauge_eq` continues the gauge identity on a complex slice.
+`exists_cellGauge_eq` applies it uniformly to the domains of the cell.
 -/
 
 @[expose] public section

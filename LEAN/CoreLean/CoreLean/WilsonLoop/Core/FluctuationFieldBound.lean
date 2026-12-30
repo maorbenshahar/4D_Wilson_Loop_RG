@@ -17,11 +17,19 @@ fluctuation covariance `𝔊` at a pair of Core `def:pair-setting` in every weig
 This file reads it at the trivial pair, where all the sizes of the setting vanish, and for a source
 `f` without a divergence part, and gives the pointwise bounds on a full sequence.
 
+## Main definitions
+
+* `CoreLean.WalkLocal.SiteWeightOfRate` bounds the growth of a positive weight on sites
+  in units of a given length.
+
 ## Main statements
 
+* `CoreLean.WalkLocal.SiteWeightOfRate.landauWeightOfRate` restricts the site weight to
+  determining blocks on a full sequence.
 * `CoreLean.WalkLocal.landauLocalHolder_sample_le`: a difference quotient is at most the local
   Hölder norm.
-* `CoreLean.WilsonLoop.retainedPairBackgroundSetting_oneC`: the trivial pair is in the setting.
+* `CoreLean.WilsonLoop.retainedPairBackgroundSetting_oneC_of_nonneg`: the trivial pair is in the
+  setting, for all nonnegative constants.
 * `CoreLean.WilsonLoop.exists_fluctuationCovariance_oneC_le`: the bound of the norms of `𝔊f`.
 * `CoreLean.WilsonLoop.exists_fluctuationCovariance_oneC_le_of_isFull`: the values, the gradient
   and the Hölder quotients of the gradient of `𝔊f` on a full sequence.
@@ -43,6 +51,47 @@ open scoped Matrix.Norms.L2Operator
 variable {N : ℕ} [NeZero N]
 
 namespace WalkLocal
+
+/-- The site version of `landauWeightOfRate` for Core `prop:divergence-operators` (iv).
+A distance of `ℓ` lattice steps allows the weight to grow by a factor of `exp r`. -/
+structure SiteWeightOfRate {n : ℕ} (ℓ r : ℝ) (ω : Site n → ℝ) : Prop where
+  /-- The weight is strictly positive everywhere. -/
+  pos : ∀ x, 0 < ω x
+  /-- Growth in the supremum metric, measured in units of `ℓ`. -/
+  le_exp_mul : ∀ x x', ω x ≤ Real.exp (r * (dinf x x' / ℓ)) * ω x'
+
+/-- The unit weight is admissible at any nonnegative rate and length
+(Core `prop:divergence-operators` (iv)). -/
+theorem SiteWeightOfRate.one {n : ℕ} {ℓ r : ℝ} (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    SiteWeightOfRate ℓ r (1 : Site n → ℝ) := by
+  refine ⟨fun _ ↦ one_pos, fun x x' ↦ ?_⟩
+  rw [Pi.one_apply, Pi.one_apply, mul_one]
+  exact Real.one_le_exp (by positivity)
+
+/-- The exponential of minus the distance to the cell centre is an admissible
+weight for Core `prop:divergence-operators` (iv). -/
+theorem siteWeightOfRate_exp_dinf {n : ℕ} [NeZero n] (c : Site n) {ℓ r : ℝ}
+    (hℓ : 0 ≤ ℓ) (hr : 0 ≤ r) :
+    SiteWeightOfRate ℓ r (fun x ↦ Real.exp (-(r * (dinf x c / ℓ)))) := by
+  refine ⟨fun _ ↦ Real.exp_pos _, fun x x' ↦ ?_⟩
+  rw [← Real.exp_add]
+  refine Real.exp_le_exp.2 ?_
+  have h : (dinf x' c : ℝ) ≤ dinf x x' + dinf x c := by
+    rw [dinf_comm x x']; exact_mod_cast dinf_triangle x' x c
+  have hd := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h hℓ) hr
+  rw [add_div] at hd
+  linarith
+
+/-- On a full sequence the block distance dominates site distance in units of `L^p`,
+so restricting the weight to the block centres preserves its rate
+(Core `eq:divergence-fluctuation`). -/
+theorem SiteWeightOfRate.landauWeightOfRate {S : SeqDom} {p : ℕ} {r : ℝ}
+    {ω : Site (SequenceAverages.N0 S) → ℝ} (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
+    (hp : S.IsFull p) (hr : 0 ≤ r) :
+    WalkLocal.landauWeightOfRate (S := S) r (fun y ↦ ω y.1) := by
+  refine ⟨fun y ↦ hω.pos y.1, fun y z ↦ (hω.le_exp_mul y.1 z.1).trans ?_⟩
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <| mul_le_mul_of_nonneg_left
+    (S.dF_ge_dinf (hp.Ω_eq_empty_of_lt (Nat.lt_succ_self p)) y.1 z.1) hr) (hω.pos _).le
 
 variable {S : SeqDom} {ι : Type*}
 
@@ -102,7 +151,7 @@ variable {G : GaugeGroup N}
 
 /-- **The trivial pair is a pair of Core `def:pair-setting`** with all the sizes `0`, on a sequence
 with large blocks and a large separation. -/
-theorem retainedPairBackgroundSetting_oneC {S : SeqDom}
+theorem retainedPairBackgroundSetting_oneC_of_nonneg {S : SeqDom}
     (P : RetainedPropagatorCorollaryParameters S.L) {cPair cAvg c₆ cS θ ϱ : ℝ} (hG : G.LieInput)
     (h₁ : 0 ≤ cPair)
     (h₂ : 0 < cAvg) (h₃ : 0 ≤ c₆) (h₄ : 0 ≤ cS) (hm : P.size.m_sf ≤ S.mM) (hR : P.size.R_sf ≤ S.R)
@@ -170,7 +219,7 @@ theorem exists_fluctuationCovariance_oneC_le [CompactSpace G.carrier]
   subst hS
   have hV := RetainedUnit.moveC_truncD_zero S Set.univ (oneC : Config N (SequenceAverages.N0 S))
   have h₁ := h S rfl Set.univ oneC 0 0 0 0 0 0 0 0 le_rfl hcD.le
-    (retainedPairBackgroundSetting_oneC P hG hcP.le one_pos zero_le_one
+    (retainedPairBackgroundSetting_oneC_of_nonneg P hG hcP.le one_pos zero_le_one
       WalkFamilies.schauderGaugeCutoff_pos.le hm ((le_max_left _ _).trans hR) (hR₁.trans ?_) h16)
     (Or.inr ⟨hm, 1, fun _ ↦ one_mem _, ?_⟩) ?_
   · have h₂ := h₁.2.2.2.1.1
@@ -196,6 +245,117 @@ theorem exists_fluctuationCovariance_oneC_le [CompactSpace G.carrier]
   · rw [hV]
     exact retainedPairDivergenceWitness_oneC hG S β
 
+section Full
+
+variable {S : SeqDom} {p : ℕ} {β r B M a : ℝ}
+    {ω : Site (SequenceAverages.N0 S) → ℝ} {x x' : Site (SequenceAverages.N0 S)}
+
+private theorem dinf_bc_of_isFull (hp : S.IsFull p) (x : Site (SequenceAverages.N0 S)) :
+    2 * dinf x (bc S.toDomSeq x) + 1 ≤ S.L ^ p := by
+  have h₁ := WalkFamilies.dinf_bc_le x
+  rw [hp.sc_eq] at h₁
+  have h₂ := two_half_add_one S.L_odd p
+  omega
+
+/-- Over a distance of one block the weight grows by at most `exp r`. -/
+private theorem weight_le_of_dinf_le (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
+    (hr : 0 ≤ r) (hx : dinf x x' ≤ S.L ^ p) : ω x ≤ Real.exp r * ω x' := by
+  have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
+  exact (hω.le_exp_mul x x').trans <| mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <|
+    mul_le_of_le_one_right hr <| (div_le_one hq).2 (by exact_mod_cast hx)) (hω.pos _).le
+
+/-- Compare the weight at a site and its value at the determining block centre
+(Core `eq:divergence-fluctuation`). -/
+private theorem landauSiteWeight_bounds (hp : S.IsFull p)
+    (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω) (hr : 0 ≤ r) :
+    (∀ x, ω x ≤ Real.exp r * landauSiteWeight (S := S) (fun y ↦ ω y.1) x) ∧
+    ∀ x, landauSiteWeight (S := S) (fun y ↦ ω y.1) x ≤ Real.exp r * ω x := by
+  constructor <;> intro x
+  · exact weight_le_of_dinf_le (S := S) hω hr (x' := bc S.toDomSeq x)
+      (by have := dinf_bc_of_isFull hp x; omega)
+  · exact weight_le_of_dinf_le (S := S) hω hr (x := bc S.toDomSeq x)
+      (by have := dinf_bc_of_isFull hp x; rw [dinf_comm]; omega)
+
+omit [NeZero N] in
+/-- Nearby sites lie in a single local cube. Read the Hölder sample on a shortest path
+(Core `eq:divergence-fluctuation`). -/
+private theorem holder_near_le (hp : S.IsFull p) (ha : a = a0 S * (S.L : ℝ) ^ p)
+    (hω : ∀ x, 0 < ω x) (hω₂ : ω x ≤ Real.exp r * ω (bc S.toDomSeq x))
+    {Y : Form1 N (SequenceAverages.N0 S)}
+    (hT : retainedDivergenceOperatorGradientNorm (S := S) oneC (fun y ↦ ω y.1) β Y ≤
+      B * (Real.exp r * a ^ 3 * M)) (ν i : Fin 4) (hne : x ≠ x') (hd' : 2 * d1 x x' ≤ S.L ^ p) :
+    ω x * ‖Dfw (aC S) oneC ν (Y i) x' - Dfw (aC S) oneC ν (Y i) x‖ ≤
+      B * Real.exp (2 * r) * a * M * ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β := by
+  have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
+  have ha₀ : 0 < a := ha.symm ▸ mul_pos (a0_pos S) hq
+  have ht : 0 < (d1 x x' : ℝ) / (S.L : ℝ) ^ p :=
+    div_pos (Nat.cast_pos.2 (Transports.d1_pos hne)) hq
+  set D := Dfw (aC S) oneC ν (Y i) with hD
+  obtain ⟨path, hpath⟩ := Transports.exists_shortest x x'
+  let y : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
+  have hb : 2 * dinf x y.1 + 1 ≤ S.L ^ p := dinf_bc_of_isFull hp x
+  have hx : dinf y.1 x < S.L ^ S.toDomSeq.sc y.1 := by
+    rw [hp.sc_eq y.1, dinf_comm]
+    omega
+  have hx' : dinf y.1 x' < S.L ^ S.toDomSeq.sc y.1 := by
+    have h₂ := dinf_triangle y.1 x x'
+    have h₃ := dinf_le_d1 x x'
+    rw [dinf_comm y.1 x] at h₂
+    rw [hp.sc_eq y.1]
+    omega
+  have h₂ := (landauLocalHolder_sample_le oneC (fun y ↦ (hω y.1).le) β (-2)
+    (fun q : Fin 4 × Fin 4 ↦ Dfw (aC S) oneC q.1 (Y q.2)) (ν, i) y hx hx' hne
+    (by rw [hp.sc_eq]; omega) hpath).trans hT
+  rw [aB, hp.sc_eq, hol_oneC, Ad_one, neg_neg, Real.rpow_two, ← ha, Real.rpow_neg ht.le,
+    ← hD] at h₂
+  have hpow := Real.rpow_pos_of_pos ht β
+  refine le_of_mul_le_mul_right ?_ (mul_pos (pow_pos ha₀ 2) (inv_pos.2 hpow))
+  calc _ ≤ Real.exp r * ω y.1 * ‖D x' - D x‖ *
+        (a ^ 2 * (((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β)⁻¹) := by
+        gcongr
+    _ = Real.exp r * (ω y.1 * a ^ 2 * ((((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β)⁻¹ *
+        ‖D x' - D x‖)) := by ring
+    _ ≤ Real.exp r * (B * (Real.exp r * a ^ 3 * M)) := by gcongr
+    _ = B * Real.exp (2 * r) * (a ^ 3 * M) := by rw [two_mul, Real.exp_add]; ring
+    _ = _ := by field_simp
+
+/-- At larger separations the distance factor is at least one half, so the value
+estimate controls the Hölder quotient (Core `eq:divergence-fluctuation`). -/
+private theorem holder_far_le {E : Type*} [SeminormedAddCommGroup E]
+    {D : Site (SequenceAverages.N0 S) → E} (hω : SiteWeightOfRate ((S.L : ℝ) ^ p) r ω)
+    (hr : 0 < r) (hβ : 0 < β) (hβ₁ : β < 1) (hB : 0 < B) (ha₀ : 0 < a) (hM₀ : 0 ≤ M)
+    (h₁ : ∀ y, ω y * ‖D y‖ ≤ B * Real.exp (2 * r) * a * M)
+    (hd : d1 x x' ≤ S.L ^ p) (hd' : ¬ 2 * d1 x x' ≤ S.L ^ p) :
+    ω x * ‖D x' - D x‖ ≤ 4 * B * Real.exp (3 * r) * a * M *
+      ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β := by
+  have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
+  have h₂ : (1 / 2 : ℝ) ≤ ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β := by
+    have h₃ : (1 / 2 : ℝ) ≤ (d1 x x' : ℝ) / (S.L : ℝ) ^ p := by
+      rw [le_div_iff₀ hq]
+      have : (S.L : ℝ) ^ p < 2 * d1 x x' := by exact_mod_cast not_le.1 hd'
+      linarith
+    calc (1 / 2 : ℝ) = (1 / 2) ^ (1 : ℝ) := (Real.rpow_one _).symm
+      _ ≤ (1 / 2) ^ β := Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hβ₁.le
+      _ ≤ _ := Real.rpow_le_rpow (by norm_num) h₃ hβ.le
+  have h₄ : ω x ≤ Real.exp r * ω x' :=
+    weight_le_of_dinf_le (S := S) hω hr.le ((dinf_le_d1 x x').trans hd)
+  have h₅ : 1 ≤ Real.exp r := Real.one_le_exp hr.le
+  have h₆ : 0 ≤ B * Real.exp (2 * r) * a * M := by positivity
+  calc ω x * ‖D x' - D x‖ ≤ ω x * (‖D x'‖ + ‖D x‖) :=
+        mul_le_mul_of_nonneg_left (norm_sub_le _ _) (hω.pos x).le
+    _ = ω x * ‖D x'‖ + ω x * ‖D x‖ := mul_add _ _ _
+    _ ≤ Real.exp r * ω x' * ‖D x'‖ + ω x * ‖D x‖ := by gcongr
+    _ ≤ Real.exp r * (B * Real.exp (2 * r) * a * M) + B * Real.exp (2 * r) * a * M := by
+        rw [mul_assoc]
+        exact add_le_add (mul_le_mul_of_nonneg_left (h₁ x') (Real.exp_pos r).le) (h₁ x)
+    _ ≤ 2 * (Real.exp r * (B * Real.exp (2 * r) * a * M)) := by nlinarith
+    _ = 4 * B * Real.exp (3 * r) * a * M * (1 / 2) := by
+        rw [show 3 * r = r + 2 * r by ring, Real.exp_add]
+        ring
+    _ ≤ _ := by gcongr
+
+end Full
+
 /-- **The fluctuation covariance at `1` on a full sequence** (Core `eq:divergence-fluctuation`): on
 a sequence with the only layer `p`, in the units `a = a₀L^p` of the level, the field `𝔊f`, its
 gradient and the Hölder quotients of its gradient are bounded in every weight which changes by a
@@ -204,9 +364,7 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (L : ℕ) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
     ∃ C > 0, ∃ r > 0, ∃ m₀ R₀ : ℕ, ∀ S : SeqDom, S.L = L → m₀ ≤ S.mM → R₀ ≤ S.R →
       16 ≤ ellT S.L S.mT → ∀ p : ℕ, S.IsFull p →
-      ∀ ω : Site (SequenceAverages.N0 S) → ℝ, (∀ x, 0 < ω x) →
-      (∀ x x' : Site (SequenceAverages.N0 S),
-        ω x ≤ Real.exp (r * (dinf x x' / (L : ℝ) ^ p)) * ω x') →
+      ∀ ω : Site (SequenceAverages.N0 S) → ℝ, SiteWeightOfRate ((L : ℝ) ^ p) r ω →
       ∀ (f : Form1 N (SequenceAverages.N0 S)) (M : ℝ), (∀ i x, ω x * ‖f i x‖ ≤ M) →
       ∀ Y, Y = retainedFluctuationCovariance hG Set.univ oneC 0 f →
       (∀ i x, ω x * ‖Y i x‖ ≤ C * (a0 S * (L : ℝ) ^ p) ^ 2 * M) ∧
@@ -216,7 +374,8 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
           C * (a0 S * (L : ℝ) ^ p) * M * ((d1 x x' : ℝ) / (L : ℝ) ^ p) ^ β := by
   obtain ⟨B, hB, r, hr, m₀, R₀, h⟩ := exists_fluctuationCovariance_oneC_le hG L hβ hβ₁
   refine ⟨4 * B * Real.exp (3 * r), by positivity, r, hr, m₀, R₀,
-    fun S hS hm hR h16 p hp ω hω hωr f M hM Y hY ↦ ?_⟩
+    fun S hS hm hR h16 p hp ω hwω f M hM Y hY ↦ ?_⟩
+  have hω := hwω.pos
   subst hS
   have hq : (0 : ℝ) < (S.L : ℝ) ^ p := pow_pos (Nat.cast_pos.2 S.Lpos) p
   set a := a0 S * (S.L : ℝ) ^ p with ha
@@ -224,22 +383,8 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
   have hM₀ : 0 ≤ M := (mul_nonneg (hω 0).le (norm_nonneg _)).trans (hM 0 0)
   have hsp (x) : vectorBlockSpacing S x = a := by rw [vectorBlockSpacing, hp.sc_eq]
   let w : Bp S → ℝ := fun y ↦ ω y.1
-  have hw : landauWeightOfRate r w := ⟨fun y ↦ hω _, fun y z ↦ (hωr _ _).trans <|
-    mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <| mul_le_mul_of_nonneg_left
-      (S.dF_ge_dinf (hp.Ω_eq_empty_of_lt (Nat.lt_succ_self p)) y.1 z.1) hr.le) (hω _).le⟩
-  -- the weight changes by the factor `e^r` on a ball of the side of a block
-  have hω₁ {x x'} (hx : dinf x x' ≤ S.L ^ p) : ω x ≤ Real.exp r * ω x' :=
-    (hωr x x').trans <| mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 <|
-      mul_le_of_le_one_right hr.le <| (div_le_one hq).2 (by exact_mod_cast hx)) (hω _).le
-  have hbc (x) : 2 * dinf x (bc S.toDomSeq x) + 1 ≤ S.L ^ p := by
-    have h₁ := WalkFamilies.dinf_bc_le x
-    rw [hp.sc_eq] at h₁
-    have h₂ := two_half_add_one S.L_odd p
-    omega
-  have hω₂ (x) : ω x ≤ Real.exp r * landauSiteWeight w x := 
-    hω₁ (x' := bc S.toDomSeq x) (by have := hbc x; omega)
-  have hω₃ (x) : landauSiteWeight w x ≤ Real.exp r * ω x :=
-    hω₁ (x := bc S.toDomSeq x) (by have := hbc x; rw [dinf_comm]; omega)
+  have hw : landauWeightOfRate r w := hwω.landauWeightOfRate hp hr.le
+  obtain ⟨hω₂, hω₃⟩ := landauSiteWeight_bounds hp hwω hr.le
   have hf : landauValueNorm w (-3) f ≤ Real.exp r * a ^ 3 * M := by
     refine landauValueNorm_le _ _ f fun i x ↦ ?_
     rw [hsp, neg_neg, show (3 : ℝ) = (3 : ℕ) by norm_num, Real.rpow_natCast]
@@ -278,66 +423,12 @@ theorem exists_fluctuationCovariance_oneC_le_of_isFull [CompactSpace G.carrier]
     nlinarith [Real.exp_pos (2 * r)]
   refine ⟨fun i x ↦ (h₀ i x).trans (by gcongr), fun ν i x ↦ (h₁ ν i x).trans (by gcongr),
     fun ν i x x' hd ↦ ?_⟩
-  set D := Dfw (aC S) oneC ν (Y i) with hD
   rcases eq_or_ne x x' with rfl | hne
   · simpa using mul_nonneg (by positivity) (Real.rpow_nonneg (by positivity) _)
-  have ht : 0 < (d1 x x' : ℝ) / (S.L : ℝ) ^ p :=
-    div_pos (Nat.cast_pos.2 (Transports.d1_pos hne)) hq
   by_cases hd' : 2 * d1 x x' ≤ S.L ^ p
-  · -- the two sites are in one local cube
-    obtain ⟨path, hpath⟩ := Transports.exists_shortest x x'
-    let y : Bp S := ⟨bc S.toDomSeq x, bc_mem_detB S x⟩
-    have hb : 2 * dinf x y.1 + 1 ≤ S.L ^ p := hbc x
-    have hx : dinf y.1 x < S.L ^ S.toDomSeq.sc y.1 := by
-      rw [hp.sc_eq y.1, dinf_comm]
-      omega
-    have hx' : dinf y.1 x' < S.L ^ S.toDomSeq.sc y.1 := by
-      have h₂ := dinf_triangle y.1 x x'
-      have h₃ := dinf_le_d1 x x'
-      rw [dinf_comm y.1 x] at h₂
-      rw [hp.sc_eq y.1]
-      omega
-    have h₂ := (landauLocalHolder_sample_le oneC (fun y ↦ (hω y.1).le) β (-2)
-      (fun q : Fin 4 × Fin 4 ↦ Dfw (aC S) oneC q.1 (Y q.2)) (ν, i) y hx hx' hne
-      (by rwa [hp.sc_eq]) hpath).trans ((le_add_of_nonneg_left hNf).trans hT)
-    rw [aB, hp.sc_eq, hol_oneC, Ad_one, neg_neg, Real.rpow_two, ← ha, Real.rpow_neg ht.le,
-      ← hD] at h₂
-    have hpow := Real.rpow_pos_of_pos ht β
-    refine le_of_mul_le_mul_right ?_ (mul_pos (pow_pos ha₀ 2) (inv_pos.2 hpow))
-    calc _ ≤ Real.exp r * ω y.1 * ‖D x' - D x‖ *
-          (a ^ 2 * (((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β)⁻¹) := by
-          gcongr
-          exact hω₂ x
-      _ = Real.exp r * (ω y.1 * a ^ 2 * ((((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β)⁻¹ *
-          ‖D x' - D x‖)) := by ring
-      _ ≤ Real.exp r * (B * (Real.exp r * a ^ 3 * M)) := by gcongr
-      _ = B * Real.exp (2 * r) * (a ^ 3 * M) := by rw [two_mul, Real.exp_add]; ring
-      _ ≤ 4 * B * Real.exp (3 * r) * (a ^ 3 * M) := by gcongr
-      _ = _ := by field_simp
-  · -- the quotient is at least `1/2`, and the bound of the values suffices
-    have h₂ : (1 / 2 : ℝ) ≤ ((d1 x x' : ℝ) / (S.L : ℝ) ^ p) ^ β := by
-      have h₃ : (1 / 2 : ℝ) ≤ (d1 x x' : ℝ) / (S.L : ℝ) ^ p := by
-        rw [le_div_iff₀ hq]
-        have : (S.L : ℝ) ^ p < 2 * d1 x x' := by exact_mod_cast not_le.1 hd'
-        linarith
-      calc (1 / 2 : ℝ) = (1 / 2) ^ (1 : ℝ) := (Real.rpow_one _).symm
-        _ ≤ (1 / 2) ^ β := Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hβ₁.le
-        _ ≤ _ := Real.rpow_le_rpow (by norm_num) h₃ hβ.le
-    have h₄ : ω x ≤ Real.exp r * ω x' := hω₁ ((dinf_le_d1 x x').trans hd)
-    have h₅ : 1 ≤ Real.exp r := Real.one_le_exp hr.le
-    have h₆ : 0 ≤ B * Real.exp (2 * r) * a * M := by positivity
-    calc ω x * ‖D x' - D x‖ ≤ ω x * (‖D x'‖ + ‖D x‖) :=
-          mul_le_mul_of_nonneg_left (norm_sub_le _ _) (hω x).le
-      _ = ω x * ‖D x'‖ + ω x * ‖D x‖ := mul_add _ _ _
-      _ ≤ Real.exp r * ω x' * ‖D x'‖ + ω x * ‖D x‖ := by gcongr
-      _ ≤ Real.exp r * (B * Real.exp (2 * r) * a * M) + B * Real.exp (2 * r) * a * M := by
-          rw [mul_assoc]
-          exact add_le_add (mul_le_mul_of_nonneg_left (h₁ ν i x') (Real.exp_pos r).le) (h₁ ν i x)
-      _ ≤ 2 * (Real.exp r * (B * Real.exp (2 * r) * a * M)) := by nlinarith
-      _ = 4 * B * Real.exp (3 * r) * a * M * (1 / 2) := by
-          rw [show 3 * r = r + 2 * r by ring, Real.exp_add]
-          ring
-      _ ≤ _ := by gcongr
+  · exact (holder_near_le hp ha hω (hω₂ x) ((le_add_of_nonneg_left hNf).trans hT)
+      ν i hne hd').trans (by gcongr)
+  · exact holder_far_le (S := S) hwω hr hβ hβ₁ hB ha₀ hM₀ (h₁ ν i) hd hd'
 
 end WilsonLoop
 

@@ -15,12 +15,13 @@ the bonds far from the centre are suppressed by the decay.
 
 ## Main definitions
 
-* `kernelForm K B B'`: the bilinear form of a two-point kernel.
+* `innerKernelForm K B B'`: the bilinear form of a two-point kernel, with the inner product of the
+  values (upstream's `kernelForm` takes a bilinear form `b` and a kernel with values in `ℂ`).
 
 ## Main statements
 
-* `IsCellKernel.norm_kernelForm_self_le`: the bound of the form at a field which is affine near the
-  centre.
+* `IsCellKernel.norm_innerKernelForm_self_le`: the bound of the form at a field which is affine near
+  the centre.
 * `sum_sum_mul_trace_zoneField_eq`: for coefficients `T` on the bonds of `T^{(j)}` the form
   `∑_{b,b'} T(b, b') Tr B(b) B'(b')` at real fields is `N` times the form of the kernel
   `partialKernel T p` at the fields read about `p`.
@@ -48,26 +49,28 @@ variable {n : ℕ} [NeZero n] {V W : Type*} [NormedAddCommGroup V] [NormedSpace 
 
 /-- **The bilinear form of a two-point kernel** at the fields `B`, `B'` on the positive bonds of
 the torus with values in a Euclidean space: `∑ ⟨B_μ(x), B'_ν(y)⟩ K_{μν}(x, y)`. -/
-def kernelForm (K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V)
+def innerKernelForm (K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V)
     (B B' : Fin 4 → (Fin 4 → ZMod n) → W) : V :=
   ∑ μ, ∑ ν, ∑ x, ∑ y, ⟪B μ x, B' ν y⟫ • K μ ν x y
 
 variable {K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V}
 
-theorem kernelForm_add_left (B₁ B₂ B' : Fin 4 → (Fin 4 → ZMod n) → W) :
-    kernelForm K (B₁ + B₂) B' = kernelForm K B₁ B' + kernelForm K B₂ B' := by
-  simp only [kernelForm, Pi.add_apply, inner_add_left, add_smul, sum_add_distrib]
+/-- The kernel form in Core `lem:cell-energy` is additive in the left field. -/
+theorem innerKernelForm_add_left (B₁ B₂ B' : Fin 4 → (Fin 4 → ZMod n) → W) :
+    innerKernelForm K (B₁ + B₂) B' = innerKernelForm K B₁ B' + innerKernelForm K B₂ B' := by
+  simp only [innerKernelForm, Pi.add_apply, inner_add_left, add_smul, sum_add_distrib]
 
-theorem kernelForm_add_right (B B₁ B₂ : Fin 4 → (Fin 4 → ZMod n) → W) :
-    kernelForm K B (B₁ + B₂) = kernelForm K B B₁ + kernelForm K B B₂ := by
-  simp only [kernelForm, Pi.add_apply, inner_add_right, add_smul, sum_add_distrib]
+/-- The kernel form in Core `lem:cell-energy` is additive in the right field. -/
+theorem innerKernelForm_add_right (B B₁ B₂ : Fin 4 → (Fin 4 → ZMod n) → W) :
+    innerKernelForm K B (B₁ + B₂) = innerKernelForm K B B₁ + innerKernelForm K B B₂ := by
+  simp only [innerKernelForm, Pi.add_apply, inner_add_right, add_smul, sum_add_distrib]
 
 /-- The form is at most `16 n⁸ b b' e` if `‖B‖ ≤ b`, `‖B'‖ ≤ b'`, and `‖K‖ ≤ e` where `B` and `B'`
 do not vanish. -/
-theorem norm_kernelForm_le {B B' : Fin 4 → (Fin 4 → ZMod n) → W} {b b' e : ℝ} (he : 0 ≤ e)
+theorem norm_innerKernelForm_le {B B' : Fin 4 → (Fin 4 → ZMod n) → W} {b b' e : ℝ} (he : 0 ≤ e)
     (hB : ∀ μ x, ‖B μ x‖ ≤ b) (hB' : ∀ μ x, ‖B' μ x‖ ≤ b')
     (hK : ∀ μ ν x y, B μ x ≠ 0 → B' ν y ≠ 0 → ‖K μ ν x y‖ ≤ e) :
-    ‖kernelForm K B B'‖ ≤ 16 * (n : ℝ) ^ 8 * (b * b' * e) := by
+    ‖innerKernelForm K B B'‖ ≤ 16 * (n : ℝ) ^ 8 * (b * b' * e) := by
   have hb := (norm_nonneg _).trans (hB 0 0)
   have hb' := (norm_nonneg _).trans (hB' 0 0)
   have h : ∀ μ ν x y, ‖⟪B μ x, B' ν y⟫ • K μ ν x y‖ ≤ b * b' * e := fun μ ν x y ↦ by
@@ -91,7 +94,7 @@ variable {C δ : ℝ}
 
 /-- **The zeroth moments of the kernel of a cell vanish** up to an exponentially small error, for a
 kernel with values in a normed space. -/
-theorem norm_sum_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) (μ ν : Fin 4)
+theorem norm_sum_left_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) (μ ν : Fin 4)
     (y : Fin 4 → ZMod n) : ‖∑ x, K μ ν x y‖ ≤
       8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * (C * Real.exp (-δ * ((n : ℝ) / 2 - 2)))) := by
   obtain ⟨φ, hφ, hφT⟩ := exists_dual_vector'' ℝ (∑ x, K μ ν x y)
@@ -102,10 +105,10 @@ theorem norm_sum_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) (μ
 /-- **The form of the kernel of a cell at an affine field** (Core `lem:cell-energy`, the proof, "The
 data of the affine field"): at `B_μ(x) = g_μ + ∑_κ n_κ(x) F_{κμ}` only the moments
 `∑ n_κ(x) n_λ(y) K_{μν}(x, y)` remain, the terms with `g` have a zeroth moment as a factor. -/
-theorem norm_kernelForm_affine_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) {τ : ℝ}
+theorem norm_innerKernelForm_affine_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) {τ : ℝ}
     (hτ : ∀ μ κ ν l, ‖pairMoment K μ κ ν l‖ ≤ τ) {g : Fin 4 → W} {F : Fin 4 → Fin 4 → W} {b : ℝ}
     (hg : ∀ μ, ‖g μ‖ ≤ n * b) (hF : ∀ κ μ, ‖F κ μ‖ ≤ b) :
-    ‖kernelForm K (fun μ x ↦ g μ + ∑ κ, (nc x κ : ℝ) • F κ μ)
+    ‖innerKernelForm K (fun μ x ↦ g μ + ∑ κ, (nc x κ : ℝ) • F κ μ)
         fun μ x ↦ g μ + ∑ κ, (nc x κ : ℝ) • F κ μ‖ ≤
       b ^ 2 * (256 * τ + 1152 * ((n : ℝ) + 2) ^ 14 *
         (C * Real.exp (-δ * ((n : ℝ) / 2 - 2)))) := by
@@ -116,7 +119,7 @@ theorem norm_kernelForm_affine_le (h : IsCellKernel K C δ) (hn : Even n) (hδ :
   have hD : 0 ≤ D := by positivity
   set e₀ := 8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * D)
   have he₀ : 0 ≤ e₀ := by positivity
-  have hz : ∀ μ ν y, ‖∑ x, K μ ν x y‖ ≤ e₀ := h.norm_sum_le hn hδ
+  have hz : ∀ μ ν y, ‖∑ x, K μ ν x y‖ ≤ e₀ := h.norm_sum_left_le hn hδ
   have he : e₀ = 8 * (((n : ℝ) + 2) ^ 3 * (n : ℝ) ^ 4 * D) := rfl
   clear_value e₀
   have hnc : ∀ (x : Fin 4 → ZMod n) κ, |(nc x κ : ℝ)| ≤ n := fun x κ ↦
@@ -204,12 +207,12 @@ theorem norm_kernelForm_affine_le (h : IsCellKernel K C δ) (hn : Even n) (hδ :
 /-- **The form of the kernel of a cell at a field which is affine near the centre** (Core
 `lem:cell-energy`, the proof, "The data of the affine field"): the bonds with a coordinate beyond
 `s` contribute a factor `e^{−δ s}`, by (Dec). -/
-theorem norm_kernelForm_self_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) {τ : ℝ}
+theorem norm_innerKernelForm_self_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0 ≤ δ) {τ : ℝ}
     (hτ : ∀ μ κ ν l, ‖pairMoment K μ κ ν l‖ ≤ τ) {B : Fin 4 → (Fin 4 → ZMod n) → W}
     {g : Fin 4 → W} {F : Fin 4 → Fin 4 → W} {b s : ℝ} (hB : ∀ μ x, ‖B μ x‖ ≤ n * b)
     (hg : ∀ μ, ‖g μ‖ ≤ n * b) (hF : ∀ κ μ, ‖F κ μ‖ ≤ b)
     (hs : ∀ μ x, (∀ i, |(nc x i : ℝ)| ≤ s) → B μ x = g μ + ∑ κ, (nc x κ : ℝ) • F κ μ) :
-    ‖kernelForm K B B‖ ≤ b ^ 2 * (256 * τ + 1152 * ((n : ℝ) + 2) ^ 14 *
+    ‖innerKernelForm K B B‖ ≤ b ^ 2 * (256 * τ + 1152 * ((n : ℝ) + 2) ^ 14 *
       (C * Real.exp (-δ * ((n : ℝ) / 2 - 2))) + 576 * (n : ℝ) ^ 10 * (C * Real.exp (-δ * s))) := by
   have hb : 0 ≤ b := (norm_nonneg _).trans (hF 0 0)
   have hC := h.nonneg
@@ -233,14 +236,14 @@ theorem norm_kernelForm_self_le (h : IsCellKernel K C δ) (hn : Even n) (hδ : 0
     exact mul_le_mul_of_nonpos_left (hi.le.trans (le_add_of_nonneg_right (abs_nonneg _)))
       (neg_nonpos.2 hδ)
   have he : 0 ≤ C * Real.exp (-δ * s) := by positivity
-  have h₁ := norm_kernelForm_le he hD hB fun μ ν x y hx _ ↦ hK μ ν x y hx
-  have h₂ := norm_kernelForm_le (K := K) he hA hD fun μ ν x y _ hy ↦ by
+  have h₁ := norm_innerKernelForm_le he hD hB fun μ ν x y hx _ ↦ hK μ ν x y hx
+  have h₂ := norm_innerKernelForm_le (K := K) he hA hD fun μ ν x y _ hy ↦ by
     rw [h.symm]
     exact hK ν μ y x hy
-  have h₃ := h.norm_kernelForm_affine_le hn hδ hτ hg hF
-  have e : kernelForm K B B =
-      kernelForm K A A + kernelForm K A (B - A) + kernelForm K (B - A) B := by
-    rw [← kernelForm_add_right, add_sub_cancel, ← kernelForm_add_left, add_sub_cancel]
+  have h₃ := h.norm_innerKernelForm_affine_le hn hδ hτ hg hF
+  have e : innerKernelForm K B B =
+      innerKernelForm K A A + innerKernelForm K A (B - A) + innerKernelForm K (B - A) B := by
+    rw [← innerKernelForm_add_right, add_sub_cancel, ← innerKernelForm_add_left, add_sub_cancel]
   rw [e]
   refine (norm_add_le_of_le (norm_add_le_of_le h₃ h₂) h₁).trans (le_of_eq ?_)
   ring
@@ -265,14 +268,14 @@ theorem sum_sum_mul_trace_zoneField_eq
     ∑ b, ∑ b', T b b' * Matrix.trace
         ((zoneField S Q hj rfl B b : Matrix (Fin N) (Fin N) ℂ) *
           (zoneField S Q hj rfl B' b' : Matrix (Fin N) (Fin N) ℂ)) =
-      N * kernelForm (partialKernel T p) (fun μ x ↦ B (μ, x + p)) fun μ x ↦ B' (μ, x + p) := by
+      N * innerKernelForm (partialKernel T p) (fun μ x ↦ B (μ, x + p)) fun μ x ↦ B' (μ, x + p) := by
   have key (f : LBond (zoneT S Q Set.univ j hj) → ℂ) :
       ∑ b, f b = ∑ μ, ∑ x, f (zoneBond S Q hj (x + p) μ) := by
     rw [← (zoneBondEquiv S Q hj).sum_comp, Fintype.sum_prod_type]
     exact sum_congr rfl fun μ _ ↦ (Fintype.sum_equiv (Equiv.addRight p) _ _ fun _ ↦ rfl).symm
   rw [key]
   simp only [key fun b' ↦ T _ b' * _, zoneField_zoneBond, GaugeGroup.LieSpace.coe_toLieC,
-    GaugeGroup.LieSpace.trace_val_mul_val, kernelForm, mul_sum]
+    GaugeGroup.LieSpace.trace_val_mul_val, innerKernelForm, mul_sum]
   refine sum_congr rfl fun μ _ ↦ ?_
   rw [sum_comm]
   refine sum_congr rfl fun ν _ ↦ sum_congr rfl fun x _ ↦ sum_congr rfl fun y _ ↦ ?_

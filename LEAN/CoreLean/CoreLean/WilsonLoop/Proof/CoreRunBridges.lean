@@ -147,6 +147,20 @@ theorem StepWorld.isPolarisationSetting (𝒲 : StepWorld Φ) :
   blockSize_le := 𝒲.blockSize_le
   βd_le_βb := 𝒲.βd_le_βb
 
+/-- Core `prop:polarisation` gives trace coefficients in every chart of an old family
+at a step, with the constants and rate of that step. -/
+theorem StepWorld.exists_isPolarisationCoeff (𝒲 : StepWorld Φ) (hE₀ : 0 < E₀)
+    (ch : ZoneChart Φ.D₀.toSeqDom Φ.Q₀ univ (j + 1) hj)
+    (T : OldFamily Φ.Q₀ (j + 1) Φ.c.ᾱ₀ Φ.c.ᾱ₁ E₀ Φ.c.κ) :
+    ∃ P, IsPolarisationCoeff Φ.D₀.toSeqDom ch T.E P := by
+  have hQ := 𝒲.isPolarisationSetting
+  obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats
+    𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
+  obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ hQ.L_eq hQ.sameNumbers hQ.ϱ_le_layer
+    hQ.blockSize_le hQ.βd_le_βb (Nat.le_add_left 1 j) hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀
+    𝒲.polarisation_rate_le T
+  exact ⟨P, hP⟩
+
 /-- **The error for the trace form is `N⁻¹` times ours** (Core `def:polarisation`): for a frame with
 the numbers of the steps, a family of old terms whose terms are those of `𝐄` at the scale `j + 1`,
 and the coefficients `P` of its polarisation for the trace form `Tr XY`, the number `β / N` is
@@ -207,10 +221,7 @@ theorem StepFrame.isCoefficient_iff_norm_sub_familyCoeff_le (𝒲 : StepWorld Φ
   rw [show (C.M : ℝ) = (C.L : ℝ) ^ C.eM by rw [CubeSystem.M, Nat.cast_pow]]
   constructor
   · rintro ⟨T', hT', ch, -, h⟩
-    obtain ⟨_, _, _, _, -, -, -, -, hpol⟩ := prop_polarisation G Φ.c.hG G.isClosed_mats
-      𝒲.connected 𝒲.R₀ 𝒲.P₀ 𝒲.good (𝒲.simple.simpleLie Φ.c.hG)
-    obtain ⟨P, hP, -⟩ := hpol Φ.D₀.toSeqDom Φ.Q₀ hQ.L_eq hQ.sameNumbers hQ.ϱ_le_layer
-      hQ.blockSize_le hQ.βd_le_βb hj1 hj ch 𝒲.ᾱ₀_pos 𝒲.ᾱ₁_pos hE₀ 𝒲.polarisation_rate_le T'
+    obtain ⟨P, hP⟩ := 𝒲.exists_isPolarisationCoeff hE₀ ch T'
     exact (𝒲.norm_div_sub_polBeta_le_iff hE₀ hT' hP β _).1 (h P hP)
   · intro h
     obtain ⟨ch⟩ := zone_chart_univ Φ.c.hG G.isClosed_mats 𝒲.R₀ 𝒲.P₀ 𝒲.good Φ.D₀.toSeqDom Φ.Q₀

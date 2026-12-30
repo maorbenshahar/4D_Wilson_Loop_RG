@@ -7,12 +7,22 @@ public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
 public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.SmoothPair
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
 
 /-!
 # The configuration in the linear gauge of a cell
 
 Core `lem:cell-smooth`, "The linear gauge". Use the centre of the cell as the
 origin and translate the positive bonds along shortest paths in the cube.
+
+## Main definitions
+
+`cellGaugeForm` removes the value at the centre by a linear gauge transformation.
+
+## Main statements
+
+`IsSmoothPairRep.norm_cellGaugeForm_le` and `IsSmoothPairRep.norm_grad_cellGaugeForm_le`
+control the transformed field and its gradient.
 -/
 
 @[expose] public section
@@ -129,22 +139,23 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The exponent at a site is controlled by the distance to the chosen origin
 (Core `lem:cell-smooth`, "The linear gauge"). -/
-theorem norm_linExp_crdAt_le {C : Fin 4 → Matrix (Fin N) (Fin N) ℂ} {m : ℝ}
+theorem norm_linExp_crdAt_le_of_spacing {C : Fin 4 → Matrix (Fin N) (Fin N) ℂ} {m : ℝ}
     (hC : ∀ i, S.spacing j * ‖C i‖ ≤ m) (o x : Site S.size) :
     ‖linExp (S.spacing 0) C (crdAt o) x‖ ≤ (d1 o x : ℝ) / S.L ^ j * m := by
-  have ha := S.spacing_pos 0
-  have hl : 0 < (S.L : ℝ) ^ j := pow_pos (by exact_mod_cast S.L_pos) _
-  rw [d1, Nat.cast_sum, div_eq_mul_inv, sum_mul, sum_mul]
-  refine norm_sum_le_of_le _ fun i _ ↦ ?_
-  rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_of_pos ha,
-    ← Int.cast_abs, Int.abs_eq_natAbs, cd_sub_comm]
-  have h := hC i
-  rw [S.spacing_eq_pow_mul j, mul_assoc, ← le_div_iff₀' hl] at h
-  change _ ≤ ((crdAt o x i).natAbs : ℝ) * _ * _
-  exact le_trans (le_of_eq (by ring :
-    S.spacing 0 * ↑(crdAt o x i).natAbs * ‖C i‖ =
-      ↑(crdAt o x i).natAbs * (S.spacing 0 * ‖C i‖)))
-    ((mul_le_mul_of_nonneg_left h (by positivity)).trans_eq (by ring))
+  have hl : 0 < (S.L : ℝ) ^ j := pow_pos (Nat.cast_pos.2 S.L_pos) _
+  have hd : ∑ i, |(crdAt o x i : ℝ)| = (d1 o x : ℝ) := by
+    rw [d1, Nat.cast_sum]
+    refine sum_congr rfl fun i _ ↦ ?_
+    rw [← Int.cast_abs, Int.abs_eq_natAbs, cd_sub_comm]
+    rfl
+  have h := AffineOneForm.norm_eval_le (g := fun _ ↦ (0 : Mat))
+    (G := fun i _ ↦ (S.spacing 0 : ℂ) • C i) 0 (fun i ↦ (crdAt o x i : ℝ))
+    (a := 0) (b := m / (S.L : ℝ) ^ j) (by simp) fun i ↦ by
+      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (S.spacing_pos 0).le,
+        le_div_iff₀' hl, ← mul_assoc, ← S.spacing_eq_pow_mul]
+      exact hC i
+  rw [AffineOneForm.eval, zero_add, zero_add, hd, ← mul_div_assoc, mul_div_right_comm] at h
+  simpa only [linExp, Complex.ofReal_mul, ← Complex.coe_smul, smul_smul, mul_comm] using h
 
 /-- The linear gauge centred at `o` removes the constant part of `A` (Core
 `lem:cell-smooth`, "The linear gauge"). -/
@@ -152,6 +163,7 @@ def cellGaugeForm (a : ℝ) (o : Site n) (A : Form1 N n) : Form1 N n :=
   gaugedForm a (fun i ↦ A i o) (crdAt o) (fun i x ↦ A i x - A i o)
 
 omit [NeZero n] in
+/-- The linear gauge sets the field to zero at its centre (Core `lem:cell-smooth`). -/
 @[simp]
 theorem cellGaugeForm_self [NeZero N] (a : ℝ) (o : Site n) (A : Form1 N n) (ν : Fin 4) :
     cellGaugeForm a o A ν o = 0 := by
@@ -226,7 +238,7 @@ private theorem exponent_le (hr : 2 ≤ R) (hh : 0 ≤ h) (ht : 0 ≤ t)
     ‖linExp (S.spacing 0) (fun i ↦ A i x₀) (crdAt x₀) z‖ ≤ 1 / 512 := by
   have hd := (d1_le_four_dinf x₀ z).trans (Nat.mul_le_mul_left 4
     ((dinf_comm x₀ z).trans_le (mem_siteBox.mp hz)))
-  refine (norm_linExp_crdAt_le (H.centre_le hr) x₀ z).trans (le_trans ?_ hs)
+  refine (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z).trans (le_trans ?_ hs)
   gcongr
   exact_mod_cast hd
 
@@ -299,7 +311,7 @@ theorem norm_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size)
     rw [norm_zero, mul_zero]
     positivity
   exact (norm_upsilonDiff_scaled hl hh ht he (by positivity)
-    (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
+    (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs (mem_bondsIn.mp hz).1)
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
@@ -331,7 +343,7 @@ theorem norm_grad_cellGaugeForm_le (hr : 2 ≤ R) (hR : 2 * (4 * R + 1) < S.size
   have hd := (Scales.scaled_norm_sq _ _ _).trans_le (H.norm_grad_sub_le x₀ z μ ν ho hz)
   rw [smul_sub] at hd
   have key := (norm_upsilonDiff_scaled hl hh ht he (by positivity)
-    (norm_linExp_crdAt_le (H.centre_le hr) x₀ z)
+    (norm_linExp_crdAt_le_of_spacing (H.centre_le hr) x₀ z)
     (H.exponent_le hr hh.1 ht.1 hs h₀)
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr ν))
     ((Scales.scaled_norm _ _ _).trans_le (H.centre_le hr μ))

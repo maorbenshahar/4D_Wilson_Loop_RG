@@ -99,6 +99,7 @@ variable {hG : G.LieInput} {Q : PairSetting hG S} {hj : j ≤ S.k} {E : TermFami
 local notation "𝔽" => Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG
 
 omit [NeZero N] in
+/-- The field form in Core `lem:cell-energy` sums the Hessians at the base points. -/
 theorem fieldForm_apply (A B : 𝔽) : fieldForm hG E D A B = ∑ y, ∑ X ∈ D y,
     iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0 ![A, B] :=
   rfl
@@ -106,7 +107,7 @@ theorem fieldForm_apply (A B : 𝔽) : fieldForm hG E D A B = ∑ y, ∑ X ∈ D
 namespace HasFieldBounds
 
 /-- The terms are holomorphic near the zero field. -/
-theorem analyticAt_zero (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
+theorem analyticAt_zero_of_nonneg (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
     {y : Site (nn (hS S) S.mT S.k j)} {X : Set (Tor (ellT S.L S.mT))}
     (hX : X ∈ polDomains S hj (levelPoint S j y)) :
     AnalyticAt ℂ (fieldTerm hG E X (levelPoint S j y)) 0 :=
@@ -118,7 +119,8 @@ theorem fieldForm_comm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 ≤ ρ)
     fieldForm hG E D A B = fieldForm hG E D B A := by
   refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun X hX ↦ ?_
   rw [iteratedFDeriv_two_apply, iteratedFDeriv_two_apply]
-  exact (h.analyticAt_zero hρ (hD y hX)).contDiffAt.isSymmSndFDerivAt (n := ⊤) (by simp) A B
+  exact (h.analyticAt_zero_of_nonneg hρ (hD y hX)).contDiffAt.isSymmSndFDerivAt (n := ⊤) (by simp)
+    A B
 
 /-- **The form vanishes on the gradients**, for simple `𝔤` (Core `lem:cell-energy`, "The fine
 field"): each term is gauge invariant. -/
@@ -158,7 +160,7 @@ theorem partialForm_eq_fieldForm (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0
   have ha (y) (X) (hX : X ∈ D y) : ∀ᶠ A in 𝓝 (zoneHK c 0),
       AnalyticAt ℂ (fieldTerm hG E X (levelPoint S j y)) A := by
     rw [zoneHK_zero]
-    exact (h.analyticAt_zero hρ.le (hD y hX)).eventually_analyticAt
+    exact (h.analyticAt_zero_of_nonneg hρ.le (hD y hX)).eventually_analyticAt
   have he : partialPhi S c E D =ᶠ[𝓝 0]
       fun B ↦ ∑ y, ∑ X ∈ D y, (fieldTerm hG E X (levelPoint S j y) ∘ zoneHK c) B := by
     filter_upwards [Metric.ball_mem_nhds _ hr] with B hB
@@ -182,7 +184,7 @@ theorem iteratedDeriv_two_sum_fieldTerm (h : HasFieldBounds Q hj E ρ E₀ κ) (
     iteratedDeriv 2 (fun s : ℝ ↦
       ∑ y, ∑ X ∈ D y, fieldTerm hG E X (levelPoint S j y) ((s : ℂ) • A)) 0 =
         fieldForm hG E D A A := by
-  have ha (y) (X) (hX : X ∈ D y) := h.analyticAt_zero hρ (hD y hX)
+  have ha (y) (X) (hX : X ∈ D y) := h.analyticAt_zero_of_nonneg hρ (hD y hX)
   have hc (y) (X) (hX : X ∈ D y) := (ha y X hX).contDiffAt (n := 2)
   rw [iteratedDeriv_two_comp_ofReal_smul
     (f := fun A ↦ ∑ y, ∑ X ∈ D y, fieldTerm hG E X (levelPoint S j y) A)

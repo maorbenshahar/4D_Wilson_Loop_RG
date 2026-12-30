@@ -143,6 +143,15 @@ theorem replaysFrom_self_of_ord_eq_zero {ϱ : Density C G 0} {h0 : 0 ≤ C.k} (�
   marks := .refl e _
   isTrivialBelow q := q.1.elim0
 
+/-- **The label of a term of `F T ϱ`** is the label of its term of `ϱ` extended by the step of the
+choice of its index (`label_term_step`). -/
+theorem label_term_mulFactor_stepOpt_some {ϱ : Density C G n} {hk : n < C.k}
+    {c : DensityConstants C G} (σ : ϱ.StepData c hk) (a : ℝ) (i : ϱ.Index)
+    (q : (ϱ.term i).label.StepTermIndex hk) :
+    (((ϱ.stepOpt (some σ)).mulFactor a).term ⟨i, q⟩).label =
+      (ϱ.term i).label.step q.choice (σ.setting i).hLR :=
+  label_term_step σ i q
+
 /-- **Replaying terms stay so under operations which may treat no component of them**: the
 operations keep their labels and their marks (`label_term_rCoreMeanOn_of_eq_empty`,
 `rCoreMeanOnIndex_of_eq_empty`). -/

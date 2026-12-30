@@ -10,6 +10,11 @@ Core `lem:cell-smooth`, "The third order" and "The quadratic part". Use a linear
 chart on a polydisc for the transformed pair, the affine part and the remainder.
 Only the transformed pair has to belong to the half polydisc. The chart need
 not be injective and the gradient need not be small.
+
+## Main statements
+
+`norm_sub_affine_quadratic_le` separates the affine term from the Taylor expansion.
+`cell_cross_terms_le` combines the cubic error and the quadratic cross terms.
 -/
 
 @[expose] public section

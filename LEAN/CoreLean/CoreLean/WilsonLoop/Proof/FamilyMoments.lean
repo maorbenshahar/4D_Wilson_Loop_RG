@@ -1,10 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionMoments
+public import CoreLean.WilsonLoop.Core.ActionTorusTotal
 public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
+public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
-public import CoreLean.WilsonLoop.Proof.CovariantFamily
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
 
 /-!
@@ -21,7 +23,7 @@ action are `T_{μνκλ}` up to such an error (`lem:action-coefficient`(iii)), a
 * `DensityConstants.exists_norm_polarisationMoment_subAction_le`: the second moments of the
   polarisation of the total of `𝐄 − β 𝒜` at the minimal configurations.
 * `DensityConstants.IsCovariantFamily.subAction`: the total less the counterterm is invariant under
-  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CovariantFamily.lean`).
+  the isometries (`DensityConstants.IsCovariantFamily`, `Proof/CellEnergy.lean`).
 
 ## References
 
@@ -54,8 +56,8 @@ theorem familyTotal_subAction (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j
     c.familyTotal hj (E.subAction β) = c.familyTotal hj E + fun B ↦ -β * action
       (torusMovedMinimiser c.hr c.hG C.toScales c.eMc c.heMc c.minimiser.R₂ c.a₀v c.a₁v j hj B) :=
   haveI : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  E.torusTotal_subAction β (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos (C.cells_side_dvd_pi hj))
-    (C.two_le_cellNum _) _ _ _
+  E.torusTotal_subAction_eq_add β
+    (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos (C.cells_side_dvd_pi hj)) (C.two_le_cellNum _) _ _ _
 
 /-- **A family less its counterterm is covariant if the family is** (Core `lem:cell-energy`, the
 proof): the action at the minimal configurations is invariant under the isometries. -/
@@ -71,6 +73,50 @@ theorem IsCovariantFamily.subAction {E : RegularFamily N (C.pi (j + 1) hj) (C.ce
     c.minimiser.a₁v_pos.le g B
 
 variable [ConnectedSpace G.carrier]
+
+/-- Combine the errors of the family, the action and the reference coefficient
+at a common decay rate (Core `lem:cell-energy`, "The moments"). -/
+private theorem norm_sub_counterterm_le {M MA T b : ℂ} {β A E₀ Cβ Cac K₉ : ℝ}
+    {δm δ₄ δac n ℓ d : ℝ} (hA : 0 ≤ A) (hE₀ : 0 ≤ E₀) (hCβ : 0 ≤ Cβ) (hCac : 0 < Cac)
+    (hn : 0 ≤ n) (hℓ : 0 ≤ ℓ) (hδ₁ : δm ≤ δ₄ / 4) (hδ₂ : δm ≤ δac / 4) (hδ₃ : δm ≤ d)
+    (h₁ : ‖M - b * T‖ ≤ A * E₀ * Real.exp (-(δ₄ * n / 4)))
+    (h₂ : ‖MA - T‖ ≤ Cac * Real.exp (-(δac * n / 4))) (hT : ‖T‖ ≤ 2)
+    (hβ : ‖(β : ℂ) - b‖ ≤ K₉ * E₀ * Real.exp (-(d * ℓ)))
+    (hβ' : |β| ≤ (Cβ + |K₉|) * E₀) :
+    ‖M + -β * MA‖ ≤ (A + (Cβ + |K₉|) * Cac + 2 * |K₉|) * E₀ *
+      (Real.exp (-δm * n) + Real.exp (-δm * ℓ)) := by
+  set X := Real.exp (-δm * n)
+  set Y := Real.exp (-δm * ℓ)
+  have hX : 0 ≤ X := (Real.exp_pos _).le
+  have hY : 0 ≤ Y := (Real.exp_pos _).le
+  have e₁ : Real.exp (-(δ₄ * n / 4)) ≤ X := by
+    rw [mul_div_right_comm, ← neg_mul]
+    exact Real.exp_neg_mul_le_exp_neg_mul hδ₁ hn
+  have e₂ : Real.exp (-(δac * n / 4)) ≤ X := by
+    rw [mul_div_right_comm, ← neg_mul]
+    exact Real.exp_neg_mul_le_exp_neg_mul hδ₂ hn
+  have e₃ : Real.exp (-(d * ℓ)) ≤ Y := by
+    rw [← neg_mul]
+    exact Real.exp_neg_mul_le_exp_neg_mul hδ₃ hℓ
+  have t₁ : ‖M - b * T‖ ≤ A * E₀ * X :=
+    h₁.trans (mul_le_mul_of_nonneg_left e₁ (mul_nonneg hA hE₀))
+  have t₂ : ‖(β : ℂ) * (MA - T)‖ ≤ (Cβ + |K₉|) * E₀ * (Cac * X) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul hβ' (h₂.trans (mul_le_mul_of_nonneg_left e₂ hCac.le)) (norm_nonneg _)
+      ((abs_nonneg _).trans hβ')
+  have t₃ : ‖((β : ℂ) - b) * T‖ ≤ |K₉| * E₀ * Y * 2 := by
+    rw [norm_mul]
+    refine mul_le_mul (hβ.trans ?_) hT (norm_nonneg _) (by positivity)
+    exact mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self K₉) hE₀) e₃ (Real.exp_pos _).le
+      (by positivity)
+  have key : M + -β * MA = (M - b * T) - β * (MA - T) - (β - b) * T := by ring
+  rw [key]
+  refine ((norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add t₁ t₂))
+    t₃)).trans ?_
+  have s₁ := mul_nonneg (mul_nonneg hA hE₀) hY
+  have s₂ : 0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y := by positivity
+  have s₃ : 0 ≤ 2 * |K₉| * E₀ * X := by positivity
+  linear_combination s₁ + s₂ + s₃
 
 /-- **The second moments of the polarisation of a family less its counterterm vanish** (Core
 `lem:cell-energy`, the proof, "The moments"): for a simple group there are numbers `C_m` and
@@ -148,57 +194,13 @@ theorem exists_norm_polarisationMoment_subAction_le (hsimple : G.IsSimple) {L : 
   have hT : ‖((polarisationTensor μ ν κ' l : ℝ) : ℂ)‖ ≤ 2 := by
     rw [Complex.norm_real]
     exact Polarisation.abs_invTensor_le μ ν κ' l
-  -- the exponentials
-  set n : ℝ := ((C.cellNum (j + 1) : ℕ) : ℝ)
-  have hn : 0 ≤ n := Nat.cast_nonneg _
   have hCM' : (C.M : ℝ) = (C.L : ℝ) ^ eM := by simp [CubeSystem.M, hCM]
   have hLj : (0 : ℝ) < (C.L : ℝ) ^ (j + 1) := pow_pos (by exact_mod_cast C.L_pos) _
-  have hδ₁ : δm ≤ δ₄ / 4 := (min_le_left _ _).trans (min_le_left _ _)
-  have hδ₂ : δm ≤ δac / 4 := (min_le_left _ _).trans (min_le_right _ _)
-  have hδ₃ : δm ≤ (16 * (C.L : ℝ) ^ eM)⁻¹ := min_le_right _ _
-  have e₁ : Real.exp (-(δ₄ * n / 4)) ≤ Real.exp (-δm * n) := Real.exp_le_exp.2 (by
-    linarith [mul_le_mul_of_nonneg_right hδ₁ hn])
-  have e₂ : Real.exp (-(δac * n / 4)) ≤ Real.exp (-δm * n) := Real.exp_le_exp.2 (by
-    linarith [mul_le_mul_of_nonneg_right hδ₂ hn])
-  have e₃ : Real.exp (-(ℓr / (16 * C.M * C.L ^ (j + 1)))) ≤
-      Real.exp (-δm * (ℓr / C.L ^ (j + 1))) := Real.exp_le_exp.2 (by
-    have h := mul_le_mul_of_nonneg_right hδ₃ (div_nonneg hℓ hLj.le)
-    have e : ℓr / (16 * C.M * C.L ^ (j + 1)) = (16 * (C.L : ℝ) ^ eM)⁻¹ * (ℓr / C.L ^ (j + 1)) := by
-      rw [hCM']
-      field_simp
-    rw [e]
-    linarith)
-  clear_value δm
-  set M := polarisationMoment (c.familyTotal hj E) μ ν κ' l
-  set T : ℂ := ((polarisationTensor μ ν κ' l : ℝ) : ℂ)
-  set MA := polarisationMoment (fun B ↦ action (torusMovedMinimiser c.hr c.hG C.toScales c.eMc
-    c.heMc c.minimiser.R₂ c.a₀v c.a₁v j hj B)) μ ν κ' l
-  set b := c.familyCoeff hj E
-  set X := Real.exp (-δm * n)
-  set Y := Real.exp (-δm * (ℓr / C.L ^ (j + 1)))
-  have hX : 0 ≤ X := (Real.exp_pos _).le
-  have hY : 0 ≤ Y := (Real.exp_pos _).le
-  have t₁ : ‖M - b * T‖ ≤ A * E₀ * X := h₁.trans <| by
-    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left e₁ (mul_nonneg hA hE₀))
-    simp only [A, n]
-    ring
-  have t₂ : ‖(β : ℂ) * (MA - T)‖ ≤ (Cβ + |K₉|) * E₀ * (Cac * X) := by
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    exact mul_le_mul hβ' (h₂.trans (mul_le_mul_of_nonneg_left e₂ hCac.le)) (norm_nonneg _)
-      ((abs_nonneg _).trans hβ')
-  have t₃ : ‖((β : ℂ) - b) * T‖ ≤ |K₉| * E₀ * Y * 2 := by
-    rw [norm_mul]
-    refine mul_le_mul (hβ.trans ?_) hT (norm_nonneg _) (by positivity)
-    exact mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self K₉) hE₀) e₃ (Real.exp_pos _).le
-      (by positivity)
-  have key : M + -β * MA = (M - b * T) - β * (MA - T) - (β - b) * T := by ring
-  rw [key]
-  refine ((norm_sub_le _ _).trans (add_le_add ((norm_sub_le _ _).trans (add_le_add t₁ t₂))
-    t₃)).trans ?_
-  have := mul_nonneg (mul_nonneg hA hE₀) hY
-  have : 0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y := by positivity
-  have : 0 ≤ 2 * |K₉| * E₀ * X := by positivity
-  linear_combination this + ‹0 ≤ (Cβ + |K₉|) * E₀ * Cac * Y› + ‹0 ≤ A * E₀ * Y›
+  rw [hCM', div_mul_eq_div_div, div_eq_inv_mul ℓr (16 * _), mul_div_assoc] at hβ
+  refine norm_sub_counterterm_le hA hE₀ hCβ hCac (Nat.cast_nonneg _)
+    (div_nonneg hℓ hLj.le) ((min_le_left _ _).trans (min_le_left _ _))
+    ((min_le_left _ _).trans (min_le_right _ _)) (min_le_right _ _) ?_ h₂ hT hβ hβ'
+  exact h₁.trans_eq (by unfold A; ring)
 
 end DensityConstants
 

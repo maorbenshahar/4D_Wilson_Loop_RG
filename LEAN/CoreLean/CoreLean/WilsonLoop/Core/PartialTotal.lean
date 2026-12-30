@@ -90,7 +90,8 @@ variable (C hj) in
 open Classical in
 /-- **The domains of a part of the sum of a family** (Core `lem:cell-energy`): for a point `y` of
 `T^{(j+1)}` in `S` the domains `X ∋ y` in `Λ`, as sets of the torus of upstream; for the other
-points none. -/
+points none. For domains through a cell with a linear size cutoff see
+`CubeGrid.cellDomains`. -/
 def cellDomains (Λ S : Finset (Site C.size))
     (y : Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))) :
     Finset (Set (Tor (ellT C.seqDom.L C.seqDom.mT))) :=

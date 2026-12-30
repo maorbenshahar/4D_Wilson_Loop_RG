@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.WilsonLoop.Core.LabelShift
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
 
 /-!
@@ -50,21 +49,13 @@ namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 
-/-- The components of the region of large fields at the order of the label cover it. -/
-theorem biUnion_largeComponents :
-    ℓ.largeComponents.biUnion (C.pi ord ℓ.ord_le).unionSites = ℓ.Z ord := by
-  ext x
-  simp only [mem_biUnion]
-  exact ⟨fun ⟨_, hY, hx⟩ ↦ unionSites_subset_Z_of_mem_largeComponents hY hx,
-    ℓ.exists_mem_largeComponents_of_mem_Z⟩
-
 /-- **The history volumes of the components add up to that of the region of large fields**:
 `∑_X P(X) = P(Z_ord)` (the history volume `P` of a term in [WL] `sec:cauchy-proof`). -/
 theorem sum_historyVolume_largeComponents :
     ∑ X ∈ ℓ.largeComponents, ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X) =
       ℓ.historyVolume (ℓ.Z ord) := by
-  rw [← ℓ.historyVolume_biUnion fun X hX Y hY hXY ↦
-    disjoint_unionSites_of_mem_largeComponents hX hY hXY, biUnion_largeComponents]
+  rw [← ℓ.historyVolume_biUnion ℓ.pairwiseDisjoint_unionSites_largeComponents,
+    biUnion_largeComponents]
 
 end Label
 

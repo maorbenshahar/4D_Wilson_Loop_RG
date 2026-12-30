@@ -15,6 +15,15 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.ContDiff.Restrict
 Core `lem:cell-smooth`, "The quadratic part". In the real gauge chart the second entry
 is conjugated at the initial site. Its derivative in the gauge direction is zero at
 the trivial pair. Complex bilinearity then gives the identity for complex pairs.
+
+## Main definitions
+
+`pairGaugeChart` varies the gauge in the exponential coordinates of `pairExp`.
+`RegularFamily.pairTerm` reads a term in these coordinates.
+
+## Main statements
+
+`RegularFamily.IsRegular.pairTerm_ward` shows that the Hessian kills gradient directions.
 -/
 
 @[expose] public section

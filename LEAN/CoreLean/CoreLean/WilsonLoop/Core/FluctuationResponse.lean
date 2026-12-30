@@ -3,6 +3,7 @@ module
 public import CoreLean.RAF21
 public import CoreLean.WilsonLoop.Core.HessianStencil
 public import CoreLean.WilsonLoop.Core.LandauLiftMinimiser
+public import CoreLean.WilsonLoop.Core.LandauResponse
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 
@@ -59,9 +60,6 @@ theorem dirichletH1_retainedFluctuationQ (h : HasResponseOperators hG ΩD V J) {
     simp only [retainedFluctuationQ, LinearMap.comp_apply, hf]
     exact congrArg _ (funext fun c ↦ RelativeAverage.piProj_self hG (h.average f hf c))
   rw [e, dirichletH1_extend_restrict]
-
-/-- The values of `G₁` are supported on the domain. -/
-theorem piF1_dirichletG1 (f : Forms) : piF1 hG Dset (F₁ f) = F₁ f := P_cinv (piF1_idem hG _) f
 
 /-- The gradient identity of Core `eq:gauge-fixing-identities` in the range of `G₁`:
 `G₁DR = DG'R`. -/
@@ -132,18 +130,6 @@ theorem Qseq_retainedFluctuationCovariance (h : HasResponseOperators hG ΩD V J)
       (LinearMap.congr_fun hg.2.2.1 _), add_zero] at h₁
 
 omit [NeZero N] in
-/-- The averages at `1` map the forms with values in `𝔤^c` to `𝔤^c`. -/
-theorem Qseq_oneC_mem_lieC (hG : G.LieInput) {A : Forms} (hA : ∀ μ x, A μ x ∈ G.lieC)
-    (c : LBond S) : Qseq S (fun _ ↦ True) logM oneC A c ∈ G.lieC := by
-  choose X hX Y hY hXY using fun μ x ↦ RelativeAverage.lieC_parts (hA μ x)
-  have hA' : A = X + Complex.I • Y := funext fun μ ↦ funext fun x ↦ (hXY μ x).1
-  rw [hA', map_add, map_smul, Pi.add_apply, Pi.smul_apply]
-  exact (G.lieCSubmodule hG).add_mem
-    (G.lie_subset_lieC (RetainedUnit.Qseq_oneC_mem_lie hG S hX c))
-    ((G.lieCSubmodule hG).smul_mem _
-      (G.lie_subset_lieC (RetainedUnit.Qseq_oneC_mem_lie hG S hY c)))
-
-omit [NeZero N] in
 /-- `D^*D^*D = 0` at the trivial configuration. -/
 theorem Ds1L_dStarD_oneC {n : ℕ} [NeZero n] {a : ℝ} (ha : 0 < a) (A : Form1 N n) :
     Ds1L (a : ℂ) oneC (dStarD (a : ℂ) oneC A) = 0 := by
@@ -174,7 +160,7 @@ theorem hasResponseOperators_oneC (hK : K.HoldsAt hG S oneC γ) :
   obtain ⟨hInv, hF, hL, -, -, -, -, hC⟩ := RetainedUnit.landau_at_zero hG S _ _ _ hK
   refine ⟨⟨fun _ _ ↦ one_mem _, hInv, hF,
     (isUnit_kerLin_retainedLayerGreenKernel_iff hG _ _ _).mp hL, fun A hA c ↦
-      Qseq_oneC_mem_lieC hG (fun μ x ↦ ?_) _⟩, (hC hJ.symm).2.2.2.1⟩
+      Qseq_oneC_mem_lieC hG S (fun μ x ↦ ?_) _⟩, (hC hJ.symm).2.2.2.1⟩
   rw [← hA]
   exact QLieC.piF1_mem hG _ _ _ _
 
