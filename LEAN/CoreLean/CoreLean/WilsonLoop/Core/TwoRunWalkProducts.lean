@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WalkLemmaStatements
-public import Mathlib.Analysis.Convex.Combination
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Combination
 
 /-!
 # Products of walk terms at two cutoffs
@@ -62,11 +62,8 @@ variable [Fintype J] {ε : J → ℝ} {β : J → T → ℝ}
 When the denominator vanishes every weight vanishes as well. -/
 theorem sum_mul_centerMass_apply (hε : ∀ i, 0 ≤ ε i) (β : J → T → ℝ) (t : T) :
     (∑ i, ε i) * univ.centerMass ε β t = ∑ i, ε i * β i t := by
-  simp only [Finset.centerMass, Pi.smul_apply, smul_eq_mul, Finset.sum_apply]
-  by_cases h : ∑ i, ε i = 0
-  · have hz := (sum_eq_zero_iff_of_nonneg fun i _ => hε i).mp h
-    simp [fun i => hz i (mem_univ i)]
-  · exact mul_inv_cancel_left₀ h _
+  simpa only [Pi.smul_apply, smul_eq_mul, Finset.sum_apply] using
+    congrFun (univ.sum_smul_centerMass β (fun i _ => hε i)) t
 
 /-- The weighted mean in Supplement `lem:two-run-calculus`(i) preserves the exact bound
 of Core `eq:walk-expansion-majorant`, also for an empty family or zero total weight. -/
