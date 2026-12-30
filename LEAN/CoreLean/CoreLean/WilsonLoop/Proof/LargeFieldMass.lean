@@ -345,6 +345,11 @@ here by name only).
   term for every choice of a first class, so that the payment with `V = V^ω` is not
   expected to follow for it: the removed components leave the product, and their number is not
   bounded.
+* The history volume in `V^ω` is that of [WL], which continues through the components of the second
+  class (`StepFrame.Run.historyVolume`).  The weights `e^{B_h P(X)}` of the statement are formed with
+  the volume read from the label of the term (`Label.historyVolume`), which is at most the history
+  volume (`StepFrame.Run.historyVolume_label_le_historyVolume`).  So the statement follows from the
+  bound of [WL], and is weaker than it for a term with a component of the second class.
 * The bound of the majorants by `e^{-(ι + μ D(X) 1_big(X))} V^ω(X; t)` uses that the credits of
   `V^ω` are at least `ι_{K'} + μ_{K'} D_{K'}(X) 1_big(X)`.
 

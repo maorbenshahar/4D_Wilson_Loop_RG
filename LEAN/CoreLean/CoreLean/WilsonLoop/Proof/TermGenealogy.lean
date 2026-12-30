@@ -29,6 +29,8 @@ numbers only an inequality for one step (`eq:summed-step`) and one for one opera
   term by steps which merge nothing and which no operation has touched, with the cost of these
   steps.
 * `TermGenealogy.IsPaid`: the inequalities of the numbers `V` at the steps and the operations.
+* `TermGenealogy.historyVolume`: the history volume of a component, by descent through the terms
+  from which its term is formed.
 * `TermGenealogy.weight`: the numbers for which the inequality of the steps is an equality.
 
 ## Main statements
@@ -38,9 +40,14 @@ numbers only an inequality for one step (`eq:summed-step`) and one for one opera
 * `TermGenealogy.IsPaid.mul_exp_historyVolume`: the numbers `V e^{C P}`, with the history volume
   `P`, satisfy the same inequalities with one unit less of the gain of every step ([WL], the proof
   of `prop:large-field-weight`, "The sum over the histories").
+* `TermGenealogy.historyVolume_label_le_historyVolume`: the volume read from the label of a term,
+  `Label.historyVolume`, is at most the history volume.
 
 ## Implementation notes
 
+* **The history volume** of [WL] `eq:history-quantities` continues through the components of the
+  second class.  The label of a term does not record it: the operation removes a component of the
+  second class from the regions of the earlier orders.  So it is defined by descent.
 * **The weights.**  The Core compares `V` with the numbers `V̂` of the chain of a component, which
   begins at the last order at which components merged.  We take instead the numbers which satisfy
   the inequality of every step with equality, also where components merge (`weight`).  They are
@@ -566,10 +573,120 @@ theorem tsum_prod_le_one (hV : 𝒯.IsPaid c 1 V V') (hc : 𝒯.PaysChoices c) (
 
 end IsPaid
 
+/-! ### The payment of numbers which grow at the steps -/
+
+section Growth
+
+variable {𝒯} {c : ℕ → ℝ}
+  {P : ∀ {n} (i : 𝒯.After n), Finset (C.pi n (𝒯.label i).ord_le).Idx → ℝ}
+  {P' : ∀ {n} (j : 𝒯.Fresh n), Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx → ℝ}
+  (hstep : ∀ {n} (j : 𝒯.Fresh n), ∀ X ∈ (𝒯.freshLabel j).largeComponents,
+    P' j X ≤ ∑ Z ∈ 𝒯.oldIn j X, P (𝒯.stepParent j) Z + c n * 𝒯.cubeCount j X)
+  (hop : ∀ {n} (i : 𝒯.After (n + 1)), ∀ X ∈ (𝒯.label i).largeComponents,
+    P i X ≤ P' (𝒯.opParent i) X)
+
+include hstep hop
+
+/-- **Numbers which grow at a step by at most its cost, and not at an operation,** grow along a
+descent by at most its cost ([WL], the proof of `prop:large-field-weight`, for the history volume:
+`P_n(X) - P_h(Z) = ∑_{h < j ≤ n} L⁴ |Z_j ∩ X|_j`). -/
+theorem Descends.le_add {h : ℕ} {a : 𝒯.After h} {Z : Finset (C.pi h (𝒯.label a).ord_le).Idx}
+    {j : 𝒯.Fresh n} {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx} {x : ℝ}
+    (hd : 𝒯.Descends c a Z j X x) (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
+    P' j X ≤ P a Z + x := by
+  induction hd with
+  | single j hZ => simpa only [hZ, sum_singleton] using hstep j _ hX
+  | step j hY _ _ ih =>
+    have hY' := (Label.mem_componentsIn.1 (hY ▸ mem_singleton_self _ : _ ∈ 𝒯.oldIn j _)).1
+    refine (hstep j _ hX).trans ?_
+    rw [hY, sum_singleton, ← add_assoc]
+    gcongr
+    exact (hop _ _ hY').trans (ih (𝒯.largeComponents_label _ ▸ hY'))
+
+/-- **One unit of the gain of the steps pays for the exponential of numbers which grow at a step by
+at most its cost** ([WL] the proof of `prop:large-field-weight`, "The sum over the histories": "so
+the proof applies to the numbers `V^ω`"): if `V` satisfies the inequalities of the steps and the
+operations with the gain `(m + 1) c_n` of a cube, the numbers `V e^P` satisfy them with the gain
+`m c_n`. -/
+theorem IsPaid.mul_exp {m : ℝ}
+    {V : ∀ {n} (i : 𝒯.After n), Finset (C.pi n (𝒯.label i).ord_le).Idx → ℝ≥0∞}
+    {V' : ∀ {n} (j : 𝒯.Fresh n), Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx → ℝ≥0∞}
+    (hV : 𝒯.IsPaid c (m + 1) V V') :
+    𝒯.IsPaid c m (fun {_} i X ↦ V i X * decay (-P i X))
+      (fun {_} j X ↦ V' j X * decay (-P' j X)) where
+  step_le j X hX := by
+    refine (mul_le_mul_left (hV.step_le j X hX) _).trans ?_
+    rw [prod_mul_distrib, ← decay_sum, mul_right_comm, ← decay_add,
+      mul_comm (∏ Z ∈ 𝒯.oldIn j X, V (𝒯.stepParent j) Z) (decay _),
+      ← mul_assoc (decay _) (decay _), ← decay_add]
+    gcongr
+    refine decay_antitone ?_
+    have := hstep j X hX
+    rw [sum_neg_distrib]
+    linarith
+  kept_le i X hX hold :=
+    mul_le_mul' (hV.kept_le i X hX hold) (decay_antitone (neg_le_neg (hop i X hX)))
+  old_le i X hold := by
+    obtain ⟨h, a, Z, x, hd, hle⟩ := hV.old_le i X hold
+    refine ⟨h, a, Z, x, hd, (mul_le_mul_left hle _).trans ?_⟩
+    have hX := 𝒯.old_subset _ hold
+    have hP : P i X ≤ P a Z + x :=
+      (hop i X ((𝒯.largeComponents_label i).symm.subset hX)).trans (hd.le_add hstep hop hX)
+    calc (𝒯.opChoices : ℝ≥0∞)⁻¹ * decay ((m + 1) * x) * V a Z * decay (-P i X)
+        = (𝒯.opChoices : ℝ≥0∞)⁻¹ * V a Z * decay ((m + 1) * x + -P i X) := by
+          rw [decay_add]
+          ring
+      _ ≤ (𝒯.opChoices : ℝ≥0∞)⁻¹ * V a Z * decay (m * x + -P a Z) := by
+          gcongr
+          exact decay_antitone (by linarith)
+      _ = (𝒯.opChoices : ℝ≥0∞)⁻¹ * decay (m * x) * (V a Z * decay (-P a Z)) := by
+          rw [decay_add]
+          ring
+
+end Growth
+
 /-! ### The history volume -/
+
+/-- **The history volume `P_n(X)` of a component of a term, by descent** ([WL]
+`eq:history-quantities`: "continuing through every retained component of the second class and
+counting each predecessor once"): the sum of the history volumes of the components of the parent in
+`X` and of `L⁴ |X|_n`, that is `∑_{m ≤ n} L⁴ |Z_m ∩ X|_m` with the regions `Z_m` *of the terms of
+the orders `m` from which the term is formed*.
+
+The label of the term itself does not determine it: an operation which puts a component in the
+second class removes it from the regions `Z_m`, `m < n`, of the label.  The volume read from the
+label, `Label.historyVolume`, is a lower bound (`historyVolume_label_le_historyVolume`). -/
+def historyVolume : ∀ {n} (i : 𝒯.After n), Finset (C.pi n (𝒯.label i).ord_le).Idx → ℕ
+  | 0, _ => fun _ ↦ 0
+  | n + 1, i => fun X ↦
+      ∑ Z ∈ 𝒯.oldIn (𝒯.opParent i) X, historyVolume (𝒯.stepParent (𝒯.opParent i)) Z +
+        C.L ^ 4 * C.pointCount (n + 1) ((C.pi (n + 1) (𝒯.label i).ord_le).unionSites X)
+
+/-- **The history volume of a component of a fresh term, by descent** (`historyVolume`). -/
+def freshHistoryVolume (j : 𝒯.Fresh n) (X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx) :
+    ℕ :=
+  ∑ Z ∈ 𝒯.oldIn j X, 𝒯.historyVolume (𝒯.stepParent j) Z +
+    C.L ^ 4 * C.pointCount (n + 1) ((C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X)
+
+/-- **An operation does not change the history volume** of a component which it leaves or puts in
+the second class. -/
+theorem historyVolume_succ (i : 𝒯.After (n + 1))
+    (X : Finset (C.pi (n + 1) (𝒯.label i).ord_le).Idx) :
+    𝒯.historyVolume i X = 𝒯.freshHistoryVolume (𝒯.opParent i) X := by
+  rw [historyVolume, freshHistoryVolume]
 
 /-- **The growth of the history volume at a step** ([WL], the proof of `prop:large-field-weight`):
 `P_{n+1}(𝒳) = ∑_i P_n(Z_i) + L⁴ |𝒳|_{n+1}`, with `|𝒳|_{n+1} = (M R_{n+1})⁴ Q_𝒳`. -/
+theorem freshHistoryVolume_eq (j : 𝒯.Fresh n)
+    {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx}
+    (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
+    𝒯.freshHistoryVolume j X = ∑ Z ∈ 𝒯.oldIn j X, 𝒯.historyVolume (𝒯.stepParent j) Z +
+      C.L ^ 4 * (C.M * C.R (n + 1)) ^ 4 * 𝒯.cubeCount j X := by
+  rw [freshHistoryVolume, mul_assoc, mul_comm ((C.M * C.R (n + 1)) ^ 4), cubeCount,
+    CubeSystem.rCubeCount_mul_eq_pointCount _ (𝒯.isUnion_component j X hX)]
+
+/-- **The growth at a step of the volume read from the labels**: as for the history volume
+(`freshHistoryVolume_eq`), because a step does not change the regions of the earlier orders. -/
 theorem historyVolume_freshLabel (j : 𝒯.Fresh n)
     {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx}
     (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
@@ -608,11 +725,26 @@ theorem historyVolume_freshLabel (j : 𝒯.Fresh n)
     ((C.M * C.R (n + 1)) ^ 4), cubeCount, CubeSystem.rCubeCount_mul_eq_pointCount _
     (𝒯.isUnion_component j X hX)]
 
-/-- An operation does not increase the history volume. -/
+/-- An operation does not increase the volume read from the label.  It can be smaller after the
+operation, if a component is put in the second class. -/
 theorem historyVolume_label_le (i : 𝒯.After (n + 1)) (S : Finset (Site C.size)) :
     (𝒯.label i).historyVolume S ≤ (𝒯.freshLabel (𝒯.opParent i)).historyVolume S :=
   sum_le_sum fun m _ ↦ Nat.mul_le_mul_left _
     (Scales.pointCount_mono (inter_subset_inter_right (𝒯.label_Z_subset i m)))
+
+/-- **The volume read from the label is at most the history volume** of a component. -/
+theorem historyVolume_label_le_historyVolume (i : 𝒯.After n) :
+    ∀ X ∈ (𝒯.label i).largeComponents, (𝒯.label i).historyVolume
+      ((C.pi n (𝒯.label i).ord_le).unionSites X) ≤ 𝒯.historyVolume i X := by
+  induction n with
+  | zero => simp [Label.largeComponents_eq_empty_of_Z_eq_empty (Label.Z_zero _)]
+  | succ n ih =>
+    intro X hX
+    rw [𝒯.largeComponents_label i] at hX
+    rw [historyVolume_succ, 𝒯.freshHistoryVolume_eq _ hX]
+    refine (𝒯.historyVolume_label_le i _).trans ((𝒯.historyVolume_freshLabel _ hX).trans_le ?_)
+    gcongr with Z hZ
+    exact ih _ Z (Label.mem_componentsIn.1 hZ).1
 
 /-- The gain `c_n` of a cube at the step to the order `n + 1` pays for the history volume of the
 cube with the coefficient `B` ([WL], the proof of `prop:large-field-weight`: `C_* L⁴ |𝒳|_{n+1} ≤
@@ -621,85 +753,23 @@ def _root_.CoreLean.WilsonLoop.CubeSystem.PaysHistoryVolume (C : CubeSystem) (c 
     (B : ℝ) : Prop :=
   ∀ n < C.k, B * (C.L ^ 4 * (C.M * C.R (n + 1)) ^ 4) ≤ c n
 
-section PaysHistoryVolume
-
-variable {𝒯} {c : ℕ → ℝ} {B : ℝ} (hB : C.PaysHistoryVolume c B)
-
-include hB
-
-/-- **The history volume of a component of a fresh term** is at most the sum of those of the
-components in it and what the gain of the step pays. -/
-theorem mul_historyVolume_freshLabel_le (j : 𝒯.Fresh n)
-    {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx}
-    (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
-    B * (𝒯.freshLabel j).historyVolume ((C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X) ≤
-      ∑ Z ∈ 𝒯.oldIn j X, B * (𝒯.label (𝒯.stepParent j)).historyVolume
-        ((C.pi n (𝒯.label (𝒯.stepParent j)).ord_le).unionSites Z) +
-      c n * 𝒯.cubeCount j X := by
-  rw [𝒯.historyVolume_freshLabel j hX, ← mul_sum]
+/-- **The history volume is paid by one unit of the gain of the steps** ([WL] the proof of
+`prop:large-field-weight`, "The sum over the histories"): if `V` satisfies the inequalities with the
+gain `(m + 1) c_n` of a cube, the numbers `V e^{B P}`, with the history volumes `P` of the
+components, satisfy them with the gain `m c_n`. -/
+theorem IsPaid.mul_exp_historyVolume {𝒯 : TermGenealogy C} {c : ℕ → ℝ} {B m : ℝ}
+    (hB : C.PaysHistoryVolume c B)
+    {V : ∀ {n} (i : 𝒯.After n), Finset (C.pi n (𝒯.label i).ord_le).Idx → ℝ≥0∞}
+    {V' : ∀ {n} (j : 𝒯.Fresh n), Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx → ℝ≥0∞}
+    (hV : 𝒯.IsPaid c (m + 1) V V') :
+    𝒯.IsPaid c m (fun {_} i X ↦ V i X * decay (-(B * 𝒯.historyVolume i X)))
+      (fun {_} j X ↦ V' j X * decay (-(B * 𝒯.freshHistoryVolume j X))) := by
+  refine hV.mul_exp (fun {n} j X hX ↦ ?_) fun i X _ ↦ by rw [historyVolume_succ]
+  rw [𝒯.freshHistoryVolume_eq j hX, ← mul_sum]
   push_cast
   rw [mul_add, ← mul_assoc B]
   gcongr
   exact hB n (𝒯.freshLabel j).ord_le
-
-/-- **The history volume along a descent** ([WL], the proof of `prop:large-field-weight`:
-`P_n(X) - P_h(Z) = ∑_{h < j ≤ n} L⁴ |Z_j ∩ X|_j`) grows by at most its cost. -/
-theorem Descends.mul_historyVolume_le (hB0 : 0 ≤ B) {h : ℕ} {a : 𝒯.After h}
-    {Z : Finset (C.pi h (𝒯.label a).ord_le).Idx} {j : 𝒯.Fresh n}
-    {X : Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx} {x : ℝ}
-    (hd : 𝒯.Descends c a Z j X x) (hX : X ∈ (𝒯.freshLabel j).largeComponents) :
-    B * (𝒯.freshLabel j).historyVolume ((C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X) ≤
-      B * (𝒯.label a).historyVolume ((C.pi h (𝒯.label a).ord_le).unionSites Z) + x := by
-  induction hd with
-  | single j hZ => simpa only [hZ, sum_singleton] using mul_historyVolume_freshLabel_le hB j hX
-  | step j hY _ _ ih =>
-    refine (mul_historyVolume_freshLabel_le hB j hX).trans ?_
-    rw [hY, sum_singleton, ← add_assoc]
-    gcongr
-    refine le_trans (mul_le_mul_of_nonneg_left
-      (Nat.cast_le.2 (𝒯.historyVolume_label_le _ _)) hB0) (ih ?_)
-    have hY' : _ ∈ 𝒯.oldIn j _ := hY ▸ mem_singleton_self _
-    rw [← 𝒯.largeComponents_label]
-    exact (Label.mem_componentsIn.1 hY').1
-
-/-- **The history volume is paid by one unit of the gain of the steps** ([WL] the proof of
-`prop:large-field-weight`, "The sum over the histories": "so the proof applies to the numbers
-`V^ω`"): if `V` satisfies the inequalities with the gain `(m + 1) c_n` of a cube, the numbers `V
-e^{B P}`, with the history volumes `P` of the components, satisfy them with the gain `m c_n`. -/
-theorem IsPaid.mul_exp_historyVolume (hB0 : 0 ≤ B) {m : ℝ}
-    {V : ∀ {n} (i : 𝒯.After n), Finset (C.pi n (𝒯.label i).ord_le).Idx → ℝ≥0∞}
-    {V' : ∀ {n} (j : 𝒯.Fresh n), Finset (C.pi (n + 1) (𝒯.freshLabel j).ord_le).Idx → ℝ≥0∞}
-    (hV : 𝒯.IsPaid c (m + 1) V V') :
-    𝒯.IsPaid c m
-      (fun {n} i X ↦ V i X * decay (-(B * (𝒯.label i).historyVolume
-        ((C.pi n (𝒯.label i).ord_le).unionSites X))))
-      (fun {n} j X ↦ V' j X * decay (-(B * (𝒯.freshLabel j).historyVolume
-        ((C.pi (n + 1) (𝒯.freshLabel j).ord_le).unionSites X)))) where
-  step_le j X hX := by
-    refine (mul_le_mul_left (hV.step_le j X hX) _).trans ?_
-    rw [prod_mul_distrib, ← decay_sum, mul_right_comm, ← decay_add,
-      mul_comm (∏ Z ∈ 𝒯.oldIn j X, V (𝒯.stepParent j) Z) (decay _),
-      ← mul_assoc (decay _) (decay _), ← decay_add]
-    gcongr
-    refine decay_antitone ?_
-    have := mul_historyVolume_freshLabel_le hB j hX
-    rw [sum_neg_distrib]
-    linarith
-  kept_le i X hX hold := mul_le_mul' (hV.kept_le i X hX hold) (decay_antitone (neg_le_neg
-    (mul_le_mul_of_nonneg_left (Nat.cast_le.2 (𝒯.historyVolume_label_le i _)) hB0)))
-  old_le i X hold := by
-    obtain ⟨h, a, Z, x, hd, hle⟩ := hV.old_le i X hold
-    refine ⟨h, a, Z, x, hd, (mul_le_mul_left hle _).trans ?_⟩
-    have hP := (mul_le_mul_of_nonneg_left
-      (Nat.cast_le.2 (𝒯.historyVolume_label_le i ((C.pi _ (𝒯.label i).ord_le).unionSites X)))
-      hB0).trans (hd.mul_historyVolume_le hB hB0 (𝒯.old_subset _ hold))
-    rw [mul_right_comm, mul_assoc _ (decay _) (decay _), ← decay_add, mul_assoc, mul_assoc,
-      mul_comm (V a Z), ← mul_assoc (decay _), ← decay_add]
-    gcongr
-    refine decay_antitone ?_
-    linarith
-
-end PaysHistoryVolume
 
 end TermGenealogy
 

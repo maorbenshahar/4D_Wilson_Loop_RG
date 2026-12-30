@@ -445,7 +445,8 @@ variable (𝓡 : Φ.Run op hL s₀ K n hn) {D : ThresholdData} {B : ℝ}
 over the histories").  For numbers `V(X; t)` of the components of the terms of a construction which
 satisfy the inequalities of a step and of an operation (`TermGenealogy.IsPaid`; Core
 `eq:summed-step`, `eq:summed-operation`) with the gain `2 ℓ_n^{4r+1}` of a cube, the numbers
-`V^ω = V e^{B P}`, with the history volumes `P` of the components, satisfy
+`V^ω = V e^{B P}`, with the history volumes `P` of the components
+(`TermGenealogy.historyVolume`), satisfy
 
 `∑_t ∏_X V^ω(X; t) ≤ 1`,
 
@@ -462,8 +463,7 @@ theorem tsum_prod_mul_exp_historyVolume_le_one (hs : Φ.s.IsAdmissible D C) (hB 
     (j : ℕ) (U : Finset (Site C.size)) :
     ∑' i : {i : 𝓡.genealogy.After j // (𝓡.genealogy.label i).Z j = U},
       ∏ X ∈ (𝓡.genealogy.label i.1).largeComponents,
-        V i.1 X * ENNReal.ofReal (Real.exp (B * (𝓡.genealogy.label i.1).historyVolume
-          ((C.pi j (𝓡.genealogy.label i.1).ord_le).unionSites X))) ≤ 1 := by
+        V i.1 X * ENNReal.ofReal (Real.exp (B * 𝓡.genealogy.historyVolume i.1 X)) ≤ 1 := by
   have hℓ (m : ℕ) (hm : m < C.k) : logInv D.γ ≤ logInv (Φ.s.ĝ m) := hs.logInv_ge hm.le
   have hr : 0 ≤ D.r := by linarith only [D.two_le_r]
   have hR (m : ℕ) (hm : m < C.k) : (C.R (m + 1) : ℝ) ≤ C.L * logInv (Φ.s.ĝ m) ^ D.r := by
@@ -474,12 +474,27 @@ theorem tsum_prod_mul_exp_historyVolume_le_one (hs : Φ.s.IsAdmissible D C) (hB 
   have hV' : 𝓡.genealogy.IsPaid (fun j ↦ logInv (Φ.s.ĝ j) ^ (4 * D.r + 1)) (1 + 1) V V' := by
     rwa [one_add_one_eq_two]
   have hpaid := (hV'.mul_exp_historyVolume (CubeSystem.paysHistoryVolume_of_R_le hB
-    (fun m hm ↦ hγ₁.trans (hℓ m hm)) hR fun m hm ↦ hγB.trans (hℓ m hm)) hB).tsum_prod_le_one
+    (fun m hm ↦ hγ₁.trans (hℓ m hm)) hR fun m hm ↦ hγB.trans (hℓ m hm))).tsum_prod_le_one
     (TermGenealogy.paysChoices_of_R_le _ hr (fun m hm ↦ hγ₁.trans (hℓ m hm)) hR
       (K := 1 + C.sPerR) (fun m ↦ (pow_add 2 1 _).ge) fun m hm ↦ by
         push_cast
         exact hγ.trans (hℓ m hm)) j U
   simpa only [TermGenealogy.decay, neg_neg] using hpaid
+
+/-! ### The history volumes of the last density -/
+
+/-- **The history volume `P_n(X)` of a component of a term of the last density** ([WL]
+`eq:history-quantities`), continuing through the components of the second class
+(`TermGenealogy.historyVolume`). -/
+def historyVolume (i : 𝓡.last.density.Index) (X : Finset (C.pi n hn).Idx) : ℕ :=
+  𝓡.genealogy.historyVolume (n := n) ⟨le_rfl, i⟩ X
+
+/-- The volume read from the label is at most the history volume. -/
+theorem historyVolume_label_le_historyVolume (i : 𝓡.last.density.Index)
+    {X : Finset (C.pi n hn).Idx} (hX : X ∈ (𝓡.last.density.term i).label.largeComponents) :
+    (𝓡.last.density.term i).label.historyVolume ((C.pi n hn).unionSites X) ≤
+      𝓡.historyVolume i X :=
+  𝓡.genealogy.historyVolume_label_le_historyVolume (n := n) ⟨le_rfl, i⟩ X hX
 
 /-! ### The numbers of the components -/
 
@@ -552,8 +567,26 @@ variable {heM₁ E₁ β' 𝔠}
 
 /-- **The payment for the histories with the numbers `V^ω`** ([WL] `prop:large-field-weight`,
 `eq:history-payment`): `∑_t ∏_X V_n(X; t) e^{B P_n(X)} ≤ 1`, the sum over the terms of the last
-density with a given region of large fields. -/
+density, after its operation, with a given region of large fields, and with the history volumes of
+[WL] (`StepFrame.Run.historyVolume`). -/
 theorem HasPaidFactors.tsum_prod_le_one (h : 𝓡.HasPaidFactors heM₁ E₁ β' 𝔠 2)
+    (he : 𝔠.e = 4 * D.r + 1) (hs : Φ.s.IsAdmissible D C) (hB : 0 ≤ B) (hγ₁ : 1 ≤ logInv D.γ)
+    (hγB : B * (C.L ^ 4 * (C.M * C.L) ^ 4) ≤ logInv D.γ)
+    (hγ : (C.L * C.L) ^ 4 + (1 + C.sPerR) ≤ logInv D.γ) (U : Finset (Site C.size)) :
+    ∑' i : {i : 𝓡.last.density.Index // (𝓡.last.density.term i).label.Z n = U},
+      ∏ X ∈ (𝓡.last.density.term i.1).label.largeComponents,
+        creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 𝓡.last (𝓡.clocks n le_rfl) i.1 X *
+          ENNReal.ofReal (Real.exp (B * 𝓡.historyVolume i.1 X)) ≤ 1 := by
+  rw [HasPaidFactors, he] at h
+  have hle := 𝓡.tsum_prod_mul_exp_historyVolume_le_one hs hB hγ₁ hγB hγ h n U
+  rw [← (Equiv.subtypeEquiv (p := fun i ↦ (𝓡.last.density.term i).label.Z n = U)
+    (q := fun i : 𝓡.genealogy.After n ↦ (𝓡.genealogy.label i).Z n = U)
+    ⟨fun i ↦ ⟨le_rfl, i⟩, fun i ↦ i.2, fun _ ↦ rfl, fun _ ↦ rfl⟩ fun _ ↦ Iff.rfl).tsum_eq] at hle
+  exact hle
+
+/-- **The payment with the volumes read from the labels**, which are at most the history volumes
+(`HasPaidFactors.tsum_prod_le_one`). -/
+theorem HasPaidFactors.tsum_prod_label_le_one (h : 𝓡.HasPaidFactors heM₁ E₁ β' 𝔠 2)
     (he : 𝔠.e = 4 * D.r + 1) (hs : Φ.s.IsAdmissible D C) (hB : 0 ≤ B) (hγ₁ : 1 ≤ logInv D.γ)
     (hγB : B * (C.L ^ 4 * (C.M * C.L) ^ 4) ≤ logInv D.γ)
     (hγ : (C.L * C.L) ^ 4 + (1 + C.sPerR) ≤ logInv D.γ) (U : Finset (Site C.size)) :
@@ -562,12 +595,10 @@ theorem HasPaidFactors.tsum_prod_le_one (h : 𝓡.HasPaidFactors heM₁ E₁ β'
         creditedFactor (op := op) (K := K) heM₁ E₁ β' 𝔠 𝓡.last (𝓡.clocks n le_rfl) i.1 X *
           ENNReal.ofReal (Real.exp (B * (𝓡.last.density.term i.1).label.historyVolume
             ((C.pi n hn).unionSites X))) ≤ 1 := by
-  rw [HasPaidFactors, he] at h
-  have hle := 𝓡.tsum_prod_mul_exp_historyVolume_le_one hs hB hγ₁ hγB hγ h n U
-  rw [← (Equiv.subtypeEquiv (p := fun i ↦ (𝓡.last.density.term i).label.Z n = U)
-    (q := fun i : 𝓡.genealogy.After n ↦ (𝓡.genealogy.label i).Z n = U)
-    ⟨fun i ↦ ⟨le_rfl, i⟩, fun i ↦ i.2, fun _ ↦ rfl, fun _ ↦ rfl⟩ fun _ ↦ Iff.rfl).tsum_eq] at hle
-  exact hle
+  refine (tsum_le_tsum fun i ↦ prod_le_prod fun X hX ↦ ?_).trans
+    (h.tsum_prod_le_one 𝓡 he hs hB hγ₁ hγB hγ U)
+  gcongr
+  exact 𝓡.historyVolume_label_le_historyVolume i.1 hX
 
 end Run
 

@@ -239,7 +239,13 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 /-- **The history volume** `P(X) = ∑_{n ≤ ord} L⁴ |Z_n ∩ X|_n` of a set `X` of fine sites ([WL]
 `eq:history-quantities`, for `X` a component of the region of large fields at the stopping step
 `ord = K'`): the points of the regions of large fields of the earlier scales in `X`, each point of
-the scale `n` weighted by `L⁴`. -/
+the scale `n` weighted by `L⁴`.
+
+The regions `Z_n` are those of the label `ℓ`.  An operation which puts a component in the second
+class removes it from the regions of the earlier orders of the label, whereas the volume of [WL]
+continues through such a component.  So this number is at most that of [WL], which is defined by
+descent, for the terms of a sequence of densities (`TermGenealogy.historyVolume`), and is not
+determined by the label. -/
 def historyVolume (X : Finset (Site C.size)) : ℕ :=
   ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
 
