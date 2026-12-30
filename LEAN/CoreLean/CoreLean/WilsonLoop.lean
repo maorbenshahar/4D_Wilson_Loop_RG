@@ -4788,6 +4788,7 @@ public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
+public import CoreLean.WilsonLoop.Proof.MaximalArcs
 public import CoreLean.WilsonLoop.Proof.Normalisation
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.Observable
