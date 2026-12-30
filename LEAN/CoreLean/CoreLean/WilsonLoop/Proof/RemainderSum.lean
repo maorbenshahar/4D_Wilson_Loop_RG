@@ -337,6 +337,13 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ} {PC : ParameterConstants L}
 
+/-- The period at step `j` in terms of the period at step `k` ([WL] `lem:cross-wrapping`). -/
+theorem cellNum_eq_cellNum_mul_pow (S : PC.TubeSetting) {j k : ℕ} (hjk : j ≤ k)
+    (hk : k ≤ S.mT + S.k) :
+    S.cubeSystem.cellNum j = S.cubeSystem.cellNum k * L ^ (k - j) := by
+  change 2 * L ^ (S.mT + S.k - j) = 2 * L ^ (S.mT + S.k - k) * L ^ (k - j)
+  rw [mul_assoc, ← pow_add, show S.mT + S.k - k + (k - j) = S.mT + S.k - j by omega]
+
 /-- The lattice of the order `j ≤ j₀` has at least `L^{j₀ - j}` sites per side. -/
 theorem pow_sub_le_cellNum (S : PC.TubeSetting) {j j₀ : ℕ} (hj₀ : j₀ ≤ S.mT + S.k) :
     L ^ (j₀ - j) ≤ S.cubeSystem.cellNum j :=
