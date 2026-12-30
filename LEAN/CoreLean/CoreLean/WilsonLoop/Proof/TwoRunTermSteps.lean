@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
+import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -366,6 +367,11 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
+  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
+  have _ := @MultiscaleAverages.pairForm1_straightLiftT
+  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

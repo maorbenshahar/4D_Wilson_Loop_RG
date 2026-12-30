@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
+import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -856,6 +857,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @cellIdentity_infiniteVolume
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
+  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
+  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
+  have _ := @MultiscaleAverages.pairForm1_straightLiftT
+  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
