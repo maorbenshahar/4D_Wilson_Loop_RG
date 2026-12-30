@@ -20,8 +20,8 @@ public import CoreLean.WilsonLoop.Core.StepFluctuationDensity
 * `eventually_levelFluctuationStep_of_stepTheorem` compares the integral of a step with that of
   its level and gives the clause of `IsStepFamilyOn` at a single configuration, for old families
   on one torus (`IsOldFamiliesOn`). The multiplicative constant is the exponential of the
-  negative of `levelZeroConstant`. With `eventually_isOldFamiliesOn_of_isOldFamilyChain` it
-  applies to the old families of `IsOldFamilyChain` (`Core/LevelFamilyAssembly.lean`).
+  negative of `levelZeroConstant`. `eventually_levelFluctuationStep` is the same for the old
+  families of `IsOldFamilyChain`.
 * `eventually_matchesDensity`, `levelFluctuationIntegral_of_matchesDensity`,
   `LevelPrefactor.levelFluctuationStep`: the steps of the proof.
 
@@ -291,6 +291,13 @@ theorem levelFluctuationIntegral_of_matchesDensity
   have hk : j ≤ (P.levelSeqDom n m j hj).k := hj.trans n.le_succ
   exact finsum_mem_sub_distrib _ _ (oldTerms_finite hk _)
 
+omit [ConnectedSpace G.carrier] [Nontrivial (LieSpace G.lieInput_of_compactSpace)] in
+/-- The data of the old terms of a level, read on an equal sequence, are those of the torus. -/
+theorem isTorus_levelOldTermData_cast {S : SeqDom} (eS : S = P.levelSeqDom n m j hj) (Nt : ℕ) :
+    (eS.symm ▸ P.levelOldTermData n m j hj Nt).IsTorus := by
+  subst eS
+  exact P.isTorus_levelOldTermData n m j hj Nt
+
 end Comparison
 
 /-- **The fluctuation integral and the step identity on one torus** (Core
@@ -356,5 +363,51 @@ theorem eventually_levelFluctuationStep_of_stepTheorem
   refine ⟨hint, fun hs ↦ hpre.levelFluctuationStep ?_⟩
   rw [← hint.integral_eq, P.levelTotal_eq_finsum_of_eq eS E U.toConfig hbg, he]
   exact hs.exp_newE_eq hΛ Y hy
+
+/-- **The fluctuation integral and the step identity on the torus** (Core
+`thm:small-field-step`(iii), `eq:step-torus-identity`), for the old families of
+`IsOldFamilyChain` on each torus `𝕋_{m+l}`: `eventually_levelFluctuationStep_of_stepTheorem`
+(`eventually_isOldFamiliesOn_of_isOldFamilyChain`). No order-zero step enters. -/
+theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
+    (K : RegularFamilyNumbers G L)
+    (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
+      {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+      ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ),
+      ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
+      (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)} {E₀ : ℝ}
+        {T : ∀ (i : Fin j) (l : ℕ),
+          RegularTerms (P.levelPairSetting K.A hM n (m + l) j j.is_le) (i + 1) α₀ α₁ E₀ K.κ},
+        IsOldFamilyChain ρ g β χ T → ∀ (l : ℕ), ∀ U ∈ P.regularLevelSets ρ j (m + l),
+        ∀ {R₀ : SeqDom} {P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L}
+          {ν : SettingNumbers} {κ mm cloc : ℝ} {k mM : ℕ} {ρ' : RefNumbers} {𝔫 : FluctNums}
+          {𝒢 : StepGeometry G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM}
+          {𝒞 : StepCouplings ρ' 𝒢 α₀ α₁ E₀} (X : FluctStep 𝔫 𝒢 𝒞)
+          (𝒱 : LAPots 𝔫 G.lieInput_of_compactSpace R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k j mM
+            ρ' α₀ α₁ E₀) (eS : 𝒢.S = P.levelSeqDom n (m + l) j j.is_le), 𝒢.Λ = univ →
+          𝒢.ΩD = univ → ∀ Nt, 𝒢.OD = eS.symm ▸ P.levelOldTermData n (m + l) j j.is_le Nt →
+          𝒞.g = g j → 𝒞.β = β → (∀ i : Fin j, (𝒞.T (i + 1)).E = eS.symm ▸ (T i l).E) →
+          𝔫.rM = rM → 𝔫.εf = t j → (∀ b, X.cut.χ b = χ j) →
+          ∀ E : TermFamily (N := N) (P.levelSeqDom n (m + l) j j.is_le),
+          eS.symm ▸ E = X.newE 𝒱 𝒢.Q.Br 𝒢.Q.one_le_Br →
+          ∀ (D : StepData G.lieInput_of_compactSpace 𝒢.S aV0 aV1 B₃ εBF 𝒢.W) (h : B₃ * D.ε₁ ≤ cloc)
+            (Y : FluctStep 𝔫 (𝒢.withD D h) (𝒞.withD D h)), Y.cut = X.cut →
+            D.U = U.toConfig.cast ((P.size_eq_N0_levelSeqDom j.is_le).trans
+              (congrArg SequenceAverages.N0 eS.symm)) →
+            ∀ F, F = P.levelFluctIntegral g β χ n (m + l) j j.is_le
+              (P.chainFieldAverage n (m + l) (j + 1) (Nat.succ_le_succ j.is_le) U) →
+            P.LevelFluctuationIntegral n (m + l) j j.is_le U Y.gauss (Y.integral 𝒱) F ∧
+              (StepTheorem X 𝒱 → P.LevelFluctuationStep n (m + l) j j.is_le U E 𝔫.F.γr F) := by
+  filter_upwards [eventually_levelFluctuationStep_of_stepTheorem hData hB₃,
+    eventually_isOldFamiliesOn_of_isOldFamilyChain hL h28 K]
+    with P ⟨ρ₁, hρ₁, h⟩ hon hM α₀ α₁ hα₀ hα₁
+  obtain ⟨ρ₂, hρ₂, hon⟩ := hon hM hα₀ hα₁
+  refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun ρ hρ hρ₀ rM hrM ↦ ?_⟩
+  obtain ⟨ε, hε, h⟩ := h ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM
+  refine ⟨ε, hε, fun g β χ t hg hχ n m j E₀ T hT l U hU R₀ P₀ ν κ mm cloc k mM ρ' 𝔫 𝒢 𝒞 X 𝒱 eS
+    hΛ hΩ Nt hOD hgj hβ hterms er et hcut E he ↦ ?_⟩
+  exact h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l) U hU X 𝒱 eS hΛ hΩ
+    (hOD ▸ P.isTorus_levelOldTermData_cast eS Nt) hgj (fun i ↦ congrFun hβ (i + 1)) hterms er et
+    hcut E he
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
