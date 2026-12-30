@@ -143,7 +143,7 @@ theorem cell_chart_small {L M : ℕ} (hL : 49 ≤ L) (hm : 2 ≤ m)
   have ha : 8 * (d + 2) * M * (((L : ℝ) ^ m)⁻¹ * t) ≤ δ / 40000000 := by
     linarith only [hx, hmt]
   refine ⟨ha.trans (by linarith), ?_⟩
-  rw [div_le_iff₀ hδ, cellFirstSize]
+  rw [div_le_iff₀ hδ, cellFirstSize_eq]
   have hb := mul_le_of_le_one_right
     (show 0 ≤ 8 * (d + 2) * M * (((L : ℝ) ^ m)⁻¹ * t) by positivity)
     (inv_le_one_of_one_le₀ (one_le_pow₀ hl (n := m)))
@@ -194,7 +194,7 @@ theorem exists_cellTaylorAt {L : ℕ} (hL : 49 ≤ L)
   obtain ⟨δ, hδ, hmem⟩ := exists_isCellRadius hl hP₀ hα₀ hα₁
   obtain ⟨ε, hε, hcont⟩ := exists_cellGauge_eq hl hP₀ hα₀ hα₁
   refine ⟨min (1 / 4096) (min ε δ / 320000000), by positivity, min_le_left _ _,
-    cellTaylorConst δ * 8 ^ 4, by unfold cellTaylorConst; positivity, ?_⟩
+    cellTaylorConst δ * 8 ^ 4, mul_nonneg (cellTaylorConst_nonneg hδ.le) (by norm_num), ?_⟩
   rintro C rfl P hP j hj m hm hlen t ht hmt β hβ b q u A F H hsimple E E₀ κ hE X hX z hz
     d hd hbox hsub
   let cut := C.L ^ (m - 1) / 8
@@ -222,10 +222,8 @@ theorem exists_cellTaylorAt {L : ℕ} (hL : 49 ≤ L)
   have hsub' : (C.pi j hj).cellBox b ⌈d⌉₊ ⊆ (C.pi j hj).cellBox b cut :=
     siteBox_mono _ (Nat.mul_le_mul_right _ (Nat.add_le_add_right (Nat.ceil_le.mpr hd.2) _))
   have hp' := (div_le_div_of_nonneg_left
-    (show 0 ≤ cellFirstSize (8 * (d + 2) * C.M) ((C.L : ℝ) ^ m)⁻¹ t by
-      have := ht.1
-      unfold cellFirstSize
-      positivity) hmin hδ').trans hp
+    (cellFirstSize_nonneg (h := ((C.L : ℝ) ^ m)⁻¹) (zero_le_one.trans hD) ht.1.le)
+      hmin hδ').trans hp
   have hE₀ : 0 ≤ E₀ := nonneg_of_mul_nonneg_left ((norm_nonneg _).trans
     (hE.norm_le X hX z hz _ (PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le)))
     (Real.exp_pos _)

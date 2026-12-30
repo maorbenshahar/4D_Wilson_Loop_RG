@@ -145,7 +145,7 @@ theorem CellTaylorAt.exists_cellResidual
   let w := fun X ↦ E₀ * (C.M : ℝ) ^ 4 * h ^ (4 + β') * Real.exp (-κ * π.linSize X) *
     (π.linSize X + 2) ^ 4
   have hw (X) : 0 ≤ w X := by unfold w h; positivity
-  have hJ : 0 ≤ cellOmittedConst C.L δ := by unfold cellOmittedConst; positivity
+  have hJ : 0 ≤ cellOmittedConst C.L δ := cellOmittedConst_nonneg _ _
   have hD' : 0 ≤ K * D * 24 := by positivity
   let f := fun z (X : π.cellDomains b cut) ↦
     E X.val ((q.gauge fun x ↦ u x).interiorPart.restrict
