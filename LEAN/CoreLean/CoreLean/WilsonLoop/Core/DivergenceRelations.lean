@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FaceAverage
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 
 /-!
 # Local relations of the divergence and the average
@@ -75,15 +76,8 @@ theorem blockAvg_eq_of_gauge {n : ℕ} [NeZero n] {h : ℕ} {y : Site n} {R : Se
 theorem norm_Ad_inv_sub_le_of_norm_sub_one_le (P : Matrix.GeneralLinearGroup (Fin N) ℂ)
     (Z : Matrix (Fin N) (Fin N) ℂ) {a : ℝ} (hP : ‖(P : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a)
     (ha : a ≤ 1 / 4) : ‖Ad P⁻¹ Z - Z‖ ≤ 8 * a * ‖Z‖ := by
-  have h₁ := norm_inv_le P (hP.trans_lt (by linarith))
-  have h₂ : ‖((P⁻¹ : GLN) : Mat)‖ ≤ 2 := by
-    nlinarith [norm_nonneg ((P⁻¹ : GLN) : Mat), hP.trans ha]
-  have e : ((P⁻¹ : GLN) : Mat) - 1 = -(((P⁻¹ : GLN) : Mat) * ((P : Mat) - 1)) := by
-    rw [mul_sub, Units.inv_mul, mul_one, neg_sub]
-  have h₃ : ‖((P⁻¹ : GLN) : Mat) - 1‖ ≤ 2 * a := by
-    rw [e, norm_neg]
-    exact (norm_mul_le _ _).trans (mul_le_mul h₂ hP (norm_nonneg _) zero_le_two)
-  exact (norm_Ad_sub_le_of_norm_sub_one_le P⁻¹ Z h₃ (by linarith)).trans_eq (by ring)
+  exact (norm_Ad_sub_le_of_norm_sub_one_le P⁻¹ Z (P.norm_inv_sub_one_le_two_mul hP (by linarith))
+    (by linarith)).trans_eq (by ring)
 
 /-- **`Q'(W) - Q'(1)` for a configuration near `1`**: at most `C a sup ‖lam‖` if `W` is within `a`
 of `1` on every bond (upstream's `RelativeAverage.uniform_blockAvg_lip`). -/
@@ -237,51 +231,6 @@ theorem exists_norm_flux_sub_le (N h : ℕ) :
 
 /-! ### The reduction to the axial gauge -/
 
-/-- The blocks of the two ends of a bond lie in its box. -/
-theorem regB_cPlus_subset_boxR {n : ℕ} [NeZero n] (y : Site n) (κ : Fin 4) :
-    RegB (cPlus y κ h) h ⊆ boxR y (loD h) (hiD h κ κ) := by
-  rintro _ ⟨v, hv, rfl⟩
-  refine ⟨Pi.single κ ((2 * h + 1 : ℕ) : ℤ) + v, fun σ ↦ ?_,
-    by rw [cPlus, LatticePaths.ofs_ofs]⟩
-  have := hv σ
-  by_cases hσ : σ = κ
-  · subst hσ
-    simp only [loD, hiD, Pi.add_apply, Pi.single_eq_same, or_self, ite_true]
-    omega
-  · simpa [loD, hiD, hσ] using this
-
-theorem ofs_mem_boxR {n : ℕ} [NeZero n] {y : Site n} {κ : Fin 4} {v : Fin 4 → ℤ} (hv : InM h v)
-    {i : ℕ} (hi : i ≤ 2 * h + 1) : ofs y v + i • unit n κ ∈ boxR y (loD h) (hiD h κ κ) := by
-  refine ⟨v + Pi.single κ (i : ℤ), fun σ ↦ ?_, by rw [ofs_add_single, natCast_zsmul]⟩
-  have := hv σ
-  by_cases hσ : σ = κ
-  · subst hσ
-    simp only [loD, hiD, Pi.add_apply, Pi.single_eq_same, or_self, ite_true]
-    omega
-  · simpa [loD, hiD, hσ] using this
-
-theorem regB_subset_boxR {n : ℕ} [NeZero n] (y : Site n) (κ : Fin 4) :
-    RegB y h ⊆ boxR y (loD h) (hiD h κ κ) := by
-  rintro _ ⟨v, hv, rfl⟩
-  simpa using ofs_mem_boxR (y := y) (κ := κ) hv (Nat.zero_le _)
-
-/-- The point before a point of the second block of a bond lies in its box. -/
-theorem sub_unit_mem_boxR {n : ℕ} [NeZero n] {y z : Site n} {κ : Fin 4}
-    (hz : z ∈ RegB (cPlus y κ h) h) : z - unit n κ ∈ boxR y (loD h) (hiD h κ κ) := by
-  obtain ⟨v, hv, rfl⟩ := hz
-  refine ⟨Pi.single κ ((2 * h : ℕ) : ℤ) + v, fun σ ↦ ?_, ?_⟩
-  · have := hv σ
-    by_cases hσ : σ = κ
-    · subst hσ
-      simp only [loD, hiD, Pi.add_apply, Pi.single_eq_same, or_self, ite_true]
-      omega
-    · simpa [loD, hiD, hσ] using this
-  · rw [sub_eq_iff_eq_add, ← ofs1, cPlus, LatticePaths.ofs_ofs]
-    congr 1
-    rw [add_right_comm, ← Pi.single_add]
-    push_cast
-    rfl
-
 /-- `𝖥` in a gauge. -/
 theorem faceAverage_eq_of_gauge (hn : 4 * h + 4 ≤ nn h m k j) {V W : Config N (nn h m k j)}
     (hV : V.IsGaugeField) {u : Site (nn h m k j) → Matrix.GeneralLinearGroup (Fin N) ℂ}
@@ -313,35 +262,22 @@ theorem exists_norm_flux_le (N h : ℕ) :
       ‖Dbw 1 V' κ (faceAverage h m k j V v κ) (y + unit _ κ) -
           ((2 * h + 1 : ℕ) : ℂ) • QpStep h m k j V (Dbw 1 V κ (v κ)) (y + unit _ κ)‖ ≤
         C * ω * M := by
-  classical
   obtain ⟨c, C, hc, hC, H⟩ := exists_norm_flux_sub_le N h
+  obtain ⟨c', hc', hω'⟩ := exists_axialGauge_threshold N h hc
   set K : ℝ := (8 * h + 2 : ℕ) * Real.sqrt N with hK
   have hK₀ : 0 ≤ K := by positivity
-  refine ⟨min (c / (K + 1)) (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)), C * K,
-    by positivity, by positivity, ?_⟩
+  refine ⟨c', C * K, hc', by positivity, ?_⟩
   intro m k j hj hn V hV V' v κ y ω M hω hωc hM hP hV' hv
-  have hω₁ : K * ω ≤ c := by
-    have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_left _ _))
-    linarith
-  have hω₂ : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1 := by
-    have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_right _ _))
-    linarith
-  obtain ⟨W, hW, hW₁⟩ := exists_axialGauge hn hV hω hP
-  rw [← mul_assoc, ← hK] at hW₁
+  obtain ⟨hω₁, hω₂⟩ := hω' ω hω hωc
   set R := boxR (up h m k j y) (loD h) (hiD h κ κ)
+  obtain ⟨W, B, hW, hW₁, hB', hB₁⟩ := exists_axialGauge_form hn hV hω hP hM
+    (fun ρ ↦ {z | ρ = κ ∧ z ∈ R}) (A := v) fun ρ z ⟨hρ, hz⟩ ↦ hρ ▸ hv z hz
   set u := uG V (up h m k j y) h
+  rw [← mul_assoc, ← hK] at hW₁ hω₁
   have hu (z) : (u z : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
     hol_unitary' V hV _
-  let B : Form1 N (nn h m k j) := fun _ z ↦ if z ∈ R then Ad (u z) (v κ z) else 0
-  have hB {z} (hz : z ∈ R) : B κ z = Ad (u z) (v κ z) := ite_eq_left hz
-  have hB₁ (z) : ‖B κ z‖ ≤ M := by
-    dsimp only [B]
-    split_ifs with hz
-    · rw [SupportCont.opNorm_Ad_unitary (hu z)]
-      exact hv z hz
-    · rwa [norm_zero]
-  have hplus : cPlus (up h m k j y) κ h = up h m k j (y + unit _ κ) :=
-    SFCov.ofs_up_single h m k j hj y κ
+  have hB {z} (hz : z ∈ R) : B κ z = Ad (u z) (v κ z) := hB' κ z ⟨rfl, hz⟩
+  have hplus := cPlus_up hj y κ
   have h₀ : RegB (up h m k j y) h ⊆ R := regB_subset_boxR _ κ
   have h₁ : RegB (up h m k j (y + unit _ κ)) h ⊆ R := hplus ▸ regB_cPlus_subset_boxR _ κ
   -- the two sides in the axial gauge
@@ -359,7 +295,7 @@ theorem exists_norm_flux_le (N h : ℕ) :
       (u (up h m k j (y + unit _ κ)))⁻¹ := by
     rw [hV', ← hplus]
     exact avgM_eq_of_gauge (by omega) hW h₀ (hplus ▸ h₁)
-  have key := H hj hn (W' := fun ρ z ↦ avgM W (up h m k j z) ρ h) hω₁ hM hW₁ hB₁
+  have key := H hj hn (W' := fun ρ z ↦ avgM W (up h m k j z) ρ h) hω₁ hM hW₁ (hB₁ κ)
     (y := y) (κ := κ) rfl
   have e : Dbw 1 (fun ρ z ↦ avgM W (up h m k j z) ρ h) κ (faceAverage h m k j W B κ)
         (y + unit _ κ) -
@@ -455,40 +391,28 @@ theorem exists_norm_Qstep_sub_faceAverage_sub_le (N h : ℕ) :
       ‖(Qstep h m k j V v - faceAverage h m k j V v) κ y -
           ∑ s, (a * lineCoeff κ y s) • Ad (uG V (up h m k j y) h s) (Dfw a V κ (v κ) s)‖ ≤
         C * ω * M := by
-  classical
   obtain ⟨c₁, C₁, hc₁, hC₁, hQ⟩ := exists_norm_Qstep_sub_Qstep_one_le N h
   obtain ⟨c₂, C₂, hc₂, hC₂, hF⟩ := exists_norm_faceAverage_sub_le N h
+  obtain ⟨c', hc', hω'⟩ :=
+    exists_axialGauge_threshold N h (lt_min (lt_min hc₁ hc₂) one_half_pos)
   set K : ℝ := (8 * h + 2 : ℕ) * Real.sqrt N with hK
   have hK₀ : 0 ≤ K := by positivity
-  refine ⟨min (min (min c₁ c₂) (1 / 2) / (K + 1))
-      (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)),
-    (C₁ + C₂ + (2 * h + 1 : ℕ) * 4) * K, by positivity, by positivity, ?_⟩
+  refine ⟨c', (C₁ + C₂ + (2 * h + 1 : ℕ) * 4) * K, hc', by positivity, ?_⟩
   intro m k j hj hn V hV v κ y a ω M ha hω hωc hM hP hv
-  have hω₀ : K * ω ≤ min (min c₁ c₂) (1 / 2) := by
-    have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_left _ _))
-    linarith
+  obtain ⟨hω₀, hω₄⟩ := hω' ω hω hωc
+  set R := boxR (up h m k j y) (loD h) (hiD h κ κ)
+  obtain ⟨W, B, hW, hW₁, hB', hB₁⟩ := exists_axialGauge_form hn hV hω hP hM
+    (fun ρ ↦ {z | z ∈ R ∧ z + unit _ ρ ∈ R}) fun ρ z hz ↦ hv ρ z hz.1 hz.2
+  set u := uG V (up h m k j y) h
+  rw [← mul_assoc, ← hK] at hW₁ hω₀
   have hω₁ : K * ω ≤ c₁ := (hω₀.trans (min_le_left _ _)).trans (min_le_left _ _)
   have hω₂ : K * ω ≤ c₂ := (hω₀.trans (min_le_left _ _)).trans (min_le_right _ _)
   have hω₃ : K * ω ≤ 1 / 2 := hω₀.trans (min_le_right _ _)
-  have hω₄ : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1 := by
-    have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_right _ _))
-    linarith
-  obtain ⟨W, hW, hW₁⟩ := exists_axialGauge hn hV hω hP
-  rw [← mul_assoc, ← hK] at hW₁
-  set R := boxR (up h m k j y) (loD h) (hiD h κ κ)
-  set u := uG V (up h m k j y) h
   have hu (z) : (u z : Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ :=
     hol_unitary' V hV _
   have hu₀ : u (up h m k j y) = 1 := uG_base V hn _
-  let B : Form1 N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then Ad (u z) (v ρ z) else 0
   have hB {ρ z} (hz : z ∈ R) (hz' : z + unit _ ρ ∈ R) : B ρ z = Ad (u z) (v ρ z) :=
-    ite_eq_left ⟨hz, hz'⟩
-  have hB₁ (ρ z) : ‖B ρ z‖ ≤ M := by
-    dsimp only [B]
-    split_ifs with hz
-    · rw [SupportCont.opNorm_Ad_unitary (hu z)]
-      exact hv ρ z hz.1 hz.2
-    · rwa [norm_zero]
+    hB' ρ z ⟨hz, hz'⟩
   have h₀ : RegB (up h m k j y) h ⊆ R := regB_subset_boxR _ κ
   -- the three terms in the axial gauge
   have e₁ : Qstep h m k j V v κ y = Qstep h m k j W B κ y := by

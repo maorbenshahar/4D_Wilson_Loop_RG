@@ -1,12 +1,8 @@
 module
 
-public import CoreLean.RetainedUnitCircBox
 public import CoreLean.WilsonLoop.Core.AverageCurvature
-public import CoreLean.WilsonLoop.Core.AverageDomain
 public import CoreLean.WilsonLoop.Core.AverageLift
 public import CoreLean.WilsonLoop.Core.AverageSquare
-public import CoreLean.WilsonLoop.Core.BlockMeanTransports
-public import CoreLean.WilsonLoop.Core.TwoRunAverages
 
 /-!
 # The curl of an average
@@ -120,25 +116,41 @@ theorem exists_axialGauge (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaug
   · rw [Units.val_one, sub_self, norm_zero]
     positivity
 
-/-- The two ends of a bond which the average at `(y, y + L e_κ)` reads lie in the two blocks. -/
-theorem mem_of_inBox {κ : Fin 4} {R : Set (Site n)} (h₀ : RegB y h ⊆ R)
-    (h₁ : RegB (cPlus y κ h) h ⊆ R) {z : Site n} (hz : Bm y h z ∨ Bp y h κ z) : z ∈ R := by
-  rcases hz with hz | hz
-  · exact h₀ ⟨_, hz, (StraightExtension.ofs_rep y h z).symm⟩
-  · refine h₁ ⟨rep y h z - Pi.single κ ((2 * h + 1 : ℕ) : ℤ), fun σ ↦ ?_, ?_⟩
-    · by_cases hσ : σ = κ
-      · have := (hz σ).2 hσ
-        subst hσ
-        simp only [Pi.sub_apply, Pi.single_eq_same]
-        omega
-      · simpa [Pi.single_eq_of_ne hσ] using (hz σ).1 hσ
-    · rw [cPlus, LatticePaths.ofs_ofs, add_sub_cancel, StraightExtension.ofs_rep]
+/-- **The axial gauge on the box of a plaquette, with a form**: if moreover `‖A‖ ≤ M` on the
+bonds of a set `S`, there is with `W` a form `B` with `‖B‖ ≤ M` on every bond and `B = Ad_u A` on
+`S`. -/
+theorem exists_axialGauge_form (hn : 4 * h + 4 ≤ n) {U : Config N n} (hU : U.IsGaugeField)
+    {ω M : ℝ} (hω : 0 ≤ ω) (hP : PlaqBoundHS U (boxR y (loD h) (hiD h μ ν)) ω) (hM : 0 ≤ M)
+    (S : Fin 4 → Set (Site n)) {A : Form1 N n} (hA : ∀ ρ, ∀ z ∈ S ρ, ‖A ρ z‖ ≤ M) :
+    ∃ (W : Config N n) (B : Form1 N n), (∀ ρ z, z ∈ boxR y (loD h) (hiD h μ ν) →
+        z + unit n ρ ∈ boxR y (loD h) (hiD h μ ν) → U.gauge (uG U y h) ρ z = W ρ z) ∧
+      (∀ ρ z, ‖(W ρ z : Mat) - 1‖ ≤ (8 * h + 2 : ℕ) * (Real.sqrt N * ω)) ∧
+      (∀ ρ, ∀ z ∈ S ρ, B ρ z = Ad (uG U y h z) (A ρ z)) ∧ ∀ ρ z, ‖B ρ z‖ ≤ M := by
+  classical
+  obtain ⟨W, hW, hW₁⟩ := exists_axialGauge hn hU hω hP
+  refine ⟨W, fun ρ z ↦ if z ∈ S ρ then Ad (uG U y h z) (A ρ z) else 0, hW, hW₁,
+    fun ρ z hz ↦ ite_eq_left hz, fun ρ z ↦ ?_⟩
+  dsimp only
+  split_ifs with hz
+  · rw [uG, SupportCont.opNorm_Ad_unitary (hol_unitary' U hU _)]
+    exact hA ρ z hz
+  · rwa [norm_zero]
 
-/-- The blocks of the corners of a plaquette lie in its box. -/
-theorem regB_ofs_subset_boxR (hμν : μ ≠ ν) {c : Fin 4 → ℤ} (hc : IsCorner (2 * h + 1) μ ν c) :
-    RegB (ofs y c) h ⊆ boxR y (loD h) (hiD h μ ν) := by
-  rintro _ ⟨v, hv, rfl⟩
-  exact ⟨c + v, corner_inD rfl hμν hc hv, LatticePaths.ofs_ofs _ _ _⟩
+/-- **The smallness of the plaquettes in the axial gauge**: for a small `ω` the bound of
+`exists_axialGauge` is at most `c`, and the averages of the block are regular
+(`goodAt_of_plaqBoundHS`). The number `c'` depends on `N`, `h` and `c` only. -/
+theorem exists_axialGauge_threshold (N h : ℕ) {c : ℝ} (hc : 0 < c) :
+    ∃ c' : ℝ, 0 < c' ∧ ∀ ω, 0 ≤ ω → ω ≤ c' →
+      (8 * h + 2 : ℕ) * (Real.sqrt N * ω) ≤ c ∧ 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1 := by
+  set K : ℝ := (8 * h + 2 : ℕ) * Real.sqrt N with hK
+  have hK₀ : 0 ≤ K := by positivity
+  refine ⟨min (c / (K + 1)) (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)), by positivity,
+    fun ω hω hωc ↦ ⟨?_, ?_⟩⟩
+  · have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_left _ _))
+    rw [← mul_assoc, ← hK]
+    linarith
+  · have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_right _ _))
+    linarith
 
 variable {κ : Fin 4} {R : Set (Site n)} {U W : Config N n}
   {u : Site n → Matrix.GeneralLinearGroup (Fin N) ℂ}
@@ -257,7 +269,8 @@ theorem norm_D1_one_sub_le {n : ℕ} [NeZero n] {W : Config N n} {B : Form1 N n}
       (mul_le_mul_of_nonneg_left hB' (by positivity)))).trans_eq ?_
   ring
 
-/-- A matrix near `1` is `e^{iX}` with a small `X`. -/
+/-- A matrix near `1` is `e^{iX}` with a small `X`, here with the logarithm `Apos` for `X`; for some
+`X` this is `exists_eq_expU_of_norm_sub_one_le`. -/
 theorem eq_expU_Apos_and_norm_le {n : ℕ} [NeZero n] {W : Config N n} {ρ : Fin 4} {z : Site n}
     {a : ℝ} (hW : ‖(W ρ z : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ a) (ha : a ≤ 1 / 2) :
     W ρ z = expU (Complex.I • Apos W ρ z) ∧ ‖Apos W ρ z‖ ≤ 2 * a := by
@@ -334,27 +347,6 @@ theorem exists_norm_D1_Qstep_sub_le (N h : ℕ) :
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h₁ h₂).trans_eq ?_)
   ring
 
-/-- The blocks of the four corners of a plaquette `p_{μν}(y)` of `T^{(j+1)}` lie in its box. -/
-theorem regB_corners_subset_boxR (hj : j < k) {μ ν : Fin 4} (hμν : μ ≠ ν)
-    (y : Site (nn h m k (j + 1))) :
-    RegB (up h m k j y) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
-      RegB (up h m k j (y + unit _ μ)) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
-      RegB (up h m k j (y + unit _ ν)) h ⊆ boxR (up h m k j y) (loD h) (hiD h μ ν) ∧
-      RegB (up h m k j (y + unit _ μ + unit _ ν)) h ⊆
-        boxR (up h m k j y) (loD h) (hiD h μ ν) := by
-  have hplus (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
-      cPlus (up h m k j z) κ h = up h m k j (z + unit _ κ) := SFCov.ofs_up_single h m k j hj z κ
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · have := regB_ofs_subset_boxR (h := h) (y := up h m k j y) hμν (c := 0) (by simp [IsCorner])
-    rwa [ofs_zero] at this
-  · rw [← hplus]
-    exact regB_ofs_subset_boxR hμν ⟨by simp, by simp [hμν.symm], fun σ hσ _ ↦ by simp [hσ]⟩
-  · rw [← hplus]
-    exact regB_ofs_subset_boxR hμν ⟨by simp [hμν], by simp, fun σ _ hσ ↦ by simp [hσ]⟩
-  · rw [← hplus, cPlus, ← hplus, cPlus, LatticePaths.ofs_ofs]
-    exact regB_ofs_subset_boxR hμν
-      ⟨by simp [hμν], by simp [hμν.symm], fun σ hσ hσ' ↦ by simp [hσ, hσ']⟩
-
 /-! ### The curl of an average -/
 
 /-- **The reduction to the axial gauge** (Supplement, the second step of the proof of
@@ -379,34 +371,26 @@ theorem exists_curl_eq_axialGauge (hj : j < k) (hn : 4 * h + 4 ≤ nn h m k j)
         (Fintype.card (Pts h) : ℂ)⁻¹ • ∑ x : Pts h, ∑ s ∈ range (2 * h + 1),
           ∑ t ∈ range (2 * h + 1),
             D1 1 W B μ ν (ofs (up h m k j y) (offP h x) + s • unit _ μ + t • unit _ ν) := by
-  classical
-  obtain ⟨W, hW, hW₁⟩ := exists_axialGauge hn hV hω hP
   set R := boxR (up h m k j y) (loD h) (hiD h μ ν)
   set u := uG V (up h m k j y) h
+  obtain ⟨W, B, hW, hW₁, hB', hB₁⟩ := exists_axialGauge_form hn hV hω hP hM
+    (fun ρ ↦ {z | z ∈ R ∧ z + unit _ ρ ∈ R}) fun ρ z hz ↦ hA ρ z hz.1 hz.2
   have hu (z) : (u z : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ := hol_unitary' V hV _
-  let B : Form1 N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then Ad (u z) (A ρ z) else 0
   have hB {ρ z} (hz : z ∈ R) (hz' : z + unit _ ρ ∈ R) : B ρ z = Ad (u z) (A ρ z) :=
-    ite_eq_left ⟨hz, hz'⟩
+    hB' ρ z ⟨hz, hz'⟩
   -- the bonds of `T^{(j+1)}` whose two blocks lie in the box
-  have hplus (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
-      cPlus (up h m k j z) κ h = up h m k j (z + unit _ κ) := SFCov.ofs_up_single h m k j hj z κ
   have hQ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
       Qstep h m k j W B κ z = Ad (u (up h m k j z)) (Qstep h m k j V A κ z) :=
-    Qlin_eq_of_gauge (by omega) hV hu hωc hP hW h₀ (hplus κ z ▸ h₁) fun _ _ ↦ hB
+    Qlin_eq_of_gauge (by omega) hV hu hωc hP hW h₀ (cPlus_up hj z κ ▸ h₁) fun _ _ ↦ hB
   have hM₁ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
       avgM W (up h m k j z) κ h = u (up h m k j z) * avgM V (up h m k j z) κ h *
         (u (up h m k j (z + unit _ κ)))⁻¹ := by
-    rw [← hplus] at h₁ ⊢
+    rw [← cPlus_up hj] at h₁ ⊢
     exact avgM_eq_of_gauge (by omega) hW h₀ h₁
   -- the corners of `p'`
   obtain ⟨hR₀, hRμ, hRν, hRμν⟩ := regB_corners_subset_boxR hj hμν y
   have hu₀ : u (up h m k j y) = 1 := uG_base V hn _
-  refine ⟨W, fun κ z ↦ avgM W (up h m k j z) κ h, B, hW₁, fun ρ z ↦ ?_, rfl, rfl, ?_, ?_⟩
-  · dsimp only [B]
-    split_ifs with hz
-    · rw [SupportCont.opNorm_Ad_unitary (hu z)]
-      exact hA ρ z hz.1 hz.2
-    · rwa [norm_zero]
+  refine ⟨W, fun κ z ↦ avgM W (up h m k j z) κ h, B, hW₁, hB₁, rfl, rfl, ?_, ?_⟩
   · rw [D1_one_eq_Ad (V := V') (A := Qstep h m k j V A) (fun z ↦ u (up h m k j z))
       ((hM₁ μ y hR₀ hRμ).trans (by rw [hμ])) ((hM₁ ν y hR₀ hRν).trans (by rw [hν]))
       (hQ μ y hR₀ hRμ) (hQ ν y hR₀ hRν)
@@ -439,23 +423,15 @@ theorem exists_norm_D1_Qstep_sub_Q2step_le (N h : ℕ) :
   obtain ⟨c, C, hc, hC, hD⟩ := exists_norm_D1_Qstep_sub_le N h
   have hL₀ : (0 : ℝ) < (2 * h + 1 : ℕ) := by positivity
   have hL₁ : (1 : ℝ) ≤ (2 * h + 1 : ℕ) := by exact_mod_cast Nat.succ_pos (2 * h)
+  obtain ⟨c', hc', hω'⟩ := exists_axialGauge_threshold N h (lt_min hc one_half_pos)
   set K : ℝ := (8 * h + 2 : ℕ) * Real.sqrt N with hK
   have hK₀ : 0 ≤ K := by positivity
-  refine ⟨min (min (c / (K + 1)) (1 / (2 * (K + 1))))
-      (1 / (4096 * Real.sqrt N * (2 * h + 1) ^ 2 + 1)),
-    (C + 8 * (2 * h + 1 : ℕ)) * K, by positivity, by positivity, ?_⟩
+  refine ⟨c', (C + 8 * (2 * h + 1 : ℕ)) * K, hc', by positivity, ?_⟩
   intro m k j hj hn V hV V' A μ ν y a ω M hμν hω hωc hM hP hμ hν hA
-  have hω₁ : K * ω ≤ c := by
-    have := (le_div_iff₀ (by positivity)).1
-      ((hωc.trans (min_le_left _ _)).trans (min_le_left _ _))
-    linarith
-  have hω₂ : K * ω ≤ 1 / 2 := by
-    have := (le_div_iff₀ (by positivity)).1
-      ((hωc.trans (min_le_left _ _)).trans (min_le_right _ _))
-    linarith
-  have hω₃ : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1 := by
-    have := (le_div_iff₀ (by positivity)).1 (hωc.trans (min_le_right _ _))
-    linarith
+  obtain ⟨hω₀, hω₃⟩ := hω' ω hω hωc
+  rw [← mul_assoc, ← hK] at hω₀
+  have hω₁ : K * ω ≤ c := hω₀.trans (min_le_left _ _)
+  have hω₂ : K * ω ≤ 1 / 2 := hω₀.trans (min_le_right _ _)
   obtain ⟨W, W', B, hW, hB, hW'μ, hW'ν, e₁, e₂⟩ :=
     exists_curl_eq_axialGauge hj hn hV hμν hω hω₃ hM hP hμ hν hA
   rw [← mul_assoc, ← hK] at hW

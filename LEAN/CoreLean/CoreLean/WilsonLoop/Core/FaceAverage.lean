@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurlAverage
-public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.BigOperators
+public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.SumUpdate
 
 /-!
 # The mean over the bonds which cross a face
@@ -38,32 +38,6 @@ open Finset
 
 noncomputable section
 
-namespace Fintype
-
-/-- **A sum over the updates at one coordinate**: `Σ_x f (update x i t)` counts every function with
-the value `t` at `i` as often as there are values at `i`. -/
-theorem sum_update_eq_card_smul {ι M : Type*} [DecidableEq ι] [Fintype ι] {β : ι → Type*}
-    [∀ j, Fintype (β j)] [∀ j, DecidableEq (β j)] [AddCommMonoid M] (i : ι) (t : β i)
-    (f : (∀ j, β j) → M) :
-    ∑ x, f (Function.update x i t) = Fintype.card (β i) • ∑ x with x i = t, f x := by
-  have h (x : ∀ j, β j) : f (Function.update x i t) =
-      ∑ p, if p i = t then if ∀ j ≠ i, x j = p j then f p else 0 else 0 := by
-    rw [Finset.sum_eq_single (Function.update x i t)]
-    · simp +contextual [Function.update_of_ne]
-    · intro p _ hp
-      split_ifs with h₁ h₂
-      · exact absurd (Function.eq_update_iff.2 ⟨h₁, fun j hj ↦ (h₂ j hj).symm⟩) hp
-      · rfl
-      · rfl
-    · simp
-  rw [Finset.sum_congr rfl fun x _ ↦ h x, Finset.sum_comm, Finset.sum_filter, Finset.smul_sum]
-  refine Finset.sum_congr rfl fun p _ ↦ ?_
-  split_ifs
-  · exact sum_ite_forall_ne_eq p i (f p)
-  · simp
-
-end Fintype
-
 namespace CoreLean
 
 open RelativeAverage BlockPaths LatticePaths AxialReference AverageHolo RegularAverages
@@ -78,6 +52,11 @@ namespace MultiscaleAverages
 variable {h m k j : ℕ}
 
 /-! ### The mean over the crossing bonds -/
+
+/-- The points on the face of a block in the direction `κ` are those with the last coordinate. -/
+theorem offP_eq_iff {x : Pts h} {κ : Fin 4} : offP h x κ = h ↔ x κ = Fin.last (2 * h) := by
+  rw [Fin.ext_iff, Fin.val_last, offP]
+  omega
 
 variable (h m k j) in
 /-- **The mean over the crossing bonds** (Supplement, `lem:divergence-relations`): `(𝖥(V)v)(c)` is
@@ -134,16 +113,13 @@ theorem faceAverage_one_sub (hj : j < k) (v : Form1 N (nn h m k j)) (κ : Fin 4)
   have hx (x : Pts h) : v κ (ofs z (offP h (x + Pi.single κ 1)) - unit _ κ) =
       if offP h x κ = h then v κ (ofs (up h m k j y) (offP h x)) else v κ (ofs z (offP h x)) := by
     have hz : z = ofs (up h m k j y) (Pi.single κ ((2 * h + 1 : ℕ) : ℤ)) :=
-      (SFCov.ofs_up_single h m k j hj y κ).symm
+      (cPlus_up hj y κ).symm
     have hκ : ((x κ + 1 : Fin (2 * h + 1)) : ℕ) =
         if x κ = Fin.last (2 * h) then 0 else (x κ : ℕ) + 1 :=
       Fin.val_add_one _
-    have hlast : offP h x κ = h ↔ x κ = Fin.last (2 * h) := by
-      rw [Fin.ext_iff, Fin.val_last, offP]
-      omega
     have hsub (c w : Fin 4 → ℤ) (hcw : c = w + Pi.single κ 1) (q : Site (nn h m k j)) :
         ofs q c - unit _ κ = ofs q w := by rw [hcw, ofs1, add_sub_cancel_right]
-    simp only [hlast]
+    simp only [offP_eq_iff]
     split_ifs with h'
     · rw [hz, LatticePaths.ofs_ofs, hsub _ (offP h x)]
       funext σ
@@ -197,11 +173,8 @@ theorem faceAverage_one_eq_sum (v : Form1 N (nn h m k j)) (κ : Fin 4)
       simp only [Pi.add_apply, Pi.single_eq_same, offP, Function.update_self, Fin.val_last]
       omega
     · simp [offP, hσ]
-  have hlast (x : Pts h) : offP h x κ = h ↔ x κ = Fin.last (2 * h) := by
-    rw [Fin.ext_iff, Fin.val_last, offP]
-    omega
   rw [sum_product, faceAverage_apply, ← oneC_eq_one]
-  simp only [trans_oneC, Ad_one, sum_const, card_range, ← smul_sum, hx, hlast]
+  simp only [trans_oneC, Ad_one, sum_const, card_range, ← smul_sum, hx, offP_eq_iff]
   rw [Fintype.sum_update_eq_card_smul (β := fun _ ↦ Fin (2 * h + 1)) κ (Fin.last (2 * h))
       fun x ↦ v κ (ofs (up h m k j y) (offP h x)), Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ,
     ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, smul_smul]
@@ -295,6 +268,7 @@ theorem exists_of_lineCoeff_ne_zero {κ : Fin 4} {y : Site (nn h m k (j + 1))}
   rw [sum_eq_zero fun i hi ↦ ite_eq_right (H x i (by have := mem_Ico.1 hi; omega)),
     sum_eq_zero fun i hi ↦ ite_eq_right (H x i (by have := mem_Ico.1 hi; omega)), sub_zero]
 
+/-- The kernel at a bond is carried by the at most two bonds of `readers`. -/
 theorem mem_readers_of_lineCoeff_ne_zero (hj : j < k) {κ : Fin 4} {y : Site (nn h m k (j + 1))}
     {s : Site (nn h m k j)} (hs : lineCoeff κ y s ≠ 0) : y ∈ readers hj s κ := by
   obtain ⟨x, i, hi, rfl⟩ := exists_of_lineCoeff_ne_zero hs

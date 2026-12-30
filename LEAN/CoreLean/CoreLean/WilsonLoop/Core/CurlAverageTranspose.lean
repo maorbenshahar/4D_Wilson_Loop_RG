@@ -137,10 +137,9 @@ theorem norm_Q2stepT_apply_le (hj : j < k) {V : Config N (nn h m k j)} (hV : V.I
     {F : Form2 N (nn h m k (j + 1))} {μ ν : Fin 4} (hμν : μ ≠ ν) {z : Site (nn h m k j)} {M : ℝ}
     (hF : ∀ y, PlaqIn (boxR (up h m k j y) (loD h) (hiD h μ ν)) μ ν z → ‖F μ ν y‖ ≤ M) :
     ‖Q2stepT hj V F μ ν z‖ ≤ M := by
-  rw [Q2stepT, ← sum_product', ← sub_zero ((_ : ℂ) • _), ← Nat.cast_pow]
-  refine norm_inv_smul_sum_sub_le (by positivity) (by simp [sq]) fun p hp ↦ ?_
+  rw [Q2stepT, ← sum_product', ← Nat.cast_pow]
+  refine norm_inv_smul_sum_le (by positivity) (by simp [sq]) fun p hp ↦ ?_
   obtain ⟨hs, ht⟩ := mem_product.1 hp
-  rw [sub_zero]
   set w := z - p.1 • unit _ μ - p.2 • unit _ ν with hw
   have hu := hol_unitary' V hV
     (stair (up h m k j (blockIndex hj w)) (AxialReference.rep (up h m k j (blockIndex hj w)) h z)
@@ -155,53 +154,6 @@ theorem norm_Q2stepT_apply_le (hj : j < k) {V : Config N (nn h m k j)} (hV : V.I
 
 /-! ### The locality of the remainder -/
 
-/-- The plaquettes in the plane `μν` of `T^{(j+1)}` whose boxes can contain the site `s`. -/
-def plaqReaders (hj : j < k) (s : Site (nn h m k j)) (μ ν : Fin 4) :
-    Finset (Site (nn h m k (j + 1))) :=
-  {blockIndex hj s, blockIndex hj s - unit _ μ, blockIndex hj s - unit _ ν,
-    blockIndex hj s - unit _ μ - unit _ ν}
-
-theorem mem_plaqReaders (hj : j < k) {μ ν : Fin 4} (hμν : μ ≠ ν) {y : Site (nn h m k (j + 1))}
-    {s : Site (nn h m k j)} (hs : s ∈ boxR (up h m k j y) (loD h) (hiD h μ ν)) :
-    y ∈ plaqReaders hj s μ ν := by
-  obtain ⟨v, hv, rfl⟩ := hs
-  have hblock (y' : Site (nn h m k (j + 1))) (c : Fin 4 → ℤ)
-      (hc : ofs (up h m k j y) c = up h m k j y') (hvc : InM h (v - c)) :
-      blockIndex hj (ofs (up h m k j y) v) = y' := by
-    rw [← blockIndex_ofs_of_inM hj y' hvc, ← hc, LatticePaths.ofs_ofs, add_sub_cancel]
-  have hμ' := hv μ
-  have hν' := hv ν
-  have ho : ∀ σ, σ ≠ μ → σ ≠ ν → -(h : ℤ) ≤ v σ ∧ v σ ≤ h := fun σ h₁ h₂ ↦ by
-    simpa [loD, hiD, h₁, h₂] using hv σ
-  simp only [loD, hiD, true_or, or_true, ite_true] at hμ' hν'
-  -- the corner whose block contains the site
-  have key (p q : ℤ) (hp : -(h : ℤ) ≤ v μ - p ∧ v μ - p ≤ h)
-      (hq : -(h : ℤ) ≤ v ν - q ∧ v ν - q ≤ h) : InM h (v - (Pi.single μ p + Pi.single ν q)) := by
-    intro σ
-    by_cases h₁ : σ = μ
-    · subst h₁
-      simpa [hμν] using hp
-    · by_cases h₂ : σ = ν
-      · subst h₂
-        simpa [h₁] using hq
-      · simpa [h₁, h₂] using ho σ h₁ h₂
-  rw [plaqReaders]
-  simp only [mem_insert, mem_singleton]
-  rcases le_or_gt (v μ) h with h₁ | h₁ <;> rcases le_or_gt (v ν) h with h₂ | h₂
-  · left
-    exact (hblock y _ (by simp [ofs_zero]) (key 0 0 (by omega) (by omega))).symm
-  · right; right; left
-    rw [hblock (y + unit _ ν) _ (by rw [Pi.single_zero, zero_add, SFCov.ofs_up_single h m k j hj])
-      (key 0 ((2 * h + 1 : ℕ) : ℤ) (by omega) (by push_cast; omega)), add_sub_cancel_right]
-  · right; left
-    rw [hblock (y + unit _ μ) _ (by rw [Pi.single_zero, add_zero, SFCov.ofs_up_single h m k j hj])
-      (key ((2 * h + 1 : ℕ) : ℤ) 0 (by push_cast; omega) (by omega)), add_sub_cancel_right]
-  · right; right; right
-    rw [hblock (y + unit _ μ + unit _ ν) _ (by rw [← LatticePaths.ofs_ofs,
-      SFCov.ofs_up_single h m k j hj, SFCov.ofs_up_single h m k j hj])
-      (key ((2 * h + 1 : ℕ) : ℤ) ((2 * h + 1 : ℕ) : ℤ) (by push_cast; omega) (by push_cast; omega))]
-    abel
-
 /-- **The remainder reads only the bonds of the box**: both sides of `eq:curl-average` vanish at
 `p' = p_{μν}(y)` if `A` vanishes on the bonds of the box of `p'`. -/
 theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
@@ -211,11 +163,9 @@ theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
       z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → A ρ z = 0) :
     D1 b V' (Qstep h m k j V A) μ ν y - Q2step h m k j V (D1 a V A) μ ν y = 0 := by
   set R := boxR (up h m k j y) (loD h) (hiD h μ ν)
-  have hplus (κ : Fin 4) (z : Site (nn h m k (j + 1))) :
-      cPlus (up h m k j z) κ h = up h m k j (z + unit _ κ) := SFCov.ofs_up_single h m k j hj z κ
   have hQ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
       Qstep h m k j V A κ z = 0 := by
-    rw [← hplus] at h₁
+    rw [← cPlus_up hj] at h₁
     exact Qstep_apply_eq_zero hj V fun ρ w hw ↦
       hA ρ w (mem_of_inBox h₀ h₁ hw.1) (mem_of_inBox h₀ h₁ hw.2)
   obtain ⟨hR₀, hRμ, hRν, hRμν⟩ := regB_corners_subset_boxR hj hμν y
@@ -290,13 +240,12 @@ theorem exists_norm_QstepT_Ds2_sub_Ds2_Q2stepT_le (N h : ℕ) :
           s + unit _ μ ∈ boxR (up h m k j y) (loD h) (hiD h κ ν)
       · obtain ⟨hP, hκ, hν, hZy⟩ := H κ ν y hκν hs.1 hs.2
         rw [ite_eq_left (mem_plaqReaders hj hκν.ne hs.1)]
-        refine (norm_ntr_mul_le_opNorm _ _).trans ((mul_le_mul hZy (hR hj hn hV a hκν.ne hω hωc
-          (norm_nonneg X) hP hκ hν fun ρ z _ _ ↦ norm_single1_apply_le μ s X ρ z)
-          (norm_nonneg _) hM).trans_eq (by ring))
+        refine (RetainedNear.norm_ntr_mul_op _ _).trans
+          ((mul_le_mul hZy (hR hj hn hV a hκν.ne hω hωc (norm_nonneg X) hP hκ hν
+            fun ρ z _ _ ↦ norm_single1_apply_le μ s X ρ z) (norm_nonneg _) hM).trans_eq (by ring))
       · have h0 : r κ ν y = 0 := curlRemainder_eq_zero hj V V' a b hκν.ne fun ρ z hz hz' ↦
-          single1_apply_of_ne X fun e ↦ hs (by
-            obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 e
-            exact ⟨hz, hz'⟩)
+          (single1_apply ..).trans (ite_eq_right fun ⟨hρ, hz₀⟩ ↦
+            hs ⟨hz₀ ▸ hz, hρ ▸ hz₀ ▸ hz'⟩)
         rw [h0, mul_zero, ntr, Matrix.trace_zero, mul_zero, norm_zero]
         split_ifs <;> positivity
     have e := pairForm1_curlRemainderT hj V V' a hZ (single1 μ s X)

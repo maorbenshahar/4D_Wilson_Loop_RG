@@ -1,9 +1,12 @@
 module
 
-public import CoreLean.HessianOperator
+public import CoreLean.NC5a
+public import CoreLean.WilsonLoop.Core.BlockBoxes
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.LevelAverageComposite
-public import CoreLean.RelativeAverageKernelsUniform
+public import CoreLean.WilsonLoop.Core.WeightedPairingStar
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
+public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
 # The square of a one-step average
@@ -21,7 +24,6 @@ the suprema over the bonds within the distance `2L` of `b`, in units of the latt
 
 * `CoreLean.MultiscaleAverages.QstepT`: `Q(V)ᵀ`, with `⟨Q(V)ᵀZ, B⟩ = ⟨Z, Q(V)B⟩` for the pairings at
   every pair of spacings `a`, `La` (`pairForm1_QstepT`).
-* `CoreLean.MultiscaleAverages.blockIndex`: the block of a site.
 
 ## Main statements
 
@@ -90,88 +92,19 @@ theorem norm_le_of_forall_norm_ntr_mul_le {X : Mat} {c : ℝ}
       _ ≤ N * (c * ‖X‖) := h1.trans (by gcongr)
       _ = N * c * ‖X‖ := by ring
 
-/-- `|tr(XY)| ≤ ‖X‖ ‖Y‖`. -/
-theorem norm_ntr_mul_le_opNorm (X Y : Mat) : ‖ntr (X * Y)‖ ≤ ‖X‖ * ‖Y‖ := by
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · rw [Subsingleton.elim (X * Y) 0, ntr, Matrix.trace_zero, mul_zero, norm_zero]
-    positivity
-  · exact (norm_ntr_mul_le X Y).trans
-      (mul_le_mul (hs_le_opNorm hN X) (hs_le_opNorm hN Y) (hs_nonneg Y) (norm_nonneg X))
-
-/-- A matrix is determined by its pairings. -/
-theorem eq_of_forall_ntr_mul_eq {X Y : Mat} (h : ∀ Z : Mat, ntr (Z * X) = ntr (Z * Y)) : X = Y := by
-  have := norm_le_of_forall_norm_ntr_mul_le (X := X - Y) (c := 0) fun Z ↦ by
-    rw [mul_sub, ntr_sub, h, sub_self, norm_zero, zero_mul]
-  rwa [mul_zero, norm_le_zero_iff, sub_eq_zero] at this
-
-/-- A form carried by one bond vanishes at the other bonds. -/
-theorem single1_apply_of_ne {n : ℕ} {μ ν : Fin 4} {s z : Site n} (X : Mat)
-    (h : (ν, z) ≠ (μ, s)) : single1 μ s X ν z = 0 := by
-  by_cases hν : ν = μ
-  · subst hν
-    rw [single1, Pi.single_eq_same, Pi.single_eq_of_ne]
-    rintro rfl
-    exact h rfl
-  · rw [single1, Pi.single_eq_of_ne hν, Pi.zero_apply]
-
 /-- A form carried by one bond is at most its value there. -/
 theorem norm_single1_apply_le {n : ℕ} (μ : Fin 4) (s : Site n) (X : Mat) (ν : Fin 4)
     (z : Site n) : ‖single1 μ s X ν z‖ ≤ ‖X‖ := by
-  by_cases h : (ν, z) = (μ, s)
-  · obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 h
-    simp [single1]
-  · rw [single1_apply_of_ne X h, norm_zero]
-    exact norm_nonneg X
+  by_cases h : ν = μ <;> by_cases h' : z = s <;> simp [single1, h, h']
 
 /-- The pairing with a form carried by one bond is the trace at this bond. -/
 theorem pairForm1_single1 {n : ℕ} [NeZero n] (a : ℂ) (μ : Fin 4) (s : Site n) (X : Mat)
     (B : Form1 N n) : pairForm1 a (single1 μ s X) B = a ^ 4 * ntr (X * B μ s) := by
-  rw [pairForm1_apply', Finset.sum_eq_single μ]
-  · rw [wpair_apply, Finset.sum_eq_single s]
-    · simp [single1]
-    · intro s' _ hs'
-      simp [single1, hs', ntr]
-    · simp
-  · intro ν _ hν
-    simp [single1, hν]
-  · simp
-
-/-- The distance of a mean to a point is at most that of its terms. -/
-theorem norm_inv_smul_sum_sub_le {ι E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {s : Finset ι} {c : ℕ} (hc : 0 < c) (hs : #s = c) {f : ι → E} {v : E} {K : ℝ}
-    (h : ∀ i ∈ s, ‖f i - v‖ ≤ K) : ‖(c : ℂ)⁻¹ • ∑ i ∈ s, f i - v‖ ≤ K := by
-  have hc' : (c : ℂ) ≠ 0 := Nat.cast_ne_zero.2 hc.ne'
-  have e : (c : ℂ)⁻¹ • ∑ i ∈ s, f i - v = (c : ℂ)⁻¹ • ∑ i ∈ s, (f i - v) := by
-    rw [sum_sub_distrib, sum_const, hs, smul_sub, ← Nat.cast_smul_eq_nsmul ℂ, inv_smul_smul₀ hc']
-  rw [e, norm_smul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ (by positivity)]
-  exact (norm_sum_le_of_le _ h).trans_eq (by rw [sum_const, hs, nsmul_eq_mul])
+  rw [pairForm1_apply, pair1_single1]
 
 /-! ### The perturbation of the average at one bond -/
 
 namespace RelativeAverage
-
-/-- Two sites of the box of a bond have the distance at most `4h + 1`. -/
-theorem dinf_le_of_inBoxB {n : ℕ} [NeZero n] {y : Site n} {h : ℕ} {κ : Fin 4} {z z' : Site n}
-    (hz : Bm y h z ∨ Bp y h κ z) (hz' : Bm y h z' ∨ Bp y h κ z') : dinf z z' ≤ 4 * h + 1 := by
-  have key : ∀ {w : Site n}, Bm y h w ∨ Bp y h κ w →
-      ∀ σ, -(h : ℤ) ≤ rep y h w σ ∧ rep y h w σ ≤ 3 * h + 1 := by
-    rintro w (hw | hw) σ
-    · have := hw σ
-      omega
-    · by_cases hσ : σ = κ
-      · have := (hw σ).2 hσ
-        omega
-      · have := (hw σ).1 hσ
-        omega
-  refine Finset.sup_le fun σ _ ↦ ?_
-  have e : z σ - z' σ = ((rep y h z σ - rep y h z' σ : ℤ) : ZMod n) := by
-    rw [Int.cast_sub, rep_cast, rep_cast]
-    ring
-  rw [e]
-  refine (cd_intCast_le _).trans ?_
-  have h₁ := key hz σ
-  have h₂ := key hz' σ
-  omega
 
 /-- **The linear part of the average near the trivial configuration** (Core,
 `prop:relative-average`(vii)): if `V = e^{iA}` with `‖A‖ ≤ δ` on the box of a bond, then
@@ -226,11 +159,6 @@ def QstepT (V : Config N (nn h m k j)) :
 
 variable {h m k j}
 
-/-- `⟨A, A'⟩` at the spacing `a` is `a⁴` times the pairing at the spacing `1`. -/
-theorem _root_.CoreLean.ConcretePairing.pairForm1_mul {n : ℕ} [NeZero n] (a b : ℂ)
-    (A A' : Form1 N n) : pairForm1 (a * b) A A' = a ^ 4 * pairForm1 b A A' := by
-  simp only [pairForm1_apply', wpair_apply, mul_sum, mul_pow, mul_assoc]
-
 /-- **`⟨Q(V)ᵀZ, B⟩ = ⟨Z, Q(V)B⟩`** for the pairings at the spacings `a` and `La`. -/
 theorem pairForm1_QstepT (V : Config N (nn h m k j)) (a : ℂ) (Z : Form1 N (nn h m k (j + 1)))
     (B : Form1 N (nn h m k j)) :
@@ -238,7 +166,9 @@ theorem pairForm1_QstepT (V : Config N (nn h m k j)) (a : ℂ) (Z : Form1 N (nn 
       pairForm1 (a * (2 * h + 1 : ℕ)) Z (Qstep h m k j V B) := by
   have e := transpose_spec _ (pairForm1 ((2 * h + 1 : ℕ) : ℂ)) (pairForm1_nondegenerate one_pos)
     (Qstep h m k j V) Z B
-  rw [pairForm1_mul, ← e, ← QstepT, ← pairForm1_mul, Complex.ofReal_one, mul_one]
+  rw [pairForm1_mul_spacing, LinearMap.smul_apply, LinearMap.smul_apply, ← e, ← QstepT,
+    ← LinearMap.smul_apply, ← LinearMap.smul_apply, ← pairForm1_mul_spacing, Complex.ofReal_one,
+    mul_one]
 
 /-- The value of `Q(V)ᵀZ` at a bond, tested with a matrix. -/
 theorem ntr_mul_QstepT (V : Config N (nn h m k j)) (Z : Form1 N (nn h m k (j + 1))) (X : Mat)
@@ -249,77 +179,6 @@ theorem ntr_mul_QstepT (V : Config N (nn h m k j)) (Z : Form1 N (nn h m k (j + 1
   rw [pairForm1_symm, pairForm1_single1, one_pow, one_mul, one_mul, pairForm1_symm] at e
   rw [e, pairForm1_apply', mul_sum]
   simp only [wpair_apply, mul_sum]
-
-/-! ### The blocks -/
-
-/-- **The block of a site**: the site `y` of `T^{(j+1)}` with `s ∈ B(Ly)`. -/
-def blockIndex (hj : j < k) (s : Site (nn h m k j)) : Site (nn h m k (j + 1)) :=
-  ((Equiv.ofBijective _ (RetainedUnit.blockDec_bijective h m k j hj)).symm s).1
-
-@[simp]
-theorem blockIndex_ofs (hj : j < k) (y : Site (nn h m k (j + 1))) (x : Pts h) :
-    blockIndex hj (ofs (up h m k j y) (offP h x)) = y :=
-  congrArg Prod.fst ((Equiv.ofBijective _
-    (RetainedUnit.blockDec_bijective h m k j hj)).symm_apply_apply (y, x))
-
-theorem exists_eq_ofs_blockIndex (hj : j < k) (s : Site (nn h m k j)) :
-    ∃ x : Pts h, s = ofs (up h m k j (blockIndex hj s)) (offP h x) :=
-  ⟨_, ((Equiv.ofBijective _
-    (RetainedUnit.blockDec_bijective h m k j hj)).apply_symm_apply s).symm⟩
-
-theorem blockIndex_ofs_of_inM (hj : j < k) (y : Site (nn h m k (j + 1))) {v : Fin 4 → ℤ}
-    (hv : InM h v) : blockIndex hj (ofs (up h m k j y) v) = y := by
-  have e : offP h (fun σ ↦ ⟨(v σ + h).toNat, by have := hv σ; omega⟩) = v := funext fun σ ↦ by
-    have := hv σ
-    simp only [offP]
-    omega
-  rw [← e, blockIndex_ofs]
-
-/-- The bonds of `T^{(j+1)}` whose averages can read the bonds which start at `s`. -/
-def readers (hj : j < k) (s : Site (nn h m k j)) (κ : Fin 4) : Finset (Site (nn h m k (j + 1))) :=
-  {blockIndex hj s, blockIndex hj s - unit _ κ}
-
-theorem mem_readers_of_boxBond (hj : j < k) {κ ν : Fin 4} {y : Site (nn h m k (j + 1))}
-    {s : Site (nn h m k j)} (hb : BoxBond (up h m k j y) h κ ν s) : y ∈ readers hj s κ := by
-  rw [← StraightExtension.ofs_rep (up h m k j y) h s, readers]
-  rcases hb.1 with hs | hs
-  · rw [blockIndex_ofs_of_inM hj y hs]
-    exact mem_insert_self _ _
-  · have hv : InM h (rep (up h m k j y) h s - Pi.single κ ((2 * h + 1 : ℕ) : ℤ)) := fun σ ↦ by
-      by_cases hσ : σ = κ
-      · have := (hs σ).2 hσ
-        subst hσ
-        simp only [Pi.sub_apply, Pi.single_eq_same]
-        omega
-      · have := (hs σ).1 hσ
-        simpa [Pi.single_eq_of_ne hσ] using this
-    have e := blockIndex_ofs_of_inM hj (y + unit _ κ) hv
-    rw [← SFCov.ofs_up_single h m k j hj, ofs_ofs, add_sub_cancel] at e
-    rw [e, add_sub_cancel_right]
-    exact mem_insert_of_mem (mem_singleton_self y)
-
-/-- The points of the lines of a bond lie in its box. -/
-theorem line_mem_box (hj : j < k) (y : Site (nn h m k (j + 1))) (μ : Fin 4) (x : Pts h) {t : ℕ}
-    (ht : t < 2 * h + 1) :
-    Bm (up h m k j y) h (ofs (up h m k j y) (offP h x) + t • unit _ μ) ∨
-      Bp (up h m k j y) h μ (ofs (up h m k j y) (offP h x) + t • unit _ μ) := by
-  have hn := four_mul_add_two_le_nn h m k j hj
-  have hx := offP_inM h x
-  rw [← natCast_zsmul, ← ofs_add_single]
-  by_cases h' : offP h x μ + t ≤ h
-  · refine Or.inl (bm_ofs hn fun σ ↦ ?_)
-    have := hx σ
-    by_cases hσ : σ = μ
-    · subst hσ
-      simp only [Pi.add_apply, Pi.single_eq_same]
-      omega
-    · simpa [Pi.single_eq_of_ne hσ] using this
-  · refine Or.inr (bp_ofs hn fun σ ↦ ⟨fun hσ ↦ ?_, fun hσ ↦ ?_⟩)
-    · simpa [Pi.single_eq_of_ne hσ] using hx σ
-    · have := hx σ
-      subst hσ
-      simp only [Pi.add_apply, Pi.single_eq_same]
-      omega
 
 /-! ### The trivial configuration -/
 
@@ -340,7 +199,9 @@ theorem QstepT_one_apply (hj : j < k) (Z : Form1 N (nn h m k (j + 1))) (μ : Fin
     QstepT h m k j 1 Z μ s = ((2 * h + 1 : ℕ) : ℂ)⁻¹ • ∑ t ∈ range (2 * h + 1),
       Z μ (blockIndex hj (s - t • unit _ μ)) := by
   have hL : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  refine eq_of_forall_ntr_mul_eq fun X ↦ ?_
+  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
+  rw [mul_sub, ntr_sub, sub_eq_zero]
+  generalize star (_ : Mat) = X
   have hsum (y : Site (nn h m k (j + 1))) :
       ntr (Qstep h m k j 1 (single1 μ s X) μ y * Z μ y) = (((2 * h + 1 : ℕ) : ℂ) ^ 5)⁻¹ *
         ∑ x : Pts h, ∑ t ∈ range (2 * h + 1),
@@ -374,15 +235,6 @@ theorem QstepT_one_apply (hj : j < k) (Z : Form1 N (nn h m k (j + 1))) (μ : Fin
     simp [single1, hκ, ntr]
   · simp
 
-/-- A site lies in the box of the bond in the direction `μ` from the block of `s - t e_μ`. -/
-theorem mem_box_blockIndex_sub (hj : j < k) (μ : Fin 4) (s : Site (nn h m k j)) {t : ℕ}
-    (ht : t < 2 * h + 1) :
-    Bm (up h m k j (blockIndex hj (s - t • unit _ μ))) h s ∨
-      Bp (up h m k j (blockIndex hj (s - t • unit _ μ))) h μ s := by
-  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (s - t • unit _ μ)
-  have := line_mem_box hj (blockIndex hj (s - t • unit _ μ)) μ x ht
-  rwa [← hx, sub_add_cancel] at this
-
 /-- **The oscillation term** (Supplement, the proof of `lem:average-square`): `Q(1)ᵀQ(1)Y` at a bond
 is a mean of the values of `Y` at the bonds of the same direction within the distance `2L`. -/
 theorem norm_QstepT_one_Qstep_one_sub_le (hj : j < k) (Y : Form1 N (nn h m k j)) (μ : Fin 4)
@@ -400,9 +252,8 @@ theorem norm_QstepT_one_Qstep_one_sub_le (hj : j < k) (Y : Form1 N (nn h m k j))
 /-- `Q(1)` does not increase the supremum norm. -/
 theorem norm_Qstep_one_apply_le {B : Form1 N (nn h m k j)} {M : ℝ} (hB : ∀ ν z, ‖B ν z‖ ≤ M)
     (μ : Fin 4) (y : Site (nn h m k (j + 1))) : ‖Qstep h m k j 1 B μ y‖ ≤ M := by
-  rw [Qstep_one_apply_sum, ← sub_zero ((_ : ℂ) • _)]
-  exact norm_inv_smul_sum_sub_le (by positivity) (by simp [Pts, pow_succ])
-    fun p _ ↦ by rw [sub_zero]; exact hB _ _
+  rw [Qstep_one_apply_sum]
+  exact norm_inv_smul_sum_le (by positivity) (by simp [Pts, pow_succ]) fun p _ ↦ hB _ _
 
 /-! ### The perturbation of the transpose -/
 
@@ -431,12 +282,10 @@ theorem norm_QstepT_sub_QstepT_one_le (hj : j < k) {V : Config N (nn h m k j)} {
         if y ∈ readers hj s κ then ε * ‖X‖ * M else 0 := by
     by_cases hb : BoxBond (up h m k j y) h κ μ s
     · rw [ite_eq_left (mem_readers_of_boxBond hj hb)]
-      exact (norm_ntr_mul_le_opNorm _ _).trans
+      exact (RetainedNear.norm_ntr_mul_op _ _).trans
         (mul_le_mul (hV κ y hb X) (hZ κ y hb) (norm_nonneg _) (by positivity))
     · have h0 : ∀ ν z, BoxBond (up h m k j y) h κ ν z → single1 μ s X ν z = 0 := fun ν z hz ↦
-        single1_apply_of_ne X fun e ↦ hb (by
-          obtain ⟨rfl, rfl⟩ := Prod.ext_iff.1 e
-          exact hz)
+        (single1_apply ..).trans (ite_eq_right fun ⟨hν, hs⟩ ↦ hb (hν ▸ hs ▸ hz))
       rw [Qstep_apply_eq_zero hj V h0, Qstep_apply_eq_zero hj 1 h0, sub_self, zero_mul, ntr,
         Matrix.trace_zero, mul_zero, norm_zero]
       split_ifs <;> positivity
@@ -506,9 +355,8 @@ theorem exists_norm_QstepT_Qstep_sub_le (N h : ℕ) :
       _ = (1 + C * c) * M := by ring
   have h₁ := norm_QstepT_one_Qstep_one_sub_le hj Y μ s hK
   have h₂ : ‖QstepT h m k j 1 (Qstep h m k j V Y - Qstep h m k j 1 Y) μ s‖ ≤ C * δ * M := by
-    rw [QstepT_one_apply hj, ← sub_zero ((_ : ℂ) • _)]
-    refine norm_inv_smul_sum_sub_le (Nat.succ_pos _) (card_range _) fun t ht ↦ ?_
-    rw [sub_zero]
+    rw [QstepT_one_apply hj]
+    refine norm_inv_smul_sum_le (Nat.succ_pos _) (card_range _) fun t ht ↦ ?_
     exact hE (mem_box_blockIndex_sub hj μ s (mem_range.1 ht)) hM hY
   have h₃ := norm_QstepT_sub_QstepT_one_le hj (V := V) (μ := μ) (s := s) (ε := C * δ)
     (by positivity) (by positivity) (fun κ y hb X ↦ hE hb.1 (norm_nonneg X) fun ν z _ ↦
