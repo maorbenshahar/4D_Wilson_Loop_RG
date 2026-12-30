@@ -4477,6 +4477,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Continuou
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.UniformConvergence
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Order.SSupImage
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Polish
