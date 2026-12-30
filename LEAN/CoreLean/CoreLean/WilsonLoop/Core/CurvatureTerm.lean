@@ -118,3 +118,7 @@ theorem exists_curvatureTerm_sources (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
         simp only [curvSource1On, curvSource0On, Pi.add_apply]
         linarith
     _ ≤ _ := by linarith [add_le_add h₁ h₂]
+
+end MultiscaleAverages
+
+end CoreLean

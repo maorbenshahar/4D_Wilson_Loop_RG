@@ -91,16 +91,6 @@ theorem commPBil_sub_right (P Q Q' : Fin 4 → Mat) :
 @[simp] theorem commPBil_zero_left (Q : Fin 4 → Mat) : commPBil 0 Q = 0 := by
   simpa using commPBil_smul_left 0 0 Q
 
-/-- The commutators commute with the adjoint action, bond by bond. -/
-theorem Ad_commPBil (u : GLN) (P Q : Fin 4 → Mat) :
-    Ad u (commPBil P Q) = commPBil (fun i ↦ Ad u (P i)) (fun i ↦ Ad u (Q i)) := by
-  simp only [commPBil, plaqPairs, brk, List.map_cons, List.map_nil, List.sum_cons,
-    List.sum_nil, Ad_smul, Ad_add, Ad_sub, Ad_mul_mul, add_zero]
-
-/-- The trace pairing is invariant under the adjoint action. -/
-theorem ntr_Ad_mul_Ad (u : GLN) (X Y : Mat) : ntr (Ad u X * Ad u Y) = ntr (X * Y) := by
-  rw [ntr_Ad_mul, ← Ad_mul, inv_mul_cancel, Ad_one]
-
 /-- The bilinear algebra of Supplement `lem:curvature-term`: `C[P, Q] - C[P₀, Q₀]` is
 `C[P - P₀, Q] + C[P₀, Q - Q₀]`, paired with a matrix `W`. -/
 theorem ntr_commPBil_sub (P Q P₀ Q₀ : Fin 4 → Mat) (W : Mat) :
@@ -340,7 +330,7 @@ theorem hessBilCommPart_eq_sum_readers (hj : j < k) (a : ℂ) (V : Config N (nn 
   rw [sum_comm, sum_comm (s := univ (α := Site (nn h m k (j + 1))))]
   refine sum_congr rfl fun ν _ ↦ ?_
   split_ifs
-  · simp only [← Ad_commPBil, ntr_Ad_mul_Ad, ← mul_sum]
+  · simp only [SFCov.commPBil_Ad, SFCov.ntr_Ad_Ad, ← mul_sum]
     have e := sum_readers_translate hj μ ν fun z ↦
       ntr (commPBil (pexp T V μ ν z) (pexp B V μ ν z) * imW (plaq V μ ν z))
     simp only [readerSite]
