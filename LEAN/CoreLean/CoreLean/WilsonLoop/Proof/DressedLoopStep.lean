@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -214,6 +215,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
+  -- L5 of U15-6, the first family on one torus and its coefficient ([WL] `eq:beta-definition`).
+  have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
+  have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   -- For the formulation on Core runs, compare the families entering the step on the covers
   -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
   have _ := @HistoryRun.agree_and_freshAgree

@@ -5,7 +5,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
-public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
+public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -308,10 +308,11 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- prefactor of the step as the normalisation of the level ([WL] lem:zero-coupling-family, the
   -- proof) and the old totals through old families on one torus (Core def:old-terms), for the
   -- first family of the step of a density on a frame (Core thm:step-density(ii)), with the
-  -- thresholds chosen before the step; the sequence of the step is a level sequence. Left: the
-  -- frame's steps within the thresholds, the old families of the frame as `IsOldFamiliesOn`, and
-  -- the first family `𝒯.E` read on the level (its real part).
+  -- thresholds chosen before the step. L5 reads the real part on the level and gives the
+  -- coefficient. The run must supply the frame inequalities and the old families on this torus.
   have _ := @StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies
+  have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
+  have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   have _ := @TorusStep.geo_S_eq_levelSeqDom
   have _ := @StepWorld.fortyNine_le_L
   -- [WL] `eq:beta-definition` along the covers of a torus: a coefficient of the families of every
