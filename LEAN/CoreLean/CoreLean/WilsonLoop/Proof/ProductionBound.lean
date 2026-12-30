@@ -90,7 +90,9 @@ def weightedSize (θ b νe : ℝ) (S : ℝ≥0∞) : ℝ≥0∞ :=
       A.toInsertionGroup.domain.card) * S
 
 /-- The cube estimate of [WL] `thm:size-bound`, `eq:size-bound-new`, with the
-product majorants `B` of `eq:group-product` and the bracket of rooted totals `R`. -/
+product majorants `B` and the bracket of rooted totals `R`. Under `Eα + Eβ + Eo ≤ ν / 2`,
+`thm:size-bound` must supply this estimate with `B G = P(G)` from `eq:group-product` and
+`R = sizeBoundTotal ν Eα Eβ Eo` for the totals of `eq:rooted-totals`. -/
 def SizeBound (ν νe R : ℝ) (B : StepGroup hk F P → ℝ) : Prop :=
   ∀ Δ, ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inr Δ)}.indicator
     (fun A ↦ A.weightedSize 0 (5 / 2 * ν) νe (ENNReal.ofReal (B A))) A ≤
@@ -126,6 +128,25 @@ theorem weightedSize_le {θ r B : ℝ} {S : ℝ≥0∞} (hν : 0 ≤ ν) (hr : r
     (mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (hexp _)) (Nat.cast_nonneg _))
     (by norm_num)
 
+/-- At most two fixed cubes cover the groups made at a given cube or traversal
+([WL] `cor:production-bound`). -/
+theorem exists_cubes_of_isMadeAt {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size}
+    {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ a)
+    (p : (κ × ℕ) ⊕ (C.pi (k + 1) hk).Idx) :
+    ∃ u : Finset (C.pi (k + 1) hk).Idx, #u ≤ 2 ∧
+      ∀ A : StepGroup hk F P, A.IsMadeAt p → ∃ Δ ∈ u, A.IsMadeAt (.inr Δ) := by
+  cases p with
+  | inr Δ => exact ⟨{Δ}, by simp, fun A hA ↦ ⟨Δ, mem_singleton_self _, hA⟩⟩
+  | inl v =>
+    have hs : C.L ^ (k + 1) ≤ (C.pi (k + 1) hk).side := by
+      rw [C.pi_side]
+      exact Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+    obtain ⟨u, hu, h⟩ := hγ.exists_cubes_of_traversal hs v
+    refine ⟨u, hu, fun A hA ↦ ?_⟩
+    obtain ⟨Δ, hΔ, hmem⟩ := h A.toInsertionGroup hA.2
+    exact ⟨Δ, hΔ, hA.1, hmem⟩
+
 /-- [WL] `cor:production-bound`, `eq:size-bound`. Take `r = 0` for the production clause
 and `r = 7/16` for the cross and wrapping species. Only an upper bound on `θ` is needed. -/
 theorem tsum_production_le {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size}
@@ -140,18 +161,7 @@ theorem tsum_production_le {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size}
     ∑' A : StepGroup hk F P, {A | A.IsMadeAt p}.indicator
       (fun A ↦ A.weightedSize (θ A) ((1 + r) * ν) νe (S A)) A ≤
         ENNReal.ofReal (6 * Real.exp (2 * ν) / ν * R) := by
-  obtain ⟨u, hu, hcov⟩ : ∃ u : Finset (C.pi (k + 1) hk).Idx, #u ≤ 2 ∧
-      ∀ A : StepGroup hk F P, A.IsMadeAt p → ∃ Δ ∈ u, A.IsMadeAt (.inr Δ) := by
-    cases p with
-    | inr Δ => exact ⟨{Δ}, by simp, fun A hA ↦ ⟨Δ, mem_singleton_self _, hA⟩⟩
-    | inl v =>
-      have hs : C.L ^ (k + 1) ≤ (C.pi (k + 1) hk).side := by
-        rw [C.pi_side]
-        exact Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
-      obtain ⟨u, hu, h⟩ := hγ.exists_cubes_of_traversal hs v
-      refine ⟨u, hu, fun A hA ↦ ?_⟩
-      obtain ⟨Δ, hΔ, hmem⟩ := h A.toInsertionGroup hA.2
-      exact ⟨Δ, hΔ, hA.1, hmem⟩
+  obtain ⟨u, hu, hcov⟩ := exists_cubes_of_isMadeAt (F := F) (P := P) hγ p
   let w := fun A : StepGroup hk F P ↦ A.weightedSize 0 (5 / 2 * ν) νe (ENNReal.ofReal (B A))
   let U := fun Δ ↦ {A : StepGroup hk F P | A.IsMadeAt (.inr Δ)}
   calc

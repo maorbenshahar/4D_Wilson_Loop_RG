@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 
 ## Main definitions and statements
 
+* `oldRootedTotal` is the contribution of the old members and occurrences.
 * `sizeBoundTotal` is the bracket in the ordinary size bound.
 * `productionConstant` is the constant of the production clause.
 * `eventually_sizeBoundTotal_le` leaves half of this constant for the operation.
@@ -33,6 +34,11 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+/-- The total `E_o` for old members and occurrences in [WL] `eq:rooted-totals`,
+with box count `K`, production constant `CS'` and old sum `E`. -/
+def oldRootedTotal (K CS' E ρ : ℝ) : ℝ :=
+  Real.exp (1 / 60) * K * E + 6 * K * CS' * ρ
+
 /-- The four contributions in [WL] `eq:size-bound-new`, with `A = Eα`, `B = Eβ`, `O = Eo`. -/
 def sizeBoundTotal (ν A B O : ℝ) : ℝ :=
   A + B + 2 / ν * (A + B + O) * O + 2 / ν * (B + O) * A
@@ -42,6 +48,12 @@ passage from cubes to traversals. -/
 def productionConstant (ν β₀ Cα : ℝ) : ℝ :=
   6 * Real.exp (2 * ν) / ν * (1 + β₀) ^ 6 * Cα
 
+/-- Nonnegativity of the constant in [WL] `eq:size-constant`. -/
+theorem productionConstant_nonneg {ν Cα : ℝ} (β₀ : ℝ) (hν : 0 ≤ ν) (hα : 0 ≤ Cα) :
+    0 ≤ productionConstant ν β₀ Cα := by
+  unfold productionConstant
+  positivity
+
 /-- [WL] `cor:production-bound`, last assertion, with `3/2` in place of `2` to allow
 for the groups of the operation. Use any sufficiently small common upper bound `δ`
 for `ρ` and `ϖ`. Here `K` is the box count and `E` is the old sum. -/
@@ -50,13 +62,14 @@ theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ ρ ρ' ϖ E : ℝ, 0 ≤ ρ → ρ ≤ δ → 0 ≤ ϖ → ϖ ≤ δ →
       0 ≤ E → E ≤ CE * ρ → ρ ≤ (1 + β₀) ^ 6 * ρ' →
       6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * ρ) (Cβ * ϖ * E)
-        (Real.exp (1 / 60) * K * E + 6 * K * productionConstant ν β₀ Cα * ρ) ≤
+        (oldRootedTotal K (productionConstant ν β₀ Cα) E ρ) ≤
       3 / 2 * productionConstant ν β₀ Cα * ρ' := by
   let O := Real.exp (1 / 60) * K * CE + 6 * K * productionConstant ν β₀ Cα
   let B := fun δ : ℝ ↦ Cβ * δ * CE
   let f := fun δ : ℝ ↦ Cα + B δ + 2 / ν * (Cα + B δ + O) * O * δ +
     2 / ν * (B δ + O) * Cα * δ
-  have hO : 0 ≤ O := by unfold O productionConstant; positivity
+  have hC := productionConstant_nonneg β₀ hν.le hα.le
+  have hO : 0 ≤ O := by unfold O; positivity
   have hf : Tendsto f (𝓝[>] 0) (𝓝 (f 0)) := by
     apply Continuous.continuousWithinAt
     unfold f B
@@ -72,9 +85,8 @@ theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
     unfold B
     rw [mul_assoc (Cβ * δ)]
     gcongr
-  have hO' : Real.exp (1 / 60) * K * E + 6 * K * productionConstant ν β₀ Cα * ρ ≤
-      O * ρ := by
-    unfold O
+  have hO' : oldRootedTotal K (productionConstant ν β₀ Cα) E ρ ≤ O * ρ := by
+    unfold oldRootedTotal O
     rw [add_mul, mul_assoc (Real.exp _ * K)]
     gcongr
   have hmain : sizeBoundTotal ν (Cα * ρ) (B δ * ρ) (O * ρ) ≤ f δ * ρ := by
@@ -84,7 +96,9 @@ theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
       _ ≤ _ := by unfold f; gcongr
   calc
     _ ≤ 6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * ρ) (B δ * ρ) (O * ρ) := by
-      have hC : 0 ≤ productionConstant ν β₀ Cα := by unfold productionConstant; positivity
+      have : 0 ≤ oldRootedTotal K (productionConstant ν β₀ Cα) E ρ := by
+        unfold oldRootedTotal
+        positivity
       unfold sizeBoundTotal
       gcongr
     _ ≤ 6 * Real.exp (2 * ν) / ν * (3 / 2 * Cα * ((1 + β₀) ^ 6 * ρ')) := by
@@ -103,7 +117,7 @@ theorem ClassParameterConstants.eventually_productionBound_le {A₁ p₀ : ℝ}
       0 ≤ ϖ → ϖ ≤ Cϖ / cutoffRadius 1 p ĝ → 0 ≤ E → E ≤ CE * P.rho g →
       P.rho g ≤ (1 + β₀) ^ 6 * ρ' →
       6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν (Cα * P.rho g) (Cβ * ϖ * E)
-        (Real.exp (1 / 60) * K * E + 6 * K * productionConstant ν β₀ Cα * P.rho g) ≤
+        (oldRootedTotal K (productionConstant ν β₀ Cα) E (P.rho g)) ≤
       3 / 2 * productionConstant ν β₀ Cα * ρ' := by
   have hpos : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ := self_mem_nhdsWithin
   obtain ⟨δ, hδ, hsmall⟩ := (hpos.and (eventually_sizeBoundTotal_le β₀ hν hα hβ hCE hK)).exists
