@@ -1464,6 +1464,7 @@ public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.Label
 public import CoreLean.WilsonLoop.Core.LabelActionStages
 public import CoreLean.WilsonLoop.Core.LabelActionStationary
+public import CoreLean.WilsonLoop.Core.LabelAgreeAbove
 public import CoreLean.WilsonLoop.Core.LabelAgreeFrom
 public import CoreLean.WilsonLoop.Core.LabelBackground
 public import CoreLean.WilsonLoop.Core.LabelBackgroundLocality
@@ -2529,6 +2530,7 @@ public import CoreLean.WilsonLoop.Core.RemainderBackground
 public import CoreLean.WilsonLoop.Core.RepPart
 public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
+public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.ResponseOperator
 public import CoreLean.WilsonLoop.Core.ResummedTermUnion
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
