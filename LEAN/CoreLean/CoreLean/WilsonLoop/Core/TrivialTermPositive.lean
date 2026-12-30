@@ -168,6 +168,13 @@ theorem stepTermW_eq_restrict_of_toBlock_eq (hΛ : t.label.NoLargeFields)
     stepTermW y = GField.restrict _ V :=
   (T.stepNewField_eq_iff_of_univ (Label.coe_univRegion hΛ)).1 hy
 
+/-- A field of the new term of `Ω_{n+1} = 𝕋` over the trivial block field has `W = 1`
+(`stepTermW_eq_restrict_of_toBlock_eq`). -/
+theorem stepTermW_eq_one_of_toBlock_eq_one (hΛ : t.label.NoLargeFields)
+    {y : t.stepTermField c f T (Label.univRegion hΛ) ∅ univ}
+    (hy : t.stepTermToBlock c f T (Label.univRegion hΛ) ∅ univ y = 1) : stepTermW y = 1 :=
+  stepTermW_eq_restrict_of_toBlock_eq hΛ hy
+
 /-- **The new term of `(𝕋, ∅, 𝕋)` is positive over a block field** (Core, `lem:step-term`,
 `def:step-operation`; [WL] `lem:background-averages`, `sec:reference-gas`): for a positive term
 without large fields, under the hypotheses with which the step carries a factor (`StepFactorHyp`:

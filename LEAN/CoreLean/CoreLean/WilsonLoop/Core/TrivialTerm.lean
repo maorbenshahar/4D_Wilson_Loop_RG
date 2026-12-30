@@ -47,7 +47,8 @@ the order `0` the value is `1`.
   term without large fields, over every field `W` of `𝒲` with `χ_{n+1}(𝕋) ≠ 0`, if the old term is
   continuous and positive at the field `eq:step-field` of `A = 0`
   (`fibreField_eq_stepEvaluationFieldAt`); `stepTermIntegrand_univ_pos_of_complex` for the complex
-  functions `Φ` of the terms.
+  functions `Φ` of the terms.  `stepTermIntegrand_univ_one_pos` and
+  `stepTermIntegrand_univ_one_pos_of_complex` are the cases of the trivial field.
 
 ## Implementation notes
 
@@ -717,6 +718,21 @@ theorem stepOuterWeight_pos {Vout : ℓ.stepOutBonds Ω → G.carrier}
     (((IsRealCoordinateSetting.of_gField hS).isRealUnitAverage H.cubeTest.hG H.cubeTest.hr C.odd_L
       ((by norm_num : 2 ≤ 3).trans (C.three_le_cellNum_succ hk))).centralFactor_pos H.cubeTest.hG)
 
+/-- The test function `χ_{n+1}(𝕋)` does not vanish over `W = 1` (`regionTest_one`). -/
+private theorem regionTest_stepNewField_one_ne_zero (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    H.regionTest (n + 1) hk ((C.r (n + 1) hk).unionSites Ω)
+      (H.stepNewField ℓ T.hLR Ω 1 (T.outField Ω Vout)) ≠ 0 := by
+  rw [H.stepNewField_one hΩ, T.minimiserSetting.regionTest_one T.hyp.numbers.κs_pos]
+  exact one_ne_zero
+
+/-- **The outer weight `χ_{n+1}(Ω_{n+1}) e^{E₀} z^{(n)}` is positive over `W = 1` at
+`Ω_{n+1} = 𝕋`** (Core, `eq:step-identity`; [WL] `sec:reference-gas`): `stepOuterWeight_pos` at the
+trivial field. -/
+theorem stepOuterWeight_one_pos (Vout : ℓ.stepOutBonds Ω → G.carrier) :
+    0 < H.stepOuterWeight ℓ T.hLR Ω (T.W Ω).sites T.V T.g 1 (T.outField Ω Vout) :=
+  T.stepOuterWeight_pos (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout)
+
 /-- **The step keeps the positivity of a term without large fields** (Core, `lem:step-term`,
 `eq:step-operation`; [WL] `lem:background-averages`, `sec:reference-gas`): let `W` be a field of `𝒲`
 at which `χ_{n+1}(𝕋)` does not vanish, and `Φ ≥ 0` a bounded Borel function of the old term which
@@ -770,6 +786,22 @@ theorem stepTermIntegrand_univ_pos (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadiu
     (T.stronglyMeasurable_indicator_fluctFactor hΦm.stronglyMeasurable Ω Vout hw) hb
     (Set.indicator_nonneg fun A hA ↦ fluctFactor_nonneg hw hA hΦ0) hpos Aout
 
+/-- **The step keeps the positivity of the trivial term at the trivial field** (Core,
+`lem:step-term`, `eq:step-operation`; [WL] `sec:reference-gas`, `eq:flat-value-ratio`): for a
+bounded Borel function `Φ ≥ 0` of the old term which is continuous and positive at the trivial
+field, the function under the operation of the new term of `(𝕋, ∅, 𝕋)` is positive over `W = 1`.
+It is `stepTermIntegrand_univ_pos` at the trivial field, where the field `eq:step-field` of `A = 0`
+is trivial (`fibreField_one`). -/
+theorem stepTermIntegrand_univ_one_pos (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n))
+    {Φ : GField G (C.cellNum n) → ℝ} (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c)
+    (hΦ0 : ∀ V, 0 ≤ Φ V) (hΦc : ContinuousAt Φ 1) (hΦ1 : 0 < Φ 1) (t' : ℝ≥0∞)
+    (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout :=
+  T.stepTermIntegrand_univ_pos hΩ hϑ hΦm hΦb hΦ0 (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout) (by rwa [T.fibreField_one hΩ])
+    (by rwa [T.fibreField_one hΩ]) t' Aout
+
 open scoped ComplexOrder in
 /-- **The step keeps the positivity of a term without large fields**, for a complex function
 `Φ ≥ 0` of the old term, as the reduced integrand which `CoreTerm.stepTermIntegrand` reads
@@ -793,6 +825,20 @@ theorem stepTermIntegrand_univ_pos_of_complex
     (Complex.measurable_re.comp hΦm) ⟨c, fun V ↦ (Complex.abs_re_le_norm _).trans (hc V)⟩
     (fun V ↦ (Complex.nonneg_iff.1 (hΦ0 V)).1) hw hχ (Complex.continuous_re.continuousAt.comp hΦc)
     (Complex.pos_iff.1 hΦ1).1 t' Aout)
+
+open scoped ComplexOrder in
+/-- **The step keeps the positivity of the trivial term at the trivial field**, for a complex
+function `Φ ≥ 0` of the old term, as the reduced integrand which `CoreTerm.stepTermIntegrand` reads
+(`stepTermIntegrand_univ_pos_of_complex` at the trivial field). -/
+theorem stepTermIntegrand_univ_one_pos_of_complex
+    (hϑ : H.ϑ n ≤ ENNReal.ofReal (H.stepRadius O n)) {Φ : GField G (C.cellNum n) → ℂ}
+    (hΦm : Measurable Φ) (hΦb : ∃ c, ∀ V, ‖Φ V‖ ≤ c) (hΦ0 : ∀ V, 0 ≤ Φ V)
+    (hΦc : ContinuousAt Φ 1) (hΦ1 : 0 < Φ 1) (t' : ℝ≥0∞) (Vout : ℓ.stepOutBonds Ω → G.carrier)
+    (Aout : (Label.StepChoice.ofCascade Ω ∅ univ).outerBonds univ → LieSpace H.cubeTest.hG) :
+    0 < T.stepTermIntegrand Ω ∅ t' univ Φ 1 Vout Aout :=
+  T.stepTermIntegrand_univ_pos_of_complex hΩ hϑ hΦm hΦb hΦ0 (T.one_mem_regularSet hΩ Vout)
+    (T.regionTest_stepNewField_one_ne_zero hΩ Vout) (by rwa [T.fibreField_one hΩ])
+    (by rwa [T.fibreField_one hΩ]) t' Aout
 
 end StepIdentitySetting
 
