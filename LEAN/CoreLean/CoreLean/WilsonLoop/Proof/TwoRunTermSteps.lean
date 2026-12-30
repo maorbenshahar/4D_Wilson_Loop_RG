@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
+import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -283,6 +284,14 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
