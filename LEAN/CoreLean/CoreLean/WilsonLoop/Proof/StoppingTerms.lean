@@ -92,7 +92,7 @@ estimates of a construction of [WL] with the labelled terms of its run
   all of them.
 * **The attached weights.**  [WL] `eq:attached-weight` takes `ω_A(X) = e^{C_w P(X)}` with
   `C_w = C_fam + 1`: the attached sum costs at most `C_fam P(X)` (`eq:carry-product`), and the
-  local scalar terms at most `8 C_lt Λ_* M R_n τ̂_n²` per block of side `M R_n`, which is at most
+  local scalar terms at most `C_□ Λ_* M R_n τ̂_n²` per block of side `M R_n`, which is at most
   `L⁴ (M R_n)⁴` by `eq:attached-condition`, hence at most `P(X)` in all.  This step, from costs
   `C_{A,n} ≤ w L⁴ (M R_n)⁴` per cube of side `M R_n` to the exponent `w P(X)`, is
   `Label.attachedExponent_le_mul_historyVolume`; the proof of `eq:term-bound` for `ℓ ≠ ℓ₀` uses it
@@ -317,11 +317,11 @@ over the nonempty families is at most `e^{I} - 1`; and the constant of the dress
 `B` (`def:dressed-loop`(iv) with `cor:remainder-sum`, used in the proof).
 
 The conclusion `1 ≤ ω_A(X) ≤ e^{B_h P(X)}` of [WL] is `one_le_attachedWeight` and
-`attachedWeight_le_exp_mul` (for `C_w ≤ B_h`).  [WL] `eq:attached-condition`,
-`8 C_lt Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`, which "holds for `γ_q` small", is no part of this statement:
-its proof uses it on the terms `ℓ ≠ ℓ₀`, where the local scalar terms then cost at most `e^{P(X)}`
-per component.  This is the `1` in `C_w = C_fam + 1`; the attached sum gives `C_fam`
-(`eq:carry-product`). -/
+`attachedWeight_le_exp_mul` (for `C_w ≤ B_h`). The proof uses [WL] `eq:attached-condition`,
+`C_□ Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`, with `C_□` a fixed multiple of `C_lt`. This holds for
+small `γ_q` and bounds the contribution of local scalar terms on `ℓ ≠ ℓ₀` by `e^{P(X)}`
+per component. This gives the `1` in `C_w = C_fam + 1`, with `C_fam` from `eq:carry-product`.
+The condition enters the proof only. -/
 structure TermBound (B I Cw : ℝ) : Prop where
   /-- `|E_const,K'| ≤ B_E(𝒞)` ([WL] `def:dressed-loop`(iv), `cor:remainder-sum`). -/
   norm_loopConstant_le : ‖T.loopConstant‖ ≤ B

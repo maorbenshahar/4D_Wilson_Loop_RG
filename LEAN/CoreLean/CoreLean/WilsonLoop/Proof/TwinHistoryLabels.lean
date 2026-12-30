@@ -54,17 +54,15 @@ through `TubeSetting.hasROperationData_historyDensity`.
   (which pin the depths) and the widths.
 * **The labels and the terms.**  The Lean run is in the first indexing of the Core
   (`lem:operation-gluing`): a treatment of the first class keeps the choices of the term, and terms
-  with the same label are merged in the labelled terms (`StoppingTerms`).  So the second half of
-  [WL] `lem:matched-decomposition` is a statement about labels, and the step from a label to a term
-  whose extra step is trivial (`exists_isTrivialAtFirstStep_of_mem_labels`) replaces a term whose
-  region born at the extra step was treated by one which never had it.
+  with the same label are merged in the labelled terms (`StoppingTerms`). For the label version
+  of [WL] `lem:matched-decomposition`, `exists_isTrivialAtFirstStep_of_mem_labels` seeks a
+  representative of the same label whose extra step was trivial.
 
 ## References
 
 * Supplement `S-def:matched-terms`, `S-lem:matched-terms`.
 * [WL] `lem:matched-decomposition`, `lem:shared-parameters`.
 * Core `def:treated-components`, the new label after `lem:r-integrals`, `lem:operation-gluing`.
-* MathePhysics/4D_Wilson_Loop_RG#81.
 -/
 
 @[expose] public section
@@ -183,7 +181,7 @@ theorem exists_isTrivialAtFirstStep_of_plainOn [ConnectedSpace G.carrier] (hR : 
 /-- **[WL] `lem:matched-decomposition`, last sentence, for the terms on which an operation of the
 old order `1` has acted** (`sorry`): the case of `exists_isTrivialAtFirstStep_of_mem_labels` which
 `exists_isTrivialAtFirstStep_of_plainOn` leaves, a term whose marks carry the mark of an
-operation of an old order `h ≤ 1` (MathePhysics/4D_Wilson_Loop_RG#81).
+operation of an old order `h ≤ 1` (Core `lem:operation-gluing`).
 
 Such an operation, at an order `j`, found a component `E` of the old order `1` which it could treat,
 and marked the slots of its order in `E` with its answers (Core `lem:operation-gluing`): it left
@@ -231,21 +229,19 @@ theorem exists_isTrivialAtFirstStep_of_not_plainOn [ConnectedSpace G.carrier]
   obtain ⟨y, hy⟩ := q.sites_nonempty
   exact hr.marks_isTrivialBelowAt q y hy (hq.trans_le CubeSystem.two_le_birthMap)
 
-/-- **[WL] `lem:matched-decomposition`, last sentence, for the labels of one run** (corrected;
-MathePhysics/4D_Wilson_Loop_RG#81): for a tube setting with run data under which the run has the
-step data of the construction at every step and drops no term in the operations, every label of the
-density `ϱ_{n+1}` without large fields at the first step (`Z_1 = ∅`) and with no relic region of a
-scale at which the operation is of an old order `≤ 1` is the label without large fields or the label
-of a term whose first step is trivial (`CubeSystem.IsTrivialAtFirstStep`).
+/-- **The label version of [WL] `lem:matched-decomposition` for one run.** Suppose the run
+has the step data of the construction at every step and drops no term in the operations.
+Consider a label of `ϱ_{n+1}` with `Z_1 = ∅` and no relic of a scale at which the operation
+has old order `≤ 1`. It is the label without large fields or the label of a term whose first
+step is trivial (`CubeSystem.IsTrivialAtFirstStep`).
 
-[WL] proves the contrapositive for run B, whose first step is the extra step: "a term of run B whose
-choices at the extra step are not trivial has a region of large fields born at the shared scale
-`0`", which a step extends and an operation changes only in the components it treats.  In the Lean
-run, which is in the first indexing of the Core (`lem:operation-gluing`), a treatment erases the
-regions of large fields of the scales below its order inside the treated components (Core, the new
-label after `lem:r-integrals`), so that a term whose region born at the first step was treated in a
-component `X` at an order `m` has `Z_1 = ∅`.  Its label is that of another term, by the class of the
-treatment and the old order `h_m` of the operation at `m`:
+In [WL] `lem:matched-decomposition` a component descended from the extra step keeps birth
+zero through a treatment of the second class (Supplement `S-def:matched-terms`(iii)).
+In the first indexing of the Core (`lem:operation-gluing`), a treatment at order `m` erases
+the earlier large-field regions inside the treated component `X` (the new label after
+`lem:r-integrals`). The label can therefore have `Z_1 = ∅` even for a nontrivial first step.
+To find a representative with trivial first step, distinguish the class of the treatment
+and the old order `h_m` of the operation at `m`.
 
 * **first class** (any `h_m`): the operation sets `Ω_j ⊇ X`, `Λ_j ⊇ X`, `S_j ∩ X = ∅` at the
   scales `j ≤ m`, so the label is that of the term formed without the region; removing `X` frees no
