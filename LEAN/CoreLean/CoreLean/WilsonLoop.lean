@@ -836,6 +836,7 @@ public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.CovariantMoments
 public import CoreLean.WilsonLoop.Core.CoverBoxHull
 public import CoreLean.WilsonLoop.Core.CoverChains
+public import CoreLean.WilsonLoop.Core.CoverGaugeTransform
 public import CoreLean.WilsonLoop.Core.CoverGridBox
 public import CoreLean.WilsonLoop.Core.CoverGridMap
 public import CoreLean.WilsonLoop.Core.CoverStepTerms
@@ -4657,7 +4658,6 @@ public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
-public import CoreLean.WilsonLoop.Proof.BackgroundGauge
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BlockAverage
@@ -4712,6 +4712,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrapping
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CubeSets
 public import CoreLean.WilsonLoop.Proof.CubesAlongArc
+public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
 public import CoreLean.WilsonLoop.Proof.DoublingSum
