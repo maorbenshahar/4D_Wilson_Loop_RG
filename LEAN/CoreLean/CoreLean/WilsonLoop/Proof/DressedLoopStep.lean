@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -611,6 +612,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
+  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

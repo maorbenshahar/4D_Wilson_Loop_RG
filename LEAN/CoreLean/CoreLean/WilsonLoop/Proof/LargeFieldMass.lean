@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -405,6 +406,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
   -- is such a sequence.
   have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
+  -- On the post-operation density of the chosen run, the chain comparison and the count
+  -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
+  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
   sorry
 
 open Filter Topology in
