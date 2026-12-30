@@ -1,10 +1,12 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BaseSmoothField
 public import CoreLean.WilsonLoop.Core.CellEnergy
 public import CoreLean.WilsonLoop.Core.FinerGeometry
 public import CoreLean.WilsonLoop.Core.FinerSecondOrder
+public import CoreLean.WilsonLoop.Core.GaugedFormBounds
 public import CoreLean.WilsonLoop.Core.SmoothPair
-public import CoreLean.WilsonLoop.Proof.PlaquetteTest
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Module.AffineOneForm
 
 /-!
 # The linear gauge of a cell and the curvature `F̂` — Core `lem:cell-smooth`
@@ -22,7 +24,8 @@ field whose energy is the main part of the near sum ("The affine part").
   (`gaugedForm` with the coefficients `C_ν = 𝐀_ν(x₀)` and the coordinates `crdAt x₀`).
 * `linearGaugeCurvature a x₀ 𝐀`: the curvature `F̂ = G - Gᵀ`, `G_{κν} = ∇_κ 𝐁_ν(x₀)`.
 * `affineForm a x₀ G`, `affineGaugeFunction a x₀ G`: the affine form `L_ν(x) = ∑_κ G_{κν}(x - x₀)_κ`
-  and the quadratic function `λ` of "The affine part".
+  (the linear function `linExp`) and the quadratic function `λ` of "The affine part" (`a` times
+  `AffineOneForm.potential`).
 
 ## Main statements
 
@@ -34,13 +37,20 @@ field whose energy is the main part of the near sum ("The affine part").
   `IsSmoothPairRep.spacing_sq_mul_norm_linearGaugeCurvature_le`: at a smooth pair `F̂` has its
   values in `𝔤^c` and `a_j² |F̂| ≤ 2¹⁴ h² t` (the last bound of "The affine part").
 * `affineForm_eq_Dfw_add_constCurvatureForm`: `L = ∂λ + L^{F̂}` with `F̂ = G - Gᵀ`, at the bonds on
-  which the coordinates step by one.
+  which the coordinates step by one (`AffineOneForm.eval_eq_potential_add_linearOfCurvature`).
+* `IsSmoothPairRep.spacing_mul_norm_linearGaugeForm_le`,
+  `IsSmoothPairRep.spacing_sq_mul_norm_Dfw_linearGaugeForm_le`: at a smooth pair, on a cube `W`
+  within `D` bonds of `x₀`, `a₀ D ≤ ρ a_j`, `a_j ‖𝐁‖ ≤ 2⁶ ρ h² t` and `a_j² ‖∇𝐁‖ ≤ 2⁶ h² t`
+  ("The linear gauge", by `eq:linear-gauge`).
 
 ## Implementation notes
 
 The coordinates `(x - x₀)_ν` are the representatives in `(-n/2, n/2]` (`crdAt`), as in the affine
 field `constCurvatureForm` of Core `lem:cell-energy`.  `F̂` is read at the plaquettes of `x₀` only,
-so it is defined for every form; the gauge identity needs a chart (`LinChart`) of the set.
+so it is defined for every form; the gauge identity needs a chart (`LinChart`) of the set.  The
+bounds on a cube take the cube `W` (the Core's `Q_X`) inside the cube `Q` of the smooth pair (the
+Core's `Q_*`), which must contain the shortest paths from `x₀`, for the form `b' = 𝐀 - C` is
+bounded by summing (S1) along them.
 
 ## References
 
@@ -62,17 +72,6 @@ open SequenceOperators
 variable {N n : ℕ} [NeZero N]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- `‖Υ(y, c, β)‖ ≤ 2¹² ‖y‖ ‖c‖ + 2⁵ ‖β‖` for small arguments: `Υ` vanishes to the second order
-at `y = 0` or `c = 0` when `β = 0`, and is Lipschitz in `β`. -/
-theorem norm_upsilon_le_add {y c β : Mat} (hy : ‖y‖ < 1 / 64) (hc : ‖c‖ < 1 / 64)
-    (hβ : ‖β‖ ≤ 1 / 128) : ‖upsilon y c β‖ ≤ 2 ^ 12 * ‖y‖ * ‖c‖ + 2 ^ 5 * ‖β‖ := by
-  have h₁ := norm_upsilon_zero_le hy hc
-  have h₂ := norm_upsilon_sub_le hy hc hβ (β' := 0) (by rw [norm_zero]; norm_num)
-  rw [sub_zero] at h₂
-  calc ‖upsilon y c β‖ = ‖upsilon y c 0 + (upsilon y c β - upsilon y c 0)‖ := by
-        rw [add_sub_cancel]
-    _ ≤ _ := (norm_add_le _ _).trans (add_le_add h₁ h₂)
 
 omit [NeZero N] in
 /-- The coordinates about `x₀` of the neighbour `x₀ + e_κ` are the unit vector. -/
@@ -149,15 +148,8 @@ theorem norm_Dfw_linearGaugeForm_le (hn : 2 ≤ n) (ha : 0 < a) {κ ν : Fin 4}
     (hd : a ^ 2 * ‖Dfw (a : ℂ) 1 κ (A ν) x₀‖ ≤ 1 / 128) :
     ‖Dfw (a : ℂ) 1 κ (linearGaugeForm a x₀ A ν) x₀‖ ≤
       2 ^ 12 * ‖A κ x₀‖ * ‖A ν x₀‖ + 2 ^ 5 * ‖Dfw (a : ℂ) 1 κ (A ν) x₀‖ := by
-  have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  have hnorm (Z : Mat) : ‖(a : ℂ) • Z‖ = a * ‖Z‖ := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-  have hβ : (a : ℂ) • (A ν (x₀ + unit n κ) - A ν x₀) =
-      ((a : ℂ) * a) • Dfw (a : ℂ) 1 κ (A ν) x₀ := by
-    simp [Dfw, smul_smul, mul_assoc, mul_inv_cancel₀ ha']
-  have hβn : ‖(a : ℂ) • (A ν (x₀ + unit n κ) - A ν x₀)‖ =
-      a ^ 2 * ‖Dfw (a : ℂ) 1 κ (A ν) x₀‖ := by
-    rw [hβ, ← smul_smul, hnorm, hnorm, sq, mul_assoc]
+  have hnorm := norm_real_smul (N := N) ha.le
+  have hβn := norm_smul_sub_eq_sq_mul_norm_Dfw ha (A ν) κ x₀
   have h := norm_upsilon_le_add (y := (a : ℂ) • A κ x₀) (c := (a : ℂ) • A ν x₀)
     (by rwa [hnorm]) (by rwa [hnorm]) (by rwa [hβn])
   rw [hnorm, hnorm, hβn] at h
@@ -178,14 +170,8 @@ theorem Dfw_linearGaugeForm_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) (hn : 
     (hν' : A ν (x₀ + unit n κ) ∈ G.lieC) (hκs : a * ‖A κ x₀‖ ≤ 1 / 128)
     (hνs : a * ‖A ν x₀‖ ≤ 1 / 128) (hd : a ^ 2 * ‖Dfw (a : ℂ) 1 κ (A ν) x₀‖ ≤ 1 / 128) :
     Dfw (a : ℂ) 1 κ (linearGaugeForm a x₀ A ν) x₀ ∈ G.lieC := by
-  have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  have hnorm (Z : Mat) : ‖(a : ℂ) • Z‖ = a * ‖Z‖ := by
-    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-  have hβn : ‖(a : ℂ) • (A ν (x₀ + unit n κ) - A ν x₀)‖ =
-      a ^ 2 * ‖Dfw (a : ℂ) 1 κ (A ν) x₀‖ := by
-    rw [show (a : ℂ) • (A ν (x₀ + unit n κ) - A ν x₀) =
-        (a : ℂ) • (a : ℂ) • Dfw (a : ℂ) 1 κ (A ν) x₀ by
-      simp [Dfw, smul_smul, mul_inv_cancel₀ ha'], hnorm, hnorm, sq, mul_assoc]
+  have hnorm := norm_real_smul (N := N) ha.le
+  have hβn := norm_smul_sub_eq_sq_mul_norm_Dfw ha (A ν) κ x₀
   have sm {Z : Mat} (c : ℂ) (hZ : Z ∈ G.lieC) : c • Z ∈ G.lieC :=
     (G.lieCSubmodule hG).smul_mem c hZ
   rw [Dfw_linearGaugeForm hn]
@@ -219,52 +205,65 @@ section Affine
 omit [NeZero N] [NeZero n]
 
 /-- **The affine form** `L_ν(x) = ∑_κ G_{κν} (x - x₀)_κ` of Core `lem:cell-smooth`, "The affine
-part", for a family `G`, on the lattice of spacing `a`, with the coordinates `crdAt x₀`.  The Core
-has the further constant `c_ν = 𝐁(b_ν)`, which vanishes (`linearGaugeForm_self`). -/
+part", for a family `G`, on the lattice of spacing `a`, with the coordinates `crdAt x₀`: the linear
+function `linExp` of `lem:linear-gauge` with the coefficients `G_{·ν}`.  The Core has the further
+constant `c_ν = 𝐁(b_ν)`, which vanishes (`linearGaugeForm_self`). -/
 def affineForm (a : ℝ) (x₀ : Site n) (G : Fin 4 → Fin 4 → Mat) : Form1 N n :=
-  fun ν x ↦ ∑ κ, ((a * crdAt x₀ x κ : ℝ) : ℂ) • G κ ν
+  fun ν ↦ linExp a (fun κ ↦ G κ ν) (crdAt x₀)
 
-/-- The quadratic polynomial of the gauge function of the affine part, in the integer
-coordinates `w`: with `S = ½ (G + Gᵀ)` and `X_κ = a w_κ`,
-`½ ∑_{κ,μ} S_{κμ} X_κ X_μ - ½ a ∑_μ S_{μμ} X_μ`. -/
-def affineGaugePoly (a : ℝ) (G : Fin 4 → Fin 4 → Mat) (w : Fin 4 → ℤ) : Mat :=
-  (2 : ℂ)⁻¹ • ∑ κ, ∑ μ, ((a * w κ * (a * w μ) : ℝ) : ℂ) • ((2 : ℂ)⁻¹ • (G κ μ + G μ κ)) -
-    (2 : ℂ)⁻¹ • ∑ μ, ((a * (a * w μ) : ℝ) : ℂ) • G μ μ
+theorem affineForm_apply (a : ℝ) (x₀ : Site n) (G : Fin 4 → Fin 4 → Mat) (ν : Fin 4)
+    (x : Site n) : affineForm a x₀ G ν x = linExp a (fun κ ↦ G κ ν) (crdAt x₀) x :=
+  rfl
 
-/-- The increment of `affineGaugePoly` along a unit step of the coordinates is `a` times the
-affine form less half the affine field of `G - Gᵀ`. -/
-theorem affineGaugePoly_add_single (a : ℝ) (G : Fin 4 → Fin 4 → Mat) (v : Fin 4 → ℤ)
-    (ν : Fin 4) :
-    affineGaugePoly a G (v + Pi.single ν 1) - affineGaugePoly a G v =
-      (a : ℂ) • (∑ κ, ((a * v κ : ℝ) : ℂ) • G κ ν -
-        (2 : ℂ)⁻¹ • ∑ κ, ((a * v κ : ℝ) : ℂ) • (G κ ν - G ν κ)) := by
-  fin_cases ν <;>
-  · simp only [affineGaugePoly, Fin.sum_univ_four, Pi.add_apply, Pi.single_apply]
-    simp
-    module
+/-- The affine field of constant curvature is half the linear function of its coefficients. -/
+theorem constCurvatureForm_apply_eq_linExp (a : ℝ) (x₀ : Site n) (F : Fin 4 → Fin 4 → Mat)
+    (ν : Fin 4) (x : Site n) :
+    constCurvatureForm a x₀ F ν x = (2 : ℂ)⁻¹ • linExp a (fun κ ↦ F κ ν) (crdAt x₀) x :=
+  rfl
+
+/-- The linear function of `lem:linear-gauge` with the coefficients `G_{·ν}` is the affine one-form
+`AffineOneForm.eval` of `a G` at the coordinates, without constant term. -/
+theorem linExp_eq_eval (a : ℝ) (G : Fin 4 → Fin 4 → Mat) (ν : Fin 4)
+    (crd : Site n → Fin 4 → ℤ) (x : Site n) :
+    linExp a (fun κ ↦ G κ ν) crd x =
+      AffineOneForm.eval 0 ((a : ℂ) • G) ν fun κ ↦ (crd x κ : ℂ) := by
+  simp only [linExp, AffineOneForm.eval, Pi.zero_apply, zero_add, Pi.smul_apply, smul_smul]
+  refine sum_congr rfl fun κ _ ↦ ?_
+  push_cast
+  rw [mul_comm]
 
 /-- **The gauge function of the affine part** (Core `lem:cell-smooth`, "The affine part"):
 `λ(x) = ½ ∑_{κ,μ} S_{κμ} X_κ(x) X_μ(x) - ½ a ∑_μ S_{μμ} X_μ(x)` with `S = ½ (G + Gᵀ)` and
-`X_κ(x) = a (x - x₀)_κ` (`affineGaugePoly` at the coordinates `crdAt x₀`). -/
+`X_κ(x) = a (x - x₀)_κ`, that is `a` times the potential `AffineOneForm.potential` of `a G` at the
+coordinates `crdAt x₀`. -/
 def affineGaugeFunction (a : ℝ) (x₀ : Site n) (G : Fin 4 → Fin 4 → Mat) : Form0 N n :=
-  fun x ↦ affineGaugePoly a G (crdAt x₀ x)
+  fun x ↦ (a : ℂ) • AffineOneForm.potential 0 ((a : ℂ) • G) fun κ ↦ (crdAt x₀ x κ : ℂ)
 
 /-- **The affine form is a gradient plus the affine field of `F̂ = G - Gᵀ`** (Core
 `lem:cell-smooth`, "The affine part": `L = ∂λ + L^{F̂}`), at every site `x` at which the bond of
-the direction `ν` steps the coordinates by the unit vector. -/
+the direction `ν` steps the coordinates by the unit vector; the decomposition
+`AffineOneForm.eval_eq_potential_add_linearOfCurvature` of `a G` in the integer coordinates. -/
 theorem affineForm_eq_Dfw_add_constCurvatureForm (ha : a ≠ 0) (G : Fin 4 → Fin 4 → Mat)
     {ν : Fin 4} {x : Site n} (hx : crdAt x₀ (x + unit n ν) = crdAt x₀ x + Pi.single ν 1) :
     affineForm a x₀ G ν x = Dfw (a : ℂ) 1 ν (affineGaugeFunction a x₀ G) x +
       constCurvatureForm a x₀ (fun κ μ ↦ G κ μ - G μ κ) ν x := by
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha
-  have h := affineGaugePoly_add_single a G (crdAt x₀ x) ν
-  have hd : Dfw (a : ℂ) 1 ν (affineGaugeFunction a x₀ G) x = (a : ℂ)⁻¹ •
-      (affineGaugeFunction a x₀ G (x + unit n ν) - affineGaugeFunction a x₀ G x) := by
-    simp [Dfw]
-  rw [hd, affineGaugeFunction, affineGaugeFunction, hx, h, smul_smul,
-    inv_mul_cancel₀ ha', one_smul, affineForm, constCurvatureForm_apply]
-  simp only [crdAt]
-  abel
+  set w : Fin 4 → ℂ := fun κ ↦ (crdAt x₀ x κ : ℂ)
+  have hw : (fun κ ↦ (crdAt x₀ (x + unit n ν) κ : ℂ)) = w + Pi.single ν 1 := by
+    funext κ
+    rw [hx]
+    by_cases hκ : κ = ν
+    · subst hκ; simp [w]
+    · simp [w, Pi.single_eq_of_ne hκ]
+  have hd : Dfw (a : ℂ) 1 ν (affineGaugeFunction a x₀ G) x =
+      AffineOneForm.potential 0 ((a : ℂ) • G) (w + Pi.single ν 1) -
+        AffineOneForm.potential 0 ((a : ℂ) • G) w := by
+    simp only [Dfw, Pi.one_apply, Ad_one, affineGaugeFunction, hw, ← smul_sub, smul_smul,
+      inv_mul_cancel₀ ha', one_smul, w]
+  rw [affineForm_apply, linExp_eq_eval, AffineOneForm.eval_eq_potential_add_linearOfCurvature, hd,
+    constCurvatureForm_apply_eq_linExp, linExp_eq_eval a fun κ μ ↦ G κ μ - G μ κ]
+  simp only [AffineOneForm.linearOfCurvature, AffineOneForm.eval, invOf_eq_inv, Pi.zero_apply,
+    zero_add, Pi.smul_apply, smul_sub, w]
 
 end Affine
 
@@ -361,6 +360,140 @@ theorem spacing_sq_mul_norm_linearGaugeCurvature_le (H : IsSmoothPairRep j βd h
         rw [← mul_add]
         exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)
     _ ≤ _ := by linarith
+
+/-! ### The linear gauge on a cube -/
+
+section Cube
+
+variable {W : Finset (Site S.size)} {D : ℕ} {ρ : ℝ}
+
+omit [NeZero N] in
+/-- **The linear function on a cube** (Core `lem:cell-smooth`, "The linear gauge",
+`‖μ‖_∞ ≤ 4 m_C (d + 2) M`): at a smooth pair, on a set `W` of sites within `D` bonds of `x₀`, with
+`a₀ D ≤ ρ a_j`, `‖μ‖ ≤ ρ h t` for `μ(x) = ∑_ν 𝐀_ν(x₀) (x - x₀)_ν`. -/
+theorem norm_linExp_le (H : IsSmoothPairRep j βd h t β' q u A F)
+    (hx₀ : ∀ μ, (μ, x₀) ∈ bondsIn Q) (hD : 2 * (D + 1) < S.size)
+    (hWD : ∀ x ∈ W, Blocks.d1 x₀ x ≤ D) (hρ : S.spacing 0 * D ≤ ρ * S.spacing j)
+    {x : Site S.size} (hx : x ∈ W) :
+    ‖linExp (S.spacing 0) (fun μ ↦ A μ x₀) (crdAt x₀) x‖ ≤ ρ * h * t := by
+  have haj := S.spacing_pos j
+  have h₁ := WilsonLoop.norm_linExp_le (S.spacing_pos 0).le
+    (linChart_crdAt (W := (W : Set (Site S.size))) hD hWD) (M := h * t / S.spacing j)
+    (fun μ ↦ (le_div_iff₀' haj).2 (H.norm_A_le _ (hx₀ μ))) (Finset.mem_coe.2 hx)
+  have h₂ : 0 ≤ h * t / S.spacing j :=
+    (div_nonneg (mul_nonneg (S.spacing_pos j).le (norm_nonneg _)) haj.le).trans
+      ((div_le_div_iff_of_pos_right haj).2 (H.norm_A_le _ (hx₀ 0)))
+  calc _ ≤ S.spacing 0 * (h * t / S.spacing j) * D := h₁
+    _ = S.spacing 0 * D * (h * t / S.spacing j) := by ring
+    _ ≤ ρ * S.spacing j * (h * t / S.spacing j) := by gcongr
+    _ = ρ * h * t := by field_simp
+
+omit [NeZero N] in
+/-- **The field less its values at `x₀`** (Core `lem:cell-smooth`, "The linear gauge", the form
+`b' = 𝐀 - C`): at a smooth pair, at a bond of `Q` of the direction `ν` whose site is within `D`
+bonds of `x₀`, with `a₀ D ≤ ρ a_j` and `Q` containing the shortest paths of this length,
+`a_j ‖𝐀_ν(x) - 𝐀_ν(x₀)‖ ≤ ρ h² t`, by (S1) summed along a shortest path. -/
+theorem spacing_mul_norm_sub_le (H : IsSmoothPairRep j βd h t β' q u A F)
+    (hQ : IsGeodesicallyConvexAt Q (S.spacing 0 * D)) (ht : 0 ≤ t)
+    (hρ : S.spacing 0 * D ≤ ρ * S.spacing j) {ν : Fin 4} (hx₀ : (ν, x₀) ∈ bondsIn Q)
+    {x : Site S.size} (hx : (ν, x) ∈ bondsIn Q) (hd : Blocks.d1 x₀ x ≤ D) :
+    S.spacing j * ‖A ν x - A ν x₀‖ ≤ ρ * h ^ 2 * t := by
+  have haj := S.spacing_pos j
+  have h₀ := S.spacing_pos 0
+  have hd' : S.spacing 0 * Blocks.d1 x₀ x ≤ S.spacing 0 * D := by gcongr
+  have h₁ := norm_sub_le_of_norm_Dfw_le G (g := h ^ 2 * t / S.spacing j ^ 2)
+    (fun y μ ν hy ↦ (le_div_iff₀' (by positivity)).2 (H.norm_grad_le y μ ν hy)) hQ hx₀ hx hd'
+  calc _ ≤ S.spacing j * (Blocks.d1 x₀ x * (S.spacing 0 * (h ^ 2 * t / S.spacing j ^ 2))) := by
+        gcongr
+    _ = S.spacing 0 * Blocks.d1 x₀ x * (h ^ 2 * t) / S.spacing j := by field_simp
+    _ ≤ ρ * S.spacing j * (h ^ 2 * t) / S.spacing j :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (hd'.trans hρ) (by positivity))
+          haj.le
+    _ = ρ * h ^ 2 * t := by field_simp
+
+/-- **The form in the linear gauge on a cube** (Core `lem:cell-smooth`, "The linear gauge",
+`a_j ‖𝐁‖ ≤ C (d + 2) M h² t`, from the first line of `eq:linear-gauge`): at a smooth pair, on a set
+`W ⊆ Q` of sites within `D` bonds of `x₀`, with `a₀ D ≤ ρ a_j`, `Q` containing the shortest paths
+of length `D`, `h ≤ 1`, `t ≤ 1/256` and `ρ h t ≤ 1/256`, `a_j ‖𝐁(b)‖ ≤ 2⁶ ρ h² t` at the bonds of
+`W`. -/
+theorem spacing_mul_norm_linearGaugeForm_le (H : IsSmoothPairRep j βd h t β' q u A F)
+    (hWQ : W ⊆ Q) (hx₀ : ∀ μ, (μ, x₀) ∈ bondsIn Q) (hD : 2 * (D + 1) < S.size)
+    (hWD : ∀ x ∈ W, Blocks.d1 x₀ x ≤ D) (hQ : IsGeodesicallyConvexAt Q (S.spacing 0 * D))
+    (hρ : S.spacing 0 * D ≤ ρ * S.spacing j) (hh₁ : h ≤ 1) (ht : 0 ≤ t)
+    (ht₁ : t ≤ 1 / 256) (hρt : ρ * h * t ≤ 1 / 256) {ν : Fin 4} {x : Site S.size}
+    (hx : (ν, x) ∈ bondsIn W) :
+    S.spacing j * ‖linearGaugeForm (S.spacing 0) x₀ A ν x‖ ≤ 2 ^ 6 * ρ * h ^ 2 * t := by
+  have h₀ := S.spacing_pos 0
+  have hle := S.spacing_monotone (Nat.zero_le j)
+  have hx' := mem_bondsIn.1 hx
+  have hμ := H.norm_linExp_le hx₀ hD hWD hρ hx'.1
+  have hC := H.norm_A_le _ (hx₀ ν)
+  have hb := H.spacing_mul_norm_sub_le hQ ht hρ (hx₀ ν) (bondsIn_mono hWQ hx) (hWD x hx'.1)
+  have hρ₀ : 0 ≤ ρ * h * t := (norm_nonneg _).trans hμ
+  have hht : h * t ≤ t := mul_le_of_le_one_left ht hh₁
+  have hs : ρ * h ^ 2 * t ≤ ρ * h * t := by linarith [mul_le_of_le_one_left hρ₀ hh₁]
+  have hsm (Z : Mat) : S.spacing 0 * ‖Z‖ ≤ S.spacing j * ‖Z‖ :=
+    mul_le_mul_of_nonneg_right hle (norm_nonneg Z)
+  have key := mul_norm_gaugedForm_le (A := S.spacing j) (ν := ν) (x := x)
+    (C := fun μ ↦ A μ x₀) (crd := crdAt x₀) (b' := fun ν x ↦ A ν x - A ν x₀) h₀
+    (S.spacing_pos j).le (by linarith) (by linarith [hsm (A ν x₀)])
+    (by linarith [hsm (A ν x - A ν x₀)])
+  rw [← linearGaugeForm] at key
+  refine key.trans ?_
+  have hCn := mul_nonneg (S.spacing_pos j).le (norm_nonneg (A ν x₀))
+  have hρ₂ : 0 ≤ ρ * h ^ 2 * t := (mul_nonneg (S.spacing_pos j).le (norm_nonneg _)).trans hb
+  calc _ ≤ 2 ^ 12 * (ρ * h * t) * (h * t) + 2 ^ 5 * (ρ * h ^ 2 * t) := by gcongr
+    _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left ht₁ hρ₂]
+
+/-- **The first differences of the form in the linear gauge on a cube** (Core `lem:cell-smooth`,
+"The linear gauge", `a_j² ‖∇𝐁‖ ≤ C h² t`, from the second line of `eq:linear-gauge`): under the
+hypotheses of `spacing_mul_norm_linearGaugeForm_le`, `a_j² ‖∇_κ 𝐁_ν(x)‖ ≤ 2⁶ h² t` at the
+plaquettes `p_{κν}(x)` of `W`. -/
+theorem spacing_sq_mul_norm_Dfw_linearGaugeForm_le (H : IsSmoothPairRep j βd h t β' q u A F)
+    (hWQ : W ⊆ Q) (hx₀ : ∀ μ, (μ, x₀) ∈ bondsIn Q) (hD : 2 * (D + 1) < S.size)
+    (hWD : ∀ x ∈ W, Blocks.d1 x₀ x ≤ D) (hQ : IsGeodesicallyConvexAt Q (S.spacing 0 * D))
+    (hρ : S.spacing 0 * D ≤ ρ * S.spacing j) (hh : 0 ≤ h) (hh₁ : h ≤ 1) (ht : 0 ≤ t)
+    (ht₁ : t ≤ 1 / 256) (hρt : ρ * h * t ≤ 1 / 256) {κ ν : Fin 4} {x : Site S.size}
+    (hx : plaqCorners x κ ν ⊆ W) :
+    S.spacing j ^ 2 * ‖Dfw (S.spacing 0 : ℂ) 1 κ (linearGaugeForm (S.spacing 0) x₀ A ν) x‖ ≤
+      2 ^ 6 * h ^ 2 * t := by
+  have h₀ := S.spacing_pos 0
+  have hle := S.spacing_monotone (Nat.zero_le j)
+  obtain ⟨p₀, pκ, pν, pκν⟩ := plaqCorners_subset_iff.1 hx
+  have hb (y : Site S.size) (hy : y ∈ W) (hy' : y + unit _ ν ∈ W) :=
+    H.spacing_mul_norm_sub_le hQ ht hρ (hx₀ ν) (bondsIn_mono hWQ (mem_bondsIn.2 ⟨hy, hy'⟩))
+      (hWD y hy)
+  have hb₀ := hb x p₀ pν
+  have hb₁ := hb _ pκ pκν
+  have hμ := H.norm_linExp_le hx₀ hD hWD hρ p₀
+  have hCκ := H.norm_A_le _ (hx₀ κ)
+  have hCν := H.norm_A_le _ (hx₀ ν)
+  have hd := H.norm_grad_le x κ ν (hx.trans hWQ)
+  have hρ₀ : 0 ≤ ρ * h * t := (norm_nonneg _).trans hμ
+  have hht : h * t ≤ t := mul_le_of_le_one_left ht hh₁
+  have hs : ρ * h ^ 2 * t ≤ ρ * h * t := by linarith [mul_le_of_le_one_left hρ₀ hh₁]
+  have hsm (Z : Mat) : S.spacing 0 * ‖Z‖ ≤ S.spacing j * ‖Z‖ :=
+    mul_le_mul_of_nonneg_right hle (norm_nonneg Z)
+  have key := sq_mul_norm_Dfw_gaugedForm_le (A := S.spacing j) (C := fun μ ↦ A μ x₀)
+    (b' := fun ν x ↦ A ν x - A ν x₀) (linChart_crdAt (W := (W : Set (Site S.size))) hD hWD)
+    (x := x) (κ := κ) (ν := ν) ⟨p₀, pκ⟩ h₀ (S.spacing_pos j).le (by linarith)
+    (by linarith [hsm (A κ x₀)]) (by linarith [hsm (A ν x₀)])
+    (by linarith [hsm (A ν x - A ν x₀)]) (by linarith [hsm (A ν (x + unit _ κ) - A ν x₀)])
+  have hDfw : Dfw (S.spacing 0 : ℂ) 1 κ (fun y ↦ A ν y - A ν x₀) x =
+      Dfw (S.spacing 0 : ℂ) 1 κ (A ν) x := by
+    simp [Dfw]
+  rw [← linearGaugeForm, hDfw] at key
+  refine key.trans ?_
+  have hmax : max (S.spacing j * ‖A ν x₀‖) (S.spacing j * ‖A ν (x + unit _ κ) - A ν x₀‖) ≤
+      h * (1 / 256) := by
+    exact max_le (hCν.trans (mul_le_mul_of_nonneg_left ht₁ hh))
+      (hb₁.trans (by linarith [mul_le_mul_of_nonneg_left hρt hh]))
+  calc _ ≤ 2 ^ 5 * (h ^ 2 * t) + 2 ^ 13 * (h * t) * (h * (1 / 256)) := by
+        gcongr
+        exact (mul_nonneg (S.spacing_pos j).le (norm_nonneg _)).trans (le_max_left _ _)
+    _ = _ := by ring
+
+end Cube
 
 end IsSmoothPairRep
 
