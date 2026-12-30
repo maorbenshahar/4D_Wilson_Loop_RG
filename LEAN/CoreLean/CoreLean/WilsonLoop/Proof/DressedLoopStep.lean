@@ -578,11 +578,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
   have _ := @MultiscaleAverages.norm_faceInv_le
   have _ := @MultiscaleAverages.faceInv_mem_lieC
-  have _ := @MultiscaleAverages.faceLift_mem_lieC
+  have _ := @MultiscaleAverages.straightLift_mem_lieC
   have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
-  have _ := @MultiscaleAverages.Qstep_faceLift_eq
-  have _ := @MultiscaleAverages.Qstep_faceLift_top
-  have _ := @MultiscaleAverages.faceLift_eq_top
+  have _ := @MultiscaleAverages.Qstep_straightLift_eq
+  have _ := @MultiscaleAverages.Qstep_straightLift_top
+  have _ := @MultiscaleAverages.straightLift_eq_top
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

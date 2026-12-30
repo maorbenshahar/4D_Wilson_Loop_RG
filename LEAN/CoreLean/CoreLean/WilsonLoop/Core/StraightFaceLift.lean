@@ -21,8 +21,8 @@ defect of `Q₁ T` without inverting a lattice operator.
 * `straightStepT_apply` gives the inverse transports in the transpose.
 * `Qstep_crossMask_straightStepT` identifies the diagonal blocks `faceN`.
 * `exists_norm_faceN_sub_le` estimates them in the gauge of the cube.
-* `faceInv_mem_lieC` and `faceLift_mem_lieC` give preservation of the complexified Lie algebra.
-* `Qstep_faceLift_eq` and `Qstep_faceLift_top` are the local and torus right inverses.
+* `faceInv_mem_lieC` and `straightLift_mem_lieC` give preservation of the complexified Lie algebra.
+* `Qstep_straightLift_eq` and `Qstep_straightLift_top` are the local and torus right inverses.
 
 ## Implementation notes
 
@@ -572,7 +572,7 @@ theorem faceInv_mem_lieC {hj : j < k} {G : GaugeGroup N} (hG : G.LieInput)
 
 /-- The corrected straight transpose `𝒯 - 1_F 𝒯 N⁻¹ χ_A (Q₁ 𝒯 - 1)`
 (Supplement, `lem:form-lift`(ii)). -/
-def faceLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ[ℂ] Form1 N Fine :=
+def straightLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ[ℂ] Form1 N Fine :=
   straightStepT V - crossMask hj ∘ₗ straightStepT V ∘ₗ
     (LinearMap.pi fun ν ↦ LinearMap.pi fun z ↦
       (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap) ∘ₗ
@@ -580,12 +580,12 @@ def faceLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ[ℂ
 
 /-- The corrected lift preserves values in the complexified Lie algebra
 (Supplement, `lem:form-lift`(ii)). Only retained bonds need the ray and norm bounds. -/
-theorem faceLift_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
+theorem straightLift_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
     (hV : IsGField G V) (D : Site Coarse → Prop)
     (hr : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → LocalLevels.RayAt G V (up h m k j z) ν h)
     (hN : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → ‖Lc • faceN V ν z hj - 1‖ ≤ 1 / 8)
     {X : Form1 N Coarse} (hX : ∀ ν z, X ν z ∈ G.lieC) (ν : Fin 4) (z : Site Fine) :
-    faceLift V hj D X ν z ∈ G.lieC := by
+    straightLift V hj D X ν z ∈ G.lieC := by
   have hT := straightStepT_mem_lieC V hj hG hV hX
   have hY (κ : Fin 4) (w : Site Coarse) :
       faceInv V κ w hj (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ w) ∈
@@ -596,7 +596,7 @@ theorem faceLift_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
         ((G.lieCSubmodule hG).sub_mem (LocalLevels.Qlin_mem_at hG (hr κ w hw) hT) (hX κ w))
     · rw [Form1.restrictOn_apply_of_notMem _ hw, map_zero]
       exact (G.lieCSubmodule hG).zero_mem
-  simp only [faceLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply, crossMask_apply,
+  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply, crossMask_apply,
     LinearMap.id_apply, coe_coe]
   refine (G.lieCSubmodule hG).sub_mem (hT ν z) ?_
   exact Form1.cutOff_apply_mem (S := G.lieC) (G.lieCSubmodule hG).zero_mem
@@ -617,29 +617,29 @@ theorem Qstep_crossMask_restrictOn (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
 
 /-- The local right inverse of Supplement `lem:form-lift`(ii). Only retained bonds
 require a bound on `N_c`. -/
-theorem Qstep_faceLift_eq (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (D : Site Coarse → Prop)
+theorem Qstep_straightLift_eq (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (D : Site Coarse → Prop)
     (hN : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → ‖Lc • faceN V ν z hj - 1‖ ≤ 1 / 8)
     (X : Form1 N Coarse) (hX : Form1.restrictOn D X = X) :
-    Form1.restrictOn D (Qstep h m k j V (faceLift V hj D X)) = X := by
+    Form1.restrictOn D (Qstep h m k j V (straightLift V hj D X)) = X := by
   refine (Form1.restrictOn_eq_restrictOn_iff.2 ?_).trans hX
   rintro ⟨ν, z⟩ hz
-  simp only [faceLift, LinearMap.sub_apply, LinearMap.comp_apply, map_sub, Pi.sub_apply,
+  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, map_sub, Pi.sub_apply,
     Qstep_crossMask_straightStepT V ν z hj hn, LinearMap.pi_apply, coe_coe,
     RelativeAverage.evalL_apply, LinearMap.id_apply, Form1.restrictOn_apply_of_mem _ hz,
     faceN_faceInv V ν z (hN ν z hz), sub_sub_cancel]
 
 /-- The torus right inverse of Supplement `lem:form-lift`(iv). -/
-theorem Qstep_faceLift_top (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
+theorem Qstep_straightLift_top (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
     (hN : ∀ ν z, ‖Lc • faceN V ν z hj - 1‖ ≤ 1 / 8) (X : Form1 N Coarse) :
-    Qstep h m k j V (faceLift V hj ⊤ X) = X := by
-  simpa using Qstep_faceLift_eq V hj hn ⊤ (fun ν z _ ↦ hN ν z) X (by simp)
+    Qstep h m k j V (straightLift V hj ⊤ X) = X := by
+  simpa using Qstep_straightLift_eq V hj hn ⊤ (fun ν z _ ↦ hN ν z) X (by simp)
 
 /-- The two lifts agree when the mask retains the defect (Supplement, `lem:form-lift`(iv)). -/
-theorem faceLift_eq_top (hj : j < k) (D : Site Coarse → Prop) (X : Form1 N Coarse)
+theorem straightLift_eq_top (hj : j < k) (D : Site Coarse → Prop) (X : Form1 N Coarse)
     (he : Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) =
       Qstep h m k j V (straightStepT V X) - X) :
-    faceLift V hj D X = faceLift V hj ⊤ X := by
-  simp only [faceLift, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
+    straightLift V hj D X = straightLift V hj ⊤ X := by
+  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, LinearMap.id_apply,
     coe_coe, he, Form1.restrictOn_top]
   rfl
 
