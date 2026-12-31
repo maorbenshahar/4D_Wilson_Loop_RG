@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
@@ -382,6 +383,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- the gauge `e^{iξA}` in the units of the scale `k + 1`, with the transformed current, as a
   -- pair `(e^{i a₀ A'}, 𝐉)` at the fine spacing with its sizes (`eq:space-of-step`)
   have _ := @PairOn.exists_scaled_gauge_data
+  -- the constants of that gauge (`m`, `R₂`, `a₀`, `a₁`, `B₃`) and a lower bound for the block
+  -- exponent, to be chosen before the run; the collar `hρ` then holds at every order `n ≥ 1`
+  have _ := @exists_comparisonGaugeConstants
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
