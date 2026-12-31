@@ -30,7 +30,7 @@ the kind (iv) is one of the variations by which the families are formed" (Core
   kind (i), when `𝐀` and `𝐉''` vary holomorphically on a polydisc within the conditions of the
   lemma, the pairs form a holomorphic family, every member of which is a pair of `𝔓_j(X)` in the
   pointwise reading `deepRepOver`, formed as a pair with a free field over the same root, with the
-  same real point.
+  same stored point `r.R` (real when the pool of roots provides it).
 
 ## Implementation notes
 
@@ -43,8 +43,9 @@ the kind (iv) is one of the variations by which the families are formed" (Core
   (`Core/FreeFieldFormations.lean`).
 * Closed radii. The bounds `eq:free-field-pairs` and those of the representative are the closed
   ones of the lemma, and are asked at every parameter of the open polydisc. At a closed radius the
-  pair is the limit along an approach from the interior; the free move retains it
-  (`tendsto_pairCoords_restrictPair_move`).
+  pair is the limit along an approach from the interior, given with the formation; the free move
+  carries such an approach (`tendsto_pairCoords_restrictPair_move`), and along a formation of the
+  kind (i) this is `IsKindOneFormation.freeField_approach`.
 * No choice along the family. The form `A'` of the representative and the forms of the explicit
   condition (E4) are chosen at each parameter separately; the statement asks no holomorphic
   choice of them, as the source asks none.
@@ -103,6 +104,7 @@ def realPairs (S : SeqDom) (G : GaugeGroup N) (X : Set (Tor (ellT S.L S.mT))) :
     Set (RetainedSmallField.PairOn (N := N) S X) :=
   {q | ∀ b, q.1 b ∈ G.carrier ∧ q.2 b ∈ G.lie}
 
+/-- Membership in the real pairs, bond by bond. -/
 theorem mem_realPairs {X : Set (Tor (ellT S.L S.mT))} {q : RetainedSmallField.PairOn (N := N) S X} :
     q ∈ realPairs S G X ↔ ∀ b, q.1 b ∈ G.carrier ∧ q.2 b ∈ G.lie :=
   Iff.rfl
@@ -187,7 +189,7 @@ representative of `𝔘^c_j(X; α₀, α₁)` (with a form `A'` chosen at each p
 form a holomorphic family (`freeFieldFamily`, `isHolomorphic_freeFieldFamily`), and at every
 parameter the pair is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, carried by the
 pair with the free field extended by zero from `X`, which is formed as a pair with a free field
-over the same root `r`, with the same real point (`freeField_mem_deepRepOver_deepFormed`). The
+over the same root `r`, with its stored point `r.R` (`freeField_mem_deepRepOver_deepFormed`). The
 statement records no formation of the pair of the kind (i); along a formation it is
 `IsKindOneFormation.freeField`. -/
 theorem freeField_family {r : Root S N} {j : ℕ} {Ω : ℕ → Set (Tor (ellT S.L S.mT))}

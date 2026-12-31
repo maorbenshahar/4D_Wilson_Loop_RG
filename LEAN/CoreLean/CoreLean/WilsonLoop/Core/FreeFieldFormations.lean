@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.FormationFamilies
+public import CoreLean.WilsonLoop.Core.FormationApproaches
 public import CoreLean.WilsonLoop.Core.FreeFieldFamilies
 
 /-!
@@ -22,10 +22,11 @@ a formation", after `def:other-terms`).
 
 ## Main definitions
 
-* `IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r`: the roots `r z`, `z ∈ F`, form a formation of
-  pairs of the kind (i) of `𝔈°_j(X; θρ̄)` along the formation domain `F`: their pairs on the bonds
-  of `X` are a family along `F` (holomorphic, and real at the real parameters), with the gauge field
-  `U` fixed, and the conditions of the kind (i) hold at every parameter of `F`.
+* `IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r`: relative to a supplied pool `𝓡₀` of roots, the
+  roots `r z ∈ 𝓡₀`, `z ∈ F`, form a formation of pairs of the kind (i) of `𝔈°_j(X; θρ̄)` along the
+  formation domain `F`: their pairs on the bonds of `X` are a family along `F` (holomorphic, and
+  real at the real parameters), with the gauge field `U` fixed, and the conditions of the kind (i)
+  hold at every parameter of `F`.
 
 ## Main statements
 
@@ -40,9 +41,13 @@ a formation", after `def:other-terms`).
   formation at that parameter.
 * `IsKindOneFormation.freeField_prod`: the same for a field and a second entry which vary in
   independent parameters, along the product of the two formation domains.
-* The approach at equality is `tendsto_pairCoords_restrictPair_move` (in
-  `Core/FreeFieldFamilies.lean`): along an approach to a parameter at a closed radius, the free
-  move of the limits is the limit of the free moves.
+* `IsKindOneFormation.freeField_approach`: **at a closed radius**: along a given approach of the
+  formation of the kind (i) to a parameter of the closure of its domain (`IsFormationApproach`),
+  through the parameters where the bounds `eq:free-field-pairs` are strict, with limits of the field
+  and of the second entry, the pairs with the free field are eventually pairs of `𝔓_j(X)` formed
+  over the roots of the formation, and they approach the pair with the free field over the limits.
+* `IsKindOneFormation.freeField_approach_trivialRoot_ball`: an instance with equality at the
+  closed radius: the radial approach to the boundary of a disc, over the trivial pair.
 
 ## Implementation notes
 
@@ -57,13 +62,26 @@ a formation", after `def:other-terms`).
   need only exist pointwise"); no holomorphic choice of them is made.
 * The closed radius. The parameter domain of a formation is open; a parameter at a closed radius
   is a point of its closure, at which the pair is the limit along an approach from the domain.
-  The free move retains the approach of the formation of the kind (i): along the same approach,
-  with limits of the field and of the second entry, the pairs with the free field tend to the pair
-  with the free field over the limit (`tendsto_pairCoords_restrictPair_move`, applied to the
-  first component of the pairs of `IsKindOneFormation.family`).
-* The family of the roots is the family of their pairs on the bonds of `X`; the roots themselves
-  are parameters of the set `𝓡₀`, whose membership is asked at every parameter, as in
-  `IsEvaluationFamily` (`Core/EvaluationFamilies.lean`) for the finite cubes.
+  The approach is given with the formation (`IsFormationApproach` of the pairs of the roots): it is
+  not derived from the open family, whose bounds are non-strict and may hold with equality at every
+  parameter. Along the given approach, with limits of the field and of the second entry, the pairs
+  with the free field tend to the pair with the free field over the limits
+  (`tendsto_pairCoords_restrictPair_move`, applied to the first component of the pairs of the
+  roots). The pair at the limit parameter is not claimed to be a pair of `𝔓_j(X)`: only the limit
+  is retained. When the approach lives in an enlarged parent of the formation, before a
+  restriction, the theorem is applied to the formation of the parent; at a parameter of the parent
+  the approach of its family is automatic (`IsFormationFamily.isFormationApproach`).
+* The pool of roots. The family of the roots is the family of their pairs on the bonds of `X`; the
+  roots themselves are parameters of the supplied set `𝓡₀`, whose membership is asked at every
+  parameter, as in `IsEvaluationFamily` (`Core/EvaluationFamilies.lean`) for the finite cubes.
+  The predicate is relative to that pool: it controls the pairs `r.P` of the roots and fixes
+  their gauge field, but it does not certify that the roots are the trivial or indicated minimiser
+  roots of the source varying with the original minimiser data, nor that their stored points
+  `r.R` (the second argument of `DeepFormed`) are real. The intended pool must provide these: for
+  the roots of the constructions (`stepRoots`) the stored point is the real point of the critical
+  gauge field (`exists_of_mem_stepRoots`), real by the regularity of the base. The bridge to the
+  source's class of roots, with the simultaneous `G`-transforms, is open, pending
+  MathePhysics/4D_Wilson_Loop_RG#114.
 
 ## References
 
@@ -91,14 +109,17 @@ variable {N : ℕ} [NeZero N] {S : SeqDom} {G : GaugeGroup N} {hG : G.LieInput}
 
 /-- **A formation of pairs of the kind (i)** of `𝔈°_j(X; θρ̄)` (Core `def:evaluation-pairs`(i), the
 sets `𝔈°` before `prop:deep-membership`, and "Continuation along a formation" after
-`def:other-terms`), along the formation domain `F`: at every parameter `z ∈ F` the root `r z` lies
-in the class `𝓡₀` of the roots of the first two forms, and its restriction
+`def:other-terms`), relative to the supplied pool `𝓡₀` of roots of the first two forms, along the
+formation domain `F`: at every parameter `z ∈ F` the root `r z` lies in `𝓡₀`, and its restriction
 `(r z).P.restrict j Ω X` to `X` at the scale `j` is a pair of the kind (i) of `𝔈°_j(X; θρ̄)` (the
 explicit conditions with the radii `θρ̄`, on an interior separated domain, with the form of its
 base and the regularity of its gauge field); the gauge field is the fixed real gauge field `U`;
 and the pairs on the bonds of `X` are a family along `F`, holomorphic and real at the real
 parameters. The conditions are those of `freeField_mem_deepRepOver` on the pair of the kind (i),
-imposed at every parameter of the whole family. -/
+imposed at every parameter of the whole family. That the roots are the minimiser roots of the
+source, varying with the original minimiser data, and that their stored points `(r z).R` are real,
+is not part of the predicate: the intended pool provides it (for `stepRoots`, by
+`exists_of_mem_stepRoots`); the bridge to the source's class is open (#114). -/
 structure IsKindOneFormation (Q : PairSetting hG S) (ρ : StepRadii) (r₀ r₁ c : ℝ)
     (𝓡₀ : Set (Root S N)) (j : ℕ) (Ω : ℕ → Set (Tor (ellT S.L S.mT)))
     (X : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S)) (F : FormationDomain ι)
@@ -175,7 +196,8 @@ pair `(e^{ia𝐀}𝐔₀, 𝐉'')` over the pair of the root, with the real part
 formation domain, holomorphic and real at its real parameters, and at every parameter `z` the pair
 is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, carried by the pair with the free
 field extended by zero from `X`, which is formed as a pair with a free field over the root `r z`,
-with the real point of `r z` restricted to `X` with the second entry zero. -/
+with the stored point `(r z).R` of the root restricted to `X` with the second entry zero (a real
+pair when the pool of roots provides it, see `IsKindOneFormation`). -/
 theorem freeField [Finite ι] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r)
     (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 2)
     (hk : j ≤ S.k) {A J : (ι → ℂ) → Form1 N (SequenceAverages.N0 S)}
@@ -253,6 +275,147 @@ theorem freeField_prod [Finite ι] [Finite κ] (h : IsKindOneFormation Q ρ r₀
     (fun p hp ↦ hAf _ (hmaps hp)) (fun p hp ↦ hsup _ (hmaps hp)) (fun p hp ↦ hgrad _ (hmaps hp))
     fun p hp ↦ hrep _ ((FormationMap.fst F F').mapsTo hp) _ (hmaps hp)
 
+/-- **Supplement `lem:free-field-pairs`, at a closed radius** (Core, "Continuation along a
+formation": "At a closed radius the formation includes an approach from its interior and the value
+of each term is its limit along this approach"; `def:evaluation-pairs`: "At equality retain the
+limiting formation"): in the setting of `IsKindOneFormation.freeField`, let the formation of the
+kind (i) come with an approach `l` to the parameter `z₀` of the closure of `F`, along which the
+pairs of the roots on the bonds of `X` tend to the pair of the root `r z₀` of the limiting formation
+(`IsFormationApproach`); let the field `𝐀` and the second entry `𝐉''` on the bonds of `X` tend to
+their values at `z₀` along `l`; and let the approach run through the parameters at which the two
+bounds `eq:free-field-pairs` are strict. Then the pairs `(e^{ia𝐀}𝐔₀, 𝐉'')` form the family of
+`IsKindOneFormation.freeField`; eventually along `l` the parameter lies in `F`, the bounds are
+strict, and the pair is a pair of `𝔓_j(X)` in the pointwise reading `deepRepOver`, formed as a pair
+with a free field over the root `r z`; and the pairs approach the pair with the free field over the
+limits at `z₀` along `l`. Nothing is claimed of the pair at `z₀` beyond this limit. The formation
+may be that of an enlarged parent, before the restriction to the domain where the bounds hold. -/
+theorem freeField_approach [Finite ι] (h : IsKindOneFormation Q ρ r₀ r₁ c 𝓡₀ j Ω X U F r)
+    (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ)) (hα₁ : α₁ ≤ r₁ / 2)
+    (hk : j ≤ S.k) {A J : (ι → ℂ) → Form1 N (SequenceAverages.N0 S)}
+    (hAJ : DifferentiableOn ℂ (fun z ↦ (restrictForm S X (A z), restrictForm S X (J z))) F)
+    (hreal : ∀ z ∈ F, star z = z → ∀ b : XBonds S X,
+      A z b.val.1 b.val.2 ∈ G.lie ∧ J z b.val.1 b.val.2 ∈ G.lie)
+    (hAf : ∀ z ∈ F, ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, A z μ x ∈ G.lieC)
+    (hsup : ∀ z ∈ F, sp S.L S.k j * sup1On S X (A z) ≤ c * r₀)
+    (hgrad : ∀ z ∈ F, sp S.L S.k j ^ 2 * supGradOn S X U (A z) ≤ c * r₀)
+    (hrep : ∀ z ∈ F, ∃ A', PairSpaceRep Q j X α₀ α₁ α₀
+      (restrictPair S X (MovedPlaquette.move (r z).P.Ub (A z) (a0 S)) (J z))
+      (restrictSupport S (fineSet S X) U) A')
+    {l : Filter (ι → ℂ)} {z₀ : ι → ℂ}
+    (hl : IsFormationApproach (pairCoords (N := N) S (X := X)) F
+      (fun z ↦ restrictPair S X (r z).P.Ub (r z).P.J) l z₀)
+    (hlAJ : Tendsto (fun z ↦ (restrictForm S X (A z), restrictForm S X (J z))) l
+      (𝓝 (restrictForm S X (A z₀), restrictForm S X (J z₀))))
+    (hlt : ∀ᶠ z in l, sp S.L S.k j * sup1On S X (A z) < c * r₀ ∧
+      sp S.L S.k j ^ 2 * supGradOn S X U (A z) < c * r₀) :
+    IsFormationFamily (pairCoords (N := N) S (X := X)) (realPairs S G X) F
+        (fun z ↦ restrictPair S X (MovedPlaquette.move (r z).P.Ub (A z) (a0 S)) (J z)) ∧
+      (∀ᶠ z in l, z ∈ F ∧ (sp S.L S.k j * sup1On S X (A z) < c * r₀ ∧
+        sp S.L S.k j ^ 2 * supGradOn S X U (A z) < c * r₀) ∧
+        (restrictPair S X (MovedPlaquette.move (r z).P.Ub (A z) (a0 S)) (J z),
+            restrictSupport S (fineSet S X) U) ∈ deepRepOver Q ρ r₀ r₁ c 𝓡 𝓡₀ j α₀ α₁ X ∧
+          DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ (r z) false
+            ⟨j, Ω, X, MovedPlaquette.move (r z).P.Ub
+              (formValue S X (restrictForm S X (A z))) (a0 S), J z, U⟩
+            (((r z).R.restrict j Ω X).withSecond 0)) ∧
+      IsFormationApproach (pairCoords (N := N) S (X := X)) F
+        (fun z ↦ restrictPair S X (MovedPlaquette.move (r z).P.Ub (A z) (a0 S)) (J z)) l z₀ := by
+  obtain ⟨hfam, hmem⟩ := h.freeField (𝓡 := 𝓡) hρ hα₀ hα₁ hk hAJ hreal hAf hsup hgrad hrep
+  refine ⟨hfam, (hl.eventually_mem.and hlt).mono fun z hz ↦ ⟨hz.1, hz.2, hmem z hz.1⟩,
+    ⟨hl.neBot, hl.le_nhdsWithin, ?_⟩⟩
+  exact tendsto_pairCoords_restrictPair_move (a0 S) hl.tendsto.fst_nhds hlAJ.fst_nhds
+    hlAJ.snd_nhds
+
 end IsKindOneFormation
+
+/-! ### An approach with equality at the closed radius -/
+
+omit [NeZero N] in
+/-- The free field `M` constant on the bonds of the whole torus has `‖M‖_∞ = ‖M‖`. -/
+theorem sup1On_univ_const (S : SeqDom) (M : Matrix (Fin N) (Fin N) ℂ) :
+    sup1On S univ (fun _ _ ↦ M : Form1 N (SequenceAverages.N0 S)) = ‖M‖ :=
+  le_antisymm ((supOn_le_iff (norm_nonneg M)).2 fun _ _ ↦ le_rfl)
+    (le_supOn (f := fun _ ↦ ‖M‖) (a := (0, 0)) ⟨trivial, trivial⟩)
+
+omit [NeZero N] in
+/-- A constant field has no gradient over the trivial gauge field. -/
+theorem supGradOn_one_const_nonpos (X : Set (Tor (ellT S.L S.mT)))
+    (M : Matrix (Fin N) (Fin N) ℂ) :
+    supGradOn S X 1 (fun _ _ ↦ M : Form1 N (SequenceAverages.N0 S)) ≤ 0 :=
+  (supOn_le_iff le_rfl).2 fun _ _ ↦ by simp [Transports.gradU, Dfw, Ad]
+
+/-- **An approach with equality at the closed radius** (an instance of
+`IsKindOneFormation.freeField_approach`): over the constant formation at the trivial pair on the
+disc `|z| < R` of one parameter, on the whole torus, take the free field `z • V`, for a nonzero
+`V ∈ 𝔤` with `a_j R ‖V‖ = c r̄₀`, and the second entry zero, with representatives of the space at
+the parameters of the disc. Then the first bound `eq:free-field-pairs` holds with equality at the
+boundary point `R`, and along the approach to `R` from the disc the pairs are eventually pairs of
+`𝔓_j(𝕋)` formed over the trivial root, and approach the pair with the free field `R • V`. -/
+theorem freeField_approach_trivialRoot_ball (Q : PairSetting hG S) {k' : ℕ}
+    (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hK : 1 ≤ ρ.Kreg) (hreg : ∀ i, 0 ≤ ρ.reg i) (hjk : j ≤ k')
+    (hk : j ≤ S.k) (hr : trivialRoot S N k' ∈ 𝓡₀) (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ))
+    (hα₁ : α₁ ≤ r₁ / 2) {V : Matrix (Fin N) (Fin N) ℂ} (hV : V ∈ G.lie) (hV₀ : V ≠ 0) {R : ℝ}
+    (hR : 0 < R) (heq : sp S.L S.k j * (R * ‖V‖) = c * r₀)
+    (hrep : ∀ z : Unit → ℂ, ‖z‖ < R → ∃ A', PairSpaceRep Q j univ α₀ α₁ α₀
+      (restrictPair S univ (MovedPlaquette.move 1 (fun _ _ ↦ z () • V) (a0 S)) 0)
+      (restrictSupport S (fineSet S univ) 1) A') :
+    sp S.L S.k j * sup1On S univ (fun _ _ ↦ (R : ℂ) • V : Form1 N (SequenceAverages.N0 S)) =
+        c * r₀ ∧
+      (∀ᶠ z in 𝓝[Metric.ball (0 : Unit → ℂ) R] fun _ ↦ (R : ℂ),
+        (restrictPair S univ (MovedPlaquette.move 1 (fun _ _ ↦ z () • V) (a0 S)) 0,
+            restrictSupport S (fineSet S univ) 1) ∈ deepRepOver Q ρ r₀ r₁ c 𝓡 𝓡₀ j α₀ α₁ univ ∧
+          DeepFormed Q ρ r₀ r₁ c 𝓡 𝓡₀ (trivialRoot S N k') false
+            ⟨j, fun _ ↦ univ, univ, MovedPlaquette.move 1
+              (formValue S univ (restrictForm S univ fun _ _ ↦ z () • V)) (a0 S), 0, 1⟩
+            (((trivialRoot S N k').R.restrict j (fun _ ↦ univ) univ).withSecond 0)) ∧
+      Tendsto (fun z : Unit → ℂ ↦ pairCoords (N := N) S
+          (restrictPair S univ (MovedPlaquette.move 1 (fun _ _ ↦ z () • V) (a0 S)) 0))
+        (𝓝[Metric.ball (0 : Unit → ℂ) R] fun _ ↦ (R : ℂ))
+        (𝓝 (pairCoords (N := N) S
+          (restrictPair S univ (MovedPlaquette.move 1 (fun _ _ ↦ (R : ℂ) • V) (a0 S)) 0))) := by
+  have hsp : 0 < sp S.L S.k j := Lattices.sp_pos S.Lpos j
+  have hcr : 0 < c * r₀ := heq ▸ by have := norm_pos_iff.2 hV₀; positivity
+  -- the first bound of the field `z • V`, by the norm of the parameter
+  have hsup (z : Unit → ℂ) : sp S.L S.k j * sup1On S univ
+      (fun _ _ ↦ z () • V : Form1 N (SequenceAverages.N0 S)) = sp S.L S.k j * (‖z‖ * ‖V‖) := by
+    rw [sup1On_univ_const, norm_smul, ← pi_norm_const (ι := Unit) (z ())]
+  have hgrad (z : Unit → ℂ) : sp S.L S.k j ^ 2 * supGradOn S univ 1
+      (fun _ _ ↦ z () • V : Form1 N (SequenceAverages.N0 S)) < c * r₀ :=
+    (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) (supGradOn_one_const_nonpos _ _)).trans_lt hcr
+  let F := FormationDomain.ball (0 : Unit → ℂ) (star_zero _) hR
+  have hF : (F : Set (Unit → ℂ)) = Metric.ball 0 R := FormationDomain.coe_ball _ _ _
+  have hmem (z : Unit → ℂ) (hz : z ∈ F) : ‖z‖ < R := by
+    rwa [← SetLike.mem_coe, hF, mem_ball_zero_iff] at hz
+  have hlt (z : Unit → ℂ) (hz : z ∈ F) : sp S.L S.k j * sup1On S univ
+      (fun _ _ ↦ z () • V : Form1 N (SequenceAverages.N0 S)) < c * r₀ := by
+    rw [hsup, ← heq]
+    have := norm_pos_iff.2 hV₀
+    gcongr
+    exact hmem z hz
+  have hreal (z : Unit → ℂ) (hzr : star z = z) : z () • V ∈ G.lie := by
+    rw [← Complex.conj_eq_iff_re.1 (congrFun hzr ())]
+    exact G.smul_mem_lie hV _
+  -- the boundary point is approached from the disc
+  have hz₀ : ‖(fun _ ↦ (R : ℂ) : Unit → ℂ)‖ = R := by
+    rw [pi_norm_const, Complex.norm_real, Real.norm_of_nonneg hR.le]
+  have hcl : (fun _ ↦ (R : ℂ) : Unit → ℂ) ∈ closure (F : Set (Unit → ℂ)) := by
+    rw [hF, closure_ball _ hR.ne', mem_closedBall_zero_iff, hz₀]
+  have hdif : Differentiable ℂ fun z : Unit → ℂ ↦
+      restrictForm S univ (fun _ _ ↦ z () • V : Form1 N (SequenceAverages.N0 S)) :=
+    differentiable_pi.2 fun _ ↦ (differentiable_apply ()).smul_const V
+  have h0 := isKindOneFormation_trivialRoot (𝓡₀ := 𝓡₀) (c := c) (j := j) Q hρ hK hreg hjk hr univ F
+  have h := h0.freeField_approach (𝓡 := 𝓡) hρ hα₀ hα₁ hk
+    (A := fun z _ _ ↦ z () • V) (J := fun _ ↦ 0)
+    (hdif.differentiableOn.prodMk (differentiableOn_const _))
+    (fun z _ hzr _ ↦ ⟨hreal z hzr, G.zero_mem_lie⟩)
+    (fun z _ _ _ _ ↦ (G.lieCSubmodule hG).smul_mem (z ()) (G.lie_subset_lieC hV))
+    (fun z hz ↦ (hlt z hz).le) (fun z _ ↦ (hgrad z).le)
+    (fun z hz ↦ hrep z (hmem z hz))
+    (IsFormationApproach.of_continuousWithinAt hcl continuousWithinAt_const)
+    ((hdif.continuous.prodMk continuous_const).continuousWithinAt)
+    (eventually_nhdsWithin_of_forall fun z hz ↦ ⟨hlt z hz, hgrad z⟩)
+  rw [← hF]
+  exact ⟨(hsup fun _ ↦ (R : ℂ)).trans (by rw [hz₀, heq]), h.2.1.mono fun _ hz ↦ hz.2.2,
+    h.2.2.tendsto⟩
 
 end CoreLean.WilsonLoop

@@ -39,12 +39,17 @@ formation).
 ## Implementation notes
 
 * The pair `(𝐔₀, 𝐉₀)` of the kind (i) of `𝔈°_j(X; θρ̄)` is the restriction `r.P.restrict j Ω X` of a
-  root `r ∈ 𝓡₀` of the first two forms (`DeepFormed.root`), with the explicit conditions with the
-  radii `θρ̄` (`PairSize.strict`), on an interior separated domain (the torus setting of the proof
-  makes every domain interior; here interiority is a hypothesis), and with the form of its base
-  and the regularity of its gauge field in the layers (`Root.HasBaseForm`, with the factors of the
-  radii `ρ̄⁺`), which the free-field pair inherits: it has the same label, gauge field and root
-  (`Root.HasBaseForm.of_label`). An arbitrary root of `𝓡₀` does not determine this form.
+  root `r` of the supplied pool `𝓡₀` of roots of the first two forms (`DeepFormed.root`); the
+  results hold relative to that pool, which they do not identify with the trivial or indicated
+  minimiser roots of the source, and the stored point `r.R` of the root, the second argument of
+  `DeepFormed`, is real only when the pool provides it (for `stepRoots`, by
+  `exists_of_mem_stepRoots` and the regularity of the base); the bridge is open (#114). The pair
+  comes with the explicit conditions with the radii `θρ̄` (`PairSize.strict`), on an interior
+  separated domain (the torus setting of the proof makes every domain interior; here interiority
+  is a hypothesis), and with the form of its base and the regularity of its gauge field in the
+  layers (`Root.HasBaseForm`, with the factors of the radii `ρ̄⁺`), which the free-field pair
+  inherits: it has the same label, gauge field and root (`Root.HasBaseForm.of_label`). An
+  arbitrary root of `𝓡₀` does not determine this form.
 * Over the trivial gauge field the base is `1` with the form `0`
   (`StepRadii.IsFreeFieldRadii.hasBaseForm_one`); its regularity asks the constant `Kreg` of the
   radii to be at least `1` and the numbers `reg` to be nonnegative, conditions of the validity of
@@ -286,7 +291,7 @@ theorem freeField_isFreeField (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hα₀ : α
 second paragraph of the proof): over the restriction of a root `r ∈ 𝓡₀` to `X` at the scale `j`,
 with the explicit conditions with the radii `θρ̄` on an interior domain, a pair `(e^{ia𝐀}𝐔₀, 𝐉'')`
 whose field and second entry are a free field over `U₀` is of the kind (iv) (`DeepFormed.free`),
-formed at the scale `j` on `X`, with the real point the restriction of that of the root with the
+formed at the scale `j` on `X`, with the stored point `r.R` of the root restricted to `X`, with the
 second entry zero. -/
 theorem IsFreeField.deepFormed (hfree : IsFreeField Q (ρ.const r₀ r₁ c) j X r.P.U Af J'')
     (hρ : ρ.IsFreeFieldRadii r₀ r₁) (hr : r ∈ 𝓡₀) (hb : IsBelow r.P j Ω X)
@@ -477,8 +482,9 @@ of `freeField_isDeepPair`, with a field `𝐀` given on the bonds of `X` (with v
 the pair `(e^{ia𝐀}𝐔₀, 𝐉'')` on the bonds of `X`, with the gauge field `U₀`, is a pair of `𝔓_j(X)` in
 the pointwise reading `deepRepOver`, and the pair of `𝔈°_j(X; ρ̄)` which carries it, the pair with
 the free field extended by zero from `X`, is formed as a pair with a free field over the root `r`,
-with the real point the restriction of that of the root with the second entry zero
-(`freeField_isDeepPair`, `freeField_deepFormed`). -/
+with the stored point `r.R` of the root restricted to `X`, with the second entry zero
+(`freeField_isDeepPair`, `freeField_deepFormed`); that point is real when the pool `𝓡₀` provides
+it. -/
 theorem freeField_mem_deepRepOver_deepFormed {r : Root S N} {j : ℕ}
     {Ω : ℕ → Set (Tor (ellT S.L S.mT))} {X : Set (Tor (ellT S.L S.mT))}
     {Af J'' : Form1 N (SequenceAverages.N0 S)} {A' : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
