@@ -1407,6 +1407,7 @@ public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.FormPullbackEquiv
 public import CoreLean.WilsonLoop.Core.FormPullbackL2
+public import CoreLean.WilsonLoop.Core.FormationApproaches
 public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.Formations
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
@@ -1428,6 +1429,8 @@ public import CoreLean.WilsonLoop.Core.FreeDataOrbit
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
 public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeFieldFamilies
+public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.FreeFieldPairs
 public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
