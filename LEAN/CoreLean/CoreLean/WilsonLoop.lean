@@ -5350,6 +5350,7 @@ public import CoreLean.WilsonLoop.Proof.DensityTermsBound
 public import CoreLean.WilsonLoop.Proof.DensityTermsInBody
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
+public import CoreLean.WilsonLoop.Proof.DilatedBackground
 public import CoreLean.WilsonLoop.Proof.DoublingSum
 public import CoreLean.WilsonLoop.Proof.DressedAtStopping
 public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
