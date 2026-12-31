@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 import CoreLean.WilsonLoop.Proof.HistoryFrameCost
+import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -581,6 +582,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- [WL] `prop:large-field-weight` on the selected run, retaining the volume of
   -- second-class components in the sum over indices.
   have _ := @HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
+  -- At the stopping step take the last density of the selected run and its term of small
+  -- fields. The credit of a box is the one of `prop:large-field-weight`, without the factor `CS`.
+  have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
+  have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
   trivial
 
 /-- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
