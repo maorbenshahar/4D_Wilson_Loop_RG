@@ -17,7 +17,7 @@ import CoreLean.WilsonLoop.Proof.LoopRecursion
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
-public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScalarDefect

@@ -19,7 +19,7 @@ import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
-public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -82,6 +82,7 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
   have _ := @TensorDivergence.norm_pairing_le
+  have _ := @TensorDivergence.exists_cellForms_of_tensorFrame
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
   trivial
