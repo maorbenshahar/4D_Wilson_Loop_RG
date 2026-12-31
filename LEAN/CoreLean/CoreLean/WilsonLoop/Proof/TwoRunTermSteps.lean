@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Core.InterpolatedConditionedTerm
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -372,6 +373,16 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  -- Supplement `def:interpolated-data`: the scaled data of run B are data, with a mean too, and the
+  -- interpolated terms with an interpolated mean are those of the two runs at the endpoints.
+  have _ := @FluctuationData.IsData.scaled.{0, 0, 0, 0, 0, 0}
+  have _ := @FluctuationData.IsMeanData.scaled.{0, 0, 0, 0, 0, 0}
+  have _ := @FibrePairing.IsMean.smul.{0, 0, 0, 0}
+  have _ := @FibrePairing.fieldIncl_interpolatedMean.{0, 0, 0}
+  have _ := @map_interpolatedMean.{0, 0}
+  have _ := @interpolatedCondTerm_zero.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.IsScaled.integral_interpolatedCondTerm_one.{0, 0, 0, 0}
+  have _ := @differentiable_interpolatedSource.{0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
