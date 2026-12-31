@@ -23,6 +23,7 @@ import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
+import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -567,6 +568,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- the order and the fields (Core `lem:cell-energy`), at the shared data of the history.
   have _ := @exists_forall_abs_firstCoeff_le
   have _ := @exists_forall_abs_historyFirstCoeff_le
+  -- The three clauses at each scale on the frame of an admissible system: the coefficient
+  -- bounded by the cell constant of [WL] `eq:final-scale-constant`, and the pointwise majorant
+  -- of the last density with the allowance `C_f #T^{(n)}`.
+  have _ := @StepFrame.IsFor.re_regularPart_add_re_rPart_le_cellConst
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_cellConst
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
