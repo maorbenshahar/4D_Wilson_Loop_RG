@@ -504,8 +504,8 @@ theorem exists_moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpac
   refine ⟨min a (spaceStabilityC13 N / 2), c₁₅,
     ⟨lt_min ha (half_pos spaceStabilityC13_pos), min_le_right _ _⟩, hc, ?_⟩
   -- The base, the moved pairs and the product estimate on run B.
-  have _ := @IsLocalShift.IsRegularFamily.plaq_restrict
-  have _ := @IsLocalShift.IsRegularFamily.moved_pair
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.plaq_restrict
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
   -- The remaining bounds require the correction to the second entry and the image under P.
   have _ := @BaseForms.curvatureMove_p_eq
