@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -120,6 +121,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_shell_reduction : True := by
   have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Supplement `prop:form-galerkin` on the two local sequences.
+  have _ := @exists_formGalerkin_bound
   trivial
 
 /-- Supplement `prop:data-operators`(i) uses `P-lem:shell-reduction`.
