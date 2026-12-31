@@ -5446,6 +5446,7 @@ public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.MemberlessWindow
+public import CoreLean.WilsonLoop.Proof.MemberlessWindowSum
 public import CoreLean.WilsonLoop.Proof.MovedRealPairSpace
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation

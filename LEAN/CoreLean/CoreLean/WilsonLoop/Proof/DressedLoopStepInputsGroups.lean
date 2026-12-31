@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.MemberlessWindow
+public import CoreLean.WilsonLoop.Proof.MemberlessWindowSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
@@ -171,6 +172,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- set of polymer vertices without members, occurring or not, is at most `2 α L⁴ e^{-κ'}`.
   have _ := @MarkedConstituent.rootedSumLE_memberless_majorant.{0}
   have _ := @MarkedConstituent.summable_and_tsum_memberless_majorant_le.{0}
+  -- `prop:rooted-sums`(iv) at a cube `Δ` of the cube sets: the sum of `w(v) e^{2 b(v)}` over any
+  -- set of polymer vertices without members at `Δ`, occurring or not, is at most
+  -- `C_root · 2 α L⁴ e^{-κ'}`; the last line is the case of the vacuum cluster weights.
+  have _ := @MarkedConstituent.isMemberlessQuadruple_iff.{0}
+  have _ := @MarkedConstituent.rootedSumLE_memberless_window.{0}
+  have _ := @MarkedConstituent.summable_and_tsum_memberless_window_le.{0}
+  have _ := @MarkedConstituent.rootedSumLE_memberless_window_clusterWeight.{0}
   -- `prop:rooted-sums`(v): the connected components of the polymer of a vertex and its touched
   -- members form a connected graph, the vertex sets of the tree bound (`lem:tree-bound`(ii)).
   have _ := @MarkedConstituent.IsMarked.connected_induce_components_touched.{0}
