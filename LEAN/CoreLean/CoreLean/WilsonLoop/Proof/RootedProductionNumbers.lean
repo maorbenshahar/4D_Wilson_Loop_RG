@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.Order.Mul
 
 /-!
 # The numerical conditions of the size bound at small coupling
@@ -46,12 +47,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- **A multiple of a small number is small**: `c δ ≤ b` for all small `δ > 0`, for `b > 0`. -/
-theorem eventually_nhdsGT_zero_mul_le (c : ℝ) {b : ℝ} (hb : 0 < b) :
-    ∀ᶠ δ in 𝓝[>] (0 : ℝ), c * δ ≤ b :=
-  (((tendsto_id (x := 𝓝 (0 : ℝ))).mono_left nhdsWithin_le_nhds).const_mul c).eventually_le_const
-    (by rwa [mul_zero])
-
 /-- **The numerical conditions of [WL] `thm:size-bound` at small `ρ` and `ϖ`**: if the old sum is
 `E ≤ C_𝖤 ρ`, then for all `ρ, ϖ ≤ δ` with `δ` small, the hypotheses of `prop:rooted-sums`(iii)
 and (v) hold, and so does `E_α + E_β + E_o ≤ ν/2` with the totals of `eq:rooted-totals`,
@@ -62,10 +57,10 @@ theorem eventually_rootedTotals_le {ν Cα Cβ CE K u CS' : ℝ} (hν : 0 < ν) 
       10368 * u * Real.exp (1 / 60) * CS' * ρ ≤ ν ∧
       Real.exp (1 / 50) * K * E ≤ 1 / 2 ∧
       Cα * ρ + Cβ * ϖ * E + oldRootedTotal K CS' E ρ ≤ ν / 2 := by
-  filter_upwards [eventually_nhdsGT_zero_mul_le 1 one_pos,
-    eventually_nhdsGT_zero_mul_le (10368 * u * Real.exp (1 / 60) * CS') hν,
-    eventually_nhdsGT_zero_mul_le (Real.exp (1 / 50) * K * CE) one_half_pos,
-    eventually_nhdsGT_zero_mul_le
+  filter_upwards [eventually_const_mul_le_nhdsGT_zero 1 one_pos,
+    eventually_const_mul_le_nhdsGT_zero (10368 * u * Real.exp (1 / 60) * CS') hν,
+    eventually_const_mul_le_nhdsGT_zero (Real.exp (1 / 50) * K * CE) one_half_pos,
+    eventually_const_mul_le_nhdsGT_zero
       (Cα + Cβ * CE + Real.exp (1 / 60) * K * CE + 6 * K * CS') (half_pos hν)]
     with δ hδ₁ hocc hmem htot ρ ϖ E hρ hρδ hϖ hϖδ hE hEρ
   have hϖ₁ : ϖ ≤ 1 := by linarith
@@ -109,8 +104,9 @@ theorem ClassParameterConstants.eventually_rootedTotals_le {A₁ p₀ : ℝ}
 
 /-- **One threshold for the size bound and the production bound**: for all small `γ > 0` and all
 couplings `0 < g, ĝ ≤ γ`, with `ρ_k = ρ(g)`, `ϖ_k ≤ C_ϖ / (log ĝ⁻²)^p`, the old sum
-`E ≤ C_𝖤 ρ_k` and `ρ_k ≤ (1 + β₀)⁶ ρ_{k+1}` (`eq:rho-ratio`), the hypotheses of
-[WL] `prop:rooted-sums`(iii) and (v) and of `thm:size-bound` hold with
+`E ≤ C_𝖤 ρ_k` and `ρ_k ≤ (1 + β₀)⁶ ρ_{k+1}` (`eq:rho-ratio`), the three numerical conditions
+of [WL] `thm:size-bound` (the hypotheses of `prop:rooted-sums`(iii), (v) and
+`E_α + E_β + E_o ≤ ν/2`; its count conditions are separate) hold with
 `C_{S'} = productionConstant ν β₀ C_α` (`eq:size-constant`), and the right side of
 `eq:size-bound` is at most `(3/2) C_{S'} ρ_{k+1}` (`cor:production-bound`). The first three
 conclusions do not involve `ρ_{k+1}` (`ClassParameterConstants.eventually_rootedTotals_le`). -/

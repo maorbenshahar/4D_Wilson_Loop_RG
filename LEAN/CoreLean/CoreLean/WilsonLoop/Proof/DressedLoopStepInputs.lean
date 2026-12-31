@@ -440,7 +440,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   -- `thm:size-bound` (`eq:rooted-totals`) and for the production bound `cor:production-bound`,
   -- at `K = K_box`, `u = u_⋆`, `C_𝖤 = C_c + 8 C_{S'}` and the ratio `eq:rho-ratio`.
   have _ := @ClassParameterConstants.eventually_rootedTotals_and_production_le
-  -- The totals as counted (`C_root`, `L⁴ e^{-κ'}`, `P_q ≤ 2 C_{S'} ρ_k`) are those of
+  -- The totals as counted (`C_root`, `L⁴ e^{-κ'}`, `P_q ≤ 2 C_{S'} ρ_k`) are bounded by those of
   -- `eq:rooted-totals`, and the occurrence condition in terms of `P_q`.
   have _ := @freeRootedTotal_le
   have _ := @dependentRootedTotal_le_oldRootedTotal
