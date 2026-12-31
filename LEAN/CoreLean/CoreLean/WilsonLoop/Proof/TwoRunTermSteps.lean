@@ -511,6 +511,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @CyclicArc.disjoint_refined_iff
   have _ := @CyclicArc.len_gapAfter_refined
   have _ := @CyclicArc.len_gapAfter_refined_lt
+  have _ := @twoRunInputs_matched_gap_choices
   -- Supplement `def:interpolated-data`: the scaled data of run B are data, with a mean too, and the
   -- interpolated terms with an interpolated mean are those of the two runs at the endpoints.
   have _ := @FluctuationData.IsData.scaled.{0, 0, 0, 0, 0, 0}
