@@ -53,6 +53,7 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
+import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
@@ -749,6 +750,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Core `eq:countable` supplies the boundary estimate on the whole stopping label
+  -- for [WL] `eq:term-majorant`.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
