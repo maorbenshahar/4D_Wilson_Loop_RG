@@ -1053,6 +1053,7 @@ public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
 public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
 public import CoreLean.WilsonLoop.Core.CurrentContinuity
+public import CoreLean.WilsonLoop.Core.CurrentDataOscillation
 public import CoreLean.WilsonLoop.Core.CurrentDerivative
 public import CoreLean.WilsonLoop.Core.CurrentDeterminant
 public import CoreLean.WilsonLoop.Core.CurrentDeterminantGauge

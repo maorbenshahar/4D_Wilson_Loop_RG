@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+import CoreLean.WilsonLoop.Core.CurrentDataOscillation
 import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
@@ -86,6 +87,9 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_moved_remainder : True := by
   have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
+  -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
+  -- of `S`, for `exists_twoLatticeCurrent_data` and `exists_twoLatticeCurrent_bond`.
+  have _ := @IsFieldOfSize.current_data_oscillation_le
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
