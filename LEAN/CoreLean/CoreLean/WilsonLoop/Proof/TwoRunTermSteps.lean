@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -343,6 +344,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- Supplement `eq:box-comparison` in `prop:two-run-density-operation`. Compare the
+  -- minima, vary the coupling at fixed cutoff, then split the two readings.
+  have _ := @mul_norm_sub_sq_le_of_strongConvexOn.{0}
+  have _ := @scaledGaussianIntegral_bounds.{0}
+  have _ := @norm_log_scaledIntegral_sub_le.{0}
+  have _ := @norm_neg_log_rpow_mul_sub_le
+  have _ := @interpDist_pair_le_of_exp.{0, 0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -829,6 +830,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @HistoryTests.IsFlatBackground.plaqDev_le
   have _ := @HistoryTests.IsFlatBackground.hasHistory
   have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
+  -- Supplement `eq:box-comparison` in `prop:two-run-density-operation`. Compare the
+  -- minima, vary the coupling at fixed cutoff, then split the two readings.
+  have _ := @mul_norm_sub_sq_le_of_strongConvexOn.{0}
+  have _ := @scaledGaussianIntegral_bounds.{0}
+  have _ := @norm_log_scaledIntegral_sub_le.{0}
+  have _ := @norm_neg_log_rpow_mul_sub_le
+  have _ := @interpDist_pair_le_of_exp.{0, 0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
