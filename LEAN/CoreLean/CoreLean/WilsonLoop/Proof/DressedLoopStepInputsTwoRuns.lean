@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RealSecondEntry
+import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -415,6 +416,19 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @scale_mul_norm_psiField_sub_sub_le.{0}
   have _ := @scale_sq_mul_norm_bondDiff_psiField_sub_sub_le.{0, 0}
   have _ := @scale_sq_mul_norm_bondDiff_psiField_sub_sub_sub_le.{0, 0}
+  -- The Core interface of the moved pairs: the forms of the second entries, the
+  -- representatives at a finer scale and with a new second entry, the exponent `β_b`.
+  have _ := @RetainedSmallField.DivergenceFormsOn.add
+  have _ := @RetainedSmallField.DivergenceFormsOn.restrict_scale
+  have _ := @RetainedSmallField.DivergenceFormsOn.congr_interior
+  have _ := @RetainedSmallField.PairSpaceRep.withSecond
+  have _ := @RetainedSmallField.PairSpaceRep.restrict_finer
+  have _ := @RetainedSmallField.PairConditions.withExponent
+  have _ := @RetainedSmallField.PairSetting.withExponent_βd
+  have _ := @RetainedSmallField.PairSetting.withExponent_Br
+  have _ := @RetainedSmallField.restrictPairTo_restrictPair
+  have _ := @Lattices.SeqDom.IsLocalShift.isCubeUnion_fine_of_isLocDomain
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.of_point
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
