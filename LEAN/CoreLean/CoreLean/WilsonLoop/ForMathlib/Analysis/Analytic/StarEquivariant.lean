@@ -52,8 +52,9 @@ theorem AnalyticOnNhd.eq_zero_of_eventually_line {f : E → F} {r : ℝ}
     exact e ▸ convex_ball 0 r hw hw' ha hb hab
   have hfreq : ∃ᶠ w in 𝓝[≠] (0 : ℂ), f (γ w) = 0 := by
     have ht : Tendsto (fun t : ℝ ↦ (t : ℂ)) (𝓝[≠] 0) (𝓝[≠] 0) :=
-      tendsto_nhdsWithin_iff.2 ⟨(Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).mono_left
-        nhdsWithin_le_nhds, by
+      tendsto_nhdsWithin_iff.2
+        ⟨(Complex.continuous_ofReal.tendsto' 0 0 Complex.ofReal_zero).mono_left
+          nhdsWithin_le_nhds, by
           filter_upwards [self_mem_nhdsWithin] with t ht using Complex.ofReal_ne_zero.2 ht⟩
     exact ht.frequently (h.filter_mono nhdsWithin_le_nhds).frequently
   have h0 : (0 : ℂ) ∈ γ ⁻¹' ball 0 r := by simpa [γ] using hx
