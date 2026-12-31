@@ -275,7 +275,9 @@ theorem exists_isNearTranspose_straightLiftT (G : GaugeGroup N) (hGc : IsClosed 
 variable {C D η r ε : ℝ} {V : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ)}
   {w : Fin 4 → Site (nn h m k j) → Site (nn h m k (j + 1)) → ℝ}
 
-private theorem norm_Q2step_sub_map_le (U U' : Config N Fine) (F F' : Form2 N Fine)
+/-- A `2`-form average is compared term by term with the image of another one
+(Supplement `eq:two-form-average`). -/
+theorem norm_Q2step_sub_map_le (U U' : Config N Fine) (F F' : Form2 N Fine)
     (f : Mat →ₗ[ℝ] Mat) (μ ν : Fin 4) (y : Site Coarse) (hD : 0 ≤ D)
     (hd : ∀ x : Pts h, ∀ a < Ln, ∀ b < Ln, ∀ z,
       z = ofs (up h m k j y) (offP h x) + a • unit Fine μ + b • unit Fine ν →
@@ -288,7 +290,9 @@ private theorem norm_Q2step_sub_map_le (U U' : Config N Fine) (F F' : Form2 N Fi
     inv_mul_le_iff₀ (by positivity)]
   exact norm_card_inv_smul_sum_le hD fun x a ha b hb ↦ hd x a ha b hb _ rfl
 
-private theorem square_path_bounds (hj : j < k) (y : Site Fine) {μ ν : Fin 4}
+/-- The axial paths of `Q2step` have at most `4L` bonds and stay in the plaquette box
+(Supplement `eq:two-form-average`). -/
+theorem square_path_bounds (hj : j < k) (y : Site Fine) {μ ν : Fin 4}
     (hne : μ ≠ ν) (x : Pts h) {a b : ℕ} (ha : a < Ln) (hb : b < Ln) :
     (stair y (AxialReference.rep y h
       (ofs y (offP h x) + a • unit Fine μ + b • unit Fine ν)) [0, 1, 2, 3] 0).length ≤ 4 * Ln ∧
@@ -319,6 +323,13 @@ private theorem square_path_bounds (hj : j < k) (y : Site Fine) {μ ν : Fin 4}
     simp only [loD, hiD, Pi.zero_apply, sub_zero, LatticePaths.Btw] at hb hi ⊢
     split_ifs at * <;> omega
   exact ⟨⟨p, inside p hp, hs⟩, q, inside q hq, he⟩
+
+/-- The axial paths of `Q2step` have at most `4L` bonds (Supplement `eq:two-form-average`). -/
+theorem length_square_path_le (hj : j < k) (y : Site Fine) {μ ν : Fin 4}
+    (hne : μ ≠ ν) (x : Pts h) {a b : ℕ} (ha : a < Ln) (hb : b < Ln) :
+    (stair y (AxialReference.rep y h
+      (ofs y (offP h x) + a • unit Fine μ + b • unit Fine ν)) [0, 1, 2, 3] 0).length ≤ 4 * Ln :=
+  (square_path_bounds hj y hne x ha hb).1
 
 /-- Removing the transports costs at most `8r` times the size of the curvature,
 where `r = α_f a₀/a_m` (Supplement `lem:two-lattice-products`, `eq:two-form-average`).

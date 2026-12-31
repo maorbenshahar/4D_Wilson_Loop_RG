@@ -35,9 +35,23 @@ open Metric Set
 
 namespace CoreLean.WilsonLoop
 
-/-- Supplement `eq:parameter-residual`. The defect of the Green operators on triples
-is `Q₁ ∘ GB ∘ fB - GA ∘ fA ∘ P`. The last component inclusions `pB`, `pA` intertwine
-the transport `P` with the transpose `Lt`. -/
+/-- Supplement `eq:parameter-residual` in the proof of `prop:two-run-parameter-fields`.
+The common layer datum is `𝔟 : 𝔹`. For each run X (B or A), `FX` is the field space,
+`TX` the space of source triples `(K, ψ, p)` and `VX` the space of source 1-forms.
+The map `fX` sends a triple to `D* K + D ψ + p`, and `pX` inserts a 1-form in the
+last component (`hfB`, `hfA`). The maps `H₀X`, `GX`, `ΔX` and `NX` are the lift
+`H₀ˣ(s)`, Green operator `G̃ˣ(s)`, quadratic operator `Δ⁽²⁾ˣ` and gradient `𝖭ˣ`.
+
+`Q₁` averages fields, `P` is the transport `Π` on triples and `Lt` is `𝓛ᵀ`.
+Their compatibility on the last component is `hPp` (`lem:two-run-parameter-operators`).
+The current triple `𝔰` represents `𝐉ᴮ` and `P 𝔰` represents `𝐉ᴬ`. The field `A'B` is
+`A'_B = 𝒜ᴮ + 𝔄ᴮ`, where `𝔄ᴮ = H₀B 𝔟`. The hypothesis `hB` is the fixed-point equation
+of run B rewritten as `A'_B = 𝔄ᴮ − 𝔣ᴮ + G̃ᴮ Δ⁽²⁾ᴮ 𝔄ᴮ − G̃ᴮ 𝖭ᴮ(A'_B)`.
+Here `𝔣ᴮ = GB (fB 𝔰)`. With `eT = e_T(A'B)` the shifted field is
+`A'' = Q₁ A'B + eT` (`eq:shifted-argument`).
+The triples `𝔰N` and `𝔰N'` represent the gradients at `A'B` and `A''` by `hNB` and `hNA`
+(`eq:gradient-representation`). The left side is the residual
+`R = (A'' − 𝔄ᴬ) − Φᴬ(A'' − 𝔄ᴬ)`, where `𝔄ᴬ = H₀A 𝔟`. -/
 theorem parameterResidual_eq {𝔹 FB FA TB TA VB VA : Type*}
     [AddCommGroup 𝔹] [Module ℂ 𝔹] [AddCommGroup FB] [Module ℂ FB] [AddCommGroup FA] [Module ℂ FA]
     [AddCommGroup TB] [Module ℂ TB] [AddCommGroup TA] [Module ℂ TA]
@@ -61,8 +75,9 @@ theorem parameterResidual_eq {𝔹 FB FA TB TA VB VA : Type*}
   simp only [map_add, map_sub]
   abel
 
-/-- Supplement `prop:two-run-parameter-fields`, the fixed point of run A. The contraction
-need only hold on the invariant set `S`, and the source estimate at the two endpoints. -/
+/-- Supplement `prop:two-run-parameter-fields`, the fixed point of run A. Contraction on
+the invariant set `S` identifies `y` with `x (f - R)`. The second conclusion restates
+the assumed endpoint estimate `hlip` using this identity and `‖(f - R) - f‖ = ‖R‖`. -/
 theorem fixedPoint_sub_source {E X : Type*} [NormedAddCommGroup E] [NormedAddCommGroup X]
     {S : Set X} {Φ : E → S → S} {x : E → S} {f R : E} {y : S} {K : NNReal} {C : ℝ}
     (hc : ContractingWith K (Φ (f - R))) (hx : Φ (f - R) (x (f - R)) = x (f - R))

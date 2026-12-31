@@ -66,6 +66,19 @@ variable (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ h
 def clusters : Finset (Multiset (Finset (C.pi (k + 1) hk').Idx)) :=
   M.links.image Prod.snd ∪ M.vacuum
 
+omit [DecidableEq κ] in
+variable {M} in
+/-- **A retained cluster is incompatible with its carrier** ([WL] `eq:link-factor`,
+`eq:vacuum-occurrences`): the cluster of a link is incompatible with every member of its set `T`,
+which contains the carrier, and a vacuum occurrence is incompatible with the carrier. -/
+theorem CarriesValidly.clusterNotSim (h : M.CarriesValidly)
+    {Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)} (hΓ : Γ ∈ M.clusters) :
+    Cubes.ClusterNotSim Γ M.polymer := by
+  rcases mem_union.1 hΓ with hΓl | hv
+  · obtain ⟨l, hl, rfl⟩ := mem_image.1 hΓl
+    exact h.notSim_of_mem_links l hl _ (h.polymer_mem_of_mem_links l hl)
+  · exact h.notSim_of_mem_vacuum Γ hv
+
 /-- Cube count of the polymer and its clusters, with multiplicities inside each cluster
 ([WL] `eq:polymer-reach`). -/
 def cubeCount : ℕ :=

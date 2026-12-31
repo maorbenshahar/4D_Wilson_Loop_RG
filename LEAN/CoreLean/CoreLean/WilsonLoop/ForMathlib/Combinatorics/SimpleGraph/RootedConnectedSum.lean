@@ -37,7 +37,14 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 ## Main statements
 
 * `SimpleGraph.RootedSumLE.summable_and_tsum_le` and `SimpleGraph.RootedSumLE.of_summable_tsum_le`
-  pass between finite rooted bounds and series bounds for nonnegative weights.
+  pass between finite rooted bounds and series bounds for nonnegative weights;
+  `SimpleGraph.RootedSumLE.of_tsum_indicator_ofReal_le` reads a rooted bound from series in `ℝ≥0∞`.
+* `SimpleGraph.RootedSumLE.of_inl_inr`: the rooted bounds over the two summands of a sum type add
+  up, as for the vertices of several kinds.
+* `SimpleGraph.RootedSumLE.comap`: rooted bounds pull back along a map injective on the vertices
+  concerned.
+* `SimpleGraph.comap_sumMap_pointGraph_inf_completeBipartiteGraph`: the bipartite graph of the
+  meeting sets pulls back along injective maps of the two sides.
 * `SimpleGraph.sum_le_card_mul_of_rootedSumLE`: the sum over the neighbours of a vertex `v` is at
   most `#K(v)` times the bound of the rooted sums.
 * `SimpleGraph.sum_prod_le_of_rootedSumLE`, `SimpleGraph.tsum_prod_le_of_rootedSumLE`: the sum
@@ -111,6 +118,16 @@ theorem mem_connectedFinsetsMeeting {d : ι → Prop} {x : κ} {C : Finset ι} :
       ((pointGraph K).induce (C : Set ι)).Connected ∧ (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v} :=
   Iff.rfl
 
+/-- **The bipartite graph of the meeting sets pulls back along injective maps of the two sides**:
+the pull-back along `Sum.map f g` of the graph in which a left and a right vertex are adjacent when
+their sets meet is the same graph for the composed sets. -/
+theorem comap_sumMap_pointGraph_inf_completeBipartiteGraph {α β α' β' : Type*}
+    (K : α ⊕ β → Finset κ) {f : α' → α} {g : β' → β} (hf : Function.Injective f)
+    (hg : Function.Injective g) :
+    (pointGraph K ⊓ completeBipartiteGraph α β).comap (Sum.map f g) =
+      pointGraph (K ∘ Sum.map f g) ⊓ completeBipartiteGraph α' β' := by
+  ext (u | u) (v | v) <;> simp [hf.eq_iff, hg.eq_iff]
+
 variable {w m : ι → ℝ} {p d : ι → Prop} {f : ι → ℝ} {ν E E_f E_d : ℝ}
 
 namespace RootedSumLE
@@ -179,6 +196,54 @@ theorem indicator_mul {U : Set ι} {g : ι → ℝ}
     (h : RootedSumLE K (fun v ↦ v ∈ U ∧ d v) (fun v ↦ w v * g v) E) :
     RootedSumLE K d (fun v ↦ U.indicator w v * g v) E :=
   fun x s hs ↦ by simpa only [Set.indicator_mul_left] using h.indicator x s hs
+
+/-- With no vertex of the class, the rooted sums vanish. -/
+theorem of_forall_not (hp : ∀ v, ¬p v) : RootedSumLE K p f 0 := fun x s hs ↦ by
+  rw [Finset.sum_eq_zero fun v hv ↦ ((hp v) (hs v hv).2).elim]
+
+/-- **The rooted sums over a sum type add up**: bounds of the rooted sums over the left and the
+right summands bound those over all the vertices by their sum ([WL] `thm:size-bound`, the vertices
+of several kinds). -/
+theorem of_inl_inr {ι' : Type*} {K : ι ⊕ ι' → Finset κ} {p : ι ⊕ ι' → Prop} {f : ι ⊕ ι' → ℝ}
+    {E₁ E₂ : ℝ}
+    (h₁ : RootedSumLE (fun i ↦ K (.inl i)) (fun i ↦ p (.inl i)) (fun i ↦ f (.inl i)) E₁)
+    (h₂ : RootedSumLE (fun i ↦ K (.inr i)) (fun i ↦ p (.inr i)) (fun i ↦ f (.inr i)) E₂) :
+    RootedSumLE K p f (E₁ + E₂) := fun x s hs ↦ by
+  rw [Finset.sum_sum_eq_sum_toLeft_add_sum_toRight]
+  exact add_le_add (h₁ x _ fun i hi ↦ hs _ (Finset.mem_toLeft.1 hi))
+    (h₂ x _ fun i hi ↦ hs _ (Finset.mem_toRight.1 hi))
+
+/-- **Rooted bounds pull back along a map injective on the vertices concerned**: if the rooted sums
+of `f` over the vertices with `p` are at most `E`, and `φ` is injective on the vertices with `p'`,
+sends them to vertices with `p`, does not shrink their sets and preserves the weights, the rooted
+sums of `f'` over the vertices with `p'` are at most `E`. -/
+theorem comap {ι' : Type*} {K' : ι' → Finset κ} {p' : ι' → Prop} {f' : ι' → ℝ}
+    (h : RootedSumLE K p f E) (φ : ι' → ι) (hφ : Set.InjOn φ {z | p' z})
+    (hK : ∀ z, p' z → K' z ⊆ K (φ z)) (hp : ∀ z, p' z → p (φ z))
+    (hf : ∀ z, p' z → f' z = f (φ z)) : RootedSumLE K' p' f' E := fun x s hs ↦ by
+  classical
+  have hinj : Set.InjOn φ s := hφ.mono fun z hz ↦ (hs z hz).2
+  rw [sum_congr rfl fun z hz ↦ hf z (hs z hz).2, ← sum_image hinj]
+  refine h x _ fun q hq ↦ ?_
+  obtain ⟨z, hz, rfl⟩ := mem_image.1 hq
+  exact ⟨hK z (hs z hz).2 (hs z hz).1, hp z (hs z hz).2⟩
+
+/-- **A rooted bound from the series in `ℝ≥0∞`** ([WL] `prop:rooted-sums`): if at every point the
+series of the weights `ofReal (f v)` over the vertices at the point is at most `ofReal E`, with
+`E ≥ 0`, then the rooted sums of the nonnegative weights `f` are at most `E`. -/
+theorem of_tsum_indicator_ofReal_le (hf : ∀ v, p v → 0 ≤ f v) (hE : 0 ≤ E)
+    (h : ∀ x, ∑' v, {v | x ∈ K v ∧ p v}.indicator (fun v ↦ ENNReal.ofReal (f v)) v ≤
+      ENNReal.ofReal E) :
+    RootedSumLE K p f E := fun x s hs ↦ by
+  refine (ENNReal.ofReal_le_ofReal_iff hE).1 ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun v hv ↦ hf v (hs v hv).2]
+  calc ∑ v ∈ s, ENNReal.ofReal (f v)
+      = ∑ v ∈ s, {v | x ∈ K v ∧ p v}.indicator (fun v ↦ ENNReal.ofReal (f v)) v :=
+        Finset.sum_congr rfl fun v hv ↦
+          (Set.indicator_of_mem (s := {v | x ∈ K v ∧ p v}) (hs v hv)
+            fun v ↦ ENNReal.ofReal (f v)).symm
+    _ ≤ _ := sum_le_tsum s
+    _ ≤ _ := h x
 
 end RootedSumLE
 
