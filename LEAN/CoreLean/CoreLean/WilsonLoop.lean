@@ -5173,6 +5173,7 @@ public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.MarkedWord
+public import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
