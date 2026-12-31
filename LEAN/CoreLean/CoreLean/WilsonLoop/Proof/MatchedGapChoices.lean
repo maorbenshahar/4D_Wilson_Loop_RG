@@ -8,9 +8,9 @@ public import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 
 A loop of `P` bonds of the fine lattice of one run has `P * L` bonds in the fine lattice of the next
 run, `L` odd; the bond `p` consists of the bonds `p L + t`, `t < L` (`Fin.mkDivMod p t`).  A bond
-`p` which crosses the boundary of a cube crosses it at its midpoint.  So the bond `p L + (L - 1) / 2` is
-the one which crosses it in the finer run, and an interval which ends before `p` is longer by
-`(L - 1) / 2` bonds there.
+`p` which crosses the boundary of a cube crosses it at its midpoint.  So the bond
+`p L + (L - 1) / 2` is the one which crosses it in the finer run, and an interval which ends before
+`p` is longer by `(L - 1) / 2` bonds there.
 
 This file proves that the choices of the added and of the removed gaps
 ([WL] `def:groups-of-step`, `Proof/GapChoices.lean`) correspond in the two runs (Supplement
