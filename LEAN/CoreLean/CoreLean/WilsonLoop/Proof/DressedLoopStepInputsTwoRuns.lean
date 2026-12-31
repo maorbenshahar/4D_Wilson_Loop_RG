@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
@@ -506,6 +507,8 @@ theorem twoRunInputs_change_of_base : True := by
   -- `β_d` and `β_b`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.offDiag_on_liftNbhd
+  -- `lem:regular-real-points`: the data of `lem:change-of-base` at a real point.
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_changeOfBase_data_of_isRegularFamily
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
