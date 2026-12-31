@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
@@ -318,12 +319,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
-the new group in a gauge bounded by its local curvature (`lem:background-gauge`). -/
+the new group in a gauge bounded by its local curvature (`lem:background-gauge`).  The cube is
+`InsertionGroup.exists_aligned_comparison_box` (the region of `prop:new-deviation`), with
+`M = C.M`, `s = C.L ^ (k + 1)`, `ρ = 8 M` and the width `w = L ^ m₀` of the support theorem; it
+is the input of the per-insertion bound `eq:new-per-insertion`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   have _ := @exists_gauge_background_norm_le
   -- the Schwarz estimate on the disc `|z| x < c_an ᾱ` and `eq:local-field-size`, to be applied
   -- to the gauged insertion `f(z) = Y^d_𝒢(e^{i z ξ A}, z R(u) J)` (`eq:new-per-insertion`)
   have _ := @InsertionGroup.norm_le_mul_insertionDeviation.{0, 0}
+  have _ := @InsertionGroup.exists_aligned_comparison_box.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
