@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
+import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -450,6 +451,7 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
   have _ := @RetainedSmallField.DivergenceFormsOn.comb_of_mul_norm_le_one
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights

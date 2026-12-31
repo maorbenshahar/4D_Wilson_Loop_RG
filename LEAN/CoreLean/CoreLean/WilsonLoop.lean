@@ -2815,6 +2815,7 @@ public import CoreLean.WilsonLoop.Core.RealPairSpace
 public import CoreLean.WilsonLoop.Core.RealPointAverages
 public import CoreLean.WilsonLoop.Core.RealPointMembership
 public import CoreLean.WilsonLoop.Core.RealRegimeGauge
+public import CoreLean.WilsonLoop.Core.RealSecondEntry
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.ReblockBlockInverse
 public import CoreLean.WilsonLoop.Core.ReblockInvariance
