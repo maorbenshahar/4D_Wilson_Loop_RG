@@ -2,6 +2,8 @@ module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.InterpolatedOperators
+import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -392,6 +394,24 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
+  -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
+  -- data with the interpolated potentials are in the setting of the lemma.
+  have _ := @ConditioningOperators.condTerm_lineMap.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.condTerm_lineMap_zero.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.condTerm_lineMap_one.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.isCondIntegrable_lineMap_zero_iff.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.isCondIntegrable_lineMap_one_iff.{0, 0, 0, 0}
+  have _ := @paramIntegral_lineMap_zero.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @paramIntegral_lineMap_one.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.of_isWalkBounded.{0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.mono.{0, 0, 0}
+  have _ := @IsActivityOperators.lineMap.{0, 0, 0, 0, 0, 0}
+  have _ := @IsActivitySetting.addSmulPotential_of_hasPotentialBounds.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @FluctuationData.IsData.addPotential_of_hasPotentialBounds.{0, 0, 0, 0, 0, 0}
+  have _ := @DomainGeometry.HasPotentialBounds.of_isFurtherPotential.{0, 0, 0, 0}
+  have _ := @DomainGeometry.HasPotentialBounds.comp.{0, 0, 0, 0, 0}
+  have _ := @ActivityConditions.double
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
