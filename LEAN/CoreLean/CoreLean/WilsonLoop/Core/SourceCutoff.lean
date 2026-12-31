@@ -139,6 +139,24 @@ private theorem norm_Ad_smul_sub_smul_le {g : Matˣ} {A B : Mat} {s t D v m : �
         exacts [hAB hs0 ht0, hB ht0]
     _ ≤ m + D * ((Γ + 1) * v) := by nlinarith [mul_nonneg hD (mul_nonneg hΓ hv)]
 
+/-- The Hölder quotient of `χf` at two sites whose distance is the part `D ≤ 1` of the spacing: for
+`β ≤ 1` the variation `D` of `χ` pays for the factor `D^{-β}`. -/
+private theorem rpow_mul_norm_Ad_smul_sub_smul_le {g : Matˣ} {A B : Mat} {s t D v m : ℝ}
+    (hs : 0 ≤ s) (hs1 : s ≤ 1) (ht : 0 ≤ t) (hst : |s - t| ≤ D) (hD0 : 0 < D) (hD1 : D ≤ 1)
+    (hβ : β ≤ 1) (hΓ : 0 ≤ Γ) (hm : 0 ≤ m) (hg : ‖Ad g A‖ ≤ Γ * ‖A‖) (hA : s ≠ 0 → ‖A‖ ≤ v)
+    (hB : t ≠ 0 → ‖B‖ ≤ v) (hAB : s ≠ 0 → t ≠ 0 → D ^ (-β) * ‖Ad g A - B‖ ≤ m) (hv : 0 ≤ v) :
+    D ^ (-β) * ‖Ad g ((s : ℂ) • A) - (t : ℂ) • B‖ ≤ m + (Γ + 1) * v := by
+  have hP : 0 < D ^ (-β) := Real.rpow_pos_of_pos hD0 _
+  have hPD : D ^ (-β) * D ≤ 1 := by
+    rw [← Real.rpow_add_one hD0.ne']
+    exact Real.rpow_le_one hD0.le hD1 (by linarith)
+  have h := norm_Ad_smul_sub_smul_le (m := (D ^ (-β))⁻¹ * m) hs hs1 ht hst hΓ (by positivity) hg
+    hA hB (fun h' h ↦ (le_inv_mul_iff₀ hP).2 (hAB h' h)) hv
+  calc _ ≤ D ^ (-β) * ((D ^ (-β))⁻¹ * m + D * ((Γ + 1) * v)) := by gcongr
+    _ = m + D ^ (-β) * D * ((Γ + 1) * v) := by field_simp
+    _ ≤ m + 1 * ((Γ + 1) * v) := by gcongr
+    _ = _ := by rw [one_mul]
+
 /-- **The local Hölder norm of a function which is cut off** at the scale of the blocks: for
 `β ≤ 1` its norm on any set is at most `Γ + 2` times the norm of the function on the set `Y` off
 which the cutoff function vanishes, if `Γ` bounds the transports in the windows. -/
@@ -152,21 +170,12 @@ theorem retainedTripleSetHolder_smul_le {ι : Type} [Finite ι] (hχ : IsBlockCu
   cases nonempty_fintype ι
   have hpos (y : Bp S) : 0 ≤ w y * (a0 S * aB S y) ^ (-σ) :=
     mul_nonneg (hw y) (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _)
-  have hterm (y : Bp S) := le_ciSup (Set.finite_range fun y : Bp S ↦
-    w y * (a0 S * aB S y) ^ (-σ) *
-      (sSup {t | ∃ i x, x ∈ {z | S.ef z ∈ Y ∧ Blocks.dinf y.1 z < S.L ^ S.toDomSeq.sc y.1} ∧
-          t = ‖f i x‖} +
-        sSup {t | ∃ i x x' path,
-          x ∈ {z | S.ef z ∈ Y ∧ Blocks.dinf y.1 z < S.L ^ S.toDomSeq.sc y.1} ∧
-          x' ∈ {z | S.ef z ∈ Y ∧ Blocks.dinf y.1 z < S.L ^ S.toDomSeq.sc y.1} ∧ x ≠ x' ∧
-          Blocks.d1 x x' ≤ S.L ^ S.toDomSeq.sc y.1 ∧ IsShortest x x' path ∧
-          t = ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ S.toDomSeq.sc y.1) ^ (-β) *
-            ‖Ad (V.hol path) (f i x') - f i x‖})).bddAbove y
   have hN : 0 ≤ retainedTripleSetHolder Y V w β σ f := Real.iSup_nonneg fun y ↦
     mul_nonneg (hpos y) (add_nonneg (Real.sSup_nonneg (by rintro _ ⟨i, x, -, rfl⟩; positivity))
       (Real.sSup_nonneg (by rintro _ ⟨i, x, x', γ, -, -, -, -, -, rfl⟩; positivity)))
   refine Real.iSup_le (fun y ↦ ?_) (by positivity)
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hterm y) (by positivity))
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left
+    (le_ciSup (Set.finite_range _).bddAbove y) (by positivity))
   dsimp only
   set j := S.toDomSeq.sc y.1
   set C : Set (Site (SequenceAverages.N0 S)) := {z | S.ef z ∈ Y ∧ Blocks.dinf y.1 z < S.L ^ j}
@@ -188,31 +197,9 @@ theorem retainedTripleSetHolder_smul_le {ι : Type} [Finite ι] (hχ : IsBlockCu
     by_cases h0 : χ x = 0
     · simpa [h0] using hv0
     · exact (mul_le_of_le_one_left (norm_nonneg _) (hχ.le_one x)).trans (hfv i (hC hx h0))
-  have hmod : ∀ i x x' γ, Blocks.dinf y.1 x < S.L ^ j → Blocks.dinf y.1 x' < S.L ^ j → x ≠ x' →
-      Blocks.d1 x x' ≤ S.L ^ j → IsShortest x x' γ →
-      ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ j) ^ (-β) *
-        ‖Ad (V.hol γ) ((χ x' : ℂ) • f i x') - (χ x : ℂ) • f i x‖ ≤ m + (Γ + 1) * v := by
-    intro i x x' γ hx hx' hne hd hγ
-    set D := (Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ j
-    have hLj : (0 : ℝ) < (S.L : ℝ) ^ j := pow_pos (by exact_mod_cast S.Lpos) _
-    have hD0 : 0 < D := div_pos (by exact_mod_cast d1_pos hne) hLj
-    have hD1 : D ≤ 1 := (div_le_one hLj).2 (by exact_mod_cast hd)
-    have hwin {z} (hz : Blocks.dinf y.1 z < S.L ^ j) : z ∈ blockTilde y := by
-      rwa [Blocks.dinf_comm] at hz
-    have hP : 0 < D ^ (-β) := Real.rpow_pos_of_pos hD0 _
-    have hPD : D ^ (-β) * D ≤ 1 := by
-      rw [← Real.rpow_add_one hD0.ne']
-      exact Real.rpow_le_one hD0.le hD1 (by linarith)
-    have h := norm_Ad_smul_sub_smul_le (g := V.hol γ) (A := f i x') (B := f i x) (v := v)
-      (m := (D ^ (-β))⁻¹ * m) (hχ.nonneg x') (hχ.le_one x') (hχ.nonneg x)
-      (hχ.abs_sub_le y x (hwin hx) x' (hwin hx')) hΓ0 (by positivity)
-      (hΓ y x x' γ (hwin hx) (hwin hx') hγ _) (fun h ↦ hfv i (hC hx' h)) (fun h ↦ hfv i (hC hx h))
-      (fun h' h ↦ (le_inv_mul_iff₀ hP).2 (le_csSup (tripleModulus_bdd Y V β f y)
-        ⟨i, x, x', γ, hC hx h, hC hx' h', hne, hd, hγ, rfl⟩)) hv0
-    calc _ ≤ D ^ (-β) * ((D ^ (-β))⁻¹ * m + D * ((Γ + 1) * v)) := by gcongr
-      _ = m + D ^ (-β) * D * ((Γ + 1) * v) := by field_simp
-      _ ≤ m + 1 * ((Γ + 1) * v) := by gcongr
-      _ = _ := by rw [one_mul]
+  have hwin {z} (hz : Blocks.dinf y.1 z < S.L ^ j) : z ∈ blockTilde y := by
+    rwa [Blocks.dinf_comm] at hz
+  have hLj : (0 : ℝ) < (S.L : ℝ) ^ j := pow_pos (by exact_mod_cast S.Lpos) _
   rw [mul_left_comm]
   refine mul_le_mul_of_nonneg_left ?_ (hpos y)
   calc _ ≤ v + (m + (Γ + 1) * v) := by
@@ -220,7 +207,14 @@ theorem retainedTripleSetHolder_smul_le {ι : Type} [Finite ι] (hχ : IsBlockCu
         · rintro _ ⟨i, x, hx, rfl⟩
           exact hsup i x hx.2
         · rintro _ ⟨i, x, x', γ, hx, hx', hne, hd, hγ, rfl⟩
-          exact hmod i x x' γ hx.2 hx'.2 hne hd hγ
+          exact rpow_mul_norm_Ad_smul_sub_smul_le (hχ.nonneg x') (hχ.le_one x') (hχ.nonneg x)
+            (hχ.abs_sub_le y x (hwin hx.2) x' (hwin hx'.2))
+            (div_pos (by exact_mod_cast d1_pos hne) hLj)
+            ((div_le_one hLj).2 (by exact_mod_cast hd)) hβ hΓ0 hm0
+            (hΓ y x x' γ (hwin hx.2) (hwin hx'.2) hγ _)
+            (fun h ↦ hfv i (hC hx'.2 h)) (fun h ↦ hfv i (hC hx.2 h))
+            (fun h' h ↦ le_csSup (tripleModulus_bdd Y V β f y)
+              ⟨i, x, x', γ, hC hx.2 h, hC hx'.2 h', hne, hd, hγ, rfl⟩) hv0
     _ ≤ (Γ + 2) * (v + m) := by nlinarith [mul_nonneg hΓ0 hm0]
 
 /-- The pointwise norm of a function which is cut off, on any set, is at most the norm of the
