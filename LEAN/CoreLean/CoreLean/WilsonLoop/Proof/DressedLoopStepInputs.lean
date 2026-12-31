@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+import CoreLean.WilsonLoop.Proof.DilatedBackground
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -393,6 +394,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- the same for a background critical at the order at which its last scale is the unit, with the
   -- group on the fine lattice of the step: only the spacing of the estimates changes
   have _ := @InsertionGroup.exists_gauge_data_of_dilation.{0}
+  -- the hypothesis of criticality of that gauge at an order `n ≤ k` of a flat history: the units in
+  -- which the last scale is `n`, with the cutoff chosen for the comparison of the minimisers
+  have _ := @CoreTerm.HasAxialBackground.exists_isCritical_torus_dilation
+  have _ := @PreCouplingConstants.eventually_exists_isCritical_torus_dilation
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
