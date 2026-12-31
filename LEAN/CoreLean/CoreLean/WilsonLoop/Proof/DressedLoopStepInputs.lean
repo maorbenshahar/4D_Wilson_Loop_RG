@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
+import CoreLean.WilsonLoop.Proof.MarkedWordParity
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
@@ -152,6 +153,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
   have _ := @MarkedConstituent.IsMarked.exists_markedWord.{0}
   have _ := @StepGroup.touchesSites_of_mem_occurringVertices.{0}
   have _ := @MarkedWord.cover_support.{0, 0}
+  -- In the first case of `prop:marked-size`, use `eq:tensor-parity` for the sole group
+  -- to supply `TensorEstimates.parity` on the marked support.
+  have _ := @MarkedWord.norm_parts_tprod_le_of_componentCount_eq_one.{0, 0, 0, 0}
+  have _ := @MarkedWord.norm_parts_marked_tprod_le.{0, 0, 0, 0, 0, 0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
   trivial
