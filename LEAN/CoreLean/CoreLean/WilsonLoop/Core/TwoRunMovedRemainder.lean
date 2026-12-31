@@ -26,8 +26,14 @@ Transport the translated box back along straight segments. The ladder estimate c
 the change of background by the plaquettes between the boxes, including when the two
 directions coincide. Apply Cauchy's estimate in the background and the mean value
 inequality in the field, then compare the straight transport with the average.
-The plaquette threshold is uniform in the lattice. As for the undifferentiated
-estimate, its comparison with the admissibility radius is left to the caller.
+
+In Supplement `def:two-run-step`(iv), take `a = a₋₁`, `t = aₙ = L^(n+1) a` and
+`ω = α (a/t)²`. The plaquette hypothesis `ω ≤ c (La/t)` then asks for `α ≤ c L^(n+2)`.
+Along the chain, `lem:regular-real-points`(i) gives `α = (3/2) L⁻² αᵣ`, so one can
+choose `αᵣ` sufficiently small after fixing `L`.
+
+Both the local and the global estimates retain the factor `L⁻²` from the proof of
+`lem:moved-average`(iii). The printed `L²` in the first bound is a slip.
 
 ## References
 
@@ -435,8 +441,13 @@ private theorem exists_norm_Crem_difference_le [NeZero N] (G : GaugeGroup N)
 
 local notation "M₁" => firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat))
 
-/-- Supplement `lem:moved-average`(iii), at any unit `t ≥ La`. Only the two boxes
-enter. The `ν` difference is read when both bonds lie in their union, even for
+/-- Supplement `lem:moved-average`(iii), at any unit `t ≥ La`.
+
+* The averaged transport `Ũ` is unitary on the coarse `ν`-bond.
+* The remainder satisfies `t ‖r₁‖ ≤ C L⁻² (La/t) ρ²` at the given `μ`-bond.
+* Its covariant difference satisfies `t² ‖∇_Ũ,ν r₁‖ ≤ C L⁻² (La/t) ρ²` there.
+
+Only the two boxes enter. The `ν` difference is read when both bonds lie in their union, even for
 `i = ν` (`PlaqIn` tests only the four sites). The smallness condition on the
 dimensionless field allows `ρ = 1` for sufficiently fine spacing. -/
 theorem exists_norm_grad_firstRemainder_le [NeZero N] (G : GaugeGroup N)
@@ -444,7 +455,7 @@ theorem exists_norm_grad_firstRemainder_le [NeZero N] (G : GaugeGroup N)
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
       ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
       ∀ (a t ρ ω : ℝ), 0 < a → L₁ h * a ≤ t → 0 ≤ ρ → a / t * ρ ≤ c →
-      ω ≤ c * (a / t) ^ 2 →
+      ω ≤ c * (L₁ h * a / t) →
       ∀ (X : Form1 N (nn h m (k + 1) 0)) (μ ν : Fin 4) (y : Site (nn h m (k + 1) 1)),
       PlaqBoundHS U (boxes h (up h m (k + 1) 0 y) μ ν) ω →
       (∀ i z, z ∈ boxes h (up h m (k + 1) 0 y) μ ν →
@@ -463,15 +474,9 @@ theorem exists_norm_grad_firstRemainder_le [NeZero N] (G : GaugeGroup N)
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
     simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
       four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
-  have hL : (1 : ℝ) ≤ (L₁ h : ℝ) := by exact_mod_cast (by omega : 1 ≤ L₁ h)
-  have hL' : a ≤ L₁ h * a := le_mul_of_one_le_left ha.le hL
-  have ht := ha.trans_le (hL'.trans hat)
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hat
   -- The dimensionless comparison uses q = La/t and b = (a/t)ρ.
   have hq := (div_le_one ht).mpr hat
-  have hs : a / t ≤ L₁ h * a / t := div_le_div_of_nonneg_right hL' ht.le
-  rw [sq] at hω
-  have hω' := hω.trans (mul_le_mul_of_nonneg_left
-    ((mul_le_of_le_one_right (by positivity) (hs.trans hq)).trans hs) hc.le)
   let w := up h m (k + 1) 0 y
   have hB (i z) (hz : z ∈ boxes h w μ ν) (hz' : z + unit _ i ∈ boxes h w μ ν) :
       ‖((a : ℂ) • X) i z‖ ≤ a / t * ρ := by
@@ -489,7 +494,7 @@ theorem exists_norm_grad_firstRemainder_le [NeZero N] (G : GaugeGroup N)
     field_simp at hd ⊢
     linarith
   obtain ⟨hM, h₀, h₁⟩ := H hn U hU w μ ν _ _ (by positivity) hq (by positivity)
-    hsmall (hp.mono Set.Subset.rfl hω') _ hB hD
+    hsmall (hp.mono Set.Subset.rfl hω) _ hB hD
   rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM]
   refine ⟨hM, ?_, ?_⟩
   · rw [firstRemainder_apply, norm_smul, norm_inv, norm_mul, Complex.norm_natCast,
@@ -513,7 +518,7 @@ theorem exists_holder1_firstRemainder_le [NeZero N] (G : GaugeGroup N)
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
       ∀ (U : Config N (nn h m (k + 1) 0)), IsGField G U →
       ∀ (a t ρ ω : ℝ), 0 < a → L₁ h * a ≤ t → 0 ≤ ρ → a / t * ρ ≤ c →
-      ω ≤ c * (a / t) ^ 2 → PlaqBoundHS U Set.univ ω →
+      ω ≤ c * (L₁ h * a / t) → PlaqBoundHS U Set.univ ω →
       ∀ X : Form1 N (nn h m (k + 1) 0), t * ‖X‖ ≤ ρ → t ^ 2 * ‖gradU a U X‖ ≤ ρ →
       ∀ (j : ℕ) (β : ℝ), 0 ≤ β → (L₁ h : ℝ) ^ j * (L₁ h * a) ≤ t →
       t * ‖firstRemainder U a X‖ +
