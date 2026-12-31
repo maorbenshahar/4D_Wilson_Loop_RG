@@ -5278,6 +5278,7 @@ public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
+public import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 public import CoreLean.WilsonLoop.Proof.ComponentHistory

@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
+import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
@@ -345,6 +346,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- to the gauged insertion `f(z) = Y^d_𝒢(e^{i z ξ A}, z R(u) J)` (`eq:new-per-insertion`)
   have _ := @InsertionGroup.norm_le_mul_insertionDeviation.{0, 0}
   have _ := @InsertionGroup.exists_aligned_comparison_box.{0}
+  -- the gauge on that cube with `E = L^{2(k+1)} max |U(∂p) - 1|` over the plaquettes meeting `𝒬⁺`:
+  -- its set `Q` and side `b` are those of the Schwarz estimate, for a small and a large `x`
+  have _ := @InsertionGroup.exists_gauge_data_of_comparisonRegion.{0}
+  have _ := @InsertionGroup.exists_gauge_data_of_mul_lt.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
