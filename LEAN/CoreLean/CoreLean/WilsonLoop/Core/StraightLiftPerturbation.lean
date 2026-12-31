@@ -301,6 +301,10 @@ def faceInvForm (V : Config N Fine) (hj : j < k) : Form1 N Coarse →ₗ[ℂ] Fo
     (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap
 
 omit [NeZero N] in
+theorem faceInvForm_apply (V : Config N Fine) (hj : j < k) (Z : Form1 N Coarse) (μ : Fin 4)
+    (y : Site Coarse) : faceInvForm V hj Z μ y = faceInv V μ y hj (Z μ y) := rfl
+
+omit [NeZero N] in
 /-- The torus lift `𝒯 - 1_F 𝒯 N⁻¹ (Q₁ 𝒯 - 1)` of Supplement `lem:form-lift`(iv). -/
 theorem straightLift_top (V : Config N Fine) (hj : j < k) :
     straightLift V hj ⊤ = straightStepT V - crossMask hj ∘ₗ straightStepT V ∘ₗ
