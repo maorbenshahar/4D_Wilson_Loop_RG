@@ -1243,7 +1243,6 @@ public import CoreLean.WilsonLoop.Core.ExpFieldChart
 public import CoreLean.WilsonLoop.Core.ExpFieldCritical
 public import CoreLean.WilsonLoop.Core.ExpFieldPlaquette
 public import CoreLean.WilsonLoop.Core.ExpFieldTranslation
-public import CoreLean.WilsonLoop.Core.ExpansionDomains
 public import CoreLean.WilsonLoop.Core.ExpansionFamily
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyGrid
 public import CoreLean.WilsonLoop.Core.ExpansionFamilyLocality
@@ -2599,7 +2598,6 @@ public import CoreLean.WilsonLoop.Core.PartsBoundary
 public import CoreLean.WilsonLoop.Core.PathFlatten
 public import CoreLean.WilsonLoop.Core.PeriodicSymbol
 public import CoreLean.WilsonLoop.Core.PhiBoxLayers
-public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.PieceClusters
 public import CoreLean.WilsonLoop.Core.PieceDomains
 public import CoreLean.WilsonLoop.Core.PieceExpansion
