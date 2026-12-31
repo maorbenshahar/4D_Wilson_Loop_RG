@@ -289,13 +289,6 @@ private theorem mul_le_of_mul_supOn_le {α : Type*} [Finite α] {P : α → Prop
   (mul_le_mul_of_nonneg_left (le_supOn ha) hc).trans h
 
 omit [NeZero N] in
-/-- The spacing of run A is `L` times that of run B. -/
-theorem L_mul_a0_fine : (A.L : ℝ) * a0 s.fine = a0 A := by
-  have h := A.sp_shift 0
-  simp only [sp, pow_zero, one_mul, pow_one, zero_add] at h
-  exact h
-
-omit [NeZero N] in
 /-- `L a_{-1} = a₀ ≤ a_j`. -/
 theorem L_mul_a0_fine_le_sp (j : ℕ) : (A.L : ℝ) * a0 s.fine ≤ sp s.fine.L s.fine.k (j + 1) := by
   rw [L_mul_a0_fine, fine_L, fine_k, A.sp_shift j, sp]
