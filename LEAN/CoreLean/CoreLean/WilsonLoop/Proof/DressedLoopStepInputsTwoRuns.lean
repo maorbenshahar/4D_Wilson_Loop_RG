@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -194,6 +195,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- `sec:two-run-density-operation`: the change of the coupling in the gauge fixing at common
+  -- fields, that is the cost of `log z_j` before `eq:gauge-exp-change` and the gauge density
+  -- contribution `D` to the excess in `eq:excess-tests`.
+  have _ := @abs_log_gaugeNormalisation_sub_le
+  have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_two_mul
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
