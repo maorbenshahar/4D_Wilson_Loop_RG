@@ -1048,8 +1048,10 @@ public import CoreLean.WilsonLoop.Core.CurrentVertexWard
 public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
 public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
+public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
@@ -5021,6 +5023,7 @@ public import CoreLean.WilsonLoop.Lattice.SliceGauge
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 public import CoreLean.WilsonLoop.Lattice.StraightComposition
 public import CoreLean.WilsonLoop.Lattice.StraightTransport
+public import CoreLean.WilsonLoop.Lattice.TraceRepresentative
 public import CoreLean.WilsonLoop.Lattice.TrivialGradient
 public import CoreLean.WilsonLoop.Lattice.TrivialPlaquettes
 public import CoreLean.WilsonLoop.Lattice.WeightedAction

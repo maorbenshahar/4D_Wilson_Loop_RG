@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
+public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -419,6 +420,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @DomainGeometry.HasPotentialBounds.of_isFurtherPotential.{0, 0, 0, 0}
   have _ := @DomainGeometry.HasPotentialBounds.comp.{0, 0, 0, 0, 0}
   have _ := @ActivityConditions.double
+  -- Supplement `lem:curvature-term`, for `prop:form-defect`: the identity and the estimate.
+  have _ := @MultiscaleAverages.hessBil_defect_on_eq
+  have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
+  have _ := @MultiscaleAverages.exists_curvatureTerm_sources
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
