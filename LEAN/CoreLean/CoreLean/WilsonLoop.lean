@@ -3820,6 +3820,7 @@ public import CoreLean.WilsonLoop.Core.TwoBoxTree
 public import CoreLean.WilsonLoop.Core.TwoFreeMinimisers
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrent
+public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
 public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
