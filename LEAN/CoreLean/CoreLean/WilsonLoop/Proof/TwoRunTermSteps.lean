@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
@@ -303,6 +304,18 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
+  -- Supplement `prop:two-run-gradients`, the two local curvature products.
+  have _ := @gradAction_sub_current_sub_hessOp
+  have _ := @bondProduct_eq_sum
+  have _ := @GradientIndex.bound
+  have _ := @card_gradientIndex
+  have _ := @gradientCoeff_mem_lie
+  have _ := @norm_gradientCoeff_le
+  have _ := @norm_gradientCoeff_expansion
+  have _ := @hessOp'_eq_products
+  have _ := @hessCommCoeff_mem_lie
+  have _ := @norm_hessCommCoeff_le
+  have _ := @norm_hessRealRemainder_le
   -- S-lem:tensor-divergence for S-prop:two-run-gradients
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor

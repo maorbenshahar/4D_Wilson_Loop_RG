@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -732,6 +733,18 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @PairConcrete.levelC2_succ_firstAverage
   -- Compare estimates at a common exponential decay rate.
   have _ := @Real.exp_neg_mul_le_exp_neg_mul
+  -- Supplement `prop:two-run-gradients`, the two local curvature products.
+  have _ := @gradAction_sub_current_sub_hessOp
+  have _ := @bondProduct_eq_sum
+  have _ := @GradientIndex.bound
+  have _ := @card_gradientIndex
+  have _ := @gradientCoeff_mem_lie
+  have _ := @norm_gradientCoeff_le
+  have _ := @norm_gradientCoeff_expansion
+  have _ := @hessOp'_eq_products
+  have _ := @hessCommCoeff_mem_lie
+  have _ := @norm_hessCommCoeff_le
+  have _ := @norm_hessRealRemainder_le
   -- S-lem:tensor-divergence for S-prop:two-run-gradients
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
