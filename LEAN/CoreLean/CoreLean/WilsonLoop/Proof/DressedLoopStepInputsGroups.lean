@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
+import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
@@ -79,6 +80,9 @@ the cube estimate of `thm:size-bound` at each root (`cor:production-bound`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
   have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
+  -- about the trivial pair and recover its norm at the original pair by covariance.
+  have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
