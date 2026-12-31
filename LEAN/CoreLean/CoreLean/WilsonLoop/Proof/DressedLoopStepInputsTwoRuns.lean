@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
+import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.StageDisplacement
@@ -291,6 +292,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- and the Jacobian of `eq:stage-jac` is bounded, for `prop:two-run-density-operation` and
   -- `prop:two-run-stopping`.
   have _ := @GaugeGroup.LieSpace.lintegral_le_of_exists_mem_scaled_opShell.{0}
+  -- Supplement `sec:two-run-density-operation`, the cancellation before `eq:gauge-exp-change`: the
+  -- gauge action of a stage at two axial references with the same fluctuation, at the mean
+  -- transports of a holomorphic chart, `C (δ'_j)² ξ_n` per site, for (K6).
+  have _ := @Scales.abs_re_complexGaugeFixing_sub_le.{0, 0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
