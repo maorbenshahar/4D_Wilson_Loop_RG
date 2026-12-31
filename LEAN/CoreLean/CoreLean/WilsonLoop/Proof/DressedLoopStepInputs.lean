@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
+import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
@@ -568,6 +569,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- the order and the fields (Core `lem:cell-energy`), at the shared data of the history.
   have _ := @exists_forall_abs_firstCoeff_le
   have _ := @exists_forall_abs_historyFirstCoeff_le
+  -- The first family on every history of one construction, with one function `E ≥ 1` for
+  -- `eq:theorem-two` and for the cost; where the integrand does not vanish it is the premise `h₁`
+  -- of `hasPointwiseMajorant_of_cellConst` below, at any `β' ∈ (0, β_d]`.
+  have _ := @exists_eventually_hasRegularValues_and_firstRegularCost
+  have _ := @CoreTerm.HasFirstRegularCost.norm_le_of_integrand_ne_zero
   -- The three clauses at each scale on the frame of an admissible system: the coefficient
   -- bounded by the cell constant of [WL] `eq:final-scale-constant`, and the pointwise majorant
   -- of the last density with the allowance `C_f #T^{(n)}`.
