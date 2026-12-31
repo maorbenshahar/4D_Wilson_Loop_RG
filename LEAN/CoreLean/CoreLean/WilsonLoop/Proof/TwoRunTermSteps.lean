@@ -444,6 +444,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
   -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
   have _ := @exists_le_add_geometric_loop_recursion
+  have _ := @twoRunInputs_stopped_word
   -- Supplement `prop:dressed-loops-two-runs`, the interactions of the two runs for a fixed
   -- compatible list.
   have _ := @twoRunInputs_contact_interaction

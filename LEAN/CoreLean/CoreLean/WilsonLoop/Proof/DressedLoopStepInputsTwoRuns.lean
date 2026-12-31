@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
@@ -347,11 +348,14 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase_forms
   trivial
 
-/-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
+/-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
+from `eq:production-distance` on the common graph of `lem:matched-intervals`, and the sum of
+`eq:attached-distance` at a young birth.
 
-Cited by `exists_isFullyDressedLoop_newLoop`; its use is the bound of the stopped words in
-`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+Shared by `hasInductiveStepChoices` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_stopped_word : True := by
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
   have _ := @ComparisonScales.eventually_sum_le_loopNumber
   trivial
 
