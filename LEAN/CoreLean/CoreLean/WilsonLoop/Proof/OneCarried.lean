@@ -28,7 +28,7 @@ import CoreLean.WilsonLoop.Core.ComplexifiedCovariance
 
 The strong class records the supremum on the domain of production, which suffices for
 the discs and is bounded by the recorded size. The full space of a step is still data.
-For that space we give the pointwise bound for any inclusion of domains.
+For that space we only use the defining bound at a member of the space.
 We retain the outer variables in the plain estimate. The gauge argument concerns the
 term without large fields, with outer variables zero.
 
@@ -83,14 +83,14 @@ variable {C : CubeSystem} {t : CoreTerm C G k} {γ : κ → List (Bond C.size)}
 def TermGroup.carriedDiameter {hk : k ≤ C.k} (W : TermGroup C γ hk) (Λ : ℝ) (m : ℕ) : ℝ :=
   2 * unitConstant Λ * C.M * ((C.L : ℝ) ^ m)⁻¹ * W.2.size
 
-/-- [WL] `prop:one-carried`(iii) for any point of a space included in the production
-step space by `lem:space-inclusion`(ii). Here the form is read at production. -/
-theorem DressedLoopForm.enorm_insertion_le_stepNorm_of_subset
+/-- The step norm bounds the insertion at each member of the space of the step
+([WL] `def:dressed-loop`(vii)). -/
+theorem DressedLoopForm.enorm_insertion_le_stepNorm
     (F : DressedLoopForm t γ (d := d)) (W : TermGroup C γ t.label.ord_le)
-    {D} (hD : D ⊆ F.stepSpace) {p} (hp : p ∈ D) :
+    {p} (hp : p ∈ F.stepSpace) :
     ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ ≤ F.stepNorm W := by
   exact le_iSup₂ (f := fun p (_ : p ∈ F.stepSpace) ↦
-    ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) p (hD hp)
+    ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ) p hp
 
 namespace FullDressedLoopForm
 
@@ -274,19 +274,24 @@ variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] [NeZero 
 /-- The gauge and path steps of [WL] `prop:one-carried`(ii), `eq:reduced-datum`.
 On the term without large fields the complex datum is given on the fine lattice.
 Use the enlarged later radius of `lem:space-inclusion`(iii) before restricting to the
-dependence set. The bound on the representations is fixed before taking small coupling. -/
+dependence set. For fixed class constants `c₀` the threshold on `g` is uniform in the
+ensemble. The representation enters through the bound `γ_q ≤ γs₀(c_𝒞)` on the stopping
+coupling ([WL] `sec:results`, `eq:stopping-coupling`). -/
 theorem eventually_hasReducedPair (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
-    (c : DressedRunConstants Λ C.A₁ C.p₀) {ρ B : ℝ} (hc : ReductionConstants G ρ cG)
-    (hB : 0 < B) (hcf : 4 * B * c.cF * c.cf ≤ 1) (Cπ : ℝ) :
-    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+    (c₀ : DressedLoopConstants Λ) {ρ B : ℝ} (hc : ReductionConstants G ρ cG)
+    (hB : 0 < B) (hcf : 4 * B * c₀.cF * c₀.cf ≤ 1) :
+    ∃ γs₀ : StoppingCouplingBound, ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (l : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - l)) G) (n : ℕ)
       (hn : n + 1 ≤ Z.k) (γs : StoppingCouplingBound)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
       (D : Z.InductiveStepData Λ γs c l E n hn) (i) (W) (m : ℕ)
       (V : GField G Z.scales.size) (q : PairOn N (univ : Finset (Site Z.scales.size))),
-      E.repConst ≤ Cπ → D.newTerm.label.NoLargeFields → (D.oldForm i).IsDeviationSpecies W →
+      γs₀ E.repConst ^ (-2 : ℤ) ≤
+        Z.setting.tube.stoppingCouplingInvSq (D.rg.stoppingIndex Z.gbar l) →
+      D.newTerm.label.NoLargeFields → (D.oldForm i).IsDeviationSpecies W →
       W.1.val + 1 + m = n + 1 →
       generationThreshold L C.β₀ (C.runCarriedRadiusConstant c B) ≤ m →
       W.carriedDiameter Λ m ≤ carriedCutoff Z.setting.cubeSystem.M c.cF cG →
