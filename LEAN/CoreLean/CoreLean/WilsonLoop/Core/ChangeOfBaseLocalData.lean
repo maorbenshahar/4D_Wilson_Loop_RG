@@ -87,12 +87,26 @@ theorem gradU_congr_of_plaqIn {U V : Config N n} {A B : Form1 N n}
   simp only [Dfw, hA (ν, x) (mem_bondsIn.2 ⟨hx.1, hx.2.2.1⟩),
     hA (ν, x + unit n μ) (mem_bondsIn.2 ⟨hx.2.1, hx.2.2.2⟩)]
 
+/-- The two descriptions of the gauge domain in Supplement `lem:regular-real-points`
+agree at every radius. Minimal coordinate representatives give offsets even when the
+offset chart is not injective. This lets a gauge on `boxR` supply a `siteBox` hypothesis. -/
+theorem boxR_eq_siteBox (x : Site n) (d : ℕ) :
+    boxR x (fun _ ↦ -(d : ℤ)) (fun _ ↦ (d : ℤ)) = (siteBox x d : Set (Site n)) := by
+  refine Set.Subset.antisymm ?_ ?_
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ofs_mem_siteBox x fun i ↦ abs_le.mpr (hz i)
+  · intro y hy
+    refine ⟨_, ?_, GridMaps.ofs_vma x y⟩
+    intro i
+    apply abs_le.mp
+    rw [Int.abs_eq_natAbs]
+    exact Int.ofNat_le.mpr (Blocks.dinf_le_iff.mp (mem_siteBox.mp hy) i)
+
 /-- A symmetric offset box lies in the corresponding torus ball, as used for the gauges
 in Supplement `lem:regular-real-points`. No injectivity of the offset chart is needed. -/
 theorem boxR_subset_siteBox (x : Site n) (d : ℕ) :
-    boxR x (fun _ ↦ -(d : ℤ)) (fun _ ↦ (d : ℤ)) ⊆ siteBox x d := by
-  rintro _ ⟨z, hz, rfl⟩
-  exact ofs_mem_siteBox x fun i ↦ abs_le.mpr (hz i)
+    boxR x (fun _ ↦ -(d : ℤ)) (fun _ ↦ (d : ℤ)) ⊆ siteBox x d :=
+  (boxR_eq_siteBox x d).subset
 
 end Bonds
 
@@ -104,7 +118,7 @@ variable {U V : Config N n} {a r c : ℝ}
 
 /-- Restrict the witnesses for the local gauge of Supplement `lem:change-of-base`
 to a smaller set of sites. -/
-theorem LocalGauge.mono {R T : Set (Site n)}
+theorem LocalGauge.restrict {R T : Set (Site n)}
     (hg : LocalGauge G U R a r c) (hT : T ⊆ R) : LocalGauge G U T a r c := by
   obtain ⟨u, B, hu, hB⟩ := hg
   exact ⟨u, B, hu, fun μ x hx hx' ↦ hB μ x (hT hx) (hT hx')⟩
@@ -174,7 +188,7 @@ theorem exists_data_of_local {j : ℕ} {β c ρ γ : ℝ} {S : Finset (Site Coar
         have hbox : boxR (liftSite y) (fun _ ↦ -(6 * (L : ℤ))) (fun _ ↦ 6 * (L : ℤ)) ⊆
             siteBox (liftSite y) (6 * L) := by
           simpa only [Nat.cast_mul, Nat.cast_ofNat] using boxR_subset_siteBox (liftSite y) (6 * L)
-        exact ⟨fun _ hz ↦ hX (hbox hz), (hg.congr (hVU.symm.mono hX)).mono hbox⟩
+        exact ⟨fun _ hz ↦ hX (hbox hz), (hg.congr (hVU.symm.mono hX)).restrict hbox⟩
       real := hB
       move := hmove
       grad := by
