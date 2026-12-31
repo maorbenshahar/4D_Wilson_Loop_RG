@@ -5454,6 +5454,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.MaximalArcs
+public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.MovedRealPairSpace

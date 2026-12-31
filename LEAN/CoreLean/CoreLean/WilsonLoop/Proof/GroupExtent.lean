@@ -45,6 +45,14 @@ theorem Cubes.touch_of_eq_or_adj {x y : Fin 4 → ZMod n}
     (h : x = y ∨ (wallGraph (ZMod n)).Adj x y) : Cubes.Touch x y :=
   h.elim (fun e ↦ by rw [e]; exact Cubes.near_refl _ _) Cubes.touch_of_adj
 
+/-- **The end cubes of a bond lie in the enlargement of every set of cubes which contains one of
+them**: they are equal or share a wall ([WL] `lem:group-covering`(i)). -/
+theorem CubeGrid.bondCubes_subset_enlarge (g : CubeGrid n) {b : Bond n} {Δ : g.Idx}
+    {X : Finset g.Idx} (hb : Δ ∈ g.bondCubes b) (hX : Δ ∈ X) :
+    g.bondCubes b ⊆ Cubes.enlarge X := fun _ hΔ' ↦
+  Cubes.mem_enlarge.2 ⟨Δ, hX, Cubes.touch_of_eq_or_adj
+    (or_iff_not_imp_left.2 (g.isClique_bondCubes b hb hΔ'))⟩
+
 private theorem blockIdx_between {d i : ℕ} (hd : d ≤ s) (hi : i ≤ d) (x : ZMod n)
     (h : s * m = n) : blockIdx s m (x + (i : ZMod n)) = blockIdx s m x ∨
       blockIdx s m (x + (i : ZMod n)) = blockIdx s m (x + (d : ZMod n)) := by

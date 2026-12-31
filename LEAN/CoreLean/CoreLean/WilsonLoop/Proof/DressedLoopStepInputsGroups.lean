@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
+public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.NewInsertions
@@ -293,6 +294,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices : True := by
   have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
   have _ := @StepGroup.vertexSize_vertexOf_le.{0}
   have _ := @StepGroup.connected_vertexSet.{0}
+  -- `prop:rooted-sums`(iv): the bonds, distances and traversals of the vertices without members
+  -- which the count sums over, without an occurrence in a term
+  have _ := @MarkedConstituent.occupied_bounds_of_touched_eq_empty.{0}
+  have _ := @MarkedConstituent.IsMemberlessQuadruple.occupied_bounds.{0}
+  -- the length of the arc of a vertex on one loop, and the window of a vertex across loops
+  have _ := @MarkedConstituent.len_le_of_touched_eq_empty.{0}
+  have _ := @MarkedConstituent.placeCubes_window_subset_enlarge_polymer.{0}
+  have _ := @MarkedConstituent.placeTraversals_window_subset_biUnion_polymer.{0}
   trivial
 
 /-- [WL] `lem:group-weight`. Core `lem:fluctuation-kp`(iv) gives `ClusterBounds` for the
