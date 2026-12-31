@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
+import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
@@ -239,11 +240,32 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   trivial
 
+namespace ParameterConstants.TubeSetting
+
+/-- Supplement `lem:two-run-calculus`(i),(ii) for `prop:two-run-families`. Telescope the
+restricted products, include the outer multipliers and sum the defect numbers over all
+orders of the Neumann series in the parametrix. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus : True := by
+  have _ := @chainComp_sub_eq_sum
+  have _ := @chainComp_sub_le.{0}
+  have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  have _ := @norm_kernel_commutator_le.{0, 0, 0, 0, 0}
+  have _ := @HasFibreMajorant.sigma_mul_index.{0, 0}
+  have _ := @hasSum_neumann_defect.{0, 0, 0}
+  have _ := @norm_neumann_defect_le.{0, 0, 0}
+  have _ := @norm_parametrix_defect_le.{0, 0, 0, 0, 0}
+  trivial
+
+end ParameterConstants.TubeSetting
+
 /-- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_parameter_fields : True := by
+  -- `lem:two-run-parameter-operators` sums the defects of `prop:two-run-families-second`.
+  have _ :=
+    @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
   have _ := @fixedPoint_sub_source.{0, 0}
   have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
@@ -506,15 +528,6 @@ end CoreLean.WilsonLoop
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-! ## Fields and operators used only in the inductive step -/
-
-/-- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
-restricted products and average the mixed bounds without increasing (W3).
-The family comparison enters the pair estimates of [WL] `thm:lf-comparison`. -/
-theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus : True := by
-  have _ := @chainComp_sub_eq_sum
-  have _ := @chainComp_sub_le.{0}
-  have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
-  trivial
 
 /-- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
 Split off the commutators and use the real plaquette sources on the enlarged cube. -/
