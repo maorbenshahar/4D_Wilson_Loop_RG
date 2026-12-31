@@ -12,8 +12,9 @@ the *regrouped form* of `eq:regrouped`, in which the loop carried to the term is
 normalisation of the step `n` times the partition function `Ξ` of the reference gas of the groups
 made at the step times the value of a form without the scalars of the step, and its *flat part*
 (§6, `thm:flat-part`, `prop:r-flat-part`), which writes `Ξ` as the recovered step factors times
-the exponential of the new local terms and of a remainder.  Together they give a form of the new
-term in the strong class (`InductiveStepData.exists_newForm_of_isRegroupedForm`).  This file states
+the exponential of the new local terms and of a remainder.  The predicates of this file keep of
+these what the completion needs: together they give a form of the new term in the strong class
+(`InductiveStepData.exists_newForm_of_isRegroupedForm`).  This file states
 the inductive step as claims (`TubeSetting.InductiveStepClaim`), reduces it to four claims about
 regrouped forms (by the cases: `𝐑`-step or not, term with or without large-field regions), and
 proves from them the claim of the conclusion of `exists_isFullyDressedLoop_newLoop`
@@ -22,10 +23,12 @@ proves from them the claim of the conclusion of `exists_isFullyDressedLoop_newLo
 ## Main definitions
 
 * `TubeSetting.InductiveStepClaim`: a property of the data of the inductive step, for all small
-  `γ`, after a choice of thresholds of the constants of the class and of the bound `γ_♯`.
+  `γ`, at every small reserve `ν`, after a choice of thresholds of the constants of the class at
+  `ν`, for every nondecreasing choice of constants which meets them, and of the bound `γ_♯`.
 * `FullDressedLoopForm.withScalars`: a form with the constant and the local terms of its last step
   replaced.
-* `InductiveStepData.IsRegroupedForm`: [WL] `eq:regrouped`; `InductiveStepData.HasFlatPart`: §6.
+* `InductiveStepData.IsRegroupedForm`, `InductiveStepData.HasFlatPart`: a sufficient condition
+  for a new form, in the shape of [WL] `eq:regrouped` and of the flat part of §6.
 
 ## Main statements
 
@@ -102,12 +105,15 @@ theorem partitionFunction_withScalars :
 
 variable {F} {t₀ : CoreTerm C G (k + 1)} {F₀ : FullDressedLoopForm t₀ γ (d := d)}
 
-/-- **The regular part does not see the scalars**: the regular groups of a form with new scalars
+/-- **The regular part does not see the scalars** (for the flat clause, [WL]
+`prop:old-regions`(ii)): the regular groups of a form with new scalars
 are those of the form, with the same data. -/
 theorem RegularPartIn.withScalars (h : F.RegularPartIn F₀) (a₀ : ℂ)
     (e₀ : Multiset (TaggedGroup (C.groupGrid t₀.label.ord_le (Fin.last k)) γ ℕ) → ℂ) :
     (F.withScalars a e).RegularPartIn (F₀.withScalars a₀ e₀) where
-  regularGroups_subset := h.regularGroups_subset
+  regularGroups_subset := by
+    rw [regularGroups_withScalars, regularGroups_withScalars]
+    exact h.regularGroups_subset
   insertion_eq := h.insertion_eq
   subtracted_eq := h.subtracted_eq
   perInsertionCoeff_eq := h.perInsertionCoeff_eq
@@ -128,8 +134,8 @@ theorem familySum_withScalars (s : ℂ) (hG : G.LieInput) (x : t.Field) :
 theorem value_withScalars (s : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field) :
     (F.withScalars a e).value π s hG κ₀ x =
       κ₀ * Complex.exp (F.withScalars a e).exponent *
-        (t.leadingWord π γ x + F.familySum π s hG x) :=
-  rfl
+        (t.leadingWord π γ x + F.familySum π s hG x) := by
+  rw [DressedLoopForm.value, familySum_withScalars]
 
 end
 
@@ -154,28 +160,36 @@ abbrev InductiveStepProperty (C : PreCouplingConstants L) (P : ZeroCouplingSetti
     Z.InductiveStepData Λstar γs c q E n h → Prop
 
 /-- **A claim of the inductive step** ([WL] `thm:inductive-step`, `app:constants`(b)): for the
-constants `C` of the construction, `P`, `M_c = L^{eMc}`, `O`, `Hc` and the bound `Λ_*`, there are
-thresholds `T` of the constants of the class such that for all constants `c(c_𝒞)` of the class which
-meet them at every `c_𝒞` (`DressedRunConstants.IsInductiveChoice`, with the constant `β₀` of the
-construction) there is a bound `γ_♯` such that, for all small `γ`, the property `Φ` holds for the
-data of the inductive step (`ChainRunSetting.InductiveStepData`) at every chain run, level,
-ensemble and step, for every bound `γ_s ≤ γ_♯` on `γ_q`.
+constants `C` of the construction, `P`, `M_c = L^{eMc}`, `O`, `Hc` and the bound `Λ_*`, there is a
+bound `ν₀ > 0` such that at every reserve `0 < ν ≤ ν₀` there are thresholds `T` of the constants of
+the class, and for all constants `c(c_𝒞)` of the class, nondecreasing on `c_𝒞 ≥ 0`, which meet them
+at every `c_𝒞` (`DressedRunConstants.IsInductiveChoice`, with the constant `β₀`, the block size
+`M = L^m` and the blocking factor `L` of the construction: the reserve is `ν`, and the rates
+`c^T_E`, `c^Z` are those of `ν`), there is a bound `γ_♯` such that, for all small `γ`, the property
+`Φ` holds for the data of the inductive step (`ChainRunSetting.InductiveStepData`) at every chain
+run, level, ensemble and step, for every bound `γ_s ≤ γ_♯` on `γ_q`.
 
-The order of the choices is that of [WL]: the thresholds after the constants of the construction and
-`Λ_*`, the constants of the class after the thresholds, `γ_♯` after these, and `γ` last.  Two
-claims combine (`InductiveStepClaim.and`): the thresholds are raised to their supremum and the
-bound lowered to the minimum; the leaf of the inductive step follows from a claim of its
-conclusion (`InductiveStepClaim.exists_newLoop`). -/
+The order of the choices is that of [WL] `app:conditions`: the reserve, whose conditions are upper
+bounds ("the conditions which the paper places on it bound it from above", stage 3), then the
+thresholds, the constants of the class after them, `γ_♯` after these, and `γ` last; the rate `κ₁`
+of the localisation parameters, which is not a constant of the construction here, is chosen in a
+proof after the reserve (`eventually_stepConditions`).  The reserve and the rates of the
+constants are the same at every `c_𝒞`, and their amplitudes are nondecreasing (`AmplitudeLE`), so
+that the smallness of `γ_q` asked in terms of the constants at `c_𝒞` is a nonincreasing bound
+`γ_♯(c_𝒞)`.  Two claims combine (`InductiveStepClaim.and`): at a reserve below both bounds the
+thresholds are raised to their supremum and the bound `γ_♯` lowered to the minimum; the leaf of the
+inductive step follows from a claim of its conclusion (`InductiveStepClaim.exists_newLoop`). -/
 def InductiveStepClaim (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
     (Φ : InductiveStepProperty C P eMc O Hc Λstar) : Prop :=
-  ∃ T : InductiveThresholds Λstar, ∀ c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀,
-    (∀ x, (c x).IsInductiveChoice C.β₀ T x) → ∃ γs₀ : StoppingCouplingBound,
-      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
-        (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
-        (h : n + 1 ≤ Z.k) (γs : StoppingCouplingBound), γs ≤ γs₀ →
-        ∀ D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h, Φ D
+  ∃ ν₀ > 0, ∀ ν, 0 < ν → ν ≤ ν₀ → ∃ T : InductiveThresholds Λstar ν,
+    ∀ c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) →
+      (∀ x, (c x).IsInductiveChoice C.β₀ (L ^ C.m : ℕ) L T x) → ∃ γs₀ : StoppingCouplingBound,
+        ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+          (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
+          (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
+          (h : n + 1 ≤ Z.k) (γs : StoppingCouplingBound), γs ≤ γs₀ →
+          ∀ D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h, Φ D
 
 namespace InductiveStepClaim
 
@@ -192,30 +206,37 @@ theorem imp {Φ Ψ : InductiveStepProperty C P eMc O Hc Λstar}
       {γs : StoppingCouplingBound} {c : DressedRunConstants Λstar C.A₁ C.p₀}
       (D : Z.InductiveStepData Λstar γs c q E n h), Φ D → Ψ D) :
     InductiveStepClaim C P eMc O Hc Λstar Ψ := by
-  obtain ⟨T, hT⟩ := hΦ
-  refine ⟨T, fun c hc ↦ ?_⟩
-  obtain ⟨γs₀, hγs₀⟩ := hT c hc
+  obtain ⟨ν₀, hν₀, hT⟩ := hΦ
+  refine ⟨ν₀, hν₀, fun ν hν hνν₀ ↦ ?_⟩
+  obtain ⟨T, hT⟩ := hT ν hν hνν₀
+  refine ⟨T, fun c hmono hc ↦ ?_⟩
+  obtain ⟨γs₀, hγs₀⟩ := hT c hmono hc
   exact ⟨γs₀, hγs₀.mono fun γ h hγ Z q E n hn γs hγs D ↦ hΦΨ D (h hγ Z q E n hn γs hγs D)⟩
 
-/-- **Two claims combine**: with the supremum of the thresholds and the minimum of the bounds on
-`γ_q`. -/
+/-- **Two claims combine** ([WL] `app:constants`(b): the conditions are collected): at the reserves
+below both bounds, with the supremum of the thresholds
+and the minimum of the bounds on `γ_q`. -/
 theorem and {Φ Ψ : InductiveStepProperty C P eMc O Hc Λstar}
     (hΦ : InductiveStepClaim C P eMc O Hc Λstar Φ) (hΨ : InductiveStepClaim C P eMc O Hc Λstar Ψ) :
     InductiveStepClaim C P eMc O Hc Λstar fun D ↦ Φ D ∧ Ψ D := by
-  obtain ⟨T, hT⟩ := hΦ
-  obtain ⟨T', hT'⟩ := hΨ
-  refine ⟨T ⊔ T', fun c hc ↦ ?_⟩
-  obtain ⟨γs₀, hγs₀⟩ := hT c fun x ↦ (hc x).anti (T.le_sup_left T')
-  obtain ⟨γs₀', hγs₀'⟩ := hT' c fun x ↦ (hc x).anti (T.le_sup_right T')
+  obtain ⟨ν₀, hν₀, hT⟩ := hΦ
+  obtain ⟨ν₀', hν₀', hT'⟩ := hΨ
+  refine ⟨min ν₀ ν₀', lt_min hν₀ hν₀', fun ν hν hνν₀ ↦ ?_⟩
+  obtain ⟨T, hT⟩ := hT ν hν (hνν₀.trans (min_le_left _ _))
+  obtain ⟨T', hT'⟩ := hT' ν hν (hνν₀.trans (min_le_right _ _))
+  refine ⟨T ⊔ T', fun c hmono hc ↦ ?_⟩
+  obtain ⟨γs₀, hγs₀⟩ := hT c hmono fun x ↦ (hc x).anti (T.le_sup_left T')
+  obtain ⟨γs₀', hγs₀'⟩ := hT' c hmono fun x ↦ (hc x).anti (T.le_sup_right T')
   refine ⟨γs₀ ⊓ γs₀', ?_⟩
   filter_upwards [hγs₀, hγs₀'] with γ h h' hγ Z q E n hn γs hγs D
   exact ⟨h hγ Z q E n hn γs (hγs.trans inf_le_left) D,
     h' hγ Z q E n hn γs (hγs.trans inf_le_right) D⟩
 
-/-- **The inductive step from a claim of its conclusion**: a claim that the new term has a new
-form with its flat clause gives the statement of `exists_isFullyDressedLoop_newLoop`, with the
-constants `InductiveThresholds.toConstants` of the thresholds, nondecreasing in `c_𝒞`, and the
-bound of the claim. -/
+/-- **The inductive step from a claim of its conclusion** ([WL] `thm:inductive-step`): a claim
+that the new term has a new form with its flat clause gives the statement of
+`exists_isFullyDressedLoop_newLoop`, at the reserve `ν₀` of the claim, with the constants
+`InductiveThresholds.toConstants` of its thresholds, nondecreasing in `c_𝒞`, and the bound of
+the claim. -/
 theorem exists_newLoop
     (hΦ : InductiveStepClaim C P eMc O Hc Λstar fun D ↦
       ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F) :
@@ -226,10 +247,14 @@ theorem exists_newLoop
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  obtain ⟨T, hT⟩ := hΦ
-  obtain ⟨γs₀, hγs₀⟩ := hT (T.toConstants C.β₀) (T.isInductiveChoice_toConstants C.β₀)
-  exact ⟨γs₀, T.toConstants C.β₀, (T.monotone_toConstants C.β₀).monotoneOn _,
-    hγs₀.mono fun γ h hγ Z q E n hn D ↦ h hγ Z q E n hn γs₀ le_rfl D⟩
+  obtain ⟨ν₀, hν₀, hT⟩ := hΦ
+  obtain ⟨T, hT⟩ := hT ν₀ hν₀ le_rfl
+  have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos L)
+  have hM : (0 : ℝ) < (L ^ C.m : ℕ) := Nat.cast_pos.mpr (pow_pos (NeZero.pos L) _)
+  have hmono := (T.monotone_toConstants (A₁ := C.A₁) (p₀ := C.p₀) C.β₀ hM hL).monotoneOn
+    (Set.Ici 0)
+  obtain ⟨γs₀, hγs₀⟩ := hT _ hmono (T.isInductiveChoice_toConstants C.β₀ hM hL)
+  exact ⟨γs₀, _, hmono, hγs₀.mono fun γ h hγ Z q E n hn D ↦ h hγ Z q E n hn γs₀ le_rfl D⟩
 
 end InductiveStepClaim
 
@@ -262,16 +287,22 @@ abbrev recoveredStepFactor (_D : Z.InductiveStepData Λstar γs c q E n h) : ℂ
 theorem newNormalisation_eq : D.newNormalisation = D.oldNormalisation * D.recoveredStepFactor :=
   rfl
 
-/-- **A regrouped form of the new term** ([WL] `eq:regrouped`; Supplement
+/-- **A regrouped form of the new term**, a sufficient condition for a new form together with a
+flat part (`exists_newForm_of_isRegroupedForm`; [WL] `eq:regrouped`, Supplement
 `S-eq:operation-regrouped` at an `𝐑`-step): a form of the new term without local terms of the step
 `n + 1`, which with the constant `0` is in the strong class with the bounds of the run, and whose
 value with the normalisation `κ^{(n)} Ξ` is the loop carried to the new term, where `Ξ` is the
 partition function of the reference gas of the groups made at the step `n + 1` with the activities
-`c_W` (`DressedLoopForm.referenceGas`).  This is the identity
+`c_W` (`DressedLoopForm.referenceGas`).  [WL] obtains this from the identity
 `Σ_𝔅 Π_{W ∈ 𝔅} (Y'_W + c_W) w = Ξ Σ_𝔅 Q(𝔅) Π_{W ∈ 𝔅} Y'_W w` of the resummation of the hard core
-([WL] `sec:reference-gas`), with the interactions `Q(𝔅) = exp(-Σ_Γ φ(Γ))` of
+(`sec:reference-gas`), with the interactions `Q(𝔅) = exp(-Σ_Γ φ(Γ))` of
 `DressedLoopForm.interaction`: for one made group `W`, `Ξ = 1 + c_W` and `Q({W}) = 1/(1 + c_W)`, so
-that both sides are `w_∅ + c_W w_∅ + Y'_W w`. -/
+that both sides are `w_∅ + c_W w_∅ + Y'_W w`.
+
+The predicate leaves the constant `E_const` of the form free, and does not identify its earlier
+local terms with those of the parent form; the construction of [WL] fixes them from the parent
+(the term of the empty selection at an operation), and a proof of the claims from it states this
+separately. -/
 structure IsRegroupedForm (F : D.NewForm) : Prop where
   localTerm_last : ∀ X, F.localTerm (Fin.last n) X = 0
   isFullyDressed : (F.withScalars 0 0).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
@@ -281,12 +312,18 @@ structure IsRegroupedForm (F : D.NewForm) : Prop where
     F.value (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
       D.lieInput (D.oldNormalisation * F.referenceGas.partitionFunction) x
 
-/-- **A flat part of a form of the new term** ([WL] §6, `thm:flat-part`, `eq:exact-factorisation`,
-`prop:r-flat-part`, `eq:recover-step`): scalars `a`, `e` of the step `n + 1` with which the form is
-in the strong class with the bounds of the run, and which carry the partition function of the
-reference gas: `Π_i κ_{n+1}(C_i, χ_i) e^{𝓔'} = Ξ e^{𝓔}` for the exponents `𝓔'` of the form with
-the scalars `a`, `e` and `𝓔` of the form; that is, `log Ξ` is the logarithm of the recovered step
-factors, plus the new local terms and the change `a - E_const` of the constant. -/
+/-- **A flat part of a form of the new term**, the second half of the sufficient condition for a
+new form (`exists_newForm_of_isRegroupedForm`; [WL] §6, `thm:flat-part`, `prop:r-flat-part`,
+`eq:recover-step`): scalars `a`, `e` of the step `n + 1` with which the form is in the strong
+class with the bounds of the run, and which carry the partition function of the reference gas:
+`Π_i κ_{n+1}(C_i, χ_i) e^{𝓔'} = Ξ e^{𝓔}` for the exponents `𝓔'` of the form with the scalars `a`,
+`e` and `𝓔` of the form.
+
+This is an identity of exponentials only, and it does not fix the constant of the form; it is not
+`thm:flat-part` itself.  The construction of [WL] proves more: the exponent `𝓔` is that of the
+parent form, the increment `log Ξ - log Π_i κ_{n+1}(C_i, χ_i)` of the scalars is the sum of the new
+local terms and of the remainder `E°_{n+1}` with the bound `eq:flat-remainder`, and the recovered
+step factors are the limits of `eq:recover-step` (`LoopFunctional.recoveredStepFactor`). -/
 def HasFlatPart (F : D.NewForm) : Prop :=
   ∃ a e, (F.withScalars a e).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
       c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
@@ -334,9 +371,10 @@ theorem claim_regroupedForm_of_not_rStep (C : PreCouplingConstants L)
 
 /-- **The regrouped form at an `𝐑`-step, on a term without large-field regions** ([WL]
 `sec:large-field-step`, `prop:r-flat-part`; Supplement `S-prop:ensemble-operation`,
-`S-prop:operation-groups`, `S-eq:operation-regrouped`; `sorry`).  Before the operation the
-regrouped form of `claim_regroupedForm_of_not_rStep` exists with the bounds of the step before its
-operation (`runBoundsBeforeOperation`); the operation acts on the ensemble of these forms, makes
+`S-prop:operation-groups`, `S-eq:operation-regrouped`; `sorry`).  Before the operation the proof of
+`claim_regroupedForm_of_not_rStep`, repeated with the bounds of the step before its operation
+(`runBoundsBeforeOperation`), gives regrouped forms of the terms before the operation (that claim
+itself assumes no operation at the step); the operation acts on the ensemble of these forms, makes
 the groups of the operation (Supplement `S-prop:operation-groups`) and the regrouped form after
 it, and its flat part is `prop:r-flat-part`. -/
 theorem claim_regroupedForm_of_rStep (C : PreCouplingConstants L)

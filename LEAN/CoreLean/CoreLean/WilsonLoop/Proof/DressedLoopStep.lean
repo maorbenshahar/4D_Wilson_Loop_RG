@@ -242,8 +242,9 @@ would absorb the logarithm of a ratio which no hypothesis bounds within the budg
 only on the construction, `Λ_*` and the input bounds of the class.
 
 **The skeleton of the proof** (`Proof/InductiveStepAssembly.lean`).  The statement is the claim
-`claim_newLoop` (`InductiveStepClaim.exists_newLoop`: the thresholds of the constants of the class,
-`InductiveThresholds`, are met by constants nondecreasing in `c_𝒞`), which follows from four
+`claim_newLoop` (`InductiveStepClaim.exists_newLoop`: at a small reserve `ν`, fixed first, the
+thresholds of the constants of the class, `InductiveThresholds`, are met by constants nondecreasing
+in `c_𝒞`), which follows from four
 claims (`sorry`): a regrouped form with a flat part (`InductiveStepData.IsRegroupedForm`,
 `InductiveStepData.HasFlatPart`) on the terms without large-field regions, at steps without and
 with operation (`claim_regroupedForm_of_not_rStep`, `claim_regroupedForm_of_rStep`), and on the
