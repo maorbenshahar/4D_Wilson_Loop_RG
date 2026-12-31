@@ -30,6 +30,7 @@ import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
@@ -83,6 +84,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
   -- about the trivial pair and recover its norm at the original pair by covariance.
   have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
+  -- "The flat parts": the flat value of a group with one interval is `c_W • ⨂ₜ 1`, and
+  -- `Y_W - c_W T` with the transport `T` vanishes at the flat data and stays covariant.
+  have _ := @IsCovariantInsertion.existsUnique_flatScalar.{0}
+  have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
+  have _ := @PairOn.HolomorphicOn.sub_smul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
