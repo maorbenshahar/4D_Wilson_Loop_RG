@@ -44,6 +44,7 @@ import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
+import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -239,6 +240,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @GaugeGroup.LieSpace.volume_opBall
   have _ := @GaugeGroup.LieSpace.volumeReal_opClosedBall_sdiff_opBall_le
   have _ := @GaugeGroup.LieSpace.volumeReal_pi_exists_mem_opShell_le.{0}
+  -- `sec:two-run-density-operation`: the change of the coupling in the gauge fixing at common
+  -- fields, that is the cost of `log z_j` before `eq:gauge-exp-change` and the gauge density
+  -- contribution `D` to the excess in `eq:excess-tests`.
+  have _ := @abs_log_gaugeNormalisation_sub_le
+  have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_two_mul
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
