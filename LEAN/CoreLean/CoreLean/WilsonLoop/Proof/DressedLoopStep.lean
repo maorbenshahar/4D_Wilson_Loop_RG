@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
+import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
@@ -971,6 +972,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @isUnitStencil_straightLiftWeight
   have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
+  -- S-lem:regular-averages (i) for S-lem:moved-families
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_QpStep_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_Q2step_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_QpStep
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_Q2step
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
