@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 of the derived constants) fixes the constants of the inductive class in an order: first the reserve
 `ν`, with `Λ_*` and before the rate `κ₁` and the block size `M` (`app:conditions`, stage 3), then
 the rates, which are formulas in `ν` (`c^T_E = ν/(128 M L)`, `c^Z = ν/(512 M)`) or bounded above
-in terms of it (`c_att`, `c'_*`, `ν_×`, …), then the amplitudes (`C_lt`, `C_χ`, `C_{S'}`, `C_cr`,
+in terms of it (`c_att`, `c'_*`, `ν_×`), then the amplitudes (`C_lt`, `C_χ`, `C_{S'}`, `C_cr`,
 `C_𝐑`, `C^𝐑_cr`, …), each bounded below in terms of the rates and of the representations through
 `c_𝒞`, and nondecreasing in `c_𝒞`.  Each step of the proof of `thm:inductive-step` asks some of
 these bounds.  This file collects them, at a fixed reserve `ν`, as *thresholds* which can be raised
@@ -32,7 +32,7 @@ nondecreasing in `c_𝒞`.  Two families of thresholds at the same reserve have 
 * `DressedRunConstants.IsInductiveChoice`: constants of the class meet the thresholds at `c_𝒞`:
   the reserve `ν` and its rates `c^T_E`, `c^Z`, the caps, the thresholds, and the relations of
   `app:constants`(b) among the amplitudes, in the `C_{S'}` of the constants.
-* `InductiveThresholds.toConstants`: the constants which meet the thresholds with equality.
+* `InductiveThresholds.toConstants` chooses the given rates and clamps raw amplitude bounds at zero.
 
 ## Main statements
 
@@ -46,9 +46,9 @@ nondecreasing in `c_𝒞`.  Two families of thresholds at the same reserve have 
 
 The reserve `ν` indexes the thresholds: it is fixed before them, and the rates `c^T_E`, `c^Z`,
 which the remainder bounds of a step use with the exponentials of the cluster tails, are its
-formulas, not caps.  The other rates are capped, as [WL] bounds them above.  The thresholds of the
-amplitudes are functions of the rates, since a smaller rate weakens the bounds which a step reads
-and may ask larger amplitudes.  The relations which read the amplitudes of the constants themselves
+formulas at the chosen sizes. Only `c_att`, `c'_*` and `ν_×` have the stated caps in [WL].
+Changing `β_d` changes the input domain. The step uses one choice of rates in all four cases.
+The relations which read the amplitudes of the constants themselves
 (`C_cr ≥ C_{S'}`, `C̄_Z ≥ 3 C_{S'}`, `C^𝒦_E ≥ 2 C_{S'} + 2 C_ζ`, `C_c ≥ 1 + 2(1 + Ĉ) C_{S'}`, …)
 are fields of `DressedRunConstants.IsInductiveChoice`.
 
@@ -68,7 +68,7 @@ namespace CoreLean.WilsonLoop
 
 /-! ### The rates -/
 
-/-- **The rates of the class fixed with the reserve** ([WL] `app:constants`(b)): those of
+/-- **The rates of the class at a given reserve** ([WL] `app:constants`(b)), those of
 `DressedLoopConstants` (the reserve `ν`, the rates `c_att`, `c'_*`, the constants `c_𝖿`, `c_F`,
 `β_d` of the space of the step, and `C_fam`, `C_□`), the rate `c_τ` of the small parameters
 (`eq:class-parameters`) and the rates `ν_×`, `c^R_E`, `c_⋆` of the remainders
@@ -92,8 +92,8 @@ def DressedRunConstants.rates {Λ A₁ p₀ : ℝ} (c : DressedRunConstants Λ A
   cER := c.remainder.cER
   cstar := c.remainder.cstar
 
-/-- **The rates of the class which [WL] bounds above** (`InductiveThresholds.caps`): those of
-`ClassRates` other than the reserve `ν`. -/
+/-- Rates compared in the order on thresholds. The choice `InductiveThresholds.toConstants`
+takes their values from `InductiveThresholds.caps`. -/
 inductive InductiveRate
   | catt | cmark | cf | cF | βd | cτ | νx | cER | cstar
 
@@ -159,11 +159,10 @@ inductive InductiveAmplitude
   | generation
   /-- `C_new / C_{S'} = 4 C_g / c_an` of `prop:new-deviation`, which gives `C_χ = 2 C_new`. -/
   | newRatio
-  /-- `C_𝐑` of Supplement `S-prop:operation-groups`(iv), which gives `C^𝐑_cr ≥ 2 C_𝐑`.  The
-  Supplement lets `C_𝐑` depend on the input bounds of the class; its proof (the rooted sums of
-  `S-eq:rooted-operation`) bounds the regular inputs by `C_u ρ_k`, which is small once `γ_q` is
-  small in terms of these bounds, and the remaining constant is that of the polymer sums, so that a
-  threshold in the rates and `c_𝒞` suffices, the smallness being part of the bound `γ_♯`. -/
+  /-- `C_𝐑` of Supplement `S-prop:operation-groups`(iv) can depend on the earlier input
+  bounds. Choose it after those bounds and before `C^𝐑_cr ≥ 2 C_𝐑` and the operation remainders.
+  Uniformity over earlier amplitudes would require independent bounds for both polymer sums in
+  `S-eq:rooted-operation`. -/
   | operation
   /-- `C_lt` of `eq:scalar-bounds`. -/
   | localTerm
@@ -189,13 +188,12 @@ inductive InductiveAmplitude
 /-! ### The thresholds -/
 
 /-- **Thresholds of the constants of the class at the reserve `ν`** ([WL] `app:constants`(b),
-`app:conditions`): caps `caps` on the rates other than `ν` (the conditions of `app:conditions`
-which bound a rate above), lower bounds `caps.Cfam`, `caps.Cblock` on `C_fam` and `C_□`, and for
+`app:conditions`). The rates `caps` give the values for `toConstants` and serve as upper bounds
+in the comparison. There are lower bounds on `C_fam` and `C_□`, and for
 each amplitude `a` a lower bound `amplitude a r` as a function of the rates `r`, nondecreasing in
 `c_𝒞`.  The caps form rates of the class with the reserve `ν`, and satisfy the relations
-`ν_× ≤ min(ν_e, ν/(2u_⋆))` and `c_att ≤ ν/(14 C_box u_⋆)` of `app:constants`(b) (upstream issue
-#111).  [WL] fixes `ν` with `Λ_*` before every other constant of the class; the thresholds are
-chosen after it. -/
+`ν_× ≤ min(ν_e, ν/(2u_⋆))`, `c_att ≤ min(ν_e/8, ν/(14 C_box u_⋆))` and `c'_* ≤ ν_e/4`
+of `app:constants`(b). [WL] fixes `ν` with `Λ_*` before choosing the word rate and block. -/
 structure InductiveThresholds (Λ ν : ℝ) where
   /-- The caps on the rates, and the lower bounds `C_fam`, `C_□`. -/
   caps : ClassRates Λ
@@ -304,7 +302,7 @@ variable {Λ A₁ p₀ ν : ℝ}
 order), for the constant `β₀`, the block size `M` and the blocking factor `L` of the construction:
 * the reserve is `ν`, the rates `c^T_E = ν/(128 M L)` (`eq:cluster-tail`) and `c^Z = ν/(512 M)`
   (`eq:torus-comparison`) are those of `ν`, the other rates are at most their caps (so that
-  `ν_× ≤ ν/(2 u_⋆)` and `c_att ≤ ν/(14 C_box u_⋆)`, upstream issue #111), and `C_fam`, `C_□` are
+  `ν_× ≤ ν/(2 u_⋆)` and `c_att ≤ ν/(14 C_box u_⋆)`), and `C_fam`, `C_□` are
   at least their lower bounds;
 * the constants of the small parameters (`eq:class-parameters`), `C_lt`, and the constants of the
   attached and the marks terms of `eq:insertion-bound` are at least their thresholds;
@@ -313,11 +311,11 @@ order), for the constant `β₀`, the block size `M` and the blocking factor `L`
   `C_ζ = 2 C_{S'} (1 + 2/(e^{2 c^T_E} - 1))` (`lem:coefficients`, `thm:flat-part`),
   `C_c ≥ 1 + 2(1 + Ĉ) C_{S'}` (`eq:sup-constant`) and `C_χ ≥ 2 C_new = 2 (4 C_g/c_an) C_{S'}`
   (`prop:new-deviation`, after `eq:new-tail`), all with the `C_{S'}` of the constants;
-* `C^𝐑_cr ≥ 2 C_𝐑` (Supplement `S-prop:operation-groups`(iv), `lem:cross-wrapping`(i); upstream
-  issue #92), and `C^R_E`, `C^{𝐑×}_E` are at least their thresholds (`prop:r-flat-part`).
+* `C^𝐑_cr ≥ 2 C_𝐑` (Supplement `S-prop:operation-groups`(iv), `lem:cross-wrapping`(i)), and
+  `C^R_E`, `C^{𝐑×}_E` are at least their thresholds (`prop:r-flat-part`).
 
-The thresholds of the amplitudes are read at the rates of the constants.  [WL] defines `C_{S'}`,
-`C̄_Z`, `C_ζ`, `C^𝒦_E`, `C_c`, `C_χ` by these formulas; larger constants give weaker bounds. -/
+The amplitude bounds are evaluated at the rates of the constants. This comparison alone gives
+no transfer of the inductive step to a different family of rates or amplitudes. -/
 structure IsInductiveChoice (c : DressedRunConstants Λ A₁ p₀) (β₀ M L : ℝ)
     (T : InductiveThresholds Λ ν) (x : ℝ) : Prop where
   ν_eq : c.ν = ν

@@ -1,7 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.InductiveThresholds
+public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.InductiveThresholds
 
 /-!
 # The assembly of the inductive step — [WL] `thm:inductive-step`
@@ -14,17 +16,13 @@ made at the step times the value of a form without the scalars of the step, and 
 (§6, `thm:flat-part`, `prop:r-flat-part`), which writes `Ξ` as the recovered step factors times
 the exponential of the new local terms and of a remainder.  The predicates of this file keep of
 these what the completion needs: together they give a form of the new term in the strong class
-(`InductiveStepData.exists_newForm_of_isRegroupedForm`).  This file states
-the inductive step as claims (`TubeSetting.InductiveStepClaim`), reduces it to four claims about
-regrouped forms (by the cases: `𝐑`-step or not, term with or without large-field regions), and
-proves from them the claim of the conclusion of `exists_isFullyDressedLoop_newLoop`
-(`TubeSetting.claim_newLoop`).
+(`InductiveStepData.exists_newForm_of_isRegroupedForm`). We use a common family for all four
+cases according to whether the step has an operation and the term has large-field regions.
 
 ## Main definitions
 
-* `TubeSetting.InductiveStepClaim`: a property of the data of the inductive step, for all small
-  `γ`, at every small reserve `ν`, after a choice of thresholds of the constants of the class at
-  `ν`, for every nondecreasing choice of constants which meets them, and of the bound `γ_♯`.
+* `TubeSetting.HasInductiveStepChoices` selects the word rate before the block size and
+  requires the four regrouping estimates at one family of constants.
 * `FullDressedLoopForm.withScalars`: a form with the constant and the local terms of its last step
   replaced.
 * `InductiveStepData.IsRegroupedForm`, `InductiveStepData.HasFlatPart`: a sufficient condition
@@ -34,10 +32,7 @@ proves from them the claim of the conclusion of `exists_isFullyDressedLoop_newLo
 
 * `InductiveStepData.exists_newForm_of_isRegroupedForm`: a regrouped form with a flat part gives a
   new form.
-* `TubeSetting.claim_regroupedForm_of_not_rStep`, `TubeSetting.claim_regroupedForm_of_rStep`,
-  `TubeSetting.claim_regularPartIn_of_not_rStep`, `TubeSetting.claim_regularPartIn_of_rStep`: the
-  four claims (`sorry`).
-* `TubeSetting.claim_newLoop`: the claim of the conclusion of the inductive step, from these.
+* `TubeSetting.newLoopFor_of_choices` derives the inductive step from this joint choice.
 
 ## References
 
@@ -159,8 +154,7 @@ abbrev InductiveStepProperty (C : PreCouplingConstants L) (P : ZeroCouplingSetti
     {γs : StoppingCouplingBound} {c : DressedRunConstants Λstar C.A₁ C.p₀},
     Z.InductiveStepData Λstar γs c q E n h → Prop
 
-/-- **A claim of the inductive step** ([WL] `thm:inductive-step`, `app:constants`(b)): for the
-constants `C` of the construction, `P`, `M_c = L^{eMc}`, `O`, `Hc` and the bound `Λ_*`, there is a
+/-- A conditional claim for an interval of reserves. At fixed construction data there is a
 bound `ν₀ > 0` such that at every reserve `0 < ν ≤ ν₀` there are thresholds `T` of the constants of
 the class, and for all constants `c(c_𝒞)` of the class, nondecreasing on `c_𝒞 ≥ 0`, which meet them
 at every `c_𝒞` (`DressedRunConstants.IsInductiveChoice`, with the constant `β₀`, the block size
@@ -169,16 +163,10 @@ at every `c_𝒞` (`DressedRunConstants.IsInductiveChoice`, with the constant `�
 `Φ` holds for the data of the inductive step (`ChainRunSetting.InductiveStepData`) at every chain
 run, level, ensemble and step, for every bound `γ_s ≤ γ_♯` on `γ_q`.
 
-The order of the choices is that of [WL] `app:conditions`: the reserve, whose conditions are upper
-bounds ("the conditions which the paper places on it bound it from above", stage 3), then the
-thresholds, the constants of the class after them, `γ_♯` after these, and `γ` last; the rate `κ₁`
-of the localisation parameters, which is not a constant of the construction here, is chosen in a
-proof after the reserve (`eventually_stepConditions`).  The reserve and the rates of the
-constants are the same at every `c_𝒞`, and their amplitudes are nondecreasing (`AmplitudeLE`), so
-that the smallness of `γ_q` asked in terms of the constants at `c_𝒞` is a nonincreasing bound
-`γ_♯(c_𝒞)`.  Two claims combine (`InductiveStepClaim.and`): at a reserve below both bounds the
-thresholds are raised to their supremum and the bound `γ_♯` lowered to the minimum; the leaf of the
-inductive step follows from a claim of its conclusion (`InductiveStepClaim.exists_newLoop`). -/
+This quantification supports the abstract operations `InductiveStepClaim.and` and
+`InductiveStepClaim.imp`. At fixed block size the counts and localisation impose a positive
+lower bound on the reserve. The formulation of [WL] `thm:inductive-step` uses the separate
+`HasInductiveStepChoices` below. -/
 def InductiveStepClaim (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
     (Φ : InductiveStepProperty C P eMc O Hc Λstar) : Prop :=
@@ -319,11 +307,11 @@ class with the bounds of the run, and which carry the partition function of the 
 `Π_i κ_{n+1}(C_i, χ_i) e^{𝓔'} = Ξ e^{𝓔}` for the exponents `𝓔'` of the form with the scalars `a`,
 `e` and `𝓔` of the form.
 
-This is an identity of exponentials only, and it does not fix the constant of the form; it is not
-`thm:flat-part` itself.  The construction of [WL] proves more: the exponent `𝓔` is that of the
-parent form, the increment `log Ξ - log Π_i κ_{n+1}(C_i, χ_i)` of the scalars is the sum of the new
-local terms and of the remainder `E°_{n+1}` with the bound `eq:flat-remainder`, and the recovered
-step factors are the limits of `eq:recover-step` (`LoopFunctional.recoveredStepFactor`). -/
+This exponential identity leaves the parent scalar free. In [WL] `eq:step-identity`, `𝓔` is
+the parent exponent (the empty selection at an operation). The chosen cluster logarithms give
+the boundary increment, the sum of the single-loop remainders and the cross term, together
+with both single-loop and cross contributions of the operation when present. The construction
+must bound these terms and prove convergence in `eq:recover-step`. -/
 def HasFlatPart (F : D.NewForm) : Prop :=
   ∃ a e, (F.withScalars a e).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
       c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
@@ -346,136 +334,145 @@ theorem exists_newForm_of_isRegroupedForm {F : D.NewForm} (hF : D.IsRegroupedFor
 
 end ParameterConstants.ChainRunSetting.InductiveStepData
 
-/-! ### The nodes of the inductive step -/
+namespace ParameterConstants.ChainRunSetting
+
+variable {L : ℕ} {P : ZeroCouplingSetting G L} {eMc : ℕ}
+  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
+
+/-- The density constants on the run and the history densities at its actual coefficients
+([WL] `thm:densities`, `eq:beta-definition`). In particular the term rate is `K.κ`. -/
+def HasStepDensities {PC : ParameterConstants L} (Z : PC.ChainRunSetting G P eMc O Hc)
+    (K : DensityConstructionConstants) : Prop :=
+  (∀ S, (Z.run.runData S).c.IsConstructionConstants K S.1.ref) ∧
+  ∃ 𝒮 D βc, Z.run.β = P.historyStepBeta (PC.tubeThreshold Z.tube Z.K) + βc ∧
+    Z.setting.IsHistoryDensities Z.runData 𝒮 K.refCoeff (Z.setting.cubeSystem.size / 2)
+      (P.historyStepBeta (PC.tubeThreshold Z.tube Z.K)) βc Z.run.x D
+
+end ParameterConstants.ChainRunSetting
 
 namespace ParameterConstants.TubeSetting
 
-variable {L : ℕ} [NeZero L] [ConnectedSpace G.carrier]
+variable {L : ℕ} [NeZero L] {Λ ν : ℝ}
 
-/-- **The regrouped form at a step without operation, on a term without large-field regions**
+/-- [WL] `thm:inductive-step` at a fixed family. A single stopping bound works for all the
+runs with the specified densities, at all their steps. -/
+def InductiveStepAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
+    (J : DensityConstructionConstants → Prop)
+    (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀)
+    (Φ : InductiveStepProperty C P eMc O Hc Λ) : Prop :=
+  ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+    (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
+    (∀ K, J K → Z.HasStepDensities K) → ∀ (q : ℕ)
+    (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
+    (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λ γs (c E.repConst) q E n h), Φ D
+
+/-- The conclusion of [WL] `thm:inductive-step` with the flat witnesses of `prop:old-regions`.
+Use `J = (· = K)` for the construction with densities at `K`. Taking `J` constantly false
+puts no restriction on the run. -/
+def NewLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
+    (J : DensityConstructionConstants → Prop) : Prop :=
+  ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
+    InductiveStepAt C P eMc O Hc Λ J c fun D ↦ ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F
+
+/-- The constants of [WL] `app:constants`(b) at the actual block of the construction. -/
+def inductiveFamily (C : PreCouplingConstants L) (T : InductiveThresholds Λ ν) :
+    ℝ → DressedRunConstants Λ C.A₁ C.p₀ :=
+  T.toConstants C.β₀ (M := ↑(L ^ C.m : ℕ)) (L := ↑L)
+    (Nat.cast_pos.mpr (pow_pos (NeZero.pos L) _)) (Nat.cast_pos.mpr (NeZero.pos L))
+
+/-- The four cases of [WL] `sec:assembly` share the same class and stopping bound.
+
+**The regrouped form at a step without operation, on a term without large-field regions**
 ([WL] `prop:step-identity`, `lem:word-expansion`, `prop:marked-polymers`, `prop:regrouping`,
 `thm:size-bound`, `cor:production-bound`, `prop:new-deviation`, `prop:carried-real`,
-`prop:carried-sup`, `lem:cross-wrapping`, `thm:flat-part`, `eq:recover-step`; `sorry`).  The step
+`prop:carried-sup`, `lem:cross-wrapping`, `thm:flat-part`, `eq:recover-step`).  The step
 identity writes the loop carried to the new term as `⟨F⟩` of the old forms; the expansion of the
 words and of the marked polymers, regrouped into the groups of the step (`eq:pre-grouping`,
 `prop:regrouping`), and the resummation of the hard core of the groups made at the step give the
 regrouped form, whose clauses at the step `n + 1` are those of `sec:assembly`; the flat part is
-`thm:flat-part`, with the step factor recovered by `eq:recover-step`. -/
-theorem claim_regroupedForm_of_not_rStep (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦ ¬D.IsRStep →
-      D.newTerm.label.NoLargeFields → ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F := by
-  sorry
+`thm:flat-part`, with the step factor recovered by `eq:recover-step`.
 
-/-- **The regrouped form at an `𝐑`-step, on a term without large-field regions** ([WL]
-`sec:large-field-step`, `prop:r-flat-part`; Supplement `S-prop:ensemble-operation`,
-`S-prop:operation-groups`, `S-eq:operation-regrouped`; `sorry`).  Before the operation the proof of
-`claim_regroupedForm_of_not_rStep`, repeated with the bounds of the step before its operation
-(`runBoundsBeforeOperation`), gives regrouped forms of the terms before the operation (that claim
-itself assumes no operation at the step); the operation acts on the ensemble of these forms, makes
-the groups of the operation (Supplement `S-prop:operation-groups`) and the regrouped form after
-it, and its flat part is `prop:r-flat-part`. -/
-theorem claim_regroupedForm_of_rStep (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦ D.IsRStep →
-      D.newTerm.label.NoLargeFields → ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F := by
-  sorry
+**The regrouped form at an `𝐑`-step, on a term without large-field regions** ([WL]
+`sec:large-field-step`, `prop:r-flat-part`, Supplement `S-prop:ensemble-operation`,
+`S-prop:operation-groups`, `S-eq:operation-regrouped`). Repeat the ordinary argument with
+`runBoundsBeforeOperation` before applying the operation to the ensemble of these forms.
 
-/-- **The regular part at a step without operation, on a term with large-field regions** ([WL]
+**The regular part at a step without operation, on a term with large-field regions** ([WL]
 `prop:interior-groups`, `prop:region-attached`, `prop:collar-size`, `prop:collar-count`,
-`prop:collar-groups`, `prop:old-regions`, `lem:label-locality`; Supplement `S-prop:attached`;
-`sorry`): the new term has a regrouped form with a flat part whose regular groups are regular
+`prop:collar-groups`, `prop:old-regions`, `lem:label-locality`; Supplement `S-prop:attached`).
+The new term has a regrouped form with a flat part whose regular groups are regular
 groups, with the same data, of a regrouped form with a flat part at a new term `p` without
 large-field regions.
 
-The witness is not built from the old form of the parent of `p`: the flat clause of the step `n`
+The flat clause of the step `n`
 gives each old form a flat witness `F₀` on a term `i₀` without large-field regions, which contains
 its regular groups with the same data, but which need not be the old form on `i₀`.  The data of the
 step with the old form on `i₀` replaced by `F₀` are again data of the inductive step (`F₀` is a new
 form with its own flat witness), and the regrouped form of these data at a flat child `p` of `i₀`
 (`ChainRunSetting.exists_noLargeFields_density_succ_of_noLargeFields`) is the witness: the regular
 groups of the new term are interior groups whose constituents are old regular groups, equal on both
-sides, and groups of the step, which are local in the label (`lem:label-locality`), hence equal. -/
-theorem claim_regularPartIn_of_not_rStep (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦ ¬D.IsRStep →
-      ¬D.newTerm.label.NoLargeFields → ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
+sides, and groups of the step, which are local in the label (`lem:label-locality`), hence equal.
+
+**The regular part at an `𝐑`-step on a term with large-field regions** ([WL]
+`sec:large-field-step`, `prop:old-regions`, Supplement `S-prop:ensemble-operation`,
+`S-prop:operation-groups`(iii), (v)). The comparison must agree across all seed selections
+that contribute to the same term. -/
+def RegroupingCases (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ) :
+    InductiveStepProperty C P eMc O Hc Λ :=
+  fun D ↦
+    (¬D.IsRStep → D.newTerm.label.NoLargeFields →
+      ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F) ∧
+    (D.IsRStep → D.newTerm.label.NoLargeFields →
+      ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F) ∧
+    (¬D.IsRStep → ¬D.newTerm.label.NoLargeFields →
+      ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
         ∃ F₀, (D.withNewIndex p).IsRegroupedForm F₀ ∧ (D.withNewIndex p).HasFlatPart F₀ ∧
-          ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F ∧ F.RegularPartIn F₀ := by
-  sorry
-
-/-- **The regular part at an `𝐑`-step, on a term with large-field regions** ([WL]
-`sec:large-field-step`, `prop:old-regions`; Supplement `S-prop:ensemble-operation`,
-`S-prop:operation-groups`(iii), (v); `sorry`): as `claim_regularPartIn_of_not_rStep`, after the
-operation.  The new term collects several terms before the operation (Supplement
-`S-prop:ensemble-operation`(ii)); the flat comparison term after the operation is fixed by the
-locality of the operation in the label (Supplement `S-prop:operation-groups`(iii)), and the witness
-is built, as at a step without operation, from the flat witnesses of the old forms. -/
-theorem claim_regularPartIn_of_rStep (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦ D.IsRStep →
-      ¬D.newTerm.label.NoLargeFields → ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
+          ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F ∧ F.RegularPartIn F₀) ∧
+    (D.IsRStep → ¬D.newTerm.label.NoLargeFields →
+      ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
         ∃ F₀, (D.withNewIndex p).IsRegroupedForm F₀ ∧ (D.withNewIndex p).HasFlatPart F₀ ∧
-          ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F ∧ F.RegularPartIn F₀ := by
-  sorry
+          ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F ∧ F.RegularPartIn F₀)
 
-/-- **New forms on the terms without large-field regions** ([WL] `thm:inductive-step` on the term
-`ℓ₀`): from the regrouped forms with their flat parts at steps with and without operation
-(`claim_regroupedForm_of_not_rStep`, `claim_regroupedForm_of_rStep`). -/
-theorem claim_newForm_of_noLargeFields (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦
-      D.newTerm.label.NoLargeFields → ∃ F, D.IsNewForm F := by
-  refine ((claim_regroupedForm_of_not_rStep C hC P eMc O Hc Λstar hΛ hL).and
-    (claim_regroupedForm_of_rStep C hC P eMc O Hc Λstar hΛ hL)).imp fun D ⟨h₁, h₂⟩ hp ↦ ?_
-  obtain ⟨F, hF, hflat⟩ := (em D.IsRStep).elim (h₂ · hp) (h₁ · hp)
-  obtain ⟨a, e, hnew⟩ := D.exists_newForm_of_isRegroupedForm hF hflat
-  exact ⟨_, hnew⟩
+/-- Joint choice for [WL] `thm:inductive-step`. At fixed reserve choose the word rate as a
+function of the term rate before the construction threshold. The block condition uses the
+chosen localisation data and the word rate of the counts. Every run supplies `e + 2 ≤ C.m`.
+Positivity of `C_ρ` at zero gives a common positive lower bound for `prop:rooted-sums`. -/
+def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν : ℝ)
+    (L : ℕ) [NeZero L] : Prop :=
+  0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ,
+    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
+      C.toConstructionExponents.IsStageZero ∧
+      1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧ CountConditions ν Λ L K.κ (f K.κ) ∧
+      ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
+        (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) ∧
+        ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
+          InductiveStepAt C P e O H Λ (· = K) (inductiveFamily C T) (RegroupingCases C P e O H Λ)
 
-/-- **New forms with flat witnesses on the terms with large-field regions** ([WL]
-`thm:inductive-step`, `prop:old-regions`(ii) at the step `n + 1`): from the regrouped forms with
-their flat parts on the term and on a flat term (`claim_regularPartIn_of_not_rStep`,
-`claim_regularPartIn_of_rStep`); the regular part does not see the scalars of the flat parts
-(`FullDressedLoopForm.RegularPartIn.withScalars`). -/
-theorem claim_regularPartIn (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦
-      ¬D.newTerm.label.NoLargeFields → ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  refine ((claim_regularPartIn_of_not_rStep C hC P eMc O Hc Λstar hΛ hL).and
-    (claim_regularPartIn_of_rStep C hC P eMc O Hc Λstar hΛ hL)).imp fun D ⟨h₁, h₂⟩ hp ↦ ?_
-  obtain ⟨p, hp₀, F₀, hF₀, hflat₀, F, hF, hflat, hreg⟩ := (em D.IsRStep).elim (h₂ · hp) (h₁ · hp)
-  obtain ⟨a₀, e₀, hnew₀⟩ := (D.withNewIndex p).exists_newForm_of_isRegroupedForm hF₀ hflat₀
-  obtain ⟨a, e, hnew⟩ := D.exists_newForm_of_isRegroupedForm hF hflat
-  exact ⟨_, hnew, p, hp₀, _, hnew₀, hreg.withScalars a e a₀ e₀⟩
-
-/-- **The conclusion of the inductive step as a claim** ([WL] `thm:inductive-step`, with
-`prop:old-regions`(ii) at the step `n + 1`): on a term without large-field regions a new form is
-its own flat witness (`InductiveStepData.HasNewFlatRegularPart.of_noLargeFields`), and on the other
-terms `claim_regularPartIn` gives one. -/
-theorem claim_newLoop (C : PreCouplingConstants L)
-    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
-    (hL : blockingThreshold Λstar ≤ L) :
-    InductiveStepClaim C P eMc O Hc Λstar fun D ↦
-      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  refine ((claim_newForm_of_noLargeFields C hC P eMc O Hc Λstar hΛ hL).and
-    (claim_regularPartIn C hC P eMc O Hc Λstar hΛ hL)).imp fun D ⟨h₁, h₂⟩ ↦ ?_
+/-- Complete the regrouped forms and their flat witnesses at the selected constants
+([WL] `sec:assembly`, `prop:old-regions`). The regular part is unchanged by completion. -/
+theorem newLoopFor_of_choices (hj : HasInductiveStepChoices G Λ ν L) :
+    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
+      C.toConstructionExponents.IsStageZero ∧ NewLoopFor C P e O H Λ (· = K) := by
+  obtain ⟨_, _, _, hf⟩ := hj
+  refine hf.mono fun P _ C e O H K _ h ↦ ?_
+  obtain ⟨hC, _, _, _, _, _, _, T, _, γs, hs⟩ := h
+  have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos L)
+  have hM : (0 : ℝ) < (L ^ C.m : ℕ) := Nat.cast_pos.mpr (pow_pos (NeZero.pos L) _)
+  refine ⟨hC, inductiveFamily C T, (T.monotone_toConstants C.β₀ hM hL).monotoneOn _, γs, ?_⟩
+  filter_upwards [hs] with γ h hγ Z hZ q E n hn D
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h hγ Z hZ q E n hn D
   by_cases hp : D.newTerm.label.NoLargeFields
-  · obtain ⟨F, hF⟩ := h₁ hp
-    exact ⟨F, hF, .of_noLargeFields D hp hF⟩
-  · exact h₂ hp
+  · obtain ⟨F, hF, hflat⟩ := (em D.IsRStep).elim (h₂ · hp) (h₁ · hp)
+    obtain ⟨a, e, hnew⟩ := D.exists_newForm_of_isRegroupedForm hF hflat
+    exact ⟨_, hnew, .of_noLargeFields D hp hnew⟩
+  · obtain ⟨p, hp₀, F₀, hF₀, hflat₀, F, hF, hflat, hreg⟩ :=
+      (em D.IsRStep).elim (h₄ · hp) (h₃ · hp)
+    obtain ⟨a₀, e₀, hnew₀⟩ := (D.withNewIndex p).exists_newForm_of_isRegroupedForm hF₀ hflat₀
+    obtain ⟨a, e, hnew⟩ := D.exists_newForm_of_isRegroupedForm hF hflat
+    exact ⟨_, hnew, p, hp₀, _, hnew₀, hreg.withScalars a e a₀ e₀⟩
 
 end ParameterConstants.TubeSetting
 
