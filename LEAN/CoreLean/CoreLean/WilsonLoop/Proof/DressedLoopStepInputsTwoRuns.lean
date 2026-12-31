@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageRows
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
@@ -218,7 +219,7 @@ theorem twoRunInputs_localised_artefact : True := by
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
   trivial
 
-/-- S-prop:scalar-defect for P-prop:local-defect.
+/-- S-prop:scalar-defect and S-prop:form-defect for P-prop:local-defect.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -226,6 +227,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  have _ := @exists_formDefect_sources
   trivial
 
 /-- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.

@@ -6,7 +6,9 @@ public import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 public import CoreLean.WilsonLoop.Lattice.PlaqIn
 import CoreLean.GWB2c
+import CoreLean.WilsonLoop.Core.CurvatureTerm
 import CoreLean.WilsonLoop.Core.CutSource
+import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 
 /-!
 # The defect of the one-form operator
@@ -67,14 +69,16 @@ theorem restrictQ_supportedOn (A : Form1 N (SequenceAverages.N0 s.fine)) :
 def sharedRow (j : ℕ) (p : Tor (ellT S.L S.mT)) (μ : Fin 4) : Prop :=
   j = 0 → p ∈ s.E ∧ p + step S j μ ∈ s.E
 
+private theorem step_succ (j : ℕ) (μ : Fin 4) : step s.fine (j + 1) μ = step S j μ := by
+  funext ν
+  simp only [SequenceIndex.step, fine_L, fine_mT, S.sp_shift]
+
 /-- The layer test agrees for every shared row (`prop:form-defect`). -/
 theorem layer_succ (j : ℕ) (p : Tor (ellT S.L S.mT)) (μ : Fin 4)
     (h : s.sharedRow j p μ) :
     SequenceIndex.IsLayerBond s.fine (j + 1, p, μ) ↔
       SequenceIndex.IsLayerBond S (j, p, μ) := by
-  have he : step s.fine (j + 1) μ = step S j μ := by
-    funext ν
-    simp only [SequenceIndex.step, fine_L, fine_mT, S.sp_shift]
+  have he := s.step_succ j μ
   cases j with
   | zero => simp [SequenceIndex.IsLayerBond, he, S.Ω_zero, (h rfl).1]
   | succ j => simp [SequenceIndex.IsLayerBond, he]
@@ -145,6 +149,35 @@ def averagingSource (aa : ℝ) (A : Form1 N (SequenceAverages.N0 s.fine)) :
   QseqStar s.fine (fun _ ↦ True) logM U fun c ↦
     if c.1.1 ≠ 0 ∧ s.sharedRow (c.1.1 - 1) c.1.2.1 c.1.2.2 then 0
     else -(((aa : ℂ) * ((c.ac : ℂ) ^ 2)⁻¹) • Qseq s.fine (fun _ ↦ True) logM U A c)
+
+/-- Supplement `prop:form-defect`: the averaging source vanishes on shells `n ≥ 1`. -/
+theorem averagingSource_eq_zero [NeZero N] (hR : S.L ≤ S.R * S.L ^ S.mM)
+    (aa : ℝ) (A : Form1 N (SequenceAverages.N0 s.fine)) (μ : Fin 4)
+    {x : Site (SequenceAverages.N0 s.fine)} (hx : 2 ≤ s.fine.toDomSeq.sc x) :
+    s.averagingSource U aa A μ x = 0 := by
+  classical
+  apply QseqStar_apply_eq_zero
+  rintro ⟨⟨j, p, ν⟩, hc⟩ hn hb
+  apply hn
+  by_cases hj : j ≤ 1
+  · have near z (hz : dist (s.fine.ef x) z ≤ 3 / 2 * sp s.fine.L s.fine.k j) : z ∈ s.E := by
+      refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
+        (hx.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hx (s.fine.ef_mem_sc x)) ?_
+      rw [dist_comm, one_mul, SeqDom.sp_succ (j := 1)]
+      have hl : (3 : ℝ) ≤ s.fine.L := by exact_mod_cast s.fine.three_le_L
+      nlinarith [s.fine.sp_mono hj, SeqDom.sp_pos (k := s.fine.k) s.fine.Lpos 1]
+    have h : p ∈ s.E ∧ s.fine.bend j p ν ∈ s.E := by
+      have hdist := s.fine.dist_bend j p ν
+      have hleft := dist_triangle (s.fine.ef x) p (s.fine.bend j p ν)
+      have := dist_triangle (s.fine.ef x) (s.fine.bend j p ν) p
+      rw [dist_comm (s.fine.bend j p ν) p] at this
+      rcases hb.1 with h | h <;> have := s.fine.mem_Δ_dist h <;> constructor <;> apply near <;>
+        linarith
+    obtain rfl | rfl : j = 0 ∨ j = 1 := by omega
+    · exact (hc.2.2.2.1 h.1).elim
+    · rw [bend_eq_step, s.step_succ 0] at h
+      exact ite_eq_left ⟨one_ne_zero, fun _ ↦ h⟩
+  exact ite_eq_left ⟨by change j ≠ 0; omega, fun h ↦ by change j - 1 = 0 at h; omega⟩
 
 /-- The constraint contribution in Supplement `prop:form-defect`. -/
 def averagingPart (aa : ℝ) (F A : Form1 N (SequenceAverages.N0 s.fine)) : ℂ :=
@@ -520,6 +553,8 @@ theorem norm_averagingSource (G : GaugeGroup N) (L : ℕ) :
               32 * N * (L : ℝ) ^ 4 * aa * ((sp T.L t.fine.k (t.fine.toDomSeq.sc y))⁻¹ * M)
             else 0 := by
   have _ := @averagingPart_eq
+  have _ := @averagingSource_eq_zero
+  have _ := @mem_shellSites_of_dinf
   have _ := @norm_QstepT_sub_QstepT_one_le
   sorry
 
@@ -571,15 +606,18 @@ theorem exists_formDefect_curvature_sources :
       ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
         t.HasActionSources U D β C (t.curvaturePart U hG) := by
   have _ := @pair1_hessOp'
-  have _ := @hessBil_realPart_defect_on_eq
-  have _ := @exists_realSourceOn_shell_bound
+  have _ := @hessBil_defect_on_eq
+  have _ := @exists_curvatureTerm_sources
   sorry
 
 /-- Supplement `prop:form-defect`, gauge fixing at the rate in [WL] `eq:weighted-shell-norm`. -/
 theorem exists_formDefect_gaugeFixing_sources :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
       ∃ δ₀ C : ℝ, δ₀ ∈ Set.Ioc 0 1 ∧ 0 < C ∧ OnFormCubes G L α δ₀ fun t U D ↦
-        t.HasGaugeFixingSources U D hG aa β δ₀ C := by sorry
+        t.HasGaugeFixingSources U D hG aa β δ₀ C := by
+  have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
+  have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
+  sorry
 
 /-- Supplement `prop:form-defect`. The source takes `aa = 1`. Both the decay rate and
 the constant are uniform over the sequences and the walk cubes. -/
