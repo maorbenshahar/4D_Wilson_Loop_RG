@@ -3604,6 +3604,7 @@ public import CoreLean.WilsonLoop.Core.StraightDeviation
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.StraightLiftConfig
+public import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.StraightRows
