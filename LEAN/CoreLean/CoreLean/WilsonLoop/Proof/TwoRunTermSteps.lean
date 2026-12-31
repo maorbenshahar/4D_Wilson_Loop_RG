@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
@@ -399,6 +400,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `lem:matched-intervals` for `def:matched-groups`, `eq:production-distance` and
+  -- `prop:dressed-loops-two-runs`: the intervals of the two runs have the same incompatibilities;
+  -- the gaps between them, and their strict order, which chooses the added arc.
+  have _ := @CyclicArc.disjoint_refined_iff
+  have _ := @CyclicArc.len_gapAfter_refined
+  have _ := @CyclicArc.len_gapAfter_refined_lt
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
