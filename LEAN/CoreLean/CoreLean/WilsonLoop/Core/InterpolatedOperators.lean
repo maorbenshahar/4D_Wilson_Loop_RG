@@ -25,7 +25,8 @@ Then everything proved for abstract operators (the bounds of `lem:activity-term`
   pairings.
 * `fieldFst`, `fieldSnd`, `fieldInl`, `fieldInr`: the components of the functions with values in
   `W × W` and the functions with one zero component; `diagOp A B`: the block-diagonal operator.
-* `ConditioningOperators.lineMap O O' z`: the interpolated operators on the doubled fibre.
+* `ConditioningOperators.lineMap O O' z`: the interpolated operators on the doubled fibre;
+  `interpolatedOperators O O'`: the family of them in the parameters `(λ, z)`.
 * `ConditioningOperators.IsOpClose O O' c S₀ δ`: `Q'` and `Q`, `B'` and `B` differ by at most `δ`
   in the bilinear norms (the Supplement's `η_op`, which bounds the operator norms, is one such `δ`).
 
@@ -508,6 +509,28 @@ end ConditioningOperators
 
 /-! ### The interpolated families of `lem:activity-term` -/
 
+section Interpolated
+
+variable {T W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
+
+/-- **The interpolated operators** (Supplement, `def:interpolated-data`) as a family in the
+parameters `(λ, z)` of the interpolated data: at `(λ, z)`, the union `Z₀` and the parameters `s`,
+the operators `(O λ Z₀ s).lineMap (O' λ Z₀ s) z` on the doubled fibre, whose form and source are
+`Q_z = Q + z(Q' - Q)` and `B_z = B + z(B' - B)` (`ConditioningOperators.condForm_lineMap`,
+`ConditioningOperators.source_lineMap`). -/
+def interpolatedOperators {P Q Q' : Type*}
+    (O O' : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W) :
+    P × ℂ → Finset Q → (Q' → ℂ) → ConditioningOperators T (W × W) :=
+  fun p Z₀ s ↦ (O p.1 Z₀ s).lineMap (O' p.1 Z₀ s) p.2
+
+@[simp]
+theorem interpolatedOperators_apply {P Q Q' : Type*}
+    (O O' : P → Finset Q → (Q' → ℂ) → ConditioningOperators T W) (p : P × ℂ) (Z₀ : Finset Q)
+    (s : Q' → ℂ) : interpolatedOperators O O' p Z₀ s = (O p.1 Z₀ s).lineMap (O' p.1 Z₀ s) p.2 :=
+  rfl
+
+end Interpolated
+
 section Families
 
 variable {T F W : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
@@ -517,7 +540,7 @@ variable {T F W : Type*} [Fintype T] [DecidableEq T] [NormedAddCommGroup F]
 (Supplement, the proof of `lem:interpolated-activities`): if the operators `O` of run A have the
 bounds of the walk expansions on the domain of `lem:activity-term` (`IsActivityOperators`), and the
 operators `O'` of run B (scaled) are holomorphic there and at distance `δ ≥ 0` from `O`, then the
-interpolated operators `(O λ Z₀ s).lineMap (O' λ Z₀ s) z`, with the parameters `(λ, z)` on
+interpolated operators `interpolatedOperators O O'`, with the parameters `(λ, z)` on
 `𝓛 × {|z| < R}`, have the bounds with `γ - 4Rδ`, `η + Rδ`, `C_B + Rδ` on the doubled fibre. -/
 theorem IsActivityOperators.lineMap {n : ℕ} [NeZero n] {g G : CubeGrid n} {ι 𝔊 P : Type*}
     [NormedAddCommGroup P] [NormedSpace ℂ P] {c : FibrePairing F W}
@@ -530,8 +553,8 @@ theorem IsActivityOperators.lineMap {n : ℕ} [NeZero n] {g G : CubeGrid n} {ι 
       (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛))
     (hclose : ∀ p ∈ CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛,
       (O p.2 Z₀ p.1).IsOpClose (O' p.2 Z₀ p.1) c (K.bondsIn Z₀) δ) (hδ : 0 ≤ δ) :
-    IsActivityOperators c.double K (fun q Z s ↦ (O q.1 Z s).lineMap (O' q.1 Z s) q.2) Z₀ σ κ₁
-      (𝓛 ×ˢ ball 0 R) (γ - 4 * (R * δ)) (η + R * δ) (CB + R * δ) :=
+    IsActivityOperators c.double K (interpolatedOperators O O') Z₀ σ κ₁ (𝓛 ×ˢ ball 0 R)
+      (γ - 4 * (R * δ)) (η + R * δ) (CB + R * δ) :=
   (ConditioningOperators.IsWalkBoundedOn.lineMap (R := R) h hO' hclose hδ).comp
     (ψ := fun q : (G.Idx → ℂ) × P × ℂ ↦ ((q.1, q.2.1), q.2.2)) (by fun_prop)
     fun _ hq ↦ ⟨⟨hq.1, hq.2.1⟩, hq.2.2⟩
