@@ -3943,6 +3943,7 @@ public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunDataOperators
+public import CoreLean.WilsonLoop.Core.TwoRunDefectSum
 public import CoreLean.WilsonLoop.Core.TwoRunFamilies
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -3950,6 +3951,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
+public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
