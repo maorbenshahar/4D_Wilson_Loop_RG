@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedCon
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
@@ -97,6 +98,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   -- each traversal once; along all the intervals this bounds the subtracted transport.
   have _ := @InsertionGroup.norm_tprod_transportC_le.{0}
   have _ := @StepGroup.prodSize_transport_le.{0, 0}
+  -- `eq:group-sup`: a contraction of the transports, the untouched members and the marked tensors
+  -- which does not increase the product of the norms is at most `P(𝒢)`, at a point of the space of
+  -- the step and for the supremum over it; this is the bound of `Y` in `prodSize_transport_le`.
+  have _ := @StepGroup.eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.iSup_eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.eNorm_contraction_tprod_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
