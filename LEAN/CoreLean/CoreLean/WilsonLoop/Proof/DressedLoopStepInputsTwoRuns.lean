@@ -53,6 +53,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
@@ -336,6 +337,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.IsSmallOld.measurable_stageLogPeak_stageGaugeTransform
   have _ := @Label.IsSmallOld.measurable_stageSoftFactor_stageGaugeTransform
   have _ := @Label.measurable_stageGaugeFixing_stageGaugeTransform
+  -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the failure and shell bounds
+  -- on the excess, combined for the factor `𝔗_n(X; ·)` of an untreated component, for
+  -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @CoreTerm.weightedMass_excess_le
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
