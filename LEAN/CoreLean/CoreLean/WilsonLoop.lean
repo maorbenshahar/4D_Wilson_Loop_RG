@@ -5273,6 +5273,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LogBound
 public import CoreLean.WilsonLoop.Proof.LoopDistance
 public import CoreLean.WilsonLoop.Proof.LoopLengths
+public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact

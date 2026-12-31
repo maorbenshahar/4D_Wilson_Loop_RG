@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Proof.LoopRecursion
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -424,6 +425,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
+  -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
+  have _ := @exists_le_add_geometric_loop_recursion
   -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
   -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
   -- data with the interpolated potentials are in the setting of the lemma.
