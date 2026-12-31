@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
 public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
 public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
+public import CoreLean.WilsonLoop.Proof.MemberlessWindow
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
@@ -302,6 +303,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices : True := by
   have _ := @MarkedConstituent.len_le_of_touched_eq_empty.{0}
   have _ := @MarkedConstituent.placeCubes_window_subset_enlarge_polymer.{0}
   have _ := @MarkedConstituent.placeTraversals_window_subset_biUnion_polymer.{0}
+  -- the size of these vertices and the distance of their cubes from the polymer
+  -- (`eq:polymer-cube-set`, `eq:root-reduction`), again without an occurrence
+  have _ := @MarkedConstituent.window_bounds_of_touched_eq_empty.{0}
   trivial
 
 /-- [WL] `lem:group-weight`. Core `lem:fluctuation-kp`(iv) gives `ClusterBounds` for the
