@@ -28,6 +28,9 @@ In the setting `IsRegularAverage G U V X Y ω`:
 * `IsRegularAverage.norm_Q2step_apply_le`, `IsRegularAverage.holderBoundOn_Q2step`: the bounds of
   `Q^{(2)}(U)K`.
 
+For one site, with small plaquettes on its block only (`PlaqBoundHS U (RegB …) ω`):
+`isU_trans_of_plaqBoundHS` (the mean transports are unitary) and `norm_QpStep_le`.
+
 ## Implementation notes
 
 * **The normalisation.** The Hölder bounds are `CoreLean.WilsonLoop.HolderBoundOn`, at the scale
@@ -275,6 +278,35 @@ theorem ofs_mem_of_mem_uIcc {n : ℕ} {X : Finset (Site n)} {C : Set (Fin 4 → 
   simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
   exact ⟨Or.inl hC₀, Or.inr ⟨0, hC₀, by simp⟩⟩
 
+/-! ### The mean transports of one block -/
+
+/-- **The mean transports of a block with small plaquettes are unitary** (Core,
+`lem:moved-transports`(iii)). -/
+theorem isU_trans_of_plaqBoundHS {n : ℕ} [NeZero n] {G : GaugeGroup N} [CompactSpace G.carrier]
+    {U : Config N n} (hU : LatticeKappa.IsGField G U) {y : Site n} {ω r : ℝ}
+    (hP : PlaqBoundHS U (RegB y h) ω) (hω₀ : 0 ≤ ω) (hG : G.LieInput) (hr : G.IsLogRadius r)
+    (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r) (x : Pts h) :
+    IsU (trans U y h x) := by
+  refine G.unitary _ (hr.trans_mem_of_norm_quotG_sub_one_le hG hU fun i ↦
+    (norm_quotG_sub_one_le_of_plaqBoundHS hU.gauge hP hω₀ x i).trans (le_trans ?_ hω))
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ hω₀) (Real.sqrt_nonneg _)
+  push_cast
+  nlinarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)]
+
+/-- **The average of a `0`-form at one site** is at most the supremum of the form over the block,
+if the plaquettes of the block are small (Core `eq:block-average`). -/
+theorem norm_QpStep_le {G : GaugeGroup N} [CompactSpace G.carrier] {U : Config N Fine}
+    (hU : LatticeKappa.IsGField G U) {y : Site Coarse} {ω r : ℝ}
+    (hP : PlaqBoundHS U (RegB (up h m k j y) h) ω) (hω₀ : 0 ≤ ω) (hG : G.LieInput)
+    (hr : G.IsLogRadius r)
+    (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
+    {ψ : Form0 N Fine} {M : ℝ} (hψ : ∀ x : Pts h, ‖ψ (ofs (up h m k j y) (offP h x))‖ ≤ M) :
+    ‖QpStep h m k j U ψ y‖ ≤ M := by
+  rw [QpStep_apply, blockAvg]
+  refine norm_mean_pts_le fun x ↦ ?_
+  rw [SupportCont.opNorm_Ad_unitary (isU_trans_of_plaqBoundHS hU hP hω₀ hG hr hω x)]
+  exact hψ x
+
 namespace IsRegularAverage
 
 variable {G : GaugeGroup N} {U : Config N (nn h m k j)} {V : Config N (nn h m k (j + 1))}
@@ -429,13 +461,8 @@ theorem plaqBoundHS_regB (H : IsRegularAverage G U V X Y ω) {y : Site Coarse} (
 theorem isU_trans (H : IsRegularAverage G U V X Y ω) [CompactSpace G.carrier]
     (hG : G.LieInput) (hr : G.IsLogRadius r)
     (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
-    {y : Site Coarse} (hy : y ∈ X) (x : Pts h) : IsU (trans U (up h m k j y) h x) := by
-  refine G.unitary _ (hr.trans_mem_of_norm_quotG_sub_one_le hG H.isGField fun i ↦
-    (norm_quotG_sub_one_le_of_plaqBoundHS H.isGField.gauge (H.plaqBoundHS_regB hy) H.nonneg
-      x i).trans (le_trans ?_ hω))
-  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ H.nonneg) (Real.sqrt_nonneg _)
-  push_cast
-  nlinarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)]
+    {y : Site Coarse} (hy : y ∈ X) (x : Pts h) : IsU (trans U (up h m k j y) h x) :=
+  isU_trans_of_plaqBoundHS H.isGField (H.plaqBoundHS_regB hy) H.nonneg hG hr hω x
 
 /-- **The average of a `0`-form does not increase the supremum** (Supplement,
 `lem:regular-averages`(i), the first bound). -/
@@ -443,11 +470,9 @@ theorem norm_QpStep_apply_le (H : IsRegularAverage G U V X Y ω) [CompactSpace G
     (hG : G.LieInput) (hr : G.IsLogRadius r)
     (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
     {ψ : Form0 N Fine} {M : ℝ} (hψ : ∀ x ∈ Y, ‖ψ x‖ ≤ M) {y : Site Coarse} (hy : y ∈ X) :
-    ‖QpStep h m k j U ψ y‖ ≤ M := by
-  rw [QpStep_apply, blockAvg]
-  refine norm_mean_pts_le fun x ↦ ?_
-  rw [SupportCont.opNorm_Ad_unitary (H.isU_trans hG hr hω hy x)]
-  exact hψ _ (H.ofs_mem hy fun σ ↦ by have := offP_inM h x σ; omega)
+    ‖QpStep h m k j U ψ y‖ ≤ M :=
+  norm_QpStep_le H.isGField (H.plaqBoundHS_regB hy) H.nonneg hG hr hω fun x ↦
+    hψ _ (H.ofs_mem hy fun σ ↦ by have := offP_inM h x σ; omega)
 
 /-- **The Hölder bound of the average of a `0`-form** (Supplement, `lem:regular-averages`(i)):
 `‖Q'_1 ψ‖_β ≤ ‖ψ‖_β + C s ω ‖ψ‖_∞` for the transports of `V = M(U)` on `X` and those of `U` on
