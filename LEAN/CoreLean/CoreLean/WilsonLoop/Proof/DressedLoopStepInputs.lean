@@ -41,6 +41,7 @@ import CoreLean.WilsonLoop.Proof.MarkedWordParity
 import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
+public import CoreLean.WilsonLoop.Proof.ProductionReserve
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -508,6 +509,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @freeRootedTotal_le
   have _ := @dependentRootedTotal_le_oldRootedTotal
   have _ := @occurrence_condition_of_le
+  -- The production clause for the constant `C_{S'}` of the class, which is only at least
+  -- `eq:size-constant` (`cor:production-bound`).
+  have _ := @eventually_sizeBoundTotal_le_of_productionConstant_le
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
