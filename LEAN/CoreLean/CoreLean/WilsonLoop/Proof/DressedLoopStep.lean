@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
+public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -822,6 +823,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Core `eq:countable` supplies the boundary estimate on the whole stopping label
   -- for [WL] `eq:term-majorant`.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
+  -- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
+  -- and `lem:artefact-increment`.
+  have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
+  have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
+  -- Compare estimates at a common exponential decay rate.
+  have _ := @Real.exp_neg_mul_le_exp_neg_mul
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
