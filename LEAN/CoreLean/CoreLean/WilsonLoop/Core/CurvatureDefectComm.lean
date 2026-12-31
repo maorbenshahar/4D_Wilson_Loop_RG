@@ -266,6 +266,22 @@ def commSource0On (a : ℂ) (V : Config N (nn h m k j)) (V' : Config N (nn h m k
   fun μ s ↦ if PlaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R) then
     pairRep a (commRestFun a V V' B Ω) μ s else 0
 
+/-- Evaluate the remainder in Supplement `lem:curvature-term` before grouping the readers. -/
+theorem commRestFun_eq_sub (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j)) (Ω : Set (Site (nn h m k j)))
+    (T : Form1 N (nn h m k j)) :
+    commRestFun a V V' B Ω T =
+      hessBilCommPart (a * (2 * h + 1 : ℕ)) V' (Qstep h m k j V T) (Qstep h m k j V B) -
+        hessBilCommPart a V T B - commGradFun a V V' B Ω (gradU a V T) := by
+  simp only [commRestFun, LinearMap.sub_apply, LinearMap.comp_apply, hessBilCommPartL_apply,
+    gradULinearMap_apply]
+
+/-- The gradient source of Supplement `lem:curvature-term` evaluated at a pair of directions. -/
+theorem commSource1On_apply (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j)) (Ω : Set (Site (nn h m k j)))
+    (μ ν : Fin 4) :
+    commSource1On a V V' B Ω μ ν = pairRep a (commGradFun a V V' B Ω) (μ, ν) := rfl
+
 /-- **Supplement `lem:curvature-term`, the commutator summand.** For every test `T` carried by
 the bonds whose boxes lie in the enlarged cube `Ω`, the defect of the commutator summand is the
 pairing of `∇_V T` with `s'₁` plus the pairing of `T` with `s'₀`. The input `B` is arbitrary. -/
@@ -279,8 +295,8 @@ theorem hessBil_commPart_defect_on_eq {a : ℂ} (ha : a ≠ 0) (V : Config N (nn
       pair1 a T (commSource0On a V V' B Ω) := by
   have h₁ : ∑ μ, ∑ ν, pair0 a (gradU a V T (μ, ν)) (commSource1On a V V' B Ω μ ν) =
       commGradFun a V V' B Ω (gradULinearMap a V T) := by
-    rw [← sum_pair0_pairRep ha _ (gradULinearMap a V T), Fintype.sum_prod_type]
-    rfl
+    rw [gradULinearMap_apply, ← sum_pair0_pairRep ha _ (gradU a V T), Fintype.sum_prod_type]
+    simp only [commSource1On_apply]
   have h₀ : pair1 a T (commSource0On a V V' B Ω) = commRestFun a V V' B Ω T := by
     rw [← pair1_pairRep ha (commRestFun a V V' B Ω) T]
     unfold pair1 pair0
@@ -288,9 +304,7 @@ theorem hessBil_commPart_defect_on_eq {a : ℂ} (ha : a ≠ 0) (V : Config N (nn
     by_cases hs : T μ s = 0
     · simp [hs, ntr]
     · simp only [commSource0On, ite_eq_left (hT μ s hs)]
-  rw [h₁, h₀, commRestFun]
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, hessBilCommPartL_apply]
-  abel
+  rw [h₁, h₀, commRestFun_eq_sub, gradULinearMap_apply, add_sub_cancel]
 
 /-- **The fine commutator summand, grouped by the readers** (Supplement, the proof of
 `lem:curvature-term`): each fine plaquette is read by `L²` pairs of a coarse plaquette and a point
@@ -353,9 +367,7 @@ theorem commRestFun_apply (hj : j < k) (a : ℂ) (V : Config N (nn h m k j))
                   (imW (plaq V μ ν (readerSite y μ ν w s t)))))
       else 0 := by
   classical
-  rw [commRestFun, LinearMap.sub_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, hessBilCommPartL_apply, hessBilCommPartL_apply,
-    hessBilCommPart_eq_sum_readers hj, hessBilCommPart, gradULinearMap_apply, commGradFun]
+  rw [commRestFun_eq_sub, hessBilCommPart_eq_sum_readers hj, hessBilCommPart, commGradFun]
   simp only [LinearMap.sum_apply, ← sum_sub_distrib]
   refine sum_congr rfl fun y _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
   by_cases hμν : μ < ν
