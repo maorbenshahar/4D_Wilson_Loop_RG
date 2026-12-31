@@ -25,8 +25,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
   change of transport, with `E = -efun`.
 * `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form at interior bonds.
 * `hs_plaq_expMul_sub_one_le_add_four_mul` keeps coefficient one on the old plaquette.
-* `exists_changeOfBase` assembles Supplement `lem:change-of-base`. The comparison of
-  the three averaged forms is isolated in `exists_changeOfBase_forms`.
+* `exists_average_nbhd` and `exists_average` are part (i), at the sites of `S` and next to it.
 
 ## Implementation notes
 
@@ -403,10 +402,66 @@ def v (y : Site Coarse) : GLN := siteFactor D.U (((fine).spacing 0 : ℂ) • D.
 def V : Config N Coarse := expMul ((coarse).spacing 0)
   (firstMovedField D.U ((fine).spacing 0) D.A) (avg D.U)
 
+/-- The sites of `S` and their neighbours: the sites at which the second entry at a bond
+based in `S` reads the coarse forms (Supplement `lem:change-of-base`(iii)). -/
+def nbhd : Finset (Site Coarse) :=
+  D.S ∪ univ.biUnion fun ν ↦ D.S.image (· + unit _ ν) ∪ D.S.image (· - unit _ ν)
+
+/-- A site of `S` is in the neighbourhood. -/
+theorem mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) : y ∈ D.nbhd := mem_union_left _ hy
+
+/-- The next site in a positive direction is in the neighbourhood. -/
+theorem add_mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) (ν : Fin 4) : y + unit _ ν ∈ D.nbhd :=
+  mem_union_right _ (mem_biUnion.2 ⟨ν, mem_univ ν, mem_union_left _ (mem_image_of_mem _ hy)⟩)
+
+/-- The next site in a negative direction is in the neighbourhood. -/
+theorem sub_mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) (ν : Fin 4) : y - unit _ ν ∈ D.nbhd :=
+  mem_union_right _ (mem_biUnion.2 ⟨ν, mem_univ ν, mem_union_right _ (mem_image_of_mem _ hy)⟩)
+
+/-- A site of the neighbourhood is a translate by at most `L` fine bonds in each direction. -/
+theorem exists_ofs_of_mem_nbhd {z : Site Coarse} (hz : z ∈ D.nbhd) :
+    ∃ y ∈ D.S, ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (L : ℤ)) ∧ liftSite z = ofs (liftSite y) w := by
+  have hs (ν : Fin 4) (s : ℤ) (hs : |s| = L) (i : Fin 4) :
+      |(Pi.single ν s : Fin 4 → ℤ) i| ≤ (L : ℤ) := by
+    rw [Pi.single_apply]
+    split_ifs
+    · exact hs.le
+    · exact abs_zero.trans_le (by positivity)
+  have hL : |((2 * h + 1 : ℕ) : ℤ)| = (2 * h + 1 : ℕ) := abs_of_nonneg (by positivity)
+  rw [nbhd, mem_union, mem_biUnion] at hz
+  obtain hz | ⟨ν, -, hz⟩ := hz
+  · exact ⟨z, hz, 0, fun i ↦ abs_zero.trans_le (by positivity), (ofs_zero _).symm⟩
+  obtain hz | hz := mem_union.1 hz <;> obtain ⟨y, hy, rfl⟩ := mem_image.1 hz
+  · exact ⟨y, hy, _, hs ν L hL,
+      (SFCov.ofs_up_single h m (k + 1) 0 (Nat.succ_pos k) y ν).symm⟩
+  · refine ⟨y, hy, Pi.single ν (-(L : ℤ)), hs ν _ ((abs_neg _).trans hL), ?_⟩
+    have e := SFCov.ofs_up_single h m (k + 1) 0 (Nat.succ_pos k) (y - unit _ ν) ν
+    rw [sub_add_cancel] at e
+    rw [← e, ofs_ofs, ← Pi.single_add, add_neg_cancel, Pi.single_zero, ofs_zero]
+
+/-- The boxes of the averages at the sites of the neighbourhood lie in `X`, and the local
+gauge is defined there (Supplement `lem:change-of-base`). -/
+theorem near_nbhd {z : Site Coarse} (hz : z ∈ D.nbhd) :
+    boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)) ⊆ D.X ∧
+      LocalGauge G D.U (boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)))
+        ((fine).spacing 0) ((fine).spacing (D.j + 1)) c := by
+  obtain ⟨y, hy, w, hw, e⟩ := D.exists_ofs_of_mem_nbhd hz
+  have hsub : boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)) ⊆
+      boxR (liftSite y) (fun _ ↦ -(6 * (L : ℤ))) (fun _ ↦ 6 * (L : ℤ)) := by
+    rintro _ ⟨v, hv, rfl⟩
+    rw [e, ofs_ofs]
+    refine ⟨w + v, fun i ↦ ?_, rfl⟩
+    have h₁ := abs_le.1 (hw i)
+    have h₂ := hv i
+    simp only [Pi.add_apply] at h₂ ⊢
+    constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
+  obtain ⟨u, B, hu, hB⟩ := (D.near y hy).2
+  exact ⟨hsub.trans (D.near y hy).1, u, B, hu, fun μ x hx hx' ↦ hB μ x (hsub hx) (hsub hx')⟩
+
 /-- The local small-field bound at a coarse bond (Supplement `lem:change-of-base`). -/
-theorem plaqBoundHS [NeZero N] {y : Site (nn h m (k + 1) 1)} (hy : y ∈ D.S) (μ : Fin 4) :
+theorem plaqBoundHS [NeZero N] {y : Site (nn h m (k + 1) 1)} (hy : y ∈ D.nbhd) (μ : Fin 4) :
     PlaqBoundHS D.U (boxR (liftSite y) (loD h) (hiD h μ μ)) (4 * c) := by
-  refine ((D.near y hy).2.plaqBoundHS ((fine).spacing_pos 0)
+  refine ((D.near_nbhd hy).2.plaqBoundHS ((fine).spacing_pos 0)
     ((fine).spacing_monotone (Nat.zero_le _))).mono ?_ le_rfl
   rintro _ ⟨z, hz, rfl⟩
   refine ⟨z, fun i ↦ ?_, rfl⟩
@@ -455,16 +510,16 @@ def Comparison (C : ℝ) : Prop :=
 
 end Data
 
-/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius. -/
-theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius, at the sites of `S`
+and their neighbours. -/
+theorem exists_average_nbhd [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) [NeZero h] :
     ∃ d C₁ : ℝ, 0 < d ∧ 0 ≤ C₁ ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
       ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c),
-      ∀ y ∈ D.S, D.v y ∈ G.carrier ∧
+      ∀ y ∈ D.nbhd, D.v y ∈ G.carrier ∧
         ‖(D.v y : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-        ∀ μ, D.v (y + unit _ μ) ∈ G.carrier ∧
-          ‖(D.v (y + unit _ μ) : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y := by
+        ∀ μ, firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y =
+          D.V.gauge D.v μ y := by
   obtain ⟨d, C₁, hd, hC₁, H⟩ := exists_siteFactor_bound (N := N) h
   obtain ⟨b, C₂, C₃, hb, -, -, M⟩ := exists_movedAverageAt G hG h (NeZero.pos h)
   refine ⟨min d b / 4, C₁, by positivity, hC₁, ?_⟩
@@ -483,70 +538,29 @@ theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
     simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
       four_mul_add_four_le_nn (NeZero.pos h) hm (Nat.succ_pos 0)
-  have hs (μ : Fin 4) (b : Bool) := (H hn D.U D.gauge.gauge _ μ
-    ((D.plaqBoundHS hy μ).mono (Set.Subset.refl _) hd') _ (hA.trans_le hd') b).2
+  have hleft := (H hn D.U D.gauge.gauge _ 0
+    ((D.plaqBoundHS hy 0).mono (Set.Subset.refl _) hd') _ (hA.trans_le hd') false).2
   have h₀ := ((hmoved 0).real D.real).2.1
-  have hleft := hs 0 false
   simp only [endW, Bool.false_eq_true, ite_false, ofs_zero, norm_smul, norm_real,
     Real.norm_of_nonneg ha.le, ← mul_assoc] at hleft
-  refine ⟨h₀, hleft (G.unitary _ h₀), fun μ ↦ ?_⟩
-  have h₁ := ((hmoved μ).real D.real).2.2
-  have hright := hs μ true (G.unitary _ h₁)
-  rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le, ← mul_assoc] at hright
-  unfold Data.v
-  rw [← cPlus_up (Nat.succ_pos k) y μ]
-  exact ⟨h₁, hright, D.gauge_eq (hmoved μ)⟩
+  exact ⟨h₀, hleft (G.unitary _ h₀), fun μ ↦ D.gauge_eq (hmoved μ)⟩
 
-end ChangeOfBase
-
-open ChangeOfBase
-
-/-- Supplement `lem:change-of-base`(iii), with the threshold chosen below any
-prescribed positive ceiling. The lift is the concrete torus lift of `lem:form-lift`. -/
-theorem exists_changeOfBase_forms [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-        D.Comparison C := by
-  sorry
-
-/-- Supplement `lem:change-of-base`(i)–(iv), with `t` the threshold from
-`lem:two-lattice-current`. Part (iv) retains the sharper constant four. -/
-theorem exists_changeOfBase [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C C₁ : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧ 0 ≤ C₁ ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-      (∀ y ∈ D.S, D.v y ∈ G.carrier ∧
+/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius. -/
+theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) [NeZero h] :
+    ∃ d C₁ : ℝ, 0 < d ∧ 0 ≤ C₁ ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
+      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c),
+      ∀ y ∈ D.S, D.v y ∈ G.carrier ∧
         ‖(D.v y : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
         ∀ μ, D.v (y + unit _ μ) ∈ G.carrier ∧
           ‖(D.v (y + unit _ μ) : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y) ∧
-      (∀ b ∈ innerBondsIn D.X,
-        (grid h m (k + 1)).spacing (D.j + 1) ^ 3 *
-          ‖(D.F.withConfig ((grid h m (k + 1)).spacing 0) D.moved D.X D.J).p b.1 b.2 -
-            D.F.p b.1 b.2‖ ≤ 10 * D.ρ * D.γ) ∧
-      D.Comparison C ∧
-      ∀ α : ℝ, α ≤ 1 → ∀ μ ν x, PlaqIn D.X μ ν x →
-        hs ((plaq D.U μ ν x : Mat) - 1) ≤
-          α * ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 →
-        hs ((plaq D.moved μ ν x : Mat) - 1) ≤ (α + 4 * D.ρ) *
-          ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 := by
-  obtain ⟨d, C₁, hd, hC₁, Hav⟩ := ChangeOfBase.exists_average G hG h
-  obtain ⟨c, C, ⟨hc, hc'⟩, hC, H⟩ := exists_changeOfBase_forms G hG h hβ
-    (show 0 < min t (min d (1 / 18)) by positivity)
-  obtain ⟨ht', hd', hc₀⟩ := show c ≤ t ∧ c ≤ d ∧ c ≤ 1 / 18 by simpa only [le_min_iff] using hc'
-  refine ⟨c, C, C₁, ⟨hc, ht'⟩, hC, hC₁, ?_⟩
-  intro m k _ D
-  have hr := (grid h m (k + 1)).spacing_pos (D.j + 1)
-  have hb (μ x) : (grid h m (k + 1)).spacing (D.j + 1) * ‖D.A μ x‖ ≤ D.ρ :=
-    (mul_le_mul_of_nonneg_left ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)) hr.le).trans
-      D.move
-  refine ⟨Hav hc hd' D, fun _ hmem ↦ pow_three_mul_norm_changeOfBase_p_sub_le
-    (S := grid h m (k + 1)) (j := D.j + 1) (A := D.A) D.gauge hb (D.ρ_le.trans hc₀)
-    D.forms D.size hmem, H D, ?_⟩
-  intro α _ μ ν x hx hp
-  exact hs_plaq_expMul_sub_one_le_add_four_mul ((grid h m (k + 1)).spacing_pos 0)
-    hr (D.ρ_le.trans (hc₀.trans (by norm_num))) D.gauge D.real hb
-    (D.grad _ _ _ hx) (D.grad _ _ _ hx.swap) hp
+          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y := by
+  obtain ⟨d, C₁, hd, hC₁, H⟩ := exists_average_nbhd G hG h
+  refine ⟨d, C₁, hd, hC₁, fun hc hc' _ _ _ D y hy ↦ ?_⟩
+  obtain ⟨h₀, h₁, h₂⟩ := H hc hc' D y (D.mem_nbhd hy)
+  exact ⟨h₀, h₁, fun μ ↦ ⟨(H hc hc' D _ (D.add_mem_nbhd hy μ)).1,
+    (H hc hc' D _ (D.add_mem_nbhd hy μ)).2.1, h₂ μ⟩⟩
+
+end ChangeOfBase
 
 end CoreLean.WilsonLoop

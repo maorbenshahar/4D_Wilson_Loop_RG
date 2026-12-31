@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin

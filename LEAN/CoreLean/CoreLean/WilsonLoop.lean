@@ -104,6 +104,7 @@ public import CoreLean.WilsonLoop.Core.AverageCovariance
 public import CoreLean.WilsonLoop.Core.AverageCurvature
 public import CoreLean.WilsonLoop.Core.AverageDefinedGauge
 public import CoreLean.WilsonLoop.Core.AverageDomain
+public import CoreLean.WilsonLoop.Core.AverageGaugeField
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymm
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
 public import CoreLean.WilsonLoop.Core.AverageLift
@@ -746,6 +747,8 @@ public import CoreLean.WilsonLoop.Core.ChainWeight
 public import CoreLean.WilsonLoop.Core.ChainWeightSum
 public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChangeTermsComplex
 public import CoreLean.WilsonLoop.Core.ChartAverage
@@ -3543,6 +3546,7 @@ public import CoreLean.WilsonLoop.Core.StraightAverages
 public import CoreLean.WilsonLoop.Core.StraightDeviation
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
+public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot

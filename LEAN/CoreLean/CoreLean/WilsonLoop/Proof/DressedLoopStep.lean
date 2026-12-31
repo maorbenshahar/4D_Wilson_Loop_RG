@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
