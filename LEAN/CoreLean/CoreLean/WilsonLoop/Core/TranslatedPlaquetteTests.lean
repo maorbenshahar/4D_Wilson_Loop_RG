@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CutoffForms
+public import CoreLean.WilsonLoop.Core.CurrentDataOscillation
 public import CoreLean.WilsonLoop.Core.SupportFieldCast
 public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.Core.TwoRunAverages

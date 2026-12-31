@@ -18,7 +18,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
-import CoreLean.WilsonLoop.Core.FirstAverageRows
+import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
@@ -32,7 +32,6 @@ import CoreLean.WilsonLoop.Core.SourceCutoff
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
-import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.StraightLiftConfig
@@ -112,13 +111,10 @@ theorem twoRunInputs_moved_remainder : True := by
   -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
   -- of `S`, for `exists_twoLatticeCurrent_data` and `exists_twoLatticeCurrent_bond`.
   have _ := @IsFieldOfSize.current_data_oscillation_le
-  -- Supplement `lem:two-lattice-current` (ii) and (iii), for `lem:difference-trivial-base`:
-  -- the means of the field and its first differences at fixed translates.
-  have _ := @exists_firstQ_one_rows
-  have _ := @exists_firstQ_one_differences
-  -- Supplement `lem:two-lattice-current`(ii), the Hölder tests at the translated pairs, for
-  -- `holderBoundOn_firstQ_one`.
-  have _ := @HolderBoundOn.translate_firstBlock
+  -- Supplement `lem:two-lattice-current`(ii) for `Q₁𝐀`, for `lem:difference-trivial-base`: the
+  -- two suprema and the Hölder quotient, from the means of the field and its first differences.
+  have _ := @IsFieldOfSize.firstQ_one_le
+  have _ := @HolderBoundOn.gradU_firstQ_one
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
