@@ -47,11 +47,6 @@ namespace Seminorm
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- A continuous linear functional below a seminorm is bounded by it in absolute value. -/
-theorem abs_le_of_forall_le (p : Seminorm ℝ E) {ℓ : E →L[ℝ] ℝ} (hℓ : ∀ x, ℓ x ≤ p x) (x : E) :
-    |ℓ x| ≤ p x :=
-  abs_le.2 ⟨by linarith [map_neg_eq_map p x, ℓ.map_neg x, hℓ (-x)], hℓ x⟩
-
 /-- **The mean value inequality for a continuous seminorm**: if `p (f' x) ≤ C` on `[a, b)`, then
 `p (f x - f a) ≤ C (x - a)` on `[a, b]`.  For the norm this is
 `norm_image_sub_le_of_norm_deriv_le_segment'`. -/
@@ -62,7 +57,7 @@ theorem apply_image_sub_le_of_apply_deriv_le_segment (p : Seminorm ℝ E) (hp : 
   obtain ⟨ℓ, hℓ, hℓp⟩ := p.exists_clm_le_apply_eq hp (f x - f a)
   have h := norm_image_sub_le_of_norm_deriv_le_segment' (f := ℓ ∘ f) (f' := ℓ ∘ f')
     (fun y hy ↦ ℓ.hasFDerivAt.comp_hasDerivWithinAt y (hf y hy))
-    (fun y hy ↦ (p.abs_le_of_forall_le hℓp _).trans (bound y hy)) x hx
+    (fun y hy ↦ (p.abs_le_of_le (f := ℓ.toLinearMap) hℓp _).trans (bound y hy)) x hx
   rw [← hℓ, map_sub]
   exact (le_abs_self _).trans h
 
