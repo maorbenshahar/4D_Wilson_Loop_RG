@@ -50,6 +50,7 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+public import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -445,6 +446,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_productionSize_cubeSet_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_memberWeight_cubeSet_le.{0}
+  -- `prop:rooted-sums`(v) supplies both neighbour sums for `lem:tree-bound`(ii)
+  -- on coarse components and touched members.
+  have _ := @DressedLoopForm.IsDressed.polymer_neighbour_sums.{0}
   -- `prop:rooted-sums`(iii): the occurrence vertices at a cube of `π_{n+1}`, the clusters of the
   -- reference gas of the step `n` with their multiplicities, by the rooted bound of Kotecký and
   -- Preiss and the production clause.  The numbers `φ_n(Γ)` are those of the interactions of the
