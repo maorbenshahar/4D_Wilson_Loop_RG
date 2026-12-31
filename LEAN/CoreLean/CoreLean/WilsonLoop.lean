@@ -1571,6 +1571,7 @@ public import CoreLean.WilsonLoop.Core.HolomorphicQuotient
 public import CoreLean.WilsonLoop.Core.HolomorphicRealSlice
 public import CoreLean.WilsonLoop.Core.HolomorphicRemainder
 public import CoreLean.WilsonLoop.Core.InactiveOperation
+public import CoreLean.WilsonLoop.Core.IncrementFormTransport
 public import CoreLean.WilsonLoop.Core.InfiniteVolume
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeAtMomentum
 public import CoreLean.WilsonLoop.Core.InfiniteVolumeCovariance
