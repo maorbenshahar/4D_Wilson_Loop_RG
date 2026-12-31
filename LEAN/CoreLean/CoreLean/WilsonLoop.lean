@@ -1527,6 +1527,7 @@ public import CoreLean.WilsonLoop.Core.InsertionGroups
 public import CoreLean.WilsonLoop.Core.IntegrandTestBound
 public import CoreLean.WilsonLoop.Core.InteriorEvaluationPairs
 public import CoreLean.WilsonLoop.Core.InteriorReading
+public import CoreLean.WilsonLoop.Core.InterpolatedConditionedTerm
 public import CoreLean.WilsonLoop.Core.InterpolatedGauge
 public import CoreLean.WilsonLoop.Core.InterpolatedGaugeFamily
 public import CoreLean.WilsonLoop.Core.InvariantCore
