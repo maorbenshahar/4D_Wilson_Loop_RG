@@ -51,6 +51,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+import CoreLean.WilsonLoop.Proof.StepRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
@@ -405,6 +406,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `StepGroup` only. Collar occurrences, exterior tensors and suprema over outer fields
   -- and the collar space remain open.
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
+  -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
+  -- `prop:rooted-sums`(ii)–(iii); the polymer weights and their total `E_f` are inputs ((iv), (v)).
+  have _ := @DressedLoopForm.IsDressed.exists_rootedTotals.{0}
   -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
   -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
   -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).

@@ -242,6 +242,11 @@ def occurrenceWeight (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k)
       (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ)) *
     ENNReal.ofReal (‖F.clusterNumber Γ‖ ^ n / n !)
 
+/-- The weight of an occurrence vertex is finite ([WL] `eq:vertex-weights`). -/
+theorem occurrenceWeight_ne_top (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k)
+    (Γ : Multiset (TermGroup C γ t.label.ord_le)) (n : ℕ) : F.occurrenceWeight c hk' Γ n ≠ ⊤ :=
+  ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top
+
 /-- **The weighted number subtracted at the production of a group**:
 `|c_W| e^{a(W) + d(W)} = e^{1/60} e^{(3/64) ν σ(W)} |c_W|` with the weights `a(W) = (ν/64) σ(W)` and
 `d(W) = 1/60 + (ν/32) σ(W)` of [WL] `prop:rooted-sums`(iii), its proof. -/
