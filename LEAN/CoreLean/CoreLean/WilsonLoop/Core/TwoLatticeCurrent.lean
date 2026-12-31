@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
 public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
@@ -110,15 +111,22 @@ theorem mem_runANbhd {S : Finset (Site (nn h m (k + 1) 1))} {ρ : ℕ} {x : Site
   · rintro ⟨y, hy, hd⟩
     exact ⟨_, ⟨y, hy, rfl⟩, hd⟩
 
+/-- **The ball of radius `3L` about the lift of a site within `3a₀` of `S` lies in `S⁺`**: for a
+site `y` of `T^{(0)}` within the distance `3a₀` of `S`, the sites of `T^{(-1)}` within `3L` of `Ly`
+are within `6L` of the lift of `S`. -/
+theorem siteBox_up_subset_liftNbhd {S : Finset (Site (nn h m (k + 1) 1))}
+    {y : Site (nn h m (k + 1) 1)} (hy : y.cast (nn_succ_succ h m k 0) ∈ runANbhd S 3) :
+    siteBox (up h m (k + 1) 0 y) (3 * (2 * h + 1)) ⊆ liftNbhd S (6 * (2 * h + 1)) := by
+  intro z hz
+  obtain ⟨s, hs, hd⟩ := mem_runANbhd.1 hy
+  rw [dinf_cast] at hd
+  have hup := (dinf_up_le (k := k + 1) (j := 0) (by omega) y s).trans
+    (Nat.mul_le_mul_left (2 * h + 1) hd)
+  refine mem_liftNbhd.2 ⟨s, hs, (Blocks.dinf_triangle z (up h m (k + 1) 0 y) _).trans ?_⟩
+  have := mem_siteBox.1 hz
+  omega
+
 end Nbhd
-
-/-! ### The spacings of the two grids -/
-
-/-- **The grids of the two runs** (`lem:change-of-base`): run B has one more step on the same
-torus. -/
-theorem ChangeOfBase.isShift_grid (h m k : ℕ) [NeZero h] [NeZero m] :
-    (ChangeOfBase.grid h m k).IsShift (ChangeOfBase.grid h m (k + 1)) :=
-  ⟨rfl, rfl, rfl⟩
 
 /-! ### The pieces of the lemma -/
 
@@ -149,7 +157,38 @@ theorem exists_twoLatticeCurrent_remainder (G : GaugeGroup N) (hGc : IsClosed G.
             (1 - β) * ϱ ^ 2 / (ChangeOfBase.grid h m k).spacing j ^ 2) β ∧
         ∀ κ y, y ∈ runANbhd S 3 →
           firstRemainder 1 ((ChangeOfBase.grid h m (k + 1)).spacing 0 : ℂ) A κ y ∈ G.lieC := by
-  sorry
+  obtain ⟨c, C, hc, hC, H⟩ := exists_firstRemainder_one_le G hGc h
+  refine ⟨c, 2 * C, hc, by positivity, ?_⟩
+  intro m k _ j _ ϱ hϱ S A hA hsize
+  set Sc := ChangeOfBase.grid h m k
+  set r := firstRemainder 1 ((ChangeOfBase.grid h m (k + 1)).spacing 0 : ℂ) A
+  have hq : 0 ≤ Sc.spacing 0 / Sc.spacing j :=
+    div_nonneg (Sc.spacing_pos 0).le (Sc.spacing_pos j).le
+  -- The three conclusions at every site within `3a₀` of `S`.
+  have key : ∀ x ∈ runANbhd S 3, ∀ μ ν : Fin 4,
+      Sc.spacing j * ‖r μ x‖ ≤ C * (Sc.spacing 0 / Sc.spacing j) * ϱ ^ 2 ∧
+      Sc.spacing j ^ 2 * ‖Dfw (Sc.spacing 0 : ℂ) 1 ν (r μ) x‖ ≤
+        C * (Sc.spacing 0 / Sc.spacing j) * ϱ ^ 2 ∧ r μ x ∈ G.lieC := by
+    intro x hx μ ν
+    obtain ⟨y, rfl⟩ : ∃ y : Site (nn h m (k + 1) 1), y.cast (nn_succ_succ h m k 0) = x :=
+      ⟨_, Site.cast_cast_symm _ x⟩
+    exact H j ϱ hϱ _ A hA hsize y (siteBox_up_subset_liftNbhd hx) μ ν
+  have hC₂ : C * (Sc.spacing 0 / Sc.spacing j) * ϱ ^ 2 ≤
+      2 * C * (Sc.spacing 0 / Sc.spacing j) * ϱ ^ 2 :=
+    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hq) (sq_nonneg ϱ)
+  -- A supremum bound on the first differences is a Hölder bound for every `β ≥ 0`.
+  have hgrad : ∀ i : Fin 4 × Fin 4, ∀ x ∈ runANbhd S 3, ‖gradU (Sc.spacing 0 : ℂ) 1 r i x‖ ≤
+      C * (Sc.spacing 0 / Sc.spacing j) * ϱ ^ 2 / Sc.spacing j ^ 2 := fun i x hx ↦ by
+    rw [le_div_iff₀ (pow_pos (Sc.spacing_pos j) 2), mul_comm]
+    exact (key x hx i.2 i.1).2.1
+  have e : Sc.spacing 0 / Sc.spacing j * (((2 * h + 1) ^ j : ℕ) : ℝ) ^ β =
+      (Sc.spacing 0 / Sc.spacing j) ^ (1 - β) := Sc.spacing_zero_div_mul_rpow j β
+  refine ⟨⟨fun b _ hb ↦ (key _ hb b.1 b.1).1.trans hC₂, fun x hx μ ν _ ↦
+    (key x hx ν μ).2.1.trans hC₂⟩, ?_, fun κ y hy ↦ (key y hy κ κ).2.2⟩
+  refine (HolderBoundOn.of_norm_le (LatticeKappa.IsGField.one (G := G)).gauge hβ hgrad
+    hgrad).mono_const (le_of_eq ?_)
+  rw [← e]
+  ring
 
 
 /-- **(ii) for the average** (Supplement `S-lem:two-lattice-current`(ii)): at `U = 1` the average
