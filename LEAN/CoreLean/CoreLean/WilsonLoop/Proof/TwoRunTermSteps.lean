@@ -33,6 +33,7 @@ import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 import CoreLean.WilsonLoop.Core.InterpolatedConditionedTerm
+import CoreLean.WilsonLoop.Proof.TwoRunFreeData
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -453,6 +454,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @interpolatedCondTerm_zero.{0, 0, 0, 0}
   have _ := @ConditioningOperators.IsScaled.integral_interpolatedCondTerm_one.{0, 0, 0, 0}
   have _ := @differentiable_interpolatedSource.{0, 0}
+  -- Supplement `lem:two-run-free-data`, for `prop:two-run-density-operation`: the comparison of the
+  -- layers and of the free data, from the differences of the multipliers at single bonds.
+  have _ := @norm_sub_le_of_single_gradient_tests.{0, 0}
+  have _ := @CubeSystem.IsFreeDataRegion.norm_val_sub_le_of_single_gradient_tests
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
