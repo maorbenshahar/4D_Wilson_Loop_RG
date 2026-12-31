@@ -45,6 +45,7 @@ import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
+import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -245,6 +246,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- contribution `D` to the excess in `eq:excess-tests`.
   have _ := @abs_log_gaugeNormalisation_sub_le
   have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_two_mul
+  -- Supplement `sec:two-run-density-operation`, the increment comparison before
+  -- `eq:box-aligned` (again in `eq:centred-action`): on the common part, the free minimisers
+  -- at a common extension, the geometric mean of the two endpoint errors summed over the
+  -- layers of the box gives the rate `R_n⁴ L^{-κ n/2}`.
+  have _ := @abs_sum_boxIncrements_le_rpow.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
