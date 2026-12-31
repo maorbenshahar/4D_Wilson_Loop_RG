@@ -92,6 +92,39 @@ def Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (F : Form2 N (nn h m k (j +
     Ad (uG V (up h m k j (blockIndex hj (z - s • unit _ μ - t • unit _ ν))) h z)⁻¹
       (F μ ν (blockIndex hj (z - s • unit _ μ - t • unit _ ν)))
 
+/-- **The readers of the fine plaquettes** (Supplement, `eq:two-form-average`): the pairs of a
+coarse plaquette `p_{μν}(y)`, a point `x` of the block of `y` and a shift `(s, t)` of the square
+`□_x` enumerate the fine sites `z` together with the shifts, through `z = x + s e_μ + t e_ν`. -/
+theorem sum_readers_eq {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4)
+    (f : Site (nn h m k j) → ℕ → ℕ → M) :
+    ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      f (ofs (up h m k j y) (offP h x)) s t =
+    ∑ z, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      f (z - s • unit _ μ - t • unit _ ν) s t := by
+  rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
+      ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+        f (ofs (up h m k j y) (offP h x)) s t,
+    (blockDec_bijective h m k j hj).sum_comp fun w ↦
+      ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1), f w s t, sum_comm,
+    sum_comm (s := univ)]
+  refine sum_congr rfl fun s _ ↦ ?_
+  rw [sum_comm, sum_comm (s := univ)]
+  refine sum_congr rfl fun t _ ↦ ?_
+  simp only [sub_sub]
+  exact ((Equiv.subRight (s • unit _ μ + t • unit _ ν)).sum_comp fun w ↦ f w s t).symm
+
+/-- **Every fine plaquette is read `L²` times** (Supplement, the proof of `lem:curl-average`):
+the sum over the readers is `L²` times the sum over the fine sites. -/
+theorem sum_readers_translate {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4)
+    (g : Site (nn h m k j) → M) :
+    ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
+      g (ofs (up h m k j y) (offP h x) + s • unit _ μ + t • unit _ ν) =
+    ((2 * h + 1) ^ 2) • ∑ z, g z := by
+  rw [sum_readers_eq hj μ ν fun w s t ↦ g (w + s • unit _ μ + t • unit _ ν)]
+  have e (z : Site (nn h m k j)) (s t : ℕ) :
+      z - s • unit _ μ - t • unit _ ν + s • unit _ μ + t • unit _ ν = z := by abel
+  simp only [e, sum_const, card_range, smul_sum, smul_smul, sq]
+
 /-- The transpose of the average of a `2`-form, in one plane. -/
 theorem pair0_Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (a : ℂ)
     (F : Form2 N (nn h m k (j + 1))) (G : Form2 N (nn h m k j)) (μ ν : Fin 4) :
@@ -117,22 +150,7 @@ theorem pair0_Q2stepT (hj : j < k) (V : Config N (nn h m k j)) (a : ℂ)
     refine sum_congr rfl fun s _ ↦ sum_congr rfl fun t _ ↦ ?_
     have e : z - s • unit _ μ - t • unit _ ν + s • unit _ μ + t • unit _ ν = z := by abel
     rw [e, ntr_Ad_mul, inv_inv]
-  have h₃ : ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-      f (ofs (up h m k j y) (offP h x)) s t =
-        ∑ z, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-          f (z - s • unit _ μ - t • unit _ ν) s t := by
-    rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
-        ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),
-          f (ofs (up h m k j y) (offP h x)) s t,
-      (blockDec_bijective h m k j hj).sum_comp fun w ↦
-        ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1), f w s t, sum_comm,
-      sum_comm (s := univ)]
-    refine sum_congr rfl fun s _ ↦ ?_
-    rw [sum_comm, sum_comm (s := univ)]
-    refine sum_congr rfl fun t _ ↦ ?_
-    simp only [sub_sub]
-    exact ((Equiv.subRight (s • unit _ μ + t • unit _ ν)).sum_comp fun w ↦ f w s t).symm
-  simp only [pair0, h₁, h₂, ← mul_sum, h₃]
+  simp only [pair0, h₁, h₂, ← mul_sum, sum_readers_eq hj μ ν]
   field_simp
 
 /-- **`⟨Q^{(2)}(V)ᵀF, G⟩ = ⟨F, Q^{(2)}(V)G⟩`** for the pairings at the spacings `a` and `La`. -/
@@ -173,6 +191,17 @@ theorem norm_Q2stepT_apply_le (hj : j < k) {V : Config N (nn h m k j)} (hV : V.I
 
 /-! ### The locality of the remainder -/
 
+/-- The average at a coarse bond whose two blocks lie in `R` does not see a form which vanishes on
+the bonds of `R`. -/
+theorem Qstep_apply_eq_zero_of_regB (hj : j < k) (V : Config N (nn h m k j))
+    {A : Form1 N (nn h m k j)} {R : Set (Site (nn h m k j))}
+    (hA : ∀ ρ z, z ∈ R → z + unit _ ρ ∈ R → A ρ z = 0) {κ : Fin 4} {z : Site (nn h m k (j + 1))}
+    (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
+    Qstep h m k j V A κ z = 0 := by
+  rw [← cPlus_up hj] at h₁
+  exact Qstep_apply_eq_zero hj V fun ρ w hw ↦
+    hA ρ w (mem_of_inBox h₀ h₁ hw.1) (mem_of_inBox h₀ h₁ hw.2)
+
 /-- **The remainder reads only the bonds of the box**: both sides of `eq:curl-average` vanish at
 `p' = p_{μν}(y)` if `A` vanishes on the bonds of the box of `p'`. -/
 theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
@@ -181,12 +210,7 @@ theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
     (hA : ∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
       z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → A ρ z = 0) :
     D1 b V' (Qstep h m k j V A) μ ν y - Q2step h m k j V (D1 a V A) μ ν y = 0 := by
-  set R := boxR (up h m k j y) (loD h) (hiD h μ ν)
-  have hQ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
-      Qstep h m k j V A κ z = 0 := by
-    rw [← cPlus_up hj] at h₁
-    exact Qstep_apply_eq_zero hj V fun ρ w hw ↦
-      hA ρ w (mem_of_inBox h₀ h₁ hw.1) (mem_of_inBox h₀ h₁ hw.2)
+  have hQ (κ z) := Qstep_apply_eq_zero_of_regB (κ := κ) (z := z) hj V hA
   obtain ⟨hR₀, hRμ, hRν, hRμν⟩ := regB_corners_subset_boxR hj hμν y
   have h₂ : Q2step h m k j V (D1 a V A) μ ν y = 0 := by
     rw [Q2step_apply, meanTransport, sum_eq_zero fun x _ ↦ sum_eq_zero fun s hs ↦

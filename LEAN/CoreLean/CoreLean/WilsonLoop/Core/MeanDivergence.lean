@@ -9,10 +9,9 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 
 ## Main statements
 
-* `exists_sum_smul_sub_sum_smul_eq_sum_dfw` gives a single collection of bounded
-  edge weights valid for every test function.
-* `sum_mul_meanDifference_eq_sum_mul_dbw` collects a family of first differences
-  against matrix coefficients into a divergence.
+* `exists_sum_smul_sub_sum_smul_eq_sum_Icc` gives, for two weights of equal mass on a
+  rectangle, a single collection of bounded edge weights valid for every test function.
+* `exists_sum_smul_sub_sum_smul_eq_sum_smul_sub` is the case of a cube around a point.
 
 ## Implementation notes
 
@@ -27,7 +26,6 @@ Supplement `lem:two-lattice-products` (the two means and the differences), `eq:t
 @[expose] public section
 
 open Finset
-open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -136,10 +134,44 @@ private theorem exists_mean_path (V : Type*) [AddCommGroup V] [Module ℝ V]
     rw [← smul_sub, h c hc φ, sum_comm]
     simp only [smul_sum]
 
+/-- **Equal-mass means on a rectangle differ by a sum of first differences**
+(Supplement `lem:two-lattice-products`, the two means). The coefficients start in the rectangle,
+are bounded by the total variation, and work simultaneously for all test functions with values
+in a given real module. The rectangle may be empty or degenerate. -/
+theorem exists_sum_smul_sub_sum_smul_eq_sum_Icc (V : Type*) [AddCommGroup V] [Module ℝ V]
+    {l u : Λ} (w₁ w₂ : Λ →₀ ℝ) (hw₁ : w₁.support ⊆ Icc l u) (hw₂ : w₂.support ⊆ Icc l u)
+    (hsum : (w₁.sum fun _ r ↦ r) = w₂.sum fun _ r ↦ r) :
+    ∃ m : Λ → Fin 4 → ℝ,
+      (∀ z ρ, m z ρ ≠ 0 → z ∈ Icc l u) ∧
+      (∀ z ρ, |m z ρ| ≤ (w₁.sum fun _ r ↦ |r|) + w₂.sum fun _ r ↦ |r|) ∧
+      ∀ φ : Λ → V, (w₁.sum fun c r ↦ r • φ c) - (w₂.sum fun c r ↦ r • φ c) =
+        ∑ z ∈ Icc l u, ∑ ρ, m z ρ • (φ (z + e4 ρ) - φ z) := by
+  rcases (Icc l u).eq_empty_or_nonempty with h₀ | ⟨y, hy⟩
+  · rw [h₀, subset_empty, Finsupp.support_eq_empty] at hw₁ hw₂
+    exact ⟨0, by simp, by simp [hw₁, hw₂], by simp [hw₁, hw₂, h₀]⟩
+  obtain ⟨a, ha, ea⟩ := exists_mean_path V hy w₁ hw₁
+  obtain ⟨b, hb, eb⟩ := exists_mean_path V hy w₂ hw₂
+  refine ⟨fun z i ↦ if z ∈ Icc l u then a z i - b z i else 0, ?_, ?_, ?_⟩
+  · intro z i hz
+    by_contra h
+    simp [h] at hz
+  · intro z i
+    have h := (abs_sub _ _).trans (add_le_add (ha z i) (hb z i))
+    by_cases hz : z ∈ Icc l u
+    · simpa only [hz, ↓reduceIte] using h
+    · simpa only [hz, ↓reduceIte, abs_zero] using (abs_nonneg _).trans h
+  · intro φ
+    have e := congrArg₂ (· - ·) (ea φ) (eb φ)
+    rw [hsum, sub_sub_sub_cancel_right] at e
+    refine e.trans ?_
+    rw [← sum_sub_distrib]
+    refine sum_congr rfl fun z hz ↦ ?_
+    simp only [hz, ↓reduceIte, sub_smul, sum_sub_distrib]
+
 /-- Equal-mass local means differ by a sum of first differences
 (Supplement `lem:two-lattice-products`). The coefficients work simultaneously for all
 test functions with values in any given real module. The spacing here is one. -/
-theorem exists_sum_smul_sub_sum_smul_eq_sum_dfw (V : Type*) [AddCommGroup V] [Module ℝ V]
+theorem exists_sum_smul_sub_sum_smul_eq_sum_smul_sub (V : Type*) [AddCommGroup V] [Module ℝ V]
     (y : Λ) (R : ℕ) (w₁ w₂ : Λ →₀ ℝ)
     (hw₁ : ∀ c ∈ w₁.support, ∀ i, |c i - y i| ≤ R)
     (hw₂ : ∀ c ∈ w₂.support, ∀ i, |c i - y i| ≤ R)
@@ -150,57 +182,12 @@ theorem exists_sum_smul_sub_sum_smul_eq_sum_dfw (V : Type*) [AddCommGroup V] [Mo
       ∀ φ : Λ → V, (w₁.sum fun c r ↦ r • φ c) - (w₂.sum fun c r ↦ r • φ c) =
         ∑ z ∈ Icc (y - fun _ ↦ (R : ℤ)) (y + fun _ ↦ (R : ℤ)), ∑ ρ,
           m z ρ • (φ (z + e4 ρ) - φ z) := by
-  let s := Icc (y - fun _ ↦ (R : ℤ)) (y + fun _ ↦ (R : ℤ))
-  have mem (z : Λ) : z ∈ s ↔ ∀ i, |z i - y i| ≤ R := by
-    simp only [s, mem_Icc, Pi.le_def, Pi.sub_apply, Pi.add_apply, abs_le]
-    constructor
-    · rintro ⟨h, h'⟩ i
-      specialize h i
-      specialize h' i
-      omega
-    · intro h
-      constructor <;> intro i <;> specialize h i <;> omega
-  have hy : y ∈ s := (mem y).2 fun i ↦ by simp
-  obtain ⟨a, ha, ea⟩ := exists_mean_path V hy w₁ fun c hc ↦ (mem c).2 (hw₁ c hc)
-  obtain ⟨b, hb, eb⟩ := exists_mean_path V hy w₂ fun c hc ↦ (mem c).2 (hw₂ c hc)
-  refine ⟨fun z i ↦ if z ∈ s then a z i - b z i else 0, ?_, ?_, ?_⟩
-  · intro z i hz
-    exact (mem z).1 (by by_contra h; simp [h] at hz)
-  · intro z i
-    have h := (abs_sub _ _).trans (add_le_add (ha z i) (hb z i))
-    by_cases hz : z ∈ s
-    · simpa only [hz, ↓reduceIte] using h
-    · simpa only [hz, ↓reduceIte, abs_zero] using (abs_nonneg _).trans h
-  · intro φ
-    have e := congrArg₂ (· - ·) (ea φ) (eb φ)
-    rw [hsum, sub_sub_sub_cancel_right] at e
-    refine e.trans ?_
-    rw [← sum_sub_distrib]
-    refine sum_congr rfl fun z hz ↦ ?_
-    simp only [show z ∈ s from hz, ↓reduceIte, sub_smul, sum_sub_distrib]
-
-variable {N : ℕ}
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- Matrix pairing before taking the trace (Supplement `lem:two-lattice-products`).
-The factor of the spacing in the tensor cancels the one in the derivative. -/
-theorem sum_mul_meanDifference_eq_sum_mul_dbw {ι : Type*} (p : Finset ι) (s : Finset Λ)
-    (φ : Λ → Mat) (X : ι → Mat) (m : ι → Λ → Fin 4 → ℝ) {ε : ℝ} (hε : ε ≠ 0)
-    (hs : ∀ j ∈ p, ∀ z i, m j z i ≠ 0 → z ∈ s ∧ z + e4 i ∈ s) :
-    ∑ j ∈ p, (∑ z ∈ s, ∑ i, m j z i • (φ (z + e4 i) - φ z)) * X j =
-      ∑ z ∈ s, φ z * ∑ i, dbw ε i (fun x ↦ ∑ j ∈ p, (ε * m j x i) • X j) z := by
-  let T (i : Fin 4) (x : Λ) := ∑ j ∈ p, (ε * m j x i) • X j
-  have supp (i : Fin 4) (x : Λ) (hx : T i x ≠ 0) : x ∈ s ∧ x + e4 i ∈ s := by
-    by_contra h
-    refine hx (sum_eq_zero fun j hj ↦ ?_)
-    rw [not_ne_iff.mp (mt (hs j hj x i) h), mul_zero, zero_smul]
-  have e (i : Fin 4) := TensorDivergence.sum_mul_dbw s φ (T i) i ε (supp i)
-  simp only [mul_sum, sum_mul]
-  rw [sum_comm (s := s) (t := univ), sum_congr rfl (fun i _ ↦ e i), sum_comm,
-    sum_comm (s := univ) (t := s)]
-  refine sum_congr rfl fun z _ ↦ ?_
-  rw [sum_comm]
-  simp only [T, dfw, mul_sum, mul_smul_comm, smul_mul_assoc, smul_smul,
-    mul_comm (ε * _) ε⁻¹, ← mul_assoc, inv_mul_cancel₀ hε, one_mul]
+  have mem (z : Λ) : z ∈ Icc (y - fun _ ↦ (R : ℤ)) (y + fun _ ↦ (R : ℤ)) ↔
+      ∀ i, |z i - y i| ≤ R := by
+    simp only [mem_Icc, Pi.le_def, Pi.sub_apply, Pi.add_apply, abs_le, ← forall_and]
+    exact forall_congr' fun i ↦ by omega
+  obtain ⟨m, hm, hb, h⟩ := exists_sum_smul_sub_sum_smul_eq_sum_Icc V w₁ w₂
+    (fun c hc ↦ (mem c).2 (hw₁ c hc)) (fun c hc ↦ (mem c).2 (hw₂ c hc)) hsum
+  exact ⟨m, fun z ρ hz ↦ (mem z).1 (hm z ρ hz), hb, h⟩
 
 end CoreLean.WilsonLoop

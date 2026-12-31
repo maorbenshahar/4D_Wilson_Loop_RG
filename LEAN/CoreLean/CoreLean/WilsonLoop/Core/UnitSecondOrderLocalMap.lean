@@ -160,7 +160,7 @@ theorem LocalBlockMap.secondOrderSlot_eq_of_avgLoopsLtAt (hr : 0 < r) (hr₁ : r
     (secondOrderSlot N hr hr₁ hL ν hv Z).toFun V c =
       (secondOrderSlot N hr' hr₁' hL ν hv Z).toFun V c :=
   LinearMap.ext fun B ↦ by
-    rw [secondOrderSlot_apply, secondOrderSlot_apply, unitQc_congr_radius hL hV hV',
+    rw [secondOrderSlot_apply, secondOrderSlot_apply, unitQc_eq_of_avgLoopsLtAt hL hV hV',
       unitC2Bilin_apply_eq_Ct2bil hL hV, unitC2Bilin_apply_eq_Ct2bil hL hV']
 
 /-! ### The pairing with a field -/

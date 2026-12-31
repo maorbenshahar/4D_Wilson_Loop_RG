@@ -142,7 +142,7 @@ theorem exists_retainedLandauOperatorsAt_isLandauLine [ConnectedSpace G.carrier]
   refine ⟨K, a / 2, half_pos ha, fun {B₆} hB₆ ↦ ?_⟩
   obtain ⟨ρ, hρ, hsmall⟩ := exists_radius_landauLine_mul N hB₆ (half_pos ha)
   refine ⟨ρ, hρ, ?_⟩
-  filter_upwards [eventually_le_pow_e G L Mc]
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩]
     with P hP n m B A r hA D τ hτ hτB J γ hγ hγa hJl hJ
   have hε₀ : 0 ≤ B₆ * ‖τ‖ * ‖B‖ := by positivity
   have hε := (hsmall τ ‖B‖ (norm_nonneg _) hτB).2
