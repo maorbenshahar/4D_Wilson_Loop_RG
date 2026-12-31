@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
+import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
@@ -418,6 +419,22 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @FluctuationData.IsData.addPotential_of_hasPotentialBounds.{0, 0, 0, 0, 0, 0}
   have _ := @DomainGeometry.HasPotentialBounds.of_isFurtherPotential.{0, 0, 0, 0}
   have _ := @DomainGeometry.HasPotentialBounds.comp.{0, 0, 0, 0, 0}
+  -- Supplement `lem:interpolated-activities`: the bound of the terms of the interpolated data, of
+  -- the terms of each run with the same constants, the endpoints `λ = 0, 1` (run A, run B), and
+  -- the closeness of coincident or interchanged runs.
+  have _ := @interpolatedActivityThreshold_pos
+  have _ := @IsActivitySetting.isFactorTermBoundedOn_interpolated.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsActivitySetting.isFactorTermBoundedOn_pair_interpolated.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ :=
+    @IsActivitySetting.isFactorTermBoundedOn_of_le_interpolatedActivityThreshold.{0, 0, 0, 0, 0, 0,
+      0, 0}
+  have _ :=
+    @FluctuationData.paramTerm_addSmulPotential_interpolatedOperators_zero.{0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0}
+  have _ := @FluctuationData.activity_paramTerm_interpolatedOperators_one_scaled.{0, 0, 0, 0, 0, 0,
+    0, 0}
+  have _ := @ConditioningOperators.IsOpClose.refl.{0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.symm.{0, 0, 0}
   have _ := @ActivityConditions.double
   sorry
 

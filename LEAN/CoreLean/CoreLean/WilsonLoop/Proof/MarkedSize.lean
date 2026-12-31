@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.MarkedWord
 public import CoreLean.WilsonLoop.Proof.StepRemainder
-import CoreLean.WilsonLoop.Core.DataMean
+import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 
 /-!
 # The size of a marked activity — [WL] `prop:marked-size`
@@ -84,9 +84,7 @@ theorem IsActivitySetting.mono_εV {T F P ι J E' Q : Type*} {E : J → Type*}
     (hε : εV ≤ εV') (hc : 2 * εV' * M ^ 8 ≤ cA) :
     IsActivitySetting K D m ν 𝓛 κ E₀ εV' t κ₁ δI M X cA CA :=
   { h with
-    isData := { h.isData with
-      εV_nonneg := h.εV_pos.le.trans hε
-      potential_decomposition := h.isData.isKernelBounded.mono h.E₀_pos.le hε hε }
+    isData := h.isData.mono_εV h.E₀_pos.le hε
     εV_pos := h.εV_pos.trans_le hε
     εV_le := hc }
 
