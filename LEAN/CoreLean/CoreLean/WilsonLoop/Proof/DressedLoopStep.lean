@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.HistoryRunMass
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -252,6 +253,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepFrame.Run.IsWLPrefix.truncate
   have _ := @StepFrame.Run.IsWLPrefix.snoc
   have _ := @StepFrame.Run.snoc_truncate
+  -- At each prefix, normalise the labelled terms of [WL] `thm:stopping-identity` once
+  -- `eq:numerator-integral` identifies the integral of the dressed loop.
+  have _ := @HistoryRun.IsWL.hasSum_weight_of_isFlow
+  have _ := @HistoryRun.IsWL.numerator_div_tsum_mass_of_isFlow
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
