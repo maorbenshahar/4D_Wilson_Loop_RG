@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
+import CoreLean.WilsonLoop.Proof.LoopEndAdjustment
 import CoreLean.WilsonLoop.Proof.LoopRecursion
 import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 
@@ -216,6 +217,20 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     (exists_eventually_hasUnshiftedLabels_of_hasDensities G hsimple Λstar L)).mono
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
+
+/-- Supplement `eq:adjusted-insertion` and `lem:loop-pull-back` (`eq:end-adjustment`) for
+`def:matched-groups`: the words of run B at its adjusted insertions, for the adjustment of a
+matched group in `lem:carried-differences` and for the frames on the uncovered bonds in
+`prop:dressed-loops-two-runs`.
+
+Cited by `exists_eventually_hasPairEstimates_of_hasDensities` only. Add here only inputs of the
+pair estimates; inputs shared with the inductive step go into the `twoRunInputs_*` groups. -/
+theorem pairInputs_matched_groups : True := by
+  have _ := @end_adjustment_eq.{0}
+  have _ := @end_adjustment_reverse_eq.{0}
+  have _ := @familyLoopsWord_adjusted.{0, 0, 0, 0}
+  have _ := @familyLoopsWord_loop_pull_back.{0, 0, 0, 0}
+  trivial
 
 /-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
 `S-prop:dressed-loops-two-runs` on the young pairs, for every construction with the densities of
@@ -482,6 +497,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- first order in the remainder and source.
   have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
   have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
+  -- Supplement `lem:loop-pull-back` and `eq:adjusted-insertion` for `def:matched-groups`.
+  have _ := @pairInputs_matched_groups
   -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
   have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
   have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
