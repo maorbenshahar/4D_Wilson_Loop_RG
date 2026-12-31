@@ -333,7 +333,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
-  -- Supplement `S-lem:difference-near-function` (i), for the two-run potentials.
+  -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
   have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
   -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
