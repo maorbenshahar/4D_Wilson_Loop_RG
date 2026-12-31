@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.Formations
 public import CoreLean.WilsonLoop.Core.RealForms
 
@@ -43,6 +44,7 @@ structure FormsAnalyticAt (X : Set (Tor (ellT S.L S.mT))) (F : ℂ → BaseForms
   K : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x → AnalyticAt ℂ (fun z => (F z).K μ ν x) z
   ψ : ∀ x ∈ fineSet S X, AnalyticAt ℂ (fun z => (F z).ψ x) z
   p : ∀ μ x, IsInteriorBond S (fineSet S X) μ x → AnalyticAt ℂ (fun z => (F z).p μ x) z
+  base : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, AnalyticAt ℂ (fun z => (F z).base μ x) z
 
 /-- The forms are real where the explicit conditions on `X` read them. -/
 structure FormsReal (G : GaugeGroup N) (X : Set (Tor (ellT S.L S.mT))) (F : BaseForms N S) : Prop where
@@ -50,6 +52,7 @@ structure FormsReal (G : GaugeGroup N) (X : Set (Tor (ellT S.L S.mT))) (F : Base
   K : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S X) μ ν x → F.K μ ν x ∈ G.lie
   ψ : ∀ x ∈ fineSet S X, F.ψ x ∈ G.lie
   p : ∀ μ x, IsInteriorBond S (fineSet S X) μ x → F.p μ x ∈ G.lie
+  base : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, F.base μ x ∈ G.lie
 
 /-- A pair is real. -/
 def PairData.IsReal (G : GaugeGroup N) (P : PairData S N) : Prop := ∀ μ x, P.Ub μ x ∈ G.carrier ∧ P.J μ x ∈ G.lie
@@ -67,7 +70,7 @@ def JoinedToReal (G : GaugeGroup N) (𝔓 : Set (PairData S N × BaseForms N S))
 theorem JoinedToReal.of_real {𝔓 : Set (PairData S N × BaseForms N S)} {p : PairData S N × BaseForms N S} (h : p ∈ 𝔓) (hr : p.1.IsReal G)
     (hF : FormsReal G p.1.X p.2) : JoinedToReal G 𝔓 p :=
   ⟨fun _ => p.1, fun _ => p.2, rfl, rfl, fun _ => ⟨rfl, rfl, rfl, rfl⟩, fun _ _ => ⟨fun _ _ => analyticAt_const, fun _ _ => analyticAt_const,
-    ⟨fun _ _ _ => analyticAt_const, fun _ _ _ _ _ => analyticAt_const, fun _ _ => analyticAt_const, fun _ _ _ => analyticAt_const⟩⟩,
+    ⟨fun _ _ _ => analyticAt_const, fun _ _ _ _ _ => analyticAt_const, fun _ _ => analyticAt_const, fun _ _ _ => analyticAt_const, fun _ _ _ => analyticAt_const⟩⟩,
     Filter.Eventually.of_forall fun _ => ⟨hr, hF⟩, fun _ _ => h⟩
 
 /-- A joined pair belongs to the class. -/
@@ -87,10 +90,10 @@ theorem JoinedToReal.restrict {𝔓 𝔓' : Set (PairData S N × BaseForms N S)}
     fun y hy => ?_⟩
   · obtain ⟨a1, a2, a3⟩ := h2 y hy
     exact ⟨a1, a2, ⟨fun μ x hx => a3.A μ x ⟨hs hx.1, hs hx.2⟩, fun μ ν x hne hx => a3.K μ ν x hne (plaqIn_mono S hs hx), fun x hx => a3.ψ x (hs hx),
-      fun μ x hx => a3.p μ x (isInteriorBond_mono hs hx)⟩⟩
+      fun μ x hx => a3.p μ x (isInteriorBond_mono hs hx), fun μ x hx => a3.base μ x ⟨hs hx.1, hs hx.2⟩⟩⟩
   · filter_upwards [h3] with r hr
     exact ⟨hr.1, ⟨fun μ x hx => hr.2.A μ x ⟨hs hx.1, hs hx.2⟩, fun μ ν x hne hx => hr.2.K μ ν x hne (plaqIn_mono S hs hx), fun x hx => hr.2.ψ x (hs hx),
-      fun μ x hx => hr.2.p μ x (isInteriorBond_mono hs hx)⟩⟩
+      fun μ x hx => hr.2.p μ x (isInteriorBond_mono hs hx), fun μ x hx => hr.2.base μ x ⟨hs hx.1, hs hx.2⟩⟩⟩
   · obtain ⟨e1, e2, e3, e4⟩ := h1 (y * Complex.I)
     exact hm _ (h4 y hy) e1 e2 e3 e4
 
@@ -212,7 +215,7 @@ theorem move_real {P : PairData S N} (hP : ∀ μ x, P.Ub μ x ∈ G.carrier ∧
 /-- **The forms of a moved pair** (`explicitConditions_step`). -/
 def BaseForms.move (hG : G.LieInput) (Ub U : Config N (SequenceAverages.N0 S)) (F : BaseForms N S) (A : Form1 N (SequenceAverages.N0 S))
     (ψ' : Form0 N (SequenceAverages.N0 S)) : BaseForms N S :=
-  ⟨RetainedSmallField.movedForm S A F.A, F.K + D1 (aC S) Ub A, F.ψ + ψ', pMoved S hG Ub U F.p A ψ'⟩
+  ⟨RetainedSmallField.movedForm S A F.A, F.K + D1 (aC S) Ub A, F.ψ + ψ', pMoved S hG Ub U F.p A ψ', F.base⟩
 
 theorem Dfw_mem_lie {U : Config N (SequenceAverages.N0 S)} (hG : G.LieInput) (hU : ∀ μ x, U μ x ∈ G.carrier) {ψ : Form0 N (SequenceAverages.N0 S)}
     (hψ : ∀ x, ψ x ∈ G.lie) (μ : Fin 4) (x : Fine) : Dfw (aC S) U μ ψ x ∈ G.lie := by
@@ -239,7 +242,7 @@ theorem FormsReal.move {P : PairData S N} (hP : P.IsReal G) (hU : ∀ μ x, P.U 
     rw [sub_eq_add_neg]; exact hG.add_mem _ h1 _ (G.neg_mem_lie h2)
   have hD1 : ∀ μ ν x, D1 (aC S) P.Ub A μ ν x ∈ G.lie := fun μ ν x => hsub (Dfw_mem_lie hG hUb (hA ν) μ x) (Dfw_mem_lie hG hUb (hA μ) ν x)
   refine ⟨fun μ x hx => ?_, fun μ ν x hne hx => hG.add_mem _ (hF.K μ ν x hne (plaqIn_mono S hf hx)) _ (hD1 μ ν x),
-    fun x hx => hG.add_mem _ (hF.ψ x (hf hx)) _ (hψ x), fun μ x hx => ?_⟩
+    fun x hx => hG.add_mem _ (hF.ψ x (hf hx)) _ (hψ x), fun μ x hx => ?_, fun μ x hx => hF.base μ x ⟨hf hx.1, hf hx.2⟩⟩
   · show (aC S)⁻¹ • psi (aC S • A μ x) (aC S • F.A μ x) ∈ G.lie
     rw [show (aC S)⁻¹ = (((a0 S)⁻¹ : ℝ) : ℂ) from (Complex.ofReal_inv _).symm]
     exact G.smul_mem_lie (GaugeGroup.psi_mem_lie hG (G.smul_mem_lie (hA μ x) (a0 S)) (G.smul_mem_lie (hF.A μ x ⟨hf hx.1, hf hx.2⟩) (a0 S)) (hs μ x hx)) _
@@ -260,7 +263,7 @@ theorem FormsAnalyticAt.move {z₀ : ℂ} {Ubz : ℂ → Config N (SequenceAvera
   have hD1 := D1_family_analyticAt (aC S) Ubz A hUb hA
   have hc : ∀ μ x, AnalyticAt ℂ (fun _ : ℂ => (U μ x : Mat)) z₀ := fun _ _ => analyticAt_const
   refine ⟨fun μ x hx => ?_, fun μ ν x hne hx => (hF.K μ ν x hne (plaqIn_mono S hf hx)).add (hD1 μ ν x), fun x hx => (hF.ψ x (hf hx)).add (hψ x),
-    fun μ x hx => ?_⟩
+    fun μ x hx => ?_, fun μ x hx => hF.base μ x ⟨hf hx.1, hf hx.2⟩⟩
   · exact (analyticAt_psi_comp ((hA μ x).fun_const_smul (c := aC S)) ((hF.A μ x ⟨hf hx.1, hf hx.2⟩).fun_const_smul (c := aC S)) (hs μ x hx)).fun_const_smul
   · have hDD := Ds2_family_analyticAt (aC S) Ubz (fun z => D1 (aC S) (Ubz z) (A z)) hUb hD1 μ x
     exact (((hF.p μ x (isInteriorBond_mono hf hx)).add (hDD.sub (Ds2_family_analyticAt (aC S) (fun _ => U) (fun z => D1 (aC S) (Ubz z) (A z)) hc hD1 μ x))).add
@@ -379,12 +382,17 @@ theorem JoinedToReal.move_explicit {𝔓 𝔓' : Set (PairData S N × BaseForms 
 
 /-- **The sets `𝔈_j(X; θρ)` and `𝔈_j(X; ρ)` with the forms of the explicit conditions.** -/
 def formedSet (Q : PairSetting hG S) (ρ : StepRadii) (𝓡 : Set (Root S N)) (s : PairSize) : Set (PairData S N × BaseForms N S) :=
-  {p | (∃ r tw R, Formed.InSet Q ρ 𝓡 s r tw p.1 R) ∧
+  {p | (∃ r tw R, Formed.InSet Q ρ 𝓡 s r tw p.1 R ∧ r.HasBaseForm Q.βd ρ s hG p) ∧
     ExplicitConditions S G Q.βd p.1.Ω p.1.j p.1.X (ρ.factor s p.1.j) ρ.ρ₀ ρ.ρ₁ ρ.CJ p.1.Ub p.1.J p.1.U p.2.A p.2.K p.2.ψ p.2.p}
 
 /-- **A pair is joined to real pairs** within `𝔈_j(X; θρ)` or `𝔈_j(X; ρ)`, with some forms of the explicit conditions. -/
 def PairData.IsJoined (Q : PairSetting hG S) (ρ : StepRadii) (𝓡 : Set (Root S N)) (s : PairSize) (P : PairData S N) : Prop :=
   ∃ F, JoinedToReal G (formedSet Q ρ 𝓡 s) (P, F)
+
+omit [NeZero N] in
+/-- The domains of a separated sequence decrease. -/
+theorem PairData.IsSeparated.anti {P : PairData S N} (h : P.IsSeparated) : ∀ i < P.j, P.Ω (i + 1) ⊆ P.Ω i := fun i hi y hy =>
+  h.sep i hi y hy y (by rw [dist_self]; exact mul_nonneg (by norm_num) (Lattices.sp_pos (k := S.k) S.Lpos _).le)
 
 /-- **`lem:step-pairs`(i) for joined pairs**: a move leads from the pairs of `𝔈_{n+1}(·; ρ)` to those of `𝔈_j(X; θρ)`. -/
 theorem JoinedToReal.move_formedSet {Q : PairSetting hG S} {ρ : StepRadii} {𝓡 : Set (Root S N)} {p : PairData S N × BaseForms N S}
@@ -401,7 +409,7 @@ theorem JoinedToReal.move_formedSet {Q : PairSetting hG S} {ρ : StepRadii} {�
   have hj' : p'.1.j = n + 1 := e1.trans hPj
   have hb' : IsBelow p'.1 j Ω X := ⟨hb.scale.trans_eq e1.symm, hb.zero, hb.anti, by rw [e2]; exact hb.seq, by rw [e3]; exact hb.set⟩
   rw [← e4] at hB hE2
-  refine ⟨⟨r, false, _, hP'.move hc hL hM hρ hsep' hn hj' hjn hb' hE2 hB⟩, ?_⟩
+  refine ⟨⟨r, false, _, hP'.1.move hc hL hM hρ hsep' hn hj' hjn hb' hE2 hB, hP'.2.lower Q.βd_pos.le hL hρ hsep'.zero hsep'.anti (lt_of_le_of_lt hjn (hj'.symm ▸ Nat.lt_succ_self n)) hb'.seq hb'.set rfl rfl rfl⟩, ?_⟩
   rw [hj'] at hq
   have h5 := explicitConditions_step hG hc Q hL hM (Nat.le_of_succ_le hn) hjn hsep'.zero hb.zero (fun i hi => hsep'.sep i (by omega)) hb'.seq hb'.set hρ.half_le
     hρ.lt_one.le hρ.β_nonneg hρ.β_le hρ.ρ₀_nonneg hρ.ρ₁_nonneg hρ.growth₀ hρ.growth₁ le_rfl hρ.one_le_CJ hρ.one_le_Cα hρ.c_nonneg hρ.ρ₀_le

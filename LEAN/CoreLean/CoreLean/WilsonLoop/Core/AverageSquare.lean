@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+public import CoreLean.WilsonLoop.Lattice.TraceRepresentative
 
 /-!
 # The square of a one-step average
@@ -25,6 +26,8 @@ the suprema over the bonds within the distance `2L` of `b`, in units of the latt
 
 * `CoreLean.MultiscaleAverages.HasChartOnReadingBoxes` records the chart bound on every
   box whose coarse average reads a given fine bond.
+* `stepTranspose` uses the ratio of target to source spacing in either direction.
+
 * `CoreLean.MultiscaleAverages.QstepT`: `Q(V)ᵀ`, with `⟨Q(V)ᵀZ, B⟩ = ⟨Z, Q(V)B⟩` for the pairings at
   every pair of spacings `a`, `La` (`pairForm1_QstepT`).
 
@@ -70,30 +73,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### Norms and traces -/
-
-/-- A matrix is bounded by its pairings: `‖X‖ ≤ N c` if `|tr(ZX)| ≤ c ‖Z‖` for every `Z`. -/
-theorem norm_le_of_forall_norm_ntr_mul_le {X : Mat} {c : ℝ}
-    (h : ∀ Z : Mat, ‖ntr (Z * X)‖ ≤ c * ‖Z‖) : ‖X‖ ≤ N * c := by
-  rcases (norm_nonneg X).eq_or_lt with h0 | h0
-  · have h1 := (norm_nonneg _).trans (h 1)
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp [← h0]
-    · have : 0 < ‖(1 : Mat)‖ := by
-        have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
-        exact norm_pos_iff.2 one_ne_zero
-      rw [← h0]
-      exact mul_nonneg (Nat.cast_nonneg N) (nonneg_of_mul_nonneg_left h1 this)
-  · have h1 : ‖X‖ ^ 2 ≤ N * hs2 X := by
-      refine (pow_le_pow_left₀ h0.le (opNorm_le_sqrt_mul_hs X) 2).trans_eq ?_
-      rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N), hs_sq]
-    have h2 : hs2 X ≤ c * ‖X‖ := by
-      have := h Xᴴ
-      rw [opNorm_conjTranspose] at this
-      exact (Complex.re_le_norm _).trans this
-    refine le_of_mul_le_mul_right ?_ h0
-    calc ‖X‖ * ‖X‖ = ‖X‖ ^ 2 := (sq _).symm
-      _ ≤ N * (c * ‖X‖) := h1.trans (by gcongr)
-      _ = N * c * ‖X‖ := by ring
 
 /-- A form carried by one bond is at most its value there. -/
 theorem norm_single1_apply_le {n : ℕ} (μ : Fin 4) (s : Site n) (X : Mat) (ν : Fin 4)
@@ -150,6 +129,64 @@ end RelativeAverage
 
 namespace MultiscaleAverages
 
+section
+
+variable {n n' : ℕ} [NeZero n] [NeZero n'] (r : ℂ) (T : Form1 N n →ₗ[ℂ] Form1 N n')
+
+/-- Transpose of a map between two lattices, with target to source spacing ratio `r`
+(Supplement, `lem:average-square`, `lem:form-lift`). -/
+def stepTranspose : Form1 N n' →ₗ[ℂ] Form1 N n :=
+  transpose (pairForm1 ((1 : ℝ) : ℂ)) (pairForm1 r) (pairForm1_nondegenerate one_pos) T
+
+/-- The common spacing cancels from the transpose (Supplement, `lem:average-square`). -/
+theorem pairForm1_stepTranspose (a : ℂ) (Z : Form1 N n') (B : Form1 N n) :
+    pairForm1 a (stepTranspose r T Z) B = pairForm1 (a * r) Z (T B) := by
+  have e := transpose_spec _ (pairForm1 r) (pairForm1_nondegenerate one_pos) T Z B
+  rw [pairForm1_mul_spacing, LinearMap.smul_apply, LinearMap.smul_apply, ← e, ← stepTranspose,
+    ← LinearMap.smul_apply, ← LinearMap.smul_apply, ← pairForm1_mul_spacing, Complex.ofReal_one,
+    mul_one]
+
+/-- Single-bond test for the transpose (Supplement, proof of `lem:average-square`). -/
+theorem ntr_mul_stepTranspose (Z : Form1 N n') (X : Mat) (μ : Fin 4) (s : Site n) :
+    ntr (X * stepTranspose r T Z μ s) = r ^ 4 *
+      ∑ κ, ∑ y, ntr (T (single1 μ s X) κ y * Z κ y) := by
+  have e := pairForm1_stepTranspose r T 1 Z (single1 μ s X)
+  rw [pairForm1_symm, pairForm1_single1, one_pow, one_mul, one_mul, pairForm1_symm] at e
+  rw [e, pairForm1_apply', mul_sum]
+  simp only [wpair_apply, mul_sum]
+
+end
+
+/-- Sum a line kernel against a single-bond test. For each backward shift just one block
+contributes (Supplement, proofs of `lem:average-square` and `lem:form-lift`). -/
+theorem stepTranspose_apply_of_lines {h m k j : ℕ} (hj : j < k)
+    (T : Form1 N (nn h m k j) →ₗ[ℂ] Form1 N (nn h m k (j + 1)))
+    (Z : Form1 N (nn h m k (j + 1))) (μ : Fin 4) (s : Site (nn h m k j))
+    (F : Site (nn h m k j) → ℕ → Mat)
+    (hdir : ∀ X κ, κ ≠ μ → ∀ y, T (single1 μ s X) κ y = 0)
+    (hline : ∀ X y, ((2 * h + 1 : ℕ) : ℂ) ^ 4 * ntr (T (single1 μ s X) μ y * Z μ y) =
+      ((2 * h + 1 : ℕ) : ℂ)⁻¹ * ∑ x : Pts h, ∑ t ∈ range (2 * h + 1),
+        if ofs (up h m k j y) (offP h x) + t • unit _ μ = s then
+          ntr (X * F (ofs (up h m k j y) (offP h x)) t) else 0) :
+    stepTranspose ((2 * h + 1 : ℕ) : ℂ) T Z μ s =
+      ((2 * h + 1 : ℕ) : ℂ)⁻¹ • ∑ t ∈ range (2 * h + 1), F (s - t • unit _ μ) t := by
+  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
+  rw [mul_sub, ntr_sub, sub_eq_zero]
+  generalize star (_ : Mat) = X
+  rw [ntr_mul_stepTranspose, sum_eq_single_of_mem μ (mem_univ μ)]
+  · let f (z : Site (nn h m k j)) := ∑ t ∈ range (2 * h + 1),
+      if z + t • unit _ μ = s then ntr (X * F z t) else 0
+    rw [mul_sum]
+    simp only [hline, ← mul_sum]
+    rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
+      f (ofs (up h m k j y) (offP h x)), (RetainedUnit.blockDec_bijective h m k j hj).sum_comp f]
+    unfold f
+    rw [sum_comm]
+    simp only [← eq_sub_iff_add_eq, sum_ite_eq', mem_univ, ite_true, mul_smul_comm, ntr_smul,
+      mul_sum, ntr_sum]
+  · intro κ _ hκ
+    simp [hdir X κ hκ, ntr]
+
 variable (h m k j : ℕ)
 
 /-- **`Q(V)ᵀ`**, the transpose of the linear part of the average of one step for the pairings of the
@@ -157,8 +194,7 @@ lattices `T^{(j)}` and `T^{(j+1)}`, here with the weights `1` and `L⁴`; only t
 (`pairForm1_QstepT`). -/
 def QstepT (V : Config N (nn h m k j)) :
     Form1 N (nn h m k (j + 1)) →ₗ[ℂ] Form1 N (nn h m k j) :=
-  transpose (pairForm1 ((1 : ℝ) : ℂ)) (pairForm1 ((2 * h + 1 : ℕ) : ℂ))
-    (pairForm1_nondegenerate one_pos) (Qstep h m k j V)
+  stepTranspose ((2 * h + 1 : ℕ) : ℂ) (Qstep h m k j V)
 
 variable {h m k j}
 
@@ -166,22 +202,15 @@ variable {h m k j}
 theorem pairForm1_QstepT (V : Config N (nn h m k j)) (a : ℂ) (Z : Form1 N (nn h m k (j + 1)))
     (B : Form1 N (nn h m k j)) :
     pairForm1 a (QstepT h m k j V Z) B =
-      pairForm1 (a * (2 * h + 1 : ℕ)) Z (Qstep h m k j V B) := by
-  have e := transpose_spec _ (pairForm1 ((2 * h + 1 : ℕ) : ℂ)) (pairForm1_nondegenerate one_pos)
-    (Qstep h m k j V) Z B
-  rw [pairForm1_mul_spacing, LinearMap.smul_apply, LinearMap.smul_apply, ← e, ← QstepT,
-    ← LinearMap.smul_apply, ← LinearMap.smul_apply, ← pairForm1_mul_spacing, Complex.ofReal_one,
-    mul_one]
+      pairForm1 (a * (2 * h + 1 : ℕ)) Z (Qstep h m k j V B) :=
+  pairForm1_stepTranspose _ _ a Z B
 
 /-- The value of `Q(V)ᵀZ` at a bond, tested with a matrix. -/
 theorem ntr_mul_QstepT (V : Config N (nn h m k j)) (Z : Form1 N (nn h m k (j + 1))) (X : Mat)
     (μ : Fin 4) (s : Site (nn h m k j)) :
     ntr (X * QstepT h m k j V Z μ s) = ((2 * h + 1 : ℕ) : ℂ) ^ 4 *
-      ∑ κ, ∑ y, ntr (Qstep h m k j V (single1 μ s X) κ y * Z κ y) := by
-  have e := pairForm1_QstepT V 1 Z (single1 μ s X)
-  rw [pairForm1_symm, pairForm1_single1, one_pow, one_mul, one_mul, pairForm1_symm] at e
-  rw [e, pairForm1_apply', mul_sum]
-  simp only [wpair_apply, mul_sum]
+      ∑ κ, ∑ y, ntr (Qstep h m k j V (single1 μ s X) κ y * Z κ y) :=
+  ntr_mul_stepTranspose _ _ Z X μ s
 
 /-! ### The trivial configuration -/
 
@@ -194,6 +223,14 @@ theorem Qstep_one_apply_sum (B : Form1 N (nn h m k j)) (μ : Fin 4)
   push_cast
   rfl
 
+/-- **`Q(1)` preserves the forms with values in a complex subspace**, being a mean of values
+(`Qstep_one_apply_sum`); for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`). -/
+theorem Qstep_one_apply_mem {p : Submodule ℂ Mat} {B : Form1 N (nn h m k j)}
+    (hB : ∀ κ z, B κ z ∈ p) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ p := by
+  rw [Qstep_one_apply_sum]
+  exact p.smul_mem _ (p.sum_mem fun _ _ ↦ hB μ _)
+
 /-- **`Q(1)ᵀ`**: `(Q(1)ᵀZ)_μ(s) = L⁻¹ Σ_{t < L} Z_μ(y_t)`, with `y_t` the block of `s - t e_μ`: a
 bond lies on the lines of `L` points, one for each `t` (Supplement, the proof of
 `lem:average-square`). -/
@@ -202,41 +239,23 @@ theorem QstepT_one_apply (hj : j < k) (Z : Form1 N (nn h m k (j + 1))) (μ : Fin
     QstepT h m k j 1 Z μ s = ((2 * h + 1 : ℕ) : ℂ)⁻¹ • ∑ t ∈ range (2 * h + 1),
       Z μ (blockIndex hj (s - t • unit _ μ)) := by
   have hL : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
-  rw [mul_sub, ntr_sub, sub_eq_zero]
-  generalize star (_ : Mat) = X
-  have hsum (y : Site (nn h m k (j + 1))) :
-      ntr (Qstep h m k j 1 (single1 μ s X) μ y * Z μ y) = (((2 * h + 1 : ℕ) : ℂ) ^ 5)⁻¹ *
-        ∑ x : Pts h, ∑ t ∈ range (2 * h + 1),
-          if ofs (up h m k j y) (offP h x) + t • unit _ μ = s then
-            ntr (X * Z μ (blockIndex hj (ofs (up h m k j y) (offP h x)))) else 0 := by
-    rw [Qstep_one_apply_sum, sum_product, smul_mul_assoc, ntr_smul, Nat.cast_pow, sum_mul, ntr_sum]
-    congr 1
-    refine sum_congr rfl fun x _ ↦ ?_
-    rw [sum_mul, ntr_sum]
-    refine sum_congr rfl fun t _ ↦ ?_
-    rw [single1, Pi.single_eq_same, Pi.single_apply, blockIndex_ofs]
-    split_ifs
-    · rfl
-    · simp [ntr]
-  rw [ntr_mul_QstepT, Finset.sum_eq_single μ]
-  · simp only [hsum, ← mul_sum]
-    rw [← Fintype.sum_prod_type' fun (y : Site (nn h m k (j + 1))) (x : Pts h) ↦
-        ∑ t ∈ range (2 * h + 1), if ofs (up h m k j y) (offP h x) + t • unit _ μ = s then
-          ntr (X * Z μ (blockIndex hj (ofs (up h m k j y) (offP h x)))) else 0,
-      (RetainedUnit.blockDec_bijective h m k j hj).sum_comp fun z ↦
-        ∑ t ∈ range (2 * h + 1), if z + t • unit _ μ = s then
-          ntr (X * Z μ (blockIndex hj z)) else 0, sum_comm]
-    simp only [← eq_sub_iff_add_eq, sum_ite_eq', mem_univ, ite_true, mul_smul_comm, ntr_smul,
-      mul_sum, ntr_sum, ← mul_assoc]
-    refine sum_congr rfl fun t _ ↦ ?_
-    congr 1
-    field_simp
-  · intro κ _ hκ
-    refine sum_eq_zero fun y _ ↦ ?_
+  refine stepTranspose_apply_of_lines hj (Qstep h m k j 1) Z μ s
+    (fun z _ ↦ Z μ (blockIndex hj z)) ?_ ?_
+  · intro X κ hκ y
     rw [Qstep_one_apply_sum]
-    simp [single1, hκ, ntr]
-  · simp
+    simp [single1, hκ]
+  intro X y
+  rw [Qstep_one_apply_sum, sum_product, smul_mul_assoc, ntr_smul, Nat.cast_pow, sum_mul,
+    ntr_sum, ← mul_assoc, show ((2 * h + 1 : ℕ) : ℂ) ^ 4 * (((2 * h + 1 : ℕ) : ℂ) ^ 5)⁻¹ =
+      ((2 * h + 1 : ℕ) : ℂ)⁻¹ by field_simp]
+  congr 1
+  refine sum_congr rfl fun x _ ↦ ?_
+  rw [sum_mul, ntr_sum]
+  refine sum_congr rfl fun t _ ↦ ?_
+  rw [single1, Pi.single_eq_same, Pi.single_apply, blockIndex_ofs]
+  split_ifs
+  · rfl
+  · simp [ntr]
 
 /-- **The oscillation term** (Supplement, the proof of `lem:average-square`): `Q(1)ᵀQ(1)Y` at a bond
 is a mean of the values of `Y` at the bonds of the same direction within the distance `2L`. -/

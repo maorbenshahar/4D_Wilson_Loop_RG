@@ -208,6 +208,29 @@ theorem IsDressedAtStopping.hasLargeFieldTermBounds (h : w.IsDressedAtStopping c
 
 end ZeroCouplingSetting.WLConstruction
 
+open ParameterConstants.TubeSetting
+
+/-- [WL] `lem:term-bound` for large fields under the density assumptions of the step. -/
+theorem ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermBounds_of_step
+    [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
+    (P : ZeroCouplingSetting G L)
+    (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
+    ∃ Cw : ℝ, 1 ≤ Cw ∧
+      P.ForallWLConstructionsBelow T C eMc O Hc (fun w ↦ ∀ K, J K → w.HasDensities K)
+        (·.HasLargeFieldTermBounds Λstar Cw) := by
+  obtain ⟨Cfam, hCfam, γs, hγs⟩ :=
+    exists_forallWLConstructionsBelow_isDressedAtStopping_of_step P T C hC eMc O Hc hΛ hL J hs
+  refine ⟨Cfam + 1, by linarith, γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
+  obtain ⟨c, hmono, hc, hcf, hA⟩ := h w hw hwγ hd
+  rw [← hcf 0 le_rfl]
+  refine hc.hasLargeFieldTermBounds hA ?_ (zero_lt_two.trans_le hΛ) hmono
+  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
+  rw [hPC]
+  exact hC
+
 /-- **[WL] `lem:term-bound` on the terms with large fields for every construction** with given
 constants of stage 0, a small bound `γ_♯` and a small `γ`, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: there
 is `C_w ≥ 1`, chosen before `γ_♯` and `γ`, such that these constructions have
@@ -222,15 +245,9 @@ theorem ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermB
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True)
-        (·.HasLargeFieldTermBounds Λstar Cw) := by
-  obtain ⟨Cfam, hCfam, γs, hγs⟩ :=
-    exists_forallWLConstructionsBelow_isDressedAtStopping P T C hC eMc O Hc hΛ hL
-  refine ⟨Cfam + 1, by linarith, γs, hγs.mono fun γ h w hw hwγ _ ↦ ?_⟩
-  obtain ⟨c, hmono, hc, hcf, hA⟩ := h w hw hwγ trivial
-  rw [← hcf 0 le_rfl]
-  refine hc.hasLargeFieldTermBounds hA ?_ (zero_lt_two.trans_le hΛ) hmono
-  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
-  rw [hPC]
-  exact hC
+        (·.HasLargeFieldTermBounds Λstar Cw) :=
+  (exists_forallWLConstructionsBelow_hasLargeFieldTermBounds_of_step P T C hC eMc O Hc hΛ hL _
+    (newLoopFor_of_unrestricted C hC P eMc O Hc Λstar hΛ hL)).imp
+    fun _ h ↦ ⟨h.1, h.2.mono_left fun _ _ _ hf ↦ hf.elim⟩
 
 end CoreLean.WilsonLoop

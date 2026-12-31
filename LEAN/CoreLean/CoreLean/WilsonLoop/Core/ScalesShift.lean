@@ -21,7 +21,9 @@ identifies the lattices, the grids, the cells and their centres.
 ## Main statements
 
 * `Scales.IsShift.cellNum_succ`, `Scales.IsShift.spacing_succ`: the lattice of the scale `j + 1` of
-  `S'` is that of the scale `j` of `S`.
+  `S'` is that of the scale `j` of `S`; `Scales.IsShift.spacing_zero`: `a_{-1} = a₀/L`.
+* `Scales.spacing_zero_div_spacing`, `Scales.two_mul_spacing_zero_le`, `Scales.two_lt_size`: the
+  units `a₀/a_j = L^{-j}`, `2a₀ ≤ a_j` for `j ≥ 1`, and the side of the torus.
 * `Scales.IsShift.isLift_grid`, `Scales.IsShift.isLift_cells`: the grids of `S'` are the lifts of
   those of `S` (`CubeGrid.IsLift`).
 * `Scales.IsShift.blockSite_centre_cast`: the block of the centre of a cell is the centre.
@@ -52,6 +54,34 @@ namespace Scales
 /-- The unit `a_j` is at least the spacing `a_0`. -/
 theorem spacing_zero_div_le_one (S : Scales) (j : ℕ) : S.spacing 0 / S.spacing j ≤ 1 :=
   (div_le_one (S.spacing_pos _)).2 (S.spacing_monotone (Nat.zero_le _))
+
+/-- `0 ≤ a₀/a_j`. -/
+theorem spacing_zero_div_nonneg (S : Scales) (j : ℕ) : 0 ≤ S.spacing 0 / S.spacing j :=
+  div_nonneg (S.spacing_pos 0).le (S.spacing_pos j).le
+
+/-- The spacing ratio for a gap of `m` steps (Core `eq:spacings`). -/
+theorem spacing_div_spacing_add (S : Scales) (j m : ℕ) :
+    S.spacing j / S.spacing (j + m) = ((S.L : ℝ) ^ m)⁻¹ := by
+  rw [S.spacing_div_spacing, Nat.cast_add, sub_add_cancel_left, zpow_neg, zpow_natCast]
+
+/-- The fine spacing in the units of the scale `n`, `a₀ / a_n = L^{-n}` (Core `eq:spacings`). -/
+theorem spacing_zero_div_spacing (S : Scales) (n : ℕ) :
+    S.spacing 0 / S.spacing n = ((S.L : ℝ) ^ n)⁻¹ := by
+  simpa only [zero_add] using S.spacing_div_spacing_add 0 n
+
+/-- `2a₀ ≤ a_j` for `j ≥ 1`. -/
+theorem two_mul_spacing_zero_le (S : Scales) {j : ℕ} (hj : 1 ≤ j) :
+    2 * S.spacing 0 ≤ S.spacing j := by
+  have h₁ := S.spacing_monotone hj
+  rw [S.spacing_succ 0] at h₁
+  have : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
+  nlinarith [S.spacing_pos 0]
+
+/-- A grid has more than two sites per side. -/
+theorem two_lt_size (S : Scales) : 2 < S.size := by
+  have := S.four_mul_pow_lt_size (Nat.zero_le _)
+  rw [pow_zero] at this
+  omega
 
 /-- **The scales of run B for those of run A** (Supplement, `def:equal-data`): one more step, the
 same blocking factor and the same torus.  The lattice `T^{(j)}` of `S` is the lattice `T^{(j+1)}` of
@@ -106,6 +136,11 @@ theorem spacing_succ (j : ℕ) : S'.spacing (j + 1) = S.spacing j := by
 theorem spacing_zero : S'.spacing 0 = S.spacing 0 / S.L := by
   rw [← h.spacing_succ 0, S'.spacing_succ 0, h.L_eq,
     mul_div_cancel_left₀ _ (by exact_mod_cast S.L_pos.ne')]
+
+/-- `a_{-1} ≤ a₀`. -/
+theorem spacing_zero_le : S'.spacing 0 ≤ S.spacing 0 := by
+  rw [h.spacing_zero]
+  exact div_le_self (S.spacing_pos 0).le (by exact_mod_cast S.L_pos)
 
 /-- The units of the two runs: `a_{-1}/a_{j-1} = a_0/a_j`. -/
 theorem spacing_zero_div (j : ℕ) :

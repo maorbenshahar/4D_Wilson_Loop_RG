@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Cluster.Expansion
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
+public import CoreLean.WilsonLoop.Proof.FiniteCyclicArc
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.ExponentialFinsupp
 public import CoreLean.WilsonLoop.ForMathlib.Data.Finsupp.Graph
 
@@ -48,10 +49,8 @@ The occurrences of `μ` are the pairs `(Γ, μ(Γ))` of its graph, the occurrenc
 
 ## Implementation notes
 
-The instances `CyclicArc.instFinite` and `InsertionGroup.instFinite` (on finitely many loops, a
-grid carries finitely many geometries of groups) wait here for their home,
-`Core/InsertionGroups.lean`; nothing here uses them, the groups of a term, which carry tags and
-sizes, not being finite in number.
+The geometry of an insertion group ranges over a finite set on finitely many loops.
+The groups of a term carry tags and sizes and need not range over a finite set.
 
 [WL] writes `eq:old-occurrences` over the sequences `(Γ_1, …, Γ_m)` with the factor `(-1)^m / m!`
 and passes to the multiplicities when it counts (`sec:count`: "the old occurrences with their
@@ -84,18 +83,6 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C
   {κ : Type*} [DecidableEq κ] {d : κ → ℕ} {γ : κ → List (Bond C.size)}
 
 /-! ### The geometries of the groups are finite in number -/
-
--- The home of these instances is next to `CyclicArc` and `InsertionGroup`
--- (`Core/InsertionGroups.lean`); they are here to spare the many dependents of that file a
--- rebuild.
-instance CyclicArc.instFinite (P : ℕ) : Finite (CyclicArc P) :=
-  Finite.of_injective (fun a : CyclicArc P ↦ (a.start, (⟨a.len, Nat.lt_succ_of_le a.len_le⟩ :
-    Fin (P + 1)))) fun a b h ↦ by
-      cases a
-      cases b
-      simp only [Prod.mk.injEq, Fin.mk.injEq] at h
-      obtain ⟨rfl, rfl⟩ := h
-      rfl
 
 /-- On finitely many loops, a grid carries finitely many groups. -/
 instance InsertionGroup.instFinite {n : ℕ} [NeZero n] (g : CubeGrid n) [Finite κ]

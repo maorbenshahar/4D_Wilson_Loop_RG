@@ -29,6 +29,18 @@ namespace LinearMap
 variable {R A B D : Type*} [Semiring R] [AddCommGroup A] [Module R A]
   [AddCommGroup B] [Module R B]
 
+/-- Supplement `eq:delta-k-core` before composition with the data maps.
+The lift `L` is a right inverse of `P`. -/
+theorem proj_comp_sq_sub_eq_defect
+    {P E : B →ₗ[R] A} {L Et : A →ₗ[R] B} {GA : Module.End R A} {GB : Module.End R B}
+    (hL : P ∘ₗ L = id) (hE : E = P ∘ₗ GB - GA ∘ₗ P) (hEt : Et = GB ∘ₗ L - L ∘ₗ GA) :
+    (P ∘ₗ GB) ∘ₗ (GB ∘ₗ L) - GA ∘ₗ GA =
+      E ∘ₗ L ∘ₗ GA + GA ∘ₗ P ∘ₗ Et + E ∘ₗ Et := by
+  ext x
+  have h : ∀ a, P (L a) = a := LinearMap.congr_fun hL
+  simp only [hE, hEt, LinearMap.sub_apply, LinearMap.add_apply, comp_apply, map_sub, h]
+  abel
+
 /-- Supplement `eq:delta-k-core`. The lift `L` is a right inverse of `P`.
 The two defects are the errors in intertwining `GA` and `GB` by `P` and by `L`. -/
 theorem comp_sq_sub_eq_defect [AddCommGroup D] [Module R D] (Q : A →ₗ[R] D) (Qt : D →ₗ[R] A)
@@ -36,10 +48,8 @@ theorem comp_sq_sub_eq_defect [AddCommGroup D] [Module R D] (Q : A →ₗ[R] D) 
     (hL : P ∘ₗ L = id) (hE : E = P ∘ₗ GB - GA ∘ₗ P) (hEt : Et = GB ∘ₗ L - L ∘ₗ GA) :
     Q ∘ₗ (P ∘ₗ GB) ∘ₗ (GB ∘ₗ L) ∘ₗ Qt - Q ∘ₗ GA ∘ₗ GA ∘ₗ Qt =
       Q ∘ₗ (E ∘ₗ L ∘ₗ GA + GA ∘ₗ P ∘ₗ Et + E ∘ₗ Et) ∘ₗ Qt := by
-  ext x
-  have h : ∀ a, P (L a) = a := LinearMap.congr_fun hL
-  simp only [hE, hEt, LinearMap.sub_apply, LinearMap.add_apply, comp_apply, map_add, map_sub, h]
-  abel
+  rw [← proj_comp_sq_sub_eq_defect hL hE hEt, sub_comp, comp_sub]
+  rfl
 
 /-- Supplement `eq:data-identity-core`. The off-diagonal correction in the resolvent
 identity comes from the second summand in the first row of `CB KB = 1`. -/
