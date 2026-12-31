@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
@@ -244,6 +245,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have := hsimple.neZero
   -- The geometric terms `λ_K` and `b^{(S)}_K` of [WL] eq:cauchy-sequence are at most `C ρ^K`.
   have _ := @Ensemble.leadingWordRate_add_stoppingShellRate_le
+  -- Supplement `prop:dressed-loops-two-runs`: compare the stopped-word clusters at a
+  -- traversal or cube, using `eq:production-distance` for the changes of the flat values.
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
   -- The shell of the stopping tests of `ℓ₀` in each run (prop:stopping-shells): a uniform
   -- difference `q` of the tests costs `q` times the sharp mass bound.
   have _ := @TrivialTermPresentation.abs_mass_sub_and_norm_numerator_sub_le.{0}

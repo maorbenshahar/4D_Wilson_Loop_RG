@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -635,6 +636,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- subtracted numbers being summable by the production clause.
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  -- Supplement `prop:dressed-loops-two-runs`: for the stopped word, compare the clusters
+  -- of the flat regular parts on the common graph of `lem:matched-intervals`.
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
+  have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
   -- The strong class of the old forms (`D.isEnsembleFullyDressedAt_oldForm`): on the term without
   -- large-field regions the real configurations of the steps `j ≤ n` contain the reference data
   -- and the backgrounds of the support, about which the Schwarz estimates of `prop:new-deviation`
