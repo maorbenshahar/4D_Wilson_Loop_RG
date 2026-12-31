@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDifference
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
@@ -205,6 +206,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
   have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the change of the
+  -- normalised gauge densities costs `D` times the failure probability `1 - θ̄_j^A`, and the
+  -- displaced sharp tests the shell `δ'_j ≤ ‖P_j^A‖ ≤ δ'_j + η`; this bounds the excess part.
+  have _ := @MeasureTheory.posPart_setIntegral_sub_le_shell.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
