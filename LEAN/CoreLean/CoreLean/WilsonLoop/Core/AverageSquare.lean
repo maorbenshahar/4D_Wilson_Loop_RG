@@ -223,6 +223,14 @@ theorem Qstep_one_apply_sum (B : Form1 N (nn h m k j)) (μ : Fin 4)
   push_cast
   rfl
 
+/-- **`Q(1)` preserves the forms with values in a complex subspace**, being a mean of values
+(`Qstep_one_apply_sum`); for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`). -/
+theorem Qstep_one_apply_mem {p : Submodule ℂ Mat} {B : Form1 N (nn h m k j)}
+    (hB : ∀ κ z, B κ z ∈ p) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ p := by
+  rw [Qstep_one_apply_sum]
+  exact p.smul_mem _ (p.sum_mem fun _ _ ↦ hB μ _)
+
 /-- **`Q(1)ᵀ`**: `(Q(1)ᵀZ)_μ(s) = L⁻¹ Σ_{t < L} Z_μ(y_t)`, with `y_t` the block of `s - t e_μ`: a
 bond lies on the lines of `L` points, one for each `t` (Supplement, the proof of
 `lem:average-square`). -/

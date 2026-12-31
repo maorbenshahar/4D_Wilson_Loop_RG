@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrent
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 
@@ -109,7 +110,12 @@ annihilates the constant forms; by `straightLiftT_one_apply` at such a form,
 `Σ_b w(μ, b, y) = L⁴`. -/
 theorem sum_straightLiftWeight (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (μ : Fin 4)
     (y : Site Coarse) : ∑ b, straightLiftWeight (h := h) (m := m) hj μ b y = Lr ^ 4 := by
-  sorry
+  have he := straightLiftT_one_const (N := 1) hj hn (fun _ ↦ 1) μ y
+  rw [straightLiftT_one_apply hj hn, unitTranspose_apply, ← sum_smul, smul_smul] at he
+  symm
+  apply (inv_mul_eq_one₀ (by positivity : Lr ^ 4 ≠ 0)).mp
+  apply smul_left_injective ℝ (one_ne_zero (α := Matrix (Fin 1) (Fin 1) ℂ))
+  simpa only [one_smul] using he
 
 end Weights
 

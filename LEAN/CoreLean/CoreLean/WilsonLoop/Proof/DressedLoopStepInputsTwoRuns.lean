@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TorusMeanDivergence
+import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -438,6 +439,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := 
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
 
+/-- Supplement `lem:two-lattice-current` for `lem:difference-trivial-base`: (i)–(iii), Steps 3
+and 4 of (iii), and (iii) for the torus lift. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_current : True := by
+  have _ := @pow_three_mul_norm_currentRemainder_sub_currentRemainder_le_of_data
+  have _ := @Finset.norm_sum_smul_sub_le_of_sum_eq_one.{0, 0, 0}
+  have _ := @exists_twoLatticeCurrent
+  have _ := @exists_twoLatticeCurrent_straightLiftT
+  trivial
+
 /-- Supplement `lem:regular-averages`(i) for `lem:moved-families`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_regular_averages : True := by
   have _ := @MultiscaleAverages.IsRegularAverage.norm_QpStep_apply_le
@@ -481,6 +491,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_chart_source
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_holder_landau
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_lattice_current
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_regular_averages
   trivial
 
