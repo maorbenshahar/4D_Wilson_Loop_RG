@@ -25,6 +25,7 @@ bounds with the norms.
 ## Main statements
 
 * `SeqDom.IsLocalShift.retainedTripleSetHolder_average_le`: the common step of the two averages.
+* `SeqDom.IsLocalShift.exists_curvature_bound`: the bound `c` of the curvature for the averages.
 * `SeqDom.IsLocalShift.exists_holder_sourceMap_le`: the bounds of `Q^{(2)}_1K` and `Q'_1ψ`.
 
 ## Implementation notes
@@ -264,9 +265,9 @@ theorem retainedTripleSetHolder_average_le (hU : LatticeKappa.IsGField G U) (hα
         (by positivity)
 
 variable (G) in
-/-- The number `c` of `exists_holder_sourceMap_le`: the averages are defined and unitary, for the
-plaquettes `α (a_{-1}/a_n)²`, `α ≤ c`. -/
-private theorem exists_curvature_bound [NeZero N] (hG : IsClosed G.mats) :
+/-- **The number `c` of `lem:regular-averages`**: the averages are defined and unitary, for the
+plaquettes `α (a_{-1}/a_n)²`, `α ≤ c`. It depends on `G` only. -/
+theorem exists_curvature_bound [NeZero N] (hG : IsClosed G.mats) :
     ∃ c > 0, c ≤ 1 ∧ ∃ r, G.IsLogRadius r ∧ ∀ α, 0 ≤ α → α ≤ c → ∀ L n : ℕ, 1 ≤ L →
       Real.sqrt N * (4 * (L : ℝ) ^ 2 * (α / ((L : ℝ) ^ (n + 1)) ^ 2)) ≤
         GaugeGroup.meanRadiusOf r := by

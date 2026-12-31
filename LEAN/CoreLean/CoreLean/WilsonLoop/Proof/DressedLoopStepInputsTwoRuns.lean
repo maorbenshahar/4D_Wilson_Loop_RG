@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
+import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -476,6 +477,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @RetainedSmallField.restrictPairTo_restrictPair
   have _ := @Lattices.SeqDom.IsLocalShift.isCubeUnion_fine_of_isLocDomain
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.of_point
+  -- `lem:regular-averages`(i) on the domains of a regular family: the gauge field of the collar and
+  -- the four bounds of the averages of `ψ` and `K`, which `exists_regularAverageConstants` uses.
+  have _ := @exists_regularAverageSourceBounds
+  have _ := @IsRegularAverageSetting.exists_isRegularAverage
+  have _ := @RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le
+  have _ := @RetainedSmallField.holderBoundOn_of_holder0On_le
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
