@@ -139,19 +139,29 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).K) B ∧
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).ψ) B ∧
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).p) B := by
+  intro A s QA QB hAL _ _ _ _ _ _ _ α₀ α₁ αr _ _ _ _ _ _ hα₁ hαr _ _ _ _ _ _ _ _ _ _ hmc _
+    j n hj hjn hnk _ _ X X' _ hX' hXX U F hF
+  -- The setting and the constants of `lem:regular-averages` on `X'`.
+  have hset : IsRegularAverageSetting G s j X' U αr :=
+    hF.isRegularAverageSetting hαr.le hXX hX' hj (hjn.trans n.le_succ) hnk
+  have hαrc : αr ≤ c := by
+    have := hmc.trans (min_le_right _ _)
+    linarith [hα₁.1]
+  have hRA : RegularAverageConstants G A.L C c := hAL ▸ hR
+  have hLA : 28 ≤ A.L := hAL ▸ hL
   -- The base, the moved pairs and the product estimate on run B.
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.plaq_restrict
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pairConditions_plusDomain
-  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
+  have _ := fun B ↦ s.pairBox_of_plusDomain (B := B) hj hLA hX'
   have _ := @movedFamilyRadius_bounds
   -- The forms of the moved pairs: the second entry on run B.
   have _ := @BaseForms.curvatureMove_p_eq
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
   have _ := @BaseForms.hasCurvatureMoveBound_of_pairConditions
   -- The image under the pull-back: run A.
-  have _ := @divergenceFormsOn_pullForms
-  have _ := @fieldBounds_firstMovedField_sub
+  have _ := divergenceFormsOn_pullForms (β := QA.βd) s hRA hG hset hαrc
+  have _ := fieldBounds_firstMovedField_sub (β := QA.βd) s hRA hset hαrc
   have _ := @exists_movedForm_eq
   -- Holomorphy and the real points.
   have _ := @BaseForms.analyticAt_curvatureMove

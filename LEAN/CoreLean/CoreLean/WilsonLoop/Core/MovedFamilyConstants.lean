@@ -16,6 +16,8 @@ constants of `lem:regular-averages` together with the radius of `lem:moved-famil
 
 * `SpaceStabilityConstants hG R P a₆ c₁₅`: the conclusion of Core `prop:space-stability`(ii)
   for the derived numbers `P` of `R`, with the constants `a₆, c₁₅`.
+* `IsRegularAverageSetting G s j X U αr`: the setting of Supplement `lem:regular-averages`, a
+  domain `X` of the scale `j` and a gauge field `U` of run B on `X⁺` with small plaquettes.
 * `RegularAverageSourceBounds`, `RegularAverageLiftBounds`, `RegularAverageFieldBounds`,
   `RegularAverageRemainderBounds`: parts (i) (the averages of `ψ` and `K`, and the transpose of
   the lift), (ii) and (iii) of Supplement `lem:regular-averages` with the numbers `C, c`.
@@ -26,6 +28,8 @@ constants of `lem:regular-averages` together with the radius of `lem:moved-famil
 * `exists_spaceStabilityConstants`: Core `prop:space-stability`(ii).
 * `SpaceStabilityConstants.mono`, `RegularAverageConstants.mono`: smaller radii and a larger
   `C` keep the properties.
+* `IsLocalShift.IsRegularFamily.isRegularAverageSetting`: a regular family of the scale `n` on `X`
+  gives the setting of `lem:regular-averages` on a domain `X' ⊆ X` of the scale `j ≤ n`.
 
 ## Implementation notes
 
@@ -103,19 +107,31 @@ theorem SpaceStabilityConstants.mono [NeZero N] {hG : G.LieInput} {R : SeqDom}
 
 /-! ### The constants of Supplement `lem:regular-averages` -/
 
+/-- **The setting of Supplement `lem:regular-averages`**: `X` is a domain of the scale `j ≥ 1` of
+run A (`j ≤ k`), and `U` is a gauge field of run B on the bonds of `X⁺` whose plaquettes in `X⁺`
+are within `α_r (a_{-1}/a_j)²` of the identity, `α_r ≥ 0`. The scale `a_j` is the index `j + 1`
+of run B. The smallness `α_r ≤ c_ra` is not part of the setting: it depends on the constants. -/
+structure IsRegularAverageSetting (G : GaugeGroup N) {A : SeqDom} (s : A.IsLocalShift) (j : ℕ)
+    (X : Set (Tor (ellT A.L A.mT))) (U : Config N (SequenceAverages.N0 s.fine)) (αr : ℝ) :
+    Prop where
+  one_le : 1 ≤ j
+  le_k : j ≤ A.k
+  isLocDomain : IsLocDomain A j X
+  /-- `U` is a gauge field on the bonds of `X⁺`. -/
+  mem_carrier : ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier
+  /-- `|U(∂p) - id| ≤ α_r (a_{-1}/a_j)²` at the plaquettes of `X⁺`. -/
+  plaq_le : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
+    hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤ αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2
+  nonneg : 0 ≤ αr
+
 /-- **Supplement `lem:regular-averages`(i)** with the numbers `C, c`: on a domain `X` of the scale
 `j` of run A, for a gauge field `U` of run B on `X⁺` whose plaquettes are at most
 `α_r (a_{-1}/a_j)²`, `α_r ≤ c`, the averages `Q'₁ψ`, `Q^{(2)}_1K` (with the transports of `M(U)`
 on `X`) keep the suprema and the Hölder numbers up to `C α_r (a₀/a_j)` times the supremum. -/
 def RegularAverageSourceBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop :=
-  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → ∀ {j : ℕ}, 1 ≤ j → j ≤ A.k →
-  ∀ {X : Set (Tor (ellT A.L A.mT))}, IsLocDomain A j X →
-  ∀ {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
-    (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier) →
-    (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2) →
-    0 ≤ αr → αr ≤ c →
+  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+  ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
+    IsRegularAverageSetting G s j X U αr → αr ≤ c →
   ∀ {β : ℝ}, β ∈ Ioo (0 : ℝ) 1 →
   ∀ (K : Form2 N (SequenceAverages.N0 s.fine)) (ψ : Form0 N (SequenceAverages.N0 s.fine)),
     sup0On A X (firstQp U ψ) ≤ sup0On s.fine (plusDomain A X) ψ ∧
@@ -130,27 +146,17 @@ def RegularAverageSourceBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : �
 /-- **Supplement `lem:regular-averages`(i), the last bound**: `‖𝓛(U)ᵀp‖_∞ ≤ C‖p‖_∞` on the
 interior bonds of `X` against the interior bonds of `X⁺`. -/
 def RegularAverageLiftBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop :=
-  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → ∀ {j : ℕ}, 1 ≤ j → j ≤ A.k →
-  ∀ {X : Set (Tor (ellT A.L A.mT))}, IsLocDomain A j X →
-  ∀ {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
-    (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier) →
-    (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2) →
-    0 ≤ αr → αr ≤ c → ∀ (p : Form1 N (SequenceAverages.N0 s.fine)),
+  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+  ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
+    IsRegularAverageSetting G s j X U αr → αr ≤ c → ∀ (p : Form1 N (SequenceAverages.N0 s.fine)),
     supInteriorOn A X (s.torusLiftT U p) ≤ C * supInteriorOn s.fine (plusDomain A X) p
 
 /-- **Supplement `lem:regular-averages`(ii)** with the numbers `C, c`: the linear part `Q₁ = Q(U)`
 of the first average. -/
 def RegularAverageFieldBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop :=
-  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → ∀ {j : ℕ}, 1 ≤ j → j ≤ A.k →
-  ∀ {X : Set (Tor (ellT A.L A.mT))}, IsLocDomain A j X →
-  ∀ {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
-    (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier) →
-    (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2) →
-    0 ≤ αr → αr ≤ c →
+  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+  ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
+    IsRegularAverageSetting G s j X U αr → αr ≤ c →
   ∀ {β : ℝ}, β ∈ Ioo (0 : ℝ) 1 → ∀ (Z : Form1 N (SequenceAverages.N0 s.fine)),
     sup1On A X (firstQ U Z) ≤ C * sup1On s.fine (plusDomain A X) Z ∧
     sp A.L A.k j ^ 2 * supGradOn A X (s.twoRunAverage U) (firstQ U Z) ≤
@@ -165,14 +171,9 @@ def RegularAverageFieldBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ
 /-- **Supplement `lem:regular-averages`(iii)** with the numbers `C, c`: the difference of the
 remainders `r₁` of `eq:moved-average-field` at `U`. -/
 def RegularAverageRemainderBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop :=
-  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → ∀ {j : ℕ}, 1 ≤ j → j ≤ A.k →
-  ∀ {X : Set (Tor (ellT A.L A.mT))}, IsLocDomain A j X →
-  ∀ {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
-    (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier) →
-    (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2) →
-    0 ≤ αr → αr ≤ c →
+  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+  ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
+    IsRegularAverageSetting G s j X U αr → αr ≤ c →
   ∀ {β : ℝ}, β ∈ Ioo (0 : ℝ) 1 → ∀ {Z₁ Z₂ : Form1 N (SequenceAverages.N0 s.fine)} {ϱ₁ ϱ₂ : ℝ},
     sp A.L A.k j * sup1On s.fine (plusDomain A X) Z₁ +
       sp A.L A.k j ^ 2 * supGradOn s.fine (plusDomain A X) U Z₁ ≤ ϱ₁ →
@@ -202,8 +203,9 @@ variable [NeZero N] {L : ℕ} {C c C' c' : ℝ}
 
 theorem RegularAverageSourceBounds.mono (h : RegularAverageSourceBounds G L C c) (hC : C ≤ C')
     (hc : c' ≤ c) : RegularAverageSourceBounds G L C' c' := by
-  intro A s hA j hj hjk X hX U αr hU hplaq hαr hαrc β hβ K ψ
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := h s hA hj hjk hX hU hplaq hαr (hαrc.trans hc) hβ K ψ
+  intro A s hA j X U αr hset hαrc β hβ K ψ
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := h s hA hset (hαrc.trans hc) hβ K ψ
+  have hαr := hset.nonneg
   have ha : 0 ≤ a0 A / sp A.L A.k j :=
     div_nonneg (a0_pos (S := A)).le (Lattices.sp_pos (k := A.k) A.Lpos j).le
   refine ⟨h₁, h₂, h₃.trans ?_, h₄.trans ?_⟩ <;>
@@ -212,15 +214,16 @@ theorem RegularAverageSourceBounds.mono (h : RegularAverageSourceBounds G L C c)
 
 theorem RegularAverageLiftBounds.mono (h : RegularAverageLiftBounds G L C c) (hC : C ≤ C')
     (hc : c' ≤ c) : RegularAverageLiftBounds G L C' c' := by
-  intro A s hA j hj hjk X hX U αr hU hplaq hαr hαrc p
-  refine (h s hA hj hjk hX hU hplaq hαr (hαrc.trans hc) p).trans ?_
+  intro A s hA j X U αr hset hαrc p
+  refine (h s hA hset (hαrc.trans hc) p).trans ?_
   gcongr
   exact supOn_nonneg fun _ ↦ norm_nonneg _
 
 theorem RegularAverageFieldBounds.mono (h : RegularAverageFieldBounds G L C c) (hC : C ≤ C')
     (hc : c' ≤ c) : RegularAverageFieldBounds G L C' c' := by
-  intro A s hA j hj hjk X hX U αr hU hplaq hαr hαrc β hβ Z
-  obtain ⟨h₁, h₂, h₃⟩ := h s hA hj hjk hX hU hplaq hαr (hαrc.trans hc) hβ Z
+  intro A s hA j X U αr hset hαrc β hβ Z
+  obtain ⟨h₁, h₂, h₃⟩ := h s hA hset (hαrc.trans hc) hβ Z
+  have hαr := hset.nonneg
   have hsp := (Lattices.sp_pos (k := A.k) A.Lpos j).le
   have ha : 0 ≤ a0 A / sp A.L A.k j := div_nonneg (a0_pos (S := A)).le hsp
   have h1 : 0 ≤ sup1On s.fine (plusDomain A X) Z := supOn_nonneg fun _ ↦ norm_nonneg _
@@ -229,7 +232,7 @@ theorem RegularAverageFieldBounds.mono (h : RegularAverageFieldBounds G L C c) (
 
 theorem RegularAverageRemainderBounds.mono (h : RegularAverageRemainderBounds G L C c)
     (hC : C ≤ C') (hc : c' ≤ c) : RegularAverageRemainderBounds G L C' c' := by
-  intro A s hA j hj hjk X hX U αr hU hplaq hαr hαrc β hβ Z₁ Z₂ ϱ₁ ϱ₂ h₁ h₂ hϱ
+  intro A s hA j X U αr hset hαrc β hβ Z₁ Z₂ ϱ₁ ϱ₂ h₁ h₂ hϱ
   have hsp := (Lattices.sp_pos (k := A.k) A.Lpos j).le
   have hnorm : ∀ Z : Form1 N (SequenceAverages.N0 s.fine), 0 ≤
       sp A.L A.k j * sup1On s.fine (plusDomain A X) Z +
@@ -238,7 +241,7 @@ theorem RegularAverageRemainderBounds.mono (h : RegularAverageRemainderBounds G 
       (mul_nonneg (sq_nonneg _) (supOn_nonneg fun _ ↦ norm_nonneg _))
   have hϱ₁ := (hnorm Z₁).trans h₁
   have hϱ₂ := (hnorm Z₂).trans h₂
-  refine (h s hA hj hjk hX hU hplaq hαr (hαrc.trans hc) hβ h₁ h₂ (hϱ.trans hc)).of_le ?_
+  refine (h s hA hset (hαrc.trans hc) hβ h₁ h₂ (hϱ.trans hc)).of_le ?_
   have ha : 0 ≤ (a0 A / sp A.L A.k j) ^ (1 - β) :=
     Real.rpow_nonneg (div_nonneg (a0_pos (S := A)).le hsp) _
   gcongr
@@ -259,5 +262,38 @@ theorem RegularAverageConstants.mono [NeZero N] {L : ℕ} {C c C' c' : ℝ}
   remainder := RegularAverageRemainderBounds.mono h.remainder hC hc'
 
 end WilsonLoop
+
+namespace Lattices.SeqDom.IsLocalShift
+
+variable [NeZero N] {hG : G.LieInput} {A : SeqDom} {s : A.IsLocalShift}
+  {QA : PairSetting hG A} {QB : PairSetting hG s.fine}
+  {Lt : Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A)}
+
+/-- **The setting of `lem:regular-averages` on `X'`** (Supplement `lem:moved-families`, the base):
+for a regular family of the scale `n` on `X` and a domain `X' ⊆ X` of the scale `j ≤ n`, the
+plaquettes of `U` in `X'⁺` are within `(a_j/a_n)² α_r (a_{-1}/a_j)² ≤ α_r (a_{-1}/a_j)²` of the
+identity. -/
+theorem IsRegularFamily.isRegularAverageSetting {n j : ℕ} {X X' : Set (Tor (ellT A.L A.mT))}
+    {α₀ α₁ αr : ℝ} {U : Config N (SequenceAverages.N0 s.fine)} {F : ℂ → BaseForms N s.fine}
+    (h : s.IsRegularFamily QA QB Lt n X α₀ α₁ αr U F) (hαr : 0 ≤ αr) (hXX : X' ⊆ X)
+    (hX' : IsLocDomain A j X') (hj : 1 ≤ j) (hjn : j ≤ n) (hn : n ≤ A.k) :
+    WilsonLoop.IsRegularAverageSetting G s j X' U αr where
+  one_le := hj
+  le_k := hjn.trans hn
+  isLocDomain := hX'
+  mem_carrier μ x hx := by
+    have hp := preimage_mono (f := s.fine.ef) (cthickening_subset_of_subset (6 * a0 A) hXX)
+    exact h.real_mem μ x ⟨hp hx.1, hp hx.2⟩
+  plaq_le μ ν x hne hx := by
+    have hsp := Lattices.sp_pos (k := A.k) A.Lpos n
+    have hle : (sp A.L A.k j / sp A.L A.k n) ^ 2 ≤ 1 :=
+      pow_le_one₀ (div_nonneg (Lattices.sp_pos (k := A.k) A.Lpos j).le hsp.le)
+        ((div_le_one hsp).2 (A.sp_mono hjn))
+    refine (h.plaq_restrict hXX j hne hx).trans ?_
+    gcongr
+    exact mul_le_of_le_one_left hαr hle
+  nonneg := hαr
+
+end Lattices.SeqDom.IsLocalShift
 
 end CoreLean

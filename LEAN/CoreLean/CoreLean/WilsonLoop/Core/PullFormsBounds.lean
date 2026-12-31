@@ -32,22 +32,17 @@ open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages Retai
   RetainedVariational PairConcrete LatticePaths WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WilsonLoop
 
 /-- **`Π` maps forms of size `γ` on `X⁺` to forms of size `2Cγ` on `X`** (Supplement
-`lem:regular-averages`(i) read on `DivergenceFormsOn`). -/
-theorem divergenceFormsOn_pullForms [NeZero N] {C c : ℝ} (hC : 1 ≤ C)
-    {A : SeqDom} (s : A.IsLocalShift) (hR : RegularAverageSourceBounds G A.L C c)
-    (hRl : RegularAverageLiftBounds G A.L C c) (hG : G.LieInput) {j : ℕ} (hj : 1 ≤ j)
-    (hjk : j ≤ A.k) {X : Set (Tor (ellT A.L A.mT))}
-    (hX : IsLocDomain A j X) {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
-    (hU : ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier)
-    (hplaq : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2)
-    (hαr : 0 ≤ αr) (hαrc : αr ≤ c) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) 1) {γ : ℝ}
+`lem:regular-averages`(i) read on `DivergenceFormsOn`; its proof uses `α_r ≤ c_ra ≤ 1 ≤ C_ra`
+from `RegularAverageConstants`). -/
+theorem divergenceFormsOn_pullForms [NeZero N] {C c : ℝ} {A : SeqDom} (s : A.IsLocalShift)
+    (hR : RegularAverageConstants G A.L C c) (hG : G.LieInput) {j : ℕ}
+    {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
+    (hset : IsRegularAverageSetting G s j X U αr) (hαrc : αr ≤ c) {β : ℝ}
+    (hβ : β ∈ Ioo (0 : ℝ) 1) {γ : ℝ}
     {J : Form1 N (SequenceAverages.N0 s.fine)} {K : Form2 N (SequenceAverages.N0 s.fine)}
     {ψ : Form0 N (SequenceAverages.N0 s.fine)} {p : Form1 N (SequenceAverages.N0 s.fine)}
     (hD : DivergenceFormsOn s.fine hG β (plusDomain A X) U (j + 1) γ J K ψ p) :

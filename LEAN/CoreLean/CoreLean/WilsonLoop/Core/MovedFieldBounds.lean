@@ -35,22 +35,16 @@ open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages Retai
   RetainedVariational PairConcrete LatticePaths WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WilsonLoop
 
 /-- **`Y_U(A' + Z) - Y_U(A')`** has the three numbers at most `6Cρ + ` the remainder bound
-(Supplement `lem:moved-families`, the image under `P`). -/
-theorem fieldBounds_firstMovedField_sub [NeZero N] {C c : ℝ}
-    {A : SeqDom} (s : A.IsLocalShift) (hRf : RegularAverageFieldBounds G A.L C c)
-    (hRr : RegularAverageRemainderBounds G A.L C c) {j : ℕ} (hj : 1 ≤ j) (hjk : j ≤ A.k)
-    {X : Set (Tor (ellT A.L A.mT))} (hX : IsLocDomain A j X)
+(Supplement `lem:moved-families`, the image under `P`, from `lem:regular-averages`(ii) and (iii);
+the part `6Cρ` uses `α_r ≤ c_ra ≤ 1 ≤ C_ra` from `RegularAverageConstants`). -/
+theorem fieldBounds_firstMovedField_sub [NeZero N] {C c : ℝ} {A : SeqDom} (s : A.IsLocalShift)
+    (hR : RegularAverageConstants G A.L C c) {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
     {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
-    (hU : ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, U μ x ∈ G.carrier)
-    (hplaq : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x →
-      hs ((CoreLean.plaq U μ ν x : Mat) - 1) ≤
-        αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2)
-    (hαr : 0 ≤ αr) (hαrc : αr ≤ c) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) 1)
+    (hset : IsRegularAverageSetting G s j X U αr) (hαrc : αr ≤ c) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) 1)
     {A' Z : Form1 N (SequenceAverages.N0 s.fine)} {σ ρ : ℝ}
     (hA' : sp A.L A.k j * sup1On s.fine (plusDomain A X) A' +
       sp A.L A.k j ^ 2 * supGradOn s.fine (plusDomain A X) U A' ≤ σ)

@@ -49,9 +49,11 @@ variable [NeZero N] {hG : G.LieInput} {A : SeqDom} {s : A.IsLocalShift}
   {Lt : Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A)}
 
 /-- A box of cubes of the grid of the scale `j + 1` of run B whose image lies in `X⁺` lies in
-`X`, for a domain `X` of the scale `j` of run A (the collar `6a₀` is thinner than a cube). -/
-theorem pairBox_of_plusDomain (s : A.IsLocalShift) {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
-    (hX : IsLocDomain A j X) {B : RetainedGauge.CoverGridBox}
+`X`, for a domain `X` of the scale `j ≥ 1` of run A and `L ≥ 28` (the collar `6a₀` is thinner
+than a cube, of side at least `a_j ≥ 28a₀`). For `j = 0` and small `L^{m_M}` a cube next to `X`
+can lie in `X⁺`. -/
+theorem pairBox_of_plusDomain (s : A.IsLocalShift) {j : ℕ} (hj : 1 ≤ j) (hL : 28 ≤ A.L)
+    {X : Set (Tor (ellT A.L A.mT))} (hX : IsLocDomain A j X) {B : RetainedGauge.CoverGridBox}
     (hB : PairBox s.fine (plusDomain A X) (j + 1) B) : PairBox s.fine X (j + 1) B := sorry
 
 /-- **The base of a regular family on `X'⁺`** satisfies the conditions (i)–(iii) of
@@ -60,8 +62,8 @@ the base of the moved pairs). -/
 theorem IsRegularFamily.pairConditions_plusDomain {n j : ℕ} {X X' : Set (Tor (ellT A.L A.mT))}
     {α₀' α₁' αr α₀X α₁X : ℝ} {U : Config N (SequenceAverages.N0 s.fine)}
     {F : ℂ → BaseForms N s.fine} (h : s.IsRegularFamily QA QB Lt (n + 1) X α₀' α₁' αr U F)
-    (hX : IsLocDomain A (n + 1) X) (hX' : IsLocDomain A j X') (hXX : X' ⊆ X) (hj : j ≤ n)
-    (hn : n + 1 ≤ A.k)
+    (hX : IsLocDomain A (n + 1) X) (hX' : IsLocDomain A j X') (hXX : X' ⊆ X) (hj₁ : 1 ≤ j)
+    (hj : j ≤ n) (hn : n + 1 ≤ A.k) (hL : 28 ≤ A.L)
     (h₀ : 3 * (sp A.L A.k j / sp A.L A.k (n + 1)) * α₀' ≤ α₀X)
     (h₀' : (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * αr +
       10 * (sp A.L A.k j / sp A.L A.k (n + 1)) * α₁' ≤ α₀X)
