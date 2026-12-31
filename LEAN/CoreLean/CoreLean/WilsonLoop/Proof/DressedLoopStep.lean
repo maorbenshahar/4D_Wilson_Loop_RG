@@ -216,6 +216,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `lem:two-lattice-current` for `lem:difference-trivial-base`.
   have _ := @exists_twoLatticeCurrent
   have _ := @exists_twoLatticeCurrent_straightLiftT
+  -- Compare the two runs at shared scales (Supplement `S-lem:matched-terms`).
+  have _ := @Label.AgreeShifted.largeCubes_succ_of_one_le
+  -- For [WL] `lem:infinite-volume`, use the frame's minimiser constants on the chain,
+  -- then restrict the block bounds to the choices of `app:constants`.
+  have _ := @ZeroCouplingSetting.eventually_ofFrame
+  have _ := @ZeroCouplingSetting.exists_stepBeta_eq
+  have _ := @ZeroCouplingSetting.exists_levelNormalisationStep
+  have _ := @ZeroCouplingSetting.eventually_levelFluctuationStep_of_stepTheorem
+  have _ := @ZeroCouplingSetting.blockRegime_neBot
+  have _ := @ZeroCouplingSetting.wlRegime_eq_wlBlockRegime
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
