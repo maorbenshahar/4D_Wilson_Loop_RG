@@ -1555,6 +1555,8 @@ public import CoreLean.WilsonLoop.Core.InteriorReading
 public import CoreLean.WilsonLoop.Core.InterpolatedGauge
 public import CoreLean.WilsonLoop.Core.InterpolatedGaugeFamily
 public import CoreLean.WilsonLoop.Core.InterpolatedGaugeMoves
+public import CoreLean.WilsonLoop.Core.InterpolatedOperators
+public import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 public import CoreLean.WilsonLoop.Core.InvariantCore
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
