@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -876,6 +877,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  -- Supplement `lem:change-of-base`(iii), the transposed lift near the trivial configuration.
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_le
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_const_le
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
