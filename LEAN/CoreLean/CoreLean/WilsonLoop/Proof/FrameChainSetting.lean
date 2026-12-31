@@ -37,11 +37,10 @@ level `j + 1` is the sequence at that level of the chain (`ZeroCouplingSetting.l
 
 ## Implementation notes
 
-* **The minimiser of the frame.**  The frames of `step_density_tori` have the numbers of
-  `thm:minimiser` of upstream's `GroundStage`, at which `thm:minimiser` holds (`GroundStage.hK`),
-  but neither the frame nor its `StepWorld` keeps that fact.  It is taken as the hypothesis
-  `StepFrame.HasMinimalOrbit` until upstream exports it (`MathePhysics/4D_Wilson_Loop_RG#96`,
-  proposals X5 and X5′).
+* **The minimiser of the frame.**  A frame does not keep the fact that `thm:minimiser` holds at
+  its numbers, so it is the hypothesis `StepFrame.HasMinimalOrbit` here.  The frames of
+  `exists_stepWorld_tori` and `step_density_tori` have it: their numbers are given ones at which
+  `thm:minimiser` holds (`DensityConstants.HasMinimiser.isMinimalOrbit`).
 * **The block exponent and the separation.**  The setting of a frame takes its own block exponent
   `e` and separation, not those of the frame: the objects on the tori of the chain do not read them
   (`torusLevelFunctional_congr_params`), and the coefficient of the frame's step functional needs
@@ -135,10 +134,10 @@ variable {C : CubeSystem} (Φ : StepFrame C G)
 /-- **The conclusion of `thm:minimiser` holds at the numbers of the frame** (Core
 `thm:minimiser`): the numbers `Φ.c.minimiser` with the log radius `Φ.c.r`.
 
-The frames of `step_density_tori` have it: their numbers are those of upstream's `GroundStage`,
-whose field `hK` is this statement, but it is not kept by the frame, its `StepWorld` or the
-conclusion of `exists_stepWorld_tori`.  It is a hypothesis of the statements here until upstream
-exports it (`MathePhysics/4D_Wilson_Loop_RG#96`, proposals X5 and X5′). -/
+The frames of `exists_stepWorld_tori` and `step_density_tori` have it, by the clause `HasMinimiser`
+of these theorems (`DensityConstants.HasMinimiser.isMinimalOrbit`).  It also follows from a
+`StepWorld` at any step of the frame, by the field `isMinimalOrbit` of its setting
+(`IsHistoryFrames.hasMinimalOrbit` for the frames of a history). -/
 def HasMinimalOrbit : Prop :=
   Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG
 

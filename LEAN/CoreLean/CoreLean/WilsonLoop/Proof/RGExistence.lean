@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamily
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
+public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
@@ -185,6 +186,12 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- Package the completed induction on each torus with the prescribed coefficients.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.isWL_ofRun
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_initial_of_isFlow
+  -- The frames of a history on all larger tori: the input to the induction on the step which
+  -- constructs the runs. The numbers of the minimiser, `M_c`, `κ`, `κ₀`, `c_A`, `E^c_0`, `c_θ`,
+  -- `c_h` and `γ₅` are uniform in the tube and the history; the step constants and the other
+  -- numbers of the frames are chosen after the history (`MathePhysics/4D_Wilson_Loop_RG#95`).
+  have _ := @exists_isHistoryFrames_tori
+  have _ := @ParameterConstants.TubeSetting.IsHistoryFrames.hasMinimalOrbit
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have := hsimple.neZero
