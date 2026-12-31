@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
+import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -562,6 +563,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le
   -- The same with the bounds `K_b ε̄_j` alone, for the histories which are not fields of a run.
   have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le_of_layerPlaquettesLE.{0}
+  -- The coefficient `b` of the counterterm in that payment, fixed before the torus, the history,
+  -- the order and the fields (Core `lem:cell-energy`), at the shared data of the history.
+  have _ := @exists_forall_abs_firstCoeff_le
+  have _ := @exists_forall_abs_historyFirstCoeff_le
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
