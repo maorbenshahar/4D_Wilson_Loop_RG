@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OperationLetters
+import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
@@ -666,6 +667,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground
   have _ := @DressedLoopForm.Letter.norm_piece_le
   have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
+  -- Remove distant seeds before comparing the chains (Supplement `lem:piece-locality`).
+  -- The inner cubes agree on the common domain, and the exceptional piece reads the argument.
+  have _ := @DressedLoopForm.Letter.domains_eq_of_not_notSim.{0}
+  have _ := @DressedLoopForm.Letter.mem_innerCubes_iff_of_bodyDistance
+  have _ := @DressedLoopForm.Letter.away_iff_of_bodyDistance
+  have _ := @DressedLoopForm.Letter.piece_empty_eq_of_bodyDistance
   -- Expand the links and the quotient for each local factor (Supplement `def:letter-parts`(iii),
   -- `lem:marked-seeds`, `eq:operation-expansion`), then sum the weights of the domains in H
   -- at a cube (`eq:seed-variation`).
