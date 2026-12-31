@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
+import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 
@@ -286,6 +287,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- and the Jacobian of `eq:stage-jac` is bounded, for `prop:two-run-density-operation` and
   -- `prop:two-run-stopping`.
   have _ := @GaugeGroup.LieSpace.lintegral_le_of_exists_mem_scaled_opShell.{0}
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the telescope
+  -- with the A prefix), for the product `P_X` of Core `eq:operation-factors` with its cascade and
+  -- its box, for `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @Label.IsSmallOld.posPart_operationAverageProduct_sub_le
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
