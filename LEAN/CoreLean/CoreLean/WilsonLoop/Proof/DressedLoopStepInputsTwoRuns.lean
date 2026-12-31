@@ -59,6 +59,7 @@ import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
+import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
@@ -348,6 +349,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- on the excess, combined for the factor `𝔗_n(X; ·)` of an untreated component, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @CoreTerm.weightedMass_excess_le
+  -- Supplement `sec:two-run-density-operation`, the cancellation before `eq:gauge-exp-change`: the
+  -- gauge action of a stage at two axial references with the same fluctuation, at the mean
+  -- transports of a holomorphic chart, `C (δ'_j)² ξ_n` per site, for (K6).
+  have _ := @Scales.abs_re_complexGaugeFixing_sub_le.{0, 0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
