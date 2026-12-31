@@ -5264,6 +5264,7 @@ public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
+public import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.Construction
 public import CoreLean.WilsonLoop.Proof.ConstructionConstants
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
