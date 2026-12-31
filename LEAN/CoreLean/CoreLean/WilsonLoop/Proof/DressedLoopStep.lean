@@ -45,6 +45,7 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
@@ -96,7 +97,7 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 
 * `ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`: **[WL]
   `thm:inductive-step`** in the strong class, at one new term, with the step factors of the
-  construction recovered from the run (`sorry`).
+  construction recovered from the run, from the claims of `Proof/InductiveStepAssembly.lean`.
 * `ParameterConstants.TubeSetting.exists_isEnsembleFullyDressedAt`: the induction in the strong
   class: at every step there are fully dressed forms on the terms.
 * `ParameterConstants.TubeSetting.exists_isEnsembleDressedAt`: **[WL] `cor:dressed-every-step`**,
@@ -142,7 +143,7 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ}
 
-/-- **[WL] `thm:inductive-step`, in the strong class, at one new term** (`sorry`): for the
+/-- **[WL] `thm:inductive-step`, in the strong class, at one new term**: for the
 constants `C` of the construction chosen before `γ` whose exponents satisfy the conditions of
 stage 0 of [WL] `app:constants` (`ConstructionExponents.IsStageZero`), and every `Λ_* ≥ 2` with
 `L ≥ L₀(Λ_*)`, there are a positive nonincreasing bound `γ_♯(c)` on the coupling `γ_q` of the
@@ -238,7 +239,17 @@ would absorb the logarithm of a ratio which no hypothesis bounds within the budg
 `C_𝐑` first, then `C^𝐑_cr ≥ 2 C_𝐑` for the cross groups in `eq:cross-bound`
 (`lem:cross-wrapping`(i), `DressedRunConstants.CRcr`), then the remainder constants
 `C^R_E`, `c^R_E`, `C^{𝐑×}_E`. Supplement `S-prop:operation-groups`(iv) makes `C_𝐑` depend
-only on the construction, `Λ_*` and the input bounds of the class. -/
+only on the construction, `Λ_*` and the input bounds of the class.
+
+**The skeleton of the proof** (`Proof/InductiveStepAssembly.lean`).  The statement is the claim
+`claim_newLoop` (`InductiveStepClaim.exists_newLoop`: the thresholds of the constants of the class,
+`InductiveThresholds`, are met by constants nondecreasing in `c_𝒞`), which follows from four
+claims (`sorry`): a regrouped form with a flat part (`InductiveStepData.IsRegroupedForm`,
+`InductiveStepData.HasFlatPart`) on the terms without large-field regions, at steps without and
+with operation (`claim_regroupedForm_of_not_rStep`, `claim_regroupedForm_of_rStep`), and on the
+other terms one whose regular part lies in one of a flat term
+(`claim_regularPartIn_of_not_rStep`, `claim_regularPartIn_of_rStep`).  A regrouped form with a
+flat part gives a new form (`InductiveStepData.exists_newForm_of_isRegroupedForm`). -/
 theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
     (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
@@ -929,7 +940,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @isUnitStencil_straightLiftWeight
   have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
-  sorry
+  exact InductiveStepClaim.exists_newLoop (claim_newLoop C hC P eMc O Hc Λstar hΛ hL)
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
 `c(c_𝒞)` of `exists_isFullyDressedLoop_newLoop`, for all small `γ`, every RG construction in the
