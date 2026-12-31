@@ -5,9 +5,9 @@ public import CoreLean.WilsonLoop.Core.Label
 /-!
 # The history of a component of a label: history volume, attached exponent, birth scale
 
-[WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`) measures a component `X` of
-the region of large fields `Z_{K'}` of a labelled term at the stopping step by its *history*, the
-parts `Z_n ∩ X` of the regions of large fields of the earlier scales `n ≤ K'`:
+[WL] `eq:history-quantities` follows a component `X` of `Z_{K'}` back through the relics
+of treatments of the second class. This file studies the quantities visible in a single
+label, using the sets `Z_n ∩ X` at the earlier scales `n ≤ K'`.
 
 * the *history volume* `P(X) = ∑_{n ≤ K'} L⁴ |Z_n ∩ X|_n` (`eq:history-quantities`), with
   `|Y|_n` the number of the points of the lattice `T^{(n)}` in `Y`;
@@ -17,9 +17,8 @@ parts `Z_n ∩ X` of the regions of large fields of the earlier scales `n ≤ K'
   `C_w = C_fam + 1`, and the proof of `lem:term-bound` bounds the costs of the local terms per
   cube in this way: every exponent with `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` is at most `C_w P(X)`, with
   equality when `C_{A,n} = C_w L⁴ (M R_n)⁴` and the sets `Z_n ∩ X` are unions of cubes of `𝗋_n`;
-* the *birth scale* `b(X)`, the least scale at which the region of large fields meets `X`
-  (Supplement `S-def:matched-terms`(iii), [WL] `eq:young-old`), from which a matched pair is
-  *young* or *old*.
+* the *birth scale* read from the label, the least scale at which its region of large fields
+  meets a nonempty `X`. This gives the label criterion for young pairs ([WL] `eq:young-old`).
 
 This file defines these quantities for the labels of the Core (`CoreLean.WilsonLoop.Label`,
 Core `def:label`), whose regions of large fields `Label.Z` increase with the scale, and proves
@@ -38,8 +37,7 @@ number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
   `eq:history-quantities`).
 * `CoreLean.WilsonLoop.Label.attachedExponent`: the exponent `∑_n C_{A,n} #_n(Z_n ∩ X)` of the
   costs per cube ([WL] `eq:attached-weight`, `lem:term-bound`), for given constants `C_{A,n}`.
-* `CoreLean.WilsonLoop.Label.birthScale`: the birth scale `b(X)` (Supplement
-  `S-def:matched-terms`(iii)).
+* `CoreLean.WilsonLoop.Label.birthScale` reads the first scale meeting `X` from the label.
 * `CoreLean.WilsonLoop.Label.IsYoung`: every component of the region of large fields at the order
   of the label is born at a scale `≥ j` ([WL] `eq:young-old`).
 
@@ -78,8 +76,12 @@ number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
   (`CubeSystem.rCubeCount_mul_eq_pointCount`: `#_n(Z_n) (M R_n)⁴ = |Z_n|_n`).  The bound
   `∑_n C_{A,n} #_n(Z_n ∩ X) ≤ C_w P(X)` uses only `#_n(Y) (M R_n)⁴ ≤ |Y|_n`
   (`CubeSystem.rCubeCount_mul_le_pointCount`), which holds for the inner count of every set.
-* The birth scale is an infimum over all scales; it is the source's least scale for every
-  nonempty set, because `Z_n = 𝕋` above the order of the label.
+* For every nonempty set the infimum in `Label.birthScale` is attained, since `Z_n = 𝕋` above
+  the order of the label. Supplement `S-def:matched-terms`(iii) takes the least shared scale
+  in the component's history, the minimum of the predecessor births at a merger. A treatment
+  of the first class ends the history. A treatment of the second class continues it through
+  the relic even when the new label erases earlier regions. The label can then give a later
+  birth and a smaller volume (see `TermGenealogy.historyVolume_label_le_historyVolume`).
 
 ## References
 
@@ -162,6 +164,20 @@ variable {C}
 theorem rCubeCount_of_le {n : ℕ} (hn : n ≤ C.k) (Y : Finset (Site C.size)) :
     C.rCubeCount n Y = #((C.r n hn).inner Y) := by
   simp [rCubeCount, hn]
+
+/-- For a union of cubes of `𝗋_n`, the count in [WL] `eq:history-quantities` uses exactly
+the covering cubes of Core `eq:summed-step`. -/
+theorem cubeCount_eq_card_cover {n : ℕ} (hn : n ≤ C.k) {X : Finset (C.pi n hn).Idx}
+    (hX : (C.r n hn).IsUnion ((C.pi n hn).unionSites X)) :
+    C.rCubeCount n ((C.pi n hn).unionSites X) =
+      #(CubeGrid.cover (C.pi n hn) (C.r n hn) X) := by
+  have hdvd := C.pi_side_dvd_r hn
+  rw [rCubeCount_of_le hn]
+  apply congrArg Finset.card
+  apply Subset.antisymm
+  · rw [← CubeGrid.unionSites_subset_unionSites, hX.unionSites_inner]
+    exact CubeGrid.unionSites_subset_cover hdvd X
+  · rw [CubeGrid.cover_subset_iff_unionSites hdvd, hX.unionSites_inner]
 
 @[simp]
 theorem rCubeCount_empty (n : ℕ) : C.rCubeCount n ∅ = 0 := by
@@ -345,9 +361,9 @@ namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 
-/-- **The birth scale** `b(X)` of a set `X` of fine sites (Supplement `S-def:matched-terms`(iii),
-[WL] `eq:young-old`): the least scale at which the region of large fields of the label meets `X`.
--/
+/-- **Birth scale read from a label** ([WL] `eq:young-old`). For nonempty `X` this is the
+least scale at which the label's large-field region meets `X`. The birth by descent of
+Supplement `S-def:matched-terms`(iii) can be earlier when a relic retains the history. -/
 noncomputable def birthScale (X : Finset (Site C.size)) : ℕ :=
   sInf {n | (ℓ.Z n ∩ X).Nonempty}
 

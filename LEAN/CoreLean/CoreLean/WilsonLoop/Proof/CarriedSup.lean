@@ -10,9 +10,9 @@ public import CoreLean.WilsonLoop.Proof.InsertionTotal
 # Carried groups in the supremum clause — [WL] `prop:carried-sup`
 
 `tsum_excess_le` sums over the steps of production. The production input includes θ,
-which `FullDressedLoopForm.madeWeight` alone omits. The set P is arbitrary. Apply the
-result to deviation groups from ordinary steps. The species estimates for regular groups
-made by an operation remain unclear.
+which `FullDressedLoopForm.madeWeight` alone omits. The set P is arbitrary. P may be the whole
+deviation species: by the proof of [WL] `lem:cross-wrapping`(i), `eq:production-clause`
+includes the groups made by the operation.
 
 `tsum_carried_sup_le` adds the contribution of the real backgrounds, bounded by summation
 by parts against the supremum at each level. `tsum_sup_clause_le` includes the new groups.

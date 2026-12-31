@@ -281,7 +281,7 @@ theorem eventually_isCoordinateSetting_chainReference [ConnectedSpace G.carrier]
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)).toConfig
           (torusReference P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
             Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj (W q)).toConfig := by
-  refine eventually_regime_iff.2 ⟨L, fun P hL ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ hL ↦ ?_⟩
   obtain ⟨β, hβ, h⟩ := StepPoint.eventually_smallRegularSteps_iff.1
     (DomainSeq.exists_isNearTrivialWith_stepBackground_of_le P.isLogRadius
       G.lieInput_of_compactSpace L)

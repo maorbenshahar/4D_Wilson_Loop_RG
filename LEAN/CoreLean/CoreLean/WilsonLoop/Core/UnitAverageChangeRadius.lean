@@ -3,13 +3,15 @@ module
 public import CoreLean.WilsonLoop.Core.AvgLoopsLtIn
 public import CoreLean.WilsonLoop.Core.RealUnitAverage
 public import CoreLean.WilsonLoop.Core.UnitAverageBondBridge
+public import CoreLean.WilsonLoop.Core.UnitLocalOperators
 
 /-!
 # The maps of the unit average at two log radii
 
 Where the loops lie strictly inside both balls, the derivatives of Core
 `def:unit-average` agree with their holomorphic versions. The lift, the projection
-and the central factor of `eq:jacobian` only require this on the chosen bonds.
+and the central factor of `eq:jacobian` only require this on the chosen bonds; for the
+central derivative this is upstream's `unitQc_eq_of_avgLoopsLtAt`.
 -/
 
 @[expose] public section
@@ -26,12 +28,6 @@ theorem unitQ_congr_radius (hL : Odd L) (h : V.AvgLoopsLtIn r L)
     (h' : V.AvgLoopsLtIn r' L) : unitQ r L V = unitQ r' L V := by
   refine ContinuousLinearMap.ext fun B ↦ funext fun μ ↦ funext fun y ↦ ?_
   rw [unitQ_apply_eq_Qpl hL (h μ y), unitQ_apply_eq_Qpl hL (h' μ y)]
-
-/-- The central derivative in Core `def:unit-average`(ii) only needs the loops at `c`. -/
-theorem unitQc_congr_radius (hL : Odd L) {V : Config N (L * m)} {c : Fin 4 × Site m}
-    (hV : V.AvgLoopsLtAt r L c.1 c.2) (hV' : V.AvgLoopsLtAt r' L c.1 c.2) :
-    unitQc r L V c = unitQc r' L V c := by
-  rw [unitQc_eq_qc hL hV, unitQc_eq_qc hL hV']
 
 section Loops
 
@@ -58,7 +54,7 @@ theorem unitProj_congr_radius : unitProj r L V cs = unitProj r' L V cs := by
 theorem centralFactor_congr_radius (hG : G.LieInput) :
     centralFactor hG r L V cs = centralFactor hG r' L V cs := by
   refine Finset.prod_congr rfl fun c hc ↦ ?_
-  rw [unitQcLie, unitQcLie, unitQc_congr_radius hL (h c hc) (h' c hc)]
+  rw [unitQcLie, unitQcLie, unitQc_eq_of_avgLoopsLtAt hL (h c hc) (h' c hc)]
 
 end Loops
 

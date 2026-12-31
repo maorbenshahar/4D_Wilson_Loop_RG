@@ -55,19 +55,24 @@ variable {m : ℕ} {ι : Type*} [Fintype ι] {D : ι → Finset (Fin 4 → ZMod 
 def IsInternallyMarked (D : ι → Finset (Fin 4 → ZMod m)) (M : Finset (Fin 4 → ZMod m)) : Prop :=
   IsMarkedPolymer (fun i : marksIn D M ↦ D i) M
 
-/-- Every member of a Core family has the internal links of [WL] `prop:marked-polymers`. -/
-theorem IsMarkedFamily.isInternallyMarked {𝔐} (h : IsMarkedFamily D 𝔐) (hM : M ∈ 𝔐) :
-    IsInternallyMarked D M := by
-  obtain ⟨hc, i, hi⟩ := h.isMarkedPolymer M hM
-  refine ⟨?_, ⟨i, mem_marksIn.2 hi⟩, hi⟩
+/-- **The internal links are all the links** when every set `D_G` with a cube in `M` lies in `M`:
+the links through the other sets do not join cubes of `M`. -/
+theorem isInternallyMarked_iff (h : ∀ x, (D x ∩ M).Nonempty → D x ⊆ M) :
+    IsInternallyMarked D M ↔ IsMarkedPolymer D M := by
   have eq : (linkGraph (fun i : marksIn D M ↦ D i)).induce (M : Set _) =
       (linkGraph D).induce (M : Set _) := by
     ext a b
     simp only [SimpleGraph.induce_adj, linkGraph, SimpleGraph.sup_adj, SimpleGraph.fromSets_adj]
     exact or_congr Iff.rfl (and_congr Iff.rfl
       ⟨fun ⟨j, ha, hb⟩ ↦ ⟨j, ha, hb⟩, fun ⟨j, ha, hb⟩ ↦
-        ⟨⟨j, mem_marksIn.2 (h.subset_of_inter_nonempty hM ⟨a, mem_inter.2 ⟨ha, a.2⟩⟩)⟩, ha, hb⟩⟩)
-  rwa [eq]
+        ⟨⟨j, mem_marksIn.2 (h j ⟨a, mem_inter.2 ⟨ha, a.2⟩⟩)⟩, ha, hb⟩⟩)
+  rw [IsInternallyMarked, IsMarkedPolymer, IsMarkedPolymer, eq]
+  exact and_congr Iff.rfl ⟨fun ⟨i, hi⟩ ↦ ⟨i, hi⟩, fun ⟨i, hi⟩ ↦ ⟨⟨i, mem_marksIn.2 hi⟩, hi⟩⟩
+
+/-- Every member of a Core family has the internal links of [WL] `prop:marked-polymers`. -/
+theorem IsMarkedFamily.isInternallyMarked {𝔐} (h : IsMarkedFamily D 𝔐) (hM : M ∈ 𝔐) :
+    IsInternallyMarked D M :=
+  (isInternallyMarked_iff fun _ ↦ h.subset_of_inter_nonempty hM).2 (h.isMarkedPolymer M hM)
 
 end Cubes
 

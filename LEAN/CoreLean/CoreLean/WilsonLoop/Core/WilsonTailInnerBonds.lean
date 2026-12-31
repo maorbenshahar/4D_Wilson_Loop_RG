@@ -242,8 +242,7 @@ theorem sc_le_labelSeqOn_of_wilsonInnerWeight (hL : 28 ≤ C.L)
   refine mem_inter.2 ⟨ℓ.le_sc_iff.1 le_rfl, minimalDomain_anti (ℓ.sc_le z) ?_⟩
   refine mem_minimalDomain_of_distGE (Nat.add_le_add 𝔟.heMc ℓ.ord_le) fun y hy v hv ↦ ?_
   obtain rfl := (mem_singleton.1 hv).symm
-  have h : width ≤ 2 * dinf z y :=
-    le_two_mul_dinf_of_wilsonInnerWeight_ne_zero hp hz (mem_compl.1 hy)
+  have h : width ≤ 2 * dinf z y := by_contra fun h ↦ hp (ite_eq_right fun H ↦ h (H z hz y hy))
   have ht := minimalDepth_le_four_mul (S := C.toScales) (by omega) 𝔟.M₁_le n
   rw [mul_assoc 4] at ht
   rw [dinf_comm y]
@@ -315,8 +314,7 @@ theorem wilsonInner_distance (hL : 28 ≤ C.L) (hp : p.2.1 < p.2.2)
   refine le_trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left
     (Nat.cast_le.2 (show m - j - 2 ≤ n - j - 2 by omega)) (by positivity)))
     (inner_layers (ℓ := ℓ) (X := X) 𝔟 hx (key hΩ) ?_)
-  have hd : width ≤ 2 * dinf z u :=
-    le_two_mul_dinf_of_wilsonInnerWeight_ne_zero hw hz (mem_compl.1 hu)
+  have hd : width ≤ 2 * dinf z u := by_contra fun h ↦ hw (ite_eq_right fun H ↦ h (H z hz u hu))
   have := (SmallFieldBlocks.dinf_bc_lt (D).toDomSeq z).le.trans
     (Nat.pow_le_pow_right C.L_pos (hsc.trans (ℓ.sc_le z)))
   have := dinf_triangle z (SmallFieldBlocks.bc (D).toDomSeq z) u

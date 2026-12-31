@@ -199,7 +199,7 @@ theorem exists_analyticAt_levelGamV_and_norm_le [ConnectedSpace G.carrier] :
   obtain ⟨a₂, ha₂, W, hW, Mc₂, -, Hbd⟩ :=
     exists_l2_opNorm_GamV_le_of_isStepSequence G.lieInput_of_compactSpace (G := G) L
   refine ⟨min a₁ a₂, lt_min ha₁ ha₂, W, hW, ?_⟩
-  filter_upwards [eventually_le_pow_e G L (max Mc₁ Mc₂)]
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, max Mc₁ Mc₂, fun P _ h ↦ h⟩]
     with P hMc n m j A hA
   have hk : (j : ℕ) + 1 ≤ (P.chainScales n m).k := Nat.succ_le_succ j.is_le
   set D := DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R (j + 1) hk
@@ -278,7 +278,7 @@ theorem eventually_inner_single_levelGammaOperator_single_eq_re_levelGamV :
           P.levelGammaOperator n m j (t • B)
             (PiLp.single 2 b' (LieSpace.hsOrthonormalBasis G.lieInput_of_compactSpace i'.2))⟫ =
           (P.levelGamV n m j (A t) i i').re := by
-  filter_upwards [eventually_le_pow_e G L L]
+  filter_upwards [eventually_regime_iff.2 ⟨1, one_pos, L, fun P _ h ↦ h⟩]
     with P hL n m j B ρ B₆ A hline
   obtain ⟨a, ha, hre⟩ := DomainSeq.exists_eventually_inner_blockKernel_unitGamma_stepData_eq_re_GamV
     P.isLogRadius G.lieInput_of_compactSpace L

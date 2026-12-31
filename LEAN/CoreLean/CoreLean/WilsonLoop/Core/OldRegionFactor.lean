@@ -3,7 +3,6 @@ module
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.ComponentFactorStages
 public import CoreLean.WilsonLoop.Core.DeviationTestSetting
-public import CoreLean.WilsonLoop.Core.OldRegionActionBound
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
 public import CoreLean.WilsonLoop.Core.PreparatoryTests
 public import CoreLean.WilsonLoop.Core.TreatedLabelLocality
@@ -28,6 +27,7 @@ and its action in `W_h ⊇ Z` differs from that of `U_{h,1/2}(F)` by at most `ω
 
 ## Main definitions
 
+* `Label.oldRegionFieldBound`, `Label.oldRegionActionBound`: the numbers `ω_o` and `ω'`.
 * `Label.HasOldRegionFactorBound`: the first display of `lem:old-region-factor` with an error `η`.
 
 ## Main statements
@@ -77,6 +77,19 @@ variable {N : ℕ}
 
 namespace Label
 
+/-! ### The numbers `ω_o` and `ω'` -/
+
+/-- **The number `ω_o`** (Core, `eq:old-region-field`): `Cω a_⋆ e^{-δ L M R_{h+1}}`, for the old
+order `h`, a number `Cω` and the rate `δ` (the Core's `½ δ₂`, its `e^{δ₂}` being a part of `Cω`). -/
+def oldRegionFieldBound (C : CubeSystem) (P : ROperationParams) (n : ℕ) (Cω δ : ℝ) : ℝ :=
+  Cω * P.aStar * Real.exp (-(δ * (C.L * C.M * C.R (P.oldOrder n + 1))))
+
+/-- **The number `ω' = C_o N g_n⁻² (L M R_{h+1})⁴ a_⋆ ω_o`** (Core,
+`lem:old-region-configuration`), for the old order `h`, the depth `N` and the coupling `g = g_n`. -/
+def oldRegionActionBound (C : CubeSystem) (P : ROperationParams) (n : ℕ) (Co Cω δ g : ℝ) : ℝ :=
+  Co * P.depth * (g ^ 2)⁻¹ * (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4 * P.aStar *
+    oldRegionFieldBound C P n Cω δ
+
 variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {ℓ : Label C n}
 
 section Statement
@@ -89,10 +102,9 @@ for the couplings `g`: at every field `F` with `χ_{h,1/2}(F) ≠ 0`
 
 `a_Z(F) ≤ A(g''(·)⁻² χ_{W_h}, U_{h,1/2}(F)) + η`,
 
-where `U_{h,1/2}(F)` is continued off its support `W_h^{∼3} ∩ W⁺` by the datum `F₀` of the layer
-zero, and `a_Z` is formed at the order `h` with the constant `2 a_⋆`, for every label `ℓ₀` of the
-order `h` from which `ℓ` arises in `X`, every union `Z ⊆ Z_h ∩ X` of cubes and cut-off functions
-`φ`, `φ₀` of the two labels which agree on `Z` at the orders up to `h`. -/
+where `a_Z` is formed at the order `h` with the constant `2 a_⋆`, for every label `ℓ₀` of the order
+`h` from which `ℓ` arises in `X`, every union `Z ⊆ Z_h ∩ X` of cubes and cut-off functions `φ`, `φ₀`
+of the two labels which agree on `Z` at the orders up to `h`. -/
 def HasOldRegionFactorBound (c : DensityConstants C G) (heM₁ : c.minimiser.eM₁ ≤ C.mT + C.k)
     (g : ℕ → ℝ) (η : ℝ) : Prop :=
   ∀ F : Data G C.toScales, ℓ.boxHalfFactorAt P X (c.stageNumbers g) F ≠ 0 →
@@ -103,8 +115,8 @@ def HasOldRegionFactorBound (c : DensityConstants C G) (heM₁ : c.minimiser.eM�
     (∀ i, 1 ≤ i → i ≤ P.oldOrder n → ∀ x ∈ (C.pi _ ℓ₀.ord_le).unionSites Z, φ₀ i x = φ i x) →
   ℓ₀.componentFactorExponent Z c heM₁ (2 * P.aStar) (invCouplingSq g φ₀ (P.oldOrder n)) F ≤
     ENNReal.ofReal ((weightedAction ((ℓ.oldNbhd X (P.oldOrder n) 0 : Set (Site C.size)).indicator
-      (invCouplingSq g φ n))
-        ((ℓ.boxHalfMinimiser P X (c.stageNumbers g) F).extend F.background).toConfig).re + η)
+      (invCouplingSq g φ n)) ((ℓ.boxHalfMinimiser P X (c.stageNumbers g) F).extend F.background).toConfig).re +
+        η)
 
 end Statement
 
@@ -174,7 +186,7 @@ theorem componentFactorExponent_le_ofReal {F : Data G C.toScales} {U U₁ V : GF
     refine sum_congr rfl fun i hi ↦ ?_
     rw [hφ₀ (i + 1) (Nat.succ_pos i) (mem_range.1 hi) x hx]
   refine (componentFactorExponent_le_of_eqOn hw hU₁).trans (ENNReal.ofReal_le_ofReal ?_)
-  rw [← regionAction_plaquettesIn_congr hUU₁]
+  rw [← regionAction_plaquettesIn_congr fun b hb ↦ hUU₁ b hb]
   refine (regionAction_plaquettesIn_le_weightedAction (hX.unionSites_subset_oldNbhd hA hZ)
     (hℓ.invCouplingSq_nonneg hφ g) U.isGaugeField_toConfig).trans ?_
   have := (Complex.re_le_norm _).trans hη
@@ -229,36 +241,46 @@ theorem HasSupportMovedMinimiser.exists_componentFactorExponent_le_boxHalfMinimi
         Label.labelDataSize C P n δ 0 ≤ cX →
       ℓ.HasOldRegionFactorBound P X c heM₁ s.g
         (Label.oldRegionActionBound C P n Co Cω (Q'.δ₂ / 2) (s.g n)) := by
-  obtain ⟨Co, Cω, eMc₀, hCo, hCω, H₁⟩ := hS.exists_norm_oldRegionAction_sub_le hL28 hK hQ'
-  refine ⟨Co, Cω, eMc₀, hCo, hCω, fun eMc c₉ B₈ c₁₀ C₁₄ Kd' Q heMc₀ hMc hc hb hQ ↦ ?_⟩
-  obtain ⟨a₁, δ₁, ha₁, hδ₁, H₁⟩ := H₁ heMc₀ hMc hc hb hQ
+  obtain ⟨Cs, C₁, eMc₀, hCs, hC₁, H₁⟩ := hS.exists_oldRegionAction_realLabelConfig hL28 hK hQ'
+  have hB₃ := K.B₃_pos
+  have hCs₀ : 0 < Cs := zero_lt_one.trans_le hCs
+  set Cω : ℝ := 2 * C₁ * (2 * Cs * K.B₃ + 2) with hCω
+  have hCω₀ : 0 ≤ Cω := by positivity
+  refine ⟨360 * Label.treatedCouplingConst L * (Real.sqrt N * ((L : ℝ) ^ 2 * K.B₃) + 20 * Cω), Cω,
+    eMc₀, by unfold Label.treatedCouplingConst; positivity, hCω₀,
+    fun eMc c₉ B₈ c₁₀ C₁₄ Kd' Q heMc₀ hMc hc hb hQ ↦ ?_⟩
+  obtain ⟨a₁, δ₁, C₀, ha₁, hδ₁, hC₀, H₁⟩ := H₁ heMc₀ hMc hc hb hQ
   obtain ⟨a₂, δ₂, ha₂, hδ₂, H₂⟩ := hS.exists_realLabelConfig_mem_componentConfigs hK hMc hc hb hQ
   refine ⟨min a₁ a₂, min δ₁ δ₂, by positivity, by positivity, fun a ha haa ↦ ?_⟩
   obtain ⟨c₁, cX₁, hc₁, -, hcX₁, H₁⟩ := H₁ a ha (haa.trans (min_le_left _ _))
   obtain ⟨c₂, cX₂, hc₂, -, hcX₂, H₂⟩ := H₂ a ha (haa.trans (min_le_right _ _))
-  refine ⟨min cX₁ cX₂ / 2, by positivity, ?_⟩
+  refine ⟨min (min cX₁ cX₂) a / 2, by positivity, ?_⟩
   intro C hCL c hcK heMc hM₂ h𝔱 s D hs heM₁ n ℓ P X hℓ hX hPa hεh hsize
   subst hCL heMc hPa
   intro F hF ℓ₀ hA Z hZ φ φ₀ hφ hφ₀
   obtain ⟨-, hSK⟩ := c.minimiserSetting_of_sigma_eq hK hcK hM₂ s.g
   -- the choice of the bound `ε` of the plaquettes of `V = 1`
   obtain ⟨ε, hε, hεle⟩ := exists_pos_mul_le
-    (K := (C.M : ℝ) ^ 16 + (C.M : ℝ) ^ 5 * C.R n + (C.M : ℝ) ^ 7)
-    (κ := min (min (5 * c₁) (5 * c₂)) (min cX₁ cX₂ / 2)) (by positivity) (by positivity)
+    (K := (C.M : ℝ) ^ 16 + (C.M : ℝ) ^ 5 * C.R n + (C.M : ℝ) ^ 7 + C₀ * (C.M : ℝ) ^ 7)
+    (κ := min (min (5 * c₁) (5 * c₂)) (min (min (min cX₁ cX₂) P.aStar / 2) P.aStar))
+    (by positivity) (by have := P.aStar_pos; positivity)
   have h16 : 0 ≤ (C.M : ℝ) ^ 16 * ε := by positivity
   have h5 : 0 ≤ (C.M : ℝ) ^ 5 * C.R n * ε := by positivity
   have h7 : 0 ≤ (C.M : ℝ) ^ 7 * ε := by positivity
-  rw [add_mul, add_mul] at hεle
+  have h7' : 0 ≤ C₀ * ((C.M : ℝ) ^ 7 * ε) := by positivity
+  rw [show ((C.M : ℝ) ^ 16 + (C.M : ℝ) ^ 5 * C.R n + (C.M : ℝ) ^ 7 + C₀ * (C.M : ℝ) ^ 7) * ε =
+    (C.M : ℝ) ^ 16 * ε + (C.M : ℝ) ^ 5 * C.R n * ε + (C.M : ℝ) ^ 7 * ε +
+      C₀ * ((C.M : ℝ) ^ 7 * ε) by ring] at hεle
   simp only [le_min_iff] at hεle
-  obtain ⟨⟨hε₁, hε₂⟩, hεX⟩ := hεle
-  have hsize' : Label.labelDataSize C P n (min δ₁ δ₂) ε ≤ min cX₁ cX₂ := by
+  obtain ⟨⟨hε₁, hε₂⟩, hεX, hεa⟩ := hεle
+  have hsize' : Label.labelDataSize C P n (min δ₁ δ₂) ε ≤ min (min cX₁ cX₂) P.aStar := by
     have : Label.labelDataSize C P n (min δ₁ δ₂) ε =
         (C.M : ℝ) ^ 7 * ε + Label.labelDataSize C P n (min δ₁ δ₂) 0 := by
       unfold Label.labelDataSize
       ring
     linarith
   simp only [le_min_iff] at hsize'
-  obtain ⟨hsX₁, hsX₂⟩ := hsize'
+  obtain ⟨⟨hsX₁, hsX₂⟩, hsa⟩ := hsize'
   -- the configuration `c^{(0)}_X` formed with `V = 1`, `F`, `B' = 0` and `B = 0`
   have hreal := hX.isRealFields_one hL28 hε.le hεh hF
   obtain ⟨W, hW, Hact⟩ := H₁ C hL28 _ hSK h𝔱 n ℓ P X hX rfl ε hε (by linarith) (by linarith)
@@ -268,44 +290,57 @@ theorem HasSupportMovedMinimiser.exists_componentFactorExponent_le_boxHalfMinimi
     1 1 F 0 _ hreal
   obtain rfl : W' = W := Data.toComplex_injective (hW'.trans hW.symm)
   have h0 : P.oldOrder n + 0 ≤ n := P.oldOrder_le n
-  refine hX.componentFactorExponent_le_ofReal hA hZ (Hmem ℓ₀ hA Z hZ 0 h0) ?_
-    hℓ hφ hφ₀ ((Hact 0 h0).2 hℓ hφ hs)
-  · -- on the bonds of `Z` the two continuations of `c^{(0)}_X` agree: on `X ∩ W⁺` both are the
-    -- configuration, and off it both are the datum `F₀`, which the stages do not change there
-    rintro ⟨μ, x⟩ hb
-    by_cases hbX : (μ, x) ∈ bondsIn (ℓ.componentSupport X)
-    · exact congrArg _ (SupportField.extend_congr _ _ _ hbX)
-    obtain ⟨hx, hx'⟩ := mem_bondsIn.1 hb
+  refine hX.componentFactorExponent_le_ofReal hA hZ (Hmem ℓ₀ hA Z hZ 0 h0)
+    ?_
+    hℓ hφ hφ₀ (((Hact 0 h0).2.coupling hℓ hφ hs).trans ?_)
+  · intro b hb
+    by_cases hbW : b ∈ bondsIn (ℓ.componentSupport X)
+    · exact SupportField.eqOnBondsIn_extend _ _ _ b hbW
+    have hH := hSK.minimiserHyp_stageLocalSeq hX hL28 0
+    have h0b := hH.hasCollar.notMem_Ω_one_of_notMem_bondsIn hbW
+    have hL₀ := DomainSeq.mem_layerBonds_zero_cast_iff.2 h0b
     have hW₀ := hX.unionSites_subset_oldNbhd hA hZ
-    have hcol {y z : Site C.size}
-        (hy : y ∈ (hX.stageLocalSeq hL28 (c.stageNumbers s.g) 0).Ω 1)
-        (hz : Blocks.dinf z y ≤ 1) : z ∈ ℓ.supportPlus :=
-      hX.hasCollar_stageSeq_supportPlus hL28 0 z y (DomainSeq.localisedSeq_Ω_subset 1 hy)
-        (hz.trans (by have := C.L_pos; omega))
-    have hXW (hy : x ∈ (hX.stageLocalSeq hL28 (c.stageNumbers s.g) 0).Ω 1 ∨
-        x + unit _ μ ∈ (hX.stageLocalSeq hL28 (c.stageNumbers s.g) 0).Ω 1) : False := by
-      refine hbX (mem_bondsIn.2 ⟨Label.mem_componentSupport.2 ⟨(mem_inter.1 (hZ hx)).2, ?_⟩,
-        Label.mem_componentSupport.2 ⟨(mem_inter.1 (hZ hx')).2, ?_⟩⟩)
-      · rcases hy with hy | hy
-        · exact hcol hy (by rw [Blocks.dinf_self]; exact zero_le_one)
-        · exact hcol hy (dinf_self_add_unit x μ)
-      · rcases hy with hy | hy
-        · exact hcol hy (dinf_add_unit x μ)
-        · exact hcol hy (by rw [Blocks.dinf_self]; exact zero_le_one)
-    have h3 : ℓ.oldNbhd X (P.oldOrder n) 0 ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 :=
-      Label.oldNbhd_mono (by norm_num)
-    have h1 : ℓ.oldNbhd X (P.oldOrder n) 0 ⊆ ℓ.oldNbhd X (P.oldOrder n) 1 :=
-      Label.oldNbhd_mono (by norm_num)
-    have hbY : (μ, x.cast C.cellNum_zero.symm) ∈
-        C.bondsWithin 0 (Nat.zero_le _) (ℓ.oldNbhd X (P.oldOrder n) 3) := by
-      exact Scales.mem_bondsWithin.2
-        ⟨(congrArg (· ∈ _) (C.centre_cells_zero_cast x)).mpr (h3 (hW₀ hx)),
-          (congrArg (· ∈ _) (C.centre_cells_zero_cast_add_unit x μ)).mpr (h3 (hW₀ hx'))⟩
-    rw [GField.toConfig_apply, GField.toConfig_apply, SupportField.extend_of_notMem _ _ hbX,
-      SupportField.extend_of_notMem _ _ hbX, Data.background_apply, Data.background_apply]
-    exact congrArg _ (Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting hW _ (m := 0)
-      (DomainSeq.mem_layerBonds_zero_cast_iff.2 ⟨fun h ↦ hXW (.inl h), fun h ↦ hXW (.inr h)⟩) hbY
-      (Scales.mem_bondsMeeting_zero_cast_iff.2 (.inl (h1 (hW₀ hx))))).symm
+    have hmeet := (Scales.mem_bondsMeeting_zero_cast_iff (S := C.toScales) (μ := b.1)
+      (X := ℓ.oldNbhd X (P.oldOrder n) 1)).2 (.inl
+        (Label.oldNbhd_mono zero_le_one (hW₀ (mem_bondsIn.1 hb).1)))
+    have hwithin := Label.bondsMeeting_oldNbhd_subset_bondsWithin
+      (Nat.zero_le C.k) (by omega) 1 hmeet
+    rw [GField.toConfig_apply, GField.toConfig_apply, SupportField.extend_of_notMem _ _ hbW,
+      SupportField.extend_of_notMem _ _ hbW, Data.background_apply, Data.background_apply]
+    exact congrArg Subtype.val (Label.IsSmallOld.realLabelData_apply_of_mem_bondsMeeting
+      hW (fun _ _ _ ↦ 0) hL₀ (Scales.bondsWithin_mono (Label.oldNbhd_mono (by norm_num)) hwithin)
+      hmeet).symm
+  -- the bound of the change of the action
+  have ha := P.aStar_pos
+  have hsn := (Label.le_of_labelDataSize_le hε.le hsa).2.1
+  set E := Real.exp (-(Q'.δ₂ / 2 * (C.L * C.M * C.R (P.oldOrder n + 1)))) with hE
+  have hE₀ : 0 < E := Real.exp_pos _
+  have hE₁ : E ≤ 1 := by
+    have := Q'.δ₂_pos
+    exact Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity))
+  have hdev : Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε ≤ 2 * (2 * Cs * K.B₃ + 2) * P.aStar := by
+    rw [Label.oldRegionDeviation]
+    linarith
+  have hω : C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε * E ≤ Cω * P.aStar * E := by
+    refine mul_le_mul_of_nonneg_right ?_ hE₀.le
+    calc _ ≤ C₁ * (2 * (2 * Cs * K.B₃ + 2) * P.aStar) := by gcongr
+      _ = _ := by rw [hCω]; ring
+  have hωa : Cω * P.aStar * E ≤ Cω * P.aStar := mul_le_of_le_one_right (by positivity) hE₁
+  have hdev₀ : 0 ≤ Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε := by
+    have := (P.δ'_pos n).le
+    rw [Label.oldRegionDeviation]
+    positivity
+  have hω₀ : 0 ≤ C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε * E := by positivity
+  have hT : 0 ≤ Label.treatedCouplingConst C.L := by unfold Label.treatedCouplingConst; positivity
+  generalize C₁ * Label.oldRegionDeviation C P n K.B₃ Cs C₀ ε * E = ω at hω hω₀ ⊢
+  have hω' := hω.trans hωa
+  calc _ ≤ 360 * (Label.treatedCouplingConst C.L * P.depth * (s.g n ^ 2)⁻¹ *
+          (C.L * C.M * C.R (P.oldOrder n + 1) : ℝ) ^ 4) * (Cω * P.aStar * E) *
+        (Real.sqrt N * ((C.L : ℝ) ^ 2 * (K.B₃ * P.aStar)) + 20 * (Cω * P.aStar)) := by
+        gcongr
+    _ = _ := by
+        rw [Label.oldRegionActionBound, Label.oldRegionFieldBound, ← hE]
+        ring
 
 /-- **The action of the old region is bounded below by the factor of its component** (Core,
 `lem:old-region-factor`, the first display), for the systems of parameters of `def:admissible` with

@@ -13,8 +13,8 @@ marks below `b`.  The operations of the orders in `O` have acted on `t` and not 
 regions, their marks, and the sites which they have added to the sets `Ω_j` (in `E j`) are left out
 of the comparison.  At a constant `b` this is `Density.ReplaysFrom` (`Core/ReplayedTerms.lean`).
 
-This is the relation between a term of run B on which an operation of the old order `1` has acted
-and its twin, in the proof of [WL] `lem:matched-decomposition`.
+The label version of [WL] `lem:matched-decomposition` uses this relation between a term of
+run B on which an operation of the old order `1` has acted and its twin.
 
 **The step of the Core** (`Continuum Limit Drafts/BALABAN_CORE.tex`, `def:step-operation`) keeps the
 relation (`Density.exists_replaysWith_stepOpt`): where the large fields are not yet born the
@@ -35,7 +35,7 @@ fields of `t` (`Label.IsUnbornRegion`).
 ## References
 
 * Core `def:step-regions`, `lem:step-gluing`, `def:step-operation`, `def:local-density`.
-* [WL] `lem:matched-decomposition`; MathePhysics/4D_Wilson_Loop_RG#81.
+* [WL] `lem:matched-decomposition`.
 -/
 
 @[expose] public section
