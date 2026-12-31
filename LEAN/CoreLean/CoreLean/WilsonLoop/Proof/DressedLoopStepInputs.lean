@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
+public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -320,6 +321,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
 the new group in a gauge bounded by its local curvature (`lem:background-gauge`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   have _ := @exists_gauge_background_norm_le
+  -- the Schwarz estimate on the disc `|z| x < c_an ᾱ` and `eq:local-field-size`, to be applied
+  -- to the gauged insertion `f(z) = Y^d_𝒢(e^{i z ξ A}, z R(u) J)` (`eq:new-per-insertion`)
+  have _ := @InsertionGroup.norm_le_mul_insertionDeviation.{0, 0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
