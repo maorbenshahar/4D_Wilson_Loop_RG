@@ -247,10 +247,11 @@ theorem ChangeOfBase.spacing_zero_grid (h m k : ℕ) [NeZero h] [NeZero m] :
   rw [← (ChangeOfBase.isShift_grid h m k).spacing_succ 0, Scales.spacing_succ]
   rfl
 
-/-- A field of a size `ϱ` on a set with a bond has `ϱ ≥ 0`. -/
-theorem IsFieldOfSize.nonneg {S : Scales} {U : Config N S.size} {X : Finset (Site S.size)} {j : ℕ}
-    {ρ : ℝ} {A : Form1 N S.size} (hA : IsFieldOfSize S U X j ρ A) {b : Fin 4 × Site S.size}
-    (hb : b ∈ bondsIn X) : 0 ≤ ρ :=
+/-- A field of a size `ϱ` on a set with a bond has `ϱ ≥ 0`, for any configuration
+(`IsFieldOfSize.nonneg` is the case `U = 1`). -/
+theorem IsFieldOfSize.nonneg_of_mem_bondsIn {S : Scales} {U : Config N S.size}
+    {X : Finset (Site S.size)} {j : ℕ} {ρ : ℝ} {A : Form1 N S.size}
+    (hA : IsFieldOfSize S U X j ρ A) {b : Fin 4 × Site S.size} (hb : b ∈ bondsIn X) : 0 ≤ ρ :=
   (mul_nonneg (S.spacing_pos j).le (norm_nonneg _)).trans (hA.A_le b hb)
 
 /-! ### The first remainder at a site -/
@@ -266,7 +267,8 @@ private theorem nonneg_of_siteBox_subset {j : ℕ} {ϱ : ℝ} {X : Finset (Site 
     (hsize : IsFieldOfSize (ChangeOfBase.grid h m (k + 1)) 1 X (j + 1) ϱ A)
     {y : Site (nn h m (k + 1) 1)} (hy : siteBox (up h m (k + 1) 0 y) (3 * (2 * h + 1)) ⊆ X) :
     0 ≤ ϱ := by
-  refine hsize.nonneg (b := ((0 : Fin 4), up h m (k + 1) 0 y)) (mem_bondsIn.2 ⟨hy ?_, hy ?_⟩)
+  refine hsize.nonneg_of_mem_bondsIn (b := ((0 : Fin 4), up h m (k + 1) 0 y))
+    (mem_bondsIn.2 ⟨hy ?_, hy ?_⟩)
   · simp
   · exact mem_siteBox.2 ((dinf_add_unit (n := nn h m (k + 1) 0) _ 0).trans (by omega))
 
