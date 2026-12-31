@@ -28,6 +28,8 @@ the tests of the stages before `i`, and is for its user to justify.
 * `CoreLean.WilsonLoop.lintegral_fieldOrCoord_le_of_exists_mem_shell`: a function of finitely many
   variables with values in `G` or `𝔤`, at most `K`, which vanishes unless the coordinates lie in
   their balls and one of the marked ones in the shell.
+* `CoreLean.WilsonLoop.Label.prod_fieldOrCoordMeasure_stageChainIndex_ne`: the measures of the balls
+  of the variables of a level of the chain other than the coordinates of a stage.
 * `CoreLean.WilsonLoop.Label.lintegral_stageOther_le_of_exists_mem_shell`: the case of the variables
   of the stages other than the field on the slab, with the coordinates of one stage marked.
 
@@ -37,19 +39,21 @@ The integrands need not be measurable: they are bounded by a constant on a set, 
 the set is computed through measurable equivalences.
 
 The bounds are proved for any function with the stated support and any cap `K`. Their application
-to the excess of the tests in `eq:excess-tests` has three further steps, which are not proved here:
+to the excess of the tests in `eq:excess-tests` has three further steps:
 
-* condition on the fixed bonds of each change of variables;
+* condition on the fixed bonds of each change of variables, which is not done here;
 * select the bond which attains the peak of the stage, and identify the logarithm there with the
-  rescaled coordinate `P_i(b) = g_i B_i(b)`;
-* cancel the inverse powers of the coupling in the bound. This needs a density bound with its
-  explicit powers of `g_i`, `MinimiserConstants.IsStageNumbers.stageDensity_le`, or its factors as
-  in the proof of `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_mul_volume_le`; the cap
-  of `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le` is only existential. With
-  `m = #D*_i`, `d = dim 𝔤` and `ω` the volume of the unit ball of `𝔤`, the factor `g_i ^ (m d)`
+  rescaled coordinate `P_i(b) = g_i B_i(b)`
+  (`Label.IsSmallOld.exists_mem_mul_norm_stageCoordinate_eq_stageLogPeak`);
+* cancel the inverse powers of the coupling in the bound, by the cap of the density of
+  `MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le`. With `m = #D*_i`,
+  `d = dim 𝔤` and `ω` the volume of the unit ball of `𝔤`, the factor `g_i ^ (m d)` of the density
   turns `((a_8 / g_i) ^ d ω) ^ m` into `(a_8 ^ d ω) ^ m`. It comes from the change to
   `P_i = g_i B_i` (Core `eq:stage-jacobian`, `Label.IsSmallOld.stageDensity`), while Supplement
   `eq:stage-jac` is the Jacobian in the physical coordinates `P_i`.
+
+The last two steps are made in `MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_prefix_le`,
+at the level `i + 1`.
 
 ## References
 
@@ -178,7 +182,36 @@ end FieldOrCoord
 
 namespace Label
 
-variable [CompactSpace G.carrier] {C : CubeSystem} {j : ℕ} {ℓ : Label C (j + 1)}
+variable [CompactSpace G.carrier] {C : CubeSystem}
+
+/-- **The volume of the balls of the variables of a level outside a stage**: at the level `s` of the
+chain, the product over the stages other than `i` of the volumes of the balls of their coordinates,
+the Haar measures of the gauge fields being of mass one. -/
+theorem prod_fieldOrCoordMeasure_stageChainIndex_ne {n : ℕ} {ℓ : Label C n}
+    {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hG : G.LieInput) (ρ : ℕ → ℝ)
+    (s i : ℕ) :
+    ∏ k ∈ ℓ.stageChainIndex P X s with
+        ∀ b ∈ (ℓ.stageChainStars P X s i).map (C.bondMk i), k ≠ Sum.inr b,
+      fieldOrCoordMeasure G hG C.toScales.Bond k
+        (fieldOrCoordBall G hG (fun b : C.toScales.Bond ↦ ρ b.1) k) =
+    ∏ i' ∈ range n with i' ≠ i,
+      volume (opClosedBall hG (ρ i')) ^ #(ℓ.stageChainStars P X s i') := by
+  classical
+  rw [prod_filter, prod_filter, stageChainIndex, prod_disjSum, prod_sigma, prod_sigma]
+  have hfield (b : C.toScales.Bond) : fieldOrCoordMeasure G hG C.toScales.Bond (.inl b)
+      (fieldOrCoordBall G hG (fun b : C.toScales.Bond ↦ ρ b.1) (.inl b)) = 1 :=
+    measure_univ (μ := haar G)
+  simp only [hfield, ite_self, prod_const_one, one_mul]
+  refine prod_congr rfl fun i' _ ↦ ?_
+  rw [← prod_const]
+  split_ifs with hi
+  · refine prod_congr rfl fun b _ ↦ ite_eq_left fun b' hb' h ↦ ?_
+    obtain rfl := Sum.inr_injective h
+    exact Scales.mk_notMem_map_bondMk hi hb'
+  · obtain rfl := not_not.1 hi
+    exact prod_eq_one fun b hb ↦ ite_eq_right fun h ↦ h _ (Scales.mk_mem_map_bondMk.2 hb) rfl
+
+variable {j : ℕ} {ℓ : Label C (j + 1)}
   {P : ROperationParams} {X : Finset (C.pi (j + 1) ℓ.ord_le).Idx} {𝔫 : StageNumbers C G}
 
 /-- The coordinates of the stage `i` at the last level of the chain are those on `D*_i`. -/
@@ -201,9 +234,10 @@ theorem inr_mem_stageChainIndex_sdiff_slabIndex {i : ℕ} (hi : i < j + 1)
 
 /-- **The volume of the box of the variables outside a stage**: the product over the other stages
 of the volumes of the balls of their coordinates, the Haar measures of the gauge fields being of
-mass one (`stageOtherMeasure_stageOtherBox_eq` without the factor of the stage `i`). -/
+mass one (`stageOtherMeasure_stageOtherBox_eq` without the factor of the stage `i`;
+`prod_fieldOrCoordMeasure_stageChainIndex_ne` at the last level). -/
 theorem prod_fieldOrCoordMeasure_stageOther_ne {i : ℕ} (hi : i < j + 1)
-    (hio : P.oldOrder (j + 1) ≤ i) (hg : 𝔫.g i ≠ 0) :
+    (hio : P.oldOrder (j + 1) ≤ i) :
     ∏ k ∈ ℓ.stageChainIndex P.toOperationParams X
           (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) \ ℓ.slabIndex P X with
         ∀ b ∈ (ℓ.stageStarBonds P.toOperationParams X i hi).map (C.bondMk i), k ≠ Sum.inr b,
@@ -214,40 +248,14 @@ theorem prod_fieldOrCoordMeasure_stageOther_ne {i : ℕ} (hi : i < j + 1)
         #(ℓ.stageChainStars P.toOperationParams X
           (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) i') := by
   classical
-  set A := ℓ.stageChainIndex P.toOperationParams X
-    (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) \ ℓ.slabIndex P X
-  set M := (ℓ.stageStarBonds P.toOperationParams X i hi).map (C.bondMk i) with hM
-  have ha : 0 < fluctCoordRadius 𝔫.cubeTest.r C.L :=
-    fluctCoordRadius_pos 𝔫.cubeTest.hr.pos C.L_pos
-  set a := fluctCoordRadius 𝔫.cubeTest.r C.L
-  set F : C.toScales.Bond ⊕ C.toScales.Bond → ℝ≥0∞ := fun k ↦
-    fieldOrCoordMeasure G 𝔫.cubeTest.hG C.toScales.Bond k
-      (fieldOrCoordBall G 𝔫.cubeTest.hG (fun b ↦ a / |𝔫.g b.1|) k)
-  set v : ℕ → ℝ≥0∞ := fun i' ↦ volume (opClosedBall 𝔫.cubeTest.hG (a / |𝔫.g i'|)) ^
-    #(ℓ.stageChainStars P.toOperationParams X
-      (P.oldOrder (j + 1) + (j + 1 - P.oldOrder (j + 1))) i')
-  -- the factor of the marked stage is positive and finite
-  have hv₀ : v i ≠ 0 := pow_ne_zero _ <| ne_of_gt <|
-    (isOpen_opBall.measure_pos volume (opBall_nonempty (div_pos ha (abs_pos.2 hg)))).trans_le
-      (measure_mono fun _ h ↦ mem_opClosedBall.2 (mem_opBall.1 h).le)
-  have hv : v i ≠ ⊤ := ENNReal.pow_ne_top (volume_opClosedBall_lt_top _).ne
-  have hmarked : ∏ k ∈ A with ¬∀ b ∈ M, k ≠ Sum.inr b, F k = v i := by
-    have hset : {k ∈ A | ¬∀ b ∈ M, k ≠ Sum.inr b} = M.map Function.Embedding.inr := by
-      ext k
-      simp only [mem_filter, mem_map, Function.Embedding.inr_apply, not_forall, not_not,
-        exists_prop, eq_comm (a := k), and_iff_right_iff_imp]
-      rintro ⟨b, hb, rfl⟩
-      exact inr_mem_stageChainIndex_sdiff_slabIndex hi hio hb
-    rw [hset, prod_map, hM, prod_map]
-    refine (prod_const (volume (opClosedBall 𝔫.cubeTest.hG (a / |𝔫.g i|)))).trans ?_
-    simp only [v, stageChainStars_last hi hio]
-  have htotal : ∏ k ∈ A, F k = ∏ i' ∈ range (j + 1), v i' := by
-    rw [← stageOtherMeasure_stageOtherBox_eq, stageOtherBox, Measure.pi_pi]
-    exact (prod_coe_sort A F).symm
-  rw [← prod_filter_mul_prod_filter_not A (fun k ↦ ∀ b ∈ M, k ≠ Sum.inr b), hmarked,
-    ← prod_erase_mul _ _ (mem_range.2 hi), ENNReal.mul_left_inj hv₀ hv] at htotal
-  rw [filter_ne']
-  exact htotal
+  rw [← prod_fieldOrCoordMeasure_stageChainIndex_ne 𝔫.cubeTest.hG
+    fun i ↦ fluctCoordRadius 𝔫.cubeTest.r C.L / |𝔫.g i|, stageChainStars_last hi hio]
+  refine prod_subset (filter_subset_filter _ sdiff_subset) fun k hk hk' ↦ ?_
+  -- the variables on the slab are gauge fields
+  have hslab : k ∈ ℓ.slabIndex P X := by_contra fun h ↦
+    hk' (mem_filter.2 ⟨mem_sdiff.2 ⟨(mem_filter.1 hk).1, h⟩, (mem_filter.1 hk).2⟩)
+  obtain ⟨b, -, rfl⟩ := mem_map.1 hslab
+  exact measure_univ (μ := haar G)
 
 /-- **The integral over a marked shell in the variables of the stages** (Supplement, the proof of
 `eq:excess-tests`; the variables are those of Core `lem:stage-coordinates`(iii)): let `w` be a
@@ -262,10 +270,10 @@ for the box. For a marked stage the source stops the change of variables at that
 `lintegral_fieldOrCoord_le_of_exists_mem_shell` at the level `i + 1`.
 
 The user conditions on the fixed bonds, selects the bond which attains the peak, and cancels the
-powers of `g_i` by an explicit bound of the density
-(`MinimiserConstants.IsStageNumbers.stageDensity_le`); see the implementation notes of this file.
-The number of the coordinates is bounded by `Label.IsSmallOld.card_stageStarBonds_le`. The function
-need not be measurable. -/
+powers of `g_i` by a bound of the density
+(`MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le`); see the implementation
+notes of this file. The number of the coordinates is bounded by
+`Label.IsSmallOld.card_stageStarBonds_le`. The function need not be measurable. -/
 theorem lintegral_stageOther_le_of_exists_mem_shell (i : ℕ) (hi : i < j + 1)
     (hio : P.oldOrder (j + 1) ≤ i) (δ η : ℝ) (hδ : 0 < δ) (hη : 0 ≤ η)
     (hR : δ + η ≤ fluctCoordRadius 𝔫.cubeTest.r C.L) (hg : 0 < 𝔫.g i) (K : ℝ≥0∞)
@@ -292,7 +300,7 @@ theorem lintegral_stageOther_le_of_exists_mem_shell (i : ℕ) (hi : i < j + 1)
     (fun b hb ↦ by obtain ⟨b, -, rfl⟩ := mem_map.1 hb; simp [abs_of_pos hg]) K w fun o ho ↦ by
       obtain ⟨hK, hbox, b, hb, _, hshell⟩ := hw o ho
       exact ⟨hK, fun k ↦ hbox k trivial, ⟨i, b⟩, mem_map_of_mem _ hb, hshell⟩
-  rwa [prod_fieldOrCoordMeasure_stageOther_ne hi hio hg.ne', card_map] at h
+  rwa [prod_fieldOrCoordMeasure_stageOther_ne hi hio, card_map] at h
 
 end Label
 
