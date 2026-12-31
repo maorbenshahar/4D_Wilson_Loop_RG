@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.HolderNorm
 public import CoreLean.WilsonLoop.Core.FieldSize
 public import CoreLean.WilsonLoop.Core.PairAction
 public import CoreLean.WilsonLoop.Core.Scales
@@ -28,9 +27,10 @@ cube, `ξ = a₀ / a_n`, with `‖A‖, ‖∇^ξ A‖, ‖J‖ ≤ x` (`eq:back
   differences at the spacing `ξ = a₀ / a_n` are bounded by `ρ`.
 * `norm_current_gauge_of_mem_carrier`: the operator norm of the current is gauge invariant.
 * `pow_mul_norm_current_mul_spacing`: `c³ ‖J_{cξ}(U)‖ = ‖J_ξ(U)‖` for `c > 0`.
-* `PairOn.exists_scaled_gauge_data`: a gauge `U^u = e^{iξA}` with `‖A‖, ‖∇^ξ A‖, ‖J_ξ‖ ≤ x` on
-  the bonds of `Q ⊇ X` gives the pair `(e^{i a₀ A'}, 𝐉)` on `X`, the transform by `u` of the pair
-  `(U, J(U))`, with `A'`, `𝐉` in `𝔤^c` and the sizes `a_n ‖A'‖, a_n² ‖∇ A'‖, a_n³ ‖𝐉‖ ≤ x`.
+* `PairOn.exists_scaled_gauge_data`: a gauge `U^u = e^{iξA}` with `‖A‖, ‖J_ξ‖ ≤ x` on the bonds
+  and `‖∇^ξ A‖ ≤ x` on the plaquettes of `Q ⊇ X` gives the pair `(e^{i a₀ A'}, 𝐉)` on `X`, the
+  transform by `u` of the pair `(U, J(U))`, with `A'`, `𝐉` in `𝔤^c` and the sizes
+  `a_n ‖A'‖, a_n² ‖∇ A'‖, a_n³ ‖𝐉‖ ≤ x`.
 
 ## References
 
@@ -48,8 +48,6 @@ open scoped Matrix.Norms.L2Operator
 noncomputable section
 
 namespace CoreLean.WilsonLoop
-
-open Transports
 
 variable {N : ℕ}
 
@@ -134,19 +132,22 @@ end Current
 `eq:background-gauge`, with the proof of `prop:new-deviation`, "The gauge and the function", and
 `eq:space-of-step`).  Let `a₀ = a_n ξ` and let `u` be a gauge transformation with values in `G`
 such that `U^u = e^{iξA}` on the bonds of `Q`, with `A` in `𝔤`, `‖A‖ ≤ x` and `‖J_ξ(U)‖ ≤ x` there
-and `‖∇^ξ A‖ ≤ x` at the sites of `Q`, everything in the units of the scale `n` (`J_ξ` the current
-at the spacing `ξ`).  Then on every `X ⊆ Q` the transform by `u` of the pair `(U, J(U))` at the
-spacing `a₀` is a pair `(e^{i a₀ A'}, 𝐉)` with `A'`, `𝐉` in `𝔤^c`, `a_n ‖A'‖ ≤ x` on the bonds of
-`X`, `a_n² ‖∇ A'‖ ≤ x` on its plaquettes and `a_n³ ‖𝐉‖ ≤ x` on its bonds: `A' = a_n⁻¹ A` and
-`𝐉 = J(U^u) = Ad_u J(U)` (Core `eq:current-covariance`). -/
+and `‖(∇^ξ A)_{μν}‖ ≤ x` on the plaquettes of `Q`, everything in the units of the scale `n` (`J_ξ`
+the current at the spacing `ξ`).  Only the values of `A` on the bonds of `Q` enter, as in the
+source, where `A` is given on the bonds of the cube.  Then on every `X ⊆ Q` the transform by `u`
+of the pair `(U, J(U))` at the spacing `a₀` is a pair `(e^{i a₀ A'}, 𝐉)` with `A'`, `𝐉` in
+`𝔤^c`, `a_n ‖A'‖ ≤ x` on the bonds of `X`, `a_n² ‖∇ A'‖ ≤ x` on its plaquettes and
+`a_n³ ‖𝐉‖ ≤ x` on its bonds: `A' = a_n⁻¹ A` and `𝐉 = J(U^u) = Ad_u J(U)` (Core
+`eq:current-covariance`). -/
 theorem PairOn.exists_scaled_gauge_data {G : GaugeGroup N} (hG : G.LieInput) (S : Scales)
     (n : ℕ) (U : GField G S.size) (X Q : Finset (Site S.size))
     (u : GaugeTransform G.carrier S.size) (A : Form1 N S.size) (ξ x : ℝ)
-    (hXQ : X ⊆ Q) (hξ : S.spacing 0 = S.spacing n * ξ) (hlie : ∀ μ y, A μ y ∈ G.lie)
+    (hXQ : X ⊆ Q) (hξ : S.spacing 0 = S.spacing n * ξ)
+    (hlie : ∀ e ∈ bondsIn Q, A e.1 e.2 ∈ G.lie)
     (hgauge : ∀ e ∈ bondsIn Q,
       (u • U).toConfig e.1 e.2 = expU (Complex.I • ((ξ : ℂ) • A e.1 e.2)) ∧
       ‖A e.1 e.2‖ ≤ x ∧ ‖current (ξ : ℂ) hG U.toConfig e.1 e.2‖ ≤ x)
-    (hgrad : ∀ y ∈ Q, ∀ i, ‖gradU (ξ : ℂ) 1 A i y‖ ≤ x) :
+    (hgrad : ∀ y μ ν, plaqCorners y μ ν ⊆ Q → ‖Dfw (ξ : ℂ) 1 μ (A ν) y‖ ≤ x) :
     ∃ A' J : Form1 N S.size,
       PairOn.ofConfig X (expMul (S.spacing 0) A' 1) J =
         GaugeTransform.map G.carrier.subtype u • PairOn.ofCurrent (S.spacing 0) hG X U.toConfig ∧
@@ -160,14 +161,14 @@ theorem PairOn.exists_scaled_gauge_data {G : GaugeGroup N} (hG : G.LieInput) (S 
   have hXQb := bondsIn_mono hXQ
   have hsize : IsFieldOfSize S 1 X n x (((S.spacing n : ℝ) : ℂ)⁻¹ • A) :=
     (isFieldOfSize_inv_smul_iff hξ).2 ⟨fun b hb ↦ (hgauge b (hXQb hb)).2.1,
-      fun y μ ν hy ↦ hgrad y (hXQ (hy (mem_plaqCorners_self y μ ν))) (μ, ν)⟩
+      fun y μ ν hy ↦ hgrad y μ ν (hy.trans hXQ)⟩
   refine ⟨((S.spacing n : ℝ) : ℂ)⁻¹ • A, current (S.spacing 0) hG (u • U).toConfig, ?_,
     fun e he ↦ ⟨?_, hsize.A_le e he⟩, hsize.grad_le, fun e he ↦ ⟨?_, ?_⟩⟩
   · rw [← PairOn.ofCurrent_toConfig_smul, PairOn.ofCurrent]
     refine PairOn.ofConfig_congr (fun b hb ↦ ?_) fun _ _ ↦ rfl
     rw [(hgauge b (hXQb hb)).1, hξC, expMul_mul_spacing, smul_inv_smul₀ (by exact_mod_cast hc.ne')]
     simp only [expMul, mul_smul, Pi.one_apply, mul_one]
-  · exact (GaugeGroup.lieCSubmodule hG).smul_mem _ (GaugeGroup.lie_subset_lieC (hlie _ _))
+  · exact (GaugeGroup.lieCSubmodule hG).smul_mem _ (GaugeGroup.lie_subset_lieC (hlie e (hXQb he)))
   · exact GaugeGroup.lie_subset_lieC
       (current_mem_lie_of_isGField hG (by simp) (GField.isGField_toConfig _) _ _)
   · rw [GField.toConfig_smul_eq_gauge, norm_current_gauge_of_mem_carrier _ hG _ fun y ↦ (u y).2,
