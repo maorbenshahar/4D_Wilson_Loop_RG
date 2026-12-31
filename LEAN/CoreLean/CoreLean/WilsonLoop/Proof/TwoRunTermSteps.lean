@@ -1,31 +1,20 @@
 module
 
-import CoreLean.WilsonLoop.Proof.AffineTwoRuns
-import CoreLean.WilsonLoop.Core.ChangeOfBase
-import CoreLean.WilsonLoop.Core.CurvatureReader
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
-import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
-import CoreLean.WilsonLoop.Core.DataOperatorKernels
-import CoreLean.WilsonLoop.Core.TwoRunLinearising
-import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
-import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
-import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Proof.LoopRecursion
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergence
-import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -282,13 +271,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- (eq:coupling-differences, eq:beta-definition).
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
   -- Supplement `lem:cell-identity` and `lem:affine-two-runs` at a common physical scale.
-  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
-  have _ := @affineActionHessian_eq
-  have _ := @cellIdentity_infiniteVolume
-  have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
-  have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
-  have _ := @exists_unit_curvature
-  have _ := @abs_beta_sub_le
+  have _ := @twoRunInputs_affine_counterterms
   -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
   -- `lem:two-run-recursion`).
   have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
@@ -320,33 +303,22 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
   -- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
   -- and `lem:artefact-increment`.
-  have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
-  have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
+  have _ := @twoRunInputs_moved_remainder
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
   -- S-lem:tensor-divergence for S-prop:two-run-gradients
-  have _ := @exists_divergenceForms_of_bounded.{0}
-  have _ := @TensorDivergence.exists_covariantForms_of_tensor
-  have _ := @TensorDivergence.norm_pairing_le
-  have _ := @exists_forms_of_tensorDivergence
-  have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  have _ := @twoRunInputs_tensor_divergence
   -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
-  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  have _ := @twoRunInputs_shell_reduction
+  -- Supplement `prop:data-operators`(i) uses `P-lem:shell-reduction`.
   -- Compose the lifted propagator with each source operator in the block estimate.
-  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
-  have _ := @le_weightedShellNorm.{0}
-  have _ := @weightedShellNorm_le.{0}
-  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @twoRunInputs_block_kernels
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
   -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
-  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
+  have _ := @twoRunInputs_cell_cancellation
   -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
   -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
   -- squares.
@@ -358,9 +330,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @HolderCurvature.landauLocalHolderNorm_le
   have _ := @exists_landauFieldNorm_green_divergence_le
   -- S-prop:data-operators(ii), (iii)
-  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
-  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
-  have _ := @DataShell.data_defect_le.{0}
+  have _ := @twoRunInputs_data_operators
   -- S-lem:two-lattice-current Step 1
   have _ := @Complex.iteratedDeriv_comp_quadratic_eq_zero_of_isBigO.{0, 0, 0}
   have _ := @Complex.weightedCubic_eq_iteratedDeriv.{0, 0, 0}
@@ -379,52 +349,31 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @affineCurrentRemainder_smul_isBigO
   have _ := @pow_three_smul_currentRemainder_affineForm
   have _ := @pow_three_mul_norm_currentRemainder_sub_affinePart_le_of_holderBoundOn
-  -- S-prop:scalar-defect, the differences
+  -- S-prop:scalar-defect, the first difference on bonds.
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
-  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  -- S-prop:scalar-defect, the differences
+  have _ := @twoRunInputs_scalar_defect_bounds
   have _ := @boundaryDegree_eq_zero
   have _ := @SequenceOperators.scalarBoundarySource_eq_zero
-  have _ := @SequenceOperators.norm_scalarBoundarySource_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
-  -- S-lem:localised-artefact for S-prop:two-run-remainder; S-prop:two-minima
-  have _ := @exists_norm_localised_artefact_le
-  have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  -- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
+  have _ := @twoRunInputs_localised_artefact
   -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.
   have _ := @Lattices.SeqDom.exists_isLocalShift_univ
   have _ := @Lattices.SeqDom.IsLocalShift.N0_fine
   -- S-prop:scalar-defect for P-prop:local-defect
-  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
-  have _ := @SequenceOperators.norm_averagingSource_le
-  have _ := @exists_scalarDefect_sources
-  -- Supplement `lem:two-run-linearising`, abstract (instance after
-  -- `lem:two-run-parameter-operators`, #46).
-  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
-  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
-  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
-  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  have _ := @twoRunInputs_scalar_defect_sources
+  -- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
+  have _ := @twoRunInputs_two_run_linearising
   -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
-  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
-  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
-  have _ := @MultiscaleAverages.pairForm1_straightLiftT
-  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  have _ := @twoRunInputs_straight_lift
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
-  have _ := @exists_changeOfBase
-  have _ := @exists_changeOfBase_forms
+  have _ := @twoRunInputs_change_of_base
   -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
-  have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @fixedPoint_sub_source.{0, 0}
-  have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
+  have _ := @twoRunInputs_parameter_fields
   -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
-  have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
-  have _ := @parameter_expansion_sub.{0, 0}
-  have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  have _ := @twoRunInputs_two_run_remainder
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
-  have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
-  have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
-  have _ := @Complex.norm_mixedDiff_le.{0}
-  have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  have _ := @twoRunInputs_two_run_integrals
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
   -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
   have _ := @exists_le_add_geometric_loop_recursion
@@ -467,9 +416,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_curvatureTerm_sources
   -- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
-  have _ := @MultiscaleAverages.norm_valKernel_single_le
-  have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
-  have _ := @MultiscaleAverages.exists_norm_valRem_le
+  have _ := @twoRunInputs_curvature_tests
   -- Supplement `lem:carried-differences` (`eq:carried-differences`), for the old insertion in
   -- `prop:two-run-loop-step`: the adjusted carried deviation along the two slices of radii
   -- `(k_m L^{-m})^{-1}` and `(d_W k_m L^{-2m})^{-1}`, to second order in the constant part and to
