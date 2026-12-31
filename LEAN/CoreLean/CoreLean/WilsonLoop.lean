@@ -1371,6 +1371,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixedParametrisation
 public import CoreLean.WilsonLoop.Core.GaugeFixingAnalytic
 public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
 public import CoreLean.WilsonLoop.Core.GaugeFixingContinuity
+public import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 public import CoreLean.WilsonLoop.Core.GaugeFixingLink
 public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
 public import CoreLean.WilsonLoop.Core.GaugeFixingThirdOrder
@@ -4384,7 +4385,6 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiberChart
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Basic
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Ker
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.RingInverse
-public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GaugeFixingDefect
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GraphParametrisation
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Intertwine
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Matrix.Annihilates

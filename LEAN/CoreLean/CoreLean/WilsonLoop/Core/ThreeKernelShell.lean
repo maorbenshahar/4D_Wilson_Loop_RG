@@ -195,8 +195,15 @@ theorem norm_comp_three_le_sum (h₃ : HasBlockKernelBound b₃ b₂ T₃ k₃)
   simp only [Finset.mul_sum]
 
 /-- Supplement `eq:projection-defect-core-bound` for one term of the projection defect.
-Take `W = 2 R₀ M₀` and `c = 2 L⁴ c₁(1/3, δ₀/27)`. The product of the four coefficients
-contains the small factor and all operator and input constants. -/
+Use the blocks of run B, the extended distance of run A, `η = a₀` and `W = 2 R₀ M₀`.
+In `hsum`, `lem:shell-composition` gives `c = 2 L⁴ c₁(1/3, δ₀/27)`. The input `f` is
+`f_A`, `f_B` or `e(𝒜)`, and `u w` is the local shell norm of `𝒜` at `w`.
+
+Up to block averages and their transposes, `T₃` is `G′ᴬ`, `𝔈` or `Q′₁ G′ᴮ`, `T₂` is
+`Cᴬ − [Cᴮ]₁₁` or a block of `Cᴮ`, and `T₁` is `G′ᴬ`, `G′ᴮ` or `𝔈` in `eq:projection-defect-core`.
+The application verifies `hsmall` for each product of the four coefficients. Its small
+factor comes from the data defect, `𝔈` in `T₁`, `𝔈` in `T₃`, `e(𝒜)` at the input, or the
+extra shell in the terms with `[Cᴮ]₁₂` or `μ⁰_B`. -/
 theorem norm_comp_three_le_weightedShellNorm (hd : IsShellDist d m W)
     (hL : 1 ≤ L) (hη : 0 < η) (hℓ : ∀ i, ℓ i = L ^ (m i : ℝ) * η)
     (hβ : 0 ≤ β) (hδ : 0 ≤ δ₀) (hr : δ₀ / 27 ≤ r)

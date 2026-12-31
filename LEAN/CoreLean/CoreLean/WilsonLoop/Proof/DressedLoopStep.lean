@@ -2,7 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.GaugeFixingDefect
+import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -760,10 +760,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
   -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
-  have _ := @LinearMap.gaugeFixing_split.{0, 0, 0, 0}
-  have _ := @LinearMap.gaugeFixing_source_eq.{0, 0, 0}
-  have _ := @LinearMap.projectionDefect_eq.{0, 0, 0, 0, 0}
-  have _ := @LinearMap.projectionDefect_data_eq.{0, 0, 0, 0, 0, 0}
+  have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
+  have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
+  have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
+  have _ := @GaugeFixing.data_sub_fst_eq.{0, 0, 0, 0, 0, 0}
   have _ :=
     @HasBlockKernelBound.norm_comp_three_le_weightedShellNorm.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
