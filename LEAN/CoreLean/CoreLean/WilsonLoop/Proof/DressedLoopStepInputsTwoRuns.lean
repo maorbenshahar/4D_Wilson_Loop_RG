@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -205,6 +206,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
   have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
+  -- Supplement `sec:two-run-density-operation`, the stages in a treated component: the gauge
+  -- action at two axial references differs by `C (δ'_j)² ξ_n` per site (the cancellation before
+  -- `eq:gauge-exp-change`, after `eq:stage-iteration`), the common part of the gauge fixing.
+  have _ := @abs_gaugeAction_sub_le_of_transport.{0, 0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
