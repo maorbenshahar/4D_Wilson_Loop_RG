@@ -151,8 +151,8 @@ theorem exists_mem_torusAveragesIn_chainRegularData :
   exact ⟨hi, _, hmem, hav⟩
 
 /-- **The data of the regular configurations form a chain for the measurability of the old
-action** (Core, `thm:small-field-step`(iii), `def:regular-terms`, `def:pair-space`), in the regime,
-for a connected group: there is `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there
+action** (Core `thm:small-field-step`(iii), `def:regular-terms`, `def:pair-space`). For a connected
+group, in `blockRegime` there is `α₀ > 0` such that for every regular constant `0 < α ≤ α₀` there
 is a threshold `0 < ε ≤ a₈` (`fluctCoordRadius`) for which, for all couplings `g_j ≥ 0` and
 thresholds `t_j ≤ ε`, on every torus of the chain, the sets
 `chainRegularData α` form a chain up to the last level (`IsOldActionMeasurableChain`):
@@ -162,8 +162,8 @@ thresholds `t_j ≤ ε`, on every torus of the chain, the sets
   (`exists_isCoordinateSetting_torusReference`, `exists_isRealUnitAverage_and_centralFactor_le`);
 * `Γ` is Borel (`exists_continuousOn_unitRealForm_torus`);
 * the background `U_{j+1}(M^{j+1} U) = U` and the moved minimisers, regular configurations of the
-  levels `j + 1` and `j` (`eventually_mapsTo_chainRegularLevel`), have their averages in the
-  chain (`exists_mem_torusAveragesIn_chainRegularData`). -/
+  levels `j + 1` and `j` (`eventually_mapsTo_chainRegularLevel_blockRegime`), have their averages
+  in the chain (`exists_mem_torusAveragesIn_chainRegularData`). -/
 theorem eventually_isOldActionMeasurableChain_chainRegularData_blockRegime
     [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →

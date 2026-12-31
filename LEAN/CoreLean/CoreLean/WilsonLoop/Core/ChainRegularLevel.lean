@@ -169,7 +169,7 @@ theorem exists_torusMovedField_eq_move_of_mem_chainRegularLevel (P : ZeroCouplin
     _ = c₀ := by field_simp
 
 /-- **The moved minimiser has the field of the fluctuation as its averages** (Core,
-`thm:background-field`(iii), `def:minimal`), in the regime, for a connected group: there is a
+`thm:background-field`(iii), `def:minimal`), in `blockRegime`, for a connected group: there is a
 number `c > 0` such that on every torus of the chain, at every level `j + 1 ≤ n + 1`, for every
 regular configuration `U` of the level `j + 1` with the constant `c`, the moved minimiser `U_j(A)`
 of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies `M^j U_j(A) = e^{iB'(gA)} V^{(j)}`
@@ -220,12 +220,12 @@ theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
   eventually_fieldAverage_chainMovedMinimiser_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The moved minimiser is the minimal configuration of its averages** (Core,
-`thm:background-field`(iii), `def:minimal`), in the regime, for a connected group: there is a
+`thm:background-field`(iii), `def:minimal`), in `blockRegime`, for a connected group: there is a
 number `c > 0` such that on every torus of the chain, at every level
 `j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`,
 the moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies
 `U_j(M^j U_j(A)) = U_j(A)`: its averages are the field `W'` of which it is the minimal
-configuration (`eventually_fieldAverage_chainMovedMinimiser`). -/
+configuration (`eventually_fieldAverage_chainMovedMinimiser_blockRegime`). -/
 theorem eventually_chainMovedMinimiser_critical_blockRegime [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
@@ -250,7 +250,7 @@ theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
 
 /-- **The moved minimiser is a gauge transform of `e^{ia₀𝓗} U_j(M^j U)`** (Core,
 `thm:fluctuation-coordinates`(i), `thm:background-field`(ii)–(iii), `eq:moved-minimiser`,
-`eq:background-bounds`), in the regime, for a connected group: there are numbers `C > 0` and
+`eq:background-bounds`), in `blockRegime`, for a connected group: there are numbers `C > 0` and
 `c > 0` such that on every torus of the chain, at every level
 `j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the constant `c`, the
 moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` is `(e^{ia₀𝓗}U₀)^w`,
@@ -313,7 +313,7 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
 
 /-- **The moved minimiser stays near the minimal configuration of the averages** (Core,
 `thm:background-field`(iii), `lem:support-moved-minimiser`, `thm:fluctuation-coordinates`(i);
-`prop:space-stability`(ii) with `ρ = O(t)`), in the regime, for a connected group: there are
+`prop:space-stability`(ii) with `ρ = O(t)`), in `blockRegime`, for a connected group: there are
 numbers `C > 0` and `c > 0` such that on every torus of the chain, at
 every level `j + 1 ≤ n + 1`, for every regular configuration `U` of the level `j + 1` with the
 constant `c` whose minimal configuration `U_j(M^j U)` of the order `j` lies in `𝔘(α)`,
@@ -321,11 +321,12 @@ constant `c` whose minimal configuration `U_j(M^j U)` of the order `j` lies in `
 is a regular configuration of the level `j` with the constant `α + C t`.
 
 The numbers do not depend on the depth.  The moved minimiser is the minimal configuration of its
-averages (`eventually_chainMovedMinimiser_critical`), and a gauge transform of `e^{ia₀𝓗} U_j(M^j U)`
-with `𝓗` of the size `C₁ t` in the units of `a_j` (`eventually_chainMovedMinimiser_eq_gauge_move`);
-such moves keep the regular fields of the torus regular with `α + (10 + 512N) C₁ t`
-(`restrict_move_mem_regularFields_torus`), and `𝔘(α)` is gauge invariant
-(`gauge_mem_regularFields`).  The connectedness puts `G` in its complexification
+averages (`eventually_chainMovedMinimiser_critical_blockRegime`). It is a gauge transform of
+`e^{ia₀𝓗} U_j(M^j U)` with `𝓗` of size `C₁ t` in the units of `a_j`
+(`eventually_chainMovedMinimiser_eq_gauge_move_blockRegime`). Such moves preserve
+regularity with `α + (10 + 512N) C₁ t` (`restrict_move_mem_regularFields_torus`).
+The set `𝔘(α)` is gauge invariant (`gauge_mem_regularFields`). Connectedness puts `G` in its
+complexification
 (`GaugeGroup.carrier_le_complexified`), as upstream's expansion of the current asks. -/
 theorem eventually_chainMovedMinimiser_mem_chainRegularLevel_blockRegime
     [ConnectedSpace G.carrier] :
@@ -381,7 +382,7 @@ theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.c
 /-- **The moves of the fluctuations keep the configurations regular** (Core,
 `thm:background-field`, `lem:support-moved-minimiser`, `lem:critical-membership`,
 `lem:restriction`, `prop:space-stability`(ii), `def:pair-space`(iv); the Lean form at the critical
-configurations of the tori of the chain): in the regime there is a number `α₀ > 0` such that for
+configurations of the tori of the chain): in `blockRegime` there is a number `α₀ > 0` such that for
 every regular constant `0 < α ≤ α₀` there is a threshold `ε > 0` for which, on every torus of the
 chain, at every level `j + 1 ≤ n + 1`, the moved minimiser `U_j(A)`
 of a regular configuration `U` of the level `j + 1` is a regular configuration of the level `j`,
@@ -390,13 +391,13 @@ for every fluctuation with `g ‖A(b)‖ ≤ t ≤ ε`.
 The route is an `L⁻²` margin at the critical configurations and the Lipschitz dependence of the
 minimiser on its data:
 * *the margin*: the minimal configuration `U_j(M^j U)` of the averages of `U` is a gauge transform
-  of `U` (`eventually_torusBackground_fieldAverage_mem_orbit`, `prop:comparison`(i), the averages
-  of `U` being regular data, `DomainSeq.isRegularData_torus_ofLayer_fieldAverage`), so it lies in
-  `𝔘(α/L²)` of the level `j` (`mem_regularFields_torus_of_mem_orbit`, `lem:restriction`); at the
-  level `0` it is `U` itself;
+  of `U` (`eventually_torusBackground_fieldAverage_mem_orbit_blockRegime`, `prop:comparison`(i)).
+  The averages are regular data (`DomainSeq.isRegularData_torus_ofLayer_fieldAverage`).
+  Thus the minimiser lies in `𝔘(α/L²)` at level `j` (`mem_regularFields_torus_of_mem_orbit`,
+  `lem:restriction`). At level `0` it is `U` itself.
 * *the move*: `U_j(A)` is a regular configuration of the level `j` with the constant
-  `α/L² + C t` (`eventually_chainMovedMinimiser_mem_chainRegularLevel`), which is at most `α` for
-  `t ≤ α/(2C)`, since `L ≥ 2`.
+  `α/L² + C t` (`eventually_chainMovedMinimiser_mem_chainRegularLevel_blockRegime`).
+  This is at most `α` for `t ≤ α/(2C)`, since `L ≥ 2`.
 No restoring step is needed (`lem:critical-regular` would not give one: its bound `B_lc ε₁`
 at data regular with `ε₁ ≈ 2 L⁻² α` is below `α` only if `B_lc ≤ L²/2`). -/
 theorem eventually_mapsTo_chainRegularLevel_blockRegime [ConnectedSpace G.carrier] :

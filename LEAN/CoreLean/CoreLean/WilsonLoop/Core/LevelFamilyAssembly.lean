@@ -140,15 +140,12 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
             (P.levelPairSetting 𝔰.K.A hM n (m + l) j j.is_le) (i + 1) α.α₀ α.α₁
             fun h ↦ (T h i l).E) →
           P.HasStepFamilyChainOver 𝔰.K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
-  have hreg := regime_le_blockRegime G L
-  filter_upwards [
-    (eventually_levelFluctuationStep_of_stepTheorem 𝔰.stepDataExist 𝔰.one_le_B₃).filter_mono hreg,
-    (eventually_isOldFamiliesOn_of_isOldFamilyChain hL (by omega) 𝔰.K).filter_mono hreg,
-    analyticAt_levelFunction]
-    with P ⟨ρ₁, hρ₁, hU⟩ hon hZ hM α
-  obtain ⟨ρ₂, hρ₂, hon⟩ := hon hM α.α₀_pos α.α₁_pos
-  refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun ρ hρ hρ' ↦ ?_⟩
-  obtain ⟨ε, hε, hU⟩ := hU ρ hρ (hρ'.trans (min_le_left _ _)) 𝔰.rM 𝔰.rM_pos
+  filter_upwards [(eventually_levelFluctuationStep_blockRegime hL (by omega) 𝔰.K
+    𝔰.stepDataExist 𝔰.one_le_B₃).filter_mono (regime_le_blockRegime G L),
+    analyticAt_levelFunction] with P hU hZ hM α
+  obtain ⟨ρ₀, hρ₀, hU⟩ := hU hM α.α₀_pos α.α₁_pos
+  refine ⟨ρ₀, hρ₀, fun ρ hρ hρ' ↦ ?_⟩
+  obtain ⟨ε, hε, hU⟩ := hU ρ hρ hρ' 𝔰.rM 𝔰.rM_pos
   refine ⟨ε, hε, ?_⟩
   intro cloc γ C ϑ n j 𝔫 𝒱 hX hεf hrM hγ hcloc hD Pm _ g β hg hβ hgc hβc hold
   obtain _ | ⟨⟨h₀⟩⟩ := isEmpty_or_nonempty Pm
@@ -176,8 +173,7 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
         (href h l)).withD D' hD') (hg h) rfl (fun _ ↦ RegularTerms.isFull _)
       exact ((hU (g h) (β h) (stepCutoff ϑ) ϑ (hg h).g_pos
         (fun i ↦ ⟨isStepCutoff_stepCutoff ((hg h).ϑ_pos i), ((hg h).ϑ_le i).trans hγ⟩)
-        (hon ρ (hρ'.trans (min_le_right _ _)) (g h) (β h) (stepCutoff ϑ) (hT h) l) U
-        hUρ (X h l) 𝒱 rfl rfl rfl (P.isTorus_levelOldTermData _ _ _ _ _) rfl (fun _ ↦ rfl)
+        (hT h) l U hUρ (X h l) 𝒱 rfl rfl rfl _ rfl rfl rfl
         (fun i ↦ congrArg (·.E)
           (oldRegularTerms_succ (hE₀ := α.E₀_pos.le) (T := fun i ↦ T h i l) i))
         hrM hεf (hχ h l) _ rfl D' hD' Y

@@ -12,11 +12,11 @@ The Core's step (`thm:small-field-step`, `thm:step-density`) is carried out on t
 `step_density_tori`; the coefficients `β_{k+1}` of [WL] (`eq:beta-definition`) are limits of the
 moments of the step functional on the tori `𝕋_m` of the chain of a setting
 (`ZeroCouplingSetting.chainScales`, [WL] `lem:infinite-volume`, the chain `𝔗_∞`).  This file
-relates the two: a frame gives settings with its log radius and numbers of `thm:minimiser`
-(`ZeroCouplingSetting.ofFrame`), in the regime for a large block exponent; the scales of a cube
-system with `k = n + 1` steps are those of a torus of the chain for the step `n + 1`, and its torus
-sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
-(`ZeroCouplingSetting.levelSeqDom`) when the block exponents and separations agree.
+relates the two. As the block exponent grows, `ZeroCouplingSetting.ofFrame` tends to
+`ZeroCouplingSetting.blockRegime` with the frame's log radius and numbers of `thm:minimiser`
+fixed. The scales of a cube system with `k = n + 1` steps are those of a torus of the chain
+for the step `n + 1`. When the block exponents and separations agree, its torus sequence at
+level `j + 1` is the sequence at that level of the chain (`ZeroCouplingSetting.levelSeqDom`).
 
 ## Main definitions
 
@@ -32,8 +32,8 @@ sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
 * `CubeSystem.toSeqDom_torus_eq_levelSeqDom`: its torus sequence of the level `j + 1` with the
   block exponent and the separation of the setting is the sequence of the level `j + 1` of the
   chain.
-* `ZeroCouplingSetting.eventually_ofFrame`: what holds in the regime holds at the settings of a
-  frame with a large block exponent.
+* `ZeroCouplingSetting.eventually_ofFrame` transfers each eventual property in `blockRegime`
+  to the settings of a fixed frame for all sufficiently large block exponents.
 
 ## Implementation notes
 
@@ -47,8 +47,8 @@ sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
   (`torusLevelFunctional_congr_params`), and the coefficient of the frame's step functional needs
   only the log radius and the numbers `a^v_0`, `a^v_1` of the frame
   (`DensityConstants.stepCoeff_eq_stepMoment`).  The filter `ZeroCouplingSetting.blockRegime` asks
-  `L^e` large and nothing of the numbers of `thm:minimiser`, so the setting of a frame is in it for
-  `e` large.
+  only that `L^e` be large. The product `2 B₃ a^v_1` stays fixed and positive, so it cannot
+  tend to zero as required by `ZeroCouplingSetting.regime`.
 * **Placement.**  `Scales.ext` and `CubeSystem.onTorus_L` (and its siblings) belong next to
   `Scales` (`Core/Scales.lean`) and `CubeSystem.onTorus` (`Core/TorusAgreement.lean`); they are
   here because editing those files rebuilds most of the library, and are to move there when those
@@ -157,8 +157,9 @@ least `49` at the frames of `step_density_tori` (`StepWorld.fortyNine_le_L`).
 The block exponent and the separation of the setting need not be those of the frame: the objects
 on the tori of the chain do not read them (`torusLevelFunctional_congr_params`), and the
 coefficient of the step functional of the frame is a moment of the chain of any setting with the
-frame's log radius and numbers `a^v_0`, `a^v_1` (`DensityConstants.stepCoeff_eq_stepMoment`).  So
-`e` is free, and the setting is in the regime for `e` large (`eventually_ofFrame`). -/
+frame's log radius and numbers `a^v_0`, `a^v_1` (`DensityConstants.stepCoeff_eq_stepMoment`).
+Thus we may increase `e` to satisfy any eventual property in `blockRegime`
+(`eventually_ofFrame`). -/
 def ofFrame (hK : Φ.HasMinimalOrbit) (h49 : 49 ≤ C.L) (e : ℕ) (he : Φ.c.minimiser.eM₁ ≤ e) :
     ZeroCouplingSetting G C.L where
   odd_L := C.odd_L

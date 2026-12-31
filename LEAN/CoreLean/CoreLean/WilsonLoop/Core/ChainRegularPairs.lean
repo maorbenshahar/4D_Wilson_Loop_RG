@@ -93,7 +93,7 @@ theorem exists_regularField_criticalField_of_mem_chainRegularLevel (P : ZeroCoup
 /-- **The pairs of a regular minimal configuration of a level lie in the pair spaces** (Core
 `lem:background-terms`; `lem:critical-membership`, with the gauges of `def:pair-space`(i) on the
 covering boxes from `prop:landau-variants`): there is a number `C > 0` depending on `L` and `G` only
-such that, for admissible numbers `A` of a pair setting and in the regime, for every `ρ > 0` below a
+such that for admissible pair numbers `A`, in `blockRegime`, for every `ρ > 0` below a
 number `c > 0` of the setting, on every torus of the chain and at every level `j + 1 ≤ n + 1`, the
 pairs `(U|_X, J(U)|_X)` of a configuration `U` of `chainRegularLevel n m ρ (j + 1)` lie in the
 spaces `𝔘^c_{j+1}(X; α₀, α₁)` of the pair setting of the numbers, for every `X`, every
@@ -171,7 +171,7 @@ theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blo
     rw [ite_eq_left le_rfl] at hΩ
     exact hΩ.symm ▸ subset_univ X
 
-/-- Restrict the block estimate for Core `thm:background-field` to `regime`. -/
+/-- Restrict the block estimate for Core `lem:background-terms` to `regime`. -/
 theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
     [ConnectedSpace G.carrier] (hL : Odd L) :
     ∃ C > (0 : ℝ), ∀ (P₀ : DerivedConstants G.lieInput_of_compactSpace L)
@@ -188,11 +188,12 @@ theorem exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel
   exact ⟨C, hC, fun P₀ A hA ↦ (h P₀ A hA).filter_mono (regime_le_blockRegime G L)⟩
 
 /-- **The pairs of the regular minimal configurations of a level lie in given pair spaces** (Core
-`lem:background-terms`): for admissible numbers `A` of a pair setting, in the regime and for every
+`lem:background-terms`): for admissible pair numbers `A`, in `blockRegime` and for every
 `α₀ > 0` there is `ρ₀ > 0` such that, on every torus of the chain and at every level
 `j + 1 ≤ n + 1`, the pairs `(U|_X, J(U)|_X)` of a configuration `U` of
 `chainRegularLevel n m ρ₀ (j + 1)` lie in the spaces `𝔘^c_{j+1}(X; α₀, α₁)`, for every `X` and
-every `α₁ > 0`.  It is `exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel` at
+every `α₁ > 0`. Apply
+`exists_eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime` at
 `ρ₀ = min{c, α₀/C}`. -/
 theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime
     [ConnectedSpace G.carrier]
@@ -212,7 +213,7 @@ theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegim
   exact ⟨min c (α₀ / C), h₀, fun n m j hj U hU ↦ hρ _ h₀ (min_le_left _ _) n m j hj U hU α₀
     ((le_div_iff₀' hC).1 (min_le_right _ _))⟩
 
-/-- Restrict the block estimate for Core `thm:background-field` to `regime`. -/
+/-- Restrict the block estimate for Core `lem:background-terms` to `regime`. -/
 theorem eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel [ConnectedSpace G.carrier]
     (hL : Odd L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} {A : PairSettingNumbers P₀}
     (hA : A.IsAdmissible) :

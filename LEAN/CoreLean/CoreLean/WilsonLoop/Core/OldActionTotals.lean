@@ -174,10 +174,10 @@ def levelOldTotal (P : ZeroCouplingSetting G L) (β : ℕ → ℝ) {n m j : ℕ}
     β (i + 1) * CoreLean.action U)
 
 /-- **The fluctuation integrals of the levels are positive at the averages of the regular
-configurations** (Core, `thm:small-field-step`(iii), `eq:step-torus-identity`), in the regime, for
+configurations** (Core `thm:small-field-step`(iii), `eq:step-torus-identity`), in `blockRegime`, for
 regular constants `0 < ρ ≤ ρ₀` and cut-offs of small thresholds: the regular configurations form a
-chain for the old action (`eventually_isOldActionChain_chainRegularLevel`), along which the
-integrals are positive (`IsOldActionChain.torusFluctIntegral_pos`). -/
+chain for the old action (`eventually_isOldActionChain_chainRegularLevel_blockRegime`), along
+which the integrals are positive (`IsOldActionChain.torusFluctIntegral_pos`). -/
 theorem eventually_levelFluctIntegral_pos_blockRegime [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
@@ -203,10 +203,11 @@ theorem eventually_levelFluctIntegral_pos [ConnectedSpace G.carrier] :
   eventually_levelFluctIntegral_pos_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The minimal configuration of the averages of a regular configuration is a gauge transform of
-it** (Core, `prop:comparison`(i), `thm:minimiser`(ii)), in the regime: for a regular configuration
+it** (Core `prop:comparison`(i), `thm:minimiser`(ii)). In `blockRegime`, for a regular configuration
 `U` of a level `p` with a small constant and every level `1 ≤ i ≤ p`, `U_i(M^i U) = U^w` for a gauge
 transformation `w` with values in `G`.  `U` is the minimal configuration of its averages of the
-order `p`, which are regular data (`eventually_torusBackground_fieldAverage_mem_orbit`). -/
+order `p`, which are regular data
+(`eventually_torusBackground_fieldAverage_mem_orbit_blockRegime`). -/
 theorem eventually_chainAverageMinimiser_eq_gauge_blockRegime :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ (n m p : ℕ)
       (hp : p ≤ (P.chainScales n m).k) (i : ℕ) (hip : i ≤ p), 1 ≤ i →
@@ -237,12 +238,12 @@ theorem eventually_chainAverageMinimiser_eq_gauge :
   eventually_chainAverageMinimiser_eq_gauge_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **A gauge invariant function has the same value at a regular configuration and at the minimal
-configuration of its averages** (Core `prop:comparison`(i), `def:regular-terms`(ii)), in the
-regime: there is `ρ₀ > 0` such that for `0 ≤ ρ ≤ ρ₀`, a function `F` invariant under the gauge
+configuration of its averages** (Core `prop:comparison`(i), `def:regular-terms`(ii)), in
+`blockRegime` there is `ρ₀ > 0` such that for `0 ≤ ρ ≤ ρ₀`, a function `F` invariant under the gauge
 transformations at the regular minimal configurations of a level `i + 1` with the constant `ρ`, and
 a regular configuration `U` of a level `p ≥ i + 1` with the constant `ρ`,
 `F(U_{i+1}(M^{i+1} U)) = F(U)`: `U` is a gauge transform of `U_{i+1}(M^{i+1} U)`
-(`eventually_chainAverageMinimiser_eq_gauge`), which is a regular minimal configuration
+(`eventually_chainAverageMinimiser_eq_gauge_blockRegime`), which is a regular minimal configuration
 (`exists_chainAverageMinimiser_mem_chainRegularLevel`). -/
 theorem eventually_eq_chainAverageMinimiser_of_gauge :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
@@ -287,14 +288,14 @@ structure IsOldFamiliesOn (P : ZeroCouplingSetting G L) (ρ : ℝ) (g β : ℕ �
         P.levelTotal n m i (i.is_lt.le.trans j.is_le) (T i) V.toConfig
 
 /-- **The total of a family of regular terms is gauge invariant at the regular minimal
-configurations** (Core `def:regular-terms`(ii)), in the regime: for the numbers `K` and radii
+configurations** (Core `def:regular-terms`(ii)), in `blockRegime`: for the numbers `K` and radii
 `α₀, α₁ > 0` there is `ρ₀ > 0` such that for every family `T` of regular terms of the order `i + 1`
 in the pair setting of a level `j + 1` with these radii, and every regular minimal configuration
 `V` of the level `i + 1` with the constant `ρ₀`, `Σ_z 𝐄(V^w, z) = Σ_z 𝐄(V, z)`.
 
 The pairs of `V` lie in the pair spaces of the level `i + 1`
-(`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel`), at small radii in those of the
-level `j + 1` (`exists_pairSpace₂_levelPairSetting_eq`). -/
+(`eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime`) and at small
+radii in those of the level `j + 1` (`exists_pairSpace₂_levelPairSetting_eq`). -/
 theorem eventually_levelTotal_gauge [ConnectedSpace G.carrier] (hL : Odd L) (h28 : 28 ≤ L)
     (K : RegularFamilyNumbers G L) :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
@@ -329,8 +330,8 @@ theorem eventually_levelTotal_gauge [ConnectedSpace G.carrier] (hL : Odd L) (h28
   rw [← hE]
   exact (congrArg (P.levelTotal n m i hi T'.E) (GField.toConfig_smul_eq_gauge w V)).trans h
 
-/-- **The old families of a step along the chain are old families on each of its tori**, in the
-regime: for the numbers `K` and radii `α₀, α₁ > 0` there is `ρ₀ > 0` such that for `ρ ≤ ρ₀` the
+/-- **The old families of a step along the chain are old families on each of its tori**, in
+`blockRegime`. For `K` and radii `α₀, α₁ > 0` there is `ρ₀ > 0` such that for `ρ ≤ ρ₀` the
 families of `IsOldFamilyChain` with the constant `ρ` are, on every torus `𝕋_{m+l}`, old families
 with the constant `ρ` (`IsOldFamiliesOn`): their totals are gauge invariant at the regular minimal
 configurations (`eventually_levelTotal_gauge`). -/
@@ -351,11 +352,11 @@ theorem eventually_isOldFamiliesOn_of_isOldFamilyChain [ConnectedSpace G.carrier
     exact h _ j.is_le (T i l) V hV' w
 
 /-- **An old family has the same total at a regular configuration and at the minimal configuration
-of its averages** (Core `def:old-terms`, `def:regular-terms`(ii), `prop:comparison`(i)), in the
-regime: there is `ρ₀ > 0` such that for old families on a torus with a constant `ρ ≤ ρ₀`
+of its averages** (Core `def:old-terms`, `def:regular-terms`(ii), `prop:comparison`(i)), in
+`blockRegime`: there is `ρ₀ > 0` such that for old families on a torus with a constant `ρ ≤ ρ₀`
 (`IsOldFamiliesOn`) and every regular configuration `U` of a level `p ≥ i + 1` with the constant
 `ρ`, `Σ_z 𝐄_i(U, z) = Σ_z 𝐄_i(U_{i+1}(M^{i+1} U), z)`: `U` is a gauge transform of the regular
-minimal configuration `U_{i+1}(M^{i+1} U)` (`eventually_chainAverageMinimiser_eq_gauge`,
+minimal configuration `U_{i+1}(M^{i+1} U)` (`eventually_chainAverageMinimiser_eq_gauge_blockRegime`,
 `exists_chainAverageMinimiser_mem_chainRegularLevel`). -/
 theorem eventually_levelTotal_chainAverageMinimiser_of_isOldFamiliesOn :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
@@ -400,8 +401,8 @@ theorem eventually_levelTotal_chainAverageMinimiser [ConnectedSpace G.carrier] (
     (fun V ↦ P.levelTotal n m i hi T.E V.toConfig) fun V hV w ↦
     htotal hi hj T V (torusRegularLevel_mono (min_le_right _ _) _ hV) w
 
-/-- **From old families on one torus to the old families along the chain**: a statement in the
-regime for old families on one torus (`IsOldFamiliesOn`), with the regular constant and the
+/-- **From old families on one torus to the old families along the chain**: a statement in
+`blockRegime` for old families on one torus (`IsOldFamiliesOn`), with the regular constant and the
 threshold of the cut-offs chosen in this order, holds for the families of `IsOldFamilyChain` on
 each torus `𝕋_{m+l}` (`eventually_isOldFamiliesOn_of_isOldFamilyChain`), with the same order of the
 choices after the numbers `K` and the radii `α₀`, `α₁`. -/
@@ -431,7 +432,7 @@ theorem eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn [ConnectedS
     h g β χ t hg hχ (hon ρ (hρ₀.trans (min_le_right _ _)) g β χ hT l)⟩
 
 /-- **The old action through the old families** (Core `def:old-terms`, `eq:localised-action`), in
-the regime: there is `ρ₀ > 0` such that for every regular
+`blockRegime`: there is `ρ₀ > 0` such that for every regular
 constant `0 < ρ ≤ ρ₀` there is a threshold `ε > 0` for which, for couplings `g_i > 0`, cut-offs of
 thresholds `t_i ≤ ε`, and the old families `T_i` of the step `j → j + 1` with the identities on the
 regular configurations with the constant `ρ` on one torus (`IsOldFamiliesOn`),
@@ -445,7 +446,7 @@ the family (`levelOldTotal`) and `E_j` the old action (`torusOldAction`).
 Each family is moved to the minimal configurations of the averages of its own order
 (`eventually_levelTotal_chainAverageMinimiser_of_isOldFamiliesOn`), where it gives the step
 functional (`IsStepFamilyOn.exp_levelTotal_sub`), the fluctuation integrals being positive
-(`eventually_levelFluctIntegral_pos`). -/
+(`eventually_levelFluctIntegral_pos_blockRegime`). -/
 theorem eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
@@ -531,7 +532,7 @@ theorem eventually_exp_levelOldTotal_sub [ConnectedSpace G.carrier] (hL : Odd L)
     eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn
 
 /-- **The exponent of the fluctuation integral through the old families** (Core
-`eq:localised-action`, `def:old-terms`), in the regime and with the constants of
+`eq:localised-action`, `def:old-terms`), in `blockRegime` and with the constants of
 `eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn`: for a regular configuration `U` of the level
 `j + 1`,
 
@@ -543,8 +544,7 @@ is the exponential of the exponent of the fluctuation integral of the step `j �
 
 It holds for **every real fluctuation `A` with `g_j ‖A(b)‖ ≤ t_j`**, the whole ball of the cut-off
 and not only a neighbourhood of `A = 0`, since all the moved minimisers `U_j(A)` are then regular
-configurations of the level `j` (`eventually_mapsTo_chainRegularLevel`).  It is not stated for
-complex `A`. -/
+configurations of the level `j` (`eventually_mapsTo_chainRegularLevel_blockRegime`). -/
 theorem eventually_exp_torusExponent_eq_of_isOldFamiliesOn [ConnectedSpace G.carrier] :
     ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
@@ -613,7 +613,7 @@ theorem eventually_exp_torusExponent_eq [ConnectedSpace G.carrier] (hL : Odd L) 
     eventually_exp_torusExponent_eq_of_isOldFamiliesOn
 
 /-- **The fluctuation integral of a level through the old families** (Core `eq:step-torus-identity`,
-`eq:localised-action`, `def:old-terms`), in the regime and with the constants of
+`eq:localised-action`, `def:old-terms`), in `blockRegime` and with the constants of
 `eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn`: at the averages of a regular configuration
 `U` of the level `j + 1` it is
 

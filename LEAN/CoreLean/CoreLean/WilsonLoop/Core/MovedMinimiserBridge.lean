@@ -204,14 +204,14 @@ namespace ZeroCouplingSetting
 
 /-- **The regular configurations of the levels are upstream's minimal fields** (Core,
 `def:minimal`, `thm:minimiser`(i)), in the class of a radius `a^v_0` at which upstream's data of a
-step exist: for `𝔤 ≠ 0` and `B₃ ≥ 1`, in the regime there is `c > 0` such that on every torus of the
-chain and at every level `0 ≤ j ≤ n + 1`, every configuration of `chainRegularLevel n m ρ j`,
+step exist. For `𝔤 ≠ 0` and `B₃ ≥ 1`, in `blockRegime` there is `c > 0` such that on every torus
+of the chain and at every level `0 ≤ j ≤ n + 1`, every configuration of `chainRegularLevel n m ρ j`,
 `0 ≤ ρ ≤ c`, is minimal in `𝔘(a^v_0)` among the fields with its averages, for the torus sequence
 of the order `j`.
 
 At the levels `j + 1` it is the configuration of upstream's data of a step
-(`eventually_exists_stepData_of_mem_chainRegularLevel`); at the level `0` it is the only field with
-its averages (`MinimalField.of_Ω_one_eq_empty`). -/
+(`eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime`). At level `0` it is the
+only field with its averages (`MinimalField.of_Ω_one_eq_empty`). -/
 theorem eventually_minimalField_of_mem_chainRegularLevel_blockRegime
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
@@ -293,7 +293,7 @@ theorem exists_meanDomain_torusMovedField (P : ZeroCouplingSetting G L) :
 fluctuation are ours** (Core, `def:step-setting`(iii), `eq:fluctuation-coordinates`,
 `eq:gauge-fixing-function`, `def:minimal`, `thm:background-field`(iii)): for a connected group with
 `𝔤 ≠ 0` and numbers `a^v_0`, `a^v_1`, `B₃ ≥ 1`, `ε_BF` at which upstream's data of a step exist, in
-the regime there is `ρ₀ > 0` such that for every regular constant `0 < ρ ≤ ρ₀` and every number
+`blockRegime` there is `ρ₀ > 0` such that for every regular constant `0 < ρ ≤ ρ₀` and every number
 `r_M > 0` of upstream's settings of the coordinates there is a threshold `ε > 0` with the following
 property.  On every torus of the chain and at every level `j ≤ n`, let `U` be a configuration of
 `chainRegularLevel n m ρ (j + 1)` and `σ` a setting of upstream's step of the order `j` with the
@@ -310,10 +310,12 @@ Upstream's exponent of the density of a step (`StepGeometry.dExp`, `FluctStep.de
 with `gaugeFix` and any minimal field for these data.
 
 *The minimal field.*  `U_j(A)` is a regular configuration of the level `j`
-(`eventually_mapsTo_chainRegularLevel`), hence minimal for its averages
-(`eventually_minimalField_of_mem_chainRegularLevel`), and its average of the order `j` is the moved
-field (`eventually_fieldAverage_chainMovedMinimiser`).  *The gauge-fixing function.*  `U` is in the
-axial gauge of the mean transports, and the moved field lies in the domain of the mean
+(`eventually_mapsTo_chainRegularLevel_blockRegime`), hence minimal for its averages
+(`eventually_minimalField_of_mem_chainRegularLevel_blockRegime`). Its average of order `j`
+is the moved field (`eventually_fieldAverage_chainMovedMinimiser_blockRegime`).
+
+*The gauge-fixing function.* `U` is in the axial gauge of the mean transports, and the moved
+field lies in the domain of the mean
 (`gaugeFix_averaged_eq_torusGaugeFixing`, `exists_meanDomain_torusMovedField`). -/
 theorem eventually_minimalField_movedData_and_gaugeFix_eq_blockRegime [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}

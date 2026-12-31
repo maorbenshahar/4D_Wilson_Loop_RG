@@ -409,23 +409,24 @@ theorem eventually_measurable_bddAbove_stepRemainder :
 
 /-- **The moved exponents of the steps are Borel at the regular configurations** (Core,
 `thm:small-field-step`(iii) at the earlier steps, `def:regular-terms`: the old terms are analytic
-on the spaces of pairs), in the regime: there is `α₀ > 0` such that for every regular constant
+on the spaces of pairs), in `blockRegime`: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
 `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, at every level
 `j + 1 ≤ n + 1` and every regular configuration `U` of the level
 `j + 1`, the moved exponent `𝐏 + E_j(U_j(A))` is Borel on the set `g_j ‖A(b)‖ ≤ t_j`.
 
 For a connected group the averages of the regular configurations form a chain of data for the
-measurability of the old action (`eventually_isOldActionMeasurableChain_chainRegularData`), along
-which the moved exponent is Borel
+measurability of the old action
+(`eventually_isOldActionMeasurableChain_chainRegularData_blockRegime`), along which the moved
+exponent is Borel
 (`IsOldActionMeasurableChain.measurable_domRestrict_torusMovedExponent`): the old action is a sum
 of the logarithms of the step functionals of the earlier levels at the averages, Gaussian integrals
 against a Borel family of forms (`Measurable.integral_gaussianOfForm`), Borel by induction on the
 levels.
 
 The group is connected, as in the Core (`sec:group`): the moves of the fluctuations keep the
-regular configurations regular (`eventually_mapsTo_chainRegularLevel`) and `Γ` is continuous
-(`exists_continuousOn_unitRealForm_torus`) for a connected group. -/
+regular configurations regular (`eventually_mapsTo_chainRegularLevel_blockRegime`) and `Γ` is
+continuous (`exists_continuousOn_unitRealForm_torus`) for a connected group. -/
 theorem eventually_measurable_chainMovedExponent_blockRegime [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
@@ -465,15 +466,15 @@ theorem eventually_measurable_chainMovedExponent [ConnectedSpace G.carrier] :
 
 /-- **The regular configurations of the levels form a chain for the old action** (Core,
 `thm:small-field-step`(iii), `def:pair-space`, `prop:space-stability`(ii), `thm:unit-lattice`(i),
-`lem:jacobian-factor`), in the regime: there is `α₀ > 0` such that for every regular constant
+`lem:jacobian-factor`), in `blockRegime`: there is `α₀ > 0` such that for every regular constant
 `0 < α ≤ α₀` there is a threshold `ε > 0` for which, for all couplings `g_j > 0`, all coefficients
 `β_j` and all cut-offs `χ_j` of thresholds `t_j ≤ ε`, on every torus of the chain, the regular
 configurations of the levels with the constant `α` (`chainRegularLevel`) form a chain up to the
 level `n + 1` (`IsOldActionChain`).
 
 It is `exists_isOldActionChain_torusRegularLevel`, the moves keeping the configurations regular
-(`eventually_mapsTo_chainRegularLevel`) and the moved exponents being Borel
-(`eventually_measurable_chainMovedExponent`). -/
+(`eventually_mapsTo_chainRegularLevel_blockRegime`) and the moved exponents being Borel
+(`eventually_measurable_chainMovedExponent_blockRegime`). -/
 theorem eventually_isOldActionChain_chainRegularLevel_blockRegime [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ j, 0 < g j) →
