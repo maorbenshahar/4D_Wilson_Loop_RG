@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -349,6 +350,9 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
+  have _ := @norm_Ds2_sub_Ds2_expMul_sub_commutator_le
+  have _ := @norm_D0_sub_D0_expMul_add_commutator_le
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
