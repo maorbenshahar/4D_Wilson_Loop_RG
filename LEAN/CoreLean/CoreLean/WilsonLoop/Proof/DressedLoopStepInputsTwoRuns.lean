@@ -115,6 +115,8 @@ theorem twoRunInputs_moved_remainder : True := by
   -- Supplement `lem:two-lattice-current`(ii), the Hölder tests at the translated pairs, for
   -- `holderBoundOn_firstQ_one`.
   have _ := @HolderBoundOn.translate_firstBlock
+  -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `Y(𝐀)` and `𝐀`.
+  have _ := @IsFieldOfSize.firstMovedField_one_sub_le
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two

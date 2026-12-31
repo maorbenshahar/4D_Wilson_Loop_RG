@@ -54,7 +54,7 @@ theorem mul_norm_sum_smul_translate_sub_le {n r : ℕ} [NeZero n] {E : Type*}
   have H := norm_sum_smul_sub_le_of_sum_eq_one (𝕜 := ℝ) (f := fun s ↦ f (o + s)) (v := v)
     (K := K / t) hsum fun s _ hs ↦ by
       rw [le_div_iff₀' ht]
-      exact hf _ (by simpa [dinf] using hr s hs)
+      exact hf _ (by simpa only [add_zero] using (dinf_add_left s 0 o).trans_le (hr s hs))
   simp only [abs_of_nonneg (hw _), hsum, one_mul, RCLike.ofReal_real_eq_id, id_eq] at H
   rwa [le_div_iff₀' ht] at H
 
