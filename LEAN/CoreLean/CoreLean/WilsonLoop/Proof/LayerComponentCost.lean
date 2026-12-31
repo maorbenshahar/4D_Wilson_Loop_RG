@@ -107,7 +107,7 @@ theorem sum_mul_layerCount_le (w : ℕ → ℝ) {A : ℝ} (hw : ∀ i ≤ n, 0 �
         sum_le_sum fun i _ ↦ key i
     _ ≤ _ := by
         rw [sum_add_distrib, sum_comm]
-        exact add_le_add (CoreTerm.sum_ite_succ_eq_le (by positivity)) le_rfl
+        exact add_le_add (sum_ite_succ_eq_le (by positivity)) le_rfl
 
 /-- **The regular sums of a term are paid by the numbers `𝖤_n(X)` of its components** ([WL]
 `prop:large-field-weight`, the upper bound before `eq:term-majorant`; Core `def:relative-factor`,
@@ -130,8 +130,10 @@ theorem sum_layerCount_le_sum_cellCost [NeZero N] [CompactSpace G.carrier]
     (fun i hi ↦ (hA i hi).1) ((hA 0 n.zero_le).1.trans (hA 0 n.zero_le).2) (hA n le_rfl).2
   refine (mul_le_mul_of_nonneg_left h hE).trans ?_
   rw [mul_add, mul_sum, ← mul_assoc]
-  refine add_le_add le_rfl (sum_le_sum fun X _ ↦ le_add_of_nonneg_right ?_)
-  positivity
+  refine add_le_add le_rfl (sum_le_sum fun X _ ↦ ?_)
+  -- the second sum of `𝖤_n(X)`, over the collars, is nonnegative
+  rw [cellCost]
+  exact le_add_of_nonneg_right (by positivity)
 
 end CoreTerm
 
