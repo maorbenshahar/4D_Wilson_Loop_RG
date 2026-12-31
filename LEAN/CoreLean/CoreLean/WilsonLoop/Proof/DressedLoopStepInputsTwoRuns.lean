@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.RegularAverages
+import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
@@ -239,6 +240,18 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  -- `lem:regular-real-points`: the local gauges, parts (i), (ii) and the Schwarz bound of (iv).
+  have _ := @pow_three_mul_norm_Ds2_add_D0_sub_expMul_le
+  have _ := @ChangeOfBase.exists_localGauge_boxR
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_localGauge_of_isRegularFamily
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.cfg_mem
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.hs_plaq_cfg_sub_one_le
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pow_three_mul_norm_atCfg_p_sub_le
+  have _ := @BaseForms.second_atCfg
+  have _ := @RegularConditions.mul_le_half
+  have _ := @RegularConditions.four_mul_le
+  have _ := @RegularConditions.nonneg
+  have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
