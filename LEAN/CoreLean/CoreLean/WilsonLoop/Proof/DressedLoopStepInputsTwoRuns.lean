@@ -252,15 +252,18 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `lem:two-run-parameter-operators`, the estimate of `G̃`: a source in divergence form, cut off
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
-  -- For the family comparison in `lem:two-run-parameter-operators`, interpolate the
-  -- first differences in `lem:two-run-one-cube` (e) and split the divergence sources
-  -- in (ii) using `eq:split-scale`, `eq:split-means` and `eq:split-bounds`.
+  -- For `lem:two-run-parameter-operators`, use interpolation on each block in
+  -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
+  -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
   have _ := @norm_sub_le_rpow_mul_of_holder_of_bounded.{0, 0}
   have _ := @norm_discreteDeriv_le_interp.{0}
   have _ := @Real.split_scale_exponents
-  have _ := @norm_sub_boxMean_boxMean_le.{0}
-  have _ := @norm_fwdDiff_boxMean_boxMean_le.{0}
-  have _ := @norm_fwdDiff_fwdDiff_boxMean_boxMean_le.{0}
+  have _ := @latticeBox_four
+  have _ := @latticeBoxMean_latticeBoxMean_sub_eq.{0}
+  have _ := @norm_latticeBoxMean_latticeBoxMean_sub_le.{0}
+  have _ := @norm_sub_latticeBoxMean_latticeBoxMean_le.{0}
+  have _ := @norm_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
+  have _ := @norm_fwdDiff_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
   trivial
 
