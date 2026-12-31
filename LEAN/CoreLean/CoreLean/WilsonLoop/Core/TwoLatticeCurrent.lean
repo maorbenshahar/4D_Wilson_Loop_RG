@@ -21,7 +21,8 @@ the current of `𝐀` on `T^{(-1)}`, up to `O((a₀/a_j)^{β_d} ϱ²)`.
 ## Main statements
 
 * `exists_twoLatticeCurrent_remainder`: (i), the three numbers of `r₁(𝐀)`.
-* `isFieldOfSizeOn_firstQ_one`, `holderBoundOn_firstQ_one`: (ii) for `Q₁𝐀`.
+* `firstQ_one_apply_mem`, `isFieldOfSizeOn_firstQ_one`, `holderBoundOn_firstQ_one`: (ii) for
+  `Q₁𝐀`.
 * `exists_twoLatticeCurrent_movedField`: (ii) for `Y(𝐀)`.
 * `exists_twoLatticeCurrent_data`: the data of `Y(𝐀)` and of `𝐀` at nearby bonds are close
   (the proof of (iii), Step 3).
@@ -152,24 +153,31 @@ theorem exists_twoLatticeCurrent_remainder (G : GaugeGroup N) (hGc : IsClosed G.
   sorry
 
 
-/-- **(ii) for the average** (Supplement `S-lem:two-lattice-current`(ii)): at `U = 1` the average
-`Q₁𝐀` at a bond of `T^{(0)}` is the mean of the values of `𝐀` at the `L⁵` bonds of its lines, and
-its first difference over `a₀` the mean of the first differences of `𝐀` over `a_{-1}` at
-translates of the site; so the two suprema of `Q₁𝐀` at the bonds which begin within the distance
-`3a₀` of `S` and at the sites there are at most those of `𝐀` on `S⁺`, and its values there lie in
-`𝔤^c`.
+omit [NeZero N] in
+/-- **(ii) for the average, the values** (Supplement `S-lem:two-lattice-current`(ii)): at `U = 1`
+the average `Q₁𝐀` at a bond of `T^{(0)}` is the mean of the values of `𝐀` at the `L⁵` bonds of its
+lines (`Qstep_one_apply_sum`), so it takes its values in every complex subspace in which `𝐀` takes
+its values; for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`), a complex subspace when `G.lie` is
+closed under addition (`GaugeGroup.LieInput`), as for the closed group of the Core
+(`GaugeGroup.lieInput_of_isClosed`).  The Supplement states it near `S`; it holds at every site. -/
+theorem firstQ_one_apply_mem {h m k : ℕ} {p : Submodule ℂ Mat} {A : Form1 N (nn h m (k + 1) 0)}
+    (hA : ∀ κ z, A κ z ∈ p) (κ : Fin 4) (y : Site (nn h m k 0)) : firstQ 1 A κ y ∈ p := by
+  rw [firstQ_apply, Form1.castₗ_apply, Form1.cast_apply_eq]
+  exact Qstep_one_apply_mem hA κ _
 
-The membership in `𝔤^c` is an algebraic obligation of its own: the mean of values in `𝔤^c` lies in
-`𝔤^c` once the real Lie algebra `G.lie` is closed under real means, which holds for a closed group
-(`hGc` in `exists_twoLatticeCurrent`, through `GaugeGroup.lieInput_of_isClosed`). -/
-theorem isFieldOfSizeOn_firstQ_one {G : GaugeGroup N} {h m k : ℕ} [NeZero h] [NeZero m] {j : ℕ}
+omit [NeZero N] in
+/-- **(ii) for the average, the size** (Supplement `S-lem:two-lattice-current`(ii)): at `U = 1`
+the average `Q₁𝐀` at a bond of `T^{(0)}` is the mean of the values of `𝐀` at the `L⁵` bonds of its
+lines, and its first difference over `a₀` the mean of the first differences of `𝐀` over `a_{-1}`
+at translates of the site; so the two suprema of `Q₁𝐀` at the bonds which begin within the
+distance `3a₀` of `S` and at the sites there are at most those of `𝐀` on `S⁺`.  The values of
+`Q₁𝐀` are `firstQ_one_apply_mem`. -/
+theorem isFieldOfSizeOn_firstQ_one {h m k : ℕ} [NeZero h] [NeZero m] {j : ℕ}
     {ϱ : ℝ} {S : Finset (Site (nn h m (k + 1) 1))} {A : Form1 N (nn h m (k + 1) 0)}
-    (hA : ∀ κ z, A κ z ∈ G.lieC)
     (hsize : IsFieldOfSize (ChangeOfBase.grid h m (k + 1)) 1 (liftNbhd S (6 * (2 * h + 1)))
       (j + 1) ϱ A) :
     IsFieldOfSizeOn (ChangeOfBase.grid h m k) 1 (runANbhd S 5) (runANbhd S 3) j ϱ
-        (firstQ 1 A) ∧
-      ∀ κ y, y ∈ runANbhd S 3 → firstQ 1 A κ y ∈ G.lieC := by
+        (firstQ 1 A) := by
   sorry
 
 /-- **(ii) for the average, the Hölder quotient** (Supplement `S-lem:two-lattice-current`(ii)):
@@ -271,7 +279,7 @@ theorem exists_twoLatticeCurrent_movedField (G : GaugeGroup N) (hGc : IsClosed G
     Complex.ofReal_ne_zero.2 ((ChangeOfBase.grid h m (k + 1)).spacing_pos 0).ne'
   have hY := firstMovedField_eq 1 _ A ha
   obtain ⟨hr, hrh, hrC⟩ := H j hj ϱ (hϱ.trans (min_le_left _ _)) S A hA hsize
-  obtain ⟨hQ, hQC⟩ := isFieldOfSizeOn_firstQ_one hA hsize
+  have hQ := isFieldOfSizeOn_firstQ_one hsize
   have hq := (ChangeOfBase.grid h m k).spacing_zero_div_le_one j
   have hq₀ := (ChangeOfBase.grid h m k).spacing_zero_div_nonneg j
   have hϱ2 : C * ((ChangeOfBase.grid h m k).spacing 0 / (ChangeOfBase.grid h m k).spacing j) *
@@ -285,8 +293,8 @@ theorem exists_twoLatticeCurrent_movedField (G : GaugeGroup N) (hGc : IsClosed G
       ϱ ^ 2 ≤ (1 + C * ϱ) * ϱ := by nlinarith
   have hYs := hQ.add hr
   refine ⟨hY₀ ▸ hYs.mono_const hle, fun hhol ↦ ?_, fun κ y hy ↦
-    (GaugeGroup.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).add_mem (hQC κ y hy)
-      (hrC κ y hy)⟩
+    (GaugeGroup.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).add_mem
+      (firstQ_one_apply_mem hA κ y) (hrC κ y hy)⟩
   have hQh := holderBoundOn_firstQ_one hhol
   rw [(ChangeOfBase.isShift_grid h m k).spacing_succ] at hQh
   rw [show gradU ((ChangeOfBase.grid h m k).spacing 0 : ℂ) 1
@@ -641,7 +649,7 @@ theorem exists_twoLatticeCurrent (G : GaugeGroup N) (hG : G.LieInput) (hGc : IsC
     nlinarith [mul_le_mul_of_nonneg_right hC₂C (sq_nonneg ϱ)]
   have hQh := holderBoundOn_firstQ_one hhol
   rw [(ChangeOfBase.isShift_grid h m k).spacing_succ] at hQh
-  refine ⟨⟨hr.mono_const ?_, hrh.mono_const ?_⟩, ⟨(isFieldOfSizeOn_firstQ_one hA hsize).1, hQh⟩,
+  refine ⟨⟨hr.mono_const ?_, hrh.mono_const ?_⟩, ⟨isFieldOfSizeOn_firstQ_one hsize, hQh⟩,
     ⟨?_, hY.mono_const hYρ,
       (hYh hhol).mono_const (div_le_div_of_nonneg_right hYρ (by positivity))⟩,
     fun w C𝓛 hw hmass hvar μ y hy ↦

@@ -9,9 +9,6 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MarkedRootedSum
-import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
-import CoreLean.WilsonLoop.Core.TwoLatticeCurrent
-import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -210,12 +207,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.head_mem_pieceStarts.{0}
   have _ := @StepGroup.head_eq_of_mem_factor.{0}
   have _ := @StepGroup.exists_piece_head.{0}
-  -- Supplement `lem:two-lattice-current` (iii), Steps 3 and 4, for `lem:difference-trivial-base`.
-  have _ := @pow_three_mul_norm_currentRemainder_sub_currentRemainder_le_of_data
-  have _ := @Finset.norm_sum_smul_sub_le_of_sum_eq_one.{0, 0, 0}
-  -- Supplement `lem:two-lattice-current` for `lem:difference-trivial-base`.
-  have _ := @exists_twoLatticeCurrent
-  have _ := @exists_twoLatticeCurrent_straightLiftT
   -- Compare the two runs at shared scales (Supplement `S-lem:matched-terms`).
   have _ := @Label.AgreeShifted.largeCubes_succ_of_one_le
   -- For [WL] `lem:infinite-volume`, use the frame's minimiser constants on the chain,
