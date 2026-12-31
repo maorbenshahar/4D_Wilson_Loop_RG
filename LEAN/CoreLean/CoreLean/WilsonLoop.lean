@@ -2637,6 +2637,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldComponents
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnSupport
+public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParentGrid
 public import CoreLean.WilsonLoop.Core.PartialCovariance
@@ -2916,6 +2917,7 @@ public import CoreLean.WilsonLoop.Core.RelicDensityMass
 public import CoreLean.WilsonLoop.Core.RelicLayer
 public import CoreLean.WilsonLoop.Core.RelicReach
 public import CoreLean.WilsonLoop.Core.RemainderBackground
+public import CoreLean.WilsonLoop.Core.RemainderReal
 public import CoreLean.WilsonLoop.Core.RepExplicitConditions
 public import CoreLean.WilsonLoop.Core.RepPart
 public import CoreLean.WilsonLoop.Core.RepQuadruple
@@ -3892,6 +3894,7 @@ public import CoreLean.WilsonLoop.Core.TreatedMeasure
 public import CoreLean.WilsonLoop.Core.TreatedMeasureLocality
 public import CoreLean.WilsonLoop.Core.TreeLoops
 public import CoreLean.WilsonLoop.Core.TreeLoopsTorus
+public import CoreLean.WilsonLoop.Core.TripleReal
 public import CoreLean.WilsonLoop.Core.TripleSetNorm
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily
 public import CoreLean.WilsonLoop.Core.TrivialActionInvariance
@@ -4363,6 +4366,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ParametricIntegra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.QuadraticFormFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.RealPoints
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.StarEquivariant
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.TaylorBigO
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Uniqueness
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
