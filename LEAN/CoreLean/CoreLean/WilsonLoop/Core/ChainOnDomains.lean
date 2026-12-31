@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.WilsonPartFields
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 
 /-!
 # The chain with parameters on general domains
@@ -115,7 +116,7 @@ def domainFirstField : Form1 N C.size :=
 
 /-- **The configuration `c₃`** on `Y₃` (Core `def:chain-pair`(iii)), formed with `𝐇₃`. -/
 def domainFirstConfig : Config N C.size :=
-  h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.supportPlus ((C.pi n ℓ.ord_le).unionSites D.Y₃) 𝒵.chain
+  h𝒳.firstConfig 𝔫.toBoundaryParams hL ℓ.linkSupport ((C.pi n ℓ.ord_le).unionSites D.Y₃) 𝒵.chain
     (h𝒳.pairArguments hL 𝔫 R s 𝒵 F.pairConfig f 0 0 (h𝒳.domainFirstField hL 𝔫 R s D 𝒵 E F t))
 
 /-- **The field `𝐇₂`** (Core `eq:chain-fields`), at the pair `(c₃, 𝕁₃)` on `Y₃` in its frame. -/
@@ -125,14 +126,16 @@ def domainSecondField : Form1 N C.size :=
 
 /-- **The configuration `c₂`** on `Y₂` (Core `def:chain-pair`(iv)), formed with `𝐇₃` and `𝐇₂`. -/
 def domainSecondConfig : Config N C.size :=
-  h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus ((C.pi n ℓ.ord_le).unionSites D.Y₂)
+  h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport ((C.pi n ℓ.ord_le).unionSites D.Y₂)
     ((C.pi n ℓ.ord_le).unionSites D.Y₃) 𝒵.chain (h𝒳.pairArguments hL 𝔫 R s 𝒵 F.pairConfig f 0
       (h𝒳.domainSecondField hL 𝔫 R s D 𝒵 E F f t 𝔣) (h𝒳.domainFirstField hL 𝔫 R s D 𝒵 E F t))
 
-/-- **The data `𝖵^{(0)}[𝐔]` of the label** on `Y₁` (Core `def:chain-pair`(i)). -/
+/-- **The data `𝖵^{(0)}[𝐔]` of the label** on `Y₂` (Core `def:chain-pair`(i)).  The field `𝐇₁` reads
+them in every component in `Y₂`, also in one which does not meet `Y₁` and is joined to it by the cubes
+of the parameters (`def:term-pieces`); on `Y₁` they are the data of the Core, which writes `Y₁`. -/
 def domainLabelData : ComplexData N C.toScales :=
   (𝒵.chainOf 𝒳 f).pairLabelData P.toOperationParams 𝒳
-    (h𝒳.pairArguments hL 𝔫 R s 𝒵 F.pairConfig f 0 0 0) D.Y₁
+    (h𝒳.pairArguments hL 𝔫 R s 𝒵 F.pairConfig f 0 0 0) ((C.pi n ℓ.ord_le).unionSites D.Y₂)
 
 /-- **The field `𝐇₁`** (Core `eq:chain-fields`), at the pair of the third field on `Y₂` in its
 frame. -/
@@ -142,7 +145,7 @@ def domainThirdField : Form1 N C.size :=
 
 /-- **The configuration `c₁`** on `Y₁` (Core `def:chain-pair`(v)), formed with the three fields. -/
 def domainThirdConfig : Config N C.size :=
-  h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus D.Y₁ ((C.pi n ℓ.ord_le).unionSites D.Y₂)
+  h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport D.Y₁ ((C.pi n ℓ.ord_le).unionSites D.Y₂)
     ((C.pi n ℓ.ord_le).unionSites D.Y₃) (𝒵.chainOf 𝒳 f)
       (h𝒳.pairArguments hL 𝔫 R s 𝒵 F.pairConfig f (h𝒳.domainThirdField hL 𝔫 R s D 𝒵 E F f t 𝔣)
         (h𝒳.domainSecondField hL 𝔫 R s D 𝒵 E F f t 𝔣) (h𝒳.domainFirstField hL 𝔫 R s D 𝒵 E F t))

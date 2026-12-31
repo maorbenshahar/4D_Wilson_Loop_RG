@@ -15,7 +15,8 @@ under polarisation (Core `def:polarisation`, [WL] `eq:beta-split`, `eq:beta-defi
 
 ## Main definitions
 
-* `TorusStep.HasLevelStepFamilies` supplies the block, regularity and cut-off thresholds.
+* `TorusStep.HasLevelStepFamilies.blockThreshold`, `.regularity` and `.cutoff` are the block,
+  regularity and cut-off thresholds.
 * `StepFrame.torusFrame` equips the frame with the sequence on the full torus.
 * `StepWorld.IsLevelSetting` matches the run to the level at the given world's numbers.
 * `StepFrame.HasOldLevelFamilies` identifies the earlier families on that level.
@@ -130,17 +131,17 @@ variable {a₀ a₁ B₃ εBF : ℝ} (H : HasLevelStepFamilies G L a₀ a₁ B�
 
 /-- Block threshold in the uniform form of Core `eq:step-torus-identity`. -/
 def blockThreshold : ℕ :=
-  (ZeroCouplingSetting.eventually_regime_iff.mp H).choose
+  (ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose
 
 /-- Regularity threshold at an admitted setting, before the step is specified. -/
 def regularity (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e) : ℝ :=
-  ((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose
+  ((ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose_spec P hM).choose
 
 /-- The cut-off bound in Core `thm:small-field-step`(iii), uniform over the steps with
 the given numbers. Its arguments do not include a frame or a cut-off. -/
 def cutoff (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e)
     (ρ : ℝ) (hρ : 0 < ρ) (hle : ρ ≤ H.regularity P hM) (rM : ℝ) (hrM : 0 < rM) : ℝ :=
-  (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
+  (((ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose_spec P hM).choose_spec.2
     ρ hρ hle rM hrM).choose
 
 variable (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e)
@@ -148,11 +149,11 @@ variable (P : ZeroCouplingSetting G L) (hM : H.blockThreshold ≤ L ^ P.e)
 
 /-- The regularity threshold in Core `eq:step-torus-identity` is positive. -/
 theorem regularity_pos : 0 < H.regularity P hM :=
-  ((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.1
+  ((ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose_spec P hM).choose_spec.1
 
 /-- The uniform cut-off threshold in Core `thm:small-field-step`(iii) is positive. -/
 theorem cutoff_pos : 0 < H.cutoff P hM ρ hρ hle rM hrM :=
-  (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
+  (((ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose_spec P hM).choose_spec.2
     ρ hρ hle rM hrM).choose_spec.1
 
 /-- Every full torus step at these numbers satisfies Core `eq:step-torus-identity`
@@ -163,7 +164,7 @@ theorem isLevelStepFamilyAt_cutoff {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {h
     (hB : 𝒲.B₃ = B₃) (hε : 𝒲.εBF = εBF) (hr : 𝒲.𝔫.rM = rM)
     (hloc : 2 * B₃ * ρ ≤ 𝒲.cloc) (h𝒯 : 𝒯.IsTrivialFull) :
     𝒯.IsLevelStepFamilyAt P ρ (H.cutoff P hM ρ hρ hle rM hrM) :=
-  (((ZeroCouplingSetting.eventually_regime_iff.mp H).choose_spec P hM).choose_spec.2
+  (((ZeroCouplingSetting.eventually_blockRegime_iff.mp H).choose_spec P hM).choose_spec.2
     ρ hρ hle rM hrM).choose_spec.2 𝒯 ha₀ ha₁ hB hε hr hloc h𝒯
 
 end TorusStep.HasLevelStepFamilies
@@ -181,8 +182,9 @@ theorem rM_pos (𝒲 : StepWorld Φ) : 0 < 𝒲.𝔫.rM := by
   exact div_pos Φ.c.hr.pos (by positivity)
 
 /-- The setting of a frame for Core `thm:step-density`(ii), [WL] `eq:beta-definition`.
-The frame construction must supply the minimiser numbers as in
-`ZeroCouplingSetting.ofFrame`, with the block exponent and separation of the actual sequence.
+The frame construction (MathePhysics/4D_Wilson_Loop_RG#96 X5′, X8) must supply the minimiser
+numbers as in `ZeroCouplingSetting.ofFrame`, with the block exponent and separation of the
+actual sequence.
 The smallness conditions compare the run with the thresholds of `H`, chosen before the step.
 The positive sequences may be extended constantly after `j`. -/
 structure IsLevelSetting (𝒲 : StepWorld Φ) (hk : j < C.k) (Dc : DensityCouplings N C)

@@ -117,17 +117,17 @@ theorem forSmall_weight (D : ThresholdData) (hp₀ : 0 < D.p₀) (hq₁ : D.q₁
 
 /-- **The common objects of the steps for a small coupling** (see the module documentation), for every reference length `ℓr` of the coefficients and every choice `𝓕` of the classes of families of the relic terms. Their constants
 are those of `ThresholdStage.stepConsts`. The numbers `op` of the operations and the smallness `s₀`
-of the boxes, which the histories read (`def:history` (iii)(c)), are fixed before the step
+of the boxes, which the histories read (`def:history` (iii)(c)), and the numbers `nb` of the condition on the bases of the pairs, are fixed before the step
 (`def:admissible`): the frame carries the given ones. -/
 theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier] {L : ℕ} {κ : ℝ} {e : ℕ} {S : ActionStage G L κ e} {D : ThresholdData} {κ₀ b : ℝ} (T : ThresholdStage S D κ₀ b)
     {Z : RegionAction S} (Y : RegionStage T Z) (hp₀ : 1 / 2 < D.p₀) (hq : D.p₀ + 2 < D.q₀) (hqr : D.p₀ + D.r * Real.log 4 / Real.log L + 1 < D.q₀) (hq₁ : D.q₁ = D.q₀) :
     ∃ γ₅ : ℝ, 0 < γ₅ ∧ ∀ (γ : ℝ) (hγ : 0 < γ), γ ≤ γ₅ → ∀ (C : CubeSystem) (s : StepNumbers), s.IsAdmissible { D with γ := γ, γ_pos := hγ } C → C.L = L → C.eM = e → S.eMc ≤ C.eM₂ → (C.L + 9) * C.M₂ ≤ C.M →
       20 * C.M * C.L ^ C.k < C.size → (∀ i ≤ C.k, 516 * C.M * C.R i * C.L ^ i ≤ C.size) → s.κs ≤ 1 / 4 →
         ∀ ℓr : ℝ, (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ Lattices.ellT C.L C.mT → ∀ 𝓕 : RelicClasses N C,
-            ∀ (op : ℕ → ROperationParams) (s₀ : ℝ),
+            ∀ (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers),
         ∃ (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (Φ : StepFrame C G), Φ.IsFor s κ κ₀ T.E₀c T.cθ
-            T.ch ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
-          Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
+            T.ch ∧ Φ.c.HasMinimiser S.K S.eMc ∧ Φ.ℓr = ℓr ∧ Φ.Sp.relicFamilies = 𝓕 ∧
+          Φ.c.op = op ∧ Φ.c.boxSmallness = s₀ ∧ Φ.nb = nb ∧ (∀ q, Φ.Sp.relicNumber q = relicCount C s.ĝ q.1) ∧
           ∀ n (hk : n < C.k), Φ.SeqAgree (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk) ∧
             ∃ 𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧ StepRegionNums 𝒲 hk b := by
   have hp : 0 < D.p₀ := by linarith only [hp₀]
@@ -155,7 +155,9 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
     have h2 := T.K₂_ge
     linarith only [h1, h2]
   have hKf : 0 < 8 / 3 + 2 * T.K₂ := by linarith only [hK₂]
-  have hKε : 0 < T.Kε := lt_of_lt_of_le (by positivity) ((le_max_left _ _).trans T.Kε_ge)
+  have hKτ₁ : 1 ≤ T.Kτ := T.Kτ_eq ▸ S.roots.2.1
+  have hKreg : 1 ≤ 32 * T.Kτ := by linarith only [hKτ₁]
+  have hKε : 0 < T.Kε := pos_of_mul_pos_right ((by positivity : 0 < 16 * (T.Kτ * T.Kα) * T.f * (32 * T.Kτ)).trans_le T.Kε_ge) T.cr_pos.le
   have hB₃ : 0 < S.K.B₃ := zero_lt_one.trans_le S.B₃_eq
   have hthr : 0 < Z.thr := (Z.walk (F := S.F) (C₁₉ := S.C₁₉) S.c₁₂_pos Z.a₃_pos Z.a₅_pos S.γF_pos.le (RegionAction.one_lt_κp S) one_pos).choose_spec.1
   have hcA := S.cA_pos
@@ -174,8 +176,8 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
   obtain ⟨γ₃, g₃, -, H₃⟩ := exists_gamma_thresholds D hp₀ (K := 5 / 3) (by norm_num) hc11 (b := PolymerGrid.c7 * Real.exp (-3 * (5 / 4 * κ)) / 5) (by positivity)
   obtain ⟨γ₄, g₄, -, H₄⟩ := forSmall_sharp D hp₀ hpq hq₁ (E₀ := 2 * S.E₀) (κ := κ) hcA S.C₁₀_pos hLp (pow_pos hLp e) S.𝔫.q
   obtain ⟨γ₅, g₅, -, H₅⟩ := T.created.exists_gamma_hasNums (N := N) D hp.le hq hq₁
-  obtain ⟨γ₆, g₆, -, H₆⟩ := exists_gamma_radii (D := D) hq0 hq₁ hN hqr S.L_pos hmB S.mB_le (R₁ := 21 * S.R₀.L) (by have h := S.box_lt.le; rwa [← S.L_eq] at h ⊢) (θ := 1 / 2) (β := 1 / 8) (CJ := T.CJ) (Cα := T.Cα) (f := T.f) (c := T.cρ)
-    (fR := T.fR) (Ct := T.Kτ * T.Kα) le_rfl (by norm_num) (by norm_num) (by norm_num) T.one_le_CJ T.one_le_Cα hcρ.le T.radii_step T.Cα_le hf T.fR_pos T.f_fR T.f_Crm (mul_pos hKτ hKα) hc₅ hcdl hCrm
+  obtain ⟨γ₆, g₆, -, H₆⟩ := exists_gamma_radii (D := D) hq0 hq₁ hN S.L_pos hmB S.mB_le (R₁ := 21 * S.R₀.L) (by have h := S.box_lt.le; rwa [← S.L_eq] at h ⊢) (θ := 1 / 2) (β := 1 / 8) (CJ := T.CJ) (Cα := T.Cα) (ϖ := T.cr / (32 * T.Kτ)) (Kreg := 32 * T.Kτ) (f := T.f) (c := T.cρ)
+    (fR := T.fR) le_rfl (by norm_num) (by norm_num) (by norm_num) T.one_le_CJ T.one_le_Cα hcρ.le (div_pos T.cr_pos (zero_lt_one.trans_le hKreg)).le hKreg T.radii_step T.Cα_le T.one_le_f T.fR_pos T.f_fR T.f_Crm hc₅ hcdl hCrm
   obtain ⟨γ₇, g₇, H₇⟩ := cascade_factor L (by omega) D.r D.p₀ D.q₁ hp.le
   obtain ⟨γ₈, g₈, -, H₈⟩ := exists_gamma_radii_le D hq0 hq₁ hpq.le
   obtain ⟨γ₉, g₉, -, H₉⟩ := exists_gamma_eps_le D hp hq₁ hpq (η := 1 / T.Kε) (by positivity)
@@ -193,7 +195,7 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
   refine ⟨min γ₁ (min γ₂ (min γ₃ (min γ₄ (min γ₅ (min γ₆ (min γ₇ (min γ₈ (min γ₉ (min γa (min γb
       (min γc (min γd (min γe (min γf (min γg (min γh (min γi (min γj (Real.exp
       (-(1 / 2))))))))))))))))))))), by positivity, fun γ hγ h C s hs hL he hM₂ hMM hsize hsizeR hκs
-                                          ℓr hℓ 𝓕 op s₀ => ?_⟩
+                                          ℓr hℓ 𝓕 op s₀ nb => ?_⟩
   simp only [le_min_iff] at h
   obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈, h₉, ha, hb, hc, hd, he', hf', hg', hh, hi, hj, hk'⟩ := h
   subst hL he
@@ -206,10 +208,9 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       mono := b₃, double := b₄, R_ge := b₅, field := H₂ γ hγ h₂ hs
       thr := fun n hn => ⟨by have k := (H₃ γ hγ h₃ hs hn.le).1; linarith only [k], (H₃ γ hγ h₃ hs hn.le).2⟩
       thr_sharp := H₄ γ hγ h₄ hs, created := H₅ γ hγ h₅ hs S.hG
-      sets := fun n hn S' h1 h2 => (H₆ γ hγ h₆ hs).2 hn h1 h2 (mul_pos hKτ (mul_pos hKα (b₁ _ (min_le_right _ _)).2.2.1)) (by
-        rw [min_eq_left (Nat.succ_le_of_lt hn), ← mul_assoc]
-        have k := (H₇ { D with γ := γ, γ_pos := hγ } rfl rfl rfl h₇ C rfl s hs).1 (n + 1) hn
-        exact mul_le_mul_of_nonneg_left (k.1.trans k.2) (mul_pos hKτ hKα).le)
+      sets := fun n hn S' h1 h2 => (H₆ γ hγ h₆ hs).2 hn h1 h2 (mul_pos T.cr_pos (div_pos (b₁ _ (min_le_right _ _)).2.2.2.2.1 hf)) (by
+        have k := T.regJ_le_ρ₁ (H₆ γ hγ h₆ hs).1 (n + 1)
+        rwa [show (T.rad s).ρ₁ (n + 1) = s.α₁ (n + 1) / T.f from congrArg (fun i => s.α₁ i / T.f) (min_eq_left (Nat.succ_le_of_lt hn))] at k)
       γ_half := fun j hj => by
         have k1 := Real.log_le_log (b₁ j hj).1 ((hs.ĝ_le j hj).trans hk')
         rw [Real.log_exp] at k1
@@ -230,14 +231,19 @@ theorem ThresholdStage.exists_gamma_stepWorld {G : GaugeGroup N} [CompactSpace G
       Ec_mono := fun i j hij hj => hs.ĝ_le_of_le hij hj
       ϱ_le := fun j hj => Real.rpow_le_one (b₁ j hj).1.le (hγ1 j hj) (by linarith only [hκ₀])
       collected := Hc γ hγ hc hs, weight := Hd γ hγ hd hs }
-  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀, T.frame_isFor s hα 𝓕 ℓr, rfl, rfl, rfl, rfl, fun _ => rfl,
-    T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
+  refine ⟨hα, T.frame s hα 𝓕 ℓr op s₀ nb, T.frame_isFor s hα 𝓕 ℓr, ⟨rfl, rfl⟩, rfl, rfl, rfl, rfl, rfl, fun _ => rfl,
+    T.exists_stepWorld_of_facts Y s hα 𝓕 op s₀ nb hℓ hs hF ?_ hκs hM₂ hMM hsize hsizeR⟩
   exact
     { parts := fun n hn => Hh γ hγ hh hs rfl hn rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl
       stepParts := Hi γ hγ hi, uncut := ⟨Cu, cu, Hj γ hγ hj⟩
       radii := fun n hn A hA => by
         obtain ⟨⟨k1, k2, k3⟩, k4, k5, k6, -⟩ := He γ hγ he' hs (by omega) hn hA rfl rfl rfl rfl rfl
-        exact ⟨⟨k1, k2, k3⟩, k4, fun l hl => (k5 l hl).2.2, k6⟩
+        refine ⟨⟨k1, k2, k3⟩, k4, fun l hl => ⟨?_, (k5 l hl).2.2.2⟩, k6⟩
+        have m1 := (H₈ γ hγ h₈ hs hl (Nat.succ_le_of_lt hn)).2.1
+        have m2 := (b₁ (n + 1) (Nat.succ_le_of_lt hn)).2.2.2.2.2
+        have m3 := (b₁ l (hl.trans (Nat.succ_le_of_lt hn))).2.2.2.2.1
+        have m4 : s.α₀ l / T.f ≤ A := (div_le_self m3.le T.one_le_f).trans (by linarith only [hA, m1, m2])
+        exact mul_le_mul (T.cr_k₁.trans Y.k₁_ge) m4 (div_pos m3 hf).le hk₁.le
       move := fun _ _ n hn S' h1 => Hf γ hγ hf' hs rfl hn (fun _ _ _ => rfl) (fun _ =>
           rfl) (fun m _ hm => by
           show T.cρ * (s.α₀ (min m C.k) / T.f) = T.cρ / T.f * s.α₀ m

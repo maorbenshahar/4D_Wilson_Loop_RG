@@ -134,7 +134,7 @@ theorem eventually_levelLandauConfig_eq_cast [ConnectedSpace G.carrier] :
           (Scales.isDilation_torusChain hj).symm.size_eq := by
   obtain ⟨Mc, hdil⟩ := exists_trivialLandauField_dilation G.lieInput_of_compactSpace
     G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L (max Mc L)]
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ h ↦ h⟩]
     with P hMc n m j hj
   set D := P.levelTorus n m j hj
   set D' := P.levelTorus j (m + (n - j)) j le_rfl

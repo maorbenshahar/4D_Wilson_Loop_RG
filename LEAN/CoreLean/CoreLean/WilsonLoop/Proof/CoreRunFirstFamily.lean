@@ -23,8 +23,8 @@ the frame's family `𝒯.E` is a separate argument.
   which `StepWorld` and `TorusStep` do not keep.
 * `TorusStep.IsLevelStepFamilyAt`: the new family of a torus step gives the step functional of its
   levels in a setting `P`, for the thresholds `ρ` and `ε`.
-* `TorusStep.HasLevelStepFamilies`: the same in the regime of the settings, with thresholds chosen
-  before the step, for all torus steps at given numbers.
+* `TorusStep.HasLevelStepFamilies` gives this property in `ZeroCouplingSetting.blockRegime`,
+  with thresholds chosen before the step, for all torus steps at given numbers.
 * `StepFrame.IsFirstStepFamily`: the family `𝐄^{(n+1)}` is the first family of a step of `ϱ_n`
   on the torus (Core `thm:step-density`(ii), first family; the first clause of upstream's
   proposal X2 of `MathePhysics/4D_Wilson_Loop_RG#96`).
@@ -51,9 +51,9 @@ the frame's family `𝒯.E` is a separate argument.
 * **The order of the thresholds.**  The regularity threshold `ρ₀` and the cut-off threshold `ε`
   depend on the setting `P`, on `ρ` and on the radius `r_M` only, and are chosen before the step
   (`HasLevelStepFamilies`).  For a fixed step, `IsLevelStepFamilyAt P ρ ε` says something only when
-  the threshold `(5/3)ϑ_n` of its cut-off is at most `ε`; whether a step of a frame meets this, and
-  whether its frame has a setting of the regime (the block exponent `e_M` of the frame is fixed),
-  are conditions on the frame (`MathePhysics/4D_Wilson_Loop_RG#96`).
+  the threshold `(5/3)ϑ_n` of its cut-off is at most `ε`. Applying this to a fixed frame requires
+  this bound and a setting meeting the block bound of `ZeroCouplingSetting.blockRegime`
+  (`MathePhysics/4D_Wilson_Loop_RG#96`).
 
 ## References
 
@@ -110,11 +110,6 @@ structure Torus.IsTrivialFull (𝒯 : 𝒲.Torus n) : Prop where
   ε₁_eq_zero : 𝒯.ε₁ = 0
   /-- The domain of cells of the step is the whole torus. -/
   ΩD_eq_univ : 𝒯.ΩD = univ
-
-/-- The sequence of the geometry of a torus is the frame's sequence. -/
-@[simp]
-theorem Torus.geo_S (𝒯 : 𝒲.Torus n) : 𝒯.geo.S = Φ.D₀.toSeqDom :=
-  DomainSeq.Support.IsStepSupport.toStepGeometry_S _ _ _ _ _ _
 
 variable (𝒲)
 
@@ -229,14 +224,14 @@ def IsLevelStepFamilyAt {L : ℕ} (P : ZeroCouplingSetting G L) (ρ ε : ℝ) : 
 variable (G) in
 /-- **The new families of the torus steps at given numbers give the step functionals of their
 levels, uniformly** (Core `thm:small-field-step`(iii), `eq:step-torus-identity`; [WL]
-`lem:zero-coupling-family`): in the regime of the settings `P`, there is `ρ₀ > 0` such that for
+`lem:zero-coupling-family`). In `ZeroCouplingSetting.blockRegime` there is `ρ₀ > 0` such that for
 every `0 < ρ ≤ ρ₀` and every radius `r_M > 0` there is a cut-off threshold `ε > 0` such that every
 torus step with trivial data and the torus as its domain of cells (`IsTrivialFull`), over a world
 with the numbers `a^v_0`, `a^v_1`, `B₃`, `ε_BF`, the radius `r_M` and `2 B₃ ρ ≤ c_loc`, satisfies
-`IsLevelStepFamilyAt P ρ ε`.  The thresholds are chosen before the step: whether a step meets
-`(5/3)ϑ_n ≤ ε` (and its frame a setting of the regime) is a condition on the step. -/
+`IsLevelStepFamilyAt P ρ ε`. The thresholds are chosen before the step. Its cut-off must meet
+`(5/3)ϑ_n ≤ ε` for the identity to apply. -/
 def HasLevelStepFamilies (L : ℕ) (aV0 aV1 B₃ εBF : ℝ) : Prop :=
-  ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+  ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
     ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ),
       ∀ {C : CubeSystem} {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {n : ℕ} {hk : n < C.k}
         {Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)} {Dc : DensityCouplings N C}
@@ -245,17 +240,17 @@ def HasLevelStepFamilies (L : ℕ) (aV0 aV1 B₃ εBF : ℝ) : Prop :=
 
 /-- **The new families of the torus steps give the step functionals of their levels, uniformly**
 (`HasLevelStepFamilies`; Core `thm:small-field-step`(iii), [WL] `lem:zero-coupling-family`), when
-the data of steps exist at the numbers.  At a regular configuration `U` of the level there are data
-of a step with the configuration `U` (`eventually_exists_stepData_of_mem_chainRegularLevel`) and the
-step at these data with the cut-off of `X₀` (`exists_fluctStep_withD`); the identity (iii) of the
-step at them is the level identity (`eventually_levelFluctuationStep_of_stepTheorem`), with
-`thm:small-field-step` for `X₀` (`stepTheorem`). -/
+the data of steps exist at the numbers. At a regular configuration `U` the lemma
+`eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime` supplies step data.
+Use `exists_fluctStep_withD` to keep the cut-off of `X₀`. The identity (iii) of the step at
+these data is the level identity by `eventually_levelFluctuationStep_of_stepTheorem`
+and `stepTheorem` for `X₀`. -/
 theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
     [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)] {L : ℕ} {aV0 aV1 B₃ εBF : ℝ}
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
     HasLevelStepFamilies G L aV0 aV1 B₃ εBF := by
   filter_upwards [ZeroCouplingSetting.eventually_levelFluctuationStep_of_stepTheorem hData hB₃,
-    ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel hData hB₃]
+    ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime hData hB₃]
     with P ⟨ρ₁, hρ₁, H⟩ ⟨c, hc, hD⟩
   refine ⟨min ρ₁ (c / 2), lt_min hρ₁ (half_pos hc), fun ρ hρ hρ₀ rM hrM ↦ ?_⟩
   obtain ⟨ε, hε, H⟩ := H ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM

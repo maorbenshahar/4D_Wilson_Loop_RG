@@ -1,11 +1,8 @@
 module
 
-public import CoreLean.LatticeExpCount
-public import CoreLean.WilsonLoop.Core.CellCentreDistance
-public import CoreLean.WilsonLoop.Core.EnlargeCount
-public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
+public import CoreLean.WilsonLoop.Core.CubeGridDistance
+public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
-public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 
 /-!
@@ -13,13 +10,13 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 
 ## Main definitions
 
-`polymerRootRate` and `polymerRootCount` give the rate and shell series of
-[WL] `eq:count-constants`. The cost of moving the root from the window to the
-polymer is `MarkedConstituent.rootCharge`.
+`polymerRootRate` gives the rate of the shell series `polymerRootCount`
+of [WL] `eq:count-constants` in `Core/DinfShellCount`. The cost of moving the
+root from the window to the polymer is `MarkedConstituent.rootCharge`. The
+resulting weight at a polymer cube is `polymerRootWeight`.
 
 ## Main statements
 
-* `Blocks.card_filter_dinf_eq_le` counts a shell on any four-dimensional torus.
 * `rootedSumLE_of_polymerRootCharge` transfers a bound at polymer cubes to the
   windows for arbitrary nonnegative weights.
 * `DressedLoopForm.IsDressed.rootedSumLE_polymerWeight` applies the transfer to
@@ -30,8 +27,6 @@ polymer is `MarkedConstituent.rootCharge`.
 
 A vertex is a quadruple. The group witnessing membership in a vertex set is
 used only for geometry. The finite sums range over distinct canonical vertices.
-The shell argument counts a point once for each maximising coordinate, which
-also bounds the degenerate shells at zero and at half the period.
 
 ## References
 
@@ -45,42 +40,7 @@ open Finset SimpleGraph
 
 noncomputable section
 
-namespace CoreLean
-
-/-- The shell count in [WL] `eq:root-reduction`. Each of four coordinates can
-attain the maximum for at most two residues. -/
-theorem Blocks.card_filter_dinf_eq_le {n : ℕ} [NeZero n] (x : Pt n) (t : ℕ) :
-    #{y : Pt n | dinf x y = t} ≤ 8 * (2 * t + 1) ^ 3 := by
-  classical
-  let ball := univ.filter fun z : ZMod n ↦ cd z ≤ t
-  let ends := univ.filter fun z : ZMod n ↦ cd z = t
-  let face (μ : Fin 4) := Fintype.piFinset fun ν ↦ if ν = μ then ends else ball
-  have hb : #ball ≤ 2 * t + 1 := by
-    simpa [ball] using card_filter_cd_sub_le (0 : ZMod n) t
-  have hf (μ : Fin 4) : #(face μ) ≤ 2 * (2 * t + 1) ^ 3 := by
-    unfold face
-    rw [Fintype.card_piFinset,
-      ← mul_prod_erase univ _ (mem_univ μ), ite_eq_left rfl]
-    refine Nat.mul_le_mul (card_cd_fiber_le t) ?_
-    calc
-      _ ≤ ∏ _ν ∈ univ.erase μ, (2 * t + 1) := prod_le_prod fun ν hν ↦ by
-        rw [ite_eq_right (mem_erase.mp hν).1]
-        exact hb
-      _ = _ := by simp
-  have hmap : ∀ y ∈ univ.filter (fun y ↦ dinf x y = t), x - y ∈ univ.biUnion face := by
-    intro y hy
-    have hd := (mem_filter.mp hy).2
-    obtain ⟨μ, -, hμ⟩ := exists_mem_eq_sup univ univ_nonempty fun μ ↦ cd (x μ - y μ)
-    refine mem_biUnion.mpr ⟨μ, mem_univ _, Fintype.mem_piFinset.mpr fun ν ↦ ?_⟩
-    split_ifs with h
-    · subst ν
-      exact mem_filter.mpr ⟨mem_univ _, hμ.symm.trans hd⟩
-    · exact mem_filter.mpr ⟨mem_univ _, (cd_le_dinf x y ν).trans_eq hd⟩
-  refine (card_le_card_of_injOn (x - ·) hmap sub_right_injective.injOn).trans
-    ((card_biUnion_le_card_mul _ _ _ fun μ _ ↦ hf μ).trans_eq ?_)
-  simp [← mul_assoc]
-
-namespace WilsonLoop
+namespace CoreLean.WilsonLoop
 
 open Blocks
 
@@ -95,63 +55,10 @@ theorem polymerRootRate_pos {ν Λ u : ℝ} {L : ℕ}
   unfold polymerRootRate
   positivity
 
-/-- The shell series `C_root` of [WL] `eq:count-constants`, at rate `r = c_p`. -/
-def polymerRootCount (r : ℝ) : ℝ :=
-  ∑' t : ℕ, 8 * (2 * (t : ℝ) + 1) ^ 3 * Real.exp (-(r * max ((t : ℝ) - 1) 0))
-
-/-- The shell series of [WL] `eq:count-constants` converges at every positive rate. -/
-theorem summable_polymerRootCount {r : ℝ} (hr : 0 < r) :
-    Summable fun t : ℕ ↦
-      8 * (2 * (t : ℝ) + 1) ^ 3 * Real.exp (-(r * max ((t : ℝ) - 1) 0)) := by
-  have hs := ((Real.summable_pow_mul_exp_neg_nat_mul 3 hr).comp_injective
-    (add_left_injective 1)).mul_right (Real.exp (2 * r))
-  refine (hs.mul_left 64).of_nonneg_of_le (fun _ ↦ by positivity) fun t ↦ ?_
-  simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one, mul_assoc, ← Real.exp_add]
-  have hm : -(r * max ((t : ℝ) - 1) 0) ≤ -r * ((t : ℝ) + 1) + 2 * r := by
-    nlinarith [le_max_left ((t : ℝ) - 1) 0]
-  rw [← mul_assoc 8, ← mul_assoc 64]
-  refine mul_le_mul ?_ (Real.exp_le_exp.mpr hm) (by positivity) (by positivity)
-  calc
-    _ ≤ 8 * (2 * ((t : ℝ) + 1)) ^ 3 := by gcongr; linarith
-    _ = _ := by ring
-
-/-- The total decay from a cube is bounded independently of the period
-([WL] `eq:root-reduction`). -/
-theorem sum_exp_dinf_le_polymerRootCount {n : ℕ} [NeZero n] (x : Pt n)
-    {r : ℝ} (hr : 0 < r) :
-    ∑ y : Pt n, Real.exp (-(r * max ((dinf x y : ℝ) - 1) 0)) ≤ polymerRootCount r := by
-  let φ (t : ℕ) := Real.exp (-(r * max ((t : ℝ) - 1) 0))
-  rw [sum_comp φ (dinf x)]
-  refine le_trans (sum_le_sum fun t _ ↦ ?_)
-    ((summable_polymerRootCount hr).sum_le_tsum _ fun _ _ ↦ by positivity)
-  rw [nsmul_eq_mul]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_filter_dinf_eq_le x t)
-    (Real.exp_pos _).le
-
-/-- Moving two sites to their cube centres costs at most one cube width
-([WL] `lem:cube-set-sizes`(ii) to `eq:root-reduction`). -/
-theorem CubeGrid.dinf_sub_one_le_of_mem_sites {n : ℕ} [NeZero n] (g : CubeGrid n)
-    {Δ Δ₀ : g.Idx} {x y : Site n} (hx : x ∈ g.sites Δ) (hy : y ∈ g.sites Δ₀)
-    {R : ℝ} (h : (dinf x y : ℝ) ≤ R * g.side) :
-    max ((dinf Δ Δ₀ : ℝ) - 1) 0 ≤ R := by
-  have hside : 0 < (g.side : ℝ) := Nat.cast_pos.mpr g.side_pos
-  have hx' := g.dinf_centre_cubeOf_le x
-  have hy' := g.dinf_centre_cubeOf_le y
-  rw [mem_sites.mp hx, dinf_comm] at hx'
-  rw [mem_sites.mp hy] at hy'
-  have hd : g.side * dinf Δ Δ₀ ≤ dinf x y + g.side := by
-    rw [← g.dinf_centre_centre]
-    have h₁ := dinf_triangle (g.centre Δ) x (g.centre Δ₀)
-    have h₂ := dinf_triangle x y (g.centre Δ₀)
-    omega
-  have hd' : (g.side : ℝ) * dinf Δ Δ₀ ≤ dinf x y + (g.side : ℝ) := by exact_mod_cast hd
-  apply (mul_le_mul_iff_left₀ hside).mp
-  rw [max_mul_of_nonneg _ _ hside.le, zero_mul]
-  exact max_le (by linarith) ((Nat.cast_nonneg _).trans h)
-
 /-- The finite covering argument of [WL] `eq:root-reduction`. A vertex with
 window `K v` can be charged to any cube of its nonempty polymer `M v`.
-This also allows the enlarged cluster families of [WL] `prop:collar-count`. -/
+For [WL] `prop:collar-count`, the arbitrary charge `g` can include the
+collar occurrences in the distance estimate. -/
 theorem rootedSumLE_of_polymerRootCharge {n : ℕ} [NeZero n] {V : Type*}
     {K M : V → Finset (Pt n)} {p : V → Prop} {f g : V → ℝ} {r B : ℝ}
     (hr : 0 < r) (hf : ∀ v, p v → 0 ≤ f v) (hne : ∀ v, p v → (M v).Nonempty)
@@ -186,29 +93,6 @@ theorem rootedSumLE_of_polymerRootCharge {n : ℕ} [NeZero n] {V : Type*}
     _ ≤ polymerRootCount r * B := by
       rw [← sum_mul]
       exact mul_le_mul_of_nonneg_right (sum_exp_dinf_le_polymerRootCount x hr) (hB.nonneg x)
-
-end WilsonLoop
-
-end CoreLean
-
-/-- The series form of a finite rooted bound, as in [WL] `eq:root-reduction`.
-Nonnegativity is needed only on the family being summed. -/
-theorem SimpleGraph.RootedSumLE.summable_and_tsum_le {V X : Type*} {K : V → Finset X}
-    {p : V → Prop} {f : V → ℝ} {B : ℝ} (h : RootedSumLE K p f B)
-    (hf : ∀ v, p v → 0 ≤ f v) (x : X) :
-    (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
-      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ B := by
-  have hle (s : Finset {v // x ∈ K v ∧ p v}) : ∑ v ∈ s, f v ≤ B := by
-    have hb := h x (s.map (Function.Embedding.subtype _)) fun v hv ↦ by
-      obtain ⟨u, _, rfl⟩ := mem_map.mp hv
-      exact u.property
-    rwa [sum_map] at hb
-  have hn : 0 ≤ fun v : {v // x ∈ K v ∧ p v} ↦ f v := fun v ↦ hf v v.property.2
-  exact ⟨summable_of_sum_le hn hle, Real.tsum_le_of_sum_le hn hle⟩
-
-namespace CoreLean.WilsonLoop
-
-open Blocks
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
@@ -250,6 +134,33 @@ theorem polymerRootRate_mul_reachHat_le {ν Λ u : ℝ} (hν : 0 < ν) (hΛ : 0 
 
 end MarkedConstituent
 
+-- The two sides of [WL] `eq:root-reduction`, at a window cube and a polymer
+-- cube respectively. Keep the expanded expressions in the public statements.
+local notation "wK(" w ", " ν ", " Λ ", " v ")" =>
+  w v * Real.exp (2 * (ν * #(MarkedConstituent.vertexCubes v Λ)))
+local notation "wM(" w ", " ν ", " Λ ", " v ")" =>
+  w v * Real.exp (2 * (ν * #(MarkedConstituent.vertexCubes v Λ)) + MarkedConstituent.rootCharge v ν)
+
+section
+
+variable [Finite κ]
+  (w : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk) → ℝ)
+  (ν Λ : ℝ) (v : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk))
+
+/-- The weight `w(v) exp(2 b(v) + g(v))` at a polymer cube on the right of
+[WL] `eq:root-reduction`. -/
+abbrev polymerRootWeight : ℝ :=
+  wM(w, ν, Λ, v)
+
+/-- Moving the root to a polymer cube adds the charge `g(v)` to the exponent
+of the window weight ([WL] `eq:vertex-weights`, `eq:root-reduction`). -/
+@[simp] theorem polymerRootWeight_apply :
+    polymerRootWeight w ν Λ v =
+      rootedWeight (fun u ↦ u.vertexCubes Λ) ν w v * Real.exp (v.rootCharge ν) := by
+  rw [polymerRootWeight, rootedWeight_apply, Real.exp_add, mul_assoc]
+
+end
+
 variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk').Idx)}
 
@@ -265,15 +176,8 @@ variable (A : StepGroup hk' F P)
 theorem exists_forgetLinks_eq_of_mem_vertexSet {v : Vertex} (hv : .inr v ∈ A.vertexSet) :
     ∃ M, .inr M ∈ A.constituents ∧ M.forgetLinks = v := by
   classical
-  obtain ⟨u, hu, he⟩ := mem_image.mp hv
-  rcases u with ((W | o) | M)
-  · rw [vertexOf] at he
-    split at he
-    · rename_i h
-      exact ⟨_, h.choose_spec.1, Sum.inr.inj he⟩
-    · contradiction
-  · simp [vertexOf] at he
-  · exact ⟨M, hu, Sum.inr.inj he⟩
+  rw [← mem_toRight, toRight_vertexSet, mem_image] at hv
+  exact hv.imp fun M hM ↦ ⟨mem_toRight.mp hM.1, hM.2⟩
 
 end StepGroup
 
@@ -330,38 +234,35 @@ theorem rootedSumLE_vertexCubes {ν : ℝ} (hν : 0 < ν) {f : Vertex → ℝ}
     (M.polymerRootRate_mul_reachHat_le hν hΛ' hu)
 
 /-- The common reduction for [WL] `prop:rooted-sums`(iv),(v) with the weight
-`w(v) exp(2 b(v))` of `eq:vertex-weights`. The predicate selects either class
-and the weight may include the extra activities of `prop:collar-count`. -/
+`w(v) exp(2 b(v))` of `eq:vertex-weights`. The predicate selects either class.
+For `prop:collar-count`, `w` may include the extra activities. This reduction
+and its series form account for collar occurrences in the reach and root
+charge only if they are stored among `M.clusters`. -/
 theorem rootedSumLE_polymerWeight {w : Vertex → ℝ} (hw : ∀ v : Vertex, p v → 0 ≤ w v)
-    (hB : RootedSumLE (fun v : Vertex ↦ v.polymer) p (fun v ↦ w v *
-      Real.exp (2 * (c.ν * #(v.vertexCubes Λ)) + v.rootCharge c.ν)) B) :
-    RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) p
-      (fun v ↦ w v * Real.exp (2 * (c.ν * #(v.vertexCubes Λ))))
+    (hB : RootedSumLE (fun v : Vertex ↦ v.polymer) p (fun v ↦ wM(w, c.ν, Λ, v)) B) :
+    RootedSumLE (fun v : Vertex ↦ v.vertexCubes Λ) p (fun v ↦ wK(w, c.ν, Λ, v))
       (polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * B) := by
   refine hF.rootedSumLE_vertexCubes hP hγ hΛ hL hp c.ν_pos
     (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) ?_
-  simpa only [Real.exp_add, mul_assoc] using hB
+  convert hB using 1
+  funext v
+  exact (polymerRootWeight_apply w c.ν Λ v).symm
 
 /-- The series version of [WL] `eq:root-reduction`, with any uniform upper
 bound for the sums on the right. Summability is part of both bounds. -/
 theorem summable_and_tsum_polymerWeight_le {w : Vertex → ℝ}
     (hw : ∀ v : Vertex, p v → 0 ≤ w v)
     (hB : ∀ Δ₀ : (C.pi (k + 1) hk').Idx,
-      (Summable fun v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v} ↦
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)) + v.val.rootCharge c.ν)) ∧
-      ∑' v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v},
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)) + v.val.rootCharge c.ν) ≤ B)
+      (Summable fun v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v} ↦ wM(w, c.ν, Λ, v.val)) ∧
+      ∑' v : {v : Vertex | Δ₀ ∈ v.polymer ∧ p v}, wM(w, c.ν, Λ, v.val) ≤ B)
     (Δ : (C.pi (k + 1) hk').Idx) :
-    (Summable fun v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v} ↦
-      w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ)))) ∧
-    ∑' v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v},
-        w v * Real.exp (2 * (c.ν * #(v.val.vertexCubes Λ))) ≤
+    (Summable fun v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v} ↦ wK(w, c.ν, Λ, v.val)) ∧
+    ∑' v : {v : Vertex | Δ ∈ v.vertexCubes Λ ∧ p v}, wK(w, c.ν, Λ, v.val) ≤
       polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) * B := by
   refine (hF.rootedSumLE_polymerWeight hP hγ hΛ hL hp hw ?_).summable_and_tsum_le
     (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) Δ
-  intro Δ₀ s hs
-  exact ((hB Δ₀).1.sum_le_tsum_subtype (s := {v : Vertex | Δ₀ ∈ v.polymer ∧ p v})
-    s hs fun v hv ↦ mul_nonneg (hw v hv.2) (Real.exp_pos _).le).trans (hB Δ₀).2
+  exact RootedSumLE.of_summable_tsum_le
+    (fun v hv ↦ mul_nonneg (hw v hv) (Real.exp_pos _).le) hB
 
 end DressedLoopForm.IsDressed
 

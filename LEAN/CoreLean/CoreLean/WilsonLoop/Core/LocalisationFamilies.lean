@@ -117,6 +117,10 @@ structure IsSupplied (W : LocalisationWalkConstants L) (γ : ℝ)
   c₁₂_eq : E.c₁₂ = W.c₁₂
   /-- The field bound. -/
   C₁₉_eq : E.C₁₉ = W.C₁₉
+  /-- The radius of the ball of the linearising map. -/
+  a₃_eq : E.a₃ = W.a₃ κ
+  /-- The radius of the ball of the fixed point. -/
+  a₅_eq : E.a₅ = W.a₅ κ
   /-- The expansions of the operators, at the quadruples which are admissible on all the cubes of
   the Dirichlet domain.
   This gives the operators of the Core at the parameters `(1, …, 1)`, at the new background.  The
@@ -247,7 +251,8 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
   let W : LocalisationWalkConstants R₀.L := {
     hL, P, w, m₁_le := by omega, twelve_le := h12, δ, δ_pos := hδ, aw, aw_pos := haw
     ccube := cc, cE, cE_pos := hcE, cE_le := hE, γ₀, γ₀_pos := hγ₀
-    c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC }
+    c₁₂ := c, C₁₉ := C, c₁₂_pos := hc, C₁₉_nonneg := hC
+    a₃, a₅, radii_pos := hf.1 }
   refine ⟨W, rfl, ?_⟩
   intro T n m κ γ hTL hTw hΩ hsep h10 hest hmn hκ hγ hγ' hsmall hM hR ΩD hD hWD
   have : Fact (T.IsWide ΩD) := ⟨hWD⟩
@@ -281,12 +286,13 @@ theorem exists_localisationWalkConstants_suppliesFamiliesWith_readsCurrent
     hM, hR, ΩD, hD, isWide := hWD, RW := 200 * R₀.L, RX := 50 * R₀.L, β := 1/2, B, δ, θ := δ/4
     ccube := cc, cE, γ, a₃ := a₃ κ, a₅ := a₅ κ, c₁₂ := c, C₁₉ := C
     IH := _, I₀ := _, IT := _, ωH := _, KH := _, ω₀ := _, K₀ := _, ωT := _, KT := _
-    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2, bT, famT := hfam, le_top := hmn
+    pf := fun Yc ↦ (hY Yc).1, mono := fun Yc ↦ (hY Yc).2.2.1, splitSrc := fun Yc ↦ (hY Yc).2.2.2, bT
+    famT := hfam, le_top := hmn
     hL := by omega
     hβ := by norm_num
     hθ := by positivity
     hC, hr := hest.field }
-  refine ⟨E, ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun Φ hadm hU hskew hψ ↦ ?_⟩, rfl⟩,
+  refine ⟨E, ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, fun Φ hadm hU hskew hψ ↦ ?_⟩, rfl⟩,
     ⟨by omega, seProper_tKH hD hme heM G hG hRW hRXW γb _,
       seProper_tKH0 hD hme heM G hG hRW hRXW γb _, seProper_tKGt hD hme heM G hG hRW hRXW γb _⟩,
     ⟨by omega, fun i ↦ (hrad i).2, hfac⟩⟩

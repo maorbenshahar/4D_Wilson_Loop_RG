@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 ## Main definitions
 
 `StepGroup.vertexSet` groups touched members with their marked polymers and
-retains the distinct clusters carried by each polymer.
+retains the distinct clusters carried by each polymer. `Cubes.linkArgument`
+gives the argument of `StepGroup.clusterCharge` in `eq:vertex-constants`.
 
 ## Main statements
 
@@ -42,6 +43,22 @@ namespace CoreLean.WilsonLoop
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {hk : k ≤ C.k} {hk' : k + 1 ≤ C.k}
 
+namespace Cubes
+
+open _root_.CoreLean.PolymerGrid
+
+variable {m : ℕ}
+
+/-- The argument of the link charge `ξ` in [WL] `eq:vertex-constants`. -/
+def linkArgument (B : Multiset (Finset (Cube m)) → ℝ) (Γ : Multiset (Finset (Cube m))) : ℝ :=
+  2 * Real.exp (9 * Real.log 2 * clusterVolume Γ) * B Γ
+
+/-- The link argument of [WL] `eq:vertex-constants` preserves nonnegativity. -/
+theorem linkArgument_nonneg {B : Multiset (Finset (Cube m)) → ℝ} {Γ} (h : 0 ≤ B Γ) :
+    0 ≤ linkArgument B Γ := mul_nonneg (by positivity) h
+
+end Cubes
+
 namespace MarkedConstituent
 
 variable (M : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk))
@@ -64,6 +81,19 @@ omit [DecidableEq κ]
   simp [clusters, forgetLinks]
 @[simp] theorem cubeCount_forgetLinks : M.forgetLinks.cubeCount = M.cubeCount := by
   simp [cubeCount]
+
+/-- Forgetting the link choices twice forgets nothing more ([WL] `sec:count`). -/
+@[simp] theorem forgetLinks_forgetLinks : M.forgetLinks.forgetLinks = M.forgetLinks := by
+  simp [forgetLinks, clusters]
+
+variable {M} in
+/-- **A polymer vertex is determined by its quadruple** ([WL] `sec:count`): the polymer, the
+components, the touched members and the retained clusters. -/
+theorem forgetLinks_eq_forgetLinks
+    {L : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    (hp : M.polymer = L.polymer) (hc : M.components = L.components) (ht : M.touched = L.touched)
+    (hcl : M.clusters = L.clusters) : M.forgetLinks = L.forgetLinks :=
+  MarkedConstituent.ext hp hc ht rfl hcl
 
 /-- The polymer vertex and the selections at its retained clusters determine
 the marked constituent ([WL] `lem:group-weight`). -/
@@ -422,7 +452,7 @@ def clusterProduct : ℝ≥0∞ :=
 
 /-- The factor `ξ` for each distinct carried cluster ([WL] `eq:vertex-constants`). -/
 def clusterCharge (Γ : Multiset (Finset (C.pi (k + 1) hk').Idx)) : ℝ≥0∞ :=
-  let x := 2 * Real.exp (9 * Real.log 2 * (Γ.map card).sum) * B Γ
+  let x := Cubes.linkArgument B Γ
   ENNReal.ofReal (x * Real.exp x)
 
 omit [Fintype κ] in
@@ -443,7 +473,7 @@ structure ClusterBounds : Prop where
   /-- Uniform estimate over the evaluation set. -/
   norm_φ_le : ∀ Γ, Cubes.IsCluster P Γ → ∀ x ∈ D, ‖φ x Γ‖ ≤ B Γ
   /-- Smallness needed to count all selections of links. -/
-  small : ∀ Γ, Cubes.IsCluster P Γ → 9 * ((Γ.map card).sum : ℝ) * B Γ ≤ 1 / 1000
+  small : ∀ Γ, Cubes.IsCluster P Γ → 9 * Cubes.clusterVolume Γ * B Γ ≤ 1 / 1000
 
 section Selections
 
@@ -473,7 +503,9 @@ theorem toRight_vertexSet :
   rintro ⟨M, hM, rfl⟩
   exact ⟨_, mem_toRight.1 hM, A.vertexOf_inr M⟩
 
-private theorem mem_of_inl_mem_vertexSet {o} (ho : .inl o ∈ A.vertexSet) :
+/-- A member or occurrence vertex of a group is one of its constituents
+([WL] `eq:vertex-weights`). -/
+theorem mem_of_inl_mem_vertexSet {o} (ho : .inl o ∈ A.vertexSet) :
     .inl o ∈ A.constituents := by
   classical
   obtain ⟨u, hu, e⟩ := mem_image.1 ho
@@ -485,7 +517,9 @@ private theorem polymer_injOn :
   intro M hM L hL
   exact A.isTerm.eq_of_polymer_eq A.pairwise_admissible (mem_toRight.1 hM) (mem_toRight.1 hL)
 
-private theorem forgetLinks_injOn :
+/-- Within a group a marked polymer is determined by its polymer vertex, since distinct marked
+polymers of a group have distinct polymers ([WL] `lem:group-weight`). -/
+theorem forgetLinks_injOn :
     Set.InjOn MarkedConstituent.forgetLinks {M | M ∈ A.constituents.toRight} := by
   intro M hM L hL e
   apply A.polymer_injOn hM hL
@@ -560,13 +594,12 @@ private theorem retained_cluster (hM : M ∈ A.constituents.toRight) (hΓ : Γ �
     Cubes.IsCluster P Γ ∧ M.polymer ∈ contacts A.vertexSet Γ := by
   classical
   have hm := mem_toRight.1 hM
-  have hc := A.isTerm.carriersValid.carriesValidly M hm
   rw [contacts_vertexSet, mem_filter, and_iff_right (mem_image_of_mem _ hM)]
+  refine ⟨?_, (A.isTerm.carriersValid.carriesValidly M hm).clusterNotSim hΓ⟩
   rcases mem_union.1 hΓ with h | h
   · obtain ⟨l, hl, rfl⟩ := mem_image.1 h
-    exact ⟨A.isTerm.isVac_of_mem_links hm hl,
-      hc.notSim_of_mem_links l hl _ (hc.polymer_mem_of_mem_links l hl)⟩
-  exact ⟨A.isTerm.isVac_of_mem_vacuum hm h, hc.notSim_of_mem_vacuum Γ h⟩
+    exact A.isTerm.isVac_of_mem_links hm hl
+  exact A.isTerm.isVac_of_mem_vacuum hm h
 
 /-- At each retained cluster, the actual selection is nonempty and every link set
 contains its carrier ([WL] `lem:group-weight`). -/

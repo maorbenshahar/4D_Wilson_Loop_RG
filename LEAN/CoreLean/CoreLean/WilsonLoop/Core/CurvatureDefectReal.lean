@@ -355,29 +355,26 @@ def RealPlaquetteBounds (s : Site (nn h m k j)) (ω' : ℝ) : Prop :=
     V' κ y = avgM V (up h m k j y) κ h ∧ V' ν y = avgM V (up h m k j y) ν h ∧
       hs ((plaq V' κ ν y).val - 1) ≤ ω'
 
-/-- **Core `prop:regular-averages`(i) on the readers of a site.** In the setting of
-Supplement `def:two-local-sequences`(iii) it suffices that the coarse bonds agree with
-the average where both endpoint blocks lie in `Ω`. The threshold depends only on `N, L`. -/
-theorem exists_realPlaquetteBounds_of_Mcfg (N h : ℕ) [NeZero N] :
-    ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
+/-- **The coarse plaquette is the plaquette of the average** (Core `prop:regular-averages`, in the
+setting of Supplement `def:two-local-sequences`(iii)): if the coarse bonds agree with the average
+where both endpoint blocks lie in `Ω`, then at a coarse plaquette whose box lies in `Ω` the two
+bonds at its first corner are the averages and the plaquette is `plaqAvg`, the plaquette of the
+chart average. The threshold depends only on `N, L`. -/
+theorem exists_plaq_eq_plaqAvg_of_Mcfg (N h : ℕ) [NeZero N] :
+    ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))}, V.IsGaugeField →
     ∀ {ω : ℝ} {Ω : Set (Site (nn h m k j))}, 0 ≤ ω → ω ≤ c → PlaqBoundHS V Ω ω →
     (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
       V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
-    ∀ s, RealPlaquetteBounds hj V V' Ω s (2 * ((2 * h + 1 : ℕ) : ℝ) ^ 2 * ω) := by
-  have hN : 0 < (N : ℝ) := by exact_mod_cast NeZero.pos N
+    ∀ μ ν y, μ ≠ ν → boxR (up h m k j y) (loD h) (hiD h μ ν) ⊆ Ω →
+      V' μ y = avgM V (up h m k j y) μ h ∧ V' ν y = avgM V (up h m k j y) ν h ∧
+      plaq V' μ ν y = plaqAvg RetainedUnit.unitaryGauge V (up h m k j y) μ ν (2 * h + 1) (offP h)
+        (ordG h) := by
   let G := RetainedUnit.unitaryGauge (N := N)
   have hG : IsClosed G.mats := RetainedUnit.unitaryGauge_isClosed
-  obtain ⟨c, hc, hreg⟩ := regular_averages_i_G G hG (NeZero.pos N)
   choose d hd hchart using fun ρ : Fin 4 ↦ avgM_eq_avgB G hG h ρ
-  have hd' : 0 < univ.inf' univ_nonempty d := (lt_inf'_iff _).2 fun ρ _ ↦ hd ρ
-  let L : ℝ := (2 * h + 1 : ℕ)
-  have hL : 0 < L := by unfold L; positivity
-  refine ⟨min (univ.inf' univ_nonempty d) (min (c / L ^ 2) (1 / (2 ^ 27 * N * L ^ 2))),
-    by positivity, ?_⟩
-  intro m k j hj hn V V' hV ω Ω hω hsmall hP hM s μ ν y hμν _ _ hbox
-  simp only [le_min_iff] at hsmall
-  obtain ⟨hdω, hcω, hq⟩ := hsmall
+  refine ⟨univ.inf' univ_nonempty d, (lt_inf'_iff _).2 fun ρ _ ↦ hd ρ, ?_⟩
+  intro m k j hj hn V V' hV ω Ω hω hdω hP hM μ ν y hμν hbox
   have edge (ρ z) (h₀ : RegB (up h m k j z) h ⊆ Ω)
       (h₁ : RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω) :
       V' ρ z = avgM V (up h m k j z) ρ h ∧
@@ -395,11 +392,34 @@ theorem exists_realPlaquetteBounds_of_Mcfg (N h : ℕ) [NeZero N] :
   have eμ := edge μ y (h₀.trans hbox) (hμ.trans hbox)
   have eν := edge ν y (h₀.trans hbox) (hν.trans hbox)
   refine ⟨eμ.1, eν.1, ?_⟩
-  have ep : plaq V' μ ν y = plaqAvg G V (up h m k j y) μ ν (2 * h + 1) (offP h) (ordG h) := by
-    rw [plaq_eq, eμ.2, eν.2, (edge ν _ (hμ.trans hbox) (hμν'.trans hbox)).2,
-      (edge μ _ (hν.trans hbox) (by rw [add_right_comm]; exact hμν'.trans hbox)).2,
-      ← cPlus_up hj, ← cPlus_up hj]
-    rfl
+  rw [plaq_eq, eμ.2, eν.2, (edge ν _ (hμ.trans hbox) (hμν'.trans hbox)).2,
+    (edge μ _ (hν.trans hbox) (by rw [add_right_comm]; exact hμν'.trans hbox)).2,
+    ← cPlus_up hj, ← cPlus_up hj]
+  rfl
+
+/-- **Core `prop:regular-averages`(i) on the readers of a site.** In the setting of
+Supplement `def:two-local-sequences`(iii) it suffices that the coarse bonds agree with
+the average where both endpoint blocks lie in `Ω`. The threshold depends only on `N, L`. -/
+theorem exists_realPlaquetteBounds_of_Mcfg (N h : ℕ) [NeZero N] :
+    ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
+    ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))}, V.IsGaugeField →
+    ∀ {ω : ℝ} {Ω : Set (Site (nn h m k j))}, 0 ≤ ω → ω ≤ c → PlaqBoundHS V Ω ω →
+    (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
+      V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
+    ∀ s, RealPlaquetteBounds hj V V' Ω s (2 * ((2 * h + 1 : ℕ) : ℝ) ^ 2 * ω) := by
+  have hN : 0 < (N : ℝ) := by exact_mod_cast NeZero.pos N
+  let G := RetainedUnit.unitaryGauge (N := N)
+  have hG : IsClosed G.mats := RetainedUnit.unitaryGauge_isClosed
+  obtain ⟨c, hc, hreg⟩ := regular_averages_i_G G hG (NeZero.pos N)
+  obtain ⟨d, hd, hplaq⟩ := exists_plaq_eq_plaqAvg_of_Mcfg N h
+  let L : ℝ := (2 * h + 1 : ℕ)
+  have hL : 0 < L := by unfold L; positivity
+  refine ⟨min d (min (c / L ^ 2) (1 / (2 ^ 27 * N * L ^ 2))), by positivity, ?_⟩
+  intro m k j hj hn V V' hV ω Ω hω hsmall hP hM s μ ν y hμν _ _ hbox
+  simp only [le_min_iff] at hsmall
+  obtain ⟨hdω, hcω, hq⟩ := hsmall
+  obtain ⟨eμ, eν, ep⟩ := hplaq hj hn hV hω hdω hP hM μ ν y hμν hbox
+  refine ⟨eμ, eν, ?_⟩
   rw [ep]
   obtain ⟨ha, hb⟩ := hreg V hV h hn _ μ ν hμν ω hω ((le_div_iff₀ (by positivity)).1 hcω)
     fun ρ σ z hz ↦ hP ρ σ z (hz.mono hbox)
