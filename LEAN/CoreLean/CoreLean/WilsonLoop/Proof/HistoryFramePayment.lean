@@ -7,10 +7,12 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 # The payment of the histories at the stopping step on a selected run
 
 [WL] forms the credits in the proof of `prop:large-field-weight` with `C_𝖲 + 2` in the place of
-`C_𝖲`, and sums over the regions with the credit `μ = 2 · 52⁴ ℓ^𝖾` of a box, without this factor.
-This file composes the comparison with the term of small fields (`eq:constant-difference`,
-`eq:term-majorant`) and the payment of the histories (`eq:history-payment`) on one run, and states
-the result with the credit `μ` of `ParameterConstants.TubeSetting.HasHistoryMajorants`.
+`C_𝖲`, and sums over the regions with the full credit `μ_{K'} ≥ 2 · 52⁴ C_𝖲 ℓ^𝖾` of a box.  This
+file composes the comparison with the term of small fields (`eq:constant-difference`,
+`eq:term-majorant`) and the payment of the histories (`eq:history-payment`) on one run.  In the
+conclusion the credit of a box is lowered to `2 · 52⁴ ℓ^𝖾`, our choice in
+`ParameterConstants.TubeSetting.HasHistoryMajorants`.  The conclusion with the factor `CS` is
+`ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem`.
 
 ## Main statements
 
@@ -26,6 +28,18 @@ The constant `C_V` depends on the gauge group and the two frame bounds only, and
 coupling on `L`, `m`, `B_h` in addition. Both are chosen before the run and its term of small
 fields. The numbers form, the summed system, the values at the trivial pair and the estimate on the
 support are hypotheses on the frame and the last density of the same run.
+
+What is open before the two theorems serve `exists_eventually_hasHistoryMajorants_of_hasDensities`:
+
+* No theorem yet supplies `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` jointly with
+  the other hypotheses on one run.
+* The conclusion is on the last density of `R.run`.  Passing to the density
+  `ParameterConstants.TubeSetting.historyDensity` is open, and is not a rewrite: that density keeps
+  a term for every choice of a first class, so the payment with `V = V^ω` is not expected to follow
+  for it (docstring of `exists_eventually_hasHistoryMajorants_of_hasDensities`).
+* The theorems ask that the label of the term `i₀` be `Label.top`, where
+  `ParameterConstants.TubeSetting.HasHistoryMajorants` quantifies over the `i₀` with
+  `Density.TermMarks.IsTrivialAt`.  The caller needs that trivial marks give the top label.
 
 ## References
 
@@ -50,7 +64,9 @@ variable {N : ℕ} [NeZero N]
 stated credit of a box** ([WL] `prop:large-field-weight`, `eq:constant-difference`,
 `eq:term-majorant`, `eq:history-payment`). The normalisation is the factor `e^{-E}` of the given
 term of small fields. The numbers `V^ω` are formed with the full factor `CS ≥ 1` in the credits
-(`C_𝖲 + 2` in [WL]), and the credit of a box in the conclusion is `2 · 52⁴ ℓ^𝖾`. -/
+(`C_𝖲 + 2` in [WL]). [WL] uses the full credit `μ_{K'} ≥ 2 · 52⁴ C_𝖲 ℓ^𝖾` of a box. In the
+conclusion it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of
+`ParameterConstants.TubeSetting.HasHistoryMajorants`. -/
 theorem exists_historyMajorants_of_pointwise (G : GaugeGroup N) [CompactSpace G.carrier]
     (E B : ℝ) : ∃ CV : ℝ, 0 ≤ CV ∧ ∀ (L m : ℕ) (Bh : ℝ), 0 ≤ Bh →
     ∃ γ₀ : ℝ, 0 < γ₀ ∧ ∀ (PC : ParameterConstants L), PC.m = m → PC.γ ≤ γ₀ →

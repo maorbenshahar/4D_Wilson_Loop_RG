@@ -583,7 +583,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- second-class components in the sum over indices.
   have _ := @HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
   -- At the stopping step take the last density of the selected run and its term of small
-  -- fields. The credit of a box is the one of `prop:large-field-weight`, without the factor `CS`.
+  -- fields. `prop:large-field-weight` uses the full credit `μ_{K'} ≥ 2 · 52⁴ C_𝖲 ℓ^𝖾` of a box;
+  -- here it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of `TubeSetting.HasHistoryMajorants`.
   have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
   have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
   trivial
