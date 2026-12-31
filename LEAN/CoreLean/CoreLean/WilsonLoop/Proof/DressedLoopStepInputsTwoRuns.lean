@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
+import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
@@ -73,6 +74,9 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_moved_remainder : True := by
   have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
+  -- Supplement `lem:two-lattice-current`(ii), the Hölder tests at the translated pairs, for
+  -- `holderBoundOn_firstQ_one`.
+  have _ := @HolderBoundOn.translate_firstBlock
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients.
