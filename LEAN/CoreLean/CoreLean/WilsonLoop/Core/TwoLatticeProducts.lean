@@ -105,7 +105,9 @@ def unitTranspose (w : Fin 4 → Site B → Site A → ℝ) (μ : Fin 4) (f : Si
 variable {C D η r ε : ℝ} {V : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ)}
   {w : Fin 4 → Site (nn h m k j) → Site (nn h m k (j + 1)) → ℝ}
 
-private theorem norm_Q2step_sub_map_le (U U' : Config N B) (F F' : Form2 N B)
+/-- A `2`-form average is compared term by term with the image of another one
+(Supplement `eq:two-form-average`). -/
+theorem norm_Q2step_sub_map_le (U U' : Config N B) (F F' : Form2 N B)
     (f : Mat →ₗ[ℝ] Mat) (μ ν : Fin 4) (y : Site A) (hD : 0 ≤ D)
     (hd : ∀ x : Pts h, ∀ a < L, ∀ b < L, ∀ z,
       z = ofs (up h m k j y) (offP h x) + a • unit B μ + b • unit B ν →
@@ -118,7 +120,8 @@ private theorem norm_Q2step_sub_map_le (U U' : Config N B) (F F' : Form2 N B)
     inv_mul_le_iff₀ (by positivity)]
   exact norm_card_inv_smul_sum_le hD fun x a ha b hb ↦ hd x a ha b hb _ rfl
 
-private theorem length_square_path_le (hj : j < k) (y : Site B) {μ ν : Fin 4}
+/-- The axial paths of `Q2step` have at most `4L` bonds (Supplement `eq:two-form-average`). -/
+theorem length_square_path_le (hj : j < k) (y : Site B) {μ ν : Fin 4}
     (hne : μ ≠ ν) (x : Pts h) {a b : ℕ} (ha : a < L) (hb : b < L) :
     (stair y (AxialReference.rep y h
       (ofs y (offP h x) + a • unit B μ + b • unit B ν)) [0, 1, 2, 3] 0).length ≤ 4 * L := by

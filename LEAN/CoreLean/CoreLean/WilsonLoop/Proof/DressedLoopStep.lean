@@ -2,13 +2,13 @@ module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
-import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -880,6 +880,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Supplement `lem:change-of-base`(iii), the transposed lift near the trivial configuration.
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_le
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_const_le
+  -- Supplement `lem:change-of-base`(iii), the averaged forms at two gauge fields.
+  have _ := @MultiscaleAverages.isGaugeField_Mcfg
+  have _ := @MultiscaleAverages.Q2step_mem_lieC
+  have _ := @MultiscaleAverages.Q2step_swap
+  have _ := @MultiscaleAverages.norm_Q2step_le
+  have _ := @MultiscaleAverages.norm_Q2step_sub_Q2step_le
+  have _ := @RelativeAverage.blockAvg_mem_lieC
+  have _ := @RelativeAverage.norm_blockAvg_le
+  have _ := @Ds2_mem_lieC
+  have _ := @D0_mem_lieC
+  have _ := @SecondEntryForms.isOfSizeOn_univ_of_norm_le
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
