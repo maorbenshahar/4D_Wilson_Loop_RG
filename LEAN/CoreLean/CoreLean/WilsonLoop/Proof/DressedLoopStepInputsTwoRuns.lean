@@ -20,6 +20,7 @@ import CoreLean.WilsonLoop.Core.FirstAverageRows
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RegularAverages
+import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
@@ -389,6 +390,18 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
   have _ := @norm_Ds2_sub_Ds2_expMul_sub_commutator_le
   have _ := @norm_D0_sub_D0_expMul_add_commutator_le
+  -- `lem:regular-real-points`: the local gauges, parts (i), (ii) and the Schwarz bound of (iv).
+  have _ := @pow_three_mul_norm_Ds2_add_D0_sub_expMul_le
+  have _ := @ChangeOfBase.exists_localGauge_boxR
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_localGauge_of_isRegularFamily
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.cfg_mem
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.hs_plaq_cfg_sub_one_le
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pow_three_mul_norm_atCfg_p_sub_le
+  have _ := @BaseForms.second_atCfg
+  have _ := @RegularConditions.mul_le_half
+  have _ := @RegularConditions.four_mul_le
+  have _ := @RegularConditions.nonneg
+  have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
