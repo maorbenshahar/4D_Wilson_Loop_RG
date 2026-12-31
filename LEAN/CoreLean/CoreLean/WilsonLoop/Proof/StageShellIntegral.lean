@@ -9,8 +9,9 @@ The volume estimate in the proof of Supplement `eq:excess-tests` is made in the 
 coordinates `P = g B` of a stage: at a maximising position the coordinate lies in a shell
 `δ ≤ ‖P(b)‖ ≤ δ + η` about the threshold of the sharp test, and the other coordinates lie in a
 bounded set `‖P(b)‖ ≤ R`. The variables of integration are the unscaled coordinates `B`, and by
-Supplement `eq:stage-jac` the density has the factor `g ^ d` per coordinate, `d = dim 𝔤`. This
-factor cancels the volume `g⁻¹ ^ d` of the unscaled variable, so that the bound does not depend on
+Core `eq:stage-jacobian` the density has the factor `g ^ d` per coordinate, `d = dim 𝔤`, besides the
+bounded Jacobian of Supplement `eq:stage-jac`, which gives the constant `K` below. The factor
+`g ^ d` cancels the volume `g⁻¹ ^ d` of the unscaled variable, so that the bound does not depend on
 the coupling `g`.
 
 ## Main statements
@@ -30,7 +31,8 @@ The density need not be measurable.
 ## References
 
 * Supplement (`BALABAN_SUPPLEMENT.tex`), `eq:stage-jac`, `eq:excess-tests` and its proof.
-* Core (`BALABAN_CORE.tex`), `def:preparatory-tests`(v), `lem:stage-coordinates`.
+* Core (`BALABAN_CORE.tex`), `def:preparatory-tests`(v), `lem:stage-coordinates`,
+  `eq:stage-jacobian`.
 -/
 
 public section
@@ -83,9 +85,10 @@ theorem volume_pi_exists_mem_scaled_opShell_le (δ η R g : ℝ) (hδ : 0 < δ) 
   gcongr
 
 /-- **The integral over a marked shell in the physical coordinates of a stage** (Supplement, the
-proof of `eq:excess-tests`, with the factors `g ^ d` of `eq:stage-jac`): let the density `w` of the
-unscaled coordinates `B` vanish unless `g ‖B i‖ ≤ R` for all `i` and `δ ≤ g ‖B i‖ ≤ δ + η` for some
-`i`, and let `w` be at most `K g ^ d` per coordinate, `d = dim 𝔤`. Then its integral is at most
+proof of `eq:excess-tests`, with the factors `g ^ d` of Core `eq:stage-jacobian` and a cap `K` for
+the bounded Jacobian of Supplement `eq:stage-jac`): let the density `w` of the unscaled
+coordinates `B` vanish unless `g ‖B i‖ ≤ R` for all `i` and `δ ≤ g ‖B i‖ ≤ δ + η` for some `i`, and
+let `w` be at most `K g ^ d` per coordinate, `d = dim 𝔤`. Then its integral is at most
 `#ι d (η / δ) (K R ^ d ω) ^ #ι`, uniformly in the coupling `g`, `ω` the volume of the unit ball of
 the inner product space `𝔤`. The density need not be measurable. -/
 theorem lintegral_le_of_exists_mem_scaled_opShell (δ η R g K : ℝ) (hδ : 0 < δ) (hη : 0 ≤ η)
