@@ -249,7 +249,7 @@ theorem pairForm1_firstLiftT (X : A₁) (g : B₁) :
     LinearMap.comp_apply, LinearEquiv.coe_coe, pairForm1_symm, firstFormLift,
     pairForm1_symm (aC B), ← pairForm1_straightLiftT U (Nat.succ_pos S.k) cut]
   rw [← ha]
-  let Y := straightLiftT U (Nat.succ_pos S.k) cut g
+  generalize straightLiftT U (Nat.succ_pos S.k) cut g = Y
   have he (Z : A₁) :
       pairForm1 (aC S) (Form1.castₗ e₀ Y) Z = pairForm1 (aC S) Y ((Form1.castₗ e₀).symm Z) := by
     obtain ⟨Z, rfl⟩ := (Form1.castₗ e₀).surjective Z
@@ -277,7 +277,8 @@ local notation "Src" => Mat × (Fin 4 → Fin 4 → Mat) × (Fin 4 → Mat)
 
 /-- Supplement `prop:form-defect` on compressed one-forms. The three
 components at a site are `s₂`, `s₁`, `ℓ s₀`. The fixed map `R` represents the
-source pairing on B. The weighted norm also dominates its local term. -/
+source pairing on B. In [WL] `eq:weighted-shell-norm` the supremum runs over
+B's blocks with the extended distance of A. -/
 def HasCompressedFormSources (β δ₀ K : ℝ) (u : B₁ → I → ℝ)
     (R : (Site (SequenceAverages.N0 B) → Src) →ₗ[ℂ] B₁) : Prop :=
   ∀ A : B₁, PB A = A → ∃ f,
@@ -286,7 +287,7 @@ def HasCompressedFormSources (β δ₀ K : ℝ) (u : B₁ → I → ℝ)
         pairForm1 (aC B) F (R f)) ∧
     ∀ w x, x ∈ s.fineSites w →
       ‖f x‖ ≤ K * shellWeight S.L β (s.formShell w) *
-        weightedShellNorm (fun v z : I ↦ s.fine.dF v z) s.formSpacing (δ₀ / 81) (u A) w
+        weightedShellNorm s.formDist s.formSpacing (δ₀ / 81) (u A) w
 
 /-- Analytic inputs to [WL] `lem:shell-reduction` on the two local sequences.
 The last estimate is `eq:lift-tails` applied to the rows of the A propagator,
@@ -325,7 +326,7 @@ private theorem formGalerkinError_eq {β δ₀ K : ℝ} {u R}
     ∃ f, s.formGalerkinError hG U D g = Function.swap (GA (s.firstLiftT U (R f))) ∧
       ∀ w x, x ∈ s.fineSites w →
         ‖f x‖ ≤ K * shellWeight S.L β (s.formShell w) *
-          weightedShellNorm (fun v z : I ↦ s.fine.dF v z) s.formSpacing (δ₀ / 81)
+          weightedShellNorm s.formDist s.formSpacing (δ₀ / 81)
             (u (GB (Function.swap g))) w := by
   let g' : B₁ := Function.swap g
   have hg : PB (GB g') = GB g' := P_cinv (piF1_idem hG D) _
@@ -358,7 +359,7 @@ end Lattices.SeqDom.IsLocalShift
 
 namespace WilsonLoop
 
-/-- The general-shell constant of [WL] `eq:shell-reduction-general` for the
+/-- A sufficient constant in [WL] `eq:shell-reduction-general` for the
 combined source, using the finer-lattice sum on both legs. -/
 def formGalerkinConst (L : ℕ) (β r K : ℝ) : ℝ :=
   (L : ℝ) ^ (max β (1 - β)) * (2 * (L : ℝ) ^ 4 * summationC1 L (1 / 3) r) *
@@ -393,8 +394,7 @@ private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module �
     {f : Site (SequenceAverages.N0 s.fine) → F}
     (hf : ∀ w x, x ∈ s.fineSites w →
       ‖f x‖ ≤ K * shellWeight S.L β (s.formShell w) *
-        weightedShellNorm (fun v z : detB s.fine.toDomSeq ↦ s.fine.dF v z)
-          s.formSpacing (δ₀ / 81) u w)
+        weightedShellNorm s.formDist s.formSpacing (δ₀ / 81) u w)
     {x} (hx : x ∈ s.sharedSites y) :
     ‖T f x‖ ≤ formGalerkinConst S.L β (formGalerkinRate δ₀) K *
       (S.L : ℝ) ^ (-β * s.formShell y) * s.formSpacing y ^ 2 *
@@ -406,15 +406,16 @@ private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module �
   have hr : 0 < r := by unfold r formGalerkinRate; positivity
   have hr₁ : r ≤ δ₀ / 81 := min_le_left ..
   have hr₂ : r ≤ δ₀ / 2 := min_le_right ..
-  have hr' : r ≤ 1 := by linarith [hδ.2]
+  have hgf : δ₀ / 81 ≤ δ₀ := div_le_self hδ₀.le (by norm_num)
   have hd := s.isShellDist_form
-  have hsum := s.sum_formDist_le hr hr' hW
+  have hsum := s.sum_formDist_le hr (hr₁.trans (hgf.trans hδ.2)) hW
   have htail (w) : ∑ v, exp (-(δ₀ / 2 * s.formDist v w)) ≤ c := by
     refine le_trans (Finset.sum_le_sum fun v _ ↦ ?_) (hsum w)
     rw [show s.formDist v w = s.formDist w v by
       unfold formDist Summation.ContSeq.dd; rw [wdist_comm]]
+    have hthird : 1 / 3 * r ≤ r := mul_le_of_le_one_left hr.le (by norm_num)
     exact exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right
-      (by linarith : 1 / 3 * r ≤ δ₀ / 2) (hd.nonneg w v)))
+      (hthird.trans hr₂) (hd.nonneg w v)))
   have hℓ (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
   let t := fun a b ↦ s.formSpacing a + s.formSpacing a ^ 2 / s.formSpacing b
   have ht (a b) : 0 ≤ t a b := add_nonneg (hℓ a).le (div_nonneg (sq_nonneg _) (hℓ b).le)
@@ -423,15 +424,11 @@ private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module �
     hδ₀.le le_rfl hK.le zero_le_one ht (fun _ _ ↦ le_rfl)
     (fun _ _ _ ↦ by rw [one_mul]) htail
   rw [mul_one] at hrow
-  have hdB : IsShellDist (fun a b : detB s.fine.toDomSeq ↦ s.fine.dF a b)
-      s.formShell S.toContSeq.RM :=
-    ⟨fun _ _ ↦ s.fine.toContSeq.dd_nonneg _ _, fun _ _ _ ↦ s.fine.toContSeq.dd_triangle _ _ _,
-      fun a b ↦ (hd.crossing a b).trans (s.formDist_le a b)⟩
   have hs (w x) (hw : x ∈ s.fineSites w) :
       ‖f x‖ ≤ K * K * M * shellWeight S.L β (s.formShell w) * s.formSpacing w *
-        exp (-(δ₀ / 81 * s.fine.dF w z)) := by
-    have hwu := weightedShellNorm_le hdB (fun _ _ ↦ le_rfl) hℓ (mul_nonneg hK.le hM)
-      (by positivity : 0 ≤ δ₀ / 81) (by linarith : δ₀ / 81 ≤ δ₀) hu w
+        exp (-(δ₀ / 81 * s.formDist w z)) := by
+    have hwu := weightedShellNorm_le hd s.formDist_le hℓ (mul_nonneg hK.le hM)
+      (by positivity : 0 ≤ δ₀ / 81) hgf hu w
     refine (hf w x hw).trans ((mul_le_mul_of_nonneg_left hwu
       (mul_nonneg hK.le (shellWeight_nonneg (zero_le_one.trans hL)))).trans_eq ?_)
     ring
@@ -440,14 +437,14 @@ private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module �
   have hkm := mul_nonneg (mul_nonneg hK.le hK.le) hM
   have hbound := hrow.norm_le_of_defect (s := f) (y' := z)
     (fun x ↦ ⟨⟨bc _ x, bc_mem_detB s.fine x⟩, mem_blk_bc s.fine x⟩)
-    hd s.formDist_le hr.le hr₂ hr₁ hL hkc hkm
+    hd (fun _ _ ↦ le_rfl) hr.le hr₂ hr₁ hL hkc hkm
     (fun w ↦ (hℓ w).le) (ht y) (fun _ ↦ le_rfl) hs hx
   have hw : max β (1 - β) * log S.L ≤ 1 / 3 * r * S.toContSeq.RM := by
-    have h₁ : max β (1 - β) ≤ 1 := max_le hβ.2.le (by linarith [hβ.1])
+    have h₁ : max β (1 - β) ≤ 1 := max_le hβ.2.le (sub_le_self _ hβ.1.le)
     have h₀ := log_nonneg hL
     exact (mul_le_mul_of_nonneg_right h₁ h₀).trans (by
       change _ ≤ 2 / 3 * r * _ at hlog
-      nlinarith [hβ.1])
+      linarith only [hlog, mul_nonneg hβ.1.le h₀])
   refine hbound.trans ((hd.sum_mul_defect_le .general hL hβ.1.le hβ.2.le
     (eta_pos S.Lpos) s.formSpacing_eq hkc hkm hr hw (hsum y) z).trans_eq ?_)
   rw [show 1 / 3 * r = formGalerkinRate δ₀ / 3 by unfold r; ring]
@@ -521,7 +518,7 @@ variable [CompactSpace G.carrier]
 
 /-- Analytic input to Supplement `prop:form-galerkin` at `𝖺 = 1`. Test the
 sources of `prop:form-defect` against `lem:form-lift`(ii), then apply (iii)
-and Core `thm:propagators`(iv), (v) to the two local sequences. -/
+and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences. -/
 theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧
