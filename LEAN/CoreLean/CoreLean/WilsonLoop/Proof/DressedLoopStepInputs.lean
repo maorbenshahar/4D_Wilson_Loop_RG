@@ -39,6 +39,7 @@ public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
+import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 
 /-!
@@ -153,6 +154,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
+  -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
+  -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
+  have _ := @exists_stoppingCouplingBound_transport
   trivial
 
 /-- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
