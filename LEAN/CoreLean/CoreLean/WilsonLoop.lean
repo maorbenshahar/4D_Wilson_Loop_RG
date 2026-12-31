@@ -5423,6 +5423,7 @@ public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.GroupTensor
 public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.GroupTensorParity
+public import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
