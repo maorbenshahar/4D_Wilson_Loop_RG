@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
+import CoreLean.WilsonLoop.Core.FirstAverageRows
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -98,6 +99,10 @@ theorem twoRunInputs_moved_remainder : True := by
   -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
   -- of `S`, for `exists_twoLatticeCurrent_data` and `exists_twoLatticeCurrent_bond`.
   have _ := @IsFieldOfSize.current_data_oscillation_le
+  -- Supplement `lem:two-lattice-current` (ii) and (iii), for `lem:difference-trivial-base`:
+  -- the means of the field and its first differences at fixed translates.
+  have _ := @exists_firstQ_one_rows
+  have _ := @exists_firstQ_one_differences
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
