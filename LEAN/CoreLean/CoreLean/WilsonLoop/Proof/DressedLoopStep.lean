@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
+import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -847,6 +848,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @norm_collarFactor_le
   have _ := @Cubes.collar_cost_le_one
   have _ := @Cubes.PolymerKPInput.of_forall
+  -- The uniform KP bounds of `PolymerKPInput.of_forall` at the vacuum clusters of the step: Core
+  -- `lem:fluctuation-kp`(iv) on the finite families of clusters incompatible with each union.
+  have _ := @CubeGrid.IsVacuumBounded.weightedClusterBound
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
