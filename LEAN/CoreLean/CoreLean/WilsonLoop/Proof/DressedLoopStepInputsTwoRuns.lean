@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
+import CoreLean.WilsonLoop.Core.SourceCutoff
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
@@ -246,6 +247,9 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
   have _ := @fixedPoint_sub_source.{0, 0}
   have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
+  -- `lem:two-run-parameter-operators`, the estimate of `G̃`: a source in divergence form, cut off
+  -- without a jump inside the enlargement, has its block norms bounded by its norm there.
+  have _ := @exists_cutoff_source
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
