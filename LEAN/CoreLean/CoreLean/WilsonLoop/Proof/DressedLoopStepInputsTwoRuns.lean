@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
+import CoreLean.WilsonLoop.Proof.BoxTestComparison
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -200,6 +201,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
+  -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
+  have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
