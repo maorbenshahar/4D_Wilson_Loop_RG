@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageRows
+import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RegularAverages
@@ -416,6 +417,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
   have _ := @MultiscaleAverages.straightLift_congr_config
   have _ := @MultiscaleAverages.straightLiftT_congr_config
+  have _ := @ChangeOfBase.grid_spacing_zero_seq
+  have _ := @RetainedSmallField.DivergenceFormsOn.offDiag_on_finset
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
