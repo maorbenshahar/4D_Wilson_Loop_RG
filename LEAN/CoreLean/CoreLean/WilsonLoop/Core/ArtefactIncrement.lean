@@ -23,8 +23,8 @@ pair `p ↦ p'` from it, the step "The squares" of the proof.
 
 * `CoreLean.MultiscaleAverages.exists_norm_incrementForm_sub_le`: Supplement, `eq:increment-forms`
   (stated; its proof needs the differences of `r₁`).
-* `CoreLean.WilsonLoop.sq_mul_abs_hs_sq_sub_hs_sq_le`: the squares of two forms which are close
-  after a transport by `G`.
+* `CoreLean.WilsonLoop.sq_mul_abs_hs_sq_sub_hs_sq_le`: the squares of two forms, given that they
+  are close after a transport by `G` (the closeness is a hypothesis).
 
 ## Implementation notes
 
@@ -33,10 +33,16 @@ pair `p ↦ p'` from it, the step "The squares" of the proof.
   `L = 2h + 1` (`nn_succ_succ`); a site `y` of the latter has the corner `up h m (k + 1) 0 y`
   on the former.  The unit is `t = a_m ≥ a₀`.
 * **The region.**  The source has `V`, `ξ` on the bonds within `4a₀` of the cube of the weight,
-  and `Y` on the bonds of `T^{(0)}` within `4a₀` of it.  For one plaquette `p'` the proof reads them
-  near `p'` only; the hypotheses are stated on the sites within the `ℓ^∞`-distance `4a₀` of the
-  corner `y₀` of `p'`, which lie within `4a₀` of the cube when `y₀` does.  The Hölder condition is
-  stated for the pairs of sites of this region and every shortest path between them.
+  and `Y` on the bonds of `T^{(0)}` within `4a₀` of it; a bond or plaquette lies there when all
+  its corners do (Core, `def:bonds`).  The proof of `eq:increment-forms` reads, for one plaquette
+  `p'`, the plaquettes, bonds and differences of `V`, `ξ` at base sites in the box `Δ(p')`, whose
+  offsets from the corner `y₀` are at most `3h + 1 = L + h`, and the values of `Y` and of `∇_Ũ Y`
+  at the corner `y`.  The hypotheses are stated at the base sites within the `ℓ^∞`-distance `2L`
+  of `y₀`, and for `Y` at `y` only.  The sums of `lem:artefact-increment` need the comparison only
+  for the `p'` whose site `y₀` lies in the cube (split `ζ(y)(A - B) + (ζ(y) - ζ(z)) B`); then every
+  corner read here, a forward shift of a base site, lies within `2L + 2 ≤ 4L` fine spacings of the
+  cube, and every shortest path between two sites within `2L` of `y₀` stays within `4L` of `y₀`
+  (on a torus of side `≤ 8L` the ball is all of it), so the source's hypotheses give these.
 * **The average** is the holomorphic one of `MovedAverageAt`, which agrees with the block average
   on small fields (`Core/MultiscaleBridge.lean`).
 
@@ -74,26 +80,22 @@ theorem sq_mul_abs_hs_sq_sub_hs_sq_le [NeZero N] {K K' : Mat} {g : GLN} (hg : g 
     t ^ 4 * |hs K ^ 2 - hs K' ^ 2| ≤ 8 * ρ * ε := by
   have hN := NeZero.pos N
   rw [← SFBounds.hs_Ad_unitary (G.unitary g hg) K']
-  have hd : |hs K - hs (Ad g K')| ≤ ‖K - Ad g K'‖ := by
-    have h₁ := hs_add_le (K - Ad g K') (Ad g K')
-    have h₂ := hs_add_le (Ad g K' - K) K
-    rw [sub_add_cancel] at h₁
-    rw [sub_add_cancel, SupportCont.hs_sub_comm] at h₂
-    exact (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩).trans (hs_le_opNorm hN _)
-  have hs₁ : t ^ 2 * hs K ≤ 4 * ρ := (mul_le_mul_of_nonneg_left (hs_le_opNorm hN K)
-    (sq_nonneg t)).trans hK
+  have hs₁ : t ^ 2 * hs K ≤ 4 * ρ :=
+    (mul_le_mul_of_nonneg_left (hs_le_opNorm hN K) (sq_nonneg t)).trans hK
   have hs₂ : t ^ 2 * hs (Ad g K') ≤ 4 * ρ := by
     rw [SFBounds.hs_Ad_unitary (G.unitary g hg)]
     exact (mul_le_mul_of_nonneg_left (hs_le_opNorm hN K') (sq_nonneg t)).trans hK'
-  have h0 : 0 ≤ t ^ 2 * ‖K - Ad g K'‖ := by positivity
-  rw [sq_sub_sq, abs_mul, show t ^ 4 = t ^ 2 * t ^ 2 by ring]
-  calc t ^ 2 * t ^ 2 * (|hs K + hs (Ad g K')| * |hs K - hs (Ad g K')|) =
-        (t ^ 2 * hs K + t ^ 2 * hs (Ad g K')) * (t ^ 2 * |hs K - hs (Ad g K')|) := by
-        rw [abs_of_nonneg (add_nonneg (hs_nonneg _) (hs_nonneg _))]
-        ring
-    _ ≤ (4 * ρ + 4 * ρ) * ε :=
-        mul_le_mul (add_le_add hs₁ hs₂) ((mul_le_mul_of_nonneg_left hd (sq_nonneg t)).trans hε)
-          (by positivity) (by nlinarith [mul_nonneg (sq_nonneg t) (hs_nonneg K)])
+  have hd : t ^ 2 * hs (K - Ad g K') ≤ ε :=
+    (mul_le_mul_of_nonneg_left (hs_le_opNorm hN _) (sq_nonneg t)).trans hε
+  have hε0 : 0 ≤ ε := (mul_nonneg (sq_nonneg t) (hs_nonneg _)).trans hd
+  calc t ^ 4 * |hs K ^ 2 - hs (Ad g K') ^ 2| ≤
+        t ^ 4 * (hs (K - Ad g K') * (hs K + hs (Ad g K'))) := by
+        gcongr
+        exact abs_hs_sq_sub_hs_sq_le _ _
+    _ = (t ^ 2 * hs (K - Ad g K')) * (t ^ 2 * hs K + t ^ 2 * hs (Ad g K')) := by ring
+    _ ≤ ε * (4 * ρ + 4 * ρ) := mul_le_mul hd (add_le_add hs₁ hs₂)
+      (add_nonneg (mul_nonneg (sq_nonneg t) (hs_nonneg _)) (mul_nonneg (sq_nonneg t) (hs_nonneg _)))
+      hε0
     _ = 8 * ρ * ε := by ring
 
 end WilsonLoop
@@ -109,10 +111,11 @@ local notation "toRunA" => Site.cast (nn_succ_succ _ _ _ 0)
 `L = 2h + 1`, `G` and `β` only, with the following property.  Let `V` be a gauge field with values
 in `G` on the lattice `T^{(-1)}` of the spacing `a`, `ξ` a `𝔤`-valued form, `a₀ = L a ≤ t` and
 `ϱ ≤ c`.  Let `p' = p_{μν}(y)` be a plaquette of `T^{(0)}` with the corner `y₀ = up y` on
-`T^{(-1)}`, and suppose that at the sites within the `ℓ^∞`-distance `4L` of `y₀`
-the plaquettes of `V` are at most `ϱ (a/t)²`, `t ‖ξ‖ + t² ‖∇_V ξ‖ ≤ ϱ`, the differences
+`T^{(-1)}`, and suppose that at the sites within the `ℓ^∞`-distance `2L` of `y₀` (the base sites
+of the plaquettes and bonds which the proof reads, with room for the forward shifts) the
+plaquettes of `V` are at most `ϱ (a/t)²`, `t ‖ξ‖ + t² ‖∇_V ξ‖ ≤ ϱ`, the differences
 `D_{V,κ} ξ_λ` are Hölder continuous of the exponent `β` with the constant `ϱ` in the unit `t` along
-every shortest path, and that at the sites of `T^{(0)}` within the distance `4` of `y`
+every shortest path, and that at `y` itself
 `t ‖Y‖ + t² ‖∇_Ũ Y‖ ≤ ϱ`, with `Ũ = M(V)` and `Y = Y_V(ξ)` of `eq:moved-average-field`.  Then for
 every parallel plaquette `p = p_{μν}(z)` of `T^{(-1)}` whose first corner `z` lies in the box
 `Δ(p')`, with the axial path `τ_z` from `y₀` to `z` of `lem:average-curvature`,
@@ -128,21 +131,20 @@ theorem exists_norm_incrementForm_sub_le [NeZero N] (G : GaugeGroup N) (hG : G.L
       ∀ (ξ : Form1 N (nn h m (k + 1) 0)), (∀ κ z, ξ κ z ∈ G.lie) →
       ∀ {a t ρ : ℝ}, 0 < a → ((2 * h + 1 : ℕ) : ℝ) * a ≤ t → ρ ≤ c →
       ∀ (y : Site (nn h m (k + 1) 1)) (μ ν : Fin 4),
-      (∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 4 * (2 * h + 1) →
+      (∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 2 * (2 * h + 1) →
         hs (((plaq V κ κ' z : GLN) : Mat) - 1) ≤ ρ * (a / t) ^ 2) →
-      (∀ κ κ' z z', dinf z (up h m (k + 1) 0 y) ≤ 4 * (2 * h + 1) →
-        dinf z' (up h m (k + 1) 0 y) ≤ 4 * (2 * h + 1) →
+      (∀ κ κ' z z', dinf z (up h m (k + 1) 0 y) ≤ 2 * (2 * h + 1) →
+        dinf z' (up h m (k + 1) 0 y) ≤ 2 * (2 * h + 1) →
         t * ‖ξ κ z‖ + t ^ 2 * ‖Dfw (a : ℂ) V κ' (ξ κ) z'‖ ≤ ρ) →
-      (∀ κ κ' x x'' γ, dinf x (up h m (k + 1) 0 y) ≤ 4 * (2 * h + 1) →
-        dinf x'' (up h m (k + 1) 0 y) ≤ 4 * (2 * h + 1) → IsShortest x x'' γ →
+      (∀ κ κ' x x'' γ, dinf x (up h m (k + 1) 0 y) ≤ 2 * (2 * h + 1) →
+        dinf x'' (up h m (k + 1) 0 y) ≤ 2 * (2 * h + 1) → IsShortest x x'' γ →
         a * d1 x x'' ≤ t →
         t ^ 2 * ‖Ad (V.hol γ) (Dfw (a : ℂ) V κ (ξ κ') x'') - Dfw (a : ℂ) V κ (ξ κ') x‖ ≤
           ρ * (a * d1 x x'' / t) ^ β) →
-      (∀ κ κ' y' y'', dinf y' (toRunA y) ≤ 4 → dinf y'' (toRunA y) ≤ 4 →
-        t * ‖firstMovedField V a ξ κ y'‖ +
+      (∀ κ κ', t * ‖firstMovedField V a ξ κ (toRunA y)‖ +
           t ^ 2 * ‖Dfw ((((2 * h + 1 : ℕ) : ℝ) * a : ℝ) : ℂ)
             (firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) V) κ'
-            (firstMovedField V a ξ κ) y''‖ ≤ ρ) →
+            (firstMovedField V a ξ κ) (toRunA y)‖ ≤ ρ) →
       ∀ z ∈ boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ ν),
         t ^ 2 * ‖incrementForm ((((2 * h + 1 : ℕ) : ℝ) * a : ℝ) : ℂ)
             (firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) V) (firstMovedField V a ξ)
