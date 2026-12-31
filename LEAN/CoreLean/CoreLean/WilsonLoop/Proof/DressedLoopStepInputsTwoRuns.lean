@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.StageDisplacement
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -205,6 +206,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
   have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
+  -- Supplement `sec:two-run-density-operation`, the stages of a treated component: descending
+  -- from the box comparison, `eq:stage-iteration` keeps every stage displacement of
+  -- `eq:stage-shift` inside the move radius; this gives the term `ξ_n^θ` of the common part
+  -- `eq:gauge-exp-change`.
+  have _ := @eventually_forall_stage_displacement_le_exp
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
