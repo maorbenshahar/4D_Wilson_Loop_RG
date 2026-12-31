@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
@@ -329,6 +330,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Supplement `prop:form-galerkin` on the two local sequences.
+  have _ := @exists_formGalerkin_bound
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta

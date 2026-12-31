@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -788,6 +789,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Supplement `prop:form-galerkin` on the two local sequences.
+  have _ := @exists_formGalerkin_bound
   -- Core `eq:countable` supplies the boundary estimate on the whole stopping label
   -- for [WL] `eq:term-majorant`.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
