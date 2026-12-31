@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.OperationExpansion
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
@@ -987,6 +988,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.IsRegularAverage.norm_Q2step_apply_le
   have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_QpStep
   have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_Q2step
+  -- Supplement `lem:two-lattice-current` (iii), Steps 3 and 4, for `lem:difference-trivial-base`.
+  have _ := @pow_three_mul_norm_currentRemainder_sub_currentRemainder_le_of_data
+  have _ := @Finset.norm_sum_smul_sub_le_of_sum_eq_one.{0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
