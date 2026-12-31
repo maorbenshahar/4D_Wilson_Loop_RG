@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.Proof.LoopRecursion
+import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
@@ -431,6 +432,11 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
   -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
   have _ := @exists_le_add_geometric_loop_recursion
+  -- Supplement `prop:two-run-loop-step`, attached differences: the restored births with the
+  -- reserved history exponential, summed over the birth (the maximum in the regular production) and
+  -- at one birth.
+  have _ := @exists_sum_restored_le
+  have _ := @exists_exp_restored_le
   -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
   -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
   -- data with the interpolated potentials are in the setting of the lemma.
