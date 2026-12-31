@@ -4761,6 +4761,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeri
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.FiberIntegral.InnerProductSpace
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Lebesgue.Add
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.LogIntegralExp
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Marginal
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.MarginalLe
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.PiDependsOn
@@ -5469,6 +5470,7 @@ public import CoreLean.WilsonLoop.Proof.TubeThresholds
 public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
