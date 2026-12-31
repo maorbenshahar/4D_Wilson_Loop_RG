@@ -55,8 +55,8 @@ variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx}
 theorem wilsonInnerWeight_eq_one_of_mem_plaquettesIn (hX : ℓ.IsSmallOld P X)
     {p : Site C.size × Fin 4 × Fin 4} (h : p ∈ plaquettesIn (ℓ.oldNbhd X (P.oldOrder n) 3)) :
     ℓ.wilsonInnerWeight X p = 1 :=
-  wilsonInnerWeight_eq_one_of_subset fun _ hz ↦ componentInterior_subset_wilsonInnerSites
-    (hX.oldNbhd_oldOrder_three_subset_componentInterior ((mem_plaquettesIn.1 h).2 hz))
+  ite_eq_left fun _ hz ↦ (mem_wilsonInnerSites.1 (componentInterior_subset_wilsonInnerSites
+    (hX.oldNbhd_oldOrder_three_subset_componentInterior ((mem_plaquettesIn.1 h).2 hz)))).2
 
 /-- `γχ_hχ_in = γχ_h`, as `χ_in = 1` on the plaquettes of `Y_h`. -/
 theorem nearWeight_mul_wilsonInnerWeight (hX : ℓ.IsSmallOld P X) (γ : Site C.size → ℝ)

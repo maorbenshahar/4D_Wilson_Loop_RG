@@ -14,18 +14,10 @@ public import CoreLean.WilsonLoop.Core.WilsonTailOuter
 * `Label.WilsonTailDataAgree`: the agreements of the data of the five configurations.
 * `Label.AreSmallOld.WilsonTailMinimisers`: they are minimisers in the axial gauge.
 * `Label.AreSmallOld.IsWilsonTailAt` collects the real configurations and data of one component.
-* `MinimiserConstants.exists_isWilsonTailNumbers`: the thresholds of the five estimates hold for
-  small regularity parameters.
-* `Label.wilsonLayer` gives the units of the common site count of the local part before the repair,
-  `Label.localWilsonPart`.
-* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail from that local part at
-  the given forms, and
-  `MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` is the same
-  estimate with the depth bounded by `eq:cascade-factor-bounds`.  Their count `𝒩_𝖻` is not bounded
-  in `n` (`Label.IsSmallOld.pow_three_le_wilsonCount`).
-
-The bound of the tail is `MinimiserConstants.exists_norm_wilsonPart_sub_localInner_le`
-(`Core/WilsonTailUniform.lean`).
+* `Label.wilsonLayer` gives the units of the common site count.
+* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le` bounds the tail at the given forms.
+* `MinimiserConstants.exists_norm_wilsonPart_sub_local_le_of_cascadeFactorBounds` is the same
+  estimate with the depth bounded by `eq:cascade-factor-bounds`.
 
 ## Implementation notes
 
@@ -257,10 +249,8 @@ the shell on the grid `𝗋_n`. Only the five pairs used by the proof are needed
 Outside `W_h` the plaquettes of `c₁` have the bound `t` everywhere on the body in `W⁺`, and those of
 `c_X^{(0)}` everywhere on `X ∩ W⁺`, as in the Core. The Wilson tail uses the first in `X^{∼1}` only,
 and the terms of the cubes of `def:left-behind`(K4) outside `X^{∼1}` use it there (`ω'_T` of
-`prop:lumped-real`).  The second is used near the complement of `X` only, where the weight
-`χ_X - χ_in` of the coupling error of `Label.localWilsonPart` does not vanish
-(`IsWilsonTailAt.norm_couplingError_le`). Off `W⁺` both configurations are the datum of the layer
-`0` (`layerZero_eq`). -/
+`prop:lumped-real`).  It uses the second near the complement of `X` only, where the weight
+`χ_X - χ_in` of the coupling error does not vanish. -/
 structure AreSmallOld.IsWilsonTailAt (aStar b t : ℝ)
     (F c₁ c₃ c₀ U₀ Uₙ : GField G C.size) (V₁ V₀ : Data G C.toScales)
     (V : GField G (C.cellNum n)) (body full box free : Config N C.size) : Prop
@@ -327,6 +317,7 @@ theorem AreSmallOld.isWilsonTailAt_one (hX : X ∈ 𝒳) {aStar : ℝ} (ha : 0 <
     | exact ⟨τ, ax _ _⟩
     | intros; exact le_rfl
     | intros; trivial
+    | trivial
 
 variable {h𝒳 hL 𝔟 X} {a b t : ℝ} {F c₁ c₃ c₀ U₀ Uₙ : GField G C.size}
   {V₁ V₀ : Data G C.toScales} {V : GField G (C.cellNum n)} {body full box free : Config N C.size}
