@@ -54,6 +54,8 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+public import CoreLean.WilsonLoop.Proof.MemberlessVertices
+public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -853,6 +855,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @CubeGrid.IsVacuumBounded.weightedClusterBound
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
+  -- `prop:rooted-sums`(iv): the occurring vertices without touched members have a connected
+  -- polymer and are encoded by it, the union of their components and their retained clusters.
+  have _ := @StepGroup.exists_memberlessVertexData.{0}
+  -- `prop:rooted-sums`(v): the connected components of the polymer of a vertex and its touched
+  -- members form a connected graph, the vertex sets of the tree bound (`lem:tree-bound`(ii)).
+  have _ := @MarkedConstituent.IsMarked.connected_induce_components_touched.{0}
   -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
