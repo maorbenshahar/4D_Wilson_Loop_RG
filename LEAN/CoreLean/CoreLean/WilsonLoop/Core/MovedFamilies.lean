@@ -58,6 +58,15 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 namespace WilsonLoop
 
+/-- On a bond of `X`, the value of a form in the units `a₀` is at most its number
+`a_j‖Z‖_∞` on `X`. -/
+theorem a0_mul_norm_le_of_sup1On_le {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} {j : ℕ}
+    {Z : Form1 N (SequenceAverages.N0 S)} {e : ℝ} (h : sp S.L S.k j * sup1On S X Z ≤ e)
+    {μ : Fin 4} {x : Site (SequenceAverages.N0 S)} (hx : x ∈ bondsOf (fineSet S X) μ) :
+    a0 S * ‖Z μ x‖ ≤ e :=
+  (mul_le_mul (a0_le_sp j) (norm_le_sup1On S Z hx) (norm_nonneg _)
+    (Lattices.sp_pos S.Lpos j).le).trans h
+
 section Move
 
 variable {S : SeqDom} (hG : G.LieInput) (F : BaseForms N S)
@@ -119,8 +128,7 @@ theorem BaseForms.pairOn_curvatureMove
   have small {Z : Form1 N (SequenceAverages.N0 S)}
       (hz : sp S.L S.k j * sup1On S X Z ≤ 1 / 8) (b : XBonds S X) :
       a0 S * ‖Z b.1.1 b.1.2‖ < 1 / 4 :=
-    (mul_le_mul (a0_le_sp j) (norm_le_sup1On S Z b.2) (norm_nonneg _)
-      (Lattices.sp_pos S.Lpos j).le).trans_lt (hz.trans_lt (by norm_num))
+    (a0_mul_norm_le_of_sup1On_le hz b.2).trans_lt (by norm_num)
   refine Prod.ext ?_ ?_
   · funext b
     change expU ((Complex.I * aC S) • psiField (a0 S) (B b.1.1) (F.A b.1.1) b.1.2) *
@@ -252,8 +260,7 @@ theorem BaseForms.analyticAt_curvatureMove [NeZero N]
       (hz : sp S.L S.k j * sup1On S X Z ≤ 1 / 32) :
       ‖aC S • Z b.1.1 b.1.2‖ ≤ 1 / 32 := by
     rw [norm_aC_smul]
-    exact (mul_le_mul (a0_le_sp j) (norm_le_sup1On S Z b.2) (norm_nonneg _)
-      (Lattices.sp_pos S.Lpos j).le).trans hz
+    exact a0_mul_norm_le_of_sup1On_le hz b.2
   exact (analyticAt_psi_comp ((ev b.1.1 b.1.2).fun_const_smul (c := aC S))
     (analyticAt_const (v := aC S • F.A b.1.1 b.1.2))
     (by linarith only [small hB, small hF])).fun_const_smul
@@ -375,8 +382,7 @@ theorem IsRegularFamily.moved_pair (h : s.IsRegularFamily QA QB Lt (n + 1) X α�
     have small {Z : Form1 N (SequenceAverages.N0 s.fine)}
         (hZ : sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X') Z ≤ 1 / 8) :
         a0 s.fine * ‖Z μ x‖ < 1 / 4 :=
-      (mul_le_mul (a0_le_sp _) (norm_le_sup1On _ Z hx) (norm_nonneg _)
-        haⱼ.le).trans_lt (hZ.trans_lt (by norm_num))
+      (a0_mul_norm_le_of_sup1On_le hZ hx).trans_lt (by norm_num)
     exact psiField_mem_lieC (A₁ := B μ) (A₂ := (F z).A μ) hG (a0_pos s.fine).le
       (hm μ x hx) (h.form_mem z hz μ x ⟨hf hx.1, hf hx.2⟩) (small hb') (small hz')
   · have hd := fieldBounds_productDefect (Nat.succ_pos j) (by rw [fine_k]; omega) hβ
