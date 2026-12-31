@@ -978,6 +978,7 @@ public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.CubesGrid
 public import CoreLean.WilsonLoop.Core.CurlAverage
 public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
+public import CoreLean.WilsonLoop.Core.CurrentAffinePart
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
 public import CoreLean.WilsonLoop.Core.CurrentBracketVertices
@@ -1002,6 +1003,7 @@ public import CoreLean.WilsonLoop.Core.CurrentStepOneLoop
 public import CoreLean.WilsonLoop.Core.CurrentTaylor
 public import CoreLean.WilsonLoop.Core.CurrentTermDeterminant
 public import CoreLean.WilsonLoop.Core.CurrentTermSplit
+public import CoreLean.WilsonLoop.Core.CurrentUnitFunction
 public import CoreLean.WilsonLoop.Core.CurrentVertexWard
 public import CoreLean.WilsonLoop.Core.CurrentWard
 public import CoreLean.WilsonLoop.Core.CurrentWindowLimit
