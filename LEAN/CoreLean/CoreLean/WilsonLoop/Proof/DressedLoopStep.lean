@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.ScalarDefect
+public import CoreLean.WilsonLoop.Core.FormDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
@@ -818,6 +819,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- S-prop:form-defect for P-prop:local-defect
+  have _ := @exists_formDefect_sources
   -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
   -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
   -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
