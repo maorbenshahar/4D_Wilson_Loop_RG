@@ -30,6 +30,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
+import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
@@ -184,6 +185,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- `prop:rooted-sums`(v) supplies both neighbour sums for `lem:tree-bound`(ii)
   -- on coarse components and touched members.
   have _ := @DressedLoopForm.IsDressed.polymer_neighbour_sums.{0}
+  -- `prop:rooted-sums`(v) at Δ₀: sum the majorants of vertices touching old members
+  -- before moving the root back to the window cube by `eq:root-reduction`.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_touched_majorant.{0}
   trivial
 
 /-! ## Old occurrences -/
