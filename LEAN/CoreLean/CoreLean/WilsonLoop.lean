@@ -5541,6 +5541,7 @@ public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.StageDisplacement
 public import CoreLean.WilsonLoop.Proof.StageGaugeVariation
+public import CoreLean.WilsonLoop.Proof.StageMeanComparison
 public import CoreLean.WilsonLoop.Proof.StageShellIntegral
 public import CoreLean.WilsonLoop.Proof.StepDensity
 public import CoreLean.WilsonLoop.Proof.StepFactor
