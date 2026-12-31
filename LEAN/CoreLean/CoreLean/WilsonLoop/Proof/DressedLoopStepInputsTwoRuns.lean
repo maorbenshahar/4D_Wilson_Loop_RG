@@ -120,6 +120,8 @@ theorem twoRunInputs_moved_remainder : True := by
   -- two suprema and the Hölder quotient, from the means of the field and its first differences.
   have _ := @IsFieldOfSize.firstQ_one_le
   have _ := @HolderBoundOn.gradU_firstQ_one
+  -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `Y(𝐀)` and `𝐀`.
+  have _ := @IsFieldOfSize.firstMovedField_one_sub_le
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
