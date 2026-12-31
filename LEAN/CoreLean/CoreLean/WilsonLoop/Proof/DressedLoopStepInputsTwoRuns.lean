@@ -74,6 +74,7 @@ import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
+import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
@@ -375,6 +376,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- of the stages, the other coordinates on their balls, for `prop:two-run-density-operation`
   -- and `prop:two-run-stopping`.
   have _ := @Label.lintegral_stageOther_le_of_exists_mem_shell
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`, by `eq:stage-jac`): at every prefix of the stages the powers of the coupling
+  -- in the density cancel the explicit volumes of the coordinates, for
+  -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
