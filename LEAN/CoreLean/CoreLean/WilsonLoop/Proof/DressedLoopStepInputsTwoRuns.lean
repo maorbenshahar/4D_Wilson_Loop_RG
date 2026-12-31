@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
+import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
@@ -157,6 +158,21 @@ theorem twoRunInputs_scalar_defect_bounds : True := by
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
+  trivial
+
+/-- S-lem:artefact-increment for S-prop:two-run-remainder.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_artefact_increment : True := by
+  -- The change of one plaquette (`eq:plaquette-increment`), the forms of the two lattices
+  -- (`eq:increment-forms`) and their squares.
+  have _ := @exists_norm_actionTerm_expMul_sub_le
+  have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
+  have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
+  -- The two sums and the squares over the paired plaquettes.
+  have _ := @MultiscaleAverages.artefact_increment_eq
+  have _ := @MultiscaleAverages.exists_norm_weightedFormSquare_sub_le
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
@@ -443,6 +459,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_data_operators
   have _ := @twoRunInputs_scalar_defect_bounds
   have _ := @twoRunInputs_localised_artefact
+  have _ := @twoRunInputs_artefact_increment
   have _ := @twoRunInputs_scalar_defect_sources
   have _ := @twoRunInputs_two_run_linearising
   have _ := @twoRunInputs_parameter_fields

@@ -332,12 +332,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_isLocalisedWeight_stepZeta
   -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
   have _ := @twoRunInputs_cell_cancellation
-  -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
-  -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
-  -- squares.
-  have _ := @exists_norm_actionTerm_expMul_sub_le
-  have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
-  have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
+  -- S-lem:artefact-increment for S-prop:two-run-remainder.
+  have _ := @twoRunInputs_artefact_increment
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
@@ -432,6 +428,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
   -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
   have _ := @exists_le_add_geometric_loop_recursion
+  -- Supplement `prop:dressed-loops-two-runs`, the interactions of the two runs for a fixed
+  -- compatible list.
+  have _ := @twoRunInputs_contact_interaction
   -- Supplement `prop:two-run-loop-step`, attached differences: the restored births with the
   -- reserved history exponential, summed over the birth (the maximum in the regular production) and
   -- at one birth.
