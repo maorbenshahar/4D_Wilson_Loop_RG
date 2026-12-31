@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
@@ -904,6 +905,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
   have _ := @parameter_expansion_sub.{0, 0}
   have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  -- Supplement `eq:coefficient-distance` for the ordinary integral of
+  -- `prop:two-run-loop-step`, with the same substitution at all real vertices.
+  have _ := @pairedDist_boxDiff_le.{0, 0, 0, 0}
+  have _ := @pairedDist_pairedBoxDiff_le.{0, 0, 0, 0}
+  have _ := @pairedDist_pairedBoxDiff_empty_le.{0, 0, 0, 0}
+  have _ := @pairedBoxDiff_const.{0, 0, 0, 0}
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
   have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}

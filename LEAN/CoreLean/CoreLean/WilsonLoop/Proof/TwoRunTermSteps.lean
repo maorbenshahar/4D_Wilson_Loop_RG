@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
@@ -398,6 +399,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
   have _ := @parameter_expansion_sub.{0, 0}
   have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  -- Supplement `eq:coefficient-distance` in `prop:two-run-density-step` and
+  -- `prop:two-run-loop-step`. Use one admissible approximant at every vertex.
+  have _ := @pairedDist_boxDiff_le.{0, 0, 0, 0}
+  have _ := @pairedDist_pairedBoxDiff_le.{0, 0, 0, 0}
+  have _ := @pairedDist_pairedBoxDiff_empty_le.{0, 0, 0, 0}
+  have _ := @pairedBoxDiff_const.{0, 0, 0, 0}
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
   have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
