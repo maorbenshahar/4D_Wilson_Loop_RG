@@ -330,7 +330,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
-  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
+  -- S-lem:localised-artefact for S-prop:two-run-remainder; S-prop:two-minima
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
   -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.

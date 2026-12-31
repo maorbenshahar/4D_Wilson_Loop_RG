@@ -794,7 +794,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @Cubes.PolymerKPInput.of_forall
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
-  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
+  -- S-lem:localised-artefact for S-prop:two-run-remainder; S-prop:two-minima
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
   -- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
