@@ -754,6 +754,7 @@ public import CoreLean.WilsonLoop.Core.ClassNearJoined
 public import CoreLean.WilsonLoop.Core.ClassSymmetry
 public import CoreLean.WilsonLoop.Core.ClockBound
 public import CoreLean.WilsonLoop.Core.CloseFieldAverages
+public import CoreLean.WilsonLoop.Core.CloseOldFamilies
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseAverage
 public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
@@ -2780,6 +2781,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataFrontier
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.RegularDataOpen
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+public import CoreLean.WilsonLoop.Core.RegularFamilies
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
