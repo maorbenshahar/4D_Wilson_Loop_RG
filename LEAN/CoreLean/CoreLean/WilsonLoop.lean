@@ -1064,6 +1064,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
+public import CoreLean.WilsonLoop.Core.CurvatureReader
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.CutAffineField
 public import CoreLean.WilsonLoop.Core.CutSequence

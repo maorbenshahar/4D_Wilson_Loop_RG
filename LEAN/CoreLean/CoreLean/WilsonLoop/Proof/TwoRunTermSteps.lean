@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
@@ -441,6 +442,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.hessBil_defect_on_eq
   have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_curvatureTerm_sources
+  -- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
+  have _ := @MultiscaleAverages.norm_valKernel_single_le
+  have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
+  have _ := @MultiscaleAverages.exists_norm_valRem_le
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
