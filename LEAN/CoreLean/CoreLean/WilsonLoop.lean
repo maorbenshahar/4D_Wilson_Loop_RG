@@ -1402,6 +1402,7 @@ public import CoreLean.WilsonLoop.Core.FirstFormBound
 public import CoreLean.WilsonLoop.Core.FirstFormSeen
 public import CoreLean.WilsonLoop.Core.FirstMovedData
 public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
+public import CoreLean.WilsonLoop.Core.FirstOrderLandauInduction
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
 public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
@@ -1630,6 +1631,7 @@ public import CoreLean.WilsonLoop.Core.HolderDecay
 public import CoreLean.WilsonLoop.Core.HolderDecayFamily
 public import CoreLean.WilsonLoop.Core.HolderDecayInterior
 public import CoreLean.WilsonLoop.Core.HolderDecayMap
+public import CoreLean.WilsonLoop.Core.HolderLandau
 public import CoreLean.WilsonLoop.Core.HolderLandauApriori
 public import CoreLean.WilsonLoop.Core.HolderNeighbour
 public import CoreLean.WilsonLoop.Core.HolderRadii
