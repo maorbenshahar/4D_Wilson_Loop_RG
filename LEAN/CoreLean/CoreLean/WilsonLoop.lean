@@ -2652,6 +2652,7 @@ public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.ProductRemainder
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
+public import CoreLean.WilsonLoop.Core.PullBackPairs
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.QuietComponents

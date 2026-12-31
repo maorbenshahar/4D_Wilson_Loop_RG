@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
+public import CoreLean.WilsonLoop.Core.PullBackPairs
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
@@ -377,6 +378,19 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- S-eq:pull-back, S-def:regular-families, S-def:close-old-families: the old terms of the two
+  -- runs are compared at the points of the regular families and at their pull-backs
+  -- (S-lem:difference-trivial-base, S-prop:theorem-two-pullback, S §11).
+  have _ := @Lattices.SeqDom.IsLocalShift.analyticAt_pullBack.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_analyticAt_pullBack
+  have _ := @Lattices.SeqDom.IsLocalShift.twoRunAverage_cfg_apply
+  have _ := @Lattices.SeqDom.IsLocalShift.pullBack_config
+  have _ := @Lattices.SeqDom.IsLocalShift.pullBack_J
+  have _ := @MultiscaleAverages.firstQ2_apply
+  have _ := @CoreLean.Form2.cast_apply_eq
+  -- the zero laws of the pull-back, for S-def:regular-families
+  have _ := @Lattices.SeqDom.IsLocalShift.pullForms_zero
+  have _ := @Lattices.SeqDom.IsLocalShift.twoRunAverage_one
   -- Supplement `lem:two-run-linearising`, abstract (instance after
   -- `lem:two-run-parameter-operators`, #46).
   have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
