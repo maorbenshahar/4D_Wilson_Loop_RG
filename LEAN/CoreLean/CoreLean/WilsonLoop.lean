@@ -2319,6 +2319,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedConfigAverages
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.MovedFamilies
+public import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
