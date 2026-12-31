@@ -51,6 +51,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.StageDisplacement
+import CoreLean.WilsonLoop.Proof.StageShellIntegral
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -284,6 +285,12 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- `eq:stage-shift` inside the move radius; this gives the term `ξ_n^θ` of the common part
   -- `eq:gauge-exp-change`.
   have _ := @eventually_forall_stage_displacement_le_exp
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of the excess part `E₀`): the integral over the shell at the marked stage, where the
+  -- factors `g_j ^ d` of Core `eq:stage-jacobian` cancel the volume of the unscaled coordinates
+  -- and the Jacobian of `eq:stage-jac` is bounded, for `prop:two-run-density-operation` and
+  -- `prop:two-run-stopping`.
+  have _ := @GaugeGroup.LieSpace.lintegral_le_of_exists_mem_scaled_opShell.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
