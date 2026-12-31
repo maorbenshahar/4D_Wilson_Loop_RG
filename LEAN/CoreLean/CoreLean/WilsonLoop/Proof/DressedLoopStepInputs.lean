@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
+import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
@@ -127,6 +128,9 @@ the background and at case (b) pairs using the preceding tensor estimates. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
   have _ := @MarkedScales.markedExpansion.{0, 0}
   have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
+  -- the word of an occurring polymer vertex, with its counts and internal marking
+  have _ := @MarkedConstituent.IsMarked.exists_markedWord.{0}
+  have _ := @StepGroup.touchesSites_of_mem_occurringVertices.{0}
   have _ := @MarkedWord.cover_support.{0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
