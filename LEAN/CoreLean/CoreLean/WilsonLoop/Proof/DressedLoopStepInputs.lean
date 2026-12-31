@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
@@ -356,6 +357,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- its set `Q` and side `b` are those of the Schwarz estimate, for a small and a large `x`
   have _ := @InsertionGroup.exists_gauge_data_of_comparisonRegion.{0}
   have _ := @InsertionGroup.exists_gauge_data_of_mul_lt.{0}
+  -- the constants of that gauge (`m`, `R₂`, `a₀`, `a₁`, `B₃`) and a lower bound for the block
+  -- exponent, to be chosen before the run; the collar `hρ` then holds at every order `n ≥ 1`
+  have _ := @exists_comparisonGaugeConstants
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
