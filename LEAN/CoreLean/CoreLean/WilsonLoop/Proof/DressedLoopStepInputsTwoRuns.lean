@@ -39,7 +39,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
-import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 
 /-!
@@ -212,8 +212,13 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
-  -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
-  have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
+  -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`. Every B
+  -- extension below the upper cutoff is admissible in A through the common A collar test; the
+  -- matching of the regions, of the exterior bonds and the curvature comparison of
+  -- `cor:core-minimisers-support`, `cor:core-tested` are its remaining hypotheses (for shifted
+  -- runs the corner condition from the block preimage).
+  have _ := @CubeTestParams.posPart_boxTestFactor_sub_boxTestFactor_le
+  have _ := @Scales.IsShift.plaqCornerSites_subset_blockPreimage_iff
   -- `sec:two-run-density-operation`, the integration on the excess (`eq:excess-tests`), for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`: the failure and shell bounds
   -- on the excess part `(P_B - P_A)⁺` combine with a linear gauge allowance, and the threshold
