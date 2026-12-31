@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
+import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -538,6 +539,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`, and `hH` from [WL] `prop:marked-size` and
   -- Core `lem:fluctuation-kp`(ii) with `R` as in `eq:polymer-activity` without the clusters.
   have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
+  -- `ClusterBounds` at the weights `B = |φ̄|` of one majorant of the vacuum activities at the
+  -- reference point and on the evaluation set (`lem:group-weight`, Core `lem:fluctuation-kp`(iv)).
+  have _ := @CubeGrid.exists_clusterWeight_majorant.{0}
+  have _ := @StepGroup.clusterBounds_of_weightedClusterBound.{0}
+  have _ := @StepGroup.exists_clusterBounds_clusterWeight.{0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
   -- two members of a family of compatible merge classes (not merged, admissible across), so that
