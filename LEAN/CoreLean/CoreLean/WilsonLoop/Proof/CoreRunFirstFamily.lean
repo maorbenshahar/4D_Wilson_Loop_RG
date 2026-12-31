@@ -213,7 +213,7 @@ with the numbers `a^v_0`, `a^v_1`, `B₃`, `ε_BF`, the radius `r_M` and `2 B₃
 `IsLevelStepFamilyAt P ρ ε`.  The thresholds are chosen before the step: whether a step meets
 `(5/3)ϑ_n ≤ ε` (and its frame a setting of the regime) is a condition on the step. -/
 def HasLevelStepFamilies (L : ℕ) (aV0 aV1 B₃ εBF : ℝ) : Prop :=
-  ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+  ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
     ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ),
       ∀ {C : CubeSystem} {Φ : StepFrame C G} {𝒲 : StepWorld Φ} {n : ℕ} {hk : n < C.k}
         {Rf : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)} {Dc : DensityCouplings N C}
@@ -232,7 +232,7 @@ theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
     HasLevelStepFamilies G L aV0 aV1 B₃ εBF := by
   filter_upwards [ZeroCouplingSetting.eventually_levelFluctuationStep_of_stepTheorem hData hB₃,
-    ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel hData hB₃]
+    ZeroCouplingSetting.eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime hData hB₃]
     with P ⟨ρ₁, hρ₁, H⟩ ⟨c, hc, hD⟩
   refine ⟨min ρ₁ (c / 2), lt_min hρ₁ (half_pos hc), fun ρ hρ hρ₀ rM hrM ↦ ?_⟩
   obtain ⟨ε, hε, H⟩ := H ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM

@@ -178,32 +178,43 @@ configurations** (Core, `thm:small-field-step`(iii), `eq:step-torus-identity`), 
 regular constants `0 < ρ ≤ ρ₀` and cut-offs of small thresholds: the regular configurations form a
 chain for the old action (`eventually_isOldActionChain_chainRegularLevel`), along which the
 integrals are positive (`IsOldActionChain.torusFluctIntegral_pos`). -/
-theorem eventually_levelFluctIntegral_pos [ConnectedSpace G.carrier] :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+theorem eventually_levelFluctIntegral_pos_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ (n m j : ℕ) (hj : j ≤ n),
         ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
           0 < P.levelFluctIntegral g β χ n m j hj
             (P.chainFieldAverage n m (j + 1) (Nat.succ_le_succ hj) U) := by
-  filter_upwards [eventually_isOldActionChain_chainRegularLevel] with P ⟨ρ₀, hρ₀, h⟩
+  filter_upwards [eventually_isOldActionChain_chainRegularLevel_blockRegime] with P ⟨ρ₀, hρ₀, h⟩
   refine ⟨ρ₀, hρ₀, fun ρ hρ hρρ₀ ↦ ?_⟩
   obtain ⟨ε, hε, h⟩ := h ρ hρ hρρ₀
   refine ⟨ε, hε, fun g β χ t hg hχ n m j hj U hU ↦ ?_⟩
   exact (h g β χ t hg hχ n m).torusFluctIntegral_pos
     (fun i _ ↦ (hχ i).1) (fun i _ ↦ hg i) (Nat.succ_le_succ hj) (mem_iUnion.2 ⟨_, hU⟩)
 
+/-- Restrict the block estimate for Core `eq:step-torus-identity` to `regime`. -/
+theorem eventually_levelFluctIntegral_pos [ConnectedSpace G.carrier] :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+      ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
+      (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ (n m j : ℕ) (hj : j ≤ n),
+        ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
+          0 < P.levelFluctIntegral g β χ n m j hj
+            (P.chainFieldAverage n m (j + 1) (Nat.succ_le_succ hj) U) :=
+  eventually_levelFluctIntegral_pos_blockRegime.filter_mono (regime_le_blockRegime G L)
+
 /-- **The minimal configuration of the averages of a regular configuration is a gauge transform of
 it** (Core, `prop:comparison`(i), `thm:minimiser`(ii)), in the regime: for a regular configuration
 `U` of a level `p` with a small constant and every level `1 ≤ i ≤ p`, `U_i(M^i U) = U^w` for a gauge
 transformation `w` with values in `G`.  `U` is the minimal configuration of its averages of the
 order `p`, which are regular data (`eventually_torusBackground_fieldAverage_mem_orbit`). -/
-theorem eventually_chainAverageMinimiser_eq_gauge :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ (n m p : ℕ)
+theorem eventually_chainAverageMinimiser_eq_gauge_blockRegime :
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ (n m p : ℕ)
       (hp : p ≤ (P.chainScales n m).k) (i : ℕ) (hip : i ≤ p), 1 ≤ i →
       ∀ U ∈ P.chainRegularLevel n m ρ₀ p hp,
         ∃ w : Site (P.chainScales n m).size → G.carrier,
           P.chainAverageMinimiser n m i (hip.trans hp) U = U.gauge w := by
-  filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit] with P ⟨εo, hεo, horbit⟩
+  filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit_blockRegime]
+    with P ⟨εo, hεo, horbit⟩
   have hc₁ : 0 < regAvgSmallConst G P.r L :=
     regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
   have hρ₀ : 0 < min (regAvgSmallConst G P.r L) (εo / 2) := lt_min hc₁ (half_pos hεo)
@@ -216,6 +227,15 @@ theorem eventually_chainAverageMinimiser_eq_gauge :
   obtain ⟨w, -, hw⟩ := DomainSeq.restrict_univ_mem_orbit_detGauges_iff.1 ho
   exact ⟨w, hw⟩
 
+/-- Restrict the block estimate for Core `prop:comparison` to `regime`. -/
+theorem eventually_chainAverageMinimiser_eq_gauge :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ (n m p : ℕ)
+      (hp : p ≤ (P.chainScales n m).k) (i : ℕ) (hip : i ≤ p), 1 ≤ i →
+      ∀ U ∈ P.chainRegularLevel n m ρ₀ p hp,
+        ∃ w : Site (P.chainScales n m).size → G.carrier,
+          P.chainAverageMinimiser n m i (hip.trans hp) U = U.gauge w :=
+  eventually_chainAverageMinimiser_eq_gauge_blockRegime.filter_mono (regime_le_blockRegime G L)
+
 /-- **A gauge invariant function has the same value at a regular configuration and at the minimal
 configuration of its averages** (Core `prop:comparison`(i), `def:regular-terms`(ii)), in the
 regime: there is `ρ₀ > 0` such that for `0 ≤ ρ ≤ ρ₀`, a function `F` invariant under the gauge
@@ -225,14 +245,14 @@ a regular configuration `U` of a level `p ≥ i + 1` with the constant `ρ`,
 (`eventually_chainAverageMinimiser_eq_gauge`), which is a regular minimal configuration
 (`exists_chainAverageMinimiser_mem_chainRegularLevel`). -/
 theorem eventually_eq_chainAverageMinimiser_of_gauge :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
       ∀ {n m i p : ℕ} (hp : p ≤ (P.chainScales n m).k) (hip : i + 1 ≤ p) {α : Type*}
         (F : GField G (P.chainScales n m).size → α),
         (∀ V ∈ P.chainRegularLevel n m ρ (i + 1) (hip.trans hp),
           ∀ w : Site (P.chainScales n m).size → G.carrier, F (V.gauge w) = F V) →
         ∀ U ∈ P.chainRegularLevel n m ρ p hp,
           F (P.chainAverageMinimiser n m (i + 1) (hip.trans hp) U) = F U := by
-  filter_upwards [eventually_chainAverageMinimiser_eq_gauge] with P ⟨ρ₁, hρ₁, hgauge⟩
+  filter_upwards [eventually_chainAverageMinimiser_eq_gauge_blockRegime] with P ⟨ρ₁, hρ₁, hgauge⟩
   obtain ⟨ρ₂, hρ₂, hmem⟩ := P.exists_chainAverageMinimiser_mem_chainRegularLevel
   refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun ρ hρ hρ₀ n m i p hp hip α F hF U hU ↦ ?_⟩
   obtain ⟨w, hw⟩ := hgauge n m p hp (i + 1) hip (Nat.succ_pos i) U
@@ -277,7 +297,7 @@ The pairs of `V` lie in the pair spaces of the level `i + 1`
 level `j + 1` (`exists_pairSpace₂_levelPairSetting_eq`). -/
 theorem eventually_levelTotal_gauge [ConnectedSpace G.carrier] (hL : Odd L) (h28 : 28 ≤ L)
     (K : RegularFamilyNumbers G L) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
       {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → ∃ ρ₀ > (0 : ℝ), ∀ {n m i j : ℕ} (hi : i ≤ n) (hj : j ≤ n)
         {E₀ : ℝ} (T : RegularTerms (P.levelPairSetting K.A hM n m j hj) (i + 1) α₀ α₁ E₀ K.κ),
         ∀ V ∈ P.chainRegularLevel n m ρ₀ (i + 1) (Nat.succ_le_succ hi),
@@ -285,7 +305,8 @@ theorem eventually_levelTotal_gauge [ConnectedSpace G.carrier] (hL : Odd L) (h28
           P.levelTotal n m i hi T.E (V.gauge w).toConfig =
             P.levelTotal n m i hi T.E V.toConfig := by
   obtain ⟨s, hs, hspace⟩ := exists_pairSpace₂_levelPairSetting_eq (G := G) K hL h28
-  filter_upwards [eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel hL K.isAdmissible]
+  filter_upwards [
+    eventually_currentPair_mem_pairSpace_of_mem_chainRegularLevel_blockRegime hL K.isAdmissible]
     with P hpair hM α₀ α₁ hα₀ hα₁
   -- radii at which the pair spaces of the two levels are equal
   have hLe : (0 : ℝ) < (L : ℝ) ^ P.e := pow_pos (Nat.cast_pos.2 hL.pos) _
@@ -315,7 +336,7 @@ with the constant `ρ` (`IsOldFamiliesOn`): their totals are gauge invariant at 
 configurations (`eventually_levelTotal_gauge`). -/
 theorem eventually_isOldFamiliesOn_of_isOldFamilyChain [ConnectedSpace G.carrier] (hL : Odd L)
     (h28 : 28 ≤ L) (K : RegularFamilyNumbers G L) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
       {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → ∃ ρ₀ > (0 : ℝ), ∀ ρ ≤ ρ₀, ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ)
         {n m : ℕ} {j : Fin (n + 1)} {E₀ : ℝ}
         {T : ∀ (i : Fin j) (l : ℕ),
@@ -337,7 +358,7 @@ regime: there is `ρ₀ > 0` such that for old families on a torus with a consta
 minimal configuration `U_{i+1}(M^{i+1} U)` (`eventually_chainAverageMinimiser_eq_gauge`,
 `exists_chainAverageMinimiser_mem_chainRegularLevel`). -/
 theorem eventually_levelTotal_chainAverageMinimiser_of_isOldFamiliesOn :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ ρ₀ →
       ∀ {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {n m : ℕ} {j : Fin (n + 1)}
         {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)},
         P.IsOldFamiliesOn ρ g β χ T → ∀ (i : Fin j) {p : ℕ}
@@ -369,6 +390,7 @@ theorem eventually_levelTotal_chainAverageMinimiser [ConnectedSpace G.carrier] (
           P.levelTotal n m i hi T.E
               (P.chainAverageMinimiser n m (i + 1) (hip.trans hp) U).toConfig =
             P.levelTotal n m i hi T.E U.toConfig := by
+  apply Filter.Eventually.filter_mono (regime_le_blockRegime G L)
   filter_upwards [eventually_levelTotal_gauge hL h28 K,
     eventually_eq_chainAverageMinimiser_of_gauge]
     with P htotal ⟨ρ₁, hρ₁, h⟩ hM α₀ α₁ hα₀ hα₁
@@ -388,12 +410,12 @@ theorem eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn [ConnectedS
     {Q : ∀ P : ZeroCouplingSetting G L, ℝ → (ℕ → ℝ) → (ℕ → ℝ) → (ℕ → ℝ → ℝ) → (ℕ → ℝ) →
       ∀ (n m : ℕ) (j : Fin (n + 1)), (Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)) →
         Prop}
-    (h : ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    (h : ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)}
         {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)},
         P.IsOldFamiliesOn ρ g β χ T → Q P ρ g β χ t n m j T) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∀ (hM : K.A.blockThreshold ≤ L ^ P.e)
       {α₀ α₁ : ℝ}, 0 < α₀ → 0 < α₁ → ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)} {E₀ : ℝ}
@@ -425,7 +447,7 @@ Each family is moved to the minimal configurations of the averages of its own or
 functional (`IsStepFamilyOn.exp_levelTotal_sub`), the fluctuation integrals being positive
 (`eventually_levelFluctIntegral_pos`). -/
 theorem eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn [ConnectedSpace G.carrier] :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)}
         {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)},
@@ -438,7 +460,7 @@ theorem eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn [ConnectedSpace G.ca
             Real.exp (P.chainOldAction g β χ n m j U -
               P.chainOldAction g β χ n m j U') := by
   filter_upwards [eventually_levelTotal_chainAverageMinimiser_of_isOldFamiliesOn,
-    eventually_levelFluctIntegral_pos] with P ⟨ρ₁, hρ₁, htotal⟩ ⟨ρ₂, hρ₂, hpos⟩
+    eventually_levelFluctIntegral_pos_blockRegime] with P ⟨ρ₁, hρ₁, htotal⟩ ⟨ρ₂, hρ₂, hpos⟩
   obtain ⟨ρ₃, hρ₃, hmem⟩ := P.exists_chainAverageMinimiser_mem_chainRegularLevel
   refine ⟨min ρ₁ (min ρ₂ ρ₃), lt_min hρ₁ (lt_min hρ₂ hρ₃), fun ρ hρ hρρ₀ ↦ ?_⟩
   obtain ⟨h1, h2, h3⟩ : ρ ≤ ρ₁ ∧ ρ ≤ ρ₂ ∧ ρ ≤ ρ₃ := by simpa only [le_min_iff] using hρρ₀
@@ -504,6 +526,7 @@ theorem eventually_exp_levelOldTotal_sub [ConnectedSpace G.carrier] (hL : Odd L)
               P.levelOldTotal β j.is_le (fun i ↦ (T i l).E) U'.toConfig) =
             Real.exp (P.chainOldAction g β χ n (m + l) j U -
               P.chainOldAction g β χ n (m + l) j U') := by
+  apply Filter.Eventually.filter_mono (regime_le_blockRegime G L)
   exact eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn hL h28 K
     eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn
 
@@ -523,7 +546,7 @@ and not only a neighbourhood of `A = 0`, since all the moved minimisers `U_j(A)`
 configurations of the level `j` (`eventually_mapsTo_chainRegularLevel`).  It is not stated for
 complex `A`. -/
 theorem eventually_exp_torusExponent_eq_of_isOldFamiliesOn [ConnectedSpace G.carrier] :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)}
         {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)},
@@ -540,7 +563,7 @@ theorem eventually_exp_torusExponent_eq_of_isOldFamiliesOn [ConnectedSpace G.car
               (P.chainOldAction g β χ n m j)
               (P.chainFieldAverage n m (j + 1) (Nat.succ_le_succ j.is_le) U) A) := by
   filter_upwards [eventually_exp_levelOldTotal_sub_of_isOldFamiliesOn,
-    eventually_mapsTo_chainRegularLevel] with P ⟨ρ₁, hρ₁, hold⟩ ⟨ρ₂, hρ₂, hmaps⟩
+    eventually_mapsTo_chainRegularLevel_blockRegime] with P ⟨ρ₁, hρ₁, hold⟩ ⟨ρ₂, hρ₂, hmaps⟩
   refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun ρ hρ hρρ₀ ↦ ?_⟩
   obtain ⟨ε₁, hε₁, hold⟩ := hold ρ hρ (hρρ₀.trans (min_le_left _ _))
   obtain ⟨ε₂, hε₂, hmaps⟩ := hmaps ρ hρ (hρρ₀.trans (min_le_right _ _))
@@ -585,6 +608,7 @@ theorem eventually_exp_torusExponent_eq [ConnectedSpace G.carrier] (hL : Odd L) 
             Real.exp (P.chainExponent n (m + l) j (Nat.succ_le_succ j.is_le) (g j)
               (P.chainOldAction g β χ n (m + l) j)
               (P.chainFieldAverage n (m + l) (j + 1) (Nat.succ_le_succ j.is_le) U) A) := by
+  apply Filter.Eventually.filter_mono (regime_le_blockRegime G L)
   exact eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn hL h28 K
     eventually_exp_torusExponent_eq_of_isOldFamiliesOn
 
@@ -600,7 +624,7 @@ The exponents agree on the ball `g_j ‖A(b)‖ ≤ t_j`
 (`eventually_exp_torusExponent_eq_of_isOldFamiliesOn`), and the
 cut-off vanishes off it. -/
 theorem eventually_ofReal_levelFluctIntegral_eq_of_isOldFamiliesOn [ConnectedSpace G.carrier] :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∃ ε > (0 : ℝ), ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)}
         {T : Fin j → TermFamily (N := N) (P.levelSeqDom n m j j.is_le)},
@@ -653,6 +677,7 @@ theorem eventually_ofReal_levelFluctIntegral_eq [ConnectedSpace G.carrier] (hL :
                   P.levelOldTotal β j.is_le (fun i ↦ (T i l).E) U.toConfig))
               ∂gaussianOfForm (P.chainGaussForm n (m + l) j (Nat.succ_le_succ j.is_le)
                 (P.chainFieldAverage n (m + l) (j + 1) (Nat.succ_le_succ j.is_le) U)) := by
+  apply Filter.Eventually.filter_mono (regime_le_blockRegime G L)
   exact eventually_forall_isOldFamilyChain_of_forall_isOldFamiliesOn hL h28 K
     eventually_ofReal_levelFluctIntegral_eq_of_isOldFamiliesOn
 

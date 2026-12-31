@@ -46,7 +46,7 @@ sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
   `e` and separation, not those of the frame: the objects on the tori of the chain do not read them
   (`torusLevelFunctional_congr_params`), and the coefficient of the frame's step functional needs
   only the log radius and the numbers `a^v_0`, `a^v_1` of the frame
-  (`DensityConstants.stepCoeff_eq_stepMoment`).  The regime (`ZeroCouplingSetting.regime`) asks
+  (`DensityConstants.stepCoeff_eq_stepMoment`).  The filter `ZeroCouplingSetting.blockRegime` asks
   `L^e` large and nothing of the numbers of `thm:minimiser`, so the setting of a frame is in it for
   `e` large.
 * **Placement.**  `Scales.ext` and `CubeSystem.onTorus_L` (and its siblings) belong next to
@@ -195,13 +195,13 @@ theorem ofFrame_a₀v : (ofFrame Φ hK h49 e he).K.a₀v = Φ.c.a₀v := rfl
 theorem ofFrame_a₁v : (ofFrame Φ hK h49 e he).K.a₁v = Φ.c.a₁v := rfl
 
 variable {Φ hK h49} in
-/-- **What holds in the regime holds at the settings of a frame with a large block exponent**
-(`regime`, the settings with `M = L^e` large): for a property of the settings which holds in the
-regime, it holds at `ofFrame Φ hK h49 e he` for every large `e`. -/
+/-- **What holds in the block regime holds at the settings of a frame with a large block exponent**
+([WL] `lem:infinite-volume`). A property that holds for large `M = L^e` holds at
+`ofFrame Φ hK h49 e he` for every large `e`. -/
 theorem eventually_ofFrame {Q : ZeroCouplingSetting G C.L → Prop}
-    (h : ∀ᶠ P in regime G C.L, Q P) :
+    (h : ∀ᶠ P in blockRegime G C.L, Q P) :
     ∀ᶠ e in Filter.atTop, ∀ he : Φ.c.minimiser.eM₁ ≤ e, Q (ofFrame Φ hK h49 e he) := by
-  obtain ⟨Mc, hMc⟩ := eventually_regime_iff.1 h
+  obtain ⟨Mc, hMc⟩ := eventually_blockRegime_iff.1 h
   filter_upwards [Filter.eventually_ge_atTop Mc] with e hMe he
   exact hMc _ (hMe.trans (Nat.lt_pow_self C.one_lt_L).le)
 

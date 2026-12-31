@@ -140,8 +140,11 @@ theorem eventually_hasStepFamilyChainOver_of_hasLevelSteps [ConnectedSpace G.car
             (P.levelPairSetting 𝔰.K.A hM n (m + l) j j.is_le) (i + 1) α.α₀ α.α₁
             fun h ↦ (T h i l).E) →
           P.HasStepFamilyChainOver 𝔰.K α g β (stepCutoff ϑ) j (P.regularLevelSets ρ j) := by
-  filter_upwards [eventually_levelFluctuationStep_of_stepTheorem 𝔰.stepDataExist 𝔰.one_le_B₃,
-    eventually_isOldFamiliesOn_of_isOldFamilyChain hL (by omega) 𝔰.K, analyticAt_levelFunction]
+  have hreg := regime_le_blockRegime G L
+  filter_upwards [
+    (eventually_levelFluctuationStep_of_stepTheorem 𝔰.stepDataExist 𝔰.one_le_B₃).filter_mono hreg,
+    (eventually_isOldFamiliesOn_of_isOldFamilyChain hL (by omega) 𝔰.K).filter_mono hreg,
+    analyticAt_levelFunction]
     with P ⟨ρ₁, hρ₁, hU⟩ hon hZ hM α
   obtain ⟨ρ₂, hρ₂, hon⟩ := hon hM α.α₀_pos α.α₁_pos
   refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun ρ hρ hρ' ↦ ?_⟩

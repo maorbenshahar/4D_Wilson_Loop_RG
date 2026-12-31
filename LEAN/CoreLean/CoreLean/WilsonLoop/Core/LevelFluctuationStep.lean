@@ -102,11 +102,11 @@ there is `ρ₀ > 0` such that for every regular constant `0 < ρ ≤ ρ₀` and
 level `j + 1` with the constant `ρ`, for couplings `g ≥ 0` and cut-off thresholds `0 ≤ t ≤ ε`. -/
 theorem eventually_matchesDensity
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ {n m j : ℕ} (hj : j ≤ n),
       ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
       ∀ {g t : ℝ}, 0 ≤ g → 0 ≤ t → t ≤ ε → P.MatchesDensity aV0 rM g t hj U := by
-  filter_upwards [eventually_minimalField_movedData_and_gaugeFix_eq hData hB₃]
+  filter_upwards [eventually_minimalField_movedData_and_gaugeFix_eq_blockRegime hData hB₃]
     with P ⟨ρ₁, hρ₁, hmove⟩
   obtain ⟨ρ₂, hρ₂, hcast⟩ := exists_castsTo_torusReference G.lieInput_of_compactSpace
     P.isLogRadius L
@@ -313,7 +313,7 @@ constant `exp (-levelZeroConstant)` at `U`: the prefactor of `Y` is the normalis
 (`exists_levelPrefactor`), so no family of order zero enters. -/
 theorem eventually_levelFluctuationStep_of_stepTheorem
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ),
       ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
       (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → ∀ {n m : ℕ} {j : Fin (n + 1)}
@@ -398,6 +398,7 @@ theorem eventually_levelFluctuationStep (hL : Odd L) (h28 : 28 ≤ L)
               (P.chainFieldAverage n (m + l) (j + 1) (Nat.succ_le_succ j.is_le) U) →
             P.LevelFluctuationIntegral n (m + l) j j.is_le U Y.gauss (Y.integral 𝒱) F ∧
               (StepTheorem X 𝒱 → P.LevelFluctuationStep n (m + l) j j.is_le U E 𝔫.F.γr F) := by
+  apply Filter.Eventually.filter_mono (regime_le_blockRegime G L)
   filter_upwards [eventually_levelFluctuationStep_of_stepTheorem hData hB₃,
     eventually_isOldFamiliesOn_of_isOldFamilyChain hL h28 K]
     with P ⟨ρ₁, hρ₁, h⟩ hon hM α₀ α₁ hα₀ hα₁

@@ -179,8 +179,8 @@ of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies `M^j U_j(A) = e^{
 regular data (`exists_torusMovedField_eq_move_of_mem_chainRegularLevel`); these are regular with
 `a^v_1` (`MinimiserConstants.exists_torusBackground_move_eq_gauge`, `thm:background-field`(iii)), so
 that `M^j U_j(W') = W'` (`fieldAverage_torusBackground`). -/
-theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
+theorem eventually_fieldAverage_chainMovedMinimiser_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
       ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
@@ -191,7 +191,7 @@ theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
             (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A := by
   obtain ⟨Mc, _B₆, -, hreg⟩ :=
     MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
-  filter_upwards [eventually_le_pow_e G L Mc] with P hMc
+  filter_upwards [eventually_le_pow_e_blockRegime G L Mc] with P hMc
   obtain ⟨c₀, hc₀, hreg⟩ := hreg P.isLogRadius P.isMinimalOrbit
   obtain ⟨_Cf, -, hmv⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
   obtain ⟨c, hc, hmv⟩ := hmv c₀ hc₀
@@ -206,6 +206,19 @@ theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
   exact fieldAverage_torusBackground (MinimiserConstants.Fits.two_mul_L_le (K := P.K) hfit)
     _ (P.isMinimalOrbit.minimalOrbit_univ hfit) P.K.a₁v_pos.le hW
 
+/-- Restrict the block estimate for Core `thm:minimiser` to `regime`. -/
+theorem eventually_fieldAverage_chainMovedMinimiser [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
+      ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        fieldAverage (P.chainScales n m) P.isLogRadius j (Nat.le_of_succ_le hj)
+            (P.chainMovedMinimiser n m j hj g U A) =
+          torusMovedField P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j hj g
+            (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) hj U) A :=
+  eventually_fieldAverage_chainMovedMinimiser_blockRegime.filter_mono (regime_le_blockRegime G L)
+
 /-- **The moved minimiser is the minimal configuration of its averages** (Core,
 `thm:background-field`(iii), `def:minimal`), in the regime, for a connected group: there is a
 number `c > 0` such that on every torus of the chain, at every level
@@ -213,17 +226,27 @@ number `c > 0` such that on every torus of the chain, at every level
 the moved minimiser `U_j(A)` of every fluctuation with `g ‖A(b)‖ ≤ t ≤ c` satisfies
 `U_j(M^j U_j(A)) = U_j(A)`: its averages are the field `W'` of which it is the minimal
 configuration (`eventually_fieldAverage_chainMovedMinimiser`). -/
+theorem eventually_chainMovedMinimiser_critical_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
+      ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj)
+          (P.chainMovedMinimiser n m j hj g U A) = P.chainMovedMinimiser n m j hj g U A := by
+  filter_upwards [eventually_fieldAverage_chainMovedMinimiser_blockRegime] with P ⟨c, hc, h⟩
+  refine ⟨c, hc, fun n m j hj g t hg ht htc U hU A hA ↦ ?_⟩
+  dsimp only [chainAverageMinimiser, torusAverageMinimiser]
+  rw [h n m j hj g t hg ht htc U hU A hA]
+
+/-- Restrict the block estimate for Core `thm:minimiser` to `regime`. -/
 theorem eventually_chainMovedMinimiser_critical [ConnectedSpace G.carrier] :
     ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
       ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
         P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj)
-          (P.chainMovedMinimiser n m j hj g U A) = P.chainMovedMinimiser n m j hj g U A := by
-  filter_upwards [eventually_fieldAverage_chainMovedMinimiser] with P ⟨c, hc, h⟩
-  refine ⟨c, hc, fun n m j hj g t hg ht htc U hU A hA ↦ ?_⟩
-  dsimp only [chainAverageMinimiser, torusAverageMinimiser]
-  rw [h n m j hj g t hg ht htc U hU A hA]
+          (P.chainMovedMinimiser n m j hj g U A) = P.chainMovedMinimiser n m j hj g U A :=
+  eventually_chainMovedMinimiser_critical_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The moved minimiser is a gauge transform of `e^{ia₀𝓗} U_j(M^j U)`** (Core,
 `thm:fluctuation-coordinates`(i), `thm:background-field`(ii)–(iii), `eq:moved-minimiser`,
@@ -242,8 +265,8 @@ regular for the order `j` (`regularFields_torus_succ_subset`,
 data is `(e^{ia₀𝓗}U_j(M^j U))^w` with `𝓗` of the size `B₆‖B'‖_∞`
 (`MinimiserConstants.exists_torusBackground_move_eq_gauge`,
 `thm:background-field`(ii)–(iii)). -/
-theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
+theorem eventually_chainMovedMinimiser_eq_gauge_move_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
       ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
@@ -256,7 +279,7 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
             (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).spacingMove hH w := by
   obtain ⟨Mc, B₆, hB₆, hbg⟩ :=
     MinimiserConstants.exists_torusBackground_move_eq_gauge G.lieInput_of_compactSpace L
-  filter_upwards [eventually_le_pow_e G L Mc] with P hMc
+  filter_upwards [eventually_le_pow_e_blockRegime G L Mc] with P hMc
   obtain ⟨c₀, hc₀, hbg⟩ := hbg P.isLogRadius P.isMinimalOrbit
   obtain ⟨Cf, hCf, hmv⟩ := P.exists_torusMovedField_eq_move_of_mem_chainRegularLevel
   obtain ⟨c, hc, hmv⟩ := hmv c₀ hc₀
@@ -272,6 +295,21 @@ theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] 
   · dsimp only [chainMovedMinimiser, chainAverageMinimiser, torusAverageMinimiser]
     rw [hmove]
     exact hw
+
+/-- Restrict the block estimate for Core `thm:fluctuation-coordinates` to `regime`. -/
+theorem eventually_chainMovedMinimiser_eq_gauge_move [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c →
+      ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+      ∃ (H : Form1 N (P.chainScales n m).size) (hH : ∀ μ x, H μ x ∈ G.lie),
+        MoveBound ((P.chainScales n m).spacing 0 : ℂ)
+          (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).toConfig H
+          ((P.chainScales n m).spacing j) (C * t) ∧
+        ∃ w : Site (P.chainScales n m).size → G.carrier,
+          P.chainMovedMinimiser n m j hj g U A =
+            (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U).spacingMove hH w :=
+  eventually_chainMovedMinimiser_eq_gauge_move_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **The moved minimiser stays near the minimal configuration of the averages** (Core,
 `thm:background-field`(iii), `lem:support-moved-minimiser`, `thm:fluctuation-coordinates`(i);
@@ -289,8 +327,9 @@ such moves keep the regular fields of the torus regular with `α + (10 + 512N) C
 (`restrict_move_mem_regularFields_torus`), and `𝔘(α)` is gauge invariant
 (`gauge_mem_regularFields`).  The connectedness puts `G` in its complexification
 (`GaugeGroup.carrier_le_complexified`), as upstream's expansion of the current asks. -/
-theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
+theorem eventually_chainMovedMinimiser_mem_chainRegularLevel_blockRegime
+    [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t α : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c → 0 ≤ α →
       α ≤ c → ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
       SupportField.restrict Finset.univ (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U) ∈
@@ -299,8 +338,9 @@ theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.c
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
         P.chainMovedMinimiser n m j hj g U A ∈
           P.chainRegularLevel n m (α + C * t) j (Nat.le_of_succ_le hj) := by
-  filter_upwards [eventually_chainMovedMinimiser_critical,
-    eventually_chainMovedMinimiser_eq_gauge_move] with P ⟨c₁, hc₁, hcrit⟩ ⟨C₁, hC₁, c₂, hc₂, hmove⟩
+  filter_upwards [eventually_chainMovedMinimiser_critical_blockRegime,
+    eventually_chainMovedMinimiser_eq_gauge_move_blockRegime]
+    with P ⟨c₁, hc₁, hcrit⟩ ⟨C₁, hC₁, c₂, hc₂, hmove⟩
   set κ : ℝ := 1 / (512 * Real.sqrt N)
   have hκ : 0 < κ := by
     have : 0 < Real.sqrt N := Real.sqrt_pos.2 (by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne N))
@@ -324,6 +364,20 @@ theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.c
   calc C₁ * t ≤ C₁ * (κ / C₁) := mul_le_mul_of_nonneg_left (htc.trans hcκ') hC₁.le
     _ = κ := by field_simp
 
+/-- Restrict the block estimate for Core `lem:restriction` to `regime`. -/
+theorem eventually_chainMovedMinimiser_mem_chainRegularLevel [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ C > (0 : ℝ), ∃ c > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t α : ℝ), 0 ≤ g → 0 ≤ t → t ≤ c → 0 ≤ α →
+      α ≤ c → ∀ U ∈ P.chainRegularLevel n m c (j + 1) hj,
+      SupportField.restrict Finset.univ (P.chainAverageMinimiser n m j (Nat.le_of_succ_le hj) U) ∈
+        regularFields (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
+          (Nat.le_of_succ_le hj)) Finset.univ G.lieInput_of_compactSpace α →
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainMovedMinimiser n m j hj g U A ∈
+          P.chainRegularLevel n m (α + C * t) j (Nat.le_of_succ_le hj) :=
+  eventually_chainMovedMinimiser_mem_chainRegularLevel_blockRegime.filter_mono
+    (regime_le_blockRegime G L)
+
 /-- **The moves of the fluctuations keep the configurations regular** (Core,
 `thm:background-field`, `lem:support-moved-minimiser`, `lem:critical-membership`,
 `lem:restriction`, `prop:space-stability`(ii), `def:pair-space`(iv); the Lean form at the critical
@@ -345,16 +399,16 @@ minimiser on its data:
   `t ≤ α/(2C)`, since `L ≥ 2`.
 No restoring step is needed (`lem:critical-regular` would not give one: its bound `B_lc ε₁`
 at data regular with `ε₁ ≈ 2 L⁻² α` is below `α` only if `B_lc ≤ L²/2`). -/
-theorem eventually_mapsTo_chainRegularLevel [ConnectedSpace G.carrier] :
-    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+theorem eventually_mapsTo_chainRegularLevel_blockRegime [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.blockRegime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
       ∃ ε > (0 : ℝ), ∀ n m : ℕ,
       ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → t ≤ ε →
       ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
       ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
         P.chainMovedMinimiser n m j hj g U A ∈
           P.chainRegularLevel n m α j (Nat.le_of_succ_le hj) := by
-  filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit,
-    eventually_chainMovedMinimiser_mem_chainRegularLevel]
+  filter_upwards [eventually_torusBackground_fieldAverage_mem_orbit_blockRegime,
+    eventually_chainMovedMinimiser_mem_chainRegularLevel_blockRegime]
     with P ⟨εo, hεo, horbit⟩ ⟨C, hC, c, hc, hmove⟩
   set c₁ := regAvgSmallConst G P.r L
   have hc₁ : 0 < c₁ := regAvgSmallConst_pos G P.isLogRadius.pos (by have := P.three_le_L; omega)
@@ -395,6 +449,17 @@ theorem eventually_mapsTo_chainRegularLevel [ConnectedSpace G.carrier] :
     calc C * max t 0 ≤ C * (α / (2 * C)) := mul_le_mul_of_nonneg_left this hC.le
       _ = α / 2 := by field_simp
   linarith
+
+/-- Restrict the block estimate for Core `lem:restriction` to `regime`. -/
+theorem eventually_mapsTo_chainRegularLevel [ConnectedSpace G.carrier] :
+    ∀ᶠ P in ZeroCouplingSetting.regime G L, ∃ α₀ > (0 : ℝ), ∀ α, 0 < α → α ≤ α₀ →
+      ∃ ε > (0 : ℝ), ∀ n m : ℕ,
+      ∀ j (hj : j + 1 ≤ (P.chainScales n m).k) (g t : ℝ), 0 ≤ g → t ≤ ε →
+      ∀ U ∈ P.chainRegularLevel n m α (j + 1) hj,
+      ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+        P.chainMovedMinimiser n m j hj g U A ∈
+          P.chainRegularLevel n m α j (Nat.le_of_succ_le hj) :=
+  eventually_mapsTo_chainRegularLevel_blockRegime.filter_mono (regime_le_blockRegime G L)
 
 /-- **`U_{j+1}(e^{iB})` is the minimal configuration of the torus at the field `e^{iB}`**: the
 moved minimiser of the level `j + 1` (`levelMinimiserField`) is `U_{j+1}(W)` (`torusBackground`)

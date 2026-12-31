@@ -701,6 +701,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
   -- The limit on covers supplies the history coefficient of this density step
   -- on the original torus as well ([WL] `lem:infinite-volume`(i)).
+  -- Compare the two runs at shared scales (Supplement `S-lem:matched-terms`).
+  have _ := @Label.AgreeShifted.largeCubes_succ_of_one_le
+  -- For [WL] `lem:infinite-volume`, use the frame's minimiser constants on the chain,
+  -- then restrict the block bounds to the choices of `app:constants`.
+  have _ := @ZeroCouplingSetting.eventually_ofFrame
+  have _ := @ZeroCouplingSetting.exists_stepBeta_eq
+  have _ := @ZeroCouplingSetting.exists_levelNormalisationStep
+  have _ := @ZeroCouplingSetting.eventually_levelFluctuationStep_of_stepTheorem
+  have _ := @ZeroCouplingSetting.blockRegime_neBot
+  have _ := @ZeroCouplingSetting.wlRegime_eq_wlBlockRegime
   have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
   have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- The new loop is the factor which the step and the operation carry from the old loop

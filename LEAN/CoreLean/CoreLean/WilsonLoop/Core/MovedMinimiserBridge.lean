@@ -212,16 +212,17 @@ of the order `j`.
 At the levels `j + 1` it is the configuration of upstream's data of a step
 (`eventually_exists_stepData_of_mem_chainRegularLevel`); at the level `0` it is the only field with
 its averages (`MinimalField.of_Ω_one_eq_empty`). -/
-theorem eventually_minimalField_of_mem_chainRegularLevel
+theorem eventually_minimalField_of_mem_chainRegularLevel_blockRegime
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ c > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ c →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ c > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ c →
       ∀ (n m j : ℕ) (hj : j ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m ρ j hj,
       MinimalField (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
           hj).toSeqDom G.lieInput_of_compactSpace aV0
         (layerData _ (U.toConfig.cast (DomainSeq.size_eq_N0 _)))
         (U.toConfig.cast (DomainSeq.size_eq_N0 _)) := by
-  filter_upwards [eventually_exists_stepData_of_mem_chainRegularLevel hData hB₃] with P ⟨c, hc, h⟩
+  filter_upwards [eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime hData hB₃]
+    with P ⟨c, hc, h⟩
   have h3 := P.three_le_L
   have haV0 : 0 < aV0 := hData.aV0_pos P.odd_L (by have := P.fortyNine_le_L; omega)
   refine ⟨min (c / 2) aV0, lt_min (half_pos hc) haV0, fun ρ hρ hρc n m j hj U hU ↦ ?_⟩
@@ -235,6 +236,19 @@ theorem eventually_minimalField_of_mem_chainRegularLevel
     have hD := D.minimal
     rw [← hD.1.2, hDU] at hD
     exact hD
+
+/-- Restrict the block estimate for Core `thm:minimiser` to `regime`. -/
+theorem eventually_minimalField_of_mem_chainRegularLevel
+    [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
+    (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ c > (0 : ℝ), ∀ ρ, 0 ≤ ρ → ρ ≤ c →
+      ∀ (n m j : ℕ) (hj : j ≤ (P.chainScales n m).k), ∀ U ∈ P.chainRegularLevel n m ρ j hj,
+      MinimalField (DomainSeq.torus (P.chainScales n m) P.e Scales.le_mT_torusChain P.R j
+          hj).toSeqDom G.lieInput_of_compactSpace aV0
+        (layerData _ (U.toConfig.cast (DomainSeq.size_eq_N0 _)))
+        (U.toConfig.cast (DomainSeq.size_eq_N0 _)) :=
+  (eventually_minimalField_of_mem_chainRegularLevel_blockRegime hData hB₃).filter_mono
+    (regime_le_blockRegime G L)
 
 /-- **The field of a small fluctuation lies in the domain of the mean** (Core, `def:group-mean`,
 `lem:moved-transports`(iii), `thm:fluctuation-coordinates`(i)): for every setting there is `c > 0`
@@ -301,10 +315,10 @@ with `gaugeFix` and any minimal field for these data.
 field (`eventually_fieldAverage_chainMovedMinimiser`).  *The gauge-fixing function.*  `U` is in the
 axial gauge of the mean transports, and the moved field lies in the domain of the mean
 (`gaugeFix_averaged_eq_torusGaugeFixing`, `exists_meanDomain_torusMovedField`). -/
-theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carrier]
+theorem eventually_minimalField_movedData_and_gaugeFix_eq_blockRegime [ConnectedSpace G.carrier]
     [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
     (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
-    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+    ∀ᶠ P : ZeroCouplingSetting G L in blockRegime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
       ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ (n m j : ℕ) (hj : j ≤ n),
       ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
       ∀ {σ : CoordSetting G (r0 (hS (P.levelSeqDom n m j hj)) rM) (hS (P.levelSeqDom n m j hj))
@@ -330,10 +344,11 @@ theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carr
               Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ hj) g
               (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj) U)
               A : ℝ) := by
-  filter_upwards [eventually_exists_stepData_of_mem_chainRegularLevel hData hB₃,
-    eventually_minimalField_of_mem_chainRegularLevel hData hB₃,
-    eventually_mapsTo_chainRegularLevel, eventually_fieldAverage_chainMovedMinimiser,
-    eventually_le_pow_e G L L]
+  filter_upwards [eventually_exists_stepData_of_mem_chainRegularLevel_blockRegime hData hB₃,
+    eventually_minimalField_of_mem_chainRegularLevel_blockRegime hData hB₃,
+    eventually_mapsTo_chainRegularLevel_blockRegime,
+    eventually_fieldAverage_chainMovedMinimiser_blockRegime,
+    eventually_le_pow_e_blockRegime G L L]
     with P ⟨c₁, hc₁, hstep⟩ ⟨c₂, hc₂, hmin⟩ ⟨α₀, hα₀, hmaps⟩ ⟨c₃, hc₃, havg⟩ hLe
   have hL := P.odd_L.pos
   have hreg := regAvgSmallConst_pos G P.isLogRadius.pos hL
@@ -380,6 +395,39 @@ theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carr
     rw [hVref]
     exact gaugeFix_averaged_eq_torusGaugeFixing hax hW
       (hmean n m j hj' g _ hg ht₀ ht₄ U (torusRegularLevel_mono hρ₄ _ hU) A hA)
+
+/-- Restrict the block estimate for Core `thm:fluctuation-coordinates` to `regime`. -/
+theorem eventually_minimalField_movedData_and_gaugeFix_eq [ConnectedSpace G.carrier]
+    [Nontrivial (LieSpace G.lieInput_of_compactSpace)] {aV0 aV1 B₃ εBF : ℝ}
+    (hData : StepDataExist G.lieInput_of_compactSpace L aV0 aV1 B₃ εBF) (hB₃ : 1 ≤ B₃) :
+    ∀ᶠ P : ZeroCouplingSetting G L in regime G L, ∃ ρ₀ > (0 : ℝ), ∀ ρ, 0 < ρ → ρ ≤ ρ₀ →
+      ∀ rM > (0 : ℝ), ∃ ε > (0 : ℝ), ∀ (n m j : ℕ) (hj : j ≤ n),
+      ∀ U ∈ P.chainRegularLevel n m ρ (j + 1) (Nat.succ_le_succ hj),
+      ∀ {σ : CoordSetting G (r0 (hS (P.levelSeqDom n m j hj)) rM) (hS (P.levelSeqDom n m j hj))
+          (P.levelSeqDom n m j hj).mT (P.levelSeqDom n m j hj).k j},
+        (∀ c, c ∈ σ.cset ↔ c ∈ cO (P.levelSeqDom n m j hj) j) →
+        (∀ b, b ∈ σ.bset ↔ b ∈ bO (P.levelSeqDom n m j hj) j) →
+        σ.Vref = averaged (P.levelSeqDom n m j hj)
+          (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) j →
+      ∀ {g t : ℝ}, 0 ≤ g → t ≤ ε → ∀ A ∈ fluctDomain G.lieInput_of_compactSpace g t,
+      ∀ {X : Form1 N (nn (hS (P.levelSeqDom n m j hj)) (P.levelSeqDom n m j hj).mT
+          (P.levelSeqDom n m j hj).k j)},
+        Form1.cast ((P.levelTorus n m j hj).nn_toSeqDom_eq_L_mul_cellNum
+            (Nat.succ_le_succ hj)) X =
+          lieForm G.lieInput_of_compactSpace (torusStepSets (P.chainScales n m) P.e
+            Scales.le_mT_torusChain P.R j (Nat.succ_le_succ hj)).starBonds A →
+        MinimalField (oldSeq (P.levelSeqDom n m j hj) j) G.lieInput_of_compactSpace aV0
+            (movedData (P.levelSeqDom n m j hj) j
+              (U.toConfig.cast (P.size_eq_N0_levelSeqDom hj)) (Bprime σ ((g : ℂ) • X)))
+            ((P.chainMovedMinimiser n m j (Nat.succ_le_succ hj) g U A).toConfig.cast
+              (P.size_eq_N0_levelSeqDom hj)) ∧
+          gaugeFix (P.levelSeqDom n m j hj) j σ.Vref (Bprime σ ((g : ℂ) • X)) =
+            (torusGaugeFixing P.isLogRadius G.lieInput_of_compactSpace (P.chainScales n m) P.e
+              Scales.le_mT_torusChain P.R P.K.a₀v P.K.a₁v j (Nat.succ_le_succ hj) g
+              (fieldAverage (P.chainScales n m) P.isLogRadius (j + 1) (Nat.succ_le_succ hj) U)
+              A : ℝ) :=
+  (eventually_minimalField_movedData_and_gaugeFix_eq_blockRegime hData hB₃).filter_mono
+    (regime_le_blockRegime G L)
 
 end ZeroCouplingSetting
 
