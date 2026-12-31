@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
@@ -64,6 +65,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
   -- `prop:rooted-sums`(ii)–(iii); the polymer weights and their total `E_f` are inputs ((iv), (v)).
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals.{0}
+  -- the convergence: the sum of the products over all the groups, the single old members by the
+  -- old sum at each traversal and the others by the cube estimate; it is finite with the old sum.
+  have _ := @StepGroup.tsum_le_of_sizeBound.{0}
+  have _ := @StepGroup.tsum_ne_top_of_sizeBound.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
