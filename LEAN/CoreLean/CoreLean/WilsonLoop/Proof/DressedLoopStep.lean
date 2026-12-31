@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
+import CoreLean.WilsonLoop.Proof.MarkedRootedSum
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -194,6 +195,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
   have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
   have _ := @GaugeFixing.data_sub_fst_eq.{0, 0, 0, 0, 0, 0}
+  -- [WL] `prop:rooted-sums`(v). After summing the decorations, root the connected
+  -- set at a component containing Δ₀ and mark a member meeting the polymer.
+  have _ := @Cubes.rootedSumLE_component_member.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
