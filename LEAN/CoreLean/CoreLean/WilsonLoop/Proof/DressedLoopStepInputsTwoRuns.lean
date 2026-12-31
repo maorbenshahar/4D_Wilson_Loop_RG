@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
+import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
@@ -213,7 +214,8 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   trivial
 
-/-- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+/-- Supplement `prop:two-run-parameter-fields`: the residual, the shifted source, and the
+Hölder bounds of the averaged source forms of `eq:divergence-source-map`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -221,6 +223,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
   have _ := @fixedPoint_sub_source.{0, 0}
   have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
