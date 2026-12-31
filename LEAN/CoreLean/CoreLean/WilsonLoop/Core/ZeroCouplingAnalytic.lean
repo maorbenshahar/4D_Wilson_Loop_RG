@@ -259,7 +259,7 @@ theorem analyticAt_levelMinimiser [ConnectedSpace G.carrier] :
       ∀ j (hj : j ≤ n) σ w, AnalyticAt ℝ (fun B ↦ ((P.levelMinimiser n m j hj B σ w : Mat))) 0 := by
   obtain ⟨Mc, h⟩ :=
     DomainSeq.exists_analyticAt_stepBackground_expLayer G G.lieInput_of_compactSpace L
-  refine eventually_regime_iff.2 ⟨max Mc L, fun P hMc n m j hj σ w ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, max Mc L, fun P _ hMc n m j hj σ w ↦ ?_⟩
   -- the data `e^{iB}` are in the setting of a step for `B` near `0`, at every small `ε > 0`
   have hset : ∀ᶠ ε in 𝓝[>] 0, ∀ᶠ B in 𝓝 0,
       (P.levelTorus n m j hj).IsStepSetting P.isLogRadius G.lieInput_of_compactSpace P.K.a₀v
@@ -299,8 +299,8 @@ theorem analyticAt_unitRealForm_levelUnitData [ConnectedSpace G.carrier] :
             (P.levelUnitData n m j hj (U p)) (P.levelSets n m j hj).starBonds x) p₀ := by
   obtain ⟨Mc, -, H⟩ := exists_analyticAt_unitRealForm_torusUnitData (G := G)
     G.lieInput_of_compactSpace L
-  refine eventually_regime_iff.2 ⟨Mc,
-    fun P hMc n m j hj E _ _ U₁ p₀ hUG₁ h1₁ hU₁ x ↦ ?_⟩
+  refine eventually_regime_iff.2 ⟨1, one_pos, Mc,
+    fun P _ hMc n m j hj E _ _ U₁ p₀ hUG₁ h1₁ hU₁ x ↦ ?_⟩
   obtain ⟨V, hUU, -⟩ := GField.exists_tendsto_of_eventually_isGField (G := G) (V₀ := 1)
     (Config.AnalyticFamilyAt.tendsto hU₁ h1₁) hUG₁
   let U := fun p ↦ (V p).toConfig

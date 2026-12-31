@@ -43,9 +43,8 @@ public import CoreLean.WilsonLoop.Proof.CoreRunMass
   families; their identification with the infinite-volume limits of [WL] `eq:beta-definition` and
   with the families that the step makes is open. The range `r_m` of the mean ([WL]
   `def:construction`) is not pinned.
-* **One set of step constants.** A run has one `StepConsts` for all its steps, whereas
-  `exists_stepWorld_tori` chooses the constants of the step world for each step. A construction of
-  a run from that theorem has to reconcile the two.
+* **One set of step constants.** A run has one `StepConsts` for all its steps, as the step worlds of
+  `exists_stepWorld_tori_uniform` do.
 
 ## References
 

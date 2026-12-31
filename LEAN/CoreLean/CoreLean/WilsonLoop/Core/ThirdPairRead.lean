@@ -37,17 +37,21 @@ namespace StepFrame
 
 variable (Φ : StepFrame C G)
 
-/-- **The configuration `R` with its current is read by a term of the scale `j`** with the support `X` and the label `ℓ`: over `X ∩ W` it is the pair `(R, J(R))` of a pair with the domains
+/-- **The configuration `R` with its current is read by a term of the scale `j` through the pair `P`**, with the support `X` and the label `ℓ`: over `X ∩ W` it is the pair `(R, J(R))` of the pair `P` with the domains
 `Ω_l`, `l ≤ j`, of the label, which is joined to real pairs in the set of the size `s`, whose gauge field is regular near `X`, and which leaves the room of a rotation near the anchors of the
 regions `𝒬`. -/
-def IsReadPair (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) : Prop :=
-  ∃ P : PairData Φ.D₀.toSeqDom N, P.j = j ∧ (∀ l ≤ j, P.Ω l = C.toScales.toTorus (ℓ.Ω l)) ∧ P.X = C.toScales.toTorus (X ∩ ℓ.support) ∧ PairData.IsJoined Φ.Q₀ Φ.ρ Φ.roots s P ∧
+abbrev ReadsPairData (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) (P : PairData Φ.D₀.toSeqDom N) : Prop :=
+  P.j = j ∧ (∀ l ≤ j, P.Ω l = C.toScales.toTorus (ℓ.Ω l)) ∧ P.X = C.toScales.toTorus (X ∩ ℓ.support) ∧ PairData.IsJoined Φ.Q₀ Φ.ρ Φ.roots s P ∧
     IsRegularIn Φ.c.hG Φ.D₀.toSeqDom Φ.τr j P.Ω
       (extSet Φ.D₀.toSeqDom (C.toScales.toTorus X) (24 * ((Φ.D₀.toSeqDom.L : ℝ) ^ Φ.D₀.toSeqDom.mM * sp Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.k j)) ∩
         latSupport Φ.D₀.toSeqDom (Site.cast Φ.D₀.size_eq_N0 '' (ℓ.supportPlus : Set (Site C.size)))) P.U ∧
     P.HasRoom Φ.Q₀ Φ.ρ n (Φ.ρ.θ * Φ.ρ.β / 8) {z | ∃ q ∈ 𝒬, z ∈ anchorSites Φ.D₀ Φ.Da q} ∧
     (∀ b ∈ bondsIn (X ∩ ℓ.support), R b.1 b.2 = P.Ub b.1 (b.2.cast Φ.D₀.size_eq_N0)) ∧
     ∀ b ∈ innerBondsIn (X ∩ ℓ.support), current (C.spacing 0 : ℂ) Φ.c.hG R b.1 b.2 = P.J b.1 (b.2.cast Φ.D₀.size_eq_N0)
+
+/-- **The configuration `R` with its current is read by a term of the scale `j`** with the support `X` and the label `ℓ`, through some pair. -/
+def IsReadPair (ℓ : Label C n) (s : PairSize) (𝒬 : Finset (ℕ × Finset (Site C.size))) (j : ℕ) (X : Finset (Site C.size)) (R : Config N C.size) : Prop :=
+  ∃ P : PairData Φ.D₀.toSeqDom N, Φ.ReadsPairData ℓ s 𝒬 j X R P
 
 variable {Φ}
 
@@ -148,24 +152,27 @@ theorem IsReadPair.mem_oldTerm (hθ : ∀ m, 0 ≤ Φ.θmv m) {ℓ : Label C n} 
 `j = n`. -/
 def readSize (n j : ℕ) : PairSize := if j < n then .strict else .large
 
+/-- The relic regions near whose anchors the pair of the third configuration leaves the room of a rotation: those of the term if `j < n`, and none if `j = n`, where the terms are defined on the larger set without a condition on a room (`CoreTerm.IsDefinedLast`). -/
+def readRegions (n j : ℕ) (𝒬 : Finset (ℕ × Finset (Site C.size))) : Finset (ℕ × Finset (Site C.size)) := if j < n then 𝒬 else ∅
+
 variable (Φ) in
 /-- **The terms of the old action with their sets in `Y₁` read the configuration `R`** (Core, `prop:chain-membership`(iii), `prop:membership-operation`), where the set of a term is its support if it is a
 boundary term or a relic term, its set `X^{∼w}` if it is an `𝐑`-term, and its domain if it is a regular term. -/
 structure ReadsOldTerms (t : CoreTerm C G n) (hn : n ≤ Φ.D₀.toSeqDom.k) (Y₁ : Finset (Site C.size)) (R : Config N C.size) : Prop where
   boundary : ∀ i ∈ TermAction.bdSet t.label Φ.D₀ hn, (t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X ∩ t.label.support ⊆ Y₁ →
-    Φ.IsReadPair t.label (readSize n (t.familyData Φ.D₀ hn i).j) (t.familyData Φ.D₀ hn i).regions (t.familyData Φ.D₀ hn i).j ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X) R
+    Φ.IsReadPair t.label (readSize n (t.familyData Φ.D₀ hn i).j) (readRegions n (t.familyData Φ.D₀ hn i).j (t.familyData Φ.D₀ hn i).regions) (t.familyData Φ.D₀ hn i).j ((t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X) R
   rTerm : ∀ i ∈ t.action.rIdx t.label Φ.D₀ hn, (t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2 ⊆ Y₁ →
     Φ.IsReadPair t.label (readSize n i.1) ∅ i.1 ((t.action.R i.1 ((Nat.lt_succ_iff.1 i.1.2).trans hn)).sites i.2) R
-  regular : ∀ j (hj : j ≤ n), 1 ≤ j → ∀ X : Finset (C.pi j (hj.trans hn)).Idx, IsConn X → (C.pi j (hj.trans hn)).unionSites X ⊆ t.label.innerΛ j (hj.trans hn) → (C.pi j (hj.trans hn)).unionSites X ⊆ Y₁ →
+  regular : ∀ j (hj : j ≤ n), 1 ≤ j → ∀ X : Finset (C.pi j (hj.trans hn)).Idx, IsConn X → (C.pi j (hj.trans hn)).unionSites X ⊆ t.label.Λ j → (C.pi j (hj.trans hn)).unionSites X ⊆ Y₁ →
     Φ.IsReadPair t.label (readSize n j) ∅ j ((C.pi j (hj.trans hn)).unionSites X) R
 
 /-- **The boundary and relic terms of a fresh density are defined at a configuration which they read**: those of the scales `j ≤ n` by the clause of a density on the smaller sets, and those of the scale
-`n + 1` by the clause of a fresh density on the larger sets. The relic regions of a fresh density have scales `m ≤ n`. -/
+`n + 1` by the clause of a fresh density on the larger sets, with the margin `1`. The relic regions of a fresh density have scales `m ≤ n`. -/
 theorem ReadsOldTerms.mem_boundary {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ Φ.D₀.toSeqDom.k} {Y₁ : Finset (Site C.size)} {R : Config N C.size} (h : Φ.ReadsOldTerms t hn Y₁ R) (hθ : ∀ m, 0 ≤ Φ.θmv m)
     (hold : t.IsDefinedOnMoves Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr (Φ.fluct t.formation)) (hlast : t.IsDefinedLast Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.τr (Φ.fluct t.formation))
     (hrel : ∀ q ∈ t.label.relics, q.1 ≤ n) {i : FinerIdx (S := Φ.D₀.toSeqDom) hn ⊕ {r // r ∈ t.label.relics}} (hi : i ∈ TermAction.bdSet t.label Φ.D₀ hn)
     (hY : (t.familyData Φ.D₀ hn i).B.support (t.familyData Φ.D₀ hn i).X ∩ t.label.support ⊆ Y₁) :
-    ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧ ∀ fl ∈ Φ.fluct t.formation, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : t.Pending) (r : Site (SequenceAverages.N0 Φ.D₀.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
+    ∃ lam : ℝ, (lam = 7 / 8 ∨ lam = 1) ∧ ((t.familyData Φ.D₀ hn i).j = n + 1 → lam = 1) ∧ ∀ fl ∈ Φ.fluct t.formation, (∀ l μ x, fl l μ x ∈ G.lie) → ∀ (p : t.Pending) (r : Site (SequenceAverages.N0 Φ.D₀.toSeqDom) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
       (b : Fin (t.familyData Φ.D₀ hn i).j → Form1 N (SequenceAverages.N0 Φ.D₀.toSeqDom)),
       IsRotation G ((t.familyData Φ.D₀ hn i).lay Φ.D₀) ⟨Φ.c.rotationRadius, lam, Φ.c.boundaryFieldRadius⟩ (t.familyData Φ.D₀ hn i).j (((t.familyData Φ.D₀ hn i).fam Φ.D₀ Φ.c lam).support (t.familyData Φ.D₀ hn i).X) r →
       r ∈ (t.familyData Φ.D₀ hn i).rot Φ.D₀ Φ.c lam →
@@ -175,14 +182,14 @@ theorem ReadsOldTerms.mem_boundary {t : CoreTerm C G (n + 1)} {hn : n + 1 ≤ Φ
         ((t.familyData Φ.D₀ hn i).fam Φ.D₀ Φ.c lam).domain (t.familyData Φ.D₀ hn i).X fl p := by
   have h1 := h.boundary i hi hY
   by_cases hj : (t.familyData Φ.D₀ hn i).j < n + 1
-  · rw [readSize, ite_eq_left hj] at h1
+  · rw [readSize, readRegions, ite_eq_left hj, ite_eq_left hj] at h1
     obtain ⟨lam, hlam, hd⟩ := hold i hi
-    exact ⟨lam, hlam, fun fl hfl hreal p r b hr hrad hb => h1.mem_oldTerm hθ rfl rfl ((isDefinedAt_iff t Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr _ i lam).1 hd) hfl hreal p hr hrad hb⟩
-  · rw [readSize, ite_eq_right hj] at h1
+    exact ⟨lam, hlam, fun h ↦ absurd h hj.ne, fun fl hfl hreal p r b hr hrad hb => h1.mem_oldTerm hθ rfl rfl ((isDefinedAt_iff t Φ.c Φ.D₀ hn Φ.Q₀ Φ.ρ Φ.roots Φ.Da Φ.θmv Φ.τr _ i lam).1 hd) hfl hreal p hr hrad hb⟩
+  · rw [readSize, readRegions, ite_eq_right hj, ite_eq_right hj] at h1
     rcases i with i | q
     · obtain ⟨j, X, hX, rfl⟩ := exists_of_mem_bdSet_inl hi
       obtain rfl : j = Fin.last n := Fin.ext (le_antisymm (Nat.lt_succ_iff.1 j.2) (Nat.le_of_succ_le_succ (not_lt.1 hj)))
-      exact ⟨1, .inr rfl, fun fl hfl hreal p r b hr hrad hb => h1.mem_boundaryTerm rfl rfl (hlast X hX) hfl hreal p hr hrad hb⟩
+      exact ⟨1, .inr rfl, fun _ ↦ rfl, fun fl hfl hreal p r b hr hrad hb => h1.mem_boundaryTerm rfl rfl (hlast X hX) hfl hreal p hr hrad hb⟩
     · exact absurd (Nat.lt_succ_of_le (hrel q.1 q.2)) hj
 
 end StepFrame

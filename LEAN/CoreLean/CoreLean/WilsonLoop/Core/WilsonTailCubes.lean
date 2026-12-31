@@ -157,7 +157,7 @@ theorem wilsonRegion_distance (hL : 28 ≤ C.L) (hM₂ : eMc ≤ C.eM₂) (hM₁
     by_contra! h
     refine hy (mem_wilsonRegion hp hz ?_ (by omega))
     by_contra h'
-    exact h.not_ge (le_two_mul_dinf_of_wilsonInnerWeight_ne_zero hw hz h')
+    exact hw (ite_eq_right fun H ↦ h.not_ge (H z hz y (mem_compl.2 h')))
   have htop : D.Ω (n + 1) = ∅ := minimalSeq_Ω_succ
   have hsc : D.toDomSeq.sc z = n := by
     refine le_antisymm (not_lt.1 fun hlt ↦ ?_) ((D.toDomSeq.mem_iff _ _).1

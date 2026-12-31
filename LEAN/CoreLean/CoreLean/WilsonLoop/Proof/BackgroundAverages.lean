@@ -27,10 +27,14 @@ descent of the test functions:
 * `U_n` is minimal for `V*_i`, and is the background `U_i(V*_i)` (Core `prop:comparison`(i)).
 
 The descent of the test functions (`χ_i = 1` at `V*_i`), the history of `V*_i` and the sharp bound
-`2 B₃ ε_n` of the fine plaquettes are the second half of the lemma and are not proved here.
+`2 B₃ ε_n` of the fine plaquettes are in `Proof/BackgroundHistory.lean`, and the lemma on the runs
+in `Proof/BackgroundAveragesRun.lean`.
 
 ## Main definitions
 
+* `ChainRunSetting.TestedField`: a field of a term of the run, at which its test function does not
+  vanish (Core `def:density`(iv)); `ChainRunSetting.TermField.toTestedField`: a field at which the
+  integrand does not vanish is one, and the statements for these fields keep their names.
 * `PreCouplingConstants.flatAverageConst`: the constant `c_*`.
 * `PreCouplingConstants.flatDataFactor`: the factor `max (1, c_*/(2L²))` of `ε̂_i`.
 
@@ -44,12 +48,13 @@ The descent of the test functions (`χ_i = 1` at `V*_i`), the history of `V*_i` 
 * `HistoryTests.MinimiserSetting.restrict_backgroundField_eq_axialMinimiser`:
   `prop:comparison`(i) for the background of a label and a label with smaller domains, whose
   data `V*_i` are regular by `.isRegularData_averages_backgroundField`.
-* `ChainRunSetting.TermField.plaqDev_backgroundField_le`,
+* `ChainRunSetting.TestedField.plaqDev_backgroundField_le`,
   `.plaqDev_averages_le`, `.plaqDev_averages_le_flatAverageConst`: the bounds of the plaquettes.
-* `ChainRunSetting.TermField.isRegularData_averages`, `PreCouplingConstants.eventually_flatData_le`:
-  the hypotheses of Core `lem:old-tests` at the order `i` with `ε̂_i`.
-* `ChainRunSetting.TermField.isMinimal_restrict_backgroundField`,
-  `ChainRunSetting.TermField.backgroundField_averages_eq`: `U_n` is the background `U_i(V*_i)`.
+* `ChainRunSetting.TestedField.isRegularData_averages`,
+  `PreCouplingConstants.eventually_flatData_le`: the hypotheses of Core `lem:old-tests` at the
+  order `i` with `ε̂_i`.
+* `ChainRunSetting.TestedField.isMinimal_restrict_backgroundField`,
+  `ChainRunSetting.TestedField.backgroundField_averages_eq`: `U_n` is the background `U_i(V*_i)`.
 
 ## Implementation notes
 
@@ -57,7 +62,7 @@ The descent of the test functions (`χ_i = 1` at `V*_i`), the history of `V*_i` 
   hold also when the last operation in the formation of the label is an `𝐑`-operation.
 * **Small `γ`.**  Only `PreCouplingConstants.eventually_flatData_le` asks `γ` small.  The other
   statements hold on every chain run: the numbers of the step `n - 1` give `ε_n ≤ c₈`
-  (`TermField.toReal_ε_le_c₈`), and `10 B₃ L² c₈ ≤ a^v_1` by the choice of `c₈`.
+  (`TestedField.toReal_ε_le_c₈`), and `10 B₃ L² c₈ ≤ a^v_1` by the choice of `c₈`.
 * **The data of the order `i`.**  The background of a flat label of the order `i` reads `V_i` only,
   so the statements are for all data with `V_i = M^i(U_n)`.  They hold for `i = n` as well, and for
   `i = 0`, where `U_n` is its own background.
@@ -223,15 +228,6 @@ regular. -/
 def flatDataFactor : ℝ :=
   max 1 (C.flatAverageConst B₃ / (2 * (L : ℝ) ^ 2))
 
-variable {B₃}
-
-theorem flatAverageConst_nonneg (hB : 0 ≤ B₃) : 0 ≤ C.flatAverageConst B₃ := by
-  have := C.β₀_pos
-  unfold flatAverageConst
-  positivity
-
-variable (B₃)
-
 theorem one_le_flatDataFactor : 1 ≤ C.flatDataFactor B₃ :=
   le_max_left _ _
 
@@ -241,6 +237,14 @@ theorem flatAverageConst_le_mul_flatDataFactor :
   have hL : (0 : ℝ) < L := Nat.cast_pos.2 C.odd_L.pos
   exact (div_le_iff₀' (by positivity)).1 (le_max_right _ _)
 
+variable {B₃} in
+/-- `c_* ≥ 0` for `B₃ ≥ 0`.  With `flatAverageConst_le_mul_flatDataFactor` it places `c_*` in
+`[0, 2 L² max (1, c_*/(2L²))]`. -/
+theorem flatAverageConst_nonneg (hB : 0 ≤ B₃) : 0 ≤ C.flatAverageConst B₃ := by
+  have := C.β₀_pos
+  unfold flatAverageConst
+  positivity
+
 end PreCouplingConstants
 
 namespace ParameterConstants.ChainRunSetting
@@ -249,11 +253,43 @@ variable {L : ℕ}
 
 /-! ### The background of a flat term and its averages -/
 
-namespace TermField
-
 variable {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
-  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc}
-  (z : Z.TermField)
+  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants}
+
+/-- **A field of a term of `ϱ^h_n`** of the run, for a step `1 ≤ n ≤ k` (Core, `def:density`(iv)):
+a term of the density and a field at which its test function `χ_n(Ω_n)` does not vanish.  The Core
+asks also that the data have a history for the formation of the label; the statements below do not
+use it.  The integrand may vanish at the field; the fields at which it does not are those of
+`TermField` (`TermField.toTestedField`). -/
+structure TestedField (Z : PC.ChainRunSetting G P eMc O Hc) where
+  /-- The order of the density. -/
+  n : ℕ
+  /-- The order is at most `k`. -/
+  n_le : n ≤ Z.k
+  /-- The order is at least `1`. -/
+  one_le : 1 ≤ n
+  /-- The index of the term. -/
+  i : (Z.density n n_le).Index
+  /-- The field. -/
+  y : ((Z.density n n_le).term i).Field
+  /-- The test function of the term does not vanish at the field. -/
+  testFunction_ne_zero : ((Z.density n n_le).term i).testFunction Z.runData.c y ≠ 0
+
+namespace TestedField
+
+variable {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TestedField)
+
+/-- The term of the field. -/
+def term : CoreTerm Z.setting.cubeSystem G z.n :=
+  (Z.density z.n z.n_le).term z.i
+
+/-- The term has an axial background (`RunData.hasAxialBackground_term_run`). -/
+theorem hasAxialBackground : z.term.HasAxialBackground Z.runData.c Z.runData.c.𝔱 :=
+  Z.runData.hasAxialBackground_term_run _ _ z.n z.n_le z.i
+
+/-- The datum of the order of the term is the block field. -/
+theorem data_self : z.term.data z.y z.n = z.term.toBlock z.y :=
+  (Z.runData.stateLocal_runForm _ _ (Density.stateLocal_initialForm _) z.n z.n_le z.i).data_self _
 
 /-- The order of the term is `m + 1`, for a step `m < k` whose numbers satisfy the hypotheses of
 `lem:old-tests`. -/
@@ -294,8 +330,8 @@ theorem two_mul_one_add_κs_mul_ε_le :
   linarith
 
 /-- **The plaquettes of the block field of a flat term** ([WL] `lem:background-averages`, the first
-paragraph of the proof): `|V_n(∂p) - 1| ≤ 2 (1 + κ_s) ε_n` at a field of the support, as `χ_n` does
-not vanish there (`mem_history`). -/
+paragraph of the proof): `|V_n(∂p) - 1| ≤ 2 (1 + κ_s) ε_n` at a field of the term, as `χ_n` does not
+vanish there. -/
 theorem plaqDev_data_le (hZ : z.term.label.NoLargeFields)
     {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
     (plaqDev (z.term.data z.y z.n) p : ℝ) ≤
@@ -304,14 +340,12 @@ theorem plaqDev_data_le (hZ : z.term.label.NoLargeFields)
   have hR : 7 ≤ Z.setting.cubeSystem.R z.n := by
     rw [hm]
     exact (by norm_num : 7 ≤ 50).trans h.fifty_le_R
-  have hdata : z.term.data z.y z.n = z.term.toBlock z.y :=
-    (Z.runData.stateLocal_runForm _ _ (Density.stateLocal_initialForm _) z.n z.n_le z.i).data_self _
-  rw [hdata, mul_assoc]
+  rw [z.data_self, mul_assoc]
   exact HistoryTests.plaqDev_le_of_labelTest_ne_zero (H := Z.runData.c.historyTests) hZ
     (Nat.one_le_iff_ne_zero.1 z.one_le) z.minimiserSetting.parameterBounds hR h.κs_pos
-    (hm ▸ h.ε_succ_ne_zero) (hm ▸ h.ε_succ_ne_top) z.mem_history.2 hp
+    (hm ▸ h.ε_succ_ne_zero) (hm ▸ h.ε_succ_ne_top) z.testFunction_ne_zero hp
 
-/-- `|V_n(∂p) - 1| ≤ (5/2) ε_n` at a field of the support of a flat term, as `κ_s ≤ 1/4`
+/-- `|V_n(∂p) - 1| ≤ (5/2) ε_n` at a field of a flat term, as `κ_s ≤ 1/4`
 (`plaqDev_data_le`). -/
 theorem plaqDev_data_le_five_halves (hZ : z.term.label.NoLargeFields)
     {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
@@ -506,7 +540,7 @@ theorem restrict_backgroundField_eq_axialMinimiser (hZ : z.term.label.NoLargeFie
 /-- **The background of a flat term is minimal for its averages** ([WL] `lem:background-averages`:
 "`U_{k+1}` lies in the minimal orbit of the data `V*_i`"; Core `prop:comparison`(i),
 `thm:minimiser`(ii)): for a flat label of an order `i ≤ n` and data with `V_i = M^i(U_n)`, the
-background `U_n` of a field of the support is a minimal configuration in
+background `U_n` of a field of the term is a minimal configuration in
 `𝔘(a^v_0) ∩ 𝔙(V)`. -/
 theorem isMinimal_restrict_backgroundField (hZ : z.term.label.NoLargeFields) (hi : i ≤ z.n)
     (hℓ : ℓ.NoLargeFields)
@@ -538,6 +572,161 @@ theorem backgroundField_averages_eq (hZ : z.term.label.NoLargeFields) (hi : i �
     rw [Data.background_averages, SupportField.extend_restrict]
 
 end Minimality
+
+end TestedField
+
+/-! ### The fields of the support
+
+The fields of a term at which its integrand does not vanish (`TermField`) are fields at which the
+test function does not vanish, so the statements above hold for them. -/
+
+namespace TermField
+
+variable {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TermField)
+
+/-- **A field of the support of a term is a field of the term**: `χ_n(Ω_n)` does not vanish where
+the integrand does not (`mem_history`). -/
+def toTestedField : Z.TestedField where
+  n := z.n
+  n_le := z.n_le
+  one_le := z.one_le
+  i := z.i
+  y := z.y
+  testFunction_ne_zero := z.mem_history.2
+
+/-- `TestedField.exists_oldTestsNumbers` at a field of the support. -/
+theorem exists_oldTestsNumbers :
+    ∃ m, z.n = m + 1 ∧ Z.runData.c.historyTests.OldTestsNumbers Z.runData.O m :=
+  z.toTestedField.exists_oldTestsNumbers
+
+include z in
+/-- `TestedField.minimiserSetting` at a field of the support. -/
+theorem minimiserSetting :
+    Z.runData.c.historyTests.MinimiserSetting Z.runData.c.minimiser Z.runData.c.hr Z.runData.c.hG
+      Z.runData.c.eMc :=
+  z.toTestedField.minimiserSetting
+
+/-- `TestedField.toReal_ε_le_c₈` at a field of the support. -/
+theorem toReal_ε_le_c₈ : (Z.runData.c.ε z.n).toReal ≤ Z.runData.O.c₈ :=
+  z.toTestedField.toReal_ε_le_c₈
+
+/-- `TestedField.ten_mul_ε_le_a₁v` at a field of the support. -/
+theorem ten_mul_ε_le_a₁v :
+    10 * Z.runData.c.minimiser.B₃ * (L : ℝ) ^ 2 * (Z.runData.c.ε z.n).toReal ≤
+      Z.runData.c.a₁v :=
+  z.toTestedField.ten_mul_ε_le_a₁v
+
+/-- `TestedField.two_mul_one_add_κs_mul_ε_le` at a field of the support. -/
+theorem two_mul_one_add_κs_mul_ε_le :
+    2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal ≤
+      5 / 2 * (Z.runData.c.ε z.n).toReal :=
+  z.toTestedField.two_mul_one_add_κs_mul_ε_le
+
+/-- `TestedField.plaqDev_data_le` at a field of the support. -/
+theorem plaqDev_data_le (hZ : z.term.label.NoLargeFields)
+    {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
+    (plaqDev (z.term.data z.y z.n) p : ℝ) ≤
+      2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal :=
+  z.toTestedField.plaqDev_data_le hZ hp
+
+/-- `TestedField.plaqDev_data_le_five_halves` at a field of the support. -/
+theorem plaqDev_data_le_five_halves (hZ : z.term.label.NoLargeFields)
+    {p : Site (Z.setting.cubeSystem.cellNum z.n) × Fin 4 × Fin 4} (hp : p.2.1 ≠ p.2.2) :
+    (plaqDev (z.term.data z.y z.n) p : ℝ) ≤ 5 / 2 * (Z.runData.c.ε z.n).toReal :=
+  z.toTestedField.plaqDev_data_le_five_halves hZ hp
+
+/-- `TestedField.isRegularData_data` at a field of the support. -/
+theorem isRegularData_data (hZ : z.term.label.NoLargeFields) :
+    IsRegularData Z.runData.c.hr z.term.label.toDomainSeq z.term.label.supportPlus
+      (z.term.data z.y) (2 * (1 + Z.runData.c.κs) * (Z.runData.c.ε z.n).toReal) :=
+  z.toTestedField.isRegularData_data hZ
+
+/-- `TestedField.isRegularData_data_five_halves` at a field of the support. -/
+theorem isRegularData_data_five_halves (hZ : z.term.label.NoLargeFields) :
+    IsRegularData Z.runData.c.hr z.term.label.toDomainSeq z.term.label.supportPlus
+      (z.term.data z.y) (5 / 2 * (Z.runData.c.ε z.n).toReal) :=
+  z.toTestedField.isRegularData_data_five_halves hZ
+
+/-- `TestedField.flatData_small` at a field of the support. -/
+theorem flatData_small :
+    5 / 2 * (Z.runData.c.ε z.n).toReal ≤ Z.runData.c.a₁v ∧
+      2 * ((L : ℝ) ^ 2 * (Z.runData.c.minimiser.B₃ * (5 / 2 * (Z.runData.c.ε z.n).toReal))) ≤
+        Z.runData.c.a₁v :=
+  z.toTestedField.flatData_small
+
+/-- `TestedField.backgroundField_eq` at a field of the support. -/
+theorem backgroundField_eq :
+    z.term.backgroundField z.y =
+      z.term.label.backgroundField Z.runData.c.cubeTest Z.runData.c.𝔱 (z.term.data z.y) :=
+  z.toTestedField.backgroundField_eq
+
+/-- `TestedField.plaqDev_backgroundField_le` at a field of the support. -/
+theorem plaqDev_backgroundField_le (hZ : z.term.label.NoLargeFields)
+    (p : Site Z.setting.cubeSystem.size × Fin 4 × Fin 4) :
+    (plaqDev (z.term.backgroundField z.y) p : ℝ) ≤
+      2 * (1 + Z.runData.c.κs) * P.K.B₃ * (Z.runData.c.ε z.n).toReal *
+        (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 :=
+  z.toTestedField.plaqDev_backgroundField_le hZ p
+
+/-- `TestedField.plaqDev_backgroundField_le_five_halves` at a field of the support. -/
+theorem plaqDev_backgroundField_le_five_halves (hZ : z.term.label.NoLargeFields)
+    (p : Site Z.setting.cubeSystem.size × Fin 4 × Fin 4) :
+    (plaqDev (z.term.backgroundField z.y) p : ℝ) ≤
+      5 / 2 * P.K.B₃ * (Z.runData.c.ε z.n).toReal *
+        (Z.scales.spacing 0 / Z.scales.spacing z.n) ^ 2 :=
+  z.toTestedField.plaqDev_backgroundField_le_five_halves hZ p
+
+/-- `TestedField.plaqDev_averages_le` at a field of the support. -/
+theorem plaqDev_averages_le (hZ : z.term.label.NoLargeFields) {i : ℕ} (hi : i ≤ z.n)
+    (p : Site (Z.setting.cubeSystem.cellNum i) × Fin 4 × Fin 4) :
+    (plaqDev (Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) p : ℝ) ≤
+      5 * P.K.B₃ * (Z.runData.c.ε z.n).toReal * (((L : ℝ) ^ 2)⁻¹) ^ (z.n - i) :=
+  z.toTestedField.plaqDev_averages_le hZ hi p
+
+/-- `TestedField.plaqDev_averages_le_flatAverageConst` at a field of the support. -/
+theorem plaqDev_averages_le_flatAverageConst (hZ : z.term.label.NoLargeFields) {i : ℕ}
+    (hi : i < z.n) (p : Site (Z.setting.cubeSystem.cellNum i) × Fin 4 × Fin 4) :
+    (plaqDev (Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) p : ℝ) ≤
+      PC.flatAverageConst P.K.B₃ * (Z.runData.c.ε i).toReal :=
+  z.toTestedField.plaqDev_averages_le_flatAverageConst hZ hi p
+
+/-- `TestedField.isRegularData_averages` at a field of the support. -/
+theorem isRegularData_averages (hZ : z.term.label.NoLargeFields) {i : ℕ} (hi : i < z.n)
+    {ℓ : Label Z.setting.cubeSystem i} (hℓ : ℓ.NoLargeFields)
+    {W : Finset (Site Z.setting.cubeSystem.size)} {V : Data G Z.setting.cubeSystem.toScales}
+    (hV : V i = Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) :
+    IsRegularData Z.runData.c.hr ℓ.toDomainSeq W V
+      (Z.runData.c.historyTests.newDataConstant
+        (PC.flatDataFactor P.K.B₃ * (Z.runData.c.ε i).toReal)) :=
+  z.toTestedField.isRegularData_averages hZ hi hℓ hV
+
+variable {i : ℕ} {ℓ : Label Z.setting.cubeSystem i} {V : Data G Z.setting.cubeSystem.toScales}
+
+/-- `TestedField.restrict_backgroundField_eq_axialMinimiser` at a field of the support. -/
+theorem restrict_backgroundField_eq_axialMinimiser (hZ : z.term.label.NoLargeFields)
+    (hi : i ≤ z.n) (ℓ : Label Z.setting.cubeSystem i) :
+    IsRegularData Z.runData.c.hr ℓ.toDomainSeq ℓ.supportPlus
+        (Data.averages Z.runData.c.hr (z.term.backgroundField z.y)) Z.runData.c.a₁v ∧
+      SupportField.restrict ℓ.supportPlus (z.term.backgroundField z.y) =
+        axialMinimiser Z.runData.c.hr ℓ.toDomainSeq ℓ.supportPlus Z.runData.c.hG Z.runData.c.𝔱
+          Z.runData.c.a₀v Z.runData.c.a₁v
+          (Data.averages Z.runData.c.hr (z.term.backgroundField z.y)) :=
+  z.toTestedField.restrict_backgroundField_eq_axialMinimiser hZ hi ℓ
+
+/-- `TestedField.isMinimal_restrict_backgroundField` at a field of the support. -/
+theorem isMinimal_restrict_backgroundField (hZ : z.term.label.NoLargeFields) (hi : i ≤ z.n)
+    (hℓ : ℓ.NoLargeFields)
+    (hV : V i = Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) :
+    IsMinimal Z.runData.c.hr ℓ.toDomainSeq ℓ.supportPlus Z.runData.c.hG Z.runData.c.a₀v V
+      (SupportField.restrict ℓ.supportPlus (z.term.backgroundField z.y)) :=
+  z.toTestedField.isMinimal_restrict_backgroundField hZ hi hℓ hV
+
+/-- `TestedField.backgroundField_averages_eq` at a field of the support. -/
+theorem backgroundField_averages_eq (hZ : z.term.label.NoLargeFields) (hi : i ≤ z.n)
+    (hℓ : ℓ.NoLargeFields)
+    (hV : V i = Data.averages Z.runData.c.hr (z.term.backgroundField z.y) i) :
+    ℓ.backgroundField Z.runData.c.cubeTest Z.runData.c.𝔱 V = z.term.backgroundField z.y :=
+  z.toTestedField.backgroundField_averages_eq hZ hi hℓ hV
 
 end TermField
 

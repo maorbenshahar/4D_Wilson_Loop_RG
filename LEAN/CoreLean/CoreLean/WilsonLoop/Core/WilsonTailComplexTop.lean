@@ -288,12 +288,11 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
     Q.δ₂_pos.le hj g fun V₁' V₂' hnear hdata' U₁ U₂ hU₁ hU₂ hax₁ hax₂ ↦ HA 𝔟 hK hcomp hnum h𝒳 hX𝒳
       (fun c hc hw ↦ ?_) (fun i hi c hc hw ↦ ?_) hdata' hU₁ hU₂ (t := .mean) (t' := .mean) hax₁
       hax₂ j hj g
-  · have h := wilsonInnerWeight_ne_zero_iff.1 h0
+  · have h := of_not_not (fun hn ↦ h0 (ite_eq_right hn))
     have hc (z) (hz : z ∈ plaqCorners p.1 p.2.1 p.2.2) :=
-      mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) fun y hy ↦
-        le_two_mul_dinf_of_wilsonInnerWeight_ne_zero h0 hz (mem_compl.1 hy)
+      mem_and_sc_freeSeq_eq_and_le_siteDist 𝔟 hnum.le_L (hn := ℓ.ord_le) (h z hz)
     have hz := hc p.1 (mem_plaqCorners_self _ _ _)
-    exact ⟨abs_wilsonInnerWeight_le_one p,
+    exact ⟨by unfold wilsonInnerWeight; split <;> norm_num,
       ℓ.unionSites_subset_componentNbhd X hz.1, fun z hz ↦ hWB (hc z hz).1, fun z hz ↦ (hc z hz).1,
       hWΩ hz.1, DomainSeq.mem_Ω_of_sc_eq hz.2.1⟩
   · obtain ⟨h₀, h₁⟩ := heq c hc hw
@@ -314,9 +313,9 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonFree_centred_sub_le
 `lem:wilson-tail`(4)): with constants as in
 `HasSupportMovedMinimiser.exists_norm_wilsonBox_centred_sub_le`, let `V₁` be complex data within
 `C_dε` of regular data `V₀₁` for the new sequence on the enlarged body, and `V₂` complex data within
-`C_dε` of regular data `V₀₂` for the label on the body, on its support `𝖻_X ∩ W⁺`.  Let the data
-at the base satisfy the condition of the Wilson tail with `b ≤ ε`, and let both pairs agree at the
-bonds of `T^{(n)}` in the last domain of the body off the second shrink of `X`.  Then
+`C_dε` of regular data `V₀₂` for the label on the body.  Let the data at the base satisfy the
+condition of the Wilson tail with `b ≤ ε`, and let both pairs agree at the bonds of `T^{(n)}` in the
+last domain of the body off the second shrink of `X`.  Then
 
 `g⁻²|A(χ_out, c₁[V₁]) - A(χ_out, c₂[V₂])| ≤ A g⁻² 𝒩_𝖻 ε² e^{-δ₂MR_n/32}`. -/
 theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
@@ -362,14 +361,12 @@ theorem HasSupportMovedMinimiser.exists_norm_wilsonOuter_centred_sub_le
   have hX := h𝒳 X hX𝒳
   have hn := hX.oldOrder_lt
   set Z := minimalDomain 𝒞.toScales 𝔟.eMc 𝔟.M₁ (ℓ.bodyDomain X 0) n \ ℓ.componentInterior X 2
-  have hZB : Z ⊆ ℓ.bodyDomain X 0 := sdiff_subset.trans (minimalDomain_subset (by omega))
-  -- the region lies in `Ω_n`, hence in `W⁺`
-  have hZ₂ : Z ⊆ ℓ.bodyDomain X 0 ∩ ℓ.supportPlus := subset_inter hZB
-    ((hX.outerRegion_subset_Ω 𝔟).trans
-      ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)).trans ℓ.hasCollar_supportPlus.Ω_one_subset))
+  have hZ₂ : Z ⊆ ℓ.bodyDomain X 0 ∩ ℓ.supportPlus :=
+    subset_inter (sdiff_subset.trans (minimalDomain_subset (by omega)))
+      ((hX.outerRegion_subset_Ω 𝔟).trans
+        ((ℓ.toDomainSeq.Ω_anti (Nat.one_le_of_lt hn)).trans ℓ.hasCollar_supportPlus.Ω_one_subset))
   have hZ₁ : Z ⊆ ℓ.bodyDomain X 2 ∩ ℓ.chainNewSupport 𝒳 :=
-    (hZB.trans (bodyDomain_mono (by norm_num))).trans_eq
-      (inter_eq_left.2 (h𝒳.bodyDomain_subset_chainNewSupport hX𝒳 (by norm_num : 2 ≤ 3))).symm
+    hZ₂.trans (inter_subset_inter (bodyDomain_mono (by norm_num)) subset_union_left)
   have hΩ₁ := h𝒳.outerRegion_subset_newSeqOn_Ω hX𝒳 𝔟 hnum.le_L
   have hΩ₂ := hX.outerRegion_subset_labelSeqOn_Ω 𝔟
   have htop₁ : (h𝒳.newSeqOn 𝔟 hnum.le_L (ℓ.bodyDomain X 2)).Ω (n + 1) = ∅ :=
