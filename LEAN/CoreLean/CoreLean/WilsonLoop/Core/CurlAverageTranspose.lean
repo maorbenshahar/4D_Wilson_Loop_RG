@@ -114,7 +114,7 @@ theorem sum_readers_eq {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4
   exact ((Equiv.subRight (s • unit _ μ + t • unit _ ν)).sum_comp fun w ↦ f w s t).symm
 
 /-- **Every fine plaquette is read `L²` times** (Supplement, the proof of `lem:curl-average`):
-a sum over the fine sites is `L⁻²` times the sum over the readers. -/
+the sum over the readers is `L²` times the sum over the fine sites. -/
 theorem sum_readers_translate {M : Type*} [AddCommMonoid M] (hj : j < k) (μ ν : Fin 4)
     (g : Site (nn h m k j) → M) :
     ∑ y, ∑ x : Pts h, ∑ s ∈ range (2 * h + 1), ∑ t ∈ range (2 * h + 1),

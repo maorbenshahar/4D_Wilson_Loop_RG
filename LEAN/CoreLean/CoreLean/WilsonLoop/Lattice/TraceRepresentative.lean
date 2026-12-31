@@ -21,7 +21,7 @@ composite functional is that transpose, and its bound at one bond is the duality
 
 * `CoreLean.traceRep φ`: the representative, `Σ_i tr(f(i) traceRep φ i) = φ f`.
 * `CoreLean.pairRep a ψ`: for a functional of families `κ → Form0 N n`, the family with
-  `Σ_q ⟨G_q, pairRep a ψ q⟩ = ψ G` for the pairing of Core `eq:pairing` at the spacing `a`.
+  `Σ_q ⟨G_q, pairRep a ψ q⟩ = ψ G` for the pairing of Core `eq:pairing` at a nonzero spacing `a`.
 
 ## Main statements
 
@@ -106,24 +106,21 @@ section Lattice
 
 variable {n : ℕ} [NeZero n] {κ : Type*} [Fintype κ]
 
-/-- The families `κ → Form0 N n` as functions of the pairs `(q, x)`. -/
-def curryForm0 : (κ × Site n → Mat) →ₗ[ℂ] (κ → Form0 N n) where
-  toFun f q x := f (q, x)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 /-- **The representative of a linear functional of families of `0`-forms** for the pairing of
-Core `eq:pairing` at the spacing `a`: `Σ_q ⟨G_q, pairRep a ψ q⟩ = ψ G` (`sum_pair0_pairRep`).
+Core `eq:pairing` at a nonzero spacing `a`: `Σ_q ⟨G_q, pairRep a ψ q⟩ = ψ G` (`sum_pair0_pairRep`).
 For `κ = Fin 4` the families are the `1`-forms (`pair1_pairRep`); for `κ = Fin 4 × Fin 4` they are
-the covariant gradients `∇_U A` of Core `def:current`. -/
+the covariant gradients `∇_U A` of Core `def:current`. The functional is read on the families as
+functions of the pairs `(q, x)` through `LinearEquiv.curry`. -/
 def pairRep (a : ℂ) (ψ : Module.Dual ℂ (κ → Form0 N n)) : κ → Form0 N n := fun q x ↦
-  (a ^ 4)⁻¹ • traceRep (ψ ∘ₗ curryForm0) (q, x)
+  (a ^ 4)⁻¹ • traceRep (ψ ∘ₗ (LinearEquiv.curry ℂ Mat κ (Site n)).toLinearMap) (q, x)
 
+/-- The defining identity of `pairRep`, at a nonzero spacing `a`. -/
 theorem sum_pair0_pairRep {a : ℂ} (ha : a ≠ 0) (ψ : Module.Dual ℂ (κ → Form0 N n))
     (G : κ → Form0 N n) : ∑ q, pair0 a (G q) (pairRep a ψ q) = ψ G := by
-  have e := sum_ntr_mul_traceRep (ψ ∘ₗ curryForm0) fun p : κ × Site n ↦ G p.1 p.2
+  have e := sum_ntr_mul_traceRep (ψ ∘ₗ (LinearEquiv.curry ℂ Mat κ (Site n)).toLinearMap)
+    fun p : κ × Site n ↦ G p.1 p.2
   rw [Fintype.sum_prod_type] at e
-  change _ = (ψ ∘ₗ curryForm0) fun p : κ × Site n ↦ G p.1 p.2
+  change _ = (ψ ∘ₗ (LinearEquiv.curry ℂ Mat κ (Site n)).toLinearMap) fun p : κ × Site n ↦ G p.1 p.2
   rw [← e]
   refine sum_congr rfl fun q _ ↦ sum_congr rfl fun x _ ↦ ?_
   rw [pairRep, Matrix.mul_smul, ntr_smul, ← mul_assoc, mul_inv_cancel₀ (pow_ne_zero 4 ha),
@@ -150,9 +147,9 @@ theorem norm_pairRep_le [DecidableEq κ] {a : ℂ} (ha : a ≠ 0)
   · subst hq
     by_cases hx : x' = x
     · subst hx
-      simp [curryForm0]
-    · simp [curryForm0, hx]
-  · simp [curryForm0, hq]
+      simp
+    · simp [hx]
+  · simp [hq]
 
 end Lattice
 
