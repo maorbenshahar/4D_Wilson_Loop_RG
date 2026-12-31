@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
@@ -427,6 +428,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
+  -- At B₀ ≥ 0 and κ ≥ κ_c + 1 the last density supplies the boundary estimate by
+  -- Core `eq:countable`. It remains to control the regular and action terms on the support.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
   -- On the selected last density, combine the three estimates on the support and integrate
   -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
   -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
