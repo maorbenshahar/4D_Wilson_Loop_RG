@@ -4829,6 +4829,7 @@ public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+public import CoreLean.WilsonLoop.Proof.ComponentPieces
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
@@ -4881,6 +4882,7 @@ public import CoreLean.WilsonLoop.Proof.FamilyCoefficientDictionary
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
+public import CoreLean.WilsonLoop.Proof.FiniteCyclicArc
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FirstLayerAction
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
