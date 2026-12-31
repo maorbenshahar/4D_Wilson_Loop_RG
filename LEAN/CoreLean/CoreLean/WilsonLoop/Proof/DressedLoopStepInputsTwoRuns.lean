@@ -29,6 +29,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.SourceCutoff
+import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
@@ -239,7 +240,8 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   trivial
 
-/-- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+/-- Supplement `prop:two-run-parameter-fields`: the residual, the shifted source, and the
+Hölder bounds of the averaged source forms of `eq:divergence-source-map`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -250,6 +252,7 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `lem:two-run-parameter-operators`, the estimate of `G̃`: a source in divergence form, cut off
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.

@@ -3070,6 +3070,7 @@ public import CoreLean.WilsonLoop.Core.SignedPermLabels
 public import CoreLean.WilsonLoop.Core.SignedPermPairTransport
 public import CoreLean.WilsonLoop.Core.SignedPermRelativeAverage
 public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
+public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
 public import CoreLean.WilsonLoop.Core.SiteConditions
@@ -3115,6 +3116,7 @@ public import CoreLean.WilsonLoop.Core.SourceCutoff
 public import CoreLean.WilsonLoop.Core.SourceFieldAtOne
 public import CoreLean.WilsonLoop.Core.SourceFieldOnSupport
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
+public import CoreLean.WilsonLoop.Core.SourceMapBounds
 public import CoreLean.WilsonLoop.Core.SourceNumbers
 public import CoreLean.WilsonLoop.Core.SourceProfile
 public import CoreLean.WilsonLoop.Core.SpaceBounds
