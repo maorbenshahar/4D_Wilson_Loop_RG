@@ -548,6 +548,7 @@ public import CoreLean.WilsonLoop.Core.CellGaugeContinuation
 public import CoreLean.WilsonLoop.Core.CellGaugeDifference
 public import CoreLean.WilsonLoop.Core.CellGaugeSecond
 public import CoreLean.WilsonLoop.Core.CellIdentity
+public import CoreLean.WilsonLoop.Core.CellIdentitySecond
 public import CoreLean.WilsonLoop.Core.CellIdentityTail
 public import CoreLean.WilsonLoop.Core.CellKernel
 public import CoreLean.WilsonLoop.Core.CellKernelForm
@@ -2288,6 +2289,7 @@ public import CoreLean.WilsonLoop.Core.MovedRebase
 public import CoreLean.WilsonLoop.Core.MovedRebaseMin
 public import CoreLean.WilsonLoop.Core.MovedTransport
 public import CoreLean.WilsonLoop.Core.MultiscaleBridge
+public import CoreLean.WilsonLoop.Core.NearChartCauchy
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
 public import CoreLean.WilsonLoop.Core.NearPairExpansion
@@ -5094,6 +5096,7 @@ public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers

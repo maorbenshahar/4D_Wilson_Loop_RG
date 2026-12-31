@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.CurvatureReader
+import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -956,6 +957,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
   have _ := @affineActionHessian_eq
   have _ := @cellIdentity_infiniteVolume
+  have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
+  have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
   -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products

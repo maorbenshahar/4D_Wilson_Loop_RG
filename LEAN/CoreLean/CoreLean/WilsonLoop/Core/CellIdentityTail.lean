@@ -59,7 +59,11 @@ end
 
 variable {C : CubeSystem} {j : ℕ} {hj : j ≤ C.k}
 
-private theorem affine_size (hG : G.LieInput) (h32 : 32 * (C.pi j hj).side ≤ C.size)
+/-- **The size of the affine field of constant curvature** (Supplement, the proof of
+`lem:cell-identity`(i)): on a domain `X` through the cell `b`, in the cube of half the side of the
+torus about it, the field `L^F` about a site of the cell has the size `2 (d(X) + 4) M a_j² |F|`. -/
+theorem isNearSize_constCurvatureForm_affine (hG : G.LieInput)
+    (h32 : 32 * (C.pi j hj).side ≤ C.size)
     {b : (C.pi j hj).Idx} {o : Site C.size} (ho : o ∈ (C.pi j hj).sites b)
     {X : Finset (C.pi j hj).Idx} (hX : Cubes.IsConn X) (hb : b ∈ X)
     (hQ : (C.pi j hj).unionSites X ⊆ siteBox ((C.pi j hj).centre b) (C.size / 4))
@@ -91,7 +95,9 @@ private theorem affine_size (hG : G.LieInput) (h32 : 32 * (C.pi j hj).side ≤ C
   convert mul_le_mul_of_nonneg_right (show (⌈d⌉₊ : ℝ) + 3 ≤ d + 4 by linarith)
     (show 0 ≤ (C.M : ℝ) * C.L ^ j by positivity) using 1 <;> unfold d π <;> ring
 
-private theorem affine_decay {d M E a f g ρ κ : ℝ} (hd : 0 ≤ d) (hE : 0 ≤ E)
+/-- **The size of the affine fields against the decay of the terms** (Supplement, the proof of
+`lem:cell-identity`(i)): the square of `d + 4` costs one unit of the rate `κ`. -/
+theorem affine_decay_le {d M E a f g ρ κ : ℝ} (hd : 0 ≤ d) (hE : 0 ≤ E)
     (hf : 0 ≤ f) (hg : 0 ≤ g) :
     16 * (E * Real.exp (-κ * d)) * ((2 * ((d + 4) * M) * (a ^ 2 * f)) *
       (2 * ((d + 4) * M) * (a ^ 2 * g)) / ρ ^ 2) ≤
@@ -166,9 +172,9 @@ theorem exists_sum_norm_mixedAffineForm_le {L : ℕ} (hL : 28 ≤ L)
     have hf₂ := norm_pos_iff.mpr hf'
     refine (hE.norm_secondForm_le_of_isNearSize_of_isNearSize (Cubes.mem_domains.mpr hX)
       hz' hρ (hmem X) (by positivity) (by positivity)
-      (affine_size P.setting.hG h32 ho hX hb hQ hF _)
-      (affine_size P.setting.hG h32 ho hX hb hQ hF' _)).trans ?_
-    exact affine_decay hd hE₀ hf₁.le hf₂.le
+      (isNearSize_constCurvatureForm_affine P.setting.hG h32 ho hX hb hQ hF _)
+      (isNearSize_constCurvatureForm_affine P.setting.hG h32 ho hX hb hQ hF' _)).trans ?_
+    exact affine_decay_le hd hE₀ hf₁.le hf₂.le
   refine (sum_le_card_nsmul _ _ _ hsum).trans_eq ?_
   rw [CubeSystem.card_pointsIn_pi hj, nsmul_eq_mul, Nat.cast_pow,
     show κ - 1 - kappaC = κ - kappaC - 1 by ring, neg_mul]
