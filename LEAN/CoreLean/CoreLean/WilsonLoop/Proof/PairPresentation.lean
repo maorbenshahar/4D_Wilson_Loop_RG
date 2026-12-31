@@ -320,6 +320,23 @@ theorem youngPairEstimateWith_labelHistory_iff {b θ : ℝ} {m : ℕ} :
   rw [YoungPairEstimateWith, ComponentHistory.youngSet_labelHistory]
   rfl
 
+/-- **The bound of a pair from its estimates, with the history factors** ([WL] `sec:cauchy-proof`,
+`thm:lf-comparison`): for a pair `(ℓ, M ℓ)` presented with the estimates `(D, β, d, σ)` and
+`(1 + β) D`, `d` at most `θ` times the history factor of `ℓ`,
+`|Z_B - Z_A| + |N_B - N_A| ≤ θ Z_A e^{b P_A} + 2 θ Z_B e^{b P_B} + (1 + β) σ`, for a matching which
+keeps the histories (the two terms of the pair have the same history factor). -/
+theorem PreservesHistory.abs_mass_sub_add_norm_termNumerator_sub_le {HA : A.ComponentHistory}
+    {HB : B.ComponentHistory} (hM : M.PreservesHistory HA HB)
+    (hC : A.cubeSystem.IsShift B.cubeSystem) {ℓ : A.expansion.Index}
+    {p : A.PairPresentation B ℓ (M ℓ)} {D β d σ b θ : ℝ} (hp : p.Estimate D β d σ)
+    (hD : (1 + β) * D ≤ θ * HA.historyWeight b ℓ) (hd : d ≤ θ * HA.historyWeight b ℓ) :
+    |B.mass (M ℓ) - A.mass ℓ| + ‖B.termNumerator (M ℓ) - A.termNumerator ℓ‖ ≤
+      θ * (A.mass ℓ * HA.historyWeight b ℓ) +
+        2 * θ * (B.mass (M ℓ) * HB.historyWeight b (M ℓ)) + (1 + β) * σ := by
+  have h := hp.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
+  rw [hM.historyWeight_apply hC]
+  linarith
+
 /-- **The bound of the nontrivial young pairs of a history from their estimates** ([WL]
 `sec:cauchy-proof`): the bounds of the pairs
 (`PairPresentation.Estimate.abs_mass_sub_add_norm_termNumerator_sub_le`), summed with the history
@@ -366,17 +383,10 @@ theorem YoungPairEstimateWith.youngPairBoundWith {HA : A.ComponentHistory}
         Y.indicator (fun ℓ ↦ (1 + β ℓ) * σ ℓ) ℓ := fun ℓ ↦ by
     by_cases hℓ : ℓ ∈ Y
     · obtain ⟨p, hpℓ⟩ := hp ℓ hℓ
-      obtain ⟨hD, hd⟩ := hrate ℓ hℓ
-      have hbound := hpℓ.abs_mass_sub_add_norm_termNumerator_sub_le_of_le hD hd
-      -- the two terms of the pair have the same history factor
-      have hw : θ * HA.historyWeight b ℓ * B.mass (M ℓ) =
-          θ * HB.historyWeight b (M ℓ) * B.mass (M ℓ) := by
-        rw [hM.historyWeight_apply hC]
-      simp only [indicator_of_mem hℓ, gB, indicator_of_mem (show M ℓ ∈
-        ({B.trivialTerm}ᶜ : Set B.expansion.Index) from
-          M.apply_ne_trivialTerm_of_mem_youngSet (HA.youngSet_subset m hℓ)),
-        fA]
-      linarith
+      have hM₀ : M ℓ ∈ ({B.trivialTerm}ᶜ : Set B.expansion.Index) :=
+        M.apply_ne_trivialTerm_of_mem_youngSet (HA.youngSet_subset m hℓ)
+      simp only [indicator_of_mem hℓ, gB, indicator_of_mem hM₀, fA]
+      exact hM.abs_mass_sub_add_norm_termNumerator_sub_le hC hpℓ (hrate ℓ hℓ).1 (hrate ℓ hℓ).2
     · simp only [indicator_of_notMem hℓ]
       have := hgB₀ (M ℓ)
       have : 0 ≤ (1 : ℝ) := zero_le_one
