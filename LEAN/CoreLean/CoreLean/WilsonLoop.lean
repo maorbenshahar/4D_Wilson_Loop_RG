@@ -5366,6 +5366,7 @@ public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GapChoices
 public import CoreLean.WilsonLoop.Proof.GenerationConstant
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
+public import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupCovering
 public import CoreLean.WilsonLoop.Proof.GroupExtent
 public import CoreLean.WilsonLoop.Proof.GroupSum
