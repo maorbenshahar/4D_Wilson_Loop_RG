@@ -4315,6 +4315,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Expansi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSegment
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSeminorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
@@ -4435,6 +4436,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.KFunctional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
