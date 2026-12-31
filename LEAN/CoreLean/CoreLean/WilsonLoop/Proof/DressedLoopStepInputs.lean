@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
@@ -483,6 +484,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- Core `eq:theorem-two` summed over the scales against the numbers `𝖤(X)`.
   have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost
   have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost_of_scales
+  -- The background of the premise of `eq:theorem-two` at one coupling: all its layers at `ε`,
+  -- `W⁺` with its collar and the background critical there, at every order up to `n = k`.
+  have _ := @PreCouplingConstants.exists_layerPlaquettesLE_and_isCritical_background
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
