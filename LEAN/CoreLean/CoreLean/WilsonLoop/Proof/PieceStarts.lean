@@ -1,7 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.MaximalArcs
-public import CoreLean.WilsonLoop.Proof.TermConstituents
+public import CoreLean.WilsonLoop.Proof.ComponentPieces
 
 /-!
 # Starts of pieces — [WL] `def:groups-of-step`
@@ -30,12 +29,14 @@ namespace CyclicArc
 variable {P : κ → ℕ} {S E : Set (Σ c, Fin (P c))} {p : Σ c, Fin (P c)}
   {I : Σ c, CyclicArc (P c)}
 
-/-- The preceding bond on the same loop. -/
+/-- The preceding bond on the same loop
+([WL] `def:groups-of-step`). -/
 def prevPlace (p : Σ c, Fin (P c)) : Σ c, Fin (P c) :=
   haveI := p.2.neZero
   ⟨p.1, p.2 - 1⟩
 
-/-- Each place of an arc either starts it or has its predecessor in the arc. -/
+/-- Each place of an arc either starts it or has its predecessor in the arc
+([WL] `def:groups-of-step`). -/
 theorem head_eq_or_prevPlace_mem (hp : p ∈ places I) :
     head I = p ∨ prevPlace p ∈ places I := by
   rcases I with ⟨c, a⟩
@@ -54,12 +55,12 @@ theorem head_eq_or_prevPlace_mem (hp : p ∈ places I) :
     rw [h]
     exact pos_mem_positions (by omega)
 
-/-- A proper maximal interval cannot be extended at the start. -/
-theorem prevPlace_head_notMem [Finite κ] (hi : I ∈ maximalArcs S E)
+/-- The bond before a proper piece is uncovered ([WL] `def:groups-of-step`). -/
+theorem prevPlace_head_notMem_of_mem_maximalArcSet (hi : I ∈ maximalArcSet S E)
     (hl : I.2.len < P I.1) : prevPlace (head I) ∉ S := by
   intro hp
   rcases I with ⟨c, a⟩
-  obtain ⟨-, hs, hmax, -⟩ := mem_maximalArcs.1 hi
+  obtain ⟨-, hs, hmax, -⟩ := hi
   have := a.start.neZero
   let b : CyclicArc (P c) := ⟨a.start - 1, a.len + 1, hl⟩
   have shift (i : ℕ) : b.pos (i + 1) = a.pos i := by
@@ -83,7 +84,14 @@ theorem prevPlace_head_notMem [Finite κ] (hi : I ∈ maximalArcs S E)
   rw [card_places, card_places] at h
   exact Nat.not_succ_le_self a.len h
 
-/-- A boundary of the hull belongs to the original set. -/
+/-- A proper maximal interval cannot be extended at the start
+([WL] `def:groups-of-step`). -/
+theorem prevPlace_head_notMem [Finite κ] (hi : I ∈ maximalArcs S E)
+    (hl : I.2.len < P I.1) : prevPlace (head I) ∉ S :=
+  prevPlace_head_notMem_of_mem_maximalArcSet (mem_maximalArcSet_iff.2 hi) hl
+
+/-- A boundary of the hull belongs to the original set
+([WL] `def:groups-of-step`). -/
 theorem mem_of_mem_hullPlaces_of_prevPlace_notMem (hp : p ∈ hullPlaces S)
     (hn : prevPlace p ∉ hullPlaces S) : p ∈ S := by
   cases h : loopHull S with
@@ -94,9 +102,30 @@ theorem mem_of_mem_hullPlaces_of_prevPlace_notMem (hp : p ∈ hullPlaces S)
     rw [← he]
     exact start_mem_of_loopHull_eq_some h
 
+/-- A full loop admits every start on that loop ([WL] `def:groups-of-step`). -/
+theorem exists_full_with_head (hl : I.2.len = P I.1) (he : p.1 = I.1) :
+    ∃ J, places J = places I ∧ head J = p := by
+  rcases I with ⟨d, a⟩
+  rcases p with ⟨c, x⟩
+  obtain rfl : c = d := he
+  let b : CyclicArc (P c) := ⟨x, _, le_rfl⟩
+  have ha : a.positions = univ :=
+    eq_univ_of_card _ (by rw [card_positions, Fintype.card_fin]; exact hl)
+  have hb : b.positions = univ :=
+    eq_univ_of_card _ (by rw [card_positions, Fintype.card_fin])
+  exact ⟨⟨c, b⟩, by simp [places, ha, hb], rfl⟩
+
 variable [DecidableEq κ]
 
-/-- A gap between two nonempty arcs starts immediately after one of them. -/
+/-- An added gap lies on the loop of its first endpoint ([WL] `def:groups-of-step`). -/
+theorem exists_fst_eq_of_mem_arcGap {A B : Option (Σ c, CyclicArc (P c))}
+    (hp : p ∈ arcGap A B) : ∃ I, A = some I ∧ I.1 = p.1 := by
+  rcases arcGap_eq_empty_or A B with h | ⟨c, a, b, ha, -, -, h | h⟩
+  · simp [h] at hp
+  all_goals rw [h] at hp; exact ⟨_, ha, (fst_eq_of_mem_places hp).symm⟩
+
+/-- A gap between two nonempty arcs starts immediately after one of them
+([WL] `def:groups-of-step`). -/
 theorem prevPlace_mem_of_mem_arcGap {A B : Option (Σ c, CyclicArc (P c))}
     (ha : ∀ I, A = some I → 0 < I.2.len ∧ (places I : Set _) ⊆ S)
     (hb : ∀ I, B = some I → 0 < I.2.len ∧ (places I : Set _) ⊆ S)
@@ -128,7 +157,8 @@ variable [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {S : Set (Σ c, Fin (γ c).length)} {p : Σ c, Fin (γ c).length}
 
 omit [DecidableEq κ] in
-/-- Traversal filling cannot create a first place after an uncovered bond. -/
+/-- Traversal filling cannot create a first place after an uncovered bond
+([WL] `def:groups-of-step`). -/
 theorem mem_of_mem_traversalFill_of_prevPlace_notMem {s : ℕ}
     (hp : p ∈ traversalFill (γ := γ) s S)
     (hn : prevPlace p ∉ traversalFill (γ := γ) s S) : p ∈ S := by
@@ -155,17 +185,14 @@ theorem mem_of_mem_traversalFill_of_prevPlace_notMem {s : ℕ}
 
 namespace TermConstituent
 
-/-- Starting ends of the pieces in [WL] `def:groups-of-step`. Include the actual intervals
-of old groups, also inside occurrences. A marked polymer contributes its one-loop arc
-or, across loops, occupied fine bonds and intervals of touched members. -/
+/-- Starting ends in [WL] `def:groups-of-step`. An occupied bond must start
+each component piece containing it, even if the one-loop hull is full. The
+occurrence intervals give geometric candidates subject to the class's factors. -/
 def startsOf : TermConstituent γ hk hk' → Set (Σ c, Fin (γ c).length)
   | .inl (.inl W) => CyclicArc.head '' (W.2.intervals : Set _)
   | .inl (.inr v) => ⋃ W ∈ v.1, CyclicArc.head '' (W.2.intervals : Set _)
-  | .inr M => match M.loopArc with
-    | some I => {CyclicArc.head I}
-    | none => {p | ∃ Y ∈ M.components,
-        (C.pi k hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ Y} ∪
-        ⋃ W ∈ M.touched, CyclicArc.head '' (W.2.intervals : Set _)
+  | .inr M => {p | p ∈ M.occupied ∧ ∀ P ∈ (M.groups TermGroup.body).parts,
+      ∀ I ∈ M.groupPieces P, p ∈ places I → head I = p}
 
 variable {Inc : TermGroup C γ hk → TermGroup C γ hk → Prop}
   {u v : TermConstituent γ hk hk'}
@@ -226,18 +253,10 @@ private theorem mem_startsOf_of_mem_pieces (hp : p ∈ pieces Inc u)
         ⟨V, hv, Set.mem_iUnion.2 ⟨h, hx⟩⟩⟩)) hp
   · change p ∈ M.pieces at hp
     change prevPlace p ∉ M.pieces at hn
-    cases h : M.loopArc with
-    | some I =>
-      rw [MarkedConstituent.pieces_eq_of_loopArc_eq_some h] at hp hn
-      have he := (head_eq_or_prevPlace_mem (I := I) hp).resolve_right hn
-      simp [startsOf, h, he]
-    | none =>
-      simp only [startsOf, h]
-      rw [MarkedConstituent.pieces, hullPlaces_of_loopHull_eq_none h] at hp
-      rcases hp with hp | hp
-      · exact .inl hp
-      obtain ⟨W, hw, hp⟩ := Set.mem_iUnion₂.1 hp
-      exact .inr (Set.mem_iUnion₂.2 ⟨W, hw, old W hp fun hx ↦ hn (M.places_subset_pieces hw hx)⟩)
+    refine ⟨mem_of_mem_hullPlaces_of_prevPlace_notMem hp hn, ?_⟩
+    intro P hP I hi h
+    exact (head_eq_or_prevPlace_mem h).resolve_right fun hx ↦ hn (M.occupied_subset_pieces
+      (MarkedConstituent.groupPlaces_subset hP (MarkedConstituent.places_subset_groupPlaces hi hx)))
 
 /-- Every start of an arc set is a constituent piece start ([WL] `def:groups-of-step`). -/
 theorem exists_mem_startsOf_of_mem_arcSet {U : Set (TermConstituent γ hk hk')}

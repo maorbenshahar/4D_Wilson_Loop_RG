@@ -493,8 +493,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @StepGroup.ofFamily.{0}
   have _ := @StepGroup.nonempty_of_mem_groups.{0}
   have _ := @StepGroup.exists_insertionGroup.{0}
-  -- Read the ordered product from a piece boundary even on a fully covered loop.
+  -- In `def:groups-of-step` the head comes from a factor or an old occurrence.
+  -- Each member interval or linked component piece covering that head starts there.
   have _ := @StepGroup.head_mem_pieceStarts.{0}
+  have _ := @StepGroup.head_eq_of_mem_factor.{0}
+  have _ := @StepGroup.exists_piece_head.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}

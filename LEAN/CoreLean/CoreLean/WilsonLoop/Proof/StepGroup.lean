@@ -280,10 +280,24 @@ theorem pairwise_admissible :
 
 section Geometry
 
-/-- All piece starts of a step group. As in [WL] `prop:interior-groups`(i),
-the constituents alone determine the possible starts. -/
+open CyclicArc
+open MarkedConstituent (groupPlaces_subset mem_groupPieces places_subset_groupPlaces)
+
+/-- Factors whose interiors cannot contain a cut of the ordered product
+([WL] `def:groups-of-step`). Include touched intervals even before absorption.
+An old occurrence contributes a scalar. -/
+def factors : Set (Σ c, CyclicArc (γ c).length) :=
+  {I | ∃ W : TermGroup C γ t.label.ord_le,
+    .inl (.inl W) ∈ A.constituents ∧ I ∈ W.2.intervals} ∪
+  {I | ∃ M, .inr M ∈ A.constituents ∧
+    ∃ P ∈ (M.groups TermGroup.body).parts, I ∈ M.groupPieces P}
+
+/-- Starts supplied by constituents that cut no factor of the class
+([WL] `def:groups-of-step`). Only the constituents enter this test, as required by
+[WL] `prop:interior-groups`(i). -/
 def pieceStarts : Set (Σ c, Fin (γ c).length) :=
-  ⋃ u ∈ A.constituents, startsOf u
+  {p | (∃ u ∈ A.constituents, p ∈ startsOf u) ∧
+    ∀ J ∈ A.factors, p ∈ places J → head J = p}
 
 /-- Every class contributes a bond ([WL] `def:groups-of-step`). -/
 theorem arcSet_nonempty : ((mergeData F.Incompatible).arcSet A.constituents).Nonempty := by
@@ -316,8 +330,8 @@ theorem hullPlaces_arcSet :
 variable [Finite κ]
 
 /-- Geometry of [WL] `def:groups-of-step`. Take maximal arcs, starting a fully
-covered loop at the least piece start there. The hull enforces the single-interval
-invariant in the construction and is redundant by `hullPlaces_arcSet`. -/
+covered loop at the least candidate that preserves every factor. The hull enforces
+the single-interval invariant in the construction and is redundant by `hullPlaces_arcSet`. -/
 def toInsertionGroup : InsertionGroup (C.pi (k + 1) hk') γ where
   domains := A.constituents.image bodyCubes
   domains_nonempty := A.isMergeConnected.1.image _
@@ -349,78 +363,169 @@ theorem intervals_toInsertionGroup : A.toInsertionGroup.intervals =
     (A.toInsertionGroup.places : Set _) = (mergeData F.Incompatible).arcSet A.constituents :=
   Set.ext fun _ ↦ A.mem_places_toInsertionGroup
 
+private theorem mem_maximalArcs_hullPlaces {I} (hi : I ∈ A.toInsertionGroup.intervals) :
+    I ∈ CyclicArc.maximalArcs
+      (CyclicArc.hullPlaces ((mergeData F.Incompatible).arcSet A.constituents)) A.pieceStarts :=
+  hi
+
 /-- The intervals are maximal arcs of the filled set ([WL] `def:groups-of-step`). -/
 theorem maximal_interval {I J} (hI : I ∈ A.toInsertionGroup.intervals)
     (hIJ : CyclicArc.places I ⊆ CyclicArc.places J)
     (hJ : CyclicArc.places J ⊆ A.toInsertionGroup.places) :
     CyclicArc.places J ⊆ CyclicArc.places I := by
-  rw [A.intervals_toInsertionGroup] at hI
-  exact (CyclicArc.mem_maximalArcs.1 hI).2.2.1 J hIJ
-    (fun _ hp ↦ A.mem_places_toInsertionGroup.1 (hJ hp))
+  exact (CyclicArc.mem_maximalArcs.1 (A.mem_maximalArcs_hullPlaces hI)).2.2.1 J hIJ
+    (fun _ hp ↦ (CyclicArc.mem_biUnion_maximalArcs (E := A.pieceStarts)).1 (hJ hp))
 
-omit [Finite κ] in
-open CyclicArc in
-private theorem exists_pieceStart_on_loop {p}
+variable {M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
+    (TermGroup C γ t.label.ord_le)}
+  {R : Finset (Finset (C.pi k t.label.ord_le).Idx)}
+  {I : Σ c, CyclicArc (γ c).length} {p : Σ c, Fin (γ c).length}
+
+section
+omit [Finite κ]
+
+private theorem factor_subset_arcSet (hi : I ∈ A.factors) :
+    (places I : Set _) ⊆ (mergeData F.Incompatible).arcSet A.constituents := by
+  intro x hx
+  rcases hi with ⟨W, hw, hi⟩ | ⟨M, hm, R, hR, hi⟩
+  · exact ArcMergeData.pieces_subset_arcSet (D := mergeData F.Incompatible)
+      (mem_coe.2 hw) (W.2.places_subset_of_mem hi hx)
+  · exact ArcMergeData.pieces_subset_arcSet (D := mergeData F.Incompatible)
+      (mem_coe.2 hm) (M.occupied_subset_pieces
+        (groupPlaces_subset hR (places_subset_groupPlaces hi hx)))
+
+private theorem eq_of_mem_component_pieces (hm : .inr M ∈ A.constituents)
+    (hR : R ∈ (M.groups TermGroup.body).parts) (hi : I ∈ M.groupPieces R)
+    {M' : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk')
+      (TermGroup C γ t.label.ord_le)} {R' J}
+    (hn : .inr M' ∈ A.constituents) (hR' : R' ∈ (M'.groups TermGroup.body).parts)
+    (hj : J ∈ M'.groupPieces R') (hp : p ∈ places I) (hq : p ∈ places J) : I = J := by
+  obtain ⟨rfl, rfl⟩ := A.isTerm.eq_of_mem_groupPlaces A.pairwise_admissible
+    F.incompatible_of_not_disjoint hm hn hR hR' (places_subset_groupPlaces hi hp)
+      (places_subset_groupPlaces hj hq)
+  by_contra h
+  exact (not_disjoint_iff.2 ⟨p, hp, hq⟩) (pairwiseDisjoint_maximalArcSet
+    (mem_groupPieces.1 hi) (mem_groupPieces.1 hj) h)
+
+/-- A component piece begins at a valid cut. For a full piece the inner ranking
+passes on the start of a touched interval ([WL] `lem:word-expansion`). -/
+theorem head_mem_pieceStarts_of_groupPiece (hm : .inr M ∈ A.constituents)
+    (hR : R ∈ (M.groups TermGroup.body).parts) (hi : I ∈ M.groupPieces R) :
+    head I ∈ A.pieceStarts := by
+  have hi' := mem_groupPieces.1 hi
+  have hp := head_mem_places (I := I) hi'.1
+  have hg := places_subset_groupPlaces hi hp
+  have ht := A.isTerm.touchingValid
+  refine ⟨⟨_, hm, groupPlaces_subset hR hg, ?_⟩, ?_⟩
+  · intro S hS J hj h
+    rw [A.eq_of_mem_component_pieces hm hS hj hm hR hi h hp]
+  intro J hj h
+  rcases hj with ⟨W, hw, hj⟩ | ⟨M', hn, R', hR', hj⟩
+  · obtain ⟨hw', Y, hy, hY⟩ := ht.member_of_mem_groupPlaces A.pairwise_admissible
+      F.incompatible_of_not_disjoint hm hR hw hg (W.2.places_subset_of_mem hj h)
+    rcases I.2.len_le.eq_or_lt with hl | hl
+    · have e : (head J).1 = I.1 := (fst_eq_of_mem_places h).symm
+      obtain ⟨L, hL, he⟩ := exists_full_with_head hl e
+      have hcut := start_mem_of_mem_maximalArcSet hi' hL
+        (Set.mem_iUnion₂.2 ⟨W, hw', J, hj, he.symm⟩)
+      obtain ⟨V, hv, K, hk, he⟩ := Set.mem_iUnion₂.1 hcut
+      change head K = head I at he
+      have hk' : head I ∈ places K := he ▸ head_mem_places (V.2.len_pos K hk)
+      rw [eq_of_mem_member_intervals A.pairwise_admissible F.incompatible_of_not_disjoint
+        hw (ht.mem_of_mem_touched M hm V hv) hj hk h hk', he]
+    exact (head_eq_or_prevPlace_mem h).resolve_right fun hx ↦
+      prevPlace_head_notMem_of_mem_maximalArcSet hi' hl
+        ⟨Y, hy, .inr ⟨W, hw', hY, W.2.places_subset_of_mem hj hx⟩⟩
+  · rw [A.eq_of_mem_component_pieces hn hR' hj hm hR hi h hp]
+
+private theorem exists_pieceStart_of_candidate {u} (hu : u ∈ A.constituents)
+    (hp : p ∈ startsOf u) : ∃ q ∈ A.pieceStarts, q.1 = p.1 := by
+  by_cases hc : ∃ M, .inr M ∈ A.constituents ∧ ∃ R ∈ (M.groups TermGroup.body).parts,
+      ∃ J ∈ M.groupPieces R, J.1 = p.1
+  · obtain ⟨M, hm, R, hR, J, hj, he⟩ := hc
+    exact ⟨_, A.head_mem_pieceStarts_of_groupPiece hm hR hj, he⟩
+  have old {x : Σ c, Fin (γ c).length} {J} (he : x.1 = p.1)
+      (hj : J ∈ A.factors) (hx : x ∈ places J) :
+      ∃ W : TermGroup C γ t.label.ord_le, .inl (.inl W) ∈ A.constituents ∧ J ∈ W.2.intervals := by
+    rcases hj with h | ⟨M, hm, R, hR, h⟩
+    · exact h
+    exact (hc ⟨M, hm, R, hR, J, h, (fst_eq_of_mem_places hx).symm.trans he⟩).elim
+  by_cases h : ∃ J ∈ A.factors, p ∈ places J
+  · obtain ⟨J, hj, hx⟩ := h
+    obtain ⟨W, hw, hJ⟩ := old rfl hj hx
+    have e : (head J).1 = p.1 := (fst_eq_of_mem_places hx).symm
+    refine ⟨head J, ⟨⟨_, hw, J, hJ, rfl⟩, ?_⟩, e⟩
+    intro K hk hK
+    obtain ⟨V, hv, hi⟩ := old e hk hK
+    rw [eq_of_mem_member_intervals A.pairwise_admissible F.incompatible_of_not_disjoint
+      hv hw hi hJ hK (head_mem_places (W.2.len_pos J hJ))]
+  exact ⟨p, ⟨⟨u, hu, hp⟩, fun J hj hx ↦ (h ⟨J, hj, hx⟩).elim⟩, rfl⟩
+
+private theorem exists_pieceStart_of_occupied (hm : .inr M ∈ A.constituents)
+    (hp : p ∈ M.occupied) : ∃ q ∈ A.pieceStarts, q.1 = p.1 := by
+  obtain ⟨R, hR, J, hj, h⟩ := A.isTerm.touchingValid.exists_groupPiece hm hp
+  exact ⟨_, A.head_mem_pieceStarts_of_groupPiece hm hR hj, (fst_eq_of_mem_places h).symm⟩
+
+private theorem exists_pieceStart_of_loopArc {u K}
+    (hu : u ∈ A.constituents) (hi : some K ∈ loopArcs u) :
+    ∃ q ∈ A.pieceStarts, q.1 = K.1 := by
+  have old {W : TermGroup C γ t.label.ord_le} (h : W.2.loopArc = some K) :
+      head K ∈ head '' (W.2.intervals : Set _) :=
+    ⟨K, by simp [InsertionGroup.loopArc_eq_some_iff.1 h], rfl⟩
+  rcases u with ((W | v) | M)
+  · exact A.exists_pieceStart_of_candidate hu (old (W := W) (Eq.symm hi))
+  · obtain ⟨W, hw, he⟩ := hi
+    exact A.exists_pieceStart_of_candidate (p := head K) hu
+      (Set.mem_iUnion₂.2 ⟨W, hw, old he⟩)
+  · exact A.exists_pieceStart_of_occupied hu
+      (MarkedConstituent.start_mem_of_loopArc_eq_some (I := K) (Eq.symm hi))
+
+private theorem exists_pieceStart_of_pieces {u} (hu : u ∈ A.constituents)
+    (hp : p ∈ TermConstituent.pieces F.Incompatible u) : ∃ q ∈ A.pieceStarts, q.1 = p.1 := by
+  rcases u with ((W | v) | M)
+  · obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hp
+    obtain ⟨q, hq, e⟩ := A.exists_pieceStart_of_candidate (p := head I) hu ⟨I, hi, rfl⟩
+    exact ⟨q, hq, e.trans (fst_eq_of_mem_places hx).symm⟩
+  · rcases hp with h | h
+    · obtain ⟨W, hw, hp⟩ := Set.mem_iUnion₂.1 h
+      obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hp
+      obtain ⟨q, hq, e⟩ := A.exists_pieceStart_of_candidate (p := head I) hu
+        (Set.mem_iUnion₂.2 ⟨W, hw, I, hi, rfl⟩)
+      exact ⟨q, hq, e.trans (fst_eq_of_mem_places hx).symm⟩
+    obtain ⟨W, hw, h⟩ := Set.mem_iUnion₂.1 h
+    obtain ⟨_, _, h⟩ := Set.mem_iUnion₂.1 h
+    obtain ⟨_, h⟩ := Set.mem_iUnion.1 h
+    obtain ⟨K, hi, e⟩ := exists_fst_eq_of_mem_arcGap h
+    obtain ⟨q, hq, he⟩ := A.exists_pieceStart_of_loopArc (K := K) hu ⟨W, hw, hi⟩
+    exact ⟨q, hq, he.trans e⟩
+  · change p ∈ M.pieces at hp
+    cases h : M.loopArc with
+    | some I =>
+      rw [M.pieces_eq_of_loopArc_eq_some h] at hp
+      obtain ⟨q, hq, e⟩ := A.exists_pieceStart_of_loopArc (K := I) hu h.symm
+      exact ⟨q, hq, e.trans (fst_eq_of_mem_places hp).symm⟩
+    | none =>
+      rw [MarkedConstituent.pieces, hullPlaces_of_loopHull_eq_none h] at hp
+      exact A.exists_pieceStart_of_occupied hu hp
+private theorem exists_pieceStart_on_loop
     (hp : p ∈ (mergeData F.Incompatible).arcSet A.constituents) :
     ∃ q ∈ A.pieceStarts, q.1 = p.1 := by
   obtain ⟨x, hx, he⟩ := Set.exists_blk_eq_of_mem_blockFill hp
   suffices ∃ q ∈ A.pieceStarts, q.1 = x.1 by
     obtain ⟨q, hq, eq⟩ := this
     exact ⟨q, hq, eq.trans (congrArg Prod.fst he)⟩
-  have gap {I J} (hx : x ∈ arcGap I J) : ∃ K, I = some K ∧ K.1 = x.1 := by
-    rcases arcGap_eq_empty_or I J with h | ⟨c, a, b, ha, -, -, h | h⟩
-    · simp [h] at hx
-    all_goals rw [h] at hx; exact ⟨_, ha, (fst_eq_of_mem_places hx).symm⟩
-  have old {W : TermGroup C γ t.label.ord_le} {I} (h : W.2.loopArc = some I) :
-      head I ∈ head '' (W.2.intervals : Set _) :=
-    ⟨I, by simp [InsertionGroup.loopArc_eq_some_iff.1 h], rfl⟩
   rcases hx with h | h
   · obtain ⟨u, hu, hx⟩ := Set.mem_iUnion₂.1 h
-    rcases u with ((W | v) | M)
-    · obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hx
-      exact ⟨_, Set.mem_iUnion₂.2 ⟨_, hu, ⟨I, hi, rfl⟩⟩, (fst_eq_of_mem_places hx).symm⟩
-    · rcases hx with h | h
-      · obtain ⟨W, hw, hx⟩ := Set.mem_iUnion₂.1 h
-        obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hx
-        exact ⟨_, Set.mem_iUnion₂.2 ⟨_, hu, Set.mem_iUnion₂.2 ⟨W, hw, I, hi, rfl⟩⟩,
-          (fst_eq_of_mem_places hx).symm⟩
-      obtain ⟨W, hw, h⟩ := Set.mem_iUnion₂.1 h
-      obtain ⟨_, _, h⟩ := Set.mem_iUnion₂.1 h
-      obtain ⟨_, h⟩ := Set.mem_iUnion.1 h
-      obtain ⟨I, hi, e⟩ := gap h
-      exact ⟨_, Set.mem_iUnion₂.2 ⟨_, hu, Set.mem_iUnion₂.2 ⟨W, hw, old hi⟩⟩, e⟩
-    change x ∈ M.pieces at hx
-    cases h : M.loopArc with
-    | some I =>
-      rw [M.pieces_eq_of_loopArc_eq_some h] at hx
-      exact ⟨head I, Set.mem_iUnion₂.2 ⟨_, hu, by simp [startsOf, h]⟩,
-        (fst_eq_of_mem_places hx).symm⟩
-    | none =>
-      rw [MarkedConstituent.pieces, hullPlaces_of_loopHull_eq_none h] at hx
-      rcases hx with hx | hx
-      · exact ⟨x, Set.mem_iUnion₂.2 ⟨_, hu, by simp only [startsOf, h]; exact .inl hx⟩, rfl⟩
-      obtain ⟨W, hw, hx⟩ := Set.mem_iUnion₂.1 hx
-      obtain ⟨I, hi, hx⟩ := W.2.mem_places.1 hx
-      refine ⟨head I, Set.mem_iUnion₂.2 ⟨_, hu, ?_⟩, (fst_eq_of_mem_places hx).symm⟩
-      simp only [startsOf, h]
-      exact .inr (Set.mem_iUnion₂.2 ⟨W, hw, I, hi, rfl⟩)
+    exact A.exists_pieceStart_of_pieces hu hx
   obtain ⟨u, hu, h⟩ := Set.mem_iUnion₂.1 h
   obtain ⟨v, -, h⟩ := Set.mem_iUnion₂.1 h
   obtain ⟨_, h⟩ := Set.mem_iUnion.1 h
   obtain ⟨I, hi, J, -, hx⟩ := exists_mem_arcGap_of_mem_gap F.Incompatible h
-  obtain ⟨K, rfl, e⟩ := gap hx
-  refine ⟨head K, Set.mem_iUnion₂.2 ⟨u, hu, ?_⟩, e⟩
-  rcases u with ((W | v) | M)
-  · exact old (Eq.symm hi)
-  · obtain ⟨W, hw, he⟩ := hi
-    exact Set.mem_iUnion₂.2 ⟨W, hw, old he⟩
-  · have h : M.loopArc = some K := Eq.symm hi
-    simp [startsOf, h]
+  obtain ⟨K, rfl, e⟩ := exists_fst_eq_of_mem_arcGap hx
+  obtain ⟨q, hq, eq⟩ := A.exists_pieceStart_of_loopArc hu hi
+  exact ⟨q, hq, eq.trans e⟩
 
-private theorem mem_maximalArcs_hullPlaces {I} (hi : I ∈ A.toInsertionGroup.intervals) :
-    I ∈ CyclicArc.maximalArcs
-      (CyclicArc.hullPlaces ((mergeData F.Incompatible).arcSet A.constituents)) A.pieceStarts :=
-  hi
+end
 
 /-- The first bond of a proper maximal arc starts a piece. An added gap or a
 traversal fill would also cover its predecessor ([WL] `def:groups-of-step`). -/
@@ -433,7 +538,9 @@ theorem head_mem_pieceStarts_of_lt {I} (hi : I ∈ A.toInsertionGroup.intervals)
     (hs (CyclicArc.head_mem_places hpos)) hn
   obtain ⟨u, hu, h⟩ := exists_mem_startsOf_of_mem_arcSet hp
     (fun h ↦ hn (CyclicArc.subset_hullPlaces _ h))
-  exact Set.mem_iUnion₂.2 ⟨u, hu, h⟩
+  refine ⟨⟨u, hu, h⟩, fun J hj hx ↦ ?_⟩
+  exact (head_eq_or_prevPlace_mem hx).resolve_right fun hprev ↦
+    hn (subset_hullPlaces _ (A.factor_subset_arcSet hj hprev))
 
 /-- Every loop covered in full is read from a piece boundary
 ([WL] `def:groups-of-step`). -/
@@ -450,16 +557,10 @@ theorem head_mem_pieceStarts_of_full {I} (hi : I ∈ A.toInsertionGroup.interval
       rw [CyclicArc.hullPlaces_of_loopHull_eq_some e] at hp
       exact ⟨_, CyclicArc.start_mem_of_loopHull_eq_some e,
         (CyclicArc.fst_eq_of_mem_places hp).symm⟩
-  obtain ⟨⟨c, x⟩, hx, eq⟩ := A.exists_pieceStart_on_loop hp
-  rcases I with ⟨d, a⟩
-  obtain rfl : c = d := eq.trans he
-  let b : CyclicArc (γ c).length := ⟨x, _, le_rfl⟩
-  have ha : a.positions = univ :=
-    eq_univ_of_card _ (by rw [CyclicArc.card_positions, Fintype.card_fin]; exact hl)
-  have hb : b.positions = univ :=
-    eq_univ_of_card _ (by rw [CyclicArc.card_positions, Fintype.card_fin])
-  exact CyclicArc.start_mem_of_mem_maximalArcs (J := ⟨c, b⟩) hi
-    (by simp [CyclicArc.places, ha, hb]) hx
+  obtain ⟨q, hx, eq⟩ := A.exists_pieceStart_on_loop hp
+  obtain ⟨J, hj, hJ⟩ := exists_full_with_head hl (eq.trans he)
+  exact start_mem_of_mem_maximalArcs (A.mem_maximalArcs_hullPlaces hi) hj
+    (show head J ∈ A.pieceStarts from hJ.symm ▸ hx)
 
 /-- Even a full-loop interval starts at a piece boundary, as needed for the ordered
 contraction in [WL] `def:groups-of-step`. -/
@@ -467,6 +568,28 @@ theorem head_mem_pieceStarts {I} (hi : I ∈ A.toInsertionGroup.intervals) :
     CyclicArc.head I ∈ A.pieceStarts := by
   exact I.2.len_le.eq_or_lt.elim (A.head_mem_pieceStarts_of_full hi)
     (A.head_mem_pieceStarts_of_lt hi)
+
+/-- No cut splits a member interval or a maximal piece of a linked class, even on a
+full loop or in the presence of overlapping old occurrences ([WL] `def:groups-of-step`). -/
+theorem head_eq_of_mem_factor {I J} (hi : I ∈ A.toInsertionGroup.intervals)
+    (hj : J ∈ A.factors) (hp : head I ∈ places J) : head J = head I := by
+  exact (A.head_mem_pieceStarts hi).2 J hj hp
+
+/-- Each interval starts at an actual factor head or an interval head of an old
+occurrence ([WL] `def:groups-of-step`). In the latter case the cut can fall between
+factors, on a background transport. -/
+theorem exists_piece_head {I} (hi : I ∈ A.toInsertionGroup.intervals) :
+    ∃ J, head J = head I ∧ (J ∈ A.factors ∨
+      ∃ v, .inl (.inr v) ∈ A.constituents ∧ ∃ W ∈ v.1, J ∈ W.2.intervals) := by
+  obtain ⟨u, hu, h⟩ := (A.head_mem_pieceStarts hi).1
+  rcases u with ((W | v) | M)
+  · obtain ⟨J, hj, he⟩ := h
+    exact ⟨J, he, .inl (.inl ⟨W, hu, hj⟩)⟩
+  · obtain ⟨W, hw, J, hj, he⟩ := Set.mem_iUnion₂.1 h
+    exact ⟨J, he, .inr ⟨v, hu, W, hw, hj⟩⟩
+  · obtain ⟨R, hr, J, hj, hp⟩ := A.isTerm.touchingValid.exists_groupPiece hu h.1
+    have hf : J ∈ A.factors := .inr ⟨M, hu, R, hr, hj⟩
+    exact ⟨J, A.head_eq_of_mem_factor hi hf hp, .inl hf⟩
 
 /-- The filled arc set is partitioned by its maximal arcs, with a single arc in the
 one-loop case ([WL] `def:groups-of-step`). Localisation cubes are collected by body. -/

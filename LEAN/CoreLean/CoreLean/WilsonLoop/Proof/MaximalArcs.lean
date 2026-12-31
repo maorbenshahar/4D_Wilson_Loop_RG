@@ -78,15 +78,20 @@ open scoped Classical in
 def startRank (E : Set (Σ c, Fin (P c))) (I : Σ c, CyclicArc (P c)) : ℕ :=
   if ⟨I.1, I.2.start⟩ ∈ E then I.2.start.val else P I.1 + I.2.start.val
 
+/-- Maximal arcs with the prescribed tie breaking, also for an arbitrary family
+of loops ([WL] `def:groups-of-step`). -/
+def maximalArcSet (S E : Set (Σ c, Fin (P c))) : Set (Σ c, CyclicArc (P c)) :=
+  {I | 0 < I.2.len ∧ (places I : Set _) ⊆ S ∧
+    (∀ J, places I ⊆ places J → (places J : Set _) ⊆ S → places J ⊆ places I) ∧
+    ∀ J, places J = places I → startRank E I ≤ startRank E J}
+
 variable [Finite κ]
 
 open scoped Classical in
 /-- The maximal nonempty arcs in `S`, preferring starts in `E` and breaking remaining
 ties by the least index ([WL] `def:groups-of-step`). -/
 def maximalArcs (S E : Set (Σ c, Fin (P c))) : Finset (Σ c, CyclicArc (P c)) :=
-  (Set.toFinite {I | 0 < I.2.len ∧ (places I : Set _) ⊆ S ∧
-    (∀ J, places I ⊆ places J → (places J : Set _) ⊆ S → places J ⊆ places I) ∧
-    ∀ J, places J = places I → startRank E I ≤ startRank E J}).toFinset
+  (Set.toFinite (maximalArcSet S E)).toFinset
 
 omit [DecidableEq κ] in
 /-- Membership in the ranked family of maximal arcs ([WL] `def:groups-of-step`). -/
@@ -94,44 +99,64 @@ theorem mem_maximalArcs : I ∈ maximalArcs S E ↔
     0 < I.2.len ∧ (places I : Set _) ⊆ S ∧
     (∀ J, places I ⊆ places J → (places J : Set _) ⊆ S → places J ⊆ places I) ∧
     ∀ J, places J = places I → startRank E I ≤ startRank E J := by
-  simp only [maximalArcs, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
+  simp only [maximalArcs, Set.Finite.mem_toFinset, maximalArcSet, Set.mem_ofPred_eq]
 
-/-- Maximal arcs cover the set ([WL] `def:groups-of-step`). -/
-theorem mem_biUnion_maximalArcs {p} :
-    p ∈ (maximalArcs S E).biUnion places ↔ p ∈ S := by
+omit [DecidableEq κ] in
+/-- The finite enumeration has exactly the specified arcs ([WL] `def:groups-of-step`). -/
+theorem mem_maximalArcSet_iff : I ∈ maximalArcSet S E ↔ I ∈ maximalArcs S E :=
+  mem_maximalArcs.symm
+
+omit [DecidableEq κ] [Finite κ] in
+/-- The arcs through one place form a finite set even on an arbitrary family
+of loops, so a maximal arc contains it ([WL] `def:groups-of-step`). -/
+theorem exists_mem_maximalArcSet {p} (hp : p ∈ S) :
+    ∃ I ∈ maximalArcSet S E, p ∈ places I := by
   classical
-  rw [mem_biUnion]
-  refine ⟨fun ⟨_, hi, hp⟩ ↦ (mem_maximalArcs.1 hi).2.1 hp, fun hp ↦ ?_⟩
-  let T := (Set.toFinite {I : Σ c, CyclicArc (P c) |
-    p ∈ places I ∧ (places I : Set _) ⊆ S}).toFinset
+  have fin {T : Set (Σ c, CyclicArc (P c))} (h : ∀ I ∈ T, p ∈ places I) : T.Finite := by
+    refine (Set.finite_range (fun a : CyclicArc (P p.1) ↦
+      (⟨p.1, a⟩ : Σ c, CyclicArc (P c)))).subset ?_
+    rintro ⟨c, a⟩ ha
+    obtain rfl : p.1 = c := fst_eq_of_mem_places (h _ ha)
+    exact ⟨a, rfl⟩
+  let T := (fin (T := {I | p ∈ places I ∧ (places I : Set _) ⊆ S}) fun _ h ↦ h.1).toFinset
   have ht : T.Nonempty := by
     rcases p with ⟨c, x⟩
     refine ⟨⟨c, x, 1, x.pos⟩, ?_⟩
     simpa [T, places, positions, pos, Nat.mod_eq_of_lt x.isLt] using hp
   obtain ⟨I, hi, hmax⟩ := T.exists_max_image (fun I ↦ #(places I)) ht
   obtain ⟨hpi, his⟩ : p ∈ places I ∧ (places I : Set _) ⊆ S := (Set.Finite.mem_toFinset _).1 hi
-  let U := (Set.toFinite {J | places J = places I}).toFinset
+  let U := (fin (T := {J | places J = places I}) fun J h ↦
+    (show places J = places I from h).symm ▸ hpi).toFinset
   obtain ⟨J, hj, hmin⟩ := U.exists_min_image (startRank E) ⟨I, by simp [U]⟩
   have he : places J = places I := (Set.Finite.mem_toFinset _).1 hj
-  refine ⟨J, mem_maximalArcs.2 ?_, he.symm ▸ hpi⟩
+  refine ⟨J, ?_, he.symm ▸ hpi⟩
+  simp only [maximalArcSet, Set.mem_ofPred_eq]
   rw [← card_places, he]
   refine ⟨card_pos.2 ⟨_, hpi⟩, his, fun K hk hs ↦ ?_, fun K hk ↦ ?_⟩
   · exact (eq_of_subset_of_card_le hk (hmax K ((Set.Finite.mem_toFinset _).2
       ⟨hk hpi, hs⟩))).symm.subset
   · exact hmin K ((Set.Finite.mem_toFinset _).2 hk)
 
-omit [DecidableEq κ] in
-/-- Distinct maximal intervals have no common bond ([WL] `def:groups-of-step`). -/
-theorem pairwiseDisjoint_maximalArcs :
-    (maximalArcs S E : Set (Σ c, CyclicArc (P c))).PairwiseDisjoint places := by
+/-- Maximal arcs cover the set ([WL] `def:groups-of-step`). -/
+theorem mem_biUnion_maximalArcs {p} :
+    p ∈ (maximalArcs S E).biUnion places ↔ p ∈ S := by
+  rw [mem_biUnion]
+  refine ⟨fun ⟨_, hi, hp⟩ ↦ (mem_maximalArcs.1 hi).2.1 hp, fun hp ↦ ?_⟩
+  obtain ⟨I, hi, hp⟩ := exists_mem_maximalArcSet (E := E) hp
+  exact ⟨I, mem_maximalArcSet_iff.1 hi, hp⟩
+
+omit [DecidableEq κ] [Finite κ] in
+/-- Distinct maximal pieces have no common bond ([WL] `def:groups-of-step`). -/
+theorem pairwiseDisjoint_maximalArcSet :
+    (maximalArcSet S E).PairwiseDisjoint places := by
   classical
   intro I hi J hj hne
   by_contra h
   obtain ⟨p, hpi, hpj⟩ := not_disjoint_iff.1 h
   have e := (fst_eq_of_mem_places hpi).symm.trans (fst_eq_of_mem_places hpj)
   obtain ⟨K, hk⟩ := exists_places_eq_union h
-  obtain ⟨-, his, him, hir⟩ := mem_maximalArcs.1 hi
-  obtain ⟨-, hjs, hjm, hjr⟩ := mem_maximalArcs.1 hj
+  obtain ⟨-, his, him, hir⟩ := hi
+  obtain ⟨-, hjs, hjm, hjr⟩ := hj
   have hs : (places K : Set _) ⊆ S := by rw [hk, coe_union]; exact Set.union_subset his hjs
   have hik : places I ⊆ places K := by rw [hk]; exact subset_union_left
   have hjk : places J ⊆ places K := by rw [hk]; exact subset_union_right
@@ -151,22 +176,35 @@ theorem pairwiseDisjoint_maximalArcs :
   exact hne (by rw [hab])
 
 omit [DecidableEq κ] in
-/-- Whenever a maximal interval admits a prescribed start, its chosen start is
-prescribed ([WL] `def:groups-of-step`). -/
-theorem start_mem_of_mem_maximalArcs (h : I ∈ maximalArcs S E)
+/-- Distinct maximal intervals have no common bond ([WL] `def:groups-of-step`). -/
+theorem pairwiseDisjoint_maximalArcs :
+    (maximalArcs S E : Set (Σ c, CyclicArc (P c))).PairwiseDisjoint places :=
+  fun _ hi _ hj ↦ pairwiseDisjoint_maximalArcSet
+    (mem_maximalArcSet_iff.2 hi) (mem_maximalArcSet_iff.2 hj)
+
+omit [DecidableEq κ] [Finite κ] in
+/-- Ranking selects a prescribed start if one is available ([WL] `def:groups-of-step`). -/
+theorem start_mem_of_mem_maximalArcSet (h : I ∈ maximalArcSet S E)
     (he : places J = places I) (hj : ⟨J.1, J.2.start⟩ ∈ E) : ⟨I.1, I.2.start⟩ ∈ E := by
-  have hle := (mem_maximalArcs.1 h).2.2.2 J he
+  have hle := h.2.2.2 J he
   have e : J.1 = I.1 := fst_eq_of_mem_places (I := I)
     (he ▸ mem_places_mk.2 (start_mem_positions (a := J.2) (by
       rw [← card_positions]
       have := congrArg Finset.card he
       rw [card_places, card_places] at this
       rw [card_positions, this]
-      exact (mem_maximalArcs.1 h).1)))
+      exact h.1)))
   by_contra hn
   rw [startRank, startRank, ite_eq_left hj, ite_eq_right hn] at hle
   have := congrArg P e
   omega
+
+omit [DecidableEq κ] in
+/-- Whenever a maximal interval admits a prescribed start, its chosen start is
+prescribed ([WL] `def:groups-of-step`). -/
+theorem start_mem_of_mem_maximalArcs (h : I ∈ maximalArcs S E)
+    (he : places J = places I) (hj : ⟨J.1, J.2.start⟩ ∈ E) : ⟨I.1, I.2.start⟩ ∈ E :=
+  start_mem_of_mem_maximalArcSet (mem_maximalArcSet_iff.2 h) he hj
 
 omit [DecidableEq κ] in
 /-- If all intervals are on one loop, taking the hull gives a single interval
