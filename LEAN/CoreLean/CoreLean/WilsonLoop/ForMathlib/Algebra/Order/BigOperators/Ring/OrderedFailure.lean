@@ -25,6 +25,10 @@ where all the preceding factors of the first product are positive.
   excess is at most `∑ i, (∏_{j < i} a j) * e i`.
 * `Finset.posPart_prod_sub_prod_sub_failure_le_one_sub`: the same remainder is at most
   `1 - ∏ a`.
+* `Finset.posPart_mul_prod_mul_sub_failure_le`: the excess with one further factor before and one
+  after the ordered product. These two factors have no allowance.
+* `mul_sub_mul_le_mul_one_sub_add`: the comparison of a factor which is itself a product of two
+  factors, where the second factors are compared only if the first one is positive.
 
 ## Implementation notes
 
@@ -35,7 +39,7 @@ comparison of every pair of factors.
 
 ## References
 
-Supplement `sec:two-run-density-operation`, `eq:excess-tests`.
+Supplement `sec:two-run-density-operation`, `eq:excess-tests`; Core `eq:operation-factors`.
 -/
 
 public section
@@ -139,4 +143,93 @@ theorem posPart_prod_sub_prod_sub_failure_le_one_sub (ha : ∀ i ∈ s, a i ∈ 
   rw [posPart_def]
   exact sup_le (by linarith [mul_nonneg (sum_nonneg hd) hfailure]) hfailure
 
+/-- **The excess of an ordered product with a first and a last factor** (Supplement
+`eq:excess-tests`, for the products of Core `eq:operation-factors`). The products are
+`p * ∏ a * u` and `q * ∏ b * v`. The changes of the first and of the last factor cost `x` and
+`y`, and only the ordered factors have an allowance `d i`.
+
+All comparisons are made only where the second product is larger. The factors `a i` and `b i` are
+compared only after a positive prefix `p * ∏_{j < i} a j`, and `u` and `v` only if `p * ∏ a` is
+positive. No bound on the first factor `q` is needed. -/
+theorem posPart_mul_prod_mul_sub_failure_le {p q u v x y : R} (hp : p ∈ Set.Icc 0 1)
+    (hu : u ∈ Set.Icc 0 1) (hv : v ∈ Set.Icc 0 1) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (ha : ∀ i ∈ s, a i ∈ Set.Icc 0 1) (hb : ∀ i ∈ s, b i ∈ Set.Icc 0 1)
+    (hd : ∀ i ∈ s, 0 ≤ d i) (he : ∀ i ∈ s, 0 ≤ e i)
+    (hfirst : p * (∏ i ∈ s, a i) * u < q * (∏ i ∈ s, b i) * v → q ≤ p + x)
+    (hlast : p * (∏ i ∈ s, a i) * u < q * (∏ i ∈ s, b i) * v →
+      0 < p * ∏ i ∈ s, a i → v ≤ u + y)
+    (h : p * (∏ i ∈ s, a i) * u < q * (∏ i ∈ s, b i) * v → ∀ i ∈ s,
+      0 < p * ∏ j ∈ s with j < i, a j → a i < b i → b i - a i ≤ d i * (1 - a i) + e i) :
+    (q * (∏ i ∈ s, b i) * v - p * (∏ i ∈ s, a i) * u -
+        (∑ i ∈ s, d i) * (1 - p * (∏ i ∈ s, a i) * u))⁺ ≤
+      x + (∑ i ∈ s, (p * ∏ j ∈ s with j < i, a j) * e i) + (p * ∏ i ∈ s, a i) * y := by
+  have hprefix : ∀ i ∈ s, 0 ≤ ∏ j ∈ s with j < i, a j := fun i _ ↦
+    prod_nonneg fun j hj ↦ (ha j (mem_filter.1 hj).1).1
+  have hA0 : 0 ≤ ∏ i ∈ s, a i := prod_nonneg fun i hi ↦ (ha i hi).1
+  have hA1 : ∏ i ∈ s, a i ≤ 1 := prod_le_one₀ (fun i hi ↦ (ha i hi).1) fun i hi ↦ (ha i hi).2
+  have hB0 : 0 ≤ ∏ i ∈ s, b i := prod_nonneg fun i hi ↦ (hb i hi).1
+  have hB1 : ∏ i ∈ s, b i ≤ 1 := prod_le_one₀ (fun i hi ↦ (hb i hi).1) fun i hi ↦ (hb i hi).2
+  have hpA0 : 0 ≤ p * ∏ i ∈ s, a i := mul_nonneg hp.1 hA0
+  have hD : 0 ≤ ∑ i ∈ s, d i := sum_nonneg hd
+  have hsum : 0 ≤ ∑ i ∈ s, (p * ∏ j ∈ s with j < i, a j) * e i :=
+    sum_nonneg fun i hi ↦ mul_nonneg (mul_nonneg hp.1 (hprefix i hi)) (he i hi)
+  have hpAu : p * (∏ i ∈ s, a i) * u ≤ 1 :=
+    (mul_le_of_le_one_right hpA0 hu.2).trans ((mul_le_of_le_one_right hp.1 hA1).trans hp.2)
+  rw [posPart_def]
+  refine sup_le ?_ (by positivity)
+  obtain hle | hlt := le_or_gt (q * (∏ i ∈ s, b i) * v) (p * (∏ i ∈ s, a i) * u)
+  · linarith [mul_nonneg hD (sub_nonneg.2 hpAu), mul_nonneg hpA0 hy]
+  -- the first factor
+  have h₀ : (q - p) * ((∏ i ∈ s, b i) * v) ≤ x :=
+    (mul_le_mul_of_nonneg_right (sub_le_iff_le_add'.2 (hfirst hlt)) (mul_nonneg hB0 hv.1)).trans
+      (mul_le_of_le_one_right hx ((mul_le_of_le_one_right hB0 hv.2).trans hB1))
+  -- the last factor
+  have h₁ : p * (∏ i ∈ s, a i) * (v - u) ≤ p * (∏ i ∈ s, a i) * y := by
+    obtain hzero | hpos := hpA0.eq_or_lt
+    · simp [← hzero]
+    · exact mul_le_mul_of_nonneg_left (sub_le_iff_le_add'.2 (hlast hlt hpos)) hpA0
+  -- the ordered factors, after a positive first factor
+  have h₂ : p * ((∏ i ∈ s, b i - ∏ i ∈ s, a i) * v) ≤
+      (∑ i ∈ s, d i) * (1 - p * (∏ i ∈ s, a i) * u) +
+        ∑ i ∈ s, (p * ∏ j ∈ s with j < i, a j) * e i := by
+    obtain hzero | hpos := hp.1.eq_or_lt
+    · simpa [← hzero] using hD
+    have hmiddle := (le_posPart _).trans <| posPart_prod_sub_prod_sub_failure_le ha hb hd he
+      fun _ i hi hi0 ↦ h hlt i hi (mul_pos hpos hi0)
+    have hbound : 0 ≤ (∑ i ∈ s, d i) * (1 - ∏ i ∈ s, a i) +
+        ∑ i ∈ s, (∏ j ∈ s with j < i, a j) * e i :=
+      add_nonneg (mul_nonneg hD (sub_nonneg.2 hA1))
+        (sum_nonneg fun i hi ↦ mul_nonneg (hprefix i hi) (he i hi))
+    have hfailure : p * (1 - ∏ i ∈ s, a i) ≤ 1 - p * (∏ i ∈ s, a i) * u := by
+      linarith [mul_le_of_le_one_right hpA0 hu.2, hp.2]
+    calc p * ((∏ i ∈ s, b i - ∏ i ∈ s, a i) * v)
+        ≤ p * ((∑ i ∈ s, d i) * (1 - ∏ i ∈ s, a i) +
+            ∑ i ∈ s, (∏ j ∈ s with j < i, a j) * e i) :=
+          mul_le_mul_of_nonneg_left
+            ((mul_le_mul_of_nonneg_right (sub_le_iff_le_add'.1 hmiddle) hv.1).trans
+              (mul_le_of_le_one_right hbound hv.2)) hp.1
+      _ = (∑ i ∈ s, d i) * (p * (1 - ∏ i ∈ s, a i)) +
+            ∑ i ∈ s, (p * ∏ j ∈ s with j < i, a j) * e i := by
+          simp only [mul_add, mul_sum, mul_assoc, mul_left_comm p]
+      _ ≤ _ := by gcongr
+  linarith
+
 end Finset
+
+/-- **The change of a product of two factors** (Supplement `eq:excess-tests`, for the pair
+`φ_m θ̄_j` of a stage in Core `eq:operation-factors`). The allowance `d` of the second factor
+becomes an allowance `d * (1 - f' * t')` of the product. The second factors `t` and `t'` are
+compared only if `f'` is positive. -/
+theorem mul_sub_mul_le_mul_one_sub_add {R : Type*} [CommRing R] [LinearOrder R]
+    [IsStrictOrderedRing R] {f f' t t' d e w : R} (hf' : f' ∈ Set.Icc 0 1)
+    (ht : t ∈ Set.Icc 0 1) (hd : 0 ≤ d) (he : 0 ≤ e) (hf : f ≤ f' + e)
+    (h : 0 < f' → t ≤ t' + d * (1 - t') + w) :
+    f * t - f' * t' ≤ d * (1 - f' * t') + (e + f' * w) := by
+  have h₁ : (f - f') * t ≤ e :=
+    (mul_le_mul_of_nonneg_right (sub_le_iff_le_add'.2 hf) ht.1).trans
+      (mul_le_of_le_one_right he ht.2)
+  have h₂ : f' * (t - t') ≤ f' * (d * (1 - t') + w) := by
+    obtain hzero | hpos := hf'.1.eq_or_lt
+    · simp [← hzero]
+    · exact mul_le_mul_of_nonneg_left (by linarith [h hpos]) hf'.1
+  linarith [mul_le_mul_of_nonneg_left hf'.2 hd]
