@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Proof.OperationLetters
 import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.PolymerComponentSum
 import CoreLean.WilsonLoop.Proof.PolymerExponent
+import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
@@ -180,6 +181,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- a member (`lem:tree-bound`(ii)) bounds the sum over the pairs of a marked polymer and its
   -- touched members, of the products over its components and members.
   have _ := @MarkedConstituent.rootedSumLE_polymer_touched.{0}
+  -- `prop:rooted-sums`(v) supplies both neighbour sums for `lem:tree-bound`(ii)
+  -- on coarse components and touched members.
+  have _ := @DressedLoopForm.IsDressed.polymer_neighbour_sums.{0}
   trivial
 
 /-! ## Old occurrences -/
