@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
@@ -314,6 +315,7 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
