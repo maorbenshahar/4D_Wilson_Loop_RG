@@ -1,22 +1,13 @@
 module
 
-import CoreLean.WilsonLoop.Proof.AffineTwoRuns
-import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
-import CoreLean.WilsonLoop.Core.DataOperatorKernels
-import CoreLean.WilsonLoop.Core.TwoRunLinearising
-import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
-import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
-import CoreLean.WilsonLoop.Core.StraightLiftBounds
-import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergence
-import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -204,6 +195,7 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
 
+open ParameterConstants.TubeSetting in
 /-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
 `S-prop:dressed-loops-two-runs` on the young pairs, for every construction with the densities of
 the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
@@ -271,11 +263,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- (eq:coupling-differences, eq:beta-definition).
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
   -- Supplement `lem:cell-identity` and `lem:affine-two-runs` at a common physical scale.
-  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
-  have _ := @affineActionHessian_eq
-  have _ := @cellIdentity_infiniteVolume
-  have _ := @exists_unit_curvature
-  have _ := @abs_beta_sub_le
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_affine_counterterms
   -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
   -- `lem:two-run-recursion`).
   have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
@@ -308,36 +296,18 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
-  -- S-lem:tensor-divergence for S-prop:two-run-gradients
-  have _ := @exists_divergenceForms_of_bounded.{0}
-  have _ := @TensorDivergence.exists_covariantForms_of_tensor
-  have _ := @TensorDivergence.norm_pairing_le
-  have _ := @exists_forms_of_tensorDivergence
-  have _ := @SecondEntryForms.IsFormFrom.isFormOf
-  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
-  have _ := @IsShellDist.sum_mul_defect_le.{0}
-  -- Compose the lifted propagator with each source operator in the block estimate.
-  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
-  have _ := @le_weightedShellNorm.{0}
-  have _ := @weightedShellNorm_le.{0}
-  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_tensor_divergence
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_shell_reduction
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_block_kernels
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
-  -- Supplement `S-lem:difference-near-function` (i), for the two-run potentials.
-  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
   have _ := @exists_landauFieldNorm_green_divergence_le
-  -- S-prop:data-operators(ii), (iii)
-  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
-  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
-  have _ := @DataShell.data_defect_le.{0}
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_data_operators
   -- S-lem:two-lattice-current Step 1
   have _ := @Complex.iteratedDeriv_comp_quadratic_eq_zero_of_isBigO.{0, 0, 0}
   have _ := @Complex.weightedCubic_eq_iteratedDeriv.{0, 0, 0}
@@ -348,50 +318,20 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_inv_pow_three_smul_sub_weightedCubic_le.{0, 0, 0}
   -- S-prop:scalar-defect, the differences
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
-  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_bounds
   have _ := @boundaryDegree_eq_zero
   have _ := @SequenceOperators.scalarBoundarySource_eq_zero
-  have _ := @SequenceOperators.norm_scalarBoundarySource_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
-  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
-  have _ := @exists_norm_localised_artefact_le
-  have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_localised_artefact
   -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.
   have _ := @Lattices.SeqDom.exists_isLocalShift_univ
   have _ := @Lattices.SeqDom.IsLocalShift.N0_fine
-  -- S-prop:scalar-defect for P-prop:local-defect
-  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
-  have _ := @SequenceOperators.norm_averagingSource_le
-  have _ := @exists_scalarDefect_sources
-  -- Supplement `lem:two-run-linearising`, abstract (instance after
-  -- `lem:two-run-parameter-operators`, #46).
-  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
-  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
-  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
-  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
-  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
-  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
-  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
-  have _ := @MultiscaleAverages.pairForm1_straightLiftT
-  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
-  -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
-  have _ := @exists_changeOfBase
-  have _ := @exists_changeOfBase_forms
-  -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
-  have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @fixedPoint_sub_source.{0, 0}
-  have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
-  -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
-  have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
-  have _ := @parameter_expansion_sub.{0, 0}
-  have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
-  -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
-  have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
-  have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
-  have _ := @Complex.norm_mixedDiff_le.{0}
-  have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_sources
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_linearising
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_straight_lift
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_change_of_base
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_parameter_fields
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_remainder
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_integrals
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
