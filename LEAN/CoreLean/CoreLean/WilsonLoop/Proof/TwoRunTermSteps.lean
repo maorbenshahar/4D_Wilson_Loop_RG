@@ -28,6 +28,8 @@ public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
+import CoreLean.WilsonLoop.Core.GaugeFixingDefect
+import CoreLean.WilsonLoop.Core.ThreeKernelShell
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -423,6 +425,11 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- first order in the remainder and source.
   have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
   have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
+  -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
+  have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
+  have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
+  have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
+  have _ := @GaugeFixing.data_sub_fst_eq.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

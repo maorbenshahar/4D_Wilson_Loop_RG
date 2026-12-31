@@ -4,6 +4,8 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+import CoreLean.WilsonLoop.Core.GaugeFixingDefect
+import CoreLean.WilsonLoop.Core.ThreeKernelShell
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -187,6 +189,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @dressedLoopStepInputs_runs
   have _ := @dressedLoopStepInputs_groups
   have _ := @dressedLoopStepInputs_two_runs
+  -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
+  have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
+  have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
+  have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
+  have _ := @GaugeFixing.data_sub_fst_eq.{0, 0, 0, 0, 0, 0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
