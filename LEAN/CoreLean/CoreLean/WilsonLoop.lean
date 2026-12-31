@@ -5538,6 +5538,7 @@ public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellBox
 public import CoreLean.WilsonLoop.Proof.RegularCellCovariance
 public import CoreLean.WilsonLoop.Proof.RegularCellDomains
+public import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues
