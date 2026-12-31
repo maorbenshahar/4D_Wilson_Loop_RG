@@ -26,6 +26,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+import CoreLean.WilsonLoop.Proof.TwoRunMultiplierTests
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
@@ -394,6 +395,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
   have _ := @parameter_expansion_sub.{0, 0}
   have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  -- Supplement `lem:two-run-multipliers`, the comparison of the multipliers on the layers, for the
+  -- tests at one bond of `lem:two-run-free-data`.
+  have _ := @mul_norm_sub_le_of_layer_tests.{0, 0}
+  have _ := @mul_norm_multiplier_sub_le_of_layer_tests
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
   have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
