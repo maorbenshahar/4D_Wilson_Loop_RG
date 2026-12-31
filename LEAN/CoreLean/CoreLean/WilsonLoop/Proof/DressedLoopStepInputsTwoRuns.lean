@@ -67,6 +67,7 @@ import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
+import CoreLean.WilsonLoop.Proof.StageGaugeCoupling
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
@@ -381,6 +382,14 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- in the density cancel the explicit volumes of the coordinates, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
+  -- averages of the two runs over the same Haar variables, with equal transports in the gauge
+  -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
+  have _ := @Label.measurePreserving_stageGaugeCoupling
+  have _ := @Label.transport_stageGaugeCoupling
+  have _ := @Label.norm_stageGaugeCoupling_sub
+  have _ := @Label.stageGaugeCoupling_of_transport_eq
+  have _ := @Label.stageGaugeCoupling_symm_stageGaugeCoupling
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
