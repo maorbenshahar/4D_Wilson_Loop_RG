@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+import CoreLean.WilsonLoop.Proof.InsertionTransport
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
@@ -92,6 +93,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
   have _ := @PairOn.HolomorphicOn.sub_smul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  -- `eq:group-product`: the transports between the factors of a contraction cost `e^{a r n(W)}`,
+  -- each traversal once; along all the intervals this bounds the subtracted transport.
+  have _ := @InsertionGroup.norm_tprod_transportC_le.{0}
+  have _ := @StepGroup.prodSize_transport_le.{0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
