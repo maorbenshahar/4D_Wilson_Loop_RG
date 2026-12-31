@@ -5471,6 +5471,7 @@ public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 public import CoreLean.WilsonLoop.Proof.PolymerExponent
 public import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+public import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingRegrouping

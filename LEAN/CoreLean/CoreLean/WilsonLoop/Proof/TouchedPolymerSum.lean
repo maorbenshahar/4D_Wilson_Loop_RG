@@ -61,6 +61,16 @@ theorem SimpleGraph.RootedSumLE.comap_of_sum_le {V W X : Type*}
   obtain ⟨hws, he⟩ := mem_filter.mp hw
   exact ⟨(hs w hws).2, he⟩
 
+/-- The first and the last condition of [WL] `eq:count-conditions` bound the component factor
+`L⁴ exp(-κ')` of `prop:rooted-sums`(iv),(v) by one. -/
+theorem CoreLean.WilsonLoop.pow_four_mul_exp_neg_le_one {ν Λ κ' : ℝ} {L : ℕ} (hΛ : 1 ≤ Λ)
+    (hν : ν ≤ 1 / (1.2 * 10 ^ 6 * Λ))
+    (hκ : (L : ℝ) ^ 4 * exp (-κ') ≤ ν / (160000 * unitConstant Λ)) :
+    (L : ℝ) ^ 4 * exp (-κ') ≤ 1 := by
+  have hu := one_le_unitConstant hΛ
+  have hν' : ν ≤ 1 := hν.trans ((div_le_one (by positivity)).mpr (by linarith only [hΛ]))
+  exact hκ.trans ((div_le_one (by positivity)).mpr (by linarith only [hν', hu]))
+
 namespace CoreLean.WilsonLoop.DressedLoopForm.IsDressed
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Fintype κ]
@@ -156,9 +166,7 @@ theorem rootedSumLE_touched_majorant
   have hΛ₁ : 1 ≤ Λ := by linarith only [hΛ]
   have hν' : c.ν ≤ 1 / (1.2 * 10 ^ 6) := hν.trans
     (one_div_le_one_div_of_le (by norm_num) (le_mul_of_one_le_right (by norm_num) hΛ₁))
-  have hA : (C.L : ℝ) ^ 4 * exp (-κ') ≤ 1 := by
-    have hu' := one_le_unitConstant hΛ₁
-    exact hκ.trans ((div_le_one (by positivity)).mpr (by linarith only [hν', hu']))
+  have hA := pow_four_mul_exp_neg_le_one hΛ₁ hν hκ
   have hexp : 2 * exp (198 * c.ν + 1 / 50) ≤ 3 := by
     refine le_trans ?_ RetainedSmallField.two_exp_le_three
     exact mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by linarith only [hν'])) (by norm_num)
