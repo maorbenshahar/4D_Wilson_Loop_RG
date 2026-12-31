@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.StraightLiftConfig
+import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
@@ -423,6 +424,9 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
   have _ := @MultiscaleAverages.straightLift_congr_config
   have _ := @MultiscaleAverages.straightLiftT_congr_config
+  -- `lem:change-of-base`(iii): the operators in a local gauge at one site, for `p_Δ`.
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_le_on_box
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_const_le_on_box
   have _ := @ChangeOfBase.grid_spacing_zero_seq
   have _ := @RetainedSmallField.DivergenceFormsOn.offDiag_on_finset
   -- `lem:regular-real-points`: the sites and the real boxes of the Hölder numbers within `6a₀` of
