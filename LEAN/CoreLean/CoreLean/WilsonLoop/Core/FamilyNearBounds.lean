@@ -3,9 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
-public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
+public import CoreLean.WilsonLoop.Core.LevelSite
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
+public import CoreLean.WilsonLoop.Core.SameNumbers
+public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
@@ -126,23 +128,21 @@ namespace CubeSystem
 
 variable (C : CubeSystem)
 
-/-- **The point of `T^{(j)}` of a point of the torus** (upstream's coordinates `crd`, on the points
-of `T^{(j)}`), for the torus sequence of a cube system. -/
+/-- **The point of `T^{(j)}` of a point of the torus**, `DomainSeq.siteAt` for the torus sequence of
+a cube system. -/
 def siteAt {j : ℕ} (hj : j ≤ C.k) (z : Tor (ellT C.L C.mT)) : (C.cells j hj).Idx :=
-  (crd C.seqDom j z).cast (C.toScales.cellNum_eq_nn hj).symm
+  (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).siteAt hj z
 
 /-- A point of `T^{(j)}` of the torus is the centre of the cell of its point. -/
 theorem emb_centre_siteAt {j : ℕ} (hj : j ≤ C.k) {z : Tor (ellT C.L C.mT)}
     (hz : z ∈ T C.L C.k C.mT j) : C.emb ((C.cells j hj).centre (C.siteAt hj z)) = z :=
-  (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).emb_centre_crd hj hz
+  DomainSeq.emb_centre_siteAt _ hj hz
 
 /-- The point of the centre of a cell is the cell. -/
 @[simp]
 theorem siteAt_emb_centre {j : ℕ} (hj : j ≤ C.k) (y : (C.cells j hj).Idx) :
-    C.siteAt hj (C.emb ((C.cells j hj).centre y)) = y := by
-  refine (congrArg (fun x : Site _ ↦ x.cast (C.toScales.cellNum_eq_nn hj).symm)
-    ((DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).crd_emb_centre hj y)).trans ?_
-  exact Site.cast_symm_cast _ _
+    C.siteAt hj (C.emb ((C.cells j hj).centre y)) = y :=
+  DomainSeq.siteAt_emb_centre _ hj y
 
 end CubeSystem
 
@@ -246,12 +246,15 @@ def CubeSystem.ofLiftForm (C : CubeSystem)
     (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG) : Form1 N C.size :=
   Form1.cast C.size_eq_N0.symm (liftForm hG A)
 
+/-- The values of the `1`-form of a field with values in `𝔤^c` lie in `𝔤^c`. -/
 theorem CubeSystem.ofLiftForm_mem_lieC
     (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG) (μ : Fin 4)
     (x : Site C.size) : C.ofLiftForm A μ x ∈ G.lieC := by
   rw [ofLiftForm, Form1.cast_apply_eq]
   exact (A μ _).2
 
+/-- The `1`-form of a field, transported back to upstream's fine lattice, is upstream's
+`liftForm`. -/
 theorem CubeSystem.cast_ofLiftForm
     (A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG) :
     Form1.cast C.size_eq_N0 (C.ofLiftForm A) = liftForm hG A := by
@@ -410,7 +413,7 @@ theorem exists_hasNearBounds_toTermFamily (hG : G.LieInput) (R₀ : SeqDom)
   have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
   exact H C.seqDom P.setting.pair hCL hP hϱ
     (P.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega))
-    (hβ.trans_eq hP.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.symm) (Nat.succ_pos j) hj c hm
+    (hβ.trans_eq hP.βb_eq.symm) (Nat.succ_pos j) hj c hm
     (min_le_right _ _) hE₀ _ hEm
 
 end Main

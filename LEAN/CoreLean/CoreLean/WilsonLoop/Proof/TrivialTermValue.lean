@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.RIntegratedTop
 public import CoreLean.WilsonLoop.Core.TrivialStepReach
 public import CoreLean.WilsonLoop.Core.TrivialStepTermContinuity
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
+public import CoreLean.WilsonLoop.Proof.RunFlatTerm
 
 /-!
 # The terms of `ϱ^h_n` with the label of `ℓ₀` at the trivial field — [WL] `eq:flat-value-ratio`
@@ -104,22 +105,17 @@ positive at a block field once the fresh density has one** (Core, `def:r-operati
 `sec:reference-gas`): the operation `𝐑` of the order `n + 1` acts on the small and old components of
 the terms of `F T ϱ` (`RunData.oldComponents`), of which a term with the label of `ℓ₀` has none
 (`Label.smallOldComponents_eq_empty_of_Z_eq_empty`), so that it has integrals of the construction
-(`HasROperationData.of_eq_empty`) and is not dropped, and the new term formed from it is the old
-one in the block coordinate (`Density.HasContinuousPositiveTopTerm.rCoreMeanOn`). -/
+(`HasROperationData.of_noLargeFields`). The operation keeps the term, which is unchanged in
+the block coordinate (`Density.HasContinuousPositiveTopTerm.rCoreMeanOn`). -/
 theorem RunData.hasContinuousPositiveTopTerm_next {C : CubeSystem} (𝔇 : RunData C G) {n : ℕ}
     {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
     {𝔥 : ϱ.TermMarks hk.le} {a : ℝ} {U : Set (GField G (C.cellNum (n + 1)))}
     {V : GField G (C.cellNum (n + 1))} (h : (𝔇.fresh f hk a).HasContinuousPositiveTopTerm hk U V) :
     (𝔇.next f hk 𝔥 a).HasContinuousPositiveTopTerm hk U V := by
-  have hS : ∀ i, 𝔇.oldComponents f hk 𝔥 a i ⊆
-      ((𝔇.fresh f hk a).term i).label.smallOldComponents (𝔇.op (n + 1)).toOperationParams :=
-    Density.markedOldComponents_subset
-  refine h.rCoreMeanOn _ _ _ _ _ _ _ (fun i hi ↦ ?_) hS fun p ↦ ⟨𝔇.nextForm f hk 𝔥 a p⟩
-  have : Nonempty ((𝔇.fresh f hk a).term i).Field :=
-    ⟨(((𝔇.fresh f hk a).term i).blockEquiv (Label.Z_eq_empty_of_eq_top hi)
-      ⟨𝔇.freshForm f hk a i⟩).symm V⟩
-  exact DensityTerm.ComponentForm.HasROperationData.of_eq_empty _ <| Finset.subset_empty.1 <|
-    Label.smallOldComponents_eq_empty_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi) ▸ hS i
+  refine h.rCoreMeanOn _ _ _ _ _ _ _ (fun i hi ↦ ?_) Density.markedOldComponents_subset
+    fun p ↦ ⟨𝔇.nextForm f hk 𝔥 a p⟩
+  exact DensityTerm.ComponentForm.HasROperationData.of_noLargeFields _
+    (Label.noLargeFields_iff_eq_top.2 hi) (Density.markedOldComponents_subset i)
 
 namespace ParameterConstants.TubeSetting
 

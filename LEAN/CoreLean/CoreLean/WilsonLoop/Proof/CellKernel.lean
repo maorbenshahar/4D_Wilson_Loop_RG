@@ -1,68 +1,42 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.CellEnergySteps
+public import CoreLean.WilsonLoop.Core.CellKernelForm
+public import CoreLean.WilsonLoop.Core.CellKernelMoments
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
+public import CoreLean.WilsonLoop.Proof.FamilyMoments
 
 /-!
-# The kernel of a cell — Core `lem:cell-energy`, "The kernel of the cell"
+# The kernel of a cell of a family less its counterterm — Core `lem:cell-energy`
 
-The proof of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`,
-`sec:regular-values`) takes the coefficients `K(b, b')` of the second derivative at `0` of the sum
-`Φ_□` of a cell at the minimal configurations (`DensityConstants.cellPhi`), as a kernel
-`K_{μν}(x, y)` about the centre of the cell (`DensityConstants.cellKernel`).  It asserts that `Φ_□`
-is invariant under the constant gauge transformations, and the properties (W), (S), (Perm), (Dec)
-of a kernel of a cell (`IsCellKernel`).  The library proves these for the kernel of a part of the
-terms on upstream's lattice (`partialKernel`, `RegularFamily.IsRegular.isCellKernel_partialKernel`).
-This file identifies the two kernels and proves the step.
+The end of the step "The moments" of the proof of Core `lem:cell-energy`
+(`Continuum Limit Drafts/BALABAN_CORE.tex`): the moments `T_{μκ,νλ}` of the kernel of a cell of
+`𝐄 − β 𝒜` are at most `C E₀ (e^{−δ N} + e^{−δ N_r})`, `N = ℓ_𝕋/a_{j+1}`, `N_r = ℓ_r/a_{j+1}`, since
+`β` is a coefficient of `𝐄` (`DensityConstants.exists_norm_polarisationMoment_subAction_le`).
 
 ## Main statements
 
-* `IsCellKernel.smul`, `IsCellKernel.mono`, `IsCellKernel.comp_cast`: multiples, larger constants
-  and smaller rates, and the transport along an equality of sizes.
-* `CubeSystem.centre_piCentrePoint`: the centre of a cube of `π_{j+1}` is the centre of its cell.
-* `CubeSystem.dist_levelPoint_piCentrePoint_le`: the points of `T^{(j+1)}` in a cube lie within
-  `M a_{j+1}` of its centre.
-* `RegularFamily.IsRegular.cellSum_gauge`: the sum of a cell is invariant under the gauge
-  transformations with values in `G`.
-* `DensityConstants.cellPhi_comp_adField`: `Φ_□` is invariant under the constant gauge
-  transformations near `0`.
-* `DensityConstants.eventually_cellPhi_eq_partialPhi`: near `0`, `Φ_□` is the part of the sum of
-  the family less its counterterm with the domains in `Q'_c` and the base points in the cell.
-* `DensityConstants.cellKernel_eq_partialKernel`: the kernel of the cell is `N` times upstream's
-  kernel of that part, about the cell of the centre.
-* `DensityConstants.exists_isCellKernel_cellKernel_of_two_mul_side_le`: the step on the tori of
-  more than two cubes per side.
-* `DensityConstants.exists_isCellKernel_cellKernel_of_num_eq_two`: the step on the tori of two
-  cubes per side.  Not proved.
-* `DensityConstants.exists_isCellKernel_cellKernel`: **"The kernel of the cell"**, (W), (S),
-  (Perm), (Dec).
+* `DensityConstants.exists_isCellKernel_subAction`: the kernel, with the properties (W), (S),
+  (Perm), (Dec) of `IsCellKernel`, and the bound of its moments.
+* `DensityConstants.exists_norm_partialForm_affine_le`: the second derivative of the part of the
+  cell at real data `B` which are affine near the centre of the cell, with the slope `b`, is at most
+  `C E₀ (e^{−δ N} + e^{−δ N_r}) b²`.
 
 ## Implementation notes
 
-* **The counterterm.**  The counterterm `β A(h_z, ·)` of a base point `z` is the term of the
-  family less its counterterm (`RegularFamily.subAction`) at the domain of the cubes which touch
-  the cube of `z`.  When these cubes lie in `Q'_c`, `Φ_□` is a part of the terms of one family of
-  regular terms; this holds on a torus of at least twelve cubes of `π_{j+1}` per side
-  (`CubeSystem.two_mul_side_le_of_le_num`).  The number of the cubes per side is `2 L^m`
-  (`CubeSystem.pi_num_eq_two_or`), so the other tori have two cubes per side; there the domain of
-  the counterterm is the whole torus, which does not fit in half of it, and the covariance (Perm)
-  of the counterterm needs its own argument.
-* **The normalisation.**  `cellKernel` reads the coefficients for the scalar product
-  `⟨X, Y⟩ = N⁻¹ Tr XY` of `𝔤`, upstream's coefficients are those of the trace form `Tr XY`; hence
-  the factor `N` (`HasNearBounds.polarisationCoeff_eq`).
-* **The constants.**  `C_K = N C M⁴ (C₀/m)² (1 + 96 (√N α)² e^{80κ})` and
-  `δ_K = min{δ/4, 1/(2M)}`, with the numbers `C`, `C₀`, `m` of `exists_coefficients` and
-  `exists_hasNearBounds_toTermFamily`, `α = min{α₀, 1/(2√N)}` and the rate `δ` of `P₀`.
+* The Core's bound of these moments has the powers `M⁸ N⁸` and `M¹⁰`.  Here `M` is among the
+  constants, and the power of `N` is absorbed by a smaller rate.
 
 ## References
 
-* Core `lem:cell-energy` and its proof, `def:polarisation`, `prop:polarisation`,
-  `prop:near-derivatives`, `def:regular-terms`(v), `eq:base-point-partition`.
+* Core `lem:cell-energy`, the proof, "The kernel of the cell", "The moments", "The data of
+  the affine field".
 -/
 
 @[expose] public section
 
-open Set Filter
-open scoped Topology
+open Filter Set
+open scoped Topology Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -70,420 +44,275 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-open RetainedSmallField Polarisation Lattices SeqDom SequenceAverages SequenceIndex
-  MultiscaleAverages RetainedGauge
+open RetainedSmallField MultiscaleAverages SequenceAverages Lattices SequenceIndex RetainedGauge
 
-/-! ### Kernels of a cell -/
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
-namespace IsCellKernel
-
-variable {n : ℕ} [NeZero n] {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-  {K : Fin 4 → Fin 4 → (Fin 4 → ZMod n) → (Fin 4 → ZMod n) → V} {C δ : ℝ}
-
-/-- A multiple of the kernel of a cell is the kernel of a cell. -/
-theorem smul (h : IsCellKernel K C δ) (r : ℝ) :
-    IsCellKernel (fun μ ν x y ↦ r • K μ ν x y) (‖r‖ * C) δ where
-  ward ν y lam := by
-    simp_rw [smul_comm _ r, ← Finset.smul_sum, h.ward ν y lam, smul_zero]
-  symm μ ν x y := by rw [h.symm]
-  perm σ μ ν x y := by rw [h.perm]
-  norm_le μ ν x y i k := by
-    rw [norm_smul, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (h.norm_le μ ν x y i k) (norm_nonneg r)
-
-/-- The kernel of a cell with a constant `C` and a rate `δ` is one with a larger constant and a
-smaller nonnegative rate. -/
-theorem mono (h : IsCellKernel K C δ) {C' δ' : ℝ} (hC : C ≤ C') (hδ : δ' ≤ δ) :
-    IsCellKernel K C' δ' where
-  __ := h
-  norm_le μ ν x y i k := by
-    refine (h.norm_le μ ν x y i k).trans (mul_le_mul hC (Real.exp_le_exp.2 ?_)
-      (Real.exp_pos _).le (h.nonneg.trans hC))
-    have : 0 ≤ |(nc x i : ℝ)| + |(nc y k : ℝ)| := by positivity
-    nlinarith
-
-/-- The kernel of a cell on `(ℤ/n)⁴`, read on `(ℤ/m)⁴` for `n = m`, is the kernel of a cell. -/
-theorem comp_cast {m : ℕ} [NeZero m] (e : n = m) (h : IsCellKernel K C δ) :
-    IsCellKernel (fun μ ν (x y : Fin 4 → ZMod m) ↦ K μ ν (Site.cast e.symm x) (Site.cast e.symm y))
-      C δ := by
-  subst e
-  exact h
-
-end IsCellKernel
-
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-
-/-! ### The centre of a cube as a cell -/
-
-namespace CubeSystem
-
-variable (C : CubeSystem) {j : ℕ} (hj : j + 1 ≤ C.k)
-
-/-- **The centre of a cube of `π_{j+1}` is the centre of its cell**
-(`CubeGrid.centre_cubeOf_centre`): the spec of `piCentrePoint`. -/
-@[simp]
-theorem centre_piCentrePoint (b : (C.pi (j + 1) hj).Idx) :
-    (C.cells (j + 1) hj).centre (C.piCentrePoint hj b) = (C.pi (j + 1) hj).centre b :=
-  CubeGrid.centre_cubeOf_centre (C.cells_side_dvd_pi hj) b
-
-/-- **The number of the cubes of `π_j` per side** is `2 L^m`: two, or at least `2 L`. -/
-theorem pi_num_eq_two_or {i : ℕ} (hi : i ≤ C.k) :
-    (C.pi i hi).num = 2 ∨ 2 * C.L ≤ (C.pi i hi).num := by
-  change 2 * C.L ^ _ = 2 ∨ 2 * C.L ≤ 2 * C.L ^ _
-  rcases Nat.eq_zero_or_pos (C.mT + C.k - (C.eM + i)) with h | h
-  · left
-    rw [h, pow_zero, mul_one]
-  · right
-    exact Nat.mul_le_mul_left 2 (Nat.le_self_pow h.ne' C.L)
-
-/-- **The cubes which touch a cube lie in `Q'_c`** on a torus of more than two cubes per side:
-`2 M a_{j+1} ≤ ¼ ℓ_𝕋 − a₀` if there are at least twelve cubes per side. -/
-theorem two_mul_side_le_of_le_num {i : ℕ} (hi : i ≤ C.k) (h : 12 ≤ (C.pi i hi).num) :
-    2 * (C.pi i hi).side ≤ C.size / 4 - 1 := by
-  have hs := (C.pi i hi).side_pos
-  have h₁ : 12 * (C.pi i hi).side ≤ C.size := by
-    calc 12 * (C.pi i hi).side ≤ (C.pi i hi).num * (C.pi i hi).side := Nat.mul_le_mul_right _ h
-      _ = C.size := by rw [mul_comm, (C.pi i hi).side_mul_num]
-  omega
-
-variable {C hj} in
-/-- **The points of `T^{(j+1)}` in a cube of `π_{j+1}` lie within `M a_{j+1}` of its centre**, on
-upstream's lattice: the bound on the base points which `exists_coefficients` asks. -/
-theorem dist_levelPoint_piCentrePoint_le {b : (C.pi (j + 1) hj).Idx}
-    {y : Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))}
-    (hy : C.levelCellEquiv hj y ∈ (C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b)) :
-    dist (levelPoint C.seqDom (j + 1) y) (levelPoint C.seqDom (j + 1)
-        ((C.levelCellEquiv hj).symm
-          ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b)))) /
-      sp C.seqDom.L C.seqDom.k (j + 1) ≤ (C.seqDom.L : ℝ) ^ C.seqDom.mM := by
-  have hy' : dist (levelPoint C.seqDom (j + 1) y) (levelPoint C.seqDom (j + 1)
-      ((C.levelCellEquiv hj).symm ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b)))) =
-        dist (C.emb ((C.cells (j + 1) hj).centre (C.levelCellEquiv hj y)))
-          (C.emb ((C.pi (j + 1) hj).centre b)) := by
-    have h₁ := levelPoint_eq_emb_centre (hj := hj) y
-    have h₂ := levelPoint_eq_emb_centre (hj := hj)
-      ((C.levelCellEquiv hj).symm ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b)))
-    simp only [Equiv.apply_symm_apply,
-      CubeGrid.centre_cubeOf_centre (C.cells_side_dvd_pi hj)] at h₂
-    exact congrArg₂ dist h₁ h₂
-  rw [hy']
-  change dist (C.emb _) (C.emb _) / sp C.L C.k (j + 1) ≤ (C.L : ℝ) ^ C.eM
-  have hd := CubeGrid.dinf_le_side_sub_one_of_mem_sites (CubeGrid.mem_pointsIn.1 hy)
-    (CubeGrid.centre_mem_sites b)
-  rw [CubeSystem.pi_side] at hd
-  have hsp : C.spacing (j + 1) = (C.L : ℝ) ^ (j + 1) * C.spacing 0 := by
-    rw [← div_eq_iff (C.spacing_pos 0).ne', C.spacing_div_spacing, Nat.cast_zero, sub_zero,
-      zpow_natCast]
-  rw [Scales.dist_emb, C.sp_eq_spacing, div_le_iff₀ (C.spacing_pos _), hsp, ← mul_assoc]
-  refine mul_le_mul_of_nonneg_right ?_ (C.spacing_pos 0).le
-  exact_mod_cast hd.trans (Nat.sub_le (C.L ^ C.eM * C.L ^ (j + 1)) 1)
-
-end CubeSystem
-
-omit [NeZero N] [CompactSpace G.carrier] in
-/-- **The sum of a cell is invariant under the gauge transformations with values in `G`** (Core
-`def:regular-terms`(ii); the plaquette action is gauge invariant), at the configurations whose pairs
-lie in the spaces. -/
-theorem RegularFamily.IsRegular.cellSum_gauge {n : ℕ} [NeZero n] {π c : CubeGrid n}
-    {E : RegularFamily N π c} {𝔘 : PairSets N π} {E₀ κ : ℝ} (hE : E.IsRegular G 𝔘 E₀ κ) (a : ℝ)
-    (hG : G.LieInput) (β : ℝ) (Q S : Finset (Site n)) {U : Config N n}
-    (hU : ∀ X, PairOn.ofCurrent (a : ℂ) hG (π.unionSites X) U ∈ 𝔘 X)
-    {w : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ} (hw : ∀ x, w x ∈ G.carrier) :
-    E.cellSum a hG β Q S (U.gauge w) = E.cellSum a hG β Q S U :=
-  Finset.sum_congr rfl fun z _ ↦ by rw [hE.sumIn_gauge _ _ hU hw, weightedAction_gauge]
-
-/-! ### The kernel of a cell and upstream's kernel -/
+/-- A power is absorbed by half of the rate. -/
+private theorem add_two_pow_mul_exp_neg_le (p : ℕ) {ε n : ℝ} (hε : 0 < ε) (hn : 0 ≤ n) :
+    (n + 2) ^ p * Real.exp (-(2 * ε * n)) ≤
+      2 ^ p * (p.factorial / ε ^ p * Real.exp ε) * Real.exp (-(ε * n)) := by
+  have h₁ : (n + 2) ^ p ≤ 2 ^ p * (1 + n) ^ p := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (by positivity) (by linarith) _
+  have h₂ := mul_le_mul_of_nonneg_left (Real.one_add_pow_mul_exp_neg_le p hε hn)
+    (show (0 : ℝ) ≤ 2 ^ p by positivity)
+  have h₃ : Real.exp (-(2 * ε * n)) = Real.exp (-(ε * n)) * Real.exp (-(ε * n)) := by
+    rw [← Real.exp_add]
+    ring_nf
+  rw [h₃, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+  exact (mul_le_mul_of_nonneg_right h₁ (Real.exp_pos _).le).trans ((mul_assoc _ _ _).trans_le h₂)
 
 namespace DensityConstants
 
-variable {C : CubeSystem} (c : DensityConstants C G) {j : ℕ} (hj : j + 1 ≤ C.k)
+/-- Put the moment, boundary and polynomial tail estimates at the same decay rate
+(Core `lem:cell-energy`, "The moments"). -/
+private theorem cellKernel_error_le {n ℓ u ρ δm δT m E₀ Cm C_G A₁ : ℝ} (N : ℕ)
+    (hn : 0 ≤ n) (hℓ : 0 ≤ ℓ) (hρ : 0 < ρ) (hCm : 0 ≤ Cm) (hC_G : 0 < C_G)
+    (hA₁ : 0 ≤ A₁) (hE₀ : 0 ≤ E₀) (hu : u / 4 - 3 = 1 / (4 * m) * n - 3)
+    (hδ₁ : δT ≤ δm) (hδ₂ : δT ≤ 1 / (4 * m)) (hδ₃ : δT ≤ ρ / 4) :
+    m ^ 4 * (Cm * E₀ * (Real.exp (-δm * n) + Real.exp (-δm * ℓ)) +
+      N * kernelDecayConst ρ * (A₁ * E₀ * Real.exp (-(u / 4 - 3))) * expMoment 4 2 (ρ / 2)) +
+      10 * (n + 2) ^ 13 * (C_G * m ^ 4 * A₁ * E₀ * Real.exp (-ρ * (n / 2 - 2))) ≤
+    (m ^ 4 * (Cm + N * (kernelDecayConst ρ * expMoment 4 2 (ρ / 2)) * A₁ * Real.exp 3) +
+      10 * (2 ^ 13 * ((13 : ℕ).factorial / (ρ / 4) ^ 13 * Real.exp (ρ / 4))) *
+        (C_G * m ^ 4 * A₁ * Real.exp (2 * ρ))) * E₀ *
+          (Real.exp (-δT * n) + Real.exp (-δT * ℓ)) := by
+  set M₄ := m ^ 4
+  have hM₄ : 0 ≤ M₄ := by positivity
+  set D := kernelDecayConst ρ * expMoment 4 2 (ρ / 2)
+  have hD : 0 ≤ D := mul_nonneg (kernelDecayConst_nonneg _) (expMoment_nonneg _ _)
+  set S := 2 ^ 13 * ((13 : ℕ).factorial / (ρ / 4) ^ 13 * Real.exp (ρ / 4))
+  set X := Real.exp (-δT * n)
+  set Y := Real.exp (-δT * ℓ)
+  have hX : 0 ≤ X := (Real.exp_pos _).le
+  have hY : 0 ≤ Y := (Real.exp_pos _).le
+  have e₁ := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hn
+  have e₂ := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hℓ
+  have e₃ : Real.exp (-(u / 4 - 3)) ≤ Real.exp 3 * X := by
+    rw [hu, neg_sub, sub_eq_add_neg, Real.exp_add, ← neg_mul]
+    exact mul_le_mul_of_nonneg_left (Real.exp_neg_mul_le_exp_neg_mul hδ₂ hn) (Real.exp_pos _).le
+  have e₄ : (n + 2) ^ 13 * Real.exp (-ρ * (n / 2 - 2)) ≤ S * (Real.exp (2 * ρ) * X) := by
+    have h₂ := add_two_pow_mul_exp_neg_le 13 (ε := ρ / 4) (by positivity) hn
+    have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
+        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
+      rw [← Real.exp_add]
+      ring_nf
+    have h₄ : Real.exp (-(ρ / 4 * n)) ≤ X :=
+      by rw [← neg_mul]; exact Real.exp_neg_mul_le_exp_neg_mul hδ₃ hn
+    have h₅ := h₂.trans (mul_le_mul_of_nonneg_left h₄ (by positivity))
+    rw [h₃, mul_left_comm, mul_left_comm S]
+    exact mul_le_mul_of_nonneg_left h₅ (Real.exp_pos _).le
+  have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂) (mul_nonneg hCm hE₀)
+  have t₂ := mul_le_mul_of_nonneg_left e₃ (show 0 ≤ N * D * (A₁ * E₀) by positivity)
+  have t₃ := mul_le_mul_of_nonneg_left e₄ (show 0 ≤ 10 * (C_G * M₄ * A₁ * E₀) by positivity)
+  have t₄ := mul_le_mul_of_nonneg_left (add_le_add t₁ t₂) (show 0 ≤ M₄ by positivity)
+  have s₁ : 0 ≤ M₄ * (N * D * A₁ * Real.exp 3) * E₀ * Y := by positivity
+  have s₂ : 0 ≤ 10 * S * (C_G * M₄ * A₁ * Real.exp (2 * ρ)) * E₀ * Y := by positivity
+  linear_combination t₄ + t₃ + s₁ + s₂
 
-/-- `27 ≤ R₂` for the numbers of `thm:minimiser` of the constants of a density, which the facts of
-the minimal configurations of the torus ask. -/
-theorem twentySeven_le_R₂ : 27 ≤ c.minimiser.R₂ := by
-  have h₁ := c.minimiser.twentyOne_mul_le_R₂
-  have h₂ := c.minimiser.one_lt_L
-  omega
-
-/-- `L ≤ L^{eMc}` for the block size of the minimal sequences of the constants of a density:
-`L ≤ R₂ ≤ R₂ M₁ ≤ M_c`. -/
-theorem L_le_pow_eMc : C.L ≤ C.L ^ c.eMc :=
-  ((by have := c.minimiser.twentyOne_mul_le_R₂; omega : C.L ≤ c.minimiser.R₂).trans
-    (Nat.le_mul_of_pos_right _ c.minimiser.M₁_pos)).trans c.R₂_mul_M₁_le
-
-/-- **`Φ_□` is invariant under the constant gauge transformations** near `0` (Core
-`lem:cell-energy`, the proof, "The kernel of the cell": "both families being invariant under the
-constant gauge transformations"): `Φ_□(Ad_w B) = Φ_□(B)` for `B` near `0`.  The minimal
-configuration of `e^{i Ad_w B}` is a gauge transform of the transform of that of `e^{iB}` by the
-constant `w`, its pairs lie in the spaces of pairs near `0`, and the terms and the plaquette action
-are gauge invariant there (`def:regular-terms`(ii)): `U(Ad_w B) = U(B)^w`
-(`torusMovedMinimiser_adField`), and `U(B)` is a gauge transform of the configuration of a chart,
-whose pairs lie in the spaces (`eventually_torusMovedMinimiser_eq_gauge_cast_zoneE`). -/
-theorem cellPhi_comp_adField [ConnectedSpace G.carrier] {L : ℕ} (hL : 49 ≤ L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) {Br : ℝ} {mc : ℕ} (hCL : C.L = L)
-    (hc : c.minimiser.IsMinimalOrbit c.hr c.hG) {Pp : PairSpaceParams N C G}
-    (hPp : Pp.HasNumbers P₀ βd Br mc) {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)}
-    {α₀ α₁ E₀ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-      E₀ κ) (β : ℝ) (b : (C.pi (j + 1) hj).Idx) (w : G.carrier) :
-    c.cellPhi hj E β b ∘ adField c.hG (Fin 4 × Site (C.cellNum (j + 1))) w =ᶠ[𝓝 0]
-      c.cellPhi hj E β b := by
-  subst hCL
-  have h28 : 28 ≤ C.L := by omega
-  have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  obtain ⟨ch⟩ := zone_chart_univ Pp.setting.hG G.isClosed_mats C.seqDom P₀ hP₀ C.seqDom
-    Pp.setting.pair rfl hPp.sameNumbers Pp.setting.layer_ϱb.ge
-    (Pp.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) (Nat.succ_pos j) hj
-  -- near `0` the minimal configuration is a gauge transform of that of the chart, whose pairs lie
-  -- in the spaces
-  have hmem : ∀ᶠ B in 𝓝 (0 : LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) →
-      G.lieCSubmodule Pp.setting.hG), ∀ X, PairOn.ofCurrent (C.spacing 0 : ℂ) Pp.setting.hG
-        ((C.pi (j + 1) hj).unionSites X) ((zoneE ch (dataL Pp.setting.hG _ B)).cast
-          C.size_eq_N0.symm) ∈ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀ :=
-    eventually_all.2 fun X ↦
-      eventually_ofCurrent_zoneE_mem_pairSpace hP₀ hPp.sameNumbers h28 hj ch _ hα₀ hα₁
-  filter_upwards [eventually_torusMovedMinimiser_eq_gauge_cast_zoneE hP₀ hPp.sameNumbers h28 hc
-    (c.fits_torus hj) c.twentySeven_le_R₂ c.L_le_pow_eMc ch, (tendsto_zoneField Pp.setting.pair hj
-      (C.toScales.cellNum_eq_nn hj).symm).eventually hmem] with B hU hB
-  obtain ⟨u, hu, hU⟩ := hU
-  -- `U(Ad_w B) = U(B)^w`
-  have hw := torusMovedMinimiser_adField (c.fits_torus hj).two_mul_L_le
-    (hc.minimalOrbit_univ (c.fits_torus hj)) c.minimiser.a₁v_pos.le w B
-  rw [Function.comp_apply, cellPhi, cellPhi, hw, hU, Config.gauge_gauge]
-  exact (hE.cellSum_gauge _ _ _ _ _ hB fun x ↦ G.carrier.mul_mem w.2 (hu x)).trans
-    (hE.cellSum_gauge _ _ _ _ _ hB hu).symm
-
-variable [ConnectedSpace G.carrier] {Pp : PairSpaceParams N C G}
-  {P₀ : DerivedConstants Pp.setting.hG C.L}
-  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {β α₀ α₁ E₀ κ : ℝ}
-
-/-- **`Φ_□` is a part of the sum of one family of regular terms** (Core `lem:cell-energy`, the
-proof, "The kernel of the cell"): on a torus on which the cubes which touch a cube `b` of `π_{j+1}`
-lie in `Q'_c` (`2 M a_{j+1} ≤ ¼ ℓ_𝕋 − a₀`), near `0` the sum `Φ_□` of the cell `b` is the part
-`partialPhi` of the terms of the family less its counterterm (`RegularFamily.subAction`) with the
-base points in `b` and the domains in `Q'_c`, at upstream's field `ι B` (`zoneField`), for every
-chart at the trivial pair. -/
-theorem eventually_cellPhi_eq_partialPhi (hP₀ : P₀.Good) (hP : Pp.setting.consts.SameNumbers P₀)
-    (hL : 28 ≤ C.L) (hc : c.minimiser.IsMinimalOrbit c.hr c.hG)
-    (ch : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : (E.subAction β).IsRegular G
-      (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
-    (hside : 2 * (C.pi (j + 1) hj).side ≤ C.size / 4 - 1) (b : (C.pi (j + 1) hj).Idx) :
-    ∀ᶠ B in 𝓝 0, c.cellPhi hj E β b B =
-      partialPhi C.seqDom ch (E.subAction β).toTermFamily
-        (C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4 - 1))
-          ((C.pi (j + 1) hj).sites b))
-        (zoneField C.seqDom Pp.setting.pair hj (C.toScales.cellNum_eq_nn hj).symm B) := by
-  have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  filter_upwards [hE.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi hP₀ hP hL hc
-    (c.fits_torus hj) c.twentySeven_le_R₂ c.L_le_pow_eMc ch hα₀ hα₁ _ _] with B hB
-  refine (E.cellSum_eq_sum_sumIn (Nat.le_of_dvd (C.pi (j + 1) hj).side_pos
-    (CubeSystem.cells_side_dvd_pi hj)) _ _ β (fun z hz ↦ ?_) _).trans hB
-  rw [CubeGrid.mem_sites.1 (CubeGrid.mem_pointsIn.1 hz)]
-  exact CubeGrid.unionSites_enlarge_singleton_subset_siteBox b hside
-
-/-- **The kernel of a cell is `N` times upstream's kernel of the part of the cell** (Core
-`lem:cell-energy`, the proof, "The kernel of the cell"; `def:polarisation`(ii)): in the setting of
-`eventually_cellPhi_eq_partialPhi`, if `T` are the coefficients of the polarisation of the part of
-the cell `b` for the trace form, then
-`K_{μν}(x, y) = N T(⟨x + c, x + c + e_μ⟩, ⟨y + c, y + c + e_ν⟩)` (`partialKernel`), `c` the
-centre of `b`, a point of `T^{(j+1)}` (`CubeSystem.piCentrePoint`). -/
-theorem cellKernel_eq_partialKernel (hsimple : G.IsSimple) (hP₀ : P₀.Good)
-    (hP : Pp.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
-    (hc : c.minimiser.IsMinimalOrbit c.hr c.hG)
-    {ch : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hE : (E.subAction β).IsRegular G
-      (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
-    (hside : 2 * (C.pi (j + 1) hj).side ≤ C.size / 4 - 1) (b : (C.pi (j + 1) hj).Idx)
-    {r A κ' δ : ℝ} (hN : HasNearBounds ch (E.subAction β).toTermFamily r A κ' δ)
-    {T : LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) →
-      LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) → ℂ}
-    (hT : ∀ B₁ B₂, partialForm C.seqDom ch (E.subAction β).toTermFamily
-        (C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4 - 1))
-          ((C.pi (j + 1) hj).sites b)) B₁ B₂ =
-      ∑ b, ∑ b', T b b' * Matrix.trace
-        ((B₁ b : Matrix (Fin N) (Fin N) ℂ) * (B₂ b' : Matrix (Fin N) (Fin N) ℂ)))
-    (μ ν : Fin 4) (x y : Site (C.cellNum (j + 1))) :
-    c.cellKernel hj E β b μ ν x y =
-      N * partialKernel T
-        ((C.levelCellEquiv hj).symm ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b))) μ ν
-        (x.cast (C.toScales.cellNum_eq_nn hj)) (y.cast (C.toScales.cellNum_eq_nn hj)) := by
-  have := hsimple.nontrivial_lieSpace Pp.setting.hG
-  rw [cellKernel, hN.polarisationCoeff_eq (fun y ↦ CubeSystem.cellDomains_subset _ _ y) _
-    (c.eventually_cellPhi_eq_partialPhi hj hP₀ hP hL hc ch hα₀ hα₁ hE hside b) hT]
-  refine congrArg₂ (fun u v ↦ (N : ℂ) * T u v) ?_ ?_ <;>
-  · refine (levelBondEquiv_apply _ _ _ _ _).trans ?_
-    rw [Site.cast_add]
-    rfl
-
-omit [ConnectedSpace G.carrier] in
-/-- `E₀ + |β| D ≤ (1 + D)(E₀ + |β|)` for `E₀, D ≥ 0`: the bound of the family less its
-counterterm. -/
-private theorem add_abs_mul_le {E₀ β D : ℝ} (hE₀ : 0 ≤ E₀) (hD : 0 ≤ D) :
-    E₀ + ‖(β : ℂ)‖ * D ≤ (1 + D) * (E₀ + |β|) := by
-  rw [Complex.norm_real, Real.norm_eq_abs]
-  nlinarith [abs_nonneg β]
-
-/-- **The kernel of a cell, on a torus of more than two cubes per side** (Core `lem:cell-energy`,
-the proof, "The kernel of the cell"): `exists_isCellKernel_cellKernel` for the tori on which
-the cubes which touch a cube of `π_{j+1}` lie in `Q'_c`.  The kernel is `N` times the kernel of a
-part of the terms of the family less its counterterm (`cellKernel_eq_partialKernel`), whose
-coefficients decay from the cell of the centre with the constant `C M⁴ A` (`exists_coefficients`),
-`A` the constant of the single terms (`exists_hasNearBounds_toTermFamily`), and have (Perm)
-(`RegularFamily.IsRegular.isCellKernel_partialKernel`). -/
-theorem exists_isCellKernel_cellKernel_of_two_mul_side_le (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hκ : polarisationKappa ≤ κ) :
-    ∃ CK δK : ℝ, 0 ≤ CK ∧ 0 < δK ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
+/-- **The kernel of a cell of a family less its counterterm, and its moments** (Core
+`lem:cell-energy`, the proof, "The kernel of the cell" and "The moments"): for a simple group there
+are numbers `C_K`, `C_T` and `ρ, δ_T > 0`, which depend on `L`, the numbers `P₀`, the block size
+`M`, `α₀`, `α₁`, `κ` and `K₉` only, such that for every covariant family `𝐄` of regular terms with
+the bound `E₀`, every coefficient `β` of it with the reference length `ℓ_r` and every cell `a`, the
+second derivative of the part of the cell of `𝐄 − β 𝒜` has a kernel about the centre of the cell
+with the properties (W), (S), (Perm), (Dec) of `IsCellKernel`, with the constant `C_K E₀` and the
+rate `ρ`, whose moments `∑_{x,y} n_κ(x) n_λ(y) K_{μν}(x, y)` are at most
+`C_T E₀ (e^{−δ_T ℓ_𝕋/a_{j+1}} + e^{−δ_T ℓ_r/a_{j+1}})`. -/
+theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ) (K₉ : ℝ) :
+    ∃ CK ≥ (0 : ℝ), ∃ ρ > (0 : ℝ), ∃ CT ≥ (0 : ℝ), ∃ δT > (0 : ℝ),
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), 2 * (C.pi (j + 1) hj).side ≤ C.size / 4 - 1 →
-      ∀ (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
-      ∀ (β : ℝ) (b : (C.pi (j + 1) hj).Idx),
-        IsCellKernel (c.cellKernel hj E β b) (CK * (E₀ + |β|)) δK := by
-  by_cases hodd : Odd L
-  swap
-  · exact ⟨0, 1, le_rfl, one_pos, fun C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
-  obtain ⟨a, c₀, C₀, ha, -, hC₀, HN⟩ := exists_hasNearBounds_toTermFamily (N := N) (G := G)
-    G.lieInput_of_compactSpace (SeqDom.torus L hodd (by omega)) P₀ hP₀
-  obtain ⟨Cc, hCc, HC⟩ := exists_coefficients (N := N) G.lieInput_of_compactSpace G.isClosed_mats
-    (hsimple.simpleLie _)
-  have hN₀ : 0 < √(N : ℝ) := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
-  have hκ₀ : 0 ≤ κ := le_trans (by unfold polarisationKappa; positivity) hκ
-  -- the spaces on which the family less its counterterm is regular
-  set α := min α₀ (1 / 2 / √N)
-  have hα : 0 < α := lt_min hα₀ (by positivity)
-  have hαN : √N * α ≤ 1 / 2 :=
-    (mul_le_mul_of_nonneg_left (min_le_right _ _) hN₀.le).trans_eq (mul_div_cancel₀ _ hN₀.ne')
-  set m := min (min α α₁) a
-  have hm : 0 < m := lt_min (lt_min hα hα₁) ha
-  set D := 96 * (√N * α) ^ 2 * Real.exp (80 * κ)
-  have hD : 0 ≤ D := by positivity
-  set M : ℝ := (L : ℝ) ^ eM
-  have hM : 0 < M := by positivity
-  set ρ := min (P₀.δ / 4) (1 / (2 * M))
-  have hρ : 0 < ρ := lt_min (by have := P₀.δ_pos; positivity) (by positivity)
-  refine ⟨N * (Cc * M ^ 4 * ((C₀ / m) ^ 2 * (1 + D))), ρ, by positivity, hρ, ?_⟩
-  intro C hCL hCM c hc Pp hPp j hj hside E E₀ hE β b
-  subst hCL hCM
-  have h28 : 28 ≤ C.L := by omega
-  have hE₀ := hE.nonneg_pairSpace hα₀.le hα₁.le hα₀.le
-  have hsub := (hE.mono fun X ↦ pairSpace_mono (min_le_left _ _) le_rfl
-    (min_le_left _ _)).subAction_pairSpace hαN hκ₀ (β : ℂ)
-  obtain ⟨ch⟩ := zone_chart_univ Pp.setting.hG G.isClosed_mats C.seqDom P₀ hP₀ C.seqDom
-    Pp.setting.pair rfl hPp.sameNumbers Pp.setting.layer_ϱb.ge
-    (Pp.setting.pair.two_mul_mul_pow_mc_le (by rw [C.seqDom_L]; omega)) (Nat.succ_pos j) hj
-  have hN := HN Pp rfl hPp.sameNumbers h28 (hPp.βd_eq ▸ hβd) hj ch (E.subAction β) hα hα₁ hsub
-  -- the coefficients of the part of the cell decay from the cell of the centre
-  set p := (C.levelCellEquiv hj).symm ((C.cells (j + 1) hj).cubeOf ((C.pi (j + 1) hj).centre b))
-  set Y := ((C.cells (j + 1) hj).pointsIn ((C.pi (j + 1) hj).sites b)).map
-    (C.levelCellEquiv hj).symm.toEmbedding
-  have hY : ∀ y, y ∉ Y → C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4 - 1))
-      ((C.pi (j + 1) hj).sites b) y = ∅ := fun y hy ↦
-    CubeSystem.cellDomains_eq_empty fun hy' ↦ hy (Finset.mem_map_equiv.2 (by rwa [Equiv.symm_symm]))
-  have hρM : 2 * ρ * (C.seqDom.L : ℝ) ^ C.seqDom.mM ≤ 1 := by
-    have h := min_le_right (P₀.δ / 4) (1 / (2 * M))
-    rw [le_div_iff₀ (by positivity)] at h
-    change 2 * ρ * M ≤ 1
-    linarith
-  obtain ⟨T, hT, hdec⟩ := HC hN (fun y ↦ CubeSystem.cellDomains_subset _ _ y)
-    (le_polarisationKappa.trans hκ) hρ.le
-    (by linarith [min_le_left (P₀.δ / 4) (1 / (2 * M))]) hρM hY (p := p) fun y hy ↦
-      CubeSystem.dist_levelPoint_piCentrePoint_le
-        (by have := Finset.mem_map_equiv.1 hy; rwa [Equiv.symm_symm] at this)
-  -- (Perm), and the kernel of the cell is `N` times that of the part
-  have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
-  have hA : 0 ≤ (C₀ / m) ^ 2 * (E₀ + ‖(β : ℂ)‖ * D) := by positivity
-  have hK := hsub.isCellKernel_partialKernel hsimple hP₀ hPp.sameNumbers h28 hc (c.fits_torus hj)
-    c.twentySeven_le_R₂ c.L_le_pow_eMc hα hα₁ hN b hT (by positivity) hρ.le hdec
-  have hkernel : c.cellKernel hj E β b = fun μ ν x y ↦ (N : ℝ) • partialKernel T p μ ν
-      (x.cast (C.toScales.cellNum_eq_nn hj)) (y.cast (C.toScales.cellNum_eq_nn hj)) := by
-    funext μ ν x y
-    rw [c.cellKernel_eq_partialKernel hj hsimple hP₀ hPp.sameNumbers h28 hc hα hα₁ hsub hside b hN
-      hT, Complex.real_smul, Complex.ofReal_natCast]
-  rw [hkernel]
-  refine ((hK.comp_cast (C.toScales.cellNum_eq_nn hj).symm).smul N).mono ?_ le_rfl
-  -- the constant
-  have hcard : (Y.card : ℝ) = M ^ 4 := by
-    rw [Finset.card_map, ← CubeGrid.unionSites_singleton,
-      CubeGrid.card_pointsIn_unionSites (CubeSystem.cells_side_dvd_pi hj), Finset.card_singleton,
-      one_mul, CubeSystem.pi_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
-    simp [CubeSystem.M, M, ← pow_mul]
-  rw [Real.norm_natCast, hcard]
-  calc (N : ℝ) * (Cc * M ^ 4 * ((C₀ / m) ^ 2 * (E₀ + ‖(β : ℂ)‖ * D)))
-      _ ≤ N * (Cc * M ^ 4 * ((C₀ / m) ^ 2 * ((1 + D) * (E₀ + |β|)))) := by
-        gcongr
-        exact add_abs_mul_le hE₀ hD
-      _ = _ := by ring
-
-/-- **The kernel of a cell, on a torus of two cubes per side** (Core `lem:cell-energy`, the proof,
-"The kernel of the cell"): `exists_isCellKernel_cellKernel` for the tori on which `π_{j+1}` has two
-cubes per side.  There the domain of the counterterm `β A(h_z, ·)` of a base point `z`, the cubes
-which touch the cube of `z`, is the whole torus, and the part of the cell is not a part of the
-terms of one family in `Q'_c`.  The terms of the family in `Q'_c` give a kernel of a cell as on the
-larger tori; the counterterm `β ∑_{z ∈ □} A(h_z, U(B))` is gauge invariant, its weights
-`∑_{z ∈ □} h_z` are invariant under the permutations of the coordinates about the centre of `□`, the
-action is invariant under the symmetries of the lattice and the minimal configurations are
-covariant (`torusMovedMinimiser_latticeSymm`), which gives (W) and (Perm); (Dec) holds with a
-constant which depends on `M`, as `|n(x)|_∞ ≤ M` on this torus.  Not proved. -/
-theorem exists_isCellKernel_cellKernel_of_num_eq_two (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hκ : polarisationKappa ≤ κ) :
-    ∃ CK δK : ℝ, 0 ≤ CK ∧ 0 < δK ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
-      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), (C.pi (j + 1) hj).num = 2 →
-      ∀ (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)) {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
-      ∀ (β : ℝ) (b : (C.pi (j + 1) hj).Idx),
-        IsCellKernel (c.cellKernel hj E β b) (CK * (E₀ + |β|)) δK := by
-  -- the terms of the family in `Q'_c` are a part of one family; the counterterm is covariant
-  have _ := @RegularFamily.IsRegular.isCellKernel_partialKernel
-  have _ := @torusMovedMinimiser_latticeSymm
-  sorry
-
-/-- **The kernel of a cell** (Core `lem:cell-energy`, the proof, "The kernel of the cell", the
-properties (W), (S), (Perm), (Dec)): for a simple group there are numbers `C_K` and `δ_K > 0`,
-which depend on `L`, the numbers `P₀`, `β_d`, `B_r`, `m_c`, the block size `M = L^{eM}`, `α₀`, `α₁`
-and `κ`, such that for every family `𝐄` with the constants `(α₀, α₁, E₀, κ)`, every number `β` and
-every cube `b` of `π_{j+1}`, the kernel of the cell about its centre (`cellKernel`) is a kernel of
-a cell (`IsCellKernel`) with the constant `C_K (E₀ + |β|)` and the rate `δ_K`.
-
-The number of the cubes of `π_{j+1}` per side is two or at least `2 L`
-(`CubeSystem.pi_num_eq_two_or`): `exists_isCellKernel_cellKernel_of_two_mul_side_le` and
-`exists_isCellKernel_cellKernel_of_num_eq_two`. -/
-theorem exists_isCellKernel_cellKernel (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
-    (hκ : polarisationKappa ≤ κ) :
-    ∃ CK δK : ℝ, 0 ≤ CK ∧ 0 < δK ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
-      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
+      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
       ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
         {E₀ : ℝ},
         E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
-      ∀ (β : ℝ) (b : (C.pi (j + 1) hj).Idx),
-        IsCellKernel (c.cellKernel hj E β b) (CK * (E₀ + |β|)) δK := by
-  obtain ⟨C₁, δ₁, hC₁, hδ₁, H₁⟩ := exists_isCellKernel_cellKernel_of_two_mul_side_le hsimple hL hP₀
-    hβd Br mc eM hα₀ hα₁ hκ
-  obtain ⟨C₂, δ₂, hC₂, hδ₂, H₂⟩ := exists_isCellKernel_cellKernel_of_num_eq_two hsimple hL hP₀
-    hβd Br mc eM hα₀ hα₁ hκ
-  refine ⟨max C₁ C₂, min δ₁ δ₂, le_max_of_le_left hC₁, lt_min hδ₁ hδ₂, ?_⟩
-  intro C hCL hCM c hc Pp hPp j hj E E₀ hE β b
-  have hE₀ : 0 ≤ E₀ + |β| := add_nonneg (hE.nonneg_pairSpace hα₀.le hα₁.le hα₀.le) (abs_nonneg β)
-  rcases C.pi_num_eq_two_or (i := j + 1) hj with h | h
-  · exact (H₂ C hCL hCM c hc Pp hPp hj h E hE β b).mono
-      (mul_le_mul_of_nonneg_right (le_max_right _ _) hE₀) (min_le_right _ _)
-  · have hside := C.two_mul_side_le_of_le_num hj (by omega)
-    exact (H₁ C hCL hCM c hc Pp hPp hj hside E hE β b).mono
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) hE₀) (min_le_left _ _)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (z : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj) (a : (C.pi (j + 1) hj).Idx),
+        ∃ T : LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) →
+            LBond (zoneT C.seqDom Pp.setting.pair univ (j + 1) hj) → ℂ,
+          HasTraceCoefficients (partialForm C.seqDom z (E.subAction β).toTermFamily
+            (C.cellDomains hj
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T ∧
+          IsCellKernel (partialKernel T (C.cellPoint hj a)) (CK * E₀) ρ ∧
+          ∀ μ κ' ν l, ‖pairMoment (partialKernel T (C.cellPoint hj a)) μ κ' ν l‖ ≤
+            CT * E₀ * (Real.exp (-δT * C.cellNum (j + 1)) +
+              Real.exp (-δT * (ℓr / C.L ^ (j + 1)))) := by
+  by_cases hodd : Odd L
+  swap
+  · exact ⟨0, le_rfl, 1, one_pos, 0, le_rfl, 1, one_pos, fun C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
+  have hM : (0 : ℝ) < (L : ℝ) ^ eM := pow_pos (by exact_mod_cast (by omega : 0 < L)) _
+  obtain ⟨Cm, hCm, δm, hδm, Hm⟩ :=
+    exists_norm_polarisationMoment_subAction_le hsimple hL hP₀ eM hα₀ hα₁ K₉
+  obtain ⟨α, hα, -, A, hA, Hreg⟩ :=
+    exists_isRegular_subAction hL hP₀ eM hα₀ hα₁ (κ := κ) (by linarith) K₉
+  obtain ⟨a₀, c₀, C₀, ha₀, hc₀, hC₀, Hnear⟩ := exists_hasNearBounds_toTermFamily (G := G) _
+    (SeqDom.torus L hodd (by omega)) P₀ hP₀
+  obtain ⟨C_G, hC_G, HT⟩ := RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le hsimple
+    G.lieInput_of_compactSpace
+  set ρ := min (P₀.δ / 2) ((L : ℝ) ^ eM)⁻¹ / 2
+  have hρ : 0 < ρ := half_pos (lt_min (half_pos P₀.δ_pos) (inv_pos.2 hM))
+  set A₁ := (C₀ / min (min α α₁) a₀) ^ 2 * A
+  have hA₁ : 0 ≤ A₁ := by positivity
+  set D := kernelDecayConst ρ * expMoment 4 2 (ρ / 2)
+  have hD : 0 ≤ D := mul_nonneg (kernelDecayConst_nonneg _) (expMoment_nonneg _ _)
+  set S := 2 ^ 13 * ((13 : ℕ).factorial / (ρ / 4) ^ 13 * Real.exp (ρ / 4))
+  set δT := min δm (min (1 / (4 * (L : ℝ) ^ eM)) (ρ / 4))
+  have hδT : 0 < δT := lt_min hδm (lt_min (by positivity) (by positivity))
+  set M₄ := ((L : ℝ) ^ eM) ^ 4
+  refine ⟨C_G * M₄ * A₁, by positivity, ρ, hρ, M₄ * (Cm + N * D * A₁ * Real.exp 3) +
+    10 * S * (C_G * M₄ * A₁ * Real.exp (2 * ρ)), by positivity, δT, hδT, ?_⟩
+  intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE hcov ℓr β hℓ hβ z a
+  subst hCL
+  have : NeZero c.minimiser.R₂ := ⟨c.minimiser.R₂_pos.ne'⟩
+  have h21 := c.minimiser.twentyOne_mul_le_R₂
+  have hLe : C.L ≤ C.L ^ c.eMc :=
+    ((by omega : C.L ≤ c.minimiser.R₂).trans (Nat.le_mul_of_pos_right _ c.minimiser.M₁_pos)).trans
+      c.R₂_mul_M₁_le
+  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hCM' : (C.M : ℝ) = (C.L : ℝ) ^ eM := by simp [CubeSystem.M, hCM]
+  have hE' := Hreg C rfl hCM c hc Pp hPp hβd hj E hE hℓ hβ
+  have hNB := Hnear Pp rfl hPp hL hβd hj z _ hα hα₁ hE'
+  have hF : ∀ s, c.familyTotal hj (E.subAction β) ∘
+      permField (GaugeGroup.LieSpace c.hG) (translateBond s) 1 =ᶠ[𝓝 0]
+        c.familyTotal hj (E.subAction β) := fun s ↦ by
+    rw [← LatticeSymm.fieldEquiv_translation]
+    exact hcov.subAction hc β _
+  have hm := Hm C rfl hCM c hc Pp hPp hβd hj E (by linarith) hE hcov hℓ hβ
+  have h𝕋 : IsCellTorus Pp P₀ c.minimiser c.hr c.heMc c.minimiser.R₂ hj :=
+    { good := hP₀
+      same := hPp
+      le_L := hL
+      orbit := hc
+      fits := c.fits_torus hj
+      le_R := by omega
+      le_pow := hLe }
+  obtain ⟨T, hT, hK, hmom⟩ := HT h𝕋 hα hα₁ hE' hNB hκ hρ
+    (by simp only [ρ]; linarith [min_le_left (P₀.δ / 2) ((C.L : ℝ) ^ eM)⁻¹]) (by
+      rw [hCM', mul_div_cancel₀ _ two_ne_zero]
+      exact (mul_le_mul_of_nonneg_right (min_le_right _ _) hM.le).trans_eq
+        (inv_mul_cancel₀ hM.ne')) hF hm a
+  have hconst : C_G * (C.M : ℝ) ^ 4 * ((C₀ / min (min α α₁) a₀) ^ 2 * (A * E₀)) =
+      C_G * M₄ * A₁ * E₀ := by
+    rw [hCM']
+    ring
+  refine ⟨T, hT, hconst ▸ hK, fun μ κ' ν l ↦ (hmom μ κ' ν l).trans ?_⟩
+  rw [hconst, hCM']
+  set n : ℝ := ((C.cellNum (j + 1) : ℕ) : ℝ)
+  have hn : 0 ≤ n := Nat.cast_nonneg _
+  have hnum : (((C.pi (j + 1) hj).num : ℕ) : ℝ) / 4 - 3 = 1 / (4 * (C.L : ℝ) ^ eM) * n - 3 := by
+    have h : n = C.L ^ eM * ((C.pi (j + 1) hj).num : ℝ) := by
+      rw [← hCM', ← Nat.cast_mul, ← C.cellNum_eq_M_mul_num_pi hj]
+    rw [h]
+    field_simp
+  rw [show (C₀ / min (min α α₁) a₀) ^ 2 * (A * E₀) = A₁ * E₀ by rw [← mul_assoc]]
+  exact cellKernel_error_le N hn (by positivity) hρ hCm hC_G hA₁ hE₀ hnum
+    (min_le_left _ _) ((min_le_right _ _).trans (min_le_left _ _))
+    ((min_le_right _ _).trans (min_le_right _ _))
+
+/-- **The energy of a cell at data which are affine near its centre** (Core `lem:cell-energy`, the
+proof, "The data of the affine field"): for a simple group there are numbers `C_b` and `δ_b > 0`,
+which depend on `L`, the numbers `P₀`, the block size `M`, `α₀`, `α₁`, `κ` and `K₉` only, such that
+for every covariant family `𝐄` of regular terms with the bound `E₀`, every coefficient `β` of it
+with the reference length `ℓ_r`, every cell `a` with the centre `p` and all real data `B` with
+`‖B‖ ≤ N b`, `N = ℓ_𝕋/a_{j+1}`, and
+
+`B_μ(p + x) = g_μ + ∑_κ n_κ(x) F_{κμ}`, `‖g_μ‖ ≤ N b`, `‖F_{κμ}‖ ≤ b`,
+
+for the `x` with `|n(x)|_∞ ≤ N/16`, the second derivative at `0` of the part of the cell of
+`𝐄 − β 𝒜` is at `(B, B)` at most `C_b E₀ (e^{−δ_b N} + e^{−δ_b ℓ_r/a_{j+1}}) b²`. -/
+theorem exists_norm_partialForm_affine_le (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ) (K₉ : ℝ) :
+    ∃ Cb ≥ (0 : ℝ), ∃ δb > (0 : ℝ),
+      ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (z : ZoneChart C.seqDom Pp.setting.pair univ (j + 1) hj) (a : (C.pi (j + 1) hj).Idx)
+        {B : Fin 4 × Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) →
+          GaugeGroup.LieSpace Pp.setting.hG}
+        {g : Fin 4 → GaugeGroup.LieSpace Pp.setting.hG}
+        {F : Fin 4 → Fin 4 → GaugeGroup.LieSpace Pp.setting.hG} {b : ℝ},
+        (∀ e, ‖B e‖ ≤ C.cellNum (j + 1) * b) → (∀ μ, ‖g μ‖ ≤ C.cellNum (j + 1) * b) →
+        (∀ κ' μ, ‖F κ' μ‖ ≤ b) →
+        (∀ μ x, (∀ i, |(Polarisation.nc x i : ℝ)| ≤ C.cellNum (j + 1) / 16) →
+          B (μ, x + C.cellPoint hj a) = g μ + ∑ κ', (Polarisation.nc x κ' : ℝ) • F κ' μ) →
+        ‖partialForm C.seqDom z (E.subAction β).toTermFamily (C.cellDomains hj
+            (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))
+            (zoneField C.seqDom Pp.setting.pair hj rfl B)
+            (zoneField C.seqDom Pp.setting.pair hj rfl B)‖ ≤
+          Cb * E₀ * (Real.exp (-δb * C.cellNum (j + 1)) +
+            Real.exp (-δb * (ℓr / C.L ^ (j + 1)))) * b ^ 2 := by
+  obtain ⟨CK, hCK, ρ, hρ, CT, hCT, δT, hδT, H⟩ :=
+    exists_isCellKernel_subAction hsimple hL hP₀ eM hα₀ hα₁ hκ K₉
+  set S₁ := 2 ^ 14 * ((14 : ℕ).factorial / (ρ / 4) ^ 14 * Real.exp (ρ / 4))
+  set S₂ := 2 ^ 10 * ((10 : ℕ).factorial / (ρ / 32) ^ 10 * Real.exp (ρ / 32))
+  refine ⟨N * (256 * CT + 1152 * (CK * (Real.exp (2 * ρ) * S₁)) + 576 * (CK * S₂)), by positivity,
+    min δT (ρ / 32), lt_min hδT (by positivity), ?_⟩
+  intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE hcov ℓr β hℓ hβ z a B g F b hB hg hF hBa
+  obtain ⟨T, hT, hK, hmom⟩ := H C hCL hCM c hc Pp hPp hβd hj E hE hcov hℓ hβ z a
+  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hn := (C.toScales.cellNum_eq_nn hj).symm
+  have hn' : ((nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1) : ℕ) : ℝ) = C.cellNum (j + 1) :=
+    congrArg _ hn
+  have heven : Even (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) :=
+    hn ▸ (even_two_mul _ : Even (C.cellNum (j + 1)))
+  rw [hT _ _, sum_sum_mul_trace_zoneField_eq T (C.cellPoint hj a), norm_mul, Complex.norm_natCast]
+  have key := hK.norm_innerKernelForm_self_le heven hρ.le hmom
+    (B := fun μ x ↦ B (μ, x + C.cellPoint hj a)) (g := g) (F := F) (b := b)
+    (s := C.cellNum (j + 1) / 16) (by rw [hn']; exact fun μ x ↦ hB _) (by rwa [hn']) hF hBa
+  rw [hn'] at key
+  refine (mul_le_mul_of_nonneg_left key N.cast_nonneg).trans ?_
+  -- the exponentials
+  set n : ℝ := ((C.cellNum (j + 1) : ℕ) : ℝ)
+  have hn₀ : 0 ≤ n := Nat.cast_nonneg _
+  have hC₀ : 0 < C.L := hCL ▸ (by omega : 0 < L)
+  have hℓ' : 0 ≤ ℓr / (C.L : ℝ) ^ (j + 1) := by positivity
+  set δ := min δT (ρ / 32)
+  have hδ₁ : δ ≤ δT := min_le_left _ _
+  have hδ₂ : δ ≤ ρ / 32 := min_le_right _ _
+  set X := Real.exp (-δ * n)
+  set Y := Real.exp (-δ * (ℓr / C.L ^ (j + 1)))
+  have hY : 0 ≤ Y := (Real.exp_pos _).le
+  have e₁ : Real.exp (-δT * n) ≤ X := Real.exp_neg_mul_le_exp_neg_mul hδ₁ hn₀
+  have e₂ : Real.exp (-δT * (ℓr / C.L ^ (j + 1))) ≤ Y :=
+    Real.exp_neg_mul_le_exp_neg_mul hδ₁ hℓ'
+  have e₃ : (n + 2) ^ 14 * Real.exp (-ρ * (n / 2 - 2)) ≤ Real.exp (2 * ρ) * S₁ * X := by
+    have h₃ : Real.exp (-ρ * (n / 2 - 2)) =
+        Real.exp (2 * ρ) * Real.exp (-(2 * (ρ / 4) * n)) := by
+      rw [← Real.exp_add]
+      ring_nf
+    rw [h₃, mul_left_comm, mul_assoc (Real.exp (2 * ρ)) S₁]
+    refine mul_le_mul_of_nonneg_left
+      ((add_two_pow_mul_exp_neg_le 14 (ε := ρ / 4) (by positivity) hn₀).trans
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity))) (Real.exp_pos _).le
+    nlinarith
+  have e₄ : n ^ 10 * Real.exp (-ρ * (n / 16)) ≤ S₂ * X := by
+    rw [show -ρ * (n / 16) = -(2 * (ρ / 32) * n) by ring]
+    refine (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hn₀ (by linarith : n ≤ n + 2) 10)
+      (Real.exp_pos _).le).trans
+        ((add_two_pow_mul_exp_neg_le 10 (ε := ρ / 32) (by positivity) hn₀).trans
+        (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (by positivity)))
+    nlinarith
+  have t₁ := mul_le_mul_of_nonneg_left (add_le_add e₁ e₂)
+    (show 0 ≤ N * b ^ 2 * 256 * (CT * E₀) by positivity)
+  have t₂ := mul_le_mul_of_nonneg_left e₃
+    (show 0 ≤ N * b ^ 2 * 1152 * (CK * E₀) by positivity)
+  have t₃ := mul_le_mul_of_nonneg_left e₄
+    (show 0 ≤ N * b ^ 2 * 576 * (CK * E₀) by positivity)
+  have s₁ : 0 ≤ N * b ^ 2 * 1152 * (CK * E₀) * (Real.exp (2 * ρ) * S₁) * Y := by positivity
+  have s₂ : 0 ≤ N * b ^ 2 * 576 * (CK * E₀) * S₂ * Y := by positivity
+  linear_combination t₁ + t₂ + t₃ + s₁ + s₂
 
 end DensityConstants
 

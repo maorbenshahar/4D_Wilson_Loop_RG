@@ -177,16 +177,12 @@ theorem weight_rNewTerm_le {𝔫 : StageNumbers C G} {s : ℝ} (hw : D.IsOperati
     linarith only [h1]
   · exact (hw.kept y Y hYa).le
 
-/-- **The density of an untreated component after an operation** (Core, `def:r-operation`(ii)): without its action it is at most `θ` times the old density at the field under the new one, if the factor of its measure is. -/
-theorem bareDensity_rNewTerm_le_mul (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKept hL 𝒜 S) (hρ : ρ.TreatsSmallOld P.toOperationParams) (h8 : 8 ≤ P.width)
+/-- **The factor of the measure of an untreated component after an operation, with the tests of its density** (Core, `def:r-operation`(ii)): at most `θ` times the old one at the field under the new one, if the factor without the tests is. -/
+theorem testedWeight_rNewTerm_le_mul (hρ : ρ.TreatsSmallOld P.toOperationParams) (h8 : 8 ≤ P.width)
     (Y : (D.rNewTerm hL r c w F hF 𝒜 S hS).label.largeComponents) (hY : Y.1 ∈ t.label.largeComponents) (hYt : Y.1 ∉ ρ.treated) (y : f.RSpace P hL ρ) {θ : ℝ≥0∞}
     (hwt : (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞) ≤ θ * f.weight Y.1 (t.toBlock (D.basePoint y)) (y.2 Y).1) :
-    (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y y (y.2 Y) ≤ θ * t.bareDensity c Sp f ⟨Y.1, hY⟩ (D.basePoint y) (y.2 Y).1 := by
-  have hYf : Y.1 ∉ ρ.first := fun h ↦ hYt (ρ.first_subset h)
-  have hrep : (D.rNewForm hL r c w F hF 𝒜 S hS).replace Y y (y.2 Y) = y := (D.rNewForm hL r c w F hF 𝒜 S hS).replace_self Y y
-  have hrep' : f.replace ⟨Y.1, hY⟩ (D.basePoint y) (y.2 Y).1 = D.basePoint y := by
-    have h1 := D.split_basePoint_snd_of_notMem hL y hY hYf
-    exact (congrArg (f.replace ⟨Y.1, hY⟩ (D.basePoint y)) h1.symm).trans (f.replace_self _ _)
+    (D.rNewTerm hL r c w F hF 𝒜 S hS).testedWeight c (D.rNewForm hL r c w F hF 𝒜 S hS) Y y ≤ θ * t.testedWeight c f ⟨Y.1, hY⟩ (D.basePoint y) := by
+  have hsplit := D.split_basePoint_snd_of_notMem hL y hY fun h ↦ hYt (ρ.first_subset h)
   -- the fields agree near the component
   have hfield : ∀ b : Fin 4 × Site (C.cellNum n), (∃ z ∈ (C.pi n t.label.ord_le).unionSites Y.1, dinf ((C.cells n t.label.ord_le).centre b.2) z ≤ (C.r n t.label.ord_le).side) →
       (∃ z ∈ (C.pi n t.label.ord_le).unionSites Y.1, dinf ((C.cells n t.label.ord_le).centre (b.2 + unit _ b.1)) z ≤ (C.r n t.label.ord_le).side) →
@@ -213,6 +209,20 @@ theorem bareDensity_rNewTerm_le_mul (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKep
       omega
     obtain ⟨h2, h3⟩ := mem_bondsIn.1 hb
     exact (hfield b ⟨z, hz, key _ (mem_pointsIn.1 h2)⟩ ⟨z, hz, key _ (mem_pointsIn.1 h3)⟩).symm
+  change (if c.historyTests.regionTest n t.label.ord_le ((D.rNewTerm hL r c w F hF 𝒜 S hS).label.densityTestRegion ∩ (D.rNewTerm hL r c w F hF 𝒜 S hS).label.testNbhd Y.1) (D.rBlock y) = 0
+    then 0 else (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞)) ≤ _
+  unfold testedWeight
+  rw [htest, hsplit]
+  split_ifs
+  · exact zero_le
+  · exact hwt
+
+/-- **The density of an untreated component after an operation** (Core, `def:r-operation`(ii)): without its action it is at most `θ` times the old density at the field under the new one, if the factor of its measure is. -/
+theorem bareDensity_rNewTerm_le_mul (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKept hL 𝒜 S) (hρ : ρ.TreatsSmallOld P.toOperationParams) (h8 : 8 ≤ P.width)
+    (Y : (D.rNewTerm hL r c w F hF 𝒜 S hS).label.largeComponents) (hY : Y.1 ∈ t.label.largeComponents) (hYt : Y.1 ∉ ρ.treated) (y : f.RSpace P hL ρ) {θ : ℝ≥0∞}
+    (hwt : (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞) ≤ θ * f.weight Y.1 (t.toBlock (D.basePoint y)) (y.2 Y).1) :
+    (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y y (y.2 Y) ≤ θ * t.bareDensity c Sp f ⟨Y.1, hY⟩ (D.basePoint y) (y.2 Y).1 := by
+  have hYf : Y.1 ∉ ρ.first := fun h ↦ hYt (ρ.first_subset h)
   -- the relic regions
   have hrel : ∏ q ∈ (D.rNewTerm hL r c w F hF 𝒜 S hS).relicsIn Y.1, (D.rNewTerm hL r c w F hF 𝒜 S hS).relicSup Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y q (y.2 Y) ≤
       ∏ q ∈ t.relicsIn Y.1, t.relicSup Sp f ⟨Y.1, hY⟩ q (y.2 Y).1 := by
@@ -226,31 +236,26 @@ theorem bareDensity_rNewTerm_le_mul (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKep
     · rw [dite_eq_left ((hiff q.1 (hsub q hq)).1 q.2)]
       exact relicSup_rNewTerm_le ht hk hρ h8 Y hY hYt q (hsub q hq) _ _
     · exact dite_eq_left ((hiff q.1 (hsub q hq)).1 q.2)
-  unfold bareDensity
-  rw [hrep, hrep']
-  change (if c.historyTests.regionTest n t.label.ord_le ((D.rNewTerm hL r c w F hF 𝒜 S hS).label.densityTestRegion ∩ (D.rNewTerm hL r c w F hF 𝒜 S hS).label.testNbhd Y.1) (D.rBlock y) = 0
-    then 0 else (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞) * _) ≤ _
-  rw [htest]
-  split_ifs
-  · exact zero_le
-  · exact (mul_le_mul' hwt hrel).trans_eq (mul_assoc _ _ _)
+  have hsplit : (f.split (D.basePoint y)).2 ⟨Y.1, hY⟩ = (y.2 Y).1 := D.split_basePoint_snd_of_notMem hL y hY hYf
+  have h1 : t.bareDensity c Sp f ⟨Y.1, hY⟩ (D.basePoint y) (y.2 Y).1 = t.testedWeight c f ⟨Y.1, hY⟩ (D.basePoint y) * ∏ q ∈ t.relicsIn Y.1, t.relicSup Sp f ⟨Y.1, hY⟩ q (y.2 Y).1 := by
+    rw [← hsplit]
+    exact bareDensity_split t c Sp f ⟨Y.1, hY⟩ _
+  rw [h1, ← mul_assoc]
+  exact (bareDensity_split _ c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y y).trans_le (mul_le_mul' (testedWeight_rNewTerm_le_mul hρ h8 Y hY hYt y hwt) hrel)
 
-/-- **An operation which does not act on a component does not increase the least constant** of its density with a weight (Core, the proofs of `lem:untreated-factor` and `lem:second-class-factor`), if
-`p₁ θ ≤ p` at the field under the new one, where `θ` bounds the quotient of the factors of the measures.  The term has no Haar distributed bond of the exceptional case in the component, as after a step. -/
-theorem leastMass_bareDensity_rNewTerm_le_of_weight_le (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKept hL 𝒜 S) (hρ : ρ.TreatsSmallOld P.toOperationParams) (h8 : 8 ≤ P.width)
-    (Y : (D.rNewTerm hL r c w F hF 𝒜 S hS).label.largeComponents) (hY : Y.1 ∈ t.label.largeComponents)
+/-- **An operation which does not act on a component does not increase the least constant** of a density `d` of the component which is at most a density `d₀` of the old one at the field under the new one. The term has no Haar distributed bond of the
+exceptional case in the component, as after a step. -/
+theorem leastMass_rNewForm_of_notMem_le (Y : (D.rNewTerm hL r c w F hF 𝒜 S hS).label.largeComponents) (hY : Y.1 ∈ t.label.largeComponents)
     (hYt : Y.1 ∉ ρ.treated) (hfree : t.label.componentBonds Y.1 ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le = ∅) (Q Q' : ROperationParams)
-    {p₁ : f.RSpace P hL ρ → ℝ≥0∞} {θ p : t.Field → ℝ≥0∞} (hwt : ∀ y : f.RSpace P hL ρ, (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞) ≤ θ (D.basePoint y) * f.weight Y.1 (t.toBlock (D.basePoint y)) (y.2 Y).1)
-    (hp : ∀ y : f.RSpace P hL ρ, p₁ y * θ (D.basePoint y) ≤ p (D.basePoint y)) :
-    leastMass (D.rNewForm hL r c w F hF 𝒜 S hS) Q Y (fun x ψ ↦ p₁ ((D.rNewForm hL r c w F hF 𝒜 S hS).replace Y x ψ) *
-        (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y x ψ) ≤
-      leastMass f Q' ⟨Y.1, hY⟩ (fun x φ ↦ p (f.replace ⟨Y.1, hY⟩ x φ) * t.bareDensity c Sp f ⟨Y.1, hY⟩ x φ) := by
+    {d : f.RSpace P hL ρ → f.RField P ρ Y.1 → ℝ≥0∞} {d₀ : t.Field → f.Φ Y.1 → ℝ≥0∞} (hd₀ : ∀ x x' φ, f.replace ⟨Y.1, hY⟩ x φ = f.replace ⟨Y.1, hY⟩ x' φ → d₀ x φ = d₀ x' φ)
+    (hd : ∀ (x y : f.RSpace P hL ρ) ψ, (D.rNewForm hL r c w F hF 𝒜 S hS).replace Y x ψ = y → y.2 Y = ψ → d x ψ ≤ d₀ (D.basePoint y) ψ.1) :
+    leastMass (D.rNewForm hL r c w F hF 𝒜 S hS) Q Y d ≤ leastMass f Q' ⟨Y.1, hY⟩ d₀ := by
   have hYf : Y.1 ∉ ρ.first := fun h ↦ hYt (ρ.first_subset h)
-  by_cases hfin : leastMass f Q' ⟨Y.1, hY⟩ (fun x φ ↦ p (f.replace ⟨Y.1, hY⟩ x φ) * t.bareDensity c Sp f ⟨Y.1, hY⟩ x φ) = ∞
+  by_cases hfin : leastMass f Q' ⟨Y.1, hY⟩ d₀ = ∞
   · rw [hfin]
     exact le_top
   obtain ⟨H, hHm, hHle, hHint⟩ := exists_majorant_leastMass f Q' ⟨Y.1, hY⟩ _ (Or.inl hfin)
-  have hHint1 : ∀ x, ∫⁻ φ, H x φ ∂f.τ Y.1 ≤ leastMass f Q' ⟨Y.1, hY⟩ (fun x φ ↦ p (f.replace ⟨Y.1, hY⟩ x φ) * t.bareDensity c Sp f ⟨Y.1, hY⟩ x φ) := fun x ↦ by
+  have hHint1 : ∀ x, ∫⁻ φ, H x φ ∂f.τ Y.1 ≤ leastMass f Q' ⟨Y.1, hY⟩ d₀ := fun x ↦ by
     simpa using hHint x (fun _ ↦ 1) measurable_const
   have hBm : Measurable (Function.uncurry fun (x : f.RSpace P hL ρ) (ψ : f.RField P ρ Y.1) ↦ H (D.basePoint x) ψ.1) :=
     hHm.comp (((D.measurable_basePoint hL ρ).comp measurable_fst).prodMk (measurable_fst.comp measurable_snd))
@@ -261,14 +266,6 @@ theorem leastMass_bareDensity_rNewTerm_le_of_weight_le (ht : t.IsDensityTerm c D
     have hyne : ∀ Y' : (t.label.rLabel ρ (C.lt_L_mul_R_of_le_L hL n)).largeComponents, Y' ≠ Y → y.2 Y' = x.2 Y' := fun Y' h ↦ by rw [hy]; exact Function.update_of_ne h ..
     have hy1 : y.1 = x.1 := by rw [hy]
     have hr1 : (D.rNewForm hL r c w F hF 𝒜 S hS).replace Y x ψ = y := hy.symm
-    have hr2 : (D.rNewForm hL r c w F hF 𝒜 S hS).replace Y y ψ = y := by
-      have h1 := (D.rNewForm hL r c w F hF 𝒜 S hS).replace_self Y y
-      exact (congrArg ((D.rNewForm hL r c w F hF 𝒜 S hS).replace Y y) hyY.symm).trans h1
-    have h4 : (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y x ψ =
-        (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y y (y.2 Y) := by
-      rw [hyY]
-      unfold bareDensity
-      rw [hr1, hr2]
     -- the old field under `y`
     have hhaar : GField.restrict t.haarBonds (D.rBlock x) = GField.restrict t.haarBonds (D.rBlock y) := by
       funext ⟨b, hb⟩
@@ -303,9 +300,7 @@ theorem leastMass_bareDensity_rNewTerm_le_of_weight_le (ht : t.IsDensityTerm c D
       have h2 : ψ.1 = (f.split (D.basePoint y)).2 ⟨Y.1, hY⟩ := (congrArg (fun z : f.RField P ρ Y.1 ↦ z.1) hyY.symm).trans h1.symm
       rw [h2]
       exact f.replace_self _ _
-    refine (congrArg₂ (· * ·) (congrArg p₁ hr1) h4).trans_le (((mul_le_mul' le_rfl (bareDensity_rNewTerm_le_mul ht hk hρ h8 Y hY hYt y (hwt y))).trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul' (hp y) le_rfl))).trans ((le_of_eq ?_).trans (hHle _ _)))
-    rw [hyY]
-    simp only [bareDensity, hrep, hrep']
+    exact (hd x y ψ hr1 hyY).trans ((hd₀ _ _ _ (hrep'.trans hrep.symm)).trans_le (hHle _ _))
   · -- the integral
     have hfb : (D.rNewTerm hL r c w F hF 𝒜 S hS).freeBonds Q Y.1 = ∅ :=
       eq_empty_of_forall_notMem fun b hb ↦ notMem_empty b (hfree ▸ ρ.componentBonds_inter_layerBonds_subset (C.lt_L_mul_R_of_le_L hL n) hY hYt (mem_sdiff.1 hb).1)
@@ -324,6 +319,32 @@ theorem leastMass_bareDensity_rNewTerm_le_of_weight_le (ht : t.IsDensityTerm c D
       exact lintegral_congr fun ψ ↦ by rw [hq1 (z ψ)]
     rw [hq2, mul_comm]
     exact (hq3 _).trans_le (mul_le_mul' le_rfl (hHint1 _))
+
+/-- **An operation which does not act on a component does not increase the least constant** of its density with a weight (Core, the proofs of `lem:untreated-factor` and `lem:second-class-factor`), if
+`p₁ θ ≤ p` at the field under the new one, where `θ` bounds the quotient of the factors of the measures.  The term has no Haar distributed bond of the exceptional case in the component, as after a step. -/
+theorem leastMass_bareDensity_rNewTerm_le_of_weight_le (ht : t.IsDensityTerm c Dc Sp) (hk : D.IsKept hL 𝒜 S) (hρ : ρ.TreatsSmallOld P.toOperationParams) (h8 : 8 ≤ P.width)
+    (Y : (D.rNewTerm hL r c w F hF 𝒜 S hS).label.largeComponents) (hY : Y.1 ∈ t.label.largeComponents)
+    (hYt : Y.1 ∉ ρ.treated) (hfree : t.label.componentBonds Y.1 ∩ t.label.toDomainSeq.layerBonds n t.label.ord_le = ∅) (Q Q' : ROperationParams)
+    {p₁ : f.RSpace P hL ρ → ℝ≥0∞} {θ p : t.Field → ℝ≥0∞} (hwt : ∀ y : f.RSpace P hL ρ, (w.weight Y (D.rBlock y) (y.2 Y) : ℝ≥0∞) ≤ θ (D.basePoint y) * f.weight Y.1 (t.toBlock (D.basePoint y)) (y.2 Y).1)
+    (hp : ∀ y : f.RSpace P hL ρ, p₁ y * θ (D.basePoint y) ≤ p (D.basePoint y)) :
+    leastMass (D.rNewForm hL r c w F hF 𝒜 S hS) Q Y (fun x ψ ↦ p₁ ((D.rNewForm hL r c w F hF 𝒜 S hS).replace Y x ψ) *
+        (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y x ψ) ≤
+      leastMass f Q' ⟨Y.1, hY⟩ (fun x φ ↦ p (f.replace ⟨Y.1, hY⟩ x φ) * t.bareDensity c Sp f ⟨Y.1, hY⟩ x φ) := by
+  refine leastMass_rNewForm_of_notMem_le Y hY hYt hfree Q Q' (fun x x' φ h ↦ ?_) fun x y ψ hr1 hyY ↦ ?_
+  · simp only [bareDensity, h]
+  have hYf : Y.1 ∉ ρ.first := fun h ↦ hYt (ρ.first_subset h)
+  have hr2 : (D.rNewForm hL r c w F hF 𝒜 S hS).replace Y y ψ = y := (congrArg ((D.rNewForm hL r c w F hF 𝒜 S hS).replace Y y) hyY.symm).trans ((D.rNewForm hL r c w F hF 𝒜 S hS).replace_self Y y)
+  have h4 : (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y x ψ = (D.rNewTerm hL r c w F hF 𝒜 S hS).bareDensity c Sp (D.rNewForm hL r c w F hF 𝒜 S hS) Y y (y.2 Y) := by
+    rw [hyY]
+    unfold bareDensity
+    rw [hr1, hr2]
+  have hrep' : f.replace ⟨Y.1, hY⟩ (D.basePoint y) ψ.1 = D.basePoint y := by
+    have h1 := D.split_basePoint_snd_of_notMem hL y hY hYf
+    have h2 : ψ.1 = (f.split (D.basePoint y)).2 ⟨Y.1, hY⟩ := (congrArg (fun z : f.RField P ρ Y.1 ↦ z.1) hyY.symm).trans h1.symm
+    rw [h2]
+    exact f.replace_self _ _
+  refine (congrArg₂ (· * ·) (congrArg p₁ hr1) h4).trans_le (((mul_le_mul' le_rfl (bareDensity_rNewTerm_le_mul ht hk hρ h8 Y hY hYt y (hwt y))).trans ((mul_assoc _ _ _).symm.trans_le (mul_le_mul' (hp y) le_rfl))).trans (le_of_eq ?_))
+  rw [hyY, hrep']
 
 /-- **An operation which does not act on a component does not increase the least constant** of its density with a weight (Core, the proofs of `lem:untreated-factor` and `lem:second-class-factor`), if
 `p₁ ≤ p` at the field under the new one. -/

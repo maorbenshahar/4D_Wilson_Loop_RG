@@ -56,8 +56,6 @@ satisfy the clauses.
   `DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le`: `eq:production-clause` and
   `eq:species-production` read with `ℓ_W ≥ 1` and `S_W ≥ ‖Y_W‖_{(k)}`, the form in which the proofs
   of `prop:carried-real` and `lem:cross-wrapping` use them.
-* `CoreLean.WilsonLoop.isDressedLoop_leadingWord`: the normalised product of the leading words is a
-  dressed loop ([WL], the remark after `def:dressed-loop`, at the step `0`).
 
 ## Implementation notes
 
@@ -340,6 +338,13 @@ def insertionSup
     (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
   ⨆ p ∈ S, ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ
 
+/-- Bound the insertion supremum by bounding the insertion at each restricted pair. -/
+theorem insertionSup_le {S : Set (PairOn N (univ : Finset (Site C.size)) ×
+    ((j : ℕ) → Form1 N (C.cellNum j)))} {W : TermGroup C γ t.label.ord_le} {b : ℝ≥0∞}
+    (h : ∀ p ∈ S, ‖F.insertion W (p.1.restrict (subset_univ _)) p.2‖ₑ ≤ b) :
+    F.insertionSup S W ≤ b :=
+  iSup₂_le h
+
 /-- The supremum of an insertion grows with the set of pairs. -/
 theorem insertionSup_mono {S S' : Set (PairOn N (univ : Finset (Site C.size)) ×
     ((j : ℕ) → Form1 N (C.cellNum j)))} (h : S ⊆ S') (W : TermGroup C γ t.label.ord_le) :
@@ -425,6 +430,14 @@ theorem attachedFamilyWeight_of_attached_eq_empty (h : F.attached = ∅) (a : �
 `def:dressed-loop`(vii)), with the number `c_W` subtracted from its insertion at its production. -/
 def productionSize (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
   F.stepNorm W + ‖F.subtracted W‖ₑ
+
+/-- The two contributions to the production size ([WL] `def:dressed-loop`(vii)). -/
+theorem productionSize_eq (W : TermGroup C γ t.label.ord_le) :
+    F.productionSize W = F.stepNorm W + ‖F.subtracted W‖ₑ := rfl
+
+/-- Weighted step supremum in [WL] `eq:species-sums`, including the extent weight. -/
+def stepWeight {Λ : ℝ} (c : DressedLoopConstants Λ) (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
+  ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ)) * F.stepNorm W
 
 /-- **The weighted size of a group at its production** ([WL] `eq:production-clause`):
 `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W`, with the number `ℓ_W = #_j(X_W)` of the cubes of the
@@ -877,16 +890,5 @@ formalised). -/
 def IsDressedLoop (W : t.Field → ℂ) : Prop :=
   ∃ F : DressedLoopForm t γ (d := d), F.IsDressed π c b a hG ∧
     ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
-
-/-- **The normalised product of the leading words is a dressed loop of every step**, with every
-constant and all nonnegative bounds: it is the value of the form without groups
-(`DressedLoopForm.leading`).  At the step `0` this is [WL]'s remark after `def:dressed-loop` that
-the observable is a dressed loop. -/
-theorem isDressedLoop_leadingWord (hb : b.Nonneg)
-    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
-      0 ≤ insertionBound c b t.label γ (t.backgroundField x) 𝔫) :
-    IsDressedLoop t π γ c b a hG κ₀ fun x ↦ κ₀ * t.leadingWord π γ x :=
-  ⟨.leading t γ, DressedLoopForm.isDressed_leading π hb hins,
-    fun x _ ↦ by simp⟩
 
 end CoreLean.WilsonLoop

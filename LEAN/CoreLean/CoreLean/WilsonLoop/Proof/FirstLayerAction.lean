@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ActionFamily
+public import CoreLean.WilsonLoop.Core.CellSumBounds
 public import CoreLean.WilsonLoop.Core.LowerCells
 public import CoreLean.WilsonLoop.Core.RegularValueCells
 public import CoreLean.WilsonLoop.Core.WilsonTail
@@ -15,7 +16,6 @@ public import CoreLean.WilsonLoop.Core.WilsonTail
 
 ## Main statements
 
-* `CubeSystem.card_pointsIn_pi` counts the base points in one cell.
 * `Label.HasUnitPlaquetteBound.norm_sum_hat_le` bounds the counterterms of a cell
   by `48 Bβ L⁵ M⁴ h^(4+β')` for the layers `j` and `j+1`.
 
@@ -28,16 +28,7 @@ Core `sec:regular-values`, “Near scale j”, `eq:theorem-two`, `eq:base-point-
 
 open Finset
 
-namespace CoreLean.WilsonLoop
-
-/-- A cube of `π_j` contains exactly `M⁴` base points of scale `j` (Core `def:grids`). -/
-theorem CubeSystem.card_pointsIn_pi {C : CubeSystem} {j : ℕ} (hj : j ≤ C.k)
-    (b : (C.pi j hj).Idx) : #((C.cells j hj).pointsIn ((C.pi j hj).sites b)) = C.M ^ 4 := by
-  rw [← CubeGrid.unionSites_singleton, CubeGrid.card_pointsIn_unionSites
-    (CubeSystem.cells_side_dvd_pi hj), card_singleton, one_mul]
-  rw [CubeSystem.pi_side, Scales.cells_side, Nat.mul_div_cancel _ (pow_pos C.L_pos _)]
-
-namespace Label
+namespace CoreLean.WilsonLoop.Label
 
 open Blocks CubeGrid
 
@@ -116,6 +107,4 @@ theorem HasUnitPlaquetteBound.norm_sum_hat_le (h : ℓ.HasUnitPlaquetteBound U) 
   rw [sum_const, CubeSystem.card_pointsIn_pi, nsmul_eq_mul, Nat.cast_pow]
   exact (le_mul_of_one_le_right (by positivity) hh).trans_eq (by ring)
 
-end Label
-
-end CoreLean.WilsonLoop
+end CoreLean.WilsonLoop.Label

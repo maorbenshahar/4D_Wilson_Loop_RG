@@ -1,18 +1,63 @@
 module
 
+import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+
+public import CoreLean.WilsonLoop.Core.ArtefactBracket
+public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
+import CoreLean.WilsonLoop.Core.ShellReduction
+public import CoreLean.WilsonLoop.Core.ScalarDefect
+public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.StraightFaceLift
+public import CoreLean.WilsonLoop.Core.ChartSourceUniform
+public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
+public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Proof.CouplingSums
+public import CoreLean.WilsonLoop.Proof.AttachedCarry
+public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
+public import CoreLean.WilsonLoop.Proof.CarriedSup
+public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
+public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Proof.GroupWeight
+public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+public import CoreLean.WilsonLoop.Proof.NewInsertions
+public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.ProductionConstant
+public import CoreLean.WilsonLoop.Proof.InteriorGroups
+public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.TorusEmbedding
+public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
+public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
+public import CoreLean.WilsonLoop.Proof.FramePolarisation
+public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.CollarActivity
+public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+public import CoreLean.WilsonLoop.Proof.TorusLift
+public import CoreLean.WilsonLoop.Proof.TorusTerms
+public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
+public import CoreLean.WilsonLoop.Core.ScaledActivities
 
 /-!
 # The inductive step of the dressed loops — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -88,18 +133,25 @@ small `γ`, for every chain run `Z` of the constants `C` at `γ`, every level `q
 on `𝕋_q`, every step `n + 1 ≤ k` and all data of the inductive step at a new term
 (`ChainRunSetting.InductiveStepData`: an RG construction in the setting of the inductive step whose
 step factors are those recovered from the run, and forms of the step `n` in the strong class with
-the carried loop as their values), the loop carried to the new term is a dressed loop of the step
-`n + 1` in the strong class (`IsFullyDressedLoop`), with the bounds of the run at every step and the
+the carried loop as their values, whose regular groups are groups of such forms on terms without
+large-field regions), the new term has a form in the strong class whose value is the loop carried
+to it (`InductiveStepData.IsNewForm`; the loop is a dressed loop of the step `n + 1` in the strong
+class, `IsNewForm.isFullyDressedLoop`), with the bounds of the run at every step and the
 normalisation `κ^{(n)} Π_i κ_{n+1}(C_i, χ_i)`: that of the step `n`, times the step factors
 `κ_{n+1}(C_i, χ_i)` recovered from the words of the run
-(`ParameterConstants.ChainRun.recoveredStepFactor`).
+(`ParameterConstants.ChainRun.recoveredStepFactor`); and the regular groups of this form are
+groups, with the same data, of such a form of the same step at a term without large-field regions
+(`InductiveStepData.HasNewFlatRegularPart`, [WL] `prop:old-regions`(ii) at the step `n + 1`).
 For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `n + 1`
 (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`), and the induction is
 `exists_isEnsembleFullyDressedAt`; the class of [WL] at every step follows by forgetting
 (`exists_isEnsembleDressedAt`), whose docstring discusses the quantifiers and the hypotheses.
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
-1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`);
+1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
+   `eventually_stepConditions`: `eq:expansion-condition` and
+   `eq:count-conditions`, for large `κ₁` and then small `γ`; the conditions which read numbers of
+   the Core not yet in Lean are listed in `Proof/InductiveStepConditions.lean`);
 2. the step identity (`prop:step-identity`: the new factor is `⟨F⟩`) and its dependence on the
    outer variables through `σ_n` (`lem:outer-conditional`);
 3. the expansion of the words (`lem:word-expansion`) and of the marked polymers
@@ -122,12 +174,13 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
    `lem:group-covering`, `cor:production-bound`, `prop:carried-sup`;
 8. on a term with large-field regions the regular groups are groups of the term without them
    (`prop:interior-groups`, `prop:old-regions`(ii)).  [WL] proves `prop:old-regions`(ii) by
-   induction on the step, reading it at the step `n`; the strong class holds the forms of the terms
-   each on its own (`TubeSetting.IsFullyDressedAt`), and on a term with large-field regions it asks
-   little of the old groups (the real configurations of the earlier steps may be empty there).  A
-   clause linking the regular groups of every term with large-field regions to the form of a flat
-   term (the same insertion, size and production data), with the flat term of the step, has to be
-   added to the induction, on both sides of this statement, before steps 5–8 are stated;
+   induction on the step, reading it at the step `n`: the hypothesis gives each old form a flat
+   witness, a fully dressed form on a term without large-field regions which contains its regular
+   groups with the same insertions, flat values, coefficients `b_W` and sizes `S_W`
+   (`InductiveStepData.hasEnsembleFlatRegularParts_oldForm`), and the conclusion asks the same of
+   the new form at the step `n + 1`, the witness being a new form of the same step at a flat term
+   (`InductiveStepData.withNewIndex`, which exists by `InductiveStepData.exists_noLargeFields`):
+   the new form at the flat child of the old witness, by the steps 2–7 on that term;
 9. at an `𝐑`-step the operation (Supplement `S-lem:letter-pieces`, `S-prop:ensemble-operation`,
    `S-lem:marked-seeds`, `S-prop:operation-groups`);
 10. the normalisation: the step factor of 6 is the recovered one
@@ -146,7 +199,8 @@ be added to the strong class with the attached masses.
 the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-regions`,
 `lem:cross-wrapping`(ii)), the holomorphy of the insertions on the domains `𝒟_W` of their
 production and the vanishing of the deviation species at the reference data, which are the strong
-class (`FullDressedLoopForm.IsFullyDressed`).
+class (`FullDressedLoopForm.IsFullyDressed`), and `prop:old-regions`(ii) at the step `n`, which is
+the flat clause of step 8 (`TubeSetting.HasEnsembleFlatRegularParts`).
 
 **The normalisation** ([WL] `def:step-factor`, `eq:recover-step`, `sec:normalisation`).
 `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v + Σ_c z_{v_c,w_c})` with coefficients
@@ -179,12 +233,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
-        IsFullyDressedLoop D.newTerm (fun c ↦ E.loops[c].2.toUnitaryRep)
-          (Z.setting.loopPath D.isInductiveStepSetting.isLevel.le E)
-          (c E.repConst).toDressedLoopConstants (Z.setting.runBounds (c E.repConst) Z.run.x E)
-          (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
-          (D.rg.ensembleStepFactor Z.setting.K q Z.setting.tube.gbar E n *
-            (E.loops.map fun p ↦ Z.run.recoveredStepFactor q n p.1 p.2).prod) D.newLoop := by
+        ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
+  -- For the formulation on Core runs, compare the families entering the step on the covers
+  -- by [WL] `lem:infinite-volume`(ii) once the construction choices agree.
+  have _ := @HistoryRun.agree_and_freshAgree
+  -- Start at order zero, then recover each step from the preceding orders with its
+  -- operation and the same two coefficients of [WL] `eq:history-factor`.
+  have _ := @StepFrame.Run.isWLPrefix_zero
+  have _ := @HistoryRun.IsWL.isWLPrefix
+  have _ := @StepFrame.Run.IsWLPrefix.truncate
+  have _ := @StepFrame.Run.IsWLPrefix.snoc
+  have _ := @StepFrame.Run.snoc_truncate
   -- Inputs: the expansion of the words at the step (`lem:word-expansion`) and the factor which a
   -- step and an operation carry.
   have _ :=
@@ -202,6 +261,27 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- reads the fluctuation and the reference field within `Y` only, which makes the variables `B'`
   -- of the components of the expansion local.
   have _ := @HistoryTests.stepMoveField_apply_congr
+  -- [WL] `lem:tensor-size`, `lem:tensor-parity`, `lem:tensor-members` for the blocks of
+  -- `lem:word-expansion`. Count free places and restrict the field before estimating the marks.
+  have _ := @LocalisationField.moveTransportOver_zero.{0, 0}
+  have _ := @IsArcFamily.card_groupPlace.{0, 0}
+  have _ := @IsArcFamily.groupArcLength_le.{0, 0}
+  have _ := @IsArcFamily.groupTensor_eq_localisationGroupTensor.{0, 0}
+  -- Take a smaller field radius for the closed field ball needed in the size estimate.
+  have _ := @LocalisationField.isTensorRadius_of_lt.{0}
+  have _ := @IsArcFamily.norm_groupTensor_le.{0, 0}
+  have _ := @IsArcFamily.norm_groupTensor_parity.{0, 0, 0}
+  -- On the support of the marks the component discs have the radii of eq:member-radius.
+  have _ := @mem_tensorDisc_iff.{0}
+  have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
+  -- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀. See the plan in `MarkedSize`.
+  -- Identify the two inner integrals for the same word, then bound its activity at
+  -- the background and at case (b) pairs using the preceding tensor estimates.
+  have _ := @MarkedScales.markedExpansion.{0, 0}
+  have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
+  have _ := @MarkedWord.cover_support.{0, 0}
+  have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
+  have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
   -- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`).
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
@@ -212,6 +292,25 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- from the large-field regions of the earlier steps and from the collars about them.
   have _ := @Label.Separated.mem_compl_Ω_succ_of_dinf_le
   have _ := @Label.Separated.collar_subset_compl_Ω_succ
+  -- Interior groups on the term with a new region (`sec:new-region`). Compare the tensors,
+  -- activities and clusters (`lem:interior-constituents`), then use the same contraction on
+  -- the flat group and the union of the two evaluation spaces (`prop:interior-groups`).
+  have _ := @IsArcFamily.groupTensor_moveTransport_eq_of_interior.{0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_comapBonds_eq_of_interior.{0, 0, 0, 0, 0}
+  have _ := @FluctuationGeometry.activity_pairSum_eq_of_interior.{0, 0, 0, 0}
+  have _ := @TermConstituent.termFactor_congr.{0}
+  have _ := @StepGroup.constituents_toFlat.{0}
+  have _ := @StepGroup.toInsertionGroup_toFlat.{0}
+  have _ := @StepGroup.isAtCollar_of_sub_ne_zero.{0}
+  have _ := @StepGroup.isInterior_univ.{0}
+  have _ := @StepGroup.IsInterior.siteNbhd_domain_subset.{0}
+  have _ := @StepGroup.IsInterior.numericalFactor_smul_eq.{0, 0, 0}
+  have _ := @StepGroup.tsum_interior_le.{0}
+  have _ := @StepGroup.tsum_production_interior_le.{0, 0, 0}
+  -- [WL] `prop:region-attached`. Before the operation take Z = Ω_{n+1}ᶜ and spend a quarter
+  -- of the extent in the old supremum sum and the interior production sum of clause (ii).
+  have _ := @DressedLoopForm.IsDressed.tsum_attached_carried_le.{0}
+  have _ := @StepGroup.tsum_attached_made_le.{0, 0, 0}
   -- Clause (ii), first term: `eq:per-insertion` and `eq:tail-clause` at the step `n + 1` give the
   -- weighted sum of the deviation species (`lem:tail-to-sum`).
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
@@ -237,6 +336,16 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
+  -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
+  -- Recover both species from the recorded sizes by space inclusion. The spare size
+  -- exponents pay for θ in the old sum and the cross term.
+  have _ := @mul_loopDist_le_dinf_loopPath
+  have _ := @DressedLoopForm.crossProduction_le.{0}
+  have _ := @DressedLoopForm.wrapProduction_le.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction.{0}
+  have _ := @oldSum_runBounds_le
+  have _ := @tsum_crossWeight_runBounds_le
   -- Clause (vii): the space of the step contains the sets `𝒮_{n+1}(U)` of `eq:space-of-step`
   -- about the real configurations of the step, on which the estimates of Schwarz of
   -- `prop:new-deviation` and `prop:one-carried` are made; `lem:space-inclusion`(i) puts
@@ -278,9 +387,19 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- (`lem:tree-bound`).
   have _ := @SimpleGraph.tsum_prod_erase_le_exp_of_tree_condition.{0}
   have _ := @SimpleGraph.tsum_marked_le_mul_exp_of_tree_condition.{0}
-  -- `thm:size-bound`, its count: the rooted sums of the vertices at the cubes give the tree
-  -- condition, and bound the sum over the connected vertex sets which meet a cube.
-  have _ := @SimpleGraph.tsum_prod_le_of_rootedSumLE.{0, 0}
+  -- The rooted sums bound connected vertex sets at a cube, supplying `tsum_production_le`
+  -- ([WL] `thm:size-bound`). Adding E'α gives the bracket of `eq:collar-count` for
+  -- `StepGroup` only. Collar occurrences, exterior tensors and suprema over outer fields
+  -- and the collar space remain open.
+  have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
+  -- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
+  -- restricted pair space (`lem:new-insertions`), subtract the flat transport and use
+  -- the cube estimate of `thm:size-bound` at each root (`cor:production-bound`).
+  have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
+  have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.tsum_production_le.{0}
+  have _ := @ClassParameterConstants.eventually_productionBound_le
   -- `def:groups-of-step`, `prop:regrouping`: the groups of the step `n + 1` on a term of
   -- `eq:pre-grouping` are the merge classes of its constituents (ties, arc sets which share a
   -- bond, absorption of a member), and a sum over the pairwise admissible sets of constituents is
@@ -323,6 +442,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- `eq:old-occurrences`; it is the bound of the dependent vertices of the tree bound
   -- (`SimpleGraph.tsum_prod_le_of_rootedSumLE`).
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_occurrenceWeight.{0}
+  -- [WL] `eq:root-reduction` in `prop:rooted-sums`(iv),(v). For both rooted totals,
+  -- move the root from the window to the polymer before summing its clusters,
+  -- components and touched members.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
+  have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
@@ -380,6 +504,26 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
   have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
+  -- The classes of `prop:regrouping` and their geometry for the count and the new form
+  -- (`lem:group-covering`(iii)–(iv)).
+  have _ := @StepGroup.ofFamily.{0}
+  have _ := @StepGroup.maximal_interval.{0}
+  have _ := @StepGroup.connected_pointGraph.{0}
+  have _ := @StepGroup.isTouchConn_domain.{0}
+  have _ := @StepGroup.card_domain_le.{0}
+  have _ := @StepGroup.traversals_le.{0}
+  have _ := @StepGroup.extent_le.{0}
+  -- Polymer vertices for the rooted sums (`lem:cube-set-sizes`(ii)) and the reduction
+  -- to connected sets with a product of vertex weights (`lem:group-weight`).
+  have _ := @StepGroup.reach_le_reachHat.{0}
+  have _ := @StepGroup.polymerCubeSize_le.{0}
+  have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
+  have _ := @StepGroup.vertexSize_vertexOf_le.{0}
+  have _ := @StepGroup.connected_vertexSet.{0}
+  -- Still to supply `ClusterBounds` at `B = φ̄` from Core `lem:fluctuation-kp`(iv), the vacuum
+  -- activity bound and `κ ≥ 2⁹ (2 + 16 log 2)`, and `hH` from [WL] `prop:marked-size` and
+  -- Core `lem:fluctuation-kp`(ii) with `R` as in `eq:polymer-activity` without the clusters.
+  have _ := @StepGroup.tsum_weight_vertexSet_le.{0, 0}
   -- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
   -- occurrences are carried validly, [WL]'s compatibility of two groups is the condition between
   -- two members of a family of compatible merge classes (not merged, admissible across), so that
@@ -483,18 +627,211 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @FullDressedLoopForm.IsFullyDressed.mem_realConf_of_integrand_ne_zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_subtracted_le_madeSize.{0}
+  -- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
+  -- the new group in a gauge bounded by its local curvature (`lem:background-gauge`).
+  have _ := @exists_gauge_background_norm_le
+  -- [WL] `lem:background-averages`, first half: the background of the term without large-field
+  -- regions is the background of every earlier order for its averages, which satisfy the
+  -- hypotheses of Core `lem:old-tests` there for small `γ`.  With the descent of the tests it
+  -- places the averages among the fields at which the clauses of the old forms are read
+  -- (`prop:new-deviation`, `prop:carried-real`(i), `prop:one-carried`).
+  have _ := @ChainRunSetting.TermField.plaqDev_backgroundField_le
+  have _ := @ChainRunSetting.TermField.plaqDev_averages_le_flatAverageConst
+  have _ := @ChainRunSetting.TermField.isRegularData_averages
+  have _ := @ChainRunSetting.TermField.isMinimal_restrict_backgroundField
+  have _ := @ChainRunSetting.TermField.backgroundField_averages_eq
+  have _ := @PreCouplingConstants.eventually_flatData_le
   -- The groups made at the step `n + 1` are at the places of that step (`IsMadeAtStep` at the new
   -- order is `IsMadeAt`); a group of an ordinary step has its geometric size (`u_⋆ = 1`).
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
   have _ := @InsertionGroup.toTaggedGroup.{0, 0}
   have _ := @InsertionGroup.geomSize_toTaggedGroup.{0, 0}
+  -- Step 9, before collecting the groups (Supplement `def:letters`, `lem:letter-pieces`(i),
+  -- `eq:operation-expansion`). Apply chain reality and covariance to the readings of the
+  -- input letters, including the plain chain at the empty triple.
+  have _ := @mem_traversalBonds.{0}
+  have _ := @DressedLoopForm.Letter.eval_traversal_eq_prod
+  have _ := @DressedLoopForm.Letter.eval_insertion
+  have _ := @DressedLoopForm.Letter.atBackground_traversal
+  have _ := @DressedLoopForm.Letter.atBackground_insertion
+  have _ := @DressedLoopForm.Letter.norm_eval_traversal_le
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_traversal
+  have _ := @DressedLoopForm.Letter.ends_subset_cubes_insertion
+  have _ := @DressedLoopForm.Letter.CoversOuter.subset_readingSet
+  have _ := @DressedLoopForm.Letter.pieceRegions_pair
+  have _ := @DressedLoopForm.Letter.domain_subset_enlargeIter_indexDomain
+  have _ := @DressedLoopForm.Letter.piece_empty_of_meets
+  have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground
+  have _ := @DressedLoopForm.Letter.norm_piece_le
+  have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
   -- The terms of the run have no outer variables (debt #920), so that the real points of a term
   -- are its backgrounds with the outer variables `0`.
   have _ := @RunData.outerVariables_run_eq_zero
+  -- For the coupling of the underlying density step, identify the first family's real
+  -- moment in the chart of the frame ([WL] `lem:infinite-volume`(iii)).
+  have _ := @DensityConstants.im_familyCoeff_realPart
+  have _ := @TorusStep.im_familyCoeff_E
+  have _ := @StepFrame.HasStepWith.exists_isCoefficient_first
+  have _ := @StepFrame.IsCoefficient.exists_isPolarisationCoeff
+  have _ := @StepWorld.familyCoeff_eq_ofReal_natCast_mul_re_polBeta
+  -- The limit on covers supplies the history coefficient of this density step
+  -- on the original torus as well ([WL] `lem:infinite-volume`(i)).
+  have _ := @ParameterConstants.TubeSetting.matchesStepMoment_ofFrame
+  have _ := @ZeroCouplingSetting.exists_isCoefficient_historyStepBeta
   -- The new loop is the factor which the step and the operation carry from the old loop
   -- (`eq:carried-step`, `carriedLoop_succ`); for the ensemble at the step `n + 1` this is
   -- `isEnsembleDressedAt_succ_iff` (`IsEnsembleDressedNext`).
   have _ := @isEnsembleDressedAt_succ_iff
+  -- Clause (vi) of `def:dressed-loop` at the step `n + 1` (`prop:torus-consistency`(iii)).
+  -- Periodic pullback gives valid cutoffs and pulls back the coupling. It remains to show
+  -- that the density's term ℓ♯ uses these cutoffs and to identify the families made by the run.
+  -- Compare the regular and 𝐑-terms through any common shift (`lem:action-two-tori`).
+  have _ := @RetainedVariational.injOn_criticalRegularPeriodReduction
+  have _ := @Label.lift_top
+  have _ := @Label.mem_lift_relic_iff
+  have _ := @Label.AreCutoffs.lift
+  have _ := @invCouplingSq_comp
+  have _ := @CubeSystem.Embeds.exists_localShift_onTorus
+  have _ := @StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+  -- Clusters of `Ψ⁰_∘(M)` that fail to embed have diameter at least `ι_{T,k}/8`.
+  have _ := @TubeSetting.torusMargin_mul_pow_le_eight_mul_dinfDiam_of_not_embeds
+  have _ := @TubeSetting.embeds_singleton
+  -- Step 1: the conditions of the step (`eq:expansion-condition`, `eq:count-conditions`), for
+  -- large `κ₁` and then small `γ`; their first two count conditions are the hypotheses of
+  -- `prop:rooted-sums`(ii) (`IsDressed.tsum_memberWeight_cubeSet_le`).
+  have _ := @eventually_stepConditions
+  have _ := @CountConditions.ν_le
+  have _ := @CountConditions.le_L
+  -- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order.
+  have _ := @ChainRunSetting.exists_noLargeFields_density_succ
+  -- Step 8: the step has a new term without large-field regions, and on it a new form is its
+  -- own flat witness.
+  have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
+  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
+  -- restricted products and average the mixed bounds without increasing (W3).
+  -- Planned for leaf 14 (`exists_eventually_hasPairEstimates_of_hasDensities`),
+  -- parked here until U20-1 fixes the interface.
+  have _ := @chainComp_sub_eq_sum
+  have _ := @chainComp_sub_le.{0}
+  have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
+  -- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
+  -- Split off the commutators and use the real plaquette sources on the enlarged cube.
+  have _ := @hessBil_eq_realPart_add
+  have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
+  have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
+  -- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`.
+  have _ := @MultiscaleAverages.exists_movedAverageAt
+  have _ := @MultiscaleAverages.MovedAverageAt.norm_le_sq
+  have _ := @MultiscaleAverages.norm_fderiv_firstRemainder
+  have _ := @PairConcrete.Bseq_succ_firstAverage
+  have _ := @PairConcrete.levelRelativeAverage_succ_firstAverage
+  have _ := @PairConcrete.levelRemainder_succ_firstAverage
+  have _ := @PairConcrete.C2_eq_levelC2
+  have _ := @PairConcrete.levelC2_succ_firstAverage
+  -- Compare estimates at a common exponential decay rate.
+  have _ := @Real.exp_neg_mul_le_exp_neg_mul
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
+  have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
+  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
+  -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
+  have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
+  -- S-prop:data-operators(ii), (iii)
+  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
+  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
+  have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
+  -- correct the straight transpose on crossings at the extra step.
+  have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
+  have _ := @MultiscaleAverages.faceN_one
+  have _ := @MultiscaleAverages.exists_faceN_mem_lieC
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le
+  have _ := @MultiscaleAverages.norm_faceInv_le
+  have _ := @MultiscaleAverages.faceInv_mem_lieC
+  have _ := @MultiscaleAverages.straightLift_mem_lieC
+  have _ := @MultiscaleAverages.Qstep_crossMask_restrictOn
+  have _ := @MultiscaleAverages.Qstep_straightLift_eq
+  have _ := @MultiscaleAverages.Qstep_straightLift_top
+  have _ := @MultiscaleAverages.straightLift_eq_top
+  -- S-prop:scalar-defect, the differences
+  have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.scalarDefect1_gauge
+  have _ := @MultiscaleAverages.scalarDefect1_apply_of_no_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
+  -- S-lem:chart-source for S-prop:core-minimisers
+  have _ := @RetainedVariational.chart_source
+  -- The groups at the collar of a new region ([WL] `prop:collar-size`): the marked activity with
+  -- the mean of the inner integral, for `prop:collar-count` and the expansion at an old region.
+  -- Still to do: the data and the mean at the pairs of the collar space.
+  have _ := @MarkedWord.norm_markedActivityWithMean_le.{0, 0, 0}
+  have _ := @MarkedWord.TensorEstimates.groupEstimates.{0, 0}
+  have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
+  -- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+  -- members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
+  -- `eq:collar-total` in `prop:collar-count`.
+  have _ := @CubeGrid.IsVacuumBounded.hasSum_collarOccurrences
+  have _ := @norm_collarFactor_le
+  have _ := @Cubes.collar_cost_le_one
+  have _ := @Cubes.PolymerKPInput.of_forall
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
+  have _ := @Cubes.rootedSumLE_collar.{0, 0}
+  -- S-lem:localised-artefact for S-lem:two-run-remainder; S-prop:two-minima
+  have _ := @exists_norm_localised_artefact_le
+  have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  -- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
+  -- sums for the losses, then sum the fibres from `eq:composite-mass` at a fixed family
+  -- and charge each new atom its inflation once in the ordinary iteration.
+  have _ := @exists_cross_carry_rate_ge
+  have _ := @exists_carry_prod_le
+  have _ := @fixed_family_le.{0, 0, 0}
+  have _ := @attached_slot_factor_le
+  have _ := @cross_carry_le.{0}
+  have _ := @carry_bound
+  -- [WL] `prop:carried-sup`: use production with θ at the earlier steps, the real
+  -- backgrounds at this step, then add the newly made groups for `eq:sup-clause`.
+  have _ := @FullDressedLoopForm.tsum_excess_le.{0}
+  have _ := @DressedLoopForm.tsum_supMultiplier_le_of_perInsertion.{0}
+  have _ := @FullDressedLoopForm.tsum_carried_sup_le.{0}
+  have _ := @FullDressedLoopForm.tsum_sup_clause_le.{0}
+  -- S-prop:scalar-defect for P-prop:local-defect
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
+  have _ := @SequenceOperators.norm_averagingSource_le
+  have _ := @exists_scalarDefect_sources
+  -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
+  -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
+  -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
+  -- sharp bound, the averages have a history, and the integrands do not vanish.
+  have _ := @Label.Formation.exists_isFlat
+  have _ := @Label.NoLargeFields.backgroundField_eq
+  have _ := @HistoryTests.IsFlatBackground.mono
+  have _ := @HistoryTests.IsFlatBackground.labelTest_eq_one
+  have _ := @HistoryTests.IsFlatBackground.plaqDev_le
+  have _ := @HistoryTests.IsFlatBackground.hasHistory
+  have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
@@ -504,10 +841,15 @@ input, there are at every step `n ≤ k` forms on the terms of `ϱ^h_n` which ar
 of the ensemble (`IsEnsembleFullyDressedAt`), with the bounds of the run and the normalisation
 `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the construction.
 
+The regular groups of the forms are groups, with the same data, of fully dressed forms on terms
+without large-field regions (`HasEnsembleFlatRegularParts`, [WL] `prop:old-regions`(ii)).
+
 The proof is the induction of [WL]: at the step `0` the forms without groups
-(`isEnsembleFullyDressedAt_leading`); at the step `n + 1`, on every new term, a form of
-`exists_isFullyDressedLoop_newLoop` for fully dressed forms of the step `n`, with the normalisation
-of the construction (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`).  The forms
+(`isEnsembleFullyDressedAt_leading`), their own flat witnesses
+(`hasEnsembleFlatRegularParts_leading`); at the step `n + 1`, on every new term, a form of
+`exists_isFullyDressedLoop_newLoop` for fully dressed forms of the step `n` with flat witnesses,
+with the normalisation of the construction
+(`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`).  The forms
 are chosen at each step and on each term on its own (see the implementation notes of
 `Proof/FullyDressedRun.lean`). -/
 theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
@@ -523,22 +865,25 @@ theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]
         (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F, Z.setting.IsEnsembleFullyDressedAt rg
-        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F := by
+        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F ∧
+        Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq (c E.repConst) q
+          hZ.isLevel.le E hG n hn F := by
   obtain ⟨γs, c, hmono, hc⟩ := exists_isFullyDressedLoop_newLoop C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n
   induction n with
   | zero =>
-    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
+    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h,
+      Z.setting.hasEnsembleFlatRegularParts_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
   | succ n ih =>
     intro h
-    obtain ⟨F, hF⟩ := ih (Nat.le_of_succ_le h)
+    obtain ⟨F, hF, hflat⟩ := ih (Nat.le_of_succ_le h)
     have hD p := hc hγ Z q E n h
       { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
-        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF, newIndex := p }
-    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_⟩
-    rw [hZ.ensembleStepFactor_succ hκ h]
-    exact (hD p).choose_spec
+        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF,
+        hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := p }
+    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_, fun p ↦ ?_⟩ <;> rw [hZ.ensembleStepFactor_succ hκ h]
+    exacts [(hD p).choose_spec.1, (hD p).choose_spec.2.hasFlatRegularPart]
 
 /-- **[WL] `cor:dressed-every-step`, dressed loops at every step, structural part**: for the
 constants `C` of the construction chosen before `γ` (stage 0 of [WL] `app:constants`) and every
@@ -622,7 +967,7 @@ theorem exists_isEnsembleDressedAt [NeZero L] [ConnectedSpace G.carrier]
   obtain ⟨γs, c, hmono, hc⟩ := exists_isEnsembleFullyDressedAt C hC P eMc O Hc Λstar hΛ hL
   refine ⟨γs, c, hmono, ?_⟩
   filter_upwards [hc] with γ hc hγ rg Z q E hZ hκ hG n hn
-  exact (hc hγ rg Z q E hZ hκ hG n hn).choose_spec.isEnsembleDressedAt
+  exact (hc hγ rg Z q E hZ hκ hG n hn).choose_spec.1.isEnsembleDressedAt
 
 end ParameterConstants.TubeSetting
 

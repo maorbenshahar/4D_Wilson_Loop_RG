@@ -20,6 +20,10 @@ step `0` (the forms without groups) and the class of [WL] by forgetting.
   class whose values are the loop carried to the terms.
 * `ParameterConstants.TubeSetting.IsEnsembleFullyDressedAt`: the same for the observable of an
   ensemble, with the constants, the bounds and the normalisation of `IsEnsembleDressedAt`.
+* `ParameterConstants.TubeSetting.HasFlatRegularPart`,
+  `ParameterConstants.TubeSetting.HasEnsembleFlatRegularParts`: [WL] `prop:old-regions`(ii), the
+  regular groups of the form of a term are groups of a fully dressed form on a term without
+  large-field regions, with the same data.
 
 ## Main statements
 
@@ -27,21 +31,24 @@ step `0` (the forms without groups) and the class of [WL] by forgetting.
   forms and the strong clauses, the ensemble is dressed at the step.
 * `isFullyDressedAt_leading`, `isEnsembleFullyDressedAt_leading`: the base of the induction, the
   forms without groups at the step `0`.
+* `hasFlatRegularPart_leading`, `hasEnsembleFlatRegularParts_leading`: the base of the flat
+  clause.
 * `isDressedAt_zero`, `isEnsembleDressedAt_zero`: **the ensemble is dressed at the step `0`** ([WL],
   the remark after `def:dressed-loop`), by forgetting.
 
 ## Implementation notes
 
-* **The forms of the terms are not related.**  The predicate asks a form in the strong class on
-  every term of `ϱ^h_n`, each on its own: it relates neither the forms of different terms at the
-  same step nor those of a term and of its parent, and the induction of
-  `Proof/DressedLoopStep.lean` asserts at every step that such forms exist.  [WL] reads relations of
-  both kinds: the regular groups of a term with large-field regions are groups of the term without
+* **The forms of the terms are related through flat witnesses only.**  The predicate asks a form
+  in the strong class on every term of `ϱ^h_n`, each on its own.  [WL] reads relations of two
+  kinds: the regular groups of a term with large-field regions are groups of the term `ℓ₀` without
   them, with the same insertions (`prop:old-regions`(ii), proved by induction on the step), and
   `lem:label-locality` compares *the* dressed loops which the construction makes on two terms (the
   groups of the step, `def:groups-of-step`, and of the operation, Supplement
-  `S-prop:operation-groups`).  These are to be added, with the flat term of the step and the rule of
-  the construction, on both sides of the inductive step.
+  `S-prop:operation-groups`).  The first is `HasFlatRegularPart`, with a flat witness of its own on
+  each term rather than the form of the family on `ℓ₀`: what the step reads of it are the clauses
+  of the regular groups with the constants of `ℓ₀`, and a witness of its own is what the step can
+  carry from one step to the next (the new form of its witness at the flat child).  The second
+  needs the rule of the construction and is not stated.
 
 ## References
 
@@ -72,15 +79,13 @@ variable (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x
 
 /-- **The forms of the terms of `ϱ^h_n` are fully dressed loops of the carried loop** (the
 induction statement of [WL] `cor:dressed-every-step`, in the strong class): every form is in the
-strong class (`FullDressedLoopForm.IsFullyDressed`, for the constants `c`, the bounds `bs j` of the
-steps `j ≤ n` and the spacing `a` of the current), and its value with the normalisation `κ₀` is the
-loop carried to the term (`carriedLoop`) at every field of the support. -/
+strong class and its value with the normalisation `κ₀` is the loop carried to the term
+(`carriedLoop`) at every field of the support (`FullDressedLoopForm.IsFullyDressedFormOf`, for the
+constants `c`, the bounds `bs j` of the steps `j ≤ n` and the spacing `a` of the current). -/
 def IsFullyDressedAt {Λ : ℝ} (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
     (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ) (hn : n ≤ S.k)
     (F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)) : Prop :=
-  ∀ i, (F i).IsFullyDressed π c bs a hG ∧
-    ∀ y, ((S.historyDensity 𝔇 β x n hn).term i).integrand y ≠ 0 →
-      S.carriedLoop 𝔇 β x W hW n hn i y = (F i).value π a hG κ₀ y
+  ∀ i, (F i).IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)
 
 variable {S 𝔇 β x W hW π γ} {Λ : ℝ} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
   {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ}
@@ -118,6 +123,49 @@ theorem isFullyDressedAt_leading
   rw [FullDressedLoopForm.leading_toDressedLoopForm, DressedLoopForm.value_leading, one_mul]
   exact (hWγ _).trans
     (congrArg (GField.leadingWord π γ) (Density.backgroundField_initialTerm _ y).symm)
+
+variable (S 𝔇 β x W hW π γ c bs a hG κ₀) in
+/-- **The regular groups of a term are those of a fully dressed form on a term without
+large-field regions** ([WL] `prop:old-regions`(ii), the clause which [WL] proves by induction on
+the step: "the regular groups of the term at the step `k + 1` are among the groups of `ℓ₀` with
+the same insertions, and they satisfy … with the constants of `ℓ₀`"): for the form `F` of the term
+`i` of `ϱ^h_n`, there are a term `i₀` of `ϱ^h_n` without large-field regions and a form on it in
+the strong class whose value is the loop carried to `i₀`, in which the regular groups of `F` are
+regular groups with the same data (`FullDressedLoopForm.RegularPartIn`).  On a term without
+large-field regions the form itself is a witness (`HasFlatRegularPart.of_noLargeFields`).
+
+[WL]'s term `ℓ₀` is the one term of the step without large-field regions; several terms of the run
+may carry its label (the `𝐑`-operation forms some by treating all the components of a term with
+large fields), and the clause asks for one of them, with a form of its own, not the form which the
+forms `F` of the step give it. -/
+def HasFlatRegularPart (n : ℕ) (hn : n ≤ S.k) (i : (S.historyDensity 𝔇 β x n hn).Index)
+    (F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)) : Prop :=
+  ∃ (i₀ : (S.historyDensity 𝔇 β x n hn).Index)
+    (F₀ : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i₀) γ (d := d)),
+    ((S.historyDensity 𝔇 β x n hn).term i₀).label.NoLargeFields ∧
+      F₀.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i₀) ∧
+      F.RegularPartIn F₀
+
+/-- **On a term without large-field regions a fully dressed form is its own flat witness**
+(`HasFlatRegularPart`). -/
+theorem HasFlatRegularPart.of_noLargeFields {n : ℕ} {hn : n ≤ S.k}
+    {i : (S.historyDensity 𝔇 β x n hn).Index}
+    {F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)}
+    (hi : ((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields)
+    (hF : F.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)) :
+    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG κ₀ n hn i F :=
+  ⟨i, F, hi, hF, .refl F⟩
+
+variable (c a hG) in
+/-- **The base of the flat clause** ([WL] `prop:old-regions`(ii) at the step `0`): every term of
+`ϱ^h_0` is without large-field regions, so the forms without groups are their own flat witnesses
+(`isFullyDressedAt_leading`). -/
+theorem hasFlatRegularPart_leading
+    (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) (hb : (bs 0).Nonneg)
+    (h : 0 ≤ S.k) (i : (S.historyDensity 𝔇 β x 0 h).Index) :
+    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG 1 0 h i (.leading _ γ) :=
+  .of_noLargeFields (Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _))
+    (isFullyDressedAt_leading c a hG hWγ hb h i)
 
 variable (S 𝔇 β x hW) in
 /-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the
@@ -178,6 +226,32 @@ theorem isEnsembleFullyDressedAt_leading (rg : RGConstruction G L) (R : PC.Chain
   unfold IsEnsembleFullyDressedAt
   rw [RGConstruction.ensembleStepFactor_zero]
   exact isFullyDressedAt_leading _ _ _ (S.ensembleObservable_eq_leadingWord hq E)
+    (S.runBounds_nonneg c R.x E h) h
+
+/-- **The flat clause for an ensemble** ([WL] `prop:old-regions`(ii)): the forms `F` of the terms
+of `ϱ^h_n` have flat witnesses (`HasFlatRegularPart`), with the constants, the bounds, the spacing
+and the normalisation of `IsEnsembleFullyDressedAt`. -/
+def HasEnsembleFlatRegularParts (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
+    (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
+    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
+    (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k)
+    (F : ∀ i, FullDressedLoopForm ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i)
+      (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim)) : Prop :=
+  ∀ i, S.HasFlatRegularPart (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
+    (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
+    c.toDressedLoopConstants (S.runBounds c R.x E) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
+    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn i (F i)
+
+/-- **The base of the flat clause for an ensemble**: at the step `0` the forms without groups are
+their own flat witnesses. -/
+theorem hasEnsembleFlatRegularParts_leading (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
+    (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
+    (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
+    (hG : G.LieInput) (h : 0 ≤ S.k) :
+    S.HasEnsembleFlatRegularParts rg R hS c q hq E hG 0 h fun _ ↦ .leading _ _ := by
+  unfold HasEnsembleFlatRegularParts
+  rw [RGConstruction.ensembleStepFactor_zero]
+  exact hasFlatRegularPart_leading _ _ _ (S.ensembleObservable_eq_leadingWord hq E)
     (S.runBounds_nonneg c R.x E h) h
 
 /-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`), with

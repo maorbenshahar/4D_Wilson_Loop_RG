@@ -2,26 +2,25 @@ module
 
 public import CoreLean.WilsonLoop.Core.LinearSizeDiameter
 public import CoreLean.WilsonLoop.Core.PartialTotal
+public import CoreLean.WilsonLoop.Core.SymmetryAboutSite
 
 /-!
 # The domains which leave the cube of a cell — `lem:cell-energy`, (P)
 
 The sum `𝔈_□` of Core `lem:cell-energy` (`Continuum Limit Drafts/BALABAN_CORE.tex`) contains, for
 the points of the cell `□`, the terms of the domains in the cube `Q_c` of the side `½ ℓ_𝕋` about the
-centre `c` of `□`.  Here `Q_c` is the set of the sites within `¼ ℓ_𝕋 - a₀` of `c`, one site less on
-each side than the Core's: the closed cells of the Core's cube fill a cube of the side `½ ℓ_𝕋`, and
-`def:regular-terms`(v), which the proof of the lemma applies to the domains in `Q_c`, asks for less
-than half the torus (`Scales.fitsHalfTorus_siteBox`).  The property (P) of the proof compares the
-sum over the translates of the cell with the total of the family, and "the other domains contribute
-`ε`, by `def:regular-terms`(iii)".  This file has this estimate: a domain which contains a point of
-`□` and leaves `Q_c` has a linear size of order `ℓ_𝕋/(M a_j)`, and a part of the rate `κ` gives a
-factor which is exponentially small in it.
+centre `c` of `□`.  Those which do not fill `Q_c` lie in the slightly smaller cube `Q'_c`, the ball
+of the radius `Scales.halfRadius`, where the terms are covariant (`Core/SymmetryAboutSite.lean`).
+The property (P) of the proof compares the sum over the translates of the cell with the total of the
+family, and "the other domains contribute `ε`, by `def:regular-terms`(iii)".  This file has this
+estimate: a domain which contains a point of `□` and leaves `Q'_c` has a linear size of order
+`ℓ_𝕋/(M a_j)`, and a part of the rate `κ` gives a factor which is exponentially small in it.
 
 ## Main definitions
 
 * `largeTerms E j d₀`: the terms of a family of the domains with `d_j(X) ≥ d₀`.
-* `CubeSystem.innerDomains`, `CubeSystem.outerDomains`: the domains in `Q_c` of the points of a
-  cell, and those domains of any point which are not in the cube `Q_c` of its cell.
+* `CubeSystem.innerDomains`, `CubeSystem.outerDomains`: the domains in `Q'_c` of the points of a
+  cell, and those domains of any point which are not in the cube `Q'_c` of its cell.
 
 ## Main statements
 
@@ -122,7 +121,7 @@ theorem HasNearBounds.largeTerms (h : HasNearBounds c E r A κ δ) {κ' : ℝ} (
 
 end Large
 
-/-! ### The domains which leave the cube `Q_c` -/
+/-! ### The domains which leave the cube `Q'_c` -/
 
 namespace CubeSystem
 
@@ -134,18 +133,17 @@ def levelCube (y : Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))) :
   (C.pi (j + 1) hj).cubeOf ((C.cells (j + 1) hj).centre (C.levelCellEquiv hj y))
 
 variable (C) in
-/-- **The domains in `Q_c` with a base point in the cell** (Core `eq:cell-energy`): the domains
-`X ⊂ Q_c` of the points of the cube `a` of `π_{j+1}`, `c` the centre of `a`. -/
+/-- **The domains in `Q'_c` with a base point in the cell** (Core `eq:cell-energy`): the domains
+`X ⊂ Q'_c` of the points of the cube `a` of `π_{j+1}`, `c` the centre of `a`. -/
 def innerDomains (a : (C.pi (j + 1) hj).Idx) :
     Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) →
       Finset (Set (Tor (ellT C.seqDom.L C.seqDom.mT))) :=
-  C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre a) (C.size / 4 - 1))
-    ((C.pi (j + 1) hj).sites a)
+  C.cellDomains hj (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a)
 
 variable (C) in
 open Classical in
 /-- **The other domains** (Core `lem:cell-energy`, the proof, (P)): the domains of a point which do
-not lie in the cube `Q_c` of the cell of the point. -/
+not lie in the cube `Q'_c` of the cell of the point. -/
 def outerDomains (y : Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1))) :
     Finset (Set (Tor (ellT C.seqDom.L C.seqDom.mT))) :=
   polDomains C.seqDom hj (levelPoint C.seqDom (j + 1) y) \ C.innerDomains hj (levelCube hj y) y
@@ -176,7 +174,7 @@ theorem partialPhi_eq_sum_innerDomains {hG : G.LieInput} {Q : PairSetting hG C.s
     rw [innerDomains_eq_empty hj ha, Finset.sum_empty]) (fun h ↦ absurd (Finset.mem_univ _) h)]
   exact ((add_comm _ _).trans (Finset.sum_sdiff (innerDomains_subset hj _ y))).symm
 
-/-- **The domains which leave `Q_c` are large**: `d_{j+1}(X) ≥ ¼ m − 3`, `m = ℓ_𝕋/(M a_{j+1})` the
+/-- **The domains which leave `Q'_c` are large**: `d_{j+1}(X) ≥ ¼ m − 3`, `m = ℓ_𝕋/(M a_{j+1})` the
 number of the cubes of `π_{j+1}` in a direction.  Such a domain contains the cube of its point, and
 a point at the distance `¼ ℓ_𝕋` of the centre of this cube. -/
 theorem le_linearSize_of_mem_outerDomains
@@ -193,7 +191,7 @@ theorem le_linearSize_of_mem_outerDomains
       ((C.pi (j + 1) hj).sites (levelCube hj y)) :=
     CubeGrid.mem_pointsIn.2 (CubeGrid.mem_sites_cubeOf _)
   have hsub : ¬(C.pi (j + 1) hj).unionSites F ⊆
-      siteBox ((C.pi (j + 1) hj).centre (levelCube hj y)) (C.size / 4 - 1) := fun h ↦ hX' <| by
+      siteBox ((C.pi (j + 1) hj).centre (levelCube hj y)) C.halfRadius := fun h ↦ hX' <| by
     rw [innerDomains, cellDomains, ite_eq_left hy]
     exact Finset.mem_image_of_mem _ (Finset.mem_filter.2 ⟨hF, hyF, h⟩)
   have hconn := Cubes.mem_domains.1 hF
@@ -202,7 +200,7 @@ theorem le_linearSize_of_mem_outerDomains
       (D := DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)) hj (Or.inr hconn)
   rw [hlin]
   by_contra! hlt
-  -- the size `D` for which the domain lies in `Q_c`
+  -- the size `D` for which the domain lies in `Q'_c`
   have h0 : (0 : ℝ) ≤ (C.pi (j + 1) hj).linSize F := by
     rw [← hlin, linearSize_eq_size _ hj]
     exact size_nonneg (gridSide_pos _ _ _) _
@@ -219,29 +217,28 @@ theorem le_linearSize_of_mem_outerDomains
     rw [← h₁] at h₂
     push_cast at h₂ ⊢
     linarith
-  · -- `ℓ_𝕋 = 2 L^{m_𝕋 + k}` and the side `s = M L^{j+1} ≥ 3` is odd, so that the number of the
-    -- cubes in a direction is `m = 4b + 2`, and `(m / 4) s = b s ≤ ¼ ℓ_𝕋 - 1`
-    rw [Nat.sub_add_cancel (by omega)]
-    have key (s m e : ℕ) (hs : Odd s) (h3 : 3 ≤ s) (he : Odd e) (h : s * m = 2 * e) :
-        m / 4 * s ≤ 2 * e / 4 - 1 := by
-      obtain ⟨t, rfl⟩ : Even m :=
-        (Nat.even_mul.1 (by rw [h]; exact even_two_mul e)).resolve_left (Nat.not_even_iff_odd.2 hs)
-      have hst : s * t = e := by
-        have : 2 * (s * t) = 2 * e := by rw [← h]; ring
-        omega
-      obtain ⟨b, rfl⟩ := (Nat.odd_mul.1 (by rw [hst]; exact he)).2
-      obtain ⟨a, rfl⟩ := he
-      rw [show (2 * b + 1 + (2 * b + 1)) / 4 = b by omega]
-      have hbs : 2 * (b * s) + s = 2 * a + 1 := by rw [← hst]; ring
-      generalize b * s = P at hbs ⊢
+  · have hs := (C.pi (j + 1) hj).side_mul_num
+    obtain ⟨a, ha⟩ := C.toScales.odd_L.pow (n := C.mT + C.k)
+    have hsize : C.size = 2 * C.L ^ (C.mT + C.k) := rfl
+    have hside : 3 ≤ (C.pi (j + 1) hj).side := by
+      rw [C.pi_side]
+      exact C.three_le_L.trans ((Nat.le_self_pow j.succ_ne_zero _).trans
+        (Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)))
+    have h4 : (C.pi (j + 1) hj).num % 4 ≠ 0 := fun h ↦ by
+      have := (Nat.dvd_of_mod_eq_zero h).mul_left (C.pi (j + 1) hj).side
       omega
-    refine key _ _ _ ?_ ?_ C.odd_L.pow (C.pi (j + 1) hj).side_mul_num
-    · rw [C.pi_side]
-      exact C.odd_L.pow.mul C.odd_L.pow
-    · rw [C.pi_side]
-      calc 3 ≤ C.L := C.three_le_L
-        _ ≤ C.L ^ (j + 1) := Nat.le_self_pow (Nat.succ_ne_zero j) _
-        _ ≤ C.M * C.L ^ (j + 1) := Nat.le_mul_of_pos_left _ (pow_pos C.L_pos _)
+    have h2 : Even (C.pi (j + 1) hj).num :=
+      ((Nat.even_mul.1 (by rw [hs, hsize]; exact even_two_mul _)).resolve_left
+        (Nat.not_even_iff_odd.2 (C.pi (j + 1) hj).odd_side))
+    have h5 : (C.pi (j + 1) hj).num / 4 * 4 + 2 ≤ (C.pi (j + 1) hj).num := by
+      obtain ⟨b, hb⟩ := h2
+      omega
+    have h6 := Nat.mul_le_mul_left (C.pi (j + 1) hj).side h5
+    rw [Nat.sub_add_cancel (by omega), Scales.halfRadius_eq]
+    have h7 : (C.pi (j + 1) hj).side * ((C.pi (j + 1) hj).num / 4 * 4 + 2) =
+        4 * ((C.pi (j + 1) hj).num / 4 * (C.pi (j + 1) hj).side) + 2 * (C.pi (j + 1) hj).side := by
+      ring
+    omega
 
 end CubeSystem
 

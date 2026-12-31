@@ -51,6 +51,8 @@ number `K' + 1 - b` of these scales (indeed at least `L⁴ M⁴` times it).
   `C_{A,n} ≤ C_w L⁴ (M R_n)⁴` (the proof of [WL] `lem:term-bound`).
 * `Scales.pointCount_biUnion`, `Label.historyVolume_biUnion`: `|Y|_n` and the history volume are
   additive over disjoint sets.
+* `Label.biUnion_largeComponents`, `Label.pairwiseDisjoint_unionSites_largeComponents`: the
+  components of the region of large fields at the order cover it, and are pairwise disjoint.
 * `Label.historyVolume_inter_Z`, `Label.historyVolume_Z`: the history volume sees only the region
   of large fields at the order of the label, so that the history volume of that region is the
   history volume of the whole torus.
@@ -203,6 +205,31 @@ theorem pow_four_le_pointCount {n : ℕ} (hn : n ≤ C.k) {Y : Finset (Site C.si
 
 end CubeSystem
 
+/-! ### The components cover the region of large fields -/
+
+namespace Label
+
+variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
+
+/-- The components of the region of large fields at the order of the label cover it. -/
+theorem biUnion_largeComponents :
+    ℓ.largeComponents.biUnion (C.pi ord ℓ.ord_le).unionSites = ℓ.Z ord := by
+  ext x
+  refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
+  · obtain ⟨X, hX, hx⟩ := mem_biUnion.1 hx
+    exact unionSites_subset_Z_of_mem_largeComponents hX hx
+  · obtain ⟨X, hX, hxX⟩ := Cubes.exists_mem_touchComponents
+      ((ℓ.mem_largeCubes).2 (ℓ.isUnion_Z le_rfl x hx))
+    exact mem_biUnion.2 ⟨X, hX, CubeGrid.mem_unionSites.2 hxX⟩
+
+/-- The sets of the components of the region of large fields are pairwise disjoint. -/
+theorem pairwiseDisjoint_unionSites_largeComponents :
+    (ℓ.largeComponents : Set (Finset (C.pi ord ℓ.ord_le).Idx)).PairwiseDisjoint
+      (C.pi ord ℓ.ord_le).unionSites :=
+  fun _ hX _ hY h ↦ disjoint_unionSites_of_mem_largeComponents hX hY h
+
+end Label
+
 /-! ### The history volume and the attached weight -/
 
 namespace Label
@@ -212,9 +239,41 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 /-- **The history volume** `P(X) = ∑_{n ≤ ord} L⁴ |Z_n ∩ X|_n` of a set `X` of fine sites ([WL]
 `eq:history-quantities`, for `X` a component of the region of large fields at the stopping step
 `ord = K'`): the points of the regions of large fields of the earlier scales in `X`, each point of
-the scale `n` weighted by `L⁴`. -/
+the scale `n` weighted by `L⁴`.
+
+The regions `Z_n` are those of the label `ℓ`.  An operation which puts a component in the second
+class removes it from the regions of the earlier orders of the label, whereas the volume of [WL]
+continues through such a component.  So this number is at most that of [WL], which is defined by
+descent, for the terms of a sequence of densities (`TermGenealogy.historyVolume`), and is not
+determined by the label. -/
 def historyVolume (X : Finset (Site C.size)) : ℕ :=
   ∑ n ∈ range (ord + 1), C.L ^ 4 * C.pointCount n (ℓ.Z n ∩ X)
+
+/-- The positive orders in the label volume of [WL] `eq:history-quantities`.
+The order zero region is empty. -/
+theorem historyVolume_eq_sum_range_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j ∈ range ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume, sum_range_succ', ℓ.Z_zero, empty_inter, Scales.pointCount_empty,
+    mul_zero, add_zero]
+
+/-- The label volume of [WL] `eq:history-quantities` indexed as in Core `def:local-density`. -/
+theorem historyVolume_eq_sum_fin_succ (X : Finset (Site C.size)) :
+    ℓ.historyVolume X =
+      ∑ j : Fin ord, C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X) := by
+  rw [historyVolume_eq_sum_range_succ, Fin.sum_univ_eq_sum_range
+    (fun j ↦ C.L ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1) ∩ X))]
+
+/-- Summing an estimate per order in [WL] `eq:constant-difference` costs at most the
+corresponding multiple of the total label volume. -/
+theorem norm_sum_le_mul_historyVolume {E : Type*} [SeminormedAddCommGroup E] {f : Fin ord → E}
+    {b : ℝ} (hf : ∀ j : Fin ord,
+      ‖f j‖ ≤ b * (C.L : ℝ) ^ 4 * C.pointCount (j + 1) (ℓ.Z (j + 1))) :
+    ‖∑ j, f j‖ ≤ b * ℓ.historyVolume univ := by
+  rw [historyVolume_eq_sum_fin_succ, Nat.cast_sum, mul_sum]
+  refine (norm_sum_le _ _).trans (sum_le_sum fun j _ ↦ ?_)
+  rw [inter_univ, Nat.cast_mul, Nat.cast_pow, ← mul_assoc]
+  exact hf j
 
 /-- **The costs per cube in the proof of [WL] `eq:term-bound` for `ℓ ≠ ℓ₀`.**  For a set `X` of
 fine sites, the costs `C_{A,n} = c n` per cube of side `M R_n` in the large-field regions,
