@@ -30,6 +30,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 
@@ -195,6 +196,14 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the excess part
+  -- `E₀` of the tests, the volume estimate): the shell of a displaced sharp test at a maximising
+  -- position, in the operator norm on `𝔤`, for `prop:two-run-density-operation` and
+  -- `prop:two-run-stopping`.
+  have _ := @GaugeGroup.LieSpace.volume_opClosedBall
+  have _ := @GaugeGroup.LieSpace.volume_opBall
+  have _ := @GaugeGroup.LieSpace.volumeReal_opClosedBall_sdiff_opBall_le
+  have _ := @GaugeGroup.LieSpace.volumeReal_pi_exists_mem_opShell_le.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
