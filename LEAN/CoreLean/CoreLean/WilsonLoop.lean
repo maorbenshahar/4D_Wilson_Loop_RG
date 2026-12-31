@@ -3783,6 +3783,8 @@ public import CoreLean.WilsonLoop.Core.TrivialBackground
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFactorSymmetry
+public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
+public import CoreLean.WilsonLoop.Core.TrivialFamilyPairs
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 public import CoreLean.WilsonLoop.Core.TrivialLabelAction
 public import CoreLean.WilsonLoop.Core.TrivialLabelBackground

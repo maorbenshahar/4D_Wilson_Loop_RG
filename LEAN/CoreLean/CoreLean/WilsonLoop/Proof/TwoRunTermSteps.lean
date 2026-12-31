@@ -7,8 +7,7 @@ import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
-public import CoreLean.WilsonLoop.Core.CloseOldFamilies
-public import CoreLean.WilsonLoop.Core.FreeFieldPairs
+public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
@@ -395,12 +394,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.isTrivialFamily_zero
   have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseOnTori.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseAtTrivialOnTori.{0}
-  -- S-lem:free-field-pairs: the pairs with a free field over a pair of the kind (i) lie in the
-  -- pointwise class `deepRepOver` of `𝔓_j(X)`; Lean's joined class `derivedOver` lies in
-  -- `deepRepOver`. Neither class is shown to be the source's set (#114).
-  have _ := @freeField_mem_deepRepOver
-  have _ := @StepRadii.IsFreeFieldRadii.isExplicit_trivial
-  have _ := @StepRadii.IsFreeFieldRadii.hasBaseForm_one
+  -- S-lem:free-field-pairs: the pairs of a family over the trivial gauge field and their
+  -- pull-backs lie in the pointwise class `deepRepOver` of `𝔓_j(X)` of their runs; Lean's joined
+  -- class `derivedOver` lies in `deepRepOver`. Neither class is shown to be the source's set
+  -- (#114).
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pairOn_mem_deepRepOver
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pullBack_mem_deepRepOver
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.point_mem_derivedOver
   have _ := @derivedOver_subset_deepRepOver
   -- the numbers: validity with any `Cα` gives `IsFreeFieldRadii`, `1 ≤ Kreg` and `0 ≤ reg`; the
   -- step supplies them (`ClassNums.valid_const`, from `ThresholdStage.one_le_Kreg`)
