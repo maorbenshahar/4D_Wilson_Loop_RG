@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
+public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
@@ -164,6 +165,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- a component with a cube in it, which gives the edges of the incidence graph of the tree bound.
   have _ := @MarkedConstituent.IsMarked.component_contact.{0}
   have _ := @MarkedConstituent.IsMarked.connected_induce_components_meeting.{0}
+  -- `prop:rooted-sums`(v): the sum over the connected vertex sets of components and members with
+  -- a member (`lem:tree-bound`(ii)) bounds the sum over the pairs of a marked polymer and its
+  -- touched members, of the products over its components and members.
+  have _ := @MarkedConstituent.rootedSumLE_polymer_touched.{0}
   trivial
 
 /-! ## Old occurrences -/
