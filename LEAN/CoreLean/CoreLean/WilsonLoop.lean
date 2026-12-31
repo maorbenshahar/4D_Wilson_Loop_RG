@@ -5360,6 +5360,7 @@ public import CoreLean.WilsonLoop.Proof.GroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.GroupTensorParity
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.Haar
+public import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
