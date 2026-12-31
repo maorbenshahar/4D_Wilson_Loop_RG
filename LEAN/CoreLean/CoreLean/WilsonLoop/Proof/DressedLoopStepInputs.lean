@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
@@ -269,6 +270,9 @@ about the real configurations of the step, on which the estimates of Schwarz of
 `𝒮_{n+1}(U)` in `𝒮_j(U)` (`sec:carried-complex`), with the radii compared through
 `eq:tube-two-eight`, for the exponent `q₀ > 0` of stage 0 of `app:constants`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_space_inclusion : True := by
+  -- For Schwarz in `prop:new-deviation`, the complex line through the trivial pair
+  -- stays in the neighbourhood on the dependence set throughout the open disc.
+  have _ := @mem_stepNbhd_expMul_smul_one
   have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := @ConstructionExponents.IsStageZero.q₀_pos
