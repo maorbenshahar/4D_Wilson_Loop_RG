@@ -3532,6 +3532,7 @@ public import CoreLean.WilsonLoop.Core.TreatedMeasureMass
 public import CoreLean.WilsonLoop.Core.TreatedMeasureMassBound
 public import CoreLean.WilsonLoop.Core.TreeLoops
 public import CoreLean.WilsonLoop.Core.TreeLoopsTorus
+public import CoreLean.WilsonLoop.Core.TripleSetNorm
 public import CoreLean.WilsonLoop.Core.TrivialActionFamily
 public import CoreLean.WilsonLoop.Core.TrivialActionInvariance
 public import CoreLean.WilsonLoop.Core.TrivialBackground
@@ -3583,6 +3584,7 @@ public import CoreLean.WilsonLoop.Core.TwoPointMoments
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunFamilies
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
@@ -5161,6 +5163,7 @@ public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunRemainder
+public import CoreLean.WilsonLoop.Proof.TwoRunSelection
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunTerms

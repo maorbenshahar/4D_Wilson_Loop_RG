@@ -22,7 +22,16 @@ potentials, the parameter fields and the functions `f_□` of the cubes of the t
 ## Implementation notes
 
 * The constants are chosen after the numbers `ν` and before the step, so they do not depend on the
-  spacings, the torus, the block size `M`, or the quadruple.
+  spacings, the torus, the block size `M`, or the quadruple.  The source lets the constant of
+  `lem:two-run-parameter-operators` depend on `L`, `G`, `M_w`, `γ`, `β` and `κ₁`, and the others on
+  `L`, `G`, `β` and `κ₁` only.  `exists_twoRunNumbers` (`Proof/TwoRunSelection.lean`) chooses `ν`
+  from `L`, `G`, `β`, `M_w` and `κ₁`, with `M_w` at a lower bound which depends on `L`, `G` and `β`;
+  with this choice the constants depend on `L`, `G`, `β` and `κ₁` only.  The number `ν.γ` is the
+  threshold of the local domains, and the size of the second entry is the field `TwoRunData.γ`.
+* **The domains of `prop:two-run-gradients`.**  The representation and the bounds of the sources are
+  stated in `Y(σ)` (`HasGradientSources`, `HasGradientBounds`), and their versions near `Z(σ)`,
+  which the comparison of the two runs reads, are derived (`HasGradientSources.runA_of_dist`,
+  `HasGradientBounds.sourceB`).
 * In `prop:two-run-remainder` the field `A` of the unit lattice enters the functions `f_□` through
   the data `𝔟` only.  The statements here are in `𝔟`; `Proof/TwoRunRemainder.lean` has part (i) of
   the proposition and the parts (ii), (iii) in the field `A`.
@@ -50,35 +59,13 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunN
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "lg" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-/-! ### The numbers and the families of a step -/
-
-/-- **The numbers of a step can be chosen before the step** (Supplement `def:two-run-step`,
-`prop:two-run-families-second`, `lem:two-run-parameter-operators`; Core `prop:parameter-field`), in
-the order of the sources: `M_w` after `L`, `G` and `β`, then the constant `C'` of
-`B_s ≤ C' e^{16κ₁}`, then `κ₁` and the other numbers, among them the radii and the smallness
-constants of the domains, and last the lower bound of the block size `M`, of the torus and of the
-separation.  Every geometry with corresponding quadruples (`TwoRunData`) at these numbers has walk
-families for both runs, for all centres which are unions of cubes of `π_n`.
-
-It needs the families of Core `prop:parameter-field` at the exponents `β` and `β₀` with common
-numbers, their closeness, and their real versions. -/
-theorem exists_twoRunNumbers (hG : G.LieInput) (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 28 ≤ L)
-    (β : ℝ) (hβ : 0 < β) (hβ' : β < 1) :
-    ∃ mw₀ : ℕ, ∀ mw ≥ mw₀, ∃ C', 0 < C' ∧ ∀ κ, 0 ≤ κ → ∃ ν : TwoRunNumbers,
-      ν.L = L ∧ ν.mw = mw ∧ ν.β = β ∧ ν.κ = κ ∧ ν.Bs ≤ C' * Real.exp (16 * κ) ∧
-      0 < ν.ccube ∧ 0 < ν.cE ∧ 0 < ν.γ ∧ 0 < ν.a₃ ∧ 0 < ν.a₅ ∧
-      ∃ M₀ : ℕ, ∀ D : TwoRunData G ν, M₀ ≤ D.m → M₀ ≤ D.A.mT → M₀ ≤ D.A.R →
-        ∃ T : TwoRunStep hG ν, T.toTwoRunData = D := by
-  sorry
-
 /-! ### The operators with parameters -/
 
 variable (hG ν) in
 /-- **Supplement `lem:two-run-parameter-operators`, the operators with parameters of two runs**:
 `Q₁H^B(s) - H^A(s)`, `Q₁H₀^B(s) - H₀^A(s)` and the defect of `G̃` are at most `C_po ε_n`.  The
 statement on `Π(0, 0, p')` is `SeqDom.IsLocalShift.sourceMap_one_form`, and (T1)-(T3) are fields of
-the step (`TwoRunStep.tripleA`, `TwoRunStep.tripleB`).
+the step (`TwoRunFamilies.IsStepAt.tripleA`, `TwoRunFamilies.IsStepAt.tripleB`).
 
 The differences are the sums of the defects of the terms (`exists_hasSum_lift`,
 `exists_hasSum_lift₀`, `exists_hasSum_green`).  What is left is the bound of these sums, as
@@ -132,13 +119,18 @@ theorem exists_hasGradientDefect (hGc : IsClosed G.mats) :
           T.HasGradientDefect Yc σ s A' (C * T.ε * (T.α + T.γ + T.normB A')) := by
   -- The defects of the operators bound `e_T(A')` and the difference of the functions `μ₁`, `μ₂`.
   have _ := @exists_hasCloseOperators
+  -- The representations and the bounds of the sources, near `Z(σ)`.
+  have _ := @HasGradientSources.runA_of_dist
+  have _ := @HasGradientBounds.sourceB
+  have _ := @HasGradientBounds.runA_of_mem_enlargement
   sorry
 
 theorem HasGradientBounds.mono {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
     {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
     {A' : Form1 N (SequenceAverages.N0 T.shift.fine)} {C C' : ℝ}
     (h : T.HasGradientBounds Yc σ s A' C) (hC : C ≤ C') : T.HasGradientBounds Yc σ s A' C' where
-  sourceB := h.sourceB.trans hC
+  curlB μ μ' := (h.curlB μ μ').trans hC
+  valueB μ := (h.valueB μ).trans hC
   curlA μ μ' x hx := (h.curlA μ μ' x hx).trans hC
   valueA μ x hx := (h.valueA μ x hx).trans hC
 
@@ -199,7 +191,7 @@ theorem exists_fieldB_mem_lie :
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
       T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c → ∀ μ x, T.fieldB Yc σ s 𝔟 μ x ∈ G.lie := by
-  have _ := @TwoRunStep.opsRealB
+  have _ := @TwoRunFamilies.IsStepAt.opsRealB
   sorry
 
 variable (hG ν) in

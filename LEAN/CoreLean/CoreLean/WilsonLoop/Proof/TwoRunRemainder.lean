@@ -24,6 +24,9 @@ and `𝐕_J` (`TwoRunStep.UnitFrame.VJ_eq`) are the same in the two runs.
 * The source takes `g‖A‖_∞ ≤ r'_* = min{r_*, c_rr}`, with the number `r_*` of Core
   `lem:remainder-local`.  Here the condition is `g‖A‖_∞ ≤ c_rr`, which is weaker, and `c_rr` depends
   on the radius `r_M` of the coordinate setting.
+* The bound `ρ` of `r_M` and the constants depend on the numbers `ν` and on `r_M`, not on the step.
+  With `r_M = ρ`, and the numbers of `exists_twoRunNumbers`, which are chosen from `L`, `G`, `β`,
+  `M_w` and `κ₁`, they depend on `L`, `G`, `β`, `M_w` and `κ₁` only.
 * A cube of the step is given by its index `k` with values below any `q`.  The function of the cube
   depends on the numbers `k_ν` only, and `StepCubes.stepQ` is the number `q` of the step.
 * Part (iv) of the proposition, on the difference of the terms `𝐕_g(Y; A)`, is not stated here.

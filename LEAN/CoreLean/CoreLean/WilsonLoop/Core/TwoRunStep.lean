@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 public import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.TwoRunFamilies
+public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 
 /-!
@@ -19,8 +20,10 @@ setting, at corresponding quadruples, with the operators with parameters of thei
   finest lattices of the two runs.
 * `SeqDom.IsLocalShift.sourceMap`, `quadMap`, `rowMap`: the map `Π` on sources in divergence form,
   on quadruples, and on the data of the layers.
-* `TwoRunNumbers`: the numbers on which the constants of the comparison depend.
-* `TwoRunData`: the geometry and the corresponding quadruples of a step of two runs.
+* `TwoRunQuadruple`: the corresponding quadruples of a step of two runs over its geometry
+  (`TwoRunGeometry`), and `TwoRunData`: the geometry with the quadruples.
+* `TwoRunFamilies`: the walk families of the operators of the two runs over a geometry, and
+  `TwoRunFamilies.IsStepAt`: the operators which they give at a quadruple are those of a step.
 * `TwoRunStep`: a step of two runs, with the walk families of its operators.
 * `TwoRunStep.IsParameter`: the centres and the parameters of a step.
 
@@ -46,9 +49,14 @@ setting, at corresponding quadruples, with the operators with parameters of thei
   `prop:parameter-field`: walk families with first cubes of the radius `0`.  The bounds of the terms
   make the sums of the operators converge.
 * **Real values.**  The operators are those of the real versions of the families (Core
-  `lem:real-walk-families`(ii)), and the quadruples of both runs are real.  For run A this is asked
-  (`TwoRunData.realA`): `𝓛ᵀp` has values in `𝔤` where the averages of `U^B` are regular, and the
-  quadruples are not controlled far from `Y`.
+  `lem:real-walk-families`(ii)): this is a condition of `TwoRunFamilies.IsStepAt` (`opsRealA`,
+  `opsRealB`).  The quadruples of both runs are real.  For run A this is asked
+  (`TwoRunQuadruple.realA`): `𝓛ᵀp` has values in `𝔤` where the averages of `U^B` are regular, and
+  the quadruples are not controlled far from `Y`.
+* **What is asked beyond the source.**  The source has quadruples on `Y(σ)` and the canonical
+  representative of `p`.  Here a quadruple is given at all sites, its entries are real at all sites
+  for both runs, and `p` vanishes far from `Y`.  It is not proved here that every quadruple of the
+  source extends to one of this form with the same bounds.
 * **Curvature.**  The only condition on the curvature of `U^B` is its size (`curvature`).
 
 ## References
@@ -176,84 +184,9 @@ end Lattices.SeqDom.IsLocalShift
 
 namespace WilsonLoop
 
-/-! ### The numbers -/
-
-/-- **The numbers of a step of two runs**, on which the constants of the comparison depend besides
-the gauge group (Supplement `def:two-run-step`, `prop:two-run-families-second`).  The block size `M`
-is not among them. -/
-structure TwoRunNumbers where
-  /-- The scale factor. -/
-  L : ℕ
-  /-- The block size of the walks is `M_w = L^{m_w}`. -/
-  mw : ℕ
-  /-- The walk radius. -/
-  RW : ℕ
-  /-- The radius of the local domains. -/
-  RX : ℕ
-  /-- The exponent `β` of the block norms of run A. -/
-  β : ℝ
-  /-- `0 < β`. -/
-  β_pos : 0 < β
-  /-- `β < 1`. -/
-  β_lt_one : β < 1
-  /-- The parameter `κ₁`. -/
-  κ : ℝ
-  /-- `0 ≤ κ₁`. -/
-  κ_nonneg : 0 ≤ κ
-  /-- The radius `κ' > κ₁` of the families: they are defined for `|s(Δ)| < e^{κ'}`. -/
-  κfam : ℝ
-  /-- `κ₁ < κ'`. -/
-  κ_lt_κfam : κ < κfam
-  /-- The common constant of the families. -/
-  B : ℝ
-  /-- The common rate of the families. -/
-  δ : ℝ
-  /-- The rate of the field estimates, and of the weights in (T1)-(T3). -/
-  θ : ℝ
-  /-- `0 < θ`. -/
-  θ_pos : 0 < θ
-  /-- The smallness constant of the cube domains. -/
-  ccube : ℝ
-  /-- The smallness constant of the local domains. -/
-  cE : ℝ
-  /-- The bound of the second entries in the local domains. -/
-  γ : ℝ
-  /-- The radius of the ball of the linearising map. -/
-  a₃ : ℝ
-  /-- The radius of the ball of the fixed point. -/
-  a₅ : ℝ
-  /-- The constraint radius `c₁₂`. -/
-  c₁₂ : ℝ
-  /-- `0 < c₁₂`. -/
-  c₁₂_pos : 0 < c₁₂
-  /-- The field bound `C₁₉`. -/
-  C₁₉ : ℝ
-  /-- The constant `B_s` of (T1)-(T3). -/
-  Bs : ℝ
-  /-- The constant `C'_fam` of the closeness of the families. -/
-  Cfam : ℝ
-  /-- The rate `δ'_fam` of the closeness of the families. -/
-  δfam : ℝ
-  /-- `0 < δ'_fam`. -/
-  δfam_pos : 0 < δfam
-
 namespace TwoRunNumbers
 
 variable (ν : TwoRunNumbers)
-
-/-- **`β₀ = ½(1 + β)`**, the exponent of run B (Supplement `def:two-run-families`). -/
-def β₀ : ℝ := (1 + ν.β) / 2
-
-/-- **The exponent `γ_u`**, after its decrease before Supplement `lem:two-run-vertex`. -/
-def γu : ℝ := ν.β₀ * (ν.β₀ - ν.β) / (2 * (1 + ν.β₀)) * (ν.β₀ - ν.β) / (4 + ν.β₀)
-
-theorem β_lt_β₀ : ν.β < ν.β₀ := by have := ν.β_lt_one; unfold β₀; linarith
-
-theorem γu_pos : 0 < ν.γu := by
-  have h := sub_pos.2 ν.β_lt_β₀
-  have h₀ := ν.β_pos.trans ν.β_lt_β₀
-  unfold γu
-  positivity
 
 /-- The families `E` have the numbers `ν`, at the exponent `b`. -/
 structure IsNumbersOf {G : GaugeGroup N} {hG : G.LieInput} [NeZero N] {T : SeqDom} {m n : ℕ}
@@ -303,10 +236,6 @@ def ParameterFamilies.ActsOnCurrents {hG : G.LieInput} {T : SeqDom} {m n : ℕ} 
       (∀ μ x, x ∈ enl (E.ωT i).last.1 0 → x ∈ SequenceOperators.bondsOf Ω μ) →
         (K' i Φ).comp (LinearMap.toContinuousLinearMap (SequenceOperators.piF1 hG Ω)) = K' i Φ
 
-/-- **A union of cubes of `π_n`** (Core `def:parameter-operators`(i)). -/
-def IsCellUnion (T : SeqDom) (m n : ℕ) (X : Set (Tor (ellT T.L T.mT))) : Prop :=
-  ∃ C ⊆ Lat (ellT T.L T.mT) (piSide (S := T) m n), X = ⋃ c ∈ C, cell (piSide (S := T) m n) c
-
 /-- **The centres and the parameters in a set `Y`** (Core `def:parameter-operators`; Supplement
 `def:two-run-step`(i)): the centre `Y_c` is a union of cubes of `π_n`, `σ` is a set of cubes
 outside the centre, the parameters are at most `e^κ`, and `Y(σ) ⊆ Y`.  The parameters are complex;
@@ -347,75 +276,35 @@ structure IsRealSource (G : GaugeGroup N) {T : SeqDom} (Φ : Quad T N) : Prop wh
   /-- `p` has values in `𝔤`. -/
   p_mem : ∀ μ x, Φ.p μ x ∈ G.lie
 
-/-- **The geometry and the quadruples of a step of two runs** (Supplement `def:two-run-step`) from
-`a_n` to `a_{n+1}` in the torus setting, on a set `Y`, for the numbers `ν`: the data of
-`TwoRunStep` other than the operators. -/
-structure TwoRunData (G : GaugeGroup N) (ν : TwoRunNumbers) where
-  /-- The old sequence of run A, with the block size of the walks. -/
-  A : SeqDom
-  /-- The old sequence of run B is `shift.fine`. -/
-  shift : A.IsLocalShift
-  /-- The scale factor of the step. -/
-  L_eq : A.L = ν.L
-  /-- The block size of the walks. -/
-  mM_eq : A.mM = ν.mw
-  /-- The cubes of the parameters have the side `M a_n`, `M = L^m`. -/
-  m : ℕ
-  /-- The scale of the step. -/
-  n : ℕ
-  /-- `n ≥ 1`. -/
-  one_le_n : 1 ≤ n
-  /-- `n ≤ k`. -/
-  n_le : n ≤ A.k
-  /-- The torus setting of run A. -/
-  Ω_eq : ∀ j ≤ n, A.Ω j = Set.univ
-  /-- The layers end at `Γ_n`. -/
-  Ω_succ_eq : A.Ω (n + 1) = ∅
-  /-- The torus setting of run B at its additional scale. -/
-  E_eq : shift.E = Set.univ
-  /-- The bound of the block size of the walks. -/
-  hM : 12 ≤ A.L ^ A.mM
-  /-- The bound of the separation. -/
-  hR : 12 * A.L ≤ A.R
-  /-- The Dirichlet domain. -/
-  ΩD : Set (Tor (ellT A.L A.mT))
-  /-- The Dirichlet domain is a union of cubes of the walks of run A. -/
-  hDA : GridDirichlet A hM hR ΩD
-  /-- The Dirichlet domain is a union of cubes of the walks of run B. -/
-  hDB : GridDirichlet shift.fine hM hR ΩD
-  /-- The conditions of Core `lem:parameter-walks` on `L`, `M` and the separation. -/
-  setting : ParamSetting A ν.RW m n
-  /-- The condition of Core `lem:parameter-walks` on `M`, for the rate `δ'_fam`. -/
-  rate_le : 2 ^ 14 * ν.κ ≤ ν.δfam * (A.L : ℝ) ^ m
-  /-- The set of the quadruples. -/
-  Y : Set (Tor (ellT A.L A.mT))
-  /-- `Y` is a union of cubes of `π_n`. -/
-  isCellUnion : IsCellUnion A m n Y
+/-- **The corresponding quadruples of a step of two runs** (Supplement `def:two-run-step`(ii), (iv))
+over the geometry `Γ`, on its set `Y`: the quadruple `𝔮^B` of run B, and its image `𝔮^A` in run A.
+Both are admissible at both exponents `β` and `β₀`, as the source asks. -/
+structure TwoRunQuadruple (G : GaugeGroup N) {ν : TwoRunNumbers} (Γ : TwoRunGeometry ν) where
   /-- The quadruple `𝔮^B = (U^B, K, ψ, p)`. -/
-  quadB : Quad shift.fine N
+  quadB : Quad Γ.shift.fine N
   /-- `U^B` is a gauge field. -/
   gauge : LatticeKappa.IsGField G quadB.U
   /-- The entries `(K, ψ, p)` of `𝔮^B` have values in `𝔤`. -/
   realB : IsRealSource G quadB
   /-- The entries `(Q^{(2)}_1K, Q'_1ψ, 𝓛ᵀp)` of `𝔮^A` have values in `𝔤`. -/
-  realA : IsRealSource G (shift.quadMap quadB)
+  realA : IsRealSource G (Γ.shift.quadMap quadB)
   /-- `p` is extended by zero beyond the distance `3a₀` of `Y`. -/
-  p_eq_zero : ∀ μ x, (∀ y ∈ Y, 3 * a0 A < dist (shift.fine.ef x) y) → quadB.p μ x = 0
-  /-- `𝔮^A` is admissible on `Y`. -/
-  admA : WalkFamilies.Admissible hDA ν.RW
-    (QXT (S := A) (hM := hM) (hR := hR) G ν.ccube ν.cE ν.RX ν.γ ν.β)
-    (A.ef ⁻¹' Y) (shift.quadMap quadB)
-  /-- `𝔮^B` is admissible on `Y`. -/
-  admB : WalkFamilies.Admissible hDB ν.RW
-    (QXT (S := shift.fine) (hM := hM) (hR := hR) G ν.ccube ν.cE ν.RX ν.γ ν.β₀)
-    (shift.fine.ef ⁻¹' Y) quadB
+  p_eq_zero : ∀ μ x, (∀ y ∈ Γ.Y, 3 * a0 Γ.A < dist (Γ.shift.fine.ef x) y) → quadB.p μ x = 0
+  /-- `𝔮^A` is admissible on `Y`, at both exponents. -/
+  admA : ∀ b, b = ν.β ∨ b = ν.β₀ → WalkFamilies.Admissible Γ.hDA ν.RW
+    (QXT (S := Γ.A) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ b)
+    (Γ.A.ef ⁻¹' Γ.Y) (Γ.shift.quadMap quadB)
+  /-- `𝔮^B` is admissible on `Y`, at both exponents. -/
+  admB : ∀ b, b = ν.β ∨ b = ν.β₀ → WalkFamilies.Admissible Γ.hDB ν.RW
+    (QXT (S := Γ.shift.fine) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ b)
+    (Γ.shift.fine.ef ⁻¹' Γ.Y) quadB
   /-- The bound `γ` of `𝔰 = (K, ψ, p)`. -/
   γ : ℝ
   /-- `‖𝔰‖_{β₀,1} ≤ γ` on `Y`. -/
-  source_le : retainedTripleSetSourceNorm (S := shift.fine) Y quadB.U (fun _ ↦ 1) ν.β₀
+  source_le : retainedTripleSetSourceNorm (S := Γ.shift.fine) Γ.Y quadB.U (fun _ ↦ 1) ν.β₀
     (quadB.K, quadB.ψ, quadB.p) ≤ γ
   /-- The bound of `p` holds at all bonds. -/
-  p_le : ∀ μ x, sp A.L A.k n ^ 3 * ‖quadB.p μ x‖ ≤ γ
+  p_le : ∀ μ x, sp Γ.A.L Γ.A.k Γ.n ^ 3 * ‖quadB.p μ x‖ ≤ γ
   /-- The bound `α` of the curvature. -/
   α : ℝ
   /-- `0 ≤ α`. -/
@@ -423,8 +312,13 @@ structure TwoRunData (G : GaugeGroup N) (ν : TwoRunNumbers) where
   /-- `α ≤ 1`. -/
   α_le_one : α ≤ 1
   /-- `|U^B(∂p) - 1| ≤ α (a_{-1}/a_n)²` in `Y`. -/
-  curvature : BlockHolonomies.PlaqBoundHS quadB.U (shift.fine.ef ⁻¹' Y)
-    (α * (a0 shift.fine / sp A.L A.k n) ^ 2)
+  curvature : BlockHolonomies.PlaqBoundHS quadB.U (Γ.shift.fine.ef ⁻¹' Γ.Y)
+    (α * (a0 Γ.shift.fine / sp Γ.A.L Γ.A.k Γ.n) ^ 2)
+
+/-- **The geometry and the quadruples of a step of two runs** (Supplement `def:two-run-step`): the
+data of `TwoRunStep` other than the operators. -/
+structure TwoRunData (G : GaugeGroup N) (ν : TwoRunNumbers) extends TwoRunGeometry ν,
+  TwoRunQuadruple G toTwoRunGeometry
 
 /-- The set `Y(σ)` is the same for the two runs. -/
 theorem region_fine_succ {A : SeqDom} (sh : A.IsLocalShift) (m n : ℕ)
@@ -433,22 +327,22 @@ theorem region_fine_succ {A : SeqDom} (sh : A.IsLocalShift) (m n : ℕ)
   unfold ParameterFamilies.region
   rw [piSide_fine_succ]
 
-/-- **A step of two runs** (Supplement `def:two-run-step`): the geometry and the quadruples of
-`TwoRunData`, with the walk families of the operators with parameters of both runs (see the
-implementation notes). -/
-structure TwoRunStep (hG : G.LieInput) (ν : TwoRunNumbers) extends TwoRunData G ν where
+/-- **The walk families of the operators with parameters of both runs** over a geometry (Supplement
+`def:two-run-step`(iii); Core `def:parameter-operators`), with the numbers `ν`.  They depend on the
+geometry and not on the quadruples, at which their terms are read. -/
+structure TwoRunFamilies (hG : G.LieInput) {ν : TwoRunNumbers} (Γ : TwoRunGeometry ν) where
   /-- The walk families of run A. -/
-  famA : ParameterFamilies A hG m n ν.κfam
+  famA : ParameterFamilies Γ.A hG Γ.m Γ.n ν.κfam
   /-- The walk families of run B. -/
-  famB : ParameterFamilies shift.fine hG m (n + 1) ν.κfam
+  famB : ParameterFamilies Γ.shift.fine hG Γ.m (Γ.n + 1) ν.κfam
   /-- The numbers of the families of run A, at the exponent `β`. -/
   numA : ν.IsNumbersOf famA ν.β
   /-- The numbers of the families of run B, at the exponent `β₀`. -/
   numB : ν.IsNumbersOf famB ν.β₀
   /-- The Dirichlet domain of the families of run A. -/
-  ΩDA_eq : famA.ΩD = ΩD
+  ΩDA_eq : famA.ΩD = Γ.ΩD
   /-- The Dirichlet domain of the families of run B. -/
-  ΩDB_eq : famB.ΩD = ΩD
+  ΩDB_eq : famB.ΩD = Γ.ΩD
   /-- The families of run A are families of walk terms. -/
   termsA : famA.HasWalkTerms
   /-- The families of run B are families of walk terms. -/
@@ -457,30 +351,55 @@ structure TwoRunStep (hG : G.LieInput) (ν : TwoRunNumbers) extends TwoRunData G
   actsA : famA.ActsOnCurrents
   /-- The terms of `G̃` of run B act on currents. -/
   actsB : famB.ActsOnCurrents
+
+/-- **The families give the operators of a step at the quadruples `q`** (Supplement
+`prop:two-run-families-second`, `lem:two-run-parameter-operators`; Core `lem:real-walk-families`):
+the families of the two runs are close, the operators with parameters satisfy (T1)-(T3) at both
+exponents, and they are real at real parameters. -/
+structure TwoRunFamilies.IsStepAt {hG : G.LieInput} {ν : TwoRunNumbers} {Γ : TwoRunGeometry ν}
+    (F : TwoRunFamilies hG Γ) (q : TwoRunQuadruple G Γ) : Prop where
   /-- The families of `H` are close (`prop:two-run-families-second`). -/
-  closeH : AreCloseFamiliesAt shift (dataKind shift.fine) (fieldKind1 ν.β) (shift.rowMap E_eq)
-    (shift.fieldMap quadB.U) Y famA.ωH famA.KH famB.ωH famB.KH (shift.quadMap quadB) quadB (-1) ν.B
-    (ν.Cfam * (a0 A / sp A.L A.k n) ^ ν.γu) ν.δfam
+  closeH : AreCloseFamiliesAt Γ.shift (dataKind Γ.shift.fine) (fieldKind1 ν.β)
+    (Γ.shift.rowMap Γ.E_eq) (Γ.shift.fieldMap q.quadB.U) Γ.Y F.famA.ωH F.famA.KH F.famB.ωH F.famB.KH
+    (Γ.shift.quadMap q.quadB) q.quadB (-1) ν.B
+    (ν.Cfam * (a0 Γ.A / sp Γ.A.L Γ.A.k Γ.n) ^ ν.γu) ν.δfam
   /-- The families of `H₀` are close. -/
-  closeH₀ : AreCloseFamiliesAt shift (dataKind shift.fine) (fieldKind1 ν.β) (shift.rowMap E_eq)
-    (shift.fieldMap quadB.U) Y famA.ω₀ famA.K₀ famB.ω₀ famB.K₀ (shift.quadMap quadB) quadB (-1) ν.B
-    (ν.Cfam * (a0 A / sp A.L A.k n) ^ ν.γu) ν.δfam
+  closeH₀ : AreCloseFamiliesAt Γ.shift (dataKind Γ.shift.fine) (fieldKind1 ν.β)
+    (Γ.shift.rowMap Γ.E_eq) (Γ.shift.fieldMap q.quadB.U) Γ.Y F.famA.ω₀ F.famA.K₀ F.famB.ω₀ F.famB.K₀
+    (Γ.shift.quadMap q.quadB) q.quadB (-1) ν.B
+    (ν.Cfam * (a0 Γ.A / sp Γ.A.L Γ.A.k Γ.n) ^ ν.γu) ν.δfam
   /-- The families of `G̃` are close on sources in divergence form. -/
-  closeG : AreCloseFamiliesAt shift (divKind ν.β₀) (fieldKind1 ν.β) (shift.sourceMap quadB.U)
-    (shift.fieldMap quadB.U) Y famA.ωT famA.KT famB.ωT famB.KT (shift.quadMap quadB) quadB 1 ν.B
-    (ν.Cfam * (a0 A / sp A.L A.k n) ^ ν.γu) ν.δfam
+  closeG : AreCloseFamiliesAt Γ.shift (divKind ν.β₀) (fieldKind1 ν.β)
+    (Γ.shift.sourceMap q.quadB.U) (Γ.shift.fieldMap q.quadB.U) Γ.Y F.famA.ωT F.famA.KT F.famB.ωT
+    F.famB.KT (Γ.shift.quadMap q.quadB) q.quadB 1 ν.B
+    (ν.Cfam * (a0 Γ.A / sp Γ.A.L Γ.A.k Γ.n) ^ ν.γu) ν.δfam
   /-- (T1)-(T3) for run A at both exponents. -/
-  tripleA : ∀ Yc σ s, IsParameterIn A m n ν.κ Y Yc σ s → ∀ b, b = ν.β ∨ b = ν.β₀ →
-    famA.IsTripleAt Yc σ s (shift.quadMap quadB) b ν.Bs ν.θ
+  tripleA : ∀ Yc σ s, IsParameterIn Γ.A Γ.m Γ.n ν.κ Γ.Y Yc σ s → ∀ b, b = ν.β ∨ b = ν.β₀ →
+    F.famA.IsTripleAt Yc σ s (Γ.shift.quadMap q.quadB) b ν.Bs ν.θ
   /-- (T1)-(T3) for run B at both exponents. -/
-  tripleB : ∀ Yc σ s, IsParameterIn A m n ν.κ Y Yc σ s → ∀ b, b = ν.β ∨ b = ν.β₀ →
-    famB.IsTripleAt Yc σ s quadB b ν.Bs ν.θ
+  tripleB : ∀ Yc σ s, IsParameterIn Γ.A Γ.m Γ.n ν.κ Γ.Y Yc σ s → ∀ b, b = ν.β ∨ b = ν.β₀ →
+    F.famB.IsTripleAt Yc σ s q.quadB b ν.Bs ν.θ
   /-- The operators of run A are real at real parameters. -/
-  opsRealA : ∀ Yc σ s, IsParameterIn A m n ν.κ Y Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
-    famA.IsRealAt Yc σ s (shift.quadMap quadB)
+  opsRealA : ∀ Yc σ s, IsParameterIn Γ.A Γ.m Γ.n ν.κ Γ.Y Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
+    F.famA.IsRealAt Yc σ s (Γ.shift.quadMap q.quadB)
   /-- The operators of run B are real at real parameters. -/
-  opsRealB : ∀ Yc σ s, IsParameterIn A m n ν.κ Y Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
-    famB.IsRealAt Yc σ s quadB
+  opsRealB : ∀ Yc σ s, IsParameterIn Γ.A Γ.m Γ.n ν.κ Γ.Y Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
+    F.famB.IsRealAt Yc σ s q.quadB
+
+/-- **A step of two runs** (Supplement `def:two-run-step`): the geometry and the quadruples of
+`TwoRunData`, with the walk families of the operators with parameters of both runs, which give the
+operators of a step at these quadruples (see the implementation notes). -/
+structure TwoRunStep (hG : G.LieInput) (ν : TwoRunNumbers) extends TwoRunData G ν,
+  TwoRunFamilies hG toTwoRunGeometry,
+  TwoRunFamilies.IsStepAt toTwoRunFamilies toTwoRunQuadruple
+
+/-- The step of families which give the operators at a quadruple. -/
+def TwoRunFamilies.toStep {hG : G.LieInput} {ν : TwoRunNumbers} {Γ : TwoRunGeometry ν}
+    (F : TwoRunFamilies hG Γ) (q : TwoRunQuadruple G Γ) (h : F.IsStepAt q) : TwoRunStep hG ν where
+  toTwoRunGeometry := Γ
+  toTwoRunQuadruple := q
+  toTwoRunFamilies := F
+  toIsStepAt := h
 
 namespace TwoRunStep
 
@@ -543,11 +462,11 @@ include h
 /-- **The operators with parameters of run A are defined**, also for `|s(Δ)| = e^{κ₁}`: the
 families are defined up to `κ' > κ₁`. -/
 theorem IsParameter.isDefinedAtA : T.famA.IsDefinedAt Yc σ s T.quadA :=
-  isDefinedAt_of T.numA T.ΩDA_eq T.realA T.admA h.cells h.norm_le h.region_subset
+  isDefinedAt_of T.numA T.ΩDA_eq T.realA (T.admA _ (.inl rfl)) h.cells h.norm_le h.region_subset
 
 /-- **The operators with parameters of run B are defined**, also for `|s(Δ)| = e^{κ₁}`. -/
 theorem IsParameter.isDefinedAtB : T.famB.IsDefinedAt Yc σ s T.quadB :=
-  isDefinedAt_of T.numB T.ΩDB_eq T.realB T.admB
+  isDefinedAt_of T.numB T.ΩDB_eq T.realB (T.admB _ (.inr rfl))
     ((paramCubes_fine_succ T.shift T.m T.n Yc).symm ▸ h.cells) h.norm_le
     (region_fine_succ T.shift T.m T.n Yc σ ▸ h.region_subset)
 

@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunRemainder
+public import CoreLean.WilsonLoop.Proof.TwoRunSelection
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
@@ -355,7 +356,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le
   have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le_complex
   -- The numbers and the walk families of a step of two runs.
-  have _ := @TwoRunStep.exists_twoRunNumbers
+  have _ := @TwoRunStep.exists_twoRunStep
+  have _ := @IsWalkStep.isWalkGeometry
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

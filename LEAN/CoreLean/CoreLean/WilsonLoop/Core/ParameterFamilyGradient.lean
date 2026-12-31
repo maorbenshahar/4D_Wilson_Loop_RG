@@ -2,6 +2,7 @@ module
 
 public import CoreLean.CubicGradient
 public import CoreLean.PhiBox
+public import CoreLean.RetainedPairGeometry
 public import CoreLean.StepCubePartition
 public import CoreLean.WilsonLoop.Core.ParameterFamilyFields
 
@@ -22,7 +23,9 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
 * `ParameterFamilies.movedConfig`: `W = e^{iaT(A')} 𝐔`.
 * `ParameterFamilies.gradientForm`, `ParameterFamilies.gradient`: the gradient `𝖭` of the potential,
   at all bonds and on `Z(σ)`.
-* `ParameterFamilies.gradientCurl`, `ParameterFamilies.gradientValue`: the entries `K` and `p`.
+* `ParameterFamilies.gradientCurl`, `ParameterFamilies.gradientValue`: the entries `K` and `p`, and
+  `ParameterFamilies.gradientSource`: the source `(K, 0, p)`.
+* `ParameterFamilies.IsGradientSourceAt`: `𝖭(A') = D^*_𝐔 K + p` at a bond.
 * `ParameterFamilies.solutionAt`: `𝓗(s; 𝔟)` with another source term.
 * `ParameterFamilies.cubeAction`: `f_□(s; 𝔟) = Φ_□(𝓗(s; 𝔟))`.
 
@@ -30,6 +33,9 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
 
 * `ParameterFamilies.linearise_eq_tripleDcan`: at a form supported in `Z(σ)`, `𝖣` is upstream's
   `tripleDcan`, with which `ParameterFamilies.solution` is formed.
+* `ParameterFamilies.plaqIn_of_mem_enlargement`,
+  `ParameterFamilies.isInteriorBond_of_mem_enlargement`: the plaquettes and the bonds near `Z(σ)`
+  lie in `Y(σ)`, the bonds as interior bonds.
 
 ## Implementation notes
 
@@ -37,6 +43,9 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
   the shifted argument `A''`, so the functions are needed at all forms.
 * The maps read a form through its projection to `𝔤ᶜ`, so that their derivatives are those on the
   forms with values in `𝔤ᶜ`, and the transposes have values in `𝔤ᶜ`.
+* **Interior bonds.**  `D^*_𝐔 K` at a bond is formed with the plaquettes which contain the bond, so
+  the source gives it a meaning at the *interior* bonds of a set, those whose plaquettes lie in the
+  set (Core `def:local-divergence-form`; upstream's `IsInteriorBond`).
 * `𝔇(A')ᵀ μ₁` with `μ₁ = Hᵀ j` is `(H 𝔇(A'))ᵀ j`, a transpose for the pairing of the `1`-forms.
 
 ## References
@@ -132,6 +141,15 @@ def gradientValue : Fine :=
       retainedTripleSetQuadratic _ Φ.U (retainedLieProjection hG X).val
         (retainedLieProjection hG X).val) A') Φ.J
 
+/-- **The source** `(K, 0, p)` of the gradient (Supplement `eq:gradient-representation`). -/
+def gradientSource : Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) × Fine :=
+  (E.gradientCurl Yc σ s Φ A', 0, E.gradientValue Yc σ s Φ A')
+
+/-- **The gradient is in divergence form at the bond `(x, x + a₀e_μ)`** (Supplement
+`eq:gradient-representation`): `𝖭(A') = D^*_𝐔 K + p` there. -/
+def IsGradientSourceAt (μ : Fin 4) (x : Site (SequenceAverages.N0 T)) : Prop :=
+  E.gradientForm Yc σ s Φ A' μ x = retainedTripleSource Φ.U (E.gradientSource Yc σ s Φ A') μ x
+
 /-- **The function `𝓗(s; 𝔟)` with the source term `𝔣`** in the place of `G̃(s)𝐉` (Core
 `prop:parameter-field`(vii)). -/
 def solutionAt (𝔟 : LBond T → Mat) (𝔣 : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ)) :
@@ -148,5 +166,64 @@ theorem solution_eq_solutionAt (𝔟 : LBond T → Mat) :
 def cubeAction {q : ℕ} (k : Fin 4 → Fin q) (𝔟 : LBond T → Mat) : ℂ :=
   DirectAction.phiBox (fun x ↦ cubeZeta (ellT T.L T.mT) (piSide (S := T) m n) k (T.ef x)) Φ.U
     (a0 T) (E.solution Yc σ s Φ 𝔟).val
+
+/-! ### The bonds near `Z(σ)` -/
+
+omit [NeZero N] A' in
+/-- A site within `a₀` of a site of `□̃^r` lies in `□̃^{r+1}`. -/
+theorem _root_.CoreLean.WalkFamilies.mem_enl_of_dist_le {hM : 12 ≤ T.L ^ T.mM}
+    {hR : 12 * T.L ≤ T.R} {q : Cube T hM hR} {r : ℕ} {y z : Site (SequenceAverages.N0 T)}
+    (hz : z ∈ enl q r) (h : dist (T.ef y) (T.ef z) ≤ a0 T) : y ∈ enl q (r + 1) := by
+  have hz' : dist (T.ef z) (cubeC hM hR (q := q)) ≤ ((r : ℝ) + 1) * sM T q.1 := hz
+  change dist (T.ef y) (cubeC hM hR (q := q)) ≤ (((r + 1 : ℕ) : ℝ) + 1) * sM T q.1
+  have h₁ : a0 T ≤ sp T.L T.k q.1 := by simpa [sp, a0] using T.sp_mono (Nat.zero_le (q.1 : ℕ))
+  have h₂ : sp T.L T.k q.1 ≤ sM T q.1 :=
+    le_mul_of_one_le_left (Lattices.sp_pos (k := T.k) T.Lpos _).le
+      (by exact_mod_cast Nat.one_le_pow _ _ T.Lpos)
+  have := dist_triangle (T.ef y) (T.ef z) (cubeC hM hR (q := q))
+  push_cast
+  linarith
+
+variable {E Yc σ}
+
+omit A' in
+/-- The plaquettes which begin within `a₀` of a site of the enlargement of `Z(σ)` lie in `Y(σ)`: the
+enlargement lies in the cubes `□̃⁵` with `□̃⁹ ⊆ Y(σ)`. -/
+theorem plaqIn_of_dist_enlargement (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
+    {x y : Site (SequenceAverages.N0 T)}
+    (hx : T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ))
+    (hy : dist (T.ef y) (T.ef x) ≤ a0 T) (μ ν : Fin 4) :
+    LatticePaths.PlaqIn (T.ef ⁻¹' region T m n Yc σ) μ ν y := by
+  have h12 : 12 * (T.L : ℝ) ^ 2 ≤ ((T.L ^ T.mM : ℕ) : ℝ) := by
+    have h : 12 * T.L ^ 2 ≤ T.L ^ T.mM :=
+      calc 12 * T.L ^ 2 ≤ T.L * T.L ^ 2 := Nat.mul_le_mul_right _ hL
+        _ = T.L ^ 3 := by ring
+        _ ≤ T.L ^ T.mM := Nat.pow_le_pow_right T.Lpos h₃
+    exact_mod_cast h
+  obtain ⟨q, -, hq, h₅⟩ := enlargement_cube E.hD E.hR h12 hx
+  have hY (r : ℕ) (hr : r ≤ 9) {z : Site (SequenceAverages.N0 T)} (hz : z ∈ enl q r) :
+      z ∈ T.ef ⁻¹' region T m n Yc σ := hq (enl_mono q hr hz)
+  have h₆ : y ∈ enl q 6 := mem_enl_of_dist_le h₅ hy
+  exact ⟨hY 6 (by omega) h₆, hY 7 (by omega) (enl_add_unit h₆ μ),
+    hY 7 (by omega) (enl_add_unit h₆ ν), hY 8 (by omega) (enl_add_unit (enl_add_unit h₆ μ) ν)⟩
+
+omit A' in
+/-- The plaquettes which begin in the enlargement of `Z(σ)` lie in `Y(σ)`. -/
+theorem plaqIn_of_mem_enlargement (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
+    {x : Site (SequenceAverages.N0 T)}
+    (hx : T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ)) (μ ν : Fin 4) :
+    LatticePaths.PlaqIn (T.ef ⁻¹' region T m n Yc σ) μ ν x :=
+  plaqIn_of_dist_enlargement h₃ hL hx (by rw [dist_self]; exact (a0_pos T).le) μ ν
+
+omit A' in
+/-- **The bonds of the enlargement of `Z(σ)` are interior bonds of `Y(σ)`.** -/
+theorem isInteriorBond_of_mem_enlargement (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
+    {x : Site (SequenceAverages.N0 T)}
+    (hx : T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ)) (μ : Fin 4) :
+    RetainedSmallField.IsInteriorBond T (T.ef ⁻¹' region T m n Yc σ) μ x := by
+  have h (ν : Fin 4) := plaqIn_of_mem_enlargement h₃ hL hx μ ν
+  refine ⟨⟨(h μ).1, (h μ).2.1⟩, fun ν _ ↦ ⟨h ν, plaqIn_of_dist_enlargement h₃ hL hx ?_ μ ν⟩⟩
+  have h' := dist_ef_add_unit (S := T) (x - unit _ ν) ν
+  rwa [sub_add_cancel, dist_comm] at h'
 
 end CoreLean.WilsonLoop.ParameterFamilies

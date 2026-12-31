@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.LandauLinePairDomain
+public import CoreLean.WilsonLoop.Core.TripleSetNorm
 public import CoreLean.WilsonLoop.Core.TwoRunStep
 
 /-!
@@ -24,6 +25,9 @@ the predicates which say that they are close.
 * `TwoRunStep.exists_hasSum_lift`, `TwoRunStep.exists_hasSum_lift₀`,
   `TwoRunStep.exists_hasSum_green`: the differences of the operators of the two runs are the sums of
   the defects of the terms, for every source in divergence form.
+* `TwoRunStep.HasGradientSources.runA_of_dist`, `TwoRunStep.HasGradientBounds.sourceB`,
+  `TwoRunStep.HasGradientBounds.runA_of_mem_enlargement`: the representation and the bounds of the
+  gradients near `Z(σ)`, from those in `Y(σ)`.
 * `TwoRunStep.averagedField_apply_eq_zero`: the averaged field `Y(𝓗^B)` is supported on the bonds
   of `Z(σ)`, by the margin between the first cubes of the walks and the boundary of `Z(σ)`.
 
@@ -137,42 +141,71 @@ def shiftedArgument : Form1 N (SequenceAverages.N0 T.A) :=
 `eq:gradient-representation`). -/
 def gradientSourceA : Form2 N (SequenceAverages.N0 T.A) × Form0 N (SequenceAverages.N0 T.A) ×
     Form1 N (SequenceAverages.N0 T.A) :=
-  (T.famA.gradientCurl Yc σ s T.quadA (T.shiftedArgument Yc σ s A'), 0,
-    T.famA.gradientValue Yc σ s T.quadA (T.shiftedArgument Yc σ s A'))
+  T.famA.gradientSource Yc σ s T.quadA (T.shiftedArgument Yc σ s A')
 
 /-- The source `(K^B, 0, p^B)` of the gradient of run B at `A'` (Supplement
 `eq:gradient-representation`). -/
 def gradientSourceB : Form2 N (SequenceAverages.N0 T.shift.fine) ×
     Form0 N (SequenceAverages.N0 T.shift.fine) × Form1 N (SequenceAverages.N0 T.shift.fine) :=
-  (T.famB.gradientCurl Yc σ s T.quadB A', 0, T.famB.gradientValue Yc σ s T.quadB A')
+  T.famB.gradientSource Yc σ s T.quadB A'
+
+/-- The sites of run A in `Y(σ)`. -/
+abbrev sitesA : Set (Site (SequenceAverages.N0 T.A)) :=
+  T.A.ef ⁻¹' ParameterFamilies.region T.A T.m T.n Yc σ
+
+/-- The sites of run B in `Y(σ)`. -/
+abbrev sitesB : Set (Site (SequenceAverages.N0 T.shift.fine)) :=
+  T.shift.fine.ef ⁻¹' ParameterFamilies.region T.A T.m T.n Yc σ
 
 /-- **The gradients are in divergence form** (Supplement `eq:gradient-representation`):
-`𝖭^X(A'_X) = D^* K^X + p^X` on the bonds within the distance `4a₀` of `Z(σ)`, where the comparison
-reads the gradients.  The form `A'` is not restricted to `Z(σ)`, and neither are the gradients.
-Farther away the quadruples are not controlled. -/
+`𝖭^X(A'_X) = D^* K^X + p^X` in `Y(σ)`.
+
+In run B the configuration `U^B` is a gauge field and `A'` has values in `𝔤` at all bonds, so the
+identity is stated at all bonds.  In run A the configuration `Ũ` and the form `A''` are controlled
+in `Y(σ)` only.  The identity is stated for them at the interior bonds of `Y(σ)`, where `D^*K` is
+formed in `Y(σ)` (Core `def:local-divergence-form`).  At the other bonds of `Y(σ)` the two sides
+are formed with values outside `Y(σ)`, and the identity is stated for every quadruple and every form
+which extend `𝔮^A` and `A''` from `Y(σ)`, with a gauge field and with values in `𝔤ᶜ`. -/
 structure HasGradientSources : Prop where
-  /-- The representation in run A, at `A''`. -/
-  runA : ∀ μ x, (∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) →
-    T.famA.gradientForm Yc σ s T.quadA (T.shiftedArgument Yc σ s A') μ x =
-      retainedTripleSource (S := T.A) T.quadA.U (T.gradientSourceA Yc σ s A') μ x
-  /-- The representation in run B, at `A'`. -/
-  runB : ∀ μ x, (∃ z ∈ T.zB Yc σ, dist (T.shift.fine.ef x) z ≤ 4 * a0 T.A) →
-    T.famB.gradientForm Yc σ s T.quadB A' μ x =
-      retainedTripleSource (S := T.shift.fine) T.quadB.U (T.gradientSourceB Yc σ s A') μ x
+  /-- The representation in run A, at `A''`, on the interior bonds of `Y(σ)`. -/
+  runA : ∀ μ x, RetainedSmallField.IsInteriorBond T.A (T.sitesA Yc σ) μ x →
+    T.famA.IsGradientSourceAt Yc σ s T.quadA (T.shiftedArgument Yc σ s A') μ x
+  /-- The representation in run A for the extensions of `𝔮^A` and `A''`, at all bonds. -/
+  runA_extend : ∀ (Φ : Quad T.A N) (X : Form1 N (SequenceAverages.N0 T.A)),
+    Φ.EqOn T.quadA (T.sitesA Yc σ) → LatticeKappa.IsGField G Φ.U → (∀ μ x, X μ x ∈ G.lieC) →
+    (∀ μ, ∀ x ∈ SequenceOperators.bondsOf (T.sitesA Yc σ) μ,
+      X μ x = T.shiftedArgument Yc σ s A' μ x) →
+    ∀ μ x, T.famA.IsGradientSourceAt Yc σ s Φ X μ x
+  /-- The representation in run B, at `A'`, at all bonds. -/
+  runB : ∀ μ x, T.famB.IsGradientSourceAt Yc σ s T.quadB A' μ x
+
+/-- The set of the first ends of the plaquettes `p_{μμ'}` of run B in `Y(σ)`. -/
+def plaquettesB (μ μ' : Fin 4) : Set (Tor (ellT T.A.L T.A.mT)) :=
+  T.shift.fine.ef '' {x | PlaqIn (T.sitesB Yc σ) μ μ' x}
+
+/-- The set of the first ends of the interior bonds of run B in `Y(σ)` in the direction `μ`. -/
+def interiorBondsB (μ : Fin 4) : Set (Tor (ellT T.A.L T.A.mT)) :=
+  T.shift.fine.ef '' {x | RetainedSmallField.IsInteriorBond T.shift.fine (T.sitesB Yc σ) μ x}
 
 /-- **The bounds of the sources of the gradients** (Supplement `eq:two-run-gradients`), with the
-number `C` for `C_g (α + γ + r)`, on the enlargements of `Z(σ)`.  These lie in `Y(σ)`, where the
-quadruples are given, and the gradients on `Z(σ)` read the sources there. -/
+number `C` for `C_g (α + γ + r)`, in `Y(σ)`: the bounds of `K^X` at the plaquettes of `Y(σ)`, for
+each component, and those of `p^X` at the interior bonds of `Y(σ)`.
+
+The curvature of `U^B` is bounded at the plaquettes of `Y(σ)` only.  The values of `K^X` at a
+plaquette which leaves `Y(σ)`, and those of `p^X` at a bond on such a plaquette, are formed with the
+curvature there, and no bound is stated for them. -/
 structure HasGradientBounds (C : ℝ) : Prop where
-  /-- `‖(K^B, 0, p^B)‖^B_{β₀,1} ≤ C`. -/
-  sourceB : retainedTripleSetSourceNorm (S := T.shift.fine)
-    (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1) ν.β₀
-      (T.gradientSourceB Yc σ s A') ≤ C
+  /-- The norm of the component `K^B_{μμ'}` at the plaquettes of `Y(σ)` is at most `C`. -/
+  curlB : ∀ μ μ', retainedTripleSetHolder (S := T.shift.fine) (T.plaquettesB Yc σ μ μ') T.quadB.U
+    (fun _ ↦ 1) ν.β₀ (-2) (fun _ : Unit ↦ (T.gradientSourceB Yc σ s A').1 μ μ') ≤ C
+  /-- The norm of the component `p^B_μ` at the interior bonds of `Y(σ)` is at most `C`. -/
+  valueB : ∀ μ, retainedTripleSetValue (S := T.shift.fine) (T.interiorBondsB Yc σ μ)
+    (fun _ ↦ 1) (-3) (fun _ : Unit ↦ (T.gradientSourceB Yc σ s A').2.2 μ) ≤ C
   /-- `a_n² ‖K^A‖_∞ ≤ C`. -/
-  curlA : ∀ μ μ' x, T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ) →
+  curlA : ∀ μ μ' x, PlaqIn (T.sitesA Yc σ) μ μ' x →
     T.spacing ^ 2 * ‖(T.gradientSourceA Yc σ s A').1 μ μ' x‖ ≤ C
   /-- `a_n³ ‖p^A‖_∞ ≤ C`. -/
-  valueA : ∀ μ x, T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ) →
+  valueA : ∀ μ x, RetainedSmallField.IsInteriorBond T.A (T.sitesA Yc σ) μ x →
     T.spacing ^ 3 * ‖(T.gradientSourceA Yc σ s A').2.2 μ x‖ ≤ C
 
 /-- **The gradients of the two runs differ by a small source** (Supplement
@@ -297,6 +330,89 @@ theorem norm_smul_le_normB (A : Form1 N (SequenceAverages.N0 T.shift.fine)) :
   exact h μ x
 
 end Bounds
+
+/-! ### The gradients near `Z(σ)` -/
+
+section Near
+
+variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
+  {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
+  {A' : Form1 N (SequenceAverages.N0 T.shift.fine)}
+
+theorem twelve_le_L (T : TwoRunStep hG ν) : 12 ≤ T.A.L := by have := T.setting.L_ge; omega
+
+/-- The sites of run A within `4a₀` of `Z(σ)` lie in its enlargement. -/
+theorem mem_enlargement_of_dist {x : Site (SequenceAverages.N0 T.A)}
+    (hx : ∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) :
+    T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ) := by
+  obtain ⟨z, hz, h⟩ := hx
+  refine ⟨z, hz, h.trans (mul_le_mul_of_nonneg_left ?_ (by norm_num))⟩
+  rw [← SeqDom.sp_zero]
+  exact T.A.sp_mono (Nat.zero_le _)
+
+/-- **The representation in run A at the bonds within the distance `4a₀` of `Z(σ)`**, where the
+comparison `eq:two-run-gradient-triple` of Supplement `prop:two-run-gradients` reads it. -/
+theorem HasGradientSources.runA_of_dist (h : T.HasGradientSources Yc σ s A') {μ : Fin 4}
+    {x : Site (SequenceAverages.N0 T.A)}
+    (hx : ∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) :
+    T.famA.gradientForm Yc σ s T.quadA (T.shiftedArgument Yc σ s A') μ x =
+      retainedTripleSource (S := T.A) T.quadA.U (T.gradientSourceA Yc σ s A') μ x :=
+  h.runA μ x (ParameterFamilies.isInteriorBond_of_mem_enlargement T.termsA.three_le T.twelve_le_L
+    (mem_enlargement_of_dist hx) μ)
+
+/-- The plaquettes and the bonds of run B which begin in the enlargement of `Z(σ)` lie in `Y(σ)`. -/
+theorem mem_sitesB_of_mem_enlargement {x : Site (SequenceAverages.N0 T.shift.fine)}
+    (hx : T.shift.fine.ef x ∈ retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) :
+    (∀ μ μ', PlaqIn (T.sitesB Yc σ) μ μ' x) ∧
+      ∀ μ, RetainedSmallField.IsInteriorBond T.shift.fine (T.sitesB Yc σ) μ x := by
+  have h₁ := ParameterFamilies.plaqIn_of_mem_enlargement (E := T.famB) T.termsB.three_le
+    T.twelve_le_L hx
+  have h₂ := ParameterFamilies.isInteriorBond_of_mem_enlargement (E := T.famB) T.termsB.three_le
+    T.twelve_le_L hx
+  rw [region_fine_succ] at h₁ h₂
+  exact ⟨h₁, h₂⟩
+
+variable {C : ℝ}
+
+/-- **The norm of the source of run B on the enlargement of `Z(σ)`**, from the norms of its
+components in `Y(σ)`. -/
+theorem HasGradientBounds.sourceB (h : T.HasGradientBounds Yc σ s A' C) (hC : 0 ≤ C) :
+    retainedTripleSetSourceNorm (S := T.shift.fine)
+      (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1) ν.β₀
+        (T.gradientSourceB Yc σ s A') ≤ 3 * C := by
+  have hK (i : Fin 4 × Fin 4) (z : Site (SequenceAverages.N0 T.shift.fine))
+      (hz : T.shift.fine.ef z ∈ retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) :
+      T.shift.fine.ef z ∈ T.plaquettesB Yc σ i.1 i.2 :=
+    Set.mem_image_of_mem _ ((mem_sitesB_of_mem_enlargement hz).1 i.1 i.2)
+  have hp (μ : Fin 4) (z : Site (SequenceAverages.N0 T.shift.fine))
+      (hz : T.shift.fine.ef z ∈ retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) :
+      T.shift.fine.ef z ∈ T.interiorBondsB Yc σ μ :=
+    Set.mem_image_of_mem _ ((mem_sitesB_of_mem_enlargement hz).2 μ)
+  have h₁ := retainedTripleSetHolder_le_of_components (S := T.shift.fine) (V := T.quadB.U)
+    (w := fun _ ↦ 1) (β := ν.β₀) (σ := -2)
+    (f := fun i : Fin 4 × Fin 4 ↦ (T.gradientSourceB Yc σ s A').1 i.1 i.2) (fun _ ↦ zero_le_one) hC
+    hK fun i ↦ h.curlB i.1 i.2
+  have h₂ := retainedTripleSetValue_le_of_components (S := T.shift.fine) (w := fun _ ↦ 1) (σ := -3)
+    (f := (T.gradientSourceB Yc σ s A').2.2) hC hp h.valueB
+  have h₀ : retainedTripleSetHolder (S := T.shift.fine)
+      (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1) ν.β₀ (-2)
+      (fun _ : Unit ↦ (T.gradientSourceB Yc σ s A').2.1) = 0 :=
+    retainedTripleSetHolder_zero _ _ _ _ _
+  unfold retainedTripleSetSourceNorm
+  linarith
+
+/-- **The bounds of the source of run A on the enlargement of `Z(σ)`.** -/
+theorem HasGradientBounds.runA_of_mem_enlargement (h : T.HasGradientBounds Yc σ s A' C)
+    {x : Site (SequenceAverages.N0 T.A)}
+    (hx : T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ)) :
+    (∀ μ μ', T.spacing ^ 2 * ‖(T.gradientSourceA Yc σ s A').1 μ μ' x‖ ≤ C) ∧
+      ∀ μ, T.spacing ^ 3 * ‖(T.gradientSourceA Yc σ s A').2.2 μ x‖ ≤ C :=
+  ⟨fun μ μ' ↦ h.curlA μ μ' x (ParameterFamilies.plaqIn_of_mem_enlargement T.termsA.three_le
+      T.twelve_le_L hx μ μ'),
+    fun μ ↦ h.valueA μ x (ParameterFamilies.isInteriorBond_of_mem_enlargement T.termsA.three_le
+      T.twelve_le_L hx μ)⟩
+
+end Near
 
 /-! ### The differences of the operators as sums of defects -/
 
