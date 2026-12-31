@@ -847,9 +847,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
   -- Supplement `prop:data-operators`(i), (iii) on the two local sequences.
-  have _ := @HasBlockKernelBound.delta.{0}
-  have _ := @WalkLocal.LocalSpec.data_separation
-  have _ := @Lattices.SeqDom.data_defect_sum_le
+  have _ := @HasBlockKernelBound.add_transpose_add.{0}
   have _ := @exists_two_run_data_bounds
   -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
   -- correct the straight transpose on crossings at the extra step.
