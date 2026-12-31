@@ -470,7 +470,7 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
-  -- [WL] `sec:cauchy-proof` by descent (#81 follow-up): the young labelled pairs from the young
+  -- [WL] `sec:cauchy-proof` by descent: the young labelled pairs from the young
   -- pairs of the terms grouped by label and history, and `lem:old-component` for the old ones.
   have _ := @StoppingTerms.Matching.youngPairBound_of_coarsening
   refine ((exists_eventually_hasPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
