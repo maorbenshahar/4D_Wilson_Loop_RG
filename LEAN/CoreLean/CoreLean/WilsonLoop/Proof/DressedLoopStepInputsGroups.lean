@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
@@ -74,6 +75,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- The bound `eq:group-sup` of the insertions before it is an input.
   have _ := @StepGroup.exists_sizeBound_and_prodSize_le.{0, 0, 0}
   have _ := @StepGroup.tsum_prodSize_le.{0, 0, 0}
+  -- the convergence: the sum of the products over all the groups, the single old members by the
+  -- old sum at each traversal and the others by the cube estimate; it is finite with the old sum.
+  have _ := @StepGroup.tsum_le_of_sizeBound.{0}
+  have _ := @StepGroup.tsum_ne_top_of_sizeBound.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
