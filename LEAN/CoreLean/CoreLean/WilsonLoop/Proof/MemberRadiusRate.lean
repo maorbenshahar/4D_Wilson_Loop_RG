@@ -26,12 +26,19 @@ A group which touches members gains, for each component, the ratio of the fluctu
 The exponent `d` may equal `min(q₀, q₁) - p`: the power is moved exactly, by
 `couplingThreshold_mul_cutoffRadius`, and the constant `C` absorbs the coefficients. All constants,
 `ε_H` among them, are fixed before the coupling. The bound `b_n ≤ ½ min(ε_H, r_α)` is a hypothesis
-of `prop:marked-size` of its own: `eq:expansion-condition` gives only `b_n ≤ 2 √N r_α`.
+of `prop:marked-size` of its own: `eq:expansion-condition`, with the same `β` as in `r_α`, gives
+only `b_n ≤ 2 √N r_α`.
+
+The number `β` of `eq:member-radius` is the constant `3/80` of the layer factors (`wlCascadeBeta`;
+`app:conventions`, "Letters with several meanings"), not the Hölder exponent `β_d` of the class
+(`DressedLoopConstants.βd`), which is unrestricted here. For a radius with another positive
+coefficient use `eventually_div_min_stepRadius_le`, whose constant `c_𝖿` is arbitrary.
 
 ## References
 
 [WL] `sec:localisation-expansion`, `eq:expansion-condition`, `eq:member-radius`,
-`lem:tensor-members`, `prop:marked-size`, `cor:production-bound`.
+`lem:tensor-members`, `prop:marked-size`, `cor:production-bound`, `app:constants`,
+`app:conventions`.
 -/
 
 @[expose] public section
@@ -118,16 +125,17 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-- **The radius `r_α = min(β, 1) 𝖺_n / (20 √N c_𝐉 C_𝐇)`** ([WL] `eq:member-radius`) at the step
 `n`, up to which the field on a component may be scaled inside the domain of analyticity of the
-touched members. As in `ExpansionCondition`, `c_𝐉 = C₂₂ / c_F` and `β = β_d`. -/
+touched members, with `c_𝐉 = C₂₂ / c_F` and the constant `β = 3/80` of the layer factors
+(`wlCascadeBeta`, `app:conventions`). -/
 def memberRadius {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH : ℝ) (n : ℕ) : ℝ :=
-  min c.βd 1 * stepRadius c.cf ((Z.setting.parameterSystem Z.run.x).α₀ n)
+  min wlCascadeBeta 1 * stepRadius c.cf ((Z.setting.parameterSystem Z.run.x).α₀ n)
     ((Z.setting.parameterSystem Z.run.x).α₁ n) / (20 * √N * (C₂₂ / c.cF) * CH)
 
 /-- The member radius is the radius of the step for another constant `c_𝖿`, at the thresholds
 `α_{0,n}`, `α_{1,n}` of the reference coupling ([WL] `eq:member-radius`, second form). -/
 theorem memberRadius_eq_stepRadius {Λ : ℝ} (c : DressedLoopConstants Λ) (C₂₂ CH : ℝ) (n : ℕ) :
     Z.memberRadius c C₂₂ CH n =
-      stepRadius (min c.βd 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf)
+      stepRadius (min wlCascadeBeta 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf)
         (couplingThreshold PC.Cα₀ PC.q₀ (Z.setting.ref n))
         (couplingThreshold PC.Cα₁ PC.q₁ (Z.setting.ref n)) := by
   rw [← mul_stepRadius, div_mul_eq_mul_div]
@@ -162,8 +170,8 @@ theorem PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le {
           Z.moveFieldBound r n / min εH (Z.memberRadius c C₂₂ CH n) ≤
             Cϖ / cutoffRadius 1 d (Z.setting.ref n) := by
   have hN : (0 : ℝ) < √N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
-  have hcf : 0 < min c.βd 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf := by
-    have := c.βd_pos
+  have hcf : 0 < min wlCascadeBeta 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf := by
+    have := wlCascadeBeta_pos
     have := c.cF_pos
     have := c.cf_pos
     positivity
