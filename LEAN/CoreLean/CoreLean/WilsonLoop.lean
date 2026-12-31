@@ -5543,6 +5543,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
+public import CoreLean.WilsonLoop.Proof.YoungLoopRate
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Sanity.Gauge
 public import CoreLean.WilsonLoop.Sanity.Limit
