@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
+public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -281,6 +282,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsShift.δ_succ
   have _ := @ParameterConstants.TubeSetting.IsShift.δ'_succ
   have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
+  -- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
+  -- and `lem:artefact-increment`.
+  have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
+  have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
