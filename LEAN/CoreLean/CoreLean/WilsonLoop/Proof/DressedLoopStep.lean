@@ -921,6 +921,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @exists_changeOfBase_forms
   -- Supplement `lem:two-lattice-products` for the local products in
   -- `prop:two-run-gradients`, before applying `eq:tensor-form`.
+  have _ := @straightLift_one_apply
+  have _ := @isUnitStencil_straightLiftWeight
+  have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
   sorry
 

@@ -9,10 +9,8 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 
 ## Main statements
 
-* `exists_sum_smul_sub_sum_smul_eq_sum_dfw` gives a single collection of bounded
+* `exists_sum_smul_sub_sum_smul_eq_sum_smul_sub` gives a single collection of bounded
   edge weights valid for every test function.
-* `sum_mul_meanDifference_eq_sum_mul_dbw` collects a family of first differences
-  against matrix coefficients into a divergence.
 
 ## Implementation notes
 
@@ -27,7 +25,6 @@ Supplement `lem:two-lattice-products` (the two means and the differences), `eq:t
 @[expose] public section
 
 open Finset
-open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -139,7 +136,7 @@ private theorem exists_mean_path (V : Type*) [AddCommGroup V] [Module ℝ V]
 /-- Equal-mass local means differ by a sum of first differences
 (Supplement `lem:two-lattice-products`). The coefficients work simultaneously for all
 test functions with values in any given real module. The spacing here is one. -/
-theorem exists_sum_smul_sub_sum_smul_eq_sum_dfw (V : Type*) [AddCommGroup V] [Module ℝ V]
+theorem exists_sum_smul_sub_sum_smul_eq_sum_smul_sub (V : Type*) [AddCommGroup V] [Module ℝ V]
     (y : Λ) (R : ℕ) (w₁ w₂ : Λ →₀ ℝ)
     (hw₁ : ∀ c ∈ w₁.support, ∀ i, |c i - y i| ≤ R)
     (hw₂ : ∀ c ∈ w₂.support, ∀ i, |c i - y i| ≤ R)
@@ -178,29 +175,5 @@ theorem exists_sum_smul_sub_sum_smul_eq_sum_dfw (V : Type*) [AddCommGroup V] [Mo
     rw [← sum_sub_distrib]
     refine sum_congr rfl fun z hz ↦ ?_
     simp only [show z ∈ s from hz, ↓reduceIte, sub_smul, sum_sub_distrib]
-
-variable {N : ℕ}
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- Matrix pairing before taking the trace (Supplement `lem:two-lattice-products`).
-The factor of the spacing in the tensor cancels the one in the derivative. -/
-theorem sum_mul_meanDifference_eq_sum_mul_dbw {ι : Type*} (p : Finset ι) (s : Finset Λ)
-    (φ : Λ → Mat) (X : ι → Mat) (m : ι → Λ → Fin 4 → ℝ) {ε : ℝ} (hε : ε ≠ 0)
-    (hs : ∀ j ∈ p, ∀ z i, m j z i ≠ 0 → z ∈ s ∧ z + e4 i ∈ s) :
-    ∑ j ∈ p, (∑ z ∈ s, ∑ i, m j z i • (φ (z + e4 i) - φ z)) * X j =
-      ∑ z ∈ s, φ z * ∑ i, dbw ε i (fun x ↦ ∑ j ∈ p, (ε * m j x i) • X j) z := by
-  let T (i : Fin 4) (x : Λ) := ∑ j ∈ p, (ε * m j x i) • X j
-  have supp (i : Fin 4) (x : Λ) (hx : T i x ≠ 0) : x ∈ s ∧ x + e4 i ∈ s := by
-    by_contra h
-    refine hx (sum_eq_zero fun j hj ↦ ?_)
-    rw [not_ne_iff.mp (mt (hs j hj x i) h), mul_zero, zero_smul]
-  have e (i : Fin 4) := TensorDivergence.sum_mul_dbw s φ (T i) i ε (supp i)
-  simp only [mul_sum, sum_mul]
-  rw [sum_comm (s := s) (t := univ), sum_congr rfl (fun i _ ↦ e i), sum_comm,
-    sum_comm (s := univ) (t := s)]
-  refine sum_congr rfl fun z _ ↦ ?_
-  rw [sum_comm]
-  simp only [T, dfw, mul_sum, mul_smul_comm, smul_mul_assoc, smul_smul,
-    mul_comm (ε * _) ε⁻¹, ← mul_assoc, inv_mul_cancel₀ hε, one_mul]
 
 end CoreLean.WilsonLoop
