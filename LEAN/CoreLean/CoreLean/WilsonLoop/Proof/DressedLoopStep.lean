@@ -4,7 +4,6 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
-import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
@@ -198,9 +197,6 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  -- Supplement `lem:artefact-increment` for `prop:two-run-remainder`.
-  have _ := @MultiscaleAverages.norm_pair2_weighted_Q2step_sub_le
-  have _ := @MultiscaleAverages.exists_abs_artefact_increment_le
   sorry
 
 /-- [WL] `thm:inductive-step`, `app:conditions`. Fix the reserve with `Λ_*` and choose the word

@@ -9,7 +9,6 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
-import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
@@ -335,8 +334,6 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @twoRunInputs_cell_cancellation
   -- S-lem:artefact-increment for S-prop:two-run-remainder.
   have _ := @twoRunInputs_artefact_increment
-  have _ := @MultiscaleAverages.norm_pair2_weighted_Q2step_sub_le
-  have _ := @MultiscaleAverages.exists_abs_artefact_increment_le
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le

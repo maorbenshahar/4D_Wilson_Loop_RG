@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
+import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
@@ -173,6 +174,9 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The two sums and the squares over the paired plaquettes.
   have _ := @MultiscaleAverages.artefact_increment_eq
   have _ := @MultiscaleAverages.exists_norm_weightedFormSquare_sub_le
+  -- The weighted pairing with the curvature and the bound of the increment of the artefact.
+  have _ := @MultiscaleAverages.norm_pair2_weighted_Q2step_sub_le
+  have _ := @MultiscaleAverages.exists_abs_artefact_increment_le
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
