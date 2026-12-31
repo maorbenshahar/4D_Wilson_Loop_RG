@@ -2629,6 +2629,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
 public import CoreLean.WilsonLoop.Core.ParameterFieldAtOne
 public import CoreLean.WilsonLoop.Core.ParameterFieldComponents
 public import CoreLean.WilsonLoop.Core.ParameterFieldDecay
+public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnCubes
 public import CoreLean.WilsonLoop.Core.ParameterFieldOnSupport
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation

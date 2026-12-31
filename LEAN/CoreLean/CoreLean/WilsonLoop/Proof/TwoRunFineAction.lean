@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 
@@ -180,7 +181,9 @@ theorem exists_normB_fieldB_le :
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
       T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
         T.normB (T.fieldB Yc σ s 𝔟) ≤ C * (T.normData Yc σ 𝔟 + T.γ) := by
-  sorry
+  obtain ⟨c, hc, C, hC, H⟩ := exists_normB_fieldB_le_of_mem_lieC hG ν
+  exact ⟨c, hc, C, hC, fun T hT Yc σ s 𝔟 h𝔟 ↦
+    H T hT Yc σ s 𝔟 h𝔟.isParameter fun c hc ↦ G.lie_subset_lieC (h𝔟.mem c hc)⟩
 
 variable (hG ν) in
 /-- **The field of run B is real** (Supplement `prop:two-run-parameter-fields`): at real parameters
