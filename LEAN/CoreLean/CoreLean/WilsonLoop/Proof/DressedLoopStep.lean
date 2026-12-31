@@ -697,7 +697,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
   -- Remove distant seeds before comparing the chains (Supplement `lem:piece-locality`).
   -- The inner cubes agree on the common domain, and the exceptional piece reads the argument.
-  have _ := @DressedLoopForm.Letter.domains_eq_of_not_notSim.{0}
+  have _ {A : Type} := @DressedLoopForm.Letter.domains_eq_of_not_notSim (A := A)
   have _ := @DressedLoopForm.Letter.mem_innerCubes_iff_of_bodyDistance
   have _ := @DressedLoopForm.Letter.away_iff_of_bodyDistance
   have _ := @DressedLoopForm.Letter.piece_empty_eq_of_bodyDistance
