@@ -79,6 +79,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
@@ -401,6 +402,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- in the density cancel the explicit volumes of the coordinates, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`): the integral over the shell of the largest logarithm at the marked stage,
+  -- where the change of variables stops, for `prop:two-run-density-operation` and
+  -- `prop:two-run-stopping`.
+  have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_prefix_le
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
   -- averages of the two runs over the same Haar variables, with equal transports in the gauge
   -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
