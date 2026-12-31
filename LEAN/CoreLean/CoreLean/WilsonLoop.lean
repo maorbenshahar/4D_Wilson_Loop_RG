@@ -760,6 +760,7 @@ public import CoreLean.WilsonLoop.Core.ClassNearJoined
 public import CoreLean.WilsonLoop.Core.ClassSymmetry
 public import CoreLean.WilsonLoop.Core.ClockBound
 public import CoreLean.WilsonLoop.Core.CloseFieldAverages
+public import CoreLean.WilsonLoop.Core.CloseOldFamilies
 public import CoreLean.WilsonLoop.Core.CloseTransports
 public import CoreLean.WilsonLoop.Core.CoarseAverage
 public import CoreLean.WilsonLoop.Core.CoarseCosetFunctional
@@ -1427,6 +1428,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataOrbit
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
 public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeFieldPairs
 public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.FreeHessianComparison
@@ -2685,6 +2687,7 @@ public import CoreLean.WilsonLoop.Core.ProductLipschitz
 public import CoreLean.WilsonLoop.Core.ProductRemainder
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
+public import CoreLean.WilsonLoop.Core.PullBackPairs
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.QuietComponents
@@ -2813,6 +2816,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataFrontier
 public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.RegularDataOpen
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
+public import CoreLean.WilsonLoop.Core.RegularFamilies
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
@@ -2851,6 +2855,7 @@ public import CoreLean.WilsonLoop.Core.RelicDensityMass
 public import CoreLean.WilsonLoop.Core.RelicLayer
 public import CoreLean.WilsonLoop.Core.RelicReach
 public import CoreLean.WilsonLoop.Core.RemainderBackground
+public import CoreLean.WilsonLoop.Core.RepExplicitConditions
 public import CoreLean.WilsonLoop.Core.RepPart
 public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
@@ -3815,6 +3820,8 @@ public import CoreLean.WilsonLoop.Core.TrivialBackground
 public import CoreLean.WilsonLoop.Core.TrivialBackgroundField
 public import CoreLean.WilsonLoop.Core.TrivialCoordinates
 public import CoreLean.WilsonLoop.Core.TrivialFactorSymmetry
+public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
+public import CoreLean.WilsonLoop.Core.TrivialFamilyPairs
 public import CoreLean.WilsonLoop.Core.TrivialFieldTests
 public import CoreLean.WilsonLoop.Core.TrivialLabelAction
 public import CoreLean.WilsonLoop.Core.TrivialLabelBackground

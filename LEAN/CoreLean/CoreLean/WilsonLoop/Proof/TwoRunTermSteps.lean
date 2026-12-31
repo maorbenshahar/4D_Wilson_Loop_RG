@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
+public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
@@ -370,6 +371,35 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @twoRunInputs_scalar_defect_sources
   -- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
   have _ := @twoRunInputs_two_run_linearising
+  -- S-eq:pull-back, S-def:regular-families, S-def:close-old-families: the old terms of the two
+  -- runs are compared at the points of the regular families and at their pull-backs
+  -- (S-lem:difference-trivial-base, S-prop:theorem-two-pullback, S §11).
+  have _ := @Lattices.SeqDom.IsLocalShift.analyticAt_pullBack.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_analyticAt_pullBack
+  have _ := @Lattices.SeqDom.IsLocalShift.twoRunAverage_cfg_apply
+  have _ := @Lattices.SeqDom.IsLocalShift.pullBack_config
+  have _ := @Lattices.SeqDom.IsLocalShift.pullBack_J
+  have _ := @MultiscaleAverages.firstQ2_apply
+  have _ := @CoreLean.Form2.cast_apply_eq
+  have _ := @Lattices.SeqDom.IsLocalShift.isRegularFamily_zero
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.rep_point
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_point
+  have _ := @Lattices.SeqDom.IsLocalShift.isTrivialFamily_zero
+  have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseOnTori.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseAtTrivialOnTori.{0}
+  -- S-lem:free-field-pairs: the pairs of a family over the trivial gauge field and their
+  -- pull-backs lie in the pointwise class `deepRepOver` of `𝔓_j(X)` of their runs; Lean's joined
+  -- class `derivedOver` lies in `deepRepOver`. Neither class is shown to be the source's set
+  -- (#114).
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pairOn_mem_deepRepOver
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pullBack_mem_deepRepOver
+  have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.point_mem_derivedOver
+  have _ := @derivedOver_subset_deepRepOver
+  -- the numbers: validity with any `Cα` gives `IsFreeFieldRadii`, `1 ≤ Kreg` and `0 ≤ reg`; the
+  -- step supplies them (`ClassNums.valid_const`, from `ThresholdStage.one_le_Kreg`)
+  have _ := @StepRadii.IsValid.isFreeFieldRadii
+  have _ := @StepRadii.IsValid.one_le_Kreg
+  have _ := @StepRadii.IsValid.reg_nonneg
   -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
   have _ := @twoRunInputs_straight_lift
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
