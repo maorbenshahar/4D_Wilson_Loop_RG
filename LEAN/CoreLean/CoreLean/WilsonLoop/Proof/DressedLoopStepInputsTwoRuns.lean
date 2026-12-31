@@ -68,6 +68,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
+import CoreLean.WilsonLoop.Proof.StageAverageExcess
 import CoreLean.WilsonLoop.Proof.StageLogPeak
 
 /-!
@@ -346,6 +347,12 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.IsSmallOld.measurable_stageLogPeak_stageGaugeTransform
   have _ := @Label.IsSmallOld.measurable_stageSoftFactor_stageGaugeTransform
   have _ := @Label.measurable_stageGaugeFixing_stageGaugeTransform
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the excess of a
+  -- stage average of one run over the other, on a common space of gauge variables, from the change
+  -- of the gauge densities and the distance of the fields; the two-sided displacement estimate of
+  -- the largest logarithm. For `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @Label.IsSmallOld.posPart_stageGaugeAverage_sub_le_of_fieldsWithin.{0}
+  have _ := @Label.IsSmallOld.abs_stageLogPeak_sub_le
   -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the failure and shell bounds
   -- on the excess, combined for the factor `𝔗_n(X; ·)` of an untreated component, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
