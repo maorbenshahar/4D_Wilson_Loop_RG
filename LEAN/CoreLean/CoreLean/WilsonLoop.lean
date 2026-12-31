@@ -1086,6 +1086,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 public import CoreLean.WilsonLoop.Core.CurvatureCommBound
 public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.CurvatureIncrement
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CurvatureReader
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -2319,7 +2320,13 @@ public import CoreLean.WilsonLoop.Core.MovedAverageLoops
 public import CoreLean.WilsonLoop.Core.MovedConfigAverages
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.MovedFamilies
+public import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+public import CoreLean.WilsonLoop.Core.MovedFamilyBase
+public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
+public import CoreLean.WilsonLoop.Core.MovedFamilyForms
+public import CoreLean.WilsonLoop.Core.MovedFamilyHolo
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
+public import CoreLean.WilsonLoop.Core.MovedFieldBounds
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
@@ -2747,6 +2754,7 @@ public import CoreLean.WilsonLoop.Core.ProductRemainder
 public import CoreLean.WilsonLoop.Core.PropagatorNumbers
 public import CoreLean.WilsonLoop.Core.PseudoInverseFibreSymbol
 public import CoreLean.WilsonLoop.Core.PullBackPairs
+public import CoreLean.WilsonLoop.Core.PullFormsBounds
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
 public import CoreLean.WilsonLoop.Core.QuietComponents
@@ -2864,6 +2872,10 @@ public import CoreLean.WilsonLoop.Core.RegionWeightLower
 public import CoreLean.WilsonLoop.Core.RegionWeightSums
 public import CoreLean.WilsonLoop.Core.RegionWeights
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
+public import CoreLean.WilsonLoop.Core.RegularAverageField
+public import CoreLean.WilsonLoop.Core.RegularAverageLift
+public import CoreLean.WilsonLoop.Core.RegularAverageRemainder
+public import CoreLean.WilsonLoop.Core.RegularAverageSource
 public import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularBoundaryAction

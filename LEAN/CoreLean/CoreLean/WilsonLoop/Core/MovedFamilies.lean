@@ -8,7 +8,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 import CoreLean.DT4c
 import CoreLean.FieldBoundsCongr
 import CoreLean.NearDataPoint
-import CoreLean.SS6p
 import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 import CoreLean.WilsonLoop.Core.TrivialPairMembership
 import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
@@ -27,8 +26,8 @@ import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
 * `fieldBounds_productDefect` applies Supplement `lem:product-field` on a set of bonds.
 * `IsRegularFamily.moved_pair` proves the identity and the `2ρ` bound on run B.
-* `exists_moved_families` states Supplement `lem:moved-families`. The uniform estimates for
-  the forms and the pull-back, and the resulting regularity, remain open.
+* `movedFamilyRadius_bounds` gives the smallness of the radius of Supplement
+  `lem:moved-families`; the lemma itself is `moved_families` (in `MovedFamiliesTheorem`).
 
 ## Implementation notes
 
@@ -438,80 +437,6 @@ def BaseForms.HasCurvatureMoveBound {S : SeqDom} (hG : G.LieInput)
   let M := F.curvatureMove hG U B
   DivergenceFormsOn S hG β X U j (movedFormsConstant N * ρ)
     (M.second U - F.second U) (M.K - F.K) (M.ψ - F.ψ) (M.p - F.p)
-
-open Classical in
-/-- **The moved pairs of a regular family** (Supplement `lem:moved-families`).
-The constants are uniform in the two runs with the same derived numbers, as in Core
-`prop:space-stability`(ii). The change-of-base numbers in `eq:regular-conditions` can be
-any positive numbers satisfying the displayed inequalities. Both settings use the same
-exponent. The last assertion applies to a single form without reality or an extension
-to a family. Its holomorphy is also given separately by `BaseForms.analyticAt_curvatureMove`. -/
-theorem exists_moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-    (hG : G.LieInput) (R : SeqDom) (hL : 28 ≤ R.L) (P : DerivedConstants hG R.L) (hP : P.Good) :
-    ∃ a₆ c₁₅ : ℝ, a₆ ∈ Ioc (0 : ℝ) (spaceStabilityC13 N / 2) ∧ 0 < c₁₅ ∧
-    ∃ C c : ℝ, 1 ≤ C ∧ c ∈ Ioc (0 : ℝ) 1 ∧
-    movedFamilyRadius N C c₁₅ ∈ Ioc (0 : ℝ) (1 / 14) ∧
-    ∀ {A : SeqDom} (s : A.IsLocalShift) (QA : PairSetting hG A) (QB : PairSetting hG s.fine),
-      A.L = R.L → QA.P.SameNumbers P → QB.P.SameNumbers P → QA.βd = QB.βd →
-      QA.P.ϱ ≤ QA.layer.ϱb → QB.P.ϱ ≤ QB.layer.ϱb →
-      2 * (27 + A.L) * A.L ^ QA.mc ≤ A.L ^ A.mM →
-      2 * (27 + A.L) * A.L ^ QB.mc ≤ A.L ^ A.mM →
-    ∀ {α₀ α₁ αr α₀' α₁' ccb Ccb rG : ℝ},
-      α₀ ∈ Ioc (0 : ℝ) a₆ → α₁ ∈ Ioc (0 : ℝ) a₆ → 0 < αr → 0 < α₀' → 0 < α₁' →
-      0 < ccb → 0 < Ccb → G.IsLogRadius rG →
-      12 * Real.pi * Real.sqrt N * αr ≤ ccb → 24 * Real.sqrt N * A.L * αr ≤ rG →
-      α₁ ≤ 2 * ccb → Ccb * α₁ ≤ αr → αr ≤ 1 / 2 →
-      αr + 11 * α₁ ≤ min (spaceStabilityC13 N) c → 2 ^ 9 * C * α₁ ≤ 1 →
-    ∀ {j n : ℕ}, 1 ≤ j → j ≤ n → n + 1 ≤ A.k →
-      6 * (sp A.L A.k j / sp A.L A.k (n + 1)) * α₀' ≤ α₀ →
-      14 * (sp A.L A.k j / sp A.L A.k (n + 1)) * α₁' ≤ α₁ →
-    ∀ {X X' : Set (Tor (ellT A.L A.mT))}, IsLocDomain A (n + 1) X → IsLocDomain A j X' →
-      X' ⊆ X → ∀ {U : Config N (SequenceAverages.N0 s.fine)} {F : ℂ → BaseForms N s.fine},
-      s.IsRegularFamily QA QB (s.torusLiftT U) (n + 1) X α₀' α₁' αr U F →
-    ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ movedFamilyRadius N C c₁₅ * min α₀ α₁ →
-    (∀ B : ℂ → Form1 N (SequenceAverages.N0 s.fine),
-      (∀ z ∈ ball (0 : ℂ) 4, ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ,
-        AnalyticAt ℂ (fun w ↦ B w μ x) z ∧ B z μ x ∈ G.lieC) →
-      (∀ z ∈ ball (0 : ℂ) 4, FieldBounds s.fine (plusDomain A X') (j + 1) U QB.βd ρ (B z)) →
-      (∀ t ∈ Icc (-2 : ℝ) 2, (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ,
-        B t μ x ∈ G.lie) ∧ sp A.L A.k j ^ 2 *
-          holderGradOn s.fine (plusDomain A X') (j + 1) U ((1 + QB.βd) / 2) (B t) ≤ ρ) →
-      s.IsRegularFamily QA QB (s.torusLiftT U) j X' α₀ α₁ αr U
-        (fun z ↦ (F z).curvatureMove hG U (B z)) ∧
-      ∀ t ∈ Icc (-2 : ℝ) 2, (F t).HasCurvatureMoveBound (S := s.fine) hG
-        (plusDomain A X') (j + 1) U ((1 + QB.βd) / 2) ρ (B t)) ∧
-    ∀ z ∈ ball (0 : ℂ) 4, ∀ B : Form1 N (SequenceAverages.N0 s.fine),
-      (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ, B μ x ∈ G.lieC) →
-      FieldBounds s.fine (plusDomain A X') (j + 1) U QB.βd ρ B →
-      s.IsRegularPoint QA QB (s.torusLiftT U) j X' α₀ α₁ U ((F z).curvatureMove hG U B) ∧
-      ((F z).curvatureMove hG U B).pairOn X' U =
-        restrictPair s.fine X' (expMul (aC s.fine) B ((F z).cfg U))
-          (movedSecond s.fine hG ((F z).cfg U) ((F z).second U) B 0) ∧
-      FieldBounds s.fine (plusDomain A X') (j + 1) U QB.βd (2 * ρ)
-        (((F z).curvatureMove hG U B).A - (F z).A) ∧
-      FieldBounds A X' j (s.twoRunAverage U) QA.βd (7 * C * ρ)
-        ((s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).A -
-          (s.pullForms U (s.torusLiftT U) (F z)).A) ∧
-      (F z).HasCurvatureMoveBound (S := s.fine) hG
-        (plusDomain A X') (j + 1) U QB.βd ρ B ∧
-      AnalyticAt ℂ (fun H ↦ restrictForm s.fine (plusDomain A X')
-        ((F z).curvatureMove hG U H).A) B ∧
-      AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).K) B ∧
-      AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).ψ) B ∧
-      AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).p) B := by
-  obtain ⟨a, c₁₅, ha, hc, hstable⟩ :=
-    space_stability_ii G hG G.isClosed_mats G.isConnected_carrier R P hP
-  refine ⟨min a (spaceStabilityC13 N / 2), c₁₅,
-    ⟨lt_min ha (half_pos spaceStabilityC13_pos), min_le_right _ _⟩, hc, ?_⟩
-  -- The base, the moved pairs and the product estimate on run B.
-  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.plaq_restrict
-  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
-  have _ := @BaseForms.analyticAt_curvatureMove
-  -- The remaining bounds require the correction to the second entry and the image under P.
-  have _ := @BaseForms.curvatureMove_p_eq
-  have _ := @BaseForms.second_curvatureMove_eq_add_remainder
-  have _ := @movedFamilyRadius_bounds
-  sorry
 
 end WilsonLoop
 
