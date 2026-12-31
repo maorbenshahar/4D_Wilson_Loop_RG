@@ -204,6 +204,16 @@ theorem HasHistoryMajorants.mono {Bh A A' ι μ : ℝ} {s : ℝ≥0}
     gcongr
   tsum_prod_le_one := h.tsum_prod_le_one
 
+/-- The majorants hold with every smaller reserve `ι` and every smaller credit `μ` of a box, with
+the same numbers `V`. -/
+theorem HasHistoryMajorants.anti_credit {Bh A ι ι' μ μ' : ℝ} {s : ℝ≥0}
+    {V : ϱ.Index → Finset (C.r n hn).Idx → ℝ≥0∞} (h : ϱ.HasHistoryMajorants hn Bh A ι' μ' s V)
+    (hι : ι ≤ ι') (hμ : μ ≤ μ') : ϱ.HasHistoryMajorants hn Bh A ι μ s V where
+  mass_mul_le U hU i hi := (h.mass_mul_le U hU i hi).trans <| by
+    gcongr
+    exact C.componentCredit_mono hn hι hμ _
+  tsum_prod_le_one := h.tsum_prod_le_one
+
 end DensityExpansion
 
 end WilsonLoop
