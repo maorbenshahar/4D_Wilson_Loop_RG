@@ -36,6 +36,7 @@ public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
+public import CoreLean.WilsonLoop.Proof.ProductionReserve
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -467,6 +468,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
+  -- The production clause for the constant `C_{S'}` of the class, which is only at least
+  -- `eq:size-constant` (`cor:production-bound`).
+  have _ := @eventually_sizeBoundTotal_le_of_productionConstant_le
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
