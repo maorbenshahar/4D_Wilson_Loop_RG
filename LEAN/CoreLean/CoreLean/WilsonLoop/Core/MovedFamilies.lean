@@ -21,7 +21,7 @@ import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 * `BaseForms.curvatureMove` is the product field and the curvature forms of Supplement
   `eq:moved-forms`. The latter differ from the forms of Core `prop:space-stability` by a
   divergence which cancels in the second entry.
-* `IsLocalShift.firstLiftT` specialises the pull-back to the transpose of the torus lift.
+* `IsLocalShift.torusLiftT` specialises the pull-back to the transpose of the torus lift.
 
 ## Main statements
 
@@ -266,7 +266,7 @@ namespace Lattices.SeqDom.IsLocalShift
 variable {A : SeqDom} (s : A.IsLocalShift)
 
 /-- The transpose `𝓛(U)ᵀ` in Supplement `eq:pull-back`, transported to the indices of run A. -/
-def firstLiftT (U : Config N (SequenceAverages.N0 s.fine)) :
+def torusLiftT (U : Config N (SequenceAverages.N0 s.fine)) :
     Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A) :=
   (Form1.castₗ (nn_succ_succ (hS A) A.mT A.k 0)).toLinearMap ∘ₗ
     straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) U (Nat.succ_pos A.k) ⊤
@@ -467,7 +467,7 @@ theorem exists_moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpac
       14 * (sp A.L A.k j / sp A.L A.k (n + 1)) * α₁' ≤ α₁ →
     ∀ {X X' : Set (Tor (ellT A.L A.mT))}, IsLocDomain A (n + 1) X → IsLocDomain A j X' →
       X' ⊆ X → ∀ {U : Config N (SequenceAverages.N0 s.fine)} {F : ℂ → BaseForms N s.fine},
-      s.IsRegularFamily QA QB (s.firstLiftT U) (n + 1) X α₀' α₁' αr U F →
+      s.IsRegularFamily QA QB (s.torusLiftT U) (n + 1) X α₀' α₁' αr U F →
     ∀ {ρ : ℝ}, 0 ≤ ρ → ρ ≤ movedFamilyRadius N C c₁₅ * min α₀ α₁ →
     (∀ B : ℂ → Form1 N (SequenceAverages.N0 s.fine),
       (∀ z ∈ ball (0 : ℂ) 4, ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ,
@@ -476,22 +476,22 @@ theorem exists_moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpac
       (∀ t ∈ Icc (-2 : ℝ) 2, (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ,
         B t μ x ∈ G.lie) ∧ sp A.L A.k j ^ 2 *
           holderGradOn s.fine (plusDomain A X') (j + 1) U ((1 + QB.βd) / 2) (B t) ≤ ρ) →
-      s.IsRegularFamily QA QB (s.firstLiftT U) j X' α₀ α₁ αr U
+      s.IsRegularFamily QA QB (s.torusLiftT U) j X' α₀ α₁ αr U
         (fun z ↦ (F z).curvatureMove hG U (B z)) ∧
       ∀ t ∈ Icc (-2 : ℝ) 2, (F t).HasCurvatureMoveBound (S := s.fine) hG
         (plusDomain A X') (j + 1) U ((1 + QB.βd) / 2) ρ (B t)) ∧
     ∀ z ∈ ball (0 : ℂ) 4, ∀ B : Form1 N (SequenceAverages.N0 s.fine),
       (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X')) μ, B μ x ∈ G.lieC) →
       FieldBounds s.fine (plusDomain A X') (j + 1) U QB.βd ρ B →
-      s.IsRegularPoint QA QB (s.firstLiftT U) j X' α₀ α₁ U ((F z).curvatureMove hG U B) ∧
+      s.IsRegularPoint QA QB (s.torusLiftT U) j X' α₀ α₁ U ((F z).curvatureMove hG U B) ∧
       ((F z).curvatureMove hG U B).pairOn X' U =
         restrictPair s.fine X' (expMul (aC s.fine) B ((F z).cfg U))
           (movedSecond s.fine hG ((F z).cfg U) ((F z).second U) B 0) ∧
       FieldBounds s.fine (plusDomain A X') (j + 1) U QB.βd (2 * ρ)
         (((F z).curvatureMove hG U B).A - (F z).A) ∧
       FieldBounds A X' j (s.twoRunAverage U) QA.βd (7 * C * ρ)
-        ((s.pullForms U (s.firstLiftT U) ((F z).curvatureMove hG U B)).A -
-          (s.pullForms U (s.firstLiftT U) (F z)).A) ∧
+        ((s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).A -
+          (s.pullForms U (s.torusLiftT U) (F z)).A) ∧
       (F z).HasCurvatureMoveBound (S := s.fine) hG
         (plusDomain A X') (j + 1) U QB.βd ρ B ∧
       AnalyticAt ℂ (fun H ↦ restrictForm s.fine (plusDomain A X')
