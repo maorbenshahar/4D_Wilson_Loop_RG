@@ -162,10 +162,8 @@ theorem IsMarked.bondCubes_subset_polymer (h : M.IsMarked TermGroup.body)
     rw [bondCubes_eq_meeting]
     exact mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, hx, rfl⟩
   apply h.cover_enlarge_subset hY
-  refine mem_cover.2 ⟨_, Cubes.mem_enlarge.2 ⟨_, hb, ?_⟩,
+  exact mem_cover.2 ⟨_, g.bondCubes_subset_enlarge (g.cubeOf_posCoord_mem_bondCubes b) hb hx',
     parent_cubeOf (C.pi_side_dvd_pi_of_le k.le_succ hk') x⟩
-  exact Cubes.touch_of_eq_or_adj (or_iff_not_imp_left.2
-    (isClique_bondCubes b (g.cubeOf_posCoord_mem_bondCubes b) hx'))
 
 /-- Every occupied bond has both ends in the body ([WL] `lem:group-covering`(i)). -/
 theorem IsMarked.ends_subset_body (h : M.IsMarked TermGroup.body)
