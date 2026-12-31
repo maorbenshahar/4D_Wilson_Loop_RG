@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.InnerRegularLayers
+import CoreLean.WilsonLoop.Proof.LayerComponentCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
@@ -426,6 +427,10 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
   -- included ([WL] `prop:large-field-weight`), for the nested labels of the terms.
   have _ := @Label.IsNested.sum_innerΛ_layers_le
+  -- The sum of Core `eq:theorem-two` over the layers is paid by the numbers `𝖤(X)` of the
+  -- components and one torus allowance for the last layer, with the coefficient bounded by
+  -- `StepFrame.IsFor.cell_le` (the upper bound of `prop:large-field-weight`).
+  have _ := @CoreTerm.sum_layerCount_le_sum_cellCost
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
   have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor
   have _ := @ParameterConstants.TubeSetting.historyForm

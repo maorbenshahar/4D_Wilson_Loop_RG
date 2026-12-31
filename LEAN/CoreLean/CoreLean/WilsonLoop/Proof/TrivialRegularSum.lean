@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.TrivialLabelAction
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.GeomSum
+import CoreLean.WilsonLoop.Proof.LayerCountBounds
 
 /-!
 # The regular sums without large fields — [WL] `eq:trivial-term-lower`
@@ -82,9 +83,7 @@ theorem Label.NoLargeFields.layerCount_univ (h : ℓ.NoLargeFields) {i : ℕ} (h
   rw [DomainSeq.layerCount, he, hp, inter_univ]
   split
   · subst i
-    rw [card_univ]
-    change Fintype.card (Fin 4 → ZMod (C.cellNum n)) = _
-    rw [Fintype.card_fun, Fintype.card_fin, ZMod.card]
+    rw [card_univ, CubeGrid.card_idx, Scales.cells_num]
   · exact card_empty
 
 /-- The sum of the layer counts in Core `eq:theorem-two` on the full torus without
