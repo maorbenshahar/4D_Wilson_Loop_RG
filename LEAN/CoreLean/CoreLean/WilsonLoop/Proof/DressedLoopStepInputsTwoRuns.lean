@@ -71,6 +71,7 @@ import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeCoupling
+import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
@@ -416,6 +417,12 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.norm_stageGaugeCoupling_sub
   have _ := @Label.stageGaugeCoupling_of_transport_eq
   have _ := @Label.stageGaugeCoupling_symm_stageGaugeCoupling
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the bound
+  -- `|g_B - g_A| ≤ C D_j g_A` of the normalised gauge densities of a stage on the two lattices,
+  -- along a bijection of the gauge sites at which the transports agree, for
+  have _ := @Label.gaugeFixingWeight_eq_of_transport_equiv
+  have _ := @Label.abs_stageGaugeFixing_sub_le
+  have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_of_transport_equiv
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
