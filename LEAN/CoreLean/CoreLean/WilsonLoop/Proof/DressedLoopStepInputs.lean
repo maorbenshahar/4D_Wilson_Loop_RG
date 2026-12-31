@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
+import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
@@ -140,6 +141,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_member_radius : True := by
   -- `ϖ` in `cor:production-bound` (`ClassParameterConstants.eventually_productionBound_le`).
   have _ := @eventually_div_min_stepRadius_le
   have _ := @PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le
+  -- `ε_H` depends on the representations (`eq:epsilon-h`): take it at `z = E.repConst` and use the
+  -- half test and the rate at the steps with `ĝ_n ≤ γ_♯(z)`, up to the stopping step.
+  have _ := @PreCouplingConstants.exists_stoppingCouplingBound_memberRadius
   trivial
 
 /-- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀.
