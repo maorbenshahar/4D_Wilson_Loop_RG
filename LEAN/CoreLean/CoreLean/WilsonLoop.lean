@@ -5263,6 +5263,7 @@ public import CoreLean.WilsonLoop.Proof.LoopDistance
 public import CoreLean.WilsonLoop.Proof.LoopLengths
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
+public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.MarkedWord
