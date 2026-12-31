@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
@@ -441,6 +442,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  -- The regular premise of `hasPointwiseMajorant_of_regular_action`: the three clauses of
+  -- Core `eq:theorem-two` summed over the scales against the numbers `𝖤(X)`.
+  have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost
+  have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost_of_scales
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/

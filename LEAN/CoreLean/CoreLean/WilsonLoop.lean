@@ -4248,6 +4248,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetSign
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetWeight
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.RangeMul
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.SumTranslate
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Triangle
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.DirectSum.LinearMap
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdFst
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Group.Action.ProdSnd
@@ -5301,6 +5302,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
+public import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
