@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
+import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -849,6 +850,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @cellIdentity_infiniteVolume
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
+  -- S-lem:regular-averages (i) for S-lem:moved-families
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_QpStep_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_Q2step_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_QpStep
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_Q2step
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
