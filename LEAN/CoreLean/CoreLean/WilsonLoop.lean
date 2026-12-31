@@ -639,6 +639,7 @@ public import CoreLean.WilsonLoop.Core.ChainCentreExists
 public import CoreLean.WilsonLoop.Core.ChainCentreLinks
 public import CoreLean.WilsonLoop.Core.ChainCentreNumbers
 public import CoreLean.WilsonLoop.Core.ChainCentreReference
+public import CoreLean.WilsonLoop.Core.ChainCentreRegular
 public import CoreLean.WilsonLoop.Core.ChainCentres
 public import CoreLean.WilsonLoop.Core.ChainCollars
 public import CoreLean.WilsonLoop.Core.ChainComponentIntegral
@@ -1433,6 +1434,7 @@ public import CoreLean.WilsonLoop.Core.FormPullbackL2
 public import CoreLean.WilsonLoop.Core.FormationApproaches
 public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.Formations
+public import CoreLean.WilsonLoop.Core.FormedMoveForm
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
@@ -2882,6 +2884,7 @@ public import CoreLean.WilsonLoop.Core.RegularDataLayers
 public import CoreLean.WilsonLoop.Core.RegularDataOpen
 public import CoreLean.WilsonLoop.Core.RegularDataPerturbation
 public import CoreLean.WilsonLoop.Core.RegularFamilies
+public import CoreLean.WilsonLoop.Core.RegularFieldCentre
 public import CoreLean.WilsonLoop.Core.RegularFieldFrame
 public import CoreLean.WilsonLoop.Core.RegularFieldLandauOperators
 public import CoreLean.WilsonLoop.Core.RegularFields
@@ -2979,6 +2982,7 @@ public import CoreLean.WilsonLoop.Core.SecondFamilyPotentials
 public import CoreLean.WilsonLoop.Core.SecondFamilyTrivial
 public import CoreLean.WilsonLoop.Core.SecondGaugeReal
 public import CoreLean.WilsonLoop.Core.SecondLinkCharts
+public import CoreLean.WilsonLoop.Core.SecondLinkRadius
 public import CoreLean.WilsonLoop.Core.SecondLinkSource
 public import CoreLean.WilsonLoop.Core.SecondOrder
 public import CoreLean.WilsonLoop.Core.SecondOrderDilation
@@ -3888,6 +3892,7 @@ public import CoreLean.WilsonLoop.Core.TransportedData
 public import CoreLean.WilsonLoop.Core.TransportedGauge
 public import CoreLean.WilsonLoop.Core.TransverseBlochField
 public import CoreLean.WilsonLoop.Core.TreatedBoxFrame
+public import CoreLean.WilsonLoop.Core.TreatedBoxLocalFrame
 public import CoreLean.WilsonLoop.Core.TreatedBoxRegion
 public import CoreLean.WilsonLoop.Core.TreatedCoupling
 public import CoreLean.WilsonLoop.Core.TreatedDensityBound
