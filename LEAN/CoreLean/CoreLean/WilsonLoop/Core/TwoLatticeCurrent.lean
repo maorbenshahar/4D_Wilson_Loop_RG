@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.FirstMovedData
 public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
@@ -240,7 +241,8 @@ theorem holderBoundOn_firstQ_one {h m k : ℕ} [NeZero h] [NeZero m] {j : ℕ} {
 `3a₀` of `Ly`, the values of `Y(𝐀)` at `y` differ from those of `𝐀` at `b` by
 `a_j⁻¹ C (a₀/a_j) ϱ` (the mean `Q₁𝐀` is joined to `b` by paths of at most `24L` fine bonds, and
 `r₁(𝐀)` is `O((a₀/a_j) ϱ²)`), and their first differences by `a_j⁻² C (a₀/a_j)^β ϱ` (`eq:holder`
-over the `ℓ¹`-distance `28a₀`, or twice the supremum if `a_j < 28a₀`). -/
+between `Ly` and each site, at the `ℓ¹`-distance at most `12a₀`, or twice the supremum if this
+distance exceeds `a_j`).  For the average see `IsFieldOfSize.firstQ_one_sub_le`. -/
 theorem exists_twoLatticeCurrent_data (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ)
     [NeZero h] {β : ℝ} (hβ : 0 ≤ β) (hβ₁ : β ≤ 1) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ} [NeZero m] (j : ℕ), 1 ≤ j → ∀ ϱ : ℝ, ϱ ≤ c →
@@ -264,7 +266,21 @@ theorem exists_twoLatticeCurrent_data (G : GaugeGroup N) (hGc : IsClosed G.mats)
               Dfw ((ChangeOfBase.grid h m (k + 1)).spacing 0 : ℂ) 1 κ (A l) b‖ ≤
           C * ((ChangeOfBase.grid h m k).spacing 0 / (ChangeOfBase.grid h m k).spacing j) ^ β *
             ϱ := by
-  sorry
+  obtain ⟨c, C, hc, hC, H⟩ := exists_twoLatticeCurrent_remainder G hGc h hβ
+  refine ⟨min c 1, 48 + C, lt_min hc one_pos, by positivity, ?_⟩
+  intro m k _ j hj ϱ hϱ S A hA hsize hhol y hy b hb κ l
+  have hr := (H j hj ϱ (hϱ.trans (min_le_left _ _)) S A hA hsize).1
+  -- the corners of the plaquettes at `y` lie within `2a₀` of `S`
+  have hX {z : Site (nn h m k 0)} (hz : dinf z (y.cast (nn_succ_succ h m k 0)) ≤ 2) :
+      z ∈ runANbhd S 5 := mem_runANbhd.2 ⟨y, hy, hz.trans (by norm_num)⟩
+  have hT : y.cast (nn_succ_succ h m k 0) ∈ runANbhd S 3 := mem_runANbhd.2 ⟨y, hy, by simp⟩
+  have h₀ : y.cast (nn_succ_succ h m k 0) ∈ runANbhd S 5 := hX (by simp)
+  have h₁ (μ : Fin 4) := dinf_add_unit (y.cast (nn_succ_succ h m k 0)) μ
+  exact hsize.firstMovedField_one_sub_le hβ hβ₁ hhol hy hb (hϱ.trans (min_le_right _ _)) hC
+    (hr.A_le (κ, _) (mem_bondsIn.2 ⟨h₀, hX ((h₁ κ).trans one_le_two)⟩) hT)
+    (hr.grad_le _ hT κ l (plaqCorners_subset_iff.2 ⟨h₀, hX ((h₁ κ).trans one_le_two),
+      hX ((h₁ l).trans one_le_two),
+      hX ((dinf_triangle _ _ _).trans (add_le_add (dinf_add_unit _ l) (h₁ κ)))⟩))
 
 
 omit [NeZero N] in
