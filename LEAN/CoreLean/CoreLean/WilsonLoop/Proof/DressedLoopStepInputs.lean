@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
+import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -473,6 +474,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- Core `eq:theorem-two` summed over the scales against the numbers `𝖤(X)`.
   have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost
   have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost_of_scales
+  -- The coefficient `b` of the counterterm in that payment, fixed before the torus, the history,
+  -- the order and the fields (Core `lem:cell-energy`), at the shared data of the history.
+  have _ := @exists_forall_abs_firstCoeff_le
+  have _ := @exists_forall_abs_historyFirstCoeff_le
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
