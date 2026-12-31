@@ -262,6 +262,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
 /-- Polymer vertices for the rooted sums (`lem:cube-set-sizes`(ii)) and the reduction
 to connected sets with a product of vertex weights (`lem:group-weight`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices : True := by
+  have _ := @StepGroup.reach_le_sum_reach.{0}
+  have _ := @StepGroup.card_vertexCubes_sdiff_add_le.{0}
+  have _ := @StepGroup.exists_near_body_of_mem_vertexCubes.{0}
   have _ := @StepGroup.reach_le_reachHat.{0}
   have _ := @StepGroup.polymerCubeSize_le.{0}
   have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
