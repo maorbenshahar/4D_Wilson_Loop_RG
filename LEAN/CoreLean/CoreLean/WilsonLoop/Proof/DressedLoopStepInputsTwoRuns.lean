@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
+import CoreLean.WilsonLoop.Proof.StageLogPeak
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -316,6 +317,14 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- with the A prefix), for the product `P_X` of Core `eq:operation-factors` with its cascade and
   -- its box, for `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @Label.IsSmallOld.posPart_operationAverageProduct_sub_le
+  -- Supplement `sec:two-run-density-operation`, the shells `δ'_j ≤ ‖P_j‖_∞ ≤ δ'_j + η` after
+  -- `eq:excess-tests`: the stage average over the sharp set of the largest logarithm, its
+  -- maximising bond, and the measurability of the integrand on the orbit of the stage group.
+  have _ := @Label.IsSmallOld.stageGaugeAverage_eq_setIntegral
+  have _ := @Label.IsSmallOld.exists_mem_norm_bondLog_eq_stageLogPeak
+  have _ := @Label.IsSmallOld.measurable_stageLogPeak_stageGaugeTransform
+  have _ := @Label.IsSmallOld.measurable_stageSoftFactor_stageGaugeTransform
+  have _ := @Label.measurable_stageGaugeFixing_stageGaugeTransform
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
