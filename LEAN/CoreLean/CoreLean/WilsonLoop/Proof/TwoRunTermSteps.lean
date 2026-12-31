@@ -33,6 +33,7 @@ public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -441,6 +442,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.hessBil_defect_on_eq
   have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_curvatureTerm_sources
+  -- Supplement `lem:carried-differences` (`eq:carried-differences`), for the old insertion in
+  -- `prop:two-run-loop-step`: the adjusted carried deviation along the two slices of radii
+  -- `(k_m L^{-m})^{-1}` and `(d_W k_m L^{-2m})^{-1}`, to second order in the constant part and to
+  -- first order in the remainder and source.
+  have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
+  have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
