@@ -23,6 +23,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -183,6 +184,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_region_attachment : True := by
 weighted sum of the deviation species (`lem:tail-to-sum`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
+  -- `eq:new-tail` for the groups made at the step `n + 1`: the spare exponent of
+  -- `cor:production-bound` pays the tail weight `W_t` (`prop:new-deviation`, "The tails").
+  have _ := @StepGroup.tsum_weightedSize_le_mul_tailSum.{0}
+  have _ := @StepGroup.tsum_weightedSize_le_tailSum_mul.{0}
   trivial
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
