@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.KindsTriple
+public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 
 /-!
@@ -12,7 +13,9 @@ potentials, the parameter fields and the functions `f_□` of the cubes of the t
 
 ## Main statements
 
-* `TwoRunStep.exists_hasCloseOperators`: Supplement `lem:two-run-parameter-operators`.
+* `TwoRunStep.exists_hasCloseOperators`: Supplement `lem:two-run-parameter-operators`, from the
+  bounds for `H`, `H₀` (`TwoRunStep.exists_normA_lift_sub_le`) and for `G̃`
+  (`TwoRunStep.exists_normA_green_sub_le`).
 * `TwoRunStep.exists_hasCloseGradients`: Supplement `prop:two-run-gradients`.
 * `TwoRunStep.exists_hasCloseFields`: Supplement `prop:two-run-parameter-fields`.
 * `TwoRunStep.exists_norm_cubeAction_sub_le`, `TwoRunStep.exists_norm_cubeAction_sub_le_complex`:
@@ -62,23 +65,57 @@ local notation "lg" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matr
 /-! ### The operators with parameters -/
 
 variable (hG ν) in
+/-- **The operators `G̃` with parameters of two runs**, Supplement
+`eq:two-run-parameter-operators`, the second line, for every source of run B in divergence form:
+the field `HasCloseOperators.green`. -/
+theorem exists_normA_green_sub_le :
+    ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s → ∀ 𝔰, RetainedTripleLieSource (S := T.shift.fine) G 𝔰 →
+        T.normA (T.shift.fieldMap T.quadB.U ((T.opsB Yc σ s).green (retainedTripleCompress
+            (S := T.shift.fine) hG _ (retainedTripleSource (S := T.shift.fine) T.quadB.U 𝔰))).val -
+          ((T.opsA Yc σ s).green (retainedTripleCompress (S := T.A) hG _
+            (retainedTripleSource (S := T.A) T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰)))).val) ≤
+          C * T.ε * retainedTripleSetSourceNorm (S := T.shift.fine)
+            (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1)
+              ν.β₀ 𝔰 := by
+  -- The difference as a sum of defects, and the bound of its block norms.
+  have _ := @exists_hasSum_green
+  have _ := @blk_sum_defects_le.{0, 0, 0, 0}
+  sorry
+
+variable (hG ν) in
 /-- **Supplement `lem:two-run-parameter-operators`, the operators with parameters of two runs**:
 `Q₁H^B(s) - H^A(s)`, `Q₁H₀^B(s) - H₀^A(s)` and the defect of `G̃` are at most `C_po ε_n`.  The
 statement on `Π(0, 0, p')` is `SeqDom.IsLocalShift.sourceMap_one_form`, and (T1)-(T3) are fields of
 the step (`TwoRunFamilies.IsStepAt.tripleA`, `TwoRunFamilies.IsStepAt.tripleB`).
 
-The differences are the sums of the defects of the terms (`exists_hasSum_lift`,
-`exists_hasSum_lift₀`, `exists_hasSum_green`).  What is left is the bound of these sums, as
-`WalkTermFamily.IsFamily.hasBlockBound_opParam` bounds the sum of the terms of one run. -/
+The differences are the sums of the defects of the terms, whose block norms are bounded as those of
+the sum of the terms of one run (`exists_normA_lift_sub_le`, `exists_normA_green_sub_le`). -/
 theorem exists_hasCloseOperators :
     ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s → T.HasCloseOperators Yc σ s (C * T.ε) := by
-  -- The differences as sums of the defects, which the closeness bounds.
-  have _ := @exists_hasSum_lift
-  have _ := @exists_hasSum_lift₀
-  have _ := @exists_hasSum_green
-  sorry
+  obtain ⟨C₁, hC₁, H₁⟩ := exists_normA_lift_sub_le hG ν
+  obtain ⟨C₂, hC₂, H₂⟩ := exists_normA_green_sub_le hG ν
+  refine ⟨max C₁ C₂, le_max_of_le_left hC₁, fun T Yc σ s hs ↦ ?_⟩
+  have hε := T.ε_pos.le
+  have hl (η : retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) → Mat) :
+      0 ≤ retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1) η :=
+    retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) η
+  refine ⟨fun η ↦ (H₁ T Yc σ s hs η).1.trans ?_, fun η ↦ (H₁ T Yc σ s hs η).2.trans ?_,
+    fun 𝔰 h𝔰 ↦ (H₂ T Yc σ s hs 𝔰 h𝔰).trans ?_⟩
+  · have := hl η
+    gcongr
+    exact le_max_left _ _
+  · have := hl η
+    gcongr
+    exact le_max_left _ _
+  · have := sourceNorm_nonneg (S := T.shift.fine)
+      (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U
+      (fun _ ↦ one_pos) ν.β₀ 𝔰
+    gcongr
+    exact le_max_right _ _
 
 /-! ### The gradients -/
 
