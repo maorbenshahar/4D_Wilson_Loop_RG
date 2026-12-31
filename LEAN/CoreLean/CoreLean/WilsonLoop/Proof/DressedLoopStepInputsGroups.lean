@@ -414,7 +414,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
   -- The norms of the factors of one group are at most the product of `eq:group-product`,
   -- before the transports (`lem:group-weight`).
-  have _ := @StepGroup.enorm_termFactor_mul_le_factorProduct.{0, 0}
+  have _ := @StepGroup.eNorm_termFactor_mul_le_factorProduct.{0, 0}
   trivial
 
 /-- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,

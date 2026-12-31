@@ -16,13 +16,14 @@ have suprema over the space of the step.
 
 ## Main statements
 
+* `DressedLoopForm.eNorm_prod_occurrences`: the extended norm of the factor of the old occurrences.
 * `StepGroup.toLeft_toRight_vertexSet`, `StepGroup.toLeft_toLeft_vertexSet`: the occurrence
   vertices are the old occurrences of the group, and the member vertices its untouched members.
 * `StepGroup.prod_vertexActivity_vertexSet`: the product of the activities of the vertices, by
   the three kinds of vertices.
 * `StepGroup.eNorm_prod_constituentFactor_le_clusterProduct`: the factors of the links and vacuum
   occurrences, with the weights of the choices of their carriers.
-* `StepGroup.enorm_termFactor_mul_le_factorProduct`: **the product of the norms of the factors of
+* `StepGroup.eNorm_termFactor_mul_le_factorProduct`: **the product of the norms of the factors of
   a group at a configuration is at most its factor product**.
 
 ## Implementation notes
@@ -44,6 +45,22 @@ open Finset
 open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
+
+namespace DressedLoopForm
+
+variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k N : ℕ}
+  {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}
+
+/-- The extended norm of the factor of the old occurrences ([WL] `eq:old-occurrences`), with the
+sequences of the same multiplicities summed: `DressedLoopForm.norm_occurrenceFactor` in `ℝ≥0∞`. -/
+theorem eNorm_prod_occurrences (s : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) :
+    ‖∏ o ∈ s, (-F.clusterNumber o.1) ^ o.2 / (o.2.factorial : ℂ)‖ₑ =
+      ∏ o ∈ s, ENNReal.ofReal (‖F.clusterNumber o.1‖ ^ o.2 / o.2.factorial) := by
+  rw [← ofReal_norm]
+  exact (congrArg _ (F.norm_occurrenceFactor s)).trans
+    (ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ by positivity)
+
+end DressedLoopForm
 
 namespace StepGroup
 
@@ -108,15 +125,6 @@ variable {X : Type*} {D : Set X}
   (φ : X → Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
   (φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
 
-/-- The norm of the factor of the old occurrences ([WL] `eq:old-occurrences`), with the sequences
-of the same multiplicities summed. -/
-theorem eNorm_prod_occurrences (s : Finset (Multiset (TermGroup C γ t.label.ord_le) × ℕ)) :
-    ‖∏ o ∈ s, (-F.clusterNumber o.1) ^ o.2 / (o.2.factorial : ℂ)‖ₑ =
-      ∏ o ∈ s, ENNReal.ofReal (‖F.clusterNumber o.1‖ ^ o.2 / o.2.factorial) := by
-  rw [eNorm_prod]
-  refine prod_congr rfl fun o _ ↦ ?_
-  rw [← ofReal_norm, norm_div, norm_pow, norm_neg, Complex.norm_natCast]
-
 /-- **The factors of the links and vacuum occurrences of a group** at a configuration
 ([WL] `eq:link-factor`, `eq:vacuum-occurrences`), with the weights of the choices of their
 carriers, are at most their product in [WL] `eq:group-product`. -/
@@ -144,7 +152,7 @@ occurrences, with the weights of the choices of the carriers), the norms of its 
 and the norms `H M x` of the tensors of its marked polymers, including their reference
 exponentials. These depend on the polymer, its components, touched members and clusters, but not
 on the choice of the links. -/
-theorem enorm_termFactor_mul_le_factorProduct [DecidableEq (TermGroup C γ t.label.ord_le)]
+theorem eNorm_termFactor_mul_le_factorProduct [DecidableEq (TermGroup C γ t.label.ord_le)]
     {x : X} (hx : x ∈ D) :
     ‖termFactor (linkFactor (φ x) φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
         A.constituents‖ₑ *
@@ -152,7 +160,7 @@ theorem enorm_termFactor_mul_le_factorProduct [DecidableEq (TermGroup C γ t.lab
           A.constituents.toRight.biUnion (fun M ↦ M.touched), F.stepNorm W) *
         ∏ M ∈ A.constituents.toRight, H M.forgetLinks x) ≤
       A.factorProduct D φ φ₀ H := by
-  rw [termFactor_eq_mul, eNorm_mul, eNorm_prod_occurrences, factorProduct,
+  rw [termFactor_eq_mul, eNorm_mul, DressedLoopForm.eNorm_prod_occurrences, factorProduct,
     prod_vertexActivity_vertexSet]
   have hcluster := A.eNorm_prod_constituentFactor_le_clusterProduct φ φ₀ F.clusterNumber hx
   have hmarked : ∏ M ∈ A.constituents.toRight, H M.forgetLinks x ≤
