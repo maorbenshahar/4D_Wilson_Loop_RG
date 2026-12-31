@@ -26,6 +26,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
+import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
@@ -155,6 +156,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- component `P`, the input of the sum over coarse components in (v).
   have _ := @Cubes.sum_polymerMajorant_le_of_sum_exp_le.{0, 0}
   have _ := @Cubes.sum_polymerMajorant_le_prod_components.{0}
+  -- In `prop:rooted-sums`(iv),(v), sum the fine components and retained clusters at each
+  -- fixed polymer and set of touched members before summing over these pairs.
+  have _ := @StepGroup.sum_polymerMajorant_mul_le_of_touched_eq.{0}
   -- `prop:rooted-sums`(iv): the occurring vertices without touched members have a connected
   -- polymer and are encoded by it, the union of their components and their retained clusters.
   have _ := @StepGroup.exists_memberlessVertexData.{0}
