@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -762,6 +763,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @hessBil_eq_realPart_add
   have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
+  -- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
+  have _ := @MultiscaleAverages.norm_valKernel_single_le
+  have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
+  have _ := @MultiscaleAverages.exists_norm_valRem_le
   -- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`.
   have _ := @MultiscaleAverages.exists_movedAverageAt
   have _ := @MultiscaleAverages.MovedAverageAt.norm_le_sq
