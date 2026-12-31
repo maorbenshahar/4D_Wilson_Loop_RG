@@ -5461,6 +5461,7 @@ public import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.OuterFieldTransport
 public import CoreLean.WilsonLoop.Proof.PairPresentation
+public import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient

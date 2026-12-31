@@ -434,6 +434,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @twoRunInputs_parameter_fields
   -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
   have _ := @twoRunInputs_two_run_remainder
+  have _ := @twoRunInputs_coefficient_distance
   -- Supplement `lem:two-run-multipliers`, the comparison of the multipliers on the layers, for the
   -- tests at one bond of `lem:two-run-free-data`.
   have _ := @mul_norm_sub_le_of_layer_tests.{0, 0}
