@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
+import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -435,6 +436,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
   have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
   have _ := @GaugeFixing.data_sub_fst_eq.{0, 0, 0, 0, 0, 0}
+  -- Supplement `lem:matched-intervals` for `def:matched-groups`, `eq:production-distance` and
+  -- `prop:dressed-loops-two-runs`: the intervals of the two runs have the same incompatibilities;
+  -- the gaps between them, and their strict order, which chooses the added arc.
+  have _ := @CyclicArc.disjoint_refined_iff
+  have _ := @CyclicArc.len_gapAfter_refined
+  have _ := @CyclicArc.len_gapAfter_refined_lt
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
