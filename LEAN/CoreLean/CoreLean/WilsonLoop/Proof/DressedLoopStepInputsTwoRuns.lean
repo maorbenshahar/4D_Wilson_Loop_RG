@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
+import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
@@ -103,6 +104,9 @@ theorem twoRunInputs_moved_remainder : True := by
   -- the means of the field and its first differences at fixed translates.
   have _ := @exists_firstQ_one_rows
   have _ := @exists_firstQ_one_differences
+  -- Supplement `lem:two-lattice-current`(ii), the Hölder tests at the translated pairs, for
+  -- `holderBoundOn_firstQ_one`.
+  have _ := @HolderBoundOn.translate_firstBlock
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
