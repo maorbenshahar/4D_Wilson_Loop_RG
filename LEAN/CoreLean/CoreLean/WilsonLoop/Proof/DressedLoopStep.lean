@@ -200,6 +200,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- [WL] `prop:rooted-sums`(v). After summing the decorations, root the connected
   -- set at a component containing Δ₀ and mark a member meeting the polymer.
   have _ := @Cubes.rootedSumLE_component_member.{0}
+  have _ := @StepGroup.nonempty_of_mem_groups.{0}
+  have _ := @StepGroup.exists_insertionGroup.{0}
+  -- In `def:groups-of-step` the head comes from a factor or an old occurrence.
+  -- Each member interval or linked component piece covering that head starts there.
+  have _ := @StepGroup.head_mem_pieceStarts.{0}
+  have _ := @StepGroup.head_eq_of_mem_factor.{0}
+  have _ := @StepGroup.exists_piece_head.{0}
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants
