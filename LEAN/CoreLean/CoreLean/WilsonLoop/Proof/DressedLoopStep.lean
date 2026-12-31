@@ -107,8 +107,10 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
 1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
-   `eventually_stepConditions`: `eq:expansion-condition` and
-   `eq:count-conditions`, for large `κ₁` and then small `γ`; the conditions which read numbers of
+   `eventually_stepConditions_and_layerExpansion`: `eq:count-conditions` and
+   `eq:expansion-condition`, the latter with its constant `β = 3/80` of the layer factors
+   (`ExpansionConditionAt wlCascadeBeta`) and, in `StepConditions`, also with the Hölder exponent
+   `β_d`, for large `κ₁` and then small `γ`; the conditions which read numbers of
    the Core not yet in Lean are listed in `Proof/InductiveStepConditions.lean`);
 2. the step identity (`prop:step-identity`: the new factor is `⟨F⟩`) and its dependence on the
    outer variables through `σ_n` (`lem:outer-conditional`);

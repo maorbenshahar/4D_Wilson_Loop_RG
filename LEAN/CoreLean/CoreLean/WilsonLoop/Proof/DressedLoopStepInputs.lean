@@ -30,6 +30,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -470,6 +471,13 @@ large `κ₁` and then small `γ`; their first two count conditions are the hypo
 `prop:rooted-sums`(ii) (`IsDressed.tsum_memberWeight_cubeSet_le`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @eventually_stepConditions
+  -- `eq:expansion-condition` with its constant `3/80` of the layer factors, together with the
+  -- conditions above: for the moved pairs of `lem:word-expansion`.
+  have _ := @eventually_stepConditions_and_layerExpansion
+  -- The same at a rate `κ₁` already fixed with the count conditions of the run.
+  have _ := @CountConditions.eventually_stepConditions_and_layerExpansion
+  -- The condition follows from `b_n ≤ r_α` (`eq:member-radius`).
+  have _ := @ChainRunSetting.expansionConditionAt_of_moveFieldBound_le
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
   trivial
