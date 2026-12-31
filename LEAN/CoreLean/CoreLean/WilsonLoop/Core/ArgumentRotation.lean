@@ -83,7 +83,7 @@ theorem of_norm_sub_one_le (h : ‖(W : Mat) - 1‖ ≤ a) (ha : a ≤ 1 / 2) : 
   ⟨h.trans (by linarith [(norm_nonneg _).trans h]), Units.norm_inv_sub_one_le_two_mul W h ha⟩
 
 /-- Products of matrices near the identity (Core, the proof of `lem:argument-gauge`). -/
-theorem mul (hV : AnchorBound V a) (hW : AnchorBound W b) (ha : a ≤ 1) (hb : b ≤ 1) :
+theorem mul_of_le_one (hV : AnchorBound V a) (hW : AnchorBound W b) (ha : a ≤ 1) (hb : b ≤ 1) :
     AnchorBound (V * W) (2 * (a + b)) := by
   have key {X Y : Mat} {c d : ℝ} (hX : ‖X - 1‖ ≤ c) (hY : ‖Y - 1‖ ≤ d) (hd : d ≤ 1) :
       ‖X * Y - 1‖ ≤ 2 * (c + d) := by
@@ -213,7 +213,7 @@ theorem exists_anchorBound_argumentGauge (G : GaugeGroup N) [CompactSpace G.carr
   rw [expMul_zero_left] at key
   rw [argumentGauge_congr hW hx, argumentGauge_eq_relativeGauge U.toConfig,
     argumentGauge_eq_one hU hx, one_mul]
-  exact ((key _ (bc_mem_blockSites hx)).inv.mul (key x hx) hCt hCt).mono (by linarith)
+  exact ((key _ (bc_mem_blockSites hx)).inv.mul_of_le_one (key x hx) hCt hCt).mono (by linarith)
 
 /-! ### The rotation -/
 
@@ -380,14 +380,15 @@ theorem exists_anchorBound_argumentRotation (G : GaugeGroup N) [CompactSpace G.c
       _ ≤ 2 * 2 := by gcongr
       _ = 4 := by norm_num
   have h₁ : AnchorBound (h y * γ y * (r₂ y)⁻¹) (10 * a) :=
-    ((((H.anchorBound_h x hx).mono hma).mul ((H.anchorBound_γ x hx).mono hma) (by linarith)
-      (by linarith)).mul (hr₂ y hy).inv (by linarith) (by linarith)).mono (by linarith)
+    ((((H.anchorBound_h x hx).mono hma).mul_of_le_one ((H.anchorBound_γ x hx).mono hma)
+      (by linarith)
+      (by linarith)).mul_of_le_one (hr₂ y hy).inv (by linarith) (by linarith)).mono (by linarith)
   have h₂ : AnchorBound (r₂ y' * (g y')⁻¹ * (r₁ y')⁻¹) (10 * a) :=
-    (((hr₂ y' hy').mul ((H.anchorBound_g x hx).mono hma).inv (by linarith)
-      (by linarith)).mul (hr₁ y' hy').inv (by linarith) (by linarith)).mono (by linarith)
-  have h₃ := ((h₁.inv_mul_mul ((hv y' hy').norm_mul_norm_inv_le_two le_rfl)).mul h₂ (by linarith)
-    (by linarith)).inv_mul_mul hq
-  have h₄ := (h₃.mul (hr₁ x hxp) (by linarith) (by linarith)).mono
+    (((hr₂ y' hy').mul_of_le_one ((H.anchorBound_g x hx).mono hma).inv (by linarith)
+      (by linarith)).mul_of_le_one (hr₁ y' hy').inv (by linarith) (by linarith)).mono (by linarith)
+  have h₃ := ((h₁.inv_mul_mul ((hv y' hy').norm_mul_norm_inv_le_two le_rfl)).mul_of_le_one h₂
+    (by linarith) (by linarith)).inv_mul_mul hq
+  have h₄ := (h₃.mul_of_le_one (hr₁ x hxp) (by linarith) (by linarith)).mono
     (b := 1000 * C₁ * m x) (by linarith)
   rw [← hrot] at h₄
   exact ⟨h₄, h₄.adBound_three_mul (by linarith)⟩

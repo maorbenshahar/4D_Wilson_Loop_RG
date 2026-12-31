@@ -23,8 +23,8 @@ theorem for minimisers applies on each support.
 ## Main definitions
 
 * `CoreLean.WilsonLoop.PlainCentre`: the values at the real part of the pair, the regular data.
-* `CoreLean.WilsonLoop.Label.AreSmallOld.plainFirst`, `.plainSecond`, `.plainThird`: `c^p_3`,
-  `c^p_2`, `c^p_1`.
+* `CoreLean.WilsonLoop.Label.AreSmallOld.plainFirstLink`, `.plainSecondLink`,
+  `.plainThirdLink`: `c^p_3`, `c^p_2`, `c^p_1`.
 * `CoreLean.WilsonLoop.Label.AreSmallOld.IsPlainChainOf`: they are the restrictions of one field.
 
 ## Main statements
@@ -212,36 +212,37 @@ variable [NeZero N]
 /-- **The first configuration `c^p_3` of the plain chain** (Core, `def:plain-chain`): the link of
 the new sequence on `Y₃ ∩ (W⁺ ∪ 𝒵)`, with the averages of `𝐔` on the inner bonds and the vanishing
 form. -/
-def plainFirst : Config N C.size :=
+def plainFirstLink : Config N C.size :=
   (h𝒳.chainNewSeq hL).linkMinimiser (h𝒳.newSeqOn 𝔟 hL Y₃) 𝔟.hG
     (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) (h𝒳.plainLink₃ 𝔟 hL Z) (C.complexAverages U) 0 U
 
 /-- **The second configuration `c^p_2` of the plain chain** (Core, `def:plain-chain`): the link of
 the outer part of the cut sequence on `Y₂ ∩ (𝒴 ∩ W⁺)`, with the averages of `𝐔` on the inner bonds
 and those of `c^p_3` on the outer ones. -/
-def plainSecond : Config N C.size :=
+def plainSecondLink : Config N C.size :=
   outerSeq[h𝒳, hL, 𝔟].linkMinimiser (h𝒳.outerSeqOn 𝔟 hL Y₂) 𝔟.hG
     (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) (h𝒳.plainLink₂ 𝔟 hL Z) (C.complexAverages U) 0
-      (h𝒳.plainFirst 𝔟 hL Wp Y₃ Z U)
+      (h𝒳.plainFirstLink 𝔟 hL Wp Y₃ Z U)
 
 /-- **The third configuration `c^p_1` of the plain chain** (Core, `def:plain-chain`): the link of
 the sequence of the label on `Y₁ ∩ (W⁺ ∪ 𝒵)`, with the averages of `𝐔` on the inner bonds and those
 of `c^p_2` on the outer ones. -/
-def plainThird : Config N C.size :=
+def plainThirdLink : Config N C.size :=
   ℓ.toDomainSeq.linkMinimiser (ℓ.labelSeqOn 𝔟 Y₁) 𝔟.hG (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
-    (ℓ.plainLink₁ 𝔟 Z) (C.complexAverages U) 0 (h𝒳.plainSecond 𝔟 hL Wp Y₂ Y₃ Z U)
+    (ℓ.plainLink₁ 𝔟 Z) (C.complexAverages U) 0 (h𝒳.plainSecondLink 𝔟 hL Wp Y₂ Y₃ Z U)
 
 /-- **The configurations of the plain chain are the restrictions of one gauge field `F`** to their
 supports (Core, the remark after `def:plain-chain`), as `IsChainOf` for the chain. -/
 structure IsPlainChainOf (F : GField G C.size) : Prop where
   /-- `c^p_3` is the restriction of `F`. -/
-  first_eq : EqOnBondsIn (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) (h𝒳.plainFirst 𝔟 hL Wp Y₃ Z U) F.toConfig
+  first_eq : EqOnBondsIn (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) (h𝒳.plainFirstLink 𝔟 hL Wp Y₃ Z U)
+    F.toConfig
   /-- `c^p_2` is the restriction of `F`. -/
   second_eq : EqOnBondsIn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp))
-    (h𝒳.plainSecond 𝔟 hL Wp Y₂ Y₃ Z U) F.toConfig
+    (h𝒳.plainSecondLink 𝔟 hL Wp Y₂ Y₃ Z U) F.toConfig
   /-- `c^p_1` is the restriction of `F`. -/
   third_eq : EqOnBondsIn (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳))
-    (h𝒳.plainThird 𝔟 hL Wp Y₁ Y₂ Y₃ Z U) F.toConfig
+    (h𝒳.plainThirdLink 𝔟 hL Wp Y₁ Y₂ Y₃ Z U) F.toConfig
 
 end Defs
 
@@ -254,7 +255,7 @@ theorem firstConfig_eq_plainFirst {Z' : ℓ.ChainCentre G} {A : ℓ.ChainArgumen
     (hbase : Z'.base = Z.base) (hbox : Z'.boxField = Data.averages 𝔟.hr Z.base n)
     (hfield : Z'.field₃ = Z.field₃) (hρ : Z'.radius = Z.radius) (hB : Z'.bound = Z.bound)
     (hA : A.boxField = C.complexAverages A.config n) (hform : A.form₃ = 0) :
-    h𝒳.firstConfig 𝔟 hL Wp Y₃ Z' A = h𝒳.plainFirst 𝔟 hL Wp Y₃ Z A.config := by
+    h𝒳.firstConfig 𝔟 hL Wp Y₃ Z' A = h𝒳.plainFirstLink 𝔟 hL Wp Y₃ Z A.config := by
   have hdata : ℓ.chainBoxData P 𝒳 (Data.averages 𝔟.hr Z.base) (Data.averages 𝔟.hr Z.base n) =
       Data.averages 𝔟.hr Z.base := by
     funext i μ y
@@ -273,7 +274,7 @@ theorem firstConfig_eq_plainFirst {Z' : ℓ.ChainCentre G} {A : ℓ.ChainArgumen
       obtain ⟨rfl, -⟩ := mem_chainBoxBonds.1 h
       rw [ComplexData.ofLayer, Pi.mulSingle_eq_same]
     · rfl
-  rw [firstConfig, plainFirst, hA, hform, hpair, firstLink, plainLink₃, DomainSeq.averagesLink,
+  rw [firstConfig, plainFirstLink, hA, hform, hpair, firstLink, plainLink₃, DomainSeq.averagesLink,
     hbase, hbox, hfield, hρ, hB, hdata]
 
 /-- **Where the plain chain is one field, it is its own frame** (Core, the remark after
@@ -281,12 +282,12 @@ theorem firstConfig_eq_plainFirst {Z' : ℓ.ChainCentre G} {A : ℓ.ChainArgumen
 of each of the three configurations. -/
 theorem IsPlainChainOf.isFrame {U : Config N C.size} {F : GField G C.size}
     (h : h𝒳.IsPlainChainOf 𝔟 hL Wp Y₁ Y₂ Y₃ Z U F) (a : ℂ) :
-    IsFrame G a (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) F.toConfig (h𝒳.plainFirst 𝔟 hL Wp Y₃ Z U)
+    IsFrame G a (Y₃ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) F.toConfig (h𝒳.plainFirstLink 𝔟 hL Wp Y₃ Z U)
         F.toConfig 1 ∧
       IsFrame G a (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ Wp)) F.toConfig
-        (h𝒳.plainSecond 𝔟 hL Wp Y₂ Y₃ Z U) F.toConfig 1 ∧
+        (h𝒳.plainSecondLink 𝔟 hL Wp Y₂ Y₃ Z U) F.toConfig 1 ∧
       IsFrame G a (Y₁ ∩ (Wp ∪ ℓ.treatedRegion 𝒳)) F.toConfig
-        (h𝒳.plainThird 𝔟 hL Wp Y₁ Y₂ Y₃ Z U) F.toConfig 1 :=
+        (h𝒳.plainThirdLink 𝔟 hL Wp Y₁ Y₂ Y₃ Z U) F.toConfig 1 :=
   ⟨.of_eqOnBondsIn 𝔟.hG a h.first_eq, .of_eqOnBondsIn 𝔟.hG a h.second_eq,
     .of_eqOnBondsIn 𝔟.hG a h.third_eq⟩
 
@@ -356,7 +357,7 @@ theorem AreSmallOld.exists_isPlainChainOf [NeZero N] {r : ℝ} (hr : G.IsLogRadi
   have H₁ := h𝔟.minimiserHyp_labelSeqOn_chainNewSupport hK h𝒳 hL
     (hg := by have := 𝔟.eMc_add_two_le; have := C.eM_le_mT; omega)
     (hY.isUnion₁.of_dvd (Scales.grid_side_dvd _ _ (Nat.le_add_right _ _)))
-  have h₃ : EqOnBondsIn (Y₃ ∩ ℓ.chainNewSupport 𝒳) (h𝒳.plainFirst 𝔟 hL ℓ.supportPlus Y₃ Z U)
+  have h₃ : EqOnBondsIn (Y₃ ∩ ℓ.chainNewSupport 𝒳) (h𝒳.plainFirstLink 𝔟 hL ℓ.supportPlus Y₃ Z U)
       F.toConfig :=
     hlink hCL H₃.toMinimiserUniquenessHyp H₃.hasCollar K'.B₃_nonneg hεc hZ.first
       (hmin H₃ inter_subset_right (fun j ↦ DomainSeq.localisedSeq_Ω_subset j)
@@ -366,7 +367,7 @@ theorem AreSmallOld.exists_isPlainChainOf [NeZero N] {r : ℝ} (hr : G.IsLogRadi
         (Scales.mem_bondsWithin.1 hbY).1 (Scales.mem_bondsWithin.1 hbY).2).trans
           (inter_subset_left.trans hY₃)) hb')
   have h₂ : EqOnBondsIn (Y₂ ∩ (ℓ.chainOuterRegion P 𝒳 ∩ ℓ.supportPlus))
-      (h𝒳.plainSecond 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z U) F.toConfig :=
+      (h𝒳.plainSecondLink 𝔟 hL ℓ.supportPlus Y₂ Y₃ Z U) F.toConfig :=
     hlink hCL H₂.toMinimiserUniquenessHyp H₂.hasCollar K'.B₃_nonneg hεc hZ.second
       (hmin H₂ hsupp₂ (fun j ↦ (DomainSeq.localisedSeq_Ω_subset j).trans
         (h𝒳.chainOuterSeq_Ω_subset_chainNewSeq_Ω hL 𝔟.M₁_le 𝔟.eMc_add_two_le j))
