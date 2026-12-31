@@ -50,6 +50,8 @@ at most `6 Λ L M (t + 3)⁵` (`IsStepLoops.card_traversalsMeetingSites_le` of
   and weights bounded at the traversals.
 * `DressedLoopForm.IsDressed.tsum_stepNorm_cubeSet_le`,
   `DressedLoopForm.IsDressed.tsum_productionSize_cubeSet_le`: [WL] `prop:rooted-sums`(i).
+* `DressedLoopForm.supWeight_le_oldSum`, `DressedLoopForm.stepNorm_ne_top`: every group of the
+  term contributes to `𝖤_k`, so that a finite `𝖤_k` bounds its norm.
 * `CoreLean.WilsonLoop.TermGroup.four_mul_cubeSize_add_le`: [WL] `eq:member-share`.
 * `DressedLoopForm.IsDressed.tsum_memberWeight_cubeSet_le`: [WL] `prop:rooted-sums`(ii), from (i)
   and `lem:cube-set-sizes`(i).
@@ -496,6 +498,27 @@ theorem tsum_supWeight_le_oldSum (c : DressedLoopConstants Λ) (𝔫 : κ × ℕ
     ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W ≤ F.oldSum c :=
   le_iSup (fun 𝔫 ↦ ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W) 𝔫
 
+/-- **A group of the form contributes to the old sum** `𝖤_k` ([WL] `eq:old-sum`): it has a
+traversal of the step `k` in an interval, and its weighted supremum is one of the summands at that
+traversal. -/
+theorem supWeight_le_oldSum (c : DressedLoopConstants Λ) {W : TermGroup C γ t.label.ord_le}
+    (hW : W ∈ F.groups) : F.supWeight c W ≤ F.oldSum c := by
+  obtain ⟨𝔫, h𝔫⟩ : (W.2.traversalsAt (C.L ^ k)).Nonempty := W.2.places_nonempty.image _
+  calc F.supWeight c W = (F.groupsAt 𝔫).indicator (F.supWeight c) W :=
+        (Set.indicator_of_mem (show W ∈ F.groupsAt 𝔫 from ⟨hW, h𝔫⟩) _).symm
+    _ ≤ ∑' W, (F.groupsAt 𝔫).indicator (F.supWeight c) W := le_tsum _ W
+    _ ≤ F.oldSum c := F.tsum_supWeight_le_oldSum c 𝔫
+
+/-- **A finite old sum bounds the norms of the groups** ([WL] `eq:old-sum`): the norm
+`‖Y_W‖_{(k)}` of a group of the form is finite when `𝖤_k` is. -/
+theorem stepNorm_ne_top {c : DressedLoopConstants Λ} (hE : F.oldSum c ≠ ⊤)
+    {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : F.stepNorm W ≠ ⊤ := by
+  have h := ne_top_of_le_ne_top hE (F.supWeight_le_oldSum c hW)
+  rw [supWeight, Ne, ENNReal.mul_eq_top] at h
+  have hexp : ENNReal.ofReal (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size +
+      extentRate c.ν Λ * W.extent)) ≠ 0 := ENNReal.ofReal_pos.2 (Real.exp_pos _) |>.ne'
+  exact fun h' ↦ h (.inl ⟨hexp, h'⟩)
+
 /-! ### The weights of the member vertices -/
 
 /-- **The weight of a member vertex** `w(W) = act(W) e^{4 ν s(W)}` ([WL] `eq:vertex-weights`),
@@ -506,6 +529,12 @@ def memberWeight (c : DressedLoopConstants Λ) (hk' : k + 1 ≤ C.k)
     (W : TermGroup C γ t.label.ord_le) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (4 * c.ν * W.cubeSize (C.pi (k + 1) hk') (C.L ^ (k + 1)) Λ)) *
     F.stepNorm W
+
+/-- The weight of a member vertex is finite when the old sum is ([WL] `eq:vertex-weights`). -/
+theorem memberWeight_ne_top {c : DressedLoopConstants Λ} (hk' : k + 1 ≤ C.k)
+    (hE : F.oldSum c ≠ ⊤) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) :
+    F.memberWeight c hk' W ≠ ⊤ :=
+  ENNReal.mul_ne_top ENNReal.ofReal_ne_top (F.stepNorm_ne_top hE hW)
 
 /-! ### `prop:rooted-sums`(i)–(ii) -/
 

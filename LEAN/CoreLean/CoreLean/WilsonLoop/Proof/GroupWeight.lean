@@ -503,7 +503,9 @@ theorem toRight_vertexSet :
   rintro ⟨M, hM, rfl⟩
   exact ⟨_, mem_toRight.1 hM, A.vertexOf_inr M⟩
 
-private theorem mem_of_inl_mem_vertexSet {o} (ho : .inl o ∈ A.vertexSet) :
+/-- A member or occurrence vertex of a group is one of its constituents
+([WL] `eq:vertex-weights`). -/
+theorem mem_of_inl_mem_vertexSet {o} (ho : .inl o ∈ A.vertexSet) :
     .inl o ∈ A.constituents := by
   classical
   obtain ⟨u, hu, e⟩ := mem_image.1 ho
