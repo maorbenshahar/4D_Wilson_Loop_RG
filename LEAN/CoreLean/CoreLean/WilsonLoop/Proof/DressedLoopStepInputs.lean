@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
+public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -68,6 +69,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_prefixes : True := by
   have _ := @StepFrame.Run.IsWLPrefix.truncate
   have _ := @StepFrame.Run.IsWLPrefix.snoc
   have _ := @StepFrame.Run.snoc_truncate
+  -- At each prefix, normalise the labelled terms of [WL] `thm:stopping-identity` once
+  -- `eq:numerator-integral` identifies the integral of the dressed loop.
+  have _ := @HistoryRun.IsWL.hasSum_weight_of_isFlow
+  have _ := @HistoryRun.IsWL.numerator_div_tsum_mass_of_isFlow
   trivial
 
 /-! ## Localisation and the marked word -/

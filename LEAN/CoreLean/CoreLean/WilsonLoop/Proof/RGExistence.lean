@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
+import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.RunDensities
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialTermRepresentatives
@@ -192,6 +193,10 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- numbers of the frames are chosen after the history (`MathePhysics/4D_Wilson_Loop_RG#95`).
   have _ := @exists_isHistoryFrames_tori
   have _ := @ParameterConstants.TubeSetting.IsHistoryFrames.hasMinimalOrbit
+  -- For [WL] `eq:two-integrals`, supply Core `lem:r-integrals` on the fresh densities
+  -- of this run and use the flow equations for its own coefficients.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.totalMass_eq_partitionFunction_of_isFlow
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.numerator_div_totalMass_of_isFlow
   -- The construction is to be exhibited in this form, with the run data of the construction.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
   have := hsimple.neZero
