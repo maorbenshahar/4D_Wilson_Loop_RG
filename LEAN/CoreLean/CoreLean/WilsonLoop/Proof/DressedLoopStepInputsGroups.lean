@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
+public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
@@ -157,6 +158,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- `prop:rooted-sums`(iv): the occurring vertices without touched members have a connected
   -- polymer and are encoded by it, the union of their components and their retained clusters.
   have _ := @StepGroup.exists_memberlessVertexData.{0}
+  -- `prop:rooted-sums`(iv) at a polymer cube `Δ₀`: the sum of `Cubes.polymerMajorant` over any
+  -- set of polymer vertices without members, occurring or not, is at most `2 α L⁴ e^{-κ'}`.
+  have _ := @MarkedConstituent.rootedSumLE_memberless_majorant.{0}
+  have _ := @MarkedConstituent.summable_and_tsum_memberless_majorant_le.{0}
   -- `prop:rooted-sums`(v): the connected components of the polymer of a vertex and its touched
   -- members form a connected graph, the vertex sets of the tree bound (`lem:tree-bound`(ii)).
   have _ := @MarkedConstituent.IsMarked.connected_induce_components_touched.{0}
