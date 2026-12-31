@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.OldRegionDistance
 public import CoreLean.WilsonLoop.Core.OperationFactorLocality
 public import CoreLean.WilsonLoop.Core.TreatedMeasure
 
@@ -20,8 +21,6 @@ measure.  The reindexing of the variables and the statement on the measures are 
   regions `Z_n`: elsewhere both have small fields at every scale.
 * `Label.ExtendsIn.oldNbhd_eq`, `.reducedRegion_eq`, `.boxTree_eq`, `.stageDomain_eq`: the sets
   `W_j^{∼k}`, `Z''_j`, the tree `T^r_0` and the sets `D_j`.
-* `Label.ExtendsIn.mem_supportPlus_congr`, `.boxHalfSites_eq`: the sites of `W⁺` far inside the set,
-  and the support `Y_h ∩ W⁺` of `U_{h,1/2}`.
 * `Label.IsSmallOld.boxVariableBonds_eq`, `.stageStarBonds_eq`, `.componentOuterBonds_eq`,
   `.oldHaarBonds_eq`: the bonds of the four families of variables.
 * `Label.IsSmallOld.compl_cascadeStart_inter_subset`: near `X` the first set `Z^{(0)}` of the
@@ -123,27 +122,6 @@ theorem mem_bondsMeeting_Ω_congr {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × Site 
     b ∈ C.bondsMeeting i hi (ℓ.Ω j) ↔ b ∈ C.bondsMeeting i hi (ℓ'.Ω j) := by
   obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hb
   simp only [Scales.mem_bondsMeeting, h.mem_Ω_congr h₁, h.mem_Ω_congr h₂]
-
-/-- **The sets `W⁺` of labels which agree in `S` have the same sites where `S` contains the sites
-within `3 M L`** (Core, `def:density`(i)): `W⁺ = Ω₁^{∼2}` is formed with the cubes of `π₁`, of the
-side `M L`, so that it reads `Ω₁` within two cubes of a site only. -/
-theorem mem_supportPlus_congr {x : Site C.size}
-    (hx : ∀ y, Blocks.dinf x y ≤ 3 * (C.M * C.L) → y ∈ S) :
-    x ∈ ℓ.supportPlus ↔ x ∈ ℓ'.supportPlus := by
-  suffices H : ∀ {ℓ₁ ℓ₂ : Label C n}, ℓ₁.ExtendsIn ℓ₂ S → x ∈ ℓ₁.supportPlus →
-      x ∈ ℓ₂.supportPlus from ⟨H h, H h.symm⟩
-  intro ℓ₁ ℓ₂ h₁ hx₁
-  rcases Nat.eq_zero_or_pos n with h0 | hn
-  · rw [ℓ₂.supportPlus_of_ord_eq_zero h0]
-    exact mem_univ x
-  rw [ℓ₁.supportPlus_of_one_le hn, mem_unionSites, mem_enlargeIter] at hx₁
-  obtain ⟨c, hc, hnear⟩ := hx₁
-  rw [ℓ₂.supportPlus_of_one_le hn, mem_unionSites, mem_enlargeIter]
-  refine ⟨c, mem_inner.2 fun y hy ↦ ?_, hnear⟩
-  rw [mem_sites] at hy
-  have hd := dinf_le_of_near (hy ▸ hnear)
-  rw [C.pi_side, pow_one, Blocks.dinf_comm] at hd
-  exact (h₁.mem_Ω_congr (hx y hd) 1).1 (mem_inner.1 hc (mem_sites.2 hy))
 
 end Set
 
@@ -488,34 +466,9 @@ theorem IsSmallOld.stageOuterTest_eq {G : GaugeGroup N} [CompactSpace G.carrier]
   exact ⟨fun h' ↦ hX.notMem_otherComponentBonds_of_mem_deviationBonds hj hcX hb (mem_coe.2 h'),
     fun h' ↦ hX'.notMem_otherComponentBonds_of_mem_deviationBonds hj hcX hb (mem_coe.2 h')⟩
 
-/-- **The support `Y_h ∩ W⁺` of `U_{h,1/2}`** (Core, `def:box-fluctuation`(v)) is the same for two
-labels which agree in `X`: `W⁺` reads `Ω₁` within `3 M L` of `Y_h = W_h^{∼3}`, which lies in
-`W_h^{∼5} ⊆ X` (`mem_supportPlus_congr`). -/
-theorem ExtendsIn.boxHalfSites_eq {P : ROperationParams}
-    (h : ℓ.ExtendsIn ℓ' ((C.pi n ℓ.ord_le).unionSites X))
-    (hX : ℓ.IsSmallOld P.toOperationParams X) : ℓ.boxHalfSites P X = ℓ'.boxHalfSites P X := by
-  have hh := hX.oldOrder_lt
-  unfold boxHalfSites
-  ext x
-  rw [mem_inter, mem_inter, ← h.oldNbhd_eq]
-  refine and_congr_right fun hx ↦ h.mem_supportPlus_congr fun y hy ↦
-    hX.oldNbhd_subset_unionSites le_rfl hh (k := 5) (by norm_num) ?_
-  rw [oldNbhd_of_lt hh, mem_unionSites, mem_enlargeIter] at hx ⊢
-  obtain ⟨c, hc, hnear⟩ := hx
-  refine ⟨c, hc, hnear.trans (r' := 2) (near_of_dinf_le_mul_side (hy.trans ?_))⟩
-  have hL := C.one_lt_L
-  have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ C.L_pos
-  have hLL : C.L ≤ C.L ^ (P.oldOrder n) :=
-    Nat.le_self_pow (Nat.one_le_iff_ne_zero.1 hX.isActive.one_le_oldOrder) _
-  rw [CubeSystem.r_side, pow_succ]
-  calc 3 * (C.M * C.L) = C.M * (3 * C.L) := by ring
-    _ ≤ C.M * (2 * (C.L * C.L)) := Nat.mul_le_mul_left _ (by nlinarith)
-    _ = 2 * (C.M * 1 * (C.L * C.L)) := by ring
-    _ ≤ 2 * (C.M * C.R (P.oldOrder n + 1) * (C.L ^ P.oldOrder n * C.L)) := by gcongr
-
 /-- **The test function `χ_{h,1/2}`** (Core, `def:box-fluctuation`(v)) is formed with the domains of
-the label in `Y_h = W_h^{∼3} ⊆ X`: the sequence localised to `Y_h`, the support `Y_h ∩ W⁺` and the
-region of the test are the same for the two labels. -/
+the label in `Y_h = W_h^{∼3} ⊆ X`: the sequence localised to `Y_h` is the same for the two
+labels. -/
 theorem ExtendsIn.boxHalfFactorAt_eq {G : GaugeGroup N} [CompactSpace G.carrier]
     {P : ROperationParams} (h : ℓ.ExtendsIn ℓ' ((C.pi n ℓ.ord_le).unionSites X))
     (hX : ℓ.IsSmallOld P.toOperationParams X) (𝔫 : StageNumbers C G) :
@@ -535,22 +488,44 @@ theorem ExtendsIn.boxHalfFactorAt_eq {G : GaugeGroup N} [CompactSpace G.carrier]
       · rw [minimalΩ_of_le hin] at hx
         exact minimalDomain_subset hi hx
       · simp [minimalΩ_of_lt hin] at hx
-  -- the test as a function of the sequence, of `W_h^{∼1}`, of the support and of the region
-  let f (D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27) (Y T R : Finset (Site C.size))
-      (F : Data G C.toScales) : ℝ≥0∞ :=
-    let F₁ := Data.piecewise (fun i hi ↦ C.bondsMeeting i hi Y) F 1
-    @ite _ (IsRegularData 𝔫.cubeTest.hr D T F₁ P.aStar ∧
-        IsRegularData 𝔫.cubeTest.hr D T F₁ 𝔫.cubeTest.a₁v) (Classical.propDecidable _)
-      (C.plaqTestValue (P.oldOrder n) R (measurableAxialMinimiser 𝔫.cubeTest.hr D T
-        𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v F₁)) ⊤
-  have hR : ℓ.boxHalfRegion P X = ℓ'.boxHalfRegion P X := by
+  have hsites : ℓ.boxHalfSites P X = ℓ'.boxHalfSites P X := by
+    have hn : 1 ≤ n := Nat.one_le_of_lt hX.oldOrder_lt
+    ext x
+    rw [boxHalfSites, boxHalfSites, ← h.oldNbhd_eq, mem_inter, mem_inter]
+    refine and_congr_right fun hx ↦ ?_
+    rw [ℓ.supportPlus_of_one_le hn, ℓ'.supportPlus_of_one_le hn]
+    simp only [mem_unionSites, mem_enlargeIter]
+    refine exists_congr fun d ↦ and_congr_left fun hd ↦ ?_
+    obtain ⟨y, hy, hxy⟩ := (C.pi 1 (hn.trans ℓ.ord_le)).exists_cubeOf_eq_dinf_le (x := x) hd.symm
+    have hstep : y ∈ ℓ.oldNbhd X (P.oldOrder n) 4 := by
+      refine mem_oldNbhd_succ_of_dinf_le hX.oldOrder_lt hx (hxy.trans ?_)
+      rw [C.pi_side, pow_one, pow_succ]
+      have h2 : 2 ≤ C.L ^ P.oldOrder n := (show 2 ≤ C.L from C.one_lt_L).trans
+        ((pow_one C.L).symm.le.trans (Nat.pow_le_pow_right C.L_pos hX.isActive.one_le_oldOrder))
+      have hR : 1 ≤ C.R (P.oldOrder n + 1) := Nat.one_le_pow _ _ C.L_pos
+      calc
+        2 * (C.M * C.L) ≤ C.L ^ P.oldOrder n * (C.M * C.L) := Nat.mul_le_mul_right _ h2
+        _ = C.M * (C.L ^ P.oldOrder n * C.L) := by ring
+        _ ≤ _ := Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ hR)
+    have hyX := hX.oldNbhd_subset_unionSites le_rfl hX.oldOrder_lt (by norm_num : 4 ≤ 10) hstep
+    have hΩ := h.mem_Ω_congr hyX 1
+    rw [← (ℓ.isUnion_Ω 1 hn).unionSites_inner, ← (ℓ'.isUnion_Ω 1 hn).unionSites_inner,
+      mem_unionSites, mem_unionSites, hy] at hΩ
+    exact hΩ
+  have hregion : ℓ.boxHalfRegion P X = ℓ'.boxHalfRegion P X := by
     simp only [boxHalfRegion, h.oldNbhd_eq]
+  let f (D : DomainSeq C.toScales 𝔫.cubeTest.eMc 𝔫.cubeTest.heMc 27)
+      (W T : Finset (Site C.size)) (V : Data G C.toScales) : ℝ≥0∞ :=
+    @ite _ (IsRegularData 𝔫.cubeTest.hr D W V P.aStar ∧
+        IsRegularData 𝔫.cubeTest.hr D W V 𝔫.cubeTest.a₁v) (Classical.propDecidable _)
+      (C.plaqTestValue (P.oldOrder n) T (measurableAxialMinimiser 𝔫.cubeTest.hr D W
+        𝔫.cubeTest.hG 𝔫.𝔱 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v V)) ⊤
   have hf (F : Data G C.toScales) : ℓ.boxHalfTest P X 𝔫 F = ℓ'.boxHalfTest P X 𝔫 F := by
-    change f (ℓ.boxHalfSeq P X 𝔫) (ℓ.oldNbhd X (P.oldOrder n) 1) (ℓ.boxHalfSites P X)
-        (ℓ.boxHalfRegion P X) F =
-      f (ℓ'.boxHalfSeq P X 𝔫) (ℓ'.oldNbhd X (P.oldOrder n) 1) (ℓ'.boxHalfSites P X)
-        (ℓ'.boxHalfRegion P X) F
-    rw [hseq, h.oldNbhd_eq, h.boxHalfSites_eq hX, hR]
+    have hd : ℓ.boxHalfData P X F = ℓ'.boxHalfData P X F := by
+      simp only [boxHalfData, h.oldNbhd_eq]
+    change f (ℓ.boxHalfSeq P X 𝔫) (ℓ.boxHalfSites P X) (ℓ.boxHalfRegion P X) (ℓ.boxHalfData P X F) =
+      f (ℓ'.boxHalfSeq P X 𝔫) (ℓ'.boxHalfSites P X) (ℓ'.boxHalfRegion P X) (ℓ'.boxHalfData P X F)
+    rw [hseq, hsites, hregion, hd]
   funext F
   rw [boxHalfFactorAt, boxHalfFactorAt, hf]
 

@@ -3,7 +3,11 @@ module
 public import CoreLean.WilsonLoop.Core.BodyCentres
 public import CoreLean.WilsonLoop.Core.ChainAtPair
 public import CoreLean.WilsonLoop.Core.ChainDomains
+public import CoreLean.WilsonLoop.Core.ChainOuterDomain
+public import CoreLean.WilsonLoop.Core.ChainSettingSupport
 public import CoreLean.WilsonLoop.Core.CollarFlow
+public import CoreLean.WilsonLoop.Core.HoleSetting
+public import CoreLean.WilsonLoop.Core.LocalReference
 
 /-!
 # The setting of the first configuration of the chain
@@ -64,7 +68,32 @@ variable [NeZero N] {S : Scales} {e e' : ℕ} {he : e ≤ S.mT} {he' : e' ≤ S.
 
 /-- **The bound of the field of a link** (Core, after `eq:link-bounds`): for the field `𝔶` of
 `lem:collar-flow` at the form `𝒜` and the function `E` of `lem:chain-link`,
-`N(𝔶; x) ≤ 2C_fl(n_𝔄(x) + n_{𝒜°}(x) + C_l n^∂_𝐇(x) + e_{E°}(x))`. -/
+`N(𝔶; x) ≤ 2C_fl(n_𝔄(x) + n_{𝒜°}(x) + C_l n^∂_𝐇(x) + e_{E°}(x))`, and the increments of the first
+differences of `𝔶` at `x` have the same bound (the first two bounds of `eq:flow`). -/
+theorem IsChainLink.isFormBoundAt {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {U : SupportField G 𝔖.X}
+    {Z : MinimiserCentre G S} {χ : Site S.size → ℝ} {t τ₀ s : ℝ} {J : LinkArgument N S}
+    {A y : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
+    {υ g : Site S.size → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    (h : 𝔖.IsChainLink n Y₀ hr hG ν ϑcol ϑf ϑ Cl U Z χ τ₀ s J A E υ) (hCfl : 0 ≤ Cfl)
+    (hfl : 𝔖.IsCollarFlow hG ν Cfl cg Cβ U Z t τ₀ ⟨J.toFlowBase, A, E⟩ y g) {x : Site S.size}
+    (hx : x ∈ 𝔖.Y) :
+    𝔖.IsFormBoundAt ν.βd (U.extend 1).toConfig y x x
+      (2 * Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
+          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
+            𝔖.dataNorm ν.rate J.exponent x)) := by
+  refine (hfl.isFormBoundAt x hx).mono ?_
+  have h₁ := h.weightedUnitNorm_le x hx
+  have h₂ := h.dataNorm_le x hx
+  calc _ ≤ Cfl * (2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
+        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x) +
+        Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
+        (2 * 𝔖.dataNorm ν.rate J.exponent x +
+          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x)) :=
+        mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) hCfl
+    _ = _ := by ring
+
+/-- The first of the two bounds of `IsChainLink.isFormBoundAt`. -/
 theorem IsChainLink.unitNorm_le {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → ℝ} {U : SupportField G 𝔖.X}
     {Z : MinimiserCentre G S} {χ : Site S.size → ℝ} {t τ₀ s : ℝ} {J : LinkArgument N S}
     {A y : Form1 N S.size} {E : LayerValues (Matrix (Fin N) (Fin N) ℂ) S}
@@ -76,17 +105,8 @@ theorem IsChainLink.unitNorm_le {ϑcol ϑf ϑ Cl Cfl cg : ℝ} {Cβ : ℝ → �
       2 * Cfl * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
         𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x +
           Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
-            𝔖.dataNorm ν.rate J.exponent x) := by
-  refine (hfl.isFormBoundAt x hx).1.trans ?_
-  have h₁ := h.weightedUnitNorm_le x hx
-  have h₂ := h.dataNorm_le x hx
-  calc _ ≤ Cfl * (2 * (𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.fluctuation x +
-        𝔖.weightedUnitNorm ν.rate (U.extend 1).toConfig J.inner x) +
-        Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x +
-        (2 * 𝔖.dataNorm ν.rate J.exponent x +
-          Cl * 𝔖.unitNormOn (𝔖.boundarySites n Y₀) ν.rate (U.extend 1).toConfig J.outer x)) :=
-        mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) hCfl
-    _ = _ := by ring
+            𝔖.dataNorm ν.rate J.exponent x) :=
+  (h.isFormBoundAt hCfl hfl hx).1
 
 end Link
 
@@ -222,24 +242,33 @@ variable {S : Scales} {e : ℕ} {he : e ≤ S.mT} {R : ℕ} {D : DomainSeq S e h
 
 /-- **The boundary bonds are the outer bonds** (Core, before `prop:chain-domains` and
 `lem:chain-link`): a bond of a layer of the localised sequence in `Y` which is not a bond of the
-same layer of the given sequence has an end in `S_∂`. -/
-theorem mem_boundaryBonds_localisedSetting (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc) {i : ℕ}
+same layer of the given sequence has an end in `S_∂`.  The support is a part `Y₂` of `Y` which
+contains the sites of `Y ∩ Ω_i`, `i ≥ 1`. -/
+theorem mem_boundaryBonds_localisedSetting (hL : 11 ≤ S.L) (hM₁ : M₁ ≤ S.L ^ eMc)
+    {Y₂ X₂ : Finset (Site S.size)} {hQ : ∀ x ∈ Y₂, D.unitCube x ⊆ X₂}
+    (hmem : ∀ i, 1 ≤ i → ∀ x ∈ D.Ω i, x ∈ Y → x ∈ Y₂) {i : ℕ}
     {hi : i ≤ S.k} {b : Fin 4 × Site (S.cellNum i)}
     (hb : b ∈ (D.localisedSeq eMc M₁ Y heMc heMc_le hR n hn).layerBonds i hi)
     (hbY : b ∈ S.bondsWithin i hi Y) :
-    b ∈ (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundaryBonds n Y i hi ↔
+    b ∈ ((D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).withSets Y₂ X₂
+        hQ).boundaryBonds n Y i hi ↔
       b ∉ D.layerBonds i hi := by
   refine ⟨fun h ↦ (mem_sdiff.1 (mem_inter.1 h).1).2, fun h ↦ mem_inter.2
     ⟨mem_sdiff.2 ⟨hb, h⟩, ?_⟩⟩
-  obtain ⟨y, hy, -, hyY⟩ := exists_end_mem_siteNbhd_of_notMem_layerBonds hL hM₁ hD hb h
+  obtain ⟨hin, y, hy, hyΩ, hyn⟩ := exists_end_mem_Ω_succ_of_notMem_layerBonds hD hb h
+  obtain ⟨z, hz, hzy⟩ := exists_dinf_le_four_mul_of_notMem_minimalDomain (p := n) hL hM₁
+    (Nat.succ_le_of_lt hin) (by omega) hyn
   have hbY := Scales.mem_bondsWithin.1 hbY
-  have hyY' : (S.cells i hi).centre y ∈ Y := by
+  have hyY' : (S.cells i hi).centre y ∈ Y₂ := by
+    refine hmem (i + 1) (Nat.succ_pos i) _ hyΩ ?_
     rcases hy with rfl | rfl
     exacts [hbY.1, hbY.2]
   have key : (S.cells i hi).centre y ∈
-      (D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).boundarySites n Y :=
-    mem_inter.2 ⟨mem_inter.2 ⟨g.subset_enlargeSites 1 Y hyY', subset_siteNbhd Y 1 hyY'⟩,
-      siteNbhd_mono subset_rfl (by gcongr; norm_num) hyY⟩
+      ((D.localisedSetting eMc M₁ Y heMc heMc_le hR n hn hD g hg).withSets Y₂ X₂
+        hQ).boundarySites n Y :=
+    mem_inter.2 ⟨LocalisedSetting.Y_subset_plusSites _ hyY',
+      mem_siteNbhd.2 ⟨z, hz,
+      ((Blocks.dinf_comm _ _).trans_le hzy).trans (by gcongr; norm_num)⟩⟩
   rcases hy with rfl | rfl
   exacts [Scales.mem_bondsMeeting.2 (.inl key), Scales.mem_bondsMeeting.2 (.inr key)]
 
@@ -270,12 +299,39 @@ theorem _root_.CoreLean.WilsonLoop.BoundaryParams.two_mul_le_pi_side (hn : n ≤
   have : 0 < C.L ^ 𝔟.eMc := pow_pos C.L_pos _
   omega
 
+/-- `L M_c ≤ M`, for the exponents of the block sizes. -/
+theorem _root_.CoreLean.WilsonLoop.BoundaryParams.eMc_lt_eM : 𝔟.eMc + 1 ≤ C.eM := by
+  have := 𝔟.eMc_add_two_le
+  omega
+
+include h𝒳 𝔟 hL in
+/-- The cubes `Q(x)` of the sites `x` of `Y ∩ (W' ∪ 𝒵)` lie in `Y^∼ ∩ (W⁺ ∪ 𝒵)`. -/
+theorem unitCube_subset_linkRegion {R : ℕ} (D : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    (hDn : D.Ω (n + 1) = ∅)
+    (hD : ∀ i, 1 ≤ i → i ≤ C.k → ∀ x ∈ D.Ω i, ∀ y,
+      Blocks.dinf y x ≤ C.L ^ (𝔟.eMc + 1) * C.L ^ i → y ∈ ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)
+    {Y : Finset (Site C.size)} {x : Site C.size}
+    (hx : x ∈ Y ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳)) :
+    D.unitCube x ⊆ (C.pi n ℓ.ord_le).enlargeSites 1 Y ∩ ℓ.chainNewSupport 𝒳 := fun y hy ↦ by
+  refine h𝒳.mem_linkRegion D hDn 𝔟.eMc_lt_eM hD hx (D.toDomSeq.mem_sc x)
+    (((DomainSeq.mem_unitCube D).1 hy).trans (Nat.mul_le_mul_right _ ?_))
+  have h₁ : 1 ≤ C.L ^ 𝔟.eMc := Nat.one_le_pow _ _ C.L_pos
+  calc 2 ≤ 1 * C.L := by omega
+    _ ≤ C.L ^ 𝔟.eMc * C.L := Nat.mul_le_mul_right _ h₁
+    _ = C.L ^ (𝔟.eMc + 1) := (pow_succ _ _).symm
+
 /-- **The setting of `sec:chain-estimates` for the new sequence and the domain `Y₃`** (Core,
-`prop:first-configuration`): the localised sequence is `newSeqOn` (`firstSetting_D'`), and the
-fields are given on `Y₃^∼`. -/
+`prop:first-configuration`): the localised sequence is `newSeqOn` (`firstSetting_D'`).  A pair on
+`Y₃` is given on `W` only, with the support `W` of the label, and the components of `𝒳` have their
+own data; so the support is `Y₃ ∩ (W' ∪ 𝒵)`, and the fields are given on `Y₃^∼ ∩ (W⁺ ∪ 𝒵)`. -/
 def firstSetting : LocalisedSetting C.eM_le_mT 27 𝔟.heMc 27 :=
-  (h𝒳.chainNewSeq hL).localisedSetting 𝔟.eMc 𝔟.M₁ Y₃ 𝔟.heMc 𝔟.eMc_le_eM le_rfl n ℓ.ord_le
-    chainNewSeq_Ω_succ (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)
+  ((h𝒳.chainNewSeq hL).localisedSetting 𝔟.eMc 𝔟.M₁ Y₃ 𝔟.heMc 𝔟.eMc_le_eM le_rfl n ℓ.ord_le
+    chainNewSeq_Ω_succ (C.pi n ℓ.ord_le) (𝔟.two_mul_le_pi_side hL ℓ.ord_le)).withSets
+      (Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳))
+      ((C.pi n ℓ.ord_le).enlargeSites 1 Y₃ ∩ ℓ.chainNewSupport 𝒳) fun _ hx ↦
+        h𝒳.unitCube_subset_linkRegion 𝔟 hL (h𝒳.chainNewSeq hL) chainNewSeq_Ω_succ
+          (fun _ hi hik _ hxi _ hyx ↦ h𝒳.mem_linkSupport_union_of_mem_chainNewSeq hL
+            𝔟.eMc_add_two_le hi hik hxi hyx) hx
 
 /-- The given sequence of the first link is the new sequence. -/
 theorem firstSetting_D : (h𝒳.firstSetting 𝔟 hL Y₃).D = h𝒳.chainNewSeq hL := rfl
@@ -283,14 +339,88 @@ theorem firstSetting_D : (h𝒳.firstSetting 𝔟 hL Y₃).D = h𝒳.chainNewSeq
 /-- The localised sequence of the first link. -/
 theorem firstSetting_D' : (h𝒳.firstSetting 𝔟 hL Y₃).D' = h𝒳.newSeqOn 𝔟 hL Y₃ := rfl
 
-/-- The domain of the first link is `Y₃`. -/
-theorem firstSetting_Y : (h𝒳.firstSetting 𝔟 hL Y₃).Y = Y₃ := rfl
+/-- The support of the first link is `Y₃ ∩ (W' ∪ 𝒵)`. -/
+theorem firstSetting_Y :
+    (h𝒳.firstSetting 𝔟 hL Y₃).Y = Y₃ ∩ (ℓ.linkSupport ∪ ℓ.treatedRegion 𝒳) := rfl
 
-/-- The region of the first link is `Y₃^∼`. -/
-theorem firstSetting_X :
-    (h𝒳.firstSetting 𝔟 hL Y₃).X = (C.pi n ℓ.ord_le).enlargeSites 1 Y₃ := rfl
+/-- The region of the first link is `Y₃^∼ ∩ (W⁺ ∪ 𝒵)`. -/
+theorem firstSetting_X : (h𝒳.firstSetting 𝔟 hL Y₃).X =
+    (C.pi n ℓ.ord_le).enlargeSites 1 Y₃ ∩ ℓ.chainNewSupport 𝒳 := rfl
+
+/-- The support of the first link lies in `Y₃`. -/
+theorem firstSetting_Y_subset : (h𝒳.firstSetting 𝔟 hL Y₃).Y ⊆ Y₃ := inter_subset_left
+
+/-- **The support of the first link contains the sites of `Y₃` within `M_c a_i` of `Ω^n_i`**,
+`i ≥ 1`. -/
+theorem mem_firstSetting_Y {i : ℕ} (hi : 1 ≤ i) (hik : i ≤ C.k) {x : Site C.size}
+    (hx : x ∈ (h𝒳.chainNewSeq hL).Ω i) {y : Site C.size} (hy : y ∈ Y₃)
+    (hyx : Blocks.dinf y x ≤ C.L ^ 𝔟.eMc * C.L ^ i) : y ∈ (h𝒳.firstSetting 𝔟 hL Y₃).Y :=
+  mem_inter.2 ⟨hy, h𝒳.mem_linkSupport_union_of_mem_chainNewSeq hL 𝔟.eMc_lt_eM hi hik hx hyx⟩
+
+/-- The support of the first link contains the sites of `Y₃ ∩ Ω^n_i`, `i ≥ 1`. -/
+theorem mem_firstSetting_Y_of_mem_Ω {i : ℕ} (hi : 1 ≤ i) {x : Site C.size}
+    (hx : x ∈ (h𝒳.chainNewSeq hL).Ω i) (hxY : x ∈ Y₃) : x ∈ (h𝒳.firstSetting 𝔟 hL Y₃).Y :=
+  h𝒳.mem_firstSetting_Y 𝔟 hL Y₃ hi
+    (by_contra fun hik ↦ notMem_empty x ((h𝒳.chainNewSeq hL).Ω_eq_empty i (not_le.1 hik) ▸ hx))
+    hx hxY ((Blocks.dinf_self x).trans_le (Nat.zero_le _))
+
+/-- **(G2) for the first link**: the sites within `M_c a_i` of a site of its support in `Ω^n_i`
+carry the fields. -/
+theorem mem_firstSetting_X {i : ℕ} {x : Site C.size} (hx : x ∈ (h𝒳.firstSetting 𝔟 hL Y₃).Y)
+    (hxi : x ∈ (h𝒳.chainNewSeq hL).Ω i) {y : Site C.size}
+    (hyx : Blocks.dinf y x ≤ C.L ^ 𝔟.eMc * C.L ^ i) : y ∈ (h𝒳.firstSetting 𝔟 hL Y₃).X :=
+  h𝒳.mem_linkRegion (h𝒳.chainNewSeq hL) chainNewSeq_Ω_succ 𝔟.eMc_le_eM
+    (fun _ hj hjk _ hz _ hwz ↦ h𝒳.mem_linkSupport_union_of_mem_chainNewSeq hL 𝔟.eMc_lt_eM hj hjk
+      hz hwz) hx hxi hyx
 
 variable {h𝒳 𝔟 hL}
+
+/-- **The sequence of the first link is a refinement of the new sequence** (Core, (G1), (G2)) on
+`Y₃ ∩ (W' ∪ 𝒵)`, for a nonempty union `Y₃` of cubes of `π_n`. -/
+theorem isRefinement_firstSetting {Y₃ : Finset (Site C.size)}
+    (hY : Y₃ ∈ (C.pi n ℓ.ord_le).nonemptyUnions) :
+    (h𝒳.firstSetting 𝔟 hL Y₃).IsRefinement 𝔟.M₁ n (C.pi n ℓ.ord_le) Y₃ :=
+  DomainSeq.isRefinement_withSets hY (by rw [CubeSystem.pi_side]; exact Nat.dvd_mul_left _ _)
+    inter_subset_left
+    (fun i hi x hx y hy hyx ↦ h𝒳.mem_firstSetting_Y 𝔟 hL Y₃ hi
+      (by_contra fun hik ↦ notMem_empty x
+        ((h𝒳.chainNewSeq hL).Ω_eq_empty i (not_le.1 hik) ▸ hx)) hx hy hyx)
+    fun i x hx hxi y hyx ↦ h𝒳.mem_firstSetting_X 𝔟 hL Y₃ hx hxi hyx
+
+/-- **`Y₃ ∩ (W' ∪ 𝒵)` is a support of the sequence of the first link** (Core, `def:support`), for the
+grid `π^{M₁}_0` and the number `R₂` with `R₂ M₁ ≤ M_c`. -/
+theorem isSupport_firstSetting {Y : Finset (C.pi n ℓ.ord_le).Idx} (hM₁ : 0 < 𝔟.M₁) {eM₁ : ℕ}
+    (heM₁ : eM₁ ≤ C.eM) {R₂ : ℕ} (hR₂ : R₂ * C.L ^ eM₁ ≤ C.L ^ 𝔟.eMc) :
+    (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).IsSupport eM₁
+      (heM₁.trans (C.eM_le_mT.trans (Nat.le_add_right _ _))) R₂ := by
+  have hu : ∀ {e : ℕ} (he : e ≤ C.eM) (T : Finset (C.pi n ℓ.ord_le).Idx),
+      (C.grid e (he.trans (C.eM_le_mT.trans (Nat.le_add_right _ _)))).IsUnion
+        ((C.pi n ℓ.ord_le).unionSites T) := fun he T ↦
+    (CubeGrid.isUnion_unionSites T).of_dvd (Scales.grid_side_dvd _ _ (by omega))
+  refine LocalisedSetting.isSupport_iff.2 ⟨(hu heM₁ Y).inter
+    ((ℓ.isUnion_linkSupport heM₁).union (hu heM₁ _)), fun x y hy hxy ↦ ?_⟩
+  have hy' := mem_inter.1 hy
+  refine h𝒳.mem_firstSetting_Y 𝔟 hL _ le_rfl
+    (by_contra fun h ↦ notMem_empty y ((h𝒳.chainNewSeq hL).Ω_eq_empty 1 (not_le.1 h) ▸ hy'.1))
+    hy'.1 ?_ (hxy.trans (by rw [pow_one]; exact Nat.mul_le_mul_right _ hR₂))
+  exact (minimalSeqSupport (heMc := 𝔟.heMc) (hn := ℓ.ord_le) (hu heM₁ Y)
+    (fun _ ↦ hu 𝔟.eMc_lt_eM Y) hM₁ hR₂).mem_of_dinf_le x y hy'.2 hxy
+
+/-- **The blocks of a bond of the first link lie in its support**, for a union of cubes of `π_n` and
+a bond of a layer with both ends in the support. -/
+theorem bondCells_subset_firstSetting_Y {Y : Finset (C.pi n ℓ.ord_le).Idx} {i : ℕ} {hi : i ≤ C.k}
+    {b : Fin 4 × Site (C.cellNum i)}
+    (hb : b ∈ (h𝒳.newSeqOn 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).layerBonds i hi)
+    (hbY : b ∈ C.bondsWithin i hi (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y) :
+    C.bondCells hi b ⊆ (h𝒳.firstSetting 𝔟 hL ((C.pi n ℓ.ord_le).unionSites Y)).Y := by
+  obtain ⟨h₁, h₂⟩ := Scales.mem_bondsWithin.1 hbY
+  have hin : i ≤ n := DomainSeq.le_of_mem_layerBonds
+    (DomainSeq.localisedSeq_Ω_of_lt n.lt_succ_self) hb
+  refine subset_inter (C.bondCells_subset hi ((isUnion_cells_unionSites ℓ Y).of_dvd
+    (Scales.grid_side_dvd _ _ hin)) (mem_inter.1 h₁).1 (mem_inter.1 h₂).1) ?_
+  exact (h𝒳.hasCollar_linkSupport_union hL).bondCells_subset_of_mem_layerBonds
+    C.two_mul_L_le_mul_pow_eM (DomainSeq.localisedSeq_Ω_subset ·) hb
+    (Scales.mem_bondsWithin.2 ⟨(mem_inter.1 h₁).2, (mem_inter.1 h₂).2⟩)
 
 /-- **A box lies in the domain `Ω_n` of the localised sequence** (Core, the proof of
 `prop:first-configuration`: "in the layer `n` of the new sequence and of its localisation"), for a
@@ -348,7 +478,8 @@ theorem mem_boundaryBonds_firstSetting {i : ℕ} {hi : i ≤ C.k} {b : Fin 4 × 
     (hb : b ∈ (h𝒳.newSeqOn 𝔟 hL Y₃).layerBonds i hi) (hbY : b ∈ C.bondsWithin i hi Y₃) :
     b ∈ (h𝒳.firstSetting 𝔟 hL Y₃).boundaryBonds n Y₃ i hi ↔
       b ∉ (h𝒳.chainNewSeq hL).layerBonds i hi :=
-  DomainSeq.mem_boundaryBonds_localisedSetting ((by norm_num : 11 ≤ 28).trans hL) 𝔟.M₁_le hb hbY
+  DomainSeq.mem_boundaryBonds_localisedSetting ((by norm_num : 11 ≤ 28).trans hL) 𝔟.M₁_le
+    (fun _ hj _ hx hxY ↦ h𝒳.mem_firstSetting_Y_of_mem_Ω 𝔟 hL Y₃ hj hx hxY) hb hbY
 
 end Label.AreSmallOld
 

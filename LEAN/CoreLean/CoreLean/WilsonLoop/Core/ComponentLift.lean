@@ -169,7 +169,7 @@ theorem AgreeShifted.largeComponents_eq_map (hn : 1 ≤ n) :
     ℓ'.largeComponents =
       ℓ.largeComponents.map (hC.isLift_pi ℓ.ord_le ℓ'.ord_le).cubeEquiv.finsetCongr.toEmbedding
     := by
-  rw [largeComponents, largeComponents, h.largeCubes_succ hC hn ℓ.ord_le ℓ'.ord_le,
+  rw [largeComponents, largeComponents, h.largeCubes_succ_of_one_le hC hn ℓ.ord_le ℓ'.ord_le,
     touchComponents_map_castEquiv]
 
 variable (X : Finset (C.pi n ℓ.ord_le).Idx)
@@ -184,7 +184,7 @@ theorem AgreeShifted.oldCubes_map {j : ℕ} (hj1 : 1 ≤ j) (hj : j < n) :
           ℓ'.ord_le)).cubeEquiv.toEmbedding := by
   have hπ := hC.isLift_pi (hj.le.trans ℓ.ord_le) (Nat.succ_le_succ (hj.le.trans ℓ.ord_le) |>.trans
     (by have := hC.k_eq; omega))
-  rw [oldCubes, oldCubes, h.largeCubes_succ hC hj1 (hj.le.trans ℓ.ord_le),
+  rw [oldCubes, oldCubes, h.largeCubes_succ_of_one_le hC hj1 (hj.le.trans ℓ.ord_le),
     hπ.refine_map (hC.isLift_pi ℓ.ord_le ℓ'.ord_le), ← Finset.map_inter, hπ.meet_map]
 
 /-- **The set `W_{j+1}^{∼k}` of the lift of a component of run A is the preimage of its set
