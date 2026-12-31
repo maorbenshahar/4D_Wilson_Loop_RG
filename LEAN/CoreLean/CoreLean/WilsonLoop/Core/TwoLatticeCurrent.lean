@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ComplexGaugeTransformField
 public import CoreLean.WilsonLoop.Core.FieldSize
+public import CoreLean.WilsonLoop.Core.FirstAverageBounds
 public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.ScalesShift
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
@@ -217,8 +218,15 @@ theorem isFieldOfSizeOn_firstQ_one {h m k : ℕ} [NeZero h] [NeZero m] {j : ℕ}
       (j + 1) ϱ A) :
     IsFieldOfSizeOn (ChangeOfBase.grid h m k) 1 (runANbhd S 5) (runANbhd S 3) j ϱ
         (firstQ 1 A) := by
-  sorry
+  constructor
+  · rintro ⟨ν, x⟩ - hx
+    obtain ⟨y, rfl⟩ := (Site.castEquiv (nn_succ_succ h m k 0)).surjective x
+    exact (hsize.firstQ_one_le (siteBox_up_subset_liftNbhd hx) ν ν).1
+  · intro x hx κ ν _
+    obtain ⟨y, rfl⟩ := (Site.castEquiv (nn_succ_succ h m k 0)).surjective x
+    exact (hsize.firstQ_one_le (siteBox_up_subset_liftNbhd hx) κ ν).2
 
+omit [NeZero N] in
 /-- **(ii) for the average, the Hölder quotient** (Supplement `S-lem:two-lattice-current`(ii)):
 the first differences of `Q₁𝐀` are means of those of `𝐀` at the translates of a pair of sites by
 the same vectors, which lie in `S⁺` and have the distance `L` times that of the pair; so the
@@ -232,8 +240,8 @@ theorem holderBoundOn_firstQ_one {h m k : ℕ} [NeZero h] [NeZero m] {j : ℕ} {
       (gradU ((ChangeOfBase.grid h m (k + 1)).spacing 0 : ℂ) 1 A) c β) :
     HolderBoundOn 1 (runANbhd S 3) (runANbhd S 3) ((2 * h + 1) ^ j)
       (fun q : Fin 4 × Fin 4 ↦ plaqCell q.1 q.2)
-      (gradU ((ChangeOfBase.grid h m k).spacing 0 : ℂ) 1 (firstQ 1 A)) c β := by
-  sorry
+      (gradU ((ChangeOfBase.grid h m k).spacing 0 : ℂ) 1 (firstQ 1 A)) c β :=
+  hhol.gradU_firstQ_one
 
 /-- **The data of `Y(𝐀)` and of `𝐀` at nearby bonds** (Supplement `S-lem:two-lattice-current`
 (iii), Step 3): at a site `y ∈ S` of `T^{(0)}` and a site `b` of `T^{(-1)}` within the distance
