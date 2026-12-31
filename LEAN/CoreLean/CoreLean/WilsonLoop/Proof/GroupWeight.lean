@@ -82,6 +82,19 @@ omit [DecidableEq κ]
 @[simp] theorem cubeCount_forgetLinks : M.forgetLinks.cubeCount = M.cubeCount := by
   simp [cubeCount]
 
+/-- Forgetting the link choices twice forgets nothing more ([WL] `sec:count`). -/
+@[simp] theorem forgetLinks_forgetLinks : M.forgetLinks.forgetLinks = M.forgetLinks := by
+  simp [forgetLinks, clusters]
+
+variable {M} in
+/-- **A polymer vertex is determined by its quadruple** ([WL] `sec:count`): the polymer, the
+components, the touched members and the retained clusters. -/
+theorem forgetLinks_eq_forgetLinks
+    {L : MarkedConstituent (C.pi k hk) (C.pi (k + 1) hk') (TermGroup C γ hk)}
+    (hp : M.polymer = L.polymer) (hc : M.components = L.components) (ht : M.touched = L.touched)
+    (hcl : M.clusters = L.clusters) : M.forgetLinks = L.forgetLinks :=
+  MarkedConstituent.ext hp hc ht rfl hcl
+
 /-- The polymer vertex and the selections at its retained clusters determine
 the marked constituent ([WL] `lem:group-weight`). -/
 theorem eq_of_forgetLinks_eq_of_selection_eq
@@ -577,13 +590,12 @@ private theorem retained_cluster (hM : M ∈ A.constituents.toRight) (hΓ : Γ �
     Cubes.IsCluster P Γ ∧ M.polymer ∈ contacts A.vertexSet Γ := by
   classical
   have hm := mem_toRight.1 hM
-  have hc := A.isTerm.carriersValid.carriesValidly M hm
   rw [contacts_vertexSet, mem_filter, and_iff_right (mem_image_of_mem _ hM)]
+  refine ⟨?_, (A.isTerm.carriersValid.carriesValidly M hm).clusterNotSim hΓ⟩
   rcases mem_union.1 hΓ with h | h
   · obtain ⟨l, hl, rfl⟩ := mem_image.1 h
-    exact ⟨A.isTerm.isVac_of_mem_links hm hl,
-      hc.notSim_of_mem_links l hl _ (hc.polymer_mem_of_mem_links l hl)⟩
-  exact ⟨A.isTerm.isVac_of_mem_vacuum hm h, hc.notSim_of_mem_vacuum Γ h⟩
+    exact A.isTerm.isVac_of_mem_links hm hl
+  exact A.isTerm.isVac_of_mem_vacuum hm h
 
 /-- At each retained cluster, the actual selection is nonempty and every link set
 contains its carrier ([WL] `lem:group-weight`). -/
