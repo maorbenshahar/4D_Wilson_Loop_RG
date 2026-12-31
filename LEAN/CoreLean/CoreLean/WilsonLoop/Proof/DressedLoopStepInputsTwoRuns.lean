@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -314,6 +315,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
+  have _ := @RetainedSmallField.DivergenceFormsOn.comb_of_mul_norm_le_one
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
