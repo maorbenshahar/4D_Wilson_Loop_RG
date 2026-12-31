@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.EnlargeSitesDistance
-public import CoreLean.WilsonLoop.Core.PieceChain
-public import CoreLean.WilsonLoop.Core.PieceIdentity
+public import CoreLean.WilsonLoop.Core.TermPieceChain
 public import CoreLean.WilsonLoop.Lattice.ComplexTransport
 public import CoreLean.WilsonLoop.Proof.GroupSum
 
@@ -14,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.GroupSum
 * `DressedLoopForm.Letter` indexes the letters by their value space. The traversal retains
   the order and orientations of the bonds. An insertion retains the outer variables.
 * `Letter.cubes` and `Letter.readingSet` are sets on the current grid, even for old insertions.
+* `Label.letterDomains` gives the domains of a letter before choosing a chain.
 * `Letter.piece` uses the Core coefficient except at the empty triple away from all components.
 
 ## Main statements
@@ -77,6 +77,34 @@ theorem mem_traversalBonds (hs : 0 < s) {b : Bond n} :
     omega
 
 end Traversals
+
+open Label.TermPieceChain
+
+/-- The domains of Supplement `def:letters`(iii) for reading set `D`, without choosing the
+fields of a chain. The first domain is the finer enlargement of `D_*` (Core `def:term-pieces`).
+At order zero we use the order-zero grid for this enlargement. -/
+def Label.letterDomains {C : CubeSystem} {k : ℕ} (ℓ : Label C k)
+    (𝒳 : Finset (Finset (C.pi k ℓ.ord_le).Idx)) (D : Finset (C.pi k ℓ.ord_le).Idx)
+    (σ : Fin 3 → Finset (C.pi k ℓ.ord_le).Idx) : ℓ.ChainDomains :=
+  let Y := Cubes.pieceDomain (fun X : 𝒳 ↦ X.val) D (pieceTriple (σ 0) (σ 1) (σ 2))
+  { Y₁ := (C.pi (k - 1) ((k.sub_le 1).trans ℓ.ord_le)).enlargeSites 1
+      ((C.pi k ℓ.ord_le).unionSites (Y 0))
+    Y₂ := Y 1
+    Y₃ := Y 2
+    Y := Y 3 }
+
+/-- The domains of Supplement `def:letters`(iii) agree with the final stage of a term chain
+with the same reading set exactly when the first domains agree. Core `def:term-pieces`
+prescribes the finer enlargement, while the chain carries `Y₁` as data. -/
+theorem Label.letterDomains_eq_pieceStages_iff {N k : ℕ} [NeZero N] {G : GaugeGroup N}
+    [CompactSpace G.carrier] {C : CubeSystem} {ℓ : Label C k} {P : ROperationParams}
+    {𝒳 : Finset (Finset (C.pi k ℓ.ord_le).Idx)} (A : ℓ.TermPieceChain G P 𝒳)
+    (σ : Fin 3 → Finset (C.pi k ℓ.ord_le).Idx) :
+    ℓ.letterDomains 𝒳 A.D σ = A.pieceStages (pieceTriple (σ 0) (σ 1) (σ 2)) 3 ↔
+      (ℓ.letterDomains 𝒳 A.D σ).Y₁ = A.Y₁ := by
+  constructor
+  · exact fun h ↦ congrArg Label.ChainDomains.Y₁ h
+  · exact fun h ↦ congrArg (fun Y₁ ↦ ({ ℓ.letterDomains 𝒳 A.D σ with Y₁ } : ℓ.ChainDomains)) h
 
 namespace DressedLoopForm
 
@@ -245,22 +273,21 @@ theorem CoversOuter.subset_readingSet {outerEnds anchors : Finset (Site C.size)}
 open ParamExp
 
 variable (𝒳 : Finset (Finset (C.pi k t.label.ord_le).Idx))
-  (Φ : t.label.ChainRegions → t.label.ChainParameters → E) (a : E)
+  (Φ : t.label.ChainDomains → t.label.ChainParameters → E) (a : E)
 
 local notation "ι" => CubeGrid.Idx (C.pi k t.label.ord_le)
 local notation "I₀" => Cubes.innerCubes (fun X : 𝒳 ↦ Subtype.val X)
 
 /-- The final domain `Y(σ)` of Supplement `def:letters`(iii), Core `def:term-pieces`. -/
 def domain (σ : Fin 3 → Finset ι) : Finset ι :=
-  Cubes.pieceDomain (fun X : 𝒳 ↦ X.val) L.readingSet (Label.outerCubes σ) 3
+  Cubes.pieceDomain (fun X : 𝒳 ↦ X.val) L.readingSet (pieceTriple (σ 0) (σ 1) (σ 2)) 3
 
 /-- The index domain `Yι(σ)` of Supplement `def:letters`(iii). -/
 def indexDomain (σ : Fin 3 → Finset ι) : Finset ι :=
-  Cubes.indexDomain (fun X : 𝒳 ↦ X.val) L.readingSet (Label.outerCubes σ) 3
+  Cubes.indexDomain (fun X : 𝒳 ↦ X.val) L.readingSet (pieceTriple (σ 0) (σ 1) (σ 2)) 3
 
-theorem pieceRegions_pair (σ : Fin 3 → Finset ι) :
-    (t.label.pieceRegions 𝒳 L.readingSet σ).pair = L.domain 𝒳 σ := by
-  exact Label.pieceRegions_pair _ _ _
+theorem letterDomains_Y (σ : Fin 3 → Finset ι) :
+    (t.label.letterDomains 𝒳 L.readingSet σ).Y = L.domain 𝒳 σ := rfl
 
 /-- The last domain lies in the three-layer enlargement of the index domain
 (Supplement `lem:letter-pieces`(ii)). -/
@@ -280,16 +307,21 @@ theorem away_empty : L.Away ∅ := by
 cutoffs (Supplement `def:letters`(ii)). The endpoint actions and the transported outer fields
 are part of `Φ`. -/
 def reading (σ : Fin 3 → Finset ι) (s : Fin 3 → ι → ℂ) : E :=
-  Φ (t.label.pieceRegions 𝒳 L.readingSet σ)
-    ((t.label.pieceRegions 𝒳 L.readingSet σ).parameters s)
+  Φ (t.label.letterDomains 𝒳 L.readingSet σ)
+    (pieceParameters (t.label.letterDomains 𝒳 L.readingSet σ) s)
 
 variable [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- The ordinary coefficient of a letter before the exception of Supplement
+`def:letters`(iii), with the three successive expansions of Core `def:term-pieces`. -/
+def pieceOf (σ : Fin 3 → Finset ι) : E :=
+  stagesCoeff I₀ σ (L.reading 𝒳 Φ σ)
 
 open Classical in
 /-- The piece of a letter (Supplement `def:letters`(iii)). Only the empty triple away from
 all components reads the separate value `a` at the argument. -/
 def piece (σ : Fin 3 → Finset ι) : E :=
-  if σ = (fun _ ↦ ∅) ∧ L.Away 𝒳 then a else Label.pieceOf 𝒳 L.readingSet σ Φ
+  if σ = (fun _ ↦ ∅) ∧ L.Away 𝒳 then a else L.pieceOf 𝒳 Φ σ
 
 theorem piece_empty_of_away (h : L.Away 𝒳) :
     L.piece 𝒳 Φ a (fun _ ↦ ∅) = a := by
@@ -297,14 +329,14 @@ theorem piece_empty_of_away (h : L.Away 𝒳) :
 
 /-- Every other triple has the ordinary coefficient (Supplement `def:letters`(iii)). -/
 theorem piece_eq_pieceOf {σ : Fin 3 → Finset ι} (h : ¬(σ = (fun _ ↦ ∅) ∧ L.Away 𝒳)) :
-    L.piece 𝒳 Φ a σ = Label.pieceOf 𝒳 L.readingSet σ Φ := by
+    L.piece 𝒳 Φ a σ = L.pieceOf 𝒳 Φ σ := by
   exact ite_eq_right h
 
 /-- Even the empty triple has the ordinary coefficient when its domains meet a component
 (Supplement `def:letters`(iii)). -/
 theorem piece_empty_of_meets {X : Finset ι} (hX : X ∈ 𝒳)
     (h : (X ∩ L.domain 𝒳 fun _ ↦ ∅).Nonempty) :
-    L.piece 𝒳 Φ a (fun _ ↦ ∅) = Label.pieceOf 𝒳 L.readingSet (fun _ ↦ ∅) Φ := by
+    L.piece 𝒳 Φ a (fun _ ↦ ∅) = L.pieceOf 𝒳 Φ (fun _ ↦ ∅) := by
   apply L.piece_eq_pieceOf
   exact fun he ↦ h.ne_empty (disjoint_iff_inter_eq_empty.1 (he.2 X hX))
 
@@ -313,10 +345,9 @@ variable [CompleteSpace E]
 /-- The ordinary empty coefficient at inner parameters one, cut off to its actual regions
 (Core `def:term-pieces`(iii)). -/
 theorem pieceOf_empty :
-    Label.pieceOf 𝒳 L.readingSet (fun _ ↦ ∅) Φ =
+    L.pieceOf 𝒳 Φ (fun _ ↦ ∅) =
       L.reading 𝒳 Φ (fun _ ↦ ∅) (fun _ ↦ (I₀).piecewise 1 0) := by
-  unfold Label.pieceOf
-  rw [Label.expansionPiece_empty]
+  simp only [pieceOf, stagesCoeff_succ, stagesCoeff_zero, Fin.tail, outerCoeff, coeff_empty]
   rfl
 
 open Classical in
@@ -325,10 +356,10 @@ open Classical in
 theorem sum_piece_eq_add :
     ∑ u ∈ (I₀)ᶜ.powerset, ∑ v ∈ (I₀)ᶜ.powerset, ∑ w ∈ (I₀)ᶜ.powerset, L.piece 𝒳 Φ a ![u, v, w] =
       (∑ u ∈ (I₀)ᶜ.powerset, ∑ v ∈ (I₀)ᶜ.powerset, ∑ w ∈ (I₀)ᶜ.powerset,
-        Label.pieceOf 𝒳 L.readingSet ![u, v, w] Φ) +
+        L.pieceOf 𝒳 Φ ![u, v, w]) +
       if L.Away 𝒳 then a - L.reading 𝒳 Φ (fun _ ↦ ∅) (fun _ ↦ (I₀).piecewise 1 0) else 0 := by
   have hzero (u v w : Finset ι) (i : Fin 3) (hi : ![u, v, w] i ≠ ∅) :
-      L.piece 𝒳 Φ a ![u, v, w] - Label.pieceOf 𝒳 L.readingSet ![u, v, w] Φ = 0 :=
+      L.piece 𝒳 Φ a ![u, v, w] - L.pieceOf 𝒳 Φ ![u, v, w] = 0 :=
     sub_eq_zero.mpr (L.piece_eq_pieceOf 𝒳 Φ a fun he ↦ hi (congrFun he.1 i))
   have he : ∅ ∈ (I₀)ᶜ.powerset := mem_powerset.2 (empty_subset _)
   rw [add_comm, ← sub_eq_iff_eq_add]
@@ -407,7 +438,7 @@ def PlainAgreement : Prop :=
 outer set (Supplement `lem:letter-pieces`(i), Core `def:term-pieces`(ii)). -/
 theorem pieceOf_eq_stagesCoeff (h : L.CompatibleReading 𝒳 Φ r f₁ f₂ f₃)
     {u v w : Finset ι} (hu : u ⊆ (I₀)ᶜ) (hv : v ⊆ (I₀)ᶜ) (hw : w ⊆ (I₀)ᶜ) :
-    Label.pieceOf 𝒳 L.readingSet ![u, v, w] Φ =
+    L.pieceOf 𝒳 Φ ![u, v, w] =
       stagesCoeff I₀ ![u, v, w] (fun s ↦ f₃ u v (s 0) (s 1) (s 2)) := by
   exact stagesCoeff_congr h.one_lt (h.actual u hu v hv w hw) (h.third u hu v hv)
     (h.agree u hu v hv w hw)

@@ -85,6 +85,48 @@ theorem InsertionGroup.traversalsAt_eq_placeTraversals {n : ℕ} {g : CubeGrid n
     W.traversalsAt s = placeTraversals γ s W.places :=
   rfl
 
+/-- Traversals meeting a family of cubes at a step, by the per-cube count of
+[WL] `sec:count` used for cross groups and polymers in `lem:cube-set-sizes`. -/
+theorem IsStepLoops.card_biUnion_traversalsMeeting_le {n m s a M : ℕ} [NeZero n] [NeZero m]
+    {κ : Type*} [DecidableEq κ] [Fintype κ] [Nonempty κ] {γ : κ → List (Bond n)}
+    {h : s * m = n} {ℓ : κ → Loop m} {Λ : ℝ} (hγ : IsStepLoops γ s m h ℓ Λ a)
+    {g : CubeGrid n} (hg : g.side = M * s) (hM : 1 ≤ M) (hMa : M + 2 ≤ a)
+    (Q : Finset g.Idx) :
+    (#(Q.biUnion (traversalsMeeting g γ s)) : ℝ) ≤ #Q * (4 * Λ * M) := by
+  calc
+    _ ≤ ∑ Δ ∈ Q, (#(traversalsMeeting g γ s Δ) : ℝ) := by exact_mod_cast card_biUnion_le
+    _ ≤ ∑ _Δ ∈ Q, 4 * Λ * M :=
+      sum_le_sum fun Δ _ ↦ hγ.card_traversalsMeeting_le g hg hM hMa Δ
+    _ = _ := by rw [sum_const, nsmul_eq_mul]
+
+/-- Counts along an arc, including an extended window ([WL] `lem:cubes-along-arc`,
+`lem:cube-set-sizes`(i),(ii)). Use the actual length after truncation at the
+perimeter. The traversal count is in units of `M`. -/
+theorem IsStepLoops.card_placeCubes_and_traversals_le {n m s a M : ℕ} [NeZero n] [NeZero m]
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond n)} {h : s * m = n}
+    {ℓ : κ → Loop m} {Λ : ℝ} (hγ : IsStepLoops γ s m h ℓ Λ a)
+    {g : CubeGrid n} (hg : g.side = M * s) (hM : 2 ≤ M) (ha : 16 * M ≤ a)
+    (c : κ) (A : CyclicArc (γ c).length) :
+    (#(placeCubes g γ (CyclicArc.places ⟨c, A⟩)) : ℝ) ≤ 9 * (A.len / (g.side : ℝ)) + 32 ∧
+      (#(placeTraversals γ s (CyclicArc.places ⟨c, A⟩)) : ℝ) / M ≤
+        A.len / (g.side : ℝ) + 1 := by
+  have hs : 0 < s := Nat.pos_of_mul_pos_left (hg ▸ g.side_pos : 0 < M * s)
+  have ha' : (16 : ℝ) * M ≤ a := by exact_mod_cast ha
+  have hm : (2 : ℝ) ≤ M := by exact_mod_cast hM
+  constructor
+  · refine (hγ.card_placeCubes_arc_le (by omega) g c A).trans ?_
+    have hseg : 16 * (A.len : ℝ) / (a * s) ≤ A.len / (g.side : ℝ) := by
+      rw [hg, Nat.cast_mul]
+      have hpos : 0 < a := by omega
+      rw [div_le_div_iff₀ (by positivity) (by positivity)]
+      nlinarith only [mul_le_mul_of_nonneg_right ha' (by positivity : 0 ≤ (A.len : ℝ) * s)]
+    rw [mul_div_assoc 8]
+    linarith
+  · rw [div_le_iff₀ (by positivity)]
+    refine (hγ.card_placeTraversals_arc_le c A).trans ?_
+    rw [add_mul, one_mul, hg, Nat.cast_mul]
+    exact add_le_add (le_of_eq (by field_simp)) hm
+
 namespace TermGroup
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k : ℕ}
@@ -287,12 +329,7 @@ theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
           ≤ #((g.meeting W.body).biUnion (traversalsMeeting g γ (C.L ^ (k + 1)))) := by
             rw [windowTraversals, hwin]
             exact_mod_cast card_le_card (placeTraversals_subset_biUnion hsub)
-        _ ≤ ∑ Δ ∈ g.meeting W.body, (#(traversalsMeeting g γ (C.L ^ (k + 1)) Δ) : ℝ) := by
-            exact_mod_cast card_biUnion_le
-        _ ≤ ∑ _Δ ∈ g.meeting W.body, 4 * Λ * C.M :=
-            sum_le_sum fun Δ _ ↦ hγ.card_traversalsMeeting_le g hside
-              (by exact_mod_cast hM1) hMa Δ
-        _ = _ := by rw [sum_const, nsmul_eq_mul]
+        _ ≤ _ := hγ.card_biUnion_traversalsMeeting_le hside hM0 hMa _
     rw [hK]
     calc (#(g.meeting W.body) : ℝ) + #(W.windowTraversals (C.L ^ (k + 1)) Λ) / C.M
         ≤ #(g.meeting W.body) + #(g.meeting W.body) * (4 * Λ * C.M) / C.M := by gcongr
@@ -331,30 +368,14 @@ theorem cubeSize_le [Finite κ] (hk' : k + 1 ≤ C.k) {m : ℕ} [NeZero m]
       rw [div_le_iff₀ (by positivity)]
       calc (A.len : ℝ) ≤ C.M * C.L ^ k * (σ + 4 * Λ * (σ + 1)) := hA
         _ = _ := by field_simp; ring
-    have hK : (#(W.cubeSet g Λ) : ℝ) ≤ #(g.meeting W.body) + (9 * X + 32) := by
-      calc (#(W.cubeSet g Λ) : ℝ) ≤ #(g.meeting W.body) + #(placeCubes g γ (W.window Λ)) := by
-            exact_mod_cast card_union_le _ _
-        _ ≤ _ := by
-          gcongr
-          rw [hwin]
-          refine (hγ.card_placeCubes_arc_le (Nat.mul_pos (pow_pos C.L_pos 2) hM0) g I.1 A).trans ?_
-          rw [hside]
-          have hL2 : (1 : ℝ) ≤ C.L ^ 2 := by nlinarith
-          have : 16 * (A.len : ℝ) / ((C.L ^ 2 * C.M : ℕ) * (C.L ^ (k + 1) : ℕ)) ≤ X := by
-            rw [show 16 * (A.len : ℝ) / ((C.L ^ 2 * C.M : ℕ) * (C.L ^ (k + 1) : ℕ)) =
-              16 / C.L ^ 2 * X by simp only [X]; push_cast; field_simp]
-            refine mul_le_of_le_one_left (by positivity) ?_
-            rw [div_le_one (by positivity)]
-            nlinarith
-          push_cast at this ⊢
-          have hX8 : 8 * (A.len : ℝ) / (C.M * C.L ^ (k + 1)) = 8 * X := by ring
-          linarith
-    have hT : (#(W.windowTraversals (C.L ^ (k + 1)) Λ) : ℝ) / C.M ≤ X + 2 := by
-      rw [windowTraversals, hwin, div_le_iff₀ (by positivity)]
-      refine (hγ.card_placeTraversals_arc_le I.1 A).trans ?_
-      have : (A.len : ℝ) / (C.L ^ (k + 1) : ℕ) = X * C.M := by simp only [X]; push_cast; field_simp
-      rw [this]
-      nlinarith
+    have hM2 : 2 ≤ C.M := (show 2 ≤ C.L from C.one_lt_L).trans
+      (Nat.le_self_pow (by have := C.eM₂_add_two_le; omega : C.eM ≠ 0) _)
+    obtain ⟨hK, hT⟩ := hγ.card_placeCubes_and_traversals_le hside hM2
+      (Nat.mul_le_mul_right _ (by nlinarith)) I.1 A
+    rw [← hwin, hside, Nat.cast_mul, Nat.cast_pow] at hK hT
+    have hU : (#(W.cubeSet g Λ) : ℝ) ≤ #(g.meeting W.body) + #(placeCubes g γ (W.window Λ)) := by
+      exact_mod_cast card_union_le _ _
+    rw [windowTraversals]
     have hv : Λ / C.L ≤ 1 / 81 := by
       rw [div_le_div_iff₀ hL0 (by norm_num)]
       linarith

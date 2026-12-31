@@ -3,10 +3,14 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.InnerRegularLayers
+import CoreLean.WilsonLoop.Proof.LayerComponentCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
+public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
@@ -420,6 +424,13 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
+  -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
+  -- included ([WL] `prop:large-field-weight`), for the nested labels of the terms.
+  have _ := @Label.IsNested.sum_innerΛ_layers_le
+  -- The sum of Core `eq:theorem-two` over the layers is paid by the numbers `𝖤(X)` of the
+  -- components and one torus allowance for the last layer, with the coefficient bounded by
+  -- `StepFrame.IsFor.cell_le` (the upper bound of `prop:large-field-weight`).
+  have _ := @CoreTerm.sum_layerCount_le_sum_cellCost
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
   have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor
   have _ := @ParameterConstants.TubeSetting.historyForm
@@ -427,6 +438,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
+  -- At B₀ ≥ 0 and κ ≥ κ_c + 1 the last density supplies the boundary estimate by
+  -- Core `eq:countable`. It remains to control the regular and action terms on the support.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
   -- On the selected last density, combine the three estimates on the support and integrate
   -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
   -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
@@ -439,6 +453,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- On the post-operation density of the chosen run, the chain comparison and the count
   -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- On the selected run take s = t₀.expNegConst. The same credits give the fixed
+  -- witness and the sum with the continued volume before grouping by label.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
   sorry
 
 open Filter Topology in

@@ -281,7 +281,7 @@ theorem exists_norm_blockBracket_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
     (by rw [one_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs]) hd₁ (by rwa [one_mul])
   rw [Complex.ofReal_one, one_pow, one_mul] at hA
   have hbar := norm_meanCurv_sub_le (X := X.toConfig) (y := y) hL hn a hG hμν
-    (Z := Z) (ω := ω / s ^ 2) (by positivity) fun z hz ↦
+    (Z := Z) (ω := ω / s ^ 2) fun z hz ↦
       (le_div_iff₀' (by positivity)).2 (hZ z hz)
   apply CubeGrid.norm_blockBracket_le
   intro x hx

@@ -55,7 +55,7 @@ The home of `CubeGrid.exists_subset_refine_meet_eq` is `Core/CubeUnionTwoGrids.l
 ## References
 
 * Core `def:step-regions`, `eq:new-omega`, `def:step-operation`.
-* [WL] `lem:matched-decomposition`; MathePhysics/4D_Wilson_Loop_RG#81.
+* [WL] `lem:matched-decomposition`.
 -/
 
 @[expose] public section

@@ -21,9 +21,9 @@ public import CoreLean.WilsonLoop.Proof.RootedSums
 
 The distance in (i) is in fine bonds. In (ii) we use the distance in any fixed units, with
 the conversion at the current step included in the rate. The value `⊤` covers a single loop.
-`HasWeightedSpeciesProduction` retains the full weight of the manuscript. The strong class
-records `madeWeight` without θ. For `HasSpeciesProduction` we therefore set θ to zero in
-the weights and pay for the current θ from the spare size exponent in each application.
+`FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction` retains the interaction
+weight fixed at production when comparing sizes. Dropping it by `θ(W) ≥ 0` also gives
+`HasSpeciesProduction`, sufficient for the old sum at the smaller size rate.
 
 ## References
 
@@ -325,20 +325,40 @@ variable {P : Set (TermGroup C γ t.label.ord_le)} {b : ℕ → ℝ}
 
 namespace HasWeightedSpeciesProduction
 
+/-- Transfer a bound at each traversal of the production step along a pointwise comparison
+of weights ([WL] `lem:cross-wrapping`(ii)). -/
+private theorem of_le {w : TermGroup C γ t.label.ord_le → ℝ≥0∞}
+    (hle : ∀ W ∈ P, F.productionWeight c W ≤ w W)
+    (hprod : ∀ j (hj : j ≤ k) (𝔪 : κ × ℕ),
+      ∑' W, {W | W ∈ P ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) (.inl 𝔪)}.indicator
+        w W ≤ ENNReal.ofReal (b j)) :
+    F.HasWeightedSpeciesProduction c P b := by
+  intro j hj m
+  refine le_trans ?_ (hprod j hj m)
+  exact tsum_le_tsum fun W ↦ Set.indicator_le_indicator' fun hW ↦ hle W hW.1
+
 /-- [WL] `lem:cross-wrapping`(ii) from the comparison of sizes by `lem:space-inclusion`
 and `eq:species-production` with the interaction weight. -/
 theorem of_madeWeight {H : FullDressedLoopForm t γ (d := d)}
     (hsize : ∀ W ∈ P, H.productionSize W ≤ H.madeSize W)
     (hprod : ∀ j (hj : j ≤ k) (𝔪 : κ × ℕ),
       ∑' W, {W | W ∈ P ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) (.inl 𝔪)}.indicator
-        (fun W ↦ ENNReal.ofReal (Real.exp (H.θ W)) * H.madeWeight c W) W ≤ ENNReal.ofReal (b j)) :
+        (H.productionMadeWeight c) W ≤ ENNReal.ofReal (b j)) :
     H.toDressedLoopForm.HasWeightedSpeciesProduction c P b := by
-  intro j hj m
-  refine le_trans ?_ (hprod j hj m)
-  refine tsum_le_tsum fun W ↦ Set.indicator_le_indicator' fun hW ↦ ?_
-  rw [productionWeight, FullDressedLoopForm.madeWeight, Real.exp_add, mul_assoc,
-    ENNReal.ofReal_mul (Real.exp_pos _).le, mul_assoc]
-  exact mul_le_mul' le_rfl (mul_le_mul' le_rfl (hsize W hW.1))
+  refine of_le ?_ hprod
+  intro W hW
+  rw [FullDressedLoopForm.productionMadeWeight_eq]
+  exact mul_le_mul' le_rfl (hsize W hW)
+
+/-- Forget the interaction weight in [WL] `eq:species-production` when `θ` is nonnegative
+on the species. -/
+theorem hasSpeciesProduction (h : F.HasWeightedSpeciesProduction c P b)
+    (hθ : ∀ W ∈ P, 0 ≤ F.θ W) : F.HasSpeciesProduction c P b := by
+  refine of_le (F := F.withoutTheta) (w := F.productionWeight c) ?_ h
+  intro W hW
+  refine mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl
+  exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (add_le_add (hθ W hW) le_rfl))
+    (Nat.cast_nonneg _)
 
 /-- Count a generation over any finite covering set of traversals of its step
 ([WL] `lem:cross-wrapping`(ii), (iii)). -/
@@ -386,15 +406,17 @@ theorem tsum_crossGroups_le [Fintype κ]
 
 end HasWeightedSpeciesProduction
 
-/-- Use the recorded clause of the strong class directly ([WL] `lem:cross-wrapping`(ii)). -/
+/-- The size comparison of [WL] `lem:cross-wrapping`(ii) for bounds given without `e^{θ(W)}`. -/
 theorem HasSpeciesProduction.of_madeWeight {H : FullDressedLoopForm t γ (d := d)}
     (hsize : ∀ W ∈ P, H.productionSize W ≤ H.madeSize W)
     (hprod : ∀ j (hj : j ≤ k) (𝔪 : κ × ℕ),
       ∑' W, {W | W ∈ P ∧ W.IsMadeAtStep j (hj.trans t.label.ord_le) (.inl 𝔪)}.indicator
         (H.madeWeight c) W ≤ ENNReal.ofReal (b j)) :
     H.toDressedLoopForm.HasSpeciesProduction c P b := by
-  refine HasWeightedSpeciesProduction.of_madeWeight (H := { H with θ := 0 }) hsize ?_
-  simpa only [Pi.zero_apply, Real.exp_zero, ENNReal.ofReal_one, one_mul] using! hprod
+  refine HasWeightedSpeciesProduction.of_le (F := H.withoutTheta) ?_ hprod
+  intro W hW
+  refine mul_le_mul' (le_of_eq ?_) (hsize W hW)
+  rw [show H.withoutTheta.θ W = 0 from rfl, zero_add]
 
 /-- Absorb θ into the spare size exponent of [WL] `eq:old-sum`. -/
 theorem IsDressed.supWeight_le_stepWeight [Fintype κ] {π : ∀ i, UnitaryRep G (d i)}
@@ -452,6 +474,24 @@ theorem IsDressed.oldSum_le [Fintype κ] {π : ∀ i, UnitaryRep G (d i)}
 end DressedLoopForm
 
 open DressedLoopForm in
+/-- The strong class supplies both weighted species estimates once the production sizes
+dominate the current sizes ([WL] `lem:space-inclusion`, `lem:cross-wrapping`(ii)). -/
+theorem FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction [Fintype κ]
+    {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
+    (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
+    H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsCrossSpecies W}
+      (fun j ↦ (bs j).crossProductionBound) ∧
+    H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsWrappingSpecies W}
+      (fun j ↦ (bs j).wrapProductionBound) := by
+  constructor
+  · exact HasWeightedSpeciesProduction.of_madeWeight (fun W hW ↦ hsize W hW.1)
+      fun j hj m ↦ h.tsum_madeWeight_cross_le hZ j hj (.inl m)
+  · exact HasWeightedSpeciesProduction.of_madeWeight (fun W hW ↦ hsize W hW.1)
+      fun j hj m ↦ h.tsum_madeWeight_wrapping_le hZ j hj (.inl m)
+
+open DressedLoopForm in
 /-- The strong class supplies both θ-free species estimates once the production sizes
 dominate the current sizes ([WL] `lem:space-inclusion`, `lem:cross-wrapping`(ii)). -/
 theorem FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction [Fintype κ]
@@ -463,10 +503,8 @@ theorem FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction [Fintype κ]
       (fun j ↦ (bs j).crossProductionBound) ∧
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsWrappingSpecies W}
       (fun j ↦ (bs j).wrapProductionBound) := by
-  constructor
-  · exact HasSpeciesProduction.of_madeWeight (fun W hW ↦ hsize W hW.1)
-      fun j hj m ↦ h.tsum_madeWeight_cross_le hZ j hj (.inl m)
-  · exact HasSpeciesProduction.of_madeWeight (fun W hW ↦ hsize W hW.1)
-      fun j hj m ↦ h.tsum_madeWeight_wrapping_le hZ j hj (.inl m)
+  obtain ⟨hx, hw⟩ := h.hasWeightedSpeciesProduction hZ hsize
+  exact ⟨hx.hasSpeciesProduction fun W hW ↦ h.θ_nonneg W hW.1,
+    hw.hasSpeciesProduction fun W hW ↦ h.θ_nonneg W hW.1⟩
 
 end CoreLean.WilsonLoop

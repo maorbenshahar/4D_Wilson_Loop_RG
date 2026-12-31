@@ -63,9 +63,10 @@ theorem productionConstant_nonneg {ν Cα : ℝ} (β₀ : ℝ) (hν : 0 ≤ ν) 
   unfold productionConstant
   positivity
 
-/-- [WL] `cor:production-bound`, last assertion, with `3/2` in place of `2` to allow
-for the groups of the operation. Use any sufficiently small common upper bound `δ`
-for `ρ` and `ϖ`. Here `K` is the box count and `E` is the old sum. -/
+/-- [WL] `cor:production-bound` bounds the right side of `eq:size-bound` by
+`(3/2) C_{S'} ρ_{k+1}`, leaving `(1/2) C_{S'} ρ_{k+1}` for the operation.
+Use any sufficiently small common upper bound `δ` for `ρ` and `ϖ`. Here `K` is the box
+count and `E` is the old sum. -/
 theorem eventually_sizeBoundTotal_le {ν Cα Cβ CE K : ℝ} (β₀ : ℝ)
     (hν : 0 < ν) (hα : 0 < Cα) (hβ : 0 ≤ Cβ) (hCE : 0 ≤ CE) (hK : 0 ≤ K) :
     ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ ρ ρ' ϖ E : ℝ, 0 ≤ ρ → ρ ≤ δ → 0 ≤ ϖ → ϖ ≤ δ →

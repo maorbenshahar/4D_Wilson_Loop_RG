@@ -508,9 +508,9 @@ for the clauses not yet formalised):
   step `j + 1` converge absolutely, there are none on the term without large-field regions, and
   at every traversal `𝔫` of the step those whose index has a member with `𝔫` in an interval sum
   to at most `C_lt τ̂_{j+1}²` (`b.localBound (j + 1)`); and those of the step `n = j + 1` cost at
-  most `C_□ M R_n C_lt τ̂_n²` per cube of side `M R_n` of `Z_n` (`c.Cblock`, with the count
-  `#_n(Z_n)` of `CubeSystem.rCubeCount`), the form in which the proof of `lem:term-bound` reads
-  Supplement `S-prop:attached`(iii);
+  most `C_□ Λ_* M R_n τ̂_n²` per cube of side `M R_n` of `Z_n`. The proof of `lem:term-bound`
+  counts `#_n(Z_n)` cubes (`CubeSystem.rCubeCount`) and takes `C_□` to be a fixed multiple
+  of `C_lt` (see `DressedLoopConstants.Cblock`).
 * (vii) the domain of every group is connected through cubes which touch, its geometric count is at
   most `u_⋆` times its size, `#_j(X_W) + n_j(W)/M ≤ u_⋆ σ(W)` (`unitConstant`), and the domains of
   two incompatible groups have a point in common (their sites are within distance one); the space of
@@ -594,8 +594,9 @@ structure IsDressed (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : �
       (fun X ↦ ‖F.localTerm j X‖) X ≤ b.localBound (j + 1 : ℕ)
   /-- **The local terms per cube** ([WL], the proof of `lem:term-bound`, and `eq:lifetime-cost`;
   Supplement `S-prop:attached`(iii)): the local terms of the step `n = j + 1` cost at most
-  `C_□ M R_n C_lt τ̂_n²` per cube of side `M R_n` of `Z_n`.  Derived in [WL] from the localisation
-  of the local terms; a field until that is formalised.  The count `#_n(Z_n)`
+  `C_□ Λ_* M R_n τ̂_n²` per cube of side `M R_n` of `Z_n`. Here `c.Cblock * b.localBound n`
+  accounts for `C_□ Λ_* τ̂_n²`. This remains a field until the localisation argument of [WL]
+  is formalised. The count `#_n(Z_n)`
   (`CubeSystem.rCubeCount`) counts the cubes of `𝗋_n` contained in `Z_n`, which are the cubes of
   which `Z_n` consists when it is a union of them (`Label.ConfinedRelics.isUnion_r_Z`, for the
   labels of the construction; Core `lem:region-cascade`(i)), and then

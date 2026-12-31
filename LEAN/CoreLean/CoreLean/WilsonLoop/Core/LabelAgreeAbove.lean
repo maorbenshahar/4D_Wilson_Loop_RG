@@ -14,8 +14,8 @@ the indices are compared in the same way (`CubeSystem.MarksAgreeAbove`,
 `CubeSystem.IsTrivialBelowAt`).  At a constant `b` these are the notions of
 `Core/LabelAgreeFrom.lean`.
 
-This is the bookkeeping of the twin terms of [WL] `lem:matched-decomposition` for a term on which
-an operation of the old order `1` has acted.  The twin does not perform these operations: the large
+For the label version of [WL] `lem:matched-decomposition`, we replay a term on which an
+operation of the old order `1` has acted. The twin omits these operations. The large
 fields of a component on which one has acted are born later in the twin, so that the birth scale
 depends on the site.  The relation therefore leaves out what such an operation adds, for a set `O`
 of orders of operations:
@@ -67,7 +67,7 @@ dependents of those files a rebuild.
 
 * Core `def:label`, `def:step-regions`, `lem:step-gluing`, `def:local-density`, the new label after
   `lem:r-integrals`, `lem:operation-gluing`.
-* [WL] `lem:matched-decomposition`; MathePhysics/4D_Wilson_Loop_RG#81.
+* [WL] `lem:matched-decomposition`.
 -/
 
 @[expose] public section

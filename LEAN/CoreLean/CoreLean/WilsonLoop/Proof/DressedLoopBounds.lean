@@ -23,9 +23,10 @@ made at the step (`eq:production-clause`, `eq:species-production`).
   `eq:cross-bound` and `eq:sup-clause`.
 * `CoreLean.WilsonLoop.DressedLoopConstants`: the constants of the clauses (the reserve `ν`, the
   rates `c_att`, `c'_*`), with the rate `η_w` of the tail weights.
-* `CoreLean.WilsonLoop.DressedLoopConstants.AttachedCondition`: the condition
-  `eq:attached-condition` on the cost of the local terms per cube, which
-  `DressedLoopConstants.attachedCondition_of_le_one` derives from `C_□ C_lt τ̂_n² ≤ 1`.
+* `CoreLean.WilsonLoop.DressedLoopConstants.AttachedCondition` expresses the cost per cube in
+  `eq:attached-condition`, `C_□ Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`. Here `C_□` is a fixed multiple of
+  `C_lt`. With `τ n = τ̂_n²` the coefficient is `Cblock = C_□ Λ_*`.
+  `DressedLoopConstants.attachedCondition_of_le_one` derives the bound from `C_□ Λ_* τ̂_n² ≤ 1`.
 * `CoreLean.WilsonLoop.DressedLoopBounds`: the numbers of the bounds at a step.
 * `CoreLean.WilsonLoop.insertionBound`: the right side of `eq:insertion-bound`.
 * `CoreLean.WilsonLoop.ordinaryInsertionBound`: the right side of `eq:insertion-bound` with the
@@ -71,12 +72,11 @@ wrapping insertions and the rate `c'_* ≤ ν_e/4` of the marks, with the extent
 `eq:space-of-step` (`stepNbhd`): `c_𝖿` of the radius `𝖺_n` (`eq:step-radius`), `c_F ∈ (0, 1]`, and
 the Hölder exponent `β_d ∈ (0, 1)` of the Core.  [WL] gives `c_𝖿` as
 `min{c_mv c_a c_𝔈/(16(1 + β₀)), 1/(16 C_J)}/B_♯` from constants of the Core which are not
-formalised; here it is a positive constant.  The constant `C_fam` of the attached families
-(`eq:carry-product`) and the constant `C_□` of the local terms per cube of side `M R_n` (the proof
-of `lem:term-bound`) are constants of the class as well; that they do not depend on `c_𝒞` (they
-are in this structure, which `DressedRunConstants.AmplitudeLE` keeps fixed) is our reading of
-[WL], which fixes `C_w = C_fam + 1` before the bound on `γ_q` (`app:constants`, the remark after
-`eq:attached-weight`).  The rate of the tail weights is
+formalised. Here it is a positive constant. `DressedRunConstants.AmplitudeLE` fixes both
+`C_fam` of the attached families (`eq:carry-product`) and `Cblock` in the cost per cube.
+The traversal bound includes `C_lt` and can vary with `c_𝒞` (`eq:scalar-bounds`, `app:constants`).
+[WL] fixes `C_w = C_fam + 1` before the bound on `γ_q` (the remark after `eq:attached-weight`).
+The rate of the tail weights is
 `η_w = 5ν/(16 Λ_*)` (`tailRate`).  [WL] fixes `ν` with `Λ_*` (`app:conditions`); the statements
 about the run take the rates independent of the representations as well
 (`DressedRunConstants.AmplitudeLE`). The constants of the bounds (`C_χ`, `C_c`, `C_{S'}`, …) enter
@@ -114,11 +114,11 @@ structure DressedLoopConstants (Λ : ℝ) where
   of Supplement `S-eq:carry-bound`, independent of the term and the step. -/
   Cfam : ℝ
   Cfam_nonneg : 0 ≤ Cfam
-  /-- The constant of the local terms per cube of side `M R_n` ([WL], the proof of
-  `lem:term-bound`): the local terms of the step `n` cost at most `C_□ M R_n C_lt τ̂_n²` per cube
-  of side `M R_n` of the region of large fields, where [WL] has `C_□ = 8 Λ_*` after increasing
-  `C_lt` by a fixed factor (at most `4 Λ_* M R_n` traversals per cube, and the exponential tail of
-  Supplement `S-eq:exposed-bound`). -/
+  /-- The factor in the cost `Cblock M R_n τ n` per cube of side `M R_n`. In [WL]
+  `lem:term-bound`, the traversal count and the tail of Supplement `S-eq:exposed-bound` give
+  `C_□ Λ_* M R_n τ̂_n²` with `C_□ = d C_lt` for a sufficiently large fixed `d`. Thus
+  `Cblock = C_□ Λ_*` for `τ n = τ̂_n²`. Since `runBounds` takes `localBound n = C_lt τ̂_n²`,
+  the same cost there uses `Cblock = d Λ_*`. -/
   Cblock : ℝ
   Cblock_nonneg : 0 ≤ Cblock
 
@@ -147,16 +147,16 @@ theorem tailRate_pos (hΛ : 0 < Λ) : 0 < c.tailRate := by
 theorem extentRate_pos : 0 < extentRate c.ν Λ := by
   linarith [c.catt_pos, c.catt_le]
 
-/-- **[WL] `eq:attached-condition`** at the steps `n ≤ k`, with a factor `w`, for the bounds
-`τ n = C_lt τ̂_n²` of the local terms of the steps (`DressedLoopBounds.localBound`): the local terms
-of the step `n` cost at most `w` times the history volume of a cube of side `M R_n`,
-`C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` (`C_□ = c.Cblock`).  [WL] has `w = 1`. -/
+/-- **[WL] `eq:attached-condition`** at the steps `n ≤ k`, with a factor `w`. The local terms
+cost at most `w` times the history volume of a cube of side `M R_n`. In the notation of
+`lem:term-bound` this is `C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` with `w = 1` in [WL].
+The product `c.Cblock * τ n` accounts for `C_□ Λ_* τ̂_n²` (see `Cblock`). -/
 def AttachedCondition (C : CubeSystem) (τ : ℕ → ℝ) (w : ℝ) (k : ℕ) : Prop :=
   ∀ n ≤ k, c.Cblock * (C.M * C.R n) * τ n ≤ w * (C.L ^ 4 * (C.M * C.R n) ^ 4)
 
-/-- **[WL] `eq:attached-condition` from `C_□ C_lt τ̂_n² ≤ 1`** (the end of the proof of
-`lem:term-bound`): since `M R_n ≥ 1` and `L ≥ 1`, `C_□ M R_n τ_n ≤ M R_n ≤ L⁴ (M R_n)⁴`, so the
-condition holds with every factor `w ≥ 1` as soon as `C_□ τ_n ≤ 1` at the steps `n ≤ k`. -/
+/-- **[WL] `eq:attached-condition` from `C_□ Λ_* τ̂_n² ≤ 1`** (end of the proof of
+`lem:term-bound`). If `c.Cblock * τ n ≤ 1`, the cost per cube is at most `M R_n`, hence at
+most `L⁴ (M R_n)⁴` since `M R_n ≥ 1` and `L ≥ 1`. This suffices for every `w ≥ 1`. -/
 theorem attachedCondition_of_le_one {C : CubeSystem} {τ : ℕ → ℝ} {w : ℝ} {k : ℕ} (hw : 1 ≤ w)
     (h : ∀ n ≤ k, c.Cblock * τ n ≤ 1) : c.AttachedCondition C τ w k := by
   intro n hn
