@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -414,6 +415,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
   have _ := @twoRunInputs_moved_families
+  -- Supply the data from the local bounds at a real point of the family.
+  have _ := @ChangeOfBase.exists_data_of_local
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
