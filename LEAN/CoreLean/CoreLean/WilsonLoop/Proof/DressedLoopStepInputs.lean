@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
@@ -433,6 +434,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
 for [WL] `eq:term-majorant`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
+  -- Its regular premise: the first family with the actual cut-off functions, the part of
+  -- `φ_j` outside `(Λ_j^{∼-1})^∼` paid by the layer `j` ([WL] `prop:large-field-weight`).
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isNested.{0}
+  -- Without the collar part when the term's `φ_j` vanish outside `(Λ_j^{∼-1})^∼`.
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isRegionCutoff.{0}
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
