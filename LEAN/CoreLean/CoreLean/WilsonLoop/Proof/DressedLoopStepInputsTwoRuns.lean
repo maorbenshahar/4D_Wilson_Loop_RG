@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
+import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
@@ -81,6 +82,8 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @TensorDivergence.norm_pairing_le
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
+  have _ := @MultiscaleAverages.exists_Q2step_one_rows
   trivial
 
 /-- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin.
