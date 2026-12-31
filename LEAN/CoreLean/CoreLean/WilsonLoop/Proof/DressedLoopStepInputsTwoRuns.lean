@@ -565,9 +565,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_scaled_activities : True := by
 
 /-- Supplement `prop:data-operators`(i), (iii) on the two local sequences. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_local_data_operators : True := by
-  have _ := @HasBlockKernelBound.delta.{0}
-  have _ := @WalkLocal.LocalSpec.data_separation
-  have _ := @Lattices.SeqDom.data_defect_sum_le
+  have _ := @HasBlockKernelBound.add_transpose_add.{0}
   have _ := @exists_two_run_data_bounds
   trivial
 
