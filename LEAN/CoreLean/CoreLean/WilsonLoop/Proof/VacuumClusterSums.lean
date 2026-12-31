@@ -29,10 +29,13 @@ take as input.
 ## Implementation notes
 
 * The cluster weights are those of the gas of all unions of cubes with the activities extended by
-  zero (`Cubes.clusterWeight`), so the condition of Kotecký and Preiss is checked at every union of
-  cubes, also at those outside `P` and at the empty union, where both sides vanish.
-* The multiplicities of a multiset count in its volume `N(𝒞)` (`Cubes.clusterVolume`), as the
-  weight `e^{d(Γ)}` of the gas is the sum of the weights of the polymers of `Γ` with multiplicity.
+  zero (`Cubes.clusterWeight`), so the condition of Kotecký and Preiss is checked at every union
+  `Y` of cubes, also at those outside `P`.  At the empty union `Y = ∅` both sides vanish: the only
+  union incompatible with `∅` is `∅` itself, which is not a polymer (the polymers are
+  connected, hence nonempty), so its activity is `0`; and `c #(∅) = 0`.
+* The multiplicities of a multiset count in its volume `N(𝒞)` (`Cubes.clusterVolume`): the
+  exponent `d(Γ)` of the gas is additive, the sum of the exponents of the polymers of `Γ` with
+  multiplicity, so the weight `e^{d(Γ)}` is the product of their exponential weights.
 
 ## References
 
