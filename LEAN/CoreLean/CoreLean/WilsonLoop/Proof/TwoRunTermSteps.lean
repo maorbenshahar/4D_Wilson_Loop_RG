@@ -1,7 +1,12 @@
 module
 
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
+import CoreLean.WilsonLoop.Core.InterpolatedOperators
+import CoreLean.WilsonLoop.Core.InterpolatedPotentials
+import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
+public import CoreLean.WilsonLoop.Core.ArtefactIncrement
+public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 
@@ -303,6 +308,12 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation
+  -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
+  -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
+  -- squares.
+  have _ := @exists_norm_actionTerm_expMul_sub_le
+  have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
+  have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
@@ -332,6 +343,44 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_parameter_fields
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_remainder
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_integrals
+  -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
+  -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
+  -- data with the interpolated potentials are in the setting of the lemma.
+  have _ := @ConditioningOperators.condTerm_lineMap.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.condTerm_lineMap_zero.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.condTerm_lineMap_one.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.isCondIntegrable_lineMap_zero_iff.{0, 0, 0, 0}
+  have _ := @ConditioningOperators.isCondIntegrable_lineMap_one_iff.{0, 0, 0, 0}
+  have _ := @paramIntegral_lineMap_zero.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @paramIntegral_lineMap_one.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.of_isWalkBounded.{0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.mono.{0, 0, 0}
+  have _ := @IsActivityOperators.lineMap.{0, 0, 0, 0, 0, 0}
+  have _ := @IsActivitySetting.addSmulPotential_of_hasPotentialBounds.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @FluctuationData.IsData.addPotential_of_hasPotentialBounds.{0, 0, 0, 0, 0, 0}
+  have _ := @DomainGeometry.HasPotentialBounds.of_isFurtherPotential.{0, 0, 0, 0}
+  have _ := @DomainGeometry.HasPotentialBounds.comp.{0, 0, 0, 0, 0}
+  -- Supplement `lem:interpolated-activities`: the bound of the terms of the interpolated data, of
+  -- the terms of each run with the same constants, the endpoints `λ = 0, 1` (run A, run B), and
+  -- the closeness of coincident or interchanged runs.
+  have _ := @interpolatedActivityThreshold_pos
+  have _ := @IsActivitySetting.isFactorTermBoundedOn_interpolated.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @IsActivitySetting.isFactorTermBoundedOn_pair_interpolated.{0, 0, 0, 0, 0, 0, 0, 0}
+  have _ :=
+    @IsActivitySetting.isFactorTermBoundedOn_of_le_interpolatedActivityThreshold.{0, 0, 0, 0, 0, 0,
+      0, 0}
+  have _ :=
+    @FluctuationData.paramTerm_addSmulPotential_interpolatedOperators_zero.{0, 0, 0, 0, 0, 0, 0, 0,
+      0, 0}
+  have _ := @FluctuationData.activity_paramTerm_interpolatedOperators_one_scaled.{0, 0, 0, 0, 0, 0,
+    0, 0}
+  have _ := @ConditioningOperators.IsOpClose.refl.{0, 0, 0}
+  have _ := @ConditioningOperators.IsOpClose.symm.{0, 0, 0}
+  have _ := @ActivityConditions.double
+  -- Supplement `lem:curvature-term`, for `prop:form-defect`: the identity and the estimate.
+  have _ := @MultiscaleAverages.hessBil_defect_on_eq
+  have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
+  have _ := @MultiscaleAverages.exists_curvatureTerm_sources
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities

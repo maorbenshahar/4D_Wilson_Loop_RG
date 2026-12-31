@@ -258,6 +258,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_letter_pieces
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_piece_locality
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
@@ -271,6 +272,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_scaled_activities
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_data_operators
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_local_data_operators
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_form_lift
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_bounds
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge

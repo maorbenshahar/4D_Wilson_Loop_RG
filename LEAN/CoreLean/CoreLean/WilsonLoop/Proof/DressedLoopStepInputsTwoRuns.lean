@@ -6,6 +6,8 @@ import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.DataOperatorTranspose
+import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
@@ -15,6 +17,7 @@ public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
@@ -94,7 +97,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_block_kernels : True := by
   trivial
 
 theorem exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation : True := by
-  -- Supplement `S-lem:difference-near-function` (i), for the two-run potentials.
+  -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
   have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   trivial
 
@@ -109,6 +112,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_data_operators : True := by
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  trivial
+
+theorem exists_isFullyDressedLoop_newLoop_inputs_local_data_operators : True := by
+  -- Supplement `prop:data-operators`(i), (iii) on the two local sequences.
+  have _ := @HasBlockKernelBound.delta.{0}
+  have _ := @WalkLocal.LocalSpec.data_separation
+  have _ := @Lattices.SeqDom.data_defect_sum_le
+  have _ := @exists_two_run_data_bounds
   trivial
 
 /-! ## Lifts and defects -/
@@ -228,6 +239,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_change_of_base : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := by
   -- Supplement `lem:two-lattice-products` for the local products in
   -- `prop:two-run-gradients`, before applying `eq:tensor-form`.
+  have _ := @straightLift_one_apply
+  have _ := @isUnitStencil_straightLiftWeight
+  have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
 

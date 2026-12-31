@@ -127,7 +127,9 @@ omit [CompactSpace G.carrier] in
 theorem wilsonInnerWeight_sub_boxActionWeight_mem_Icc (p : Site C.size × Fin 4 × Fin 4) :
     (ℓ.wilsonInnerWeight X - ℓ.boxActionWeight X) p ∈ Set.Icc (0 : ℝ) 1 := by
   refine ⟨sub_nonneg.2 (boxActionWeight_le_wilsonInnerWeight p),
-    (sub_le_self _ (boxActionWeight_mem_Icc p).1).trans (wilsonInnerWeight_le_one p)⟩
+    (sub_le_self _ (boxActionWeight_mem_Icc p).1).trans ?_⟩
+  unfold wilsonInnerWeight
+  split <;> norm_num
 
 omit [CompactSpace G.carrier] in
 /-- **The plaquettes of the third bracket** (Core, `lem:wilson-tail`(3)): where `χ_in - ζ_X` does
@@ -137,8 +139,11 @@ theorem wilsonInnerWeight_eq_one_of_sub_boxActionWeight_ne_zero {p : Site C.size
     ℓ.wilsonInnerWeight X p = 1 ∧ (p.2.1 < p.2.2 → p ∈ ℓ.wilsonBoxPlaquettes X) := by
   have hpos := (boxActionWeight_mem_Icc (ℓ := ℓ) (X := X) p).1
   have hlt := lt_of_le_of_ne (boxActionWeight_le_wilsonInnerWeight p) (Ne.symm (sub_ne_zero.1 hp))
-  have h₁ : ℓ.wilsonInnerWeight X p = 1 :=
-    (wilsonInnerWeight_eq_zero_or_one p).resolve_left fun h ↦ (h ▸ hlt).not_ge hpos
+  have h₁ : ℓ.wilsonInnerWeight X p = 1 := by
+    unfold wilsonInnerWeight at hlt ⊢
+    split_ifs at hlt ⊢
+    · rfl
+    · exact (hlt.not_ge hpos).elim
   exact ⟨h₁, fun h ↦ mem_filter.2 ⟨mem_plaquettesIn.2 ⟨h, fun z hz ↦ by_contra fun h' ↦
     one_ne_zero (h₁.symm.trans (wilsonInnerWeight_eq_zero_of_notMem hz h'))⟩,
     fun h' ↦ hp (sub_eq_zero.2 (h₁.trans h'.symm))⟩⟩

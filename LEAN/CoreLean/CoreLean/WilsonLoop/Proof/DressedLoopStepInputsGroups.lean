@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 public import CoreLean.WilsonLoop.Proof.OperationLetters
+import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -17,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
 /-!
 # Groups of the step — [WL] `def:groups-of-step`, `prop:regrouping`
@@ -385,6 +387,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_letter_pieces : True := by
   have _ := @DressedLoopForm.Letter.norm_piece_empty_le_of_away
   trivial
 
+theorem exists_isFullyDressedLoop_newLoop_inputs_piece_locality : True := by
+  -- Remove distant seeds before comparing the chains (Supplement `lem:piece-locality`).
+  -- The inner cubes agree on the common domain, and the exceptional piece reads the argument.
+  have _ := @DressedLoopForm.Letter.domains_eq_of_not_notSim.{0}
+  have _ := @DressedLoopForm.Letter.mem_innerCubes_iff_of_bodyDistance
+  have _ := @DressedLoopForm.Letter.away_iff_of_bodyDistance
+  have _ := @DressedLoopForm.Letter.piece_empty_eq_of_bodyDistance
+  trivial
+
 theorem exists_isFullyDressedLoop_newLoop_inputs_operation_expansion : True := by
   -- Expand the links and the quotient for each local factor (Supplement `def:letter-parts`(iii),
   -- `lem:marked-seeds`, `eq:operation-expansion`), then sum the weights of the domains in H
@@ -411,6 +422,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
   have _ := @norm_collarFactor_le
   have _ := @Cubes.collar_cost_le_one
   have _ := @Cubes.PolymerKPInput.of_forall
+  -- The uniform KP bounds of `PolymerKPInput.of_forall` at the vacuum clusters of the step: Core
+  -- `lem:fluctuation-kp`(iv) on the finite families of clusters incompatible with each union.
+  have _ := @CubeGrid.IsVacuumBounded.weightedClusterBound
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight_on.{0}
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   trivial

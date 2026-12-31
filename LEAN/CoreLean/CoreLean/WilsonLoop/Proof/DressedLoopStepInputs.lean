@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
-public import CoreLean.WilsonLoop.Proof.BackgroundAverages
+public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
@@ -421,6 +422,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   trivial
 
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
+  -- Core `eq:countable` supplies the boundary estimate on the whole stopping label
+  -- for [WL] `eq:term-majorant`.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
@@ -455,8 +459,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_supremum : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_flat_history : True := by
   -- The averages `V*_i = M^i(U_{n+1})` of the background of the flat term are fields of the flat
   -- terms of the orders `i ≤ n`, at which the clauses of the old forms are read
-  -- (`lem:background-averages`): the test functions are one there, the fine plaquettes obey the
-  -- sharp bound, the averages have a history, and the integrands do not vanish.
+  -- (`lem:background-averages`, for small `γ`): the test functions are one there, `U_{n+1}` is the
+  -- background of the averages, the fine plaquettes obey the sharp bound, and a flat term has a
+  -- field over them, with a history along its formation, at which its integrand does not vanish.
+  have _ := @PreCouplingConstants.eventually_hasBackgroundAverages
   have _ := @Label.Formation.exists_isFlat
   have _ := @Label.NoLargeFields.backgroundField_eq
   have _ := @HistoryTests.IsFlatBackground.mono

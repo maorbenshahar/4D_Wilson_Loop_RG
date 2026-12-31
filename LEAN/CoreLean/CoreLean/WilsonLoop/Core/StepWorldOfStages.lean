@@ -116,7 +116,7 @@ structure RegionFacts [ConnectedSpace G.carrier] {Z : RegionAction S} (Y : Regio
   uncut : ∃ Cu cu : ℝ, UncutTermsHold.{0, 0} S.hG S.K S.eMc Cu cu D S.𝔫.F C.eM S.𝔫.mw S.𝔫.γ S.𝔫.CD κ T.K₂ Y.Crr Y.cR Y.β T.ch Y.c₂ γ hγ
   radii : ∀ n < C.k, ∀ {A : ℝ}, A = s.α₀ (n + 1) + s.α₁ (n + 1) → (0 < Y.k₁ * A ∧ 0 < A ∧ Y.k₁ * A ≤ Y.k₃ * A) ∧
     (0 ≤ 5 / 4 * s.turnRadius C.k T.cθ (n + 1) ∧ 5 / 4 * s.turnRadius C.k T.cθ (n + 1) < s.turnRadius C.k (2 * T.cθ) (n + 1) ∧ ∀ m, 1 ≤ m → m ≤ n + 1 → s.turnRadius C.k T.cθ m ≤ 5 / 4 * s.turnRadius C.k T.cθ (n + 1)) ∧
-    (∀ l ≤ n + 1, T.Kτ * T.Kα * s.ε l ≤ Y.k₁ * A ∧ s.α₁ l / T.f ≤ A ∧ s.α₀ l / T.f / T.CJ ≤ Y.k₃ * A) ∧ Y.k₁ * A + (2 * A + A) + (Y.k₃ * A + A) ≤ Y.a
+    (∀ l ≤ n + 1, T.cr * (s.α₀ l / T.f) ≤ Y.k₁ * A ∧ s.α₁ l / T.f ≤ A ∧ s.α₀ l / T.f / T.CJ ≤ Y.k₃ * A) ∧ Y.k₁ * A + (2 * A + A) + (Y.k₃ * A + A) ≤ Y.a
   move : ∀ (op : ℕ → ROperationParams) (s₀ : ℝ), ∀ n < C.k, ∀ S' : SeqDom, S'.L = C.L →
     StepMoveNums (T.consts s hα op s₀) n Z.c₀ Z.C₀ (2 * Y.ct * s.α₀ n) (nearFactor S' n S.F
         (4 * Label.reach C n)) fun m => T.cmv * s.α₀ (min m C.k)
@@ -131,14 +131,14 @@ structure RegionFacts [ConnectedSpace G.carrier] {Z : RegionAction S} (Y : Regio
 theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S}
     (Y : RegionStage T Z) (s : StepNumbers) (hα : ∀ i ≤ C.k,
     0 < s.α₀ i ∧ 0 < s.α₁ i) (𝓕 : RelicClasses N C)
-    (op : ℕ → ROperationParams) (s₀ : ℝ) {ℓr : ℝ} (hℓ : (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ ellT C.L C.mT) {γ : ℝ}
+    (op : ℕ → ROperationParams) (s₀ : ℝ) (nb : BaseNumbers) {ℓr : ℝ} (hℓ : (C.M : ℝ) ≤ ℓr ∧ ℓr ≤ ellT C.L C.mT) {γ : ℝ}
         {hγ : 0 < γ} (hs : s.IsAdmissible { D with γ := γ, γ_pos := hγ } C) (hF : T.Facts s)
         (hY : T.RegionFacts Y s hα γ hγ) (hκs : s.κs ≤ 1 / 4) (hM₂ : S.eMc ≤ C.eM₂) (hMM :
         (C.L + 9) * C.M₂ ≤ C.M) (hsize : 20 * C.M * C.L ^ C.k < C.size) (_hsizeR : ∀ i ≤ C.k,
         516 * C.M * C.R i * C.L ^ i ≤ C.size) :
-    ∀ n (hk : n < C.k), (T.frame s hα 𝓕 ℓr op s₀).SeqAgree
+    ∀ n (hk : n < C.k), (T.frame s hα 𝓕 ℓr op s₀ nb).SeqAgree
         (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk) ∧
-      ∃ 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+      ∃ 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
           (n + 1) hk)), 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) S.A.Br ∧
           StepRegionNums 𝒲 hk b := by
   have hwide : 10 * C.L ^ C.eM < C.L ^ C.mT := by
@@ -173,7 +173,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
   have hu : 0 < unitConst S.r C.L := unitConst_pos S.hr.1 C.L_pos
   intro n hk
   refine ⟨T.seqAgree s hα 𝓕 ℓr _, ?_⟩
-  let 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀).withSeq
+  let 𝒲 : StepWorld ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq
       (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk)) :=
     { R₀ := S.R₀, L_eq := S.L_eq, L49 := S.L49, P₀ := S.P₀, good := S.good, ν := S.ν
       numbers := ⟨(pd_spec S).1, (pd_spec S).2.1.trans S.A_eq.1, (pd_spec S).2.2.1.trans S.A_eq.2.1, (pd_spec S).2.2.2.1.trans S.A_eq.2.2.1, (pd_spec S).2.2.2.2.1.trans S.A_eq.2.2.2.1,
@@ -192,7 +192,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
       spaces := fun j Ω Ω' h h1 Y a₀ a₁ => layerPairSpace_subset_of_eq (pd S) h h1 Y a₀ a₁
       R24 := fun i hi => (by norm_num : 24 ≤ 50).trans (T.Rm_ge.trans (hF.R_ge i hi))
       classes := T.hasClass hF hα 𝓕 ℓr _ hsize
-      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := fun l => T.Kτ * (T.Kα * s.ε (min l C.k))
+      mB := S.mB, RB := 21 * S.R₀.L, r₀R := S.r₀R, γR := S.γR, c₅ := S.c₅, cdl := S.cdl, Crm := S.Crm, newR := S.newR, γR_le := S.γR_le, αR := (T.rad s).reg
       regularRoots := (T.roots_spec hF hα 𝓕 ℓr _).1, pairs_of := fun j hj _ X q hq => by
         have h1 := (hF.le j hj).2.2.2.1
         have h2 := (hF.le j hj).2.2.2.2
@@ -269,7 +269,7 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
           refine (mul_le_mul (div_le_self (h0 _ hn).le S.one_le_E₀) h2 (Real.exp_pos _).le (h0 _ hn).le).trans (le_of_eq ?_)
           exact (div_eq_mul_one_div _ _).symm }
   refine ⟨𝒲, (rfl : 𝒲.consts = T.stepConsts C s ((T.collection C s hα).depth C) (pd S).setting.pair.Br).trans (congrArg (T.stepConsts C s ((T.collection C s hα).depth C)) (pd_spec S).2.2.2.2.2.2.1), ⟨?_, ?_, ?_, ?_⟩⟩
-  · have hm : fieldMove ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+  · have hm : fieldMove ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
       (n + 1) hk)) n ≤ T.mv := by
       refine le_trans ?_ T.mv_ge
       show 7 / 6 * (1 + 2 * (C.L : ℝ) ^ 3 * unitConst S.r C.L) * ((8 / 3 + 2 * T.K₂) * s.ϑ n) ≤ _
@@ -283,9 +283,9 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
             le_a₁v := hmm.trans m₁, le_curr := (le_div_iff₀' (Real.sqrt_pos.2 hN)).1 (hmm.trans m₂), le_a₀v := (le_div_iff₀' (by positivity)).1 (hmm.trans m₃), le_cb := hmm.trans m₄, le_cd := hmm.trans m₅
             mean := le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (add_le_add_right (mul_le_mul_of_nonneg_left hm (by norm_num : (0 : ℝ) ≤ 8)) _) (by positivity)) (Real.sqrt_nonneg _)) T.mv_mean
             weight_le := (hF.weight n hk).trans (eϑ n hk.le).ge }
-  · exact { agree := fun D' j hj => S.agree ((T.frame s hα 𝓕 ℓr op s₀).withSeq
+  · exact { agree := fun D' j hj => S.agree ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq
               (.torus C.toScales C.eM C.eM_le_mT 27 (n + 1) hk)).D₀.toSeqDom
-              ((T.frame s hα 𝓕 ℓr op s₀).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
+              ((T.frame s hα 𝓕 ℓr op s₀ nb).withSeq (.torus C.toScales C.eM C.eM_le_mT 27
               (n + 1) hk)).Q₀ S.L_eq rfl (pd_spec S).1 (pd S).setting.layer_ϱb.ge
               ((pd_spec S).2.2.2.2.1.trans S.A_eq.2.2.2.1) _ _ _ _ _ _ _ _ hj, block := S.mw_block,
               second := S.second }
@@ -347,8 +347,8 @@ theorem exists_stepWorld_of_facts [ConnectedSpace G.carrier] {Z : RegionAction S
               Crr_ge := le_trans (Real.exp_le_exp.2 (by linarith only [])) Y.Crr_ge
               θ₀_nonneg := r4, θ₀_lt := r5, ε_pos := r2, rotation_le := fun m h1 _ h2 => r6 m h1 h2
               τr_le := fun l hl => by
-                show T.Kτ * (T.Kα * s.ε (min l C.k)) ≤ _
-                rw [min_eq_left (hl.trans hk), ← mul_assoc]; exact (r7 l hl).1
+                show T.cr * (s.α₀ (min l C.k) / T.f) ≤ _
+                rw [min_eq_left (hl.trans hk)]; exact (r7 l hl).1
               ρ₁_le := fun l hl => by
                 show s.α₁ (min l C.k) / T.f ≤ _
                 rw [min_eq_left (hl.trans hk)]; exact (r7 l hl).2.1
