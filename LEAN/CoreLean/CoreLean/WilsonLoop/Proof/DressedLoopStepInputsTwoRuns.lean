@@ -72,6 +72,7 @@ import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
+import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
@@ -447,6 +448,10 @@ theorem twoRunInputs_change_of_base : True := by
   -- the sites of `X` lie in `X⁺`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
+  -- `lem:regular-real-points`: the forms at a real point near the sites of `X`, with the exponents
+  -- `β_d` and `β_b`.
+  have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.offDiag_on_liftNbhd
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
