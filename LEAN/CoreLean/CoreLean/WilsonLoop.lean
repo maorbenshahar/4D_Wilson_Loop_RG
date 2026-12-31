@@ -4143,6 +4143,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Group.St
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Finset
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.GeomSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Group.Pointwise.Interval
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.GroupWithZero.Basic
@@ -5198,6 +5199,7 @@ public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LogBound
 public import CoreLean.WilsonLoop.Proof.LoopDistance
 public import CoreLean.WilsonLoop.Proof.LoopLengths
+public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MarkedSize
