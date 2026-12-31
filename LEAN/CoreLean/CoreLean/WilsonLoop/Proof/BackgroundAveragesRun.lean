@@ -28,8 +28,8 @@ at the field `V^{(i)}` of a block field to the block field
 
 ## Main definitions
 
-* `ParameterConstants.ChainRunSetting.TermField.HasBackgroundAverages`: the assertions of the lemma
-  for a field of a term.
+* `ParameterConstants.ChainRunSetting.TestedField.HasBackgroundAverages`: the assertions of the
+  lemma for a field of a term.
 
 ## Main statements
 
@@ -37,7 +37,8 @@ at the field `V^{(i)}` of a block field to the block field
   continuous on `topReach i` and positive at the averages of a flat background.
 * `ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground`: the averages are fields of the
   flat terms of the run.
-* `ChainRunSetting.TermField.isFlatBackground`: the background of a flat term is a flat background.
+* `ChainRunSetting.TestedField.isFlatBackground`: the background of a flat term is a flat
+  background.
 * `PreCouplingConstants.eventually_hasBackgroundAverages`: **[WL] `lem:background-averages`**.
 
 ## References
@@ -145,17 +146,13 @@ end FlatBackground
 
 /-! ### The background of a flat term is a flat background -/
 
-namespace TermField
+namespace TestedField
 
-variable {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TermField)
-
-/-- The datum of the order of the term is the block field. -/
-theorem data_self : z.term.data z.y z.n = z.term.toBlock z.y :=
-  (Z.runData.stateLocal_runForm _ _ (Density.stateLocal_initialForm _) z.n z.n_le z.i).data_self _
+variable {Z : PC.ChainRunSetting G P eMc O Hc} (z : Z.TestedField)
 
 /-- **The background of a flat term has the block field as its average** (Core, `thm:minimiser`(i),
 `def:regular-fields`(ii); [WL] `lem:background-averages`: `V*_{k+1} = V_{k+1}`): `M^n(U_n) = V_n` at
-a field of the support, as every bond of the order `n` is one of the layer `n`. -/
+a field of the term, as every bond of the order `n` is one of the layer `n`. -/
 theorem averages_backgroundField_self (hZ : z.term.label.NoLargeFields) :
     Data.averages Z.runData.c.hr (z.term.backgroundField z.y) z.n = z.term.toBlock z.y := by
   have hU := (z.minimiserSetting.background_mem_constraintSet (Nat.one_le_iff_ne_zero.1 z.one_le)
@@ -169,12 +166,12 @@ theorem averages_backgroundField_self (hZ : z.term.label.NoLargeFields) :
   exact hU z.n z.term.label.ord_le (μ, x)
     (z.term.label.toDomainSeq.mem_layerBonds.2 (by simp [hΩ, hΩ'])) (hW _) (hW _)
 
-/-- **`χ_n(𝕋)` does not vanish at `M^n(U_n) = V_n`** at a field of the support of a flat term. -/
+/-- **`χ_n(𝕋)` does not vanish at `M^n(U_n) = V_n`** at a field of a flat term. -/
 theorem regionTest_averages_ne_zero (hZ : z.term.label.NoLargeFields) :
     Z.runData.c.historyTests.regionTest z.n z.n_le univ
       (Data.averages Z.runData.c.hr (z.term.backgroundField z.y) z.n) ≠ 0 := by
   have hχ : Z.runData.c.historyTests.labelTest z.term.label (z.term.toBlock z.y) ≠ 0 :=
-    z.mem_history.2
+    z.testFunction_ne_zero
   rwa [HistoryTests.labelTest_of_relicsAt_eq_empty _ _
     (subset_empty.1 (hZ.relics_eq_empty ▸ z.term.label.relicsAt_subset z.n)),
     hZ.Ω_eq_univ le_rfl, ← z.averages_backgroundField_self hZ] at hχ
@@ -262,19 +259,22 @@ theorem hasBackgroundAverages [ConnectedSpace G.carrier] (hZ : z.term.label.NoLa
         rw [← Z.hasPreCouplingNumbers.B₃_eq]
         exact h.plaqDev_le hS hO hχ (Nat.one_le_iff_ne_zero.1 z.one_le) p }
 
-end TermField
+end TestedField
 
 end ParameterConstants.ChainRunSetting
 
 /-- **[WL] `lem:background-averages`** (the averages of the background): for the constants `C`
-chosen before `γ` and all small `γ`, at every field of the support of a term without large-field
-regions of a chain run, of any order `1 ≤ n ≤ k`, the averages `V*_i = M^i(U_n)` of its background
-have the assertions of the lemma (`ChainRunSetting.TermField.HasBackgroundAverages`). -/
+chosen before `γ` and all small `γ`, at every field of a term without large-field regions of a chain
+run, of any order `1 ≤ n ≤ k`, the averages `V*_i = M^i(U_n)` of its background have the assertions
+of the lemma (`ChainRunSetting.TestedField.HasBackgroundAverages`).  Of the fields of a term (Core
+`def:density`(iv)) only `χ_n ≠ 0` is asked: neither the history of the data nor a nonzero integrand
+is needed at the given field.  At a field of the support `z : Z.TermField` it applies to
+`z.toTestedField`. -/
 theorem PreCouplingConstants.eventually_hasBackgroundAverages [ConnectedSpace G.carrier] {L : ℕ}
     (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) :
     ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
-      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TermField),
+      (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (z : Z.TestedField),
         z.term.label.NoLargeFields → z.HasBackgroundAverages := by
   filter_upwards [C.eventually_flatData_le P eMc O Hc] with γ h hγ Z z hZ
   exact z.hasBackgroundAverages hZ fun i hi ↦ h hγ Z i (hi.trans_le z.n_le)

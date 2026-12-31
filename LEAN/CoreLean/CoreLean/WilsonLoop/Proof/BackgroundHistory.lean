@@ -45,8 +45,8 @@ of `χ_i`, since `M(V*_{i-1}) = V*_i`, and the argument descends.
 * `HistoryTests.IsFlatBackground.torusReference_averages`, `.plaqDev_averages_lt`,
   `.continuousAt_regionTest`: `V^{(i)} = V*_i` at the block field `V*_{i+1}`, the plaquettes of the
   averages lie strictly below the levels of the steps, and the test functions are continuous there.
-  `Proof/BackgroundAveragesRun.lean` derives from them that the integrands of the flat terms of the
-  run do not vanish at the averages.
+  `Proof/BackgroundAveragesRun.lean` derives from them that at every order the integrand of some
+  flat term of the run does not vanish at the average.
 
 ## Implementation notes
 
