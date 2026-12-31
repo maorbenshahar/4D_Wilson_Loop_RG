@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -100,6 +101,9 @@ step and an operation carry. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  -- the insertions of the members of `𝔅` from the dressed loop of the step `k`
+  -- (`def:dressed-loop`(iii)), analytic along the moved pairs of the expansion
+  have _ := @FullDressedLoopForm.IsFullyDressed.exists_analyticInsertionFamily.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
