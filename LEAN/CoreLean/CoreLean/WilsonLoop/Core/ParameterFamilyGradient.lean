@@ -20,7 +20,8 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
 * `ParameterFamilies.linearise`: the linearising map `𝖣`.
 * `ParameterFamilies.unshift`: `T(A') = A' - H 𝖣(A')`.
 * `ParameterFamilies.movedConfig`: `W = e^{iaT(A')} 𝐔`.
-* `ParameterFamilies.gradient`: the gradient `𝖭` of the potential, on `Z(σ)`.
+* `ParameterFamilies.gradientForm`, `ParameterFamilies.gradient`: the gradient `𝖭` of the potential,
+  at all bonds and on `Z(σ)`.
 * `ParameterFamilies.gradientCurl`, `ParameterFamilies.gradientValue`: the entries `K` and `p`.
 * `ParameterFamilies.solutionAt`: `𝓗(s; 𝔟)` with another source term.
 * `ParameterFamilies.cubeAction`: `f_□(s; 𝔟) = Φ_□(𝓗(s; 𝔟))`.
@@ -32,7 +33,8 @@ For the families `E`, a centre, parameters, and a quadruple `Φ = (𝐔, K, ψ, 
 
 ## Implementation notes
 
-* The averaged field of run B is not supported in `Z(σ)`, so the functions are needed at all forms.
+* The argument `A'` of Supplement `prop:two-run-gradients` is a form on the whole lattice, and so is
+  the shifted argument `A''`, so the functions are needed at all forms.
 * The maps read a form through its projection to `𝔤ᶜ`, so that their derivatives are those on the
   forms with values in `𝔤ᶜ`, and the transposes have values in `𝔤ᶜ`.
 * `𝔇(A')ᵀ μ₁` with `μ₁ = Hᵀ j` is `(H 𝔇(A'))ᵀ j`, a transpose for the pairing of the `1`-forms.
@@ -97,11 +99,16 @@ def unshift : Fine := A' - ((E.operators Yc σ s Φ).H (E.linearise Yc σ s Φ A
 /-- **`W = e^{iaT(A')} 𝐔`** (Supplement `prop:two-run-gradients`). -/
 def movedConfig : Config N (SequenceAverages.N0 T) := expMul (aC T) (E.unshift Yc σ s Φ A') Φ.U
 
-/-- **The gradient `𝖭`** of the potential of the triple, on `Z(σ)` (Core `def:operator-triple`). -/
-def gradient : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ) :=
-  retainedTripleCompress hG _ (retainedPotentialGradient hG
+/-- **The gradient `𝖭`** of the potential of the triple, at all bonds (Core
+`def:operator-triple`). -/
+def gradientForm : Fine :=
+  retainedPotentialGradient hG
     (fun W ↦ retainedTripleSetPotential hG (ZSigma E.hD m n Yc σ) Φ.U Φ.J (E.operators Yc σ s Φ)
-      (E.linearise Yc σ s Φ) W.val) (retainedLieProjection hG A'))
+      (E.linearise Yc σ s Φ) W.val) (retainedLieProjection hG A')
+
+/-- **The gradient `𝖭` on `Z(σ)`** (Core `def:operator-triple`). -/
+def gradient : retainedTripleFineSpace hG (ZSigma E.hD m n Yc σ) :=
+  retainedTripleCompress hG _ (E.gradientForm Yc σ s Φ A')
 
 /-- **The first entry** `K = F(W) - F(𝐔) - D_𝐔 A'` (Supplement `eq:gradient-representation`). -/
 def gradientCurl : Form2 N (SequenceAverages.N0 T) :=

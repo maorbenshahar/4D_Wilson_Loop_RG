@@ -16,7 +16,7 @@ public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
-public import CoreLean.WilsonLoop.Proof.TwoRunFineAction
+public import CoreLean.WilsonLoop.Proof.TwoRunRemainder
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
@@ -346,8 +346,16 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_scalarDefect_sources
   -- S-prop:two-run-remainder(i), (iii) with (ii), S-prop:two-run-parameter-fields,
   -- S-prop:two-run-gradients: the fine action of a step of two runs.
-  have _ := @TwoRunStep.average_eq
-  have _ := @TwoRunStep.exists_norm_cubeAction_sub_le_complex
+  have _ := @RetainedUnit.restrictStarW_succ
+  have _ := @RetainedUnit.DsetW_succ
+  have _ := @RetainedUnit.hmapW_succ
+  have _ := @RetainedUnit.CmapW_succ
+  have _ := @TwoRunStep.UnitFrame.gaugeTerm_eq
+  have _ := @TwoRunStep.UnitFrame.VJ_eq.{0}
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le_complex
+  -- The numbers and the walk families of a step of two runs.
+  have _ := @TwoRunStep.exists_twoRunNumbers
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
