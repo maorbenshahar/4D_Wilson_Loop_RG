@@ -699,7 +699,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.Letter.ends_subset_cubes_traversal
   have _ := @DressedLoopForm.Letter.ends_subset_cubes_insertion
   have _ := @DressedLoopForm.Letter.CoversOuter.subset_readingSet
-  have _ := @DressedLoopForm.Letter.pieceRegions_pair
+  have _ := @Label.letterDomains_eq_pieceStages_iff
+  have _ := @DressedLoopForm.Letter.letterDomains_Y
   have _ := @DressedLoopForm.Letter.domain_subset_enlargeIter_indexDomain
   have _ := @DressedLoopForm.Letter.piece_empty_of_meets
   have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground

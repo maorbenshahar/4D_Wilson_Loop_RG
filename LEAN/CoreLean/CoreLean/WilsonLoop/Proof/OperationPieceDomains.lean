@@ -37,6 +37,8 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
+open Label.TermPieceChain
+
 namespace Cubes
 
 variable {m : ℕ}
@@ -112,15 +114,17 @@ including those admitted at the base. -/
 theorem near_of_mem_pieceDomain {α : Type*} [Fintype α] {X : α → Finset (Fin 4 → ZMod m)}
     {D : Finset (Fin 4 → ZMod m)} {σ : Fin 3 → Finset (Fin 4 → ZMod m)}
     {j : ℕ} (hj : j ≤ 3) {p : Fin 4 → ZMod m}
-    (hp : p ∈ pieceDomain X D (Label.outerCubes σ) j) :
+    (hp : p ∈ pieceDomain X D (pieceTriple (σ 0) (σ 1) (σ 2)) j) :
     (∃ q ∈ D ∪ univ.biUnion σ, Near j q p) ∨
-      ∃ a, (X a ∩ pieceDomain X D (Label.outerCubes σ) j).Nonempty ∧
+      ∃ a, (X a ∩ pieceDomain X D (pieceTriple (σ 0) (σ 1) (σ 2)) j).Nonempty ∧
         ∃ q ∈ X a, Near (3 + j) q p := by
   obtain ⟨q, hq, hqp⟩ := mem_enlargeIter.1 (pieceDomain_subset_enlargeIter_indexDomain le_rfl hp)
   obtain hq | ⟨i, hi, hq⟩ | ⟨a, ha, hq⟩ := mem_indexDomain.1 hq
   · exact .inl ⟨q, mem_union_left _ hq, hqp⟩
-  · have hi' := hi.trans_le hj
-    rw [Label.outerCubes, dite_eq_left hi'] at hq
+  · have hσ (l : Fin 3) : pieceTriple (σ 0) (σ 1) (σ 2) l.val = σ l := by
+      fin_cases l <;> rfl
+    have hi' := hi.trans_le hj
+    rw [hσ ⟨i, hi'⟩] at hq
     exact .inl ⟨q, mem_union_right _ (mem_biUnion.2 ⟨⟨i, hi'⟩, mem_univ _, hq⟩), hqp⟩
   · obtain ⟨x, hx, hxq⟩ := mem_enlargeIter.1 hq
     exact .inr ⟨a, ha, x, hx, hxq.trans hqp⟩
@@ -177,7 +181,8 @@ theorem bodyDistance_of_not_notSim {A : Type*} {ℓ : Label C k} {P : OperationP
 (Supplement `lem:piece-locality`, `eq:body-distance`). -/
 theorem BodyDistance.disjoint_pieceDomain (h : C.BodyDistance k hk c F F' (pieceSet D σ))
     (hR : 7 ≤ C.R k) {X : Finset (g).Idx} (hX : X ∈ F \ F') :
-    Disjoint (enlargeIter 3 X) (pieceDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) 3) := by
+    Disjoint (enlargeIter 3 X)
+      (pieceDomain (fun Y : F' ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) 3) := by
   have hratio : 7 ≤ (G).side / (g).side := by
     have hpos : 0 < C.M * C.L ^ k := C.pi_side hk ▸ (g).side_pos
     rw [C.r_side, C.pi_side, mul_right_comm, Nat.mul_div_cancel_left _ hpos]
@@ -203,10 +208,10 @@ comparison `Rₖ ≥ 7` suffices at every width `c`. -/
 theorem BodyDistance.pieceDomain_indexDomain_eq
     (h : C.BodyDistance k hk c F F' (pieceSet D σ)) (hR : 7 ≤ C.R k)
     (hF : F' ⊆ F) :
-    (∀ j ≤ 3, pieceDomain (fun Y : F ↦ Y.val) D (Label.outerCubes σ) j =
-      pieceDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) j) ∧
-    indexDomain (fun Y : F ↦ Y.val) D (Label.outerCubes σ) 3 =
-      indexDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) 3 := by
+    (∀ j ≤ 3, pieceDomain (fun Y : F ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) j =
+      pieceDomain (fun Y : F' ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) j) ∧
+    indexDomain (fun Y : F ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) 3 =
+      indexDomain (fun Y : F' ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) 3 := by
   refine pieceDomain_indexDomain_eq_of_disjoint _ _ _ _ _ hF ?_
     (fun _ hX ↦ h.disjoint_pieceDomain hR hX)
   intro X hX
@@ -219,17 +224,13 @@ end CubeSystem
 /-- Equality of the four stages gives equality of the actual chain regions of Core
 `def:term-pieces`, including the finer enlargement at the first stage (Supplement
 `lem:piece-locality`). -/
-theorem Label.pieceRegions_eq_of_pieceDomain_eq {C : CubeSystem} {k : ℕ} (ℓ : Label C k)
+theorem Label.letterDomains_eq_of_pieceDomain_eq {C : CubeSystem} {k : ℕ} (ℓ : Label C k)
     {F F' : Finset (Finset (C.pi k ℓ.ord_le).Idx)} {D : Finset (C.pi k ℓ.ord_le).Idx}
     {σ : Fin 3 → Finset (C.pi k ℓ.ord_le).Idx}
-    (h : ∀ j ≤ 3, pieceDomain (fun Y : F ↦ Y.val) D (Label.outerCubes σ) j =
-      pieceDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) j) :
-    ℓ.pieceRegions F D σ = ℓ.pieceRegions F' D σ := by
-  have hb := h 0 (by decide)
-  rw [pieceDomain_zero, pieceDomain_zero] at hb
-  simp only [pieceDomain_eq_expansionDomain] at h
-  exact congr(ChainRegions.mk (ℓ := ℓ) (ℓ.fineEnlarge $hb)
-    $(h 1 (by decide)) $(h 2 (by decide)) $(h 3 le_rfl))
+    (h : ∀ j ≤ 3, pieceDomain (fun Y : F ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) j =
+      pieceDomain (fun Y : F' ↦ Y.val) D (pieceTriple (σ 0) (σ 1) (σ 2)) j) :
+    ℓ.letterDomains F D σ = ℓ.letterDomains F' D σ := by
+  simp only [letterDomains, h 0 (by decide), h 1 (by decide), h 2 (by decide), h 3 le_rfl]
 
 namespace DressedLoopForm.Letter
 
@@ -245,9 +246,9 @@ The comparison holds for every triple, including the exceptional one. -/
 theorem domains_eq_of_bodyDistance (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (pieceSet L.readingSet σ)) :
     L.domain F σ = L.domain F' σ ∧ L.indexDomain F σ = L.indexDomain F' σ ∧
-      t.label.pieceRegions F L.readingSet σ = t.label.pieceRegions F' L.readingSet σ := by
+      t.label.letterDomains F L.readingSet σ = t.label.letterDomains F' L.readingSet σ := by
   obtain ⟨hd, hi⟩ := h.pieceDomain_indexDomain_eq hR hF
-  exact ⟨hd 3 le_rfl, hi, t.label.pieceRegions_eq_of_pieceDomain_eq hd⟩
+  exact ⟨hd 3 le_rfl, hi, t.label.letterDomains_eq_of_pieceDomain_eq hd⟩
 
 /-- No outer cube on the common domain becomes inner when the discarded components are
 restored (Supplement `lem:piece-locality`, Core `def:term-pieces`). -/
@@ -275,8 +276,8 @@ theorem domains_eq_of_not_notSim {A : Type*} {P : OperationParams}
     (hsep : ∀ s ∈ B, ¬PolymerGrid.NotSim (pieceSet L.readingSet σ) (s.body P.width)) :
     L.domain (F' ∪ B.image CubeSystem.HistorySeed.component) σ = L.domain F' σ ∧
     L.indexDomain (F' ∪ B.image CubeSystem.HistorySeed.component) σ = L.indexDomain F' σ ∧
-    t.label.pieceRegions (F' ∪ B.image CubeSystem.HistorySeed.component) L.readingSet σ =
-      t.label.pieceRegions F' L.readingSet σ := by
+    t.label.letterDomains (F' ∪ B.image CubeSystem.HistorySeed.component) L.readingSet σ =
+      t.label.letterDomains F' L.readingSet σ := by
   exact L.domains_eq_of_bodyDistance hR subset_union_left
     (CubeSystem.bodyDistance_of_not_notSim hsmall hsep)
 
@@ -300,7 +301,7 @@ argument value even for different readings (`lem:letter-pieces`(i), `lem:piece-l
 theorem piece_empty_eq_of_bodyDistance [NormedAddCommGroup E] [NormedSpace ℂ E]
     (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (enlargeIter 4 L.readingSet))
-    (ha : L.Away F') (Φ Ψ : t.label.ChainRegions → t.label.ChainParameters → E) (a : E) :
+    (ha : L.Away F') (Φ Ψ : t.label.ChainDomains → t.label.ChainParameters → E) (a : E) :
     L.piece F Φ a (fun _ ↦ ∅) = L.piece F' Ψ a (fun _ ↦ ∅) := by
   rw [L.piece_empty_of_away F Φ a ((L.away_iff_of_bodyDistance hR hF h).2 ha),
     L.piece_empty_of_away F' Ψ a ha]
