@@ -2612,6 +2612,7 @@ public import CoreLean.WilsonLoop.Core.RegionWeightLower
 public import CoreLean.WilsonLoop.Core.RegionWeightSums
 public import CoreLean.WilsonLoop.Core.RegionWeights
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
+public import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.RegularAveragesUniform
 public import CoreLean.WilsonLoop.Core.RegularBoundaryAction
 public import CoreLean.WilsonLoop.Core.RegularCellSum
@@ -3546,6 +3547,7 @@ public import CoreLean.WilsonLoop.Core.TowerStepSymbol
 public import CoreLean.WilsonLoop.Core.TowerTranslationFine
 public import CoreLean.WilsonLoop.Core.TranslatedCubes
 public import CoreLean.WilsonLoop.Core.TranslatedDataOperators
+public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.Core.TranslationCovariance
 public import CoreLean.WilsonLoop.Core.TransportFirstOrder
 public import CoreLean.WilsonLoop.Core.TransportedData
