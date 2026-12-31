@@ -47,6 +47,7 @@ import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
+import CoreLean.WilsonLoop.Proof.StageDisplacement
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -257,6 +258,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- by `1 - P_A`.
   have _ := @Finset.posPart_prod_sub_prod_sub_failure_le.{0, 0}
   have _ := @Finset.posPart_prod_sub_prod_sub_failure_le_one_sub.{0, 0}
+  -- Supplement `sec:two-run-density-operation`, the stages of a treated component: descending
+  -- from the box comparison, `eq:stage-iteration` keeps every stage displacement of
+  -- `eq:stage-shift` inside the move radius; this gives the term `ξ_n^θ` of the common part
+  -- `eq:gauge-exp-change`.
+  have _ := @eventually_forall_stage_displacement_le_exp
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
