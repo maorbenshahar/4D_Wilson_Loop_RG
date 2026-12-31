@@ -80,14 +80,9 @@ theorem GField.toConfig_spacingMove {S : Scales} (V : GField G S.size) {H : Form
 theorem oldLayerDecay_self (L h : ℕ) : oldLayerDecay L h h = 1 := by
   simp [oldLayerDecay]
 
-/-- **The third configuration next to the surface** (Core, `prop:third-configuration`(iv), the first
-part): for `0 < β < 1` there are `κ > 0`, `A ≥ 0`, `C_e ≥ 0`, `ϱ` and `c₀ > 0`, depending on `β` and the
-numbers `K`, `Q`, `K_d` only, with the following property.  In the setting of `prop:third-inside`, with
-`ε`, `b₀`, `ϖ` and `a_⋆` at most `c₀`, the third configuration `c₁` is
-`(e^{ia₀T₁})^{κ₁}` on the bonds between the sites whose neighbourhoods of the size `15a_h` lie next to
-the surface, and there `a_h‖T₁‖ + a_h²‖∇T₁‖`, `‖κ₁ - 1‖`, and the modulus of the first differences of
-`T₁` are at most `A (b₀ + ϖ + e^{-κLMR_{h+1}}(C_e ε + ϖ + a_⋆))`. -/
-theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [NeZero N]
+/-- **A minimiser next to the surface** (Core, `prop:third-configuration`(iv), the first part, and the step `N` of the proof of `lem:stage-frame`): the statement of `exists_isSmallMoveOfOne_thirdConfig` for every sequence `D` which agrees with that of the
+last stage on `W_h^{∼3}`, on a support between `Y_h ∩ W⁺` and `W⁺`, and for the minimiser `c` of `D` about a centre `Z`, at data `V` whose rows vanish at the bonds with the first end in `W_h^{∼1}` and are at most `b₀` at those with the first end in `W_h^{∼3}`. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_centredMinimiser [NeZero N]
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
     {Kd : BackgroundFieldNumbers} (hK : K.IsMinimalOrbit hr hG)
@@ -97,47 +92,39 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
       ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄,
       𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
-      ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄
-        ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
-        ⦃Y₁ : Finset (Site C.size)⦄, (C.pi n ℓ.ord_le).IsUnion Y₁ →
-      ∀ ⦃X⦄, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
+      ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄ ⦃X : Finset (C.pi n ℓ.ord_le).Idx⦄
+        (hsm : ℓ.IsSmallOld P.toOperationParams X)
+        ⦃D : DomainSeq C.toScales 𝔫.toBoundaryParams.eMc 𝔫.toBoundaryParams.heMc 27⦄
+        ⦃heM₁ : K.eM₁ ≤ C.mT + C.k⦄ (W : D.Support K.eM₁ heM₁ K.R₂),
+      ℓ.boxLinkSites P X ⊆ W.sites →
+      D.AgreeIn (hsm.stageLocalSeq hL 𝔫 P.depth) (ℓ.oldNbhd X (P.oldOrder n) 3) →
+      ℓ.HasOldLayers P.toOperationParams X D →
       -- the regular data and the last test
-      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
-      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.supportPlus)
-        (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data
-            (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) →
-      P.aStar ≤ c₀ → ℓ.IsBoxHalfRegular P X 𝔫 Z.oldField →
+      ∀ ⦃Z : MinimiserCentre G C.toScales⦄ ⦃F : Data G C.toScales⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
+      IsRegularData hr D W.sites Z.data ε →
+      D.IsCentreAt hr hG W.sites K.a₀v K.a₁v Kd ε Z.data Z →
+      (∀ i (hi : i ≤ C.k), ∀ b ∈ D.layerBonds i hi,
+        b ∈ C.bondsMeeting i hi (ℓ.oldNbhd X (P.oldOrder n) 1) → Z.data i b.1 b.2 = F i b.1 b.2) →
+      P.aStar ≤ c₀ → ℓ.IsBoxHalfRegular P X 𝔫 F →
       ∀ ⦃ϖ : ℝ⦄, 0 ≤ ϖ → ϖ ≤ c₀ →
       (∀ (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n))),
         C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
-          ‖(((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data (P.oldOrder n) b.1 b.2 :
-            (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϖ) →
-      -- the arguments
-      ∀ ⦃A' : ℓ.ChainArguments N⦄ ⦃Y₂ Y₃ : Finset (Site C.size)⦄,
-      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentredMinimiserDefined 𝔫.cubeTest.hG
-        (Y₁ ∩ ℓ.supportPlus) 𝔫.cubeTest.a₀v
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
-          (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')) →
+          ‖((Z.data (P.oldOrder n) b.1 b.2 : (Matrix (Fin N) (Fin N) ℂ)ˣ) :
+            Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϖ) →
+      -- the data
+      ∀ ⦃V : ComplexData N C.toScales⦄, D.IsCentredMinimiserDefined hG W.sites K.a₀v Z V →
       ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c₀ →
-      (∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 3 →
-        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.supportPlus)
-          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
-          (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
-            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₂ Y₃ Z A')) c‖ ≤ b₀) →
+      (∀ c, D.lbondCentre c ∈ ℓ.oldNbhd X (P.oldOrder n) 1 → D.centredRows W.sites Z V c = 0) →
+      (∀ c, D.lbondCentre c ∈ ℓ.thirdInsideSites P.toOperationParams X 16 → ‖D.centredRows W.sites Z V c‖ ≤ b₀) →
       ∀ ⦃T : Finset (Site C.size)⦄, (∀ x ∈ T, siteNbhd {x} (15 * C.L ^ P.oldOrder n) ⊆
         ℓ.thirdSurfaceSites P.toOperationParams X 2) →
       ∃ (T₁ : Form1 N C.size) (κ₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
         IsSmallMoveOfOne G (P.oldOrder n) β
           (A * (b₀ + ϖ + Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
-            (Ce * ε + ϖ + P.aStar))) T
-          (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') T₁ κ₁ := by
+            (Ce * ε + ϖ + P.aStar))) T (D.centredMinimiser hG W.sites Z V) T₁ κ₁ := by
   obtain ⟨C₀, s₀, hC₀, hs₀, hstep⟩ := exists_isSmallMoveOfOne_move (N := N) hβ hβ₁
-  obtain ⟨κ₁, A₁, ϱ₁, c₁, hκ₁, hA₁, hc₁, hone⟩ := hM.exists_move_thirdConfig hK
-  obtain ⟨κ₂, A₂, Cs, ϱ₂, c₂, hκ₂, hA₂, hCs, hc₂, htwo⟩ := hK.exists_thirdLink_eq_spacingMove hQ
+  obtain ⟨κ₁, A₁, ϱ₁, c₁, hκ₁, hA₁, hc₁, hone⟩ := hM.exists_move_thirdInside hK
+  obtain ⟨κ₂, A₂, Cs, ϱ₂, c₂, hκ₂, hA₂, hCs, hc₂, htwo⟩ := hK.exists_axialMinimiser_eq_spacingMove_boxHalf hQ
   obtain ⟨κ₃, A₃, ϱ₃, c₃, hκ₃, hA₃, hc₃, hthree⟩ :=
     hK.exists_boxHalfMinimiser_eq_spacingMove_one hQ
   obtain ⟨Ce, hCe⟩ : ∃ Ce, Ce = max Kd.Cd Cs := ⟨_, rfl⟩
@@ -161,17 +148,26 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
   rw [one_mul] at h₁ h₂ h₃
   refine ⟨min κ₁ (min κ₂ κ₃), B * A, Ce, max ϱ₁ (max ϱ₂ ϱ₃), c₀, lt_min hκ₁ (lt_min hκ₂ hκ₃),
     by positivity, hCe₀, hc₀, ?_⟩
-  intro eMc hMc hϱ C hL 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 Y₁ hY X hX hXY Z ε hε hεc hreg hcentre haS hbox ϖ hϖ hϖc
-    hdat A' Y₂ Y₃ hdef b₀ hb₀ hb₀c hb T hT
-  have hsm := h𝒳 X hX
-  obtain ⟨hϱ₁, hϱ₂, hϱ₃⟩ : ϱ₁ ≤ (L : ℝ) ^ eMc ∧ ϱ₂ ≤ (L : ℝ) ^ eMc ∧ ϱ₃ ≤ (L : ℝ) ^ eMc :=
+  intro eMc hMc hϱ C hL 𝔫 hS h𝔱 n ℓ P X hsm D heM₁ W hYW hagree hlab Z F ε hε hεc hreg hcentre hF haS hbox
+    ϖ hϖ hϖc hdat V hdef b₀ hb₀ hb₀c hzero hb T hT
+  obtain rfl := hS.L_eq
+  obtain rfl := hS.r_eq
+  obtain rfl := hS.eMc_eq
+  obtain ⟨hϱ₁, hϱ₂, hϱ₃⟩ : ϱ₁ ≤ (C.L : ℝ) ^ 𝔫.cubeTest.eMc ∧ ϱ₂ ≤ (C.L : ℝ) ^ 𝔫.cubeTest.eMc ∧
+      ϱ₃ ≤ (C.L : ℝ) ^ 𝔫.cubeTest.eMc :=
     ⟨(le_max_left _ _).trans hϱ, ((le_max_left _ _).trans (le_max_right _ _)).trans hϱ,
       ((le_max_right _ _).trans (le_max_right _ _)).trans hϱ⟩
+  have hfit : K.Fits D := hS.fits le_rfl (by norm_num) D
+  have hpow : (C.L : ℝ) ^ 𝔫.cubeTest.eMc ≤ ((27 * C.L ^ 𝔫.toBoundaryParams.eMc : ℕ) : ℝ) := by
+    exact_mod_cast Nat.le_mul_of_pos_left (C.L ^ 𝔫.cubeTest.eMc) (by norm_num : 0 < 27)
   -- the three identities
-  obtain ⟨H₁, w₁, hmove₁, hbd₁⟩ := hone hMc hϱ₁ hL hS h𝒳 hY hX hXY hε (hεc.trans h₁) hreg hcentre
-    hdef hb₀ hb
-  obtain ⟨H₂, hH₂, w₂, hEq₂, hbd₂⟩ := htwo hMc hϱ₂ hL hS h𝔱 h𝒳 hY hX hXY hε (hεc.trans h₂) hreg
-    hcentre (haS.trans h₂) hbox hϖ (hϖc.trans h₂) hdat
+  obtain ⟨H₁, w₁, hmove₁, hbd₁⟩ := hone rfl hsm.oldOrder_lt hlab hfit
+    (hϱ₁.trans hpow) hMc le_rfl W hε (hεc.trans h₁) hreg hcentre.restrict_field
+      hcentre.radius_eq hdef hb₀ (mul_nonneg (zero_le_one.trans Kd.one_le_Cd) hε) hzero
+        hb
+          (fun c ↦ (norm_le_pi_norm _ c).trans (hdef.layerRows_mem.2.trans hcentre.radius_eq.le))
+  obtain ⟨H₂, hH₂, w₂, hEq₂, hbd₂⟩ := htwo hϱ₂ hL hS h𝔱 hsm hfit W hYW hagree hε (hεc.trans h₂)
+    hreg hF (haS.trans h₂) hbox hϖ (hϖc.trans h₂) hdat hcentre.restrict_field
   obtain ⟨H₃, hH₃, w₃, hEq₃, hbd₃⟩ := hthree hϱ₃ hL hS h𝔱 hsm (haS.trans h₃) hbox
   -- the common bound of the three fields
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = C.L * C.M * C.R (P.oldOrder n + 1) := ⟨_, rfl⟩
@@ -226,28 +222,22 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
   -- the sites next to the surface
   obtain ⟨S₀, hS₀⟩ : ∃ S₀, S₀ = ℓ.thirdSurfaceSites P.toOperationParams X 2 := ⟨_, rfl⟩
   have hbox₁ := hsm.hasOldLayers_boxHalfSeq hL 𝔫
-  have hlab := hsm.hasOldLayers_labelSeqOn hL 𝔫 hXY
-  have hsub₁ : S₀ ⊆ Y₁ ∩ ℓ.supportPlus := fun x hx ↦ by
+  have hsub₁ : S₀ ⊆ W.sites := fun x hx ↦ by
     have h := mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hx))
-    obtain rfl := hS.L_eq
-    obtain rfl := hS.r_eq
-    obtain rfl := hS.eMc_eq
-    obtain ⟨W, hW⟩ := (show 𝔫.toBoundaryParams.IsOfMinimiser K from
-      ⟨hS.cubeTest_eq, hMc⟩).exists_support_labelSeqOn_supportPlus (ℓ := ℓ)
-        (𝔫.toBoundaryParams.isUnion_grid_of_isUnion_pi hY)
-    have hfit : K.Fits (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) :=
-      hS.fits le_rfl (by norm_num) _
-    exact hW ▸ (hK.minimiserHyp hfit W).containsΩOneBonds.Ω_one_subset
+    exact (hK.minimiserHyp hfit W).containsΩOneBonds.Ω_one_subset
       (DomainSeq.Ω_anti _ hsm.isActive.one_le_oldOrder (hlab.mem x h.1 h.2))
-  have hsub₂ : S₀ ⊆ ℓ.boxHalfSites P X := fun x hx ↦
-    mem_inter.2 ⟨(mem_filter.1 (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hx))).1).1,
-      (mem_inter.1 (hsub₁ hx)).2⟩
+  have hsubL : S₀ ⊆ ℓ.linkSupport := fun x hx ↦ by
+    have h := mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hx))
+    exact ℓ.Ω_one_subset_linkSupport (Nat.one_le_of_lt hsm.oldOrder_lt) (DomainSeq.localisedSeq_Ω_subset 1
+      (DomainSeq.Ω_anti _ hsm.isActive.one_le_oldOrder (hbox₁.mem x h.1 h.2)))
+  have hsub₂ : S₀ ⊆ ℓ.boxLinkSites P X := fun x hx ↦
+    mem_inter.2 ⟨(mem_filter.1 (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hx))).1).1, hsubL hx⟩
   have hsub₃ : S₀ ⊆ ℓ.thirdSurfaceSites P.toOperationParams X 4 ∩ ℓ.supportPlus := fun x hx ↦ by
     obtain ⟨h, h'⟩ := mem_filter.1 (hS₀ ▸ hx)
-    refine mem_inter.2 ⟨mem_filter.2 ⟨h, fun y hy ↦ ?_⟩, (mem_inter.1 (hsub₁ hx)).2⟩
+    refine mem_inter.2 ⟨mem_filter.2 ⟨h, fun y hy ↦ ?_⟩, ℓ.linkSupport_subset_supportPlus (hsubL hx)⟩
     have := h' y hy
     omega
-  have hsc₁ : ∀ x ∈ S₀, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).toDomSeq.sc x = P.oldOrder n :=
+  have hsc₁ : ∀ x ∈ S₀, D.toDomSeq.sc x = P.oldOrder n :=
     fun x hx ↦ hlab.sc_eq (hS₀ ▸ hx)
   have hsc₂ : ∀ x ∈ S₀, (ℓ.boxHalfSeq P X 𝔫).toDomSeq.sc x = P.oldOrder n :=
     fun x hx ↦ hbox₁.sc_eq (hS₀ ▸ hx)
@@ -289,14 +279,15 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
     (fun x hx ↦ ((hbd₃ x (hS₀ ▸ hx)).1.trans (hq ▸ hle₃)).trans hs.ge)
     (w := fun x ↦ (w₃ x : (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (fun x hx ↦ ((hbd₃ x (hS₀ ▸ hx)).2.trans (hq ▸ hle₃)).trans hs.ge)
-    (c := ((ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1).toConfig) (fun b hb ↦ by
+    (fun x _ ↦ (le_sup_right : G.carrier ≤ _) (w₃ x).2)
+    (c := ((SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1)).extend 1).toConfig) (fun b hb ↦ by
       rw [← GField.toConfig_spacingMove 1 hH₃ w₃]
-      exact congrArg Subtype.val (congrFun hEq₃ ⟨b, bondsIn_mono hsub₃ hb⟩))
+      exact congrArg Subtype.val ((SupportField.extend_of_mem 1 _ (bondsIn_mono hsub₂ hb)).trans (congrFun hEq₃ ⟨b, bondsIn_mono hsub₃ hb⟩)))
   -- over the configuration of the last test
   obtain ⟨F₂, hF₂⟩ := hstep (ℓ.boxHalfSeq P X 𝔫) hG hroom (T := S₁) (T' := S₂)
     (fun x hx y hy ↦ (hS₁ y).2 (hnest (a := 5 * C.L ^ P.oldOrder n)
       (by rw [← add_mul]; exact (hS₂ x).1 hx) hy))
-    (V := (ℓ.boxHalfMinimiser P X 𝔫 Z.oldField).extend 1)
+    (V := (SupportField.restrict (ℓ.boxLinkSites P X) ((ℓ.boxHalfMinimiser P X 𝔫 F).extend 1)).extend 1)
     (by linarith only [hBs, hB, hCs₂, hCs₃, congrArg (· * s) hB])
     (fun x ↦ G.carrier.mul_mem (w₃ x).2 G.carrier.one_mem) hF₃ (H := H₂) hss₀
     (fun b _ ↦ GaugeGroup.lie_subset_lieC (hH₂ _ _))
@@ -309,16 +300,15 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       have h := (hbd₂ x (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hS₁₀ hx))).1).2
       rw [hsc₂ x (hS₁₀ hx), oldLayerDecay_self, mul_one, ← hq] at h
       exact (h.trans hle₂).trans hs.ge)
-    (c := ((SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field₁).extend 1).toConfig) (fun b hb ↦ by
+    (fun x _ ↦ (le_sup_right : G.carrier ≤ _) (w₂ x).2)
+    (c := ((SupportField.restrict W.sites Z.field).extend 1).toConfig) (fun b hb ↦ by
       rw [← GField.toConfig_spacingMove _ hH₂ w₂]
-      refine congrArg Subtype.val (Eq.trans ?_
-        (congrFun hEq₂ ⟨b, bondsIn_mono (hS₁₀.trans hsub₂) hb⟩))
-      exact SupportField.extend_of_mem 1 _ (bondsIn_mono (hS₁₀.trans hsub₁) hb))
+      exact congrArg Subtype.val (congrFun hEq₂ ⟨b, bondsIn_mono (hS₁₀.trans hsub₂) hb⟩))
   -- over the regular configuration
   obtain ⟨F₁, hF₁⟩ := hstep (ℓ.boxHalfSeq P X 𝔫) hG hroom (T := S₂) (T' := T)
     (fun x hx y hy ↦ (hS₂ y).2 (hnest (a := 5 * C.L ^ P.oldOrder n)
       (by rw [← add_mul, hS₀]; exact hT x hx) hy))
-    (V := (SupportField.restrict (Y₁ ∩ ℓ.supportPlus) Z.field₁).extend 1)
+    (V := (SupportField.restrict W.sites Z.field).extend 1)
     (by linarith only [hBs, hB, hCs₂, hCs₃, congrArg (· * s) hB])
     (fun x ↦ G.carrier.mul_mem (w₂ x).2 (G.carrier.mul_mem (w₃ x).2 G.carrier.one_mem)) hF₂
     (H := H₁) hss₀ (fun b _ ↦ hmove₁.mem_lieC _ _)
@@ -331,8 +321,9 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
       have h := (hbd₁ x (mem_sdiff.1 (thirdSurfaceSites_two_subset (hS₀ ▸ hS₂₀ hx))).1).2
       rw [hsc₁ x (hS₂₀ hx), oldLayerDecay_self, mul_one, ← hq] at h
       exact (h.trans hle₁).trans hs.ge)
-    (c := h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.supportPlus Y₁ Y₂ Y₃ Z A') (fun b hb ↦ by
-      rw [hmove₁.eq_gauge_moveC b (bondsIn_mono (hS₂₀.trans hsub₁) hb)]
+    (fun x _ ↦ (le_sup_left : G.complexified ≤ _) (hmove₁.gauge_mem_complexified x))
+    (c := D.centredMinimiser hG W.sites Z V) (fun b hb ↦ by
+      refine (hmove₁.eq_gauge_moveC b (bondsIn_mono (hS₂₀.trans hsub₁) hb)).trans ?_
       simp only [Config.gauge, expMul, AverageHolo.moveC, Pi.smul_apply, smul_smul])
   have hfin : B * A * (b₀ + ϖ + Real.exp (-(min κ₁ (min κ₂ κ₃) *
       (C.L * C.M * C.R (P.oldOrder n + 1)))) * (Ce * ε + ϖ + P.aStar)) =
@@ -341,6 +332,93 @@ theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [N
     ring
   rw [hfin]
   exact ⟨F₁, _, hF₁⟩
+
+/-- **The third configuration next to the surface** (Core, `prop:third-configuration`(iv), the first
+part): for `0 < β < 1` there are `κ > 0`, `A ≥ 0`, `C_e ≥ 0`, `ϱ` and `c₀ > 0`, depending on `β` and the
+numbers `K`, `Q`, `K_d` only, with the following property.  In the setting of `prop:third-inside`, with
+`ε`, `b₀`, `ϖ` and `a_⋆` at most `c₀`, the third configuration `c₁` is
+`(e^{ia₀T₁})^{κ₁}` on the bonds between the sites whose neighbourhoods of the size `15a_h` lie next to
+the surface, and there `a_h‖T₁‖ + a_h²‖∇T₁‖`, `‖κ₁ - 1‖`, and the modulus of the first differences of
+`T₁` are at most `A (b₀ + ϖ + e^{-κLMR_{h+1}}(C_e ε + ϖ + a_⋆))`.  The number `b₀` bounds the rows of the
+data at the bonds which start in `W_h^{∼3}` at a distance of at least `MR_{h+1}a_{h+1}/16` from its
+complement; the other bonds enter with the exponential factor. -/
+theorem MinimiserConstants.IsMinimalOrbit.exists_isSmallMoveOfOne_thirdConfig [NeZero N]
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] {r : ℝ} {L : ℕ}
+    {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput}
+    {Kd : BackgroundFieldNumbers} (hK : K.IsMinimalOrbit hr hG)
+    (hM : HasSupportMovedMinimiser K hr hG Kd) {Q : ComparisonConstants}
+    (hQ : Q.ComparesAt hG hr L K.eM₁ K.R₂) {β : ℝ} (hβ : 0 < β) (hβ₁ : β < 1) :
+    ∃ κ A Ce ϱ c₀ : ℝ, 0 < κ ∧ 0 ≤ A ∧ 0 ≤ Ce ∧ 0 < c₀ ∧ ∀ ⦃eMc : ℕ⦄,
+      L * K.R₂ * K.M₁ ≤ L ^ eMc → ϱ ≤ (L : ℝ) ^ eMc →
+      ∀ ⦃C : CubeSystem⦄ (hL : 28 ≤ C.L) ⦃𝔫 : StageNumbers C G⦄,
+      𝔫.MinimiserSetting K hr hG eMc → 𝔫.UsesMeanTransports →
+      ∀ ⦃n : ℕ⦄ ⦃ℓ : Label C n⦄ ⦃P : ROperationParams⦄
+        ⦃𝒳 : Finset (Finset (C.pi n ℓ.ord_le).Idx)⦄ (h𝒳 : ℓ.AreSmallOld P.toOperationParams 𝒳)
+        ⦃Y₁ : Finset (Site C.size)⦄, (∃ hg, (C.grid (𝔫.toBoundaryParams.eMc + 1) hg).IsUnion Y₁) →
+      ∀ ⦃X⦄, X ∈ 𝒳 → (C.pi n ℓ.ord_le).unionSites X ⊆ Y₁ →
+      -- the regular data and the last test
+      ∀ ⦃Z : ℓ.ChainCentre G⦄ ⦃ε : ℝ⦄, 0 ≤ ε → ε ≤ c₀ →
+      IsRegularData 𝔫.cubeTest.hr (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁) (Y₁ ∩ ℓ.linkSupport)
+        (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data ε →
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentreAt 𝔫.cubeTest.hr 𝔫.cubeTest.hG
+        (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v 𝔫.cubeTest.a₁v Kd ε
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data
+            (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) →
+      P.aStar ≤ c₀ → ℓ.IsBoxHalfRegular P X 𝔫 Z.oldField →
+      ∀ ⦃ϖ : ℝ⦄, 0 ≤ ϖ → ϖ ≤ c₀ →
+      (∀ (hh : P.oldOrder n ≤ C.k) (b : Fin 4 × Site (C.cellNum (P.oldOrder n))),
+        C.bondCells hh b ⊆ ℓ.oldNbhd X (P.oldOrder n) 3 \ ℓ.oldNbhd X (P.oldOrder n) 1 →
+          ‖(((ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z).data (P.oldOrder n) b.1 b.2 :
+            (Matrix (Fin N) (Fin N) ℂ)ˣ) : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ ϖ) →
+      -- the arguments
+      ∀ ⦃A' : ℓ.ChainArguments N⦄ ⦃Y₂ Y₃ : Finset (Site C.size)⦄,
+      (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).IsCentredMinimiserDefined 𝔫.cubeTest.hG
+        (Y₁ ∩ ℓ.linkSupport) 𝔫.cubeTest.a₀v
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
+          (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A')) →
+      ∀ ⦃b₀ : ℝ⦄, 0 ≤ b₀ → b₀ ≤ c₀ →
+      (∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈ ℓ.thirdInsideSites P.toOperationParams X 16 →
+        ‖(ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).centredRows (Y₁ ∩ ℓ.linkSupport)
+          (ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z)
+          (ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
+            (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A')) c‖ ≤ b₀) →
+      ∀ ⦃T : Finset (Site C.size)⦄, (∀ x ∈ T, siteNbhd {x} (15 * C.L ^ P.oldOrder n) ⊆
+        ℓ.thirdSurfaceSites P.toOperationParams X 2) →
+      ∃ (T₁ : Form1 N C.size) (κ₁ : Site C.size → (Matrix (Fin N) (Fin N) ℂ)ˣ),
+        IsSmallMoveOfOne G (P.oldOrder n) β
+          (A * (b₀ + ϖ + Real.exp (-(κ * (C.L * C.M * C.R (P.oldOrder n + 1)))) *
+            (Ce * ε + ϖ + P.aStar))) T
+          (h𝒳.thirdConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₁ Y₂ Y₃ Z A') T₁ κ₁ := by
+  obtain ⟨κ, A, Ce, ϱ, c₀, hκ, hA, hCe, hc₀, H⟩ := hK.exists_isSmallMoveOfOne_centredMinimiser hM hQ hβ hβ₁
+  refine ⟨κ, A, Ce, ϱ, c₀, hκ, hA, hCe, hc₀, ?_⟩
+  intro eMc hMc hϱ C hL 𝔫 hS h𝔱 n ℓ P 𝒳 h𝒳 Y₁ ⟨hg, hY⟩ X hX hXY Z ε hε hεc hreg hcentre haS hbox ϖ hϖ hϖc
+    hdat A' Y₂ Y₃ hdef b₀ hb₀ hb₀c hb T hT
+  obtain rfl := hS.L_eq
+  obtain rfl := hS.r_eq
+  obtain rfl := hS.eMc_eq
+  have hsm := h𝒳 X hX
+  obtain ⟨W, hW⟩ := (show 𝔫.toBoundaryParams.IsOfMinimiser K from
+    ⟨hS.cubeTest_eq, hMc⟩).exists_support_labelSeqOn_linkSupport (ℓ := ℓ)
+      (hg := hg) hY
+  rw [hS.a₀v_eq, hS.a₁v_eq] at hcentre
+  rw [hS.a₀v_eq] at hdef
+  have hrows : ∀ c, (ℓ.labelSeqOn 𝔫.toBoundaryParams Y₁).lbondCentre c ∈
+      ℓ.oldNbhd X (P.oldOrder n) 1 → _ := fun c hc ↦
+    h𝒳.centredRows_thirdLink_eq_zero (𝔟 := 𝔫.toBoundaryParams) (Z := Z) (A := A') hL hX hXY
+      (Y₁ ∩ ℓ.linkSupport) A'.form₁ (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A') hc
+  have h := H hMc hϱ hL hS h𝔱 hsm W
+    (hW ▸ inter_subset_inter_right (hsm.oldNbhd_oldOrder_three_subset_unionSites.trans hXY))
+    (hsm.labelSeqOn_agreeIn_depth hL 𝔫 hXY)
+    (hsm.hasOldLayers_labelSeqOn hL 𝔫 hXY)
+    (Z := ℓ.thirdLink P.toOperationParams 𝒳 𝔫.toBoundaryParams Y₁ Z) (F := Z.oldField) hε hεc
+    (hW ▸ hreg) (hW ▸ hcentre)
+    (fun i hi b hb hbW ↦ h𝒳.thirdLink_data_apply_of_mem_bondsMeeting hL hX hXY hb hbW) haS hbox hϖ hϖc
+    hdat (V := ℓ.toDomainSeq.linkData (Z.pairLabelData P.toOperationParams 𝒳 A' Y₁) A'.form₁
+      (h𝒳.secondConfig 𝔫.toBoundaryParams hL ℓ.linkSupport Y₂ Y₃ Z A')) (hW ▸ hdef) hb₀ hb₀c
+    (hW ▸ hrows) (hW ▸ hb) hT
+  rw [hW] at h
+  exact h
 
 end CoreLean.WilsonLoop
 

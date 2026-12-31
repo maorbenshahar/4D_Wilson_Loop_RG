@@ -14,8 +14,8 @@ with large-field regions in three parts:
   `exp (Σ_W e^{θ(W)} ‖Y_W‖)` over the regular groups (`eq:family-sum`), bounded through
   `eq:insertion-bound` and `eq:cross-bound`;
 * "by `eq:carry-product` the attached sum contributes at most `C_fam Σ_X P(X)` to the exponent";
-* "the local scalar terms ... cost per block at most `8 C_lt Λ_* M R_n τ̂_n²`. In view of
-  `eq:attached-condition` this adds at most `Σ_X P(X)` to the exponent".
+* the local scalar terms cost at most `C_□ Λ_* M R_n τ̂_n²` per block, with `C_□` a fixed
+  multiple of `C_lt`. By `eq:attached-condition` they add at most `Σ_X P(X)` to the exponent.
 
 This file proves these steps for a dressed loop of the class (`DressedLoopForm.IsDressed`), whose
 clauses contain `eq:carry-product` and the cost of the local terms per cube of side `M R_n`.
@@ -33,9 +33,9 @@ clauses contain `eq:carry-product` and the cost of the local terms per cube of s
   families is at most the product of the two sums**,
   `≤ exp (Σ_{W regular} e^{θ(W)} ‖Y_W‖) · e^{C_fam V}`.
 * `DressedLoopForm.IsDressed.re_exponent_le`: the real part of the exponent `𝓔_k` is at most
-  `Σ_{j ≤ k} ε_j + Σ_{1 ≤ n ≤ k} C_□ M R_n C_lt τ̂_n² #_n(Z_n)`, and
+  `Σ_{j ≤ k} ε_j + Σ_{1 ≤ n ≤ k} C_□ Λ_* M R_n τ̂_n² #_n(Z_n)`, and
   `DressedLoopForm.IsDressed.re_exponent_le_add_mul_historyVolume`: at most
-  `Σ_{j ≤ k} ε_j + w V` under the condition `C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` of
+  `Σ_{j ≤ k} ε_j + w V` under the condition `C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` of
   `eq:attached-condition` (`DressedLoopConstants.AttachedCondition`, with `w = 1` in [WL]).
 * `DressedLoopForm.IsDressed.norm_value_le_of_tsum_regularWeight_le`: **the class-level form of
   [WL] `eq:term-bound`**, `|𝒲_k| ≤ |κ| e^{Σ_j ε_j + R} e^{(C_fam + w) V}`, for a bound `R` of the
@@ -203,9 +203,10 @@ theorem norm_leadingWord_add_familySum_le_exp_mul_exp (h : F.IsDressed π c b a 
     (Real.exp_pos _).le)
 
 /-- **The real part of the exponent** ([WL] `eq:scalar-bounds` and the proof of `lem:term-bound`):
-`Re 𝓔_k ≤ Σ_{j ≤ k} ε_j + Σ_{1 ≤ n ≤ k} C_□ M R_n C_lt τ̂_n² #_n(Z_n)`, the constant `E_const,k`
-and the local terms of the steps `n`, which cost at most `C_□ M R_n C_lt τ̂_n²` per cube of side
-`M R_n` of `Z_n`. -/
+`Re 𝓔_k ≤ Σ_{j ≤ k} ε_j + Σ_{1 ≤ n ≤ k} C_□ Λ_* M R_n τ̂_n² #_n(Z_n)`. The coefficient of
+`M R_n τ̂_n²` is `Cblock = C_□ Λ_*` when the input bound is `τ̂_n²`. For the run,
+`b.localBound n = C_lt τ̂_n²` already includes `C_lt`, so `c.Cblock * b.localBound n`
+accounts for `C_□ Λ_* τ̂_n²` (see `DressedLoopConstants.Cblock`). -/
 theorem re_exponent_le (h : F.IsDressed π c b a hG) :
     F.exponent.re ≤ b.constBound + ∑ j : Fin k, c.Cblock * (C.M * C.R (j + 1)) *
       b.localBound (j + 1 : ℕ) * C.rCubeCount (j + 1) (t.label.Z (j + 1)) := by
@@ -214,7 +215,7 @@ theorem re_exponent_le (h : F.IsDressed π c b a hG) :
   exact (norm_tsum_le_tsum_norm (h.summable_localTerm j)).trans (h.tsum_localTerm_le_rCubeCount j)
 
 /-- **The local terms cost at most `w V`** under the condition
-`C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` at the steps `n ≤ k` ([WL] `eq:attached-condition`, with
+`C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` at the steps `n ≤ k` ([WL] `eq:attached-condition`, with
 `w = 1`): `Re 𝓔_k ≤ Σ_{j ≤ k} ε_j + w V`, each cube of side `M R_n` containing `(M R_n)⁴` points
 of the scale `n`, which the total history volume `V` weights by `L⁴`
 (`Label.attachedExponent_le_mul_historyVolume`). -/
@@ -236,7 +237,7 @@ theorem re_exponent_le_add_mul_historyVolume (h : F.IsDressed π c b a hG) {w : 
 
 /-- **The class-level form of [WL] `eq:term-bound`** on a term with large fields, for a bound `R`
 of the regular groups: at a field of the support, if `Σ_{W regular} e^{θ(W)} ‖Y_W‖ ≤ R` and
-`C_□ M R_n C_lt τ̂_n² ≤ w L⁴ (M R_n)⁴` at the steps `n ≤ k` (`eq:attached-condition`), then
+`C_□ Λ_* M R_n τ̂_n² ≤ w L⁴ (M R_n)⁴` at the steps `n ≤ k` (`eq:attached-condition`), then
 
 `|𝒲_k| ≤ |κ| e^{Σ_{j ≤ k} ε_j + R} e^{(C_fam + w) V}`,
 

@@ -92,7 +92,7 @@ theorem sum_clusterSelections_le [DecidableEq β] {I : Finset β} {p : β}
   have hb := (norm_nonneg _).trans h₀
   let w (i : Option (Finset β)) : ℝ :=
     i.elim (↑(#I - 1) * b * Real.exp (↑(#I - 1) * b)) fun _ ↦ 2 * b * Real.exp (2 * b)
-  refine ENNReal.sum_nonempty_le _ _ w ?_ ?_ ?_
+  refine ENNReal.sum_nonempty_finsetProd_le_mul_exp _ _ w ?_ ?_ ?_
   · rintro (_ | T) <;> simp only [w, Option.elim] <;> positivity
   · rintro (_ | T)
     · apply Complex.enorm_exp_sub_one_le

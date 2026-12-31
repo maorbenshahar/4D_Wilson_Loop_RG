@@ -29,9 +29,8 @@ the constants `C` of the construction; their rates do not depend on `c_𝒞`
 * `ZeroCouplingSetting.exists_forallWLConstructionsBelow_isDressedAtStopping`,
   `ZeroCouplingSetting.forallWLConstructionsBelow_isDressedAtStopping`: every construction with
   small `γ_♯` and `γ` has dressed loops at the stopping step, with a constant `C_fam` of
-  `eq:carry-product` chosen before `γ_♯`.  It rests on `thm:inductive-step`,
-  whose statement in the strong class at one new term is not yet proved
-  (`ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop`).
+  `eq:carry-product` chosen before `γ_♯`. Their `_of_step` versions use the densities of the
+  construction through `exists_isFullyDressedLoop_newLoop_beyond`.
 
 ## References
 
@@ -66,8 +65,8 @@ class which are comparable have the same reserve `ν`. -/
 theorem ν_eq_of_le (h : c ≤ c') : c'.ν = c.ν := by
   rw [← h.toDressedLoopConstants_eq]
 
-/-- **The constant `C_□` of the local terms per cube does not depend on the amplitudes**:
-constants of the class which are comparable have the same `C_□`. -/
+/-- Comparable constants have the same factor `Cblock` in the cost per cube
+([WL] `eq:attached-condition`). The traversal bound includes the varying factor `C_lt`. -/
 theorem Cblock_eq_of_le (h : c ≤ c') : c'.Cblock = c.Cblock := by
   rw [← h.toDressedLoopConstants_eq]
 
@@ -150,12 +149,11 @@ theorem exists_one_le_div_M_mul_pow_sub {r : ℝ} (hr : 0 < r) :
 
 /-- **[WL] `eq:attached-condition` through the stopping step**, for constants `c(t)` of the class:
 at every level `q ≥ q_♯(t, ḡ)` and every target `(K, ḡ)` with `K > j_q`, at the steps
-`n ≤ K' = K - j_q` of the run of the target, `C_□ M R_n C_lt τ̂_n² ≤ L⁴ (M R_n)⁴`
-(`DressedLoopConstants.AttachedCondition` with `w = 1`), with the cost `C_□ M R_n C_lt τ̂_n²` of
-the local scalar terms per cube of side `M R_n` (`DressedLoopConstants.Cblock`; [WL] has
-`C_□ = 8 Λ_*` times a fixed factor) and the couplings `g_n` of the history of the run
-(`τ̂_n² = τ̂²(g_n)`, `eq:scalar-bounds`).  [WL] (the end of the proof of `lem:term-bound`) shows
-that it holds for `γ_q` small, depending on `c_𝒞`. -/
+`n ≤ K' = K - j_q` of the run, `C_□ Λ_* M R_n τ̂_n² ≤ L⁴ (M R_n)⁴`
+(`DressedLoopConstants.AttachedCondition` with `w = 1`). Here `C_□` is a fixed multiple of
+`C_lt`, so `Cblock * Clt` accounts for `C_□ Λ_*` and `τ̂_n² = τ̂²(g_n)` uses the coupling
+of the history (`eq:scalar-bounds`). The proof of `lem:term-bound` gives the condition for
+`γ_q` small depending on `c_𝒞`. -/
 def AttachedConditionAtStopping {Λ A₁ p₀ : ℝ} (c : ℝ → DressedRunConstants Λ A₁ p₀) : Prop :=
   ∀ {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀) {mT q K : ℕ}
     (hK : w.rg.stoppingIndex gbar q < K) {t : ℝ}, 0 ≤ t → w.rg.constants.qsharp t gbar ≤ q →
@@ -165,17 +163,17 @@ def AttachedConditionAtStopping {Λ A₁ p₀ : ℝ} (c : ℝ → DressedRunCons
         (c t).params.tauHatSq ((S.parameterSystem (w.rg.invSq K gbar)).coupling n))
       1 (K - w.rg.stoppingIndex gbar q)
 
-/-- **[WL] `eq:attached-condition` below a bound `γ_♯`** (the end of the proof of `lem:term-bound`:
-"`R_n ≤ 2L(log g_n⁻²)^r` by `lem:tube-cubes`(i) and `τ̂_n² ≤ C g_n² (log g_n⁻²)^{6p₀}`.  Thus
-`eq:attached-condition` holds uniformly through the stopping step at small `γ_q`"): for constants
-`c(t)` of the class, nondecreasing in `t`, whose cutoff radius `r(g) = A₁ (log g⁻²)^{p₀}` has
-`A₁, p₀ > 0`, there is a bound `γ_♯(t)` such that every construction of [WL] whose `γ_♯` is at most
-it satisfies `eq:attached-condition` through the stopping step at every level `q ≥ q_♯(t, ḡ)`. -/
+/-- **[WL] `eq:attached-condition` below a bound `γ_♯`**. The proof of `lem:term-bound` uses
+`M R_n ≥ 1` to reduce the condition to `C_□ Λ_* τ̂_n² ≤ 1` through the stopping step.
+Suppose the constants `c(t)` are nondecreasing in `t` and the cutoff radius
+`r(g) = A₁ (log g⁻²)^{p₀}` has `A₁, p₀ > 0`. There is a bound `γ_♯(t)` such that every
+construction of [WL] with `γ_♯` at most this bound satisfies `eq:attached-condition` through
+the stopping step at every level `q ≥ q_♯(t, ḡ)`. -/
 theorem exists_attachedConditionAtStopping {Λ A₁ p₀ : ℝ} (hA₁ : 0 < A₁) (hp₀ : 0 < p₀)
     (c : ℝ → DressedRunConstants Λ A₁ p₀) (hmono : MonotoneOn c (Set.Ici 0)) :
     ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs →
       w.AttachedConditionAtStopping c := by
-  -- below `γ_♯(t)`, `C_□ C_lt(t) τ̂²_t(g) ≤ 1`; the condition weakens as `t` decreases
+  -- Below `γ_♯(t)`, `Cblock C_lt(t) τ̂²_t(g) ≤ 1`. The condition weakens as `t` decreases.
   have hanti (t t' : ℝ) (ht : 0 ≤ t) (htt' : t ≤ t') (g : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
       (h : (c t').Cblock * ((c t').Clt * (c t').params.tauHatSq g) ≤ 1) :
       (c t).Cblock * ((c t).Clt * (c t).params.tauHatSq g) ≤ 1 := by
@@ -201,7 +199,9 @@ theorem exists_attachedConditionAtStopping {Λ A₁ p₀ : ℝ} (hA₁ : 0 < A�
 
 end WLConstruction
 
-/-- **The ensembles are dressed at the stopping step of every construction, together with a
+open ParameterConstants.TubeSetting
+
+/-- **Dressing at the stopping step for constructions with the required densities, with a
 condition on the constants which holds below a bound `γ_♯`** ([WL] `cor:dressed-every-step`,
 `lem:cross-total`), with given constants of stage 0, a small bound `γ_♯` and a small `γ`, for
 `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: there are constants `c(c_𝒞)` of the class, nondecreasing in `c_𝒞`,
@@ -215,23 +215,24 @@ The predicate `R` is a device for the order of the choices: the constants `c` ar
 inside the proof, and a condition which needs them (and holds below a bound `γ_♯` depending on
 them, hypothesis `hR`) can only be imposed before `γ_♯` is chosen by passing it in.  The bound
 `γ_♯` of the conclusion is the least of the bounds of the class and of `R`.
-`forallWLConstructionsBelow_isDressedAtStopping` is the case `R = True`, and
-`exists_forallWLConstructionsBelow_isDressedAtStopping` the case of `eq:attached-condition`. -/
-theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpace G.carrier]
+The two specialisations take `R = True` and `R` given by `eq:attached-condition`. -/
+theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
     (P : ZeroCouplingSetting G L)
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J)
     (R : ∀ (_ : P.WLConstruction T) {A₁ p₀ : ℝ}, (ℝ → DressedRunConstants Λstar A₁ p₀) → Prop)
     (hR : ∀ {A₁ p₀ : ℝ}, 0 < A₁ → 0 < p₀ → ∀ c : ℝ → DressedRunConstants Λstar A₁ p₀,
       MonotoneOn c (Set.Ici 0) →
         ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs → R w c) :
-    ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True) fun w ↦
+    ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c := by
   obtain ⟨γs, c, hmono, hev⟩ :=
-    WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting (P := P) C hC eMc O Hc Λstar
-      hΛ hL
+    WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting_of_step
+      (P := P) C eMc O Hc Λstar J hs
   obtain ⟨γ₃, hγ₃⟩ := hR C.A₁_pos (by linarith [hC.thirtySeven_div_two_lt_p₀]) c hmono
   have hu := unitConstant_pos (zero_lt_two.trans_le hΛ)
   have hν := (c 0).ν_pos
@@ -240,7 +241,7 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpac
   obtain ⟨γ₂, hγ₂⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
     (r := (c 0).ν / (2 * unitConstant Λstar)) (by positivity)
   refine ⟨(c 0).Cfam, (c 0).Cfam_nonneg, (γs ⊓ γ₃) ⊓ (γ₁ ⊓ γ₂), ?_⟩
-  filter_upwards [hev] with γ hev w hw hwγ _
+  filter_upwards [hev] with γ hev w hw hwγ hd
   obtain ⟨⟨hγ, hPC⟩, he, hO, hHc⟩ := hw
   obtain ⟨PC, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ := w
   subst hPC he hO hHc
@@ -252,7 +253,7 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpac
     hγ₃ w (hwγ.trans (inf_le_left.trans inf_le_right))⟩
   · have hK' : rg.stoppingIndex gbar q < K := hK
     refine hev hγ T βc 𝔇 rg h γs' hγs' hO' hHc' hg hle K q mT (K - rg.stoppingIndex gbar q)
-      (by omega) hmq E hE
+      (by omega) hmq hd E hE
       (w.zpow_le_stoppingCouplingInvSq_of_le hg hle (hwγ.trans (inf_le_left.trans inf_le_left))
         E.repConst_nonneg
         hK.le hq) ?_ (fun p hp ↦ ?_) _ _ le_rfl
@@ -269,6 +270,55 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpac
     exact hγ₁ w (hwγ.trans (inf_le_right.trans inf_le_left)) hg hle hK ht hq
   · rw [DressedRunConstants.ν_eq_of_le (hle₀ ht)]
     exact hγ₂ w (hwγ.trans (inf_le_right.trans inf_le_right)) hg hle hK ht hq
+
+/-- The unrestricted step gives the same conclusion for all constructions
+([WL] `cor:dressed-every-step`, `lem:cross-total`). -/
+theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpace G.carrier]
+    (P : ZeroCouplingSetting G L)
+    (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    (R : ∀ (_ : P.WLConstruction T) {A₁ p₀ : ℝ}, (ℝ → DressedRunConstants Λstar A₁ p₀) → Prop)
+    (hR : ∀ {A₁ p₀ : ℝ}, 0 < A₁ → 0 < p₀ → ∀ c : ℝ → DressedRunConstants Λstar A₁ p₀,
+      MonotoneOn c (Set.Ici 0) →
+        ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs → R w c) :
+    ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True) fun w ↦
+      ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
+        w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c :=
+  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL _
+    (newLoopFor_of_unrestricted C hC P eMc O Hc Λstar hΛ hL) R hR).imp
+    fun _ h ↦ ⟨h.1, h.2.mono_left fun _ _ _ hf ↦ hf.elim⟩
+
+/-- [WL] `cor:dressed-every-step` at stopping for constructions with the required densities. -/
+theorem forallWLConstructionsBelow_isDressedAtStopping_of_step
+    (P : ZeroCouplingSetting G L)
+    (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
+    P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀,
+        MonotoneOn c (Set.Ici 0) ∧ w.IsDressedAtStopping c :=
+  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J hs
+      (fun _ _ _ _ ↦ True) fun _ _ _ _ ↦ ⟨.const 1 one_pos, fun _ _ ↦ trivial⟩).choose_spec.2.mono
+    fun _ _ ⟨c, hmono, h, _⟩ ↦ ⟨c, hmono, h⟩
+
+/-- The same choice with `eq:attached-condition` and a common `C_fam`. -/
+theorem exists_forallWLConstructionsBelow_isDressedAtStopping_of_step
+    (P : ZeroCouplingSetting G L)
+    (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
+    (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
+    (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
+    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
+    ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
+        w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧
+          w.AttachedConditionAtStopping c :=
+  exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J hs
+    (fun w _ _ c ↦ w.AttachedConditionAtStopping c)
+    fun hA₁ hp₀ c hmono ↦ WLConstruction.exists_attachedConditionAtStopping hA₁ hp₀ c hmono
 
 /-- **The ensembles are dressed at the stopping step of every construction** ([WL]
 `cor:dressed-every-step`, `lem:cross-total`), with given constants of stage 0, a small bound `γ_♯`

@@ -147,19 +147,26 @@ structure PolymerKPInput (M : Finset (Cube m)) (B B₀ : Multiset (Finset (Cube 
   linkArgument_le_one : ∀ Γ, ClusterNotSim Γ M → linkArgument B Γ ≤ 1
   exp_two_add_le : ∀ Γ, ClusterNotSim Γ M → exp (2 * (B Γ + B₀ Γ)) ≤ exp 1
 
+/-- Apply Core `lem:fluctuation-kp`(iv) at one cube `j` incompatible with the cluster: `Γ ≁ {j}`
+and `c #({j}) = c` give `B(Γ) e^{9 log 2 N(Γ) + N(Γ)} ≤ c` ([WL] the proof of
+`lem:group-weight`). -/
+theorem WeightedClusterBound.mul_exp_le_of_forall
+    (h : ∀ P, WeightedClusterBound P B (c * #P)) {M Γ} (hΓ : ClusterNotSim Γ M) :
+    B Γ * exp (9 * log 2 * clusterVolume Γ + clusterVolume Γ) ≤ c := by
+  obtain ⟨Z, hZ, i, hi, j, _, hij⟩ := hΓ
+  have hj : ClusterNotSim Γ {j} := ⟨Z, hZ, i, hi, j, mem_singleton_self _, hij⟩
+  simpa only [sum_singleton, card_singleton, Nat.cast_one, mul_one] using
+    (h {j}).sum_le {Γ} (by simpa using hj)
+
 /-- Apply Core `lem:fluctuation-kp`(iv) at one cube incompatible with the cluster.
 The resulting bound pays for the exponential in [WL] `eq:vertex-constants`. -/
 theorem WeightedClusterBound.exp_mul_le_of_forall
     (h : ∀ P, WeightedClusterBound P B (c * #P)) {M Γ} (hΓ : ClusterNotSim Γ M) :
     exp (9 * log 2 * clusterVolume Γ) * B Γ ≤ c := by
-  obtain ⟨Z, hZ, i, hi, j, _, hij⟩ := hΓ
-  have hj : ClusterNotSim Γ {j} := ⟨Z, hZ, i, hi, j, mem_singleton_self _, hij⟩
-  have hb := (h {j}).sum_le {Γ} (by simpa using hj)
-  rw [sum_singleton, card_singleton, Nat.cast_one, mul_one] at hb
   rw [mul_comm]
   exact (mul_le_mul_of_nonneg_left
     (exp_le_exp.mpr (le_add_of_nonneg_right (clusterVolume_nonneg Γ)))
-    ((h {j}).nonneg Γ)).trans hb
+    ((h M).nonneg Γ)).trans (mul_exp_le_of_forall h hΓ)
 
 /-- In [WL] `prop:collar-count` the uniform KP bounds on the two terms suffice
 for both smallness conditions, under the existing absorption inequality. -/
@@ -218,13 +225,16 @@ structure MemberlessVertexData (U : Set V) (M : V → Finset (Cube m)) (ι : Typ
   cost_le : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1
 
 /-- Sum the three independent upper bounds at fixed polymer, as in the proof of
-[WL] `prop:collar-count`. Injectivity prevents counting the same data twice. -/
-theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F : Finset ι)
-    (hF : #F ≤ L ^ 4 * #M) (hκ : (L : ℝ) ^ 4 * exp (-κ') ≤ 1)
-    (hc : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1)
-    (kp : PolymerKPInput M B B₀ c) {s : Finset V} (data : PolymerFiber s M F Y T T') :
+[WL] `prop:collar-count`, for any finite family `𝒴` of fine sets which contains every
+`Y v` and whose exponential sum is at most `Φ`. Injectivity prevents counting the same
+data twice. Both cluster sums are paid by `PolymerKPInput`. -/
+theorem sum_polymerMajorant_le_of_sum_exp_le {a Φ : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m))
+    {F : Finset ι} (𝒴 : Finset (Finset ι)) (hΦ : ∑ y ∈ 𝒴, exp (-κ' * #y) ≤ Φ)
+    (kp : PolymerKPInput M B B₀ c) {s : Finset V} (data : PolymerFiber s M F Y T T')
+    (hY : ∀ v ∈ s, Y v ∈ 𝒴) :
     ∑ v ∈ s, polymerMajorant B B₀ ν a r c κ' M (Y v) (T v) (T' v) ≤
-      exp (198 * ν) * a * ((L : ℝ) ^ 4 * exp (-κ')) * exp (-(r - 3) * #M) := by
+      exp (198 * ν) * a * exp (-(r - c - 1 / 800) * #M) * Φ *
+        exp (2 * exp 1 * c * #M) * exp (4 * exp 1 * c * #M) := by
   classical
   let D := exp (198 * ν) * a * exp (-(r - c - 1 / 800) * #M)
   let f := fun y : Finset ι ↦ exp (-κ' * #y)
@@ -238,6 +248,7 @@ theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F
     weightedCharge_nonneg (mul_nonneg zero_le_two
       (add_nonneg (kp.present.nonneg Γ) (kp.reference.nonneg Γ))) Γ
   have hD : 0 ≤ D := by unfold D; positivity
+  have hΦ₀ : 0 ≤ Φ := (sum_nonneg fun y _ ↦ (exp_pos _).le).trans hΦ
   have hlink := kp.present.sum_link_le kp.linkArgument_le_one (s.image T) (by
     rintro _ h
     obtain ⟨v, hv, rfl⟩ := mem_image.mp h
@@ -246,30 +257,38 @@ theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F
     rintro _ h
     obtain ⟨v, hv, rfl⟩ := mem_image.mp h
     exact data.collar v hv)
-  let P := F.powerset.erase ∅
   calc
-    _ ≤ ∑ z ∈ P ×ˢ (s.image T ×ˢ s.image T'), D * f z.1 * l z.2.1 * j z.2.2 := by
+    _ ≤ ∑ z ∈ 𝒴 ×ˢ (s.image T ×ˢ s.image T'), D * f z.1 * l z.2.1 * j z.2.2 := by
       refine sum_le_sum_of_injOn _ data.injOn ?_ (fun _ _ ↦ le_rfl) ?_
       · intro z hz
         obtain ⟨v, hv, rfl⟩ := mem_image.mp hz
-        exact mem_product.mpr ⟨mem_erase.mpr ⟨(data.fine v hv).1.ne_empty,
-          mem_powerset.mpr (data.fine v hv).2⟩,
+        exact mem_product.mpr ⟨hY v hv,
           mem_product.mpr ⟨mem_image_of_mem T hv, mem_image_of_mem T' hv⟩⟩
       · exact fun z _ _ ↦ polymerMajorant_nonneg (ν := ν) (r := r) (κ' := κ') (c := c)
           ha kp.present.nonneg kp.reference.nonneg M z.1 z.2.1 z.2.2
-    _ = D * (∑ y ∈ P, f y) * (∑ t ∈ s.image T, l t) * (∑ t ∈ s.image T', j t) := by
+    _ = D * (∑ y ∈ 𝒴, f y) * (∑ t ∈ s.image T, l t) * (∑ t ∈ s.image T', j t) := by
       simp only [sum_product, ← mul_sum, ← sum_mul]
-    _ ≤ D * ((L : ℝ) ^ 4 * exp (-κ') * exp (2 * #M)) *
-        exp (2 * exp 1 * c * #M) * exp (4 * exp 1 * c * #M) :=
-      mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left
-        (sum_exp_powerset_erase_empty_le F hF hκ) hD) hlink
+    _ ≤ D * Φ * exp (2 * exp 1 * c * #M) * exp (4 * exp 1 * c * #M) :=
+      mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_left hΦ hD) hlink
         (sum_nonneg fun t _ ↦ hl t) (by positivity)) hcol
           (sum_nonneg fun t _ ↦ hj t) (by positivity)
-    _ ≤ _ := by
-      refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left
-        (component_factor_le (r := r) hc #M) (by positivity))
-      unfold D
-      ring
+
+/-- Sum the three independent upper bounds at fixed polymer, as in the proof of
+[WL] `prop:collar-count`. Injectivity prevents counting the same data twice. -/
+theorem sum_polymerMajorant_le {a : ℝ} (ha : 0 ≤ a) (M : Finset (Cube m)) (F : Finset ι)
+    (hF : #F ≤ L ^ 4 * #M) (hκ : (L : ℝ) ^ 4 * exp (-κ') ≤ 1)
+    (hc : (6 * exp 1 + 1) * c + 1 / 800 ≤ 1)
+    (kp : PolymerKPInput M B B₀ c) {s : Finset V} (data : PolymerFiber s M F Y T T') :
+    ∑ v ∈ s, polymerMajorant B B₀ ν a r c κ' M (Y v) (T v) (T' v) ≤
+      exp (198 * ν) * a * ((L : ℝ) ^ 4 * exp (-κ')) * exp (-(r - 3) * #M) := by
+  classical
+  refine (sum_polymerMajorant_le_of_sum_exp_le ha M (F.powerset.erase ∅)
+    (sum_exp_powerset_erase_empty_le F hF hκ) kp data fun v hv ↦
+      mem_erase.mpr ⟨(data.fine v hv).1.ne_empty, mem_powerset.mpr (data.fine v hv).2⟩).trans ?_
+  have hA : 0 ≤ exp (198 * ν) * a * ((L : ℝ) ^ 4 * exp (-κ')) := by positivity
+  refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left
+    (component_factor_le (r := r) hc #M) hA)
+  ring
 
 variable {U : Set V} {M : V → Finset (Cube m)}
   (D : MemberlessVertexData U M ι L ν Λ r c κ')

@@ -19,13 +19,13 @@ the terms of two runs is a statement about their labels alone, in two halves:
   the first half of `lem:matched-decomposition`, Supplement `S-lem:matched-terms` at the order `K'`;
   it gives the matching (`StoppingTerms.Matching.ofLabels`);
 * every label of run B with no large field at the scale `e` of run B is the shift of a label of
-  run A (`StoppingTerms.HasUnshiftedLabels A B e`): the last sentence of
-  `lem:matched-decomposition`, in contrapositive, with `e = 1` in [WL]; it says that the matching
-  covers these labels (`StoppingTerms.Matching.Covers`).
+  run A (`StoppingTerms.HasUnshiftedLabels A B e`). This is the coverage condition
+  `StoppingTerms.Matching.Covers` for the label version of `lem:matched-decomposition`.
 
-With `e = 1` the second half is false for the runs of Lean (MathePhysics/4D_Wilson_Loop_RG#81;
-the explanation is at `StoppingTerms.Matching.Covers`).  For the runs of a construction `e` is at
-most one more than the depth of the operations of run B (`Proof/UnshiftedLabels.lean`).
+The second half is false at `e = 1` for these labels. A treatment of the second class can erase
+the large field at the extra step while preserving its history in a relic
+(Supplement `S-def:matched-terms`(iii)). For a construction one can take `e` one more than the
+largest depth of the operations of run B (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`).
 
 ## Main definitions
 
@@ -69,14 +69,14 @@ variable {W W' : ℂ} {L K' : ℕ} (A : StoppingTerms W L K') (B : StoppingTerms
 def HasShiftedLabels : Prop :=
   ∀ ℓ, ∃ ℓ', (A.label ℓ).AgreeShifted (B.label ℓ') ∧ (B.label ℓ').Z 1 = ∅
 
-/-- **Every label of run B with no large field at the scale `e` of run B is the shift of a label of
-run A** ([WL] `lem:matched-decomposition`, last sentence, in contrapositive: "every other term of
-run B has a component of its region of large fields at the stopping step which contains a region
-born at the shared scale `0`"), for `e = 1` in [WL].
+/-- **Every label of run B with no large field at the scale `e` is the shift of a label of
+run A.** In [WL] `lem:matched-decomposition`, every unmatched term has a component at the
+stopping step which "descends from a region born at the shared scale `0`". This is birth by
+descent through relics (Supplement `S-def:matched-terms`(iii)).
 
-For `e = 1` it is false for the runs of Lean (MathePhysics/4D_Wilson_Loop_RG#81, explained at
-`StoppingTerms.Matching.Covers`).  The runs of a construction have it for `e` one more than the
-depth of the operations of run B (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`). -/
+The assertion for labels is false at `e = 1` (`StoppingTerms.Matching.Covers`). For a
+construction it holds at `e` one more than the largest depth of run B's operations
+(`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`). -/
 def HasUnshiftedLabels (e : ℕ) : Prop :=
   ∀ ℓ', (B.label ℓ').Z e = ∅ → ∃ ℓ, (A.label ℓ).AgreeShifted (B.label ℓ')
 

@@ -137,8 +137,8 @@ theorem toFlat_injective :
 
 variable [Finite κ]
 
-/-- [WL] `prop:interior-groups`(i). The predicate choosing the geometry uses only the old
-form and the constituents, so both choices agree by proof irrelevance. -/
+/-- [WL] `prop:interior-groups`(i). The old form and the constituents determine the
+domains and maximal intervals, including the piece starts on fully covered loops. -/
 @[simp]
 theorem toInsertionGroup_toFlat (A : StepGroup hk' F (Cubes.polymersMeeting U)) :
     A.toFlat.toInsertionGroup = A.toInsertionGroup := rfl
