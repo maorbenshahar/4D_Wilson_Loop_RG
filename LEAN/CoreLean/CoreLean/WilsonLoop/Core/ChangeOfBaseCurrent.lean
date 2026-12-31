@@ -2,6 +2,7 @@ module
 
 public import CoreLean.RetainedBackgroundMovedDataBound
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 
 /-!
 # The pulled-back current at the moved gauge field: the third form and the comparison
@@ -17,8 +18,9 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 
 ## Implementation notes
 
-Two statements are open. `MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the
-transposed lift, which is formed with the pairing of all matrices, preserves `𝔤ᶜ`.
+`MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the transposed lift, which is formed
+with the pairing of all matrices, preserves `𝔤ᶜ`. By duality this is the statement
+`exists_trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. One statement is open:
 `ChangeOfBase.exists_norm_defect_p_le` is the estimate of `p_Δ`, the last part of the proof of
 Supplement `lem:change-of-base`(iii).
 
@@ -59,7 +61,10 @@ theorem MultiscaleAverages.exists_straightLiftT_mem_lieC (G : GaugeGroup N)
         ∀ {g : Form1 N (nn h m k j)},
           (∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → g κ b ∈ G.lieC) →
           ∀ μ, straightLiftT V hj ⊤ g μ y ∈ G.lieC := by
-  sorry
+  obtain ⟨d, hd, H⟩ := exists_trace_straightLift_single_mul_eq_zero G hG h
+  refine ⟨d, hd, fun hj _ V hV y hP g hg μ ↦ ?_⟩
+  refine (GaugeGroup.mem_lieC_iff_forall_trace (GaugeGroup.lieInput_of_isClosed hG)).2 fun Z hZ ↦ ?_
+  exact trace_straightLiftT_mul_eq_zero hj fun κ b hb ↦ H hj hV y hP μ Z hZ κ b _ (hg κ b hb)
 
 namespace WilsonLoop
 
