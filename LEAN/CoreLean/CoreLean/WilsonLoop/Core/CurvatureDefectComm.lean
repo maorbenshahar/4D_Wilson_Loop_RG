@@ -396,8 +396,9 @@ Note for the proof: the remainder of `commRestFun_apply` carries the unprojected
 it needs a matrix estimate of `Im V'(∂p') - meanTransport …` before any projection to the Lie
 algebra. `exists_norm_curv_blockAverage_sub_meanCurv_le` bounds the projected curvature only and
 does not suffice alone; use `exists_norm_plaqAvg_sub_meanTransport_le` (`lem:average-curvature`),
-with the four-edge conversion of `exists_realPlaquetteBounds_of_Mcfg`. For unitary transports the anti-Hermitian part divided by `i`
-commutes with the mean and is contractive, so no Lie-algebra hypothesis on the tests is needed. -/
+with the four-edge conversion of `exists_realPlaquetteBounds_of_Mcfg`. For unitary transports the
+anti-Hermitian part divided by `i` commutes with the mean and is contractive, so no Lie-algebra
+hypothesis on the tests is needed. -/
 theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (_ : j < k), 2 ≤ m + (k - j) →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
