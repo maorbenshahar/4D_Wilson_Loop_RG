@@ -5169,6 +5169,7 @@ public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
+public import CoreLean.WilsonLoop.Proof.ArcWindow
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.BackgroundAverages
@@ -5439,6 +5440,7 @@ public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.SiteDiameter
 public import CoreLean.WilsonLoop.Proof.SmallCubes
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
