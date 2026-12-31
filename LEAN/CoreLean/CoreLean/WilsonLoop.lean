@@ -3746,6 +3746,7 @@ public import CoreLean.WilsonLoop.Core.TorusIsometryCells
 public import CoreLean.WilsonLoop.Core.TorusLatticeVectors
 public import CoreLean.WilsonLoop.Core.TorusLatticesPatches
 public import CoreLean.WilsonLoop.Core.TorusLevelFunctionalDilation
+public import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 public import CoreLean.WilsonLoop.Core.TorusMinimiserCellGauge
 public import CoreLean.WilsonLoop.Core.TorusMinimiserSetting
 public import CoreLean.WilsonLoop.Core.TorusMoment
