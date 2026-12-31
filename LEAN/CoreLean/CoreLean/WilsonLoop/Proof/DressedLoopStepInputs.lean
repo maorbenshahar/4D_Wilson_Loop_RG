@@ -33,6 +33,7 @@ public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
+public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
@@ -135,6 +136,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_tensor_radius : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_member_radius : True := by
   have _ := @mem_tensorDisc_iff.{0}
   have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
+  -- `b_n ≤ ½ min(ε_H, r_α)` for `prop:marked-size`, and the power of the logarithm which bounds
+  -- `ϖ` in `cor:production-bound` (`ClassParameterConstants.eventually_productionBound_le`).
+  have _ := @eventually_div_min_stepRadius_le
+  have _ := @PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le
   trivial
 
 /-- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀.
