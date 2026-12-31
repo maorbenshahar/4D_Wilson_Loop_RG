@@ -184,20 +184,10 @@ theorem crossMask_apply (hj : j < k) (B : Form1 N Fine) (ν : Fin 4) (z : Site F
 
 variable {μ y} {s : Site (nn h m k j)}
 
-private theorem blockIndex_of_bm (hj : j < k) (hs : Bm (up h m k j y) h s) :
-    blockIndex hj s = y := by
-  rw [← StraightExtension.ofs_rep (up h m k j y) h s, blockIndex_ofs_of_inM hj y hs]
-
 /-- Only the forward face crosses inside a two-block box (Supplement, `lem:form-lift`(i)). -/
 theorem crossesBlock_iff (hj : j < k) (hn : 4 * h + 4 ≤ Fine) {ν : Fin 4}
     (hb : BoxBond (up h m k j y) h μ ν s) :
     CrossesBlock hj ν s ↔ Bm (up h m k j y) h s ∧ Bp (up h m k j y) h μ (s + unit _ ν) := by
-  have h₁ {w : Site Fine} (hw : Bp (up h m k j y) h μ w) :
-      blockIndex hj w = y + unit _ μ := by
-    have hmem := mem_regB_cPlus_of_bp hw
-    rw [cPlus_up hj] at hmem
-    obtain ⟨v, hv, rfl⟩ := hmem
-    exact blockIndex_ofs_of_inM hj _ hv
   unfold CrossesBlock
   constructor
   · intro hne
@@ -205,9 +195,9 @@ theorem crossesBlock_iff (hj : j < k) (hn : 4 * h + 4 ≤ Fine) {ν : Fin 4}
     · exact (hne ((blockIndex_of_bm hj hb).trans (blockIndex_of_bm hj ha).symm)).elim
     · exact ⟨ha, hb⟩
     · exact (not_bm_add_unit_of_bp hn ha ν hb).elim
-    · exact (hne ((h₁ hb).trans (h₁ ha).symm)).elim
+    · exact (hne ((blockIndex_of_bp hj hb).trans (blockIndex_of_bp hj ha).symm)).elim
   · rintro ⟨ha, hb⟩
-    rw [h₁ hb, blockIndex_of_bm hj ha]
+    rw [blockIndex_of_bp hj hb, blockIndex_of_bm hj ha]
     exact add_unit_ne (two_le_nn h m k (j + 1)) _ _
 
 /-- Every backward shift of a crossing starts in its source block
@@ -308,13 +298,11 @@ theorem faceN_congr (hj : j < k) (hn : 4 * h + 4 ≤ Fine) {V' : Config N Fine}
     obtain rfl := eq_of_bm_of_bp hn ha hb
     simp only [crossMask_apply, Form1.cutOff_apply_of_mem hc,
       straightStepT_apply _ ν hj]
-    congr 1
-    refine sum_congr rfl fun t ht ↦ ?_
+    refine congrArg (Lc⁻¹ • ·) (sum_congr rfl fun t ht ↦ ?_)
     obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
     rw [blockIndex_sub_of_crossing hj hn hc (mem_range.1 ht), blockIndex_of_bm hj ha] at hx
     rw [hx, lineBack_ofs, lineBack_ofs]
-    congr 1
-    refine sum_congr rfl fun Γ _ ↦ ?_
+    refine congrArg ((nG h x : ℂ)⁻¹ • ·) (sum_congr rfl fun Γ _ ↦ ?_)
     have e := StraightExtension.hol_congr_of (U := V) (U' := V')
       (pathGb (up h m k j y) ν h x Γ t) fun b hmem ↦ by
         have hp := pathGb_in (by omega) (up h m k j y) ν x Γ (mem_range.1 ht).le b hmem
@@ -329,6 +317,13 @@ theorem straightStep_one :
   refine LinearMap.ext fun B ↦ funext fun ν ↦ funext fun z ↦ ?_
   change Lc⁻¹ • Q0L oneC (up h m k j z) ν h B = Qlin oneC (up h m k j z) ν h B
   rw [Q0L_oneC, ← Qlin_oneC, _root_.smul_apply, inv_smul_smul₀ (Nat.cast_ne_zero.2 (by omega))]
+
+/-- At the trivial configuration the two transposes coincide
+(Supplement, `lem:average-square`). -/
+theorem straightStepT_one :
+    straightStepT (1 : Config N Fine) = QstepT h m k j 1 := by
+  rw [straightStepT, straightStep_one]
+  rfl
 
 /-- The masked average at the identity is `L⁻¹` times the mean over the `L³` face bonds
 (Supplement, `lem:form-lift`(i) and `lem:divergence-relations`). -/
@@ -353,10 +348,8 @@ theorem Qstep_one_crossMask (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (B : Form1 N 
 theorem faceN_one (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (W : Mat) :
     Lc • faceN (1 : Config N Fine) μ y hj W = W := by
   have hL : Lc ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  have he : straightStepT (1 : Config N Fine) = QstepT h m k j 1 := by
-    rw [straightStepT, straightStep_one]
-    rfl
-  rw [faceN_apply, ← Qstep_apply, Qstep_one_crossMask μ y hj hn, he, faceAverage_one_eq_sum]
+  rw [faceN_apply, ← Qstep_apply, Qstep_one_crossMask μ y hj hn, straightStepT_one,
+    faceAverage_one_eq_sum]
   simp only [QstepT_one_apply hj, sum_const, card_range, ← Nat.cast_smul_eq_nsmul ℂ,
     inv_smul_smul₀ hL, card_product, card_univ]
   rw [show Fintype.card (Pts h) * (2 * h + 1) = (2 * h + 1) ^ 5 by simp [Pts, pow_succ],
@@ -364,9 +357,9 @@ theorem faceN_one (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (W : Mat) :
 
 /-! ### The norm of a diagonal block -/
 
-/-- In the cube gauge each path transport costs at most `16Lα` (Supplement,
+/-- In the cube gauge each path transport costs at most `8Lα` (Supplement,
 proofs of `lem:average-square` and `lem:form-lift`(i)). -/
-private theorem norm_hol_pathGb_sub_one_le (hj : j < k) {α : ℝ} (hα : 0 ≤ α)
+theorem norm_hol_pathGb_sub_one_le (hj : j < k) {α : ℝ} (hα : 0 ≤ α)
     (ha : 2 ^ 10 * Lr h * α ≤ 1)
     (hA : ∀ ν z, BoxBond (up h m k j y) h μ ν z →
       ∃ A : Mat, V ν z = expU (Complex.I • A) ∧ ‖A‖ ≤ α)
@@ -391,6 +384,56 @@ private theorem norm_hol_pathGb_sub_one_le (hj : j < k) {α : ℝ} (hα : 0 ≤ 
   exact (exp_sub_one_le_two_mul' (by have := Lr_pos h; positivity) (by linarith)).trans_eq
     (by ring)
 
+/-- Local unitarity suffices along each path in the straight average
+(Core, `eq:straight-average`). -/
+theorem isU_hol_pathGb (hj : j < k) (μ : Fin 4) (y : Site Coarse)
+    (hV : ∀ ρ z, BoxBond (up h m k j y) h μ ρ z → IsU (V ρ z))
+    (x : Pts h) (Γ : Ords (offP h x)) {t : ℕ} (ht : t < 2 * h + 1) :
+    IsU (V.hol (pathGb (up h m k j y) μ h x Γ t)) := by
+  let K : Subgroup Matˣ :=
+    { carrier := {g | IsU g}
+      mul_mem' := IsU.mul
+      one_mem' := IsU.one
+      inv_mem' := IsU.inv }
+  exact Config.hol_mem_subgroup (U := V) (K := K) (S := InBoxB _ h μ)
+    (fun ρ z a b ↦ hV ρ z ⟨a, b⟩)
+    (pathGb_in (four_mul_add_two_le_nn h m k j hj) _ μ x Γ ht.le)
+
+/-- The error in one inverse line transport (Supplement, `eq:lift-defect`). -/
+theorem norm_lineBack_sub_le (hj : j < k) (μ : Fin 4) (z : Site Fine)
+    {α : ℝ} (hα : 0 ≤ α) (ha : 2 ^ 10 * Lr h * α ≤ 1)
+    (hV : ∀ ρ w, BoxBond (up h m k j (blockIndex hj z)) h μ ρ w → IsU (V ρ w))
+    (hA : ∀ ρ w, BoxBond (up h m k j (blockIndex hj z)) h μ ρ w →
+      ∃ A : Mat, V ρ w = expU (Complex.I • A) ∧ ‖A‖ ≤ α)
+    {t : ℕ} (ht : t < 2 * h + 1) (W : Mat) :
+    ‖lineBack V μ hj z t W - W‖ ≤ 16 * Lr h * α * ‖W‖ := by
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj z
+  rw [hx, lineBack_ofs]
+  refine norm_inv_smul_sum_sub_le (card_ords_pos _) card_univ fun Γ _ ↦ ?_
+  have hu := isU_hol_pathGb V hj μ _ hV x Γ ht
+  have hh := norm_hol_pathGb_sub_one_le V μ _ hj hα ha hA x Γ ht
+  refine (WilsonLoop.norm_Ad_sub_le_of_isU hu.inv W).trans ?_
+  rw [norm_inv_sub_one' hu]
+  exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+
+/-- The straight transpose is a mean of isometries (Supplement, `lem:average-square`).
+Only the coarse bonds reading the given fine bond enter the bound. -/
+theorem norm_straightStepT_apply_le (hj : j < k)
+    {X : Form1 N Coarse} (ν : Fin 4) (s : Site Fine) {M : ℝ}
+    (hV : ∀ y, BoxBond (up h m k j y) h ν ν s →
+      ∀ ρ z, BoxBond (up h m k j y) h ν ρ z → IsU (V ρ z))
+    (hX : ∀ y, BoxBond (up h m k j y) h ν ν s → ‖X ν y‖ ≤ M) :
+    ‖straightStepT V X ν s‖ ≤ M := by
+  rw [straightStepT_apply V ν hj]
+  refine norm_inv_smul_sum_le (Nat.succ_pos _) (card_range _) fun t ht ↦ ?_
+  have hb := boxBond_blockIndex_sub hj ν s (mem_range.mp ht)
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (s - t • unit _ ν)
+  rw [hx, lineBack_ofs, blockIndex_ofs]
+  refine norm_inv_smul_sum_le (card_ords_pos _) card_univ fun Γ _ ↦ ?_
+  rw [SupportCont.opNorm_Ad_unitary (isU_hol_pathGb V hj ν _ (hV _ hb) x Γ
+    (mem_range.mp ht)).inv]
+  exact hX _ hb
+
 /-- The masked straight product is a mean of products of two transports
 (Supplement, `lem:form-lift`(i)). -/
 private theorem norm_Q0L_crossMask_sub_le (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
@@ -402,13 +445,9 @@ private theorem norm_Q0L_crossMask_sub_le (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
   have hh := norm_hol_pathGb_sub_one_le V μ y hj hα ha hA
   have hb (z : Site Fine) (t : ℕ) (ht : t < 2 * h + 1) (hz : blockIndex hj z = y) :
       ‖lineBack V μ hj z t W - W‖ ≤ 16 * Lr h * α * ‖W‖ := by
-    obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj z
-    rw [hz] at hx
-    rw [hx, lineBack_ofs]
-    refine norm_inv_smul_sum_sub_le (card_ords_pos _) card_univ fun Γ _ ↦ ?_
-    refine (WilsonLoop.norm_Ad_sub_le_of_isU (hol_isU hV _).inv W).trans ?_
-    rw [norm_inv_sub_one' (hol_isU hV _)]
-    exact mul_le_mul_of_nonneg_right (by linarith [hh x Γ ht]) (norm_nonneg _)
+    refine norm_lineBack_sub_le V hj μ z hα ha (fun ρ w _ ↦ hV ρ w) ?_ ht W
+    rw [hz]
+    exact hA
   simp only [Q0L, _root_.smul_apply, _root_.sum_apply, ContinuousLinearMap.comp_apply, AdL_apply,
     evalL_apply, ← Nat.cast_pow]
   refine norm_inv_smul_sum_sub_le (by positivity) (by simp [Pts]) fun x _ ↦ ?_
@@ -470,12 +509,7 @@ theorem exists_norm_faceN_sub_le (N h : ℕ) :
   set B := crossMask hj (straightStepT V (fun _ _ ↦ W))
   have hB : ‖B‖ ≤ ‖W‖ := by
     refine Form1.norm_cutOff_le (norm_nonneg W) fun ν z _ ↦ ?_
-    rw [straightStepT_apply V ν hj]
-    refine norm_inv_smul_sum_le (Nat.succ_pos _) (card_range _) fun t _ ↦ ?_
-    obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
-    rw [hx, lineBack_ofs]
-    exact norm_inv_smul_sum_le (card_ords_pos _) card_univ fun Γ _ ↦
-      (SupportCont.opNorm_Ad_unitary (hol_isU hV _).inv W).le
+    exact norm_straightStepT_apply_le V hj ν z (fun _ _ ρ w _ ↦ hV ρ w) (fun _ _ ↦ le_rfl)
   have hE := (hbox μ V hV hn (up h m k j y) ω 0 hω le_rfl hωc hc.le hP 0
     (fun _ _ _ ↦ by simp) B).1
   rw [RelativeAverage.moveC_zero, add_zero] at hE
@@ -541,6 +575,14 @@ open ContinuousLinearMap
 def faceInv (hj : j < k) : Mat →L[ℂ] Mat :=
   Lc • Ring.inverse (Lc • faceN V μ y hj)
 
+/-- The inverse face map at the identity multiplies by the block side
+(Supplement, `lem:form-lift`(i)). -/
+theorem faceInv_one (μ : Fin 4) (y : Site Coarse) (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
+    (W : Mat) : faceInv (1 : Config N Fine) μ y hj W = Lc • W := by
+  have hN : Lc • faceN (1 : Config N Fine) μ y hj = 1 :=
+    ContinuousLinearMap.ext (faceN_one μ y hj hn)
+  rw [faceInv, hN, Ring.inverse_one, _root_.smul_apply, one_apply_eq_self]
+
 private theorem norm_faceN_apply_sub_le {hj : j < k}
     (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 / 8) (W : Mat) :
     ‖(Lc • faceN V μ y hj) W - W‖ ≤ 1 / 8 * ‖W‖ := by
@@ -585,6 +627,14 @@ def straightLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ
     (LinearMap.pi fun ν ↦ LinearMap.pi fun z ↦
       (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap) ∘ₗ
     (Form1.restrictOn D).toLinearMap ∘ₗ (Qstep h m k j V ∘ₗ straightStepT V - LinearMap.id)
+
+/-- Pointwise formula for the corrected lift (Supplement, `lem:form-lift`(ii)). -/
+theorem straightLift_apply (hj : j < k) (D : Site Coarse → Prop) (X : Form1 N Coarse)
+    (ν : Fin 4) (s : Site Fine) :
+    straightLift V hj D X ν s = straightStepT V X ν s -
+      Form1.cutOff (CrossesBlock hj) (straightStepT V fun κ y ↦ faceInv V κ y hj
+        (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ y)) ν s := rfl
+
 
 /-- Local form of Supplement `lem:form-lift`(ii). It suffices that the field takes values in
 the group on the boxes of the input and of the retained bonds, and that the retained
