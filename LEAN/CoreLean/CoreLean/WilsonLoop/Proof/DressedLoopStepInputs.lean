@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
@@ -200,6 +201,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
   -- `cor:production-bound` pays the tail weight `W_t` (`prop:new-deviation`, "The tails").
   have _ := @StepGroup.tsum_weightedSize_le_mul_tailSum.{0}
   have _ := @StepGroup.tsum_weightedSize_le_tailSum_mul.{0}
+  -- `eq:new-tail` itself: the summand `e^{ν σ + ν_e ext} β_𝒢` with `b_𝒢 = (C_g / (c_an ᾱ)) e^θ S_𝒢`
+  -- is `(C_g / (c_an ᾱ)) L^{2(k+1)}` times the term of `eq:size-bound`; for the deviation species
+  -- take the subset version.
+  have _ := @StepGroup.tsum_newDeviationCoeff_le.{0}
+  have _ := @StepGroup.tsum_newDeviationCoeff_le_of_subset.{0}
   trivial
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
