@@ -67,6 +67,7 @@ import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
+import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
 import CoreLean.WilsonLoop.Proof.StageLogPeak
 
@@ -354,6 +355,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- gauge action of a stage at two axial references with the same fluctuation, at the mean
   -- transports of a holomorphic chart, `C (δ'_j)² ξ_n` per site, for (K6).
   have _ := @Scales.abs_re_complexGaugeFixing_sub_le.{0, 0}
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`): the shell at the marked stage inside the integral over all the variables
+  -- of the stages, the other coordinates on their balls, for `prop:two-run-density-operation`
+  -- and `prop:two-run-stopping`.
+  have _ := @Label.lintegral_stageOther_le_of_exists_mem_shell
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
