@@ -30,6 +30,7 @@ import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Core.StraightLiftConfig
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
@@ -413,6 +414,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @RegularConditions.four_mul_le
   have _ := @RegularConditions.nonneg
   have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
+  have _ := @MultiscaleAverages.straightLift_congr_config
+  have _ := @MultiscaleAverages.straightLiftT_congr_config
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights

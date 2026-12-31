@@ -96,6 +96,21 @@ theorem lineBack_ofs (hj : j < k) (x : Pts h) (t : ℕ) (W : Mat) :
   rw [e]
   simp only [_root_.smul_apply, sum_apply, AdL_apply]
 
+/-- The transports back from a line read the gauge field on the box of its coarse bond only
+(Core, `eq:straight-average`). -/
+theorem lineBack_congr (hj : j < k) {V V' : Config N Fine} {μ : Fin 4} {z : Site Fine} {t : ℕ}
+    (ht : t ≤ 2 * h + 1)
+    (hV : ∀ ν s, BoxBond (up h m k j (blockIndex hj z)) h μ ν s → V ν s = V' ν s) :
+    lineBack V μ hj z t = lineBack V' μ hj z t := by
+  refine ContinuousLinearMap.ext fun W ↦ ?_
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj z
+  rw [hx, lineBack_ofs, lineBack_ofs]
+  congr 1
+  refine sum_congr rfl fun Γ _ ↦ ?_
+  rw [StraightExtension.hol_congr_of (U := V) (U' := V') _ fun b hb ↦ ?_]
+  have hp := pathGb_in (four_mul_add_two_le_nn h m k j hj) _ μ x Γ ht b hb
+  exact val_eq_of_pos (S := InBoxB _ h μ) (fun ν s h₁ h₂ ↦ hV ν s ⟨h₁, h₂⟩) b hp.1 hp.2
+
 /-- Testing Core `eq:straight-average` at one bond cancels the transverse weight `L⁴`. -/
 private theorem straightStep_single_trace (hj : j < k) (s : Site Fine) (X W : Mat) :
     Lc ^ 4 * ntr (straightStep V (single1 μ s X) μ y * W) =
@@ -310,17 +325,8 @@ theorem faceN_congr (hj : j < k) (hn : 4 * h + 4 ≤ Fine) {V' : Config N Fine}
       straightStepT_apply _ ν hj]
     congr 1
     refine sum_congr rfl fun t ht ↦ ?_
-    obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
-    rw [blockIndex_sub_of_crossing hj hn hc (mem_range.1 ht), blockIndex_of_bm hj ha] at hx
-    rw [hx, lineBack_ofs, lineBack_ofs]
-    congr 1
-    refine sum_congr rfl fun Γ _ ↦ ?_
-    have e := StraightExtension.hol_congr_of (U := V) (U' := V')
-      (pathGb (up h m k j y) ν h x Γ t) fun b hmem ↦ by
-        have hp := pathGb_in (by omega) (up h m k j y) ν x Γ (mem_range.1 ht).le b hmem
-        exact val_eq_of_pos (S := InBoxB (up h m k j y) h ν)
-          (fun ρ w a b ↦ hV ρ w ⟨a, b⟩) b hp.1 hp.2
-    rw [e]
+    rw [lineBack_congr hj (mem_range.1 ht).le]
+    rwa [blockIndex_sub_of_crossing hj hn hc (mem_range.1 ht), blockIndex_of_bm hj ha]
   · exact (Form1.cutOff_apply_of_notMem hc).trans (Form1.cutOff_apply_of_notMem hc).symm
 
 /-- Core `prop:relative-average`(v) on all the coarse bonds. -/
