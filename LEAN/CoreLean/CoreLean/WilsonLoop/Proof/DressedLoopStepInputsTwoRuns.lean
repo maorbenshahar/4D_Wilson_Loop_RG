@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageRows
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
@@ -361,11 +362,28 @@ theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
   trivial
 
+/-- Supplement `lem:moved-families` and `lem:product-field` for the moved readings of
+`lem:scale-constituents` and `prop:two-run-potentials`. -/
+theorem twoRunInputs_moved_families : True := by
+  have _ := @exists_moved_families
+  have _ := @BaseForms.second_curvatureMove_eq_add_remainder
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
+  have _ := @BaseForms.analyticAt_curvatureMove
+  have _ := @isProductDefect_psi
+  have _ := @expU_psiField.{0}
+  have _ := @psiField_mem_lieC.{0}
+  have _ := @differentiableOn_psiField
+  have _ := @scale_mul_norm_psiField_sub_sub_le.{0}
+  have _ := @scale_sq_mul_norm_bondDiff_psiField_sub_sub_le.{0, 0}
+  have _ := @scale_sq_mul_norm_bondDiff_psiField_sub_sub_sub_le.{0, 0}
+  trivial
+
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
+  have _ := @twoRunInputs_moved_families
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
