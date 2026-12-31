@@ -15,11 +15,13 @@ locates the bonds at the places occupied by such a vertex, from these two proper
   assigned to a component.
 * `MarkedConstituent.cubeOf_posCoord_mem_polymer`: the cube which carries it lies in the polymer.
 * `MarkedConstituent.bondCubes_subset_enlarge_polymer`,
-  `MarkedConstituent.dinf_site_le_reach_add_one`,
+  `MarkedConstituent.dinf_site_le_reach`,
   `MarkedConstituent.placeTraversals_subset_biUnion_polymer`: its end cubes lie in the enlarged
-  polymer, the initial sites of two occupied bonds are within `reach + 1`, and the traversals at
+  polymer, the initial sites of two occupied bonds are within `reach`, and the traversals at
   occupied places meet the cubes of the polymer.
 * `MarkedConstituent.occupied_bounds_of_touched_eq_empty`: these bounds together.
+* `MarkedConstituent.len_le_of_touched_eq_empty`: the arc of a vertex which lies on one loop has
+  length at most `4 Λ reach`.
 * `MarkedConstituent.placeCubes_window_subset_enlarge_polymer`,
   `MarkedConstituent.placeTraversals_window_subset_biUnion_polymer`: the cubes and the traversals
   of the window of a vertex which does not lie on one loop.
@@ -31,14 +33,17 @@ locates the bonds at the places occupied by such a vertex, from these two proper
 A bond belongs to the component which contains the initial site of the positive bond carrying it
 (`MarkedConstituent.occupied`). A negative bond starts one fine step after that site, so its
 initial site can lie in a cube which touches the polymer from outside. This accounts for the
-enlargement and for the additional fine step in the distance. An occurring vertex has the stronger
-`MarkedConstituent.IsMarked.bondCubes_subset_polymer`, since its polymer contains the enlargements
-of its components.
+enlargement. The distance of two initial sites exceeds that of the positive bases by at most one
+fine step, also if both bonds are negative (`Bond.dinf_site_le_dinf_posCoord_add_one`), and
+`MarkedConstituent.reach` already counts this step beyond the diameter of the body.
+
+An occurring vertex has the stronger `MarkedConstituent.IsMarked.bondCubes_subset_polymer`, since
+its polymer contains the enlargements of its components.
 
 ## References
 
-[WL] `def:groups-of-step`, `eq:bodies`, `lem:group-covering`(i), `lem:cube-set-sizes`(ii),
-`prop:rooted-sums`(iv).
+[WL] `def:groups-of-step`, `eq:bodies`, `lem:arcs-around-set`, `lem:group-covering`(i),
+`lem:cube-set-sizes`(ii), `prop:rooted-sums`(iv).
 -/
 
 @[expose] public section
@@ -47,12 +52,29 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-/-- The initial site of a bond is within one step of that of the positive bond which carries it. -/
-theorem Bond.dinf_site_posCoord_le {n : ℕ} [NeZero n] (b : Bond n) :
-    Blocks.dinf b.site b.posCoord.2 ≤ 1 := by
-  obtain ⟨x, μ, _ | _⟩ := b
-  · exact dinf_self_sub_unit x μ
-  · exact (Blocks.dinf_self x).trans_le zero_le_one
+/-- **The initial sites of two bonds are at most one step farther apart than those of the positive
+bonds which carry them.** A negative bond starts one step in the positive direction from its
+positive base: two such steps cancel if the bonds have the same direction, and change different
+coordinates otherwise. -/
+theorem _root_.CoreLean.Bond.dinf_site_le_dinf_posCoord_add_one {n : ℕ} [NeZero n]
+    (b c : Bond n) :
+    Blocks.dinf b.site c.site ≤ Blocks.dinf b.posCoord.2 c.posCoord.2 + 1 := by
+  have h1 : Blocks.cd (1 : ZMod n) ≤ 1 := by simpa using Blocks.cd_intCast_le (N := n) (1 : ℤ)
+  have hsite (b : Bond n) (ν : Fin 4) :
+      b.site ν = b.posCoord.2 ν + if b.pos = false ∧ ν = b.dir then 1 else 0 := by
+    obtain ⟨x, μ, _ | _⟩ := b <;> simp [unit, Pi.single_apply]
+  refine Blocks.dinf_le_iff.2 fun ν ↦ ?_
+  have key : ∃ e : ZMod n, Blocks.cd e ≤ 1 ∧
+      b.site ν - c.site ν = (b.posCoord.2 ν - c.posCoord.2 ν) + e := by
+    rw [hsite b, hsite c]
+    split_ifs
+    · exact ⟨0, by simp [Blocks.cd_zero], by ring⟩
+    · exact ⟨1, h1, by ring⟩
+    · exact ⟨-1, by rwa [Blocks.cd_neg], by ring⟩
+    · exact ⟨0, by simp [Blocks.cd_zero], by ring⟩
+  obtain ⟨e, he, h⟩ := key
+  rw [h]
+  exact (Blocks.cd_add_le _ _).trans (add_le_add (Blocks.cd_le_dinf _ _ ν) he)
 
 namespace MarkedConstituent
 
@@ -86,28 +108,30 @@ theorem bondCubes_subset_enlarge_polymer (ht : v.touched = ∅)
   CubeGrid.bondCubes_subset_enlarge _ (CubeGrid.cubeOf_posCoord_mem_bondCubes _ _)
     (cubeOf_posCoord_mem_polymer ht hv hp)
 
-/-- **The initial sites of two occupied bonds are within `reach + 1`** ([WL]
-`lem:cube-set-sizes`(ii)): the positive bonds which carry them start in the body, and each initial
-site is within one fine step of such a start. -/
-theorem dinf_site_le_reach_add_one (ht : v.touched = ∅)
+/-- **The initial sites of two occupied bonds are within `reach`** ([WL]
+`lem:cube-set-sizes`(ii)): the positive bonds which carry them start in the body, and `reach`
+exceeds the diameter of the body by one fine step, up to the cap at half the period. -/
+theorem dinf_site_le_reach (ht : v.touched = ∅)
     (hv : v.components.sup id ⊆ CubeGrid.refine (C.pi k h) (C.pi (k + 1) hk) v.polymer)
     (hp : p ∈ v.occupied) (hq : q ∈ v.occupied) :
-    Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach + 1 := by
+    Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach := by
   have hbody {r : Σ c, Fin (γ c).length} (hr : r ∈ v.occupied) :
       ((γ r.1).get r.2).posCoord.2 ∈ v.body :=
     mem_union_left _ (CubeGrid.mem_unionSites.2
       (v.polymer_subset_support (cubeOf_posCoord_mem_polymer ht hv hr)))
-  have hp₁ := Bond.dinf_site_posCoord_le ((γ p.1).get p.2)
-  have hq₁ := Bond.dinf_site_posCoord_le ((γ q.1).get q.2)
-  rw [Blocks.dinf_comm] at hq₁
-  have hpq := Blocks.dinf_le_dinfDiam (hbody hp) (hbody hq)
-  have hstart := Blocks.dinf_triangle ((γ p.1).get p.2).site ((γ p.1).get p.2).posCoord.2
-    ((γ q.1).get q.2).site
-  have hend := Blocks.dinf_triangle ((γ p.1).get p.2).posCoord.2 ((γ q.1).get q.2).posCoord.2
-    ((γ q.1).get q.2).site
-  have hhalf := Blocks.dinf_le_half ((γ p.1).get p.2).site ((γ q.1).get q.2).site
-  rw [reach]
-  omega
+  exact le_min (Blocks.dinf_le_half _ _) ((Bond.dinf_site_le_dinf_posCoord_add_one _ _).trans
+    (Nat.add_le_add_right (Blocks.dinf_le_dinfDiam (hbody hp) (hbody hq)) 1))
+
+/-- **The arc of a vertex which lies on one loop has length at most `4 Λ reach`** ([WL]
+`lem:arcs-around-set`, `lem:cube-set-sizes`(ii)), the bound of
+`IsMarked.len_le_of_loopArc_eq_some` for a vertex without touched members whose components lie in
+its polymer. -/
+theorem len_le_of_touched_eq_empty (ht : v.touched = ∅)
+    (hv : v.components.sup id ⊆ CubeGrid.refine (C.pi k h) (C.pi (k + 1) hk) v.polymer)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ a) {I} (hI : v.loopArc = some I) :
+    (I.2.len : ℝ) ≤ 4 * Λ * v.reach :=
+  len_le_of_forall_dinf_site_le_reach (fun _ hp _ hq ↦ dinf_site_le_reach ht hv hp hq) hγ hI
 
 /-- **The cubes at occupied places lie in the enlarged polymer** ([WL] `lem:cube-set-sizes`(ii)). -/
 theorem placeCubes_subset_enlarge_polymer (ht : v.touched = ∅)
@@ -129,7 +153,7 @@ theorem placeTraversals_subset_biUnion_polymer [Fintype κ] (ht : v.touched = �
 /-- **The places of a polymer vertex without members** ([WL] `lem:cube-set-sizes`(ii), for the
 count of `prop:rooted-sums`(iv)). If `v` touches no member and its components lie in its polymer,
 the coarse cube which carries an occupied bond lies in the polymer and both end cubes lie in its
-enlargement; the initial sites of two occupied bonds are within `reach + 1`; and the traversals at
+enlargement; the initial sites of two occupied bonds are within `reach`; and the traversals at
 occupied places meet the cubes of the polymer. No occurrence in a term, no enlargement of the
 components and no property of the loops is assumed. -/
 theorem occupied_bounds_of_touched_eq_empty [Fintype κ]
@@ -139,11 +163,11 @@ theorem occupied_bounds_of_touched_eq_empty [Fintype κ]
       (C.pi (k + 1) hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ v.polymer ∧
       (C.pi (k + 1) hk).bondCubes ((γ p.1).get p.2) ⊆ Cubes.enlarge v.polymer) ∧
     (∀ p ∈ v.occupied, ∀ q ∈ v.occupied,
-      Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach + 1) ∧
+      Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach) ∧
     ∀ s (T : Finset (Σ c, Fin (γ c).length)), ↑T ⊆ v.occupied →
       placeTraversals γ s T ⊆ v.polymer.biUnion (traversalsMeeting (C.pi (k + 1) hk) γ s) :=
   ⟨fun _ hp ↦ ⟨cubeOf_posCoord_mem_polymer ht hv hp, bondCubes_subset_enlarge_polymer ht hv hp⟩,
-    fun _ hp _ hq ↦ dinf_site_le_reach_add_one ht hv hp hq,
+    fun _ hp _ hq ↦ dinf_site_le_reach ht hv hp hq,
     fun s _ hT ↦ placeTraversals_subset_biUnion_polymer ht hv s hT⟩
 
 /-! ### The window across loops -/
@@ -173,7 +197,7 @@ theorem IsMemberlessQuadruple.occupied_bounds [Fintype κ] (hv : v.IsMemberlessQ
       (C.pi (k + 1) hk).cubeOf ((γ p.1).get p.2).posCoord.2 ∈ v.polymer ∧
       (C.pi (k + 1) hk).bondCubes ((γ p.1).get p.2) ⊆ Cubes.enlarge v.polymer) ∧
     (∀ p ∈ v.occupied, ∀ q ∈ v.occupied,
-      Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach + 1) ∧
+      Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ v.reach) ∧
     ∀ s (T : Finset (Σ c, Fin (γ c).length)), ↑T ⊆ v.occupied →
       placeTraversals γ s T ⊆ v.polymer.biUnion (traversalsMeeting (C.pi (k + 1) hk) γ s) :=
   occupied_bounds_of_touched_eq_empty v hv.touched_eq hv.sup_components_subset

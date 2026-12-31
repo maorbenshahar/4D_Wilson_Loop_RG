@@ -178,29 +178,38 @@ theorem IsMarked.ends_subset_body (h : M.IsMarked TermGroup.body)
   obtain ⟨W, hw, hp⟩ := Set.mem_iUnion₂.1 hp
   exact (W.2.ends_subset_dependenceSet hp _).trans (body_subset_of_mem_touched hw)
 
-/-- The shortest arc around the occupied bonds has length at most `4 Λ d(M)`
-([WL] `lem:arcs-around-set`, `lem:cube-set-sizes`(ii)). -/
-theorem IsMarked.len_le_of_loopArc_eq_some (h : M.IsMarked TermGroup.body)
+/-- If the initial sites of the occupied bonds are within `d(M)` of each other, the shortest arc
+around these bonds has length at most `4 Λ d(M)` ([WL] `lem:arcs-around-set`). -/
+theorem len_le_of_forall_dinf_site_le_reach
+    (hd : ∀ p ∈ M.occupied, ∀ q ∈ M.occupied,
+      Blocks.dinf ((γ p.1).get p.2).site ((γ q.1).get q.2).site ≤ M.reach)
     {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ a) {I} (hI : M.loopArc = some I) :
     (I.2.len : ℝ) ≤ 4 * Λ * M.reach := by
   let J : CyclicArc (γ I.1).length := ⟨I.2.start, 1, I.2.start.pos⟩
-  have hs := h.ends_subset_body (start_mem_of_loopArc_eq_some hI) (mem_insert_self _ _)
   have hsub : M.occupied ⊆
       ↑(CyclicArc.places (P := fun c ↦ (γ c).length) ⟨I.1, J.extend ⌊Λ * M.reach⌋₊⟩) := by
     rintro ⟨c, q⟩ hq
     have he : c = I.1 := CyclicArc.fst_eq_of_mem_places
       (CyclicArc.subset_places_of_loopHull_eq_some hI hq)
     subst c
-    refine CyclicArc.mem_places_mk.2 (hγ.mem_positions_extend_of_dinf_le I.1
-      (A := J) Nat.one_pos ?_)
-    have hq' := h.ends_subset_body hq (mem_insert_self _ _)
-    exact le_min (dinf_le_half _ _) ((dinf_le_dinfDiam hs hq').trans (Nat.le_succ _))
+    exact CyclicArc.mem_places_mk.2 (hγ.mem_positions_extend_of_dinf_le I.1
+      (A := J) Nat.one_pos (hd _ (start_mem_of_loopArc_eq_some hI) _ hq))
   have hlen : (I.2.len : ℝ) ≤ 1 + 2 * (⌊Λ * M.reach⌋₊ : ℝ) := by
     exact_mod_cast (MarkedConstituent.len_le_of_loopArc_eq_some hI hsub).trans (J.len_extend_le _)
   have hΛ := (hγ.chordArcLE I.1).1
   have hr : (1 : ℝ) ≤ M.reach := by exact_mod_cast M.reach_pos
   nlinarith [Nat.floor_le (by positivity : 0 ≤ Λ * M.reach)]
+
+/-- The shortest arc around the occupied bonds has length at most `4 Λ d(M)`
+([WL] `lem:arcs-around-set`, `lem:cube-set-sizes`(ii)). -/
+theorem IsMarked.len_le_of_loopArc_eq_some (h : M.IsMarked TermGroup.body)
+    {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {Λ : ℝ} {a : ℕ}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ a) {I} (hI : M.loopArc = some I) :
+    (I.2.len : ℝ) ≤ 4 * Λ * M.reach :=
+  len_le_of_forall_dinf_site_le_reach (fun _ hp _ hq ↦ le_min (dinf_le_half _ _)
+    ((dinf_le_dinfDiam (h.ends_subset_body hp (mem_insert_self _ _))
+      (h.ends_subset_body hq (mem_insert_self _ _))).trans (Nat.le_succ _))) hγ hI
 
 variable (M)
 

@@ -290,7 +290,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices : True := by
   -- which the count sums over, without an occurrence in a term
   have _ := @MarkedConstituent.occupied_bounds_of_touched_eq_empty.{0}
   have _ := @MarkedConstituent.IsMemberlessQuadruple.occupied_bounds.{0}
-  -- the case of a vertex which does not lie on one loop, for its window
+  -- the length of the arc of a vertex on one loop, and the window of a vertex across loops
+  have _ := @MarkedConstituent.len_le_of_touched_eq_empty.{0}
   have _ := @MarkedConstituent.placeCubes_window_subset_enlarge_polymer.{0}
   have _ := @MarkedConstituent.placeTraversals_window_subset_biUnion_polymer.{0}
   trivial
