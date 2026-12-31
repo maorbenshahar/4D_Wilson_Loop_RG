@@ -39,6 +39,8 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 * `SimpleGraph.RootedSumLE.summable_and_tsum_le` and `SimpleGraph.RootedSumLE.of_summable_tsum_le`
   pass between finite rooted bounds and series bounds for nonnegative weights;
   `SimpleGraph.RootedSumLE.of_tsum_indicator_ofReal_le` reads a rooted bound from series in `ℝ≥0∞`.
+* `SimpleGraph.RootedSumLE.add_of_and`: the rooted bounds over the two parts of a class of vertices
+  add up.
 * `SimpleGraph.RootedSumLE.of_inl_inr`: the rooted bounds over the two summands of a sum type add
   up, as for the vertices of several kinds.
 * `SimpleGraph.RootedSumLE.comap`: rooted bounds pull back along a map injective on the vertices
@@ -161,15 +163,25 @@ theorem of_summable_tsum_le (hf : ∀ v, p v → 0 ≤ f v)
   exact ((h x).1.sum_le_tsum_subtype (s := {v | x ∈ K v ∧ p v})
     s hs fun v hv ↦ hf v hv.2).trans (h x).2
 
+/-- **The rooted sums over the two parts of a class add up**: if `d` splits the vertices with the
+property `p`, bounds over those without and with `d` bound the sums over the class by their sum.
+In [WL] `eq:rooted-totals`, `p` is occurrence in a group and `d` is contact with a member. -/
+theorem add_of_and (hf : RootedSumLE K (fun v ↦ p v ∧ ¬d v) f E_f)
+    (hd : RootedSumLE K (fun v ↦ p v ∧ d v) f E_d) : RootedSumLE K p f (E_f + E_d) := by
+  classical
+  intro x s hs
+  rw [← sum_filter_not_add_sum_filter s d]
+  refine add_le_add (hf x _ fun v hv ↦ ?_) (hd x _ fun v hv ↦ ?_)
+  all_goals
+    obtain ⟨hvs, hvd⟩ := mem_filter.1 hv
+    exact ⟨(hs v hvs).1, (hs v hvs).2, hvd⟩
+
 /-- **The rooted sums of the vertices of two kinds add up**: the rooted sums over all the vertices
 are at most `E_f + E_d` if those over the vertices without and with the property `d` are at most
 `E_f` and `E_d`. -/
 theorem add (hf : RootedSumLE K (¬d ·) f E_f) (hd : RootedSumLE K d f E_d) :
-    RootedSumLE K (fun _ ↦ True) f (E_f + E_d) := fun x s hs ↦ by
-  classical
-  rw [← sum_filter_not_add_sum_filter s d]
-  exact add_le_add (hf x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
-    (hd x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
+    RootedSumLE K (fun _ ↦ True) f (E_f + E_d) :=
+  add_of_and (by simpa only [true_and] using hf) (by simpa only [true_and] using hd)
 
 /-- Restrict a rooted estimate to a smaller class of vertices and decrease the
 weight on that class ([WL] `prop:rooted-sums`). -/

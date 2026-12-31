@@ -28,6 +28,7 @@ public import CoreLean.WilsonLoop.Proof.PolymerComponentSum
 import CoreLean.WilsonLoop.Proof.PolymerExponent
 import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
@@ -73,7 +74,8 @@ and the collar space remain open. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
-  -- `prop:rooted-sums`(ii)–(iii); the polymer weights and their total `E_f` are inputs ((iv), (v)).
+  -- `prop:rooted-sums`(ii)–(iii); here the polymer weights and their total `E_f` are
+  -- inputs, supplied by the next theorem.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals.{0}
   -- `cor:production-bound`: the same products `P(𝒢)` bound the sizes after the flat subtraction.
   -- The bound `eq:group-sup` of the insertions before it is an input.
@@ -83,6 +85,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- old sum at each traversal and the others by the cube estimate; it is finite with the old sum.
   have _ := @StepGroup.tsum_le_of_sizeBound.{0}
   have _ := @StepGroup.tsum_ne_top_of_sizeBound.{0}
+  -- `eq:rooted-totals` in full: `prop:rooted-sums`(iv),(v) give the free total `E_α + E_β` for any
+  -- activities `R` below `eq:polymer-activity`, as `exists_sizeBound_of_rootedSumLE` asks.
+  have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_polymer_le.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
