@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
@@ -238,6 +239,10 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- The concrete identity: `𝖣^A(A'') = ν^B - Q^A r₁` and `T^A(A'') = Y(T^B(A'))`, and the averaged
+  -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.
+  have _ := @TwoRunStep.linearise_unshift_shiftedArgument_of_remainder
+  have _ := @TwoRunStep.exists_val_eq_averagedField
   trivial
 
 /-- Supplement `prop:two-run-parameter-fields`: the residual, the shifted source, and the
