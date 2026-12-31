@@ -5,10 +5,12 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
@@ -21,11 +23,14 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -43,6 +48,26 @@ public section
 namespace CoreLean.WilsonLoop
 
 /-! ## Inputs shared by the inductive step and the pair estimates -/
+
+/-- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_curvature_tests : True := by
+  have _ := @MultiscaleAverages.norm_valKernel_single_le
+  have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
+  have _ := @MultiscaleAverages.exists_norm_valRem_le
+  trivial
+
+/-- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
+and `lem:artefact-increment`.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_moved_remainder : True := by
+  have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
+  have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
+  trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients.
 
@@ -179,6 +204,8 @@ theorem twoRunInputs_affine_counterterms : True := by
   have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
   have _ := @affineActionHessian_eq
   have _ := @cellIdentity_infiniteVolume
+  have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
+  have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
   trivial
@@ -236,6 +263,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_moved_average : True := by
   have _ := @PairConcrete.levelRemainder_succ_firstAverage
   have _ := @PairConcrete.C2_eq_levelC2
   have _ := @PairConcrete.levelC2_succ_firstAverage
+  -- Compare estimates at a common exponential decay rate.
+  have _ := @Real.exp_neg_mul_le_exp_neg_mul
   trivial
 
 /-- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
@@ -296,10 +325,20 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := 
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
 
+/-- Supplement `lem:regular-averages`(i) for `lem:moved-families`. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_regular_averages : True := by
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_QpStep_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.norm_Q2step_apply_le
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_QpStep
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_Q2step
+  trivial
+
 /-! ## Inputs to the inductive step -/
 
 /-- Comparison of two runs for [WL] `thm:inductive-step` and Supplement `def:two-run-step`. -/
 theorem dressedLoopStepInputs_two_runs : True := by
+  have _ := @twoRunInputs_curvature_tests
+  have _ := @twoRunInputs_moved_remainder
   have _ := @twoRunInputs_tensor_divergence
   have _ := @twoRunInputs_shell_reduction
   have _ := @twoRunInputs_block_kernels
@@ -325,6 +364,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_chart_source
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_holder_landau
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_regular_averages
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

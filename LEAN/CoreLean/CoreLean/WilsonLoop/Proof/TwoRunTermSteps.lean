@@ -8,7 +8,9 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
+import CoreLean.WilsonLoop.Core.CurrentAffinePart
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
+import CoreLean.WilsonLoop.Proof.LoopRecursion
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
@@ -16,6 +18,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScalarDefect
+public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
@@ -24,6 +27,7 @@ public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -297,6 +301,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsShift.δ_succ
   have _ := @ParameterConstants.TubeSetting.IsShift.δ'_succ
   have _ := @ParameterConstants.TubeSetting.κs_eq_of_isRunData
+  -- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
+  -- and `lem:artefact-increment`.
+  have _ := @twoRunInputs_moved_remainder
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
@@ -332,6 +339,16 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_iteratedFDeriv_two_inl_inr_le.{0, 0, 0}
   have _ := @Complex.norm_weightedCubic_sub_le.{0, 0, 0}
   have _ := @Complex.norm_inv_pow_three_smul_sub_weightedCubic_le.{0, 0, 0}
+  -- S-lem:two-lattice-current (iii): the remainder of the current at the trivial configuration is
+  -- one function of the unit values on every lattice (Step 1), and that of a field is compared with
+  -- that of its affine part (Step 2).
+  have _ := @pow_three_smul_currentRemainder_one
+  have _ := @differentiable_unitCurrentRemainder_star
+  have _ := @analyticOnNhd_affineCurrentRemainder
+  have _ := @norm_affineCurrentRemainder_le_const
+  have _ := @affineCurrentRemainder_smul_isBigO
+  have _ := @pow_three_smul_currentRemainder_affineForm
+  have _ := @pow_three_mul_norm_currentRemainder_sub_affinePart_le_of_holderBoundOn
   -- S-prop:scalar-defect, the first difference on bonds.
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
   -- S-prop:scalar-defect, the differences
@@ -357,6 +374,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @twoRunInputs_two_run_remainder
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
   have _ := @twoRunInputs_two_run_integrals
+  -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
+  -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
+  have _ := @exists_le_add_geometric_loop_recursion
   -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
   -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
   -- data with the interpolated potentials are in the setting of the lemma.
@@ -395,6 +415,14 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.hessBil_defect_on_eq
   have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_curvatureTerm_sources
+  -- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
+  have _ := @twoRunInputs_curvature_tests
+  -- Supplement `lem:carried-differences` (`eq:carried-differences`), for the old insertion in
+  -- `prop:two-run-loop-step`: the adjusted carried deviation along the two slices of radii
+  -- `(k_m L^{-m})^{-1}` and `(d_W k_m L^{-2m})^{-1}`, to second order in the constant part and to
+  -- first order in the remainder and source.
+  have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
+  have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
