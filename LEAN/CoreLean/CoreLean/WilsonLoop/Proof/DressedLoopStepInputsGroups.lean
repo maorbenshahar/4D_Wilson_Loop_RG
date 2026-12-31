@@ -4,11 +4,22 @@ import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
+public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.GroupContractionBound
+public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+public import CoreLean.WilsonLoop.Proof.GroupProductionSize
+import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+import CoreLean.WilsonLoop.Proof.InsertionTransport
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
+public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
+public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
+public import CoreLean.WilsonLoop.Proof.MemberlessQuadruples
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
+public import CoreLean.WilsonLoop.Proof.MemberlessWindow
+public import CoreLean.WilsonLoop.Proof.MemberlessWindowSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
@@ -16,14 +27,22 @@ public import CoreLean.WilsonLoop.Proof.OperationLetters
 import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.PolymerComponentSum
 import CoreLean.WilsonLoop.Proof.PolymerExponent
+import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
+import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
+public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
+import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
+import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
@@ -56,8 +75,20 @@ and the collar space remain open. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   have _ := @StepGroup.exists_sizeBound_of_rootedSumLE.{0, 0}
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
-  -- `prop:rooted-sums`(ii)–(iii); the polymer weights and their total `E_f` are inputs ((iv), (v)).
+  -- `prop:rooted-sums`(ii)–(iii); here the polymer weights and their total `E_f` are
+  -- inputs, supplied by the next theorem.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals.{0}
+  -- `cor:production-bound`: the same products `P(𝒢)` bound the sizes after the flat subtraction.
+  -- The bound `eq:group-sup` of the insertions before it is an input.
+  have _ := @StepGroup.exists_sizeBound_and_prodSize_le.{0, 0, 0}
+  have _ := @StepGroup.tsum_prodSize_le.{0, 0, 0}
+  -- the convergence: the sum of the products over all the groups, the single old members by the
+  -- old sum at each traversal and the others by the cube estimate; it is finite with the old sum.
+  have _ := @StepGroup.tsum_le_of_sizeBound.{0}
+  have _ := @StepGroup.tsum_ne_top_of_sizeBound.{0}
+  -- `eq:rooted-totals` in full: `prop:rooted-sums`(iv),(v) give the free total `E_α + E_β` for any
+  -- activities `R` below `eq:polymer-activity`, as `exists_sizeBound_of_rootedSumLE` asks.
+  have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_polymer_le.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
@@ -66,7 +97,25 @@ the cube estimate of `thm:size-bound` at each root (`cor:production-bound`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
   have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
+  -- about the trivial pair and recover its norm at the original pair by covariance.
+  have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
+  -- "The flat parts": the flat value of a group with one interval is `c_W • ⨂ₜ 1`, and
+  -- `Y_W - c_W T` with the transport `T` vanishes at the flat data and stays covariant.
+  have _ := @IsCovariantInsertion.existsUnique_flatScalar.{0}
+  have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
+  have _ := @PairOn.HolomorphicOn.sub_smul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  -- `eq:group-product`: the transports between the factors of a contraction cost `e^{a r n(W)}`,
+  -- each traversal once; along all the intervals this bounds the subtracted transport.
+  have _ := @InsertionGroup.norm_tprod_transportC_le.{0}
+  have _ := @StepGroup.prodSize_transport_le.{0, 0}
+  -- `eq:group-sup`: a contraction of the transports, the untouched members and the marked tensors
+  -- which does not increase the product of the norms is at most `P(𝒢)`, at a point of the space of
+  -- the step and for the supremum over it; this is the bound of `Y` in `prodSize_transport_le`.
+  have _ := @StepGroup.eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.iSup_eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
+  have _ := @StepGroup.eNorm_contraction_tprod_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
@@ -153,9 +202,23 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- component `P`, the input of the sum over coarse components in (v).
   have _ := @Cubes.sum_polymerMajorant_le_of_sum_exp_le.{0, 0}
   have _ := @Cubes.sum_polymerMajorant_le_prod_components.{0}
+  -- In `prop:rooted-sums`(iv),(v), sum the fine components and retained clusters at each
+  -- fixed polymer and set of touched members before summing over these pairs.
+  have _ := @StepGroup.sum_polymerMajorant_mul_le_of_touched_eq.{0}
   -- `prop:rooted-sums`(iv): the occurring vertices without touched members have a connected
   -- polymer and are encoded by it, the union of their components and their retained clusters.
   have _ := @StepGroup.exists_memberlessVertexData.{0}
+  -- `prop:rooted-sums`(iv) at a polymer cube `Δ₀`: the sum of `Cubes.polymerMajorant` over any
+  -- set of polymer vertices without members, occurring or not, is at most `2 α L⁴ e^{-κ'}`.
+  have _ := @MarkedConstituent.rootedSumLE_memberless_majorant.{0}
+  have _ := @MarkedConstituent.summable_and_tsum_memberless_majorant_le.{0}
+  -- `prop:rooted-sums`(iv) at a cube `Δ` of the cube sets: the sum of `w(v) e^{2 b(v)}` over any
+  -- set of polymer vertices without members at `Δ`, occurring or not, is at most
+  -- `C_root · 2 α L⁴ e^{-κ'}`; the last line is the case of the vacuum cluster weights.
+  have _ := @MarkedConstituent.isMemberlessQuadruple_iff.{0}
+  have _ := @MarkedConstituent.rootedSumLE_memberless_window.{0}
+  have _ := @MarkedConstituent.summable_and_tsum_memberless_window_le.{0}
+  have _ := @MarkedConstituent.rootedSumLE_memberless_window_clusterWeight.{0}
   -- `prop:rooted-sums`(v): the connected components of the polymer of a vertex and its touched
   -- members form a connected graph, the vertex sets of the tree bound (`lem:tree-bound`(ii)).
   have _ := @MarkedConstituent.IsMarked.connected_induce_components_touched.{0}
@@ -164,6 +227,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_root_reduction : True := by
   -- a component with a cube in it, which gives the edges of the incidence graph of the tree bound.
   have _ := @MarkedConstituent.IsMarked.component_contact.{0}
   have _ := @MarkedConstituent.IsMarked.connected_induce_components_meeting.{0}
+  -- `prop:rooted-sums`(v): the sum over the connected vertex sets of components and members with
+  -- a member (`lem:tree-bound`(ii)) bounds the sum over the pairs of a marked polymer and its
+  -- touched members, of the products over its components and members.
+  have _ := @MarkedConstituent.rootedSumLE_polymer_touched.{0}
+  -- `prop:rooted-sums`(v) supplies both neighbour sums for `lem:tree-bound`(ii)
+  -- on coarse components and touched members.
+  have _ := @DressedLoopForm.IsDressed.polymer_neighbour_sums.{0}
+  -- `prop:rooted-sums`(v) at Δ₀: sum the majorants of vertices touching old members
+  -- before moving the root back to the window cube by `eq:root-reduction`.
+  have _ := @DressedLoopForm.IsDressed.rootedSumLE_touched_majorant.{0}
   trivial
 
 /-! ## Old occurrences -/
@@ -243,9 +316,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
-(`lem:group-covering`(iii)–(iv)). -/
+(`lem:group-covering`(i)–(iv)). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
   have _ := @StepGroup.ofFamily.{0}
+  have _ := @StepGroup.hullPlaces_arcSet.{0}
+  have _ := @StepGroup.connected_bodySites.{0}
+  have _ := @StepGroup.exists_mem_window.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}
@@ -257,11 +333,25 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
 /-- Polymer vertices for the rooted sums (`lem:cube-set-sizes`(ii)) and the reduction
 to connected sets with a product of vertex weights (`lem:group-weight`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices : True := by
+  have _ := @StepGroup.reach_le_sum_reach.{0}
+  have _ := @StepGroup.card_vertexCubes_sdiff_add_le.{0}
+  have _ := @StepGroup.exists_near_body_of_mem_vertexCubes.{0}
   have _ := @StepGroup.reach_le_reachHat.{0}
   have _ := @StepGroup.polymerCubeSize_le.{0}
   have _ := @StepGroup.exists_dinf_le_of_mem_vertexCubes.{0}
   have _ := @StepGroup.vertexSize_vertexOf_le.{0}
   have _ := @StepGroup.connected_vertexSet.{0}
+  -- `prop:rooted-sums`(iv): the bonds, distances and traversals of the vertices without members
+  -- which the count sums over, without an occurrence in a term
+  have _ := @MarkedConstituent.occupied_bounds_of_touched_eq_empty.{0}
+  have _ := @MarkedConstituent.IsMemberlessQuadruple.occupied_bounds.{0}
+  -- the length of the arc of a vertex on one loop, and the window of a vertex across loops
+  have _ := @MarkedConstituent.len_le_of_touched_eq_empty.{0}
+  have _ := @MarkedConstituent.placeCubes_window_subset_enlarge_polymer.{0}
+  have _ := @MarkedConstituent.placeTraversals_window_subset_biUnion_polymer.{0}
+  -- the size of these vertices and the distance of their cubes from the polymer
+  -- (`eq:polymer-cube-set`, `eq:root-reduction`), again without an occurrence
+  have _ := @MarkedConstituent.window_bounds_of_touched_eq_empty.{0}
   trivial
 
 /-- [WL] `lem:group-weight`. Core `lem:fluctuation-kp`(iv) gives `ClusterBounds` for the
@@ -274,6 +364,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight : True := by
   have _ := @CubeGrid.exists_clusterWeight_majorant.{0}
   have _ := @StepGroup.clusterBounds_of_weightedClusterBound.{0}
   have _ := @StepGroup.exists_clusterBounds_clusterWeight.{0}
+  -- `hH`: the marked activity times `e^{-Ψ_∘(M)}` at the reference activities, bounded by `R`
+  have _ := @MarkedWord.norm_exp_neg_psi_smul_le.{0, 0}
+  have _ := @MarkedWord.norm_exp_neg_psi_smul_markedActivity_le.{0, 0, 0}
+  -- Use the same polymer weight for `lem:group-weight` and the bound after `eq:root-reduction`.
+  have _ := @DressedLoopForm.IsDressed.exists_polymerWeight_majorant.{0}
   trivial
 
 /-- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
@@ -299,6 +394,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_regrouping : True := by
   have _ := @TermConstituent.tsum_eq_tsum_isGroupFamily.{0, 0}
   have _ := @TermConstituent.summable_iff_isGroupFamily.{0, 0}
   have _ := @TermConstituent.tsum_mul_eq_tsum_isGroupFamily.{0, 0}
+  -- The convergence assumed in `prop:regrouping`, as in the proof of `thm:size-bound`: a weight of
+  -- the terms bounded by the products over their groups sums to at most the exponential of the
+  -- sum over the groups of the step.
+  have _ := @PreGroupingTerm.tsum_le_exp_tsum_groups.{0}
   trivial
 
 /-! ## The sum before regrouping -/
@@ -344,6 +443,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @DressedLoopForm.termFactor_clusterNumber.{0}
   have _ := @PreGroupingTerm.IsValid.termFactor_toConstituents.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
+  -- The norms of the factors of one group are at most the product of `eq:group-product`,
+  -- before the transports (`lem:group-weight`).
+  have _ := @StepGroup.eNorm_termFactor_mul_le_factorProduct.{0, 0}
   trivial
 
 /-- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,
@@ -416,7 +518,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_letter_pieces : True := by
   have _ := @DressedLoopForm.Letter.ends_subset_cubes_traversal
   have _ := @DressedLoopForm.Letter.ends_subset_cubes_insertion
   have _ := @DressedLoopForm.Letter.CoversOuter.subset_readingSet
-  have _ := @DressedLoopForm.Letter.pieceRegions_pair
+  have _ := @Label.letterDomains_eq_pieceStages_iff
+  have _ := @DressedLoopForm.Letter.letterDomains_Y
   have _ := @DressedLoopForm.Letter.domain_subset_enlargeIter_indexDomain
   have _ := @DressedLoopForm.Letter.piece_empty_of_meets
   have _ := @DressedLoopForm.Letter.sum_piece_eq_atBackground

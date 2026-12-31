@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CurlAverage
 public import CoreLean.WilsonLoop.Core.JoinedPairs
 public import CoreLean.WilsonLoop.Core.OldTermDomain
 public import CoreLean.WilsonLoop.Core.RetainedDerivedCharts
+public import CoreLean.WilsonLoop.Core.TwoFormAverageMap
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 
@@ -21,8 +22,8 @@ with the field `Y_U(A') = Q(U)A' + a₀⁻¹C(U; a_{-1}A')` of `eq:moved-average
 
 ## Main definitions
 
-* `Form2.cast`, `MultiscaleAverages.Q2stepₗ`, `MultiscaleAverages.firstQ2`: the average
-  `Q^{(2)}_1` of `2`-forms from `T^{(-1)}` to `T^{(0)}`, as a linear map.
+* The average `Q^{(2)}_1` of `2`-forms from `T^{(-1)}` to `T^{(0)}`, as a linear map, is
+  `MultiscaleAverages.firstQ2` of `Core/TwoFormAverageMap.lean`.
 * `IsLocalShift.twoRunAverage`: the first average `M(U)` of run B, with the logarithm.
 * `IsLocalShift.pullForms`: the forms `(Y_U(A'), Π𝔰)` of run A; `IsLocalShift.pullBack`: the pair
   `P(q, 𝔰)` of `eq:pull-back`.
@@ -56,8 +57,8 @@ with the field `Y_U(A') = Q(U)A' + a₀⁻¹C(U; a_{-1}A')` of `eq:moved-average
   forms of a regular family: the pull-back has the base form zero (`pullForms_base`), and the
   conditions of a regular family read its forms through `BaseForms.withoutBase`.
 * Simp rules. The projections of the zero forms, of `BaseForms.withoutBase` and of `pullForms`
-  (five each), the two rules of `Form2.cast` and the application rules of `Form2.castₗ` and
-  `Q2stepₗ` are companion simp rules of the definitions here, for the users of the pull-back;
+  (five each) are companion simp rules of the definitions here, for the users of the pull-back
+  (those of `Form2.cast`, `Form2.castₗ` and `Q2stepₗ` are in `Core/TwoFormAverageMap.lean`);
   the zero law `pullForms_zero` is proved from the first and the third group, with
   `BaseForms.ext`.
 * Not stated here: the covariance of the pull-back of the whole pair under the gauge
@@ -79,82 +80,6 @@ open scoped Matrix.Norms.L2Operator Topology
 noncomputable section
 
 namespace CoreLean
-
-/-! ### The transport of `2`-forms -/
-
-namespace Form2
-
-variable {N n n' : ℕ}
-
-/-- **A `2`-form of the lattice with `n` sites per side as a `2`-form of the lattice with `n' = n`
-sites per side.** -/
-def cast (h : n = n') (K : Form2 N n) : Form2 N n' :=
-  h ▸ K
-
-/-- The transported `2`-form at the transported site is the `2`-form at the site. -/
-@[simp]
-theorem cast_apply_cast (h : n = n') (K : Form2 N n) (μ ν : Fin 4) (x : Site n) :
-    Form2.cast h K μ ν (x.cast h) = K μ ν x := by
-  subst h
-  rfl
-
-/-- The value of a transported `2`-form at a site is its value at the site transported back. -/
-theorem cast_apply_eq (h : n = n') (K : Form2 N n) (μ ν : Fin 4) (x : Site n') :
-    Form2.cast h K μ ν x = K μ ν (x.cast h.symm) := by
-  subst h
-  rfl
-
-/-- The transport of `2`-forms along an equality of sizes, as a complex linear equivalence. -/
-def castₗ (h : n = n') : Form2 N n ≃ₗ[ℂ] Form2 N n' where
-  toFun := Form2.cast h
-  invFun := Form2.cast h.symm
-  map_add' K K' := by subst h; rfl
-  map_smul' c K := by subst h; rfl
-  left_inv K := by subst h; rfl
-  right_inv K := by subst h; rfl
-
-@[simp]
-theorem castₗ_apply (h : n = n') (K : Form2 N n) : castₗ h K = Form2.cast h K :=
-  rfl
-
-end Form2
-
-/-! ### The average of `2`-forms of one step -/
-
-namespace MultiscaleAverages
-
-variable {N h m k : ℕ}
-
-/-- **The average `Q^{(2)}` of `2`-forms of one step** (Supplement `lem:curl-average`), with the
-transports of `V`, as a linear map. -/
-def Q2stepₗ (h m k j : ℕ) (V : Config N (nn h m k j)) :
-    Form2 N (nn h m k j) →ₗ[ℂ] Form2 N (nn h m k (j + 1)) where
-  toFun := Q2step h m k j V
-  map_add' F F' := by
-    funext μ ν y
-    simp only [Q2step_apply, WilsonLoop.meanTransport, Pi.add_apply, Ad_add, Finset.sum_add_distrib,
-      smul_add]
-  map_smul' c F := by
-    funext μ ν y
-    simp only [Q2step_apply, WilsonLoop.meanTransport, Pi.smul_apply, Ad_smul, ← Finset.smul_sum,
-      smul_comm c, RingHom.id_apply]
-
-@[simp]
-theorem Q2stepₗ_apply (j : ℕ) (V : Config N (nn h m k j)) (F : Form2 N (nn h m k j)) :
-    Q2stepₗ h m k j V F = Q2step h m k j V F :=
-  rfl
-
-/-- **`Q^{(2)}_1 = Q^{(2)}(U)`**, the average of `2`-forms from `T^{(-1)}` to `T^{(0)}`, with the
-transports of `U` (Supplement `def:two-run-step`(ii)). -/
-def firstQ2 (U : Config N (nn h m (k + 1) 0)) :
-    Form2 N (nn h m (k + 1) 0) →ₗ[ℂ] Form2 N (nn h m k 0) :=
-  (Form2.castₗ (nn_succ_succ h m k 0)).toLinearMap ∘ₗ Q2stepₗ h m (k + 1) 0 U
-
-theorem firstQ2_apply (U : Config N (nn h m (k + 1) 0)) (K : Form2 N (nn h m (k + 1) 0)) :
-    firstQ2 U K = Form2.cast (nn_succ_succ h m k 0) (Q2step h m (k + 1) 0 U K) :=
-  rfl
-
-end MultiscaleAverages
 
 namespace WilsonLoop
 

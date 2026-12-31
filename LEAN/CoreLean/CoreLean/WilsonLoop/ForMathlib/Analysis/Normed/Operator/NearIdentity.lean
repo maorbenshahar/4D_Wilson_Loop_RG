@@ -15,6 +15,7 @@ constant `c < 1`, then `T` is invertible (the series of Neumann) and its inverse
 * `ContinuousLinearMap.isUnit_of_norm_apply_sub_le`: `T` is a unit.
 * `ContinuousLinearMap.mul_norm_ringInverse_apply_le`: `(1 - c) ‖T⁻¹ x‖ ≤ ‖x‖`.
 * `ContinuousLinearMap.apply_ringInverse_apply`: `T (T⁻¹ x) = x` for a unit `T`.
+* `ContinuousLinearMap.sq_mul_norm_ringInverse_sub_ringInverse_apply_le`: the inverse is Lipschitz.
 -/
 
 @[expose] public section
@@ -48,5 +49,27 @@ theorem mul_norm_ringInverse_apply_le (hc : c < 1) (hT : ∀ x, ‖T x - x‖ �
   have h := hT ((Ring.inverse T : E →L[𝕜] E) x)
   rw [apply_ringInverse_apply (isUnit_of_norm_apply_sub_le hc hT)] at h
   linarith [norm_le_norm_add_norm_sub x ((Ring.inverse T : E →L[𝕜] E) x)]
+
+/-- **The inverse is Lipschitz near the identity**: if `S` and `T` are within `c < 1` of the
+identity and `‖S x - T x‖ ≤ δ ‖x‖` for all `x`, then `(1 - c)² ‖S⁻¹ x - T⁻¹ x‖ ≤ δ ‖x‖`. -/
+theorem sq_mul_norm_ringInverse_sub_ringInverse_apply_le {S : E →L[𝕜] E} {δ : ℝ} (hc : c < 1)
+    (hS : ∀ x, ‖S x - x‖ ≤ c * ‖x‖) (hT : ∀ x, ‖T x - x‖ ≤ c * ‖x‖) (hδ : 0 ≤ δ)
+    (h : ∀ x, ‖S x - T x‖ ≤ δ * ‖x‖) (x : E) :
+    (1 - c) ^ 2 * ‖(Ring.inverse S : E →L[𝕜] E) x - (Ring.inverse T : E →L[𝕜] E) x‖ ≤
+      δ * ‖x‖ := by
+  set y := (Ring.inverse T : E →L[𝕜] E) x
+  have hy : T y = x := apply_ringInverse_apply (isUnit_of_norm_apply_sub_le hc hT) x
+  have e : (Ring.inverse S : E →L[𝕜] E) x - y = (Ring.inverse S : E →L[𝕜] E) (T y - S y) := by
+    have hu : (Ring.inverse S : E →L[𝕜] E) (S y) = y := by
+      change (Ring.inverse S * S) y = y
+      rw [Ring.inverse_mul_cancel S (isUnit_of_norm_apply_sub_le hc hS)]
+      rfl
+    rw [map_sub, hu, hy]
+  have h₁ := mul_norm_ringInverse_apply_le hc hS (T y - S y)
+  rw [← e, norm_sub_rev (T y)] at h₁
+  calc _ = (1 - c) * ((1 - c) * ‖(Ring.inverse S : E →L[𝕜] E) x - y‖) := by ring
+    _ ≤ (1 - c) * (δ * ‖y‖) := mul_le_mul_of_nonneg_left (h₁.trans (h y)) (by linarith)
+    _ = δ * ((1 - c) * ‖y‖) := by ring
+    _ ≤ δ * ‖x‖ := mul_le_mul_of_nonneg_left (mul_norm_ringInverse_apply_le hc hT x) hδ
 
 end ContinuousLinearMap

@@ -529,20 +529,18 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
     (S := (range R.toMatching)ᶜ) (p := unmatchedVolume K' R.unmatchedScale) (fun h ↦ h ⟨_, hm₀⟩)
     fun _ hℓ ↦ R.exists_le_historyVolume_of_notMem_range hℓ
   -- the masses and the numerators are absolutely summable
-  have hsZ : ∀ {W L n} (T : StoppingTerms W L n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
-    T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
   have hCwBh : Cw ≤ Bh := by linarith
   have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCwBh
   have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCwBh
   have hdZ : Summable fun ℓ ↦ ‖R.runB.mass (R.toMatching ℓ) - R.runA.mass ℓ‖ :=
-    (((hsZ _).comp_injective hm).add (hsZ _)).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-      fun _ ↦ norm_sub_le _ _
+    ((summable_norm_mass.comp_injective hm).add summable_norm_mass).of_nonneg_of_le
+      (fun _ ↦ norm_nonneg _) fun _ ↦ norm_sub_le _ _
   have hdN : Summable fun ℓ ↦ ‖R.runB.termNumerator (R.toMatching ℓ) - R.runA.termNumerator ℓ‖ :=
     ((hsNB.comp_injective hm).add hsNA).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
       fun _ ↦ norm_sub_le _ _
   -- the difference along the matching, for the masses and for the numerators
-  have hZ := norm_tsum_sub_tsum_le_of_injective_split hm (hsZ _) (hsZ _) R.runA.trivialTerm
-    {ℓ | R.IsYoung m ℓ}
+  have hZ := norm_tsum_sub_tsum_le_of_injective_split hm summable_norm_mass summable_norm_mass
+    R.runA.trivialTerm {ℓ | R.IsYoung m ℓ}
   have hN := norm_tsum_sub_tsum_le_of_injective_split hm hsNB hsNA
     R.runA.trivialTerm {ℓ | R.IsYoung m ℓ}
   -- the sums over a set of a sum of two summable families
@@ -552,9 +550,10 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
     rw [← (hu.indicator S).tsum_add (hv.indicator S)]
     exact tsum_congr fun i ↦ (congrFun (indicator_add' S u v) i).symm
   have eY := hadd ({ℓ | R.IsYoung m ℓ} \ {R.runA.trivialTerm}) hdZ hdN
-  have eOA := hadd ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}) (hsZ R.runA) hsNA
-  have eOB := hadd (R.toMatching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ})) (hsZ R.runB) hsNB
-  have eU := hadd (range R.toMatching)ᶜ (hsZ R.runB) hsNB
+  have eOA := hadd ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}) summable_norm_mass hsNA
+  have eOB := hadd (R.toMatching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}))
+    summable_norm_mass hsNB
+  have eU := hadd (range R.toMatching)ᶜ summable_norm_mass hsNB
   -- the bounds of the all-small-field pair and of the young pairs
   have h₀' : ‖R.runB.mass (R.toMatching R.runA.trivialTerm) - R.runA.mass R.runA.trivialTerm‖ +
       ‖R.runB.termNumerator (R.toMatching R.runA.trivialTerm) -

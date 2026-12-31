@@ -30,6 +30,8 @@ radius `θ⁻¹`.  The lemma of Schwarz gives the factor `2θ`.
   values.
 * `pow_three_mul_norm_currentRemainder_sub_affinePart_le`: Step 2 on a lattice,
   `w³ ‖𝐅(1, 𝐁)(μ, x) - 𝐅(1, 𝐁^b)(μ, x)‖ ≤ 18 C₈ (a/w)^β ϱ²`, `C₈ = 512N`.
+* `HolderBoundOn.norm_Dfw_sub_le_of_mem_currentStarDiffs`: the differences on the star from the
+  Hölder bound `eq:holder` of the gradient.
 * `pow_three_mul_norm_currentRemainder_sub_affinePart_le_of_holderBoundOn`: the same from the
   Hölder bound `eq:holder` of the gradient at the scale `w = s a`.
 
@@ -326,6 +328,41 @@ private theorem abs_le_two_of_mem_boxHull_plaqCell {κ l ν : Fin 4} {z : Fin 4 
   obtain ⟨p, hp, p', hp', h₁, h₂⟩ := hz i
   exact abs_le.2 ⟨(hP p hp).1.trans h₁, h₂.trans (hP p' hp').2⟩
 
+/-- **The differences of the gradient on the star from `eq:holder`** (Supplement
+`S-lem:two-lattice-current` (iii), Step 2): if the gradient of a form has the Hölder bound `c` at
+the scale `s ≥ 1` on a set `X` of sites which contains the cube of the points within the
+`ℓ^∞`-distance `2` of `x ∈ T`, then the differences of the gradient on the star of a bond at `x`
+are within `c (1/s)^β` of those at `x`. -/
+theorem HolderBoundOn.norm_Dfw_sub_le_of_mem_currentStarDiffs (hn : 2 < n) {A : Form1 N n}
+    {μ : Fin 4} {x : Site n} {s : ℕ} {c β : ℝ} (hc : 0 ≤ c) (hs : 1 ≤ s)
+    {X T : Finset (Site n)} (hxT : x ∈ T) (hX : ∀ z : Fin 4 → ℤ, (∀ i, |z i| ≤ 2) → ofs x z ∈ X)
+    (hH : HolderBoundOn 1 X T s (fun q : Fin 4 × Fin 4 ↦ plaqCell q.1 q.2)
+      (Transports.gradU a 1 A) c β) :
+    ∀ d ∈ currentStarDiffs μ,
+      ‖Dfw a 1 d.1 (A d.2.1) (ofs x d.2.2) - Dfw a 1 d.1 (A d.2.1) x‖ ≤ c * (1 / s : ℝ) ^ β := by
+  -- `eq:holder` for the neighbours `x` and `x - e_ν`
+  have hnb (ν κ l : Fin 4) :
+      ‖Dfw a 1 κ (A l) (ofs x (Pi.single ν (-1))) - Dfw a 1 κ (A l) x‖ ≤
+        c * (1 / s : ℝ) ^ β := by
+    have hd : displacement x (Bond.plus ⟨x, ν, false⟩) = Pi.single ν (-1) :=
+      displacement_site_plus hn ⟨x, ν, false⟩
+    have e : (Bond.plus ⟨x, ν, false⟩ : Site n) = ofs x (Pi.single ν (-1)) := by
+      rw [← hd, ofs_displacement]
+    have hcell : ∀ z ∈ boxHull (plaqCell κ l ∪
+        (displacement x (Bond.plus ⟨x, ν, false⟩) +ᵥ plaqCell κ l)), ofs x z ∈ X := by
+      rw [hd]
+      exact fun z hz ↦ hX z (abs_le_two_of_mem_boxHull_plaqCell hz)
+    have h := hH.norm_Ad_val_sub_le_mul_rpow hs hn (κ, l) ⟨x, ν, false⟩ hxT
+      (e ▸ hX _ fun i ↦ by simp only [Pi.single_apply]; split_ifs <;> simp) hcell
+    rw [e] at h
+    simpa only [Config.val, Bool.false_eq_true, ↓reduceIte, Pi.one_apply, inv_one, Ad_one,
+      Transports.gradU] using h
+  have hpos : 0 ≤ c * (1 / s : ℝ) ^ β := by positivity
+  refine forall_mem_currentStarDiffs.2 fun ν _ ↦ ⟨hnb ν ν ν, ?_⟩
+  rintro w (rfl | rfl)
+  · simpa [ofs_zero] using hpos
+  · exact ⟨hnb ν ν μ, hnb ν μ ν⟩
+
 /-- **A field and its affine part, from the Hölder bound `eq:holder` of the gradient** (Supplement
 `S-lem:two-lattice-current` (iii), Step 2): `pow_three_mul_norm_currentRemainder_sub_affinePart_le`
 at the spacing `w = s|a|`, `s ≥ 2`, for a form whose gradient has the Hölder bound `ϱ/w²` at the
@@ -347,32 +384,12 @@ theorem pow_three_mul_norm_currentRemainder_sub_affinePart_le_of_holderBoundOn [
   have hw₀ : 0 < (s * ‖a‖) ^ 2 := by positivity
   have hϱ₀ : 0 ≤ ϱ := le_trans (by positivity) (h₁ 0 0)
   have hr : ‖a‖ / (s * ‖a‖) = 1 / s := by field_simp
-  -- `eq:holder` for the neighbours `x` and `x - e_ν`
-  have hnb (ν κ l : Fin 4) : (s * ‖a‖) ^ 2 * ‖Dfw a 1 κ (A l) (ofs x (Pi.single ν (-1))) -
-      Dfw a 1 κ (A l) x‖ ≤ (1 / s : ℝ) ^ β * ϱ := by
-    have hd : displacement x (Bond.plus ⟨x, ν, false⟩) = Pi.single ν (-1) :=
-      displacement_site_plus hn ⟨x, ν, false⟩
-    have e : (Bond.plus ⟨x, ν, false⟩ : Site n) = ofs x (Pi.single ν (-1)) := by
-      rw [← hd, ofs_displacement]
-    have hcell : ∀ z ∈ boxHull (plaqCell κ l ∪
-        (displacement x (Bond.plus ⟨x, ν, false⟩) +ᵥ plaqCell κ l)), ofs x z ∈ X := by
-      rw [hd]
-      exact fun z hz ↦ hX z (abs_le_two_of_mem_boxHull_plaqCell hz)
-    have h := hH.norm_Ad_val_sub_le_mul_rpow (by omega) hn (κ, l) ⟨x, ν, false⟩ hxT
-      (e ▸ hX _ fun i ↦ by simp only [Pi.single_apply]; split_ifs <;> simp) hcell
-    rw [e] at h
-    simp only [Config.val, Bool.false_eq_true, ↓reduceIte, Pi.one_apply, inv_one, Ad_one,
-      Transports.gradU] at h
-    calc _ ≤ (s * ‖a‖) ^ 2 * (ϱ / (s * ‖a‖) ^ 2 * (1 / s : ℝ) ^ β) := by gcongr
-      _ = _ := by field_simp
-  have hpos : 0 ≤ (1 / s : ℝ) ^ β * ϱ := by positivity
+  have hd := hH.norm_Dfw_sub_le_of_mem_currentStarDiffs (μ := μ) hn (by positivity) (by omega)
+    hxT hX
   rw [← hr]
   refine pow_three_mul_norm_currentRemainder_sub_affinePart_le hG hn ha hA hβ
-    (by gcongr; exact_mod_cast hs) hϱ h₀ h₁ ?_
-  rw [hr]
-  refine forall_mem_currentStarDiffs.2 fun ν _ ↦ ⟨hnb ν ν ν, ?_⟩
-  rintro w (rfl | rfl)
-  · simpa [ofs_zero] using hpos
-  · exact ⟨hnb ν ν μ, hnb ν μ ν⟩
+    (by gcongr; exact_mod_cast hs) hϱ h₀ h₁ fun d hd' ↦ ?_
+  calc _ ≤ (s * ‖a‖) ^ 2 * (ϱ / (s * ‖a‖) ^ 2 * (1 / s : ℝ) ^ β) := by gcongr; exact hd d hd'
+    _ = _ := by rw [hr]; field_simp
 
 end CoreLean.WilsonLoop

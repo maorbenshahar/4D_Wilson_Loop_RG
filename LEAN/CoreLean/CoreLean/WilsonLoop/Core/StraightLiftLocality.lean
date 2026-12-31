@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
-import CoreLean.WilsonLoop.Core.CellCentreDistance
-import CoreLean.WilsonLoop.Core.TensorPartition
+import CoreLean.WilsonLoop.Core.StraightLiftConfig
+import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.GroupWithZero.Units.Basic
 import CoreLean.WilsonLoop.Lattice.ConfigHol
 
@@ -176,10 +176,8 @@ include hj in
 (Supplement, `lem:average-square`). -/
 theorem straightStepT_apply_congr (ν : Fin 4) (s : Site Fine)
     (he : ∀ w, BoxBond (up h m k j w) h ν ν s → X ν w = Y ν w) :
-    straightStepT V X ν s = straightStepT V Y ν s := by
-  rw [straightStepT_apply V ν hj, straightStepT_apply V ν hj]
-  refine congrArg (Lc⁻¹ • ·) (sum_congr rfl fun t ht ↦ ?_)
-  rw [he _ (boxBond_blockIndex_sub hj ν s (mem_range.mp ht))]
+    straightStepT V X ν s = straightStepT V Y ν s :=
+  straightStepT_congr hj he (fun _ _ _ _ _ _ ↦ rfl)
 
 include hj in
 /-- The product in Supplement `eq:lift-defect` has first-end range one. -/
@@ -220,17 +218,11 @@ theorem straightLift_apply_congr_of_dinf (hn : 4 * h + 4 ≤ Fine) (ν : Fin 4) 
     (he : ∀ μ w, dinf s (up h m k j w) ≤ 3 * Ln → X μ w = Y μ w) :
     straightLift V hj D X ν s = straightLift V hj D Y ν s := by
   refine straightLift_apply_congr V hj D hn ν s fun μ w hw ↦ he μ w ?_
-  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj s
-  have hs : dinf s (up h m k j (blockIndex hj s)) ≤ h := by
-    conv_lhs => lhs; rw [hx]
-    refine dinf_le_iff.mpr fun i ↦ ?_
-    rw [ofs, Pi.add_apply, add_sub_cancel_left]
-    exact (cd_intCast_le _).trans (by have := offP_inM h x i; omega)
-  have hu : dinf (up h m k j w) (up h m k j (blockIndex hj s)) ≤ Ln :=
-    (WilsonLoop.dinf_blockCtr (nn_succ h m k j hj).symm w _).trans_le
-      ((Nat.mul_le_mul_left _ hw).trans_eq (mul_one _))
-  rw [dinf_comm] at hu
-  exact (dinf_triangle _ _ _).trans ((Nat.add_le_add hs hu).trans (by omega))
+  have e := dinf_triangle s (up h m k j (blockIndex hj s)) (up h m k j w)
+  rw [WilsonLoop.dinf_up_up hj, dinf_comm (blockIndex hj s)] at e
+  have := WilsonLoop.dinf_up_blockIndex_le hj s
+  have := Nat.mul_le_mul_left Ln hw
+  omega
 
 /-- Torus agreement for forms supported more than two steps from the complement
 (Supplement, `lem:form-lift`(iv)). -/
@@ -375,7 +367,6 @@ theorem norm_stepTranspose_le_of_range (T : Form1 N Coarse →ₗ[ℂ] Form1 N F
     (g : Form1 N Fine) (hg : ∀ ν s, dinf s (up h m k j y) ≤ 3 * Ln → ‖g ν s‖ ≤ M) :
     ‖stepTranspose Lc⁻¹ T g μ y‖ ≤ N * (4 * 7 ^ 4 * C * M) := by
   classical
-  refine norm_le_of_forall_norm_ntr_mul_le fun Z ↦ ?_
   let cells := Cubes.enlargeIter (3 * Ln) {up h m k j y}
   have hc : (#cells : ℝ) ≤ (7 * Lr h) ^ 4 := by
     have e : #cells ≤ (7 * Ln) ^ 4 := by
@@ -383,26 +374,17 @@ theorem norm_stepTranspose_le_of_range (T : Form1 N Coarse →ₗ[ℂ] Form1 N F
       rw [card_singleton, mul_one]
       exact Nat.pow_le_pow_left (by omega) _
     exact_mod_cast e
-  have hrow (ν : Fin 4) :
-      ‖∑ s, ntr (T (single1 μ y Z) ν s * g ν s)‖ ≤ (7 * Lr h) ^ 4 * (C * ‖Z‖ * M) := by
-    have zero (s) (hs : ¬dinf s (up h m k j y) ≤ 3 * Ln) :
-        ntr (T (single1 μ y Z) ν s * g ν s) = 0 := by simp [hz Z ν s hs, ntr]
-    refine norm_sum_le_of_support_subset hc (by positivity) ?_ ?_
-    · intro s _
-      by_cases hs : dinf s (up h m k j y) ≤ 3 * Ln
-      · exact (RetainedNear.norm_ntr_mul_op _ _).trans
-          (mul_le_mul (hT Z ν s) (hg ν s hs) (norm_nonneg _) (by positivity))
-      · rw [zero s hs, norm_zero]
-        positivity
-    · exact fun s _ hs ↦ zero s fun he ↦ hs (Cubes.mem_enlargeIter.mpr
-        ⟨_, mem_singleton_self _, Cubes.near_iff'.mpr (dinf_le_iff.mp he)⟩)
-  rw [ntr_mul_stepTranspose, norm_mul, norm_pow, norm_inv, Complex.norm_natCast]
-  refine (mul_le_mul_of_nonneg_left (norm_sum_le_of_le _ fun ν _ ↦ hrow ν)
-    (by positivity)).trans_eq ?_
-  rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hmem {s : Site Fine} : s ∈ cells ↔ dinf s (up h m k j y) ≤ 3 * Ln := by
+    rw [Cubes.mem_enlargeIter]
+    simp only [mem_singleton, exists_eq_left]
+    exact Cubes.near_comm
+  refine (norm_stepTranspose_apply_le (r := Lc⁻¹) (T := T) (S := cells) hC hT
+    (fun Z ν s hs ↦ hz Z ν s (mt hmem.mpr hs)) (fun ν s hs ↦ hg ν s (hmem.mp hs))).trans ?_
+  rw [norm_inv, Complex.norm_natCast]
   have := Lr_pos h
-  push_cast
-  field_simp
+  calc
+    _ ≤ N * ((Lr h)⁻¹ ^ 4 * (4 * ((7 * Lr h) ^ 4 * (C * M)))) := by gcongr
+    _ = _ := by field_simp
 
 /-- The local transpose bound of Supplement `lem:form-lift`(ii), (iv).
 Only the retained bonds one coarse step away require the face and plaquette bounds. -/

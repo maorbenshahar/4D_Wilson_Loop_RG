@@ -98,17 +98,6 @@ namespace MultiscaleAverages
 
 variable {h m k j s t : ℕ} {μ ν : Fin 4}
 
-private def readerOffset (w : Pts h) (μ ν i : Fin 4) (s t : ℕ) : Fin 4 → ℤ :=
-  offP h w + Pi.single μ (s : ℤ) + Pi.single ν (t : ℤ) + plaqOffset μ ν i
-
-private def lineOffset (x : Pts h) (μ ν i : Fin 4) (r : ℕ) : Fin 4 → ℤ :=
-  offP h x + (2 * h + 1 : ℤ) • plaqOffset μ ν i + Pi.single (plaqDir μ ν i) (r : ℤ)
-
-private def readerPath (y : Site n) (μ ν i : Fin 4) (w : Pts h) (s t : ℕ) (x : Pts h)
-    (r : ℕ) : List (Bond n) :=
-  stair y (lineOffset x μ ν i r - readerOffset w μ ν i s t) [0, 1, 2, 3]
-    (readerOffset w μ ν i s t)
-
 -- The two offsets relative to their block points have room for one more step in the
 -- component direction. This keeps both ends of the bond carrying the form in the box.
 private theorem readerOffset_bounds (hμν : μ ≠ ν) (i : Fin 4) (w x : Pts h)
@@ -224,15 +213,6 @@ private theorem length_readerPath_add (y : Site n) (hμν : μ ≠ ν) (i : Fin 
 variable {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))}
   {y : Site (nn h m k (j + 1))} {a : ℂ} {w : Pts h}
 
-private theorem valKernel_apply (G : Fin 4 × Fin 4 → Form0 N (nn h m k j)) (i : Fin 4) :
-    valKernel a V y μ ν w s t G i =
-      (plaqOrientation i : ℂ) • ((((2 * h + 1) ^ 5 : ℕ) : ℂ)⁻¹ •
-        ∑ x : Pts h, ∑ r ∈ range (2 * h + 1),
-          pathKernel a V (uG V (up h m k j y) h) (plaqDir μ ν i)
-            (readerPath (up h m k j y) μ ν i w s t x r) G) := by
-  simp only [valKernel, LinearMap.pi_apply, LinearMap.smul_apply, LinearMap.sum_apply,
-    mul_smul, readerPath, readerOffset, lineOffset]
-
 -- Subtract an ordinary difference along each step before summing. With B = 0 this
 -- bounds the kernel itself. With B the gauged form it bounds the transport error.
 private theorem norm_valKernel_sub_le (hj : j < k) (hμν : μ ≠ ν)
@@ -280,14 +260,21 @@ private theorem norm_valKernel_sub_le (hj : j < k) (hμν : μ ≠ ν)
   simp only [plaqRestrict, Qstep_one_apply_sum, sum_product]
   simpa only [hstart, z, ofs_lineOffset hj] using hmean
 
+/-- The fine plaquette of a reader lies in the box of the coarse plaquette. -/
+theorem plaqIn_readerSite (hμν : μ ≠ ν) {y : Site (nn h m k (j + 1))} (w : Pts h)
+    (hs : s < 2 * h + 1) (ht : t < 2 * h + 1) :
+    PlaqIn (boxR (up h m k j y) (loD h) (hiD h μ ν)) μ ν (readerSite y μ ν w s t) :=
+  plaqIn_translate hμν (offP_inM h w) hs ht
+
 /-- The gradient kernel of Supplement `lem:curvature-term` has weight at most `4a₀`.
 Only values on the box of the coarse plaquette are needed. -/
 theorem norm_valKernel_le (hj : j < k) (hV : V.IsGaugeField) (hμν : μ ≠ ν)
     (a : ℂ) (w : Pts h) (hs : s < 2 * h + 1) (ht : t < 2 * h + 1)
-    {G : Fin 4 × Fin 4 → Form0 N (nn h m k j)} {P : ℝ} (hP : 0 ≤ P)
+    {G : Fin 4 × Fin 4 → Form0 N (nn h m k j)} {P : ℝ}
     (hG : ∀ q z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → ‖G q z‖ ≤ P) :
     ‖valKernel a V y μ ν w s t G‖ ≤ 4 * Lr h * (‖a‖ * P) := by
   have hL := Lr_pos h
+  have hP : 0 ≤ P := (norm_nonneg _).trans (hG 0 _ (plaqIn_readerSite hμν w hs ht).1)
   refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun i ↦ ?_
   have hb (b : Bond (nn h m k j)) (h₁ : b.site ∈ boxR (up h m k j y) (loD h) (hiD h μ ν))
       (h₂ : b.plus ∈ boxR (up h m k j y) (loD h) (hiD h μ ν)) :
@@ -307,16 +294,35 @@ theorem norm_valKernel_single_le (hj : j < k) (hV : V.IsGaugeField) (hμν : μ 
     (z : Site (nn h m k j)) (Y : Mat) :
     ‖valKernel a V y μ ν w s t (Pi.single q (Pi.single z Y))‖ ≤
       if z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) then 4 * Lr h * (‖a‖ * ‖Y‖) else 0 := by
-  classical
   split_ifs with hz
-  · refine norm_valKernel_le hj hV hμν a w hs ht (norm_nonneg Y) ?_
+  · refine norm_valKernel_le hj hV hμν a w hs ht ?_
     intro p x _
     by_cases hp : p = q <;> by_cases hx : x = z <;> simp [hp, hx]
   · have H := norm_valKernel_le (y := y) (G := Pi.single q (Pi.single z Y))
-      hj hV hμν a w hs ht (P := 0) le_rfl fun p x hx ↦ by
+      hj hV hμν a w hs ht (P := 0) fun p x hx ↦ by
         have hne : x ≠ z := fun he ↦ hz (he ▸ hx)
         by_cases hp : p = q <;> simp [hp, hne]
     simpa using H
+
+/-- The kernel at the gradient of a form does not see the form off the bonds of the box
+(Supplement `lem:curvature-term`): every step of a reader path has both ends in the box. -/
+theorem valKernel_gradU_eq_zero (ha : a ≠ 0) (hμν : μ ≠ ν) {T : Form1 N (nn h m k j)}
+    (hT : ∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
+      z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → T ρ z = 0)
+    (w : Pts h) (hs : s < 2 * h + 1) (ht : t < 2 * h + 1) :
+    valKernel a V y μ ν w s t (gradU a V T) = 0 := by
+  funext i
+  rw [valKernel_apply, Pi.zero_apply]
+  refine smul_eq_zero_of_right _ (smul_eq_zero_of_right _ (sum_eq_zero fun x _ ↦
+    sum_eq_zero fun r hr ↦ ?_))
+  rw [pathKernel_apply]
+  refine List.sum_eq_zero fun Z hZ ↦ ?_
+  obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hZ
+  have hm := readerPath_mem (up h m k j y) hμν i w x hs ht (mem_range.1 hr) hb
+  have h₀ := hm b.site (by simp)
+  have h₁ := hm b.plus (by simp)
+  rw [bondGrad_gradU ha, bondDiff, hT _ _ h₀.1 h₀.2, hT _ _ h₁.1 h₁.2]
+  simp [Ad]
 
 /-- Bond values entering the commutator in Supplement `lem:curvature-term`. -/
 theorem valDiff_apply (T : Form1 N (nn h m k j)) (z : Site (nn h m k j)) (i : Fin 4) :
@@ -438,7 +444,7 @@ theorem exists_norm_valRem_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))}, V.IsGaugeField →
       ∀ {a : ℂ} {ω M : ℝ} {μ ν : Fin 4} {y : Site (nn h m k (j + 1))}
-        {T : Form1 N (nn h m k j)}, a ≠ 0 → μ ≠ ν → 0 ≤ ω → ω ≤ c → 0 ≤ M →
+        {T : Form1 N (nn h m k j)}, a ≠ 0 → μ ≠ ν → 0 ≤ ω → ω ≤ c →
       PlaqBoundHS V (boxR (up h m k j y) (loD h) (hiD h μ ν)) ω →
       V' μ y = avgM V (up h m k j y) μ h → V' ν y = avgM V (up h m k j y) ν h →
       (∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
@@ -450,7 +456,9 @@ theorem exists_norm_valRem_le (N h : ℕ) :
     exists_axialGauge_threshold N h (lt_min hc (by norm_num : (0 : ℝ) < 1 / 4))
   have hL := Lr_pos h
   refine ⟨c', (C + 4 + 32 * Lr h) * ((8 * h + 2 : ℕ) * Real.sqrt N), hc', by positivity, ?_⟩
-  intro m k j hj hn V V' hV a ω M μ ν y T ha hμν hω hωc hM hP hμ hν hT w s hs t ht
+  intro m k j hj hn V V' hV a ω M μ ν y T ha hμν hω hωc hP hμ hν hT w s hs t ht
+  have hM : 0 ≤ M := (norm_nonneg _).trans
+    (hT μ _ (plaqIn_readerSite hμν w hs ht).1 (plaqIn_readerSite hμν w hs ht).2.1)
   let R := boxR (up h m k j y) (loD h) (hiD h μ ν)
   let u := uG V (up h m k j y) h
   let u' := fun z ↦ u (up h m k j z)

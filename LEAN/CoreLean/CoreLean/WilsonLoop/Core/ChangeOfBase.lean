@@ -23,10 +23,14 @@ public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 
 * `norm_changeOfBaseE_add_commutator_le` and `norm_changeOfBaseE_le` estimate the
   change of transport, with `E = -efun`.
-* `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form at interior bonds.
-* `hs_plaq_expMul_sub_one_le_add_four_mul` keeps coefficient one on the old plaquette.
-* `exists_changeOfBase` assembles Supplement `lem:change-of-base`. The comparison of
-  the three averaged forms is isolated in `exists_changeOfBase_forms`.
+* `pow_three_mul_norm_Ds2_add_D0_sub_expMul_le` is part (ii) at one bond `(μ, x)`: it reads the
+  link and the form at `(μ, x)`, the three backward links `U_ν(x - e_ν)` and values
+  `A_ν(x - e_ν)` (`ν ≠ μ`), the three plaquette values `K_{νμ}(x - e_ν)` and `ψ(x + e_μ)`;
+  `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form at interior bonds.
+* `hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn` keeps coefficient one on the old plaquette
+  of a region, reading the field and the form on the bonds of the region only;
+  `hs_plaq_expMul_sub_one_le_add_four_mul` is its form for a gauge field on the whole torus.
+* `exists_average_nbhd` and `exists_average` are part (i), at the sites of `S` and next to it.
 
 ## Implementation notes
 
@@ -150,6 +154,44 @@ private theorem scaled_efun_le (ha : 0 < a) (har : a ≤ r) (hρ : ρ ≤ 1 / 18
     _ = (2 + 6 * a * ‖X‖) * (r * ‖X‖) * (r ^ 2 * ‖Z‖) := by ring
     _ ≤ _ := by gcongr; linarith
 
+/-- Supplement `lem:change-of-base`(ii) at one bond `(μ, x)`: the change of
+`D^*_U K + D_U ψ` under `U ↦ e^{iaA}U`. Only these values are read: the link `U_μ(x)` and the
+value `A_μ(x)`; for the three directions `ν ≠ μ`, the backward links `U_ν(x - e_ν)`, the values
+`A_ν(x - e_ν)` and the plaquette values `K_{νμ}(x - e_ν)`; and the value `ψ(x + e_μ)`. -/
+theorem pow_three_mul_norm_Ds2_add_D0_sub_expMul_le (ha : 0 < a) (har : a ≤ r)
+    (hρ : ρ ≤ 1 / 18) {U : Config N n} {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n}
+    {μ : Fin 4} {x : Site n} (hUμ : U μ x ∈ G.carrier)
+    (hUν : ∀ ν, ν ≠ μ → U ν (x - unit n ν) ∈ G.carrier)
+    (hAμ : r * ‖A μ x‖ ≤ ρ) (hAν : ∀ ν, ν ≠ μ → r * ‖A ν (x - unit n ν)‖ ≤ ρ)
+    (hK : ∀ ν, ν ≠ μ → r ^ 2 * ‖K ν μ (x - unit n ν)‖ ≤ γ)
+    (hψ : r ^ 2 * ‖ψ (x + unit n μ)‖ ≤ γ) :
+    r ^ 3 * ‖Ds2 a U K μ x - Ds2 a (expMul a A U) K μ x +
+      (D0 a U ψ μ x - D0 a (expMul a A U) ψ μ x)‖ ≤ 10 * ρ * γ := by
+  have hr := ha.trans_le har
+  rw [Ds2_sub_Ds2_expMul, D0_sub_D0_expMul]
+  refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans ?_
+  rw [mul_add, norm_neg]
+  refine (add_le_add (b := 7 * ρ * γ) (d := 3 * ρ * γ) ?_ ?_).trans_eq (by ring)
+  · refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
+    rw [Finset.mul_sum]
+    refine (sum_le_card_nsmul _ _ (7 / 3 * ρ * γ) ?_).trans_eq ?_
+    · intro ν hν
+      have hν' := (mem_erase.mp hν).1
+      have hval : U.val ⟨x, ν, false⟩ ∈ G.carrier := by
+        simpa only [Config.val, Bool.false_eq_true, ite_false] using
+          G.carrier.inv_mem (hUν ν hν')
+      rw [SmallPlaquettes.norm_Ad_unitary G hval, norm_neg]
+      exact scaled_efun_le ha har hρ (by rw [norm_neg]; exact hAν ν hν') (hK ν hν')
+    · rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+      norm_num [nsmul_eq_mul]
+      ring
+  · have hγ := (mul_nonneg (sq_nonneg _) (norm_nonneg _)).trans hψ
+    have hρ₀ := (mul_nonneg hr.le (norm_nonneg _)).trans hAμ
+    refine (scaled_efun_le (γ := γ) ha har hρ hAμ ?_).trans ?_
+    · rwa [SmallPlaquettes.norm_Ad_unitary G hUμ]
+    · gcongr
+      norm_num
+
 /-- Supplement `lem:change-of-base`(ii) on every interior bond of the fine set. -/
 theorem pow_three_mul_norm_changeOfBase_p_sub_le {S : Scales} {j : ℕ} {β : ℝ}
     {X : Finset (Site S.size)} {U : Config N S.size} {A : Form1 N S.size}
@@ -159,33 +201,13 @@ theorem pow_three_mul_norm_changeOfBase_p_sub_le {S : Scales} {j : ℕ} {β : �
     {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn X) :
     S.spacing j ^ 3 * ‖(F.withConfig (S.spacing 0) (expMul (S.spacing 0) A U) X J).p b.1 b.2 -
       F.p b.1 b.2‖ ≤ 10 * ρ * γ := by
-  have ha := S.spacing_pos 0
-  have hr := S.spacing_pos j
-  have har := S.spacing_monotone (Nat.zero_le j)
-  have hρ₀ := (mul_nonneg hr.le (norm_nonneg _)).trans (hA b.1 b.2)
   have hx := (mem_bondsIn.mp (innerBondsIn_subset_bondsIn X hb)).2
-  have hψ := hs.ψ_le _ hx hx
-  have hγ := (mul_nonneg (sq_nonneg _) (norm_nonneg _)).trans hψ
-  rw [hf.withConfig_p hb, add_assoc, add_sub_cancel_left, Ds2_sub_Ds2_expMul, D0_sub_D0_expMul]
-  refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)).trans ?_
-  rw [mul_add, norm_neg]
-  refine (add_le_add (b := 7 * ρ * γ) (d := 3 * ρ * γ) ?_ ?_).trans_eq (by ring)
-  · refine (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (by positivity)).trans ?_
-    rw [Finset.mul_sum]
-    refine (sum_le_card_nsmul _ _ (7 / 3 * ρ * γ) ?_).trans_eq ?_
-    · intro ν hν
-      have hp := (mem_innerBondsIn.mp hb ν (mem_erase.mp hν).1).2
-      rw [SmallPlaquettes.norm_Ad_unitary G (hU.val_mem _), norm_neg]
-      exact scaled_efun_le ha har hρ (by rw [norm_neg]; exact hA _ _)
-        (hs.K_le _ (plaqCorners_subset_iff.mp hp).1 _ _ hp)
-    · rw [card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
-      norm_num [nsmul_eq_mul]
-      ring
-  · refine (scaled_efun_le (γ := γ) ha har hρ (hA _ _) ?_).trans ?_
-    · rw [SmallPlaquettes.norm_Ad_unitary G (hU _ _)]
-      exact hψ
-    · gcongr
-      norm_num
+  rw [hf.withConfig_p hb, add_assoc, add_sub_cancel_left]
+  refine pow_three_mul_norm_Ds2_add_D0_sub_expMul_le (S.spacing_pos 0)
+    (S.spacing_monotone (Nat.zero_le j)) hρ (hU _ _) (fun _ _ ↦ hU _ _) (hA _ _)
+    (fun _ _ ↦ hA _ _) (fun ν hν ↦ ?_) (hs.ψ_le _ hx hx)
+  have hp := (mem_innerBondsIn.mp hb ν hν).2
+  exact hs.K_le _ (plaqCorners_subset_iff.mp hp).1 _ _ hp
 
 /-- Separate the old plaquette from the defect in Supplement `lem:change-of-base`(iv).
 Right translation by `v * t` reduces the defect to `u * s - v * t`. -/
@@ -213,7 +235,55 @@ private theorem hs_product_le [NeZero N] {u v s t : GLN} (hu : IsU u) (hv : IsU 
   rw [CStarRing.norm_mem_unitary_mul _ hu, CStarRing.norm_mem_unitary_mul _ hv]
   exact add_le_add (add_le_add le_rfl (norm_bracket_le _ _)) le_rfl
 
-/-- Supplement `lem:change-of-base`(iv), with the explicit constant four. -/
+/-- Supplement `lem:change-of-base`(iv), with the explicit constant four, at a plaquette of a
+region `R`. The links of `U` and the values of `A` are read on the four bonds of the plaquette;
+they are asked on the bonds of `R` only. `hs_plaq_expMul_sub_one_le_add_four_mul` is the case
+`R = univ`. -/
+theorem hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn [NeZero N] [NeZero n]
+    {U : Config N n} {A : Form1 N n} {R : Set (Site n)}
+    {α : ℝ} (ha : 0 < a) (hr : 0 < r) (hρ : ρ ≤ 1)
+    (hU : ∀ i z, z ∈ R → z + unit n i ∈ R → U i z ∈ G.carrier)
+    (hA : ∀ i z, z ∈ R → z + unit n i ∈ R → A i z ∈ G.lie)
+    (hb : ∀ i z, z ∈ R → z + unit n i ∈ R → r * ‖A i z‖ ≤ ρ)
+    {μ ν : Fin 4} {x : Site n} (hx : PlaqIn R μ ν x)
+    (hμ : r ^ 2 * ‖gradU a U A (μ, ν) x‖ ≤ ρ)
+    (hν : r ^ 2 * ‖gradU a U A (ν, μ) x‖ ≤ ρ)
+    (hp : hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a / r) ^ 2) :
+    hs ((plaq (expMul a A U) μ ν x : Mat) - 1) ≤ (α + 4 * ρ) * (a / r) ^ 2 := by
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := hx
+  have h₃' : x + unit n ν + unit n μ ∈ R := by rwa [add_right_comm]
+  have hρ₀ := (mul_nonneg hr.le (norm_nonneg _)).trans (hb μ x h₀ h₁)
+  have unitary {Z : Mat} (hZ : Z ∈ G.lie) : IsU (expU ((I * a) • Z)) :=
+    G.unitary _ (hZ.2 a)
+  have small {i : Fin 4} (hi : x + unit n i ∈ R) :
+      ‖(expU ((I * a) • A i x) : Mat) - 1‖ ≤ a / r * ρ := by
+    rw [mul_smul]
+    refine (norm_expU_I_smul_sub_one_le (G.smul_mem_lie (hA i x h₀ hi) a).1).trans ?_
+    rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le, div_mul_eq_mul_div, le_div_iff₀ hr]
+    nlinarith [mul_le_mul_of_nonneg_left (hb i x h₀ hi) ha.le]
+  have diff {i j : Fin 4} (hi : x + unit n i ∈ R) (hj : x + unit n j ∈ R)
+      (hij : x + unit n i + unit n j ∈ R) (h : r ^ 2 * ‖gradU a U A (i, j) x‖ ≤ ρ) :
+      ‖(expU ((I * a) • Ad (U i x) (A j (x + unit n i))) : Mat) -
+        expU ((I * a) • A j x)‖ ≤ (a / r) ^ 2 * ρ := by
+    simp only [mul_smul]
+    refine (norm_expU_sub_expU_le
+      (G.smul_mem_lie (GaugeGroup.Ad_mem_lie (hU i x h₀ hi) (hA j _ hi hij)) a).1
+      (G.smul_mem_lie (hA j x h₀ hj) a).1).trans ?_
+    rw [← smul_sub, norm_smul, norm_real, Real.norm_of_nonneg ha.le]
+    rw [gradU, Dfw, norm_smul, norm_inv, norm_real, Real.norm_of_nonneg ha.le] at h
+    field_simp at h ⊢
+    exact h
+  rw [plaq_expMul, Ad_neg, smul_neg, smul_neg, ← expU_inv, ← expU_inv]
+  refine (hs_product_le (unitary (hA μ x h₀ h₁)) (unitary (hA ν x h₀ h₂))
+    (unitary (GaugeGroup.Ad_mem_lie (hU μ x h₀ h₁) (hA ν _ h₁ h₃)))
+    (unitary (GaugeGroup.Ad_mem_lie (hU ν x h₀ h₂) (hA μ _ h₂ h₃'))) _).trans ?_
+  refine (add_le_add hp (add_le_add (add_le_add (diff h₁ h₂ h₃ hμ)
+    (mul_le_mul (mul_le_mul_of_nonneg_left (small h₁) (by norm_num)) (small h₂)
+      (norm_nonneg _) (by positivity))) (diff h₂ h₁ h₃' hν))).trans ?_
+  nlinarith [mul_nonneg (sq_nonneg (a / r)) (mul_nonneg hρ₀ (sub_nonneg.mpr hρ))]
+
+/-- Supplement `lem:change-of-base`(iv), with the explicit constant four, for a gauge field and a
+form in `𝔤` on the whole torus. -/
 theorem hs_plaq_expMul_sub_one_le_add_four_mul [NeZero N] [NeZero n]
     {U : Config N n} {A : Form1 N n}
     {α : ℝ} (ha : 0 < a) (hr : 0 < r) (hρ : ρ ≤ 1) (hU : IsGField G U)
@@ -222,34 +292,10 @@ theorem hs_plaq_expMul_sub_one_le_add_four_mul [NeZero N] [NeZero n]
     (hμ : r ^ 2 * ‖gradU a U A (μ, ν) x‖ ≤ ρ)
     (hν : r ^ 2 * ‖gradU a U A (ν, μ) x‖ ≤ ρ)
     (hp : hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a / r) ^ 2) :
-    hs ((plaq (expMul a A U) μ ν x : Mat) - 1) ≤ (α + 4 * ρ) * (a / r) ^ 2 := by
-  have hρ₀ := (mul_nonneg hr.le (norm_nonneg _)).trans (hb μ x)
-  have unitary {Z : Mat} (hZ : Z ∈ G.lie) : IsU (expU ((I * a) • Z)) :=
-    G.unitary _ (hZ.2 a)
-  have small (i : Fin 4) : ‖(expU ((I * a) • A i x) : Mat) - 1‖ ≤ a / r * ρ := by
-    rw [mul_smul]
-    refine (norm_expU_I_smul_sub_one_le (G.smul_mem_lie (hA i x) a).1).trans ?_
-    rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le, div_mul_eq_mul_div, le_div_iff₀ hr]
-    nlinarith [mul_le_mul_of_nonneg_left (hb i x) ha.le]
-  have diff (i j : Fin 4) (h : r ^ 2 * ‖gradU a U A (i, j) x‖ ≤ ρ) :
-      ‖(expU ((I * a) • Ad (U i x) (A j (x + unit n i))) : Mat) -
-        expU ((I * a) • A j x)‖ ≤ (a / r) ^ 2 * ρ := by
-    simp only [mul_smul]
-    refine (norm_expU_sub_expU_le
-      (G.smul_mem_lie (GaugeGroup.Ad_mem_lie (hU i x) (hA j _)) a).1
-      (G.smul_mem_lie (hA j x) a).1).trans ?_
-    rw [← smul_sub, norm_smul, norm_real, Real.norm_of_nonneg ha.le]
-    rw [gradU, Dfw, norm_smul, norm_inv, norm_real, Real.norm_of_nonneg ha.le] at h
-    field_simp at h ⊢
-    exact h
-  rw [plaq_expMul, Ad_neg, smul_neg, smul_neg, ← expU_inv, ← expU_inv]
-  refine (hs_product_le (unitary (hA μ x)) (unitary (hA ν x))
-    (unitary (GaugeGroup.Ad_mem_lie (hU μ x) (hA ν _)))
-    (unitary (GaugeGroup.Ad_mem_lie (hU ν x) (hA μ _))) _).trans ?_
-  refine (add_le_add hp (add_le_add (add_le_add (diff μ ν hμ)
-    (mul_le_mul (mul_le_mul_of_nonneg_left (small μ) (by norm_num)) (small ν)
-      (norm_nonneg _) (by positivity))) (diff ν μ hν))).trans ?_
-  nlinarith [mul_nonneg (sq_nonneg (a / r)) (mul_nonneg hρ₀ (sub_nonneg.mpr hρ))]
+    hs ((plaq (expMul a A U) μ ν x : Mat) - 1) ≤ (α + 4 * ρ) * (a / r) ^ 2 :=
+  hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn (R := Set.univ) ha hr hρ
+    (fun i z _ _ ↦ hU i z) (fun i z _ _ ↦ hA i z) (fun i z _ _ ↦ hb i z)
+    ⟨trivial, trivial, trivial, trivial⟩ hμ hν hp
 
 open MultiscaleAverages RelativeAverage AverageHolo RegularAverages ConcretePairing
 
@@ -403,10 +449,66 @@ def v (y : Site Coarse) : GLN := siteFactor D.U (((fine).spacing 0 : ℂ) • D.
 def V : Config N Coarse := expMul ((coarse).spacing 0)
   (firstMovedField D.U ((fine).spacing 0) D.A) (avg D.U)
 
+/-- The sites of `S` and their neighbours: the sites at which the second entry at a bond
+based in `S` reads the coarse forms (Supplement `lem:change-of-base`(iii)). -/
+def nbhd : Finset (Site Coarse) :=
+  D.S ∪ univ.biUnion fun ν ↦ D.S.image (· + unit _ ν) ∪ D.S.image (· - unit _ ν)
+
+/-- A site of `S` is in the neighbourhood. -/
+theorem mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) : y ∈ D.nbhd := mem_union_left _ hy
+
+/-- The next site in a positive direction is in the neighbourhood. -/
+theorem add_mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) (ν : Fin 4) : y + unit _ ν ∈ D.nbhd :=
+  mem_union_right _ (mem_biUnion.2 ⟨ν, mem_univ ν, mem_union_left _ (mem_image_of_mem _ hy)⟩)
+
+/-- The next site in a negative direction is in the neighbourhood. -/
+theorem sub_mem_nbhd {y : Site Coarse} (hy : y ∈ D.S) (ν : Fin 4) : y - unit _ ν ∈ D.nbhd :=
+  mem_union_right _ (mem_biUnion.2 ⟨ν, mem_univ ν, mem_union_right _ (mem_image_of_mem _ hy)⟩)
+
+/-- A site of the neighbourhood is a translate by at most `L` fine bonds in each direction. -/
+theorem exists_ofs_of_mem_nbhd {z : Site Coarse} (hz : z ∈ D.nbhd) :
+    ∃ y ∈ D.S, ∃ w : Fin 4 → ℤ, (∀ i, |w i| ≤ (L : ℤ)) ∧ liftSite z = ofs (liftSite y) w := by
+  have hs (ν : Fin 4) (s : ℤ) (hs : |s| = L) (i : Fin 4) :
+      |(Pi.single ν s : Fin 4 → ℤ) i| ≤ (L : ℤ) := by
+    rw [Pi.single_apply]
+    split_ifs
+    · exact hs.le
+    · exact abs_zero.trans_le (by positivity)
+  have hL : |((2 * h + 1 : ℕ) : ℤ)| = (2 * h + 1 : ℕ) := abs_of_nonneg (by positivity)
+  rw [nbhd, mem_union, mem_biUnion] at hz
+  obtain hz | ⟨ν, -, hz⟩ := hz
+  · exact ⟨z, hz, 0, fun i ↦ abs_zero.trans_le (by positivity), (ofs_zero _).symm⟩
+  obtain hz | hz := mem_union.1 hz <;> obtain ⟨y, hy, rfl⟩ := mem_image.1 hz
+  · exact ⟨y, hy, _, hs ν L hL,
+      (SFCov.ofs_up_single h m (k + 1) 0 (Nat.succ_pos k) y ν).symm⟩
+  · refine ⟨y, hy, Pi.single ν (-(L : ℤ)), hs ν _ ((abs_neg _).trans hL), ?_⟩
+    have e := SFCov.ofs_up_single h m (k + 1) 0 (Nat.succ_pos k) (y - unit _ ν) ν
+    rw [sub_add_cancel] at e
+    rw [← e, ofs_ofs, ← Pi.single_add, add_neg_cancel, Pi.single_zero, ofs_zero]
+
+/-- The boxes of the averages at the sites of the neighbourhood lie in `X`, and the local
+gauge is defined there (Supplement `lem:change-of-base`). -/
+theorem near_nbhd {z : Site Coarse} (hz : z ∈ D.nbhd) :
+    boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)) ⊆ D.X ∧
+      LocalGauge G D.U (boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)))
+        ((fine).spacing 0) ((fine).spacing (D.j + 1)) c := by
+  obtain ⟨y, hy, w, hw, e⟩ := D.exists_ofs_of_mem_nbhd hz
+  have hsub : boxR (liftSite z) (fun _ ↦ -(5 * (L : ℤ))) (fun _ ↦ 5 * (L : ℤ)) ⊆
+      boxR (liftSite y) (fun _ ↦ -(6 * (L : ℤ))) (fun _ ↦ 6 * (L : ℤ)) := by
+    rintro _ ⟨v, hv, rfl⟩
+    rw [e, ofs_ofs]
+    refine ⟨w + v, fun i ↦ ?_, rfl⟩
+    have h₁ := abs_le.1 (hw i)
+    have h₂ := hv i
+    simp only [Pi.add_apply] at h₂ ⊢
+    constructor <;> linarith [h₁.1, h₁.2, h₂.1, h₂.2]
+  obtain ⟨u, B, hu, hB⟩ := (D.near y hy).2
+  exact ⟨hsub.trans (D.near y hy).1, u, B, hu, fun μ x hx hx' ↦ hB μ x (hsub hx) (hsub hx')⟩
+
 /-- The local small-field bound at a coarse bond (Supplement `lem:change-of-base`). -/
-theorem plaqBoundHS [NeZero N] {y : Site (nn h m (k + 1) 1)} (hy : y ∈ D.S) (μ : Fin 4) :
+theorem plaqBoundHS [NeZero N] {y : Site (nn h m (k + 1) 1)} (hy : y ∈ D.nbhd) (μ : Fin 4) :
     PlaqBoundHS D.U (boxR (liftSite y) (loD h) (hiD h μ μ)) (4 * c) := by
-  refine ((D.near y hy).2.plaqBoundHS ((fine).spacing_pos 0)
+  refine ((D.near_nbhd hy).2.plaqBoundHS ((fine).spacing_pos 0)
     ((fine).spacing_monotone (Nat.zero_le _))).mono ?_ le_rfl
   rintro _ ⟨z, hz, rfl⟩
   refine ⟨z, fun i ↦ ?_, rfl⟩
@@ -455,16 +557,16 @@ def Comparison (C : ℝ) : Prop :=
 
 end Data
 
-/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius. -/
-theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius, at the sites of `S`
+and their neighbours. -/
+theorem exists_average_nbhd [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) [NeZero h] :
     ∃ d C₁ : ℝ, 0 < d ∧ 0 ≤ C₁ ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
       ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c),
-      ∀ y ∈ D.S, D.v y ∈ G.carrier ∧
+      ∀ y ∈ D.nbhd, D.v y ∈ G.carrier ∧
         ‖(D.v y : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-        ∀ μ, D.v (y + unit _ μ) ∈ G.carrier ∧
-          ‖(D.v (y + unit _ μ) : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y := by
+        ∀ μ, firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y =
+          D.V.gauge D.v μ y := by
   obtain ⟨d, C₁, hd, hC₁, H⟩ := exists_siteFactor_bound (N := N) h
   obtain ⟨b, C₂, C₃, hb, -, -, M⟩ := exists_movedAverageAt G hG h (NeZero.pos h)
   refine ⟨min d b / 4, C₁, by positivity, hC₁, ?_⟩
@@ -483,70 +585,29 @@ theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
     simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
       four_mul_add_four_le_nn (NeZero.pos h) hm (Nat.succ_pos 0)
-  have hs (μ : Fin 4) (b : Bool) := (H hn D.U D.gauge.gauge _ μ
-    ((D.plaqBoundHS hy μ).mono (Set.Subset.refl _) hd') _ (hA.trans_le hd') b).2
+  have hleft := (H hn D.U D.gauge.gauge _ 0
+    ((D.plaqBoundHS hy 0).mono (Set.Subset.refl _) hd') _ (hA.trans_le hd') false).2
   have h₀ := ((hmoved 0).real D.real).2.1
-  have hleft := hs 0 false
   simp only [endW, Bool.false_eq_true, ite_false, ofs_zero, norm_smul, norm_real,
     Real.norm_of_nonneg ha.le, ← mul_assoc] at hleft
-  refine ⟨h₀, hleft (G.unitary _ h₀), fun μ ↦ ?_⟩
-  have h₁ := ((hmoved μ).real D.real).2.2
-  have hright := hs μ true (G.unitary _ h₁)
-  rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le, ← mul_assoc] at hright
-  unfold Data.v
-  rw [← cPlus_up (Nat.succ_pos k) y μ]
-  exact ⟨h₁, hright, D.gauge_eq (hmoved μ)⟩
+  exact ⟨h₀, hleft (G.unitary _ h₀), fun μ ↦ D.gauge_eq (hmoved μ)⟩
 
-end ChangeOfBase
-
-open ChangeOfBase
-
-/-- Supplement `lem:change-of-base`(iii), with the threshold chosen below any
-prescribed positive ceiling. The lift is the concrete torus lift of `lem:form-lift`. -/
-theorem exists_changeOfBase_forms [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-        D.Comparison C := by
-  sorry
-
-/-- Supplement `lem:change-of-base`(i)–(iv), with `t` the threshold from
-`lem:two-lattice-current`. Part (iv) retains the sharper constant four. -/
-theorem exists_changeOfBase [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C C₁ : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧ 0 ≤ C₁ ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-      (∀ y ∈ D.S, D.v y ∈ G.carrier ∧
+/-- Supplement `lem:change-of-base`(i) uniformly below a positive radius. -/
+theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
+    (h : ℕ) [NeZero h] :
+    ∃ d C₁ : ℝ, 0 < d ∧ 0 ≤ C₁ ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
+      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c),
+      ∀ y ∈ D.S, D.v y ∈ G.carrier ∧
         ‖(D.v y : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
         ∀ μ, D.v (y + unit _ μ) ∈ G.carrier ∧
           ‖(D.v (y + unit _ μ) : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y) ∧
-      (∀ b ∈ innerBondsIn D.X,
-        (grid h m (k + 1)).spacing (D.j + 1) ^ 3 *
-          ‖(D.F.withConfig ((grid h m (k + 1)).spacing 0) D.moved D.X D.J).p b.1 b.2 -
-            D.F.p b.1 b.2‖ ≤ 10 * D.ρ * D.γ) ∧
-      D.Comparison C ∧
-      ∀ α : ℝ, α ≤ 1 → ∀ μ ν x, PlaqIn D.X μ ν x →
-        hs ((plaq D.U μ ν x : Mat) - 1) ≤
-          α * ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 →
-        hs ((plaq D.moved μ ν x : Mat) - 1) ≤ (α + 4 * D.ρ) *
-          ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 := by
-  obtain ⟨d, C₁, hd, hC₁, Hav⟩ := ChangeOfBase.exists_average G hG h
-  obtain ⟨c, C, ⟨hc, hc'⟩, hC, H⟩ := exists_changeOfBase_forms G hG h hβ
-    (show 0 < min t (min d (1 / 18)) by positivity)
-  obtain ⟨ht', hd', hc₀⟩ := show c ≤ t ∧ c ≤ d ∧ c ≤ 1 / 18 by simpa only [le_min_iff] using hc'
-  refine ⟨c, C, C₁, ⟨hc, ht'⟩, hC, hC₁, ?_⟩
-  intro m k _ D
-  have hr := (grid h m (k + 1)).spacing_pos (D.j + 1)
-  have hb (μ x) : (grid h m (k + 1)).spacing (D.j + 1) * ‖D.A μ x‖ ≤ D.ρ :=
-    (mul_le_mul_of_nonneg_left ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)) hr.le).trans
-      D.move
-  refine ⟨Hav hc hd' D, fun _ hmem ↦ pow_three_mul_norm_changeOfBase_p_sub_le
-    (S := grid h m (k + 1)) (j := D.j + 1) (A := D.A) D.gauge hb (D.ρ_le.trans hc₀)
-    D.forms D.size hmem, H D, ?_⟩
-  intro α _ μ ν x hx hp
-  exact hs_plaq_expMul_sub_one_le_add_four_mul ((grid h m (k + 1)).spacing_pos 0)
-    hr (D.ρ_le.trans (hc₀.trans (by norm_num))) D.gauge D.real hb
-    (D.grad _ _ _ hx) (D.grad _ _ _ hx.swap) hp
+          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y := by
+  obtain ⟨d, C₁, hd, hC₁, H⟩ := exists_average_nbhd G hG h
+  refine ⟨d, C₁, hd, hC₁, fun hc hc' _ _ _ D y hy ↦ ?_⟩
+  obtain ⟨h₀, h₁, h₂⟩ := H hc hc' D y (D.mem_nbhd hy)
+  exact ⟨h₀, h₁, fun μ ↦ ⟨(H hc hc' D _ (D.add_mem_nbhd hy μ)).1,
+    (H hc hc' D _ (D.add_mem_nbhd hy μ)).2.1, h₂ μ⟩⟩
+
+end ChangeOfBase
 
 end CoreLean.WilsonLoop

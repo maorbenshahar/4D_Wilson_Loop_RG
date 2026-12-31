@@ -19,8 +19,6 @@ bound of the Core's `lem:activity-term` with the potentials of the constant `2ε
 
 ## Main statements
 
-* `IsCondSmall.mono`, `condRate_mono`: the smallness condition and the rate of the conditioned
-  integral (Core, `lem:activity-term`, step E) for smaller exponents `α`, `η`.
 * `IsActivitySetting.isFactorTermBoundedOn_of_mul_le_activityThreshold`: **steps D–E of
   `lem:activity-term` with operators whose imaginary parts are bounded by `k c_A M⁻⁴`**, `k ≥ 1`,
   for `k c_A` below the threshold: the bound of `eq:activity-term-general`, with the radii `R_Y`
@@ -42,10 +40,16 @@ bound of the Core's `lem:activity-term` with the potentials of the constant `2ε
   `c'_A M⁻⁴ + R η_op ≤ 2c'_A M⁻⁴`, while the Lean form of `lem:activity-term`
   (`IsActivityTermConstants`) ties this bound to the `c_A` of the radii `R_Y` and of `α₄`.
   Applying it with `c_A ↦ 2c'_A` would give `2e^{2α'}/R'_Y` per domain against the Supplement's
-  `4e^{α'}/R'_Y`, `α' = c'_A E₀ M⁻⁸`.  So the steps D–E are restated here with the two numbers
-  separate (`isFactorTermBoundedOn_of_mul_le_activityThreshold`, from the Core's lemmas of the
-  steps D and E), and the bound is exactly that of `eq:activity-term` with `2ε_V` and `c'_A`, with
-  the factor `e^{#(Z₀)}` (the Supplement: `e^{2#(Z₀)}`).
+  `4e^{α'}/R'_Y`, `α' = c'_A E₀ M⁻⁸`.  The two numbers are separated by rescaling the setting:
+  `isFactorTermBoundedOn_of_mul_le_activityThreshold` applies the Core's
+  `IsActivitySetting.isFactorTermBoundedOn_of_shift`, at the zero mean, to the setting with
+  `(c_A, ε_V, E₀) ↦ (k c_A, k ε_V, E₀/k)`, which keeps `c_A E₀` and `E₀ ε_V`, hence `α₄`, the radii
+  `R_Y` and the bound.  The resulting per-domain factor is `4e^{α'}/R'_Y` with the `α'` and `R'_Y`
+  of `eq:activity-term` formed with `2ε_V` and `c'_A`, as in the Supplement.  It departs from the
+  Supplement's bound in two places, both in our favour: the factor `e^{#(Z₀)}` in place of
+  `e^{2#(Z₀)}`, and, for the terms `f_{λ,𝐃,P}` (`isFactorTermBoundedOn_pair_interpolated`), the
+  decay `e^{-½γ₂r²#P}` of the cut-offs with `γ₂ = c'_A M⁻⁴` in place of the Supplement's
+  `γ'_2 = c'_A M⁻⁴/N`, `N` the size of the matrices (`N ≥ 1`, so ours is the stronger bound).
 * **The Gaussian growth of the factors** `𝔠` is `e^{½ c'_A M⁻⁴ ‖A‖²}` in the norm of the fibre,
   `‖A‖² = N|A|²` (the Core's convention, `IsActivitySetting.le_norm`).  The Supplement's growth
   `e^{½ N γ'_2 |A|²}`, `γ'_2 = c'_A M⁻⁴/N`, is `e^{½ (c'_A M⁻⁴/N) ‖A‖²}`, smaller: the hypothesis
@@ -67,41 +71,15 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-! ### Monotonicity of the rates of the conditioned integral -/
-
-section Rates
-
-variable {γ α α' η η' CB : ℝ}
-
-/-- The exponent of the source grows with `α` and `η`. -/
-theorem sourceRate_mono (hγ : 0 < γ) (hα' : 0 ≤ α') (hα : α' ≤ α) (hη' : 0 ≤ η') (hη : η' ≤ η) :
-    sourceRate γ α' η' CB ≤ sourceRate γ α η CB := by
-  have := hα'.trans hα
-  have := hη'.trans hη
-  unfold sourceRate
-  gcongr
-
-/-- The rate of the conditioned integral per dimension grows with `α` and `η`. -/
-theorem condRate_mono (hγ : 0 < γ) (hα' : 0 ≤ α') (hα : α' ≤ α) (hη' : 0 ≤ η') (hη : η' ≤ η) :
-    condRate γ α' η' CB ≤ condRate γ α η CB := by
-  unfold condRate
-  gcongr
-  exact sourceRate_mono hγ hα' hα hη' hη
-
-/-- **The smallness condition of the conditioned integral holds for smaller exponents** `α`, `η`
-(Core, `lem:activity-term`, the proof, step E). -/
-theorem IsCondSmall.mono (h : IsCondSmall γ α η CB) (hα' : 0 ≤ α') (hα : α' ≤ α) (hη' : 0 ≤ η')
-    (hη : η' ≤ η) : IsCondSmall γ α' η' CB where
-  γ_pos := h.γ_pos
-  η_nonneg := hη'
-  CB_nonneg := h.CB_nonneg
-  α_nonneg := hα'
-  α_le := hα.trans h.α_le
-  sourceRate_le := (sourceRate_mono h.γ_pos hα' hα hη' hη).trans h.sourceRate_le
-
-end Rates
-
 /-! ### Steps D–E with a separate bound of the imaginary parts -/
+
+/-- The bound of `lem:activity-term` (`eq:activity-term-general`) depends on `c_A`, `E₀`, `ε_V` only
+through `α₄ M⁸ = c_A E₀` and `E₀ ε_V`. -/
+theorem activityBound_eq_of_mul_eq {T ι 𝔊 Q : Type*} {K : FluctuationGeometry T ι 𝔊 Q}
+    {𝒟 : Finset ι} {Z₀ : Finset Q} {κ E₀ E₀' εV εV' M Xsup K𝔠 cA cA' : ℝ}
+    (hcE : cA' * E₀' = cA * E₀) (hEε : E₀' * εV' = E₀ * εV) :
+    activityBound K 𝒟 Z₀ κ E₀' εV' M Xsup K𝔠 cA' = activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA := by
+  rw [activityBound, activityBound, hcE, hEε]
 
 section Assembly
 
@@ -124,7 +102,9 @@ the lemma with the number `c_A` (the potentials, the radii `R_Y`, `α₄ = c_A E
 `c_A M⁻⁴` of `𝔠`), for operators with the bounds of the walk expansions with `γ_f`, `η = k c_A M⁻⁴`,
 `k ≥ 1`, and `C_B`, and `k c_A` at most the threshold of `γ_f`, `|C_B|`: the term `f_{𝐃,P,𝔠}` is
 defined, holomorphic in `(s, λ)`, and bounded by `eq:activity-term-general` with `c_A`.  At `k = 1`
-it is the bound of `isActivityTermConstants_of_le_activityThreshold`. -/
+it is the bound of `isActivityTermConstants_of_le_activityThreshold`.  The proof is
+`isFactorTermBoundedOn_of_shift` at the zero mean for the setting with
+`(c_A, ε_V, E₀) ↦ (k c_A, k ε_V, E₀/k)`, which has the same `α₄`, radii and bound. -/
 theorem IsActivitySetting.isFactorTermBoundedOn_of_mul_le_activityThreshold
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA) (hγ : 0 < γf) (hk : 1 ≤ k)
     (hcA : k * cA ≤ activityThreshold γf |CB| (finrank ℝ F)) (hZ₀ : K.baseUnion 𝒟 ⊆ Z₀)
@@ -132,53 +112,43 @@ theorem IsActivitySetting.isFactorTermBoundedOn_of_mul_le_activityThreshold
     (h𝔠 : K.IsActivityFactor ν 𝒟 Z₀ t (cA / M ^ 4) K𝔠 𝔠) :
     D.IsFactorTermBoundedOn K m c O 0 𝔠 𝒟 Z₀ (CubeGrid.activityDomain g G Z₀ σ κ₁ 𝓛)
       (activityBound K 𝒟 Z₀ κ E₀ εV M Xsup K𝔠 cA) := by
-  have hD := PolymerGrid.D7_pos
+  have hk0 : 0 < k := zero_lt_one.trans_le hk
+  have hεV := hS.εV_pos
+  have hE₀ := hS.E₀_pos
   have hcA0 := hS.cA_pos
-  have hM := hS.one_le_M
-  have hkcA : 0 < k * cA := by positivity
-  have hO' := hO.mono_consts le_rfl le_rfl (le_abs_self CB)
-  -- the exponent `α` of the integrand is that of `c_A`, at most that of `k c_A`
-  have hα0 : 0 ≤ (8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) := by positivity
-  have hα : (8 * PolymerGrid.D7 + 1) * (cA / M ^ 4) ≤
-      (8 * PolymerGrid.D7 + 1) * (k * cA / M ^ 4) := by
-    gcongr
-    exact le_mul_of_one_le_left hcA0.le hk
-  have hn := (isCondSmall_of_le_activityThreshold hγ (abs_nonneg CB) hkcA hcA hM).mono hα0 hα
-    (by positivity) le_rfl
-  have hrate := (mul_le_mul_of_nonneg_right
-    (condRate_mono (CB := |CB|) hγ hα0 hα (by positivity) le_rfl) (by positivity)).trans
-    (condRate_mul_le_one_of_le_activityThreshold hγ (Nat.cast_nonneg _) hkcA hcA hM)
-  have hΦ := fun l (hl : l ∈ 𝓛) ↦ hS.norm_factorTerm_extendByZero_le hl h𝔠 hZ₀
-  refine ⟨fun s l hp ↦ ?_, ?_, fun s l hp ↦ ?_⟩
-  · exact (hO'.isWalkBounded (s, l) hp).isCondIntegrable hn
-      (hS.aestronglyMeasurable_factorTerm_extendByZero hp.2 h𝔠.measurable 𝒟) (hΦ l hp.2) _
-  · exact hO'.differentiableOn_paramIntegral (Φ := fun l ↦ D.factorTerm m l 𝔠 𝒟) hS.isOpen hn
-      (.of_forall_norm_le (d := 0) (by simp [Pi.zero_def, Finset.restrict_def])
-        fun l _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
-      (.of_forall_norm_le (fun A ↦ hS.differentiableOn_factorTerm h𝔠 _)
-        (fun l hl ↦ hS.aestronglyMeasurable_factorTerm_extendByZero hl h𝔠.measurable 𝒟) hΦ)
-  · have h := (hO'.isWalkBounded (s, l) hp).norm_condIntegral_le
-      (Φ := fun A ↦ D.factorTerm m l 𝔠 𝒟 (extendByZero ℝ F (↑) A)) hn (0, 0)
-      (by simpa using hΦ l hp.2)
-    have e : Prod.map (K.bondsIn Z₀).restrict (K.bondsIn Z₀).restrict
-        ((0 : P → (T → F) × (T → F)) l) = 0 :=
-      rfl
-    simp only [FluctuationData.factorParamTerm_def, paramIntegral_def, e]
-    refine h.trans ?_
-    have hW : 0 ≤ activityBound K 𝒟 ∅ κ E₀ εV M Xsup K𝔠 cA := by
-      simpa using (norm_nonneg _).trans (hΦ l hp.2 0)
-    simp only [WithLp.toLp_zero, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_pow, mul_zero, Real.exp_zero, mul_one]
-    rw [activityBound_eq_mul_exp K 𝒟 Z₀]
-    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) hW
-    -- the rate times the dimension, at most `8M⁴ dim F #(Z₀)`, is at most `#(Z₀)`
-    have hdim : (finrank ℝ (K.bondsIn Z₀ → F) : ℝ) ≤ 8 * M ^ 4 * #Z₀ * finrank ℝ F := by
-      rw [finrank_pi_fintype, sum_const, card_univ, Fintype.card_coe, smul_eq_mul, Nat.cast_mul]
-      exact mul_le_mul_of_nonneg_right (hS.isBondBounded Z₀) (Nat.cast_nonneg _)
-    refine (mul_le_mul_of_nonneg_left hdim (condRate_nonneg hγ.le hα0 (by positivity))).trans ?_
-    refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_right hrate (Nat.cast_nonneg #Z₀))
-      |>.trans_eq (one_mul _)
-    ring
+  -- the setting with `(c_A, ε_V, E₀) ↦ (k c_A, k ε_V, E₀/k)`: `c_A E₀` and `E₀ ε_V` are unchanged
+  have hEε : E₀ / k * (k * εV) = E₀ * εV := by field_simp
+  have hcE : k * cA * (E₀ / k) = cA * E₀ := by field_simp
+  have hD : D.IsData K.toDomainGeometry ν 𝓛 κ (E₀ / k) (k * εV) t :=
+    { hS.isData with
+      εV_nonneg := by positivity
+      potential_decomposition := fun y l hl A hA ↦ by
+        rw [hEε]
+        exact hS.isData.isKernelBounded.mono hE₀.le le_rfl (le_mul_of_one_le_left hεV.le hk)
+          y l hl A hA }
+  have hS' : IsActivitySetting K D m ν 𝓛 κ (E₀ / k) (k * εV) t κ₁ δI M Xsup (k * cA) CA :=
+    { hS with
+      toActivityConditions := hS.toActivityConditions.mono_cA hcA0.le
+        (le_mul_of_one_le_left hcA0.le hk)
+        (by linarith only [mul_le_mul_of_nonneg_left hS.εV_le hk0.le])
+      E₀_pos := by positivity
+      εV_pos := by positivity
+      isData := hD }
+  -- the factor grows at most like `e^{½ k c_A M⁻⁴ ‖A‖²}`
+  have h𝔠' : K.IsActivityFactor ν 𝒟 Z₀ t (k * cA / M ^ 4) K𝔠 𝔠 :=
+    { h𝔠 with
+      norm_le := fun A ↦ (h𝔠.norm_le A).trans <| by
+        have : 0 ≤ K𝔠 := by simpa using (norm_nonneg _).trans (h𝔠.norm_le 0)
+        gcongr
+        exact le_mul_of_one_le_left hcA0.le hk }
+  -- the shifted Core lemma at the zero mean and the zero shift
+  have h := hS'.isFactorTermBoundedOn_of_shift (a := 0) (r := 0) hγ (abs_nonneg CB) hcA
+    (fun _ _ ↦ by simpa using hS') h𝔠' (fun _ _ ↦ by simpa using h𝔠') hZ₀
+    (hO.mono_consts le_rfl le_rfl (le_abs_self CB))
+    (.of_forall_norm_le (d := 0) (by simp [Pi.zero_def, Finset.restrict_def])
+      fun _ _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
+    (fun _ _ ↦ by simp [Pi.zero_def, Finset.restrict_def])
+  rwa [mul_zero, Real.exp_zero, one_mul, activityBound_eq_of_mul_eq hcE hEε] at h
 
 end Assembly
 
@@ -186,33 +156,34 @@ end Assembly
 
 /-- **The upper bound of `c'_A` in `lem:interpolated-activities`** (Supplement): half the threshold
 of `lem:activity-term` (`activityThreshold`) for the numbers `γ_f/2`, `|C_B| + 1` of the bounds of
-the interpolated operators, and the dimension `N` of the fibre. -/
-def interpolatedActivityThreshold (γf CB N : ℝ) : ℝ :=
-  activityThreshold (γf / 2) (|CB| + 1) N / 2
+the interpolated operators, and the real dimension `d` of the fibre (at the use, `dim 𝔤`,
+`finrank ℝ F`; not the size `N` of the matrices). -/
+def interpolatedActivityThreshold (γf CB d : ℝ) : ℝ :=
+  activityThreshold (γf / 2) (|CB| + 1) d / 2
 
 section Threshold
 
-variable {γf CB N cA : ℝ}
+variable {γf CB d cA : ℝ}
 
 /-- The threshold is positive: small `c'_A` exist (Supplement, `lem:interpolated-activities`:
 "there are numbers `c'_A`"). -/
-theorem interpolatedActivityThreshold_pos (hγ : 0 < γf) (hN : 0 ≤ N) :
-    0 < interpolatedActivityThreshold γf CB N :=
-  half_pos (activityThreshold_pos (half_pos hγ) hN)
+theorem interpolatedActivityThreshold_pos (hγ : 0 < γf) (hd : 0 ≤ d) :
+    0 < interpolatedActivityThreshold γf CB d :=
+  half_pos (activityThreshold_pos (half_pos hγ) hd)
 
 /-- Below the threshold, `2c'_A` is below that of `lem:activity-term` for `γ_f/2`, `|C_B| + 1`. -/
-theorem two_mul_le_activityThreshold_of_le (h : cA ≤ interpolatedActivityThreshold γf CB N) :
-    2 * cA ≤ activityThreshold (γf / 2) |(|CB| + 1)| N := by
+theorem two_mul_le_activityThreshold_of_le (h : cA ≤ interpolatedActivityThreshold γf CB d) :
+    2 * cA ≤ activityThreshold (γf / 2) |(|CB| + 1)| d := by
   rw [abs_of_nonneg (by positivity)]
   unfold interpolatedActivityThreshold at h
   linarith
 
 /-- Below the threshold, `c'_A ≤ 1` and `8c'_A ≤ γ_f`: the margins of the interpolated operators. -/
 theorem le_one_and_eight_mul_le_of_le_interpolatedActivityThreshold (hγ : 0 ≤ γf)
-    (h : cA ≤ interpolatedActivityThreshold γf CB N) : cA ≤ 1 ∧ 8 * cA ≤ γf := by
+    (h : cA ≤ interpolatedActivityThreshold γf CB d) : cA ≤ 1 ∧ 8 * cA ≤ γf := by
   have hD := PolymerGrid.D7_pos
   have h2 := two_mul_le_activityThreshold_of_le h
-  have hle : activityThreshold (γf / 2) |(|CB| + 1)| N ≤ γf / 2 / (8 * (8 * PolymerGrid.D7 + 1)) :=
+  have hle : activityThreshold (γf / 2) |(|CB| + 1)| d ≤ γf / 2 / (8 * (8 * PolymerGrid.D7 + 1)) :=
     (min_le_left _ _).trans (min_le_right _ _)
   have hdiv : γf / 2 / (8 * (8 * PolymerGrid.D7 + 1)) ≤ γf / 2 / 8 :=
     div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith)
@@ -346,7 +317,9 @@ theorem IsActivitySetting.isFactorTermBoundedOn_interpolated
 for the terms `f_{λ,𝐃,P}`): in the setting of `isFactorTermBoundedOn_interpolated`, the term of a
 pair `(𝐃, P)` with the factor of the cut-offs is defined, holomorphic in `(s, λ)` and bounded by
 `X_sup e^{-½γ₂r²#P} e^{#(Z₀)} Π_{Y ∈ 𝐃} 4e^{α'}/R'_Y`, `γ₂ = c'_A M⁻⁴`, `r = t/2`
-(`IsActivitySetting.isActivityFactor_cutoffFactor`). -/
+(`IsActivitySetting.isActivityFactor_cutoffFactor`).  The Supplement has `γ'_2 = c'_A M⁻⁴/N` in
+place of `γ₂`, `N ≥ 1` the size of the matrices, and `e^{2#(Z₀)}` in place of `e^{#(Z₀)}`: the bound
+here is the stronger one. -/
 theorem IsActivitySetting.isFactorTermBoundedOn_pair_interpolated {B : Finset T}
     (hS : IsActivitySetting K D m ν 𝓛 κ E₀ εV t κ₁ δI M Xsup cA CA)
     (hεV : 2 * (2 * εV) * M ^ 8 ≤ cA) (hγ : 0 < γf)

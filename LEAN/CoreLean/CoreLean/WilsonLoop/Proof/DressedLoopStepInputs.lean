@@ -6,30 +6,53 @@ public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
+import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
+import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
+import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
+public import CoreLean.WilsonLoop.Proof.GaugePairSpacing
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.HistoryRegularCost
+import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
+import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
+public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
+import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
+public import CoreLean.WilsonLoop.Proof.NewDeviationTail
+public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
+import CoreLean.WilsonLoop.Proof.MarkedWordParity
+import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
+public import CoreLean.WilsonLoop.Proof.NewGroupTail
+public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
+public import CoreLean.WilsonLoop.Proof.ProductionReserve
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
+public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
+public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
+import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 
 /-!
@@ -65,6 +88,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_prefixes : True := by
   have _ := @StepFrame.Run.IsWLPrefix.truncate
   have _ := @StepFrame.Run.IsWLPrefix.snoc
   have _ := @StepFrame.Run.snoc_truncate
+  -- At each prefix, normalise the labelled terms of [WL] `thm:stopping-identity` once
+  -- `eq:numerator-integral` identifies the integral of the dressed loop.
+  have _ := @HistoryRun.IsWL.hasSum_weight_of_isFlow
+  have _ := @HistoryRun.IsWL.numerator_div_tsum_mass_of_isFlow
   trivial
 
 /-! ## Localisation and the marked word -/
@@ -118,6 +145,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_tensor_radius : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_member_radius : True := by
   have _ := @mem_tensorDisc_iff.{0}
   have _ := @IsArcFamily.norm_groupTensor_le_prod_members.{0, 0}
+  -- `b_n ≤ ½ min(ε_H, r_α)` for `prop:marked-size`, and the power of the logarithm which bounds
+  -- `ϖ` in `cor:production-bound` (`ClassParameterConstants.eventually_productionBound_le`).
+  have _ := @eventually_div_min_stepRadius_le
+  have _ := @PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le
+  -- `ε_H` depends on the representations (`eq:epsilon-h`): take it at `z = E.repConst` and use the
+  -- half test and the rate at the steps with `ĝ_n ≤ γ_♯(z)`, up to the stopping step.
+  have _ := @PreCouplingConstants.exists_stoppingCouplingBound_memberRadius
   trivial
 
 /-- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀.
@@ -126,7 +160,14 @@ the background and at case (b) pairs using the preceding tensor estimates. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
   have _ := @MarkedScales.markedExpansion.{0, 0}
   have _ := @Cubes.IsMarkedFamily.isInternallyMarked.{0}
+  -- the word of an occurring polymer vertex, with its counts and internal marking
+  have _ := @MarkedConstituent.IsMarked.exists_markedWord.{0}
+  have _ := @StepGroup.touchesSites_of_mem_occurringVertices.{0}
   have _ := @MarkedWord.cover_support.{0, 0}
+  -- In the first case of `prop:marked-size`, use `eq:tensor-parity` for the sole group
+  -- to supply `TensorEstimates.parity` on the marked support.
+  have _ := @MarkedWord.norm_parts_tprod_le_of_componentCount_eq_one.{0, 0, 0, 0}
+  have _ := @MarkedWord.norm_parts_marked_tprod_le.{0, 0, 0, 0, 0, 0, 0}
   have _ := @MarkedWord.norm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedScales.singleAmplitude_le_amplitudeConst_mul_rho
   trivial
@@ -137,6 +178,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
   have _ := @carriedLoop_succ
+  -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
+  -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
+  have _ := @exists_stoppingCouplingBound_transport
   trivial
 
 /-- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains
@@ -183,6 +227,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_region_attachment : True := by
 weighted sum of the deviation species (`lem:tail-to-sum`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_deviationGroups_le.{0}
+  -- `eq:new-tail` for the groups made at the step `n + 1`: the spare exponent of
+  -- `cor:production-bound` pays the tail weight `W_t` (`prop:new-deviation`, "The tails").
+  have _ := @StepGroup.tsum_weightedSize_le_mul_tailSum.{0}
+  have _ := @StepGroup.tsum_weightedSize_le_tailSum_mul.{0}
+  -- `eq:new-tail` itself: the summand `e^{ν σ + ν_e ext} β_𝒢` with `b_𝒢 = (C_g / (c_an ᾱ)) e^θ S_𝒢`
+  -- is `(C_g / (c_an ᾱ)) L^{2(k+1)}` times the term of `eq:size-bound`; for the deviation species
+  -- take the subset version.
+  have _ := @StepGroup.tsum_newDeviationCoeff_le.{0}
+  have _ := @StepGroup.tsum_newDeviationCoeff_le_of_subset.{0}
   trivial
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
@@ -253,6 +306,9 @@ about the real configurations of the step, on which the estimates of Schwarz of
 `𝒮_{n+1}(U)` in `𝒮_j(U)` (`sec:carried-complex`), with the radii compared through
 `eq:tube-two-eight`, for the exponent `q₀ > 0` of stage 0 of `app:constants`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_space_inclusion : True := by
+  -- For Schwarz in `prop:new-deviation`, the complex line through the trivial pair
+  -- stays in the neighbourhood on the dependence set throughout the open disc.
+  have _ := @mem_stepNbhd_expMul_smul_one
   have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := @ConstructionExponents.IsStageZero.q₀_pos
@@ -272,12 +328,16 @@ of the step about the real configurations (`lem:complexified-covariance` starts 
 `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
 terms without large-field regions.  On the terms with large-field regions the background pair
 lies in the space of the step by its definition (Core `prop:chain-membership`(i), [WL]
-`sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`. -/
+`sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`.  For the Schwarz estimate of `prop:new-deviation`
+the Cauchy radius of `eq:cauchy-constants` and the background pair on the dependence set are
+taken for the same small `γ`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
+  have _ := @PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd
+  have _ := @PreCouplingConstants.eventually_mem_of_stepNbhd_subset
   trivial
 
 /-- The bounds of the dressed loops of `F_{n+1} T ϱ^h_n`, before the operation of the step `n + 1`
@@ -301,9 +361,27 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
-the new group in a gauge bounded by its local curvature (`lem:background-gauge`). -/
+the new group in a gauge bounded by its local curvature (`lem:background-gauge`).  The cube is
+`InsertionGroup.exists_aligned_comparison_box` (the region of `prop:new-deviation`), with
+`M = C.M`, `s = C.L ^ (k + 1)`, `ρ = 8 M` and the width `w = L ^ m₀` of the support theorem; it
+is the input of the per-insertion bound `eq:new-per-insertion`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   have _ := @exists_gauge_background_norm_le
+  -- the Schwarz estimate on the disc `|z| x < c_an ᾱ` and `eq:local-field-size`, to be applied
+  -- to the gauged insertion `f(z) = Y^d_𝒢(e^{i z ξ A}, z R(u) J)` (`eq:new-per-insertion`)
+  have _ := @InsertionGroup.norm_le_mul_insertionDeviation.{0, 0}
+  have _ := @InsertionGroup.exists_aligned_comparison_box.{0}
+  -- the gauge on that cube with `E = L^{2(k+1)} max |U(∂p) - 1|` over the plaquettes meeting `𝒬⁺`:
+  -- its set `Q` and side `b` are those of the Schwarz estimate, for a small and a large `x`
+  have _ := @InsertionGroup.exists_gauge_data_of_comparisonRegion.{0}
+  have _ := @InsertionGroup.exists_gauge_data_of_mul_lt.{0}
+  -- the estimate for the flat-subtracted insertion at the pair of the background, from the gauge
+  -- data on the dependence set in the case `x < c_an ᾱ`, and for a group made at the step
+  have _ := @InsertionGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
+  have _ := @StepGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
+  -- the gauge `e^{iξA}` in the units of the scale `k + 1`, with the transformed current, as a
+  -- pair `(e^{i a₀ A'}, 𝐉)` at the fine spacing with its sizes (`eq:space-of-step`)
+  have _ := @PairOn.exists_scaled_gauge_data
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -413,8 +491,27 @@ large `κ₁` and then small `γ`; their first two count conditions are the hypo
 `prop:rooted-sums`(ii) (`IsDressed.tsum_memberWeight_cubeSet_le`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @eventually_stepConditions
+  -- `eq:expansion-condition` with its constant `3/80` of the layer factors, together with the
+  -- conditions above: for the moved pairs of `lem:word-expansion`.
+  have _ := @eventually_stepConditions_and_layerExpansion
+  -- The same at a rate `κ₁` already fixed with the count conditions of the run.
+  have _ := @CountConditions.eventually_stepConditions_and_layerExpansion
+  -- The condition follows from `b_n ≤ r_α` (`eq:member-radius`).
+  have _ := @ChainRunSetting.expansionConditionAt_of_moveFieldBound_le
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
+  -- One threshold `γ` for the numerical hypotheses of `prop:rooted-sums`(iii), (v) and
+  -- `thm:size-bound` (`eq:rooted-totals`) and for the production bound `cor:production-bound`,
+  -- at `K = K_box`, `u = u_⋆`, `C_𝖤 = C_c + 8 C_{S'}` and the ratio `eq:rho-ratio`.
+  have _ := @ClassParameterConstants.eventually_rootedTotals_and_production_le
+  -- The totals as counted (`C_root`, `L⁴ e^{-κ'}`, `P_q ≤ 2 C_{S'} ρ_k`) are bounded by those of
+  -- `eq:rooted-totals`, and the occurrence condition in terms of `P_q`.
+  have _ := @freeRootedTotal_le
+  have _ := @dependentRootedTotal_le_oldRootedTotal
+  have _ := @occurrence_condition_of_le
+  -- The production clause for the constant `C_{S'}` of the class, which is only at least
+  -- `eq:size-constant` (`cor:production-bound`).
+  have _ := @eventually_sizeBoundTotal_le_of_productionConstant_le
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
@@ -433,9 +530,34 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
 for [WL] `eq:term-majorant`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
+  -- Its regular premise: the first family with the actual cut-off functions, the part of
+  -- `φ_j` outside `(Λ_j^{∼-1})^∼` paid by the layer `j` ([WL] `prop:large-field-weight`).
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isNested.{0}
+  -- Without the collar part when the term's `φ_j` vanish outside `(Λ_j^{∼-1})^∼`.
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isRegionCutoff.{0}
+  -- The collar part by the cells of `Γ_j` meeting `Λ_j ∖ V` only, `V = (Λ_j^{∼-1})^∼`, to be
+  -- counted with the points of `eq:theorem-two` against the numbers `𝖤(X)`.
+  have _ := @Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount
+  -- These cells are not counted by the diagonal terms of `eq:theorem-two`, so for
+  -- `|β_j| 6 (√N L² ε)² ≤ E₁` the first family has the source's bound with the same `E₁`.
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_layer_budget.{0}
+  -- Hence the regular premise of `hasPointwiseMajorant_of_regular_action` on the last density.
+  have _ := @StepFrame.Run.re_regularPart_add_re_rPart_le_sum_cellCost
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
+  -- The regular premise of `hasPointwiseMajorant_of_regular_action`: the three clauses of
+  -- Core `eq:theorem-two` summed over the scales against the numbers `𝖤(X)`.
+  have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost
+  have _ := @CoreTerm.re_regularPart_add_re_rPart_le_sum_cellCost_of_scales
+  -- The background of the premise of `eq:theorem-two` at one coupling: all its layers at `ε`,
+  -- `W⁺` with its collar and the background critical there, at every order up to `n = k`.
+  have _ := @PreCouplingConstants.exists_layerPlaquettesLE_and_isCritical_background
+  -- The first family (`h₁` of `re_regularPart_add_re_rPart_le_sum_cellCost_of_scales`) on the
+  -- terms of the run: for `E ≥ E₀ > 0` and bounded `β_j`, at one coupling.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le
+  -- The same with the bounds `K_b ε̄_j` alone, for the histories which are not fields of a run.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le_of_layerPlaquettesLE.{0}
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/

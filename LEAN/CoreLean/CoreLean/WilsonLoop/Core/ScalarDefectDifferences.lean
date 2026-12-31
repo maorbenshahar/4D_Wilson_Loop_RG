@@ -292,7 +292,7 @@ theorem QstepT_apply_congr (hj : j < k) (V : Config N (nn h m k j))
     {Z Z' : Form1 N (nn h m k (j + 1))}
     (he : ∀ κ y, BoxBond (up h m k j y) h κ μ s → Z κ y = Z' κ y) :
     QstepT h m k j V Z μ s = QstepT h m k j V Z' μ s := by
-  refine stepTranspose_apply_congr ((2 * h + 1 : ℕ) : ℂ) (Qstep h m k j V) ?_
+  refine stepTranspose_apply_congr_right ((2 * h + 1 : ℕ) : ℂ) (Qstep h m k j V) ?_
   rintro κ y ⟨X, hX⟩
   apply he
   by_contra hb

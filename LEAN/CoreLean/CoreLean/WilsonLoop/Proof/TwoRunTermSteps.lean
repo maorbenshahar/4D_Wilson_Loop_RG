@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
@@ -11,18 +12,20 @@ public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
-import CoreLean.WilsonLoop.Core.StraightLiftLocality
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
+import CoreLean.WilsonLoop.Proof.LoopEndAdjustment
 import CoreLean.WilsonLoop.Proof.LoopRecursion
+import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.MovedCurvature
-public import CoreLean.WilsonLoop.Core.TensorDivergence
+public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.HistoryCoarsening
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
@@ -37,6 +40,8 @@ import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 import CoreLean.WilsonLoop.Core.InterpolatedConditionedTerm
 import CoreLean.WilsonLoop.Proof.TwoRunFreeData
+public import CoreLean.WilsonLoop.Proof.TwoRunRemainder
+public import CoreLean.WilsonLoop.Proof.TwoRunSelection
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -213,6 +218,20 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
 
+/-- Supplement `eq:adjusted-insertion` and `lem:loop-pull-back` (`eq:end-adjustment`) for
+`def:matched-groups`: the words of run B at its adjusted insertions, for the adjustment of a
+matched group in `lem:carried-differences` and for the frames on the uncovered bonds in
+`prop:dressed-loops-two-runs`.
+
+Cited by `exists_eventually_hasPairEstimates_of_hasDensities` only. Add here only inputs of the
+pair estimates; inputs shared with the inductive step go into the `twoRunInputs_*` groups. -/
+theorem pairInputs_matched_groups : True := by
+  have _ := @end_adjustment_eq.{0}
+  have _ := @end_adjustment_reverse_eq.{0}
+  have _ := @familyLoopsWord_adjusted.{0, 0, 0, 0}
+  have _ := @familyLoopsWord_loop_pull_back.{0, 0, 0, 0}
+  trivial
+
 /-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
 `S-prop:dressed-loops-two-runs` on the young pairs, for every construction with the densities of
 the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
@@ -328,12 +347,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_isLocalisedWeight_stepZeta
   -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
   have _ := @twoRunInputs_cell_cancellation
-  -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
-  -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
-  -- squares.
-  have _ := @exists_norm_actionTerm_expMul_sub_le
-  have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
-  have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
+  -- S-lem:artefact-increment for S-prop:two-run-remainder.
+  have _ := @twoRunInputs_artefact_increment
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
@@ -413,19 +428,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @StepRadii.IsValid.reg_nonneg
   -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
   have _ := @twoRunInputs_straight_lift
-  -- Supplement `lem:form-lift`(ii), (iv) and `eq:lift-defect` in the comparison of the runs.
-  have _ := @MultiscaleAverages.straightLift_gauge
-  have _ := @MultiscaleAverages.straightLift_mem_supportedOn
-  have _ := @MultiscaleAverages.straightLift_apply_congr_of_dinf
-  have _ := @MultiscaleAverages.straightLift_eq_top_of_support
-  have _ := @MultiscaleAverages.exists_norm_lift_defect_le
-  have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
   have _ := @twoRunInputs_change_of_base
   -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
   have _ := @twoRunInputs_parameter_fields
   -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
   have _ := @twoRunInputs_two_run_remainder
+  have _ := @twoRunInputs_coefficient_distance
   -- Supplement `lem:two-run-multipliers`, the comparison of the multipliers on the layers, for the
   -- tests at one bond of `lem:two-run-free-data`.
   have _ := @mul_norm_sub_le_of_layer_tests.{0, 0}
@@ -435,6 +444,15 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
   -- `prop:two-run-loop-step`), for `prop:dressed-loops-two-runs` on the young pairs.
   have _ := @exists_le_add_geometric_loop_recursion
+  have _ := @twoRunInputs_stopped_word
+  -- Supplement `prop:dressed-loops-two-runs`, the interactions of the two runs for a fixed
+  -- compatible list.
+  have _ := @twoRunInputs_contact_interaction
+  -- Supplement `prop:two-run-loop-step`, attached differences: the restored births with the
+  -- reserved history exponential, summed over the birth (the maximum in the regular production) and
+  -- at one birth.
+  have _ := @exists_sum_restored_le
+  have _ := @exists_exp_restored_le
   -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
   -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
   -- data with the interpolated potentials are in the setting of the lemma.
@@ -481,6 +499,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- first order in the remainder and source.
   have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
   have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
+  -- Supplement `lem:loop-pull-back` and `eq:adjusted-insertion` for `def:matched-groups`.
+  have _ := @pairInputs_matched_groups
   -- Supplement `prop:form-defect`, the gauge-fixing sources and the projection defect.
   have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
   have _ := @GaugeFixing.lift_sub_eq_lift_sub_sub.{0, 0, 0}
@@ -492,6 +512,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @CyclicArc.disjoint_refined_iff
   have _ := @CyclicArc.len_gapAfter_refined
   have _ := @CyclicArc.len_gapAfter_refined_lt
+  have _ := @twoRunInputs_matched_gap_choices
   -- Supplement `def:interpolated-data`: the scaled data of run B are data, with a mean too, and the
   -- interpolated terms with an interpolated mean are those of the two runs at the endpoints.
   have _ := @FluctuationData.IsData.scaled.{0, 0, 0, 0, 0, 0}
@@ -506,6 +527,19 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- layers and of the free data, from the differences of the multipliers at single bonds.
   have _ := @norm_sub_le_of_single_gradient_tests.{0, 0}
   have _ := @CubeSystem.IsFreeDataRegion.norm_val_sub_le_of_single_gradient_tests
+  -- S-prop:two-run-remainder(i), (iii) with (ii), S-prop:two-run-parameter-fields,
+  -- S-prop:two-run-gradients: the fine action of a step of two runs.
+  have _ := @RetainedUnit.restrictStarW_succ
+  have _ := @RetainedUnit.DsetW_succ
+  have _ := @RetainedUnit.hmapW_succ
+  have _ := @RetainedUnit.CmapW_succ
+  have _ := @TwoRunStep.UnitFrame.gaugeTerm_eq
+  have _ := @TwoRunStep.UnitFrame.VJ_eq.{0}
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le_complex
+  -- The numbers and the walk families of a step of two runs.
+  have _ := @TwoRunStep.exists_twoRunStep
+  have _ := @IsWalkStep.isWalkGeometry
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
@@ -534,6 +568,9 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
+  -- [WL] `sec:cauchy-proof` by descent: the young labelled pairs from the young
+  -- pairs of the terms grouped by label and history, and `lem:old-component` for the old ones.
+  have _ := @StoppingTerms.Matching.youngPairBound_of_coarsening
   refine ((exists_eventually_hasPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono ?_
   rintro P T C eMc O Hc K - ⟨⟨b, hb, h⟩, hLF⟩

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CutoffForms
 public import CoreLean.WilsonLoop.Core.MeanTransport
+public import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.SequenceOperators
 public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
@@ -27,6 +28,9 @@ In the setting `IsRegularAverage G U V X Y ω`:
   `Q'(U)ψ` of `lem:regular-averages`(i).
 * `IsRegularAverage.norm_Q2step_apply_le`, `IsRegularAverage.holderBoundOn_Q2step`: the bounds of
   `Q^{(2)}(U)K`.
+
+For one site, with small plaquettes on its block only (`PlaqBoundHS U (RegB …) ω`):
+`isU_trans_of_plaqBoundHS` (the mean transports are unitary) and `norm_QpStep_le`.
 
 ## Implementation notes
 
@@ -70,48 +74,14 @@ local notation "Coarse" => nn h m k (j + 1)
 /-! ### Pairs of sites of the two lattices -/
 
 /-- A point of the box of two cells of `T^{(j)}` at the displacement `L δ` is near a point of the
-box of the displacement `δ` of `T^{(j+1)}`. -/
+box of the displacement `δ` of `T^{(j+1)}`, within a block and a cell;
+`exists_near_of_mem_boxHull_of_le` has the error of half a block. -/
 theorem exists_near_of_mem_boxHull {C : Set (Fin 4 → ℤ)} (hC : ∀ v ∈ C, ∀ σ, 0 ≤ v σ ∧ v σ ≤ 2)
     {δ z : Fin 4 → ℤ}
     (hz : z ∈ boxHull (C ∪ ((fun ν ↦ ((2 * h + 1 : ℕ) : ℤ) * δ ν) +ᵥ C))) :
     ∃ q ∈ Set.uIcc 0 δ, ∀ ν, (z ν - ((2 * h + 1 : ℕ) : ℤ) * q ν).natAbs ≤ 2 * h + 2 := by
-  set L : ℤ := ((2 * h + 1 : ℕ) : ℤ) with hL
-  have hL₀ : 1 ≤ L := by omega
-  have hb (ν) : min 0 (L * δ ν) ≤ z ν ∧ z ν ≤ max 0 (L * δ ν) + 2 := by
-    obtain ⟨p, hp, p', hp', h₁, h₂⟩ := hz ν
-    have key : ∀ p ∈ C ∪ ((fun ν ↦ L * δ ν) +ᵥ C), min 0 (L * δ ν) ≤ p ν ∧
-        p ν ≤ max 0 (L * δ ν) + 2 := by
-      rintro p (hp | ⟨p, hp, rfl⟩)
-      · have := hC p hp ν
-        omega
-      · have := hC p hp ν
-        simp only [vadd_eq_add, Pi.add_apply]
-        omega
-    exact ⟨(key p hp).1.trans h₁, h₂.trans (key p' hp').2⟩
-  have hq (ν) : ∃ q, min 0 (δ ν) ≤ q ∧ q ≤ max 0 (δ ν) ∧ (z ν - L * q).natAbs ≤ 2 * h + 2 := by
-    obtain ⟨h₁, h₂⟩ := hb ν
-    have hd := Int.emod_add_mul_ediv (z ν) L
-    have hm₀ := Int.emod_nonneg (z ν) (by omega : L ≠ 0)
-    have hm₁ := Int.emod_lt_of_pos (z ν) (by omega : 0 < L)
-    by_cases hc : z ν / L ≤ max 0 (δ ν)
-    · refine ⟨z ν / L, ?_, hc, by omega⟩
-      rcases le_total 0 (δ ν) with hδ | hδ
-      · have : 0 ≤ L * δ ν := by positivity
-        rw [min_eq_left this] at h₁
-        rw [min_eq_left hδ]
-        exact Int.ediv_nonneg h₁ (by omega)
-      · have : L * δ ν ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by omega) hδ
-        rw [min_eq_right this] at h₁
-        rw [min_eq_right hδ, Int.le_ediv_iff_mul_le (by omega), mul_comm]
-        exact h₁
-    · refine ⟨max 0 (δ ν), by omega, le_rfl, ?_⟩
-      have hle : L * (max 0 (δ ν)) ≤ z ν :=
-        (mul_le_mul_of_nonneg_left (not_le.1 hc).le (by omega)).trans (by omega)
-      have hmax : L * max 0 (δ ν) = max 0 (L * δ ν) := by
-        rw [mul_max_of_nonneg _ _ (by omega), mul_zero]
-      omega
-  choose q hq₁ hq₂ hq₃ using hq
-  exact ⟨q, ⟨fun ν ↦ by simpa using hq₁ ν, fun ν ↦ by simpa using hq₂ ν⟩, hq₃⟩
+  obtain ⟨q, hq, hzq⟩ := exists_near_of_mem_boxHull_of_le (w := 2) hC hz
+  exact ⟨q, hq, fun ν ↦ (hzq ν).trans (by omega)⟩
 
 /-! ### The transports of the averages -/
 
@@ -267,13 +237,34 @@ theorem _root_.CoreLean.GaugeGroup.IsLogRadius.meanRadiusOf_le {G : GaugeGroup N
     GaugeGroup.meanRadiusOf r ≤ r :=
   (GaugeGroup.meanRadiusOf_le_div_eight r).trans (by linarith [hr.pos])
 
-/-- If the box of two cells of base sites `y` and `y'` lies in `X`, so does the box of `y, y'`. -/
-theorem ofs_mem_of_mem_uIcc {n : ℕ} {X : Finset (Site n)} {C : Set (Fin 4 → ℤ)} (hC₀ : 0 ∈ C)
-    {y y' : Site n} (hX : ∀ z ∈ boxHull (C ∪ (displacement y y' +ᵥ C)), ofs y z ∈ X) :
-    ∀ z ∈ Set.uIcc 0 (displacement y y'), ofs y z ∈ X := fun z hz ↦ by
-  refine hX z (boxHull_mono (P := {0, displacement y y'}) ?_ (by rwa [boxHull_pair]))
-  simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
-  exact ⟨Or.inl hC₀, Or.inr ⟨0, hC₀, by simp⟩⟩
+/-! ### The mean transports of one block -/
+
+/-- **The mean transports of a block with small plaquettes are unitary** (Core,
+`lem:moved-transports`(iii)). -/
+theorem isU_trans_of_plaqBoundHS {n : ℕ} [NeZero n] {G : GaugeGroup N} [CompactSpace G.carrier]
+    {U : Config N n} (hU : LatticeKappa.IsGField G U) {y : Site n} {ω r : ℝ}
+    (hP : PlaqBoundHS U (RegB y h) ω) (hω₀ : 0 ≤ ω) (hG : G.LieInput) (hr : G.IsLogRadius r)
+    (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r) (x : Pts h) :
+    IsU (trans U y h x) := by
+  refine G.unitary _ (hr.trans_mem_of_norm_quotG_sub_one_le hG hU fun i ↦
+    (norm_quotG_sub_one_le_of_plaqBoundHS hU.gauge hP hω₀ x i).trans (le_trans ?_ hω))
+  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ hω₀) (Real.sqrt_nonneg _)
+  push_cast
+  nlinarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)]
+
+/-- **The average of a `0`-form at one site** is at most the supremum of the form over the block,
+if the plaquettes of the block are small (Core `eq:block-average`). -/
+theorem norm_QpStep_le {G : GaugeGroup N} [CompactSpace G.carrier] {U : Config N Fine}
+    (hU : LatticeKappa.IsGField G U) {y : Site Coarse} {ω r : ℝ}
+    (hP : PlaqBoundHS U (RegB (up h m k j y) h) ω) (hω₀ : 0 ≤ ω) (hG : G.LieInput)
+    (hr : G.IsLogRadius r)
+    (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
+    {ψ : Form0 N Fine} {M : ℝ} (hψ : ∀ x : Pts h, ‖ψ (ofs (up h m k j y) (offP h x))‖ ≤ M) :
+    ‖QpStep h m k j U ψ y‖ ≤ M := by
+  rw [QpStep_apply, blockAvg]
+  refine norm_mean_pts_le fun x ↦ ?_
+  rw [SupportCont.opNorm_Ad_unitary (isU_trans_of_plaqBoundHS hU hP hω₀ hG hr hω x)]
+  exact hψ x
 
 namespace IsRegularAverage
 
@@ -293,38 +284,18 @@ theorem norm_Ad_hol_finePath_sub_le (H : IsRegularAverage G U V X Y ω) (hj : j 
     ‖Ad (U.hol ((finePath γ).map (Bond.shift · (ofs (up h m k j y) w - up h m k j y))))
         (f i (ofs (up h m k j y') w)) - f i (ofs (up h m k j y) w)‖ ≤
       c * ((d1 y y' : ℝ) / s) ^ β := by
-  set v : Site Fine := fun σ ↦ (w σ : ZMod Fine) with hv
-  have e (z : Site Coarse) : ofs (up h m k j z) w = up h m k j z + v := rfl
-  have hsub : ofs (up h m k j y) w - up h m k j y = v := by rw [e, add_sub_cancel_left]
-  have hdist := d1_up_add hj y y' v
-  have huIcc := ofs_mem_of_mem_uIcc (hC₀ i) hX
-  have hy : y ∈ X := by simpa [ofs_zero] using huIcc _ Set.left_mem_uIcc
-  have hy' : y' ∈ X := by simpa using huIcc _ Set.right_mem_uIcc
-  have := hf i _ _ _ (H.ofs_mem hy (v := w) fun σ ↦ (hw σ).trans (by omega))
-    (H.ofs_mem hy' (v := w) fun σ ↦ (hw σ).trans (by omega))
-    (isShortest_finePath_shift hj hγ v) (by rw [e, e, hdist]; positivity)
-    (by rw [e, e, hdist]; exact Nat.mul_le_mul_left _ hds) fun z hz ↦ by
-      rw [e, e, displacement_up_add hj] at hz
-      obtain ⟨q, hq, hzq⟩ := exists_near_of_mem_boxHull (hC i) hz
-      have e' : ofs (ofs (up h m k j y) w) z = ofs (up h m k j (ofs y q))
-          (w + (z - fun ν ↦ ((2 * h + 1 : ℕ) : ℤ) * q ν)) := by
-        rw [LevelsBridge.up_ofs h m k j hj, ofs_ofs, ofs_ofs]
-        congr 1
-        funext ν
-        simp only [AxialStraightLattice.Lz, Pi.add_apply, Pi.sub_apply]
-        push_cast
-        ring
-      rw [e']
-      refine H.ofs_mem (huIcc q hq) fun σ ↦ (Int.natAbs_add_le _ _).trans ?_
-      have h₁ := hw σ
-      have h₂ := hzq σ
-      simp only [Pi.sub_apply]
-      omega
-  rw [hsub, e, e]
-  rw [e, e, hdist] at this
-  refine this.trans_eq ?_
-  push_cast
-  rw [mul_div_mul_left _ _ (by positivity)]
+  have hsub : ofs (up h m k j y) w - up h m k j y = fun σ ↦ (w σ : ZMod Fine) :=
+    add_sub_cancel_left _ _
+  rw [hsub]
+  refine hf.norm_Ad_hol_finePath_shift_sub_le hj (hC₀ i) hγ hd₀ hds fun z hz ↦ ?_
+  obtain ⟨p, hp, t, ht, e⟩ := exists_ofs_up_add_eq (w := 2) hj (hC₀ i) (hC i) hX _ hz
+  rw [e]
+  change ofs (ofs (up h m k j p) w) t ∈ Y
+  rw [ofs_ofs]
+  refine H.ofs_mem hp fun σ ↦ (Int.natAbs_add_le _ _).trans ?_
+  have h₁ := hw σ
+  have h₂ := ht σ
+  omega
 
 /-- **The Hölder quotient of transported values** (Supplement, the proof of
 `lem:regular-averages`(i)): let `π` be a path of at most `4L` bonds from the centre `y` to the
@@ -429,13 +400,8 @@ theorem plaqBoundHS_regB (H : IsRegularAverage G U V X Y ω) {y : Site Coarse} (
 theorem isU_trans (H : IsRegularAverage G U V X Y ω) [CompactSpace G.carrier]
     (hG : G.LieInput) (hr : G.IsLogRadius r)
     (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
-    {y : Site Coarse} (hy : y ∈ X) (x : Pts h) : IsU (trans U (up h m k j y) h x) := by
-  refine G.unitary _ (hr.trans_mem_of_norm_quotG_sub_one_le hG H.isGField fun i ↦
-    (norm_quotG_sub_one_le_of_plaqBoundHS H.isGField.gauge (H.plaqBoundHS_regB hy) H.nonneg
-      x i).trans (le_trans ?_ hω))
-  refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ?_ H.nonneg) (Real.sqrt_nonneg _)
-  push_cast
-  nlinarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)]
+    {y : Site Coarse} (hy : y ∈ X) (x : Pts h) : IsU (trans U (up h m k j y) h x) :=
+  isU_trans_of_plaqBoundHS H.isGField (H.plaqBoundHS_regB hy) H.nonneg hG hr hω x
 
 /-- **The average of a `0`-form does not increase the supremum** (Supplement,
 `lem:regular-averages`(i), the first bound). -/
@@ -443,11 +409,9 @@ theorem norm_QpStep_apply_le (H : IsRegularAverage G U V X Y ω) [CompactSpace G
     (hG : G.LieInput) (hr : G.IsLogRadius r)
     (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ GaugeGroup.meanRadiusOf r)
     {ψ : Form0 N Fine} {M : ℝ} (hψ : ∀ x ∈ Y, ‖ψ x‖ ≤ M) {y : Site Coarse} (hy : y ∈ X) :
-    ‖QpStep h m k j U ψ y‖ ≤ M := by
-  rw [QpStep_apply, blockAvg]
-  refine norm_mean_pts_le fun x ↦ ?_
-  rw [SupportCont.opNorm_Ad_unitary (H.isU_trans hG hr hω hy x)]
-  exact hψ _ (H.ofs_mem hy fun σ ↦ by have := offP_inM h x σ; omega)
+    ‖QpStep h m k j U ψ y‖ ≤ M :=
+  norm_QpStep_le H.isGField (H.plaqBoundHS_regB hy) H.nonneg hG hr hω fun x ↦
+    hψ _ (H.ofs_mem hy fun σ ↦ by have := offP_inM h x σ; omega)
 
 /-- **The Hölder bound of the average of a `0`-form** (Supplement, `lem:regular-averages`(i)):
 `‖Q'_1 ψ‖_β ≤ ‖ψ‖_β + C s ω ‖ψ‖_∞` for the transports of `V = M(U)` on `X` and those of `U` on

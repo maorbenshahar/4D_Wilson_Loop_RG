@@ -159,7 +159,7 @@ theorem ntr_mul_stepTranspose (Z : Form1 N n') (X : Mat) (μ : Fin 4) (s : Site 
 
 /-- The transpose reads only rows nonzero on a one-bond test
 (Supplement, proof of `lem:average-square`). -/
-theorem stepTranspose_apply_congr {μ : Fin 4} {s : Site n} {Z Z' : Form1 N n'}
+theorem stepTranspose_apply_congr_right {μ : Fin 4} {s : Site n} {Z Z' : Form1 N n'}
     (he : ∀ κ y, (∃ X, T (single1 μ s X) κ y ≠ 0) → Z κ y = Z' κ y) :
     stepTranspose r T Z μ s = stepTranspose r T Z' μ s := by
   refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
@@ -274,6 +274,14 @@ theorem Qstep_one_apply_sum (B : Form1 N (nn h m k j)) (μ : Fin 4)
   rw [Qstep_one_apply, WilsonLoop.blockLineAverage_apply, sum_product, ← Complex.coe_smul]
   push_cast
   rfl
+
+/-- **`Q(1)` preserves the forms with values in a complex subspace**, being a mean of values
+(`Qstep_one_apply_sum`); for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`). -/
+theorem Qstep_one_apply_mem {p : Submodule ℂ Mat} {B : Form1 N (nn h m k j)}
+    (hB : ∀ κ z, B κ z ∈ p) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ p := by
+  rw [Qstep_one_apply_sum]
+  exact p.smul_mem _ (p.sum_mem fun _ _ ↦ hB μ _)
 
 /-- **`Q(1)ᵀ`**: `(Q(1)ᵀZ)_μ(s) = L⁻¹ Σ_{t < L} Z_μ(y_t)`, with `y_t` the block of `s - t e_μ`: a
 bond lies on the lines of `L` points, one for each `t` (Supplement, the proof of

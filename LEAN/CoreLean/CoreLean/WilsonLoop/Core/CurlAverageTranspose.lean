@@ -191,6 +191,17 @@ theorem norm_Q2stepT_apply_le (hj : j < k) {V : Config N (nn h m k j)} (hV : V.I
 
 /-! ### The locality of the remainder -/
 
+/-- The average at a coarse bond whose two blocks lie in `R` does not see a form which vanishes on
+the bonds of `R`. -/
+theorem Qstep_apply_eq_zero_of_regB (hj : j < k) (V : Config N (nn h m k j))
+    {A : Form1 N (nn h m k j)} {R : Set (Site (nn h m k j))}
+    (hA : ∀ ρ z, z ∈ R → z + unit _ ρ ∈ R → A ρ z = 0) {κ : Fin 4} {z : Site (nn h m k (j + 1))}
+    (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
+    Qstep h m k j V A κ z = 0 := by
+  rw [← cPlus_up hj] at h₁
+  exact Qstep_apply_eq_zero hj V fun ρ w hw ↦
+    hA ρ w (mem_of_inBox h₀ h₁ hw.1) (mem_of_inBox h₀ h₁ hw.2)
+
 /-- **The remainder reads only the bonds of the box**: both sides of `eq:curl-average` vanish at
 `p' = p_{μν}(y)` if `A` vanishes on the bonds of the box of `p'`. -/
 theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
@@ -199,12 +210,7 @@ theorem curlRemainder_eq_zero (hj : j < k) (V : Config N (nn h m k j))
     (hA : ∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
       z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → A ρ z = 0) :
     D1 b V' (Qstep h m k j V A) μ ν y - Q2step h m k j V (D1 a V A) μ ν y = 0 := by
-  set R := boxR (up h m k j y) (loD h) (hiD h μ ν)
-  have hQ (κ z) (h₀ : RegB (up h m k j z) h ⊆ R) (h₁ : RegB (up h m k j (z + unit _ κ)) h ⊆ R) :
-      Qstep h m k j V A κ z = 0 := by
-    rw [← cPlus_up hj] at h₁
-    exact Qstep_apply_eq_zero hj V fun ρ w hw ↦
-      hA ρ w (mem_of_inBox h₀ h₁ hw.1) (mem_of_inBox h₀ h₁ hw.2)
+  have hQ (κ z) := Qstep_apply_eq_zero_of_regB (κ := κ) (z := z) hj V hA
   obtain ⟨hR₀, hRμ, hRν, hRμν⟩ := regB_corners_subset_boxR hj hμν y
   have h₂ : Q2step h m k j V (D1 a V A) μ ν y = 0 := by
     rw [Q2step_apply, meanTransport, sum_eq_zero fun x _ ↦ sum_eq_zero fun s hs ↦
