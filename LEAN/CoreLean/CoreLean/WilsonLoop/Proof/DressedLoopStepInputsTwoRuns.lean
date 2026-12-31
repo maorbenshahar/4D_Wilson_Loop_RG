@@ -24,7 +24,7 @@ import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
-import CoreLean.WilsonLoop.Core.MovedFamilies
+import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 import CoreLean.WilsonLoop.Core.RegularAverages
@@ -406,6 +406,13 @@ theorem twoRunInputs_straight_lift : True := by
 `lem:scale-constituents` and `prop:two-run-potentials`. -/
 theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
+  -- The form with given constants, for consumers sharing the constants of
+  -- `lem:regular-averages` and `prop:space-stability`(ii).
+  have _ := @moved_families
+  have _ := @exists_regularAverageConstants
+  have _ := @RegularAverageConstants.mono
+  have _ := @exists_spaceStabilityConstants
+  have _ := @SpaceStabilityConstants.mono
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
