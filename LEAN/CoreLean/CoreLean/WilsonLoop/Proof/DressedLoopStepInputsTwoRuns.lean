@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurvatureReader
@@ -314,6 +315,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
+  -- Split the current before estimating its three terms in `ChangeOfBase.exists_norm_defect_p_le`.
+  have _ := @ChangeOfBase.Data.defect_p_eq_three_terms
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
