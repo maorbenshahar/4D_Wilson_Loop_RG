@@ -39,7 +39,7 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
 omit [NeZero N] in
 /-- The size in Core `def:local-divergence-form` is nonnegative as soon as the five bounds
 hold, even when the tested sets are empty. -/
-theorem DivergenceFormsOn.nonneg
+protected theorem DivergenceFormsOn.nonneg
     {J p : Form1 N (SequenceAverages.N0 S)}
     {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)}
     (h : DivergenceFormsOn S hG β X U j γ J K ψ p) : 0 ≤ γ := by
@@ -49,7 +49,7 @@ theorem DivergenceFormsOn.nonneg
 /-- An affine combination of local witnesses in Core `def:local-divergence-form` represents
 the corresponding combination of currents. The currents need agree with their divergence
 expressions only on the interior bonds of `X`. -/
-theorem DivergenceFormsOn.add_smul
+protected theorem DivergenceFormsOn.add_smul
     {J J' p p' : Form1 N (SequenceAverages.N0 S)}
     {K K' : Form2 N (SequenceAverages.N0 S)} {ψ ψ' : Form0 N (SequenceAverages.N0 S)}
     (w : ℂ) (h : DivergenceFormsOn S hG β X U j γ J K ψ p)
