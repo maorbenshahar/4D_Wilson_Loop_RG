@@ -1415,6 +1415,7 @@ public import CoreLean.WilsonLoop.Core.FreeDataOrbit
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
 public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeFieldPairs
 public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase
 public import CoreLean.WilsonLoop.Core.FreeHessianComparison
@@ -2820,6 +2821,7 @@ public import CoreLean.WilsonLoop.Core.RelicDensityMass
 public import CoreLean.WilsonLoop.Core.RelicLayer
 public import CoreLean.WilsonLoop.Core.RelicReach
 public import CoreLean.WilsonLoop.Core.RemainderBackground
+public import CoreLean.WilsonLoop.Core.RepExplicitConditions
 public import CoreLean.WilsonLoop.Core.RepPart
 public import CoreLean.WilsonLoop.Core.RepQuadruple
 public import CoreLean.WilsonLoop.Core.ReplayedTerms
