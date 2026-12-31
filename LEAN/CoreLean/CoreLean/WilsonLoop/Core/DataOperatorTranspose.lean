@@ -98,4 +98,7 @@ theorem add_transpose_add {l : X → X → ℝ} (h : HasBlockKernelBound singlet
     ((norm_add_le _ _).trans (add_le_add (h hx hf hM hM')
       (h.transpose_pairF hℓ ht hx hf hM hM'))) (hr hx hf hM hM'))
 
+/-- Supplement `eq:delta-k-core`. See `HasBlockKernelBound.add_transpose_add`. -/
+alias delta := add_transpose_add
+
 end CoreLean.WilsonLoop.HasBlockKernelBound
