@@ -44,10 +44,14 @@ last component (`hfB`, `hfA`). The maps `H₀X`, `GX`, `ΔX` and `NX` are the li
 
 `Q₁` averages fields, `P` is the transport `Π` on triples and `Lt` is `𝓛ᵀ`.
 Their compatibility on the last component is `hPp` (`lem:two-run-parameter-operators`).
-The current triple `𝔰` represents `𝐉ᴮ` and `P 𝔰` represents `𝐉ᴬ`. The fixed-point
-equation `hB` gives `A'B = 𝒜ᴮ + H₀B 𝔟`. With `eT = e_T(A'B)` the shifted field is
-`A'' = Q₁ A'B + eT` (`eq:shifted-argument`). The triples `𝔰N` and `𝔰N'` represent the
-gradients at `A'B` and `A''` by `hNB` and `hNA` (`eq:gradient-representation`). -/
+The current triple `𝔰` represents `𝐉ᴮ` and `P 𝔰` represents `𝐉ᴬ`. The field `A'B` is
+`A'_B = 𝒜ᴮ + 𝔄ᴮ`, where `𝔄ᴮ = H₀B 𝔟`. The hypothesis `hB` is the fixed-point equation
+of run B rewritten as `A'_B = 𝔄ᴮ − 𝔣ᴮ + G̃ᴮ Δ⁽²⁾ᴮ 𝔄ᴮ − G̃ᴮ 𝖭ᴮ(A'_B)`.
+Here `𝔣ᴮ = GB (fB 𝔰)`. With `eT = e_T(A'B)` the shifted field is
+`A'' = Q₁ A'B + eT` (`eq:shifted-argument`).
+The triples `𝔰N` and `𝔰N'` represent the gradients at `A'B` and `A''` by `hNB` and `hNA`
+(`eq:gradient-representation`). The left side is the residual
+`R = (A'' − 𝔄ᴬ) − Φᴬ(A'' − 𝔄ᴬ)`, where `𝔄ᴬ = H₀A 𝔟`. -/
 theorem parameterResidual_eq {𝔹 FB FA TB TA VB VA : Type*}
     [AddCommGroup 𝔹] [Module ℂ 𝔹] [AddCommGroup FB] [Module ℂ FB] [AddCommGroup FA] [Module ℂ FA]
     [AddCommGroup TB] [Module ℂ TB] [AddCommGroup TA] [Module ℂ TA]
