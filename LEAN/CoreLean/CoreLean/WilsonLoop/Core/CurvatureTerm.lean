@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
+public import CoreLean.WilsonLoop.Core.CurvatureCommBound
 
 /-!
 # The curvature term on two lattices
