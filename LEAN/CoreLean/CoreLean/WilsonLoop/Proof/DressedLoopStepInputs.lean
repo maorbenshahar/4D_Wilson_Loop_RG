@@ -78,6 +78,8 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- Replay of the run prefixes for [WL] `lem:matched-decomposition`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True := by
   have _ := @exists_replaysWith_historyDensity
+  have _ := @birthMap_compatible
+  have _ := @label_eq_of_replaysWith_birthMap
   trivial
 
 /-- For the formulation on Core runs, compare the families entering the step on the covers
