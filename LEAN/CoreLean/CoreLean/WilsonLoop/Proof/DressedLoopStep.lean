@@ -1,6 +1,9 @@
 module
 
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.DataOperatorTranspose
+import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -748,6 +751,11 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Supplement `prop:data-operators`(i), (iii) on the two local sequences.
+  have _ := @HasBlockKernelBound.delta.{0}
+  have _ := @WalkLocal.LocalSpec.data_separation
+  have _ := @Lattices.SeqDom.data_defect_sum_le
+  have _ := @exists_two_run_data_bounds
   -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
   -- correct the straight transpose on crossings at the extra step.
   have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
