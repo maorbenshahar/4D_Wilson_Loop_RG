@@ -22,6 +22,8 @@ defect of `Q₁ T` without inverting a lattice operator.
 * `straightStepT_apply` gives the inverse transports in the transpose.
 * `Qstep_crossMask_straightStepT` identifies the diagonal blocks `faceN`.
 * `exists_norm_faceN_sub_le` estimates them in the gauge of the cube.
+* `straightLift_mem_of_local`: the lift preserves the subspaces which are stable under the
+  transports, the averages and the inverse blocks.
 * `exists_straightLift_mem_lieC` gives local preservation of the complexified Lie algebra.
 * `Qstep_straightLift_eq` and `Qstep_straightLift_top` are the local and torus right inverses.
 
@@ -145,13 +147,14 @@ theorem straightStepT_apply (hj : j < k) (Z : Form1 N Coarse) (s : Site Fine) :
   · intro X w
     simp only [straightStep_single_trace V μ w hj, blockIndex_ofs]
 
-/-- Only boxes of nonzero data need group-valued transports
-(Supplement, `lem:form-lift`(ii)). -/
-theorem straightStepT_mem_lieC_of_local (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
-    {Z : Form1 N Coarse} (hZ : ∀ ν z, Z ν z ∈ G.lieC)
-    (hV : ∀ κ w, Z κ w ≠ 0 → ∀ ν z, BoxBond (up h m k j w) h κ ν z → V ν z ∈ G.carrier)
-    (ν : Fin 4) (z : Site Fine) : straightStepT V Z ν z ∈ G.lieC := by
-  rw [straightStepT_apply V ν hj, ← GaugeGroup.mem_lieCSubmodule hG]
+/-- The straight transpose preserves the forms with values in a subspace `S` which is stable under
+the transports. Only the boxes of nonzero data are read (Supplement, `lem:form-lift`(ii)). -/
+theorem straightStepT_mem_of_local (hj : j < k) {S : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)}
+    {H : Subgroup (Matrix (Fin N) (Fin N) ℂ)ˣ} (hH : ∀ g ∈ H, ∀ X ∈ S, Ad g X ∈ S)
+    {Z : Form1 N Coarse} (hZ : ∀ ν z, Z ν z ∈ S)
+    (hV : ∀ κ w, Z κ w ≠ 0 → ∀ ν z, BoxBond (up h m k j w) h κ ν z → V ν z ∈ H)
+    (ν : Fin 4) (z : Site Fine) : straightStepT V Z ν z ∈ S := by
+  rw [straightStepT_apply V ν hj]
   refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun t ht ↦ ?_)
   by_cases he : Z ν (blockIndex hj (z - t • unit _ ν)) = 0
   · rw [he, map_zero]
@@ -159,10 +162,19 @@ theorem straightStepT_mem_lieC_of_local (hj : j < k) {G : GaugeGroup N} (hG : G.
   obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj (z - t • unit _ ν)
   rw [hx, lineBack_ofs, blockIndex_ofs]
   refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun Γ _ ↦ ?_)
-  refine Ad_mem_lieC_of_mem G (G.carrier.inv_mem ?_) (hZ _ _)
+  refine hH _ (H.inv_mem ?_) _ (hZ _ _)
   exact Config.hol_mem_subgroup (S := InBoxB _ h ν)
     (fun κ w ha hb ↦ hV _ _ he κ w ⟨ha, hb⟩)
     (pathGb_in (four_mul_add_two_le_nn h m k j hj) _ ν x Γ (mem_range.1 ht).le)
+
+/-- Only boxes of nonzero data need group-valued transports
+(Supplement, `lem:form-lift`(ii)). -/
+theorem straightStepT_mem_lieC_of_local (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
+    {Z : Form1 N Coarse} (hZ : ∀ ν z, Z ν z ∈ G.lieC)
+    (hV : ∀ κ w, Z κ w ≠ 0 → ∀ ν z, BoxBond (up h m k j w) h κ ν z → V ν z ∈ G.carrier)
+    (ν : Fin 4) (z : Site Fine) : straightStepT V Z ν z ∈ G.lieC :=
+  straightStepT_mem_of_local V hj (S := G.lieCSubmodule hG)
+    (fun _ hg _ hX ↦ Ad_mem_lieC_of_mem G hg hX) hZ hV ν z
 
 /-- The straight transpose preserves forms with values in the complexified Lie algebra
 (Supplement, `lem:form-lift`(ii)). -/
@@ -567,21 +579,22 @@ theorem faceN_faceInv {hj : j < k} (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 
     (isUnit_of_norm_apply_sub_le (by norm_num) (norm_faceN_apply_sub_le V μ y hN)) W
 
 /-- The inverse block preserves each complex subspace preserved by the block
-(Supplement, `lem:form-lift`(i)). -/
-theorem faceInv_mem {hj : j < k} (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 / 8)
-    (S : Submodule ℂ Mat) (hS : ∀ W ∈ S, faceN V μ y hj W ∈ S) {W : Mat} (hW : W ∈ S) :
-    faceInv V μ y hj W ∈ S := by
-  have hu := isUnit_of_norm_apply_sub_le (by norm_num) (norm_faceN_apply_sub_le V μ y hN)
+(Supplement, `lem:form-lift`(i)). No bound of the block is needed: `Ring.inverse` vanishes at an
+operator which is not invertible. -/
+theorem faceInv_mem {hj : j < k} (S : Submodule ℂ Mat)
+    (hS : ∀ W ∈ S, faceN V μ y hj W ∈ S) {W : Mat} (hW : W ∈ S) : faceInv V μ y hj W ∈ S := by
   rw [faceInv, smul_apply]
-  exact S.smul_mem _ (mapsTo_ringInverse (S := S) hu
-    (fun X hX ↦ S.smul_mem _ (hS X hX)) hW)
+  refine S.smul_mem _ ?_
+  by_cases hu : IsUnit (Lc • faceN V μ y hj)
+  · exact mapsTo_ringInverse (S := S) hu (fun X hX ↦ S.smul_mem _ (hS X hX)) hW
+  · rw [Ring.inverse_non_unit _ hu]
+    exact S.zero_mem
 
 /-- The inverse block acts on the complexified Lie algebra (Supplement, `lem:form-lift`(i)). -/
 theorem faceInv_mem_lieC {hj : j < k} {G : GaugeGroup N} (hG : G.LieInput)
     (hV : IsGField G V) (hr : LocalLevels.RayAt G V (up h m k j y) μ h)
-    (hN : ‖Lc • faceN V μ y hj - 1‖ ≤ 1 / 8) {W : Mat} (hW : W ∈ G.lieC) :
-    faceInv V μ y hj W ∈ G.lieC :=
-  faceInv_mem V μ y hN (G.lieCSubmodule hG)
+    {W : Mat} (hW : W ∈ G.lieC) : faceInv V μ y hj W ∈ G.lieC :=
+  faceInv_mem V μ y (G.lieCSubmodule hG)
     (fun _ hX ↦ faceN_mem_lieC V μ y hj hG hV hr hX) hW
 
 /-- The corrected straight transpose `𝒯 - 1_F 𝒯 N⁻¹ χ_A (Q₁ 𝒯 - 1)`
@@ -591,6 +604,50 @@ def straightLift (hj : j < k) (D : Site Coarse → Prop) : Form1 N Coarse →ₗ
     (LinearMap.pi fun ν ↦ LinearMap.pi fun z ↦
       (faceInv V ν z hj).toLinearMap ∘ₗ (evalL ν z).toLinearMap) ∘ₗ
     (Form1.restrictOn D).toLinearMap ∘ₗ (Qstep h m k j V ∘ₗ straightStepT V - LinearMap.id)
+
+/-- The corrected lift preserves the forms with values in a subspace `S` which is stable under the
+transports, the averages and the inverse blocks. The conditions concern the boxes of the input and
+of the retained bonds at which the defect `(Q₁ 𝒯 - 1)X` does not vanish (Supplement,
+`lem:form-lift`(ii), (iv)). -/
+theorem straightLift_mem_of_local (hj : j < k) {S : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)}
+    {H : Subgroup (Matrix (Fin N) (Fin N) ℂ)ˣ} (hH : ∀ g ∈ H, ∀ X ∈ S, Ad g X ∈ S)
+    (D : Site Coarse → Prop) {X : Form1 N Coarse}
+    (hQ : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → (Qstep h m k j V (straightStepT V X) - X) ν z ≠ 0 →
+      ∀ B : Form1 N Fine, (∀ κ w, B κ w ∈ S) → Qlin V (up h m k j z) ν h B ∈ S)
+    (hi : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → (Qstep h m k j V (straightStepT V X) - X) ν z ≠ 0 →
+      ∀ W ∈ S, faceInv V ν z hj W ∈ S)
+    (hX : ∀ ν z, X ν z ∈ S)
+    (hV : ∀ κ w, ((κ, w) ∈ Form1.bondsIn D ∧
+        (Qstep h m k j V (straightStepT V X) - X) κ w ≠ 0) ∨ X κ w ≠ 0 →
+      ∀ ν z, BoxBond (up h m k j w) h κ ν z → V ν z ∈ H)
+    (ν : Fin 4) (z : Site Fine) : straightLift V hj D X ν z ∈ S := by
+  have hT := straightStepT_mem_of_local V hj hH hX (fun κ w he ↦ hV κ w (.inr he))
+  have hY (κ : Fin 4) (w : Site Coarse) :
+      faceInv V κ w hj (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ w) ∈ S := by
+    by_cases hw : (κ, w) ∈ Form1.bondsIn D
+    · rw [Form1.restrictOn_apply_of_mem _ hw]
+      by_cases he : (Qstep h m k j V (straightStepT V X) - X) κ w = 0
+      · rw [he, map_zero]
+        exact S.zero_mem
+      · refine hi κ w hw he _ ?_
+        rw [Pi.sub_apply, Pi.sub_apply, Qstep_apply]
+        exact S.sub_mem (hQ κ w hw he _ hT) (hX κ w)
+    · rw [Form1.restrictOn_apply_of_notMem _ hw, map_zero]
+      exact S.zero_mem
+  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply, crossMask_apply,
+    LinearMap.id_apply, coe_coe]
+  refine S.sub_mem (hT ν z) ?_
+  refine Form1.cutOff_apply_mem (S := (S : Set Mat)) S.zero_mem
+    (fun ρ w _ ↦ straightStepT_mem_of_local V hj hH hY ?_ ρ w) ν z
+  intro κ x hx
+  refine hV κ x (.inl (Classical.byContradiction fun hnot ↦ hx ?_))
+  by_cases hw : (κ, x) ∈ Form1.bondsIn D
+  · have he : (Qstep h m k j V (straightStepT V X) - X) κ x = 0 :=
+      Classical.byContradiction fun he ↦ hnot ⟨hw, he⟩
+    change faceInv V κ x hj
+      (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ x) = 0
+    rw [Form1.restrictOn_apply_of_mem _ hw, he, map_zero]
+  · rw [Form1.restrictOn_apply_of_notMem _ hw, map_zero]
 
 /-- Local form of Supplement `lem:form-lift`(ii). It suffices that the field takes values in
 the group on the boxes of the input and of the retained bonds, and that the retained
@@ -602,36 +659,21 @@ theorem straightLift_mem_lieC_of_local (hj : j < k) {G : GaugeGroup N} (hG : G.L
     {X : Form1 N Coarse} (hX : ∀ ν z, X ν z ∈ G.lieC)
     (hV : ∀ κ w, (κ, w) ∈ Form1.bondsIn D ∨ X κ w ≠ 0 →
       ∀ ν z, BoxBond (up h m k j w) h κ ν z → V ν z ∈ G.carrier)
-    (ν : Fin 4) (z : Site Fine) : straightLift V hj D X ν z ∈ G.lieC := by
-  have hT := straightStepT_mem_lieC_of_local V hj hG hX (fun κ w he ↦ hV κ w (.inr he))
-  have hY (κ : Fin 4) (w : Site Coarse) :
-      faceInv V κ w hj (Form1.restrictOn D (Qstep h m k j V (straightStepT V X) - X) κ w) ∈
-        G.lieC := by
-    by_cases hw : (κ, w) ∈ Form1.bondsIn D
-    · rw [Form1.restrictOn_apply_of_mem _ hw, Pi.sub_apply, Pi.sub_apply, Qstep_apply]
-      exact hi κ w hw _
-        ((G.lieCSubmodule hG).sub_mem (LocalLevels.Qlin_mem_at hG (hr κ w hw) hT) (hX κ w))
-    · rw [Form1.restrictOn_apply_of_notMem _ hw, map_zero]
-      exact (G.lieCSubmodule hG).zero_mem
-  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply, crossMask_apply,
-    LinearMap.id_apply, coe_coe]
-  refine (G.lieCSubmodule hG).sub_mem (hT ν z) ?_
-  refine Form1.cutOff_apply_mem (S := G.lieC) (G.lieCSubmodule hG).zero_mem
-    (fun ρ w _ ↦ straightStepT_mem_lieC_of_local V hj hG hY ?_ ρ w) ν z
-  intro κ x hx
-  refine hV κ x (.inl (Classical.byContradiction fun hnot ↦ hx ?_))
-  rw [Form1.restrictOn_apply_of_notMem _ hnot, map_zero]
+    (ν : Fin 4) (z : Site Fine) : straightLift V hj D X ν z ∈ G.lieC :=
+  straightLift_mem_of_local V hj (S := G.lieCSubmodule hG)
+    (fun _ hg _ hW ↦ Ad_mem_lieC_of_mem G hg hW) D
+    (fun κ w hw _ _ hB ↦ LocalLevels.Qlin_mem_at hG (hr κ w hw) hB)
+    (fun κ w hw _ ↦ hi κ w hw) hX (fun κ w hw ↦ hV κ w (hw.imp_left And.left)) ν z
 
 /-- The corrected lift preserves values in the complexified Lie algebra
-(Supplement, `lem:form-lift`(ii)). Only retained bonds need the ray and norm bounds. -/
+(Supplement, `lem:form-lift`(ii)). Only retained bonds need the ray condition. -/
 theorem straightLift_mem_lieC (hj : j < k) {G : GaugeGroup N} (hG : G.LieInput)
     (hV : IsGField G V) (D : Site Coarse → Prop)
     (hr : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → LocalLevels.RayAt G V (up h m k j z) ν h)
-    (hN : ∀ ν z, (ν, z) ∈ Form1.bondsIn D → ‖Lc • faceN V ν z hj - 1‖ ≤ 1 / 8)
     {X : Form1 N Coarse} (hX : ∀ ν z, X ν z ∈ G.lieC) (ν : Fin 4) (z : Site Fine) :
     straightLift V hj D X ν z ∈ G.lieC :=
   straightLift_mem_lieC_of_local V hj hG D hr
-    (fun κ w hw _ hW ↦ faceInv_mem_lieC V κ w hG hV (hr κ w hw) (hN κ w hw) hW) hX
+    (fun κ w hw _ hW ↦ faceInv_mem_lieC V κ w hG hV (hr κ w hw) hW) hX
     (fun _ _ _ ρ w _ ↦ hV ρ w) ν z
 
 /-- A single small-plaquette threshold for all retained bonds suffices for preservation of
@@ -646,18 +688,16 @@ theorem exists_straightLift_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) 
       (∀ κ w, (κ, w) ∈ Form1.bondsIn D →
         ∀ ρ ν z, PlaqIn (boxR (up h m k j w) (loD h) (hiD h κ κ)) ρ ν z →
           hs ((plaq V ρ ν z : Mat) - 1) ≤ c) →
-      (∀ κ w, (κ, w) ∈ Form1.bondsIn D →
-        ‖((2 * h + 1 : ℕ) : ℂ) • faceN V κ w hj - 1‖ ≤ 1 / 8) →
       (∀ κ w, X κ w ∈ G.lieC) → ∀ ν z, straightLift V hj D X ν z ∈ G.lieC := by
   choose c hc hmem using exists_rayAt_faceN_mem_lieC G hGc h
   refine ⟨univ.inf' univ_nonempty c, (lt_inf'_iff _).2 fun κ _ ↦ hc κ, ?_⟩
-  intro m k j hj hn V D X hV hP hN hX
+  intro m k j hj hn V D X hV hP hX
   have hG := GaugeGroup.lieInput_of_isClosed hGc
   have H (κ w) (hw : (κ, w) ∈ Form1.bondsIn D) :=
     hmem κ hj hn V w (hV κ w (.inl hw)) fun ρ ν z hz ↦
       (hP κ w hw ρ ν z hz).trans (inf'_le c (mem_univ κ))
   refine straightLift_mem_lieC_of_local V hj hG D (fun κ w hw ↦ (H κ w hw).1) ?_ hX hV
-  exact fun κ w hw _ hW ↦ faceInv_mem V κ w (hN κ w hw) (G.lieCSubmodule hG)
+  exact fun κ w hw _ hW ↦ faceInv_mem V κ w (G.lieCSubmodule hG)
     (H κ w hw).2 hW
 
 /-- The diagonal operator commutes with the Dirichlet restriction
