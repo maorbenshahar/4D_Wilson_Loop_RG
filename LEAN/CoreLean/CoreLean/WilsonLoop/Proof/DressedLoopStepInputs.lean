@@ -445,6 +445,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isNested.{0}
   -- Without the collar part when the term's `φ_j` vanish outside `(Λ_j^{∼-1})^∼`.
   have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_isRegionCutoff.{0}
+  -- The collar part by the cells of `Γ_j` meeting `Λ_j ∖ V` only, `V = (Λ_j^{∼-1})^∼`, to be
+  -- counted with the points of `eq:theorem-two` against the numbers `𝖤(X)`.
+  have _ := @Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
