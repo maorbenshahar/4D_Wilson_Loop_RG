@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
+public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
@@ -279,6 +280,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight : True := by
   have _ := @CubeGrid.exists_clusterWeight_majorant.{0}
   have _ := @StepGroup.clusterBounds_of_weightedClusterBound.{0}
   have _ := @StepGroup.exists_clusterBounds_clusterWeight.{0}
+  -- `hH`: the marked activity times `e^{-Ψ_∘(M)}` at the reference activities, bounded by `R`
+  have _ := @MarkedWord.norm_exp_neg_psi_smul_le.{0, 0}
+  have _ := @MarkedWord.norm_exp_neg_psi_smul_markedActivity_le.{0, 0, 0}
   trivial
 
 /-- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
