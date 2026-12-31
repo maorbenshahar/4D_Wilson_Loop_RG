@@ -306,6 +306,7 @@ theorem data_separation {S : SeqDom} (D : LocalSpec S) (hj : 0 < D.j)
 end WilsonLoop
 
 /-- Supplement `def:two-local-sequences`. See `WilsonLoop.data_separation`. -/
+@[deprecated (since := "2026-12-31")]
 alias WalkLocal.LocalSpec.data_separation := WilsonLoop.data_separation
 
 end CoreLean
