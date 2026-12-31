@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
@@ -72,6 +73,11 @@ the cube estimate of `thm:size-bound` at each root (`cor:production-bound`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
   have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  -- "The flat parts": the flat value of a group with one interval is `c_W • ⨂ₜ 1`, and
+  -- `Y_W - c_W T` with the transport `T` vanishes at the flat data and stays covariant.
+  have _ := @IsCovariantInsertion.existsUnique_flatScalar.{0}
+  have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
+  have _ := @PairOn.HolomorphicOn.sub_smul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le

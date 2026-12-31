@@ -4600,6 +4600,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Isometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Subsingleton
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Seminorm.StarModule
@@ -5529,6 +5530,7 @@ public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.SiteDiameter
 public import CoreLean.WilsonLoop.Proof.SmallCubes
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
