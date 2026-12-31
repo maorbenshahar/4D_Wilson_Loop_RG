@@ -4414,6 +4414,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealCauchyEstimate
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.RealSlice
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzDisc
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzInterpolation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
@@ -5372,6 +5373,7 @@ public import CoreLean.WilsonLoop.Proof.MaximalArcs
 public import CoreLean.WilsonLoop.Proof.MemberlessVertices
 public import CoreLean.WilsonLoop.Proof.MovedRealPairSpace
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
+public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.Normalisation
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
