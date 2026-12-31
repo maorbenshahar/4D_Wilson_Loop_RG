@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
+import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -487,6 +488,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- The collar part by the cells of `Γ_j` meeting `Λ_j ∖ V` only, `V = (Λ_j^{∼-1})^∼`, to be
   -- counted with the points of `eq:theorem-two` against the numbers `𝖤(X)`.
   have _ := @Label.LayerPlaquettesLE.norm_weightedAction_sub_indicator_le_layerCellCount
+  -- These cells are not counted by the diagonal terms of `eq:theorem-two`, so for
+  -- `|β_j| 6 (√N L² ε)² ≤ E₁` the first family has the source's bound with the same `E₁`.
+  have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_layer_budget.{0}
+  -- Hence the regular premise of `hasPointwiseMajorant_of_regular_action` on the last density.
+  have _ := @StepFrame.Run.re_regularPart_add_re_rPart_le_sum_cellCost
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
