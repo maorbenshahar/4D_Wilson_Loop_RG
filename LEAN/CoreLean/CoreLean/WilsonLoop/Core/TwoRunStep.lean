@@ -22,6 +22,8 @@ setting, at corresponding quadruples, with the operators with parameters of thei
   on quadruples, and on the data of the layers.
 * `TwoRunQuadruple`: the corresponding quadruples of a step of two runs over its geometry
   (`TwoRunGeometry`), and `TwoRunData`: the geometry with the quadruples.
+* `TwoRunQuadruple.IsCrossAdmissible`: the admissibility of the quadruples at the exponent of the
+  other run, a condition of the choice of the families and not of a step.
 * `TwoRunFamilies`: the walk families of the operators of the two runs over a geometry, and
   `TwoRunFamilies.IsStepAt`: the operators which they give at a quadruple are those of a step.
 * `TwoRunStep`: a step of two runs, with the walk families of its operators.
@@ -50,13 +52,14 @@ setting, at corresponding quadruples, with the operators with parameters of thei
   make the sums of the operators converge.
 * **Real values.**  The operators are those of the real versions of the families (Core
   `lem:real-walk-families`(ii)): this is a condition of `TwoRunFamilies.IsStepAt` (`opsRealA`,
-  `opsRealB`).  The quadruples of both runs are real.  For run A this is asked
-  (`TwoRunQuadruple.realA`): `𝓛ᵀp` has values in `𝔤` where the averages of `U^B` are regular, and
-  the quadruples are not controlled far from `Y`.
+  `opsRealB`).  The source entries `(K, ψ, p)` of the quadruples of both runs are real at all sites.
+  For run A this is asked (`TwoRunQuadruple.realA`): `𝓛ᵀp` has values in `𝔤` where the averages of
+  `U^B` are regular, and the quadruples are not controlled far from `Y`.  Of the configurations only
+  `U^B` is asked to be a gauge field at all bonds (`TwoRunQuadruple.gauge`).
 * **What is asked beyond the source.**  The source has quadruples on `Y(σ)` and the canonical
-  representative of `p`.  Here a quadruple is given at all sites, its entries are real at all sites
-  for both runs, and `p` vanishes far from `Y`.  It is not proved here that every quadruple of the
-  source extends to one of this form with the same bounds.
+  representative of `p`.  Here a quadruple is given at all sites, its source entries are real at
+  all sites for both runs, and `p` vanishes far from `Y`.  It is not proved here that every
+  quadruple of the source extends to one of this form with the same bounds.
 * **Curvature.**  The only condition on the curvature of `U^B` is its size (`curvature`).
 
 ## References
@@ -278,7 +281,8 @@ structure IsRealSource (G : GaugeGroup N) {T : SeqDom} (Φ : Quad T N) : Prop wh
 
 /-- **The corresponding quadruples of a step of two runs** (Supplement `def:two-run-step`(ii), (iv))
 over the geometry `Γ`, on its set `Y`: the quadruple `𝔮^B` of run B, and its image `𝔮^A` in run A.
-Both are admissible at both exponents `β` and `β₀`, as the source asks. -/
+They are admissible at the exponents of the families, `𝔮^A` at `β` and `𝔮^B` at `β₀`.  The source
+asks both exponents for both; the other two cases are `TwoRunQuadruple.IsCrossAdmissible`. -/
 structure TwoRunQuadruple (G : GaugeGroup N) {ν : TwoRunNumbers} (Γ : TwoRunGeometry ν) where
   /-- The quadruple `𝔮^B = (U^B, K, ψ, p)`. -/
   quadB : Quad Γ.shift.fine N
@@ -290,13 +294,13 @@ structure TwoRunQuadruple (G : GaugeGroup N) {ν : TwoRunNumbers} (Γ : TwoRunGe
   realA : IsRealSource G (Γ.shift.quadMap quadB)
   /-- `p` is extended by zero beyond the distance `3a₀` of `Y`. -/
   p_eq_zero : ∀ μ x, (∀ y ∈ Γ.Y, 3 * a0 Γ.A < dist (Γ.shift.fine.ef x) y) → quadB.p μ x = 0
-  /-- `𝔮^A` is admissible on `Y`, at both exponents. -/
-  admA : ∀ b, b = ν.β ∨ b = ν.β₀ → WalkFamilies.Admissible Γ.hDA ν.RW
-    (QXT (S := Γ.A) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ b)
+  /-- `𝔮^A` is admissible on `Y`. -/
+  admA : WalkFamilies.Admissible Γ.hDA ν.RW
+    (QXT (S := Γ.A) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ ν.β)
     (Γ.A.ef ⁻¹' Γ.Y) (Γ.shift.quadMap quadB)
-  /-- `𝔮^B` is admissible on `Y`, at both exponents. -/
-  admB : ∀ b, b = ν.β ∨ b = ν.β₀ → WalkFamilies.Admissible Γ.hDB ν.RW
-    (QXT (S := Γ.shift.fine) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ b)
+  /-- `𝔮^B` is admissible on `Y`. -/
+  admB : WalkFamilies.Admissible Γ.hDB ν.RW
+    (QXT (S := Γ.shift.fine) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ ν.β₀)
     (Γ.shift.fine.ef ⁻¹' Γ.Y) quadB
   /-- The bound `γ` of `𝔰 = (K, ψ, p)`. -/
   γ : ℝ
@@ -314,6 +318,21 @@ structure TwoRunQuadruple (G : GaugeGroup N) {ν : TwoRunNumbers} (Γ : TwoRunGe
   /-- `|U^B(∂p) - 1| ≤ α (a_{-1}/a_n)²` in `Y`. -/
   curvature : BlockHolonomies.PlaqBoundHS quadB.U (Γ.shift.fine.ef ⁻¹' Γ.Y)
     (α * (a0 Γ.shift.fine / sp Γ.A.L Γ.A.k Γ.n) ^ 2)
+
+/-- **The quadruples are admissible also at the exponent of the other run**: `𝔮^A` at `β₀` and
+`𝔮^B` at `β`.  With `TwoRunQuadruple.admA` and `TwoRunQuadruple.admB` this is the condition of
+Supplement `def:two-run-step`(ii), at both exponents for both runs.  The families of a step are
+chosen for such quadruples. -/
+structure TwoRunQuadruple.IsCrossAdmissible {G : GaugeGroup N} {ν : TwoRunNumbers}
+    {Γ : TwoRunGeometry ν} (q : TwoRunQuadruple G Γ) : Prop where
+  /-- `𝔮^A` is admissible on `Y` at the exponent `β₀`. -/
+  admA : WalkFamilies.Admissible Γ.hDA ν.RW
+    (QXT (S := Γ.A) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ ν.β₀)
+    (Γ.A.ef ⁻¹' Γ.Y) (Γ.shift.quadMap q.quadB)
+  /-- `𝔮^B` is admissible on `Y` at the exponent `β`. -/
+  admB : WalkFamilies.Admissible Γ.hDB ν.RW
+    (QXT (S := Γ.shift.fine) (hM := Γ.hM) (hR := Γ.hR) G ν.ccube ν.cE ν.RX ν.γ ν.β)
+    (Γ.shift.fine.ef ⁻¹' Γ.Y) q.quadB
 
 /-- **The geometry and the quadruples of a step of two runs** (Supplement `def:two-run-step`): the
 data of `TwoRunStep` other than the operators. -/
@@ -462,11 +481,11 @@ include h
 /-- **The operators with parameters of run A are defined**, also for `|s(Δ)| = e^{κ₁}`: the
 families are defined up to `κ' > κ₁`. -/
 theorem IsParameter.isDefinedAtA : T.famA.IsDefinedAt Yc σ s T.quadA :=
-  isDefinedAt_of T.numA T.ΩDA_eq T.realA (T.admA _ (.inl rfl)) h.cells h.norm_le h.region_subset
+  isDefinedAt_of T.numA T.ΩDA_eq T.realA T.admA h.cells h.norm_le h.region_subset
 
 /-- **The operators with parameters of run B are defined**, also for `|s(Δ)| = e^{κ₁}`. -/
 theorem IsParameter.isDefinedAtB : T.famB.IsDefinedAt Yc σ s T.quadB :=
-  isDefinedAt_of T.numB T.ΩDB_eq T.realB (T.admB _ (.inr rfl))
+  isDefinedAt_of T.numB T.ΩDB_eq T.realB T.admB
     ((paramCubes_fine_succ T.shift T.m T.n Yc).symm ▸ h.cells) h.norm_le
     (region_fine_succ T.shift T.m T.n Yc σ ▸ h.region_subset)
 

@@ -164,8 +164,9 @@ In run B the configuration `U^B` is a gauge field and `A'` has values in `𝔤` 
 identity is stated at all bonds.  In run A the configuration `Ũ` and the form `A''` are controlled
 in `Y(σ)` only.  The identity is stated for them at the interior bonds of `Y(σ)`, where `D^*K` is
 formed in `Y(σ)` (Core `def:local-divergence-form`).  At the other bonds of `Y(σ)` the two sides
-are formed with values outside `Y(σ)`, and the identity is stated for every quadruple and every form
-which extend `𝔮^A` and `A''` from `Y(σ)`, with a gauge field and with values in `𝔤ᶜ`. -/
+are formed with values outside `Y(σ)`, and the identity is stated for every quadruple `Φ` and every
+form `X` which extend `𝔮^A` and `A''` from `Y(σ)`, where the configuration of `Φ` is a gauge field
+and `X` has values in `𝔤ᶜ` at all bonds.  The entries `(K, ψ, p)` of `Φ` are free outside `Y(σ)`. -/
 structure HasGradientSources : Prop where
   /-- The representation in run A, at `A''`, on the interior bonds of `Y(σ)`. -/
   runA : ∀ μ x, RetainedSmallField.IsInteriorBond T.A (T.sitesA Yc σ) μ x →
