@@ -4442,6 +4442,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.OneParamete
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Algebra.Spectrum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.DoubleSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.FiberwiseSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.IntBox
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
@@ -5134,6 +5135,7 @@ public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
+public import CoreLean.WilsonLoop.Proof.ComponentHistory
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
@@ -5210,6 +5212,7 @@ public import CoreLean.WilsonLoop.Proof.Haar
 public import CoreLean.WilsonLoop.Proof.HistoryBlockRun
 public import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
+public import CoreLean.WilsonLoop.Proof.HistoryCoarsening
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryDensity
