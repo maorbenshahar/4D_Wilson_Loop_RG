@@ -39,6 +39,7 @@ public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -508,6 +509,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- The background of the premise of `eq:theorem-two` at one coupling: all its layers at `ε`,
   -- `W⁺` with its collar and the background critical there, at every order up to `n = k`.
   have _ := @PreCouplingConstants.exists_layerPlaquettesLE_and_isCritical_background
+  -- The first family (`h₁` of `re_regularPart_add_re_rPart_le_sum_cellCost_of_scales`) on the
+  -- terms of the run: for `E ≥ E₀ > 0` and bounded `β_j`, at one coupling.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le
+  -- The same with the bounds `K_b ε̄_j` alone, for the histories which are not fields of a run.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le_of_layerPlaquettesLE.{0}
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
