@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
+import CoreLean.WilsonLoop.Proof.LoopWindow
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -243,6 +244,16 @@ theorem twoRunInputs_stopped_word : True := by
   have _ := @ComparisonScales.eventually_sum_le_loopNumber
   trivial
 
+/-- Supplement `eq:loop-windows` for the constant exponents and the recent cross and wrapping
+orders of `prop:dressed-loops-two-runs`: the terms `(1 + log K)^4` and `(K + 2)^{-2}` of
+`eq:loop-numbers`.
+
+Cited by `exists_isFullyDressedLoop_newLoop`; for the pair estimates
+`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+theorem twoRunInputs_loop_windows : True := by
+  have _ := @exists_loopWindow_bounds
+  trivial
+
 end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
@@ -368,6 +379,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_straight_lift
   have _ := @twoRunInputs_change_of_base
   have _ := @twoRunInputs_stopped_word
+  have _ := @twoRunInputs_loop_windows
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average

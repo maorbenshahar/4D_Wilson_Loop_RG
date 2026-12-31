@@ -4596,6 +4596,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ENNRealEx
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Exp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpPolynomial
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleSum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleTail
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSeriesTail
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSub
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpSubOne
@@ -5353,6 +5354,7 @@ public import CoreLean.WilsonLoop.Proof.LoopDistance
 public import CoreLean.WilsonLoop.Proof.LoopLengths
 public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
+public import CoreLean.WilsonLoop.Proof.LoopWindow
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
