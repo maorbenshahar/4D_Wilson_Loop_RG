@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
+import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
@@ -403,7 +404,9 @@ occurrences, `(-φ_n(Γ))ᵐ / m!` of its occurrence vertices; `eq:link-factor`,
 `eq:vacuum-occurrences`, `eq:old-occurrences`) are multiplicative over its groups, `s(𝒞)`
 being the same in the term as in the group of the carrier (tie (ii)); so the rearrangement
 distributes them over the groups, as the insertions `Y_𝒢` of `def:groups-of-step` do.  The
-tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`. -/
+tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`; a weight of the
+untouched members times a weight of the marked polymers (`TermConstituent.tensorWeight`, the
+norms of `eq:group-product`) is multiplicative over the groups as well. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @linkFactor.{0, 0}
   have _ := @vacuumOccurrenceFactor.{0}
@@ -411,6 +414,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @DressedLoopForm.termFactor_clusterNumber.{0}
   have _ := @PreGroupingTerm.IsValid.termFactor_toConstituents.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
+  -- `eq:group-product`: the weight of the tensors (untouched members, marked polymers) and its
+  -- product with the norm of the numerical factor are multiplicative over the groups; the bound
+  -- of the products of the absolute factors of the terms substitutes `‖Y_W‖_{(k)}` and the
+  -- suprema of the marked tensors and splits them over the groups of `groupsEquiv`.
+  have _ := @TermConstituent.tensorWeight_sup_of_isGroupFamily.{0, 0}
+  have _ := @TermConstituent.eNorm_numericalFactor_mul_tensorWeight_sup_of_isGroupFamily.{0}
   trivial
 
 /-- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,

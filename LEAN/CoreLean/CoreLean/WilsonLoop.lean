@@ -5624,6 +5624,7 @@ public import CoreLean.WilsonLoop.Proof.TermGenealogy
 public import CoreLean.WilsonLoop.Proof.TermHistories
 public import CoreLean.WilsonLoop.Proof.TermPolarisation
 public import CoreLean.WilsonLoop.Proof.TermRegrouping
+public import CoreLean.WilsonLoop.Proof.TermTensorWeight
 public import CoreLean.WilsonLoop.Proof.TermValidity
 public import CoreLean.WilsonLoop.Proof.TermsInBody
 public import CoreLean.WilsonLoop.Proof.TermsInSetBound
