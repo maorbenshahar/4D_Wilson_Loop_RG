@@ -6,14 +6,22 @@ import CoreLean.WilsonLoop.Proof.StageShellIntegral
 /-!
 # A marked shell in the other variables of a stage integral
 
-The volume estimate in the proof of Supplement `eq:excess-tests` is made inside the integral over
-all the variables of the stages of a component: the averages which no stage takes, with their Haar
-measures, and the coordinates `B_i` of all the stages, with their Lebesgue measures. At the marked
-stage `i` a maximising coordinate lies in the shell `δ ≤ g_i ‖B_i(b)‖ ≤ δ + η` about the threshold
-of the sharp test, and all the coordinates lie in the balls `g_i ‖B_i(b)‖ ≤ a_8`. The product
+The volume estimate in the proof of Supplement `eq:excess-tests` is made in the coordinates of the
+stages of a component: at the marked stage `i` a maximising coordinate lies in the shell
+`δ ≤ g_i ‖B_i(b)‖ ≤ δ + η` about the threshold of the sharp test, and the coordinates lie in the
+balls `g_k ‖B_k(b)‖ ≤ a_8`. This file bounds the integral, over gauge fields with their Haar
+measures and coordinates with their Lebesgue measures, of a function with this support. The product
 measure splits into the block of the coordinates of the marked stage, where the shell has the
 volume bound of `LieSpace.volume_pi_exists_mem_scaled_opShell_le`, and the other variables, which
 are integrated over their bounded sets.
+
+In the source the change of variables is made in increasing order of the stages. For a marked stage
+it stops at that stage; only the argument for the box goes through every stage. After the marked
+stage `i` the variables are those of the level `i + 1` of the chain (`Label.stageChainIndex`), to
+which the general lemma `lintegral_fieldOrCoord_le_of_exists_mem_shell` applies. The lemma
+`Label.lintegral_stageOther_le_of_exists_mem_shell` is its case at the last level, where all the
+stages have been changed. That the charts of the stages after `i` may be used is not implied by
+the tests of the stages before `i`, and is for its user to justify.
 
 ## Main statements
 
@@ -26,8 +34,22 @@ are integrated over their bounded sets.
 ## Implementation notes
 
 The integrands need not be measurable: they are bounded by a constant on a set, and the measure of
-the set is computed through measurable equivalences. The powers of the coupling `g_i` in the bound
-cancel against the factor `g_i ^ d` per coordinate of Core `eq:stage-jacobian` in the cap `K`.
+the set is computed through measurable equivalences.
+
+The bounds are proved for any function with the stated support and any cap `K`. Their application
+to the excess of the tests in `eq:excess-tests` has three further steps, which are not proved here:
+
+* condition on the fixed bonds of each change of variables;
+* select the bond which attains the peak of the stage, and identify the logarithm there with the
+  rescaled coordinate `P_i(b) = g_i B_i(b)`;
+* cancel the inverse powers of the coupling in the bound. This needs a density bound with its
+  explicit powers of `g_i`, `MinimiserConstants.IsStageNumbers.stageDensity_le`, or its factors as
+  in the proof of `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_mul_volume_le`; the cap
+  of `MinimiserConstants.IsStageNumbers.exists_stageChainWeight_le` is only existential. With
+  `m = #D*_i`, `d = dim 𝔤` and `ω` the volume of the unit ball of `𝔤`, the factor `g_i ^ (m d)`
+  turns `((a_8 / g_i) ^ d ω) ^ m` into `(a_8 ^ d ω) ^ m`. It comes from the change to
+  `P_i = g_i B_i` (Core `eq:stage-jacobian`, `Label.IsSmallOld.stageDensity`), while Supplement
+  `eq:stage-jac` is the Jacobian in the physical coordinates `P_i`.
 
 ## References
 
@@ -123,7 +145,10 @@ which is at most `K` and vanishes unless the coordinates lie in the balls of rad
 `R / g` on the marked bonds `M`, and a marked coordinate lies in the shell `δ ≤ g ‖B_b‖ ≤ δ + η`.
 Then its integral is at most `K` times `#M d (η / δ) ((R / g) ^ d ω) ^ #M`, `d = dim 𝔤` and `ω` the
 volume of the unit ball of the inner product space `𝔤`, times the measures of the balls of the
-other variables. The function need not be measurable. -/
+other variables. The function need not be measurable.
+
+The set `A` is arbitrary: for a marked stage `i` it may be the variables of the intermediate level
+`i + 1` of the chain, where the change of variables of the source stops. -/
 theorem lintegral_fieldOrCoord_le_of_exists_mem_shell (A : Finset (β ⊕ β)) (M : Finset β)
     (hM : ∀ b ∈ M, Sum.inr b ∈ A) (ρ : β → ℝ) (δ η R g : ℝ) (hδ : 0 < δ) (hη : 0 ≤ η)
     (hR : δ + η ≤ R) (hg : 0 < g) (hρ : ∀ b ∈ M, ρ b = R / g) (K : ℝ≥0∞)
@@ -232,9 +257,15 @@ stage `i` lies in the shell `δ ≤ g_i ‖B_i(b)‖ ≤ δ + η`. Then its inte
 `#D*_i d (η / δ) ((a_8 / g_i) ^ d ω) ^ #D*_i`, `d = dim 𝔤` and `ω` the volume of the unit ball of
 the inner product space `𝔤`, times the volumes of the balls of the coordinates of the other stages.
 
-The powers of `g_i` cancel against the factor `g_i ^ d` per coordinate of Core
-`eq:stage-jacobian` in the density, bounded by `K`; the number of the coordinates is bounded by
-`Label.IsSmallOld.card_stageStarBonds_le`. The function need not be measurable. -/
+At the last level the coordinates of all the stages are variables, as in the argument of the source
+for the box. For a marked stage the source stops the change of variables at that stage: there use
+`lintegral_fieldOrCoord_le_of_exists_mem_shell` at the level `i + 1`.
+
+The user conditions on the fixed bonds, selects the bond which attains the peak, and cancels the
+powers of `g_i` by an explicit bound of the density
+(`MinimiserConstants.IsStageNumbers.stageDensity_le`); see the implementation notes of this file.
+The number of the coordinates is bounded by `Label.IsSmallOld.card_stageStarBonds_le`. The function
+need not be measurable. -/
 theorem lintegral_stageOther_le_of_exists_mem_shell (i : ℕ) (hi : i < j + 1)
     (hio : P.oldOrder (j + 1) ≤ i) (δ η : ℝ) (hδ : 0 < δ) (hη : 0 ≤ η)
     (hR : δ + η ≤ fluctCoordRadius 𝔫.cubeTest.r C.L) (hg : 0 < 𝔫.g i) (K : ℝ≥0∞)
