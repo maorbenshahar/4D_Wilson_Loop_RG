@@ -10,7 +10,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 
 * `LocalShift.exists_isConn_image_onTorus` identifies the image of a connected domain
   under a given shift with a connected domain on the cover.
-* `StepFrame.FamiliesAgree.exists_lift_terms_of_localShift` proves `StepFrame.TermsAgreeOn`
+* `StepFrame.FamiliesAgree.exists_termsAgreeOn` proves `StepFrame.TermsAgreeOn`
   on every such lift, comparing both regular families and the 𝐑-family.
 
 ## Implementation notes
@@ -82,7 +82,7 @@ structure StepFrame.TermsAgreeOn (Φ : StepFrame C G) (Φ' : StepFrame (C.onToru
 /-- **The regular and 𝐑-terms on every lift** ([WL] `lem:action-two-tori`, family level).
 One can restrict a single shift of a cluster to the enlarged support of each of its terms.
 For an embedding object, `CubeSystem.Embeds.exists_localShift_onTorus` supplies a section. -/
-theorem StepFrame.FamiliesAgree.exists_lift_terms_of_localShift
+theorem StepFrame.FamiliesAgree.exists_termsAgreeOn
     (h : StepFrame.FamiliesAgree (C := C) (h := le_rfl) (h' := hm) Φ Φ' n R R' D D')
     {j : ℕ} (hj : j ≤ C.k) (hj₁ : 1 ≤ j) (hjn : j ≤ n)
     (hs : SameScales Φ.D₀.toSeqDom Φ'.D₀.toSeqDom (j - 1))

@@ -12,7 +12,7 @@ import Mathlib.Tactic.FieldSimp
 * `DataShell.delta_le` estimates the three contributions to the difference of the compressed
   squares, including the weight of the transposed term.
 * `DataShell.first_term_le` and `DataShell.extra_term_le` sum the two terms in the block
-  inverse identity. `DataShell.data_defect_le` combines them.
+  inverse identity. `DataShell.data_defect_sum_le` combines them given `DataShell.KernelBounds`.
 
 ## Implementation notes
 
@@ -42,7 +42,8 @@ namespace CoreLean.WilsonLoop
 variable {X : Type*}
 
 /-- Shell geometry for Supplement `prop:data-operators`. The scale `r` is the square root of
-the pairing weight. Only ratios of scales enter the estimates. -/
+the pairing weight. Only ratios of scales enter the estimates. Crossing to index `-1`
+requires the full width of shell zero, including the collar inside the Dirichlet domain. -/
 structure DataShell (d : X → X → ℝ) (m : X → ℤ) (r : X → ℝ) (W L : ℝ) : Prop
     extends IsShellDist d m W where
   /-- The two orientations in the transpose estimate have the same distance. -/
@@ -338,22 +339,47 @@ theorem extra_term_le {p q : ℝ} (hp : 0 ≤ p)
         mul_nonneg hδ.le (h.nonneg z y')]
     exact mul_le_mul (mul_le_of_le_one_left hD hr) hpow (exp_pos _).le hD
 
-include hδ hβ hB hF hN hG hE hT hΔ hC hA hw he ha hy hK in
+/-- Local numerical inputs to Supplement `eq:data-defect-core` at the two endpoints.
+The row of run B and column of run A are only needed at these endpoints. -/
+structure KernelBounds (d : X → X → ℝ) (m : X → ℤ) (r : X → ℝ)
+    (L δ β B N F : ℝ) (a b e : Finset X) (y y' : X)
+    (G E T Δ K C A : X → X → ℝ) : Prop where
+  /-- One-run propagator bound. -/
+  propagator : ∀ x y, G x y ∈ Icc 0 (B * r x * exp (-(δ * d x y)))
+  /-- Scalar Galerkin estimate after the outer average. -/
+  defect : ∀ x ∈ a, ∀ w ∈ b, E x w ∈ Icc 0
+    (F * L ^ (-β * m x) * r x * exp (-(δ / 3 * d x w)))
+  /-- Difference of the two lifted propagators. -/
+  transpose : ∀ w ∈ b, ∀ x ∈ a, T w x ∈ Icc 0 (2 * B * r w * exp (-(δ * d w x)))
+  /-- The three terms in `eq:delta-k-core`. -/
+  delta : ∀ x ∈ a, ∀ u ∈ a, Δ x u ∈ Icc 0
+    ((∑ w ∈ b, E x w * G w u) + N * (r u / r x) ^ 2 * (∑ w ∈ b, E u w * G w x) +
+      ∑ w ∈ b, E x w * T w u)
+  /-- The block from shared to extra data. -/
+  extra : ∀ w ∈ e, ∀ z ∈ a, K w z ∈ Icc 0 (∑ u ∈ b, G w u * G u z)
+  /-- The row of the inverse of run B. -/
+  row : ∀ x, C y x ∈ Icc 0 (B / r y ^ 2 * exp (-(δ * d y x)))
+  /-- The column of the inverse of run A. -/
+  column : ∀ u ∈ a, A u y' ∈ Icc 0 (B / r u ^ 2 * exp (-(δ * d u y')))
+
+include hδ hβ hB hF hN hw he ha hy in
 /-- Supplement `eq:data-defect-core`, from the one-run bounds, the scalar Galërkin
 bound and the kernel inequalities of the two algebraic identities. The three sums with
 constants `c₁, c₃, c₉` are those of `lem:shell-composition` at rates `δ, δ/3, δ/9`. -/
-theorem data_defect_le {c₁ c₃ c₉ v : ℝ} (hc₁ : 0 ≤ c₁)
+theorem data_defect_sum_le {c₁ c₃ c₉ : ℝ}
+    (bounds : KernelBounds d m r L δ β B N F a b e y y' G E T Δ K C A) (hc₁ : 0 ≤ c₁)
     (hb : ∀ w ∈ e, ∑ u ∈ b, exp (-(δ / 3 * d w u)) ≤ 2 * L ^ 4 * c₁)
     (hs : ∀ x ∈ a, ∑ u ∈ b, exp (-(δ / 9 * d x u)) ≤ 2 * L ^ 4 * c₃)
     (ht : ∑ w ∈ e, exp (-(δ / 9 * d y w)) ≤ 2 * L ^ 4 * c₃)
     (hu : ∑ z ∈ a, exp (-(δ / 9 * d z y')) ≤ c₃)
     (hv : ∑ z ∈ a, exp (-(δ / 27 * d y z)) ≤ c₉)
-    (hv' : ∑ z ∈ a, exp (-(δ / 27 * d z y')) ≤ c₉)
-    (hdef : v ≤ (∑ z ∈ a, ∑ u ∈ a, C y z * Δ z u * A u y') +
-      ∑ w ∈ e, ∑ z ∈ a, C y w * K w z * A z y') :
-    v ≤ (L ^ (3 * β + 6) * c₉ ^ 2 * B ^ 2 * (8 * N * L ^ 6 * c₃ * B * F) +
+    (hv' : ∑ z ∈ a, exp (-(δ / 27 * d z y')) ≤ c₉) :
+    (∑ z ∈ a, ∑ u ∈ a, C y z * Δ z u * A u y') +
+      ∑ w ∈ e, ∑ z ∈ a, C y w * K w z * A z y' ≤
+      (L ^ (3 * β + 6) * c₉ ^ 2 * B ^ 2 * (8 * N * L ^ 6 * c₃ * B * F) +
       4 * L ^ 10 * c₁ * c₃ ^ 2 * B ^ 4) / r y ^ 2 *
         L ^ (-β * min (m y : ℝ) (m y' : ℝ)) * exp (-(δ / 27 * d y y')) := by
+  obtain ⟨hG, hE, hT, hΔ, hK, hC, hA⟩ := bounds
   have hL := h.one_le
   have hlog := log_nonneg hL
   have hc₃ : 0 ≤ c₃ := (Finset.sum_nonneg fun _ _ ↦ (exp_pos _).le).trans hu
@@ -369,10 +395,29 @@ theorem data_defect_le {c₁ c₃ c₉ v : ℝ} (hc₁ : 0 ≤ c₁)
     (min_le_left (m y : ℝ) (m y' : ℝ)) (neg_nonpos.mpr hβ))
   have hexp : exp (-(δ / 9 * d y y')) ≤ exp (-(δ / 27 * d y y')) :=
     exp_le_exp.mpr (neg_le_neg (mul_le_mul_of_nonneg_right (by linarith) (h.nonneg y y')))
-  refine hdef.trans ((add_le_add h₁ (h₂.trans (mul_le_mul
+  refine (add_le_add h₁ (h₂.trans (mul_le_mul
     (mul_le_mul_of_nonneg_left hpow (by positivity)) hexp (exp_pos _).le
-      (by positivity)))).trans_eq ?_)
+      (by positivity)))).trans_eq ?_
   ring
+
+include hδ hβ hB hF hN hG hE hT hΔ hC hA hw he ha hy hK in
+/-- Supplement `eq:data-defect-core` with separate kernel hypotheses and
+an arbitrary quantity dominated by the sum in `data_defect_sum_le`. -/
+theorem data_defect_le {c₁ c₃ c₉ v : ℝ} (hc₁ : 0 ≤ c₁)
+    (hb : ∀ w ∈ e, ∑ u ∈ b, exp (-(δ / 3 * d w u)) ≤ 2 * L ^ 4 * c₁)
+    (hs : ∀ x ∈ a, ∑ u ∈ b, exp (-(δ / 9 * d x u)) ≤ 2 * L ^ 4 * c₃)
+    (ht : ∑ w ∈ e, exp (-(δ / 9 * d y w)) ≤ 2 * L ^ 4 * c₃)
+    (hu : ∑ z ∈ a, exp (-(δ / 9 * d z y')) ≤ c₃)
+    (hv : ∑ z ∈ a, exp (-(δ / 27 * d y z)) ≤ c₉)
+    (hv' : ∑ z ∈ a, exp (-(δ / 27 * d z y')) ≤ c₉)
+    (hdef : v ≤ (∑ z ∈ a, ∑ u ∈ a, C y z * Δ z u * A u y') +
+      ∑ w ∈ e, ∑ z ∈ a, C y w * K w z * A z y') :
+    v ≤ (L ^ (3 * β + 6) * c₉ ^ 2 * B ^ 2 * (8 * N * L ^ 6 * c₃ * B * F) +
+      4 * L ^ 10 * c₁ * c₃ ^ 2 * B ^ 4) / r y ^ 2 *
+        L ^ (-β * min (m y : ℝ) (m y' : ℝ)) * exp (-(δ / 27 * d y y')) := by
+  exact hdef.trans (h.data_defect_sum_le hδ hβ hB hF hN hw he ha hy
+    { propagator := hG, defect := hE, transpose := hT, delta := hΔ,
+      extra := hK, row := hC, column := hA } hc₁ hb hs ht hu hv hv')
 
 end DataShell
 

@@ -44,32 +44,29 @@ open RetainedSmallField SeqDom RetainedVariational
 
 variable {L : ℕ} (P : ZeroCouplingSetting G L)
 
-/-- **The comparison at a single regular configuration** ([WL] `lem:zero-coupling-family`): the
-total of `E` at `U` is `log Z^{(j)}(U) - levelZeroConstant` (`LevelPrefactor` with the constant
-`c = Σ_z 𝐄(U, z)`). The integral is written in the free variables of `gaussianNormalisation_eq`,
-with quadratic form `C* Δ C`. -/
-abbrev LevelNormalisationStep (n m j : ℕ) (hj : j ≤ n) (U : GField G (P.chainScales n m).size)
-    (E : TermFamily (N := N) (P.levelSeqDom n m j hj)) (γr gauss : ℝ) : Prop :=
-  P.LevelPrefactor n m j hj U γr gauss (P.levelTotal n m j hj E U.toConfig)
-
-variable {P} in
-/-- The clause of `IsNormalisationFamilyOn` at `U`. -/
-theorem LevelNormalisationStep.total {n m j : ℕ} {hj : j ≤ n}
-    {U : GField G (P.chainScales n m).size} {E : TermFamily (N := N) (P.levelSeqDom n m j hj)}
-    {γr gauss : ℝ} (h : P.LevelNormalisationStep n m j hj U E γr gauss) :
-    P.levelTotal n m j hj E U.toConfig =
-      (Real.log (P.levelNormalisation n m j hj U.toConfig) : ℂ) - P.levelZeroConstant n m j hj γr :=
-  h.eq_log_sub
+/-- The comparison at a single regular configuration ([WL] `lem:zero-coupling-family`).
+The integral is written in the free variables of `gaussianNormalisation_eq`, with quadratic form
+`C* Δ C`. -/
+structure LevelNormalisationStep (n m j : ℕ) (hj : j ≤ n) (U : GField G (P.chainScales n m).size)
+    (E : TermFamily (N := N) (P.levelSeqDom n m j hj)) (γr gauss : ℝ) : Prop where
+  /-- No volume factor is lost in passing to functions on the free bonds. -/
+  gaussian : gauss = ∫ A, Real.exp (-unitRealForm G.lieInput_of_compactSpace
+    (P.levelUnitData n m j hj U.toConfig) (P.levelSets n m j hj).starBonds A / 2)
+  /-- The normalisation is positive. -/
+  pos : 0 < P.levelNormalisation n m j hj U.toConfig
+  /-- The clause of `IsNormalisationFamilyOn` at `U`. -/
+  total : P.levelTotal n m j hj E U.toConfig =
+    (Real.log (P.levelNormalisation n m j hj U.toConfig) : ℂ) - P.levelZeroConstant n m j hj γr
 
 variable {P} in
 /-- A family whose total at `U` is the constant of `LevelPrefactor` gives the comparison with the
-normalisation at `U`. -/
+normalisation at `U` ([WL] `lem:zero-coupling-family`). -/
 theorem LevelPrefactor.levelNormalisationStep {n m j : ℕ} {hj : j ≤ n}
     {U : GField G (P.chainScales n m).size} {E : TermFamily (N := N) (P.levelSeqDom n m j hj)}
     {γr gauss : ℝ} {c : ℂ} (h : P.LevelPrefactor n m j hj U γr gauss c)
     (hE : P.levelTotal n m j hj E U.toConfig = c) :
-    P.LevelNormalisationStep n m j hj U E γr gauss := by
-  rwa [LevelNormalisationStep, hE]
+    P.LevelNormalisationStep n m j hj U E γr gauss :=
+  ⟨h.gaussian, h.pos, hE.trans h.eq_log_sub⟩
 
 /-- **Comparison of a torus step with the normalisation of its level** ([WL]
 `lem:zero-coupling-family`). One regularity threshold works for the entire chain.

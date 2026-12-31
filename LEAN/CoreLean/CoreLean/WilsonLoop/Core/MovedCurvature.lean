@@ -521,7 +521,9 @@ theorem hs_plaq_expMul_le (hne : μ ≠ ν) (hx : PlaqIn S μ ν x) :
 variable {γ : List (Bond n)} {β : ℝ}
 
 /-- The transported estimate of Supplement `eq:moved-curvature` with the two gradient
-components specified along the path (upstream #110). -/
+components specified along the path. The translated-path case of the source's path condition
+(`S-lem:moved-curvature`, repaired upstream) gives these bounds, as used in
+`norm_transport_regularIncrement_sub_le_of_ladderIn`. -/
 theorem norm_transport_regularIncrement_sub_le (hx : PlaqIn S μ ν x) (hy : PlaqIn S μ ν y)
     (hγ : IsShortest x y γ) (hS : ∀ b ∈ γ, b.site ∈ S ∧ b.plus ∈ S)
     (hpath : ∀ b ∈ γ, ∀ i ∈ ({μ, ν} : Set (Fin 4)),
@@ -579,12 +581,14 @@ end MovedCurvature
 
 open MovedCurvature
 
-/-- Supplement `lem:moved-curvature`, `eq:moved-curvature`. The two suprema are bounded
-separately. For every shortest path in `S` we use the transported gradient bound for
-the two components at its endpoints and the gradient supremum along each bond, for
-the two directions of the plaquettes. If gradients are given only on squares in `S`,
-the latter bound follows when both transverse strips lie in `S`. For arbitrary `S`
-the source's path estimate fails (upstream #110). On two parallel squares two steps
+/-- Supplement `eq:moved-curvature`. The two suprema are bounded separately. For a shortest
+path in `S` we use the transported gradient bound at its endpoints and the gradient bound along
+each bond in the two plaquette directions. The source's path condition (`S-lem:moved-curvature`,
+repaired upstream) has two cases. If both positive translates of the path lie in `S`, the square
+bounds supply the latter estimate. For a union of grid cubes of side greater than `2a_n` with
+faces midway between lattice layers, the source instead shifts part of the path.
+
+The square bounds alone do not suffice for arbitrary `S`. On two parallel squares two steps
 apart joined only by the midpoint, take `V = 1` and constant noncommuting Pauli matrices
 on one square, zero elsewhere. The local differences vanish but the regular curvature
 difference stays bounded away from zero as the spacing tends to zero. -/
