@@ -32,6 +32,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
+public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
@@ -371,6 +372,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_regrouping : True := by
   have _ := @TermConstituent.tsum_eq_tsum_isGroupFamily.{0, 0}
   have _ := @TermConstituent.summable_iff_isGroupFamily.{0, 0}
   have _ := @TermConstituent.tsum_mul_eq_tsum_isGroupFamily.{0, 0}
+  -- The convergence assumed in `prop:regrouping`, as in the proof of `thm:size-bound`: a weight of
+  -- the terms bounded by the products over their groups sums to at most the exponential of the
+  -- sum over the groups of the step.
+  have _ := @PreGroupingTerm.tsum_le_exp_tsum_groups.{0}
   trivial
 
 /-! ## The sum before regrouping -/
