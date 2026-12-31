@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CurlAverage
 public import CoreLean.WilsonLoop.Core.ParameterFamilySource
 public import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
+public import CoreLean.WilsonLoop.Core.TwoFormAverageMap
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.TwoRunFamilies
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry
@@ -16,8 +17,8 @@ setting, at corresponding quadruples, with the operators with parameters of thei
 
 ## Main definitions
 
-* `firstQ2`, `firstFormLift`, `firstFormLiftT`: the maps `Q^{(2)}_1`, `𝓛` and `𝓛ᵀ` between the
-  finest lattices of the two runs.
+* `firstFormLift`, `firstFormLiftT`: the maps `𝓛` and `𝓛ᵀ` between the finest lattices of the two
+  runs; `Q^{(2)}_1` is `MultiscaleAverages.firstQ2` of `Core/TwoFormAverageMap.lean`.
 * `SeqDom.IsLocalShift.sourceMap`, `quadMap`, `rowMap`: the map `Π` on sources in divergence form,
   on quadruples, and on the data of the layers.
 * `TwoRunQuadruple`: the corresponding quadruples of a step of two runs over its geometry
@@ -86,12 +87,6 @@ variable {N : ℕ}
 namespace MultiscaleAverages
 
 variable {h m k : ℕ}
-
-/-- **`Q^{(2)}_1`**, the average of a `2`-form from `T^{(-1)}` to `T^{(0)}` (Supplement
-`eq:two-form-average`). -/
-def firstQ2 (U : Config N (nn h m (k + 1) 0)) (F : Form2 N (nn h m (k + 1) 0)) :
-    Form2 N (nn h m k 0) :=
-  fun μ ν ↦ Form0.castₗ (nn_succ_succ h m k 0) (Q2step h m (k + 1) 0 U F μ ν)
 
 /-- **The torus lift `𝓛`** of `1`-forms from `T^{(0)}` to `T^{(-1)}` (Supplement
 `lem:form-lift`(iv)). -/

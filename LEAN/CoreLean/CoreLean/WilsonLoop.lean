@@ -3869,6 +3869,7 @@ public import CoreLean.WilsonLoop.Core.TwoAverages
 public import CoreLean.WilsonLoop.Core.TwoBoxLoops
 public import CoreLean.WilsonLoop.Core.TwoBoxSeam
 public import CoreLean.WilsonLoop.Core.TwoBoxTree
+public import CoreLean.WilsonLoop.Core.TwoFormAverageMap
 public import CoreLean.WilsonLoop.Core.TwoFreeMinimisers
 public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
 public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
