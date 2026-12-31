@@ -98,28 +98,32 @@ def pieceSet (D : Finset (Fin 4 → ZMod m)) (σ : Fin 3 → Finset (Fin 4 → Z
 
 theorem mem_pieceSet {D : Finset (Fin 4 → ZMod m)} {σ : Fin 3 → Finset (Fin 4 → ZMod m)}
     {p : Fin 4 → ZMod m} :
-    p ∈ pieceSet D σ ↔ ∃ q ∈ D ∪ univ.biUnion σ, Near 4 q p := by
-  exact mem_enlargeIter
+    p ∈ pieceSet D σ ↔ ∃ q ∈ D ∪ univ.biUnion σ, Near 4 q p :=
+  mem_enlargeIter
 
 @[simp]
 theorem pieceSet_empty (D : Finset (Fin 4 → ZMod m)) :
     pieceSet D (fun _ ↦ ∅) = enlargeIter 4 D := by
   simp [pieceSet]
 
-/-- The domain bound of Supplement `lem:piece-locality` at any stage of a triple. A component
-admitted at the base is included via the index domain of Core `lem:term-pieces`(ii). -/
+/-- The domain bound of Supplement `lem:piece-locality` at any stage of a triple. The index
+domain of Core `lem:term-pieces`(ii) at stage `j` only uses components meeting that stage,
+including those admitted at the base. -/
 theorem near_of_mem_pieceDomain {α : Type*} [Fintype α] {X : α → Finset (Fin 4 → ZMod m)}
     {D : Finset (Fin 4 → ZMod m)} {σ : Fin 3 → Finset (Fin 4 → ZMod m)}
     {j : ℕ} (hj : j ≤ 3) {p : Fin 4 → ZMod m}
     (hp : p ∈ pieceDomain X D (Label.outerCubes σ) j) :
-    (∃ q ∈ D ∪ univ.biUnion σ, Near j q p) ∨ ∃ a, ∃ q ∈ X a, Near (3 + j) q p := by
-  obtain ⟨q, hq, hqp⟩ := mem_enlargeIter.1 (pieceDomain_subset_enlargeIter_indexDomain hj hp)
-  obtain hq | ⟨i, hi, hq⟩ | ⟨a, -, hq⟩ := mem_indexDomain.1 hq
+    (∃ q ∈ D ∪ univ.biUnion σ, Near j q p) ∨
+      ∃ a, (X a ∩ pieceDomain X D (Label.outerCubes σ) j).Nonempty ∧
+        ∃ q ∈ X a, Near (3 + j) q p := by
+  obtain ⟨q, hq, hqp⟩ := mem_enlargeIter.1 (pieceDomain_subset_enlargeIter_indexDomain le_rfl hp)
+  obtain hq | ⟨i, hi, hq⟩ | ⟨a, ha, hq⟩ := mem_indexDomain.1 hq
   · exact .inl ⟨q, mem_union_left _ hq, hqp⟩
-  · rw [Label.outerCubes, dite_eq_left hi] at hq
-    exact .inl ⟨q, mem_union_right _ (mem_biUnion.2 ⟨⟨i, hi⟩, mem_univ _, hq⟩), hqp⟩
+  · have hi' := hi.trans_le hj
+    rw [Label.outerCubes, dite_eq_left hi'] at hq
+    exact .inl ⟨q, mem_union_right _ (mem_biUnion.2 ⟨⟨i, hi'⟩, mem_univ _, hq⟩), hqp⟩
   · obtain ⟨x, hx, hxq⟩ := mem_enlargeIter.1 hq
-    exact .inr ⟨a, x, hx, hxq.trans hqp⟩
+    exact .inr ⟨a, ha, x, hx, hxq.trans hqp⟩
 
 end Cubes
 
@@ -172,7 +176,7 @@ theorem bodyDistance_of_not_notSim {A : Type*} {ℓ : Label C k} {P : OperationP
 /-- The inner set of a discarded component misses the last reduced domain
 (Supplement `lem:piece-locality`, `eq:body-distance`). -/
 theorem BodyDistance.disjoint_pieceDomain (h : C.BodyDistance k hk c F F' (pieceSet D σ))
-    (hc : 3 ≤ c) (hR : 7 ≤ C.R k) {X : Finset (g).Idx} (hX : X ∈ F \ F') :
+    (hR : 7 ≤ C.R k) {X : Finset (g).Idx} (hX : X ∈ F \ F') :
     Disjoint (enlargeIter 3 X) (pieceDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) 3) := by
   have hratio : 7 ≤ (G).side / (g).side := by
     have hpos : 0 < C.M * C.L ^ k := C.pi_side hk ▸ (g).side_pos
@@ -182,30 +186,31 @@ theorem BodyDistance.disjoint_pieceDomain (h : C.BodyDistance k hk c F F' (piece
   refine disjoint_left.2 fun p hp hp' ↦ ?_
   obtain ⟨x, hx, hxp⟩ := mem_enlargeIter.1 hp
   have hparent : parent g G x ∈ cover g G X := mem_cover.2 ⟨x, hx, rfl⟩
-  obtain ⟨q, hq, hqp⟩ | ⟨Y, q, hq, hqp⟩ := near_of_mem_pieceDomain le_rfl hp'
+  obtain ⟨q, hq, hqp⟩ | ⟨Y, -, q, hq, hqp⟩ := near_of_mem_pieceDomain le_rfl hp'
   · have hn := CubeGrid.Near.parent_of_le (C.pi_side_dvd_r hk) (r' := 1)
       (by omega) (hxp.trans hqp.symm)
     have hqS : q ∈ pieceSet D σ := mem_pieceSet.2 ⟨q, hq, near_refl 4 q⟩
     exact disjoint_left.1 hS (mem_cover.2 ⟨q, hqS, rfl⟩)
-      (mem_enlargeIter.2 ⟨_, hparent, hn.mono (by omega)⟩)
+      (mem_enlargeIter.2 ⟨_, hparent, hn.mono (Nat.le_add_left _ c)⟩)
   · have hn := CubeGrid.Near.parent_of_le (C.pi_side_dvd_r hk) (r' := 2)
       (by omega) (hqp.trans hxp.symm)
     exact disjoint_left.1 (hret Y.val Y.prop)
-      (mem_enlargeIter.2 ⟨_, mem_cover.2 ⟨q, hq, rfl⟩, hn.mono (by omega)⟩) hparent
+      (mem_enlargeIter.2 ⟨_, mem_cover.2 ⟨q, hq, rfl⟩, hn.mono (Nat.le_add_left _ c)⟩) hparent
 
 /-- Supplement `lem:piece-locality`, the domain comparison for a triple from
-`eq:body-distance`, including `D_*` and the index domain of `def:letters`(iii). -/
+`eq:body-distance`, including `D_*` and the index domain of `def:letters`(iii). For this
+comparison `Rₖ ≥ 7` suffices at every width `c`. -/
 theorem BodyDistance.pieceDomain_indexDomain_eq
-    (h : C.BodyDistance k hk c F F' (pieceSet D σ)) (hc : 3 ≤ c) (hR : 7 ≤ C.R k)
+    (h : C.BodyDistance k hk c F F' (pieceSet D σ)) (hR : 7 ≤ C.R k)
     (hF : F' ⊆ F) :
     (∀ j ≤ 3, pieceDomain (fun Y : F ↦ Y.val) D (Label.outerCubes σ) j =
       pieceDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) j) ∧
     indexDomain (fun Y : F ↦ Y.val) D (Label.outerCubes σ) 3 =
       indexDomain (fun Y : F' ↦ Y.val) D (Label.outerCubes σ) 3 := by
   refine pieceDomain_indexDomain_eq_of_disjoint _ _ _ _ _ hF ?_
-    (fun _ hX ↦ h.disjoint_pieceDomain hc hR hX)
+    (fun _ hX ↦ h.disjoint_pieceDomain hR hX)
   intro X hX
-  refine (h.disjoint_pieceDomain hc hR hX).mono (subset_enlargeIter 3 X) ?_
+  refine (h.disjoint_pieceDomain hR hX).mono (subset_enlargeIter 3 X) ?_
   exact (enlarge_mono subset_pieceBase).trans
     ((enlarge_pieceDomain_subset 0).trans (pieceDomain_mono (by decide : 1 ≤ 3)))
 
@@ -222,9 +227,9 @@ theorem Label.pieceRegions_eq_of_pieceDomain_eq {C : CubeSystem} {k : ℕ} (ℓ 
     ℓ.pieceRegions F D σ = ℓ.pieceRegions F' D σ := by
   have hb := h 0 (by decide)
   rw [pieceDomain_zero, pieceDomain_zero] at hb
-  unfold pieceRegions expansionRegions
-  simp only [← pieceDomain_eq_expansionDomain]
-  rw [hb, h 1 (by decide), h 2 (by decide), h 3 le_rfl]
+  simp only [pieceDomain_eq_expansionDomain] at h
+  exact congr(ChainRegions.mk (ℓ := ℓ) (ℓ.fineEnlarge $hb)
+    $(h 1 (by decide)) $(h 2 (by decide)) $(h 3 le_rfl))
 
 namespace DressedLoopForm.Letter
 
@@ -237,16 +242,16 @@ variable {F F' : Finset (Finset (C.pi k t.label.ord_le).Idx)}
 
 /-- Supplement `lem:piece-locality` for the domains of a letter of `def:letters`(iii).
 The comparison holds for every triple, including the exceptional one. -/
-theorem domains_eq_of_bodyDistance (hc : 3 ≤ c) (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
+theorem domains_eq_of_bodyDistance (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (pieceSet L.readingSet σ)) :
     L.domain F σ = L.domain F' σ ∧ L.indexDomain F σ = L.indexDomain F' σ ∧
       t.label.pieceRegions F L.readingSet σ = t.label.pieceRegions F' L.readingSet σ := by
-  obtain ⟨hd, hi⟩ := h.pieceDomain_indexDomain_eq hc hR hF
+  obtain ⟨hd, hi⟩ := h.pieceDomain_indexDomain_eq hR hF
   exact ⟨hd 3 le_rfl, hi, t.label.pieceRegions_eq_of_pieceDomain_eq hd⟩
 
 /-- No outer cube on the common domain becomes inner when the discarded components are
 restored (Supplement `lem:piece-locality`, Core `def:term-pieces`). -/
-theorem mem_innerCubes_iff_of_bodyDistance (hc : 3 ≤ c) (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
+theorem mem_innerCubes_iff_of_bodyDistance (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (pieceSet L.readingSet σ))
     {p : (C.pi k t.label.ord_le).Idx} (hp : p ∈ L.domain F' σ) :
     p ∈ innerCubes (fun X : F ↦ X.val) ↔ p ∈ innerCubes (fun X : F' ↦ X.val) := by
@@ -255,7 +260,7 @@ theorem mem_innerCubes_iff_of_bodyDistance (hc : 3 ≤ c) (hR : 7 ≤ C.R k) (hF
   · rintro ⟨X, hx⟩
     have hmem : X.val ∈ F' := by
       by_contra hnot
-      have hd := h.disjoint_pieceDomain hc hR (mem_sdiff.2 ⟨X.prop, hnot⟩)
+      have hd := h.disjoint_pieceDomain hR (mem_sdiff.2 ⟨X.prop, hnot⟩)
       exact disjoint_left.1 hd hx hp
     exact ⟨⟨X.val, hmem⟩, hx⟩
   · rintro ⟨X, hx⟩
@@ -272,32 +277,32 @@ theorem domains_eq_of_not_notSim {A : Type*} {P : OperationParams}
     L.indexDomain (F' ∪ B.image CubeSystem.HistorySeed.component) σ = L.indexDomain F' σ ∧
     t.label.pieceRegions (F' ∪ B.image CubeSystem.HistorySeed.component) L.readingSet σ =
       t.label.pieceRegions F' L.readingSet σ := by
-  exact L.domains_eq_of_bodyDistance P.three_le_width hR subset_union_left
+  exact L.domains_eq_of_bodyDistance hR subset_union_left
     (CubeSystem.bodyDistance_of_not_notSim hsmall hsep)
 
 /-- The exceptional test of Supplement `def:letters`(iii) is unchanged by the removal in
 `lem:piece-locality`. At the empty triple only the reading set needs four layers. -/
-theorem away_iff_of_bodyDistance (hc : 3 ≤ c) (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
+theorem away_iff_of_bodyDistance (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (enlargeIter 4 L.readingSet)) :
     L.Away F ↔ L.Away F' := by
   rw [← pieceSet_empty] at h
-  have hd := (L.domains_eq_of_bodyDistance hc hR hF h).1
+  have hd := (L.domains_eq_of_bodyDistance hR hF h).1
   unfold Away
   rw [hd]
   refine ⟨fun ha X hX ↦ ha X (hF hX), fun ha X hX ↦ ?_⟩
   by_cases hx : X ∈ F'
   · exact ha X hx
-  · exact (h.disjoint_pieceDomain hc hR (mem_sdiff.2 ⟨hX, hx⟩)).mono_left
+  · exact (h.disjoint_pieceDomain hR (mem_sdiff.2 ⟨hX, hx⟩)).mono_left
       (subset_enlargeIter 3 X)
 
 /-- In the exceptional case of Supplement `def:letters`(iii), the pieces agree at the same
 argument value even for different readings (`lem:letter-pieces`(i), `lem:piece-locality`). -/
 theorem piece_empty_eq_of_bodyDistance [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (hc : 3 ≤ c) (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
+    (hR : 7 ≤ C.R k) (hF : F' ⊆ F)
     (h : C.BodyDistance k t.label.ord_le c F F' (enlargeIter 4 L.readingSet))
     (ha : L.Away F') (Φ Ψ : t.label.ChainRegions → t.label.ChainParameters → E) (a : E) :
     L.piece F Φ a (fun _ ↦ ∅) = L.piece F' Ψ a (fun _ ↦ ∅) := by
-  rw [L.piece_empty_of_away F Φ a ((L.away_iff_of_bodyDistance hc hR hF h).2 ha),
+  rw [L.piece_empty_of_away F Φ a ((L.away_iff_of_bodyDistance hR hF h).2 ha),
     L.piece_empty_of_away F' Ψ a ha]
 
 end DressedLoopForm.Letter
