@@ -25,6 +25,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
+import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
@@ -259,6 +260,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
+  -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
+  have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
+  have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
