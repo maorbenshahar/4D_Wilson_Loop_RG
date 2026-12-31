@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
+import CoreLean.WilsonLoop.Proof.PolymerExponent
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -462,6 +463,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @SimpleGraph.RootedSumLE.of_summable_tsum_le.{0, 0}
   have _ := @polymerRootWeight_apply.{0}
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
+  -- The display after `eq:root-reduction`: the exponent of the weight at a polymer cube is
+  -- distributed over the polymer, its clusters and its members, giving `Cubes.polymerMajorant`.
+  have _ := @DressedLoopForm.IsDressed.polymerWeight_mul_exp_le.{0}
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
