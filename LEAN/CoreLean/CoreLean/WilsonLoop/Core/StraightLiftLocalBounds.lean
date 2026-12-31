@@ -61,7 +61,7 @@ theorem IsNearOnePair.restrictOn {n : ℕ} [NeZero n] {X : Finset (Site n)} {W W
       ‖(W.restrictOn X ν z : Mat) - 1‖ ≤ a ∧ ‖(W'.restrictOn X ν z : Mat) - 1‖ ≤ a ∧
       ‖(W.restrictOn X ν z : Mat) - W'.restrictOn X ν z‖ ≤ ε := by
     by_cases hb : (ν, z) ∈ bondsIn X
-    · simpa only [Config.restrictOn, hb, ite_true] using hW _ hb
+    · simpa only [W.eqOnBondsIn_restrictOn X _ hb, W'.eqOnBondsIn_restrictOn X _ hb] using hW _ hb
     · simpa [Config.restrictOn, hb, ha, hε] using IsU.one
   exact
     { gauge := fun ν z ↦ (key ν z).1
