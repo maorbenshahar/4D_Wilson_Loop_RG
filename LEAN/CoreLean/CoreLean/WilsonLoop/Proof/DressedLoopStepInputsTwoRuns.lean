@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDifference
+import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
@@ -229,6 +230,14 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- action at two axial references differs by `C (δ'_j)² ξ_n` per site (the cancellation before
   -- `eq:gauge-exp-change`, after `eq:stage-iteration`), the common part of the gauge fixing.
   have _ := @abs_gaugeAction_sub_le_of_transport.{0, 0}
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the excess part
+  -- `E₀` of the tests, the volume estimate): the shell of a displaced sharp test at a maximising
+  -- position, in the operator norm on `𝔤`, for `prop:two-run-density-operation` and
+  -- `prop:two-run-stopping`.
+  have _ := @GaugeGroup.LieSpace.volume_opClosedBall
+  have _ := @GaugeGroup.LieSpace.volume_opBall
+  have _ := @GaugeGroup.LieSpace.volumeReal_opClosedBall_sdiff_opBall_le
+  have _ := @GaugeGroup.LieSpace.volumeReal_pi_exists_mem_opShell_le.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
