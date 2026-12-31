@@ -18,8 +18,10 @@ plus the pairing of `T` with a source `s'₀`, for every test `T` in the enlarge
 
 ## Main statements
 
-* `hessBil_defect_on_eq`: the exact identity.
-* `exists_curvatureTerm_sources`: **`lem:curvature-term`**, the identity with the bounds.
+* `hessBil_defect_on_eq`: the identity of **`lem:curvature-term`**, exact for every test in the
+  enlarged cube.
+* `exists_curvatureTerm_sources`: the estimate of **`lem:curvature-term`**, the bounds of the
+  same sources. The two statements together are the lemma.
 
 ## References
 
@@ -66,27 +68,25 @@ theorem hessBil_defect_on_eq (hj : j < k) {a : ℂ} (ha : a ≠ 0) (V : Config N
       pair1 a T (curvSource0On hj a V V' B Ω) := by
   have e₁ (μ ν : Fin 4) : pair0 a (gradU a V T (μ, ν)) (curvSource1On hj a V V' B Ω μ ν) =
       pair0 a (gradU a V T (μ, ν)) (realSource1On hj a V V' B Ω μ ν) +
-        pair0 a (gradU a V T (μ, ν)) (commSource1On a V V' B Ω μ ν) := by
-    simp only [pair0, curvSource1On, Pi.add_apply, ntr_add', mul_add,
-      sum_add_distrib]
-  have e₀ : pair1 a T (curvSource0On hj a V V' B Ω) =
-      pair1 a T (realSource0On hj a V V' B Ω) + pair1 a T (commSource0On a V V' B Ω) := by
-    simp only [pair1, pair0, curvSource0On, Pi.add_apply, ntr_add', mul_add,
-      sum_add_distrib]
-  rw [hessBil_eq_realPart_add, hessBil_eq_realPart_add, e₀]
+        pair0 a (gradU a V T (μ, ν)) (commSource1On a V V' B Ω μ ν) :=
+    pair0_add_right' a _ _ _
+  rw [hessBil_eq_realPart_add, hessBil_eq_realPart_add, curvSource0On, pair1_add_right]
   simp only [e₁, sum_add_distrib]
   have hr := hessBil_realPart_defect_on_eq a hj V V' B Ω T hT
   have hc := hessBil_commPart_defect_on_eq ha V V' B Ω T hT
   linear_combination hr + hc
 
-/-- **Supplement `lem:curvature-term`.** There are `c > 0` and `C`, depending on `N` and
-`L = 2h + 1` only, such that in the setting of Supplement `def:two-local-sequences` (the
+/-- **Supplement `lem:curvature-term`, the estimate.** There are `c > 0` and `C`, depending on
+`N` and `L = 2h + 1` only, such that in the setting of Supplement `def:two-local-sequences` (the
 plaquettes of `V` at most `ω = 6α(a/J)²` on the enlarged cube `Ω`, `J = a_j` the shared spacing,
-the coarse bonds equal to the average where both blocks lie in `Ω`) the sources
-`curvSource1On`, `curvSource0On` give the defect of the polarised Hessian for every test in `Ω`
-(`hessBil_defect_on_eq`), and at every fine site `s` of the shell `ℓ`, `a ≤ ℓ ≤ L J`,
+the coarse bonds equal to the average where both blocks lie in `Ω`), at every fine site `s` of the
+shell `ℓ`, `a ≤ ℓ ≤ L J`, the sources satisfy
 `|s'₁(s)| + ℓ|s'₀(s)| ≤ C α (L a ℓ / J²)(P + ℓ⁻¹ M)`, with `M`, `P` bounds of `B` and `∇_V B`
-within `4a₀` of `s`. The sources depend on `B` only, not on the test. -/
+within `4a₀` of `s`.
+
+This is the second half of the lemma: the first, that the same sources `curvSource1On`,
+`curvSource0On` give the defect of the polarised Hessian for every test in `Ω`, is
+`hessBil_defect_on_eq`. The sources depend on `B` only, not on the test. -/
 theorem exists_curvatureTerm_sources (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 2 ≤ m + (k - j) →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},

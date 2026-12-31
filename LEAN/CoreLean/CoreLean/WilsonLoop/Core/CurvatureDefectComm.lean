@@ -414,6 +414,9 @@ theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   -- The planned route: the remainders of `commRestFun_apply` at the forms carried by one bond,
   -- the telescoping of `valKernel` at `G = ∇_V T` (`bondGrad_gradU`), and `norm_pairRep_le`.
+  have _ := @commRestFun_apply
+  have _ := @bondGrad_gradU
+  have _ := @norm_pairRep_le (κ := Fin 4 × Fin 4)
   sorry
 
 end MultiscaleAverages

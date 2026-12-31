@@ -329,7 +329,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
-  -- Supplement `lem:curvature-term`, for `prop:form-defect`.
+  -- Supplement `lem:curvature-term`, for `prop:form-defect`: the identity and the estimate.
+  have _ := @MultiscaleAverages.hessBil_defect_on_eq
   have _ := @MultiscaleAverages.hessBil_commPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_curvatureTerm_sources
   sorry
