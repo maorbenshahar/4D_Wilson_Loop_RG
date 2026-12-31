@@ -39,8 +39,10 @@ it are controlled by Supplement `lem:change-of-base`.
   on the whole torus but bounded on `X⁺` only; no cut-off of `A'_ϑ` is needed there.
 * The local gauges need a torus on which the cube of half-width `6a₀` does not wrap around
   (`2 ≤ m_𝕋 + k` for run A); the Supplement takes this for granted.
-* Not yet here: the norm `‖𝔰''_ϑ‖^B_{β_b,1}` of (ii), the comparison (iii) (through
-  `ChangeOfBase.Data` and `lem:change-of-base`(iii)), and (iv) for functions on the space of pairs.
+* Part (iv) for functions on the space of pairs, on a given affine line of pairs, is in
+  `Core/AffinePairSchwarz.lean`.
+* Not yet here: the norm `‖𝔰''_ϑ‖^B_{β_b,1}` of (ii), and the comparison (iii) (through
+  `ChangeOfBase.Data` and `lem:change-of-base`(iii)), which gives this line.
 
 ## References
 

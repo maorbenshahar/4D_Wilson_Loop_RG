@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
+import CoreLean.WilsonLoop.Core.AffinePairSchwarz
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -353,6 +354,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @RegularConditions.four_mul_le
   have _ := @RegularConditions.nonneg
   have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
+  -- `lem:regular-real-points`(iv), for functions on the space of pairs.
+  have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
