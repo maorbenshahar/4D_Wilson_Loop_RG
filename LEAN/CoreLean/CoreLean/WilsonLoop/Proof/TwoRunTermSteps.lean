@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.CurrentAffinePart
+import CoreLean.WilsonLoop.Core.StraightLiftLocality
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.Proof.LoopRecursion
 
@@ -412,6 +413,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @StepRadii.IsValid.reg_nonneg
   -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
   have _ := @twoRunInputs_straight_lift
+  -- Supplement `lem:form-lift`(ii), (iv) and `eq:lift-defect` in the comparison of the runs.
+  have _ := @MultiscaleAverages.straightLift_gauge
+  have _ := @MultiscaleAverages.straightLift_mem_supportedOn
+  have _ := @MultiscaleAverages.straightLift_apply_congr_of_dinf
+  have _ := @MultiscaleAverages.straightLift_eq_top_of_support
+  have _ := @MultiscaleAverages.exists_norm_lift_defect_le
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
   -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
   have _ := @twoRunInputs_change_of_base
   -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
