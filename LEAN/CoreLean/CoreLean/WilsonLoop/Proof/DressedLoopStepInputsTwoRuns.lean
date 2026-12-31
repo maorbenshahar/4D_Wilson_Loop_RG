@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
+import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergence
@@ -101,6 +102,8 @@ theorem twoRunInputs_block_kernels : True := by
   have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  -- Supplement `eq:projection-defect-core-bound` (`prop:form-defect`): the three-kernel terms.
+  have _ := @HasBlockKernelBound.norm_comp_three_le_weightedShellNorm.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @le_weightedShellNorm.{0}
   have _ := @weightedShellNorm_le.{0}
   have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
