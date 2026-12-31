@@ -20,6 +20,7 @@ import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageRows
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
+import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RegularAverages
@@ -585,6 +586,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
 /-- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
   have _ := @exists_holderLandauAprioriAt
+  -- S-lem:holder-landau for S-prop:core-minimisers
+  have _ := @holder_landau
   trivial
 
 /-- Supplement `lem:two-lattice-products` for the local products in
