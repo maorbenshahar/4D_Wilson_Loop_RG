@@ -43,6 +43,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
+import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
@@ -97,6 +98,9 @@ the cube estimate of `thm:size-bound` at each root (`cor:production-bound`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @PairOn.HolomorphicOn.continuousMultilinearMap_comp.{0, 0, 0}
   have _ := @IsCovariantInsertion.continuousMultilinearMap_comp.{0, 0, 0}
+  -- "Covariance": the tensor of the transports along arcs satisfies `eq:covariance-law` at the
+  -- ends of the arcs, for the transport factors of a group before the contraction.
+  have _ := @UnitaryRep.tprod_transportC_gauge.{0}
   -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
   -- about the trivial pair and recover its norm at the original pair by covariance.
   have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
