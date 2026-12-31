@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AlignedPairBoxes
 public import CoreLean.WilsonLoop.Core.AverageStepCongr
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
+public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.SourceMapBounds
 
@@ -21,13 +22,17 @@ on the bonds of `X⁺` only, and the norms are those of sets of the continuum to
 ## Main definitions
 
 * `coarseSites A X`: the sites of `X`, on the lattice of the index `1` of run B.
-* `collarSites s X`: the sites of run B within `6L` steps, a distance `6a₀`, of the sites of `X`.
+* `plusCollar s X`: the sites of run B within `6L` steps, a distance `6a₀`, of the sites of `X`.
 
 ## Main statements
 
 * `IsRegularAverageSetting.exists_isRegularAverage`: a gauge field on the bonds of `X⁺` agrees on
   the bonds of the collar with a gauge field `U'` on the whole lattice, and `M(U)` is the average of
   `U'` in the sense of `IsRegularAverage`.
+* `IsRegularAverageSetting.sup0On_firstQp_le`, `IsRegularAverageSetting.sup2On_firstQ2_le`: the
+  suprema of `Q'₁ψ` and `Q^{(2)}_1K` on `X` are at most those of `ψ` and `K` on `X⁺`.
+* `IsRegularAverageSetting.holder0On_firstQp_le`, `IsRegularAverageSetting.holder2On_firstQ2_le`:
+  the bounds of their Hölder numbers, with the error `C α_r (a₀/a_j)` times the supremum.
 * `exists_regularAverageSourceBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
   `RegularAverageSourceBounds`.
 
@@ -73,50 +78,43 @@ variable (A X) in
 /-- The sites of `T^{(0)}` in `X`, on the lattice of the index `1` of run B. -/
 def coarseSites : Finset (Site Coarse) := (finFine A X).image (Site.cast (toA).symm)
 
-theorem image_cast_coarseSites :
+theorem fineSet_eq_image_cast_coarseSites :
     fineSet A X = Site.cast toA '' (coarseSites A X : Set (Site Coarse)) := by
   ext y
   simp [coarseSites, Set.image_image]
 
 theorem mem_coarseSites {y : Site Coarse} : y ∈ coarseSites A X ↔ A.ef (y.cast toA) ∈ X := by
   change _ ↔ y.cast toA ∈ fineSet A X
-  rw [image_cast_coarseSites, Site.mem_image_cast, Site.cast_symm_cast, Finset.mem_coe]
+  rw [fineSet_eq_image_cast_coarseSites, Site.mem_image_cast, Site.cast_symm_cast, Finset.mem_coe]
 
 variable (s X) in
 /-- **The collar of `X`**: the sites of run B within `6L` steps of the sites of `X`
 (Supplement `def:regular-families`). -/
-def collarSites : Finset (Site (SequenceAverages.N0 s.fine)) :=
+def plusCollar : Finset (Site (SequenceAverages.N0 s.fine)) :=
   siteNbhd (s.blockCentres (finFine A X)) (6 * A.L)
 
 /-- The collar of `X` consists of sites of `X⁺`. -/
-theorem collarSites_subset :
-    (collarSites s X : Set (Site (SequenceAverages.N0 s.fine))) ⊆
+theorem plusCollar_subset :
+    (plusCollar s X : Set (Site (SequenceAverages.N0 s.fine))) ⊆
       fineSet s.fine (plusDomain A X) :=
   s.siteNbhd_blockCentres_subset_fineSet_plusDomain fun _ ↦ mem_finFine.1
 
 /-- The sites within `6L` steps of the centre of the block of a site of `X` lie in the collar. -/
-theorem mem_collarSites {y : Site Coarse} (hy : y ∈ coarseSites A X)
+theorem mem_plusCollar_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A X)
     {x : Site (SequenceAverages.N0 s.fine)}
     (hx : Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) ≤ 6 * (2 * hS A + 1)) :
-    x ∈ collarSites s X := by
+    x ∈ plusCollar s X := by
   refine mem_siteNbhd.2 ⟨_, IsLocalShift.mem_blockCentres.2
     ⟨y.cast toA, mem_finFine.2 (mem_coarseSites.1 hy), rfl⟩, ?_⟩
   rw [Site.cast_symm_cast, L_eq A]
   exact hx
 
 /-- The real box of a pair whose box of sites lies in the collar lies in `X⁺`. -/
-theorem pairBox_subset_of_collarSites (O : Finset (Fin 4 → ℤ)) (hO : O.Nonempty)
+theorem pairBox_subset_of_plusCollar (O : Finset (Fin 4 → ℤ)) (hO : O.Nonempty)
     (x x' : Site (SequenceAverages.N0 s.fine))
     (h : ∀ z ∈ boxHull ((O : Set (Fin 4 → ℤ)) ∪ (displacement x x' +ᵥ (O : Set (Fin 4 → ℤ)))),
-      ofs x z ∈ collarSites s X) : pairBox s.fine O hO x x' ⊆ plusDomain A X :=
+      ofs x z ∈ plusCollar s X) : pairBox s.fine O hO x x' ⊆ plusDomain A X :=
   s.pairBox_subset_plusDomain (fun _ ↦ mem_finFine.1) hO h
-
-/-- A block of run B has fewer sites in a direction than half the torus. -/
-theorem four_mul_hS_add_two_le (A : SeqDom) :
-    4 * hS A + 2 ≤ nn (hS A) A.mT (A.k + 1) 0 := by
-  have hh : 1 ≤ hS A := by have := A.three_le_L; have := L_eq A; omega
-  have := four_mul_add_four_le_nn (h := hS A) (k := A.k + 1) hh A.one_le_mT A.k.succ_pos
-  omega
 
 /-! ### The gauge field of the setting -/
 
@@ -140,26 +138,27 @@ theorem plaqBoundHS (h : IsRegularAverageSetting G s j X U αr) :
 agrees on the bonds of the collar of `X` with a gauge field `U'` of the whole lattice, and `M(U)` is
 the average of `U'` on `X`, with plaquettes at most `α_r/L^{2(j+1)}` on the collar. -/
 theorem exists_isRegularAverage (h : IsRegularAverageSetting G s j X U αr) :
-    ∃ U' : Config N (SequenceAverages.N0 s.fine), EqOnBondsIn (collarSites s X) U U' ∧
+    ∃ U' : Config N (SequenceAverages.N0 s.fine), EqOnBondsIn (plusCollar s X) U U' ∧
       IsRegularAverage (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) G U'
         (Mcfg (hS A) A.mT (A.k + 1) (fun _ ↦ True)
           (fun W ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)) 0 U)
-        (coarseSites A X) (collarSites s X) (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) := by
-  have hmem (b : bondsIn (collarSites s X)) : U b.1.1 b.1.2 ∈ G.carrier :=
-    h.mem_carrier _ _ ⟨collarSites_subset (mem_bondsIn.1 b.2).1,
-      collarSites_subset (mem_bondsIn.1 b.2).2⟩
-  set F : SupportField G (collarSites s X) := fun b ↦ ⟨U b.1.1 b.1.2, hmem b⟩
-  have hU : EqOnBondsIn (collarSites s X) U (F.extend 1).toConfig := fun b hb ↦
+        (coarseSites A X) (plusCollar s X) (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) := by
+  have hmem (b : bondsIn (plusCollar s X)) : U b.1.1 b.1.2 ∈ G.carrier :=
+    h.mem_carrier _ _ ⟨plusCollar_subset (mem_bondsIn.1 b.2).1,
+      plusCollar_subset (mem_bondsIn.1 b.2).2⟩
+  set F : SupportField G (plusCollar s X) := fun b ↦ ⟨U b.1.1 b.1.2, hmem b⟩
+  have hU : EqOnBondsIn (plusCollar s X) U (F.extend 1).toConfig := fun b hb ↦
     (congrArg Subtype.val (F.extend_of_mem 1 hb)).symm
   refine ⟨_, hU, (F.extend 1).isGField_toConfig, ?_, fun μ ν x hx ↦ ?_,
-    fun z hz x hx ↦ mem_collarSites hz hx, fun κ z hz _ ↦ ?_⟩
+    fun z hz x hx ↦ mem_plusCollar_of_dinf_up_le hz hx, fun κ z hz _ ↦ ?_⟩
   · have := h.nonneg
     positivity
   · have e := plaq_congr_of_plaqIn (eqOnBondsIn_iff_eqOnBondsOf.1 hU) hx
     exact (congrArg (fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ hs (W.val - 1)) e).symm.trans_le
-      (h.plaqBoundHS.mono collarSites_subset le_rfl μ ν x hx)
+      (h.plaqBoundHS.mono plusCollar_subset le_rfl μ ν x hx)
   · exact (Mcfg_apply_eq_avgM_of_loopsIn (fun _ _ _ ↦ trivial) fun _ _ ↦ rfl).trans
-      (avgM_congr_of_collar (four_mul_hS_add_two_le A) hU (fun x hx ↦ mem_collarSites hz hx) κ)
+      (avgM_congr_of_collar (four_mul_hS_add_two_le_nn s.fine A.k.succ_pos) hU
+        (fun x hx ↦ mem_plusCollar_of_dinf_up_le hz hx) κ)
 
 /-! ### The four bounds -/
 
@@ -198,18 +197,18 @@ theorem sup0On_firstQp_le (h : IsRegularAverageSetting G s j X U αr) (hG : G.Li
     (ψ : Form0 N (SequenceAverages.N0 s.fine)) :
     sup0On A X (firstQp U ψ) ≤ sup0On s.fine (plusDomain A X) ψ := by
   obtain ⟨U', hU, H⟩ := h.exists_isRegularAverage
-  refine sup0On_cast_le (h := toA) image_cast_coarseSites
+  refine sup0On_cast_le (h := toA) fineSet_eq_image_cast_coarseSites
     (F := ⟨0, QpStep (hS A) A.mT (A.k + 1) 0 U ψ, 0⟩) (supOn_nonneg fun _ ↦ norm_nonneg _)
     fun y hy ↦ ?_
-  have e := QpStep_congr_of_collar (four_mul_hS_add_two_le A) hU
-    (fun x hx ↦ mem_collarSites hy hx) ψ
+  have e := QpStep_congr_of_collar (four_mul_hS_add_two_le_nn s.fine A.k.succ_pos) hU
+    (fun x hx ↦ mem_plusCollar_of_dinf_up_le hy hx) ψ
   exact (congrArg norm e).trans_le (H.norm_QpStep_apply_le hG hr hω
-    (fun x hx ↦ le_supOn (f := fun x ↦ ‖ψ x‖) (collarSites_subset hx)) hy)
+    (fun x hx ↦ le_supOn (f := fun x ↦ ‖ψ x‖) (plusCollar_subset hx)) hy)
 
 /-- A `2`-form with the diagonal set to `0` is at most `‖K‖_∞` at the plaquettes of the collar. -/
 private theorem norm_offDiag_le (F : SecondEntryForms N (SequenceAverages.N0 s.fine))
     (μ ν : Fin 4) (x : Site (SequenceAverages.N0 s.fine))
-    (hx : ∀ v ∈ plaqCell μ ν, ofs x v ∈ collarSites s X) :
+    (hx : ∀ v ∈ plaqCell μ ν, ofs x v ∈ plusCollar s X) :
     ‖F.offDiag.K μ ν x‖ ≤ sup2On s.fine (plusDomain A X) F.K := by
   obtain rfl | hμν := eq_or_ne μ ν
   · rw [F.offDiag_K_self, norm_zero]
@@ -217,18 +216,18 @@ private theorem norm_offDiag_le (F : SecondEntryForms N (SequenceAverages.N0 s.f
   · rw [F.offDiag_K_of_ne hμν]
     exact le_supOn (a := (μ, ν, x))
       (f := fun q : Fin 4 × Fin 4 × Site (SequenceAverages.N0 s.fine) ↦ ‖F.K q.1 q.2.1 q.2.2‖)
-      ⟨hμν, plaqIn_mono s.fine collarSites_subset
+      ⟨hμν, plaqIn_mono s.fine plusCollar_subset
         (plaqIn_coe_iff.2 (plaqCorners_subset_of_forall_plaqCell hx))⟩
 
 /-- At the sites of `X`, off the diagonal, `Q^{(2)}_1K` is the average at the gauge field `U'` of
 the form `K` with the diagonal set to `0`. -/
 private theorem offDiag_Q2step_eq {U' : Config N (SequenceAverages.N0 s.fine)}
-    (hU : EqOnBondsIn (collarSites s X) U U')
+    (hU : EqOnBondsIn (plusCollar s X) U U')
     (F : SecondEntryForms N (SequenceAverages.N0 s.fine)) {y : Site Coarse}
     (hy : y ∈ coarseSites A X) {μ ν : Fin 4} (hμν : μ ≠ ν) :
     Q2step (hS A) A.mT (A.k + 1) 0 U F.K μ ν y =
       Q2step (hS A) A.mT (A.k + 1) 0 U' F.offDiag.K μ ν y :=
-  Q2step_congr_of_collar hU (fun _ hx ↦ mem_collarSites hy hx)
+  Q2step_congr_of_collar hU (fun _ hx ↦ mem_plusCollar_of_dinf_up_le hy hx)
     (funext fun x ↦ (F.offDiag_K_of_ne hμν x).symm)
 
 omit [CompactSpace G.carrier] in
@@ -262,19 +261,20 @@ theorem holder0On_firstQp_le (h : IsRegularAverageSetting G s j X U αr) (hG : G
   have hH : 0 ≤ holder0On s.fine (plusDomain A X) (j + 1) U β ψ := holderNormOn_nonneg
   have hC := averageConst_nonneg N (hS A)
   have hα := h.nonneg
-  have hf := (holderBoundOn_of_holder0On_le (Y := collarSites s X) hH le_rfl
-    fun x x' ↦ pairBox_subset_of_collarSites siteOffsets siteOffsets_nonempty x x').congr hU
+  have hf := (holderBoundOn_of_holder0On_le (Y := plusCollar s X) hH le_rfl
+    fun x x' ↦ pairBox_subset_of_plusCollar siteOffsets siteOffsets_nonempty x x').congr hU
       h.four_mul_pow_succ_lt fun _ ↦ zero_mem_siteCell
   rw [IsLocalShift.fine_L, pow_succ', L_eq A] at hf
   have hg := H.holderBoundOn_QpStep (M := sup0On s.fine (plusDomain A X) ψ) (Nat.succ_pos _)
     hG hr hω hβ
     (by rw [← L_eq A]; exact IsLocalShift.four_mul_pow_lt_coarse h.le_k) hf
-    fun x hx ↦ le_supOn (f := fun x ↦ ‖ψ x‖) (collarSites_subset hx)
+    fun x hx ↦ le_supOn (f := fun x ↦ ‖ψ x‖) (plusCollar_subset hx)
   rw [← L_eq A] at hg
   have hg' := hg.congr_fun (g := fun _ ↦ QpStep (hS A) A.mT (A.k + 1) 0 U ψ) fun _ y hy ↦
-    QpStep_congr_of_collar (four_mul_hS_add_two_le A) hU
-      (fun x hx ↦ mem_collarSites (by simpa [ofs_zero] using hy 0 zero_mem_siteCell) hx) ψ
-  exact (holder0On_cast_le (h := toA) image_cast_coarseSites
+    QpStep_congr_of_collar (four_mul_hS_add_two_le_nn s.fine A.k.succ_pos) hU
+      (fun x hx ↦ mem_plusCollar_of_dinf_up_le
+        (by simpa [ofs_zero] using hy 0 zero_mem_siteCell) hx) ψ
+  exact (holder0On_cast_le (h := toA) fineSet_eq_image_cast_coarseSites
     (F := ⟨0, QpStep (hS A) A.mT (A.k + 1) 0 U ψ, 0⟩) (by positivity) hg').trans
     (add_le_add_right (error_le h.nonneg hC hM) _)
 
@@ -294,8 +294,8 @@ theorem holder2On_firstQ2_le [NeZero N] (h : IsRegularAverageSetting G s j X U �
   have hH : 0 ≤ holder2On s.fine (plusDomain A X) (j + 1) U β K := holderNormOn_nonneg
   have hC := averageConst_nonneg N (hS A)
   have hα := h.nonneg
-  have hf := (holderBoundOn_offDiag_K_of_holder2On_le (Y := collarSites s X) (F := F) hH le_rfl
-    fun μ ν x x' ↦ pairBox_subset_of_collarSites _ (squareOffsets_nonempty μ ν) x x').congr hU
+  have hf := (holderBoundOn_offDiag_K_of_holder2On_le (Y := plusCollar s X) (F := F) hH le_rfl
+    fun μ ν x x' ↦ pairBox_subset_of_plusCollar _ (squareOffsets_nonempty μ ν) x x').congr hU
       h.four_mul_pow_succ_lt fun i : Fin 4 × Fin 4 ↦ zero_mem_plaqCell i.1 i.2
   rw [IsLocalShift.fine_L, pow_succ', L_eq A] at hf
   have hg := H.holderBoundOn_Q2step (Nat.succ_pos _) hG hr hω hβ
@@ -317,7 +317,8 @@ theorem holder2On_firstQ2_le [NeZero N] (h : IsRegularAverageSetting G s j X U �
     exact (Form2.cast_apply_cast toA _ μ ν y).trans
       (offDiag_Q2step_eq hU F (mem_coarseSites.2 hy.1) hμν)
   rw [e]
-  exact (holder2On_cast_le (h := toA) image_cast_coarseSites (F := F₁) (by positivity) hg).trans
+  exact (holder2On_cast_le (h := toA) fineSet_eq_image_cast_coarseSites (F := F₁)
+    (by positivity) hg).trans
     (add_le_add_right (error_le h.nonneg hC hM) _)
 
 end Bounds

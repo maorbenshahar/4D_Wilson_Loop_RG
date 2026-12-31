@@ -19,6 +19,7 @@ So two configurations which agree on the bonds of a set `Y` containing the sites
   length of the path of its first point.
 * `MultiscaleAverages.avgM_congr_of_collar`, `MultiscaleAverages.QpStep_congr_of_collar`,
   `MultiscaleAverages.Q2step_congr_of_collar`: the three averages at `y`.
+* `MultiscaleAverages.uG_congr_of_collar`: the transports of the plaquettes in `Q^{(2)}(U)`.
 
 ## References
 
