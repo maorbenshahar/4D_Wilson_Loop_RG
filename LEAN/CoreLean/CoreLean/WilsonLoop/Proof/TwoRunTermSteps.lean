@@ -200,7 +200,6 @@ theorem exists_eventually_hasMatchedTerms_of_hasDensities (G : GaugeGroup N)
     fun _ _ _ _ _ _ _ _ ⟨h, h'⟩ ↦ (h.and h').mono fun _ _ ⟨hs, hu⟩ ↦
       ZeroCouplingSetting.WLConstruction.hasMatchedTerms_iff.2 ⟨hs, hu⟩
 
-open ParameterConstants.TubeSetting in
 /-- **[WL] `thm:lf-comparison`, `prop:stopping-shells` and Supplement
 `S-prop:dressed-loops-two-runs` on the young pairs, for every construction with the densities of
 the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold
@@ -268,7 +267,7 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- (eq:coupling-differences, eq:beta-definition).
   have _ := @ZeroCouplingSetting.WLConstruction.HasDensities.tendsto_familyCoeff_βc
   -- Supplement `lem:cell-identity` and `lem:affine-two-runs` at a common physical scale.
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_affine_counterterms
+  have _ := @twoRunInputs_affine_counterterms
   -- The recursion of the two runs contracts ([WL] `app:conditions`, stage 3; Supplement
   -- `lem:two-run-recursion`).
   have _ := @WLConstantConditions.exp_mul_twoRunDepth_le
@@ -301,13 +300,18 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- Supplement `lem:moved-curvature` for `prop:two-run-gradients` and `lem:artefact-increment`.
   have _ := @exists_moved_curvature_split
   have _ := @MovedCurvature.Bounds.norm_transport_regularIncrement_sub_le_of_ladderIn
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_tensor_divergence
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_shell_reduction
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_block_kernels
+  -- S-lem:tensor-divergence for S-prop:two-run-gradients
+  have _ := @twoRunInputs_tensor_divergence
+  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
+  have _ := @twoRunInputs_shell_reduction
+  -- Supplement `prop:data-operators`(i) uses `P-lem:shell-reduction`.
+  -- Compose the lifted propagator with each source operator in the block estimate.
+  have _ := @twoRunInputs_block_kernels
   -- Supplement `lem:localised-artefact`, for `prop:two-run-remainder`.
   have _ := @IsLocalisedWeight.norm_artefact_le_of_blockBracket_le
   have _ := @exists_isLocalisedWeight_stepZeta
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation
+  -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
+  have _ := @twoRunInputs_cell_cancellation
   -- Supplement `lem:artefact-increment`, for `prop:two-run-remainder`: the change of one plaquette
   -- (`eq:plaquette-increment`), the forms of the two lattices (`eq:increment-forms`) and their
   -- squares.
@@ -318,7 +322,8 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
   have _ := @exists_landauFieldNorm_green_divergence_le
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_data_operators
+  -- S-prop:data-operators(ii), (iii)
+  have _ := @twoRunInputs_data_operators
   -- S-lem:two-lattice-current Step 1
   have _ := @Complex.iteratedDeriv_comp_quadratic_eq_zero_of_isBigO.{0, 0, 0}
   have _ := @Complex.weightedCubic_eq_iteratedDeriv.{0, 0, 0}
@@ -327,22 +332,31 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_iteratedFDeriv_two_inl_inr_le.{0, 0, 0}
   have _ := @Complex.norm_weightedCubic_sub_le.{0, 0, 0}
   have _ := @Complex.norm_inv_pow_three_smul_sub_weightedCubic_le.{0, 0, 0}
-  -- S-prop:scalar-defect, the differences
+  -- S-prop:scalar-defect, the first difference on bonds.
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_bounds
+  -- S-prop:scalar-defect, the differences
+  have _ := @twoRunInputs_scalar_defect_bounds
   have _ := @boundaryDegree_eq_zero
   have _ := @SequenceOperators.scalarBoundarySource_eq_zero
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_localised_artefact
+  -- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
+  have _ := @twoRunInputs_localised_artefact
   -- S-def:equal-data gives the global shift and the fine lattice for the cube comparison.
   have _ := @Lattices.SeqDom.exists_isLocalShift_univ
   have _ := @Lattices.SeqDom.IsLocalShift.N0_fine
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_sources
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_linearising
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_straight_lift
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_change_of_base
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_parameter_fields
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_remainder
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_integrals
+  -- S-prop:scalar-defect for P-prop:local-defect
+  have _ := @twoRunInputs_scalar_defect_sources
+  -- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
+  have _ := @twoRunInputs_two_run_linearising
+  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
+  have _ := @twoRunInputs_straight_lift
+  -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
+  have _ := @twoRunInputs_change_of_base
+  -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+  have _ := @twoRunInputs_parameter_fields
+  -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
+  have _ := @twoRunInputs_two_run_remainder
+  -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
+  have _ := @twoRunInputs_two_run_integrals
   -- Supplement `lem:interpolated-activities`: the interpolated operators are conditioning
   -- operators on the doubled fibre, with the bounds of Core `lem:activity-term` on a disc, and the
   -- data with the interpolated potentials are in the setting of the lemma.

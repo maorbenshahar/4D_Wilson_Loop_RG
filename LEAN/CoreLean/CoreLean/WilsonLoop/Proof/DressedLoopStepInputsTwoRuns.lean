@@ -32,14 +32,181 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 
 Inputs of `exists_isFullyDressedLoop_newLoop` (have-attachments): add new
 `have _ := @…` lines here, in the group of their source label.
-The proof of [WL] `thm:lf-comparison` also cites groups from this file.
+The `twoRunInputs_*` groups are shared with the pair estimates of [WL] `thm:lf-comparison`.
+Put inputs used only in the inductive step in the `ParameterConstants.TubeSetting` section.
+Inputs used only in the pair estimates belong in `Proof/TwoRunTermSteps.lean`.
 -/
 
 public section
 
+namespace CoreLean.WilsonLoop
+
+/-! ## Inputs shared by the inductive step and the pair estimates -/
+
+/-- S-lem:tensor-divergence for S-prop:two-run-gradients.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_tensor_divergence : True := by
+  have _ := @exists_divergenceForms_of_bounded.{0}
+  have _ := @TensorDivergence.exists_covariantForms_of_tensor
+  have _ := @TensorDivergence.norm_pairing_le
+  have _ := @exists_forms_of_tensorDivergence
+  have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  trivial
+
+/-- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_shell_reduction : True := by
+  have _ := @IsShellDist.sum_mul_defect_le.{0}
+  trivial
+
+/-- Supplement `prop:data-operators`(i) uses `P-lem:shell-reduction`.
+Compose the lifted propagator with each source operator in the block estimate.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_block_kernels : True := by
+  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
+  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
+  have _ := @le_weightedShellNorm.{0}
+  have _ := @weightedShellNorm_le.{0}
+  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  trivial
+
+/-- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_cell_cancellation : True := by
+  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
+  trivial
+
+/-- S-prop:data-operators(ii), (iii).
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_data_operators : True := by
+  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
+  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
+  have _ := @DataShell.data_defect_le.{0}
+  trivial
+
+/-- S-prop:scalar-defect, the differences.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_scalar_defect_bounds : True := by
+  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
+  have _ := @SequenceOperators.norm_scalarBoundarySource_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
+  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
+  trivial
+
+/-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_localised_artefact : True := by
+  have _ := @exists_norm_localised_artefact_le
+  have _ := @exists_norm_action_average_sub_le_of_isMinimal
+  trivial
+
+/-- S-prop:scalar-defect for P-prop:local-defect.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_scalar_defect_sources : True := by
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
+  have _ := @SequenceOperators.norm_averagingSource_le
+  have _ := @exists_scalarDefect_sources
+  trivial
+
+/-- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_two_run_linearising : True := by
+  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
+  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
+  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
+  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  trivial
+
+/-- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_parameter_fields : True := by
+  have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
+  have _ := @fixedPoint_sub_source.{0, 0}
+  have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
+  trivial
+
+/-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_two_run_remainder : True := by
+  have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
+  have _ := @parameter_expansion_sub.{0, 0}
+  have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
+  trivial
+
+/-- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_two_run_integrals : True := by
+  have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
+  have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
+  have _ := @Complex.norm_mixedDiff_le.{0}
+  have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  trivial
+
+/-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_affine_counterterms : True := by
+  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
+  have _ := @affineActionHessian_eq
+  have _ := @cellIdentity_infiniteVolume
+  have _ := @exists_unit_curvature
+  have _ := @abs_beta_sub_le
+  trivial
+
+/-- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_straight_lift : True := by
+  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
+  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
+  have _ := @MultiscaleAverages.pairForm1_straightLiftT
+  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  trivial
+
+/-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
+
+Cited by `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_change_of_base : True := by
+  have _ := @exists_changeOfBase
+  have _ := @exists_changeOfBase_forms
+  trivial
+
+end CoreLean.WilsonLoop
+
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
-/-! ## Fields and operators -/
+/-! ## Fields and operators used only in the inductive step -/
 
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus : True := by
   -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
@@ -70,48 +237,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_moved_average : True := by
   have _ := @PairConcrete.levelC2_succ_firstAverage
   trivial
 
-theorem exists_isFullyDressedLoop_newLoop_inputs_tensor_divergence : True := by
-  -- S-lem:tensor-divergence for S-prop:two-run-gradients
-  have _ := @exists_divergenceForms_of_bounded.{0}
-  have _ := @TensorDivergence.exists_covariantForms_of_tensor
-  have _ := @TensorDivergence.norm_pairing_le
-  have _ := @exists_forms_of_tensorDivergence
-  have _ := @SecondEntryForms.IsFormFrom.isFormOf
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_shell_reduction : True := by
-  -- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin
-  have _ := @IsShellDist.sum_mul_defect_le.{0}
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_block_kernels : True := by
-  -- Compose the lifted propagator with each source operator in the block estimate.
-  have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_neighbors.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_lift_tails.{0, 0, 0, 0, 0}
-  have _ := @HasBlockKernelBound.of_value_bound.{0, 0, 0, 0, 0}
-  have _ := @le_weightedShellNorm.{0}
-  have _ := @weightedShellNorm_le.{0}
-  have _ := @shell_reduction.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_cell_cancellation : True := by
-  -- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
-  have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
-  trivial
-
 theorem exists_isFullyDressedLoop_newLoop_inputs_scaled_activities : True := by
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_data_operators : True := by
-  -- S-prop:data-operators(ii), (iii)
-  have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
-  have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
-  have _ := @DataShell.data_defect_le.{0}
   trivial
 
 theorem exists_isFullyDressedLoop_newLoop_inputs_local_data_operators : True := by
@@ -140,15 +269,6 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_form_lift : True := by
   have _ := @MultiscaleAverages.straightLift_eq_top
   trivial
 
-theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_bounds : True := by
-  -- S-prop:scalar-defect, the differences
-  have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
-  have _ := @SequenceOperators.norm_scalarBoundarySource_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_interior
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le
-  have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
-  trivial
-
 theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge : True := by
   -- Supplement `prop:scalar-defect`, gauge and boundary cases for the first difference.
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
@@ -161,79 +281,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
   have _ := @RetainedVariational.chart_source
   trivial
 
-theorem exists_isFullyDressedLoop_newLoop_inputs_localised_artefact : True := by
-  -- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
-  have _ := @exists_norm_localised_artefact_le
-  have _ := @exists_norm_action_average_sub_le_of_isMinimal
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_sources : True := by
-  -- S-prop:scalar-defect for P-prop:local-defect
-  have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
-  have _ := @SequenceOperators.norm_averagingSource_le
-  have _ := @exists_scalarDefect_sources
-  trivial
-
-/-! ## Minimisers and parameter fields -/
-
 theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
   -- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers.
   have _ := @exists_holderLandauAprioriAt
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_linearising : True := by
-  -- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
-  have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
-  have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
-  have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
-  have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_parameter_fields : True := by
-  -- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
-  have _ := @parameterResidual_eq.{0, 0, 0, 0, 0, 0, 0}
-  have _ := @fixedPoint_sub_source.{0, 0}
-  have _ := @WalkLocal.RetainedTripleFixedPointsForAtD.response_le_of_residual
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_remainder : True := by
-  -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
-  have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
-  have _ := @parameter_expansion_sub.{0, 0}
-  have _ := @norm_coeff_sub_le_of_prod_ball.{0, 0, 0}
-  trivial
-
-/-! ## Fluctuation integrals and counterterms -/
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_integrals : True := by
-  -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
-  have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
-  have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
-  have _ := @Complex.norm_mixedDiff_le.{0}
-  have _ := @Complex.norm_sub_le_of_affine_bound.{0}
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_affine_counterterms : True := by
-  -- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
-  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
-  have _ := @affineActionHessian_eq
-  have _ := @cellIdentity_infiniteVolume
-  have _ := @exists_unit_curvature
-  have _ := @abs_beta_sub_le
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_straight_lift : True := by
-  -- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products
-  have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
-  have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
-  have _ := @MultiscaleAverages.pairForm1_straightLiftT
-  have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
-  trivial
-
-theorem exists_isFullyDressedLoop_newLoop_inputs_change_of_base : True := by
-  -- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
-  have _ := @exists_changeOfBase
-  have _ := @exists_changeOfBase_forms
   trivial
 
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := by
