@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LocalBlockMap
-public import CoreLean.WilsonLoop.Core.UnitAverageChangeRadius
+public import CoreLean.WilsonLoop.Core.UnitAverageBridge
 public import CoreLean.WilsonLoop.Core.UnitGaugeFixingMap
 public import CoreLean.WilsonLoop.Core.UnitSecondOrderOne
 
@@ -62,6 +62,14 @@ theorem inner_compressForm1L2_unitProj [NeZero m] (hr : 0 < r) (hr₁ : r ≤ 1)
   rw [h, inner_sub_left, inner_projForm1L2_unitH]
   rfl
 
+omit [NeZero N] in
+/-- The map `q_c` does not depend on the radius of the logarithms where the loops of the bond lie in
+both balls (`unitQc_apply_eq_Qpl`). -/
+theorem unitQc_eq_of_avgLoopsLtAt (hL : Odd L) {V : Config N (L * m)} {c : Fin 4 × Site m}
+    (hV : V.AvgLoopsLtAt r L c.1 c.2) (hV' : V.AvgLoopsLtAt r' L c.1 c.2) :
+    unitQc r L V c = unitQc r' L V c := ContinuousLinearMap.ext fun Z ↦ by
+  rw [unitQc_apply_eq_Qpl hL hV, unitQc_apply_eq_Qpl hL hV']
+
 /-- **The map `(L q_c)⁻¹ (L Q̃ B)(c)` does not depend on the radius of the logarithms** where the
 loops of the bond lie in both balls: there `Q̃` is upstream's `Q^{pl}` (`unitQ_apply_eq_Qpl`). -/
 theorem LocalBlockMap.starAverage_eq_of_avgLoopsLtAt (hr : 0 < r) (hr₁ : r ≤ 1) (hr' : 0 < r')
@@ -69,7 +77,7 @@ theorem LocalBlockMap.starAverage_eq_of_avgLoopsLtAt (hr : 0 < r) (hr₁ : r ≤
     (hV : V.AvgLoopsLtAt r L c.1 c.2) (hV' : V.AvgLoopsLtAt r' L c.1 c.2) :
     (starAverage N hr hr₁ hL).toFun V c = (starAverage N hr' hr₁' hL).toFun V c := by
   refine LinearMap.ext fun B ↦ ?_
-  rw [starAverage_apply, starAverage_apply, unitQc_congr_radius hL hV hV']
+  rw [starAverage_apply, starAverage_apply, unitQc_eq_of_avgLoopsLtAt hL hV hV']
   simp only [Pi.smul_apply, unitQ_apply_eq_Qpl hL hV, unitQ_apply_eq_Qpl hL hV']
 
 /-! ### The gauge-fixing form -/
