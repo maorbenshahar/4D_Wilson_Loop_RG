@@ -4038,6 +4038,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
+public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunStep
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
