@@ -5469,6 +5469,7 @@ public import CoreLean.WilsonLoop.Proof.PolarisationCoefficients
 public import CoreLean.WilsonLoop.Proof.PolymerComponentSum
 public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
 public import CoreLean.WilsonLoop.Proof.PolymerExponent
+public import CoreLean.WilsonLoop.Proof.PolymerNeighbourSums
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 public import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
