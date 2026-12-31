@@ -4622,6 +4622,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MeanExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Integral
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.Real
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.ShellComposition
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.SmoothStep
@@ -4798,6 +4799,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Average
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Bounds
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.PosPartSub
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.Weighted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CircleAverage
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.CubeLineDeriv
@@ -5266,6 +5268,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.EnsembleCast
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
+public import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 public import CoreLean.WilsonLoop.Proof.Expectation
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientChain

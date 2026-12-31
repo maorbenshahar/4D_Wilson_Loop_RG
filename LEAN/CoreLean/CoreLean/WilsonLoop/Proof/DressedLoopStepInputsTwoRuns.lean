@@ -30,9 +30,11 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -198,6 +200,12 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- `sec:two-run-density-operation`, the integration on the excess (`eq:excess-tests`), for
+  -- `prop:two-run-density-operation` and `prop:two-run-stopping`: the failure and shell bounds
+  -- on the excess part `(P_B - P_A)⁺` combine with a linear gauge allowance, and the threshold
+  -- `p_⋆ > 4r + 1` absorbs the logarithmic cost.
+  have _ := @integral_le_of_failure_and_shell.{0}
+  have _ := @Real.eventually_mul_rpow_mul_one_add_log_le
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
