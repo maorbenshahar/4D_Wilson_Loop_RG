@@ -75,6 +75,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
+public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
 import CoreLean.WilsonLoop.Proof.StageLogPeak
 
@@ -214,6 +215,10 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The weighted pairing with the curvature and the bound of the increment of the artefact.
   have _ := @MultiscaleAverages.norm_pair2_weighted_Q2step_sub_le
   have _ := @MultiscaleAverages.exists_abs_artefact_increment_le
+  -- The artefact with the first average of run B and with the block average of the gauge field
+  -- (`eq:localised-artefact`).
+  have _ := @MultiscaleAverages.firstAverage_cast_eq_blockAverage_of_avgLoopsAt
+  have _ := @MultiscaleAverages.weightedAction_firstAverage_sub_eq
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
