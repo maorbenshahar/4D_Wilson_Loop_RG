@@ -13,6 +13,8 @@ and `p` on the same set.  A component may be controlled on a larger set of its o
 
 * `retainedTripleSetHolder_le_of_components`, `retainedTripleSetValue_le_of_components`: the norms
   on `Y` from the norms of the components on sets which contain `Y`.
+* `retainedTripleSetHolder_mono`, `retainedTripleSetValue_mono`, `retainedTripleSetSourceNorm_mono`:
+  the norms grow with the set.
 
 ## References
 
@@ -93,5 +95,66 @@ variable (Y V w β σ) in
   dsimp only
   rw [h₁ _ (by rintro _ ⟨_, _, _, rfl⟩; exact norm_zero),
     h₁ _ (by rintro _ ⟨_, _, _, _, _, _, _, _, _, rfl⟩; simp [Ad]), add_zero, mul_zero]
+
+/-! ### Monotonicity in the set
+
+The norms read the points of a set on the finest lattice only, so the inclusion is asked there. -/
+
+variable {Y₂ : Set (Tor (ellT S.L S.mT))}
+
+variable (V β σ f) in
+/-- **The Hölder norm grows with the set.** -/
+theorem retainedTripleSetHolder_mono [Finite ι] (hY : ∀ z, S.ef z ∈ Y → S.ef z ∈ Y₂)
+    (hw : ∀ y, 0 ≤ w y) :
+    retainedTripleSetHolder Y V w β σ f ≤ retainedTripleSetHolder Y₂ V w β σ f := by
+  cases nonempty_fintype ι
+  refine ciSup_mono (Set.finite_range _).bddAbove fun y ↦ ?_
+  dsimp only
+  refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_)
+    (mul_nonneg (hw y) (Real.rpow_nonneg (mul_pos (a0_pos S) (aB_pos S y)).le _))
+  · refine Real.sSup_le ?_ (Real.sSup_nonneg ?_)
+    · rintro _ ⟨i, x, hx, rfl⟩
+      refine le_csSup (Set.Finite.bddAbove ?_) ⟨i, x, ⟨hY x hx.1, hx.2⟩, rfl⟩
+      refine (Set.finite_range fun q : ι × Site (SequenceAverages.N0 S) ↦ ‖f q.1 q.2‖).subset ?_
+      rintro _ ⟨i, x, -, rfl⟩
+      exact ⟨(i, x), rfl⟩
+    · rintro _ ⟨i, x, -, rfl⟩
+      exact norm_nonneg _
+  · refine Real.sSup_le ?_ (Real.sSup_nonneg ?_)
+    · rintro _ ⟨i, x, x', path, hx, hx', hne, hd, hp, rfl⟩
+      exact le_csSup (WalkFamilies.tripleModulus_bdd _ V β f y)
+        ⟨i, x, x', path, ⟨hY x hx.1, hx.2⟩, ⟨hY x' hx'.1, hx'.2⟩, hne, hd, hp, rfl⟩
+    · rintro _ ⟨i, x, x', path, -, -, -, -, -, rfl⟩
+      positivity
+
+variable (σ f) in
+/-- **The pointwise norm grows with the set.** -/
+theorem retainedTripleSetValue_mono [Finite ι] (hY : ∀ z, S.ef z ∈ Y → S.ef z ∈ Y₂)
+    (hw : ∀ y, 0 ≤ w y) :
+    retainedTripleSetValue Y w σ f ≤ retainedTripleSetValue Y₂ w σ f := by
+  have h₀ (i : ι) (x : Site (SequenceAverages.N0 S)) :
+      0 ≤ landauSiteWeight w x * vectorBlockSpacing S x ^ (-σ) * ‖f i x‖ :=
+    mul_nonneg (mul_nonneg (hw _) (Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _))
+      (norm_nonneg _)
+  refine Real.sSup_le ?_ (Real.sSup_nonneg ?_)
+  · rintro _ ⟨i, x, hx, rfl⟩
+    refine le_csSup (Set.Finite.bddAbove ?_) ⟨i, x, hY x hx, rfl⟩
+    refine (Set.finite_range fun q : ι × Site (SequenceAverages.N0 S) ↦
+      landauSiteWeight w q.2 * vectorBlockSpacing S q.2 ^ (-σ) * ‖f q.1 q.2‖).subset ?_
+    rintro _ ⟨i, x, -, rfl⟩
+    exact ⟨(i, x), rfl⟩
+  · rintro _ ⟨i, x, -, rfl⟩
+    exact h₀ i x
+
+/-- **The norm `‖(K, ψ, p)‖_{β,1}` of a source grows with the set** (Core
+`eq:divergence-source-norm`). -/
+theorem retainedTripleSetSourceNorm_mono (hY : ∀ z, S.ef z ∈ Y → S.ef z ∈ Y₂)
+    (V : Config N (SequenceAverages.N0 S))
+    (hw : ∀ y, 0 ≤ w y) (β : ℝ)
+    (𝔰 : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S)) :
+    retainedTripleSetSourceNorm Y V w β 𝔰 ≤ retainedTripleSetSourceNorm Y₂ V w β 𝔰 :=
+  add_le_add (add_le_add (retainedTripleSetHolder_mono V β _ _ hY hw)
+    (retainedTripleSetHolder_mono V β _ _ hY hw)) (retainedTripleSetValue_mono _ _ hY hw)
 
 end CoreLean.WalkLocal
