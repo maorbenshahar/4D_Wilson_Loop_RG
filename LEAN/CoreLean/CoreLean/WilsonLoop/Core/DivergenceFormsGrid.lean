@@ -18,6 +18,9 @@ torus (`RetainedSmallField.DivergenceFormsOn`). The change of base reads such fo
 * `CoreLean.WilsonLoop.ChangeOfBase.grid_spacing_seq`: the spacings of the grid of a sequence of
   domains are those of the sequence; `grid_spacing_zero_seq` is the case of `a₀`, as a complex
   number. `neZero_hS` and `neZero_mT` are the instances which the grid asks.
+* `CoreLean.RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le`,
+  `CoreLean.RetainedSmallField.holderBoundOn_of_holder0On_le`: the Hölder numbers of a `2`-form and
+  of a `0`-form on `X` bound them on `Y`.
 * `CoreLean.RetainedSmallField.DivergenceFormsOn.offDiag_on_finset`: the representation of the
   second entry and its five bounds on `Y`, for the forms with the diagonal of `K` set to `0`.
 
@@ -68,6 +71,46 @@ theorem grid_spacing_zero_seq (S : SeqDom) [NeZero (hS S)] [NeZero S.mT] :
   rw [grid_spacing_seq, sp, pow_zero, one_mul]
 
 end WilsonLoop.ChangeOfBase
+
+namespace RetainedSmallField
+
+variable {N : ℕ} {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))}
+  {Y : Finset (Site (SequenceAverages.N0 S))} {j : ℕ} {β c : ℝ}
+  {U : Config N (SequenceAverages.N0 S)}
+
+/-- **The Hölder number of a `2`-form on `X` bounds it on a finite set** (Core `eq:holder`,
+`def:local-divergence-form`), the diagonal of `K` being set to `0`: the pairs of sites whose box of
+plaquettes lies in `Y` have their real box in `X`. -/
+theorem holderBoundOn_offDiag_K_of_holder2On_le {F : SecondEntryForms N (SequenceAverages.N0 S)}
+    (hc : 0 ≤ c) (h : holder2On S X j U β F.K ≤ c)
+    (hbox : ∀ μ ν x x', (∀ z ∈ boxHull ((squareOffsets μ ν : Set (Fin 4 → ℤ)) ∪
+      (displacement x x' +ᵥ (squareOffsets μ ν : Set (Fin 4 → ℤ)))), ofs x z ∈ Y) →
+      pairBox S (squareOffsets μ ν) (squareOffsets_nonempty μ ν) x x' ⊆ X) :
+    HolderBoundOn U Y Y (S.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
+      (fun i ↦ F.offDiag.K i.1 i.2) c β := by
+  have hK : holder2On S X j U β F.offDiag.K ≤ c := by
+    refine le_of_eq_of_le ?_ h
+    unfold holder2On holderNormOn
+    rw [holderTermsOn_congr fun i x x' _ hP _ _ ↦
+      ⟨rfl, F.offDiag_K_of_ne hP.1 x, F.offDiag_K_of_ne hP.1 x'⟩]
+  rw [plaqCell_eq_squareOffsets]
+  refine HolderBoundOn.of_holderNormOn_le S.Lpos hc hK
+    fun i x x' hi _ hz ↦ ⟨fun e ↦ hi (funext fun y ↦ ?_), hbox i.1 i.2 x x' hz⟩
+  rw [e, F.offDiag_K_self, Pi.zero_apply]
+
+/-- **The Hölder number of a `0`-form on `X` bounds it on a finite set** (Core `eq:holder`,
+`def:local-divergence-form`): the pairs of sites whose box lies in `Y` have their real box in
+`X`. -/
+theorem holderBoundOn_of_holder0On_le {ψ : Form0 N (SequenceAverages.N0 S)} (hc : 0 ≤ c)
+    (h : holder0On S X j U β ψ ≤ c)
+    (hbox : ∀ x x', (∀ z ∈ boxHull ((siteOffsets : Set (Fin 4 → ℤ)) ∪
+      (displacement x x' +ᵥ (siteOffsets : Set (Fin 4 → ℤ)))), ofs x z ∈ Y) →
+      pairBox S siteOffsets siteOffsets_nonempty x x' ⊆ X) :
+    HolderBoundOn U Y Y (S.L ^ j) (fun _ : Unit ↦ siteCell) (fun _ ↦ ψ) c β := by
+  rw [siteCell_eq_siteOffsets]
+  exact HolderBoundOn.of_holderNormOn_le S.Lpos hc h fun _ x x' _ _ hz ↦ hbox x x' hz
+
+end RetainedSmallField
 
 namespace RetainedSmallField.DivergenceFormsOn
 
@@ -132,17 +175,9 @@ theorem holderBoundOn_offDiag_K (h : DivergenceFormsOn S hG β X U j γ J F.K F.
       (displacement x x' +ᵥ (squareOffsets μ ν : Set (Fin 4 → ℤ)))), ofs x z ∈ Y) →
       pairBox S (squareOffsets μ ν) (squareOffsets_nonempty μ ν) x x' ⊆ X) :
     HolderBoundOn U Y Y (S.L ^ j) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
-      (fun i ↦ F.offDiag.K i.1 i.2) (γ / sp S.L S.k j ^ 2) β := by
-  have hK : holder2On S X j U β F.offDiag.K ≤ γ / sp S.L S.k j ^ 2 := by
-    rw [le_div_iff₀' (pow_pos (sp_pos S.Lpos j) 2)]
-    refine le_of_eq_of_le ?_ h.K_holder
-    unfold holder2On holderNormOn
-    rw [holderTermsOn_congr fun i x x' _ hP _ _ ↦
-      ⟨rfl, F.offDiag_K_of_ne hP.1 x, F.offDiag_K_of_ne hP.1 x'⟩]
-  rw [plaqCell_eq_squareOffsets]
-  refine HolderBoundOn.of_holderNormOn_le S.Lpos (div_nonneg hγ (sq_nonneg _)) hK
-    fun i x x' hi _ hz ↦ ⟨fun e ↦ hi (funext fun y ↦ ?_), hbox i.1 i.2 x x' hz⟩
-  rw [e, F.offDiag_K_self, Pi.zero_apply]
+      (fun i ↦ F.offDiag.K i.1 i.2) (γ / sp S.L S.k j ^ 2) β :=
+  holderBoundOn_offDiag_K_of_holder2On_le (div_nonneg hγ (sq_nonneg _))
+    ((le_div_iff₀' (pow_pos (sp_pos S.Lpos j) 2)).2 h.K_holder) hbox
 
 /-- **The Hölder bound of `ψ` on a finite set** (Core `eq:holder`): the pairs of sites whose box
 lies in `Y` have their real box in `X`. -/
@@ -151,10 +186,9 @@ theorem holderBoundOn_ψ (h : DivergenceFormsOn S hG β X U j γ J F.K F.ψ F.p)
       (displacement x x' +ᵥ (siteOffsets : Set (Fin 4 → ℤ)))), ofs x z ∈ Y) →
       pairBox S siteOffsets siteOffsets_nonempty x x' ⊆ X) :
     HolderBoundOn U Y Y (S.L ^ j) (fun _ : Unit ↦ siteCell) (fun _ ↦ F.ψ)
-      (γ / sp S.L S.k j ^ 2) β := by
-  rw [siteCell_eq_siteOffsets]
-  exact HolderBoundOn.of_holderNormOn_le S.Lpos (div_nonneg hγ (sq_nonneg _))
-    ((le_div_iff₀' (pow_pos (sp_pos S.Lpos j) 2)).2 h.ψ_holder) fun _ x x' _ _ hz ↦ hbox x x' hz
+      (γ / sp S.L S.k j ^ 2) β :=
+  holderBoundOn_of_holder0On_le (div_nonneg hγ (sq_nonneg _))
+    ((le_div_iff₀' (pow_pos (sp_pos S.Lpos j) 2)).2 h.ψ_holder) hbox
 
 /-- **The forms of a second entry on `X` on a finite set of fine sites of `X`** (Core
 `def:local-divergence-form`; the first application of Supplement `lem:change-of-base` in the proof
