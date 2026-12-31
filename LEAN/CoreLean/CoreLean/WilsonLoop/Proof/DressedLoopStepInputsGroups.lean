@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedCon
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
@@ -64,6 +65,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- `eq:rooted-totals`: the dependent total `E_o` on the flat step, from the old sum and
   -- `prop:rooted-sums`(ii)–(iii); the polymer weights and their total `E_f` are inputs ((iv), (v)).
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals.{0}
+  -- `cor:production-bound`: the same products `P(𝒢)` bound the sizes after the flat subtraction.
+  -- The bound `eq:group-sup` of the insertions before it is an input.
+  have _ := @StepGroup.exists_sizeBound_and_prodSize_le.{0, 0, 0}
+  have _ := @StepGroup.tsum_prodSize_le.{0, 0, 0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
