@@ -1415,6 +1415,8 @@ public import CoreLean.WilsonLoop.Core.FreeDataOrbit
 public import CoreLean.WilsonLoop.Core.FreeDataPoincare
 public import CoreLean.WilsonLoop.Core.FreeDataPropertyAt
 public import CoreLean.WilsonLoop.Core.FreeDataRegion
+public import CoreLean.WilsonLoop.Core.FreeFieldFamilies
+public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.FreeFieldPairs
 public import CoreLean.WilsonLoop.Core.FreeHessian
 public import CoreLean.WilsonLoop.Core.FreeHessianBase

@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
 public import CoreLean.WilsonLoop.Core.CellCancellation
+public import CoreLean.WilsonLoop.Core.FreeFieldFormations
 public import CoreLean.WilsonLoop.Core.TrivialFamilyJoin
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -395,11 +396,17 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseOnTori.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.OldFamiliesCloseAtTrivialOnTori.{0}
   -- S-lem:free-field-pairs: the pairs of a family over the trivial gauge field and their
-  -- pull-backs lie in the pointwise class `deepRepOver` of `𝔓_j(X)` of their runs; Lean's joined
-  -- class `derivedOver` lies in `deepRepOver`. Neither class is shown to be the source's set
-  -- (#114).
+  -- pull-backs lie in the pointwise class `deepRepOver` of `𝔓_j(X)` of their runs, and the free
+  -- variations form holomorphic families, in coordinates and along a formation of the kind (i),
+  -- whose approach at a closed radius the free move retains; Lean's joined class `derivedOver`
+  -- lies in `deepRepOver`. Neither class is shown to be the source's set (#114).
   have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pairOn_mem_deepRepOver
   have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.pullBack_mem_deepRepOver
+  have _ := @freeField_family
+  have _ := @IsKindOneFormation.freeField.{0}
+  have _ := @IsKindOneFormation.freeField_prod.{0, 0}
+  have _ := @isKindOneFormation_trivialRoot.{0}
+  have _ := @tendsto_pairCoords_restrictPair_move.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsTrivialFamily.point_mem_derivedOver
   have _ := @derivedOver_subset_deepRepOver
   -- the numbers: validity with any `Cα` gives `IsFreeFieldRadii`, `1 ≤ Kreg` and `0 ≤ reg`; the
