@@ -40,7 +40,7 @@ import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
-public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
+public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -807,6 +807,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   -- [WL] `eq:history-payment` for the continued histories of the post-operation terms.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- [WL] `prop:large-field-weight` on the selected run, retaining the volume of
+  -- second-class components in the sum over indices.
+  have _ := @HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
   -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
   -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}

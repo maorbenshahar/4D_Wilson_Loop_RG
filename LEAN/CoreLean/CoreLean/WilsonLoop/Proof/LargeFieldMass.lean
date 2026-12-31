@@ -9,6 +9,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
+public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
@@ -447,6 +448,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- On the post-operation density of the chosen run, the chain comparison and the count
   -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- On the selected run take s = t₀.expNegConst. The same credits give the fixed
+  -- witness and the sum with the continued volume before grouping by label.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
   sorry
 
 open Filter Topology in
