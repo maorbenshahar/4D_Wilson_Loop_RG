@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.LevelAverageComposite
 public import CoreLean.WilsonLoop.Core.WeightedPairingStar
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+public import CoreLean.WilsonLoop.Lattice.TraceRepresentative
 
 /-!
 # The square of a one-step average
@@ -72,30 +73,6 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### Norms and traces -/
-
-/-- A matrix is bounded by its pairings: `‖X‖ ≤ N c` if `|tr(ZX)| ≤ c ‖Z‖` for every `Z`. -/
-theorem norm_le_of_forall_norm_ntr_mul_le {X : Mat} {c : ℝ}
-    (h : ∀ Z : Mat, ‖ntr (Z * X)‖ ≤ c * ‖Z‖) : ‖X‖ ≤ N * c := by
-  rcases (norm_nonneg X).eq_or_lt with h0 | h0
-  · have h1 := (norm_nonneg _).trans (h 1)
-    rcases Nat.eq_zero_or_pos N with rfl | hN
-    · simp [← h0]
-    · have : 0 < ‖(1 : Mat)‖ := by
-        have : Nonempty (Fin N) := ⟨⟨0, hN⟩⟩
-        exact norm_pos_iff.2 one_ne_zero
-      rw [← h0]
-      exact mul_nonneg (Nat.cast_nonneg N) (nonneg_of_mul_nonneg_left h1 this)
-  · have h1 : ‖X‖ ^ 2 ≤ N * hs2 X := by
-      refine (pow_le_pow_left₀ h0.le (opNorm_le_sqrt_mul_hs X) 2).trans_eq ?_
-      rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg N), hs_sq]
-    have h2 : hs2 X ≤ c * ‖X‖ := by
-      have := h Xᴴ
-      rw [opNorm_conjTranspose] at this
-      exact (Complex.re_le_norm _).trans this
-    refine le_of_mul_le_mul_right ?_ h0
-    calc ‖X‖ * ‖X‖ = ‖X‖ ^ 2 := (sq _).symm
-      _ ≤ N * (c * ‖X‖) := h1.trans (by gcongr)
-      _ = N * c * ‖X‖ := by ring
 
 /-- A form carried by one bond is at most its value there. -/
 theorem norm_single1_apply_le {n : ℕ} (μ : Fin 4) (s : Site n) (X : Mat) (ν : Fin 4)
@@ -245,6 +222,14 @@ theorem Qstep_one_apply_sum (B : Form1 N (nn h m k j)) (μ : Fin 4)
   rw [Qstep_one_apply, WilsonLoop.blockLineAverage_apply, sum_product, ← Complex.coe_smul]
   push_cast
   rfl
+
+/-- **`Q(1)` preserves the forms with values in a complex subspace**, being a mean of values
+(`Qstep_one_apply_sum`); for instance in `𝔤^c` (`GaugeGroup.lieCSubmodule`). -/
+theorem Qstep_one_apply_mem {p : Submodule ℂ Mat} {B : Form1 N (nn h m k j)}
+    (hB : ∀ κ z, B κ z ∈ p) (μ : Fin 4) (y : Site (nn h m k (j + 1))) :
+    Qstep h m k j 1 B μ y ∈ p := by
+  rw [Qstep_one_apply_sum]
+  exact p.smul_mem _ (p.sum_mem fun _ _ ↦ hB μ _)
 
 /-- **`Q(1)ᵀ`**: `(Q(1)ᵀZ)_μ(s) = L⁻¹ Σ_{t < L} Z_μ(y_t)`, with `y_t` the block of `s - t e_μ`: a
 bond lies on the lines of `L` points, one for each `t` (Supplement, the proof of

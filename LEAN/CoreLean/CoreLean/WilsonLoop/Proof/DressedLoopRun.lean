@@ -249,9 +249,9 @@ remainders of the steps (`eq:step-remainder`, with the cross rate `ν_× ≤ ν_
 `C_lt` of the local terms (`eq:scalar-bounds`), the constants `C_χ`, `C`, `C`, `C_{S'}` of the
 four terms of the insertion bound (`eq:insertion-bound`), the constant `C^𝐑_cr` of the cross groups
 which the `𝐑`-operation makes (`eq:cross-bound`; its `C_cr` is that of `eq:step-remainder`), and the
-constant `C_c` of the supremum clause (`eq:sup-clause`).  The constants are free here; when they
-are fixed ([WL] `app:constants`), the order `C_{S'} ≤ C_cr` has to be among the conditions: the
-proof of the cross clause on the term without large-field regions at the next step reads
+constant `C_c` of the supremum clause (`eq:sup-clause`). These constants are free here.
+[WL] `app:constants` chooses `C_cr ≥ C_{S'}` for the cross clause on the term without
+large-field regions at the next step, where the proof uses
 `2 C_{S'} ρ_j ≤ C_cr 𝔞_j` ([WL] `thm:inductive-step`, clause (ii), `lem:cross-wrapping`(iii)). -/
 structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants Λ where
   /-- The constants of `τ_k`, `ρ_k`, `ρ_{t,k}`, `ρ̂_k`. -/
@@ -275,13 +275,10 @@ structure DressedRunConstants (Λ A₁ p₀ : ℝ) extends DressedLoopConstants 
   /-- `C_{S'}`, the constant of the wrapping term. -/
   CS' : ℝ
   CS'_nonneg : 0 ≤ CS'
-  /-- `C^𝐑_cr`, the constant of the cross groups which the `𝐑`-operation makes
-  (`eq:cross-bound`).  The proof chooses it after the constant `C_𝐑` of Supplement
-  `S-prop:operation-groups`(iv), which bounds the production of those groups: `C_𝐑` may depend on
-  the other constants of the class but not on `C^𝐑_cr` (nor on the constants `C^R_E`, `C^{𝐑×}_E`
-  of the remainders of the operation).  [WL] `app:constants` does not list `C^𝐑_cr` among the
-  constants of the class (group (b)), and the Supplement lets `C_𝐑` depend "on the constants of
-  the construction, of the class, and on `Λ_*`". -/
+  /-- `C^𝐑_cr` bounds the cross groups made by the `𝐑`-operation (`eq:cross-bound`).
+  [WL] `app:constants` first fixes the production constant `C_𝐑` of Supplement
+  `S-prop:operation-groups`(iv), then chooses `C^𝐑_cr ≥ 2 C_𝐑` by `lem:cross-wrapping`(i),
+  and finally the remainder constants `C^R_E`, `c^R_E`, `C^{𝐑×}_E` of `prop:r-flat-part`. -/
   CRcr : ℝ
   CRcr_nonneg : 0 ≤ CRcr
   /-- `C_c`, the constant of the supremum clause. -/

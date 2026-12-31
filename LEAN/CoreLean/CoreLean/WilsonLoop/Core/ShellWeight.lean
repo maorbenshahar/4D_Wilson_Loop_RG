@@ -61,13 +61,22 @@ theorem shellWeight_nonneg (hL : 0 ≤ L) : 0 ≤ shellWeight L β n :=
 theorem shellWeight_of_nonneg (hn : 0 ≤ n) : shellWeight L β n = L ^ (-β * n) := by
   rw [shellWeight, max_eq_left (show (0 : ℝ) ≤ n by exact_mod_cast hn)]
 
+/-- The power law of [WL] `eq:defect-sources` bounds the weight even on negative shells. -/
+theorem shellWeight_le_rpow (hL : 1 ≤ L) (hβ : 0 ≤ β) (n : ℤ) :
+    shellWeight L β n ≤ L ^ (-β * n) := by
+  rcases le_total n 0 with hn | hn
+  · rw [shellWeight_of_nonpos hn]
+    apply one_le_rpow hL
+    exact mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr hβ) (by exact_mod_cast hn)
+  · exact (shellWeight_of_nonneg hn).le
+
 /-- Transport the weight of [WL] `eq:defect-sources` to the output shell. -/
 theorem shellWeight_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (n j : ℤ) :
     shellWeight L β n ≤ L ^ (-β * j) * L ^ (β * |(j : ℝ) - n|) := by
-  rw [shellWeight, ← rpow_add (by linarith : 0 < L)]
+  refine (shellWeight_le_rpow hL hβ n).trans ?_
+  rw [← rpow_add (zero_lt_one.trans_le hL)]
   apply rpow_le_rpow_of_exponent_le hL
-  linarith [mul_le_mul_of_nonneg_left (le_abs_self ((j : ℝ) - n)) hβ,
-    mul_le_mul_of_nonneg_left (le_max_left (n : ℝ) 0) hβ]
+  linarith only [mul_le_mul_of_nonneg_left (le_abs_self ((j : ℝ) - n)) hβ]
 
 /-- Arbitrary shells in [WL] `eq:shell-reduction-general`. The loss above the output
 shell costs exponent `1 - β`, the loss below costs `β`. -/
@@ -80,11 +89,12 @@ theorem shellWeight_mul_max_le (hL : 1 ≤ L) (hβ : 0 ≤ β) (hβ' : β ≤ 1)
   · refine (shellWeight_le hL hβ n j).trans ?_
     gcongr
     exact le_max_left _ _
-  · rw [shellWeight, ← rpow_add h, ← rpow_add h]
+  · refine (mul_le_mul_of_nonneg_right (shellWeight_le_rpow hL hβ n) (by positivity)).trans ?_
+    rw [← rpow_add h, ← rpow_add h]
     apply rpow_le_rpow_of_exponent_le hL
     have h₁ := mul_le_mul_of_nonneg_left (neg_le_abs ((j : ℝ) - n)) (sub_nonneg.mpr hβ')
     have h₂ := mul_le_mul_of_nonneg_right (le_max_right β (1 - β)) (abs_nonneg ((j : ℝ) - n))
-    linarith [mul_le_mul_of_nonneg_left (le_max_left (n : ℝ) 0) hβ]
+    linarith only [h₁, h₂]
 
 /-- In [WL] `eq:shell-reduction`, the ratio of the spacings is at most `L`. -/
 theorem shellWeight_mul_max_le_of_le_add_one (hL : 1 ≤ L) (hβ : 0 ≤ β) (hn : n ≤ j + 1) :
