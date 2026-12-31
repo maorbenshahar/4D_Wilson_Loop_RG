@@ -32,6 +32,10 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 
 ## Implementation notes
 
+* The inputs to `exists_isFullyDressedLoop_newLoop` are grouped by source label in
+  `Proof/DressedLoopStepInputs.lean`, `Proof/DressedLoopStepInputsGroups.lean` and
+  `Proof/DressedLoopStepInputsTwoRuns.lean`. Add new `have _ := @…` lines to those groups.
+
 * **The normalisation crosses the operation.**  The step factor `κ_{n+1}(C, χ)` of the
   construction has a part of the step and a part of the `𝐑`-operation of the step `n + 1`
   ([WL] `def:step-factor`, `prop:r-flat-part`; `StepCoefficients.stepMass`), while the factor which
@@ -180,114 +184,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
   -- The dressed loop at a new term — [WL] `thm:inductive-step`.
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_families_on_covers
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_history_prefixes
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_expansion
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_localisation_radii
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_move_field_locality
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_tensor_members
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_tensor_radius
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_member_radius
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_polymers
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_width
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_separated_regions
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_interior_groups
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_region_attachment
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_deviation_tail
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_reach
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_regular_species
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_background_supremum
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_species_production
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_norm
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_distance
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_reduced_rates
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_space_inclusion
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_radius
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_background_pairs
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_bounds_before_operation
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_old_forms
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_background_gauge
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_background_averages
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_new_groups
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_outer_variables
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_polarisation
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_history_coefficient
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_loop
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_consistency
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_lifted_cutoffs
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_trivial_marks
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_margin
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_conditions
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_term
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_witness
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_majorant
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_history_payment
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_attached_carry
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carried_supremum
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_history
-  -- Groups of the step — [WL] `def:groups-of-step`, `prop:regrouping`.
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_connected_sets
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_size_bound
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_new_insertions
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_merge_classes
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_local_validity
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_coarse_cubes
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cube_set_sizes
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_loops
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_member_vertices
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_vertices
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_reduction
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_old_occurrences
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_merging
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_sum
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_regrouping
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_arcs
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_covering
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_weight
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_compatible_groups
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_regrouping
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_terms
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_groups
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_factors
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_occurrences
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_carriers
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_letter_pieces
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_piece_locality
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
-  -- Comparison of two runs — Supplement `def:two-run-step`.
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
-  have _ := @twoRunInputs_tensor_divergence
-  have _ := @twoRunInputs_shell_reduction
-  have _ := @twoRunInputs_block_kernels
-  have _ := @twoRunInputs_cell_cancellation
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scaled_activities
-  have _ := @twoRunInputs_data_operators
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_local_data_operators
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_form_lift
-  have _ := @twoRunInputs_scalar_defect_bounds
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_chart_source
-  have _ := @twoRunInputs_localised_artefact
-  have _ := @twoRunInputs_scalar_defect_sources
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_holder_landau
-  have _ := @twoRunInputs_two_run_linearising
-  have _ := @twoRunInputs_parameter_fields
-  have _ := @twoRunInputs_two_run_remainder
-  have _ := @twoRunInputs_two_run_integrals
-  have _ := @twoRunInputs_affine_counterterms
-  have _ := @twoRunInputs_straight_lift
-  have _ := @twoRunInputs_change_of_base
-  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products
+  have _ := @dressedLoopStepInputs_runs
+  have _ := @dressedLoopStepInputs_groups
+  have _ := @dressedLoopStepInputs_two_runs
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

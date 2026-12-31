@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 
 Inputs of `exists_isFullyDressedLoop_newLoop` (have-attachments): add new
 `have _ := @…` lines here, in the group of their source label.
+Cite new groups in `dressedLoopStepInputs_two_runs` at the end of the file.
 The `twoRunInputs_*` groups are shared with the pair estimates of [WL] `thm:lf-comparison`.
 Put inputs used only in the inductive step in the `ParameterConstants.TubeSetting` section.
 Inputs used only in the pair estimates belong in `Proof/TwoRunTermSteps.lean`.
@@ -208,25 +209,25 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-! ## Fields and operators used only in the inductive step -/
 
+/-- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
+restricted products and average the mixed bounds without increasing (W3).
+The family comparison enters the pair estimates of [WL] `thm:lf-comparison`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus : True := by
-  -- Supplement `lem:two-run-calculus`(i) for `prop:two-run-families`: telescope the
-  -- restricted products and average the mixed bounds without increasing (W3).
-  -- The family comparison enters the pair estimates of [WL] `thm:lf-comparison`.
   have _ := @chainComp_sub_eq_sum
   have _ := @chainComp_sub_le.{0}
   have _ := @HasFibreMajorant.mixedProduct.{0, 0, 0}
   trivial
 
+/-- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
+Split off the commutators and use the real plaquette sources on the enlarged cube. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_curvature_term : True := by
-  -- Supplement `lem:curvature-term` for the action part of `prop:form-defect`.
-  -- Split off the commutators and use the real plaquette sources on the enlarged cube.
   have _ := @hessBil_eq_realPart_add
   have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
   trivial
 
+/-- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_moved_average : True := by
-  -- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`.
   have _ := @MultiscaleAverages.exists_movedAverageAt
   have _ := @MultiscaleAverages.MovedAverageAt.norm_le_sq
   have _ := @MultiscaleAverages.norm_fderiv_firstRemainder
@@ -237,14 +238,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_moved_average : True := by
   have _ := @PairConcrete.levelC2_succ_firstAverage
   trivial
 
+/-- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
+at the scaled endpoint of `def:interpolated-data`, also with a mean. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_scaled_activities : True := by
-  -- Supplement `prop:two-run-fluctuation-integrals` uses the activities of run B
-  -- at the scaled endpoint of `def:interpolated-data`, also with a mean.
   have _ := @FluctuationData.activity_scaled_eq.{0, 0, 0, 0, 0, 0, 0, 0}
   trivial
 
+/-- Supplement `prop:data-operators`(i), (iii) on the two local sequences. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_local_data_operators : True := by
-  -- Supplement `prop:data-operators`(i), (iii) on the two local sequences.
   have _ := @HasBlockKernelBound.delta.{0}
   have _ := @WalkLocal.LocalSpec.data_separation
   have _ := @Lattices.SeqDom.data_defect_sum_le
@@ -253,9 +254,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_local_data_operators : True := 
 
 /-! ## Lifts and defects -/
 
+/-- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
+correct the straight transpose on crossings at the extra step. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_form_lift : True := by
-  -- Supplement `lem:form-lift` for `prop:form-galerkin` and `def:two-run-families`:
-  -- correct the straight transpose on crossings at the extra step.
   have _ := @MultiscaleAverages.four_mul_add_four_le_nn_of_two_le
   have _ := @MultiscaleAverages.faceN_one
   have _ := @MultiscaleAverages.exists_faceN_mem_lieC
@@ -269,30 +270,61 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_form_lift : True := by
   have _ := @MultiscaleAverages.straightLift_eq_top
   trivial
 
+/-- Supplement `prop:scalar-defect`, gauge and boundary cases for the first difference. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge : True := by
-  -- Supplement `prop:scalar-defect`, gauge and boundary cases for the first difference.
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn
   have _ := @MultiscaleAverages.scalarDefect1_gauge
   have _ := @MultiscaleAverages.scalarDefect1_apply_of_no_interior
   trivial
 
+/-- S-lem:chart-source for S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
-  -- S-lem:chart-source for S-prop:core-minimisers
   have _ := @RetainedVariational.chart_source
   trivial
 
+/-- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
-  -- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers.
   have _ := @exists_holderLandauAprioriAt
   trivial
 
+/-- Supplement `lem:two-lattice-products` for the local products in
+`prop:two-run-gradients`, before applying `eq:tensor-form`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := by
-  -- Supplement `lem:two-lattice-products` for the local products in
-  -- `prop:two-run-gradients`, before applying `eq:tensor-form`.
   have _ := @straightLift_one_apply
   have _ := @isUnitStencil_straightLiftWeight
   have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
+  trivial
+
+/-! ## Inputs to the inductive step -/
+
+/-- Comparison of two runs for [WL] `thm:inductive-step` and Supplement `def:two-run-step`. -/
+theorem dressedLoopStepInputs_two_runs : True := by
+  have _ := @twoRunInputs_tensor_divergence
+  have _ := @twoRunInputs_shell_reduction
+  have _ := @twoRunInputs_block_kernels
+  have _ := @twoRunInputs_cell_cancellation
+  have _ := @twoRunInputs_data_operators
+  have _ := @twoRunInputs_scalar_defect_bounds
+  have _ := @twoRunInputs_localised_artefact
+  have _ := @twoRunInputs_scalar_defect_sources
+  have _ := @twoRunInputs_two_run_linearising
+  have _ := @twoRunInputs_parameter_fields
+  have _ := @twoRunInputs_two_run_remainder
+  have _ := @twoRunInputs_two_run_integrals
+  have _ := @twoRunInputs_affine_counterterms
+  have _ := @twoRunInputs_straight_lift
+  have _ := @twoRunInputs_change_of_base
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scaled_activities
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_local_data_operators
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_form_lift
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_chart_source
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_holder_landau
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
