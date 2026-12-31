@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Core.ThreeKernelShell
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
+import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -77,7 +78,8 @@ theorem twoRunInputs_moved_remainder : True := by
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
   trivial
 
-/-- S-lem:tensor-divergence for S-prop:two-run-gradients.
+/-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
+means of S-lem:two-lattice-products on the torus.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -90,6 +92,7 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @MultiscaleAverages.exists_Q2step_one_rows
+  have _ := @exists_torus_divergence_of_sum_eq
   trivial
 
 /-- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin.
