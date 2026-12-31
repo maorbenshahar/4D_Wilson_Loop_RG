@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+import CoreLean.WilsonLoop.Proof.TwoRunMultiplierTests
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
@@ -374,6 +375,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @twoRunInputs_parameter_fields
   -- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
   have _ := @twoRunInputs_two_run_remainder
+  -- Supplement `lem:two-run-multipliers`, the comparison of the multipliers on the layers, for the
+  -- tests at one bond of `lem:two-run-free-data`.
+  have _ := @mul_norm_sub_le_of_layer_tests.{0, 0}
+  have _ := @mul_norm_multiplier_sub_le_of_layer_tests
   -- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
   have _ := @twoRunInputs_two_run_integrals
   -- Supplement `lem:loop-recursion` (with `eq:carried-differences` and the sums `f` of
