@@ -8,15 +8,20 @@ public import CoreLean.WilsonLoop.Core.StepLift
 # The histories of the components of the terms at the stopping step
 
 [WL] `eq:history-quantities` gives every component `X` of the region of large fields of a term at
-the stopping step a *birth scale* `b(X)`, the least scale in its history, and a *history volume*
-`P(X)`, the volume of its history: through the mergers, and through every component of the second
-class (a relic continues the history of the component it replaces).  The young pairs of
-`eq:young-old` are those whose components are born at the scales `≥ K' - m`, and the weights of
-`lem:term-bound`, `prop:large-field-weight` and `lem:old-component` are read from the volumes.
+the stopping step a *history volume* `P(X)`, the volume of its history: through the mergers, and
+through every component of the second class (a relic continues the history of the component it
+replaces); and [WL] (the definition of the birth scale before `eq:young-old`) gives it a *birth*
+`b(X)`, the least order at which its history has large fields.  Here the birth is an order within
+the run, `b(X) ≥ 1`: the order `k` of run A is the shared scale `k`, the order `k + 1` of run
+B is the shared scale `k`, so the order `1` of run B is its extra step, the shared scale `0`,
+which can have large fields ([WL] `eq:coupling-difference` and the paragraph before it, Supplement
+`S-def:matched-terms`(iii)).  The young pairs of `eq:young-old` are those whose components are born
+at the orders `≥ K' - m`, and the weights of `lem:term-bound`, `prop:large-field-weight` and
+`lem:old-component` are read from the volumes.
 
-The label of a term shows only a part of this history: after a treatment of the second class the
-new label erases the large fields of the treated region below its order ([WL], the paragraph before
-`lem:matched-decomposition`), so that the birth scale read from the label
+The label of a term shows only a part of this history: a treatment of the second class changes the
+label in the components it treats and erases the large fields of the treated region below its order
+(the proof of [WL] `lem:matched-decomposition`), so that the birth read from the label
 (`Label.birthScale`) is at least that of [WL] and the volume read from the label
 (`Label.historyVolume`) at most that of [WL].  This file takes the histories of the components as
 data with these two comparisons and the count of `cor:unmatched-old`
@@ -25,16 +30,17 @@ data with these two comparisons and the count of `cor:unmatched-old`
 
 ## Main definitions
 
-* `StoppingTerms.ComponentHistory T`: birth scales `b(X) ≥ 1` and history volumes `P(X)` of the
-  components of the terms, with `b(X)` at most the birth scale read from the label, `P(X)` at least
-  the volume read from the label, and `K' + 1 - b(X) ≤ P(X)` (`cor:unmatched-old`).
+* `StoppingTerms.ComponentHistory T`: births `b(X) ≥ 1` (orders within the run) and history
+  volumes `P(X)` of the components of the terms, with `b(X)` at most the birth read from the
+  label, `P(X)` at least the volume read from the label, and `K' + 1 - b(X) ≤ P(X)`
+  (`cor:unmatched-old`).
 * `StoppingTerms.labelHistory T`: the history read from the labels.
 * `StoppingTerms.ComponentHistory.youngSet`, `ComponentHistory.historyWeight`: the nontrivial young
   terms at the depth `m` ([WL] `eq:young-old`) and the history factors `∏_X e^{b P(X)}`.
 * `StoppingTerms.Matching.componentEquiv`: the components of matched terms correspond by the
   preimage under the blocking.
 * `StoppingTerms.Matching.PreservesHistory M HA HB`: the matching keeps the histories: the lift of a
-  component is born one scale later, at the same shared scale, with the same volume (Supplement
+  component is born one order later, at the same shared scale, with the same volume (Supplement
   `S-def:matched-terms`(iii)).
 * `StoppingTerms.Matching.YoungPairBoundWith`: the bound of the young pairs of a history.
 
@@ -49,8 +55,9 @@ data with these two comparisons and the count of `cor:unmatched-old`
   ([WL] `cor:unmatched-old`).
 * `StoppingTerms.Matching.PreservesHistory.apply_mem_youngSet_iff`,
   `StoppingTerms.Matching.PreservesHistory.historyWeight_apply`: matched terms are young together
-  and have the same history factor; `StoppingTerms.Matching.labelHistory_preservesHistory`: every
-  matching keeps the histories read from the labels.
+  and have the same history factor; `StoppingTerms.Matching.labelHistory_preservesHistory`: if the
+  cube system of run B is a shift of that of run A, every matching keeps the histories read from
+  the labels.
 
 ## References
 
@@ -101,19 +108,21 @@ theorem Component.sites_nonempty {T : StoppingTerms W L K'} {ℓ : T.expansion.I
 /-! ### Component histories -/
 
 /-- **The histories of the components of the terms** ([WL] `eq:history-quantities`, Supplement
-`S-def:matched-terms`(iii)): for every component `X` of every term, a birth scale `b(X) ≥ 1` and a
-history volume `P(X)`.  [WL] reads them from the history of `X` by descent: the least scale in its
-history, the minimum at a merger, continued through the relics of the second class.  The data asks
-what the proofs use: the history contains the one shown by the label (born no later, of no smaller
-volume, `Label.birthScale`, `Label.historyVolume`), and it meets the regions of large fields at
-every scale from its birth to the step `K'`, each contributing at least `1` to the volume
-(`cor:unmatched-old`, `Label.sub_le_historyVolume_of_birthScale_le`). -/
+`S-def:matched-terms`(iii)): for every component `X` of every term, a birth `b(X) ≥ 1`, an order
+within the run, and a history volume `P(X)`.  [WL] reads them from the history of `X` by descent
+(the birth scale before `eq:young-old`): the least order with large fields in its history, the
+minimum at a merger, continued through the relics of the second class.  The data asks what the
+proofs use: the history contains the one shown by the label (born no later, of no smaller volume,
+`Label.birthScale`, `Label.historyVolume`), and it meets the regions of large fields at every order
+from its birth to the step `K'`, each contributing at least `1` to the volume (`cor:unmatched-old`,
+`Label.sub_le_historyVolume_of_birthScale_le`). -/
 structure ComponentHistory (T : StoppingTerms W L K') where
-  /-- The birth scale `b(X)` of a component. -/
+  /-- The birth `b(X)` of a component, an order within the run. -/
   birth : ∀ ℓ, T.Component ℓ → ℕ
   /-- The history volume `P(X)` of a component. -/
   volume : ∀ ℓ, T.Component ℓ → ℕ
-  /-- `b(X) ≥ 1`: there are no large fields at the scale `0`. -/
+  /-- `b(X) ≥ 1`: the orders of a run start at `1` (in run B the order `1` is the extra step, the
+  shared scale `0`, which can have large fields). -/
   one_le_birth : ∀ ℓ X, 1 ≤ birth ℓ X
   /-- The component is born no later than the label shows. -/
   birth_le_birthScale : ∀ ℓ (X : T.Component ℓ), birth ℓ X ≤ (T.label ℓ).birthScale X.sites
@@ -123,7 +132,7 @@ structure ComponentHistory (T : StoppingTerms W L K') where
   /-- The count of [WL] `cor:unmatched-old`: `P(X) ≥ K' + 1 - b(X)`. -/
   sub_birth_le_volume : ∀ ℓ (X : T.Component ℓ), K' + 1 - birth ℓ X ≤ volume ℓ X
 
-/-- **The history read from the labels**: the birth scales `Label.birthScale` and the history
+/-- **The history read from the labels**: the births `Label.birthScale` and the history
 volumes `Label.historyVolume` of the components, read from the labels of the terms. -/
 def labelHistory (T : StoppingTerms W L K') : T.ComponentHistory where
   birth ℓ X := (T.label ℓ).birthScale X.sites
@@ -171,13 +180,13 @@ theorem castStep_rfl : H.castStep rfl = H :=
 
 /-! #### Young terms and history factors -/
 
-/-- A term is *young at the scale `j`* if all its components are born at the scales `≥ j`
+/-- A term is *young at the order `j`* if all its components are born at the orders `≥ j`
 ([WL] `eq:young-old`). -/
 def IsYoung (j : ℕ) (ℓ : T.expansion.Index) : Prop :=
   ∀ X, j ≤ H.birth ℓ X
 
 /-- **The nontrivial young terms at the depth `m`** ([WL] `eq:young-old`): the terms other than
-`ℓ₀` whose components are born at the scales `≥ K' - m`. -/
+`ℓ₀` whose components are born at the orders `≥ K' - m`. -/
 def youngSet (m : ℕ) : Set T.expansion.Index :=
   {ℓ | H.IsYoung (K' - m) ℓ} \ {T.trivialTerm}
 
@@ -191,7 +200,7 @@ theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < H.historyWei
 theorem isYoung_zero (ℓ : T.expansion.Index) : H.IsYoung 0 ℓ :=
   fun _ ↦ Nat.zero_le _
 
-/-- A term is young at the scale `1`: its components are born at the scales `≥ 1`. -/
+/-- A term is young at the order `1`: its components are born at the orders `≥ 1`. -/
 theorem isYoung_one (ℓ : T.expansion.Index) : H.IsYoung 1 ℓ :=
   H.one_le_birth ℓ
 
@@ -219,7 +228,7 @@ theorem youngSet_subset (m : ℕ) : H.youngSet m ⊆ T.youngSet m := by
   rw [← youngSet_labelHistory]
   exact fun ℓ hℓ ↦ ⟨fun X ↦ (hℓ.1 X).trans (H.birth_le_birthScale ℓ X), hℓ.2⟩
 
-/-- **A term which is not young at the scale `j` has a component of volume at least `K' + 2 - j`**
+/-- **A term which is not young at the order `j` has a component of volume at least `K' + 2 - j`**
 ([WL] `cor:unmatched-old`): a component born before `j`, with the count `K' + 1 - b(X) ≤ P(X)`. -/
 theorem exists_le_volume_of_not_isYoung {j : ℕ} {ℓ : T.expansion.Index} (h : ¬ H.IsYoung j ℓ) :
     ∃ X, K' + 2 - j ≤ H.volume ℓ X := by
@@ -228,7 +237,7 @@ theorem exists_le_volume_of_not_isYoung {j : ℕ} {ℓ : T.expansion.Index} (h :
   exact ⟨X, le_trans (by omega) (H.sub_birth_le_volume ℓ X)⟩
 
 /-- **A nontrivial term which is not young at the depth `m` has a component of volume at least
-`m + 2`** ([WL] `cor:unmatched-old`): it is not young at the scale `K' - m ≥ 1`. -/
+`m + 2`** ([WL] `cor:unmatched-old`): it is not young at the order `K' - m`. -/
 theorem exists_add_two_le_volume_of_notMem_youngSet {m : ℕ} {ℓ : T.expansion.Index}
     (hℓ : ℓ ∉ H.youngSet m) (h₀ : ℓ ≠ T.trivialTerm) : ∃ X, m + 2 ≤ H.volume ℓ X := by
   have hy : ¬ H.IsYoung (K' - m) ℓ := fun hy ↦ hℓ ⟨hy, h₀⟩
@@ -275,11 +284,12 @@ theorem sites_componentEquiv (hC : A.cubeSystem.IsShift B.cubeSystem) (ℓ : A.e
 
 /-- **A matching keeps the histories** (Supplement `S-def:matched-terms`(iii), with
 `S-lem:matched-terms`): a component of the matched term of run B whose sites are the preimage under
-the blocking of those of a component of the term of run A is born one scale later, at the same
+the blocking of those of a component of the term of run A is born one order later, at the same
 shared scale, and has the same history volume.  For the histories read from the labels this holds
-for every matching (`labelHistory_preservesHistory`). -/
+for every matching if the cube system of run B is a shift of that of run A
+(`labelHistory_preservesHistory`). -/
 structure PreservesHistory (HA : A.ComponentHistory) (HB : B.ComponentHistory) : Prop where
-  /-- The lift of a component is born one scale later. -/
+  /-- The lift of a component is born one order later. -/
   birth_eq : ∀ ℓ (X : A.Component ℓ) (X' : B.Component (M ℓ)),
     X'.sites = blockPreimage A.cubeSystem.L B.cubeSystem.size X.sites →
       HB.birth (M ℓ) X' = HA.birth ℓ X + 1
@@ -304,15 +314,15 @@ theorem volume_componentEquiv (ℓ : A.expansion.Index) (X : A.Component ℓ) :
   h.volume_eq ℓ X _ (M.sites_componentEquiv hC ℓ X)
 
 /-- **Matched terms are young at the same shared scale** ([WL] `eq:young-old`): the term of run B
-is young at the scale `j + 1` iff that of run A is young at the scale `j`. -/
+is young at the order `j + 1` iff that of run A is young at the order `j`. -/
 theorem isYoung_succ_iff (j : ℕ) (ℓ : A.expansion.Index) :
     HB.IsYoung (j + 1) (M ℓ) ↔ HA.IsYoung j ℓ := by
   simp only [ComponentHistory.IsYoung, ← (M.componentEquiv hC ℓ).forall_congr_right,
     h.birth_componentEquiv hC, Nat.add_le_add_iff_right]
 
 /-- **Matched terms are young pairs together** ([WL] `eq:young-old`): at the depth `m`, the term of
-run B (at the step `K' + 1`, the scale `K' + 1 - m`) is a nontrivial young term iff the term of run
-A (at the step `K'`, the scale `K' - m`) is. -/
+run B (at the step `K' + 1`, the order `K' + 1 - m`) is a nontrivial young term iff the term of run
+A (at the step `K'`, the order `K' - m`) is. -/
 theorem apply_mem_youngSet_iff {m : ℕ} {ℓ : A.expansion.Index} :
     M ℓ ∈ HB.youngSet m ↔ ℓ ∈ HA.youngSet m := by
   have h₀ : M ℓ ≠ B.trivialTerm ↔ ℓ ≠ A.trivialTerm :=
