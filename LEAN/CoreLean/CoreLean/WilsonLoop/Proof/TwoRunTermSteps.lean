@@ -3,7 +3,7 @@ module
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.CellCancellation
-public import CoreLean.WilsonLoop.Core.ArtefactIncrement
+public import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -337,6 +337,9 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @exists_norm_actionTerm_expMul_sub_le
   have _ := @MultiscaleAverages.exists_norm_incrementForm_sub_le
   have _ := @sq_mul_abs_hs_sq_sub_hs_sq_le
+  -- Supplement `lem:artefact-increment`, the two sums and the squares over the paired plaquettes.
+  have _ := @MultiscaleAverages.artefact_increment_eq
+  have _ := @MultiscaleAverages.exists_norm_weightedFormSquare_sub_le
   -- Supplement `S-lem:holder-landau`: the Hölder bound of the curvature of a field, its norm at the
   -- background `U₀`, and the bound of `G D^*_{U₀}` on it, for the a-priori estimate (i').
   have _ := @HolderCurvature.landauLocalHolderNorm_le
