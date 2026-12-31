@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
+import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
@@ -251,6 +252,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- at a common extension, the geometric mean of the two endpoint errors summed over the
   -- layers of the box gives the rate `R_n⁴ L^{-κ n/2}`.
   have _ := @abs_sum_boxIncrements_le_rpow.{0}
+  -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the excess `(P_B - P_A)₊`
+  -- of the tests after the allowance for the gauge densities, with the A prefix, and its bound
+  -- by `1 - P_A`.
+  have _ := @Finset.posPart_prod_sub_prod_sub_failure_le.{0, 0}
+  have _ := @Finset.posPart_prod_sub_prod_sub_failure_le_one_sub.{0, 0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
