@@ -31,6 +31,7 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
+public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -435,6 +436,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @eventually_stepConditions
   have _ := @CountConditions.ν_le
   have _ := @CountConditions.le_L
+  -- One threshold `γ` for the numerical hypotheses of `prop:rooted-sums`(iii), (v) and
+  -- `thm:size-bound` (`eq:rooted-totals`) and for the production bound `cor:production-bound`,
+  -- at `K = K_box`, `u = u_⋆`, `C_𝖤 = C_c + 8 C_{S'}` and the ratio `eq:rho-ratio`.
+  have _ := @ClassParameterConstants.eventually_rootedTotals_and_production_le
+  -- The totals as counted (`C_root`, `L⁴ e^{-κ'}`, `P_q ≤ 2 C_{S'} ρ_k`) are those of
+  -- `eq:rooted-totals`, and the occurrence condition in terms of `P_q`.
+  have _ := @freeRootedTotal_le
+  have _ := @dependentRootedTotal_le_oldRootedTotal
+  have _ := @occurrence_condition_of_le
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
