@@ -248,9 +248,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
-(`lem:group-covering`(iii)–(iv)). -/
+(`lem:group-covering`(i)–(iv)). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
   have _ := @StepGroup.ofFamily.{0}
+  have _ := @StepGroup.hullPlaces_arcSet.{0}
+  have _ := @StepGroup.connected_bodySites.{0}
+  have _ := @StepGroup.exists_mem_window.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}
