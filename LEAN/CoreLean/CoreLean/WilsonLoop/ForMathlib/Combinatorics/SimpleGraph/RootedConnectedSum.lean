@@ -179,6 +179,16 @@ theorem mono (h : RootedSumLE K p f E) (hp : ∀ v, d v → p v)
   exact (sum_le_sum fun v hv ↦ hm v (hs v hv).2).trans
     (h x s fun v hv ↦ ⟨(hs v hv).1, hp v (hs v hv).2⟩)
 
+/-- **The vertices of weight zero do not contribute to the rooted sums**: it is enough to bound
+the sums over the vertices with a nonzero weight ([WL] `prop:rooted-sums`). -/
+theorem of_ne_zero (h : RootedSumLE K (fun v ↦ p v ∧ f v ≠ 0) f E) : RootedSumLE K p f E := by
+  classical
+  intro x s hs
+  rw [← sum_filter_ne_zero]
+  refine h x _ fun v hv ↦ ?_
+  obtain ⟨hvs, hv0⟩ := mem_filter.1 hv
+  exact ⟨(hs v hvs).1, (hs v hvs).2, hv0⟩
+
 /-- Extend the weights on a set of vertices by zero, preserving the rooted bound
 ([WL] `prop:rooted-sums`). -/
 theorem indicator {U : Set ι}
