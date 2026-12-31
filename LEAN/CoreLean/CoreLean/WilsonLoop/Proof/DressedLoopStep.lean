@@ -42,6 +42,7 @@ public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+import CoreLean.WilsonLoop.Proof.MarkedRootedSum
 public import CoreLean.WilsonLoop.Proof.NewInsertions
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -449,6 +450,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- components and touched members.
   have _ := @DressedLoopForm.IsDressed.rootedSumLE_polymerWeight.{0}
   have _ := @DressedLoopForm.IsDressed.summable_and_tsum_polymerWeight_le.{0}
+  -- [WL] `prop:rooted-sums`(v). After summing the decorations, root the connected
+  -- set at a component containing Δ₀ and mark a member meeting the polymer.
+  have _ := @Cubes.rootedSumLE_component_member.{0}
   -- `eq:old-occurrences`: on every term of the class, `Q_n(𝔅)` is the absolutely
   -- convergent sum over the multiplicities `μ` of the old clusters (the clusters of the reference
   -- gas incompatible with a member of `𝔅`) of `Π_Γ (-φ_n(Γ))^{μ(Γ)} / μ(Γ)!`, and the norm of a
