@@ -26,6 +26,7 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
   membership of the trivial pair used for these estimates.
 * `StepFrame.Run.HasTrivialPairEstimates` combines the signed identity and the estimates
   for all the large-field terms of the last density.
+* `CoreTerm.expNegConst` is the factor `e^{-E}` of the constant of a term.
 
 ## Main statements
 
@@ -37,6 +38,8 @@ of two terms using the numbers `Ẽ` of Core `def:local-density`.
   torus, order and run under `StepFrame.HasTrivialPairData`.
 * `StepFrame.Run.HasTrivialPairEstimates.hasConstantComparison` gives the common
   normalisation of [WL] `eq:constant-difference` for `eq:term-majorant`.
+* `StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm` gives the term majorants of a run,
+  normalised by the term of small fields, with `C_V` chosen before the run.
 
 ## Implementation notes
 
@@ -55,6 +58,8 @@ the label volume, which is at most the volume by descent through the second clas
 noncomputable section
 
 open Finset
+
+open scoped NNReal
 
 namespace CoreLean.WilsonLoop
 
@@ -359,5 +364,49 @@ theorem HasTrivialPairEstimates.hasConstantComparison
       (h.values.regular i hi) (h.values.remainder i hi))
 
 end StepFrame.Run
+
+/-! ### The normalisation by the term of small fields -/
+
+namespace CoreTerm
+
+variable (t : CoreTerm C G n)
+
+/-- **The factor `e^{-E}` of the constant `E` of a term** (Core `eq:density`; [WL] the proof of
+`prop:large-field-weight`, "The normalisation": the terms are divided by `e^{-E^{ℓ₀}}`, the factor
+of the term of small fields). -/
+def expNegConst : ℝ≥0 :=
+  ⟨Real.exp (-t.action.const), (Real.exp_pos _).le⟩
+
+@[simp]
+theorem coe_expNegConst : (t.expNegConst : ℝ) = Real.exp (-t.action.const) :=
+  rfl
+
+theorem expNegConst_ne_zero : t.expNegConst ≠ 0 :=
+  ne_of_gt (Real.exp_pos _)
+
+end CoreTerm
+
+/-- **The common normalisation of the term majorants on the selected run**
+([WL] `eq:constant-difference`, `eq:term-majorant`). Given uniform frame bounds, choose
+`C_V` before the run. Use the same action identification and the same term of small
+fields for all the large-field terms. The identification for the selected actions and
+the pointwise estimate on the support remain inputs from the construction. -/
+theorem StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm (G : GaugeGroup N)
+    [NeZero N] [CompactSpace G.carrier] (E B : ℝ) :
+    ∃ CV : ℝ, 0 ≤ CV ∧
+      ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
+        {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
+        Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
+        (𝓡.last.density.term i₀).label = Label.top C n hn →
+        𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr →
+        ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' A : ℝ),
+          (∀ i : 𝓡.last.density.Index, (𝓡.last.density.term i).label.Z n ≠ ∅ →
+            Φ.HasPointwiseMajorant op heM₁ E₁ β' A (𝓡.last.density.term i) (𝓡.last.form i)) →
+          𝓡.HasTermMajorants heM₁ E₁ β' A CV (𝓡.last.density.term i₀).expNegConst := by
+  obtain ⟨Creg, Cr, hCV, hbounds⟩ := StepFrame.Run.exists_hasTrivialValueBounds G E B
+  refine ⟨Creg + Cr, hCV, ?_⟩
+  intro C Φ op hL s₀ K n hn 𝓡 hdata i₀ htop hform heM₁ E₁ β' A hpoint
+  have h := 𝓡.hasTrivialPairEstimates hCV htop hform (hbounds 𝓡 hdata i₀ htop)
+  exact 𝓡.hasTermMajorants_of_hasPointwiseMajorant hpoint h.hasConstantComparison
 
 end CoreLean.WilsonLoop
