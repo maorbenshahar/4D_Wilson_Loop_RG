@@ -26,8 +26,6 @@ public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 * `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form at interior bonds.
 * `hs_plaq_expMul_sub_one_le_add_four_mul` keeps coefficient one on the old plaquette.
 * `exists_average_nbhd` and `exists_average` are part (i), at the sites of `S` and next to it.
-* `exists_changeOfBase` assembles Supplement `lem:change-of-base`. The comparison of
-  the three averaged forms is isolated in `exists_changeOfBase_forms`.
 
 ## Implementation notes
 
@@ -564,55 +562,5 @@ theorem exists_average [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (H hc hc' D _ (D.add_mem_nbhd hy μ)).2.1, h₂ μ⟩⟩
 
 end ChangeOfBase
-
-open ChangeOfBase
-
-/-- Supplement `lem:change-of-base`(iii), with the threshold chosen below any
-prescribed positive ceiling. The lift is the concrete torus lift of `lem:form-lift`. -/
-theorem exists_changeOfBase_forms [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-        D.Comparison C := by
-  sorry
-
-/-- Supplement `lem:change-of-base`(i)–(iv), with `t` the threshold from
-`lem:two-lattice-current`. Part (iv) retains the sharper constant four. -/
-theorem exists_changeOfBase [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β t : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (ht : 0 < t) :
-    ∃ c C C₁ : ℝ, c ∈ Set.Ioc (0 : ℝ) t ∧ 4 ≤ C ∧ 0 ≤ C₁ ∧
-      ∀ {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c),
-      (∀ y ∈ D.S, D.v y ∈ G.carrier ∧
-        ‖(D.v y : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-        ∀ μ, D.v (y + unit _ μ) ∈ G.carrier ∧
-          ‖(D.v (y + unit _ μ) : Mat) - 1‖ ≤ C₁ * (grid h m (k + 1)).spacing 0 * ‖D.A‖ ∧
-          firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) D.moved μ y = D.V.gauge D.v μ y) ∧
-      (∀ b ∈ innerBondsIn D.X,
-        (grid h m (k + 1)).spacing (D.j + 1) ^ 3 *
-          ‖(D.F.withConfig ((grid h m (k + 1)).spacing 0) D.moved D.X D.J).p b.1 b.2 -
-            D.F.p b.1 b.2‖ ≤ 10 * D.ρ * D.γ) ∧
-      D.Comparison C ∧
-      ∀ α : ℝ, α ≤ 1 → ∀ μ ν x, PlaqIn D.X μ ν x →
-        hs ((plaq D.U μ ν x : Mat) - 1) ≤
-          α * ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 →
-        hs ((plaq D.moved μ ν x : Mat) - 1) ≤ (α + 4 * D.ρ) *
-          ((grid h m (k + 1)).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ 2 := by
-  obtain ⟨d, C₁, hd, hC₁, Hav⟩ := ChangeOfBase.exists_average G hG h
-  obtain ⟨c, C, ⟨hc, hc'⟩, hC, H⟩ := exists_changeOfBase_forms G hG h hβ
-    (show 0 < min t (min d (1 / 18)) by positivity)
-  obtain ⟨ht', hd', hc₀⟩ := show c ≤ t ∧ c ≤ d ∧ c ≤ 1 / 18 by simpa only [le_min_iff] using hc'
-  refine ⟨c, C, C₁, ⟨hc, ht'⟩, hC, hC₁, ?_⟩
-  intro m k _ D
-  have hr := (grid h m (k + 1)).spacing_pos (D.j + 1)
-  have hb (μ x) : (grid h m (k + 1)).spacing (D.j + 1) * ‖D.A μ x‖ ≤ D.ρ :=
-    (mul_le_mul_of_nonneg_left ((norm_le_pi_norm _ _).trans (norm_le_pi_norm _ _)) hr.le).trans
-      D.move
-  refine ⟨Hav hc hd' D, fun _ hmem ↦ pow_three_mul_norm_changeOfBase_p_sub_le
-    (S := grid h m (k + 1)) (j := D.j + 1) (A := D.A) D.gauge hb (D.ρ_le.trans hc₀)
-    D.forms D.size hmem, H D, ?_⟩
-  intro α _ μ ν x hx hp
-  exact hs_plaq_expMul_sub_one_le_add_four_mul ((grid h m (k + 1)).spacing_pos 0)
-    hr (D.ρ_le.trans (hc₀.trans (by norm_num))) D.gauge D.real hb
-    (D.grad _ _ _ hx) (D.grad _ _ _ hx.swap) hp
 
 end CoreLean.WilsonLoop

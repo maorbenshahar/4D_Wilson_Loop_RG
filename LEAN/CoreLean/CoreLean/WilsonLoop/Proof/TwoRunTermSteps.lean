@@ -1,7 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
-import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
