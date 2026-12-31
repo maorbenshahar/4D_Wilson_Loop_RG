@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.ArtefactIncrement
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
+import CoreLean.WilsonLoop.Core.CurrentAffinePart
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -361,6 +362,16 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_iteratedFDeriv_two_inl_inr_le.{0, 0, 0}
   have _ := @Complex.norm_weightedCubic_sub_le.{0, 0, 0}
   have _ := @Complex.norm_inv_pow_three_smul_sub_weightedCubic_le.{0, 0, 0}
+  -- S-lem:two-lattice-current (iii): the remainder of the current at the trivial configuration is
+  -- one function of the unit values on every lattice (Step 1), and that of a field is compared with
+  -- that of its affine part (Step 2).
+  have _ := @pow_three_smul_currentRemainder_one
+  have _ := @differentiable_unitCurrentRemainder_star
+  have _ := @analyticOnNhd_affineCurrentRemainder
+  have _ := @norm_affineCurrentRemainder_le_const
+  have _ := @affineCurrentRemainder_smul_isBigO
+  have _ := @pow_three_smul_currentRemainder_affineForm
+  have _ := @pow_three_mul_norm_currentRemainder_sub_affinePart_le_of_holderBoundOn
   -- S-prop:scalar-defect, the differences
   have _ := @SequenceOperators.firstQ_D0L_on_bondsIn_of_plaqBoundHS
   have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
