@@ -25,6 +25,7 @@ public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
+import CoreLean.WilsonLoop.Proof.TwoRunFreeData
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
@@ -399,6 +400,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `lem:two-run-free-data`, for `prop:two-run-density-operation`: the comparison of the
+  -- layers and of the free data, from the differences of the multipliers at single bonds.
+  have _ := @norm_sub_le_of_single_gradient_tests.{0, 0}
+  have _ := @CubeSystem.IsFreeDataRegion.norm_val_sub_le_of_single_gradient_tests
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
