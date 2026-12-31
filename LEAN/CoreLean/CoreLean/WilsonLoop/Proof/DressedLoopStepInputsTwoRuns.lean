@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.StageLogPeak
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -205,6 +206,14 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`.
   have _ := @CubeTestParams.posPart_boxTestFactor_sub_le
+  -- Supplement `sec:two-run-density-operation`, the shells `δ'_j ≤ ‖P_j‖_∞ ≤ δ'_j + η` after
+  -- `eq:excess-tests`: the stage average over the sharp set of the largest logarithm, its
+  -- maximising bond, and the measurability of the integrand on the orbit of the stage group.
+  have _ := @Label.IsSmallOld.stageGaugeAverage_eq_setIntegral
+  have _ := @Label.IsSmallOld.exists_mem_norm_bondLog_eq_stageLogPeak
+  have _ := @Label.IsSmallOld.measurable_stageLogPeak_stageGaugeTransform
+  have _ := @Label.IsSmallOld.measurable_stageSoftFactor_stageGaugeTransform
+  have _ := @Label.measurable_stageGaugeFixing_stageGaugeTransform
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
