@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
@@ -230,6 +231,16 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase_forms
   trivial
 
+/-- Supplement `prop:dressed-loops-two-runs`, the interactions of the two runs for a fixed
+compatible list, before the summation of the stopped word.
+
+Cited by `exists_isFullyDressedLoop_newLoop`; an input of the pair estimates
+`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+theorem twoRunInputs_contact_interaction : True := by
+  have _ := @ClusterGas.norm_exp_contact_le.{0, 0}
+  have _ := @ClusterGas.norm_exp_contact_sub_le.{0, 0}
+  trivial
+
 end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
@@ -354,6 +365,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_affine_counterterms
   have _ := @twoRunInputs_straight_lift
   have _ := @twoRunInputs_change_of_base
+  have _ := @twoRunInputs_contact_interaction
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
