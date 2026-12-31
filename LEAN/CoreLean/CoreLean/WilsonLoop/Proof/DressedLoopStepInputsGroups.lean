@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.PolymerComponentSum
 import CoreLean.WilsonLoop.Proof.PolymerExponent
 public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
+import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -274,6 +275,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight : True := by
   have _ := @CubeGrid.exists_clusterWeight_majorant.{0}
   have _ := @StepGroup.clusterBounds_of_weightedClusterBound.{0}
   have _ := @StepGroup.exists_clusterBounds_clusterWeight.{0}
+  -- Use the same polymer weight for `lem:group-weight` and the bound after `eq:root-reduction`.
+  have _ := @DressedLoopForm.IsDressed.exists_polymerWeight_majorant.{0}
   trivial
 
 /-- `prop:regrouping`, the bijection `t ↦ 𝔉`: for groups whose links, vacuum occurrences and old
