@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
+import CoreLean.WilsonLoop.Core.AlignedPairBoxes
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -353,6 +354,10 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @RegularConditions.four_mul_le
   have _ := @RegularConditions.nonneg
   have _ := @norm_sub_le_of_differentiableOn_regularDisc.{0}
+  -- `lem:regular-real-points`: the sites and the real boxes of the Hölder numbers within `6a₀` of
+  -- the sites of `X` lie in `X⁺`.
+  have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
+  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
