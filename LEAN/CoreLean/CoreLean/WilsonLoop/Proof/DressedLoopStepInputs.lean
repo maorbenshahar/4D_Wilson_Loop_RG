@@ -32,6 +32,7 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
+public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -290,12 +291,16 @@ of the step about the real configurations (`lem:complexified-covariance` starts 
 `(b)`: the background with its current is a point of `𝒮_{n+1}(U_{n+1})` for `γ` small, on the
 terms without large-field regions.  On the terms with large-field regions the background pair
 lies in the space of the step by its definition (Core `prop:chain-membership`(i), [WL]
-`sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`. -/
+`sec:old-regions`), not in `𝒮_{n+1}(U_{n+1})`.  For the Schwarz estimate of `prop:new-deviation`
+the Cauchy radius of `eq:cauchy-constants` and the background pair on the dependence set are
+taken for the same small `γ`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
+  have _ := @PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd
+  have _ := @PreCouplingConstants.eventually_mem_of_stepNbhd_subset
   trivial
 
 /-- The bounds of the dressed loops of `F_{n+1} T ϱ^h_n`, before the operation of the step `n + 1`
