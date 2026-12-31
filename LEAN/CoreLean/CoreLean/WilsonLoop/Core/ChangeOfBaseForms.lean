@@ -392,9 +392,9 @@ theorem plaqBoundHS_moved [NeZero N] (hc : c ≤ 1) {R : Set (Site Fine)} (hR : 
   have hx' : PlaqIn D.X μ ν x := ⟨hR hx.1, hR hx.2.1, hR hx.2.2.1, hR hx.2.2.2⟩
   have h₁ := hs_plaq_expMul_sub_one_le_add_four_mul
     (α := 4 * c / ((fine).spacing 0 / (fine).spacing (D.j + 1)) ^ 2)
-    (R := Set.univ) ha hr (D.ρ_le.trans hc) (fun i z _ _ ↦ D.gauge i z) (fun i z _ _ ↦ D.real i z)
-    (fun i z _ _ ↦ (mul_le_mul_of_nonneg_left (Form1.norm_apply_le D.A i z) hr.le).trans D.move)
-    ⟨trivial, trivial, trivial, trivial⟩ (D.grad _ _ _ hx') (D.grad _ _ _ hx'.swap)
+    ha hr (D.ρ_le.trans hc) D.gauge D.real
+    (fun μ x ↦ (mul_le_mul_of_nonneg_left (Form1.norm_apply_le D.A μ x) hr.le).trans D.move)
+    (D.grad _ _ _ hx') (D.grad _ _ _ hx'.swap)
     ((hU μ ν x hx).trans_eq (div_mul_cancel₀ _ (by positivity)).symm)
   rw [add_mul, div_mul_cancel₀ _ (by positivity)] at h₁
   refine h₁.trans ?_

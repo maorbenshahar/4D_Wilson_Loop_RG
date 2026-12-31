@@ -23,11 +23,13 @@ public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 
 * `norm_changeOfBaseE_add_commutator_le` and `norm_changeOfBaseE_le` estimate the
   change of transport, with `E = -efun`.
-* `pow_three_mul_norm_Ds2_add_D0_sub_expMul_le` is part (ii) at one bond, reading the field and
-  the forms at that bond only; `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form
-  at interior bonds.
-* `hs_plaq_expMul_sub_one_le_add_four_mul` keeps coefficient one on the old plaquette; it reads
-  the field and the form on the bonds of a region only.
+* `pow_three_mul_norm_Ds2_add_D0_sub_expMul_le` is part (ii) at one bond `(μ, x)`: it reads the
+  link and the form at `(μ, x)`, the three backward links `U_ν(x - e_ν)` and values
+  `A_ν(x - e_ν)` (`ν ≠ μ`), the three plaquette values `K_{νμ}(x - e_ν)` and `ψ(x + e_μ)`;
+  `pow_three_mul_norm_changeOfBase_p_sub_le` estimates the third form at interior bonds.
+* `hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn` keeps coefficient one on the old plaquette
+  of a region, reading the field and the form on the bonds of the region only;
+  `hs_plaq_expMul_sub_one_le_add_four_mul` is its form for a gauge field on the whole torus.
 * `exists_average_nbhd` and `exists_average` are part (i), at the sites of `S` and next to it.
 
 ## Implementation notes
@@ -153,8 +155,9 @@ private theorem scaled_efun_le (ha : 0 < a) (har : a ≤ r) (hρ : ρ ≤ 1 / 18
     _ ≤ _ := by gcongr; linarith
 
 /-- Supplement `lem:change-of-base`(ii) at one bond `(μ, x)`: the change of
-`D^*_U K + D_U ψ` under `U ↦ e^{iaA}U`. Only the links, the values of `A` and of `K` on the
-bonds `(μ, x)`, `(ν, x - e_ν)` and the value of `ψ` at `x + e_μ` are read. -/
+`D^*_U K + D_U ψ` under `U ↦ e^{iaA}U`. Only these values are read: the link `U_μ(x)` and the
+value `A_μ(x)`; for the three directions `ν ≠ μ`, the backward links `U_ν(x - e_ν)`, the values
+`A_ν(x - e_ν)` and the plaquette values `K_{νμ}(x - e_ν)`; and the value `ψ(x + e_μ)`. -/
 theorem pow_three_mul_norm_Ds2_add_D0_sub_expMul_le (ha : 0 < a) (har : a ≤ r)
     (hρ : ρ ≤ 1 / 18) {U : Config N n} {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n}
     {μ : Fin 4} {x : Site n} (hUμ : U μ x ∈ G.carrier)
@@ -234,8 +237,9 @@ private theorem hs_product_le [NeZero N] {u v s t : GLN} (hu : IsU u) (hv : IsU 
 
 /-- Supplement `lem:change-of-base`(iv), with the explicit constant four, at a plaquette of a
 region `R`. The links of `U` and the values of `A` are read on the four bonds of the plaquette;
-they are asked on the bonds of `R` (`R = univ` for a gauge field and a form on the whole torus). -/
-theorem hs_plaq_expMul_sub_one_le_add_four_mul [NeZero N] [NeZero n]
+they are asked on the bonds of `R` only. `hs_plaq_expMul_sub_one_le_add_four_mul` is the case
+`R = univ`. -/
+theorem hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn [NeZero N] [NeZero n]
     {U : Config N n} {A : Form1 N n} {R : Set (Site n)}
     {α : ℝ} (ha : 0 < a) (hr : 0 < r) (hρ : ρ ≤ 1)
     (hU : ∀ i z, z ∈ R → z + unit n i ∈ R → U i z ∈ G.carrier)
@@ -277,6 +281,21 @@ theorem hs_plaq_expMul_sub_one_le_add_four_mul [NeZero N] [NeZero n]
     (mul_le_mul (mul_le_mul_of_nonneg_left (small h₁) (by norm_num)) (small h₂)
       (norm_nonneg _) (by positivity))) (diff h₂ h₁ h₃' hν))).trans ?_
   nlinarith [mul_nonneg (sq_nonneg (a / r)) (mul_nonneg hρ₀ (sub_nonneg.mpr hρ))]
+
+/-- Supplement `lem:change-of-base`(iv), with the explicit constant four, for a gauge field and a
+form in `𝔤` on the whole torus. -/
+theorem hs_plaq_expMul_sub_one_le_add_four_mul [NeZero N] [NeZero n]
+    {U : Config N n} {A : Form1 N n}
+    {α : ℝ} (ha : 0 < a) (hr : 0 < r) (hρ : ρ ≤ 1) (hU : IsGField G U)
+    (hA : ∀ μ x, A μ x ∈ G.lie) (hb : ∀ μ x, r * ‖A μ x‖ ≤ ρ)
+    {μ ν : Fin 4} {x : Site n}
+    (hμ : r ^ 2 * ‖gradU a U A (μ, ν) x‖ ≤ ρ)
+    (hν : r ^ 2 * ‖gradU a U A (ν, μ) x‖ ≤ ρ)
+    (hp : hs ((plaq U μ ν x : Mat) - 1) ≤ α * (a / r) ^ 2) :
+    hs ((plaq (expMul a A U) μ ν x : Mat) - 1) ≤ (α + 4 * ρ) * (a / r) ^ 2 :=
+  hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn (R := Set.univ) ha hr hρ
+    (fun i z _ _ ↦ hU i z) (fun i z _ _ ↦ hA i z) (fun i z _ _ ↦ hb i z)
+    ⟨trivial, trivial, trivial, trivial⟩ hμ hν hp
 
 open MultiscaleAverages RelativeAverage AverageHolo RegularAverages ConcretePairing
 

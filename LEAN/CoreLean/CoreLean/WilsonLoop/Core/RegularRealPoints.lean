@@ -35,8 +35,8 @@ it are controlled by Supplement `lem:change-of-base`.
 
 * Parts (i) and (ii) are proved at the bonds and plaquettes of `X⁺` directly from the bond-local
   forms of `lem:change-of-base`(ii), (iv) (`pow_three_mul_norm_Ds2_add_D0_sub_expMul_le`,
-  `hs_plaq_expMul_sub_one_le_add_four_mul`), with the form `A'_ϑ` of the family given on the whole
-  torus but bounded on `X⁺` only; no cut-off of `A'_ϑ` is needed there.
+  `hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn`), with the form `A'_ϑ` of the family given
+  on the whole torus but bounded on `X⁺` only; no cut-off of `A'_ϑ` is needed there.
 * The local gauges need a torus on which the cube of half-width `6a₀` does not wrap around
   (`2 ≤ m_𝕋 + k` for run A); the Supplement takes this for granted.
 * Not yet here: the norm `‖𝔰''_ϑ‖^B_{β_b,1}` of (ii), the comparison (iii) (through
@@ -72,17 +72,6 @@ theorem LocalGauge.mono {U : Config N n} {R : Set (Site n)} {a r c c' : ℝ}
   obtain ⟨u, B, hu, hB⟩ := h
   exact ⟨u, B, hu, fun μ x hx hx' ↦ ⟨(hB μ x hx hx').1, (hB μ x hx hx').2.1.trans hc,
     (hB μ x hx hx').2.2⟩⟩
-
-/-- Two integer offsets which are closer than the size of the torus in each coordinate and
-give the same site are equal. -/
-theorem eq_of_ofs_eq [NeZero n] {y : Site n} {v v' : Fin 4 → ℤ} (h : ofs y v = ofs y v')
-    (hv : ∀ σ, |v σ - v' σ| < n) : v = v' := by
-  funext σ
-  have e := congrFun h σ
-  simp only [ofs, Pi.add_apply, add_right_inj] at e
-  rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at e
-  have := Int.eq_zero_of_abs_lt_dvd e (by rw [abs_sub_comm]; exact hv σ)
-  linarith
 
 /-- The offsets of a cube of half-width `w` have `ℓ¹`-size at most `4w`. -/
 theorem natAbs_sum_le_of_inBox {w : ℤ} {v : Fin 4 → ℤ}
@@ -139,7 +128,7 @@ theorem exists_localGauge_boxR (G : GaugeGroup N) (hG : IsClosed G.mats) :
   choose! off hoffBox hoffEq using fun z (hz : z ∈ R) ↦ hz
   have hoff {z : Site n} (hz : z ∈ R) {v : Fin 4 → ℤ}
       (hv : LatticePaths.InBox (fun _ ↦ -w) (fun _ ↦ w + 1) v) (e : z = ofs y v) : off z = v := by
-    refine eq_of_ofs_eq ((hoffEq z hz).symm.trans e) fun σ ↦ ?_
+    refine AxialRegular.ofs_inj_lt y ((hoffEq z hz).symm.trans e) fun σ ↦ ?_
     have h₁ := hoffBox z hz σ
     have h₂ := hv σ
     simp only at h₁ h₂
@@ -200,7 +189,9 @@ namespace RegularConditions
 variable {L : ℕ} {rG ccb Ccb α₁ αr : ℝ} (h : RegularConditions N L rG ccb Ccb α₁ αr)
 include h
 
-/-- `C_cb α₁ ≤ 1/2`, so that `w_j ≥ 1/(C_cb α₁) ≥ 2` (Supplement `lem:regular-real-points`(iii)). -/
+/-- `C_cb α₁ ≤ 1/2` (Supplement `lem:regular-real-points`(iii)). The source takes its constants
+positive, and then `w_j ≥ 1/(C_cb α₁) ≥ 2`; this reciprocal form needs `0 < C_cb α₁`, so only the
+product bound is stated. -/
 theorem mul_le_half : Ccb * α₁ ≤ 1 / 2 := h.rel.trans h.half
 
 /-- `4α₁ ≤ α_r` for `C_cb ≥ 4`, the condition of `lem:regular-real-points`(i). -/
@@ -432,14 +423,14 @@ theorem IsRegularFamily.cfg_mem (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ 
 `U'_ϑ = e^{ia_{-1}A'_ϑ}U` on `X⁺` are at most `(3/2)α_r(a_{-1}/a_j)²`, which is
 `(3/2)L⁻²α_r(a_{-1}/a_{j-1})²`, the bound of Supplement `def:two-run-step`(iv) for the step from
 `a_{j-1}` to `a_j` with the number `(3/2)L⁻²α_r`. From Supplement `lem:change-of-base`(iv) with
-`C_cb = 4` (`hs_plaq_expMul_sub_one_le_add_four_mul`); of `eq:regular-conditions` this uses
-`C_cbα₁ ≤ α_r` and `α₁ ≤ 2c_cb ≤ 2` only. -/
+`C_cb = 4` (`hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn`); of `eq:regular-conditions` this
+uses `C_cbα₁ ≤ α_r` and `α₁ ≤ 2c_cb ≤ 2` only. -/
 theorem IsRegularFamily.hs_plaq_cfg_sub_one_le (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U F)
     (hα : 4 * α₁ ≤ αr) (hα₁ : α₁ ≤ 2) (ht : t ∈ Icc (-2 : ℝ) 2) {μ ν : Fin 4}
     {x : Site (SequenceAverages.N0 s.fine)} (hμν : μ ≠ ν) (hx : PlaqIn W μ ν x) :
     hs ((CoreLean.plaq ((F t).cfg U) μ ν x : Mat) - 1) ≤
       3 / 2 * αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2 := by
-  have H := hs_plaq_expMul_sub_one_le_add_four_mul (a0_pos s.fine)
+  have H := hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn (a0_pos s.fine)
     (Lattices.sp_pos (k := s.fine.k) s.fine.Lpos (j + 1)) (ρ := α₁ / 2) (by linarith)
     (fun i z hz hz' ↦ h.real_mem i z ⟨hz, hz'⟩) (fun i z hz hz' ↦ (h.real t ht).A i z ⟨hz, hz'⟩)
     (fun i z hz hz' ↦ h.sp_mul_norm_A_le ht ⟨hz, hz'⟩) hx (h.sp_sq_mul_norm_gradU_le ht hx)

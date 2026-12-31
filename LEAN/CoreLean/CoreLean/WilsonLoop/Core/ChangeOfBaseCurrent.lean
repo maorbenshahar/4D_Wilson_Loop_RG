@@ -443,8 +443,7 @@ theorem exists_changeOfBase [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     D.forms D.size hmem, H D, ?_⟩
   intro α _ μ ν x hx hp
   exact hs_plaq_expMul_sub_one_le_add_four_mul ((grid h m (k + 1)).spacing_pos 0)
-    hr (D.ρ_le.trans (hc₀.trans (by norm_num))) (R := Set.univ) (fun i z _ _ ↦ D.gauge i z)
-    (fun i z _ _ ↦ D.real i z) (fun i z _ _ ↦ hb i z) ⟨trivial, trivial, trivial, trivial⟩
+    hr (D.ρ_le.trans (hc₀.trans (by norm_num))) D.gauge D.real hb
     (D.grad _ _ _ hx) (D.grad _ _ _ hx.swap) hp
 
 end WilsonLoop
