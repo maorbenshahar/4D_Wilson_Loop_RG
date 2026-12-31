@@ -36,6 +36,8 @@ import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 import CoreLean.WilsonLoop.Core.InterpolatedConditionedTerm
 import CoreLean.WilsonLoop.Proof.TwoRunFreeData
+public import CoreLean.WilsonLoop.Proof.TwoRunRemainder
+public import CoreLean.WilsonLoop.Proof.TwoRunSelection
 
 /-!
 # The parts of the bounds on two runs which are not at the stopping step — [WL] §9–§11
@@ -498,6 +500,19 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- layers and of the free data, from the differences of the multipliers at single bonds.
   have _ := @norm_sub_le_of_single_gradient_tests.{0, 0}
   have _ := @CubeSystem.IsFreeDataRegion.norm_val_sub_le_of_single_gradient_tests
+  -- S-prop:two-run-remainder(i), (iii) with (ii), S-prop:two-run-parameter-fields,
+  -- S-prop:two-run-gradients: the fine action of a step of two runs.
+  have _ := @RetainedUnit.restrictStarW_succ
+  have _ := @RetainedUnit.DsetW_succ
+  have _ := @RetainedUnit.hmapW_succ
+  have _ := @RetainedUnit.CmapW_succ
+  have _ := @TwoRunStep.UnitFrame.gaugeTerm_eq
+  have _ := @TwoRunStep.UnitFrame.VJ_eq.{0}
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le
+  have _ := @TwoRunStep.exists_norm_cubeAction_data_sub_le_complex
+  -- The numbers and the walk families of a step of two runs.
+  have _ := @TwoRunStep.exists_twoRunStep
+  have _ := @IsWalkStep.isWalkGeometry
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
