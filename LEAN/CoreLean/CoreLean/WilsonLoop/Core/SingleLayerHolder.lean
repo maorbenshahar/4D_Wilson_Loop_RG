@@ -16,8 +16,9 @@ compared here with bounds at the sites and at the pairs of sites of `Y`:
 
 * a pair at a distance less than `a_n` in every direction lies in one enlarged block
   (`exists_detB_dinf_lt`), so the norm bounds its Hölder quotient;
-* a pair which lies in no common block has the `ℓ¹`-distance `a_n`, and its Hölder quotient is
-  bounded by the values, which costs a factor `2`.
+* among the pairs of the Hölder quotient, those with `0 < |x - x'|₁ ≤ a_n`, a pair which lies in no
+  common block has the `ℓ¹`-distance `a_n`; for a gauge field the transport is unitary, and the
+  transported difference is at most twice the bound of the values.
 
 ## Main statements
 

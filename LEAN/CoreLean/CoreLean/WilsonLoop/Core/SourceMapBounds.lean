@@ -1,8 +1,10 @@
 module
 
+public import CoreLean.PairManifoldHolo
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 public import CoreLean.WilsonLoop.Core.RegularAverages
 public import CoreLean.WilsonLoop.Core.ResponseDecay
+public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 
@@ -44,6 +46,18 @@ bounds with the norms.
 open scoped Matrix.Norms.L2Operator
 
 noncomputable section
+
+namespace CoreLean.PairTerms
+
+open Lattices SeqDom LatticePaths
+
+/-- A site is in the finite set `finFine S Z` if and only if its point is in `Z`. -/
+@[simp]
+theorem mem_finFine {S : SeqDom} {Z : Set (Tor (ellT S.L S.mT))}
+    {x : Site (SequenceAverages.N0 S)} : x ∈ finFine S Z ↔ S.ef x ∈ Z := by
+  simp [finFine, RetainedSmallField.fineSet]
+
+end CoreLean.PairTerms
 
 namespace CoreLean.Lattices.SeqDom.IsLocalShift
 
@@ -139,15 +153,6 @@ theorem curvature_eq (α : ℝ) :
   rw [← A.sp_shift n, show sp A.L (A.k + 1) (n + 1) = (A.L : ℝ) ^ (n + 1) * a0 sh.fine from rfl,
     div_mul_cancel_right₀ ha, inv_pow, div_eq_mul_inv]
 
-/-- The sites of run B in `Y`. -/
-def finsetB (Y : Set (Tor (ellT A.L A.mT))) : Finset (Site Fine) :=
-  (Set.toFinite (sh.fine.ef ⁻¹' Y)).toFinset
-
-@[simp]
-theorem mem_finsetB {Y : Set (Tor (ellT A.L A.mT))} {x : Site Fine} :
-    x ∈ sh.finsetB Y ↔ sh.fine.ef x ∈ Y :=
-  Set.Finite.mem_toFinset _
-
 /-! ### The averages -/
 
 section Average
@@ -166,11 +171,12 @@ theorem isRegularAverage_siteNbhd (hU : LatticeKappa.IsGField G U) (hα : 0 ≤ 
     (hP : PlaqBoundHS U (sh.fine.ef ⁻¹' YB) (α / ((A.L : ℝ) ^ (n + 1)) ^ 2)) {y : Site Coarse}
     (hy : A.ef (y.cast toA) ∈ YA) :
     IsRegularAverage (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) G U avg[U]
-      (siteNbhd {y} (A.L ^ n + 2)) (sh.finsetB YB) (α / ((A.L : ℝ) ^ (n + 1)) ^ 2) where
+      (siteNbhd {y} (A.L ^ n + 2)) (PairTerms.finFine sh.fine YB)
+      (α / ((A.L : ℝ) ^ (n + 1)) ^ 2) where
   isGField := hU
   nonneg := by positivity
-  plaq_le := hP.mono (fun _ hx ↦ sh.mem_finsetB.1 hx) le_rfl
-  collar z hz x hx := sh.mem_finsetB.2 (sh.ef_mem_of_mem_siteNbhd hn hY hy hz hx)
+  plaq_le := hP.mono (fun _ hx ↦ PairTerms.mem_finFine.1 hx) le_rfl
+  collar z hz x hx := PairTerms.mem_finFine.2 (sh.ef_mem_of_mem_siteNbhd hn hY hy hz hx)
   avg_eq κ z _ _ := Mcfg_apply_eq_avgM_of_loopsIn (fun _ _ _ ↦ trivial) fun _ _ ↦ rfl
 
 /-- **The Hölder norm of an average, in the norm of run B**: the common step for the averages of
@@ -231,18 +237,19 @@ theorem retainedTripleSetHolder_average_le (hU : LatticeKappa.IsGField G U) (hα
       rw [pow_zero, Nat.sub_self, Nat.mul_zero, Nat.le_zero, Blocks.dinf_eq_zero] at hd
       simp [hd, Transports.d1_self] at h₀
     have hreg := sh.isRegularAverage_siteNbhd hU hα hn hY hP hy
-    have hfin : HolderBoundOn U (sh.finsetB YB) (sh.finsetB YB) ((2 * hS A + 1) * A.L ^ n)
-        cell f (2 * (H / P)) β₀ := by
+    have hsub (x : Site Fine) (hx : x ∈ PairTerms.finFine sh.fine YB) : sh.fine.ef x ∈ YB :=
+      PairTerms.mem_finFine.1 hx
+    have hfin : HolderBoundOn U (PairTerms.finFine sh.fine YB) (PairTerms.finFine sh.fine YB)
+        ((2 * hS A + 1) * A.L ^ n) cell f (2 * (H / P)) β₀ := by
       rw [← L_eq A, ← pow_succ', hPdef, hunit]
-      exact holderBoundOn_of_retainedTripleSetHolder (S := sh.fine) hB hU.gauge
-        (fun x hx ↦ sh.mem_finsetB.1 hx) cell
+      exact holderBoundOn_of_retainedTripleSetHolder (S := sh.fine) hB hU.gauge hsub cell
     have hmem {z : Site Coarse} (hz : Blocks.dinf z y ≤ A.L ^ n + 2) :
         z ∈ siteNbhd {y} (A.L ^ n + 2) := mem_siteNbhd.2 ⟨y, Finset.mem_singleton_self y, hz⟩
     have hr : 0 < (Blocks.d1 y y' : ℝ) / (A.L : ℝ) ^ n := div_pos (by exact_mod_cast h₀)
       (by positivity)
     have hr₁ : (Blocks.d1 y y' : ℝ) / (A.L : ℝ) ^ n ≤ 1 :=
       (div_le_one (by positivity)).2 (by exact_mod_cast h₁)
-    refine (hhol _ _ _ _ hreg hfin (fun i x hx ↦ hf i x (sh.mem_finsetB.1 hx)) i y y' γ
+    refine (hhol _ _ _ _ hreg hfin (fun i x hx ↦ hf i x (hsub x hx)) i y y' γ
       (hmem (by simp)) (hmem ?_) hγ h₀ h₁ fun z hz ↦ ?_).trans ?_
     · rw [Blocks.dinf_comm]
       exact (Blocks.dinf_le_d1 y y').trans (h₁.trans (Nat.le_add_right _ _))
@@ -282,13 +289,9 @@ private theorem exists_curvature_bound [NeZero N] (hG : IsClosed G.mats) :
 
 /-- The size of the torus of run A: `4 L^n` is less than its number of sites per side. -/
 theorem four_mul_pow_lt_coarse (hn : n ≤ A.k) : 4 * A.L ^ n < Coarse := by
-  have h₁ : 3 * A.L ^ n ≤ A.L ^ (A.mT + A.k) := by
-    calc 3 * A.L ^ n ≤ A.L * A.L ^ n := Nat.mul_le_mul_right _ A.three_le_L
-      _ = A.L ^ (n + 1) := (pow_succ' _ _).symm
-      _ ≤ _ := Nat.pow_le_pow_right A.Lpos (by have := A.one_le_mT; omega)
-  have h₂ : Coarse = 2 * A.L ^ (A.mT + A.k) := by rw [nn, ← L_eq, Nat.add_sub_cancel]
-  have h₃ : 0 < A.L ^ n := pow_pos A.Lpos n
-  omega
+  rw [nn_succ_succ (hS A) A.mT A.k 0, ← show SequenceAverages.N0 A = nn (hS A) A.mT A.k 0 from rfl,
+    SequenceAverages.N0_eq]
+  exact Scales.four_mul_pow_lt_size ⟨A.L, A.L_odd, A.three_le_L, A.k, A.mT, A.one_le_mT⟩ hn
 
 end Average
 
