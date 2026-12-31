@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
+public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
@@ -232,8 +233,16 @@ theorem exists_fieldB_mem_lie :
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
       T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c → ∀ μ x, T.fieldB Yc σ s 𝔟 μ x ∈ G.lie := by
-  have _ := @TwoRunFamilies.IsStepAt.opsRealB
-  sorry
+  obtain ⟨c, hc, H⟩ := exists_isRealRemainderAt_quadB hG ν
+  have hE := Real.exp_pos (112 * ν.κfam)
+  refine ⟨min c (ν.c₁₂ / Real.exp (112 * ν.κfam)), lt_min hc (div_pos ν.c₁₂_pos hE), ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hle
+  have hα : T.α ≤ c := by linarith [T.γ_nonneg, hT.trans (min_le_left _ _)]
+  have hs := h𝔟.isParameter
+  refine ParameterFamilies.solution_mem_lie hs.isDefinedAtB (T.opsRealB Yc σ s hs h𝔟.im_eq_zero)
+    T.gauge T.realB (H T hα Yc σ s hs) ⟨fun b hb ↦ G.lie_subset_lieC (h𝔟.mem b hb), ?_⟩ h𝔟.mem
+  rw [one_mul, T.numB.c₁₂_eq, ← le_div_iff₀' hE]
+  exact hle.trans (min_le_right _ _)
 
 variable (hG ν) in
 /-- **The residual**, Supplement `eq:parameter-residual`: the averaged field of run B is the

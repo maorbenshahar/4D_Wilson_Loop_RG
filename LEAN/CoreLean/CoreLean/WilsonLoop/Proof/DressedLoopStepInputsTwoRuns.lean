@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -18,10 +19,12 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
-import CoreLean.WilsonLoop.Core.FirstAverageRows
+import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
+import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
+import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -29,9 +32,9 @@ public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.SourceCutoff
+import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.SquareAverageRows
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
-import CoreLean.WilsonLoop.Core.TranslatedPlaquetteTests
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.StraightLiftConfig
@@ -70,6 +73,7 @@ import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
+import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
 import CoreLean.WilsonLoop.Proof.StageLogPeak
 
@@ -111,13 +115,10 @@ theorem twoRunInputs_moved_remainder : True := by
   -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
   -- of `S`, for `exists_twoLatticeCurrent_data` and `exists_twoLatticeCurrent_bond`.
   have _ := @IsFieldOfSize.current_data_oscillation_le
-  -- Supplement `lem:two-lattice-current` (ii) and (iii), for `lem:difference-trivial-base`:
-  -- the means of the field and its first differences at fixed translates.
-  have _ := @exists_firstQ_one_rows
-  have _ := @exists_firstQ_one_differences
-  -- Supplement `lem:two-lattice-current`(ii), the Hölder tests at the translated pairs, for
-  -- `holderBoundOn_firstQ_one`.
-  have _ := @HolderBoundOn.translate_firstBlock
+  -- Supplement `lem:two-lattice-current`(ii) for `Q₁𝐀`, for `lem:difference-trivial-base`: the
+  -- two suprema and the Hölder quotient, from the means of the field and its first differences.
+  have _ := @IsFieldOfSize.firstQ_one_le
+  have _ := @HolderBoundOn.gradU_firstQ_one
   trivial
 
 /-- S-lem:tensor-divergence for S-prop:two-run-gradients, with the divergence between the two
@@ -239,7 +240,8 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
   trivial
 
-/-- Supplement `prop:two-run-parameter-fields`, the residual and the shifted source.
+/-- Supplement `prop:two-run-parameter-fields`: the residual, the shifted source, and the
+Hölder bounds of the averaged source forms of `eq:divergence-source-map`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -250,6 +252,7 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `lem:two-run-parameter-operators`, the estimate of `G̃`: a source in divergence form, cut off
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
@@ -360,6 +363,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- gauge action of a stage at two axial references with the same fluctuation, at the mean
   -- transports of a holomorphic chart, `C (δ'_j)² ξ_n` per site, for (K6).
   have _ := @Scales.abs_re_complexGaugeFixing_sub_le.{0, 0}
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`): the shell at the marked stage inside the integral over all the variables
+  -- of the stages, the other coordinates on their balls, for `prop:two-run-density-operation`
+  -- and `prop:two-run-stopping`.
+  have _ := @Label.lintegral_stageOther_le_of_exists_mem_shell
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
@@ -409,6 +417,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
   have _ := @twoRunInputs_moved_families
+  -- Supply the data from the local bounds at a real point of the family.
+  have _ := @ChangeOfBase.exists_data_of_local
   have _ := @exists_changeOfBase
   have _ := @exists_changeOfBase_forms
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
@@ -439,6 +449,9 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
+  -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
+  have _ := @RetainedSmallField.DivergenceFormsOn.comb_of_mul_norm_le_one
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights

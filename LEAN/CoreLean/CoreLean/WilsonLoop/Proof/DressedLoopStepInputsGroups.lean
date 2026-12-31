@@ -5,10 +5,12 @@ public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedCon
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
+import CoreLean.WilsonLoop.Proof.InsertionTransport
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
@@ -98,6 +100,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
   have _ := @PairOn.HolomorphicOn.sub_smul.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
+  -- `eq:group-product`: the transports between the factors of a contraction cost `e^{a r n(W)}`,
+  -- each traversal once; along all the intervals this bounds the subtracted transport.
+  have _ := @InsertionGroup.norm_tprod_transportC_le.{0}
+  have _ := @StepGroup.prodSize_transport_le.{0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
@@ -425,6 +431,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @DressedLoopForm.termFactor_clusterNumber.{0}
   have _ := @PreGroupingTerm.IsValid.termFactor_toConstituents.{0, 0}
   have _ := @PreGroupingTerm.hasSum_regrouping_termFactor_mul_of_summable_norm.{0, 0}
+  -- The norms of the factors of one group are at most the product of `eq:group-product`,
+  -- before the transports (`lem:group-weight`).
+  have _ := @StepGroup.eNorm_termFactor_mul_le_factorProduct.{0, 0}
   trivial
 
 /-- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,

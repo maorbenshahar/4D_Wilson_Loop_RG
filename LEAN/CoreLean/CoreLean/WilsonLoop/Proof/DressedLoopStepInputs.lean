@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
@@ -36,11 +37,13 @@ public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 import CoreLean.WilsonLoop.Proof.MarkedWordParity
+import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -143,6 +146,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_member_radius : True := by
   -- `ϖ` in `cor:production-bound` (`ClassParameterConstants.eventually_productionBound_le`).
   have _ := @eventually_div_min_stepRadius_le
   have _ := @PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le
+  -- `ε_H` depends on the representations (`eq:epsilon-h`): take it at `z = E.repConst` and use the
+  -- half test and the rate at the steps with `ĝ_n ≤ γ_♯(z)`, up to the stopping step.
+  have _ := @PreCouplingConstants.exists_stoppingCouplingBound_memberRadius
   trivial
 
 /-- [WL] `prop:marked-polymers`, `prop:marked-size` on ℓ₀.
@@ -366,6 +372,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- its set `Q` and side `b` are those of the Schwarz estimate, for a small and a large `x`
   have _ := @InsertionGroup.exists_gauge_data_of_comparisonRegion.{0}
   have _ := @InsertionGroup.exists_gauge_data_of_mul_lt.{0}
+  -- the estimate for the flat-subtracted insertion at the pair of the background, from the gauge
+  -- data on the dependence set in the case `x < c_an ᾱ`, and for a group made at the step
+  have _ := @InsertionGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
+  have _ := @StepGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -525,6 +535,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- The background of the premise of `eq:theorem-two` at one coupling: all its layers at `ε`,
   -- `W⁺` with its collar and the background critical there, at every order up to `n = k`.
   have _ := @PreCouplingConstants.exists_layerPlaquettesLE_and_isCritical_background
+  -- The first family (`h₁` of `re_regularPart_add_re_rPart_le_sum_cellCost_of_scales`) on the
+  -- terms of the run: for `E ≥ E₀ > 0` and bounded `β_j`, at one coupling.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le
+  -- The same with the bounds `K_b ε̄_j` alone, for the histories which are not fields of a run.
+  have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le_of_layerPlaquettesLE.{0}
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/
