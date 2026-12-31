@@ -5,6 +5,9 @@ public import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
 public import CoreLean.WilsonLoop.Lattice.ConfigHol
 public import CoreLean.WilsonLoop.Core.EnlargeCount
+import CoreLean.WilsonLoop.Core.CellCentreDistance
+import CoreLean.WilsonLoop.Core.SquareAverageRows
+import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 
 /-!
 # Local products on two lattices
@@ -20,8 +23,9 @@ public import CoreLean.WilsonLoop.Core.EnlargeCount
 `straightLift_one_apply` and `isUnitStencil_straightLiftWeight` identify the unit stencil
 of the torus lift. `exists_isNearTranspose_straightLiftT` states its perturbation bound.
 `norm_Q2step_sub_one_le` bounds the error of dropping transports.
-`exists_localFormProduct_tensor` compares the products for any lift with the
-stated bounds at and near the identity.
+`IsUnitStencil.exists_flow` writes the difference of the unit transpose and the square
+average as a bounded divergence; `exists_localFormProduct_tensor` compares the products for
+any lift with the stated bounds at and near the identity.
 
 ## Implementation notes
 
@@ -366,8 +370,45 @@ theorem norm_Q2step_sub_one_le (hj : j < k) {U : Config N Fine} (hu : U.IsGaugeF
   rw [show (2 : ℝ) * (4 * r) = 8 * r by ring]
   exact mul_le_mul_of_nonneg_left (hf z) (by positivity)
 
-/-- The scalar flow from the two equal-mass rows (Supplement `lem:two-lattice-products`).
-The second row is the mean over the `L²` inverse shifts of `pair0_Q2stepT`.
+/-- A fine site lies within `h` of the centre of its block. -/
+theorem dinf_up_blockIndex_le (hj : j < k) (z : Site Fine) :
+    dinf z (up h m k j (blockIndex hj z)) ≤ h := by
+  obtain ⟨x, hx⟩ := exists_eq_ofs_blockIndex hj z
+  generalize blockIndex hj z = o at hx ⊢
+  refine dinf_le_iff.2 fun i ↦ ?_
+  rw [hx, ofs, Pi.add_apply, add_sub_cancel_left]
+  exact (cd_intCast_le _).trans (by have := offP_inM h x i; omega)
+
+/-- The centres of the blocks are `L` times as far apart as the coarse sites. -/
+theorem dinf_up_up (hj : j < k) (y y' : Site Coarse) :
+    dinf (up h m k j y) (up h m k j y') = Ln * dinf y y' :=
+  dinf_blockCtr (nn_succ h m k j hj).symm y y'
+
+/-- A coarse site within `4L` fine units of a fine site lies within five coarse spacings of
+its block (Supplement `lem:two-lattice-products`, the differences). -/
+private theorem dinf_blockIndex_le_five (hj : j < k) {z : Site Fine} {y : Site Coarse}
+    (hy : dinf z (up h m k j y) ≤ 4 * Ln) : dinf y (blockIndex hj z) ≤ 5 := by
+  have e := dinf_triangle (up h m k j y) z (up h m k j (blockIndex hj z))
+  rw [dinf_comm _ z, dinf_up_up hj] at e
+  have := dinf_up_blockIndex_le hj z
+  have : Ln * dinf y (blockIndex hj z) ≤ Ln * 5 := by omega
+  exact Nat.le_of_mul_le_mul_left this (by omega)
+
+/-- A coarse site within five coarse spacings of the block of a fine site lies within `6L`
+fine units of it. -/
+private theorem dinf_up_le_of_dinf_blockIndex_le (hj : j < k) {z : Site Fine}
+    {y : Site Coarse} (hy : dinf y (blockIndex hj z) ≤ 5) : dinf z (up h m k j y) ≤ 6 * Ln := by
+  have e := dinf_triangle z (up h m k j (blockIndex hj z)) (up h m k j y)
+  rw [dinf_up_up hj, dinf_comm (blockIndex hj z)] at e
+  have := dinf_up_blockIndex_le hj z
+  have := Nat.mul_le_mul_left Ln hy
+  omega
+
+/-- The scalar flow from the two equal-mass rows (Supplement `lem:two-lattice-products`,
+the two means and the differences). For each fine corner `z`, the row of the lift read at
+the bond `z - d` and the row of the square average (`exists_Q2step_one_rows`) both have mass
+one and lie within five coarse spacings of the block of `z`, so they differ by the divergence
+of a flow of `exists_torus_divergence_of_sum_eq`, bounded by the total variation `2L + 1`.
 Only fine corners within six coarse spacings of the edge can contribute. -/
 theorem IsUnitStencil.exists_flow (hw : IsUnitStencil w) (hj : j < k) (s : ProductShift) :
     ∃ a : Site Fine → Fin 4 → Site Coarse → ℝ,
@@ -377,12 +418,41 @@ theorem IsUnitStencil.exists_flow (hw : IsUnitStencil w) (hj : j < k) (s : Produ
         unitTranspose w s.μ (fun b ↦ X (ofs b s.d)) y -
             Q2step h m k j 1 (fun _ _ ↦ X) s.ν s.κ (ofs y s.d) =
           (Lr ^ 4)⁻¹ • ∑ ρ, ∑ z, (a z ρ (y - unit Coarse ρ) - a z ρ y) • X z := by
-  -- Reindex by fine first corners and choose nearest representatives about blockIndex hj z.
-  -- Route along torus-shortest coordinate paths in this fundamental box, so each path
-  -- uses any given edge at most once, even on a coarse torus of side two.
-  have _ := @pair0_Q2stepT
-  have _ := @exists_sum_smul_sub_sum_smul_eq_sum_smul_sub.{0}
-  sorry
+  obtain ⟨q, hq0, hq1, hqr, hqX⟩ := exists_Q2step_one_rows h m k j hj s.ν s.κ s.d s.bound
+  -- the lift at the fine bond `z - d` reads coarse sites within `3L + 1` of `z`
+  have hp {z : Site Fine} {y : Site Coarse} (hy : w s.μ (ofs z (-s.d)) y ≠ 0) :
+      dinf z (up h m k j y) ≤ 4 * Ln := by
+    have e := dinf_triangle z (ofs z (-s.d)) (up h m k j y)
+    have hz : dinf z (ofs z (-s.d)) ≤ 1 := by
+      refine dinf_le_iff.2 fun i ↦ ?_
+      rw [cd_sub_comm, ofs, Pi.add_apply, add_sub_cancel_left]
+      refine (cd_intCast_le _).trans ?_
+      have := abs_le.1 (s.bound i)
+      simp only [Pi.neg_apply]
+      omega
+    have := hw.range s.μ _ y hy
+    omega
+  have row (z : Site Fine) : ∃ a : Fin 4 → Site Coarse → ℝ,
+      (∀ ρ y, |a ρ y| ≤ 2 * Lr + 1) ∧ (∀ ρ y, a ρ y ≠ 0 → dinf z (up h m k j y) ≤ 6 * Ln) ∧
+      ∀ y, w s.μ (ofs z (-s.d)) y - q z y = ∑ ρ, (a ρ (y - unit Coarse ρ) - a ρ y) := by
+    obtain ⟨a, hab, has, hdiv⟩ := exists_torus_divergence_of_sum_eq (blockIndex hj z) 5
+      (w s.μ (ofs z (-s.d))) (q z)
+      (fun y hy ↦ dinf_blockIndex_le_five hj (hy.elim hp (hqr z y)))
+      (by rw [hw.mass, hq1])
+    refine ⟨a, fun ρ y ↦ (hab ρ y).trans ?_,
+      fun ρ y hy ↦ dinf_up_le_of_dinf_blockIndex_le hj (has ρ y hy), hdiv⟩
+    rw [sum_congr rfl fun y _ ↦ abs_of_nonneg (hq0 z y), hq1]
+    linarith [hw.variation s.μ (ofs z (-s.d))]
+  choose a ha hn he using row
+  refine ⟨a, ha, hn, fun N X y ↦ ?_⟩
+  -- reindex the lift by the fine corners `z = b + d`
+  have hre : ∑ b, w s.μ b y • X (ofs b s.d) = ∑ z, w s.μ (ofs z (-s.d)) y • X z :=
+    Fintype.sum_equiv (Equiv.addRight fun σ ↦ (s.d σ : ZMod Fine)) _ _ fun b ↦ by
+      change _ = w s.μ (ofs (ofs b s.d) (-s.d)) y • X (ofs b s.d)
+      rw [LatticePaths.ofs_ofs, add_neg_cancel, LatticePaths.ofs_zero]
+  rw [unitTranspose_apply, hqX, hre, ← smul_sub, ← sum_sub_distrib]
+  simp only [← sub_smul, he, sum_smul]
+  rw [sum_comm]
 
 /-- The two means for a single plane after freezing the coefficient at the fine bond
 (Supplement `lem:two-lattice-products`). The tensor constant is `(13L)⁴(2L+1)/L⁴`. -/

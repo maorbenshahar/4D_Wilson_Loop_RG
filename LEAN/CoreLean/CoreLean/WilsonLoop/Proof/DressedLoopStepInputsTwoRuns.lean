@@ -92,8 +92,7 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
-  have _ := @MultiscaleAverages.exists_Q2step_one_rows
-  have _ := @exists_torus_divergence_of_sum_eq
+  have _ := @exists_localFormProduct_tensor.{0}
   trivial
 
 /-- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin.
