@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.YoungLoopRate
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -230,6 +231,14 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase_forms
   trivial
 
+/-- Supplement `prop:dressed-loops-two-runs`, the sum of `eq:attached-distance` at a young birth.
+
+Cited by `exists_isFullyDressedLoop_newLoop`; its use is the bound of the stopped words in
+`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+theorem twoRunInputs_stopped_word : True := by
+  have _ := @ComparisonScales.eventually_sum_le_loopNumber
+  trivial
+
 end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
@@ -354,6 +363,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_affine_counterterms
   have _ := @twoRunInputs_straight_lift
   have _ := @twoRunInputs_change_of_base
+  have _ := @twoRunInputs_stopped_word
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
