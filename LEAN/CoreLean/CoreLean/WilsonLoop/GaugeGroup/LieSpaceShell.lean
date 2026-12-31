@@ -9,9 +9,10 @@ public import CoreLean.WilsonLoop.GaugeGroup.LieSpaceOpNorm
 
 The coordinates of the stages and the outer variables of the steps are cut off in the operator norm
 `‖X‖` of `𝔤`, while the volume of `𝔤 = LieSpace hG` is that of its Hilbert–Schmidt inner product.
-The operator norm is a continuous seminorm on `𝔤` (`LieSpace.opSeminorm`), so its balls are
-homothetic: the volume of `‖X‖ ≤ r` is `r ^ d` times that of `‖X‖ ≤ 1`, `d = dim 𝔤`, the open ball
-`‖X‖ < r` has the same volume, and a shell `δ ≤ ‖X‖ ≤ δ + η` has volume linear in its width `η`.
+The operator norm is a seminorm on `𝔤` (`LieSpace.opSeminorm`), so its balls are homothetic: the
+volume of `‖X‖ ≤ r` is `r ^ d` times that of `‖X‖ ≤ 1`, `d = dim 𝔤`, the open ball `‖X‖ < r` has
+the same volume, and a shell `δ ≤ ‖X‖ ≤ δ + η` has volume bounded by a constant times `η` for
+`0 ≤ η ≤ δ`.
 Replacing the two balls of the shell separately by balls of the Hilbert–Schmidt norm would lose
 this factor `η`.
 
@@ -62,15 +63,11 @@ noncomputable def opSeminorm : Seminorm ℝ (LieSpace hG) :=
 theorem opSeminorm_apply (X : LieSpace hG) : opSeminorm hG X = ‖val X‖ :=
   rfl
 
-variable (hG) in
-theorem continuous_opSeminorm : Continuous (opSeminorm hG) :=
-  continuous_norm.comp continuous_val
-
 variable (hG r) in
 @[simp]
 theorem ball_opSeminorm : (opSeminorm hG).ball 0 r = opBall hG r := by
   ext X
-  simp
+  rw [Seminorm.mem_ball_zero, opSeminorm_apply, mem_opBall]
 
 variable (hG r) in
 @[simp]
@@ -95,8 +92,9 @@ variable (hG) in
 theorem volume_opBall (hr : 0 < r) :
     volume (opBall hG r) =
       ENNReal.ofReal (r ^ finrank ℝ (LieSpace hG)) * volume (opClosedBall hG 1) := by
-  rw [← volume_opClosedBall hG hr]
-  simpa using (opSeminorm hG).addHaar_ball_zero_eq_closedBall_zero volume hr
+  have h := (opSeminorm hG).addHaar_ball_zero volume hr
+  rw [(opSeminorm hG).addHaar_ball_zero_eq_closedBall_zero volume one_pos] at h
+  simpa using h
 
 /-! ### Thin shells -/
 
@@ -109,7 +107,7 @@ theorem volumeReal_opClosedBall_sdiff_opBall_le (δ η : ℝ) (hδ : 0 < δ) (h�
       (finrank ℝ (LieSpace hG) : ℝ) * η * (δ + η) ^ (finrank ℝ (LieSpace hG) - 1) *
         volume.real (opClosedBall hG 1) := by
   simpa using (opSeminorm hG).measureReal_closedBall_sdiff_ball_le volume
-    (continuous_opSeminorm hG) (by simpa using (volume_opClosedBall_lt_top 1).ne) hδ hη
+    (by simpa using (volume_opClosedBall_lt_top 1).ne) hδ hη
 
 /-- **The shell `δ ≤ ‖X‖ ≤ δ + η` of `𝔤` inside the ball `‖X‖ ≤ R`, `R ≥ δ + η`,** has at most the
 fraction `d η / δ` of its volume, `d = dim 𝔤` (Supplement, the proof of `eq:excess-tests`). -/
@@ -118,7 +116,7 @@ theorem volumeReal_opClosedBall_sdiff_opBall_le_div (δ η R : ℝ) (hδ : 0 < �
     volume.real (opClosedBall hG (δ + η) \ opBall hG δ) ≤
       (finrank ℝ (LieSpace hG) : ℝ) * (η / δ) * volume.real (opClosedBall hG R) := by
   simpa using (opSeminorm hG).measureReal_closedBall_sdiff_ball_le_div volume
-    (continuous_opSeminorm hG) (by simpa using (volume_opClosedBall_lt_top 1).ne) hδ hη hR
+    (by simpa using (volume_opClosedBall_lt_top 1).ne) hδ hη hR
 
 /-- **The coordinates in the box `‖X_i‖ ≤ R` one of which lies in the shell `δ ≤ ‖X‖ ≤ δ + η`,**
 `R ≥ δ + η`, have at most the fraction `#ι d η / δ` of the volume of the box, `d = dim 𝔤`

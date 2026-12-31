@@ -18,7 +18,13 @@ the union over the marked entry `i` of the rectangles with `t` at `i` and `s` el
 
 ## Implementation notes
 
-The sets need not be measurable, nor `t ⊆ s`; for an empty index type both sides vanish.
+The sets need not be measurable, nor `t ⊆ s`; for an empty index type both sides vanish.  The
+natural home in Mathlib is `Mathlib/MeasureTheory/Constructions/Pi.lean`.
+
+## References
+
+* Supplement (`BALABAN_SUPPLEMENT.tex`), the proof of `eq:excess-tests`: the sum over the position
+  of the marked coordinate, the other coordinates integrated over bounded sets.
 -/
 
 @[expose] public section

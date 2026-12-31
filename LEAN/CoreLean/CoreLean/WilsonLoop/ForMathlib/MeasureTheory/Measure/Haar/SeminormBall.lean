@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Normed.Module.Seminorm.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.Analysis.Convex.Continuous
 
 /-!
 # The Haar measure of the balls of a seminorm; thin shells
@@ -12,10 +13,13 @@ on `E` and `d = finrank ℝ E`.  The balls of `p` centred at `0` are homothetic,
 `p.closedBall 0 r = r • p.closedBall 0 1` for `r > 0`, so that their measure scales as `r ^ d`, and
 the open ball of a positive radius has the measure of the closed one.  Hence the shell between the
 open ball of radius `δ > 0` and the closed ball of radius `δ + η` has measure
-`((δ + η) ^ d - δ ^ d) μ (p.closedBall 0 1) ≤ d η (δ + η) ^ (d - 1) μ (p.closedBall 0 1)`, linear in
-its width `η`.  For the norm of `E` the homothety is `MeasureTheory.Measure.addHaar_closedBall`;
-here the seminorm need not be the norm of `E` (the operator norm on a space of matrices carrying a
-Hilbert–Schmidt inner product, for instance).
+`((δ + η) ^ d - δ ^ d) μ (p.closedBall 0 1) ≤ d η (δ + η) ^ (d - 1) μ (p.closedBall 0 1)`, bounded
+by a constant times `η` for `0 ≤ η ≤ δ`.  For the norm of `E` the homothety is
+`MeasureTheory.Measure.addHaar_closedBall`; here the seminorm need not be the norm of `E` (the
+operator norm on a space of matrices carrying a Hilbert–Schmidt inner product, for instance).  A
+seminorm on a finite-dimensional space is continuous (it is convex), so its open balls are
+measurable; the closed unit ball may still have infinite measure, and the shell bounds assume it
+finite.
 
 ## Main statements
 
@@ -43,9 +47,11 @@ open scoped ENNReal Pointwise
 
 namespace Seminorm
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : Seminorm ℝ E) {r : ℝ}
-
 /-! ### Homothety of the balls -/
+
+section Homothety
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] (p : Seminorm ℝ E) {r : ℝ}
 
 /-- The closed ball of a seminorm of radius `r > 0` is the dilate by `r` of the closed unit ball. -/
 theorem closedBall_zero_eq_smul (hr : 0 < r) : p.closedBall 0 r = r • p.closedBall 0 1 := by
@@ -56,8 +62,10 @@ theorem closedBall_zero_eq_smul (hr : 0 < r) : p.closedBall 0 r = r • p.closed
 theorem ball_zero_eq_smul (hr : 0 < r) : p.ball 0 r = r • p.ball 0 1 := by
   rw [smul_ball_zero hr.ne', Real.norm_of_nonneg hr.le, mul_one]
 
-variable [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E)
-  [μ.IsAddHaarMeasure]
+end Homothety
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : Seminorm ℝ E) {r : ℝ}
+  [MeasurableSpace E] [BorelSpace E] [FiniteDimensional ℝ E] (μ : Measure E) [μ.IsAddHaarMeasure]
 
 /-- **The measure of a closed ball of a seminorm scales as `r ^ d`**, `d = finrank ℝ E`
 (as `MeasureTheory.Measure.addHaar_closedBall` for the norm). -/
@@ -96,17 +104,18 @@ theorem addHaar_ball_zero_eq_closedBall_zero (hr : 0 < r) :
 
 /-! ### Thin shells -/
 
-/-- **The shell of width `η` over the radius `δ > 0` of a continuous seminorm**: its measure is
+/-- **The shell of width `η` over the radius `δ > 0` of a seminorm**: its measure is
 `((δ + η) ^ d - δ ^ d)` times that of the closed unit ball, at most `d η (δ + η) ^ (d - 1)` times
 it (Supplement, the proof of `eq:excess-tests`, "by homogeneity of the norm ball"). -/
-theorem measureReal_closedBall_sdiff_ball_le (hp : Continuous p)
-    (h₁ : μ (p.closedBall 0 1) ≠ ∞) {δ η : ℝ} (hδ : 0 < δ) (hη : 0 ≤ η) :
+theorem measureReal_closedBall_sdiff_ball_le (h₁ : μ (p.closedBall 0 1) ≠ ∞) {δ η : ℝ} (hδ : 0 < δ)
+    (hη : 0 ≤ η) :
     μ.real (p.closedBall 0 (δ + η) \ p.ball 0 δ) ≤
       finrank ℝ E * η * (δ + η) ^ (finrank ℝ E - 1) * μ.real (p.closedBall 0 1) := by
   have hδη : 0 < δ + η := by linarith
   have hsub : p.ball 0 δ ⊆ p.closedBall 0 (δ + η) :=
     (p.ball_subset_closedBall 0 δ).trans (closedBall_mono (by linarith))
   have hmeas : MeasurableSet (p.ball 0 δ) := by
+    have hp : Continuous p := continuousOn_univ.mp (p.convexOn.continuousOn isOpen_univ)
     rw [ball_zero_eq]
     exact (isOpen_lt hp continuous_const).measurableSet
   rw [measureReal_sdiff hsub hmeas (by rw [p.addHaar_closedBall_zero μ hδη]; finiteness),
@@ -124,12 +133,12 @@ theorem measureReal_closedBall_sdiff_ball_le (hp : Continuous p)
 /-- **The shell of width `η` over the radius `δ > 0` inside the ball of radius `R ≥ δ + η`** has at
 most the fraction `d η / δ` of the measure of that ball (Supplement, the proof of
 `eq:excess-tests`). -/
-theorem measureReal_closedBall_sdiff_ball_le_div (hp : Continuous p)
-    (h₁ : μ (p.closedBall 0 1) ≠ ∞) {δ η R : ℝ} (hδ : 0 < δ) (hη : 0 ≤ η) (hR : δ + η ≤ R) :
+theorem measureReal_closedBall_sdiff_ball_le_div (h₁ : μ (p.closedBall 0 1) ≠ ∞) {δ η R : ℝ}
+    (hδ : 0 < δ) (hη : 0 ≤ η) (hR : δ + η ≤ R) :
     μ.real (p.closedBall 0 (δ + η) \ p.ball 0 δ) ≤
       finrank ℝ E * (η / δ) * μ.real (p.closedBall 0 R) := by
   have hR₀ : 0 < R := by linarith
-  refine (p.measureReal_closedBall_sdiff_ball_le μ hp h₁ hδ hη).trans ?_
+  refine (p.measureReal_closedBall_sdiff_ball_le μ h₁ hδ hη).trans ?_
   rw [p.measureReal_closedBall_zero μ hR₀, ← mul_assoc]
   gcongr ?_ * _
   generalize finrank ℝ E = d
