@@ -117,6 +117,26 @@ theorem eventually_div_min_stepRadius_le {p q₀ q₁ d cf c₀ c₁ b ε : ℝ}
 
 /-! ### The member radius of a chain run -/
 
+/-- The constant in place of `c_𝖿` in the second form of [WL] `eq:member-radius`
+(`ParameterConstants.ChainRunSetting.memberRadius_eq_stepRadius`) is positive. -/
+theorem DressedLoopConstants.memberRadius_coeff_pos (N : ℕ) [NeZero N] {Λ : ℝ}
+    (c : DressedLoopConstants Λ) {C₂₂ CH : ℝ} (hC₂₂ : 0 < C₂₂) (hCH : 0 < CH) :
+    0 < min wlCascadeBeta 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf := by
+  have hN : (0 : ℝ) < √N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
+  have := wlCascadeBeta_pos
+  have := c.cF_pos
+  have := c.cf_pos
+  positivity
+
+/-- The constant of the threshold `b_n`
+(`ParameterConstants.ChainRunSetting.moveFieldBound_eq_couplingThreshold`) is nonnegative. -/
+theorem OldTestsConstants.moveFieldBound_coeff_nonneg (O : OldTestsConstants) (L : ℕ) [NeZero L]
+    {r A₀ : ℝ} (hr : 0 < r) (hA₀ : 0 ≤ A₀) :
+    0 ≤ 2 * (1 + 2 * L ^ 3 * unitConst r L) * (2 * (Real.pi / 2 * O.C₁₂ * A₀)) := by
+  have := unitConst_pos hr (NeZero.pos L)
+  have := O.C₁₂_nonneg
+  positivity
+
 namespace ParameterConstants.ChainRunSetting
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
@@ -169,19 +189,9 @@ theorem PreCouplingConstants.eventually_moveFieldBound_div_min_memberRadius_le {
           Z.moveFieldBound r n ≤ min εH (Z.memberRadius c C₂₂ CH n) / 2 ∧
           Z.moveFieldBound r n / min εH (Z.memberRadius c C₂₂ CH n) ≤
             Cϖ / cutoffRadius 1 d (Z.setting.ref n) := by
-  have hN : (0 : ℝ) < √N := Real.sqrt_pos.2 (Nat.cast_pos.2 (NeZero.pos N))
-  have hcf : 0 < min wlCascadeBeta 1 / (20 * √N * (C₂₂ / c.cF) * CH) * c.cf := by
-    have := wlCascadeBeta_pos
-    have := c.cF_pos
-    have := c.cf_pos
-    positivity
-  have hb : 0 ≤ 2 * (1 + 2 * L ^ 3 * unitConst r L) * (2 * (Real.pi / 2 * O.C₁₂ * C.A₀)) := by
-    have := unitConst_pos hr (NeZero.pos L)
-    have := O.C₁₂_nonneg
-    have := C.A₀_pos
-    positivity
   obtain ⟨Cϖ, hCϖ, h⟩ := eventually_div_min_stepRadius_le hd hdq
-    (hdq.trans (sub_le_sub_right hC.q₀_le_q₁ _)) hcf C.Cα₀_pos C.Cα₁_pos hb hεH
+    (hdq.trans (sub_le_sub_right hC.q₀_le_q₁ _)) (c.memberRadius_coeff_pos N hC₂₂ hCH)
+    C.Cα₀_pos C.Cα₁_pos (O.moveFieldBound_coeff_nonneg L hr C.A₀_pos.le) hεH
   refine ⟨Cϖ, hCϖ, ?_⟩
   filter_upwards [C.eventually_forall_chainRunSetting_ref P eMc O Hc
     (eventually_nhdsGT_forall_le.1 h)] with γ h hγ Z n
