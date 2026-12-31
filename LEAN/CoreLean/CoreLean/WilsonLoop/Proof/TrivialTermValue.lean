@@ -284,8 +284,7 @@ one step (`Density.continuousAt_integrand_term_mulFactor_step_univ`, which rests
 `CoreTerm.continuousAt_integrand_newStepTerm_univ_of_mem_interior`): `topReach (n + 1)` is the
 region `fibreReach` of `topReach n` for the steps of the run (`mem_topReach_succ`).  Its positivity
 is that of `Density.integrand_term_mulFactor_step_univ_pos_of_blockField`, with the bounded
-factor of the step (`stepData_factorHyp_historyDensity`); `V` lies in the set `𝒲` of the step, since
-`χ_{n+1}(𝕋)` does not vanish at it (`StepIdentitySetting.plaqDev_le_of_regionTest_ne_zero`). -/
+factor of the step (`stepData_factorHyp_historyDensity`). -/
 theorem hasContinuousPositiveTopTerm_historyFresh_of_blockField (hR : S.IsRunData 𝔇)
     (hop : S.IsOperationNumbers 𝔇) (hx : S.tube.IsHistory S.K S.k x) {n : ℕ} (hn : n + 1 ≤ S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -310,13 +309,6 @@ theorem hasContinuousPositiveTopTerm_historyFresh_of_blockField (hR : S.IsRunDat
   have hΛ := Label.noLargeFields_iff_eq_top.2 hi
   have φ₀ : (σ.componentForm i).Fields := fun X ↦
     (Label.isEmpty_largeComponents_of_Z_eq_empty (Label.Z_eq_empty_of_eq_top hi)).elim X
-  have hΩ := Label.coe_univRegion (hk := hn) hΛ
-  have hW (Vout) := ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
-    φ₀).restrict_mem_regularSet_univ hΩ (V := V) (fun p hp ↦
-      (σ.setting i).plaqDev_le_of_regionTest_ne_zero (Ω := Label.univRegion hΛ)
-        (by rwa [hΩ, CubeGrid.unionSites_univ]) hp.ne
-        (DomainSeq.centre_mem_plaqCornerSites hn p.1 p.2.1 p.2.2).1
-        (by rw [hΩ, CubeGrid.unionSites_univ]; exact Finset.mem_univ _)) Vout
   dsimp only [RunData.fresh]
   rw [hσ]
   exact ⟨⟨i, Label.univStepTermIndex hΛ⟩, Density.label_term_mulFactor_step_univ σ _ hΛ,
@@ -324,7 +316,7 @@ theorem hasContinuousPositiveTopTerm_historyFresh_of_blockField (hR : S.IsRunDat
       Density.continuousAt_integrand_term_mulFactor_step_univ σ _ hΛ (hF i) hc φ₀
         ((S.mem_topReach_succ 𝔇 β x hn).1 hW σ hmem i hi φ₀) _,
     Density.integrand_term_mulFactor_step_univ_pos_of_blockField σ _ hΛ (hF i)
-      (S.isPositive_historyDensity 𝔇 β x n _ i) φ₀ hW hχV (hi ▸ hχc) (hi ▸ hχ) (hc _ hV) hpos
+      (S.isPositive_historyDensity 𝔇 β x n _ i) hχV (hi ▸ hχc) (hi ▸ hχ) (hc _ hV) hpos
       (DensityTerm.toBlock_blockEquiv_symm _ _ _)⟩
 
 /-- **The step keeps a term with the label of `ℓ₀` continuous on the region of the fluctuations and
