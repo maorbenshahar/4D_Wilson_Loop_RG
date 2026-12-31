@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
+import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -317,6 +318,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
   have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
+  -- `eq:group-product`: the places of a group outside its untouched members and the places of its
+  -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
+  have _ := @StepGroup.exists_transport_arcs.{0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
