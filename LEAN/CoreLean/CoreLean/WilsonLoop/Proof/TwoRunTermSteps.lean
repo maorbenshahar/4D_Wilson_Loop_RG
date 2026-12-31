@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.WeightedCubic
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
+import CoreLean.WilsonLoop.Proof.LoopEndAdjustment
 import CoreLean.WilsonLoop.Proof.LoopRecursion
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
@@ -476,6 +477,13 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- first order in the remainder and source.
   have _ := @le_interpDist_of_two_slices.{0, 0, 0, 0}
   have _ := @IsHolomorphicSlicing.pairedOsc_le_of_two_slices.{0, 0, 0}
+  -- Supplement `eq:adjusted-insertion` and `lem:loop-pull-back` (`eq:end-adjustment`), for the
+  -- adjustment of a matched group in `lem:carried-differences` and for the frames on the uncovered
+  -- bonds in `prop:dressed-loops-two-runs`: the words of run B at its adjusted insertions.
+  have _ := @end_adjustment_eq.{0}
+  have _ := @end_adjustment_reverse_eq.{0}
+  have _ := @familyLoopsWord_adjusted.{0, 0, 0, 0}
+  have _ := @familyLoopsWord_loop_pull_back.{0, 0, 0, 0}
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
