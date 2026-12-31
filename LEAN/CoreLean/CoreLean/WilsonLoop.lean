@@ -2842,6 +2842,7 @@ public import CoreLean.WilsonLoop.Core.RegularGaugeParameterCosets
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterOne
 public import CoreLean.WilsonLoop.Core.RegularGaugeParameterReal
 public import CoreLean.WilsonLoop.Core.RegularRealPart
+public import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.RegularStepNearOne
 public import CoreLean.WilsonLoop.Core.RegularSumCovariant
 public import CoreLean.WilsonLoop.Core.RegularTermRead
