@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
@@ -356,6 +357,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- its set `Q` and side `b` are those of the Schwarz estimate, for a small and a large `x`
   have _ := @InsertionGroup.exists_gauge_data_of_comparisonRegion.{0}
   have _ := @InsertionGroup.exists_gauge_data_of_mul_lt.{0}
+  -- the estimate for the flat-subtracted insertion at the pair of the background, from the gauge
+  -- data on the dependence set in the case `x < c_an ᾱ`, and for a group made at the step
+  have _ := @InsertionGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
+  have _ := @StepGroup.norm_ofCurrent_le_mul_insertionDeviation.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
