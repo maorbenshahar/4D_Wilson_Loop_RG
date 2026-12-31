@@ -60,6 +60,7 @@ public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
 public import CoreLean.WilsonLoop.Core.AliasGaugeParameter
 public import CoreLean.WilsonLoop.Core.AliasMinimiser
+public import CoreLean.WilsonLoop.Core.AlignedPairBoxes
 public import CoreLean.WilsonLoop.Core.AnchorReactionBound
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
 public import CoreLean.WilsonLoop.Core.ArcIndex

@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
+import CoreLean.WilsonLoop.Core.AlignedPairBoxes
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -423,6 +424,10 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @MultiscaleAverages.straightLiftT_congr_config
   have _ := @ChangeOfBase.grid_spacing_zero_seq
   have _ := @RetainedSmallField.DivergenceFormsOn.offDiag_on_finset
+  -- `lem:regular-real-points`: the sites and the real boxes of the Hölder numbers within `6a₀` of
+  -- the sites of `X` lie in `X⁺`.
+  have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
+  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
