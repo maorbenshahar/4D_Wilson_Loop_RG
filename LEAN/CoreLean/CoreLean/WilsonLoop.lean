@@ -56,6 +56,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
+public import CoreLean.WilsonLoop.Core.AffinePairSchwarz
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm

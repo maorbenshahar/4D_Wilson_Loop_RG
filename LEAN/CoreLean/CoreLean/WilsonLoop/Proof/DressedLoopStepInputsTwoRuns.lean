@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 import CoreLean.WilsonLoop.Core.AlignedPairBoxes
+import CoreLean.WilsonLoop.Core.AffinePairSchwarz
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
@@ -428,6 +429,8 @@ theorem twoRunInputs_change_of_base : True := by
   -- the sites of `X` lie in `X⁺`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
+  -- `lem:regular-real-points`(iv), for functions on the space of pairs.
+  have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
