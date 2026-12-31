@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
+import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamilies
 import CoreLean.WilsonLoop.Core.RegularAverages
@@ -447,6 +448,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
+  -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
+  have _ := @RetainedSmallField.DivergenceFormsOn.comb_of_mul_norm_le_one
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
