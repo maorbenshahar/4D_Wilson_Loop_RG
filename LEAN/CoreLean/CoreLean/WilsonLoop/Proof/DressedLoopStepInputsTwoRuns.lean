@@ -33,6 +33,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+public import CoreLean.WilsonLoop.Proof.TermGapChoices
 
 /-!
 # Comparison of two runs — Supplement `def:two-run-step`
@@ -234,6 +235,35 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @exists_changeOfBase_forms
   trivial
 
+/-- Supplement `lem:matched-intervals` with the convention of [WL] `def:groups-of-step` at equal
+lengths, for `def:matched-groups`: the choices of the arc of a marked polymer and of the arcs added
+between two constituents, with their equal weights, correspond in the two runs.  Still to do: the
+bonds in a component for the fine lattices of the two runs, and the merging rule for these choices.
+
+For both `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+theorem twoRunInputs_matched_gap_choices : True := by
+  have _ := @Finset.sum_choiceGraphs_prod_one_div_card.{0, 0, 0}
+  have _ := @CyclicArc.addedGaps_eq_singleton
+  have _ := @CyclicArc.len_of_mem_addedGaps
+  have _ := @CyclicArc.len_of_mem_hullArcs
+  have _ := @CyclicArc.pos_pred_len_mem_of_mem_hullArcs
+  have _ := @CyclicArc.eq_refineArc
+  have _ := @CyclicArc.card_addedGaps_refineArc
+  have _ := @CyclicArc.card_hullArcs_refineSet
+  have _ := @CyclicArc.refineSet_union
+  have _ := @CyclicArc.refineSet_bondsBetween
+  have _ := @CyclicArc.arcGapChoices_nonempty.{0}
+  have _ := @CyclicArc.arcGapChoices_comm.{0}
+  have _ := @CyclicArc.arcGapChoices_refineLoopArc.{0}
+  have _ := @CubeGrid.isCrossing_of_not_iff
+  have _ := @CubeGrid.isBondIn_iff_of_not_isCrossing
+  have _ := @MarkedConstituent.occupiedBonds_subset_occupied.{0}
+  have _ := @MarkedConstituent.occupiedBonds_subset_of_mem_loopArcChoices.{0}
+  have _ := @MarkedConstituent.loopArcChoices_nonempty.{0}
+  have _ := @MarkedConstituent.loopArcChoices_refine.{0}
+  trivial
+
 end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
@@ -358,6 +388,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_affine_counterterms
   have _ := @twoRunInputs_straight_lift
   have _ := @twoRunInputs_change_of_base
+  have _ := @twoRunInputs_matched_gap_choices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
