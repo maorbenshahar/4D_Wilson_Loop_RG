@@ -66,6 +66,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.MarkedSize
@@ -791,6 +792,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   -- Core `eq:countable` supplies the boundary estimate on the whole stopping label
   -- for [WL] `eq:term-majorant`.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
+  -- The two numerical bounds at the trivial pair for [WL] `eq:constant-difference`.
+  have _ := @StepFrame.IsFor.trivialPair_regular_collection
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
