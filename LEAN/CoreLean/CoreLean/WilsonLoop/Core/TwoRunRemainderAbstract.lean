@@ -90,7 +90,7 @@ theorem parameter_expansion_sub {κ B : ℝ} (hκ : 1 ≤ κ) {f g : (ι → ℂ
   simpa only [Pi.sub_apply, hsub] using
     parameter_expansion_coeff_of_ball hκ (f - g) (hf.sub hg) hB
 
-/-- Coefficient estimate in the proof of `S-prop:two-run-remainder`(iv). At a fixed
+/-- Coefficient estimate in the proof of Supplement `prop:two-run-remainder`(iv). At a fixed
 field in the quarter ball, expand on the smaller parameter polydisc of radius
 `exp (κ₁ - 2)`. For a term of `eq:parameter-localisation` use `σ = Y₀ \ Y_c`. -/
 theorem norm_coeff_sub_le_of_prod_ball {κ₁ r M m : ℝ} (hκ : 3 ≤ κ₁) (hr : 0 < r)
