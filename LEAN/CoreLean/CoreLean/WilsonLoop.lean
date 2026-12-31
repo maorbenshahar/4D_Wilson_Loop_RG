@@ -1371,6 +1371,7 @@ public import CoreLean.WilsonLoop.Core.FinerTerm
 public import CoreLean.WilsonLoop.Core.FirstFixedPoint
 public import CoreLean.WilsonLoop.Core.FirstOrderEnergy
 public import CoreLean.WilsonLoop.Core.FirstOrderRealPair
+public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.FirstStepLayer
 public import CoreLean.WilsonLoop.Core.FirstStepRegular
 public import CoreLean.WilsonLoop.Core.FittingSequences
