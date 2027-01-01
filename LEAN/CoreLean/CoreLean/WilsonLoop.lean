@@ -3194,6 +3194,7 @@ public import CoreLean.WilsonLoop.Core.SourceFieldOnSupport
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
 public import CoreLean.WilsonLoop.Core.SourceMapBounds
 public import CoreLean.WilsonLoop.Core.SourceMapLocality
+public import CoreLean.WilsonLoop.Core.SourceMapNorm
 public import CoreLean.WilsonLoop.Core.SourceNumbers
 public import CoreLean.WilsonLoop.Core.SourceProfile
 public import CoreLean.WilsonLoop.Core.SpaceBounds
