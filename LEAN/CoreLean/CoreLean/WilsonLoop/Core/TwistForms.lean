@@ -20,6 +20,9 @@ the form `r`.
   `r = Ad_u (D^*_U K + D_U ψ) - D^*_U Ad_u K - D_U Ad_u ψ`.
 * `SecondEntryForms.twist a U u F`: the forms `(Ad_u K, Ad_u ψ, Ad_u p + r)`.
 
+* `IsFirstTwistOfSize S U X T i μ λ`: the bounds of `λ` and of its first differences, the part of
+  `eq:twist-size` which the second entry reads.
+
 ## Main statements
 
 * `HolderBoundOn.twist`: the Hölder bound of `Ad_s f`.
@@ -49,6 +52,39 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
+/-! ### The size of `λ` with its first differences -/
+
+/-- **The size of a `0`-form with its first differences near a part `T` of a layer**: the first two
+of the three bounds of Core `eq:twist-size` (`IsTwistOfSize`), of `‖λ(x)‖` at the sites of `X`
+within `a_i` of a site of `T`, and of `a_i ‖(D_U λ)(b)‖` at the bonds of `X` which begin within
+`a_i` and end within `max a_i 2a₀` of a site of `T`.  The second entry does not read the second
+differences of `λ`. -/
+structure IsFirstTwistOfSize (S : Scales) (U : Config N S.size) (X T : Finset (Site S.size))
+    (i : ℕ) (μ : ℝ) (lam : Form0 N S.size) : Prop where
+  /-- `‖λ(x)‖ ≤ μ`. -/
+  norm_le : ∀ {x}, x ∈ X → (∃ y ∈ T, d1 y x ≤ S.L ^ i) → ‖lam x‖ ≤ μ
+  /-- `a_i ‖(D_U λ)(b)‖ ≤ μ`. -/
+  mul_norm_D0_le : ∀ {b : Fin 4 × Site S.size}, b ∈ bondsIn X → ∀ {y}, y ∈ T →
+    d1 y b.2 ≤ S.L ^ i → d1 y (b.2 + unit _ b.1) ≤ max (S.L ^ i) 2 →
+      S.spacing i * ‖D0 (S.spacing 0 : ℂ) U lam b.1 b.2‖ ≤ μ
+
+section Size
+
+variable {S : Scales} {U : Config N S.size} {X T : Finset (Site S.size)} {i : ℕ} {m : ℝ}
+  {lam : Form0 N S.size}
+
+/-- The bounds `eq:twist-size` contain those of the first differences. -/
+theorem IsTwistOfSize.isFirstTwistOfSize (h : IsTwistOfSize S U X T i m lam) :
+    IsFirstTwistOfSize S U X T i m lam :=
+  ⟨h.norm_le, h.mul_norm_D0_le⟩
+
+/-- `‖λ(x)‖ ≤ μ` at the sites of `T` in `X`. -/
+theorem IsFirstTwistOfSize.norm_le_self (h : IsFirstTwistOfSize S U X T i m lam)
+    {x : Site S.size} (hx : x ∈ X) (hxT : x ∈ T) : ‖lam x‖ ≤ m :=
+  h.norm_le hx ⟨x, hxT, by simp [Transports.d1_self]⟩
+
+end Size
+
 /-! ### The Hölder bound -/
 
 section Holder
@@ -58,7 +94,7 @@ variable {S : Scales} {G : GaugeGroup N} {U : Config N S.size} {X T : Finset (Si
 
 /-- The change of `λ` along a shortest path in `X` from a site of `T`: at most `μ |x - x'|₁ / L^i`
 for `|x - x'|₁ ≤ L^i`. -/
-theorem IsTwistOfSize.norm_transport_sub_le (hlam : IsTwistOfSize S U X T i m lam)
+theorem IsFirstTwistOfSize.norm_transport_sub_le (hlam : IsFirstTwistOfSize S U X T i m lam)
     (hU : LatticeKappa.IsGField G U) {x x' : Site S.size} (hx : x ∈ T) {γ : List (Bond S.size)}
     (hγ : IsShortest x x' γ) (hs : d1 x x' ≤ S.L ^ i) (hX : ∀ b ∈ γ, b.site ∈ X ∧ b.plus ∈ X) :
     ‖Ad (U.hol γ) (lam x') - lam x‖ ≤ m * ((d1 x x' : ℝ) / (S.L ^ i : ℕ)) := by
@@ -80,7 +116,7 @@ transports of the same gauge field `U`, the constant grows by the factor `1 + 19
 theorem HolderBoundOn.twist [NeZero N] {ι : Type*} {cell : ι → Set (Fin 4 → ℤ)}
     {f : ι → Form0 N S.size} {c β : ℝ} (h : HolderBoundOn U X T (S.L ^ i) cell f c β)
     (hU : LatticeKappa.IsGField G U) (hi : i ≤ S.k) (hβ0 : 0 ≤ β) (hβ : β ≤ 1) (hm : m ≤ 1 / 128)
-    (hlam : IsTwistOfSize S U X T i m lam) (hcell : ∀ l, (0 : Fin 4 → ℤ) ∈ cell l)
+    (hlam : IsFirstTwistOfSize S U X T i m lam) (hcell : ∀ l, (0 : Fin 4 → ℤ) ∈ cell l)
     (hf : ∀ l, ∀ x ∈ T, (∀ z ∈ cell l, ofs x z ∈ X) → ‖f l x‖ ≤ c) :
     HolderBoundOn U X T (S.L ^ i) cell (fun l ↦ AdF0 (fun x ↦ expU (I • lam x)) (f l))
       ((1 + 19 * m) * c) β := by
@@ -240,7 +276,7 @@ bonds of `X` which begin in `T`; the Core has `36 μ γ` with a smaller bound of
 and states `2¹⁴ μ γ`. -/
 theorem IsOfSizeOn.pow_mul_norm_gaugeDefect_le (h : F.IsOfSizeOn U X T i β γ)
     (hU : LatticeKappa.IsGField G U) (hβ : 0 ≤ β) (hm : m ≤ 1 / 128)
-    (hlam : IsTwistOfSize S U X T i m lam) {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn X)
+    (hlam : IsFirstTwistOfSize S U X T i m lam) {b : Fin 4 × Site S.size} (hb : b ∈ innerBondsIn X)
     (hbT : b.2 ∈ T) :
     S.spacing i ^ 3 * ‖F.gaugeDefect (S.spacing 0 : ℂ) U (fun x ↦ expU (I • lam x)) b.1 b.2‖ ≤
       64 * m * γ := by
@@ -312,7 +348,7 @@ with the same gauge field, the five numbers grow by the factor `1 + 67 μ`; the 
 `1 + 2¹⁴ μ`. -/
 theorem IsOfSizeOn.twist (h : F.IsOfSizeOn U X T i β γ) (hU : LatticeKappa.IsGField G U)
     (hTX : T ⊆ X) (hi : i ≤ S.k) (hβ : 0 ≤ β) (hβ' : β ≤ 1) (hm : m ≤ 1 / 128)
-    (hlam : IsTwistOfSize S U X T i m lam) :
+    (hlam : IsFirstTwistOfSize S U X T i m lam) :
     (F.twist (S.spacing 0 : ℂ) U fun x ↦ expU (I • lam x)).IsOfSizeOn U X T i β
       ((1 + 67 * m) * γ) := by
   refine .of_forall_mem fun x₀ hx₀ ↦ ⟨T, hx₀, ?_⟩
