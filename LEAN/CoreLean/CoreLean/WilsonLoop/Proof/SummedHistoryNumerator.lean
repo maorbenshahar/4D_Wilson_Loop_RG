@@ -102,10 +102,10 @@ local notation "Fₙ" => Density.historyKeyOf ϱ hn R
 its history ([WL] `eq:history-quantities`, `eq:attached-weight`). -/
 theorem prod_exp_counts_historyKeyOf (i : ϱ.Index) (Cw : ℝ) :
     ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
-        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).2) =
+        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).volume) =
       ∏ X : (ϱ.term i).label.largeComponents,
         Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)) :=
-  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : ℕ × ℕ ↦ Real.exp (Cw * c.2))
+  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : HistoryCounts ↦ Real.exp (Cw * c.volume))
     (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
 
 /-- **The numerator of a history key from a summed loop** ([WL] `lem:term-bound` with the volumes of
@@ -127,9 +127,9 @@ theorem norm_historyNumerator_le_of_summed [Finite ϱ.Index] (hfin : ϱ.totalMas
     ‖((ϱ.historyTerms hn R).mass k).toReal •
       ((ϱ.historyTerms hn R).term k).expect ((𝔈ₙ).regroupInsertion Fₙ W k)‖ ≤
         ((ϱ.historyTerms hn R).mass k).toReal *
-          (Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).2)) :=
+          (Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).volume)) :=
   hsum.norm_mass_smul_expect_le hfin hW hb
-    (fun k ↦ Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).2))
+    (fun k ↦ Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).volume))
     (fun i y hy ↦ (hs i y hy).trans_eq
       (congrArg (Real.exp B * ·) (ϱ.prod_exp_counts_historyKeyOf hn R i Cw).symm)) k
 
