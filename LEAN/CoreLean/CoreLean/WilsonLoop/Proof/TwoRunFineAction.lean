@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
+import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -148,7 +149,23 @@ theorem exists_hasGradientBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r →
           T.HasGradientBounds Yc σ s A' (C * (T.α + T.γ + T.normB A')) := by
-  sorry
+  obtain ⟨r₁, hr₁, C₁, hC₁, H₁⟩ := exists_curlB_le hG ν hν
+  obtain ⟨r₂, hr₂, C₂, hC₂, H₂⟩ := exists_valueB_le hG ν hν
+  obtain ⟨r₃, hr₃, C₃, hC₃, H₃⟩ := exists_curlA_le hG ν hGc hν
+  obtain ⟨r₄, hr₄, C₄, hC₄, H₄⟩ := exists_valueA_le hG ν hGc hν
+  refine ⟨min (min r₁ r₂) (min r₃ r₄), by positivity, C₁ + C₂ + C₃ + C₄, by positivity,
+    fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
+  obtain ⟨⟨hT₁, hT₂⟩, hT₃, hT₄⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have hδ : 0 ≤ T.α + T.γ + T.normB A' :=
+    add_nonneg (add_nonneg T.α_nonneg T.γ_nonneg) (T.normB_nonneg A')
+  have hC {C : ℝ} (h : C ≤ C₁ + C₂ + C₃ + C₄) := mul_le_mul_of_nonneg_right h hδ
+  exact
+    { curlB := fun μ μ' ↦ (H₁ T hT₁ Yc σ s hs him A' hA' h₁ μ μ').trans (hC (by linarith))
+      valueB := fun μ ↦ (H₂ T hT₂ Yc σ s hs him A' hA' h₂ μ).trans (hC (by linarith))
+      curlA := fun μ μ' x hx ↦ (H₃ T hT₃ Yc σ s hs him A' hA' h₃ μ μ' x hx).trans
+        (hC (by linarith))
+      valueA := fun μ x hx ↦ (H₄ T hT₄ Yc σ s hs him A' hA' h₄ μ x hx).trans (hC (by linarith)) }
 
 variable (hG ν) in
 /-- **The difference of the gradients of the two runs is a small source**, Supplement
