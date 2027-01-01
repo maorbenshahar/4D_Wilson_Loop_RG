@@ -73,6 +73,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -372,6 +373,10 @@ theorem twoRunInputs_parameter_fields : True := by
   -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
   have _ := @ParameterFamilies.gradient_eq_of_linearise
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
+  -- The residual `R` as five differences of the two runs, in the verification of
+  -- `eq:parameter-residual`, and the resulting bound of its norm.
+  have _ := @TwoRunStep.residual_eq
+  have _ := @TwoRunStep.normA_residual_le
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
