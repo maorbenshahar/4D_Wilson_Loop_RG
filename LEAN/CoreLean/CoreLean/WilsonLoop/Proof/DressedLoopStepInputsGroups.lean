@@ -45,6 +45,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+import CoreLean.WilsonLoop.Proof.RetainedMarks
 import CoreLean.WilsonLoop.Proof.StepCountTotals
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
@@ -680,6 +681,21 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
   trivial
 
+/-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The
+label of a term of a run and its marks, without those of the first class and without the
+orientations of the untreated components. The label and these marks of a fresh term determine the
+components on which the next operation acts; nothing is claimed here on its kernel or on the sums
+over the terms with a key. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
+  have _ := @RunData.retainedKey
+  have _ := @StepFrame.operationIndex_eq_retainedMark
+  have _ := @RunData.isRemaining_retainedMarks_iff
+  have _ := @RunData.retainedMarks_succ
+  have _ := @RunData.oldComponents_eq_of_label_eq_of_freshMarks_eq
+  have _ := @RunData.fresh_eq_of_retainedKey_eq
+  have _ := @IsRunData.oldComponents_retainedMarks
+  trivial
+
 /-! ## Inputs to the inductive step -/
 
 /-- Groups and their production for [WL] `def:groups-of-step` and `prop:regrouping`. -/
@@ -718,6 +734,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
