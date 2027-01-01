@@ -5369,6 +5369,7 @@ public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CouplingTermSum
 public import CoreLean.WilsonLoop.Proof.CouplingWindow
 public import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
+public import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossTotal
 public import CoreLean.WilsonLoop.Proof.CrossTotalRun
 public import CoreLean.WilsonLoop.Proof.CrossWrapping
