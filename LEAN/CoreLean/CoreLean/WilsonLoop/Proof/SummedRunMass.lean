@@ -220,10 +220,12 @@ densities of the Core and the numbers `K_m` and `a_⋆` of its run data
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`) has
 `ZeroCouplingSetting.WLConstruction.HasSummedRuns`.  Not proved.
 
-*The order of the constants.*  It is that of the sources: `K_m` (Core `def:step-regions`(vi)), which
+*The order of the constants.* It is that of the sources: `K_m` (Core `def:step-regions`(vi)), which
 depends on `L` and `G` only, then the constants, `a_⋆` after the block size (Core `sec:labels`,
-`eq:a-star`), then `k`, whose `c_⋆` depends on `a_⋆` (Core `prop:operation-failures`), then `γ_♯`
-and `γ`.  That the run data have these two numbers is assumed here; the existence
+`eq:a-star`), then `k`, then `γ_♯` and `γ`. The `c_⋆` of Core `prop:operation-failures` is stated
+there to depend on `L`, `G`, `M`, `r` and `A₁`;
+`HasSupportMovedMinimiser.exists_forSmall_isCreditSystem` chooses it after `a_⋆` and `K_m`, so here
+`k` may depend on both. That the run data have these two numbers is assumed here; the existence
 `exists_isWLConstruction_hasDensities_of_window` provides it.
 
 *The expected run.*  It is the run of the Core: after each fresh step the operation puts into one

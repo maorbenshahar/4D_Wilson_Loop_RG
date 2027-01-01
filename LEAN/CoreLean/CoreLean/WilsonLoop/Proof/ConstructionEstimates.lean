@@ -33,7 +33,7 @@ estimates combine by one lemma each.
 
 * `RunData.HasFixedNumbers`, `ZeroCouplingSetting.WLConstruction.HasFixedNumbers`: the factor `K_m`
   of the second threshold and the constant `a_⋆` of the operations are given numbers.  An estimate
-  whose constants depend on them takes this as a premise.
+  whose constants may depend on them takes this as a premise.
 
 ## Main statements
 
@@ -76,8 +76,8 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
 
 /-- **The run data have the factor `K_m` of the second threshold and the constant `a_⋆` of the
 operations, at every order** (Core `def:step-regions`(vi), `eq:a-star`). The sources fix both
-numbers before `γ` ([WL] `app:constants`; Core `sec:labels`), and constants of the estimates depend
-on them. -/
+numbers before `γ` ([WL] `app:constants`; Core `sec:labels`), and constants of the estimates may
+depend on them. -/
 structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G) (Km : ℝ≥0) (aStar : ℝ) :
     Prop where
   /-- The factor of the second threshold is `K_m`. -/
