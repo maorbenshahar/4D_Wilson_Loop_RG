@@ -23,10 +23,13 @@ import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
+import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
+import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
+import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -51,6 +54,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
@@ -67,6 +71,8 @@ import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
+import CoreLean.WilsonLoop.Proof.StageGaugeCoupling
+import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
@@ -74,9 +80,14 @@ import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
+import CoreLean.WilsonLoop.Proof.StagePrefixDensity
+import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
+public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.TermGapChoices
+import CoreLean.WilsonLoop.Proof.StageAverageExcess
 import CoreLean.WilsonLoop.Proof.StageLogPeak
 
 /-!
@@ -215,6 +226,10 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The weighted pairing with the curvature and the bound of the increment of the artefact.
   have _ := @MultiscaleAverages.norm_pair2_weighted_Q2step_sub_le
   have _ := @MultiscaleAverages.exists_abs_artefact_increment_le
+  -- The artefact with the first average of run B and with the block average of the gauge field
+  -- (`eq:localised-artefact`).
+  have _ := @MultiscaleAverages.firstAverage_cast_eq_blockAverage_of_avgLoopsAt
+  have _ := @MultiscaleAverages.weightedAction_firstAverage_sub_eq
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
@@ -245,6 +260,10 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- The concrete identity: `𝖣^A(A'') = ν^B - Q^A r₁` and `T^A(A'') = Y(T^B(A'))`, and the averaged
+  -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.
+  have _ := @TwoRunStep.linearise_unshift_shiftedArgument_of_remainder
+  have _ := @TwoRunStep.exists_val_eq_averagedField
   trivial
 
 /-- Supplement `prop:two-run-parameter-fields`: the residual, the shifted source, and the
@@ -362,6 +381,12 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.IsSmallOld.measurable_stageLogPeak_stageGaugeTransform
   have _ := @Label.IsSmallOld.measurable_stageSoftFactor_stageGaugeTransform
   have _ := @Label.measurable_stageGaugeFixing_stageGaugeTransform
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the excess of a
+  -- stage average of one run over the other, on a common space of gauge variables, from the change
+  -- of the gauge densities and the distance of the fields; the two-sided displacement estimate of
+  -- the largest logarithm. For `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @Label.IsSmallOld.posPart_stageGaugeAverage_sub_le_of_fieldsWithin.{0}
+  have _ := @Label.IsSmallOld.abs_stageLogPeak_sub_le
   -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the failure and shell bounds
   -- on the excess, combined for the factor `𝔗_n(X; ·)` of an untreated component, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
@@ -375,6 +400,30 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- of the stages, the other coordinates on their balls, for `prop:two-run-density-operation`
   -- and `prop:two-run-stopping`.
   have _ := @Label.lintegral_stageOther_le_of_exists_mem_shell
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`, by `eq:stage-jac`): at every prefix of the stages the powers of the coupling
+  -- in the density cancel the explicit volumes of the coordinates, for
+  -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
+  have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
+  -- estimate of `E₀`): the integral over the shell of the largest logarithm at the marked stage,
+  -- where the change of variables stops, for `prop:two-run-density-operation` and
+  -- `prop:two-run-stopping`.
+  have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_prefix_le
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
+  -- averages of the two runs over the same Haar variables, with equal transports in the gauge
+  -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
+  have _ := @Label.measurePreserving_stageGaugeCoupling
+  have _ := @Label.transport_stageGaugeCoupling
+  have _ := @Label.norm_stageGaugeCoupling_sub
+  have _ := @Label.stageGaugeCoupling_of_transport_eq
+  have _ := @Label.stageGaugeCoupling_symm_stageGaugeCoupling
+  -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the bound
+  -- `|g_B - g_A| ≤ C D_j g_A` of the normalised gauge densities of a stage on the two lattices,
+  -- along a bijection of the gauge sites at which the transports agree, for
+  have _ := @Label.gaugeFixingWeight_eq_of_transport_equiv
+  have _ := @Label.abs_stageGaugeFixing_sub_le
+  have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_of_transport_equiv
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
@@ -414,6 +463,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @exists_spaceStabilityConstants
   have _ := @SpaceStabilityConstants.mono
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
+  -- The five numbers of `𝔰^m - 𝔰`: the linear part `(D_𝐔 B, 0, p')` of Core
+  -- `prop:space-stability` and the data which the numbers read on the domain.
+  have _ := @BaseForms.hasCurvatureMoveBound_of_pairConditions
+  have _ := @RetainedSmallField.PairConditions.divergenceFormsOn_D1
+  have _ := @RetainedSmallField.DivergenceFormsOn.congr_on
+  have _ := @RetainedSmallField.FieldBounds.congr_on
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
   have _ := @isProductDefect_psi
@@ -436,6 +491,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @RetainedSmallField.restrictPairTo_restrictPair
   have _ := @Lattices.SeqDom.IsLocalShift.isCubeUnion_fine_of_isLocDomain
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.of_point
+  -- `lem:regular-averages`(i) on the domains of a regular family: the gauge field of the collar and
+  -- the four bounds of the averages of `ψ` and `K`, which `exists_regularAverageConstants` uses.
+  have _ := @exists_regularAverageSourceBounds
+  have _ := @IsRegularAverageSetting.exists_isRegularAverage
+  have _ := @RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le
+  have _ := @RetainedSmallField.holderBoundOn_of_holder0On_le
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
@@ -474,6 +535,10 @@ theorem twoRunInputs_change_of_base : True := by
   -- the sites of `X` lie in `X⁺`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_subset_plusDomain
+  -- `lem:regular-real-points`: the forms at a real point near the sites of `X`, with the exponents
+  -- `β_d` and `β_b`.
+  have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.offDiag_on_liftNbhd
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
@@ -623,6 +688,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
 /-- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
   have _ := @exists_holderLandauAprioriAt
+  -- S-lem:holder-landau for S-prop:core-minimisers
+  have _ := @holder_landau
   trivial
 
 /-- Supplement `lem:two-lattice-products` for the local products in

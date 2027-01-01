@@ -8,11 +8,15 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
+import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
+import CoreLean.WilsonLoop.Proof.DilatedBackground
+import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -22,6 +26,8 @@ import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
+import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
+import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -43,6 +49,7 @@ import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
+import CoreLean.WilsonLoop.Proof.OperationSpecies
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -73,6 +80,8 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- Replay of the run prefixes for [WL] `lem:matched-decomposition`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True := by
   have _ := @exists_replaysWith_historyDensity
+  have _ := @birthMap_compatible
+  have _ := @label_eq_of_replaysWith_birthMap
   trivial
 
 /-- For the formulation on Core runs, compare the families entering the step on the covers
@@ -102,6 +111,9 @@ step and an operation carry. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
+  -- the insertions of the members of `𝔅` from the dressed loop of the step `k`
+  -- (`def:dressed-loop`(iii)), analytic along the moved pairs of the expansion
+  have _ := @FullDressedLoopForm.IsFullyDressed.exists_analyticInsertionFamily.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
@@ -284,6 +296,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
+  -- Supplement `eq:operation-production` pays for reference subtraction and the two
+  -- species made by the operation in [WL] `lem:cross-wrapping`(i) and `eq:cross-bound`.
+  have _ := @TermGroup.operationWeight_le.{0}
+  have _ := @DressedLoopForm.operationCross_le.{0}
+  have _ := @DressedLoopForm.operationWrapping_le.{0}
+  have _ := @DressedLoopForm.operationCross_le_of_amplitude.{0}
+  have _ := @DressedLoopForm.speciesProduction_le_of_operation.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
@@ -386,6 +405,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- the constants of that gauge (`m`, `R₂`, `a₀`, `a₁`, `B₃`) and a lower bound for the block
   -- exponent, to be chosen before the run; the collar `hρ` then holds at every order `n ≥ 1`
   have _ := @exists_comparisonGaugeConstants
+  -- the same for a background critical at the order at which its last scale is the unit, with the
+  -- group on the fine lattice of the step: only the spacing of the estimates changes
+  have _ := @InsertionGroup.exists_gauge_data_of_dilation.{0}
+  -- the hypothesis of criticality of that gauge at an order `n ≤ k` of a flat history: the units in
+  -- which the last scale is `n`, with the cutoff chosen for the comparison of the minimisers
+  have _ := @CoreTerm.HasAxialBackground.exists_isCritical_torus_dilation
+  have _ := @PreCouplingConstants.eventually_exists_isCritical_torus_dilation
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -562,6 +588,20 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le
   -- The same with the bounds `K_b ε̄_j` alone, for the histories which are not fields of a run.
   have _ := @PreCouplingConstants.eventually_norm_firstRegularPart_le_of_layerPlaquettesLE.{0}
+  -- The coefficient `b` of the counterterm in that payment, fixed before the torus, the history,
+  -- the order and the fields (Core `lem:cell-energy`), at the shared data of the history.
+  have _ := @exists_forall_abs_firstCoeff_le
+  have _ := @exists_forall_abs_historyFirstCoeff_le
+  -- The first family on every history of one construction, with one function `E ≥ 1` for
+  -- `eq:theorem-two` and for the cost; where the integrand does not vanish it is the premise `h₁`
+  -- of `hasPointwiseMajorant_of_cellConst` below, at any `β' ∈ (0, β_d]`.
+  have _ := @exists_eventually_hasRegularValues_and_firstRegularCost
+  have _ := @CoreTerm.HasFirstRegularCost.norm_le_of_integrand_ne_zero
+  -- The three clauses at each scale on the frame of an admissible system: the coefficient
+  -- bounded by the cell constant of [WL] `eq:final-scale-constant`, and the pointwise majorant
+  -- of the last density with the allowance `C_f #T^{(n)}`.
+  have _ := @StepFrame.IsFor.re_regularPart_add_re_rPart_le_cellConst
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_cellConst
   trivial
 
 /-- [WL] `eq:history-payment` for the continued histories of the post-operation terms. -/

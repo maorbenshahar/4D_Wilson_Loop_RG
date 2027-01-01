@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
+import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -41,6 +42,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
+import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
@@ -120,6 +122,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @StepGroup.eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.iSup_eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.eNorm_contraction_tprod_le_groupProduct.{0, 0, 0, 0, 0}
+  -- Their hypotheses on the moves at a point of `𝒮_{k+1}(U)`: one move, at the radius
+  -- `𝖺_{k+1} ≤ ĝ_{k+1}^{1/2}`; from the Hilbert–Schmidt norm the radius takes the factor `√N`.
+  have _ := @exists_transportMove_of_mem_stepNbhd
+  have _ := @exists_singleton_moves_of_mem_stepNbhd
+  have _ := @PreCouplingConstants.eventually_stepRadius_le_sqrt_ref
+  have _ := @sum_norm_singleton_le_sqrt_mul_div
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
@@ -317,6 +325,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
   have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
+  -- `eq:group-product`: the places of a group outside its untouched members and the places of its
+  -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
+  have _ := @StepGroup.exists_transport_arcs.{0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
