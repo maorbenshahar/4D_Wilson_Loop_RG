@@ -705,8 +705,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_scalars : True := by
 /-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The
 label of a term of a run and its marks, without those of the first class and without the
 orientations of the untreated components. The label and these marks of a fresh term determine the
-components on which the next operation acts; nothing is claimed here on its kernel or on the sums
-over the terms with a key. -/
+components on which the next operation acts; nothing is claimed here on its kernel. The sums over
+the terms with a key are compared in the group cited last
+(`exists_isFullyDressedLoop_newLoop_inputs_joint_law`), which does not say how the operation
+changes them. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
   have _ := @RunData.retainedKey
   have _ := @StepFrame.operationIndex_eq_retainedMark
@@ -728,6 +730,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_loop : True := by
   have _ := @ChainRunSetting.retainedKey_fst
   have _ := @ChainRunSetting.isSummedEndpointFamily_zero
   have _ := @ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label
+  have _ := @ChainRunSetting.IsSummedEndpointFamily.sameKeyLaw
   have _ := @exists_summedLoopFor
   trivial
 

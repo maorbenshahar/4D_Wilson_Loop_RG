@@ -35,6 +35,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @CoreTerm.backgroundField_eq_liveData
   have _ := @RunData.backgroundHasData_fresh
   have _ := @backgroundHasData_historyDensity_of_lt
+  have _ := @backgroundHasData_historyDensity_of_isTestedOperationNumbers
   -- The start of the two runs.
   have _ := @key_markedHistory
   have _ := @density_markedHistory

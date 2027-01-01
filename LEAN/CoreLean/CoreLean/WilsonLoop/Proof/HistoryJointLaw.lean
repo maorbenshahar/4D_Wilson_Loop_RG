@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 public import CoreLean.WilsonLoop.Proof.SummedLoop
+public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
 
 /-!
 # The joint law of the key, the block field and the background of a density
@@ -49,6 +50,9 @@ fields determine the data `V_j` of the label wherever a term has them.
 ## Implementation notes
 
 * The keys carry no `σ`-algebra: a test is a family of bounded Borel functions indexed by the keys.
+* `TermExpansion.SameKeyLaw` asks no integrability: a tested loop which is not integrable counts as
+  `0`, by the convention of the Bochner integral. The comparison has its meaning for measurable
+  bounded loops and finite masses, as in `TermExpansion.isSummedLoop_iff_sameKeyLaw`.
 * The sums are `∑ᶠ`. They are finite sums for the densities here, whose index types are finite, and
   the statements which need it assume it.
 
@@ -478,9 +482,12 @@ variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunD
 
 /-- **The background of a term of `ϱ^h_n` has its data** (Core `def:density`(i), `thm:minimiser`,
 `prop:history-regular`(i)), at every order `n ≤ k`, if the numbers of the steps before `n` satisfy
-the Core's hypotheses, and `δ̄_n ≤ a^v_1` at the orders `n ≥ 1`. The last inequality is assumed
-here; at an order `n < k` it follows from the numbers of the step `n`
-(`backgroundHasData_historyDensity_of_lt`), and at `n = k` it is expected for small couplings. -/
+the Core's hypotheses, and `δ̄_n ≤ a^v_1` at the orders `n ≥ 1`. The last inequality is a hypothesis
+here. At an order `n < k` it follows from the numbers of the step `n`
+(`backgroundHasData_historyDensity_of_lt`). At every `n ≤ k` it is a clause of the numbers of the
+tests of the operation (`IsTestedOperationNumbers.δ_lt`, used in
+`backgroundHasData_historyDensity_of_isTestedOperationNumbers`), and it holds for all small `γ`
+(`PreCouplingConstants.eventually_δ_lt_a₁v`). -/
 theorem backgroundHasData_historyDensity (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
     (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
@@ -505,6 +512,18 @@ theorem backgroundHasData_historyDensity_of_lt (hR : S.IsRunData 𝔇) (hop : S.
     ((S.historyDensity 𝔇 β x n hn.le).term i).BackgroundHasData 𝔇.c.hr :=
   S.backgroundHasData_historyDensity 𝔇 β x hR hop hx hreg hn.le (fun j hj ↦ hnum j hj.le)
     (fun _ ↦ (hnum n le_rfl).δ_le_a₁v hR.isOldTestsConstants) i
+
+/-- **The background of a term of `ϱ^h_n` has its data at every order `n ≤ k`** (Core
+`def:density`(i), `prop:history-regular`(i)), if the numbers of the steps before `n` satisfy the
+Core's hypotheses, with the numbers of the tests of the operation
+(`TubeSetting.IsTestedOperationNumbers`). -/
+theorem backgroundHasData_historyDensity_of_isTestedOperationNumbers (hR : S.IsRunData 𝔇)
+    (hop : S.IsOperationNumbers 𝔇) (ht : S.IsTestedOperationNumbers 𝔇)
+    (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n ≤ S.k)
+    (hnum : ∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j)
+    (i : (S.historyDensity 𝔇 β x n hn).Index) :
+    ((S.historyDensity 𝔇 β x n hn).term i).BackgroundHasData 𝔇.c.hr :=
+  S.backgroundHasData_historyDensity 𝔇 β x hR hop hx hreg hn hnum (fun _ ↦ (ht.δ_lt n hn).le) i
 
 /-- **The density `ϱ^h_n` with its retained marks** (`RunData.retainedMarks`; Core, the proof of
 `thm:r-operation`(iii), (iv)). Its key is `RunData.retainedKey` (`key_markedHistory`). -/
