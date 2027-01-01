@@ -294,9 +294,10 @@ finite.  If `‖T - S‖ ≤ D` and `‖g - f‖ ≤ B` where neither `p` nor `q
 `‖∫ q e^T g - ∫ p e^S f‖` is at most
 `(B + M D) ∫ p e^{Re S} + M D ∫ q e^{Re T} + M (∫ (p - q)⁺ e^{Re S} + ∫ (q - p)⁺ e^{Re T})`.
 
-The bounds `D` and `B` are assumed only on the common support, and no bound of the exponents
-themselves is assumed: each excess keeps its own exponential. -/
-theorem norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds {D B : ℝ} (hM : 0 ≤ M)
+The nonnegative bounds `D` and `B` apply only on the common support.  Each excess keeps its own
+exponential, so the exponents themselves need no bound.  If `M < 0`, the support bounds on the
+nonnegative norms of `f` and `g` force both cutoffs to vanish a.e. -/
+theorem norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds {D B : ℝ}
     (hD : 0 ≤ D) (hB : 0 ≤ B) (hpm : AEMeasurable p μ) (hqm : AEMeasurable q μ)
     (hSm : AEMeasurable S μ) (hTm : AEMeasurable T μ) (hfm : AEStronglyMeasurable f μ)
     (hgm : AEStronglyMeasurable g μ) (hp : ∀ᵐ x ∂μ, 0 ≤ p x) (hq : ∀ᵐ x ∂μ, 0 ≤ q x)
@@ -346,16 +347,21 @@ theorem norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds {D B : ℝ} (h
   -- the two integrals over the common part
   have h₁ := integral_mono_ae
     (integrable_min_mul_exp_mul_norm_sub hpm hqm hSm hfm hgm hp hq hf hg hpS) (hpS.const_mul B) hfac
-  have h₂ := integral_mono_ae hcommon hdom hexp
+  have h₂ := integral_mono_ae (hcommon.const_mul M) (hdom.const_mul M) (by
+    filter_upwards [hf, hg, hexp] with x hfx hgx hx
+    by_cases hm : 0 ≤ M
+    · exact mul_le_mul_of_nonneg_left hx hm
+    · have hpx : p x = 0 := of_not_not fun h ↦ hm ((norm_nonneg _).trans (hfx h))
+      have hqx : q x = 0 := of_not_not fun h ↦ hm ((norm_nonneg _).trans (hgx h))
+      simp [hpx, hqx])
   rw [integral_const_mul] at h₁
-  rw [integral_const_mul, integral_add hpS hqT] at h₂
+  rw [integral_const_mul, integral_const_mul, integral_const_mul, integral_add hpS hqT] at h₂
   have h := norm_integral_ofReal_mul_exp_smul_sub_le hpm hqm hSm hTm hfm hgm hp hq hf hg hpS hqT
     hcommon
-  have hpos (a b : ℝ) : a - min a b = (a - b)⁺ :=
-    sub_eq_of_eq_add' (eq_add_of_sub_eq (inf_eq_sub_posPart_sub a b).symm)
+  have hpos (a b : ℝ) : a - min a b = (a - b)⁺ := by rw [inf_eq_sub_posPart_sub, sub_sub_cancel]
   have hpos' (a b : ℝ) : b - min a b = (b - a)⁺ := by rw [min_comm, hpos]
   simp only [hpos, hpos'] at h
-  linarith [mul_le_mul_of_nonneg_left h₂ hM]
+  linarith only [h, h₁, h₂]
 
 end ComplexExponent
 
