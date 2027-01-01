@@ -72,12 +72,6 @@ variable {A : SeqDom} {s : A.IsLocalShift} {X : Set (Tor (ellT A.L A.mT))}
 local notation "Coarse" => nn (hS A) A.mT (A.k + 1) 1
 local notation "liftSite" => up (hS A) A.mT (A.k + 1) 0
 
-/-- The sites within `6L` of the fine site of a site of `X` are sites of `X⁺`. -/
-theorem mem_fineSet_plusDomain_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A X)
-    {x : Site (SequenceAverages.N0 s.fine)} (hx : dinf x (liftSite y) ≤ 6 * (2 * hS A + 1)) :
-    x ∈ fineSet s.fine (plusDomain A X) :=
-  plusCollar_subset (mem_plusCollar_of_dinf_up_le hy hx)
-
 /-- The bonds whose first end is within `6L - 2` of the fine site of a site of `X` are interior
 bonds of `X⁺`, so that a form is bounded there by its supremum over these. -/
 theorem norm_le_supInteriorOn_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A X)
@@ -85,9 +79,7 @@ theorem norm_le_supInteriorOn_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarse
     (hx : dinf x (liftSite y) + 2 ≤ 6 * (2 * hS A + 1)) :
     ‖p κ x‖ ≤ supInteriorOn s.fine (plusDomain A X) p := by
   have hb : IsInteriorBond s.fine (fineSet s.fine (plusDomain A X)) κ x :=
-    isInteriorBond_of_near_two (S := s.fine) (fun z hz ↦ by
-      have := dinf_triangle z x (liftSite y)
-      exact mem_fineSet_plusDomain_of_dinf_up_le hy (by omega)) κ
+    isInteriorBond_of_dinf_up_add_two_le hy κ hx
   exact le_supOn (P := fun q : Fin 4 × Site (SequenceAverages.N0 s.fine) ↦
     IsInteriorBond s.fine (fineSet s.fine (plusDomain A X)) q.1 q.2)
     (f := fun q ↦ ‖p q.1 q.2‖) (a := (κ, x)) hb
