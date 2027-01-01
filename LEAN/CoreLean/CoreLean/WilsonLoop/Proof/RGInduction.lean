@@ -228,11 +228,12 @@ theorem exists_eventually_hasStoppingTermEstimates_of_hasDensities (G : GaugeGro
   -- the coefficient `B_h = 2 C_w + 4` of the constant `C_w` of the bounds of the terms.
   have := hsimple.neZero
   have h := ((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
-    (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).and
+    (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hL Km hKm)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL Km hKm)
-  exact h.mono fun P T C eMc O Hc K _ ⟨⟨hv, Cw, hCw, hB⟩, hC⟩ aStar ha ↦
-    (((hv.and hB).mono_left fun _ ↦ And.left).and
-      (hC aStar ha (2 * Cw + 4) (by linarith))).mono
+  refine h.mono fun P T C eMc O Hc K _ ⟨⟨hv, hB⟩, hC⟩ aStar ha ↦ ?_
+  obtain ⟨Cw, hCw, hB⟩ := hB aStar ha
+  exact (((hv.mono_left fun _ ↦ And.left).and hB).and
+    (hC aStar ha (2 * Cw + 4) (by linarith))).mono
       fun _ _ ⟨⟨hv, hB⟩, hC⟩ ↦ hv.hasStoppingTermEstimates (.ofWeightConstant Cw hCw) hB hC
 
 /-- **A construction of [WL] with the densities of the Core has the bounds on two runs** ([WL]
@@ -303,15 +304,17 @@ theorem exists_eventually_hasTwoRunTermBounds_of_hasDensities (G : GaugeGroup N)
   -- the coefficient `B_h = 2 C_w + 4` of the constant `C_w` of the bounds of the terms.
   have := hsimple.neZero
   have h := ((((exists_eventually_hasStoppingValue_of_hasDensities G hsimple L).and
-    (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).and
+    (exists_eventually_hasStoppingTermBounds_of_hasDensities G hsimple Λstar L hΛ hL
+      Km hKm)).and
     (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL
       Km hKm)).and
     (exists_eventually_hasMatchedTerms_of_hasDensities G hsimple Λstar L)).and
     (exists_eventually_hasPairBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL Km hKm)
-  exact h.mono fun P T C eMc O Hc K _ ⟨⟨⟨⟨hv, Cw, hCw, hB⟩, hC⟩, hM⟩, hP⟩ aStar ha ↦
-    (((((hv.and hB).and hM).mono_left fun _ ↦ And.left).and
-      (hC aStar ha (2 * Cw + 4) (by linarith))).and (hP aStar ha)).mono
-      fun _ _ ⟨⟨⟨⟨hv, hB⟩, hM⟩, hC⟩, hP⟩ ↦
+  refine h.mono fun P T C eMc O Hc K _ ⟨⟨⟨⟨hv, hB⟩, hC⟩, hM⟩, hP⟩ aStar ha ↦ ?_
+  obtain ⟨Cw, hCw, hB⟩ := hB aStar ha
+  exact ((((hv.and hM).mono_left fun _ ↦ And.left).and hB).and
+    (hC aStar ha (2 * Cw + 4) (by linarith))).and (hP aStar ha) |>.mono
+      fun _ _ ⟨⟨⟨⟨hv, hM⟩, hB⟩, hC⟩, hP⟩ ↦
         hv.hasTwoRunTermBounds (.ofWeightConstant Cw hCw) hB hC hM hP
 
 /-- **The construction of [WL] with its labelled terms at the stopping step and its two runs.** For

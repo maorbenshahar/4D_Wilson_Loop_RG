@@ -131,22 +131,28 @@ diameter with `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, `|∏ᵢ f^{(i)} - 1| ≤ ∑ᵢ c
 `eq:nonvanishing-quantities`; the statement has both, with the quantities existential, as in
 `RGConstruction.StoppingQuantities`.  Its proof does not use that `L` is odd, which [WL] assumes
 throughout, and the statement is without it (it keeps the connectedness of `G`, which the
-inductive step uses). -/
+inductive step uses).
+
+The run data are assumed to have a factor `K_m ≥ 1`, fixed before the threshold, and a constant
+`a_⋆ > 0`, fixed after the constants and before `C_w`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`). -/
 theorem exists_eventually_hasStoppingTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (Λstar : ℝ) (L : ℕ)
-    [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
+    [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∃ Cw : ℝ, 1 ≤ Cw ∧
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+      ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar)
         (·.HasStoppingTermBounds Λstar Cw) := by
   -- [WL] proves `lem:term-bound` on `ℓ₀` and on the other terms separately; the constant `C_w` is
   -- that of the terms with large fields.
   have := hsimple.neZero
-  refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hL).and
-    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)).mono
-      ?_
-  rintro P T C eMc O Hc K - ⟨h, Cw, hCw, hLF⟩
-  exact ⟨Cw, hCw, (h.and hLF).mono fun w _ hw ↦
+  refine ((eventually_hasTrivialTermBounds_of_hasDensities G hsimple Λstar L hΛ hL Km hKm).and
+    (exists_eventually_hasLargeFieldTermBounds_of_hasDensities G hsimple Λstar L hΛ hL
+      Km hKm)).mono ?_
+  rintro P T C eMc O Hc K - ⟨h, hLF⟩ aStar ha
+  obtain ⟨Cw, hCw, hLF⟩ := hLF aStar ha
+  exact ⟨Cw, hCw, ((h aStar ha).and hLF).mono fun w _ hw ↦
     hw.1.hasStoppingTermBounds (zero_le_one.trans hCw) hw.2⟩
 
 /-- **[WL] `prop:large-field-weight` for every construction with the densities of the Core.**  For a

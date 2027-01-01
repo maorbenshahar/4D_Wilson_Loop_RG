@@ -45,7 +45,7 @@ noncomputable section
 
 open Filter
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -221,18 +221,19 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J)
+    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (hs : NewLoopFor C P eMc O Hc Λstar J I)
     (R : ∀ (_ : P.WLConstruction T) {A₁ p₀ : ℝ}, (ℝ → DressedRunConstants Λstar A₁ p₀) → Prop)
     (hR : ∀ {A₁ p₀ : ℝ}, 0 < A₁ → 0 < p₀ → ∀ c : ℝ → DressedRunConstants Λstar A₁ p₀,
       MonotoneOn c (Set.Ici 0) →
         ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs → R w c) :
     ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c := by
   obtain ⟨γs, c, hmono, hev⟩ :=
     WLConstruction.exists_isEnsembleDressedAt_levelChainRunSetting_of_step
-      (P := P) C eMc O Hc Λstar J hs
+      (P := P) C eMc O Hc Λstar J I hs
   obtain ⟨γ₃, hγ₃⟩ := hR C.A₁_pos (by linarith [hC.thirtySeven_div_two_lt_p₀]) c hmono
   have hu := unitConstant_pos (zero_lt_two.trans_le hΛ)
   have hν := (c 0).ν_pos
@@ -241,7 +242,7 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
   obtain ⟨γ₂, hγ₂⟩ := WLConstruction.exists_one_le_div_M_mul_pow_sub (P := P) (T := T)
     (r := (c 0).ν / (2 * unitConstant Λstar)) (by positivity)
   refine ⟨(c 0).Cfam, (c 0).Cfam_nonneg, (γs ⊓ γ₃) ⊓ (γ₁ ⊓ γ₂), ?_⟩
-  filter_upwards [hev] with γ hev w hw hwγ hd
+  filter_upwards [hev] with γ hev w hw hwγ ⟨hd, hI⟩
   obtain ⟨⟨hγ, hPC⟩, he, hO, hHc⟩ := hw
   obtain ⟨PC, βc, 𝔇, rg, h, γs', hγs', eMc', O', hO', Hc', hHc'⟩ := w
   subst hPC he hO hHc
@@ -253,7 +254,7 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
     hγ₃ w (hwγ.trans (inf_le_left.trans inf_le_right))⟩
   · have hK' : rg.stoppingIndex gbar q < K := hK
     refine hev hγ T βc 𝔇 rg h γs' hγs' hO' hHc' hg hle K q mT (K - rg.stoppingIndex gbar q)
-      (by omega) hmq hd E hE
+      (by omega) hmq hd hI E hE
       (w.zpow_le_stoppingCouplingInvSq_of_le hg hle (hwγ.trans (inf_le_left.trans inf_le_left))
         E.repConst_nonneg
         hK.le hq) ?_ (fun p hp ↦ ?_) _ _ le_rfl
@@ -285,9 +286,9 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and [ConnectedSpac
     ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc (fun _ ↦ True) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c :=
-  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL _
+  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL _ _
     (newLoopFor_of_unrestricted C hC P eMc O Hc Λstar hΛ hL) R hR).imp
-    fun _ h ↦ ⟨h.1, h.2.mono_left fun _ _ _ hf ↦ hf.elim⟩
+    fun _ h ↦ ⟨h.1, h.2.mono_left fun _ _ ↦ ⟨fun _ hf ↦ hf.elim, fun _ hf ↦ hf.elim⟩⟩
 
 /-- [WL] `cor:dressed-every-step` at stopping for constructions with the required densities. -/
 theorem forallWLConstructionsBelow_isDressedAtStopping_of_step
@@ -295,12 +296,13 @@ theorem forallWLConstructionsBelow_isDressedAtStopping_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
+    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀,
         MonotoneOn c (Set.Ici 0) ∧ w.IsDressedAtStopping c :=
-  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J hs
+  (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J I hs
       (fun _ _ _ _ ↦ True) fun _ _ _ _ ↦ ⟨.const 1 one_pos, fun _ _ ↦ trivial⟩).choose_spec.2.mono
     fun _ _ ⟨c, hmono, h, _⟩ ↦ ⟨c, hmono, h⟩
 
@@ -310,13 +312,14 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (hs : NewLoopFor C P eMc O Hc Λstar J) :
+    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ K, J K → w.HasDensities K) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧
           w.AttachedConditionAtStopping c :=
-  exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J hs
+  exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J I hs
     (fun w _ _ c ↦ w.AttachedConditionAtStopping c)
     fun hA₁ hp₀ c hmono ↦ WLConstruction.exists_attachedConditionAtStopping hA₁ hp₀ c hmono
 
