@@ -17,6 +17,8 @@ exponential, together with the count of the cubes, out of the size weight `e^{7�
   exponential in the size majorant.
 * `DressedLoopForm.tsum_operationWeight_le_of_transport`: the sum of the weights of the operation
   after subtraction, from the sum with the weight `e^{7νσ/4}` before subtraction.
+* `DressedLoopForm.speciesProduction_le_of_transport` combines this sum with the ordinary
+  cross and wrapping estimates.
 
 ## Implementation notes
 
@@ -126,6 +128,48 @@ theorem tsum_operationWeight_le_of_transport (c : DressedLoopConstants Λ)
       (hP W hW).1 (hP W hW).2
   · rw [Set.indicator_of_notMem hW]
     exact zero_le
+
+/-- Both bounds of [WL] `eq:species-production` at a traversal or cube, allowing the flat
+transport to cost `e^{zσ}`. We assume the raw sum of `A + R` with weight `e^{7νσ/4}`, the
+geometry on `P`, and the insertion, reference and transport estimates (expected from the
+proof of Supplement `prop:operation-groups`(iv)). We also assume the interaction bound of
+`def:dressed-loop`, the ordinary estimates outside `P` and smallness after subtraction
+(expected from [WL] `cor:production-bound` and `lem:cross-wrapping`(i)). The factor two in
+`hB` already accounts for subtraction. -/
+theorem speciesProduction_le_of_transport
+    (c : DressedLoopConstants Λ) (F : DressedLoopForm t γ (d := d))
+    (p : (κ × ℕ) ⊕ (C.pi k t.label.ord_le).Idx) (P : Set (TermGroup C γ t.label.ord_le))
+    (b νx : ℝ) (D : ℕ∞)
+    (A R : TermGroup C γ t.label.ord_le → ℝ≥0∞) (z B : ℝ)
+    (hΛ : 0 < Λ) (hb : 0 ≤ b) (hz : 0 ≤ z) (hzν : z ≤ c.ν / 64)
+    (hB : 2 * (64 * unitConstant Λ / c.ν *
+      Real.exp (13 / 8 * extentRate c.ν Λ * (3 * boxConstant + 1)) * B) ≤ b / 2)
+    (hν : νx ≤ min (extentRate c.ν Λ) (c.ν / (2 * unitConstant Λ)))
+    (hc : c.catt ≤ min (extentRate c.ν Λ / 8) (c.ν / (14 * boxConstant * unitConstant Λ)))
+    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (hP : ∀ W ∈ P, W ∈ F.groups ∧ W.IsMadeAt p ∧ IsTouchConn W.2.domain ∧
+      (#W.2.domain : ℝ) ≤ unitConstant Λ * W.2.size ∧ F.θ W ≤ c.ν * W.2.size / 16)
+    (hext : ∀ W ∈ P, W.extent ≤ 512 * Λ * W.2.size + 3 * boxConstant + 1)
+    (href : ∀ W ∈ P, ‖F.subtracted W‖ₑ ≤ R W)
+    (hsub : ∀ W ∈ P, ∀ x ∈ F.stepSpace, ∃ Y T,
+      F.insertion W (x.1.restrict (subset_univ _)) x.2 = Y - T ∧
+      ‖Y‖ₑ ≤ A W ∧ ‖T‖ₑ ≤ ENNReal.ofReal (Real.exp (z * W.2.size)) * R W)
+    (hsum : ∑' W, P.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (7 / 4 * c.ν * W.2.size)) * (A W + R W)) W ≤
+        ENNReal.ofReal B)
+    (hx : ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p ∧ W ∉ P}.indicator
+      (F.productionWeight c) W ≤
+        ENNReal.ofReal (3 / 2 * b * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D))
+    (hw : ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p ∧ W ∉ P}.indicator
+      (F.productionWeight c) W ≤
+        ENNReal.ofReal (3 / 2 * b * Real.exp (-(c.catt * C.cellNum k / C.M)))) :
+    (∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W) ≤
+      ENNReal.ofReal (2 * b * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) ∧
+    (∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W) ≤
+      ENNReal.ofReal (2 * b * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
+  refine speciesProduction_le_of_productionSize c F p P b νx D _ hΛ hb hB hν hc hD hP ?_ hx hw
+  exact tsum_operationWeight_le_of_transport c F P A R (unitConstant Λ) z B hΛ
+    (unitConstant_pos hΛ).le hz hzν (fun W hW ↦ ⟨(hP W hW).2.2.2.1, hext W hW⟩) href hsub hsum
 
 end DressedLoopForm
 
