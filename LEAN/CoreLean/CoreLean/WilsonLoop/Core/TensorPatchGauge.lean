@@ -27,7 +27,9 @@ to the nearest point `x_q` of `q`, and then in `q` to the first corner of `q`.
 * `hs_hol_mul_inv_sub_one_le_of_redTo`: paths related by `m` moves across plaquettes have holonomies
   within `m α` of each other.
 * `hs_clampPath_bond_sub_one_le`: one bond in the gauge of the paths `clampPath`.
-* `CubeGrid.exists_gauge_siteNbhd_unionSites`: the gauge near a union of cells touching `q`.
+* `CubeGrid.exists_gauge_siteNbhd_unionSites_of_lt`: the gauge near a union of cells touching `q`,
+  for every margin `r ≥ 1` for which the region does not wrap around the torus.
+* `CubeGrid.exists_gauge_siteNbhd_unionSites`: the same with the number `9 s α`, for `r ≤ s`.
 * `exists_gauge_tensorPatch`: the gauge near the patch of `q` in a domain.
 
 ## Implementation notes
@@ -114,7 +116,8 @@ end Moves
 /-! ### The paths through the nearest point of a box -/
 
 /-- The point of the box `[lo, hi]` of `ℤ⁴` nearest to `v`, coordinate by coordinate: the point
-`x_q` of Supplement `lem:moved-image`. -/
+`x_q` of Supplement `lem:moved-image`. In the lattice `Fin 4 → ℤ` it is `lo ⊔ v ⊓ hi`; Mathlib has
+the projection `Set.projIcc`, with values in the subtype. -/
 def clampOff (lo hi v : Fin 4 → ℤ) : Fin 4 → ℤ := fun σ ↦ max (lo σ) (min (v σ) (hi σ))
 
 theorem clampOff_apply (lo hi v : Fin 4 → ℤ) (σ : Fin 4) :
@@ -152,8 +155,9 @@ theorem clampOff_add_single_eq {lo hi v : Fin 4 → ℤ} {κ : Fin 4} (hle : lo 
   · rfl
 
 /-- The path from `y + v` to the nearest point of the box `y + [lo, hi]`, and from there to the
-corner `y + lo`; both parts change the coordinates in the order of the directions. This is the path
-of Supplement `lem:moved-image` reversed. -/
+corner `y + lo`. This is a path as in Supplement `lem:moved-image`, run from the site to the corner;
+each part changes the coordinates in the order of the directions, so it is not the reverse of the
+path of the source. -/
 def clampPath (y : Site n) (lo hi v : Fin 4 → ℤ) : List (Bond n) :=
   stair (ofs y v) (clampOff lo hi v - v) [0, 1, 2, 3] 0 ++
     stair (ofs y (clampOff lo hi v)) (lo - clampOff lo hi v) [0, 1, 2, 3] 0
@@ -406,12 +410,12 @@ theorem mem_nearOffsets_of_inBox (hs : d.side = 2 * h + 1) (hq : q ∈ Q)
 /-! ### The gauge -/
 
 /-- The gauge near `Q` for a field with values in `G` on all bonds. -/
-private theorem exists_gauge_of_isGField {G : GaugeGroup N} (hn : 6 * d.side ≤ n)
-    (hQ : Q ⊆ Cubes.enlarge {q}) (hq : q ∈ Q) (hr : 1 ≤ r) (hrs : r ≤ d.side) {V : Config N n}
+private theorem exists_gauge_of_isGField {G : GaugeGroup N} (hn : 3 * d.side + 2 * r < n)
+    (hQ : Q ⊆ Cubes.enlarge {q}) (hq : q ∈ Q) (hr : 1 ≤ r) {V : Config N n}
     (hV : IsGField G V) {α : ℝ} (hP : PlaqBoundHS V (siteNbhd (d.unionSites Q) r) α)
     (hα : 0 ≤ α) :
     ∃ u : Site n → G.carrier, ∀ b ∈ bondsIn (siteNbhd (d.unionSites Q) r),
-      hs ((V.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤ 9 * d.side * α := by
+      hs ((V.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤ (6 * d.side + 3 * r) * α := by
   obtain ⟨h, hh⟩ := d.odd_side
   let c := d.centre q
   let lo : Fin 4 → ℤ := fun _ ↦ -(h : ℤ)
@@ -447,8 +451,8 @@ private theorem exists_gauge_of_isGField {G : GaugeGroup N} (hn : 6 * d.side ≤
     (clampClosed_nearOffsets hh hr) (fun w hw ↦ mem_nearOffsets_of_inBox hh hq hw)
     (fun w hw ↦ ofs_mem_siteNbhd_of_mem_nearOffsets hw) hv hv'
   have hcount : (∑ σ ∈ univ.erase κ, (((clampOff lo hi v - v) σ).natAbs +
-      ((lo - clampOff lo hi v) σ).natAbs)) ≤ 9 * d.side := by
-    refine (sum_le_card_nsmul _ _ (3 * d.side) fun σ _ ↦ ?_).trans_eq ?_
+      ((lo - clampOff lo hi v) σ).natAbs)) ≤ 6 * d.side + 3 * r := by
+    refine (sum_le_card_nsmul _ _ (2 * d.side + r) fun σ _ ↦ ?_).trans_eq ?_
     · have := hbound hv σ
       simp only [Pi.sub_apply, clampOff_apply, lo, hi]
       omega
@@ -463,17 +467,18 @@ private theorem exists_gauge_of_isGField {G : GaugeGroup N} (hn : 6 * d.side ≤
   rw [hgauge, hs_conj_sub_one (G.unitary _ (hg _)), hgv hv, hgv hv']
   exact hbond.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hcount) hα)
 
-/-- **A gauge in which the field is small near a union of cells touching `q`** (Supplement
-`lem:moved-image`, "The patches and their gauge"): let `q` be a cell of side `s`, let `Q` be a set
-of cells which touch `q`, among them `q`, and let `1 ≤ r ≤ s` and `6 s ≤ n`. If the plaquettes
-within `r` of `Q` are within `α` of `1`, there is a gauge with values in `G` in which the bonds
-within `r` of `Q` are within `9 s α` of `1`. -/
-theorem exists_gauge_siteNbhd_unionSites (G : GaugeGroup N) (hn : 6 * d.side ≤ n)
-    (hQ : Q ⊆ Cubes.enlarge {q}) (hq : q ∈ Q) (hr : 1 ≤ r) (hrs : r ≤ d.side) {U : Config N n}
+/-- **A gauge in which the field is small near a union of cells touching `q`, for every margin**
+(Supplement `lem:moved-image`, "The patches and their gauge"): let `q` be a cell of side `s`, let
+`Q` be a set of cells which touch `q`, among them `q`, and let `1 ≤ r` and `3 s + 2 r < n`, so that
+the region does not wrap around the torus. If the plaquettes within `r` of `Q` are within `α` of
+`1`, there is a gauge with values in `G` in which the bonds within `r` of `Q` are within
+`(6 s + 3 r) α` of `1`. -/
+theorem exists_gauge_siteNbhd_unionSites_of_lt (G : GaugeGroup N) (hn : 3 * d.side + 2 * r < n)
+    (hQ : Q ⊆ Cubes.enlarge {q}) (hq : q ∈ Q) (hr : 1 ≤ r) {U : Config N n}
     (hU : ∀ b ∈ bondsIn (siteNbhd (d.unionSites Q) r), U b.1 b.2 ∈ G.carrier) {α : ℝ}
     (hP : PlaqBoundHS U (siteNbhd (d.unionSites Q) r) α) (hα : 0 ≤ α) :
     ∃ u : Site n → G.carrier, ∀ b ∈ bondsIn (siteNbhd (d.unionSites Q) r),
-      hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤ 9 * d.side * α := by
+      hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤ (6 * d.side + 3 * r) * α := by
   set Y := siteNbhd (d.unionSites Q) r
   have hVU : EqOnBondsIn Y (U.restrictOn Y) U := Config.eqOnBondsIn_restrictOn Y U
   have hV : IsGField G (U.restrictOn Y) := fun μ x ↦ by
@@ -483,10 +488,28 @@ theorem exists_gauge_siteNbhd_unionSites (G : GaugeGroup N) (hn : 6 * d.side ≤
   have hVP : PlaqBoundHS (U.restrictOn Y) Y α := fun μ ν x hx ↦ by
     rw [plaq_congr_of_bondsIn hVU (plaqCorners_subset_iff.2 hx)]
     exact hP μ ν x hx
-  obtain ⟨u, hu⟩ := exists_gauge_of_isGField hn hQ hq hr hrs hV hVP hα
+  obtain ⟨u, hu⟩ := exists_gauge_of_isGField hn hQ hq hr hV hVP hα
   refine ⟨u, fun b hb ↦ ?_⟩
   have := hu b hb
   rwa [Config.gauge, hVU b hb] at this
+
+/-- **A gauge in which the field is small near a union of cells touching `q`** (Supplement
+`lem:moved-image`, "The patches and their gauge"): let `q` be a cell of side `s`, let `Q` be a set
+of cells which touch `q`, among them `q`, and let `1 ≤ r ≤ s` and `6 s ≤ n`. If the plaquettes
+within `r` of `Q` are within `α` of `1`, there is a gauge with values in `G` in which the bonds
+within `r` of `Q` are within `9 s α` of `1`. This is `exists_gauge_siteNbhd_unionSites_of_lt` for a
+margin of at most one side. -/
+theorem exists_gauge_siteNbhd_unionSites (G : GaugeGroup N) (hn : 6 * d.side ≤ n)
+    (hQ : Q ⊆ Cubes.enlarge {q}) (hq : q ∈ Q) (hr : 1 ≤ r) (hrs : r ≤ d.side) {U : Config N n}
+    (hU : ∀ b ∈ bondsIn (siteNbhd (d.unionSites Q) r), U b.1 b.2 ∈ G.carrier) {α : ℝ}
+    (hP : PlaqBoundHS U (siteNbhd (d.unionSites Q) r) α) (hα : 0 ≤ α) :
+    ∃ u : Site n → G.carrier, ∀ b ∈ bondsIn (siteNbhd (d.unionSites Q) r),
+      hs ((U.gauge (fun x ↦ u x) b.1 b.2 : Mat) - 1) ≤ 9 * d.side * α := by
+  have hs := d.side_pos
+  obtain ⟨u, hu⟩ := exists_gauge_siteNbhd_unionSites_of_lt G (by omega) hQ hq hr hU hP hα
+  refine ⟨u, fun b hb ↦ (hu b hb).trans (mul_le_mul_of_nonneg_right ?_ hα)⟩
+  have : (r : ℝ) ≤ d.side := by exact_mod_cast hrs
+  linarith
 
 end CubeGrid
 
