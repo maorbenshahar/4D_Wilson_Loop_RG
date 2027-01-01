@@ -1,9 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CurlAverage
+public import CoreLean.WilsonLoop.Core.EvalPairAgree
 public import CoreLean.WilsonLoop.Core.FirstAverageBounds
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.RegularRealPoints
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 
 /-!
 # The average of a `1`-form and its gradient
@@ -19,10 +21,17 @@ of `M(V)` is a mean of forward differences of `A` with the transports of `V`, up
 
 at the spacing `1`, where `K` bounds `‖(D_{V,μ}A_ν)(z)‖` at the sites `z` of the cube.
 
+## Main definitions
+
+* `CoreLean.MultiscaleAverages.IsAverageGauge`: a gauge on a set of sites in which the gauge field
+  is near `1`, together with the covariance of the averages at the blocks in the set.
+
 ## Main statements
 
-* `CoreLean.MultiscaleAverages.exists_gauge_cube`: Core `lem:axial-box` on the cube, with the form
+* `CoreLean.MultiscaleAverages.exists_gauge_cube`: Core `lem:axial-box` on a cube, with the form
   `A` in the same gauge and the gauge field near `1` on every bond.
+* `CoreLean.MultiscaleAverages.exists_isAverageGauge_cube`: the gauge `IsAverageGauge` on the cube
+  of half-width `6L`, within any given tolerance of `1`.
 * `CoreLean.MultiscaleAverages.exists_norm_Dfw_Qstep_sub_le`: the forward difference of the average
   near the trivial configuration.
 * `CoreLean.MultiscaleAverages.exists_norm_Qstep_le_of_plaqBoundHS`: the supremum.
@@ -32,13 +41,16 @@ at the spacing `1`, where `K` bounds `‖(D_{V,μ}A_ν)(z)‖` at the sites `z` 
 
 The proof is that of `lem:curl-average` (`Core/CurlAverage.lean`) for the forward difference in
 place of the curl, and it replaces the decomposition `Q = Q_st + R` of the source by the gauge of
-Core `lem:axial-box` on the cube. There `V` agrees with a configuration `W` within `C ω` of `1`, and
-both sides are within `C ω M` of their values at `W = 1`. At `W = 1` the forward difference of the
+Core `lem:axial-box` on the cube. On the bonds of the cube `V` agrees with a gauge field `V₀` of the
+whole lattice, and the gauge transform of `V₀` by `u` agrees there with a configuration `W` within
+`C ω` of `1`. The averages of `V` and of `W` at the blocks in the cube are then related by `u`, and
+those of `W` are within `C ω M` of their values at `W = 1`. At `W = 1` the forward difference of the
 average is a mean of forward differences of the form (`exists_Qstep_one_differences`), which are
-those of `A` with the transports of `V` up to `C ω M` (Core `lem:covariance`(ii)). The plaquettes
-of the cube are of the size `ω = α_r (a_{-1}/a_j)²` in the application, so that the error
-`C ω M` at the spacing `1` is `C α_r (a_{-1}/a_j)² a_{-1}⁻¹ M ≤ C α_r (a₀/a_j) a_j⁻¹ M` at the
-spacing `a₀ = L a_{-1}`.
+those of `A` with the transports of `V` up to `C ω M` (Core `lem:covariance`(ii)).
+
+The forward differences here are at the spacing `1`. A difference on the lattice of the averages is
+divided by its spacing `a₀ = L a_{-1}`: in the application the plaquettes of the cube are at most
+`ω = α_r (a_{-1}/a_j)²`, and the error is `C ω M a₀⁻¹ ≤ C α_r (a₀/a_j) a_j⁻¹ M`.
 
 ## References
 
@@ -69,7 +81,8 @@ section Site
 
 variable {n : ℕ}
 
-/-- The forward difference at a configuration near `1` is near that at `1`. -/
+/-- The forward difference at a configuration near `1` is near that at `1` (used for Supplement
+`lem:regular-averages`(ii)). -/
 theorem norm_Dfw_one_sub_le {W : Config N n} {f : Site n → Mat} {μ : Fin 4} {z : Site n}
     {a M : ℝ} (ha : a ≤ 1 / 2) (hμ : ‖(W μ z : Mat) - 1‖ ≤ a) (hf : ‖f (z + unit n μ)‖ ≤ M) :
     ‖Dfw 1 W μ f z - Dfw 1 1 μ f z‖ ≤ 4 * a * M := by
@@ -89,38 +102,35 @@ theorem Dfw_one_eq_Ad {V W : Config N n} {f g : Site n → Mat} (u : Site n → 
     Dfw 1 W μ g z = Ad (u z) (Dfw 1 V μ f z) := by
   simp only [Dfw, _root_.inv_one, one_smul, Ad_sub, hW, hg, hg', ← Ad_mul, inv_mul_cancel_right]
 
-/-- A site within `w` of `y` in `ℓ^∞` lies in the cube of half-width `w` around `y`. -/
+/-- A site within `w` of `y` in `ℓ^∞` lies in the cube of half-width `w` around `y`, the cubes of
+Core `lem:axial-box`. -/
 theorem mem_boxR_of_dinf_le [NeZero n] {y z : Site n} {w : ℤ} (hz : (dinf z y : ℤ) ≤ w) :
     z ∈ boxR y (fun _ ↦ -w) (fun _ ↦ w) := by
-  refine ⟨fun i ↦ (z i - y i).valMinAbs, fun σ ↦ ?_, GridMaps.ofs_vma y z⟩
-  have h₁ : (z σ - y σ).valMinAbs.natAbs ≤ dinf z y :=
-    Finset.le_sup (f := fun ν ↦ cd (z ν - y ν)) (Finset.mem_univ σ)
-  dsimp only
-  constructor <;> omega
+  lift w to ℕ using by omega
+  rw [boxR_eq_siteBox]
+  exact mem_siteBox.2 (by exact_mod_cast hz)
 
-/-- A configuration with values in `G` on the bonds of a set `R` agrees there with a `G`-valued
-configuration: `V` on the bonds of `R` and `1` elsewhere. -/
+/-- A configuration with values in `G` on the bonds of a set `R` of sites agrees there with a
+`G`-valued configuration of the whole lattice, as Core `lem:covariance` and `prop:relative-average`
+need. The construction takes `V` on the bonds of `R` and `1` on the other bonds; only the agreement
+on `R` is stated. -/
 theorem exists_isGField_eqOn {G : GaugeGroup N} {V : Config N n} {R : Set (Site n)}
     (hV : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → V ρ z ∈ G.carrier) :
-    ∃ V₀ : Config N n, LatticeKappa.IsGField G V₀ ∧
-      ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → V₀ ρ z = V ρ z := by
+    ∃ V₀ : Config N n, LatticeKappa.IsGField G V₀ ∧ EqOnBondsOf R V₀ V := by
   classical
   refine ⟨fun ρ z ↦ if z ∈ R ∧ z + unit n ρ ∈ R then V ρ z else 1, fun ρ z ↦ ?_,
-    fun ρ z hz hz' ↦ ite_eq_left ⟨hz, hz'⟩⟩
+    fun ρ z hz ↦ ite_eq_left hz⟩
   dsimp only
   split_ifs with hz
   · exact hV ρ z hz.1 hz.2
   · exact G.carrier.one_mem
 
-/-- Configurations which agree on the bonds of `R` have the same plaquettes in `R`. -/
+/-- Configurations which agree on the bonds of `R` have the same plaquettes in `R`, so that the
+plaquette bound in Core `lem:axial-box` passes from one to the other. -/
 theorem plaqBoundHS_congr [NeZero n] {V V' : Config N n} {R : Set (Site n)} {ω : ℝ}
-    (hP : PlaqBoundHS V R ω) (h : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → V' ρ z = V ρ z) :
-    PlaqBoundHS V' R ω := fun μ ν x hx ↦ by
-  obtain ⟨h₀, h₁, h₂, h₃⟩ := hx
-  have h₃' : x + unit n ν + unit n μ ∈ R := by rwa [add_right_comm]
-  rw [SmallPlaquettes.plaq_congr V' V μ ν x (h μ x h₀ h₁) (h ν _ h₁ h₃) (h μ _ h₂ h₃')
-    (h ν x h₀ h₂)]
-  exact hP μ ν x ⟨h₀, h₁, h₂, h₃⟩
+    (hP : PlaqBoundHS V R ω) (h : EqOnBondsOf R V' V) : PlaqBoundHS V' R ω := fun μ ν x hx ↦ by
+  rw [plaq_congr_of_plaqIn h hx]
+  exact hP μ ν x hx
 
 end Site
 
@@ -133,7 +143,8 @@ open MultiscaleAverages
 
 variable {h m k j : ℕ}
 
-/-- A block `B(ofs y d)` lies in the cube of half-width `w` around `y` if `|d| + h ≤ w`. -/
+/-- A block `B(ofs y d)` lies in the cube of half-width `w` around `y` if `|d| + h ≤ w`
+(blocks: Core `def:average`). -/
 theorem regB_ofs_subset_cube {n : ℕ} [NeZero n] (y : Site n) {d : Fin 4 → ℤ} {w : ℤ}
     (hd : ∀ σ, |d σ| + h ≤ w) : RegB (ofs y d) h ⊆ boxR y (fun _ ↦ -w) (fun _ ↦ w) := by
   rintro _ ⟨v, hv, rfl⟩
@@ -146,7 +157,7 @@ theorem regB_ofs_subset_cube {n : ℕ} [NeZero n] (y : Site n) {d : Fin 4 → �
   constructor <;> linarith [h₁.1, h₁.2]
 
 /-- A site within `5h` of the centre `Ly` of a block is the first corner of a plaquette of the
-cube of half-width `6L` around `Ly`. -/
+cube of half-width `6L` around `Ly`, the cube of Supplement `lem:regular-averages`(ii). -/
 theorem plaqIn_boxR_of_dinf_le {n : ℕ} [NeZero n] {y z : Site n} (hz : dinf z y ≤ 5 * h)
     (μ ν : Fin 4) : PlaqIn (boxR y (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
       (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) μ ν z := by
@@ -160,7 +171,7 @@ theorem plaqIn_boxR_of_dinf_le {n : ℕ} [NeZero n] {y z : Site n} (hz : dinf z 
     mem_boxR_of_dinf_le ?_⟩ <;> push_cast <;> omega
 
 /-- The blocks within `2L` of the centre `Ly` of a block lie in the cube of half-width `6L` around
-`Ly`. -/
+`Ly`, the cube of Supplement `lem:regular-averages`(ii). -/
 theorem regB_ofs_up_subset_cube (y : Site (nn h m k (j + 1))) {d : Fin 4 → ℤ}
     (hd : ∀ σ, |d σ| ≤ 2 * ((2 * h + 1 : ℕ) : ℤ)) :
     RegB (ofs (up h m k j y) d) h ⊆ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
@@ -168,7 +179,7 @@ theorem regB_ofs_up_subset_cube (y : Site (nn h m k (j + 1))) {d : Fin 4 → ℤ
   regB_ofs_subset_cube _ fun σ ↦ by have := hd σ; push_cast at this ⊢; omega
 
 /-- **The blocks of the bonds `(y, κ)` and `(y + e_μ, κ)` of `T^{(j+1)}`**, those of their two
-ends, lie in the cube of half-width `6L` around `Ly`. -/
+ends, lie in the cube of half-width `6L` around `Ly` (Supplement `lem:regular-averages`(ii)). -/
 theorem regB_bond_subset_cube (hj : j < k) (y : Site (nn h m k (j + 1))) (μ κ : Fin 4) :
     RegB (up h m k j y) h ⊆ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
         (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) ∧
@@ -293,13 +304,115 @@ theorem exists_norm_Dfw_Qstep_sub_le (N h : ℕ) :
   refine (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add h₁ h₂).trans_eq ?_)
   ring
 
-/-! ### The average at a gauge field with small plaquettes -/
+/-! ### The gauge on the cube of a block and the averages -/
 
 /-- `P ω ≤ b` for `0 ≤ ω ≤ b/(P + 1)`: the thresholds below. -/
 private theorem mul_le_of_le_div_add_one {P b ω : ℝ} (hP : 0 ≤ P) (hω : 0 ≤ ω)
     (h : ω ≤ b / (P + 1)) : P * ω ≤ b := by
   rw [le_div_iff₀ (by linarith)] at h
   nlinarith
+
+/-- **A gauge near `1` on a set `R` of sites, for the averages** (Core `lem:axial-box`,
+`lem:covariance`(ii), `prop:relative-average`): the gauge transformation `u` is unitary and takes
+the configuration `V` and the form `A` on the bonds of `R` to a configuration `W` within `a` of `1`
+and a form `B` with `‖B‖ ≤ M`, both bounds on every bond of the lattice, and the linear part `Q` of
+the average and the average itself at the blocks in `R` are covariant. -/
+structure IsAverageGauge {h m k j : ℕ} (V : Config N (nn h m k j)) (A : Form1 N (nn h m k j))
+    (R : Set (Site (nn h m k j))) (a M : ℝ) (u : Site (nn h m k j) → GLN)
+    (W : Config N (nn h m k j)) (B : Form1 N (nn h m k j)) : Prop where
+  /-- The gauge transformation is unitary. -/
+  unitary : ∀ z, (u z : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ
+  /-- `W` is the gauge transform of `V` on the bonds of `R`. -/
+  gauge_eq : EqOnBondsOf R (V.gauge u) W
+  /-- `B` is the gauge transform of `A` on the bonds of `R`. -/
+  form_eq : EqOnBondsOf R B fun ρ z ↦ Ad (u z) (A ρ z)
+  /-- `W` is within `a` of `1` on every bond. -/
+  norm_sub_one_le : ∀ ρ z, ‖(W ρ z : Mat) - 1‖ ≤ a
+  /-- `‖B‖ ≤ M` on every bond. -/
+  norm_form_le : ∀ ρ z, ‖B ρ z‖ ≤ M
+  /-- The linear part of the average at a bond with both blocks in `R`. -/
+  Qstep_eq : ∀ κ y, RegB (up h m k j y) h ⊆ R → RegB (cPlus (up h m k j y) κ h) h ⊆ R →
+    Qstep h m k j W B κ y = Ad (u (up h m k j y)) (Qstep h m k j V A κ y)
+  /-- The average at a bond with both blocks in `R`. -/
+  avgM_eq : ∀ κ y, RegB (up h m k j y) h ⊆ R → RegB (cPlus (up h m k j y) κ h) h ⊆ R →
+    avgM W (up h m k j y) κ h =
+      u (up h m k j y) * avgM V (up h m k j y) κ h * (u (cPlus (up h m k j y) κ h))⁻¹
+
+/-- **The gauge on the cube of a block** (Core `lem:axial-box`, for Supplement
+`lem:regular-averages`(ii)). There is a number `K`, and for every tolerance `δ > 0` a number
+`c > 0`, which depend on `G` and `L = 2h + 1` (and `c` on `δ`) only, with the following property.
+Let `V` be a configuration of `T^{(j)}` with values in `G` on the bonds of the cube `R` of
+half-width `6L` around the centre `Ly` of a block, whose plaquettes in `R` are at most `ω ≤ c`
+(`|·|`), and let `‖A‖ ≤ M` on the bonds of `R`. Then `K ω ≤ δ`, and there is a gauge on `R` in which
+`V` is within `K ω` of `1`. -/
+theorem exists_isAverageGauge_cube [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {δ : ℝ}, 0 < δ → ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ}, j < k →
+      2 * (6 * ((2 * h + 1 : ℕ) : ℤ)) + 2 ≤ nn h m k j →
+      ∀ {V : Config N (nn h m k j)} {A : Form1 N (nn h m k j)} {y : Site (nn h m k (j + 1))}
+        {ω M : ℝ},
+      (∀ ρ z, z ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) →
+        z + unit _ ρ ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) → V ρ z ∈ G.carrier ∧ ‖A ρ z‖ ≤ M) →
+      0 ≤ ω → ω ≤ c → 0 ≤ M →
+      PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+        (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) ω →
+      K * ω ≤ δ ∧ ∃ (u : Site (nn h m k j) → GLN) (W : Config N (nn h m k j))
+        (B : Form1 N (nn h m k j)), IsAverageGauge V A (boxR (up h m k j y)
+          (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ))) (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (K * ω) M u W B := by
+  obtain ⟨r, hr, hgauge⟩ := exists_gauge_cube G hG
+  set w : ℤ := 6 * ((2 * h + 1 : ℕ) : ℤ)
+  set P : ℝ := Real.sqrt N * (4 * w)
+  set P' : ℝ := 4096 * Real.sqrt N * (2 * h + 1) ^ 2
+  have hP : 0 ≤ P := by simp only [P, w]; positivity
+  have hK : 0 ≤ Real.pi * P := mul_nonneg Real.pi_pos.le hP
+  have hP' : 0 ≤ P' := by simp only [P']; positivity
+  refine ⟨Real.pi * P, hK, fun {δ} hδ ↦
+    ⟨min (r / (P + 1)) (min (δ / (Real.pi * P + 1)) (1 / (P' + 1))),
+      lt_min (by positivity) (lt_min (by positivity) (by positivity)), ?_⟩⟩
+  intro m k j hj hn V A y ω M hVA hω hωc hM hPl
+  have hωr := mul_le_of_le_div_add_one hP hω (hωc.trans (min_le_left _ _))
+  have hωδ := mul_le_of_le_div_add_one hK hω
+    (hωc.trans ((min_le_right _ _).trans (min_le_left _ _)))
+  have hω' := mul_le_of_le_div_add_one hP' hω
+    (hωc.trans ((min_le_right _ _).trans (min_le_right _ _)))
+  set R := boxR (up h m k j y) (fun _ ↦ -w) (fun _ ↦ w)
+  -- `V` agrees on the cube with a gauge field `V₀` of the whole lattice
+  obtain ⟨V₀, hV₀, hV₀V⟩ := exists_isGField_eqOn fun ρ z hz hz' ↦ (hVA ρ z hz hz').1
+  have hPl₀ := plaqBoundHS_congr hPl hV₀V
+  obtain ⟨u, W, B, hu, hWB, hW, hB⟩ := hgauge hV₀ (up h m k j y) w (by positivity) hn hω hPl₀ hωr
+    hM fun ρ z hz hz' ↦ (hVA ρ z hz hz').2
+  refine ⟨hωδ, u, W, B, hu, fun ρ z hz ↦ ?_, fun ρ z hz ↦ (hWB ρ z hz.1 hz.2).2,
+    fun ρ z ↦ (hW ρ z).trans_eq (by ring), hB, fun κ x h₀ h₁ ↦ ?_, fun κ x h₀ h₁ ↦ ?_⟩
+  · rw [← (hWB ρ z hz.1 hz.2).1, Config.gauge, Config.gauge, hV₀V ρ z hz]
+  · rw [Qstep_apply (V := V), Qlin_congr (by omega) (V' := V₀) (fun ρ x hx ↦
+      (hV₀V ρ x ⟨mem_of_inBox h₀ h₁ hx.1, mem_of_inBox h₀ h₁ hx.2⟩).symm) fun _ _ _ ↦ rfl]
+    exact Qlin_eq_of_gauge (by omega) hV₀.gauge hu hω' hPl₀
+      (fun ρ z hz hz' ↦ (hWB ρ z hz hz').1) h₀ h₁ fun ρ z hz hz' ↦ (hWB ρ z hz hz').2
+  · rw [avgM_local (by omega) (V' := V₀) fun ρ x hx hx' ↦
+      (hV₀V ρ x ⟨mem_of_inBox h₀ h₁ hx, mem_of_inBox h₀ h₁ hx'⟩).symm]
+    exact avgM_eq_of_gauge (by omega) (fun ρ z hz hz' ↦ (hWB ρ z hz hz').1) h₀ h₁
+
+/-- **The forward difference of the average at the trivial configuration** (Supplement
+`lem:curl-average`, `lem:regular-averages`(ii)): at the spacing `1` it is at most `L` times the
+forward differences of the form on the cube of half-width `6L`. -/
+theorem norm_Dfw_Qstep_one_le {h m k j : ℕ} (hj : j < k) {B : Form1 N (nn h m k j)}
+    {y : Site (nn h m k (j + 1))} {μ ν : Fin 4} {K : ℝ}
+    (hB : ∀ z, PlaqIn (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+      (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) μ ν z → ‖Dfw 1 1 μ (B ν) z‖ ≤ K) :
+    ‖Dfw 1 1 μ (Qstep h m k j 1 B ν) y‖ ≤ (2 * h + 1 : ℕ) * K := by
+  obtain ⟨wt, hwt, hsum, hrad, hrows⟩ := exists_Qstep_one_differences h m k j hj μ ν
+  have hL : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  rw [WalkLocal.Dfw_one_eq hL, ← mul_one ((2 * h + 1 : ℕ) : ℂ), hrows N 1 B y, mul_one, norm_smul,
+    Complex.norm_natCast]
+  refine mul_le_mul_of_nonneg_left (Finset.norm_sum_smul_le_of_sum_eq_one
+    (fun v _ ↦ hwt v) hsum fun v _ hv ↦ hB _ (plaqIn_boxR_of_dinf_le ?_ μ ν)) (by positivity)
+  have := dinf_add_left v 0 (up h m k j y)
+  rw [add_zero] at this
+  exact this.trans_le (hrad v hv)
+
+/-! ### The average at a gauge field with small plaquettes -/
 
 /-- **The supremum of the average** (Supplement `lem:regular-averages`(ii), the first bound, at a
 bond). There are numbers `c > 0` and `C`, which depend on `G` and `L = 2h + 1` only, with the
@@ -320,47 +433,20 @@ theorem exists_norm_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N) (hG : 
       PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
         (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) ω →
       ∀ κ, ‖Qstep h m k j V A κ y‖ ≤ M + C * ω * M := by
-  obtain ⟨r, hr, hgauge⟩ := exists_gauge_cube G hG
   obtain ⟨c₁, C₁, hc₁, hC₁, hQ⟩ := exists_norm_Qstep_sub_Qstep_one_le N h
-  set w : ℤ := 6 * ((2 * h + 1 : ℕ) : ℤ)
-  set P : ℝ := Real.sqrt N * (4 * w)
-  set K : ℝ := Real.pi * P
-  set P' : ℝ := 4096 * Real.sqrt N * (2 * h + 1) ^ 2
-  have hw : (0 : ℝ) ≤ w := by simp only [w]; positivity
-  have hP : 0 ≤ P := by simp only [P, w]; positivity
-  have hK : 0 ≤ K := mul_nonneg Real.pi_pos.le hP
-  have hP' : 0 ≤ P' := by simp only [P']; positivity
-  refine ⟨min (r / (P + 1)) (min (c₁ / (K + 1)) (1 / (P' + 1))), C₁ * K,
-    lt_min (div_pos hr (by linarith)) (lt_min (div_pos hc₁ (by linarith))
-      (div_pos one_pos (by linarith))), mul_nonneg hC₁ hK, ?_⟩
+  obtain ⟨K, hK, hcube⟩ := exists_isAverageGauge_cube G hG h
+  obtain ⟨c, hc, hcube⟩ := hcube hc₁
+  refine ⟨c, C₁ * K, hc, mul_nonneg hC₁ hK, ?_⟩
   intro m k j hj hn V A y ω M hVA hω hωc hM hPl κ
-  have hn' : 4 * h + 4 ≤ nn h m k j := by omega
-  obtain ⟨V₀, hV₀, hV₀V⟩ := exists_isGField_eqOn fun ρ z hz hz' ↦ (hVA ρ z hz hz').1
-  have hPl₀ := plaqBoundHS_congr hPl hV₀V
-  obtain ⟨u, W, B, hu, hWB, hW, hB⟩ := hgauge hV₀ (up h m k j y) w (by exact_mod_cast hw) hn hω hPl₀
-    (mul_le_of_le_div_add_one hP hω (hωc.trans (min_le_left _ _))) hM
-    fun ρ z hz hz' ↦ (hVA ρ z hz hz').2
-  have ha : K * ω ≤ c₁ :=
-    mul_le_of_le_div_add_one hK hω (hωc.trans ((min_le_right _ _).trans (min_le_left _ _)))
-  have hω' : P' * ω ≤ 1 :=
-    mul_le_of_le_div_add_one hP' hω
-      (hωc.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  have hW' (ρ z) : ‖(W ρ z : Mat) - 1‖ ≤ K * ω := (hW ρ z).trans_eq (by ring)
+  obtain ⟨ha, u, W, B, hg⟩ := hcube hj hn hVA hω hωc hM hPl
   obtain ⟨hR₀, hR₁, -, -⟩ := regB_bond_subset_cube hj y κ κ
-  -- `Q(V)A = Q(V₀)A` and `Q(W)B = Ad_{u(Ly)} Q(V₀)A` at `(y, κ)`
-  have e₀ : Qstep h m k j V A κ y = Qstep h m k j V₀ A κ y := by
-    rw [Qstep_apply, Qstep_apply]
-    exact Qlin_congr (by omega) (fun ρ z hz ↦ (hV₀V ρ z (mem_of_inBox hR₀ hR₁ hz.1)
-      (mem_of_inBox hR₀ hR₁ hz.2)).symm) fun _ _ _ ↦ rfl
-  have e : Qstep h m k j W B κ y = Ad (u (up h m k j y)) (Qstep h m k j V₀ A κ y) :=
-    Qlin_eq_of_gauge (by omega) hV₀.gauge hu hω' hPl₀ (fun ρ z hz hz' ↦ (hWB ρ z hz hz').1)
-      hR₀ hR₁ fun ρ z hz hz' ↦ (hWB ρ z hz hz').2
   calc ‖Qstep h m k j V A κ y‖ = ‖Qstep h m k j W B κ y‖ := by
-        rw [e₀, e, SupportCont.opNorm_Ad_unitary (hu _)]
+        rw [hg.Qstep_eq κ y hR₀ hR₁, SupportCont.opNorm_Ad_unitary (hg.unitary _)]
     _ ≤ ‖Qstep h m k j 1 B κ y‖ + ‖Qstep h m k j W B κ y - Qstep h m k j 1 B κ y‖ :=
         norm_le_norm_add_norm_sub' _ _
     _ ≤ M + C₁ * (K * ω) * M :=
-        add_le_add (norm_Qstep_one_apply_le hB κ y) (hQ hn' ha hM hW' hB κ y)
+        add_le_add (norm_Qstep_one_apply_le hg.norm_form_le κ y)
+          (hQ (by omega) ha hM hg.norm_sub_one_le hg.norm_form_le κ y)
     _ = M + C₁ * K * ω * M := by ring
 
 /-- **The forward difference of the average** (Supplement `lem:regular-averages`(ii), the second
@@ -388,83 +474,38 @@ theorem exists_norm_Dfw_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N)
       (∀ z, PlaqIn (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
           (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) μ ν z → ‖Dfw 1 V μ (A ν) z‖ ≤ K) →
       ‖Dfw 1 V' μ (Qstep h m k j V A ν) y‖ ≤ (2 * h + 1 : ℕ) * K + C * ω * M := by
-  obtain ⟨r, hr, hgauge⟩ := exists_gauge_cube G hG
   obtain ⟨c₁, C₁, hc₁, hC₁, hD⟩ := exists_norm_Dfw_Qstep_sub_le N h
-  set w : ℤ := 6 * ((2 * h + 1 : ℕ) : ℤ)
-  set P : ℝ := Real.sqrt N * (4 * w)
-  set K₀ : ℝ := Real.pi * P
-  set P' : ℝ := 4096 * Real.sqrt N * (2 * h + 1) ^ 2
-  have hw : (0 : ℝ) ≤ w := by simp only [w]; positivity
-  have hP : 0 ≤ P := by simp only [P, w]; positivity
-  have hK₀ : 0 ≤ K₀ := mul_nonneg Real.pi_pos.le hP
-  have hP' : 0 ≤ P' := by simp only [P']; positivity
-  refine ⟨min (r / (P + 1)) (min (min c₁ (1 / 2) / (K₀ + 1)) (1 / (P' + 1))),
-    (4 * (2 * h + 1 : ℕ) + C₁) * K₀,
-    lt_min (div_pos hr (by linarith)) (lt_min (div_pos (lt_min hc₁ one_half_pos) (by linarith))
-      (div_pos one_pos (by linarith))), mul_nonneg (by positivity) hK₀, ?_⟩
+  obtain ⟨K₀, hK₀, hcube⟩ := exists_isAverageGauge_cube G hG h
+  obtain ⟨c, hc, hcube⟩ := hcube (lt_min hc₁ one_half_pos)
+  refine ⟨c, (4 * (2 * h + 1 : ℕ) + C₁) * K₀, hc, mul_nonneg (by positivity) hK₀, ?_⟩
   intro m k j hj hn V A y ω M K hVA hω hωc hM hPl V' μ ν hV' hK
-  have hn' : 4 * h + 4 ≤ nn h m k j := by omega
-  set Y := up h m k j y
-  set R := boxR Y (fun _ ↦ -w) (fun _ ↦ w)
-  obtain ⟨V₀, hV₀, hV₀V⟩ := exists_isGField_eqOn fun ρ z hz hz' ↦ (hVA ρ z hz hz').1
-  have hPl₀ := plaqBoundHS_congr hPl hV₀V
-  obtain ⟨u, W, B, hu, hWB, hW, hB⟩ := hgauge hV₀ Y w (by exact_mod_cast hw) hn hω hPl₀
-    (mul_le_of_le_div_add_one hP hω (hωc.trans (min_le_left _ _))) hM
-    fun ρ z hz hz' ↦ (hVA ρ z hz hz').2
-  have ha : K₀ * ω ≤ min c₁ (1 / 2) :=
-    mul_le_of_le_div_add_one hK₀ hω (hωc.trans ((min_le_right _ _).trans (min_le_left _ _)))
-  have hω' : P' * ω ≤ 1 :=
-    mul_le_of_le_div_add_one hP' hω
-      (hωc.trans ((min_le_right _ _).trans (min_le_right _ _)))
-  have hW' (ρ z) : ‖(W ρ z : Mat) - 1‖ ≤ K₀ * ω := (hW ρ z).trans_eq (by ring)
+  obtain ⟨ha, u, W, B, hg⟩ := hcube hj hn hVA hω hωc hM hPl
   obtain ⟨hR₀, hR₁, hR₂, hR₃⟩ := regB_bond_subset_cube hj y μ ν
   have hRμ := (regB_bond_subset_cube hj y μ μ).2.1
-  -- the transfer from `V` to `V₀` and the gauge transfer at the coarse sites
-  have hQ (z : Site (nn h m k (j + 1))) (h₀ : RegB (up h m k j z) h ⊆ R)
-      (h₁ : RegB (cPlus (up h m k j z) ν h) h ⊆ R) :
-      Qstep h m k j W B ν z = Ad (u (up h m k j z)) (Qstep h m k j V A ν z) := by
-    rw [Qstep_apply (V := V), Qlin_congr (by omega) (V' := V₀) (fun ρ x hx ↦
-      (hV₀V ρ x (mem_of_inBox h₀ h₁ hx.1) (mem_of_inBox h₀ h₁ hx.2)).symm) fun _ _ _ ↦ rfl]
-    exact Qlin_eq_of_gauge (by omega) hV₀.gauge hu hω' hPl₀ (fun ρ z hz hz' ↦ (hWB ρ z hz hz').1)
-      h₀ h₁ fun ρ z hz hz' ↦ (hWB ρ z hz hz').2
-  have hM₁ : avgM W Y μ h = u Y * V' μ y * (u (up h m k j (y + unit _ μ)))⁻¹ := by
-    rw [hV', avgM_local (by omega) (V' := V₀) fun ρ x hx hx' ↦
-      (hV₀V ρ x (mem_of_inBox hR₀ hRμ hx) (mem_of_inBox hR₀ hRμ hx')).symm, ← cPlus_up hj]
-    exact avgM_eq_of_gauge (by omega) (fun ρ z hz hz' ↦ (hWB ρ z hz hz').1) hR₀ hRμ
+  -- the covariance of the forward difference of the average
+  have hM₁ : avgM W (up h m k j y) μ h =
+      u (up h m k j y) * V' μ y * (u (up h m k j (y + unit _ μ)))⁻¹ := by
+    rw [hg.avgM_eq μ y hR₀ hRμ, hV', cPlus_up hj]
   have e := Dfw_one_eq_Ad (V := V') (W := fun κ z ↦ avgM W (up h m k j z) κ h)
     (f := Qstep h m k j V A ν) (g := Qstep h m k j W B ν) (fun z ↦ u (up h m k j z)) hM₁
-    (hQ y hR₀ hR₁) (hQ _ hR₂ hR₃)
-  -- the forward differences of `B` at `W = 1`
-  have hrow : ‖Dfw 1 1 μ (Qstep h m k j 1 B ν) y‖ ≤
-      (2 * h + 1 : ℕ) * (K + 4 * (K₀ * ω) * M) := by
-    obtain ⟨wt, hwt, hsum, hrad, hrows⟩ := exists_Qstep_one_differences h m k j hj μ ν
-    have hL : ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-    rw [WalkLocal.Dfw_one_eq hL, ← mul_one ((2 * h + 1 : ℕ) : ℂ), hrows N 1 B y, mul_one, norm_smul,
-      Complex.norm_natCast]
-    refine mul_le_mul_of_nonneg_left (Finset.norm_sum_smul_le_of_sum_eq_one
-      (fun v _ ↦ hwt v) hsum fun v _ hv ↦ ?_) (by positivity)
-    have hz : dinf (Y + v) Y ≤ 5 * h := by
-      have := dinf_add_left v 0 Y
-      rw [add_zero] at this
-      exact this.trans_le (hrad v hv)
-    obtain ⟨h₀, h₁, h₂, h₃⟩ := plaqIn_boxR_of_dinf_le hz μ ν
-    have hgauge : Dfw 1 W μ (B ν) (Y + v) = Ad (u (Y + v)) (Dfw 1 V₀ μ (A ν) (Y + v)) :=
-      Dfw_one_eq_Ad u (hWB μ _ h₀ h₁).1.symm (hWB ν _ h₀ h₂).2 (hWB ν _ h₁ h₃).2
-    have hV₀A : Dfw 1 V₀ μ (A ν) (Y + v) = Dfw 1 V μ (A ν) (Y + v) := by
-      unfold Dfw
-      rw [hV₀V μ _ h₀ h₁]
-    calc ‖Dfw 1 1 μ (B ν) (Y + v)‖ ≤ ‖Dfw 1 W μ (B ν) (Y + v)‖ +
-          ‖Dfw 1 W μ (B ν) (Y + v) - Dfw 1 1 μ (B ν) (Y + v)‖ := norm_le_norm_add_norm_sub _ _
-      _ ≤ K + 4 * (K₀ * ω) * M := by
-          refine add_le_add ?_ (norm_Dfw_one_sub_le (ha.trans (min_le_right _ _)) (hW' _ _)
-            (hB _ _))
-          rw [hgauge, SupportCont.opNorm_Ad_unitary (hu _), hV₀A]
-          exact hK _ ⟨h₀, h₁, h₂, h₃⟩
-  have hnear := hD hn' (mul_nonneg hK₀ hω) (ha.trans (min_le_left _ _)) hM hW' hB
-    (W' := fun κ z ↦ avgM W (up h m k j z) κ h) (μ := μ) (ν := ν) (y := y) rfl
+    (hg.Qstep_eq ν y hR₀ hR₁) (hg.Qstep_eq ν _ hR₂ hR₃)
+  -- the forward differences of `B` at the trivial configuration
+  have hB₁ := norm_Dfw_Qstep_one_le hj (B := B) (y := y) (μ := μ) (ν := ν)
+    (K := K + 4 * (K₀ * ω) * M) fun z hz ↦ by
+      have hWz : Dfw 1 W μ (B ν) z = Ad (u z) (Dfw 1 V μ (A ν) z) :=
+        Dfw_one_eq_Ad u (hg.gauge_eq μ z ⟨hz.1, hz.2.1⟩).symm (hg.form_eq ν z ⟨hz.1, hz.2.2.1⟩)
+          (hg.form_eq ν _ ⟨hz.2.1, hz.2.2.2⟩)
+      refine (norm_le_norm_add_norm_sub (Dfw 1 W μ (B ν) z) _).trans (add_le_add ?_
+        (norm_Dfw_one_sub_le (ha.trans (min_le_right _ _)) (hg.norm_sub_one_le _ _)
+          (hg.norm_form_le _ _)))
+      rw [hWz, SupportCont.opNorm_Ad_unitary (hg.unitary _)]
+      exact hK z hz
+  have hnear := hD (by omega) (mul_nonneg hK₀ hω) (ha.trans (min_le_left _ _)) hM
+    hg.norm_sub_one_le hg.norm_form_le (W' := fun κ z ↦ avgM W (up h m k j z) κ h) (μ := μ)
+    (ν := ν) (y := y) rfl
   calc ‖Dfw 1 V' μ (Qstep h m k j V A ν) y‖ =
         ‖Dfw 1 (fun κ z ↦ avgM W (up h m k j z) κ h) μ (Qstep h m k j W B ν) y‖ := by
-        rw [e, SupportCont.opNorm_Ad_unitary (hu _)]
+        rw [e, SupportCont.opNorm_Ad_unitary (hg.unitary _)]
     _ ≤ ‖Dfw 1 1 μ (Qstep h m k j 1 B ν) y‖ + C₁ * (K₀ * ω) * M :=
         (norm_le_norm_add_norm_sub' _ _).trans (add_le_add le_rfl hnear)
     _ ≤ (2 * h + 1 : ℕ) * (K + 4 * (K₀ * ω) * M) + C₁ * (K₀ * ω) * M := by gcongr

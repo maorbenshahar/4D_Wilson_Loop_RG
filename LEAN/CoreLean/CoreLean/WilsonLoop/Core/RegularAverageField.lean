@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GradientAverage
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
+public import CoreLean.WilsonLoop.Core.RegularAverageSource
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 
 /-!
@@ -20,8 +21,10 @@ and its gradient and Hölder numbers with the transports of `M(U)` up to
 
 * `IsLocalShift.firstQ_apply_cast`: the first average at a site of run A is the linear part of the
   average at the centre of its block.
-* `IsRegularAverageSetting.plaqBoundHS`: the plaquettes of `U` on a part of `X⁺` are at most
-  `α_r (a_{-1}/a_j)²`.
+* `IsRegularAverageSetting.plaqBoundHS_of_subset`: the plaquettes of `U` on a part of `X⁺` are at
+  most `α_r (a_{-1}/a_j)²`.
+* `IsLocalShift.norm_gradU_firstQ_le`: a forward difference of `Q(U)Z` at the spacing `1` of run B
+  as a component of the gradient at the spacing `a₀` of run A.
 * `exists_regularAverageFieldSupBounds`: the supremum and the gradient.
 * `exists_regularAverageFieldHolderBounds`: the Hölder number (stated, not proved yet).
 * `exists_regularAverageFieldBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
@@ -71,6 +74,28 @@ theorem firstQ_apply_cast (U : Config N (SequenceAverages.N0 s.fine))
   rw [firstQ_apply, Form1.castₗ_apply]
   exact Form1.cast_apply_cast _ _ _ _
 
+/-- **The gradient of the first average in the units of run A** (Supplement
+`lem:regular-averages`(ii)): if the forward difference of `Q(U)Z` with the transports of `M(U)`, at
+the spacing `1`, is at most `L a_{-1} K + E`, then the component of the gradient at the spacing
+`a₀ = L a_{-1}` is at most `K + E/a₀`. -/
+theorem norm_gradU_firstQ_le {U : Config N (SequenceAverages.N0 s.fine)}
+    {Z : Form1 N (SequenceAverages.N0 s.fine)} {μ ν : Fin 4}
+    {y : Site (nn (hS A) A.mT (A.k + 1) 1)} {K E : ℝ}
+    (hb : ‖Dfw 1 (Mcfg (hS A) A.mT (A.k + 1) (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) 0 U) μ
+      (Qstep (hS A) A.mT (A.k + 1) 0 U Z ν) y‖ ≤ (2 * hS A + 1 : ℕ) * (a0 s.fine * K) + E) :
+    ‖Transports.gradU (aC A) (s.twoRunAverage U) (firstQ U Z) (μ, ν)
+      (y.cast (nn_succ_succ (hS A) A.mT A.k 0))‖ ≤ K + E / a0 A := by
+  have ha := a0_pos (S := A)
+  rw [WalkLocal.Dfw_one_eq (aC_ne_zero (S := A)) _ μ _ y, WilsonLoop.norm_aC_smul, ← mul_assoc,
+    ← L_eq A, s.L_mul_a0_fine] at hb
+  have hM : s.twoRunAverage U = (Mcfg (hS A) A.mT (A.k + 1) (fun _ ↦ True)
+      (fun W ↦ LogM (W : Mat)) 0 U).cast (nn_succ_succ (hS A) A.mT A.k 0) := rfl
+  have hQ : firstQ U Z = Form1.cast (nn_succ_succ (hS A) A.mT A.k 0)
+      (Qstep (hS A) A.mT (A.k + 1) 0 U Z) := rfl
+  rw [hM, hQ, Transports.gradU, Dfw_cast]
+  calc _ ≤ (a0 A * K + E) / a0 A := (le_div_iff₀' ha).2 hb
+    _ = K + E / a0 A := by field_simp
+
 end Lattices.SeqDom.IsLocalShift
 
 namespace WilsonLoop
@@ -92,18 +117,17 @@ namespace IsRegularAverageSetting
 variable {A : SeqDom} {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
   {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
 
-/-- The plaquettes of `U` in `X⁺` are at most `α_r (a_{-1}/a_j)²` in `|·|`, those with `μ = ν`
-included. -/
-theorem plaqBoundHS (hset : IsRegularAverageSetting G s j X U αr) {R : Set (Site _)}
+/-- The plaquettes of `U` on a part of `X⁺` are at most `α_r (a_{-1}/a_j)²` in `|·|`, those with
+`μ = ν` included: `IsRegularAverageSetting.plaqBoundHS` in the spacings of run B
+(Supplement `eq:regular-conditions`). -/
+theorem plaqBoundHS_of_subset (hset : IsRegularAverageSetting G s j X U αr) {R : Set (Site _)}
     (hR : R ⊆ fineSet s.fine (plusDomain A X)) :
     PlaqBoundHS U R (αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2) := by
-  intro μ ν x hx
-  rcases eq_or_ne μ ν with rfl | hμν
-  · rw [LatticePaths.plaq_self, Units.val_one, sub_self, SupportCont.hs_zero]
-    exact mul_nonneg hset.nonneg (sq_nonneg _)
-  · exact hset.plaq_le μ ν x hμν ⟨hR hx.1, hR hx.2.1, hR hx.2.2.1, hR hx.2.2.2⟩
+  apply hset.plaqBoundHS.mono hR
+  rw [← s.curvature_eq, ← A.sp_shift j]
 
-/-- The plaquette bound `α_r (a_{-1}/a_j)²` is at most `α_r`. -/
+/-- The plaquette bound `α_r (a_{-1}/a_j)²` of Supplement `eq:regular-conditions` is at most
+`α_r`. -/
 theorem mul_sq_le (hset : IsRegularAverageSetting G s j X U αr) :
     αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2 ≤ αr := by
   have ha := a0_pos (S := s.fine)
@@ -114,6 +138,30 @@ theorem mul_sq_le (hset : IsRegularAverageSetting G s j X U αr) :
   exact div_le_one_of_le₀ hle (ha.le.trans hle)
 
 end IsRegularAverageSetting
+
+/-- The covariant forward differences at the spacing `1` in `X` are at most `a₀ ‖∇_U Z‖_X`
+(Supplement `lem:regular-averages`(ii)). -/
+theorem norm_Dfw_one_le_mul_supGradOn {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))}
+    (U : Config N (SequenceAverages.N0 S)) (Z : Form1 N (SequenceAverages.N0 S)) {μ ν : Fin 4}
+    {z : Site (SequenceAverages.N0 S)} (hz : PlaqIn (fineSet S X) μ ν z) :
+    ‖Dfw 1 U μ (Z ν) z‖ ≤ a0 S * supGradOn S X U Z := by
+  rw [WalkLocal.Dfw_one_eq (aC_ne_zero (S := S)) U μ (Z ν) z, norm_aC_smul]
+  exact mul_le_mul_of_nonneg_left (le_supOn (f := fun q : Fin 4 × Fin 4 × Site _ ↦
+    ‖Transports.gradU (aC S) U Z (q.1, q.2.1) q.2.2‖) (a := (μ, ν, z)) hz) (a0_pos (S := S)).le
+
+/-- **The error of the gradient in the units of run A** (Supplement `lem:regular-averages`(ii)):
+`C α_r (b/t)² M/a ≤ C' α_r (a/t) (t M)/t²` for `b ≤ a` and `C ≤ C'`, used for `b = a_{-1}`,
+`a = a₀`, `t = a_j`. -/
+private theorem gradient_error_le {C C' αr a b t M : ℝ} (hC : 0 ≤ C) (hCC' : C ≤ C') (hα : 0 ≤ αr)
+    (hb : 0 ≤ b) (hba : b ≤ a) (ha : 0 < a) (ht : 0 < t) (hM : 0 ≤ M) :
+    C * (αr * (b / t) ^ 2) * M / a ≤ C' * αr * (a / t) * (t * M) / t ^ 2 := by
+  have hab : b ^ 2 / a ≤ a := by
+    rw [div_le_iff₀ ha]
+    nlinarith
+  have hC' : 0 ≤ C' := hC.trans hCC'
+  calc C * (αr * (b / t) ^ 2) * M / a = C * αr * (b ^ 2 / a) * M / t ^ 2 := by field_simp
+    _ ≤ C' * αr * a * M / t ^ 2 := by gcongr
+    _ = C' * αr * (a / t) * (t * M) / t ^ 2 := by field_simp
 
 /-- **Supplement `lem:regular-averages`(ii), the first two bounds**: the numbers `C ≥ 1`,
 `c ∈ (0, 1]` exist, depending on `L` and `G` only. -/
@@ -155,8 +203,7 @@ theorem exists_regularAverageFieldSupBounds [NeZero N] [CompactSpace G.carrier] 
         (fun _ ↦ -(6 * ((2 * hS A + 1 : ℕ) : ℤ))) (fun _ ↦ 6 * ((2 * hS A + 1 : ℕ) : ℤ))) :
       U ρ z ∈ G.carrier ∧ ‖Z ρ z‖ ≤ M :=
     ⟨hset.mem_carrier ρ z ⟨hcube hy hz, hcube hy hz'⟩,
-      le_supOn (f := fun q : Fin 4 × Site _ ↦ ‖Z q.1 q.2‖) (a := (ρ, z))
-        ⟨hcube hy hz, hcube hy hz'⟩⟩
+      norm_le_sup1On s.fine Z ⟨hcube hy hz, hcube hy hz'⟩⟩
   have hωc₁ : ω ≤ c₁ := hωαr.trans (hαr.trans ((min_le_left _ _).trans (min_le_left _ _)))
   have hωc₂ : ω ≤ c₂ := hωαr.trans (hαr.trans ((min_le_left _ _).trans (min_le_right _ _)))
   refine ⟨?_, ?_⟩
@@ -165,7 +212,7 @@ theorem exists_regularAverageFieldSupBounds [NeZero N] [CompactSpace G.carrier] 
     rintro ⟨κ, y'⟩ hy'
     obtain ⟨y, rfl⟩ := Site.cast_surjective e y'
     have hy : A.ef (y.cast e) ∈ X := hy'.1
-    have hb := hsup hj hn (hbonds hy) hω hωc₁ hM (hset.plaqBoundHS (hcube hy)) κ
+    have hb := hsup hj hn (hbonds hy) hω hωc₁ hM (hset.plaqBoundHS_of_subset (hcube hy)) κ
     change ‖firstQ U Z κ (y.cast e)‖ ≤ _
     rw [s.firstQ_apply_cast]
     refine hb.trans ?_
@@ -174,52 +221,23 @@ theorem exists_regularAverageFieldSupBounds [NeZero N] [CompactSpace G.carrier] 
     set t := sp A.L A.k j
     have ht : 0 < t := Lattices.sp_pos A.Lpos j
     have ha := a0_pos (S := A)
-    have haf := a0_pos (S := s.fine)
-    have hLa : ((2 * hS A + 1 : ℕ) : ℝ) * a0 s.fine = a0 A := by
-      rw [← L_eq A]; exact s.L_mul_a0_fine
-    have hω' : ω = αr * (a0 s.fine / t) ^ 2 := by
-      simp only [ω, t]
-      rw [← A.sp_shift j]
     have hsite : ∀ μ ν (y' : Site (SequenceAverages.N0 A)), PlaqIn (fineSet A X) μ ν y' →
         ‖Transports.gradU (aC A) (s.twoRunAverage U) (firstQ U Z) (μ, ν) y'‖ ≤
           K + C₂ * ω * M / a0 A := by
       intro μ ν y' hy'
       obtain ⟨y, rfl⟩ := Site.cast_surjective e y'
       have hy : A.ef (y.cast e) ∈ X := hy'.1
-      have hK' (z) (hz : PlaqIn (boxR (up (hS A) A.mT (A.k + 1) 0 y)
-          (fun _ ↦ -(6 * ((2 * hS A + 1 : ℕ) : ℤ))) (fun _ ↦ 6 * ((2 * hS A + 1 : ℕ) : ℤ))) μ ν z) :
-          ‖Dfw 1 U μ (Z ν) z‖ ≤ a0 s.fine * K := by
-        rw [WalkLocal.Dfw_one_eq (aC_ne_zero (S := s.fine)) U μ (Z ν) z, norm_aC_smul]
-        exact mul_le_mul_of_nonneg_left (le_supOn (f := fun q : Fin 4 × Fin 4 × Site _ ↦
-          ‖Transports.gradU (aC s.fine) U Z (q.1, q.2.1) q.2.2‖) (a := (μ, ν, z))
+      exact s.norm_gradU_firstQ_le (hgrad hj hn (hbonds hy) hω hωc₂ hM
+        (hset.plaqBoundHS_of_subset (hcube hy)) (Mcfg_LogM ..) fun z hz ↦
+          norm_Dfw_one_le_mul_supGradOn U Z
             ⟨hcube hy hz.1, hcube hy hz.2.1, hcube hy hz.2.2.1, hcube hy hz.2.2.2⟩)
-          haf.le
-      have hb : ‖Dfw 1 (Mcfg (hS A) A.mT (A.k + 1) (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) 0 U) μ
-          (Qstep (hS A) A.mT (A.k + 1) 0 U Z ν) y‖ ≤
-          (2 * hS A + 1 : ℕ) * (a0 s.fine * K) + C₂ * ω * M :=
-        hgrad hj hn (hbonds hy) hω hωc₂ hM (hset.plaqBoundHS (hcube hy)) (Mcfg_LogM ..) hK'
-      rw [WalkLocal.Dfw_one_eq (aC_ne_zero (S := A)) _ μ _ y, norm_aC_smul, ← mul_assoc, hLa] at hb
-      have hM' : s.twoRunAverage U = (Mcfg (hS A) A.mT (A.k + 1) (fun _ ↦ True)
-          (fun W ↦ LogM (W : Mat)) 0 U).cast e := rfl
-      have hQ' : firstQ U Z = Form1.cast e (Qstep (hS A) A.mT (A.k + 1) 0 U Z) := rfl
-      rw [hM', hQ', Transports.gradU, Dfw_cast]
-      calc _ ≤ (a0 A * K + C₂ * ω * M) / a0 A := (le_div_iff₀' ha).2 hb
-        _ = K + C₂ * ω * M / a0 A := by field_simp
-    -- the error `C₂ ω M / a₀ = C₂ α_r (a_{-1}²/a₀) M / a_j² ≤ C α_r (a₀/a_j) a_j M / a_j²`
-    have haf_le : a0 s.fine ≤ a0 A := by
-      rw [← hLa]
-      exact le_mul_of_one_le_left haf.le (by exact_mod_cast Nat.le_add_left 1 (2 * hS A))
-    have hfa : a0 s.fine ^ 2 / a0 A ≤ a0 A := by
-      rw [div_le_iff₀ ha]
-      nlinarith
+    have hfa : a0 s.fine ≤ a0 A := by
+      rw [← s.L_mul_a0_fine]
+      exact le_mul_of_one_le_left (a0_pos (S := s.fine)).le (by exact_mod_cast A.Lpos)
     have herr : C₂ * ω * M / a0 A ≤ (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2 := by
-      have e₁ : C₂ * ω * M / a0 A = C₂ * αr * (a0 s.fine ^ 2 / a0 A) * M / t ^ 2 := by
-        rw [hω']; field_simp
-      have e₂ : (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2 =
-          (1 + C₁ + C₂) * αr * a0 A * M / t ^ 2 := by field_simp
-      rw [e₁, e₂]
-      gcongr
-      linarith
+      have hω' : ω = αr * (a0 s.fine / t) ^ 2 := by simp only [ω, t, ← A.sp_shift j]
+      rw [hω']
+      exact gradient_error_le hC₂ (by linarith) hαr₀ (a0_pos (S := s.fine)).le hfa ha ht hM
     calc t ^ 2 * supGradOn A X (s.twoRunAverage U) (firstQ U Z) ≤
           t ^ 2 * (K + (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2) := by
           gcongr
