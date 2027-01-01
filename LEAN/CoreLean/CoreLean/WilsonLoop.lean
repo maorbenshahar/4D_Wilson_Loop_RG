@@ -958,6 +958,7 @@ public import CoreLean.WilsonLoop.Core.ConstituentPotHolo
 public import CoreLean.WilsonLoop.Core.ConstituentPotTransform
 public import CoreLean.WilsonLoop.Core.ConstituentPotentials
 public import CoreLean.WilsonLoop.Core.ConstrainedMinimiserVertices
+public import CoreLean.WilsonLoop.Core.ConstraintFieldDerivative
 public import CoreLean.WilsonLoop.Core.ConstraintFieldGauge
 public import CoreLean.WilsonLoop.Core.ConstraintFieldPair
 public import CoreLean.WilsonLoop.Core.ConstraintFirstOrder
@@ -1475,6 +1476,8 @@ public import CoreLean.WilsonLoop.Core.FormationApproaches
 public import CoreLean.WilsonLoop.Core.FormationFamilies
 public import CoreLean.WilsonLoop.Core.Formations
 public import CoreLean.WilsonLoop.Core.FormedMoveForm
+public import CoreLean.WilsonLoop.Core.FrameCharts
+public import CoreLean.WilsonLoop.Core.FrameChartsSetting
 public import CoreLean.WilsonLoop.Core.FrameMinimiser
 public import CoreLean.WilsonLoop.Core.FreeActionBase
 public import CoreLean.WilsonLoop.Core.FreeActionStationary
@@ -2330,9 +2333,12 @@ public import CoreLean.WilsonLoop.Core.MinimiserCollar
 public import CoreLean.WilsonLoop.Core.MinimiserComparison
 public import CoreLean.WilsonLoop.Core.MinimiserComparisonDefs
 public import CoreLean.WilsonLoop.Core.MinimiserCriticalEquation
+public import CoreLean.WilsonLoop.Core.MinimiserDataCurve
+public import CoreLean.WilsonLoop.Core.MinimiserDerivative
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeCentre
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeComplex
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeContinuation
+public import CoreLean.WilsonLoop.Core.MinimiserDerivativeInputs
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeReal
 public import CoreLean.WilsonLoop.Core.MinimiserDerivativeRow
 public import CoreLean.WilsonLoop.Core.MinimiserDilation
@@ -2340,6 +2346,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserExistence
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyOnBonds
 public import CoreLean.WilsonLoop.Core.MinimiserFamilyPairs
 public import CoreLean.WilsonLoop.Core.MinimiserFloors
+public import CoreLean.WilsonLoop.Core.MinimiserFrameDerivative
 public import CoreLean.WilsonLoop.Core.MinimiserJoint
 public import CoreLean.WilsonLoop.Core.MinimiserLatticeSymm
 public import CoreLean.WilsonLoop.Core.MinimiserLocality
@@ -2359,6 +2366,7 @@ public import CoreLean.WilsonLoop.Core.MinimiserSplit
 public import CoreLean.WilsonLoop.Core.MinimiserSupport
 public import CoreLean.WilsonLoop.Core.MinimiserSupportRows
 public import CoreLean.WilsonLoop.Core.MinimiserTests
+public import CoreLean.WilsonLoop.Core.MinimiserTwoContinuations
 public import CoreLean.WilsonLoop.Core.MomentumDist
 public import CoreLean.WilsonLoop.Core.MomentumMinimalAPI
 public import CoreLean.WilsonLoop.Core.MomentumMonomial
@@ -2910,6 +2918,7 @@ public import CoreLean.WilsonLoop.Core.ReblockInvariance
 public import CoreLean.WilsonLoop.Core.ReblockedFamilies
 public import CoreLean.WilsonLoop.Core.ReducedRegions
 public import CoreLean.WilsonLoop.Core.ReferenceBondStencil
+public import CoreLean.WilsonLoop.Core.ReferenceCentreRegular
 public import CoreLean.WilsonLoop.Core.ReferenceField
 public import CoreLean.WilsonLoop.Core.ReferenceFieldLemmas
 public import CoreLean.WilsonLoop.Core.ReferenceSetting
