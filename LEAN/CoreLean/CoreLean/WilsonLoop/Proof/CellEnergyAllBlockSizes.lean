@@ -195,9 +195,9 @@ private theorem energy_le_of_small {e c T M n X Y D : ℝ} (hT : 0 ≤ T) (hc : 
 /-- **Core `lem:cell-energy`: the energy of an affine field in a cell, for every block size.**
 For a simple group and every block size `M_c = L^{m_c}` of the spaces of pairs there are numbers
 `C_e` and `δ_e > 0`, depending on the constants of the construction, with the following property.
-Let `𝐄` be a family of regular terms of the scale `j + 1` on the spaces of pairs with the
-constants `(α₀, α₁, E₀, κ)`, covariant under the isometries of the torus
-(`DensityConstants.IsCovariantFamily`), and let `β` be a coefficient of `𝐄` with the reference
+Let `𝐄` be a family of terms of the scale `j + 1` which is regular at the small fields with the
+constants `(ρ₀, E₀, κ)` (`RegularFamily.IsSmallRegular`), covariant under the isometries of the
+torus (`DensityConstants.IsCovariantFamily`), and let `β` be a coefficient of `𝐄` with the reference
 length `ℓ_r`, `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋`.  Let `□` be a cell, a cube of `π_{j+1}`, with the centre `c`,
 `x₀` a site in `□`, `Q_c` the cube of the side `½ ℓ_𝕋` about `c`, and `F̂` an antisymmetric family
 of elements of `𝔤` with `‖F̂_{κν}‖ ≤ f`.  Then, for `N = ℓ_𝕋/a_{j+1}`, `N_r = ℓ_r/a_{j+1}`,
@@ -224,17 +224,17 @@ moments of `Π − β Π^a` vanish up to an error because `β` is a coefficient 
 of `K` vanish up to an error (`IsCellKernel.norm_pairMoment_le`), which is the statement for the
 minimal configurations of the data of the affine field; and these differ from `e^{i a₀ L^{F̂}}` by a
 gauge transformation and an error. -/
-theorem exists_norm_cellEnergy_le_all_mc [ConnectedSpace G.carrier] (hsimple : G.IsSimple) {L : ℕ}
-    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
-    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+theorem exists_norm_cellEnergy_le_of_isSmallRegular [ConnectedSpace G.carrier]
+    (hsimple : G.IsSimple) {L : ℕ} (hL : 49 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
+    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {ρ₀ κ : ℝ} (hρ₀ : 0 < ρ₀)
     (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
     ∃ Ce δe : ℝ, 0 < δe ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
       ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
         {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ → c.IsCovariantFamily hj E →
+        E.IsSmallRegular Pp ρ₀ E₀ κ → c.IsCovariantFamily hj E →
       ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
         c.IsRefCoeff K₉ ℓr hj E E₀ β →
       ∀ (b : (C.pi (j + 1) hj).Idx), ∀ x₀ ∈ (C.pi (j + 1) hj).sites b,
@@ -255,12 +255,12 @@ theorem exists_norm_cellEnergy_le_all_mc [ConnectedSpace G.carrier] (hsimple : G
     rw [polarisationKappa] at hκ
     linarith
   obtain ⟨C₁, hC₁, H₁⟩ := DensityConstants.exists_norm_cellEnergy_le_sq (N := N) (G := G)
-    (by omega : 28 ≤ L) hP₀ eM hα₀ hα₁ (le_polarisationKappa.trans hκ) K₉
+    (by omega : 28 ≤ L) hP₀ eM hρ₀ (le_polarisationKappa.trans hκ) K₉
   obtain ⟨C₂, hC₂, δ, hδ, n₁, H₂⟩ := DensityConstants.exists_norm_cellEnergy_le_of_le_cellNum
-    hsimple (by omega : 28 ≤ L) hP₀ hβ₀.1 hβ₀.2 hβd eM hα₀ hα₁ hκ₃ K₉
+    hsimple (by omega : 28 ≤ L) hP₀ hβ₀.1 hβ₀.2 hβd eM hρ₀ hκ₃ K₉
   refine ⟨C₂ + C₁ * Real.exp (δ * n₁), δ, hδ, ?_⟩
   intro C hCL hCM c hc Pp hPp j hj E E₀ hE hcov ℓr β hℓ hℓ' hβ b x₀ hx₀ F f hF _ hFf
-  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hE₀ := hE.nonneg hρ₀.le
   obtain ⟨h8, hn⟩ := CubeSystem.pi_side_le_size_and_le_cellNum hj (by exact_mod_cast hℓ.trans hℓ')
   have hℓ₀ : 0 ≤ ℓr := le_trans (by positivity) hℓ
   have hM₁ : (1 : ℝ) ≤ C.M := Nat.one_le_cast.2 (pow_pos C.L_pos _)
@@ -291,6 +291,40 @@ theorem exists_norm_cellEnergy_le_all_mc [ConnectedSpace G.carrier] (hsimple : G
     (by omega) b x₀ hx₀ hF').trans ((energy_le_of_small hT hC₁ (Real.exp_pos _).le hM₁ hn₁ hX.le
       hY.le h₁ le_rfl).trans ?_)
   exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hC₂) hS
+
+/-- **Core `lem:cell-energy` for the families of regular terms**: the bound
+`exists_norm_cellEnergy_le_of_isSmallRegular` for a family on the spaces of pairs with the constants
+`(α₀, α₁, E₀, κ)` (`def:regular-terms`), which is regular at the small fields.  The numbers `C_e`
+and `δ_e` depend on `α₀` and `α₁` in the place of the radius. -/
+theorem exists_norm_cellEnergy_le_all_mc [ConnectedSpace G.carrier] (hsimple : G.IsSimple) {L : ℕ}
+    (hL : 49 ≤ L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
+    (hβd : βd ≤ P₀.βb) (Br : ℝ) (mc eM : ℕ) {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hκ : polarisationKappa ≤ κ) (K₉ : ℝ) :
+    ∃ Ce δe : ℝ, 0 < δe ∧ ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.HasNumbers P₀ βd Br mc →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ → c.IsCovariantFamily hj E →
+      ∀ {ℓr β : ℝ}, 32 * (C.M : ℝ) * C.L ^ C.k ≤ ℓr → ℓr ≤ C.size →
+        c.IsRefCoeff K₉ ℓr hj E E₀ β →
+      ∀ (b : (C.pi (j + 1) hj).Idx), ∀ x₀ ∈ (C.pi (j + 1) hj).sites b,
+      ∀ {F : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ} {f : ℝ}, (∀ κ' ν, F κ' ν ∈ G.lie) →
+        (∀ κ' ν, F ν κ' = -F κ' ν) → (∀ κ' ν, ‖F κ' ν‖ ≤ f) →
+        ‖E.cellEnergy (C.spacing 0) c.hG β
+            (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
+            ((C.pi (j + 1) hj).sites b) x₀ F‖ ≤
+          Ce * E₀ * ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 *
+                Real.exp (-δe * C.cellNum (j + 1)) +
+              (C.M : ℝ) ^ 10 * Real.exp (-δe * (ℓr / C.L ^ (j + 1)))) *
+            C.spacing (j + 1) ^ 4 * f ^ 2 := by
+  obtain ⟨ρ₀, hρ₀, Hs⟩ :=
+    DensityConstants.exists_isSmallRegular_of_isRegular (by omega : 28 ≤ L) hP₀ hα₀ hα₁
+  obtain ⟨Ce, δe, hδe, H⟩ :=
+    exists_norm_cellEnergy_le_of_isSmallRegular hsimple hL hP₀ hβd Br mc eM hρ₀ hκ K₉
+  exact ⟨Ce, δe, hδe, fun C hCL hCM c hc Pp hPp j hj E E₀ hE ↦
+    H C hCL hCM c hc Pp hPp hj E (Hs C hCL Pp hPp.sameNumbers hE)⟩
 
 end WilsonLoop
 

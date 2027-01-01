@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.AverageLatticeSymmComplex
-public import CoreLean.WilsonLoop.Core.EffectiveTerms
 public import CoreLean.WilsonLoop.Core.FormPullback
 public import CoreLean.WilsonLoop.Core.GridSymmetry
+public import CoreLean.WilsonLoop.Core.InvariantFamily
 public import CoreLean.WilsonLoop.Core.PieceSymmetry
 
 /-!
@@ -19,8 +19,8 @@ gauge field and its current, and for the sum of the terms of a base point over t
 
 ## Main statements
 
-* `RegularFamily.IsRegular.apply_ofCurrent_act`: the covariance of a term.
-* `RegularFamily.IsRegular.sumIn_act`: the covariance of the sum of a base point over the domains
+* `RegularFamily.IsInvariant.apply_ofCurrent_act`: the covariance of a term.
+* `RegularFamily.IsInvariant.sumIn_act`: the covariance of the sum of a base point over the domains
   in `Λ`.
 
 ## References
@@ -77,14 +77,14 @@ variable [NeZero N] {G : GaugeGroup N}
 
 namespace RegularFamily
 
-variable {π c : CubeGrid n} {E : RegularFamily N π c} {𝔘 : PairSets N π} {E₀ κ : ℝ}
+variable {π c : CubeGrid n} {E : RegularFamily N π c} {𝔘 : PairSets N π}
 
 /-- **The covariance of a term under the symmetries of the grid which reflect no coordinate** (Core
 `def:regular-terms`(v), (vi)): for a symmetry `k` of the lattice of the cubes, `ρ` its lift
 `x ↦ P x + t` to the torus, a domain `X` in less than half the torus, a base point `z ∈ X` and
 `z' = ρ z`, and a gauge field `U`, `𝐄(kX, (ρ⁻¹U, J(ρ⁻¹U)), z') = 𝐄(X, (U, J(U)), z)`, if the pairs
 of `U`, of its image under the permutation `P` alone and of `ρ⁻¹U` lie in the sets `𝔘`. -/
-theorem IsRegular.apply_ofCurrent_act (hE : E.IsRegular G 𝔘 E₀ κ) (hd : c.side ∣ π.side) {a : ℂ}
+theorem IsInvariant.apply_ofCurrent_act (hE : E.IsInvariant G 𝔘) (hd : c.side ∣ π.side) {a : ℂ}
     (ha : a.im = 0) (hG : G.LieInput) {k : LatticeSymm π.num} (hk : ∀ μ, k.sign μ = true)
     {U : Config N n} (hU : LatticeKappa.IsGField G U) {X : Finset π.Idx}
     (hX : X ∈ Cubes.domains π.num) (hfit : FitsHalfTorus (π.unionSites X)) {z z' : c.Idx}
@@ -144,7 +144,7 @@ theorem IsRegular.apply_ofCurrent_act (hE : E.IsRegular G 𝔘 E₀ κ) (hd : c.
 /-- **The covariance of the sum of a base point** (Core `eq:regular-sum`, `def:regular-terms`(v),
 (vi)): for a set `Λ` in less than half the torus,
 `𝐄(ρΛ, ρ⁻¹U, ρz) = 𝐄(Λ, U, z)`, `𝐄(Λ, U, z) = ∑_{z ∈ X ⊂ Λ} 𝐄(X, (U, J(U)), z)`. -/
-theorem IsRegular.sumIn_act (hE : E.IsRegular G 𝔘 E₀ κ) (hd : c.side ∣ π.side) {a : ℂ}
+theorem IsInvariant.sumIn_act (hE : E.IsInvariant G 𝔘) (hd : c.side ∣ π.side) {a : ℂ}
     (ha : a.im = 0) (hG : G.LieInput) {k : LatticeSymm π.num} (hk : ∀ μ, k.sign μ = true)
     {U : Config N n} (hU : LatticeKappa.IsGField G U)
     (h₁ : ∀ X, PairOn.ofCurrent a hG (π.unionSites X) U ∈ 𝔘 X)

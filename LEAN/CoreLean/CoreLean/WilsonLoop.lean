@@ -1749,6 +1749,7 @@ public import CoreLean.WilsonLoop.Core.InterpolatedGaugeMoves
 public import CoreLean.WilsonLoop.Core.InterpolatedOperators
 public import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 public import CoreLean.WilsonLoop.Core.InvariantCore
+public import CoreLean.WilsonLoop.Core.InvariantFamily
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.IsScalingIntCast
@@ -3281,6 +3282,7 @@ public import CoreLean.WilsonLoop.Core.SmallOn
 public import CoreLean.WilsonLoop.Core.SmallOnCharts
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
+public import CoreLean.WilsonLoop.Core.SmallRegular
 public import CoreLean.WilsonLoop.Core.SmallSystems
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence

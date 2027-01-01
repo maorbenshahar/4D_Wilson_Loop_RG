@@ -15,7 +15,7 @@ the centre of the cell.
 
 ## Main statements
 
-* `CoreLean.WilsonLoop.HasFieldBounds.fieldForm_lieLift_eq_partialForm`: the form at a critical
+* `CoreLean.WilsonLoop.HasRealFieldBounds.fieldForm_lieLift_eq_partialForm`: the form at a critical
   field.
 * `CoreLean.WilsonLoop.exists_affine_smul_levelAverage_cutAffineField`: the data of `χL^F`.
 
@@ -55,8 +55,8 @@ theorem zoneField_eq_zoneField_rfl {S : SeqDom} {Q : PairSetting hG S} {j n : �
 "The fine field"; `lem:action-coefficient`(i)): for `W` with `⟨∂W, ∂δ⟩ = 0` for every `δ` with
 `Q_{j+1} δ = 0` and the data `B = a_{j+1} Q_{j+1} W` the tangent of the minimal configurations at
 `B` is `W` up to a gradient, which the form does not see. -/
-theorem HasFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
-    {ρ E₁ κ : ℝ} (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
+theorem HasRealFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
+    {ρ E₁ κ : ℝ} (h : HasRealFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
     (haV : 0 < Q.P.aV0) (z : ZoneChart C.seqDom Q univ (j + 1) hj) (Λ T : Finset (Site C.size))
     {W : Fin 4 × Site C.size → LieSpace hG}

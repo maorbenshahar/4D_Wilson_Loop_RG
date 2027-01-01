@@ -18,7 +18,7 @@ constants only.
 
 * `CoreLean.WilsonLoop.DensityConstants.exists_norm_cellEnergy_le_sq`: every torus.
 * `CoreLean.WilsonLoop.DensityConstants.exists_norm_cellEnergy_le_of_le_cellNum`: the large tori.
-* `CoreLean.WilsonLoop.DensityConstants.exists_hasFieldBounds_subAction`: the family less its
+* `CoreLean.WilsonLoop.DensityConstants.exists_isSmallRegular_subAction`: the family less its
   counterterm at the small fields.
 
 ## References
@@ -65,48 +65,19 @@ private theorem energy_le_of_large {e Cb c₁ K₁ T M n x y X Y w z : ℝ} (hT 
 
 namespace DensityConstants
 
-/-- **A family less its counterterm is regular at the small fields** (Core `lem:cell-energy`): its
-terms are holomorphic, bounded and gauge invariant at the pairs of the fields with `‖𝐀‖_X ≤ ρ`, with
-the bound `A E₀`. The numbers `ρ` and `A` depend on `L`, the numbers `P₀`, `M`, `α₀`, `α₁`, `κ` and
-`K₉` only. -/
-theorem exists_hasFieldBounds_subAction {L : ℕ} (hL : 28 ≤ L)
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ : ℝ}
-    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) (K₉ : ℝ) :
-    ∃ ρ > (0 : ℝ), ∃ A ≥ (0 : ℝ), ∀ C : CubeSystem, C.L = L → C.eM = eM →
-      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
-      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
-        {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
-      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
-        HasFieldBounds Pp.setting.pair hj (E.subAction β).toTermFamily ρ (A * E₀) κ := by
-  by_cases hodd : Odd L
-  swap
-  · exact ⟨1, one_pos, 0, le_rfl, fun C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
-  obtain ⟨α, hα, -, A, hA, H⟩ := exists_isRegular_subAction hL hP₀ eM hα₀ hα₁ hκ K₉
-  obtain ⟨a, c₀, ha, hc₀, H'⟩ := exists_hasFieldBounds_toTermFamily (G := G) _
-    (SeqDom.torus L hodd (by omega)) P₀ hP₀
-  refine ⟨c₀ * min (min α a) (min α₁ a), by positivity, A, hA, ?_⟩
-  intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE ℓr β hℓ hβ
-  exact H' Pp hCL hPp (hCL ▸ hL) hj _ (lt_min hα ha) (lt_min hα₁ ha) (min_le_right _ _)
-    (min_le_right _ _) ((H C hCL hCM c hc Pp hPp hβd hj E hE hℓ hβ).mono fun X ↦
-      pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _))
-
 /-- **The energy of a cell is at most `C M⁴ n² E₀ a_{j+1}⁴ |F|²`**, `n = ℓ_𝕋/a_{j+1}` (Core
 `lem:cell-energy` on the tori with a bounded `n`). The number `C` depends on `L`, the numbers `P₀`,
-`M`, `α₀`, `α₁`, `κ` and `K₉` only, not on the step or on the torus. -/
+`M`, the radius `ρ₀`, `κ` and `K₉` only, not on the step or on the torus. -/
 theorem exists_norm_cellEnergy_le_sq {L : ℕ} (hL : 28 ≤ L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ)
-    {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ)
+    {ρ₀ κ : ℝ} (hρ₀ : 0 < ρ₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ)
     (K₉ : ℝ) :
     ∃ C₁ ≥ (0 : ℝ), ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
       ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
         {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ →
+        E.IsSmallRegular Pp ρ₀ E₀ κ →
       ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
       8 * (C.pi (j + 1) hj).side ≤ C.size → 16 ≤ C.cellNum (j + 1) →
       ∀ (b : (C.pi (j + 1) hj).Idx), ∀ x₀ ∈ (C.pi (j + 1) hj).sites b,
@@ -115,12 +86,13 @@ theorem exists_norm_cellEnergy_le_sq {L : ℕ} (hL : 28 ≤ L)
             (siteBox ((C.pi (j + 1) hj).centre b) (C.size / 4))
             ((C.pi (j + 1) hj).sites b) x₀ fun κ' ν ↦ LieSpace.val (F κ' ν)‖ ≤
           C₁ * (C.M ^ 4 * C.cellNum (j + 1) ^ 2 * (E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2)) := by
-  obtain ⟨ρ, hρ, A, hA, Hfb⟩ := exists_hasFieldBounds_subAction hL hP₀ eM hα₀ hα₁ hκ K₉
+  obtain ⟨ρ, hρ, A, hA, Hfb⟩ := exists_isSmallRegular_subAction hL hP₀ eM hρ₀ hκ K₉
   refine ⟨domainSumBound * (4 * A / ρ ^ 2) * N, mul_nonneg (mul_nonneg domainSumBound_nonneg
     (by positivity)) N.cast_nonneg, ?_⟩
   intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE ℓr β hℓ hβ h8 hn b x₀ hx₀ F f hF
-  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
-  refine (RegularFamily.norm_cellEnergy_le_sq (Hfb C hCL hCM c hc Pp hPp hβd hj E hE hℓ hβ) hρ
+  have hE₀ := hE.nonneg hρ₀.le
+  refine (RegularFamily.norm_cellEnergy_le_sq
+    (Hfb C hCL hCM c hc Pp hPp hβd hj E hE hℓ hβ).hasRealFieldBounds hρ
     (mul_nonneg hA hE₀) (by linarith) h8 hn hx₀ hF).trans_eq ?_
   ring
 
@@ -134,15 +106,14 @@ size: the domains which leave the cube of the side `⅛ ℓ_𝕋` have `d(X) ≥
 theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) {βd : ℝ}
     (hβ₀ : 0 < βd) (hβ₁ : βd < 1) (hβd : βd ≤ P₀.βb) (eM : ℕ)
-    {α₀ α₁ κ : ℝ} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ)
+    {ρ₀ κ : ℝ} (hρ₀ : 0 < ρ₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ)
     (K₉ : ℝ) :
     ∃ C₂ ≥ (0 : ℝ), ∃ δ > (0 : ℝ), ∃ n₁ : ℕ, ∀ C : CubeSystem, C.L = L → C.eM = eM →
       ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
       ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd = βd →
       ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
         {E₀ : ℝ},
-        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
-          E₀ κ → c.IsCovariantFamily hj E →
+        E.IsSmallRegular Pp ρ₀ E₀ κ → c.IsCovariantFamily hj E →
       ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
       8 * (C.pi (j + 1) hj).side ≤ C.size → n₁ ≤ C.cellNum (j + 1) →
       ∀ (b : (C.pi (j + 1) hj).Idx), ∀ x₀ ∈ (C.pi (j + 1) hj).sites b,
@@ -154,11 +125,11 @@ theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ}
             ((C.M : ℝ) ^ 8 * (C.cellNum (j + 1) : ℝ) ^ 8 * Real.exp (-δ * C.cellNum (j + 1)) +
               (C.M : ℝ) ^ 10 * Real.exp (-δ * (ℓr / C.L ^ (j + 1))))) := by
   obtain ⟨ρ, hρ, A, hA, Hfb⟩ :=
-    exists_hasFieldBounds_subAction hL hP₀ eM hα₀ hα₁ (by linarith : _ ≤ κ) K₉
+    exists_isSmallRegular_subAction hL hP₀ eM hρ₀ (by linarith : _ ≤ κ) K₉
   obtain ⟨K, hK, r, hr, n₀, Hcrit⟩ :=
     exists_criticalAffineField G.lieInput_of_compactSpace L hβ₀ hβ₁
   obtain ⟨Cb, hCb, δb, hδb, Hb⟩ :=
-    exists_norm_partialForm_affine_le hsimple hL hP₀ eM hα₀ hα₁ hκ K₉
+    exists_norm_partialForm_affine_le hsimple hL hP₀ eM hρ₀ hκ K₉
   set c₁ : ℝ := domainSumBound * (4 * A / ρ ^ 2) with hc₁
   have hc₁' : 0 ≤ c₁ := mul_nonneg domainSumBound_nonneg (by positivity)
   have hM₀ : (0 : ℝ) < (L : ℝ) ^ eM := pow_pos (Nat.cast_pos.2 (by omega)) _
@@ -167,11 +138,11 @@ theorem exists_norm_cellEnergy_le_of_le_cellNum (hsimple : G.IsSimple) {L : ℕ}
   refine ⟨Cb + c₁ * (K * (2 * √N + K) + (√N + K) ^ 2) * (1 + Real.exp 3),
     by positivity, δ, hδ, max n₀ 48, ?_⟩
   intro C hCL hCM c hc Pp hPp hPβ j hj E E₀ hE hcov ℓr β hℓ₀ hβ h8 hlarge b x₀ hx₀ F f hF
-  have hE₀ := hE.nonneg fun _ ↦ ⟨_, PairOn.trivial_mem_pairSpace hα₀.le hα₁.le hα₀.le⟩
+  have hE₀ := hE.nonneg hρ₀.le
   have hf₀ : 0 ≤ f := (norm_nonneg _).trans (hF 0 0)
   have hM : (C.M : ℝ) = (L : ℝ) ^ eM := by rw [CubeSystem.M, hCL, hCM]; push_cast; rfl
   have hM₁ : (1 : ℝ) ≤ C.M := Nat.one_le_cast.2 (pow_pos C.L_pos _)
-  have hfb := Hfb C hCL hCM c hc Pp hPp (hPβ.trans_le hβd) hj E hE hℓ₀ hβ
+  have hfb := (Hfb C hCL hCM c hc Pp hPp (hPβ.trans_le hβd) hj E hE hℓ₀ hβ).hasRealFieldBounds
   have hκ₁ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ := by linarith
   have hT₀ : 0 ≤ E₀ * (C.spacing (j + 1) ^ 2 * f) ^ 2 := by positivity
   have hn48 : 48 ≤ C.cellNum (j + 1) := (le_max_right _ _).trans hlarge
