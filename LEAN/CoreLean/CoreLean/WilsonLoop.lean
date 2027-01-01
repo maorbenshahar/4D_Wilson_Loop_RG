@@ -5954,6 +5954,7 @@ public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationExtent
+public import CoreLean.WilsonLoop.Proof.OperationFibres
 public import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
 public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
