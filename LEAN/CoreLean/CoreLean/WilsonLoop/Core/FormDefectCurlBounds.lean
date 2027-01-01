@@ -176,8 +176,7 @@ theorem RegularAverages.norm_uG_inv_mul_uG_sub_hol_le [NeZero N] (hn : 16 * h + 
 (Supplement, the curl part of `prop:form-defect`): at two sites of the box of a plaquette, the
 transport `U(τ_x)⁻¹ U(τ_z)` costs `2 |x - z|₁ (8h + 2) √N ω ‖f(z)‖`. -/
 theorem RegularAverages.norm_Ad_inv_uG_mul_uG_sub_le [NeZero N] (hn : 16 * h + 5 ≤ n)
-    {U : Config N n}
-    (hU : U.IsGaugeField) {ω : ℝ} (hω : 0 ≤ ω)
+    {U : Config N n} (hU : U.IsGaugeField) {ω : ℝ} (hω : 0 ≤ ω)
     (hP : PlaqBoundHS U (boxR y (loD h) (hiD h μ ν)) ω) {x z : Site n}
     (hx : x ∈ boxR y (loD h) (hiD h μ ν)) (hz : z ∈ boxR y (loD h) (hiD h μ ν))
     {γ : List (Bond n)} (hγ : IsShortest x z γ) {f : Form0 N n} {K : ℝ}
