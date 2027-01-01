@@ -227,7 +227,12 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 `app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
 for regrouping, at all steps with the prescribed densities. The construction keeps the endpoint
 choice on the forms and their flat witnesses. On a flat new term its own form suffices as flat
-witness, both with and without the operation. -/
+witness, both with and without the operation.
+
+This asks for a form of the carried loop on each raw term of the density, that is for each history.
+After an operation the source has the form for the summed term, with the quotient `Ξ^𝒞 / Ξ` of
+Supplement `S-prop:ensemble-operation`(ii) as its loop; the loop of a single history is not shown to
+have one. The statement for the summed loops is `exists_summedLoopFor`. -/
 theorem exists_endpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallWLConstantsBeyond G L fun P _ C e O H K ↦
