@@ -71,8 +71,8 @@ theorem ParameterConstants.ChainRunSetting.exists_isPairSpaceRep_newBackground (
   intro C P eMc O Hc Λ c hC hm P₀ hP₀ Br
   obtain ⟨d, u, hd, hu, hrep⟩ := hlinear P₀ hP₀ C.m hm Br
   filter_upwards [ParameterConstants.ChainRunSetting.eventually_background_small_at_pred
-    C P eMc O Hc c d u hC hd hu] with g hsmall hg Z j E z hz k hn Q hQ hBr
-  obtain ⟨δ, hδ, hδd, hradius, hplaq, hcur⟩ := hsmall hg Z j E z hz k hn
+    C P eMc O Hc c.toDressedLoopConstants d u hC hd hu] with g hsmall hg Z j E z hz k hn Q hQ hBr
+  obtain ⟨δ, hδ, hδd, hradius, hplaq, hcur⟩ := hsmall hg Z j E c rfl z hz k hn
   have hk : k < Z.k := Nat.lt_of_succ_le (hn ▸ z.n_le : k + 1 ≤ Z.k)
   refine ⟨δ, hδ, hradius, hrep Z.setting.cubeSystem Z.setting.cubeSystem_L
     Z.setting.cubeSystem_eM Q hQ hBr k hk.le δ hδ hδd univ univ

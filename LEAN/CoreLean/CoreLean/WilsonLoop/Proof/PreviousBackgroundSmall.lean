@@ -88,15 +88,18 @@ are small in the units of `k`, including `k = 0`. Given `d, u > 0` before the co
 there is a common `0 < δ ≤ min d (c_F 𝖺_k / 4)`. The bounds are `u δ (a₀/a_k)²` for
 plaquette deviations and `u δ` for the current evaluated at the fine spacing and multiplied
 by `a_k³`. The proof takes `δ = c_F 𝖺_k / 4` with the radius and curvature constant of
-`eq:step-radius` and `eq:space-of-step`. -/
+`eq:step-radius` and `eq:space-of-step`. For fixed class constants `c₀` the threshold on `g` is
+uniform in the ensemble and in the other constants of the run, which may depend on the ensemble
+([WL] `def:dressed-loop`(v), `app:constants`). -/
 theorem eventually_background_small_at_pred
     (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
-    {Λ : ℝ} (c : DressedRunConstants Λ C.A₁ C.p₀) (d u : ℝ)
+    {Λ : ℝ} (c₀ : DressedLoopConstants Λ) (d u : ℝ)
     (hC : C.toConstructionExponents.IsStageZero) (hd : 0 < d) (hu : 0 < u) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc)
       (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
       (z : Z.TermField), z.term.label.NoLargeFields → ∀ k : ℕ, z.n = k + 1 →
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ d ∧ δ ≤ c.cF * (Z.setting.runBounds c Z.run.x E k).stepRadius / 4 ∧
       (∀ p ∈ plaquettesIn (univ : Finset (Site Z.scales.size)),
@@ -108,12 +111,13 @@ theorem eventually_background_small_at_pred
   obtain ⟨B, hB, hplaq⟩ := exists_plaq_backgroundConfig_le C P eMc O Hc
   obtain ⟨Cb, -, hcur⟩ := exists_current_backgroundConfig_le C P eMc O Hc
   have hfour : (0 : ℝ) < 4 := by norm_num
-  have hradius := C.eventually_stepRadius_le c.cf_pos.le
-    (div_pos (mul_pos hfour hd) c.cF_pos)
+  have hradius := C.eventually_stepRadius_le c₀.cf_pos.le
+    (div_pos (mul_pos hfour hd) c₀.cF_pos)
   have hsmall := C.eventually_mul_cascadeBackgroundThreshold_succ_lt_stepRadius hC
     (hB.trans (le_max_left B Cb))
-    (mul_pos (div_pos (mul_pos hu c.cF_pos) hfour) c.cf_pos)
-  filter_upwards [hplaq, hcur, hradius, hsmall] with g hp hj hr hs hg Z j E z hz k hn
+    (mul_pos (div_pos (mul_pos hu c₀.cF_pos) hfour) c₀.cf_pos)
+  filter_upwards [hplaq, hcur, hradius, hsmall] with g hp hj hr hs hg Z j E c hc z hz k hn
+  subst hc
   have hk : k < Z.setting.k := Nat.lt_of_succ_le (hn ▸ z.n_le : k + 1 ≤ Z.k)
   have hkn : k ≤ z.n := hn ▸ Nat.le_succ k
   let δ := c.cF * (Z.setting.runBounds c Z.run.x E k).stepRadius / 4
