@@ -304,6 +304,26 @@ theorem firstFormLift_single1_eq_zero_of_far {i : Fin 4} {x : Site (SequenceAver
     (T.shift.fine.ef z) b.val.1.2.1
   linarith [T.thirteen_mul_a0_le_spacing, T.shift.a0_eq_mul_a0_fine, a0_pos T.A, T.spacing_pos]
 
+/-- The averages of run A at the rows of `Z^A(σ)` do not read a form at a bond which is farther than
+`3a_n` from `Z^B(σ)` (Core `prop:relative-average-order`(ii)). -/
+theorem single1_eq_zero_of_far (hs : T.IsParameter Yc σ s) {i : Fin 4}
+    {x : Site (SequenceAverages.N0 T.A)}
+    (hx : ∀ p ∈ T.zB Yc σ, 3 * T.spacing < dist (T.A.ef x) p) (Z : Mat) {μ : Fin 4}
+    {z : Site (SequenceAverages.N0 T.A)} (hz : averageBonds (S := T.A) (T.zA Yc σ) μ z) :
+    single1 i x Z μ z = 0 := by
+  obtain ⟨b, hb⟩ := hz
+  refine (single1_apply ..).trans (ite_eq_right fun e ↦ ?_)
+  have h₁ := T.isFullA.dist_le_of_mem_layerAverageSupport b.val hb
+  have h₂ := hx _ (zA_subset_zB hs b.property)
+  rw [← e.2] at h₂
+  have h₃ : dist (T.A.ef z) b.val.1.2.1 ≤ 2 * T.spacing := h₁
+  linarith [T.spacing_pos]
+
+/-- The spacing of the finest lattice of run B is at most that of run A. -/
+theorem a0_fine_le_a0 (T : TwoRunStep hG ν) : a0 T.shift.fine ≤ a0 T.A := by
+  rw [T.shift.a0_eq_mul_a0_fine]
+  exact le_mul_of_one_le_left (a0_pos _).le (by exact_mod_cast T.A.Lpos)
+
 variable (hG ν) in
 /-- **The forms at one bond from the directions with values in `𝔤ᶜ`** (Supplement
 `prop:two-run-gradients`, `lem:form-lift`): two linear maps `F_B`, `F_A` from the forms of the two
@@ -339,14 +359,7 @@ theorem exists_sum_norm_sub_single1_le :
   · -- Far from `Z(σ)` both maps vanish.
     push Not at hx
     have h₁ := hB₀ _ fun μ z hz ↦ firstFormLift_single1_eq_zero_of_far hx (i := i) Z hz
-    have h₂ : FA (single1 i x Z) = 0 := hA₀ _ fun μ z ⟨b, hb⟩ ↦ by
-      rw [single1_apply]
-      refine ite_eq_right fun e ↦ ?_
-      have h₃ := T.isFullA.dist_le_of_mem_layerAverageSupport b.val hb
-      have h₄ := hx _ (zA_subset_zB hs b.property)
-      rw [← e.2] at h₄
-      have h₅ : dist (T.A.ef z) b.val.1.2.1 ≤ 2 * T.spacing := h₃
-      linarith [T.spacing_pos]
+    have h₂ : FA (single1 i x Z) = 0 := hA₀ _ fun μ z hz ↦ single1_eq_zero_of_far hs hx Z hz
     have h₃ : T.rowsA Yc σ 0 = 0 := by rw [rowsA_eq_funLeft hs, map_zero]
     rw [h₁, h₂, h₃, sub_zero]
     simp only [Pi.zero_apply, norm_zero, sum_const_zero, mul_zero]
@@ -381,10 +394,7 @@ theorem exists_sum_norm_sub_single1_le :
   rw [hQ] at h
   rw [e₁, e₂]
   refine h.trans ?_
-  have h₁ : a0 T.shift.fine ^ 4 ≤ a0 T.A ^ 4 := by
-    refine pow_le_pow_left₀ haB.le ?_ 4
-    rw [T.shift.a0_eq_mul_a0_fine]
-    exact le_mul_of_one_le_left haB.le (by exact_mod_cast T.A.Lpos)
+  have h₁ : a0 T.shift.fine ^ 4 ≤ a0 T.A ^ 4 := pow_le_pow_left₀ haB.le T.a0_fine_le_a0 4
   have h₂ : Form1.mass (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
       (single1 i x Z₀)) ≤ C * (Real.sqrt N * ‖Z‖) :=
     hmass.trans (mul_le_mul_of_nonneg_left (opNorm_proj_le hG Z) hC)

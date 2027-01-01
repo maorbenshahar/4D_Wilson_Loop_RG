@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ArcContraction
+public import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 
@@ -42,16 +42,22 @@ The transports are a function `u` of the loops and the bonds. In the bounds they
 transports of a presentation `e^{iB¹} ⋯ e^{iBᵐ} U`, as in
 `StepGroup.eNorm_contraction_le_groupProduct`.
 
+## The word of a compatible family
+
+For [WL] `prop:regrouping`, `StepGroup.IsCompatibleFamily.word_insertion` in
+`GroupFamilyWord` applies the elementary contraction formula to the intervals of a whole family.
+It identifies the word of the insertions with the numerical factor of the union of the
+constituents times the word of the untouched members and marked polymers.
+`StepGroup.IsCompatibleFamily.word_base` identifies the latter word on the base of the
+union term. `StepGroup.hasSum_word_insertion` then passes from the sum over constituent
+sets to the sum of insertion words in `eq:regrouped`.
+
 ## Open items
 
-The word of the insertions of a family of compatible groups is the word of their factors
-(`prop:regrouping`); this is not proved here. The last clause of
-`StepGroup.exists_contraction_insertion`, that the insertion is the numerical factor times the
-contraction, holds by the definition of `StepGroup.insertion`; its connection to the word of a term
-is owed: that the intervals of compatible groups, and the arcs of the members and marked polymers
-of their union, form arc families; that the word of the insertions over the first family is the
-product of the numerical factors of the groups times the word of the members and marked tensors
-over the second; and that this product is the numerical factor of the term.
+For the application to `eq:pre-grouping`, one still needs to identify the concrete tensors
+and transports from `lem:word-expansion` and `prop:marked-polymers`, verify the word bound
+used in `hasSum_regrouping_of_sizeBound`, and establish the background locality of these
+insertions in `prop:regrouping`.
 
 ## References
 
@@ -311,12 +317,10 @@ along the intervals of the group: every bond of an interval is read once, in its
 `def:groups-of-step`). -/
 theorem contraction_transport
     (u : ∀ c, Bond C.size → Matrix (Fin (d c)) (Fin (d c)) ℂ) :
-    A.contraction (⨂ₜ[ℂ] I : A.transportArcs, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod)
-      (⨂ₜ[ℂ] W : A.untouchedMembers, ⨂ₜ[ℂ] I : W.1.2.intervals,
-        ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod)
-      (⨂ₜ[ℂ] M : A.constituents.toRight, ⨂ₜ[ℂ] I : M.1.tensorPieces,
-        ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod) =
-      ⨂ₜ[ℂ] I : A.toInsertionGroup.intervals, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod :=
+    A.contraction (transportTensor ℂ u A.transportArcs)
+      (⨂ₜ[ℂ] W : A.untouchedMembers, transportTensor ℂ u W.1.2.intervals)
+      (⨂ₜ[ℂ] M : A.constituents.toRight, transportTensor ℂ u M.1.tensorPieces) =
+      transportTensor ℂ u A.toInsertionGroup.intervals :=
   (A.contraction_tprod fun J ↦ ((elems (γ J.1) J.2).map (u J.1)).prod).trans <|
     congrArg (PiTensorProduct.tprod ℂ) <| funext fun I ↦
       A.isTiling_factorArcs.orderedProd_transport u I.2
@@ -357,7 +361,7 @@ def insertion (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
       ⨂[ℂ] I : M.tensorPieces, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
     ⨂[ℂ] I : A.toInsertionGroup.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ :=
   termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber A.constituents •
-    A.contraction (⨂ₜ[ℂ] I : A.transportArcs, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod)
+    A.contraction (transportTensor ℂ u A.transportArcs)
       (⨂ₜ[ℂ] W : A.untouchedMembers, y W) (⨂ₜ[ℂ] M : A.constituents.toRight, h M)
 
 /-- **The insertion of a group for elementary tensors** ([WL] `def:groups-of-step`): if the
@@ -381,7 +385,7 @@ theorem insertion_tprod (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → 
     obtain ⟨p, -, -, rfl⟩ := A.mem_transportArcs.1 hI
     rw [hB p hI, elems_single, List.map_singleton, List.prod_singleton]
     rfl
-  rw [insertion, funext hu, A.contraction_tprod]
+  rw [insertion, transportTensor, funext hu, A.contraction_tprod]
 
 /-- **The insertion of a group is a contraction of its transports, its untouched members and its
 marked tensors** ([WL] `def:groups-of-step`, `eq:projective-norm`, first part of `eq:group-sup`).
@@ -409,7 +413,7 @@ theorem exists_contraction_insertion :
         ∀ φ φ₀ u y h, A.insertion φ φ₀ u y h =
           termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
             A.constituents •
-          K (⨂ₜ[ℂ] I : S, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod)
+          K (transportTensor ℂ u S)
             (⨂ₜ[ℂ] W : A.untouchedMembers, y W) (⨂ₜ[ℂ] M : A.constituents.toRight, h M) :=
   ⟨A.transportArcs, A.pairwiseDisjoint_transportArcs, A.biUnion_places_transportArcs_subset,
     A.contraction, A.norm_contraction_le, A.contraction_tprod, fun _ _ _ _ _ ↦ rfl⟩

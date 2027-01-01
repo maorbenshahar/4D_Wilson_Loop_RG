@@ -229,10 +229,10 @@ theorem summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness [Fintype κ]
     H.madeSize p P x b hΛ hν hx hb ?_ ?_
   · intro W hW
     obtain ⟨A, hA, rfl, -⟩ := hcov W hW
-    have hc := hcoeff _ hW
-    rw [hpack A] at hc ⊢
-    exact ⟨⟨rfl, hA.2⟩, A.isTouchConn_domain hF hZ hγ,
-      A.toInsertionGroup.card_domain_le_size C.M, hc⟩
+    obtain ⟨hconn, hsize⟩ := A.isTouchConn_domain_and_card_le_toTaggedGroup hγ hF hZ (hpack A)
+    refine ⟨?_, hconn, hsize, hcoeff _ hW⟩
+    rw [hpack A]
+    exact ⟨rfl, hA.2⟩
   · simp_rw [← H.productionMadeWeight_eq c]
     exact (tsum_productionMadeWeight_stepGroups_le_of_witness hγ le_rfl hpack hcov hB).trans
       (ENNReal.ofReal_le_ofReal hR)

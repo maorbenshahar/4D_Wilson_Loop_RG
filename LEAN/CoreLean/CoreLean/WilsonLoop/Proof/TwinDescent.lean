@@ -45,7 +45,7 @@ variable {C : CubeSystem} {n j : ℕ} {hn : n ≤ C.k}
 /-- Missing the first region is the birth threshold two in the numbering of run B
 (Supplement `def:matched-terms`(iii), [WL] `eq:young-old`). -/
 theorem RegionHistory.two_le_birthScale_iff_Z_one (R : RegionHistory C n)
-    (_hn : 1 ≤ n) {X : Finset (Site C.size)} (hX : X.Nonempty) :
+    {X : Finset (Site C.size)} (hX : X.Nonempty) :
     2 ≤ R.birthScale X ↔ Disjoint (R.Z 1) X := by
   rw [Nat.succ_le_iff, ← not_le, ← RegionHistory.nonempty_inter_Z_iff hX,
     ← not_disjoint_iff_nonempty_inter, not_not]
@@ -59,7 +59,7 @@ theorem RegionHistory.IsYoung.Z_one_eq_empty {R : RegionHistory C n} (h : R.IsYo
   obtain ⟨X, hX, hyX⟩ := Cubes.exists_mem_touchComponents
     (CubeGrid.mem_inner.2 (R.isUnion_Z n le_rfl y (R.Z_mono hn hy)))
   have hmem := CubeGrid.mem_unionSites.2 hyX
-  exact disjoint_left.1 ((R.two_le_birthScale_iff_Z_one hn ⟨y, hmem⟩).1
+  exact disjoint_left.1 ((R.two_le_birthScale_iff_Z_one ⟨y, hmem⟩).1
     (hj.trans (h X hX))) hy hmem
 
 namespace RunData
@@ -103,24 +103,6 @@ private theorem young_region_last {ℓ : Label C (n + 1)} {P : OperationParams}
   exact ⟨Nat.le_of_lt_succ (hX.isActive.one_le_oldOrder.trans_lt hX.oldOrder_lt),
     hX.isRelicBox, hX.unionSites_subset_Z, hX.inter_Z_nonempty (Nat.le_of_lt_succ ho) hX.one_le⟩
 
-/-- Read the parent of a fresh step, retaining its relics and earlier marks
-(Core `def:local-density`, `def:step-regions`). -/
-private theorem exists_parent_fresh {hk : n < C.k} {ϱ : Density C G n}
-    {c : DensityConstants C G} (M : ϱ.TermMarks hk.le) (σ : Option (ϱ.StepData c hk)) (a : ℝ)
-    (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
-    ∃ u, (∀ q, stepOptIndex .historyMark M a σ i (HistorySlot.castSucc q) = M u q) ∧
-      (((ϱ.stepOpt σ).mulFactor a).term i).label.relics = (ϱ.term u).label.relics ∧
-      (ϱ.term u).label.Z n ⊆ (((ϱ.stepOpt σ).mulFactor a).term i).label.Z (n + 1) ∧
-      (1 ≤ n → (((ϱ.stepOpt σ).mulFactor a).term i).label.Z 1 = (ϱ.term u).label.Z 1) := by
-  cases σ with
-  | none => exact i.elim
-  | some σ =>
-    obtain ⟨u, q⟩ := i
-    refine ⟨u, q.index_castSucc .historyMark (M u), ?_⟩
-    rw [label_term_mulFactor_stepOpt_some]
-    exact ⟨rfl, Label.Z_subset_step_Z _ _,
-      fun h ↦ Label.step_Z_of_ne _ _ (Nat.ne_of_lt (Nat.lt_succ_of_le h))⟩
-
 variable (𝔇 : RunData C G) {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
 /-- A marked region of old order below two meeting descent, including a surviving
@@ -141,18 +123,16 @@ theorem young_region_descent (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index)
     let hk := Nat.le_of_succ_le hn
     let f := 𝔇.runForm f₀ a n hk
     let M := 𝔇.runMarks f₀ a n hk
+    let σ := 𝔇.stepData f hn
     let i := t.1.1
+    let u := stepOptParent (σ := σ) i
     let ℓ := ((𝔇.fresh f hn (a n)).term i).label
     let H := 𝔇.runMarks f₀ a (n + 1) hn t
     let hLR := C.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)
-    obtain ⟨u, hc, hr, hg, hz⟩ := exists_parent_fresh M (𝔇.stepData f hn) (a n) i
-    have hcast : ∀ q, H (HistorySlot.castSucc q) = M u q := by
-      intro q
-      exact (Label.operationIndex_of_forall_not (m := .historyMark) (p := t.2)
-        (𝔥 := 𝔇.freshMarks f hn M (a n) i)
-        fun _ _ he ↦ absurd he (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))).trans (hc q)
-    have hp := plainAt_stepOptIndex (𝔥 := M) (a := a n) StepMarks.historyMark_mem_plain
-      (𝔇.stepData f hn) i
+    obtain ⟨hr, hg, hz⟩ := stepOptParent_label (σ := σ) i
+    have hcast (q) : H (HistorySlot.castSucc q) = M u q :=
+      (𝔇.nextMarks_castSucc f M (a n) t q).trans (stepOptIndex_castSucc (σ := σ) i q)
+    have hp := plainAt_stepOptIndex (𝔥 := M) (a := a n) StepMarks.historyMark_mem_plain σ i
     have hfirst : firstSites H (n + 1) = t.2.2.choice.firstRegion :=
       firstSites_operationIndex (Density.markedOldComponents_subset i) hp t.2
     have hf : y ∉ t.2.2.choice.firstRegion := by
@@ -167,7 +147,7 @@ theorem young_region_descent (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index)
           exact (Label.relic_scale _ r (hr.subset h)).2
         obtain ⟨hn', hb, hs, hne⟩ := young_region_last
           (Density.markedOldComponents_subset i) hp t.2 hLR ho hE hrel hy hf
-        have hs₁ : ℓ.Z 1 ⊆ descentSites (M u) 1 := (hz hn').subset.trans
+        have hs₁ : ℓ.Z 1 ⊆ descentSites (M u) 1 := (hz 1 hn').subset.trans
           (𝔇.label_Z_subset_descentSites_run f₀ a hk u hn')
         exact ⟨hn', hb, hs, hne.mono (inter_subset_inter_right hs₁)⟩
       have hj' := Nat.le_of_lt_succ hj

@@ -25,7 +25,7 @@ factorises on dilations, the bounds of `eq:flat-remainder` and `eq:r-flat-remain
 common units suffice for the dilation limit. Recovery also requires the square and
 circuit hypotheses of `LoopFunctional.IsFlatFactorisation`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_dilation : True := by
-  have _ := @Loop.tendsto_dilation_bound
+  have _ := @Loop.tendsto_refine_pow_mul_exp_neg_cornerIsolation
   have _ := @LoopFunctional.isFlatOnDilations_of_bound.{0}
   have _ := @LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq
   trivial

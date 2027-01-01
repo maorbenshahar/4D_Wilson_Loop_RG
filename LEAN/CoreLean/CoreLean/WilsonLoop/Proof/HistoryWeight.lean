@@ -20,10 +20,13 @@ region of large fields of the term, and sums the masses with their history facto
 ## Main statements
 
 * `Label.sum_historyVolume_largeComponents`: summed over the components of `Z_n`, the history
-  volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`).
+  volume is that of `Z_n` (by `Label.historyVolume_biUnion`, `Proof/HistoryVolume.lean`);
+  `RegionHistory.sum_historyVolume_largeComponents` is the same for a history which shares only the
+  last region with the label.
 * `StoppingTerms.sum_historyVolume`: `P` is the history volume of the region of large fields.  The
-  identity `∏_X e^{b P(X)} = e^{b P}` (`StoppingTerms.historyWeight_eq_exp`) is the case of the
-  history of the labels in `Proof/ComponentHistory.lean`.
+  identity `∏_X e^{b P(X)} = e^{b P}` (`StoppingTerms.historyWeight_eq_exp`) and its form with the
+  whole torus (`StoppingTerms.historyWeight_eq_exp_historyVolume_univ`) are the case of the history of
+  the labels in `Proof/ComponentHistory.lean`.
 * `StoppingTerms.LargeFieldWeight.summable_and_tsum_indicator_mass_mul_historyWeight_le`: the sum of
   the masses with their history factors, by `prop:large-field-weight`.
 
@@ -45,6 +48,16 @@ namespace WilsonLoop
 
 /-! ### The history volume over the components -/
 
+/-- **The volumes of a history over the components of a label with the same last region**
+([WL] `eq:history-quantities`): they add up to the volume of the last region.  The regions at the
+earlier orders may differ from those of the label. -/
+theorem RegionHistory.sum_historyVolume_largeComponents {C : CubeSystem} {n : ℕ}
+    (R : RegionHistory C n) (ℓ : Label C n) (h : ℓ.Z n = R.Z n) :
+    ∑ X ∈ ℓ.largeComponents, R.historyVolume ((C.pi n ℓ.ord_le).unionSites X) =
+      R.historyVolume (R.Z n) := by
+  rw [← R.historyVolume_biUnion ℓ.pairwiseDisjoint_unionSites_largeComponents,
+    ℓ.biUnion_largeComponents, h]
+
 namespace Label
 
 variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
@@ -53,9 +66,8 @@ variable {C : CubeSystem} {ord : ℕ} (ℓ : Label C ord)
 `∑_X P(X) = P(Z_ord)` (the history volume `P` of a term in [WL] `sec:cauchy-proof`). -/
 theorem sum_historyVolume_largeComponents :
     ∑ X ∈ ℓ.largeComponents, ℓ.historyVolume ((C.pi ord ℓ.ord_le).unionSites X) =
-      ℓ.historyVolume (ℓ.Z ord) := by
-  rw [← ℓ.historyVolume_biUnion ℓ.pairwiseDisjoint_unionSites_largeComponents,
-    biUnion_largeComponents]
+      ℓ.historyVolume (ℓ.Z ord) :=
+  ℓ.toRegionHistory.sum_historyVolume_largeComponents ℓ rfl
 
 end Label
 
