@@ -9,8 +9,8 @@ import CoreLean.WilsonLoop.Core.LocalCubeScalar
 
 ## Main statements
 
-* `exists_scalarPropagator_bounds`: the two one-run estimates of the scalar propagators, uniform in
-  the local sequences, the cube and the field. It is open here.
+* `exists_scalarPropagator_bounds`: the shell norm of run B's scalar propagator and the lifted row
+  of run A's, uniform in the local sequences, the cube and the field. It is open here.
 * `exists_scalarGalerkin_bound`: the scalar Galerkin estimate on the cubes of the data operators,
   which follows from these two estimates.
 
@@ -24,7 +24,7 @@ rate, since a bound at the largest rate holds at every smaller one.
 ## References
 
 Supplement `def:two-local-sequences`, `prop:scalar-defect`, `prop:data-operators`(i),
-Core `thm:small-field`, `thm:propagators`(iv), (v), (vii).
+Core `thm:small-field`, `thm:propagators`(iv), (v), [WL] `eq:lift-tails`.
 -/
 
 public section
@@ -38,10 +38,14 @@ open Lattices SFBounds Real
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 /-- The one-run estimates for Supplement `prop:data-operators`(i) on the local sequence of a cube:
-the shell norm of run B's scalar propagator and the lifted row of run A's. They are open here. They
-are expected from the walk bounds of Core `thm:small-field` and `thm:propagators`(iv), (v), (vii)
-on the local sequences. Invertibility and the mapping properties of the average and the lift are
-not part of the statement: `exists_scalarGalerkinEstimates_of_onLocalCubes` proves them. -/
+the shell norm of run B's scalar propagator and the lifted row of run A's. They are open here. The
+first is expected from the walk bounds of Core `thm:small-field` and `thm:propagators`(iv), (v) on
+the local sequences. The second applies run A's propagator to the cut average of a divergence and a
+scaled value on run B's lattice. It is expected from the same bounds together with the lift argument
+in the proof of `prop:data-operators`(i) ([WL] `eq:lift-tails`), which controls the transports
+inside the blocks and across their faces. Invertibility and the mapping properties of the average
+and the lift are not part of the statement:
+`exists_scalarGalerkinEstimates_of_onLocalCubes` proves them. -/
 theorem exists_scalarPropagator_bounds (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₁ : ℝ), 0 < α ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧ ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁,

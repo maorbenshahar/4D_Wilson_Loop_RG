@@ -21,8 +21,8 @@ import CoreLean.WilsonLoop.Core.SmallOnCharts
 
 ## Implementation notes
 
-Both statements use the field only on the region of smallness. There it agrees with a field
-with values in the gauge group, and the transports read the field on their own block.
+All three statements use the field only on the region of smallness. There it agrees with a field
+with values in the gauge group. The transports in the last two read the field on their own block.
 
 ## References
 
