@@ -551,6 +551,13 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.exists_isRegularAverage
   have _ := @RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le
   have _ := @RetainedSmallField.holderBoundOn_of_holder0On_le
+  -- The forms `Π𝔰` of the pull-back on `DivergenceFormsOn`: their values in `𝔤ᶜ` and the five
+  -- numbers.
+  have _ := @divergenceFormsOn_pullForms
+  have _ := @IsRegularAverageSetting.firstQp_mem_lieC
+  have _ := @IsRegularAverageSetting.firstQ2_mem_lieC
+  have _ := @IsRegularAverageSetting.firstQ2_swap
+  have _ := @IsRegularAverageSetting.torusLiftT_mem_lieC
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.

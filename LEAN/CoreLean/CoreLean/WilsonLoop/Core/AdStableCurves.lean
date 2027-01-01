@@ -24,6 +24,8 @@ the trace form.
   and curves of invertible matrices through the stabiliser with left logarithmic velocity in `W`.
 * `IsLieCurve.expU`, `IsGroupCurve.logM`, `IsLieCurve.meanV`: the exponential, the logarithm and the
   exponent of the group mean preserve these curves.
+* `RelativeAverage.trans_mem_adStabilizer`, `RelativeAverage.blockAvg_mem_of_adStabilizer`: the
+  mean transports of a block stabilise `W`, and the block average maps `W`-valued forms to `W`.
 * `RelativeAverage.Qlin_mem_of_adStabilizer`: `Q(V)` maps `W`-valued forms to `W`.
 
 ## References
@@ -83,6 +85,11 @@ theorem _root_.Submodule.le_adStabilizer {H : Subgroup GLN}
     (hH : ∀ g ∈ H, ∀ X ∈ W, Ad g X ∈ W) : H ≤ W.adStabilizer := fun g hg X ↦
   ⟨fun hX ↦ by simpa only [← Ad_mul, inv_mul_cancel, Ad_one] using hH _ (H.inv_mem hg) _ hX,
     hH g hg X⟩
+
+/-- `G` stabilises `𝔤ᶜ` (Core `lem:norms`(iii)). -/
+theorem GaugeGroup.carrier_le_adStabilizer_lieC {G : GaugeGroup N} (hG : G.LieInput) :
+    G.carrier ≤ (G.lieCSubmodule hG).adStabilizer :=
+  Submodule.le_adStabilizer fun _ hg _ hX ↦ GaugeGroup.Ad_mem_lieC_of_mem hg hX
 
 private theorem isClosed_real (W : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)) :
     IsClosed ((W.restrictScalars ℝ : Submodule ℝ Mat) : Set Mat) :=
@@ -408,12 +415,25 @@ theorem isGroupCurve_trans (hV : ∀ ν z, V ν z ∈ W.adStabilizer) (hB : ∀ 
   simp only [h₀]
   exact (hg.2 x).trans (by norm_num)
 
+/-- The mean transports of a block stabilise every subspace which the links stabilise (Core
+`def:group-mean`, `lem:group-mean`). -/
+theorem trans_mem_adStabilizer (hV : ∀ ν z, V ν z ∈ W.adStabilizer) (hg : GoodAt V y h)
+    (x : Pts h) : trans V y h x ∈ W.adStabilizer := by
+  simpa only [zero_smul, moveC_zero] using
+    (isGroupCurve_trans hV (B := 0) (fun _ _ ↦ W.zero_mem) hg x).stabilizes
+
+omit [NeZero n] in
+/-- A block average preserves the subspaces which its transports stabilise (Core
+`eq:block-average`). -/
+theorem blockAvg_mem_of_adStabilizer (hT : ∀ x, trans V y h x ∈ W.adStabilizer) {l : Form0 N n}
+    (hl : ∀ x : Pts h, l (ofs y (offP h x)) ∈ W) : blockAvg V l y h ∈ W :=
+  W.smul_mem _ (W.sum_mem fun x _ ↦ W.Ad_mem_of_mem_adStabilizer (hT x) (hl x))
+
 /-- The site factors of `e^{itB}V` (Core `eq:site-factor`). -/
 theorem isGroupCurve_siteFactor (hV : ∀ ν z, V ν z ∈ W.adStabilizer) (hB : ∀ ν z, B ν z ∈ W)
     (hg : GoodAt V y h) : IsGroupCurve W fun t : ℝ ↦ siteFactor V (t • B) y h := by
   have htrans (x) := isGroupCurve_trans hV hB hg x
-  have h₀ : moveC V ((0 : ℝ) • B) = V := by rw [zero_smul, moveC_zero]
-  have hx (x) : trans V y h x ∈ W.adStabilizer := by simpa only [h₀] using (htrans x).stabilizes
+  have hx (x) := trans_mem_adStabilizer hV hg x
   refine ((IsLieCurve.sum _ fun x _ ↦ ((htrans x).mul (.const (inv_mem (hx x)))).logM ?_ ?_)
     |>.const_smul _).expU <;> simp [moveC_zero, LogM_one]
 
