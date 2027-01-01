@@ -1,0 +1,132 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.OperationSpecies
+
+/-!
+# Transport in the flat subtraction of the R-operation
+
+The flat part of a new group is its reference value times the transport of the background along
+its interval. The transport has norm at most `e^{zσ}` with a small rate `z`. This file pays that
+exponential, together with the count of the cubes, out of the size weight `e^{7νσ/4}`.
+
+## Main statements
+
+* `DressedLoopForm.productionSize_le_of_transport`: the production size after subtraction of a
+  reference value times a transport of norm at most `e`.
+* `TermGroup.operationWeight_exp_mul_le`: the weight of the operation with the transport
+  exponential in the size majorant.
+* `DressedLoopForm.tsum_operationWeight_le_of_transport`: the sum of the weights of the operation
+  after subtraction, from the sum with the weight `e^{7νσ/4}` before subtraction.
+
+## Implementation notes
+
+The majorants `A` of the insertion before subtraction and `R` of the reference value are separate
+and may be infinite. The sum with the weight `e^{7νσ/4}` and the bound of the transport are
+hypotheses here.
+
+## References
+
+Supplement `prop:operation-groups`(iv), `eq:operation-group-size`, `eq:operation-production`.
+[WL] `cor:production-bound`, `lem:cross-wrapping`(i).
+-/
+
+public section
+
+open Finset
+open scoped ENNReal Matrix.Norms.L2Operator TensorProduct
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Blocks Cubes CubeGrid
+
+variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
+  {k : ℕ} {Λ : ℝ}
+
+/-- The weight of Supplement `eq:operation-production` with the transport exponential `e^{zσ}`,
+`z ≤ ν/64`, in the size majorant. The cube count and the transport cost `νσ/64` each, and
+`25/16 + 2/64 + 416/2916 < 7/4`. -/
+theorem TermGroup.operationWeight_exp_mul_le {hk : k ≤ C.k} (c : DressedLoopConstants Λ)
+    (hΛ : 0 < Λ) (S : TermGroup C γ hk → ℝ≥0∞) (W : TermGroup C γ hk) {u z : ℝ} (hu : 0 ≤ u)
+    (hz : z ≤ c.ν / 64) (hcard : (#W.2.domain : ℝ) ≤ u * W.2.size)
+    (hext : W.extent ≤ 512 * Λ * W.2.size + 3 * boxConstant + 1) :
+    W.operationWeight c (fun W ↦ ENNReal.ofReal (Real.exp (z * W.2.size)) * S W) ≤
+      ENNReal.ofReal (64 * u / c.ν *
+        Real.exp (13 / 8 * extentRate c.ν Λ * (3 * boxConstant + 1))) *
+        (ENNReal.ofReal (Real.exp (7 / 4 * c.ν * W.2.size)) * S W) := by
+  have hν := c.ν_pos
+  have hexp : z * W.2.size ≤ c.ν * W.2.size / 64 := by
+    linarith only [mul_le_mul_of_nonneg_right hz W.2.size_nonneg]
+  calc W.operationWeight c (fun W ↦ ENNReal.ofReal (Real.exp (z * W.2.size)) * S W)
+    _ = ENNReal.ofReal (Real.exp (z * W.2.size)) * W.operationWeight c S := by
+      rw [operationWeight, operationWeight, mul_left_comm]
+    _ ≤ ENNReal.ofReal (Real.exp (c.ν * W.2.size / 64)) * W.operationWeight c S := by gcongr
+    _ ≤ _ := W.operationWeight_le c hΛ S hu hcard hext
+    _ = _ := by rw [ENNReal.ofReal_mul (by positivity), mul_assoc]
+
+namespace DressedLoopForm
+
+variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+
+/-- Triangle inequality at the subtraction of a reference value times a transport ([WL]
+`cor:production-bound`, `lem:cross-wrapping`(i)). `A` bounds the insertion before subtraction,
+`R` the reference value and `e ≥ 1` the transport. For an unsplit insertion take the term zero. -/
+theorem productionSize_le_of_transport {F : DressedLoopForm t γ (d := d)}
+    {W : TermGroup C γ t.label.ord_le} {A R e : ℝ≥0∞} (he : 1 ≤ e)
+    (href : ‖F.subtracted W‖ₑ ≤ R)
+    (hsub : ∀ x ∈ F.stepSpace, ∃ Y T,
+      F.insertion W (x.1.restrict (subset_univ _)) x.2 = Y - T ∧ ‖Y‖ₑ ≤ A ∧ ‖T‖ₑ ≤ e * R) :
+    F.productionSize W ≤ 2 * (e * (A + R)) := by
+  -- The majorant `e A + (e - 1) R` of the insertion leaves room for one further `R`.
+  have hsplit : e * A + (e - 1) * R + R = e * (A + R) := by
+    rw [add_assoc, ← add_one_mul, tsub_add_cancel_of_le he, mul_add]
+  rw [← hsplit]
+  refine productionSize_le_twice_of_sub href fun x hx ↦ ?_
+  obtain ⟨Y, T, heq, hY, hT⟩ := hsub x hx
+  refine ⟨Y, T, heq, (hY.trans (le_mul_of_one_le_left' he)).trans le_self_add, hT.trans ?_⟩
+  rw [hsplit]
+  exact mul_le_mul' le_rfl le_add_self
+
+/-- **The sum of the operation after the flat subtraction** (Supplement `prop:operation-groups`(iv),
+`eq:operation-production`; [WL] `lem:cross-wrapping`(i)). On the groups of `P`, `A` bounds the
+insertion before subtraction and `R` its reference value, and the subtracted term is bounded by
+`e^{zσ} R` with `0 ≤ z ≤ ν/64`. Assumed here (expected from the proof of
+`prop:operation-groups`(iv)) are the sum of `A + R` with the weight `e^{7νσ/4}`, the bounds on
+the number of cubes and on the extent, and the bound of the subtracted term. -/
+theorem tsum_operationWeight_le_of_transport (c : DressedLoopConstants Λ)
+    (F : DressedLoopForm t γ (d := d)) (P : Set (TermGroup C γ t.label.ord_le))
+    (A R : TermGroup C γ t.label.ord_le → ℝ≥0∞) (u z B : ℝ)
+    (hΛ : 0 < Λ) (hu : 0 ≤ u) (hz : 0 ≤ z) (hzν : z ≤ c.ν / 64)
+    (hP : ∀ W ∈ P, (#W.2.domain : ℝ) ≤ u * W.2.size ∧
+      W.extent ≤ 512 * Λ * W.2.size + 3 * boxConstant + 1)
+    (href : ∀ W ∈ P, ‖F.subtracted W‖ₑ ≤ R W)
+    (hsub : ∀ W ∈ P, ∀ x ∈ F.stepSpace, ∃ Y T,
+      F.insertion W (x.1.restrict (subset_univ _)) x.2 = Y - T ∧
+      ‖Y‖ₑ ≤ A W ∧ ‖T‖ₑ ≤ ENNReal.ofReal (Real.exp (z * W.2.size)) * R W)
+    (hsum : ∑' W, P.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (7 / 4 * c.ν * W.2.size)) * (A W + R W)) W ≤
+        ENNReal.ofReal B) :
+    ∑' W, P.indicator (TermGroup.operationWeight c F.productionSize) W ≤
+      ENNReal.ofReal (2 * (64 * u / c.ν *
+        Real.exp (13 / 8 * extentRate c.ν Λ * (3 * boxConstant + 1)) * B)) := by
+  have hν := c.ν_pos
+  refine tsum_operationWeight_le
+    (S := fun W ↦ ENNReal.ofReal (Real.exp (z * W.2.size)) * (A W + R W))
+    (fun W hW ↦ productionSize_le_of_transport ?_ (href W hW) (hsub W hW)) ?_
+  · rw [ENNReal.one_le_ofReal, Real.one_le_exp_iff]
+    exact mul_nonneg hz W.2.size_nonneg
+  rw [ENNReal.ofReal_mul (by positivity)]
+  refine le_trans ?_ (mul_le_mul' le_rfl hsum)
+  rw [← ENNReal.tsum_mul_left]
+  refine tsum_le_tsum fun W ↦ ?_
+  by_cases hW : W ∈ P
+  · rw [Set.indicator_of_mem hW, Set.indicator_of_mem hW]
+    exact TermGroup.operationWeight_exp_mul_le c hΛ (fun W ↦ A W + R W) W hu hzν
+      (hP W hW).1 (hP W hW).2
+  · rw [Set.indicator_of_notMem hW]
+    exact zero_le
+
+end DressedLoopForm
+
+end CoreLean.WilsonLoop

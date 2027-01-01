@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.StepGroup
+public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 import CoreLean.WilsonLoop.GaugeGroup.ExpAnalytic
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 import CoreLean.WilsonLoop.Proof.RunCauchyRadius

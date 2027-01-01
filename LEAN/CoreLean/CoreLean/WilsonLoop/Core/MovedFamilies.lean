@@ -277,6 +277,15 @@ def torusLiftT (U : Config N (SequenceAverages.N0 s.fine)) :
   (Form1.castₗ (nn_succ_succ (hS A) A.mT A.k 0)).toLinearMap ∘ₗ
     straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) U (Nat.succ_pos A.k) ⊤
 
+/-- The transposed torus lift at a bond, on the lattice of the index `1` of run B. -/
+theorem torusLiftT_apply_cast (U : Config N (SequenceAverages.N0 s.fine))
+    (p : Form1 N (SequenceAverages.N0 s.fine)) (μ : Fin 4)
+    (y : Site (nn (hS A) A.mT (A.k + 1) 1)) :
+    s.torusLiftT U p μ (y.cast (nn_succ_succ (hS A) A.mT A.k 0)) =
+      straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) U (Nat.succ_pos A.k) ⊤ p μ y :=
+  Form1.cast_apply_cast (nn_succ_succ (hS A) A.mT A.k 0)
+    (straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) U (Nat.succ_pos A.k) ⊤ p) μ y
+
 variable [NeZero N] {s} {QA : PairSetting hG A} {QB : PairSetting hG s.fine}
   {Lt : Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A)}
   {j n : ℕ} {X X' : Set (Tor (ellT A.L A.mT))} {α₀ α₁ α₀' α₁' αr ρ : ℝ}

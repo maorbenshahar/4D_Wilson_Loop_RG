@@ -18,6 +18,8 @@ The function `𝓗(s; 𝔟)` with a source term `𝔣` is Lipschitz in `(𝔟, �
 * `ParameterFamilies.response_solutionAt_sub_le`: the Lipschitz bound of `𝓗(s; 𝔟)` in the data and
   the source term.
 * `ParameterFamilies.IsDefinedAt.a₅_pos`, `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
+* `ParameterFamilies.IsTripleAt.responseNorm_force_le`: the bound (T3) of `G̃(s)f_𝔱` by the norm of
+  `𝔱` on a set which contains the enlargement of `Z(σ)`.
 * `TwoRunStep.IsParameter.normB_force_le`: the source term of run B is at most `|B_s| γ`.
 * `TwoRunStep.exists_normB_fieldB_le_of_mem_lieC`: the bound of `𝓗^B`, for complex parameters and
   data in `𝔤ᶜ`.
@@ -126,6 +128,23 @@ theorem response_solutionAt_sub_le (h : E.IsDefinedAt Yc σ s Φ) {𝔟 𝔟' : 
   exact (landauFieldNorm_nonneg _ _ (fun y ↦ (hw.1 y).le) _).trans
     (retainedTripleResponseNorm_field_le _ _ hw.1 _ _)
 
+/-- **The bound (T3) for a source on a set `Y` which contains the enlargement of `Z(σ)`** (Core
+`def:operator-triple`): `‖G̃(s)f_𝔱‖_{1,b} ≤ |B| ‖𝔱‖_{b,1}`, with the norm of `𝔱` on `Y`. -/
+theorem IsTripleAt.responseNorm_force_le {b B θ : ℝ} (h : E.IsTripleAt Yc σ s Φ b B θ)
+    (hθ : 0 ≤ θ) {𝔱 : Form2 N (SequenceAverages.N0 T) × Form0 N (SequenceAverages.N0 T) ×
+      Form1 N (SequenceAverages.N0 T)} (h𝔱 : RetainedTripleLieSource (S := T) G 𝔱)
+    {Y : Set (Tor (ellT T.L T.mT))}
+    (hY : ∀ x, T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) → T.ef x ∈ Y) :
+    retainedTripleResponseNorm Φ.U (fun _ ↦ 1) b
+        (E.force Yc σ s Φ (retainedTripleSource Φ.U 𝔱)).val ≤
+      |B| * retainedTripleSetSourceNorm Y Φ.U (fun _ ↦ 1) b 𝔱 := by
+  obtain ⟨hK, hskew, hψ, hp⟩ := h𝔱
+  refine (force_bound hG h.bounds (retainedLinearisingWeight_one _ hθ)
+    (fun i j x _ ↦ ⟨hK i j x, hskew i j x⟩) (fun x _ ↦ hψ x) fun i x _ ↦ hp i x).trans ?_
+  exact mul_le_mul (le_abs_self _)
+    (retainedTripleSetSourceNorm_mono hY _ (fun _ ↦ zero_le_one) _ _)
+    (sourceNorm_nonneg _ _ (fun _ ↦ one_pos) _ _) (abs_nonneg _)
+
 end ParameterFamilies
 
 /-! ### The field of run B -/
@@ -150,17 +169,12 @@ theorem IsParameter.mem_of_mem_enlargement (hs : T.IsParameter Yc σ s)
 proof): `‖G̃^B(s)𝐉^B‖^B_{1,β₀} ≤ |B_s| γ`, by (T3) at the exponent `β₀`. -/
 theorem IsParameter.normB_force_le (hs : T.IsParameter Yc σ s) :
     T.normB (T.famB.force Yc σ s T.quadB T.quadB.J).val ≤ |ν.Bs| * T.γ := by
-  have hB := (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
   have hlie := hs.isDefinedAtB.lie
-  refine (force_bound hG hB (retainedLinearisingWeight_one _ ν.θ_pos.le)
-    (s := (T.quadB.K, T.quadB.ψ, T.quadB.p))
-    (fun i j x _ ↦ ⟨hlie.2.1 i j x, hs.isDefinedAtB.skew i j x⟩) (fun x _ ↦ hlie.2.2.1 x)
-    fun i x _ ↦ hlie.2.2.2 i x).trans ?_
-  have h₀ := sourceNorm_nonneg (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ))
-    T.quadB.U (w := fun _ ↦ 1) (fun _ ↦ one_pos) ν.β₀ (T.quadB.K, T.quadB.ψ, T.quadB.p)
-  exact mul_le_mul (le_abs_self _) ((retainedTripleSetSourceNorm_mono
-    (fun _ ↦ hs.mem_of_mem_enlargement) _ (fun _ ↦ zero_le_one) _ _).trans T.source_le) h₀
-    (abs_nonneg _)
+  exact ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).responseNorm_force_le ν.θ_pos.le
+    (𝔱 := (T.quadB.K, T.quadB.ψ, T.quadB.p))
+    ⟨hlie.2.1, hs.isDefinedAtB.skew, hlie.2.2.1, hlie.2.2.2⟩
+    fun _ ↦ hs.mem_of_mem_enlargement).trans
+      (mul_le_mul_of_nonneg_left T.source_le (abs_nonneg _))
 
 end Force
 

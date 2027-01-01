@@ -144,40 +144,6 @@ theorem reach_pos : 0 < M.reach := by
 
 variable {M}
 
-/-- Each touched member contributes its whole body ([WL] `eq:bodies`). -/
-theorem body_subset_of_mem_touched {W} (hw : W ∈ M.touched) : W.body ⊆ M.body :=
-  fun _ hx ↦ mem_union_right _ (mem_biUnion.2 ⟨W, hw, hx⟩)
-
-/-- The component enlargement in the marking contains both ends of each bond
-assigned to the component ([WL] `lem:group-covering`(i)). -/
-theorem IsMarked.bondCubes_subset_polymer (h : M.IsMarked TermGroup.body)
-    {Y} (hY : Y ∈ M.components) {b : Bond C.size}
-    (hb : (C.pi k hk).cubeOf b.posCoord.2 ∈ Y) :
-    (C.pi (k + 1) hk').bondCubes b ⊆ M.polymer := by
-  let g := C.pi k hk
-  intro Δ hΔ
-  rw [bondCubes_eq_meeting] at hΔ
-  obtain ⟨x, hx, rfl⟩ := mem_meeting_iff_exists_cubeOf_eq.1 hΔ
-  have hx' : g.cubeOf x ∈ g.bondCubes b := by
-    rw [bondCubes_eq_meeting]
-    exact mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, hx, rfl⟩
-  apply h.cover_enlarge_subset hY
-  exact mem_cover.2 ⟨_, g.bondCubes_subset_enlarge (g.cubeOf_posCoord_mem_bondCubes b) hb hx',
-    parent_cubeOf (C.pi_side_dvd_pi_of_le k.le_succ hk') x⟩
-
-/-- Every occupied bond has both ends in the body ([WL] `lem:group-covering`(i)). -/
-theorem IsMarked.ends_subset_body (h : M.IsMarked TermGroup.body)
-    {p} (hp : p ∈ M.occupied) :
-    {((γ p.1).get p.2).site, ((γ p.1).get p.2).plus} ⊆ M.body := by
-  rcases hp with ⟨Y, hY, hb⟩ | hp
-  · intro x hx
-    refine mem_union_left _ (mem_unionSites.2 (M.polymer_subset_support
-      (h.bondCubes_subset_polymer hY hb ?_)))
-    rw [bondCubes_eq_meeting]
-    exact mem_meeting_iff_exists_cubeOf_eq.2 ⟨x, hx, rfl⟩
-  obtain ⟨W, hw, hp⟩ := Set.mem_iUnion₂.1 hp
-  exact (W.2.ends_subset_dependenceSet hp _).trans (body_subset_of_mem_touched hw)
-
 /-- If the initial sites of the occupied bonds are within `d(M)` of each other, the shortest arc
 around these bonds has length at most `4 Λ d(M)` ([WL] `lem:arcs-around-set`). -/
 theorem len_le_of_forall_dinf_site_le_reach

@@ -12,7 +12,10 @@ public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -31,6 +34,7 @@ import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
+import CoreLean.WilsonLoop.Core.MovedFieldBounds
 import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
@@ -46,17 +50,20 @@ public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.StraightLiftConfig
 import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
+import CoreLean.WilsonLoop.Core.StraightLiftLocality
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
@@ -314,6 +321,10 @@ theorem twoRunInputs_parameter_fields : True := by
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
+  -- At the field of run B: its fixed point with the linearising data, and the identification
+  -- `Y(𝓗^B) = 𝓗^A(𝔟; 𝔣^A - R)`.
+  have _ := @TwoRunStep.exists_fieldB_fixedPoint_linearise
+  have _ := @TwoRunStep.exists_shiftedPoint_solutionAt_of_residual
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
@@ -327,6 +338,10 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @norm_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_fwdDiff_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
+  -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
+  -- gradients, and its sum with the defect of `G̃`.
+  have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
+  have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
@@ -505,6 +520,12 @@ theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  have _ := @MultiscaleAverages.straightLift_gauge
+  have _ := @MultiscaleAverages.straightLift_mem_supportedOn
+  have _ := @MultiscaleAverages.straightLift_apply_congr_of_dinf
+  have _ := @MultiscaleAverages.straightLift_eq_top_of_support
+  have _ := @MultiscaleAverages.exists_norm_lift_defect_le
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
   trivial
 
 /-- Supplement `lem:moved-families` and `lem:product-field` for the moved readings of
@@ -521,6 +542,9 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
+  -- Holomorphy in `ϑ` and the real points of the moved forms.
+  have _ := @formsAnalyticAt_curvatureMove
+  have _ := @formsReal_curvatureMove
   have _ := @isProductDefect_psi
   have _ := @expU_psiField.{0}
   have _ := @psiField_mem_lieC.{0}
@@ -547,6 +571,31 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.exists_isRegularAverage
   have _ := @RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le
   have _ := @RetainedSmallField.holderBoundOn_of_holder0On_le
+  -- The forms `Π𝔰` of the pull-back on `DivergenceFormsOn`: their values in `𝔤ᶜ` and the five
+  -- numbers.
+  have _ := @divergenceFormsOn_pullForms
+  have _ := @IsRegularAverageSetting.firstQp_mem_lieC
+  have _ := @IsRegularAverageSetting.firstQ2_mem_lieC
+  have _ := @IsRegularAverageSetting.firstQ2_swap
+  have _ := @IsRegularAverageSetting.torusLiftT_mem_lieC
+  -- The image under the first average: the numbers of `Y_U(A'') - Y_U(A')` and the inverse
+  -- product field `𝐀^P`.
+  have _ := @fieldBounds_firstMovedField_sub
+  have _ := @exists_movedForm_eq
+  have _ := @fieldBounds_movedForm_neg
+  have _ := @fieldBounds_of_movedForm_eq
+  -- `lem:regular-averages`(iii): the differences of the remainders on the domains of a regular
+  -- family, which `exists_regularAverageConstants` uses, from the bounds at a site of `X`.
+  have _ := @exists_regularAverageRemainderBounds
+  have _ := @IsRegularAverageSetting.differentiableAt_firstRemainder
+  have _ := @exists_norm_firstRemainder_le_of_setting
+  have _ := @fieldBounds_of_norm_le
+  -- The base on `X'⁺` satisfies the conditions (i)–(iii) of Core `def:pair-space`.
+  have _ := @RetainedSmallField.PairBox.of_cthickening
+  have _ := @RetainedSmallField.boxGauge_restrictSupport_of_finer
+  have _ := @RetainedSmallField.hs_plaq_expMul_sub_one_le_of_plaqIn
+  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pairConditions_plusDomain
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
@@ -591,6 +640,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.offDiag_on_liftNbhd
   -- `lem:regular-real-points`: the data of `lem:change-of-base` at a real point.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_changeOfBase_data_of_isRegularFamily
+  -- `lem:regular-real-points`: the averaged forms of these data are those of the family.
+  have _ := @ChangeOfBase.Data.averageForms_eq_of_local
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
@@ -598,7 +649,14 @@ theorem twoRunInputs_change_of_base : True := by
   -- `lem:regular-real-points`(iii)–(iv), representatives on the closed disc and the comparison.
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_comb_of_univ
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_pullBack_comb.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_defect_univ.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
+  -- Split the current before estimating its three terms in `ChangeOfBase.exists_norm_defect_p_le`.
+  have _ := @ChangeOfBase.Data.defect_p_eq_three_terms
+  -- `lem:regular-real-points`: the site factors, the two first averages and the field of
+  -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
+  -- on the bonds of `X`.
+  have _ := @ChangeOfBase.Data.local_firstAverages_eq
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
@@ -743,6 +801,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := by
   have _ := @straightLift_one_apply
   have _ := @isUnitStencil_straightLiftWeight
+  have _ := @isNearTranspose_straightLiftT_one
   have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
   trivial

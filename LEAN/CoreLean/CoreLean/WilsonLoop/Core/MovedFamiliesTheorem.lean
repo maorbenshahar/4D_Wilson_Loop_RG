@@ -147,6 +147,9 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
   have hαrc : αr ≤ c := by
     have := hmc.trans (min_le_right _ _)
     linarith [hα₁.1]
+  have hαrN : Real.sqrt N * αr ≤ 1 / 512 :=
+    (mul_le_mul_of_nonneg_left (by linarith [hmc.trans (min_le_left _ _), hα₁.1])
+      (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le
   have hRA : RegularAverageConstants G A.L C c := hAL ▸ hR
   have hLA : 28 ≤ A.L := hAL ▸ hL
   -- The base, the moved pairs and the product estimate on run B.
@@ -160,7 +163,7 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
   have _ := @BaseForms.hasCurvatureMoveBound_of_pairConditions
   -- The image under the pull-back: run A.
-  have _ := divergenceFormsOn_pullForms (β := QA.βd) s hRA hG hset hαrc
+  have _ := divergenceFormsOn_pullForms (β := QA.βd) s hRA hG hset hαrc hαrN
   have _ := fieldBounds_firstMovedField_sub (β := QA.βd) s hRA hset hαrc
   have _ := @exists_movedForm_eq
   -- Holomorphy and the real points.
