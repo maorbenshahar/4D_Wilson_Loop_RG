@@ -5847,6 +5847,7 @@ public import CoreLean.WilsonLoop.Proof.KeepGroupClass
 public import CoreLean.WilsonLoop.Proof.KeepGroupValue
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
+public import CoreLean.WilsonLoop.Proof.LargeFieldMassBound
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermBound
 public import CoreLean.WilsonLoop.Proof.LargeFieldTermStopping
@@ -6092,6 +6093,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
+public import CoreLean.WilsonLoop.Proof.SummedRunMass
 public import CoreLean.WilsonLoop.Proof.Symmetries
 public import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
 public import CoreLean.WilsonLoop.Proof.TaggedProductionBounds
