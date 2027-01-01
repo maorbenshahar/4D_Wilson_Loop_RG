@@ -1495,6 +1495,7 @@ public import CoreLean.WilsonLoop.Core.FluctuationResponse
 public import CoreLean.WilsonLoop.Core.FormBoundsNear
 public import CoreLean.WilsonLoop.Core.FormDefect
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
+public import CoreLean.WilsonLoop.Core.FormDefectAveragingBound
 public import CoreLean.WilsonLoop.Core.FormDefectCurl
 public import CoreLean.WilsonLoop.Core.FormDefectCurvature
 public import CoreLean.WilsonLoop.Core.FormGalerkin
