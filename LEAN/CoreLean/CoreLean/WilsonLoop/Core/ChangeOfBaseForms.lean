@@ -157,6 +157,14 @@ theorem D0_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {ψ :
   (G.lieCSubmodule hG).smul_mem _
     ((G.lieCSubmodule hG).sub_mem (G.Ad_mem_lieC_of_mem_carrier hU hψ') hψ)
 
+/-- `D_U A` has its values in `𝔤ᶜ` at a plaquette where the links it reads lie in `G`
+(Core `def:differences`). -/
+theorem D1_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {A : Form1 N n}
+    {μ ν : Fin 4} {x : Site n} (hU : ∀ κ, U κ x ∈ G.carrier) (hA : ∀ κ, A κ x ∈ G.lieC)
+    (hA' : ∀ κ κ', A κ (x + unit n κ') ∈ G.lieC) : D1 a U A μ ν x ∈ G.lieC :=
+  (G.lieCSubmodule hG).sub_mem (D0_mem_lieC hG (hU μ) (hA ν) (hA' ν μ))
+    (D0_mem_lieC hG (hU ν) (hA μ) (hA' μ ν))
+
 namespace WilsonLoop
 
 /-! ### The Hölder quotients on the lattice of the first scale -/
