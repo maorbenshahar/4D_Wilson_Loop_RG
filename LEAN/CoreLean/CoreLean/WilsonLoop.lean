@@ -4968,6 +4968,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToS
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.Pi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiExistsMem
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiExistsMemIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactor
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactorRest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
@@ -5386,6 +5387,7 @@ public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
 public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
+public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison

@@ -98,6 +98,7 @@ import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
+import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
@@ -406,6 +407,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @GaugeGroup.LieSpace.volume_opBall
   have _ := @GaugeGroup.LieSpace.volumeReal_opClosedBall_sdiff_opBall_le
   have _ := @GaugeGroup.LieSpace.volumeReal_pi_exists_mem_opShell_le.{0}
+  -- Supplement `eq:excess-tests`, the sharp box test of Core `def:box-fluctuation`(iv).
+  -- With the exterior field and tree bonds fixed, sum the logarithmic shell bound over
+  -- the possible marked nontree bonds under translated product Haar measure.
+  have _ := @GaugeGroup.LieSpace.lintegral_haar_le_of_exists_log_mem_shell.{0}
   -- `sec:two-run-density-operation`: the change of the coupling in the gauge fixing at common
   -- fields, that is the cost of `log z_j` before `eq:gauge-exp-change` and the gauge density
   -- contribution `D` to the excess in `eq:excess-tests`.
