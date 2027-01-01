@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
@@ -41,6 +42,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.rpow_le_comparisonRate
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
+  have _ := @IsCouplingSlope.sum_stopped_powers_le
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
