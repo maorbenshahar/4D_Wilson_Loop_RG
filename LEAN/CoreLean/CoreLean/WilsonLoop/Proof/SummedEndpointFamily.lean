@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.EndpointInduction
 public import CoreLean.WilsonLoop.Proof.FlatSum
+public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
 public import CoreLean.WilsonLoop.Proof.SummedLoop
@@ -34,6 +35,8 @@ the dressed forms represent `W'`.
 * `ChainRunSetting.IsSummedEndpointFamily.of_isEndpointForm`: endpoint forms of the carried loop
   itself are such a family if the loop has one value on the flat terms.
 * `ChainRunSetting.isSummedEndpointFamily_zero`: the family at the step `0`.
+* `ChainRunSetting.IsSummedEndpointFamily.sameKeyLaw`: the joint law of the loop of a family with
+  the key, the block field and the background is that of the carried loop.
 * `ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label`: the sums over each label.
 * `TubeSetting.exists_summedLoopFor`: [WL] `thm:inductive-step` and `cor:dressed-every-step` for
   the summed loops, at every step of the run. Its proof is open.
@@ -106,6 +109,11 @@ def blockBackground (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).
     GField G (Z.setting.cubeSystem.cellNum n) × GField G Z.setting.cubeSystem.size :=
   (((Z.density n hn).term i).toBlock y, ((Z.density n hn).term i).backgroundField y)
 
+/-- The pair of a term of the run is that of the term itself (`CoreTerm.blockBackground`). -/
+theorem blockBackground_eq (i : (Z.density n hn).Index) :
+    Z.blockBackground n hn i = ((Z.density n hn).term i).blockBackground :=
+  rfl
+
 /-- **The loop of the ensemble carried to a term of `ϱ^h_n`** (`TubeSetting.carriedLoop` at the
 observable of the ensemble; [WL] `sec:two-integrals`). -/
 abbrev ensembleLoop (i : (Z.density n hn).Index) : ((Z.density n hn).term i).Field → ℂ :=
@@ -160,6 +168,18 @@ variable {Z : PC.ChainRunSetting G P eMc O Hc} {c : DressedRunConstants Λ PC.A�
   {κ₀ : ℂ} {n : ℕ} {hn : n ≤ Z.k}
   {F : ∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
     (d := fun j ↦ E.loops[j].2.dim)}
+
+/-- **The loop `W'` of a summed family has the law of the carried loop**, jointly with the key, the
+block field and the background (Supplement `S-prop:ensemble-operation`(ii)): the integrals agree for
+every predicate of the key and every test (`TermExpansion.isSummedLoop_iff_sameKeyLaw`). -/
+theorem IsSummedEndpointFamily.sameKeyLaw {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsSummedEndpointFamily c hq E hG κ₀ n hn F W') :
+    (Z.density n hn).toDensityExpansion.toTermExpansion.SameKeyLaw
+      (Z.retainedKey n hn) (fun i ↦ ((Z.density n hn).term i).blockBackground) W'
+      (Z.density n hn).toDensityExpansion.toTermExpansion
+      (Z.retainedKey n hn) (fun i ↦ ((Z.density n hn).term i).blockBackground)
+      (Z.ensembleLoop hq E n hn) :=
+  (TermExpansion.isSummedLoop_iff_sameKeyLaw.1 h.isSummedLoop).2.2
 
 /-- **Endpoint forms of the carried loop itself** are a summed family, if the carried loop has one
 value on the flat terms and each form has its regular groups in the form of a term without

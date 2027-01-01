@@ -2,6 +2,7 @@ module
 
 import CoreLean.ParamFieldV
 import CoreLean.RetainedLandauDivergenceInverse
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.SmallPlaquettes
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
@@ -446,14 +447,10 @@ theorem exists_norm_Qseq_quadA_row_le_sum (hGc : IsClosed G.mats) :
       linarith [hdist x hx, dist_triangle (T.shift.fine.ef z) (T.A.ef x) b.1.2.1,
         T.a0_le_spacing])
   -- Replace `Ũ` by `1` at the bonds where it does not lie in `G`.
-  let U' : Config N (SequenceAverages.N0 T.A) := fun κ x ↦
-    if T.quadA.U κ x ∈ G.carrier then T.quadA.U κ x else 1
-  have hU' : LatticeKappa.IsGField G U' := fun κ x ↦ by
-    by_cases h : T.quadA.U κ x ∈ G.carrier
-    · simpa only [U', ite_eq_left h] using h
-    · simpa only [U', ite_eq_right h] using G.carrier.one_mem
+  let U' := RetainedUnit.gExt G T.quadA.U
+  have hU' : LatticeKappa.IsGField G U' := RetainedUnit.gExt_isG G _
   have he (x) (hx : x ∈ rowBox T.A b) (κ) :
-      T.quadA.U κ x = U' κ x := (ite_eq_left ((hbox x hx).1 κ)).symm
+      T.quadA.U κ x = U' κ x := (RetainedUnit.gExt_eq ((hbox x hx).1 κ)).symm
   have hplaq : BlockHolonomies.PlaqBoundHS U' (rowBox T.A b)
       (δ * (a0 T.A / sp T.A.L T.A.k (b.1.1 - 1)) ^ 2) := by
     intro κ κ' x hx

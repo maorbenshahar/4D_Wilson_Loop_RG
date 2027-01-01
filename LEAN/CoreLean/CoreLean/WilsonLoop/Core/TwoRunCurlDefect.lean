@@ -2,10 +2,12 @@ module
 
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
+import CoreLean.RetainedUnitLinearisingStep
+import CoreLean.WilsonLoop.Core.CurlLieValues
 import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 import CoreLean.WilsonLoop.Core.MovedAverageCurvature
-import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
+import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
@@ -16,10 +18,13 @@ import CoreLean.WilsonLoop.Core.WeightedNormSums
 /-!
 # The first entry of the gradient defect of two runs
 
-## Main result
+## Main statements
 
-`TwoRunStep.exists_curl_defect` constructs the two-form for the first entry of Supplement
-`eq:two-run-gradient-triple` in `prop:two-run-gradients`.
+* `TwoRunStep.exists_curl_defect` constructs the two-form for the first entry of Supplement
+  `eq:two-run-gradient-triple` in `prop:two-run-gradients`.
+* `TwoRunStep.firstQ2_quadB_apply` evaluates the two-form average at a site of run A.
+* `TwoRunStep.IsParameter.hs_plaq_quadB_le_of_dinf_le` bounds plaquettes within
+  `3h + 1` fine steps of a block centre near `Z^B(σ)`.
 
 ## Proof
 
@@ -42,6 +47,39 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
 /-! ### The two comparisons on a plaquette -/
+
+/-- The two-run form of `MultiscaleAverages.firstQ2_apply` evaluates the average of Supplement
+`eq:two-form-average` at a site of run A on the first coarse lattice of run B. -/
+theorem firstQ2_quadB_apply (T : TwoRunStep hG ν) (K : Form2 N (nn (hS T.A) T.A.mT (T.A.k + 1) 0))
+    (i j : Fin 4) (x : Site (SequenceAverages.N0 T.A)) :
+    firstQ2 (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U K i j x =
+      Q2step (hS T.A) T.A.mT (T.A.k + 1) 0 T.quadB.U K i j
+        (x.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0).symm) :=
+  Form2.cast_apply_eq (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) _ i j x
+
+/-- The plaquette estimate of Supplement `def:two-run-step`(iv) within `3h + 1` fine steps
+of a block centre within `2a_n` of `Z^B(σ)`, as used in `prop:two-run-gradients`. -/
+theorem IsParameter.hs_plaq_quadB_le_of_dinf_le {T : TwoRunStep hG ν}
+    {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
+    {s : Tor (ellT T.A.L T.A.mT) → ℂ} (hs : T.IsParameter Yc σ s)
+    {p : Tor (ellT T.A.L T.A.mT)} (hp : p ∈ T.zB Yc σ)
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    (hx : dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 2 * T.spacing)
+    {ρ : ℝ} (hα : T.α ≤ ρ) (κ κ' : Fin 4) (z : Site (SequenceAverages.N0 T.shift.fine))
+    (hz : dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 3 * hS T.A + 1) :
+    CoreLean.hs ((plaq T.quadB.U κ κ' z).val - 1) ≤ ρ * (a0 T.shift.fine / T.spacing) ^ 2 := by
+  have hz' : dist (T.shift.fine.ef z) p ≤ 4 * T.spacing := by
+    refine (dist_triangle _ (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans
+      ((add_le_add (T.shift.dist_fine_ef_ef_cast z y).le hx).trans ?_)
+    have h : (dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 2 * T.A.L := by
+      have := L_eq T.A
+      exact_mod_cast (by omega : dinf z _ ≤ 2 * T.A.L)
+    linarith [mul_le_mul_of_nonneg_right h (a0_pos T.shift.fine).le,
+      T.shift.a0_eq_mul_a0_fine, T.a0_le_spacing]
+  have he := T.isFullB.mem_enlargement_of_dist hp (hz'.trans
+    (mul_le_mul_of_nonneg_left ((T.A.sp_shift T.n).ge.trans
+      (T.shift.fine.sp_mono (Nat.le_succ _))) (by norm_num)))
+  exact (hs.hs_plaq_quadB_le he κ κ').trans (mul_le_mul_of_nonneg_right hα (sq_nonneg _))
 
 variable (hG ν) in
 /-- The first two brackets and the averaging error in the third bracket of the first entry
@@ -84,36 +122,21 @@ private theorem exists_local_curl_bounds (hGc : IsClosed G.mats) :
   have hLa : ((2 * hS T.A + 1 : ℕ) : ℝ) * a0 T.shift.fine = a0 T.A := by
     rw [← hL, ← T.shift.a0_eq_mul_a0_fine]
   have hmk : 1 ≤ T.A.mT + T.A.k := by have := T.A.one_le_mT; omega
-  -- Both comparisons read only fine plaquettes within this distance of the block centre.
-  have hP (κ κ' : Fin 4) (z : Site (SequenceAverages.N0 T.shift.fine))
-      (hz : dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 3 * hS T.A + 1) :
-      CoreLean.hs ((plaq T.quadB.U κ κ' z).val - 1) ≤ ρ * (a0 T.shift.fine / T.spacing) ^ 2 := by
-    have hz' : dist (T.shift.fine.ef z) p ≤ 4 * T.spacing := by
-      refine (dist_triangle _ (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans
-        ((add_le_add (T.shift.dist_fine_ef_ef_cast z y).le hx).trans ?_)
-      have h : (dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 2 * T.A.L := by
-        exact_mod_cast (by omega : dinf z _ ≤ 2 * T.A.L)
-      linarith [mul_le_mul_of_nonneg_right h ha.le, T.shift.a0_eq_mul_a0_fine, T.a0_le_spacing]
-    have he := T.isFullB.mem_enlargement_of_dist hp (hz'.trans
-      (mul_le_mul_of_nonneg_left ((T.A.sp_shift T.n).ge.trans
-        (T.shift.fine.sp_mono (Nat.le_succ _))) (by norm_num)))
-    have hz₁ := (mem_sitesB_of_mem_enlargement (T := T) he).1 κ κ'
-    have hy := hs.region_subset
-    exact (T.curvature κ κ' z ⟨hy hz₁.1, hy hz₁.2.1, hy hz₁.2.2.1, hy hz₁.2.2.2⟩).trans
-      (mul_le_mul_of_nonneg_right hα (sq_nonneg _))
+  have hP := hs.hs_plaq_quadB_le_of_dinf_le hp hx hα
   constructor
   · intro X hX hsize
     have hF := H hmk T.quadB.U T.gauge X hX ha (hLa.le.trans T.a0_le_spacing) hρ₀
       (le_min_iff.mp hρ).1 y i j hP fun μ κ z _ ↦ hsize μ κ z
     rw [hLa] at hF
-    erw [firstQ2_apply, Form2.cast_apply_cast]
+    rw [T.firstQ2_quadB_apply, Site.cast_symm_cast]
     exact hF
   intro A' hA
-  erw [firstQ2_apply, Form2.cast_apply_cast]
+  rw [T.firstQ2_quadB_apply, Site.cast_symm_cast]
   rcases eq_or_ne i j with rfl | hij
-  · have he : D1 (aC T.shift.fine) T.quadB.U A' i i = 0 := by ext1; simp [D1]
-    erw [Q2step_apply, he, meanTransport_zero, smul_zero, D1, sub_self, sub_zero, norm_zero,
-      mul_zero]
+  · let U : Config N (nn (hS T.A) T.A.mT (T.A.k + 1) 0) := T.quadB.U
+    have he : D1 (aC T.shift.fine) U A' i i = fun _ ↦ 0 := funext fun _ ↦ sub_self _
+    rw [Q2step_apply U, he, meanTransport_zero (U := U), smul_zero, D1, sub_self, sub_self,
+      norm_zero, mul_zero]
     have := a0_pos T.A
     positivity
   have hn : 4 * hS T.A + 4 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
@@ -144,41 +167,9 @@ private theorem exists_local_curl_bounds (hGc : IsClosed G.mats) :
       rw [T.shift.a0_eq_mul_a0_fine]
       exact le_mul_of_one_le_left ha.le (by exact_mod_cast T.A.Lpos)
 
-omit [NeZero N] in
-/-- The mean in Supplement `eq:two-form-average` preserves skew symmetry and complex Lie values. -/
-private theorem firstQ2_sub_mem_and_swap (hG : G.LieInput) {h m k : ℕ}
-    {V : Config N (nn h m (k + 1) 0)} (hV : LatticeKappa.IsGField G V)
-    {K : Form2 N (nn h m (k + 1) 0)} {J : Form2 N (nn h m k 0)}
-    {i j : Fin 4} {x : Site (nn h m k 0)}
-    (hK : ∀ z, K i j z ∈ G.lieC ∧ K i j z = -K j i z)
-    (hJ : J i j x ∈ G.lieC ∧ J i j x = -J j i x) :
-    (firstQ2 V K - J) i j x ∈ G.lieC ∧ (firstQ2 V K - J) i j x = -(firstQ2 V K - J) j i x := by
-  obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ h m k 0) x
-  simp only [Pi.sub_apply, firstQ2_apply, Form2.cast_apply_cast]
-  refine ⟨(G.lieCSubmodule hG).sub_mem
-    (Q2step_mem_lieC hG hV fun _ _ _ _ _ ↦ (hK _).1) hJ.1, ?_⟩
-  rw [Q2step_swap (μ := j) (ν := i) (K := K) (fun _ _ _ _ _ ↦ (hK _).2), hJ.2,
-    neg_sub_neg, neg_sub]
-
 variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
   {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
   {A' : Form1 N (SequenceAverages.N0 T.shift.fine)}
-
-omit [NeZero N] in
-/-- The first entry of `eq:gradient-representation` is complex Lie valued and skew at a
-plaquette where the background and argument have the required values. -/
-private theorem curl_mem_and_swap {n : ℕ} [NeZero n] {a : ℂ} {U W : Config N n} {X : Form1 N n}
-    {x : Site n} (hU : ∀ κ, U κ x ∈ G.carrier) (hX : ∀ κ, X κ x ∈ G.lieC)
-    (hX' : ∀ κ κ', X κ (x + unit n κ') ∈ G.lieC) (i j : Fin 4) :
-    (curv a hG W - curv a hG U - D1 a U X) i j x ∈ G.lieC ∧
-    (curv a hG W - curv a hG U - D1 a U X) i j x =
-      -(curv a hG W - curv a hG U - D1 a U X) j i x := by
-  have hF (V : Config N n) : curv a hG V i j x ∈ G.lieC :=
-    (G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)
-  refine ⟨(G.lieCSubmodule hG).sub_mem ((G.lieCSubmodule hG).sub_mem (hF _) (hF _))
-    (D1_mem_lieC hG hU hX hX'), ?_⟩
-  simp only [Pi.sub_apply, curv_antisymm a hG W j i, curv_antisymm a hG U j i, D1]
-  abel
 
 /-- The difference of the first entries in Supplement `prop:two-run-gradients` near
 `Z^A(σ)`, using only the bonds of `Y(σ)` for the argument of run A. -/
@@ -336,38 +327,25 @@ private theorem exists_curl_cutoff
     · exact (congrArg ((χ x : ℂ) • ·) (hF x (hnear x hx) i j).2.1).trans (smul_neg _ _)
     · rw [hzero x hx, hzero x hx, neg_zero]
   · -- Extend the background only for estimating the norm.
-    let V : Config N (SequenceAverages.N0 T.A) :=
-      fun μ x ↦ if T.quadA.U μ x ∈ G.carrier then T.quadA.U μ x else 1
-    have hV : LatticeKappa.IsGField G V := by
-      intro μ x
-      unfold V
-      split
-      · assumption
-      · exact G.carrier.one_mem
+    let V := RetainedUnit.gExt G T.quadA.U
+    have hV : LatticeKappa.IsGField G V := RetainedUnit.gExt_isG G _
     have heq (x) (hx : T.A.ef x ∈ Y) (z) (hz : dinf z x ≤ T.A.L ^ T.n) (μ) :
         T.quadA.U μ z = V μ z := by
       obtain ⟨p, hp, hd⟩ := hnear x hx
       have hzx : dist (T.A.ef z) (T.A.ef x) ≤ T.spacing := by
         rw [dist_ef_eq, spacing, sp]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) ha.le
-      exact (ite_eq_left (hU z ⟨p, hp, by linarith [dist_triangle (T.A.ef z) (T.A.ef x) p]⟩ μ)).symm
+      exact (RetainedUnit.gExt_eq (hU z
+        ⟨p, hp, by linarith [dist_triangle (T.A.ef z) (T.A.ef x) p]⟩ μ)).symm
     have hbound := holder_curl_le_of_split (T := T) (F := F) hV.gauge heq hM hB hE
       (fun x hx i j ↦ (hF x (hnear x hx) i j).2.2)
     have hcut := retainedTripleSetHolder_smul_le (S := T.A) (V := V) (w := fun _ ↦ 1)
       hχ (fun _ ↦ zero_le_one) ν.β_lt_one.le zero_le_one
       (fun _ _ _ γ _ _ _ A ↦ by rw [G.opNorm_Ad (hV.hol_mem γ), one_mul])
       (ParameterFamilies.region T.A T.m T.n Yc σ) (-2) (fun i : Fin 4 × Fin 4 ↦ F i.1 i.2)
-    unfold retainedTripleSetSourceNorm
-    dsimp only
-    rw [retainedTripleSetHolder_congr_of_support (V' := V) T.isFullA.sc_eq _ _
+    rw [retainedTripleSetSourceNorm_two_form,
+      retainedTripleSetHolder_congr_of_support (V' := V) T.isFullA.sc_eq _ _
       (fun i x hx ↦ heq x (by_contra fun h ↦ hx (hzero x h i.1 i.2)))]
-    have h₀ : retainedTripleSetValue (S := T.A) (ParameterFamilies.region T.A T.m T.n Yc σ)
-        (fun _ ↦ 1) (-3) (0 : Form1 N (SequenceAverages.N0 T.A)) ≤ 0 :=
-      Real.sSup_nonpos (by rintro _ ⟨i, x, _, rfl⟩; simp)
-    refine (add_le_of_le_of_nonpos ?_ h₀)
-    have hψ := retainedTripleSetHolder_zero (S := T.A) (ι := Unit)
-      (ParameterFamilies.region T.A T.m T.n Yc σ) T.quadA.U (fun _ ↦ 1) ν.β (-2)
-    refine add_le_of_le_of_nonpos ?_ hψ.le
     rw [show (1 : ℝ) + 2 = 3 by norm_num] at hcut
     exact hcut.trans (mul_le_mul_of_nonneg_left hbound (by norm_num))
   · intro μ x hx
@@ -418,9 +396,11 @@ private theorem exists_curl_remainder_le (hGc : IsClosed G.mats) :
   have hXρ : T.normB X ≤ ρ := hsize.trans (le_add_of_nonneg_left ha)
   obtain ⟨hF, hQ⟩ := H T Yc σ s hs ρ hαρ hρc x hx i j
   have hW := hF X hX fun μ κ z ↦ (T.sample_le_normB X μ κ z z).trans hXρ
-  have hU := hF 0 (fun _ _ ↦ G.zero_mem_lie) fun μ κ z ↦ by
-    simpa [Dfw, Ad] using ha.trans hαρ
-  erw [firstMovedField_zero, expMul_zero_left, expMul_zero_left] at hU
+  let U : Config N (nn (hS T.A) T.A.mT (T.A.k + 1) 0) := T.quadB.U
+  have hU := hF (0 : Form1 N (nn (hS T.A) T.A.mT (T.A.k + 1) 0))
+    (fun _ _ ↦ G.zero_mem_lie) fun μ κ z ↦ by
+      simpa [Pi.zero_def, Dfw, Ad] using ha.trans hαρ
+  rw [firstMovedField_zero U, expMul_zero_left, expMul_zero_left _ U] at hU
   have hD₁ := hQ A' (by unfold ρ; linarith)
   obtain ⟨p, hp, hdist⟩ := hx
   have hrem := J T (hαρ.trans hρd) Yc σ s hs X (hXρ.trans hρd) x

@@ -402,6 +402,7 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @TwoRunStep.shiftedLinearise_eq_remainder
   -- Use the same row bounds in both runs and test the Lie condition on the corrected rows.
   have _ := @ParameterFamilies.exists_remainder_rows_of_isDefinedAt
+  have _ := @TwoRunNumbers.IsLinearising.exists_rowBounds
   have _ := @TwoRunStep.rowsOf_firstRemainderB_mem_lieC_iff
   -- The concrete identity: `𝖣^A(A'') = ν^B - Q^A r₁` and `T^A(A'') = Y(T^B(A'))`, and the averaged
   -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.

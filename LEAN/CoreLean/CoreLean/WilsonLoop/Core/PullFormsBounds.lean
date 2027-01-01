@@ -16,6 +16,8 @@ five numbers grow at most by the factor `2C`.
 
 * `IsRegularAverageSetting.firstQp_mem_lieC`, `IsRegularAverageSetting.firstQ2_mem_lieC`,
   `IsRegularAverageSetting.torusLiftT_mem_lieC`: the three forms of run A have their values in `𝔤ᶜ`.
+* `IsRegularAverageSetting.firstQ2_mem_of_near`: the values of `Q^{(2)}_1K` in a real subspace
+  stable under `Ad` of `G`, such as `𝔤`, at a coarse site near `X`.
 * `IsRegularAverageSetting.firstQ2_mem_lieC_of_near`: the same for `Q^{(2)}_1K` at a coarse site
   next to `X`, whose average reads `U` and `K` in the collar of `X`.
 * `IsRegularAverageSetting.firstQ2_swap`: `Q^{(2)}_1K` is antisymmetric.
@@ -105,22 +107,37 @@ theorem firstQp_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.Lie
       have := offP_inM (hS A) x σ
       omega))
 
-/-- **`Q^{(2)}_1K` has its values in `𝔤ᶜ` at a coarse site whose sites within `5L` of the centre
-of its block lie in the collar of `X`**, if `K` has on `X⁺` (Supplement `eq:two-form-average`), for
-plaquettes of the gauge field of any size. The coarse site itself need not lie in `X`. -/
-theorem firstQ2_mem_lieC_of_near (h : IsRegularAverageSetting G s j X U αr) (hG : G.LieInput)
+/-- **`Q^{(2)}_1K` has its values in a real subspace `E` stable under `Ad` of `G`**, as `𝔤` and
+`𝔤ᶜ` are, at a coarse site whose sites within `5L` of the centre of its block lie in the collar of
+`X`, if `K` has on `X⁺` (Supplement `eq:two-form-average`), for plaquettes of the gauge field of any
+size. The coarse site itself need not lie in `X`. -/
+theorem firstQ2_mem_of_near (h : IsRegularAverageSetting G s j X U αr)
+    {E : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ)} (hE : ∀ W ∈ G.carrier, ∀ Z ∈ E, Ad W Z ∈ E)
     {K : Form2 N (SequenceAverages.N0 s.fine)} {μ ν : Fin 4}
-    (hK : ∀ x, PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ G.lieC)
+    (hK : ∀ x, PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ E)
     {z : Site (nn (hS A) A.mT (A.k + 1) 1)}
     (hz : ∀ x, Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 z) ≤ 5 * (2 * hS A + 1) →
-      x ∈ plusCollar s X) : firstQ2 U K μ ν (z.cast toA) ∈ G.lieC := by
+      x ∈ plusCollar s X) : firstQ2 U K μ ν (z.cast toA) ∈ E := by
   obtain ⟨U', hU, H⟩ := h.exists_isRegularAverage
   have e : firstQ2 U K μ ν (z.cast toA) = Q2step (hS A) A.mT (A.k + 1) 0 U' K μ ν z :=
     (Form2.cast_apply_cast toA _ μ ν z).trans
       (Q2step_congr_of_dinf_le (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) hU
         (fun x hx ↦ hz x (hx.trans (by omega))) rfl)
-  exact Set.mem_of_eq_of_mem e <| Q2step_mem_lieC hG H.isGField fun x a ha b hb ↦
+  rw [e]
+  exact Q2step_mem hE H.isGField fun x a ha b hb ↦
     hK _ (plaqIn_of_cell fun _ hv ↦ hz _ (dinf_ofs_square_le _ x ha hb hv))
+
+/-- **`Q^{(2)}_1K` has its values in `𝔤ᶜ` at a coarse site whose sites within `5L` of the centre
+of its block lie in the collar of `X`**, if `K` has on `X⁺` (Supplement `eq:two-form-average`): the
+case `E = 𝔤ᶜ` of `firstQ2_mem_of_near`. -/
+theorem firstQ2_mem_lieC_of_near (h : IsRegularAverageSetting G s j X U αr) (hG : G.LieInput)
+    {K : Form2 N (SequenceAverages.N0 s.fine)} {μ ν : Fin 4}
+    (hK : ∀ x, PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ G.lieC)
+    {z : Site (nn (hS A) A.mT (A.k + 1) 1)}
+    (hz : ∀ x, Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 z) ≤ 5 * (2 * hS A + 1) →
+      x ∈ plusCollar s X) : firstQ2 U K μ ν (z.cast toA) ∈ G.lieC :=
+  h.firstQ2_mem_of_near (E := (G.lieCSubmodule hG).restrictScalars ℝ)
+    (fun _ hW _ hZ ↦ G.Ad_mem_lieC_of_mem_carrier hW hZ) hK hz
 
 /-- **`Q^{(2)}_1K` has its values in `𝔤ᶜ` at the plaquettes based in `X`** if `K` has on `X⁺`
 (Supplement `eq:two-form-average`), for plaquettes of the gauge field of any size. -/
