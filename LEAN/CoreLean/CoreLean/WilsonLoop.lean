@@ -5891,6 +5891,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryMatching
+public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale
 public import CoreLean.WilsonLoop.Proof.HistoryPairRates
 public import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
