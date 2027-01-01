@@ -35,8 +35,8 @@ weight times the norm of the numerical factor of the term (`TermConstituent.term
 * `TermConstituent.tensorWeight_sup`, `TermConstituent.tensorWeight_sup_of_isGroupFamily`: **the
   weight of the tensors is multiplicative over the groups**.
 * `TermConstituent.eNorm_termFactor_mul_tensorWeight_sup_of_isGroupFamily`: so is its product with
-  the norm of the numerical factor, the product `P(𝒢)` of `eq:group-product` without its factor of
-  the transports.
+  the norm of the numerical factor: the product of the factors at a configuration, with the weights
+  of the choices of the carriers, which `eq:group-product` bounds.
 
 ## Implementation notes
 
@@ -163,8 +163,10 @@ theorem tensorWeight_sup_of_isGroupFamily {Inc R : TermGroup C γ hk → TermGro
     fun A hA ↦ hV A (h𝔉.valid A hA)
 
 /-- **The norm of the numerical factor times the weight of the tensors is multiplicative over a set
-of pairwise compatible groups** ([WL] `eq:group-product` and the proof of `prop:regrouping`): for a
-validity which gives valid carriers and touched members, as `IsTerm` does,
+of pairwise compatible groups** ([WL] `eq:group-product` and the proof of `prop:regrouping`): the
+product of the factors at a configuration, with the weights of the choices of the carriers, which
+`eq:group-product` bounds.  For a validity which gives valid carriers and touched members, as
+`IsTerm` does,
 `‖termFactor (⋃ 𝔉)‖ₑ · tensorWeight (⋃ 𝔉) = Π_{𝒢 ∈ 𝔉} ‖termFactor 𝒢‖ₑ · tensorWeight 𝒢`
 (`termFactor_sup_of_isGroupFamily`, `tensorWeight_sup_of_isGroupFamily`). -/
 theorem eNorm_termFactor_mul_tensorWeight_sup_of_isGroupFamily {K : Type*} [NormedField K]
