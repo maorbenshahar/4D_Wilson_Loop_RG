@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.FreshComparison
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
@@ -50,6 +51,9 @@ theorem twoRunInputs_comparison_weights : True := by
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
+  -- The fresh error and the forward sum in `eq:two-run-density-step` at late orders.
+  have _ := @ComparisonScales.eventually_fresh_error_le
+  have _ := @ComparisonScales.eventually_sum_kernel_mul_le
   -- The two bounds for the coupling difference, from the assumed backward sum
   -- `eq:coupling-backward`.
   have _ := @exists_abs_coupling_sub_le
