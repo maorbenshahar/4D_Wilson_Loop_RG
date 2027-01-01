@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
 
@@ -34,6 +35,7 @@ theorem twoRunInputs_two_run_gradients : True := by
 /-- Inputs for the quadratic terms of Supplement `prop:two-run-parameter-fields`,
 `eq:parameter-residual`. -/
 theorem twoRunInputs_quadratic : True := by
+  have _ := @TwoRunStep.exists_layerOrderThreeNorm_liftTranspose_current_le
   -- `lem:moved-average`(ii), polarised, at the rows of run A in `Z(σ)`.
   have _ := @TwoRunStep.exists_rowsA_quadratic_eq
   trivial
