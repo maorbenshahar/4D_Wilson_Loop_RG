@@ -175,14 +175,14 @@ theorem IsParameter.lineariseA_eq_of_eq_remainder (hs : T.IsParameter Yc σ s)
     (hηe : η = retainedTripleSetRemainder (S := T.A) (T.zA Yc σ) T.quadA.U
       (X - ((T.opsA Yc σ s).H η).val)) :
     T.famA.linearise Yc σ s T.quadA X = η := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  obtain ⟨hb, hlie⟩ := hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA
+  have hrad := B.linearising.a₃_lt
+  have hsmall := B.linearising.two_mul_a₃_le
   rw [← T.numA.a₃_eq] at hle hrad hsmall hηb
   rw [← T.numA.L_eq] at hrad hsmall
-  exact ParameterFamilies.linearise_eq_of_row_bounds hε hC₂ hC₃ hfor.one_le_Bs ν.θ_pos.le hb
+  exact ParameterFamilies.linearise_eq_of_row_bounds B.ε_pos B.C₂_nonneg B.C₃_nonneg
+    B.linearising.one_le_Bs ν.θ_pos.le hb
     (T.tripleA Yc σ s hs ν.β (Or.inl rfl)).bounds (fun A hA hsize ↦ (hlie A hA hsize).1) hrad
     hsmall hX hle hη hηb hηe
 
@@ -440,16 +440,15 @@ theorem exists_lineariseB_mem_lie (hν : ν.IsLinearising hG) :
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ →
         ∀ b, T.famB.linearise Yc σ s T.quadB A' b ∈ G.lie := by
   obtain ⟨c₁, hc₁, H₁⟩ := exists_isRealRemainderAt_quadB hG ν
-  obtain ⟨c, ε, K₂, K₃, K_Q, K_K, hε, hK₂, hK₃, -, -, hrow, hfor⟩ := hν.out
+  obtain ⟨B⟩ := hν.exists_rowBounds
   refine ⟨c₁, hc₁, fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
-  obtain ⟨hb, hlie⟩ := hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB
+  have hrad := B.linearising.a₃_lt
+  have hsmall := B.linearising.two_mul_a₃_le
   rw [← T.numB.a₃_eq] at hle hrad hsmall
   rw [← T.numB.L_eq] at hrad hsmall
-  exact ParameterFamilies.linearise_mem_lie_of_row_bounds hε hK₂ hK₃ hfor.one_le_Bs
-    ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
+  exact ParameterFamilies.linearise_mem_lie_of_row_bounds B.ε_pos B.C₂_nonneg B.C₃_nonneg
+    B.linearising.one_le_Bs ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
     (fun A hA hsize ↦ (hlie A hA hsize).1) hrad hsmall (T.opsRealB Yc σ s hs him)
     (H₁ T hT Yc σ s hs) hA' hle
 
