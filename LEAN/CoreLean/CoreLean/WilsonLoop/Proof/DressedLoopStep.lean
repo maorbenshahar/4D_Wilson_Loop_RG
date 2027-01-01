@@ -259,7 +259,7 @@ theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
   obtain ⟨f, hf⟩ := exists_inductiveStepNumbers (G := G) Λstar hΛ hL
   refine ⟨by positivity, le_rfl, f, (hf.and (exists_regroupingCases Λstar hΛ hL)).mono ?_⟩
   rintro P T C e O H K - ⟨⟨hC, h₁, h₂, hc, LP, hLP, hb⟩, hcases⟩
-  exact ⟨hC, h₁, h₂, hc, LP, hLP, hb, hcases⟩
+  exact ⟨hC, h₁, h₂, hc, LP, hLP.holds, hb, hcases⟩
 
 /-- [WL] `thm:inductive-step` at the densities of the construction, with the block chosen
 after the word rate and a common family for the four cases. -/

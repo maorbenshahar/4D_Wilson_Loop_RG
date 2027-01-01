@@ -27,8 +27,7 @@ file proves both for the steps which a run makes from its terms without large-fi
 * `PreCouplingConstants.eventually_isLocalisationSetting_fibreStep`: for small `γ` it holds at all
   such fibres of the tests of a run with `ε̂ ≤ max {ε_n, δ̄_n}`.
 * `PreCouplingConstants.eventually_isLocalisationSetting_stepData`: in particular for the step data
-  of the construction, at the order `0` for the region `Ω₁ = 𝕋`; at the order `0` the field of the
-  localisation expansion exists for every region `Ω₁`.
+  of the construction, at the order `0` for the region `Ω₁ = 𝕋`.
 * `CoreTerm.background_fieldStep_eq`: the background of the step is that of the new label at the new
   data.
 * `ParameterConstants.ChainRunSetting.exists_background_fieldStep_eq`: every field of the support of
@@ -43,10 +42,10 @@ file proves both for the steps which a run makes from its terms without large-fi
 
 At the order `0` the data `V₀` are regular on `Ω₁^∼` only (Core `lem:old-tests`(i)), while
 `BoundaryChangeStep.IsLocalisationSetting` asks for data regular on the torus, so the setting is
-stated for `Ω₁ = 𝕋`.  For the other regions `Ω₁` the statement is the one which [WL] makes at the
-order `0`, the existence of the field of the expansion with the numbers of the positive orders
-("The step from order zero"); it needs the data on `Ω₁^∼` only.  The step to a term without
-large-field regions has the region `𝕋` at every order.
+stated for `Ω₁ = 𝕋`.  What [WL] uses at the order `0` is the field of the expansion itself ("The
+step from order zero").  It needs the data on `Ω₁^∼` only, so
+`StepIdentitySetting.exists_isLocalisationField_fibreStep_zero` gives it for every region `Ω₁`, at
+any coupling.  The step to a term without large-field regions has the region `𝕋` at every order.
 
 The constants `D` and `c` of the setting are numbers fixed before `γ`, and the numbers `K` of Core
 `thm:minimiser` are free, since those of the run are only equal to the given ones as a pair with the
@@ -210,9 +209,7 @@ theorem eventually_isLocalisationSetting_fibreStep (C : PreCouplingConstants L)
 /-- **The localisation setting at the step data of the construction for small `γ`** ([WL]
 `sec:localisation-expansion`, `prop:step-identity`, `def:construction`): at every fibre of the step
 from a term without large-field regions at which the block field lies in `𝒲`.  At the order `0` the
-setting holds for the region `Ω₁ = 𝕋`, since `V₀` is regular on `Ω₁^∼` only.  For every region `Ω₁`
-the field of the expansion exists at the order `0`, with the radius `e^{κ₁}` of the parameters, any
-radii `ε > 0`, `εᵣ` of the fields and any constant `C_𝐇 ≥ 2e^{κ₁}` ("The step from order zero"). -/
+region `Ω₁` must be the torus, since `V₀` is regular on `Ω₁^∼` only. -/
 theorem eventually_isLocalisationSetting_stepData (C : PreCouplingConstants L)
     {D : RetainedSmallField.BlockSizeData} {c κ₁ : ℝ} (hc : 0 < c) (hκ₁ : 1 ≤ κ₁)
     (hD : D.IsBlockSize κ₁ (L ^ C.m)) :
@@ -220,26 +217,19 @@ theorem eventually_isLocalisationSetting_stepData (C : PreCouplingConstants L)
       ∀ {n : ℕ} {ϱ : Density S.cubeSystem G n} {hk : n < S.cubeSystem.k} {σ : ϱ.StepData 𝔇.c hk}
         {form : ∀ i, (ϱ.term i).ComponentForm}, σ.IsConstruction 𝔇.δ form →
       ∀ i, (ϱ.term i).label.NoLargeFields → ∀ (φ : (σ.componentForm i).Fields)
-        {τ : (ϱ.term i).label.StepChoice hk}
-        {w : ((ϱ.term i).label.stepCoordinateSets (σ.setting i).hLR τ.region).coarse → G.carrier}
+        {τ : (ϱ.term i).label.StepChoice hk},
+        (n = 0 → (τ.region : Finset (S.cubeSystem.r (n + 1) hk).Idx) = univ) →
+      ∀ {w : ((ϱ.term i).label.stepCoordinateSets (σ.setting i).hLR τ.region).coarse → G.carrier}
         {Vout : (ϱ.term i).label.stepOutBonds τ.region → G.carrier},
         w ∈ ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
           φ).regularSet τ.region Vout →
-        ((n = 0 → (τ.region : Finset (S.cubeSystem.r (n + 1) hk).Idx) = univ) →
-          (((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
-            φ).fibreStep τ w Vout).IsLocalisationSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc D c κ₁
-              (𝔇.c.historyTests.newDataConstant (σ.setting i).ε)) ∧
-        (n = 0 → ∀ {ε εᵣ CH : ℝ}, 0 < ε → 2 * Real.exp κ₁ ≤ CH →
-          ∃ F, (((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
-            φ).fibreStep τ w Vout).IsLocalisationField (Real.exp κ₁) ε εᵣ CH F) := by
+        (((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
+          φ).fibreStep τ w Vout).IsLocalisationSetting 𝔇.c.minimiser 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc D c κ₁
+            (𝔇.c.historyTests.newDataConstant (σ.setting i).ε) := by
   filter_upwards [C.eventually_isLocalisationSetting_fibreStep (G := G) hc hκ₁ hD]
-    with γ h hγ S 𝔇 hR n ϱ hk σ form hσ i hi φ τ w Vout hw
-  refine ⟨fun hτ ↦ h hγ S 𝔇 hR
-    ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i) φ)
-    (hσ.ε_eq i).le hi ((hσ.support_eq i _).trans (Label.stepSupport_eq_univ hi _ hτ)) hw, ?_⟩
-  rintro rfl ε εᵣ CH hε hCH
-  exact ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i)
-    φ).exists_isLocalisationField_fibreStep_zero hi hw hκ₁ hε hCH
+    with γ h hγ S 𝔇 hR n ϱ hk σ form hσ i hi φ τ hτ w Vout hw
+  exact h hγ S 𝔇 hR ((σ.setting i).componentFibre (σ.hasReferenceFamilies i) (σ.componentForm i) φ)
+    (hσ.ε_eq i).le hi ((hσ.support_eq i _).trans (Label.stepSupport_eq_univ hi _ hτ)) hw
 
 end PreCouplingConstants
 
@@ -440,8 +430,8 @@ theorem PreCouplingConstants.exists_eventually_mapsToProductionNbhds_stepData.{v
   obtain ⟨hO, -, hc⟩ := Z.runData.isConstruction_of_mem_stepData hσ
   obtain ⟨y, hy, hw, hU⟩ := Z.exists_background_fieldStep_eq hn hp hi hx hσ
   refine ⟨y, hy, hw, hU, ?_⟩
-  have hS := (h₂ hg Z.setting Z.runData Z.isRunData hc _ hi (CoreTerm.stepTermFibre y)
-    (τ := .ofCascade (Label.univRegion hi) ∅ univ) hw).1 fun _ ↦ Label.coe_univRegion hi
+  have hS := h₂ hg Z.setting Z.runData Z.isRunData hc _ hi (CoreTerm.stepTermFibre y)
+    (τ := .ofCascade (Label.univRegion hi) ∅ univ) (fun _ ↦ Label.coe_univRegion hi) hw
   let z : Z.TermField := ⟨n + 1, hn, n.succ_pos, p, x, hx⟩
   refine Z.hasPreCouplingNumbers.forall_fibreStep (hr := P.isLogRadius) (hG := hG)
     (Q := fun {_ _ _} t S ↦ S.background = z.term.backgroundField z.y →
