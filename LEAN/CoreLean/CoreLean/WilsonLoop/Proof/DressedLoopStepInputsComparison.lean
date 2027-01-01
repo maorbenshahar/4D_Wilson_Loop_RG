@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
@@ -41,6 +42,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.rpow_le_comparisonRate
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- The first-family sum at the boundary in Supplement `lem:young-constants`.
+  have _ := @sum_boundary_first_le_of_comparisonWeight
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
