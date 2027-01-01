@@ -9,8 +9,8 @@ public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 ## Main definitions
 
 `CubeSystem.descentSites` reads a step before its operation and removes the sites treated in
-the first class at that or any subsequent order. `TubeSetting.descentRegions` assembles these
-sets into the history of a term of the run.
+the first class at that or any subsequent order. `RunData.descentRegions` assembles these
+sets into the history of a term of any run. `TubeSetting.descentRegions` applies this to a tube.
 
 ## Main statements
 
@@ -162,6 +162,32 @@ theorem isUnion_descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).In
     (C.pi j (hj.trans hn)).IsUnion (descentSites (𝔇.runMarks f₀ a n hn t) j) :=
   (𝔇.descentSites_run f₀ a hn t hj).2
 
+/-- Descent through relics in any run, extended by the whole torus above the final order
+([WL] `eq:history-quantities`, Supplement `S-def:matched-terms`(iii)). -/
+noncomputable def descentRegions (n : ℕ) (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index) :
+    RegionHistory C n where
+  ord_le := hn
+  Z j := if j ≤ n then descentSites (𝔇.runMarks f₀ a n hn t) j else univ
+  Z_zero := (ite_eq_left (Nat.zero_le n)).trans descentSites_zero
+  Z_mono := by
+    intro i j hij
+    dsimp only
+    by_cases hj : j ≤ n
+    · rw [ite_eq_left (hij.trans hj), ite_eq_left hj]
+      exact (𝔇.recordsBirths_run f₀ a n hn t).descentSites_mono hij hj
+    · rw [ite_eq_right hj]
+      exact subset_univ _
+  Z_of_lt _ hj := ite_eq_right hj.not_ge
+  isUnion_Z j hj := by
+    rw [ite_eq_left hj]
+    exact 𝔇.isUnion_descentSites_run f₀ a hn t hj
+
+/-- The region at a scale of the run reads precisely the surviving marks
+(Supplement `S-def:matched-terms`(iii)). -/
+theorem descentRegions_Z (n : ℕ) (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index) (hj : j ≤ n) :
+    (𝔇.descentRegions f₀ a n hn t).Z j = descentSites (𝔇.runMarks f₀ a n hn t) j :=
+  ite_eq_left hj
+
 end RunData
 
 namespace ParameterConstants.TubeSetting
@@ -170,30 +196,13 @@ variable {L : ℕ} {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunD
   (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (n : ℕ) (hn : n ≤ S.k)
   (t : (S.historyDensity 𝔇 β x n hn).Index)
 
-/-- Descent through relics, extended by the whole torus above the final order
-([WL] `eq:history-quantities`, Supplement `S-def:matched-terms`(iii)). -/
-noncomputable def descentRegions : RegionHistory S.cubeSystem n where
-  ord_le := hn
-  Z j := if j ≤ n then descentSites (S.historyMarks 𝔇 β x n hn t) j else univ
-  Z_zero := (ite_eq_left (Nat.zero_le n)).trans descentSites_zero
-  Z_mono := by
-    intro i j hij
-    dsimp only
-    by_cases hj : j ≤ n
-    · rw [ite_eq_left (hij.trans hj), ite_eq_left hj]
-      exact (𝔇.recordsBirths_run (Density.initialForm (S.parameterSystem x).coupling)
-        (historyCoeff β x) n hn t).descentSites_mono hij hj
-    · rw [ite_eq_right hj]
-      exact subset_univ _
-  Z_of_lt _ hj := ite_eq_right hj.not_ge
-  isUnion_Z j hj := by
-    rw [ite_eq_left hj]
-    exact 𝔇.isUnion_descentSites_run (Density.initialForm (S.parameterSystem x).coupling)
-      (historyCoeff β x) hn t hj
+/-- Descent through relics for a history of the tube ([WL] `eq:history-quantities`). -/
+noncomputable def descentRegions : RegionHistory S.cubeSystem n :=
+  𝔇.descentRegions (Density.initialForm (S.parameterSystem x).coupling) (historyCoeff β x) n hn t
 
 theorem descentRegions_Z (hj : j ≤ n) :
     (S.descentRegions 𝔇 β x n hn t).Z j = descentSites (S.historyMarks 𝔇 β x n hn t) j :=
-  ite_eq_left hj
+  𝔇.descentRegions_Z _ _ n hn t hj
 
 /-- At the final order descent and the label agree ([WL] `lem:matched-decomposition`). -/
 @[simp]
