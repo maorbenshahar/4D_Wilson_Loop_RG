@@ -98,8 +98,9 @@ theorem exists_endpointOutput [NeZero L] [ConnectedSpace G.carrier]
   sorry
 
 /-- **The unrestricted step.** Stage zero alone goes beyond [WL] `thm:inductive-step`.
-This assertion is neither proved nor refuted. For example, `m = 2` gives no chain run.
-Stage 3 of `app:conditions` chooses the block after the word rate. `boundAndLimit` uses
+For example, `m = 2` gives no chain run. Stage 3 of `app:conditions` chooses the block after
+the word rate. The proof uses `InductiveStepData.exists_newForm_of_endpoint` to reduce the
+unrestricted step to the open `exists_endpointOutput`. `boundAndLimit` uses
 `exists_isFullyDressedLoop_newLoop_beyond` and no longer depends on this assertion.
 
 Here the block is arbitrary. For the constants `C` chosen before `γ` whose exponents satisfy
