@@ -1427,6 +1427,8 @@ public import CoreLean.WilsonLoop.Core.FluctuationPlaquette
 public import CoreLean.WilsonLoop.Core.FluctuationPolymers
 public import CoreLean.WilsonLoop.Core.FluctuationResponse
 public import CoreLean.WilsonLoop.Core.FormDefect
+public import CoreLean.WilsonLoop.Core.FormDefectAveraging
+public import CoreLean.WilsonLoop.Core.FormDefectCurl
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
