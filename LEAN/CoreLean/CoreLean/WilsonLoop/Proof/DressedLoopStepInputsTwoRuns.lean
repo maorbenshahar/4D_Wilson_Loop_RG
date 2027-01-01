@@ -81,6 +81,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -422,6 +423,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
+  -- Field and gradient bounds at the common spacing for `eq:two-run-gradients` and
+  -- `lem:artefact-increment` in `prop:two-run-remainder`(ii).
+  have _ := @TwoRunStep.sample_le_normB
+  have _ := @TwoRunStep.sample_le_normA
+  have _ := @TwoRunStep.gradU_transport_le_normB
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
