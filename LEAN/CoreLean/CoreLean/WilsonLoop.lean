@@ -5690,6 +5690,7 @@ public import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 public import CoreLean.WilsonLoop.Proof.StageLogPeak
 public import CoreLean.WilsonLoop.Proof.StageMeanComparison
 public import CoreLean.WilsonLoop.Proof.StagePeakDisplacement
+public import CoreLean.WilsonLoop.Proof.StagePrefixChange
 public import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 public import CoreLean.WilsonLoop.Proof.StagePrefixShell
 public import CoreLean.WilsonLoop.Proof.StageShellIntegral
