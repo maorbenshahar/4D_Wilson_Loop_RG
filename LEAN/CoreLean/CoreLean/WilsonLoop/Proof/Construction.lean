@@ -73,9 +73,9 @@ the order of [WL] `app:constants`:
   the place of the carried loop, from the summed loops of Supplement `S-prop:ensemble-operation`
   (`ParameterConstants.TubeSetting.exists_summedLoopFor`, `Proof/SummedEndpointFamily.lean`); and
   `lem:matched-decomposition` with the pair bounds of `thm:lf-comparison`, `prop:stopping-shells`
-  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`).  The pair bounds still rest on the bound of
-  `lem:term-bound` for the carried loop, on the terms keyed by their histories
-  (`exists_eventually_hasHistoryTermBounds_of_hasDensities`).
+  and `sec:cauchy-proof` (`Proof/TwoRunTermSteps.lean`). To remove old components, the pair bounds
+  use the integrated form of `lem:term-bound` for each history, from the same summed families
+  (`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`).
 
 The same estimates with the bounds of `lem:term-bound` for the carried loop itself are
 `exists_eventually_hasStoppingTermEstimates_of_hasDensities` and
