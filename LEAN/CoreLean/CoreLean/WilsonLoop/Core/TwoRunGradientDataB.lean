@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Core.ParameterGradientValue
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 import CoreLean.GridCellBase
 import CoreLean.RetainedTripleSetMoments
-import CoreLean.WilsonLoop.Core.MovedPlaquetteCurl
+import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 import CoreLean.WilsonLoop.Core.ParameterLineariseReal
 import CoreLean.WilsonLoop.Core.TrivialCoordinates
@@ -223,18 +223,15 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
     have h : T.α ≤ 2 * δ := by simp only [δ]; linarith
     exact mul_le_mul_of_nonneg_right (h.trans e₁) (sq_nonneg _)
   · intro μ μ' x hx
-    have hY := hs.region_subset
-    refine (sq_mul_norm_curv_le hG ha ht (plaq_mem_carrier_of_bonds (T.gauge _ _) (T.gauge _ _)
-      (T.gauge _ _) (T.gauge _ _))
-      (T.curvature μ μ' x ⟨hY hx.1, hY hx.2.1, hY hx.2.2.1, hY hx.2.2.2⟩)).trans (le_trans ?_ e₂)
+    refine (sq_mul_norm_curv_le_of_plaqBoundHS hG ha ht (fun κ z _ ↦ T.gauge κ z)
+      (T.curvature.mono (fun _ hz ↦ hs.region_subset hz) le_rfl) hx).trans (le_trans ?_ e₂)
     gcongr
     simp only [δ]
     linarith
   · intro μ μ' x hx
-    have hG' (κ z) : expMul (aC T.shift.fine) H T.quadB.U κ z ∈ G.carrier :=
-      expMul_apply_mem_carrier (a0 T.shift.fine) (hmem κ z) (T.gauge κ z)
-    refine (sq_mul_norm_curv_le hG ha ht (plaq_mem_carrier_of_bonds (hG' _ _) (hG' _ _) (hG' _ _)
-      (hG' _ _)) (hP μ μ' x hx)).trans (le_trans ?_ e₃)
+    refine (sq_mul_norm_curv_le_of_plaqBoundHS hG ha ht (fun κ z _ ↦
+      expMul_apply_mem_carrier (a0 T.shift.fine) (hmem κ z) (T.gauge κ z)) hP hx).trans
+        (le_trans ?_ e₃)
     have h : T.α + T.normB H ≤ 3 * δ := by simp only [δ]; linarith
     calc _ ≤ Real.sqrt N * (incrementConstant N * (3 * δ)) := by gcongr
       _ = _ := by ring

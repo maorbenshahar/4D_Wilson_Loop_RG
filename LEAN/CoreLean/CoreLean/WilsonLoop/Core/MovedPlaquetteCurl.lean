@@ -14,7 +14,6 @@ plaquette.
 
 ## Main statements
 
-* `CoreLean.sq_mul_norm_curv_le`: `a²‖F(U)(p)‖ ≤ √N δ` if `|U(∂p) - 1| ≤ δ (η/a)²`.
 * `CoreLean.sq_mul_norm_D1_le_of_plaq_expMul`: `a²‖(D_U A)(p)‖ ≤ 2√N δ + 16ρ² + 4√N δρ`.
 
 ## References
@@ -38,28 +37,6 @@ variable {N n : ℕ} [NeZero N] [NeZero n] {G : GaugeGroup N} {U : Config N n} {
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-omit [NeZero N] in
-/-- The value at the plaquette `p_{μν}(x)` lies in `G` if those on its four bonds do. -/
-theorem plaq_mem_carrier_of_bonds (h₁ : U μ x ∈ G.carrier) (h₂ : U ν (x + unit n μ) ∈ G.carrier)
-    (h₃ : U μ (x + unit n ν) ∈ G.carrier) (h₄ : U ν x ∈ G.carrier) :
-    plaq U μ ν x ∈ G.carrier := by
-  rw [plaq_eq]
-  exact G.carrier.mul_mem (G.carrier.mul_mem (G.carrier.mul_mem h₁ h₂) (G.carrier.inv_mem h₃))
-    (G.carrier.inv_mem h₄)
-
-/-- **The curvature at a small plaquette** (Core, the proof of `lem:current-plaquettes`), in units
-of a scale `a`: `a²‖F(U)(p)‖ ≤ √N δ` if `U(∂p) ∈ G` and `|U(∂p) - 1| ≤ δ (η/a)²`. -/
-theorem sq_mul_norm_curv_le (hG : G.LieInput) (hη : 0 < η) (ha : 0 < a)
-    (hU : plaq U μ ν x ∈ G.carrier)
-    (hP : hs (((plaq U μ ν x : GLN) : Mat) - 1) ≤ δ * (η / a) ^ 2) :
-    a ^ 2 * ‖curv (η : ℂ) hG U μ ν x‖ ≤ Real.sqrt N * δ := by
-  have h := norm_curv_le_hs_of_isU (η : ℂ) hG (G.unitary _ hU)
-  rw [Complex.norm_real, Real.norm_of_nonneg hη.le] at h
-  calc _ ≤ a ^ 2 * (η⁻¹ ^ 2 * (Real.sqrt N * (δ * (η / a) ^ 2))) := by
-        refine mul_le_mul_of_nonneg_left (h.trans ?_) (sq_nonneg a)
-        gcongr
-    _ = _ := by field_simp
 
 omit [NeZero N] in
 /-- **The product of the four exponentials at a plaquette** (Core, `eq:moved-plaquette`): up to the

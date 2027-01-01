@@ -4247,6 +4247,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+public import CoreLean.WilsonLoop.Core.TwoRunGradientDataA
 public import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
 public import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
 public import CoreLean.WilsonLoop.Core.TwoRunGradientForce
