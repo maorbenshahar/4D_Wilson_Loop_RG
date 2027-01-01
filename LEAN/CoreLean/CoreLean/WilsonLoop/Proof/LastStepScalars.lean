@@ -8,8 +8,9 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 A step of the induction of [WL] `thm:inductive-step` changes the scalar part of a dressed loop in
 one place: the exponent receives a new constant and the local terms of the step.  The clauses of
 the class which read these scalars are collected in one predicate, and the other clauses are those
-of the form with any other scalars of its last step.  The second result turns logarithms of the
-partition function of the reference gas and of the recovered step factor into a flat part.
+of the form with any other scalars of its last step.  For a regrouped form, the scalar bounds
+and the logarithms of the reference partition function and the recovered step factor suffice
+to complete the form.
 
 ## Main definitions
 
@@ -18,11 +19,12 @@ partition function of the reference gas and of the recovered step factor into a 
 
 ## Main statements
 
-* `FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars`: a form in the strong class stays in
-  it when the scalars of its last step are replaced by scalars with these bounds.
-* `InductiveStepData.hasFlatPart_of_exp_eq`: a logarithm `ℓ + Σ_X e X` of the partition function
-  and a logarithm `r` of the recovered step factor give a flat part, with the constant
-  `E_const + ℓ - r` and the local terms `e`.
+* `FullDressedLoopForm.IsFullyDressed.withScalars` preserves the strong class under a change to
+  scalars with these bounds. `IsFullyDressedAtEndpoint.withScalars` preserves the endpoint choice.
+* `InductiveStepData.hasFlatPart_of_isFullyDressed` proves the exponential identity of a flat
+  part given the logarithms and membership in the strong class with the new scalars.
+* `IsRegroupedForm.exists_isNewForm_of_lastScalarBound` obtains this membership from the scalar
+  bounds and completes a regrouped form.
 
 ## References
 
@@ -119,9 +121,8 @@ theorem IsFullyDressed.withScalars (h : (F.withScalars a₀ e₀).IsFullyDressed
   { h with toIsDressed := isDressed_withScalars h.toIsDressed he }
 
 /-- **The strong class with the production exponent of [WL] `sec:assembly` under a change of the
-scalars of the last step**: if the form is in it with some scalars of the last step, for instance
-`0` and `0` (`InductiveStepData.IsRegroupedForm`), it is in it with all scalars which satisfy
-`IsLastScalarBound`. -/
+scalars of the last step**. The production exponent depends only on the groups, so the endpoint
+choice is preserved for all scalars satisfying `IsLastScalarBound`. -/
 theorem IsFullyDressedAtEndpoint.withScalars
     (h : (F.withScalars a₀ e₀).IsFullyDressedAtEndpoint π c bs s hG)
     (he : IsLastScalarBound t γ c (bs (k + 1)) a e) :
@@ -138,14 +139,34 @@ variable [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L] {PC : Paramete
   {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc}
   {Λstar : ℝ} {γs : StoppingCouplingBound} {c : DressedRunConstants Λstar PC.A₁ PC.p₀} {q : ℕ}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
-  (D : Z.InductiveStepData Λstar γs c q E n h)
+  {D : Z.InductiveStepData Λstar γs c q E n h}
 
-/-- **A flat part from logarithms** ([WL] `eq:step-identity`): let `F` be a form of the new term
-without local terms of the step `n + 1`, let `ℓ + Σ_X e X` be a logarithm of the partition function
-`Ξ` of its reference gas and `r` one of the recovered step factors `Π_i κ_{n+1}(C_i, χ_i)`.  If `F`
-with the constant `E_const + ℓ - r` and the local terms `e` is in the strong class, these scalars
-are a flat part of `F`.  The logarithms and the membership in the class are assumed here (expected
-from `thm:flat-part`, `prop:r-flat-part` and `eq:recover-step`). -/
+/-- **A flat part from logarithms** ([WL] `eq:step-identity`). Suppose the last local terms of
+`F` vanish and replacing them by `e` and the constant by `F.constant + ℓ - r` gives a form in
+the strong class. These conditions are assumed here (expected from `eq:regrouped` and
+`eq:scalar-bounds`). The new scalars give a flat part if `ℓ + Σ_X e X` and `r` are logarithms
+of the reference partition function and the product of recovered step factors, respectively,
+as assumed here (expected from `thm:flat-part`, `prop:r-flat-part` and `eq:recover-step`). -/
+theorem hasFlatPart_of_isFullyDressed {F : D.NewForm} (hlast : ∀ X, F.localTerm (Fin.last n) X = 0)
+    {ℓ r : ℂ}
+    {e : Multiset (TaggedGroup (Z.setting.cubeSystem.groupGrid D.newTerm.label.ord_le (Fin.last n))
+      (Z.setting.loopPath D.isLevel.le E) ℕ) → ℂ}
+    (hd : (F.withScalars (F.constant + ℓ - r) e).IsFullyDressed
+      (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput)
+    (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
+    (hr : Complex.exp r = D.recoveredStepFactor) : D.HasFlatPart F := by
+  refine ⟨_, e, hd, ?_⟩
+  rw [← hr, ← hΞ, ← Complex.exp_add, ← Complex.exp_add, FullDressedLoopForm.exponent_withScalars,
+    DressedLoopForm.exponent, Fin.sum_univ_castSucc]
+  simp only [hlast, tsum_zero]
+  congr 1
+  ring
+
+variable (D) in
+/-- [WL] `eq:step-identity` with the endpoint choice of `sec:assembly`. As in
+`hasFlatPart_of_isFullyDressed` the logarithms and membership with the new scalars are assumed
+here, with the additional production exponent required at the endpoint. -/
 theorem hasFlatPart_of_exp_eq {F : D.NewForm} (hlast : ∀ X, F.localTerm (Fin.last n) X = 0)
     {ℓ r : ℂ}
     {e : Multiset (TaggedGroup (Z.setting.cubeSystem.groupGrid D.newTerm.label.ord_le (Fin.last n))
@@ -154,13 +175,27 @@ theorem hasFlatPart_of_exp_eq {F : D.NewForm} (hlast : ∀ X, F.localTerm (Fin.l
       (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants
       (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput)
     (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
-    (hr : Complex.exp r = D.recoveredStepFactor) : D.HasFlatPart F := by
-  refine ⟨_, e, hd.toIsFullyDressed, ?_⟩
-  rw [← hr, ← hΞ, ← Complex.exp_add, ← Complex.exp_add, FullDressedLoopForm.exponent_withScalars,
-    DressedLoopForm.exponent, Fin.sum_univ_castSucc]
-  simp only [hlast, tsum_zero]
-  congr 1
-  ring
+    (hr : Complex.exp r = D.recoveredStepFactor) : D.HasFlatPart F :=
+  hasFlatPart_of_isFullyDressed hlast hd.toIsFullyDressed hΞ hr
+
+/-- **Completing a regrouped form** ([WL] `eq:scalar-bounds`, `eq:step-identity`). The regrouped
+form is assumed here (expected from `eq:regrouped`). Its membership at zero scalars supplies
+the other clauses of the strong class. The bounds on the chosen scalars and the two logarithm
+identities are assumed here (expected from `thm:flat-part`, `prop:r-flat-part` and
+`eq:recover-step`). -/
+theorem IsRegroupedForm.exists_isNewForm_of_lastScalarBound {F : D.NewForm}
+    (hF : D.IsRegroupedForm F)
+    {ℓ r : ℂ}
+    {e : Multiset (TaggedGroup (Z.setting.cubeSystem.groupGrid D.newTerm.label.ord_le (Fin.last n))
+      (Z.setting.loopPath D.isLevel.le E) ℕ) → ℂ}
+    (he : FullDressedLoopForm.IsLastScalarBound D.newTerm
+      (Z.setting.loopPath D.isLevel.le E) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E (n + 1)) (F.constant + ℓ - r) e)
+    (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
+    (hr : Complex.exp r = D.recoveredStepFactor) :
+    ∃ a e, D.IsNewForm (F.withScalars a e) :=
+  exists_newForm_of_isRegroupedForm hF
+    (hasFlatPart_of_isFullyDressed hF.localTerm_last (hF.isFullyDressed.withScalars he) hΞ hr)
 
 end ParameterConstants.ChainRunSetting.InductiveStepData
 

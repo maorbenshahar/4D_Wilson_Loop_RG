@@ -4,7 +4,7 @@ public import CoreLean.ParamBackground
 public import CoreLean.RetainedTripleSetWeightedCorrections
 public import CoreLean.WilsonLoop.Core.PullBackPairs
 public import CoreLean.WilsonLoop.Core.SourceMapLocality
-public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
+public import CoreLean.WilsonLoop.Core.TwoRunRowEquiv
 
 /-!
 # The quadratic defect of two runs, tested against a one-form
@@ -21,11 +21,9 @@ before the Green operator of run A is applied.
   a step.
 * `WalkLocal.pairForm1_retainedTripleSetQuadraticOperator`: the polarisation
   `⟨Δ^{(2)}A, W⟩ = 2⟨H 𝖢^{(2)}(A, W), 𝐉⟩` on the rows of a set, for one sequence.
-* `Lattices.SeqDom.IsLocalShift.layerBond_bijective`: the layers of run B are those of run A.
 * `TwoRunStep.exists_layer_datum_eq`: every datum on the whole layers of run A is the restriction
   of one on those of run B, also on the rows of the sets `Z(σ)`.
-* `TwoRunStep.exists_rowsA_eq`: the same for a datum given on the rows of run A only, extended by
-  zero.
+* `TwoRunStep.exists_rowsA_eq`: the same for a datum given on the rows of run A only.
 * `TwoRunStep.exists_retainedTripleSetQuadratic_symm`: the forms `𝖢^{(2)}` of the two runs are
   symmetric on the rows of `Z(σ)`, for `c_□` small.
 * `TwoRunStep.pairForm1_quadratic_defect_eq`: the pairing of `δ` with the difference of the two
@@ -33,13 +31,10 @@ before the Green operator of run A is applied.
 
 ## Implementation notes
 
-The sets `Z(σ)` of the two runs are formed with the cubes of each run, and only
-`Z^A(σ) ⊆ Z^B(σ)` is known.  So the row `ν_δ = 𝖢^{(2)A}(Q₁X, δ)` of the source is given in run B by
-a datum `η` which reads `ν_δ` in run A, and the last term of the identity has `𝖢^{(2)B}(X, 𝓛δ) - η`
-where the source has `Qᴬr₁^{(2)}(X, 𝓛δ)`.  For the bounds `η` is to be `ν_δ` on the whole layers, as
-in the source (`TwoRunStep.exists_layer_datum_eq`): at a row of run B outside `Z^A(σ)` the extension
-by zero leaves all of `𝖢^{(2)B}(X, 𝓛δ)` in the remainder.  The equality of the two remainders is not
-proved here.
+The datum `ν_δ = 𝖢^{(2)A}(Q₁X, δ)` on the rows of run A determines a datum `η` on the
+rows of run B by `TwoRunStep.rowEquiv`. The last term of the identity contains
+`𝖢^{(2)B}(X, 𝓛δ) - η`. Identifying this difference with `Qᴬr₁^{(2)}(X, 𝓛δ)` as in the
+source is a separate step.
 
 ## References
 
@@ -90,41 +85,6 @@ theorem pairForm1_firstFormLiftT (U : Config N (SequenceAverages.N0 sh.fine))
   rw [sh.aC_eq_mul_aC_fine, mul_comm]
   exact MultiscaleAverages.pairForm1_firstFormLiftT (h := hS A) (m := A.mT) (k := A.k) U
     (aC sh.fine) p δ
-
-/-- Different bonds of the layers of run A are different bonds of the layers of run B (Supplement
-`def:two-run-step`). -/
-theorem layerBond_injective (hE : sh.E = Set.univ) : Function.Injective (sh.layerBond hE) := by
-  intro c c' h
-  obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 (congrArg Subtype.val h)
-  exact Subtype.ext (Prod.ext (Nat.succ_injective h₁) h₂)
-
-/-- The domains of run B at the shared scales are those of run A, also at the scale `0` of run A
-(Supplement `def:two-run-step`). -/
-theorem fine_Ω_succ_of_E_eq (hE : sh.E = Set.univ) (j : ℕ) : sh.fine.Ω (j + 1) = A.Ω j := by
-  rcases j.eq_zero_or_pos with rfl | hj
-  · rw [sh.fine_Ω_one, hE, A.Ω_zero]
-  · exact sh.fine_Ω_succ hj
-
-/-- **Every bond of a layer of run B is one of run A**, when `Ω^B_1 = 𝕋`: the additional layer of
-run B is empty (Supplement `def:two-run-step`). -/
-theorem layerBond_surjective (hE : sh.E = Set.univ) :
-    Function.Surjective (sh.layerBond hE) := by
-  rintro ⟨⟨j, y, μ⟩, h₁, h₂, h₃, h₄, h₅⟩
-  have hΩ := sh.fine_Ω_succ_of_E_eq hE
-  rcases j with _ | j
-  · exact absurd ((hΩ 0).trans A.Ω_zero ▸ Set.mem_univ y) h₄
-  · have hstep : step sh.fine (j + 1) μ = step A j μ :=
-      congrArg (fun r : ℝ ↦ fun ν ↦ if ν = μ then (r : AddCircle (ellT A.L A.mT)) else 0)
-        (A.sp_shift j)
-    refine ⟨⟨(j, y, μ), Nat.le_of_succ_le_succ h₁, sh.fine_TL_succ _ ▸ h₂, ?_, ?_, ?_⟩, rfl⟩
-    · rwa [hΩ, hstep] at h₃
-    · rwa [hΩ] at h₄
-    · rwa [hΩ, hstep] at h₅
-
-/-- **The layers of the two runs have the same bonds**, when `Ω^B_1 = 𝕋` (Supplement
-`def:two-run-step`). -/
-theorem layerBond_bijective (hE : sh.E = Set.univ) : Function.Bijective (sh.layerBond hE) :=
-  ⟨sh.layerBond_injective hE, sh.layerBond_surjective hE⟩
 
 end Lattices.SeqDom.IsLocalShift
 
@@ -254,27 +214,19 @@ theorem exists_layer_datum_eq (hs : T.IsParameter Yc σ s) (μ : LBond T.A → M
   rw [T.rowsA_rowsOf Yc σ s hs]
   exact funext fun c ↦ hi.extend_apply μ 0 c.val
 
-/-- **Every datum on the rows of `Z(σ)` of run A is read from one of run B**, which vanishes at the
-rows of run B that are not bonds of `Z(σ)` of run A.  A datum with the first property alone need not
-be unique.  This is not the datum `ν_δ` of Supplement `prop:two-run-parameter-fields`, which is
-given on the whole layers: for that one see `TwoRunStep.exists_layer_datum_eq`. -/
+/-- **Every datum on the rows of `Z(σ)` of run A is read from one of run B**
+(Supplement `prop:two-run-parameter-fields`). The vanishing condition is vacuous by
+`TwoRunStep.rowEquiv`. For data on the whole layers see `TwoRunStep.exists_layer_datum_eq`. -/
 theorem exists_rowsA_eq (hs : T.IsParameter Yc σ s)
     (μ : retainedTripleSetRows (S := T.A) (T.zA Yc σ) → Mat) :
     ∃ η : retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) → Mat,
       T.rowsA Yc σ η = μ ∧
         ∀ b, (∀ c : retainedTripleSetRows (S := T.A) (T.zA Yc σ),
           T.shift.layerBond T.E_eq c.val ≠ b.val) → η b = 0 := by
-  let e (c : retainedTripleSetRows (S := T.A) (T.zA Yc σ)) :
-      retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) :=
-    ⟨T.shift.layerBond T.E_eq c.val, zA_subset_zB hs c.property⟩
-  have he : Function.Injective e := fun c c' h ↦
-    Subtype.ext (T.shift.layerBond_injective T.E_eq (congrArg Subtype.val h))
-  refine ⟨Function.extend e μ 0, funext fun c ↦ ?_, fun b hb ↦ ?_⟩
+  refine ⟨μ ∘ (rowEquiv hs).symm, funext fun c ↦ ?_, fun b hb ↦ ?_⟩
   · rw [T.rowsA_apply Yc σ s hs]
-    exact he.extend_apply μ 0 c
-  · refine Function.extend_apply' (f := e) μ 0 b ?_
-    rintro ⟨c, rfl⟩
-    exact hb c rfl
+    exact congrArg μ ((rowEquiv hs).symm_apply_apply c)
+  · exact (hb _ (layerBond_rowEquiv_symm_apply hs b)).elim
 
 /-- **The quadratic defect of two runs, tested against a `1`-form `δ` of run A** (Supplement, the
 proof of `prop:two-run-parameter-fields`):

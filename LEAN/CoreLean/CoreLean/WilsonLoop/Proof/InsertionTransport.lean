@@ -12,6 +12,11 @@ The transports along a family of disjoint arcs inside the intervals of a group c
 lengths are added before they are compared with the number of traversals, so that this traversal
 is counted once.
 
+## Main definitions
+
+* `InsertionGroup.IntervalMovesLE`: on the bonds of the intervals of a group, a list of moves has
+  values in `𝔤^c` and the sum of their norms is at most `δ`.
+
 ## Main statements
 
 * `CyclicArc.sum_len_le_mul_card_placeTraversals`: disjoint arcs inside a set of places have
@@ -20,7 +25,8 @@ is counted once.
   transports along a finite family of arcs is at most the exponential of the total length.
 * `InsertionGroup.norm_tprod_transportC_le`: the bound `e^{a r n(W)}` for disjoint arcs inside
   the intervals of `W`, the first factor of `eq:group-product`.
-* `InsertionGroup.norm_tprod_transportC_intervals_le`: the case of all the intervals of `W`.
+* `InsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE`: the case of all the
+  intervals of `W` with a common bound on the moves.
 * `StepGroup.prodSize_transport_le`: the bound of `cor:production-bound` for one group, the
   subtracted tensor being that of the transports along its intervals.
 
@@ -106,6 +112,15 @@ namespace InsertionGroup
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k : ℕ}
   {N : ℕ} {G : GaugeGroup N} {d : κ → ℕ}
 
+/-- **Small moves on the intervals of a group** ([WL] `def:dressed-loop`(iii),
+`eq:group-product`): at every bond of the intervals, all the forms of the list `Bs` have values in
+`𝔤^c`, and the sum of their operator norms is at most `δ`. -/
+def IntervalMovesLE {n : ℕ} {g : CubeGrid n} {γ : κ → List (Bond n)}
+    (W : InsertionGroup g γ) (G : GaugeGroup N) (Bs : List (Form1 N n)) (δ : ℝ) : Prop :=
+  ∀ I ∈ W.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
+    (∀ B ∈ Bs, B b.posCoord.1 b.posCoord.2 ∈ G.lieC) ∧
+    (Bs.map fun B ↦ ‖B b.posCoord.1 b.posCoord.2‖).sum ≤ δ
+
 /-- **The transports along disjoint arcs inside the intervals of a group cost one factor for each
 traversal of the group** ([WL] `eq:group-product`, the factor `e^{c'_π 𝔯 n(𝒢)}`): if the norms of
 the moves have sum at most `r L^{-(k+1)}` at each fine bond of the arcs, the tensor of the
@@ -133,9 +148,23 @@ theorem norm_tprod_transportC_le (hk : k + 1 ≤ C.k) (π : ∀ i, UnitaryRep G 
       ≤ a * (r / C.L ^ (k + 1)) * (C.L ^ (k + 1) * #(W.traversals C.M)) := by gcongr
     _ = a * r * #(W.traversals C.M) := by field_simp
 
-/-- **The transports along all the intervals of a group** ([WL] `cor:production-bound`, "the
-transport along the interval of `𝒢`"), the case `S = W.intervals` of
-`InsertionGroup.norm_tprod_transportC_le`. -/
+/-- **The transport factor for all intervals of a group** ([WL] `eq:group-product`,
+`cor:production-bound`). The move bound `r L^{-(k+1)}` is assumed only on the bonds of these
+intervals (expected from `def:dressed-loop`(iii)). -/
+theorem norm_tprod_transportC_intervals_le_of_intervalMovesLE
+    (hk : k + 1 ≤ C.k) (π : ∀ i, UnitaryRep G (d i))
+    (hG : G.LieInput) (W : InsertionGroup (C.pi (k + 1) hk) γ) (U : GField G C.size)
+    (Bs : List (Fin 4 → Site C.size → Matrix (Fin N) (Fin N) ℂ)) {a r : ℝ} (ha : 0 ≤ a)
+    (hr : 0 ≤ r) (hπ : ∀ i, 2 * (π i).repConst ≤ a)
+    (hm : W.IntervalMovesLE G Bs (r / C.L ^ (k + 1))) :
+    ‖⨂ₜ[ℂ] I : W.intervals,
+        (π I.1.1).transportC hG U Bs (CyclicArc.elems (γ I.1.1) I.1.2)‖ ≤
+      Real.exp (a * r * #(W.traversals C.M)) :=
+  W.norm_tprod_transportC_le hk π hG _ U Bs a r ha hr hπ W.pairwiseDisjoint_places subset_rfl
+    (fun I hI b hb ↦ (hm I hI b hb).1) fun I hI b hb ↦ (hm I hI b hb).2
+
+/-- The interval transport bound of [WL] `cor:production-bound` with Lie algebra membership
+and the sum of norms given separately. -/
 theorem norm_tprod_transportC_intervals_le (hk : k + 1 ≤ C.k) (π : ∀ i, UnitaryRep G (d i))
     (hG : G.LieInput) (W : InsertionGroup (C.pi (k + 1) hk) γ) (U : GField G C.size)
     (Bs : List (Fin 4 → Site C.size → Matrix (Fin N) (Fin N) ℂ)) {a r : ℝ} (ha : 0 ≤ a)
@@ -147,8 +176,8 @@ theorem norm_tprod_transportC_intervals_le (hk : k + 1 ≤ C.k) (π : ∀ i, Uni
     ‖⨂ₜ[ℂ] I : W.intervals,
         (π I.1.1).transportC hG U Bs (CyclicArc.elems (γ I.1.1) I.1.2)‖ ≤
       Real.exp (a * r * #(W.traversals C.M)) :=
-  W.norm_tprod_transportC_le hk π hG _ U Bs a r ha hr hπ W.pairwiseDisjoint_places subset_rfl
-    hBs hb
+  W.norm_tprod_transportC_intervals_le_of_intervalMovesLE hk π hG U Bs ha hr hπ
+    fun I hI b h ↦ ⟨hBs I hI b h, hb I hI b h⟩
 
 end InsertionGroup
 
