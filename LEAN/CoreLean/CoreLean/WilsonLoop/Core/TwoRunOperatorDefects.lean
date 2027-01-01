@@ -278,14 +278,14 @@ theorem exists_normA_green_sub_le :
       retainedTripleCompress (S := T.shift.fine) hG (T.zB Yc σ)
         (retainedTripleSource (S := T.shift.fine) T.quadB.U 𝔰) :=
     retainedTripleCompress_congr hG fun μ x hx ↦ retainedTripleSource_congr _ (fun z hz ↦
-      hagree z ⟨_, hx, by
+      hagree z ⟨_, hx.1, by
         rw [hsp]
         linarith⟩) μ
   have eA : retainedTripleCompress (S := T.A) hG (T.zA Yc σ) (retainedTripleSource (S := T.A)
       T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰')) = retainedTripleCompress (S := T.A) hG (T.zA Yc σ)
         (retainedTripleSource (S := T.A) T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰)) :=
     retainedTripleCompress_congr hG fun μ x hx ↦ retainedTripleSource_congr _ (fun z hz ↦
-      T.shift.sourceMap_congr _ fun w hw ↦ hagree w ⟨_, zA_subset_zB hs hx, by
+      T.shift.sourceMap_congr _ fun w hw ↦ hagree w ⟨_, zA_subset_zB hs hx.1, by
         have := dist_triangle (T.shift.fine.ef w) (T.A.ef z) (T.A.ef x)
         rw [hsp]
         linarith⟩) μ

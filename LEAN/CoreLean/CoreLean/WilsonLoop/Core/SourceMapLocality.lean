@@ -189,17 +189,17 @@ theorem retainedTripleSource_congr (U : Config N (SequenceAverages.N0 S))
   simp only [retainedTripleSource, landauDivergenceCurrent, Pi.add_apply, Ds2, D0, Dbw, Dfw, h₀.1,
     h₀.2.1, h₀.2.2, fun ν ↦ (h₁ ν).1, (h' _ (dinf_add_unit x μ)).2.1]
 
-/-- The compression to a set reads a `1`-form at the bonds which begin in the set only (Core
+/-- The compression to a set reads a `1`-form at the bonds of the set only (Core
 `def:operator-triple`). -/
 theorem retainedTripleCompress_congr [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     {Z : Set (Tor (ellT S.L S.mT))} {f g : Form1 N (SequenceAverages.N0 S)}
-    (h : ∀ μ x, S.ef x ∈ Z → f μ x = g μ x) :
+    (h : ∀ μ, ∀ x ∈ bondsOf (S.ef ⁻¹' Z) μ, f μ x = g μ x) :
     retainedTripleCompress hG Z f = retainedTripleCompress hG Z g := by
   refine Subtype.ext (funext fun μ ↦ funext fun x ↦ ?_)
   change (bondsOf _ μ).indicator (fun y ↦ piProj hG (f μ y)) x =
     (bondsOf _ μ).indicator (fun y ↦ piProj hG (g μ y)) x
   by_cases hx : x ∈ bondsOf (S.ef ⁻¹' Z) μ
-  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, h μ x hx.1]
+  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, h μ x hx]
   · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx]
 
 end WalkLocal

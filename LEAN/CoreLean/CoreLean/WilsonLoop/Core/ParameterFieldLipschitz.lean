@@ -17,7 +17,8 @@ The function `𝓗(s; 𝔟)` with a source term `𝔣` is Lipschitz in `(𝔟, �
   `prop:triple-fixed-points` for the operators with parameters, with the sizes of the constants.
 * `ParameterFamilies.response_solutionAt_sub_le`: the Lipschitz bound of `𝓗(s; 𝔟)` in the data and
   the source term.
-* `ParameterFamilies.IsDefinedAt.a₅_pos`, `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
+* `ParameterFamilies.IsDefinedAt.a₅_pos`, `ParameterFamilies.IsDefinedAt.a₃_pos`,
+  `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
 * `ParameterFamilies.IsTripleAt.responseNorm_force_le`: the bound (T3) of `G̃(s)f_𝔱` by the norm of
   `𝔱` on a set which contains the enlargement of `Z(σ)`.
 * `TwoRunStep.isParameter_Y`, `TwoRunStep.a₅_pos`, `TwoRunStep.C₁₉_nonneg`: every step admits the
@@ -86,6 +87,11 @@ theorem IsDefinedAt.exists_fixedPointsAt (h : E.IsDefinedAt Yc σ s Φ) :
 theorem IsDefinedAt.a₅_pos (h : E.IsDefinedAt Yc σ s Φ) : 0 < E.a₅ := by
   obtain ⟨-, -, -, -, -, -, -, h₅, -⟩ := h.exists_fixedPointsAt
   exact h₅
+
+/-- The radius `a₃` of the families is positive (Core `prop:triple-fixed-points`). -/
+theorem IsDefinedAt.a₃_pos (h : E.IsDefinedAt Yc σ s Φ) : 0 < E.a₃ := by
+  obtain ⟨-, -, -, -, -, -, -, h₅, h₄, -⟩ := h.exists_fixedPointsAt
+  linarith
 
 /-- **The function `𝓗(s; 𝔟)` vanishes for the data `0` and the source term `0`** (Core
 `prop:parameter-field`(vii)). -/
