@@ -54,6 +54,7 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.OperationSpecies
+import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
@@ -314,6 +315,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.operationWrapping_le.{0}
   have _ := @DressedLoopForm.operationCross_le_of_amplitude.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_operation.{0}
+  -- The transport in the flat subtraction, paid out of `e^{7νσ/4}` (Supplement
+  -- `prop:operation-groups`(iv)), gives the sum of the operation for the two species.
+  have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
