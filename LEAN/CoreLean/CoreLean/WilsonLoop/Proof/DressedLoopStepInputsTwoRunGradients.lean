@@ -40,8 +40,8 @@ theorem twoRunInputs_quadratic : True := by
   -- `lem:moved-average`(ii), polarised, at the rows of run A in `Z(σ)`.
   have _ := @TwoRunStep.exists_rowsA_quadratic_eq
   -- Core `eq:remainder-transposes` at a difference of row currents and at `HᵀJ`.
-  have _ := @TwoRunStep.exists_constraintTranspose_quadratic_le
-  have _ := @TwoRunStep.exists_retainedTripleSetQuadraticOperator_le
+  have _ := @ParameterFamilies.exists_constraintTranspose_quadratic_le
+  have _ := @ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le
   trivial
 
 end CoreLean.WilsonLoop

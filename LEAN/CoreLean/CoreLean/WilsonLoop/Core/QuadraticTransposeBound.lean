@@ -11,9 +11,9 @@ import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 
 ## Main statements
 
-* `TwoRunStep.exists_constraintTranspose_quadratic_le` bounds the transpose of
+* `ParameterFamilies.exists_constraintTranspose_quadratic_le` bounds the transpose of
   `2𝖢⁽²⁾(X, ·)` on arbitrary row data, including differences of currents on the same rows.
-* `TwoRunStep.exists_retainedTripleSetQuadraticOperator_le` applies the bound to `HᵀJ`
+* `ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le` applies the bound to `HᵀJ`
   to estimate `Δ⁽²⁾X` before applying the Green operator.
 
 ## Implementation notes
@@ -31,16 +31,22 @@ the numbers fix `L`. Only the row bounds at the given parameter are needed for s
 
 public section
 
-namespace CoreLean.WilsonLoop.TwoRunStep
+namespace CoreLean.WilsonLoop
+
+namespace ParameterFamilies
 
 open Lattices SeqDom WalkLocal WalkFamilies
 open scoped Matrix.Norms.L2Operator
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {ν : TwoRunNumbers}
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
 /-- The quadratic estimate of Core `eq:remainder-transposes` on the rows of either
 run in Supplement `eq:parameter-residual`. The constant is uniform in the family and
-parameter. The choice of linearising numbers is assumed here (expected from Supplement
+parameter. This proof takes `32 N C_Q L⁶`. Core `eq:remainder-transposes` takes
+`κ''₂ = 32 N C_Q L`. The extra factor `L⁵` comes from the squared weight loss in
+`retainedTripleSet_quadratic_transpose_on_form` at rate zero. The constants in
+Supplement `prop:two-run-parameter-fields` may depend on `L`.
+The choice of linearising numbers is assumed here (expected from Supplement
 `def:two-run-step` and `lem:two-run-linearising`). No smallness or Lie condition is
 imposed on the form or the row data. -/
 theorem exists_constraintTranspose_quadratic_le (hν : ν.IsLinearising hG) :
@@ -92,7 +98,7 @@ theorem exists_retainedTripleSetQuadraticOperator_le (hν : ν.IsLinearising hG)
         C * landauValueNorm (S := S) (fun _ ↦ 1) (-1) X *
           retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
             (retainedTripleSetLiftTranspose hG _ op J) := by
-  obtain ⟨C, hC, hbound⟩ := exists_constraintTranspose_quadratic_le hG hν
+  obtain ⟨C, hC, hbound⟩ := exists_constraintTranspose_quadratic_le hν
   refine ⟨C, hC, ?_⟩
   intro S m n E b num hm Yc σ s Φ hdef op J X
   obtain ⟨B⟩ := hν.exists_rowBounds
@@ -101,4 +107,14 @@ theorem exists_retainedTripleSetQuadraticOperator_le (hν : ν.IsLinearising hG)
     (retainedTripleSetQuadratic_symm _ _ hrow)]
   exact hbound num hm hdef X _
 
-end CoreLean.WilsonLoop.TwoRunStep
+end ParameterFamilies
+
+@[deprecated (since := "2027-01-01")]
+alias TwoRunStep.exists_constraintTranspose_quadratic_le :=
+  ParameterFamilies.exists_constraintTranspose_quadratic_le
+
+@[deprecated (since := "2027-01-01")]
+alias TwoRunStep.exists_retainedTripleSetQuadraticOperator_le :=
+  ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le
+
+end CoreLean.WilsonLoop
