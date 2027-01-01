@@ -53,6 +53,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleParams
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
+public import CoreLean.WilsonLoop.Core.AffineLineMean
 public import CoreLean.WilsonLoop.Core.AffinePartVanishing
 public import CoreLean.WilsonLoop.Core.AliasField
 public import CoreLean.WilsonLoop.Core.AliasForm
@@ -2370,6 +2371,7 @@ public import CoreLean.WilsonLoop.Core.PairSpaceInterior
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.PairSpaceUpstreamBridge
 public import CoreLean.WilsonLoop.Core.PairTermGrid
+public import CoreLean.WilsonLoop.Core.PairTermPullback
 public import CoreLean.WilsonLoop.Core.PairingReindex
 public import CoreLean.WilsonLoop.Core.Pairs
 public import CoreLean.WilsonLoop.Core.ParamFieldRead
@@ -4040,6 +4042,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LocalExtrOfReal
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValue
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSegment
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.MeanValueSum
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.SecondDerivComp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.TaylorIntegralDependsOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyConvex
