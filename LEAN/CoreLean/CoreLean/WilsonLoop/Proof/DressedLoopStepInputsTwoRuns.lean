@@ -73,6 +73,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
@@ -391,6 +392,11 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.a0_fine_mul_pow
   have _ := @TwoRunStep.ef_mem_plaquettesB
   have _ := @TwoRunStep.holder_gradientSourceB_le_of_split
+  -- Field and gradient bounds at the common spacing for `eq:two-run-gradients` and
+  -- `lem:artefact-increment` in `prop:two-run-remainder`(ii).
+  have _ := @TwoRunStep.sample_le_normB
+  have _ := @TwoRunStep.sample_le_normA
+  have _ := @TwoRunStep.gradU_transport_le_normB
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
