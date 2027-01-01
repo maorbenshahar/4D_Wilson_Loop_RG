@@ -126,7 +126,7 @@ so that the dependency graph shows it until the steps that use it are stated.
 
 @[expose] public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -561,22 +561,28 @@ numerators include all contributions with the same label in the first indexing o
 [WL] proves it in `sec:cauchy-proof` from the estimates of the pairs in common variables
 (`exists_eventually_hasPairEstimates_of_hasDensities`) and `prop:large-field-weight`
 (`exists_eventually_hasLargeFieldWeight_of_hasDensities`) at the coefficient `C_w + 1` of the
-history factors (`ZeroCouplingSetting.WLConstruction.HasPairEstimates.hasPairBounds`). -/
+history factors (`ZeroCouplingSetting.WLConstruction.HasPairEstimates.hasPairBounds`).
+
+The run data are assumed to have a factor `K_m ≥ 1`, fixed before the threshold, and a constant
+`a_⋆ > 0`, fixed after the constants and before `γ_♯`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`). -/
 theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K) (·.HasPairBounds Λstar) := by
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+      P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
   -- [WL] `sec:cauchy-proof` by descent: the young labelled pairs from the young
   -- pairs of the terms grouped by label and history, and `lem:old-component` for the old ones.
   have _ := @StoppingTerms.Matching.youngPairBound_of_coarsening
   refine ((exists_eventually_hasPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
-    (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL)).mono ?_
-  rintro P T C eMc O Hc K - ⟨⟨b, hb, h⟩, hLF⟩
-  exact (h.and (hLF b hb)).mono fun _ _ hw ↦
+    (exists_eventually_hasLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd hL
+      Km hKm)).mono ?_
+  rintro P T C eMc O Hc K - ⟨⟨b, hb, h⟩, hLF⟩ aStar ha
+  exact ((h.mono_left fun _ ↦ And.left).and (hLF aStar ha b hb)).mono fun _ _ hw ↦
     hw.1.hasPairBounds hw.2 (zero_le_two.trans hb) le_rfl
 
 end WilsonLoop

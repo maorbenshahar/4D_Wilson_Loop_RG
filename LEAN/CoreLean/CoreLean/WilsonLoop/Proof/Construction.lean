@@ -66,10 +66,12 @@ the order of [WL] `app:constants`:
 
 * `exists_isWLConstruction_hasDensities_of_window` (`Proof/RGExistence.lean`): the construction of
   [WL] exists, with the densities of the Core, for every small bound `γ_♯`, at constants with the
-  conditions beyond any given threshold;
+  conditions beyond any given threshold, and with the numbers `K_m` and `a_⋆` of the run data fixed
+  before `γ`;
 * `exists_eventually_hasStoppingTermEstimates_of_hasDensities` (`Proof/RGInduction.lean`): there
   is a threshold such that every construction of [WL] with the densities of the Core, at constants
-  with the conditions beyond it, has the estimates of [WL] §8 at the stopping step; it is proved
+  with the conditions beyond it and with these two numbers fixed, has the estimates of [WL] §8 at
+  the stopping step; it is proved
   from its three parts, `eq:two-integrals`, `lem:term-bound` and `prop:large-field-weight`
   (`Proof/StoppingTermSteps.lean`);
 * `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): there is a

@@ -77,7 +77,7 @@ which rest on statements not yet proved.
 
 @[expose] public section
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -161,6 +161,10 @@ a level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q` the labelled terms of the
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ∏_{X ∈ Z(ℓ)} ω(X) ≤ δ̄_LF(ḡ) Z_{ℓ₀}` for all numbers `1 ≤ ω(X) ≤ e^{B_h P(X)}`
 (`StoppingTerms.LargeFieldWeight`).
 
+The run data are assumed to have a factor `K_m ≥ 1`, fixed before the threshold, and a constant
+`a_⋆ > 0`, fixed after the constants and before `γ_♯`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`).
+
 It is proved from `exists_eventually_hasLargeFieldMassBound_of_hasDensities`, the bounds of the
 masses of the terms, which carries the debt: the values of the regular sums (`thm:densities`(iii),
 Core `eq:theorem-two`), which `HasDensities` does not state, and the factors of the components.
@@ -169,15 +173,15 @@ The sum over the labels and the limit `ḡ → 0` are proved (`Proof/LargeFieldS
 theorem exists_eventually_hasLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ Bh : ℝ, 2 ≤ Bh →
-      P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-        (·.HasLargeFieldWeight Bh) := by
+    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+      ∀ Bh : ℝ, 2 ≤ Bh → P.ForallWLConstructionsBelow T C eMc O Hc
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar) (·.HasLargeFieldWeight Bh) := by
   obtain ⟨Θ, hΘ⟩ :=
-    exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm Bh hBh ↦ ?_⟩
-  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm
+    exists_eventually_hasLargeFieldMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL Km hKm
+  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm aStar ha Bh hBh ↦ ?_⟩
+  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm aStar ha
   obtain ⟨γs, hγs⟩ := h Bh hBh
   refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦
     haveI := hsimple.neZero
