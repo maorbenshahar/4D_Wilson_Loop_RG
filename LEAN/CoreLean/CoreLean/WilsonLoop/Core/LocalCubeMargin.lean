@@ -50,6 +50,14 @@ theorem LocalSpec.tgt_zero_eq_closedBall (D : LocalSpec S) :
   · simpa only [hj, S.Ω_zero, Set.inter_univ] using D.tgt_eq
   · exact D.tgt_lt hj
 
+/-- Up to the scale of the cube the target of Core `def:walk-cubes`(ii) lies in the ball of its
+index. -/
+theorem LocalSpec.tgt_subset_closedBall (D : LocalSpec S) {n : ℕ} (hn : n ≤ D.j) :
+    D.tgt n ⊆ Metric.closedBall D.c (D.ρ n) := by
+  rcases hn.lt_or_eq with h | rfl
+  · exact (D.tgt_lt h).subset
+  · exact D.tgt_eq.subset.trans Set.inter_subset_left
+
 /-- No site of the local sequence in Core `def:walk-cubes`(ii) has an index
 above the last possible layer `j + 1`. -/
 theorem LocalSpec.sc_le_succ (D : LocalSpec S) (x : Site (SequenceAverages.N0 D.toSeqDom)) :
@@ -78,17 +86,26 @@ theorem cubeSpec_ρ_zero_le :
   simp only [cubeSpec]
   linarith
 
+/-- Core `eq:local-sequence`. The ball of index zero is wider than that of index one by `2 L ^ e`
+fine spacings. -/
+theorem cubeSpec_ρ_one_add (hj₀ : 0 < j) :
+    (cubeSpec S e m b hme heM j hj c).ρ 1 + 2 * (S.L : ℝ) ^ e * sp S.L S.k 0 =
+      (cubeSpec S e m b hme heM j hj c).ρ 0 := by
+  simp only [cubeSpec]
+  rw [Finset.sum_eq_sum_Ico_succ_bot hj₀]
+  push_cast
+  ring
+
 /-- Core `eq:local-sequence`. The ball of index zero is wider than that of index one by at least a
 spacing of `T^{(1)}`, hence by more than a block of the first average. -/
 theorem cubeSpec_ρ_one_add_le (hj₀ : 0 < j) :
     (cubeSpec S e m b hme heM j hj c).ρ 1 + sp S.L S.k 1 ≤
       (cubeSpec S e m b hme heM j hj c).ρ 0 := by
   have h0 := Lattices.sp_pos (k := S.k) S.Lpos 0
-  have hp : (S.L : ℝ) ≤ ((S.L ^ e : ℕ) : ℝ) := by
+  have hp : (S.L : ℝ) ≤ (S.L : ℝ) ^ e := by
     exact_mod_cast Nat.le_self_pow (by omega : e ≠ 0) S.L
   have hsp : sp S.L S.k 1 = S.L * sp S.L S.k 0 := by simp [sp]
-  simp only [cubeSpec]
-  rw [Finset.sum_eq_sum_Ico_succ_bot hj₀, hsp]
+  rw [← cubeSpec_ρ_one_add S hme heM hj c hj₀, hsp]
   nlinarith [mul_le_mul_of_nonneg_right hp h0.le]
 
 /-- The separation width of the local sequence in Core `def:walk-cubes`(ii) is `L ^ e`. -/

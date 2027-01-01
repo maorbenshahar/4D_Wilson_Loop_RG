@@ -2274,6 +2274,7 @@ public import CoreLean.WilsonLoop.Core.LocalBlockMap
 public import CoreLean.WilsonLoop.Core.LocalBoxGauge
 public import CoreLean.WilsonLoop.Core.LocalCubeMargin
 public import CoreLean.WilsonLoop.Core.LocalCubeScalar
+public import CoreLean.WilsonLoop.Core.LocalCubeWide
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
