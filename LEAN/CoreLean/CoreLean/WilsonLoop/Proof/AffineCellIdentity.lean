@@ -1,36 +1,38 @@
 module
 
 public import CoreLean.OldTermsAdd
+public import CoreLean.WilsonLoop.Core.CellIdentitySecond
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.StableSum
 public import CoreLean.WilsonLoop.Proof.AffineCellCover
 public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.CellEnergyAllBlockSizes
-public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
+public import CoreLean.WilsonLoop.Proof.FrameSmallRegular
 
 /-!
 # The cell identity in infinite volume
 
-Supplement `lem:cell-identity`(iii), for the regular terms of the first kind. On each torus the
-sum of the affine Hessians over the domains near a cell is the Hessian of the action, multiplied by
-the coefficient of the family, up to the energy of Core `lem:cell-energy`. Along the covers the
-energy tends to zero. The terms of the domains in a box about the cell do not change, and the
-domains which leave the box have an exponentially small sum.
+Supplement `lem:cell-identity`(iii), for the families which are regular near the trivial pair, and
+for the regular terms of the first kind. On each torus the sum of the affine Hessians over the
+domains near a cell is the Hessian of the action, multiplied by the coefficient of the family, up to
+the energy of Core `lem:cell-energy`. Along the covers the energy tends to zero. The terms of the
+domains in a box about the cell do not change, and the domains which leave the box have an
+exponentially small sum.
 
 ## Main statements
 
 * `CubeGrid.lt_linSize_of_not_subset`: a connected set of cubes through a cell which leaves the box
   of radius `r + 1` about it has linear size greater than `r`.
 * `RegularFamily.sum_norm_affineCellTerm_le`: the tail of the cell terms over integer lifts.
-* `RegularFamily.isBilinearMap_affineCellTerm`, `RegularFamily.IsRegular.affineCellTerm_comm`.
+* `RegularFamily.isBilinearMap_affineCellTerm`,
+  `RegularFamily.IsNearRegular.affineCellTerm_comm`.
 * `mem_span_realCurvatures`: the curvatures with values in `𝔤ᶜ` are combinations of real ones.
-* `StepFrame.IsCoefficient.isRefCoeff_of_isRegular`: a reference coefficient of a frame is
-  one of the total of the family, for a bound of any sign.
 * `tendsto_cellEnergy_onTorus`: the energy of a cell tends to zero along the covers.
 * `hasSum_of_tendsto_sum_cellLifts`: the sum over the infinite lattice as a limit along the covers.
 * `exists_hasSum_affineCellTerm_self`: the cell identity for `F' = F` with values in `𝔤`.
-* `cellIdentity_infiniteVolume`: the cell identity.
+* `cellIdentity_infiniteVolume_of_isSmallRegular`: the cell identity for families of either kind;
+  `cellIdentity_infiniteVolume`: for the regular terms.
 
 ## References
 
@@ -172,6 +174,33 @@ end
 
 /-- **The contribution of a domain to a cell is symmetric in the two curvatures** (Supplement, the
 proof of `lem:cell-identity`(iii)): the terms are analytic near the trivial pair. -/
+theorem affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid n} {E : RegularFamily N π c}
+    {hG : G.LieInput} {a : ℝ}
+    (hE : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
+      AnalyticAt ℂ (fun v : NearForms n hG ↦ E X (nearChart hG (a : ℂ) (π.unionSites X) v) z) 0)
+    (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat) (X : Finset (Fin 4 → ℤ)) :
+    E.affineCellTerm hG a b o F F' X = E.affineCellTerm hG a b o F' F X := by
+  unfold affineCellTerm
+  dsimp only
+  split_ifs with hY
+  swap
+  · rfl
+  refine sum_congr rfl fun z hz ↦ ?_
+  have hz' : z ∈ c.pointsIn
+      (π.unionSites (X.image fun x ↦ idx π.num x)) := by
+    rw [CubeGrid.mem_pointsIn, CubeGrid.mem_unionSites,
+      CubeGrid.mem_sites.1 (CubeGrid.mem_pointsIn.1 hz)]
+    exact hY.2
+  exact ((hE _ hY.1 z hz').contDiffAt (n := 2)).isSymmSndFDerivAt (by simp) _ _
+
+/-- Special case of `RegularFamily.affineCellTerm_comm`. -/
+theorem IsNearRegular.affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid n}
+    {E : RegularFamily N π c} {hG : G.LieInput} {a : ℝ} (hE : E.IsNearRegular hG (a : ℂ))
+    (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat) (X : Finset (Fin 4 → ℤ)) :
+    E.affineCellTerm hG a b o F F' X = E.affineCellTerm hG a b o F' F X :=
+  RegularFamily.affineCellTerm_comm hE.analyticAt b o F F' X
+
+/-- Special case of `RegularFamily.affineCellTerm_comm`. -/
 theorem IsRegular.affineCellTerm_comm [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] {C : CubeSystem} {P : PairSpaceParams N C G}
     {P₀ : DerivedConstants P.setting.hG C.L} {j : ℕ} {hj : j ≤ C.k} {α₀ α₁ E₀ κ : ℝ}
@@ -181,22 +210,9 @@ theorem IsRegular.affineCellTerm_comm [NeZero N] [CompactSpace G.carrier]
     (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat)
     (X : Finset (Fin 4 → ℤ)) :
     E.affineCellTerm P.setting.hG (C.spacing 0) b o F F' X =
-      E.affineCellTerm P.setting.hG (C.spacing 0) b o F' F X := by
-  unfold affineCellTerm
-  dsimp only
-  split_ifs with hY
-  swap
-  · rfl
-  refine sum_congr rfl fun z hz ↦ ?_
-  have hz' : z ∈ (C.cells j hj).pointsIn
-      ((C.pi j hj).unionSites (X.image fun x ↦ idx (C.pi j hj).num x)) := by
-    rw [CubeGrid.mem_pointsIn, CubeGrid.mem_unionSites,
-      CubeGrid.mem_sites.1 (CubeGrid.mem_pointsIn.1 hz)]
-    exact hY.2
-  have hnear := eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj
-    (X.image fun x ↦ idx (C.pi j hj).num x)
-  exact ((hE.analyticAt_nearChart_term (hG := P.setting.hG) hY.1 hz' hnear).contDiffAt
-    (n := 2)).isSymmSndFDerivAt (by simp) _ _
+      E.affineCellTerm P.setting.hG (C.spacing 0) b o F' F X :=
+  RegularFamily.affineCellTerm_comm (fun X hX _ hz ↦ hE.analyticAt_nearChart_term hX hz
+    (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj X)) b o F F' X
 
 end RegularFamily
 
@@ -351,37 +367,6 @@ theorem hasSum_of_tendsto_sum_cellLifts {j : ℕ} (hj : j ≤ C.k) {b : Fin 4 �
     exact (CubeGrid.lt_linSize_of_not_subset (by omega : 2 * (num m / 4) < num m)
       (CubeGrid.mem_cellLifts.1 hX).1 (fun h ↦ hXB (mem_powerset.2 h)) hconn hb).le
 
-/-- **A reference coefficient of a frame is a coefficient of the total of the family** (Core
-`def:reference-coefficient`, `prop:polarisation`), for a bound `E₀` of any sign: the form of
-`StepFrame.IsCoefficient.isRefCoeff` without the hypothesis `0 < E₀`. A family of regular terms has
-`0 ≤ E₀`. If `E₀ = 0`, the coefficient is exact, hence it is a reference coefficient with the number
-`C_* = 0` and the bound `1`. -/
-theorem StepFrame.IsCoefficient.isRefCoeff_of_isRegular {Φ : StepFrame C G} (hsimple : G.IsSimple)
-    {P₀ : DerivedConstants Φ.Pd.setting.hG C.L} (hP₀ : P₀.Good)
-    (hP : Φ.Pd.setting.consts.SameNumbers P₀) (hβd : Φ.Pd.βd ≤ P₀.βb) (hL : 28 ≤ C.L)
-    (hK : Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG) (hδ : (C.M : ℝ)⁻¹ ≤ Φ.ref.δ₆)
-    {E : (j : ℕ) → (hj : j ≤ C.k) → RegularFamily N (C.pi j hj) (C.cells j hj)} {E₀ β : ℝ} {j : ℕ}
-    {hj : j + 1 ≤ C.k} (hα₀ : 0 < Φ.c.ᾱ₀) (hα₁ : 0 < Φ.c.ᾱ₁)
-    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ Φ.c.κ)
-    (hE : (E (j + 1) hj).IsRegular G (fun X ↦ pairSpace Φ.Pd (j + 1)
-      ((C.pi (j + 1) hj).unionSites X) Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.ᾱ₀) E₀ Φ.c.κ)
-    (hcov : Φ.c.IsCovariantFamily hj (E (j + 1) hj))
-    (hc : Φ.IsCoefficient E E₀ β (j + 1) hj) :
-    Φ.c.IsRefCoeff (N * (Φ.ref.Cs * (C.M : ℝ) ^ 6 * Cover.polC9 Φ.ref.a₆ Φ.ref.C₂₀ Φ.ref.δ₆
-      Φ.ref.Ct Φ.c.ᾱ₀ Φ.c.ᾱ₁ 1 C.M)) ((C.L : ℝ) ^ C.k * Φ.ℓr) hj (E (j + 1) hj) E₀ β := by
-  obtain h₀ | rfl := (hE.nonneg_pairSpace hα₀.le hα₁.le hα₀.le).lt_or_eq
-  · exact hc.isRefCoeff hsimple hP₀ hP hβd hL hK hδ h₀ hα₀ hα₁ hκ hE hcov
-  let Ψ : StepFrame C G := { Φ with ref := { Φ.ref with Cs := 0 } }
-  have hΨ : Ψ.ref.Cs = 0 := rfl
-  have hc' : Ψ.IsCoefficient E 1 β (j + 1) hj := by
-    obtain ⟨F, hF, ch, hℓ, hb⟩ := hc
-    exact ⟨F.weaken zero_le_one, hF, ch, hℓ, fun P hP ↦
-      (hb P hP).trans_eq (by simp only [Cover.polC9, hΨ, mul_zero, zero_mul])⟩
-  have h := hc'.isRefCoeff (Φ := Ψ) hsimple hP₀ hP hβd hL hK hδ one_pos hα₀ hα₁ hκ
-    (hE.weaken zero_le_one zero_le_one le_rfl) hcov
-  refine le_trans h (le_of_eq ?_)
-  simp only [CubeSystem.refBound, hΨ, mul_zero, zero_mul]
-
 variable (hsimple : G.IsSimple) (hL : 49 ≤ C.L) {j : ℕ} (hj : j + 1 ≤ C.k)
   (Φ : ∀ m : ℕ, StepFrame (T C m) G)
   (E : ∀ m : ℕ, ∀ i : ℕ, ∀ hi : i ≤ C.k, RegularFamily N ((T C m).pi i hi) ((T C m).cells i hi))
@@ -391,15 +376,28 @@ variable (hsimple : G.IsSimple) (hL : 49 ≤ C.L) {j : ℕ} (hj : j + 1 ≤ C.k)
   {α₀ α₁ E₀ κ β : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
   (hn : ∀ m, (Φ m).c.ᾱ₀ = α₀ ∧ (Φ m).c.ᾱ₁ = α₁ ∧ (Φ m).c.κ = κ ∧ (Φ m).ref = (Φ 0).ref)
   (hδ : (C.M : ℝ)⁻¹ ≤ (Φ 0).ref.δ₆)
-  (hr : ∀ m, (E m (j + 1) hj).IsRegular G (fun X ↦ pairSpace (Φ m).Pd (j + 1)
-    (((T C m).pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+  {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hsr : ∀ m, (E m (j + 1) hj).IsSmallRegular (Φ m).Pd ρ₀ E₀ κ)
+  (hnr : ∀ m, (E m (j + 1) hj).IsNearRegular (Φ m).c.hG (C.spacing 0 : ℂ))
+  {𝔇 : ∀ m : ℕ, PairSets N ((T C m).pi (j + 1) hj)}
+  (hol : ∀ m, ∀ X ∈ Cubes.domains ((T C m).pi (j + 1) hj).num,
+    ∀ z ∈ ((T C m).cells (j + 1) hj).pointsIn (((T C m).pi (j + 1) hj).unionSites X),
+      PairOn.HolomorphicAlong G Set.univ (𝔇 m X) fun q ↦ E m (j + 1) hj X q z)
+  (hbd : ∀ m, ∀ X ∈ Cubes.domains ((T C m).pi (j + 1) hj).num,
+    ∀ z ∈ ((T C m).cells (j + 1) hj).pointsIn (((T C m).pi (j + 1) hj).unionSites X),
+      ∀ q ∈ 𝔇 m X, ‖E m (j + 1) hj X q z‖ ≤
+        E₀ * Real.exp (-κ * ((T C m).pi (j + 1) hj).linSize X))
+  {ρ : ℝ} (hρ : 0 < ρ)
+  (hmem : ∀ m, ∀ X ∈ Cubes.domains ((T C m).pi (j + 1) hj).num,
+    ∀ {v : Form1 N (T C m).size × Form1 N (T C m).size},
+    IsNearSize G (T C m).toScales (((T C m).pi (j + 1) hj).unionSites X) (j + 1) βd ρ v →
+    nearPair (C.spacing 0 : ℂ) (((T C m).pi (j + 1) hj).unionSites X) v.1 v.2 ∈ 𝔇 m X)
   (hcov : ∀ m, (Φ m).c.IsCovariantFamily hj (E m (j + 1) hj))
   (href : ∀ m, (Φ m).ℓr = ellT C.L (C.mT + m) / 2)
   (hc : ∀ m, (Φ m).IsCoefficient (E m) E₀ β (j + 1) hj)
   (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈
     ((T C m).pi (j + 1) hj).sites (fun μ ↦ b μ))
 
-include hsimple hL hP₀ hd hP hmin ha ha' hκ hn hδ hr hcov href hc ho
+include hsimple hL hP₀ hd hP hmin ha ha' hκ hn hδ hρ₀ hsr hcov href hc ho
 
 /-- **The energy of an affine field in a cell tends to zero along the covers** (Supplement, the
 proof of `lem:cell-identity`(iii), by Core `lem:cell-energy`): the coefficient has half the period
@@ -416,13 +414,12 @@ theorem tendsto_cellEnergy_onTorus {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν
   have hcoeff (m : ℕ) : (Φ m).c.IsRefCoeff K₉ ((C.L : ℝ) ^ C.k * (Φ m).ℓr) hj
       (E m (j + 1) hj) E₀ β := by
     obtain ⟨h₀, h₁, h₂, h₃⟩ := hn m
-    have h := StepFrame.IsCoefficient.isRefCoeff_of_isRegular (C := T C m) (Φ := Φ m) hsimple hP₀
+    have h := (hc m).isRefCoeff_of_isSmallRegular (C := T C m) (Φ := Φ m) hsimple hP₀
       (hP m).sameNumbers ((hP m).βd_eq.trans_le hd) ((by norm_num : 28 ≤ 49).trans hL) (hmin m)
-      (h₃ ▸ hδ) (h₀ ▸ ha) (h₁ ▸ ha') (h₂ ▸ le_polarisationKappa.trans hκ)
-      (by rw [h₀, h₁, h₂]; exact hr m) (hcov m) (hc m)
+      (h₃ ▸ hδ) hρ₀ (h₀ ▸ ha) (h₁ ▸ ha') (h₂ ▸ le_polarisationKappa.trans hκ) (hsr m) (hcov m)
     rwa [h₀, h₁, h₃] at h
-  obtain ⟨Ce, δ, hδ₀, H⟩ := exists_norm_cellEnergy_le_all_mc hsimple hL hP₀ hd Br mc C.eM ha ha'
-    hκ K₉
+  obtain ⟨Ce, δ, hδ₀, H⟩ := exists_norm_cellEnergy_le_of_isSmallRegular hsimple hL hP₀ hd Br mc
+    C.eM hρ₀ hκ K₉
   refine squeeze_zero_norm' ?_ (((tendsto_cellEnergy_bound hj (Ce * E₀) C.M
     (C.spacing (j + 1) ^ 4) hδ₀).mul_const (‖F‖ ^ 2)).trans_eq (by rw [zero_mul]))
   filter_upwards [eventually_ge_atTop 1] with m hm
@@ -438,7 +435,7 @@ theorem tendsto_cellEnergy_onTorus {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν
       ((by linarith : (32 : ℝ) ≤ C.L)).trans (le_self_pow₀ (by linarith) (by omega))
     rw [pow_add, mul_comm]
     gcongr
-  have h := H (T C m) rfl rfl (Φ m).c (hmin m) (Φ m).Pd (hP m) hj (E m (j + 1) hj) (hr m) (hcov m)
+  have h := H (T C m) rfl rfl (Φ m).c (hmin m) (Φ m).Pd (hP m) hj (E m (j + 1) hj) (hsr m) (hcov m)
     (ℓr := (C.L : ℝ) ^ C.k * (Φ m).ℓr) (by
       rw [href, ellT, mul_div_cancel_left₀ _ two_ne_zero, mul_comm ((C.L : ℝ) ^ C.k)]
       exact mul_le_mul_of_nonneg_right hM (by positivity)) (by
@@ -455,7 +452,7 @@ variable (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
   (regularTermFamily (Φ m).D₀ (E m) (j + 1))
   (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
 
-include hag
+include hag hnr hol hbd hρ hmem
 
 /-- **The cell identity at one real curvature** (Supplement, the proof of `lem:cell-identity`(iii)):
 the case `F' = F` with values in `𝔤`. The agreement `hag` and the coefficient `hc` are assumed, as
@@ -484,31 +481,62 @@ theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : �
     unfold polarisationKappa at hκ
     unfold kappaC
     linarith
-  -- the tail of Supplement `lem:cell-identity`(i), with one constant on all covers
-  obtain ⟨K₀, -, hK₀⟩ :=
-    RegularFamily.exists_sum_norm_mixedAffineForm_le (G := G) hL' hP₀ ha ha'
   refine hasSum_of_tendsto_sum_cellLifts hj (b := b) (by linarith : 0 < κ - kappaC - 1)
     (t := fun m ↦ (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F)
-    (K := 1024 * PolymerGrid.D7 * K₀ ^ 2 * E₀ * (C.M : ℝ) ^ 6 *
+    (K := 1024 * PolymerGrid.D7 * ρ⁻¹ ^ 2 * E₀ * (C.M : ℝ) ^ 6 *
       (C.spacing (j + 1) ^ 4 * ‖F‖ * ‖F‖)) (fun m R X hX hR ↦ ?_) ?_ ?_
   · obtain ⟨m', hm', hle⟩ := ((hH X).and (eventually_ge_atTop m)).exists
     exact (affineCellTerm_eq_of_le_of_subset hL' hj Φ E hP₀ hP' ha ha' hag b o ho F F hX hR
       hle).symm.trans hm'
   · filter_upwards [h32] with m hm D s hsL hD
     refine RegularFamily.sum_norm_affineCellTerm_le (hhalf m) (fun s' hs' ↦ ?_) hsL hD
-    refine (hK₀ (Φ m).Pd rfl (hP' m) hj hm hκ'.le (hr m) _ _ (ho m) F F hFc hFc D s' hs').trans_eq
-      ?_
+    -- the tail of Supplement `lem:cell-identity`(i), with one constant on all covers
+    refine (RegularFamily.sum_norm_mixedAffineForm_le (C := T C m) (hol m) (hbd m) hm (Φ m).c.hG
+      hκ'.le hρ (hmem m) (ho m) hFc hFc hs').trans_eq ?_
     change _ * (C.M : ℝ) ^ 6 * _ * C.spacing (j + 1) ^ 4 * ‖F‖ * ‖F‖ = _
     ring
-  · have h := (tendsto_cellEnergy_onTorus hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn hδ hr hcov
-      href hc b o ho hF hs).add_const ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
+  · have h := (tendsto_cellEnergy_onTorus hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn hδ hρ₀ hsr
+      hcov href hc b o ho hF hs).add_const ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0))
     rw [zero_add] at h
     refine h.congr' ?_
     filter_upwards [h32] with m hm
-    have e := RegularFamily.cellEnergy_eq_sum_affineCellTerm (C := T C m) (P := (Φ m).Pd) hsimple
-      hL' hP₀ (hP' m) hj hm ha ha' (hr m) β b o (ho m) le_rfl (hhalf m) hF hs
+    have e := (hnr m).cellEnergy_eq_sum_affineCellTerm (C := T C m) hm β b o (ho m) le_rfl
+      (hhalf m) hF hs
     exact eq_sub_iff_add_eq.1 e
+
+omit b o ho in
+/-- **The cell identity in infinite volume for the families of either kind** (Supplement
+`lem:cell-identity`(iii), with the action evaluated by (ii)). The proof reads a family `E m` of a
+cover near the trivial pair only:
+* at the pairs of the small fields it is regular and covariant (`hsr`, `hcov`), for the energy of
+  Core `lem:cell-energy`;
+* in the chart of the pairs it is analytic without a part of the first order (`hnr`);
+* on sets `𝔇 m X` which contain the pairs of the size `ρ` it is holomorphic along the families of
+  pairs and bounded (`hol`, `hbd`, `hmem`), for the tail of `lem:cell-identity`(i).
+The radii `ρ₀`, `ρ` are those of all covers. See `cellIdentity_infiniteVolume` for the regular terms
+and `cellIdentity_infiniteVolume_of_isRegularAlong` for the second family; the agreement `hag` and
+the coefficients `hc` are assumed as there. -/
+theorem cellIdentity_infiniteVolume_of_isSmallRegular
+    (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
+      (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Mat)
+    (hF : ∀ μ ν, F μ ν ∈ G.lieC) (hF' : ∀ μ ν, F' μ ν ∈ G.lieC)
+    (hs : ∀ μ ν, F ν μ = -F μ ν) (hs' : ∀ μ ν, F' ν μ = -F' μ ν) :
+    ∃ H : Finset (Fin 4 → ℤ) → ℂ,
+      (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
+        (C.spacing 0) b o F F' X = H X) ∧
+      HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
+  have hA := isBilinearMap_sum_ntr_mul (N := N)
+    ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4))
+  simp only [mul_assoc (β : ℂ)] at hA
+  refine exists_hasSum_of_mem_span (W := realCurvatures G)
+    (fun m X ↦ (E m (j + 1) hj).isBilinearMap_affineCellTerm (Φ m).c.hG (C.spacing 0) b o X) hA
+    (fun m X F F' ↦ (hnr m).affineCellTerm_comm b o F F' X)
+    (fun F F' ↦ by simp only [ntr, Matrix.trace_mul_comm (F _ _)])
+    (fun F h ↦ exists_hasSum_affineCellTerm_self hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn hδ
+      hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho hag h.1 h.2) (mem_span_realCurvatures hF hs)
+    (mem_span_realCurvatures hF' hs')
 
 end
 
@@ -558,17 +586,21 @@ theorem cellIdentity_infiniteVolume (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
         (C.spacing 0) b o F F' X = H X) ∧
       HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
-  have hA := isBilinearMap_sum_ntr_mul (N := N)
-    ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4))
-  simp only [mul_assoc (β : ℂ)] at hA
-  refine exists_hasSum_of_mem_span (W := realCurvatures G)
-    (fun m X ↦ (E m (j + 1) hj).isBilinearMap_affineCellTerm (Φ m).c.hG (C.spacing 0) b o X) hA
-    (fun m X F F' ↦ RegularFamily.IsRegular.affineCellTerm_comm (C := T m) (P := (Φ m).Pd) (hr m)
-      hP₀ (hP m).sameNumbers ((by norm_num : 28 ≤ 49).trans hL) ha ha' b o F F' X)
-    (fun F F' ↦ by simp only [ntr, Matrix.trace_mul_comm (F _ _)])
-    (fun F h ↦ exists_hasSum_affineCellTerm_self hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn hδ
-      hr hcov href hc b o ho hag h.1 h.2) (mem_span_realCurvatures hF hs)
-    (mem_span_realCurvatures hF' hs')
+  have hL' : 28 ≤ C.L := (by norm_num : 28 ≤ 49).trans hL
+  have hP' (m) := (hP m).sameNumbers
+  obtain ⟨a, c, ha₀, hc₀, H⟩ := exists_isSmallRegular G.lieInput_of_compactSpace C.seqDom P₀ hP₀
+  obtain ⟨ρ, hρ, hm⟩ := exists_mem_pairSpace_of_isFieldOfSize hL' hP₀ ha ha'
+  refine cellIdentity_infiniteVolume_of_isSmallRegular hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn
+    hδ (mul_pos hc₀ (lt_min (lt_min ha ha') ha₀))
+    (fun m ↦ H (Φ m).Pd rfl (hP' m) hL' ha ha' (hr m))
+    (fun m ↦ (hr m).isNearRegular hsimple
+      (RegularFamily.eventually_nearChart_mem_pairSpace (C := T m) (P := (Φ m).Pd) hP₀ (hP' m) hL'
+        ha ha' hj))
+    (fun m X hX z hz ↦ ((hr m).holomorphicNear X hX z hz).holomorphicOn.holomorphicAlong)
+    (fun m ↦ (hr m).norm_le) hρ (fun m X _ v hv ↦ ?_) hcov href hc hag b o ho F F' hF hF' hs hs'
+  rw [← (hP m).βd_eq] at hv
+  exact hm (Φ m).Pd rfl (hP' m) hj (fun i _ ↦ hv.fst_mem i.1 i.2) (fun _ ↦ rfl) hv.field
+    (fun i ↦ hv.snd_mem i.val.1 i.val.2) hv.entry
 
 end
 

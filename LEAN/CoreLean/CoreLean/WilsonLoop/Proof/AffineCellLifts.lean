@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellIdentity
+public import CoreLean.WilsonLoop.Core.NearRegular
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
 
 /-!
@@ -21,9 +22,10 @@ the affine Hessians over these lifts, less the coefficient times the Hessian of 
 * `CubeGrid.injOn_image_cellLifts`, `CubeGrid.image_cellLifts`: reduction modulo the number `m` of
   cubes is a bijection from the lifts in the box of radius `R` onto the sets of cubes in `Q ⊆ Q_c`,
   if `m / 4 ≤ R` and `2 R < m`.
-* `RegularFamily.IsRegular.cellEnergy_eq_sub_action`: the counterterm of Core `eq:cell-energy`
+* `RegularFamily.cellEnergy_eq_sub_action`: the counterterm of Core `eq:cell-energy`
   separated from the energy of the family.
-* `RegularFamily.cellEnergy_eq_sum_affineCellTerm`: the energy as a sum over the lifts.
+* `RegularFamily.IsNearRegular.cellEnergy_eq_sum_affineCellTerm`: the energy as a sum over the
+  lifts.
 
 ## References
 
@@ -189,9 +191,69 @@ theorem eventually_nearChart_mem_pairSpace (hP₀ : P₀.Good)
       hm P rfl hP hj (fun i _ ↦ hv.fst_mem i.1 i.2) (fun _ ↦ rfl) hv.field
         (fun i ↦ hv.snd_mem i.val.1 i.val.2) hv.entry
 
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
 /-- **The counterterm of the energy of a cell** (Core `eq:cell-energy`, Supplement
 `lem:cell-identity`(ii)): at an antisymmetric curvature the energy with the coefficient `β` is that
-with the coefficient zero less `β M⁴ a_j⁴ ∑_{μ<ν} tr F_{μν}²`, with the normalised trace. -/
+with the coefficient zero less `β M⁴ a_j⁴ ∑_{μ<ν} tr F_{μν}²`, with the normalised trace, if the sum
+of the cell is twice differentiable along the affine field. -/
+theorem cellEnergy_eq_sub_action {hj : j ≤ C.k}
+    {E : RegularFamily N (C.pi j hj) (C.cells j hj)} {hG : G.LieInput}
+    (h32 : 32 * (C.pi j hj).side ≤ C.size) (β : ℝ) (Q : Finset (Site C.size))
+    {b : (C.pi j hj).Idx} {o : Site C.size} (ho : o ∈ (C.pi j hj).sites b)
+    {F : Fin 4 → Fin 4 → Mat} (hs : ∀ μ ν, F ν μ = -F μ ν)
+    (hc : ContDiffAt ℝ 2 (fun s : ℝ ↦ E.cellSum (C.spacing 0) hG (0 : ℝ) Q ((C.pi j hj).sites b)
+      (expMul (C.spacing 0 : ℂ) ((s : ℂ) • constCurvatureForm (C.spacing 0) o F) 1)) 0) :
+    E.cellEnergy (C.spacing 0) hG β Q ((C.pi j hj).sites b) o F =
+      E.cellEnergy (C.spacing 0) hG 0 Q ((C.pi j hj).sites b) o F -
+        (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
+          ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
+  let U (s : ℝ) := expMul (C.spacing 0 : ℂ) ((s : ℂ) • constCurvatureForm (C.spacing 0) o F) 1
+  let S := (C.cells j hj).pointsIn ((C.pi j hj).sites b)
+  have hw (z) := iteratedDeriv_two_line (analyticAt_weightedAction_expMul_one
+    ((C.cells j hj).hat z) (C.spacing 0 : ℂ)) (constCurvatureForm (C.spacing 0) o F)
+  have hsum := iteratedDeriv_two_sum S fun z _ ↦ (hw z).1
+  have hsplit : (fun s ↦ E.cellSum (C.spacing 0) hG β Q ((C.pi j hj).sites b) (U s)) =
+      fun s ↦ E.cellSum (C.spacing 0) hG (0 : ℝ) Q ((C.pi j hj).sites b) (U s) -
+        (β : ℂ) * ∑ z ∈ S, weightedAction ((C.cells j hj).hat z) (U s) := by
+    funext s
+    simp only [cellSum, sum_sub_distrib, mul_sum, Complex.ofReal_zero, zero_mul, sub_zero, S]
+  have hact := sum_iteratedDeriv_weightedAction_constCurvatureForm
+    (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) b _
+    (C.spacing_pos 0) o ho h32 F hs
+  rw [CubeSystem.card_pointsIn_pi hj, Scales.cells_side] at hact
+  unfold cellEnergy
+  rw [hsplit, iteratedDeriv_fun_sub hc (contDiffAt_const.mul hsum.1),
+    iteratedDeriv_const_mul_field, hsum.2, hact, Scales.spacing_eq_pow_mul j]
+  push_cast
+  ring
+
+omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
+/-- **The energy of a cell on one torus as a sum over integer lifts** (Supplement, the proof of
+`lem:cell-identity`(iii); Core `eq:cell-energy`): at a real antisymmetric curvature the energy is
+the sum of the affine cell terms over the lifts of the domains in the cube of half the side of the
+torus about the cell, less the coefficient times the Hessian of the action. The box of the lifts
+has a radius `R` from a quarter of the number of cubes up to less than a half. The family is of
+either kind (`RegularFamily.IsNearRegular`). -/
+theorem IsNearRegular.cellEnergy_eq_sum_affineCellTerm {hj : j ≤ C.k}
+    {E : RegularFamily N (C.pi j hj) (C.cells j hj)} {hG : G.LieInput}
+    (hE : E.IsNearRegular hG (C.spacing 0 : ℂ)) (h32 : 32 * (C.pi j hj).side ≤ C.size)
+    (β : ℝ) (b o : Fin 4 → ℤ) (ho : (fun μ ↦ ↑(o μ)) ∈ (C.pi j hj).sites (fun μ ↦ b μ)) {R : ℕ}
+    (hR : (C.pi j hj).num / 4 ≤ R) (hR' : 2 * R < (C.pi j hj).num)
+    {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lie) (hs : ∀ μ ν, F ν μ = -F μ ν) :
+    E.cellEnergy (C.spacing 0) hG β (siteBox ((C.pi j hj).centre fun μ ↦ b μ) (C.size / 4))
+        ((C.pi j hj).sites fun μ ↦ b μ) (fun μ ↦ ↑(o μ)) F =
+      ∑ X ∈ (C.pi j hj).cellLifts b R (siteBox ((C.pi j hj).centre fun μ ↦ b μ) (C.size / 4)),
+        E.affineCellTerm hG (C.spacing 0) b o F F X -
+      (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
+  have h₀ : E.subAction ((0 : ℝ) : ℂ) = E := by simp [subAction]
+  obtain ⟨hc, he⟩ := IsNearRegular.cellEnergy_eq_sum_affineForm (S := C.toScales) (β := 0)
+    (by rwa [h₀]) (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) h32 ho hF
+  rw [cellEnergy_eq_sub_action h32 β _ ho hs hc, he,
+    E.sum_cellLifts_affineCellTerm hG _ o F F Subset.rfl hR hR']
+  simp only [h₀, mixedAffineForm_self]
+
+/-- Special case of `RegularFamily.cellEnergy_eq_sub_action`. -/
 theorem IsRegular.cellEnergy_eq_sub_action {hj : j ≤ C.k}
     {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
     (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
@@ -204,41 +266,17 @@ theorem IsRegular.cellEnergy_eq_sub_action {hj : j ≤ C.k}
       E.cellEnergy (C.spacing 0) P.setting.hG 0 Q ((C.pi j hj).sites b) o F -
         (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
           ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
-  let U (s : ℝ) := expMul (C.spacing 0 : ℂ) ((s : ℂ) • constCurvatureForm (C.spacing 0) o F) 1
-  let S := (C.cells j hj).pointsIn ((C.pi j hj).sites b)
   have hA (μ x) : constCurvatureForm (C.spacing 0) o F μ x ∈ G.lieC := by
     rw [constCurvatureForm_eq_linExp]
     exact linExp_crdAt_mem P.setting.hG
       (fun κ ↦ (G.lieCSubmodule P.setting.hG).smul_mem _ (hF κ μ)) x
-  have hw (z) := iteratedDeriv_two_line (analyticAt_weightedAction_expMul_one
-    ((C.cells j hj).hat z) (C.spacing 0 : ℂ)) (constCurvatureForm (C.spacing 0) o F)
-  have hsum := iteratedDeriv_two_sum S fun z _ ↦ (hw z).1
   have hc := ((hE.analyticAt_cellSum_expMul hP₀ hP hL hα₀ hα₁ 0 Q ((C.pi j hj).sites b) hA
     ).contDiffAt (n := 2)).restrict_scalars ℝ
   rw [← Complex.ofReal_zero] at hc
-  have hc' : ContDiffAt ℝ 2 (fun s ↦
-      E.cellSum (C.spacing 0) P.setting.hG 0 Q ((C.pi j hj).sites b) (U s)) 0 :=
-    hc.comp (0 : ℝ) Complex.ofRealCLM.contDiff.contDiffAt
-  have hsplit : (fun s ↦ E.cellSum (C.spacing 0) P.setting.hG β Q ((C.pi j hj).sites b) (U s)) =
-      fun s ↦ E.cellSum (C.spacing 0) P.setting.hG 0 Q ((C.pi j hj).sites b) (U s) -
-        (β : ℂ) * ∑ z ∈ S, weightedAction ((C.cells j hj).hat z) (U s) := by
-    funext s
-    simp only [cellSum, sum_sub_distrib, mul_sum, Complex.ofReal_zero, zero_mul, sub_zero, S]
-  have hact := sum_iteratedDeriv_weightedAction_constCurvatureForm
-    (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) b _
-    (C.spacing_pos 0) o ho h32 F hs
-  rw [CubeSystem.card_pointsIn_pi hj, Scales.cells_side] at hact
-  unfold cellEnergy
-  rw [hsplit, iteratedDeriv_fun_sub hc' (contDiffAt_const.mul hsum.1),
-    iteratedDeriv_const_mul_field, hsum.2, hact, Scales.spacing_eq_pow_mul j]
-  push_cast
-  ring
+  exact E.cellEnergy_eq_sub_action h32 β Q ho hs
+    (hc.comp (0 : ℝ) Complex.ofRealCLM.contDiff.contDiffAt)
 
-/-- **The energy of a cell on one torus as a sum over integer lifts** (Supplement, the proof of
-`lem:cell-identity`(iii); Core `eq:cell-energy`): at a real antisymmetric curvature the energy is
-the sum of the affine cell terms over the lifts of the domains in the cube of half the side of the
-torus about the cell, less the coefficient times the Hessian of the action. The box of the lifts
-has a radius `R` from a quarter of the number of cubes up to less than a half. -/
+/-- Special case of `RegularFamily.IsNearRegular.cellEnergy_eq_sum_affineCellTerm`. -/
 theorem cellEnergy_eq_sum_affineCellTerm (hsimple : G.IsSimple) (hL : 28 ≤ C.L)
     (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hj : j ≤ C.k)
     (h32 : 32 * (C.pi j hj).side ≤ C.size)
@@ -253,16 +291,9 @@ theorem cellEnergy_eq_sum_affineCellTerm (hsimple : G.IsSimple) (hL : 28 ≤ C.L
       ∑ X ∈ (C.pi j hj).cellLifts b R (siteBox ((C.pi j hj).centre fun μ ↦ b μ) (C.size / 4)),
         E.affineCellTerm P.setting.hG (C.spacing 0) b o F F X -
       (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
-  have h₀ : E.subAction 0 = E := by simp [subAction]
-  rw [hE.cellEnergy_eq_sub_action hP₀ hP hL h32 hα₀ hα₁ β _ ho
-      (fun μ ν ↦ G.lie_subset_lieC (hF μ ν)) hs,
-    IsRegular.cellEnergy_eq_sum_affineForm (S := C.toScales) (β := 0) hsimple P.setting.hG
-      (by rwa [Complex.ofReal_zero, h₀])
-      (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) h32
-      (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj) ho hF,
-    E.sum_cellLifts_affineCellTerm P.setting.hG _ o F F Subset.rfl hR hR']
-  simp only [Complex.ofReal_zero, h₀, mixedAffineForm_self]
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) :=
+  (hE.isNearRegular hsimple (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj)
+    ).cellEnergy_eq_sum_affineCellTerm h32 β b o ho hR hR' hF hs
 
 end RegularFamily
 

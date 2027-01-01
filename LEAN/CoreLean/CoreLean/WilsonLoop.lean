@@ -1760,7 +1760,9 @@ public import CoreLean.WilsonLoop.Core.InterpolatedGaugeMoves
 public import CoreLean.WilsonLoop.Core.InterpolatedOperators
 public import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 public import CoreLean.WilsonLoop.Core.InvariantCore
+public import CoreLean.WilsonLoop.Core.InvariantFamily
 public import CoreLean.WilsonLoop.Core.InvariantGaugeTransform
+public import CoreLean.WilsonLoop.Core.InvariantTorusTotal
 public import CoreLean.WilsonLoop.Core.IsBlockClosed
 public import CoreLean.WilsonLoop.Core.IsScalingIntCast
 public import CoreLean.WilsonLoop.Core.IteratedAverageStencil
@@ -2500,6 +2502,7 @@ public import CoreLean.WilsonLoop.Core.NearGroup
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
 public import CoreLean.WilsonLoop.Core.NearPairExpansion
+public import CoreLean.WilsonLoop.Core.NearRegular
 public import CoreLean.WilsonLoop.Core.NearTermAffine
 public import CoreLean.WilsonLoop.Core.NearTermResidual
 public import CoreLean.WilsonLoop.Core.NearTermSymm
@@ -3303,6 +3306,7 @@ public import CoreLean.WilsonLoop.Core.SmallOnCharts
 public import CoreLean.WilsonLoop.Core.SmallOnTransports
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
+public import CoreLean.WilsonLoop.Core.SmallRegular
 public import CoreLean.WilsonLoop.Core.SmallSystems
 public import CoreLean.WilsonLoop.Core.SmallerSupport
 public import CoreLean.WilsonLoop.Core.SmallerSupportExistence
@@ -5665,6 +5669,7 @@ public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.FrameCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
+public import CoreLean.WilsonLoop.Proof.FrameSmallRegular
 public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GapChoices
@@ -5923,6 +5928,7 @@ public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 public import CoreLean.WilsonLoop.Proof.SmallLoops
+public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
