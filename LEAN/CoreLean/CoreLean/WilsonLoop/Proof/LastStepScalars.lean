@@ -155,7 +155,7 @@ theorem hasFlatPart_of_exp_eq {F : D.NewForm} (hlast : ∀ X, F.localTerm (Fin.l
       (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput)
     (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
     (hr : Complex.exp r = D.recoveredStepFactor) : D.HasFlatPart F := by
-  refine ⟨_, e, hd, ?_⟩
+  refine ⟨_, e, hd.toIsFullyDressed, ?_⟩
   rw [← hr, ← hΞ, ← Complex.exp_add, ← Complex.exp_add, FullDressedLoopForm.exponent_withScalars,
     DressedLoopForm.exponent, Fin.sum_univ_castSucc]
   simp only [hlast, tsum_zero]
