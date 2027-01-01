@@ -66,6 +66,7 @@ import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -282,6 +283,9 @@ theorem twoRunInputs_artefact_increment : True := by
   -- (`eq:localised-artefact`).
   have _ := @MultiscaleAverages.firstAverage_cast_eq_blockAverage_of_avgLoopsAt
   have _ := @MultiscaleAverages.weightedAction_firstAverage_sub_eq
+  -- The common cube weight and its variation in `prop:two-run-remainder`(ii).
+  have _ := @TwoRunStep.cubeZeta_fine_centre
+  have _ := @StepCubes.exists_isLocalisedWeight_cubeZeta
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
