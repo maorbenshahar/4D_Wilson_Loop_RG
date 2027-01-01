@@ -134,7 +134,7 @@ theorem trivial_mem_productionDomain (ha : 0 < (bs (W.1 + 1)).stepRadius)
     (h1 : ((1 : GField G C.size), 0) ∈ F.realConf (W.1 + 1)) :
     PairOn.trivial ∈ F.productionDomain c bs W :=
   mem_productionDomain.2 ⟨_, h1, by
-    rw [TermGroup.productionNbhd, GField.toConfig_one]
+    rw [W.mem_productionNbhd_iff (n := W.1 + 1) rfl, GField.toConfig_one]
     exact trivial_mem_stepNbhd ha c.cF_pos⟩
 
 end FullDressedLoopForm

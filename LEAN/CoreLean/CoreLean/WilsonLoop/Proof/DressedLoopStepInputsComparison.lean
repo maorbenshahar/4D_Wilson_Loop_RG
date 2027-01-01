@@ -8,25 +8,30 @@ import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
+import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
+import CoreLean.WilsonLoop.Proof.FreshComparison
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
+import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
 /-!
-# The comparison of two runs: sums over the orders, keys, numerators and rates of the histories
+# Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
 
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
 (have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
 `twoRunInputs_stopped_word`; the histories of Supplement `S-def:matched-terms`(iii) read from
 the retained marks, the bound of the carried loops of the separate terms, the numerators of the
-terms with a given history in [WL] `sec:cauchy-proof`, and the rates of the trivial pair and the
-other young pairs of [WL]
+terms with a given history in [WL] `sec:cauchy-proof`, the density comparison and excesses of [WL]
+`thm:lf-comparison`, and the rates of the trivial pair and the other young pairs of [WL]
 `sec:cauchy-proof`, all cited by `twoRunInputs_history_descent`.
 -/
 
@@ -56,10 +61,20 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
+  have _ := @EndpointComparison.exists_recent_max
+  have _ := @EndpointComparison.exists_of_max_le
+  -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
+  have _ := @IsCouplingSlope.sum_stopped_powers_le
+  -- The first-family sum at the boundary in Supplement `lem:young-constants`.
+  have _ := @sum_boundary_first_le_of_comparisonWeight
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_succ_mul_pow_le_comparisonRate
+  -- The fresh error and the forward sum in `eq:two-run-density-step` at late orders.
+  have _ := @ComparisonScales.eventually_fresh_error_le
+  have _ := @ComparisonScales.eventually_sum_kernel_mul_le
   -- The two bounds for the coupling difference, from the assumed backward sum
   -- `eq:coupling-backward`.
   have _ := @exists_abs_coupling_sub_le
@@ -86,13 +101,17 @@ pairs with the history factor `e^{(C_w + 1) P}` and of the trivial pair with the
 [WL] `prop:stopping-shells`, both at the rate of `eq:cauchy-sequence`. Both theorems assume
 presentations with bounds on the densities, words and excesses.
 
-For both the trivial pair and a young pair of histories, [WL] `eq:lf-comparison` follows from
-the common-support bound of Supplement `eq:stopped-density`. The cited result assumes the
-presentation, exponent and word bounds, excess measurability and shell bound.
+For a given presentation of either kind of pair, [WL] `eq:lf-comparison` follows a.e. from
+the exponent bound on the common support, assumed here (expected from Supplement
+`eq:stopped-density`). The excess of `eq:three-piece` is integrable if it is a.e. strongly
+measurable, which follows from a.e. strong measurability of the tests and rests. The full
+pair estimate assumes the word bounds, excess measurability and a bound on its integral.
 
 [WL] `thm:lf-comparison`, Supplement `eq:excess-tests`: the sum of the excesses of the nontrivial
 young pairs with the factor `e^{C_w P}`, from charges in the two runs. The bounds of the excesses by
-the charges and of the sums of the charges are hypotheses of the cited theorem.
+the charges and of the sums of the charges are hypotheses of the general summation theorem.
+When the charges are the masses, the assumed `prop:large-field-weight` bounds their weighted
+sums over the nontrivial young terms.
 
 For the all-small-field pair, [WL] `eq:three-piece`, `lem:soft-shells` and
 `prop:stopping-shells` bound the two excesses before division. The comparison of the tested
@@ -101,7 +120,9 @@ quantities and the sharp mass bounds on each run are hypotheses of the soft prod
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
   -- The excesses of `eq:three-piece` and the comparison on the common support.
+  have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
+  have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
@@ -115,17 +136,18 @@ theorem twoRunInputs_history_comparison : True := by
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
+  -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
+  have _ := open ParameterConstants in
+    @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
   have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
   have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
-  -- Split the exponent of the integrated numerator in the sums of `lem:old-component`.
-  have _ := @StoppingTerms.oldComponentFactor_add_zero
-  -- The rates of the young pairs.
-  have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
+  have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le
+  have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le_of_mass
   -- The nontrivial young pairs and the all-small-field pair at the common rate.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
