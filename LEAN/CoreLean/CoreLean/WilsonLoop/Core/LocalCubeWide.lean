@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.LocalCubeMargin
 import CoreLean.GWB2c
+import CoreLean.WilsonLoop.Core.LayerRegion
+import CoreLean.WilsonLoop.Core.SmallOnTransports
 
 /-!
 # Wide Dirichlet domains and small fields on the local cubes of two runs
@@ -13,9 +15,11 @@ import CoreLean.GWB2c
 
 ## Main statements
 
+* `WalkLocal.dist_ef_le_of_dinf_le`: lattice steps against the distance on the torus.
 * `Lattices.SeqDom.IsLocalShift.dir_wide`: run A's Dirichlet domain is wide if the separation of
   the sequence is at least five spacings of `T^{(1)}`.
-* `WalkLocal.cubeSpec_wide`: the Dirichlet ball of a local sequence is wide, for any centre.
+* `WalkLocal.cubeSpec_wide`: the Dirichlet ball of a local sequence is wide, for any
+  centre and scale.
 * `onLocalCubes_isSmallNear`: on the local cubes both runs satisfy `IsSmallNear`.
 
 ## Implementation notes
@@ -25,7 +29,8 @@ most one below the largest layer. A larger `j` asks for a smaller field on a lar
 
 The two domains are wide for different reasons. That of run A is a union of cells, separated from
 the next domain of its sequence by more than `L ^ e` fine spacings. That of run B is a ball, whose
-radius exceeds the next one by `2 L ^ e` fine spacings.
+radius exceeds the next one by `2 L ^ e` fine spacings. `cubeSpec_wide` also covers a cube of
+scale zero, where the gap is a side of the walk grid.
 
 ## References
 
@@ -43,43 +48,71 @@ namespace CoreLean
 
 open Lattices MultiscaleAverages SequenceOperators WalkLocal SFBounds
 
+/-- Sites at most `n` lattice steps apart have distance at most `n a₀` on the torus
+(Core `def:lattices`). -/
+theorem WalkLocal.dist_ef_le_of_dinf_le {S : SeqDom} {x y : Site (SequenceAverages.N0 S)} {n : ℕ}
+    (h : Blocks.dinf x y ≤ n) : dist (S.ef x) (S.ef y) ≤ n * sp S.L S.k 0 :=
+  RetainedVariational.dist_ef_le_mul_sp_iff.2 (by simpa using h)
+
 /-- Run A's Dirichlet domain is wide (Core `def:dirichlet-domain`(iii)) as soon as the separation
 of the sequence is at least five spacings of `T^{(1)}`, since it contains the neighbourhood of
 this width of the next domain ([WL] `eq:shared-shells`). -/
-theorem Lattices.SeqDom.IsLocalShift.dir_wide {S : SeqDom} (s : S.IsLocalShift) (hk : 0 < S.k)
+theorem Lattices.SeqDom.IsLocalShift.dir_wide {S : SeqDom} (s : S.IsLocalShift)
     (hR : 5 * S.L ≤ S.R * S.L ^ S.mM) : WideDom S s.dir := by
   intro x y hy hxy
+  rcases Nat.eq_zero_or_pos S.k with hk | hk
+  · rw [S.Ω_top 1 (by omega)] at hy
+    exact hy.elim
   by_contra hx
   have hsep := s.sep hk ⟨S.ef x, hx⟩ ⟨S.ef y, hy⟩
-  refine hsep.not_ge ((setDist_le (show S.ef x ∈ s.Eᶜ from hx) hy).trans ?_)
-  rw [WalkFamilies.dist_ef_le_dinf, show sp S.L S.k 0 = eta S.L S.k by simp [sp]]
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast hxy.trans hR) (eta_pos S.Lpos).le
+  exact hsep.not_ge ((setDist_le (show S.ef x ∈ s.Eᶜ from hx) hy).trans
+    (dist_ef_le_of_dinf_le (hxy.trans hR)))
 
 namespace WalkLocal
 
 variable (S : SeqDom) {e m b : ℕ} (hme : m + 1 ≤ e) (heM : e + 1 ≤ S.mM)
   {j : ℕ} (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
 
-/-- The Dirichlet ball of a local sequence at a positive scale is wide, for any centre
+/-- The first domain of a local sequence lies five spacings of `T^{(1)}` inside the Dirichlet
+ball (Core `eq:local-sequence`). For a cube of scale zero the gap of the radii is a grid side. -/
+private theorem dist_add_le_cubeSpec_ρ_zero (he : 2 ≤ e) {w : Tor (ellT S.L S.mT)}
+    (hw : w ∈ (cubeSpec S e m b hme heM j hj c).Ωl 1) :
+    dist w c + (5 * S.L : ℕ) * sp S.L S.k 0 ≤ (cubeSpec S e m b hme heM j hj c).ρ 0 := by
+  have h₀ := (Lattices.sp_pos (k := S.k) S.Lpos 0).le
+  have hL := S.three_le_L
+  rcases Nat.eq_zero_or_pos j with rfl | hj₀
+  · let D := cubeSpec S e m b hme heM 0 hj c
+    have hwc : dist w c ≤ (4 + b : ℝ) * sM S 0 :=
+      (D.tgt_succ.subset (D.Ωl_subset_tgt one_ne_zero hw)).1
+    have hM : 5 * S.L ≤ S.L ^ S.mM := calc
+      5 * S.L ≤ S.L ^ 3 := by nlinarith [Nat.mul_le_mul hL hL]
+      _ ≤ S.L ^ S.mM := Nat.pow_le_pow_right S.Lpos (by omega)
+    have hgap : ((5 * S.L : ℕ) : ℝ) * sp S.L S.k 0 ≤ sM S 0 :=
+      mul_le_mul_of_nonneg_right (by exact_mod_cast hM) h₀
+    have hρ : (cubeSpec S e m b hme heM 0 hj c).ρ 0 = (5 + b : ℝ) * sM S 0 := by simp [cubeSpec]
+    rw [hρ]
+    linarith
+  · let D := cubeSpec S e m b hme heM j hj c
+    have hwc : dist w c ≤ D.ρ 1 :=
+      D.tgt_subset_closedBall (show 1 ≤ D.j from hj₀) (D.Ωl_subset_tgt one_ne_zero hw)
+    have hgap : ((5 * S.L : ℕ) : ℝ) ≤ 2 * (S.L : ℝ) ^ e := by
+      have h₂ := Nat.pow_le_pow_right S.Lpos he
+      exact_mod_cast (by nlinarith : 5 * S.L ≤ 2 * S.L ^ e)
+    rw [← cubeSpec_ρ_one_add S hme heM hj c hj₀]
+    exact add_le_add hwc (mul_le_mul_of_nonneg_right hgap h₀)
+
+/-- The Dirichlet ball of a local sequence is wide, for any centre and scale
 (Core `lem:cube-small-field`(ii); `cubeDir_wide` is the case of a cube of the walks). -/
-theorem cubeSpec_wide (he : 2 ≤ e) (hj₀ : 0 < j) :
+theorem cubeSpec_wide (he : 2 ≤ e) :
     WideDom (cubeSpec S e m b hme heM j hj c).toSeqDom
       (S.ef ⁻¹' (cubeSpec S e m b hme heM j hj c).tgt 0) := by
-  let D := cubeSpec S e m b hme heM j hj c
   intro (x : Site (SequenceAverages.N0 S)) (y : Site (SequenceAverages.N0 S)) hy
     (hxy : Blocks.dinf x y ≤ 5 * S.L)
-  have hyc : dist (S.ef y) D.c ≤ D.ρ 1 :=
-    D.tgt_subset_closedBall hj₀ (D.Ωl_subset_tgt one_ne_zero hy)
-  have hL : 5 * (S.L : ℝ) ≤ 2 * (S.L : ℝ) ^ e := by
-    have h₂ := Nat.pow_le_pow_right S.Lpos he
-    have h₃ := S.three_le_L
-    exact_mod_cast (by nlinarith : 5 * S.L ≤ 2 * S.L ^ e)
-  have hxy' : dist (S.ef x) (S.ef y) ≤ 2 * (S.L : ℝ) ^ e * sp S.L S.k 0 := by
-    rw [WalkFamilies.dist_ef_le_dinf, show sp S.L S.k 0 = eta S.L S.k by simp [sp]]
-    exact mul_le_mul_of_nonneg_right (le_trans (by exact_mod_cast hxy) hL) (eta_pos S.Lpos).le
-  change S.ef x ∈ D.tgt 0
-  rw [D.tgt_zero_eq_closedBall, Metric.mem_closedBall, ← cubeSpec_ρ_one_add S hme heM hj c hj₀]
-  linarith [dist_triangle (S.ef x) (S.ef y) D.c]
+  change S.ef x ∈ (cubeSpec S e m b hme heM j hj c).tgt 0
+  rw [LocalSpec.tgt_zero_eq_closedBall, Metric.mem_closedBall]
+  exact (dist_triangle (S.ef x) (S.ef y) c).trans <| (add_comm _ _).trans_le <|
+    (add_le_add_right (dist_ef_le_of_dinf_le hxy) _).trans
+      (dist_add_le_cubeSpec_ρ_zero S hme heM hj c he hy)
 
 /-- Two spacings of the last possible layer `j + 1` around the sites within one step of the
 Dirichlet ball stay in the sixth further enlargement of the cube
@@ -91,10 +124,9 @@ theorem mem_tcube_of_mem_nearD {x z : Site (SequenceAverages.N0 S)}
   refine mem_tcube_of_dist_le S hme heM hj c y z hy ?_
   have hsp := Lattices.sp_pos (k := S.k) S.Lpos j
   have hxy' : dist (S.ef x) (S.ef y) ≤ sp S.L S.k j := by
-    rw [WalkFamilies.dist_ef_le_dinf]
-    have h₀ : eta S.L S.k ≤ sp S.L S.k j := by simpa [sp] using S.sp_mono (Nat.zero_le j)
-    have h₁ : (Blocks.dinf x y : ℝ) ≤ 1 := by exact_mod_cast hxy
-    exact (mul_le_of_le_one_left (eta_pos S.Lpos).le h₁).trans h₀
+    have h := dist_ef_le_of_dinf_le hxy
+    rw [Nat.cast_one, one_mul] at h
+    exact h.trans (S.sp_mono (Nat.zero_le j))
   have hM : 2 * (S.L : ℝ) + 1 ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by
     have h₂ := Nat.pow_le_pow_right S.Lpos (by omega : 2 ≤ S.mM)
     have h₃ := S.three_le_L
@@ -134,12 +166,9 @@ theorem IsSmallNear.mono {S : SeqDom} {G : GaugeGroup N} {V : Config N (Sequence
 
 /-- The trivial field is small near every wide domain (Core `def:walk-cubes`(iv)). -/
 theorem isSmallNear_one {S : SeqDom} (G : GaugeGroup N) {Ω : Set (Tor (ellT S.L S.mT))} {α : ℝ}
-    (hW : WideDom S (S.ef ⁻¹' Ω)) (hα : 0 ≤ α) : IsSmallNear S G (fun _ _ ↦ 1) Ω α := by
-  refine ⟨hW, S.k, Set.univ, ?_, fun x ↦ (S.toDomSeq.sc_le x).trans (Nat.le_succ _),
+    (hW : WideDom S (S.ef ⁻¹' Ω)) (hα : 0 ≤ α) : IsSmallNear S G 1 Ω α :=
+  ⟨hW, S.k, Set.univ, smallOn_one G S _ _ hα, fun x ↦ (S.toDomSeq.sc_le x).trans (Nat.le_succ _),
     fun _ _ _ _ ↦ Set.mem_univ _⟩
-  refine ⟨fun _ _ ↦ 1, 0, 0, fun _ ↦ 1, fun _ ↦ G.carrier.one_mem, fun _ _ ↦ G.zero_mem_lie,
-    fun _ _ ↦ GaugeGroup.lie_subset_lieC G.zero_mem_lie, ?_, ?_, ?_, ?_⟩ <;>
-  simp [Config.gauge, Ad, hα]
 
 end WilsonLoop
 
@@ -160,7 +189,7 @@ theorem cubeShift_isSmallNear_coarse {G : GaugeGroup N} {V : Config N (SequenceA
     {α : ℝ} (hL : 5 ≤ S.L) (he : 2 ≤ e) (hV : SmallOn G S j (tcube S j c (b + 9)) V α 0) :
     IsSmallNear (LA).toSeqDom G V (B).E α where
   wide := by
-    refine (B).dir_wide (hj₀.trans_le hj) ?_
+    refine (B).dir_wide ?_
     change 5 * S.L ≤ S.L ^ (e - m) * S.L ^ m
     rw [← pow_add, Nat.sub_add_cancel (by omega)]
     calc 5 * S.L ≤ S.L ^ 2 := by nlinarith
@@ -176,7 +205,7 @@ theorem cubeShift_isSmallNear_fine {G : GaugeGroup N}
     {U : Config N (SequenceAverages.N0 s.fine)} {α : ℝ} (he : 2 ≤ e)
     (hU : SmallOn G s.fine (j + 1) (tcube s.fine (j + 1) c (b + 9)) U α 0) :
     IsSmallNear (B).fine G U ((LB).tgt 0) α where
-  wide := cubeSpec_wide s.fine hme heM (Nat.succ_le_succ hj) c he (Nat.succ_pos j)
+  wide := cubeSpec_wide s.fine hme heM (Nat.succ_le_succ hj) c he
   small := ⟨j + 1, _, hU, s.cubeShift_sc_le b hme heM hj c hj₀, fun _ hx _ hz ↦
     tcube_mono s.fine (j + 1) c (by omega)
       (mem_tcube_of_mem_nearD s.fine hme heM (Nat.succ_le_succ hj) c hx hz)⟩
