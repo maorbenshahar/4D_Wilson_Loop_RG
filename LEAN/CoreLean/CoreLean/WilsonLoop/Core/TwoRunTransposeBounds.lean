@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
+import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 
 /-!
@@ -9,8 +10,8 @@ import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 
 The value entry `p` of the gradient in Supplement `eq:gradient-representation` contains the
 transposes of `H 𝔇(A')` and of `H 𝔇₃(A')`.  At a step of the two runs they are bounded in the value
-norm of order `-3`, with constants which depend on the numbers `ν` only and with a factor the norm
-of the argument.
+norm of order `-3`, with constants which depend on the numbers `ν` only, the first with the norm of
+the argument as a factor and the second with its square.
 
 ## Main statements
 
@@ -19,9 +20,9 @@ of the argument.
 
 ## Implementation notes
 
-The one-form `W` to which the transposes are applied is bounded on the whole lattice, and the
-argument of run A is small on the whole lattice.  The radius `a₃` is not asked to be positive: the
-argument is asked to be smaller than `a₃`.
+The norm of the one-form `W` to which the transposes are applied is that of the whole lattice, but
+`W` enters only through the bonds of `Z(σ)` (`ParameterFamilies.liftTranspose_congr`), so that it
+may first be cut off to them.  The argument of run A is small on the whole lattice.
 
 ## References
 
@@ -49,7 +50,6 @@ private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
       {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N},
       E.IsDefinedAt Yc σ s Φ → E.IsTripleAt Yc σ s Φ b' ν.Bs ν.θ →
       ∀ X : Form1 N (SequenceAverages.N0 T), (∀ μ x, X μ x ∈ G.lieC) →
-      landauValueNorm (S := T) (fun _ ↦ 1) (-1) X < ν.a₃ →
       landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ W : Form1 N (SequenceAverages.N0 T),
         landauValueNorm (S := T) (fun _ ↦ 1) (-3)
@@ -61,18 +61,26 @@ private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
               retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
                 (retainedLieProjection (S := T) hG Y).val
                 (retainedLieProjection (S := T) hG Y).val) X) W) ≤
-          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
             landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, hrow, hfor⟩ := hν.out
   have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
   let K := liftTransposeConst N ν.L ν.Bs (ν.θ / 2)
   let R := remainderTransposeConst N ν.L ν.Bs C_K
-  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K
+  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2))
   have hK : 0 ≤ K := liftTransposeConst_nonneg N ν.L _ hB
   have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB hCK
-  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK
-  refine ⟨(2 * (K * R + 1))⁻¹, by positivity, √N * (2 * R * K) + √N * (R₃ * K), by positivity, ?_⟩
-  intro T m n E b b' num h₃ Yc σ s Φ hdef htriple X hX hlt hle W
+  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK hε.le hK (by positivity)
+  -- The threshold is below `a₃` when `a₃` is positive, which it is at every step.
+  refine ⟨if 0 < ν.a₃ then min (2 * (K * R + 1))⁻¹ (ν.a₃ / 2) else 1, ?_,
+    √N * (2 * R * K) + √N * (R₃ * K), by positivity, ?_⟩
+  · split_ifs with h
+    · exact lt_min (by positivity) (half_pos h)
+    · exact one_pos
+  intro T m n E b b' num h₃ Yc σ s Φ hdef htriple X hX hc W
+  have ha₃ : 0 < ν.a₃ := num.a₃_eq ▸ hdef.a₃_pos
+  rw [ite_eq_left ha₃, le_min_iff] at hc
+  obtain ⟨hle, hlt⟩ := hc
   have hP : (retainedLieProjection (S := T) hG X).val = X :=
     congrArg Subtype.val (retainedLieProjection_self (S := T) hG ⟨X, hX⟩)
   obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hfor.ccube_mem) hdef
@@ -86,32 +94,35 @@ private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
     linarith
   have hKT : liftTransposeConst N T.L ν.Bs (E.θ / 2) = K := by rw [num.L_eq, num.θ_eq]
   have hRT : remainderTransposeConst N T.L ν.Bs C_K = R := by rw [num.L_eq]
-  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K = R₃ := by rw [num.L_eq]
+  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2)) = R₃ := by
+    rw [num.L_eq]
   have h := ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le (E := E) (X := X) hε
     hC₂ hC₃ hCQ hCK hfor.one_le_Bs num.θ_eq.le hb htriple.bounds
     (fun A hA hsize ↦ (hlie A hA hsize).1)
     (by rw [num.a₃_eq, num.L_eq]; exact hfor.a₃_lt)
     (by rw [num.a₃_eq, num.L_eq]; exact hfor.two_mul_a₃_le)
-    (by rw [hP, num.a₃_eq]; exact hlt) (by rw [hP, hKT, hRT]; exact hinv) W
+    (by rw [hP, num.a₃_eq]; linarith) (by rw [hP, hKT, hRT]; exact hinv) W
   rw [hP, hKT, hRT, hR₃T] at h
   exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (le_add_of_nonneg_right (by positivity)) hu) hW),
     h.2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_left (by positivity)) hu) hW)⟩
+      (le_add_of_nonneg_left (by positivity)) (sq_nonneg _)) hW)⟩
 
 namespace TwoRunStep
 
 /-- **The two transposes of the value entry of the gradient of run B** (Supplement
 `prop:two-run-gradients`, `eq:two-run-gradients`; Core `eq:linearising-transposes`): for an argument
-`A'` with values in `𝔤ᶜ`, smaller than `a₃` and with `‖A'‖_{1,β₀} ≤ c`, the transposes of `H 𝔇(A')`
-and of `H 𝔇₃(A')` are bounded in the norm of order `-3` by `C ‖A'‖_{1,β₀}`.  The numbers `c` and
-`C` depend on `ν`, `N` and `G` only. -/
+`A'` with values in `𝔤ᶜ` and `‖A'‖_{1,β₀} ≤ c`, the transposes of `H 𝔇(A')` and of `H 𝔇₃(A')` at `W`
+are bounded in the norm of order `-3` by `C ‖A'‖_{1,β₀} ‖W‖` and `C ‖A'‖_{1,β₀}² ‖W‖`.  The numbers
+`c` and `C` depend on `ν`, `N` and `G` only.  Here `‖W‖` is the norm on the whole lattice, but `W`
+enters only through the bonds of `Z(σ)` (`ParameterFamilies.liftTranspose_congr`), so that a cut-off
+of `W` to them is free. -/
 theorem exists_value_liftTranspose_le (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
-      landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ → T.normB A' ≤ c →
+      T.normB A' ≤ c →
       ∀ W : Form1 N (SequenceAverages.N0 T.shift.fine),
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3)
             (T.famB.liftTranspose Yc σ s T.quadB
@@ -123,29 +134,31 @@ theorem exists_value_liftTranspose_le (hν : ν.IsLinearising hG) :
                 retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U
                   (retainedLieProjection (S := T.shift.fine) hG X).val
                   (retainedLieProjection (S := T.shift.fine) hG X).val) A') W) ≤
-          C * T.normB A' * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W := by
+          C * T.normB A' ^ 2 * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν
-  refine ⟨c, hc, C, hC, fun T Yc σ s hs A' hA' hlt hle W ↦ ?_⟩
+  refine ⟨c, hc, C, hC, fun T Yc σ s hs A' hA' hle W ↦ ?_⟩
   have hu : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ T.normB A' :=
     (le_max_left _ _).trans (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) _ _)
   have hW : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W :=
     solution_holder_norm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hmono := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hu hC) hW
+  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' :=
+    retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) A'
   have h' := h T.numB T.termsB.three_le hs.isDefinedAtB (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl))
-    A' hA' hlt (hu.trans hle) W
-  exact ⟨h'.1.trans hmono, h'.2.trans hmono⟩
+    A' hA' (hu.trans hle) W
+  exact ⟨h'.1.trans (by gcongr), h'.2.trans (by gcongr)⟩
 
 /-- **The two transposes of the value entry of the gradient of run A** (Supplement
 `prop:two-run-gradients`, `eq:two-run-gradients`; Core `eq:linearising-transposes`), at a form `X`
-with values in `𝔤ᶜ`, smaller than `a₃` and than `c`: the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)` are
-bounded in the norm of order `-3` by `C ‖X‖`.  It is for the argument `A''`; its smallness is
-assumed here (expected from the proof of `prop:two-run-gradients`). -/
+with values in `𝔤ᶜ` and `‖X‖ ≤ c`: the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)` at `W` are bounded in
+the norm of order `-3` by `C ‖X‖ ‖W‖` and `C ‖X‖² ‖W‖`.  It is for the argument `A''`; its smallness
+and its values in `𝔤ᶜ` are assumed here (expected from the proof of `prop:two-run-gradients`).  Here
+`‖W‖` is the norm on the whole lattice, but `W` enters only through the bonds of `Z(σ)`
+(`ParameterFamilies.liftTranspose_congr`), so that a cut-off of `W` to them is free. -/
 theorem exists_value_liftTranspose_le_A (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s →
       ∀ X : Form1 N (SequenceAverages.N0 T.A), (∀ μ x, X μ x ∈ G.lieC) →
-      landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X < ν.a₃ →
       landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ W : Form1 N (SequenceAverages.N0 T.A),
         landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
@@ -159,7 +172,7 @@ theorem exists_value_liftTranspose_le_A (hν : ν.IsLinearising hG) :
                 retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
                   (retainedLieProjection (S := T.A) hG Y).val
                   (retainedLieProjection (S := T.A) hG Y).val) X) W) ≤
-          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X *
+          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X ^ 2 *
             landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) W := by
   obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν
   exact ⟨c, hc, C, hC, fun T _ _ _ hs ↦

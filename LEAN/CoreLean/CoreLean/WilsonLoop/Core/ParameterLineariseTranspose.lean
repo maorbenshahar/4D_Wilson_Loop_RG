@@ -7,13 +7,14 @@ import CoreLean.RetainedTripleSetWeightedCorrections
 import CoreLean.RetainedTripleSetLinearising
 import CoreLean.RetainedTripleQuadraticResponse
 import CoreLean.WilsonLoop.Core.SecondFormBound
+import CoreLean.WilsonLoop.Core.SourceMapLocality
 
 /-!
 # The transposes of the derivative of the linearising map in the value norm
 
 The value entry of the gradient in Supplement `eq:gradient-representation` contains `𝔇(A')ᵀ μ₁` and
 `𝔇₃(A')ᵀ μ₂` with `μᵢ = Hᵀ Wᵢ`, that is, the transposes of `H 𝔇(A')` and `H 𝔇₃(A')` at one-forms
-`Wᵢ`.  This file bounds them in the norm of order `-3`, with a factor `‖A'‖`.
+`Wᵢ`.  This file bounds them in the norm of order `-3`, with the factors `‖A'‖` and `‖A'‖²`.
 
 ## Main definitions
 
@@ -25,6 +26,7 @@ The value entry of the gradient in Supplement `eq:gradient-representation` conta
 * `WalkLocal.retainedTripleSet_linearising_transposes_le`: the two bounds for an analytic solution
   of the linearising equation.
 * `ParameterFamilies.liftTranspose_eq`: the transpose of `H d` is `dᵀ Hᵀ`.
+* `ParameterFamilies.liftTranspose_congr`: it reads a one-form at the bonds of `Z(σ)` only.
 * `ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le`: the two bounds for `𝖣`.
 
 ## Implementation notes
@@ -62,10 +64,13 @@ at the corrected argument `A - H 𝖣(A)`, per unit of the norm of `A`. -/
 def remainderTransposeConst (N L : ℕ) (B C_K : ℝ) : ℝ :=
   16 * N * ((L : ℝ) ^ 3 * (C_K * (L * (1 + B * √N))))
 
-/-- The constant of the transposed derivative of the cubic part of `𝖣`, per unit of the norm of the
-argument. -/
-def cubicTransposeConst (N L : ℕ) (B C_Q C_K : ℝ) : ℝ :=
-  16 * N * (2 * C_Q * ((L : ℝ) ^ 3) ^ 2 * (B * √N)) + 2 * remainderTransposeConst N L B C_K
+/-- The constant of the transposed derivative of the cubic part of `𝖣`, per unit of the square of
+the norm of the argument: `ε` is the radius of the bounds of `𝖢`, `K` bounds `Hᵀ`, and
+`‖𝖣(A)‖ ≤ q ‖A‖²`. -/
+def cubicTransposeConst (N L : ℕ) (B C_Q C_K ε K q : ℝ) : ℝ :=
+  16 * N * (2 * C_Q * ((L : ℝ) ^ 3) ^ 2 * (B * √N * q)) +
+    16 * N * ((L : ℝ) ^ 3 * (2 * C_K * (L * (1 + B * √N)) ^ 2 / ε)) +
+    2 * K * remainderTransposeConst N L B C_K ^ 2
 
 theorem liftTransposeConst_nonneg (N L : ℕ) {B : ℝ} (ρ : ℝ) (hB : 0 ≤ B) :
     0 ≤ liftTransposeConst N L B ρ := by
@@ -78,9 +83,9 @@ theorem remainderTransposeConst_nonneg (N L : ℕ) {B C_K : ℝ} (hB : 0 ≤ B) 
   unfold remainderTransposeConst
   positivity
 
-theorem cubicTransposeConst_nonneg (N L : ℕ) {B C_Q C_K : ℝ} (hB : 0 ≤ B) (hQ : 0 ≤ C_Q)
-    (hK : 0 ≤ C_K) : 0 ≤ cubicTransposeConst N L B C_Q C_K := by
-  have := remainderTransposeConst_nonneg N L hB hK
+theorem cubicTransposeConst_nonneg (N L : ℕ) {B C_Q C_K ε K q : ℝ} (hB : 0 ≤ B) (hQ : 0 ≤ C_Q)
+    (hCK : 0 ≤ C_K) (hε : 0 ≤ ε) (hK : 0 ≤ K) (hq : 0 ≤ q) :
+    0 ≤ cubicTransposeConst N L B C_Q C_K ε K q := by
   unfold cubicTransposeConst
   positivity
 
@@ -197,10 +202,10 @@ theorem retainedTripleSetLiftTranspose_le (hB : 0 ≤ B) (hρ : 0 < ρ) (hρθ :
 
 /-- **The transposed derivatives of a solution of the linearising equation** (Core
 `eq:linearising-transposes`; Core `lem:potential-gradients`): for `D(X) = 𝖢(X - H D(X))` near `A`,
-with `‖D(A)‖ ≤ ‖A‖`, the transposes of `D'(A)` and of the derivative of `D - 𝖰` at `A` are bounded
-in the norms of order `-3`, with the factor `‖A‖`.  Assumed here: the bounds of the rows of `𝖢`
-(Core `lem:constraint-remainder`), the bound `b` of `H`, the bound `K` of `Hᵀ`, and the smallness of
-`A`. -/
+with `‖D(A)‖ ≤ ‖A‖`, the transpose of `D'(A)` is bounded in the norms of order `-3` with the factor
+`‖A‖`; if also `‖D(A)‖ ≤ q ‖A‖²`, the transpose of the derivative of `D - 𝖰` at `A` is bounded with
+the factor `‖A‖²`.  Assumed here: the bounds of the rows of `𝖢` (Core `lem:constraint-remainder`),
+the bound of `H`, the bound `K` of `Hᵀ`, and the smallness of `A`. -/
 theorem retainedTripleSet_linearising_transposes_le {ε C₂ C₃ C_Q C_K K : ℝ} (hε : 0 < ε)
     (hCQ : 0 ≤ C_Q) (hCK : 0 ≤ C_K) (hB : 0 ≤ B) (hθ : 0 ≤ θ) (hK : 0 ≤ K)
     (hRM : 4 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -219,9 +224,10 @@ theorem retainedTripleSet_linearising_transposes_le {ε C₂ C₃ C_Q C_K K : �
     p[retainedTripleSetConstraintTranspose Z (fderiv ℂ D A).toLinearMap μ] ≤
         2 * remainderTransposeConst N S.L B C_K * u[A] *
           retainedTripleSetLayerOrderThreeNorm Z (fun _ ↦ 1) μ ∧
-      p[retainedTripleSetConstraintTranspose Z
+      ∀ q : ℝ, 0 ≤ q → retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D A) ≤ q * u[A] ^ 2 →
+        p[retainedTripleSetConstraintTranspose Z
           (fderiv ℂ (fun X ↦ D X - retainedTripleSetQuadratic Z V X X) A).toLinearMap μ] ≤
-        cubicTransposeConst N S.L B C_Q C_K * u[A] *
+        cubicTransposeConst N S.L B C_Q C_K ε K q * u[A] ^ 2 *
           retainedTripleSetLayerOrderThreeNorm Z (fun _ ↦ 1) μ := by
   let H := retainedTripleSetLift hG Z op
   let Ht := retainedTripleSetLiftTranspose hG Z op
@@ -237,19 +243,13 @@ theorem retainedTripleSet_linearising_transposes_le {ε C₂ C₃ C_Q C_K K : �
     ⟨fun _ ↦ one_pos, fun _ _ ↦ by simp⟩
   have hloss : retainedAverageWeightLoss S 0 = (S.L : ℝ) ^ 3 := by simp [retainedAverageWeightLoss]
   -- The corrected argument `T = A - H D(A)`.
-  have hHD : u[H (D A)] ≤ b * u[A] :=
-    (retainedTripleSet_lift_scaled_bound hG Z V op hB hθ hop (D A)).trans
-      (mul_le_mul_of_nonneg_left hDA hb)
+  have hH := retainedTripleSet_lift_scaled_bound hG Z V op hB hθ hop (D A)
+  have hHD : u[H (D A)] ≤ b * u[A] := hH.trans (mul_le_mul_of_nonneg_left hDA hb)
   have hT : u[T] ≤ (1 + b) * u[A] := by
     have h := retainedTripleValueNorm_sub_le (S := S) (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-1) A
       (H (D A))
     change u[T] ≤ _ at h
     linarith
-  have hTA : u[T - A] ≤ b * u[A] := by
-    have h : T - A = -H (D A) := by simp only [T]; abel
-    rw [h, ← retainedLinearisingFineScale_norm, map_neg, norm_neg,
-      retainedLinearisingFineScale_norm]
-    exact hHD
   have ht₀ : 0 ≤ t := mul_nonneg (Nat.cast_nonneg _) (hu T)
   have ht : t ≤ S.L * ((1 + b) * u[A]) := mul_le_mul_of_nonneg_left hT (Nat.cast_nonneg _)
   have htε : t ≤ ε / 2 := ht.trans hsize
@@ -281,30 +281,28 @@ theorem retainedTripleSet_linearising_transposes_le {ε C₂ C₃ C_Q C_K K : �
       rwa [hloss] at h
     · rw [mul_assoc 2 (remainderTransposeConst N S.L B C_K)]
       exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hC zero_le_two) hn
-  · have h := retainedTripleSet_cubic_first_transpose Z V H Ht
+  · intro q hq hDq
+    have hTA : u[T - A] ≤ b * (q * u[A] ^ 2) := by
+      have h : T - A = -H (D A) := by simp only [T]; abel
+      rw [h, ← retainedLinearisingFineScale_norm, map_neg, norm_neg,
+        retainedLinearisingFineScale_norm]
+      exact hH.trans (mul_le_mul_of_nonneg_left hDq hb)
+    have h := retainedTripleSet_cubic_first_transpose Z V H Ht
       (retainedTripleSetLiftTranspose_pair hG Z op) D A hD hEq le_rfl hε le_rfl hCQ hCK hK hRM hrow
       hweight hHt
     simp only [hloss] at h
     refine (h htε hKC μ).trans (mul_le_mul_of_nonneg_right ?_ hn)
     have h₁ : 16 * (N : ℝ) * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * u[T - A]) ≤
-        16 * N * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * b) * u[A] := by
-      calc _ ≤ 16 * (N : ℝ) * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * (b * u[A])) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hTA (by positivity))
-              (by positivity)
-        _ = _ := by ring
-    have h₂ : 16 * (N : ℝ) * ((S.L : ℝ) ^ 3 * (2 * C_K * t ^ 2 / ε)) ≤ C := by
-      have h : 2 * C_K * t ^ 2 / ε ≤ C_K * t := by
-        rw [div_le_iff₀ hε]
-        nlinarith [mul_le_mul_of_nonneg_left htε (mul_nonneg hCK ht₀)]
-      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h (by positivity)) (by positivity)
-    have h₃ : 2 * C * K * C ≤ C := by nlinarith [mul_le_mul_of_nonneg_left hKC hC₀]
-    calc _ ≤ 16 * (N : ℝ) * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * b) * u[A] + C + C :=
-          add_le_add (add_le_add h₁ h₂) h₃
-      _ ≤ 16 * (N : ℝ) * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * b) * u[A] +
-          remainderTransposeConst N S.L B C_K * u[A] +
-            remainderTransposeConst N S.L B C_K * u[A] :=
-          add_le_add (add_le_add le_rfl hC) hC
-      _ = _ := by unfold cubicTransposeConst; ring
+        16 * N * (2 * C_Q * ((S.L : ℝ) ^ 3) ^ 2 * (b * (q * u[A] ^ 2))) := by gcongr
+    have h₂ : 16 * (N : ℝ) * ((S.L : ℝ) ^ 3 * (2 * C_K * t ^ 2 / ε)) ≤
+        16 * N * ((S.L : ℝ) ^ 3 * (2 * C_K * (S.L * ((1 + b) * u[A])) ^ 2 / ε)) := by gcongr
+    have h₃ : 2 * C * K * C ≤ 2 * (remainderTransposeConst N S.L B C_K * u[A]) * K *
+        (remainderTransposeConst N S.L B C_K * u[A]) := by
+      have := hC₀.trans hC
+      gcongr
+    refine (add_le_add (add_le_add h₁ h₂) h₃).trans_eq ?_
+    unfold cubicTransposeConst
+    ring
 
 end CoreLean.WalkLocal
 
@@ -335,6 +333,15 @@ theorem liftTranspose_eq
   rw [wpair_symm]
   exact (pairForm1_apply _ _ _).trans (retainedTripleSetLiftTranspose_pair hG _ _ W (d B)).symm
 
+/-- **The transpose of `H d` reads a one-form at the bonds of `Z(σ)` only** (Core
+`def:operator-triple`, `eq:potential-gradients`): `H` has values supported there. -/
+theorem liftTranspose_congr
+    (d : Fine →L[ℂ] (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat)) {W W' : Fine}
+    (h : ∀ μ, ∀ x ∈ bondsOf (T.ef ⁻¹' ZSigma E.hD m n Yc σ) μ, W μ x = W' μ x) :
+    E.liftTranspose Yc σ s Φ d W = E.liftTranspose Yc σ s Φ d W' := by
+  rw [liftTranspose_eq, liftTranspose_eq, retainedTripleSetLiftTranspose_compress_congr hG _
+    (E.operators Yc σ s Φ) (retainedTripleCompress_congr hG h)]
+
 /-- The transpose of `H d P`, with `P` the projection to `𝔤ᶜ`, is `P (H d)ᵀ`. -/
 theorem liftTranspose_comp_lieProjection
     (d : Fine →L[ℂ] (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat)) (W : Fine) :
@@ -350,10 +357,11 @@ theorem liftTranspose_comp_lieProjection
 /-- **The two transposes of the value entry of the gradient** (Core `eq:linearising-transposes`,
 `lem:potential-gradients`; Supplement `prop:two-run-gradients`): at a form `X` whose projection to
 `𝔤ᶜ` has norm `u < a₃`, the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)`, with `𝔇₃` the derivative of
-`𝖣 - 𝖰(P·, P·)`, are bounded in the norm of order `-3`, with the factor `u`.  Assumed here: the
-bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, the bounds of the operators
-with parameters (expected from Core `prop:parameter-field`), the two conditions on `a₃`, and the
-further smallness `hinv` of `u`, under which the transposed linearising equation is inverted. -/
+`𝖣 - 𝖰(P·, P·)`, are bounded in the norm of order `-3`, with the factors `u` and `u²`.  The form
+`W` enters only through the bonds of `Z(σ)` (`liftTranspose_congr`).  Assumed here: the bounds of
+the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, the bounds of the operators with
+parameters (expected from Core `prop:parameter-field`), the two conditions on `a₃`, and the further
+smallness `hinv` of `u`, under which the transposed linearising equation is inverted. -/
 theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B θ : ℝ} (hε : 0 < ε)
     (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hCQ : 0 ≤ C_Q) (hCK : 0 ≤ C_K) (hB : 1 ≤ B) (hθ : E.θ ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
@@ -377,8 +385,9 @@ theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B
           retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
             (retainedLieProjection (S := T) hG Y).val (retainedLieProjection (S := T) hG Y).val)
             X) W] ≤
-        √N * (cubicTransposeConst N T.L B C_Q C_K * liftTransposeConst N T.L B (E.θ / 2)) *
-          u[(retainedLieProjection (S := T) hG X).val] * p[W] := by
+        √N * (cubicTransposeConst N T.L B C_Q C_K ε (liftTransposeConst N T.L B (E.θ / 2))
+            (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2)) * liftTransposeConst N T.L B (E.θ / 2)) *
+          u[(retainedLieProjection (S := T) hG X).val] ^ 2 * p[W] := by
   let P : Fine →L[ℂ] Fine := (lieForms hG).subtypeL.comp (retainedLieProjection (S := T) hG)
   let Z := ZSigma E.hD m n Yc σ
   have hB₀ : 0 ≤ B := zero_le_one.trans hB
@@ -390,11 +399,12 @@ theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B
   obtain ⟨D, hD, hval⟩ :=
     exists_analyticAt_eq_linearise hε hC₂ hC₃ hB hθ₀.le hrow hop hlie ha hrad hsmall
   obtain ⟨hDan, hDeq⟩ := hD _ hX.le
-  have hDX : retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D (P X)) ≤ u[P X] := by
+  have hDq : retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D (P X)) ≤
+      2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[P X] ^ 2 := by
     obtain ⟨h₁, h₂, -⟩ := hval X hX.le
-    rw [h₁] at h₂
-    change _ ≤ 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[P X] ^ 2 at h₂
-    refine h₂.trans ?_
+    rwa [h₁] at h₂
+  have hDX : retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D (P X)) ≤ u[P X] := by
+    refine hDq.trans ?_
     have h₃ : 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[P X] ≤ 1 :=
       (mul_le_mul_of_nonneg_left hX.le (by positivity)).trans hsmall
     calc _ = 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[P X] * u[P X] := by ring
@@ -421,23 +431,24 @@ theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B
       (hF' : F' =ᶠ[𝓝 X] F ∘ P) {c : ℝ} (hc : 0 ≤ c)
       (h : p[retainedTripleSetConstraintTranspose Z (fderiv ℂ F (P X)).toLinearMap
         (retainedTripleSetLiftTranspose hG Z (E.operators Yc σ s Φ) W)] ≤
-          c * u[P X] * retainedTripleSetLayerOrderThreeNorm Z (fun _ ↦ 1)
+          c * retainedTripleSetLayerOrderThreeNorm Z (fun _ ↦ 1)
             (retainedTripleSetLiftTranspose hG Z (E.operators Yc σ s Φ) W)) :
       p[E.liftTranspose Yc σ s Φ (fderiv ℂ F' X) W] ≤
-        √N * (c * liftTransposeConst N T.L B (E.θ / 2)) * u[P X] * p[W] := by
+        √N * (c * (liftTransposeConst N T.L B (E.θ / 2) * p[W])) := by
     have hd : fderiv ℂ F' X = (fderiv ℂ F (P X)).comp P := by
       rw [hF'.fderiv_eq, fderiv_comp X hF.differentiableAt P.differentiableAt, P.fderiv]
     rw [hd, liftTranspose_comp_lieProjection]
     refine (retainedTripleCompression_value_bound hG Set.univ _ (fun _ ↦ zero_le_one) _ _).trans ?_
     rw [liftTranspose_eq]
-    calc _ ≤ √N * (c * u[P X] * (liftTransposeConst N T.L B (E.θ / 2) * p[W])) :=
-          mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_left (hHt W) (by positivity)))
-            (Real.sqrt_nonneg _)
-      _ = _ := by ring
+    exact mul_le_mul_of_nonneg_left (h.trans (mul_le_mul_of_nonneg_left (hHt W) hc))
+      (Real.sqrt_nonneg _)
   have hR := remainderTransposeConst_nonneg N T.L hB₀ hCK
-  refine ⟨hcomp hDan hnear (mul_nonneg (by norm_num) hR) hmain.1,
-    hcomp (F := fun Y ↦ D Y - retainedTripleSetQuadratic Z Φ.U Y Y) ?_ ?_
-      (cubicTransposeConst_nonneg N T.L hB₀ hCQ hCK) hmain.2⟩
+  have hq : 0 ≤ 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) := by positivity
+  have hR₃ := cubicTransposeConst_nonneg N T.L hB₀ hCQ hCK hε.le hK hq
+  refine ⟨(hcomp hDan hnear (mul_nonneg (by positivity) hu) hmain.1).trans_eq
+      (by change _ = _ * u[P X] * _; ring),
+    (hcomp (F := fun Y ↦ D Y - retainedTripleSetQuadratic Z Φ.U Y Y) ?_ ?_
+      (mul_nonneg hR₃ (sq_nonneg _)) (hmain.2 _ hq hDq)).trans_eq (by ring)⟩
   · exact hDan.sub (((retainedTripleSetQuadraticL Z Φ.U).analyticAt_bilinear _).comp_of_eq
       (analyticAt_id.prod analyticAt_id) rfl)
   · filter_upwards [hnear] with Y hY
