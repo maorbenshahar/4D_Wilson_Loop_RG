@@ -91,7 +91,11 @@ terms `λ_K + b^{(S)}_K` being at most `C ρ^K`
 As in `HasPairBounds`, Lean groups terms in the first indexing of the Core
 (`lem:operation-gluing`) by label. If a later treatment gives a term of run B the label of a
 matched term, the estimates apply to the merged term, including the contribution from the
-nontrivial extra step. -/
+nontrivial extra step.
+
+For the runs of a construction the young set is read by descent: `HasHistoryPairEstimates`
+(`Proof/TwoRunHistoryEstimates.lean`).  The set of the pairs which are young by their labels, used
+here, contains it (`StoppingTerms.ComponentHistory.youngSet_subset`). -/
 def HasPairEstimates (Λstar b : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
     (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λstar →
