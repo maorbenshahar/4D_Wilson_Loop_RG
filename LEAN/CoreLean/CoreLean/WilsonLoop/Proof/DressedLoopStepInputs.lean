@@ -59,7 +59,6 @@ public import CoreLean.WilsonLoop.Proof.InteriorGroups
 import CoreLean.WilsonLoop.Proof.KeepGroupValue
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
-import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -100,7 +99,6 @@ import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordGradientHolder
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
-import CoreLean.WilsonLoop.Proof.WordRateChoice
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -198,10 +196,6 @@ the run, small `γ` puts the whole fluctuation domain inside both radii. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
   -- Use the chart exponent 1/2 for the Hölder bound in [WL] `eq:localised-h-size`.
   have _ := @exists_analyticLocalisationChart_holder
-  -- In stage 3 of [WL] `app:conditions`, fix the walk bounds at exponent zero.
-  -- The run supplies e + 2 ≤ m for the cube tests in Core `eq:block-size`.
-  have _ := @LocalisationNumbers.exists_holds_hasUniformData
-  have _ := @LocalisationNumbers.HasUniformData.isBlockSize_of_base
   have _ := fun {N L : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
       [ConnectedSpace G.carrier] (Z : ZeroCouplingSetting G L)
       (C : PreCouplingConstants L) (O : OldTestsConstants) (κ₁ : ℝ) ↦
@@ -274,10 +268,6 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
 /-- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
-  -- [WL] `app:conditions`, stage 3. Choose the word rate before the block exponent.
-  have _ := @exists_affine_wordRate
-  have _ := @RetainedSmallField.BlockSizeData.exists_mStar_affine_le
-  have _ := @RetainedSmallField.BlockSizeData.isBlockSize_pow_of_mStar_le
   have _ := @carriedLoop_succ
   -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
   -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
