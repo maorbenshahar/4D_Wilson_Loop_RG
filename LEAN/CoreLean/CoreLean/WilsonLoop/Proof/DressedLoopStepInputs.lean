@@ -302,6 +302,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   -- The three bounds of the steps `j ≤ n` for the form of the step `n + 1`, from those of the form
   -- of the step `n` whose groups it carries (`prop:regrouping`).
   have _ := @TermGroup.exists_castLE.{0}
+  -- The inclusion is the identity at equal orders and composes along the steps; the step, the
+  -- places and the species of a group are read on the same tagged group.
+  have _ := @TermGroup.castLE_rfl.{0}
+  have _ := @TermGroup.castLE_castLE.{0}
+  have _ := @TermGroup.castLE_fst.{0}
+  have _ := @TermGroup.isMadeAtStep_castLE.{0}
+  have _ := @TermGroup.embeds_castLE.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
   trivial
 
