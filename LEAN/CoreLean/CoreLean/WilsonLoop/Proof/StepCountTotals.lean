@@ -10,6 +10,11 @@ public import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 /-!
 # The three rooted totals of the flat step — [WL] `eq:rooted-totals`
 
+## Main definition
+
+* `DressedLoopForm.polymerActivityBound` bounds the marked factor of
+  `eq:polymer-activity` before the charges for the carried clusters.
+
 ## Main statements
 
 * `DressedLoopForm.IsDressed.exists_rootedTotals_of_countConditions` gives one weight for
@@ -47,6 +52,27 @@ namespace CoreLean.WilsonLoop
 /-- The shell count `C_root` of [WL] `eq:count-constants` is nonnegative at every rate. -/
 theorem polymerRootCount_nonneg (r : ℝ) : 0 ≤ polymerRootCount r :=
   tsum_nonneg fun _ ↦ by positivity
+
+-- Expand the expression in the public hypotheses so they keep their original types,
+-- including the parameter `L` of the run in the two induction statements.
+local notation "activity[" F ", " L ", " r ", " r₁ ", " u ", " ϖ ", " ρ ", " ca ", " v "]" =>
+  ENNReal.ofReal (ite (MarkedConstituent.touched v = ∅) (ca * ρ) ϖ *
+    Real.exp (-(markedPolymerRate r - u) * #(MarkedConstituent.polymer v)) *
+    Real.exp (-componentRate L r r₁ * #(Finset.sup (MarkedConstituent.components v) id)) *
+    ∏ W ∈ MarkedConstituent.touched v, ENNReal.toReal (DressedLoopForm.stepNorm F W))
+
+open Classical in
+/-- The bound of [WL] `eq:polymer-activity` before the cluster factors, with cluster cost
+`u` in place of `PolymerGrid.cKP r`. Count the cubes of the union of the components.
+With no touched members the prefactor is `ca * ρ` and the product is one. Otherwise the
+prefactor is `ϖ` and each touched member contributes its step norm. -/
+noncomputable def DressedLoopForm.polymerActivityBound {C : CubeSystem}
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
+    {k N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+    (F : DressedLoopForm t γ (d := d)) {hk : k + 1 ≤ C.k} (r r₁ u ϖ ρ ca : ℝ)
+    (v : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+      (TermGroup C γ t.label.ord_le)) : ℝ≥0∞ :=
+  activity[F, C.L, r, r₁, u, ϖ, ρ, ca, v]
 
 namespace DressedLoopForm.IsDressed
 
@@ -90,12 +116,11 @@ theorem exists_rootedTotals_of_countConditions
     (hb : 0 ≤ b.productionBound) (hprod : b.productionBound ≤ 2 * S * ρ)
     (hocc : 10368 * unitConstant Λ * Real.exp (1 / 60) * S * ρ ≤ c.ν)
     (hR : ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P →
-      R v ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
-        Real.exp (-(markedPolymerRate r - u) * #v.polymer) *
-        Real.exp (-componentRate C.L r r₁ * #(v.components.sup id)) *
-        ∏ W ∈ v.touched, (F.stepNorm W).toReal)) :
+      R v ≤ activity[F, C.L, r, r₁, u, ϖ, ρ, ca, v]) :
     ∃ w, StepGroup.RootedTotals hk F P c B R w
       (A * ρ + Cβ * ϖ * E) (oldRootedTotal K S E ρ) := by
+  change ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P →
+    R v ≤ F.polymerActivityBound r r₁ u ϖ ρ ca v at hR
   have hΛ₀ : 0 < Λ := lt_of_lt_of_le (by norm_num) hΛ
   have hdecay := hc.pow_mul_exp_le
   rw [show (1.6 : ℝ) * 10 ^ 5 = 160000 by norm_num] at hdecay
@@ -126,10 +151,7 @@ variable (hS : 0 ≤ S) (hca : 0 ≤ ca)
   (hb : 0 ≤ b.productionBound) (hprod : b.productionBound ≤ 2 * S * ρ)
   (hocc : 10368 * unitConstant Λ * Real.exp (1 / 60) * S * ρ ≤ c.ν)
   (hR : open Classical in ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P →
-    R v ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
-      Real.exp (-(markedPolymerRate r - u) * #v.polymer) *
-      Real.exp (-componentRate C.L r r₁ * #(v.components.sup id)) *
-      ∏ W ∈ v.touched, (F.stepNorm W).toReal))
+    R v ≤ activity[F, C.L, r, r₁, u, ϖ, ρ, ca, v])
   {τ : ℝ} {X : Type*} {D : Set X}
   {H : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
     (TermGroup C γ t.label.ord_le) → X → ℝ≥0∞}
@@ -152,6 +174,8 @@ theorem exists_sizeBound_of_countConditions
         ENNReal.ofReal (f g) = g.groupProduct τ (g.factorProduct D φ φ₀ H)) ∧
       StepGroup.SizeBound c.ν (extentRate c.ν Λ)
         (sizeBoundTotal c.ν (A * ρ) (Cβ * ϖ * E) (oldRootedTotal K S E ρ)) f := by
+  change ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P →
+    R v ≤ F.polymerActivityBound r r₁ u ϖ ρ ca v at hR
   obtain ⟨w, hw⟩ := exists_rootedTotals_of_countConditions hk F P c B R r r₁ u ϖ E ρ S ca K J A Cβ
     hF hZ hP hγ hΛ hc hu hB hϖ hE hρ hS hca hold hK hJ hA hβ hsmall hb hprod hocc hR
   have hK₀ : 0 ≤ K := hK.symm ▸ boxCount_nonneg _ (by linarith only [hΛ]) _ _ _
@@ -174,10 +198,7 @@ theorem exists_sizeBound_of_vacuumBounded
     (h₀ : (C.pi (k + 1) hk).IsVacuumBounded r V₀)
     (hD : ∀ x ∈ D, (C.pi (k + 1) hk).IsVacuumBounded r (V x))
     (hH : ∀ v, .inr v ∈ StepGroup.occurringVertices hk F P → ∀ x ∈ D,
-      H v x ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
-        Real.exp (-(markedPolymerRate r - PolymerGrid.cKP r) * #v.polymer) *
-        Real.exp (-componentRate C.L r r₁ * #(v.components.sup id)) *
-        ∏ W ∈ v.touched, (F.stepNorm W).toReal)) :
+      H v x ≤ activity[F, C.L, r, r₁, PolymerGrid.cKP r, ϖ, ρ, ca, v]) :
     ∃ f : StepGroup hk F P → ℝ, (∀ g, 0 ≤ f g) ∧
       (∀ g Δ, g.IsMadeAt (.inr Δ) →
         ENNReal.ofReal (f g) = g.groupProduct τ (g.factorProduct D
@@ -189,11 +210,11 @@ theorem exists_sizeBound_of_vacuumBounded
     have h := hc.ten_le_markedPolymerRate
     unfold markedPolymerRate at h
     linarith only [h]
-  exact exists_sizeBound_of_countConditions hk F P c B (fun v ↦ ⨆ x ∈ D, H v x)
+  exact exists_sizeBound_of_countConditions hk F P c B
+    (F.polymerActivityBound r r₁ (PolymerGrid.cKP r) ϖ ρ ca)
     r r₁ (PolymerGrid.cKP r) ϖ E ρ S ca K J A Cβ hF hZ hP hγ hΛ hc
     (Cubes.collar_cost_le_one hr₁) hB hϖ hE hρ hS hca hold hK hJ hA hβ hsmall hb hprod hocc
-    (fun v hv ↦ iSup₂_le (hH v hv)) htot hτ hcluster
-    (fun v _ x hx ↦ le_iSup₂ (f := fun y _ ↦ H v y) x hx)
+    (fun _ _ ↦ le_rfl) htot hτ hcluster hH
 
 end DressedLoopForm.IsDressed
 
@@ -247,16 +268,17 @@ theorem IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed
       (TermGroup Z.setting.cubeSystem (Z.setting.loopPath hZ.isLevel.le E)
         (Nat.le_of_succ_le h)) → X → ℝ≥0∞}
     (hH : ∀ v, .inr v ∈ StepGroup.occurringVertices h F.toDressedLoopForm Q →
-      ∀ x ∈ U, H v x ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
-        Real.exp (-(markedPolymerRate r - PolymerGrid.cKP r) * #v.polymer) *
-        Real.exp (-componentRate L r r₁ * #(v.components.sup id)) *
-        ∏ W ∈ v.touched, (F.toDressedLoopForm.stepNorm W).toReal)) :
+      ∀ x ∈ U, H v x ≤
+        activity[F.toDressedLoopForm, L, r, r₁, PolymerGrid.cKP r, ϖ, ρ, ca, v]) :
     ∃ f : StepGroup h F.toDressedLoopForm Q → ℝ, (∀ g, 0 ≤ f g) ∧
       (∀ g Δ, g.IsMadeAt (.inr Δ) →
         ENNReal.ofReal (f g) = g.groupProduct τ (g.factorProduct U
           (fun x ↦ Cubes.clusterWeight Q (V x)) (Cubes.clusterWeight Q V₀) H)) ∧
       StepGroup.SizeBound c.ν (extentRate c.ν Λ)
         (sizeBoundTotal c.ν (A * ρ) (Cβ * ϖ * old) (oldRootedTotal K c.CS' old ρ)) f := by
+  change ∀ v, .inr v ∈ StepGroup.occurringVertices h F.toDressedLoopForm Q →
+    ∀ x ∈ U, H v x ≤ F.toDressedLoopForm.polymerActivityBound r r₁ (PolymerGrid.cKP r)
+      ϖ ρ ca v at hH
   subst ρ
   have hn := (Nat.le_of_succ_le h).trans hZ.k_le_sub_level
   have hγ := hZ.isStepLoops (r := Z.setting.K - q - (n + 1)) h
@@ -304,16 +326,17 @@ theorem InductiveStepData.exists_sizeBound_oldForm
       (TermGroup Z.setting.cubeSystem (Z.setting.loopPath D.isLevel.le E)
         (Nat.le_of_succ_le h)) → X → ℝ≥0∞}
     (hH : ∀ v, .inr v ∈ StepGroup.occurringVertices h (D.oldForm i).toDressedLoopForm Q →
-      ∀ x ∈ U, H v x ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
-        Real.exp (-(markedPolymerRate r - PolymerGrid.cKP r) * #v.polymer) *
-        Real.exp (-componentRate L r r₁ * #(v.components.sup id)) *
-        ∏ W ∈ v.touched, ((D.oldForm i).toDressedLoopForm.stepNorm W).toReal)) :
+      ∀ x ∈ U, H v x ≤
+        activity[(D.oldForm i).toDressedLoopForm, L, r, r₁, PolymerGrid.cKP r, ϖ, ρ, ca, v]) :
     ∃ f : StepGroup h (D.oldForm i).toDressedLoopForm Q → ℝ, (∀ g, 0 ≤ f g) ∧
       (∀ g Δ, g.IsMadeAt (.inr Δ) →
         ENNReal.ofReal (f g) = g.groupProduct τ (g.factorProduct U
           (fun x ↦ Cubes.clusterWeight Q (V x)) (Cubes.clusterWeight Q V₀) H)) ∧
       StepGroup.SizeBound c.ν (extentRate c.ν Λ)
         (sizeBoundTotal c.ν (A * ρ) (Cβ * ϖ * old) (oldRootedTotal K c.CS' old ρ)) f := by
+  change ∀ v, .inr v ∈ StepGroup.occurringVertices h (D.oldForm i).toDressedLoopForm Q →
+    ∀ x ∈ U, H v x ≤ (D.oldForm i).toDressedLoopForm.polymerActivityBound r r₁
+      (PolymerGrid.cKP r) ϖ ρ ca v at hH
   exact D.isInductiveStepSetting.exists_sizeBound_of_isFullyDressed i Q
     (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.toIsFullyDressed hi hs hsize hΛ hQ
     r r₁ ϖ old ρ ca K J A Cβ hr hc hϖ hca hρ he hK hJ hA hβ hsmall hocc htot hτ V V₀ h₀ hU hH
