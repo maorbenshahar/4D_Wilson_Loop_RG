@@ -448,6 +448,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.wrapProduction_le.{0}
   -- Use the fine-site diameter in Supplement `prop:operation-groups`(iv) for the extent
   -- in `eq:operation-production`, before charging the cube count in the weight.
+  have _ := @Blocks.cast_dinfDiam_le_iff
   have _ := @InsertionGroup.extent_le_of_operation_diameter.{0}
   have _ := @TermGroup.extent_le_of_made_diameter.{0}
   -- Supplement `eq:operation-production` pays for reference subtraction and the two

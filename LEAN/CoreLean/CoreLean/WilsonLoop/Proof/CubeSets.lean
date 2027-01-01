@@ -41,6 +41,8 @@ scale `k + 1`, the body meets at most `625 (1 + #X_W / L)` cubes of `π_{k+1}`, 
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.Cubes.IsTouchConn.dinfDiam_unionSites_le`: the diameter of a touch-connected
+  union of cubes.
 * `CoreLean.WilsonLoop.TermGroup.reach_le_size`: [WL] `eq:member-cube-set`, the first bound.
 * `CoreLean.WilsonLoop.TermGroup.mul_card_meeting_body_le`: the body meets at most
   `625 (1 + #X_W / L)` cubes of `π_{k+1}`.
@@ -127,6 +129,13 @@ theorem IsStepLoops.card_placeCubes_and_traversals_le {n m s a M : ℕ} [NeZero 
     rw [add_mul, one_mul, hg, Nat.cast_mul]
     exact add_le_add (le_of_eq (by field_simp)) hm
 
+/-- **The diameter of a touch-connected union of `n` cubes** is at most `n` sides of the grid
+([WL] `lem:coarse-cubes`, the first statement), between arbitrary fine sites. -/
+theorem Cubes.IsTouchConn.dinfDiam_unionSites_le {n : ℕ} [NeZero n] {g : CubeGrid n}
+    {X : Finset g.Idx} (hX : IsTouchConn X) : dinfDiam (g.unionSites X) ≤ #X * g.side :=
+  dinfDiam_le_iff.2 fun _ hx _ hy ↦
+    hX.dinf_le_card_mul_side (mem_unionSites.1 hx) (mem_unionSites.1 hy)
+
 namespace TermGroup
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k : ℕ}
@@ -212,8 +221,7 @@ group of each other. -/
 theorem dinfDiam_unionSites_domain_le (hX : IsTouchConn W.2.domain) :
     dinfDiam ((C.groupGrid hk W.1).unionSites W.2.domain) ≤
       #W.2.domain * (C.groupGrid hk W.1).side :=
-  dinfDiam_le_iff.2 fun _ hx _ hy ↦
-    hX.dinf_le_card_mul_side (mem_unionSites.1 hx) (mem_unionSites.1 hy)
+  hX.dinfDiam_unionSites_le
 
 /-- **The reach of a group with a touch-connected domain**: `d(W) ≤ #X_W M L^j + 16 M` in fine
 units, for a group made at the step `j`. -/
