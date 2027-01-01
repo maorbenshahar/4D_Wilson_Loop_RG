@@ -112,6 +112,7 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDiffere
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
@@ -720,6 +721,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_affine_counterterms : True := by
   have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
   have _ := @affineActionHessian_eq
+  -- [WL] `lem:infinite-volume`(ii) on consecutive covers, given matching steps.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.MatchingStep.agreeOnSmallDomains
   have _ := @cellIdentity_infiniteVolume
   have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
   have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
