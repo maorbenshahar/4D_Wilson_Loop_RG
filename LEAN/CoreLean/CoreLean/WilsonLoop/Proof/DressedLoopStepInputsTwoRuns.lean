@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
@@ -428,6 +429,15 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.sample_le_normB
   have _ := @TwoRunStep.sample_le_normA
   have _ := @TwoRunStep.gradU_transport_le_normB
+  -- The quadratic term of `eq:parameter-residual`: the difference of the operators `Δ^{(2)}` of the
+  -- two runs, paired with a `1`-form of run A, the symmetry of the forms `𝖢^{(2)}` which it uses,
+  -- and the datum `ν_δ` on the layers of run B, which are those of run A.
+  have _ := @TwoRunStep.pairForm1_firstFormLiftT
+  have _ := @TwoRunStep.pairForm1_quadratic_defect_eq
+  have _ := @TwoRunStep.exists_retainedTripleSetQuadratic_symm
+  have _ := @Lattices.SeqDom.IsLocalShift.layerBond_bijective
+  have _ := @TwoRunStep.exists_layer_datum_eq
+  have _ := @TwoRunStep.exists_rowsA_eq
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
