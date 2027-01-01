@@ -6166,6 +6166,7 @@ public import CoreLean.WilsonLoop.Proof.OperationTransportCost
 public import CoreLean.WilsonLoop.Proof.OrdinarySpecies
 public import CoreLean.WilsonLoop.Proof.OuterFieldTransport
 public import CoreLean.WilsonLoop.Proof.PairExponents
+public import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.PairSoftShells
 public import CoreLean.WilsonLoop.Proof.PairedBoxDiff
