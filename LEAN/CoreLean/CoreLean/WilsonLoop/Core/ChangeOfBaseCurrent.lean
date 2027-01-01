@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.RetainedBackgroundMovedDataBound
-public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
 public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 
 /-!
@@ -20,9 +20,9 @@ public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 
 `MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the transposed lift, which is formed
 with the pairing of all matrices, preserves `𝔤ᶜ`. By duality this is the statement
-`trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. One statement is open:
-`ChangeOfBase.exists_norm_defect_p_le` is the estimate of `p_Δ`, the last part of the proof of
-Supplement `lem:change-of-base`(iii).
+`trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. The estimate of `p_Δ` uses the
+open coarse comparison `ChangeOfBase.exists_norm_coarseChange_sub_le` of Supplement
+`lem:change-of-base`(iii).
 
 ## References
 
@@ -69,63 +69,14 @@ namespace WilsonLoop
 
 variable {G : GaugeGroup N}
 
-/-- A bond is an interior bond of a set which contains the sites within two steps of its first
-end. -/
-theorem mem_innerBondsIn_of_dinf_le {n : ℕ} [NeZero n] {D : Finset (Site n)} {x : Site n}
-    (key : ∀ w, dinf w x ≤ 2 → w ∈ D) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D := by
-  have h₁ (ν : Fin 4) (w : Site n) : dinf (w + unit _ ν) w ≤ 1 := dinf_add_unit w ν
-  have h₂ (ν : Fin 4) (w : Site n) : dinf (w - unit _ ν) w ≤ 1 := dinf_sub_unit w ν
-  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨key _ (by simp), key _ ?_,
-    key _ ?_, key _ ?_⟩, plaqCorners_subset_iff.2 ⟨key _ ?_, key _ ?_, key _ ?_, key _ ?_⟩⟩
-  · exact (h₁ _ _).trans (by omega)
-  · exact (h₁ _ _).trans (by omega)
-  · exact (dinf_triangle _ (x + unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₁ _ _))
-  · exact (h₂ _ _).trans (by omega)
-  · simp
-  · exact (dinf_triangle _ (x - unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₂ _ _))
-  · rw [sub_add_cancel]
-    exact (h₁ _ _).trans (by omega)
-
 namespace ChangeOfBase
 
 variable {h m k : ℕ} [NeZero h] [NeZero m] {β c : ℝ}
 
 local notation "Fine" => nn h m (k + 1) 0
 local notation "Coarse" => nn h m (k + 1) 1
-local notation "liftSite" => up h m (k + 1) 0
-local notation "L" => (2 * h + 1 : ℕ)
 local notation "fine" => grid h m (k + 1)
 local notation "coarse" => grid h m k
-
-omit [NeZero h] [NeZero m] in
-/-- The third averaged form is the transposed lift of `p` (Supplement `lem:form-lift`(iv)). -/
-theorem averageForms_p (W : Config N Fine) (F : SecondEntryForms N Fine) :
-    (averageForms W F).p = straightLiftT W (Nat.succ_pos k) ⊤ F.p := by
-  have hL : ((L : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : L ≠ 0)
-  apply sub_eq_zero.1
-  apply (pairForm1_nondegenerate (by positivity : (0 : ℝ) < L)).1
-  intro B
-  rw [map_sub, LinearMap.sub_apply, straightLiftT, pairForm1_stepTranspose, averageForms,
-    transpose_spec, Complex.ofReal_natCast, mul_inv_cancel₀ (by exact_mod_cast hL), sub_self]
-
-/-- **The estimate of `p_Δ`** (Supplement `lem:change-of-base`(iii), "the form `p_Δ`"): at the
-bonds based in `S`, `a_j³‖p_Δ‖ ≤ C (a₀ / a_j)^β ϱ γ`. In the local gauge at the site the lifted
-commutator terms of the fine lattice and those of the coarse lattice are both close to
-`i Σ_ν [A'_ν, K_{νμ}] - i [A'_μ, ψ]` at the site (`eq:change-of-base-commutator`). -/
-theorem exists_norm_defect_p_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
-    [NeZero h] {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
-    ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
-      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ y ∈ D.S, ∀ μ,
-        (grid h m k).spacing D.j ^ 3 * ‖D.defect.p μ y‖ ≤
-          C * ((grid h m k).spacing 0 / (grid h m k).spacing D.j) ^ β * D.ρ * D.γ := by
-  -- The transposed lifts at the two fields, and on the nearly constant commutators; the
-  -- expansion of the change of transport.
-  have _ := @exists_norm_straightLiftT_sub_le
-  have _ := @exists_norm_straightLiftT_sub_const_le
-  have _ := @norm_changeOfBaseE_add_commutator_le
-  have _ := @Ds2_sub_Ds2_expMul
-  have _ := @D0_sub_D0_expMul
-  sorry
 
 /-! ### The values of `p_Δ` -/
 
@@ -166,25 +117,6 @@ theorem exists_averages_mem [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
 namespace Data
 
 variable {D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c}
-
-/-- The sites within `5L` fine bonds of a site of the neighbourhood lie in `X`. -/
-theorem mem_X_of_dinf_le {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
-    (hx : dinf x (liftSite z) ≤ 5 * L) : x ∈ D.X := by
-  have e : x = ofs (liftSite z) fun i ↦ (x i - liftSite z i).valMinAbs := by
-    funext i
-    simp [ofs]
-  rw [e]
-  refine ofs_mem_X hz fun i ↦ ?_
-  have := dinf_le_iff.1 hx i
-  rw [cd] at this
-  rw [Int.abs_eq_natAbs]
-  exact_mod_cast this
-
-/-- The bonds which the transposed lift reads are interior bonds of `X`. -/
-theorem mem_innerBondsIn_X {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
-    (hx : dinf x (liftSite z) ≤ 9 * h + 3) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D.X :=
-  mem_innerBondsIn_of_dinf_le (fun w hw ↦
-    mem_X_of_dinf_le hz ((dinf_triangle w x _).trans (by omega))) κ
 
 variable (D) in
 /-- The form `p''` has its values in `𝔤ᶜ` at the interior bonds

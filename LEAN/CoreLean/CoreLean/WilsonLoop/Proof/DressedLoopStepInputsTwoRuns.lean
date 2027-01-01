@@ -947,6 +947,10 @@ theorem twoRunInputs_change_of_base : True := by
   have _ :=
     @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
   have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily
+  -- Supplement `lem:change-of-base`(iii), the lift and fine commutator in one local gauge.
+  have _ := @ChangeOfBase.straightLiftT_gauge_of_near
+  have _ := @ChangeOfBase.Data.norm_fineChange_sub_le
+  have _ := @ChangeOfBase.exists_norm_defect_p_le
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
