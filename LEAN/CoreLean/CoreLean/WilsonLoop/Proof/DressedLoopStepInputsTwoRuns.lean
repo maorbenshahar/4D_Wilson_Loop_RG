@@ -571,6 +571,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.differentiableAt_firstRemainder
   have _ := @exists_norm_firstRemainder_le_of_setting
   have _ := @fieldBounds_of_norm_le
+  -- The base on `X'⁺` satisfies the conditions (i)–(iii) of Core `def:pair-space`.
+  have _ := @RetainedSmallField.PairBox.of_cthickening
+  have _ := @RetainedSmallField.boxGauge_restrictSupport_of_finer
+  have _ := @RetainedSmallField.hs_plaq_expMul_sub_one_le_of_plaqIn
+  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pairConditions_plusDomain
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
