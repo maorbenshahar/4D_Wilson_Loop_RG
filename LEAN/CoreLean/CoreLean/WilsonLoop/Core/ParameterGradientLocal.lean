@@ -14,6 +14,7 @@ import CoreLean.RetainedTripleSetCubicLocality
 import CoreLean.WilsonLoop.Core.FinerGauge
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 import CoreLean.WilsonLoop.Core.ParameterGradientFormula
+import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 
 /-!
@@ -218,10 +219,7 @@ private theorem quadratic_congr (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
       ContDiffAt ℂ 2 (remMap T (fun _ ↦ True) logU U b) 0)
     (hU : ∀ μ, ∀ x ∈ bondsOf Y μ, U μ x = U' μ x) (hA : ∀ μ, ∀ x ∈ bondsOf Y μ, A μ x = A' μ x) :
     retainedTripleSetQuadratic Zσ U A A = retainedTripleSetQuadratic Zσ U' A' A' := by
-  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM :=
-    calc 2 * T.L ≤ 12 * T.L := Nat.mul_le_mul_right _ (by norm_num)
-      _ ≤ T.R := E.hR
-      _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)
+  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM := by exact_mod_cast E.two_mul_L_le
   have hn := level_size_all T (by have := T.mM_le; omega)
   have hform : retainedTripleSetQuadratic Zσ U A A = retainedTripleSetQuadratic Zσ U A' A' := by
     funext b
@@ -296,9 +294,7 @@ private theorem projection_congr (hXX : ∀ μ, ∀ x ∈ bondsOf Y μ, X μ x =
     ∀ μ, ∀ x ∈ bondsOf Y μ,
       (retainedLieProjection hG X).val μ x = (retainedLieProjection hG X').val μ x := by
   intro μ x hx
-  change (bondsOf Set.univ μ).indicator (fun y ↦ piProj hG (X μ y)) x =
-    (bondsOf Set.univ μ).indicator (fun y ↦ piProj hG (X' μ y)) x
-  simp only [Set.indicator, hXX μ x hx]
+  rw [retainedLieProjection_apply, retainedLieProjection_apply, hXX μ x hx]
 
 /-- **The gradient `𝖭` at an interior bond of `Y(σ)` reads the quadruple and the form in `Y(σ)`**
 (Core `def:operator-triple`, `def:potential`(iii)), where the linearising map is analytic.  The
@@ -416,8 +412,7 @@ theorem isGradientSourceAt_of_analyticAt_of_interior (hE : E.HasWalkTerms) (hL :
   let Φ' : Quad T N := ⟨fun ν y ↦ if y ∈ bondsOf Y ν then Φ.U ν y else 1, Φ.K, Φ.ψ, Φ.p⟩
   have hV : ∀ ν, ∀ y ∈ bondsOf Y ν, Φ'.U ν y = Φ.U ν y := fun ν y hy ↦ ite_eq_left hy
   have hP : ∀ ν, ∀ y ∈ bondsOf Y ν, (retainedLieProjection hG X).val ν y = X ν y := fun ν y hy ↦ by
-    change (bondsOf Set.univ ν).indicator (fun z ↦ piProj hG (X ν z)) y = X ν y
-    rw [Set.indicator_of_mem (show y ∈ bondsOf Set.univ ν from ⟨trivial, trivial⟩)]
+    rw [retainedLieProjection_apply]
     exact RelativeAverage.piProj_self hG (hX ν y hy)
   have hΦ : Φ.EqOn Φ' Y := ⟨fun _ _ ↦ rfl, fun ν y hy hy' ↦ ⟨(hV ν y ⟨hy, hy'⟩).symm, rfl⟩,
     fun _ _ _ _ _ _ _ ↦ rfl⟩

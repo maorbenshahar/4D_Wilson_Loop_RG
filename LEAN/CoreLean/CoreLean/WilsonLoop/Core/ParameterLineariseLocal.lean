@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
 import CoreLean.CubeRepCharts
 import CoreLean.LAFieldCongr
 import CoreLean.ParamLocF
+import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 
 /-!
 # The linearising map reads the quadruple and the form in `Y(σ)`
@@ -40,7 +41,7 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.ParameterFamilies
+namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex WalkLocal WalkFamilies SequenceOperators
   BlockFormDirichlet BlockFormDirichlet.LayerBump RetainedVariational RetainedSmallField
@@ -49,6 +50,17 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {T : SeqDom} 
   {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ Φ' : Quad T N}
   {X X' : Form1 N (SequenceAverages.N0 T)}
+
+omit [NeZero N] in
+/-- The projection of a one-form to the forms with values in `𝔤ᶜ` acts at each bond (Core
+`def:operator-triple`). -/
+theorem retainedLieProjection_apply (hG : G.LieInput) (X : Form1 N (SequenceAverages.N0 T))
+    (μ : Fin 4) (x : Site (SequenceAverages.N0 T)) :
+    (retainedLieProjection hG X).val μ x = piProj hG (X μ x) := by
+  change (bondsOf Set.univ μ).indicator (fun y ↦ piProj hG (X μ y)) x = piProj hG (X μ x)
+  exact Set.indicator_of_mem (show x ∈ bondsOf Set.univ μ from ⟨trivial, trivial⟩) _
+
+namespace ParameterFamilies
 
 /-- An operator with parameters is the same at two quadruples which agree in `Y(σ)`: the walks with
 a nonzero parameter run there (Core `lem:walk-expansion-parameters`(ii)). -/
@@ -93,10 +105,7 @@ theorem layerAverageSupport_subset_bondsOf (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
     (b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ))
     {e : Site (SequenceAverages.N0 T) × Fin 4} (he : e ∈ layerAverageSupport T b.val) :
     e.1 ∈ bondsOf (YSigma (S := T) m n Yc σ) e.2 := by
-  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM :=
-    calc 2 * T.L ≤ 12 * T.L := Nat.mul_le_mul_right _ (by norm_num)
-      _ ≤ T.R := E.hR
-      _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)
+  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM := by exact_mod_cast E.two_mul_L_le
   have hb : b.val.val.2.1 ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) :=
     retainedTripleSet_mem_enlargement b.property
       (by rw [dist_self]; exact (SequenceAverages.a0_pos T).le)
@@ -113,10 +122,7 @@ theorem remainder_congr (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L) {U U' : Config N (
     (hX : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, X μ x = X' μ x) :
     retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U X =
       retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U' X' := by
-  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM :=
-    calc 2 * T.L ≤ 12 * T.L := Nat.mul_le_mul_right _ (by norm_num)
-      _ ≤ T.R := E.hR
-      _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)
+  have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM := by exact_mod_cast E.two_mul_L_le
   funext b
   have hcube {z : Site (SequenceAverages.N0 T)}
       (hz : T.ef z ∈ retainedTripleSetCube b.val.val.2.1) : z ∈ YSigma (S := T) m n Yc σ := by
@@ -141,9 +147,7 @@ theorem linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
     refine remainder_congr hE.three_le hL (fun μ x hx ↦ (hΦ.2.1 μ x hx.1 hx.2).1) fun μ x hx ↦ ?_
     rw [operators_congr hE hΦ]
     refine congrArg (· - ((E.operators Yc σ s Φ').H ν).val μ x) ?_
-    change (bondsOf Set.univ μ).indicator (fun y ↦ piProj hG (X μ y)) x =
-      (bondsOf Set.univ μ).indicator (fun y ↦ piProj hG (X' μ y)) x
-    simp only [Set.indicator, hX μ x hx]
+    rw [retainedLieProjection_apply, retainedLieProjection_apply, hX μ x hx]
   have key : ∀ p q : (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) →
       Matrix (Fin N) (Fin N) ℂ) → Prop, p = q →
       (open Classical in if h : ∃ ν, p ν then h.choose else 0) =
@@ -165,4 +169,6 @@ theorem analyticAt_linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
   rw [heq]
   exact h.comp_of_eq (analyticAt_id.add analyticAt_const) (add_sub_cancel X X')
 
-end CoreLean.WilsonLoop.ParameterFamilies
+end ParameterFamilies
+
+end CoreLean.WilsonLoop
