@@ -159,7 +159,9 @@ theorem sum_formDist_le {r : ℝ} (hr : 0 < r) (hr' : r ≤ 1)
     rw [s.fine_Γ_succ] at hΓ
     exact Or.inl (S.mem_BF.mpr ⟨j, Nat.le_of_succ_le_succ hj, hΓ.1⟩)
 
-private theorem exists_fine_center (y : BD S s.dir) :
+/-- A retained coarse block has a fine centre with the same position, shifted shell
+and spacing in Supplement `def:two-local-sequences`. -/
+theorem exists_fine_center (y : BD S s.dir) :
     ∃ w : I, s.fine.ef w = S.ef y ∧ s.formShell w = S.toDomSeq.sc y ∧
       s.formSpacing w = sp S.L S.k (S.toDomSeq.sc y) := by
   obtain ⟨hy, hD⟩ := (mem_BD S).mp y.2
@@ -176,7 +178,8 @@ private theorem exists_fine_center (y : BD S s.dir) :
   · simp [formShell, hj']
   · exact (congrArg (sp S.L (S.k + 1)) hj').trans (S.sp_shift _)
 
-private theorem formSpacing_eq (w : I) :
+/-- The spacing for [WL] `lem:shell-reduction` in terms of the shifted shell. -/
+theorem formSpacing_eq (w : I) :
     s.formSpacing w = (S.L : ℝ) ^ (s.formShell w : ℝ) * eta S.L S.k := by
   have hL : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
   simp only [formSpacing, formShell, sp, eta, Int.cast_sub, Int.cast_natCast, Int.cast_one,
@@ -378,7 +381,7 @@ open Lattices.SeqDom.IsLocalShift
 /-- The two legs of [WL] `eq:shell-reduction-general` with one product fibre
 for the three sources. This is the analytic part of `shell_reduction` without
 its ambient inverse identities, which fail for compressed propagators. -/
-theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module ℂ F]
+private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module ℂ F]
     {E : Type} [NormedAddCommGroup E] [Module ℂ E]
     {T : (Site (SequenceAverages.N0 s.fine) → F) →ₗ[ℂ] Site (SequenceAverages.N0 S) → E}
     {β δ₀ K M : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ₀ ∈ Set.Ioc (0 : ℝ) 1)

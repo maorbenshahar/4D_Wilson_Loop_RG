@@ -1,9 +1,12 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FormGalerkin
-import all CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.SequenceSymmetry
+import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+import CoreLean.WilsonLoop.Core.NestedScalarProjection
 import CoreLean.WilsonLoop.Core.PullBackPairs
+import CoreLean.WilsonLoop.Core.StepOperators
+import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
 /-!
 # The scalar Galerkin error of two local sequences
@@ -17,6 +20,7 @@ import CoreLean.WilsonLoop.Core.PullBackPairs
 
 ## Main statements
 
+* `HasScalarGalerkinEstimates.exists_estimates` gives a constant for fixed data.
 * `scalarGalerkinError_eq` tests the scalar defect against the transported lift.
 * `scalarGalerkin_of_scalarDefect_fullRate` gives the rate `δ₀ / 3` on retained output blocks.
 * `scalarGalerkin_of_scalarDefect` gives the version with the one-form rate and thresholds.
@@ -149,6 +153,149 @@ structure HasScalarGalerkinEstimates (β δ₀ K : ℝ) : Prop where
         ((s.formSpacing y + s.formSpacing y ^ 2 / s.formSpacing w) *
           exp (-(δ₀ * s.formDist y v))))
 
+section
+
+variable {s hG U D} {β δ₀ δ K K' C : ℝ}
+
+/-- The estimates persist at smaller decay rates and larger nonnegative constants
+in Supplement `prop:data-operators`(i). -/
+theorem HasScalarGalerkinEstimates.mono (h : s.HasScalarGalerkinEstimates hG U D β δ₀ K)
+    (hδ : δ ≤ δ₀) (hK : 0 ≤ K) (hKK : K ≤ K') :
+    s.HasScalarGalerkinEstimates hG U D β δ K' := by
+  have hℓ (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
+  have hK' := hK.trans hKK
+  refine ⟨h.unitA, h.unitB, h.average, h.lift, fun w g hg v ↦ (h.local_bound w g hg v).trans ?_,
+    h.lift_bound.mono fun y w ↦ ?_⟩
+  · have := hℓ v
+    have hd : 0 ≤ s.fine.dF v w := ENNReal.toReal_nonneg
+    gcongr
+  · have := hℓ y
+    have := hℓ w
+    refine mul_le_mul hKK (Finset.sum_le_sum fun v _ ↦ ?_)
+      (Finset.sum_nonneg fun _ _ ↦ by positivity) hK'
+    have := s.isShellDist_form.nonneg v w
+    have := s.isShellDist_form.nonneg y v
+    gcongr
+
+/-- Supplement `eq:scalar-galerkin-bound` on retained blocks of both sequences.
+On the output block the cut on the first term can be omitted. -/
+theorem HasScalarGalerkinBound.pointwise (h : s.HasScalarGalerkinBound hG U D β δ C)
+    (y) (hy : y ∈ BD S s.dir) (w) (hw : w ∈ BD s.fine D)
+    (g : B₀) (hg : Function.support g ⊆ ↑(Blk s.fine.toDomSeq (s.fine.toDomSeq.sc w) w))
+    (x) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) :
+    ‖firstQp U (GB g) x - GA (P g) x‖ ≤
+      C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
+        exp (-(δ / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))) * ‖g‖ := by
+  have hxD : x ∈ s.dir := ((mem_BD S).mp hy).2 x hx
+  have hb := h (y := ⟨y, hy⟩) (w := ⟨w, ((mem_BD _).mp hw).1⟩) hx hg (norm_nonneg g)
+    fun z _ ↦ norm_le_pi_norm g z
+  have he : P (GB g) x = firstQp U (GB g) x := Set.indicator_of_mem hxD _
+  rw [scalarGalerkinError_apply, Pi.sub_apply, he] at hb
+  exact hb
+
+/-- For the block tests in Supplement `eq:scalar-galerkin-bound`, a bound on the
+support controls the supremum norm. -/
+private theorem norm_le_of_supported {X F : Type*} [Fintype X] [SeminormedAddGroup F]
+    {f : X → F} {E : Set X} {M : ℝ} (hf : Function.support f ⊆ E)
+    (hM : 0 ≤ M) (hb : ∀ x ∈ E, ‖f x‖ ≤ M) : ‖f‖ ≤ M := by
+  refine (pi_norm_le_iff_of_nonneg hM).mpr fun x ↦ ?_
+  by_cases hx : x ∈ E
+  · exact hb x hx
+  · rw [Function.notMem_support.mp (mt (@hf x) hx), norm_zero]
+    exact hM
+
+/-- For a fixed operator, bound [WL] `eq:shell-norm` on each fine shell by the
+operator norms of the solution and its covariant difference. -/
+private theorem exists_shellNorm_le (hU : U.IsGaugeField) (hβ : 0 ≤ β) (T : B₀ →ₗ[ℂ] B₀) :
+    ∃ c : I → ℝ, ∀ (g : B₀) (v : I),
+      shellNorm B U β (T g) (s.fine.toDomSeq.sc v) (shellSites B v) ≤ c v * ‖g‖ := by
+  let dT := D0L (aC B) U ∘ₗ T
+  let a := ‖T.toContinuousLinearMap‖
+  let b := ‖dT.toContinuousLinearMap‖
+  have ha : 0 ≤ a := norm_nonneg _
+  have hb : 0 ≤ b := norm_nonneg _
+  refine ⟨fun v ↦ (s.formSpacing v)⁻¹ * a + b +
+    2 * ((S.L : ℝ) ^ s.fine.toDomSeq.sc v) ^ β * b, fun g v ↦ ?_⟩
+  have hℓ : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
+  have ht : ‖T g‖ ≤ a * ‖g‖ := T.toContinuousLinearMap.le_opNorm g
+  have hd : ‖dT g‖ ≤ b * ‖g‖ := dT.toContinuousLinearMap.le_opNorm g
+  rw [shellNorm, add_mul, add_mul, mul_assoc, mul_assoc]
+  refine add_le_add ((supOn_le_iff (by positivity)).mpr fun p _ ↦ ?_)
+    ((holderNormOn_le_iff (by positivity)).mpr fun μ x z γ _ hne hd₁ hγ ↦ ?_)
+  · exact add_le_add (mul_le_mul_of_nonneg_left ((norm_le_pi_norm _ p.2).trans ht)
+      (inv_nonneg.mpr hℓ.le)) ((norm_le_pi_norm _ p.2).trans ((norm_le_pi_norm _ p.1).trans hd))
+  · have hh := Transports.holderNorm_le_two_mul hU S.Lpos (s.fine.toDomSeq.sc v) hβ (dT g)
+    exact ((Transports.le_holderNorm μ hne hd₁ hγ).trans hh).trans
+      (mul_le_mul_of_nonneg_left hd (by positivity))
+
+open RelativeAverage in
+/-- For fixed data of Supplement `prop:data-operators`(i) on proper domains, assume
+unitary links and averaging transports, first-step transports in `G` and support of
+the lifted tests in `D`. The constant may depend on the fields and the lattice. -/
+theorem HasScalarGalerkinEstimates.exists_estimates [NeZero N] (hβ : 0 ≤ β)
+    (hU : U.IsGaugeField) (hV : (V).IsGaugeField)
+    (hWV : ∀ y ∈ detB S.toDomSeq, ∀ x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y,
+      (Wf S V y x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (hWU : ∀ y ∈ detB s.fine.toDomSeq, ∀ x ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc y) y,
+      (Wf B U y x : Mat) ∈ Matrix.unitaryGroup (Fin N) ℂ)
+    (ht : ∀ y x, trans U (up (hS S) S.mT (S.k + 1) 0 y) (hS S) x ∈ G.carrier)
+    (hgeo : ∀ X : A₀, Function.support (firstLift U (PA X)) ⊆ D)
+    (hdir : s.dir ≠ Set.univ) (hD : D ≠ Set.univ) :
+    ∃ K, 0 < K ∧ s.HasScalarGalerkinEstimates hG U D β δ₀ K := by
+  obtain ⟨c, hc⟩ := exists_shellNorm_le (s := s) hU hβ (GB)
+  let T := GA ∘ₗ s.restrictQpLinear U ∘ₗ s.scalarSourceMap U
+  let a := ‖T.toContinuousLinearMap‖
+  let q (v w : I) := s.formSpacing v * exp (-(δ₀ * s.fine.dF v w))
+  let m (y w : I) := ∑ v : I, exp (-(δ₀ * s.formDist v w)) *
+    ((s.formSpacing y + s.formSpacing y ^ 2 / s.formSpacing w) * exp (-(δ₀ * s.formDist y v)))
+  have hℓ (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
+  have hq (v w) : 0 < q v w := by
+    have := hℓ v
+    positivity
+  have hm (y w) : 0 < m y w := by
+    have := hℓ y
+    have := hℓ w
+    exact Finset.sum_pos (fun _ _ ↦ by positivity) ⟨y, Finset.mem_univ _⟩
+  -- Both weights are positive, so one constant bounds both ratios on the finite set of pairs.
+  obtain ⟨R, hR⟩ := Finite.bddAbove_range fun p : ↥I × ↥I ↦
+    max (c p.1 / q p.1 p.2) (a / m p.1 p.2)
+  have hK (v w : I) : max (c v / q v w) (a / m v w) ≤ max 1 R :=
+    (hR ⟨(v, w), rfl⟩).trans (le_max_right _ _)
+  have hfix {n : ℕ} (E : Set (Site n)) (f : Form0 N n) (hf : ∀ x ∈ E, f x ∈ G.lieC)
+      (hs : Function.support f ⊆ E) : piF0 hG E f = f := by
+    funext x
+    change E.indicator (fun y ↦ piProj hG (f y)) x = f x
+    by_cases hx : x ∈ E
+    · rw [Set.indicator_of_mem hx, piProj_self hG (hf x hx)]
+    · rw [Set.indicator_of_notMem hx, Function.notMem_support.mp (mt (@hs x) hx)]
+  refine ⟨max 1 R, lt_of_lt_of_le one_pos (le_max_left _ _),
+    BlockFormDirichlet.unitG'_of_ne_univ S hG hdir hV hWV,
+    BlockFormDirichlet.unitG'_of_ne_univ B hG hD hU hWU, ?_, ?_, ?_, ?_⟩
+  · intro v hv
+    refine hfix _ _ (fun x hx ↦ ?_) Set.support_indicator_subset
+    rw [show P v x = firstQp U v x from Set.indicator_of_mem hx _]
+    exact blockAvg_mem_lieC hG (ht x) (l := v) fun _ ↦ hv ▸ QLieC.piF0_mem hG D v _
+  · intro X
+    refine hfix _ _ (fun x _ ↦ ?_) (hgeo X)
+    change (∑ p : Site (nn (hS S) S.mT (S.k + 1) 1) × BlockPaths.Pts (hS S), _) ∈
+      G.lieCSubmodule hG
+    refine (G.lieCSubmodule hG).sum_mem fun p _ ↦ ?_
+    split_ifs
+    · exact Ad_mem_lieC_of_mem G (G.carrier.inv_mem (ht _ _)) (QLieC.piF0_mem hG s.dir X _)
+    · exact (G.lieCSubmodule hG).zero_mem
+  · intro w g _ v
+    have h := (div_le_iff₀ (hq v w)).mp (max_le_iff.mp (hK v w)).1
+    refine (hc g v).trans ((mul_le_mul_of_nonneg_right h (norm_nonneg g)).trans_eq ?_)
+    unfold q
+    ring
+  · intro y w x _ f hf M hM hfM
+    have h := (div_le_iff₀ (hm y w)).mp (max_le_iff.mp (hK y w)).2
+    have ht : ‖T f‖ ≤ a * ‖f‖ := T.toContinuousLinearMap.le_opNorm f
+    exact ((norm_le_pi_norm _ x).trans ht).trans (mul_le_mul h
+      (norm_le_of_supported hf hM hfM) (norm_nonneg _) ((norm_nonneg _).trans h))
+
+end
+
 variable [NeZero N]
 
 /-- The cut transpose of Supplement `lem:two-run-averages`(iii) on compressed tests. -/
@@ -237,49 +384,6 @@ def scalarGalerkinConst (L : ℕ) (β r K C : ℝ) : ℝ :=
 
 variable {s hG U D}
 
-/-- Reduction to a source with the pointwise bound of [WL] `eq:leg-two`. Absorb
-the scalar defect coefficient into the size of the input to the shell estimate. -/
-private theorem scalarGalerkin_of_shell_bound {β δ₀ K C r : ℝ} (hK : 0 < K)
-    (h : s.HasScalarGalerkinEstimates hG U D β δ₀ K)
-    (hdef : s.HasScalarDefectSources U D 1 β C)
-    (hbound : ∀ (y z : I) x, x ∈ s.sharedSites y → ∀ (M : ℝ), 0 ≤ M → ∀ f : Src,
-      (∀ w i, i ∈ s.fineSites w → ‖f i‖ ≤ K * shellWeight S.L β (s.formShell w) *
-        (K * M * s.formSpacing w * exp (-(δ₀ * s.fine.dF w z)))) →
-      ‖GA (P (s.scalarSourceMap U f)) x‖ ≤ formGalerkinConst S.L β r K *
-        (S.L : ℝ) ^ (-β * s.formShell y) * s.formSpacing y ^ 2 *
-        exp (-(r / 3 * s.formDist y z)) * M) :
-    s.HasScalarGalerkinBound hG U D β r (scalarGalerkinConst S.L β r K C) := by
-  intro y z x hx g hg M hM hgM
-  obtain ⟨w, hw, hm, hℓ⟩ := s.exists_fine_center y
-  have hx' : x ∈ s.sharedSites w := ⟨y, y.2, hw.symm, hx⟩
-  have hnorm : ‖g‖ ≤ M := by
-    refine (pi_norm_le_iff_of_nonneg hM).mpr fun i ↦ ?_
-    by_cases hi : i ∈ s.fineSites z
-    · exact hgM i hi
-    · rw [Function.notMem_support.mp (mt (@hg i) hi), norm_zero]
-      exact hM
-  obtain ⟨f, he, hf⟩ := s.exists_scalarGalerkin_source hG U D h hdef g
-  have hc : 0 ≤ |C| / K := by positivity
-  have hs (v i) (hi : i ∈ s.fineSites v) :
-      ‖f i‖ ≤ K * shellWeight S.L β (s.formShell v) *
-        (K * (|C| / K * M) * s.formSpacing v * exp (-(δ₀ * s.fine.dF v z))) := by
-    have hpos : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
-    have hwgt : 0 ≤ shellWeight S.L β (s.formShell v) := shellWeight_nonneg (by positivity)
-    refine (hf v i hi).trans ?_
-    calc
-      _ ≤ |C| * shellWeight S.L β (s.formShell v) *
-          (K * M * s.formSpacing v * exp (-(δ₀ * s.fine.dF v z))) := by
-        refine mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self C) hwgt)
-          ((h.local_bound z g hg v).trans ?_) (shellNorm_nonneg ..) (by positivity)
-        gcongr
-      _ = _ := by field_simp
-  have hb := hbound w z x hx' _ (mul_nonneg hc hM) f hs
-  rw [hm, hℓ, formDist, hw, Int.cast_natCast] at hb
-  rw [he]
-  refine hb.trans_eq ?_
-  unfold scalarGalerkinConst
-  ring
-
 /-- Count both intermediate blocks in [WL] `eq:lift-tails` and `eq:leg-two` in a
 single application of Supplement `lem:shell-composition`. The shell of the pair
 `(w, v)` is that of the source block `w`, reached through the lifted row at `v`. -/
@@ -349,27 +453,42 @@ theorem scalarGalerkin_of_scalarDefect_fullRate {β δ₀ K C : ℝ}
     (h : s.HasScalarGalerkinEstimates hG U D β δ₀ K)
     (hdef : s.HasScalarDefectSources U D 1 β C) :
     s.HasScalarGalerkinBound hG U D β δ₀ (scalarGalerkinConst S.L β δ₀ K C) := by
-  refine scalarGalerkin_of_shell_bound hK h hdef ?_
-  intro y z x hx M hM f hf
-  have hℓ (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
-  have hw (v) : 0 ≤ shellWeight S.L β (s.formShell v) := shellWeight_nonneg (by positivity)
-  have hs (v i) (hi : i ∈ s.fineSites v) : ‖f i‖ ≤ K * shellWeight S.L β (s.formShell v) *
-      (K * M * s.formSpacing v * exp (-(δ₀ * s.formDist v z))) := by
+  intro y z x hx g hg M hM hgM
+  obtain ⟨w, hw, hm, hℓ⟩ := s.exists_fine_center y
+  have hx' : x ∈ s.sharedSites w := ⟨y, y.2, hw.symm, hx⟩
+  have hnorm := norm_le_of_supported hg hM hgM
+  obtain ⟨f, he, hf⟩ := s.exists_scalarGalerkin_source hG U D h hdef g
+  -- Absorb the defect coefficient into the input size for the two shell sums.
+  have hc : 0 ≤ |C| / K * M := by positivity
+  have hpos (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
+  have hwgt (v) : 0 ≤ shellWeight S.L β (s.formShell v) := shellWeight_nonneg (by positivity)
+  have hs (v i) (hi : i ∈ s.fineSites v) :
+      ‖f i‖ ≤ K * shellWeight S.L β (s.formShell v) *
+        (K * (|C| / K * M) * s.formSpacing v * exp (-(δ₀ * s.formDist v z))) := by
+    have := hpos v
+    have := hwgt v
+    have := hδ.1
     refine (hf v i hi).trans ?_
-    have hpos := hℓ v
-    have hwgt := hw v
-    have hδ₀ := hδ.1
-    gcongr
-    exact s.formDist_le v z
-  refine le_trans ?_ (sum_scalarLift_le (s := s) y z hβ hδ hK hM hW hlog)
-  exact h.lift_bound.norm_le_sum_of_cover
-    (fun i ↦ ⟨⟨bc _ i, bc_mem_detB s.fine i⟩, mem_blk_bc s.fine i⟩)
-    (fun v ↦ mul_nonneg (mul_nonneg hK.le (hw v)) (mul_nonneg
-      (mul_nonneg (mul_nonneg hK.le hM) (hℓ v).le) (exp_pos _).le)) hs hx
+    calc
+      _ ≤ |C| * shellWeight S.L β (s.formShell v) *
+          (K * M * s.formSpacing v * exp (-(δ₀ * s.formDist v z))) := by
+        refine mul_le_mul (mul_le_mul_of_nonneg_right (le_abs_self C) (hwgt v))
+          ((h.local_bound z g hg v).trans ?_) (shellNorm_nonneg ..) (by positivity)
+        gcongr
+        exact s.formDist_le v z
+      _ = _ := by field_simp
+  rw [he]
+  refine le_trans ?_ ((sum_scalarLift_le (s := s) w z hβ hδ hK hc hW hlog).trans_eq ?_)
+  · exact h.lift_bound.norm_le_sum_of_cover
+      (fun i ↦ ⟨⟨bc _ i, bc_mem_detB s.fine i⟩, mem_blk_bc s.fine i⟩)
+      (fun v ↦ mul_nonneg (mul_nonneg hK.le (hwgt v)) (mul_nonneg
+        (mul_nonneg (mul_nonneg hK.le hc) (hpos v).le) (exp_pos _).le)) hs hx'
+  · rw [hm, hℓ, formDist, hw, Int.cast_natCast]
+    unfold scalarGalerkinConst
+    ring
 
-/-- Supplement `eq:scalar-galerkin-bound` from the scalar defect and the assumed
-one-run estimates. Using the weighted shell reduction of [WL] `lem:shell-reduction`
-gives the rate `formGalerkinRate δ₀ / 3` in place of the finite-range rate `δ₀ / 3`. -/
+/-- Supplement `eq:scalar-galerkin-bound` at the common rate of the scalar and
+one-form estimates. Apply the full-rate result with weakened one-run estimates. -/
 theorem scalarGalerkin_of_scalarDefect {β δ₀ K C : ℝ}
     (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ₀ ∈ Set.Ioc (0 : ℝ) 1) (hK : 0 < K)
     (hW : summationR1 S.L (1 / 3) (formGalerkinRate δ₀) ≤ S.toContSeq.RM)
@@ -378,20 +497,11 @@ theorem scalarGalerkin_of_scalarDefect {β δ₀ K C : ℝ}
     (hdef : s.HasScalarDefectSources U D 1 β C) :
     s.HasScalarGalerkinBound hG U D β (formGalerkinRate δ₀)
       (scalarGalerkinConst S.L β (formGalerkinRate δ₀) K C) := by
-  refine scalarGalerkin_of_shell_bound hK h hdef ?_
-  intro y z x hx M hM f hf
-  let u (v : I) := K * M * s.formSpacing v * exp (-(δ₀ * s.fine.dF v z))
-  refine norm_liftedSource_le (u := u) (z := z) (f := f) hβ hδ hK hM hW hlog
-    h.lift_bound (fun _ ↦ le_rfl) ?_ hx
-  intro v i hi
-  have hpos : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
-  have hwgt : 0 ≤ shellWeight S.L β (s.formShell v) := shellWeight_nonneg (by positivity)
-  refine (hf v i hi).trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg hK.le hwgt))
-  have hv := le_weightedShellNorm s.formDist s.formSpacing (δ₀ / 81) u v v
-  have hd : s.formDist v v = 0 := by
-    rw [formDist, Summation.ContSeq.dd, wdist_self, ENNReal.toReal_zero]
-  rw [hd, mul_zero, neg_zero, exp_zero, div_self hpos.ne', one_mul, one_mul] at hv
-  exact hv
+  have h₀ := hδ.1
+  have hr : formGalerkinRate δ₀ ≤ δ₀ :=
+    (min_le_right _ _).trans (div_le_self h₀.le (by norm_num))
+  exact scalarGalerkin_of_scalarDefect_fullRate hβ
+    ⟨by unfold formGalerkinRate; positivity, hr.trans hδ.2⟩ hK hW hlog (h.mono hr hK.le le_rfl) hdef
 
 end Lattices.SeqDom.IsLocalShift
 end CoreLean

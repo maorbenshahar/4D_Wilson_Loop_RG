@@ -244,6 +244,8 @@ theorem twoRunInputs_cell_cancellation : True := by
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
+  have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinEstimates.exists_estimates
+  have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinBound.pointwise
   have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect
   have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect_fullRate
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
