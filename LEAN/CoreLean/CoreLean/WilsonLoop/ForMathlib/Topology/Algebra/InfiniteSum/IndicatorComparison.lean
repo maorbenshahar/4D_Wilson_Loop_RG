@@ -7,8 +7,11 @@ import Mathlib.Algebra.Order.Group.Indicator
 /-!
 # Comparison of sums along an injection
 
-Mathlib candidates for `Mathlib/Topology/Algebra/InfiniteSum/Order.lean`,
-next to `tsum_comp_le_tsum_of_injective`.
+`tsum_indicator_le_tsum_of_injective` belongs beside `tsum_comp_le_tsum_of_injective`
+in `Mathlib/Topology/Algebra/InfiniteSum/Order.lean`.
+The bound for independent choices in [WL] `lem:group-weight`,
+`ENNReal.tsum_prod_le_prod_sum`, is a candidate for
+`Mathlib/Topology/Algebra/InfiniteSum/ENNReal.lean`.
 -/
 
 @[expose] public section

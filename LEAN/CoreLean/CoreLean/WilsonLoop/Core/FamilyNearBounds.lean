@@ -3,11 +3,10 @@ module
 public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.DomainTerms
 public import CoreLean.WilsonLoop.Core.FieldNearBounds
-public import CoreLean.WilsonLoop.Core.LevelSite
+public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.Core.PairSpaceNearTrivial
 public import CoreLean.WilsonLoop.Core.RegularDataBridge
 public import CoreLean.WilsonLoop.Core.SameNumbers
-public import CoreLean.WilsonLoop.Core.PairHolomorphicNear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.HolomorphicAnalytic
 
 /-!
@@ -128,21 +127,23 @@ namespace CubeSystem
 
 variable (C : CubeSystem)
 
-/-- **The point of `T^{(j)}` of a point of the torus**, `DomainSeq.siteAt` for the torus sequence of
-a cube system. -/
+/-- **The point of `T^{(j)}` of a point of the torus** (upstream's coordinates `crd`, on the points
+of `T^{(j)}`), for the torus sequence of a cube system. -/
 def siteAt {j : ℕ} (hj : j ≤ C.k) (z : Tor (ellT C.L C.mT)) : (C.cells j hj).Idx :=
-  (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).siteAt hj z
+  (crd C.seqDom j z).cast (C.toScales.cellNum_eq_nn hj).symm
 
 /-- A point of `T^{(j)}` of the torus is the centre of the cell of its point. -/
 theorem emb_centre_siteAt {j : ℕ} (hj : j ≤ C.k) {z : Tor (ellT C.L C.mT)}
     (hz : z ∈ T C.L C.k C.mT j) : C.emb ((C.cells j hj).centre (C.siteAt hj z)) = z :=
-  DomainSeq.emb_centre_siteAt _ hj hz
+  (DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).emb_centre_crd hj hz
 
 /-- The point of the centre of a cell is the cell. -/
 @[simp]
 theorem siteAt_emb_centre {j : ℕ} (hj : j ≤ C.k) (y : (C.cells j hj).Idx) :
-    C.siteAt hj (C.emb ((C.cells j hj).centre y)) = y :=
-  DomainSeq.siteAt_emb_centre _ hj y
+    C.siteAt hj (C.emb ((C.cells j hj).centre y)) = y := by
+  refine (congrArg (fun x : Site _ ↦ x.cast (C.toScales.cellNum_eq_nn hj).symm)
+    ((DomainSeq.torus C.toScales C.eM C.eM_le_mT 1 0 (Nat.zero_le _)).crd_emb_centre hj y)).trans ?_
+  exact Site.cast_symm_cast _ _
 
 end CubeSystem
 

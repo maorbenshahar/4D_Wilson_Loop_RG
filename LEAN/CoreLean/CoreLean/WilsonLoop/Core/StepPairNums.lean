@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.DensityMargin
+public import CoreLean.WilsonLoop.Core.ExplicitRepresentative
 public import CoreLean.WilsonLoop.Core.StepDensity
 public import CoreLean.WilsonLoop.Core.StrictRoot
 
@@ -38,12 +39,22 @@ structure StepPairNums (Φ : StepFrame C G) where
   ρ₂_pos : ∀ n < C.k, 0 < Φ.ρ.ρ₂ n
   θmv_nonneg : ∀ m, 0 ≤ Φ.θmv m
   /-- The gauge fields of the roots are regular in the layers, with constants which are small against the radii. -/
-  roots_regular : ∀ r ∈ Φ.roots, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.τr r.P
+  roots_regular : ∀ r ∈ Φ.roots, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg Φ.ρ.reg r.P
+  Kreg_le : ∀ l, Φ.ρ.Kreg * Φ.ρ.reg l ≤ Φ.τr l
+  /-- Those of the backgrounds and of the minimal configurations for small data are regular with room for the smallest factor of the layers. -/
+  criticalFields_regular : ∀ r ∈ Φ.criticalFields, IsLayerRegular Φ.c.hG Φ.D₀.toSeqDom Φ.ρ.Kreg (fun l => 1 / 16 * Φ.ρ.reg l) r.P
   τr_le : ∀ l ≤ C.k, 16 * Φ.ρ.CJ * Φ.τr l ≤ Φ.ρ.ρ₀ l
   /-- **The gauge fields of the roots are representatives over themselves** on the interior domains of the scales `j ≥ 1` (`lem:regular-membership`, `exists_currentPair_rep`). -/
   roots_rep : ∀ r ∈ Φ.roots, ∀ {j : ℕ} {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))} {X : Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}, 1 ≤ j → j ≤ C.k → IsBelow r.P j Ω X →
     (r.P.restrict j Ω X).IsInterior → PairSpaceRep Φ.Q₀ j X Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.ᾱ₀ (currentPair Φ.D₀.toSeqDom Φ.c.hG X r.P.U)
       (restrictSupport Φ.D₀.toSeqDom (RetainedSmallField.fineSet Φ.D₀.toSeqDom X) r.P.U) 0
+  /-- **The formed pairs with the explicit conditions are representatives in the spaces of the regular terms** on the interior domains of the scales `j ≥ 1`, up to the second entry at the bonds which are not
+  interior (`lem:sets-in-spaces`, `exists_explicit_rep`). -/
+  explicit_rep : ∀ {s : PairSize} {r : Root Φ.D₀.toSeqDom N} {tw : Bool} {P R : PairData Φ.D₀.toSeqDom N} {F : BaseForms N Φ.D₀.toSeqDom}, 1 ≤ P.j → P.j ≤ C.k → 4 * (Φ.D₀.toSeqDom.L ^ P.j + 2) < SequenceAverages.N0 Φ.D₀.toSeqDom → P.IsInterior →
+    ExplicitConditions Φ.D₀.toSeqDom G Φ.Q₀.βd P.Ω P.j P.X (Φ.ρ.factor s P.j) Φ.ρ.ρ₀ Φ.ρ.ρ₁ Φ.ρ.CJ P.Ub P.J P.U F.A F.K F.ψ F.p →
+    Formed Φ.Q₀ Φ.ρ Φ.roots r tw P R →
+      PairSpaceRep Φ.Q₀ P.j P.X Φ.c.ᾱ₀ Φ.c.ᾱ₁ Φ.c.ᾱ₀ (innerPair (restrictPair Φ.D₀.toSeqDom P.X P.Ub P.J)) (restrictSupport Φ.D₀.toSeqDom (RetainedSmallField.fineSet Φ.D₀.toSeqDom P.X) P.U)
+        (restrictForm Φ.D₀.toSeqDom P.X F.A)
   /-- **The gauges (E2)** over a set of sites of a label (`Label.exists_layerGauges_of_margin`), with the radii `θρ₀`. -/
   gauges : ∀ {n : ℕ} (ℓ : Label C n) {j : ℕ}, j ≤ n → j ≤ Φ.D₀.toSeqDom.k → ∀ (A : Finset (Site C.size)) {Ω : ℕ → Set (Tor (ellT Φ.D₀.toSeqDom.L Φ.D₀.toSeqDom.mT))}
     {U : Config N (SequenceAverages.N0 Φ.D₀.toSeqDom)}, (∀ l ≤ j, Ω l = C.toScales.toTorus (ℓ.Ω l)) → (∀ μ x, U μ x ∈ G.carrier) →

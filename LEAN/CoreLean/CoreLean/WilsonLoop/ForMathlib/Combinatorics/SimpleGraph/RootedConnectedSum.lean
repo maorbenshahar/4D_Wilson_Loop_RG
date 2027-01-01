@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.ConnectedSum
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Algebra.Order.Group.Indicator
 
 /-!
@@ -35,6 +36,17 @@ those with a dependent root.  This is the counting argument of the proof of [WL]
 
 ## Main statements
 
+* `SimpleGraph.RootedSumLE.summable_and_tsum_le` and `SimpleGraph.RootedSumLE.of_summable_tsum_le`
+  pass between finite rooted bounds and series bounds for nonnegative weights;
+  `SimpleGraph.RootedSumLE.of_tsum_indicator_ofReal_le` reads a rooted bound from series in `ℝ≥0∞`.
+* `SimpleGraph.RootedSumLE.add_of_and`: the rooted bounds over the two parts of a class of vertices
+  add up.
+* `SimpleGraph.RootedSumLE.of_inl_inr`: the rooted bounds over the two summands of a sum type add
+  up, as for the vertices of several kinds.
+* `SimpleGraph.RootedSumLE.comap`: rooted bounds pull back along a map injective on the vertices
+  concerned.
+* `SimpleGraph.comap_sumMap_pointGraph_inf_completeBipartiteGraph`: the bipartite graph of the
+  meeting sets pulls back along injective maps of the two sides.
 * `SimpleGraph.sum_le_card_mul_of_rootedSumLE`: the sum over the neighbours of a vertex `v` is at
   most `#K(v)` times the bound of the rooted sums.
 * `SimpleGraph.sum_prod_le_of_rootedSumLE`, `SimpleGraph.tsum_prod_le_of_rootedSumLE`: the sum
@@ -108,6 +120,16 @@ theorem mem_connectedFinsetsMeeting {d : ι → Prop} {x : κ} {C : Finset ι} :
       ((pointGraph K).induce (C : Set ι)).Connected ∧ (∃ v ∈ C, x ∈ K v) ∧ ∀ v, d v → C ≠ {v} :=
   Iff.rfl
 
+/-- **The bipartite graph of the meeting sets pulls back along injective maps of the two sides**:
+the pull-back along `Sum.map f g` of the graph in which a left and a right vertex are adjacent when
+their sets meet is the same graph for the composed sets. -/
+theorem comap_sumMap_pointGraph_inf_completeBipartiteGraph {α β α' β' : Type*}
+    (K : α ⊕ β → Finset κ) {f : α' → α} {g : β' → β} (hf : Function.Injective f)
+    (hg : Function.Injective g) :
+    (pointGraph K ⊓ completeBipartiteGraph α β).comap (Sum.map f g) =
+      pointGraph (K ∘ Sum.map f g) ⊓ completeBipartiteGraph α' β' := by
+  ext (u | u) (v | v) <;> simp [hf.eq_iff, hg.eq_iff]
+
 variable {w m : ι → ℝ} {p d : ι → Prop} {f : ι → ℝ} {ν E E_f E_d : ℝ}
 
 namespace RootedSumLE
@@ -116,15 +138,50 @@ namespace RootedSumLE
 theorem nonneg (h : RootedSumLE K p f E) (x : κ) : 0 ≤ E := by
   simpa using h x ∅ (by simp)
 
+/-- The series form of a finite rooted bound, as in [WL] `eq:root-reduction`.
+Nonnegativity is needed only on the family being summed. -/
+theorem summable_and_tsum_le {V X : Type*} {K : V → Finset X}
+    {p : V → Prop} {f : V → ℝ} {B : ℝ} (h : RootedSumLE K p f B)
+    (hf : ∀ v, p v → 0 ≤ f v) (x : X) :
+    (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
+      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ B := by
+  have hle (s : Finset {v // x ∈ K v ∧ p v}) : ∑ v ∈ s, f v ≤ B := by
+    have hb := h x (s.map (Function.Embedding.subtype _)) fun v hv ↦ by
+      obtain ⟨u, _, rfl⟩ := mem_map.mp hv
+      exact u.property
+    rwa [sum_map] at hb
+  have hn : 0 ≤ fun v : {v // x ∈ K v ∧ p v} ↦ f v := fun v ↦ hf v v.property.2
+  exact ⟨summable_of_sum_le hn hle, Real.tsum_le_of_sum_le hn hle⟩
+
+/-- A uniform bound on the convergent series at each point bounds every finite
+rooted sum of nonnegative weights ([WL] `eq:root-reduction`). -/
+theorem of_summable_tsum_le (hf : ∀ v, p v → 0 ≤ f v)
+    (h : ∀ x, (Summable fun v : {v // x ∈ K v ∧ p v} ↦ f v) ∧
+      ∑' v : {v // x ∈ K v ∧ p v}, f v ≤ E) :
+    RootedSumLE K p f E := by
+  intro x s hs
+  exact ((h x).1.sum_le_tsum_subtype (s := {v | x ∈ K v ∧ p v})
+    s hs fun v hv ↦ hf v hv.2).trans (h x).2
+
+/-- **The rooted sums over the two parts of a class add up**: if `d` splits the vertices with the
+property `p`, bounds over those without and with `d` bound the sums over the class by their sum.
+In [WL] `eq:rooted-totals`, `p` is occurrence in a group and `d` is contact with a member. -/
+theorem add_of_and (hf : RootedSumLE K (fun v ↦ p v ∧ ¬d v) f E_f)
+    (hd : RootedSumLE K (fun v ↦ p v ∧ d v) f E_d) : RootedSumLE K p f (E_f + E_d) := by
+  classical
+  intro x s hs
+  rw [← sum_filter_not_add_sum_filter s d]
+  refine add_le_add (hf x _ fun v hv ↦ ?_) (hd x _ fun v hv ↦ ?_)
+  all_goals
+    obtain ⟨hvs, hvd⟩ := mem_filter.1 hv
+    exact ⟨(hs v hvs).1, (hs v hvs).2, hvd⟩
+
 /-- **The rooted sums of the vertices of two kinds add up**: the rooted sums over all the vertices
 are at most `E_f + E_d` if those over the vertices without and with the property `d` are at most
 `E_f` and `E_d`. -/
 theorem add (hf : RootedSumLE K (¬d ·) f E_f) (hd : RootedSumLE K d f E_d) :
-    RootedSumLE K (fun _ ↦ True) f (E_f + E_d) := fun x s hs ↦ by
-  classical
-  rw [← sum_filter_not_add_sum_filter s d]
-  exact add_le_add (hf x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
-    (hd x _ fun q hq ↦ ⟨(hs q (mem_filter.1 hq).1).1, (mem_filter.1 hq).2⟩)
+    RootedSumLE K (fun _ ↦ True) f (E_f + E_d) :=
+  add_of_and (by simpa only [true_and] using hf) (by simpa only [true_and] using hd)
 
 /-- Restrict a rooted estimate to a smaller class of vertices and decrease the
 weight on that class ([WL] `prop:rooted-sums`). -/
@@ -133,6 +190,16 @@ theorem mono (h : RootedSumLE K p f E) (hp : ∀ v, d v → p v)
   intro x s hs
   exact (sum_le_sum fun v hv ↦ hm v (hs v hv).2).trans
     (h x s fun v hv ↦ ⟨(hs v hv).1, hp v (hs v hv).2⟩)
+
+/-- **The vertices of weight zero do not contribute to the rooted sums**: it is enough to bound
+the sums over the vertices with a nonzero weight ([WL] `prop:rooted-sums`). -/
+theorem of_ne_zero (h : RootedSumLE K (fun v ↦ p v ∧ f v ≠ 0) f E) : RootedSumLE K p f E := by
+  classical
+  intro x s hs
+  rw [← sum_filter_ne_zero]
+  refine h x _ fun v hv ↦ ?_
+  obtain ⟨hvs, hv0⟩ := mem_filter.1 hv
+  exact ⟨(hs v hvs).1, (hs v hvs).2, hv0⟩
 
 /-- Extend the weights on a set of vertices by zero, preserving the rooted bound
 ([WL] `prop:rooted-sums`). -/
@@ -151,6 +218,54 @@ theorem indicator_mul {U : Set ι} {g : ι → ℝ}
     (h : RootedSumLE K (fun v ↦ v ∈ U ∧ d v) (fun v ↦ w v * g v) E) :
     RootedSumLE K d (fun v ↦ U.indicator w v * g v) E :=
   fun x s hs ↦ by simpa only [Set.indicator_mul_left] using h.indicator x s hs
+
+/-- With no vertex of the class, the rooted sums vanish. -/
+theorem of_forall_not (hp : ∀ v, ¬p v) : RootedSumLE K p f 0 := fun x s hs ↦ by
+  rw [Finset.sum_eq_zero fun v hv ↦ ((hp v) (hs v hv).2).elim]
+
+/-- **The rooted sums over a sum type add up**: bounds of the rooted sums over the left and the
+right summands bound those over all the vertices by their sum ([WL] `thm:size-bound`, the vertices
+of several kinds). -/
+theorem of_inl_inr {ι' : Type*} {K : ι ⊕ ι' → Finset κ} {p : ι ⊕ ι' → Prop} {f : ι ⊕ ι' → ℝ}
+    {E₁ E₂ : ℝ}
+    (h₁ : RootedSumLE (fun i ↦ K (.inl i)) (fun i ↦ p (.inl i)) (fun i ↦ f (.inl i)) E₁)
+    (h₂ : RootedSumLE (fun i ↦ K (.inr i)) (fun i ↦ p (.inr i)) (fun i ↦ f (.inr i)) E₂) :
+    RootedSumLE K p f (E₁ + E₂) := fun x s hs ↦ by
+  rw [Finset.sum_sum_eq_sum_toLeft_add_sum_toRight]
+  exact add_le_add (h₁ x _ fun i hi ↦ hs _ (Finset.mem_toLeft.1 hi))
+    (h₂ x _ fun i hi ↦ hs _ (Finset.mem_toRight.1 hi))
+
+/-- **Rooted bounds pull back along a map injective on the vertices concerned**: if the rooted sums
+of `f` over the vertices with `p` are at most `E`, and `φ` is injective on the vertices with `p'`,
+sends them to vertices with `p`, does not shrink their sets and preserves the weights, the rooted
+sums of `f'` over the vertices with `p'` are at most `E`. -/
+theorem comap {ι' : Type*} {K' : ι' → Finset κ} {p' : ι' → Prop} {f' : ι' → ℝ}
+    (h : RootedSumLE K p f E) (φ : ι' → ι) (hφ : Set.InjOn φ {z | p' z})
+    (hK : ∀ z, p' z → K' z ⊆ K (φ z)) (hp : ∀ z, p' z → p (φ z))
+    (hf : ∀ z, p' z → f' z = f (φ z)) : RootedSumLE K' p' f' E := fun x s hs ↦ by
+  classical
+  have hinj : Set.InjOn φ s := hφ.mono fun z hz ↦ (hs z hz).2
+  rw [sum_congr rfl fun z hz ↦ hf z (hs z hz).2, ← sum_image hinj]
+  refine h x _ fun q hq ↦ ?_
+  obtain ⟨z, hz, rfl⟩ := mem_image.1 hq
+  exact ⟨hK z (hs z hz).2 (hs z hz).1, hp z (hs z hz).2⟩
+
+/-- **A rooted bound from the series in `ℝ≥0∞`** ([WL] `prop:rooted-sums`): if at every point the
+series of the weights `ofReal (f v)` over the vertices at the point is at most `ofReal E`, with
+`E ≥ 0`, then the rooted sums of the nonnegative weights `f` are at most `E`. -/
+theorem of_tsum_indicator_ofReal_le (hf : ∀ v, p v → 0 ≤ f v) (hE : 0 ≤ E)
+    (h : ∀ x, ∑' v, {v | x ∈ K v ∧ p v}.indicator (fun v ↦ ENNReal.ofReal (f v)) v ≤
+      ENNReal.ofReal E) :
+    RootedSumLE K p f E := fun x s hs ↦ by
+  refine (ENNReal.ofReal_le_ofReal_iff hE).1 ?_
+  rw [ENNReal.ofReal_sum_of_nonneg fun v hv ↦ hf v (hs v hv).2]
+  calc ∑ v ∈ s, ENNReal.ofReal (f v)
+      = ∑ v ∈ s, {v | x ∈ K v ∧ p v}.indicator (fun v ↦ ENNReal.ofReal (f v)) v :=
+        Finset.sum_congr rfl fun v hv ↦
+          (Set.indicator_of_mem (s := {v | x ∈ K v ∧ p v}) (hs v hv)
+            fun v ↦ ENNReal.ofReal (f v)).symm
+    _ ≤ _ := sum_le_tsum s
+    _ ≤ _ := h x
 
 end RootedSumLE
 
@@ -295,15 +410,19 @@ theorem tsum_prod_le_of_rootedSumLE (hw : ∀ i, 0 ≤ w i) (hν : 0 < ν) (hE :
     (hd : RootedSumLE K d (rootedWeight K ν w) E_d) (x : κ) :
     Summable (fun C : connectedFinsetsMeeting K d x ↦ ∏ i ∈ C.1, w i) ∧
       ∑' C : connectedFinsetsMeeting K d x, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
-  have hsum (𝒮 : Finset (connectedFinsetsMeeting K d x)) :
-      ∑ C ∈ 𝒮, ∏ i ∈ C.1, w i ≤ E_f + 2 * (E_f + E_d) / ν * E_d := by
-    have := sum_prod_le_of_rootedSumLE hw hν hE hf hd x (𝒮.map (Function.Embedding.subtype _))
-      fun C hC ↦ by
-        obtain ⟨C, -, rfl⟩ := mem_map.1 hC
-        exact C.2
-    rwa [sum_map] at this
-  have hnn (C : connectedFinsetsMeeting K d x) : 0 ≤ ∏ i ∈ C.1, w i := prod_nonneg fun i _ ↦ hw i
-  exact ⟨summable_of_sum_le hnn hsum, Real.tsum_le_of_sum_le hnn hsum⟩
+  classical
+  -- Regard each connected set as a vertex carrying the union of its point sets.
+  let p (C : Finset ι) := ((pointGraph K).induce (C : Set ι)).Connected ∧ ∀ v, d v → C ≠ {v}
+  have hmeet (y : κ) : connectedFinsetsMeeting K d y = {C | y ∈ C.biUnion K ∧ p C} := by
+    ext C
+    simp only [mem_connectedFinsetsMeeting, Set.mem_ofPred_eq, mem_biUnion, p, and_left_comm]
+  have h : RootedSumLE (fun C : Finset ι ↦ C.biUnion K) p (fun C ↦ ∏ i ∈ C, w i)
+      (E_f + 2 * (E_f + E_d) / ν * E_d) := by
+    intro y 𝒮 h𝒮
+    apply sum_prod_le_of_rootedSumLE hw hν hE hf hd y 𝒮
+    rwa [hmeet]
+  rw [hmeet]
+  exact h.summable_and_tsum_le (fun C _ ↦ prod_nonneg fun i _ ↦ hw i) x
 
 open scoped ENNReal
 

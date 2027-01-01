@@ -3,9 +3,7 @@ module
 public import CoreLean.NCPoly
 public import CoreLean.RetainedJetCancellation
 public import CoreLean.WilsonLoop.Core.CellCancellationFar
-public import CoreLean.WilsonLoop.Core.CellCancellationNear
-public import CoreLean.WilsonLoop.Core.CellCancellationWeighted
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.AffineOneForm
+public import CoreLean.WilsonLoop.Core.CellTaylorBound
 
 /-!
 # The relevant part and the jet of a sum of cell functions
@@ -24,8 +22,8 @@ on the linear forms of constant curvature.
 
 ## Main statements
 
-* `RetainedNear.exists_nearCellBound_cellSum`: Steps 3, 4 and 6 of the proof of
-  `lem:cell-cancellation`, with Step 6 open in `norm_fderiv_cellSum_le_of_cellGauge`.
+* `RetainedNear.exists_nearCellBound_cellSum`: Steps 3–6 of the proof of
+  `lem:cell-cancellation`, using `CellHyp.norm_fderiv_cellGauge_le`.
 * `RetainedNear.NearCellBound.cellCancellationBound`: Step 7, the sum over the cells.
 * `RetainedNear.exists_cellCancellationBound`: `lem:cell-cancellation`, from the previous two.
 * `RetainedNear.CellCancellationBound.cellJetCancellationBound`: the proof of
@@ -197,17 +195,11 @@ theorem norm_fderiv_cellSum_le_of_cellGauge (hG : G.LieInput) :
       ‖fderiv ℂ (cellSum D.cells D.Wf k) (cellGauge D.Γ D.B y D.B) E‖ ≤
         C * cellWeightedC δ * (1 + D.CΦ / D.r) ^ 4 * (2 + D.M) ^ 19 * D.Φ0 * D.α * D.α' *
           (D.ϑ * D.M ^ 2 * D.h ^ 2 + D.h ^ (4 + D.β) + (2 + D.M) * cellError δ D.R D.ϑ) := by
-  have _ := @IsCellGaugeIncrement.norm_le.{u}
-  have _ := @norm_fderiv_sub_taylor_three_le.{u}
-  have _ := @cellGauge_base_eq_zero.{u}
-  have _ := @cellData_affine_add_remainder.{u}
-  have _ := @cellIncrement_affine_add_remainder.{u}
-  have _ := @CellHyp.norm_iteratedFDeriv_cellSum_le.{u, v}
-  have _ := @IsGaugeInvariantAt.iteratedFDeriv_two_onBonds_eval.{u}
-  have _ := @AffineOneForm.norm_potential_sub_le.{0, 0}
-  sorry
+  refine ⟨6 * (16 * (2 ^ 42) ^ 4), by positivity, ?_⟩
+  intro δ D k y E hs hk hy he
+  exact D.hyp.norm_fderiv_cellGauge_le D.numbers hk hy D.data hs he
 
-/-- **The near cells** (Supplement `lem:cell-cancellation`, Steps 3, 4 and 6).
+/-- **The near cells** (Supplement `lem:cell-cancellation`, Steps 3–6).
 `NearCellBound` holds with a constant at most a power of `1/δ` times a constant of `G`. -/
 theorem exists_nearCellBound_cellSum (hG : G.LieInput) :
     ∃ (C : ℝ) (p : ℕ), 0 ≤ C ∧

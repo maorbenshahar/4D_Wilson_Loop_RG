@@ -21,10 +21,10 @@ next step must already be born at `j`. Later actions take precedence.
 
 ## Implementation notes
 
-This is a construction for the last sentence of [WL] `lem:matched-decomposition` (#81).
-These scales prescribe choices for the twin, independently of the birth scale of a
-component in Supplement `S-def:matched-terms`(iii). The marks record the step before
-treatment. Only the first class disappears at that order. All its components can be
+The label version of [WL] `lem:matched-decomposition` uses these scales to prescribe the
+choices of the twin. Supplement `S-def:matched-terms`(iii) defines the birth of a component
+by descent through relics, independently of this sitewise prescription. The marks record
+the step before treatment. Only the first class disappears at that order. Its components can be
 grouped together since they prescribe the same birth. Replay uses the final history
 throughout. A prefix alone cannot detect fusion at the step following its last order.
 
@@ -603,7 +603,7 @@ end CubeSystem
 open CubeSystem
 
 /-- **The collar at every step of a history of the tube** ([WL] `lem:matched-decomposition`,
-last sentence, #81). Only monotonicity at active orders is needed. -/
+last sentence, for labels). Only monotonicity at active orders is needed. -/
 theorem ParameterConstants.TubeSetting.birthMap_collar {L : ℕ} {PC : ParameterConstants L}
     {S : PC.TubeSetting} {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
     {𝔇 : RunData S.cubeSystem G} (hR : S.IsRunData 𝔇) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)

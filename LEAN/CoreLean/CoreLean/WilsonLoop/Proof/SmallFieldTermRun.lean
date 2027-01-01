@@ -29,6 +29,8 @@ term of a run has the weight one.
 * `Density.HasTrivialTopTerm.initial`, `.stepOptIndex`, `.rCoreMeanOnIndex`: `ϱ₀` has the term, a
   step with data and an operation keep it.
 * `RunData.hasTrivialTopTerm_next`: the operation of a step of the run keeps it.
+* `RunData.hasTrivialTopTerm_run`: the term persists along a run with step data and
+  nonempty fields.
 * `RunData.weight_term_run`: the terms of a run have the weight one, if those of `ϱ₀` have.
 * `ParameterConstants.TubeSetting.hasTrivialTopTerm_historyDensity`: every density `ϱ^h_n` of a
   history has the term of small fields.
@@ -206,12 +208,40 @@ theorem weight_term_run {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).Co
   | 0, _, i => h₀ i
   | _ + 1, _, _ => 𝔇.weight_term_next ..
 
+/-- A run preserves the term of small fields (Core `lem:numbers-form`). At each order
+below `n`, the step data give the term with the trivial new marks and the nonempty fields
+allow the operation to keep it. -/
+theorem hasTrivialTopTerm_run {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm)
+    (a : ℕ → ℝ) (h₀ : ϱ₀.HasTrivialTopTerm .trivial (𝔇.runMarks f₀ a 0 (Nat.zero_le _)))
+    (hn : n ≤ C.k)
+    (hne : ∀ j (hj : j < n) i, Nonempty ((𝔇.run f₀ a j (hj.le.trans hn)).term i).Field)
+    (hstep : ∀ j (hj : j < n),
+      (𝔇.stepData (𝔇.runForm f₀ a j (hj.le.trans hn)) (hj.trans_le hn)).isSome) :
+    (𝔇.run f₀ a n hn).HasTrivialTopTerm .trivial (𝔇.runMarks f₀ a n hn) := by
+  induction n with
+  | zero => exact h₀
+  | succ n ih =>
+    have h := ih (Nat.le_of_succ_le hn) (fun j hj ↦ hne j (Nat.lt_succ_of_lt hj))
+      (fun j hj ↦ hstep j (Nat.lt_succ_of_lt hj))
+    dsimp only [run_succ, runMarks_succ]
+    apply 𝔇.hasTrivialTopTerm_next
+    · exact Density.nonempty_field_term_stepOpt (hne n n.lt_succ_self) _
+    · exact h.stepOptIndex .historyMark (hstep n n.lt_succ_self) _
+
 end RunData
 
 namespace ParameterConstants.TubeSetting
 
 variable [CompactSpace G.carrier] [NeZero N] {L : ℕ} {PC : ParameterConstants L}
   (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
+
+/-- The marks of a history after the step and the operation at order `n + 1`
+(Core `def:local-density`, [WL] `def:construction`). -/
+theorem historyMarks_succ (n : ℕ) (h : n + 1 ≤ S.k) :
+    S.historyMarks 𝔇 β x (n + 1) h =
+      𝔇.nextMarks (S.historyForm 𝔇 β x n (Nat.le_of_succ_le h)) h
+        (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le h)) (historyCoeff β x n) :=
+  𝔇.runMarks_succ (Density.initialForm (S.parameterSystem x).coupling) (historyCoeff β x) n h
 
 /-- **The terms of the densities `ϱ^h_n` of a history have the weight one**: the term of `ϱ₀` has
 (`Density.weight_term_initial`), and so have the terms of the run (`RunData.weight_term_run`).
@@ -227,23 +257,19 @@ theorem weight_term_historyDensity {n : ℕ} (hn : n ≤ S.k)
 trivial index"): a term with the trivial marks `HistoryMark.trivial` (`historyMarks`) and the label
 `top`, for run data of the tube whose steps have the numbers of the Core at the orders below `n`.
 
-By induction on the order: `ϱ₀` has it (`Density.HasTrivialTopTerm.initial`); the step data of the
-construction exist (`exists_isConstruction_historyDensity`), so that the step keeps it
-(`Density.HasTrivialTopTerm.stepOptIndex`), and so does the operation
-(`RunData.hasTrivialTopTerm_next`), the terms of the fresh density having fields
-(`nonempty_field_historyDensity`, `Density.nonempty_field_term_stepOpt`). -/
+Apply `RunData.hasTrivialTopTerm_run` to the initial term, using the step data of
+`exists_isConstruction_historyDensity` and the fields of `nonempty_field_historyDensity`. -/
 theorem hasTrivialTopTerm_historyDensity (hR : S.IsRunData 𝔇) :
     ∀ {n : ℕ} (hn : n ≤ S.k), (∀ j < n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) →
-      (S.historyDensity 𝔇 β x n hn).HasTrivialTopTerm .trivial (S.historyMarks 𝔇 β x n hn)
-  | 0, _, _ => Density.HasTrivialTopTerm.initial _ _
-  | n + 1, hn, hnum => by
-    obtain ⟨σ, -, hσ⟩ := 𝔇.exists_stepData_eq_some
-      (S.exists_isConstruction_historyDensity 𝔇 β x hR hn (hnum n n.lt_succ_self))
-    exact 𝔇.hasTrivialTopTerm_next
-      (Density.nonempty_field_term_stepOpt (S.nonempty_field_historyDensity 𝔇 β x _) _)
-      ((hasTrivialTopTerm_historyDensity hR (Nat.le_of_succ_le hn)
-        fun j hj ↦ hnum j (Nat.lt_succ_of_lt hj)).stepOptIndex .historyMark
-        (Option.isSome_iff_exists.2 ⟨σ, hσ⟩) _)
+      (S.historyDensity 𝔇 β x n hn).HasTrivialTopTerm .trivial (S.historyMarks 𝔇 β x n hn) := by
+  intro n hn hnum
+  refine 𝔇.hasTrivialTopTerm_run (Density.initialForm (S.parameterSystem x).coupling)
+    (historyCoeff β x) (Density.HasTrivialTopTerm.initial _ _) hn
+    (fun _ _ ↦ S.nonempty_field_historyDensity 𝔇 β x _) ?_
+  intro j hj
+  obtain ⟨σ, -, hσ⟩ := 𝔇.exists_stepData_eq_some
+    (S.exists_isConstruction_historyDensity 𝔇 β x hR (hj.trans_le hn) (hnum j hj))
+  exact Option.isSome_iff_exists.2 ⟨σ, hσ⟩
 
 end ParameterConstants.TubeSetting
 
