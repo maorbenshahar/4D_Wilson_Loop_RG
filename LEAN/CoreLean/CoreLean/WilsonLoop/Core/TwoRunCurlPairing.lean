@@ -195,7 +195,7 @@ theorem bounds_le_weightedNormB (x z : Site Fine) (hd : dinf z x ≤ 4 * T.A.L) 
 theorem a0_fine_div_spacing_rpow_le_ε :
     (a0 T.shift.fine / T.spacing) ^ ν.β₀ ≤ T.ε :=
   (Real.rpow_le_rpow (div_nonneg (a0_pos _).le T.spacing_pos.le)
-    (div_le_div_of_nonneg_right ((T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero) T.spacing_pos.le)
+    (div_le_div_of_nonneg_right T.shift.a0_fine_le_a0 T.spacing_pos.le)
     (ν.β_pos.trans ν.β_lt_β₀).le).trans T.rpow_β₀_le_ε
 
 /-- The run A curl in the indices of the first averaging step of run B
@@ -226,7 +226,6 @@ private theorem curl_eq_zero_of_far {Z : Set (Tor (ellT T.A.L T.A.mT))}
     {i j : Fin 4} (hij : i ≠ j) {y : Site Coarse}
     (hy : ¬ ∃ p ∈ Z, dist (T.A.ef (y.cast toA)) p ≤ 4 * a0 T.A) :
     T.coarseCurl w i j y = 0 ∧ ∀ z ∈ box i j y, curlB i j z = 0 := by
-  have ha := (T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero
   have hzero (l) (z : Site Fine) (hz : z ∈ box i j y) :
       w l z = 0 ∧ ∀ r, w l (z + unit _ r) = 0 := by
     have hd := T.dist_le_of_mem_plaqBox hz
@@ -237,7 +236,8 @@ private theorem curl_eq_zero_of_far {Z : Set (Tor (ellT T.A.L T.A.mT))}
     · intro r
       refine h₀ _ _ fun h ↦ hy ⟨_, h.1, (dist_triangle _ (T.shift.fine.ef z) _).trans ?_⟩
       rw [dist_comm (T.shift.fine.ef z)]
-      linarith only [ha, hd, WalkFamilies.dist_ef_add_unit (S := T.shift.fine) z r, a0_pos T.A]
+      linarith only [T.shift.a0_fine_le_a0, hd,
+        WalkFamilies.dist_ef_add_unit (S := T.shift.fine) z r, a0_pos T.A]
   have hB (z) (hz : z ∈ box i j y) : curlB i j z = 0 := by
     change D1 (aC T.shift.fine) T.quadB.U w i j z = 0
     simp [D1, Dfw, (hzero i z hz).1, (hzero j z hz).1, (hzero i z hz).2,
@@ -284,10 +284,9 @@ private theorem exists_norm_curl_sub_transport :
   have ht := T.spacing_pos
   have hα := T.α_nonneg
   have hq := (div_le_one ht).2 T.a0_fine_le_spacing
-  have hβ : ν.β₀ ≤ 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
   have hε := T.a0_fine_div_spacing_rpow_le_ε
   have hqε : a0 T.shift.fine / T.spacing ≤ T.ε := by
-    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq hβ
+    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq ν.β₀_lt_one.le
     rw [Real.rpow_one] at h
     exact h.trans hε
   let P := E * T.weightedNormB y₀ w * T.decayB y₀ z
@@ -511,12 +510,11 @@ theorem exists_pair_curl_sub_le :
   intro T hT Yc σ s hs y₀ w hw kB kA M hM hB hA hkB hkA
   have hW := T.weightedNormB_nonneg y₀ w
   have hε := T.ε_pos
-  have ha := (T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero
   have h := H T hT Yc σ s hs y₀ w
   rw [T.pair_curl_sub_eq w kB kA hB hA]
   refine (norm_add_le _ _).trans ((add_le_add
-    (T.norm_pair2_le_of_injective y₀ id Function.injective_id (a0_pos _).le ha _ kB
-      (by positivity : 0 ≤ C * T.ε * T.weightedNormB y₀ w) hM ?_)
+    (T.norm_pair2_le_of_injective y₀ id Function.injective_id (a0_pos _).le
+      T.shift.a0_fine_le_a0 _ kB (by positivity : 0 ≤ C * T.ε * T.weightedNormB y₀ w) hM ?_)
     (T.norm_pair2_le_of_injective y₀ _ (up_injective (hS T.A) T.A.mT _ _ T.A.k.succ_pos)
       (a0_pos _).le le_rfl (T.coarseCurl w) _ (mul_nonneg hK hW) (mul_nonneg hε.le hM)
       ?_)).trans_eq (by ring))

@@ -2,9 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
-import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
-import CoreLean.WilsonLoop.Core.ParameterGradientFormula
-import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -129,26 +126,19 @@ theorem exists_hasCloseOperators :
 
 variable (hG ν) in
 /-- **The gradients of the two runs in divergence form**, Supplement `prop:two-run-gradients`, the
-representation `eq:gradient-representation`. -/
+representation `eq:gradient-representation`. This is the real-parameter specialization of
+`exists_hasGradientSources_of_isClosed`. The general proof needs neither `∀ c ∈ σ, (s c).im = 0`
+nor `∀ μ x, A' μ x ∈ 𝔤`. Here we use only the latter, to deduce `∀ μ x, A' μ x ∈ 𝔤ᶜ`. -/
 theorem exists_hasGradientSources (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r → T.HasGradientSources Yc σ s A' := by
-  by_cases hconn : IsConnected (G.carrier : Set Matˣ)
-  · obtain ⟨c, hc, H⟩ := exists_hasGradientSources_of_isLinearising hG hGc hconn hν
-    refine ⟨c, hc, fun T hT Yc σ s hs _ A' hA' ↦ ?_⟩
-    exact H T ((le_add_of_nonneg_right T.γ_nonneg).trans hT) Yc σ s hs A'
-      (fun μ x ↦ G.lie_subset_lieC (hA' μ x))
-  -- In run B the linearising map agrees with that of the triple.
-  have _ := @ParameterFamilies.linearise_eq_tripleDcan
-  -- Reduce each `IsGradientSourceAt` goal to the first line of Core `eq:potential-gradients`.
-  have _ := @ParameterFamilies.isGradientSourceAt_iff
-  -- Carrier links stabilize `𝔤ᶜ` in every component, including on extensions of run A.
-  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer
-  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer_of_interior
-  sorry
+  obtain ⟨c, hc, H⟩ := exists_hasGradientSources_of_isClosed hG hGc hν
+  refine ⟨c, hc, fun T hT Yc σ s hs _ A' hA' ↦ ?_⟩
+  exact H T ((le_add_of_nonneg_right T.γ_nonneg).trans hT) Yc σ s hs A'
+    (fun μ x ↦ G.lie_subset_lieC (hA' μ x))
 
 variable (hG ν) in
 /-- **The bounds of the gradients of the two runs**, Supplement `prop:two-run-gradients`,

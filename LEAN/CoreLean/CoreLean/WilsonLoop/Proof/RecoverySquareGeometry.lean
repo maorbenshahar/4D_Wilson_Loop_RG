@@ -48,14 +48,6 @@ variable {n : ℕ}
 
 variable (μ ν : Fin 4) (h : μ ≠ ν)
 
-/-- The square of side `s` has `4 s` bonds. -/
-theorem perimeter_square {s : ℕ} (hs : 0 < s) (hsn : s < n) :
-    (square μ ν h s hs hsn).perimeter = 4 * s := by
-  rw [← length_orients, orients_square]
-  simp only [List.flatMap_cons, List.flatMap_nil, List.length_append, List.length_replicate,
-    List.length_nil]
-  ring
-
 /-- The lift of the square begins at the origin. -/
 theorem liftSite_square_zero {s : ℕ} (hs : 0 < s) (hsn : s < n) :
     (square μ ν h s hs hsn).liftSite 0 = 0 := by

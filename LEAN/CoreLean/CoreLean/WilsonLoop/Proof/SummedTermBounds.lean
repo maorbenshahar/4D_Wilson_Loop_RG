@@ -38,10 +38,13 @@ one dressed form (`Proof/DressedFormStopping.lean`): on `ℓ₀` with one consta
   `ℓ₀` and on the other terms are proved for the same loop, and not separately as for the carried
   loop (`HasTrivialTermBounds`, `HasLargeFieldTermBounds`).
 * **What the bounds say.**  `SummedStoppingTermsData` ties the loop to the carried loop only by its
-  integrals over each label, and `HasSummedTermBounds` asks for the bounds of one such loop.  For a
-  term `ℓ ≠ ℓ₀` this bounds in effect the expectation `⟨Ŵ_ℓ⟩_ℓ`, which is weaker than the pointwise
-  bound of `lem:term-bound` for the quotient `Ξ^𝒞 / Ξ`.  The estimates at the stopping step read
-  the masses and the numerators of the terms only.
+  integrals over each label, and `HasSummedTermBounds` asks for the bounds of one such loop.  On
+  every label, `ℓ₀` included, this bounds in effect the expectation `⟨Ŵ_ℓ⟩_ℓ`, which is weaker than
+  the pointwise bound of `lem:term-bound` for the quotient `Ξ^𝒞 / Ξ`.  The constant, the leading
+  words and the family sum on `ℓ₀` are supplied data too: the statement does not say that they are
+  those of [WL], though the proof here takes the leading words of the terms
+  (`CoreTerm.leadingWord`).  The estimates at the stopping step read the masses and the numerators
+  of the terms only.
 * **The quantity `I`** is `I_*(𝒞) + 2 B_E(𝒞)`, as for the carried loop (`HasTrivialTermBounds`).
 
 ## References
@@ -94,10 +97,12 @@ def summedFamilyProperty (P : ZeroCouplingSetting G L) (Λ : ℝ) : P.ChainRunPr
 theorem holdsAlongRuns_summedFamilyProperty {P : ZeroCouplingSetting G L}
     {C : PreCouplingConstants L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J) :
-    P.HoldsAlongRuns C eMc O Hc J (P.summedFamilyProperty Λ) := by
+    {I : FixedNumbers → Prop}
+    (hs : ParameterConstants.TubeSetting.SummedLoopFor C P eMc O Hc Λ J I) :
+    P.HoldsAlongRuns C eMc O Hc J I (P.summedFamilyProperty Λ) := by
   obtain ⟨c, hmono, γs, h⟩ := hs
-  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd q E rg hZ hκ n hn ↦ h hγ Z hd q E rg hZ hκ _ n hn⟩
+  exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd hI q E rg hZ hκ n hn ↦
+    h hγ Z hd hI q E rg hZ hκ _ n hn⟩
 
 namespace WLConstruction
 
@@ -114,8 +119,10 @@ labelled terms have the bounds `StoppingTerms.TermBound` and, for loops of small
 `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words (`StoppingTerms.LeadingWordBound`).
 
 It is `HasStoppingTermBounds` with the summed loop in the place of the carried loop. The loop is
-existential and is not identified with `Ξ^𝒞 / Ξ`: for `ℓ ≠ ℓ₀` this is in effect a bound of the
-expectation of the loop on the term. -/
+existential and is not identified with `Ξ^𝒞 / Ξ`: on every label, `ℓ₀` included, this is in effect
+a bound of the expectation of the loop on the term. The constant, the leading words and the family
+sum on `ℓ₀` are supplied data, not tied to those of [WL], so that `LeadingWordBound` is about the
+supplied leading words. -/
 def HasSummedTermBounds (w : P.WLConstruction T) (Λstar Cw : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ Q : w.rg.StoppingQuantities Λstar mT q,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
@@ -255,20 +262,21 @@ end WLConstruction
 open ParameterConstants.TubeSetting
 
 /-- **[WL] `lem:term-bound` with the summed loop for every construction** with given constants of
-stage 0, a small bound `γ_♯`, a small `γ` and the densities of the step, for `Λ_* ≥ 2` and
-`L ≥ L₀(Λ_*)`: if the summed loops are dressed along the runs (`SummedLoopFor`, assumed here,
-expected from `thm:inductive-step`), there is `C_w ≥ 1`, chosen before `γ_♯` and `γ`, such that
-these constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. It is
-`C_w = C_fam + 1` (`eq:attached-weight`), with the constant `C_fam` of the class, which does not
-depend on `c_𝒞`. -/
+stage 0, a small bound `γ_♯`, a small `γ`, the densities of the step and the numbers `K_m`, `a_⋆` of
+the run data, for `Λ_* ≥ 2` and `L ≥ L₀(Λ_*)`: if the summed loops are dressed along the runs
+(`SummedLoopFor`, assumed here, expected from `thm:inductive-step`), there is `C_w ≥ 1`, chosen
+before `γ_♯` and `γ`, such that these constructions have
+`ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`. It is `C_w = C_fam + 1`
+(`eq:attached-weight`), with the constant `C_fam` of the class, which does not depend on `c_𝒞`. -/
 theorem exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step
     (P : ZeroCouplingSetting G L) (T : TermConstants) (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) {Λstar : ℝ} (hΛ : 2 ≤ Λstar)
     (hL : blockingThreshold Λstar ≤ L) (J : DensityConstructionConstants → Prop)
-    (hs : SummedLoopFor C P eMc O Hc Λstar J) :
+    (I : FixedNumbers → Prop) (hs : SummedLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ ∀ K, J K → w.HasDensities K) (·.HasSummedTermBounds Λstar Cw) := by
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
+      (·.HasSummedTermBounds Λstar Cw) := by
   obtain ⟨Cfam, hCfam, γs, hγs⟩ := (holdsAlongRuns_summedFamilyProperty hs
     ).exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL
       (fun w _ _ c ↦ w.AttachedConditionAtStopping c)

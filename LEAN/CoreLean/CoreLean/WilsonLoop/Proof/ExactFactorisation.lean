@@ -18,19 +18,30 @@ public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
 ## Main statements
 
 * `DressedLoopForm.unsplitWord_eq_sum_powerset` splits the word over deviation subfamilies.
-* `DressedLoopForm.tsum_unsplitWord_eq` factors out the partition function of the reference gas.
-* `DressedLoopForm.tsum_unsplitWord_eq_of_subgas` transfers the estimates from a trivial term.
+* `DressedLoopForm.summable_norm_familyWord` and `DressedLoopForm.summable_norm_unsplitWord`
+  give absolute convergence from summable norms of insertions and activities.
+* `DressedLoopForm.partitionFunction_compatibleWith_eq_mul_interaction` gives the interaction
+  ratio in multiplicative form.
+* `DressedLoopForm.hasSum_unsplitWord`, `DressedLoopForm.summable_unsplitWord` and
+  `DressedLoopForm.tsum_unsplitWord_eq` give convergence and factor out the partition
+  function from the Kotecký–Preiss estimate and absolute convergence of the deviation words.
+* `DressedLoopForm.HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas` transfers the estimate
+  from a trivial term. `DressedLoopForm.HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields`
+  applies on its support, as does `DressedLoopForm.IsDressed.tsum_unsplitWord_eq_of_noLargeFields`
+  for the full class.
 
 ## Implementation notes
 
 The reference gas extended by zero to all groups has cluster weights `clusterNumber`.
 Extending the Kotecký–Preiss bound to the extra groups lets the deviation family contain
-carried groups. The same argument applies to the inactive groups of a labelled term.
+carried groups. For a term with large fields, `HardCoreGas.exists_kp_of_comap_subtype`
+first extends the estimate from a set of made groups containing all those with nonzero
+activity, after pulling it back along the assumed embedding into the trivial term.
 
 ## References
 
 [WL] `eq:regrouped`, `eq:multilinear-split`, `eq:exact-factorisation`, `eq:interaction-ratio`,
-`lem:reference-gas-term`.
+`lem:root-bound`, `lem:reference-gas-term`.
 -/
 
 @[expose] public section
@@ -42,49 +53,6 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-/-- Extend the Kotecký–Preiss estimate from any subtype containing the support of the
-activities ([WL] `lem:reference-gas-term`, `eq:interaction-ratio`). Outside the subtype
-one can take the total weighted mass as the bound on the incompatible sum. -/
-theorem HardCoreGas.exists_kp_of_comap_subtype {Q : Type*} (H : HardCoreGas Q)
-    (S : Set Q) (hS : ∀ q, q ∉ S → H.activity q = 0) {w r : S → ℝ}
-    (hc : ∀ q : S, ‖H.activity q‖ ≤ w q) (hKP : (H.comap Subtype.val).KP w r)
-    (hs : Summable fun q ↦ w q * Real.exp (r q)) :
-    ∃ b : Q → ℝ, H.KP (fun q ↦ ‖H.activity q‖) b ∧
-      Summable fun q ↦ ‖H.activity q‖ * Real.exp (b q) := by
-  classical
-  let m (q : S) := ‖H.activity q‖ * Real.exp (r q)
-  let b (q : Q) := if h : q ∈ S then r ⟨q, h⟩ else ∑' p, m p
-  let f (q : Q) := ‖H.activity q‖ * Real.exp (b q)
-  have hf (q : S) : f q = m q := by simp [f, b, q.2, m]
-  have hz (q : Q) (h : q ∉ S) : f q = 0 := by simp [f, hS q h]
-  -- Off the support the choice of bound has no effect on the weighted activity.
-  have hsum : Summable f := by
-    refine (Subtype.val_injective (p := (· ∈ S))).summable_iff
-      (fun q h ↦ hz q fun hq ↦ h ⟨⟨q, hq⟩, rfl⟩) |>.mp ?_
-    refine hs.of_nonneg_of_le (fun _ ↦ by dsimp [f]; positivity) fun q ↦ ?_
-    rw [Function.comp_apply, hf]
-    exact mul_le_mul_of_nonneg_right (hc q) (Real.exp_pos _).le
-  refine ⟨b, fun q ↦ ⟨hsum.subtype _, ?_⟩, hsum⟩
-  change ∑' p : {p // H.Incompatible p q}, f p ≤ b q
-  by_cases hq : q ∈ S
-  · have hk := hKP.mono (fun p ↦ norm_nonneg (H.activity p)) hc
-    rw [show b q = r ⟨q, hq⟩ from dite_eq_left hq]
-    refine le_trans (le_of_eq ?_) (hk ⟨q, hq⟩).2
-    change _ = ∑' p : {p : S // H.Incompatible p q}, m p
-    simp_rw [← hf]
-    rw [tsum_subtype_subtype S (fun p ↦ H.Incompatible p q) f]
-    refine (_root_.tsum_subtype {p | H.Incompatible p q} f).trans (tsum_congr fun p ↦ ?_)
-    by_cases hp : p ∈ S
-    · simp [Set.indicator, hp]
-    · simp [Set.indicator, hp, hz p hp]
-  · refine (Summable.tsum_subtype_le f {p | H.Incompatible p q}
-      (fun p ↦ by dsimp [f]; positivity) hsum).trans_eq ?_
-    rw [show b q = ∑' p, m p from dite_eq_right hq]
-    simp_rw [← hf]
-    rw [_root_.tsum_subtype]
-    exact tsum_congr fun p ↦ by
-      by_cases hp : p ∈ S <;> simp [hp, hz]
-
 namespace DressedLoopForm
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C G k}
@@ -95,6 +63,20 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C
 zero in [WL] `eq:multilinear-split`. -/
 def extendedReferenceGas : HardCoreGas (TermGroup C γ t.label.ord_le) :=
   F.incompatibilityGas.withActivity (F.madeGroups.indicator F.subtracted)
+
+/-- The cluster numbers in [WL] `eq:interaction-ratio` are the weights of the gas
+extended by zero from the made groups. -/
+theorem clusterNumber_eq_clusterWeight :
+    F.clusterNumber = F.extendedReferenceGas.clusterWeight := rfl
+
+/-- The exponent in [WL] `eq:interaction-ratio` counts clusters of the extended
+gas incompatible with at least one member of `D`. -/
+theorem interaction_eq_exp_tsum_clusterWeight (D : Finset (TermGroup C γ t.label.ord_le)) :
+    F.interaction D = Complex.exp (-∑' Γ, {Γ : Multiset _ | ∃ q ∈ Γ, ∃ W ∈ (D : Set _),
+      F.extendedReferenceGas.Incompatible q W}.indicator
+        F.extendedReferenceGas.clusterWeight Γ) := by
+  rw [← clusterNumber_eq_clusterWeight]
+  rfl
 
 /-- Only groups made at this step can supply a scalar in [WL] `eq:multilinear-split`. -/
 @[simp]
@@ -151,8 +133,7 @@ theorem unsplitWord_eq_sum_powerset [DecidableEq (TermGroup C γ t.label.ord_le)
     (fun _ ↦ ntr_mul_comm) (t.loopTransport π x) F.extendedReferenceGas.activity
     (F.insertionAt a hG x)).trans ?_
   refine sum_congr rfl fun D _ ↦ ?_
-  rw [familyWord, dite_eq_left (h.mono (mem_powerset.mp D.2))]
-  rfl
+  rw [familyWord, dite_eq_left (h.mono (mem_powerset.mp D.2)), word]
 
 omit [Fintype κ] in
 /-- The product majorant of [WL] `eq:exact-factorisation` applies to both words. -/
@@ -210,7 +191,7 @@ private theorem unsplitWord_eq_indicator [DecidableEq (TermGroup C γ t.label.or
         (∏ W ∈ B \ D, F.extendedReferenceGas.activity W) • F.familyWord π a hG x D) B := by
   by_cases h : F.IsFamily B
   · rw [Set.indicator_of_mem (by exact h.2.compat), F.unsplitWord_eq_sum_powerset π a hG x h]
-    rfl
+    simp only [smul_eq_mul]
   rw [unsplitWord, dite_eq_right h]
   symm
   refine Set.indicator_apply_eq_zero.mpr fun hB ↦ sum_eq_zero fun D _ ↦ ?_
@@ -270,18 +251,18 @@ theorem partitionFunction_compatibleWith_eq_mul_interaction
   rw [F.extendedReferenceGas.partitionFunction_compatibleWith_eq_mul_exp
     (fun _ ↦ le_rfl) hk hb,
     ← F.extendedReferenceGas.partitionFunction_comap_subtype_of_activity_eq_zero
-      (· ∈ F.madeGroups) F.extendedReferenceGas_activity_of_notMem, extendedReferenceGas_comap]
-  rfl
+      (· ∈ F.madeGroups) F.extendedReferenceGas_activity_of_notMem, extendedReferenceGas_comap,
+    interaction_eq_exp_tsum_clusterWeight]
 
 /-- [WL] `eq:exact-factorisation` for any labelled term. The Kotecký–Preiss estimate and
 weighted summability on the made groups are assumed here (expected from `lem:root-bound`),
 as is absolute convergence of the deviation words (expected from `eq:size-bound`). -/
-theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
+theorem hasSum_unsplitWord (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {w r : F.madeGroups → ℝ} (hc : ∀ W, ‖F.referenceGas.activity W‖ ≤ w W)
     (hKP : F.referenceGas.KP w r) (hs : Summable fun W ↦ w W * Real.exp (r W))
     (hy : Summable fun B ↦ ‖F.familyWord π a hG x B‖) :
-    ∑' B, F.unsplitWord π a hG x B =
-      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) := by
+    HasSum (F.unsplitWord π a hG x)
+      (F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x)) := by
   classical
   obtain ⟨b, hk, hb⟩ := F.exists_kp_extendedReferenceGas hc hKP hs
   have hact : Summable fun W ↦ ‖F.extendedReferenceGas.activity W‖ :=
@@ -289,10 +270,11 @@ theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
       le_mul_of_one_le_right (norm_nonneg _) (Real.one_le_exp (hk.nonneg (fun _ ↦ norm_nonneg _) W))
   -- Summability allows the empty family to be taken out of the sum.
   have hφ := F.extendedReferenceGas.summable_norm_clusterWeight (fun _ ↦ le_rfl) hk hb
-  rw [F.leadingWord_add_familySum_eq_tsum a hG x
-    (F.summable_familyTerm_of_clusterNumber π a hG x hφ hy), ← tsum_mul_left,
-    tsum_congr (F.unsplitWord_eq_indicator π a hG x),
-    F.extendedReferenceGas.tsum_compat_sum_powerset _ hact (hy.indicator _)]
+  rw [← F.clusterNumber_eq_clusterWeight] at hφ
+  have hsum := (F.extendedReferenceGas.hasSum_compat_sum_powerset
+    (F.familyWord π a hG x) hact (hy.indicator _)).congr_fun (F.unsplitWord_eq_indicator π a hG x)
+  rw [hsum.summable.hasSum_iff, hsum.tsum_eq, F.leadingWord_add_familySum_eq_tsum a hG x
+    (F.summable_familyTerm_of_clusterNumber π a hG x hφ hy), ← tsum_mul_left]
   refine tsum_congr fun D ↦ ?_
   rw [familyTerm_eq_interaction_mul]
   by_cases h : Cluster.Compat F.extendedReferenceGas.Incompatible D
@@ -301,15 +283,37 @@ theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
   · have hn : ¬F.IsFamily D := fun hD ↦ h hD.2.compat
     rw [Set.indicator_of_notMem (by exact h), familyWord, dite_eq_right hn, mul_zero, mul_zero]
 
+/-- Convergence in [WL] `eq:exact-factorisation` under the same hypotheses as the
+factorisation. The gas estimates and absolute convergence of the deviation words are
+assumed here (expected from `lem:root-bound` and `eq:size-bound`). -/
+theorem summable_unsplitWord (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    {w r : F.madeGroups → ℝ} (hc : ∀ W, ‖F.referenceGas.activity W‖ ≤ w W)
+    (hKP : F.referenceGas.KP w r) (hs : Summable fun W ↦ w W * Real.exp (r W))
+    (hy : Summable fun B ↦ ‖F.familyWord π a hG x B‖) :
+    Summable (F.unsplitWord π a hG x) :=
+  (F.hasSum_unsplitWord π a hG x hc hKP hs hy).summable
+
+/-- [WL] `eq:exact-factorisation` for any labelled term. The gas estimates and absolute
+convergence of the deviation words are assumed here (expected from `lem:root-bound`
+and `eq:size-bound`). -/
+theorem tsum_unsplitWord_eq (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    {w r : F.madeGroups → ℝ} (hc : ∀ W, ‖F.referenceGas.activity W‖ ≤ w W)
+    (hKP : F.referenceGas.KP w r) (hs : Summable fun W ↦ w W * Real.exp (r W))
+    (hy : Summable fun B ↦ ‖F.familyWord π a hG x B‖) :
+    ∑' B, F.unsplitWord π a hG x B =
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
+  (F.hasSum_unsplitWord π a hG x hc hKP hs hy).tsum_eq
+
 variable {Λ : ℝ} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
-/-- [WL] `eq:exact-factorisation` via the trivial term. The inclusion preserving activities
+/-- [WL] `eq:exact-factorisation` via the trivial term. Only the inputs to
+`lem:root-bound` are needed on that term. The inclusion preserving activities
 and incompatibility on a set containing all active groups is assumed here (expected from
 `lem:reference-gas-term`), as are the smallness condition of `lem:root-bound` and summable
 insertion norms on the given term (expected from `eq:size-bound`). -/
-theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
+theorem HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
     {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
-    (h₀ : F₀.IsDressed π c b a hG) (hZ : t₀.label.NoLargeFields)
+    (h₀ : F₀.HasRootBoundInputs c b) (hZ : t₀.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
     (S : Set F.madeGroups) (hS : ∀ W, W ∉ S → F.referenceGas.activity W = 0)
     (i : S ↪ F₀.madeGroups) (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i)
@@ -334,20 +338,59 @@ theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
   exact F.tsum_unsplitWord_eq π a hG x (fun _ ↦ le_rfl) hkr hsr
     (F.summable_norm_familyWord π a hG x hy)
 
-variable {F π} in
+/-- [WL] `eq:exact-factorisation` with all the production bounds on the trivial term.
+For the weaker hypothesis there see `HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. -/
+theorem HasProductionBounds.tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
+    (h₀ : F₀.HasProductionBounds c b a hG) (hZ : t₀.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
+    (S : Set F.madeGroups) (hS : ∀ W, W ∉ S → F.referenceGas.activity W = 0)
+    (i : S ↪ F₀.madeGroups) (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i)
+    (hy : Summable fun W : F.groups ↦ ‖F.insertionAt a hG x W‖) :
+    ∑' B, F.unsplitWord π a hG x B =
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
+  h₀.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ S hS i hi hy
+
+variable {F} in
 /-- [WL] `eq:exact-factorisation` on the support of a term without large fields.
+The smallness condition for `lem:root-bound` is assumed here. -/
+theorem HasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields {a : ℂ} {hG : G.LieInput}
+    (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
+    {x : t.Field} (hx : t.integrand x ≠ 0) :
+    ∑' B, F.unsplitWord π a hG x B =
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) := by
+  refine h.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ Set.univ
+    (fun W hW ↦ (hW (Set.mem_univ W)).elim) ⟨Subtype.val, Subtype.val_injective⟩ rfl ?_
+  have hs := (h.summable_and_tsum_regular_le_add hx).1
+  rw [regularWeight_of_attached_eq_empty (h.attached_eq_empty hZ)] at hs
+  exact (summable_subtype_iff_indicator.mpr hs).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
+    fun W ↦ le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (h.θ_nonneg W W.2))
+
+/-- [WL] `eq:exact-factorisation` from a dressed trivial term. The embedding,
+smallness and insertion summability are assumed as in
+`HasRootBoundInputs.tsum_unsplitWord_eq_of_subgas`. -/
+theorem tsum_unsplitWord_eq_of_subgas (a : ℂ) (hG : G.LieInput) (x : t.Field)
+    {t₀ : CoreTerm C G k} {F₀ : DressedLoopForm t₀ γ (d := d)}
+    (h₀ : F₀.IsDressed π c b a hG) (hZ : t₀.label.NoLargeFields)
+    (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
+    (S : Set F.madeGroups) (hS : ∀ W, W ∉ S → F.referenceGas.activity W = 0)
+    (i : S ↪ F₀.madeGroups) (hi : F.referenceGas.comap Subtype.val = F₀.referenceGas.comap i)
+    (hy : Summable fun W : F.groups ↦ ‖F.insertionAt a hG x W‖) :
+    ∑' B, F.unsplitWord π a hG x B =
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
+  h₀.toHasRootBoundInputs.tsum_unsplitWord_eq_of_subgas F π a hG x hZ hρ S hS i hi hy
+
+variable {F π} in
+/-- [WL] `eq:exact-factorisation` on the support of a dressed term without large fields.
 The smallness condition for `lem:root-bound` is assumed here. -/
 theorem IsDressed.tsum_unsplitWord_eq_of_noLargeFields {a : ℂ} {hG : G.LieInput}
     (h : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν)
     {x : t.Field} (hx : t.integrand x ≠ 0) :
     ∑' B, F.unsplitWord π a hG x B =
-      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) := by
-  refine F.tsum_unsplitWord_eq_of_subgas π a hG x h hZ hρ Set.univ
-    (fun W hW ↦ (hW (Set.mem_univ W)).elim) ⟨Subtype.val, Subtype.val_injective⟩ rfl ?_
-  have hs := (h.summable_and_tsum_groups_le_of_noLargeFields hZ hx).1
-  exact (summable_subtype_iff_indicator.mpr hs).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-    fun W ↦ le_mul_of_one_le_left (norm_nonneg _) (Real.one_le_exp (h.θ_nonneg W W.2))
+      F.referenceGas.partitionFunction * (t.leadingWord π γ x + F.familySum π a hG x) :=
+  h.toHasProductionBounds.tsum_unsplitWord_eq_of_noLargeFields π hZ hρ hx
 
 end DressedLoopForm
 

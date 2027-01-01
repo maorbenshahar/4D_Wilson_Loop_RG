@@ -472,7 +472,7 @@ theorem twoRunInputs_parameter_fields : True := by
   -- Its hypotheses at the fixed point of run B, and the same conditions in `Y(σ)` at every small
   -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
   have _ := @TwoRunStep.exists_shiftedPoint_conditions
-  have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
+  have _ := @TwoRunStep.exists_hasGradientSources_of_isClosed
   -- Only the bounds of the shifted argument at a small `A'` (`HasShiftedBounds`), for every
   -- `α ≤ 1`, by `def:two-run-step`(ii); the two results above still need small `α`.
   have _ := @TwoRunStep.exists_hasShiftedBounds_of_hasSmallCubes
@@ -533,7 +533,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseB_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
-  have _ := @TwoRunStep.IsParameter.hasGradientSources
+  have _ := @TwoRunStep.IsParameter.hasGradientSources_of_isLinearising
   have _ := @twoRunInputs_gradient_defect
   have _ := @twoRunInputs_two_run_gradients
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
@@ -849,6 +849,7 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
   -- Shared constants of Supplement `lem:regular-averages` and Core `prop:space-stability`(ii).
   have _ := @moved_families
+  have _ := @Lattices.SeqDom.IsLocalShift.a0_fine_le_a0
   have _ := @exists_regularAverageConstants
   have _ := @RegularAverageConstants.mono
   have _ := @exists_spaceStabilityConstants
