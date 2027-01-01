@@ -228,7 +228,7 @@ theorem SummableInsertionWeight.summable_and_tsum_regular_le_add {y : t.Field}
 
 namespace HasProductionBounds
 
-@[inherit_doc SummableInsertionWeight.summable_and_tsum_not_isCross_le]
+/-- On the support, traversal sums bound the non-cross regular groups ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_not_isCross_le (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
@@ -239,7 +239,7 @@ theorem summable_and_tsum_not_isCross_le (h : F.HasProductionBounds c b a hG) {y
   (h.summable_insertionWeight y hy).summable_and_tsum_not_isCross_le
 
 omit [Fintype κ] in
-@[inherit_doc SummableCrossWeight.summable_and_tsum_regular_le_add_of_not_isCross_le]
+/-- On the support, add the cross sum to a given non-cross bound ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.HasProductionBounds c b a hG)
     {y : t.Field} (hy : t.integrand y ≠ 0) {R : ℝ}
     (hs : Summable ({W | W ∈ F.groups ∧ W ∉ F.attached ∧ ¬W.2.IsCross}.indicator fun W ↦
@@ -252,7 +252,7 @@ theorem summable_and_tsum_regular_le_add_of_not_isCross_le (h : F.HasProductionB
               (fun W ↦ Real.exp (F.θ W) * ‖F.insertionAt a hG y W‖) W :=
   (h.summable_crossWeight y hy).summable_and_tsum_regular_le_add_of_not_isCross_le hs hR
 
-@[inherit_doc SummableInsertionWeight.summable_and_tsum_regular_le_add]
+/-- On the support, traversal and cross sums bound all regular groups ([WL] `lem:term-bound`). -/
 theorem summable_and_tsum_regular_le_add (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) :
     Summable (F.regularWeight a hG y) ∧

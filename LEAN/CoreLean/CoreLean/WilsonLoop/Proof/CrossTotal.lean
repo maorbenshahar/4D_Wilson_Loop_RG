@@ -144,7 +144,7 @@ theorem SummableCrossWeight.summable_and_tsum_cross_le_sum {y : t.Field}
 namespace HasProductionBounds
 
 omit [Fintype κ] in
-@[inherit_doc SummableCrossWeight.summable_and_tsum_cross_le_sum]
+/-- On the support, the cross sum is bounded by the sum of step bounds ([WL] `lem:cross-total`). -/
 theorem summable_and_tsum_cross_le_sum (h : F.HasProductionBounds c b a hG) {y : t.Field}
     (hy : t.integrand y ≠ 0) {B : ℕ → ℝ}
     (hB : ∀ j ∈ Icc 1 k,

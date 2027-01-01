@@ -66,9 +66,9 @@ abbrev SummableCrossWeight (c : DressedLoopConstants Λ) (a : ℂ) (hG : G.LieIn
     (x : t.Field) : Prop :=
   ∀ j : ℕ, Summable ((F.crossGroups j).indicator (F.crossWeight c a hG x))
 
-/-- Inputs to [WL] `eq:exact-factorisation` on the support of a term without large fields.
-In addition to the inputs to `lem:root-bound`, we assume the following clauses of
-`def:dressed-loop`(ii). -/
+/-- Inputs to [WL] `eq:exact-factorisation`. In addition to the inputs to `lem:root-bound`,
+we assume summability of insertion and cross weights on the support of every term, and
+absence of attached groups on terms without large fields (`def:dressed-loop`(ii)). -/
 structure HasProductionBounds (c : DressedLoopConstants Λ) (b : DressedLoopBounds) (a : ℂ)
     (hG : G.LieInput) : Prop extends F.HasRootBoundInputs c b where
   /-- There are no attached groups without large fields ([WL] `def:dressed-loop`(ii)). -/
