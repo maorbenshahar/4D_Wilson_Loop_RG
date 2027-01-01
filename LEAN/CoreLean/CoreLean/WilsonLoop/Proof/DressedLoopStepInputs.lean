@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+import CoreLean.WilsonLoop.Proof.FlatProductionBounds
 public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -408,6 +409,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @TermGroup.isMadeAtStep_castLE.{0}
   have _ := @TermGroup.embeds_castLE.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
+  -- In the flat case of `prop:regrouping`, combine these with the bounds at the new step.
+  have _ := @FullDressedLoopForm.productionBoundsAt_flatCarriedData.{0}
   -- The recorded sizes of the old form are finite, and only countably many of its groups have a
   -- nonzero size, insertion or subtracted number.
   have _ := @FullDressedLoopForm.IsFullyDressed.countable_nonzero_madeSize_and_finite.{0}
