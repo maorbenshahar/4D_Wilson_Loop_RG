@@ -63,6 +63,7 @@ import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 import CoreLean.WilsonLoop.Proof.OrdinarySpecies
+import CoreLean.WilsonLoop.Proof.PreviousBackgroundSmall
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -428,6 +429,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
+  -- [WL] `lem:word-expansion` uses the new background in the units of the preceding step.
+  have _ := @ChainRunSetting.eventually_background_small_at_pred
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   have _ := @PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd
   have _ := @PreCouplingConstants.eventually_mem_of_stepNbhd_subset
