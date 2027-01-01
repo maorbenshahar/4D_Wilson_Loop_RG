@@ -471,7 +471,7 @@ theorem twoRunInputs_parameter_fields : True := by
   -- Its hypotheses at the fixed point of run B, and the same conditions in `Y(σ)` at every small
   -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
   have _ := @TwoRunStep.exists_shiftedPoint_conditions
-  have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
+  have _ := @TwoRunStep.exists_hasGradientSources_of_isClosed
   -- Only the bounds of the shifted argument at a small `A'` (`HasShiftedBounds`), for every
   -- `α ≤ 1`, by `def:two-run-step`(ii); the two results above still need small `α`.
   have _ := @TwoRunStep.exists_hasShiftedBounds_of_hasSmallCubes
