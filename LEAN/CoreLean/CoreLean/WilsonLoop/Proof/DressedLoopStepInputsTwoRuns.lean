@@ -466,6 +466,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
   have _ := @TwoRunStep.exists_shiftedPoint_conditions
   have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
+  -- Only the bounds of the shifted argument at a small `A'` (`HasShiftedBounds`), for every
+  -- `α ≤ 1`, by `def:two-run-step`(ii); the two results above still need small `α`.
+  have _ := @TwoRunStep.exists_hasShiftedBounds_of_hasSmallCubes
   -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
   have _ := @ParameterFamilies.gradient_eq_of_linearise
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub

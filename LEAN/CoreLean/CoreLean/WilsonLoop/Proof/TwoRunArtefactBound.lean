@@ -130,7 +130,7 @@ theorem exists_sample_averagedField_le (hGc : IsClosed G.mats) :
   have hLa : ((2 * hS T.A + 1 : ℕ) : ℝ) * a0 T.shift.fine = a0 T.A := by
     rw [← hL]
     exact IsLocalShift.L_mul_a0_fine
-  have hB : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) := (norm_nonneg _).trans (T.norm_smul_le_normB _)
+  have hB : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) := T.normB_nonneg _
   -- the two numbers at a site next to `y`: the sites they read are within `8L` of the centre of `y`
   have key (y' : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)) (hy' : Blocks.dinf y' y ≤ 1) :=
     H T.two_mul_add_two_le T.quadB.U T.gauge (T.fieldB Yc σ s 𝔟) ha
@@ -199,7 +199,7 @@ theorem exists_norm_phiBox_averagedField_sub_le (hGc : IsClosed G.mats) :
   have hLa : ((2 * hS T.A + 1 : ℕ) : ℝ) * a0 T.shift.fine = a0 T.A := by
     rw [← hL]
     exact IsLocalShift.L_mul_a0_fine
-  have hB : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) := (norm_nonneg _).trans (T.norm_smul_le_normB _)
+  have hB : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) := T.normB_nonneg _
   have hα := T.α_nonneg
   set δ := T.α + T.normB (T.fieldB Yc σ s 𝔟) with hδ
   have hδ₀ : 0 ≤ δ := add_nonneg hα hB

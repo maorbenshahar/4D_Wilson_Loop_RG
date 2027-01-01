@@ -314,13 +314,15 @@ theorem exists_movedAverageAt_fieldB (hGc : IsClosed G.mats) :
             T.spacing (T.fieldB Yc σ s 𝔟) μ y C C := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normB_fieldB_le hG ν
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
-  refine ⟨min c₁ (min c₂ (c₂ / (2 * (C₁ + 1)))), by positivity, C₂, hC₂, ?_⟩
+  have hc₃ := averageThreshold_pos G hGc ν.L
+  refine ⟨min c₁ (min (averageThreshold G hGc ν.L) (c₂ / (2 * (C₁ + 1)))), by positivity, C₂, hC₂,
+    ?_⟩
   intro T hT Yc σ s 𝔟 h𝔟 hle μ y hy
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨hle₁, -, hle₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
   have hα := T.α_nonneg
-  refine H₂ T (by linarith [T.γ_nonneg]) _ ((T.landauValueNorm_le_normB _).trans
-    ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_)) μ y hy
+  refine H₂ T (T.hasSmallPlaquettes_of_α_le (by linarith [T.γ_nonneg])) _
+    ((T.landauValueNorm_le_normB _).trans ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_)) μ y hy
   rw [le_div_iff₀ (by positivity)] at hT₃ hle₃
   nlinarith [T.γ_nonneg, T.normData_nonneg Yc σ 𝔟]
 
