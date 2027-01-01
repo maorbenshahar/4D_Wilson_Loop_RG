@@ -39,7 +39,7 @@ off the closure, or on the pairs off `D`.
 
 @[expose] public section
 
-open Matrix.GeneralLinearGroup PiTensorProduct Set
+open Matrix.GeneralLinearGroup PiTensorProduct
 open scoped Matrix.Norms.L2Operator TensorProduct
 
 noncomputable section
@@ -128,8 +128,10 @@ theorem holomorphicOn_val_of_extension
   refine (PairOn.holomorphicOn_comp_val_of_mem_regularFunctions b hf).congr fun q hq ↦ ?_
   simpa only [hfe] using (congrFun₂ (hT ⟨_, hD q hq⟩) i j).symm
 
-/-- **The represented transport along a list of oriented bonds is holomorphic on `D`** ([WL]
-`lem:new-insertions`; Supplement `def:letters`(i), the transport of a traversal). -/
+/-- **The represented transport along a list of oriented bonds is holomorphic on `D`**, if the
+configurations of `D` have their values at the bonds of the list in the Zariski closure of `G` and
+`T` is the extension of `π` there ([WL] `lem:new-insertions`; Supplement `def:letters`(i), the
+transport of a traversal). -/
 theorem holomorphicOn_prod_val_of_extension
     (hT : ∀ g : zariskiClosure G.carrier, T g = π.extension g) {l : List (Bond n)}
     (hD : ∀ q ∈ D, ∀ b ∈ l, q.toConfig.val b ∈ zariskiClosure G.carrier) :
@@ -142,7 +144,10 @@ end
 /-- **The tensor of the represented transports along a finite family of arcs is holomorphic on
 `D`** ([WL] `lem:new-insertions`, "the transports are entire functions"). That the configurations
 of `D` have their values at the bonds of the arcs in the Zariski closure of `G` is assumed here; the
-pairs of [WL] `eq:production-space` have values in the complexified group, which lies in it. -/
+pairs of [WL] `eq:production-space` have values in the complexified group, which lies in it. The
+configuration of a pair is continued by `1` off the bonds of `X`, so the function is the tensor of
+the transports of the source only if all the bonds of the arcs lie in `X`; the statement holds
+without this. -/
 theorem holomorphicOn_tprod_transport_of_extension {κ : Type*} {γ : κ → List (Bond n)}
     {d : κ → ℕ} (π : ∀ i, UnitaryRep G (d i)) (S : Finset (Σ i, CyclicArc (γ i).length))
     (D : Set (PairOn N X)) (T : ∀ i, GL (Fin N) ℂ → Matrix (Fin (d i)) (Fin (d i)) ℂ)
