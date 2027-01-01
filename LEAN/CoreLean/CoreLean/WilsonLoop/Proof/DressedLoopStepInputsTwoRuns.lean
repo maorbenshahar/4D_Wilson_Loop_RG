@@ -360,11 +360,14 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
-  -- The quadratic terms of `eq:parameter-residual` with a Lie representative before lifting.
+  -- The quadratic terms of `eq:parameter-residual` and the commutation from `lem:form-lift`.
   have _ := @WalkLocal.RetainedTripleSetOperatorBounds.mono
-  have _ := @WalkLocal.exists_lie_representative
+  have _ := @WalkLocal.retainedLieProjection_spec
+  have _ := @MultiscaleAverages.piProj_straightLiftT
+  have _ := @TwoRunStep.IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection
   have _ := @TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le
-  have _ := @TwoRunStep.exists_lie_representative_quadratic
+  have _ := @TwoRunStep.retainedLieProjection_quadratic
+  have _ := @TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le_of_small
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
