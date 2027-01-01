@@ -216,6 +216,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- At the step data of the run the localisation setting holds, and the base is that of the new
   -- term, for a field with the same block field, if both terms have no large-field regions.
   have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_stepData.{0}
+  -- At the order `0` the field of the expansion exists for every region `Ω₁` of the step.
+  have _ := @HistoryTests.StepIdentitySetting.exists_isLocalisationField_fibreStep_zero
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.CommonTopStep
+public import CoreLean.WilsonLoop.Core.LabelValue
 
 /-!
 # The flat terms of a density summed on the block fields — [WL] `eq:flat-value-ratio`
@@ -28,8 +28,9 @@ each term is the numerator of [WL] `eq:flat-value-ratio`.
   label of `ℓ₀` with respect to the Haar measure.
 * `Density.hasLabelValue_flatSum`: a function almost everywhere equal to the flat sum and
   continuous at `V` gives the value of that part at `V`.
-* `Density.flatSum_pos`, `Density.flatSum_representative_pos`: positivity of the flat sum, and of
-  such a function at `V`.
+* `Density.flatSum_representative_pos`: such a function is positive at `V` if one flat term is
+  continuous and positive there. The positivity of the flat sum itself on a set of block fields is
+  `Density.flatSum_pos` (`Proof/FlatSumPositivity.lean`).
 
 ## Implementation notes
 
@@ -77,7 +78,8 @@ def flatField (i : ϱ.FlatIndex hn) (V : GField G (C.cellNum n)) : (ϱ.term i).F
   ((ϱ.term i).blockEquiv (Label.Z_eq_empty_of_eq_top i.2) ⟨f i⟩).symm V
 
 /-- The flat terms of a density with a factor `W i` on the term `i`, summed at the block field `V`
-(the numerator of [WL] `eq:flat-value-ratio`; Supplement `eq:ensemble-gas`, `Ξ^𝒞`). -/
+(the numerator of [WL] `eq:flat-value-ratio`; in Supplement `prop:ensemble-operation`(ii) it is
+expected to be the integrand of the new term times `Ξ^𝒞`). -/
 def flatNumerator (W : ∀ i, (ϱ.term i).Field → ℂ) (V : GField G (C.cellNum n)) : ℂ :=
   ∑ᶠ i : ϱ.FlatIndex hn,
     (ϱ.term i).integrand (ϱ.flatField hn f i V) * W i (ϱ.flatField hn f i V)
@@ -179,15 +181,6 @@ theorem integrand_flatField_le_flatSum (hp : ϱ.toDensityExpansion.IsPositive)
     (i : ϱ.FlatIndex hn) (V : GField G (C.cellNum n)) :
     (ϱ.term i).integrand (ϱ.flatField hn f i V) ≤ ϱ.flatSum hn f V :=
   single_le_finsum i (Set.toFinite _) fun j ↦ hp j.1 (ϱ.flatField hn f j V)
-
-/-- **The flat sum is positive where one flat term is** ([WL] `lem:background-averages`,
-`eq:flat-value-ratio`): a positive density with one flat term positive on `T`
-(`HasCommonPositiveTop`) has a positive flat sum on `T`. -/
-theorem flatSum_pos [NeZero N] {U T : Set (GField G (C.cellNum n))}
-    (hp : ϱ.toDensityExpansion.IsPositive) (hc : ϱ.HasCommonPositiveTop hn U T)
-    {V : GField G (C.cellNum n)} (hV : V ∈ T) : 0 < ϱ.flatSum hn f V := by
-  obtain ⟨i, hi, _, _, hpos⟩ := hc
-  exact (hpos V hV).trans_le (ϱ.integrand_flatField_le_flatSum hn f hp ⟨i, hi⟩ V)
 
 /-- **A representative of the flat sum continuous at `V` is positive there** ([WL]
 `eq:flat-value-ratio`, `N_j[1](1; ℓ₀) > 0`), if the density is positive and one flat term is

@@ -22,8 +22,8 @@ import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 
 The gradient `𝖭` of the potential of a triple and its representation in divergence form are formed
 with a configuration and a one-form on the whole lattice.  At an interior bond of `Y(σ)` they read
-both in `Y(σ)` only.  So the representation, which is known for a configuration with values in `Gᶜ`
-and a form with values in `𝔤ᶜ` at all bonds, holds there if the two have such values in `Y(σ)`.
+both in `Y(σ)` only. Thus the link and form hypotheses of the ambient representation suffice on
+the bonds of `Y(σ)` alone. The links may lie in the full stabilizer of `𝔤ᶜ`, which contains `Gᶜ`.
 
 ## Main statements
 
@@ -33,8 +33,9 @@ and a form with values in `𝔤ᶜ` at all bonds, holds there if the two have su
 * `ParameterFamilies.fderiv_linearise_congr`: the same for the derivatives of the linearising map
   and of its cubic part.
 * `ParameterFamilies.isGradientSourceAt_congr_interior`: the same for the representation.
-* `ParameterFamilies.isGradientSourceAt_of_analyticAt_of_interior`: the representation at the
-  interior bonds of `Y(σ)`, from hypotheses in `Y(σ)` and the analyticity of the linearising map.
+* `ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer_of_interior` gives the
+  representation for stabilizing links, with `isGradientSourceAt_of_analyticAt_of_interior`
+  as the special case of links in `Gᶜ`.
 
 ## Implementation notes
 
@@ -406,16 +407,15 @@ theorem isGradientSourceAt_congr_interior (hE : E.HasWalkTerms) (hL : 12 ≤ T.L
     liftTranspose_congr hE.three_le _ hJ, liftTranspose_congr hE.three_le _ hsum]
   simp only [Pi.sub_apply, hN hI, hΔH]
 
-/-- **The gradient is in divergence form at the interior bonds of `Y(σ)`** (Supplement
-`prop:two-run-gradients`, `eq:gradient-representation`), for a configuration with values in `Gᶜ` and
-a form with values in `𝔤ᶜ` on the bonds of `Y(σ)`.  Assumed here: the linearising map is analytic at
-the projection of the form to `𝔤ᶜ` (expected from Supplement `lem:two-run-linearising`), and the
-averages at the rows of `Z(σ)` are twice differentiable at `0` (expected from the bounds of the rows
-of `𝖢`, Core `prop:parameter-field`). -/
-theorem isGradientSourceAt_of_analyticAt_of_interior (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
+/-- Supplement `prop:two-run-gradients`, `eq:gradient-representation` at interior bonds.
+Only on bonds of `Y(σ)` must the links stabilize `𝔤ᶜ` and the form take values in `𝔤ᶜ`.
+Analyticity at the projected form is assumed here (expected from `lem:two-run-linearising`),
+as is twice differentiability at zero of the averages at rows of `Z(σ)` (expected from
+Core `prop:parameter-field`). -/
+theorem isGradientSourceAt_of_mem_lieCStabilizer_of_interior (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
     (h₂ : ∀ b : retainedTripleSetRows (S := T) Zσ,
       ContDiffAt ℂ 2 (remMap T (fun _ ↦ True) logU Φ.U b) 0)
-    (hU : ∀ μ, ∀ x ∈ bondsOf Y μ, Φ.U μ x ∈ G.complexified)
+    (hU : ∀ μ, ∀ x ∈ bondsOf Y μ, Φ.U μ x ∈ G.lieCStabilizer)
     (hX : ∀ μ, ∀ x ∈ bondsOf Y μ, X μ x ∈ G.lieC)
     (hD : AnalyticAt ℂ (E.linearise Yc σ s Φ) (retainedLieProjection hG X).val)
     {μ : Fin 4} {x : Site (SequenceAverages.N0 T)} (hI : IsInteriorBond T Y μ x) :
@@ -434,12 +434,26 @@ theorem isGradientSourceAt_of_analyticAt_of_interior (hE : E.HasWalkTerms) (hL :
     (fun ν y hy ↦ (hP ν y hy).symm) hD hI).2 ?_
   · exact quadJ_congr_interior (Φ := Φ') (Φ' := Φ) hy
       (fun κ z hz hz' ↦ (hV κ z ⟨hz, hz'⟩).symm) rfl rfl rfl
-  · refine E.isGradientSourceAt_of_analyticAt Yc σ s Φ' _ (fun ν y ↦ ?_)
+  · refine E.isGradientSourceAt_of_mem_lieCStabilizer Yc σ s Φ' _ (fun ν y ↦ ?_)
       (retainedLieProjection hG X).2
       (analyticAt_linearise_congr hE hL hΦ' (fun _ _ _ ↦ rfl) hD) μ x
-    change (if y ∈ bondsOf Y ν then Φ.U ν y else 1) ∈ G.complexified
+    change (if y ∈ bondsOf Y ν then Φ.U ν y else 1) ∈ G.lieCStabilizer
     split_ifs with hy
     exacts [hU ν y hy, one_mem _]
+
+/-- Supplement `eq:gradient-representation` at interior bonds for links in `Gᶜ` on
+`Y(σ)`, under the same analyticity and row differentiability assumptions as
+`isGradientSourceAt_of_mem_lieCStabilizer_of_interior`. -/
+theorem isGradientSourceAt_of_analyticAt_of_interior (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
+    (h₂ : ∀ b : retainedTripleSetRows (S := T) Zσ,
+      ContDiffAt ℂ 2 (remMap T (fun _ ↦ True) logU Φ.U b) 0)
+    (hU : ∀ μ, ∀ x ∈ bondsOf Y μ, Φ.U μ x ∈ G.complexified)
+    (hX : ∀ μ, ∀ x ∈ bondsOf Y μ, X μ x ∈ G.lieC)
+    (hD : AnalyticAt ℂ (E.linearise Yc σ s Φ) (retainedLieProjection hG X).val)
+    {μ : Fin 4} {x : Site (SequenceAverages.N0 T)} (hI : IsInteriorBond T Y μ x) :
+    E.IsGradientSourceAt Yc σ s Φ X μ x :=
+  isGradientSourceAt_of_mem_lieCStabilizer_of_interior hE hL h₂
+    (fun μ x hx ↦ GaugeGroup.complexified_le_lieCStabilizer hG (hU μ x hx)) hX hD hI
 
 end ParameterFamilies
 

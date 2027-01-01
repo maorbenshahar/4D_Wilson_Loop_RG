@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
+public import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
 import CoreLean.WilsonLoop.Proof.WordRateChoice
 
@@ -38,20 +39,20 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   [ConnectedSpace G.carrier]
 
 /-- [WL] `app:conditions`, stage 3. For each log radius one choice of localisation numbers
-works for every choice of minimiser constants and cube test exponent. The threshold on the
-block exponent enforces Core `def:block-size` for the affine word rate whenever the cube
-tests fit, i.e. `e + 2 ≤ m`. -/
+works for every choice of minimiser constants and cube test exponent, with the shift bounds of
+`eq:localised-h-size`. The threshold on the block exponent enforces Core `def:block-size` for the
+affine word rate whenever the cube tests fit, i.e. `e + 2 ≤ m`. -/
 theorem LocalisationNumbers.exists_blockSizeThreshold (hL : 28 ≤ L)
     {a s : ℝ} (ha : 0 ≤ a) (hs : 0 ≤ s) :
     ∃ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
       ∀ (r : ℝ) (hr : G.IsLogRadius r), ∃ LP : LocalisationNumbers G r L,
-        LP.Holds hr G.lieInput_of_compactSpace ∧
+        LP.HoldsWithShift hr G.lieInput_of_compactSpace ∧
           ∀ (K : MinimiserConstants G r L) (κ : ℝ) (e m : ℕ),
             (Θ ⟨r, K⟩).m κ ≤ m → e + 2 ≤ m →
               (LP.data K e).IsBlockSize (a + s * κ) (L ^ m) := by
   classical
   have h (r : ℝ) (hr : G.IsLogRadius r) :=
-    exists_holds_hasUniformData hr G.lieInput_of_compactSpace hL
+    exists_holdsWithShift_hasUniformData hr G.lieInput_of_compactSpace hL
   choose LP hLP hu using h
   let Θ (σ : Σ r, MinimiserConstants G r L) : WLThresholds :=
     if hr : G.IsLogRadius σ.1 then
@@ -77,7 +78,8 @@ theorem exists_inductiveStepNumbers (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingTh
     ∃ f : ℝ → ℝ, ForallWLConstantsBeyond G L fun P _ C e _ _ K ↦
       C.toConstructionExponents.IsStageZero ∧ 1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧
       CountConditions (1 / (1.2 * 10 ^ 6 * Λ)) Λ L K.κ (f K.κ) ∧
-      ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
+      ∃ LP : LocalisationNumbers G P.r L,
+        LP.HoldsWithShift P.isLogRadius G.lieInput_of_compactSpace ∧
         (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) := by
   have hν : 0 < 1 / (1.2 * 10 ^ 6 * Λ) := by positivity
   obtain ⟨a, s, ha, hs, hcount⟩ :=

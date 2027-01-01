@@ -19,6 +19,8 @@ the other.
 
 * `ParameterFamilies.operators_congr`: the operators `H(s)`, `H₀(s)`, `G̃(s)` read the quadruple in
   `Y(σ)`.
+* `ParameterFamilies.linearise_congr_of_support`: `𝖣` reads the form on the support boxes of the
+  rows of `Z(σ)`.
 * `ParameterFamilies.linearise_congr`: `𝖣` reads the quadruple and the form in `Y(σ)`.
 * `ParameterFamilies.analyticAt_linearise_congr`: `𝖣` is analytic at a form if it is so for another
   quadruple at another form, which agree with the given ones in `Y(σ)`.
@@ -115,11 +117,13 @@ theorem layerAverageSupport_subset_bondsOf (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
     tripleSetCube_subset_region (E := E) h₃ hL hb
       (retainedTripleSet_row_box hRM b (Xc_subset_rowBox T b.val h₂)).2⟩
 
-/-- **The averaging remainder at the rows of `Z(σ)` reads the configuration and the form in `Y(σ)`**
-(Core `def:operator-triple`, the map `𝖢`). -/
-theorem remainder_congr (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L) {U U' : Config N (SequenceAverages.N0 T)}
+/-- **The averaging remainder at the rows of `Z(σ)`** reads the configuration in `Y(σ)`, and the
+form on the support boxes of the rows (Core `def:operator-triple`, the map `𝖢`). -/
+theorem remainder_congr_of_support (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L)
+    {U U' : Config N (SequenceAverages.N0 T)}
     (hU : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, U μ x = U' μ x)
-    (hX : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, X μ x = X' μ x) :
+    (hX : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      ∀ e ∈ layerAverageSupport T b.val, X e.2 e.1 = X' e.2 e.1) :
     retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U X =
       retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U' X' := by
   have hRM : 2 * T.L ≤ T.R * T.L ^ T.mM := by exact_mod_cast E.two_mul_L_le
@@ -128,26 +132,38 @@ theorem remainder_congr (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L) {U U' : Config N (
       (hz : T.ef z ∈ retainedTripleSetCube b.val.val.2.1) : z ∈ YSigma (S := T) m n Yc σ := by
     exact tripleSetCube_subset_region (E := E) h₃ hL (retainedTripleSet_mem_enlargement b.property
       (by rw [dist_self]; exact (SequenceAverages.a0_pos T).le)) hz
-  refine remainder_row_congr (level_size_all T (by have := T.mM_le; omega)) hRM U U' b
-    (fun i x hx ↦ hU i x ⟨hcube hx.1, hcube hx.2⟩) X X' fun e he ↦
-      hX e.2 e.1 (layerAverageSupport_subset_bondsOf h₃ hL b he)
+  exact remainder_row_congr (level_size_all T (by have := T.mM_le; omega)) hRM U U' b
+    (fun i x hx ↦ hU i x ⟨hcube hx.1, hcube hx.2⟩) X X' (hX b)
 
-/-- **The linearising map `𝖣` reads the quadruple and the form in `Y(σ)` only** (Core
-`def:operator-triple`; Supplement `prop:two-run-gradients`): for two quadruples and two forms which
-agree there, the equations which define `𝖣` are the same.  No smallness is asked. -/
-theorem linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
-    (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ))
+/-- **The averaging remainder at the rows of `Z(σ)` reads the configuration and the form in `Y(σ)`**
+(Core `def:operator-triple`, the map `𝖢`). -/
+theorem remainder_congr (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L) {U U' : Config N (SequenceAverages.N0 T)}
+    (hU : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, U μ x = U' μ x)
     (hX : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, X μ x = X' μ x) :
+    retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U X =
+      retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) U' X' :=
+  remainder_congr_of_support h₃ hL hU fun b e he ↦
+    hX e.2 e.1 (layerAverageSupport_subset_bondsOf h₃ hL b he)
+
+/-- **The linearising map `𝖣` reads the quadruple in `Y(σ)`, and the form on the support boxes of
+the rows of `Z(σ)`** (Core `def:operator-triple`; Supplement `prop:two-run-gradients`): for two
+quadruples and two forms which agree there, the equations which define `𝖣` are the same.  No
+smallness is asked. -/
+theorem linearise_congr_of_support (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
+    (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ))
+    (hX : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      ∀ e ∈ layerAverageSupport T b.val, X e.2 e.1 = X' e.2 e.1) :
     E.linearise Yc σ s Φ X = E.linearise Yc σ s Φ' X' := by
   have hC (ν : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Matrix (Fin N) (Fin N) ℂ) :
       retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) Φ.U
           ((retainedLieProjection hG X).val - ((E.operators Yc σ s Φ).H ν).val) =
         retainedTripleSetRemainder (ZSigma E.hD m n Yc σ) Φ'.U
           ((retainedLieProjection hG X').val - ((E.operators Yc σ s Φ').H ν).val) := by
-    refine remainder_congr hE.three_le hL (fun μ x hx ↦ (hΦ.2.1 μ x hx.1 hx.2).1) fun μ x hx ↦ ?_
+    refine remainder_congr_of_support hE.three_le hL
+      (fun μ x hx ↦ (hΦ.2.1 μ x hx.1 hx.2).1) fun b e he ↦ ?_
     rw [operators_congr hE hΦ]
-    refine congrArg (· - ((E.operators Yc σ s Φ').H ν).val μ x) ?_
-    rw [retainedLieProjection_apply, retainedLieProjection_apply, hX μ x hx]
+    refine congrArg (· - ((E.operators Yc σ s Φ').H ν).val e.2 e.1) ?_
+    rw [retainedLieProjection_apply, retainedLieProjection_apply, hX b e he]
   have key : ∀ p q : (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) →
       Matrix (Fin N) (Fin N) ℂ) → Prop, p = q →
       (open Classical in if h : ∃ ν, p ν then h.choose else 0) =
@@ -155,6 +171,16 @@ theorem linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
     rintro p _ rfl
     rfl
   exact key _ _ (funext fun ν ↦ by rw [hC])
+
+/-- **The linearising map `𝖣` reads the quadruple and the form in `Y(σ)` only** (Core
+`def:operator-triple`; Supplement `prop:two-run-gradients`): for two quadruples and two forms which
+agree there, the equations which define `𝖣` are the same.  No smallness is asked. -/
+theorem linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
+    (hΦ : Φ.EqOn Φ' (YSigma (S := T) m n Yc σ))
+    (hX : ∀ μ, ∀ x ∈ bondsOf (YSigma (S := T) m n Yc σ) μ, X μ x = X' μ x) :
+    E.linearise Yc σ s Φ X = E.linearise Yc σ s Φ' X' :=
+  linearise_congr_of_support hE hL hΦ fun b e he ↦
+    hX e.2 e.1 (layerAverageSupport_subset_bondsOf hE.three_le hL b he)
 
 /-- **The linearising map is analytic at a form if it is so for another quadruple at another form**,
 which agree with the given ones in `Y(σ)` (Core `def:operator-triple`; Supplement
