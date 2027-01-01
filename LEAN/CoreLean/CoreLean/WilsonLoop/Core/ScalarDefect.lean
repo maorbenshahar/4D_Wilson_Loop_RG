@@ -642,7 +642,7 @@ private theorem boundary_le (hR : S.L ≤ S.R * S.L ^ S.mM)
 
 /-- The difference estimate in the gauge of the cube (Supplement `prop:scalar-defect`).
 One extra layer of averaging is allowed above the scale `j` of the cube. -/
-private theorem exists_difference_bound (N h : ℕ) :
+theorem exists_difference_bound (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       S.L ≤ S.R * S.L ^ S.mM → 4 * hS S + 4 ≤ SequenceAverages.N0 s.fine →
       ∀ (j : ℕ) (U : Config N (SequenceAverages.N0 s.fine))
@@ -748,7 +748,7 @@ private theorem exists_difference_bound (N h : ℕ) :
 
 /-- The margin around the first domain supplies the regularity and unitarity used
 by the two parts of Supplement `prop:scalar-defect`. -/
-private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
+theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
       ∀ j Q U (α : ℝ), 0 < α → α ≤ c →
@@ -827,7 +827,7 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
 /-- Supplement `prop:scalar-defect` on local sequences with the chart available within
 ten spacings of the largest layer around the first domain. The identity holds for all
 forms, so the support set is arbitrary. -/
-private theorem exists_sources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
+theorem exists_sources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
