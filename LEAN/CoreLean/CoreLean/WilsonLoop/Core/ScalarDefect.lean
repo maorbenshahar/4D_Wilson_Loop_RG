@@ -451,6 +451,28 @@ namespace SequenceOperators
 
 variable (S : SeqDom) {x y z : Site (SequenceAverages.N0 S)}
 
+/-- A site within the weighted distance `8L - 4` of a site of the block of `y` is one of the sites
+of [WL] `eq:shell-norm` at `y`. The `4` leaves room for the radii of the two blocks. -/
+theorem mem_shellSites_of_dF (hy : y ∈ detB S.toDomSeq)
+    (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) (hz : S.dF x z + 4 ≤ 8 * S.L) :
+    z ∈ shellSites S y := by
+  refine ⟨_, bc_mem_detB S z, ?_, mem_blk_bc S z⟩
+  have hxy : S.dF y x ≤ 2 :=
+    ENNReal.toReal_le_of_le_ofReal (by norm_num) (S.wdist_block_le hy hx)
+  linarith [S.dF_triangle y x (bc S.toDomSeq z), S.dF_triangle x z (bc S.toDomSeq z),
+    dF_bc_le S z]
+
+/-- The case of `mem_shellSites_of_dF` for the `ℓ¹`-distance in fine units, which dominates the
+weighted distance (Core `lem:distance`), for the sources of Supplement `prop:form-defect`. -/
+theorem mem_shellSites_of_d1 (hy : y ∈ detB S.toDomSeq)
+    (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y) (hz : d1 z x + 4 ≤ 8 * S.L) :
+    z ∈ shellSites S y := by
+  refine mem_shellSites_of_dF S hy hx ?_
+  have hd : (d1 x z : ℝ) + 4 ≤ 8 * S.L := by
+    rw [d1_comm]
+    exact_mod_cast hz
+  linarith [S.dF_le_d1 x z]
+
 /-- Supplement `prop:scalar-defect`. Each reading box has diameter at most `2L - 1`,
 leaving four units for the two block radii. On higher layers even the full `2L`
 comparison ball fits, since the segment stays in the first domain. -/
@@ -458,28 +480,23 @@ theorem mem_shellSites_of_dinf (hR : S.L ≤ S.R * S.L ^ S.mM)
     (hy : y ∈ detB S.toDomSeq) (hx : x ∈ Blk S.toDomSeq (S.toDomSeq.sc y) y)
     (hz : dinf z x ≤ 2 * S.L) (hi : dinf z x < 2 * S.L ∨ 2 ≤ S.toDomSeq.sc y) :
     z ∈ shellSites S y := by
-  refine ⟨_, bc_mem_detB S z, ?_, mem_blk_bc S z⟩
-  have hxy : S.dF y x ≤ 2 :=
-    ENNReal.toReal_le_of_le_ofReal (by norm_num) (S.wdist_block_le hy hx)
+  refine mem_shellSites_of_dF S hy hx ?_
   have hL : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
   have hzx : (d1 x z : ℝ) ≤ 4 * dinf z x := by
     rw [dinf_comm]; exact_mod_cast S.d1_le_four_dinf x z
-  have hmid : S.dF x z + 4 ≤ 8 * S.L := by
-    rcases hi with hi | hi
-    · have : (dinf z x : ℝ) + 1 ≤ 2 * S.L := by exact_mod_cast hi
-      linarith [S.dF_le_d1 x z]
-    rw [← sc_of_mem_blk S hy hx] at hi
-    have hd : (dinf z x : ℝ) ≤ 2 * S.L := by exact_mod_cast hz
-    have hp := pow_le_pow_right₀ (show (1 : ℝ) ≤ S.L by linarith) hi
-    have hseg := S.dF_le_near (c := 1) (by rw [one_mul]; exact_mod_cast hR) x z
-      (by rw [one_mul, dinf_comm]; nlinarith)
-    have hpow : (S.L : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) :=
-      le_self_pow₀ (by linarith) (by omega)
-    have h8 : S.dF x z ≤ 8 :=
-      hseg.trans ((div_le_iff₀ (by positivity)).2 (by linarith))
-    linarith
-  linarith [S.dF_triangle y x (bc S.toDomSeq z), S.dF_triangle x z (bc S.toDomSeq z),
-    dF_bc_le S z]
+  rcases hi with hi | hi
+  · have : (dinf z x : ℝ) + 1 ≤ 2 * S.L := by exact_mod_cast hi
+    linarith [S.dF_le_d1 x z]
+  rw [← sc_of_mem_blk S hy hx] at hi
+  have hd : (dinf z x : ℝ) ≤ 2 * S.L := by exact_mod_cast hz
+  have hp := pow_le_pow_right₀ (show (1 : ℝ) ≤ S.L by linarith) hi
+  have hseg := S.dF_le_near (c := 1) (by rw [one_mul]; exact_mod_cast hR) x z
+    (by rw [one_mul, dinf_comm]; nlinarith)
+  have hpow : (S.L : ℝ) ≤ (S.L : ℝ) ^ (S.toDomSeq.sc x - 1) :=
+    le_self_pow₀ (by linarith) (by omega)
+  have h8 : S.dF x z ≤ 8 :=
+    hseg.trans ((div_le_iff₀ (by positivity)).2 (by linarith))
+  linarith
 
 /-- The first derivative term of [WL] `eq:shell-norm`. -/
 theorem norm_D0_le_shellNorm (U : Config N (SequenceAverages.N0 S)) (β : ℝ)

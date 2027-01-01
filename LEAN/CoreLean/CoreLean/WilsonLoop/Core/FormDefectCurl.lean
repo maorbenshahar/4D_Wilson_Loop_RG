@@ -36,7 +36,19 @@ namespace MultiscaleAverages
 def interiorPlaq (D : Set (Site n)) (Z : Form2 N n) : Form2 N n :=
   fun μ ν ↦ {x | PlaqIn D μ ν x}.indicator (Z μ ν)
 
-private theorem interior_curl (b : ℂ) (W : Config N n) (D : Set (Site n)) (A : Form1 N n) :
+/-- The cut of Supplement `prop:form-defect` keeps the values at the interior plaquettes. -/
+theorem interiorPlaq_apply_of_plaqIn {D : Set (Site n)} (Z : Form2 N n) {μ ν : Fin 4} {x : Site n}
+    (hx : PlaqIn D μ ν x) : interiorPlaq D Z μ ν x = Z μ ν x :=
+  Set.indicator_of_mem (s := {x | PlaqIn D μ ν x}) hx _
+
+/-- The cut of Supplement `prop:form-defect` vanishes at the other plaquettes. -/
+theorem interiorPlaq_apply_of_not_plaqIn {D : Set (Site n)} (Z : Form2 N n) {μ ν : Fin 4}
+    {x : Site n} (hx : ¬PlaqIn D μ ν x) : interiorPlaq D Z μ ν x = 0 :=
+  Set.indicator_of_notMem (s := {x | PlaqIn D μ ν x}) hx _
+
+/-- The curl at an interior plaquette does not see the restriction of the form to the bonds of `D`
+(Supplement `prop:form-defect`, the curl part). -/
+theorem interiorPlaq_D1_restrictOn (b : ℂ) (W : Config N n) (D : Set (Site n)) (A : Form1 N n) :
     interiorPlaq D (D1 b W (Form1.restrictOn (· ∈ D) A)) =
       interiorPlaq D (D1 b W A) := by
   classical
@@ -102,7 +114,7 @@ theorem curlPart_eq :
     simp only [Pi.sub_apply, D1_antisymm b W _ μ ν, hZ μ ν, neg_sub_neg, neg_sub]
   have hcut : pair2 b (D1 b W (Form1.restrictOn (· ∈ D) (Q F))) Z =
       pair2 b (D1 b W (Q F)) Z := by
-    rw [pair2_interior, interior_curl, ← pair2_interior]
+    rw [pair2_interior, interiorPlaq_D1_restrictOn, ← pair2_interior]
   have hsub : interiorPlaq D (D1 b W (Q A) - P (D1 a U A)) =
       Z - interiorPlaq D (P (D1 a U A)) := by
     funext μ ν x
