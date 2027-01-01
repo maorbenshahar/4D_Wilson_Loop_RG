@@ -38,6 +38,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.GradientProducts
+import CoreLean.WilsonLoop.Core.HessCoefficientDifference
 import CoreLean.WilsonLoop.Core.GradientValueProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -243,6 +244,8 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @hessCommCoeff_mem_lie
   have _ := @norm_hessCommCoeff_le
   have _ := @norm_hessRealRemainder_le_on
+  have _ := @norm_hessCommCoeff_sub_le
+  have _ := @norm_hessCommCoeff_apply_sub_le
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
