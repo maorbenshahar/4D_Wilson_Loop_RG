@@ -1705,6 +1705,7 @@ public import CoreLean.WilsonLoop.Core.GradientCoefficientDifference
 public import CoreLean.WilsonLoop.Core.GradientMean
 public import CoreLean.WilsonLoop.Core.GradientMeanAverage
 public import CoreLean.WilsonLoop.Core.GradientProductGauge
+public import CoreLean.WilsonLoop.Core.GradientProductTensor
 public import CoreLean.WilsonLoop.Core.GradientProducts
 public import CoreLean.WilsonLoop.Core.GradientValueProducts
 public import CoreLean.WilsonLoop.Core.Grid
@@ -5149,7 +5150,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.IntGeometri
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SquareSums
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.SumIntegralComparisons
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
@@ -5688,6 +5688,7 @@ public import CoreLean.WilsonLoop.Lattice.SitePeriodic
 public import CoreLean.WilsonLoop.Lattice.Slice
 public import CoreLean.WilsonLoop.Lattice.SliceGauge
 public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
+public import CoreLean.WilsonLoop.Lattice.StairTransport
 public import CoreLean.WilsonLoop.Lattice.StraightComposition
 public import CoreLean.WilsonLoop.Lattice.StraightTransport
 public import CoreLean.WilsonLoop.Lattice.TraceRepresentative
@@ -5722,6 +5723,7 @@ public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
+public import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 public import CoreLean.WilsonLoop.Proof.BoxFluctuationShell
@@ -5776,6 +5778,8 @@ public import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
 public import CoreLean.WilsonLoop.Proof.ComparisonGaugeThreshold
 public import CoreLean.WilsonLoop.Proof.ComparisonKernel
 public import CoreLean.WilsonLoop.Proof.ComparisonRegion
+public import CoreLean.WilsonLoop.Proof.ComparisonStrip
+public import CoreLean.WilsonLoop.Proof.ComparisonTrial
 public import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
@@ -5849,7 +5853,6 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
@@ -5862,9 +5865,9 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
@@ -5877,6 +5880,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.EndpointInduction
+public import CoreLean.WilsonLoop.Proof.EndpointMaximum
 public import CoreLean.WilsonLoop.Proof.EnsembleCast
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
 public import CoreLean.WilsonLoop.Proof.ExactFactorisation
@@ -5896,7 +5900,6 @@ public import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 public import CoreLean.WilsonLoop.Proof.FlatCarriedData
 public import CoreLean.WilsonLoop.Proof.FlatCarriedDeviation
 public import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
-public import CoreLean.WilsonLoop.Proof.FlatFamilyMajorant
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FlatPartSum
@@ -5910,6 +5913,7 @@ public import CoreLean.WilsonLoop.Proof.FlatSumPositivity
 public import CoreLean.WilsonLoop.Proof.FlatSumValue
 public import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FlatTermOrigin
+public import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
@@ -6005,6 +6009,7 @@ public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.KeepGroupClass
 public import CoreLean.WilsonLoop.Proof.KeepGroupValue
 public import CoreLean.WilsonLoop.Proof.LabelMassFibres
+public import CoreLean.WilsonLoop.Proof.LargeFieldConstants
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldMassBound
@@ -6084,6 +6089,7 @@ public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.ObservableCast
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.OldComponentSums
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
@@ -6129,6 +6135,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
 public import CoreLean.WilsonLoop.Proof.PreviousBackgroundSmall
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.ProductionBounds
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
@@ -6139,9 +6146,9 @@ public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RTermSum
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.RecoveryChainTori
+public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
 public import CoreLean.WilsonLoop.Proof.RecoveryRefinement
-public import CoreLean.WilsonLoop.Proof.RecoverySmallness
 public import CoreLean.WilsonLoop.Proof.RecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReductionGaugePath
@@ -6258,6 +6265,7 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.StepRootedTotals
 public import CoreLean.WilsonLoop.Proof.StepTransportMove
 public import CoreLean.WilsonLoop.Proof.StepWorldPolarisation
+public import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
@@ -6272,7 +6280,9 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermParts
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
+public import CoreLean.WilsonLoop.Proof.StoppingTermsBasic
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
+public import CoreLean.WilsonLoop.Proof.StoppingTermsLoop
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily

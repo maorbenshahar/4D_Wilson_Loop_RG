@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
+import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
@@ -82,6 +83,8 @@ theorem twoRunInputs_comparison_weights : True := by
   -- The first-family sum at the boundary in Supplement `lem:young-constants`.
   have _ := @sum_boundary_first_le_of_comparisonWeight
   have _ := @ComparisonScales.eventually_sum_boundary_first_le
+  -- The strip below the first retained birth for the second family in `lem:young-constants`.
+  have _ := @ComparisonScales.eventually_sum_strip_le
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
