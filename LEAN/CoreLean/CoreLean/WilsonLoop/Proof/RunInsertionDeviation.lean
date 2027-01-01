@@ -32,19 +32,23 @@ are those of the run, and are not hypotheses.
   they use (its domain, holomorphy, covariance, flat value and size), and not
   `FullDressedLoopForm.IsFullyDressed`, whose clause `perInsertion_le` they are to supply.
 * **The numbers of the gauge.**  `a₀`, `a₁`, `B₃`, `m`, `R₂` are those of the support theorem behind
-  `lem:background-gauge` (`RetainedSupportOrbitAtCutoffs`).  The conditions on them, on `δ̄_n` and
-  on the radius `R`, and the membership of the background pair in `𝒮_n(U)`, are hypotheses; they
-  are expected for small `γ` (`PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd` for
-  the radius and the pair).
+  `lem:background-gauge` (`RetainedSupportOrbitAtCutoffs`).  The conditions `hK`, `ha₀`, `ha₁`,
+  `hB₃`, `hm` and `hR₂` are met by a choice of these constants before `γ`, and `hRM` and `hcollar`
+  by every block exponent above a bound which depends on that choice
+  (`exists_comparisonGaugeConstants`).  The bounds of `δ̄_n` and of the radius `R`, and the
+  membership of the background pair in `𝒮_n(U)` on the dependence set of the group, are expected
+  for small `γ` (`PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd` for the radius and
+  the pair).
 * **The coefficient.**  [WL] has `C_g = c_h B₃ (4 C_box + 3) M` and the radius `c_an ᾱ`
-  (`eq:cauchy-constants`).  Here the norms are operator norms, the coefficient has `B₃` in the place
-  of `c_h B₃`, and `R` is any radius with the stated bounds.
+  (`eq:cauchy-constants`).  Here the fields of `𝒮_n(U)` are measured in the operator norm, so that
+  the coefficient has `B₃` in the place of `c_h B₃`, and `R` is any radius with the stated bounds.
+  The radius `c_an ᾱ` meets `10 R ≤ c_F 𝖺` when `c_G ≥ 5` (`ten_mul_cauchyRadius_le`).
 
 ## References
 
 * [WL] (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`), `eq:per-insertion`,
-  `eq:production-space`, `lem:background-gauge`, `eq:cauchy-constants`, `prop:new-deviation`,
-  `eq:new-per-insertion`.
+  `eq:production-space`, `sec:count`, `lem:background-gauge`, `eq:cauchy-constants`,
+  `prop:new-deviation`, `eq:new-per-insertion`.
 -/
 
 @[expose] public section
@@ -83,14 +87,15 @@ variable [ConnectedSpace G.carrier] {κ : Type*} [DecidableEq κ] [Finite κ] {d
   -- the Cauchy radius
   (hR : 0 < R) (hRs : R ≤ (bs z.n).stepRadius) (hR' : R ≤ 1 / 512)
   (hRF : 10 * R ≤ b.cF * (bs z.n).stepRadius) (hRa : R ≤ B₃ * a₁ * R₂ * (L ^ m : ℕ))
-  -- the term, the loops and the background pair
+  -- the term and the loops
   (hZ : z.term.label.NoLargeFields) (hγ : IsStepLoops γ (L ^ z.n) l h ℓ Λ s)
   (hreal : z.term.realPoints ⊆ F.realConf z.n)
-  (hpair : ∀ X : Finset (Site Z.scales.size),
-    PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG X z.backgroundConfig ∈
-      stepNbhd G Z.scales b.βd b.cF z.n (bs z.n).stepRadius z.backgroundConfig X)
-  -- the group
+  -- the group, and the background pair on its dependence set
   (W : TermGroup Z.setting.cubeSystem γ z.term.label.ord_le) (p : κ × ℕ)
+  (hpair : PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG
+      (W.2.dependenceSet (8 * Z.setting.cubeSystem.M)) z.backgroundConfig ∈
+    stepNbhd G Z.scales b.βd b.cF z.n (bs z.n).stepRadius z.backgroundConfig
+      (W.2.dependenceSet (8 * Z.setting.cubeSystem.M)))
   (hWn : (W.1 : ℕ) + 1 = z.n) (hW : F.toDressedLoopForm.IsDeviationSpecies W)
   (hp : p ∈ W.2.traversals Z.setting.cubeSystem.M) (hconn : Cubes.IsTouchConn W.2.domain)
   (hD : ∀ q ∈ F.productionSpace b bs W, q.1 ∈ F.domain W)
@@ -106,17 +111,18 @@ include hK ha₀ ha₁ hB₃ hm hR₂ hRM hcollar hδ hδa hR hRs hR' hRF hRa hZ
 /-- **The weighted deviation bound of a new insertion at a field of a flat run** ([WL]
 `prop:new-deviation`, `eq:new-per-insertion`).  Let `z` be a field of the support of a term of
 order `n ≥ 1`, without large-field regions, of a density of a chain run, and `U` its background.
-Let `W` be a group of the deviation species made at the step `n`, with a connected domain, and `p` a
-traversal of its step.  Let its insertion be covariant on its domain, which contains the domain
-`𝒟_W` of its production, vanish at the trivial pair, and be holomorphic on `𝒮_n(1)|_{X^+_W}`, and
-let `sup_{𝒟_W} ‖Y_W‖ ≤ B`.  Then
+Let the `γ_c` be loops of the step `n` (`IsStepLoops`, the setting of `sec:count`).  Let `W` be a
+group of the deviation species made at the step `n`, with a connected domain, and `p` a traversal of
+its step.  Let its insertion be covariant on its domain, which contains the domain `𝒟_W` of its
+production, vanish at the trivial pair, and be holomorphic on `𝒮_n(1)|_{X^+_W}`, and let
+`sup_{𝒟_W} ‖Y_W‖ ≤ B`.  Then
 `e^{θ(W)} ‖Y_W(U, J(U))‖ ≤ B₃ (4 C_box + 3) M / R · e^{θ(W)} B · Dev_p(W; U)`.
 
 Assumed here: the gauge numbers `a₀`, `a₁`, `B₃`, `m`, `R₂` of the support theorem and their
 conditions (expected from `lem:background-gauge`, `app:constants`), the bounds of `δ̄_n` and of the
 Cauchy radius `R` (expected from `eq:cauchy-constants` for small `γ`), that the real points of the
 term are real configurations of the step (expected from `def:dressed-loop`(iii)), and that the pair
-of `U` with its current lies in `𝒮_n(U)` (expected from `sec:carried-complex`(b)). -/
+of `U` with its current lies in `𝒮_n(U)|_{X^+_W}` (expected from `sec:carried-complex`(b)). -/
 theorem weighted_insertionAt_le (B : ℝ) (hB₀ : 0 ≤ B)
     (hB : F.productionSup b bs W ≤ ENNReal.ofReal B) :
     Real.exp (F.θ W) * ‖F.toDressedLoopForm.insertionAt
@@ -134,7 +140,7 @@ theorem weighted_insertionAt_le (B : ℝ) (hB₀ : 0 ≤ B)
       (W.2.dependenceSet (8 * Z.setting.cubeSystem.M)) (z.term.backgroundField z.y).toConfig ∈
         W.productionNbhd b bs (z.term.backgroundField z.y) := by
     rw [TermGroup.productionNbhd, hWn, ← z.backgroundConfig_eq]
-    exact hpair _
+    exact hpair
   exact F.weighted_insertionAt_le_of_axialBackground z.term Z.runData.c Z.runData.c.𝔱 z.y π W p b
     bs B₃ R B hK (Z.hasPreCouplingNumbers.r_eq ▸ ha₀) ha₁ (by linarith) hL hm hR₂ hRM
     z.hasAxialBackground Z.isMinimalOrbit hZ z.dataRegular z.mem_history.1 z.mem_history.2
@@ -143,7 +149,8 @@ theorem weighted_insertionAt_le (B : ℝ) (hB₀ : 0 ≤ B)
 
 /-- **The per-insertion inequality for a new group at a field of a flat run** ([WL]
 `eq:per-insertion` with the coefficient of `prop:new-deviation`).  In the setting of
-`weighted_insertionAt_le`, let the recorded size `S_W` of the group be finite and at least
+`weighted_insertionAt_le`, with loops of the step (`IsStepLoops`, the setting of `sec:count`), let
+the recorded size `S_W` of the group be finite and at least
 `sup_{𝒟_W} ‖Y_W‖ + |c_W|` (`def:dressed-loop`(vii)), and let the form have the coefficient
 `b_W = B₃ (4 C_box + 3) M / R · e^{θ(W)} S_W`.  Then
 `e^{θ(W)} ‖Y_W(U, J(U))‖ ≤ b_W Dev_p(W; U)`.
@@ -160,7 +167,7 @@ theorem perInsertion_le_of_madeSize
       F.perInsertionCoeff W * W.insertionDeviation p (z.term.backgroundField z.y) := by
   rw [hcoeff]
   exact z.weighted_insertionAt_le π F b bs ℓ s a₀ a₁ B₃ R hK ha₀ ha₁ hB₃ hm hR₂ hRM hcollar hδ hδa
-    hR hRs hR' hRF hRa hZ hγ hreal hpair W p hWn hW hp hconn hD hhol hcov hzero _
+    hR hRs hR' hRF hRa hZ hγ hreal W p hpair hWn hW hp hconn hD hhol hcov hzero _
     ENNReal.toReal_nonneg (by rw [ENNReal.ofReal_toReal hfin]; exact le_self_add.trans hsize)
 
 end CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting.TermField
