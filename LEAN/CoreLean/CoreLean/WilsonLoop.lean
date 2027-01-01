@@ -5534,6 +5534,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
+public import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
