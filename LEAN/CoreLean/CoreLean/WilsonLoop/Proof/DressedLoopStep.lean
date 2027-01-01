@@ -254,6 +254,9 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
+  -- For [WL] `cor:unmatched-old`, count orders through the relics in `eq:history-quantities`.
+  have _ := @RegionHistory.sub_birthScale_le_historyVolume
+  have _ := @TermGenealogy.historyVolume_descentRegions.{0, 0}
   -- Replay of the run prefixes for [WL] `lem:matched-decomposition`.
   have _ := @exists_replaysWith_historyDensity
   -- For the formulation on Core runs, compare the families entering the step on the covers

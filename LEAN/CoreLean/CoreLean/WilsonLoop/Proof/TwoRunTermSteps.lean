@@ -251,6 +251,10 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   -- matching is that of the matching of the choices.
   have _ := @StoppingTerms.Matching.subsingleton_of_injective_label
   have _ := @ZeroCouplingSetting.WLConstruction.label_stoppingTermsSucc_injective
+  -- For [WL] `cor:unmatched-old`, count orders through the relics in `eq:history-quantities`.
+  have _ := @RegionHistory.sub_birthScale_le_historyVolume
+  have _ := @TermGenealogy.historyVolume_descentRegions.{0, 0}
+  have _ := @TermGenealogy.birthScale_descentRegions_succ.{0, 0}
   -- The young pairs of the two runs agree (eq:young-old, for both terms of a pair).
   have _ := @TwoRunTerms.isYoung_iff
   -- A region of a young pair born at a shared scale is born one scale later in run B than in run
