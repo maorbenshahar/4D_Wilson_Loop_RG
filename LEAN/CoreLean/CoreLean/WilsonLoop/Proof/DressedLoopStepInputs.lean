@@ -59,6 +59,7 @@ import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
@@ -437,6 +438,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- a group made at that order and bounded on the domain of its production (`eq:per-insertion`)
   have _ := @InsertionGroup.norm_ofCurrent_le_of_axialBackground.{0}
   have _ := @FullDressedLoopForm.weighted_insertionAt_le_of_axialBackground.{0}
+  -- the numbers of these estimates along the runs (`eq:cauchy-constants`): the constants of the
+  -- gauge and a floor `e₀` of the block exponent are chosen for a log radius `r` before the setting
+  -- `P` and the constants `C`; if `e₀ ≤ C.m`, their inequalities with `δ̄_n` and the Cauchy radius
+  -- hold for all small `γ`; to be used at `r = P.r`
+  have _ := @PreCouplingConstants.exists_eventually_comparisonGaugeData
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field

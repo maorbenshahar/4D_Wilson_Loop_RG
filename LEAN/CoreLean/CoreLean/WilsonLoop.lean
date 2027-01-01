@@ -5683,6 +5683,7 @@ public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+public import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 public import CoreLean.WilsonLoop.Proof.RunData
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunDensities
