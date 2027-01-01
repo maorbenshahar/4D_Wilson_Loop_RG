@@ -18,6 +18,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
@@ -118,6 +119,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- the insertions of the members of `𝔅` from the dressed loop of the step `k`
   -- (`def:dressed-loop`(iii)), analytic along the moved pairs of the expansion
   have _ := @FullDressedLoopForm.IsFullyDressed.exists_analyticInsertionFamily.{0, 0}
+  -- On a term without large-field regions, use the small real representative and the
+  -- shift bound of `eq:expansion-condition` to put the moved field with its current in
+  -- `𝒮_k(U)` for every parameter of the word, before restricting to the members.
+  have _ := @mem_stepNbhd_of_shift_of_real_rep
   -- One membership of the moved pair in `𝒮_n(U)` on a set `X` (a hypothesis, expected from
   -- `eq:expansion-condition` and Core `prop:space-stability`) puts it in the production spaces of
   -- all members with `X^+_W ⊆ X`, and bounds the product of their insertions by the sizes at the
