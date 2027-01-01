@@ -301,6 +301,7 @@ public import CoreLean.WilsonLoop.Core.BlockNormAtBase
 public import CoreLean.WilsonLoop.Core.BlockNormParts
 public import CoreLean.WilsonLoop.Core.BlockOffsetDecomposition
 public import CoreLean.WilsonLoop.Core.BlockPoint
+public import CoreLean.WilsonLoop.Core.BlockPreimage
 public import CoreLean.WilsonLoop.Core.BlockRotation
 public import CoreLean.WilsonLoop.Core.BlockSeminorm
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
