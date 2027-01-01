@@ -314,9 +314,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   -- form. The new form must have the insertion of the earlier one at the group.
   have _ := @ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq
   have _ := @ParameterConstants.ChainRunSetting.perInsertion_le_of_carried.{0}
-  -- The two clauses of the deviation species for all groups of the new form: the carried groups by
-  -- the above, the groups made at the step `n + 1` by `prop:new-deviation`.
+  -- The vanishing and `eq:per-insertion` for all groups of the deviation species of the new form:
+  -- the carried groups by the above, the groups made at the step `n + 1` by `prop:new-deviation`.
+  -- Then the clause `b_W ≥ 0` for the carried groups.
   have _ := @FullDressedLoopForm.deviationBounds_of_carried_and_made.{0}
+  have _ := @DressedLoopForm.Carries.perInsertionCoeff_nonneg.{0}
   trivial
 
 /-- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,
