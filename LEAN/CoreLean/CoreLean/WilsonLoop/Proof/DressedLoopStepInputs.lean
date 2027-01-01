@@ -84,6 +84,7 @@ import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 import CoreLean.WilsonLoop.Proof.OperationExtent
 import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
 import CoreLean.WilsonLoop.Proof.OperationSpecies
+import CoreLean.WilsonLoop.Proof.OperationStopping
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 import CoreLean.WilsonLoop.Proof.OrdinarySpecies
@@ -291,6 +292,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
   -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
   have _ := @exists_stoppingCouplingBound_transport
+  -- [WL] `lem:cross-wrapping`(i), Supplement `eq:operation-production`. Choose positive
+  -- C_ρ and C_α at zero and intersect with `exists_stoppingCouplingBound_rootedTotals`.
+  -- This gives the interval exponent and the remaining half of the production budget
+  -- in `DressedLoopForm.speciesProduction_le_of_transport` for both species.
+  have _ := @exists_stoppingCouplingBound_operation
+  have _ := @InductiveThresholds.exists_stoppingCouplingBound_operation_weight
   trivial
 
 /-- The marks of the run are taken in the collar of `2(⌊R_n/8⌋ + 1)` layers, which contains

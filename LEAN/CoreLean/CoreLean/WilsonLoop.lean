@@ -5873,6 +5873,7 @@ public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.OperationPieceDomains
 public import CoreLean.WilsonLoop.Proof.OperationProductExcess
 public import CoreLean.WilsonLoop.Proof.OperationSpecies
+public import CoreLean.WilsonLoop.Proof.OperationStopping
 public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.OperationTransportCost
 public import CoreLean.WilsonLoop.Proof.OrdinarySpecies
