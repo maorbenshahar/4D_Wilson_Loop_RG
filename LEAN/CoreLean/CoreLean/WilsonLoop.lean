@@ -5730,6 +5730,8 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BackwardCoupling
 public import CoreLean.WilsonLoop.Proof.BentPath
+public import CoreLean.WilsonLoop.Proof.BirthDecay
+public import CoreLean.WilsonLoop.Proof.BirthMaximum
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
@@ -6199,6 +6201,7 @@ public import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RemainingRegularParts
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
+public import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
 public import CoreLean.WilsonLoop.Proof.RootComparison
@@ -6286,7 +6289,9 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 public import CoreLean.WilsonLoop.Proof.StepRootedTotals
 public import CoreLean.WilsonLoop.Proof.StepTransportMove
 public import CoreLean.WilsonLoop.Proof.StepWorldPolarisation
+public import CoreLean.WilsonLoop.Proof.StoppedActionRate
 public import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
+public import CoreLean.WilsonLoop.Proof.StoppedLayers
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 public import CoreLean.WilsonLoop.Proof.StoppingEstimates
 public import CoreLean.WilsonLoop.Proof.StoppingIndex
