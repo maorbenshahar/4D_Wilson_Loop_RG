@@ -43,6 +43,7 @@ variable {Q : Type*} {G : HardCoreGas Q} {Γ : Multiset Q}
 /-- **Growing a cluster**: a property of multisets holds for a cluster `Γ` if it holds for each
 single polymer of `Γ` and is preserved when a polymer `r` of `Γ` is added to a part `V` of `Γ`
 containing a polymer incompatible with `r`. The polymer `r` may already occur in `V`. -/
+@[elab_as_elim]
 theorem IsCluster.induction_cons (hΓ : G.IsCluster Γ) {motive : Multiset Q → Prop}
     (singleton : ∀ q ∈ Γ, motive {q})
     (cons : ∀ V ≤ Γ, ∀ q ∈ V, ∀ r ∈ Γ, G.Incompatible q r → motive V → motive (r ::ₘ V)) :
@@ -77,9 +78,7 @@ theorem IsCluster.dinfDiam_biUnion_le (hΓ : G.IsCluster Γ) (X : Q → Finset (
     (ht : ∀ q ∈ Γ, ∀ r ∈ Γ, q ≠ r → G.Incompatible q r →
       ∃ x ∈ X q, ∃ y ∈ X r, dinf x y ≤ s) :
     dinfDiam (Γ.toFinset.biUnion X) + s ≤ (Γ.map fun q ↦ dinfDiam (X q) + s).sum := by
-  refine hΓ.induction_cons
-    (motive := fun V ↦ dinfDiam (V.toFinset.biUnion X) + s ≤ (V.map fun q ↦ dinfDiam (X q) + s).sum)
-    (fun q _ ↦ by simp) fun V hV q hq r hr hqr ih ↦ ?_
+  refine hΓ.induction_cons (fun q _ ↦ by simp) fun V hV q hq r hr hqr ih ↦ ?_
   rw [Multiset.map_cons, Multiset.sum_cons, Multiset.toFinset_cons]
   by_cases hrV : r ∈ V
   · rw [Finset.insert_eq_of_mem (Multiset.mem_toFinset.2 hrV)]
