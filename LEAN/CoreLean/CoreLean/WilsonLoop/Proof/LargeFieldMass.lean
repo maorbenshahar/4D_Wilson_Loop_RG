@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
+import CoreLean.WilsonLoop.Proof.LabelMassFibres
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -433,6 +434,9 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasLargeFieldMassBound
   -- Transfer both bounds once the masses at each label agree with those of `historyDensity`.
   have _ := @DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses
+  -- The label masses agree along a map of terms that keeps the labels and sums the masses over
+  -- its fibres, as expected of an operation from Core `eq:r-exponentiation`.
+  have _ := @DensityExpansion.sameLabelMasses_of_fibres
   sorry
 
 end WilsonLoop
