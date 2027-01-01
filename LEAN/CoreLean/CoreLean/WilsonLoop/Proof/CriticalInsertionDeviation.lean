@@ -4,9 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Core.ComponentSupport
-import CoreLean.WilsonLoop.Core.MinimiserSmallness
 import CoreLean.WilsonLoop.Proof.GaugePairSpacing
-import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 
 /-!
 # The per-insertion bound at a critical background of the top order
@@ -18,8 +16,9 @@ import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
   any subset of the dependence set.
 * `StepGroup.norm_ofCurrent_le_of_critical` gives the bound with coefficient
   `C_g / (c_an ᾱ)` on the dependence set of a new group on a term without large fields.
-* `PreCouplingConstants.eventually_norm_ofCurrent_le_mul_insertionDeviation` applies the
-  estimate to the supported fields of the top density for small coupling.
+
+For a run, `InsertionGroup.norm_ofCurrent_le_of_axialBackground` gives the estimate at every
+order `n ≥ 1` by expressing the axial background in the units of that order.
 
 ## Implementation notes
 
@@ -99,10 +98,12 @@ theorem InsertionGroup.norm_ofCurrent_le_of_critical {S : Scales} {e R m R₂ M 
   exact fun y μ ν hy ↦ hgrad y (hy (mem_plaqCorners_self y μ ν)) (μ, ν)
 
 /-- **The per-insertion bound for a new group at the top step** ([WL] `prop:new-deviation`,
-`eq:new-per-insertion`). Use the critical field on `W⁺` of a label without large fields, at
-the minimiser constants of the density. The insertion reads the full `8M`-neighbourhood.
-The coefficient is written as `(C_g / c_an) / min α₀ α₁` for `eq:new-tail`. As in
-`ten_mul_cauchyRadius_le`, take `c_G ≥ 5` in `eq:cauchy-constants`. -/
+`eq:new-per-insertion`). The field on `W⁺` is critical at the density's cutoff and regular at
+the independently chosen cutoff `a₀` of `lem:background-gauge`. The insertion reads the full
+`8M`-neighbourhood. The coefficient `(C_g / c_an) / min α₀ α₁` of `eq:new-tail` uses the
+gauge bound `B₃` of that selection and `c_G ≥ 5` in `eq:cauchy-constants`.
+For the axial background of a run at any positive order, use
+`InsertionGroup.norm_ofCurrent_le_of_axialBackground`. -/
 theorem StepGroup.norm_ofCurrent_le_of_critical {C : CubeSystem} {κ : Type*}
     [DecidableEq κ] [Fintype κ] {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k}
     {t : CoreTerm C G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}
@@ -112,12 +113,15 @@ theorem StepGroup.norm_ofCurrent_le_of_critical {C : CubeSystem} {κ : Type*}
     (c₀ : DensityConstants C G) (Z : Label C (k + 1)) (V : Data G C.toScales)
     (U : GField G C.size) (hF : F.IsDressed π c bd a c₀.hG) (hP : ∀ X ∈ P, Cubes.IsConn X)
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) l h ℓ Λ q) (A : StepGroup hk F P) (p : κ × ℕ)
-    (ch β cf cF cG α₀ α₁ B : ℝ)
+    (ch β cf cF cG α₀ α₁ B : ℝ) {m R₂ : ℕ} {a₀ a₁ B₃ : ℝ}
     (D : Set (PairOn N (A.toInsertionGroup.dependenceSet (8 * C.M))))
     (Y : PairOn N (A.toInsertionGroup.dependenceSet (8 * C.M)) →
       ⨂[ℂ] i : A.toInsertionGroup.intervals, Matrix (Fin (d i.1.1)) (Fin (d i.1.1)) ℂ)
-    (hK : RetainedSupportOrbitAtCutoffs c₀.hG C.L c₀.minimiser.eM₁ c₀.minimiser.R₂
-      c₀.a₀v c₀.a₁v c₀.minimiser.B₃)
+    (hK : RetainedSupportOrbitAtCutoffs c₀.hG C.L m R₂ a₀ a₁ B₃)
+    (ha₀ : a₀ ≤ regAvgSmallConst G c₀.r C.L) (ha₁ : a₁ ≤ a₀) (hB₃ : 0 < B₃) (hm : 2 ≤ m)
+    (hR₂ : 1 ≤ R₂) (hRM : C.L * R₂ * C.L ^ m ≤ C.M)
+    (hreg : SupportField.restrict Z.supportPlus U ∈
+      regularFields Z.toDomainSeq Z.supportPlus c₀.hG a₀)
     (hL : 11 ≤ C.L) (htop : k + 1 = C.k) (hZ : Z.NoLargeFields)
     (hcrit : IsCritical c₀.hr Z.toDomainSeq Z.supportPlus c₀.hG c₀.a₀v V
       (SupportField.restrict Z.supportPlus U))
@@ -127,7 +131,7 @@ theorem StepGroup.norm_ofCurrent_le_of_critical {C : CubeSystem} {κ : Type*}
     (hch : 1 ≤ ch) (hcf : 0 < cf) (hcF : 0 < cF) (hcG : 5 ≤ cG) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
     (hsmall : cf / 2 * min (3 / 4) (cF / (2 * cG)) * min α₀ α₁ ≤ 1 / 512)
     (hcap : cf / 2 * min (3 / 4) (cF / (2 * cG)) * min α₀ α₁ ≤
-      ch * c₀.minimiser.B₃ * c₀.a₁v * c₀.minimiser.R₂ * c₀.minimiser.M₁)
+      ch * B₃ * a₁ * R₂ * (C.L ^ m : ℕ))
     (hUD : PairOn.ofCurrent (C.spacing 0) c₀.hG _ U.toConfig ∈ D)
     (hD : stepNbhd G C.toScales β cF (k + 1) (stepRadius cf α₀ α₁) 1 _ ⊆ D)
     (hhol : PairOn.HolomorphicOn G
@@ -137,16 +141,10 @@ theorem StepGroup.norm_ofCurrent_le_of_critical {C : CubeSystem} {κ : Type*}
     (hB : ∀ z ∈ stepNbhd G C.toScales β cF (k + 1) (stepRadius cf α₀ α₁) 1 _, ‖Y z‖ ≤ B)
     (hUB : ‖Y (PairOn.ofCurrent (C.spacing 0) c₀.hG _ U.toConfig)‖ ≤ B) :
     ‖Y (PairOn.ofCurrent (C.spacing 0) c₀.hG _ U.toConfig)‖ ≤
-      ch * c₀.minimiser.B₃ * (4 * (boxConstant : ℝ) + 3) * C.M /
+      ch * B₃ * (4 * (boxConstant : ℝ) + 3) * C.M /
           (cf / 2 * min (3 / 4) (cF / (2 * cG))) / min α₀ α₁ * B *
         A.toInsertionGroup.insertionDeviation C.M (boxConstant * C.M) p U := by
-  have hRM : C.L * c₀.minimiser.R₂ * c₀.minimiser.M₁ ≤ C.M :=
-    c₀.L_mul_R₂_mul_M₁_le.trans (Nat.pow_le_pow_right C.L_pos
-      (Nat.le_of_add_right_le c₀.eMc_add_two_le))
-  have ha₁ : c₀.a₁v ≤ c₀.a₀v :=
-    (le_mul_of_one_le_left c₀.minimiser.a₁v_pos.le (by norm_num : (1 : ℝ) ≤ 2)).trans
-      c₀.minimiser.two_mul_a₁v_le_a₀v
-  have hBH := le_mul_of_one_le_left c₀.minimiser.B₃_nonneg hch
+  have hBH := le_mul_of_one_le_left hB₃.le hch
   have hΩ : Z.toDomainSeq.Ω C.k = univ := hZ.Ω_eq_univ htop.ge
   have ht := stepRadius_pos hcf hα₀ hα₁
   have hradius := cauchyFactor_mul_stepRadius cf cF cG α₀ α₁
@@ -155,108 +153,14 @@ theorem StepGroup.norm_ofCurrent_le_of_critical {C : CubeSystem} {κ : Type*}
   rw [hstep] at hD hhol hB
   rw [div_div]
   refine A.toInsertionGroup.norm_ofCurrent_le_of_critical Z.toDomainSeq Z.supportPlus V U
-    c₀.hr c₀.hG p (8 * C.M) π (ch * c₀.minimiser.B₃) β cF (stepRadius cf α₀ α₁) _ B _ D Y hK
-    c₀.minimiser.a₀v_le_regAvgSmallConst ha₁ c₀.minimiser.B₃_nonneg hL (by omega)
-    c₀.minimiser.two_le_eM₁ c₀.minimiser.R₂_pos hRM Z.hasCollar_supportPlus hcrit rfl
+    c₀.hr c₀.hG p (8 * C.M) π (ch * B₃) β cF (stepRadius cf α₀ α₁) _ B _ D Y hK
+    ha₀ ha₁ hB₃.le hL (by omega) hm hR₂ hRM Z.hasCollar_supportPlus
+    (hcrit.of_mem_regularFields hreg) rfl
     (congrArg (C.L ^ ·) htop) (C.pi_side hk) hρ hγ hA hp ?_ (A.isTouchConn_domain hF hP hγ)
-    (Subset.refl _) (c₀.minimiser.B₃_pos.trans_le hBH) hBH
+    (Subset.refl _) (hB₃.trans_le hBH) hBH
     (hradius ▸ cauchyRadius_pos hcF (by linarith) ht) (hradius ▸ cauchyRadius_le ht.le)
     hsmall (hradius ▸ ten_mul_cauchyRadius_le hcF hcG ht) hcap hUD hD hhol hcov hzero hB hUB
   rw [hΩ]
   exact subset_univ _
-
-open Filter
-open scoped Topology
-
-/-- **The per-insertion estimate on the support of the top density** ([WL]
-`eq:new-per-insertion`, `eq:space-of-step`). Fix the retained orbit at the minimiser constants
-of the construction before taking the coupling small. On the term without large fields, it
-suffices to bound the same insertion on the neighbourhoods of the trivial field and of the
-background. Criticality, the radius caps and membership of the background pair in its
-neighbourhood hold uniformly along the runs. -/
-theorem PreCouplingConstants.eventually_norm_ofCurrent_le_mul_insertionDeviation
-    {L : ℕ} [NeZero L] (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (ch β cf cF cG : ℝ)
-    (hK : RetainedSupportOrbitAtCutoffs G.lieInput_of_compactSpace L P.K.eM₁ P.K.R₂
-      P.K.a₀v P.K.a₁v P.K.B₃)
-    (hC : C.toConstructionExponents.IsStageZero) (hch : 1 ≤ ch)
-    (hcf : 0 < cf) (hcF : 0 < cF) (hcG : 5 ≤ cG) :
-    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
-      (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc)
-      (k : ℕ) (hk : k + 1 ≤ Z.k), k + 1 = Z.k →
-      ∀ (i : (Z.density (k + 1) hk).Index) (x : ((Z.density (k + 1) hk).term i).Field),
-      ((Z.density (k + 1) hk).term i).integrand x ≠ 0 →
-      ((Z.density (k + 1) hk).term i).label.NoLargeFields →
-      ∀ (U : GField G Z.scales.size), U = ((Z.density (k + 1) hk).term i).backgroundField x →
-      ∀ {κ : Type*} [DecidableEq κ] [Fintype κ] {γ : κ → List (Bond Z.scales.size)}
-      {t : CoreTerm Z.setting.cubeSystem G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}
-      {J : Finset (Finset (Z.setting.cubeSystem.pi (k + 1) hk).Idx)}
-      {Λ : ℝ} {π : ∀ i, UnitaryRep G (d i)} {c : DressedLoopConstants Λ}
-      {bd : DressedLoopBounds} {a : ℂ} {l : ℕ} [NeZero l]
-      {h : L ^ (k + 1) * l = Z.scales.size} {ℓ : κ → Loop l} {q : ℕ},
-      F.IsDressed π c bd a Z.runData.c.hG → (∀ X ∈ J, Cubes.IsConn X) →
-      IsStepLoops γ (L ^ (k + 1)) l h ℓ Λ q →
-      ∀ (A : StepGroup hk F J) (p : κ × ℕ) (M : ℕ), M = Z.setting.cubeSystem.M →
-      A.toInsertionGroup.Embeds M (boxConstant * M) l → p ∈ A.toInsertionGroup.traversals M →
-      ∀ (α₀ α₁ B : ℝ), α₀ = (Z.setting.parameterSystem Z.run.x).α₀ (k + 1) →
-      α₁ = (Z.setting.parameterSystem Z.run.x).α₁ (k + 1) →
-      ∀ (D : Set (PairOn N (A.toInsertionGroup.dependenceSet (8 * M))))
-        (Y : PairOn N (A.toInsertionGroup.dependenceSet (8 * M)) →
-          ⨂[ℂ] j : A.toInsertionGroup.intervals, Matrix (Fin (d j.1.1)) (Fin (d j.1.1)) ℂ),
-      stepNbhd G Z.scales β cF (k + 1) (stepRadius cf α₀ α₁) 1 _ ⊆ D →
-      stepNbhd G Z.scales β cF (k + 1) (stepRadius cf α₀ α₁) U.toConfig _ ⊆ D →
-      PairOn.HolomorphicOn G
-        (stepNbhd G Z.scales β cF (k + 1) (stepRadius cf α₀ α₁) 1 _) Y →
-      IsCovariantInsertion ℂ γ (fun j ↦ (π j).toGL) A.toInsertionGroup.intervals D Y →
-      Y PairOn.trivial = 0 →
-      (∀ z ∈ stepNbhd G Z.scales β cF (k + 1) (stepRadius cf α₀ α₁) 1 _ ∪
-        stepNbhd G Z.scales β cF (k + 1) (stepRadius cf α₀ α₁) U.toConfig _, ‖Y z‖ ≤ B) →
-      ‖Y (PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG _ U.toConfig)‖ ≤
-        ch * P.K.B₃ * (4 * (boxConstant : ℝ) + 3) * M /
-            (cf / 2 * min (3 / 4) (cF / (2 * cG))) / min α₀ α₁ * B *
-          A.toInsertionGroup.insertionDeviation M (boxConstant * M) p U := by
-  let δ := ch * P.K.B₃ * P.K.a₁v * P.K.R₂ * P.K.M₁
-  have hδ : 0 < δ := by
-    have := P.K.M₁_pos
-    have := P.K.R₂_pos
-    have := P.K.B₃_pos
-    have := P.K.a₁v_pos
-    unfold δ
-    positivity
-  filter_upwards [C.exists_layerPlaquettesLE_and_isCritical_background P eMc O Hc one_pos,
-    C.eventually_cauchyRadius_and_mem_stepNbhd P eMc O Hc cf cF cG β δ hC hcf hcF hcG hδ]
-    with g hcrit hrad hg Z k hk htop i x hx hz U hU κ _ _ γ t d F J Λ π c bd a l _ h ℓ q
-      hF hJ hγ A p M hM hA hp α₀ α₁ B h₀ h₁ D Y hD hDU hhol hcov hzero hB
-  let z : Z.TermField := ⟨k + 1, hk, Nat.succ_pos _, i, x, hx⟩
-  have hc := ((hcrit hg).2 Z z).2.2
-  obtain ⟨-, -, hsmall, -, hcap, hmem⟩ := hrad hg Z z (stepRadius cf α₀ α₁) _
-    (by rw [h₀, h₁]) (cauchyFactor_mul_stepRadius cf cF cG α₀ α₁).symm
-  -- The orbit and the cap use the same constants before and after choosing the run.
-  have hK' := Z.hasPreCouplingNumbers.transport (hr := P.isLogRadius)
-    (p := fun _ _ K _ _ ↦ RetainedSupportOrbitAtCutoffs Z.runData.c.hG L K.eM₁ K.R₂
-      K.a₀v K.a₁v K.B₃) hK
-  have hα₀ : 0 < α₀ := h₀ ▸ (Z.setting.parameterSystem Z.run.x).α₀_pos (k + 1) hk
-  have hα₁ : 0 < α₁ := h₁ ▸ (Z.setting.parameterSystem Z.run.x).α₁_pos (k + 1) hk
-  have hL := P.fortyNine_le_L
-  have hρ : 2 * (L ^ (k + 1) + 8 * M) ≤ M * L ^ (k + 1) := by
-    have hm : 4 ≤ M := by
-      rw [hM]
-      exact (show 4 ≤ L by omega).trans (Nat.le_self_pow
-        (by have := Z.setting.cubeSystem.eM₂_add_two_le; omega) _)
-    have hs : 32 ≤ L ^ (k + 1) := (show 32 ≤ L by omega).trans (Nat.le_self_pow (by omega) _)
-    have := Nat.mul_le_mul_right (L ^ (k + 1)) hm
-    have := Nat.mul_le_mul_left M hs
-    omega
-  subst M U
-  have hpair := hmem hz Z.runData.c.hG (A.toInsertionGroup.dependenceSet
-    (8 * Z.setting.cubeSystem.M))
-  rw [← Z.hasPreCouplingNumbers.B₃_eq]
-  refine A.norm_ofCurrent_le_of_critical Z.runData.c z.term.label (z.term.data z.y)
-    (z.term.backgroundField z.y) hF hJ hγ p ch β cf cF cG α₀ α₁ B D Y hK'
-    (le_trans (by decide : 11 ≤ 49) hL) htop hz hc hρ hA hp hch hcf hcF hcG hα₀ hα₁ hsmall
-    ?_ (hDU hpair) hD hhol hcov hzero (fun y hy ↦ hB y (.inl hy)) (hB _ (.inr hpair))
-  exact Z.hasPreCouplingNumbers.transport (hr := P.isLogRadius)
-    (p := fun _ _ K _ _ ↦ cf / 2 * min (3 / 4) (cF / (2 * cG)) * min α₀ α₁ ≤
-      ch * K.B₃ * K.a₁v * K.R₂ * K.M₁) hcap
 
 end CoreLean.WilsonLoop

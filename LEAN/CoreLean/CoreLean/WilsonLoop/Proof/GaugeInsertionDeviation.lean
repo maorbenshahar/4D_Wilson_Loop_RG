@@ -121,7 +121,9 @@ of the step (`eq:step-radius`), `H = c_h B₃` and `R = c_an min(α₀, α₁)`.
 `C_g / c_an / min(α₀, α₁)` with `C_g = c_h B₃ (4 C_box + 3) M` and
 `c_an = ½ c_𝖿 min(3/4, c_F/(2 c_G))` (`eq:cauchy-constants`), as `eq:new-tail` takes it
 (`StepGroup.tsum_newDeviationCoeff_le`, with `K = C_g / c_an`).  The connectedness of the domain
-is `lem:group-covering`(iv). -/
+is `lem:group-covering`(iv). For a critical background at the top order,
+`StepGroup.norm_ofCurrent_le_of_critical` supplies the comparison box and gauge from
+`lem:background-gauge`. -/
 theorem StepGroup.norm_ofCurrent_le_mul_insertionDeviation {C : CubeSystem} {κ : Type*}
     [DecidableEq κ] [Fintype κ] {γ : κ → List (Bond C.size)} {k : ℕ} {hk : k + 1 ≤ C.k}
     {t : CoreTerm C G k} {d : κ → ℕ} {F : DressedLoopForm t γ (d := d)}

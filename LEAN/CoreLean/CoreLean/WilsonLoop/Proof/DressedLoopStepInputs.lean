@@ -412,11 +412,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- the gauge `e^{iξA}` in the units of the scale `k + 1`, with the transformed current, as a
   -- pair `(e^{i a₀ A'}, 𝐉)` at the fine spacing with its sizes (`eq:space-of-step`)
   have _ := @PairOn.exists_scaled_gauge_data
-  -- At the top step, apply `eq:new-per-insertion` to the flat-subtracted insertion on the
-  -- dependence set, using criticality and the radius bounds on the support of the run.
+  -- At the top step, apply `eq:new-per-insertion` on the dependence set of a new group
+  -- using criticality and regularity at the cutoff of `lem:background-gauge`.
   have _ := @InsertionGroup.norm_ofCurrent_le_of_critical.{0}
   have _ := @StepGroup.norm_ofCurrent_le_of_critical.{0}
-  have _ := @PreCouplingConstants.eventually_norm_ofCurrent_le_mul_insertionDeviation.{0}
   -- the constants of that gauge (`m`, `R₂`, `a₀`, `a₁`, `B₃`) and a lower bound for the block
   -- exponent, to be chosen before the run; the collar `hρ` then holds at every order `n ≥ 1`
   have _ := @exists_comparisonGaugeConstants
