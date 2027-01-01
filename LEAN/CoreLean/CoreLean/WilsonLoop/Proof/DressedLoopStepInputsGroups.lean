@@ -709,6 +709,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_scalars : True := by
   have _ := @FullDressedLoopForm.IsLastScalarBound.zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars.{0}
   have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
+  have _ := @ChainRunSetting.InductiveStepData.IsRegroupedForm.hasFlatPart_of_lastScalarBound
   have _ := @ChainRunSetting.InductiveStepData.IsRegroupedForm.exists_isNewForm_of_lastScalarBound
   trivial
 
