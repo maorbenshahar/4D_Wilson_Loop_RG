@@ -76,6 +76,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
+  have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
   have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates

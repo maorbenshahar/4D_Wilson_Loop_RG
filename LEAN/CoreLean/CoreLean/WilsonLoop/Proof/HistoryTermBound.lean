@@ -4,14 +4,17 @@ public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryWeight
 
 /-!
-# The bound of the dressed loops on a history fibre
+# Bounds of the carried loops of the separate terms of a run, grouped by history
 
-[WL] `lem:term-bound` bounds the dressed loop of a term by `e^B ∏_X e^{C_w P(X)}`, with the history
+[WL] `lem:term-bound` bounds the loop of a labelled term by `e^B ∏_X e^{C_w P(X)}`, with the history
 volumes `P(X)` of `eq:history-quantities` continued through the retained components of the second
-class.  For the terms of a run grouped by label and history
-(`ParameterConstants.TubeSetting.historyStoppingTerms`) this file proves that the bound holds if
-and only if the carried loop of every term of the density, divided by the normalisation, is at most
-`e^B e^{C_w P}` on the support of the term, where `P` is the total history volume by descent.
+class.  After an `𝐑`-operation that loop is a quotient of two sums over the terms which the
+operation sums (Supplement `S-prop:ensemble-operation`(ii)).  The run here keeps these terms
+separate: in `ParameterConstants.TubeSetting.historyStoppingTerms` a field of a group is a field of
+one of its terms, and the loop there is the carried loop of that term.  This file proves that the
+bound `StoppingTerms.DressedLoopBoundWith` of the grouped terms, with the volumes by descent, holds
+if and only if the carried loop of every separate term, divided by the normalisation, is at most
+`e^B e^{C_w P}` on the support of the term, with its total history volume `P` by descent.
 
 ## Main statements
 
@@ -22,7 +25,7 @@ and only if the carried loop of every term of the density, divided by the normal
 * `ParameterConstants.TubeSetting.prod_exp_volume_descentHistory`: `∏_X e^{b P(X)} = e^{b P}` at
   the key of a term of the density.
 * `ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff`: the bound of the
-  grouped terms in terms of the carried loops.
+  grouped terms in terms of the carried loops of the separate terms.
 
 ## Implementation notes
 
@@ -30,14 +33,16 @@ The label and the history by descent have the same region at the last order only
 orders the history also contains the regions continued through the second class, so the total volume
 is that of the history and not that of the label.
 
-The equivalence is a statement about one run: a bound of the carried loops with a number `B`
-independent of the run is not proved here.
+The right side of the equivalence is not `lem:term-bound`: [WL] bounds the quotient, and gives no
+bound of the carried loop of a separate term.  The numerators of the groups are bounded from a bound
+of the quotient in `Density.norm_historyNumerator_le_of_summed`.  The equivalence is a statement
+about one run, and neither side is proved here.
 
 ## References
 
 * [WL] `thm:stopping-identity`, `eq:history-quantities`, `eq:attached-weight`, `lem:term-bound`,
   `eq:term-bound`.
-* Supplement `S-def:matched-terms`(iii).
+* Supplement `S-def:matched-terms`(iii), `S-prop:ensemble-operation`(ii).
 -/
 
 @[expose] public section
@@ -99,16 +104,23 @@ theorem prod_exp_volume_descentHistory
     (b : ℝ) :
     ∏ X, Real.exp (b * (S.descentHistory 𝔇 β x W hW n hn κ hfin hB D).volume k X) =
       Real.exp (b * (S.descentRegions 𝔇 β x n hn i).historyVolume univ) := by
-  simp only [S.volume_descentHistory_of_historyKeyOf_eq 𝔇 β x W hW κ hfin hB D hk]
   subst hk
-  exact (S.descentRegions 𝔇 β x n hn i).prod_exp_historyVolume_largeComponents
-    ((S.historyDensity 𝔇 β x n hn).term i).label (S.descentRegions_Z_last 𝔇 β x n hn i).symm b
+  exact ((S.historyDensity 𝔇 β x n hn).prod_exp_counts_historyKeyOf hn
+    (S.descentRegions 𝔇 β x n hn) i b).trans
+    ((S.descentRegions 𝔇 β x n hn i).prod_exp_historyVolume_largeComponents
+      ((S.historyDensity 𝔇 β x n hn).term i).label (S.descentRegions_Z_last 𝔇 β x n hn i).symm b)
 
-/-- **The bound `eq:term-bound` on the terms with histories, term by term of the density** ([WL]
-`lem:term-bound`, `thm:stopping-identity`): the dressed loops of the terms of a run grouped by label
-and history are at most `e^B ∏_X e^{C_w P(X)}` on the support, with the volumes by descent, if and
-only if `C_w ≥ 0` and on the support of every term `i` of the density the carried loop divided by
-`κ` is at most `e^B e^{C_w P}`, with the total volume `P` of the history of `i` by descent.
+/-- **The bound of the grouped terms of a run is a bound of its separate terms** (the form of [WL]
+`eq:term-bound`, for the terms of `thm:stopping-identity`): the loops of the terms of a run grouped
+by label and history are at most `e^B ∏_X e^{C_w P(X)}` on the support, with the volumes by descent,
+if and only if `C_w ≥ 0` and on the support of every separate term `i` of the run its carried loop
+divided by `κ` is at most `e^B e^{C_w P}`, with the total volume `P` of the history of `i` by
+descent.  The term `i` stays in the field of a group (a sigma type), so the loop of the group at a
+field is the carried loop of one term.
+
+The right side is not [WL] `lem:term-bound`, which bounds the quotient of two sums over the terms
+summed by an `𝐑`-operation (Supplement `S-prop:ensemble-operation`(ii)) and not the carried loop of
+each of them.
 
 The key of `ℓ₀` is a key even if no term of the density has it; then it has no fields, and the bound
 says nothing there. -/
