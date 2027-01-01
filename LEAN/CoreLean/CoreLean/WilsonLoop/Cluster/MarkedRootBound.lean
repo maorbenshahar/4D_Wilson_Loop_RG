@@ -15,8 +15,6 @@ the activities so changed, and remove the multiplier once.
 
 ## Main statements
 
-* `Multiset.mul_norm_prod_map_le`: if one factor of a product can be multiplied by `t` within
-  its bound, then so can the product.
 * `HardCoreGas.norm_indicator_clusterWeight_le`: the weight of a cluster with a marked polymer is at
   most `t⁻¹` times its weight for the activities `w`, in norm.
 * `HardCoreGas.rootBounded_marked_of_KP`: the root bound `t⁻¹ C` for the clusters with a
@@ -34,22 +32,6 @@ are bounded by `w` alone, so a cluster gains `t⁻¹` and not a power of it.
 -/
 
 public section
-
-/-- If the factors of a product are bounded by `w` and one of them still is after multiplication
-by `t`, then `t` times the norm of the product is at most the product of the bounds. The factor is
-taken at one occurrence only (the removal of the multiplier in [WL] `eq:operation-root`). -/
-theorem Multiset.mul_norm_prod_map_le {ι R : Type*} [SeminormedCommRing R] [NormOneClass R]
-    {s : Multiset ι} {x : ι → R} {w : ι → ℝ} {t : ℝ} (ht : 0 ≤ t) (hx : ∀ i ∈ s, ‖x i‖ ≤ w i)
-    {i : ι} (hi : i ∈ s) (hxi : t * ‖x i‖ ≤ w i) :
-    t * ‖(s.map x).prod‖ ≤ (s.map w).prod := by
-  obtain ⟨s, rfl⟩ := exists_cons_of_mem hi
-  simp only [map_cons, prod_cons]
-  calc
-    t * ‖x i * (s.map x).prod‖ ≤ t * (‖x i‖ * ‖(s.map x).prod‖) := by gcongr; exact norm_mul_le _ _
-    _ = t * ‖x i‖ * ‖(s.map x).prod‖ := (mul_assoc _ _ _).symm
-    _ ≤ w i * (s.map w).prod :=
-      mul_le_mul hxi (s.norm_prod_map_le fun j hj ↦ hx j (mem_cons_of_mem hj)) (norm_nonneg _)
-        ((norm_nonneg _).trans (hx i hi))
 
 namespace CoreLean.WilsonLoop
 
