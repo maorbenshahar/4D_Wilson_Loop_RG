@@ -84,6 +84,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
+import CoreLean.WilsonLoop.Proof.BoxFluctuationShell
 import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
@@ -409,6 +410,11 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- normalised gauge densities costs `D` times the failure probability `1 - θ̄_j^A`, and the
   -- displaced sharp tests the shell `δ'_j ≤ ‖P_j^A‖ ≤ δ'_j + η`; this bounds the excess part.
   have _ := @MeasureTheory.posPart_setIntegral_sub_le_shell.{0}
+  -- Supplement `eq:excess-tests`, the sharp box factor of Core `eq:operation-factors`.
+  -- A change from failure to success marks a nontree bond of A in the logarithmic shell,
+  -- with the radius margin given per partner or obtained from `δ'_n + d ≤ r`.
+  have _ := @Label.IsSmallOld.exists_boxFluctuation_mem_shell_of_test_change
+  have _ := @Label.IsSmallOld.exists_boxFluctuation_mem_shell_of_threshold_add_le
   -- Supplement `sec:two-run-density-operation`, the stages in a treated component: the gauge
   -- action at two axial references differs by `C (δ'_j)² ξ_n` per site (the cancellation before
   -- `eq:gauge-exp-change`, after `eq:stage-iteration`), the common part of the gauge fixing.
