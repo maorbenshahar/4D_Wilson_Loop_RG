@@ -23,6 +23,8 @@ of the two fields vanishes.
   cube of the side `L^m a_n`.
 * `norm_phiBox_cubeZeta_sub_le`: on a sequence with one layer, the cube function is Lipschitz in
   the norm `‖·‖_{1,β}`, if the plaquettes near the support of the difference are small.
+* `TwoRunStep.exists_quadA_mem_carrier_and_plaq_sub_one_le`: in `Y` the values of `Ũ` lie in `G`,
+  and its plaquettes are within `C α (a₀/a_n)²` of `1`.
 * `TwoRunStep.exists_plaq_quadA_sub_one_le`: in `Y` the values of `Ũ` are isometries, and its
   plaquettes are within `C α (a₀/a_n)²` of `1`.
 * `TwoRunStep.exists_norm_phiBox_sub_le`: for a field `A₀` and a form `Δ` supported on the
@@ -159,18 +161,30 @@ theorem a0_le_spacing (T : TwoRunStep hG ν) : a0 T.A ≤ T.spacing :=
 
 variable (hG ν) in
 /-- **The averaged configuration in `Y`** (Supplement `def:two-run-step`(ii); Core
-`prop:regular-averages`(i)): if the sites of run B within `4a₀` of `x` lie in `Y`, the value of
-`Ũ = M(U^B)` at a bond which begins at `x` lies in `G`, so that its adjoint action is an isometry,
-and the plaquettes of `Ũ` at `x` are within `C α (a₀/a_n)²` of `1`. -/
-theorem exists_plaq_quadA_sub_one_le (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c → ∀ μ μ' x, μ ≠ μ' →
+`prop:regular-averages`(i)): if the sites of run B within `4a₀` of `x` lie in `Y`, the values of
+`Ũ = M(U^B)` at the bonds which begin at `x` lie in `G`, and the plaquettes of `Ũ` at `x` are within
+`C α (a₀/a_n)²` of `1`. -/
+theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ x,
       (∀ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 4 * a0 T.A → T.shift.fine.ef z ∈ T.Y) →
-      (∀ Z : Mat, ‖Ad (T.quadA.U μ x) Z‖ ≤ ‖Z‖) ∧
-      hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
-        C * T.α * (a0 T.A / T.spacing) ^ 2 := by
+      (∀ μ, T.quadA.U μ x ∈ G.carrier) ∧ ∀ μ μ',
+        hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+          C * T.α * (a0 T.A / T.spacing) ^ 2 := by
   have := RetainedUnit.compactSpace_carrier G hGc
   obtain ⟨c, _, hc, -, H⟩ := exists_avgM_plaquette_bounds (h := (ν.L - 1) / 2) hG
-  refine ⟨c, hc, 2, zero_le_two, fun T hT μ μ' x hμ hx ↦ ?_⟩
+  refine ⟨c, hc, 2, zero_le_two, fun T hT x hx ↦ ?_⟩
+  suffices key : ∀ μ μ', μ ≠ μ' → T.quadA.U μ x ∈ G.carrier ∧
+      hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+        2 * T.α * (a0 T.A / T.spacing) ^ 2 by
+    refine ⟨fun μ ↦ ?_, fun μ μ' ↦ ?_⟩
+    · obtain ⟨μ', hμ⟩ := exists_ne μ
+      exact (key μ μ' hμ.symm).1
+    · rcases eq_or_ne μ μ' with rfl | hμ
+      · rw [plaq_self, Units.val_one, sub_self, SupportCont.hs_zero]
+        have := T.α_nonneg
+        positivity
+      · exact (key μ μ' hμ).2
+  intro μ μ' hμ
   rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H
   obtain ⟨y, rfl⟩ : ∃ y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1),
       y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) = x :=
@@ -184,7 +198,7 @@ theorem exists_plaq_quadA_sub_one_le (hGc : IsClosed G.mats) :
     have h : a0 T.A / T.spacing ≤ 1 := (div_le_one T.spacing_pos).2 T.a0_le_spacing
     have := mul_le_of_le_one_right T.α_nonneg
       (pow_le_one₀ (n := 2) (div_pos (a0_pos T.A) T.spacing_pos).le h)
-    linarith [T.γ_nonneg]
+    linarith
   -- the plaquettes of `U^B` in the sets within `2L` steps of the centre of the block
   have hP {R : Set (Site (nn (hS T.A) T.A.mT (T.A.k + 1) 0))} (hR : ∀ z ∈ R, Blocks.dinf z
       (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 2 * (2 * hS T.A + 1)) :
@@ -210,7 +224,23 @@ theorem exists_plaq_quadA_sub_one_le (hGc : IsClosed G.mats) :
   rw [show T.quadA.U = (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
       (fun W ↦ LogM (W : Mat)) 0 T.quadB.U).cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) from rfl,
     Config.cast_apply_cast, plaq_cast, mul_assoc]
-  exact ⟨fun Z ↦ (G.opNorm_Ad (hmem μ y (RetainedUnit.plaqBond_1 μ μ' y)) Z).le, hplaq⟩
+  exact ⟨hmem μ y (RetainedUnit.plaqBond_1 μ μ' y), hplaq⟩
+
+variable (hG ν) in
+/-- **The averaged configuration in `Y`** (Supplement `def:two-run-step`(ii); Core
+`prop:regular-averages`(i)): if the sites of run B within `4a₀` of `x` lie in `Y`, the value of
+`Ũ = M(U^B)` at a bond which begins at `x` lies in `G`, so that its adjoint action is an isometry,
+and the plaquettes of `Ũ` at `x` are within `C α (a₀/a_n)²` of `1`. -/
+theorem exists_plaq_quadA_sub_one_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c → ∀ μ μ' x, μ ≠ μ' →
+      (∀ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 4 * a0 T.A → T.shift.fine.ef z ∈ T.Y) →
+      (∀ Z : Mat, ‖Ad (T.quadA.U μ x) Z‖ ≤ ‖Z‖) ∧
+      hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+        C * T.α * (a0 T.A / T.spacing) ^ 2 := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
+  refine ⟨c, hc, C, hC, fun T hT μ μ' x _ hx ↦ ?_⟩
+  obtain ⟨hmem, hplaq⟩ := H T (by linarith [T.γ_nonneg]) x hx
+  exact ⟨fun Z ↦ (G.opNorm_Ad (hmem μ) Z).le, hplaq μ μ'⟩
 
 /-! ### The cube function near a field -/
 

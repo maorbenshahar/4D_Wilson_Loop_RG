@@ -74,6 +74,7 @@ import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
+import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -353,6 +354,12 @@ theorem twoRunInputs_two_run_linearising : True := by
   -- The bounds of `e_T(A')` and of `ν^B - Q^A r₁` by the norms of `ν^B`, `r₁` and `Q^A r₁`.
   have _ := @TwoRunStep.HasCloseOperators.normA_shiftError_le
   have _ := @TwoRunStep.layerNorm_shiftedLinearise_le
+  -- At a field supported in `Z(σ)`: the bound of `r₁` with the factor `ε_n`, which `T^B` allows at
+  -- `T^B(A')`, the average `Q^A` in the suprema, and the quadratic bound of `e_T(A')`.
+  have _ := @TwoRunStep.exists_normA_firstRemainder_le_of_supported
+  have _ := @TwoRunStep.unshift_mem_of_mem
+  have _ := @TwoRunStep.exists_layerNorm_rowsOf_Qseq_le
+  have _ := @TwoRunStep.exists_normA_shiftError_le_sq
   trivial
 
 namespace ParameterConstants.TubeSetting
