@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -29,6 +30,7 @@ import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
+import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
@@ -719,6 +721,14 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
   -- on the bonds of `X`.
   have _ := @ChangeOfBase.Data.local_firstAverages_eq
+  -- `lem:regular-real-points`(iii): the correction forms of `lem:change-of-base`(iii) on `X`, with
+  -- the average of the field of the family: the five bounds and the values of the second entry.
+  have _ := @SecondEntryForms.IsFormOf.divergenceFormsOn_of_subset
+  have _ := @SecondEntryForms.IsOfSizeOn.divergenceFormsOn_of_eqOnBondsIn
+  have _ := @ChangeOfBase.Data.secondEntry_avgU_eq
+  have _ := @ChangeOfBase.Data.divergenceFormsOn_twoRunAverage
+  have _ := @ChangeOfBase.Data.divergenceFormsOn_twoRunAverage_quarter
+  have _ := @ChangeOfBase.Data.restrictForm_secondEntry_twoRunAverage_mem_lieC
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
