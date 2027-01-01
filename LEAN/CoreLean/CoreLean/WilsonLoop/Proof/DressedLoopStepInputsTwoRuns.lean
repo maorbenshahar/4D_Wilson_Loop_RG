@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
@@ -895,6 +896,9 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_const_le_on_box
   have _ := @ChangeOfBase.grid_spacing_zero_seq
   have _ := @RetainedSmallField.DivergenceFormsOn.offDiag_on_finset
+  -- `lem:change-of-base`(iii): the coarse forms at the neighbours of a site against the fine values
+  -- at its lift, for the coarse change of transport in `p_Δ`.
+  have _ := @ChangeOfBase.exists_norm_based_sub_le
   -- `lem:regular-real-points`: the sites and the real boxes of the Hölder numbers within `6a₀` of
   -- the sites of `X` lie in `X⁺`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
