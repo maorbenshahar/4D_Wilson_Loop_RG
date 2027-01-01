@@ -5677,6 +5677,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
@@ -5916,6 +5917,7 @@ public import CoreLean.WilsonLoop.Proof.ReflectionPositivity
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+public import CoreLean.WilsonLoop.Proof.RegularAlongTorusTotal
 public import CoreLean.WilsonLoop.Proof.RegularCellBackground
 public import CoreLean.WilsonLoop.Proof.RegularCellBox
 public import CoreLean.WilsonLoop.Proof.RegularCellCovariance
@@ -5960,6 +5962,7 @@ public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
 public import CoreLean.WilsonLoop.Proof.RunWordRadius
 public import CoreLean.WilsonLoop.Proof.ScaleSums
+public import CoreLean.WilsonLoop.Proof.SecondFamilyCovariance
 public import CoreLean.WilsonLoop.Proof.SecondFamilyFrame
 public import CoreLean.WilsonLoop.Proof.SecondFamilySum
 public import CoreLean.WilsonLoop.Proof.Segments
