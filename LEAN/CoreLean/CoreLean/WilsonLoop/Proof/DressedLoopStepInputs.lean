@@ -29,6 +29,7 @@ import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 import CoreLean.WilsonLoop.Proof.FlatCarriedData
+import CoreLean.WilsonLoop.Proof.FlatCarriedDeviation
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
@@ -385,6 +386,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   -- Then the clause `b_W ≥ 0` for the carried groups.
   have _ := @FullDressedLoopForm.deviationBounds_of_carried_and_made.{0}
   have _ := @DressedLoopForm.Carries.perInsertionCoeff_nonneg.{0}
+  -- The same for the form which joins the carried groups with the groups made by a template. Its
+  -- clause `b_W ≥ 0` covers all groups of the deviation species, carried and made.
+  have _ := @FullDressedLoopForm.deviationBounds_flatCarriedData.{0}
+  have _ := @FullDressedLoopForm.perInsertionCoeff_nonneg_flatCarriedData.{0}
   trivial
 
 /-- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,

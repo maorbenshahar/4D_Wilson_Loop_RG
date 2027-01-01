@@ -40,8 +40,8 @@ term.
   form of the order `k` is assumed to be in the class.
 * **The support.**  The vanishing at the reference data does not refer to a field, so it is proved
   without choosing one and holds also if the integrand of the later term vanishes identically.
-* **The order `0`.**  No group is made at a step `j ≤ 0`, so `deviationBounds_of_carries` asks for
-  the fields of the earlier term only if `0 < k`.
+* **The order `0`.**  No group is made at a step `j ≤ 0`, so both theorems on
+  `DeviationBounds` ask for the fields of the earlier term only if `0 < k`.
 
 ## References
 
@@ -190,11 +190,11 @@ comparison regions in `Ω_k` and `eq:tail-clause` (the fields `perInsertionCoeff
 `comparisonRegion_subset`, `summable_tailCoeff` and `tsum_tailCoeff_le` of
 `DressedLoopForm.IsDressed`).
 
-Assumed here: `H` carries the groups of `F` (`hH`, expected from `prop:regrouping`); every field
-of the support of the later term has the background and the outer variables of a field of the
-support of the earlier one (`hlift`, expected from `lem:background-averages`); and the two clauses
-for the groups made at the step `k + 1` (`hzero`, `hle`, expected from `prop:new-deviation`).  No
-clause of the class is assumed of `H`.
+Assumed here: `H` carries the groups of `F` (`hH`, expected from `prop:regrouping`); if `0 < k`,
+every field of the support of the later term has the background and the outer variables of a field
+of the support of the earlier one (`hlift`, expected from `lem:background-averages`); and the two
+clauses for the groups made at the step `k + 1` (`hzero`, `hle`, expected from
+`prop:new-deviation`).  No clause of the class is assumed of `H`.
 
 The hypothesis `hlift` is needed at the term of `F`, one term for all fields.  For a chain run
 `ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq` gives a term without
@@ -203,7 +203,7 @@ proved (it may fail where the `𝐑`-operation acts). -/
 theorem deviationBounds_of_carried_and_made {u : CoreTerm C G (k + 1)}
     {F : FullDressedLoopForm t γ (d := d)} {H : FullDressedLoopForm u γ (d := d)}
     (hF : F.IsFullyDressed π c bs a hG) (hℓ : t.label.NoLargeFields)
-    (hlift : ∀ x, u.integrand x ≠ 0 → ∃ y, t.integrand y ≠ 0 ∧
+    (hlift : 0 < k → ∀ x, u.integrand x ≠ 0 → ∃ y, t.integrand y ≠ 0 ∧
       t.backgroundField y = u.backgroundField x ∧ t.outerVariables y = u.outerVariables x)
     (hH : H.toDressedLoopForm.Carries F.toDressedLoopForm k.le_succ)
     (hzero : ∀ V ∈ H.madeGroups, H.IsDeviationSpecies V → H.insertion V PairOn.trivial 0 = 0)
@@ -214,7 +214,7 @@ theorem deviationBounds_of_carried_and_made {u : CoreTerm C G (k + 1)}
   have hmade {V : TermGroup C γ u.label.ord_le} (hk : k < (V.1 : ℕ) + 1)
       (hV : H.IsDeviationSpecies V) : V ∈ H.madeGroups :=
     (DressedLoopForm.mem_madeGroups _).2 ⟨hV.1, by have := V.1.isLt; omega⟩
-  exact hF.deviationBounds_of_carries hℓ k.le_succ (fun _ ↦ hlift) hH
+  exact hF.deviationBounds_of_carries hℓ k.le_succ hlift hH
     (fun V hk hV ↦ hzero V (hmade hk hV) hV) fun x hx V hk hV ↦ hle x hx V (hmade hk hV) hV
 
 end FullDressedLoopForm
