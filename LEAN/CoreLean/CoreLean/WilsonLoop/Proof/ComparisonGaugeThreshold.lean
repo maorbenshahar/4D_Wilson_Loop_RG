@@ -40,8 +40,9 @@ variable {N L : ℕ} [NeZero N] [NeZero L] {G : GaugeGroup N}
   [CompactSpace G.carrier] [ConnectedSpace G.carrier]
 
 /-- Choose the numbers of [WL] `lem:background-gauge` and a lower bound for the block exponent
-as functions of the log radius (`app:constants`, `app:conditions`). The same bound holds
-eventually for the settings and, beyond a construction threshold, for every choice of the
+as functions of the log radius (`app:constants`, `app:conditions`). The chosen numbers satisfy
+`21 L ≤ R₂` and `2 B₃ a₁ ≤ a₀`. The exponent bound holds eventually for the settings
+and, beyond a construction threshold, for every choice of the
 constants. For small coupling the blocks fit at all positive orders, the run data meet the
 two cutoffs and the radius of `eq:cauchy-constants` satisfies the five tests for
 `prop:new-deviation`. On terms without large fields the background pair belongs to the
@@ -55,7 +56,8 @@ theorem exists_forallWLConstantsBeyond_comparisonGauge (ε : ℝ) (hε : 0 < ε)
     (hodd : Odd L) (hL : 49 ≤ L) :
     ∃ (e₀ : ℝ → ℕ)
       (Q : ∀ r : ℝ, G.IsLogRadius r → ComparisonGaugeNumbers G.lieInput_of_compactSpace L r),
-      (∀ r hr, 0 < (Q r hr).a₁ ∧ (Q r hr).a₁ ≤ ε ∧ 1 ≤ (Q r hr).B₃) ∧
+      (∀ r hr, 0 < (Q r hr).a₁ ∧ (Q r hr).a₁ ≤ ε ∧ 1 ≤ (Q r hr).B₃ ∧
+        21 * L ≤ (Q r hr).R₂ ∧ 2 * (Q r hr).B₃ * (Q r hr).a₁ ≤ (Q r hr).a₀) ∧
       (∀ᶠ P in ZeroCouplingSetting.wlRegime G L, e₀ P.r ≤ P.e) ∧
       ForallWLConstantsBeyond G L (fun P _ C eMc O Hc _ ↦
         e₀ P.r ≤ C.m ∧ ∀ cf cF cG β : ℝ, 0 < cf → 0 < cF → 5 ≤ cG →
@@ -73,7 +75,7 @@ theorem exists_forallWLConstantsBeyond_comparisonGauge (ε : ℝ) (hε : 0 < ε)
               PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG X z.backgroundConfig ∈
                 stepNbhd G Z.scales β cF z.n a z.backgroundConfig X)) := by
   classical
-  choose m R₂ e a₀ a₁ B₃ hm hR₂ ha₁ ha₁ε hB₃ _ hcut hcap horbit hdata using
+  choose m R₂ e a₀ a₁ B₃ hm hR₂ ha₁ ha₁ε hB₃ hBa hcut hcap horbit hdata using
     fun (r : ℝ) (hr : G.IsLogRadius r) ↦
       PreCouplingConstants.exists_eventually_comparisonGaugeData hr hodd hL ε hε
   let Q (r : ℝ) (hr : G.IsLogRadius r) : ComparisonGaugeNumbers G.lieInput_of_compactSpace L r :=
@@ -89,7 +91,7 @@ theorem exists_forallWLConstantsBeyond_comparisonGauge (ε : ℝ) (hε : 0 < ε)
       grid := hm r hr
       separation := le_trans (by omega) (hR₂ r hr) }
   let e₀ (r : ℝ) := if hr : G.IsLogRadius r then e r hr else 0
-  refine ⟨e₀, Q, fun r hr ↦ ⟨ha₁ r hr, ha₁ε r hr, hB₃ r hr⟩,
+  refine ⟨e₀, Q, fun r hr ↦ ⟨ha₁ r hr, ha₁ε r hr, hB₃ r hr, hR₂ r hr, hBa r hr⟩,
     ZeroCouplingSetting.eventually_le_blockExp (fun σ ↦ e₀ σ.1),
     fun σ ↦ WLThresholds.ofBlockExponent (e₀ σ.1), Eventually.of_forall ?_⟩
   intro P _ C hC eMc O Hc _ _ hadm
