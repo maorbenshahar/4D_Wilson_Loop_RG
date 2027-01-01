@@ -16,8 +16,8 @@ import CoreLean.WilsonLoop.Core.BondAverageBounds
   bond when only orders zero and one contribute there.
 * `Lattices.SeqDom.IsLocalShift.norm_averagingSource_le_of_short_rows` bounds the source
   from kernel bounds at order one, including the case `R M = L`.
-* `Lattices.SeqDom.IsLocalShift.exists_norm_averagingSource_le_of_margin` bounds the averaging
-  source on the extra shell and the first shared shell.
+* `Lattices.SeqDom.IsLocalShift.exists_norm_averagingSource_le_of_short_margin` bounds the
+  averaging source on the extra shell and the first shared shell, for `L ≤ R M`.
 
 ## Implementation notes
 
@@ -359,12 +359,12 @@ theorem norm_averagingSource_le_of_rows [NeZero N] {U : Config N (SequenceAverag
 variable (N) in
 /-- The averaging estimate of Supplement `prop:form-defect` on a local sequence, with the chart
 available within three spacings of run A's fine lattice around the first domain. The bound holds
-on the extra shell and the first shared shell, for every form and every `L ≥ 3`. The threshold
-depends on `N` and `L = 2h + 1` only. -/
-theorem exists_norm_averagingSource_le_of_margin [NeZero N] (h : ℕ) (hh : 1 ≤ h) :
+on the extra shell and the first shared shell, for every form and every `L ≥ 3`, down to the
+separation product `R M = L`. The threshold depends on `N` and `L = 2h + 1` only. -/
+theorem exists_norm_averagingSource_le_of_short_margin [NeZero N] (h : ℕ) (hh : 1 ≤ h) :
     ∃ α : ℝ, 0 < α ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
-      2 * S.L ≤ S.R * S.L ^ S.mM →
+      S.L ≤ S.R * S.L ^ S.mM →
       ∀ (G : GaugeGroup N) j Q U, SmallOn G s.fine j Q U α 0 →
       (∀ t ∈ s.E, ∀ z, dist (s.fine.ef z) t ≤ 3 * sp S.L s.fine.k 1 → z ∈ Q) →
       ∀ (aa : ℝ), 0 ≤ aa → ∀ (A : Form1 N (SequenceAverages.N0 s.fine)),
@@ -389,7 +389,25 @@ theorem exists_norm_averagingSource_le_of_margin [NeZero N] (h : ℕ) (hh : 1 �
       (fun _ _ _ _ ↦ by rw [AverageHolo.moveC_zero]) (fun z hz ↦ ?_) B
     obtain ⟨t, ht, hzt⟩ := s.exists_mem_E_dist_le c hc hz
     exact hmargin t ht z hzt
-  exact s.norm_averagingSource_le_of_rows hrow hn hR haa hy hy1 hM hA hx μ
+  exact s.norm_averagingSource_le_of_short_rows hrow hn hR haa hy hy1 hM hA hx μ
+
+variable (N) in
+/-- The case `2 L ≤ R M` of `exists_norm_averagingSource_le_of_short_margin`
+(Supplement `prop:form-defect`). -/
+theorem exists_norm_averagingSource_le_of_margin [NeZero N] (h : ℕ) (hh : 1 ≤ h) :
+    ∃ α : ℝ, 0 < α ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
+      (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
+      2 * S.L ≤ S.R * S.L ^ S.mM →
+      ∀ (G : GaugeGroup N) j Q U, SmallOn G s.fine j Q U α 0 →
+      (∀ t ∈ s.E, ∀ z, dist (s.fine.ef z) t ≤ 3 * sp S.L s.fine.k 1 → z ∈ Q) →
+      ∀ (aa : ℝ), 0 ≤ aa → ∀ (A : Form1 N (SequenceAverages.N0 s.fine)),
+      ∀ y ∈ detB s.fine.toDomSeq, s.fine.toDomSeq.sc y ≤ 1 → ∀ M : ℝ, 0 ≤ M →
+      (∀ μ z, z ∈ shellSites s.fine y → ‖A μ z‖ ≤ M) →
+      ∀ x ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc y) y, ∀ μ,
+        sp S.L s.fine.k (s.fine.toDomSeq.sc y) * ‖s.averagingSource U aa A μ x‖ ≤
+          32 * N * (S.L : ℝ) ^ 4 * aa * ((sp S.L s.fine.k (s.fine.toDomSeq.sc y))⁻¹ * M) := by
+  obtain ⟨α, hα, H⟩ := exists_norm_averagingSource_le_of_short_margin N h hh
+  exact ⟨α, hα, fun S hS s hn hR ↦ H S hS s hn (by omega)⟩
 
 end Lattices.SeqDom.IsLocalShift
 
