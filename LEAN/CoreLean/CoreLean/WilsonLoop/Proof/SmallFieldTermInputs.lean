@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StoppingRuns
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
+import CoreLean.WilsonLoop.Proof.RemainingRegularParts
 
 /-!
 # The small-field term of a stopping run — [WL] `prop:large-field-weight`
@@ -193,12 +194,11 @@ run one choice of shared data must work for every term with label `top`.
 
 The missing step is to obtain a `StepFrame` for the WL run with these numbers and the
 regularity and pair memberships at its backgrounds (upstream #95 and #96). At `Y = univ`,
-use `StepFrame.exists_norm_secondPartIn_le` and `StepFrame.exists_norm_rPartIn_le`, the
-separate estimates behind `StepFrame.exists_norm_termsIn_le`. It remains to identify
-`secondPartIn` on the torus with the second-family sum before its counterterm and
-`rPartIn` with `rPart`. Split the action as `A(φ_j, U) = ∑ z, A(φ_j h_z, U)` and bound
-the counterterm by `CoreTerm.norm_sum_coupling_le` and Core `prop:polarisation`(i).
-Only the last layer contributes on a top label. For `κ₀ > 8`, `StepFrame.IsFor.cell_le`
+use `StepFrame.exists_norm_secondPartIn_le` and `StepFrame.exists_norm_rPartIn_le`
+in `CoreTerm.hasRemainingRegularBound_of_layer_sums`. Only the last layer contributes
+on a top label. The counterterm costs at most `3 (a₀v)² ∑ j, |βᶜ_j|` per last-layer
+site by `CoreTerm.norm_remainingRegularParts_le`. It remains to bound the coefficient
+sum uniformly using Core `prop:polarisation`(i). For `κ₀ > 8`, `StepFrame.IsFor.cell_le`
 bounds the scale sum `∑_{j=1}^n ĝ_j⁻² (E^c_j + ϱ_j)` by `cellConst` uniformly in `n`. -/
 theorem exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDensities :
     haveI := hsimple.neZero
@@ -213,6 +213,10 @@ theorem exists_eventually_hasCoreNumbers_and_hasRemainingRegularBound_of_hasDens
                     ((S.historyDensity 𝔇 β x n hn).term i).HasRemainingRegularBound 𝔇.c D B := by
   have _ :=
     @ZeroCouplingSetting.WLConstruction.HasDensities.forallStoppingRuns_exists_isRunDensities
+  have _ := @TermAction.rPartIn_univ.{0}
+  have _ := @TermAction.secondRegularPart_eq_secondPartIn_univ_sub.{0}
+  have _ := @CoreTerm.norm_remainingRegularParts_le
+  have _ := @CoreTerm.hasRemainingRegularBound_of_layer_sums
   sorry
 
 /-- **The densities of the stopping runs are densities with spaces of the Core with fixed
