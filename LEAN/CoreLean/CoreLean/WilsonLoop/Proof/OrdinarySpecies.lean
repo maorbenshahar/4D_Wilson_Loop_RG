@@ -162,11 +162,8 @@ theorem production_and_species_le_of_partition
     refine (le_min_iff.mp hc).1.trans ?_
     exact (div_le_div_of_nonneg_right he (by norm_num : (0 : ℝ) ≤ 8)).trans_eq (by ring)
   have ho : F.HasEnhancedProductionOn c p Pᶜ (3 / 2 * b) := ⟨hgeom, hord⟩
-  obtain ⟨hcross, hwrap⟩ := operationSpecies_le c F p P (unitConstant Λ) νx _ D
-    (unitConstant_pos hΛ') hΛ'.le (le_min_iff.mp hν).2 (le_min_iff.mp hc).2 hD hP hop
-  refine ⟨?_, speciesProduction_add_le hb (expDecay_nonneg _ _) le_rfl
-    (ho.crossProduction_le hD hx) hcross, speciesProduction_add_le hb (Real.exp_pos _).le
-      le_rfl (ho.wrapProduction_le hw) hwrap⟩
+  refine ⟨?_, speciesProduction_le_of_productionSize c F p P b νx D (b / 2) hΛ' hb le_rfl hν hc hD
+    hP hop (ho.crossProduction_le hD hx) (ho.wrapProduction_le hw)⟩
   rw [← mul_one (2 * b)]
   refine speciesProduction_add_le (P := P) (Q := fun W ↦ W ∈ F.groups) hb zero_le_one le_rfl
     (ho.tsum_le zero_le_one (fun _ h ↦ h) ?_) ?_
