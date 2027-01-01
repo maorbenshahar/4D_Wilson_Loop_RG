@@ -12,6 +12,11 @@ public import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 * `TwoRunNumbers.IsLinearising` requires those bounds at constants for which the row estimates
   hold uniformly for parameter families of the same scale factor.
 
+## Main statements
+
+* `TwoRunNumbers.IsLinearising.exists_rowBounds` supplies common constants for both runs.
+* `TwoRunNumbers.IsLinearisingFor.rowBounds` specialises their estimates at a parameter.
+
 ## Implementation notes
 
 The two runs use the same cube bound and the same ball for the linearising equation.
@@ -58,5 +63,58 @@ structure IsLinearising {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput
   /-- The same threshold and row constants apply to the chosen numbers and to the estimates. -/
   out : ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧ 0 ≤ C_Q ∧ 0 ≤ C_K ∧
     ParameterFamilies.HasRemainderRows hG ν.L c ε C₂ C₃ C_Q C_K ∧ ν.IsLinearisingFor N c ε C₂ C₃
+
+open Lattices SeqDom WalkFamilies
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
+
+/-- The common constants of Supplement `lem:two-run-linearising` and their estimates
+from Core `lem:constraint-remainder`, with the same cube threshold for both runs. -/
+structure LinearisingBounds (hG : G.LieInput) (ν : TwoRunNumbers) where
+  c : ℝ
+  ε : ℝ
+  C₂ : ℝ
+  C₃ : ℝ
+  C_Q : ℝ
+  C_K : ℝ
+  ε_pos : 0 < ε
+  C₂_nonneg : 0 ≤ C₂
+  C₃_nonneg : 0 ≤ C₃
+  C_Q_nonneg : 0 ≤ C_Q
+  C_K_nonneg : 0 ≤ C_K
+  rows : ParameterFamilies.HasRemainderRows hG ν.L c ε C₂ C₃ C_Q C_K
+  linearising : ν.IsLinearisingFor N c ε C₂ C₃
+
+/-- Choose the row bounds for Supplement `lem:two-run-linearising` before choosing
+the family, so both runs use the same constants. The choice of linearising numbers is
+assumed here (expected from `def:two-run-step` and `lem:two-run-linearising`). -/
+theorem IsLinearising.exists_rowBounds (hν : ν.IsLinearising hG) :
+    Nonempty (LinearisingBounds hG ν) := by
+  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, ε_pos, C₂_nonneg, C₃_nonneg, C_Q_nonneg, C_K_nonneg,
+    rows, linearising⟩ := hν.out
+  exact ⟨{
+    c := c, ε, C₂, C₃, C_Q, C_K
+    ε_pos, C₂_nonneg, C₃_nonneg, C_Q_nonneg, C_K_nonneg
+    rows, linearising }⟩
+
+/-- At a parameter of either run in Supplement `def:two-run-step`, the common row
+estimates of Core `lem:constraint-remainder` apply with the cube bound of the numbers. -/
+theorem IsLinearisingFor.rowBounds {c ε C₂ C₃ C_Q C_K : ℝ}
+    (hν : ν.IsLinearisingFor N c ε C₂ C₃)
+    (hrows : ParameterFamilies.HasRemainderRows hG ν.L c ε C₂ C₃ C_Q C_K)
+    {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam} {b : ℝ}
+    (num : ν.IsNumbersOf E b) (hm : 3 ≤ T.mM) {Yc : Set (Tor (ellT T.L T.mT))}
+    {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
+    (hdef : E.IsDefinedAt Yc σ s Φ) :
+    (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      RetainedTripleSetRemainderRowBounds Φ.U b.val ε C₂ C₃ C_Q C_K) ∧
+    ∀ A : Form1 N (SequenceAverages.N0 T), A ∈ lieForms hG →
+      (T.L : ℝ) * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ≤ ε →
+      (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+        retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A b ∈ G.lieC) ∧
+      retainedTripleSetLayerNorm (S := T) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+        (retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A) ≤
+        C₂ * (T.L : ℝ) ^ 2 * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ^ 2 := by
+  exact hrows E Yc σ s Φ num.L_eq hm (num.ccube_eq ▸ hν.ccube_mem) hdef
 
 end CoreLean.WilsonLoop.TwoRunNumbers

@@ -55,10 +55,11 @@ theorem exists_constraintTranspose_quadratic_le (hν : ν.IsLinearising hG) :
           (retainedTripleSetQuadraticDerivative _ Φ.U X).toLinearMap μ) ≤
         C * landauValueNorm (S := S) (fun _ ↦ 1) (-1) X *
           retainedTripleSetLayerOrderThreeNorm (S := S) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) μ := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, -, -, -, hQ, -, hrows, hfor⟩ := hν.out
-  refine ⟨16 * (N : ℝ) * (2 * C_Q * (ν.L : ℝ) ^ 6), by positivity, ?_⟩
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hQ := B.C_Q_nonneg
+  refine ⟨16 * (N : ℝ) * (2 * B.C_Q * (ν.L : ℝ) ^ 6), by positivity, ?_⟩
   intro S m n E b num hm Yc σ s Φ hdef X μ
-  have hrow := (hrows E Yc σ s Φ num.L_eq hm (num.ccube_eq ▸ hfor.ccube_mem) hdef).1
+  have hrow := (B.linearising.rowBounds B.rows num hm hdef).1
   have hRM : 4 * (S.L : ℝ) ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) :=
     (mul_le_mul_of_nonneg_right (by norm_num : (4 : ℝ) ≤ 12)
       (Nat.cast_nonneg S.L)).trans E.twelve_mul_L_le
@@ -94,8 +95,8 @@ theorem exists_retainedTripleSetQuadraticOperator_le (hν : ν.IsLinearising hG)
   obtain ⟨C, hC, hbound⟩ := exists_constraintTranspose_quadratic_le hG hν
   refine ⟨C, hC, ?_⟩
   intro S m n E b num hm Yc σ s Φ hdef op J X
-  obtain ⟨_, _, _, _, _, _, -, -, -, -, -, hrows, hfor⟩ := hν.out
-  have hrow := (hrows E Yc σ s Φ num.L_eq hm (num.ccube_eq ▸ hfor.ccube_mem) hdef).1
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hrow := (B.linearising.rowBounds B.rows num hm hdef).1
   rw [retainedTripleSetQuadraticOperator_apply hG _ _ J op
     (retainedTripleSetQuadratic_symm _ _ hrow)]
   exact hbound num hm hdef X _
