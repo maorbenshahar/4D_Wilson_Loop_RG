@@ -28,7 +28,8 @@ moved field of `T^B(A')`.
 ## Main statements
 
 * `TwoRunStep.exists_isSmallMovedField`: these bounds for a small form with values in `𝔤`.
-* `TwoRunStep.exists_unshiftA_shiftedArgument_eq`: `T^A(A'') = Y(T^B(A'))`.
+* `TwoRunStep.exists_linearise_and_unshiftA_shiftedArgument_eq`: `T^A(A'') = Y(T^B(A'))` and the
+  identity for the linearising maps.
 
 ## Implementation notes
 
@@ -195,17 +196,21 @@ theorem exists_isSmallMovedField (hGc : IsClosed G.mats) :
 /-! ### The shifted argument -/
 
 variable (hG) in
-/-- **The field `T^A(A'')` is the moved field** (Supplement `lem:two-run-linearising`,
+/-- **The identities of the linearising maps of two runs** (Supplement `lem:two-run-linearising`,
 `eq:two-run-linearising`): for `α ≤ c` and a form `A'` of run B with values in `𝔤ᶜ` and
-`‖A'‖_{∞,(-1)} ≤ c`, `T^A(A'') = Y(T^B(A'))`, with no condition on the support of `A'`. -/
-theorem exists_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
+`‖A'‖_{∞,(-1)} ≤ c`, `𝖣^A(A'') = 𝖣^B(A') - Q^A r₁(T^B(A'))` and `T^A(A'') = Y(T^B(A'))`, with no
+condition on the support of `A'`. -/
+theorem exists_linearise_and_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s → ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
       (∀ μ x, A' μ x ∈ G.lieC) → landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
-        T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
-          firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
-            (T.famB.unshift Yc σ s T.quadB A') := by
+        T.famA.linearise Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+            T.shiftedLinearise Yc σ s A' ∧
+          T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+            firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
+              (T.famB.unshift Yc σ s T.quadB A') := by
   rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
   · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
   have ha₃ := T₀.a₃_pos
@@ -239,7 +244,22 @@ theorem exists_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats) (hν : ν.IsL
       fun μ x hx ↦ ?_
     rw [← h.linearise_eq, ← T.shiftedArgument_sub_H_eq, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply,
       Pi.sub_apply, heq μ x hx]
+  refine ⟨hlin.symm, ?_⟩
   rw [ParameterFamilies.unshift, ← hlin]
   exact T.shiftedArgument_sub_H_eq Yc σ s A'
+
+variable (hG) in
+/-- **The field `T^A(A'')` is the moved field**: the second identity of
+`exists_linearise_and_unshiftA_shiftedArgument_eq`. -/
+theorem exists_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s → ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
+      (∀ μ x, A' μ x ∈ G.lieC) → landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
+        T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+          firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
+            (T.famB.unshift Yc σ s T.quadB A') := by
+  obtain ⟨c, hc, H⟩ := exists_linearise_and_unshiftA_shiftedArgument_eq hG hGc hν
+  exact ⟨c, hc, fun T hT Yc σ s hs A' hA' hle ↦ (H T hT Yc σ s hs A' hA' hle).2⟩
 
 end CoreLean.WilsonLoop.TwoRunStep
