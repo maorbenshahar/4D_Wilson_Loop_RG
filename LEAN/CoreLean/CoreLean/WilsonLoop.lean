@@ -71,6 +71,7 @@ public import CoreLean.WilsonLoop.Core.AliasMinimiser
 public import CoreLean.WilsonLoop.Core.AlignedPairBoxes
 public import CoreLean.WilsonLoop.Core.AnchorReactionBound
 public import CoreLean.WilsonLoop.Core.AngularCoefficient
+public import CoreLean.WilsonLoop.Core.ArcContraction
 public import CoreLean.WilsonLoop.Core.ArcIndex
 public import CoreLean.WilsonLoop.Core.ArgBoundary
 public import CoreLean.WilsonLoop.Core.ArgDensityRTerms
@@ -4710,6 +4711,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.PartitionSplitting
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.ReindexOver
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Subsingleton
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.Sum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.PiTensorProduct.UnitsConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.QuadraticForm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Seminorm.StarModule
@@ -5485,6 +5487,7 @@ public import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupCovering
 public import CoreLean.WilsonLoop.Proof.GroupExtent
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+public import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.GroupTensor
