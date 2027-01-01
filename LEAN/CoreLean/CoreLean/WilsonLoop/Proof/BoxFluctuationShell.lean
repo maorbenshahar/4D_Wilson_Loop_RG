@@ -25,14 +25,13 @@ A failure can also mean that the logarithm series is outside its domain. The mar
 brings both quotients into the ball of radius `r ≤ 1/2` before we use the failure on A.
 Keeping `r` permits a later choice of a logarithm radius of the group. The comparison uses
 only one partner per nontree bond, possibly at a different level on a different lattice.
-The two nonnegativity conditions in the shell statement express the range of the distance
-and radius. The transfer estimate itself uses only monotonicity of `ENNReal.ofReal`.
 
 ## References
 
 * Supplement, `eq:excess-tests`, `prop:two-run-density-operation`, `prop:two-run-stopping`.
 * Core, `def:box-fluctuation`, `eq:operation-factors`, `lem:logarithm`.
-* [WL], `thm:lf-comparison`.
+* [WL], `lem:shared-parameters`(i) (`ParameterConstants.TubeSetting.IsShift.δ'_succ`),
+  `thm:lf-comparison`.
 -/
 
 @[expose] public section
@@ -48,7 +47,8 @@ variable {N : ℕ} {G : GaugeGroup N}
 /-- Transfer a radius and a strict logarithm bound between two bonds (Supplement
 `eq:excess-tests`, Core `lem:logarithm`). The second quotient is assumed to have room
 for a change of `d` within radius `r`. The two link distances together cost at most `d` in
-the radius and `12 d` in the logarithm norm. -/
+the radius and `12 d` in the logarithm norm. The factor `12` comes from
+`RelativeAverage.LogM_lip` via `norm_bondLog_sub_bondLog_le`. -/
 theorem bondDeviation_le_and_norm_bondLog_lt_add_of_linkDist_le
     {m m' : ℕ} {V W : GField G m} {V' W' : GField G m'}
     {b : Fin 4 × Site m} {b' : Fin 4 × Site m'} {δ d r : ℝ} (hr : r ≤ 1 / 2)
@@ -119,11 +119,12 @@ local notation "VB" => (ℓB.boxGaugedData PB.toOperationParams XB S W₀ W)
 
 /-- The box shell in the proof of Supplement `eq:excess-tests`. If B passes and A fails,
 a nontree bond of A lies in the closed logarithmic shell of width `12 d` and its deviation
-is at most `r`. The common threshold and the link comparison after tree gauging are assumed
-here (expected from the comparison preceding `eq:excess-tests`), as is the margin of `d`
-inside the radius `r` for the B partners. -/
+is at most `r`. We assume B's threshold is at most A's. At shared scales of shifted runs,
+[WL] `lem:shared-parameters`(i) gives equality (`ParameterConstants.TubeSetting.IsShift.δ'_succ`).
+The link comparison after tree gauging is assumed here (expected from the comparison
+preceding `eq:excess-tests`), as is a margin of `d` within radius `r` for each B partner. -/
 theorem exists_boxFluctuation_mem_shell_of_test_change
-    (hδ : PB.δ' nB = PA.δ' nA) (_hd : 0 ≤ d) (_hr : 0 ≤ r) (hr : r ≤ 1 / 2)
+    (hδ : PB.δ' nB ≤ PA.δ' nA) (hr : r ≤ 1 / 2)
     (hB : hXB.boxFluctuationTest hLB S W₀ W = 1)
     (hA : hXA.boxFluctuationTest hLA R V₀ V = 0)
     (hmatch : ∀ i (hi : i ≤ CA.k), ∀ b ∈ hXA.boxBonds hLA i hi,
@@ -141,18 +142,21 @@ theorem exists_boxFluctuation_mem_shell_of_test_change
   obtain ⟨j, hj, c, hc, hmargin, hdist⟩ := hmatch i hi b hb ht
   have hlog := ((hXB.boxFluctuationTest_eq_one_iff hLB).1 hB j hj c hc).2
   obtain ⟨hdev, hupper⟩ := bondDeviation_le_and_norm_bondLog_lt_add_of_linkDist_le
-    hr hmargin hdist (hlog.trans_eq hδ)
+    hr hmargin hdist (hlog.trans_le hδ)
   have hconv : bondDeviation (VA i) (V₀ i) b < 1 :=
     hdev.trans_lt (ENNReal.ofReal_lt_one.2 (hr.trans_lt (by norm_num)))
   refine ⟨i, hi, b, hb, ht, hdev, ?_, hupper.le⟩
   exact not_lt.1 fun h ↦ hbad ⟨hconv, h⟩
 
 /-- The box shell of Supplement `eq:excess-tests` under the scalar smallness condition
-`δ'_n + d ≤ r ≤ 1/2`, assumed here along with the common threshold and the comparison
-after gauging. For a passing B bond, Core `lem:logarithm`(iii) bounds the deviation by the
-logarithm norm, giving the margin without a separate assumption on the quotient. -/
+`PA.δ' nA + d ≤ r ≤ 1/2`. We assume B's threshold is at most A's. At shared scales of
+shifted runs, [WL] `lem:shared-parameters`(i) gives equality
+(`ParameterConstants.TubeSetting.IsShift.δ'_succ`).
+The link comparison after gauging is assumed here (expected from the comparison preceding
+`eq:excess-tests`). For a passing B bond, Core `lem:logarithm`(iii) bounds the deviation by
+the logarithm norm, so the scalar bound supplies the margin. -/
 theorem exists_boxFluctuation_mem_shell_of_threshold_add_le
-    (hδ : PB.δ' nB = PA.δ' nA) (hd : 0 ≤ d) (hsmall : PA.δ' nA + d ≤ r) (hr : r ≤ 1 / 2)
+    (hδ : PB.δ' nB ≤ PA.δ' nA) (hd : 0 ≤ d) (hsmall : PA.δ' nA + d ≤ r) (hr : r ≤ 1 / 2)
     (hB : hXB.boxFluctuationTest hLB S W₀ W = 1)
     (hA : hXA.boxFluctuationTest hLA R V₀ V = 0)
     (hmatch : ∀ i (hi : i ≤ CA.k), ∀ b ∈ hXA.boxBonds hLA i hi,
@@ -164,14 +168,13 @@ theorem exists_boxFluctuation_mem_shell_of_threshold_add_le
       bondDeviation (VA i) (V₀ i) b ≤ ENNReal.ofReal r ∧
       ‖ℓA.boxFluctuation PA.toOperationParams XA R V₀ V i b‖ ∈
         Set.Icc (PA.δ' nA) (PA.δ' nA + 12 * d) := by
-  have hr₀ := (add_nonneg (PA.δ'_pos nA).le hd).trans hsmall
   refine hXA.exists_boxFluctuation_mem_shell_of_test_change hXB hLA hLB R S V₀ V W₀ W d r
-    hδ hd hr₀ hr hB hA ?_
+    hδ hr hB hA ?_
   intro i hi b hb ht
   obtain ⟨j, hj, c, hc, hdist⟩ := hmatch i hi b hb ht
   refine ⟨j, hj, c, hc, ?_, hdist⟩
   obtain ⟨hconv, hlog⟩ := (hXB.boxFluctuationTest_eq_one_iff hLB).1 hB j hj c hc
-  have hdev := bondDeviation_le_of_norm_bondLog_le hconv (hlog.trans_eq hδ).le
+  have hdev := bondDeviation_le_of_norm_bondLog_le hconv (hlog.trans_le hδ).le
   refine (add_le_add hdev le_rfl).trans ?_
   rw [← ENNReal.ofReal_add (PA.δ'_pos nA).le hd]
   exact ENNReal.ofReal_le_ofReal hsmall
