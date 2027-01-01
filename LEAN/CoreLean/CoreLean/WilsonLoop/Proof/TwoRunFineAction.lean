@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
@@ -500,7 +501,39 @@ theorem exists_norm_cubeAction_sub_le_complex (hGc : IsClosed G.mats) :
         ‖T.famB.cubeAction Yc σ s T.quadB k 𝔟 -
           T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
             C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε ^ Complex.twoConstantsExponent := by
-  have _ := @exists_norm_cubeAction_sub_le
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_norm_cubeAction_le hG ν hGc
+  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (Nat.one_le_cast.2 (NeZero.pos N))
+  have hE := Real.exp_pos (112 * ν.κfam)
+  have hc₁₂ := ν.c₁₂_pos
+  set r := min (min c₁ c₂) (ν.c₁₂ / Real.exp (112 * ν.κfam)) with hr
+  have hr₀ : 0 < r := by positivity
+  have hrN : r / Real.sqrt N ≤ r := div_le_self hr₀.le hN
+  have hr₁ : r ≤ c₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hr₂ : r ≤ c₂ := (min_le_left _ _).trans (min_le_right _ _)
+  refine ⟨r / Real.sqrt N, by positivity, C₁ + 2 * C₂, by positivity, ?_⟩
+  intro T hT Yc σ s 𝔟 hs hs₄ h𝔟 hle q k
+  have hT' := hT.trans hrN
+  refine (norm_cubeAction_sub_le_of_real k hr₀ ((le_div_iff₀' hE).1 (min_le_right _ _))
+    (fun s 𝔟 hs h𝔟 h ↦ H₂ T (hT'.trans hr₂) Yc σ s 𝔟 hs h𝔟 (h.trans hr₂) k)
+    (fun s 𝔟 h𝔟 h ↦ H₁ T (hT'.trans hr₁) Yc σ s 𝔟 h𝔟 (h.trans hr₁) k) hs hs₄ h𝔟 hle).trans ?_
+  -- `(C₁ M⁴ ε)^θ (2 C₂ M⁴)^{1-θ} ≤ (C₁ + 2 C₂) M⁴ ε^θ`
+  have hθ := Complex.twoConstantsExponent_pos
+  have hθ' := Complex.twoConstantsExponent_lt_one
+  have hε := T.ε_pos.le
+  set V := ((T.A.L : ℝ) ^ T.m) ^ 4
+  have hV : 0 ≤ V := by positivity
+  rw [Real.mul_rpow (by positivity) hε, mul_right_comm]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hε _)
+  calc (C₁ * V) ^ Complex.twoConstantsExponent *
+        (2 * (C₂ * V)) ^ (1 - Complex.twoConstantsExponent)
+      ≤ ((C₁ + 2 * C₂) * V) ^ Complex.twoConstantsExponent *
+        ((C₁ + 2 * C₂) * V) ^ (1 - Complex.twoConstantsExponent) := by
+        have h₁ : C₁ * V ≤ (C₁ + 2 * C₂) * V := by gcongr; linarith
+        have h₂ : 2 * (C₂ * V) ≤ (C₁ + 2 * C₂) * V := by rw [← mul_assoc]; gcongr; linarith
+        have := sub_pos.2 hθ'
+        gcongr
+    _ = (C₁ + 2 * C₂) * V := by
+        rw [← Real.rpow_add' (by positivity) (by simp), add_sub_cancel, Real.rpow_one]
 
 end CoreLean.WilsonLoop.TwoRunStep
