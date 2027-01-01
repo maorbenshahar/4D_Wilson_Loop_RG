@@ -129,6 +129,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
@@ -908,6 +909,7 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
   have _ := @twoRunInputs_moved_families
+  have _ := @twoRunInputs_moved_image
   -- Supply the data from the local bounds at a real point of the family.
   have _ := @ChangeOfBase.exists_data_of_local
   have _ := @exists_changeOfBase
