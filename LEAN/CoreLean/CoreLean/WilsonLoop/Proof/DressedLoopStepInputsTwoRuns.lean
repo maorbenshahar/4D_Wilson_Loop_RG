@@ -598,6 +598,7 @@ theorem twoRunInputs_change_of_base : True := by
   -- `lem:regular-real-points`(iii)–(iv), representatives on the closed disc and the comparison.
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_comb_of_univ
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_pullBack_comb.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_defect_univ.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   trivial
 
