@@ -21,6 +21,7 @@ of the two runs, and the gradients are in divergence form there.
 
 * `TwoRunStep.IsLinearising.exists_analyticAt_lineariseB`, `…lineariseA`: the analyticity of `𝖣` in
   run B and in run A, with the bound `‖𝖣(X)‖ ≤ K ‖X‖²`.
+* `TwoRunStep.exists_mem_lieC_eqOn_bondsOf`: a form of run A cut off outside `Y(σ)`.
 * `TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf`: the analyticity in run A from the
   values of the form on the bonds of `Y(σ)`.
 * `TwoRunStep.IsParameter.isGradientSourceAt_runB`, `…runA`, `…runA_extend`: the representation in
@@ -117,6 +118,27 @@ theorem IsLinearising.exists_analyticAt_lineariseA (hν : ν.IsLinearising hG) :
     ParameterFamilies.analyticAt_linearise_of_isNumbersOf hε hC₂ hC₃ hrow hfor T.numA
       T.termsA.three_le hs.isDefinedAtA (T.tripleA Yc σ s hs ν.β (Or.inl rfl)) hX⟩
 
+/-- **Cutting a form of run A off outside `Y(σ)`** (Supplement `lem:two-run-linearising`): a form
+which has values in `𝔤ᶜ` and `a_n ‖X‖ ≤ r` on the bonds of `Y(σ)` agrees there with a form with
+values in `𝔤ᶜ` and norm `‖·‖_{∞,(-1)}` at most `r`. -/
+theorem exists_mem_lieC_eqOn_bondsOf (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+    (σ : Finset (Tor (ellT T.A.L T.A.mT))) {X : Form1 N (SequenceAverages.N0 T.A)}
+    (hX : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, X μ x ∈ G.lieC) {r : ℝ} (hr₀ : 0 ≤ r)
+    (hle : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.spacing * ‖X μ x‖ ≤ r) :
+    ∃ X₀ : Form1 N (SequenceAverages.N0 T.A), (∀ μ x, X₀ μ x ∈ G.lieC) ∧
+      (∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, X μ x = X₀ μ x) ∧
+      landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X₀ ≤ r := by
+  classical
+  refine ⟨fun μ x ↦ if x ∈ bondsOf (T.sitesA Yc σ) μ then X μ x else 0, fun μ x ↦ ?_,
+    fun μ x hx ↦ (ite_eq_left hx).symm, landauValueNorm_le _ _ _ fun μ x ↦ ?_⟩
+  · dsimp only
+    split_ifs with h
+    exacts [hX μ x h, (G.lieCSubmodule hG).zero_mem]
+  · simp only [landauSiteWeight, T.vectorBlockSpacing_A, neg_neg, Real.rpow_one, one_mul]
+    split_ifs with hx
+    · exact hle μ x hx
+    · rwa [norm_zero, mul_zero]
+
 section Analytic
 
 variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
@@ -154,23 +176,13 @@ theorem IsParameter.analyticAt_lineariseA_of_bondsOf (hs : T.IsParameter Yc σ s
     (hX : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, X μ x ∈ G.lieC) {r : ℝ} (hr₀ : 0 ≤ r)
     (hr : r < ν.a₃) (hle : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.spacing * ‖X μ x‖ ≤ r) :
     AnalyticAt ℂ (T.famA.linearise Yc σ s T.quadA) X := by
-  classical
-  let X₀ : Form1 N (SequenceAverages.N0 T.A) :=
-    fun μ x ↦ if x ∈ bondsOf (T.sitesA Yc σ) μ then X μ x else 0
-  have h₀ : ∀ μ x, X₀ μ x ∈ G.lieC := fun μ x ↦ by
-    dsimp only [X₀]
-    split_ifs with h
-    exacts [hX μ x h, (G.lieCSubmodule hG).zero_mem]
+  obtain ⟨X₀, h₀, heq, hle₀⟩ := T.exists_mem_lieC_eqOn_bondsOf Yc σ hX hr₀ hle
   obtain ⟨_, -, h⟩ := IsLinearising.exists_analyticAt_lineariseA hν
   refine ParameterFamilies.analyticAt_linearise_congr T.termsA T.twelve_le_L
     ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩
-    (X' := X₀) (fun μ x hx ↦ (ite_eq_left hx).symm) (h T Yc σ s hs X₀ ?_).1
+    (X' := X₀) heq (h T Yc σ s hs X₀ ?_).1
   rw [retainedLieProjection_self (S := T.A) hG ⟨X₀, h₀⟩]
-  refine (landauValueNorm_le _ _ _ fun μ x ↦ ?_).trans_lt hr
-  simp only [landauSiteWeight, T.vectorBlockSpacing_A, neg_neg, Real.rpow_one, one_mul, X₀]
-  split_ifs with hx
-  · exact hle μ x hx
-  · rwa [norm_zero, mul_zero]
+  exact hle₀.trans_lt hr
 
 variable {A' : Form1 N (SequenceAverages.N0 T.shift.fine)}
 

@@ -11,6 +11,7 @@ public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
+import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 
@@ -191,7 +192,7 @@ theorem exists_hasCloseGradients (hGc : IsClosed G.mats) :
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨h₁, h₂, h₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hr
   have h₀ : 0 ≤ T.α + T.γ + T.normB A' :=
-    add_nonneg (add_nonneg T.α_nonneg T.γ_nonneg) ((norm_nonneg _).trans (T.norm_smul_le_normB _))
+    add_nonneg (add_nonneg T.α_nonneg T.γ_nonneg) (T.normB_nonneg _)
   have hε := T.ε_pos.le
   refine ⟨H₁ T hT₁ Yc σ s hs hre A' hA' h₁, (H₂ T hT₂ Yc σ s hs hre A' hA' h₂).mono ?_,
     (H₃ T hT₃ Yc σ s hs hre A' hA' h₃).mono ?_⟩
@@ -312,39 +313,16 @@ theorem exists_movedAverageAt_fieldB (hGc : IsClosed G.mats) :
           MovedAverageAt (h := hS T.A) (m := T.A.mT) (k := T.A.k) G T.quadB.U (a0 T.shift.fine)
             T.spacing (T.fieldB Yc σ s 𝔟) μ y C C := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normB_fieldB_le hG ν
-  by_cases hν : 1 ≤ (ν.L - 1) / 2
-  swap
-  · refine ⟨1, one_pos, 0, le_rfl, fun T ↦ absurd ?_ hν⟩
-    have := T.famA.hL
-    have := T.numA.L_eq
-    omega
-  obtain ⟨c₂, C₂, C₃, hc₂, hC₂, hC₃, H₂⟩ := exists_movedAverageAt G hGc ((ν.L - 1) / 2) hν
-  refine ⟨min c₁ (min c₂ (c₂ / (2 * (C₁ + 1)))), lt_min hc₁ (lt_min hc₂ (by positivity)),
-    max C₂ C₃, le_max_of_le_left hC₂, ?_⟩
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
+  refine ⟨min c₁ (min c₂ (c₂ / (2 * (C₁ + 1)))), by positivity, C₂, hC₂, ?_⟩
   intro T hT Yc σ s 𝔟 h𝔟 hle μ y hy
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨hle₁, -, hle₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
-  have ha := a0_pos T.shift.fine
-  have ht := T.spacing_pos
-  -- The plaquettes of `U^B` and the field `a₋₁𝓗^B` are small.
-  have hω : T.α * (a0 T.shift.fine / T.spacing) ^ 2 ≤ c₂ := by
-    have h₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
-      pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
-    have := mul_le_of_le_one_right T.α_nonneg h₁
-    linarith [T.γ_nonneg]
-  have hX : ‖((a0 T.shift.fine : ℝ) : ℂ) • T.fieldB Yc σ s 𝔟‖ < c₂ := by
-    refine ((T.norm_smul_le_normB _).trans (H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁)).trans_lt ?_
-    have h₁ : T.normData Yc σ 𝔟 + T.γ ≤ c₂ / (C₁ + 1) := by
-      have : c₂ / (C₁ + 1) = c₂ / (2 * (C₁ + 1)) + c₂ / (2 * (C₁ + 1)) := by field_simp; ring
-      linarith [T.α_nonneg]
-    refine (mul_le_mul_of_nonneg_left h₁ hC₁).trans_lt ?_
-    rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
-    nlinarith
-  have hS : hS T.A = (ν.L - 1) / 2 := by rw [hS, T.numA.L_eq]
-  rw [← hS] at H₂
-  exact (H₂ (m := T.A.mT) (k := T.A.k) (by have := T.one_le_n; have := T.n_le; omega) T.quadB.U
-    T.gauge _ _ T.curvature hω _ _ ha ht _ hX μ y hy).mono ha ht (le_max_left _ _)
-      (le_max_right _ _)
+  have hα := T.α_nonneg
+  refine H₂ T (by linarith [T.γ_nonneg]) _ ((T.landauValueNorm_le_normB _).trans
+    ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_)) μ y hy
+  rw [le_div_iff₀ (by positivity)] at hT₃ hle₃
+  nlinarith [T.γ_nonneg, T.normData_nonneg Yc σ 𝔟]
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-parameter-fields`, the parameter fields of two runs.**  For

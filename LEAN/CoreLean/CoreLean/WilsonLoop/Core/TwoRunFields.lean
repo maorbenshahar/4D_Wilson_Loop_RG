@@ -330,6 +330,15 @@ theorem norm_smul_le_normB (A : Form1 N (SequenceAverages.N0 T.shift.fine)) :
     Real.norm_of_nonneg (a0_pos _).le]
   exact h μ x
 
+/-- The norm of run B is nonnegative. -/
+theorem normB_nonneg (X : Form1 N (SequenceAverages.N0 T.shift.fine)) : 0 ≤ T.normB X :=
+  (norm_nonneg _).trans (T.norm_smul_le_normB X)
+
+/-- `‖X‖_{∞,(-1)} ≤ ‖X‖^B_{1,β₀}`. -/
+theorem landauValueNorm_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)) :
+    landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ T.normB X :=
+  (le_max_left _ _).trans (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) _ _)
+
 end Bounds
 
 /-! ### The gradients near `Z(σ)` -/
