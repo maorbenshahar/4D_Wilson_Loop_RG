@@ -4075,6 +4075,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -4489,6 +4490,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ZeroSetMeasure
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
@@ -4969,6 +4971,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.HaarToS
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.Pi
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiConst
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiExistsMem
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiExistsMemIntegral
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactor
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiFactorRest
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiWithDensity
@@ -5387,6 +5390,7 @@ public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
 public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
+public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison
@@ -5493,6 +5497,7 @@ public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FirstLayerAction
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
@@ -5785,6 +5790,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.Symmetries
+public import CoreLean.WilsonLoop.Proof.TaggedStepProduction
 public import CoreLean.WilsonLoop.Proof.TailToSum
 public import CoreLean.WilsonLoop.Proof.TermConstants
 public import CoreLean.WilsonLoop.Proof.TermConstituents
@@ -5828,6 +5834,7 @@ public import CoreLean.WilsonLoop.Proof.TwinBirthCompatible
 public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 public import CoreLean.WilsonLoop.Proof.TwoRunFineAction
 public import CoreLean.WilsonLoop.Proof.TwoRunFreeData
 public import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight

@@ -64,9 +64,11 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
+import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 import CoreLean.WilsonLoop.ForMathlib.Analysis.HolderInterpolation
 import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
@@ -88,6 +90,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
+import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
@@ -98,6 +101,7 @@ import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
+import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
@@ -278,6 +282,9 @@ theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
   have _ := @Linearising.norm_twoRunShift_le.{0, 0, 0}
   have _ := @Linearising.norm_fderiv_twoRunShift_le.{0, 0, 0}
+  -- Read the data and transport the remainder equation to the retained rows of run A.
+  have _ := @TwoRunStep.rowsA_rowsOf
+  have _ := @TwoRunStep.shiftedLinearise_eq_remainder
   -- The concrete identity: `𝖣^A(A'') = ν^B - Q^A r₁` and `T^A(A'') = Y(T^B(A'))`, and the averaged
   -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.
   have _ := @TwoRunStep.linearise_unshift_shiftedArgument_of_remainder
@@ -318,6 +325,8 @@ theorem twoRunInputs_parameter_fields : True := by
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
+  -- For `eq:two-run-linearising` at the solution of run B, `Y(𝓗^B)` is real and retained.
+  have _ := @TwoRunStep.exists_averagedField_mem_lie
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
@@ -406,6 +415,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @GaugeGroup.LieSpace.volume_opBall
   have _ := @GaugeGroup.LieSpace.volumeReal_opClosedBall_sdiff_opBall_le
   have _ := @GaugeGroup.LieSpace.volumeReal_pi_exists_mem_opShell_le.{0}
+  -- Supplement `eq:excess-tests`, the sharp box test of Core `def:box-fluctuation`(iv).
+  -- With the exterior field and tree bonds fixed, sum the logarithmic shell bound over
+  -- the possible marked nontree bonds under translated product Haar measure.
+  have _ := @GaugeGroup.LieSpace.lintegral_haar_le_of_exists_log_mem_shell.{0}
   -- `sec:two-run-density-operation`: the change of the coupling in the gauge fixing at common
   -- fields, that is the cost of `log z_j` before `eq:gauge-exp-change` and the gauge density
   -- contribution `D` to the excess in `eq:excess-tests`.
@@ -416,6 +429,18 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- at a common extension, the geometric mean of the two endpoint errors summed over the
   -- layers of the box gives the rate `R_n⁴ L^{-κ n/2}`.
   have _ := @abs_sum_boxIncrements_le_rpow.{0}
+  -- Supplement `prop:two-run-density-operation`, `eq:box-comparison`. Compare the
+  -- minima in `eq:centred-action`, vary the coupling at fixed cutoff, then split
+  -- the pair in `eq:interpolation-distance`.
+  have _ := @UniformConvexOn.le_sub_of_isMinOn.{0}
+  have _ := @mul_norm_sub_sq_le_of_strongConvexOn.{0}
+  have _ := @scaledGaussianIntegral_bounds.{0}
+  have _ := @hasDerivAt_integral_cexp_neg_mul.{0}
+  have _ := @norm_log_integral_sub_le_of_ae.{0}
+  have _ := @norm_log_scaledIntegral_sub_le.{0}
+  have _ := @norm_neg_log_rpow_mul_sub_le
+  have _ := @interpDist_pair_le_of_change_right.{0, 0, 0, 0}
+  have _ := @interpDist_pair_le_of_exp.{0, 0, 0, 0}
   -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the excess `(P_B - P_A)₊`
   -- of the tests after the allowance for the gauge densities, with the A prefix, and its bound
   -- by `1 - P_A`.
