@@ -54,6 +54,7 @@ public import CoreLean.WilsonLoop.Core.AdmissibleDepth
 public import CoreLean.WilsonLoop.Core.AdmissibleDepthBound
 public import CoreLean.WilsonLoop.Core.AdmissibleOldSequence
 public import CoreLean.WilsonLoop.Core.AdmissibleParams
+public import CoreLean.WilsonLoop.Core.AdmissiblePlaquettes
 public import CoreLean.WilsonLoop.Core.AdmissibleStepNumbers
 public import CoreLean.WilsonLoop.Core.AdmissibleSystem
 public import CoreLean.WilsonLoop.Core.AdmissibleSystemOfNumbers
@@ -4208,6 +4209,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.TwoMoves
 public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
