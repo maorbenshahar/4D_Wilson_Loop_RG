@@ -31,6 +31,7 @@ theorem twoRunInputs_cell_identity_runs : True := by
   have _ := @HistoryRun.StepWitness.openOver_density_eq
   have _ := @HistoryRun.StepWitness.isCovariantFamily_Ec
   have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_coverFrames
+  have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_matchingSteps
   trivial
 
 end CoreLean.WilsonLoop
