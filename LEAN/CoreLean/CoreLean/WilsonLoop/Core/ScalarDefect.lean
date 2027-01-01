@@ -509,6 +509,18 @@ theorem mem_cast_dir_iff (w : C₁) : w ∈ D₁ ↔ levelPoint T 1 w ∈ s.fine
   change S.ef (w.cast e₁) ∈ s.E ↔ _
   rw [he, fine_Ω_one]
 
+/-- A coarse site at distance less than `L a₁` from a fine site of shell at least two of run B
+lies in the first domain of run B, as the layers are separated (Supplement
+`def:two-local-sequences`). -/
+theorem mem_cast_dir_of_dist_lt (hR : S.L ≤ S.R * S.L ^ S.mM) {x : F}
+    (hx : 2 ≤ s.fine.toDomSeq.sc x) {w : C₁}
+    (hw : dist (s.fine.ef x) (levelPoint T 1 w) < S.L * a₁) : w ∈ D₁ := by
+  apply (s.mem_cast_dir_iff w).2
+  refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
+    (hx.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hx (s.fine.ef_mem_sc x)) ?_
+  rw [dist_comm, one_mul, show sp s.fine.L s.fine.k 2 = S.L * a₁ from SeqDom.sp_succ ..]
+  exact hw
+
 /-- A reading box meets one of the two blocks (Supplement `lem:average-square`). -/
 private theorem dist_reader {x : F} {w : C₁} {κ μ : Fin 4}
     (hb : BoxBond (up (hS S) S.mT (S.k + 1) 0 w) (hS S) κ μ x) :
@@ -531,14 +543,8 @@ private theorem dist_reader {x : F} {w : C₁} {κ μ : Fin 4}
 private theorem mem_dir_of_dist (hR : S.L ≤ S.R * S.L ^ S.mM)
     {x : F} (hi : 2 ≤ s.fine.toDomSeq.sc x) {w : C₁}
     (hw : dist (s.fine.ef x) (levelPoint T 1 w) ≤ 2 * a₁) : w ∈ D₁ := by
-  apply (s.mem_cast_dir_iff w).2
-  refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
-    (hi.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hi (s.fine.ef_mem_sc x)) ?_
-  rw [dist_comm, one_mul]
-  have hL : (2 : ℝ) < S.L := by exact_mod_cast S.three_le_L
-  apply hw.trans_lt
-  rw [show sp s.fine.L s.fine.k 2 = S.L * a₁ by simp [sp, sq, mul_assoc]]
-  exact mul_lt_mul_of_pos_right hL (Lattices.sp_pos S.Lpos _)
+  refine s.mem_cast_dir_of_dist_lt hR hi (hw.trans_lt ?_)
+  exact mul_lt_mul_of_pos_right (by exact_mod_cast S.three_le_L) (Lattices.sp_pos S.Lpos _)
 
 /-- The boundary source vanishes above the first shared shell, and on the bottom two
 shells its weighted norm costs at most eight (Supplement `prop:scalar-defect`). -/
