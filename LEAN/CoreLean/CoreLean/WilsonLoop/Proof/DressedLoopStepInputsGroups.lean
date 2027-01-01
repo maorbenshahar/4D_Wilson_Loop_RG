@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 import CoreLean.WilsonLoop.Proof.GroupInsertion
@@ -778,6 +779,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
   trivial
 
