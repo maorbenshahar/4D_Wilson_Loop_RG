@@ -1660,6 +1660,7 @@ public import CoreLean.WilsonLoop.Core.GrowthFields
 public import CoreLean.WilsonLoop.Core.GrowthStep
 public import CoreLean.WilsonLoop.Core.GrowthTwoMinimisers
 public import CoreLean.WilsonLoop.Core.HaarBlockRest
+public import CoreLean.WilsonLoop.Core.HessCoefficientDifference
 public import CoreLean.WilsonLoop.Core.HessianBondStencil
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
