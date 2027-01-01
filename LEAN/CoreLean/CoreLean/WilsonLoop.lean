@@ -1099,6 +1099,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureCommBound
 public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.CurvatureIncrement
+public import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CurvatureReader
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
