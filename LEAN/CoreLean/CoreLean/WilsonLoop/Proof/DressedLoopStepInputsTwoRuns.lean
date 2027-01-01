@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 import CoreLean.WilsonLoop.Core.AlignedPairBoxes
+import CoreLean.WilsonLoop.Core.AffineLineMean
 import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 import CoreLean.WilsonLoop.Core.AffinePairSchwarz
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -28,6 +29,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
@@ -482,7 +484,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @CoreTerm.relative_operation_excess_le.{0}
   trivial
 
-/-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
+/-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms,
+with the derivatives at the origin of `lem:difference-trivial-base` (iii) and
+`prop:theorem-two-pullback` (i).
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
@@ -494,6 +498,14 @@ theorem twoRunInputs_affine_counterterms : True := by
   have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
+  -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).
+  have _ := @fderiv_sub_comp_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedDeriv_two_comp_line_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_sub_comp_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_apply_eq_zero_of_invariant.{0, 0, 0}
+  have _ := @RegularFamily.IsRegular.iteratedFDeriv_two_sub_pairTerm_comp.{0}
+  have _ := @MultiscaleAverages.Qstep_one_constCurvatureForm
+  have _ := @MultiscaleAverages.firstQ_one_constCurvatureForm
   trivial
 
 /-- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products.
