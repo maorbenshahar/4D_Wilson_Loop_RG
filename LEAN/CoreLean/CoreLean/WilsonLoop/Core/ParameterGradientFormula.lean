@@ -1,19 +1,19 @@
 module
 
-import CoreLean.Potentials
 import CoreLean.RetainedPotentialFormula
 import CoreLean.RetainedTripleSetGradientSource
 public import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
+import CoreLean.WilsonLoop.Core.StabilizerPotential
 
 /-!
 # The gradient of a triple at an ambient one-form
 
 ## Main statements
 
-* `ParameterFamilies.gradientForm_eq_of_analyticAt` computes the trace gradient of the
-  potential at a Lie-valued form on the whole lattice, assuming analyticity of `𝖣` there.
-* `ParameterFamilies.isGradientSourceAt_of_analyticAt` gives its divergence representation
-  at every bond.
+* `ParameterFamilies.gradientForm_eq_of_mem_lieCStabilizer` computes the trace gradient for
+  links stabilizing `𝔤ᶜ` at any Lie-valued form where `𝖣` is analytic.
+* `ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer` gives the divergence
+  representation at every bond. Both formulas specialize to links in `Gᶜ`.
 
 ## Implementation notes
 
@@ -92,7 +92,7 @@ private theorem piF1_liftTranspose_fderiv {D : Forms → Rows} (hD : AnalyticAt 
 
 /-- Differentiate the potential along Lie-valued rays as in Core `lem:potential-gradients`.
 These directions determine the Lie projection of the expression on the right. -/
-private theorem gradientForm_eq_piF1 (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+private theorem gradientForm_eq_piF1_stabilizer (hV : ∀ i x, Φ.U i x ∈ G.lieCStabilizer)
     (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) (hD₃ : AnalyticAt ℂ 𝖣₃ X) :
     E.gradientForm Yc σ s Φ X = P (R) := by
   let a : Lie := ⟨X, hX⟩
@@ -116,17 +116,17 @@ private theorem gradientForm_eq_piF1 (hV : ∀ i x, Φ.U i x ∈ G.complexified)
     dsimp only [D₃]
     rw [h]
     rfl
-  have hRay := hasDerivAt_Vpot_hess (aC S) hG (aC_ne S) hV Φ.J H hH 𝖣 D₃
+  have hRay := hasDerivAt_Vpot_hess_of_mem_lieCStabilizer (aC S) hG (aC_ne S) hV Φ.J H hH 𝖣 D₃
     a.property B.property (retainedPotential_ray_derivative hD B.val) hd₃
   refine hRay.congr_deriv ?_
   rw [map_sub, map_sub, liftTranspose_pair, liftTranspose_pair]
   rw [E.retainedTripleSetLift_linearise Yc σ s Φ X]
   rfl
 
-/-- The first line of Core `eq:potential-gradients` for the triple of
-`def:operator-triple` at any Lie-valued form on the whole lattice where the linearising
-map is analytic, as used in the proof of Supplement `prop:two-run-gradients`. -/
-theorem gradientForm_eq_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+/-- First line of Core `eq:potential-gradients` for an ambient triple (`def:operator-triple`)
+with links stabilizing `𝔤ᶜ`. Analyticity at the Lie-valued form is assumed here
+(expected from Supplement `lem:two-run-linearising` in `prop:two-run-gradients`). -/
+theorem gradientForm_eq_of_mem_lieCStabilizer (hV : ∀ i x, Φ.U i x ∈ G.lieCStabilizer)
     (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) :
     E.gradientForm Yc σ s Φ X =
       CoreLean.N0 (aC S) hG Φ.U A - hessOp (aC S) hG Φ.U Hν -
@@ -151,19 +151,47 @@ theorem gradientForm_eq_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified
   have hH : Hν ∈ Lie := retainedTripleFineSpace_mem_lie hG Z _
   have hA : A ∈ Lie := (lieForms hG).sub_mem hX hH
   have hY : Y - hessOp (aC S) hG Φ.U Hν ∈ Lie :=
-    (lieForms hG).sub_mem (N0_mem (aC S) hG hV hA) (hessOp_mem (aC S) hG hV hH)
+    (lieForms hG).sub_mem (N0_mem_of_mem_lieCStabilizer (aC S) hG hV hA)
+      (hessOp_mem_of_mem_lieCStabilizer (aC S) hG hV hH)
   have hfix : P (Y - hessOp (aC S) hG Φ.U Hν) = Y - hessOp (aC S) hG Φ.U Hν :=
     congrArg Subtype.val (retainedLieProjection_self hG ⟨_, hY⟩)
-  rw [E.gradientForm_eq_piF1 Yc σ s Φ X hV hX hD hD₃, map_sub, map_sub, hfix,
+  rw [E.gradientForm_eq_piF1_stabilizer Yc σ s Φ X hV hX hD hD₃, map_sub, map_sub, hfix,
     E.piF1_liftTranspose_fderiv Yc σ s Φ X hD hp,
     E.piF1_liftTranspose_fderiv Yc σ s Φ X hD₃ hp₃]
 
-/-- Supplement `eq:gradient-representation` at every bond, assuming analyticity of the
-linearising map at the given Lie-valued form. -/
-theorem isGradientSourceAt_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+/-- Supplement `eq:gradient-representation` at every bond for links stabilizing `𝔤ᶜ`.
+Analyticity at the Lie-valued form is assumed here (expected from `lem:two-run-linearising`). -/
+theorem isGradientSourceAt_of_mem_lieCStabilizer (hV : ∀ i x, Φ.U i x ∈ G.lieCStabilizer)
     (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) (μ : Fin 4)
     (x : Site (SequenceAverages.N0 S)) : E.IsGradientSourceAt Yc σ s Φ X μ x := by
   apply (E.isGradientSourceAt_iff Yc σ s Φ X μ x).2
-  rw [E.gradientForm_eq_of_analyticAt Yc σ s Φ X hV hX hD]
+  rw [E.gradientForm_eq_of_mem_lieCStabilizer Yc σ s Φ X hV hX hD]
+
+/-- Projected form of Core `eq:potential-gradients` for links in `Gᶜ`. -/
+private theorem gradientForm_eq_piF1 (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+    (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) (hD₃ : AnalyticAt ℂ 𝖣₃ X) :
+    E.gradientForm Yc σ s Φ X = P (R) :=
+  E.gradientForm_eq_piF1_stabilizer Yc σ s Φ X
+    (fun i x ↦ GaugeGroup.complexified_le_lieCStabilizer hG (hV i x)) hX hD hD₃
+
+/-- First line of Core `eq:potential-gradients` for the triple of `def:operator-triple`
+with links in `Gᶜ`, at any Lie-valued form where the linearising map is analytic. -/
+theorem gradientForm_eq_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+    (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) :
+    E.gradientForm Yc σ s Φ X =
+      CoreLean.N0 (aC S) hG Φ.U A - hessOp (aC S) hG Φ.U Hν -
+        E.liftTranspose Yc σ s Φ (fderiv ℂ 𝖣 X)
+          (CoreLean.N0 (aC S) hG Φ.U A + hessOp (aC S) hG Φ.U A) -
+        E.liftTranspose Yc σ s Φ (fderiv ℂ 𝖣₃ X) Φ.J :=
+  E.gradientForm_eq_of_mem_lieCStabilizer Yc σ s Φ X
+    (fun i x ↦ GaugeGroup.complexified_le_lieCStabilizer hG (hV i x)) hX hD
+
+/-- Supplement `eq:gradient-representation` at every bond for links in `Gᶜ`, assuming
+analyticity of the linearising map at the given Lie-valued form. -/
+theorem isGradientSourceAt_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified)
+    (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) (μ : Fin 4)
+    (x : Site (SequenceAverages.N0 S)) : E.IsGradientSourceAt Yc σ s Φ X μ x :=
+  E.isGradientSourceAt_of_mem_lieCStabilizer Yc σ s Φ X
+    (fun i x ↦ GaugeGroup.complexified_le_lieCStabilizer hG (hV i x)) hX hD μ x
 
 end CoreLean.WilsonLoop.ParameterFamilies

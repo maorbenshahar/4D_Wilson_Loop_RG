@@ -48,13 +48,27 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-namespace DressedLoopForm
-
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k N : ℕ} {Λ : ℝ} {G : GaugeGroup N} {t : CoreTerm C G k} {u : CoreTerm C G (k + 1)}
   {d : κ → ℕ} {hk : k + 1 ≤ C.k} {F : DressedLoopForm t γ (d := d)}
-  {P : Finset (Finset (C.pi (k + 1) hk).Idx)} (H : DressedLoopForm u γ (d := d))
-  (c : DressedLoopConstants Λ)
+  {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
+
+/-- [WL] `lem:group-covering`(iv) and `lem:cross-wrapping`(i). A tagged ordinary
+step group has a connected domain with at most `σ` cubes. -/
+theorem StepGroup.isTouchConn_domain_and_card_le_of_pack [Fintype κ]
+    (A : StepGroup hk F P) {i : ℕ} {W : TermGroup C γ hk} {π : ∀ j, UnitaryRep G (d j)}
+    {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {q : ℕ}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ q) (hF : F.IsDressed π c b a hG)
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z)
+    (hW : W = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup i C.M⟩) :
+    Cubes.IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size := by
+  rw [hW]
+  exact ⟨A.isTouchConn_domain hF hP hγ, A.toInsertionGroup.card_domain_le_size C.M⟩
+
+namespace DressedLoopForm
+
+variable (H : DressedLoopForm u γ (d := d)) (c : DressedLoopConstants Λ)
 
 /-- [WL] `eq:size-bound`, including the extra exponential, with an arbitrary size factor
 `S`. The same identity applies to a supremum on the current space and to the size recorded
@@ -72,9 +86,9 @@ theorem weightedSize_toTaggedGroup [Finite κ] (r : ℝ) (A : StepGroup hk F P) 
     ← mul_assoc, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← mul_assoc, ← Real.exp_add]
   ring_nf
 
-/-- **The production weight of a tagged group of the step** ([WL] `eq:size-bound`): with the
-further factor `e^{r ν σ}` it is the weighted size of the group of the step, with the number `θ`
-and the production size that the form `H` gives to the tagged group. -/
+/-- The production weight of a tagged group of the step with the further factor
+`e^{r ν σ}` ([WL] `eq:size-bound`). This specialises `weightedSize_toTaggedGroup` to
+the production size `H.productionSize W` of the tagged group. -/
 theorem productionWeight_toTaggedGroup [Finite κ] (r : ℝ) (A : StepGroup hk F P) {i : ℕ}
     {W : TermGroup C γ hk}
     (hW : W = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup i C.M⟩) :
@@ -138,6 +152,8 @@ theorem tsum_taggedProduction_le [Finite κ] {B θ : StepGroup hk F P → ℝ} {
   exact ⟨A, ⟨hA, hW⟩, rfl⟩
 
 /-- [WL] `cor:production-bound` with an arbitrary size factor `S` on a set of tags `s`.
+The sum includes the further factor `e^{r ν σ}` for `r ≤ 7/16`. Taking `r = 7/16` gives
+the enhanced sum of `cor:production-bound`.
 Assume the cube estimate of `thm:size-bound` and coverage by ordinary groups made at `p`
 (`def:groups-of-step`). For each tag, assume the bounds on `θ` and `S` of
 `cor:production-bound` for one such witness, with no condition on other preimages. -/
@@ -217,8 +233,7 @@ theorem enhancedProduction_of_stepGroups [Fintype κ] {π : ∀ i, UnitaryRep G 
   refine ⟨fun W hW hp hE ↦ ?_, (tsum_productionWeight_stepGroups_le hγ le_rfl hpack hcov hB).trans
     (ENNReal.ofReal_le_ofReal hR)⟩
   obtain ⟨A, -, rfl, -⟩ := hcov W hW hp hE
-  rw [hpack A]
-  exact ⟨A.isTouchConn_domain hF hP hγ, A.toInsertionGroup.card_domain_le_size C.M⟩
+  exact A.isTouchConn_domain_and_card_le_of_pack hγ hF hP (hpack A)
 
 end DressedLoopForm
 

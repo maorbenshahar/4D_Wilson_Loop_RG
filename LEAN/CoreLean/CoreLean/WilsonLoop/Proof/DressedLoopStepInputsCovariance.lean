@@ -6,7 +6,7 @@ import CoreLean.WilsonLoop.Proof.SecondFamilyCovariance
 # Inputs of the pair estimate: the covariance of the second family
 
 The results on `def:derived-terms`(iv) for the second family of a step, collected for the proof of
-`exists_eventually_hasPairEstimates_of_hasDensities`.
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`.
 
 ## References
 

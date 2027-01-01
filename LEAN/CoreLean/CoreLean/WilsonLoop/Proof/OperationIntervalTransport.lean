@@ -9,8 +9,6 @@ import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 
 ## Main definitions
 
-* `InsertionGroup.IntervalMovesLE`: on the bonds of the intervals of a group, a list of moves has
-  values in `𝔤^c` and the sum of their norms is at most `δ`.
 * `TermGroup.TraversalCountLE`: the bound `n/M ≤ u σ` of the number of traversals of a group.
 
 ## Main statements
@@ -50,15 +48,6 @@ namespace CoreLean.WilsonLoop
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k N : ℕ} {G : GaugeGroup N} {d : κ → ℕ}
-
-/-- **Small moves on the intervals of a group** ([WL] `def:dressed-loop`(iii),
-`eq:group-product`): at every bond of the intervals, all the forms of the list `Bs` have values in
-`𝔤^c`, and the sum of their operator norms is at most `δ`. -/
-@[expose] def InsertionGroup.IntervalMovesLE {n : ℕ} {g : CubeGrid n} {γ : κ → List (Bond n)}
-    (W : InsertionGroup g γ) (G : GaugeGroup N) (Bs : List (Form1 N n)) (δ : ℝ) : Prop :=
-  ∀ I ∈ W.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
-    (∀ B ∈ Bs, B b.posCoord.1 b.posCoord.2 ∈ G.lieC) ∧
-    (Bs.map fun B ↦ ‖B b.posCoord.1 b.posCoord.2‖).sum ≤ δ
 
 namespace TermGroup
 
@@ -101,10 +90,9 @@ theorem norm_tprod_transportC_le_of_div_le (π : ∀ i, UnitaryRep G (d i)) (hG 
         Real.exp (a * r * C.M * u * W.2.size) := by
   have hj : (W.1 : ℕ) + 1 ≤ C.k := W.1.isLt.trans_le hk
   refine le_trans ?_ (W.exp_mul_card_traversals_le (mul_nonneg ha hr) hcount)
-  refine W.2.toInsertionGroup.norm_tprod_transportC_intervals_le hj π hG U Bs ha hr hπ
-    (fun I hI b hb ↦ (hmove I hI b hb).1) ?_
-  intro I hI b hb
-  simpa only [termGroupScale, Nat.cast_pow] using (hmove I hI b hb).2
+  refine W.2.toInsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE hj π hG U Bs
+    ha hr hπ ?_
+  simpa only [termGroupScale, Nat.cast_pow] using hmove
 
 end TermGroup
 
