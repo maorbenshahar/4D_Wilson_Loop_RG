@@ -19,8 +19,9 @@ the frame's family `𝒯.E` is a separate argument.
 
 ## Main definitions
 
-* `StepWorld.HasStepData`, `StepWorld.Torus.IsTrivialFull`: the facts of upstream's construction
-  which `StepWorld` and `TorusStep` do not keep.
+* `StepWorld.HasStepData`, `StepWorld.Torus.IsTrivialFull`: the facts on a world and on the torus
+  of its step which the level identity uses. Every world and every torus step has them
+  (`StepWorld.hasStepData`, `TorusStep.isTrivialFull`).
 * `TorusStep.IsLevelStepFamilyAt`: the new family of a torus step gives the step functional of its
   levels in a setting `P`, for the thresholds `ρ` and `ε`.
 * `TorusStep.HasLevelStepFamilies` gives this property in `ZeroCouplingSetting.blockRegime`,
@@ -37,17 +38,17 @@ the frame's family `𝒯.E` is a separate argument.
 * `TorusStep.exists_fluctStep_withD`: the step at other data with the same cut-off exists.
 * `TorusStep.hasLevelStepFamilies`: **the new families of the torus steps give the step
   functionals of their levels** on the regular minimal configurations, uniformly in the step.
+* `StepWorld.HasStepData.hasLevelStepFamilies`: the same at the numbers of a world.
 * `StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies`: the same for the step of the family
   of `IsFirstStepFamily`.
 
 ## Implementation notes
 
-* **What the torus step does not keep.**  Upstream's `StepWorld.exists_torusStep_of` forms the
-  step at data with `ε₁ = 0` and with the whole torus as its domain of cells
-  (`StepWorld.exists_torus`), but `TorusStep` keeps neither fact.  Both are used: `ε₁ = 0` for
-  `thm:small-field-step` (`TorusStep.stepTheorem`), `Ω_D = 𝕋` for the Gaussian integral of the step
-  at other data (`ZeroCouplingSetting.exists_levelPrefactor`).  Likewise the world does not keep
-  the data of steps at the regular configurations (`StepDataExist`) and `c_loc > 0`.
+* **Trivial data on the whole torus.**  Two facts on the torus of a step are used: `ε₁ = 0` for
+  `thm:small-field-step` (`TorusStep.stepTheorem`), and `Ω_D = 𝕋` for the Gaussian integral of the
+  step at other data (`ZeroCouplingSetting.exists_levelPrefactor`).  A `StepWorld.Torus` need not
+  have them; a `TorusStep` does.  The steps at the regular configurations use that the data of
+  steps exist (`StepDataExist`) and that `c_loc > 0`, which every world has.
 * **The order of the thresholds.**  The regularity threshold `ρ₀` and the cut-off threshold `ε`
   depend on the setting `P`, on `ρ` and on the radius `r_M` only, and are chosen before the step
   (`HasLevelStepFamilies`).  For a fixed step, `IsLevelStepFamilyAt P ρ ε` says something only when
@@ -90,10 +91,10 @@ namespace StepWorld
 
 variable {C : CubeSystem} {Φ : StepFrame C G} (𝒲 : StepWorld Φ)
 
-/-- **The facts of a world which `StepWorld` does not keep** (Core `thm:small-field-step`): the
-data of steps exist at the numbers of the world (`StepDataExist`, a conclusion of upstream's
-small-field statements, discarded by its ground stage) and `c_loc > 0` (a field of upstream's
-stages; `StepWorld` keeps `0 ≤ c_loc`). -/
+/-- **The facts of a world which the steps at regular configurations use** (Core
+`thm:small-field-step`): the data of steps exist at the numbers of the world, with the Lie input
+of the compact group and the blocking factor of the cubes (`StepDataExist`), and `c_loc > 0`.
+Every world has them (`StepWorld.hasStepData`). -/
 structure HasStepData : Prop where
   /-- The data of steps exist at the numbers of the world. -/
   stepDataExist : StepDataExist G.lieInput_of_compactSpace C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF
@@ -103,8 +104,8 @@ structure HasStepData : Prop where
 variable {𝒲} {n : ℕ}
 
 /-- **The data of the step of a torus are trivial and its domain of cells is the torus** (Core
-`thm:step-density`(ii)): `ε₁ = 0` and `Ω_D = 𝕋`, as upstream's `StepWorld.exists_torus` gives
-them. -/
+`thm:step-density`(ii)): `ε₁ = 0` and `Ω_D = 𝕋`. The torus of a `TorusStep` has both
+(`TorusStep.isTrivialFull`). -/
 structure Torus.IsTrivialFull (𝒯 : 𝒲.Torus n) : Prop where
   /-- The data of the step are trivial. -/
   ε₁_eq_zero : 𝒯.ε₁ = 0
@@ -269,6 +270,16 @@ theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
 
 end TorusStep
 
+/-- **The level identity at the numbers of a world** (`TorusStep.hasLevelStepFamilies`; Core
+`thm:small-field-step`(iii), `eq:step-torus-identity`): the group of a world is connected and
+simple, so its Lie algebra is not trivial. -/
+theorem StepWorld.HasStepData.hasLevelStepFamilies {C : CubeSystem} {Φ : StepFrame C G}
+    {𝒲 : StepWorld Φ} (h : 𝒲.HasStepData) :
+    TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF :=
+  have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 𝒲.connected
+  have := 𝒲.simple.nontrivial_lieSpace G.lieInput_of_compactSpace
+  TorusStep.hasLevelStepFamilies h.stepDataExist (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)
+
 namespace StepFrame
 
 variable {C : CubeSystem} (Φ : StepFrame C G) {n : ℕ} (hk : n < C.k)
@@ -289,18 +300,16 @@ variable {Φ hk Rf ϱ}
 /-- **The first family of the step of a density is the first family of a step whose new family gives
 the step functionals of its levels** (Core `thm:step-density`(ii), `thm:small-field-step`(iii);
 [WL] `lem:zero-coupling-family`): the torus steps at the numbers of its world have
-`TorusStep.HasLevelStepFamilies` (`TorusStep.hasLevelStepFamilies`), and `c_loc > 0`, so that
-`2 B₃ ρ ≤ c_loc` for small `ρ`. -/
-theorem IsFirstStepFamily.exists_hasLevelStepFamilies [ConnectedSpace G.carrier]
-    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)]
+`TorusStep.HasLevelStepFamilies` (`StepWorld.HasStepData.hasLevelStepFamilies`), and `c_loc > 0`,
+so that `2 B₃ ρ ≤ c_loc` for small `ρ`. -/
+theorem IsFirstStepFamily.exists_hasLevelStepFamilies
     {E : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)}
     (h : Φ.IsFirstStepFamily hk Rf ϱ E) :
     ∃ (𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)))
       (𝒯 : TorusStep 𝒲 hk Rf ϱ.couplings), 0 < 𝒲.cloc ∧ 𝒯.IsTrivialFull ∧ E = 𝒯.E ∧
       TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF := by
   obtain ⟨𝒲, 𝒯, h𝒲, h𝒯, rfl⟩ := h
-  exact ⟨𝒲, 𝒯, h𝒲.cloc_pos, h𝒯, rfl, TorusStep.hasLevelStepFamilies h𝒲.stepDataExist
-    (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)⟩
+  exact ⟨𝒲, 𝒯, h𝒲.cloc_pos, h𝒯, rfl, h𝒲.hasLevelStepFamilies⟩
 
 end StepFrame
 
