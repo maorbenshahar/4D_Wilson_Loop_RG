@@ -1,9 +1,9 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.ChordArcBound
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.StepRemainder
+import CoreLean.WilsonLoop.Proof.ChordArcBound
 
 /-!
 # The principal logarithms on winding circuits and squares — [WL] `eq:recover-step`
