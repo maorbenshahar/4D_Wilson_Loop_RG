@@ -9,7 +9,6 @@ public import CoreLean.WilsonLoop.Core.UntreatedLineage
 public import CoreLean.WilsonLoop.Core.UntreatedMass
 public import CoreLean.WilsonLoop.Core.UntreatedNumbers
 public import CoreLean.WilsonLoop.Core.UntreatedRegular
-import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 
 /-!
 # The factor of a component in which the operation fails
@@ -117,6 +116,7 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
   obtain ⟨Y, hYm, hY⟩ := hXo.exists_component le_rfl hXo.oldOrder_lt hext
   refine ⟨hh, ⟨Y, hYm⟩, hY, ?_⟩
   have hdep : (op (n + 1)).depth = S.depth a ĝ (n + 1) := hop.depth (n + 1) hk _ _ (hs ▸ ParameterSystem.isDepth_stepNumbers hXo.isActive.isDepthStart (one_pos.trans_le (G₅ (n + 1) hk)))
+  have hhd : (op (n + 1)).oldOrder (n + 1) + (op (n + 1)).depth = n + 1 := Nat.sub_add_cancel hXo.isActive.depth_lt.le
   have hhm : ∀ m, (op (n + 1)).oldOrder (n + 1) ≤ m → n + 1 - S.depth a ĝ (n + 1) ≤ m := fun m hm ↦ by
     rw [← hdep]
     exact hm
@@ -145,16 +145,35 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
   -- the mass
   have hterm := hnext.isConstructed.isStepDensity.isDensity.term i'
   have hs₀ : 0 ≤ s₀.smallness := hs₀c ▸ mul_nonneg hc.pos.le (by positivity)
-  have hmass := hchain.relative_failure_le X hXo rfl (κ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun m h1 h2 q hq ↦ ENNReal.ofReal_le_ofReal ((G₂ m h2 (hhm m h1)).2.1 q hq)) ⟨Y, hYm⟩ hY
+  have hmass := hchain.weightedMass_le X hXo rfl (κ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun m h1 h2 q hq ↦ ENNReal.ofReal_le_ofReal ((G₂ m h2 (hhm m h1)).2.1 q hq)) ⟨Y, hYm⟩ hY
     (Q₀ := op ((op (n + 1)).oldOrder (n + 1))) ((hop.aStar_eq _).trans (hop.aStar_eq _).symm) (heM₁ := heM₁) (hSs.stagesMinimal hXo hL) (R := R) (T := 2 * cS * x ^ (2 * a.p₁ - 14 * a.r))
-    ((hXo.isBoxWeightMeasurable (𝔫 := Φ.c.stageNumbers Φ.s.g) (heMc ▸ hSK) hcl hs₀ hs₀c.le R).isBoxMeasurable hSs) (fun m hm ↦ ?_) (fun m hm ↦ hgp _ (hm.le.trans hk)) (fun m hm ↦ ?_) (fun z _ ↦ ?_) (fun z ψ hne V' Gj hV' hF U hU ↦ ?_)
-    B₁ _ _ _ hB₁0 (fun _ _ ↦ le_rfl) (fun m hm ↦ (hbn m (mem_Ico.1 hm).1 (mem_Ico.1 hm).2).2.2) hcosts (fun m ↦ ?_) (fun m ↦ ?_)
-  · -- the gain at a failure pays for the costs
-    have hexp : -(2 * cS * x ^ (2 * a.p₁ - 14 * a.r)) + ((op (n + 1)).depth + 1 : ℝ) * (4 * B₁ + 3) ≤ -cS * logInv (Φ.s.ĝ (n + 1)) ^ (2 * a.p₁ - 14 * a.r) := by
+    ((hXo.isBoxWeightMeasurable (𝔫 := Φ.c.stageNumbers Φ.s.g) (heMc ▸ hSK) hcl hs₀ hs₀c.le R).isBoxMeasurable hSs) (fun m hm ↦ ?_) (fun m hm ↦ hgp _ (hm.le.trans hk)) (fun m hm ↦ ?_) (fun z _ ↦ ?_) fun z ψ hne V' Gj hV' hF U hU ↦ ?_
+  · -- the end
+    have hprod := prod_cost_le (h := (op (n + 1)).oldOrder (n + 1)) (d := (op (n + 1)).depth) (T := 2 * cS * x ^ (2 * a.p₁ - 14 * a.r)) hB₁0 (κ := fun _ ↦ ENNReal.ofReal (Real.exp B₁)) (fun _ _ ↦ le_rfl)
+      (c := fun m ↦ (81 * bn m + 2 * 104 ^ 4 * PolymerGrid.D7 * Φ.c.B₀ * 5 ^ 4 + E₁ * (2 * (CE + 1))) * ((S.L * (S.M * S.R (m + 1)) : ℕ) : ℝ) ^ 4 * 100 ^ 4)
+      (fun m hm ↦ (hbn m (mem_Ico.1 hm).1 (hhd ▸ (mem_Ico.1 hm).2)).2.2)
+      (z := fun m ↦ (gaugeNormalisation G (Φ.s.g ((op (n + 1)).oldOrder (n + 1) + m)) (Φ.c.historyTests.ε ((op (n + 1)).oldOrder (n + 1) + m)).toReal ^
+          ((S.L ^ 4 - 1) * #((ϱ.density.term i').label.stepGaugePoints X.1 (hXo.isActive.oldOrder_add_lt m.2))))⁻¹)
+      (b := fun m ↦ (ϱ.density.term i').label.stageGaugeFixingBound (op (n + 1)).toOperationParams X.1 (Φ.c.stageNumbers Φ.s.g) ((op (n + 1)).oldOrder (n + 1) + m) (hXo.isActive.oldOrder_add_lt m.2))
+      (fun m ↦ inv_nonneg.2 (pow_nonneg (gaugeNormalisation_nonneg G _ _) _))
+      (fun m ↦ by
+        have hm := hXo.isActive.oldOrder_add_lt m.2
+        rw [hεr _ (hm.le.trans hk), hg]
+        exact (G₂ _ hm (hhm _ (Nat.le_add_right _ _))).2.2 _ (hXo.card_stepGaugePoints_le (Nat.le_add_right _ _) hm))
+      (fun m ↦ by
+        have hm := hXo.isActive.oldOrder_add_lt m.2
+        have h := (G₂ _ hm (hhm _ (Nat.le_add_right _ _))).2.2 _ (hXo.card_stageGaugePoints_le (Nat.le_add_right _ _) hm)
+        rw [← hεr _ (hm.le.trans hk), ← hg] at h
+        exact h)
+      (((𝓡.after _ hh).density.term (i _ hh)).componentMass Φ.c Φ.Sp ((𝓡.after _ hh).form (i _ hh)) (op ((op (n + 1)).oldOrder (n + 1))) heM₁ (2 * (op ((op (n + 1)).oldOrder (n + 1))).aStar) Φ.s.g ⟨Y, hYm⟩)
+    rw [hhd] at hprod
+    have hexp : ((op (n + 1)).depth + 1 : ℝ) * (4 * B₁ + 3) - 2 * cS * x ^ (2 * a.p₁ - 14 * a.r) ≤ -cS * logInv (Φ.s.ĝ (n + 1)) ^ (2 * a.p₁ - 14 * a.r) := by
       rw [hĝ, logInv_eq_log_zpow, ← hx, hdep]
       linarith only [G₃]
-    refine (hmass.trans (mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 hexp)) le_rfl)).trans (le_of_eq ?_)
-    rw [mul_comm]
+    refine (mul_le_mul' (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 hcosts)) hmass).trans ?_
+    rw [Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_assoc]
+    refine (mul_le_mul' le_rfl (hprod.trans (mul_le_mul' le_rfl (ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 hexp))))).trans (le_of_eq ?_)
+    rw [← mul_assoc]
     rfl
   · rw [hεr _ (hm.le.trans hk)]
     exact S.ε_pos _ (hm.le.trans hk)
@@ -214,15 +233,6 @@ theorem HasSupportMovedMinimiser.exists_untreatedFactor_le (hL28 : 28 ≤ L) (hK
       exact hfin
     · rw [hop.δ'_eq (n + 1) hk, StepNumbers.δ', AdmissibleConstants.opThreshold, couplingThreshold, hĝ, logInv_eq_log_zpow]
       rfl
-  · -- the normalisations of the gauge fixing of the steps
-    have hm := hXo.isActive.oldOrder_add_lt m.2
-    rw [hεr _ (hm.le.trans hk), hg]
-    exact (G₂ _ hm (hhm _ (Nat.le_add_right _ _))).2.2 _ (hXo.card_stepGaugePoints_le (Nat.le_add_right _ _) hm)
-  · -- the bounds of the gauge fixing of the stages
-    have hm := hXo.isActive.oldOrder_add_lt m.2
-    have h := (G₂ _ hm (hhm _ (Nat.le_add_right _ _))).2.2 _ (hXo.card_stageGaugePoints_le (Nat.le_add_right _ _) hm)
-    rw [← hεr _ (hm.le.trans hk), ← hg] at h
-    exact h
 
 end CoreLean.WilsonLoop
 
