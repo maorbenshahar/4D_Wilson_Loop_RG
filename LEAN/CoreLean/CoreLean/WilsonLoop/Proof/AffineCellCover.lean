@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ClassAgreement
 public import CoreLean.WilsonLoop.Core.CoverGridMap
-public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Core.TorusFamilyRegular
 public import CoreLean.NearDerivTrivial
@@ -15,7 +15,11 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompRightI
 Supplement `lem:cell-identity`, first paragraph. The contribution of a finite set of
 cube indices stabilises as soon as the box about the cell fits inside half a period.
 We use Core `eq:small-domain-agreement`, assumed here (expected from [WL]
-`lem:infinite-volume`(ii)), in the chart with independent second entry.
+`lem:infinite-volume`(ii)), in the chart with independent second entry. The second derivatives at
+the trivial pair read the terms at the pairs near it only, so that the agreement is asked on any
+classes which contain the pairs of a neighbourhood (`Cover.AgreeOnClasses`); the statements with the
+agreement on the spaces `𝔘^c_j(X; α₀, α₁)` (`Cover.AgreeOnSmallDomains`) are the case in which Core
+`prop:space-stability`(ii) gives these pairs.
 -/
 
 @[expose] public section
@@ -365,8 +369,10 @@ private theorem mixed_cover {C' : CubeSystem} {j d : ℕ} (hj : j + 1 ≤ C.k)
     (hc : IsCover Φ.D₀.toSeqDom Φ'.D₀.toSeqDom d) (hd : C.size ∣ C'.size)
     (E : ∀ i, ∀ hi : i ≤ C.k, RegularFamily N (C.pi i hi) (C.cells i hi))
     (E' : ∀ i, ∀ hi : i ≤ C'.k, RegularFamily N (C'.pi i hi) (C'.cells i hi))
-    {α₀ α₁ : ℝ} (hag : AgreeOnSmallDomains hc Φ.Q₀ Φ'.Q₀ (j + 1) α₀ α₁
-      (regularTermFamily Φ.D₀ E (j + 1)) (regularTermFamily Φ'.D₀ E' (j + 1)))
+    {𝒮 : ∀ X, Set (RetainedSmallField.PairOn (N := N) Φ.D₀.toSeqDom X)}
+    {𝒮' : ∀ X, Set (RetainedSmallField.PairOn (N := N) Φ'.D₀.toSeqDom X)}
+    (hag : AgreeOnClasses hc (j + 1) 𝒮 𝒮' (regularTermFamily Φ.D₀ E (j + 1))
+      (regularTermFamily Φ'.D₀ E' (j + 1)))
     {Y : Finset (C.pi (j + 1) hj).Idx} {Y' : Finset (C'.pi (j + 1) hj').Idx}
     (hy : Cubes.IsConn Y) (hy' : Cubes.IsConn Y')
     {z : (C.cells (j + 1) hj).Idx} {z' : (C'.cells (j + 1) hj').Idx}
@@ -384,12 +390,12 @@ private theorem mixed_cover {C' : CubeSystem} {j d : ℕ} (hj : j + 1 ≤ C.k)
     (a : ℝ) (F F' : Fin 4 → Fin 4 → Mat)
     (hmem : ∀ᶠ v in 𝓝 (0 : NearForms C.size Φ.c.hG),
       pairOnEquiv (Φ.D₀.ef_preimage_toTorus ((C.pi (j + 1) hj).unionSites Y))
-        (nearChart Φ.c.hG a _ v) ∈ pairSpace₂ Φ.Q₀ (j + 1)
-          (C.toTorus ((C.pi (j + 1) hj).unionSites Y)) α₀ α₁)
+        (nearChart Φ.c.hG a _ v) ∈
+          𝒮 (C.toTorus ((C.pi (j + 1) hj).unionSites Y)))
     (hmem' : ∀ᶠ v in 𝓝 (0 : NearForms C'.size Φ'.c.hG),
       pairOnEquiv (Φ'.D₀.ef_preimage_toTorus ((C'.pi (j + 1) hj').unionSites Y'))
-        (nearChart Φ'.c.hG a _ v) ∈ pairSpace₂ Φ'.Q₀ (j + 1)
-          (C'.toTorus ((C'.pi (j + 1) hj').unionSites Y')) α₀ α₁) :
+        (nearChart Φ'.c.hG a _ v) ∈
+          𝒮' (C'.toTorus ((C'.pi (j + 1) hj').unionSites Y'))) :
     (E' (j + 1) hj').mixedAffineForm Φ'.c.hG a (idx C'.size o) F F' Y' z' =
       (E (j + 1) hj).mixedAffineForm Φ.c.hG a (idx C.size o) F F' Y z := by
   let L := readForms Φ.c.hG (sectionAt (n := C.size) C'.size o)
@@ -427,27 +433,33 @@ private theorem mixed_cover {C' : CubeSystem} {j d : ℕ} (hj : j + 1 ≤ C.k)
 local notation "T" C:arg m:arg =>
   CubeSystem.onTorus C (Scales.mT (CubeSystem.toScales C) + m) (Nat.le_add_right _ _)
 
-variable (hL : 28 ≤ C.L)
-  {j : ℕ} (hj : j + 1 ≤ C.k)
+section Classes
+
+variable {j : ℕ} (hj : j + 1 ≤ C.k)
   (Φ : ∀ m : ℕ, StepFrame (T C m) G)
   (E : ∀ m : ℕ, ∀ i : ℕ, ∀ hi : i ≤ C.k, RegularFamily N ((T C m).pi i hi) ((T C m).cells i hi))
-  {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} (hP₀ : P₀.Good)
-  (hP : ∀ m, (Φ m).Pd.setting.consts.SameNumbers P₀)
-  {α₀ α₁ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁)
-  (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
-    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
-    (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
+  {𝒮 : ∀ m : ℕ, ∀ X, Set (RetainedSmallField.PairOn (N := N) (Φ m).D₀.toSeqDom X)}
+  (hnear : ∀ m, ∀ X ∈ Cubes.domains ((T C m).pi (j + 1) hj).num,
+    ∀ᶠ v in 𝓝 (0 : NearForms (T C m).size (Φ m).c.hG),
+      pairOnEquiv ((Φ m).D₀.ef_preimage_toTorus (((T C m).pi (j + 1) hj).unionSites X))
+        (nearChart (Φ m).c.hG (C.spacing 0) _ v) ∈
+          𝒮 m ((T C m).toTorus (((T C m).pi (j + 1) hj).unionSites X)))
+  (hag : ∀ m, Cover.AgreeOnClasses (S := (Φ m).D₀.toSeqDom)
+    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩ (j + 1) (𝒮 m) (𝒮 (m + 1))
     (regularTermFamily (Φ m).D₀ (E m) (j + 1))
     (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
   (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
     (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ)
 
-include hL hP₀ hP ha ha' hag ho
+omit [ConnectedSpace G.carrier]
+include hnear hag ho
 
 /-- Equality on successive covers in a fixed box (Supplement `lem:cell-identity`), for the sets in
-the box of radius `R` about the cell with `4 (R + 1)` below the number of cubes. The agreement of
-the families on small domains is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
-theorem affineCellTerm_succ_eq_of_subset
+the box of radius `R` about the cell with `4 (R + 1)` below the number of cubes. The families agree
+on classes `𝒮 m` which contain the pairs near the trivial pair. Both are assumed here: the agreement
+is expected from [WL] `lem:infinite-volume`(ii), the pairs from Supplement
+`lem:free-field-pairs`. -/
+theorem affineCellTerm_succ_eq_of_subset_of_agreeOnClasses
     {R : ℕ} {X : Finset (Fin 4 → ℤ)}
     (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
     (hR : 4 * (R + 1) < ((T C m).pi (j + 1) hj).num) :
@@ -503,8 +515,7 @@ theorem affineCellTerm_succ_eq_of_subset
     (E m) (E (m + 1)) (hag m)
     (Cubes.mem_domains.1 (hiff.2 hy).1) (Cubes.mem_domains.1 hy.1) (mem_pointsIn.2 (hZ z hz))
     ?_ ?_ ?_ hmap o hshort _ F F'
-    ((Φ m).eventually_nearChart_mem hL hP₀ (hP m) ha ha' hj _)
-    ((Φ (m + 1)).eventually_nearChart_mem hL hP₀ (hP _) ha ha' hj _)
+    (hnear m _ (hiff.2 hy).1) (hnear (m + 1) _ hy.1)
   · exact (torCovT_emb (k := C.k) (m := C.mT + m) (m' := C.mT + (m + 1))
       C.L_pos rfl hd (coverMul hc) (c'.centre z)).trans
         (congrArg (T C m).emb (criticalRegularPeriodReduction_centre hd ht z))
@@ -522,9 +533,9 @@ theorem affineCellTerm_succ_eq_of_subset
       (Set.image_congr fun x _ ↦ torCovT_projR (coverMul hc) x)
 
 /-- Equality on all larger covers in a fixed box (Supplement `lem:cell-identity`): the threshold is
-on the smaller cover only. The agreement of the families on small domains is assumed, as in
-`affineCellTerm_succ_eq_of_subset`. -/
-theorem affineCellTerm_eq_of_le_of_subset
+on the smaller cover only. The agreement on the classes `𝒮 m` and the pairs near the trivial pair
+are assumed, as in `affineCellTerm_succ_eq_of_subset_of_agreeOnClasses`. -/
+theorem affineCellTerm_eq_of_le_of_subset_of_agreeOnClasses
     {R : ℕ} {X : Finset (Fin 4 → ℤ)}
     (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
     (hR : 4 * (R + 1) < ((T C m).pi (j + 1) hj).num) {m' : ℕ} (hle : m ≤ m') :
@@ -533,16 +544,16 @@ theorem affineCellTerm_eq_of_le_of_subset
   induction m', hle using Nat.le_induction with
   | base => rfl
   | succ i hi ih =>
-    refine (affineCellTerm_succ_eq_of_subset hL hj Φ E hP₀ hP ha ha' hag b o ho F F'
+    refine (affineCellTerm_succ_eq_of_subset_of_agreeOnClasses hj Φ E hnear hag b o ho F F'
       hX (hR.trans_le ?_)).trans ih
     exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.sub_le_sub_right
       (Nat.add_le_add_right (Nat.add_le_add_left hi C.mT) C.k) _))
 
 /-- There is one function `H` of the finite sets `X` of integer cube indices such that, for each
 `X`, the cell term on the cover `m` equals `H X` for all large `m` (Supplement `lem:cell-identity`,
-first paragraph of the proof). The agreement of the families of consecutive covers on small domains
-is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
-theorem exists_eventually_affineCellTerm_eq :
+first paragraph of the proof). The agreement on the classes `𝒮 m` and the pairs near the trivial
+pair are assumed, as in `affineCellTerm_succ_eq_of_subset_of_agreeOnClasses`. -/
+theorem exists_eventually_affineCellTerm_eq_of_agreeOnClasses :
     ∃ H : Finset (Fin 4 → ℤ) → ℂ, ∀ X, ∀ᶠ m in atTop,
       (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X = H X := by
   apply Classical.axiomOfChoice (r := fun X u ↦ ∀ᶠ m in atTop,
@@ -551,10 +562,69 @@ theorem exists_eventually_affineCellTerm_eq :
   obtain ⟨R, hX⟩ := exists_subset_piFinset_Icc b X
   refine eventuallyConst_iff_exists_eventuallyEq.1
     (eventuallyConst_atTop_nat.2 ⟨4 * (R + 1), fun m hm ↦ ?_⟩)
-  apply affineCellTerm_succ_eq_of_subset hL hj Φ E hP₀ hP ha ha' hag b o ho F F' hX
+  apply affineCellTerm_succ_eq_of_subset_of_agreeOnClasses hj Φ E hnear hag b o ho F F' hX
   change 4 * (R + 1) < 2 * C.L ^ (C.mT + m + C.k - (C.eM + (j + 1)))
   have := Nat.lt_pow_self (n := C.mT + m + C.k - (C.eM + (j + 1))) C.one_lt_L
   have := C.eM_le_mT
   omega
+
+end Classes
+
+variable (hL : 28 ≤ C.L)
+  {j : ℕ} (hj : j + 1 ≤ C.k)
+  (Φ : ∀ m : ℕ, StepFrame (T C m) G)
+  (E : ∀ m : ℕ, ∀ i : ℕ, ∀ hi : i ≤ C.k, RegularFamily N ((T C m).pi i hi) ((T C m).cells i hi))
+  {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} (hP₀ : P₀.Good)
+  (hP : ∀ m, (Φ m).Pd.setting.consts.SameNumbers P₀)
+  {α₀ α₁ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁)
+  (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
+    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
+    (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
+    (regularTermFamily (Φ m).D₀ (E m) (j + 1))
+    (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
+  (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
+    (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Matrix (Fin N) (Fin N) ℂ)
+
+include hL hP₀ hP ha ha' hag ho
+
+/-- Equality on successive covers in a fixed box (Supplement `lem:cell-identity`), for the sets in
+the box of radius `R` about the cell with `4 (R + 1)` below the number of cubes. The agreement of
+the families on small domains is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
+theorem affineCellTerm_succ_eq_of_subset
+    {R : ℕ} {X : Finset (Fin 4 → ℤ)}
+    (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
+    (hR : 4 * (R + 1) < ((T C m).pi (j + 1) hj).num) :
+    (E (m + 1) (j + 1) hj).affineCellTerm (Φ (m + 1)).c.hG (C.spacing 0) b o F F' X =
+      (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X :=
+  affineCellTerm_succ_eq_of_subset_of_agreeOnClasses hj Φ E
+    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
+    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem hL hP₀ (hP m) ha ha' hj _)
+    (fun m ↦ agreeOnClasses_pairSpace_iff.2 (hag m)) b o ho F F' hX hR
+
+/-- Equality on all larger covers in a fixed box (Supplement `lem:cell-identity`): the threshold is
+on the smaller cover only. The agreement of the families on small domains is assumed, as in
+`affineCellTerm_succ_eq_of_subset`. -/
+theorem affineCellTerm_eq_of_le_of_subset
+    {R : ℕ} {X : Finset (Fin 4 → ℤ)}
+    (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
+    (hR : 4 * (R + 1) < ((T C m).pi (j + 1) hj).num) {m' : ℕ} (hle : m ≤ m') :
+    (E m' (j + 1) hj).affineCellTerm (Φ m').c.hG (C.spacing 0) b o F F' X =
+      (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X :=
+  affineCellTerm_eq_of_le_of_subset_of_agreeOnClasses hj Φ E
+    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
+    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem hL hP₀ (hP m) ha ha' hj _)
+    (fun m ↦ agreeOnClasses_pairSpace_iff.2 (hag m)) b o ho F F' hX hR hle
+
+/-- There is one function `H` of the finite sets `X` of integer cube indices such that, for each
+`X`, the cell term on the cover `m` equals `H X` for all large `m` (Supplement `lem:cell-identity`,
+first paragraph of the proof). The agreement of the families of consecutive covers on small domains
+is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
+theorem exists_eventually_affineCellTerm_eq :
+    ∃ H : Finset (Fin 4 → ℤ) → ℂ, ∀ X, ∀ᶠ m in atTop,
+      (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X = H X :=
+  exists_eventually_affineCellTerm_eq_of_agreeOnClasses hj Φ E
+    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
+    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem hL hP₀ (hP m) ha ha' hj _)
+    (fun m ↦ agreeOnClasses_pairSpace_iff.2 (hag m)) b o ho F F'
 
 end CoreLean.WilsonLoop

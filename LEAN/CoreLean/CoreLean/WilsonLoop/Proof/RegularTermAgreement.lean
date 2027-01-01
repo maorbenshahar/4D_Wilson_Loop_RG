@@ -1,7 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ClassAgreement
 public import CoreLean.WilsonLoop.Core.CoverGridMap
-public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 
 /-!
@@ -14,7 +14,8 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 * `StepFrame.FamiliesAgree.agreeOnSmallDomains` gives the first family's agreement at
   common radii. The classes can be given on the reference sequences of the steps.
 * `StepFrame.FamiliesAgree.regularC_eq_of_smallIn` compares the second family on the
-  open classes on both tori.
+  open classes on both tori; `StepFrame.FamiliesAgree.agreeOnClasses` is this comparison as
+  `Cover.AgreeOnClasses`.
 * `HistoryRun.MatchingStep.agreeOnSmallDomains_of_lt` applies this to fresh entries of runs
   on two ordered covers. `HistoryRun.MatchingStep.agreeOnSmallDomains` is the consecutive case.
 * `HistoryRun.agreeOnSmallDomains_fresh` needs only the choices at the steps up to that order.
@@ -269,6 +270,19 @@ theorem FamiliesAgree.regularC_eq_of_smallIn {n : ℕ} (ha : Φ.FamiliesAgree Φ
   exact (ha.regularC _ hj (Nat.succ_pos j) hjn).eq_of_smallIn
     (B := Φ.D₀) (B' := Φ'.D₀) (E := D.Ec) (E' := D'.Ec) hc hd hX' hsm hz'
     (CubeSystem.mem_domainPairs_torusOver hq) (CubeSystem.mem_domainPairs_torusOver hq')
+
+/-- **The second family agrees on the small domains at the pairs of the open classes** ([WL]
+`lem:infinite-volume`(ii) for the second family, in the sense of Core `eq:small-domain-agreement`),
+assuming the comparison of Core `thm:step-density`(iii). It is the agreement which the cell identity
+in infinite volume asks for, Supplement `lem:cell-identity`(iii). -/
+theorem FamiliesAgree.agreeOnClasses {n : ℕ} (ha : Φ.FamiliesAgree Φ' n R R' D D')
+    (hj : j + 1 ≤ C.k) (hjn : j + 1 ≤ n)
+    (hc : IsCover Φ.D₀.toSeqDom Φ'.D₀.toSeqDom d) (hd : 0 < d) :
+    AgreeOnClasses hc (j + 1) (pairsOver (S := Φ.D₀.toSeqDom) (Φ.openOver R (j + 1)))
+      (pairsOver (S := Φ'.D₀.toSeqDom) (Φ'.openOver R' (j + 1)))
+      (regularTermFamily Φ.D₀ D.Ec (j + 1)) (regularTermFamily Φ'.D₀ D'.Ec (j + 1)) :=
+  fun _ hX' hsm ↦ ⟨hc.isLocDomain_image hX',
+    fun _ hz' _ hq hq' ↦ ha.regularC_eq_of_smallIn hj hjn hc hd hX' hsm hz' hq hq'⟩
 
 end StepFrame
 
