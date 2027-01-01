@@ -34,6 +34,7 @@ public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
+import CoreLean.WilsonLoop.Proof.PreGroupingConvergence
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
@@ -531,6 +532,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum : True := by
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
+  -- The absolute convergence (`thm:size-bound`), from the cube estimate `eq:size-bound-new` and a
+  -- word bounded by the norms of its tensors (`lem:word-norm` at a real background); with it, the
+  -- sum over the terms is the sum over the bases and over the sets of compatible groups.
+  have _ := @DressedLoopForm.IsDressed.summable_norm_preGrouping_of_sizeBound.{0, 0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_sizeBound.{0, 0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_regrouping_of_sizeBound.{0, 0}
   trivial
 
 /-- [WL] `def:dressed-loop`.
