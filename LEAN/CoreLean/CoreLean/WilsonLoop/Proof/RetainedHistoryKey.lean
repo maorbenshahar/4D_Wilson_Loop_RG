@@ -16,14 +16,16 @@ class: the regions of the history by descent (`CubeSystem.descentSites`).
 
 * `Density.stepSites_retainedMark`: an operation removes the sites of its first class from the step
   answers of the retained marks, at every order.
-* `RunData.stepSites_retainedMarks`: the step answers of the retained marks of a run are the regions
-  of the history by descent.
+* `RunData.stepSites_retainedMarks_all`: at every order the retained marks of a run give the sites
+  of the history by descent. Both sets of sites are empty beyond the last step.
 * `TubeSetting.historyKeyOf_factorsThrough_retainedKey`: the label and the retained marks of a term
   determine its label with the births and the history volumes of its components.
 
 ## Implementation notes
 
-The identity holds at all orders and needs no condition on the orders which the operations read.
+The identity needs no condition on the orders which the operations read. Beyond the last step,
+`RegionHistory.Z` extends the regions by the whole torus, so the comparison of regions uses the
+identity only up to the last step.
 The factorisation is of keys only.  Nothing is claimed on the integrals of the terms with one
 retained key.
 
@@ -36,6 +38,8 @@ retained key.
 
 public section
 
+noncomputable section
+
 open Finset
 
 namespace CoreLean.WilsonLoop
@@ -43,6 +47,15 @@ namespace CoreLean.WilsonLoop
 open Density CubeSystem
 
 variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+
+/-- Beyond the last step the mark at every site is trivial, hence lies in `Λ`
+(Core `def:local-density`, `lem:step-gluing`). -/
+theorem CubeSystem.stepSites_eq_empty_of_lt {hn : n ≤ C.k}
+    (marks : C.HistorySlot n hn → HistoryMark) {j : ℕ} (hj : n < j) :
+    stepSites marks j = ∅ := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hj)
+  ext x
+  simp [markAt_succ_of_le (Nat.le_of_lt_succ hj)]
 
 namespace Density
 
@@ -76,7 +89,7 @@ theorem stepSites_retainedMark {hn : n ≤ C.k} {ϱ : Density C G n} {m : ϱ.Ter
     · rw [mem_stepSites, mem_stepSites, markAt_of_mem (q := q) rfl hxq,
         markAt_of_mem (q := q) rfl hxq, retainedMark_of_not_first h, inΛ_operationIndex]
       exact (and_iff_left (mt hfirst.2 h)).symm
-  · simp [markAt_succ_of_le hj, HistoryMark.inΛ, HistoryMark.trivial]
+  · simp [stepSites_eq_empty_of_lt _ (Nat.lt_succ_of_le hj)]
 
 end Density
 
@@ -124,6 +137,18 @@ theorem stepSites_retainedMarks (𝔇 : RunData C G) {ϱ₀ : Density C G 0}
       exact congrArg (· \ _) ((stepSites_stepOptIndex (𝔤 := kept) σ (a n) i.1.1).trans
         (stepSites_stepOptIndex (𝔤 := raw) σ (a n) i.1.1).symm)
 
+/-- The retained marks give the sites surviving by descent at every order
+(Supplement `S-def:matched-terms`(iii), [WL] `eq:history-quantities`). Beyond the last step both
+sets of sites are empty. -/
+theorem stepSites_retainedMarks_all (𝔇 : RunData C G) {ϱ₀ : Density C G 0}
+    (f₀ : ∀ j, (ϱ₀.term j).ComponentForm) (a : ℕ → ℝ) (n : ℕ) (hn : n ≤ C.k)
+    (i : (𝔇.run f₀ a n hn).Index) (j : ℕ) :
+    CubeSystem.stepSites (𝔇.retainedMarks f₀ a n hn i) j =
+      CubeSystem.descentSites (𝔇.runMarks f₀ a n hn i) j := by
+  rcases le_or_gt j n with hj | hj
+  · exact 𝔇.stepSites_retainedMarks f₀ a n hn i hj
+  · simp [descentSites, stepSites_eq_empty_of_lt _ hj]
+
 end RunData
 
 namespace ParameterConstants.TubeSetting
@@ -143,8 +168,8 @@ theorem descentRegions_eq_of_retainedMarks_eq {i i' : (S.historyDensity 𝔇 β 
   refine RegionHistory.ext (funext fun j ↦ ?_)
   rcases le_or_gt j n with hj | hj
   · rw [S.descentRegions_Z 𝔇 β x n hn i hj, S.descentRegions_Z 𝔇 β x n hn i' hj]
-    exact (𝔇.stepSites_retainedMarks _ _ n hn i hj).symm.trans
-      ((congrArg (stepSites · j) h).trans (𝔇.stepSites_retainedMarks _ _ n hn i' hj))
+    exact (𝔇.stepSites_retainedMarks_all _ _ n hn i j).symm.trans
+      ((congrArg (stepSites · j) h).trans (𝔇.stepSites_retainedMarks_all _ _ n hn i' j))
   · rw [RegionHistory.Z_of_lt _ _ hj, RegionHistory.Z_of_lt _ _ hj]
 
 /-- **The label and the retained marks of a term determine its history key** ([WL]
