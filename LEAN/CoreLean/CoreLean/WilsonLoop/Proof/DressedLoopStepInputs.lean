@@ -72,6 +72,7 @@ public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
+import CoreLean.WilsonLoop.Proof.RunWordRadius
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -167,6 +168,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- moved pairs lie in the production sets of all members for every parameter of
   -- `eq:parameter-expansion`, and the insertions are analytic there, as the expansion asks.
   have _ := @ChainRunSetting.mapsToProduction_and_analyticOnMovedPairs.{0, 0}
+  -- Choose the coupling once for the step radius and `eq:expansion-condition` before
+  -- applying the production neighbourhood bound to the word of `lem:word-expansion`.
+  have _ := @PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
