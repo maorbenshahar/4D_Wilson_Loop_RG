@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 import CoreLean.WilsonLoop.Proof.FlatProductionSize
+import CoreLean.WilsonLoop.Proof.FlatProductionDomains
 public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -696,6 +697,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
   have _ := @FullDressedLoopForm.flatCarriedData_domain_of_mem_madeGroups.{0}
   have _ := @FullDressedLoopForm.flatCarriedData_clusterNumber.{0}
   have _ := @FullDressedLoopForm.hasProductionTheta_flatCarriedData.{0}
+  -- [WL] `def:dressed-loop`(iii), (vii). Domain, holomorphy and size of each insertion.
+  have _ := @FullDressedLoopForm.hasProductionData_flatCarriedData.{0}
   trivial
 
 /-! ## The run and its coefficients -/
