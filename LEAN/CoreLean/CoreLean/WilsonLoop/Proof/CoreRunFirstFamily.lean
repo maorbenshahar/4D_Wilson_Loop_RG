@@ -19,8 +19,9 @@ the frame's family `𝒯.E` is a separate argument.
 
 ## Main definitions
 
-* `StepWorld.HasStepData`, `StepWorld.Torus.IsTrivialFull`: the facts of upstream's construction
-  which `StepWorld` and `TorusStep` do not keep.
+* `StepWorld.HasStepData`, `StepWorld.Torus.IsTrivialFull`: the facts on a world and on the torus
+  of its step which the level identity uses. Every world and every torus step has them
+  (`StepWorld.hasStepData`, `TorusStep.isTrivialFull`).
 * `TorusStep.IsLevelStepFamilyAt`: the new family of a torus step gives the step functional of its
   levels in a setting `P`, for the thresholds `ρ` and `ε`.
 * `TorusStep.HasLevelStepFamilies` gives this property in `ZeroCouplingSetting.blockRegime`,
@@ -42,12 +43,11 @@ the frame's family `𝒯.E` is a separate argument.
 
 ## Implementation notes
 
-* **What the torus step does not keep.**  Upstream's `StepWorld.exists_torusStep_of` forms the
-  step at data with `ε₁ = 0` and with the whole torus as its domain of cells
-  (`StepWorld.exists_torus`), but `TorusStep` keeps neither fact.  Both are used: `ε₁ = 0` for
-  `thm:small-field-step` (`TorusStep.stepTheorem`), `Ω_D = 𝕋` for the Gaussian integral of the step
-  at other data (`ZeroCouplingSetting.exists_levelPrefactor`).  Likewise the world does not keep
-  the data of steps at the regular configurations (`StepDataExist`) and `c_loc > 0`.
+* **Trivial data on the whole torus.**  Two facts on the torus of a step are used: `ε₁ = 0` for
+  `thm:small-field-step` (`TorusStep.stepTheorem`), and `Ω_D = 𝕋` for the Gaussian integral of the
+  step at other data (`ZeroCouplingSetting.exists_levelPrefactor`).  A `StepWorld.Torus` need not
+  have them; a `TorusStep` does.  The steps at the regular configurations use that the data of
+  steps exist (`StepDataExist`) and that `c_loc > 0`, which every world has.
 * **The order of the thresholds.**  The regularity threshold `ρ₀` and the cut-off threshold `ε`
   depend on the setting `P`, on `ρ` and on the radius `r_M` only, and are chosen before the step
   (`HasLevelStepFamilies`).  For a fixed step, `IsLevelStepFamilyAt P ρ ε` says something only when
@@ -90,10 +90,10 @@ namespace StepWorld
 
 variable {C : CubeSystem} {Φ : StepFrame C G} (𝒲 : StepWorld Φ)
 
-/-- **The facts of a world which `StepWorld` does not keep** (Core `thm:small-field-step`): the
-data of steps exist at the numbers of the world (`StepDataExist`, a conclusion of upstream's
-small-field statements, discarded by its ground stage) and `c_loc > 0` (a field of upstream's
-stages; `StepWorld` keeps `0 ≤ c_loc`). -/
+/-- **The facts of a world which the steps at regular configurations use** (Core
+`thm:small-field-step`): the data of steps exist at the numbers of the world, with the Lie input
+of the compact group and the blocking factor of the cubes (`StepDataExist`), and `c_loc > 0`.
+Every world has them (`StepWorld.hasStepData`). -/
 structure HasStepData : Prop where
   /-- The data of steps exist at the numbers of the world. -/
   stepDataExist : StepDataExist G.lieInput_of_compactSpace C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF
@@ -103,8 +103,8 @@ structure HasStepData : Prop where
 variable {𝒲} {n : ℕ}
 
 /-- **The data of the step of a torus are trivial and its domain of cells is the torus** (Core
-`thm:step-density`(ii)): `ε₁ = 0` and `Ω_D = 𝕋`, as upstream's `StepWorld.exists_torus` gives
-them. -/
+`thm:step-density`(ii)): `ε₁ = 0` and `Ω_D = 𝕋`. The torus of a `TorusStep` has both
+(`TorusStep.isTrivialFull`). -/
 structure Torus.IsTrivialFull (𝒯 : 𝒲.Torus n) : Prop where
   /-- The data of the step are trivial. -/
   ε₁_eq_zero : 𝒯.ε₁ = 0

@@ -14,6 +14,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -116,6 +117,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_first_family : True := by
   have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
   have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
   have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
+  -- The families which `thm:step-density` gives are those of a torus step: read the level
+  -- identity, the coefficient and the limit on the covers at its one choice of constants.
+  have _ := @StepFrame.IsStepFamilies.isFirstStepFamily
+  have _ := @StepFrame.IsStepFamilies.hasLevelStepFamilies
+  have _ := @StepFrame.IsStepFamilies.exists_familyCoeff_eq_stepCoeff
+  have _ := @StepFrame.IsStepFamilies.isReferenceNumbers
+  have _ := @StepFrame.IsStepFamilies.inv_M_le
   trivial
 
 /-- Start at order zero, then recover each step from the preceding orders with its
