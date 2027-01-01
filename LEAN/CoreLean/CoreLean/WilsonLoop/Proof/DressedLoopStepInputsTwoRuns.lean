@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
+import CoreLean.WilsonLoop.Core.ChartSourceSupported
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -880,6 +881,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge : True := b
 /-- S-lem:chart-source for S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
   have _ := @RetainedVariational.chart_source
+  have _ := @RetainedVariational.chart_source_supported
   trivial
 
 /-- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers. -/
