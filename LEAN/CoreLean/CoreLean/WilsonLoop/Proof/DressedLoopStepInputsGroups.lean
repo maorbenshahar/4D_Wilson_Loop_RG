@@ -79,6 +79,7 @@ import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
 import CoreLean.WilsonLoop.Proof.RetainedMarks
+import CoreLean.WilsonLoop.Proof.SizedInductiveStep
 import CoreLean.WilsonLoop.Proof.StepCountTotals
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
@@ -495,6 +496,11 @@ the factors of the groups times the word (`eq:regrouped`).  The validity of a te
 its constituents (carriers, nonempty marked polymers, `T ⊆ 𝔐`, `s(𝒞) ≥ 2`) is local to its
 groups (`isLocalValidity_isValidTerm`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_regrouping : True := by
+  -- [WL] `sec:assembly`, `cor:dressed-every-step`. Reconstruct old forms with their recorded
+  -- size bounds on this run, then transfer the four cases to the prescribed new term.
+  have _ := And.intro (@exists_isEnsembleFullyDressedAt_of_sizedStep)
+    (And.intro (@NewSizedLoopFor.newLoop_of_controlsOldSizes)
+      (@InductiveStepAt.regroupingCases_of_sizedStep))
   have _ := @TermConstituent.groupFamilyEquiv.{0}
   have _ := @TermConstituent.isLocalValidity_isValidTerm.{0}
   have _ := @TermConstituent.tsum_eq_tsum_isGroupFamily.{0, 0}
