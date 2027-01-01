@@ -37,6 +37,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+import CoreLean.WilsonLoop.Proof.StepCountTotals
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
@@ -89,6 +90,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- `eq:rooted-totals` in full: `prop:rooted-sums`(iv),(v) give the free total `E_α + E_β` for any
   -- activities `R` below `eq:polymer-activity`, as `exists_sizeBound_of_rootedSumLE` asks.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_polymer_le.{0}
+  -- `sec:assembly`: apply `eq:count-conditions` on the flat term, then use the old form
+  -- and the vacuum cluster weights to obtain the products of `eq:size-bound-new`.
+  have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_countConditions.{0}
+  have _ := @ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
