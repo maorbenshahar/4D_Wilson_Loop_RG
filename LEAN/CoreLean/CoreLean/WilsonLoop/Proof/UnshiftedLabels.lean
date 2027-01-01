@@ -7,17 +7,14 @@ public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
 /-!
 # The labels of run B which are shifts of labels of run A — [WL] `lem:matched-decomposition`
 
-[WL] `lem:matched-decomposition` (`Continuum Limit Manuscripts/WILSON_LOOPS_CONTINUUM_LIMIT.tex`)
-says, in its last sentence, that every term of run B whose choices at the extra step are not
-trivial has a large field born at the shared scale `0`; in contrapositive, for the labels of the
-runs of Lean, every label of run B without large fields at the extra step (`Z^B_1 = ∅`) is the shift
-of a label of run A.  That is false (MathePhysics/4D_Wilson_Loop_RG#81; the counterexample is
-explained at `StoppingTerms.Matching.Covers`): a treatment of the second class by run B's operation
-of the old order `1` (`TubeSetting.IsShift.oldOrder_succ_eq_one`) leaves `Z^B_1 = ∅` and a relic
-which no label of run A has.
+By [WL] `lem:matched-decomposition`, every unmatched term of run B has a component descended
+from the extra step. Its birth is the shared scale `0` even if the history passes through a
+relic of the second class (Supplement `S-def:matched-terms`(iii)).
 
-This file states the corrected form and derives the scale of the unmatched terms which the proof of
-`thm:cauchy` uses.
+For labels the claim that `Z^B_1 = ∅` suffices for a shift is false. A treatment of the second
+class by run B's operation of old order `1` (`TubeSetting.IsShift.oldOrder_succ_eq_one`) can
+leave `Z^B_1 = ∅` and a relic which no label of run A has (`StoppingTerms.Matching.Covers`).
+This file derives the scale for unmatched labels used in the proof of `thm:cauchy`.
 
 * **The twin labels** (`TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`): a label of
   run B without large fields at the extra step and with no relic of a scale at which run B's
@@ -54,11 +51,9 @@ This file states the corrected form and derives the scale of the unmatched terms
   (`lem:operation-gluing`, `RunData.next`): a term keeps its choices after a treatment of the first
   class.  [WL] matches the choices in the exponentiated indexing (Core `thm:r-operation`(iii),
   (iv), `lem:operation-seeds`), where the histories of the first class are summed into the exponent
-  of the base term.  The matching splits run B by its labels, not by its choices, because
-  `StoppingTerms` is indexed by labels.  The faithful form, with `e = 1`, splits run B by its
-  resummed choices at the extra step, with history volumes continued through the relics of the
-  second class ([WL] `eq:history-quantities`), once the seed exponentiation of the Core is
-  formalised.
+  of the base term. In Lean, `StoppingTerms` groups terms with the same label. The scale
+  `N + 1` detects the relevant relics in these labels, while [WL] `eq:history-quantities`
+  counts their predecessors by descent.
 
 ## References
 
@@ -66,7 +61,6 @@ This file states the corrected form and derives the scale of the unmatched terms
 * Supplement `S-def:matched-terms`, `S-lem:matched-terms`.
 * Core `def:treated-components`, the new label after `lem:r-integrals`, `lem:operation-gluing`,
   `thm:r-operation`.
-* MathePhysics/4D_Wilson_Loop_RG#81.
 -/
 
 @[expose] public section
@@ -199,17 +193,15 @@ namespace TubeSetting
 
 variable {S S' : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G} {𝔇' : RunData S'.cubeSystem G}
 
-/-- **The twin labels: a label of run B which carries no region born at the extra step is the
-shift of a label of run A** ([WL] `lem:matched-decomposition`, last sentence, in contrapositive,
-corrected; MathePhysics/4D_Wilson_Loop_RG#81): for the tube settings `S` of run A and `S'` of run
-B, run data with the same widths at the shared scales where the operation of run A is active, under
-which both runs have the step data of the construction at every step and drop no term in the
-operations, every label of the density `ϱ^B_{n+1}` of run B without large fields at the extra step
+/-- **Twin labels for [WL] `lem:matched-decomposition`.** Let `S` and `S'` be the tube settings
+of runs A and B, with equal widths at shared scales where run A's operation is active.
+Suppose both runs have the step data of the construction at every step and drop no term
+in the operations. Every label of `ϱ^B_{n+1}` without large fields at the extra step
 (`Z^B_1 = ∅`) and with no relic region of a scale at which run B's operation is of an old order
 `≤ 1` agrees at the shared scales with a label of the density `ϱ^A_n` of run A.
 
-The relics excluded are those of the counterexample of #81 (`StoppingTerms.Matching.Covers`):
-where run B's operation is of the old order `1`, every small and old component meets `Z^B_1`
+The exclusion of relics addresses the obstruction in `StoppingTerms.Matching.Covers`.
+When run B's operation has old order `1`, every small and old component meets `Z^B_1`
 (`Label.IsSmallOld.inter_Z_nonempty`), so descends from the extra step, and its relic has no twin
 in run A.  Otherwise such a label is the label without large fields
 or that of a term of run B whose extra step is trivial
@@ -238,10 +230,9 @@ theorem IsShift.exists_agreeShifted_of_mem_labels_succ [ConnectedSpace G.carrier
     exact ⟨_, Or.inr ⟨t, rfl⟩, ht.agreeShifted⟩
 
 /-- **The labels of run B without large fields at the scale `N + 1` are shifts of labels of run A**
-([WL] `lem:matched-decomposition`, last sentence, in contrapositive, at the scale `N + 1` in the
-place of `1`; MathePhysics/4D_Wilson_Loop_RG#81), for the largest depth `N` of run B's operations
-of the orders `≤ n + 1` (`RunData.maxDepth`): such a label has none at the extra step
-(`Label.Z_mono`), and its relic regions are of the scales `> N + 1`
+(the label version of [WL] `lem:matched-decomposition`). Let `N` be the largest depth of
+run B's operations of orders `≤ n + 1` (`RunData.maxDepth`). Such a label has no large fields
+at the extra step (`Label.Z_mono`), and its relic regions are of the scales `> N + 1`
 (`Label.lt_of_mem_relics_of_Z_eq_empty`), at which run B's operation is of the old order `≥ 2`
 (`RunData.le_maxDepth_add_one`), so that the twin labels apply
 (`TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`). -/
@@ -337,8 +328,8 @@ namespace ZeroCouplingSetting.WLConstruction
 variable {L : ℕ} [NeZero L] {P : ZeroCouplingSetting G L} {T : TermConstants}
 
 open ConstructionConstants in
-/-- **[WL] `lem:matched-decomposition`, second half, for a construction, at the scale `N + 1`**
-(corrected; MathePhysics/4D_Wilson_Loop_RG#81): for `K` large, every label of run B at the step
+/-- **The second half of [WL] `lem:matched-decomposition` for labels at the scale `N + 1`.**
+For `K` large, every label of run B at the step
 `K' + 1` with no large field at the scale `e = N + 1`, `N` the largest depth of run B's operations
 (`RunData.maxDepth`), agrees at the shared scales with a label of run A at its stopping step `K'`,
 and `2 e ≤ K' + 2`.  The tube settings of the two stopping steps are shifts

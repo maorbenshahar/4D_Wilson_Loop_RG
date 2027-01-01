@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.BoxTests
 public import CoreLean.WilsonLoop.Core.CubeSystemSides
-public import CoreLean.WilsonLoop.Core.FarSites
 public import CoreLean.WilsonLoop.Core.MinimalSequenceDepth
 public import CoreLean.WilsonLoop.Core.StepRegionDistance
 
@@ -20,9 +19,6 @@ of the third field of the chain (`def:chain-fields`).
 
 * `CoreLean.WilsonLoop.Label.componentInterior`: the set `X^{∼-d}`; `ℓ.componentInterior X` is
   `X^{∼-1}` and `ℓ.componentInterior X 2` is `X^{∼-2}`.
-* `CoreLean.WilsonLoop.Label.wilsonInnerSites`: the sites of `X` at a distance of at least
-  `½ M R_n a_n` from the complement of `X` (`lem:wilson-tail`), the sites
-  `farSites (M R_n L^n) Xᶜ X`.
 
 ## Main statements
 
@@ -38,10 +34,6 @@ of the third field of the chain (`def:chain-fields`).
 * `CoreLean.WilsonLoop.Label.mem_componentInterior_of_dinf_le`: a site within `M R_n a_n` of
   `X^{∼-(d+1)}` lies in `X^{∼-d}`.
 * `CoreLean.WilsonLoop.Label.componentInterior_subset_minimalDomain`: `X^{∼-1} ⊂ Ω_i(X)`, `i ≤ n`.
-* `CoreLean.WilsonLoop.Label.mem_wilsonInnerSites`: for the odd `M R_n L^n` the inner sites, defined
-  by the distance from the cells outside `X`, are those at the point distance `½ M R_n a_n` from the
-  sites outside `X`; `CoreLean.WilsonLoop.Label.componentInterior_subset_wilsonInnerSites`:
-  `X^{∼-1}` lies in them.
 * `CoreLean.WilsonLoop.Label.IsSmallOld.unionSites_sdiff_Ω_eq_componentInterior_two`:
   `X \ Ω_n = X^{∼-2}` for a small and old component, and
   `CoreLean.WilsonLoop.Label.IsSmallOld.mem_componentInterior_of_dinf_lt`: the sites within
@@ -60,8 +52,7 @@ of the third field of the chain (`def:chain-fields`).
 ## References
 
 * Core, `def:parameters`, `def:label-data`, `def:chain-pair`(i), `def:cascade`, `def:chain-fields`,
-  `eq:old-component`, `lem:preparatory-geometry`(iv), the remark after `def:minimal-sequence`,
-  `lem:wilson-tail`.
+  `eq:old-component`, `lem:preparatory-geometry`(iv), the remark after `def:minimal-sequence`.
 -/
 
 @[expose] public section
@@ -199,45 +190,6 @@ theorem componentInterior_subset_minimalDomain {X : Finset (C.pi n ℓ.ord_le).I
   calc 2 * (27 + C.L) * C.L ^ eMc ≤ C.L ^ 2 * C.L ^ eMc := Nat.mul_le_mul_right _ (by nlinarith)
     _ = C.L ^ (eMc + 2) := by ring
     _ ≤ C.M := Nat.pow_le_pow_right C.L_pos heMc
-
-/-! ### The inner sites -/
-
-section InnerSites
-
-variable {X : Finset (C.pi n ℓ.ord_le).Idx} {x : Site C.size}
-
-variable (ℓ X) in
-/-- **The inner sites of `X`** (Core, `lem:wilson-tail`): the sites of `X` at a distance of at least
-half the side `M R_n a_n` (the Core's `ℓ`) of the cubes of `𝗋_n` from the complement of `X`,
-that is `farSites (M R_n L^n) Xᶜ X`.  The weight `χ_in` (`Label.wilsonInnerWeight`) selects the
-plaquettes with all their corners there.
-
-The Core measures the distance of a corner from the complement of `X`, the closed union of the
-cells of the sites outside `X` (`def:lattices`); this is the cell reading `M R_n L^n < 2 |x - y|_∞`
-of `farSites`.  As `M R_n L^n` is odd (`CubeSystem.odd_M_mul_R_mul_pow`), it agrees with the point
-reading `M R_n L^n ≤ 2 |x - y|_∞`, the distance to the sites outside `X`
-(`mem_wilsonInnerSites`). -/
-def wilsonInnerSites : Finset (Site C.size) :=
-  farSites (C.M * C.R n * C.L ^ n) ((C.pi n ℓ.ord_le).unionSites X)ᶜ
-    ((C.pi n ℓ.ord_le).unionSites X)
-
-theorem wilsonInnerSites_subset : ℓ.wilsonInnerSites X ⊆ (C.pi n ℓ.ord_le).unionSites X :=
-  farSites_subset
-
-/-- **The inner sites, read on points**: as `M R_n L^n` is odd, the inner sites are the sites of `X`
-with `M R_n L^n ≤ 2 |x - y|_∞` for every site `y` outside `X`. -/
-theorem mem_wilsonInnerSites : x ∈ ℓ.wilsonInnerSites X ↔ x ∈ (C.pi n ℓ.ord_le).unionSites X ∧
-    ∀ y ∈ ((C.pi n ℓ.ord_le).unionSites X)ᶜ, C.M * C.R n * C.L ^ n ≤ 2 * dinf x y :=
-  mem_farSites_iff_le_of_odd (C.odd_M_mul_R_mul_pow _ _)
-
-/-- `X^{∼-1}` lies in the inner sites. -/
-theorem componentInterior_subset_wilsonInnerSites :
-    ℓ.componentInterior X ⊆ ℓ.wilsonInnerSites X := fun x hx ↦
-  mem_wilsonInnerSites.2 ⟨componentInterior_subset X hx, fun y hy ↦ by
-    have := distGE_componentInterior X 1 x hx y hy
-    omega⟩
-
-end InnerSites
 
 /-! ### Small and old components -/
 

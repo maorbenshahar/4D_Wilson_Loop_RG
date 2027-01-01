@@ -47,7 +47,7 @@ open Lattices SeqDom SequenceAverages PairConcrete WalkLocal SFBounds SmallField
 
 variable {N : ℕ} [NeZero N]
 
-/-- **The vector clause of `C-lem:divergence-sources`(ii) at a field with values in `G`** (the
+/-- **The `GD*K` estimate of `C-lem:divergence-sources`(ii) at a field with values in `G`** (the
 perturbation `A' = 0`), from the bounds of the propagators. -/
 theorem landauFieldNorm_green_divergence_le_of_bounds {S : SeqDom} {G : GaugeGroup N}
     (hG : G.LieInput) {ΩD : Set (Tor (ellT S.L S.mT))} (hWide : WideDom S (S.ef ⁻¹' ΩD))
@@ -136,6 +136,7 @@ theorem exists_landauFieldNorm_green_divergence_le (R : SeqDom) (G : GaugeGroup 
   have h := landauFieldNorm_green_divergence_le_of_bounds hG hWide hR ((le_max_right _ _).trans hmM)
     (AverageHolo.carrier_le_complexified G hGc hconn) hU₀.1 hPlaq hr hβ hβ₁ hB₀ hBβ hB'₀ hBounds
     hLog hSum hw K
+  -- This is `RetainedUnit.c1_eq` in `LABgNumbers`, outside the imports of this file.
   have hc : S.toContSeq.c1 (1 / 2) (r / 2) = R.toContSeq.c1 (1 / 2) (r / 2) := by
     change 2 ^ 21 * (S.L : ℝ) ^ 8 * _ * _ = 2 ^ 21 * (R.L : ℝ) ^ 8 * _ * _
     rw [hSL]

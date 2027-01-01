@@ -133,8 +133,9 @@ theorem IsSmallOld.norm_wilsonInner_le_of_layer_bounds (hX : ℓ.IsSmallOld P X)
       have hi : ℓ.wilsonInnerWeight X p ≠ 0 := fun h ↦ hne (by rw [he, h, mul_zero])
       have hx : p.1 ∈ (C.pi n ℓ.ord_le).unionSites X := by_contra fun h ↦
         hi (wilsonInnerWeight_eq_zero_of_notMem (mem_plaqCorners_self ..) h)
-      have hw : ℓ.wilsonInnerWeight X p = 1 :=
-        wilsonInnerWeight_eq_one_iff.2 (wilsonInnerWeight_ne_zero_iff.1 hi)
+      have hw : ℓ.wilsonInnerWeight X p = 1 := by
+        unfold wilsonInnerWeight
+        exact ite_eq_left (by_contra fun h ↦ hi (ite_eq_right h))
       rw [he, hw, mul_one]
       refine ⟨rfl, mem_sdiff.2 ⟨ℓ.unionSites_subset_componentNbhd X hx, ho⟩, hj _ hx,
         ℓ.sc_le _, hf _, ?_⟩

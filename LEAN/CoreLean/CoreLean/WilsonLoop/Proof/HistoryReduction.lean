@@ -34,7 +34,13 @@ of cubes of `𝗋_n` they correspond to each other.
   `π_n` and in cubes of `𝗋_n`.
 * `DensityExpansion.HasHistoryMajorants.of_largeComponents`: the majorants and the payment from
   those for the components in cubes of `π_n`, for an arbitrary density.
-* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants`: the reduction.
+* `StepFrame.Run.factor_mul_exp_historyVolume_le_weightedFactor` compares the component
+  factors with the full history by descent.
+* `StepFrame.Run.HasTermMajorants.mass_mul_exp_historyVolume_le` bounds the mass weighted
+  by that history before any grouping by label.
+* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants_of_payment` combines the term majorants
+  with payment at the last density.
+* `StepFrame.Run.HasTermMajorants.hasHistoryMajorants` applies the reduction to paid factors.
 
 ## References
 
@@ -207,6 +213,46 @@ def weightedFactor (B : ℝ) (i : 𝓡.last.density.Index) (X : Finset (C.pi n h
 
 variable {heM₁ E₁ β' 𝔠} {D : ThresholdData} {A CV Bh ι μ : ℝ} {s : ℝ≥0}
 
+/-- The component inequality in the sum over the terms of [WL] `prop:large-field-weight`,
+with the full history by descent on both sides, including at a second-class component. -/
+theorem factor_mul_exp_historyVolume_le_weightedFactor (hι : ι ≤ 𝔠.reserve Φ.s n)
+    (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) (hω : 0 ≤ 𝔠.stepCredit Φ.s n)
+    (i : 𝓡.last.density.Index) (X : (𝓡.last.density.term i).label.largeComponents) :
+    Φ.factor op K heM₁ E₁ β' (𝓡.last.formed i) X *
+          ENNReal.ofReal (Real.exp (CV * 𝓡.historyVolume i X)) *
+        ENNReal.ofReal (Real.exp (Bh * 𝓡.historyVolume i X)) ≤
+      ENNReal.ofReal (Real.exp (-C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X.1))) *
+        𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i X := by
+  set b := sInf {b | 𝓡.clocks n le_rfl i X.1 b}
+  have hcredit : C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X.1) ≤
+      𝔠.credit C Φ.s op hn X.1 b := by
+    exact le_add_of_le_of_nonneg (C.componentCredit_mono hn hι hμ _)
+      (mul_nonneg hω (Nat.cast_nonneg _))
+  rw [weightedFactor, creditedFactor_of_mem heM₁ E₁ β' 𝔠 _ _ i X.2]
+  refine mul_ofReal_exp_le ?_
+  linarith only [hcredit]
+
+/-- **The weighted mass before grouping** in [WL] `prop:large-field-weight`. Every component
+carries its full history by descent. The label inequality follows by monotonicity for `Bh ≥ 0`. -/
+theorem HasTermMajorants.mass_mul_exp_historyVolume_le (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
+    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) (hω : 0 ≤ 𝔠.stepCredit Φ.s n)
+    (i : 𝓡.last.density.Index) (hi : (𝓡.last.density.term i).label.Z n ≠ ∅) :
+    (𝓡.last.density.toDensityExpansion.term i).mass *
+        ∏ X : (𝓡.last.density.term i).label.largeComponents,
+          ENNReal.ofReal (Real.exp (Bh * 𝓡.historyVolume i X)) ≤
+      s * ENNReal.ofReal (Real.exp A * ∏ X ∈ (𝓡.last.density.term i).label.largeComponents,
+          Real.exp (-C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X))) *
+        ∏ X ∈ (𝓡.last.density.term i).label.largeComponents,
+          𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i X := by
+  rw [ENNReal.ofReal_mul (Real.exp_pos _).le,
+    ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (Real.exp_pos _).le, ← mul_assoc (s : ℝ≥0∞),
+    mul_assoc _ (∏ X ∈ _, _), ← prod_mul_distrib,
+    ← prod_coe_sort (𝓡.last.density.term i).label.largeComponents]
+  refine (mul_le_mul_left (hm i hi) _).trans ?_
+  rw [mul_assoc, ← prod_mul_distrib]
+  refine mul_le_mul_right (prod_le_prod fun X _ ↦ ?_) _
+  exact 𝓡.factor_mul_exp_historyVolume_le_weightedFactor hι hμ hω i X
+
 /-- **The relative factor of a component with the weight of its history** is at most
 `e^{-(ι + μ D_n(X) 1_big(X))} V^ω_n(X; t)` ([WL], the proof of `prop:large-field-weight`, "The sum
 over the terms"), for `ι` and `μ` at most the numbers `ι_n` and `μ_n` of the credits: the part of
@@ -220,21 +266,9 @@ theorem factor_mul_exp_le_weightedFactor (hι : ι ≤ 𝔠.reserve Φ.s n)
           ((C.pi n hn).unionSites X.1))) ≤
       ENNReal.ofReal (Real.exp (-C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X.1))) *
         𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i X := by
-  have hP : ((𝓡.last.density.term i).label.historyVolume ((C.pi n hn).unionSites X.1) : ℝ) ≤
-      𝓡.historyVolume i X := Nat.cast_le.2 (𝓡.historyVolume_label_le_historyVolume i X.2)
-  set b := sInf {b | 𝓡.clocks n le_rfl i X.1 b}
-  have hcredit : C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X.1) ≤
-      𝔠.credit C Φ.s op hn X.1 b := by
-    refine le_add_of_le_of_nonneg ?_ (mul_nonneg hω (Nat.cast_nonneg _))
-    unfold CubeSystem.componentCredit
-    gcongr
-    split_ifs
-    · gcongr
-    · exact le_rfl
-  rw [weightedFactor, creditedFactor_of_mem heM₁ E₁ β' 𝔠 _ _ i X.2]
-  refine mul_ofReal_exp_le ?_
-  have := mul_le_mul_of_nonneg_left hP hBh
-  linarith
+  refine le_trans ?_ (𝓡.factor_mul_exp_historyVolume_le_weightedFactor hι hμ hω i X)
+  gcongr
+  exact 𝓡.historyVolume_label_le_historyVolume i X.2
 
 /-- **The mass of a term with the weights of the histories of its components** is at most the
 product of the numbers `e^{-(ι + μ D_n(X) 1_big(X))} V^ω_n(X; t)` ([WL], the proof of
@@ -250,15 +284,24 @@ theorem HasTermMajorants.mass_mul_le (hm : 𝓡.HasTermMajorants heM₁ E₁ β'
           Real.exp (-C.componentCredit hn ι μ (cover (C.pi n hn) (C.r n hn) X))) *
         ∏ X ∈ (𝓡.last.density.term i).label.largeComponents,
           𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i X := by
-  rw [ENNReal.ofReal_mul (Real.exp_pos _).le,
-    ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (Real.exp_pos _).le,
-    ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (Real.exp_pos _).le, ← mul_assoc (s : ℝ≥0∞),
-    mul_assoc _ (∏ X ∈ _, _), ← prod_mul_distrib,
-    ← prod_coe_sort (𝓡.last.density.term i).label.largeComponents]
-  refine (mul_le_mul_left (hm i hi) _).trans ?_
-  rw [mul_assoc, ← prod_mul_distrib]
-  refine mul_le_mul_right (prod_le_prod fun X _ ↦ ?_) _
-  exact 𝓡.factor_mul_exp_le_weightedFactor hι hμ hω hBh i X
+  refine le_trans ?_ (hm.mass_mul_exp_historyVolume_le 𝓡 hι hμ hω i hi)
+  rw [ENNReal.ofReal_prod_of_nonneg fun _ _ ↦ (Real.exp_pos _).le]
+  refine mul_le_mul' le_rfl (prod_le_prod fun X _ ↦ ?_)
+  gcongr
+  exact 𝓡.historyVolume_label_le_historyVolume i X.2
+
+/-- Combine [WL] `eq:term-majorant` and `eq:history-payment` using just the payment on
+the last density and nonnegativity of the clock credit at its order. -/
+theorem HasTermMajorants.hasHistoryMajorants_of_payment (hm : 𝓡.HasTermMajorants heM₁ E₁ β' A CV s)
+    (hι : ι ≤ 𝔠.reserve Φ.s n) (hμ : μ ≤ 𝔠.boxCredit C Φ.s n) (hω : 0 ≤ 𝔠.stepCredit Φ.s n)
+    (hBh : 0 ≤ Bh)
+    (hpaid : ∀ U : Finset (Site C.size),
+      ∑' i : {i : 𝓡.last.density.Index // (𝓡.last.density.term i).label.Z n = U},
+        ∏ X ∈ (𝓡.last.density.term i.1).label.largeComponents,
+          𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i.1 X ≤ 1) :
+    𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
+      𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
+  .of_largeComponents (hm.mass_mul_le 𝓡 hι hμ hω hBh) hpaid
 
 /-- **The majorants of the terms and the payment of their histories, with `V = V^ω`** ([WL], the
 proof of `prop:large-field-weight`): for a sequence of densities of the construction whose last
@@ -274,7 +317,7 @@ theorem HasTermMajorants.hasHistoryMajorants (hm : 𝓡.HasTermMajorants heM₁ 
     (hγ : (C.L * C.L) ^ 4 + (1 + C.sPerR) ≤ logInv D.γ) :
     𝓡.last.density.toDensityExpansion.HasHistoryMajorants hn Bh A ι μ s fun i Y ↦
       𝓡.weightedFactor heM₁ E₁ β' 𝔠 (CV + Bh) i (refine (C.pi n hn) (C.r n hn) Y) :=
-  .of_largeComponents (hm.mass_mul_le 𝓡 hι hμ hω hBh)
+  hm.hasHistoryMajorants_of_payment 𝓡 hι hμ hω hBh
     (h.tsum_prod_le_one 𝓡 he hs (add_nonneg hCV hBh) hγ₁ hγB hγ)
 
 end StepFrame.Run

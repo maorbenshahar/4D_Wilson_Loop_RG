@@ -3,10 +3,14 @@ module
 public import CoreLean.WilsonLoop.Core.ComponentCredit
 public import CoreLean.WilsonLoop.GaugeGroup.HaarChartVolume
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.InnerRegularLayers
+import CoreLean.WilsonLoop.Proof.LayerComponentCost
 public import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
+public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
@@ -29,7 +33,6 @@ and derives them from the majorants of the terms (`Proof/HistoryMajorants.lean`)
 ## Main definitions
 
 * `DensityExpansion.HasLargeFieldMassBound`: the bounds of the masses of the labelled terms.
-* `CoreTerm.expNegConst`: the factor `e^{-E}` of the constant of a term.
 * `LargeFieldMassConstants`: the constants `c_⋆`, `c_𝔅` and `C_f` of these bounds.
 * `ParameterConstants.TubeSetting.HasLargeFieldMassBound`,
   `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`: the bounds for a density of a run,
@@ -128,49 +131,7 @@ theorem HasLargeFieldMassBound.of_hasHistoryMajorants {ϱ : DensityExpansion C G
 
 end DensityExpansion
 
-/-! ### The normalisation by the term of small fields -/
-
-namespace CoreTerm
-
-variable {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} (t : CoreTerm C G n)
-
-/-- **The factor `e^{-E}` of the constant `E` of a term** (Core `eq:density`; [WL] the proof of
-`prop:large-field-weight`, "The normalisation": the terms are divided by `e^{-E^{ℓ₀}}`, the factor
-of the term of small fields). -/
-def expNegConst : ℝ≥0 :=
-  ⟨Real.exp (-t.action.const), (Real.exp_pos _).le⟩
-
-@[simp]
-theorem coe_expNegConst : (t.expNegConst : ℝ) = Real.exp (-t.action.const) :=
-  rfl
-
-theorem expNegConst_ne_zero : t.expNegConst ≠ 0 :=
-  ne_of_gt (Real.exp_pos _)
-
-end CoreTerm
-
-/-- **The common normalisation of the term majorants on the selected run**
-([WL] `eq:constant-difference`, `eq:term-majorant`). Given uniform frame bounds, choose
-`C_V` before the run. Use the same action identification and the same term of small
-fields for all the large-field terms. The identification for the selected actions and
-the pointwise estimate on the support remain inputs from the construction. -/
-theorem StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm (G : GaugeGroup N)
-    [NeZero N] [CompactSpace G.carrier] (E B : ℝ) :
-    ∃ CV : ℝ, 0 ≤ CV ∧
-      ∀ {C : CubeSystem} {Φ : StepFrame C G} {op : ℕ → ROperationParams} {hL : 28 ≤ C.L}
-        {s₀ : LumpedNumbers} {K : StepConsts G} {n : ℕ} {hn : n ≤ C.k} (𝓡 : Φ.Run op hL s₀ K n hn),
-        Φ.HasTrivialPairData n hn E B → ∀ i₀ : 𝓡.last.density.Index,
-        (𝓡.last.density.term i₀).label = Label.top C n hn →
-        𝓡.last.density.HasNumbersForm Φ.c Φ.s.g op K.𝔫.F.γr →
-        ∀ (heM₁ : Φ.c.minimiser.eM₁ ≤ C.mT + C.k) (E₁ β' A : ℝ),
-          (∀ i : 𝓡.last.density.Index, (𝓡.last.density.term i).label.Z n ≠ ∅ →
-            Φ.HasPointwiseMajorant op heM₁ E₁ β' A (𝓡.last.density.term i) (𝓡.last.form i)) →
-          𝓡.HasTermMajorants heM₁ E₁ β' A CV (𝓡.last.density.term i₀).expNegConst := by
-  obtain ⟨Creg, Cr, hCV, hbounds⟩ := StepFrame.Run.exists_hasTrivialValueBounds G E B
-  refine ⟨Creg + Cr, hCV, ?_⟩
-  intro C Φ op hL s₀ K n hn 𝓡 hdata i₀ htop hform heM₁ E₁ β' A hpoint
-  have h := 𝓡.hasTrivialPairEstimates hCV htop hform (hbounds 𝓡 hdata i₀ htop)
-  exact 𝓡.hasTermMajorants_of_hasPointwiseMajorant hpoint h.hasConstantComparison
+/-! ### The term of small fields and the constants of the bounds -/
 
 /-- **A term of the small fields of an indexing with the marks `HistoryMark`** is a term with the
 trivial index and without large fields. -/
@@ -420,6 +381,13 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
+  -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
+  -- included ([WL] `prop:large-field-weight`), for the nested labels of the terms.
+  have _ := @Label.IsNested.sum_innerΛ_layers_le
+  -- The sum of Core `eq:theorem-two` over the layers is paid by the numbers `𝖤(X)` of the
+  -- components and one torus allowance for the last layer, with the coefficient bounded by
+  -- `StepFrame.IsFor.cell_le` (the upper bound of `prop:large-field-weight`).
+  have _ := @CoreTerm.sum_layerCount_le_sum_cellCost
   -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
   have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor
   have _ := @ParameterConstants.TubeSetting.historyForm
@@ -427,6 +395,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- (`eq:history-quantities`).
   have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
   have _ := @StoppingTerms.historyVolume
+  -- At B₀ ≥ 0 and κ ≥ κ_c + 1 the last density supplies the boundary estimate by
+  -- Core `eq:countable`. It remains to control the regular and action terms on the support.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
   -- On the selected last density, combine the three estimates on the support and integrate
   -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
   -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
@@ -439,6 +410,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- On the post-operation density of the chosen run, the chain comparison and the count
   -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
   have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- On the selected run take s = t₀.expNegConst. The same credits give the fixed
+  -- witness and the sum with the continued volume before grouping by label.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
   sorry
 
 open Filter Topology in

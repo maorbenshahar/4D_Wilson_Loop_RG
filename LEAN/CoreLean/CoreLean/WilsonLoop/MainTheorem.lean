@@ -75,10 +75,8 @@ of choice, for the filter `ZeroCouplingSetting.wlRegime`, the infimum of three:
   then `a^v_0` below bounds in terms of them (the proof of `thm:minimiser`, "Constants"):
   `ZeroCouplingSetting.minimiserThresholds`, the settings with `eM₁ ≥ e₀`, `R₂ ≥ R₀` and
   `a^v_0 ≤ ā₀(eM₁, R₂)`;
-* `a^v_1` is chosen after `a^v_0`, with `2 B₃ a^v_1 ≤ a^v_0` (`thm:minimiser`), so it is small
-  with `a^v_0`.  `ZeroCouplingSetting.regime` is the settings with `M` beyond a number which does
-  not depend on the setting (no condition on `a^v_1`; the statements take the regularity constant
-  `ε₁` of the data small instead);
+* `a^v_1` is chosen after `a^v_0`, and it is small: `ZeroCouplingSetting.regime`, the settings with
+  `2 B₃ a^v_1` below and `M` beyond numbers which do not depend on the setting;
 * stage 3 chooses `M` after all these numbers: `ZeroCouplingSetting.largeBlock`.  Among its lower
   bounds is the layer condition `M_c ≥ L (R₂ + 1) M₁` of Core `eq:layer-condition` with
   `M ≥ L² M_c`.
@@ -132,7 +130,7 @@ theorem exists_isWLConstruction_boundAndLimit_of_window [ConnectedSpace G.carrie
 for the construction of [WL].  For every `Λ_* ≥ 2` and every odd blocking factor
 `L ≥ L₀(Λ_*) = max(2^52, 4 Λ_*² L₀^×)` ([WL] `eq:blocking-factor-condition`), at every setting `P`
 of the coefficients at zero coupling whose numbers of Core `thm:minimiser` are beyond thresholds
-(`M₁` and `R₂` large, then `a^v_0` small) and whose block size is large after
+(`M₁` and `R₂` large, then `a^v_0` small, then `a^v_1` small) and whose block size is large after
 these numbers (`ZeroCouplingSetting.wlRegime`, the order of choice of [WL] Appendix A),
 there are constants `T` of the terms (`TermConstants`), constants `PC` of the construction,
 coefficients `β^c` of the second family, run data `𝔇` and an RG construction which is the

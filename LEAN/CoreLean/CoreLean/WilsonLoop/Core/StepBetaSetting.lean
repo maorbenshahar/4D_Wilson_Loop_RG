@@ -160,9 +160,10 @@ be compared on the first chain (Core `thm:minimiser`, `lem:average-domain`,
 `thm:fluctuation-coordinates`). First choose the regularity constant, then the cut-off. -/
 theorem eventually_exists_isStepComparison [ConnectedSpace G.carrier]
     (P' : ZeroCouplingSetting G L) :
-    ∀ᶠ P in regime G L, ∃ α, ∃ θ > 0, P.IsStepComparison P' α θ := by
-  filter_upwards [eventually_le_pow_e G L (P'.K.R₂ * P'.K.M₁),
-    eventually_mapsTo_chainRegularLevel, eventually_fieldAverage_chainMovedMinimiser]
+    ∀ᶠ P in blockRegime G L, ∃ α, ∃ θ > 0, P.IsStepComparison P' α θ := by
+  filter_upwards [eventually_le_pow_e_blockRegime G L (P'.K.R₂ * P'.K.M₁),
+    eventually_mapsTo_chainRegularLevel_blockRegime,
+    eventually_fieldAverage_chainMovedMinimiser_blockRegime]
     with P hM ⟨a, ha, hmap⟩ ⟨c, hc, hmove⟩
   have hL := P.odd_L.pos
   obtain ⟨b, hb, hd, hd'⟩ := exists_common_torusStepThreshold P.isLogRadius P'.isLogRadius
@@ -368,7 +369,7 @@ theorem exists_stepBeta_eq [ConnectedSpace G.carrier] (P P' : ZeroCouplingSettin
     ∃ θ > (0 : ℝ), ∀ (ϑ g : ℕ → ℝ) (n : ℕ),
       (∀ i ≤ n, 0 < g i ∧ 0 < ϑ i ∧ ϑ i ≤ θ) →
       ∀ j ≤ n + 1, P.stepBeta ϑ g j = P'.stepBeta ϑ g j := by
-  obtain ⟨Mc, hMc⟩ := eventually_regime_iff.mp (eventually_exists_isStepComparison P')
+  obtain ⟨Mc, hMc⟩ := eventually_blockRegime_iff.mp (eventually_exists_isStepComparison P')
   have he : P.e ≤ P.e + Mc := Nat.le_add_right _ _
   have hpow : Mc ≤ L ^ (P.e + Mc) :=
     (Nat.lt_pow_self P.K.one_lt_L).le.trans

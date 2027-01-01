@@ -38,6 +38,10 @@ distinguish two cases: within the spacing of the first site the hypothesis appli
 the distance is at least the fraction `1/L` of the unit of the block, so that twice the supremum is
 enough.
 
+The hypothesis `HolderAt` of `Transports.local_holder` in `DivergenceConversion` requires the
+bound at each scale at all sites. Here the first site determines the scale, so the hypothesis
+at a larger scale need not hold.
+
 `WilsonLoop.HolderBoundOn` is the Hölder half of the condition in one unit on finite sets of sites
 (`LayerHolderBound.holderBoundOn`).
 
@@ -191,6 +195,95 @@ theorem sq_mul_norm_le (h : LayerHolderBound S V f β α) {x y : Fine}
 
 /-! ### The local Hölder norm -/
 
+/-- Within the spacing of `x`, use `S-eq:holder-curvature` at `x` and change transports. -/
+theorem norm_Ad_hol_sub_le_of_near (h : LayerHolderBound S V f β α)
+    {U₀ : Config N (SequenceAverages.N0 S)} (hβ : 0 ≤ β) (hβ₁ : β ≤ 1) {i : ι} {x x' y : Fine}
+    {γ : List (Bond (SequenceAverages.N0 S))} (hγ : IsShortest x x' γ)
+    (hx : vectorBlockSpacing S y ≤ S.L * vectorBlockSpacing S x)
+    (hx' : vectorBlockSpacing S y ≤ S.L * vectorBlockSpacing S x')
+    (hd : a0 S * d1 x x' ≤ vectorBlockSpacing S y)
+    (hnear : a0 S * d1 x x' ≤ vectorBlockSpacing S x)
+    (hT : ‖Ad (V.hol γ) (f i x') - Ad (U₀.hol γ) (f i x')‖ ≤
+      a0 S * d1 x x' / vectorBlockSpacing S y * ‖f i x'‖) :
+    vectorBlockSpacing S y ^ 2 * ‖Ad (U₀.hol γ) (f i x') - f i x‖ ≤
+      2 * S.L ^ 3 * α * (a0 S * d1 x x' / vectorBlockSpacing S y) ^ β := by
+  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
+  have hα := h.nonneg i
+  have hax := vectorBlockSpacing_pos S x
+  have hay := vectorBlockSpacing_pos S y
+  have hd₀ : 0 ≤ a0 S * d1 x x' := mul_nonneg (a0_pos S).le (Nat.cast_nonneg _)
+  have hfx' := h.sq_mul_norm_le hx' i
+  set q := a0 S * d1 x x' / vectorBlockSpacing S y with hq
+  have hq₀ : 0 ≤ q := div_nonneg hd₀ hay.le
+  have hq₁ : q ≤ 1 := (div_le_one hay).2 hd
+  have hqβ : q ≤ q ^ β := Real.self_le_rpow_of_le_one hq₀ hq₁ hβ₁
+  have hL₃ : (S.L : ℝ) ^ 2 ≤ S.L ^ 3 := pow_le_pow_right₀ hL (by norm_num)
+  have hratio : a0 S * d1 x x' / vectorBlockSpacing S x ≤ S.L * q := by
+    rw [hq, ← mul_div_assoc, div_le_div_iff₀ hax hay]
+    calc a0 S * d1 x x' * vectorBlockSpacing S y
+        ≤ a0 S * d1 x x' * (S.L * vectorBlockSpacing S x) := mul_le_mul_of_nonneg_left hx hd₀
+      _ = _ := by ring
+  have hrβ : (a0 S * d1 x x' / vectorBlockSpacing S x) ^ β ≤ S.L * q ^ β :=
+    calc _ ≤ (S.L * q) ^ β := Real.rpow_le_rpow (div_nonneg hd₀ hax.le) hratio hβ
+      _ = (S.L : ℝ) ^ β * q ^ β := Real.mul_rpow (by positivity) hq₀
+      _ ≤ _ := mul_le_mul_of_nonneg_right (Real.rpow_le_self_of_one_le hL hβ₁) (by positivity)
+  have h₁ : vectorBlockSpacing S y ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖ ≤
+      S.L ^ 3 * α * q ^ β :=
+    calc _ ≤ (S.L * vectorBlockSpacing S x) ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖ := by gcongr
+      _ = S.L ^ 2 * (vectorBlockSpacing S x ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖) := by ring
+      _ ≤ S.L ^ 2 * (α * (S.L * q ^ β)) := mul_le_mul_of_nonneg_left
+        ((h.holder i x x' γ hγ hnear).trans (mul_le_mul_of_nonneg_left hrβ hα)) (by positivity)
+      _ = _ := by ring
+  have h₂ : vectorBlockSpacing S y ^ 2 * ‖Ad (V.hol γ) (f i x') - Ad (U₀.hol γ) (f i x')‖ ≤
+      S.L ^ 3 * α * q ^ β :=
+    calc _ ≤ vectorBlockSpacing S y ^ 2 * (q * ‖f i x'‖) := by gcongr
+      _ = q * (vectorBlockSpacing S y ^ 2 * ‖f i x'‖) := by ring
+      _ ≤ q ^ β * (S.L ^ 3 * α) := mul_le_mul hqβ
+        (hfx'.trans (mul_le_mul_of_nonneg_right hL₃ hα)) (by positivity) (by positivity)
+      _ = _ := by ring
+  calc _ ≤ vectorBlockSpacing S y ^ 2 * (‖Ad (V.hol γ) (f i x') - f i x‖ +
+        ‖Ad (V.hol γ) (f i x') - Ad (U₀.hol γ) (f i x')‖) := by
+        gcongr
+        rw [add_comm, norm_sub_rev (Ad (V.hol γ) (f i x'))]
+        exact norm_sub_le_norm_sub_add_norm_sub _ _ _
+    _ ≤ _ := by
+        rw [mul_add]
+        linarith only [h₁, h₂]
+
+/-- Beyond the spacing of `x`, twice the supremum gives the transported difference bound
+of `S-lem:holder-landau` since the distance is at least `a(y) / L`. -/
+theorem norm_Ad_hol_sub_le_of_far {U₀ : Config N (SequenceAverages.N0 S)}
+    (hU₀ : LatticeKappa.IsGField G U₀) (hβ₁ : β ≤ 1) {i : ι} {x x' y : Fine}
+    {γ : List (Bond (SequenceAverages.N0 S))}
+    (hfx : vectorBlockSpacing S y ^ 2 * ‖f i x‖ ≤ S.L ^ 2 * α)
+    (hfx' : vectorBlockSpacing S y ^ 2 * ‖f i x'‖ ≤ S.L ^ 2 * α)
+    (hd : a0 S * d1 x x' ≤ vectorBlockSpacing S y)
+    (hfar : vectorBlockSpacing S y ≤ S.L * (a0 S * d1 x x')) :
+    vectorBlockSpacing S y ^ 2 * ‖Ad (U₀.hol γ) (f i x') - f i x‖ ≤
+      2 * S.L ^ 3 * α * (a0 S * d1 x x' / vectorBlockSpacing S y) ^ β := by
+  have hα : 0 ≤ (S.L : ℝ) ^ 2 * α := (by positivity : (0 : ℝ) ≤ _).trans hfx
+  have hay := vectorBlockSpacing_pos S y
+  have hd₀ : 0 ≤ a0 S * d1 x x' := mul_nonneg (a0_pos S).le (Nat.cast_nonneg _)
+  set q := a0 S * d1 x x' / vectorBlockSpacing S y with hq
+  have hq₀ : 0 ≤ q := div_nonneg hd₀ hay.le
+  have hq₁ : q ≤ 1 := (div_le_one hay).2 hd
+  have hqβ : q ≤ q ^ β := Real.self_le_rpow_of_le_one hq₀ hq₁ hβ₁
+  have hq' : 1 ≤ S.L * q ^ β := by
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left hqβ (by positivity))
+    rw [hq, ← mul_div_assoc, one_le_div hay]
+    exact hfar
+  have hU : ‖Ad (U₀.hol γ) (f i x')‖ = ‖f i x'‖ :=
+    GaugeGroup.opNorm_Ad (WalkFamilies.hol_mem_G G fun t _ ↦ hU₀.val_mem t) _
+  calc _ ≤ vectorBlockSpacing S y ^ 2 * (‖f i x'‖ + ‖f i x‖) := by
+        gcongr
+        exact hU ▸ norm_sub_le _ _
+    _ ≤ 2 * S.L ^ 2 * α * 1 := by
+        rw [mul_add]
+        linarith only [hfx, hfx']
+    _ ≤ 2 * S.L ^ 2 * α * (S.L * q ^ β) :=
+      mul_le_mul_of_nonneg_left hq' (by rw [mul_assoc]; positivity)
+    _ = _ := by ring
+
 /-- **The transported difference on an expanded block, in the unit of the block**
 (`S-lem:holder-landau`, the proof): for `y` with `a(y) ≤ L a(x)`, `L a(x')` and two sites at a
 distance `d ≤ a(y)`, the transported difference of `f` with the transports of a `G`-valued field
@@ -206,66 +299,10 @@ theorem norm_Ad_hol_sub_le (h : LayerHolderBound S V f β α) {U₀ : Config N (
       a0 S * d1 x x' / vectorBlockSpacing S y * ‖f i x'‖) :
     vectorBlockSpacing S y ^ 2 * ‖Ad (U₀.hol γ) (f i x') - f i x‖ ≤
       2 * S.L ^ 3 * α * (a0 S * d1 x x' / vectorBlockSpacing S y) ^ β := by
-  have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  have hα := h.nonneg i
-  have hax := vectorBlockSpacing_pos S x
-  have hay := vectorBlockSpacing_pos S y
-  have hd₀ : 0 ≤ a0 S * d1 x x' := mul_nonneg (a0_pos S).le (Nat.cast_nonneg _)
-  have hfx := h.sq_mul_norm_le hx i
-  have hfx' := h.sq_mul_norm_le hx' i
-  set q := a0 S * d1 x x' / vectorBlockSpacing S y with hq
-  have hq₀ : 0 ≤ q := div_nonneg hd₀ hay.le
-  have hq₁ : q ≤ 1 := (div_le_one hay).2 hd
-  have hqβ : q ≤ q ^ β := Real.self_le_rpow_of_le_one hq₀ hq₁ hβ₁
-  have hL₃ : (S.L : ℝ) ^ 2 ≤ S.L ^ 3 := pow_le_pow_right₀ hL (by norm_num)
   by_cases hnear : a0 S * d1 x x' ≤ vectorBlockSpacing S x
-  · -- the hypothesis at `x`, and the change of the transports
-    have hratio : a0 S * d1 x x' / vectorBlockSpacing S x ≤ S.L * q := by
-      rw [hq, ← mul_div_assoc, div_le_div_iff₀ hax hay]
-      calc a0 S * d1 x x' * vectorBlockSpacing S y
-          ≤ a0 S * d1 x x' * (S.L * vectorBlockSpacing S x) := mul_le_mul_of_nonneg_left hx hd₀
-        _ = _ := by ring
-    have hrβ : (a0 S * d1 x x' / vectorBlockSpacing S x) ^ β ≤ S.L * q ^ β :=
-      calc _ ≤ (S.L * q) ^ β := Real.rpow_le_rpow (div_nonneg hd₀ hax.le) hratio hβ
-        _ = (S.L : ℝ) ^ β * q ^ β := Real.mul_rpow (by positivity) hq₀
-        _ ≤ _ := mul_le_mul_of_nonneg_right (Real.rpow_le_self_of_one_le hL hβ₁) (by positivity)
-    have h₁ : vectorBlockSpacing S y ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖ ≤
-        S.L ^ 3 * α * q ^ β :=
-      calc _ ≤ (S.L * vectorBlockSpacing S x) ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖ := by gcongr
-        _ = S.L ^ 2 * (vectorBlockSpacing S x ^ 2 * ‖Ad (V.hol γ) (f i x') - f i x‖) := by ring
-        _ ≤ S.L ^ 2 * (α * (S.L * q ^ β)) := mul_le_mul_of_nonneg_left
-          ((h.holder i x x' γ hγ hnear).trans (mul_le_mul_of_nonneg_left hrβ hα)) (by positivity)
-        _ = _ := by ring
-    have h₂ : vectorBlockSpacing S y ^ 2 * ‖Ad (V.hol γ) (f i x') - Ad (U₀.hol γ) (f i x')‖ ≤
-        S.L ^ 3 * α * q ^ β :=
-      calc _ ≤ vectorBlockSpacing S y ^ 2 * (q * ‖f i x'‖) := by gcongr
-        _ = q * (vectorBlockSpacing S y ^ 2 * ‖f i x'‖) := by ring
-        _ ≤ q ^ β * (S.L ^ 3 * α) := mul_le_mul hqβ
-          (hfx'.trans (mul_le_mul_of_nonneg_right hL₃ hα)) (by positivity) (by positivity)
-        _ = _ := by ring
-    calc _ ≤ vectorBlockSpacing S y ^ 2 * (‖Ad (V.hol γ) (f i x') - f i x‖ +
-          ‖Ad (V.hol γ) (f i x') - Ad (U₀.hol γ) (f i x')‖) := by
-          gcongr
-          rw [add_comm, norm_sub_rev (Ad (V.hol γ) (f i x'))]
-          exact norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ _ := by
-          rw [mul_add]
-          linarith only [h₁, h₂]
-  · -- beyond the spacing of `x` the quotient `q` is at least `1 / L`
-    have hq' : 1 ≤ S.L * q ^ β := by
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left hqβ (by positivity))
-      rw [hq, ← mul_div_assoc, one_le_div hay]
-      exact hx.trans (mul_le_mul_of_nonneg_left (not_le.1 hnear).le (by positivity))
-    have hU : ‖Ad (U₀.hol γ) (f i x')‖ = ‖f i x'‖ :=
-      GaugeGroup.opNorm_Ad (WalkFamilies.hol_mem_G G fun t _ ↦ hU₀.val_mem t) _
-    calc _ ≤ vectorBlockSpacing S y ^ 2 * (‖f i x'‖ + ‖f i x‖) := by
-          gcongr
-          exact hU ▸ norm_sub_le _ _
-      _ ≤ 2 * S.L ^ 2 * α * 1 := by
-          rw [mul_add]
-          linarith only [hfx, hfx']
-      _ ≤ 2 * S.L ^ 2 * α * (S.L * q ^ β) := by gcongr
-      _ = _ := by ring
+  · exact h.norm_Ad_hol_sub_le_of_near hβ hβ₁ hγ hx hx' hd hnear hT
+  · exact norm_Ad_hol_sub_le_of_far hU₀ hβ₁ (h.sq_mul_norm_le hx i) (h.sq_mul_norm_le hx' i)
+      hd (hx.trans (mul_le_mul_of_nonneg_left (not_le.1 hnear).le (by positivity)))
 
 /-- **The local Hölder norm at a neighbouring background** (`S-lem:holder-landau`, the proof, the
 bound of `‖K‖_{β,(-2),1}`): if `f` has the bound `α` with the transports of `W = e^{ia₀A}U₀`, where
