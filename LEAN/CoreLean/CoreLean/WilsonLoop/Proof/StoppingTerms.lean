@@ -43,6 +43,7 @@ estimates of a construction of [WL] with the labelled terms of its run
   `eq:history-quantities`, `eq:attached-weight`).
 * `StoppingTerms.TermBound`: [WL] `lem:term-bound`; `StoppingTerms.DressedLoopBoundWith`: its bound
   `eq:term-bound` alone, with any volumes of the components.
+* `StoppingTerms.NumeratorBoundWith`: the bound of the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` which it implies.
 * `StoppingTerms.LargeFieldWeight`: [WL] `prop:large-field-weight`.
 * `StoppingTerms.LeadingWordBound`: the bound of the leading words on `ℓ₀` (proof of
   [WL] `prop:nonvanishing`).
@@ -563,6 +564,14 @@ variable (T)
 /-- The numerator `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of a term. -/
 abbrev termNumerator (ℓ : T.expansion.Index) : ℂ := (T.mass ℓ : ℂ) * T.value ℓ
 
+/-- **The bound of the integrated numerators**: `|Z_ℓ ⟨Ŵ_ℓ⟩_ℓ| ≤ Z_ℓ e^B ∏_X e^{C_w P(X)}` for every
+term, with `C_w ≥ 0`.  The pointwise bound [WL] `eq:term-bound` implies it, and it suffices for the
+sums of [WL] `lem:old-component`. -/
+structure NumeratorBoundWith (P : ∀ ℓ, T.Component ℓ → ℕ) (B Cw : ℝ) : Prop where
+  norm_termNumerator_le : ∀ ℓ, ‖T.termNumerator ℓ‖ ≤
+    T.mass ℓ * (Real.exp B * ∏ X, Real.exp (Cw * P ℓ X))
+  weightConstant_nonneg : 0 ≤ Cw
+
 /-- The total mass `Z = ∑_ℓ Z_ℓ` of the terms ([WL] `sec:large-field-comparison`). -/
 def totalMass : ℝ := ∑' ℓ, T.mass ℓ
 
@@ -584,6 +593,13 @@ theorem eq_numerator_div : W = T.numerator / T.totalMass := by
   ring
 
 variable {T}
+
+/-- The bound `eq:term-bound` of the dressed loops, integrated against the terms. -/
+theorem DressedLoopBoundWith.numeratorBoundWith {P : ∀ ℓ, T.Component ℓ → ℕ} {B Cw : ℝ}
+    (h : T.DressedLoopBoundWith P B Cw) : T.NumeratorBoundWith P B Cw := by
+  refine ⟨fun ℓ ↦ ?_, h.weightConstant_nonneg⟩
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ)]
+  exact mul_le_mul_of_nonneg_left (h.norm_value_le ℓ) (mass_nonneg ℓ)
 
 theorem totalMass_nonneg : 0 ≤ T.totalMass :=
   tsum_nonneg mass_nonneg
@@ -631,18 +647,22 @@ theorem norm_le {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw) (hLF : T.LargeFie
     prod_attachedWeight_trivialTerm
     (fun ℓ _ ↦ hT.norm_value_le ℓ) hω.1 hω.2
 
-/-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable ([WL] `lem:term-bound`,
-`prop:large-field-weight`, with the volumes `P`). -/
-theorem DressedLoopBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
-    {B Cw Bh δ : ℝ} (hT : T.DressedLoopBoundWith P B Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+/-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable, from their bound
+`NumeratorBoundWith` and `prop:large-field-weight`, with the volumes `P`. -/
+theorem NumeratorBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B Cw Bh δ : ℝ} (hT : T.NumeratorBoundWith P B Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
     (hCw : Cw ≤ Bh) : Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ := by
   refine (((hLF.summable_and_tsum_le _
     (fun _ _ ↦ Real.one_le_exp (mul_nonneg hT.weightConstant_nonneg (Nat.cast_nonneg _)))
     (fun _ _ ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hCw (Nat.cast_nonneg _)))).1).mul_left
       (Real.exp B)).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
-  rw [termNumerator, norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ),
-    mul_left_comm]
-  exact mul_le_mul_of_nonneg_left (hT.norm_value_le ℓ) (mass_nonneg ℓ)
+  simpa only [mul_left_comm] using hT.norm_termNumerator_le ℓ
+
+/-- `NumeratorBoundWith.summable_norm_termNumerator` from the pointwise bound `eq:term-bound`. -/
+theorem DressedLoopBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B Cw Bh δ : ℝ} (hT : T.DressedLoopBoundWith P B Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+    (hCw : Cw ≤ Bh) : Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ :=
+  hT.numeratorBoundWith.summable_norm_termNumerator hLF hCw
 
 /-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable
 (`DressedLoopBoundWith.summable_norm_termNumerator`). -/
@@ -762,23 +782,17 @@ theorem oldComponentFactor_nonneg (B I CP p : ℝ) : 0 ≤ oldComponentFactor B 
   unfold oldComponentFactor
   positivity
 
-/-- **[WL] `lem:old-component`** (`eq:old-component`), with the volumes `P`: for a set `S` of
-terms other than `ℓ₀`, each with a component of history volume at least `p`,
-`∑_{ℓ ∈ S} Z_ℓ ≤ e^{-C_P p} δ_LF Z_{ℓ₀}` and
-`∑_{ℓ ∈ S} Z_ℓ |⟨Ŵ_ℓ⟩_ℓ| ≤ e^{B + I} e^{-(C_P - 1) p} δ_LF Z_{ℓ₀}`; here the two together, for the
-masses and the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms.
-
-[WL] assumes `B_h - C_w ≥ C_P` (the proof: "Each weight is at most `e^{B_h P(X)}`, and
-`B_h - C_w ≥ C_P`"), which gives the two hypotheses `C_P ≤ B_h` (for the first bound) and
-`C_P + C_w ≤ B_h + 1` (for the second), since `C_w ≥ 0`. -/
-theorem DressedLoopBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
-    {B I Cw Bh CP δ p : ℝ} (hT : T.DressedLoopBoundWith P (B + I) Cw)
-    (hLF : T.LargeFieldWeightWith P Bh δ) (hCP : 1 ≤ CP) (hBh : CP ≤ Bh)
-    (hCw : CP + Cw ≤ Bh + 1) {S : Set T.expansion.Index} (hS₀ : T.trivialTerm ∉ S)
-    (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
+/-- **The sums of [WL] `lem:old-component`** (`eq:old-component`) from the bound of the integrated
+numerators alone, with the volumes `P`: for a set `S` of terms other than `ℓ₀`, each with a
+component of history volume at least `p`, the sum over `S` of `|Z_ℓ| + |Z_ℓ ⟨Ŵ_ℓ⟩_ℓ|` is at most
+`(e^{-C_P p} + e^B e^{-(C_P - 1) p}) δ_LF Z_{ℓ₀}`; in [WL] `B = B_E + I_*` (`eq:term-bound`). -/
+theorem NumeratorBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B Cw Bh CP δ p : ℝ} (hT : T.NumeratorBoundWith P B Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+    (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) {S : Set T.expansion.Index}
+    (hS₀ : T.trivialTerm ∉ S) (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
     Summable (S.indicator fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ∧
       ∑' ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
-        oldComponentFactor B I CP p * δ * T.mass T.trivialTerm := by
+        oldComponentFactor B 0 CP p * δ * T.mass T.trivialTerm := by
   obtain ⟨h₁, h₁'⟩ := hLF.summable_and_tsum_indicator_le (zero_le_one.trans hCP)
     (fun _ _ ↦ 1) (fun _ _ ↦ le_rfl) (fun ℓ X ↦ Real.one_le_exp
       (mul_nonneg (sub_nonneg.2 hBh) (Nat.cast_nonneg (P ℓ X)))) hS₀ hS
@@ -790,21 +804,27 @@ theorem DressedLoopBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T
   simp only [Finset.prod_const_one, mul_one] at h₁ h₁'
   have hterm : ∀ ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
       S.indicator T.mass ℓ +
-        Real.exp (B + I) * S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, Real.exp (Cw * P ℓ X)) ℓ :=
-    fun ℓ ↦ by
-      by_cases h : ℓ ∈ S
-      · simp only [indicator_of_mem h, termNumerator, norm_mul, Complex.norm_real,
-          Real.norm_of_nonneg (mass_nonneg ℓ)]
-        have := mul_le_mul_of_nonneg_left (hT.norm_value_le ℓ) (mass_nonneg ℓ)
-        nlinarith
-      · simp [indicator_of_notMem h]
-  have hsum := h₁.add (h₂.mul_left (Real.exp (B + I)))
-  refine ⟨hsum.of_nonneg_of_le (indicator_nonneg fun ℓ _ ↦ by positivity) hterm, ?_⟩
-  refine ((hsum.of_nonneg_of_le (indicator_nonneg fun ℓ _ ↦ by positivity) hterm).tsum_le_tsum
-    hterm hsum).trans ?_
-  rw [h₁.tsum_add (h₂.mul_left _), tsum_mul_left, oldComponentFactor]
-  have := mul_le_mul_of_nonneg_left h₂' (Real.exp_pos (B + I)).le
-  nlinarith
+        Real.exp B * S.indicator (fun ℓ ↦ T.mass ℓ * ∏ X, Real.exp (Cw * P ℓ X)) ℓ := fun ℓ ↦ by
+    by_cases h : ℓ ∈ S
+    · simpa only [indicator_of_mem h, Real.norm_of_nonneg (mass_nonneg ℓ), mul_left_comm]
+        using add_le_add_right (hT.norm_termNumerator_le ℓ) _
+    · simp [indicator_of_notMem h]
+  have hsum := h₁.add (h₂.mul_left (Real.exp B))
+  have hS' := hsum.of_nonneg_of_le (indicator_nonneg fun ℓ _ ↦ by positivity) hterm
+  refine ⟨hS', (hS'.tsum_le_tsum hterm hsum).trans ?_⟩
+  rw [h₁.tsum_add (h₂.mul_left _), tsum_mul_left, oldComponentFactor, add_zero]
+  nlinarith [mul_le_mul_of_nonneg_left h₂' (Real.exp_pos B).le]
+
+/-- **[WL] `lem:old-component`** with the volumes `P`, from the pointwise bound `eq:term-bound`. -/
+theorem DressedLoopBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B I Cw Bh CP δ p : ℝ} (hT : T.DressedLoopBoundWith P (B + I) Cw)
+    (hLF : T.LargeFieldWeightWith P Bh δ) (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1)
+    {S : Set T.expansion.Index} (hS₀ : T.trivialTerm ∉ S) (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
+    Summable (S.indicator fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ∧
+      ∑' ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
+        oldComponentFactor B I CP p * δ * T.mass T.trivialTerm := by
+  simpa only [oldComponentFactor, add_zero] using
+    hT.numeratorBoundWith.summable_and_tsum_indicator_norm_le hLF hCP hBh hCw hS₀ hS
 
 /-- **[WL] `lem:old-component`** (`eq:old-component`), with the volumes `P`, from `lem:term-bound`
 (`DressedLoopBoundWith.summable_and_tsum_indicator_norm_le`). -/
