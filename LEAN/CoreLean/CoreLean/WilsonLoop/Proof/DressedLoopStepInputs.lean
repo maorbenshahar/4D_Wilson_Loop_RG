@@ -622,6 +622,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   -- (`eq:dressed-loop`), as the tags of the groups of the next step ask (`def:groups-of-step`)
   have _ := @PreCouplingConstants.eventually_enorm_insertionAt_le_madeSize.{0}
   have _ := @PreCouplingConstants.eventually_countable_and_isFullyDressedFormOf_keepGroups.{0}
+  have _ := @PreCouplingConstants.eventually_countable_and_isEndpointFormOf_keepGroups.{0}
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
