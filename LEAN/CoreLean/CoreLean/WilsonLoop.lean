@@ -777,6 +777,7 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBackground
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
