@@ -20,7 +20,7 @@ public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 
 `MultiscaleAverages.exists_straightLiftT_mem_lieC` says that the transposed lift, which is formed
 with the pairing of all matrices, preserves `𝔤ᶜ`. By duality this is the statement
-`exists_trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. One statement is open:
+`trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. One statement is open:
 `ChangeOfBase.exists_norm_defect_p_le` is the estimate of `p_Δ`, the last part of the proof of
 Supplement `lem:change-of-base`(iii).
 
@@ -61,14 +61,30 @@ theorem MultiscaleAverages.exists_straightLiftT_mem_lieC (G : GaugeGroup N)
         ∀ {g : Form1 N (nn h m k j)},
           (∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → g κ b ∈ G.lieC) →
           ∀ μ, straightLiftT V hj ⊤ g μ y ∈ G.lieC := by
-  obtain ⟨d, hd, H⟩ := exists_trace_straightLift_single_mul_eq_zero G hG h
-  refine ⟨d, hd, fun hj _ V hV y hP g hg μ ↦ ?_⟩
-  refine (GaugeGroup.mem_lieC_iff_forall_trace (GaugeGroup.lieInput_of_isClosed hG)).2 fun Z hZ ↦ ?_
-  exact trace_straightLiftT_mul_eq_zero hj fun κ b hb ↦ H hj hV y hP μ Z hZ κ b _ (hg κ b hb)
+  obtain ⟨d, hd, hd'⟩ := exists_liftRadius N h
+  exact ⟨d, hd, fun hj _ _ hV _ hP _ hg μ ↦
+    straightLiftT_mem_lieC (GaugeGroup.lieInput_of_isClosed hG) hj hV hd.le hd' hP hg μ⟩
 
 namespace WilsonLoop
 
 variable {G : GaugeGroup N}
+
+/-- A bond is an interior bond of a set which contains the sites within two steps of its first
+end. -/
+theorem mem_innerBondsIn_of_dinf_le {n : ℕ} [NeZero n] {D : Finset (Site n)} {x : Site n}
+    (key : ∀ w, dinf w x ≤ 2 → w ∈ D) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D := by
+  have h₁ (ν : Fin 4) (w : Site n) : dinf (w + unit _ ν) w ≤ 1 := dinf_add_unit w ν
+  have h₂ (ν : Fin 4) (w : Site n) : dinf (w - unit _ ν) w ≤ 1 := dinf_sub_unit w ν
+  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨key _ (by simp), key _ ?_,
+    key _ ?_, key _ ?_⟩, plaqCorners_subset_iff.2 ⟨key _ ?_, key _ ?_, key _ ?_, key _ ?_⟩⟩
+  · exact (h₁ _ _).trans (by omega)
+  · exact (h₁ _ _).trans (by omega)
+  · exact (dinf_triangle _ (x + unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₁ _ _))
+  · exact (h₂ _ _).trans (by omega)
+  · simp
+  · exact (dinf_triangle _ (x - unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₂ _ _))
+  · rw [sub_add_cancel]
+    exact (h₁ _ _).trans (by omega)
 
 namespace ChangeOfBase
 
@@ -166,21 +182,9 @@ theorem mem_X_of_dinf_le {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
 
 /-- The bonds which the transposed lift reads are interior bonds of `X`. -/
 theorem mem_innerBondsIn_X {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
-    (hx : dinf x (liftSite z) ≤ 9 * h + 3) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D.X := by
-  have key {w : Site Fine} (hw : dinf w x ≤ 2) : w ∈ D.X :=
-    mem_X_of_dinf_le hz ((dinf_triangle w x _).trans (by omega))
-  have h₁ (ν : Fin 4) (w : Site Fine) : dinf (w + unit _ ν) w ≤ 1 := dinf_add_unit w ν
-  have h₂ (ν : Fin 4) (w : Site Fine) : dinf (w - unit _ ν) w ≤ 1 := dinf_sub_unit w ν
-  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨key (by simp), key ?_, key ?_,
-    key ?_⟩, plaqCorners_subset_iff.2 ⟨key ?_, key ?_, key ?_, key ?_⟩⟩
-  · exact (h₁ _ _).trans (by omega)
-  · exact (h₁ _ _).trans (by omega)
-  · exact (dinf_triangle _ (x + unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₁ _ _))
-  · exact (h₂ _ _).trans (by omega)
-  · simp
-  · exact (dinf_triangle _ (x - unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₂ _ _))
-  · rw [sub_add_cancel]
-    exact (h₁ _ _).trans (by omega)
+    (hx : dinf x (liftSite z) ≤ 9 * h + 3) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D.X :=
+  mem_innerBondsIn_of_dinf_le (fun w hw ↦
+    mem_X_of_dinf_le hz ((dinf_triangle w x _).trans (by omega))) κ
 
 variable (D) in
 /-- The form `p''` has its values in `𝔤ᶜ` at the interior bonds

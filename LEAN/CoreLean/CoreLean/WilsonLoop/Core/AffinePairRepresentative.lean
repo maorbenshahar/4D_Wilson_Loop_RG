@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.TwistForms
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
+import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # Representatives on the affine disc of a regular family
@@ -20,8 +21,12 @@ At a real point of Supplement `def:regular-families`, keep the configuration of 
   `η * ‖w‖ ≤ 1` given the two local bounds and Lie algebra membership of the correction.
 * `IsRegularFamily.pullBack_rep_comb` applies this to the averaged field and the pull-back.
   `IsRegularFamily.pullBack_rep_comb_of_univ` uses correction forms on the full coarse torus.
+* `IsRegularFamily.mem_pairSpace₂_affine`: the affine line of pairs through the pull-back lies in
+  `𝔘^{c,A}_j(X; α₀, α₁)` on the closed disc.
 * `IsRegularFamily.norm_sub_le_of_pullBack_comb` applies the Schwarz estimate to the resulting
-  disc, up to a gauge transformation at one.
+  disc, up to a gauge transformation at one. `IsRegularFamily.norm_sub_le_of_defect` writes the
+  pair at one as the pull-back plus the correction of the current, for a compact connected group;
+  `IsRegularFamily.norm_sub_le_of_defect_univ` takes correction forms on the full coarse torus.
 
 ## Implementation notes
 
@@ -212,6 +217,38 @@ theorem pullBack_rep_comb (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U 
   exact pairSpaceRep_comb_of_divergenceFormsOn hj hA (h.pullBack_rep _ ht')
     (h.real_pullForms t ht) hD hmem w hw
 
+/-- **The affine disc of pairs at a real point of a regular family** (Supplement
+`lem:regular-real-points`(iii)): if the correction `D` has zero first form and its five numbers
+are at most `ηα₀/4`, the pairs with the configuration of the pull-back and the current
+`f^A_{Π𝔰} + w f^A_D` lie in `𝔘^{c,A}_j(X; α₀, α₁)` for `η|w| ≤ 1`. For `η = 0` this is every `w`.
+The values of the current of `D` in `𝔤ᶜ` are assumed at every bond of `X`, since the five numbers
+see the interior bonds only. -/
+theorem mem_pairSpace₂_affine (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U F)
+    (ht : t ∈ Set.Icc (-2 : ℝ) 2) (hj : j ≤ A.k) (hA : D.A = 0)
+    (hD : DivergenceFormsOn A hG QA.βd X (s.twoRunAverage U) j (η * α₀ / 4)
+      (D.second (s.twoRunAverage U)) D.K D.ψ D.p)
+    (hmem : ∀ b : XBonds A X, restrictForm A X (D.second (s.twoRunAverage U)) b ∈ G.lieC)
+    (w : ℂ) (hw : η * ‖w‖ ≤ 1) :
+    (((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).1,
+      ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).2 +
+        w • restrictForm A X (D.second (s.twoRunAverage U))) ∈ pairSpace₂ QA j X α₀ α₁ := by
+  rw [← BaseForms.pairOn_comb_of_A_eq_zero hA]
+  exact ⟨_, _, h.pullBack_rep_comb ht hj hA hD hmem w hw⟩
+
+/-- The current of correction forms on the full coarse torus has its values in `𝔤ᶜ` at every bond
+of `X` (Supplement `lem:regular-real-points`(iii)). The average `M(U)` has its values in `G` on
+the bonds of `X`, as the real part of the pull-back; the backward links are assumed. -/
+theorem restrictForm_secondEntry_mem_lieC (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U F)
+    {T : SecondEntryForms N (SequenceAverages.N0 A)}
+    (hT : T.IsFormOf G (aC A) (s.twoRunAverage U) Finset.univ
+      (fun b ↦ T.secondEntry (aC A) (s.twoRunAverage U) b.1.1 b.1.2))
+    (hbw : ∀ b : XBonds A X, ∀ ν, s.twoRunAverage U ν (b.val.2 - unit _ ν) ∈ G.carrier)
+    (b : XBonds A X) :
+    restrictForm A X (T.secondEntry (aC A) (s.twoRunAverage U)) b ∈ G.lieC :=
+  -- The real part is independent of the family parameter.
+  hT.secondEntry_mem_lieC hG (mem_innerBondsIn_univ b.val)
+    ((h.pullBack_rep _ I_mem_ball_four).real_mem b) (hbw b)
+
 /-- **The affine representatives from full-torus correction forms** in Supplement
 `lem:regular-real-points`(iii). The field on the bonds of `X` comes from the pull-back. Only
 the backward links at their first ends need a further check, as supplied by the neighbourhood
@@ -230,13 +267,9 @@ theorem pullBack_rep_comb_of_univ [NeZero (hS A)] [NeZero A.mT]
       (((s.pullForms U Lt (F t)).comb w { A := 0, K := T.K, ψ := T.ψ, p := T.p }).pairOn X
         (s.twoRunAverage U))
       (restrictSupport A (fineSet A X) (s.twoRunAverage U))
-      (restrictForm A X (s.pullForms U Lt (F t)).A) := by
-  refine h.pullBack_rep_comb (D := { A := 0, K := T.K, ψ := T.ψ, p := T.p }) ht hj rfl
-    (hT.divergenceFormsOn_of_univ hs hG X) ?_ w hw
-  intro b
-  -- The real part is independent of the family parameter.
-  exact hT.secondEntry_mem_lieC hG (mem_innerBondsIn_univ b.val)
-    ((h.pullBack_rep _ I_mem_ball_four).real_mem b) (hbw b)
+      (restrictForm A X (s.pullForms U Lt (F t)).A) :=
+  h.pullBack_rep_comb (D := { A := 0, K := T.K, ψ := T.ψ, p := T.p }) ht hj rfl
+    (hT.divergenceFormsOn_of_univ hs hG X) (h.restrictForm_secondEntry_mem_lieC hT hbw) w hw
 
 /-- Supplement `lem:regular-real-points`(iv) for the line of (iii). The estimate compares the
 pull-back at zero to the gauge transform at one. Identifying that transform with the pair
@@ -261,11 +294,72 @@ theorem norm_sub_le_of_pullBack_comb {E : Type*} [NormedAddCommGroup E] [NormedS
       f ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U))‖ ≤
         2 * Ccb * α₁ * (a0 A / sp A.L A.k j) ^ βΔ * B := by
   rw [BaseForms.pairOn_comb_of_A_eq_zero hA, one_smul]
-  refine hf.norm_sub_le_of_affine_pair_regularDisc hGc hC₀ hC hβ ?_ hB hinv hv
-  intro w hw
-  have hr := h.pullBack_rep_comb ht hj hA hD hmem w hw.le
-  rw [BaseForms.pairOn_comb_of_A_eq_zero hA] at hr
-  exact ⟨_, _, hr⟩
+  exact hf.norm_sub_le_of_affine_pair_regularDisc hGc hC₀ hC hβ
+    (fun w hw ↦ h.mem_pairSpace₂_affine ht hj hA hD hmem w hw.le) hB hinv hv
+
+/-- **The Schwarz estimate at a real point of a regular family** (Supplement
+`lem:regular-real-points`(iv)), for a compact connected group: a function on
+`𝔘^{c,A}_j(X; α₀, α₁)`, holomorphic, bounded by `B` and invariant under the gauge transformations
+of the sites of `X` with values in `G`, changes by at most `2C_cb α₁ (a₀/a_j)^{β_Δ} B` between
+the pull-back and the transform by `v` of the pull-back with the current of `D` added. The bound
+of `D` and the gauge transformation `v` are assumed here (expected from
+`lem:change-of-base`(i), (iii)). -/
+theorem norm_sub_le_of_defect [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {f : RetainedSmallField.PairOn (N := N) A X → E}
+    {v : Site (SequenceAverages.N0 A) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {B Ccb βΔ : ℝ}
+    (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U F)
+    (ht : t ∈ Set.Icc (-2 : ℝ) 2) (hj : j ≤ A.k) (hA : D.A = 0)
+    (hD : DivergenceFormsOn A hG QA.βd X (s.twoRunAverage U) j
+      (Ccb * α₁ * (a0 A / sp A.L A.k j) ^ βΔ * α₀ / 4) (D.second (s.twoRunAverage U))
+      D.K D.ψ D.p)
+    (hmem : ∀ b : XBonds A X, restrictForm A X (D.second (s.twoRunAverage U)) b ∈ G.lieC)
+    (hC₀ : 0 ≤ Ccb * α₁) (hC : Ccb * α₁ ≤ 1 / 2) (hβ : 0 ≤ βΔ)
+    (hf : HolomorphicOnSet (pairCoords A) (PairManifold A G X) (pairSpace₂ QA j X α₀ α₁) f)
+    (hB : ∀ p ∈ pairSpace₂ QA j X α₀ α₁, ‖f p‖ ≤ B)
+    (hinv : ∀ p ∈ pairSpace₂ QA j X α₀ α₁, ∀ u, (∀ x ∈ fineSet A X, u x ∈ G.carrier) →
+      f (gaugePair A u p) = f p)
+    (hv : ∀ x ∈ fineSet A X, v x ∈ G.carrier) :
+    ‖f (gaugePair A v (X := X) (((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).1,
+        ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).2 +
+          restrictForm A X (D.second (s.twoRunAverage U)))) -
+      f ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U))‖ ≤
+        2 * Ccb * α₁ * (a0 A / sp A.L A.k j) ^ βΔ * B := by
+  simpa only [BaseForms.pairOn_comb_of_A_eq_zero hA, one_smul] using
+    h.norm_sub_le_of_pullBack_comb ht hj hA hD hmem G.carrier_le_complexified hC₀ hC hβ hf hB
+      hinv hv
+
+/-- **The Schwarz estimate from full-torus correction forms** (Supplement
+`lem:regular-real-points`(iv)): `norm_sub_le_of_defect` for the forms `T = (K_Δ, ψ_Δ, p_Δ)` of
+`lem:change-of-base`(iii), given on the full coarse torus. Their values in `𝔤ᶜ` and their five
+numbers on `X` follow from those on the torus and from the values of `M(U)` in `G` at the backward
+links, which are assumed. -/
+theorem norm_sub_le_of_defect_univ [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+    [NeZero (hS A)] [NeZero A.mT] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+    {f : RetainedSmallField.PairOn (N := N) A X → E}
+    {v : Site (SequenceAverages.N0 A) → (Matrix (Fin N) (Fin N) ℂ)ˣ}
+    {T : SecondEntryForms N (SequenceAverages.N0 A)} {B Ccb βΔ : ℝ}
+    (h : s.IsRegularFamily QA QB Lt j X α₀ α₁ αr U F)
+    (ht : t ∈ Set.Icc (-2 : ℝ) 2) (hj : j ≤ A.k)
+    (hT : T.IsFormOf G (aC A) (s.twoRunAverage U) Finset.univ
+      (fun b ↦ T.secondEntry (aC A) (s.twoRunAverage U) b.1.1 b.1.2))
+    (hs : T.IsOfSizeOn (S := ChangeOfBase.grid (hS A) A.mT A.k) (s.twoRunAverage U)
+      Finset.univ Finset.univ j QA.βd (Ccb * α₁ * (a0 A / sp A.L A.k j) ^ βΔ * α₀ / 4))
+    (hbw : ∀ b : XBonds A X, ∀ ν, s.twoRunAverage U ν (b.val.2 - unit _ ν) ∈ G.carrier)
+    (hC₀ : 0 ≤ Ccb * α₁) (hC : Ccb * α₁ ≤ 1 / 2) (hβ : 0 ≤ βΔ)
+    (hf : HolomorphicOnSet (pairCoords A) (PairManifold A G X) (pairSpace₂ QA j X α₀ α₁) f)
+    (hB : ∀ p ∈ pairSpace₂ QA j X α₀ α₁, ‖f p‖ ≤ B)
+    (hinv : ∀ p ∈ pairSpace₂ QA j X α₀ α₁, ∀ u, (∀ x ∈ fineSet A X, u x ∈ G.carrier) →
+      f (gaugePair A u p) = f p)
+    (hv : ∀ x ∈ fineSet A X, v x ∈ G.carrier) :
+    ‖f (gaugePair A v (X := X) (((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).1,
+        ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U)).2 +
+          restrictForm A X (T.secondEntry (aC A) (s.twoRunAverage U)))) -
+      f ((s.pullForms U Lt (F t)).pairOn X (s.twoRunAverage U))‖ ≤
+        2 * Ccb * α₁ * (a0 A / sp A.L A.k j) ^ βΔ * B :=
+  h.norm_sub_le_of_defect (D := { A := 0, K := T.K, ψ := T.ψ, p := T.p }) ht hj rfl
+    (hT.divergenceFormsOn_of_univ hs hG X) (h.restrictForm_secondEntry_mem_lieC hT hbw)
+    hC₀ hC hβ hf hB hinv hv
 
 end Lattices.SeqDom.IsLocalShift.IsRegularFamily
 

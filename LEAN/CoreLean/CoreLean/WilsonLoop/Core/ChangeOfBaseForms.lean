@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.RelativeAverageLevels
+public import CoreLean.WilsonLoop.Core.AdStableCurves
 public import CoreLean.WilsonLoop.Core.AverageGaugeField
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.FinerGauge
@@ -119,8 +120,8 @@ end MultiscaleAverages
 theorem RelativeAverage.blockAvg_mem_lieC (hG : G.LieInput) {n h : ℕ} [NeZero n] {V : Config N n}
     {y : Site n} (hT : ∀ x, trans V y h x ∈ G.carrier) {l : Form0 N n}
     (hl : ∀ x : Pts h, l (ofs y (offP h x)) ∈ G.lieC) : blockAvg V l y h ∈ G.lieC :=
-  (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).sum_mem fun x _ ↦
-    G.Ad_mem_lieC_of_mem_carrier (hT x) (hl x))
+  blockAvg_mem_of_adStabilizer (W := G.lieCSubmodule hG)
+    (fun x ↦ GaugeGroup.carrier_le_adStabilizer_lieC hG (hT x)) hl
 
 /-- A block average is bounded by the supremum of the form on the block where the transports
 lie in `G` (Core `eq:block-average`). -/
@@ -155,6 +156,14 @@ theorem D0_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {ψ :
     (hψ' : ψ (x + unit n μ) ∈ G.lieC) : D0 a U ψ μ x ∈ G.lieC :=
   (G.lieCSubmodule hG).smul_mem _
     ((G.lieCSubmodule hG).sub_mem (G.Ad_mem_lieC_of_mem_carrier hU hψ') hψ)
+
+/-- `D_U A` has its values in `𝔤ᶜ` at a plaquette where the links it reads lie in `G`
+(Core `def:differences`). -/
+theorem D1_mem_lieC (hG : G.LieInput) {n : ℕ} {a : ℂ} {U : Config N n} {A : Form1 N n}
+    {μ ν : Fin 4} {x : Site n} (hU : ∀ κ, U κ x ∈ G.carrier) (hA : ∀ κ, A κ x ∈ G.lieC)
+    (hA' : ∀ κ κ', A κ (x + unit n κ') ∈ G.lieC) : D1 a U A μ ν x ∈ G.lieC :=
+  (G.lieCSubmodule hG).sub_mem (D0_mem_lieC hG (hU μ) (hA ν) (hA' ν μ))
+    (D0_mem_lieC hG (hU ν) (hA μ) (hA' μ ν))
 
 namespace WilsonLoop
 

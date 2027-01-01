@@ -19,11 +19,14 @@ complex subspace which is stable under the adjoint action of the links, and the 
 
 * `GaugeGroup.traceComplement`, `GaugeGroup.mem_lieC_iff_forall_trace`: the complement of `𝔤ᶜ` for
   the trace form; its complement is `𝔤ᶜ`.
-* `MultiscaleAverages.exists_straightLift_mem_of_adStabilizer`: the torus lift preserves the
-  subspaces which are stable under the adjoint action of the links.
-* `MultiscaleAverages.exists_trace_straightLift_single_mul_eq_zero`: the case of the complement.
-* `MultiscaleAverages.trace_straightLiftT_mul_eq_zero`: the duality with the transposed lift, which
-  gives `MultiscaleAverages.exists_straightLiftT_mem_lieC`.
+* `MultiscaleAverages.straightLift_mem_of_adStabilizer`: the torus lift preserves the subspaces
+  which are stable under the adjoint action of the links.
+* `MultiscaleAverages.trace_straightLift_single_mul_eq_zero`: the case of the complement.
+* `MultiscaleAverages.trace_straightLiftT_mul_eq_zero`: the duality with the transposed lift.
+* `MultiscaleAverages.straightLiftT_mem_lieC`: the transposed lift preserves `𝔤ᶜ`.
+
+The plaquettes are at most `ω` with `2^{12} √N L² ω ≤ 1`. The forms `exists_…` have a threshold
+which depends on `N` and `h` only.
 
 ## Implementation notes
 
@@ -122,31 +125,33 @@ theorem regB_union_subset_boxR (hj : j < k) {c : Site (nn h m k j)} {w : Site (n
   have := abs_le.1 (GridMaps.dinf_le_iff_vma.1 hd i)
   constructor <;> push_cast at this ⊢ <;> omega
 
-/-- **The torus lift preserves the subspaces which are stable under the adjoint action of the
-links** (Supplement `lem:form-lift`(iv)). The threshold depends on `N` and `h` only, and the bound
-on the plaquettes concerns the box of radius `5L` about the bond which carries the argument. -/
-theorem exists_straightLift_mem_of_adStabilizer (N h : ℕ) :
-    ∃ d : ℝ, 0 < d ∧ ∀ {m k j : ℕ} (hj : j < k)
-        {W : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)} {V : Config N (nn h m k j)},
-        V.IsGaugeField → (∀ ν z, V ν z ∈ W.adStabilizer) → ∀ (y : Site (nn h m k (j + 1))),
-        PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
-          (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) d →
-        ∀ (μ : Fin 4), ∀ X ∈ W, ∀ κ b, straightLift V hj ⊤ (single1 μ y X) κ b ∈ W := by
+/-- A radius with `2^{12} √N L² d ≤ 1`, for the statements below with a threshold which depends on
+`N` and `h` only. -/
+theorem exists_liftRadius (N h : ℕ) :
+    ∃ d : ℝ, 0 < d ∧ 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * d ≤ 1 := by
   have hs := Real.sqrt_nonneg (N : ℝ)
-  set d : ℝ := (4096 * (Real.sqrt N + 1) * (2 * h + 1) ^ 2)⁻¹
-  have hd : 0 < d := by positivity
-  have hd₁ : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * d ≤ 1 := by
-    rw [← div_eq_mul_inv, div_le_one (by positivity)]
-    gcongr
-    linarith
-  have hd₂ : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * d) ≤ 1 / 32 := by
-    have e : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * d) =
-        4096 * Real.sqrt N * (2 * h + 1) ^ 2 * d / 1024 := by ring
+  refine ⟨(4096 * (Real.sqrt N + 1) * (2 * h + 1) ^ 2)⁻¹, by positivity, ?_⟩
+  rw [← div_eq_mul_inv, div_le_one (by positivity)]
+  gcongr
+  linarith
+
+/-- **The torus lift preserves the subspaces which are stable under the adjoint action of the
+links** (Supplement `lem:form-lift`(iv)), for plaquettes at most `ω` with `2^{12} √N L² ω ≤ 1`. The
+bound on the plaquettes concerns the box of radius `5L` about the bond which carries the
+argument. -/
+theorem straightLift_mem_of_adStabilizer (hj : j < k) {W : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)}
+    {V : Config N (nn h m k j)} (hU : V.IsGaugeField) (hV : ∀ ν z, V ν z ∈ W.adStabilizer)
+    {y : Site (nn h m k (j + 1))} {ω : ℝ} (hω₀ : 0 ≤ ω)
+    (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
+    (hP : PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
+      (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) ω)
+    (μ : Fin 4) {X : Matrix (Fin N) (Fin N) ℂ} (hX : X ∈ W) (κ : Fin 4) (b : Site (nn h m k j)) :
+    straightLift V hj ⊤ (single1 μ y X) κ b ∈ W := by
+  have hloop : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * ω) ≤ 1 / 32 := by
+    have e : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * ω) =
+        4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω / 1024 := by ring
     rw [e]
     linarith
-  clear_value d
-  refine ⟨d, hd, ?_⟩
-  intro m k j hj W V hU hV y hP μ X hX κ b
   have hsingle (ν z) : single1 μ y X ν z ∈ W := by
     rw [single1_apply]
     split_ifs
@@ -164,9 +169,9 @@ theorem exists_straightLift_mem_of_adStabilizer (N h : ℕ) :
       (dinf_le_of_defect_ne_zero hj hcarried hz).trans (by omega)
     have hPz := hP.mono (regB_union_subset_boxR hj hdist ν) le_rfl
     refine Qlin_mem_of_adStabilizer hV hB
-      (goodAt_of_plaqBoundHS hU (hPz.mono Set.subset_union_left le_rfl) hd₁)
-      (goodAt_of_plaqBoundHS hU (hPz.mono Set.subset_union_right le_rfl) hd₁)
-      ((loopsIn_of_plaqBoundHS hU hd.le hPz).mono fun U hU' ↦ hU'.trans hd₂)
+      (goodAt_of_plaqBoundHS hU (hPz.mono Set.subset_union_left le_rfl) hω)
+      (goodAt_of_plaqBoundHS hU (hPz.mono Set.subset_union_right le_rfl) hω)
+      ((loopsIn_of_plaqBoundHS hU hω₀ hPz).mono fun U hU' ↦ hU'.trans hloop)
   refine straightLift_mem_of_local V hj (H := W.adStabilizer)
     (fun _ hg _ ↦ W.Ad_mem_of_mem_adStabilizer hg) ⊤ (fun ν z _ ↦ hQ ν z) (fun ν z _ hz ↦ ?_)
     hsingle (fun _ _ _ ν z _ ↦ hV ν z) κ b
@@ -176,8 +181,35 @@ theorem exists_straightLift_mem_of_adStabilizer (N h : ℕ) :
       (fun _ hg _ ↦ W.Ad_mem_of_mem_adStabilizer hg) (fun _ _ ↦ hA) (fun _ _ _ ν z _ ↦ hV ν z) σ x)
     ρ w
 
+/-- `straightLift_mem_of_adStabilizer` with a threshold which depends on `N` and `h` only. -/
+theorem exists_straightLift_mem_of_adStabilizer (N h : ℕ) :
+    ∃ d : ℝ, 0 < d ∧ ∀ {m k j : ℕ} (hj : j < k)
+        {W : Submodule ℂ (Matrix (Fin N) (Fin N) ℂ)} {V : Config N (nn h m k j)},
+        V.IsGaugeField → (∀ ν z, V ν z ∈ W.adStabilizer) → ∀ (y : Site (nn h m k (j + 1))),
+        PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) d →
+        ∀ (μ : Fin 4), ∀ X ∈ W, ∀ κ b, straightLift V hj ⊤ (single1 μ y X) κ b ∈ W := by
+  obtain ⟨d, hd, hd'⟩ := exists_liftRadius N h
+  exact ⟨d, hd, fun hj _ _ hU hV _ hP μ _ hX κ b ↦
+    straightLift_mem_of_adStabilizer hj hU hV hd.le hd' hP μ hX κ b⟩
+
 /-- **The lift preserves the complement of `𝔤ᶜ` for the trace form** (Supplement
-`lem:form-lift`(iv)), for a form carried by one bond. -/
+`lem:form-lift`(iv)), for a form carried by one bond and plaquettes at most `ω` with
+`2^{12} √N L² ω ≤ 1`. -/
+theorem trace_straightLift_single_mul_eq_zero {G : GaugeGroup N} (hG : G.LieInput) (hj : j < k)
+    {V : Config N (nn h m k j)} (hV : IsGField G V) {y : Site (nn h m k (j + 1))} {ω : ℝ}
+    (hω₀ : 0 ≤ ω) (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
+    (hP : PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
+      (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) ω)
+    (μ : Fin 4) {X : Matrix (Fin N) (Fin N) ℂ} (hX : ∀ Y ∈ G.lieC, (X * Y).trace = 0)
+    (κ : Fin 4) (b : Site (nn h m k j)) {Y : Matrix (Fin N) (Fin N) ℂ} (hY : Y ∈ G.lieC) :
+    (straightLift V hj ⊤ (single1 μ y X) κ b * Y).trace = 0 :=
+  GaugeGroup.mem_traceComplement.1 (straightLift_mem_of_adStabilizer hj
+    (fun ν z ↦ G.unitary _ (hV ν z))
+    (fun ν z ↦ GaugeGroup.carrier_le_adStabilizer_traceComplement hG (hV ν z)) hω₀ hω hP μ
+    (GaugeGroup.mem_traceComplement.2 hX) κ b) Y hY
+
+/-- `trace_straightLift_single_mul_eq_zero` with a threshold which depends on `N` and `h` only. -/
 theorem exists_trace_straightLift_single_mul_eq_zero (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) :
     ∃ d : ℝ, 0 < d ∧ ∀ {m k j : ℕ} (hj : j < k)
@@ -186,12 +218,9 @@ theorem exists_trace_straightLift_single_mul_eq_zero (G : GaugeGroup N) (hG : Is
           (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) d →
         ∀ (μ : Fin 4) (X : Matrix (Fin N) (Fin N) ℂ), (∀ Y ∈ G.lieC, (X * Y).trace = 0) →
           ∀ κ b, ∀ Y ∈ G.lieC, (straightLift V hj ⊤ (single1 μ y X) κ b * Y).trace = 0 := by
-  have hLie := GaugeGroup.lieInput_of_isClosed hG
-  obtain ⟨d, hd, H⟩ := exists_straightLift_mem_of_adStabilizer N h
-  refine ⟨d, hd, fun hj V hV y hP μ X hX κ b ↦ ?_⟩
-  exact GaugeGroup.mem_traceComplement.1 <| H hj (fun ν z ↦ G.unitary _ (hV ν z))
-    (fun ν z ↦ GaugeGroup.carrier_le_adStabilizer_traceComplement hLie (hV ν z)) y hP μ X
-    (GaugeGroup.mem_traceComplement.2 hX) κ b
+  obtain ⟨d, hd, hd'⟩ := exists_liftRadius N h
+  exact ⟨d, hd, fun hj _ hV _ hP μ _ hX κ b _ hY ↦ trace_straightLift_single_mul_eq_zero
+    (GaugeGroup.lieInput_of_isClosed hG) hj hV hd.le hd' hP μ hX κ b hY⟩
 
 /-- **Duality** (Supplement `lem:form-lift`(ii), (iv)): the value of `𝓛ᵀg` at a coarse bond is
 orthogonal to `X` for the trace form if the values of the lift of the form `X` at this bond are
@@ -212,6 +241,21 @@ theorem trace_straightLiftT_mul_eq_zero (hj : j < k) {V : Config N (nn h m k j)}
     refine ite_eq_right ?_
     rintro ⟨-, rfl⟩
     exact absurd hz hb
+
+/-- **The transposed lift preserves `𝔤ᶜ`** (Supplement `lem:form-lift`(iv), where the lift acts on
+the forms with values in `𝔤ᶜ`), for plaquettes at most `ω` with `2^{12} √N L² ω ≤ 1`. The transpose
+is taken with the pairing of all matrices, so that by duality this is the statement
+`trace_straightLift_single_mul_eq_zero` on the complement of `𝔤ᶜ`. The hypothesis on `g` is on the
+bonds which the lift reads. -/
+theorem straightLiftT_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) (hj : j < k)
+    {V : Config N (nn h m k j)} (hV : IsGField G V) {y : Site (nn h m k (j + 1))} {ω : ℝ}
+    (hω₀ : 0 ≤ ω) (hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1)
+    (hP : PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(5 * ((2 * h + 1 : ℕ) : ℤ)))
+      (fun _ ↦ 5 * ((2 * h + 1 : ℕ) : ℤ))) ω) {g : Form1 N (nn h m k j)}
+    (hg : ∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → g κ b ∈ G.lieC) (μ : Fin 4) :
+    straightLiftT V hj ⊤ g μ y ∈ G.lieC :=
+  (GaugeGroup.mem_lieC_iff_forall_trace hG).2 fun _ hZ ↦ trace_straightLiftT_mul_eq_zero hj
+    fun κ b hb ↦ trace_straightLift_single_mul_eq_zero hG hj hV hω₀ hω hP μ hZ κ b (hg κ b hb)
 
 end MultiscaleAverages
 

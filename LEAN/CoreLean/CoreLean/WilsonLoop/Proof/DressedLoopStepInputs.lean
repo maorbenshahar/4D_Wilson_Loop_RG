@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
+import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -54,11 +55,16 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.OperationSpecies
+import CoreLean.WilsonLoop.Proof.OperationTransportCost
+import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
+import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
+import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
+import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -290,6 +296,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
 compares `‖Y_W‖_{(n+1)}` with `‖Y_W‖_{(j)}` (`lem:cross-wrapping`(ii)). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_norm : True := by
+  have _ := @DressedLoopForm.enorm_insertion_le_stepNorm.{0}
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   trivial
 
@@ -312,6 +319,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.operationWrapping_le.{0}
   have _ := @DressedLoopForm.operationCross_le_of_amplitude.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_operation.{0}
+  -- The transport in the flat subtraction, paid out of `e^{7νσ/4}` (Supplement
+  -- `prop:operation-groups`(iv)), gives the sum of the operation for the two species.
+  have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
@@ -350,6 +360,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_radius : True := by
   have _ := @mem_stepNbhd_runBounds_mul_carriedRadiusConstant
   have _ := @runBounds_stepRadius_mul_inv_pow_le
   have _ := @carriedKappa_mul_inv_pow_le
+  -- [WL] `prop:one-carried`: inclusion for every gap and Schwarz for the plain excess.
+  have _ := @enorm_insertion_le.{0}
+  have _ := @hasCarriedCurvature_of_le
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le.{0}
+  -- For the covariant excess, take γs ≤ γs₀ so `IsInductiveStepSetting.coupling_le`
+  -- supplies the representation-dependent bound on γ_q of `sec:results`.
+  have _ := @ChainRunSetting.eventually_hasReducedPair
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced.{0}
   trivial
 
 /-- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space
@@ -425,6 +443,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- a group made at that order and bounded on the domain of its production (`eq:per-insertion`)
   have _ := @InsertionGroup.norm_ofCurrent_le_of_axialBackground.{0}
   have _ := @FullDressedLoopForm.weighted_insertionAt_le_of_axialBackground.{0}
+  -- the numbers of these estimates along the runs (`eq:cauchy-constants`): the constants of the
+  -- gauge and a floor `e₀` of the block exponent are chosen for a log radius `r` before the setting
+  -- `P` and the constants `C`; if `e₀ ≤ C.m`, their inequalities with `δ̄_n` and the Cauchy radius
+  -- hold for all small `γ`; to be used at `r = P.r`
+  have _ := @PreCouplingConstants.exists_eventually_comparisonGaugeData
+  -- the clause `perInsertion_le` of the new form for one deviation group made at the step, at a
+  -- field of the support of a flat term of a chain run: the background, its regularity and the
+  -- outer variables are those of the run, and the coefficient is that of `eq:new-per-insertion`
+  have _ := @ParameterConstants.ChainRunSetting.TermField.perInsertion_le_of_madeSize.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -555,6 +582,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   -- The production clause for the constant `C_{S'}` of the class, which is only at least
   -- `eq:size-constant` (`cor:production-bound`).
   have _ := @eventually_sizeBoundTotal_le_of_productionConstant_le
+  -- In the flat case of `sec:assembly`, choose one stopping bound for the rooted sums and
+  -- `cor:production-bound` before the ensemble, with the production constant of the class.
+  have _ := @exists_stoppingCouplingBound_rootedTotals
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
@@ -631,6 +661,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- here it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of `TubeSetting.HasHistoryMajorants`.
   have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
   have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
+  -- From the last density of the selected run to the indexed history density, along a map of the
+  -- terms which keeps the regions. The comparison of the weighted masses on its fibres, with the
+  -- normalisation of each term of the trivial index, is a hypothesis.
+  have _ := @DensityExpansion.HasHistoryMajorants.of_weighted_refinement
   trivial
 
 /-- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling

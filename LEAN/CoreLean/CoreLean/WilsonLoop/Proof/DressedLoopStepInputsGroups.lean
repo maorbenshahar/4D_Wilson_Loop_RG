@@ -7,8 +7,10 @@ public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
+import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -33,11 +35,13 @@ public import CoreLean.WilsonLoop.Proof.PolymerRootReduction
 import CoreLean.WilsonLoop.Proof.PolymerRootedTotals
 public import CoreLean.WilsonLoop.Proof.PolymerVertexSum
 import CoreLean.WilsonLoop.Proof.PolymerWeightMajorant
+import CoreLean.WilsonLoop.Proof.PreGroupingConvergence
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+import CoreLean.WilsonLoop.Proof.StepCountTotals
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
@@ -46,6 +50,7 @@ import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
+import CoreLean.WilsonLoop.Proof.TransportDescent
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
@@ -93,6 +98,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- `eq:rooted-totals` in full: `prop:rooted-sums`(iv),(v) give the free total `E_α + E_β` for any
   -- activities `R` below `eq:polymer-activity`, as `exists_sizeBound_of_rootedSumLE` asks.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_polymer_le.{0}
+  -- `sec:assembly`: apply `eq:count-conditions` on the flat term, then use the old form
+  -- and the vacuum cluster weights to obtain the products of `eq:size-bound-new`.
+  have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_countConditions.{0}
+  have _ := @ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
@@ -104,6 +113,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   -- "Covariance": the tensor of the transports along arcs satisfies `eq:covariance-law` at the
   -- ends of the arcs, for the transport factors of a group before the contraction.
   have _ := @UnitaryRep.tprod_transportC_gauge.{0}
+  -- "Analyticity": the tensor of the transports, in the extensions of the representations to the
+  -- Zariski closure of `G`, is holomorphic in the pair on every set of pairs whose oriented links
+  -- along the arcs lie in the closure.
+  have _ := @UnitaryRep.holomorphicOn_tprod_transport_of_extension.{0}
+  -- The transports are functions of the pair: along a path they read the oriented links only, for
+  -- every presentation of the configuration, and the law holds for any two presentations.
+  have _ := @UnitaryRep.transportC_eq_prod_of_extension
+  have _ := @UnitaryRep.transportC_eq_conj_of_eqOn_gauge
   -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
   -- about the trivial pair and recover its norm at the original pair by covariance.
   have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
@@ -129,6 +146,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @exists_singleton_moves_of_mem_stepNbhd
   have _ := @PreCouplingConstants.eventually_stepRadius_le_sqrt_ref
   have _ := @sum_norm_singleton_le_sqrt_mul_div
+  -- `def:groups-of-step`: the insertion `Y_𝒢` is such a contraction, in the order of each loop, of
+  -- its one-bond transports, its untouched members and its marked tensors; so `eq:group-sup`
+  -- holds for `Y_𝒢` itself.
+  have _ := @CyclicArc.elems_single.{0, 0}
+  have _ := @StepGroup.contraction_transport.{0}
+  have _ := @StepGroup.insertion_tprod.{0}
+  have _ := @StepGroup.exists_contraction_insertion.{0}
+  have _ := @StepGroup.iSup_eNorm_insertion_le_groupProduct.{0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
@@ -338,6 +363,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
   have _ := @StepGroup.hullPlaces_arcSet.{0}
   have _ := @StepGroup.connected_bodySites.{0}
   have _ := @StepGroup.exists_mem_window.{0}
+  have _ := @StepGroup.exists_mem_window_of_mem_arcGap.{0}
+  have _ := @IsStepLoops.card_arcGap_le.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}
@@ -515,6 +542,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum : True := by
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
+  -- The absolute convergence (`thm:size-bound`), from the cube estimate `eq:size-bound-new` and a
+  -- word bounded by the norms of its tensors (`lem:word-norm` at a real background); with it, the
+  -- sum over the terms is the sum over the bases and over the sets of compatible groups.
+  have _ := @DressedLoopForm.IsDressed.summable_norm_preGrouping_of_sizeBound.{0, 0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_sizeBound.{0, 0}
+  have _ := @DressedLoopForm.IsDressed.hasSum_regrouping_of_sizeBound.{0, 0}
   trivial
 
 /-- [WL] `def:dressed-loop`.

@@ -70,6 +70,15 @@ theorem straightLiftT_one_apply (hj : j < k) (hn : 4 * h + 4 ≤ Fine) (Z : Form
   · intro κ _ hκ
     simp [straightLift_one_apply hj hn, single1, hκ, ntr]
 
+/-- At the trivial field the lift transpose preserves every real submodule
+and the comparison error vanishes (Supplement, `lem:form-lift`(iv)). -/
+theorem isNearTranspose_straightLiftT_one (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
+    (V : Submodule ℝ Mat) (S : Fin 4 → Set (Site Coarse)) :
+    IsNearTranspose (straightLiftWeight hj) (straightLiftT 1 hj ⊤) V S 0 0 := by
+  intro μ y _ g M _ hV _
+  rw [straightLiftT_one_apply hj hn, sub_self, norm_zero, zero_mul, zero_mul]
+  exact ⟨V.smul_mem _ (V.sum_mem fun b _ ↦ V.smul_mem _ (hV μ b)), le_rfl⟩
+
 /-- **The coarse variation of a unit stencil** (Supplement `lem:two-lattice-products`): at a
 coarse site `y` only the fine sites within the distance `3L` of `Ly` carry weights, at most
 `(6L + 1)⁴ ≤ (7L)⁴` of them, each of the variation at most `2L`; so
