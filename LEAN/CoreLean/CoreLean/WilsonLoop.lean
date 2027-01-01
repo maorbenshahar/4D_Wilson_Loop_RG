@@ -15,6 +15,7 @@ public import CoreLean.WilsonLoop.Cluster.LimitGas
 public import CoreLean.WilsonLoop.Cluster.MarkedRootBound
 public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
+public import CoreLean.WilsonLoop.Cluster.PairRootBound
 public import CoreLean.WilsonLoop.Cluster.RootMatch
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
@@ -5859,6 +5860,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
