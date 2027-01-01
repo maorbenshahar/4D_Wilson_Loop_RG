@@ -4952,6 +4952,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.ExtendByZero
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.FiberwiseSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.IntBox
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.IteratedLimit
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.List
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.Pi
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Lp.Diagonal
@@ -5759,6 +5760,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
@@ -6078,6 +6080,7 @@ public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
 public import CoreLean.WilsonLoop.Proof.SquareProperties
+public import CoreLean.WilsonLoop.Proof.SquareRemainder
 public import CoreLean.WilsonLoop.Proof.StageAverageExcess
 public import CoreLean.WilsonLoop.Proof.StageDisplacement
 public import CoreLean.WilsonLoop.Proof.StageGaugeCoupling
