@@ -6256,6 +6256,7 @@ public import CoreLean.WilsonLoop.Proof.SingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.SingleLoopObservable
 public import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.SiteDiameter
+public import CoreLean.WilsonLoop.Proof.SizedInductiveStep
 public import CoreLean.WilsonLoop.Proof.SlowGaugeBox
 public import CoreLean.WilsonLoop.Proof.SmallCubes
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
