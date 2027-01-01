@@ -7,8 +7,6 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 
 ## Main statements
 
-* `MultiscaleAverages.straightLiftT_congr_form` gives the range of the transpose of the
-  torus lift for a fixed configuration.
 * `WilsonLoop.SecondEntryForms.IsFormOf.straightLiftT_withConfig_p` expands the lifted
   current wherever the lift reads only interior bonds.
 * `WilsonLoop.ChangeOfBase.Data.defect_p_eq_three_terms` splits the third defect into the
@@ -34,41 +32,6 @@ namespace CoreLean
 open Blocks ConcretePairing
 
 variable {N : ℕ}
-
-namespace MultiscaleAverages
-
-/-- A value of the transpose is determined by the input on the bonds reached from the
-corresponding single-bond tests (Supplement `lem:form-lift`(ii)). -/
-theorem stepTranspose_congr_form {n n' : ℕ} [NeZero n] [NeZero n'] (r : ℂ)
-    (T : Form1 N n →ₗ[ℂ] Form1 N n') {g g' : Form1 N n'} (μ : Fin 4) (y : Site n)
-    (hg : ∀ X κ x, T (single1 μ y X) κ x ≠ 0 → g κ x = g' κ x) :
-    stepTranspose r T g μ y = stepTranspose r T g' μ y := by
-  have htest (X : Matrix (Fin N) (Fin N) ℂ) :
-      ntr (X * stepTranspose r T g μ y) = ntr (X * stepTranspose r T g' μ y) := by
-    rw [ntr_mul_stepTranspose, ntr_mul_stepTranspose]
-    refine congrArg (_ * ·) (Finset.sum_congr rfl fun κ _ ↦ Finset.sum_congr rfl fun x _ ↦ ?_)
-    by_cases hx : T (single1 μ y X) κ x = 0
-    · rw [hx, zero_mul, zero_mul]
-    · rw [hg X κ x hx]
-  refine sub_eq_zero.mp (ntr_star_mul_self_eq_zero_iff.mp ?_)
-  rw [mul_sub, ntr_sub, htest, sub_self]
-
-/-- The transpose of the torus lift at a coarse bond reads only the fine bonds within
-distance `9h + 3` of its first end (Supplement `lem:form-lift`(ii), (iv)). -/
-theorem straightLiftT_congr_form {h m k j : ℕ} (hj : j < k) (U : Config N (nn h m k j))
-    {g g' : Form1 N (nn h m k j)} (y : Site (nn h m k (j + 1)))
-    (hg : ∀ κ x, dinf x (up h m k j y) ≤ 9 * h + 3 → g κ x = g' κ x) (μ : Fin 4) :
-    straightLiftT U hj ⊤ g μ y = straightLiftT U hj ⊤ g' μ y := by
-  refine stepTranspose_congr_form _ (straightLift U hj ⊤) μ y fun X κ x hx ↦ hg κ x ?_
-  by_contra hfar
-  apply hx
-  refine straightLift_apply_eq_zero U hj fun ν z hz ↦ ?_
-  rw [single1_apply]
-  refine ite_eq_right ?_
-  rintro ⟨-, rfl⟩
-  exact hfar hz
-
-end MultiscaleAverages
 
 namespace WilsonLoop
 

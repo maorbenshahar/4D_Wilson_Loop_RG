@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ProductionBound
+public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 
 /-!
 # The tails of the groups made at a step — [WL] `prop:new-deviation`, `eq:new-tail`
