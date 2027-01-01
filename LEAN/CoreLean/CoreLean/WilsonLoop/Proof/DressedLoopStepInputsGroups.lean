@@ -616,11 +616,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum : True := by
   have _ := @DressedLoopForm.IsDressed.hasSum_regrouping_of_sizeBound.{0, 0}
   trivial
 
-/-- [WL] `def:dressed-loop`.
-The clause `summable_clusterNumber` at the step `n + 1`: the condition of Kotecký and Preiss
-for the reference gas of the step `n + 1` (as `IsDressed.kp_referenceGas` gives it at the step
-`n` on the terms without large-field regions) makes `Σ_Γ |φ_{n+1}(Γ)|` finite, the weighted
-subtracted numbers being summable by the production clause. -/
+/-- [WL] `def:dressed-loop`, `lem:root-bound`, `eq:exact-factorisation`.
+On a term without large fields at step `n + 1`, the production estimates and smallness
+condition suffice for `summable_clusterNumber` by
+`HasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields`. This establishes
+summability before clause (i) of the new class. For the scalar parts of the word,
+`HardCoreGas.hasSum_compat_sum_powerset` gives the sum under absolute convergence. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers : True := by
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
