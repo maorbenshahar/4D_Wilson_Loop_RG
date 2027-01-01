@@ -32,6 +32,7 @@ only.  The remainder `r₁(X)` at a bond reads `X` and `U^B` on the box of the b
   supported in `Z(σ)`, with the factor `(a₀/a_n)^{1-β}` and with the factor `ε_n`.
 * `TwoRunStep.unshift_mem_of_mem`: `T^B` preserves the forms supported in `Z(σ)`.
 * `TwoRunStep.exists_layerNorm_rowsOf_Qseq_le`: the average `Q^A` to the layer in the suprema.
+* `TwoRunStep.IsParameter.normB_unshift_le`: `‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}` for small `A'`.
 * `TwoRunStep.exists_normA_shiftError_le_sq`: `‖e_T(A')‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
 
 ## Implementation notes
@@ -464,6 +465,33 @@ theorem exists_layerNorm_rowsOf_Qseq_le (hGc : IsClosed G.mats) :
 
 /-! ### The quadratic bound of the shift -/
 
+/-- **`T^B` at most doubles the norm of a small form** (Supplement `lem:two-run-linearising`, the
+last bound): if `‖𝖣^B(A')‖_{∞,(-1)} ≤ K (‖A'‖^B_{1,β₀})²` and `|B_s| K ‖A'‖^B_{1,β₀} ≤ 1`, then
+`‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}`, by (T1) of run B at the exponent `β₀`. -/
+theorem IsParameter.normB_unshift_le {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
+    {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
+    (hs : T.IsParameter Yc σ s) {A' : Form1 N (SequenceAverages.N0 T.shift.fine)} {K : ℝ}
+    (hlin : retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
+      (T.famB.linearise Yc σ s T.quadB A') ≤ K * T.normB A' ^ 2)
+    (hle : |ν.Bs| * K * T.normB A' ≤ 1) :
+    T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' := by
+  have hr : 0 ≤ T.normB A' := (norm_nonneg _).trans (T.norm_smul_le_normB A')
+  have hT1 := ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds.lift _
+    (retainedLinearisingWeight_one _ ν.θ_pos.le) _
+    (T.famB.linearise_mem_lieC Yc σ s T.quadB A')).1
+  have hadd := retainedTripleResponseNorm_add_le (S := T.shift.fine) T.quadB.U (fun _ ↦ 1)
+    (fun _ ↦ one_pos) ν.β₀ A' (-((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB A')).val)
+  rw [retainedTripleResponseNorm_neg, ← sub_eq_add_neg] at hadd
+  have hν₀ := retainedTripleSetLayerNorm_nonneg (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
+    (fun _ ↦ zero_le_one) (T.famB.linearise Yc σ s T.quadB A')
+  have h₁ : ν.Bs * retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
+      (T.famB.linearise Yc σ s T.quadB A') ≤ |ν.Bs| * (K * T.normB A' ^ 2) :=
+    mul_le_mul (le_abs_self _) hlin hν₀ (abs_nonneg _)
+  have h₃ := mul_le_mul_of_nonneg_right hle hr
+  refine hadd.trans ((add_le_add le_rfl (hT1.trans h₁)).trans ?_)
+  change T.normB A' + _ ≤ _
+  linarith
+
 variable (hG ν) in
 /-- **The quadratic bound of the shift** (Supplement `lem:two-run-linearising`, the last bound):
 let the operators of the two runs be within `D ε_n` and `‖𝖣^B(A')‖_{∞,(-1)} ≤ K (‖A'‖^B_{1,β₀})²`.
@@ -498,23 +526,8 @@ theorem exists_normA_shiftError_le_sq (hGc : IsClosed G.mats) {D K : ℝ} (hD : 
   have hε := T.ε_pos.le
   -- `‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}`, by (T1) of run B at the exponent `β₀`.
   have hB : T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' := by
-    have hT1 := ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds.lift _
-      (retainedLinearisingWeight_one _ ν.θ_pos.le) _
-      (T.famB.linearise_mem_lieC Yc σ s T.quadB A')).1
-    have hadd := retainedTripleResponseNorm_add_le (S := T.shift.fine) T.quadB.U (fun _ ↦ 1)
-      (fun _ ↦ one_pos) ν.β₀ A' (-((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB A')).val)
-    rw [retainedTripleResponseNorm_neg, ← sub_eq_add_neg] at hadd
-    have hν₀ := retainedTripleSetLayerNorm_nonneg (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-      (fun _ ↦ zero_le_one) (T.famB.linearise Yc σ s T.quadB A')
-    have h₁ : ν.Bs * retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-        (T.famB.linearise Yc σ s T.quadB A') ≤ |ν.Bs| * (K * T.normB A' ^ 2) :=
-      mul_le_mul (le_abs_self _) hlin hν₀ (abs_nonneg _)
-    have h₂ : (|ν.Bs| * K) * T.normB A' ≤ 1 := by
-      have := (le_div_iff₀ (by positivity : 0 < |ν.Bs| * K + 1)).1 hle₂
-      linarith
-    have h₃ := mul_le_mul_of_nonneg_right h₂ hr
-    refine hadd.trans ((add_le_add le_rfl (hT1.trans h₁)).trans ?_)
-    change T.normB A' + _ ≤ _
+    refine hs.normB_unshift_le hlin ?_
+    have := (le_div_iff₀ (by positivity : 0 < |ν.Bs| * K + 1)).1 hle₂
     linarith
   have hB₀ : 0 ≤ T.normB (T.famB.unshift Yc σ s T.quadB A') :=
     (norm_nonneg _).trans (T.norm_smul_le_normB _)

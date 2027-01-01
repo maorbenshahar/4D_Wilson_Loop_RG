@@ -19,6 +19,7 @@ analytic in the ball of radius `a₃`, in all directions and not only in those s
   `a₃`, `𝖣` agrees with a function which is analytic on all forms, and it is quadratically small.
 * `ParameterFamilies.analyticAt_linearise_of_row_bounds`: `𝖣` is analytic at every form whose
   projection to `𝔤ᶜ` has norm less than `a₃`, with `‖𝖣(A')‖ ≤ 2κ‖A'‖²`.
+* `ParameterFamilies.linearise_eq_remainder_unshift_of_row_bounds`: `𝖣(X) = 𝖢(T(X))` there.
 
 ## Implementation notes
 
@@ -91,10 +92,11 @@ theorem two_mul_L_le (E : ParameterFamilies T hG m n κ) :
 variable {ε C₂ C₃ C_Q C_K β B θ : ℝ}
 
 /-- **The linearising map agrees with a function analytic on all forms**, on the `𝔤ᶜ`-valued forms
-of norm at most `a₃`, and `‖𝖣(A')‖ ≤ 2κ‖A'‖²` with `κ = (C₂ + 1)L²` (Core `eq:linearising-equation`,
-`prop:triple-fixed-points`).  Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on
-the ball `L‖A‖ ≤ ε`, the bounds of the operators with parameters (expected from Core
-`prop:parameter-field`), and the two conditions on the radius `a₃` of the families.
+of norm at most `a₃`, and there `‖𝖣(A')‖ ≤ 2κ‖A'‖²` with `κ = (C₂ + 1)L²` and
+`𝖣(A') = 𝖢(A' - H(s)𝖣(A'))` (Core `eq:linearising-equation`, `prop:triple-fixed-points`).
+Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, the
+bounds of the operators with parameters (expected from Core `prop:parameter-field`), and the two
+conditions on the radius `a₃` of the families.
 These hold for the radius and constants in the proof of `retained_triple_set`. The selection
 `TwoRunStep.exists_twoRunNumbers` requires them for Supplement `lem:two-run-linearising`. -/
 theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hB : 1 ≤ B)
@@ -116,7 +118,10 @@ theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC�
         E.linearise Yc σ s Φ X = D (retainedLieProjection (S := T) hG X).val ∧
         retainedTripleSetLayerNorm (S := T) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
             (E.linearise Yc σ s Φ X) ≤
-          2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[(retainedLieProjection (S := T) hG X).val] ^ 2 := by
+          2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[(retainedLieProjection (S := T) hG X).val] ^ 2 ∧
+        E.linearise Yc σ s Φ X = retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+          ((retainedLieProjection (S := T) hG X).val -
+            ((E.operators Yc σ s Φ).H (E.linearise Yc σ s Φ X)).val) := by
   obtain ⟨D, hD⟩ := retainedTripleSet_linearising_joint_ambient (E := ℂ) hG (ZSigma E.hD m n Yc σ)
     (fun _ ↦ Φ.U) (fun _ ↦ E.operators Yc σ s Φ) 0 hε hC₂ hC₃ hB hθ E.two_mul_L_le
     (fun _ ↦ analyticAt_const) (.of_forall fun _ ↦ ⟨hrow, hop, hlie⟩)
@@ -138,7 +143,7 @@ theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC�
     congrArg (fun ν ↦ ((E.operators Yc σ s Φ).H ν).val) hproj
   rw [hlift] at heq
   have hval := linearise_eq_of_unique hDl hle heq (huniq hXl)
-  exact ⟨hval, hval ▸ hquad⟩
+  exact ⟨hval, hval ▸ hquad, hval ▸ heq⟩
 
 /-- **The linearising map is analytic on all forms** at every form `X` whose projection to `𝔤ᶜ` has
 norm less than the radius `a₃` of the families, and `‖𝖣(X)‖ ≤ 2κ‖X‖²` there, with `κ = (C₂ + 1)L²`
@@ -177,7 +182,36 @@ theorem analyticAt_linearise_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (
     exact ((retainedLinearisingFineScale T).continuous.comp P.continuous).norm
   have hnear : ∀ᶠ Y in 𝓝 X, u[P Y] < E.a₃ := hcont.continuousAt.eventually_lt_const hX
   exact ⟨((hD _ hX.le).comp_of_eq (P.analyticAt X) rfl).congr
-    (hnear.mono fun Y hY ↦ (hval Y hY.le).1.symm), (hval X hX.le).2⟩
+    (hnear.mono fun Y hY ↦ (hval Y hY.le).1.symm), (hval X hX.le).2.1⟩
+
+/-- **The linearising equation on all forms with values in `𝔤ᶜ`**:
+`𝖣(X) = 𝖢(X - H(s)𝖣(X)) = 𝖢(T(X))` for `‖X‖_{∞,(-1)} ≤ a₃`, with no condition on the support of `X`
+(Core `eq:linearising-equation`, `def:operator-triple`).  For a form supported in `Z(σ)` see
+`IsDefinedAt.linearise_eq_remainder_unshift`.  The hypotheses on the rows of `𝖢`, the operators and
+the radius are those of `analyticAt_linearise_of_row_bounds`. -/
+theorem linearise_eq_remainder_unshift_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃)
+    (hB : 1 ≤ B) (hθ : 0 ≤ θ)
+    (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      RetainedTripleSetRemainderRowBounds (S := T) Φ.U b.val ε C₂ C₃ C_Q C_K)
+    (hop : RetainedTripleSetOperatorBounds hG (ZSigma E.hD m n Yc σ) Φ.U
+      (E.operators Yc σ s Φ) β B θ)
+    (hlie : ∀ A : Fine, A ∈ lieForms hG → (T.L : ℝ) * u[A] ≤ ε →
+      ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+        retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A b ∈ G.lieC)
+    (hrad : E.a₃ < retainedLinearisingRadius T.L ε ((C₂ + 1) * (T.L : ℝ) ^ 2)
+      ((C₃ + 1) * (T.L : ℝ) ^ 2) (B * Real.sqrt N))
+    (hsmall : 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * E.a₃ ≤ 1) {X : Fine} (hXl : ∀ μ x, X μ x ∈ G.lieC)
+    (hX : u[X] ≤ E.a₃) :
+    E.linearise Yc σ s Φ X =
+      retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U (E.unshift Yc σ s Φ X) := by
+  have ha : 0 ≤ E.a₃ := by
+    rw [← retainedLinearisingFineScale_norm] at hX
+    exact (norm_nonneg _).trans hX
+  obtain ⟨D, -, hval⟩ :=
+    exists_analyticAt_eq_linearise hε hC₂ hC₃ hB hθ hrow hop hlie ha hrad hsmall
+  have h := hval X
+  rw [retainedLieProjection_self (S := T) hG ⟨X, hXl⟩] at h
+  exact (h hX).2.2
 
 end CoreLean.WilsonLoop.ParameterFamilies
 
