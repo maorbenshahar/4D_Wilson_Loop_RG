@@ -22,7 +22,7 @@ ball are near `1`, where the covariant difference along a bond replaces the free
 * `norm_sub_le_d1_mul_of_mem_siteBox`, `norm_sub_le_of_mem_siteBox`: the oscillation on a ball,
   from a bound at each bond.
 * `norm_Ad_add_unit_sub_le`: the free difference along a bond in a gauge, from the covariant one.
-* `norm_Ad_sub_le_of_mem_siteBox`, `norm_Ad_sub_of_bonds`: the oscillation in a gauge.
+* `norm_Ad_sub_le_of_mem_siteBox`, `norm_Ad_sub_le_of_bonds`: the oscillation in a gauge.
 * `ofs_mem_siteBox_of_mem_boxHull`: the box of the cells of a pair of sites lies within the
   `ℓ^∞`-distance `|x' - x|_∞ + 2` of the first site.
 * `norm_Ad_sub_le_of_holder`: the covariant difference along a bond from a Hölder bound.
@@ -183,7 +183,7 @@ theorem norm_Ad_sub_le_of_mem_siteBox (hu : ∀ z, IsU (u z)) {t M q : ℝ}
 /-- **The oscillation on a ball in a gauge, with one rate** (Supplement
 `lem:change-of-base`(iii)): `norm_Ad_sub_le_of_mem_siteBox` when the covariant differences are at
 most `t M`, with the `t` of the links. -/
-theorem norm_Ad_sub_of_bonds (hu : ∀ z, IsU (u z)) {t M : ℝ}
+theorem norm_Ad_sub_le_of_bonds (hu : ∀ z, IsU (u z)) {t M : ℝ}
     (hb : ∀ b ∈ bondsIn (siteBox o R),
       IsU (U.gauge u b.1 b.2) ∧ ‖(U.gauge u b.1 b.2 : Mat) - 1‖ ≤ t)
     {f : Form0 N n} (hf : ∀ z ∈ siteBox o R, ‖f z‖ ≤ M)

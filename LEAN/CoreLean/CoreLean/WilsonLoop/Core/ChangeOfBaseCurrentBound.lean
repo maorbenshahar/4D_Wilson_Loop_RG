@@ -1,6 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
+public import CoreLean.WilsonLoop.Core.SiteBoxOscillation
+public import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 import CoreLean.DA4
 import CoreLean.WilsonLoop.Core.AxialLift
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseForms
@@ -10,9 +12,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.ProductForm
 import CoreLean.WilsonLoop.Core.ScalesShift
-import CoreLean.WilsonLoop.Core.SiteBoxOscillation
 import CoreLean.WilsonLoop.Core.StraightLiftComplement
-import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
@@ -35,7 +35,7 @@ import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 ## Implementation notes
 
 The covariance of the lift in the local gauge is `straightLiftT_gauge_of_near`.
-The oscillation in this gauge is `norm_Ad_sub_of_bonds`; its constant depends on the block size.
+The oscillation in this gauge is `norm_Ad_sub_le_of_bonds`; its constant depends on the block size.
 
 ## References
 
@@ -266,7 +266,7 @@ theorem norm_adF1_sub_centre_le (hc : c ≤ 1)
   have hA (z) : ‖D.A ν z‖ ≤ D.ρ / scale(D) :=
     (Form1.norm_apply_le _ _ _).trans ((le_div_iff₀' hr).2 D.move)
   refine ⟨by rw [AdF1, G.opNorm_Ad (hu x)]; exact hA x,
-    norm_Ad_sub_of_bonds hi hnear (f := D.A ν) (fun z _ ↦ hA z) ?_ hx⟩
+    norm_Ad_sub_le_of_bonds hi hnear (f := D.A ν) (fun z _ ↦ hA z) ?_ hx⟩
   intro b hb'
   have hp := (D.siteBox_and_plaqCorners_subset_X hy).2 _ (mem_bondsIn.1 hb').1 b.1 ν
   refine (norm_Ad_sub_eq (S := fine) (U := D.U) (c := D.A) (x := b.2) b.1 ν).trans_le ?_
@@ -328,12 +328,12 @@ theorem norm_adFields_sub_centre_le (hβ : β ∈ Set.Icc (0 : ℝ) 1) (hc : c �
       (mul_le_mul_of_nonneg_left hqβ (by positivity)) hM)⟩
   · intro ν μ z hz
     refine ⟨by rw [AdF2, G.opNorm_Ad (hu z)]; exact hK ν μ z hz,
-      norm_Ad_sub_of_bonds hi hnear (hK ν μ) (fun b hb' ↦ ?_) hz⟩
+      norm_Ad_sub_le_of_bonds hi hnear (hK ν μ) (fun b hb' ↦ ?_) hz⟩
     exact (norm_Ad_sub_le_of_holder D.size.K_holder hn hs hX (ν, μ)
       (fun _ hp ↦ mem_Icc_of_mem_plaqCell hp) b hb').trans hpow
   · intro z hz
     refine ⟨by rw [AdF0, G.opNorm_Ad (hu z)]; exact hψ z hz,
-      norm_Ad_sub_of_bonds hi hnear hψ (fun b hb' ↦ ?_) hz⟩
+      norm_Ad_sub_le_of_bonds hi hnear hψ (fun b hb' ↦ ?_) hz⟩
     exact (norm_Ad_sub_le_of_holder D.size.ψ_holder hn hs hX ()
       (fun _ hp ↦ mem_Icc_of_mem_siteCell hp) b hb').trans hpow
 
@@ -410,10 +410,11 @@ theorem Data.Ad_transportChange_eq (D : Data (h := h) (m := m) (k := k) G β c)
 `lem:change-of-base`(iii), the terms `T^A_μ` and `T'^A_μ`). The change from `Ũ` to `V` on the forms
 `K₂`, `ψ₂` at a bond based at `y ∈ S`, in a gauge in which the fine links within `5L` of the lift of
 `y` are within `(a₀ / a_j) c` of `1`, is within `C (a₀ / a_j)^β ϱ γ a_j⁻³` of the signed commutator
-of the fine `A'`, `K`, `ψ` at the lift of `y`. The statement does not depend on the gauge `u`: the
-commutator at a site is conjugated by `u` there, as the coarse change is, so the norm is the same
-in every gauge with values in `G`. The gauge only serves the proof and the sum with the fine
-estimate `Data.norm_fineChange_sub_le`; `Data.exists_near_pair` supplies one. -/
+of the fine `A'`, `K`, `ψ` at the lift of `y`. The bound does not depend on the gauge `u`, only the
+hypothesis on the links does: the commutator at a site is conjugated by `u` there, as the coarse
+change is, so the norm is the same for every `u` with values in `G`. The gauge only serves the
+proof and the sum with the fine estimate `Data.norm_fineChange_sub_le`; `Data.exists_near_pair`
+supplies one. -/
 theorem exists_norm_coarseChange_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ∈ Set.Icc (0 : ℝ) 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
@@ -657,5 +658,26 @@ theorem exists_norm_defect_p_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.m
       r ^ 3 * (B * s * (D.ρ / r) * (D.γ / r ^ 2)) = B * s * D.ρ * D.γ := by field_simp
   refine (mul_le_mul_of_nonneg_left (hsum.trans_eq ?_) (by positivity)).trans_eq (hscale _ _)
   ring
+
+/-! ### Deprecated names -/
+
+@[deprecated (since := "2027-01-01")]
+alias norm_Ad_sub_le_of_holder := WilsonLoop.norm_Ad_sub_le_of_holder
+
+@[deprecated (since := "2027-01-01")]
+alias straightLiftT_gauge_of_near := MultiscaleAverages.straightLiftT_gauge_of_near
+
+/-- `norm_Ad_sub_le_of_bonds` with two hypotheses which are not needed. -/
+@[deprecated norm_Ad_sub_le_of_bonds +typeChanged (since := "2027-01-01")]
+theorem norm_Ad_sub_of_bonds [NeZero n] {o x : Site n} {«R» : ℕ} {U : Config N n}
+    {u : Site n → GLN} (hu : ∀ z, IsU (u z)) {t M : ℝ} (_ht : 0 ≤ t) (_hM : 0 ≤ M)
+    (hb : ∀ b ∈ bondsIn (siteBox o «R»),
+      IsU (U.gauge u b.1 b.2) ∧ ‖(U.gauge u b.1 b.2 : Mat) - 1‖ ≤ t)
+    {f : Form0 N n} (hf : ∀ z ∈ siteBox o «R», ‖f z‖ ≤ M)
+    (hd : ∀ b ∈ bondsIn (siteBox o «R»),
+      ‖Ad (U b.1 b.2) (f (b.2 + unit _ b.1)) - f b.2‖ ≤ t * M)
+    (hx : x ∈ siteBox o «R») :
+    ‖Ad (u x) (f x) - Ad (u o) (f o)‖ ≤ 12 * «R» * t * M :=
+  norm_Ad_sub_le_of_bonds hu hb hf hd hx
 
 end CoreLean.WilsonLoop.ChangeOfBase
