@@ -83,12 +83,14 @@ theorem toSecondEntryForms_pullForms_torusLiftT {A : SeqDom} (s : A.IsLocalShift
     (U : Config N (SequenceAverages.N0 s.fine)) (F : BaseForms N s.fine) :
     (s.pullForms U (s.torusLiftT U) F).toSecondEntryForms =
       averageForms (h := hS A) (m := A.mT) (k := A.k) U F.toSecondEntryForms := by
-  have hp : s.torusLiftT U F.p =
-      (averageForms (h := hS A) (m := A.mT) (k := A.k) U ⟨F.K, F.ψ, F.p⟩).p := ?_
-  · rw [BaseForms.toSecondEntryForms, pullForms_K, pullForms_ψ, pullForms_p,
-      firstQ2_apply, firstQp_apply, hp]
+  refine SecondEntryForms.ext ?_ ?_ ?_
+  · rw [BaseForms.toSecondEntryForms_K, pullForms_K, firstQ2_apply]
     rfl
-  rw [averageForms_p (h := hS A) (m := A.mT) (k := A.k) U ⟨F.K, F.ψ, F.p⟩]
+  · rw [BaseForms.toSecondEntryForms_ψ, pullForms_ψ, firstQp_apply]
+    rfl
+  rw [BaseForms.toSecondEntryForms_p, pullForms_p,
+    averageForms_p (h := hS A) (m := A.mT) (k := A.k) U F.toSecondEntryForms,
+    BaseForms.toSecondEntryForms_p]
   funext μ y
   obtain ⟨z, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS A) A.mT A.k 0) y
   exact s.torusLiftT_apply_cast U F.p μ z
@@ -99,10 +101,8 @@ theorem second_pullForms_torusLiftT {A : SeqDom} (s : A.IsLocalShift)
     (U : Config N (SequenceAverages.N0 s.fine)) (F : BaseForms N s.fine)
     (V : Config N (SequenceAverages.N0 A)) :
     (s.pullForms U (s.torusLiftT U) F).second V =
-      (averageForms (h := hS A) (m := A.mT) (k := A.k) U ⟨F.K, F.ψ, F.p⟩).secondEntry
+      (averageForms (h := hS A) (m := A.mT) (k := A.k) U F.toSecondEntryForms).secondEntry
         (aC A) V := by
-  change _ = (averageForms (h := hS A) (m := A.mT) (k := A.k) U F.toSecondEntryForms).secondEntry
-    (aC A) V
   rw [← toSecondEntryForms_pullForms_torusLiftT]
   rfl
 

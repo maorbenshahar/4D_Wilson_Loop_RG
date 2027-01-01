@@ -240,6 +240,12 @@ def BaseForms.toSecondEntryForms (F : BaseForms N S) :
     SecondEntryForms N (SequenceAverages.N0 S) :=
   ⟨F.K, F.ψ, F.p⟩
 
+variable (F : BaseForms N S)
+
+@[simp] theorem BaseForms.toSecondEntryForms_K : F.toSecondEntryForms.K = F.K := rfl
+@[simp] theorem BaseForms.toSecondEntryForms_ψ : F.toSecondEntryForms.ψ = F.ψ := rfl
+@[simp] theorem BaseForms.toSecondEntryForms_p : F.toSecondEntryForms.p = F.p := rfl
+
 /-- **The forms `𝔰'' = (K, ψ, p'')` of a pair read at its configuration** (Supplement
 `lem:regular-real-points`): with `U' = e^{ia₀A'}U`,
 `p'' = p + (D^*_U - D^*_{U'})K + (D_U - D_{U'})ψ`, so that `(U', K, ψ, p'')` is the quadruple of
@@ -248,7 +254,7 @@ def BaseForms.atCfg (F : BaseForms N S) (U : Config N (SequenceAverages.N0 S)) :
   { F with p := fun μ x ↦ F.p μ x + (Ds2 (aC S) U F.K μ x - Ds2 (aC S) (F.cfg U) F.K μ x) +
       (D0 (aC S) U F.ψ μ x - D0 (aC S) (F.cfg U) F.ψ μ x) }
 
-variable (F : BaseForms N S) (U : Config N (SequenceAverages.N0 S))
+variable (U : Config N (SequenceAverages.N0 S))
 
 @[simp] theorem BaseForms.atCfg_A : (F.atCfg U).A = F.A := rfl
 @[simp] theorem BaseForms.atCfg_K : (F.atCfg U).K = F.K := rfl
