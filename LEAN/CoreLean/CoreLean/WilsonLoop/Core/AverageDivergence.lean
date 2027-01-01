@@ -5,11 +5,9 @@ public import CoreLean.WilsonLoop.Core.FormDefectCurlExtension
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WalkSmall
 import CoreLean.WilsonLoop.Core.AverageStepCongr
-import CoreLean.WilsonLoop.Core.BlockMeanTransports
 import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 import CoreLean.WilsonLoop.Core.FormDefectCurlSources
 import CoreLean.WilsonLoop.Core.PullBackPairs
-import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Module.Mean
 
@@ -40,7 +38,7 @@ the region of smallness. The cut does not change the divergence on the domain.
 
 ## References
 
-Supplement `lem:divergence-relations`, `def:two-local-sequences`, `prop:data-operators`.
+Supplement `lem:divergence-relations`, `def:two-local-sequences`, `prop:form-defect`.
 -/
 
 public section
@@ -222,8 +220,9 @@ variable {S : SeqDom} (s : S.IsLocalShift)
 
 /-- **The field of run B is small near the cut-off domain of run A** (Supplement
 `def:two-local-sequences`(iii)): it is small with the number `α` at the scale `j` on a set which
-contains the sites within ten spacings `a_{j+1}` of the first domain of run B, and every lattice of
-run B is large enough for the averages. Nothing is assumed of the field away from the domain. -/
+contains the sites within ten spacings `a_{j+1}` of the first domain of run B, with `j` and `a_j` in
+the indices of run B, and every lattice of run B is large enough for the averages. Nothing is
+assumed of the field away from the domain. -/
 structure IsSmallNearCut (G : GaugeGroup N) (U : Config N (SequenceAverages.N0 s.fine)) (j : ℕ)
     (α : ℝ) : Prop where
   one_le : 1 ≤ j
@@ -254,11 +253,12 @@ theorem dist_ef_cast_le_of_dinf_up {w : Site (nn (hS S) S.mT (S.k + 1) 1)}
   rw [s.dist_fine_ef_ef_cast, h₂, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right h₁ (a0_pos _).le
 
-/-- **The average of a divergence on the cut-off domain** (Supplement `lem:divergence-relations`,
-as it is used in the proof of `prop:data-operators`(i)). If the field `U` of run B is small near the
-cut, then for every one-form `f` of run B there are a one-form `g` and a zero-form `r` of run A with
-`χ_A Q'₁D*_U f = χ_A(D*_Ũ g + r)`. If `‖f‖ ≤ M` within `3a₀` of a site `x`, then `‖g(x)‖ ≤ C M` and
-`‖r(x)‖ ≤ C a_j⁻¹ M`. The threshold and `C` depend on `N` and `L = 2h + 1` only. -/
+/-- **The average of a divergence on the cut-off domain** (Supplement, the first part of the proof
+of `lem:divergence-relations`; the source uses it for `prop:form-defect`). If the field `U` of run B
+is small near the cut, then for every one-form `f` of run B there are a one-form `g` and a zero-form
+`r` of run A with `χ_A Q'₁D*_U f = χ_A(D*_Ũ g + r)`. If `‖f‖ ≤ M` within `3a₀` of a site `x`, with
+the spacing `a₀` of run A, then `‖g(x)‖ ≤ C M` and `‖r(x)‖ ≤ C a_j⁻¹ M`, with `a_j` in the indices
+of run B. The threshold and `C` depend on `N` and `L = 2h + 1` only. -/
 theorem exists_restrictQp_Ds1_eq [NeZero N] (h : ℕ) : ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
     ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift) (G : GaugeGroup N) (j : ℕ)
       (U : Config N (SequenceAverages.N0 s.fine)), s.IsSmallNearCut G U j c →
