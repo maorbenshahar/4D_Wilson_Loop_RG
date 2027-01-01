@@ -84,6 +84,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
 import CoreLean.WilsonLoop.Proof.TransportStopping
+import CoreLean.WilsonLoop.Proof.TrivialPairFrameData
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
@@ -726,6 +727,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @StepFrame.Run.exists_hasTrivialValueBounds
   -- The two numerical bounds at the trivial pair for [WL] `eq:constant-difference`.
   have _ := @StepFrame.IsFor.trivialPair_regular_collection
+  -- The whole record `HasTrivialPairData`, the premise of the values above, for the frame of a
+  -- threshold stage over any reference sequence (`eq:constant-difference`).
+  have _ := @ThresholdStage.hasTrivialPairData_withSeq
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
