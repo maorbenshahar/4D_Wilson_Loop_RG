@@ -6017,6 +6017,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailCentreRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailComplexRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
+public import CoreLean.WilsonLoop.Proof.WordChartShift
 public import CoreLean.WilsonLoop.Proof.WordCurrentRep
 public import CoreLean.WilsonLoop.Proof.WordGradientHolder
 public import CoreLean.WilsonLoop.Proof.WordProductionDomain
