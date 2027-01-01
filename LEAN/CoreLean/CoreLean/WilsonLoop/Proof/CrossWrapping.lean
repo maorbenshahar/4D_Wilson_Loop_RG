@@ -22,7 +22,7 @@ public import CoreLean.WilsonLoop.Proof.RootedSums
 The distance in (i) is in fine bonds. In (ii) we use the distance in any fixed units, with
 the conversion at the current step included in the rate. The value `⊤` covers a single loop.
 `FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction` retains the interaction
-weight of the given form when comparing sizes. Dropping it by `θ(W) ≥ 0` also gives
+weight fixed at production when comparing sizes. Dropping it by `θ(W) ≥ 0` also gives
 `HasSpeciesProduction`, sufficient for the old sum at the smaller size rate.
 
 ## References
@@ -260,8 +260,8 @@ end DressedLoopForm
 It suffices that the current points restrict into `eq:production-space`. -/
 theorem FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize [Fintype κ]
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
-    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {fixedθ : Bool}
-    (h : H.IsFullyDressed π c bs a hG fixedθ) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ H.groups)
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    (h : H.IsFullyDressed π c bs a hG) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ H.groups)
     (hinc : ∀ q ∈ H.stepSpace,
       (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
     H.productionSize W ≤ H.madeSize W := by
@@ -478,8 +478,8 @@ open DressedLoopForm in
 dominate the current sizes ([WL] `lem:space-inclusion`, `lem:cross-wrapping`(ii)). -/
 theorem FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction [Fintype κ]
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
-    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {fixedθ : Bool}
-    (h : H.IsFullyDressed π c bs a hG fixedθ) (hZ : t.label.NoLargeFields)
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
     (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
     H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧
@@ -496,8 +496,8 @@ open DressedLoopForm in
 dominate the current sizes ([WL] `lem:space-inclusion`, `lem:cross-wrapping`(ii)). -/
 theorem FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction [Fintype κ]
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
-    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {fixedθ : Bool}
-    (h : H.IsFullyDressed π c bs a hG fixedθ) (hZ : t.label.NoLargeFields)
+    {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+    (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
     (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧

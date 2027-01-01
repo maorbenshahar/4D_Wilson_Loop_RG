@@ -132,6 +132,16 @@ theorem value_withScalars (s : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (x : t.Field
         (t.leadingWord π γ x + F.familySum π s hG x) := by
   rw [DressedLoopForm.value, familySum_withScalars]
 
+variable {F a e π} in
+/-- The scalar identity of [WL] `eq:recover-step` preserves the value in `sec:assembly`
+for any form, independently of its interaction exponents. -/
+theorem value_withScalars_eq_of_recovery {s κ₀ r : ℂ} {hG : G.LieInput}
+    (hr : r * Complex.exp (F.withScalars a e).exponent =
+      F.referenceGas.partitionFunction * Complex.exp F.exponent) (x : t.Field) :
+    (F.withScalars a e).value π s hG (κ₀ * r) x =
+      F.value π s hG (κ₀ * F.referenceGas.partitionFunction) x := by
+  rw [value_withScalars, mul_assoc κ₀ r, hr, ← mul_assoc κ₀, DressedLoopForm.value]
+
 end
 
 end FullDressedLoopForm
@@ -293,8 +303,9 @@ local terms with those of the parent form; the construction of [WL] fixes them f
 separately. -/
 structure IsRegroupedForm (F : D.NewForm) : Prop where
   localTerm_last : ∀ X, F.localTerm (Fin.last n) X = 0
-  isFullyDressed : (F.withScalars 0 0).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
-    c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
+  /-- Regrouping uses the production exponent of [WL] `sec:assembly`. -/
+  isFullyDressed : (F.withScalars 0 0).IsFullyDressedAtEndpoint
+    (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
     (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
   value_eq : ∀ x, D.newTerm.integrand x ≠ 0 → D.newLoop x =
     F.value (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ)
@@ -303,7 +314,8 @@ structure IsRegroupedForm (F : D.NewForm) : Prop where
 /-- **A flat part of a form of the new term**, the second half of the sufficient condition for a
 new form (`exists_newForm_of_isRegroupedForm`; [WL] §6, `thm:flat-part`, `prop:r-flat-part`,
 `eq:recover-step`): scalars `a`, `e` of the step `n + 1` with which the form is in the strong
-class with the bounds of the run, and which carry the partition function of the reference gas:
+class with the bounds of the run and the production exponent of `sec:assembly`, and which
+carry the partition function of the reference gas:
 `Π_i κ_{n+1}(C_i, χ_i) e^{𝓔'} = Ξ e^{𝓔}` for the exponents `𝓔'` of the form with the scalars `a`,
 `e` and `𝓔` of the form.
 
@@ -313,7 +325,7 @@ the boundary increment, the sum of the single-loop remainders and the cross term
 with both single-loop and cross contributions of the operation when present. The construction
 must bound these terms and prove convergence in `eq:recover-step`. -/
 def HasFlatPart (F : D.NewForm) : Prop :=
-  ∃ a e, (F.withScalars a e).IsFullyDressed (fun c ↦ E.loops[c].2.toUnitaryRep)
+  ∃ a e, (F.withScalars a e).IsFullyDressedAtEndpoint (fun c ↦ E.loops[c].2.toUnitaryRep)
       c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
       (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput ∧
     D.recoveredStepFactor * Complex.exp (F.withScalars a e).exponent =
@@ -327,10 +339,8 @@ theorem exists_newForm_of_isRegroupedForm {F : D.NewForm} (hF : D.IsRegroupedFor
     (hflat : D.HasFlatPart F) : ∃ a e, D.IsNewForm (F.withScalars a e) := by
   obtain ⟨a, e, hd, heq⟩ := hflat
   refine ⟨a, e, hd, fun x hx ↦ ?_⟩
-  rw [hF.value_eq x hx, FullDressedLoopForm.value_withScalars, newNormalisation_eq,
-    mul_assoc D.oldNormalisation, heq]
-  simp only [DressedLoopForm.value]
-  ring
+  rw [hF.value_eq x hx, newNormalisation_eq,
+    FullDressedLoopForm.value_withScalars_eq_of_recovery heq]
 
 end ParameterConstants.ChainRunSetting.InductiveStepData
 

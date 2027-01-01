@@ -29,8 +29,9 @@ to the class of [WL] and its base case.
   with their outer variables, and the supremum of `‖Y_W‖` there.
 * `FullDressedLoopForm.productionMadeWeight` multiplies `madeWeight` by `e^{θ(W)}` to give
   `e^{θ(W) + ν σ(W) + ν_e ext(W)} S_W ℓ_W` in both production clauses.
-* `DressedLoopForm.HasProductionTheta`: the choice `θ(W) = ν σ(W)/16` of [WL] `thm:inductive-step`.
-* `FullDressedLoopForm.IsFullyDressed`: the strong class, by default with that choice.
+* `DressedLoopForm.HasProductionTheta`: the choice `θ(W) = ν σ(W)/16` of [WL] `sec:assembly`.
+* `FullDressedLoopForm.IsFullyDressed`: the strong class of [WL] `def:dressed-loop`.
+* `FullDressedLoopForm.IsFullyDressedAtEndpoint`: the strong class with that choice.
 * `FullDressedLoopForm.IsFullyDressedFormOf`: a form in the strong class whose value is a given
   function on the support.
 * `FullDressedLoopForm.RegularPartIn`: the regular groups of a form are regular groups of another
@@ -75,12 +76,12 @@ to the class of [WL] and its base case.
   with the former, so that at `j = k` the clause is stated twice, once with each size.  The two
   become one when the space of the step is defined (plan item 7: restrictions of the points of the
   constructions of the term), and then `productionSize W ≤ madeSize W` for `j(W) = k`.
-* **The weights `θ`.** [WL] `def:dressed-loop`(i) allows `0 ≤ θ(W) ≤ ν σ(W)/16`. The proof of
-  `thm:inductive-step` takes the upper endpoint for every group, including carried groups.
+* **The weights `θ`.** [WL] `def:dressed-loop`(i) allows `0 ≤ θ(W) ≤ ν σ(W)/16`. In
+  `sec:assembly` the construction takes the upper endpoint for all groups, including carried ones.
   Since `TaggedGroup.size` is fixed at production, this keeps the same weight in
   `eq:generation-production` and `eq:carried-pointwise` ([WL] `prop:carried-sup`). The induction
-  uses `fixedθ = true` throughout, including for flat witnesses. With `fixedθ = false` the bounds
-  still apply to arbitrary choices in the interval.
+  and its flat witnesses use `IsFullyDressedAtEndpoint`. The bounds on `IsFullyDressed` apply to
+  arbitrary choices in the interval.
 
 ## References
 
@@ -161,8 +162,8 @@ namespace DressedLoopForm
 
 variable {t γ} {ν : ℝ}
 
-/-- The interaction exponent chosen in [WL] `thm:inductive-step`, clause (i). Only groups
-of the form are constrained. The size is the one recorded at production. -/
+/-- The choice of [WL] `sec:assembly` in `def:dressed-loop`(i). Only groups of the form
+are constrained. The size is the one recorded at production. -/
 def HasProductionTheta (F : DressedLoopForm t γ (d := d)) (ν : ℝ) : Prop :=
   ∀ W ∈ F.groups, F.θ W = ν * W.2.size / 16
 
@@ -222,6 +223,8 @@ theorem productionMadeWeight_eq (c : DressedLoopConstants Λ) (W : TermGroup C �
   rw [Real.exp_add, mul_assoc, ENNReal.ofReal_mul (Real.exp_pos _).le, mul_assoc]
   rfl
 
+section
+
 variable [Fintype κ]
 
 variable (π) in
@@ -230,8 +233,6 @@ variable (π) in
 spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `k`
 (`DressedLoopForm.IsDressed` with the bounds `bs k`) and
 
-* by default, `θ(W) = ν σ(W)/16` as in [WL] `thm:inductive-step`. With `fixedθ = false` the
-  exponent is subject only to the bounds of the clauses, as in `def:dressed-loop`(i);
 * the real configurations `realConf j` of the steps `j ≤ k` are invariant under the gauge
   transformations with values in `G`, the outer variables rotating by the adjoint action, contain
   at `j = k` those of the term (`CoreTerm.realPoints`), and on the term without large-field
@@ -249,10 +250,7 @@ spacing `a` of the current: the clauses of [WL] `def:dressed-loop` at the step `
 * ([WL] `def:dressed-loop`(ii)) the insertions of the deviation species vanish at the reference
   data. -/
 structure IsFullyDressed (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds) (a : ℂ)
-    (hG : G.LieInput) (fixedθ : Bool := true) : Prop extends
-    F.toDressedLoopForm.IsDressed π c (bs k) a hG where
-  /-- The choice at production in [WL] `thm:inductive-step`, clause (i). -/
-  hasProductionTheta_of_fixed : fixedθ = true → F.toDressedLoopForm.HasProductionTheta c.ν
+    (hG : G.LieInput) : Prop extends F.toDressedLoopForm.IsDressed π c (bs k) a hG where
   realConf_anti : t.label.NoLargeFields → ∀ i j, i ≤ j → j ≤ k → F.realConf j ⊆ F.realConf i
   realPoints_subset : t.realPoints ⊆ F.realConf k
   smul_mem_realConf : ∀ j ≤ k, ∀ p ∈ F.realConf j, ∀ w : GaugeTransform G.carrier C.size,
@@ -278,54 +276,41 @@ namespace IsFullyDressed
 
 variable {F} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
 
-/-- [WL] `prop:carried-sup` uses the exponent fixed at production for all generations. -/
-theorem hasProductionTheta (h : F.IsFullyDressed π c bs a hG) :
-    F.toDressedLoopForm.HasProductionTheta c.ν :=
-  h.hasProductionTheta_of_fixed rfl
-
-variable {fixedθ : Bool}
-
-/-- Forget the choice of endpoint in [WL] `thm:inductive-step`, retaining the bounds of
-`def:dressed-loop`(i) and all the strong clauses. -/
-theorem forgetFixedTheta (h : F.IsFullyDressed π c bs a hG fixedθ) :
-    F.IsFullyDressed π c bs a hG false :=
-  { h with hasProductionTheta_of_fixed := by simp }
-
 /-- **The strong class lies in the class of [WL]** (`def:dressed-loop` at the step `k`, with the
 bounds of the step `k`). -/
-theorem isDressed (h : F.IsFullyDressed π c bs a hG fixedθ) :
+theorem isDressed (h : F.IsFullyDressed π c bs a hG) :
     F.toDressedLoopForm.IsDressed π c (bs k) a hG :=
   h.toIsDressed
 
 /-- On the term without large-field regions, the real configurations of the term are real
 configurations of every step `j ≤ k`. -/
-theorem realPoints_subset_realConf (h : F.IsFullyDressed π c bs a hG fixedθ)
+theorem realPoints_subset_realConf (h : F.IsFullyDressed π c bs a hG)
     (hℓ : t.label.NoLargeFields) {j : ℕ} (hj : j ≤ k) : t.realPoints ⊆ F.realConf j :=
   h.realPoints_subset.trans (h.realConf_anti hℓ j k hj le_rfl)
 
 /-- On the term without large-field regions, the reference data is a real configuration of every
 step `j ≤ k`. -/
-theorem one_mem_realConf (h : F.IsFullyDressed π c bs a hG fixedθ) (hℓ : t.label.NoLargeFields)
+theorem one_mem_realConf (h : F.IsFullyDressed π c bs a hG) (hℓ : t.label.NoLargeFields)
     {j : ℕ} (hj : j ≤ k) : ((1 : GField G C.size), 0) ∈ F.realConf j :=
   h.realPoints_subset_realConf hℓ hj t.one_mem_realPoints
 
 /-- On the term without large-field regions, the background of the term at a field of its
 support, with its outer variables, is a real configuration of every step `j ≤ k` ([WL]
 `lem:background-averages`). -/
-theorem mem_realConf_of_integrand_ne_zero (h : F.IsFullyDressed π c bs a hG fixedθ)
+theorem mem_realConf_of_integrand_ne_zero (h : F.IsFullyDressed π c bs a hG)
     (hℓ : t.label.NoLargeFields) {j : ℕ} (hj : j ≤ k) {x : t.Field} (hx : t.integrand x ≠ 0) :
     (t.backgroundField x, t.outerVariables x) ∈ F.realConf j :=
   h.realPoints_subset_realConf hℓ hj (t.mem_realPoints_of_integrand_ne_zero hx)
 
 /-- **The insertion on the domain of its production is at most its size** `S_W`. -/
-theorem enorm_insertion_le_madeSize (h : F.IsFullyDressed π c bs a hG fixedθ)
+theorem enorm_insertion_le_madeSize (h : F.IsFullyDressed π c bs a hG)
     {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) {p}
     (hp : p ∈ F.productionSpace c bs W) : ‖F.insertion W p.1 p.2‖ₑ ≤ F.madeSize W :=
   (F.enorm_insertion_le_productionSup c bs hp).trans
     (le_self_add.trans (h.productionSup_add_le W hW))
 
 /-- **The number subtracted at the production of a group is at most its size** `S_W`. -/
-theorem enorm_subtracted_le_madeSize (h : F.IsFullyDressed π c bs a hG fixedθ)
+theorem enorm_subtracted_le_madeSize (h : F.IsFullyDressed π c bs a hG)
     {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.groups) : ‖F.subtracted W‖ₑ ≤ F.madeSize W :=
   le_add_self.trans (h.productionSup_add_le W hW)
 
@@ -352,9 +337,8 @@ sums are empty"), for bounds of the step `k` which are nonnegative and an insert
 nonnegative on the support (as `DressedLoopForm.isDressed_leading`). -/
 theorem isFullyDressed_leading (hb : (bs k).Nonneg)
     (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
-      0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) (fixedθ : Bool := true) :
-    (leading t γ (d := d)).IsFullyDressed π c bs a hG fixedθ where
-  hasProductionTheta_of_fixed _ _ h := (Set.notMem_empty _ h).elim
+      0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) :
+    (leading t γ (d := d)).IsFullyDressed π c bs a hG where
   toIsDressed := DressedLoopForm.isDressed_leading π hb hins
   realConf_anti _ _ _ _ _ := subset_rfl
   realPoints_subset := subset_rfl
@@ -372,14 +356,32 @@ theorem isFullyDressed_leading (hb : (bs k).Nonneg)
 /-! ### Fully dressed forms of a function -/
 
 variable (π c bs a hG) in
+/-- [WL] `def:dressed-loop`(i) with the choice of `sec:assembly`: `θ(W) = ν σ(W)/16`
+at production and every later step, for all groups of the form. -/
+structure IsFullyDressedAtEndpoint : Prop extends F.IsFullyDressed π c bs a hG where
+  /-- The interaction exponent of each group is fixed by its recorded size. -/
+  hasProductionTheta : F.toDressedLoopForm.HasProductionTheta c.ν
+
+variable (π) in
+/-- The form without groups satisfies the endpoint choice of [WL] `sec:assembly`. -/
+theorem isFullyDressedAtEndpoint_leading (hb : (bs k).Nonneg)
+    (hins : ∀ x, t.integrand x ≠ 0 → ∀ 𝔫,
+      0 ≤ insertionBound c (bs k) t.label γ (t.backgroundField x) 𝔫) :
+    (leading t γ (d := d)).IsFullyDressedAtEndpoint π c bs a hG where
+  toIsFullyDressed := isFullyDressed_leading π hb hins
+  hasProductionTheta _ h := (Set.notMem_empty _ h).elim
+
+variable (π c bs a hG) in
 /-- **A fully dressed form of `W`** ([WL] `def:dressed-loop`, in the strong class): `F` is in the
-strong class (`IsFullyDressed`) and its value with the normalisation `κ₀` is `W` at every field of
-the support. -/
-structure IsFullyDressedFormOf (κ₀ : ℂ) (W : t.Field → ℂ) (fixedθ : Bool := true) : Prop where
-  /-- The form is in the strong class. -/
-  isFullyDressed : F.IsFullyDressed π c bs a hG fixedθ
+strong class with the production choice of `sec:assembly` and its value with the normalisation
+`κ₀` is `W` at every field of the support. -/
+structure IsFullyDressedFormOf (κ₀ : ℂ) (W : t.Field → ℂ) : Prop where
+  /-- The form has the production exponent of [WL] `sec:assembly`. -/
+  isFullyDressed : F.IsFullyDressedAtEndpoint π c bs a hG
   /-- The value of the form is `W` on the support. -/
   value_eq : ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
+
+end
 
 /-! ### The regular groups of a term among the groups of another -/
 
@@ -400,7 +402,6 @@ structure RegularPartIn {t₀ : CoreTerm C G k} (F₀ : FullDressedLoopForm t₀
   perInsertionCoeff_eq : ∀ W ∈ F.regularGroups, F.perInsertionCoeff W = F₀.perInsertionCoeff W
   madeSize_eq : ∀ W ∈ F.regularGroups, F.madeSize W = F₀.madeSize W
 
-omit [Fintype κ] in
 /-- The regular groups of a form are among its own groups. -/
 theorem RegularPartIn.refl : F.RegularPartIn F where
   regularGroups_subset := subset_rfl
@@ -411,12 +412,13 @@ theorem RegularPartIn.refl : F.RegularPartIn F where
 
 namespace RegularPartIn
 
+variable {c : DressedLoopConstants Λ}
+
 variable {F} {t₀ : CoreTerm C G k} {F₀ : FullDressedLoopForm t₀ γ (d := d)}
   (h : F.RegularPartIn F₀)
 
 include h
 
-omit [Fintype κ] in
 /-- The interaction exponents agree on regular groups of two forms with the production
 choice ([WL] `prop:old-regions`(ii)). -/
 theorem θ_eq {ν : ℝ} (hF : F.toDressedLoopForm.HasProductionTheta ν)
@@ -425,7 +427,6 @@ theorem θ_eq {ν : ℝ} (hF : F.toDressedLoopForm.HasProductionTheta ν)
     F.θ W = F₀.θ W :=
   hF.θ_eq_of_size_eq h₀ hW.1 (h.regularGroups_subset hW).1 rfl
 
-omit [Fintype κ] in
 /-- The summands in [WL] `eq:production-clause` and `eq:species-production` agree on the
 regular groups, including the factor `e^{θ(W)}` (`prop:old-regions`(ii)). -/
 theorem productionMadeWeight_eq (hF : F.toDressedLoopForm.HasProductionTheta c.ν)
@@ -435,7 +436,6 @@ theorem productionMadeWeight_eq (hF : F.toDressedLoopForm.HasProductionTheta c.�
   rw [FullDressedLoopForm.productionMadeWeight_eq, FullDressedLoopForm.productionMadeWeight_eq,
     h.θ_eq hF h₀ hW, h.madeSize_eq W hW]
 
-omit [Fintype κ] in
 /-- Restrict a flat production bound to regular groups ([WL] `prop:old-regions`(ii)). -/
 theorem tsum_productionMadeWeight_le (hF : F.toDressedLoopForm.HasProductionTheta c.ν)
     (h₀ : F₀.toDressedLoopForm.HasProductionTheta c.ν)
@@ -446,7 +446,6 @@ theorem tsum_productionMadeWeight_le (hF : F.toDressedLoopForm.HasProductionThet
   refine Set.indicator_le' (fun W hW ↦ ?_) (fun _ _ ↦ zero_le)
   rw [Set.indicator_of_mem (hAB hW), h.productionMadeWeight_eq hF h₀ (hA hW)]
 
-omit [Fintype κ] in
 /-- Compare the sums at a place for any species determined by the group geometry among
 regular groups ([WL] `prop:old-regions`(ii), `eq:species-production`). -/
 theorem tsum_species_production_le (hF : F.toDressedLoopForm.HasProductionTheta c.ν)
@@ -462,8 +461,9 @@ theorem tsum_species_production_le (hF : F.toDressedLoopForm.HasProductionTheta 
   obtain ⟨hW₀, ha₀⟩ := h.regularGroups_subset (a := W) ⟨hW, ha⟩
   exact ⟨⟨hW₀, ha₀, hs⟩, hp⟩
 
-variable (hF : F.toDressedLoopForm.HasProductionTheta c.ν)
-  (h₀ : F₀.IsFullyDressed π c bs a hG) (hZ : t₀.label.NoLargeFields)
+variable [Fintype κ] {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
+  (hF : F.toDressedLoopForm.HasProductionTheta c.ν)
+  (h₀ : F₀.IsFullyDressedAtEndpoint π c bs a hG) (hZ : t₀.label.NoLargeFields)
 
 include hF h₀ hZ
 
@@ -503,16 +503,16 @@ variable [Fintype κ] (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBou
 
 /-- **A dressed loop of the step `k` in the strong class** on the term `t`: a function of the
 fields of the term which, at every field of the support, is the value `eq:dressed-loop` of a form
-with the data of the earlier steps in the strong class (`FullDressedLoopForm.IsFullyDressedFormOf`,
+with the production choice of [WL] `sec:assembly` (`FullDressedLoopForm.IsFullyDressedFormOf`,
 for the bounds `bs j` of the steps `j ≤ k`). -/
-def IsFullyDressedLoop (W : t.Field → ℂ) (fixedθ : Bool := true) : Prop :=
-  ∃ F : FullDressedLoopForm t γ (d := d), F.IsFullyDressedFormOf π c bs a hG κ₀ W fixedθ
+def IsFullyDressedLoop (W : t.Field → ℂ) : Prop :=
+  ∃ F : FullDressedLoopForm t γ (d := d), F.IsFullyDressedFormOf π c bs a hG κ₀ W
 
 variable {t π γ c bs a hG κ₀} in
 /-- **A dressed loop in the strong class is a dressed loop** ([WL] `def:dressed-loop`, with the
 bounds of the step `k`). -/
-theorem IsFullyDressedLoop.isDressedLoop {W : t.Field → ℂ} {fixedθ : Bool}
-    (h : IsFullyDressedLoop t π γ c bs a hG κ₀ W fixedθ) :
+theorem IsFullyDressedLoop.isDressedLoop {W : t.Field → ℂ}
+    (h : IsFullyDressedLoop t π γ c bs a hG κ₀ W) :
     IsDressedLoop t π γ c (bs k) a hG κ₀ W :=
   let ⟨F, hF⟩ := h
   ⟨F.toDressedLoopForm, hF.isFullyDressed.isDressed, hF.value_eq⟩
