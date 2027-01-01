@@ -558,10 +558,7 @@ theorem _root_.CoreLean.Lattices.SeqDom.IsLocalShift.dist_le_of_boxBond {A : Seq
     push_cast
     split_ifs at this <;> omega
   have ha := a0_pos sh.fine
-  have h0 : a0 A = A.L * a0 sh.fine := by
-    have h := A.sp_shift 0
-    simp only [sp, pow_zero, one_mul, pow_one, zero_add] at h
-    exact h.symm
+  have h0 : a0 A = A.L * a0 sh.fine := SeqDom.IsLocalShift.L_mul_a0_fine.symm
   have hL : A.L = 2 * hS A + 1 := L_eq A
   have hd' : (Blocks.dinf z (up (hS A) A.mT (A.k + 1) 0 y) : ℝ) ≤ 2 * A.L := by
     exact_mod_cast hd.trans (by omega)

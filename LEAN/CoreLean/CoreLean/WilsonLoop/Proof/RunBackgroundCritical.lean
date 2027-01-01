@@ -40,6 +40,8 @@ numbers of the step (`ChainRunSetting.TermField.δ_le_a₁v`), and at every orde
 
 ## Main statements
 
+* `CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.minimalOrbit_and_isMinimal_background`: an axial
+  background is minimal on `W⁺` at these fields, where `thm:minimiser` holds.
 * `CoreLean.WilsonLoop.CoreTerm.HasAxialBackground.isCritical_background`: an axial background is
   critical on `W⁺` at the fields of the history set where `χ_n(Ω_n)` does not vanish, under
   `thm:minimiser` and the regularity of the data.
@@ -69,6 +71,25 @@ namespace CoreTerm
 variable {C : CubeSystem} {n : ℕ} {t : CoreTerm C G n} {c : DensityConstants C G}
   {𝔱 : TransportRule G C.toScales}
 
+/-- **An axial background is minimal on `W⁺`** (Core, `def:density`(i), `thm:minimiser`(i) with
+(i′), `lem:axial-representative`): at an order `n ≥ 1`, if the numbers of the density have the
+conclusion of `thm:minimiser` (`MinimiserConstants.IsMinimalOrbit`) and the data of the term are
+regular on `W⁺` with the constant `a^v_1` at the fields of the history set where `χ_n(Ω_n)` does
+not vanish, then `thm:minimiser` holds on `W⁺` and at these fields the background is minimal in
+`𝔘_{W⁺}(a^v_0) ∩ 𝔙_{W⁺}(V)`. -/
+theorem HasAxialBackground.minimalOrbit_and_isMinimal_background (h : t.HasAxialBackground c 𝔱)
+    (hK : c.minimiser.IsMinimalOrbit c.hr c.hG) (hn : 1 ≤ n) (hreg : t.DataRegular c c.a₁v)
+    {x : t.Field} (hx : x ∈ t.history) (hχ : t.testFunction c x ≠ 0) :
+    MinimalOrbit c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v c.a₁v c.minimiser.B₃ ∧
+      IsMinimal c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v (t.data x)
+        (t.background x) := by
+  obtain ⟨W, hW⟩ := c.isOfMinimiser_boundaryParams.exists_support_toDomainSeq_eq_supportPlus t.label
+  have H := c.isOfMinimiser_boundaryParams.minimiserHyp hK c.boundaryParams.eMc_le_eM
+    t.label.toDomainSeq W
+  rw [hW] at H
+  exact ⟨H.minimalOrbit,
+    h.background_isMinimal H.containsLayerBlocks H.minimalOrbit hreg hn x hx hχ⟩
+
 /-- **An axial background is critical** (Core, `def:density`(i), `thm:minimiser`(ii) with (i′),
 `lem:axial-representative`): at an order `n ≥ 1`, if the numbers of the density have the
 conclusion of `thm:minimiser` (`MinimiserConstants.IsMinimalOrbit`) and the data of the term are
@@ -81,14 +102,9 @@ theorem HasAxialBackground.isCritical_background (h : t.HasAxialBackground c �
     (hχ : t.testFunction c x ≠ 0) :
     IsCritical c.hr t.label.toDomainSeq t.label.supportPlus c.hG c.a₀v (t.data x)
       (t.background x) := by
-  obtain ⟨W, hW⟩ := c.isOfMinimiser_boundaryParams.exists_support_toDomainSeq_eq_supportPlus t.label
-  have H := c.isOfMinimiser_boundaryParams.minimiserHyp hK c.boundaryParams.eMc_le_eM
-    t.label.toDomainSeq W
-  rw [hW] at H
-  have hreg' : t.DataRegular c (max ε₁ 0) := hreg.mono (le_max_left _ _)
-  exact H.minimalOrbit.isCritical_of_isMinimal (le_max_right _ _)
-    (max_le hε c.minimiser.a₁v_pos.le) (hreg' x hx hχ)
-    (h.background_isMinimal H.containsLayerBlocks H.minimalOrbit (hreg.mono hε) hn x hx hχ)
+  obtain ⟨H, hmin⟩ := h.minimalOrbit_and_isMinimal_background hK hn (hreg.mono hε) hx hχ
+  exact H.isCritical_of_isMinimal (le_max_right _ _) (max_le hε c.minimiser.a₁v_pos.le)
+    (hreg.mono (le_max_left _ 0) x hx hχ) hmin
 
 /-- **An axial background is stationary** (`isCritical_background`, `IsCritical.isStationary`). -/
 theorem HasAxialBackground.isStationary_background (h : t.HasAxialBackground c 𝔱)
