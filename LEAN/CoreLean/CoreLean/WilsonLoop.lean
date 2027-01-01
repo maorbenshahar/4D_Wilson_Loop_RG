@@ -1624,6 +1624,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
 public import CoreLean.WilsonLoop.Core.GaugeFixingThirdOrder
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
 public import CoreLean.WilsonLoop.Core.GaugeFunctionNorm
+public import CoreLean.WilsonLoop.Core.GaugeIdentityComponent
 public import CoreLean.WilsonLoop.Core.GaugeInvariantHessianOne
 public import CoreLean.WilsonLoop.Core.GaugeNumbers
 public import CoreLean.WilsonLoop.Core.GaugeOfBoxes
