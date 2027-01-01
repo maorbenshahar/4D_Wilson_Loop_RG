@@ -1292,6 +1292,7 @@ public import CoreLean.WilsonLoop.Core.DivergenceRelations
 public import CoreLean.WilsonLoop.Core.DivergenceSizeConj
 public import CoreLean.WilsonLoop.Core.DivergenceTranspose
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
+public import CoreLean.WilsonLoop.Core.DomainCellUnion
 public import CoreLean.WilsonLoop.Core.DomainChange
 public import CoreLean.WilsonLoop.Core.DomainChangeClasses
 public import CoreLean.WilsonLoop.Core.DomainChangeFamily
@@ -2546,6 +2547,7 @@ public import CoreLean.WilsonLoop.Core.MovedFieldBounds
 public import CoreLean.WilsonLoop.Core.MovedFieldSample
 public import CoreLean.WilsonLoop.Core.MovedImage
 public import CoreLean.WilsonLoop.Core.MovedImageCurvature
+public import CoreLean.WilsonLoop.Core.MovedImagePair
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
