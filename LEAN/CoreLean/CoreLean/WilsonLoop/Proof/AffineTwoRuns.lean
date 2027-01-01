@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CellIdentity
 public import CoreLean.WilsonLoop.Core.CellIdentityTail
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.TorusAgreement
+public import CoreLean.WilsonLoop.Proof.AffineCellCover
 public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 
@@ -92,6 +93,9 @@ theorem cellIdentity_infiniteVolume (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
   have _ := @exists_norm_cellEnergy_le
   have _ := @affineActionHessian_eq
   have _ := @RegularFamily.cellEnergy_eq_sum_affineCellTerm
+  have _ := @affineCellTerm_succ_eq_of_subset
+  have _ := @affineCellTerm_eq_of_le_of_subset
+  have _ := @exists_eventually_affineCellTerm_eq
   sorry
 
 open GaugeGroup GaugeGroup.LieSpace in
