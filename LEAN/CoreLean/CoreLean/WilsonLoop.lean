@@ -3400,6 +3400,7 @@ public import CoreLean.WilsonLoop.Core.SplitUncut
 public import CoreLean.WilsonLoop.Core.SplittingPath
 public import CoreLean.WilsonLoop.Core.SplittingPlaquettes
 public import CoreLean.WilsonLoop.Core.SquareAverageRows
+public import CoreLean.WilsonLoop.Core.StabilizerCovariance
 public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
