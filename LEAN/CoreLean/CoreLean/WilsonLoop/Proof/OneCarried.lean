@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Lattice.GaugeReduction
 import CoreLean.WilsonLoop.Core.ComplexifiedCovariance
+import CoreLean.WilsonLoop.Core.DivergenceSizeConj
 
 /-!
 # One carried insertion — [WL] `prop:one-carried`
@@ -309,6 +310,7 @@ theorem eventually_hasReducedPair (C : PreCouplingConstants L)
   have _ := @LatticeBox.IsSlowlyVarying.norm_reducedField_one_le
   have _ := @LatticeBox.IsSlowlyVarying.norm_Dfw_reducedField_le
   have _ := @PairOn.HolomorphicOn.covariant_of_path
+  have _ := @LatticeBox.IsSlowlyVarying.hasDivergenceSize_reductionGauge
   sorry
 
 end ParameterConstants.ChainRunSetting
