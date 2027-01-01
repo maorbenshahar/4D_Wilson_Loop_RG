@@ -5959,6 +5959,7 @@ public import CoreLean.WilsonLoop.Proof.IteratedAverage
 public import CoreLean.WilsonLoop.Proof.KeepGroupClass
 public import CoreLean.WilsonLoop.Proof.KeepGroupValue
 public import CoreLean.WilsonLoop.Proof.LabelMassFibres
+public import CoreLean.WilsonLoop.Proof.LargeFieldConstants
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldMassBound
@@ -6036,6 +6037,7 @@ public import CoreLean.WilsonLoop.Proof.Observable
 public import CoreLean.WilsonLoop.Proof.ObservableCast
 public import CoreLean.WilsonLoop.Proof.OccurrenceRegrouping
 public import CoreLean.WilsonLoop.Proof.OccurrenceVertices
+public import CoreLean.WilsonLoop.Proof.OldComponentSums
 public import CoreLean.WilsonLoop.Proof.OldOccurrences
 public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
@@ -6219,6 +6221,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermParts
 public import CoreLean.WilsonLoop.Proof.StoppingTermSplit
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
 public import CoreLean.WilsonLoop.Proof.StoppingTerms
+public import CoreLean.WilsonLoop.Proof.StoppingTermsBasic
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
