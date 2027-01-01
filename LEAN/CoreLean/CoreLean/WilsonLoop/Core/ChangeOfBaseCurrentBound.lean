@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.StraightLiftComplement
 import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 import CoreLean.WilsonLoop.Core.StraightLiftLocality
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
+import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The third form in the change of base
@@ -23,6 +24,8 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 
 ## Main statements
 
+`Data.norm_adF1_sub_centre_le` gives the linear oscillation bound for the move.
+`Data.norm_adFields_sub_centre_le` bounds the three fields and their differences from the centre.
 `Data.norm_fineChange_sub_le` estimates the fine input throughout the support of the lift.
 `exists_norm_defect_p_le` compares the currents using the open coarse estimate
 `exists_norm_coarseChange_sub_le`.
@@ -306,6 +309,138 @@ theorem spacing_ratios (hβ : β ≤ 1) :
     (((fine).spacing_monotone (Nat.zero_le 1)).trans_eq ha.symm) hr.le, hq',
     by simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq hq' hβ⟩
 
+/-- The unitary link estimate used both for oscillation and for the Taylor errors
+in Supplement `lem:change-of-base`(iii). -/
+private theorem isU_and_norm_gauge_sub_one_le (hc : c ≤ 1) {δ : ℝ} (hδ : ratio(D) ≤ δ)
+    {y : Site Coarse} {u : Site Fine → GLN} (hu : ∀ x, u x ∈ G.carrier)
+    (hb : ∀ b ∈ bondsIn (siteBox (liftSite y) rad),
+      ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ ratio(D) * c)
+    (b) (hmem : b ∈ bondsIn (siteBox (liftSite y) R)) :
+    IsU (D.U.gauge u b.1 b.2) ∧ ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ δ := by
+  have hq := div_pos ((coarse).spacing_pos 0) ((fine).spacing_pos (D.j + 1))
+  have he := hb b (bondsIn_mono (siteBox_mono _ (by omega : R ≤ rad)) hmem)
+  exact ⟨G.unitary _ (Config.gauge_mem D.gauge hu _ _),
+    he.trans ((mul_le_of_le_one_right hq.le hc).trans hδ)⟩
+
+/-- The box used for the Hölder tests and the plaquettes used for the gradient and size
+bounds lie in the six-block neighbourhood of Supplement `lem:change-of-base`(iii). -/
+private theorem siteBox_and_plaqCorners_subset_X {y : Site Coarse} (hy : y ∈ D.S) :
+    siteBox (liftSite y) (R + 3) ⊆ D.X ∧
+      ∀ z ∈ siteBox (liftSite y) R, ∀ κ ν, plaqCorners z κ ν ⊆ D.X := by
+  have hX : siteBox (liftSite y) (R + 3) ⊆ D.X := by
+    have hbox := boxR_eq_siteBox (liftSite y) (6 * L)
+    rw [Nat.cast_mul, Nat.cast_ofNat] at hbox
+    have hsub := (D.near y hy).1
+    rw [hbox] at hsub
+    exact (siteBox_mono _ (by have := NeZero.pos h; omega : R + 3 ≤ 6 * L)).trans hsub
+  refine ⟨hX, fun z hz κ ν ↦ plaqCorners_subset_of_plaqCell fun p hp ↦ hX ?_⟩
+  have hh := ofs_mem_siteBox_of_mem_boxHull (fun _ h ↦ mem_Icc_of_mem_plaqCell h)
+    (x := z) (x' := z) (subset_boxHull _ (Or.inl hp))
+  rw [mem_siteBox, dinf_self] at hh
+  exact mem_siteBox.2 ((dinf_triangle _ z _).trans (by have := mem_siteBox.1 hz; omega))
+
+/-- Linear oscillation bound for the move in the local gauge of Supplement
+`lem:change-of-base`(iii). The link bound on the box of radius `5L` is assumed here and
+holds for the gauge in `exists_near_pair`. The covariant gradient gives the factor
+`a₀ / a_j` before passing to the Hölder bound for the three fields. -/
+theorem norm_adF1_sub_centre_le (hβ : β ≤ 1) (hc : c ≤ 1)
+    {y : Site Coarse} (hy : y ∈ D.S) {u : Site Fine → GLN} (hu : ∀ x, u x ∈ G.carrier)
+    (hb : ∀ b ∈ bondsIn (siteBox (liftSite y) rad),
+      ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ ratio(D) * c)
+    (ν : Fin 4) (x : Site Fine) (hx : x ∈ siteBox (liftSite y) R) :
+    ‖AdF1 u D.A ν x‖ ≤ D.ρ / scale(D) ∧
+      ‖AdF1 u D.A ν x - AdF1 u D.A ν (liftSite y)‖ ≤
+        12 * (R : ℝ) * ratio(D) * (D.ρ / scale(D)) := by
+  have hr := (fine).spacing_pos (D.j + 1)
+  have ha := (fine).spacing_pos 0
+  have hM := div_nonneg D.ρ_nonneg hr.le
+  have hq := div_pos ((coarse).spacing_pos 0) hr
+  have hi (z) : IsU (u z) := G.unitary _ (hu z)
+  have hnear := D.isU_and_norm_gauge_sub_one_le hc le_rfl hu hb
+  have hA (z) : ‖D.A ν z‖ ≤ D.ρ / scale(D) :=
+    (Form1.norm_apply_le _ _ _).trans ((le_div_iff₀' hr).2 D.move)
+  refine ⟨by rw [AdF1, G.opNorm_Ad (hu x)]; exact hA x,
+    norm_Ad_sub_of_bonds hi hq.le hM hnear (f := D.A ν) (fun z _ ↦ hA z) ?_ hx⟩
+  intro b hb'
+  have hp := (D.siteBox_and_plaqCorners_subset_X hy).2 _ (mem_bondsIn.1 hb').1 b.1 ν
+  refine (norm_Ad_sub_eq (S := fine) (U := D.U) (c := D.A) (x := b.2) b.1 ν).trans_le ?_
+  calc
+    _ ≤ af * (D.ρ / (scale(D)) ^ 2) := mul_le_mul_of_nonneg_left
+      ((le_div_iff₀' (by positivity)).2 (D.grad _ _ _ (plaqIn_coe_iff.2 hp))) ha.le
+    _ = af / scale(D) * (D.ρ / scale(D)) := by field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right (D.spacing_ratios hβ).1 hM
+
+local notation "t[" h ", " m ", " k ", " D "]" =>
+  Scales.spacing (grid h m (k + 1)) (Data.j D + 1)
+local notation "q[" h ", " m ", " k ", " D "]" => Scales.spacing (grid h m k) 0 / t[h, m, k, D]
+
+/-- Size and oscillation of the three gauged fields in the calculation of the two transport
+terms of `p_Δ` (Supplement `lem:change-of-base`(iii), `eq:change-of-base-commutator`).
+On the box of radius `R = 9h + 4` about the lifted site, the differences from the centre
+are bounded by `12 R (a₀ / a_j)^β` times the respective size bounds. The link bound on the
+box of radius `5L` is assumed here and follows for the gauge in `exists_near_pair`. -/
+theorem norm_adFields_sub_centre_le [NeZero N] (G : GaugeGroup N) (h : ℕ) [NeZero h]
+    {β c : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1)
+    {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c)
+    (y : Site (nn h m (k + 1) 1)) (hy : y ∈ D.S)
+    (u : Site (nn h m (k + 1) 0) → GLN) (hu : ∀ x, u x ∈ G.carrier)
+    (hb : ∀ b ∈ bondsIn (siteBox (up h m (k + 1) 0 y) (5 * (2 * h + 1))),
+      ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ q[h, m, k, D] * c) :
+    (∀ ν x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
+      ‖AdF1 u D.A ν x‖ ≤ D.ρ / t[h, m, k, D] ∧
+      ‖AdF1 u D.A ν x - AdF1 u D.A ν (up h m (k + 1) 0 y)‖ ≤
+        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.ρ / t[h, m, k, D])) ∧
+    (∀ ν μ x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
+      ‖AdF2 u D.F.K ν μ x‖ ≤ D.γ / t[h, m, k, D] ^ 2 ∧
+      ‖AdF2 u D.F.K ν μ x - AdF2 u D.F.K ν μ (up h m (k + 1) 0 y)‖ ≤
+        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.γ / t[h, m, k, D] ^ 2)) ∧
+    (∀ x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4),
+      ‖AdF0 u D.F.ψ x‖ ≤ D.γ / t[h, m, k, D] ^ 2 ∧
+      ‖AdF0 u D.F.ψ x - AdF0 u D.F.ψ (up h m (k + 1) 0 y)‖ ≤
+        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.γ / t[h, m, k, D] ^ 2)) := by
+  let o := up h m (k + 1) 0 y
+  let s := grid h m (k + 1)
+  let r := 9 * h + 4
+  let t := t[h, m, k, D]
+  let q := q[h, m, k, D]
+  have ht : 0 < t := s.spacing_pos _
+  have ha := s.spacing_pos 0
+  have hM := div_nonneg D.ρ_nonneg ht.le
+  have hP := div_nonneg D.γ_nonneg (sq_nonneg t)
+  have hq : 0 < q := div_pos ((grid h m k).spacing_pos 0) ht
+  obtain ⟨hf, -, hqβ⟩ := D.spacing_ratios hβ.2.le
+  have hnear := D.isU_and_norm_gauge_sub_one_le hc hqβ hu hb
+  obtain ⟨hX, hp⟩ := D.siteBox_and_plaqCorners_subset_X hy
+  have hi (z) : IsU (u z) := G.unitary _ (hu z)
+  have hsub := (siteBox_mono o (by omega : r ≤ r + 3)).trans hX
+  have hK (ν μ z) (h : z ∈ siteBox o r) : ‖D.F.K ν μ z‖ ≤ D.γ / t ^ 2 :=
+    (le_div_iff₀' (by positivity)).2 (D.size.K_le z (hsub h) ν μ (hp z h ν μ))
+  have hψ (z) (h : z ∈ siteBox o r) : ‖D.F.ψ z‖ ≤ D.γ / t ^ 2 :=
+    (le_div_iff₀' (by positivity)).2 (D.size.ψ_le z (hsub h) (hsub h))
+  -- Compare the one-bond Hölder factor with the coarse spacing ratio.
+  have hn : 2 < nn h m (k + 1) 0 := lt_of_lt_of_le (by omega : 2 < 4 * h + 4)
+    (four_mul_add_four_le_nn (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k))
+  have hs := Nat.one_le_pow (D.j + 1) s.L s.L_pos
+  have hpow : D.γ / t ^ 2 * (1 / (↑(s.L ^ (D.j + 1)) : ℝ)) ^ β ≤
+      q ^ β * (D.γ / t ^ 2) := by
+    rw [Nat.cast_pow, one_div, ← Scales.spacing_zero_div_spacing, mul_comm]
+    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) hf hβ.1.le) hP
+  refine ⟨?_, ?_, ?_⟩
+  · intro ν z hz
+    obtain ⟨hA, hd⟩ := D.norm_adF1_sub_centre_le hβ.2.le hc hy hu hb ν z hz
+    exact ⟨hA, hd.trans (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hqβ (by positivity)) hM)⟩
+  · intro ν μ z hz
+    refine ⟨by rw [AdF2, G.opNorm_Ad (hu z)]; exact hK ν μ z hz,
+      norm_Ad_sub_of_bonds hi (hq.le.trans hqβ) hP hnear (hK ν μ) (fun b hb' ↦ ?_) hz⟩
+    exact (norm_Ad_sub_le_of_holder D.size.K_holder hn hs hX (ν, μ)
+      (fun _ hp ↦ mem_Icc_of_mem_plaqCell hp) b hb').trans hpow
+  · intro z hz
+    refine ⟨by rw [AdF0, G.opNorm_Ad (hu z)]; exact hψ z hz,
+      norm_Ad_sub_of_bonds hi (hq.le.trans hqβ) hP hnear hψ (fun b hb' ↦ ?_) hz⟩
+    exact (norm_Ad_sub_le_of_holder D.size.ψ_holder hn hs hX ()
+      (fun _ hp ↦ mem_Icc_of_mem_siteCell hp) b hb').trans hpow
+
 /-- The fine change at all bonds read by the lift, compared with the commutator at the
 lifted first end in the same gauge (Supplement `lem:change-of-base`(iii)). -/
 theorem norm_fineChange_sub_le (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1 / 2)
@@ -319,75 +454,29 @@ theorem norm_fineChange_sub_le (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1 
   let o := liftSite y
   change dinf x o ≤ 9 * h + 3 at hx
   have hr := (fine).spacing_pos (D.j + 1)
-  have ha := (fine).spacing_pos 0
   have hρ := D.ρ_nonneg
-  have hγ := D.γ_nonneg
-  have hM := div_nonneg hρ hr.le
-  have hP := div_nonneg hγ (sq_nonneg (scale(D)))
-  have hq := div_pos ((coarse).spacing_pos 0) hr
+  rcases Nat.eq_zero_or_pos N with rfl | hN
+  · have hγ := D.γ_nonneg
+    have ha := (coarse).spacing_pos 0
+    rw [Subsingleton.elim (_ - _ : Matrix (Fin 0) (Fin 0) ℂ) 0, norm_zero]
+    positivity
+  have : NeZero N := ⟨hN.ne'⟩
+  have hc₁ : c ≤ 1 := hc.trans (by norm_num)
+  have hlink (b) (e : b ∈ bondsIn (siteBox o rad)) := (hb b e).2
   obtain ⟨hf, hq₁, ht⟩ := D.spacing_ratios hβ.2.le
-  have hX : siteBox o (R + 3) ⊆ D.X := by
-    have hbox := boxR_eq_siteBox o (6 * L)
-    rw [Nat.cast_mul, Nat.cast_ofNat] at hbox
-    have hsub := (D.near y hy).1
-    rw [hbox] at hsub
-    exact (siteBox_mono o (by have := NeZero.pos h; omega : R + 3 ≤ 6 * L)).trans hsub
-  have hi (z) := G.unitary _ (hu z)
-  have hz := (siteBox_mono o (by omega : R ≤ R + 3)).trans hX
-  have hp (z) (hz' : z ∈ siteBox o R) (κ ν) : plaqCorners z κ ν ⊆ D.X := by
-    refine plaqCorners_subset_of_plaqCell fun p h ↦ hX ?_
-    have hh := ofs_mem_siteBox_of_mem_boxHull (fun _ h ↦ mem_Icc_of_mem_plaqCell h)
-      (x := z) (x' := z) (subset_boxHull _ (Or.inl h))
-    rw [mem_siteBox, dinf_self] at hh
-    exact mem_siteBox.2 ((dinf_triangle _ z _).trans (by have := mem_siteBox.1 hz'; omega))
-  have hnear (b) (h : b ∈ bondsIn (siteBox o R)) :
-      IsU (D.U.gauge u b.1 b.2) ∧ ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ (ratio(D)) ^ β := by
-    obtain ⟨hi', he⟩ := hb b (bondsIn_mono (siteBox_mono o (by omega)) h)
-    exact ⟨hi', he.trans ((mul_le_of_le_one_right hq.le (by linarith)).trans ht)⟩
-  have hA (ν z) : ‖D.A ν z‖ ≤ D.ρ / scale(D) :=
-    (Form1.norm_apply_le _ _ _).trans ((le_div_iff₀' hr).2 D.move)
-  have hK (ν z) (h : z ∈ siteBox o R) : ‖D.F.K ν μ z‖ ≤ D.γ / (scale(D)) ^ 2 :=
-    (le_div_iff₀' (by positivity)).2 (D.size.K_le z (hz h) ν μ (hp z h ν μ))
-  have hψ (z) (h : z ∈ siteBox o R) : ‖D.F.ψ z‖ ≤ D.γ / (scale(D)) ^ 2 :=
-    (le_div_iff₀' (by positivity)).2 (D.size.ψ_le z (hz h) (hz h))
-  have hn : 2 < Fine := lt_of_lt_of_le (by omega : 2 < 4 * h + 4)
-    (four_mul_add_four_le_nn (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k))
-  have hs := Nat.one_le_pow (D.j + 1) (fine).L (fine).L_pos
-  have hpow : D.γ / (scale(D)) ^ 2 * (1 / (↑((fine).L ^ (D.j + 1)) : ℝ)) ^ β ≤
-      (ratio(D)) ^ β * (D.γ / (scale(D)) ^ 2) := by
-    rw [Nat.cast_pow, one_div, ← Scales.spacing_zero_div_spacing, mul_comm]
-    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) hf hβ.1.le) hP
+  have hnear := D.isU_and_norm_gauge_sub_one_le hc₁ ht hu hlink
+  obtain ⟨hA, hK, hψ⟩ := norm_adFields_sub_centre_le G h hβ hc₁ D y hy u hu hlink
+  have ha := (fine).spacing_pos 0
   have hsmall : af * (D.ρ / scale(D)) ≤ D.ρ := by
     rw [mul_div_left_comm]
     exact mul_le_of_le_one_right hρ (hf.trans hq₁)
   rw [← transportChange_gauge, moved, ← DirectAction.expMul_gauge']
-  refine norm_transportChange_sub_le ha ?_ (by linarith [D.ρ_le]) (self_mem_siteBox o R)
-    (mem_siteBox.2 (by omega)) μ (mem_siteBox.2 ((dinf_triangle _ x _).trans
+  refine norm_transportChange_sub_le ha ?_ (by linarith only [hsmall, D.ρ_le, hc])
+    (self_mem_siteBox o R) (mem_siteBox.2 (by omega)) μ (mem_siteBox.2 ((dinf_triangle _ x _).trans
       (by have := dinf_add_unit x μ; omega))) (fun ν ↦ mem_siteBox.2 ((dinf_triangle _ x _).trans
-      (by have := dinf_sub_unit x ν; omega))) hnear ?_ ?_ ?_
-  · rw [mul_div_left_comm, mul_comm]
-    exact (mul_le_of_le_one_right (by positivity) (D.ρ_le.trans (by linarith))).trans (hf.trans ht)
-  · intro ν z h
-    refine ⟨by rw [AdF1, G.opNorm_Ad (hu z)]; exact hA ν z,
-      norm_Ad_sub_of_bonds hi (hq.le.trans ht) hM hnear (f := D.A ν) (fun w _ ↦ hA ν w) ?_ h⟩
-    intro b hb'
-    refine (norm_Ad_sub_eq (S := fine) (U := D.U) (c := D.A) (x := b.2) b.1 ν).trans_le ?_
-    calc
-      _ ≤ af * (D.ρ / (scale(D)) ^ 2) := mul_le_mul_of_nonneg_left
-        ((le_div_iff₀' (by positivity)).2 (D.grad _ _ _
-          (plaqIn_coe_iff.2 (hp _ (mem_bondsIn.1 hb').1 _ _)))) ha.le
-      _ = af / scale(D) * (D.ρ / scale(D)) := by field_simp
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hf.trans ht) hM
-  · intro ν z h
-    refine ⟨by rw [AdF2, G.opNorm_Ad (hu z)]; exact hK ν z h,
-      norm_Ad_sub_of_bonds hi (hq.le.trans ht) hP hnear (hK ν) (fun b hb' ↦ ?_) h⟩
-    exact (norm_Ad_sub_le_of_holder D.size.K_holder hn hs hX (ν, μ)
-      (fun _ hp ↦ mem_Icc_of_mem_plaqCell hp) b hb').trans hpow
-  · intro z h
-    refine ⟨by rw [AdF0, G.opNorm_Ad (hu z)]; exact hψ z h,
-      norm_Ad_sub_of_bonds hi (hq.le.trans ht) hP hnear hψ (fun b hb' ↦ ?_) h⟩
-    exact (norm_Ad_sub_le_of_holder D.size.ψ_holder hn hs hX ()
-      (fun _ hp ↦ mem_Icc_of_mem_siteCell hp) b hb').trans hpow
+      (by have := dinf_sub_unit x ν; omega))) hnear hA (fun ν ↦ hK ν μ) hψ
+  rw [mul_div_left_comm, mul_comm]
+  exact (mul_le_of_le_one_right (by positivity) (D.ρ_le.trans hc₁)).trans (hf.trans ht)
 
 end Data
 
