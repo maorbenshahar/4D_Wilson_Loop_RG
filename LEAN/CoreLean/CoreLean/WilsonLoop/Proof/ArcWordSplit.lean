@@ -133,7 +133,8 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {κ : Type*} [Fintype κ]
 
 /-- **Refinement of a family word** ([WL] `prop:regrouping`). Fill each interval with
 the ordered product of its tiles. The tiles carrying ordinary transports can be absorbed
-into gaps, leaving the elementary word of the retained family. -/
+into gaps, leaving the elementary word of the retained family. Each continuous linear
+functional `τ c` may be arbitrary subject to the cyclicity condition `hτ`. -/
 theorem IsArcFamily.word_orderedProd (h : IsArcFamily ints 𝔅) (h' : IsArcFamily ints' 𝔅')
     {𝓣 : Finset (Σ c, CyclicArc (γ c).length)} (hT : IsTiling 𝓣 (𝔅.biUnion ints))
     (hsub : 𝔅'.biUnion ints' ⊆ 𝓣) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
@@ -183,6 +184,18 @@ noncomputable def transportTensor (𝕜 : Type*) [NontriviallyNormedField 𝕜] 
     (u : ∀ c, β → 𝒜 c) (S : Finset (Σ c, CyclicArc (γ c).length)) : ⨂[𝕜] I : S, 𝒜 I.1.1 :=
   ⨂ₜ[𝕜] I : S, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod
 
+variable (𝕜) in
+omit [Fintype κ] [DecidableEq κ] in
+/-- The transport tensor has projective norm at most one when all path transports
+are contractions, in particular for unitary transports ([WL] `eq:multilinear-split`,
+`lem:word-norm`). -/
+theorem norm_transportTensor_le_one {u : ∀ c, β → 𝒜 c}
+    (hu : ∀ c (l : List β), ‖(l.map (u c)).prod‖ ≤ 1)
+    (S : Finset (Σ c, CyclicArc (γ c).length)) :
+    ‖transportTensor 𝕜 u S‖ ≤ 1 := by
+  refine (projectiveSeminorm_tprod_le (𝕜 := 𝕜) _).trans ?_
+  exact prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun _ _ ↦ hu _ _
+
 variable [DecidableEq Q] in
 /-- Fix the transport tensors off the subfamily and evaluate the word at elementary
 tensors on it ([WL] `eq:multilinear-split`). -/
@@ -225,7 +238,8 @@ private theorem word_fill_tprod (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
 
 /-- **Removal of transport tensors** ([WL] `eq:multilinear-split`). When every member
 outside `D` carries the transport tensor, the word equals the word on `D` with its
-original insertions, including when those insertions are arbitrary tensors. -/
+original insertions, including when those insertions are arbitrary tensors. The continuous
+linear functionals `τ c` need only satisfy cyclicity `hτ`. -/
 theorem IsArcFamily.word_eq_of_transportTensor (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
     (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hτ : ∀ c x y, τ c (x * y) = τ c (y * x)) (u : ∀ c, β → 𝒜 c)
     (Y : ∀ W : Q, ⨂[𝕜] I : ints W, 𝒜 I.1.1)
@@ -251,7 +265,8 @@ theorem IsArcFamily.word_eq_of_transportTensor (h : IsArcFamily ints 𝔅) (hD :
 variable [DecidableEq Q] in
 /-- **Multilinear split of the word** ([WL] `eq:multilinear-split`). Choose the
 insertion `Y` on `D` and the scalar multiple of transport on its complement. The
-coefficient is the product of the scalars on that complement. -/
+coefficient is the product of the scalars on that complement. This holds for any continuous
+linear functionals `τ c` satisfying cyclicity `hτ`. -/
 theorem IsArcFamily.word_smul_transportTensor_add (h : IsArcFamily ints 𝔅)
     (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hτ : ∀ c x y, τ c (x * y) = τ c (y * x)) (u : ∀ c, β → 𝒜 c)
     (c : Q → 𝕜) (Y : ∀ W : Q, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
