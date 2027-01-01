@@ -5757,6 +5757,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
@@ -5834,6 +5835,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 public import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
+public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
