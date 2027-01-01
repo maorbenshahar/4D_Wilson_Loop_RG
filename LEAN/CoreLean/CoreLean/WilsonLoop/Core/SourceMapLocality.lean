@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.StraightLiftConfig
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+import CoreLean.WilsonLoop.Core.FinerGauge
 
 /-!
 # Locality of the map of the sources of two runs
@@ -188,6 +189,23 @@ theorem retainedTripleSource_congr (U : Config N (SequenceAverages.N0 S))
   have h₁ (ν) := h' (x - unit _ ν) (dinf_sub_unit x ν)
   simp only [retainedTripleSource, landauDivergenceCurrent, Pi.add_apply, Ds2, D0, Dbw, Dfw, h₀.1,
     h₀.2.1, h₀.2.2, fun ν ↦ (h₁ ν).1, (h' _ (dinf_add_unit x μ)).2.1]
+
+/-- **The `1`-form of a source reads the configuration at the bonds next to a site** (Core
+`def:differences`): two configurations which agree at the bonds which begin within `a₀` of `x` give
+the same value at the bonds which begin at `x`. -/
+theorem retainedTripleSource_congr_of_dist {V V' : Config N (SequenceAverages.N0 S)}
+    (𝔰 : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
+      Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) {x : Site (SequenceAverages.N0 S)}
+    (h : ∀ z, dist (S.ef z) (S.ef x) ≤ a0 S → ∀ ν, V ν z = V' ν z) :
+    retainedTripleSource V 𝔰 μ x = retainedTripleSource V' 𝔰 μ x := by
+  have h₀ : V μ x = V' μ x := h x ((dist_self _).trans_le (a0_pos S).le) μ
+  have hK : Ds2 (PairConcrete.aC S) V 𝔰.1 μ x = Ds2 (PairConcrete.aC S) V' 𝔰.1 μ x :=
+    Ds2_congr_stencil
+      (fun ν _ ↦ h _ ((dist_comm _ _).trans_le (WalkFamilies.dist_ef_sub_unit x ν)) ν)
+      fun _ _ ↦ ⟨rfl, rfl⟩
+  have hψ : D0 (PairConcrete.aC S) V 𝔰.2.1 μ x = D0 (PairConcrete.aC S) V' 𝔰.2.1 μ x := by
+    rw [D0, D0, Dfw, Dfw, h₀]
+  exact congrArg₂ (fun A B ↦ A + B + 𝔰.2.2 μ x) hK hψ
 
 /-- The compression to a set reads a `1`-form at the bonds of the set only (Core
 `def:operator-triple`). -/
