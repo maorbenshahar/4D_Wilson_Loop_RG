@@ -354,14 +354,18 @@ Its own `expNegConst` is not expected to suffice for the upper bound uniformly i
 * The weights use `Label.historyVolume`, bounded by the volume continued through components of
   the second class (`StepFrame.Run.historyVolume_label_le_historyVolume`).
 * The upper bound groups terms by label and the lower bound uses the whole mass at `Label.top`.
-  Thus `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` would transfer both bounds
-  from a summed run.  Equality of the label masses with those of `historyDensity` is open.
+  `ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasLargeFieldMassBound` gives both
+  bounds on a summed run under its hypotheses.  Transferring them by
+  `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` requires equality of the label
+  masses with those of `historyDensity`, which remains open.
 
 *Open inputs for the proposed proof.*  `HasDensities`
 (`ZeroCouplingSetting.WLConstruction.HasDensities`) contains neither the values of the regular
 terms (`thm:densities`(iii), Core `eq:theorem-two`), which both parts use, nor the factors of the
 components.  `exists_eventually_hasRegularValues` addresses the first family for spaces of pairs
-whose numbers do not depend on the torus. This uniformity is not part of `HasDensities`. -/
+whose numbers do not depend on the torus.  This uniformity is absent from `HasDensities`.
+`exists_eventually_hasCoreNumbers_of_hasDensities` projects it from an open estimate for the
+stopping runs.  The summed run needs the same uniformity. -/
 theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -381,6 +385,8 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
   -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
+  -- The summed run also needs the numbers of the spaces of pairs to be uniform in the torus.
+  have _ := @exists_eventually_hasCoreNumbers_of_hasDensities
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
@@ -424,6 +430,7 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
   have _ := @CoreTerm.IsDensityTerm.le_mass_of_noLargeFields
   have _ := @DensityExpansion.mass_le_mass_trivialTerm
   have _ := @DensityExpansion.HasLargeFieldMassBound.of_hasHistoryMajorants
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasLargeFieldMassBound
   -- Transfer both bounds once the masses at each label agree with those of `historyDensity`.
   have _ := @DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses
   sorry
