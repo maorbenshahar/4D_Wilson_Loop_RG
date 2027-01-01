@@ -5822,6 +5822,7 @@ public import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 public import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
+public import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 public import CoreLean.WilsonLoop.Proof.RelativeFailureMass
