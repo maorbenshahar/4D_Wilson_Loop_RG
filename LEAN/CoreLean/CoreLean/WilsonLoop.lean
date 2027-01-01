@@ -5659,6 +5659,7 @@ public import CoreLean.WilsonLoop.Proof.FlatCarriedData
 public import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+public import CoreLean.WilsonLoop.Proof.FlatProductionDomains
 public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
