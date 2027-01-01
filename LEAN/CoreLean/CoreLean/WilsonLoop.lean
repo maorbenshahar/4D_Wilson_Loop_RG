@@ -5846,6 +5846,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopSegments
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
@@ -6025,6 +6026,7 @@ public import CoreLean.WilsonLoop.Proof.LoopEndAdjustment
 public import CoreLean.WilsonLoop.Proof.LoopFlatPart
 public import CoreLean.WilsonLoop.Proof.LoopGaps
 public import CoreLean.WilsonLoop.Proof.LoopLengths
+public import CoreLean.WilsonLoop.Proof.LoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
 public import CoreLean.WilsonLoop.Proof.LoopSegmentCycle

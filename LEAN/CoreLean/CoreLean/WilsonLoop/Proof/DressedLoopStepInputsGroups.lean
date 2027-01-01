@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
@@ -805,6 +806,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_observable
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_weighted_amplitudes
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_lift_comparison
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
