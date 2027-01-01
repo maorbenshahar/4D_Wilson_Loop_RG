@@ -164,10 +164,10 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @gradientCoeff_mem_lie
   have _ := @norm_gradientCoeff_le
   have _ := @norm_gradientCoeff_expansion
-  have _ := @hessOp'_eq_products
+  have _ := @hessOp'_eq_products_on
   have _ := @hessCommCoeff_mem_lie
   have _ := @norm_hessCommCoeff_le
-  have _ := @norm_hessRealRemainder_le
+  have _ := @norm_hessRealRemainder_le_on
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @exists_localFormProduct_tensor.{0}
   trivial

@@ -2,15 +2,17 @@ module
 
 public import CoreLean.CubicBound
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.GridOps
+import CoreLean.HessianBound
 import CoreLean.JacF
 import CoreLean.VertexWeakTools
 import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
-import CoreLean.WilsonLoop.Lattice.Form1SupNorm
 import BakerCampbellHausdorff.ExpTaylor
+import BakerCampbellHausdorff.Lie
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -21,6 +23,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 `gradientCoeff` and `hessCommCoeff` act on the same two plaquettes per transverse
 direction. `gradAction_sub_Ds2` and `hessOp'_eq_products` identify the products.
 `norm_gradientCoeff_expansion` controls the linearisation in a flat gauge.
+`hessOp'_eq_products_on` and `norm_hessRealRemainder_le_on` only require data
+on the region containing the plaquettes of the given bond.
 
 ## Implementation notes
 
@@ -122,7 +126,7 @@ def GradientIndex.offset (i : GradientIndex) : Fin 4 → ℤ :=
   if i.2.2 then Pi.single i.2.1.1 (-1) else 0
 
 /-- The offsets lie in the unit box of Supplement `eq:local-form-product`. -/
-theorem GradientIndex.bound (i : GradientIndex) (ρ : Fin 4) : |i.offset ρ| ≤ 1 := by
+theorem GradientIndex.abs_offset_le_one (i : GradientIndex) (ρ : Fin 4) : |i.offset ρ| ≤ 1 := by
   unfold GradientIndex.offset
   split
   · exact GridMaps.abs_single_le_one _ _ (by norm_num)
@@ -147,7 +151,7 @@ theorem bondProduct_eq_sum [NeZero n] (c : Fin 4 → Fin 4 → Site n → Bool �
 
 /-- The common triples of Supplement `eq:local-form-product` on either lattice. -/
 def GradientIndex.shift (i : GradientIndex) : ProductShift :=
-  ⟨i.1, i.2.1.1, i.1, i.2.1.2, i.offset, i.bound⟩
+  ⟨i.1, i.2.1.1, i.1, i.2.1.2, i.offset, i.abs_offset_le_one⟩
 
 /-- Both products have the form required by Supplement `lem:two-lattice-products`. -/
 theorem bondProduct_eq_localFormProduct [NeZero n]
@@ -159,36 +163,45 @@ theorem bondProduct_eq_localFormProduct [NeZero n]
 
 variable {U : Config N n} {A : Form1 N n} {a : ℝ}
 
-/-- Real data give real coefficients in Supplement `eq:gradient-products`. -/
-theorem gradientCoeff_mem_lie (hG : G.LieInput) (a : ℝ)
-    (hU : ∀ μ x, U μ x ∈ G.carrier) (hA : ∀ μ x, A μ x ∈ G.lie)
-    (μ ν : Fin 4) (x : Site n) (b : Bool) {Z : Mat} (hZ : Z ∈ G.lie) :
-    gradientCoeff a U A μ ν x b Z ∈ G.lie := by
-  have hE {Y : Mat} (hy : Y ∈ G.lie) : Eop (-((Complex.I * a) • A μ x)) Y ∈ G.lie := by
-    let T := ad ℂ (-((Complex.I * a) • A μ x))
-    have hp (k : ℕ) : (T ^ k) Y ∈ G.lie := by
+/-- Core `lem:cubic-gradient` on the real Lie algebra, with the sign of
+Supplement `eq:gradient-products`. -/
+theorem Eop_mem_lie (hG : G.LieInput) (a : ℝ) {X Z : Mat} (hX : X ∈ G.lie) (hZ : Z ∈ G.lie) :
+    Eop (-((Complex.I * a) • X)) Z ∈ G.lie := by
+  let T := ad ℂ (-((Complex.I * a) • X))
+  have hp : T.restrictScalars ℝ ∈ preserving (G.lieSubmodule hG) := by
+    intro Y hY
+    change (ad ℂ (-((Complex.I * a) • X))) Y ∈ G.lie
+    rw [ad_neg, ad_smul, neg_apply, smul_apply, mul_comm Complex.I, mul_smul]
+    exact G.neg_mem_lie (G.smul_mem_lie (hG.bracket_mem _ hX _ hY) a)
+  have he : Eop (-((Complex.I * a) • X)) Z = expSubOneDiv ℝ (T.restrictScalars ℝ) Z := by
+    have hc := (hasSum_expSubOneDiv (𝕂 := ℂ) T).mapL (ContinuousLinearMap.apply ℂ Mat Z)
+    have hr := (hasSum_expSubOneDiv (𝕂 := ℝ) (T.restrictScalars ℝ)).mapL
+      (ContinuousLinearMap.apply ℝ Mat Z)
+    refine hc.unique (hr.congr_fun fun k ↦ ?_)
+    have e : (T.restrictScalars ℝ ^ k) Z = (T ^ k) Z := by
       induction k with
-      | zero => simpa using hy
-      | succ k ih =>
-        rw [pow_succ', mul_apply_eq_comp]
-        change (ad ℂ (-((Complex.I * a) • A μ x))) ((T ^ k) Y) ∈ _
-        rw [ad_neg, ad_smul, neg_apply, smul_apply, mul_comm Complex.I, mul_smul]
-        exact G.neg_mem_lie (G.smul_mem_lie (hG.bracket_mem _ (hA μ x) _ ih) a)
-    have hs := (hasSum_expSubOneDiv (𝕂 := ℂ) T).mapL (ContinuousLinearMap.apply ℂ Mat Y)
-    refine (G.lieSubmodule hG).isClosed_of_finiteDimensional.mem_of_tendsto
-      hs.tendsto_sum_nat (Filter.Eventually.of_forall fun m ↦ (G.lieSubmodule hG).sum_mem ?_)
-    intro k _
-    simp only [ContinuousLinearMap.apply_apply, smul_apply]
-    simpa using G.smul_mem_lie (hp k) (k.succ.factorial : ℝ)⁻¹
+      | zero => rfl
+      | succ k ih => rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih]; rfl
+    simp only [ContinuousLinearMap.apply_apply, smul_apply, e, ← Complex.coe_smul,
+      Complex.ofReal_inv, Complex.ofReal_natCast]
+  rw [he]
+  exact expSubOneDiv_mem_preserving (G.lieSubmodule hG).isClosed_of_finiteDimensional hp Z hZ
+
+/-- Real data on the two bonds give real coefficients in Supplement `eq:gradient-products`. -/
+theorem gradientCoeff_mem_lie (hG : G.LieInput) (a : ℝ) (μ ν : Fin 4) (x : Site n) (b : Bool)
+    (hU : U ν (x - unit n ν) ∈ G.carrier) (hx : A μ x ∈ G.lie) (hy : A ν (x - unit n ν) ∈ G.lie)
+    {Z : Mat} (hZ : Z ∈ G.lie) :
+    gradientCoeff a U A μ ν x b Z ∈ G.lie := by
   unfold gradientCoeff
   dsimp only
   split
   · rw [smul_apply, ← Complex.ofReal_inv]
-    refine G.smul_mem_lie (hG.sub_mem (hE (G.Ad_mem_lie (G.carrier.inv_mem ?_) hZ))
-      (G.Ad_mem_lie (G.carrier.inv_mem (hU _ _)) hZ)) _
-    exact G.carrier.mul_mem ((hA _ _).2 a) (hU _ _)
+    have hw := G.carrier.mul_mem (hy.2 a) hU
+    exact G.smul_mem_lie (hG.sub_mem
+      (Eop_mem_lie hG a hx (G.Ad_mem_lie (G.carrier.inv_mem hw) hZ))
+      (G.Ad_mem_lie (G.carrier.inv_mem hU) hZ)) _
   · rw [smul_apply, ← Complex.ofReal_inv, ← Complex.ofReal_neg]
-    exact G.smul_mem_lie (hG.sub_mem (hE hZ) hZ) _
+    exact G.smul_mem_lie (hG.sub_mem (Eop_mem_lie hG a hx hZ) hZ) _
 
 private theorem exp_ad_eq_AdL (Z : Mat) : exp (ad ℂ Z) = AdL (expU Z) := by
   ext1 Z'
@@ -259,6 +272,32 @@ theorem norm_Eop_AdL_bounds (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint X)
   · rw [hx, ← sub_eq_add_neg, show T * R 0 - T = T * (R 0 - 1) by rw [mul_sub, mul_one]]
     exact (norm_mul_le_of_le ht he).trans (by linarith)
 
+/-- Supplement `prop:two-run-gradients`, variation of the averaged adjoint action. -/
+theorem norm_Eop_move_sub_one_le (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint X)
+    {M : ℝ} (hm : ‖X‖ ≤ M) :
+    ‖Eop (-((Complex.I * a) • X)) - 1‖ ≤ a * M := by
+  exact (norm_Eop_AdL_bounds ha h hm).1
+
+/-- Supplement `prop:two-run-gradients`, linearisation of the averaged action. -/
+theorem norm_Eop_move_linearisation_le (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint X)
+    {M : ℝ} (hm : ‖X‖ ≤ M) :
+    ‖Eop (-((Complex.I * a) • X)) - 1 + (a : ℂ) • (Complex.I / 2) • ad ℂ X‖ ≤
+      2 * (a * M) ^ 2 := by
+  exact (norm_Eop_AdL_bounds ha h hm).2.1
+
+/-- Supplement `prop:two-run-gradients`, variation of the adjoint action. -/
+theorem norm_AdL_move_sub_one_le (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint X)
+    {M : ℝ} (hm : ‖X‖ ≤ M) :
+    ‖AdL (expU (-((Complex.I * a) • X))) - 1‖ ≤ 2 * (a * M) := by
+  exact (norm_Eop_AdL_bounds ha h hm).2.2.1
+
+/-- Supplement `prop:two-run-gradients`, linearisation of the adjoint action. -/
+theorem norm_AdL_move_linearisation_le (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint X)
+    {M : ℝ} (hm : ‖X‖ ≤ M) :
+    ‖AdL (expU (-((Complex.I * a) • X))) - 1 + (a : ℂ) • Complex.I • ad ℂ X‖ ≤
+      2 * (a * M) ^ 2 := by
+  exact (norm_Eop_AdL_bounds ha h hm).2.2.2
+
 private theorem norm_inverse_error {V : GLN} (hV : IsU V) :
     ‖AdL V⁻¹ - 1‖ ≤ ‖AdL V - 1‖ := by
   have e : AdL V⁻¹ - 1 = AdL V⁻¹ * (1 - AdL V) := by
@@ -282,49 +321,49 @@ private theorem scaled_base (ha : 0 < a) (U : Config N n) (A : Form1 N n)
     (a : ℂ) • gradientCoeff a U A μ ν x false = -(Eop (-((Complex.I * a) • A μ x)) - 1) := by
   simp [gradientCoeff, smul_neg, neg_smul, smul_inv_smul₀ (Complex.ofReal_ne_zero.mpr ha.ne')]
 
-section Bounds
-
-variable [NeZero n]
-
-/-- Supplement `eq:gradient-products`. Unitary transports allow arbitrary field size. -/
-theorem norm_gradientCoeff_le (ha : 0 < a) (hU : U.IsGaugeField)
-    (hA : ∀ μ x, IsSelfAdjoint (A μ x)) (μ ν : Fin 4) (x : Site n) (b : Bool) :
-    ‖gradientCoeff a U A μ ν x b‖ ≤ 6 * ‖A‖ := by
-  let y := x - unit n ν
-  have hm := Form1.norm_apply_le A
-  obtain ⟨he, _, _, _⟩ := norm_Eop_AdL_bounds ha (hA μ x) (hm μ x)
-  obtain ⟨_, _, hd, _⟩ := norm_Eop_AdL_bounds ha (hA ν y) (hm ν y)
-  have hv : IsU (U ν y) := hU ν y
-  have ht : IsU (expMul a A U ν y) := (unitary_move (hA ν y) a).mul hv
+/-- Supplement `eq:gradient-products`, with a common bound on the two field values. -/
+theorem norm_gradientCoeff_le (ha : 0 < a) (μ ν : Fin 4) (x : Site n) (b : Bool) {M : ℝ}
+    (hv : IsU (U ν (x - unit n ν)))
+    (hx : IsSelfAdjoint (A μ x)) (hy : IsSelfAdjoint (A ν (x - unit n ν)))
+    (mx : ‖A μ x‖ ≤ M) (my : ‖A ν (x - unit n ν)‖ ≤ M) :
+    ‖gradientCoeff a U A μ ν x b‖ ≤ 6 * M := by
+  have he := norm_Eop_move_sub_one_le ha hx mx
+  have hd := norm_AdL_move_sub_one_le ha hy my
+  have ht : IsU (expMul a A U ν (x - unit n ν)) := (unitary_move hy a).mul hv
+  have hm := (norm_nonneg _).trans mx
   apply le_of_mul_le_mul_left _ ha
   rw [← Complex.norm_of_nonneg ha.le, ← norm_smul, Complex.norm_of_nonneg ha.le]
   cases b
   · rw [scaled_base ha, norm_neg]
-    linarith [mul_nonneg ha.le (norm_nonneg A)]
+    linarith [mul_nonneg ha.le hm]
   · rw [scaled_back ha]
     refine (norm_add_le _ _).trans ((add_le_add
       (norm_mul_le_of_le he (norm_AdL_le_one ht.inv))
       (norm_mul_le_of_le (norm_AdL_le_one hv.inv) hd)).trans ?_)
-    linarith [mul_nonneg ha.le (norm_nonneg A)]
+    linarith [mul_nonneg ha.le hm]
 
-/-- The two first-order approximations in Supplement `prop:two-run-gradients`,
-with the flatness error at the incoming bond explicit. -/
-theorem norm_gradientCoeff_expansion (ha : 0 < a) (hU : U.IsGaugeField)
-    (hA : ∀ μ x, IsSelfAdjoint (A μ x)) (μ ν : Fin 4) (x : Site n) {ε : ℝ}
-    (hu : ‖AdL (U ν (x - unit n ν)) - 1‖ ≤ ε)
-    (hw : ‖AdL (expMul a A U ν (x - unit n ν)) - 1‖ ≤ ε) :
+/-- The two first-order approximations in Supplement `prop:two-run-gradients`.
+Only the original incoming transport needs a flatness bound. -/
+theorem norm_gradientCoeff_expansion (ha : 0 < a) (μ ν : Fin 4) (x : Site n) {M ε : ℝ}
+    (hv : IsU (U ν (x - unit n ν)))
+    (hx : IsSelfAdjoint (A μ x)) (hy : IsSelfAdjoint (A ν (x - unit n ν)))
+    (mx : ‖A μ x‖ ≤ M) (my : ‖A ν (x - unit n ν)‖ ≤ M)
+    (hu : ‖AdL (U ν (x - unit n ν)) - 1‖ ≤ ε) :
     ‖gradientCoeff a U A μ ν x true + (Complex.I / 2) • ad ℂ (A μ x) +
       Complex.I • ad ℂ (A ν (x - unit n ν))‖ +
     ‖gradientCoeff a U A μ ν x false - (Complex.I / 2) • ad ℂ (A μ x)‖ ≤
-      8 * (a * ‖A‖ ^ 2 + ε * ‖A‖) := by
-  let y := x - unit n ν
-  have hm := Form1.norm_apply_le A
-  obtain ⟨he, he', _, _⟩ := norm_Eop_AdL_bounds ha (hA μ x) (hm μ x)
-  obtain ⟨_, _, hd, hd'⟩ := norm_Eop_AdL_bounds ha (hA ν y) (hm ν y)
-  have hv : IsU (U ν y) := hU ν y
-  have ht : IsU (expMul a A U ν y) := (unitary_move (hA ν y) a).mul hv
+      8 * (a * M ^ 2 + ε * M) := by
+  have he := norm_Eop_move_sub_one_le ha hx mx
+  have he' := norm_Eop_move_linearisation_le ha hx mx
+  have hd := norm_AdL_move_sub_one_le ha hy my
+  have hd' := norm_AdL_move_linearisation_le ha hy my
   have hi := (norm_inverse_error hv).trans hu
-  have hj := (norm_inverse_error ht).trans hw
+  have hj : ‖AdL (expMul a A U ν (x - unit n ν))⁻¹ - 1‖ ≤ 2 * (a * M) + ε := by
+    rw [expMul, mul_inv_rev, expU_inv, ← JacZ.AdL_mul,
+      ← sub_add_sub_cancel _ (AdL (U ν (x - unit n ν))⁻¹) (1 : Op)]
+    refine (norm_add_le _ _).trans (add_le_add ?_ hi)
+    rw [← mul_sub_one]
+    simpa only [one_mul] using norm_mul_le_of_le (norm_AdL_le_one hv.inv) hd
   apply le_of_mul_le_mul_left _ ha
   rw [mul_add, ← Complex.norm_of_nonneg ha.le, ← norm_smul, ← norm_smul,
     Complex.norm_of_nonneg ha.le, smul_add, smul_add, smul_sub, scaled_base ha, scaled_back ha,
@@ -339,9 +378,8 @@ theorem norm_gradientCoeff_expansion (ha : 0 < a) (hU : U.IsGaugeField)
     ((norm_add_le _ _).trans (add_le_add (norm_mul_le_of_le he hj)
       (norm_mul_le_of_le hi hd))))) he').trans ?_
   have hε := (norm_nonneg _).trans hu
-  linarith only [show 0 ≤ a ^ 2 * ‖A‖ ^ 2 by positivity, show 0 ≤ a * ε * ‖A‖ by positivity]
-
-end Bounds
+  have hm := (norm_nonneg _).trans mx
+  linarith only [show 0 ≤ a ^ 2 * M ^ 2 by positivity, show 0 ≤ a * ε * M by positivity]
 
 /-- Signed sum of the other three exponents in Core `eq:product-exponents`, read in
 the order `3,4,1,2` in the plane `νμ`. For the bond at the first corner the sign of
@@ -381,46 +419,56 @@ private theorem corner_apply (U : Config N n) (A : Form1 N n) (μ ν : Fin 4)
   cases b <;> rfl
 
 /-- Real Lie-algebra preservation of the commutator in `prop:two-run-gradients`. -/
-theorem hessCommCoeff_mem_lie (hG : G.LieInput)
-    (hU : ∀ μ x, U μ x ∈ G.carrier) (hA : ∀ μ x, A μ x ∈ G.lie)
-    (μ ν : Fin 4) (x : Site n) (b : Bool) {Z : Mat} (hZ : Z ∈ G.lie) :
+theorem hessCommCoeff_mem_lie (hG : G.LieInput) (μ ν : Fin 4) (x : Site n) (b : Bool)
+    (hu : U μ (if b then x - unit n ν else x) ∈ G.carrier)
+    (hv : U ν (if b then x - unit n ν else x) ∈ G.carrier)
+    (h₁ : A ν (if b then x - unit n ν else x) ∈ G.lie)
+    (h₂ : A ν ((if b then x - unit n ν else x) + unit n μ) ∈ G.lie)
+    (h₃ : A μ (if b then x - unit n ν else x + unit n ν) ∈ G.lie)
+    {Z : Mat} (hZ : Z ∈ G.lie) :
     hessCommCoeff U A μ ν x b Z ∈ G.lie := by
   unfold hessCommCoeff
-  generalize (if b then x - unit n ν else x) = y
-  have hs := signed_mem (P := G.lie) (fun h k ↦ hG.add_mem _ h _ k) hG.sub_mem
-    (fun ρ z _ h ↦ G.Ad_mem_lie (hU ρ z) h) hA μ ν y b
+  set y := if b then x - unit n ν else x
+  have hs : hessSignedSum U A μ ν y b ∈ G.lie := by
+    have ht := G.Ad_mem_lie hu h₂
+    cases b
+    · exact hG.add_mem _ (hG.add_mem _ ht _ h₁) _ (G.Ad_mem_lie hv h₃)
+    · exact hG.sub_mem (hG.sub_mem h₁ ht) h₃
   have hb : -(Complex.I / 2) • brk (hessSignedSum U A μ ν y b) Z ∈ G.lie := by
-    rw [neg_smul, div_eq_inv_mul, mul_smul, ← Complex.ofReal_ofNat,
-      ← Complex.ofReal_inv]
+    rw [neg_smul, div_eq_inv_mul, mul_smul, ← Complex.ofReal_ofNat, ← Complex.ofReal_inv]
     exact G.neg_mem_lie (G.smul_mem_lie (hG.bracket_mem _ hs _ hZ) _)
   rw [corner_apply]
   split
   · rw [← Ad_smul]
-    exact G.Ad_mem_lie (G.carrier.inv_mem (hU _ _)) hb
+    exact G.Ad_mem_lie (G.carrier.inv_mem hv) hb
   · exact hb
 
 /-- The factor three counts the other exponents in Core `eq:product-exponents`. -/
-theorem norm_hessCommCoeff_le [NeZero n] (hU : U.IsGaugeField) (A : Form1 N n)
-    (μ ν : Fin 4) (x : Site n) (b : Bool) :
-    ‖hessCommCoeff U A μ ν x b‖ ≤ 3 * ‖A‖ := by
+theorem norm_hessCommCoeff_le (μ ν : Fin 4) (x : Site n) (b : Bool) {M : ℝ}
+    (hu : IsU (U μ (if b then x - unit n ν else x)))
+    (hv : IsU (U ν (if b then x - unit n ν else x)))
+    (h₁ : ‖A ν (if b then x - unit n ν else x)‖ ≤ M)
+    (h₂ : ‖A ν ((if b then x - unit n ν else x) + unit n μ)‖ ≤ M)
+    (h₃ : ‖A μ (if b then x - unit n ν else x + unit n ν)‖ ≤ M) :
+    ‖hessCommCoeff U A μ ν x b‖ ≤ 3 * M := by
   unfold hessCommCoeff
-  generalize (if b then x - unit n ν else x) = y
-  have hm := Form1.norm_apply_le A
-  have ht (ρ σ) : ‖Ad (U ρ y) (A σ (y + unit n ρ))‖ ≤ ‖A‖ := by
-    rw [← AdL_apply, norm_AdL_apply (hU ρ y)]
-    exact hm _ _
-  have hs : ‖hessSignedSum U A μ ν y b‖ ≤ 3 * ‖A‖ := by
-    unfold hessSignedSum
-    split
-    · exact (norm_sub_le _ _).trans ((add_le_add ((norm_sub_le _ _).trans
-        (add_le_add (hm _ _) (ht _ _))) (hm _ _)).trans (by linarith))
-    · exact (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans
-        (add_le_add (ht _ _) (hm _ _))) (ht _ _)).trans (by linarith))
+  set y := if b then x - unit n ν else x
+  have ht : ‖Ad (U μ y) (A ν (y + unit n μ))‖ ≤ M := by
+    rw [← AdL_apply, norm_AdL_apply hu]
+    exact h₂
+  have hs : ‖hessSignedSum U A μ ν y b‖ ≤ 3 * M := by
+    cases b
+    · have ht' : ‖Ad (U ν y) (A μ (y + unit n ν))‖ ≤ M := by
+        rw [← AdL_apply, norm_AdL_apply hv]
+        exact h₃
+      refine (norm_add_le _ _).trans ((add_le_add ((norm_add_le _ _).trans
+        (add_le_add ht h₁)) ht').trans (by linarith))
+    · refine (norm_sub_le _ _).trans ((add_le_add ((norm_sub_le _ _).trans
+        (add_le_add h₁ ht)) h₃).trans (by linarith))
   have hd := (norm_ad_le (𝕂 := ℂ) _).trans (mul_le_mul_of_nonneg_left hs zero_le_two)
   rw [commAtCorner, norm_smul, norm_neg, norm_div, Complex.norm_I, Complex.norm_ofNat]
   split
-  · have hv : IsU (U ν y) := hU _ _
-    linarith only [norm_mul_le_of_le (norm_AdL_le_one hv.inv) hd]
+  · linarith only [norm_mul_le_of_le (norm_AdL_le_one hv.inv) hd]
   · rw [one_mul]
     linarith only [hd]
 
@@ -553,31 +601,131 @@ theorem hessOp'_eq_products {a : ℂ} (ha : a ≠ 0)
 /-- The real part in Supplement `prop:two-run-gradients` gains three powers of
 the spacing ratio, by the quadratic cancellation in Core `eq:real-imaginary`. -/
 theorem norm_hessRealRemainder_le (ha : 0 < a) (hU : U.IsGaugeField)
-    {J α r : ℝ} (hJ : 0 < J)
-    (hp : ∀ ν μ x, ν ≠ μ → hs ((plaq U ν μ x : Mat) - 1) ≤ α * (a / J) ^ 2)
-    (hd : ∀ ν μ x, ν ≠ μ → ‖D1 a U A ν μ x‖ ≤ r / J ^ 2) :
-    J ^ 3 * ‖(fun μ x ↦ piProj hG (Ds2 a U (hessRealZ a U A) μ x) : Form1 N n)‖ ≤
+    {J α r : ℝ} (hJ : 0 < J) (μ : Fin 4) (x : Site n)
+    (hp : ∀ ν, ν ≠ μ → ∀ y, y = x ∨ y = x - unit n ν →
+      hs ((plaq U ν μ y : Mat) - 1) ≤ α * (a / J) ^ 2)
+    (hd : ∀ ν, ν ≠ μ → ∀ y, y = x ∨ y = x - unit n ν → ‖D1 a U A ν μ y‖ ≤ r / J ^ 2) :
+    J ^ 3 * ‖piProj hG (Ds2 a U (hessRealZ a U A) μ x)‖ ≤
       3 * Real.sqrt N ^ 3 * α ^ 2 * r * (a / J) ^ 3 := by
   let K := (Real.sqrt N * (α * (a / J) ^ 2)) ^ 2 / 2 * (r / J ^ 2)
-  have hk (ν μ x) (h : ν ≠ μ) : ‖hessRealZ a U A ν μ x‖ ≤ K :=
-    (norm_hessRealZ_le _ _ _ hU (hp ν μ x h)).trans
-      (mul_le_mul_of_nonneg_left (hd ν μ x h) (by positivity))
-  have hk₀ := (norm_nonneg _).trans (hk 0 1 0 (by norm_num))
-  suffices ‖(fun μ x ↦ piProj hG (Ds2 a U (hessRealZ a U A) μ x) : Form1 N n)‖ ≤
+  have hk (ν) (h : ν ≠ μ) (y) (hy : y = x ∨ y = x - unit n ν) : ‖hessRealZ a U A ν μ y‖ ≤ K :=
+    (norm_hessRealZ_le _ _ _ hU (hp ν h y hy)).trans
+      (mul_le_mul_of_nonneg_left (hd ν h y hy) (by positivity))
+  suffices ‖piProj hG (Ds2 a U (hessRealZ a U A) μ x)‖ ≤
       Real.sqrt N * (3 * (a⁻¹ * (K + K))) by
     refine (mul_le_mul_of_nonneg_left this (by positivity : 0 ≤ J ^ 3)).trans (le_of_eq ?_)
     unfold K
     field_simp
     ring
-  refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun μ ↦
-    (pi_norm_le_iff_of_nonneg (by positivity)).2 fun x ↦ (opNorm_proj_le hG _).trans ?_
+  refine (opNorm_proj_le hG _).trans ?_
   refine mul_le_mul_of_nonneg_left (norm_sum_ne_le fun ν h ↦ ?_) (Real.sqrt_nonneg _)
   have hv : IsU (U ν (x - unit n ν)) := hU _ _
   rw [Dbw, norm_smul, norm_inv, Complex.norm_of_nonneg ha.le]
-  refine mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add ?_ (hk ν μ x h)))
+  refine mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add ?_ (hk ν h x (.inl rfl))))
     (by positivity)
   change ‖AdL (U ν (x - unit n ν))⁻¹ _‖ ≤ K
   rw [norm_AdL_apply hv.inv]
-  exact hk _ _ _ h
+  exact hk _ h _ (.inr rfl)
+
+variable {D : Finset (Site n)} {μ : Fin 4} {x : Site n}
+
+omit [NeZero N] in
+private theorem extend_on_bonds {α : Type*} {P : α → Prop} {d : α} (hd : P d)
+    {F : Fin 4 → Site n → α} (hF : ∀ b ∈ bondsIn D, P (F b.1 b.2)) :
+    ∃ F' : Fin 4 → Site n → α, EqOnBondsIn D F F' ∧ ∀ ρ z, P (F' ρ z) := by
+  refine ⟨fun ρ z ↦ if (ρ, z) ∈ bondsIn D then F ρ z else d, fun b hb ↦ ?_, ?_⟩
+  · simp only [Prod.mk.eta, hb, ↓reduceIte]
+  intro ρ z
+  dsimp only
+  split
+  · exact hF (ρ, z) ‹_›
+  · exact hd
+
+omit [NeZero N] in
+private theorem eq_on_plaquette {α : Type*} {F F' : Fin 4 → Site n → α}
+    (hF : EqOnBondsIn D F F') {ρ σ : Fin 4} {y : Site n} (hp : plaqCorners y ρ σ ⊆ D) :
+    F ρ y = F' ρ y ∧ F σ (y + unit n ρ) = F' σ (y + unit n ρ) ∧
+      F ρ (y + unit n σ) = F' ρ (y + unit n σ) ∧ F σ y = F' σ y := by
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := plaqCorners_subset_iff.1 hp
+  exact ⟨hF (ρ, y) (mem_bondsIn.2 ⟨h₀, h₁⟩), hF (σ, _) (mem_bondsIn.2 ⟨h₁, h₃⟩),
+    hF (ρ, _) (mem_bondsIn.2 ⟨h₂, by rwa [add_right_comm]⟩), hF (σ, y) (mem_bondsIn.2 ⟨h₀, h₂⟩)⟩
+
+omit [NeZero N] in
+private theorem corners_of_contains (hb : (μ, x) ∈ innerBondsIn D)
+    {ρ σ : Fin 4} {y : Site n} (hlt : ρ < σ) (hc : Contains ρ σ y μ x) :
+    plaqCorners y ρ σ ⊆ D := by
+  rcases hc with ⟨rfl, hy⟩ | ⟨rfl, hy⟩
+  · have hp : plaqCorners y σ ρ ⊆ D :=
+      plaqCorners_subset_of_mem_innerBondsIn hb hlt.ne' (by simpa [eq_sub_iff_add_eq] using hy)
+    obtain ⟨h₀, h₁, h₂, h₃⟩ := plaqCorners_subset_iff.1 hp
+    exact plaqCorners_subset_iff.2 ⟨h₀, h₂, h₁, by rwa [add_right_comm]⟩
+  · exact plaqCorners_subset_of_mem_innerBondsIn hb hlt.ne
+      (by simpa [eq_sub_iff_add_eq] using hy.symm)
+
+omit [NeZero N] in
+private theorem hessReal_congr {V : Config N n} {B : Form1 N n} (a : ℂ)
+    (hU : EqOnBondsIn D U V) (hA : EqOnBondsIn D A B) (hb : (μ, x) ∈ innerBondsIn D) :
+    Ds2 a U (hessRealZ a U A) μ x = Ds2 a V (hessRealZ a V B) μ x := by
+  refine (Ds2_congr a hU _ hb).trans (SecondEntryForms.Ds2_congr_K a V ?_ hb)
+  intro y ρ σ hp
+  rw [hessRealZ, hessRealZ, plaq_congr_of_bondsIn hU hp, D1_congr_of_eqOnBondsIn a hU hA hp]
+
+omit [NeZero N] in
+private theorem hessComm_congr {V : Config N n} {B : Form1 N n} (a : ℂ)
+    (hU : EqOnBondsIn D U V) (hA : EqOnBondsIn D A B) (hb : (μ, x) ∈ innerBondsIn D) :
+    bondProduct (hessCommCoeff U A) (curv a hG U) μ x =
+      bondProduct (hessCommCoeff V B) (curv a hG V) μ x := by
+  refine sum_congr rfl fun ν _ ↦ ?_
+  split
+  · rename_i hν
+    have he (y : Site n) (hp : plaqCorners y ν μ ⊆ D) (b : Bool) :
+        commAtCorner U A μ ν y b (curv a hG U ν μ y) =
+          commAtCorner V B μ ν y b (curv a hG V ν μ y) := by
+      obtain ⟨u₁, _, _, u₂⟩ := eq_on_plaquette hU hp
+      obtain ⟨a₁, a₂, a₃, a₄⟩ := eq_on_plaquette hA hp
+      simp only [commAtCorner, hessSignedSum, curv, plaq_congr_of_bondsIn hU hp, u₁, u₂,
+        a₁, a₂, a₃, a₄]
+    obtain ⟨hf, hr⟩ := mem_innerBondsIn.1 hb ν hν
+    exact congrArg₂ (· + ·) (he _ hr true) (he _ hf false)
+  · rfl
+
+/-- Supplement `prop:two-run-gradients` in the region of run A. Core `lem:hessian`(ii)
+allows extension of the configuration by one and the field by zero. -/
+theorem hessOp'_eq_products_on {a : ℂ} (ha : a ≠ 0)
+    (hU : ∀ b ∈ bondsIn D, U b.1 b.2 ∈ G.lieCStabilizer)
+    (hA : ∀ b ∈ bondsIn D, A b.1 b.2 ∈ G.lieC) (hb : (μ, x) ∈ innerBondsIn D) :
+    hessOp' a hG U A μ x = bondProduct (hessCommCoeff U A) (curv a hG U) μ x +
+      piProj hG (Ds2 a U (hessRealZ a U A) μ x) := by
+  obtain ⟨V, eU, hV⟩ := extend_on_bonds G.lieCStabilizer.one_mem hU
+  obtain ⟨B, eA, hB⟩ := extend_on_bonds (P := fun Z ↦ Z ∈ G.lieC)
+    (d := 0) (G.lieCSubmodule hG).zero_mem hA
+  rw [hessOp'_local a hG ha U V A B μ x
+    (fun _ _ _ h hc ↦ eq_on_plaquette eU (corners_of_contains hb h hc))
+    (fun _ _ _ h hc ↦ eq_on_plaquette eA (corners_of_contains hb h hc)),
+    hessComm_congr hG a eU eA hb, hessReal_congr a eU eA hb, hessOp'_eq_products hG ha hV hB]
+  rfl
+
+/-- Supplement `prop:two-run-gradients` for an interior bond. Unitarity is needed
+only in the region, and the plaquette and curl bounds only on the star of the bond. -/
+theorem norm_hessRealRemainder_le_on (ha : 0 < a) {J α r : ℝ} (hJ : 0 < J)
+    (hU : ∀ b ∈ bondsIn D, IsU (U b.1 b.2)) (hb : (μ, x) ∈ innerBondsIn D)
+    (hp : ∀ ν, ν ≠ μ → ∀ y, y = x ∨ y = x - unit n ν →
+      hs ((plaq U ν μ y : Mat) - 1) ≤ α * (a / J) ^ 2)
+    (hd : ∀ ν, ν ≠ μ → ∀ y, y = x ∨ y = x - unit n ν → ‖D1 a U A ν μ y‖ ≤ r / J ^ 2) :
+    J ^ 3 * ‖piProj hG (Ds2 a U (hessRealZ a U A) μ x)‖ ≤
+      3 * Real.sqrt N ^ 3 * α ^ 2 * r * (a / J) ^ 3 := by
+  obtain ⟨V, eU, hV⟩ := extend_on_bonds (P := IsU) IsU.one hU
+  have eA := EqOnBondsIn.refl D A
+  rw [hessReal_congr a eU eA hb]
+  have hc (ν : Fin 4) (hν : ν ≠ μ) (y : Site n) (hy : y = x ∨ y = x - unit n ν) :
+      plaqCorners y ν μ ⊆ D :=
+    plaqCorners_subset_of_mem_innerBondsIn hb hν (by simpa using hy)
+  refine norm_hessRealRemainder_le hG ha hV hJ μ x ?_ ?_
+  · intro ν hν y hy
+    rw [← plaq_congr_of_bondsIn eU (hc ν hν y hy)]
+    exact hp ν hν y hy
+  · intro ν hν y hy
+    rw [← D1_congr_of_eqOnBondsIn a eU eA (hc ν hν y hy)]
+    exact hd ν hν y hy
 
 end CoreLean.WilsonLoop
