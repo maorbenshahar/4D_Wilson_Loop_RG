@@ -72,6 +72,7 @@ import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
+import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -458,6 +459,8 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.sample_le_normB
   have _ := @TwoRunStep.sample_le_normA
   have _ := @TwoRunStep.gradU_transport_le_normB
+  -- The bound of `K^B` in `eq:two-run-gradients`, when `T^B(A')` has values in `𝔤` and is small.
+  have _ := @TwoRunStep.exists_holder_gradientSourceB_le_of_unshift
   -- The quadratic term of `eq:parameter-residual`: the difference of the operators `Δ^{(2)}` of the
   -- two runs, paired with a `1`-form of run A, the symmetry of the forms `𝖢^{(2)}` which it uses,
   -- and the datum `ν_δ` on the layers of run B, which are those of run A.
