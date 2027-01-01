@@ -21,7 +21,7 @@ gradient of the potential, the fixed point and the reconstructed solution of Cor
 
 ## Main statements
 
-* `mem_lie_of_unique_linearise`: an analytic path of unique solutions of the linearising equation.
+* `mem_lie_of_linearising_ray`: the solutions of the linearising equation along a real ray.
 * `linearise_mem_lie`: the linearising step.
 * `retainedTripleSetGradient_mem_lie`: the gradient of the potential.
 * `tripleFcan_mem_lie`: the fixed point.
@@ -90,57 +90,6 @@ theorem retainedTripleSetLayerNorm_star (ν : retainedTripleSetRows Z → Mat) (
     retainedTripleSetLayerNorm Z w (star ν) = retainedTripleSetLayerNorm Z w ν := by
   simp only [retainedTripleSetLayerNorm, Pi.star_apply, norm_star]
 
-/-- **The reality of a solution of the linearising equation** (Core `prop:triple-fixed-points`,
-uniqueness).  Let `X` be a form with values in `𝔤`, and `f : [0, 1] → data` an analytic path such
-that for `|t| ≤ 1` the data `f t` are the only solution of `η = 𝖢(tX - Hη)` with values in `𝔤ᶜ` and
-norm at most `r`.  For real operators and real averages on the rows of `Z`, `f 1` has values in
-`𝔤`. -/
-theorem mem_lie_of_unique_linearise
-    (hV : ∀ c : retainedTripleSetRows Z, IsRealRemainderAt S V c.val)
-    (hop : IsRealOperators op) {X : Forms} (hX : ∀ μ x, X μ x ∈ G.lie) {r : ℝ}
-    {f : ℝ → retainedTripleSetRows Z → Mat} (han : AnalyticOnNhd ℝ f (Set.Icc 0 1))
-    (hmem : ∀ t : ℝ, |t| ≤ 1 → ∀ c, f t c ∈ G.lieC)
-    (hle : ∀ t : ℝ, |t| ≤ 1 → retainedTripleSetLayerNorm Z (fun _ ↦ 1) (f t) ≤ r)
-    (heq : ∀ t : ℝ, |t| ≤ 1 →
-      f t = retainedTripleSetRemainder Z V ((t : ℂ) • X - (op.H (f t)).val))
-    (huniq : ∀ t : ℝ, |t| ≤ 1 → ∀ η : retainedTripleSetRows Z → Mat, (∀ c, η c ∈ G.lieC) →
-      retainedTripleSetLayerNorm Z (fun _ ↦ 1) η ≤ r →
-      η = retainedTripleSetRemainder Z V ((t : ℂ) • X - (op.H η).val) → η = f t)
-    (c : retainedTripleSetRows Z) : f 1 c ∈ G.lie := by
-  have h₀ : f 0 = 0 := by
-    refine (huniq 0 (by simp) 0 (fun _ ↦ G.lie_subset_lieC G.zero_mem_lie) ?_ ?_).symm
-    · exact (layerNorm_zero' _ _).trans_le
-        ((retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _).trans (hle 0 (by simp)))
-    · funext c
-      simp [retainedTripleSetRemainder, RemainderLink.Cseq_zero]
-  let Y : ℝ → Forms := fun t ↦ (t : ℂ) • X - (op.H (f t)).val
-  have hY : Tendsto Y (𝓝 0) (𝓝 0) := by
-    have hH : Continuous op.H := LinearMap.continuous_of_finiteDimensional _
-    have : ContinuousAt Y 0 :=
-      (Complex.continuous_ofReal.smul continuous_const).continuousAt.sub
-        (continuous_subtype_val.continuousAt.comp
-          (hH.continuousAt.comp (han 0 (by simp)).continuousAt))
-    simpa [ContinuousAt, Y, h₀] using this
-  have hstar : ∀ᶠ t in 𝓝 (0 : ℝ),
-      f t ∈ selfAdjoint.submodule ℝ (retainedTripleSetRows Z → Mat) := by
-    filter_upwards [hY.eventually (eventually_all.2 fun c ↦ (hV c).remainder_star),
-      Metric.ball_mem_nhds (0 : ℝ) one_pos] with t ht ht'
-    have ht₁ : |t| ≤ 1 := by simpa using (Metric.mem_ball.1 ht').le
-    refine huniq t ht₁ _ (fun c ↦ G.conjTranspose_mem_lieC (hmem t ht₁ c))
-      ((retainedTripleSetLayerNorm_star _ _).trans_le (hle t ht₁)) ?_
-    have hsY : (t : ℂ) • X - (op.H (star (f t))).val = star (Y t) := by
-      have hsX : star X = X := funext₂ fun μ x ↦ (hX μ x).1
-      simp only [Y, star_sub, star_smul, hsX, hop.lift_star (hmem t ht₁), Complex.star_def,
-        Complex.conj_ofReal]
-    rw [hsY]
-    funext c
-    rw [Pi.star_apply, congrFun (heq t ht₁) c]
-    simp only [retainedTripleSetRemainder, star_smul, ht c, Y]
-    simp
-  have h := han.mapsTo_of_eventually_mem isPreconnected_Icc (by simp : (0 : ℝ) ∈ Set.Icc 0 1)
-    (isClosed_eq continuous_star continuous_id) hstar (by simp : (1 : ℝ) ∈ Set.Icc 0 1)
-  exact GaugeGroup.mem_lie_iff.2 ⟨hmem 1 (by simp) c, congrFun h c⟩
-
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {q₀ : E}
   {Vq : E → Config N (SequenceAverages.N0 S)}
   {s : E → Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
@@ -149,6 +98,66 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℂ E] {q₀ : E}
   {D : E × retainedTripleFineSpace hG Z → (retainedTripleSetRows Z → Matrix (Fin N) (Fin N) ℂ)}
 
 local notation "a₃" => retainedLinearisingRadius S.L c₄ κ κ' B
+
+/-- The norm `‖·‖_{∞,(-1)}` does not increase under a real factor at most `1`. -/
+theorem landauValueNorm_ofReal_smul_le {t : ℝ} (ht : |t| ≤ 1) (A : Forms) :
+    landauValueNorm (S := S) (fun _ ↦ 1) (-1) ((t : ℂ) • A) ≤
+      landauValueNorm (S := S) (fun _ ↦ 1) (-1) A := by
+  rw [← retainedLinearisingFineScale_norm, ← retainedLinearisingFineScale_norm, map_smul,
+    norm_smul, Complex.norm_real, Real.norm_eq_abs]
+  exact mul_le_of_le_one_left (norm_nonneg _) ht
+
+/-- **The solutions of the linearising equation on a real ray are real** (Core
+`prop:triple-fixed-points`, uniqueness): let `f t`, for `|t| ≤ 1`, be the only solution with values
+in `𝔤ᶜ` and norm at most `a` of `ν = 𝖢(tA - Hν)`, where `A` has values in `𝔤`, and let `f` be
+analytic on `[0, 1]`.  Then `f 1` has values in `𝔤`.  The support of `A` is free. -/
+theorem mem_lie_of_linearising_ray {a : ℝ}
+    (hV : ∀ c : retainedTripleSetRows Z, IsRealRemainderAt S V c.val) (hop : IsRealOperators op)
+    {A : Forms} (hA : ∀ μ x, A μ x ∈ G.lie) {f : ℝ → retainedTripleSetRows Z → Mat}
+    (han : AnalyticOnNhd ℝ f (Set.Icc 0 1))
+    (hf : ∀ t : ℝ, |t| ≤ 1 → (∀ c, f t c ∈ G.lieC) ∧
+      retainedTripleSetLayerNorm Z (fun _ ↦ 1) (f t) ≤ a ∧
+      f t = retainedTripleSetRemainder Z V ((t : ℂ) • A - (op.H (f t)).val))
+    (huni : ∀ t : ℝ, |t| ≤ 1 → ∀ ν : retainedTripleSetRows Z → Mat, (∀ c, ν c ∈ G.lieC) →
+      retainedTripleSetLayerNorm Z (fun _ ↦ 1) ν ≤ a →
+      ν = retainedTripleSetRemainder Z V ((t : ℂ) • A - (op.H ν).val) → ν = f t) (c) :
+    f 1 c ∈ G.lie := by
+  have h₀ : f 0 = 0 := by
+    have hb := (hf 0 (by simp)).2.1
+    refine (huni 0 (by simp) 0 (fun _ ↦ G.lie_subset_lieC G.zero_mem_lie) ?_ ?_).symm
+    · exact (layerNorm_zero' _ _).trans_le
+        ((retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _).trans hb)
+    · funext c
+      simp [retainedTripleSetRemainder, RemainderLink.Cseq_zero]
+  let X : ℝ → Forms := fun t ↦ (t : ℂ) • A - (op.H (f t)).val
+  have hX : Tendsto X (𝓝 0) (𝓝 0) := by
+    have hfc := (han 0 (by simp)).continuousAt
+    have hH : Continuous op.H := LinearMap.continuous_of_finiteDimensional _
+    have : ContinuousAt X 0 :=
+      ((Complex.continuous_ofReal.smul continuous_const).continuousAt).sub
+        (continuous_subtype_val.continuousAt.comp (hH.continuousAt.comp hfc))
+    simpa [ContinuousAt, X, h₀] using this
+  have hstar : ∀ᶠ t in 𝓝 (0 : ℝ),
+      f t ∈ selfAdjoint.submodule ℝ (retainedTripleSetRows Z → Mat) := by
+    filter_upwards [hX.eventually (eventually_all.2 fun c ↦ (hV c).remainder_star),
+      Metric.ball_mem_nhds (0 : ℝ) one_pos] with t ht ht'
+    have ht₁ : |t| ≤ 1 := by simpa using (Metric.mem_ball.1 ht').le
+    obtain ⟨hL, hb, he⟩ := hf t ht₁
+    refine huni t ht₁ _ (fun c ↦ G.conjTranspose_mem_lieC (hL c))
+      ((retainedTripleSetLayerNorm_star _ _).trans_le hb) ?_
+    have hsX : (t : ℂ) • A - (op.H (star (f t))).val = star (X t) := by
+      have hsA : star A = A := funext₂ fun μ x ↦ (hA μ x).1
+      simp only [X, star_sub, star_smul, hsA, hop.lift_star hL, Complex.star_def,
+        Complex.conj_ofReal]
+    rw [hsX]
+    funext c
+    have he' : f t c = _ := congrFun he c
+    rw [Pi.star_apply, he']
+    simp only [retainedTripleSetRemainder, star_smul, ht c, X]
+    simp
+  have hmem := han.mapsTo_of_eventually_mem isPreconnected_Icc (by simp : (0 : ℝ) ∈ Set.Icc 0 1)
+    (isClosed_eq continuous_star continuous_id) hstar (by simp : (1 : ℝ) ∈ Set.Icc 0 1)
+  exact GaugeGroup.mem_lie_iff.2 ⟨(hf 1 (by simp)).1 c, congrFun hmem c⟩
 
 /-- **The linearising step is real** (Core `prop:triple-fixed-points`, uniqueness). -/
 theorem linearise_mem_lie
@@ -159,19 +168,19 @@ theorem linearise_mem_lie
     D (q₀, A) c ∈ G.lie := by
   obtain ⟨hcl, -⟩ := hFP
   have hu {t : ℝ} (ht : |t| ≤ 1) : landauValueNorm (fun _ ↦ 1) (-1) ((t : ℂ) • A).val ≤ a₃ := by
-    rw [← retainedLinearisingFineScale_norm] at hAu ⊢
-    rw [Submodule.coe_smul, map_smul, norm_smul, Complex.norm_real, Real.norm_eq_abs]
-    exact (mul_le_of_le_one_left (norm_nonneg _) ht).trans hAu
-  let f : ℝ → (retainedTripleSetRows Z → Mat) := fun t ↦ D (q₀, (t : ℂ) • A)
-  have han : AnalyticOnNhd ℝ f (Set.Icc 0 1) := fun t ht ↦ by
+    rw [Submodule.coe_smul]
+    exact (landauValueNorm_ofReal_smul_le ht _).trans hAu
+  have han : AnalyticOnNhd ℝ (fun t : ℝ ↦ D (q₀, (t : ℂ) • A)) (Set.Icc 0 1) := fun t ht ↦ by
     have h₁ := (hcl _ (hu (abs_le.2 ⟨by linarith [ht.1], ht.2⟩))).1.restrictScalars (𝕜 := ℝ)
     have h₂ : AnalyticAt ℝ (fun t : ℝ ↦ (q₀, (t : ℂ) • A)) t :=
       analyticAt_const.prod ((Complex.ofRealCLM.analyticAt t).smul analyticAt_const)
     exact AnalyticAt.comp (g := D) (f := fun t : ℝ ↦ (q₀, (t : ℂ) • A)) h₁ h₂
-  have h := mem_lie_of_unique_linearise (X := A.val) hV hop hA han
-    (fun t ht ↦ (hcl _ (hu ht)).2.2.1) (fun t ht ↦ (hcl _ (hu ht)).2.2.2.1)
-    (fun t ht ↦ (hcl _ (hu ht)).2.1.self_of_nhds) (fun t ht ↦ (hcl _ (hu ht)).2.2.2.2) c
-  simpa [f] using h
+  have h := mem_lie_of_linearising_ray hV hop hA han
+    (fun t ht ↦ by
+      obtain ⟨-, he, hL, hb, -⟩ := hcl _ (hu ht)
+      exact ⟨hL, hb, he.self_of_nhds⟩)
+    (fun t ht ν hν hb he ↦ (hcl _ (hu ht)).2.2.2.2 ν hν hb he) c
+  simpa using h
 
 /-! ### The gradient of the potential -/
 

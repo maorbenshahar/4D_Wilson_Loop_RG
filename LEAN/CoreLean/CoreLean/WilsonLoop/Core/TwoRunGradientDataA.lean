@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.SourceNormSite
 import CoreLean.WilsonLoop.Core.TrivialCoordinates
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
+import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 
@@ -79,8 +80,9 @@ theorem IsSmallMovedField.curv_moved_le {X : Form1 N (SequenceAverages.N0 T.shif
 /-- **The data of run A from the bounds of the moved field** (Supplement `prop:two-run-gradients`):
 the data of run A at `A''` are at most `e` in `Y(σ)` if `e` bounds the moved field `Y(T^B(A'))`, the
 form `A''`, the sum of the curls of the moved field and of `H^A(s)ν`, and the sources near `Z(σ)`.
-The bounds of `ν` and `A''` and the identity `T^A(A'') = Y(T^B(A'))` are assumed here (expected from
-`lem:two-run-linearising`). -/
+The bounds of `ν` and `A''` and the identity `T^A(A'') = Y(T^B(A'))` are hypotheses; they are proved
+for small `A'` in `exists_hasShiftedBounds` and `exists_linearise_unshift_shiftedArgument`
+(`lem:two-run-linearising`). -/
 theorem IsSmallMovedField.isSmallArgumentAt {A' : Form1 N (SequenceAverages.N0 T.shift.fine)}
     {C e₁ e : ℝ} (hY : T.IsSmallMovedField Yc σ (T.famB.unshift Yc σ s T.quadB A') e₁)
     (hs : T.IsParameter Yc σ s) (h : T.HasShiftedBounds Yc σ s A' C) (hC : 0 ≤ C)
@@ -136,7 +138,7 @@ theorem exists_isSmallArgumentAt_A (hGc : IsClosed G.mats) (hν : ν.IsLinearisi
   obtain ⟨c₁, hc₁, H₁⟩ := exists_unshiftB_mem_lie_and_normB_le hG ν hν
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_isSmallMovedField hG ν hGc
   obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_hasShiftedBounds hG hGc hν
-  obtain ⟨c₄, hc₄, H₄⟩ := exists_unshiftA_shiftedArgument_eq hG hGc hν
+  obtain ⟨c₄, hc₄, H₄⟩ := exists_linearise_unshift_shiftedArgument hG hGc hν
   obtain ⟨c₅, hc₅, C₅, hC₅, H₅⟩ := exists_sourceNorm_sourceMap_le hG ν
   have hθ := averageThreshold_pos G hGc ν.L
   refine ⟨min (min c₁ (c₂ / 3)) (min (min c₃ c₄) (min c₅ (min 1 (averageThreshold G hGc ν.L)))),
@@ -181,7 +183,7 @@ theorem exists_isSmallArgumentAt_A (hGc : IsClosed G.mats) (hν : ν.IsLinearisi
   have q₅ := mul_le_mul_of_nonneg_left (by linarith : T.γ ≤ δ) hC₅
   exact (H₂ T Yc σ s hs H hmem (by linarith)).isSmallArgumentAt hs
     (H₃ T (T.hasSmallPlaquettes_of_α_le (by linarith)) Yc σ s hs A' hA'c (hu.trans hle₃)) hC₃
-    (H₄ T (by linarith) Yc σ s hs A' hA'c (hu.trans hle₄))
+    (H₄ T (T.hasSmallPlaquettes_of_α_le (by linarith)) Yc σ s hs A' hA'c (hu.trans hle₄)).2
     (by linarith) (by linarith) (by linarith) (by linarith) (hsrc.trans (by linarith))
 
 end CoreLean.WilsonLoop.TwoRunStep

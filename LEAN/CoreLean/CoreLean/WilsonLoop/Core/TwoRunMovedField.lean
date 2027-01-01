@@ -2,22 +2,18 @@ module
 
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 import CoreLean.WilsonLoop.Core.MovedPlaquetteCurl
-import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
-import CoreLean.WilsonLoop.Core.ParameterLineariseReal
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.TwoRunAveragePlaquettes
 import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
-import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 
 /-!
 # The moved field of a small real form
 
 For a small form `X` of run B with values in `𝔤` the moved field `Y(X)` of run A (Supplement
 `eq:moved-average-field`) is small in `Y(σ)`, with its curl, and so are the plaquettes of `Ũ` and of
-`e^{ia₀Y(X)}Ũ`.  For a small form `A'` the field `T^A(A'')` of the shifted argument `A''` is the
-moved field of `T^B(A')`.
+`e^{ia₀Y(X)}Ũ`.
 
 ## Main definitions
 
@@ -26,8 +22,6 @@ moved field of `T^B(A')`.
 ## Main statements
 
 * `TwoRunStep.exists_isSmallMovedField`: these bounds for a small form with values in `𝔤`.
-* `TwoRunStep.exists_linearise_and_unshiftA_shiftedArgument_eq`: `T^A(A'') = Y(T^B(A'))` and the
-  identity for the linearising maps.
 
 ## Implementation notes
 
@@ -41,7 +35,7 @@ too: it reads the box of the plaquette, which lies in `Y(σ)`
 ## References
 
 * Supplement `prop:two-run-gradients`, `lem:moved-average`, `eq:moved-average-field`,
-  `lem:moved-curvature`, `lem:two-run-linearising`, `eq:shifted-argument`.
+  `lem:moved-curvature`.
 * Core `prop:regular-averages`, `cor:moved-plaquette`.
 -/
 
@@ -194,76 +188,5 @@ theorem exists_isSmallMovedField (hGc : IsClosed G.mats) :
     have h₃ := mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ C₃ * δ)
     have h₄ := mul_le_mul_of_nonneg_left h₂ (by positivity : 0 ≤ Real.sqrt N * (C₁ * δ))
     nlinarith
-
-/-! ### The shifted argument -/
-
-variable (hG) in
-/-- **The identities of the linearising maps of two runs** (Supplement `lem:two-run-linearising`,
-`eq:two-run-linearising`): for `α ≤ c` and a form `A'` of run B with values in `𝔤ᶜ` and
-`‖A'‖_{∞,(-1)} ≤ c`, `𝖣^A(A'') = 𝖣^B(A') - Q^A r₁(T^B(A'))` and `T^A(A'') = Y(T^B(A'))`, with no
-condition on the support of `A'`. -/
-theorem exists_linearise_and_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats)
-    (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
-      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
-      T.IsParameter Yc σ s → ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
-      (∀ μ x, A' μ x ∈ G.lieC) → landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
-        T.famA.linearise Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
-            T.shiftedLinearise Yc σ s A' ∧
-          T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
-            firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
-              (T.famB.unshift Yc σ s T.quadB A') := by
-  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
-  · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
-  have ha₃ := T₀.a₃_pos
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasShiftedBounds hG hGc hν
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  have hθ := averageThreshold_pos G hGc ν.L
-  refine ⟨min (min c₁ 1) (min (ν.a₃ / (C₁ + 1)) (averageThreshold G hGc ν.L)), by positivity,
-    fun T hT Yc σ s hs A' hA' hle ↦ ?_⟩
-  obtain ⟨-, -, hT₁⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨hle₁, hle₂⟩, hle₃, -⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
-  rw [le_div_iff₀ (by positivity)] at hle₃
-  have h := H₁ T (T.hasSmallPlaquettes_of_α_le hT₁) Yc σ s hs A' hA' hle₁
-  set r := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
-  have hr : 0 ≤ r := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  obtain ⟨X₀, hX₀, heq, hle₀⟩ := T.exists_mem_lieC_eqOn_bondsOf Yc σ h.argument_mem
-    (mul_nonneg hC₁ hr) h.norm_argument_le
-  obtain ⟨hb, hlie⟩ := hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
-  rw [← T.numA.a₃_eq] at hrad hsmall hle₃
-  rw [← T.numA.L_eq] at hrad hsmall
-  have hlin : T.shiftedLinearise Yc σ s A' =
-      T.famA.linearise Yc σ s T.quadA (T.shiftedArgument Yc σ s A') := by
-    rw [ParameterFamilies.linearise_congr (Φ' := T.quadA) T.termsA T.twelve_le_L
-      ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ heq]
-    refine ParameterFamilies.eq_linearise_of_row_bounds hε hC₂ hC₃ hfor.one_le_Bs ν.θ_pos.le hb
-      (T.tripleA Yc σ s hs ν.β (Or.inl rfl)).bounds (fun A hA hsize ↦ (hlie A hA hsize).1) hrad
-      hsmall hX₀ (hle₀.trans (by nlinarith)) h.linearise_mem
-      (h.norm_linearise_le.trans (by nlinarith [mul_le_mul_of_nonneg_left hle₂ hr])) ?_
-    rw [h.linearise_eq]
-    refine ParameterFamilies.remainder_congr T.termsA.three_le T.twelve_le_L (fun _ _ _ ↦ rfl)
-      fun μ x hx ↦ ?_
-    rw [← h.linearise_eq, ← T.shiftedArgument_sub_H_eq, Pi.sub_apply, Pi.sub_apply, Pi.sub_apply,
-      Pi.sub_apply, heq μ x hx]
-  refine ⟨hlin.symm, ?_⟩
-  rw [ParameterFamilies.unshift, ← hlin]
-  exact T.shiftedArgument_sub_H_eq Yc σ s A'
-
-variable (hG) in
-/-- **The field `T^A(A'')` is the moved field**: the second identity of
-`exists_linearise_and_unshiftA_shiftedArgument_eq`. -/
-theorem exists_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
-      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
-      T.IsParameter Yc σ s → ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
-      (∀ μ x, A' μ x ∈ G.lieC) → landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
-        T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
-          firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
-            (T.famB.unshift Yc σ s T.quadB A') := by
-  obtain ⟨c, hc, H⟩ := exists_linearise_and_unshiftA_shiftedArgument_eq hG hGc hν
-  exact ⟨c, hc, fun T hT Yc σ s hs A' hA' hle ↦ (H T hT Yc σ s hs A' hA' hle).2⟩
 
 end CoreLean.WilsonLoop.TwoRunStep

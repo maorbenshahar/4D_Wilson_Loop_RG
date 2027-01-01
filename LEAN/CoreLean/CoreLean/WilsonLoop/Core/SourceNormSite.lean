@@ -53,10 +53,3 @@ theorem norm_le_sourceNorm {S : SeqDom} {J β : ℝ} (hJ : ∀ x, vectorBlockSpa
     fun μ ↦ (h₃ μ).trans (by linarith)⟩
 
 end CoreLean.WalkLocal
-
-namespace CoreLean.WilsonLoop.TwoRunStep
-
-@[deprecated (since := "2027-01-01")]
-alias norm_le_sourceNorm := WalkLocal.norm_le_sourceNorm
-
-end CoreLean.WilsonLoop.TwoRunStep

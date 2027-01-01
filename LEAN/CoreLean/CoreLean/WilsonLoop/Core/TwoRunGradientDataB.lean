@@ -4,10 +4,9 @@ public import CoreLean.WilsonLoop.Core.ParameterGradientValue
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.SourceNormSite
-import CoreLean.WilsonLoop.Core.ParameterLineariseReal
 import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
-import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
+import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 
 /-!
@@ -49,34 +48,6 @@ theorem ySigma_fine (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
     (σ : Finset (Tor (ellT T.A.L T.A.mT))) :
     YSigma (S := T.shift.fine) T.m (T.n + 1) Yc σ = T.sitesB Yc σ :=
   congrArg (T.shift.fine.ef ⁻¹' ·) (region_fine_succ T.shift T.m T.n Yc σ)
-
-variable (hG) in
-/-- **The size of `T^B(A')`** (Supplement `prop:two-run-gradients`, (T1) at the exponent `β₀`):
-`‖T^B(A')‖^B_{1,β₀} ≤ 2‖A'‖^B_{1,β₀}` for a form `A'` with values in `𝔤ᶜ` and
-`‖A'‖^B_{1,β₀} ≤ c`. -/
-theorem exists_normB_unshift_le (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
-      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
-      T.IsParameter Yc σ s → ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
-      (∀ μ x, A' μ x ∈ G.lieC) → T.normB A' ≤ c →
-        T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' := by
-  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
-  · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
-  have ha₃ := T₀.a₃_pos
-  obtain ⟨K, hK, HK⟩ := IsLinearising.exists_analyticAt_lineariseB hν
-  have hB := abs_nonneg ν.Bs
-  refine ⟨min (ν.a₃ / 2) (1 / (|ν.Bs| * K + 1)), by positivity, fun T Yc σ s hs A' hA' hle ↦ ?_⟩
-  obtain ⟨hle₁, hle₂⟩ := le_min_iff.1 hle
-  rw [le_div_iff₀ (by positivity)] at hle₂
-  have hr := T.normB_nonneg A'
-  have hu := T.landauValueNorm_le_normB A'
-  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' :=
-    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have h := (HK T Yc σ s hs A' (by
-    rw [retainedLieProjection_self (S := T.shift.fine) hG ⟨A', hA'⟩]
-    exact hu.trans_lt (by linarith))).2
-  rw [retainedLieProjection_self (S := T.shift.fine) hG ⟨A', hA'⟩] at h
-  exact hs.normB_unshift_le (h.trans (by gcongr)) (by linarith)
 
 section MovedB
 
@@ -120,12 +91,12 @@ theorem exists_unshiftB_mem_lie_and_normB_le (hν : ν.IsLinearising hG) :
   · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
   have ha₃ := T₀.a₃_pos
   obtain ⟨c₁, hc₁, H₁⟩ := exists_unshiftB_mem_lie hG ν hν
-  obtain ⟨c₂, hc₂, H₂⟩ := exists_normB_unshift_le hG hν
+  obtain ⟨c₂, hc₂, _, -, H₂⟩ := exists_layerNorm_lineariseB_le_and_normB_unshift_le hG hν
   refine ⟨min c₁ (min c₂ (ν.a₃ / 2)), by positivity, fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
   obtain ⟨-, hle₂, hle₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
   exact ⟨H₁ T (hT.trans (min_le_left _ _)) Yc σ s hs him A' hA'
     (((T.landauValueNorm_le_normB A').trans hle₃).trans_lt (half_lt_self ha₃)),
-    H₂ T Yc σ s hs A' (fun μ x ↦ G.lie_subset_lieC (hA' μ x)) hle₂⟩
+    (H₂ T Yc σ s hs A' (fun μ x ↦ G.lie_subset_lieC (hA' μ x)) hle₂).2⟩
 
 variable (hG ν) in
 /-- **The data of the gradient of run B are small** (Supplement `prop:two-run-gradients`): for

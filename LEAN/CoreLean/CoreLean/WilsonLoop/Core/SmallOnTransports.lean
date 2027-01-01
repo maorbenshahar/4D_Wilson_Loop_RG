@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.SmallOnCharts
 
 ## Main statements
 
+* `WalkLocal.smallOn_one`: the trivial field is small on every set.
 * `WalkLocal.SmallOn.mem_carrier`: the links of the region of smallness have values in the group.
 * `WalkLocal.exists_Wf_mem_unitary_of_smallOn`: the averaging transports from a determining point
   are unitary if the field is small within two spacings of the point.
@@ -21,7 +22,7 @@ import CoreLean.WilsonLoop.Core.SmallOnCharts
 
 ## Implementation notes
 
-All three statements use the field only on the region of smallness. There it agrees with a field
+The other statements use the field only on the region of smallness. There it agrees with a field
 with values in the gauge group. The transports in the last two read the field on their own block.
 
 ## References
@@ -40,6 +41,13 @@ open Lattices SequenceAverages MultiscaleAverages WalkLocalTransports RelativeAv
   GaugeGroup RetainedGauge AxialReference
 
 variable {N : ℕ}
+
+/-- The trivial field is small on every set at every scale (Core `def:walk-cubes`(iv)). -/
+theorem smallOn_one (G : GaugeGroup N) (S : SeqDom) (j : ℕ) (Q : Set (Site (SequenceAverages.N0 S)))
+    {α : ℝ} (hα : 0 ≤ α) : SmallOn G S j Q 1 α 0 := by
+  refine ⟨1, 0, 0, 1, fun _ ↦ G.carrier.one_mem, fun _ _ ↦ G.zero_mem_lie,
+    fun _ _ ↦ lie_subset_lieC G.zero_mem_lie, ?_, ?_, ?_, ?_⟩ <;>
+  simp [Config.gauge, Ad, hα]
 
 /-- At zero complex perturbation the links between sites of the region of smallness have values
 in `G` (Core `def:walk-cubes`(iv)). -/

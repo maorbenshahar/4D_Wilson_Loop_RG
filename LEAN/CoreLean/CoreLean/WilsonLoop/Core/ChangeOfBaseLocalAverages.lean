@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 import CoreLean.WilsonLoop.Core.AverageStepCongr
-import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 
 /-!
 # The site factor and the first averages read from the local data of the change of base
@@ -20,6 +20,8 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
   configuration `U` and a field `A` on the bonds of `X`, then the site factors, the averages of `U`
   and of the moved configuration, and the first moved field of the data are those of `U` and `A`
   at the sites of `S` and next to them.
+* `ChangeOfBase.exists_averages_mem`: the averages `Ũ` and `V` of the data have their values in
+  `G` at the bonds from these sites.
 
 ## Implementation notes
 
@@ -141,5 +143,43 @@ theorem local_firstAverages_eq (D : ChangeOfBase.Data (h := h) (m := m) (k := k)
       firstMovedField_congr_of_near hU hA hX _ μ⟩⟩
 
 end WilsonLoop.ChangeOfBase.Data
+
+namespace WilsonLoop.ChangeOfBase
+
+/-- The averages `Ũ` and `V` have their values in `G` at the bonds which the second entry reads
+(Supplement `lem:change-of-base`(i)). -/
+theorem exists_averages_mem [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
+    [NeZero h] :
+    ∃ d : ℝ, 0 < d ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
+      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ z ∈ D.nbhd, ∀ ν,
+        D.avgU ν z ∈ G.carrier ∧ D.V ν z ∈ G.carrier := by
+  obtain ⟨r, _, hr, -, H⟩ := RetainedVariational.retained_background_one_step_data_bound hG h
+  obtain ⟨b, _, _, hb, -, -, M⟩ := exists_movedAverageAt G hG h (NeZero.pos h)
+  refine ⟨min (r / 4) (b / 8), by positivity, ?_⟩
+  intro c β hc hcd m k _ D z hz ν
+  have hc₁ : 4 * c ≤ r := by linarith [hcd.trans (min_le_left _ _)]
+  have hc₂ : 8 * c ≤ b := by linarith [hcd.trans (min_le_right _ _)]
+  have ha := (grid h m (k + 1)).spacing_pos 0
+  have hn := four_mul_add_four_le_nn (m := m) (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)
+  have hP := D.plaqBoundHS hz ν
+  have hU : D.avgU ν z ∈ G.carrier := by
+    have h₁ := (H D.U D.U D.gauge D.gauge hn (up h m (k + 1) 0 z) ν 0 (4 * c) 0 (by positivity)
+      hc₁ le_rfl hr.le hP (fun _ _ _ ↦ norm_zero.le)
+      fun _ _ _ ↦ by rw [AverageHolo.moveC_zero]).1
+    rw [← Mcfg_apply_eq_avgM_of_loopsIn (inN := fun _ ↦ True)
+      (log := fun W ↦ LogM (W : Mat)) (fun _ _ _ ↦ trivial) fun _ _ ↦ rfl] at h₁
+    exact h₁
+  refine ⟨hU, G.carrier.mul_mem ?_ hU⟩
+  have hA : ‖((grid h m (k + 1)).spacing 0 : ℂ) • D.A‖ < b := by
+    rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
+    refine (mul_le_mul_of_nonneg_right ((grid h m (k + 1)).spacing_monotone
+      (Nat.zero_le (D.j + 1))) (norm_nonneg _)).trans_lt (D.move.trans_lt ?_)
+    linarith [D.ρ_le]
+  have hm : 1 ≤ m + k := by have := NeZero.pos m; omega
+  exact ((((M hm D.U D.gauge _ _ hP (by linarith) _ _ ha
+    ((grid h m (k + 1)).spacing_pos (D.j + 1)) D.A hA ν z (Set.Subset.refl _)).real
+      D.real).1).2 _)
+
+end WilsonLoop.ChangeOfBase
 
 end CoreLean
