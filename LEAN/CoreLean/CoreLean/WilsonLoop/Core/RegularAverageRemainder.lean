@@ -175,16 +175,11 @@ namespace IsRegularAverageSetting
 variable {A : SeqDom} {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
   {U U' : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
 
-/-- `a₀/a_j = L^{-j}`. -/
-private theorem a0_div_sp : a0 A / sp A.L A.k j = ((A.L : ℝ) ^ j)⁻¹ := by
-  change a0 A / ((A.L : ℝ) ^ j * a0 A) = _
-  rw [div_mul_cancel_right₀ (a0_pos A).ne']
-
 /-- The plaquettes of the setting in the units of `T^{(0)}`: `α_r (a_{-1}/a_j)² ≤ α_r a₀/a_j`. -/
 private theorem plaqBound_le (hα : 0 ≤ αr) :
     αr / ((A.L : ℝ) ^ (j + 1)) ^ 2 ≤ αr * (a0 A / sp A.L A.k j) := by
   have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
-  rw [a0_div_sp, div_eq_mul_inv, ← pow_mul]
+  rw [A.a0_div_sp, div_eq_mul_inv, ← pow_mul]
   exact mul_le_mul_of_nonneg_left
     (inv_anti₀ (by positivity) (pow_le_pow_right₀ hL (by omega))) hα
 
@@ -469,11 +464,7 @@ theorem exists_regularAverageRemainderBounds [NeZero N] [CompactSpace G.carrier]
       fun hZ hϱ ↦ ⟨?_, (hb hZ hϱ x hx.1 μ ν).2.2 hx.2.1⟩)
     exact (((SFBounds.AdCLM _).differentiableAt.comp _ (hd hZ hϱ hx.2.1 μ)).sub
       (hd hZ hϱ hx.1 μ)).const_smul (aC A)⁻¹
-  · have hpow : (a0 A / sp A.L A.k j) ^ (1 - β) =
-        a0 A / sp A.L A.k j * ((A.L : ℝ) ^ j) ^ β := by
-      rw [Real.rpow_sub hq, Real.rpow_one, div_eq_mul_inv (a0 A / sp A.L A.k j),
-        ← Real.inv_rpow hq.le, IsRegularAverageSetting.a0_div_sp, inv_inv]
-    rw [hpow]
+  · rw [← A.a0_div_sp_mul_rpow]
     have h₃ : 0 ≤ a0 A / sp A.L A.k j * ((A.L : ℝ) ^ j) ^ β * (2 * ϱ₁ + ϱ₂) * ϱ₂ := by positivity
     linarith
 

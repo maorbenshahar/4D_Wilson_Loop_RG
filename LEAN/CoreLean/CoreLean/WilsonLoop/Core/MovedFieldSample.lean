@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
-import CoreLean.WilsonLoop.Core.GradientAverage
+import CoreLean.WilsonLoop.Core.GradientMeanAverage
 import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
 /-!

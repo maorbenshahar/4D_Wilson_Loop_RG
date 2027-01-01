@@ -190,11 +190,9 @@ private theorem holder_error_le (hα : 0 ≤ αr) (hβ : 0 ≤ β) {C₀ C₁ H 
   set ω := αr / ((A.L : ℝ) ^ (j + 1)) ^ 2
   set t := sp A.L A.k j
   set q : ℝ := ((A.L ^ j : ℕ) : ℝ)
-  have hx : a0 A / t = q⁻¹ := by rw [htq, div_mul_cancel_right₀ ha.ne']
-  have hq₀ : 0 < q := one_pos.trans_le hq
   -- the factor `s^β` turns `a₀/a_j` into `(a₀/a_j)^{1-β}`, which is the larger number
   have hpow : a0 A / t * q ^ β = (a0 A / t) ^ (1 - β) := by
-    rw [hx, Real.rpow_sub (inv_pos.2 hq₀), Real.rpow_one, Real.inv_rpow hq₀.le, div_inv_eq_mul]
+    simpa only [q, Nat.cast_pow] using A.a0_div_sp_mul_rpow j β
   have hle : a0 A / t ≤ (a0 A / t) ^ (1 - β) := by
     rw [← hpow]
     exact le_mul_of_one_le_right (by positivity) (Real.one_le_rpow hq hβ)

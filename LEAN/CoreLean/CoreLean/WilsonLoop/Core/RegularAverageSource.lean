@@ -6,6 +6,8 @@ public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.SourceMapBounds
+import CoreLean.WilsonLoop.Core.FirstRemainderLocal
+import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 
 /-!
 # The averages of a regular gauge field: sources
@@ -63,6 +65,19 @@ namespace CoreLean
 
 open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages RetainedSmallField
   LatticePaths BlockHolonomies PairTerms
+
+/-- The fine spacing in units of scale `j` is `L^{-j}` (Core `eq:spacings`). -/
+theorem Lattices.SeqDom.a0_div_sp (A : SeqDom) (j : ℕ) :
+    a0 A / sp A.L A.k j = ((A.L : ℝ) ^ j)⁻¹ := by
+  rw [← inv_div, sp_div_a0]
+
+/-- At distance unit `L^j` the Hölder factor changes `a₀/a_j` to `(a₀/a_j)^{1-β}`
+(Supplement `lem:regular-averages` (ii), (iii)). -/
+theorem Lattices.SeqDom.a0_div_sp_mul_rpow (A : SeqDom) (j : ℕ) (β : ℝ) :
+    a0 A / sp A.L A.k j * ((A.L : ℝ) ^ j) ^ β = (a0 A / sp A.L A.k j) ^ (1 - β) := by
+  let S : WilsonLoop.Scales := ⟨A.L, A.L_odd, A.three_le_L, A.k, A.mT, A.one_le_mT⟩
+  simpa only [← S.eta_eq_spacing_zero, ← S.sp_eq_spacing, Nat.cast_pow] using
+    S.spacing_zero_div_mul_rpow j β
 
 variable {N : ℕ} {G : GaugeGroup N}
 
@@ -190,15 +205,12 @@ theorem average_error_le (hα : 0 ≤ αr) {C M : ℝ} (hC : 0 ≤ C) (hM : 0 �
       C * αr * (a0 A / sp A.L A.k j) * M := by
   have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
   have hs : (1 : ℝ) ≤ (A.L : ℝ) ^ j := one_le_pow₀ hL
-  have e : a0 A / sp A.L A.k j = ((A.L : ℝ) ^ j)⁻¹ := by
-    change a0 A / ((A.L : ℝ) ^ j * a0 A) = _
-    rw [div_mul_cancel_right₀ (a0_pos A).ne']
   have h₁ : (A.L : ℝ) ^ j * (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) ≤ αr * ((A.L : ℝ) ^ j)⁻¹ := by
     rw [← mul_div_assoc, div_le_iff₀ (by positivity), pow_succ]
     calc (A.L : ℝ) ^ j * αr ≤ (A.L : ℝ) ^ j * αr * (A.L : ℝ) ^ 2 :=
           le_mul_of_one_le_right (by positivity) (one_le_pow₀ hL)
       _ = αr * ((A.L : ℝ) ^ j)⁻¹ * ((A.L : ℝ) ^ j * A.L) ^ 2 := by field_simp
-  rw [e, Nat.cast_pow, mul_assoc C _ (αr / _), mul_assoc C αr]
+  rw [A.a0_div_sp, Nat.cast_pow, mul_assoc C _ (αr / _), mul_assoc C αr]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ hC) hM
 
 /-- The torus of run B is larger than four times the scale `a_j` in each direction (used for the

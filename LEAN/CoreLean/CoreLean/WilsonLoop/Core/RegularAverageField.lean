@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.GradientAverage
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
+import CoreLean.WilsonLoop.Core.GradientMeanAverage
 import CoreLean.WilsonLoop.Core.RegularAverageFieldHolder
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 
@@ -33,7 +34,7 @@ and its gradient and Hölder numbers with the transports of `M(U)` up to
 
 ## Implementation notes
 
-The supremum and the gradient are bounded bond by bond (`Core/GradientAverage.lean`) on the cube of
+The supremum and the gradient are bounded bond by bond on the cube of
 half-width `6a₀` around the centre `Ly` of the block of a site `y` of `X`, which lies in `X⁺`
 (`IsLocalShift.boxR_subset_fineSet_plusDomain`). The plaquettes of `U` there are at most
 `ω = α_r (a_{-1}/a_j)²`, and the error `C ω M` of the gradient at the spacing `1` of run B is
