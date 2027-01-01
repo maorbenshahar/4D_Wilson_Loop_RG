@@ -54,7 +54,7 @@ theorem mem_domain_and_enorm_insertion_le_madeSize (hF : F.IsFullyDressed π c b
     {o : ∀ j, Form1 N (C.cellNum j)} (hU : (U, o) ∈ F.realConf (W.1 + 1))
     {q : PairOn N (W.2.dependenceSet (8 * C.M))} (hq : q ∈ W.productionNbhd c bs U) :
     q ∈ F.domain W ∧ ‖F.insertion W q o‖ₑ ≤ F.madeSize W := by
-  have hp : (q, o) ∈ F.productionSpace c bs W := ⟨U, hU, hq⟩
+  have hp := mem_productionSpace_of_mem_productionNbhd hU hq
   exact ⟨hF.productionSpace_subset_domain W hW (q, o) hp,
     hF.enorm_insertion_le_madeSize hW hp⟩
 

@@ -115,7 +115,8 @@ theorem analyticOnMovedPairs_insertion (hF : F.IsFullyDressed π c bs a hG)
     (hD : MapsTo (H.movedPair a hG η U B (W.2.dependenceSet (8 * C.M))) (ball 0 r)
       (W.productionNbhd c bs U)) :
     H.AnalyticOnMovedPairs a hG η U B r (F.domain W) fun q ↦ F.insertion W q o where
-  mapsTo _ hs := hF.productionSpace_subset_domain W hW (_, o) ⟨U, hU, hD hs⟩
+  mapsTo _ hs := hF.productionSpace_subset_domain W hW (_, o)
+    (mem_productionSpace_of_mem_productionNbhd hU (hD hs))
   analyticOnNhd := (LocalisationField.AnalyticOnMovedPairs.of_holomorphicOn hr hB hBmem
     (hF.holomorphicOn_insertion W hW _ hU) hD).analyticOnNhd
 

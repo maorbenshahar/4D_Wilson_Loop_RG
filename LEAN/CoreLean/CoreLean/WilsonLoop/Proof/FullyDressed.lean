@@ -192,6 +192,19 @@ def productionSpace (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBound
     Set (PairOn N (W.2.dependenceSet (8 * C.M)) × ((j : ℕ) → Form1 N (C.cellNum j))) :=
   {p | ∃ V, (V, p.2) ∈ F.realConf (W.1 + 1) ∧ p.1 ∈ W.productionNbhd c bs V}
 
+variable {F} in
+/-- A pair in the local production neighbourhood of a real configuration at the step where
+`W` was made belongs to the production space with the same outer variables
+([WL] `def:dressed-loop`(iii), `eq:production-space`). -/
+theorem mem_productionSpace_of_mem_productionNbhd
+    {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
+    {W : TermGroup C γ t.label.ord_le} {U : GField G C.size}
+    {o : ∀ i, Form1 N (C.cellNum i)}
+    {q : PairOn N (W.2.dependenceSet (8 * C.M))}
+    (hU : (U, o) ∈ F.realConf (W.1 + 1)) (hq : q ∈ W.productionNbhd c bs U) :
+    (q, o) ∈ F.productionSpace c bs W :=
+  ⟨U, hU, hq⟩
+
 /-- **The supremum of an insertion over the domain of its production** `sup_{𝒟_W} ‖Y_W‖`, in
 `ℝ≥0∞`. -/
 def productionSup (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
