@@ -84,6 +84,16 @@ def transportCorrection [NeZero N] (a : ℂ) (hG : G.LieInput) (U : Config N n) 
     Form1 N n :=
   Ds2 a (expMul a A U) (curv a hG (expMul a A U)) - Ds2 a U (curv a hG (expMul a A U))
 
+/-- Both transports in the correction are covariant in the patch gauge of Supplement
+`lem:moved-image` by Core `eq:current-covariance`. -/
+theorem transportCorrection_gauge [NeZero N] [NeZero n] (a : ℂ) (hG : G.LieInput)
+    (U : Config N n) (A : Form1 N n) {u : Site n → GLN} (hu : ∀ z, u z ∈ G.carrier) :
+    transportCorrection a hG (U.gauge u) (AdF1 u A) = AdF1 u (transportCorrection a hG U A) := by
+  unfold transportCorrection
+  rw [DirectAction.expMul_gauge', curv_gauge_of_mem_carrier _ hG _ hu, Ds2_gauge, Ds2_gauge]
+  funext μ x
+  simp only [Pi.sub_apply, AdF1, Ad_sub]
+
 /-- The coefficient `c_ν` in the proof of Supplement `lem:moved-image`, "The local products", at
 the bond from `z` to `z + e_ν`: `a⁻¹ (Ad_{W_ν(z)}⁻¹ - Ad_{U_ν(z)}⁻¹)` with `W = e^{iaA}U`. -/
 def transportCoeff (a : ℂ) (U : Config N n) (A : Form1 N n) (ν : Fin 4) (z : Site n) : Op :=
