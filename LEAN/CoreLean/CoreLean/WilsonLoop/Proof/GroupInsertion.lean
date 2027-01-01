@@ -42,16 +42,12 @@ The transports are a function `u` of the loops and the bonds. In the bounds they
 transports of a presentation `e^{iB¹} ⋯ e^{iBᵐ} U`, as in
 `StepGroup.eNorm_contraction_le_groupProduct`.
 
-## Open items
+## The word of a compatible family
 
-The word of the insertions of a family of compatible groups is the word of their factors
-(`prop:regrouping`); this is not proved here. The last clause of
-`StepGroup.exists_contraction_insertion`, that the insertion is the numerical factor times the
-contraction, holds by the definition of `StepGroup.insertion`; its connection to the word of a term
-is owed: that the intervals of compatible groups, and the arcs of the members and marked polymers
-of their union, form arc families; that the word of the insertions over the first family is the
-product of the numerical factors of the groups times the word of the members and marked tensors
-over the second; and that this product is the numerical factor of the term.
+For [WL] `prop:regrouping`, `StepGroup.IsCompatibleFamily.word_insertion` in
+`GroupFamilyWord` applies the elementary contraction formula to the intervals of a whole family.
+It identifies the word of the insertions with the numerical factor of the union of the
+constituents times the word of the untouched members and marked polymers.
 
 ## References
 
