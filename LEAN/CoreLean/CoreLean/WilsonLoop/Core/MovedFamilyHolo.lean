@@ -14,10 +14,11 @@ the real points.
 
 ## Main statements
 
-* `analyticAt_curv_of_plaqIn`, `analyticAt_current_of_isInteriorBond`,
-  `analyticAt_Ds2_of_isInteriorBond`: the curvature, the current and the divergence of a family
-  are holomorphic at the plaquettes and the interior bonds of `X`, if the configuration is
-  holomorphic on the bonds of `X` and the `2`-form at the plaquettes of `X`.
+* `analyticAt_curv_of_plaqIn`, `analyticAt_current_of_isInteriorBond`: the curvature at the
+  plaquettes of `X` and the current at the interior bonds of `X` are holomorphic, if the
+  configuration is holomorphic on the bonds of `X`.
+* `analyticAt_Ds2_of_isInteriorBond`: so is, at the interior bonds of `X`, the divergence with
+  the transports of a fixed configuration, if the `2`-form is holomorphic at the plaquettes of `X`.
 * `curv_mem_lie_of_plaqIn`, `current_mem_lie_of_isInteriorBond`: the curvature and the current
   have their values in `𝔤` there, if the configuration has its values in `G` on the bonds of `X`.
 * `formsAnalyticAt_curvatureMove`: holomorphy in `ϑ`.
@@ -31,7 +32,7 @@ The conditions are read on `X` only, so the configurations are continued by `1` 
 ## References
 
 Supplement `lem:moved-families` (the first step), `eq:moved-forms`, `def:regular-families`.
-Core `lem:logarithm`(ii).
+Core `lem:product`, `lem:logarithm`(ii).
 -/
 
 @[expose] public section
@@ -169,8 +170,9 @@ theorem formsAnalyticAt_curvatureMove [NeZero N] (hG : G.LieInput) {S : SeqDom}
         (analyticAt_Ds2_of_isInteriorBond _ U hK hx)
       base := fun _ _ _ ↦ analyticAt_const }
 
-/-- At a real point the moved forms are real (Core `lem:logarithm`(ii) for `A''`; curvatures and
-currents of gauge fields for the other forms). -/
+/-- At a real point the moved forms are real: `A''` because `Ψ` of small elements of `𝔤` is in
+`𝔤` (Core `lem:product`; the source cites `lem:logarithm`(ii)), the other forms because
+curvatures, currents and divergences of gauge fields are in `𝔤`. -/
 theorem formsReal_curvatureMove [NeZero N] (hG : G.LieInput) {S : SeqDom}
     {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N (SequenceAverages.N0 S)}
     (hU : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, U μ x ∈ G.carrier) {F : BaseForms N S}
