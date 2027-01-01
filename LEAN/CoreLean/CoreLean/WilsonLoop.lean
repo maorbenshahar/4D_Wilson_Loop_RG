@@ -4246,12 +4246,15 @@ public import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 public import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry
+public import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+public import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
 public import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
 public import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 public import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 public import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.TwoRunMovedField
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
@@ -5705,6 +5708,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
