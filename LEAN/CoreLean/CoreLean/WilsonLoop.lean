@@ -5748,6 +5748,7 @@ public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 public import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 public import CoreLean.WilsonLoop.Proof.RemainderSum
+public import CoreLean.WilsonLoop.Proof.RemainingRegularParts
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 public import CoreLean.WilsonLoop.Proof.RootedSums
