@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.FamilySplit
 import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -597,6 +598,10 @@ subtracted numbers being summable by the production clause. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers : True := by
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  -- [WL] `eq:exact-factorisation`, `eq:interaction-ratio`. Sum the scalar parts and
+  -- express the compatible partition function through the excluded clusters.
+  have _ := @HardCoreGas.tsum_compat_sum_powerset.{0, 0}
+  have _ := @HardCoreGas.partitionFunction_compatibleWith_eq_mul_exp.{0}
   trivial
 
 /-! ## The operation and the collar -/
