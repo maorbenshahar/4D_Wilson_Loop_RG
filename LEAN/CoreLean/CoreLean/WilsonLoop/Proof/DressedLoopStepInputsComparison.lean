@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedLayers
@@ -148,6 +149,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
+  -- Match the collection orders and contracted domains in Supplement
+  -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
+  have _ := @CubeSystem.IsShift.collectScale_succ
+  have _ := @CubeSystem.IsShift.contractTo_map
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
