@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
@@ -39,6 +40,8 @@ The bounds for the coupling difference assume the backward sum `eq:coupling-back
 
 Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
+  -- Supplement `eq:coupling-backward` from the individual coefficient comparisons.
+  have _ := @ZeroCouplingSetting.WLConstruction.abs_invSq_succ_sub_le_sum
   -- The numerical hypotheses of `uniform_comparison` from `eq:coupling-smallness`, at the
   -- reference couplings of a tube and at the rate `w`.
   have _ := @exists_comparisonWeight_strict_bound
