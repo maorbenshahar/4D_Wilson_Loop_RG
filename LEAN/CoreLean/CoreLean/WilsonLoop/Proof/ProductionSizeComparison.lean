@@ -16,17 +16,21 @@ that the recorded size and the coefficient of `eq:per-insertion` can be chosen f
 
 * `FullDressedLoopForm.restrict_mem_productionSpace_of_made`: for a group made at the step `k`,
   the pairs of the sets `𝒮_k(U)` on the torus restrict into `𝒟_W`.
-* `FullDressedLoopForm.madeSize_bounds_of_productionSup`: the choice
-  `S_W = sup_{𝒟_W} ‖Y_W‖ + |c_W|` is finite, bounds the size read on the space of the step, and
-  gives a nonnegative coefficient `b_W`.
+* `FullDressedLoopForm.madeSize_bounds_of_max`: the choice of `S_W` as the larger of `‖Y_W‖_{(k)}`
+  and `sup_{𝒟_W} ‖Y_W‖`, plus `|c_W|`, is finite, bounds the sizes with both suprema, and gives a
+  nonnegative coefficient `b_W`.
+* `FullDressedLoopForm.madeSize_bounds_of_productionSup`: the same for
+  `S_W = sup_{𝒟_W} ‖Y_W‖ + |c_W|`, if the space of the step restricts into `𝒟_W`.
 * `FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le`: one majorant of the recorded sizes
   bounds the sums of `eq:production-clause` and `eq:species-production` with either size.
 
 ## Implementation notes
 
 The first statement covers only the part of the space of the step which the class requires
-(`CoreTerm.stepNbhdPoints`). The space of the step is data of the form and may be larger; the
-second statement therefore assumes that all its pairs restrict into `𝒟_W`.
+(`CoreTerm.stepNbhdPoints`). The space of the step is data of the form, and that of [WL] is larger:
+it also contains the points at which an `𝐑`-operation reads an insertion. For it the size is
+recorded with the maximum (`madeSize_bounds_of_max`); `madeSize_bounds_of_productionSup` assumes
+that all pairs of the space of the step restrict into `𝒟_W`.
 
 ## References
 
@@ -62,12 +66,61 @@ theorem restrict_mem_productionSpace_of_made (W : TermGroup C γ t.label.ord_le)
   · rw [TermGroup.productionNbhd, hW]
     exact PairOn.restrict_mem_stepNbhd hq (subset_univ _)
 
+/-- **A finite recorded size that bounds both suprema, and its coefficient** ([WL]
+`def:dressed-loop`(vii), `cor:production-bound`, `eq:new-per-insertion`). Assume that `‖Y_W‖` is at
+most `B < ∞` on the production domain `𝒟_W` and on the space of the step (assumed here, expected
+from `lem:new-insertions` and the size bound). If the form records
+`S_W = max (sup_{𝒟_W} ‖Y_W‖) ‖Y_W‖_{(k)} + |c_W|` and `b_W = x e^{θ(W)} S_W` with `x ≥ 0`, then
+`S_W` is finite, is at least the size with either supremum and at most `B + |c_W|`, and `b_W` is
+nonnegative and equals `x e^{θ(W)} S_W` in `ℝ≥0∞` too. No class of the form is assumed.
+
+This is the choice for the space of the step of [WL], which is larger than the sets `𝒮_k(U)`: no
+inclusion of that space in `𝒟_W` is needed. The size of [WL], `‖Y_W‖_{(k)} + |c_W|`, has the second
+supremum only; the first is the one that the strong class requires `S_W` to bound. -/
+theorem madeSize_bounds_of_max (W : TermGroup C γ t.label.ord_le) (x : ℝ) (B : ℝ≥0∞)
+    (hx : 0 ≤ x) (hB : B ≠ ⊤)
+    (hbound : ∀ p ∈ F.productionSpace c bs W, ‖F.insertion W p.1 p.2‖ₑ ≤ B)
+    (hstep : F.stepNorm W ≤ B)
+    (hmade : F.madeSize W = max (F.productionSup c bs W) (F.stepNorm W) + ‖F.subtracted W‖ₑ)
+    (hcoeff : F.perInsertionCoeff W = x * Real.exp (F.θ W) * (F.madeSize W).toReal) :
+    F.madeSize W ≠ ⊤ ∧ F.productionSize W ≤ F.madeSize W ∧
+    F.productionSup c bs W + ‖F.subtracted W‖ₑ ≤ F.madeSize W ∧
+    F.madeSize W ≤ B + ‖F.subtracted W‖ₑ ∧ 0 ≤ F.perInsertionCoeff W ∧
+    ENNReal.ofReal (F.perInsertionCoeff W) =
+      ENNReal.ofReal (x * Real.exp (F.θ W)) * F.madeSize W := by
+  have hle : F.madeSize W ≤ B + ‖F.subtracted W‖ₑ := by
+    rw [hmade]
+    exact add_le_add (max_le (iSup₂_le hbound) hstep) le_rfl
+  have hfin : F.madeSize W ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hB, eNorm_ne_top⟩) hle
+  have hx' : 0 ≤ x * Real.exp (F.θ W) := mul_nonneg hx (Real.exp_pos _).le
+  refine ⟨hfin, ?_, ?_, hle, ?_, ?_⟩
+  · rw [hmade, DressedLoopForm.productionSize_eq]
+    exact add_le_add (le_max_right _ _) le_rfl
+  · rw [hmade]
+    exact add_le_add (le_max_left _ _) le_rfl
+  · rw [hcoeff]
+    exact mul_nonneg hx' ENNReal.toReal_nonneg
+  · rw [hcoeff, ENNReal.ofReal_mul hx', ENNReal.ofReal_toReal hfin]
+
+/-- **The larger supremum is the one over `𝒟_W`** if the pairs of the space of the step restrict
+into the production domain `𝒟_W` ([WL] `eq:production-space`). -/
+theorem max_productionSup_stepNorm_eq_left {W : TermGroup C γ t.label.ord_le}
+    (hinc : ∀ q ∈ F.stepSpace,
+      (q.1.restrict (subset_univ _), q.2) ∈ F.productionSpace c bs W) :
+    max (F.productionSup c bs W) (F.stepNorm W) = F.productionSup c bs W :=
+  max_eq_left (F.stepNorm_le_productionSup bs hinc)
+
 /-- **A finite recorded size and its coefficient** ([WL] `def:dressed-loop`(vii), `S_𝒢` of
 `cor:production-bound` and `b_𝒢` of `eq:new-per-insertion`). Assume that `‖Y_W‖ ≤ B < ∞` on the
 production domain `𝒟_W` and that the pairs of the space of the step restrict into `𝒟_W`. If the
 form records `S_W = sup_{𝒟_W} ‖Y_W‖ + |c_W|` and `b_W = x e^{θ(W)} S_W` with `x ≥ 0`, then `S_W` is
 finite, is at least the size read on the space of the step and at most `B + |c_W|`, and `b_W` is
-nonnegative and equals `x e^{θ(W)} S_W` in `ℝ≥0∞` too. No class of the form is assumed. -/
+nonnegative and equals `x e^{θ(W)} S_W` in `ℝ≥0∞` too. No class of the form is assumed.
+
+This is the case of `madeSize_bounds_of_max` in which the space of the step restricts into `𝒟_W`, as
+it does if it consists of the sets `𝒮_k(U)` only (`restrict_mem_productionSpace_of_made`). The space
+of the step of [WL] is larger, and there this `S_W` can be smaller than `S_𝒢`; for it use
+`madeSize_bounds_of_max`. -/
 theorem madeSize_bounds_of_productionSup (W : TermGroup C γ t.label.ord_le) (x : ℝ) (B : ℝ≥0∞)
     (hx : 0 ≤ x) (hB : B ≠ ⊤)
     (hbound : ∀ p ∈ F.productionSpace c bs W, ‖F.insertion W p.1 p.2‖ₑ ≤ B)
@@ -79,17 +132,11 @@ theorem madeSize_bounds_of_productionSup (W : TermGroup C γ t.label.ord_le) (x 
     F.madeSize W ≤ B + ‖F.subtracted W‖ₑ ∧ 0 ≤ F.perInsertionCoeff W ∧
     ENNReal.ofReal (F.perInsertionCoeff W) =
       ENNReal.ofReal (x * Real.exp (F.θ W)) * F.madeSize W := by
-  have hle : F.madeSize W ≤ B + ‖F.subtracted W‖ₑ := by
-    rw [hmade]
-    exact add_le_add (iSup₂_le hbound) le_rfl
-  have hfin : F.madeSize W ≠ ⊤ := ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hB, eNorm_ne_top⟩) hle
-  have hx' : 0 ≤ x * Real.exp (F.θ W) := mul_nonneg hx (Real.exp_pos _).le
-  refine ⟨hfin, ?_, hle, ?_, ?_⟩
-  · rw [hmade]
-    exact F.productionSize_le_productionSup_add bs hinc
-  · rw [hcoeff]
-    exact mul_nonneg hx' ENNReal.toReal_nonneg
-  · rw [hcoeff, ENNReal.ofReal_mul hx', ENNReal.ofReal_toReal hfin]
+  have hmax := F.max_productionSup_stepNorm_eq_left c bs hinc
+  have hstep : F.stepNorm W ≤ B := (F.stepNorm_le_productionSup bs hinc).trans (iSup₂_le hbound)
+  obtain ⟨hfin, hsize, -, hrest⟩ := F.madeSize_bounds_of_max c bs W x B hx hB hbound hstep
+    (by rw [hmax, hmade]) hcoeff
+  exact ⟨hfin, hsize, hrest⟩
 
 /-- A weighted sum over a set is monotone in the sizes of its members. -/
 private theorem tsum_indicator_mul_le {ι : Type*} {P : Set ι} {s s' : ι → ℝ≥0∞}
