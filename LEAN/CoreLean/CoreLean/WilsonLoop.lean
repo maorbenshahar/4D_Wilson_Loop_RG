@@ -6013,8 +6013,10 @@ public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
+public import CoreLean.WilsonLoop.Proof.HistoryLargeFieldWeight
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
+public import CoreLean.WilsonLoop.Proof.HistoryMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryMatching
 public import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
 public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale

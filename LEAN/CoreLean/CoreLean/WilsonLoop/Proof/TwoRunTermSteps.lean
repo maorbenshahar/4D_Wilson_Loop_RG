@@ -27,6 +27,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.HistoryCoarsening
+import CoreLean.WilsonLoop.Proof.HistoryLargeFieldWeight
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
@@ -598,10 +599,15 @@ large-field terms, grouped by label and history, with the history volumes of
 `exists_eventually_hasLargeFieldWeight_of_hasDensities` has the smaller volumes read from the
 labels, hence fewer admissible weights `ω(X) ≤ e^{B_h P(X)}`.
 
+It is proved from the bounds of the masses with these volumes
+(`exists_eventually_hasHistoryMassBound_of_hasDensities`), which rest on the existence of summed
+runs with the same masses for labels with histories
+(`exists_eventually_hasHistorySummedRuns_of_hasDensities`), not proved.
+
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
 the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on them
-(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`). -/
+(`exists_eventually_hasHistoryMassBound_of_hasDensities`). -/
 theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -612,10 +618,16 @@ theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeG
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryLargeFieldWeight Bh) := by
   have := hsimple.neZero
-  -- The bounds of the masses of the terms, and the histories by descent through the relics.
-  have _ := @exists_eventually_hasLargeFieldMassBound_of_hasDensities
-  have _ := @twoRunInputs_history_descent
-  sorry
+  obtain ⟨K₀, h⟩ :=
+    exists_eventually_hasHistoryMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL
+  refine ⟨K₀, fun Km hKm ↦ ?_⟩
+  obtain ⟨Θ, hΘ⟩ := h Km hKm
+  refine ⟨Θ, hΘ.mono fun P h T C hC eMc O Hc K hc hadm p hp Bh hBh ↦ ?_⟩
+  obtain ⟨c, h⟩ := h T C hC eMc O Hc K hc hadm p hp
+  obtain ⟨γs, hγs⟩ := h Bh hBh
+  refine ⟨γs, hγs.mono fun γ h w hw hγ hR ↦ (h w hw hγ hR).hasHistoryLargeFieldWeight ?_⟩
+  rw [hw.toPreCouplingConstants_eq]
+  exact hC.four_mul_r_add_one_lt
 
 /-- **The bound `eq:term-bound` of [WL] `lem:term-bound` on the terms with histories, for every
 construction with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every
