@@ -19,7 +19,7 @@ extension as the right inverse.
 
 * `ContinuousLinearMap.comp_right_differentiableAt_iff_of_rightInverse`: `f ∘ L` is differentiable
   at `x` exactly when `f` is at `L x`.
-* `ContinuousLinearMap.fderiv_comp_of_rightInverse`: `D(f ∘ L)(x) = Df(L x) ∘ L`.
+* `ContinuousLinearMap.comp_right_fderiv_of_rightInverse`: `D(f ∘ L)(x) = Df(L x) ∘ L`.
 * `ContinuousLinearMap.fderiv_fderiv_comp_apply_of_rightInverse`:
   `D²(f ∘ L)(x)(u, v) = D²f(L x)(L u, L v)`.
 -/
@@ -44,7 +44,7 @@ theorem comp_right_differentiableAt_iff_of_rightInverse (h : Function.RightInver
 
 /-- **`D(f ∘ L)(x) = Df(L x) ∘ L`** for a continuous linear map `L` with a continuous right
 inverse, at every point: where `f` is not differentiable, both derivatives vanish. -/
-theorem fderiv_comp_of_rightInverse (h : Function.RightInverse P L) (f : F → G) (x : E) :
+theorem comp_right_fderiv_of_rightInverse (h : Function.RightInverse P L) (f : F → G) (x : E) :
     fderiv 𝕜 (f ∘ L) x = (fderiv 𝕜 f (L x)).comp L := by
   by_cases hf : DifferentiableAt 𝕜 f (L x)
   · exact (hf.hasFDerivAt.comp x L.hasFDerivAt).fderiv
@@ -63,8 +63,8 @@ theorem fderiv_fderiv_comp_apply_of_rightInverse (h : Function.RightInverse P L)
     ext y
     exact congrArg A (h y)
   have hd : fderiv 𝕜 (f ∘ L) = (compL 𝕜 E F G).flip L ∘ (fderiv 𝕜 f ∘ L) :=
-    funext (fderiv_comp_of_rightInverse h f)
-  rw [hd, comp_fderiv_of_leftInverse hl, fderiv_comp_of_rightInverse h]
+    funext (comp_right_fderiv_of_rightInverse h f)
+  rw [hd, comp_fderiv_of_leftInverse hl, comp_right_fderiv_of_rightInverse h]
   rfl
 
 end ContinuousLinearMap
