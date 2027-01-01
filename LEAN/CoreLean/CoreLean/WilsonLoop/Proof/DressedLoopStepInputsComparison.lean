@@ -26,6 +26,7 @@ import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
+import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
@@ -151,6 +152,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- `∑ᵢ #Γᵢ ≤ N_q⁴ + P` with the component histories of run A.
   have _ := @StoppingTerms.ComponentHistory.IsYoung.Ω_eq_univ
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
+  -- Relic volumes at their marks and twice-enlarged regions in `prop:two-run-stopping`.
+  have _ := @StoppingTerms.ComponentHistory.boundary_volume_le
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- The excesses of `eq:three-piece` and the comparison on the common support.
