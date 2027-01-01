@@ -5716,6 +5716,7 @@ public import CoreLean.WilsonLoop.Proof.CommonFlatParent
 public import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 public import CoreLean.WilsonLoop.Proof.CommonTopStep
 public import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
+public import CoreLean.WilsonLoop.Proof.ComparisonDecay
 public import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 public import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 public import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
