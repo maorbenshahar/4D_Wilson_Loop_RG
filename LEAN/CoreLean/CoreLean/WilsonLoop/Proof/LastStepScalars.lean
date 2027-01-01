@@ -195,8 +195,9 @@ theorem IsRegroupedForm.hasFlatPart_of_lastScalarBound {F : D.NewForm}
     D.HasFlatPart F :=
   hasFlatPart_of_isFullyDressed hF.localTerm_last (hF.isFullyDressed.withScalars he) hΞ hr
 
-/-- **Completing a regrouped form** ([WL] `eq:step-identity`) under the scalar bounds and
-logarithm identities assumed in `IsRegroupedForm.hasFlatPart_of_lastScalarBound`. -/
+/-- **Completing a regrouped form** ([WL] `eq:step-identity`). The regrouped form is assumed
+here (expected from `eq:regrouped`), as are the scalar bounds of `eq:scalar-bounds` and the
+two logarithm identities in `IsRegroupedForm.hasFlatPart_of_lastScalarBound`. -/
 theorem IsRegroupedForm.exists_isNewForm_of_lastScalarBound {F : D.NewForm}
     (hF : D.IsRegroupedForm F)
     {ℓ r : ℂ}
