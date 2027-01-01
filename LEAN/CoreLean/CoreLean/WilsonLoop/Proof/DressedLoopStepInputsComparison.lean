@@ -143,8 +143,6 @@ theorem twoRunInputs_history_comparison : True := by
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
   have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
   have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
-  -- Split the exponent of the integrated numerator in the sums of `lem:old-component`.
-  have _ := @StoppingTerms.oldComponentFactor_add_zero
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le
