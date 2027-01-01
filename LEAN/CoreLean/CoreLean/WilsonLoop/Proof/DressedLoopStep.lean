@@ -19,6 +19,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
+public import CoreLean.WilsonLoop.Core.ChartSourceSupported
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
@@ -795,6 +796,8 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @MultiscaleAverages.exists_norm_scalarDefect1_le_of_holder
   -- S-lem:chart-source for S-prop:core-minimisers
   have _ := @RetainedVariational.chart_source
+  -- The same source estimate on the inner domain in S-cor:core-minimisers-support.
+  have _ := @RetainedVariational.chart_source_supported
   -- The groups at the collar of a new region ([WL] `prop:collar-size`): the marked activity with
   -- the mean of the inner integral, for `prop:collar-count` and the expansion at an old region.
   -- Still to do: the data and the mean at the pairs of the collar space.
