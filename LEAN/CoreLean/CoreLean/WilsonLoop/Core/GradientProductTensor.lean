@@ -2,10 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GradientProductGauge
 public import CoreLean.WilsonLoop.Core.TransportCorrectionDifference
-public import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
-import CoreLean.DA4
 import CoreLean.LAGridExtend
-import CoreLean.VW3e1
 import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 import CoreLean.WilsonLoop.Core.GradientCoefficientDifference
 import CoreLean.WilsonLoop.Core.HessCoefficientDifference
