@@ -309,34 +309,42 @@ def LocalGauge (G : GaugeGroup N) (U : Config N n) (R : Set (Site n)) (a r c : �
     (∀ z, u z ∈ G.carrier) ∧ ∀ μ x, x ∈ R → x + unit n μ ∈ R →
       B μ x ∈ G.lie ∧ r * ‖B μ x‖ ≤ c ∧ U.gauge u μ x = expU ((I * a) • B μ x)
 
+/-- If in some gauge the links in a region are unitary and within `ε` of `1`, the plaquettes of
+the region are within `4ε` of `1`, as Core `prop:relative-average` asks (Supplement
+`lem:change-of-base`). -/
+theorem plaqBoundHS_of_norm_gauge_sub_one_le [NeZero N] [NeZero n] {U : Config N n}
+    {R : Set (Site n)} {u : Site n → GLN} {ε : ℝ} (hu : ∀ z, IsU (u z))
+    (hb : ∀ i z, z ∈ R → z + unit n i ∈ R →
+      IsU (U.gauge u i z) ∧ ‖(U.gauge u i z : Mat) - 1‖ ≤ ε) :
+    PlaqBoundHS U R (4 * ε) := by
+  intro μ ν x hx
+  obtain ⟨h₁, b₁⟩ := hb μ x hx.1 hx.2.1
+  obtain ⟨h₂, b₂⟩ := hb ν _ hx.2.1 hx.2.2.2
+  obtain ⟨h₃, b₃⟩ := hb μ _ hx.2.2.1 hx.swap.2.2.2
+  obtain ⟨h₄, b₄⟩ := hb ν x hx.1 hx.2.2.1
+  refine (hs_le_opNorm (NeZero.pos N) _).trans ?_
+  rw [← norm_conj_sub_one' (g := u x) (hu x), ← plaq_gauge, plaq_eq]
+  refine (norm_mul_sub_one_le ((h₁.mul h₂).mul h₃.inv)).trans ?_
+  rw [norm_inv_sub_one' h₄]
+  refine (add_le_add (b := ε + ε + ε) ((norm_mul_sub_one_le (h₁.mul h₂)).trans ?_) b₄).trans_eq ?_
+  · rw [norm_inv_sub_one' h₃]
+    exact add_le_add ((norm_mul_sub_one_le h₁).trans (add_le_add b₁ b₂)) b₃
+  · ring
+
 /-- Small bonds in a local gauge suffice for the plaquette hypothesis of
 Core `prop:relative-average` (Supplement `lem:change-of-base`). -/
 theorem LocalGauge.plaqBoundHS [NeZero N] [NeZero n] {U : Config N n} {R : Set (Site n)}
     {c : ℝ} (hg : LocalGauge G U R a r c) (ha : 0 < a) (har : a ≤ r) :
     PlaqBoundHS U R (4 * c) := by
   obtain ⟨u, B, hu, hB⟩ := hg
-  have link (i z) (hz : z ∈ R) (hz' : z + unit n i ∈ R) :
-      IsU (U.gauge u i z) ∧ ‖(U.gauge u i z : Mat) - 1‖ ≤ c := by
-    obtain ⟨hm, hb, he⟩ := hB i z hz hz'
-    rw [he]
-    refine ⟨G.unitary _ (hm.2 a), ?_⟩
-    rw [mul_smul]
-    refine (norm_expU_I_smul_sub_one_le (G.smul_mem_lie hm a).1).trans ?_
-    rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le]
-    exact (mul_le_mul_of_nonneg_right har (norm_nonneg _)).trans hb
-  intro μ ν x hx
-  obtain ⟨h₁, b₁⟩ := link μ x hx.1 hx.2.1
-  obtain ⟨h₂, b₂⟩ := link ν _ hx.2.1 hx.2.2.2
-  obtain ⟨h₃, b₃⟩ := link μ _ hx.2.2.1 hx.swap.2.2.2
-  obtain ⟨h₄, b₄⟩ := link ν x hx.1 hx.2.2.1
-  refine (hs_le_opNorm (NeZero.pos N) _).trans ?_
-  rw [← norm_conj_sub_one' (g := u x) (G.unitary _ (hu x)), ← plaq_gauge, plaq_eq]
-  refine (norm_mul_sub_one_le ((h₁.mul h₂).mul h₃.inv)).trans ?_
-  rw [norm_inv_sub_one' h₄]
-  refine (add_le_add (b := c + c + c) ((norm_mul_sub_one_le (h₁.mul h₂)).trans ?_) b₄).trans_eq ?_
-  · rw [norm_inv_sub_one' h₃]
-    exact add_le_add ((norm_mul_sub_one_le h₁).trans (add_le_add b₁ b₂)) b₃
-  · ring
+  refine plaqBoundHS_of_norm_gauge_sub_one_le (fun z ↦ G.unitary _ (hu z)) fun i z hz hz' ↦ ?_
+  obtain ⟨hm, hb, he⟩ := hB i z hz hz'
+  rw [he]
+  refine ⟨G.unitary _ (hm.2 a), ?_⟩
+  rw [mul_smul]
+  refine (norm_expU_I_smul_sub_one_le (G.smul_mem_lie hm a).1).trans ?_
+  rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le]
+  exact (mul_le_mul_of_nonneg_right har (norm_nonneg _)).trans hb
 
 /-- Site-factor part of Core `prop:relative-average`(vi) for Supplement
 `lem:change-of-base`(i), at either end of a bond. For a unitary site factor the
