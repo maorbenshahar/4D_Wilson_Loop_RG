@@ -252,25 +252,20 @@ theorem extentRadius_le_of_diameter [Finite κ] (hg : g.side = M * s)
   exact (dinf_triangle z y x).trans
     ((Nat.add_le_add_right (dinf_triangle z v y) _).trans (by omega))
 
-private theorem dinfDiam_domain_le_of_isTouchConn (hW : Cubes.IsTouchConn W.domain) :
-    dinfDiam (g.unionSites W.domain) ≤ #W.domain * g.side :=
-  dinfDiam_le_iff.2 fun _ hx _ hy ↦
-    hW.dinf_le_card_mul_side (CubeGrid.mem_unionSites.1 hx) (CubeGrid.mem_unionSites.1 hy)
-
 /-- The least reach index from the number of cubes in a connected domain
 ([WL] `lem:group-covering`(iv)). -/
 theorem reachIndex_le_div_add_one (hg : g.side = M * s) (hW : Cubes.IsTouchConn W.domain)
     (ht : t ∈ W.traversals M) :
     W.reachIndex M (boxConstant * M) t ≤ #W.domain / boxConstant + 1 := by
   simpa only [Nat.mul_div_cancel _ g.side_pos] using
-    reachIndex_le_of_diameter hg (dinfDiam_domain_le_of_isTouchConn hW) ht
+    reachIndex_le_of_diameter hg hW.dinfDiam_unionSites_le ht
 
 /-- **[WL] `lem:group-covering`(iv), extent**, for any insertion group with a connected
 domain, on the loops of a step. -/
 theorem extent_le_of_isTouchConn [Finite κ] (hg : g.side = M * s)
     (hγ : IsStepLoops γ s m h ℓ Λ a) (hW : Cubes.IsTouchConn W.domain) :
     W.extent M (boxConstant * M) ≤ 2 * (#W.domain : ℝ) + 3 * boxConstant + 1 := by
-  have hb := extentRadius_le_of_diameter hg hγ (dinfDiam_domain_le_of_isTouchConn hW)
+  have hb := extentRadius_le_of_diameter hg hγ hW.dinfDiam_unionSites_le
   rw [← mul_assoc, ← add_mul, ← add_assoc] at hb
   have hside : M * (g.side / M) = g.side := Nat.mul_div_cancel' ⟨s, hg⟩
   rw [extent, hside, div_le_iff₀ (by exact_mod_cast g.side_pos : (0 : ℝ) < g.side)]

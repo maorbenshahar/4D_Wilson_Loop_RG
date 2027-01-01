@@ -26,6 +26,8 @@ all the sets of the union.
   trivial configuration is a real configuration of the step.
 * `TermGroup.exists_moves_of_mem_productionNbhd`: a pair of `𝒮_j(U)|_{X^+_W}` is one small move of
   `U` on the bonds of `X^+_W`.
+* `TermGroup.norm_tprod_transport_le_of_mem_productionNbhd`: the links of such a pair along the
+  intervals lie in the Zariski closure of `G`, and its transports have norm at most `e^{a r n(W)}`.
 * `exists_flatSubtraction_on_productionSpace`: the flat subtraction on `𝒟_W`.
 
 ## Implementation notes
@@ -81,6 +83,28 @@ theorem TermGroup.exists_moves_of_mem_productionNbhd {hk : k ≤ C.k} (W : TermG
   obtain ⟨B, hB, hU⟩ := exists_transportMove_of_mem_stepNbhd hq hr
   refine ⟨[B], fun b hb ↦ ⟨by simpa using (hB b.1 b.2).1, by simpa using (hB b.1 b.2).2, ?_⟩⟩
   rw [PairOn.toConfig_of_mem q hb, hU ⟨b, hb⟩, List.map_singleton, List.prod_singleton]
+
+/-- **The transports of a pair of `𝒮_j(U)|_{X^+_W}` along the intervals** ([WL]
+`eq:production-space`, `eq:group-product`): for `𝖺_j ≤ r` and `2 c_π ≤ a`, the oriented links of the
+pair on the intervals lie in the Zariski closure of `G`, and the tensor of the ordered products of
+the extensions of the representations at these links has projective norm at most `e^{a r n(W)}`. -/
+theorem TermGroup.norm_tprod_transport_le_of_mem_productionNbhd [CompactSpace G.carrier]
+    {hk : k ≤ C.k} (W : TermGroup C γ hk) {c : DressedLoopConstants Λ}
+    {bs : ℕ → DressedLoopBounds} {d : κ → ℕ} {π : ∀ i, UnitaryRep G (d i)}
+    {T : ∀ i, (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin (d i)) (Fin (d i)) ℂ}
+    (hT : ∀ i (g : zariskiClosure G.carrier), T i g = (π i).extension g) {a r : ℝ} (ha : 0 ≤ a)
+    (hr : 0 ≤ r) (har : (bs (W.1 + 1)).stepRadius ≤ r) (hπ : ∀ i, 2 * (π i).repConst ≤ a)
+    {U : GField G C.size} {q : PairOn N (W.2.dependenceSet (8 * C.M))}
+    (hq : q ∈ W.productionNbhd c bs U) :
+    (∀ I ∈ W.2.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
+      q.toConfig.val b ∈ zariskiClosure G.carrier) ∧
+    ‖⨂ₜ[ℂ] I : W.2.intervals,
+        ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (q.toConfig.val b)).prod‖ ≤
+      Real.exp (a * r * #(W.2.traversals C.M)) :=
+  let ⟨Bs, hBs⟩ := W.exists_moves_of_mem_productionNbhd hq har
+  W.2.norm_tprod_transport_le_of_extension (W.1.isLt.trans_le hk) hT ha hr hπ U Bs
+    fun _ hI _ hb ↦
+      hBs _ (W.2.posCoord_mem_bondsIn_of_mem_elems (W.2.places_subset_of_mem hI) _ hb)
 
 namespace FullDressedLoopForm
 
@@ -178,16 +202,10 @@ theorem exists_flatSubtraction_on_productionSpace [CompactSpace G.carrier]
     W.2.exists_flatSubtraction_transport_of_subset hj π (8 * C.M) _ Y (Set.empty_subset _) a r B
       ha hr hπ hγ hW (F.trivial_mem_productionDomain c bs W hbs h1)
       ((hYh _ h1).mono (Set.empty_subset _)) hYc hYB hmove
-  -- the links of a pair of `𝒟_W` along the interval lie in the Zariski closure of `G`
-  have hlinks : ∀ q ∈ F.productionDomain c bs W, ∀ I ∈ W.2.intervals,
-      ∀ b ∈ CyclicArc.elems (γ I.1) I.2, q.toConfig.val b ∈ zariskiClosure G.carrier := fun q hq ↦
-    let ⟨U, Bs, hU⟩ := hmove q hq
-    (W.2.norm_tprod_transport_le_of_extension hj hT ha hr hπ U Bs fun _ hI _ hb ↦
-      hU _ (W.2.posCoord_mem_bondsIn_of_mem_elems (W.2.places_subset_of_mem hI) _ hb)).1
   obtain rfl : V = _ := funext hV
   exact ⟨T, _, s, hT, hV, h0, fun p hp ↦ (hYh p hp).sub_smul
     (UnitaryRep.holomorphicOn_tprod_transport_of_extension (fun i ↦ (π i).toUnitaryRep)
-      W.2.intervals _ T hT fun q hq ↦
-        hlinks q (FullDressedLoopForm.mem_productionDomain.2 ⟨p, hp, hq⟩)) s, hc, hs, hsup⟩
+      W.2.intervals _ T hT fun _ hq ↦
+        (W.norm_tprod_transport_le_of_mem_productionNbhd hT ha hr hbr hπ hq).1) s, hc, hs, hsup⟩
 
 end CoreLean.WilsonLoop
