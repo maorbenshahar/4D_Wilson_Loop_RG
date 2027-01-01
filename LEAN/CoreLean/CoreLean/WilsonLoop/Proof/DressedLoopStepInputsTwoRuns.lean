@@ -58,6 +58,8 @@ import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
+import CoreLean.WilsonLoop.ForMathlib.Analysis.HolderInterpolation
+import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
@@ -282,6 +284,19 @@ theorem twoRunInputs_parameter_fields : True := by
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
+  -- For `lem:two-run-parameter-operators`, use interpolation on each block in
+  -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
+  -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
+  have _ := @norm_sub_le_rpow_mul_of_holder_of_bounded.{0, 0}
+  have _ := @norm_discreteDeriv_le_interp.{0}
+  have _ := @Real.split_scale_exponents
+  have _ := @latticeBox_four
+  have _ := @latticeBoxMean_latticeBoxMean_sub_eq.{0}
+  have _ := @norm_latticeBoxMean_latticeBoxMean_sub_le.{0}
+  have _ := @norm_sub_latticeBoxMean_latticeBoxMean_le.{0}
+  have _ := @norm_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
+  have _ := @norm_fwdDiff_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
+  have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.

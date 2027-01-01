@@ -4579,6 +4579,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Combination
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Convex.Strong
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.CharacterIdempotents
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Fourier.FiniteAbelian.PontryaginDuality
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.HolderInterpolation
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.Adjoint
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointIsometry
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.InnerProductSpace.AdjointKernel
@@ -4657,6 +4658,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedDeriv
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedIntegral
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedReadings
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.LocallyConvex.FiniteDimensional
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.ComplexificationLieAlgebra
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Matrix.DetSymmetric
