@@ -139,8 +139,8 @@ theorem exists_layerOrderThreeNorm_liftTranspose_current_le (hGc : IsClosed G.ma
         (retainedTripleSetLiftTranspose hG _ (T.opsA Yc σ s) T.quadA.J) ≤ C * T.γ ∧
       retainedTripleSetLayerOrderThreeNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
         (retainedTripleSetLiftTranspose hG _ (T.opsB Yc σ s) T.quadB.J) ≤ C * T.γ := by
-  obtain ⟨_, _, _, _, _, _, -, -, -, -, -, -, hfor⟩ := hν.out
-  have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hB : 0 ≤ ν.Bs := zero_le_one.trans B.linearising.one_le_Bs
   let K := divergenceTransposeConst N ν.L ν.Bs ν.θ (ν.θ / 2)
   have hK : 0 ≤ K := divergenceTransposeConst_nonneg N ν.L _ _ hB
   obtain ⟨c, hc, C, hC, H⟩ := exists_sourceNorm_quadA_le hG hGc ν

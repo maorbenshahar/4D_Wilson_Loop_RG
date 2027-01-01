@@ -323,8 +323,8 @@ theorem exists_gradientValue_le (hν : ν.IsLinearising hG) :
   intro T m n E b b' num hE hL Yc σ s Φ hdef htriple A' J e hJ h hec μ x hI
   obtain ⟨hec, he₁⟩ := le_min_iff.1 hec
   have hB : 0 ≤ ν.Bs := by
-    obtain ⟨_, _, _, _, _, _, -, -, -, -, -, -, hfor⟩ := hν.out
-    exact zero_le_one.trans hfor.one_le_Bs
+    obtain ⟨B⟩ := hν.exists_rowBounds
+    exact zero_le_one.trans B.linearising.one_le_Bs
   obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he₁ (fun μ μ' x _ ↦ hdef.skew μ μ' x) hB
     (num.θ_eq.symm ▸ htriple)
   have hKT : divergenceTransposeConst N T.L ν.Bs E.θ (E.θ / 2) = K := by
