@@ -877,7 +877,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_crossProductionBound.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_wrapProductionBound.{0}
-  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.tsum_mul_madeWeight_le
+  have _ := @ChainRunSetting.HasEndpointFlatRegularPart.tsum_mul_madeWeight_le
   -- Hence `thm:inductive-step` asks a new form on the flat terms, and on the others a new form
   -- with its regular part in one at a flat term, with one choice of the constants for both.
   have _ := @newLoopFor_iff_flat_and_attached

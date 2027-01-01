@@ -69,7 +69,7 @@ theorem FullDressedLoopForm.IsFullyDressedFormOf.keepGroups {N : ℕ} {G : Gauge
     (hc : ∀ W ∈ F.madeGroups, W ∉ S → F.subtracted W = 0)
     (hzero : ∀ x, t.integrand x ≠ 0 → ∀ W ∈ F.groups, W ∉ S → F.insertionAt a hG x W = 0) :
     (F.keepGroups S).IsFullyDressedFormOf π c bs a hG κ₀ A where
-  isFullyDressed := isFullyDressedAtEndpoint_keepGroups h.isFullyDressed hS hc
+  isFullyDressed := isFullyDressed_keepGroups h.isFullyDressed hS hc
   value_eq x hx :=
     (h.value_eq x hx).trans (F.value_keepGroups S π a hG hS hc (hzero x hx) κ₀).symm
 
@@ -135,7 +135,7 @@ theorem eventually_countable_and_isFullyDressedFormOf_keepGroups :
           Z.runData.c.hG κ₀ A := by
   filter_upwards [C.eventually_enorm_insertionAt_le_madeSize hC P eMc O Hc c₀]
     with g hle hg c hc Z j E κ _ _ d π k hk i hi γ F κ₀ A hF
-  have hF' := hF.isFullyDressed.toIsFullyDressed
+  have hF' := hF.isFullyDressed
   have hS : {W | W ∈ F.groups ∧ F.madeSize W ≠ 0} ⊆ F.groups := fun _ h ↦ h.1
   have hsize : ∀ W ∈ F.groups, W ∉ {W | W ∈ F.groups ∧ F.madeSize W ≠ 0} → F.madeSize W = 0 :=
     fun W hW h ↦ not_not.1 fun h0 ↦ h ⟨hW, h0⟩
