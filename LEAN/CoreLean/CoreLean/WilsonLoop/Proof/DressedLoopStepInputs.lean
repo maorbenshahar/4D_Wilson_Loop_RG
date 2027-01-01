@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+import CoreLean.WilsonLoop.Proof.CarriedCastLE
 import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
@@ -341,6 +342,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   -- [WL] `eq:deviation-recursion` and `eq:recursion-fixed-point`, with `eq:new-tail`.
   have _ := @tsum_carriedTail_add_made_le.{0, 0}
   have _ := @deviation_recursion_le
+  -- [WL] `eq:tail-clause` for the flat form. Pull the carried part back to the selected
+  -- old groups and transfer the disjoint sum of `eq:deviation-recursion` to the new order.
+  have _ := @FullDressedLoopForm.flatCarriedData_carries.{0}
+  have _ := @FullDressedLoopForm.tsum_tailCoeff_range_castLE.{0}
+  have _ := @FullDressedLoopForm.hasSum_tailCoeff_flatCarriedData_iff.{0}
   -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
   -- earlier field with the same background, then the inequality and the vanishing of the earlier
   -- form. The new form must have the insertion of the earlier one at the group.
