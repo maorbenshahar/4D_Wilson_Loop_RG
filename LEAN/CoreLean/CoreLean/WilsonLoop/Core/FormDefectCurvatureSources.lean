@@ -158,12 +158,6 @@ theorem exists_isUnitaryExtension :
     exact Set.union_subset hz.1 hz.2
   · exact one_mem _
 
-/-- The lattices of all levels have at least two sites per side (Core `def:lattices`). -/
-private theorem one_lt_nn (h m k j : ℕ) : 1 < nn h m k j := by
-  have := Nat.one_le_pow (m + (k - j)) (2 * h + 1) (by omega)
-  unfold nn
-  omega
-
 /-! ### The defect of the Hessian form for a local field -/
 
 /-- **Supplement `lem:curvature-term`, the identity, for a field which is unitary near the test
@@ -264,7 +258,7 @@ theorem QstepT_cutHessianSource_eq_zero [NeZero N] (hj : j < k) {b : ℂ} (hb : 
     {x : Site (nn h m k j)} (hP : ∀ y, dinf (up h m k j y) x ≤ 4 * h + 1 → P y) :
     QstepT h m k j U (cutHessianSource b W P B) μ x = 0 := by
   rw [QstepT_apply_congr hj U (Z' := 0) fun κ y hy ↦ ?_, map_zero, Pi.zero_apply, Pi.zero_apply]
-  refine cutHessianSource_eq_zero hb (one_lt_nn h m k _) fun μ' ν' y' hlt hc ↦ ?_
+  refine cutHessianSource_eq_zero hb (two_le_nn h m k _) fun μ' ν' y' hlt hc ↦ ?_
   obtain ⟨h₀, h₁⟩ := regB_subset_boxR_of_contains hj hlt.ne hc
   have hx := mem_of_inBoxB_up hj h₀ h₁ hy.1
   have hcorner {z : Site (nn h m k (j + 1))}
@@ -333,9 +327,9 @@ theorem IsUnitaryExtension.exists_norm_cutSource_le [NeZero N] :
       refine hQ hn hU' hω hω₂ hM (hP.mono (fun z hz ↦ hY (mem_of_inBoxB_up hj h₀ h₁
         (bm_or_bp_of_mem_boxR (by omega) hz))) le_rfl) fun ρ z hz ↦ hA ρ z ?_
       exact dinf_le_four_mul_add_one_of_mem_plaqBox (mem_of_inBoxB_up hj h₀ h₁ hz.1) (hmem hlt hc)
-    have hb₀ : a * ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := mul_ne_zero ha 
+    have hb₀ : a * ((2 * h + 1 : ℕ) : ℂ) ≠ 0 := mul_ne_zero ha
       (Nat.cast_ne_zero.2 (Nat.succ_ne_zero _))
-    refine (norm_cutHessianSource_le hb₀ (one_lt_nn h m k _) (m₀ := C₂ * M) (ω := K * ω)
+    refine (norm_cutHessianSource_le hb₀ (two_le_nn h m k _) (m₀ := C₂ * M) (ω := K * ω)
       (by positivity) (by positivity) hKω (fun μ' ν' y' hlt hc _ ↦ ⟨?_, fun X ↦ ?_⟩)
       fun μ' ν' y' hlt hc _ ↦ ⟨hQA hlt hc (.inl ⟨rfl, .inl rfl⟩), hQA hlt hc (.inr ⟨rfl, .inl rfl⟩),
         hQA hlt hc (.inl ⟨rfl, .inr rfl⟩), hQA hlt hc (.inr ⟨rfl, .inr rfl⟩)⟩).trans ?_
