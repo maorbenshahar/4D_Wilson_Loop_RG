@@ -2,14 +2,16 @@ module
 
 public import CoreLean.WilsonLoop.Proof.SingleLoopObservable
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
+import CoreLean.WilsonLoop.Proof.Normalisation
 
 /-!
 # The ratio of two flat values of a single loop
 
 ## Main statements
 
-* `RGConstruction.ensembleStepFactor_ne_zero` allows cancellation of the running product
-  of step factors at any order.
+* `RGConstruction.ensembleStepFactor_ne_zero` shows that the product over loops and steps
+  in `eq:dressed-loop` is nonzero. In the quotient of flat values at orders `j + 1` and `j`,
+  the common product through step `j` therefore cancels.
 * `ParameterConstants.ChainRunSetting.wordRatio_eq_exp_of_flat_values` gives the factorisation
   used for recovery from squares, circuits and dilations. It assumes the two flat values
   of the same loop on the same run, with the same choice of step factors.
@@ -42,15 +44,15 @@ theorem LoopFunctional.flatExponent_cast (a : Fin 4 × Bool → ℂ)
   subst m
   rfl
 
-/-- The running product in [WL] `eq:dressed-loop` is nonzero at every order, since each
-factor in `eq:step-factor` is an exponential. -/
+/-- The running product in [WL] `eq:dressed-loop` is nonzero at every order, including
+order zero, by nonvanishing of the individual step factors (`def:step-factor`). -/
 theorem RGConstruction.ensembleStepFactor_ne_zero {N L : ℕ} {G : GaugeGroup N}
     (rg : RGConstruction G L) (K q : ℕ) (g : ℝ) {n : ℕ} (E : Ensemble n G) (m : ℕ) :
     rg.ensembleStepFactor K q g E m ≠ 0 := by
   apply List.prod_ne_zero
   intro h
   obtain ⟨p, _, hp⟩ := List.mem_map.1 h
-  exact (prod_ne_zero_iff.2 fun _ _ ↦ Complex.exp_ne_zero _) hp
+  exact (prod_ne_zero_iff.2 fun j _ ↦ rg.stepFactor_ne_zero K q g j p.1 p.2) hp
 
 /-- The single-loop quotient before [WL] `eq:recover-step`. The conditional flat values at
 orders `j` and `j + 1` are assumed here (expected from `eq:flat-value`), with the running
