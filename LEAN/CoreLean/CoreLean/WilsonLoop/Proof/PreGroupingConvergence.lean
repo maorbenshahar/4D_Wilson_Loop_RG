@@ -285,8 +285,10 @@ theorem hasSum_preGrouping_of_sizeBound {κ₁ κ₀ : ℝ}
 ([WL] `prop:regrouping`, `eq:regrouped`), under the cube estimate `eq:size-bound-new`
 (`summable_norm_preGrouping_of_sizeBound`): the numerical factors are distributed over the groups,
 and the word is that of the base of the term of the union of their constituents
-(`PreGroupingTerm.ofConstituents`). That it is the word of the insertions `Y_𝒢` is not proved
-here. -/
+(`PreGroupingTerm.ofConstituents`). For `w = PreGroupingTerm.word F tr u y T` with cyclic
+functionals `tr`, `StepGroup.hasSum_word_insertion` in `GroupFamilyWord` converts this sum to
+the sum of the words of `Y_𝒢`. It uses `StepGroup.IsCompatibleFamily.word_base` and absorbs
+the reference exponentials into the marked tensors. -/
 theorem hasSum_regrouping_of_sizeBound [DecidableEq (TermConstituent γ t.label.ord_le hk)] :
     HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk)) //
           TermConstituent.IsGroupFamily F.Incompatible (fun W V ↦ ¬F.Incompatible W V)

@@ -89,7 +89,7 @@ theorem productionBoundsAt_of_stepGroups [Fintype κ] {π : ∀ i, UnitaryRep G 
   have hgeom (W) (hW : W ∈ P) :
       IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size := by
     obtain ⟨A, -, rfl, -⟩ := hlocal W hW
-    exact A.isTouchConn_domain_and_card_le_of_pack hγ hF hZ (hpack A)
+    exact A.isTouchConn_domain_and_card_le_toTaggedGroup hγ hF hZ (hpack A)
   have hsum := (tsum_productionMadeWeight_stepGroups_le_of_witness hγ le_rfl hpack hlocal hB).trans
     (ENNReal.ofReal_le_ofReal hR)
   have hprod := DressedLoopForm.production_and_species_le_of_enhanced_weight c

@@ -2,6 +2,7 @@ module
 
 import CoreLean.ParamFieldV
 import CoreLean.RetainedLandauDivergenceInverse
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.SmallPlaquettes
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
@@ -206,6 +207,29 @@ theorem IsParameter.fine_mem_of_dist_zB (hs : T.IsParameter Yc σ s)
   rw [e]
   nlinarith [mul_le_mul_of_nonneg_right hL T.spacing_pos.le, T.spacing_pos]
 
+/-- **The boxes of a bond and its translate near `Z(σ)`** (Supplement `def:two-run-step`,
+`lem:moved-average`(iii)). If a bond of run A begins within `4a_n` of `Z(σ)`, the fine sites
+in its box and in the box of its translate by `a₀` in any direction lie in `Y`. -/
+theorem IsParameter.boxR_union_cPlus_subset_of_dist_zB (hs : T.IsParameter Yc σ s)
+    {p : Tor (ellT T.A.L T.A.mT)} (hp : p ∈ T.zB Yc σ)
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    (hd : dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 4 * T.spacing)
+    (μ μ' : Fin 4) :
+    Set.union
+      (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ))
+      (boxR (cPlus (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) μ' (hS T.A)) (loD (hS T.A))
+        (hiD (hS T.A) μ μ)) ⊆ T.shift.fine.ef ⁻¹' T.Y := by
+  intro z hz
+  refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
+    (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
+  have hbox : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
+    rw [L_eq T.A]
+    exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus hz)
+  have hnear := (T.shift.dist_fine_ef_ef_cast z y).trans_le
+    (mul_le_mul_of_nonneg_right hbox (a0_pos T.shift.fine).le)
+  rw [mul_assoc, ← T.shift.a0_eq_mul_a0_fine] at hnear
+  linarith only [hnear, hd, T.a0_le_spacing, T.spacing_pos]
+
 /-- **The remainder of a field supported in `Z(σ)` is supported near `Z(σ)`** (Supplement
 `lem:moved-average`(iii)): if `r₁(X)` does not vanish at a bond which begins at `x`, then `x` is
 within `2a₀` of `Z(σ)`. -/
@@ -270,26 +294,14 @@ theorem exists_firstRemainder_le_of_dist (hGc : IsClosed G.mats) :
   have hq : a0 T.shift.fine / T.spacing ≤ 1 := (div_le_one ht).2 T.a0_fine_le_spacing
   have hq₀ : 0 < a0 T.shift.fine / T.spacing := div_pos ha ht
   have hρ : 0 ≤ T.normB X := T.normB_nonneg X
-  -- The boxes of the bond and of its translate lie in `Y`.
-  have hbox {z} (hz : z ∈ Set.union
-      (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ))
-      (boxR (cPlus (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) μ' (hS T.A)) (loD (hS T.A))
-        (hiD (hS T.A) μ μ))) : z ∈ T.shift.fine.ef ⁻¹' T.Y := by
-    refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
-      (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
-    have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
-      rw [hL]
-      exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus hz)
-    have h₂ := mul_le_mul_of_nonneg_right h₁ ha.le
-    have h₃ := (T.shift.dist_fine_ef_ef_cast z y).trans_le h₂
-    linarith [T.a0_le_spacing]
+  have hbox := hs.boxR_union_cPlus_subset_of_dist_zB hp hd μ μ'
   obtain ⟨-, h₁, h₂⟩ := H (m := T.A.mT) (k := T.A.k) (by have := T.A.one_le_mT; omega) T.quadB.U
     T.gauge (a0 T.shift.fine) T.spacing (T.normB X) (T.α * (a0 T.shift.fine / T.spacing) ^ 2) ha
     (hLa.trans_le T.a0_le_spacing) hρ ((mul_le_of_le_one_left hρ hq).trans hX)
     (by
       rw [mul_div_assoc, sq]
       exact mul_le_mul hT (mul_le_mul_of_nonneg_right (hq.trans hL₁) hq₀.le) (by positivity) hc.le)
-    X μ μ' y (T.curvature.mono (fun _ ↦ hbox) le_rfl)
+    X μ μ' y (T.curvature.mono hbox le_rfl)
     (fun i z _ _ ↦ (le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normB X i 0 z z))
     (fun i z _ ↦ (le_add_of_nonneg_left (by positivity)).trans (T.sample_le_normB X i μ' z z))
   have hfac : C * (T.A.L : ℝ)⁻¹ ^ 2 * (T.A.L * a0 T.shift.fine / T.spacing) * T.normB X ^ 2 ≤
@@ -446,14 +458,10 @@ theorem exists_norm_Qseq_quadA_row_le_sum (hGc : IsClosed G.mats) :
       linarith [hdist x hx, dist_triangle (T.shift.fine.ef z) (T.A.ef x) b.1.2.1,
         T.a0_le_spacing])
   -- Replace `Ũ` by `1` at the bonds where it does not lie in `G`.
-  let U' : Config N (SequenceAverages.N0 T.A) := fun κ x ↦
-    if T.quadA.U κ x ∈ G.carrier then T.quadA.U κ x else 1
-  have hU' : LatticeKappa.IsGField G U' := fun κ x ↦ by
-    by_cases h : T.quadA.U κ x ∈ G.carrier
-    · simpa only [U', ite_eq_left h] using h
-    · simpa only [U', ite_eq_right h] using G.carrier.one_mem
+  let U' := RetainedUnit.gExt G T.quadA.U
+  have hU' : LatticeKappa.IsGField G U' := RetainedUnit.gExt_isG G _
   have he (x) (hx : x ∈ rowBox T.A b) (κ) :
-      T.quadA.U κ x = U' κ x := (ite_eq_left ((hbox x hx).1 κ)).symm
+      T.quadA.U κ x = U' κ x := (RetainedUnit.gExt_eq ((hbox x hx).1 κ)).symm
   have hplaq : BlockHolonomies.PlaqBoundHS U' (rowBox T.A b)
       (δ * (a0 T.A / sp T.A.L T.A.k (b.1.1 - 1)) ^ 2) := by
     intro κ κ' x hx

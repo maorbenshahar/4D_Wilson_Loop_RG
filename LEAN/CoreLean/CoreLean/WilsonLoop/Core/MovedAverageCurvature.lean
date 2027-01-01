@@ -20,6 +20,8 @@ of `prop:two-run-gradients`). The difference is of the second order, with the fa
   site factor of that of `e^{ia₀Y(ξ)}M(V)`.
 * `exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le`: the comparison. At `ξ = 0` it is the
   bound of `F(M(V)) - Q^{(2)}(V)F(V)`.
+* `exists_firstMovedField_values`: in the same setting `M(V)` has its values in `G` and `Y(ξ)` in
+  `𝔤`, and `t ‖Y(ξ)‖ ≤ C ϱ`.
 
 ## Implementation notes
 
@@ -38,8 +40,9 @@ corner of the plaquette, `L = 2h + 1`.
 ## References
 
 Supplement `prop:two-run-gradients`, `lem:average-curvature`, `eq:mean-curvature`,
-`lem:moved-average`(i), `eq:moved-average-field`, `eq:two-form-average`. Core
-`eq:current-covariance`, `prop:relative-average-order`(iv), `prop:relative-average`(vi).
+`lem:moved-average`(i), `eq:moved-average-field`, `eq:two-form-average`,
+`eq:moved-image-coefficients`. Core `eq:current-covariance`, `prop:relative-average-order`(iv),
+`prop:relative-average`(vi).
 -/
 
 public section
@@ -278,5 +281,51 @@ theorem exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le [NeZero N] (hG : G
         rw [mul_add, mul_add]
         gcongr
     _ = _ := by ring
+
+/-- **The average and the moved field at the bonds of a plaquette**, in the setting of
+`exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le`: at the four bonds of `p_{μν}(y)` of
+`T^{(0)}`, `M(V)` has its values in `G` and `Y_V(ξ)` in `𝔤`, and `t ‖Y_V(ξ)‖ ≤ C ϱ` at the bond
+`(μ, y)`. It is the third bound of Supplement `eq:moved-image-coefficients`. -/
+theorem exists_firstMovedField_values [NeZero N] (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (h : ℕ) (hh : 1 ≤ h) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
+      ∀ (V : Config N (nn h m (k + 1) 0)), IsGField G V →
+      ∀ (ξ : Form1 N (nn h m (k + 1) 0)), (∀ κ z, ξ κ z ∈ G.lie) →
+      ∀ {a t ρ : ℝ}, 0 < a → ((2 * h + 1 : ℕ) : ℝ) * a ≤ t → 0 ≤ ρ → ρ ≤ c →
+      ∀ (y : Site (nn h m (k + 1) 1)) (μ ν : Fin 4), μ ≠ ν →
+      (∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1 →
+        hs (((plaq V κ κ' z : GLN) : Mat) - 1) ≤ ρ * (a / t) ^ 2) →
+      (∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1 →
+        t * ‖ξ κ z‖ + t ^ 2 * ‖Dfw (a : ℂ) V κ' (ξ κ) z‖ ≤ ρ) →
+      (∀ κ z, PlaqBond μ ν y κ z →
+        firstAverage (fun _ ↦ True) (fun W ↦ LogM (W : Mat)) V κ
+            (Site.cast (nn_succ_succ _ _ _ 0) z) ∈ G.carrier ∧
+          firstMovedField V a ξ κ (Site.cast (nn_succ_succ _ _ _ 0) z) ∈ G.lie) ∧
+      t * ‖firstMovedField V a ξ μ (Site.cast (nn_succ_succ _ _ _ 0) y)‖ ≤ C * ρ := by
+  have := compactSpace_carrier G hGc
+  obtain ⟨c, _, _, _, hc, -, H⟩ := exists_firstAverage_coarse_bounds (h := h) hG hh
+  obtain ⟨d, D, hd, hD, HY⟩ := exists_mul_norm_firstMovedField_sub_Ad_uG_le (N := N) h hh
+  refine ⟨min c d, D + 1, by positivity, by positivity, ?_⟩
+  intro m k hmk V hV ξ hξ a t ρ ha hat hρ hr y μ ν hμν hP hξt
+  obtain ⟨hr₁, hr₂⟩ := le_min_iff.1 hr
+  have ht : 0 < t := lt_of_lt_of_le (by positivity) hat
+  have hsup (κ z) (hz : dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1) : t * ‖ξ κ z‖ ≤ ρ :=
+    (le_add_of_nonneg_right (by positivity)).trans (hξt κ 0 z hz)
+  refine ⟨fun κ z hz ↦ ?_, ?_⟩
+  · obtain ⟨h₁, h₂⟩ := (H hmk V hV ξ ha hat hρ hr₁ y μ ν hμν
+      (fun i l z hz ↦ hP i l z hz.1) hsup).1 κ z hz
+    exact ⟨h₂, (h₁.real hξ).1⟩
+  · have hy₀ : up h m (k + 1) 0 y ∈ boxR (up h m (k + 1) 0 y) (loD h) (hiD h μ ν) :=
+      ⟨0, fun σ ↦ by simp only [loD, hiD, Pi.zero_apply]; split <;> omega, (ofs_zero _).symm⟩
+    have hb := HY hmk V hV.gauge ξ ha hat hρ hr₂ y hμν hP hξt μ (.inl rfl) _ hy₀
+    have hq : ((2 * h + 1 : ℕ) : ℝ) * a / t ≤ 1 := (div_le_one ht).2 hat
+    have hAd : ‖Ad (uG V (up h m (k + 1) 0 y) h (up h m (k + 1) 0 y)) (ξ μ (up h m (k + 1) 0 y))‖ =
+        ‖ξ μ (up h m (k + 1) 0 y)‖ := SmallPlaquettes.norm_Ad_unitary G (hV.hol_mem _) _
+    have hs := mul_le_mul_of_nonneg_left (norm_le_norm_sub_add
+      (firstMovedField V a ξ μ (Site.cast (nn_succ_succ _ _ _ 0) y))
+      (Ad (uG V (up h m (k + 1) 0 y) h (up h m (k + 1) 0 y)) (ξ μ (up h m (k + 1) 0 y)))) ht.le
+    rw [mul_add, hAd] at hs
+    have hb' := hb.trans (mul_le_of_le_one_right (by positivity) hq)
+    linarith [hsup μ (up h m (k + 1) 0 y) (by simp)]
 
 end CoreLean.MultiscaleAverages

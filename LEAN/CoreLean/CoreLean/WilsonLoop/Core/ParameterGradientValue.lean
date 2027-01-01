@@ -179,28 +179,14 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
   have he := h.nonneg
   have hN := mul_nonneg (Real.sqrt_nonneg N) he
   have hJ₀ : 0 < J := hJ 0 ▸ vectorBlockSpacing_pos T 0
-  have hRM : 8 * (T.L : ℝ) ^ 2 ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    have h₁ : T.L ≤ T.L ^ T.mM := Nat.le_self_pow (by have := hE.three_le; omega) _
-    have h₂ : 8 * T.L ^ 2 ≤ T.R * T.L ^ T.mM :=
-      calc 8 * T.L ^ 2 ≤ 12 * T.L * T.L := by nlinarith
-        _ ≤ T.R * T.L ^ T.mM := Nat.mul_le_mul E.hR h₁
-    exact_mod_cast h₂
-  have hV : ∀ μ x, T.ef x ∈ ZSigma E.hD m n Yc σ ∨ T.ef (x + unit _ μ) ∈ ZSigma E.hD m n Yc σ →
-      ∀ X : Mat, ‖Ad (Φ.U μ x)⁻¹ X‖ ≤ 2 * ‖X‖ := by
-    intro μ x hx X
-    have hx' : T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) := by
-      rcases hx with hx | hx
-      · exact retainedTripleSet_mem_enlargement hx
-          (by rw [dist_self]; exact (SequenceAverages.a0_pos T).le)
-      · exact retainedTripleSet_mem_enlargement hx
-          (by rw [dist_comm]; exact RetainedSmallField.dist_ef_add_unit T x μ)
-    have hm := h.config_mem μ x (isInteriorBond_of_mem_enlargement hE.three_le hL hx' μ).1
-    rw [GaugeGroup.opNorm_Ad (G.carrier.inv_mem hm)]
-    linarith [norm_nonneg X]
+  have hV : ∀ μ x, T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) →
+      Φ.U μ x ∈ G.carrier := fun μ x hx ↦
+    h.config_mem μ x (isInteriorBond_of_mem_enlargement hE.three_le hL hx μ).1
   have key {K : Form2 N (SequenceAverages.N0 T)} {ψ : Form0 N (SequenceAverages.N0 T)}
       {p : Form1 N (SequenceAverages.N0 T)} {M : ℝ} (hM : 0 ≤ M) (hanti) (hK) (hψ) (hp) :=
     retainedTripleSetLiftTranspose_divergence_le (K := K) (ψ := ψ) (p := p) (M := M) hB
-      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hRM hop.bounds hV hM hanti hK hψ hp
+      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hE.eight_mul_sq_le_RM hop.bounds
+      (norm_Ad_inv_le_of_mem_enlargement hV) hM hanti hK hψ hp
   simp only [hJ] at key
   constructor
   · rw [N0_add_hessOp_eq]
@@ -323,8 +309,8 @@ theorem exists_gradientValue_le (hν : ν.IsLinearising hG) :
   intro T m n E b b' num hE hL Yc σ s Φ hdef htriple A' J e hJ h hec μ x hI
   obtain ⟨hec, he₁⟩ := le_min_iff.1 hec
   have hB : 0 ≤ ν.Bs := by
-    obtain ⟨_, _, _, _, _, _, -, -, -, -, -, -, hfor⟩ := hν.out
-    exact zero_le_one.trans hfor.one_le_Bs
+    obtain ⟨B⟩ := hν.exists_rowBounds
+    exact zero_le_one.trans B.linearising.one_le_Bs
   obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he₁ (fun μ μ' x _ ↦ hdef.skew μ μ' x) hB
     (num.θ_eq.symm ▸ htriple)
   have hKT : divergenceTransposeConst N T.L ν.Bs E.θ (E.θ / 2) = K := by

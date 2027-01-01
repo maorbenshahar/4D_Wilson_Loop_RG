@@ -34,8 +34,8 @@ At the fixed point of run B they hold at every bond, and they are the hypotheses
 * `TwoRunStep.IsParameter.lineariseB_eq_remainder_unshift`: the linearising equation of run B.
 * `TwoRunStep.exists_remainderA_firstMovedField_le`: `𝖢^A(Y(X))` is in `𝔤ᶜ` and quadratically small.
 * `TwoRunStep.exists_hasShiftedBounds`: `HasShiftedBounds` at every small `A'` with values in `𝔤ᶜ`.
-* `TwoRunStep.exists_hasGradientSources_of_isLinearising`: the gradients of both runs are in
-  divergence form at such an `A'`.
+* `TwoRunStep.exists_hasGradientSources_of_isClosed` gives the divergence form of both gradients
+  at such an `A'` for a closed gauge group and small `α`.
 * `TwoRunStep.exists_shiftedPoint_conditions`: the fixed point of run B gives an `IsShiftedPoint`.
 
 ## Implementation notes
@@ -92,15 +92,15 @@ theorem IsParameter.lineariseB_eq_remainder_unshift (hs : T.IsParameter Yc σ s)
     (hle : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ ν.a₃) :
     T.famB.linearise Yc σ s T.quadB A' = retainedTripleSetRemainder (S := T.shift.fine)
       (T.zB Yc σ) T.quadB.U (T.famB.unshift Yc σ s T.quadB A') := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  obtain ⟨hb, hlie⟩ := hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB
+  have hrad := B.linearising.a₃_lt
+  have hsmall := B.linearising.two_mul_a₃_le
   rw [← T.numB.a₃_eq] at hle hrad hsmall
   rw [← T.numB.L_eq] at hrad hsmall
-  exact ParameterFamilies.linearise_eq_remainder_unshift_of_row_bounds hε hC₂ hC₃ hfor.one_le_Bs
-    ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
+  exact ParameterFamilies.linearise_eq_remainder_unshift_of_row_bounds
+    B.ε_pos B.C₂_nonneg B.C₃_nonneg
+    B.linearising.one_le_Bs ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
     (fun A hA hsize ↦ (hlie A hA hsize).1) hrad hsmall hA' hle
 
 end Linearising
@@ -119,8 +119,10 @@ theorem exists_normB_le_two_mul_normB_unshift (hν : ν.IsLinearising hG) :
       (∀ μ x, T.famB.unshift Yc σ s T.quadB X μ x ∈ G.lieC) →
       T.normB (T.famB.unshift Yc σ s T.quadB X) ≤ c →
         T.normB X ≤ 2 * T.normB (T.famB.unshift Yc σ s T.quadB X) := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, -, -, -, hrow, hfor⟩ := hν.out
-  refine ⟨min (ε / (ν.L + 1)) (1 / (|ν.Bs| * (C₂ * (ν.L : ℝ) ^ 2) + 1)), by positivity,
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hε := B.ε_pos
+  have hC₂ := B.C₂_nonneg
+  refine ⟨min (B.ε / (ν.L + 1)) (1 / (|ν.Bs| * (B.C₂ * (ν.L : ℝ) ^ 2) + 1)), by positivity,
     fun T Yc σ s hs X hlin hY hle ↦ ?_⟩
   set Y := T.famB.unshift Yc σ s T.quadB X with hYdef
   obtain ⟨hle₁, hle₂⟩ := le_min_iff.1 hle
@@ -131,17 +133,17 @@ theorem exists_normB_le_two_mul_normB_unshift (hν : ν.IsLinearising hG) :
     landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hL : (T.shift.fine.L : ℝ) = ν.L := by exact_mod_cast T.numB.L_eq
   have hsize : (T.shift.fine.L : ℝ) * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) Y ≤
-      ε := by
+      B.ε := by
     rw [hL]
     nlinarith [mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (α := ℝ) ν.L)]
-  obtain ⟨-, hrem⟩ := (hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB).2 Y hY hsize
+  obtain ⟨-, hrem⟩ :=
+    (B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB).2 Y hY hsize
   rw [← hlin, hL] at hrem
   have hX : X = Y + ((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB X)).val :=
     (sub_add_cancel _ _).symm
   calc T.normB X = T.normB (Y + ((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB X)).val) :=
         congrArg T.normB hX
-    _ ≤ T.normB Y + |ν.Bs| * (C₂ * (ν.L : ℝ) ^ 2 * T.normB Y ^ 2) := by
+    _ ≤ T.normB Y + |ν.Bs| * (B.C₂ * (ν.L : ℝ) ^ 2 * T.normB Y ^ 2) := by
         refine (retainedTripleResponseNorm_add_le _ _ (fun _ ↦ one_pos) _ _ _).trans
           (add_le_add le_rfl ((hs.normB_lift_linearise_le X).trans ?_))
         refine mul_le_mul_of_nonneg_left (hrem.trans ?_) (abs_nonneg _)
@@ -169,8 +171,11 @@ theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.I
               X)) ≤ C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ^ 2 := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ :=
     exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf hG ν hGc
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, -, -, -, hrow, hfor⟩ := hν.out
-  refine ⟨min c₁ (ε / (ν.L * C₁ + 1)), by positivity, C₂ * (ν.L : ℝ) ^ 2 * C₁ ^ 2, by positivity,
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hε := B.ε_pos
+  have hC₂ := B.C₂_nonneg
+  refine ⟨min c₁ (B.ε / (ν.L * C₁ + 1)), by positivity,
+    B.C₂ * (ν.L : ℝ) ^ 2 * C₁ ^ 2, by positivity,
     fun T hT Yc σ s hs X hX hle ↦ ?_⟩
   obtain ⟨hle₁, hle₂⟩ := le_min_iff.1 hle
   rw [le_div_iff₀ (by positivity)] at hle₂
@@ -184,8 +189,8 @@ theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.I
   have hL : (T.A.L : ℝ) = ν.L := by exact_mod_cast T.numA.L_eq
   have hu₀ : 0 ≤ landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X₀ :=
     landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  obtain ⟨hmem, hquad⟩ := (hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA).2 X₀ h₀ (by
+  obtain ⟨hmem, hquad⟩ :=
+    (B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA).2 X₀ h₀ (by
       rw [hL]
       have := mul_le_mul_of_nonneg_left hle₀ (Nat.cast_nonneg (α := ℝ) ν.L)
       nlinarith)
@@ -320,12 +325,13 @@ theorem exists_hasShiftedBounds_of_hasSmallCubes {hGc : IsClosed G.mats}
   exact ⟨c, hc, C, hC, fun T ↦ H T (T.hasSmallPlaquettes_of_hasSmallCubes hν')⟩
 
 variable (hG) in
-/-- **The gradients of both runs are in divergence form at a small argument** (Supplement
-`prop:two-run-gradients`, `eq:gradient-representation`): for `α ≤ c` and a form `A'` of run B with
-values in `𝔤ᶜ` and `‖A'‖^B_{1,β₀} ≤ c`.  This is `IsParameter.hasGradientSources` with its
-conditions on `Ũ` and `A''` in `Y(σ)` proved. -/
-theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
+/-- **Divergence form of both gradients for a closed gauge group** (Supplement
+`prop:two-run-gradients`, `eq:gradient-representation`). A single positive radius bounds both
+`α` and `‖A'‖^B_{1,β₀}`. Complex parameters and `𝔤ᶜ`-valued arguments are allowed. The shifted
+bounds and the plaquette threshold supply the local hypotheses on `A''` and `Ũ` in
+`IsParameter.hasGradientSources_of_isLinearising`. -/
+theorem exists_hasGradientSources_of_isClosed (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
@@ -347,12 +353,25 @@ theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
   have h := H₁ T hT Yc σ s hs A' hA' (hu.trans hle₁)
   have hsmall : C₁ * T.normB A' ≤ ν.a₃ / 2 ∧ T.normB A' ≤ ν.a₃ / 2 := by
     constructor <;> nlinarith [mul_nonneg hC₁ hr]
-  refine hs.hasGradientSources hν hGc hconn hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
+  refine hs.hasGradientSources_of_isLinearising hν hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
     (half_pos ha₃).le (half_lt_self ha₃) fun μ x hx ↦ (h.norm_argument_le μ x hx).trans
       ((mul_le_mul_of_nonneg_left hu hC₁).trans hsmall.1)
   · exact (hu.trans hsmall.2).trans_lt (half_lt_self ha₃)
   · obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
     exact hT.quadA_mem_carrier_of_boxR μ y (hs.boxR_subset_of_mem_bondsOf hx)
+
+variable (hG) in
+/-- Supplement `prop:two-run-gradients`, `eq:gradient-representation` for closed connected
+groups, with the same radius as in `exists_hasGradientSources_of_isClosed`. -/
+theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
+        T.normB A' ≤ c → T.HasGradientSources Yc σ s A' := by
+  have _ := hconn
+  exact exists_hasGradientSources_of_isClosed hG hGc hν
 
 /-! ### The conditions at the fixed point of run B -/
 
