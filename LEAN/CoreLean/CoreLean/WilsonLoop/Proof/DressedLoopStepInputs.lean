@@ -464,7 +464,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_transport.{0}
   -- For the subtraction in Supplement `prop:operation-groups`(iv), use the represented
-  -- interval paths on the step space and read them from the pair on `eq:production-space`.
+  -- interval paths on the step space, with the traversals bounded by the joint count, and
+  -- read them from the pair on `eq:production-space`.
+  have _ := @TermGroup.traversalCountLE_of_geomSize_le.{0}
   have _ := @DressedLoopForm.subtraction_bound_of_transportC.{0}
   have _ := @TermGroup.norm_tprod_extension_le_of_mem_productionNbhd.{0}
   -- At each traversal or cube, add the two parts of [WL] `eq:production-clause`
