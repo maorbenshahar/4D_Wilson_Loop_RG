@@ -1,15 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
-public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.ParameterGradientValue
 public import CoreLean.WilsonLoop.Core.MovedCurvature
-import CoreLean.GridCellBase
-import CoreLean.RetainedTripleSetMoments
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
-import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
+import CoreLean.WilsonLoop.Core.SourceNormSite
 import CoreLean.WilsonLoop.Core.ParameterLineariseReal
-import CoreLean.WilsonLoop.Core.TrivialCoordinates
 import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
@@ -19,13 +14,12 @@ import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 # The data of the gradient of run B
 
 For a small form `A'` of run B with values in `𝔤`, at real parameters, the field `T^B(A')` has
-values in `𝔤` and norm at most `2‖A'‖^B`.  So the data which enter the gradient of run B in `Y(σ)`
-are small: the plaquettes of `U^B`, the curvature of `e^{ia₋₁T^B(A')}U^B`, the curl of `A'` and the second
-entry `(K, ψ, p)`.
+values in `𝔤` and norm at most `2‖A'‖^B`. So the data which enter the gradient of run B in `Y(σ)`
+are small: the plaquettes of `U^B`, the curvature of `e^{ia₋₁T^B(A')}U^B`, the curl of `A'` and the
+second entry `(K, ψ, p)`.
 
 ## Main statements
 
-* `TwoRunStep.norm_le_sourceNorm`: the norm of the sources bounds the entries at each site.
 * `TwoRunStep.exists_unshiftB_mem_lie_and_normB_le`: the values and the size of `T^B(A')`.
 * `TwoRunStep.IsParameter.plaqBoundHS_expMul`: the plaquettes of the moved configuration in `Y(σ)`.
 * `TwoRunStep.exists_isSmallArgumentAt_B`: the data of the gradient of run B are small.
@@ -33,7 +27,6 @@ entry `(K, ψ, p)`.
 ## References
 
 * Supplement `prop:two-run-gradients`, `lem:two-run-linearising`, `lem:moved-curvature`.
-* Core `eq:divergence-source-norm`.
 -/
 
 public section
@@ -49,32 +42,6 @@ open Lattices SeqDom SequenceAverages WalkLocal PairConcrete LatticePaths Retain
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
-/-! ### The sources at a site -/
-
-/-- **The source norm bounds the entries at each site** (Core `eq:divergence-source-norm`), on a
-sequence where all sites have the scale `J`. -/
-theorem norm_le_sourceNorm {S : SeqDom} {J β : ℝ} (hJ : ∀ x, vectorBlockSpacing S x = J)
-    (Z : Set (Tor (ellT S.L S.mT))) (U : Config N (SequenceAverages.N0 S))
-    (K : Form2 N (SequenceAverages.N0 S)) (ψ : Form0 N (SequenceAverages.N0 S))
-    (p : Form1 N (SequenceAverages.N0 S)) {x : Site (SequenceAverages.N0 S)} (hx : S.ef x ∈ Z) :
-    (∀ μ μ', J ^ 2 * ‖K μ μ' x‖ ≤
-        retainedTripleSetSourceNorm Z U (fun _ ↦ 1) β (K, ψ, p)) ∧
-      J ^ 2 * ‖ψ x‖ ≤ retainedTripleSetSourceNorm Z U (fun _ ↦ 1) β (K, ψ, p) ∧
-      ∀ μ, J ^ 3 * ‖p μ x‖ ≤ retainedTripleSetSourceNorm Z U (fun _ ↦ 1) β (K, ψ, p) := by
-  have h₁ (i : Fin 4 × Fin 4) := retainedTripleSet_holder_site_value Z U (fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) β (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) i x hx
-  have h₂ := retainedTripleSet_holder_site_value Z U (fun _ ↦ 1) (fun _ ↦ zero_le_one) β
-    (fun _ : Unit ↦ ψ) () x hx
-  have h₃ (μ : Fin 4) := retainedTripleSet_value_site Z (fun _ ↦ 1) (-3) p μ x hx
-  simp only [landauSiteWeight, one_mul, hJ, neg_neg, Real.rpow_ofNat] at h₁ h₂ h₃
-  have hJ₀ : 0 ≤ J := hJ x ▸ (vectorBlockSpacing_pos S x).le
-  have p₁ := (by positivity : 0 ≤ J ^ 2 * ‖K 0 0 x‖).trans (h₁ (0, 0))
-  have p₂ := (by positivity : 0 ≤ J ^ 2 * ‖ψ x‖).trans h₂
-  have p₃ := (by positivity : 0 ≤ J ^ 3 * ‖p 0 x‖).trans (h₃ 0)
-  simp only [retainedTripleSetSourceNorm]
-  exact ⟨fun μ μ' ↦ (h₁ (μ, μ')).trans (by linarith), h₂.trans (by linarith),
-    fun μ ↦ (h₃ μ).trans (by linarith)⟩
-
 /-! ### The moved configuration of run B -/
 
 /-- The set `Y(σ)` of the families of run B is that of the step. -/
@@ -85,7 +52,8 @@ theorem ySigma_fine (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
 
 variable (hG) in
 /-- **The size of `T^B(A')`** (Supplement `prop:two-run-gradients`, (T1) at the exponent `β₀`):
-`‖T^B(A')‖^B_{1,β₀} ≤ 2‖A'‖^B_{1,β₀}` if `‖A'‖^B_{1,β₀} ≤ c`. -/
+`‖T^B(A')‖^B_{1,β₀} ≤ 2‖A'‖^B_{1,β₀}` for a form `A'` with values in `𝔤ᶜ` and
+`‖A'‖^B_{1,β₀} ≤ c`. -/
 theorem exists_normB_unshift_le (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
@@ -161,8 +129,8 @@ theorem exists_unshiftB_mem_lie_and_normB_le (hν : ν.IsLinearising hG) :
 
 variable (hG ν) in
 /-- **The data of the gradient of run B are small** (Supplement `prop:two-run-gradients`): for
-`α ≤ c` and `‖A'‖^B ≤ c`, the data of run B at `A'` are at most `C (α + γ + ‖A'‖^B)` in `Y(σ)`, in
-units of `a_n`. -/
+`α ≤ c`, at real parameters, and for a form `A'` with values in `𝔤` and `‖A'‖^B ≤ c`, the data of
+run B at `A'` are at most `C (α + γ + ‖A'‖^B)` in `Y(σ)`, in units of `a_n`. -/
 theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))

@@ -2,12 +2,13 @@ module
 
 public import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
 public import CoreLean.WilsonLoop.Core.TwoRunMovedField
+public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
+import CoreLean.WilsonLoop.Core.SourceNormSite
 import CoreLean.WilsonLoop.Core.TrivialCoordinates
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
-public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 
 /-!
 # The data of the gradient of run A

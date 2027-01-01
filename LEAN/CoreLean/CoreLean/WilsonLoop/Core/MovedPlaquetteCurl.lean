@@ -7,14 +7,16 @@ import CoreLean.RelativeAverageG
 /-!
 # The curl of a field from the plaquettes of the moved configuration
 
-Let `W = e^{iηA}U`.  Core `cor:moved-plaquette` bounds `W(∂p) - U(∂p)` by the covariant differences
-of `A`.  This file has the converse for the curl: if both plaquettes are close to `1` and `A` is
-small on the four bonds, then `D_U A` is small at `p`.  All hypotheses are on the four bonds of one
-plaquette.
+Let `W = e^{iηA}U`. Core `cor:moved-plaquette` bounds `W(∂p) - U(∂p)` by the covariant differences
+of `A`. This file has the converse for the curl: if `W(∂p) - U(∂p)` is small, `U(∂p)` is close to
+`1` and `A` is small on the four bonds, then `D_U A` is small at `p`. All hypotheses are on the four
+bonds of one plaquette.
 
 ## Main statements
 
-* `CoreLean.sq_mul_norm_D1_le_of_plaq_expMul`: `a²‖(D_U A)(p)‖ ≤ 2√N δ + 16ρ² + 4√N δρ`.
+* `CoreLean.sq_mul_norm_D1_le_of_plaq_expMul_sub`: `a²‖(D_U A)(p)‖ ≤ √N δ' + 16ρ² + 4√N δρ` if
+  `|W(∂p) - U(∂p)| ≤ δ' (η/a)²` and `|U(∂p) - 1| ≤ δ (η/a)²`.
+* `CoreLean.sq_mul_norm_D1_le_of_plaq_expMul`: the case of two plaquettes within `δ (η/a)²` of `1`.
 
 ## References
 
@@ -84,18 +86,21 @@ private theorem exists_plaq_expMul_eq (hη : 0 < η) (h₁ : U μ x ∈ G.carrie
 
 omit [NeZero N] in
 /-- **The curl of a field from the plaquettes** (the converse of Core `cor:moved-plaquette`, for
-Supplement `prop:two-run-gradients`): if the plaquettes of `U` and of `e^{iηA}U` at `p` are within
-`δ (η/a)²` of `1` and `a‖A‖ ≤ ρ ≤ 1/4` on the four bonds of `p`, then
-`a²‖(D_U A)(p)‖ ≤ 2√N δ + 16ρ² + 4√N δρ`.  The configurations have values in `G` on these bonds. -/
-theorem sq_mul_norm_D1_le_of_plaq_expMul (hη : 0 < η) (ha : η ≤ a) (hδ : 0 ≤ δ) (hρ : ρ ≤ 1 / 4)
+Supplement `prop:two-run-gradients`): if the plaquettes at `p` of `W = e^{iηA}U` and of `U` differ
+by at most `δ' (η/a)²`, the second is within `δ (η/a)²` of `1`, and `a‖A‖ ≤ ρ ≤ 1/4` on the four
+bonds of `p`, then `a²‖(D_U A)(p)‖ ≤ √N δ' + 16ρ² + 4√N δρ`. The configuration `U` has values in `G`
+on these bonds. -/
+theorem sq_mul_norm_D1_le_of_plaq_expMul_sub {δ' : ℝ} (hη : 0 < η) (ha : η ≤ a) (hδ : 0 ≤ δ)
+    (hρ : ρ ≤ 1 / 4)
     (h₁ : U μ x ∈ G.carrier) (h₂ : U ν (x + unit n μ) ∈ G.carrier)
     (h₃ : U μ (x + unit n ν) ∈ G.carrier) (h₄ : U ν x ∈ G.carrier)
     (hP : hs (((plaq U μ ν x : GLN) : Mat) - 1) ≤ δ * (η / a) ^ 2)
-    (hW : hs (((plaq (expMul (η : ℂ) A U) μ ν x : GLN) : Mat) - 1) ≤ δ * (η / a) ^ 2)
+    (hW : hs (((plaq (expMul (η : ℂ) A U) μ ν x : GLN) : Mat) - ((plaq U μ ν x : GLN) : Mat)) ≤
+      δ' * (η / a) ^ 2)
     (hA₁ : a * ‖A μ x‖ ≤ ρ) (hA₂ : a * ‖A ν (x + unit n μ)‖ ≤ ρ)
     (hA₃ : a * ‖A μ (x + unit n ν)‖ ≤ ρ) (hA₄ : a * ‖A ν x‖ ≤ ρ) :
     a ^ 2 * ‖D1 (η : ℂ) U A μ ν x‖ ≤
-      2 * Real.sqrt N * δ + 16 * ρ ^ 2 + 4 * (Real.sqrt N * δ) * ρ := by
+      Real.sqrt N * δ' + 16 * ρ ^ 2 + 4 * (Real.sqrt N * δ) * ρ := by
   have ha₀ := hη.trans_le ha
   have hρ₀ : 0 ≤ ρ := (by positivity : 0 ≤ a * ‖A μ x‖).trans hA₁
   have ht : η / a ≤ 1 := (div_le_one ha₀).2 ha
@@ -110,13 +115,12 @@ theorem sq_mul_norm_D1_le_of_plaq_expMul (hη : 0 < η) (ha : η ≤ a) (hδ : 0
   set D := D1 (η : ℂ) U A μ ν x
   set t := η / a
   have hN := Real.sqrt_nonneg N
-  have hop {Q : Mat} (hQ : hs Q ≤ δ * t ^ 2) : ‖Q‖ ≤ Real.sqrt N * δ * t ^ 2 := by
+  have hop {Q : Mat} {δ : ℝ} (hQ : hs Q ≤ δ * t ^ 2) : ‖Q‖ ≤ Real.sqrt N * δ * t ^ 2 := by
     rw [mul_assoc]
     exact (opNorm_le_sqrt_mul_hs _).trans (by gcongr)
-  have hE₁ : ‖E - 1‖ ≤ 2 * (Real.sqrt N * δ * t ^ 2) := by
-    rw [← CStarRing.norm_mul_mem_unitary (E - 1) (G.unitary _ hPG), sub_mul, one_mul, ← hE,
-      ← sub_sub_sub_cancel_right _ _ (1 : Mat), two_mul]
-    exact (norm_sub_le _ _).trans (add_le_add (hop hW) (hop hP))
+  have hE₁ : ‖E - 1‖ ≤ Real.sqrt N * δ' * t ^ 2 := by
+    rw [← CStarRing.norm_mul_mem_unitary (E - 1) (G.unitary _ hPG), sub_mul, one_mul, ← hE]
+    exact hop hW
   have hZP : η * ‖Z - Ad P Z‖ ≤ 2 * (Real.sqrt N * δ * t ^ 2) * (2 * (t * ρ)) :=
     calc η * ‖Z - Ad P Z‖ ≤ η * (2 * ‖(P : Mat) - 1‖ * ‖Z‖) := by
           gcongr
@@ -125,7 +129,7 @@ theorem sq_mul_norm_D1_le_of_plaq_expMul (hη : 0 < η) (ha : η ≤ a) (hδ : 0
       _ ≤ _ := by
         gcongr
         exact hop hP
-  have hD : η * (η * ‖D‖) ≤ (4 * (t * ρ)) ^ 2 + 2 * (Real.sqrt N * δ * t ^ 2) +
+  have hD : η * (η * ‖D‖) ≤ (4 * (t * ρ)) ^ 2 + Real.sqrt N * δ' * t ^ 2 +
       2 * (Real.sqrt N * δ * t ^ 2) * (2 * (t * ρ)) := by
     have e : Complex.I • ((η : ℂ) • ((η : ℂ) • D)) = -(E - 1 - Complex.I • ((η : ℂ) •
         ((η : ℂ) • D + (Z - Ad P Z)))) + (E - 1) - Complex.I • ((η : ℂ) • (Z - Ad P Z)) := by
@@ -144,5 +148,22 @@ theorem sq_mul_norm_D1_le_of_plaq_expMul (hη : 0 < η) (ha : η ≤ a) (hδ : 0
   have h : t * (Real.sqrt N * δ * ρ) ≤ Real.sqrt N * δ * ρ :=
     mul_le_of_le_one_left (by positivity) ht
   nlinarith [mul_le_mul_of_nonneg_left h (sq_nonneg t)]
+
+omit [NeZero N] in
+/-- **The curl of a field from two small plaquettes**: `sq_mul_norm_D1_le_of_plaq_expMul_sub` for
+plaquettes of `U` and of `e^{iηA}U` which are both within `δ (η/a)²` of `1`. -/
+theorem sq_mul_norm_D1_le_of_plaq_expMul (hη : 0 < η) (ha : η ≤ a) (hδ : 0 ≤ δ) (hρ : ρ ≤ 1 / 4)
+    (h₁ : U μ x ∈ G.carrier) (h₂ : U ν (x + unit n μ) ∈ G.carrier)
+    (h₃ : U μ (x + unit n ν) ∈ G.carrier) (h₄ : U ν x ∈ G.carrier)
+    (hP : hs (((plaq U μ ν x : GLN) : Mat) - 1) ≤ δ * (η / a) ^ 2)
+    (hW : hs (((plaq (expMul (η : ℂ) A U) μ ν x : GLN) : Mat) - 1) ≤ δ * (η / a) ^ 2)
+    (hA₁ : a * ‖A μ x‖ ≤ ρ) (hA₂ : a * ‖A ν (x + unit n μ)‖ ≤ ρ)
+    (hA₃ : a * ‖A μ (x + unit n ν)‖ ≤ ρ) (hA₄ : a * ‖A ν x‖ ≤ ρ) :
+    a ^ 2 * ‖D1 (η : ℂ) U A μ ν x‖ ≤
+      2 * Real.sqrt N * δ + 16 * ρ ^ 2 + 4 * (Real.sqrt N * δ) * ρ := by
+  refine (sq_mul_norm_D1_le_of_plaq_expMul_sub (δ' := 2 * δ) hη ha hδ hρ h₁ h₂ h₃ h₄ hP ?_ hA₁ hA₂
+    hA₃ hA₄).trans_eq (by ring)
+  rw [← sub_sub_sub_cancel_right _ _ (1 : Mat), two_mul, add_mul]
+  exact (hs_sub_le' _ _).trans (add_le_add hW hP)
 
 end CoreLean

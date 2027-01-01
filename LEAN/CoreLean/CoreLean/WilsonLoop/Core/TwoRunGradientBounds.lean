@@ -1,16 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
-public import CoreLean.WilsonLoop.Core.TwoRunFields
-import CoreLean.GridCellBase
-import CoreLean.WilsonLoop.Core.ParameterGradientValue
-import CoreLean.WilsonLoop.Core.TrivialCoordinates
-import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
-import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunGradientDataA
 import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
-import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 
 /-!
@@ -58,8 +51,8 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunN
 
 variable (hG ν) in
 /-- **The bound of `K^B`** (Supplement `prop:two-run-gradients`, `eq:two-run-gradients`): for
-`α + γ ≤ r` and `‖A'‖^B ≤ r`, the norm of each component of `K^B` at the plaquettes of `Y(σ)` is at
-most `C (α + γ + ‖A'‖^B)`. -/
+`α + γ ≤ r`, at real parameters, and for `A'` with values in `𝔤` and `‖A'‖^B ≤ r`, the norm of each
+component of `K^B` at the plaquettes of `Y(σ)` is at most `C (α + γ + ‖A'‖^B)`. -/
 theorem exists_curlB_le (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -86,8 +79,8 @@ theorem exists_curlB_le (hν : ν.IsLinearising hG) :
 
 variable (hG ν) in
 /-- **The bound of `p^B`** (Supplement `prop:two-run-gradients`, `eq:two-run-gradients`): for
-`α + γ ≤ r` and `‖A'‖^B ≤ r`, the norm of each component of `p^B` at the interior bonds of `Y(σ)`
-is at most `C (α + γ + ‖A'‖^B)`. -/
+`α + γ ≤ r`, at real parameters, and for `A'` with values in `𝔤` and `‖A'‖^B ≤ r`, the norm of each
+component of `p^B` at the interior bonds of `Y(σ)` is at most `C (α + γ + ‖A'‖^B)`. -/
 theorem exists_valueB_le (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -122,7 +115,8 @@ theorem exists_valueB_le (hν : ν.IsLinearising hG) :
 
 variable (hG ν) in
 /-- **The bound of `K^A`** (Supplement `prop:two-run-gradients`, `eq:two-run-gradients`): for
-`α + γ ≤ r` and `‖A'‖^B ≤ r`, `a_n² ‖K^A‖ ≤ C (α + γ + ‖A'‖^B)` at the plaquettes of `Y(σ)`. -/
+`α + γ ≤ r`, at real parameters, and for `A'` with values in `𝔤` and `‖A'‖^B ≤ r`,
+`a_n² ‖K^A‖ ≤ C (α + γ + ‖A'‖^B)` at the plaquettes of `Y(σ)`. -/
 theorem exists_curlA_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -145,7 +139,8 @@ theorem exists_curlA_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
 
 variable (hG ν) in
 /-- **The bound of `p^A`** (Supplement `prop:two-run-gradients`, `eq:two-run-gradients`): for
-`α + γ ≤ r` and `‖A'‖^B ≤ r`, `a_n³ ‖p^A‖ ≤ C (α + γ + ‖A'‖^B)` at the interior bonds of `Y(σ)`. -/
+`α + γ ≤ r`, at real parameters, and for `A'` with values in `𝔤` and `‖A'‖^B ≤ r`,
+`a_n³ ‖p^A‖ ≤ C (α + γ + ‖A'‖^B)` at the interior bonds of `Y(σ)`. -/
 theorem exists_valueA_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))

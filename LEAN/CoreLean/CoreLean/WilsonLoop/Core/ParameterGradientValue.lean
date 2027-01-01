@@ -59,9 +59,9 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **Small data of the gradient in `Y(σ)`** (Supplement `prop:two-run-gradients`): on the bonds of
 `Y(σ)` the configuration has values in `G`, and `T(A')` has values in `𝔤`; in units of the scale `J`
-the forms `A'`, `T(A')`, the plaquettes of `𝐔`, the curvature of `W = e^{iaT(A')}𝐔`, the curl
-of `A'` and the second entry `(K, ψ, p)` near `Z(σ)` are at most `e`.  The argument `A'` is
-that of a form `X` with values in `𝔤ᶜ` which is at most `e` on the whole lattice. -/
+the forms `A'`, `T(A')`, the plaquettes of `𝐔`, the curvature of `W = e^{iaT(A')}𝐔`, the curl of
+`A'` and the second entry `(K, ψ, p)` near `Z(σ)` are at most `e`. The argument `A'` is that of a
+form `X` with values in `𝔤ᶜ` which is at most `e` on the whole lattice. -/
 structure IsSmallArgumentAt (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT)))
     (σ : Finset (Tor (ellT T.L T.mT))) (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N)
     (A' : Form1 N (SequenceAverages.N0 T)) (J e : ℝ) : Prop where
@@ -325,7 +325,8 @@ theorem exists_gradientValue_le (hν : ν.IsLinearising hG) :
   have hB : 0 ≤ ν.Bs := by
     obtain ⟨_, _, _, _, _, _, -, -, -, -, -, -, hfor⟩ := hν.out
     exact zero_le_one.trans hfor.one_le_Bs
-  obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he₁ (fun μ μ' x _ ↦ hdef.skew μ μ' x) hB (num.θ_eq.symm ▸ htriple)
+  obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he₁ (fun μ μ' x _ ↦ hdef.skew μ μ' x) hB
+    (num.θ_eq.symm ▸ htriple)
   have hKT : divergenceTransposeConst N T.L ν.Bs E.θ (E.θ / 2) = K := by
     simp only [K, num.L_eq, num.θ_eq, abs_of_nonneg hB]
   rw [hKT] at hμ₁ hμ₂

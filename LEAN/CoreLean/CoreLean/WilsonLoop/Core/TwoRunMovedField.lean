@@ -1,12 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
-public import CoreLean.WilsonLoop.Core.ParameterGradientValue
 import CoreLean.WilsonLoop.Core.MovedPlaquetteCurl
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.ParameterLineariseReal
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
-import CoreLean.WilsonLoop.Core.TrivialCoordinates
 import CoreLean.WilsonLoop.Core.TwoRunAveragePlaquettes
 import CoreLean.WilsonLoop.Core.TwoRunGradientDataB
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz

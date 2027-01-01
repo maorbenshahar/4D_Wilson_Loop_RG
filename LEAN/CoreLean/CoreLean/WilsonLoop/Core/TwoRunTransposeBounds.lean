@@ -1,10 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 import CoreLean.WilsonLoop.Core.ParameterGradientLocal
-public import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 
 /-!
 # The transposes in the value entries of the gradients of the two runs
@@ -24,10 +24,10 @@ the argument as a factor and the second with its square.
 ## Implementation notes
 
 A one-form `W` in divergence form has no bound of order `-3` which is uniform in the spacing, and
-`exists_liftTranspose_le_layer` is for such `W`.  In the theorems of the two runs the norm of `W` is
-that of the whole lattice, but
-`W` enters only through the bonds of `Z(σ)` (`ParameterFamilies.liftTranspose_congr`), so that it
-may first be cut off to them.  The argument of run A is small on the whole lattice.
+`exists_liftTranspose_le_layer` is for such `W`. In the theorems of the two runs the norm of `W` is
+that of the whole lattice, but `W` enters only through the bonds of `Z(σ)`
+(`ParameterFamilies.liftTranspose_congr`), so that it may first be cut off to them. The argument of
+run A is small on the whole lattice.
 
 ## References
 

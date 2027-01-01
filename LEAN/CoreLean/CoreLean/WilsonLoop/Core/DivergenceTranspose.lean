@@ -68,8 +68,8 @@ variable {hG : G.LieInput} {Z : Set (Tor (ellT S.L S.mT))} {V : Config N (Sequen
 
 /-- **The transpose of `H` on a source in divergence form** (Core `eq:minimiser-transpose`): if in
 the enlargement of `Z` the tensor `K` is antisymmetric and `a²‖K‖`, `a²‖ψ‖` and `a³‖p‖` are at most
-`M`, then `Hᵀ(D^*_V K + D_Vψ + p)` is at most a constant times `M` in the norm of order `-3`.  The transports back along the bonds
-which meet `Z` are assumed here to be bounded by `2`. -/
+`M`, then `Hᵀ(D^*_V K + D_Vψ + p)` is at most a constant times `M` in the norm of order `-3`. The
+transports back along the bonds which meet `Z` are assumed here to be bounded by `2`. -/
 theorem retainedTripleSetLiftTranspose_divergence_le (hB : 0 ≤ B) (hρ : 0 < ρ) (hρθ : ρ ≤ 2 * θ)
     (hsep : S.toContSeq.r1 (1 / 2) ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
     (hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))

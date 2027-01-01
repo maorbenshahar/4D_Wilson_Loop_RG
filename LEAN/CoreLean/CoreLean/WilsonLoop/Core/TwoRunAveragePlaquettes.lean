@@ -81,14 +81,6 @@ section Box
 variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
   {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
 
-/-- The four bonds of a plaquette in a set of sites are bonds of the set. -/
-theorem _root_.CoreLean.LatticePaths.PlaqIn.mem_bondsOf_of_plaqBond {n : ℕ} [NeZero n]
-    {R : Set (Site n)} {μ μ' κ : Fin 4} {x z : Site n} (hx : PlaqIn R μ μ' x)
-    (hz : PlaqBond μ μ' x κ z) : z ∈ bondsOf R κ := by
-  obtain ⟨b₁, b₂, b₃, b₄⟩ := RetainedSmallField.bondsOf_of_plaqIn hx
-  rcases hz with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-  exacts [b₁, b₂, b₃, b₄]
-
 /-- **The four blocks of a plaquette of `Y(σ)` lie in `Y(σ)`** (Supplement `def:two-run-step`), up
 to the boundary of `Y(σ)`. -/
 theorem IsParameter.boxR_subset_sitesB_of_plaqIn (hs : T.IsParameter Yc σ s) {μ μ' : Fin 4}

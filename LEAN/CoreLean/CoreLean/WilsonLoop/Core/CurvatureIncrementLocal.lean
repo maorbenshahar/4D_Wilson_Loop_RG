@@ -2,6 +2,7 @@ module
 
 public import CoreLean.CurvatureProduct
 public import CoreLean.RetainedPairGeometry
+public import CoreLean.RetainedUnitCircCompare
 import CoreLean.CubeBall
 import CoreLean.DT4c
 import CoreLean.LR3
@@ -274,6 +275,14 @@ theorem bondsOf_of_plaqIn {m : ℕ} {R : Set (Site m)} {μ ν : Fin 4} {x : Site
       x ∈ bondsOf R ν :=
   ⟨⟨h.1, h.2.1⟩, ⟨h.2.1, h.2.2.2⟩, ⟨h.2.2.1, by rw [add_right_comm]; exact h.2.2.2⟩,
     ⟨h.1, h.2.2.1⟩⟩
+
+/-- The four bonds of a plaquette in a set of sites are bonds of the set. -/
+theorem _root_.CoreLean.LatticePaths.PlaqIn.mem_bondsOf_of_plaqBond {m : ℕ} [NeZero m]
+    {R : Set (Site m)} {μ ν κ : Fin 4} {x z : Site m} (hx : PlaqIn R μ ν x)
+    (hz : RetainedUnit.PlaqBond μ ν x κ z) : z ∈ bondsOf R κ := by
+  obtain ⟨b₁, b₂, b₃, b₄⟩ := bondsOf_of_plaqIn hx
+  rcases hz with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  exacts [b₁, b₂, b₃, b₄]
 
 /-- **The curvature at the small plaquettes of a set** (Core, the proof of
 `lem:current-plaquettes`), in units of a scale `a`: if `U` has values in `G` on the bonds of `R` and
