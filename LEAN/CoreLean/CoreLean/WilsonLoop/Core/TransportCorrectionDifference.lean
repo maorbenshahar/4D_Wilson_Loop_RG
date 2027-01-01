@@ -527,7 +527,9 @@ private theorem mem_liftWindow_of_shift (i : TransverseIndex) (hy : y ∈ S)
     (hx : dinf x (up h m (k + 1) 0 (ofs y i.shift.d)) ≤ 3 * h + 1) : x ∈ liftWindow S :=
   ⟨y, hy, (dinf_up_le_of_shift i hx).trans (by omega)⟩
 
-private theorem plaqIn_liftWindow (hy : y ∈ S) (μ ν : Fin 4) {z : Site (nn h m (k + 1) 0)}
+/-- The plaquettes which begin within `9h + 4` of the centre of the block of a site of `S` lie in
+the window of `S`. -/
+theorem plaqIn_liftWindow (hy : y ∈ S) (μ ν : Fin 4) {z : Site (nn h m (k + 1) 0)}
     (hz : dinf z (up h m (k + 1) 0 y) ≤ 9 * h + 4) : PlaqIn (liftWindow S) μ ν z :=
   ⟨⟨y, hy, by omega⟩, ⟨y, hy, (WalkFamilies.dinf_add_succ hz).trans (by omega)⟩,
     ⟨y, hy, (WalkFamilies.dinf_add_succ hz).trans (by omega)⟩,

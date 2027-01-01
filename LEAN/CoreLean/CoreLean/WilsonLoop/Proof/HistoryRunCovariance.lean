@@ -16,7 +16,9 @@ second family on the covers no longer assumes it.
 
 * `HistoryRun.StepWitness.isCovariantFamily_Ec`: the second family at scale `j + 1` of every density
   of order `n ≥ j + 1` of a run is a covariant family.
-* `HistoryRun.exists_nearPair_mem_derivedOver` gives one positive size for all covers.
+* `HistoryRun.exists_nearPair_mem_derivedOver_of_stepWorlds` gives one positive radius for all
+  covers from the worlds at a single step and the common frame data.
+* `HistoryRun.exists_nearPair_mem_derivedOver` takes the worlds from matching steps.
 * `HistoryRun.cellIdentity_infiniteVolume_second_of_coverFrames`: the cell identity for the second
   family of the history runs on the covers, without a hypothesis on the covariance.
 * `HistoryRun.cellIdentity_infiniteVolume_second_of_matchingSteps` also derives membership of
@@ -34,7 +36,7 @@ contains the world of the step, which supplies the minimal orbit and the good nu
 
 Core `def:regular-terms`(iv), `eq:regular-covariance`, `def:derived-terms`(iv),
 `thm:step-density`(iii), `lem:minimal-sums`(i). Supplement `lem:cell-identity`,
-`lem:free-field-pairs`. [WL] `lem:infinite-volume`(ii).
+`lem:free-field-pairs`. [WL] `lem:infinite-volume`(i)–(ii), `eq:beta-definition`.
 -/
 
 public section
@@ -42,12 +44,23 @@ public section
 open Filter
 open scoped Matrix.Norms.L2Operator
 
-namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting.HistoryRun
+namespace CoreLean.WilsonLoop
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+
+/-- The connectedness of the gauge group assumed in a step world, in the form used for
+Supplement `lem:free-field-pairs` and `lem:cell-identity`(iii). -/
+theorem StepWorld.connectedSpace {C : CubeSystem} {Φ : StepFrame C G} (𝒲 : StepWorld Φ) :
+    ConnectedSpace G.carrier :=
+  isConnected_iff_connectedSpace.1 𝒲.connected
+
+namespace ParameterConstants.TubeSetting.HistoryRun
 
 open RetainedSmallField Lattices
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
-  {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting}
+section
+
+variable [ConnectedSpace G.carrier] {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting}
 
 /-- **The second family of a density of a run is a covariant family** (Core
 `eq:regular-covariance`, property (iv) of `def:derived-terms`), at the scale `j + 1` of every
@@ -63,7 +76,38 @@ theorem StepWitness.isCovariantFamily_Ec {R : S.HistoryRun G} {j : ℕ} {hj : j 
   exact w.step.isCovariantFamily_of_sumCovariant
     ((R.isConstructed j hj.le).isStepDensity.isRFamily_atStep hj) hE hcov
 
-omit [ConnectedSpace G.carrier]
+end
+
+variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting}
+
+/-- Supplement `lem:free-field-pairs` over the trivial pair at scale `j + 1`. There is one
+positive radius `ρ` for all covers such that every near pair of size `ρ` belongs to the derived
+pairs of its step frame over the trivial gauge field. Here `IsNearSize` uses `ρ` for both the
+field and the second entry.
+
+We assume a world at this step on each cover and the common frame data (expected from Core
+`thm:step-density`, `sec:labels` and [WL] `lem:infinite-volume`(i)). -/
+theorem exists_nearPair_mem_derivedOver_of_stepWorlds
+    (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
+    {j : ℕ} (hj : j < S.k)
+    (h𝒲 : ∀ m, Nonempty (StepWorld ((Rs m).Φ.atStep hj)))
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace S.cubeSystem.L} {βd Br : ℝ} {mc : ℕ}
+    {α₀ α₁ κ : ℝ}
+    (hΦ : StepFrame.CoverFrames (C := S.cubeSystem) (fun m ↦ (Rs m).Φ) P₀ βd Br mc α₀ α₁ κ) :
+    ∃ ρ > 0, ∀ m, ∀ X ∈ Cubes.domains (((S.cover m).cubeSystem).pi (j + 1) hj).num,
+      ∀ {v : Form1 N (S.cover m).cubeSystem.size × Form1 N (S.cover m).cubeSystem.size},
+      IsNearSize G (S.cover m).cubeSystem.toScales
+        (((S.cover m).cubeSystem.pi (j + 1) hj).unionSites X) (j + 1) βd ρ v →
+      (nearPair (S.cubeSystem.spacing 0 : ℂ) (((S.cover m).cubeSystem.pi (j + 1) hj).unionSites X)
+          v.1 v.2, 1) ∈ ((Rs m).Φ.atStep hj).Sp.derivedOver (j + 1) hj X := by
+  obtain ⟨𝒲₀⟩ := h𝒲 0
+  have : ConnectedSpace G.carrier := 𝒲₀.connectedSpace
+  obtain ⟨ρ, hρ, hnear⟩ := StepFrame.HasClass.exists_nearPair_mem_derivedOver
+    (βd := βd) (Br := Br) (mc := mc) 𝒲₀.classes.le_L hΦ.good hΦ.α₀_pos hΦ.α₁_pos
+  refine ⟨ρ, hρ, fun m X _ {v} hv ↦ ?_⟩
+  obtain ⟨𝒲⟩ := h𝒲 m
+  exact hnear ((Rs m).Φ.atStep hj) rfl 𝒲.classes (hΦ.hasNumbers m)
+    (hΦ.ᾱ₀_eq m) (hΦ.ᾱ₁_eq m) hj X hv
 
 /-- Supplement `lem:free-field-pairs` over the trivial pair, uniformly on the covers. At scale
 `j + 1`, every near pair of size `ρ` belongs to the derived pairs of its step frame over the
@@ -83,15 +127,9 @@ theorem exists_nearPair_mem_derivedOver (Rs : ∀ a : ℕ, (S.cover a).HistoryRu
       IsNearSize G (S.cover m).cubeSystem.toScales
         (((S.cover m).cubeSystem.pi (j + 1) hj).unionSites X) (j + 1) βd ρ v →
       (nearPair (S.cubeSystem.spacing 0 : ℂ) (((S.cover m).cubeSystem.pi (j + 1) hj).unionSites X)
-          v.1 v.2, 1) ∈ ((Rs m).Φ.atStep hj).Sp.derivedOver (j + 1) hj X := by
-  obtain ⟨s₀⟩ := hm 0 j hjn
-  have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 s₀.left.world.connected
-  obtain ⟨ρ, hρ, hnear⟩ := StepFrame.HasClass.exists_nearPair_mem_derivedOver
-    (βd := βd) (Br := Br) (mc := mc) s₀.left.world.classes.le_L hΦ.good hΦ.α₀_pos hΦ.α₁_pos
-  refine ⟨ρ, hρ, fun m X _ {v} hv ↦ ?_⟩
-  obtain ⟨s⟩ := hm m j hjn
-  exact hnear ((Rs m).Φ.atStep hj) rfl s.left.world.classes (hΦ.hasNumbers m)
-    (hΦ.ᾱ₀_eq m) (hΦ.ᾱ₁_eq m) hj X hv
+          v.1 v.2, 1) ∈ ((Rs m).Φ.atStep hj).Sp.derivedOver (j + 1) hj X :=
+  exists_nearPair_mem_derivedOver_of_stepWorlds Rs hj
+    (fun m ↦ (hm m j hjn).elim fun s ↦ ⟨s.left.world⟩) hΦ
 
 /-- **Supplement `lem:cell-identity`(iii) for the second family of the history runs on the covers**,
 with the action evaluated by (ii) and without a hypothesis on the covariance: this is
@@ -139,7 +177,7 @@ theorem cellIdentity_infiniteVolume_second_of_coverFrames
   cellIdentity_infiniteVolume_second_of_derivedOver Rs hnk hm hop hj hjn hΦ.good hΦ.βd_le
     hΦ.hasNumbers hΦ.constants_eq hE hρ hder
     (fun m ↦ (hm m j hjn).elim fun s ↦
-      have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 s.left.world.connected
+      have : ConnectedSpace G.carrier := s.left.world.connectedSpace
       s.left.isCovariantFamily_Ec hnk hjn)
     hΦ.refLength_eq b o ho F F' hF hF' hs hs'
 
@@ -176,4 +214,6 @@ theorem cellIdentity_infiniteVolume_second_of_matchingSteps
   exact cellIdentity_infiniteVolume_second_of_coverFrames Rs hΦ hnk hm hop hj hjn hE hρ hder
     b o ho F F' hF hF' hs hs'
 
-end CoreLean.WilsonLoop.ParameterConstants.TubeSetting.HistoryRun
+end ParameterConstants.TubeSetting.HistoryRun
+
+end CoreLean.WilsonLoop
