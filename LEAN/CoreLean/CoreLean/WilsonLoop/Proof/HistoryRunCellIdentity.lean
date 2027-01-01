@@ -11,6 +11,7 @@ run on each torus `𝕋_m = L^m 𝕋`.
 
 ## Main statements
 
+* `HistoryRun.density_βc_eq`: the coefficients of the second family are the same on all covers.
 * `HistoryRun.cellIdentity_infiniteVolume_second`: the identity, with the pairs near the trivial
   pair in the open classes of the runs.
 * `HistoryRun.cellIdentity_infiniteVolume_second_of_derivedOver`: the identity, with these pairs
@@ -20,7 +21,7 @@ run on each torus `𝕋_m = L^m 𝕋`.
 
 `cellIdentity_infiniteVolume_of_familiesAgree` takes any families on the covers which agree on small
 domains. Here the families are those of the densities of order `n` of the runs. Their agreement is
-`HistoryRun.agree_and_freshAgree`, conditional on matching steps and operations, and their
+`HistoryRun.agree_of_steps`, conditional on matching steps and operations before `n`, and their
 regularity and coefficients are properties of the densities (`StepFrame.IsStepDensity`).
 
 ## References
@@ -41,7 +42,7 @@ namespace CoreLean.WilsonLoop
 
 open RetainedSmallField Lattices
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] [ConnectedSpace G.carrier]
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
@@ -49,39 +50,59 @@ namespace ParameterConstants.TubeSetting.HistoryRun
 
 variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting}
 
+/-- The runs on all covers have the same coefficients of the second family at the scales of the
+densities of order `n` ([WL] `lem:infinite-volume`(ii), `eq:beta-definition`), since consecutive
+covers agree. Matching steps and compatible operations before `n` are assumed here (expected from
+Core `thm:step-density` and `thm:r-operation`(iii)). -/
+theorem density_βc_eq (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G) {n : ℕ} (hnk : n ≤ S.k)
+    (hm : ∀ a i (hi : i < n), (Rs a).HasMatchingStep (Rs (a + 1)) (hi.trans_le hnk))
+    (hop : ∀ a i (hi : i < n), (Rs a).OperationAgrees (Rs (a + 1)) (hi.trans_le hnk))
+    {i : ℕ} (hi : 1 ≤ i) (hin : i ≤ n) (a : ℕ) :
+    ((Rs a).density n hnk).density.couplings.βc i =
+      ((Rs 0).density n hnk).density.couplings.βc i := by
+  induction a with
+  | zero => rfl
+  | succ a ih =>
+    exact (((Rs a).agree_of_steps (Rs (a + 1)) hnk (hm a) (hop a)).1.βc i hi hin).trans ih
+
+variable [ConnectedSpace G.carrier]
+
 /-- **Supplement `lem:cell-identity`(iii) for the second family of the history runs on the covers**,
 with the action evaluated by (ii): the affine Hessians of the second family at scale `j + 1` of the
 densities of order `n` stabilise along the covers, and their sum over a cell is that of the action
-times the coefficient `β`.
+times the coefficient of the family. This coefficient is the same on all covers (`density_βc_eq`);
+it is written for the run on the first torus.
 
 The regularity of the families along the open classes and the coefficients are those of the
 densities (`StepFrame.IsStepDensity.second`, `StepFrame.IsStepDensity.coefficientC`). The agreement
 on small domains is [WL] `lem:infinite-volume`(ii) in the conditional form
-`HistoryRun.agree_and_freshAgree`.
+`HistoryRun.agree_of_steps`, which reads the choices at the steps before `n` only.
 
 Assumed here:
-* the matching steps `hm` and compatible operations `hop` of consecutive covers (expected from Core
-  `thm:step-density` and `thm:r-operation`(iii));
-* the same constants, reference data and coefficient on all covers, `hn`, `hE` and `hβ` (expected
-  from Core `sec:labels` and [WL] `eq:beta-definition`);
-* the pairs of the size `ρ` over the gauge field `1` in the open classes, `hmem` (expected from
-  Supplement `lem:free-field-pairs`);
+* the matching steps `hm` and compatible operations `hop` of consecutive covers at the steps before
+  `n` (expected from Core `thm:step-density` and `thm:r-operation`(iii));
+* the same constants and reference data on all covers, `hn` and `hE` (expected from Core
+  `sec:labels`);
+* the lower bound `hL` of the scale factor `L`, the choice `hδ` of the block size `M` (expected from
+  Core `def:block-size`), and the lower bound `hκ` of the decay rate, a hypothesis of the source;
+* the pairs of the size `ρ`, one for all covers, over the gauge field `1` in the open classes,
+  `hmem` (expected from Supplement `lem:free-field-pairs`);
 * the covariance `hcov` of the sum of each family (property (iv) of Core `def:derived-terms`);
 * the reference length `href`, half the period (expected from [WL] `lem:infinite-volume`(i));
 * the minimal orbits `hmin` and the numbers `hP₀`, `hd`, `hP` of the derived constants. -/
 theorem cellIdentity_infiniteVolume_second (hsimple : G.IsSimple) (hL : 49 ≤ S.cubeSystem.L)
     (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
-    (hm : ∀ a j (hj : j < S.k), (Rs a).HasMatchingStep (Rs (a + 1)) hj)
-    (hop : ∀ a j (hj : j < S.k), (Rs a).OperationAgrees (Rs (a + 1)) hj)
-    {n : ℕ} (hnk : n ≤ S.k) {j : ℕ} (hj : j + 1 ≤ S.cubeSystem.k) (hjn : j + 1 ≤ n)
+    {n : ℕ} (hnk : n ≤ S.k)
+    (hm : ∀ a i (hi : i < n), (Rs a).HasMatchingStep (Rs (a + 1)) (hi.trans_le hnk))
+    (hop : ∀ a i (hi : i < n), (Rs a).OperationAgrees (Rs (a + 1)) (hi.trans_le hnk))
+    {j : ℕ} (hj : j + 1 ≤ S.cubeSystem.k) (hjn : j + 1 ≤ n)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace S.cubeSystem.L} (hP₀ : P₀.Good)
     {βd Br : ℝ} {mc : ℕ} (hd : βd ≤ P₀.βb) (hP : ∀ m, (Rs m).Φ.Pd.HasNumbers P₀ βd Br mc)
     (hmin : ∀ m, (Rs m).Φ.c.minimiser.IsMinimalOrbit (Rs m).Φ.c.hr (Rs m).Φ.c.hG)
-    {α₀ α₁ E₀ κ β : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
+    {α₀ α₁ E₀ κ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
     (hn : ∀ m, (Rs m).Φ.c.ᾱ₀ = α₀ ∧ (Rs m).Φ.c.ᾱ₁ = α₁ ∧ (Rs m).Φ.c.κ = κ ∧
       (Rs m).Φ.ref = (Rs 0).Φ.ref) (hδ : (S.cubeSystem.M : ℝ)⁻¹ ≤ (Rs 0).Φ.ref.δ₆)
     (hE : ∀ m, (Rs m).Φ.c.Ec (j + 1) = E₀)
-    (hβ : ∀ m, ((Rs m).density n hnk).density.couplings.βc (j + 1) = β)
     {ρ : ℝ} (hρ : 0 < ρ)
     (hmem : ∀ m, ∀ X ∈ Cubes.domains (((S.cover m).cubeSystem).pi (j + 1) hj).num,
       ∀ {v : Form1 N (S.cover m).cubeSystem.size × Form1 N (S.cover m).cubeSystem.size},
@@ -100,42 +121,44 @@ theorem cellIdentity_infiniteVolume_second (hsimple : G.IsSimple) (hL : 49 ≤ S
     ∃ H : Finset (Fin 4 → ℤ) → ℂ,
       (∀ X, ∀ᶠ m in atTop, (((Rs m).density n hnk).density.couplings.Ec (j + 1) hj).affineCellTerm
         (Rs m).Φ.c.hG (S.cubeSystem.spacing 0) b o F F' X = H X) ∧
-      HasSum H ((β : ℂ) * ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
+      HasSum H ((((Rs 0).density n hnk).density.couplings.βc (j + 1) : ℂ) *
+        ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
+          ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
   refine cellIdentity_infiniteVolume_of_familiesAgree (C := S.cubeSystem) (E₀ := E₀) hsimple hL hj
     (fun m ↦ (Rs m).Φ) (fun m ↦ ((Rs m).density n hnk).rTerms)
     (fun m ↦ ((Rs m).density n hnk).density.couplings) hjn
-    (fun m ↦ (((Rs m).agree_and_freshAgree (Rs (m + 1)) (hm m) (hop m)).1 n hnk).1)
+    (fun m ↦ ((Rs m).agree_of_steps (Rs (m + 1)) hnk (hm m) (hop m)).1)
     hP₀ hd hP hmin ha ha' hκ hn hδ ?_ hρ hmem hcov href ?_ b o ho F F' hF hF' hs hs'
   · intro m
     have := ((Rs m).isConstructed n hnk).isStepDensity.second (j + 1) hj (by omega) hjn
     rwa [hE m, (hn m).2.2.1] at this
   · intro m
     have := ((Rs m).isConstructed n hnk).isStepDensity.coefficientC (j + 1) hjn (by omega)
-    rwa [hE m, hβ m] at this
+    rwa [hE m, density_βc_eq Rs hnk hm hop j.succ_pos hjn m] at this
 
 /-- **Supplement `lem:cell-identity`(iii) for the second family of the history runs on the covers**,
 with the pairs of the size `ρ` over the gauge field `1` among the pairs of the constructions on the
-step frames (`hder`, assumed here, expected from Supplement `lem:free-field-pairs`) instead of in
-the open classes. These pairs lie in the open classes by
-`StepWitness.derivedOver_subset_density_openOver`, for step witnesses `w` which are assumed here
-(expected from Core `thm:step-density`). The other assumptions are those of
+step frames instead of in the open classes. This is `hder`, assumed here with one `ρ` for all covers
+(expected from Supplement `lem:free-field-pairs`). The pairs of the constructions do not read the
+reference sequence, so those of a step frame are those of the frame of the run.
+
+They lie in the open classes by `StepWitness.derivedOver_subset_density_openOver`, for the step
+witnesses contained in the matching steps `hm`. The other assumptions are those of
 `cellIdentity_infiniteVolume_second`. -/
 theorem cellIdentity_infiniteVolume_second_of_derivedOver (hsimple : G.IsSimple)
     (hL : 49 ≤ S.cubeSystem.L) (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
-    (hm : ∀ a j (hj : j < S.k), (Rs a).HasMatchingStep (Rs (a + 1)) hj)
-    (hop : ∀ a j (hj : j < S.k), (Rs a).OperationAgrees (Rs (a + 1)) hj)
-    {n : ℕ} (hnk : n ≤ S.k) {j : ℕ} (hj : j < S.k) (hjn : j + 1 ≤ n)
+    {n : ℕ} (hnk : n ≤ S.k)
+    (hm : ∀ a i (hi : i < n), (Rs a).HasMatchingStep (Rs (a + 1)) (hi.trans_le hnk))
+    (hop : ∀ a i (hi : i < n), (Rs a).OperationAgrees (Rs (a + 1)) (hi.trans_le hnk))
+    {j : ℕ} (hj : j < S.k) (hjn : j + 1 ≤ n)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace S.cubeSystem.L} (hP₀ : P₀.Good)
     {βd Br : ℝ} {mc : ℕ} (hd : βd ≤ P₀.βb) (hP : ∀ m, (Rs m).Φ.Pd.HasNumbers P₀ βd Br mc)
     (hmin : ∀ m, (Rs m).Φ.c.minimiser.IsMinimalOrbit (Rs m).Φ.c.hr (Rs m).Φ.c.hG)
-    {α₀ α₁ E₀ κ β : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
+    {α₀ α₁ E₀ κ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
     (hn : ∀ m, (Rs m).Φ.c.ᾱ₀ = α₀ ∧ (Rs m).Φ.c.ᾱ₁ = α₁ ∧ (Rs m).Φ.c.κ = κ ∧
       (Rs m).Φ.ref = (Rs 0).Φ.ref) (hδ : (S.cubeSystem.M : ℝ)⁻¹ ≤ (Rs 0).Φ.ref.δ₆)
     (hE : ∀ m, (Rs m).Φ.c.Ec (j + 1) = E₀)
-    (hβ : ∀ m, ((Rs m).density n hnk).density.couplings.βc (j + 1) = β)
     {ρ : ℝ} (hρ : 0 < ρ)
-    (w : ∀ m, (Rs m).StepWitness hj)
     (hder : ∀ m, ∀ X ∈ Cubes.domains (((S.cover m).cubeSystem).pi (j + 1) hj).num,
       ∀ {v : Form1 N (S.cover m).cubeSystem.size × Form1 N (S.cover m).cubeSystem.size},
       IsNearSize G (S.cover m).cubeSystem.toScales
@@ -152,12 +175,13 @@ theorem cellIdentity_infiniteVolume_second_of_derivedOver (hsimple : G.IsSimple)
     ∃ H : Finset (Fin 4 → ℤ) → ℂ,
       (∀ X, ∀ᶠ m in atTop, (((Rs m).density n hnk).density.couplings.Ec (j + 1) hj).affineCellTerm
         (Rs m).Φ.c.hG (S.cubeSystem.spacing 0) b o F F' X = H X) ∧
-      HasSum H ((β : ℂ) * ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) :=
-  cellIdentity_infiniteVolume_second hsimple hL Rs hm hop hnk hj hjn hP₀ hd hP hmin ha ha' hκ hn hδ
-    hE hβ hρ
-    (fun m X hX _ hv ↦ (w m).derivedOver_subset_density_openOver hnk hjn X (hder m X hX hv))
-    hcov href b o ho F F' hF hF' hs hs'
+      HasSum H ((((Rs 0).density n hnk).density.couplings.βc (j + 1) : ℂ) *
+        ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
+          ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
+  refine cellIdentity_infiniteVolume_second hsimple hL Rs hnk hm hop hj hjn hP₀ hd hP hmin ha ha' hκ
+    hn hδ hE hρ (fun m X hX _ hv ↦ ?_) hcov href b o ho F F' hF hF' hs hs'
+  obtain ⟨s⟩ := hm m j hjn
+  exact s.left.derivedOver_subset_density_openOver hnk hjn X (hder m X hX hv)
 
 end ParameterConstants.TubeSetting.HistoryRun
 
