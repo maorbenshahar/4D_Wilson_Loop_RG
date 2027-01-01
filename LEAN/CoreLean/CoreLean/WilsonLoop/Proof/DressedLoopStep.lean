@@ -104,6 +104,8 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
 (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`), and the induction is
 `exists_isEnsembleFullyDressedAt`; the class of [WL] at every step follows by forgetting
 (`exists_isEnsembleDressedAt`), whose docstring discusses the quantifiers and the hypotheses.
+The old and new forms, including their flat witnesses, satisfy
+`FullDressedLoopForm.IsFullyDressedAtEndpoint` with `θ(W) = ν σ(W)/16` for every group `W`.
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
 1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
@@ -161,6 +163,8 @@ the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-re
 production and the vanishing of the deviation species at the reference data, which are the strong
 class (`FullDressedLoopForm.IsFullyDressed`), and `prop:old-regions`(ii) at the step `n`, which is
 the flat clause of step 8 (`TubeSetting.HasEnsembleFlatRegularParts`).
+Following `sec:assembly`, we assume the endpoint `θ(W) = ν σ(W)/16` for every group of the old
+forms and their flat witnesses and require it of the new ones (`IsFullyDressedAtEndpoint`).
 
 **The normalisation** ([WL] `def:step-factor`, `eq:recover-step`, `sec:normalisation`).
 `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v + Σ_c z_{v_c,w_c})` with coefficients
@@ -201,6 +205,7 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 /-- [WL] `thm:inductive-step`, `app:conditions`. Fix the reserve with `Λ_*` and choose the word
 rate in terms of the density rate for `eq:count-conditions` before imposing Core `def:block-size`
 through the construction threshold. The common family and the four cases of `RegroupingCases`
+with old and new forms in `IsFullyDressedAtEndpoint` (`θ(W) = ν σ(W)/16` for every group `W`)
 remain open. -/
 theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
