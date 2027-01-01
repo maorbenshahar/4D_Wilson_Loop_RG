@@ -127,6 +127,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
@@ -1002,13 +1003,15 @@ theorem twoRunInputs_change_of_base : True := by
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
 from `eq:production-distance` on the common graph of `lem:matched-intervals`, and the sum of
-`eq:attached-distance` at a young birth.
+`eq:attached-distance` at a young birth. The rate `w` in these sums is that of
+`lem:young-constants`, whose sums over the orders are cited here too.
 
 Shared by `exists_regroupingCases` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_stopped_word : True := by
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
   have _ := @ComparisonScales.eventually_sum_le_loopNumber
+  have _ := @twoRunInputs_comparison_weights
   trivial
 
 /-- Supplement `eq:loop-windows` for the constant exponents and the recent cross and wrapping
