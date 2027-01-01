@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
+import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
@@ -517,6 +518,9 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @norm_bondProduct_apply_le
   have _ := @ParameterFamilies.gradientValue_eq_products
   have _ := @ParameterFamilies.norm_gradientValue_sub_transposes_le
+  -- The two transposes `𝔇(A')ᵀ μ₁` and `𝔇₃(A')ᵀ μ₂` of the value entry in `eq:two-run-gradients`.
+  have _ := @TwoRunStep.exists_value_liftTranspose_le
+  have _ := @TwoRunStep.exists_value_liftTranspose_le_A
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
