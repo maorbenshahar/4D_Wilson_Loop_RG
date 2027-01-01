@@ -3322,6 +3322,7 @@ public import CoreLean.WilsonLoop.Core.SignedPermSequenceAverages
 public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.SingleMark
 public import CoreLean.WilsonLoop.Core.SingularFactorTwist
+public import CoreLean.WilsonLoop.Core.SiteBoxOscillation
 public import CoreLean.WilsonLoop.Core.SiteConditions
 public import CoreLean.WilsonLoop.Core.SiteCutoff
 public import CoreLean.WilsonLoop.Core.SiteDistanceBoundary
