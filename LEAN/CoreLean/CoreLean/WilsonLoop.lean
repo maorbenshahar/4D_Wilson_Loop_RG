@@ -5865,6 +5865,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
@@ -6143,6 +6144,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionBounds
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
+public import CoreLean.WilsonLoop.Proof.ProductionNearOne
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 public import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 public import CoreLean.WilsonLoop.Proof.RGExistence
