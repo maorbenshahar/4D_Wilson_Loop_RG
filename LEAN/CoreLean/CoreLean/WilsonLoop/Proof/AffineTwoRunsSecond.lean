@@ -84,6 +84,8 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL
   have _ := @RegularFamily.mixedAffineForm_self
   have _ := @exists_norm_cellEnergy_le
   have _ := @affineActionHessian_eq
+  -- the first conjunct, under the hypotheses of this theorem
+  have _ := @exists_eventually_affineCellTerm_eq
   sorry
 
 end CoreLean.WilsonLoop
