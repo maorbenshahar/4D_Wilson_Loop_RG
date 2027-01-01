@@ -1284,6 +1284,7 @@ public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 public import CoreLean.WilsonLoop.Core.DivergenceRelations
 public import CoreLean.WilsonLoop.Core.DivergenceSizeConj
+public import CoreLean.WilsonLoop.Core.DivergenceTranspose
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.DomainChange
 public import CoreLean.WilsonLoop.Core.DomainChangeClasses
@@ -2852,8 +2853,10 @@ public import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 public import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 public import CoreLean.WilsonLoop.Core.ParameterGradientFormula
 public import CoreLean.WilsonLoop.Core.ParameterGradientLocal
+public import CoreLean.WilsonLoop.Core.ParameterGradientValue
 public import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 public import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
+public import CoreLean.WilsonLoop.Core.ParameterLineariseReal
 public import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParameterRemainderRows
@@ -6145,4 +6148,3 @@ public import CoreLean.WilsonLoop.Sanity.Square
 public import CoreLean.WilsonLoop.Statement
 
 @[expose] public section
-
