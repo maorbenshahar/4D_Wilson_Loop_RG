@@ -48,8 +48,8 @@ variable {h m k j : ℕ}
 /-- **An extension of a field from the collar of the cut-off domain** (Supplement
 `def:two-local-sequences`(iii), `prop:form-defect`): `U'` is unitary on the whole torus, agrees
 with `U` on the bonds of `Y` and has plaquettes at most `ω` there. The set `Y` contains the sites
-within `12L` of the blocks of `D`, and `W` is the average of `U'` at the coarse bonds whose blocks
-lie in `Y`. -/
+within `12L` of the centres of the blocks of `D`, where `L = 2h + 1`, and `W` is the average of `U'`
+at the bonds from `y` if `Y` contains the sites within `3h + 1` of the centre of `y`. -/
 structure IsCollarExtension (U U' : Config N (nn h m k j)) (W : Config N (nn h m k (j + 1)))
     (D : Set (Site (nn h m k (j + 1)))) (Y : Finset (Site (nn h m k j))) (ω : ℝ) : Prop where
   eqOn : EqOnBondsIn Y U U'
