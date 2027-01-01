@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.IntGeometricTail
 public import CoreLean.WilsonLoop.Proof.StepFactor
 
 /-!
@@ -28,46 +29,21 @@ open Finset
 
 namespace CoreLean.WilsonLoop
 
-/-- The two rays of the window in [WL] `eq:corner-tail-sum`, numbered from the corner. -/
-private theorem sum_Ico_eq_sum_rays {E : Type*} [AddCommMonoid E] (f : ℤ → E) (p q : ℕ) :
-    ∑ b ∈ Ico (-(p : ℤ)) q, f b =
-      (∑ b ∈ range q, f b) + ∑ b ∈ range p, f (-(b + 1)) := by
-  rw [← Ico_union_Ico_eq_Ico (show -(p : ℤ) ≤ 0 by omega) (show (0 : ℤ) ≤ q by omega),
-    sum_union (Ico_disjoint_Ico_consecutive _ _ _), add_comm]
-  congr 1
-  · symm
-    refine sum_bij' (fun b _ ↦ (b : ℤ)) (fun z _ ↦ z.toNat) ?_ ?_ ?_ ?_ (fun _ _ ↦ rfl)
-    all_goals simp only [mem_range, mem_Ico]; intros; omega
-  · symm
-    refine sum_bij' (fun b _ ↦ -((b : ℤ) + 1)) (fun z _ ↦ (-z - 1).toNat)
-      ?_ ?_ ?_ ?_ (fun _ _ ↦ rfl)
-    all_goals simp only [mem_range, mem_Ico]; intros; omega
+@[deprecated (since := "2027-01-01")]
+private alias sum_Ico_eq_sum_rays := Finset.sum_Ico_int_eq_sum_rays
 
-/-- [WL] `eq:corner-tail-sum` for a series in a complete normed additive group.
-The first omitted indices are `q` and `-(p + 1)`. -/
+/-- [WL] `eq:corner-tail-sum` with a common lower bound `s` on the distances
+`q` and `p + 1` of the first omitted indices from the corner. -/
 theorem norm_tsum_sub_sum_Ico_le {E : Type*} [NormedAddCommGroup E] [CompleteSpace E]
     {f : ℤ → E} {B y : ℝ} (hy₀ : 0 ≤ y) (hy : y < 1)
     (hf : ∀ b, ‖f b‖ ≤ B * y ^ b.natAbs) {p q s : ℕ} (hp : s ≤ p + 1) (hq : s ≤ q) :
     ‖∑' b, f b - ∑ b ∈ Ico (-(p : ℤ)) q, f b‖ ≤ 2 * B * y ^ s / (1 - y) := by
   have hB : 0 ≤ B := by simpa using (norm_nonneg _).trans (hf 0)
-  have h₁ : ∀ n : ℕ, ‖f n‖ ≤ B * y ^ n := fun n ↦ by simpa using hf n
-  have h₂ : ∀ n : ℕ, ‖f (-(n + 1))‖ ≤ B * y * y ^ n := by
-    intro n
-    rw [mul_assoc, ← pow_succ']
-    simpa only [Int.natAbs_neg, ← Nat.cast_add_one, Int.natAbs_natCast] using hf (-(n + 1))
-  have hgeo := summable_geometric_of_lt_one hy₀ hy
-  have hpos := (hgeo.mul_left B).of_norm_bounded h₁
-  have hneg := (hgeo.mul_left (B * y)).of_norm_bounded h₂
-  have htail {k : ℕ} (hk : s ≤ k) : B * y ^ k / (1 - y) ≤ B * y ^ s / (1 - y) :=
-    div_le_div_of_nonneg_right
-      (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hy₀ hy.le hk) hB) (sub_nonneg.mpr hy.le)
-  have hn := norm_sub_le_of_geometric_bound_of_hasSum hy h₂ hneg.hasSum p
-  rw [mul_assoc, ← pow_succ'] at hn
-  rw [norm_sub_rev, sum_Ico_eq_sum_rays, tsum_of_nat_of_neg_add_one hpos hneg,
-    add_sub_add_comm, mul_assoc 2, mul_div_assoc 2, two_mul]
-  exact (norm_add_le _ _).trans (add_le_add
-    ((norm_sub_le_of_geometric_bound_of_hasSum hy h₁ hpos.hasSum q).trans (htail hq))
-    (hn.trans (htail hp)))
+  refine (norm_tsum_sub_sum_Ico_le_of_geometric hy₀ hy hf p q).trans ?_
+  refine div_le_div_of_nonneg_right ?_ (sub_nonneg.mpr hy.le)
+  rw [mul_comm 2 B, mul_assoc, two_mul]
+  exact mul_le_mul_of_nonneg_left
+    (add_le_add (pow_le_pow_of_le_one hy₀ hy.le hq) (pow_le_pow_of_le_one hy₀ hy.le hp)) hB
 
 /-- Sum the pointwise errors in [WL] `eq:density-comparison` along a finite interval. -/
 private theorem norm_sum_range_sub_sum_le {E : Type*} [SeminormedAddCommGroup E]
@@ -84,7 +60,7 @@ private theorem norm_sum_rays_sub_tsum_le {E : Type*} [NormedAddCommGroup E] [Co
     ‖(∑ b ∈ range q, g b) + (∑ b ∈ range p, h b) - ∑' b, f b‖ ≤
       q * δ + p * δ + 2 * B * y ^ s / (1 - y) := by
   have ht := norm_tsum_sub_sum_Ico_le hy₀ hy hf hp hq
-  rw [norm_sub_rev, sum_Ico_eq_sum_rays] at ht
+  rw [norm_sub_rev, sum_Ico_int_eq_sum_rays] at ht
   rw [← sub_add_sub_cancel _ ((∑ b ∈ range q, f b) + ∑ b ∈ range p, f (-(b + 1)))]
   refine (norm_add_le _ _).trans (add_le_add ?_ ht)
   rw [add_sub_add_comm]
