@@ -98,16 +98,6 @@ variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem} (ϱ : Density C G n)
 local notation "𝔈ₙ" => DensityExpansion.toTermExpansion (Density.toDensityExpansion ϱ)
 local notation "Fₙ" => Density.historyKeyOf ϱ hn R
 
-/-- The factors `e^{C_w P(X)}` with the volumes of the key of a term are those with the volumes of
-its history ([WL] `eq:history-quantities`, `eq:attached-weight`). -/
-theorem prod_exp_counts_historyKeyOf (i : ϱ.Index) (Cw : ℝ) :
-    ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
-        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).volume) =
-      ∏ X : (ϱ.term i).label.largeComponents,
-        Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)) :=
-  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : HistoryCounts ↦ Real.exp (Cw * c.volume))
-    (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
-
 /-- **The numerator of a history key from a summed loop** ([WL] `lem:term-bound` with the volumes of
 `eq:history-quantities`, for the keys of Supplement `S-def:matched-terms`(iii)): if `W'` has the
 sums of `W` over the terms with the same label, births and history volumes, and satisfies on the

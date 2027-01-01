@@ -6,6 +6,7 @@ public import CoreLean.RetainedConstraintRemainder
 public import CoreLean.RetainedDivergenceFixedPoints
 public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.ChartSource
+import CoreLean.WilsonLoop.Core.SeqDomSeparation
 
 /-!
 # A source through the derivative of the chart, uniformly — `lem:chart-source`
@@ -60,7 +61,7 @@ omit [NeZero N] in
 /-- The size of the separation, from `M ≥ L²` and `R ≥ 21L`. -/
 theorem eight_mul_sq_le_separation (hm : 2 ≤ S.mM) (hR : 21 * S.L ≤ S.R) :
     8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM :=
-  Nat.mul_le_mul (by have := S.three_le_L; omega) (Nat.pow_le_pow_right S.Lpos hm)
+  S.eight_mul_sq_le_RM hm (by have := S.Lpos; omega)
 
 /-- A radius `a` which satisfies the conditions of `LinearisingTransposeBounds.of_pairAt` and of
 `LinearisingTransposeBounds.chart_source`. -/
