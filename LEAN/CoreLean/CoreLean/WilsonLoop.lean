@@ -5697,6 +5697,7 @@ public import CoreLean.WilsonLoop.Proof.PreGroupingTerms
 public import CoreLean.WilsonLoop.Proof.ProductMeasure
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+public import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
