@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Constructions.PiExistsMem
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Basic
+import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 
 /-!
 # A lower integral supported where at least one coordinate lies in a set
@@ -45,15 +46,11 @@ theorem MeasureTheory.MeasurePreserving.lintegral_le_of_exists_mem_pi
   let A : Set (ι → α) := {x | ∃ i, x i ∈ s}
   have hA : (Measure.pi fun _ : ι ↦ μ) A ≤ Fintype.card ι * μ s := by
     simpa [A] using Measure.pi_setOf_forall_mem_and_exists_mem_le (ι := ι) μ Set.univ s
-  have hle : w ≤ (f ⁻¹' A).indicator 1 := by
-    intro z
+  refine (lintegral_le_meas (s := f ⁻¹' A) ?_ ?_).trans ((hf.measure_preimage_le A).trans hA)
+  · intro z
     by_cases hz : w z = 0
     · simp [hz]
-    obtain ⟨hbound, hi⟩ := hw z hz
-    rw [Set.indicator_of_mem (show z ∈ f ⁻¹' A from hi)]
-    exact hbound
-  calc
-    ∫⁻ z, w z ∂ν ≤ ν (f ⁻¹' A) :=
-      (lintegral_mono hle).trans (lintegral_indicator_one_le _)
-    _ ≤ (Measure.pi fun _ : ι ↦ μ) A := hf.measure_preimage_le A
-    _ ≤ _ := hA
+    exact (hw z hz).1
+  · intro z hz
+    by_contra hne
+    exact hz (hw z hne).2

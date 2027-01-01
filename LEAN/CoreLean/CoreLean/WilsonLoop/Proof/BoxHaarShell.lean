@@ -12,10 +12,10 @@ public import CoreLean.WilsonLoop.GaugeGroup.LogChartAnalytic
 
 In the proof of Supplement `eq:excess-tests` the sharp box test of Core
 `def:box-fluctuation`(iv) can change at a bond where the logarithm of the relative field
-lies in the closed shell `[δ, δ + η]` in operator norm. After conditioning on the exterior
-field and the tree bonds, the gauge at each endpoint and the reference field are fixed.
-The remaining variables have product Haar measure. The right multiplier below includes
-the inverse reference field.
+lies in the closed shell `[δ, δ + η]` in operator norm. In that proof, conditioning on the
+exterior field and the tree bonds fixes the endpoint gauges and the reference field.
+Here we assume product Haar measure on the nontree bonds with fixed left and right
+multipliers. The right multiplier includes the inverse reference field.
 
 ## Main statements
 
@@ -26,9 +26,10 @@ the inverse reference field.
 
 ## Implementation notes
 
-We take the product measure, the fixed multipliers and the shell condition on the support
-of the weight as inputs. No choice of maximising bond is needed. The other bonds have
-total mass one. We use the lower integral so the weight need not be measurable.
+The application must derive the product law by conditioning, bound the weight by one
+and locate a bond in the shell using the displacement of the sharp test. We sum over
+all possible positions. The other bonds have total mass one. The lower integral needs
+no measurability of the weight.
 
 The logarithm radius `r` ensures that the series gives a Lie algebra coordinate.
 The separate bound `δ + η ≤ a < log 2` keeps that coordinate in the injectivity ball
@@ -122,12 +123,11 @@ theorem haar_setOf_log_mem_shell_le (hr : G.IsLogRadius r) (hδ : 0 < δ) (hη :
 variable {ι : Type*} [Fintype ι]
 
 /-- **The box shell under translated product Haar measure** (Supplement, the proof of
-`eq:excess-tests`). For fixed left and right multipliers on the nontree bonds, suppose
-that wherever `w` is nonzero it is at most one and some translated bond is in the
-logarithm ball with logarithm norm in `[δ, δ + η]`. The lower integral costs at most
-the one-bond bound per possible position. The shell condition is assumed here
-(expected from the sharp test displacement in the proof of `eq:excess-tests`).
-No condition is required on the other bonds. -/
+`eq:excess-tests`). We assume product Haar measure on the nontree bonds and fixed
+multipliers `u` and `v`. Wherever `w z ≠ 0`, we assume both `w z ≤ 1` and the existence
+of a translated bond `u i * z i * v i` in the logarithm ball of radius `r` with logarithm
+norm in the closed shell `[δ, δ + η]`. The lower integral is at most the one-bond bound
+times the number of possible positions. The other bonds are unrestricted. -/
 theorem lintegral_haar_le_of_exists_log_mem_shell (r δ η a : ℝ) (u v : ι → G.carrier)
     (hr : G.IsLogRadius r) (hδ : 0 < δ) (hη : 0 ≤ η) (hle : δ + η ≤ a) (ha : a < Real.log 2)
     (w : (ι → G.carrier) → ℝ≥0∞)
