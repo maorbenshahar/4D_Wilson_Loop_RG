@@ -4,9 +4,11 @@ public import CoreLean.WilsonLoop.Core.MovedImageCurvature
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.LAStepTop
 import CoreLean.WilsonLoop.Core.CurrentRemainderOn
+import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
+import CoreLean.WilsonLoop.Core.DomainCellUnion
 import CoreLean.WilsonLoop.Core.RegularAverageSecondValues
 import CoreLean.WilsonLoop.Core.SourceMapLocality
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
@@ -18,6 +20,16 @@ Supplement `lem:moved-image`. Compare the pull-back of a real field and its curr
 the current of the pulled field. The two errors are the divergence of the curvature
 difference and the difference of the transport corrections. Subtraction gives the
 comparison for `eq:moved-forms`.
+
+## Main definitions
+
+* `IsRealDivergenceFormsOn`: forms `(K, ψ, p)` with values in `𝔤` and the five numbers at most `γ`.
+
+## Main statements
+
+* `exists_transportDefect_frames`: the patch gauges and local products for `p^δ` (open).
+* `exists_pullForms_second_sub_current`: the comparison for one field.
+* `exists_pullForms_second_movedPair_sub`: the comparison for the two endpoints of a move.
 -/
 
 @[expose] public section
@@ -48,12 +60,49 @@ def imageSize (A : SeqDom) (j : ℕ) (β C r : ℝ) : ℝ :=
 variable {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
   {U : Config N (Fine s.fine)}
 
+attribute [local instance] ChangeOfBase.neZero_hS ChangeOfBase.neZero_mT
+
 local notation "grid[" S "]" => ChangeOfBase.grid (hS S) (SeqDom.mT S) (SeqDom.k S)
+
+/-- The forms `𝔰 = (K, ψ, p)` of run A in Supplement `lem:moved-image`, with one number `γ`:
+`K` and `ψ` have their values in `𝔤` at the sites within one step of `X`, `p` has its values in
+`𝔤` and `a_j³ ‖p‖ ≤ γ` at all bonds with the first end in `X`, and the five numbers of
+`f_𝔰 = D^*K + Dψ + p` on `X` are at most `γ` (`DivergenceFormsOn`, whose numbers of `p` are read
+at the interior bonds only). The `0`-form of `E` is not restricted. -/
+structure IsRealDivergenceFormsOn (hG : G.LieInput) (β : ℝ) (X : Set (Tor (ellT A.L A.mT)))
+    (V : Config N (Fine A)) (j : ℕ) (γ : ℝ) (E : BaseForms N A) : Prop where
+  K_mem : ∀ μ ν x, (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) → E.K μ ν x ∈ G.lie
+  ψ_mem : ∀ x, (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) → E.ψ x ∈ G.lie
+  p_mem : ∀ μ, ∀ x ∈ fineSet A X, E.p μ x ∈ G.lie
+  p_le : ∀ μ, ∀ x ∈ fineSet A X, sp A.L A.k j ^ 3 * ‖E.p μ x‖ ≤ γ
+  forms : DivergenceFormsOn A hG β X V j γ (E.second V) E.K E.ψ E.p
+
+/-- The forms of a difference, as `𝔰_δ` in Supplement `lem:moved-image` at two points. -/
+theorem IsRealDivergenceFormsOn.comb_neg_one {hG : G.LieInput} {β γ δ : ℝ}
+    {X : Set (Tor (ellT A.L A.mT))} {V : Config N (Fine A)} {j : ℕ} {D E : BaseForms N A}
+    (hD : IsRealDivergenceFormsOn hG β X V j γ D) (hE : IsRealDivergenceFormsOn hG β X V j δ E) :
+    IsRealDivergenceFormsOn hG β X V j (γ + δ) (D.comb (-1) E) where
+  K_mem μ ν x hx := by
+    simp only [BaseForms.comb, neg_one_smul, ← sub_eq_add_neg]
+    exact (G.lieSubmodule hG).sub_mem (hD.K_mem μ ν x hx) (hE.K_mem μ ν x hx)
+  ψ_mem x hx := by
+    simp only [BaseForms.comb, neg_one_smul, ← sub_eq_add_neg]
+    exact (G.lieSubmodule hG).sub_mem (hD.ψ_mem x hx) (hE.ψ_mem x hx)
+  p_mem μ x hx := by
+    simp only [BaseForms.comb, neg_one_smul, ← sub_eq_add_neg]
+    exact (G.lieSubmodule hG).sub_mem (hD.p_mem μ x hx) (hE.p_mem μ x hx)
+  p_le μ x hx := by
+    simp only [BaseForms.comb, neg_one_smul, ← sub_eq_add_neg]
+    refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _)
+      (pow_nonneg (Lattices.sp_pos A.Lpos j).le 3)).trans ?_
+    rw [mul_add]
+    exact add_le_add (hD.p_le μ x hx) (hE.p_le μ x hx)
+  forms := by simpa only [norm_neg, norm_one, one_mul] using hD.forms.comb (-1) hE.forms
 
 omit [NeZero N] in
 /-- Apply Supplement `lem:tensor-divergence`(iii) with real Lie algebra values to all
-the cells of a domain, keeping the boundary values of the last form. -/
-private theorem exists_image_forms [NeZero (hS A)] [NeZero A.mT] (hG : G.LieInput)
+the cells of a domain, keeping the values of the forms at the boundary. -/
+private theorem exists_image_forms (hG : G.LieInput)
     (hL : 28 ≤ A.L) (hj₀ : 1 ≤ j) (hj : j ≤ A.k)
     (hd : (grid[A].cells j hj).IsUnion (finFine A X))
     {V : Config N (Fine A)} {g : Form1 N (Fine A)}
@@ -63,11 +112,9 @@ private theorem exists_image_forms [NeZero (hS A)] [NeZero A.mT] (hG : G.LieInpu
       HasTensorFrame (S := grid[A]) G G.lie j V g
         ((grid[A].cells j hj).tensorPatch (finFine A X) q) 1 B (a0 A / sp A.L A.k j)) :
     ∃ E : BaseForms N A,
-      (∀ μ x, x ∈ fineSet A X → g μ x = E.second V μ x ∧ E.p μ x ∈ G.lie ∧
-        sp A.L A.k j ^ 3 * ‖E.p μ x‖ ≤
-          tensorDivergenceSize grid[A] j β 1 B (a0 A / sp A.L A.k j)) ∧
-      DivergenceFormsOn A hG β X V j (tensorDivergenceSize grid[A] j β 1 B
-        (a0 A / sp A.L A.k j)) (E.second V) E.K E.ψ E.p := by
+      (∀ μ, ∀ x ∈ fineSet A X, g μ x = E.second V μ x) ∧
+      IsRealDivergenceFormsOn hG β X V j
+        (tensorDivergenceSize grid[A] j β 1 B (a0 A / sp A.L A.k j)) E := by
   have ht := Lattices.sp_pos (k := A.k) A.Lpos j
   have h₀ := a0_pos A
   have hs : 6 ≤ (grid[A].cells j hj).side := by
@@ -85,13 +132,18 @@ private theorem exists_image_forms [NeZero (hS A)] [NeZero A.mT] (hG : G.LieInpu
     positivity
   have hD := (hF.isFormOf (G := G) fun _ ↦ GaugeGroup.lie_subset_lieC).divergenceFormsOn_of_subset
     hsize hγ hG (X := X) (fun _ hx ↦ mem_finFine.2 hx)
-  refine ⟨{ A := 0, K := F.K, ψ := F.ψ, p := F.p }, fun μ x hx ↦ ?_, hD⟩
+  rw [ChangeOfBase.grid_spacing_seq] at hp
+  refine ⟨{ A := 0, K := F.K, ψ := F.ψ, p := F.p }, fun μ x hx ↦ ?_,
+    { K_mem := fun μ ν x ⟨x', hx', hd⟩ ↦
+        hF.K_mem x (mem_siteNbhd.2 ⟨x', mem_finFine.2 hx', hd⟩) μ ν
+      ψ_mem := fun x ⟨x', hx', hd⟩ ↦ hF.ψ_mem x (mem_siteNbhd.2 ⟨x', mem_finFine.2 hx', hd⟩)
+      p_mem := fun μ x hx ↦ hF.p_mem x (mem_finFine.2 hx) μ
+      p_le := fun μ x hx ↦ hp x (mem_finFine.2 hx) μ
+      forms := hD }⟩
   have hx' := mem_finFine.2 hx
   have he := hF.eq x hx' μ
-  rw [CubeGrid.sum_tensorPartition hd hs (subset_siteNbhd _ 1 hx'), one_smul,
+  rwa [CubeGrid.sum_tensorPartition hd hs (subset_siteNbhd _ 1 hx'), one_smul,
     ChangeOfBase.grid_spacing_zero_seq] at he
-  rw [ChangeOfBase.grid_spacing_seq] at hp
-  exact ⟨he, hF.p_mem x hx' μ, hp x hx' μ⟩
 
 /-- The correction `p^δ` in Supplement `lem:moved-image`, before applying
 `lem:tensor-divergence`(iii). -/
@@ -116,25 +168,22 @@ theorem second_realPull (s : A.IsLocalShift) (hG : G.LieInput) (U : Config N (Fi
     pullForms_p, Pi.sub_apply, Pi.add_apply, Pi.zero_apply, add_zero, realForms]
   abel
 
-/-- The patch gauges and local products for `p^δ` in Supplement `lem:moved-image`.
-The grid and the one-site layer are those of `lem:tensor-divergence`(iii). -/
+/-- The patch gauges and local products for `p^δ` in Supplement `lem:moved-image`: for every
+cell `q` of side `a_j` in `X`, on the cells of `X` which touch `q`, `p^δ` is in one gauge the sum of
+the flat divergence of a tensor and of a form, both quadratic in `αr + ρ`. The grid and the
+one-site layer are those of `lem:tensor-divergence`(iii); `X` is a union of the cells by
+`isUnion_cells_finFine`. -/
 theorem exists_transportDefect_frames (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → 2 ≤ A.mT + A.k →
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
       ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (Fine s.fine)}
-        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → 0 ≤ ρ → αr + ρ ≤ c →
+        {αr ρ : ℝ} (h : IsRegularAverageSetting G s j X U αr), αr + ρ ≤ c →
       ∀ Z : Form1 N (Fine s.fine),
-      (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie) →
-      sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X) Z ≤ ρ →
-      sp s.fine.L s.fine.k (j + 1) ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ ρ →
-      ∀ [NeZero (hS A)] [NeZero A.mT],
-      ∃ hj : j ≤ A.k,
-        (grid[A].cells j hj).IsUnion (finFine A X) ∧
-        ∀ q ∈ (grid[A].cells j hj).inner (finFine A X),
-          HasTensorFrame (S := grid[A]) G G.lie j
-            (s.twoRunAverage U) (s.transportDefect hG U Z)
-            ((grid[A].cells j hj).tensorPatch (finFine A X) q)
-            1 (C * (αr + ρ) ^ 2) (a0 A / sp A.L A.k j) := by
+      RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z →
+      ∀ q ∈ (grid[A].cells j h.le_k).inner (finFine A X),
+        HasTensorFrame (S := grid[A]) G G.lie j (s.twoRunAverage U) (s.transportDefect hG U Z)
+          ((grid[A].cells j h.le_k).tensorPatch (finFine A X) q)
+          1 (C * (αr + ρ) ^ 2) (a0 A / sp A.L A.k j) := by
   -- The transpose reads bonds and plaquettes inside the six-block collar. The
   -- field and gradient bounds must be read on a smaller set so that their cells fit.
   have _ := @exists_tensor_sub_transportCorrection
@@ -144,7 +193,7 @@ theorem exists_transportDefect_frames (hG : G.LieInput) (hGc : IsClosed G.mats)
 
 /-- Absorb the Schauder constant and the mesh error in the bound of
 Supplement `lem:moved-image`, uniformly in the exponent. -/
-private theorem imageSize_bound [NeZero (hS A)] [NeZero A.mT] {β C D r : ℝ}
+private theorem imageSize_bound {β C D r : ℝ}
     (j : ℕ) (hC : 0 ≤ C) (hD : 0 ≤ D) (hβ : β ∈ Ioo (0 : ℝ) 1) :
     2 * (C * r ^ 2) * (a0 A / sp A.L A.k j) ^ (1 - β) +
       tensorDivergenceSize grid[A] j β 1 (D * r ^ 2) (a0 A / sp A.L A.k j) ≤
@@ -177,60 +226,62 @@ private theorem imageSize_bound [NeZero (hS A)] [NeZero A.mT] {β C D r : ℝ}
     _ = _ := by ring
 
 /-- The one-field estimate of Supplement `lem:moved-image`, quadratic in `αr + ρ` and
-valid for each `0 < β < 1`. The equation and the bound on `p` include boundary bonds. -/
+valid for each `0 < β < 1`. The forms `K` and `ψ` have their values in `𝔤` at the sites within one
+step of `X`. The equation, the real values and the bound of `p` include the bonds whose second end
+lies outside `X`. -/
 theorem exists_pullForms_second_sub_current (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → 2 ≤ A.mT + A.k →
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
       ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (Fine s.fine)}
-        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → 0 ≤ ρ → αr + ρ ≤ c →
+        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → αr + ρ ≤ c →
       ∀ Z : Form1 N (Fine s.fine),
-      (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie) →
-      sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X) Z ≤ ρ →
-      sp s.fine.L s.fine.k (j + 1) ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ ρ →
+      RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z →
       ∀ {β : ℝ}, β ∈ Ioo (0 : ℝ) 1 →
       (∃ E : BaseForms N A,
-        (∀ μ x, x ∈ fineSet A X →
+        (∀ μ, ∀ x ∈ fineSet A X,
           (s.realPull hG U Z).second (s.twoRunAverage U) μ x =
             current (aC A) hG ((s.realPull hG U Z).cfg (s.twoRunAverage U)) μ x +
-              E.second (s.twoRunAverage U) μ x ∧
-          E.p μ x ∈ G.lie ∧ sp A.L A.k j ^ 3 * ‖E.p μ x‖ ≤ imageSize A j β C (αr + ρ)) ∧
-        DivergenceFormsOn A hG β X (s.twoRunAverage U) j (imageSize A j β C (αr + ρ))
-          (E.second (s.twoRunAverage U)) E.K E.ψ E.p) ∧
+              E.second (s.twoRunAverage U) μ x) ∧
+        IsRealDivergenceFormsOn hG β X (s.twoRunAverage U) j (imageSize A j β C (αr + ρ)) E) ∧
       ∀ μ ν x, μ ≠ ν → (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) →
         sp A.L A.k j ^ 2 *
           ‖curv (aC A) hG ((s.realPull hG U Z).cfg (s.twoRunAverage U)) μ ν x‖ ≤
             C * (αr + ρ) := by
   obtain ⟨c, C, hc, hC, H⟩ := exists_realPull_curvature_le hG hGc L hL
   obtain ⟨d, D, hd, hD, T⟩ := exists_transportDefect_frames hG hGc L hL
-  obtain ⟨e, he, HV⟩ := IsRegularAverageSetting.exists_twoRunAverage_mem hGc L
+  obtain ⟨e, _, he, -, Hv⟩ := exists_realPull_values_near hG hGc L hL
   have := c0_pos
   have : 0 < m1 := by unfold m1; positivity
   refine ⟨min c (min d e), 2 * C + 2 ^ 24 * (1 + c0 * m1 * 20) * D,
     by positivity, by positivity, ?_⟩
-  rintro A s rfl hmk j X U αr ρ h hρ hr Z hZ h₁ h₂ β hβ
-  let := ChangeOfBase.neZero_hS A
-  let := ChangeOfBase.neZero_mT A
-  have H' := H s rfl hmk h hρ (le_min_iff.1 hr).1 Z hZ h₁ h₂
+  rintro A s rfl j X U αr ρ h hr Z hZ β hβ
+  have H' := H s rfl h (le_min_iff.1 hr).1 Z hZ
   obtain ⟨hd', he'⟩ := le_min_iff.1 (le_min_iff.1 hr).2
-  obtain ⟨hj, hu, hf⟩ := T s rfl hmk h hρ hd' Z hZ h₁ h₂
+  have Hv' := Hv s rfl h he' Z hZ
+  have hρ := hZ.nonneg
+  have hj := h.le_k
   have hV (b) (hb : b ∈ bondsIn (siteNbhd (finFine A X) 1)) :
       s.twoRunAverage U b.1 b.2 ∈ G.carrier := by
-    obtain ⟨μ, x⟩ := b
-    obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS A) A.mT A.k 0) x
     obtain ⟨z, hz, hdist⟩ := mem_siteNbhd.1 (mem_bondsIn.1 hb).1
-    exact HV rfl h ((le_add_of_nonneg_right hρ).trans he') y
-      (mem_plusCollar_near (s := s) (y := y) ⟨z, mem_finFine.1 hz, hdist⟩) μ
-  obtain ⟨F, hF, hsize⟩ := exists_image_forms hG hL h.one_le hj hu hV
-    (by positivity : 0 ≤ D * (αr + ρ) ^ 2) hβ hf
+    obtain ⟨ν, hν⟩ := exists_ne b.1
+    exact ((Hv' b.1 ν b.2 hν.symm ⟨z, mem_finFine.1 hz, hdist⟩).1 _ _ (plaqBond_1 _ _ _)).1
+  obtain ⟨F, hF, hsize⟩ := exists_image_forms hG hL h.one_le hj
+    (isUnion_cells_finFine hj h.isLocDomain) hV
+    (by positivity : 0 ≤ D * (αr + ρ) ^ 2) hβ (T s rfl h hd' Z hZ)
   let V := s.twoRunAverage U
   let K := (s.realPull hG U Z).K - curv (aC A) hG ((s.realPull hG U Z).cfg V)
+  have hKm (μ ν x) (hx : ∃ x' ∈ fineSet A X, dinf x x' ≤ 1) : K μ ν x ∈ G.lie := by
+    refine (G.lieSubmodule hG).sub_mem (realPull_K_mem_lie h hG hZ.mem hx μ ν) ?_
+    rcases eq_or_ne μ ν with rfl | hne
+    · rw [curv_self]
+      exact G.zero_mem_lie
+    · exact curv_mem_lie_of_plaqBond hG (a0 A) fun κ z hz ↦
+        have hz' := (Hv' μ ν x hne hx).1 κ z hz
+        G.unitary _ (G.carrier.mul_mem (hz'.2.2 _) hz'.1)
   have hK := divergence_curvature_error (X := X) (K := K) (V := V) hG hj
     (fun b hb ↦ hV b (bondsIn_mono (subset_siteNbhd _ 1) hb))
     (by positivity : 0 ≤ C * (αr + ρ) ^ 2) hβ.1.le
-    (fun μ ν x hx ↦ (G.lieCSubmodule hG).sub_mem
-      (h.firstQ2_mem_lieC hG (K := (s.realForms hG U Z).K)
-        (fun _ _ ↦ (G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)) hx)
-      ((G.lieCSubmodule hG).smul_mem _ (proj_mem hG _)))
+    (fun μ ν x hx ↦ G.lie_subset_lieC (hKm μ ν x ⟨x, hx, by simp⟩))
     (fun μ ν x hx ↦ by
       have e := h.firstQ2_swap (K := (s.realForms hG U Z).K) (μ := μ) (ν := ν)
         (fun z _ ↦ congrFun (curv_antisymm _ hG _ μ ν) z) hx
@@ -246,13 +297,16 @@ theorem exists_pullForms_second_sub_current (hG : G.LieInput) (hGc : IsClosed G.
     simp only [Ds2LinearMap_apply] at e
     funext μ x
     simp only [BaseForms.second, e, Pi.add_apply, add_assoc]
-  refine ⟨⟨{ A := 0, K := K + F.K, ψ := F.ψ, p := F.p }, fun μ x hx ↦ ?_, ?_⟩, ?_⟩
-  · obtain ⟨eq, hm, hp⟩ := hF μ x hx
-    refine ⟨?_, hm, hp.trans ((le_add_of_nonneg_left hK.nonneg).trans hb)⟩
-    rw [← he, second_realPull, add_assoc]
-    simp only [Pi.add_apply, eq]
+  refine ⟨⟨{ A := 0, K := K + F.K, ψ := F.ψ, p := F.p }, fun μ x hx ↦ ?_,
+    { K_mem := fun μ ν x hx ↦ (G.lieSubmodule hG).add_mem (hKm μ ν x hx) (hsize.K_mem μ ν x hx)
+      ψ_mem := hsize.ψ_mem
+      p_mem := hsize.p_mem
+      p_le := fun μ x hx ↦ (hsize.p_le μ x hx).trans ((le_add_of_nonneg_left hK.nonneg).trans hb)
+      forms := ?_ }⟩, ?_⟩
+  · rw [← he, second_realPull, add_assoc]
+    simp only [Pi.add_apply, hF μ x hx]
     rfl
-  · have hsum := (hK.add hsize).mono_size hb
+  · have hsum := (hK.add hsize.forms).mono_size hb
     rw [zero_add, zero_add, he] at hsum
     exact hsum
   · intro μ ν x hne hx
@@ -320,33 +374,33 @@ private theorem pullForms_second_curvatureMove_sub (hG : G.LieInput) (F : BaseFo
         (isInteriorBond_of_dinf_up_add_two_le (mem_coarseSites.2 hx) i
           ((Nat.add_le_add_right hz 2).trans (by omega)))) μ
 
-/-- Supplement `lem:moved-image` for the forms of `lem:moved-families` at one real parameter.
-We use just the two field bounds of each endpoint and the size of the move on `X⁺`.
-The increment of currents is the one in `BaseForms.second_curvatureMove` for any coarse move
-taking the first pulled configuration to the second. -/
+/-- Supplement `lem:moved-image` for the forms of `lem:moved-families` at one real parameter: the
+pulled second entries of the two endpoints of a move differ by the difference of the currents of
+the two pulled configurations `V₁`, `V₂` and by `f_{𝔰_δ}`. The forms `𝔰_δ` have their values in `𝔤`
+(`IsRealDivergenceFormsOn`), and the curvature is bounded for both configurations. The hypotheses
+are the two field bounds of each endpoint and the size of the move on `X⁺`.
+
+The field `𝐀ᴾ` of the source, with `V₂ = e^{ia₀𝐀ᴾ}V₁`, and the second entry as that of the moved
+pair by `𝐀ᴾ` are in `exists_pullForms_second_eq_movedSecond`. -/
 theorem exists_pullForms_second_movedPair_sub (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → 2 ≤ A.mT + A.k →
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
       ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (Fine s.fine)}
-        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → 0 ≤ ρ → αr + ρ ≤ c →
+        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → αr + ρ ≤ c →
       ∀ (F : BaseForms N s.fine) (B : Form1 N (Fine s.fine)),
       sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X) B ≤ 1 / 8 →
       (∀ Z ∈ ({F.A, (F.curvatureMove hG U B).A} : Set (Form1 N (Fine s.fine))),
-        (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie) ∧
-        sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X) Z ≤ ρ ∧
-        sp s.fine.L s.fine.k (j + 1) ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ ρ) →
+        RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z) →
       ∀ {β : ℝ}, β ∈ Ioo (0 : ℝ) 1 →
       (∃ E : BaseForms N A,
-        (∀ μ x, x ∈ fineSet A X →
+        (∀ μ, ∀ x ∈ fineSet A X,
           (s.pullForms U (s.torusLiftT U) (F.curvatureMove hG U B)).second (s.twoRunAverage U) μ x =
             (s.pullForms U (s.torusLiftT U) F).second (s.twoRunAverage U) μ x +
             (current (aC A) hG
               ((s.realPull hG U (F.curvatureMove hG U B).A).cfg (s.twoRunAverage U)) μ x -
               current (aC A) hG ((s.realPull hG U F.A).cfg (s.twoRunAverage U)) μ x) +
-            E.second (s.twoRunAverage U) μ x ∧
-          E.p μ x ∈ G.lie ∧ sp A.L A.k j ^ 3 * ‖E.p μ x‖ ≤ imageSize A j β C (αr + ρ)) ∧
-        DivergenceFormsOn A hG β X (s.twoRunAverage U) j (imageSize A j β C (αr + ρ))
-          (E.second (s.twoRunAverage U)) E.K E.ψ E.p) ∧
+            E.second (s.twoRunAverage U) μ x) ∧
+        IsRealDivergenceFormsOn hG β X (s.twoRunAverage U) j (imageSize A j β C (αr + ρ)) E) ∧
       ∀ Z ∈ ({F.A, (F.curvatureMove hG U B).A} : Set (Form1 N (Fine s.fine))),
       ∀ μ ν x, μ ≠ ν → (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) →
         sp A.L A.k j ^ 2 *
@@ -354,37 +408,27 @@ theorem exists_pullForms_second_movedPair_sub (hG : G.LieInput) (hGc : IsClosed 
             C * (αr + ρ) := by
   obtain ⟨c, C, hc, hC, H⟩ := exists_pullForms_second_sub_current hG hGc L hL
   refine ⟨min c (1 / 8), C + C, by positivity, by positivity, ?_⟩
-  intro A s hL' hmk j X U αr ρ h hρ hr F B hB hZ β hβ
+  intro A s hL' j X U αr ρ h hr F B hB hZ β hβ
   obtain ⟨hrc, hr₁⟩ := le_min_iff.1 hr
+  have hF := hZ F.A (by simp)
   have H' (Z) (hz : Z ∈ ({F.A, (F.curvatureMove hG U B).A} : Set (Form1 N (Fine s.fine)))) :=
-    H s hL' hmk h hρ hrc Z (hZ Z hz).1 (hZ Z hz).2.1 (hZ Z hz).2.2 hβ
+    H s hL' h hrc Z (hZ Z hz) hβ
   obtain ⟨E, hE, he⟩ := (H' F.A (by simp)).1
   obtain ⟨D, hD, hd⟩ := (H' (F.curvatureMove hG U B).A (by simp)).1
   have hsum : imageSize A j β (C + C) (αr + ρ) =
       imageSize A j β C (αr + ρ) + imageSize A j β C (αr + ρ) := by
     simp only [imageSize, add_div, add_mul]
   rw [hsum]
-  refine ⟨⟨D.comb (-1) E, fun μ x hx ↦ ?_, ?_⟩, ?_⟩
-  · obtain ⟨h₁, hm, hn⟩ := hE μ x hx
-    obtain ⟨h₂, hm', hn'⟩ := hD μ x hx
-    have hp := F.pairOn_curvatureMove (U := U) hG hB
-      ((hZ F.A (by simp)).2.1.trans (by linarith [h.nonneg]))
+  refine ⟨⟨D.comb (-1) E, fun μ x hx ↦ ?_, hd.comb_neg_one he⟩, ?_⟩
+  · have hp := F.pairOn_curvatureMove (U := U) hG hB (hF.sup.trans (by linarith [h.nonneg]))
     have e := pullForms_second_curvatureMove_sub hG F B
       (fun i z hz ↦ congrArg (fun P ↦ P.1 ⟨(i, z), hz⟩) hp) μ x hx
-    rw [h₁, h₂] at e
-    rw [BaseForms.second_comb, neg_one_smul]
-    simp only [BaseForms.comb, neg_one_smul, ← sub_eq_add_neg]
-    refine ⟨?_, (G.lieSubmodule hG).sub_mem hm' hm, ?_⟩
-    · rw [sub_eq_iff_eq_add'.mp e]
-      abel
-    · refine (mul_le_mul_of_nonneg_left (norm_sub_le _ _)
-        (pow_nonneg (Lattices.sp_pos A.Lpos j).le 3)).trans ?_
-      rw [mul_add]
-      exact add_le_add hn' hn
-  · simpa only [norm_neg, norm_one, one_mul] using hd.comb (-1) he
+    rw [hE μ x hx, hD μ x hx] at e
+    rw [BaseForms.second_comb, neg_one_smul, ← sub_eq_add_neg, sub_eq_iff_eq_add'.mp e]
+    abel
   · intro Z hz μ ν x hμν hx
     exact ((H' Z hz).2 μ ν x hμν hx).trans (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_right hC) (add_nonneg h.nonneg hρ))
+      (le_add_of_nonneg_right hC) (add_nonneg h.nonneg hF.nonneg))
 
 end Lattices.SeqDom.IsLocalShift
 
