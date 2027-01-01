@@ -1,8 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
-import CoreLean.WilsonLoop.Core.SourceMapNorm
-import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
+public import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 
 /-!
 # The averages of a regular gauge field: the transpose of the lift
@@ -12,8 +11,6 @@ of `X⁺`, to forms of run A bounded on the interior bonds of `X`, up to a facto
 
 ## Main statements
 
-* `MultiscaleAverages.exists_norm_straightLiftT_le_of_plaqBoundHS_on_box`: the bound of the
-  transposed lift at a coarse bond, from the links and the plaquettes near its first end.
 * `norm_le_supInteriorOn_of_dinf_up_le`: the bonds which the transposed lift reads at a site of
   `X` are interior bonds of `X⁺`.
 * `exists_regularAverageLiftBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
@@ -23,8 +20,8 @@ of `X⁺`, to forms of run A bounded on the interior bonds of `X`, up to a facto
 
 At a site `y` of `X` the transposed lift reads the gauge field in the ball of radius `5L` about the
 fine site `Ly`, and the form within `3L` of `Ly`. Both balls lie in the collar of `X` of width `6L`
-and hence in `X⁺`. The bound of the lift is stated with the plaquettes, so that no local gauge is
-chosen here, and the constants depend on `G` only through `N`.
+and hence in `X⁺`. We apply `exists_norm_straightLiftT_le_of_plaqBoundHS_on_box` there.
+The constants depend on `G` only through `N`.
 
 ## References
 
@@ -45,25 +42,6 @@ open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages Retai
   LatticePaths BlockHolonomies Blocks
 
 variable {N : ℕ} {G : GaugeGroup N}
-
-open WilsonLoop (bondsIn siteBox mem_bondsIn mem_siteBox) in
-/-- **The bound of the transposed lift at small plaquettes, from the gauge field near one site**
-(Supplement `lem:form-lift`(ii), (iv)): `exists_norm_straightLiftT_le_of_plaqBoundHS` for the torus
-lift, with the hypotheses on the links and the plaquettes only in the box of radius `5L` about the
-first end of the coarse bond. The form is read within `3L` of it, the range of the source. -/
-theorem MultiscaleAverages.exists_norm_straightLiftT_le_of_plaqBoundHS_on_box (N h : ℕ) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
-      ∀ {U : Config N (nn h m k j)} (y : Site (nn h m k (j + 1))),
-      (∀ b ∈ bondsIn (siteBox (up h m k j y) (5 * (2 * h + 1))), IsU (U b.1 b.2)) →
-      PlaqBoundHS U (siteBox (up h m k j y) (5 * (2 * h + 1))) c →
-      ∀ {g : Form1 N (nn h m k j)} {M : ℝ},
-      (∀ ν s, dinf s (up h m k j y) ≤ 3 * (2 * h + 1) → ‖g ν s‖ ≤ M) →
-      ∀ μ, ‖straightLiftT U hj ⊤ g μ y‖ ≤ C * M := by
-  obtain ⟨c, hc, C, hC, H⟩ := exists_norm_straightLiftT_le_of_plaqBoundHS N h
-  refine ⟨c, hc, C, hC, fun {m k j} hj hn {U} y hU hP {g M} hg μ ↦ ?_⟩
-  rw [← straightLiftT_congr_config hj hn y (U.eqOnBondsIn_restrictOn _) μ]
-  exact H hj hn _ ⊤ g μ y (LatticeKappa.IsGField.restrictOn (G := RetainedUnit.unitaryGauge) hU)
-    (hP.restrictOn.mono (fun x hx ↦ mem_siteBox.2 (le_trans hx (by omega))) le_rfl) hg
 
 namespace WilsonLoop
 
