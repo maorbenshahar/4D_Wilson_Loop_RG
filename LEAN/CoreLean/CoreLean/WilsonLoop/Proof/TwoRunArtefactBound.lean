@@ -20,7 +20,6 @@ by Supplement `lem:artefact-increment`.
 
 ## Main statements
 
-* `TwoRunNumbers.γu_le_β₀`, `TwoRunStep.rpow_β₀_le_ε`: `(a₀/a_n)^{β₀} ≤ ε_n`.
 * `TwoRunStep.exists_sample_averagedField_le`: the field `Y(𝓗^B)` and its gradient near the support
   of a weight supported near `Z^B(σ)` are bounded by `α + ‖𝓗^B‖^B_{1,β₀}`.
 * `TwoRunStep.exists_norm_phiBox_averagedField_sub_le`: the two changes of the actions differ by at
@@ -56,28 +55,9 @@ namespace CoreLean.WilsonLoop
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal WalkFamilies
   LatticePaths RegularAverages PairConcrete
 
-/-- The decreased exponent `γ_u` before Supplement `lem:two-run-vertex` is at most the exponent
-`β₀` of run B from `def:two-run-families`. -/
-theorem TwoRunNumbers.γu_le_β₀ (ν : TwoRunNumbers) : ν.γu ≤ ν.β₀ := by
-  have hβ := ν.β_pos
-  have hd := sub_pos.2 ν.β_lt_β₀
-  have hd₁ : ν.β₀ - ν.β ≤ 1 := by have := ν.β_lt_one; unfold β₀; linarith
-  have h₀ := hβ.trans ν.β_lt_β₀
-  unfold γu
-  rw [div_le_iff₀ (by positivity)]
-  have h₁ : ν.β₀ * (ν.β₀ - ν.β) / (2 * (1 + ν.β₀)) ≤ ν.β₀ := by
-    rw [div_le_iff₀ (by positivity)]
-    exact mul_le_mul_of_nonneg_left (by linarith) h₀.le
-  exact mul_le_mul h₁ (by linarith) hd.le h₀.le
-
 namespace TwoRunStep
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
-
-/-- `(a₀/a_n)^{β₀} ≤ ε_n`, because `γ_u ≤ β₀` (Supplement `prop:two-run-remainder`(ii)). -/
-theorem rpow_β₀_le_ε (T : TwoRunStep hG ν) : (a0 T.A / T.spacing) ^ ν.β₀ ≤ T.ε :=
-  Real.rpow_le_rpow_of_exponent_ge (div_pos (a0_pos T.A) T.spacing_pos)
-    ((div_le_one T.spacing_pos).2 (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n))) ν.γu_le_β₀
 
 /-- The block half-width of run A in terms of the scale factor of the step (Supplement
 `def:two-run-step`). -/

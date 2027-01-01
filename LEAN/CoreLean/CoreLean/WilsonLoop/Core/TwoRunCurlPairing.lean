@@ -52,7 +52,7 @@ open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
-/-- The norm of the run B test field with weight growing from `y₀`, for the pairings
+/-- The run B norm `‖w‖_{1,β₀}` with weight `e^{θ d(y, y₀)}` on blocks `y`
 in Supplement `prop:two-run-gradients`. -/
 def weightedNormB (T : TwoRunStep hG ν) (y₀ : Bp T.shift.fine)
     (w : Form1 N (SequenceAverages.N0 T.shift.fine)) : ℝ :=
@@ -67,21 +67,28 @@ local notation "Coarse" => nn (hS T.A) T.A.mT (T.A.k + 1) 1
 local notation "centre" => up (hS T.A) T.A.mT (T.A.k + 1) 0
 local notation "toA" => nn_succ_succ (hS T.A) T.A.mT T.A.k 0
 
-/-- Decay from `y₀` at the block of `x` in Supplement `prop:two-run-gradients`. -/
+/-- The decay `e^{-θ d(y, y₀)}` at the block `y` of `x`, reciprocal to the weight of
+`weightedNormB` in Supplement `prop:two-run-gradients`. -/
 def decayB (x : Site Fine) : ℝ :=
   landauSiteWeight (WalkFamilies.pfWeight T.shift.fine ν.θ y₀) x
 
-theorem decayB_pos (x : Site Fine) : 0 < T.decayB y₀ x := by
-  exact Real.exp_pos _
+theorem decayB_pos (x : Site Fine) : 0 < T.decayB y₀ x := Real.exp_pos _
+
+/-- At a fine site the weight in `weightedNormB` is reciprocal to the decay in
+Supplement `prop:two-run-gradients`. -/
+theorem decayB_eq_inv_landauSiteWeight (x : Site Fine) :
+    T.decayB y₀ x =
+      (landauSiteWeight (fun y ↦ Real.exp (ν.θ * dB T.shift.fine y y₀)) x)⁻¹ :=
+  Real.exp_neg _
 
 /-- The weight expressed in the fine metric for summation over blocks. -/
 theorem decayB_eq (x : Site Fine) :
     T.decayB y₀ x = Real.exp (-(ν.θ * T.shift.fine.dF y₀.val (bc T.shift.fine.toDomSeq x))) := by
-  rw [T.shift.fine.dF_comm]
+  rw [decayB_eq_inv_landauSiteWeight, T.shift.fine.dF_comm, Real.exp_neg]
   rfl
 
-theorem weightedNormB_nonneg : 0 ≤ T.weightedNormB y₀ w := by
-  exact (landauFieldNorm_nonneg _ _ (fun _ ↦ (Real.exp_pos _).le) _).trans
+theorem weightedNormB_nonneg : 0 ≤ T.weightedNormB y₀ w :=
+  (landauFieldNorm_nonneg _ _ (fun _ ↦ (Real.exp_pos _).le) _).trans
     (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ Real.exp_pos _) _ _)
 
 /-- The fine volume sum of the weight in Supplement `prop:two-run-gradients`,
@@ -186,22 +193,10 @@ theorem bounds_le_weightedNormB (x z : Site Fine) (hd : dinf z x ≤ 4 * T.A.L) 
 
 /-- Comparing the one-bond Hölder gain with `ε_n` in Supplement `prop:two-run-gradients`. -/
 theorem a0_fine_div_spacing_rpow_le_ε :
-    (a0 T.shift.fine / T.spacing) ^ ν.β₀ ≤ T.ε := by
-  have hβ := ν.β_pos.trans ν.β_lt_β₀
-  have hγ : ν.γu ≤ ν.β₀ := by
-    have hd := sub_pos.2 ν.β_lt_β₀
-    have h₁ : ν.β₀ - ν.β ≤ 2 * (1 + ν.β₀) := by linarith [ν.β_pos]
-    have h₂ : ν.β₀ - ν.β ≤ 4 + ν.β₀ := by linarith [ν.β_pos]
-    unfold TwoRunNumbers.γu
-    rw [div_le_iff₀ (by positivity)]
-    exact mul_le_mul ((div_le_iff₀ (by positivity)).2
-      (mul_le_mul_of_nonneg_left h₁ hβ.le)) h₂ hd.le hβ.le
-  have ha := a0_pos T.shift.fine
-  have ht := T.spacing_pos
-  refine (Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht)
-    ((div_le_one ht).2 T.a0_fine_le_spacing) hγ).trans ?_
-  refine Real.rpow_le_rpow (by positivity) (div_le_div_of_nonneg_right ?_ ht.le) ν.γu_pos.le
-  exact (T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero
+    (a0 T.shift.fine / T.spacing) ^ ν.β₀ ≤ T.ε :=
+  (Real.rpow_le_rpow (div_nonneg (a0_pos _).le T.spacing_pos.le)
+    (div_le_div_of_nonneg_right ((T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero) T.spacing_pos.le)
+    (ν.β_pos.trans ν.β_lt_β₀).le).trans T.rpow_β₀_le_ε
 
 /-- The run A curl in the indices of the first averaging step of run B
 (Supplement `lem:curl-average`). -/
@@ -491,10 +486,9 @@ private theorem norm_coarseCurl_le {i j : Fin 4} (hij : i ≠ j) (y : Site Coars
 variable (hG ν) in
 /-- The curl pairings against a common test field in Supplement `prop:two-run-gradients`.
 The fine two-form bound and the error of its average are assumed here, within `8a₀`
-and `4a₀` of the run B support set respectively (expected from the first entry
-comparison for `μ₁`, and from `def:two-run-step` for `μ₂`).
-The argument uses only unitarity of the fine field, so closedness is redundant. -/
-theorem exists_pair_curl_sub_le (_hGc : IsClosed G.mats) :
+and `4a₀` of the run B support set respectively. For `μ₁` they are expected from
+`eq:moved-curvature` and `lem:average-curvature`, and for `μ₂` from `def:two-run-step`(ii). -/
+theorem exists_pair_curl_sub_le :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
