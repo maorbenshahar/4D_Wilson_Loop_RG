@@ -73,7 +73,7 @@ namespace Label.NoLargeFields
 
 /-- A sum of cutoff actions with arbitrary real coefficients, as in the counterterm
 of Core `sec:regular-values`. We bound each scale separately using only `0 ≤ φ_j ≤ 1`. -/
-theorem norm_sum_cutoffAction_le (h : ℓ.NoLargeFields) (hg : 0 < g)
+theorem norm_sum_cutoffAction_le (h : ℓ.NoLargeFields)
     (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) {φ : ℕ → Site C.size → ℝ}
     (hφ : ℓ.AreCutoffs φ) (b : ℕ → ℝ) :
     ‖∑ j : Fin n, (b (j + 1) : ℂ) * weightedAction (φ (j + 1)) V.toConfig‖ ≤
@@ -83,7 +83,7 @@ theorem norm_sum_cutoffAction_le (h : ℓ.NoLargeFields) (hg : 0 < g)
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   have hj := hφ _ (ℓ.succ_le_k j) (Nat.succ_pos _) j.isLt
-  exact h.norm_weightedAction_le_of_abs_le hg hp fun x ↦ by
+  exact h.norm_weightedAction_le_of_abs_le hp fun x ↦ by
     rw [abs_of_nonneg (hj.nonneg x)]
     exact hj.le_one x
 
@@ -94,7 +94,7 @@ scaled plaquettes bounded by `g / 2`. The estimate for the second counterterm us
 no cancellation or cutoff admissibility in Core `eq:theorem-two`. -/
 theorem TermAction.norm_remainingRegularParts_le_of_layerPlaquettesLE {P : Type*}
     (T : TermAction N C P) (D : DensityCouplings N C) (a : ℂ) (hG : G.LieInput)
-    (h : ℓ.NoLargeFields) (hφ : ℓ.AreCutoffs T.cutoff) (hg : 0 < g)
+    (h : ℓ.NoLargeFields) (hφ : ℓ.AreCutoffs T.cutoff)
     (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) :
     ‖T.secondRegularPart D ℓ a hG V.toConfig + T.rPart ℓ a hG V.toConfig‖ ≤
       ‖TermAction.secondPartIn D ℓ a hG univ V.toConfig‖ + ‖T.rPartIn ℓ a hG univ V.toConfig‖ +
@@ -102,7 +102,7 @@ theorem TermAction.norm_remainingRegularParts_le_of_layerPlaquettesLE {P : Type*
   rw [T.secondRegularPart_eq_secondPartIn_univ_sub, ← T.rPartIn_univ,
     sub_add_eq_add_sub]
   exact (norm_sub_le _ _).trans
-    (add_le_add (norm_add_le _ _) (h.norm_sum_cutoffAction_le hg hp hφ D.βc))
+    (add_le_add (norm_add_le _ _) (h.norm_sum_cutoffAction_le hp hφ D.βc))
 
 /-- On the tested history of a density term without large fields, the left side of
 `HasRemainingRegularBound` is controlled by the two sums before the counterterm and
@@ -129,8 +129,7 @@ theorem CoreTerm.norm_remainingRegularParts_le [CompactSpace G.carrier]
     rw [backgroundField_eq, mul_div_cancel_left₀ _ (two_ne_zero : (2 : ℝ) ≠ 0)]
     exact Label.layerPlaquettesLE_extend_of_mem_regularFields ha.le hU _
   rw [backgroundConfig_eq, show 3 * c.a₀v ^ 2 = 3 / 4 * (2 * c.a₀v) ^ 2 by ring]
-  exact t.action.norm_remainingRegularParts_le_of_layerPlaquettesLE D _ _ h ht.cutoff
-    (by positivity) hp
+  exact t.action.norm_remainingRegularParts_le_of_layerPlaquettesLE D _ _ h ht.cutoff hp
 
 namespace CoreTerm
 
