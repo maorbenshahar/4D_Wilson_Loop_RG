@@ -37,6 +37,23 @@ divisibility condition holds.
 
 noncomputable section
 
+namespace CoreLean.Cover
+
+open Lattices SeqDom
+
+/-- The covering map sends each site of the scale-`j` lattice to a site of the same scale
+on the base torus (Core `eq:small-domain-agreement`). -/
+theorem torCovT_mem_TL {S S' : SeqDom} {d j : ℕ} (hc : IsCover S S' d)
+    {z : Tor (ellT S'.L S'.mT)} (hz : z ∈ S'.TL j) :
+    torCovT (coverMul hc) z ∈ S.TL j := by
+  have hsp : sp S'.L S'.k j = sp S.L S.k j := by rw [hc.hL, hc.hk]
+  intro μ
+  obtain ⟨r, hr⟩ := hz μ
+  rw [hsp] at hr
+  exact ⟨r, congrArg (torCov (coverMul hc)) hr⟩
+
+end CoreLean.Cover
+
 namespace CoreLean.WilsonLoop
 
 open Set Lattices SeqDom RetainedSmallField RetainedVariational Cover GridMaps
@@ -185,14 +202,7 @@ theorem RegularFamily.Agrees.eq_of_smallIn {C C' : CubeSystem} {r r' : ℕ} [NeZ
   obtain ⟨x, rfl⟩ := (show z' ∈ range B'.toSeqDom.ef from
     (range_emb B'.toSeqDom.Lpos (SequenceAverages.N0_eq B'.toSeqDom)).symm ▸ hz₀)
   have hx : x ∈ fineSet B'.toSeqDom X' := hz'.2
-  have hp : torCovT (coverMul hc) (B'.toSeqDom.ef x) ∈ B.toSeqDom.TL (j + 1) := by
-    intro μ
-    obtain ⟨r, hr⟩ := hz'.1 μ
-    refine ⟨r, ?_⟩
-    have he : sp B'.toSeqDom.L B'.toSeqDom.k (j + 1) =
-        sp B.toSeqDom.L B.toSeqDom.k (j + 1) := by rw [hc.hL, hc.hk]
-    rw [he] at hr
-    exact congrArg (torCov (coverMul hc)) hr
+  have hp := torCovT_mem_TL hc hz'.1
   rw [ef_cover hc] at hp ⊢
   have H := regularTermFamily_shift (D₁ := B) (D₂ := B') (E₁ := E) (E₂ := E')
     (n := j) (hd := dvd_zero _) (h₀ := hsub) τ hc.hL le_rfl hj hj' (dvd_zero _) ha
