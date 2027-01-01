@@ -1,0 +1,280 @@
+module
+
+public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+import CoreLean.RetainedAdmissibleTransformation
+import CoreLean.RetainedDataExtension
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
+import CoreLean.WilsonLoop.Core.FaceLift
+import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
+import CoreLean.WilsonLoop.Core.RegularAverageField
+import CoreLean.WilsonLoop.Core.SourceMapBounds
+import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
+import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+
+/-!
+# The average of run B on the bonds of `Y(σ)`
+
+In a step of two runs the average at a bond of run A reads run B in the two blocks of the bond.  For
+a bond with both ends in `Y(σ)` these blocks lie in `Y`, where the curvature of `U^B` is bounded, so
+the averaged configuration `Ũ` has values in `G` there, and the moved field `Y(X)` of a small form
+`X` of run B is bounded there and has values in `𝔤ᶜ`.  No condition on the support of `X` is needed.
+
+## Main statements
+
+* `ParameterFamilies.cell_ef_subset_region`: the set `Y_c ∪ ⋃σ` contains the blocks of its sites.
+* `TwoRunStep.IsParameter.boxR_subset_of_mem_bondsOf`: the two blocks of a bond of `Y(σ)` lie in
+  `Y`.
+* `TwoRunStep.exists_movedAverageAt_of_normB_le`: `lem:moved-average` at every small form of run B.
+* `TwoRunStep.exists_firstMovedField_mem_lieC_and_norm_le`, `…_of_bondsOf`: the values and the bound
+  of `Y(X)`.
+* `TwoRunStep.exists_quadA_mem_carrier_of_boxR`: the values of `Ũ` in `G`.
+
+## Implementation notes
+
+Near the boundary of `Y(σ)` a cube around a site may leave `Y`, so the statements which ask for a
+neighbourhood of the site in `Y` do not apply.  The set `Y(σ)` is a union of cells whose side is an
+odd multiple of `a₀`, and such a cell is a union of blocks.
+
+## References
+
+* Supplement `def:two-run-step`, `lem:moved-average`, `eq:moved-average-field`,
+  `prop:two-run-gradients`.
+* Core `def:parameter-operators`, `prop:relative-average`, `prop:regular-averages`.
+-/
+
+public section
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean
+
+open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkBridge WalkLocal
+  WalkFamilies LatticePaths Transports BlockHolonomies RelativeAverage RegularAverages
+open SequenceOperators (bondsOf)
+
+/-! ### The blocks of the bonds of `Y(σ)` -/
+
+/-- **A cell of the grid contains the blocks of its sites** (Core `def:parameter-operators`(i)):
+the side `L^{m+n} a₀` of the cells is an odd multiple of `a₀`. -/
+theorem Lattices.SeqDom.cell_ef_subset_cell {T : SeqDom} {m n : ℕ} {c : Tor (ellT T.L T.mT)}
+    (hc : c ∈ Lat (ellT T.L T.mT) (piSide (S := T) m n)) {x : Site (SequenceAverages.N0 T)}
+    (hx : T.ef x ∈ cell (piSide (S := T) m n) c) :
+    cell (a0 T) (T.ef x) ⊆ cell (piSide (S := T) m n) c := by
+  have ha : piSide (S := T) m n = (2 * Blocks.half T.L (m + n) + 1 : ℕ) * a0 T := by
+    rw [Blocks.two_half_add_one T.L_odd]
+    exact piSide_eq m n
+  intro z hz
+  rw [cell_eq_biUnion (a0_pos T) (NeZero.pos _) (ellT_eq_N T.Lpos (SequenceAverages.N0_eq T)) ha hc]
+  refine Set.mem_iUnion₂.2 ⟨T.ef x, ⟨?_, hx⟩, hz⟩
+  exact T.sp_zero ▸ T.ef_mem_TL0 x
+
+namespace WilsonLoop
+
+/-- **The set `Y_c ∪ ⋃σ` contains the blocks of its sites** (Core `def:parameter-operators`(i)). -/
+theorem ParameterFamilies.cell_ef_subset_region {T : SeqDom} {m n : ℕ}
+    {Yc : Set (Tor (ellT T.L T.mT))} {σ : Finset (Tor (ellT T.L T.mT))} (hYc : IsCellUnion T m n Yc)
+    (hσ : ∀ c ∈ σ, c ∈ Lat (ellT T.L T.mT) (piSide (S := T) m n))
+    {x : Site (SequenceAverages.N0 T)} (hx : T.ef x ∈ region T m n Yc σ) :
+    cell (a0 T) (T.ef x) ⊆ region T m n Yc σ := by
+  obtain ⟨C, hC, rfl⟩ := hYc
+  rcases hx with hx | hx
+  · obtain ⟨c, hc, hxc⟩ := Set.mem_iUnion₂.1 hx
+    exact fun z hz ↦ Or.inl (Set.mem_iUnion₂.2 ⟨c, hc, SeqDom.cell_ef_subset_cell (hC hc) hxc hz⟩)
+  · obtain ⟨c, hc, hxc⟩ := Set.mem_iUnion₂.1 hx
+    exact fun z hz ↦ Or.inr (Set.mem_iUnion₂.2 ⟨c, hc, SeqDom.cell_ef_subset_cell (hσ c hc) hxc hz⟩)
+
+namespace TwoRunStep
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+
+section Box
+
+variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
+  {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
+
+/-- **The two blocks of a bond of `Y(σ)` lie in `Y`** (Supplement `def:two-run-step`): a bond of run
+A with both ends in `Y(σ)` is averaged in `Y`, where the curvature of `U^B` is bounded.  This holds
+up to the boundary of `Y(σ)`. -/
+theorem IsParameter.boxR_subset_of_mem_bondsOf (hs : T.IsParameter Yc σ s) {μ : Fin 4}
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    (hy : y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) ∈ bondsOf (T.sitesA Yc σ) μ) :
+    boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+      T.shift.fine.ef ⁻¹' T.Y := by
+  have ha := a0_pos T.shift.fine
+  have key (w : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1))
+      (hw : T.A.ef (w.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈
+        ParameterFamilies.region T.A T.m T.n Yc σ) {z : Site (SequenceAverages.N0 T.shift.fine)}
+      (hz : AxialReference.Bm (up (hS T.A) T.A.mT (T.A.k + 1) 0 w) (hS T.A) z) :
+      T.shift.fine.ef z ∈ T.Y := by
+    refine hs.region_subset (ParameterFamilies.cell_ef_subset_region hs.centre
+      (fun c hc ↦ (hs.cells hc).1) hw (Metric.mem_closedBall.2 ?_))
+    have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 w) : ℝ) ≤ hS T.A := by
+      exact_mod_cast dinf_le_of_bm hz
+    have h₂ : (T.A.L : ℝ) = 2 * hS T.A + 1 := by exact_mod_cast L_eq T.A
+    rw [T.shift.dist_fine_ef_ef_cast, T.shift.a0_eq_mul_a0_fine, h₂]
+    nlinarith [mul_le_mul_of_nonneg_right h₁ ha.le]
+  have hn : 4 * hS T.A + 2 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
+    four_mul_add_two_le_nn _ _ _ 0 (Nat.succ_pos _)
+  intro z hz
+  rcases bm_or_bp_of_mem_boxR hn hz with h | h
+  · exact key y hy.1 h
+  · refine key (y + unit (nn (hS T.A) T.A.mT (T.A.k + 1) 1) μ) ?_
+      (RetainedGauge.bp_is_next_bm T.shift.fine (Nat.succ_pos _) hn y μ z h)
+    rw [Site.cast_add_unit]
+    exact hy.2
+
+end Box
+
+/-! ### The moved average of a small form -/
+
+variable (hG ν) in
+/-- **The moved average of a small form of run B** (Supplement `lem:moved-average`): for `α ≤ c`,
+part (i) and the first two bounds of (iii) hold at every form `X` with `‖X‖^B_{1,β₀} ≤ c` and every
+bond of run A whose two blocks lie in `Y`. -/
+theorem exists_movedAverageAt_of_normB_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
+        boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+            T.shift.fine.ef ⁻¹' T.Y →
+          MovedAverageAt (h := hS T.A) (m := T.A.mT) (k := T.A.k) G T.quadB.U (a0 T.shift.fine)
+            T.spacing X μ y C C := by
+  obtain ⟨c, C₂, C₃, hc, hC₂, hC₃, H⟩ :=
+    exists_movedAverageAt G hGc (max 1 ((ν.L - 1) / 2)) (le_max_left _ _)
+  refine ⟨c / 2, by positivity, max C₂ C₃, le_max_of_le_left hC₂, fun T hT X hX μ y hy ↦ ?_⟩
+  have h12 := T.twelve_le_L
+  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
+  rw [show max 1 ((ν.L - 1) / 2) = hS T.A by rw [← T.L_eq]; omega] at H
+  have ha := a0_pos T.shift.fine
+  have ht := T.spacing_pos
+  have hω : T.α * (a0 T.shift.fine / T.spacing) ^ 2 ≤ c := by
+    have h₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
+      pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
+    linarith [mul_le_of_le_one_right T.α_nonneg h₁]
+  exact (H (m := T.A.mT) (k := T.A.k) (by have := T.A.one_le_mT; omega) T.quadB.U T.gauge _ _
+    T.curvature hω _ _ ha ht X (((T.norm_smul_le_normB X).trans hX).trans_lt (half_lt_self hc))
+    μ y hy).mono ha ht (le_max_left _ _) (le_max_right _ _)
+
+variable (hG ν) in
+/-- **The moved field of a small form** (Supplement `eq:moved-average-field`): for `α ≤ c` and
+`‖X‖^B_{1,β₀} ≤ c`, at a bond of run A whose two blocks lie in `Y`,
+`a_n‖Y(X)‖ ≤ C ‖X‖^B_{1,β₀}`, and `Y(X)` has values in `𝔤ᶜ` if `X` has. -/
+theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
+        boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+            T.shift.fine.ef ⁻¹' T.Y →
+        ((∀ ρ z, X ρ z ∈ G.lieC) →
+          firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine) X μ
+            (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.lieC) ∧
+        T.spacing * ‖firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
+            (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤
+          C * T.normB X := by
+  classical
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_movedAverageAt_of_normB_le hG ν hGc
+  obtain ⟨c₂, C₂, hc₂, hC₂, H₂⟩ := exists_norm_Qstep_apply_le N ((ν.L - 1) / 2)
+  refine ⟨min (min c₁ c₂) 1, by positivity, C₂ + C₁, by positivity, fun T hT X hX μ y hy ↦ ?_⟩
+  obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨hX₁, -⟩, hX₂⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hX
+  have hM := H₁ T hT₁ X hX₁ μ y hy
+  refine ⟨hM.complex, ?_⟩
+  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H₂
+  have ha := a0_pos T.shift.fine
+  have ht := T.spacing_pos
+  have h12 := T.twelve_le_L
+  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
+  have hr : 0 ≤ T.normB X := (norm_nonneg _).trans (T.norm_smul_le_normB X)
+  have hval (ρ z) : ‖X ρ z‖ ≤ T.normB X / T.spacing := (le_div_iff₀' ht).2
+    ((le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normB X ρ 0 z z))
+  have hω₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
+    pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
+  have hQ : T.spacing * ‖T.shift.fieldMap T.quadB.U X μ
+      (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₂ * T.normB X := by
+    rw [SeqDom.IsLocalShift.fieldMap]
+    refine (congrArg (T.spacing * ‖·‖) (T.shift.firstQ_apply_cast T.quadB.U X μ y)).trans_le ?_
+    refine (mul_le_mul_of_nonneg_left (H₂ (m := T.A.mT) (k := T.A.k + 1) (j := 0)
+      (four_mul_add_four_le_nn (by omega) (by have := T.A.one_le_mT; omega) (Nat.succ_pos _))
+      T.gauge.gauge (mul_nonneg T.α_nonneg (sq_nonneg _))
+      ((mul_le_of_le_one_right T.α_nonneg hω₁).trans hT₂) (by positivity)
+      (T.curvature.mono hy le_rfl) fun ρ z _ ↦ hval ρ z) ht.le).trans_eq ?_
+    field_simp
+  have hR : T.spacing * ‖firstRemainder (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
+      (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₁ * T.normB X := by
+    have h₁ : T.spacing * ‖restrictBoxL (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ X‖ ≤
+        T.normB X := by
+      refine (le_div_iff₀' ht).1 ?_
+      refine (norm_restrictF_le _ _).trans ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun ρ ↦
+        (pi_norm_le_iff_of_nonneg (by positivity)).2 fun z ↦ hval ρ z)
+    have h₂ : ((2 * hS T.A + 1 : ℕ) : ℝ) * a0 T.shift.fine / T.spacing ≤ 1 := by
+      rw [← hL, ← T.shift.a0_eq_mul_a0_fine, div_le_one ht]
+      exact T.a0_le_spacing
+    have h₃ : (((2 * hS T.A + 1 : ℕ) : ℝ)⁻¹) ^ 2 ≤ 1 :=
+      pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos _))
+    refine hM.norm_le.trans ?_
+    calc _ ≤ C₁ * 1 * 1 * T.normB X ^ 2 := by gcongr
+      _ ≤ C₁ * T.normB X := by
+        rw [mul_one, mul_one, sq]
+        exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hr hX₂) hC₁
+  have hY := congrFun (congrFun (firstMovedField_eq (h := hS T.A) (m := T.A.mT) (k := T.A.k)
+    T.quadB.U (a0 T.shift.fine) X (Complex.ofReal_ne_zero.2 ha.ne')) μ)
+    (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))
+  refine (mul_le_mul_of_nonneg_left ((congrArg _ hY).trans_le (norm_add_le _ _)) ht.le).trans ?_
+  rw [mul_add, add_mul]
+  exact add_le_add hQ hR
+
+variable (hG ν) in
+/-- **The moved field of a small form on the bonds of `Y(σ)`** (Supplement
+`eq:moved-average-field`): `exists_firstMovedField_mem_lieC_and_norm_le` at the centres and
+parameters of a step. -/
+theorem exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ,
+        ((∀ ρ z, X ρ z ∈ G.lieC) → firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k)
+          T.quadB.U (a0 T.shift.fine) X μ x ∈ G.lieC) ∧
+        T.spacing * ‖firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
+          (a0 T.shift.fine) X μ x‖ ≤ C * T.normB X := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_firstMovedField_mem_lieC_and_norm_le hG ν hGc
+  refine ⟨c, hc, C, hC, fun T hT Yc σ s hs X hX μ x hx ↦ ?_⟩
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
+  exact H T hT X hX μ y (hs.boxR_subset_of_mem_bondsOf hx)
+
+variable (hG ν) in
+/-- **The averaged configuration at the bonds of `Y`** (Core `prop:regular-averages`(i)): for
+`α ≤ c` the value of `Ũ = M(U^B)` at a bond whose two blocks lie in `Y` is in `G`. -/
+theorem exists_quadA_mem_carrier_of_boxR (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
+        boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+            T.shift.fine.ef ⁻¹' T.Y →
+          T.quadA.U μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.carrier := by
+  obtain ⟨c, hc, H⟩ :=
+    RetainedVariational.dataExtension_avgM_mem_on_two_blocks G hGc ((ν.L - 1) / 2)
+  refine ⟨c, hc, fun T hT μ y hy ↦ ?_⟩
+  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H
+  have ht := T.spacing_pos
+  have ha := a0_pos T.shift.fine
+  have hω₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
+    pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
+  rw [show T.quadA.U = (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
+      (fun W ↦ LogM (W : Mat)) 0 T.quadB.U).cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) from rfl,
+    Config.cast_apply_cast]
+  refine (congrArg (· ∈ G.carrier) (Mcfg_LogM (hS T.A) T.A.mT (T.A.k + 1) 0 T.quadB.U μ y)).mpr ?_
+  refine H T.quadB.U T.gauge _ μ _ (mul_nonneg T.α_nonneg (sq_nonneg _))
+    ((mul_le_of_le_one_right T.α_nonneg hω₁).trans hT) ?_
+  exact T.curvature.mono
+    ((RetainedAxialSmallness.twoBlocks_eq_boxR _ _ _).subset.trans hy) le_rfl
+
+end TwoRunStep
+
+end WilsonLoop
+
+end CoreLean
