@@ -222,11 +222,15 @@ as their values and the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the
 groups of fully dressed forms on terms without large-field regions (`prop:old-regions`(ii) at the
 step `n`, `TubeSetting.HasEnsembleFlatRegularParts`), and a term of
 `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` (`newIndex`).  The loops at the step are
-`isInductiveStepSetting.isStepLoops`. -/
+`isInductiveStepSetting.isStepLoops`.
+
+The step of [WL] `thm:inductive-step` uses the default `fixedθ = true` for the old and new
+forms and both flat witnesses. The structural results also apply to the interval choice of
+`def:dressed-loop`(i) with `fixedθ = false`. -/
 structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
     (γs : StoppingCouplingBound) (c : DressedRunConstants Λstar PC.A₁ PC.p₀) (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
-    (h : n + 1 ≤ Z.k) where
+    (h : n + 1 ≤ Z.k) (fixedθ : Bool := true) where
   /-- The RG construction. -/
   rg : RGConstruction G L
   /-- The setting of the inductive step. -/
@@ -242,11 +246,12 @@ structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
     (d := fun c ↦ E.loops[c].2.dim)
   /-- The forms of the step `n` are fully dressed loops of the ensemble. -/
   isEnsembleFullyDressedAt_oldForm : Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q
-    isInductiveStepSetting.isLevel.le E lieInput n (Nat.le_of_succ_le h) oldForm
+    isInductiveStepSetting.isLevel.le E lieInput n (Nat.le_of_succ_le h) oldForm fixedθ
   /-- The regular groups of the forms of the step `n` are groups of fully dressed forms on terms
   without large-field regions, with the same data ([WL] `prop:old-regions`(ii) at the step `n`). -/
   hasEnsembleFlatRegularParts_oldForm : Z.setting.HasEnsembleFlatRegularParts rg Z.run
-    Z.setting_eq c q isInductiveStepSetting.isLevel.le E lieInput n (Nat.le_of_succ_le h) oldForm
+    Z.setting_eq c q isInductiveStepSetting.isLevel.le E lieInput n (Nat.le_of_succ_le h)
+    oldForm fixedθ
   /-- The new term, a term of `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n`. -/
   newIndex : (Z.setting.historyDensity (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β Z.run.x
     (n + 1) h).Index
@@ -256,7 +261,7 @@ namespace InductiveStepData
 variable {Z : PC.ChainRunSetting G P eMc O Hc} {Λstar : ℝ} {γs : StoppingCouplingBound}
   {c : DressedRunConstants Λstar PC.A₁ PC.p₀} {q : ℕ}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
-  (D : Z.InductiveStepData Λstar γs c q E n h)
+  {fixedθ : Bool} (D : Z.InductiveStepData Λstar γs c q E n h fixedθ)
 
 include D in
 /-- The level `q` of the loops is a level of the torus of the run. -/
@@ -295,7 +300,7 @@ current and the Lie input, and its value with the normalisation `κ^{(n)} Π_i �
 def IsNewForm (F : D.NewForm) : Prop :=
   F.IsFullyDressedFormOf (fun c ↦ E.loops[c].2.toUnitaryRep) c.toDressedLoopConstants
     (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
-    D.newNormalisation D.newLoop
+    D.newNormalisation D.newLoop fixedθ
 
 /-- **A new form carries a fully dressed loop**: the loop carried to the new term is a dressed loop
 of the step `n + 1` in the strong class. -/
@@ -303,12 +308,12 @@ theorem IsNewForm.isFullyDressedLoop {F : D.NewForm} (hF : D.IsNewForm F) :
     IsFullyDressedLoop D.newTerm (fun c ↦ E.loops[c].2.toUnitaryRep)
       (Z.setting.loopPath D.isLevel.le E) c.toDressedLoopConstants
       (Z.setting.runBounds c Z.run.x E) (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput
-      D.newNormalisation D.newLoop :=
+      D.newNormalisation D.newLoop fixedθ :=
   ⟨F, hF⟩
 
 /-- **The data of the same step at another new term** `p` of `ϱ^h_{n+1}`. -/
 def withNewIndex (p : (Z.setting.historyDensity (Z.run.runData ⟨Z.setting, Z.setting_eq⟩) Z.run.β
-    Z.run.x (n + 1) h).Index) : Z.InductiveStepData Λstar γs c q E n h :=
+    Z.run.x (n + 1) h).Index) : Z.InductiveStepData Λstar γs c q E n h fixedθ :=
   { D with newIndex := p }
 
 @[simp]
@@ -347,7 +352,7 @@ theorem HasNewFlatRegularPart.hasFlatRegularPart {F : D.NewForm} (hF : D.HasNewF
       (fun c ↦ E.loops[c].2.toUnitaryRep) (Z.setting.loopPath D.isLevel.le E)
       c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
       (Z.setting.cubeSystem.toScales.spacing 0 : ℂ) D.lieInput D.newNormalisation (n + 1) h
-      D.newIndex F :=
+      D.newIndex F fixedθ :=
   let ⟨p, hp, F₀, hF₀, hreg⟩ := hF
   ⟨p, F₀, hp, hF₀, hreg⟩
 

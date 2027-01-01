@@ -334,6 +334,13 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   -- `lem:cross-wrapping`(ii): `x ≥ 2` through `d_k ≥ a_k ≥ 1` in the units of the scale `k`.
   have _ := @Ensemble.one_le_loopDist
+  -- [WL] `prop:carried-sup`, `prop:old-regions`(ii). Keep the production exponent on carried
+  -- groups and read all three weighted production bounds from the flat witness.
+  have _ := @DressedLoopForm.HasProductionTheta.θ_eq_of_size_eq.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.hasProductionTheta.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_cross_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_wrapping_le.{0}
   -- `lem:cross-wrapping`(i)–(iii). Spend the reserve of `cor:production-bound` at production.
   -- Space inclusion transfers both species bounds with `e^{θ(W)}` intact to `eq:species-sums`
   -- and to the sum over the cross groups of each generation.

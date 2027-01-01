@@ -14,6 +14,11 @@ predicate: forms of the terms of `ϱ^h_n` in the strong class whose values are t
 the terms (`IsFullyDressedAt`, and `IsEnsembleFullyDressedAt` for an ensemble), with its base at the
 step `0` (the forms without groups) and the class of [WL] by forgetting.
 
+The induction uses the production choice `θ(W) = ν σ(W)/16` on every term and on every flat
+witness ([WL] `thm:inductive-step`, `prop:old-regions`(ii)). The statements about forgetting
+clauses and about the base also hold for the full interval of `def:dressed-loop`(i)
+(`fixedθ = false`).
+
 ## Main definitions
 
 * `ParameterConstants.TubeSetting.IsFullyDressedAt`: forms of the terms of `ϱ^h_n` in the strong
@@ -84,19 +89,20 @@ strong class and its value with the normalisation `κ₀` is the loop carried to
 constants `c`, the bounds `bs j` of the steps `j ≤ n` and the spacing `a` of the current). -/
 def IsFullyDressedAt {Λ : ℝ} (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
     (a : ℂ) (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ) (hn : n ≤ S.k)
-    (F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)) : Prop :=
-  ∀ i, (F i).IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)
+    (F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d))
+    (fixedθ : Bool := true) : Prop :=
+  ∀ i, (F i).IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i) fixedθ
 
 variable {S 𝔇 β x W hW π γ} {Λ : ℝ} {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
-  {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ}
+  {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ} {fixedθ : Bool}
 
 /-- **Fully dressed forms carry fully dressed loops**: the loop carried to every term is a dressed
 loop in the strong class (`IsFullyDressedLoop`), with the form of the term. -/
 theorem IsFullyDressedAt.isFullyDressedLoop {n : ℕ} {hn : n ≤ S.k}
     {F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)}
-    (h : S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG κ₀ n hn F) (i) :
+    (h : S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG κ₀ n hn F fixedθ) (i) :
     IsFullyDressedLoop ((S.historyDensity 𝔇 β x n hn).term i) π γ c bs a hG κ₀
-      (S.carriedLoop 𝔇 β x W hW n hn i) :=
+      (S.carriedLoop 𝔇 β x W hW n hn i) fixedθ :=
   ⟨F i, h i⟩
 
 /-- **Forgetting the strong clauses** ([WL] `def:dressed-loop`): if the forms of the terms of
@@ -104,7 +110,7 @@ theorem IsFullyDressedAt.isFullyDressedLoop {n : ℕ} {hn : n ≤ S.k}
 the bounds `bs n`. -/
 theorem IsFullyDressedAt.isDressedAt {n : ℕ} {hn : n ≤ S.k}
     {F : ∀ i, FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)}
-    (h : S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG κ₀ n hn F) :
+    (h : S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG κ₀ n hn F fixedθ) :
     S.IsDressedAt 𝔇 β x W hW π γ c (bs n) a hG κ₀ n hn := fun i ↦
   (h.isFullyDressedLoop i).isDressedLoop
 
@@ -116,10 +122,10 @@ which are nonnegative (at the step `0` there is no large-field region, so that t
 has only its deviation and wrapping terms). -/
 theorem isFullyDressedAt_leading
     (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) (hb : (bs 0).Nonneg)
-    (h : 0 ≤ S.k) :
-    S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG 1 0 h fun _ ↦ .leading _ γ := fun _ ↦ by
-  refine ⟨FullDressedLoopForm.isFullyDressed_leading π hb fun _ _ ↦
-    insertionBound_nonneg_of_Z_eq_empty c hb (Label.Z_zero _) _ _, fun y _ ↦ ?_⟩
+    (h : 0 ≤ S.k) (fixedθ : Bool := true) :
+    S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG 1 0 h (fun _ ↦ .leading _ γ) fixedθ := fun _ ↦ by
+  refine ⟨FullDressedLoopForm.isFullyDressed_leading π hb (fun _ _ ↦
+    insertionBound_nonneg_of_Z_eq_empty c hb (Label.Z_zero _) _ _) fixedθ, fun y _ ↦ ?_⟩
   rw [FullDressedLoopForm.leading_toDressedLoopForm, DressedLoopForm.value_leading, one_mul]
   exact (hWγ _).trans
     (congrArg (GField.leadingWord π γ) (Density.backgroundField_initialTerm _ y).symm)
@@ -139,11 +145,12 @@ may carry its label (the `𝐑`-operation forms some by treating all the compone
 large fields), and the clause asks for one of them, with a form of its own, not the form which the
 forms `F` of the step give it. -/
 def HasFlatRegularPart (n : ℕ) (hn : n ≤ S.k) (i : (S.historyDensity 𝔇 β x n hn).Index)
-    (F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)) : Prop :=
+    (F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d))
+    (fixedθ : Bool := true) : Prop :=
   ∃ (i₀ : (S.historyDensity 𝔇 β x n hn).Index)
     (F₀ : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i₀) γ (d := d)),
     ((S.historyDensity 𝔇 β x n hn).term i₀).label.NoLargeFields ∧
-      F₀.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i₀) ∧
+      F₀.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i₀) fixedθ ∧
       F.RegularPartIn F₀
 
 /-- **On a term without large-field regions a fully dressed form is its own flat witness**
@@ -152,8 +159,8 @@ theorem HasFlatRegularPart.of_noLargeFields {n : ℕ} {hn : n ≤ S.k}
     {i : (S.historyDensity 𝔇 β x n hn).Index}
     {F : FullDressedLoopForm ((S.historyDensity 𝔇 β x n hn).term i) γ (d := d)}
     (hi : ((S.historyDensity 𝔇 β x n hn).term i).label.NoLargeFields)
-    (hF : F.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i)) :
-    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG κ₀ n hn i F :=
+    (hF : F.IsFullyDressedFormOf π c bs a hG κ₀ (S.carriedLoop 𝔇 β x W hW n hn i) fixedθ) :
+    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG κ₀ n hn i F fixedθ :=
   ⟨i, F, hi, hF, .refl F⟩
 
 variable (c a hG) in
@@ -162,10 +169,10 @@ variable (c a hG) in
 (`isFullyDressedAt_leading`). -/
 theorem hasFlatRegularPart_leading
     (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) (hb : (bs 0).Nonneg)
-    (h : 0 ≤ S.k) (i : (S.historyDensity 𝔇 β x 0 h).Index) :
-    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG 1 0 h i (.leading _ γ) :=
+    (h : 0 ≤ S.k) (i : (S.historyDensity 𝔇 β x 0 h).Index) (fixedθ : Bool := true) :
+    S.HasFlatRegularPart 𝔇 β x W hW π γ c bs a hG 1 0 h i (.leading _ γ) fixedθ :=
   .of_noLargeFields (Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _))
-    (isFullyDressedAt_leading c a hG hWγ hb h i)
+    (isFullyDressedAt_leading c a hG hWγ hb h fixedθ i)
 
 variable (S 𝔇 β x hW) in
 /-- **Dressed at the step `0`** ([WL], the remark after `def:dressed-loop`: "A dressed loop of the
@@ -197,11 +204,12 @@ def IsEnsembleFullyDressedAt (rg : RGConstruction G L) (R : PC.ChainRun G tube K
     (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k)
     (F : ∀ i, FullDressedLoopForm ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i)
-      (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim)) : Prop :=
+      (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim))
+    (fixedθ : Bool := true) : Prop :=
   S.IsFullyDressedAt (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
     (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
     c.toDressedLoopConstants (S.runBounds c R.x E) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
-    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn F
+    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn F fixedθ
 
 /-- **Forgetting the strong clauses, the ensemble is dressed at the step** (`IsEnsembleDressedAt`,
 [WL] `def:dressed-loop`). -/
@@ -211,7 +219,7 @@ theorem IsEnsembleFullyDressedAt.isEnsembleDressedAt {rg : RGConstruction G L}
     {E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G} {hG : G.LieInput} {n : ℕ} {hn : n ≤ S.k}
     {F : ∀ i, FullDressedLoopForm ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i)
       (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim)}
-    (h : S.IsEnsembleFullyDressedAt rg R hS c q hq E hG n hn F) :
+    {fixedθ : Bool} (h : S.IsEnsembleFullyDressedAt rg R hS c q hq E hG n hn F fixedθ) :
     S.IsEnsembleDressedAt rg R hS c q hq E hG n hn :=
   IsFullyDressedAt.isDressedAt h
 
@@ -221,12 +229,12 @@ constant. -/
 theorem isEnsembleFullyDressedAt_leading (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
     (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
     (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
-    (hG : G.LieInput) (h : 0 ≤ S.k) :
-    S.IsEnsembleFullyDressedAt rg R hS c q hq E hG 0 h fun _ ↦ .leading _ _ := by
+    (hG : G.LieInput) (h : 0 ≤ S.k) (fixedθ : Bool := true) :
+    S.IsEnsembleFullyDressedAt rg R hS c q hq E hG 0 h (fun _ ↦ .leading _ _) fixedθ := by
   unfold IsEnsembleFullyDressedAt
   rw [RGConstruction.ensembleStepFactor_zero]
   exact isFullyDressedAt_leading _ _ _ (S.ensembleObservable_eq_leadingWord hq E)
-    (S.runBounds_nonneg c R.x E h) h
+    (S.runBounds_nonneg c R.x E h) h fixedθ
 
 /-- **The flat clause for an ensemble** ([WL] `prop:old-regions`(ii)): the forms `F` of the terms
 of `ϱ^h_n` have flat witnesses (`HasFlatRegularPart`), with the constants, the bounds, the spacing
@@ -236,23 +244,24 @@ def HasEnsembleFlatRegularParts (rg : RGConstruction G L) (R : PC.ChainRun G tub
     (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ S.k)
     (F : ∀ i, FullDressedLoopForm ((S.historyDensity (R.runData ⟨S, hS⟩) R.β R.x n hn).term i)
-      (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim)) : Prop :=
+      (S.loopPath hq E) (d := fun c ↦ E.loops[c].2.dim))
+    (fixedθ : Bool := true) : Prop :=
   ∀ i, S.HasFlatRegularPart (R.runData ⟨S, hS⟩) R.β R.x (S.ensembleObservable hq E)
     (S.measurable_ensembleObservable hq E) (fun c ↦ E.loops[c].2.toUnitaryRep) (S.loopPath hq E)
     c.toDressedLoopConstants (S.runBounds c R.x E) (S.cubeSystem.toScales.spacing 0 : ℂ) hG
-    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn i (F i)
+    (rg.ensembleStepFactor S.K q S.tube.gbar E n) n hn i (F i) fixedθ
 
 /-- **The base of the flat clause for an ensemble**: at the step `0` the forms without groups are
 their own flat witnesses. -/
 theorem hasEnsembleFlatRegularParts_leading (rg : RGConstruction G L) (R : PC.ChainRun G tube K)
     (hS : S.tube = tube ∧ S.K = K) {Λ : ℝ} (c : DressedRunConstants Λ PC.A₁ PC.p₀) (q : ℕ)
     (hq : S.K - q ≤ S.mT + S.k) (E : Ensemble (S.cubeSystem.cellNum (S.K - q)) G)
-    (hG : G.LieInput) (h : 0 ≤ S.k) :
-    S.HasEnsembleFlatRegularParts rg R hS c q hq E hG 0 h fun _ ↦ .leading _ _ := by
+    (hG : G.LieInput) (h : 0 ≤ S.k) (fixedθ : Bool := true) :
+    S.HasEnsembleFlatRegularParts rg R hS c q hq E hG 0 h (fun _ ↦ .leading _ _) fixedθ := by
   unfold HasEnsembleFlatRegularParts
   rw [RGConstruction.ensembleStepFactor_zero]
-  exact hasFlatRegularPart_leading _ _ _ (S.ensembleObservable_eq_leadingWord hq E)
-    (S.runBounds_nonneg c R.x E h) h
+  exact fun i ↦ hasFlatRegularPart_leading _ _ _ (S.ensembleObservable_eq_leadingWord hq E)
+    (S.runBounds_nonneg c R.x E h) h i fixedθ
 
 /-- **The ensemble is dressed at the step `0`** ([WL], the remark after `def:dressed-loop`), with
 every constant: the forms without groups (`isEnsembleFullyDressedAt_leading`), forgetting the
