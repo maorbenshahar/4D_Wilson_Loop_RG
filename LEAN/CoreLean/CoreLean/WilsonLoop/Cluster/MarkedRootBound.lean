@@ -77,8 +77,8 @@ theorem norm_indicator_clusterWeight_le (G : HardCoreGas Q) (M : Set Q) {t : ℝ
     positivity
 
 /-- **The root bound for the clusters with a marked polymer** ([WL] `eq:operation-root`, in the
-proof of `prop:r-flat-part`). Let `w` bound the activities, and also `t` times the activities of
-the polymers in `M`. Assume the condition of Kotecký and Preiss for `w e^d` and `a`
+proof of `prop:r-flat-part`). For `t > 0`, let `w` bound the activities and also `t` times the
+activities of the polymers in `M`. Assume the condition of Kotecký and Preiss for `w e^d` and `a`
 (`eq:kp-condition`) and the bound `C` for the sums `Σ_{𝒢 : b ∈ J_𝒢} w(𝒢) e^{a(𝒢) + d(𝒢)}`. Then at
 every position `b`
 
@@ -87,10 +87,12 @@ every position `b`
 The position `b` may belong to unmarked polymers of `Γ` only.
 
 In [WL] `M` is the set of groups made by the operation, `t = ε / h_j`, `d = νσ/2` and `a = νσ/32`.
-The condition of Kotecký and Preiss and the rooted sums for this majorant are assumed here
-(expected from Supplement `eq:operation-production`). -/
+The rooted sum bounds and the Kotecký–Preiss condition are assumed here. The sum bounds are
+expected from Supplement `eq:operation-production` for the marked groups and the production bound
+`C ρ_j` for the ordinary groups. For `eq:kp-condition`, [WL] also counts at most `81 u_⋆ σ` contact
+cubes and chooses `81 u_⋆ C (ρ_j + ε) ≤ ν/32`. -/
 theorem rootBounded_marked_of_KP [DecidableEq ι] (G : HardCoreGas Q) (J : Q → Finset ι) (M : Set Q)
-    {t C : ℝ} (ht : 1 ≤ t) {w a d : Q → ℝ}
+    {t C : ℝ} (ht : 0 < t) {w a d : Q → ℝ}
     (hc : ∀ q, ‖G.activity q‖ ≤ w q)
     (hm : ∀ q ∈ M, t * ‖G.activity q‖ ≤ w q)
     (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
@@ -100,7 +102,6 @@ theorem rootBounded_marked_of_KP [DecidableEq ι] (G : HardCoreGas Q) (J : Q →
       ({Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M}.indicator G.clusterWeight)).RootBounded
         (fun Γ ↦ (Γ.map d).sum) (t⁻¹ * C) := by
   intro b
-  have ht0 : 0 < t := zero_lt_one.trans_le ht
   let W := G.withActivity fun q ↦ (w q : ℂ)
   have hW : ∀ q, ‖W.activity q‖ ≤ w q := fun q ↦ by
     rw [withActivity_activity, Complex.norm_real,
@@ -109,9 +110,9 @@ theorem rootBounded_marked_of_KP [DecidableEq ι] (G : HardCoreGas Q) (J : Q →
   obtain ⟨hsum, hle⟩ := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_norm_le_mul
     (G.toClusterGas J).positions (Ψ := W.clusterWeight) (fun Γ ↦ Real.exp (Γ.map d).sum)
     (fun _ ↦ (Real.exp_pos _).le)
-    (fun Γ _ ↦ G.norm_indicator_clusterWeight_le M ht0 (fun q _ ↦ hc q) fun q _ ↦ hm q)
+    (fun Γ _ ↦ G.norm_indicator_clusterWeight_le M ht (fun q _ ↦ hc q) fun q _ ↦ hm q)
     (W.summable_rootNorm_mul_exp_toClusterGas hW hWKP (hs b))
-  refine ⟨hsum, hle.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 ht0.le))⟩
+  refine ⟨hsum, hle.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 ht.le))⟩
   exact (W.tsum_rootNorm_mul_exp_toClusterGas_le hW hWKP (hs b)).trans (hb b)
 
 end HardCoreGas
