@@ -122,7 +122,7 @@ local notation "orbB[" u "]" => ℓB.stageGaugeTransform PB.toOperationParams XB
 local notation "θA" => hXA.stageGaugeAverage hLA 𝔫A i hi V A
 local notation "θB" => hXB.stageGaugeAverage hLB 𝔫B j hj W B
 
-/-- The one-stage excess in the proof of Supplement `eq:excess-tests`, for `D ≤ 1`,
+/-- The one-stage excess estimate for Supplement `eq:excess-tests`, for `D ≤ 1`,
 `0 < δ' ≤ 1/5` and `0 < κ_s ≤ 1/4`. The density change costs at most `2 D (1 - θ̄_A)`.
 A field discrepancy `d` costs `d / (2 δ' κ_s)` for the soft test and `1 + 2 D` times the A mass
 of the shell `[δ', δ' + 12 d]` where the soft factor of A is positive.
@@ -130,8 +130,10 @@ of the shell `[δ', δ' + 12 d]` where the soft factor of A is positive.
 The site matching and outer test order are assumed here (expected from Supplement
 `lem:matched-terms`), as are the common parameters (expected from [WL] `lem:shared-parameters`).
 
-Regularity in A and the comparison of the fields and their references are assumed here
-(expected from the displacement argument for `eq:excess-tests` and `eq:stage-shift`). They are
+Regularity in A is assumed here (the regularity margin is expected from Core
+`prop:operation-failures`, as cited in the paragraph on the displacement of the tests in the
+Supplement). The comparison of the fields and their references is also assumed here (expected
+from the displacement argument for `eq:excess-tests` and `eq:stage-shift`). Both assumptions are
 required almost everywhere on the set where the density of B is positive, its deviation test is
 nonzero and its sharp test passes. The reverse excess uses the same bound with the two runs
 exchanged, given the corresponding hypotheses. -/

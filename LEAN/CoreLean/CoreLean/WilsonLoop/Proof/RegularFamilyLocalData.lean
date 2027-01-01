@@ -84,8 +84,7 @@ theorem IsRegularFamily.exists_changeOfBase_data
     {β : ℝ} (hβ : β = QB.βd ∨ β = (1 + QB.βd) / 2) :
     ∃ D : ChangeOfBase.Data (h := hS A) (m := A.mT) (k := A.k) G β c,
       D.j = j ∧ D.S = levelOne[A, Y] ∧ D.X = nbhd[A, Y] ∧ D.ρ = α₁ / 2 ∧ D.γ = α₀ / 2 ∧
-      D.F = (⟨(F t).K, (F t).ψ, (F t).p⟩ :
-        SecondEntryForms N (SequenceAverages.N0 s.fine)).offDiag ∧
+      D.F = (F t).toSecondEntryForms.offDiag ∧
       HEq D.J (fun b : bondsIn nbhd[A, Y] ↦ (F t).second U b.1.1 b.1.2) ∧
       EqOnBondsIn nbhd[A, Y] D.U U ∧ EqOnBondsIn nbhd[A, Y] D.A (F t).A ∧
       ∀ b : Fin 4 × Site (SequenceAverages.N0 s.fine), b ∉ bondsIn nbhd[A, Y] →
@@ -138,8 +137,7 @@ theorem exists_changeOfBase_data_of_isRegularFamily (hGc : IsClosed G.mats) :
       ∀ β : ℝ, β = QB.βd ∨ β = (1 + QB.βd) / 2 →
       ∃ D : ChangeOfBase.Data (h := hS A) (m := A.mT) (k := A.k) G β c,
         D.j = j ∧ D.S = levelOne[A, Y] ∧ D.X = nbhd[A, Y] ∧ D.ρ = α₁ / 2 ∧ D.γ = α₀ / 2 ∧
-        D.F = (⟨(F t).K, (F t).ψ, (F t).p⟩ :
-          SecondEntryForms N (SequenceAverages.N0 s.fine)).offDiag ∧
+        D.F = (F t).toSecondEntryForms.offDiag ∧
         HEq D.J (fun b : bondsIn nbhd[A, Y] ↦ (F t).second U b.1.1 b.1.2) ∧
         EqOnBondsIn nbhd[A, Y] D.U U ∧ EqOnBondsIn nbhd[A, Y] D.A (F t).A ∧
         ∀ b : Fin 4 × Site (SequenceAverages.N0 s.fine), b ∉ bondsIn nbhd[A, Y] →

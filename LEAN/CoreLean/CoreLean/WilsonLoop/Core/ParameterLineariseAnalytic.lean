@@ -16,7 +16,8 @@ analytic in the ball of radius `a₃`, in all directions and not only in those s
 * `ParameterFamilies.linearise_eq_of_unique`: if `ν` is the only solution in the ball of radius
   `a₃`, then `𝖣` is `ν`; the uniqueness is a hypothesis.
 * `ParameterFamilies.exists_analyticAt_eq_linearise`: on the `𝔤ᶜ`-valued forms of norm at most
-  `a₃`, `𝖣` agrees with a function which is analytic on all forms, and it is quadratically small.
+  `a₃`, `𝖣` agrees with a function which is analytic on all forms and solves the linearising
+  equation near each of them, and it is quadratically small.
 * `ParameterFamilies.analyticAt_linearise_of_row_bounds`: `𝖣` is analytic at every form whose
   projection to `𝔤ᶜ` has norm less than `a₃`, with `‖𝖣(A')‖ ≤ 2κ‖A'‖²`.
 * `ParameterFamilies.linearise_eq_remainder_unshift_of_row_bounds`: `𝖣(X) = 𝖢(T(X))` there.
@@ -80,20 +81,23 @@ theorem linearise_eq_of_unique {X : Fine}
   rw [linearise, dite_eq_left h]
   exact huniq _ h.choose_spec.1 h.choose_spec.2.1 h.choose_spec.2.2
 
+/-- The separation of the walk sequence gives `12L ≤ R M_w`. -/
+theorem twelve_mul_L_le (E : ParameterFamilies T hG m n κ) :
+    12 * (T.L : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+  exact_mod_cast E.hR.trans (Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _))
+
 /-- The separation of the walk sequence gives `2L ≤ R M_w`. -/
 theorem two_mul_L_le (E : ParameterFamilies T hG m n κ) :
     2 * (T.L : ℝ) ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-  have h : 2 * T.L ≤ T.R * T.L ^ T.mM :=
-    calc 2 * T.L ≤ 12 * T.L := Nat.mul_le_mul_right _ (by norm_num)
-      _ ≤ T.R := E.hR
-      _ ≤ T.R * T.L ^ T.mM := Nat.le_mul_of_pos_right _ (pow_pos T.Lpos _)
-  exact_mod_cast h
+  linarith [E.twelve_mul_L_le, Nat.cast_nonneg (α := ℝ) T.L]
 
 variable {ε C₂ C₃ C_Q C_K β B θ : ℝ}
 
 /-- **The linearising map agrees with a function analytic on all forms**, on the `𝔤ᶜ`-valued forms
 of norm at most `a₃`, and there `‖𝖣(A')‖ ≤ 2κ‖A'‖²` with `κ = (C₂ + 1)L²` and
 `𝖣(A') = 𝖢(A' - H(s)𝖣(A'))` (Core `eq:linearising-equation`, `prop:triple-fixed-points`).
+The function solves the linearising equation near each form of norm at most `a₃`, in all directions,
+with the lift `H` read through the projection of the data.
 Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, the
 bounds of the operators with parameters (expected from Core `prop:parameter-field`), and the two
 conditions on the radius `a₃` of the families.
@@ -113,7 +117,9 @@ theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC�
       ((C₃ + 1) * (T.L : ℝ) ^ 2) (B * Real.sqrt N))
     (hsmall : 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * E.a₃ ≤ 1) :
     ∃ D : Fine → retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat,
-      (∀ A : Fine, u[A] ≤ E.a₃ → AnalyticAt ℂ D A) ∧
+      (∀ A : Fine, u[A] ≤ E.a₃ → AnalyticAt ℂ D A ∧
+        D =ᶠ[𝓝 A] fun X ↦ retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+          (X - retainedTripleSetLift hG _ (E.operators Yc σ s Φ) (D X))) ∧
       ∀ X : Fine, u[(retainedLieProjection (S := T) hG X).val] ≤ E.a₃ →
         E.linearise Yc σ s Φ X = D (retainedLieProjection (S := T) hG X).val ∧
         retainedTripleSetLayerNorm (S := T) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
@@ -128,7 +134,9 @@ theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC�
     (fun A hA ↦ (retainedTripleSet_remainder_scaled_bounds _ Φ.U hC₂ hC₃ E.two_mul_L_le hrow A
       hA).1.comp_of_eq analyticAt_snd rfl) ha hrad hsmall
   refine ⟨fun A ↦ D (0, A),
-    fun A hA ↦ (hD A hA).1.comp_of_eq (analyticAt_const.prod analyticAt_id) rfl, fun X hX ↦ ?_⟩
+    fun A hA ↦ ⟨(hD A hA).1.comp_of_eq (analyticAt_const.prod analyticAt_id) rfl,
+      ((Continuous.prodMk_right (0 : ℂ)).continuousAt.eventually (hD A hA).2.1).mono
+        fun X hX ↦ hX.1⟩, fun X hX ↦ ?_⟩
   obtain ⟨-, hsol, hle, hquad, huniq⟩ := hD _ hX
   obtain ⟨heq, hmem⟩ := hsol.self_of_nhds
   have hXl := (retainedLieProjection (S := T) hG X).2
@@ -181,7 +189,7 @@ theorem analyticAt_linearise_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (
     simp_rw [← retainedLinearisingFineScale_norm]
     exact ((retainedLinearisingFineScale T).continuous.comp P.continuous).norm
   have hnear : ∀ᶠ Y in 𝓝 X, u[P Y] < E.a₃ := hcont.continuousAt.eventually_lt_const hX
-  exact ⟨((hD _ hX.le).comp_of_eq (P.analyticAt X) rfl).congr
+  exact ⟨((hD _ hX.le).1.comp_of_eq (P.analyticAt X) rfl).congr
     (hnear.mono fun Y hY ↦ (hval Y hY.le).1.symm), (hval X hX.le).2.1⟩
 
 /-- **The linearising equation on all forms with values in `𝔤ᶜ`**:

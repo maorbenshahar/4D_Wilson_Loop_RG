@@ -25,8 +25,8 @@ Two of the four terms of the curl part of the defect of the one-form operator
   boxes which contain `p`.
 * `RegularAverages.norm_uG_inv_mul_uG_sub_hol_le`: in the box of a plaquette, the transport through
   the centre and the holonomy of a shortest path differ by the curvature.
-* `RegularAverages.norm_Ad_uG_sub_le`: the same for the adjoint actions on the values of a
-  function.
+* `RegularAverages.norm_Ad_inv_uG_mul_uG_sub_le`: the same for the adjoint actions on the
+  values of a function.
 * `MultiscaleAverages.norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder`: the first term from a
   bound of the differences along shortest paths, as the Hölder seminorm gives it.
 * `MultiscaleAverages.exists_norm_QstepT_curlBoundary_le`: the boundary source is at most
@@ -175,7 +175,8 @@ theorem RegularAverages.norm_uG_inv_mul_uG_sub_hol_le [NeZero N] (hn : 16 * h + 
 /-- **From differences along a shortest path to transported differences through the centre**
 (Supplement, the curl part of `prop:form-defect`): at two sites of the box of a plaquette, the
 transport `U(τ_x)⁻¹ U(τ_z)` costs `2 |x - z|₁ (8h + 2) √N ω ‖f(z)‖`. -/
-theorem RegularAverages.norm_Ad_uG_sub_le [NeZero N] (hn : 16 * h + 5 ≤ n) {U : Config N n}
+theorem RegularAverages.norm_Ad_inv_uG_mul_uG_sub_le [NeZero N] (hn : 16 * h + 5 ≤ n)
+    {U : Config N n}
     (hU : U.IsGaugeField) {ω : ℝ} (hω : 0 ≤ ω)
     (hP : PlaqBoundHS U (boxR y (loD h) (hiD h μ ν)) ω) {x z : Site n}
     (hx : x ∈ boxR y (loD h) (hiD h μ ν)) (hz : z ∈ boxR y (loD h) (hiD h μ ν))
@@ -260,7 +261,7 @@ theorem norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder [NeZero N] (hj : j < k
   · rw [inv_mul_cancel, Ad_one, sub_self, norm_zero]
     positivity
   obtain ⟨γ, hγ⟩ := exists_shortest x z
-  refine (norm_Ad_uG_sub_le hn hU hω (hP y hy) hy.1 hz.1 hγ
+  refine (norm_Ad_inv_uG_mul_uG_sub_le hn hU hω (hP y hy) hy.1 hz.1 hγ
     (hFH z hne hd γ hγ)).trans (add_le_add_right ?_ _)
   have h₁ : (d1 x z : ℝ) ≤ 8 * (2 * h + 1 : ℕ) := by
     have := d1_le_four_dinf x z

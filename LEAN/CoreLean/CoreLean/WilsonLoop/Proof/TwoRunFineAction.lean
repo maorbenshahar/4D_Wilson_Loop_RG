@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -122,6 +123,8 @@ theorem exists_hasGradientSources (hGc : IsClosed G.mats) :
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r → T.HasGradientSources Yc σ s A' := by
   -- In run B the function `𝖣` is that of the triple, so upstream's gradient formula applies.
   have _ := @ParameterFamilies.linearise_eq_tripleDcan
+  -- Reduce each `IsGradientSourceAt` goal to the first line of Core `eq:potential-gradients`.
+  have _ := @ParameterFamilies.isGradientSourceAt_iff
   sorry
 
 variable (hG ν) in

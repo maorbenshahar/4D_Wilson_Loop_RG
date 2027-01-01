@@ -1,6 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+public import CoreLean.WilsonLoop.Core.StraightLiftConfig
 
 /-!
 # Three terms of the current defect under change of base
@@ -29,7 +30,7 @@ noncomputable section
 
 namespace CoreLean
 
-open Blocks ConcretePairing
+open Blocks ConcretePairing LatticePaths Transports
 
 variable {N : ℕ}
 
@@ -56,10 +57,67 @@ theorem SecondEntryForms.IsFormOf.straightLiftT_withConfig_p {h m k j : ℕ} (hj
     (fun κ x hx ↦ hF.withConfig_p (hX κ x hx)) μ
   simpa only [map_add, Pi.add_apply] using he
 
-namespace ChangeOfBase.Data
+/-- A bond is an interior bond of a set which contains the sites within two steps of its first
+end. -/
+theorem mem_innerBondsIn_of_dinf_le {n : ℕ} [NeZero n] {D : Finset (Site n)} {x : Site n}
+    (key : ∀ w, dinf w x ≤ 2 → w ∈ D) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D := by
+  have h₁ (ν : Fin 4) (w : Site n) : dinf (w + unit _ ν) w ≤ 1 := dinf_add_unit w ν
+  have h₂ (ν : Fin 4) (w : Site n) : dinf (w - unit _ ν) w ≤ 1 := dinf_sub_unit w ν
+  refine mem_innerBondsIn.2 fun ν _ ↦ ⟨plaqCorners_subset_iff.2 ⟨key _ (by simp), key _ ?_,
+    key _ ?_, key _ ?_⟩, plaqCorners_subset_iff.2 ⟨key _ ?_, key _ ?_, key _ ?_, key _ ?_⟩⟩
+  · exact (h₁ _ _).trans (by omega)
+  · exact (h₁ _ _).trans (by omega)
+  · exact (dinf_triangle _ (x + unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₁ _ _))
+  · exact (h₂ _ _).trans (by omega)
+  · simp
+  · exact (dinf_triangle _ (x - unit _ ν) _).trans (Nat.add_le_add (h₁ _ _) (h₂ _ _))
+  · rw [sub_add_cancel]
+    exact (h₁ _ _).trans (by omega)
+
+namespace ChangeOfBase
 
 variable {h m k : ℕ} [NeZero h] [NeZero m] {β c : ℝ}
-  (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c)
+
+local notation "Fine" => nn h m (k + 1) 0
+local notation "Coarse" => nn h m (k + 1) 1
+local notation "liftSite" => up h m (k + 1) 0
+local notation "L" => (2 * h + 1 : ℕ)
+
+omit [NeZero h] [NeZero m] in
+/-- The third averaged form is the transposed lift of `p` (Supplement `lem:form-lift`(iv)). -/
+theorem averageForms_p (W : Config N Fine) (F : SecondEntryForms N Fine) :
+    (averageForms W F).p = straightLiftT W (Nat.succ_pos k) ⊤ F.p := by
+  have hL : ((L : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (by omega : L ≠ 0)
+  apply sub_eq_zero.1
+  apply (pairForm1_nondegenerate (by positivity : (0 : ℝ) < L)).1
+  intro B
+  rw [map_sub, LinearMap.sub_apply, straightLiftT, pairForm1_stepTranspose, averageForms,
+    transpose_spec, Complex.ofReal_natCast, mul_inv_cancel₀ (by exact_mod_cast hL), sub_self]
+
+namespace Data
+
+variable {D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c}
+
+/-- The sites within `5L` fine bonds of a site of the neighbourhood lie in `X`. -/
+theorem mem_X_of_dinf_le {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
+    (hx : dinf x (liftSite z) ≤ 5 * L) : x ∈ D.X := by
+  have e : x = ofs (liftSite z) fun i ↦ (x i - liftSite z i).valMinAbs := by
+    funext i
+    simp [ofs]
+  rw [e]
+  refine ofs_mem_X hz fun i ↦ ?_
+  have := dinf_le_iff.1 hx i
+  rw [cd] at this
+  rw [Int.abs_eq_natAbs]
+  exact_mod_cast this
+
+/-- The bonds which the transposed lift reads are interior bonds of `X`. -/
+theorem mem_innerBondsIn_X {z : Site Coarse} (hz : z ∈ D.nbhd) {x : Site Fine}
+    (hx : dinf x (liftSite z) ≤ 9 * h + 3) (κ : Fin 4) : (κ, x) ∈ innerBondsIn D.X :=
+  mem_innerBondsIn_of_dinf_le (fun w hw ↦
+    mem_X_of_dinf_le hz ((dinf_triangle w x _).trans (by omega))) κ
+
+variable (D)
 
 local notation "af" => (Scales.spacing (grid h m (k + 1)) 0 : ℂ)
 local notation "ac" => (Scales.spacing (grid h m k) 0 : ℂ)
@@ -95,7 +153,9 @@ theorem defect_p_eq_three_terms (y : Site (nn h m (k + 1) 1)) (hy : y ∈ D.S) (
   simp only [defect, Pi.sub_apply, hp, D.movedForms_p (D.mem_nbhd hy), averageForms_p, Ad_add]
   abel
 
-end ChangeOfBase.Data
+end Data
+
+end ChangeOfBase
 
 end WilsonLoop
 
