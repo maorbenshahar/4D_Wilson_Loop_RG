@@ -106,6 +106,7 @@ import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixChange
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.MarkedPrefixIntegral
 import CoreLean.WilsonLoop.Proof.MarkedStageCoordinate
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
@@ -524,6 +525,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `eq:excess-tests`. The logarithmic coordinate in the shell is the variable of
   -- integration at the marked stage even where its sharp test fails (Core `eq:stage-jacobian`).
   have _ := @MinimiserConstants.IsStageNumbers.stageCoordinate_eq_of_stageStep_mem
+  -- Supplement `eq:excess-tests`, the volume estimate at a marked stage in the old Haar variables:
+  -- the variables are changed through the marked stage only, at fixed exterior bonds, where the
+  -- soft tests up to it do not vanish and its largest logarithm lies in the shell.
+  have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_old_le
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
   -- averages of the two runs over the same Haar variables, with equal transports in the gauge
   -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
