@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
@@ -806,6 +807,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_diameter
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_gas_tail
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_paired_covers
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_pairs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_pairs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_embedding_cost
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_letter_pieces
