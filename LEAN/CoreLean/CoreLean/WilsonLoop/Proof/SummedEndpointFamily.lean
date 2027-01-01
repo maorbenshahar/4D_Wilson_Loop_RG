@@ -38,8 +38,6 @@ the dressed forms represent `W'`.
 * `ChainRunSetting.IsSummedEndpointFamily.sameKeyLaw`: the joint law of the loop of a family with
   the key, the block field and the background is that of the carried loop.
 * `ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label`: the sums over each label.
-* `TubeSetting.exists_summedLoopFor`: [WL] `thm:inductive-step` and `cor:dressed-every-step` for
-  the summed loops, at every step of the run. Its proof is open.
 
 ## Implementation notes
 
@@ -49,9 +47,9 @@ the dressed forms represent `W'`.
 * The common value on the flat terms (`IsSummedEndpointFamily.eq_on_flat`) is a clause of its own.
   The sums over a key determine only an average of the loops of the flat terms, and the value
   identity of a form holds only on the support of its term.
-* The existence is stated along the run and not as a step from `n` to `n + 1`: the sums tested on
-  the block field and the background at the step `n` are not claimed to determine those at the step
-  `n + 1`, since the next kernels may read more of a term.
+* `SummedLoopFor` asks for families along the run. The reduction of
+  `TubeSetting.exists_summedLoopFor` to transport of the joint law and the construction of
+  dressed loops is in `SummedRoute`.
 
 ## References
 
@@ -254,24 +252,6 @@ def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eM
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
       ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F W', Z.IsSummedEndpointFamily (c E.repConst)
         hZ.isLevel.le E hG (rg.ensembleStepFactor Z.setting.K q Z.gbar E n) n hn F W'
-
-/-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
-`cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
-construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
-and `a_⋆ > 0` (Core `def:step-regions`(vi), `eq:a-star`). The threshold may depend on `K_m`, and the
-constants of the class on both (`ForallFixedNumbersBeyond`, which compares the order with that of
-the sources). At the step `0` it is
-`ChainRunSetting.isSummedEndpointFamily_zero`.
-
-The proof is open. It is the induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ`, and it needs
-an invariant which is stronger than the class: the kernels of the step `n + 1` may read more of a
-term of `ϱ^h_n` than its key, its block field and its background, so equal sums at the step `n`
-against these alone are not claimed to give equal sums at the step `n + 1`. -/
-theorem exists_summedLoopFor [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
-    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
-      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) := by
-  sorry
 
 end TubeSetting
 
