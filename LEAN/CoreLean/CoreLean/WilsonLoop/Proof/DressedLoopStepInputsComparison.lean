@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.FreshComparison
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
+import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
@@ -174,6 +175,7 @@ theorem twoRunInputs_history_comparison : True := by
   -- The nontrivial young pairs and the all-small-field pair at the common rate.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
+  have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
   trivial
 
 end CoreLean.WilsonLoop
