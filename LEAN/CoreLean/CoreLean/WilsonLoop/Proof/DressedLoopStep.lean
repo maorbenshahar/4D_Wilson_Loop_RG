@@ -1,6 +1,8 @@
 module
 
+import CoreLean.WilsonLoop.Core.AffineLineMean
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -829,6 +831,14 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
   have _ := @HistoryTests.IsFlatBackground.plaqDev_le
   have _ := @HistoryTests.IsFlatBackground.hasHistory
   have _ := @ChainRunSetting.exists_integrand_ne_zero_of_isFlatBackground
+  -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).
+  -- Compare the Hessians at the trivial pair using the Ward identity and the affine mean.
+  have _ := @fderiv_sub_comp_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedDeriv_two_comp_line_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_sub_comp_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_apply_eq_zero_of_invariant.{0, 0, 0}
+  have _ := @RegularFamily.IsRegular.iteratedFDeriv_two_sub_pairTerm_comp.{0}
+  have _ := @MultiscaleAverages.Qstep_one_constCurvatureForm
   sorry
 
 /-- **[WL] `cor:dressed-every-step` in the strong class**: with the bound `γ_♯` and the constants

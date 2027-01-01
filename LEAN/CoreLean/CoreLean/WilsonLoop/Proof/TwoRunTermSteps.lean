@@ -2,7 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellCancellation
 public import CoreLean.WilsonLoop.Core.HolderCurvatureGreen
+import CoreLean.WilsonLoop.Core.AffineLineMean
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
+import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
 
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
@@ -343,6 +345,14 @@ theorem exists_eventually_hasPairEstimates_of_hasDensities (G : GaugeGroup N)
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).
+  -- Compare the Hessians at the trivial pair using the Ward identity and the affine mean.
+  have _ := @fderiv_sub_comp_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedDeriv_two_comp_line_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_sub_comp_of_fderiv_eq_zero.{0, 0, 0, 0}
+  have _ := @iteratedFDeriv_two_apply_eq_zero_of_invariant.{0, 0, 0}
+  have _ := @RegularFamily.IsRegular.iteratedFDeriv_two_sub_pairTerm_comp.{0}
+  have _ := @MultiscaleAverages.Qstep_one_constCurvatureForm
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
