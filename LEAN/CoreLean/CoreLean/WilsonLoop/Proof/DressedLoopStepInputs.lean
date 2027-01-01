@@ -103,6 +103,7 @@ import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
+import CoreLean.WilsonLoop.Proof.TaggedProductionBounds
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
@@ -442,6 +443,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @TermGroup.isMadeAtStep_castLE.{0}
   have _ := @TermGroup.embeds_castLE.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
+  -- Ordinary witnesses give the three last-scale bounds in `lem:cross-wrapping`(i).
+  have _ := @FullDressedLoopForm.productionBoundsAt_of_stepGroups.{0}
   -- In the flat case of `prop:regrouping`, combine these with the bounds at the new step.
   have _ := @FullDressedLoopForm.productionBoundsAt_flatCarriedData.{0}
   -- The recorded sizes of the old form are finite, and only countably many of its groups have a
