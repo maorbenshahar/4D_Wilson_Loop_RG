@@ -37,6 +37,7 @@ data with these two comparisons and the count of `cor:unmatched-old`
 * `StoppingTerms.labelHistory T`: the history read from the labels.
 * `StoppingTerms.ComponentHistory.youngSet`, `ComponentHistory.historyWeight`: the nontrivial young
   terms at the depth `m` ([WL] `eq:young-old`) and the history factors `∏_X e^{b P(X)}`.
+* `StoppingTerms.ComponentHistory.totalVolume`: the history volume `P = ∑_X P(X)` of a term.
 * `StoppingTerms.Matching.componentEquiv`: the components of matched terms correspond by the
   preimage under the blocking.
 * `StoppingTerms.Matching.PreservesHistory M HA HB`: the matching keeps the histories: the lift of a
@@ -50,6 +51,9 @@ data with these two comparisons and the count of `cor:unmatched-old`
   `StoppingTerms.ComponentHistory.historyWeight_labelHistory`: the label's history gives the young
   set and the history factors of `Proof/TwoRunTerms.lean` and `Proof/HistoryWeight.lean`;
   `ComponentHistory.youngSet_subset`: young terms are young by their labels.
+* `StoppingTerms.ComponentHistory.historyWeight_eq_exp`: `∏_X e^{b P(X)} = e^{b P}`, with the cases
+  of the labels `StoppingTerms.historyWeight_eq_exp` and
+  `StoppingTerms.historyWeight_eq_exp_historyVolume_univ`.
 * `StoppingTerms.ComponentHistory.exists_add_two_le_volume_of_notMem_youngSet`: a nontrivial term
   which is not young at the depth `m` has a component of volume at least `m + 2`
   ([WL] `cor:unmatched-old`).
@@ -213,6 +217,35 @@ def historyWeight (b : ℝ) (ℓ : T.expansion.Index) : ℝ :=
 theorem historyWeight_pos (b : ℝ) (ℓ : T.expansion.Index) : 0 < H.historyWeight b ℓ :=
   prod_pos fun _ _ ↦ Real.exp_pos _
 
+/-- **The history volume `P = ∑_X P(X)` of a term** ([WL] `thm:lf-comparison`), with the volumes of
+the component history `H`. -/
+def totalVolume (ℓ : T.expansion.Index) : ℝ :=
+  ∑ X, (H.volume ℓ X : ℝ)
+
+theorem totalVolume_nonneg (ℓ : T.expansion.Index) : 0 ≤ H.totalVolume ℓ :=
+  sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+
+/-- The history volume does not change when the terms are divided by a constant. -/
+@[simp]
+theorem totalVolume_smulMeasure (c : ℝ≥0) (hc : c ≠ 0) (ℓ : T.expansion.Index) :
+    (H.smulMeasure c hc).totalVolume ℓ = H.totalVolume ℓ :=
+  rfl
+
+/-- The history volume of the history read from the labels. -/
+theorem totalVolume_labelHistory (ℓ : T.expansion.Index) :
+    T.labelHistory.totalVolume ℓ = ∑ X, T.historyVolume ℓ X :=
+  rfl
+
+/-- `∏_X e^{b P(X)} = e^{b P}`. -/
+theorem historyWeight_eq_exp (b : ℝ) (ℓ : T.expansion.Index) :
+    H.historyWeight b ℓ = Real.exp (b * H.totalVolume ℓ) := by
+  rw [historyWeight, totalVolume, mul_sum, Real.exp_sum]
+
+theorem one_le_historyWeight {b : ℝ} (hb : 0 ≤ b) (ℓ : T.expansion.Index) :
+    1 ≤ H.historyWeight b ℓ := by
+  rw [historyWeight_eq_exp]
+  exact Real.one_le_exp (mul_nonneg hb (H.totalVolume_nonneg ℓ))
+
 theorem isYoung_zero (ℓ : T.expansion.Index) : H.IsYoung 0 ℓ :=
   fun _ ↦ Nat.zero_le _
 
@@ -274,6 +307,31 @@ theorem summable_and_tsum_indicator_mass_mul_historyWeight_le {Bh δ b : ℝ}
     fun _ _ ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hbh (Nat.cast_nonneg _))
 
 end ComponentHistory
+
+/-! ### The history factors of the labels -/
+
+section LabelHistory
+
+variable {T : StoppingTerms W L K'}
+
+/-- `∏_X e^{b P(X)} = e^{b P}`: `ComponentHistory.historyWeight_eq_exp` for the history read from
+the labels. -/
+theorem historyWeight_eq_exp (b : ℝ) (ℓ : T.expansion.Index) :
+    T.historyWeight b ℓ = Real.exp (b * ∑ X, T.historyVolume ℓ X) :=
+  T.labelHistory.historyWeight_eq_exp b ℓ
+
+/-- `∏_X e^{b P(X)} = e^{b V}`, with the total history volume `V = P(𝕋)` of the label: the
+history volume of the region of large fields is that of the whole torus
+(`Label.historyVolume_Z`). -/
+theorem historyWeight_eq_exp_historyVolume_univ (b : ℝ) (ℓ : T.expansion.Index) :
+    T.historyWeight b ℓ = Real.exp (b * (T.label ℓ).historyVolume univ) := by
+  rw [historyWeight_eq_exp, sum_historyVolume, Label.historyVolume_Z]
+
+theorem one_le_historyWeight {b : ℝ} (hb : 0 ≤ b) (ℓ : T.expansion.Index) :
+    1 ≤ T.historyWeight b ℓ :=
+  T.labelHistory.one_le_historyWeight hb ℓ
+
+end LabelHistory
 
 /-! ### Matched terms and their histories -/
 
@@ -379,6 +437,14 @@ theorem labelHistory_preservesHistory (hC : A.cubeSystem.IsShift B.cubeSystem) :
     change (B.label (M ℓ)).historyVolume X'.sites = (A.label ℓ).historyVolume X.sites
     rw [hX]
     exact (M.label_agree ℓ).historyVolume_blockPreimage hC (M.Z_one_eq_empty ℓ) X.sites
+
+variable (M) in
+/-- **Matched terms have the same history factor** ([WL] `sec:cauchy-proof`, which uses one `P` for
+the two terms of a young pair): `e^{b P_B(M ℓ)} = e^{b P_A(ℓ)}`, for the cube system of run B a
+shift of that of run A. -/
+theorem historyWeight_apply (hC : A.cubeSystem.IsShift B.cubeSystem) (b : ℝ)
+    (ℓ : A.expansion.Index) : B.historyWeight b (M ℓ) = A.historyWeight b ℓ :=
+  (M.labelHistory_preservesHistory hC).historyWeight_apply hC b ℓ
 
 variable (M) in
 /-- **The bound of the young pairs of a history** at the depth `m` ([WL] `sec:cauchy-proof`): the

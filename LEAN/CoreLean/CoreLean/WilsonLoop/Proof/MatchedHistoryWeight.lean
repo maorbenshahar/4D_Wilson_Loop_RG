@@ -23,8 +23,9 @@ blocking of those of run A, and the blocking keeps the point counts of the share
 * `Label.AgreeShifted.historyVolume_blockPreimage`, `Label.AgreeShifted.historyVolume_Z`: such
   labels give the preimage of a set the history volume of the set, and their regions of large
   fields the same history volume.
-* `StoppingTerms.Matching.historyWeight_apply`: **matched terms have the same history factor**,
-  `e^{b P_B(M ℓ)} = e^{b P_A(ℓ)}`.
+* `StoppingTerms.Matching.sum_historyVolume_apply`: **matched terms have the same history volume**,
+  `P_B(M ℓ) = P_A(ℓ)`.  Their history factors agree (`StoppingTerms.Matching.historyWeight_apply`,
+  `Proof/ComponentHistory.lean`).
 
 ## Implementation notes
 
@@ -121,13 +122,6 @@ theorem sum_historyVolume_apply (hC : A.cubeSystem.IsShift B.cubeSystem) (ℓ : 
     ∑ X, B.historyVolume (M ℓ) X = ∑ X, A.historyVolume ℓ X := by
   rw [sum_historyVolume, sum_historyVolume,
     (M.label_agree ℓ).historyVolume_Z hC (M.Z_one_eq_empty ℓ)]
-
-/-- **Matched terms have the same history factor** ([WL] `sec:cauchy-proof`, which uses one `P` for
-the two terms of a young pair): `e^{b P_B(M ℓ)} = e^{b P_A(ℓ)}`, for the cube system of run B a
-shift of that of run A. -/
-theorem historyWeight_apply (hC : A.cubeSystem.IsShift B.cubeSystem) (b : ℝ)
-    (ℓ : A.expansion.Index) : B.historyWeight b (M ℓ) = A.historyWeight b ℓ := by
-  rw [historyWeight_eq_exp, historyWeight_eq_exp, M.sum_historyVolume_apply hC]
 
 end Matching
 
