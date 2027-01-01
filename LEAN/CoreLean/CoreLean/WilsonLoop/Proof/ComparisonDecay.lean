@@ -19,6 +19,8 @@ within `H` of the stopping order. The rate for comparison is `w = Λ K^(1 - a_*)
 * `eventually_full_count_le_comparisonRate` absorbs the full cell count and the number of
   orders in the proof of `prop:two-run-stopping`.
 * `eventually_logFactor_mul_pow_le_comparisonRate` absorbs `B K^p Λ t^n` for `K ≤ 4 n`.
+* `eventually_logFactor_mul_succ_pow_le_of_nonneg` bounds `Λ (n + 2) t^(n + 1)` by `w`
+  for `K ≤ 4 n` and `n ≤ K`.
 * `eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate` bounds the sum of `Λ (i + 1) t^i`
   from any late order in `lem:young-constants`.
 
@@ -149,6 +151,21 @@ theorem eventually_logFactor_mul_pow_le_comparisonRate {t : ℝ} (ht : 0 ≤ t) 
         rw [Real.rpow_add_one hK₀.ne', zero_mul, zero_sub, neg_mul]
         ring
     _ ≤ S.comparisonRate K := hK
+
+/-- For `0 ≤ t < 1`, the geometric part of the next weight in Supplement
+`eq:comparison-scales` is eventually at most `w`, uniformly for `K ≤ 4 n` and `n ≤ K`.
+The same factor occurs in the estimate for `eq:fresh-distance` in `lem:young-constants`
+and in [WL] `eq:recursion-solution` at the common order in Supplement `prop:two-run-stopping`. -/
+theorem eventually_logFactor_mul_succ_pow_le_of_nonneg {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
+    ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n ≤ K →
+      S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
+  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht ht' 3 1,
+    eventually_ge_atTop 1] with K hK hK₁ n hn hnK
+  specialize hK (n + 1) (by omega)
+  rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at hK
+  have hΛ := S.logFactor_nonneg K
+  have : (n : ℝ) + 2 ≤ 3 * K := by exact_mod_cast (by omega : n + 2 ≤ 3 * K)
+  exact le_trans (by gcongr) hK
 
 /-- The geometric part `Λ (i + 1) t^i` of Supplement `eq:comparison-scales` sums to at
 most `w` from any order `n ≥ J - H - 1` of `lem:young-constants`, where `J = ⌊K/2⌋`.

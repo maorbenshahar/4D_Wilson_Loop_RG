@@ -44,17 +44,13 @@ private theorem eventually_stopped_coupling_le {t : ℝ} (ht : 0 ≤ t) (ht' : t
     ∀ᶠ K : ℕ in atTop, ∀ l : ℕ, l + S.intervalLength K = K →
       S.logFactor K * (l + 2) * t ^ (l + 1) + ((K : ℝ) - l) * S.comparisonRate K ≤
         (1 + S.intervalLength K) * S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le ht ht' 3 1, eventually_ge_atTop 1]
-    with K hK hK₁ l hl
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_of_nonneg ht ht'] with K hK l hl
   have hH := S.eight_mul_intervalLength_le K
-  have hgeom := hK (l + 1) (by omega)
-  rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at hgeom
-  have hΛ := S.logFactor_nonneg K
-  have hl' : (l : ℝ) + 2 ≤ 3 * K := by exact_mod_cast (by omega : l + 2 ≤ 3 * K)
+  have hgeom := hK l (by omega) (by omega)
   have hdist : (K : ℝ) - l = S.intervalLength K := by
     rw [sub_eq_iff_eq_add', ← Nat.cast_add, hl]
   rw [hdist, add_mul, one_mul]
-  exact add_le_add (le_trans (by gcongr) hgeom) le_rfl
+  exact add_le_add hgeom le_rfl
 
 /-- For the action difference in Supplement `prop:two-run-stopping`, the tube bound of
 [WL] `eq:tube-couplings` absorbs the inverse square at any order into the exponential decay. -/

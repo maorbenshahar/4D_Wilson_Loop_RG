@@ -42,12 +42,8 @@ variable (S : ComparisonScales)
 theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K →
       S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' 2 1] with K hK n hn hnK
-  have h := hK (n + 1) (by omega)
-  rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at h
-  have hΛ := S.logFactor_nonneg K
-  have : (n : ℝ) + 2 ≤ 2 * K := by exact_mod_cast (by omega : n + 2 ≤ 2 * K)
-  exact le_trans (by gcongr) h
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_of_nonneg ht.le ht'] with K hK n hn hnK
+  exact hK n hn hnK.le
 
 /-- On the late orders of Supplement `lem:young-constants`, the next weight `m_{n+1}` of
 `eq:comparison-scales` is at most `2w` whenever the next coupling is at most one. -/
