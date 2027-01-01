@@ -1,9 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
+public import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
-import CoreLean.WilsonLoop.Core.RegularAverageSource
 
 /-!
 # The forms of the pull-back of a regular family
@@ -16,6 +16,8 @@ five numbers grow at most by the factor `2C`.
 
 * `IsRegularAverageSetting.firstQp_mem_lieC`, `IsRegularAverageSetting.firstQ2_mem_lieC`,
   `IsRegularAverageSetting.torusLiftT_mem_lieC`: the three forms of run A have their values in `𝔤ᶜ`.
+* `IsRegularAverageSetting.firstQ2_mem_lieC_of_near`: the same for `Q^{(2)}_1K` at a coarse site
+  next to `X`, whose average reads `U` and `K` in the collar of `X`.
 * `IsRegularAverageSetting.firstQ2_swap`: `Q^{(2)}_1K` is antisymmetric.
 * `divergenceFormsOn_pullForms`: `Π` maps forms of size `γ` on `X⁺` to forms of size `2Cγ` on
   `X`.
@@ -103,20 +105,32 @@ theorem firstQp_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.Lie
       have := offP_inM (hS A) x σ
       omega))
 
+/-- **`Q^{(2)}_1K` has its values in `𝔤ᶜ` at a coarse site whose sites within `5L` of the centre
+of its block lie in the collar of `X`**, if `K` has on `X⁺` (Supplement `eq:two-form-average`), for
+plaquettes of the gauge field of any size. The coarse site itself need not lie in `X`. -/
+theorem firstQ2_mem_lieC_of_near (h : IsRegularAverageSetting G s j X U αr) (hG : G.LieInput)
+    {K : Form2 N (SequenceAverages.N0 s.fine)} {μ ν : Fin 4}
+    (hK : ∀ x, PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ G.lieC)
+    {z : Site (nn (hS A) A.mT (A.k + 1) 1)}
+    (hz : ∀ x, Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 z) ≤ 5 * (2 * hS A + 1) →
+      x ∈ plusCollar s X) : firstQ2 U K μ ν (z.cast toA) ∈ G.lieC := by
+  obtain ⟨U', hU, H⟩ := h.exists_isRegularAverage
+  have e : firstQ2 U K μ ν (z.cast toA) = Q2step (hS A) A.mT (A.k + 1) 0 U' K μ ν z :=
+    (Form2.cast_apply_cast toA _ μ ν z).trans
+      (Q2step_congr_of_dinf_le (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) hU
+        (fun x hx ↦ hz x (hx.trans (by omega))) rfl)
+  exact Set.mem_of_eq_of_mem e <| Q2step_mem_lieC hG H.isGField fun x a ha b hb ↦
+    hK _ (plaqIn_of_cell fun _ hv ↦ hz _ (dinf_ofs_square_le _ x ha hb hv))
+
 /-- **`Q^{(2)}_1K` has its values in `𝔤ᶜ` at the plaquettes based in `X`** if `K` has on `X⁺`
 (Supplement `eq:two-form-average`), for plaquettes of the gauge field of any size. -/
 theorem firstQ2_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.LieInput)
     {K : Form2 N (SequenceAverages.N0 s.fine)} {μ ν : Fin 4}
     (hK : ∀ x, PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ G.lieC)
     {y : Site (SequenceAverages.N0 A)} (hy : y ∈ fineSet A X) : firstQ2 U K μ ν y ∈ G.lieC := by
-  obtain ⟨U', hU, H⟩ := h.exists_isRegularAverage
   obtain ⟨y, rfl⟩ : ∃ x, Site.cast toA x = y := ⟨y.cast (toA).symm, Site.cast_cast_symm _ y⟩
-  have hy' : y ∈ coarseSites A X := mem_coarseSites.2 hy
-  have e : firstQ2 U K μ ν (y.cast toA) = Q2step (hS A) A.mT (A.k + 1) 0 U' K μ ν y :=
-    (Form2.cast_apply_cast toA _ μ ν y).trans
-      (Q2step_congr_of_collar hU (fun x hx ↦ mem_plusCollar_of_dinf_up_le hy' hx) rfl)
-  exact Set.mem_of_eq_of_mem e <| Q2step_mem_lieC hG H.isGField fun x a ha b hb ↦
-    hK _ (plaqIn_of_cell fun _ ↦ H.ofs_square_mem hy' x ha hb)
+  exact h.firstQ2_mem_lieC_of_near hG hK fun x hx ↦
+    mem_plusCollar_of_dinf_up_le (mem_coarseSites.2 hy) (hx.trans (by omega))
 
 /-- **`Q^{(2)}_1K` is antisymmetric at the plaquettes based in `X`** if `K` is on `X⁺`
 (Supplement `eq:two-form-average`), for plaquettes of the gauge field of any size. -/

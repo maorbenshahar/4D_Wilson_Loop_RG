@@ -266,6 +266,21 @@ theorem norm_QpStep_le {G : GaugeGroup N} [CompactSpace G.carrier] {U : Config N
   rw [SupportCont.opNorm_Ad_unitary (isU_trans_of_plaqBoundHS hU hP hω₀ hG hr hω x)]
   exact hψ x
 
+/-- The corners of the plaquettes which the average of a `2`-form reads at a coarse site lie within
+`5L` of the centre of its block (Supplement, `eq:two-form-average`). -/
+theorem dinf_ofs_square_le {n h : ℕ} [NeZero n] (c : Site n) {μ ν : Fin 4} (x : Pts h) {p q : ℕ}
+    (hp : p < 2 * h + 1) (hq : q < 2 * h + 1) {v : Fin 4 → ℤ} (hv : v ∈ plaqCell μ ν) :
+    dinf (ofs (ofs c (offP h x) + p • unit _ μ + q • unit _ ν) v) c ≤ 5 * (2 * h + 1) := by
+  rw [← ofs_sq, ofs_ofs]
+  refine Finset.sup_le fun σ _ ↦ ?_
+  have h₁ := offP_inM h x σ
+  have h₂ := mem_Icc_of_mem_plaqCell hv σ
+  simp only [Set.mem_Icc] at h₂
+  rw [ofs, Pi.add_apply, add_sub_cancel_left]
+  refine (cd_intCast_le _).trans ?_
+  simp only [Pi.add_apply, Pi.single_apply]
+  split_ifs <;> omega
+
 namespace IsRegularAverage
 
 variable {G : GaugeGroup N} {U : Config N (nn h m k j)} {V : Config N (nn h m k (j + 1))}
@@ -449,14 +464,8 @@ in `Y` (Supplement, `eq:two-form-average`). -/
 theorem ofs_square_mem (H : IsRegularAverage G U V X Y ω) {y : Site Coarse} (hy : y ∈ X)
     {μ ν : Fin 4} (x : Pts h) {p q : ℕ} (hp : p < 2 * h + 1) (hq : q < 2 * h + 1) {v : Fin 4 → ℤ}
     (hv : v ∈ plaqCell μ ν) :
-    ofs (ofs (up h m k j y) (offP h x) + p • unit _ μ + q • unit _ ν) v ∈ Y := by
-  rw [← ofs_sq, ofs_ofs]
-  refine H.ofs_mem hy fun σ ↦ ?_
-  have h₁ := offP_inM h x σ
-  have h₂ := mem_Icc_of_mem_plaqCell hv σ
-  simp only [Set.mem_Icc] at h₂
-  simp only [Pi.add_apply, Pi.single_apply]
-  split_ifs <;> omega
+    ofs (ofs (up h m k j y) (offP h x) + p • unit _ μ + q • unit _ ν) v ∈ Y :=
+  H.collar y hy _ ((dinf_ofs_square_le _ x hp hq hv).trans (by omega))
 
 /-- **The average of a `2`-form does not increase the supremum** (Supplement,
 `lem:regular-averages`(i), the second bound), for all components and the supremum over the
