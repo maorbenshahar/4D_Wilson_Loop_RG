@@ -8,6 +8,11 @@ public import CoreLean.WilsonLoop.Proof.RootedSums
 /-!
 # The cross and the wrapping species
 
+## Main definitions
+
+* `FullDressedLoopForm.ControlsProductionSize` asks that each recorded size bound the size
+  on the space of the current step ([WL] `def:dressed-loop`(vii), `lem:cross-wrapping`(ii)).
+
 ## Main statements
 
 * `TermGroup.one_le_expDecay_mul_exp_of_isCross` and `one_le_exp_mul_exp_of_not_embeds` compare
@@ -43,6 +48,14 @@ noncomputable section
 namespace CoreLean.WilsonLoop
 
 open Blocks Cubes CubeGrid
+
+/-- **The recorded sizes bound the sizes on the space of the step** ([WL]
+`def:dressed-loop`(vii)): `‖Y_W‖_{(n)} + |c_W| ≤ S_W` for every group `W` of the form, with the
+supremum over the space of the current step `n` and the recorded size `S_W`. -/
+def FullDressedLoopForm.ControlsProductionSize {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {d : κ → ℕ}
+    {n : ℕ} {v : CoreTerm C G n} (H : FullDressedLoopForm v γ (d := d)) : Prop :=
+  ∀ V ∈ H.groups, H.productionSize V ≤ H.madeSize V
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ}
@@ -559,7 +572,7 @@ theorem FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction [Fintype
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
     {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
     (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
-    (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
+    (hsize : H.ControlsProductionSize) :
     H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧
     H.toDressedLoopForm.HasWeightedSpeciesProduction c {W | H.IsWrappingSpecies W}
@@ -577,7 +590,7 @@ theorem FullDressedLoopForm.IsFullyDressed.hasSpeciesProduction [Fintype κ]
     {π : ∀ i, UnitaryRep G (d i)} {H : FullDressedLoopForm t γ (d := d)}
     {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
     (h : H.IsFullyDressed π c bs a hG) (hZ : t.label.NoLargeFields)
-    (hsize : ∀ W ∈ H.groups, H.productionSize W ≤ H.madeSize W) :
+    (hsize : H.ControlsProductionSize) :
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsCrossSpecies W}
       (fun j ↦ (bs j).crossProductionBound) ∧
     H.toDressedLoopForm.HasSpeciesProduction c {W | H.IsWrappingSpecies W}
