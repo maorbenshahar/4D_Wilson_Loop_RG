@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Cluster.ActivityDifference
 import CoreLean.WilsonLoop.Cluster.ContactInteraction
 import CoreLean.WilsonLoop.Core.AlignedPairBoxes
+import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 import CoreLean.WilsonLoop.Core.AffinePairSchwarz
 public import CoreLean.WilsonLoop.Core.ArtefactBracket
 import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
@@ -567,6 +568,9 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.
   have _ := @RetainedSmallField.DivergenceFormsOn.comb_of_mul_norm_le_one
+  -- `lem:regular-real-points`(iii)–(iv), representatives on the closed disc and the comparison.
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_comb_of_univ
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_pullBack_comb.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   trivial
 
