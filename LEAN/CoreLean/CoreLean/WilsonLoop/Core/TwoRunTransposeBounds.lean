@@ -15,6 +15,9 @@ the argument as a factor and the second with its square.
 
 ## Main statements
 
+* `ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf`: the transposes of the
+  derivatives of `𝖣` and of its cubic part, at any data on the rows, and the transpose of `H`, for
+  the families of one run.
 * `TwoRunStep.exists_value_liftTranspose_le`: run B, at an argument `A'`.
 * `TwoRunStep.exists_value_liftTranspose_le_A`: run A, at an argument which stands for `A''`.
 
@@ -42,6 +45,87 @@ open Lattices SeqDom SequenceIndex WalkLocal WalkFamilies
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
+/-- **The transposes of `𝔇(X)`, of `𝔇₃(X)` and of `H` for the families of one run**, with the
+constants of the numbers `ν` (Core `eq:linearising-transposes`; Supplement
+`prop:two-run-gradients`). -/
+theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam}
+      {b b' : ℝ}, ν.IsNumbersOf E b → 3 ≤ T.mM → ∀ {Yc : Set (Tor (ellT T.L T.mT))}
+      {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N},
+      E.IsDefinedAt Yc σ s Φ → E.IsTripleAt Yc σ s Φ b' ν.Bs ν.θ →
+      (∀ X : Form1 N (SequenceAverages.N0 T), (∀ μ x, X μ x ∈ G.lieC) →
+        landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ≤ c →
+        ∀ η : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Matrix (Fin N) (Fin N) ℂ,
+          landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+              (retainedTripleSetConstraintTranspose (ZSigma E.hD m n Yc σ)
+                (fderiv ℂ (E.linearise Yc σ s Φ) X).toLinearMap η) ≤
+            C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
+              retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η ∧
+          landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+              (retainedTripleSetConstraintTranspose (ZSigma E.hD m n Yc σ)
+                (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
+                  retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+                    (retainedLieProjection (S := T) hG Y).val
+                    (retainedLieProjection (S := T) hG Y).val) X).toLinearMap η) ≤
+            C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
+              retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η) ∧
+      ∀ W : Form1 N (SequenceAverages.N0 T),
+        retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+            (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) ≤
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
+  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, hrow, hfor⟩ := hν.out
+  have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
+  let K := liftTransposeConst N ν.L ν.Bs (ν.θ / 2)
+  let R := remainderTransposeConst N ν.L ν.Bs C_K
+  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2))
+  have hK : 0 ≤ K := liftTransposeConst_nonneg N ν.L _ hB
+  have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB hCK
+  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK hε.le hK (by positivity)
+  -- The threshold is below `a₃` when `a₃` is positive, which it is at every step.
+  refine ⟨if 0 < ν.a₃ then min (2 * (K * R + 1))⁻¹ (ν.a₃ / 2) else 1, ?_,
+    √N * (2 * R) + √N * R₃ + K, by positivity, ?_⟩
+  · split_ifs with h
+    · exact lt_min (by positivity) (half_pos h)
+    · exact one_pos
+  intro T m n E b b' num h₃ Yc σ s Φ hdef htriple
+  have hKT : liftTransposeConst N T.L ν.Bs (E.θ / 2) = K := by rw [num.L_eq, num.θ_eq]
+  refine ⟨fun X hX hc η ↦ ?_, fun W ↦ ?_⟩
+  swap
+  · have hW : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-3) W :=
+      solution_holder_norm_nonneg _ (fun _ ↦ zero_le_one) _ _
+    have h := retainedTripleSetLiftTranspose_le hB (half_pos E.hθ)
+      (by linarith [num.θ_eq, E.hθ]) E.hr htriple.bounds W
+    rw [hKT] at h
+    exact h.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (by positivity)) hW)
+  have ha₃ : 0 < ν.a₃ := num.a₃_eq ▸ hdef.a₃_pos
+  rw [ite_eq_left ha₃, le_min_iff] at hc
+  obtain ⟨hle, hlt⟩ := hc
+  have hP : (retainedLieProjection (S := T) hG X).val = X :=
+    congrArg Subtype.val (retainedLieProjection_self (S := T) hG ⟨X, hX⟩)
+  obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hfor.ccube_mem) hdef
+  have hu : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-1) X :=
+    retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X
+  have hη : 0 ≤ retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η :=
+    retainedTripleSetLayerOrderThreeNorm_nonneg _ _ (fun _ ↦ zero_le_one) η
+  have hinv : K * (R * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X) ≤ 1 / 2 := by
+    have h := mul_le_mul_of_nonneg_left hle (show 0 ≤ K * R + 1 by positivity)
+    rw [mul_inv, mul_left_comm, mul_inv_cancel₀ (by positivity), mul_one] at h
+    linarith
+  have hRT : remainderTransposeConst N T.L ν.Bs C_K = R := by rw [num.L_eq]
+  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2)) = R₃ := by
+    rw [num.L_eq]
+  have h := ParameterFamilies.landauValue_constraintTranspose_fderiv_linearise_le (E := E)
+    (X := X) hε hC₂ hC₃ hCQ hCK hfor.one_le_Bs num.θ_eq.le hb htriple.bounds
+    (fun A hA hsize ↦ (hlie A hA hsize).1)
+    (by rw [num.a₃_eq, num.L_eq]; exact hfor.a₃_lt)
+    (by rw [num.a₃_eq, num.L_eq]; exact hfor.two_mul_a₃_le)
+    (by rw [hP, num.a₃_eq]; linarith) (by rw [hP, hKT, hRT]; exact hinv) η
+  rw [hP, hKT, hRT, hR₃T] at h
+  exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (by linarith [show 0 ≤ √N * R₃ by positivity]) hu) hη),
+    h.2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (by linarith [show 0 ≤ √N * (2 * R) by positivity]) (sq_nonneg _)) hη)⟩
+
 /-- The two bounds for the families of one run, with the constants of the numbers `ν`. -/
 private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
     (hν : ν.IsLinearising hG) :
@@ -63,50 +147,15 @@ private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
                 (retainedLieProjection (S := T) hG Y).val) X) W) ≤
           C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
             landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
-  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, hrow, hfor⟩ := hν.out
-  have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
-  let K := liftTransposeConst N ν.L ν.Bs (ν.θ / 2)
-  let R := remainderTransposeConst N ν.L ν.Bs C_K
-  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2))
-  have hK : 0 ≤ K := liftTransposeConst_nonneg N ν.L _ hB
-  have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB hCK
-  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK hε.le hK (by positivity)
-  -- The threshold is below `a₃` when `a₃` is positive, which it is at every step.
-  refine ⟨if 0 < ν.a₃ then min (2 * (K * R + 1))⁻¹ (ν.a₃ / 2) else 1, ?_,
-    √N * (2 * R * K) + √N * (R₃ * K), by positivity, ?_⟩
-  · split_ifs with h
-    · exact lt_min (by positivity) (half_pos h)
-    · exact one_pos
-  intro T m n E b b' num h₃ Yc σ s Φ hdef htriple X hX hc W
-  have ha₃ : 0 < ν.a₃ := num.a₃_eq ▸ hdef.a₃_pos
-  rw [ite_eq_left ha₃, le_min_iff] at hc
-  obtain ⟨hle, hlt⟩ := hc
-  have hP : (retainedLieProjection (S := T) hG X).val = X :=
-    congrArg Subtype.val (retainedLieProjection_self (S := T) hG ⟨X, hX⟩)
-  obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hfor.ccube_mem) hdef
-  have hu : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-1) X :=
-    retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X
-  have hW : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-3) W :=
-    solution_holder_norm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hinv : K * (R * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X) ≤ 1 / 2 := by
-    have h := mul_le_mul_of_nonneg_left hle (show 0 ≤ K * R + 1 by positivity)
-    rw [mul_inv, mul_left_comm, mul_inv_cancel₀ (by positivity), mul_one] at h
-    linarith
-  have hKT : liftTransposeConst N T.L ν.Bs (E.θ / 2) = K := by rw [num.L_eq, num.θ_eq]
-  have hRT : remainderTransposeConst N T.L ν.Bs C_K = R := by rw [num.L_eq]
-  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2)) = R₃ := by
-    rw [num.L_eq]
-  have h := ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le (E := E) (X := X) hε
-    hC₂ hC₃ hCQ hCK hfor.one_le_Bs num.θ_eq.le hb htriple.bounds
-    (fun A hA hsize ↦ (hlie A hA hsize).1)
-    (by rw [num.a₃_eq, num.L_eq]; exact hfor.a₃_lt)
-    (by rw [num.a₃_eq, num.L_eq]; exact hfor.two_mul_a₃_le)
-    (by rw [hP, num.a₃_eq]; linarith) (by rw [hP, hKT, hRT]; exact hinv) W
-  rw [hP, hKT, hRT, hR₃T] at h
-  exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_right (by positivity)) hu) hW),
-    h.2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_left (by positivity)) (sq_nonneg _)) hW)⟩
+  obtain ⟨c, hc, C, hC, H⟩ := exists_constraintTranspose_le_of_isNumbersOf hν
+  refine ⟨c, hc, C * C, by positivity, fun num h₃ Yc σ s Φ hdef htriple X hX hle W ↦ ?_⟩
+  obtain ⟨h, hH⟩ := H num h₃ hdef htriple
+  have hu := retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X
+  obtain ⟨h₁, h₂⟩ := h X hX hle (retainedTripleSetLiftTranspose hG _ (ParameterFamilies.operators
+    _ Yc σ s Φ) W)
+  simp only [liftTranspose_eq]
+  exact ⟨(h₁.trans (mul_le_mul_of_nonneg_left (hH W) (by positivity))).trans_eq (by ring),
+    (h₂.trans (mul_le_mul_of_nonneg_left (hH W) (by positivity))).trans_eq (by ring)⟩
 
 namespace TwoRunStep
 
