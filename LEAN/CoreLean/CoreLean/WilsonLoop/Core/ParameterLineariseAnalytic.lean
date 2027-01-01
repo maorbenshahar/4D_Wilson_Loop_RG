@@ -94,9 +94,9 @@ variable {ε C₂ C₃ C_Q C_K β B θ : ℝ}
 of norm at most `a₃`, and `‖𝖣(A')‖ ≤ 2κ‖A'‖²` with `κ = (C₂ + 1)L²` (Core `eq:linearising-equation`,
 `prop:triple-fixed-points`).  Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on
 the ball `L‖A‖ ≤ ε`, the bounds of the operators with parameters (expected from Core
-`prop:parameter-field`), and the two conditions on the radius `a₃` of the families.  These two hold
-for the radius and the constants chosen in the proof of upstream's `retained_triple_set`, and are to
-be recorded by `exists_twoRunNumbers`, whose present statement does not contain them. -/
+`prop:parameter-field`), and the two conditions on the radius `a₃` of the families.
+These hold for the radius and constants in the proof of `retained_triple_set`. The selection
+`TwoRunStep.exists_twoRunNumbers` requires them for Supplement `lem:two-run-linearising`. -/
 theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hB : 1 ≤ B)
     (hθ : 0 ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
@@ -146,9 +146,9 @@ and the norm of the projection (Core `eq:linearising-equation`, `prop:triple-fix
 is the analyticity used in the gradient of Supplement `prop:two-run-gradients` and in
 `eq:parameter-residual`.  Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the
 ball `L‖A‖ ≤ ε`, the bounds of the operators with parameters (expected from Core
-`prop:parameter-field`), and the two conditions on `a₃`.  These two hold for the radius and the
-constants chosen in the proof of upstream's `retained_triple_set`, and are to be recorded by
-`exists_twoRunNumbers`, whose present statement does not contain them. -/
+`prop:parameter-field`), and the two conditions on `a₃`.
+These hold for the radius and constants in the proof of `retained_triple_set`. The selection
+`TwoRunStep.exists_twoRunNumbers` requires them for Supplement `lem:two-run-linearising`. -/
 theorem analyticAt_linearise_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hB : 1 ≤ B)
     (hθ : 0 ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),

@@ -5,6 +5,10 @@ public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 /-!
 # Uniform remainder rows and the Lie algebra of the shifted correction
 
+## Main definitions
+
+* `ParameterFamilies.HasRemainderRows` states the uniform estimates at given constants.
+
 ## Main statements
 
 * `ParameterFamilies.exists_remainder_rows_of_isDefinedAt` supplies the row estimates,
@@ -70,6 +74,25 @@ private theorem exists_cube_le_remainder_threshold {L d : ℝ} (hL : 0 < L) (hd 
   rw [le_div_iff₀' (by positivity), mul_assoc] at h₁ h₂
   exact ⟨h₀, h₁, h₂⟩
 
+/-- The uniform remainder estimates used in Supplement `lem:two-run-linearising`.
+For the cube threshold `c` of Core `prop:parameter-field`, these are the row bounds,
+Lie membership and quadratic layer bound of Core `lem:constraint-remainder` at every
+admissible point of every family with `T.L = L`, `3 ≤ T.mM` and `0 ≤ E.ccube ≤ c`. -/
+@[expose] def HasRemainderRows (hG : G.LieInput) (L : ℕ) (c ε C₂ C₃ C_Q C_K : ℝ) : Prop :=
+  ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ)
+    (Yc : Set (Tor (ellT T.L T.mT))) (σ : Finset (Tor (ellT T.L T.mT)))
+    (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N),
+    T.L = L → 3 ≤ T.mM → E.ccube ∈ Set.Icc (0 : ℝ) c → E.IsDefinedAt Yc σ s Φ →
+    (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      RetainedTripleSetRemainderRowBounds Φ.U b.val ε C₂ C₃ C_Q C_K) ∧
+    ∀ A : Form1 N (SequenceAverages.N0 T), A ∈ lieForms hG →
+      (T.L : ℝ) * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ≤ ε →
+      (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+        retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A b ∈ G.lieC) ∧
+      retainedTripleSetLayerNorm (S := T) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+        (retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A) ≤
+        C₂ * (T.L : ℝ) ^ 2 * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ^ 2
+
 /-- Uniform input to Supplement `lem:two-run-linearising` from Core `prop:parameter-field`.
 For `12 ≤ L`, the row bounds have common nonnegative constants at all admissible points
 of families with `T.L = L`, `3 ≤ T.mM` and `0 ≤ E.ccube ≤ c`. At a step, `T.twelve_le_L`,
@@ -82,19 +105,7 @@ theorem exists_remainder_rows_of_isDefinedAt (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     (L : ℕ) (hL : 12 ≤ L) :
     ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < c ∧ 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧ 0 ≤ C_Q ∧ 0 ≤ C_K ∧
-      ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ)
-        (Yc : Set (Tor (ellT T.L T.mT))) (σ : Finset (Tor (ellT T.L T.mT)))
-        (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N),
-        T.L = L → 3 ≤ T.mM → E.ccube ∈ Set.Icc (0 : ℝ) c → E.IsDefinedAt Yc σ s Φ →
-        (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
-          RetainedTripleSetRemainderRowBounds Φ.U b.val ε C₂ C₃ C_Q C_K) ∧
-        ∀ A : Form1 N (SequenceAverages.N0 T), A ∈ lieForms hG →
-          (T.L : ℝ) * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ≤ ε →
-          (∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
-            retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A b ∈ G.lieC) ∧
-          retainedTripleSetLayerNorm (S := T) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
-            (retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A) ≤
-            C₂ * (T.L : ℝ) ^ 2 * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ^ 2 := by
+      HasRemainderRows hG L c ε C₂ C₃ C_Q C_K := by
   have hL₃ : 3 ≤ L := by omega
   obtain ⟨d₁, ε₁, C₂, C₃, C_Q, C_K, hd₁, hε₁, h₂, h₃, hCQ, hCK, hrows⟩ :=
     retainedTripleSet_remainder_row_bounds G hGc hconn L hL₃

@@ -118,6 +118,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
+import CoreLean.WilsonLoop.Proof.TwoRunSelection
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
@@ -398,6 +399,8 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
   -- The analyticity of `𝖣` on all forms, which these two assume, from bounds of the rows of `𝖢`.
   have _ := @ParameterFamilies.analyticAt_linearise_of_row_bounds
+  -- `lem:two-run-linearising` uses the same row constants and linearising radius in both runs.
+  have _ := @TwoRunStep.exists_twoRunNumbers_isLinearising
   -- The residual `R` as five differences of the two runs, in the verification of
   -- `eq:parameter-residual`, and the resulting bound of its norm.
   have _ := @TwoRunStep.residual_eq
