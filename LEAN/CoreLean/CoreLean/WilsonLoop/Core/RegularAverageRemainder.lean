@@ -4,6 +4,7 @@ public import CoreLean.FT1
 public import CoreLean.WilsonLoop.Core.CovariantLinearMaps
 public import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzInterpolation
 
 /-!
 # The averages of a regular gauge field: differences of the remainders
@@ -48,39 +49,28 @@ open scoped Matrix.Norms.L2Operator Pointwise
 
 /-- **The lemma of Schwarz for a quadratic bound** (Supplement, the proof of
 `lem:regular-averages`(iii)): let `f` be complex differentiable with `‖f w‖ ≤ M (2ϱ₁ + ϱ₂)²` at the
-points `w` with `ϱ₁ + |w| ϱ₂ ≤ 2ϱ₁ + ϱ₂`. Then `‖f 1 - f 0‖ ≤ 4 M (2ϱ₁ + ϱ₂) ϱ₂`. For `ϱ₂ = 0` this
-is the theorem of Liouville. -/
+points `w` with `ϱ₁ + |w| ϱ₂ ≤ 2ϱ₁ + ϱ₂`. Then `‖f 1 - f 0‖ ≤ 4 M (2ϱ₁ + ϱ₂) ϱ₂`. This is
+`Complex.norm_sub_le_two_mul_mul_of_differentiableOn` with `η = ϱ₂/(ϱ₁ + ϱ₂)`. -/
 theorem Complex.norm_sub_le_of_norm_le_sq {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
     {f : ℂ → F} {ϱ₁ ϱ₂ M : ℝ} (h₁ : 0 ≤ ϱ₁) (h₂ : 0 ≤ ϱ₂) (hM : 0 ≤ M)
     (hd : ∀ w : ℂ, ϱ₁ + ‖w‖ * ϱ₂ ≤ 2 * ϱ₁ + ϱ₂ → DifferentiableAt ℂ f w)
     (hf : ∀ w : ℂ, ϱ₁ + ‖w‖ * ϱ₂ ≤ 2 * ϱ₁ + ϱ₂ → ‖f w‖ ≤ M * (2 * ϱ₁ + ϱ₂) ^ 2) :
     ‖f 1 - f 0‖ ≤ 4 * M * (2 * ϱ₁ + ϱ₂) * ϱ₂ := by
-  obtain rfl | hpos := h₂.eq_or_lt
-  · have hw (w : ℂ) : ϱ₁ + ‖w‖ * 0 ≤ 2 * ϱ₁ + 0 := by linarith
-    have hb : Bornology.IsBounded (range f) :=
-      isBounded_iff_forall_norm_le.2 ⟨_, by rintro _ ⟨w, rfl⟩; exact hf w (hw w)⟩
-    rw [Differentiable.apply_eq_apply_of_bounded (fun w ↦ hd w (hw w)) hb 1 0]
-    simp
-  have hR : 0 < 1 + ϱ₁ / ϱ₂ := by positivity
-  have hball (w : ℂ) (hw : ‖w‖ ≤ 1 + ϱ₁ / ϱ₂) : ϱ₁ + ‖w‖ * ϱ₂ ≤ 2 * ϱ₁ + ϱ₂ := by
-    have := mul_le_mul_of_nonneg_right hw h₂
-    rw [add_mul, div_mul_cancel₀ _ hpos.ne'] at this
-    linarith
-  have hone : ‖(1 : ℂ)‖ ≤ 1 + ϱ₁ / ϱ₂ := by
-    rw [norm_one]
-    exact le_add_of_nonneg_right (by positivity)
-  have h := norm_sub_le_two_mul_div_mul_norm_sub_of_norm_le (f := f) (c := 0) (z := 1)
-    (fun w hw ↦ (hd w (hball w (mem_ball_zero_iff.1 hw).le)).differentiableWithinAt) hR
-    (fun w hw ↦ hf w (hball w (mem_ball_zero_iff.1 hw).le)) (mem_closedBall_zero_iff.2 hone)
-    (hf 1 (hball 1 hone))
-  rw [sub_zero, norm_one, mul_one] at h
-  refine h.trans ((div_le_iff₀ hR).2 ?_)
-  have e : 4 * M * (2 * ϱ₁ + ϱ₂) * ϱ₂ * (1 + ϱ₁ / ϱ₂) =
-      4 * M * (2 * ϱ₁ + ϱ₂) * (ϱ₁ + ϱ₂) := by
-    field_simp
-    ring
-  rw [e]
-  nlinarith [mul_nonneg (mul_nonneg hM (by positivity : 0 ≤ 2 * ϱ₁ + ϱ₂)) hpos.le]
+  have hw (w : ℂ) (h : ϱ₂ / (ϱ₁ + ϱ₂) * ‖w‖ < 1) : ϱ₁ + ‖w‖ * ϱ₂ ≤ 2 * ϱ₁ + ϱ₂ := by
+    obtain hs | hs := (add_nonneg h₁ h₂).eq_or_lt
+    · obtain rfl : ϱ₂ = 0 := by linarith
+      linarith
+    · rw [div_mul_eq_mul_div, div_lt_one hs] at h
+      linarith
+  refine (norm_sub_le_two_mul_mul_of_differentiableOn (η := ϱ₂ / (ϱ₁ + ϱ₂)) (by positivity)
+    (div_le_one_of_le₀ (by linarith) (by positivity))
+    (fun w h ↦ (hd w (hw w h)).differentiableWithinAt) (fun w h ↦ hf w (hw w h))
+    (hf 1 (by rw [norm_one]; linarith))).trans ?_
+  obtain hs | hs := (add_nonneg h₁ h₂).eq_or_lt
+  · rw [← hs, div_zero, mul_zero, zero_mul]
+    positivity
+  · rw [mul_assoc, mul_assoc, div_mul_eq_mul_div, mul_div_assoc', div_le_iff₀ hs]
+    nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hM h₂) (by positivity : 0 ≤ 2 * ϱ₁ + ϱ₂)) h₂]
 
 namespace CoreLean
 
