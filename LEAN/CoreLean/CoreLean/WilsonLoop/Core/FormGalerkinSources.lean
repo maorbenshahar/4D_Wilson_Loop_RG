@@ -220,9 +220,9 @@ variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 /-- The propagator part of Supplement `prop:form-galerkin`, with the local form
 norm and the map of the three sources fixed. Assumed here: the face bound, the
 preservation of the constraints and the tails of the lift (expected from Supplement
-`lem:form-lift`(i)–(iii)), and the compressed inverses and decay bounds of the
-one-form propagators of both local sequences (expected from Core
-`thm:propagators`(iv), (v), (viii)). -/
+`lem:form-lift`(i)–(iii)), and the invertibility and decay bounds of the
+one-form propagators `GsD` of both local sequences (expected from Core
+`thm:propagators`(i), (iv), (v), (viii)). -/
 theorem exists_formGalerkin_estimates (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₁ : ℝ), 0 < α ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧ ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁,

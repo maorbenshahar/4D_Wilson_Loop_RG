@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 
 Supplement `prop:form-defect`, `def:two-local-sequences`, [WL] `eq:defect-sources`.
 Run B supplies the blocks. Run A supplies the extended distance in the gauge-fixing norm.
+The Dirichlet domains are proper, so we use `DeltaAD` and `RsD` (Core `def:operators`(iii), (iv)).
 -/
 
 @[expose] public section
@@ -167,11 +168,13 @@ local notation "B₁" => Form1 N (SequenceAverages.N0 s.fine)
 local notation "V" => firstAverage (fun _ ↦ True) logM U
 local notation "a" => aC s.fine
 
-/-- The bilinear defect β of Supplement `prop:form-defect`. -/
+/-- The bilinear defect β of Supplement `prop:form-defect`. Both operators are those of
+Core `def:operators`(iv) with the inverses taken on the forms which vanish outside the
+Dirichlet domain. -/
 def formDefect (F A : B₁) : ℂ :=
   pairForm1 (aC S) (s.restrictQ U F)
-      (DeltaA S hG (fun _ ↦ True) logM V aa s.dir (aC_ne S) (s.restrictQ U A)) -
-    pairForm1 a F (DeltaA s.fine hG (fun _ ↦ True) logM U aa D (aC_ne s.fine) A)
+      (DeltaAD S hG (fun _ ↦ True) logM V aa s.dir (aC_ne S) (s.restrictQ U A)) -
+    pairForm1 a F (DeltaAD s.fine hG (fun _ ↦ True) logM U aa D (aC_ne s.fine) A)
 
 /-- The two source fields for an action or averaging term in Supplement `prop:form-defect`. -/
 def HasActionSources (B : B₁ → B₁ → ℂ) : Prop :=
@@ -210,18 +213,18 @@ def curvaturePart (F A : B₁) : ℂ :=
 /-- The gauge-fixing term of Supplement `eq:gauge-fixing-split-core`. -/
 def gaugeFixingPart (F A : B₁) : ℂ :=
   pairForm0 (aC S) (Ds1 (aC S) V (s.restrictQ U F))
-      (Rs S hG (fun _ ↦ True) logM V aa s.dir (Ds1 (aC S) V (s.restrictQ U A))) -
-    pairForm0 a (Ds1 a U F) (Rs s.fine hG (fun _ ↦ True) logM U aa D (Ds1 a U A))
+      (RsD S hG (fun _ ↦ True) logM V aa s.dir (Ds1 (aC S) V (s.restrictQ U A))) -
+    pairForm0 a (Ds1 a U F) (RsD s.fine hG (fun _ ↦ True) logM U aa D (Ds1 a U A))
 
-private theorem pair_DeltaA (T : SeqDom) (W : Config N (SequenceAverages.N0 T))
+private theorem pair_DeltaAD (T : SeqDom) (W : Config N (SequenceAverages.N0 T))
     (E : Set (Site (SequenceAverages.N0 T))) (F A : Form1 N (SequenceAverages.N0 T)) :
-    pairForm1 (aC T) F (DeltaA T hG (fun _ ↦ True) logM W aa E (aC_ne T) A) =
+    pairForm1 (aC T) F (DeltaAD T hG (fun _ ↦ True) logM W aa E (aC_ne T) A) =
       pair2 (aC T) (D1 (aC T) W F) (D1 (aC T) W A) +
       pairForm1 (aC T) F (hessOp' (aC T) hG W A) +
       pairForm0 (aC T) (Ds1 (aC T) W F)
-        (Rs T hG (fun _ ↦ True) logM W aa E (Ds1 (aC T) W A)) +
+        (RsD T hG (fun _ ↦ True) logM W aa E (Ds1 (aC T) W A)) +
       pairForm1 (aC T) F (constraintOp T (fun _ ↦ True) logM W aa A) := by
-  rw [DeltaA, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
+  rw [DeltaAD, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
     LinearMap.comp_apply, pairForm1_symm _ F (D0L _ _ _), D0L_transpose, wpair_symm]
   change pairForm1 (aC T) F (Ds2 _ W (D1 _ W A) + hessOp' _ hG W A) + _ + _ = _
   rw [map_add, pairForm1_apply, ← pair2_D1 _ _ _ _ (fun μ ν _ ↦ D1_antisymm _ _ _ μ ν)]
@@ -232,8 +235,8 @@ theorem formDefect_eq (F A : B₁) :
     s.formDefect U D hG aa F A =
       s.averagingPart U aa F A + s.curlPart U F A + s.curvaturePart U hG F A +
         s.gaugeFixingPart U D hG aa F A := by
-  rw [formDefect, pair_DeltaA, pair_DeltaA, averagingPart, curlPart, curvaturePart, gaugeFixingPart,
-    add_sub_add_comm, add_sub_add_comm, add_sub_add_comm, add_comm]
+  rw [formDefect, pair_DeltaAD, pair_DeltaAD, averagingPart, curlPart, curvaturePart,
+    gaugeFixingPart, add_sub_add_comm, add_sub_add_comm, add_sub_add_comm, add_comm]
   simp only [add_assoc]
   rfl
 

@@ -2,12 +2,14 @@ module
 
 import CoreLean.CriticalSequence
 import CoreLean.GWB2c
+public import CoreLean.SFDirichletOps
 public import CoreLean.WilsonLoop.Core.DataShellGeometry
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 import CoreLean.WilsonLoop.Core.DeterminingSet
+import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 
 /-!
 # The Galerkin error of the one-form propagators
@@ -17,15 +19,17 @@ import CoreLean.WilsonLoop.Core.DeterminingSet
 * `formGalerkinError` uses the cut average and the transpose of the corrected lift.
 * `HasCompressedFormSources` expresses the bilinear defect on the range of the
   fine compression. `HasFormGalerkinEstimates` supplies the two propagator estimates.
+* `OnLocalCubes` is the family of cubes of the two local sequences. `OnGalerkinCubes`
+  restricts it to the enlargements of Core `def:walk-cubes`(ii).
 
 ## Main statements
 
 * `formGalerkin_of_formDefect` reduces the estimate to the compressed defect sources.
-* `OnGalerkinCubes` restricts the uniform bound to the enlargements of Core
-  `def:walk-cubes`(ii).
 
 ## Implementation notes
 
+The Dirichlet domains `s.dir` and `D` are proper. We use `DeltaAD` and `GsD`, whose
+inverses are taken on the forms which vanish outside them (Core `def:operators`(iii), (iv)).
 Use the determining blocks of B, with the shell number shifted down by one.
 The distance in the kernel is always that of A, also for centres outside A.
 We combine the three sources into a single site field with the product norm.
@@ -260,18 +264,19 @@ theorem pairForm1_firstLiftT (X : A₁) (g : B₁) :
   exact he _
 
 local notation "V" => firstAverage (fun _ ↦ True) logM U
-local notation "GA" => Gs S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
-local notation "GB" => Gs B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
+local notation "GA" => GsD S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
+local notation "GB" => GsD B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
 
-/-- The operator of Supplement `prop:form-galerkin`. Sites come first in a block
+/-- The operator of Supplement `prop:form-galerkin`, with the propagators `GsD` of
+the two Dirichlet domains. Sites come first in a block
 test, with the supremum over the four directions in the fibre norm. -/
 def formGalerkinError (g : Site (SequenceAverages.N0 B) → Fin 4 → Mat) :
     Site (SequenceAverages.N0 S) → Fin 4 → Mat :=
   Function.swap (Form1.restrictOn (· ∈ s.dir) (firstQ U (GB (Function.swap g))) -
     GA (s.firstLiftT U (Function.swap g)))
 
-local notation "OA" => DeltaA S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
-local notation "OB" => DeltaA B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
+local notation "OA" => DeltaAD S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
+local notation "OB" => DeltaAD B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
 local notation "PA" => piF1 hG s.dir
 local notation "PB" => piF1 hG D
 local notation "P" => fun X ↦ Form1.restrictOn (· ∈ s.dir) (firstQ U X)
@@ -333,7 +338,7 @@ private theorem formGalerkinError_eq {β δ₀ K : ℝ} {u R}
   let g' : B₁ := Function.swap g
   have hg : PB (GB g') = GB g' := P_cinv (piF1_idem hG D) _
   obtain ⟨f, heq, hf⟩ := hdef _ hg
-  have hGB := (Gs_inverse B hG U 1 D (fun _ ↦ True) logM (aC_ne B) h.unitB g').1
+  have hGB := (GsD_inverse B hG U 1 D (fun _ ↦ True) logM (aC_ne B) h.unitB g').1
   have hpair : PA (OA (P (GB g')) - s.firstLiftT U g') = PA (s.firstLiftT U (R f)) := by
     apply sub_eq_zero.mp
     refine (pairForm1_nondegenerate (a0_pos S)).2 _ fun X ↦ ?_
@@ -350,7 +355,7 @@ private theorem formGalerkinError_eq {β δ₀ K : ℝ} {u R}
       ((congrArg (pairForm1 (aC B) (s.firstFormLift U (PA X))) hGB).trans (hproj g'))
     have hq := congrArg (fun Y ↦ pairForm1 (aC S) Y (OA (P (GB g')))) hi
     exact sub_eq_zero.mpr ((congrArg₂ (· - ·) hq htest).symm.trans hβ)
-  have hGA := (Gs_inverse S hG V 1 s.dir (fun _ ↦ True) logM (aC_ne S) h.unitA (P (GB g'))).2
+  have hGA := (GsD_inverse S hG V 1 s.dir (fun _ ↦ True) logM (aC_ne S) h.unitA (P (GB g'))).2
   rw [h.average _ hg] at hGA
   have hm (v : A₁) : GA (PA v) = GA v := cinv_P (piF1_idem hG s.dir) v
   have hh := congrArg GA hpair
@@ -484,7 +489,7 @@ theorem formGalerkin_of_formDefect {β δ₀ K : ℝ} {u R}
     · rw [Function.notMem_support.mp (mt (@hg i) hi), norm_zero]
       exact hM
   obtain ⟨f, he, hf⟩ := s.formGalerkinError_eq hG U D h hdef g
-  let A := Gs S hG (fun _ ↦ True) (fun W ↦ LogM W.val)
+  let A := GsD S hG (fun _ ↦ True) (fun W ↦ LogM W.val)
     (firstAverage (fun _ ↦ True) (fun W ↦ LogM W.val) U) 1 s.dir (aC_ne S)
   let T := LinearMap.pi fun x ↦ LinearMap.pi fun μ ↦
     LinearMap.proj x ∘ₗ LinearMap.proj μ ∘ₗ A ∘ₗ s.firstLiftT U ∘ₗ R
