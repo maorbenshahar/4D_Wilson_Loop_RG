@@ -10,18 +10,24 @@ import CoreLean.WilsonLoop.Core.BondAverageBounds
 
 ## Main statements
 
-* `SequenceOperators.norm_QseqStar_apply_le_of_rows` bounds the transpose of the averages
-  at one bond from kernel bounds on the rows which read it and where the data is not zero.
+* `SequenceOperators.card_layerAveragesThrough_scale_mem_le` counts at most eight rows
+  per order through a fine bond.
+* `SequenceOperators.norm_QseqStar_apply_le_of_scale_le_one` bounds the transpose at one
+  bond when only orders zero and one contribute there.
+* `Lattices.SeqDom.IsLocalShift.norm_averagingSource_le_of_short_rows` bounds the source
+  from kernel bounds at order one, including the case `R M = L`.
 * `Lattices.SeqDom.IsLocalShift.exists_norm_averagingSource_le_of_margin` bounds the averaging
   source on the extra shell and the first shared shell.
 
 ## Implementation notes
 
-The rows of `averagingSource` have order zero or one, since all rows of higher order are shared.
+Only orders zero and one contribute to `averagingSource`, since all higher orders are shared.
 At order zero the average is the identity. At order one the blocks of the row lie near the first
-domain of run B, where the field is small, and Core `lem:average-kernels` bounds the average and
-its transpose. At most 16 rows read a fine bond. This is the duality of the proof of Supplement
-`lem:average-square`, applied to the whole average instead of its difference from the straight one.
+domain of run B. In the margin estimate the field is small there and Core `lem:average-kernels`
+bounds the average. A row reading a fine bond has one endpoint at the centre of the block
+containing the initial site of that bond. This gives at most two rows per direction and order,
+hence at most 16 contributing rows without a separation argument. We apply the duality of
+Supplement `lem:average-square` to the whole average.
 
 ## References
 
@@ -89,7 +95,63 @@ theorem exists_mem_support_Qseq_eq [NeZero N] (U : Config N (SequenceAverages.N0
     simp [ynext]]
   exact hself _
 
+/-- At most eight rows per order in `J` read a given fine bond. This counts the support
+boxes in the duality argument of Supplement `lem:average-square` for arbitrary orders,
+without any separation condition on the layers. -/
+theorem card_layerAveragesThrough_scale_mem_le (x : Site (SequenceAverages.N0 S)) (i : Fin 4)
+    (J : Finset ℕ) :
+    ((layerAveragesThrough S x i).filter (fun c ↦ c.scale ∈ J)).card ≤ 8 * J.card := by
+  classical
+  have hinj : Function.Injective (rowIndex S) := by
+    intro c d h
+    apply Subtype.ext
+    have he := congrArg (fun q : ℕ × Site (SequenceAverages.N0 S) × Fin 4 ↦
+      (q.1, S.ef q.2.1, q.2.2)) h
+    simpa only [rowIndex, ef_initialFine, LBond.scale] using he
+  -- The Boolean records which endpoint is the centre of the block containing x.
+  let row (q : ℕ × Fin 4 × Bool) :=
+    let z := cen S.L q.1 x
+    (q.1, if q.2.2 then z - ((S.L ^ q.1 : ℕ) : ZMod (SequenceAverages.N0 S)) •
+      unit _ q.2.1 else z, q.2.1)
+  rw [← card_image_of_injective _ hinj]
+  refine (card_le_card (t := (J ×ˢ univ).image row) ?_).trans
+    (card_image_le.trans (by simp [Nat.mul_comm]))
+  intro q hq
+  obtain ⟨c, hc, rfl⟩ := mem_image.1 hq
+  obtain ⟨hb, hj⟩ := mem_filter.1 hc
+  have hs : (x, i) ∈ layerAverageSupport S c := (mem_filter.1 hb).2
+  have hx : x ∈ Xc S c.scale (initialFine S c) c.1.2.2 := (mem_filter.1 hs).2.1
+  rcases mem_union.1 hx with h | h
+  · have he : cen S.L c.scale x = initialFine S c := (mem_filter.1 h).2
+    refine mem_image.2 ⟨(c.scale, c.1.2.2, false), mem_product.2 ⟨hj, mem_univ _⟩, ?_⟩
+    simp [row, he, rowIndex]
+  · have he : cen S.L c.scale x = ynext S c.scale (initialFine S c) c.1.2.2 :=
+      (mem_filter.1 h).2
+    refine mem_image.2 ⟨(c.scale, c.1.2.2, true), mem_product.2 ⟨hj, mem_univ _⟩, ?_⟩
+    simp [row, he, rowIndex, ynext]
+
 variable [NeZero N]
+
+/-- Duality at a bond given the sum of the norms of the data there
+(Supplement `lem:average-square`). -/
+private theorem norm_QseqStar_apply_le_of_sum
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    {U : Config N (SequenceAverages.N0 S)} {μ : LBond S → Mat} {i : Fin 4}
+    {x : Site (SequenceAverages.N0 S)} {K m : ℝ} (hK : 0 ≤ K)
+    (hrow : ∀ c, (x, i) ∈ layerAverageSupport S c → μ c ≠ 0 →
+      ∀ A : Form1 N (SequenceAverages.N0 S), ‖Qseq S (fun _ ↦ True) logM U A c‖ ≤
+        K * (((S.L : ℝ) ^ c.scale) ^ 4)⁻¹ * ∑ b ∈ layerAverageSupport S c, ‖A b.2 b.1‖)
+    (hsum : ∑ c ∈ layerAveragesThrough S x i, ‖μ c‖ ≤ 16 * m) :
+    ‖QseqStar S (fun _ ↦ True) logM U μ i x‖ ≤ 16 * N * K * m := by
+  classical
+  have h := WalkFamilies.qseqStar_site_le_loc hn U hK μ i x fun c hc h0 A ↦ by
+    rw [← qseq_rowIndex]
+    exact hrow c hc h0 A
+  refine h.trans ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hK)
+    (Nat.cast_nonneg N)).trans_eq (by ring : (N : ℝ) * (K * (16 * m)) = _))
+  convert hsum using 2
+  unfold layerAveragesThrough layerAverageSupport
+  congr
 
 /-- The bound of the transpose of the averages (Core `prop:parameter-field`(viii)) at one
 bond. The kernel bound of Core `lem:average-kernels` is needed only on the rows which read the
@@ -103,16 +165,39 @@ theorem norm_QseqStar_apply_le_of_rows
         K * (((S.L : ℝ) ^ c.scale) ^ 4)⁻¹ * ∑ b ∈ layerAverageSupport S c, ‖A b.2 b.1‖)
     (hμ : ∀ c, (x, i) ∈ layerAverageSupport S c → ‖μ c‖ ≤ m) :
     ‖QseqStar S (fun _ ↦ True) logM U μ i x‖ ≤ 16 * N * K * m := by
+  exact norm_QseqStar_apply_le_of_sum hn hK hrow
+    (sum_layerAveragesThrough_norm_le hR hm fun c hc ↦ hμ c (mem_filter.1 hc).2)
+
+/-- The transpose estimate of Supplement `lem:average-square` for the two exceptional
+orders in `prop:form-defect`. Only nonzero data on rows through the given bond need the
+order restriction and the kernel bound (assumed here, expected from Core
+`lem:average-kernels`). -/
+theorem norm_QseqStar_apply_le_of_scale_le_one
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
+    {U : Config N (SequenceAverages.N0 S)} {μ : LBond S → Mat} {i : Fin 4}
+    {x : Site (SequenceAverages.N0 S)} {K m : ℝ} (hK : 0 ≤ K) (hm : 0 ≤ m)
+    (hsc : ∀ c, (x, i) ∈ layerAverageSupport S c → μ c ≠ 0 → c.scale ≤ 1)
+    (hrow : ∀ c, (x, i) ∈ layerAverageSupport S c → μ c ≠ 0 →
+      ∀ A : Form1 N (SequenceAverages.N0 S), ‖Qseq S (fun _ ↦ True) logM U A c‖ ≤
+        K * (((S.L : ℝ) ^ c.scale) ^ 4)⁻¹ * ∑ b ∈ layerAverageSupport S c, ‖A b.2 b.1‖)
+    (hμ : ∀ c, (x, i) ∈ layerAverageSupport S c → ‖μ c‖ ≤ m) :
+    ‖QseqStar S (fun _ ↦ True) logM U μ i x‖ ≤ 16 * N * K * m := by
   classical
-  have hsum := sum_layerAveragesThrough_norm_le hR hm fun c hc ↦ hμ c (mem_filter.1 hc).2
-  have h := WalkFamilies.qseqStar_site_le_loc hn U hK μ i x fun c hc h0 A ↦ by
-    rw [← qseq_rowIndex]
-    exact hrow c hc h0 A
-  refine h.trans ((mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hK)
-    (Nat.cast_nonneg N)).trans_eq (by ring : (N : ℝ) * (K * (16 * m)) = _))
-  convert hsum using 2
-  unfold layerAveragesThrough layerAverageSupport
-  congr
+  apply norm_QseqStar_apply_le_of_sum hn hK hrow
+  let rows := (layerAveragesThrough S x i).filter (fun c ↦ c.scale ∈ range 2)
+  have hcard : rows.card ≤ 16 := by
+    simpa only [card_range] using card_layerAveragesThrough_scale_mem_le x i (range 2)
+  have hzero (c) (hc : c ∈ layerAveragesThrough S x i) (hout : c ∉ rows) : ‖μ c‖ = 0 := by
+    apply norm_eq_zero.mpr
+    by_contra hne
+    have hle := hsc c (mem_filter.1 hc).2 hne
+    exact hout (mem_filter.2 ⟨hc, mem_range.2 (Nat.lt_succ_of_le hle)⟩)
+  rw [← sum_subset (filter_subset _ _) hzero]
+  have hbound (c) (hc : c ∈ rows) : ‖μ c‖ ≤ m :=
+    hμ c (mem_filter.1 (mem_filter.1 hc).1).2
+  refine (sum_le_card_nsmul rows _ m hbound).trans ?_
+  rw [nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (Nat.cast_le_ofNat.2 hcard) hm
 
 omit [NeZero N] in
 /-- An average bounded by the mean over its support is at most `8 K M` (Core
@@ -208,13 +293,15 @@ theorem sq_mul_norm_Qseq_le [NeZero N] {U : Config N (SequenceAverages.N0 s.fine
       _ ≤ (S.L : ℝ) ^ 4 * (sp S.L s.fine.k 1 ^ 2 * M) := by gcongr
       _ = _ := by ring
 
-/-- The duality step for the averaging source of Supplement `prop:form-defect`. The kernel bound
-of Core `lem:average-kernels` is assumed here at the rows of order one. -/
-theorem norm_averagingSource_le_of_rows [NeZero N] {U : Config N (SequenceAverages.N0 s.fine)}
+/-- The averaging source on the extra shell and the first shared shell of Supplement
+`prop:form-defect`, down to the separation product `R M = L`. The kernel bound at order
+one is assumed here (expected from Core `lem:average-kernels`). -/
+theorem norm_averagingSource_le_of_short_rows [NeZero N]
+    {U : Config N (SequenceAverages.N0 s.fine)}
     (hrow : ∀ c : LBond s.fine, c.scale = 1 → ∀ B : Form1 N (SequenceAverages.N0 s.fine),
       ‖Qseq s.fine (fun _ ↦ True) logM U B c‖ ≤ 2 * (((s.fine.L : ℝ) ^ c.scale) ^ 4)⁻¹ *
         ∑ b ∈ layerAverageSupport s.fine c, ‖B b.2 b.1‖)
-    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) (hR : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) (hR : S.L ≤ S.R * S.L ^ S.mM)
     {aa : ℝ} (haa : 0 ≤ aa) {A : Form1 N (SequenceAverages.N0 s.fine)}
     {x y : Site (SequenceAverages.N0 s.fine)} (hy : y ∈ detB s.fine.toDomSeq)
     (hy₁ : s.fine.toDomSeq.sc y ≤ 1) {M : ℝ} (hM : 0 ≤ M)
@@ -223,12 +310,13 @@ theorem norm_averagingSource_le_of_rows [NeZero N] {U : Config N (SequenceAverag
     sp S.L s.fine.k (s.fine.toDomSeq.sc y) * ‖s.averagingSource U aa A μ x‖ ≤
       32 * N * (S.L : ℝ) ^ 4 * aa * ((sp S.L s.fine.k (s.fine.toDomSeq.sc y))⁻¹ * M) := by
   classical
-  have hq := s.sq_mul_norm_Qseq_le hrow (by omega) hy hy₁ hM hA hx (μ := μ)
+  have hq := s.sq_mul_norm_Qseq_le hrow hR hy hy₁ hM hA hx (μ := μ)
   have hl : 0 < sp S.L s.fine.k (s.fine.toDomSeq.sc y) := Lattices.sp_pos S.Lpos _
   generalize sp S.L s.fine.k (s.fine.toDomSeq.sc y) = l at hq hl ⊢
   have hb : ‖s.averagingSource U aa A μ x‖ ≤
       16 * N * 2 * ((S.L : ℝ) ^ 4 * aa * ((l ^ 2)⁻¹ * M)) := by
-    refine norm_QseqStar_apply_le_of_rows (S := s.fine) hn hR zero_le_two (by positivity)
+    refine norm_QseqStar_apply_le_of_scale_le_one (S := s.fine) hn zero_le_two (by positivity)
+      (fun c _ h0 ↦ s.scale_le_one_of_not_shared c fun h ↦ h0 (ite_eq_left h))
       (fun c _ h0 B ↦ ?_) fun c hxc ↦ ?_
     · have hc := s.scale_le_one_of_not_shared c fun h ↦ h0 (ite_eq_left h)
       obtain h0 | h1 : c.scale = 0 ∨ c.scale = 1 := by omega
@@ -251,6 +339,22 @@ theorem norm_averagingSource_le_of_rows [NeZero N] {U : Config N (SequenceAverag
   refine (mul_le_mul_of_nonneg_left hb hl.le).trans_eq ?_
   field_simp
   ring
+
+/-- The duality step for the averaging source of Supplement `prop:form-defect`. The kernel bound
+of Core `lem:average-kernels` is assumed here at the rows of order one. -/
+theorem norm_averagingSource_le_of_rows [NeZero N] {U : Config N (SequenceAverages.N0 s.fine)}
+    (hrow : ∀ c : LBond s.fine, c.scale = 1 → ∀ B : Form1 N (SequenceAverages.N0 s.fine),
+      ‖Qseq s.fine (fun _ ↦ True) logM U B c‖ ≤ 2 * (((s.fine.L : ℝ) ^ c.scale) ^ 4)⁻¹ *
+        ∑ b ∈ layerAverageSupport s.fine c, ‖B b.2 b.1‖)
+    (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) (hR : 2 * S.L ≤ S.R * S.L ^ S.mM)
+    {aa : ℝ} (haa : 0 ≤ aa) {A : Form1 N (SequenceAverages.N0 s.fine)}
+    {x y : Site (SequenceAverages.N0 s.fine)} (hy : y ∈ detB s.fine.toDomSeq)
+    (hy₁ : s.fine.toDomSeq.sc y ≤ 1) {M : ℝ} (hM : 0 ≤ M)
+    (hA : ∀ μ z, z ∈ shellSites s.fine y → ‖A μ z‖ ≤ M)
+    (hx : x ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc y) y) (μ : Fin 4) :
+    sp S.L s.fine.k (s.fine.toDomSeq.sc y) * ‖s.averagingSource U aa A μ x‖ ≤
+      32 * N * (S.L : ℝ) ^ 4 * aa * ((sp S.L s.fine.k (s.fine.toDomSeq.sc y))⁻¹ * M) := by
+  exact s.norm_averagingSource_le_of_short_rows hrow hn (by omega) haa hy hy₁ hM hA hx μ
 
 variable (N) in
 /-- The averaging estimate of Supplement `prop:form-defect` on a local sequence, with the chart
