@@ -2530,7 +2530,9 @@ public import CoreLean.WilsonLoop.Core.NearChartCauchy
 public import CoreLean.WilsonLoop.Core.NearGroup
 public import CoreLean.WilsonLoop.Core.NearOldRegion
 public import CoreLean.WilsonLoop.Core.NearPairChart
+public import CoreLean.WilsonLoop.Core.NearPairDerived
 public import CoreLean.WilsonLoop.Core.NearPairExpansion
+public import CoreLean.WilsonLoop.Core.NearPairJoin
 public import CoreLean.WilsonLoop.Core.NearRegular
 public import CoreLean.WilsonLoop.Core.NearTermAffine
 public import CoreLean.WilsonLoop.Core.NearTermResidual
@@ -5678,6 +5680,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
