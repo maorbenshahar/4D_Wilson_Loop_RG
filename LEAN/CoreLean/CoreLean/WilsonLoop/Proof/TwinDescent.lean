@@ -45,7 +45,7 @@ variable {C : CubeSystem} {n j : ℕ} {hn : n ≤ C.k}
 /-- Missing the first region is the birth threshold two in the numbering of run B
 (Supplement `def:matched-terms`(iii), [WL] `eq:young-old`). -/
 theorem RegionHistory.two_le_birthScale_iff_Z_one (R : RegionHistory C n)
-    (_hn : 1 ≤ n) {X : Finset (Site C.size)} (hX : X.Nonempty) :
+    {X : Finset (Site C.size)} (hX : X.Nonempty) :
     2 ≤ R.birthScale X ↔ Disjoint (R.Z 1) X := by
   rw [Nat.succ_le_iff, ← not_le, ← RegionHistory.nonempty_inter_Z_iff hX,
     ← not_disjoint_iff_nonempty_inter, not_not]
@@ -59,7 +59,7 @@ theorem RegionHistory.IsYoung.Z_one_eq_empty {R : RegionHistory C n} (h : R.IsYo
   obtain ⟨X, hX, hyX⟩ := Cubes.exists_mem_touchComponents
     (CubeGrid.mem_inner.2 (R.isUnion_Z n le_rfl y (R.Z_mono hn hy)))
   have hmem := CubeGrid.mem_unionSites.2 hyX
-  exact disjoint_left.1 ((R.two_le_birthScale_iff_Z_one hn ⟨y, hmem⟩).1
+  exact disjoint_left.1 ((R.two_le_birthScale_iff_Z_one ⟨y, hmem⟩).1
     (hj.trans (h X hX))) hy hmem
 
 namespace RunData
