@@ -5720,6 +5720,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BackwardCoupling
 public import CoreLean.WilsonLoop.Proof.BentPath
+public import CoreLean.WilsonLoop.Proof.BirthDecay
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
