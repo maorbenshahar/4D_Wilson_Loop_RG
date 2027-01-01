@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
@@ -368,6 +369,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `Y(𝓗^B) = 𝓗^A(𝔟; 𝔣^A - R)`.
   have _ := @TwoRunStep.exists_fieldB_fixedPoint_linearise
   have _ := @TwoRunStep.exists_shiftedPoint_solutionAt_of_residual
+  -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
+  have _ := @ParameterFamilies.gradient_eq_of_linearise
+  have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
