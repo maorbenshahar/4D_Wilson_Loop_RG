@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.NearPairDerived
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Core.TorusFamilyRegular
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
+public import CoreLean.WilsonLoop.Proof.DomainSeqCover
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompRightInverse
 
@@ -381,7 +382,8 @@ variable {j : ℕ} (hj : j + 1 ≤ C.k)
         (nearChart (Φ m).c.hG (C.spacing 0) _ v) ∈
           𝒮 m ((T C m).toTorus (((T C m).pi (j + 1) hj).unionSites X)))
   (hag : ∀ m, Cover.AgreeOnClasses (S := (Φ m).D₀.toSeqDom)
-    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩ (j + 1) (𝒮 m) (𝒮 (m + 1))
+    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1)
+    (C.isCover_onTorus_succ (a := m) (Φ m).D₀ (Φ (m + 1)).D₀) (j + 1) (𝒮 m) (𝒮 (m + 1))
     (regularTermFamily (Φ m).D₀ (E m) (j + 1))
     (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
   (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
@@ -446,7 +448,8 @@ theorem affineCellTerm_succ_eq_of_subset_of_agreeOnClasses
       (CubeSystem.card_pointsIn_pi (C := T C (m + 1)) hj _).symm).le)
   refine sum_nbij p hp.mapsTo hp.injOn hp.surjOn ?_
   intro z hz
-  have hc : IsCover (Φ m).D₀.toSeqDom (Φ (m + 1)).D₀.toSeqDom 1 := ⟨rfl, rfl, rfl, rfl⟩
+  have hc : IsCover (Φ m).D₀.toSeqDom (Φ (m + 1)).D₀.toSeqDom 1 :=
+    C.isCover_onTorus_succ (a := m) (Φ m).D₀ (Φ (m + 1)).D₀
   refine mixed_cover (C := T C m) (C' := T C (m + 1)) hj hj (Φ m) (Φ (m + 1)) hc hd
     (E m) (E (m + 1)) (hag m)
     (Cubes.mem_domains.1 (hiff.2 hy).1) (Cubes.mem_domains.1 hy.1) (mem_pointsIn.2 (hZ z hz))
