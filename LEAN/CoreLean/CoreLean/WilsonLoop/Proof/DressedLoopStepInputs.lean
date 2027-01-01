@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
@@ -653,6 +654,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_wrapping_le.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- The same bounds with any multiplier at most `e^{θ₀(W)}`, `θ₀` the exponent of the flat form,
+  -- and at the new term with the exponent `ν σ(W)/16` of `sec:assembly`.
+  have _ := @FullDressedLoopForm.RegularPartIn.trans.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_crossProductionBound.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_wrapProductionBound.{0}
+  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.tsum_mul_madeWeight_le
+  -- Hence `thm:inductive-step` asks a new form on the flat terms, and on the others a new form
+  -- with its regular part in one at a flat term, with one choice of the constants for both.
+  have _ := @newLoopFor_iff_flat_and_attached
   trivial
 
 /-- Core `eq:countable` supplies the boundary estimate on the whole stopping label
