@@ -11,12 +11,14 @@ public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 In the proof of Supplement `cor:core-minimisers-support`, the operators of run A have the inner
 domain of the support as Dirichlet domain. The field need only be regular in a neighbourhood of
 that domain. We use the extension by the identity and the operators at the smaller block size
-of the proof of `prop:core-minimisers`.
+of the proof of `prop:core-minimisers`. The domain may be any wide union of cells of side
+`M₁ a₀` on the reblocked grid, as supplied for the inner domain by
+`retained_support_inner_reblocked` (Core, `def:support`).
 
 ## Main statements
 
 * `exists_linearisingTransposeBounds_supported` gives a common radius and bounds for the two
-  transposes at the reblocked pair of the extended field and its current.
+  transposes at the extended field and its current on the original sequence.
 * `chart_source_supported` carries the source back through the chart on the original sequence.
 
 ## Implementation notes
@@ -111,15 +113,14 @@ private theorem exists_regWide_of_box_bound {Ω : Set (Tor (ellT S.L S.mT))}
   exact (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_one) hα).trans
     ((le_div_iff₀ (by positivity)).mp hsmall)
 
-/-- **Uniform chart bounds for a field given near a support** (Supplement, `lem:chart-source`,
-`prop:core-minimisers`, `cor:core-minimisers-support`). For every wide union of grid cells and
-every field satisfying the local plaquette and current bounds on its neighbourhood, the
-extension by the identity has the bounds of the linearising map and the two transposes on the
-reblocked sequence. Only the product `RM` of the original sequence has a separation threshold. -/
-theorem exists_linearisingTransposeBounds_supported (R : SeqDom) (hG : G.LieInput)
-    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
-    ∃ (m₁ R₁ : ℕ) (ρ c θ a BT CD : ℝ), 0 < c ∧ 0 < θ ∧ 0 < a ∧ R.L * (3 * a) ≤ 1 / 32 ∧
-      0 ≤ BT ∧ 0 ≤ CD ∧
+/-- Chart bounds on the reblocked sequence for a wide union of cells of the original
+side `M a₀` (Supplement, `lem:chart-source`, `prop:core-minimisers`). The supported reference
+at block exponent `m₁` fixes the constants before the field and domain are chosen. -/
+theorem exists_linearisingTransposeBounds_supported_reblocked (mMin : ℕ) (R : SeqDom)
+    (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+    ∃ (m₁ R₁ : ℕ) (ρ c θ a BT CD : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * R.L ≤ R₁ ∧
+      0 < c ∧ 0 < θ ∧ 0 < a ∧ R.L * (3 * a) ≤ 1 / 32 ∧ 0 ≤ BT ∧ 0 ≤ CD ∧
     ∀ (S : SeqDom), S.L = R.L → ∀ hm : m₁ ≤ S.mM,
       ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 16 ≤ ellT S.L S.mT → 10 * S.L ^ m₁ < S.L ^ S.mT →
     ∀ (Ω : Set (Tor (ellT S.L S.mT))), S.IsWide Ω →
@@ -134,8 +135,8 @@ theorem exists_linearisingTransposeBounds_supported (R : SeqDom) (hG : G.LieInpu
         (current (aC (retainedBaseReblock S m₁ hm (retained_base_cells hm)))
           hG (retainedBaseGaugeExtension (S := S) Z U)) θ a BT CD := by
   obtain ⟨P, m₁, R₁, ρ, c, cBox, BBox, θ, CQ, κRef, γb, CT₀, Bd, c₄, κ, κ', a₃', a₄, C₄, C₆,
-    -, hm₂, hR₁, -, -, hc, -, hBox, -, hθ, -, -, -, -, -, hBd, -, -, -, -, -, -, -, -, -, -,
-    hRef⟩ := retained_critical_supported_reference_uniform R hG hGc hconn 2 (β := 1 / 2)
+    hmMin, hm₂, hR₁, -, -, hc, -, hBox, -, hθ, -, -, -, -, -, hBd, -, -, -, -, -, -, -, -, -, -,
+    hRef⟩ := retained_critical_supported_reference_uniform R hG hGc hconn mMin (β := 1 / 2)
       (by norm_num) (by norm_num)
   obtain ⟨ϱ, c', a, BT, CD, hc', ha, haL, hBT, hCD, hBounds⟩ :=
     exists_linearisingTransposeBounds_of_divergenceOperatorsAt R hG hGc hconn hBd hθ
@@ -143,7 +144,7 @@ theorem exists_linearisingTransposeBounds_supported (R : SeqDom) (hG : G.LieInpu
   have hK : 0 ≤ K := by
     unfold K
     positivity
-  refine ⟨m₁, R₁, max ρ ϱ, min c (c' / (K + 1)), θ / 4, a, BT, CD, by positivity,
+  refine ⟨m₁, R₁, max ρ ϱ, min c (c' / (K + 1)), θ / 4, a, BT, CD, hmMin, hm₂, hR₁, by positivity,
     by positivity, ha, haL, hBT, hCD, ?_⟩
   intro S hSL hm hρ h16 h10 Ω hΩ hGrid Z hZ U α hα hαc hU hB
   obtain ⟨hR, hReg, -, hJ, -, -, -, hData⟩ :=
@@ -163,59 +164,71 @@ theorem exists_linearisingTransposeBounds_supported (R : SeqDom) (hG : G.LieInpu
   exact hBounds T hSL hm₂ (hSL ▸ hR₁.trans hR) hsep Ω hΩ _ α₀ hα₀
     (retained_plaquette_extension_gauge S Z U hU) hReg₀ hsmall _ hJ hOp
 
-/-- **A source through the chart on a support** (Supplement, `lem:chart-source` in the proof of
-`cor:core-minimisers-support`). With the field continued by the identity, the transpose carries
-a divergence plus a remainder to a divergence at the base plus a controlled remainder. The
-pairing and weights are those of the original sequence. The constant is uniform in the support,
-the field, and the choice of linearising map on a ball containing `A'` in its interior. -/
-theorem chart_source_supported (R : SeqDom) (hG : G.LieInput)
+/-- **Uniform chart bounds for a field given near a support** (Supplement, `lem:chart-source`,
+`prop:core-minimisers`, `cor:core-minimisers-support`). For any wide union of cells of side
+`M₁ a₀` on the reblocked grid, the extension by the identity has bounds for the linearising
+map and both transposes on the original sequence. The separation threshold is on `RM`. -/
+theorem exists_linearisingTransposeBounds_supported (mMin : ℕ) (R : SeqDom) (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
-    ∃ (m₁ R₁ : ℕ) (ρ c θ a C : ℝ), 0 < c ∧ 0 < θ ∧ 0 < a ∧ 0 ≤ C ∧
-    ∀ (S : SeqDom), S.L = R.L → m₁ ≤ S.mM →
+    ∃ (m₁ R₁ : ℕ) (ρ c θ a BT CD : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * R.L ≤ R₁ ∧
+      0 < c ∧ 0 < θ ∧ 0 < a ∧ R.L * (3 * a) ≤ 1 / 32 ∧ 0 ≤ BT ∧ 0 ≤ CD ∧
+    ∀ (S : SeqDom), S.L = R.L → ∀ hm : m₁ ≤ S.mM,
       ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 16 ≤ ellT S.L S.mT → 10 * S.L ^ m₁ < S.L ^ S.mT →
     ∀ (Ω : Set (Tor (ellT S.L S.mT))), S.IsWide Ω →
-      (∃ X : Set (Tor (ellT S.L S.mT)), X ⊆ Lat (ellT S.L S.mT) (sM S 0) ∧
-        Ω = ⋃ x ∈ X, cell (sM S 0) x) →
+      (∃ C : Set (Tor (ellT S.L S.mT)),
+        C ⊆ Lat (ellT S.L S.mT) (sM (retainedBaseReblock S m₁ hm (retained_base_cells hm)) 0) ∧
+        Ω = ⋃ x ∈ C, cell (sM (retainedBaseReblock S m₁ hm (retained_base_cells hm)) 0) x) →
     ∀ (Z : Set (Site (SequenceAverages.N0 S))), RetainedBaseNeighbourhood S m₁ R₁ Ω Z →
     ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → α ≤ c →
       (∀ i x, SupportCont.BondOf Z i x → U i x ∈ G.carrier) →
       RetainedBaseFieldBounds (S := S) hG Z U α →
-    ∀ V : Config N (SequenceAverages.N0 S), V = retainedBaseGaugeExtension (S := S) Z U →
-      (∃ r D, a < r ∧ IsLinearisingOn hG Ω V (current (aC S) hG V) r D) ∧
-      ∀ r D, IsLinearisingOn hG Ω V (current (aC S) hG V) r D →
-      ∀ A' : Form1 N (SequenceAverages.N0 S), landauValueNorm (fun _ ↦ 1) (-1) A' < r →
-        landauValueNorm (fun _ ↦ 1) (-1) A' ≤ a →
-      ∀ τ : Form1 N (SequenceAverages.N0 S) →ₗ[ℂ] Form1 N (SequenceAverages.N0 S),
-        IsChartDerivative hG Ω V (current (aC S) hG V) D A' τ →
-      ∀ (K : Form2 N (SequenceAverages.N0 S)) (q : Form1 N (SequenceAverages.N0 S)),
-        (∀ i j x, K i j x = -K j i x) →
-      ∀ w : Bp S → ℝ, landauWeightOfRate θ w →
-      (∃ q' : Form1 N (SequenceAverages.N0 S),
-        (∀ δ, pair1 (aC S) (τ δ)
-            (Ds2 (aC S) (landauChartField hG Ω V (current (aC S) hG V) D A') K + q) =
-          pair1 (aC S) δ (Ds2 (aC S) V K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q)) ∧
-      ∃ q' : Form1 N (SequenceAverages.N0 S), (∀ i x, q' i x ∈ G.lieC) ∧
-        (∀ δ, (∀ i x, δ i x ∈ G.lieC) →
-          pair1 (aC S) (τ δ)
-              (Ds2 (aC S) (landauChartField hG Ω V (current (aC S) hG V) D A') K + q) =
-            pair1 (aC S) δ (Ds2 (aC S) V K + q')) ∧
-        landauValueNorm w (-3) q' ≤ C * (landauValueNorm (fun _ ↦ 1) (-1) A' *
-          landauValueNorm w (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) +
-            landauValueNorm w (-3) q) := by
-  obtain ⟨m₁, R₁, ρ, c, θ, a, BT, CD, hc, hθ, ha, haL, hBT, hCD, h⟩ :=
-    exists_linearisingTransposeBounds_supported R hG hGc hconn
+    LinearisingTransposeBounds (S := S) hG Ω (retainedBaseGaugeExtension (S := S) Z U)
+      (current (aC S) hG (retainedBaseGaugeExtension (S := S) Z U)) θ a BT CD := by
+  obtain ⟨m₁, R₁, ρ, c, θ, a, BT, CD, hmMin, hm₂, hR₁, hc, hθ, ha, haL, hBT, hCD, h⟩ :=
+    exists_linearisingTransposeBounds_supported_reblocked mMin R hG hGc hconn
+  refine ⟨m₁, R₁, ρ, c, θ, a, BT, CD, hmMin, hm₂, hR₁, hc, hθ, ha, haL, hBT, hCD, ?_⟩
+  intro S hSL hm hρ h16 h10 Ω hΩ hGrid Z hZ U α hα hαc hU hB
+  let T := retainedBaseReblock S m₁ hm (retained_base_cells hm)
+  have hρ' : ρ ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
+    unfold T
+    rw [retainedBaseReblock_R_mul_pow_mM]
+    exact hρ
+  have hB' : RetainedBaseFieldBounds (S := T) hG Z U α := by
+    unfold RetainedBaseFieldBounds T
+    rw [toDomSeq_retainedBaseReblock]
+    exact hB
+  have hT := h T hSL le_rfl hρ' h16 h10 Ω hΩ hGrid Z hZ U α hα hαc hU hB'
+  exact hT.of_retainedBaseReblock.of_retainedBaseReblock
+
+/-- **A source through the chart on a support** (Supplement, `lem:chart-source` in the proof of
+`cor:core-minimisers-support`). The Dirichlet domain is a wide union of cells of side `M₁ a₀`,
+including the inner domain of Core, `def:support`, under the hypotheses of
+`retained_support_inner_reblocked`. The chart uses the extension by the identity and the
+pairings and weights of the original sequence. -/
+theorem chart_source_supported (mMin : ℕ) (R : SeqDom) (hG : G.LieInput)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) :
+    ∃ (m₁ R₁ : ℕ) (ρ c θ a C : ℝ), mMin ≤ m₁ ∧ 2 ≤ m₁ ∧ 21 * R.L ≤ R₁ ∧
+      0 < c ∧ 0 < θ ∧ 0 < a ∧ 0 ≤ C ∧
+    ∀ (S : SeqDom), S.L = R.L → ∀ hm : m₁ ≤ S.mM,
+      ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) → 16 ≤ ellT S.L S.mT → 10 * S.L ^ m₁ < S.L ^ S.mT →
+    ∀ (Ω : Set (Tor (ellT S.L S.mT))), S.IsWide Ω →
+      (∃ X : Set (Tor (ellT S.L S.mT)),
+        X ⊆ Lat (ellT S.L S.mT) (sM (retainedBaseReblock S m₁ hm (retained_base_cells hm)) 0) ∧
+        Ω = ⋃ x ∈ X, cell (sM (retainedBaseReblock S m₁ hm (retained_base_cells hm)) 0) x) →
+    ∀ (Z : Set (Site (SequenceAverages.N0 S))), RetainedBaseNeighbourhood S m₁ R₁ Ω Z →
+    ∀ (U : Config N (SequenceAverages.N0 S)) (α : ℝ), 0 ≤ α → α ≤ c →
+      (∀ i x, SupportCont.BondOf Z i x → U i x ∈ G.carrier) →
+      RetainedBaseFieldBounds (S := S) hG Z U α →
+    HasChartSourceBounds (S := S) hG Ω (retainedBaseGaugeExtension (S := S) Z U) θ a C := by
+  obtain ⟨m₁, R₁, ρ, c, θ, a, BT, CD, hmMin, hm₂, hR₁, hc, hθ, ha, haL, hBT, hCD, h⟩ :=
+    exists_linearisingTransposeBounds_supported mMin R hG hGc hconn
   refine ⟨m₁, R₁, max ρ (8 * (R.L : ℝ) ^ 2), c, θ, a, chartSourceConstant N R.L θ a BT CD,
-    hc, hθ, ha, chartSourceConstant_nonneg _ _ ha.le hBT hCD, ?_⟩
-  intro S hSL hm hρ h16 h10 Ω hΩ hGrid Z hZ U α hα hαc hU hB V hV
-  subst V
-  have hBounds := (h S hSL hm ((le_max_left _ _).trans hρ) h16 h10 Ω hΩ hGrid Z hZ U α hα
-    hαc hU hB).of_retainedBaseReblock
-  refine ⟨hBounds.exists_isLinearisingOn, fun r D hD A' hr ha' τ hτ K q hK w hw ↦ ?_⟩
+    hmMin, hm₂, hR₁, hc, hθ, ha, chartSourceConstant_nonneg _ _ ha.le hBT hCD, ?_⟩
+  intro S hSL hm hρ h16 h10 Ω hΩ hGrid Z hZ U α hα hαc hU hB
+  have hBounds := h S hSL hm ((le_max_left _ _).trans hρ) h16 h10 Ω hΩ hGrid Z hZ U α hα
+    hαc hU hB
   rw [← hSL] at hρ haL ⊢
-  exact hBounds.chart_source (retained_plaquette_extension_gauge S Z U hU) hθ.le
-    ((le_max_right _ _).trans hρ) haL hBT hCD hD hr ha' hτ hK q hw
+  exact hBounds.hasChartSourceBounds (retained_plaquette_extension_gauge S Z U hU) hθ.le
+    ((le_max_right _ _).trans hρ) haL hBT hCD
 
 end CoreLean.RetainedVariational
