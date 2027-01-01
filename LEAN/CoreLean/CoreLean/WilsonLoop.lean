@@ -5612,6 +5612,7 @@ public import CoreLean.WilsonLoop.Proof.LoopWindow
 public import CoreLean.WilsonLoop.Proof.LoopsOnTorus
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
+public import CoreLean.WilsonLoop.Proof.MarkedPrefixIntegral
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
 public import CoreLean.WilsonLoop.Proof.MarkedRootedSum
 public import CoreLean.WilsonLoop.Proof.MarkedSize
