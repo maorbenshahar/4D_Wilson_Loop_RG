@@ -148,11 +148,7 @@ private theorem piProj_firstFormLiftT {h m k : ℕ} (hG : G.LieInput)
     (F : Form1 N (nn h m (k + 1) 0)) (μ : Fin 4) :
     piProj hG (firstFormLiftT U F μ (y.cast (nn_succ_succ h m k 0))) =
       firstFormLiftT U (piF1 hG Set.univ F) μ (y.cast (nn_succ_succ h m k 0)) := by
-  rw [firstFormLiftT_eq, firstFormLiftT_eq]
-  have e (P : Form1 N (nn h m (k + 1) 1)) :
-      Form1.castₗ (nn_succ_succ h m k 0) P μ (y.cast (nn_succ_succ h m k 0)) = P μ y :=
-    Form1.cast_apply_cast (nn_succ_succ h m k 0) P μ y
-  rw [e, e]
+  rw [firstFormLiftT_apply_cast, firstFormLiftT_apply_cast]
   exact piProj_straightLiftT (h := h) (m := m) (k := k + 1) (j := 0) (U := U) (y := y)
     hG (Nat.succ_pos k) hU hω₀ hω hP F μ
 
