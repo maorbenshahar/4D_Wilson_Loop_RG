@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.DensityStepOld
 public import CoreLean.WilsonLoop.Core.RegularTermsLink
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.HistoryFactor
+public import CoreLean.WilsonLoop.Core.MinimiserBase
 public import CoreLean.WilsonLoop.Core.MinimiserRoots
 public import CoreLean.WilsonLoop.Core.LayerPlaquettes
 public import CoreLean.WilsonLoop.Core.CollectedSum
@@ -39,6 +40,28 @@ open RetainedUnit Lattices SeqDom SequenceAverages SequenceIndex RetainedGauge R
 open Cubes CubeGrid Blocks
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
+
+/-- **The conditions on the bases of the roots of a step** (`def:evaluation-pairs`(i), (ii)), over a reference sequence `D₀`: the supports are the wide supports of the sequences with the block size `M` and the separation `27`, and the bases are the minimisers at complex data near regular data, `MinimiserConstants.IsMinimiserBase`, for a sequence which contains the domains of the label inside the set of the pair; `reg` are the numbers of the regularity of the gauge fields. The bounds of the form of a base are a condition on the pair, `Root.HasBaseForm`. -/
+def rootBases {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (nb : BaseNumbers) (Kreg : ℝ) (reg : ℕ → ℝ) {R : ℕ} [NeZero R] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R) :
+    RootBases (Tor (ellT D₀.toSeqDom.L D₀.toSeqDom.mT)) (Site (SequenceAverages.N0 D₀.toSeqDom)) (Config N (SequenceAverages.N0 D₀.toSeqDom)) where
+  Kreg := Kreg
+  reg := reg
+  support R' Ω' W := R' = 27 ∧ ∃ (D : DomainSeq C.toScales C.eM C.eM_le_mT 27) (T : Finset (Site C.size)), D.toSeqDom.Ω = Ω' ∧ W = Site.cast D₀.size_eq_N0 '' (T : Set (Site C.size)) ∧ D.IsWideSupport T
+  holds j Ω X U W := ∃ (Λ : ℕ → Finset (Site C.size)) (Y : Finset (Site C.size)), (∀ l ≤ j, Ω l ∩ X ⊆ C.toScales.toTorus (Λ l)) ∧ X ⊆ C.toScales.toTorus Y ∧
+    K.IsMinimiserBase hr hG nb.Kd C.toScales nb.ϱ nb.ε nb.η j Λ Y (U.cast D₀.size_eq_N0.symm) (W.cast D₀.size_eq_N0.symm)
+  mono := fun ⟨Λ, Y, h1, h2, h⟩ hj hΩ hX => ⟨Λ, Y, fun l hl => (inter_subset_inter (hΩ l hl) hX).trans (h1 l (hl.trans hj)), hX.trans h2, h.mono le_rfl hj (fun _ _ => Finset.Subset.rfl) Finset.Subset.rfl⟩
+
+/-- The torus is a support for the sequence of the scale `m` whose domains are the torus. -/
+theorem rootBases_support_univ {r : ℝ} {L : ℕ} (K : MinimiserConstants G r L) (hr : G.IsLogRadius r) (hG : G.LieInput) (nb : BaseNumbers) (Kreg : ℝ) (reg : ℕ → ℝ) {R : ℕ} [NeZero R] (D₀ : DomainSeq C.toScales C.eM C.eM_le_mT R)
+    {m : ℕ} (hm : m ≤ C.k) : (rootBases K hr hG nb Kreg reg D₀).support 27 (fun l => if l ≤ m then univ else ∅) univ := by
+  refine ⟨rfl, .torus C.toScales C.eM C.eM_le_mT 27 m hm, Finset.univ, funext fun l => ?_, ?_, DomainSeq.isWideSupport_univ _⟩
+  · rw [DomainSeq.toSeqDom_Ω]
+    change C.toScales.toTorus (if l ≤ m then Finset.univ else ∅) = _
+    split_ifs
+    · exact C.toScales.toTorus_univ
+    · exact Scales.toTorus_empty
+  · rw [Finset.coe_univ]
+    exact (Set.image_univ_of_surjective fun x => ⟨x.cast D₀.size_eq_N0.symm, Site.cast_cast_symm _ _⟩).symm
 
 /-- **The data which stay fixed during the construction.** -/
 structure StepFrame (C : CubeSystem) (G : GaugeGroup N) [CompactSpace G.carrier] where
@@ -78,6 +101,8 @@ structure StepFrame (C : CubeSystem) (G : GaugeGroup N) [CompactSpace G.carrier]
   /-- The numbers of the reference coefficients, and the reference length. -/
   ref : RefNumbers
   ℓr : ℝ
+  /-- The numbers of the condition on the bases of the pairs of the constructions. -/
+  nb : BaseNumbers
 
 namespace StepFrame
 
@@ -89,7 +114,12 @@ variable (Φ : StepFrame C G)
 def Q₀ : PairSetting Φ.c.hG Φ.D₀.toSeqDom := Φ.Pd.setting.pair.transport Φ.D₀.toSeqDom rfl rfl Φ.Pd.setting.pair.mc_le
 
 /-- The roots of the pairs of the constructions. -/
-def roots : Set (Root Φ.D₀.toSeqDom N) := stepRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr
+def roots : Set (Root Φ.D₀.toSeqDom N) := stepRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr (rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.Kreg Φ.ρ.reg Φ.D₀)
+
+/-- The critical gauge fields of the first and the third kind of a step. -/
+def criticalFields : Set (Root Φ.D₀.toSeqDom N) := layerRoots Φ.c.hG Φ.D₀.toSeqDom Φ.αr (rootBases Φ.c.minimiser Φ.c.hr Φ.c.hG Φ.nb Φ.ρ.Kreg Φ.ρ.reg Φ.D₀)
+
+theorem criticalFields_subset_roots : Φ.criticalFields ⊆ Φ.roots := (layerRoots_subset_criticalRoots _).trans (criticalRoots_subset_stepRoots _)
 
 /-! ### The classes of the second family -/
 

@@ -376,13 +376,6 @@ theorem scalarDefect1_apply_of_interior (hj : j < k) (V : Config N (nn h m k j))
   exact congrArg (· - Y μ s) (QstepT_apply_congr hj V (Z := Form1.restrictOn (· ∈ D)
     (Qstep h m k j V Y)) fun κ y hb ↦ Form1.restrictOn_apply_of_mem _ (hi κ y hb))
 
-/-- The chart of Supplement `lem:average-square` at a fine bond. On the box of every
-coarse bond reading it, `V = exp(iA)` with `‖A‖ ≤ δ`. -/
-def HasChartOnReadingBoxes (V : Config N (nn h m k j)) (A : Form1 N (nn h m k j))
-    (μ : Fin 4) (s : Site (nn h m k j)) (δ : ℝ) : Prop :=
-  ∀ κ y, BoxBond (up h m k j y) h κ μ s →
-    ∀ ν z, BoxBond (up h m k j y) h κ ν z → V ν z = expU (Complex.I • A ν z) ∧ ‖A ν z‖ ≤ δ
-
 /-- Interior bound of Supplement `prop:scalar-defect` from `lem:average-square`. -/
 theorem exists_norm_scalarDefect1_le_of_interior (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
@@ -401,14 +394,14 @@ theorem exists_norm_scalarDefect1_le_of_interior (N h : ℕ) :
   exact hs hj hn V A Y μ s hδ hδc hM hV hK hY
 
 /-- The bound without oscillation of Supplement `prop:scalar-defect`, including boundary
-bonds. Deleting terms of the mean cannot enlarge the supremum bound. -/
-theorem exists_norm_scalarDefect1_le (N h : ℕ) :
+bonds. The reading boxes have diameter at most `2L - 1` in fine units. -/
+theorem exists_norm_scalarDefect1_le_of_lt (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j))
         (D : Set (Site (nn h m k (j + 1)))) (μ : Fin 4)
         (s : Site (nn h m k j)) {δ M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
       HasChartOnReadingBoxes V A μ s δ →
-      (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
+      (∀ ν z, dinf z s < 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
       ‖scalarDefect1 V D Y μ s‖ ≤ C * M := by
   obtain ⟨c, C, hc, hC, hpert⟩ := exists_norm_Qlin_sub_Qlin_one_le N h
   refine ⟨c, 1 + (1 + C * c) * (1 + 8 * N * (2 * h + 1 : ℕ) ^ 4 * (C * c)),
@@ -426,9 +419,9 @@ theorem exists_norm_scalarDefect1_le (N h : ℕ) :
       rw [Qstep_one_apply_sum]
       refine norm_inv_smul_sum_le (by positivity) (by simp [Pts, pow_succ]) fun p hp ↦ hY _ _ ?_
       exact (dinf_le_of_inBoxB (line_mem_box hj y κ p.1 (mem_range.1 (mem_product.1 hp).2))
-        hb.1).trans (by omega)
+        hb.1).trans_lt (by omega)
     have h₂ := hE κ y hb Y hM fun ν z hz ↦
-      hY ν z ((dinf_le_of_inBoxB hz.1 hb.1).trans (by omega))
+      hY ν z ((dinf_le_of_inBoxB hz.1 hb.1).trans_lt (by omega))
     unfold Z
     rw [Form1.restrictOn_apply]
     refine (norm_indicator_le_norm_self _ _).trans ?_
@@ -441,10 +434,25 @@ theorem exists_norm_scalarDefect1_le (N h : ℕ) :
   have hT' := norm_QstepT_sub_QstepT_one_le hj (V := V) (μ := μ) (s := s) (ε := C * c)
     (by positivity) (by positivity) (fun κ y hb X ↦
       hE κ y hb _ (norm_nonneg X) fun ν z _ ↦ norm_single1_apply_le μ s X ν z) hZ
-  have hs := hY μ s (by rw [dinf_self]; exact Nat.zero_le _)
+  have hs := hY μ s (by rw [dinf_self]; omega)
   change ‖QstepT h m k j V Z μ s - Y μ s‖ ≤ _
   exact (norm_sub_le _ _).trans ((add_le_add
     ((norm_le_norm_add_norm_sub' _ _).trans (add_le_add hT hT')) hs).trans_eq (by ring))
+
+/-- The bound without oscillation of Supplement `prop:scalar-defect`, including boundary
+bonds. Deleting terms of the mean cannot enlarge the supremum bound. -/
+theorem exists_norm_scalarDefect1_le (N h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
+      ∀ (V : Config N (nn h m k j)) (A Y : Form1 N (nn h m k j))
+        (D : Set (Site (nn h m k (j + 1)))) (μ : Fin 4)
+        (s : Site (nn h m k j)) {δ M : ℝ}, 0 ≤ δ → δ ≤ c → 0 ≤ M →
+      HasChartOnReadingBoxes V A μ s δ →
+      (∀ ν z, dinf z s ≤ 2 * (2 * h + 1) → ‖Y ν z‖ ≤ M) →
+      ‖scalarDefect1 V D Y μ s‖ ≤ C * M := by
+  obtain ⟨c, C, hc, hC, hb⟩ := exists_norm_scalarDefect1_le_of_lt N h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro m k j hj hn V A Y D μ s δ M hδ hδc hM hV hY
+  exact hb hj hn V A Y D μ s hδ hδc hM hV fun ν z hz ↦ hY ν z hz.le
 
 /-- Removing the transports from the Hölder quotient in Supplement `prop:scalar-defect`.
 Here `a` is the fine spacing. Only one shortest path in the cube per comparison is needed. -/

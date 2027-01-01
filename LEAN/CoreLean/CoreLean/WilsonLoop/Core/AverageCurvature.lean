@@ -103,6 +103,30 @@ theorem norm_card_inv_smul_sum_le {F : ι → ℕ → ℕ → Mat} {b : ℝ} (hb
   · rwa [inv_mul_le_iff₀ (by exact_mod_cast h0)]
 
 omit [NeZero n] in
+/-- **The transported mean is a mean**: `L⁻² meanTransport f` lies within `ω` of a matrix `Z` if
+each transported value `Ad_{U(τ_z)} f(z)` at the first corner `z` of a plaquette of a translate
+does. -/
+theorem norm_inv_sq_smul_meanTransport_sub_le [Nonempty ι] (hL : 0 < L) {Z : Mat} {ω : ℝ}
+    (hf : ∀ x, ∀ i < L, ∀ j < L,
+      ‖Ad (uG U y₀ h (ofs y₀ (off x) + i • unit n μ + j • unit n ν))
+          (f (ofs y₀ (off x) + i • unit n μ + j • unit n ν)) - Z‖ ≤ ω) :
+    ‖((L : ℂ) ^ 2)⁻¹ • meanTransport U y₀ μ ν h L off f - Z‖ ≤ ω := by
+  have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
+  have hL1 : (L : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 (Nat.cast_ne_zero.2 hL.ne')
+  have hcard : (Fintype.card ι : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_pos.ne'
+  have e : ((L : ℂ) ^ 2)⁻¹ • meanTransport U y₀ μ ν h L off f - Z =
+      ((L : ℂ) ^ 2)⁻¹ • ((Fintype.card ι : ℂ)⁻¹ • ∑ x, ∑ i ∈ Finset.range L,
+        ∑ j ∈ Finset.range L, (Ad (uG U y₀ h (ofs y₀ (off x) + i • unit n μ + j • unit n ν))
+          (f (ofs y₀ (off x) + i • unit n μ + j • unit n ν)) - Z)) := by
+    simp only [meanTransport, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range,
+      Finset.card_univ, smul_sub]
+    rw [← Nat.cast_smul_eq_nsmul ℂ (Fintype.card _), inv_smul_smul₀ hcard, smul_smul L L Z,
+      ← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_mul, ← sq, inv_smul_smul₀ hL1]
+  have hω : 0 ≤ ω := (norm_nonneg _).trans (hf (Classical.arbitrary ι) 0 hL 0 hL)
+  rw [e, norm_smul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ hL0]
+  exact norm_card_inv_smul_sum_le hω hf
+
+omit [NeZero n] in
 /-- The transported mean is linear in the function. -/
 theorem meanTransport_smul (c : ℂ) :
     meanTransport U y₀ μ ν h L off (fun z ↦ c • f z) = c • meanTransport U y₀ μ ν h L off f := by

@@ -316,8 +316,8 @@ theorem eventually_isRealUnitAverage_posDef_levelMinimiser [ConnectedSpace G.car
             (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B))
             (P.levelSets n m j hj).starBonds).PosDef := by
   obtain ⟨Mc, h⟩ := exists_eventually_isRealUnitAverage_posDef_levelMinimiser G L
-  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨Mc,
-    fun P hMc n m ↦ h P hMc n m⟩
+  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc,
+    fun P _ hMc n m ↦ h P hMc n m⟩
 
 variable (G L) in
 /-- **At `U_{j+1}(e^{iB})`, for `B` near `0`, `Γ = C^* Δ^{(j)} C` is coercive with a constant
@@ -367,7 +367,7 @@ theorem exists_eventually_mul_sum_norm_sq_le_unitRealForm [ConnectedSpace G.carr
           (P.levelUnitData n m j hj (P.levelMinimiser n m j hj B)) (P.levelSets n m j hj).starBonds
           v := by
   obtain ⟨γ₀, hγ₀, Mc, h⟩ := exists_eventually_mul_sum_norm_sq_le_unitRealForm_levelMinimiser G L
-  exact ⟨γ₀, hγ₀, ZeroCouplingSetting.eventually_regime_iff.2 ⟨Mc, fun P hMc ↦
+  exact ⟨γ₀, hγ₀, ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦
     h P hMc⟩⟩
 
 variable (G L) in
@@ -399,6 +399,6 @@ theorem eventually_pos_gaussianNormalisation_torusMovedMinimiser [ConnectedSpace
       ∀ j (hj : j ≤ n),
         ∀ᶠ B in 𝓝 0, 0 < P.levelNormalisation n m j hj (P.levelMinimiser n m j hj B) := by
   obtain ⟨Mc, h⟩ := exists_eventually_pos_gaussianNormalisation_torusMovedMinimiser G L
-  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨Mc, fun P hMc ↦ h P hMc⟩
+  exact ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ hMc ↦ h P hMc⟩
 
 end CoreLean.WilsonLoop
