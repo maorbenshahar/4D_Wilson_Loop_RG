@@ -940,6 +940,7 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_quadMap_pair.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.exists_quadruple_comparison_of_isRegularFamily.{0}
   -- `lem:regular-real-points`(iii): the first entry and the same site factors for the current.
+  have _ := @ChangeOfBase.Data.V_eq_cfg_pullForms_linearMap
   have _ :=
     @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
   have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily

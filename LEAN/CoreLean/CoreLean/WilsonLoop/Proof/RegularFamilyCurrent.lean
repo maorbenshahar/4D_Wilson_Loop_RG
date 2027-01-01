@@ -53,7 +53,30 @@ variable {N : ℕ}
 
 /-- The configuration `V = e^{ia₀Y_U(A')}M(U)` of the data of the change of base is that of the
 pull-back of `F` over `U` (Supplement `lem:change-of-base`, `eq:pull-back`) at the sites of `S` and
-next to them, if the field and the move of the data agree with those of `F` on the fine set. -/
+next to them, if the field and the move of the data agree with those of `F` on the fine set.
+Any linear map `Lt` may replace `𝓛ᵀ` since it enters only the current. -/
+theorem WilsonLoop.ChangeOfBase.Data.V_eq_cfg_pullForms_linearMap {G : GaugeGroup N} {A : SeqDom}
+    [NeZero (hS A)] [NeZero A.mT] {s : A.IsLocalShift}
+    {β c : ℝ} {U : Config N (SequenceAverages.N0 s.fine)} {F : BaseForms N s.fine}
+    (D : ChangeOfBase.Data (h := hS A) (m := A.mT) (k := A.k) G β c)
+    (Lt : Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A))
+    (hU : EqOnBondsIn D.X D.U U) (hA : EqOnBondsIn D.X D.A F.A)
+    {y : Site (SequenceAverages.N0 A)}
+    (hy : y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm ∈ D.nbhd) (μ : Fin 4) :
+    D.V μ (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) =
+      (s.pullForms U Lt F).cfg (s.twoRunAverage U) μ y := by
+  have := neZero_hS s.fine
+  have := neZero_mT s.fine
+  obtain ⟨hM, -, hY⟩ := ((D.local_firstAverages_eq U F.A hU hA).2 _ hy).2 μ
+  have ha : ((ChangeOfBase.grid (hS A) A.mT (A.k + 1)).spacing 0 : ℂ) = aC s.fine :=
+    grid_spacing_zero_seq s.fine
+  rw [ha] at hY
+  rw [BaseForms.cfg, expMul_aC, Lattices.SeqDom.IsLocalShift.pullForms_A,
+    Data.V, grid_spacing_zero_seq A, ha]
+  refine (expMul_aC (S := A) _ _ μ y).trans ?_
+  exact congrArg₂ (fun Y W ↦ expU (Complex.I • aC A • Y) * W) hY hM
+
+/-- Supplement `lem:change-of-base`, `eq:pull-back` for the torus lift at `U`. -/
 theorem WilsonLoop.ChangeOfBase.Data.V_eq_cfg_pullForms {G : GaugeGroup N} {A : SeqDom}
     [NeZero (hS A)] [NeZero A.mT] {s : A.IsLocalShift}
     {β c : ℝ} {U : Config N (SequenceAverages.N0 s.fine)} {F : BaseForms N s.fine}
@@ -62,18 +85,8 @@ theorem WilsonLoop.ChangeOfBase.Data.V_eq_cfg_pullForms {G : GaugeGroup N} {A : 
     {y : Site (SequenceAverages.N0 A)}
     (hy : y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm ∈ D.nbhd) (μ : Fin 4) :
     D.V μ (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) =
-      (s.pullForms U (s.torusLiftT U) F).cfg (s.twoRunAverage U) μ y := by
-  have := neZero_hS s.fine
-  have := neZero_mT s.fine
-  obtain ⟨hM, -, hY⟩ := ((D.local_firstAverages_eq U F.A hU hA).2 _ hy).2 μ
-  have ha : ((ChangeOfBase.grid (hS A) A.mT (A.k + 1)).spacing 0 : ℂ) = aC s.fine :=
-    grid_spacing_zero_seq s.fine
-  have h := congrArg₂ (fun Y W ↦ expU ((Complex.I * aC A) • Y) * W) hY hM
-  rw [ha] at h
-  refine Eq.trans ?_ h
-  rw [Data.V, grid_spacing_zero_seq A]
-  simp only [ha]
-  rfl
+      (s.pullForms U (s.torusLiftT U) F).cfg (s.twoRunAverage U) μ y :=
+  D.V_eq_cfg_pullForms_linearMap (s.torusLiftT U) hU hA hy μ
 
 namespace Lattices.SeqDom.IsLocalShift
 
