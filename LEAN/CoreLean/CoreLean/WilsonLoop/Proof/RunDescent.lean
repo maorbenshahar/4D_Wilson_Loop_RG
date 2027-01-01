@@ -53,6 +53,8 @@ theorem mem_descentSites {x : Site C.size} :
     x ∈ descentSites 𝔥 j ↔ x ∈ stepSites 𝔥 j ∧ ∀ i, j ≤ i → i ≤ n → x ∉ firstSites 𝔥 i := by
   simp only [descentSites, mem_sdiff, mem_biUnion, mem_Icc, not_exists, not_and, and_imp]
 
+/-- No site has large fields at the order `0`: the orders of a run start at `1`
+([WL] `eq:history-quantities`). -/
 @[simp]
 theorem descentSites_zero : descentSites 𝔥 0 = ∅ := by
   simp [descentSites]
@@ -191,6 +193,8 @@ noncomputable def descentRegions : RegionHistory S.cubeSystem n where
     exact 𝔇.isUnion_descentSites_run (Density.initialForm (S.parameterSystem x).coupling)
       (historyCoeff β x) hn t hj
 
+/-- Up to the final order the regions of the history by descent are the sites whose history survives
+([WL] `eq:history-quantities`, Supplement `S-def:matched-terms`(iii)). -/
 theorem descentRegions_Z (hj : j ≤ n) :
     (S.descentRegions 𝔇 β x n hn t).Z j = descentSites (S.historyMarks 𝔇 β x n hn t) j :=
   ite_eq_left hj

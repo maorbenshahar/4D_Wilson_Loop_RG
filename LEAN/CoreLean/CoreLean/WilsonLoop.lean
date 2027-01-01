@@ -6208,6 +6208,7 @@ public import CoreLean.WilsonLoop.Proof.TwoRunFineAction
 public import CoreLean.WilsonLoop.Proof.TwoRunFreeData
 public import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+public import CoreLean.WilsonLoop.Proof.TwoRunHistoryEstimates
 public import CoreLean.WilsonLoop.Proof.TwoRunMatching
 public import CoreLean.WilsonLoop.Proof.TwoRunMultiplierTests
 public import CoreLean.WilsonLoop.Proof.TwoRunPairEstimates

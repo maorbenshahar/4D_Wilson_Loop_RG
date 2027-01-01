@@ -41,7 +41,8 @@ estimates of a construction of [WL] with the labelled terms of its run
 * `StoppingTerms.Component`, `StoppingTerms.historyVolume`, `StoppingTerms.attachedWeight`: the
   components `Z(ℓ)` of the labels and their history volumes and weights ([WL]
   `eq:history-quantities`, `eq:attached-weight`).
-* `StoppingTerms.TermBound`: [WL] `lem:term-bound`.
+* `StoppingTerms.TermBound`: [WL] `lem:term-bound`; `StoppingTerms.DressedLoopBoundWith`: its bound
+  `eq:term-bound` alone, with any volumes of the components.
 * `StoppingTerms.LargeFieldWeight`: [WL] `prop:large-field-weight`.
 * `StoppingTerms.LeadingWordBound`: the bound of the leading words on `ℓ₀` (proof of
   [WL] `prop:nonvanishing`).
@@ -372,6 +373,17 @@ structure TermBoundWith (P : ∀ ℓ, T.Component ℓ → ℕ) (B I Cw : ℝ) : 
   /-- `C_w ≥ 0` ([WL] `eq:attached-weight`: `C_w = C_fam + 1`). -/
   weightConstant_nonneg : 0 ≤ Cw
 
+/-- **The bound `eq:term-bound` of [WL] `lem:term-bound` with the volumes `P`**, apart from the
+other bounds of the lemma: `|Ŵ_ℓ| ≤ e^B ∏_X e^{C_w P(X)}` on the support of every term.  It is the
+part of `TermBoundWith` which does not read the data of the form of the loop on `ℓ₀`
+(`TermBoundWith.dressedLoopBoundWith`, with `B_E(𝒞) + I_*(𝒞)` for `B`). -/
+structure DressedLoopBoundWith (P : ∀ ℓ, T.Component ℓ → ℕ) (B Cw : ℝ) : Prop where
+  /-- [WL] `eq:term-bound`. -/
+  norm_dressedLoop_le : ∀ ℓ x, (T.expansion.term ℓ).integrand x ≠ 0 →
+    ‖T.dressedLoop ℓ x‖ ≤ Real.exp B * ∏ X, Real.exp (Cw * P ℓ X)
+  /-- `C_w ≥ 0` ([WL] `eq:attached-weight`: `C_w = C_fam + 1`). -/
+  weightConstant_nonneg : 0 ≤ Cw
+
 /-- **[WL] `prop:large-field-weight` with the volumes `P`** of the components: `Z_{ℓ₀} > 0`, and
 `∑_{ℓ ≠ ℓ₀} Z_ℓ ∏_X ω(X) ≤ δ Z_{ℓ₀}` for all numbers `1 ≤ ω(X) ≤ e^{B_h P(X)}`. -/
 structure LargeFieldWeightWith (P : ∀ ℓ, T.Component ℓ → ℕ) (Bh δ : ℝ) : Prop where
@@ -383,6 +395,13 @@ structure LargeFieldWeightWith (P : ∀ ℓ, T.Component ℓ → ℕ) (Bh δ : �
     Summable (fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ∧
       ∑' ℓ, ({T.trivialTerm}ᶜ : Set T.expansion.Index).indicator
         (fun ℓ ↦ T.mass ℓ * ∏ X, ω ℓ X) ℓ ≤ δ * T.mass T.trivialTerm
+
+variable {T} in
+/-- The bound of the dressed loops in `lem:term-bound`. -/
+theorem TermBoundWith.dressedLoopBoundWith {P : ∀ ℓ, T.Component ℓ → ℕ} {B I Cw : ℝ}
+    (h : T.TermBoundWith P B I Cw) : T.DressedLoopBoundWith P (B + I) Cw where
+  norm_dressedLoop_le := h.norm_dressedLoop_le
+  weightConstant_nonneg := h.weightConstant_nonneg
 
 variable {T} in
 /-- `lem:term-bound` with the volumes read from the labels is `TermBound`. -/
@@ -436,14 +455,21 @@ theorem prod_attachedWeight_trivialTerm {Cw : ℝ} :
     ∏ X, T.attachedWeight Cw T.trivialTerm X = 1 := by
   simp [Finset.univ_eq_empty]
 
-/-- The value bound of [WL] `lem:term-bound`: `|⟨Ŵ_ℓ⟩_ℓ| ≤ e^{B + I} ∏_X ω_A(X)`, the bound
+/-- The value bound of [WL] `lem:term-bound`: `|⟨Ŵ_ℓ⟩_ℓ| ≤ e^B ∏_X e^{C_w P(X)}`, the bound
 `eq:term-bound` integrated against the term. -/
-theorem TermBoundWith.norm_value_le {P : ∀ ℓ, T.Component ℓ → ℕ} {B I Cw : ℝ}
-    (hT : T.TermBoundWith P B I Cw) (ℓ : T.expansion.Index) :
-    ‖T.value ℓ‖ ≤ Real.exp (B + I) * ∏ X, Real.exp (Cw * P ℓ X) :=
+theorem DressedLoopBoundWith.norm_value_le {P : ∀ ℓ, T.Component ℓ → ℕ} {B Cw : ℝ}
+    (hT : T.DressedLoopBoundWith P B Cw) (ℓ : T.expansion.Index) :
+    ‖T.value ℓ‖ ≤ Real.exp B * ∏ X, Real.exp (Cw * P ℓ X) :=
   (T.expansion.term ℓ).norm_expect_le (T.expansion.mass_ne_top T.totalMass_ne_top ℓ)
     (mul_nonneg (Real.exp_pos _).le (Finset.prod_nonneg fun _ _ ↦ (Real.exp_pos _).le))
     (ExpansionTerm.ae_weighted_of_integrand_ne_zero (hT.norm_dressedLoop_le ℓ))
+
+/-- The value bound of [WL] `lem:term-bound` with the exponent `B + I`
+(`DressedLoopBoundWith.norm_value_le`). -/
+theorem TermBoundWith.norm_value_le {P : ∀ ℓ, T.Component ℓ → ℕ} {B I Cw : ℝ}
+    (hT : T.TermBoundWith P B I Cw) (ℓ : T.expansion.Index) :
+    ‖T.value ℓ‖ ≤ Real.exp (B + I) * ∏ X, Real.exp (Cw * P ℓ X) :=
+  hT.dressedLoopBoundWith.norm_value_le ℓ
 
 /-- The value bound of [WL] `lem:term-bound`: `|⟨Ŵ_ℓ⟩_ℓ| ≤ e^{B + I} ∏_X ω_A(X)`, the bound
 `eq:term-bound` integrated against the term. -/
@@ -607,16 +633,23 @@ theorem norm_le {B I Cw Bh δ : ℝ} (hT : T.TermBound B I Cw) (hLF : T.LargeFie
 
 /-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable ([WL] `lem:term-bound`,
 `prop:large-field-weight`, with the volumes `P`). -/
-theorem TermBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
-    {B I Cw Bh δ : ℝ} (hT : T.TermBoundWith P B I Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+theorem DressedLoopBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B Cw Bh δ : ℝ} (hT : T.DressedLoopBoundWith P B Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
     (hCw : Cw ≤ Bh) : Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ := by
   refine (((hLF.summable_and_tsum_le _
     (fun _ _ ↦ Real.one_le_exp (mul_nonneg hT.weightConstant_nonneg (Nat.cast_nonneg _)))
     (fun _ _ ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hCw (Nat.cast_nonneg _)))).1).mul_left
-      (Real.exp (B + I))).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
+      (Real.exp B)).of_nonneg_of_le (fun _ ↦ norm_nonneg _) fun ℓ ↦ ?_
   rw [termNumerator, norm_mul, Complex.norm_real, Real.norm_of_nonneg (mass_nonneg ℓ),
     mul_left_comm]
   exact mul_le_mul_of_nonneg_left (hT.norm_value_le ℓ) (mass_nonneg ℓ)
+
+/-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable
+(`DressedLoopBoundWith.summable_norm_termNumerator`). -/
+theorem TermBoundWith.summable_norm_termNumerator {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B I Cw Bh δ : ℝ} (hT : T.TermBoundWith P B I Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+    (hCw : Cw ≤ Bh) : Summable fun ℓ ↦ ‖T.termNumerator ℓ‖ :=
+  hT.dressedLoopBoundWith.summable_norm_termNumerator hLF hCw
 
 /-- The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms are absolutely summable ([WL] `lem:term-bound`,
 `prop:large-field-weight`). -/
@@ -738,10 +771,11 @@ masses and the numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of the terms.
 [WL] assumes `B_h - C_w ≥ C_P` (the proof: "Each weight is at most `e^{B_h P(X)}`, and
 `B_h - C_w ≥ C_P`"), which gives the two hypotheses `C_P ≤ B_h` (for the first bound) and
 `C_P + C_w ≤ B_h + 1` (for the second), since `C_w ≥ 0`. -/
-theorem TermBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
-    {B I Cw Bh CP δ p : ℝ} (hT : T.TermBoundWith P B I Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
-    (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) {S : Set T.expansion.Index}
-    (hS₀ : T.trivialTerm ∉ S) (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
+theorem DressedLoopBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B I Cw Bh CP δ p : ℝ} (hT : T.DressedLoopBoundWith P (B + I) Cw)
+    (hLF : T.LargeFieldWeightWith P Bh δ) (hCP : 1 ≤ CP) (hBh : CP ≤ Bh)
+    (hCw : CP + Cw ≤ Bh + 1) {S : Set T.expansion.Index} (hS₀ : T.trivialTerm ∉ S)
+    (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
     Summable (S.indicator fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ∧
       ∑' ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
         oldComponentFactor B I CP p * δ * T.mass T.trivialTerm := by
@@ -771,6 +805,17 @@ theorem TermBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Compon
   rw [h₁.tsum_add (h₂.mul_left _), tsum_mul_left, oldComponentFactor]
   have := mul_le_mul_of_nonneg_left h₂' (Real.exp_pos (B + I)).le
   nlinarith
+
+/-- **[WL] `lem:old-component`** (`eq:old-component`), with the volumes `P`, from `lem:term-bound`
+(`DressedLoopBoundWith.summable_and_tsum_indicator_norm_le`). -/
+theorem TermBoundWith.summable_and_tsum_indicator_norm_le {P : ∀ ℓ, T.Component ℓ → ℕ}
+    {B I Cw Bh CP δ p : ℝ} (hT : T.TermBoundWith P B I Cw) (hLF : T.LargeFieldWeightWith P Bh δ)
+    (hCP : 1 ≤ CP) (hBh : CP ≤ Bh) (hCw : CP + Cw ≤ Bh + 1) {S : Set T.expansion.Index}
+    (hS₀ : T.trivialTerm ∉ S) (hS : ∀ ℓ ∈ S, ∃ X, p ≤ P ℓ X) :
+    Summable (S.indicator fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ∧
+      ∑' ℓ, S.indicator (fun ℓ ↦ ‖T.mass ℓ‖ + ‖T.termNumerator ℓ‖) ℓ ≤
+        oldComponentFactor B I CP p * δ * T.mass T.trivialTerm :=
+  hT.dressedLoopBoundWith.summable_and_tsum_indicator_norm_le hLF hCP hBh hCw hS₀ hS
 
 /-- **[WL] `lem:old-component`** (`eq:old-component`): for a set `S` of terms other than `ℓ₀`, each
 with a component of history volume at least `p`, `∑_{ℓ ∈ S} Z_ℓ ≤ e^{-C_P p} δ_LF Z_{ℓ₀}` and
