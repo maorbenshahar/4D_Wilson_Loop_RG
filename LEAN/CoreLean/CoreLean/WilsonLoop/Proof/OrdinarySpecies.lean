@@ -44,60 +44,6 @@ open Blocks Cubes CubeGrid
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
   {k : ℕ} {D : ℕ∞} {νx : ℝ}
 
-namespace TermGroup
-
-variable {hk : k ≤ C.k} (W : TermGroup C γ hk) {a u : ℝ}
-
-/-- The size comparison in [WL] `lem:cross-wrapping`(i). If each cube accounts for at
-most `z` units of length of side `s`, the reserve `a σ` pays for rate `a / (z u)`. -/
-private theorem one_le_exp_mul_exp_of_le_card_domain_mul {n : ℕ} {s z r : ℝ}
-    (ha : 0 ≤ a) (hu : 0 < u) (hs : 0 < s) (hz : 0 < z)
-    (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
-    (hn : (n : ℝ) ≤ z * s * #W.2.domain) (hr : r ≤ a / (z * u)) :
-    1 ≤ Real.exp (-(r * n / s)) * Real.exp (a * W.2.size) := by
-  rw [← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
-    div_le_iff₀ hs]
-  calc
-    _ ≤ a / (z * u) * (z * s * (u * W.2.size)) :=
-      mul_le_mul hr (hn.trans (mul_le_mul_of_nonneg_left hσ (by positivity)))
-        (by positivity) (by positivity)
-    _ = _ := by field_simp
-
-/-- A connected cross group made at `p` pays for separation in fine bonds in
-[WL] `lem:cross-wrapping`(i). Its existence forces the separation to be finite. -/
-theorem one_le_expDecay_mul_exp_of_isCross {p : (κ × ℕ) ⊕ (C.pi k hk).Idx}
-    (hp : W.IsMadeAt p) (hX : IsTouchConn W.2.domain) (hx : W.2.IsCross)
-    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
-    (ha : 0 ≤ a) (hu : 0 < u) (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
-    (hν : νx ≤ a / u) :
-    1 ≤ expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D * Real.exp (a * W.2.size) := by
-  have hd := W.le_card_domain_mul_side_of_isCross hX hx hD
-  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
-    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
-  rw [CubeSystem.pi_side, hp.1] at hd
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hL := C.L_pos
-  rw [expDecay_natCast, div_mul_eq_mul_div]
-  refine W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity) one_pos hσ ?_ ?_
-  · rw [one_mul, mul_comm]
-    exact_mod_cast hd
-  · rwa [one_mul]
-
-/-- A connected non-cross group made at `p` which fails to embed pays for the shortest
-period in [WL] `lem:cross-wrapping`(i), with the factor `7 C_box` in the rate. -/
-theorem one_le_exp_mul_exp_of_not_embeds {p : (κ × ℕ) ⊕ (C.pi k hk).Idx} {r : ℝ}
-    (hp : W.IsMadeAt p) (hX : IsTouchConn W.2.domain) (hx : ¬W.2.IsCross) (he : ¬W.Embeds)
-    (ha : 0 ≤ a) (hu : 0 < u) (hσ : (#W.2.domain : ℝ) ≤ u * W.2.size)
-    (hr : r ≤ a / (7 * boxConstant * u)) :
-    1 ≤ Real.exp (-(r * C.cellNum k / C.M)) * Real.exp (a * W.2.size) := by
-  have hn := W.cellNum_le_of_not_embeds hX hx he
-  rw [hp.1] at hn
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  exact W.one_le_exp_mul_exp_of_le_card_domain_mul ha hu (by positivity)
-    (by norm_num [boxConstant]) hσ (by exact_mod_cast hn) hr
-
-end TermGroup
-
 namespace DressedLoopForm
 
 variable {N : ℕ} {Λ : ℝ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
