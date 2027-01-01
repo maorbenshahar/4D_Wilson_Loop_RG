@@ -4361,6 +4361,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 public import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 public import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
 public import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
+public import CoreLean.WilsonLoop.Core.TwoRunCurvatureDefect
 public import CoreLean.WilsonLoop.Core.TwoRunDataGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 public import CoreLean.WilsonLoop.Core.TwoRunDefectSum
