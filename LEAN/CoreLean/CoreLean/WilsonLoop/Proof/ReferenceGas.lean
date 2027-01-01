@@ -52,11 +52,13 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   `StepReferenceGases.lineCoefficient_spec`: `lem:coefficients`(i), the periodicity of the density
   of the line gas, its bound and those of `κ_v` and `μ^𝐑_v`, from a root bound on every torus passed
   to the limit by Fatou's lemma, and the convergence of the line coefficients of the tori to `κ_v`.
-* `StepReferenceGases.cornerCoefficient_spec`: `lem:coefficients`(ii), the exponential decay of
-  `a_{v,w} - k_{v,w}`, the absolute convergence of `ζ_{v,w}` and its bound
-  (`eq:corner-coefficient-bound`), from the root bound with the weight `a°` passed to the limit,
-  the cost of crossing the corner (`eq:network-diameter`), and the agreement of the bent path with
-  the lines on its two rays (`lem:locality`(i), `TorusGasSequence.agreeOn_limitGas`).
+* `StepReferenceGases.cornerCoefficient_spec_of_rootMatch`: `lem:coefficients`(ii), the
+  exponential decay of `a_{v,w} - k_{v,w}`, the absolute convergence of `ζ_{v,w}` and its bound
+  (`eq:corner-coefficient-bound`), from the root bound with the weight `a°` passed to the limit, and
+  matches of the clusters of cost below `c|b|` at each traversal `b` (`ClusterGas.RootMatch`).
+* `StepReferenceGases.cornerCoefficient_spec`: the same conclusion from the cost of crossing the
+  corner and the agreement of all clusters on the two rays (`TorusGasSequence.agreeOn_limitGas`), a
+  stronger hypothesis than `lem:locality`(i).
 * `TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le`: the root bound on `T_m`
   (`lem:root-bound`, second bound) from the condition of Kotecký and Preiss for its reference gas;
   `TorusGasSequence.rootBounded_of_KP`: on every torus, for a weight `D` below the weights of the
@@ -76,12 +78,14 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   `prop:torus-consistency`(ii); the limit along `𝔗` is the limit along `atTop`.
 * **What is assumed.** The statements take the comparison of consecutive tori as the named
   hypothesis `TorusConsistent`, the root bound as `RootBounded`, `lem:locality`(ii) as a
-  hypothesis on the weights, and for the corner `lem:locality`(i) as `ClusterGas.AgreeOn` and
-  `eq:network-diameter` as `ClusterGas.CrossingCost`. They are results of [WL] about the
-  reference gases of the construction, to be proved for the instance. With one square `C_m` per
-  torus, `TorusConsistent` compares the gas of `C_m` on `T_m` with that of the larger `C_{m+1}` on
-  `T_{m+1}`. The comparison must also account for clusters which embed in `T_m` but are too long
-  for `C_m` (`eq:cluster-tail`).
+  hypothesis on the weights, and for the corner the matches `ClusterGas.RootMatch`, which combine
+  `lem:locality`(i) and `eq:network-diameter`. They are results of [WL] about the reference gases
+  of the construction, to be proved for the instance. `cornerCoefficient_spec` assumes
+  `ClusterGas.AgreeOn` on the rays instead, which `lem:locality`(i) does not give. With one square
+  `C_m` per torus, `TorusConsistent` compares the gas of `C_m` on `T_m` with that of the larger
+  `C_{m+1}` on `T_{m+1}`, and it counts the clusters which embed in `T_m` without fitting in
+  `C_m`; so it rests on `prop:torus-consistency`(i) together with `lem:locality`(i) (the
+  independence of the square) and `eq:cluster-tail` (those clusters are large), not on (i) alone.
 
 ## References
 
@@ -449,21 +453,55 @@ theorem lineCoefficient_spec {v : V} {ε : ℕ → ℝ} {C : ℝ} (h : (S.line v
     h.consistent.norm_density_limitGas_le h.rootBounded, S.norm_lineCoefficient_le h,
     S.norm_meanLineCoefficient_le h, S.tendsto_lineCoefficient h⟩
 
-/-- **The corner coefficients of a step** ([WL] `lem:coefficients`(ii), with
-`def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line gases of `ℓ_v` and `ℓ_w`
-have the bounds `TorusGasSequence.ReferenceBounds`: their weights are consistent along the tori and
-satisfy the root bound `C` with weights `e^{D}` on every torus (`eq:root-bound`, `D = a°`), under
-which the clusters which cross the corner cost `c|b|`, with `c > 0` (`eq:network-diameter`,
-`c = 2c^T_E`); and let the clusters of the bent path on
-the incoming ray `{b < 0}` be those of the line gas of `ℓ_v` on `{b < 0}`, and those on the
-outgoing ray `{b ≥ 0}` those of the line gas of `ℓ_w` on `{b ≥ 0}`, with the same weights
-(`lem:locality`(i)). Then, with `y = e^{-c}`,
+/-- **The corner coefficients of a step, from matches at the roots** ([WL] `lem:coefficients`(ii),
+with `def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line gases of `ℓ_v` and
+`ℓ_w` be controlled, with nonnegative costs `D` (`TorusGasSequence.Controlled`: torus consistency,
+and the root bound `C` with the weights `e^D` on every torus). Let the limit gas of the bent path
+match that of `ℓ_v` at every `b < 0` and that of `ℓ_w` at every `b ≥ 0`, with equal weights, up to
+clusters of cost at least `c|b|`, with `c > 0`. Then, with `y = e^{-c}`,
 * `|a_{v,w}(b) - k_{v,w}(b)| ≤ 2C y^{|b|}` for every traversal `b`;
 * the series of `ζ_{v,w}` converges absolutely;
 * `|ζ_{v,w}| ≤ 2C(1 + y)/(1 - y)` (`eq:corner-coefficient-bound`).
 
-With `C = C_{S'} 𝔞_{k+1}` and `c = 2c^T_E` the last bound is `C_ζ 𝔞_{k+1}`, since
+The matches are assumed here (expected from `lem:locality`(i) for the clusters whose network has
+diameter less than `|b|`, and from `eq:network-diameter` for the others, with `D = a°` and
+`c = 2c^T_E`); `TorusGasSequence.nonempty_rootMatch_limitGas` produces them from the weights on
+large tori. With `C = C_{S'} 𝔞_{k+1}` the last bound is `C_ζ 𝔞_{k+1}`, since
 `1 + 2/(e^c - 1) = (1 + y)/(1 - y)`. -/
+theorem cornerCoefficient_spec_of_rootMatch {v w : V} {εB ε₁ ε₂ : ℕ → ℝ}
+    {D' : K' → ℝ} {D₁ D₂ : K → ℝ} {c C : ℝ} (hc : 0 < c)
+    (h0B : 0 ≤ D') (h0₁ : 0 ≤ D₁) (h0₂ : 0 ≤ D₂)
+    (hB : (S.bent v w).Controlled εB D' C) (h₁ : (S.line v).Controlled ε₁ D₁ C)
+    (h₂ : (S.line w).Controlled ε₂ D₂ C)
+    (hIn : ∀ b < 0, Nonempty ((S.bent v w).limitGas.RootMatch (S.line v).limitGas b b D' D₁
+      (c * b.natAbs) 0))
+    (hOut : ∀ b, 0 ≤ b → Nonempty ((S.bent v w).limitGas.RootMatch (S.line w).limitGas b b D' D₂
+      (c * b.natAbs) 0)) :
+    (∀ b, ‖S.cornerExcess v w b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs) ∧
+      Summable (fun b => ‖S.cornerExcess v w b‖) ∧
+      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) := by
+  have hy : |Real.exp (-c)| < 1 := by
+    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
+    exact neg_neg_of_pos hc
+  have hb := ClusterGas.norm_cornerExcess_le_of_rootMatch h0B h0₁ h0₂ hB.limitGas_rootBounded
+    h₁.limitGas_rootBounded h₂.limitGas_rootBounded hIn hOut
+  exact ⟨hb, ClusterGas.summable_norm_cornerExcess _ _ _ hy hb,
+    ClusterGas.norm_cornerCoeff_le _ _ _ hy hb⟩
+
+/-- **The corner coefficients of a step, for gases which agree on the rays** ([WL]
+`lem:coefficients`(ii), with `def:r-coefficients`): let the bent-path gas of `B_{v,w}` and the line
+gases of `ℓ_v` and `ℓ_w` have the bounds `TorusGasSequence.ReferenceBounds`: their weights are
+consistent along the tori and satisfy the root bound `C` with weights `e^{D}` on every torus
+(`eq:root-bound`, `D = a°`), under which the clusters which cross the corner cost `c|b|`, with
+`c > 0` (`eq:network-diameter`, `c = 2c^T_E`); and let all the clusters of the bent path with
+positions on the incoming ray `{b < 0}` be those of the line gas of `ℓ_v` on `{b < 0}`, and all
+those on the outgoing ray `{b ≥ 0}` those of the line gas of `ℓ_w` on `{b ≥ 0}`, with the same
+weights. Then the conclusions of `cornerCoefficient_spec_of_rootMatch` hold.
+
+The agreement `hIn`, `hOut` is stronger than what `lem:locality`(i) states: a cluster whose
+positions all lie on one ray can have a long network which reaches the bonds of the other ray, and
+then its weight need not be that on the line. `cornerCoefficient_spec_of_rootMatch` has the same
+conclusion and compares only the clusters of cost below `c|b|` at each traversal `b`. -/
 theorem cornerCoefficient_spec {v w : V} {εB ε₁ ε₂ : ℕ → ℝ} {D' : K' → ℝ} {D₁ D₂ : K → ℝ}
     {c C : ℝ} (hc : 0 < c) (hB : (S.bent v w).ReferenceBounds εB D' C c)
     (h₁ : (S.line v).ReferenceBounds ε₁ D₁ C c) (h₂ : (S.line w).ReferenceBounds ε₂ D₂ C c)
@@ -471,15 +509,11 @@ theorem cornerCoefficient_spec {v w : V} {εB ε₁ ε₂ : ℕ → ℝ} {D' : K
     (hOut : (S.bent v w).limitGas.AgreeOn (S.line w).limitGas (Set.Ici 0)) :
     (∀ b, ‖S.cornerExcess v w b‖ ≤ 2 * C * Real.exp (-c) ^ b.natAbs) ∧
       Summable (fun b => ‖S.cornerExcess v w b‖) ∧
-      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) := by
-  have hy : |Real.exp (-c)| < 1 := by
-    rw [abs_of_pos (Real.exp_pos _), Real.exp_lt_one_iff]
-    exact neg_neg_of_pos hc
-  have hb := ClusterGas.norm_cornerExcess_le hIn hOut hB.limitGas_rootBounded
-    h₁.limitGas_rootBounded h₂.limitGas_rootBounded hB.crossingCost h₁.crossingCost
-    h₂.crossingCost
-  exact ⟨hb, ClusterGas.summable_norm_cornerExcess _ _ _ hy hb,
-    ClusterGas.norm_cornerCoeff_le _ _ _ hy hb⟩
+      ‖S.cornerCoefficient v w‖ ≤ 2 * C * ((1 + Real.exp (-c)) / (1 - Real.exp (-c))) :=
+  S.cornerCoefficient_spec_of_rootMatch hc hB.crossingCost.nonneg h₁.crossingCost.nonneg
+    h₂.crossingCost.nonneg hB.toControlled h₁.toControlled h₂.toControlled
+    (fun _ hb => hIn.nonempty_rootMatch_of_neg hB.crossingCost h₁.crossingCost hb)
+    (fun _ hb => hOut.nonempty_rootMatch_of_nonneg hB.crossingCost h₂.crossingCost hb)
 
 end StepReferenceGases
 
