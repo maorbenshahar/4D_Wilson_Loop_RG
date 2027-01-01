@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
@@ -298,6 +299,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  -- The three bounds of the steps `j ≤ n` for the form of the step `n + 1`, from those of the form
+  -- of the step `n` whose groups it carries (`prop:regrouping`).
+  have _ := @TermGroup.exists_castLE.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
