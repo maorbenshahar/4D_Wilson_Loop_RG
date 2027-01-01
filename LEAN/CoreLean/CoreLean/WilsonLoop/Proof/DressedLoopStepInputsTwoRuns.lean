@@ -220,6 +220,7 @@ and `lem:artefact-increment`.
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_moved_remainder : True := by
+  have _ := @TwoRunStep.IsParameter.boxR_union_cPlus_subset_of_dist_zB
   have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
   -- Supplement `lem:two-lattice-current`, the proof of (iii), Step 3: the data of `𝐀` near a site
@@ -849,6 +850,7 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
   -- Shared constants of Supplement `lem:regular-averages` and Core `prop:space-stability`(ii).
   have _ := @moved_families
+  have _ := @Lattices.SeqDom.IsLocalShift.a0_fine_le_a0
   have _ := @exists_regularAverageConstants
   have _ := @RegularAverageConstants.mono
   have _ := @exists_spaceStabilityConstants

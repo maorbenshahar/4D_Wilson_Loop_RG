@@ -120,6 +120,11 @@ def γu : ℝ := ν.β₀ * (ν.β₀ - ν.β) / (2 * (1 + ν.β₀)) * (ν.β�
 
 theorem β_lt_β₀ : ν.β < ν.β₀ := by have := ν.β_lt_one; unfold β₀; linarith
 
+/-- The Hölder exponent of run B in Supplement `def:two-run-families` is strictly below one. -/
+theorem β₀_lt_one (ν : TwoRunNumbers) : ν.β₀ < 1 := by
+  unfold β₀
+  linarith [ν.β_lt_one]
+
 theorem γu_pos : 0 < ν.γu := by
   have h := sub_pos.2 ν.β_lt_β₀
   have h₀ := ν.β_pos.trans ν.β_lt_β₀
@@ -131,7 +136,7 @@ theorem γu_pos : 0 < ν.γu := by
 theorem γu_le_β₀ : ν.γu ≤ ν.β₀ := by
   have hβ := ν.β_pos
   have hd := sub_pos.2 ν.β_lt_β₀
-  have hd₁ : ν.β₀ - ν.β ≤ 1 := by have := ν.β_lt_one; unfold β₀; linarith
+  have hd₁ : ν.β₀ - ν.β ≤ 1 := (sub_le_self _ hβ.le).trans ν.β₀_lt_one.le
   have h₀ := hβ.trans ν.β_lt_β₀
   unfold γu
   rw [div_le_iff₀ (by positivity)]

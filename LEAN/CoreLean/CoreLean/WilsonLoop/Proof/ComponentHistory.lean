@@ -57,6 +57,8 @@ data with these two comparisons and the count of `cor:unmatched-old`
 * `StoppingTerms.ComponentHistory.exists_add_two_le_volume_of_notMem_youngSet`: a nontrivial term
   which is not young at the depth `m` has a component of volume at least `m + 2`
   ([WL] `cor:unmatched-old`).
+* `ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le` restricts the
+  weighted mass bound of [WL] `prop:large-field-weight` to the nontrivial young terms.
 * `StoppingTerms.Matching.PreservesHistory.apply_mem_youngSet_iff`,
   `StoppingTerms.Matching.PreservesHistory.historyWeight_apply`: matched terms are young together
   and have the same history factor; `StoppingTerms.Matching.labelHistory_preservesHistory`: if the
@@ -305,6 +307,22 @@ theorem summable_and_tsum_indicator_mass_mul_historyWeight_le {Bh δ b : ℝ}
         (fun ℓ ↦ T.mass ℓ * H.historyWeight b ℓ) ℓ ≤ δ * T.mass T.trivialTerm :=
   h.summable_and_tsum_le _ (fun _ _ ↦ Real.one_le_exp (mul_nonneg hb (Nat.cast_nonneg _)))
     fun _ _ ↦ Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hbh (Nat.cast_nonneg _))
+
+/-- The weighted masses of the nontrivial young terms of [WL] `eq:young-old` are summable
+with the same bound as for all nontrivial terms. The large-field weight estimate is assumed
+here (expected from [WL] `prop:large-field-weight`). -/
+theorem summable_and_tsum_youngSet_historyWeight_mul_mass_le (m : ℕ) {Bh δ b : ℝ}
+    (h : T.LargeFieldWeightWith H.volume Bh δ) (hb : 0 ≤ b) (hbh : b ≤ Bh) :
+    Summable ((H.youngSet m).indicator fun i ↦ H.historyWeight b i * T.mass i) ∧
+      ∑' i, (H.youngSet m).indicator (fun l ↦ H.historyWeight b l * T.mass l) i ≤
+        δ * T.mass T.trivialTerm := by
+  obtain ⟨hs, ht⟩ := H.summable_and_tsum_indicator_mass_mul_historyWeight_le h hb hbh
+  have heq : (fun i ↦ H.historyWeight b i * T.mass i) = (fun i ↦ T.mass i * H.historyWeight b i) :=
+    funext fun _ ↦ mul_comm _ _
+  rw [heq]
+  refine ⟨hs.indicator _, ((hs.indicator _).tsum_le_tsum ?_ (hs.indicator _)).trans ht⟩
+  exact Set.indicator_le_indicator_of_subset (fun _ hi ↦ hi.2) fun i ↦
+    mul_nonneg (T.mass_nonneg i) (H.historyWeight_pos b i).le
 
 end ComponentHistory
 
