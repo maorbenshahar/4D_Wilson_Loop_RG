@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.PairExponents
+import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairSoftShells
@@ -30,7 +31,8 @@ namespace CoreLean.WilsonLoop
 
 /-- Supplement `eq:comparison-scales` and `lem:young-constants`: the sums over the orders against
 the weights `m_i = Λ (i + 1) t^i + ĝ_i w`, for the comparison of the densities in
-`prop:two-run-stopping`.
+`prop:two-run-stopping`. The bounds for the coupling difference assume the backward sum
+`eq:coupling-backward`.
 
 Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
@@ -48,6 +50,9 @@ theorem twoRunInputs_comparison_weights : True := by
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
+  -- The two bounds for the coupling difference, from the assumed backward sum
+  -- `eq:coupling-backward`.
+  have _ := @exists_abs_coupling_sub_le
   trivial
 
 /-- [WL] `eq:history-quantities`, `eq:young-old`, `lem:term-bound`, `lem:old-component` and
