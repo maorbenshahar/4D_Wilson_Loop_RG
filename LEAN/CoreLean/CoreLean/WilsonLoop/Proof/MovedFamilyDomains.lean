@@ -18,13 +18,20 @@ public import CoreLean.WilsonLoop.Proof.WordProductionDomain
 
 The union in `eq:production-space` supplies both conclusions for a member. The move need only
 land in the indicated neighbourhoods. Analyticity along the move is treated separately in
-`analyticOnMovedPairs_insertionFamily`. The factors on the right are the sizes recorded at
-production, which need not equal the current step norms in `eq:group-product`.
+`analyticOnMovedPairs_insertionFamily`.
+
+For the touched members `𝔅(G)`, `lem:tensor-members` uses the product of the suprema of `‖Y_W‖`
+over moved pairs with fields `𝐇(s, tB')`. Here we use the sizes recorded at production to
+bound the norms and their product pointwise in `s`, for a fixed field `B` and a real centre `U`.
+The source also allows centres `e^{iηa'}U_{k+1}` with `a'` in the complexified Lie algebra
+when the pair lies in the space of the step `k + 1`. The step norms `‖Y_W‖_{(k)}` in
+`eq:group-product` concern the untouched members evaluated at the unmoved background.
 
 ## References
 
 * [WL] `def:dressed-loop`(iii), (vii), `eq:production-space`, `eq:covariance-law`,
-  `lem:background-averages`, `eq:expansion-condition`, `lem:word-expansion`, `eq:group-product`.
+  `lem:background-averages`, `eq:expansion-condition`, `lem:word-expansion`, `lem:tensor-members`,
+  `eq:group-product`.
 -/
 
 public section
@@ -54,10 +61,12 @@ theorem mem_domain_and_enorm_insertion_le_madeSize (hF : F.IsFullyDressed π c b
 variable {m : ℕ} [NeZero m] {ι : Type*} [Fintype ι] {H : LocalisationField G C.size m ι}
   {η : ℂ} {B : Form1 N m} {R : ℝ} {𝔅 : Finset (TermGroup C γ t.label.ord_le)}
 
-/-- For the covariant insertion family of [WL] `eq:covariance-law`, all moved pairs on the
-parameter ball lie in the corresponding domains. At each common parameter the norms and their
-product are bounded by the individual recorded sizes and their product (`lem:word-expansion`,
-`eq:group-product`). Reality of `(U, 0)` at each production step and membership in the production
+/-- For the covariant insertion family of [WL] `eq:covariance-law`, the moved pairs over a real
+centre `U` lie in the corresponding domains for `‖s‖ < R` (`lem:word-expansion`). The bounds for
+the touched members of `lem:tensor-members` are pointwise here. At each such `s`, each insertion
+norm is at most its recorded size `S_W` and the product of the norms is at most `∏ W ∈ 𝔅, S_W`.
+
+Reality of `(U, 0)` at each production step and membership in the production
 neighbourhoods are assumed here (expected from `lem:background-averages` and
 `eq:expansion-condition` on the term without large-field regions). -/
 theorem movedPairsMemDomains_and_prod_le (hF : F.IsFullyDressed π c bs a hG)
