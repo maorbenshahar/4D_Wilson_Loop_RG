@@ -2520,6 +2520,7 @@ public import CoreLean.WilsonLoop.Core.MovedAverageCurvature
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
+public import CoreLean.WilsonLoop.Core.MovedAverageRoutes
 public import CoreLean.WilsonLoop.Core.MovedConfigAverages
 public import CoreLean.WilsonLoop.Core.MovedCurvature
 public import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
@@ -3172,6 +3173,7 @@ public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
+public import CoreLean.WilsonLoop.Core.RelativeAverageTwoMoves
 public import CoreLean.WilsonLoop.Core.RelativeFactor
 public import CoreLean.WilsonLoop.Core.RelativeForm
 public import CoreLean.WilsonLoop.Core.RelativeHolder
