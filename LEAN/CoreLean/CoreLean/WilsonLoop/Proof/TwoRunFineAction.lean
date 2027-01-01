@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
@@ -258,8 +259,34 @@ theorem exists_normA_solutionAt_sub_le :
         T.normA ((T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟)
           (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val - T.fieldA Yc σ s 𝔟) ≤
             C * T.normA R.val := by
-  have _ := @ParameterFamilies.solution_eq_solutionAt
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normA_force_le hG ν
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_normA_solutionAt_sub_solutionAt_le hG ν
+  refine ⟨min c₁ (c₂ / (C₁ + 1)), by positivity, C₂, hC₂, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hle R hR
+  have hs := h𝔟.isParameter
+  have hmem (c : LBond T.shift.fine) (hc : c.1.2.1 ∈ T.zB Yc σ) := G.lie_subset_lieC (h𝔟.mem c hc)
+  have hc : c₂ / (C₁ + 1) ≤ c₂ := div_le_self hc₂.le (by linarith)
+  have hforce := H₁ T (hT.trans (min_le_left _ _)) Yc σ s hs
+  -- the source term and the residual together are in the ball of the source terms
+  have hsum : C₁ * T.γ + T.normA R.val ≤ c₂ := by
+    have hγ : T.γ ≤ c₂ / (C₁ + 1) := by linarith [T.α_nonneg, min_le_right c₁ (c₂ / (C₁ + 1))]
+    calc C₁ * T.γ + T.normA R.val ≤ C₁ * (c₂ / (C₁ + 1)) + c₂ / (C₁ + 1) :=
+          add_le_add (mul_le_mul_of_nonneg_left hγ hC₁) (hR.trans (min_le_right _ _))
+      _ = c₂ := by field_simp
+  set 𝔣 := T.famA.force Yc σ s T.quadA T.quadA.J
+  have hneg : T.normA (-R.val) = T.normA R.val := retainedTripleResponseNorm_neg (S := T.A) _ _ _ _
+  have h𝔣 : T.normA (𝔣 - R).val ≤ c₂ := by
+    rw [AddSubgroupClass.coe_sub, sub_eq_add_neg]
+    refine (retainedTripleResponseNorm_add_le (S := T.A) _ _ (fun _ ↦ one_pos) _ _ _).trans ?_
+    exact (add_le_add hforce hneg.le).trans hsum
+  have hR₀ : 0 ≤ T.normA R.val := (landauFieldNorm_nonneg _ _ (fun _ ↦ zero_le_one) _).trans
+    (retainedTripleResponseNorm_field_le (S := T.A) _ _ (fun _ ↦ one_pos) _ _)
+  have key := H₂ T Yc σ s hs 𝔟 𝔟 hmem hmem (hle.trans ((min_le_right _ _).trans hc))
+    (hle.trans ((min_le_right _ _).trans hc)) (𝔣 - R) 𝔣 h𝔣 (hforce.trans (by linarith))
+  have h₀ : T.normData Yc σ (𝔟 - 𝔟) = 0 := by
+    rw [sub_self]
+    exact retainedTripleSetLayerNorm_zero (S := T.shift.fine) _ _
+  rwa [h₀, zero_add, sub_sub_cancel_left, NegMemClass.coe_neg, hneg] at key
 
 variable (hG ν) in
 /-- **The average of the moved configuration of run B**, Supplement
