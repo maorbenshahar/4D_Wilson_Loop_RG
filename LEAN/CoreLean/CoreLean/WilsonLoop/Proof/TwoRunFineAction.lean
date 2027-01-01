@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
+public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.KindsTriple
@@ -422,9 +424,45 @@ theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mat
           T.quadA.U (a0 T.A) (T.averagedField Yc σ s 𝔟) -
             T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
           C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε := by
-  have _ := @exists_hasCloseFields
-  have _ := @DirectAction.phiBox_lipschitz
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasCloseFields hG ν hGc
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_normA_fieldA_le hG ν
+  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_norm_phiBox_sub_le hG ν hGc
+  refine ⟨min c₁ (min c₂ (min c₃ (c₃ / (2 * (C₁ + C₂ + 1))))), by positivity, C₃ * c₃,
+    by positivity, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hle q k
+  obtain ⟨hT₁, hT₂, hT₃, hT₄⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨hle₁, hle₂, -, hle₄⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have hα := T.α_nonneg
+  have hγ := T.γ_nonneg
+  have hd := T.normData_nonneg Yc σ 𝔟
+  have hε := T.ε_pos.le
+  have hsum : (C₁ + C₂ + 1) * (T.α + T.γ + T.normData Yc σ 𝔟) ≤ c₃ := by
+    have h : c₃ / (2 * (C₁ + C₂ + 1)) + c₃ / (2 * (C₁ + C₂ + 1)) = c₃ / (C₁ + C₂ + 1) := by
+      field_simp
+      ring
+    rw [← le_div_iff₀' (by positivity), ← h]
+    linarith
+  -- the field of run A is in the ball, and the difference of the fields is at most `c₃ ε_n`
+  have hA : T.normA (T.fieldA Yc σ s 𝔟) ≤ c₃ := by
+    refine (H₂ T hT₂ Yc σ s 𝔟 h𝔟.isParameter (fun c hc ↦ G.lie_subset_lieC (h𝔟.mem c hc))
+      hle₂).2.trans (le_trans ?_ hsum)
+    exact mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+  have hΔ : T.normA (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) ≤ c₃ * T.ε :=
+    calc _ ≤ C₁ * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) := (H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).dist_le
+      _ = C₁ * (T.α + T.γ + T.normData Yc σ 𝔟) * T.ε := by ring
+      _ ≤ _ := by
+        gcongr
+        exact le_trans (by gcongr; linarith) hsum
+  have key := H₃ T hT₃ Yc σ s h𝔟.isParameter (T.fieldA Yc σ s 𝔟)
+    (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) (fun μ x hx ↦ by
+      rw [Pi.sub_apply, Pi.sub_apply, T.averagedField_apply_eq_zero 𝔟 hx,
+        T.fieldA_apply_eq_zero Yc σ s 𝔟 hx, sub_zero]) hA
+    (hΔ.trans (mul_le_of_le_one_right hc₃.le T.ε_le_one)) k
+  rw [add_sub_cancel] at key
+  calc _ ≤ C₃ * ((T.A.L : ℝ) ^ T.m) ^ 4 *
+        T.normA (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) := key
+    _ ≤ C₃ * ((T.A.L : ℝ) ^ T.m) ^ 4 * (c₃ * T.ε) := by gcongr
+    _ = _ := by ring
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-remainder`(ii), the functions of the cubes of two runs at real
@@ -463,7 +501,39 @@ theorem exists_norm_cubeAction_sub_le_complex (hGc : IsClosed G.mats) :
         ‖T.famB.cubeAction Yc σ s T.quadB k 𝔟 -
           T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
             C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε ^ Complex.twoConstantsExponent := by
-  have _ := @exists_norm_cubeAction_sub_le
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_norm_cubeAction_le hG ν hGc
+  have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (Nat.one_le_cast.2 (NeZero.pos N))
+  have hE := Real.exp_pos (112 * ν.κfam)
+  have hc₁₂ := ν.c₁₂_pos
+  set r := min (min c₁ c₂) (ν.c₁₂ / Real.exp (112 * ν.κfam)) with hr
+  have hr₀ : 0 < r := by positivity
+  have hrN : r / Real.sqrt N ≤ r := div_le_self hr₀.le hN
+  have hr₁ : r ≤ c₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have hr₂ : r ≤ c₂ := (min_le_left _ _).trans (min_le_right _ _)
+  refine ⟨r / Real.sqrt N, by positivity, C₁ + 2 * C₂, by positivity, ?_⟩
+  intro T hT Yc σ s 𝔟 hs hs₄ h𝔟 hle q k
+  have hT' := hT.trans hrN
+  refine (norm_cubeAction_sub_le_of_real k hr₀ ((le_div_iff₀' hE).1 (min_le_right _ _))
+    (fun s 𝔟 hs h𝔟 h ↦ H₂ T (hT'.trans hr₂) Yc σ s 𝔟 hs h𝔟 (h.trans hr₂) k)
+    (fun s 𝔟 h𝔟 h ↦ H₁ T (hT'.trans hr₁) Yc σ s 𝔟 h𝔟 (h.trans hr₁) k) hs hs₄ h𝔟 hle).trans ?_
+  -- `(C₁ M⁴ ε)^θ (2 C₂ M⁴)^{1-θ} ≤ (C₁ + 2 C₂) M⁴ ε^θ`
+  have hθ := Complex.twoConstantsExponent_pos
+  have hθ' := Complex.twoConstantsExponent_lt_one
+  have hε := T.ε_pos.le
+  set V := ((T.A.L : ℝ) ^ T.m) ^ 4
+  have hV : 0 ≤ V := by positivity
+  rw [Real.mul_rpow (by positivity) hε, mul_right_comm]
+  refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg hε _)
+  calc (C₁ * V) ^ Complex.twoConstantsExponent *
+        (2 * (C₂ * V)) ^ (1 - Complex.twoConstantsExponent)
+      ≤ ((C₁ + 2 * C₂) * V) ^ Complex.twoConstantsExponent *
+        ((C₁ + 2 * C₂) * V) ^ (1 - Complex.twoConstantsExponent) := by
+        have h₁ : C₁ * V ≤ (C₁ + 2 * C₂) * V := by gcongr; linarith
+        have h₂ : 2 * (C₂ * V) ≤ (C₁ + 2 * C₂) * V := by rw [← mul_assoc]; gcongr; linarith
+        have := sub_pos.2 hθ'
+        gcongr
+    _ = (C₁ + 2 * C₂) * V := by
+        rw [← Real.rpow_add' (by positivity) (by simp), add_sub_cancel, Real.rpow_one]
 
 end CoreLean.WilsonLoop.TwoRunStep

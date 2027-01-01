@@ -7,15 +7,15 @@ public import CoreLean.WilsonLoop.Core.StepWorld
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 
 /-!
-# The first family of a step of the construction is a step family of its level
+# The new terms of a torus step on a level of the chain
 
-The step of a density `ϱ_n` on a frame (Core `thm:step-density`) forms its first family
-`𝐄^{(n+1)}` on the torus from upstream's step `TorusStep.X₀` of `thm:small-field-step`.  This file
-shows that, on the regular minimal configurations of the level `n + 1` of a setting whose torus
-sequence is the frame's, the total of the family gives the step functional of the level
-(`ZeroCouplingSetting.IsStepFamilyOn`, [WL] `lem:zero-coupling-family`): the identity (iii) of the
-step at other data with the configuration `U` (Core `eq:step-torus-identity`) is our level identity,
-once the old families of the step are old families on the torus (`IsOldFamiliesOn`).
+The first family of a frame (Core `thm:step-density`(ii)) is built from the new terms
+`X₀.newE` of its step of `thm:small-field-step`. Here we prove the level identity
+(`ZeroCouplingSetting.IsStepFamilyOn`, Core `eq:step-torus-identity`, [WL]
+`lem:zero-coupling-family`) for **these new terms** on regular minimal configurations,
+given `IsOldFamiliesOn`. The thresholds precede the step. Applying the result requires the
+frame's setting in the regime and `(5/3)ϑ_n ≤ ε`. Passing to the real part in
+the frame's family `𝒯.E` is a separate argument.
 
 ## Main definitions
 
@@ -177,6 +177,26 @@ theorem exists_fluctStep_withD
     (by rw [𝒯.isTorus.Λ]; exact isInner_univ (𝒯.isTorus.Ω _ le_rfl))
     (by rw [𝒯.isTorus.Λ, bStarΛ_univ]; exact 𝒯.isTorus.bs) 𝒯.g₀ 𝒯.X₀.cut
 
+/-- The first step has the data of the level (Core `thm:step-density`(ii),
+`thm:small-field-step`(iii)) when the coupling, cut-off and old families are those of the run.
+The order-zero coefficient and orders after `n` are unrestricted. -/
+theorem isLevelStep {L : ℕ} {P : ZeroCouplingSetting G L} {n' m : ℕ} {hn : n ≤ n'}
+    (eS : Φ.D₀.toSeqDom = P.levelSeqDom n' m n hn)
+    {T : Fin n → TermFamily (N := N) (P.levelSeqDom n' m n hn)}
+    (hΩ : 𝒯.ΩD = univ) {g t : ℝ} {χ : ℝ → ℝ} (hg : g = Φ.s.g n)
+    (ht : t = 5 / 3 * Φ.s.ϑ n) (hχ : ∀ s, χ s = if s < Φ.s.ϑ n then 1 else 0)
+    (hT : ∀ i : Fin n, regularTermFamily Φ.D₀ Dc.E (i + 1) = eS.symm ▸ T i) :
+    P.IsLevelStepData 𝒯.X₀ eS g Dc.β χ t T 𝒲.𝔫.rM where
+  region := 𝒯.isTorus.Λ
+  domain := hΩ
+  torus := 𝒯.isTorus.OD
+  coupling := 𝒯.g₀.trans hg.symm
+  coeff i := 𝒯.β₀ _ (Nat.succ_pos _) i.isLt
+  terms i := (𝒯.T₀ _ (Nat.succ_pos _) i.isLt).trans (hT i)
+  radius := rfl
+  threshold := ht.symm
+  cutoff b := funext fun s ↦ (𝒯.cut₀ b s).trans (hχ s).symm
+
 /-- **The new family of a torus step gives the step functional of a level** (Core
 `thm:small-field-step`(iii), `eq:step-torus-identity`; [WL] `lem:zero-coupling-family`), for the
 setting `P`, the regularity threshold `ρ` and the cut-off threshold `ε`.  Let `g`, `β`, `χ`, `t` be
@@ -191,13 +211,11 @@ functional of the level on the regular minimal configurations (`IsStepFamilyOn`)
 The hypotheses on `t` can hold only if `(5/3)ϑ_n ≤ ε`; for a smaller `ε` the statement is empty. -/
 def IsLevelStepFamilyAt {L : ℕ} (P : ZeroCouplingSetting G L) (ρ ε : ℝ) : Prop :=
   ∀ (g β : ℕ → ℝ) (χ : ℕ → ℝ → ℝ) (t : ℕ → ℝ), (∀ i, 0 < g i) →
-    (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) → g n = Φ.s.g n → t n = 5 / 3 * Φ.s.ϑ n →
-    (∀ s, χ n s = if s < Φ.s.ϑ n then 1 else 0) →
+    (∀ i, IsStepCutoff (χ i) (t i) ∧ t i ≤ ε) →
     ∀ {n' m : ℕ} (hn : n ≤ n') (eS : 𝒯.geo.S = P.levelSeqDom n' m n hn)
       {T : Fin n → TermFamily (N := N) (P.levelSeqDom n' m n hn)},
       P.IsOldFamiliesOn (j := ⟨n, Nat.lt_succ_of_le hn⟩) ρ g β χ T →
-      (∀ i : Fin n, 𝒯.𝒞₀.β (i + 1) = β (i + 1)) →
-      (∀ i : Fin n, (𝒯.𝒞₀.T (i + 1)).E = eS.symm ▸ T i) →
+      P.IsLevelStepData 𝒯.X₀ eS (g n) β (χ n) (t n) T 𝒲.𝔫.rM 𝒯.ΩD →
       ∀ E : TermFamily (N := N) (P.levelSeqDom n' m n hn),
         eS.symm ▸ E = 𝒯.X₀.newE (𝒲.pot hk) Φ.Q₀.Br 𝒲.Br_eq →
         P.IsStepFamilyOn g β χ (P.regularLevelSets ρ ⟨n, Nat.lt_succ_of_le hn⟩ m) E
@@ -237,16 +255,16 @@ theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
   refine ⟨min ρ₁ (c / 2), lt_min hρ₁ (half_pos hc), fun ρ hρ hρ₀ rM hrM ↦ ?_⟩
   obtain ⟨ε, hε, H⟩ := H ρ hρ (hρ₀.trans (min_le_left _ _)) rM hrM
   refine ⟨ε, hε, @fun C Φ 𝒲 n hk Rf Dc 𝒯 ↦ ?_⟩
-  rintro rfl rfl rfl rfl rfl hcloc h𝒯 g β χ t hg hχ hgn htn hχn n' m hn eS T hT hβ hterms E he U hU
+  rintro rfl rfl rfl rfl rfl hcloc h𝒯 g β χ t hg hχ n' m hn eS T hT hX E he U hU
   -- data of a step with the configuration `U`, on the sequence of the step
   obtain ⟨D₀, -, hDε, hDU⟩ := hD ρ (2 * ρ) hρ.le le_rfl
     (by linarith only [hρ₀.trans (min_le_right _ _)]) n' m n hn U hU
   obtain ⟨D, hDε', hDU'⟩ := StepData.exists_of_eq eS 𝒯.isTorus.W_eq D₀ _ hDU
   have hDc : 𝒲.B₃ * D.ε₁ ≤ 𝒲.cloc := by rwa [hDε', hDε, ← mul_assoc, mul_comm _ (2 : ℝ)]
   obtain ⟨Y, hY⟩ := 𝒯.exists_fluctStep_withD D hDc
-  have hcut (b) : 𝒯.X₀.cut.χ b = χ n := funext fun s ↦ (𝒯.cut₀ b s).trans (hχn s).symm
-  exact ((H g β χ t hg hχ hT U hU 𝒯.X₀ (𝒲.pot hk) eS 𝒯.isTorus.Λ h𝒯.ΩD_eq_univ 𝒯.isTorus.OD
-    (𝒯.g₀.trans hgn.symm) hβ hterms rfl htn.symm hcut E he D hDc Y hY hDU' _ rfl).2
+  have hfull : P.IsLevelStepData 𝒯.X₀ eS (g n) β (χ n) (t n) T 𝒲.𝔫.rM :=
+    h𝒯.ΩD_eq_univ ▸ hX
+  exact ((H g β χ t hg hχ hT U hU 𝒯.X₀ (𝒲.pot hk) eS hfull E he D hDc Y hY hDU' _ rfl).2
     (𝒯.stepTheorem h𝒯.ε₁_eq_zero)).step
 
 end TorusStep

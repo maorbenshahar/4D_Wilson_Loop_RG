@@ -16,6 +16,7 @@ public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
+import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 
 /-!
 # The masses of the large-field terms — [WL] `sec:large-field-weight`
@@ -402,6 +403,9 @@ theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
   -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
   -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
+  -- For the numerical fields of `HasTrivialPairData` in `eq:constant-difference`, use
+  -- a common depth bound across tori. The rate and trivial-pair membership remain inputs.
+  have _ := @StepFrame.IsFor.trivialPair_regular_collection
   have _ := @StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm
   -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
   -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
