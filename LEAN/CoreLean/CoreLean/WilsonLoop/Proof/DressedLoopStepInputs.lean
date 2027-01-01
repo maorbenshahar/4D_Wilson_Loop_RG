@@ -72,6 +72,7 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
+import CoreLean.WilsonLoop.Proof.OperationExtent
 import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
@@ -441,6 +442,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
+  -- Use the fine-site diameter in Supplement `prop:operation-groups`(iv) for the extent
+  -- in `eq:operation-production`, before charging the cube count in the weight.
+  have _ := @InsertionGroup.extent_le_of_operation_diameter.{0}
+  have _ := @TermGroup.extent_le_of_made_diameter.{0}
   -- Supplement `eq:operation-production` pays for reference subtraction and the two
   -- species made by the operation in [WL] `lem:cross-wrapping`(i) and `eq:cross-bound`.
   have _ := @TermGroup.operationWeight_le.{0}
