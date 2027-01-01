@@ -7,8 +7,8 @@ import CoreLean.WilsonLoop.Proof.HistoryRunCovariance
 # Inputs of the cell identity — Supplement `lem:cell-identity`, `lem:affine-two-runs`
 
 Inputs of `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities` (have-attachments): add new `have _ := @…`
-lines here for the cell identity on the history runs. The groups are cited in
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities` (have-attachments): add new
+`have _ := @…` lines here for the cell identity on the history runs. The groups are cited in
 `twoRunInputs_affine_counterterms`.
 -/
 
@@ -31,6 +31,7 @@ theorem twoRunInputs_cell_identity_runs : True := by
   have _ := @HistoryRun.StepWitness.openOver_density_eq
   have _ := @HistoryRun.StepWitness.isCovariantFamily_Ec
   have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_coverFrames
+  have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_matchingSteps
   trivial
 
 end CoreLean.WilsonLoop

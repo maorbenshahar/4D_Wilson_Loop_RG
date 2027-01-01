@@ -1,19 +1,30 @@
 module
 
+import CoreLean.WilsonLoop.Cluster.FamilySplit
 import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupFamilyWord
 import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -382,6 +393,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   -- `eq:group-product`: the places of a group outside its untouched members and the places of its
   -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
   have _ := @StepGroup.exists_transport_arcs.{0}
+  -- `eq:multilinear-split` absorbs transports after the refinement of `prop:regrouping`.
+  have _ := @IsArcFamily.word_smul_transportTensor_add.{0, 0, 0, 0, 0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
@@ -450,6 +463,7 @@ compatible groups. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_compatible_groups : True := by
   have _ := @TermConstituent.groupsCompatible_iff.{0}
   have _ := @TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible.{0}
+  have _ := @StepGroup.IsCompatibleFamily.word_insertion.{0}
   trivial
 
 /-- `prop:regrouping`, the rearrangement: for a validity of the terms local to their groups
@@ -590,6 +604,10 @@ subtracted numbers being summable by the production clause. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers : True := by
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
   have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  -- [WL] `eq:exact-factorisation`, `eq:interaction-ratio`. Sum the scalar parts and
+  -- express the compatible partition function through the excluded clusters.
+  have _ := @HardCoreGas.tsum_compat_sum_powerset.{0, 0}
+  have _ := @HardCoreGas.partitionFunction_compatibleWith_eq_mul_exp.{0}
   trivial
 
 /-! ## The operation and the collar -/
@@ -658,9 +676,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   trivial
 
-/-- [WL] `lem:background-averages`, `eq:carried-step`. The groups carried to a term are those of the
-form on its term of origin. The fields of a flat term lift to that term along the chain of common
-flat terms; those whose term of origin has large-field regions are not covered. -/
+/-- [WL] `lem:background-averages`, `eq:carried-step`, `prop:old-regions`(ii). The groups carried
+to a term are those of the form on its term of origin. The fields of a flat term lift along the
+chain of common flat terms when its term of origin is flat. Replacing the old form on a flat
+term preserves the new term, loop and normalisation. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @RunData.nextFactor_congr
   have _ := @RunData.noLargeFields_parent_or
@@ -677,10 +696,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.InductiveStepData.newLoop_updateOldForm
   have _ := @ChainRunSetting.InductiveStepData.newNormalisation_updateOldForm
   have _ := @ChainRunSetting.InductiveStepData.recoveredStepFactor_updateOldForm
-  -- `eq:scalar-bounds`, `eq:step-identity`: the scalars of the last step of a form.
+  trivial
+
+/-- [WL] `eq:scalar-bounds`, `eq:step-identity`, `eq:recover-step`. Given the last scalar bounds
+and the two logarithm identities, a regrouped form yields a new form in the strong class. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_step_scalars : True := by
   have _ := @FullDressedLoopForm.IsLastScalarBound.zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars.{0}
   have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
+  have _ := @ChainRunSetting.InductiveStepData.IsRegroupedForm.exists_isNewForm_of_lastScalarBound
   trivial
 
 /-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The
@@ -721,6 +745,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_coarse_cubes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cube_set_sizes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_loops
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_dilation
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_member_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_reduction
@@ -741,15 +766,23 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_carriers
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_gas_tail
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_letter_pieces
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_piece_locality
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.CyclicArcExtend
 public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.Proof.StepLoops
+public import CoreLean.WilsonLoop.Proof.TouchWidth
 
 /-!
 # Bodies, windows and cube sets of the groups of a term
@@ -133,8 +134,7 @@ theorem IsStepLoops.card_placeCubes_and_traversals_le {n m s a M : ℕ} [NeZero 
 ([WL] `lem:coarse-cubes`, the first statement), between arbitrary fine sites. -/
 theorem Cubes.IsTouchConn.dinfDiam_unionSites_le {n : ℕ} [NeZero n] {g : CubeGrid n}
     {X : Finset g.Idx} (hX : IsTouchConn X) : dinfDiam (g.unionSites X) ≤ #X * g.side :=
-  dinfDiam_le_iff.2 fun _ hx _ hy ↦
-    hX.dinf_le_card_mul_side (mem_unionSites.1 hx) (mem_unionSites.1 hy)
+  Nat.le_of_succ_le hX.dinfDiam_unionSites_add_one_le
 
 namespace TermGroup
 

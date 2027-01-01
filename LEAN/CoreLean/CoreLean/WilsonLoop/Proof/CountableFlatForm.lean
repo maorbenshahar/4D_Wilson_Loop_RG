@@ -28,6 +28,9 @@ the same value on the support.
 * `PreCouplingConstants.eventually_countable_and_isFullyDressedFormOf_keepGroups`: for small
   coupling, the restriction to the groups with `S_W ≠ 0` has countably many groups and is a fully
   dressed form of the same function.
+* `FullDressedLoopForm.IsEndpointFormOf.keepGroups` and
+  `PreCouplingConstants.eventually_countable_and_isEndpointFormOf_keepGroups` preserve the
+  exponent chosen in [WL] `sec:assembly`.
 
 ## Implementation notes
 
@@ -72,6 +75,20 @@ theorem FullDressedLoopForm.IsFullyDressedFormOf.keepGroups {N : ℕ} {G : Gauge
   isFullyDressed := isFullyDressed_keepGroups h.isFullyDressed hS hc
   value_eq x hx :=
     (h.value_eq x hx).trans (F.value_keepGroups S π a hG hS hc (hzero x hx) κ₀).symm
+
+/-- Under the deletion hypotheses of `IsFullyDressedFormOf.keepGroups`, the restricted form
+of the same function keeps the endpoint exponent of [WL] `sec:assembly`. -/
+theorem FullDressedLoopForm.IsEndpointFormOf.keepGroups {N : ℕ} {G : GaugeGroup N}
+    {C : CubeSystem} {k : ℕ} {t : CoreTerm C G k} {κ : Type*} [DecidableEq κ] [Fintype κ]
+    {γ : κ → List (Bond C.size)} {d : κ → ℕ} {F : FullDressedLoopForm t γ (d := d)}
+    {S : Set (TermGroup C γ t.label.ord_le)} {Λ : ℝ} {π : ∀ i, UnitaryRep G (d i)}
+    {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ}
+    {A : t.Field → ℂ} (h : F.IsEndpointFormOf π c bs a hG κ₀ A) (hS : S ⊆ F.groups)
+    (hc : ∀ W ∈ F.madeGroups, W ∉ S → F.subtracted W = 0)
+    (hzero : ∀ x, t.integrand x ≠ 0 → ∀ W ∈ F.groups, W ∉ S → F.insertionAt a hG x W = 0) :
+    (F.keepGroups S).IsEndpointFormOf π c bs a hG κ₀ A :=
+  ⟨h.toIsFullyDressedFormOf.keepGroups hS hc hzero,
+    F.hasProductionTheta_keepGroups S hS h.hasProductionTheta⟩
 
 namespace PreCouplingConstants
 
@@ -145,6 +162,33 @@ theorem eventually_countable_and_isFullyDressedFormOf_keepGroups :
     exact eNorm_eq_zero.1 (le_zero_iff.1 (hsize W hW' h ▸ hF'.enorm_subtracted_le_madeSize hW'))
   · exact eNorm_eq_zero.1
       (le_zero_iff.1 (hsize W hW h ▸ hle hg c hc Z j E π k hk i hi γ F hF' x hx W hW))
+
+/-- On a flat term at small coupling, deleting the groups of recorded size zero preserves
+the endpoint of [WL] `sec:assembly` as well as the value on the support. The remaining groups
+are countable by `eq:production-clause`. The restricted form satisfies `RegularPartIn F`, so
+its regular groups are regular groups of `F` with the same data. -/
+theorem eventually_countable_and_isEndpointFormOf_keepGroups :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
+      (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (j : ℕ)
+      (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) {κ : Type*} [DecidableEq κ] [Fintype κ]
+      {d : κ → ℕ} (π : ∀ i, UnitaryRep G (d i)) (k : ℕ) (hk : k ≤ Z.k) (i : (Z.density k hk).Index),
+      ((Z.density k hk).term i).label.NoLargeFields →
+      ∀ (γ : κ → List (Bond Z.scales.size))
+        (F : FullDressedLoopForm ((Z.density k hk).term i) γ (d := d)) (κ₀ : ℂ)
+        (A : ((Z.density k hk).term i).Field → ℂ),
+      F.IsEndpointFormOf π c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
+        (Z.scales.spacing 0) Z.runData.c.hG κ₀ A →
+      {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}.Countable ∧
+        (F.keepGroups {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}).RegularPartIn F ∧
+        (F.keepGroups {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}).IsEndpointFormOf π
+          c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0)
+          Z.runData.c.hG κ₀ A := by
+  filter_upwards [C.eventually_countable_and_isFullyDressedFormOf_keepGroups hC P eMc O Hc c₀]
+    with g h hg c hc Z j E κ _ _ d π k hk i hi γ F κ₀ A hF
+  obtain ⟨hcount, hreg, hval⟩ := h hg c hc Z j E π k hk i hi γ F κ₀ A hF.toIsFullyDressedFormOf
+  exact ⟨hcount, hreg, hval,
+    F.hasProductionTheta_keepGroups _ (fun _ hW ↦ hW.1) hF.hasProductionTheta⟩
 
 end PreCouplingConstants
 
