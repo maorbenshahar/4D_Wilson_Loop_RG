@@ -47,6 +47,7 @@ public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
+import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
@@ -512,6 +513,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   -- The production clause for the constant `C_{S'}` of the class, which is only at least
   -- `eq:size-constant` (`cor:production-bound`).
   have _ := @eventually_sizeBoundTotal_le_of_productionConstant_le
+  -- In the flat case of `sec:assembly`, choose one stopping bound for the rooted sums and
+  -- `cor:production-bound` before the ensemble, with the production constant of the class.
+  have _ := @exists_stoppingCouplingBound_rootedTotals
   trivial
 
 /-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
