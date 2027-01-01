@@ -79,6 +79,8 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDiffere
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
+import CoreLean.WilsonLoop.Proof.GenealogyBirth
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
@@ -744,6 +746,22 @@ theorem twoRunInputs_matched_gap_choices : True := by
   have _ := @MarkedConstituent.loopArcChoices_refine.{0}
   trivial
 
+/-- [WL] `eq:history-quantities` and `cor:unmatched-old`, Supplement `S-def:matched-terms`(iii):
+the birth and the history volume of a component by descent through the relics, the count of the
+orders since its birth, and the comparison of the label with this history.
+
+For both `exists_isFullyDressedLoop_newLoop` and
+`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+theorem twoRunInputs_history_descent : True := by
+  have _ := @RegionHistory.sub_birthScale_le_historyVolume
+  have _ := @RegionHistory.birthScale_le_of_dominates
+  have _ := @RegionHistory.IsYoung.of_dominates
+  have _ := @TermGenealogy.historyVolume_descentRegions.{0, 0}
+  have _ := @TermGenealogy.birthScale_descentRegions_succ.{0, 0}
+  have _ := @StepFrame.Run.descentRegions
+  have _ := @StepFrame.Run.historyVolume_eq
+  trivial
+
 end CoreLean.WilsonLoop
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
@@ -875,6 +893,7 @@ theorem dressedLoopStepInputs_two_runs : True := by
   have _ := @twoRunInputs_loop_windows
   have _ := @twoRunInputs_contact_interaction
   have _ := @twoRunInputs_matched_gap_choices
+  have _ := @twoRunInputs_history_descent
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_two_run_calculus
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_curvature_term
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_moved_average
