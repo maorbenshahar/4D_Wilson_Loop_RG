@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
+import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
@@ -16,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Proof.InsertionTransport
+import CoreLean.WilsonLoop.Proof.LastStepScalars
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
@@ -57,6 +59,7 @@ import CoreLean.WilsonLoop.Proof.TransportDescent
 import CoreLean.WilsonLoop.Proof.TransportFlatSubtraction
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
+import CoreLean.WilsonLoop.Proof.UpdateOldForm
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
 /-!
@@ -564,6 +567,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum : True := by
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
+  -- For the word in `lem:word-expansion`, bound the moved insertions on a common flat
+  -- term before `eq:parameter-expansion`. At order zero the word has no insertions.
+  have _ := @ChainRunSetting.eventually_commonFlat_movedPairsMemDomains.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_zero.{0, 0}
   -- The absolute convergence (`thm:size-bound`), from the cube estimate `eq:size-bound-new` and a
   -- word bounded by the norms of its tensors (`lem:word-norm` at a real background); with it, the
   -- sum over the terms is the sum over the bases and over the sets of compatible groups.
@@ -659,6 +666,18 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.IsPositiveAtFlatAverages.of_parent
   have _ := @PreCouplingConstants.eventually_exists_chain_isCommonFlatTerm
   have _ := @ChainRunSetting.IsCommonFlatTerm.lift_of_parent
+  -- `prop:old-regions`(ii): the flat witness of an old form takes the place of the old form on its
+  -- term, at the same new term, loop and normalisation.
+  have _ := @ChainRunSetting.InductiveStepData.oldForm_updateOldForm_self
+  have _ := @ChainRunSetting.InductiveStepData.oldForm_updateOldForm_of_ne
+  have _ := @ChainRunSetting.InductiveStepData.newTerm_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.newLoop_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.newNormalisation_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.recoveredStepFactor_updateOldForm
+  -- `eq:scalar-bounds`, `eq:step-identity`: the scalars of the last step of a form.
+  have _ := @FullDressedLoopForm.IsLastScalarBound.zero.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars.{0}
+  have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
   trivial
 
 /-! ## Inputs to the inductive step -/

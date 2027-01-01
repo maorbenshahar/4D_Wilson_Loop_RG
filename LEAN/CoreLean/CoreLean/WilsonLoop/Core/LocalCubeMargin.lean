@@ -47,11 +47,10 @@ theorem cubeSpec_ρ_one_add_le (hj₀ : 0 < j) :
     (cubeSpec S e m b hme heM j hj c).ρ 1 + sp S.L S.k 1 ≤
       (cubeSpec S e m b hme heM j hj c).ρ 0 := by
   have h0 := Lattices.sp_pos (k := S.k) S.Lpos 0
-  have hp : (S.L : ℝ) ≤ ((S.L ^ e : ℕ) : ℝ) := by
+  have hp : (S.L : ℝ) ≤ (S.L : ℝ) ^ e := by
     exact_mod_cast Nat.le_self_pow (by omega : e ≠ 0) S.L
   have hsp : sp S.L S.k 1 = S.L * sp S.L S.k 0 := by simp [sp]
-  simp only [cubeSpec]
-  rw [Finset.sum_eq_sum_Ico_succ_bot hj₀, hsp]
+  rw [← cubeSpec_ρ_one_add S hme heM hj c hj₀, hsp]
   nlinarith [mul_le_mul_of_nonneg_right hp h0.le]
 
 /-- The separation width of the local sequence in Core `def:walk-cubes`(ii) is `L ^ e`. -/
