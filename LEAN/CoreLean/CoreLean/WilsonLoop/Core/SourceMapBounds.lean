@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.ResponseDecay
 public import CoreLean.WilsonLoop.Core.Scales
 public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+import CoreLean.WilsonLoop.Core.TwoRunFineBase
 
 /-!
 # The averages of the source forms in the Hölder norms of two runs
@@ -95,8 +96,7 @@ variable {YA YB : Set (Tor (ellT A.L A.mT))}
 theorem dist_fine_ef_ef_cast (x : Site Fine) (y : Site Coarse) :
     dist (sh.fine.ef x) (A.ef (y.cast toA)) =
       Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) * a0 sh.fine := by
-  rw [← sh.ef_up]
-  exact (dist_eq_norm _ _).trans (GridMaps.norm_ef_sub (S := sh.fine) x _)
+  rw [sh.dist_fine_ef_ef, fineBase_cast]
 
 /-- A site of run B within `5L^{n+1}` steps from a site of `Y_A` lies in `Y_B`. -/
 theorem ef_mem_of_dinf_up_le (hY : ∀ x ∈ YA, ∀ z, dist z x ≤ 5 * sp A.L A.k n → z ∈ YB)
