@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Field.GeomSum
   pairwise distinct exponents is at most the geometric series `(1 - x)⁻¹`.
 * `Finset.sum_sum_pow_sub_mul_le`: a double sum `∑_j ∑_{i : a_j ≤ b_i} x ^ (b_i - a_j) g_i` with
   distinct `a_j` is at most `(1 - x)⁻¹ ∑_i g_i`, over the `i` which some `a_j` does not exceed.
+* `Finset.sum_pow_sub_le_inv_one_sub`: for indices `j ≤ n` in a finite set, the sum of the lags
+  `x ^ (n - j)` is at most `(1 - x)⁻¹` (the form used in Supplement `lem:loop-recursion`).
 
 A Mathlib candidate, for `Mathlib/Algebra/Order/Field/GeomSum.lean`, next to
 `geom_sum_Ico_le_of_lt_one`.
@@ -52,5 +54,16 @@ theorem sum_sum_pow_sub_mul_le {K ι κ : Type*} [Field K] [LinearOrder K]
   obtain ⟨hjs, hjb⟩ : j ∈ s ∧ a j ≤ b i := by simpa using hj
   obtain ⟨hjs', hjb'⟩ : j' ∈ s ∧ a j' ≤ b i := by simpa using hj'
   exact ha hjs hjs' (by omega)
+
+/-- The geometric sum over the lags `n - j` of a finite set of indices `j ≤ n` is at most
+`(1 - x)⁻¹`, for `0 ≤ x < 1`. -/
+theorem sum_pow_sub_le_inv_one_sub {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+    {s : Finset ℕ} {n : ℕ} {x : K} (hs : ∀ j ∈ s, j ≤ n) (hx : 0 ≤ x) (hx₁ : x < 1) :
+    ∑ j ∈ s, x ^ (n - j) ≤ (1 - x)⁻¹ := by
+  refine sum_pow_le_inv_one_sub_of_injOn hx hx₁ ?_
+  intro i hi j hj hij
+  have hi' := hs i hi
+  have hj' := hs j hj
+  omega
 
 end Finset

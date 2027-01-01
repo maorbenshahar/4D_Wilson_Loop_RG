@@ -6,7 +6,6 @@ public import CoreLean.WilsonLoop.Core.ComponentRotation
 public import CoreLean.WilsonLoop.Core.LabelActionStages
 public import CoreLean.WilsonLoop.Core.LabelTerms
 public import CoreLean.WilsonLoop.Core.OldRegionAction
-public import CoreLean.WilsonLoop.Core.PieceChain
 public import CoreLean.WilsonLoop.Core.LocalReferenceProof
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.SecondClassDensitySmall
@@ -334,7 +333,7 @@ theorem componentAttachments : True := by
   -- (lem:reference-field(i)), and its averages are a regular centre on the smaller sequences
   have _ := @MinimiserConstants.eventually_exists_isLocalReferenceConstants
   have _ := @MinimiserConstants.IsLocalReferenceConstants.isReferenceField_axialMinimiser
-  have _ := @LocalisedSetting.IsRefinement.siteNbhd_subset_X
+  have _ := @DomainSeq.isRefinement_withSets
   have _ := @Label.RChoice.ChainHyp.isRegularCentre_averages_of_support
   -- the conditions of the two configurations on the centre field hold at the new background, given
   -- lem:local-reference(i) and the gauge of the box (prop:first-configuration,
@@ -419,22 +418,6 @@ theorem componentAttachments : True := by
   have _ := @Label.AreSmallOld.thirdField_eq_of_cutPair
   -- the Wilson part depends on the pair on `𝖻_X^3` only (lem:wilson-part, first statement)
   have _ := @Label.AreSmallOld.wilsonPartOf_congr
-  -- the domains of the expansions about a body are those of the chain of the body if there are no
-  -- outer parameters, with `𝖻_X` as with `X^{∼3}` for the inner cubes (def:wilson-part)
-  have _ := @Cubes.pieceDomain_eq_expansionDomain.{0}
-  have _ := @Label.AreSmallOld.expansionDomain_bodyInner
-  have _ := @Label.AreSmallOld.expansionDomain_bodyCubes_empty
-  -- the chain on any four domains with its fields, that of the pieces of a term, is on the domains
-  -- of a body that of the Wilson part, and the piece of a body without outer parameters is the
-  -- value there at the parameters `1` (def:term-pieces(iii), def:wilson-part, lem:wilson-part)
-  have _ := @Label.pieceRegions_pair
-  have _ := @Label.unionSites_subset_fineEnlarge
-  have _ := @Label.pieceOf.{0}
-  have _ := @Label.ChainRegions.isChainParameters
-  have _ := @Label.AreSmallOld.glueOldFields_apply
-  have _ := @Label.AreSmallOld.regionConfig_bodyRegions
-  have _ := @Label.AreSmallOld.areRegionFrames_bodyRegions
-  have _ := @Label.AreSmallOld.bodyPieceOf_empty.{0}
   -- the terms of the effective action of a label, one by one: the action, the sum of the terms and
   -- the number (the text after def:lower-cells; upstream's LabelTerms)
   have _ := @TermAction.eval_eq_sum_termValue.{0}

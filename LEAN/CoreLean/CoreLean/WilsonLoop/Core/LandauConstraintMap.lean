@@ -279,7 +279,7 @@ theorem eventually_exists_landauCriticalField_chainFineForm [ConnectedSpace G.ca
           PairConcrete.aC (P.chainTorus n m).toSeqDom • A := by
   obtain ⟨Mc, _, _, hspec⟩ := RetainedVariational.exists_trivialLandauField_spec
     G.lieInput_of_compactSpace G.isClosed_mats G.isConnected_carrier L
-  filter_upwards [ZeroCouplingSetting.eventually_le_pow_e G L Mc,
+  filter_upwards [ZeroCouplingSetting.eventually_regime_iff.2 ⟨1, one_pos, Mc, fun P _ h ↦ h⟩,
     eventually_landauLift_eq] with P hMc hlift n m
   set D := P.chainTorus n m
   obtain ⟨⟨-, -, hL⟩, -, -⟩ := hspec D.toSeqDom rfl hMc P.twentySeven_le_R

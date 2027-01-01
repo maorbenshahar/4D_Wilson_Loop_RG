@@ -216,7 +216,7 @@ theorem CubeGrid.norm_blockBracket_le [NeZero n] (g : CubeGrid n)
 
 /-- The coarse plaquette is at most twice the scaled fine bound, and the curvature
 error is quadratic (Supplement, `lem:average-curvature`). -/
-private theorem exists_coarse_plaquette_bounds [CompactSpace G.carrier]
+theorem exists_coarse_plaquette_bounds [CompactSpace G.carrier]
     (hr : G.IsLogRadius r) (hG : G.LieInput) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ {n L : ℕ} [NeZero n] [NeZero L], Odd L →
       2 * L + 2 ≤ L * n → ∀ (X : GField G (L * n)) (a : ℝ) (y : Site n) (μ ν : Fin 4)
@@ -281,7 +281,7 @@ theorem exists_norm_blockBracket_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
     (by rw [one_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs]) hd₁ (by rwa [one_mul])
   rw [Complex.ofReal_one, one_pow, one_mul] at hA
   have hbar := norm_meanCurv_sub_le (X := X.toConfig) (y := y) hL hn a hG hμν
-    (Z := Z) (ω := ω / s ^ 2) (by positivity) fun z hz ↦
+    (Z := Z) (ω := ω / s ^ 2) fun z hz ↦
       (le_div_iff₀' (by positivity)).2 (hZ z hz)
   apply CubeGrid.norm_blockBracket_le
   intro x hx

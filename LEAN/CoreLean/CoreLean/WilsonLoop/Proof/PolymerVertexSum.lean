@@ -147,19 +147,26 @@ structure PolymerKPInput (M : Finset (Cube m)) (B B₀ : Multiset (Finset (Cube 
   linkArgument_le_one : ∀ Γ, ClusterNotSim Γ M → linkArgument B Γ ≤ 1
   exp_two_add_le : ∀ Γ, ClusterNotSim Γ M → exp (2 * (B Γ + B₀ Γ)) ≤ exp 1
 
+/-- Apply Core `lem:fluctuation-kp`(iv) at one cube `j` incompatible with the cluster: `Γ ≁ {j}`
+and `c #({j}) = c` give `B(Γ) e^{9 log 2 N(Γ) + N(Γ)} ≤ c` ([WL] the proof of
+`lem:group-weight`). -/
+theorem WeightedClusterBound.mul_exp_le_of_forall
+    (h : ∀ P, WeightedClusterBound P B (c * #P)) {M Γ} (hΓ : ClusterNotSim Γ M) :
+    B Γ * exp (9 * log 2 * clusterVolume Γ + clusterVolume Γ) ≤ c := by
+  obtain ⟨Z, hZ, i, hi, j, _, hij⟩ := hΓ
+  have hj : ClusterNotSim Γ {j} := ⟨Z, hZ, i, hi, j, mem_singleton_self _, hij⟩
+  simpa only [sum_singleton, card_singleton, Nat.cast_one, mul_one] using
+    (h {j}).sum_le {Γ} (by simpa using hj)
+
 /-- Apply Core `lem:fluctuation-kp`(iv) at one cube incompatible with the cluster.
 The resulting bound pays for the exponential in [WL] `eq:vertex-constants`. -/
 theorem WeightedClusterBound.exp_mul_le_of_forall
     (h : ∀ P, WeightedClusterBound P B (c * #P)) {M Γ} (hΓ : ClusterNotSim Γ M) :
     exp (9 * log 2 * clusterVolume Γ) * B Γ ≤ c := by
-  obtain ⟨Z, hZ, i, hi, j, _, hij⟩ := hΓ
-  have hj : ClusterNotSim Γ {j} := ⟨Z, hZ, i, hi, j, mem_singleton_self _, hij⟩
-  have hb := (h {j}).sum_le {Γ} (by simpa using hj)
-  rw [sum_singleton, card_singleton, Nat.cast_one, mul_one] at hb
   rw [mul_comm]
   exact (mul_le_mul_of_nonneg_left
     (exp_le_exp.mpr (le_add_of_nonneg_right (clusterVolume_nonneg Γ)))
-    ((h {j}).nonneg Γ)).trans hb
+    ((h M).nonneg Γ)).trans (mul_exp_le_of_forall h hΓ)
 
 /-- In [WL] `prop:collar-count` the uniform KP bounds on the two terms suffice
 for both smallness conditions, under the existing absorption inequality. -/

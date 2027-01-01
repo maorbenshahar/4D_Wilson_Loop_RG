@@ -35,11 +35,11 @@ def readingGauge (P : ZoneSetup D G) (B : Values N C.size)
   if x ∈ P.X then P.joinedGauge B k u g x else 1
 
 omit [NeZero N] in
-private theorem zoneReadOutside {x : Site C.size} (hx : x ∈ P.X) (hi : x ∉ P.I) :
+theorem zoneReadOutside {x : Site C.size} (hx : x ∈ P.X) (hi : x ∉ P.I) :
     x ∈ P.O := by
   have hz : P.θ x = 0 := Classical.byContradiction fun h ↦ hi
-    (P.nearI x hx h (subset_siteNbhd _ _ (Finset.mem_singleton_self x)))
-  exact P.nearO x hx (by rw [hz]; norm_num) (subset_siteNbhd _ _ (Finset.mem_singleton_self x))
+    (P.nearI x hx h (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self x), hx⟩))
+  exact P.nearO x hx (by rw [hz]; norm_num) (Finset.mem_inter.2 ⟨subset_siteNbhd _ _ (Finset.mem_singleton_self x), hx⟩)
 
 omit [NeZero N] in
 /-- The joining gauge is analytic on the segment and real near zero. -/

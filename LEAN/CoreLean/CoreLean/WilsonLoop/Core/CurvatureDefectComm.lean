@@ -24,8 +24,11 @@ with a source `s'₀` (Supplement, `lem:curvature-term`, "The commutator terms")
 * `hessBilCommPartL`: the commutator summand as a linear functional (the covariant gradient as a
   linear map is `WilsonLoop.gradULinearMap`).
 * `bondGrad`, `pathKernel`: the signed differences along a bond, read from a gradient field,
-  and their transported sum along a path; at the gradient of a form the sum telescopes
-  (`bondGrad_gradU`).
+  and their transported sum along a path; at the gradient of a form each step is the bond
+  difference (`bondGrad_gradU`), so the sum telescopes up to the axial transport error of each
+  step.
+* `MultiscaleAverages.readerOffset`, `lineOffset`, `readerPath`: the geometry of a reader, the
+  axial path from a bond of the fine plaquette to a bond of a line of the coarse bond.
 * `MultiscaleAverages.valDiff`: the differences `Δ_T` between the bond values of a coarse
   plaquette under `Q(V)T` and those of a fine plaquette which it reads, transported.
 * `MultiscaleAverages.valKernel`: their first-order part, the differences of `T` along the axial
@@ -40,7 +43,8 @@ with a source `s'₀` (Supplement, `lem:curvature-term`, "The commutator terms")
   `eq:two-form-average`.
 * `commRestFun_apply`: the explicit form of the functional of `s'₀`, the three remainders of the
   Supplement's proof.
-* `exists_commSourceOn_shell_bound`: the bound of the sources (the remaining gap).
+
+The bound of the sources is `exists_commSourceOn_shell_bound` (`CurvatureCommBound.lean`).
 
 ## Implementation notes
 
@@ -177,7 +181,8 @@ theorem bondGrad_smul (a c : ℂ) (U : Config N n) (G : Fin 4 × Fin 4 → Form0
 /-- **The transported differences along a path**: `Σ_{b ∈ γ} Ad_{u(b₋)} bondGrad G κ b`, the
 signed steps read from the field `G` (`bondGrad`) and transported to the gauge `u`, a linear map
 of `G`. In a gauge `u` in which the transports of `U` along `γ` are those of
-`u`, at `G = ∇_U T` it telescopes to `Ad_{u(γ₊)} T_κ(γ₊) - Ad_{u(γ₋)} T_κ(γ₋)`. -/
+`u`, at `G = ∇_U T` it telescopes to `Ad_{u(γ₊)} T_κ(γ₊) - Ad_{u(γ₋)} T_κ(γ₋)`; in general it
+telescopes up to the transport error of each step (`norm_pathKernel_sub_le`). -/
 def pathKernel (a : ℂ) (U : Config N n) (u : Site n → GLN) (κ : Fin 4) (γ : List (Bond n)) :
     (Fin 4 × Fin 4 → Form0 N n) →ₗ[ℂ] Mat where
   toFun G := (γ.map fun b ↦ Ad (u b.site) (bondGrad a U G κ b)).sum
@@ -195,6 +200,23 @@ plaquette `p_{μν}(y)` (Supplement, `eq:two-form-average`), with `x` the point 
 def readerSite (y : Site (nn h m k (j + 1))) (μ ν : Fin 4) (w : Pts h) (s t : ℕ) :
     Site (nn h m k j) :=
   ofs (up h m k j y) (offP h w) + s • unit _ μ + t • unit _ ν
+
+/-- The offset of the first corner of the bond `i` of the reader plaquette of `□_w` with the
+shifts `s, t`, from the centre of the block of the coarse plaquette. -/
+def readerOffset (w : Pts h) (μ ν i : Fin 4) (s t : ℕ) : Fin 4 → ℤ :=
+  offP h w + Pi.single μ (s : ℤ) + Pi.single ν (t : ℤ) + plaqOffset μ ν i
+
+/-- The offset of the bond `r` of the line from the block point `x` along the coarse bond `i` of
+the plaquette, from the centre of the block of the coarse plaquette. -/
+def lineOffset (x : Pts h) (μ ν i : Fin 4) (r : ℕ) : Fin 4 → ℤ :=
+  offP h x + (2 * h + 1 : ℤ) • plaqOffset μ ν i + Pi.single (plaqDir μ ν i) (r : ℤ)
+
+/-- **The path of a reader**: the axial path, through the coordinates `0, 1, 2, 3` in this
+order, from the bond `i` of the reader plaquette to the bond `r` of the line from `x`. -/
+def readerPath {n : ℕ} (y : Site n) (μ ν i : Fin 4) (w : Pts h) (s t : ℕ) (x : Pts h)
+    (r : ℕ) : List (Bond n) :=
+  stair y (lineOffset x μ ν i r - readerOffset w μ ν i s t) [0, 1, 2, 3]
+    (readerOffset w μ ν i s t)
 
 /-- **The value differences** `Δ_T` of Supplement `lem:curvature-term`: the bond values of the
 coarse plaquette `p_{μν}(y)` under `Q(V)T` minus those of the fine plaquette `p_{μν}(z)`,
@@ -215,10 +237,17 @@ def valKernel (a : ℂ) (V : Config N (nn h m k j)) (y : Site (nn h m k (j + 1))
   LinearMap.pi fun i ↦ ((plaqOrientation i : ℂ) * ((((2 * h + 1) ^ 5 : ℕ) : ℂ))⁻¹) •
     ∑ w' : Pts h, ∑ r ∈ range (2 * h + 1),
       pathKernel a V (uG V (up h m k j y) h) (plaqDir μ ν i)
-        (stair (up h m k j y)
-          (offP h w' + (2 * h + 1 : ℤ) • plaqOffset μ ν i + Pi.single (plaqDir μ ν i) (r : ℤ) -
-            (offP h w + Pi.single μ (s : ℤ) + Pi.single ν (t : ℤ) + plaqOffset μ ν i))
-          [0, 1, 2, 3] (offP h w + Pi.single μ (s : ℤ) + Pi.single ν (t : ℤ) + plaqOffset μ ν i))
+        (readerPath (up h m k j y) μ ν i w s t w' r)
+
+/-- The defining identity of `valKernel`, at the bond `i`. -/
+theorem valKernel_apply (a : ℂ) (V : Config N (nn h m k j)) (y : Site (nn h m k (j + 1)))
+    (μ ν : Fin 4) (w : Pts h) (s t : ℕ) (G : Fin 4 × Fin 4 → Form0 N (nn h m k j)) (i : Fin 4) :
+    valKernel a V y μ ν w s t G i =
+      (plaqOrientation i : ℂ) • ((((2 * h + 1) ^ 5 : ℕ) : ℂ)⁻¹ •
+        ∑ x : Pts h, ∑ r ∈ range (2 * h + 1),
+          pathKernel a V (uG V (up h m k j y) h) (plaqDir μ ν i)
+            (readerPath (up h m k j y) μ ν i w s t x r) G) := by
+  simp only [valKernel, LinearMap.pi_apply, LinearMap.smul_apply, LinearMap.sum_apply, mul_smul]
 
 /-- The linear functional `P ↦ tr(C[P, P'] W)` of the first argument of `commPBil`. -/
 def commTraceL (P' : Fin 4 → Mat) (W : Mat) : (Fin 4 → Mat) →ₗ[ℂ] ℂ where
@@ -226,6 +255,9 @@ def commTraceL (P' : Fin 4 → Mat) (W : Mat) : (Fin 4 → Mat) →ₗ[ℂ] ℂ 
   map_add' P P' := by rw [commPBil_add_left, add_mul, ntr_add']
   map_smul' c P := by rw [commPBil_smul_left, Matrix.smul_mul, ntr_smul, RingHom.id_apply,
     smul_eq_mul]
+
+@[simp] theorem commTraceL_apply (P' : Fin 4 → Mat) (W : Mat) (P : Fin 4 → Mat) :
+    commTraceL P' W P = ntr (commPBil P P' * W) := rfl
 
 open scoped Classical in
 /-- **The functional of the gradient** whose representative is the source `s'₁` of Supplement
@@ -266,6 +298,22 @@ def commSource0On (a : ℂ) (V : Config N (nn h m k j)) (V' : Config N (nn h m k
   fun μ s ↦ if PlaqBoxesIn h m k j Ω (fun R ↦ s ∈ R ∧ s + unit _ μ ∈ R) then
     pairRep a (commRestFun a V V' B Ω) μ s else 0
 
+/-- Evaluate the remainder in Supplement `lem:curvature-term` before grouping the readers. -/
+theorem commRestFun_eq_sub (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j)) (Ω : Set (Site (nn h m k j)))
+    (T : Form1 N (nn h m k j)) :
+    commRestFun a V V' B Ω T =
+      hessBilCommPart (a * (2 * h + 1 : ℕ)) V' (Qstep h m k j V T) (Qstep h m k j V B) -
+        hessBilCommPart a V T B - commGradFun a V V' B Ω (gradU a V T) := by
+  simp only [commRestFun, LinearMap.sub_apply, LinearMap.comp_apply, hessBilCommPartL_apply,
+    gradULinearMap_apply]
+
+/-- The gradient source of Supplement `lem:curvature-term` evaluated at a pair of directions. -/
+theorem commSource1On_apply (a : ℂ) (V : Config N (nn h m k j))
+    (V' : Config N (nn h m k (j + 1))) (B : Form1 N (nn h m k j)) (Ω : Set (Site (nn h m k j)))
+    (μ ν : Fin 4) :
+    commSource1On a V V' B Ω μ ν = pairRep a (commGradFun a V V' B Ω) (μ, ν) := rfl
+
 /-- **Supplement `lem:curvature-term`, the commutator summand.** For every test `T` carried by
 the bonds whose boxes lie in the enlarged cube `Ω`, the defect of the commutator summand is the
 pairing of `∇_V T` with `s'₁` plus the pairing of `T` with `s'₀`. The input `B` is arbitrary. -/
@@ -279,8 +327,8 @@ theorem hessBil_commPart_defect_on_eq {a : ℂ} (ha : a ≠ 0) (V : Config N (nn
       pair1 a T (commSource0On a V V' B Ω) := by
   have h₁ : ∑ μ, ∑ ν, pair0 a (gradU a V T (μ, ν)) (commSource1On a V V' B Ω μ ν) =
       commGradFun a V V' B Ω (gradULinearMap a V T) := by
-    rw [← sum_pair0_pairRep ha _ (gradULinearMap a V T), Fintype.sum_prod_type]
-    rfl
+    rw [gradULinearMap_apply, ← sum_pair0_pairRep ha _ (gradU a V T), Fintype.sum_prod_type]
+    simp only [commSource1On_apply]
   have h₀ : pair1 a T (commSource0On a V V' B Ω) = commRestFun a V V' B Ω T := by
     rw [← pair1_pairRep ha (commRestFun a V V' B Ω) T]
     unfold pair1 pair0
@@ -288,9 +336,7 @@ theorem hessBil_commPart_defect_on_eq {a : ℂ} (ha : a ≠ 0) (V : Config N (nn
     by_cases hs : T μ s = 0
     · simp [hs, ntr]
     · simp only [commSource0On, ite_eq_left (hT μ s hs)]
-  rw [h₁, h₀, commRestFun]
-  simp only [LinearMap.sub_apply, LinearMap.comp_apply, hessBilCommPartL_apply]
-  abel
+  rw [h₁, h₀, commRestFun_eq_sub, gradULinearMap_apply, add_sub_cancel]
 
 /-- **The fine commutator summand, grouped by the readers** (Supplement, the proof of
 `lem:curvature-term`): each fine plaquette is read by `L²` pairs of a coarse plaquette and a point
@@ -353,9 +399,7 @@ theorem commRestFun_apply (hj : j < k) (a : ℂ) (V : Config N (nn h m k j))
                   (imW (plaq V μ ν (readerSite y μ ν w s t)))))
       else 0 := by
   classical
-  rw [commRestFun, LinearMap.sub_apply, LinearMap.sub_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, hessBilCommPartL_apply, hessBilCommPartL_apply,
-    hessBilCommPart_eq_sum_readers hj, hessBilCommPart, gradULinearMap_apply, commGradFun]
+  rw [commRestFun_eq_sub, hessBilCommPart_eq_sum_readers hj, hessBilCommPart, commGradFun]
   simp only [LinearMap.sum_apply, ← sum_sub_distrib]
   refine sum_congr rfl fun y _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
   by_cases hμν : μ < ν
@@ -377,48 +421,6 @@ theorem commRestFun_apply (hj : j < k) (a : ℂ) (V : Config N (nn h m k j))
       simp only [sum_sub_distrib]
       ring
   · simp [hμν]
-
-/-- **Supplement `lem:curvature-term`, the bound of the commutator sources (`sorry`).** In the
-setting of `exists_realSourceOn_shell_bound` (plaquettes of `V` at most `ω = 6α(a/J)²` in the
-normalised Hilbert–Schmidt norm on `Ω`, the coarse bonds equal to the average where both blocks lie
-in `Ω`, `a ≤ ℓ ≤ L J`), the commutator sources at a fine site `s` are at most
-`C α (L a ℓ / J²)(P + ℓ⁻¹ M)`, with `M`, `P` bounds of `B` and of `∇_V B` within `4a₀` of `s`;
-`c`, `C` depend on `N` and `L` only.
-
-The proof is that of the Supplement, through the values of the functionals on the forms carried
-by one bond (`norm_pairRep_le`): the first source reads `valKernel`, of total weight at most
-`C a₀`, against `C[·, Q(V)B]` and the curvature `Im V(∂p)`; the second is the sum of the
-curvature remainder of `lem:average-curvature`, of the remainder `Δ_T - valKernel(∇_V T)` of
-`lem:divergence-relations`, of the order `ω sup ‖T‖`, and of the term `C[T, Δ_B]`
-(`commRestFun_apply`); at `G = ∇_V T` the kernel `valKernel` telescopes (`bondGrad_gradU`).
-
-Note for the proof: the remainder of `commRestFun_apply` carries the unprojected `Im V(∂p)`, so
-it needs a matrix estimate of `Im V'(∂p') - meanTransport …` before any projection to the Lie
-algebra. `exists_norm_curv_blockAverage_sub_meanCurv_le` bounds the projected curvature only and
-does not suffice alone; use `exists_norm_plaqAvg_sub_meanTransport_le` (`lem:average-curvature`),
-with the four-edge conversion of `exists_realPlaquetteBounds_of_Mcfg`. For unitary transports the
-anti-Hermitian part divided by `i` commutes with the mean and is contractive, so no Lie-algebra
-hypothesis on the tests is needed. -/
-theorem exists_commSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (_ : j < k), 2 ≤ m + (k - j) →
-    ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
-    V.IsGaugeField → V'.IsGaugeField →
-    ∀ {a J ℓ α M P : ℝ} {Ω : Set (Site (nn h m k j))} {s : Site (nn h m k j)}
-      {B : Form1 N (nn h m k j)}, 0 < a → a ≤ J → a ≤ ℓ → ℓ ≤ (2 * h + 1 : ℕ) * J →
-    0 ≤ α → α ≤ c → 0 ≤ M → 0 ≤ P →
-    PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
-    (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
-      V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
-    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
-    ∀ μ ν, ‖commSource1On a V V' B Ω μ ν s‖ + ℓ * ‖commSource0On a V V' B Ω ν s‖ ≤
-      C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
-  -- The planned route: the remainders of `commRestFun_apply` at the forms carried by one bond,
-  -- the telescoping of `valKernel` at `G = ∇_V T` (`bondGrad_gradU`), and `norm_pairRep_le`.
-  have _ := @commRestFun_apply
-  have _ := @bondGrad_gradU
-  have _ := @norm_pairRep_le (κ := Fin 4 × Fin 4)
-  sorry
 
 end MultiscaleAverages
 

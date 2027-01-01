@@ -131,25 +131,26 @@ theorem pair1_pairRep {a : ℂ} (ha : a ≠ 0) (φ : Module.Dual ℂ (Form1 N n)
     pair1 a T (pairRep a φ) = φ T :=
   sum_pair0_pairRep ha φ T
 
+/-- A single-site test of the defining identity for the pairing of Core `eq:pairing`. -/
+theorem mul_ntr_mul_pairRep [DecidableEq κ] {a : ℂ} (ha : a ≠ 0)
+    (ψ : Module.Dual ℂ (κ → Form0 N n)) (q : κ) (x : Site n) (Y : Mat) :
+    a ^ 4 * ntr (Y * pairRep a ψ q x) = ψ (Pi.single q (Pi.single x Y)) := by
+  rw [← sum_pair0_pairRep ha, sum_eq_single q (fun p _ hp ↦ by simp [hp, pair0, ntr]) (by simp),
+    Pi.single_eq_same, pair0, sum_eq_single x (fun y _ hy ↦ by simp [hy, ntr]) (by simp),
+    Pi.single_eq_same]
+
 /-- **The bound of `pairRep` at one point** by the values of the functional on the families
 carried by that point. -/
 theorem norm_pairRep_le [DecidableEq κ] {a : ℂ} (ha : a ≠ 0)
     {ψ : Module.Dual ℂ (κ → Form0 N n)} {q : κ} {x : Site n} {c : ℝ}
     (h : ∀ Y : Mat, ‖ψ (Pi.single q (Pi.single x Y))‖ ≤ c * ‖Y‖) :
     ‖pairRep a ψ q x‖ ≤ N * c / ‖a‖ ^ 4 := by
-  rw [pairRep, norm_smul, norm_inv, norm_pow, inv_mul_eq_div]
-  gcongr
-  refine norm_traceRep_le fun Y ↦ ?_
-  rw [LinearMap.comp_apply]
-  convert h Y using 3
-  funext q' x'
-  by_cases hq : q' = q
-  · subst hq
-    by_cases hx : x' = x
-    · subst hx
-      simp
-    · simp [hx]
-  · simp [hq]
+  rw [mul_div_assoc]
+  apply norm_le_of_forall_norm_ntr_mul_le
+  intro Y
+  rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity), mul_comm, ← norm_pow, ← norm_mul,
+    mul_ntr_mul_pairRep ha]
+  exact h Y
 
 end Lattice
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Core.ScalesShift
 
 /-!
 # Quantitative inclusion of step neighbourhoods — [WL] `lem:space-inclusion`(iii)
@@ -56,7 +57,7 @@ theorem carriedKappa_nonneg (β₀ : ℝ) (m : ℕ) : 0 ≤ carriedKappa β₀ m
   mul_nonneg (sq_nonneg _) (Real.sqrt_nonneg _)
 
 /-- The constant `K_𝖿 = max(λ_r, λ_r⁻¹) / (4 B c_F c_𝖿)` of [WL] `eq:radius-constant`, with
-`lamR = λ_r = C^α_1 / C^α_0` and `B = B_♯`. -/
+`lamR = λ_r = C^α_1 / C^α_0` and `B` in the place of `B_♯`. -/
 def carriedRadiusConstant (lamR B cF cf : ℝ) : ℝ := max lamR lamR⁻¹ / (4 * B * cF * cf)
 
 /-- `K_𝖿 ≥ 1` for any `B > 0` with `4 B c_F c_𝖿 ≤ 1`, in particular for `B_♯`: this follows from
@@ -137,16 +138,6 @@ theorem mul_inv_pow_le_carriedRadiusFactor (ha' : a' ≤ Kf * carriedKappa β₀
   ac_rfl
 
 variable {S : Scales}
-
-/-- The spacing ratio for a gap of `m` steps (Core `eq:spacings`). -/
-theorem Scales.spacing_div_spacing_add (S : Scales) (j m : ℕ) :
-    S.spacing j / S.spacing (j + m) = ((S.L : ℝ) ^ m)⁻¹ := by
-  rw [S.spacing_div_spacing, Nat.cast_add, sub_add_cancel_left, zpow_neg, zpow_natCast]
-
-/-- The fine spacing in the units of the scale `n`, `a₀ / a_n = L^{-n}` (Core `eq:spacings`). -/
-theorem Scales.spacing_zero_div_spacing (S : Scales) (n : ℕ) :
-    S.spacing 0 / S.spacing n = ((S.L : ℝ) ^ n)⁻¹ := by
-  simpa only [zero_add] using S.spacing_div_spacing_add 0 n
 
 /-! ### The four strict bounds at the earlier step -/
 
@@ -236,6 +227,12 @@ theorem IsStepNbhdRep.carriedStepBounds (h : IsStepNbhdRep G S βd cF (j + m) a'
 
 /-! ### The radii along the run -/
 
+/-- [WL] `eq:radius-constant` with the constants of the run. The value of `K_𝖿` is fixed
+before choosing the coupling or the indices of the two steps. -/
+abbrev PreCouplingConstants.runCarriedRadiusConstant (C : PreCouplingConstants L)
+    {Λ : ℝ} (c : DressedRunConstants Λ C.A₁ C.p₀) (B : ℝ) : ℝ :=
+  carriedRadiusConstant (C.Cα₁ / C.Cα₀) B c.cF c.cf
+
 namespace ParameterConstants.TubeSetting
 
 variable {PC : ParameterConstants L} (T : PC.TubeSetting) (x : ℕ → ℝ)
@@ -298,16 +295,16 @@ particular for `B_♯` under the choice of `c_𝖿` before `eq:step-radius`
 (`one_le_carriedRadiusConstant`). The run records `c_𝖿` as a free positive constant. -/
 theorem mem_stepNbhd_runBounds_mul_carriedRadiusConstant (hq₀ : 0 ≤ PC.q₀) {B : ℝ}
     (hB : 0 < B) (hcf : 4 * B * c.cF * c.cf ≤ 1)
-    (hm : generationThreshold L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) ≤ m)
+    (hm : generationThreshold L PC.β₀ (PC.runCarriedRadiusConstant c B) ≤ m)
     (hn : j + m ≤ T.k) {U : Config N T.cubeSystem.size} {X : Finset (Site T.cubeSystem.size)}
     {q : PairOn N X}
     (hq : q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF (j + m)
       (T.runBounds c x E (j + m)).stepRadius U X) :
     q ∈ stepNbhd G T.cubeSystem.toScales c.βd c.cF j (T.runBounds c x E j).stepRadius U X ∧
       ∃ A', CarriedStepBounds G T.cubeSystem.toScales c.βd c.cF j
-        (carriedRadiusFactor L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) m 1 *
+        (carriedRadiusFactor L PC.β₀ (PC.runCarriedRadiusConstant c B) m 1 *
           (T.runBounds c x E j).stepRadius)
-        (carriedRadiusFactor L PC.β₀ (carriedRadiusConstant (PC.Cα₁ / PC.Cα₀) B c.cF c.cf) m 2 *
+        (carriedRadiusFactor L PC.β₀ (PC.runCarriedRadiusConstant c B) m 2 *
           (T.runBounds c x E j).stepRadius) U q A' :=
   T.mem_stepNbhd_runBounds_mul x c E hq₀ (one_le_carriedRadiusConstant
     (div_pos PC.Cα₁_pos PC.Cα₀_pos) (by have := c.cF_pos; have := c.cf_pos; positivity) hcf)
