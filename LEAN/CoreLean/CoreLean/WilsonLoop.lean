@@ -5150,6 +5150,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.IntGeometri
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Telescoping
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SquareSums
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SumIntegralComparisons
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Complex.BigOperators
 public import CoreLean.WilsonLoop.ForMathlib.Basic.ENNReal.AbsDiff
 public import CoreLean.WilsonLoop.ForMathlib.Basic.Rel
