@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
+import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
@@ -143,6 +144,7 @@ theorem twoRunInputs_history_comparison : True := by
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- The excesses of `eq:three-piece` and the comparison on the common support.
+  have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
