@@ -5616,6 +5616,7 @@ public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.ArcWindow
+public import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.AxisIntervals
 public import CoreLean.WilsonLoop.Proof.BackgroundAverages
