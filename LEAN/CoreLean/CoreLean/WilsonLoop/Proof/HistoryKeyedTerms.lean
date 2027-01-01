@@ -88,6 +88,13 @@ theorem historyKey_counts (ℓ : ϱ.labels) (R : RegionHistory C n)
     (ϱ.historyKey hn ℓ R).counts X = R.counts ((C.pi n hn).unionSites X) :=
   ite_eq_left hX
 
+/-- Outside the components of the label, the key extends the birth and history volume
+of [WL] `eq:young-old` and `eq:history-quantities` by zero. -/
+theorem historyKey_counts_of_notMem (ℓ : ϱ.labels) (R : RegionHistory C n)
+    {X : Finset (C.pi n hn).Idx} (hX : X ∉ ℓ.1.largeComponents) :
+    (ϱ.historyKey hn ℓ R).counts X = ⟨0, 0⟩ :=
+  ite_eq_right hX
+
 /-- The keys of the terms together with the key of `ℓ₀` ([WL] `sec:identity`). -/
 def historyKeys (R : ϱ.Index → RegionHistory C n) : Set (ϱ.HistoryKey hn) :=
   insert (ϱ.historyKey hn (ϱ.trivialTerm hn) (Label.top C n hn).toRegionHistory)
@@ -102,9 +109,30 @@ instance countableHistoryKeys : Countable (ϱ.historyKeys hn R) :=
 def historyKeyOf (i : ϱ.Index) : ϱ.historyKeys hn R :=
   ⟨ϱ.historyKey hn (ϱ.labelOf i) (R i), Or.inr ⟨i, rfl⟩⟩
 
+/-- The factors `e^{C_w P(X)}` with the volumes of the key of a term are those with the volumes of
+its history ([WL] `eq:history-quantities`, `eq:attached-weight`). -/
+theorem prod_exp_counts_historyKeyOf (i : ϱ.Index) (Cw : ℝ) :
+    ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
+        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).volume) =
+      ∏ X : (ϱ.term i).label.largeComponents,
+        Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)) :=
+  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : HistoryCounts ↦ Real.exp (Cw * c.volume))
+    (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
+
 /-- The all-small-field key ([WL] `sec:identity`). -/
 def trivialHistoryKey : ϱ.historyKeys hn R :=
   ⟨ϱ.historyKey hn (ϱ.trivialTerm hn) (Label.top C n hn).toRegionHistory, Or.inl rfl⟩
+
+/-- The all-small-field key projects to the trivial term ([WL] `lem:matched-decomposition`). -/
+@[simp]
+theorem trivialHistoryKey_label :
+    (ϱ.trivialHistoryKey hn R).1.label = ϱ.trivialTerm hn := rfl
+
+/-- Every realised key, including the adjoined all-small-field key, has zero birth and
+volume off the components of its label ([WL] `eq:young-old`, `eq:history-quantities`). -/
+theorem counts_eq_zero_of_notMem (k : ϱ.historyKeys hn R) {X : Finset (C.pi n hn).Idx}
+    (hX : X ∉ k.1.label.1.largeComponents) : k.1.counts X = ⟨0, 0⟩ := by
+  rcases k with ⟨k, rfl | ⟨i, rfl⟩⟩ <;> exact ϱ.historyKey_counts_of_notMem hn _ _ hX
 
 /-- The expansion indexed by label, birth and history volume ([WL] `eq:young-old`). -/
 def historyTerms : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) :=

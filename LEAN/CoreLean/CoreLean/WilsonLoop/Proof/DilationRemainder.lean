@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Proof.RefineLift
 
 ## Main statements
 
-* `Loop.tendsto_dilation_bound` proves decay for one term of the form
+* `Loop.tendsto_refine_pow_mul_exp_neg_cornerIsolation` proves decay for one term of the form
   `(A P + B |𝒦|) exp (-r r(C))` on simultaneous dilations.
 * `LoopFunctional.isFlatOnDilations_of_bound` supplies the dilation hypothesis of
   `LoopFunctional.IsFlatFactorisation.recoveredStepFactor_eq` from an eventual factorisation
@@ -41,8 +41,8 @@ namespace CoreLean.WilsonLoop
 corner count times an exponential decaying in the corner isolation tends to zero. This is
 the single-term estimate for [WL] `eq:flat-remainder` and `eq:r-flat-remainder` in the
 argument before `eq:recover-step`. -/
-theorem Loop.tendsto_dilation_bound {L p : ℕ} [NeZero L] [NeZero p] (C : Loop p)
-    (hL : 2 ≤ L) (A B : ℝ) {r : ℝ} (hr : 0 < r) :
+theorem Loop.tendsto_refine_pow_mul_exp_neg_cornerIsolation {L p : ℕ} [NeZero L] [NeZero p]
+    (C : Loop p) (hL : 2 ≤ L) (A B : ℝ) {r : ℝ} (hr : 0 < r) :
     Tendsto (fun m ↦
       (A * (C.refine (L ^ m) (pow_pos (NeZero.pos L) m)).perimeter +
         B * (C.refine (L ^ m) (pow_pos (NeZero.pos L) m)).corners.length) *
@@ -60,6 +60,9 @@ theorem Loop.tendsto_dilation_bound {L p : ℕ} [NeZero L] [NeZero p] (C : Loop 
     perimeter_refine, corners_refine, cornerIsolation_refine, Nat.cast_mul, Nat.cast_pow]
   rw [neg_mul, mul_assoc r, mul_comm C.cornerIsolation]
   ring
+
+@[deprecated (since := "2027-01-01")]
+alias Loop.tendsto_dilation_bound := Loop.tendsto_refine_pow_mul_exp_neg_cornerIsolation
 
 namespace LoopFunctional
 
@@ -82,7 +85,7 @@ theorem isFlatOnDilations_of_bound {L p : ℕ} [NeZero L] [NeZero p] (hL : 2 ≤
     D.IsFlatOnDilations L p a ζ E C := by
   refine ⟨heq.mono fun m hm ↦ hm (pow_pos (NeZero.pos L) m), ?_⟩
   have hsum := tendsto_finsetSum s fun i hi ↦
-    C.tendsto_dilation_bound hL (A i) (B i) (hr i hi)
+    C.tendsto_refine_pow_mul_exp_neg_cornerIsolation hL (A i) (B i) (hr i hi)
   rw [Finset.sum_const_zero] at hsum
   exact squeeze_zero_norm' (hbound.mono fun m hm ↦ hm (pow_pos (NeZero.pos L) m)) hsum
 
