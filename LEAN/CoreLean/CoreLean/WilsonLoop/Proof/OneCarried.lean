@@ -3,9 +3,11 @@ module
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
-public import CoreLean.WilsonLoop.Lattice.GaugeReduction
-import CoreLean.WilsonLoop.Core.ComplexifiedCovariance
-import CoreLean.WilsonLoop.Core.DivergenceSizeConj
+public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
+import CoreLean.WilsonLoop.Proof.LoopGaps
+import CoreLean.WilsonLoop.Proof.LoopLengths
+import CoreLean.WilsonLoop.Proof.StepTransportMove
+import CoreLean.WilsonLoop.Proof.TransportStopping
 
 /-!
 # One carried insertion — [WL] `prop:one-carried`
@@ -23,7 +25,9 @@ import CoreLean.WilsonLoop.Core.DivergenceSizeConj
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le` gives the plain excess.
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced` gives the
   covariant excess from the reduced endpoint.
-* `ParameterConstants.ChainRunSetting.eventually_hasReducedPair` is the open gauge step.
+* `ParameterConstants.ChainRunSetting.eventually_hasReducedPair` gives the reduced endpoint along
+  the run. It rests on `ParameterConstants.ChainRunSetting.eventually_exists_isSlowGauge`, the
+  gauge of the background on a box about the group, which is open.
 
 ## Implementation notes
 
@@ -83,6 +87,19 @@ variable {C : CubeSystem} {t : CoreTerm C G k} {γ : κ → List (Bond C.size)}
 /-- The side of the enclosing cube in units of the later step ([WL] `eq:carried-sizes`). -/
 def TermGroup.carriedDiameter {hk : k ≤ C.k} (W : TermGroup C γ hk) (Λ : ℝ) (m : ℕ) : ℝ :=
   2 * unitConstant Λ * C.M * ((C.L : ℝ) ^ m)⁻¹ * W.2.size
+
+omit [DecidableEq κ] in
+/-- `L^{-m} ≤ δ_W` ([WL] `eq:carried-sizes`). -/
+theorem TermGroup.inv_pow_le_carriedDiameter {hk : k ≤ C.k} (W : TermGroup C γ hk) (hΛ : 1 ≤ Λ)
+    (m : ℕ) : ((C.L : ℝ) ^ m)⁻¹ ≤ W.carriedDiameter Λ m := by
+  have hM : (1 : ℝ) ≤ C.M := by
+    exact_mod_cast Nat.one_le_iff_ne_zero.mpr (pow_ne_zero C.eM C.L_pos.ne')
+  have hu := one_le_unitConstant hΛ
+  have h : 1 ≤ 2 * unitConstant Λ * C.M := by
+    linarith only [hu, mul_le_mul hu hM zero_le_one (zero_le_one.trans hu)]
+  have h₀ : 0 ≤ ((C.L : ℝ) ^ m)⁻¹ := by positivity
+  exact (le_mul_of_one_le_left h₀ h).trans
+    (le_mul_of_one_le_right (mul_nonneg (zero_le_one.trans h) h₀) W.2.one_le_size)
 
 /-- The step norm bounds the insertion at each member of the space of the step
 ([WL] `def:dressed-loop`(vii)). -/
@@ -272,7 +289,44 @@ namespace ParameterConstants.ChainRunSetting
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] [NeZero L]
 
-/-- The gauge and path steps of [WL] `prop:one-carried`(ii), `eq:reduced-datum`.
+/-- **The gauge of a carried insertion** ([WL] `prop:one-carried`(ii), "the gauge", with
+`lem:background-gauge` and `thm:minimiser`(iii)): for a bound `b > 0` fixed before the coupling, a
+real configuration `V` of the term without large fields at the step `n + 1` has a gauge transform
+by a `G`-valued `v` which is slowly varying on a box: `V^v = e^{iζ}` with `‖ζ‖ ≤ b L^{-(n+1)}` and
+differences at most `b L^{-2(n+1)}`.  The box contains `X_W^+` with its bonds and the bonds at `x_W`
+in the positive directions, and its side is at most `(9/8) δ_W L^{n+1}`.  In [WL] the numbers are
+`b̂ L^{-(n+1)}` and `b̂ L^{-2(n+1)}`, with `b̂` small with the coupling. -/
+theorem eventually_exists_isSlowGauge (C : PreCouplingConstants L)
+    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
+    (c₀ : DressedLoopConstants Λ) {b : ℝ} (hb : 0 < b) :
+    ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+      (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (l : ℕ)
+      (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - l)) G) (n : ℕ)
+      (hn : n + 1 ≤ Z.k) (γs : StoppingCouplingBound)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
+      (D : Z.InductiveStepData Λ γs c l E n hn) (i) (W) (m : ℕ) (V : GField G Z.scales.size),
+      D.newTerm.label.NoLargeFields → (D.oldForm i).IsDeviationSpecies W →
+      W.1.val + 1 + m = n + 1 → W.carriedDiameter Λ m ≤ 1 / 2 →
+      (V, 0) ∈ D.newTerm.realPoints →
+      ∃ (v : GaugeTransform G.carrier Z.scales.size) (B : LatticeBox Z.scales.size)
+        (ζ : Form1 N Z.scales.size),
+        (∀ x ∈ W.2.dependenceSet (8 * Z.setting.cubeSystem.M), x ∈ B.sites) ∧
+        (∀ e ∈ bondsIn (W.2.dependenceSet (8 * Z.setting.cubeSystem.M)),
+          B.IsBond ⟨e.2, e.1, true⟩) ∧
+        (∀ I ∈ W.2.intervals, ∀ μ, B.IsBond
+          ⟨I.2.startSite (Z.setting.loopPath D.isLevel.le E I.1), μ, true⟩) ∧
+        B.side * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)) ≤
+          9 / 8 * W.carriedDiameter Λ m ∧
+        B.IsSlowGauge G (v • V).toConfig ζ
+          (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)))
+          (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)) ^ 2) := by
+  -- At the gauge transforms of the trivial configuration take `v` the inverse transformation.
+  have _ := @LatticeBox.isSlowGauge_one
+  sorry
+
+/-- The gauge and path steps of [WL] `prop:one-carried`(ii), `eq:reduced-datum`, from the gauge
+`eventually_exists_isSlowGauge`.
 On the term without large fields the complex datum is given on the fine lattice.
 Use the enlarged later radius of `lem:space-inclusion`(iii) before restricting to the
 dependence set. For fixed class constants `c₀` the threshold on `g` is uniform in the
@@ -305,13 +359,80 @@ theorem eventually_hasReducedPair (C : PreCouplingConstants L)
         (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 1)
         (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 2)
         (W.carriedDiameter Λ m) := by
-  -- Use the phase and difference estimates on the enclosing cube. Along the path
-  -- the current must still satisfy the five divergence bounds in the production space.
-  have _ := @LatticeBox.IsSlowlyVarying.norm_reducedField_one_le
-  have _ := @LatticeBox.IsSlowlyVarying.norm_Dfw_reducedField_le
-  have _ := @PairOn.HolomorphicOn.covariant_of_path
-  have _ := @LatticeBox.IsSlowlyVarying.hasDivergenceSize_reductionGauge
-  sorry
+  -- the constant `K_𝖿`, fixed before the coupling
+  obtain ⟨K, hK⟩ : ∃ K, K = carriedRadiusConstant (C.Cα₁ / C.Cα₀) B c₀.cF c₀.cf := ⟨_, rfl⟩
+  have hK₁ : 1 ≤ K := hK ▸ one_le_carriedRadiusConstant (div_pos C.Cα₁_pos C.Cα₀_pos)
+    (by have := c₀.cF_pos; have := c₀.cf_pos; positivity) hcf
+  have hK₀ : 0 < K := zero_lt_one.trans_le hK₁
+  have hθ := hc.reductionThreshold_pos
+  obtain ⟨γs₀, hγs₀⟩ := StoppingCouplingBound.exists_mul_mul_sqrt_le
+    (by positivity : 0 ≤ 8 * K) one_pos
+  have hsqrt {ε : ℝ} (hε : 0 < ε) : ∀ᶠ g in 𝓝[>] (0 : ℝ), √g ≤ ε :=
+    ((Real.continuous_sqrt.tendsto' 0 0 Real.sqrt_zero).mono_left
+      nhdsWithin_le_nhds).eventually_le_const hε
+  refine ⟨γs₀, ?_⟩
+  filter_upwards [eventually_exists_isSlowGauge C hC P eMc O Hc hΛ c₀ hθ,
+    C.eventually_stepRadius_le_sqrt_ref c₀.cf_pos.le,
+    (TubeSetting.eventually_forall_ref (hsqrt (div_pos hθ hK₀))).atConstants C,
+    (TubeSetting.eventually_forall_ref (hsqrt (half_pos hc.pos))).atConstants C] with
+    g hgauge hrad hθ' hρ hg Z l E n hn γs c hcc D i W m V q hγs hℓ hW hm hgen hδ hV hV' hq
+  subst hcc
+  have hKc : C.runCarriedRadiusConstant c B = K := hK.symm
+  rw [hKc] at hq hgen ⊢
+  rw [← hm] at hq
+  have hq₀ := hC.q₀_pos.le
+  have hδ' := hδ.trans (min_le_left _ _)
+  have hL : 1 < L := Z.scales.one_lt_L
+  have hm₁ : 1 ≤ m := (one_le_generationThreshold hL _ _).trans hgen
+  have hjm : W.1.val + 1 + m ≤ Z.setting.k := hm ▸ hn
+  have hj₀ := Z.setting.runBounds_stepRadius_pos Z.run.x c E ((Nat.le_add_right _ m).trans hjm)
+  have hn₀ := Z.setting.runBounds_stepRadius_pos Z.run.x c E hjm
+  have hrad' (j) : (Z.setting.runBounds c Z.run.x E j).stepRadius ≤ √(Z.setting.ref j) :=
+    hrad hg Z.setting Z.run.x j
+  -- the radii at the step `j = j_W` in those at the step `n + 1`
+  have hκ := mul_le_mul_of_nonneg_left
+    (Z.setting.runBounds_stepRadius_le_mul Z.run.x c E hq₀ hm₁ hjm le_rfl) hK₀.le
+  have hsc (d : ℕ) : K * (Z.setting.runBounds c Z.run.x E (W.1 + 1 + m)).stepRadius *
+      ((L : ℝ) ^ m)⁻¹ ^ d ≤
+        carriedRadiusFactor L C.β₀ K m d * (Z.setting.runBounds c Z.run.x E (W.1 + 1)).stepRadius :=
+    (mul_le_mul_of_nonneg_right hκ (by positivity)).trans_eq (by
+      rw [carriedRadiusFactor, show (C.toParameterConstants g hg).β₀ = C.β₀ from rfl]; ring)
+  have hR₁ : carriedRadiusFactor L C.β₀ K m 1 ≤ 1 / 20 :=
+    (isLeast_generationThreshold hL _ _).1.2 m hgen
+  have hR₀ : 0 ≤ carriedRadiusFactor L C.β₀ K m 1 :=
+    mul_nonneg (mul_nonneg hK₀.le (carriedKappa_nonneg _ _)) (by positivity)
+  have hδL : ((L : ℝ) ^ m)⁻¹ ≤ W.carriedDiameter Λ m :=
+    W.inv_pow_le_carriedDiameter (one_le_two.trans hΛ) m
+  have hc𝒞 : 8 * E.repConst * (K * (Z.setting.runBounds c Z.run.x E (W.1 + 1 + m)).stepRadius) ≤
+      1 := by
+    have hk := D.isInductiveStepSetting.k_le
+    have h₁ := hγs₀ E.repConst E.repConst_nonneg _ (Z.setting.tube.ref_pos _)
+      ((Z.ref_le_coupling hjm).trans (Z.isHistory.coupling_le_of_zpow_le_stoppingCouplingInvSq hjm
+        (by omega) (γs₀.pos E.repConst_nonneg) hγs))
+    have h₂ := mul_le_mul_of_nonneg_left (hrad' (W.1 + 1 + m))
+      (mul_nonneg (by positivity : 0 ≤ 8 * K) E.repConst_nonneg)
+    exact (le_of_eq (by ring)).trans (h₂.trans h₁)
+  obtain ⟨v, B', ζ, hXB, hXb, hx₀, hD, hU⟩ :=
+    hgauge hg Z l E n hn γs c rfl D i W m V hℓ hW hm hδ' hV
+  rw [← hm] at hD hU
+  refine (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.exists_reducedPair_of_isSlowGauge hW
+    (fun i ↦ (D.isInductiveStepSetting.isStepLoops hn (r := Z.setting.K - l - (n + 1))
+      (by have := D.isInductiveStepSetting.k_le_sub_level; omega)).exists_isPathFromTo i) hV' hq hc
+    hjm hXB hXb hx₀ hU
+    ((mul_le_mul_of_nonneg_left ((hrad' _).trans (hθ' hg Z.setting _)) hK₀.le).trans_eq
+      (mul_div_cancel₀ _ hK₀.ne')) hθ.le le_rfl hδ' hD
+    (fun i ↦ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (E.repConst_le (List.getElem_mem _)) (by norm_num)) (by positivity)).trans hc𝒞)
+    hj₀.le ((hrad' _).trans (hρ hg Z.setting _)) hR₀
+    ((congrArg _ (pow_one _).symm).trans_le (hsc 1)) (hsc 2) (by linarith only [hR₁]) ?_
+  -- `2 R₂ ≤ 5 R₁ δ_W`
+  have hR₂ : carriedRadiusFactor L C.β₀ K m 2 =
+      carriedRadiusFactor L C.β₀ K m 1 * ((L : ℝ) ^ m)⁻¹ := by
+    simp only [carriedRadiusFactor]; ring
+  rw [hR₂]
+  have h₁ := mul_le_mul_of_nonneg_left hδL hR₀
+  have h₂ := mul_nonneg hR₀ ((by positivity : 0 ≤ ((L : ℝ) ^ m)⁻¹).trans hδL)
+  linarith only [h₁, h₂]
 
 end ParameterConstants.ChainRunSetting
 
