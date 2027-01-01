@@ -807,6 +807,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_cross_le.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_wrapping_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.productionMadeWeight_eq.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_species_production_le.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
   -- The same bounds with any multiplier at most `e^{θ₀(W)}`, `θ₀` the exponent of the flat form,
