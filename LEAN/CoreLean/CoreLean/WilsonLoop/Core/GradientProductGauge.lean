@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GradientProducts
+public import CoreLean.WilsonLoop.Core.MovedFamilies
 public import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 import CoreLean.DA4
 import CoreLean.RetainedHaarFormula
@@ -22,8 +23,9 @@ links it reads are near `1` in the new gauge, which holds inside a flat gauge.
 * `WilsonLoop.bondProduct_gradientCoeff_gauge`, `WilsonLoop.bondProduct_hessCommCoeff_gauge`: the
   two products of Supplement `prop:two-run-gradients`.
 * `WilsonLoop.firstFormLiftT_gauge_of_near`: the transposed lift at one site.
-* `WilsonLoop.TwoRunStep.exists_firstFormLiftT_gauge_of_isFlatGauge`: the transposed lift in a flat
-  gauge.
+* `IsLocalShift.firstFormLiftT_eq` identifies the transpose in the source map with `torusLiftT`.
+* `WilsonLoop.TwoRunStep.exists_firstFormLiftT_gauge_of_isFlatGauge` and
+  `WilsonLoop.TwoRunStep.exists_torusLiftT_gauge_of_isFlatGauge` give covariance in a flat gauge.
 
 ## Implementation notes
 
@@ -144,6 +146,15 @@ end Gauge
 
 /-! ### The transposed lift in a flat gauge -/
 
+open Lattices SequenceAverages MultiscaleAverages in
+/-- The third entry of the source map in Supplement `eq:divergence-source-map` uses the
+transposed torus lift of `lem:form-lift`(iv), in the indices of the two sequences. -/
+theorem _root_.CoreLean.Lattices.SeqDom.IsLocalShift.firstFormLiftT_eq {A : SeqDom}
+    (s : A.IsLocalShift) (U : Config N (SequenceAverages.N0 s.fine))
+    (p : Form1 N (SequenceAverages.N0 s.fine)) :
+    firstFormLiftT (h := hS A) (m := A.mT) (k := A.k) U p = s.torusLiftT U p :=
+  MultiscaleAverages.firstFormLiftT_eq (h := hS A) (m := A.mT) (k := A.k) U p
+
 open MultiscaleAverages LatticePaths Transports in
 /-- **The transposed lift between the finest lattices is covariant** at a site of run A when the
 links of its box are near `1` in the new gauge (Supplement `lem:form-lift`(iv)). -/
@@ -208,11 +219,23 @@ theorem exists_firstFormLiftT_gauge_of_isFlatGauge :
     (four_mul_add_four_le_nn hh T.A.one_le_mT (Nat.succ_pos _)) (U := T.quadB.U) (u := u)
     (fun z ↦ G.unitary _ (hflat.mem z)) y (mul_nonneg hδ₀ hq₀) hs
     (fun b hb ↦ ⟨G.unitary _ (hmem _ _), hflat.fine _ _ (hnear (mem_bondsIn.1 hb).1)⟩) g μ
-  -- the two names of the size of the lattice of run B
-  have e : T.quadB.U.gauge u =
-      Config.gauge (n := nn (hS T.A) T.A.mT (T.A.k + 1) 0) T.quadB.U u := rfl
-  rw [AdF1, Function.comp_apply, fineBase_cast, e]
-  exact key
+  rw [AdF1, Function.comp_apply, fineBase_cast]
+  -- Match the gauge on `N0 T.shift.fine` with the one on `nn` before evaluating the lift.
+  convert! key using 3
+
+variable (hG ν) in
+/-- Covariance in a flat gauge for the torus lift of Supplement `lem:form-lift`(iv), in the
+indices of the two runs used for the local products in `prop:two-run-gradients`. -/
+theorem exists_torusLiftT_gauge_of_isFlatGauge :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν) (x₀ : Site (SequenceAverages.N0 T.A)) {R δ : ℝ} {u},
+      T.IsFlatGauge x₀ R δ u → δ ≤ c → ∀ x, dist (T.A.ef x) (T.A.ef x₀) + 6 * a0 T.A ≤ R →
+      ∀ (g : Form1 N (SequenceAverages.N0 T.shift.fine)) (μ : Fin 4),
+        T.shift.torusLiftT (T.quadB.U.gauge u) (AdF1 u g) μ x =
+          AdF1 (u ∘ T.fineBase) (T.shift.torusLiftT T.quadB.U g) μ x := by
+  obtain ⟨c, hc, H⟩ := exists_firstFormLiftT_gauge_of_isFlatGauge hG ν
+  refine ⟨c, hc, fun T x₀ _ _ _ hflat hδ x hx g μ ↦ ?_⟩
+  rw [← T.shift.firstFormLiftT_eq, ← T.shift.firstFormLiftT_eq]
+  exact H T x₀ hflat hδ x hx g μ
 
 end TwoRunStep
 
