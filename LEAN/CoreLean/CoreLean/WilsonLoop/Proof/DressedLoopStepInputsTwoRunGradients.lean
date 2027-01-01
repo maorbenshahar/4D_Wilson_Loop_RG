@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
 import CoreLean.WilsonLoop.Core.TwoRunLiftTransposeSupport
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticSingle
 
 /-!
 # Inputs for the gradients and the quadratic terms of two runs
@@ -46,6 +47,8 @@ theorem twoRunInputs_quadratic : True := by
   -- `𝓛ᵀ` on the transposes from the rows of `Z(σ)`, where the curvature is bounded in `Y` only.
   have _ := @TwoRunStep.exists_landauValueNorm_firstFormLiftT_le_of_support
   have _ := @TwoRunStep.exists_dist_le_of_quadraticTranspose_ne
+  -- One column of the difference of the quadratic forms, in the sum of the norms of the rows.
+  have _ := @TwoRunStep.exists_tsum_norm_rowsA_quadratic_sub_le
   trivial
 
 end CoreLean.WilsonLoop
