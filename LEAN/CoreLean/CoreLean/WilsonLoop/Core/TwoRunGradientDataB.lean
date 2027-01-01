@@ -20,7 +20,7 @@ import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 
 For a small form `A'` of run B with values in `𝔤`, at real parameters, the field `T^B(A')` has
 values in `𝔤` and norm at most `2‖A'‖^B`.  So the data which enter the gradient of run B in `Y(σ)`
-are small: the curvatures of `U^B` and of `e^{ia₋₁T^B(A')}U^B`, the curl of `A'` and the second
+are small: the plaquettes of `U^B`, the curvature of `e^{ia₋₁T^B(A')}U^B`, the curl of `A'` and the second
 entry `(K, ψ, p)`.
 
 ## Main statements
@@ -174,7 +174,7 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
   have hI := (incrementConstant_pos N).le
   have hN := Real.sqrt_nonneg N
   refine ⟨min c (1 / 2), by positivity,
-    2 + Real.sqrt N + 3 * incrementConstant N * Real.sqrt N, by positivity,
+    2 + 3 * incrementConstant N * Real.sqrt N, by positivity,
     fun T hT Yc σ s hs him A' hA' hrc ↦ ?_⟩
   obtain ⟨hrc₁, hrc₂⟩ := le_min_iff.1 hrc
   obtain ⟨hmem, hn⟩ := H₁ T (hT.trans (min_le_left _ _)) Yc σ s hs him A' hA' hrc₁
@@ -187,10 +187,8 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
   set H := T.famB.unshift Yc σ s T.quadB A'
   set δ := T.α + T.γ + T.normB A'
   have hδ : 0 ≤ δ := by positivity
-  set C := 2 + Real.sqrt N + 3 * incrementConstant N * Real.sqrt N with hC
+  set C := 2 + 3 * incrementConstant N * Real.sqrt N with hC
   have e₁ : 2 * δ ≤ C * δ :=
-    mul_le_mul_of_nonneg_right (by rw [hC]; linarith [mul_nonneg hI hN]) hδ
-  have e₂ : Real.sqrt N * δ ≤ C * δ :=
     mul_le_mul_of_nonneg_right (by rw [hC]; linarith [mul_nonneg hI hN]) hδ
   have e₃ : 3 * incrementConstant N * Real.sqrt N * δ ≤ C * δ :=
     mul_le_mul_of_nonneg_right (by rw [hC]; linarith) hδ
@@ -211,10 +209,8 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
       unshift_le := fun μ x _ ↦ (T.spacing_mul_norm_le_normB H μ x).trans
         ((hn.trans (by simp only [δ]; linarith)).trans e₁)
       plaq_le := ?_
-      curv_le := ?_
       curv_moved_le := ?_
       curl_le := ?_
-      source_skew := hs.isDefinedAtB.skew
       tensor_le := fun μ μ' x hx ↦ hsle ((hsrc hx).1 μ μ')
       scalar_le := fun x hx ↦ hsle (hsrc hx).2.1
       form_le := fun μ x hx ↦ hsle ((hsrc hx).2.2 μ) }
@@ -222,12 +218,6 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
   · refine T.curvature.mono (fun _ hx ↦ hs.region_subset hx) ?_
     have h : T.α ≤ 2 * δ := by simp only [δ]; linarith
     exact mul_le_mul_of_nonneg_right (h.trans e₁) (sq_nonneg _)
-  · intro μ μ' x hx
-    refine (sq_mul_norm_curv_le_of_plaqBoundHS hG ha ht (fun κ z _ ↦ T.gauge κ z)
-      (T.curvature.mono (fun _ hz ↦ hs.region_subset hz) le_rfl) hx).trans (le_trans ?_ e₂)
-    gcongr
-    simp only [δ]
-    linarith
   · intro μ μ' x hx
     refine (sq_mul_norm_curv_le_of_plaqBoundHS hG ha ht (fun κ z _ ↦
       expMul_apply_mem_carrier (a0 T.shift.fine) (hmem κ z) (T.gauge κ z)) hP hx).trans

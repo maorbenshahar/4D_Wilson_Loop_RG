@@ -112,8 +112,8 @@ theorem exists_valueB_le (hν : ν.IsLinearising hG) :
   rintro _ ⟨-, x, ⟨z, hz, hzx⟩, rfl⟩
   obtain rfl := GridMaps.ef_inj hzx
   have key := H₂ T.numB T.termsB T.twelve_le_L hs.isDefinedAtB
-    (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)) T.vectorBlockSpacing_B hdata (by positivity)
-    (by linarith) μ z (T.ySigma_fine Yc σ ▸ hz)
+    (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)) T.vectorBlockSpacing_B hdata (by linarith)
+    μ z (T.ySigma_fine Yc σ ▸ hz)
   rw [landauSiteWeight, one_mul, T.vectorBlockSpacing_B, neg_neg,
     Real.rpow_ofNat, mul_assoc C₂]
   exact key
@@ -133,10 +133,11 @@ theorem exists_curlA_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
             T.spacing ^ 2 * ‖(T.gradientSourceA Yc σ s A').1 μ μ' x‖ ≤
               C * (T.α + T.γ + T.normB A') := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_isSmallArgumentAt_A hG ν hGc hν
-  refine ⟨c, hc, 3 * C, by positivity, fun T hT Yc σ s hs him A' hA' hle μ μ' x hx ↦ ?_⟩
+  refine ⟨c, hc, 2 * C + Real.sqrt N * C, by positivity,
+    fun T hT Yc σ s hs him A' hA' hle μ μ' x hx ↦ ?_⟩
   have h := H T hT Yc σ s hs him A' hA' hle
   have h₁ := h.curv_moved_le μ μ' x hx
-  have h₂ := h.curv_le μ μ' x hx
+  have h₂ := h.curv_le T.spacing_pos hx
   have h₃ := h.curl_le μ μ' x hx
   refine (mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (add_le_add (norm_sub_le _ _) le_rfl))
     (sq_nonneg _)).trans ?_
@@ -166,6 +167,6 @@ theorem exists_valueA_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
   have hr := T.normB_nonneg A'
   rw [mul_assoc C₂]
   exact H₂ T.numA T.termsA T.twelve_le_L hs.isDefinedAtA (T.tripleA Yc σ s hs ν.β (Or.inl rfl))
-    T.vectorBlockSpacing_A (H₁ T hT₁ Yc σ s hs him A' hA' hle₁) (by positivity) (by linarith) μ x hx
+    T.vectorBlockSpacing_A (H₁ T hT₁ Yc σ s hs him A' hA' hle₁) (by linarith) μ x hx
 
 end CoreLean.WilsonLoop.TwoRunStep

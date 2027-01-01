@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.DivergenceTranspose
 public import CoreLean.WilsonLoop.Core.GradientProducts
+import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.GradientValueProducts
 import CoreLean.WilsonLoop.Core.OldTermFunctions
 import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
@@ -58,8 +59,8 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- **Small data of the gradient in `Y(σ)`** (Supplement `prop:two-run-gradients`): on the bonds of
 `Y(σ)` the configuration has values in `G`, and `T(A')` has values in `𝔤`; in units of the scale `J`
-the forms `A'`, `T(A')`, the plaquettes of `𝐔`, the curvatures of `𝐔` and of `W = e^{iaT(A')}𝐔`, the
-curl of `A'` and the second entry `(K, ψ, p)` near `Z(σ)` are at most `e`.  The argument `A'` is
+the forms `A'`, `T(A')`, the plaquettes of `𝐔`, the curvature of `W = e^{iaT(A')}𝐔`, the curl
+of `A'` and the second entry `(K, ψ, p)` near `Z(σ)` are at most `e`.  The argument `A'` is
 that of a form `X` with values in `𝔤ᶜ` which is at most `e` on the whole lattice. -/
 structure IsSmallArgumentAt (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (ellT T.L T.mT)))
     (σ : Finset (Tor (ellT T.L T.mT))) (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N)
@@ -77,17 +78,12 @@ structure IsSmallArgumentAt (E : ParameterFamilies T hG m n κ) (Yc : Set (Tor (
   /-- `|𝐔(∂p) - 1| ≤ e (a/J)²`. -/
   plaq_le : BlockHolonomies.PlaqBoundHS Φ.U (YSigma (S := T) m n Yc σ)
     (e * (SequenceAverages.a0 T / J) ^ 2)
-  /-- `J²‖F(𝐔)‖ ≤ e`. -/
-  curv_le : ∀ μ μ' x, PlaqIn (YSigma (S := T) m n Yc σ) μ μ' x →
-    J ^ 2 * ‖curv (aC T) hG Φ.U μ μ' x‖ ≤ e
   /-- `J²‖F(W)‖ ≤ e`. -/
   curv_moved_le : ∀ μ μ' x, PlaqIn (YSigma (S := T) m n Yc σ) μ μ' x →
     J ^ 2 * ‖curv (aC T) hG (E.movedConfig Yc σ s Φ A') μ μ' x‖ ≤ e
   /-- `J²‖D_𝐔 A'‖ ≤ e`. -/
   curl_le : ∀ μ μ' x, PlaqIn (YSigma (S := T) m n Yc σ) μ μ' x →
     J ^ 2 * ‖D1 (aC T) Φ.U A' μ μ' x‖ ≤ e
-  /-- `K` is antisymmetric. -/
-  source_skew : ∀ μ μ' x, Φ.K μ μ' x = -Φ.K μ' μ x
   /-- `J²‖K‖ ≤ e`. -/
   tensor_le : ∀ μ μ' x, T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) →
     J ^ 2 * ‖Φ.K μ μ' x‖ ≤ e
@@ -103,6 +99,18 @@ section Entry
 variable {E : ParameterFamilies T hG m n κ} {Yc : Set (Tor (ellT T.L T.mT))}
   {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}
   {A' : Form1 N (SequenceAverages.N0 T)} {J e : ℝ}
+
+/-- The size of small data is not negative. -/
+theorem IsSmallArgumentAt.nonneg (h : E.IsSmallArgumentAt Yc σ s Φ A' J e) : 0 ≤ e := by
+  obtain ⟨X, -, hX, -⟩ := h.exists_argument
+  exact (landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _).trans hX
+
+/-- The curvature of `𝐔` in `Y(σ)`, from its plaquettes: `J²‖F(𝐔)‖ ≤ √N e`. -/
+theorem IsSmallArgumentAt.curv_le (h : E.IsSmallArgumentAt Yc σ s Φ A' J e) (hJ : 0 < J)
+    {μ μ' : Fin 4} {x : Site (SequenceAverages.N0 T)}
+    (hx : PlaqIn (YSigma (S := T) m n Yc σ) μ μ' x) :
+    J ^ 2 * ‖curv (aC T) hG Φ.U μ μ' x‖ ≤ √N * e :=
+  sq_mul_norm_curv_le_of_plaqBoundHS hG (SequenceAverages.a0_pos T) hJ h.config_mem h.plaq_le hx
 
 /-- **The argument of `μ₁` in divergence form** (Supplement `eq:gradient-representation`,
 `eq:gradient-products`): `𝖭₀(A) + Δ(𝐔)A` is the gradient of the action at `A = T(A')` minus the
@@ -154,18 +162,22 @@ theorem IsSmallArgumentAt.norm_bondProduct_le (h : E.IsSmallArgumentAt Yc σ s �
 
 /-- **The transposes of the two data of the gradient** (Core `eq:minimiser-transpose`; Supplement
 `prop:two-run-gradients`): `μ₁ = Hᵀ(𝖭₀(A) + Δ(𝐔)A)` and `μ₂ = Hᵀ𝐉` are of size `e` in the norm of
-order `-3`. -/
+order `-3`, for a tensor `K` which is antisymmetric near `Z(σ)`. -/
 theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A' J e)
-    (hE : E.HasWalkTerms) (hL : 12 ≤ T.L) (hJ : ∀ x, vectorBlockSpacing T x = J) (he : 0 ≤ e)
-    (he₁ : e ≤ 1) {b B : ℝ} (hB : 0 ≤ B) (hop : E.IsTripleAt Yc σ s Φ b B E.θ) :
+    (hE : E.HasWalkTerms) (hL : 12 ≤ T.L) (hJ : ∀ x, vectorBlockSpacing T x = J) (he₁ : e ≤ 1)
+    (hskew : ∀ μ μ' x, T.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) →
+      Φ.K μ μ' x = -Φ.K μ' μ x)
+    {b B : ℝ} (hB : 0 ≤ B) (hop : E.IsTripleAt Yc σ s Φ b B E.θ) :
     retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
         (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ)
           (CoreLean.N0 (aC T) hG Φ.U (E.unshift Yc σ s Φ A') +
             hessOp (aC T) hG Φ.U (E.unshift Yc σ s Φ A'))) ≤
-        divergenceTransposeConst N T.L B E.θ (E.θ / 2) * (36 * e) ∧
+        divergenceTransposeConst N T.L B E.θ (E.θ / 2) * ((36 + √N) * e) ∧
       retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
         (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) Φ.J) ≤
         divergenceTransposeConst N T.L B E.θ (E.θ / 2) * e := by
+  have he := h.nonneg
+  have hN := mul_nonneg (Real.sqrt_nonneg N) he
   have hJ₀ : 0 < J := hJ 0 ▸ vectorBlockSpacing_pos T 0
   have hRM : 8 * (T.L : ℝ) ^ 2 ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
     have h₁ : T.L ≤ T.L ^ T.mM := Nat.le_self_pow (by have := hE.three_le; omega) _
@@ -186,13 +198,13 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
     rw [GaugeGroup.opNorm_Ad (G.carrier.inv_mem hm)]
     linarith [norm_nonneg X]
   have key {K : Form2 N (SequenceAverages.N0 T)} {ψ : Form0 N (SequenceAverages.N0 T)}
-      {p : Form1 N (SequenceAverages.N0 T)} (hanti) {M : ℝ} (hM : 0 ≤ M) (hK) (hψ) (hp) :=
+      {p : Form1 N (SequenceAverages.N0 T)} {M : ℝ} (hM : 0 ≤ M) (hanti) (hK) (hψ) (hp) :=
     retainedTripleSetLiftTranspose_divergence_le (K := K) (ψ := ψ) (p := p) (M := M) hB
-      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hRM hop.bounds hV hanti hM hK hψ hp
+      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hRM hop.bounds hV hM hanti hK hψ hp
   simp only [hJ] at key
   constructor
   · rw [N0_add_hessOp_eq]
-    refine key (fun μ μ' x ↦ ?_) (by positivity) (fun μ μ' x hx ↦ ?_) (fun x _ ↦ ?_)
+    refine key (by positivity) (fun μ μ' x _ ↦ ?_) (fun μ μ' x hx ↦ ?_) (fun x _ ↦ ?_)
       fun μ x hx ↦ ?_
     · simp only [Pi.sub_apply]
       rw [curv_antisymm _ _ _ μ μ', curv_antisymm _ _ _ μ μ', neg_sub_neg, neg_sub]
@@ -200,7 +212,7 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
       have h₁ := mul_le_mul_of_nonneg_left (norm_sub_le
         (curv (aC T) hG (E.movedConfig Yc σ s Φ A') μ μ' x) (curv (aC T) hG Φ.U μ μ' x))
         (sq_nonneg J)
-      have h₂ := h.curv_le μ μ' x hP
+      have h₂ := h.curv_le hJ₀ hP
       have h₃ := h.curv_moved_le μ μ' x hP
       simp only [Pi.sub_apply]
       linarith
@@ -208,13 +220,13 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
     · refine (h.norm_bondProduct_le hJ₀
         (isInteriorBond_of_mem_enlargement hE.three_le hL hx μ)).trans ?_
       nlinarith
-  · exact key h.source_skew he h.tensor_le h.scalar_le h.form_le
+  · exact key he hskew h.tensor_le h.scalar_le h.form_le
 
 /-- **The part of the value entry without the transposes** (Supplement `eq:two-run-gradients`) at an
 interior bond of `Y(σ)`. -/
 theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
     (h : E.IsSmallArgumentAt Yc σ s Φ A' J e) (hJ : ∀ x, vectorBlockSpacing T x = J)
-    (he : 0 ≤ e) (he₁ : e ≤ 1) {μ : Fin 4} {x : Site (SequenceAverages.N0 T)}
+    (he₁ : e ≤ 1) {μ : Fin 4} {x : Site (SequenceAverages.N0 T)}
     (hI : IsInteriorBond T (YSigma (S := T) m n Yc σ) μ x) :
     J ^ 3 * ‖E.gradientValue Yc σ s Φ A' μ x +
       (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) A')
@@ -223,8 +235,10 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
         E.liftTranspose Yc σ s Φ (fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X -
           retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
             (retainedLieProjection hG X).val (retainedLieProjection hG X).val) A') Φ.J μ x)‖ ≤
-      (54 + 3 * √N ^ 3) * e := by
+      (54 * √N + 3 * √N ^ 3) * e := by
   classical
+  have he := h.nonneg
+  have hN : 1 ≤ √N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le)
   have hJ₀ : 0 < J := hJ 0 ▸ vectorBlockSpacing_pos T 0
   have haJ : SequenceAverages.a0 T ≤ J := by
     rw [← hJ 0, vectorBlockSpacing_eq_sp]
@@ -238,6 +252,8 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
   obtain ⟨X, hX, hXe, hAX⟩ := h.exists_argument
   have hdiv {k : ℕ} {t : ℝ} (ht : J ^ k * t ≤ e) : t ≤ e / J ^ k := by
     rwa [le_div_iff₀ (pow_pos hJ₀ k), mul_comm]
+  have hdiv' {t : ℝ} (ht : J ^ 2 * t ≤ √N * e) : t ≤ √N * e / J ^ 2 := by
+    rwa [le_div_iff₀ (pow_pos hJ₀ 2), mul_comm]
   have hX' (κ' y) : ‖X κ' y‖ ≤ e / J := by
     have h₁ := (landauValue_sample_le (S := T) (fun _ ↦ 1) (-1) X κ' y).trans hXe
     rw [neg_neg, Real.rpow_one, landauSiteWeight, one_mul, hJ] at h₁
@@ -251,13 +267,14 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
       IsSelfAdjoint (E.unshift Yc σ s Φ A' κ' y) ∧ ‖E.unshift Yc σ s Φ A' κ' y‖ ≤ e / J :=
     ⟨(h.unshift_mem _ _ hy).1, by
       simpa using hdiv (k := 1) (by simpa using h.unshift_le κ' y hy)⟩
-  refine (E.norm_gradientValue_sub_transposes_le Yc σ s Φ A' (D := D) (F := e / J ^ 2) (α := e)
+  refine (E.norm_gradientValue_sub_transposes_le Yc σ s Φ A' (D := D) (F := √N * e / J ^ 2) (α := e)
     (r := e) (fun b hb ↦ G.carrier_le_lieCStabilizer (h.config_mem _ _ (hbD hb)))
     (fun b hb ↦ hAX _ _ (hbD hb) ▸ hX _ _) (fun b hb ↦ G.unitary _ (h.config_mem _ _ (hbD hb)))
     (RepArgs.mem_innerBondsIn_of_isInteriorBond (by rwa [hD])) hJ₀ (hA hI.1)
     (fun ν' hν ↦ hA ⟨(hI.2 ν' hν).2.1, (hI.2 ν' hν).2.2.2.1⟩) (fun ν' hν y hy ρ z hz ↦ ?_)
-    (fun ν' hν y hy ↦ hdiv (h.curv_moved_le _ _ _ (hP hν hy)))
-    (fun ν' hν y hy ↦ hdiv (h.curv_le _ _ _ (hP hν hy)))
+    (fun ν' hν y hy ↦ hdiv' ((h.curv_moved_le _ _ _ (hP hν hy)).trans
+      (le_mul_of_one_le_left he hN)))
+    (fun ν' hν y hy ↦ hdiv' (h.curv_le hJ₀ (hP hν hy)))
     (fun ν' hν y hy ↦ h.plaq_le _ _ _ (hP hν hy))
     (fun ν' hν y hy ↦ hdiv (h.curl_le _ _ _ (hP hν hy)))).trans ?_
   · obtain ⟨h₁, h₂, h₃, h₄⟩ := hP hν hy
@@ -268,8 +285,8 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
     exact hX' ρ z
   · have ht : (SequenceAverages.a0 T / J) ^ 3 ≤ 1 :=
       pow_le_one₀ (div_nonneg (SequenceAverages.a0_pos T).le hJ₀.le) ((div_le_one hJ₀).2 haJ)
-    have h₁ : J ^ 3 * (6 * (6 * (e / J)) * (e / J ^ 2) + 6 * (3 * (e / J)) * (e / J ^ 2)) =
-        54 * e ^ 2 := by
+    have h₁ : J ^ 3 * (6 * (6 * (e / J)) * (√N * e / J ^ 2) +
+        6 * (3 * (e / J)) * (√N * e / J ^ 2)) = 54 * √N * e ^ 2 := by
       field_simp
       ring
     have hs : 0 ≤ 3 * √N ^ 3 := by positivity
@@ -278,15 +295,17 @@ theorem IsSmallArgumentAt.norm_gradientValue_add_transposes_le
       calc _ = 3 * √N ^ 3 * (e ^ 2 * e) * (SequenceAverages.a0 T / J) ^ 3 := by ring
         _ ≤ 3 * √N ^ 3 * (e ^ 2 * e) := mul_le_of_le_one_right (by positivity) ht
         _ ≤ _ := mul_le_mul_of_nonneg_left h₃ hs
+    have h₃ : 54 * √N * e ^ 2 ≤ 54 * √N * e :=
+      mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
     rw [h₁]
-    nlinarith
+    linarith
 
 end Entry
 
 /-- **The bound of the value entry of the gradient** (Supplement `prop:two-run-gradients`,
 `eq:two-run-gradients`), for the families of one run and data of size `e` in `Y(σ)` on the scale
 `J`: `J³‖p‖ ≤ C e` at the interior bonds of `Y(σ)`, with `C` and the threshold of `e` depending on
-the numbers `ν` only. -/
+`N`, `G` and the numbers `ν` only. -/
 theorem exists_gradientValue_le (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam}
       {b b' : ℝ}, ν.IsNumbersOf E b → E.HasWalkTerms → 12 ≤ T.L →
@@ -294,23 +313,23 @@ theorem exists_gradientValue_le (hν : ν.IsLinearising hG) :
       {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N},
       E.IsDefinedAt Yc σ s Φ → E.IsTripleAt Yc σ s Φ b' ν.Bs ν.θ →
       ∀ {A' : Form1 N (SequenceAverages.N0 T)} {J e : ℝ}, (∀ x, vectorBlockSpacing T x = J) →
-      E.IsSmallArgumentAt Yc σ s Φ A' J e → 0 ≤ e → e ≤ c →
+      E.IsSmallArgumentAt Yc σ s Φ A' J e → e ≤ c →
       ∀ μ x, IsInteriorBond T (YSigma (S := T) m n Yc σ) μ x →
         J ^ 3 * ‖E.gradientValue Yc σ s Φ A' μ x‖ ≤ C * e := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_liftTranspose_le_layer hν
   let K := divergenceTransposeConst N ν.L |ν.Bs| ν.θ (ν.θ / 2)
   have hK : 0 ≤ K := divergenceTransposeConst_nonneg N ν.L _ _ (abs_nonneg _)
-  refine ⟨min c 1, by positivity, 54 + 3 * √N ^ 3 + 37 * (C * K), by positivity, ?_⟩
-  intro T m n E b b' num hE hL Yc σ s Φ hdef htriple A' J e hJ h he hec μ x hI
+  refine ⟨min c 1, by positivity, 54 * √N + 3 * √N ^ 3 + (37 + √N) * (C * K), by positivity, ?_⟩
+  intro T m n E b b' num hE hL Yc σ s Φ hdef htriple A' J e hJ h hec μ x hI
   obtain ⟨hec, he₁⟩ := le_min_iff.1 hec
   have hB : 0 ≤ ν.Bs := by
     obtain ⟨_, _, _, _, _, _, -, -, -, -, -, -, hfor⟩ := hν.out
     exact zero_le_one.trans hfor.one_le_Bs
-  obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he he₁ hB (num.θ_eq.symm ▸ htriple)
+  obtain ⟨hμ₁, hμ₂⟩ := h.liftTranspose_le hE hL hJ he₁ (fun μ μ' x _ ↦ hdef.skew μ μ' x) hB (num.θ_eq.symm ▸ htriple)
   have hKT : divergenceTransposeConst N T.L ν.Bs E.θ (E.θ / 2) = K := by
     simp only [K, num.L_eq, num.θ_eq, abs_of_nonneg hB]
   rw [hKT] at hμ₁ hμ₂
-  have h₀ := h.norm_gradientValue_add_transposes_le hJ he he₁ hI
+  have h₀ := h.norm_gradientValue_add_transposes_le hJ he₁ hI
   obtain ⟨X, hX, hXe, hAX⟩ := h.exists_argument
   have hu : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-1) X :=
     retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X

@@ -105,11 +105,8 @@ theorem IsSmallMovedField.isSmallArgumentAt {A' : Form1 N (SequenceAverages.N0 T
       unshift_mem := fun μ x hx ↦ heq ▸ hY.field_mem μ x hx
       unshift_le := fun μ x hx ↦ heq ▸ (hY.field_le μ x hx).trans he₁
       plaq_le := hY.plaq_le.mono subset_rfl (mul_le_mul_of_nonneg_right he₁ (sq_nonneg _))
-      curv_le := fun μ μ' x hx ↦ (sq_mul_norm_curv_le_of_plaqBoundHS hG (a0_pos T.A) T.spacing_pos
-        hY.config_mem hY.plaq_le hx).trans he₂
       curv_moved_le := fun μ μ' x hx ↦ ?_
       curl_le := fun μ μ' x hx ↦ ?_
-      source_skew := hs.isDefinedAtA.skew
       tensor_le := fun μ μ' x hx ↦ ((hsite hx).1 μ μ').trans he₅
       scalar_le := fun x hx ↦ (hsite hx).2.1.trans he₅
       form_le := fun μ x hx ↦ ((hsite hx).2.2 μ).trans he₅ }

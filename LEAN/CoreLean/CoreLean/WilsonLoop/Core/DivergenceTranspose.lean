@@ -66,9 +66,9 @@ theorem sum_exp_neg_dB_le {θ ρ : ℝ} (hρ : 0 < ρ) (hρθ : ρ ≤ 2 * θ)
 variable {hG : G.LieInput} {Z : Set (Tor (ellT S.L S.mT))} {V : Config N (SequenceAverages.N0 S)}
   {op : RetainedTripleSetOperators hG Z} {β B θ ρ : ℝ}
 
-/-- **The transpose of `H` on a source in divergence form** (Core `eq:minimiser-transpose`): if
-`a²‖K‖`, `a²‖ψ‖` and `a³‖p‖` are at most `M` in the enlargement of `Z`, then `Hᵀ(D^*_V K + D_Vψ +
-p)` is at most a constant times `M` in the norm of order `-3`.  The transports back along the bonds
+/-- **The transpose of `H` on a source in divergence form** (Core `eq:minimiser-transpose`): if in
+the enlargement of `Z` the tensor `K` is antisymmetric and `a²‖K‖`, `a²‖ψ‖` and `a³‖p‖` are at most
+`M`, then `Hᵀ(D^*_V K + D_Vψ + p)` is at most a constant times `M` in the norm of order `-3`.  The transports back along the bonds
 which meet `Z` are assumed here to be bounded by `2`. -/
 theorem retainedTripleSetLiftTranspose_divergence_le (hB : 0 ≤ B) (hρ : 0 < ρ) (hρθ : ρ ≤ 2 * θ)
     (hsep : S.toContSeq.r1 (1 / 2) ρ ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ))
@@ -76,8 +76,8 @@ theorem retainedTripleSetLiftTranspose_divergence_le (hB : 0 ≤ B) (hρ : 0 < �
     (hop : RetainedTripleSetOperatorBounds hG Z V op β B θ)
     (hV : ∀ μ x, S.ef x ∈ Z ∨ S.ef (x + unit _ μ) ∈ Z → ∀ X, ‖Ad (V μ x)⁻¹ X‖ ≤ 2 * ‖X‖)
     {K : Form2 N (SequenceAverages.N0 S)} {ψ : Form0 N (SequenceAverages.N0 S)}
-    {p : Form1 N (SequenceAverages.N0 S)} (hanti : ∀ μ ν x, K μ ν x = -K ν μ x) {M : ℝ}
-    (hM : 0 ≤ M)
+    {p : Form1 N (SequenceAverages.N0 S)} {M : ℝ} (hM : 0 ≤ M)
+    (hanti : ∀ μ ν x, S.ef x ∈ retainedTripleSetEnlargement Z → K μ ν x = -K ν μ x)
     (hK : ∀ μ ν x, S.ef x ∈ retainedTripleSetEnlargement Z →
       vectorBlockSpacing S x ^ 2 * ‖K μ ν x‖ ≤ M)
     (hψ : ∀ x, S.ef x ∈ retainedTripleSetEnlargement Z → vectorBlockSpacing S x ^ 2 * ‖ψ x‖ ≤ M)
@@ -126,8 +126,8 @@ theorem retainedTripleSetLiftTranspose_divergence_le (hB : 0 ≤ B) (hρ : 0 < �
         simp [Ad]
       simp [h₀, Ad]
   · simp only [K']
-    split_ifs
-    exacts [hanti μ ν x, neg_zero.symm]
+    split_ifs with h
+    exacts [hanti μ ν x h, neg_zero.symm]
   · unfold divergenceTransposeConst
     ring
 
