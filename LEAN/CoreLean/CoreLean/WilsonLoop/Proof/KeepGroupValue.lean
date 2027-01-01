@@ -13,7 +13,10 @@ incompatibility relation of [WL] `def:groups-of-step` and all evaluation data.
 ## Main statements
 
 * `FullDressedLoopForm.familyTerm_keepGroups` identifies the new summands with the old
-  summands restricted to finite subsets of `S` when the deleted activities vanish.
+  summands restricted to finite subsets of `S` when the activities of the deleted groups made
+  at the current step vanish.
+* `FullDressedLoopForm.value_keepGroups` gives equality of the values at the fields where the
+  deleted insertions vanish.
 * `FullDressedLoopForm.keepGroups_interaction_and_value` gives equality of the interactions
   and, at fields where the deleted insertions vanish, equality of the values.
 
@@ -97,11 +100,11 @@ theorem madeGroups_keepGroups (hS : S ⊆ F.groups) :
 
 section
 
-variable (hS : S ⊆ F.groups) (hc : ∀ W ∈ F.groups, W ∉ S → F.subtracted W = 0)
+variable (hS : S ⊆ F.groups) (hc : ∀ W ∈ F.madeGroups, W ∉ S → F.subtracted W = 0)
 include hS hc
 
-/-- Deleting groups of zero activity leaves the activities extended by zero unchanged
-([WL] `sec:reference-gas`). -/
+/-- Deleting groups, those made at the current step having zero activity, leaves the activities
+extended by zero unchanged ([WL] `sec:reference-gas`). -/
 theorem madeGroups_indicator_keepGroups :
     (F.keepGroups S).madeGroups.indicator (F.keepGroups S).subtracted =
       F.madeGroups.indicator F.subtracted := by
@@ -109,10 +112,11 @@ theorem madeGroups_indicator_keepGroups :
   apply Set.indicator_eq_self.mpr
   intro W hW
   obtain ⟨hm, hne⟩ := Set.indicator_apply_ne_zero.mp hW
-  exact by_contra fun h ↦ hne (hc W (F.madeGroups_subset hm) h)
+  exact by_contra fun h ↦ hne (hc W hm h)
 
-/-- All cluster numbers in [WL] `eq:interaction-ratio` agree after deletion of groups of
-zero activity, on the same ambient type of multisets. -/
+/-- All cluster numbers in [WL] `eq:interaction-ratio` agree after deletion of groups, if the
+deleted groups made at the current step have zero activity, on the same ambient type of
+multisets. -/
 theorem clusterNumber_keepGroups :
     (F.keepGroups S).clusterNumber = F.clusterNumber := by
   funext Γ
@@ -120,8 +124,8 @@ theorem clusterNumber_keepGroups :
   rw [F.madeGroups_indicator_keepGroups S hS hc]
   rfl
 
-/-- Deleting groups of zero activity preserves the interaction of [WL]
-`eq:interaction-ratio` on every finite set of groups. -/
+/-- Deleting groups, those made at the current step having zero activity, preserves the
+interaction of [WL] `eq:interaction-ratio` on every finite set of groups. -/
 theorem interaction_keepGroups :
     (F.keepGroups S).interaction = F.interaction := by
   funext B
@@ -132,11 +136,12 @@ theorem interaction_keepGroups :
 end
 
 variable [Fintype κ] (π : ∀ i, UnitaryRep G (d i)) (a : ℂ) (hG : G.LieInput)
-  (hS : S ⊆ F.groups) (hc : ∀ W ∈ F.groups, W ∉ S → F.subtracted W = 0)
+  (hS : S ⊆ F.groups) (hc : ∀ W ∈ F.madeGroups, W ∉ S → F.subtracted W = 0)
 include hS hc
 
-/-- Deleting groups of zero activity restricts the summands of [WL] `eq:dressed-loop`
-to finite subsets of `S`, at every field and for arbitrary insertions. -/
+/-- Deleting groups, those made at the current step having zero activity, restricts the
+summands of [WL] `eq:dressed-loop` to finite subsets of `S`, at every field and for arbitrary
+insertions. -/
 theorem familyTerm_keepGroups (x : t.Field) :
     (F.keepGroups S).familyTerm π a hG x =
       {B : Finset _ | (B : Set _) ⊆ S}.indicator (F.familyTerm π a hG x) := by
@@ -151,24 +156,30 @@ theorem familyTerm_keepGroups (x : t.Field) :
     exact fun hBS ↦ dite_eq_right fun hB ↦
       h ((F.isFamily_keepGroups_iff S hS).mpr ⟨hB, hBS⟩)
 
+/-- Deleting groups preserves the value of [WL] `eq:dressed-loop` at a field where the deleted
+insertions vanish, if the deleted groups made at the current step have zero activity. -/
+theorem value_keepGroups {x : t.Field}
+    (hzero : ∀ W ∈ F.groups, W ∉ S → F.insertionAt a hG x W = 0) (κ₀ : ℂ) :
+    (F.keepGroups S).value π a hG κ₀ x = F.value π a hG κ₀ x := by
+  have heq := (F.familyTerm_keepGroups S π a hG hS hc x).trans
+    (F.indicator_familyTerm_eq_self π a hG x S hzero)
+  unfold DressedLoopForm.value DressedLoopForm.familySum
+  rw [heq]
+  rfl
+
 /-- Restriction to `S` preserves the cluster numbers and interactions of [WL]
-`eq:interaction-ratio` when the deleted activities vanish. The indicator formula holds
-at every field. The value in `eq:dressed-loop` agrees at each field where the deleted
-insertions vanish, for all normalisations. -/
+`eq:interaction-ratio` when the activities of the deleted groups made at the current step
+vanish. The indicator formula holds at every field. The value in `eq:dressed-loop` agrees at
+each field where the deleted insertions vanish, for all normalisations. -/
 theorem keepGroups_interaction_and_value :
     (F.keepGroups S).clusterNumber = F.clusterNumber ∧
     (F.keepGroups S).interaction = F.interaction ∧
     ∀ x, (F.keepGroups S).familyTerm π a hG x =
       {B : Finset _ | (B : Set _) ⊆ S}.indicator (F.familyTerm π a hG x) ∧
     ((∀ W ∈ F.groups, W ∉ S → F.insertionAt a hG x W = 0) →
-      ∀ κ₀, (F.keepGroups S).value π a hG κ₀ x = F.value π a hG κ₀ x) := by
-  refine ⟨F.clusterNumber_keepGroups S hS hc, F.interaction_keepGroups S hS hc, fun x ↦ ?_⟩
-  have hterm := F.familyTerm_keepGroups S π a hG hS hc x
-  refine ⟨hterm, fun hzero κ₀ ↦ ?_⟩
-  have heq := hterm.trans (F.indicator_familyTerm_eq_self π a hG x S hzero)
-  unfold DressedLoopForm.value DressedLoopForm.familySum
-  rw [heq]
-  rfl
+      ∀ κ₀, (F.keepGroups S).value π a hG κ₀ x = F.value π a hG κ₀ x) :=
+  ⟨F.clusterNumber_keepGroups S hS hc, F.interaction_keepGroups S hS hc, fun x ↦
+    ⟨F.familyTerm_keepGroups S π a hG hS hc x, F.value_keepGroups S π a hG hS hc⟩⟩
 
 end FullDressedLoopForm
 
