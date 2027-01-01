@@ -86,6 +86,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
+  -- Split the exponent of the integrated numerator in the sums of `lem:old-component`.
+  have _ := @StoppingTerms.oldComponentFactor_add_zero
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   -- The excesses of the young pairs, summed from charges in the two runs.
