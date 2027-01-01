@@ -5742,6 +5742,7 @@ public import CoreLean.WilsonLoop.Proof.DensityTermsInBody
 public import CoreLean.WilsonLoop.Proof.Depth
 public import CoreLean.WilsonLoop.Proof.DeviationQuantity
 public import CoreLean.WilsonLoop.Proof.DilatedBackground
+public import CoreLean.WilsonLoop.Proof.DilationRemainder
 public import CoreLean.WilsonLoop.Proof.DoublingSum
 public import CoreLean.WilsonLoop.Proof.DressedAtStopping
 public import CoreLean.WilsonLoop.Proof.DressedAtStoppingConstants
@@ -5755,6 +5756,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
