@@ -43,8 +43,13 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
 
 ## Main statements
 
-* `exists_norm_cellEnergy_le_all_mc`: **Core `lem:cell-energy`** for every block size
-  `M_c = L^{m_c}` of the spaces of pairs.  Upstream's `exists_norm_cellEnergy_le`
+* `exists_norm_cellEnergy_le_of_isSmallRegular`: **Core `lem:cell-energy`** for a family which is
+  regular at the small fields (`RegularFamily.IsSmallRegular`).  The families of
+  `def:regular-terms` are, and so are the second families (`def:derived-terms`) which have a
+  reference coefficient (`StepFrame.exists_isSmallRegular_of_isCoefficient`,
+  `Proof/SmallRegularSecond.lean`).
+* `exists_norm_cellEnergy_le_all_mc`: its corollary for the families of `def:regular-terms`, for
+  every block size `M_c = L^{m_c}` of the spaces of pairs.  Upstream's `exists_norm_cellEnergy_le`
   (`Proof/CellEnergy.lean`), proved by another route, asks `M_c` beyond a threshold which depends
   on the group and `L`; this statement has no threshold, so it implies that one (take the
   threshold `0`).  `lem:cell-smooth` (`exists_norm_nearCellSum_le_all_mc`,
@@ -59,55 +64,52 @@ the second order in the proof of `eq:theorem-two` (`Proof/RegularValues.lean`).
   the permutations of the coordinates, but is not a multiple of the action.  The clause enters only
   through the coefficients `Π(b, b')` of `prop:polarisation`(ii), (iv), so it is asked of the total
   at the minimal configurations near the trivial one.
-* **The radii and the bound.**  The numbers of the family are any `α₀, α₁ > 0`, `κ` beyond the
-  threshold of `prop:polarisation` and `E₀`, not only those of the first family: the Core applies
-  the lemma also to the second family with its own bound and coefficient.
+* **The radii and the bound.**  The numbers of the family are any radius `ρ₀ > 0` of the small
+  fields (or any `α₀, α₁ > 0`), `κ` beyond the threshold of `prop:polarisation` and `E₀`, not only
+  those of the first family: the Core applies the lemma also to the second family with its own bound
+  and coefficient.
 * **What the constants depend on**: the group, `L`, the numbers of the spaces of pairs, the block
-  size `M`, `α₀`, `α₁`, `κ` and the number `K₉` of the coefficients with a reference length; not on
-  the torus, the scale, the family, `E₀`, `β_j` or `ℓ_r`.  They do not depend on the numbers of
-  `thm:minimiser` in `c` either: these enter through the coefficient `β(𝐄)` and the hypothesis on
-  the covariance only, that is through the germ of the minimal configurations at the trivial data,
-  and the germ and the coefficient are the same for all of them
-  (`DensityConstants.eventuallyEq_familyTotal`, `DensityConstants.familyCoeff_congr`).
-  The proof bounds the coefficient by numbers which do not depend on `c`.
-* **The derivative is that of the terms.**  A family is constrained on the spaces of pairs only,
-  and `𝔈_□` is a derivative along a line of pairs.  The line stays in the spaces near `s = 0`, for
-  every set of sites (`eventually_ofCurrent_expMul_mem_pairSpace`), where the terms are holomorphic
-  (`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so no free value of a term is read, and the
-  energy is the second derivative in the complex parameter
-  (`RegularFamily.IsRegular.cellEnergy_eq_iteratedDeriv`).  The
+  size `M`, `ρ₀` (or `α₀`, `α₁`), `κ` and the number `K₉` of the coefficients with a reference
+  length; not on the torus, the scale, the family, `E₀`, `β_j` or `ℓ_r`.  They do not depend on the
+  numbers of `thm:minimiser` in `c` either: these enter through the coefficient `β(𝐄)` and the
+  hypothesis on the covariance only, that is through the germ of the minimal configurations at the
+  trivial data, and the germ and the coefficient are the same for all of them
+  (`DensityConstants.eventuallyEq_familyTotal`, `DensityConstants.familyCoeff_congr`). The proof
+  bounds the coefficient by numbers which do not depend on `c`.
+* **The derivative is that of the terms.**  A family is constrained on its sets of pairs only, and
+  `𝔈_□` is a derivative along a line of pairs.  Near `s = 0` the line consists of small fields,
+  where the terms are holomorphic (`HasRealFieldBounds`), so no free value of a term is read.  The
   same holds for the minimal configurations near the trivial data
-  (`eventually_ofCurrent_zoneE_mem_pairSpace`).
+  (`HasSmallFields.eventually_act_zoneE_mem`).
 * **The step "The kernel of the cell"** uses the polarisation of a part of the terms
   (`Core/PartialPolarisation.lean`).  The Core takes the kernel of all the domains with a base point
   in the cell and says that it is invariant under the permutations of the coordinates about the
   centre.  Clause (v) of `def:regular-terms`, which this needs, holds for the domains in less than
   half the torus only.  So the part to take is that of the domains in `Q_c`, as in `𝔈_□`: `Q_c` is
   invariant, and its domains lie in less than half the torus; the kernel has the property (Perm)
-  without an error (`RegularFamily.IsRegular.isCellKernel_partialKernel`).  The other domains then
+  without an error (`RegularFamily.IsInvariant.isCellKernel_partialKernel`).  The other domains then
   enter in the sum over the translations of the grid, where the Core has their error anyway.  That
   sum bounds the second moments of the kernel by those of the polarisation of the family
-  (`RegularFamily.IsRegular.norm_polarisationPairMoment_cellTotal_le`,
-  `Core/CellTotalMoments.lean`).
-  The family of the lemma has the facts of the single terms which this step uses
-  (`exists_hasNearBounds_toTermFamily`, Core `prop:near-derivatives`), with constants which depend
-  on `α₀`, `α₁` through `min{α₀, α₁, a}`: the lemma asks no smallness of `α₀`, `α₁`, and
-  `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.  The sum of the terms of the cell at the minimal
-  configurations is the function whose polarisation that file bounds
-  (`RegularFamily.IsRegular.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
-* **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family of
-  regular terms on the smaller spaces with `√N α₀ ≤ ½`, and so does the family of the lemma less its
-  counterterm, with a multiple of `E₀` as its bound (`DensityConstants.exists_isRegular_subAction`,
-  where `RegularFamily.IsRegular.mono` passes to the smaller spaces).  Here `|β_j| ≤ C E₀`, since
-  `|β(𝐄)| ≤ C_β E₀` by `prop:polarisation`(i) (`DensityConstants.exists_norm_familyCoeff_le`) and
-  `β_j` differs from `β(𝐄)` by at most `K₉ E₀` (`DensityConstants.IsRefCoeff.abs_le`).  The property
+  (`RegularFamily.IsInvariant.norm_polarisationPairMoment_cellTotal_le`,
+  `Core/CellTotalMoments.lean`). The family of the lemma has the facts of the single terms which
+  this step uses (`exists_hasNearBounds_of_isSmallRegular`, Core `prop:near-derivatives`), with
+  constants which depend on the radius `ρ₀`.  For a family on the spaces of pairs `ρ₀` depends on
+  `α₀`, `α₁` through `min{α₀, α₁, a}` (`DensityConstants.exists_isSmallRegular_of_isRegular`): the
+  lemma asks no smallness of `α₀`, `α₁`, and `prop:near-derivatives` asks `α₀, α₁ ≤ a₆`.  The sum of
+  the terms of the cell at the minimal configurations is the function whose polarisation that file
+  bounds (`RegularFamily.IsInvariant.eventually_sum_sumIn_torusMovedMinimiser_eq_partialPhi`).
+* **The counterterm** is a part of the family.  The functions `β_j A(h_z, ·)` form a family which is
+  regular at the small fields, and so does the family of the lemma less its counterterm, with a
+  multiple of `E₀` as its bound (`DensityConstants.exists_isSmallRegular_subAction`).  Here `|β_j| ≤
+  C E₀`, since `|β(𝐄)| ≤ C_β E₀` by `prop:polarisation`(i)
+  (`DensityConstants.exists_norm_familyCoeff_le_of_isSmallRegular`) and `β_j` differs from `β(𝐄)` by
+  at most `K₉ E₀` (`DensityConstants.exists_abs_refCoeff_le_of_isSmallRegular`).  The property
   (Perm) about the centre of the cell holds for the counterterm on every torus: its only domain at a
-  base point is the block of `3⁴` cubes about it, and the `h_z` are covariant
-  (`CubeGrid.hat_site`).  For `𝐄` the clauses (v) and (vi) of `def:regular-terms` give it only for
-  the domains which fit in half the torus, hence the restriction to `Q_c`.  The sum of the cell is
-  the sum of the terms of the family less its counterterm on a torus of at least eight cubes of
-  `π_j` in each direction (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`); the hypothesis
-  `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` gives this.
+  base point is the block of `3⁴` cubes about it, and the `h_z` are covariant (`CubeGrid.hat_site`).
+  For `𝐄` the clauses (v) and (vi) of `def:regular-terms` give it only for the domains which fit in
+  half the torus, hence the restriction to `Q_c`.  The sum of the cell is the sum of the terms of
+  the family less its counterterm on a torus of at least eight cubes of `π_j` in each direction
+  (`RegularFamily.cellSum_siteBox_eq_sum_sumIn`); the hypothesis `32 M a_k ≤ ℓ_r ≤ ℓ_𝕋` gives this.
 * **The small tori.**  Where the steps ask that `N` is at least a number which depends on the
   constants only (`exists_criticalAffineField`), the smaller tori are left to `C_e`: on every torus
   `𝔈_□(F̂)` is at most a multiple of `M⁴ N² E₀ a_j⁴ |F̂|²`, with a number which does not depend on
@@ -206,10 +208,9 @@ of elements of `𝔤` with `‖F̂_{κν}‖ ≤ f`.  Then, for `N = ℓ_𝕋/a_
 
 Here `ℓ_r` is measured in units of `a₀`, as in `DensityConstants.IsRefCoeff`, and `Q_c` is the set
 of the sites within `¼ ℓ_𝕋` of `c`: a cube of `π_{j+1}` lies in the cube of the side `½ ℓ_𝕋`
-exactly when its sites do.  The pairs of `e^{i a₀ s L^{F̂}}` lie in the spaces of pairs for `s` near
-`0`, and the sum of the cell is holomorphic in `s` there
-(`RegularFamily.IsRegular.analyticAt_cellSum_expMul`), so that `𝔈_□(F̂)` is the derivative of the
-terms on their domains.
+exactly when its sites do.  The fields `s L^{F̂}` are small for `s` near `0`, and the terms are
+holomorphic at the small fields (`HasRealFieldBounds`), so that `𝔈_□(F̂)` is the derivative of the
+terms where the hypotheses constrain them.
 
 The rate `δ_e` depends on the block size `M`, `δ_e ≤ 1/(16M)`, and so does `C_e`; and `C_e` covers
 the tori on which `N` is below a number which depends on the constants only (see the implementation

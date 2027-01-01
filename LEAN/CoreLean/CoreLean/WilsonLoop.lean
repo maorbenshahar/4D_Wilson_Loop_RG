@@ -5893,6 +5893,7 @@ public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 public import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.SmallLoopHolonomy
 public import CoreLean.WilsonLoop.Proof.SmallLoops
+public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd

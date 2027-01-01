@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellIdentitySecond
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 
 /-!
 # Infinite-volume cell cancellation for the second family
@@ -40,12 +41,16 @@ The affine Hessian reads the terms at these pairs, and regularity along `𝔒 m`
 the values off `𝔒 m`. For the sets `𝔓_j(X)`, the classes `(Φ m).Sp.derivedOver` of a step, the
 membership is Supplement `lem:free-field-pairs` over the trivial pair.
 
-Open. The proof is that of the first kind: the energy of an affine field in a cell for the second
-family (Core, the paragraph before `lem:cell-energy`; `exists_norm_cellEnergy_le` is the first
-kind), and the tail `RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le`. As there, the
-agreement of the families on small domains (Core `eq:small-domain-agreement`) and the coefficient
-with the reference length half the period are inputs, pending [WL] `lem:infinite-volume` and issues
-#95 and #96. -/
+The proof is that of the first kind (`cellIdentity_infiniteVolume_of_isSmallRegular`). The energy of
+an affine field in a cell tends to zero by Core `lem:cell-energy`, which applies since a family of
+the second kind with a reference coefficient is regular at the small fields
+(`StepFrame.exists_isSmallRegular_of_isCoefficient`), and the tail is that of
+`lem:cell-identity`(i).
+
+Assumed here, as there: the agreement `hag` of the families on small domains (Core
+`eq:small-domain-agreement`, expected from [WL] `lem:infinite-volume`(ii)) and the coefficient `hc`
+of each family with the reference length `href`, half the period (expected from [WL]
+`eq:beta-definition`). -/
 theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
     {j : ℕ} (hj : j + 1 ≤ C.k)
     (Φ : ∀ m : ℕ, StepFrame (T m) G)
@@ -80,13 +85,25 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL
         (C.spacing 0) b o F F' X = H X) ∧
       HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
-  have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
-  have _ := @RegularFamily.mixedAffineForm_self
-  have _ := @exists_norm_cellEnergy_le
-  have _ := @affineActionHessian_eq
-  -- the first conjunct, under the hypotheses of this theorem
-  have _ := @exists_eventually_affineCellTerm_eq
-  sorry
+  have hL' : 28 ≤ C.L := (by norm_num : 28 ≤ 49).trans hL
+  -- the pairs near the trivial one lie in the classes over the gauge field `1`
+  have hD : ∀ m, ∀ X ∈ Cubes.domains ((T m).pi (j + 1) hj).num,
+      ∀ᶠ v in 𝓝 (0 : NearForms (T m).size (Φ m).c.hG),
+        (nearChart (Φ m).c.hG (C.spacing 0 : ℂ) (((T m).pi (j + 1) hj).unionSites X) v, 1) ∈
+          𝔒 m X := fun m X hX ↦
+    RegularFamily.IsRegular.eventually_nearChart_mem (S := (T m).toScales)
+      (π := (T m).pi (j + 1) hj) (D := fun X ↦ {q | (q, 1) ∈ 𝔒 m X}) hρ (hmem m X hX)
+  obtain ⟨a, c, ha₀, hc₀, H⟩ := StepFrame.exists_isSmallRegular_of_isCoefficient
+    G.lieInput_of_compactSpace C.seqDom P₀ hP₀
+  refine cellIdentity_infiniteVolume_of_isSmallRegular hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn
+    hδ (mul_pos hc₀ (lt_min (lt_min ha ha') ha₀)) (fun m ↦ ?_)
+    (fun m ↦ (hr m).isNearRegular hsimple (hD m))
+    (𝔇 := fun m X ↦ {q | (q, 1) ∈ 𝔒 m X}) (fun m X hX z hz ↦ (hr m).holomorphicAlong X hX z hz 1)
+    (fun m X hX z hz q hq ↦ (hr m).norm_le X hX z hz q ⟨1, hq⟩) hρ hmem hcov href hc hag b o ho
+    F F' hF hF' hs hs'
+  obtain ⟨h₀, h₁, h₂, -⟩ := hn m
+  have h := H (Φ m) rfl (hP m).sameNumbers hL' (h₀ ▸ ha) (h₁ ▸ ha') (hc m) (hr m) (hD m)
+  rwa [h₀, h₁, h₂] at h
 
 end CoreLean.WilsonLoop
 
