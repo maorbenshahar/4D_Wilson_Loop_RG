@@ -5,6 +5,7 @@ module
 public import CoreLean.WilsonLoop.Axioms
 public import CoreLean.WilsonLoop.Cluster.ActivityDifference
 public import CoreLean.WilsonLoop.Cluster.ClusterGas
+public import CoreLean.WilsonLoop.Cluster.ClusterPairs
 public import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Cluster.EdgeTreeCount
 public import CoreLean.WilsonLoop.Cluster.Expansion
@@ -5787,6 +5788,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
