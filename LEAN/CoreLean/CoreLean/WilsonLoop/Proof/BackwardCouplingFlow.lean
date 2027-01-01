@@ -29,23 +29,24 @@ namespace CoreLean.WilsonLoop.ZeroCouplingSetting.WLConstruction
 
 open Finset
 
-variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
-  {L : ℕ} [NeZero L] {P : ZeroCouplingSetting G L} {T : TermConstants}
-
 /-- [WL] `eq:recursion-solution` for the difference `(g^B_{n+1})⁻² - (g^A_n)⁻²` of the runs with the
 targets `(K + 1, g)` and `(K, g)`, at the orders `n < K`: with the square root of the distance
 from `K`, and with the distance itself as in the source. At `n = K` the difference is zero
 (`invSq_succ_sub_eq_sum_flowCoeff_sub`).
 
-The constant `B` precedes the target, the reference couplings `ĝ`, the scales `Λ` and `s` (the
-number `w` of the source), and the trial constants `E` and `Z`. Assumed here are the comparison of
-the coefficients of the two runs at each order (expected from Supplement `eq:affine-two-runs`), the
-bounds on `e` and, from the order `J` on, on `z` (expected from `lem:young-constants`), and the
-individual bounds `HasForwardComparisonBounds`. -/
-theorem exists_abs_invSq_succ_sub_le (w : P.WLConstruction T) {c a t Cu Cz Cδ E₀ : ℝ}
+The constant `B` precedes the construction `w`, the target, the reference couplings `ĝ`, the
+scales `Λ` and `s` (the number `w` of the source), and the trial constants `E` and `Z`. Assumed
+here are the comparison of the coefficients of the two runs at the orders `0 < i ≤ K` (expected from
+Supplement `eq:affine-two-runs`), the bounds on `e_i` for `0 < i ≤ K` and on `z_j` for `J ≤ j ≤ K`
+(expected from `lem:young-constants`), and the individual bounds `HasForwardComparisonBounds`
+(expected from Supplement `eq:first-comparison`), of which only those on `u` and on `z` below `J`
+are used. -/
+theorem exists_abs_invSq_succ_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
     (hc : 0 < c) (ha : 2 < a) (ht : 0 < t) (ht' : t < 1)
     (hu : 0 ≤ Cu) (hz : 0 ≤ Cz) (hd : 0 ≤ Cδ) (h₀ : 0 ≤ E₀) :
-    ∃ B : ℝ, 0 ≤ B ∧ ∀ {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀),
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+      {L : ℕ} [NeZero L] {P : ZeroCouplingSetting G L} {T : TermConstants}
+      (w : P.WLConstruction T) {g : ℝ} (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀),
     ∀ {E Z : ℝ}, 0 ≤ E → 0 ≤ Z →
     ∀ {K J : ℕ} {ĝ : ℕ → ℝ} {gbar Λ s Bp ag Cf : ℝ}
       {θ : ℕ → ℕ → ℝ} {γ u z f e : ℕ → ℝ},
@@ -63,7 +64,8 @@ theorem exists_abs_invSq_succ_sub_le (w : P.WLConstruction T) {c a t Cu Cz Cδ E
           B * (1 + E + Z) * (Λ * (n + 2) * t ^ (n + 1) + ((K : ℝ) - n) * s) := by
   obtain ⟨B, hB, hbound⟩ := exists_abs_coupling_sub_le hc ha ht ht' hu hz hd h₀
   refine ⟨B, hB, ?_⟩
-  intro g hg hle E Z hE hZ K J ĝ gbar Λ s Bp ag Cf θ γ u z f e hslope hJ hΛ hs hX he hlate hF
+  intro N _ G _ L _ P T w g hg hle E Z hE hZ K J ĝ gbar Λ s Bp ag Cf θ γ u z f e
+    hslope hJ hΛ hs hX he hlate hF
   refine hbound hE hZ hslope hJ hΛ hs hX he hlate fun n hn ↦ ?_
   exact w.abs_invSq_succ_sub_le_sum hg hle hn.le fun i hi ↦
     hF i (Ioc_subset_Ioc_left n.zero_le hi)
