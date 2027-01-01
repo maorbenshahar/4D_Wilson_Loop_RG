@@ -45,7 +45,13 @@ transports of a presentation `e^{iB¹} ⋯ e^{iBᵐ} U`, as in
 ## Open items
 
 The word of the insertions of a family of compatible groups is the word of their factors
-(`prop:regrouping`); this is not proved here.
+(`prop:regrouping`); this is not proved here. The last clause of
+`StepGroup.exists_contraction_insertion`, that the insertion is the numerical factor times the
+contraction, holds by the definition of `StepGroup.insertion`; its connection to the word of a term
+is owed: that the intervals of compatible groups, and the arcs of the members and marked polymers
+of their union, form arc families; that the word of the insertions over the first family is the
+product of the numerical factors of the groups times the word of the members and marked tensors
+over the second; and that this product is the numerical factor of the term.
 
 ## References
 
@@ -317,15 +323,31 @@ theorem contraction_transport
 
 /-! ### The insertion of a group -/
 
-/-- **The insertion `Y_𝒢` of a group of the step** ([WL] `def:groups-of-step`): the product of the
-factors `u_λ` of its links, `v_𝒞` of its vacuum occurrences and of the numbers of its old
-occurrences, times the contraction, along its intervals and in the order of each loop, of the
-transports between its factors, the insertions `y W` of its untouched members and the tensors
-`h M` of its marked polymers.
+/-- **The insertion `Y_𝒢` of a group of the step** ([WL] `def:groups-of-step`): a numerical factor
+times the contraction, along its intervals and in the order of each loop, of the transports between
+its factors, the insertions `y W` of its untouched members and the tensors `h M` of its marked
+polymers.
 
-Here `φ` and `φ₀` are the weights of the clusters at the configuration and at the reference data,
-`u c b` is the transport of the loop `c` along the bond `b`, and `h M` is the tensor
-`e^{-Ψ_∘(M)} H̃(M)`, over the pieces of `M`. -/
+The numerical factor is `TermConstituent.termFactor`, the product of
+* `u_λ / #T` for each link `λ = (T, 𝒞)` which a marked polymer of the group carries, with `u_λ` the
+  `linkFactor` of `φ` and `φ₀`;
+* `v_𝒞 / s(𝒞)` for each vacuum occurrence `𝒞` which a marked polymer of the group carries, with
+  `v_𝒞` the `vacuumOccurrenceFactor` of `φ₀` and `s(𝒞)` the number of the marked polymers of the
+  group with which `𝒞` is incompatible;
+* `(-φ_k(Γ))ⁿ / n!` for each old cluster `Γ` of multiplicity `n`, with `φ_k` the numbers
+  `F.clusterNumber`.
+
+The source has no weights `1 / #T` and `1 / s(𝒞)` in `Y_𝒢`: they are the weights of the choices of
+the carriers, which it keeps in the index. For a sequence of `m` old occurrences it has
+`((-1)^m / m!) ∏_j φ_k(Γ_j)`; here the sequences with the same multiplicities are summed (see
+`TermConstituent.constituentFactor`). The sum over the groups is the same.
+
+The functions `φ` and `φ₀` of the multisets of polymers are arbitrary. The application takes the
+weights of the clusters at the configuration and at the reference data, `Cubes.clusterWeight P H`
+and `Cubes.clusterWeight P R` for the vacuum activities `H` and `R`, as in
+`TermConstituent.numericalFactor`. The operators `u c b`, `y W` and `h M` are arbitrary too: in the
+application `u c b` is the transport of the loop `c` along the bond `b`, `y W` the insertion of the
+member `W`, and `h M` the tensor `e^{-Ψ_∘(M)} H̃(M)` over the pieces of `M`. -/
 def insertion (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
     (u : ∀ c, Bond C.size → Matrix (Fin (d c)) (Fin (d c)) ℂ)
     (y : ∀ W : TermGroup C γ t.label.ord_le,
