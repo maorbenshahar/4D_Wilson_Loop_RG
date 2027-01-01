@@ -17,6 +17,8 @@ import CoreLean.WilsonLoop.Lattice.CurrentAnalytic
 
 ## Main definitions
 
+* `RealFieldNumbersOn`: a form with values in `𝔤` on a domain and its first two numbers, the
+  hypothesis on the forms of Supplement `lem:moved-image`.
 * `BaseForms.curvatureMove` is the product field and the curvature forms of Supplement
   `eq:moved-forms`. The latter differ from the forms of Core `prop:space-stability` by a
   divergence which cancels in the second entry.
@@ -65,6 +67,37 @@ theorem a0_mul_norm_le_of_sup1On_le {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))}
     a0 S * ‖Z μ x‖ ≤ e :=
   (mul_le_mul (a0_le_sp j) (norm_le_sup1On S Z hx) (norm_nonneg _)
     (Lattices.sp_pos S.Lpos j).le).trans h
+
+/-- **A real form with its first two numbers**: `Z` has its values in `𝔤` on the bonds of `X`, and
+the numbers `a_j‖Z‖_∞` and `a_j²‖∇_UZ‖_∞` on `X` are at most `ρ`. These are the conditions on the
+forms `A_ϑ` and `A^m_ϑ` at the real parameters in Supplement `lem:moved-image`, without the Hölder
+number of `FieldBounds`. -/
+structure RealFieldNumbersOn (G : GaugeGroup N) (S : SeqDom) (X : Set (Tor (ellT S.L S.mT)))
+    (j : ℕ) (U : Config N (SequenceAverages.N0 S)) (ρ : ℝ)
+    (Z : Form1 N (SequenceAverages.N0 S)) : Prop where
+  mem : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, Z μ x ∈ G.lie
+  sup : sp S.L S.k j * sup1On S X Z ≤ ρ
+  grad : sp S.L S.k j ^ 2 * supGradOn S X U Z ≤ ρ
+
+namespace RealFieldNumbersOn
+
+variable {S : SeqDom} {X X' : Set (Tor (ellT S.L S.mT))} {j : ℕ}
+  {U : Config N (SequenceAverages.N0 S)} {ρ ρ' : ℝ} {Z : Form1 N (SequenceAverages.N0 S)}
+
+/-- The bound of the two numbers is not negative. -/
+theorem nonneg (h : RealFieldNumbersOn G S X j U ρ Z) : 0 ≤ ρ :=
+  (mul_nonneg (Lattices.sp_pos S.Lpos j).le (supOn_nonneg fun _ ↦ norm_nonneg _)).trans h.sup
+
+/-- The conditions hold on a smaller set with a larger bound. -/
+theorem mono [NeZero N] (h : RealFieldNumbersOn G S X j U ρ Z) (hX : X' ⊆ X) (hρ : ρ ≤ ρ') :
+    RealFieldNumbersOn G S X' j U ρ' Z where
+  mem μ x hx := h.mem μ x ⟨hX hx.1, hX hx.2⟩
+  sup := ((mul_le_mul_of_nonneg_left (sup1On_restrict S hX fun _ _ _ ↦ rfl)
+    (Lattices.sp_pos S.Lpos j).le).trans h.sup).trans hρ
+  grad := ((mul_le_mul_of_nonneg_left (supGradOn_restrict S hX (fun _ _ _ ↦ rfl) fun _ _ _ ↦ rfl)
+    (sq_nonneg _)).trans h.grad).trans hρ
+
+end RealFieldNumbersOn
 
 section Move
 

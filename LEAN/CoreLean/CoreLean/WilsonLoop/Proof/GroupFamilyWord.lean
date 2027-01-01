@@ -2,7 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.GroupInsertion
-public import CoreLean.WilsonLoop.Proof.TermFactors
+public import CoreLean.WilsonLoop.Proof.PreGroupingSum
+public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+public import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import Mathlib.LinearAlgebra.Multilinear.TensorProduct
 
 /-!
@@ -12,11 +14,18 @@ import Mathlib.LinearAlgebra.Multilinear.TensorProduct
 
 * `StepGroup.IsCompatibleFamily` tests compatibility on the constituent sets.
 * `StepGroup.insertionFactors` indexes the untouched members and marked polymers.
+* `PreGroupingTerm.word` contracts these factors in loop order on a base.
 
 ## Main statements
 
-`StepGroup.IsCompatibleFamily.word_insertion` evaluates the word of the insertions
-as the numerical factor of the term times the word of these tensor factors.
+* `StepGroup.existsUnique_isCompatibleFamily` lifts a family of constituent sets
+  with old members in the form to a unique compatible family.
+* `StepGroup.IsCompatibleFamily.word_base` identifies the word of the base of the
+  union with the word on the insertion factors.
+* `StepGroup.IsCompatibleFamily.word_insertion_of_cyclic` evaluates the word of the
+  insertions as the numerical factor times that word, for any cyclic functionals.
+* `StepGroup.hasSum_word_insertion` converts the regrouped sum for this base word
+  to the sum of insertion words.
 
 ## Implementation notes
 
@@ -25,9 +34,16 @@ elementary tensors we can therefore refine all intervals at once. For arbitrary
 tensors we index the inputs of the composed multilinear map by a group and one
 of its factors. Each factor occurs exactly once.
 
+The passage to the base removes the links and vacuum occurrences of each marked
+polymer. This keeps its tensor intervals, so `IsArcFamily.word_image` applies.
+`PreGroupingTerm.word_smul_marked` puts each reference exponential into its tensor
+before contraction. The resulting family word admits the split of
+`IsArcFamily.word_smul_transportTensor_add`.
+
 ## References
 
-[WL] `def:groups-of-step`, `prop:regrouping`, `eq:regrouped`.
+[WL] `eq:pre-grouping`, `def:groups-of-step`, `prop:regrouping`, `eq:regrouped`,
+`eq:multilinear-split`.
 -/
 
 @[expose] public section
@@ -37,7 +53,69 @@ open scoped Matrix.Norms.L2Operator TensorProduct
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.StepGroup
+namespace CoreLean.WilsonLoop
+
+section Reindex
+
+variable {κ Q Q' : Type*} [DecidableEq κ] [DecidableEq Q'] {s : Finset Q} {f : Q → Q'}
+
+variable {p : κ → ℕ} {I : Q → Finset (Σ c, CyclicArc (p c))}
+  {J : Q' → Finset (Σ c, CyclicArc (p c))} in
+/-- Relabelling the members while keeping their intervals preserves an arc family
+([WL] `prop:regrouping`). The nonempty disjoint intervals distinguish the labels. -/
+theorem IsArcFamily.image (h : IsArcFamily I s) (hi : ∀ i, J (f i) = I i) :
+    IsArcFamily J (s.image f) := by
+  obtain rfl : J ∘ f = I := funext hi
+  refine ⟨?_, ?_, ?_⟩
+  · intro j hj
+    obtain ⟨i, hi, rfl⟩ := mem_image.1 hj
+    exact h.nonempty i hi
+  · rw [coe_image]
+    rintro _ ⟨_, hx, rfl⟩ _ ⟨_, hy, rfl⟩ hne
+    exact h.pairwiseDisjoint_ints hx hy (fun e ↦ hne (congrArg f e))
+  · rw [image_biUnion]
+    exact h.isDisjointArcs
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [Fintype κ] {β : Type*} {γ : κ → List β}
+  {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra 𝕜 (𝒜 c)]
+  {I : Q → Finset (Σ c, CyclicArc (γ c).length)}
+  {J : Q' → Finset (Σ c, CyclicArc (γ c).length)}
+
+/-- Relabelling the members preserves the word when it preserves intervals and tensors
+([WL] `prop:regrouping`). The functionals need not be cyclic. -/
+theorem IsArcFamily.word_image (h : IsArcFamily I s) (hi : ∀ i, J (f i) = I i)
+    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (u : ∀ c, β → 𝒜 c)
+    (Y : ∀ i, ⨂[𝕜] a : I i, 𝒜 a.1.1) (Z : ∀ j, ⨂[𝕜] a : J j, 𝒜 a.1.1)
+    (hY : ∀ i ∈ s, HEq (Z (f i)) (Y i)) :
+    (h.image hi).word τ u (fun j ↦ Z j.1) = h.word τ u (fun i ↦ Y i.1) := by
+  obtain rfl : J ∘ f = I := funext hi
+  have hf : Set.InjOn f s := by
+    intro i hi j hj he
+    obtain ⟨a, ha⟩ := h.nonempty i hi
+    exact h.pairwiseDisjoint_ints.elim_finset hi hj a ha
+      (by simpa only [Function.comp_apply, he] using ha)
+  have hb : Set.BijOn f s (s.image f) := by
+    rw [coe_image]
+    exact hf.bijOn_image
+  let w := (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id 𝕜)
+    (fun j : s.image f ↦ ⨂[𝕜] a : J j.1, 𝒜 a.1.1) 𝕜 (hb.equiv f).symm).symm
+      (h.word τ u).toMultilinearMap
+  have h' := h.image hi
+  have hw : (h'.word τ u).toMultilinearMap = w := by
+    refine multilinearMap_ext fun m ↦ ?_
+    obtain ⟨B, hm, -⟩ := h'.exists_intervalOperators (M := 𝒜) m (fun _ ↦ 1)
+    have he (j : s.image f) : m j = fun a : J j.1 ↦ B a.1 := funext fun a ↦ (hm j a).symm
+    simp only [he]
+    refine (h'.word_tprod τ u B).trans (Eq.trans ?_ (h.word_tprod τ u B).symm)
+    rw [← h'.isDisjointArcs.loopsWord_one_collapsedFactor,
+      ← h.isDisjointArcs.loopsWord_one_collapsedFactor, image_biUnion]
+    rfl
+  refine (MultilinearMap.congr_fun hw (fun j ↦ Z j.1)).trans ?_
+  exact congrArg (h.word τ u) (funext fun i ↦ eq_of_heq (hY i.1 i.2))
+
+end Reindex
+
+namespace StepGroup
 
 open TermConstituent CyclicArc
 
@@ -48,11 +126,63 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond 
   [DecidableEq (TermConstituent γ t.label.ord_le hk)]
   (𝔄 : Finset (StepGroup hk F P))
 
-/-- Compatibility in [WL] `prop:regrouping` for groups given with their constituents. -/
+/-- Compatibility in [WL] `prop:regrouping` for groups given with their constituents.
+`IsGroupFamily` requires disjoint constituent sets in addition to the source clauses.
+`GroupsCompatible` also excludes a component touching a member of another group
+(`MarkedConstituent.TouchesSites`), which the source derives from domain compatibility. -/
 def IsCompatibleFamily : Prop :=
   IsGroupFamily F.Incompatible (fun W W' ↦ ¬F.Incompatible W W')
     (IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P))
     (𝔄.image StepGroup.constituents)
+
+section Compatibility
+
+omit [DecidableEq (TermGroup C γ t.label.ord_le)]
+
+/-- Each group already satisfies the individual clauses of `IsGroupFamily`, leaving
+exactly the pairwise conditions of [WL] `prop:regrouping` with the additions above. -/
+theorem isCompatibleFamily_iff :
+    IsCompatibleFamily 𝔄 ↔ (𝔄 : Set (StepGroup hk F P)).Pairwise fun A B ↦
+      Disjoint A.constituents B.constituents ∧
+        GroupsCompatible F.Incompatible (fun W W' ↦ ¬F.Incompatible W W')
+          A.constituents B.constituents := by
+  constructor
+  · intro h A ha B hb hne
+    exact h.pairwise (mem_image_of_mem _ ha) (mem_image_of_mem _ hb)
+      (fun e ↦ hne (StepGroup.ext e))
+  · intro h
+    refine ⟨forall_mem_image.2 (fun A _ ↦ A.isMergeConnected),
+      forall_mem_image.2 (fun A _ ↦ A.pairwise_admissible),
+      forall_mem_image.2 (fun A _ ↦ A.isTerm), ?_⟩
+    rw [coe_image, constituents_injective.injOn.pairwise_image]
+    exact h
+
+@[simp] theorem isCompatibleFamily_empty :
+    IsCompatibleFamily (∅ : Finset (StepGroup hk F P)) := by
+  simp [isCompatibleFamily_iff]
+
+@[simp] theorem isCompatibleFamily_singleton (A : StepGroup hk F P) :
+    IsCompatibleFamily {A} := by
+  simp [isCompatibleFamily_iff]
+
+/-- A family in the sum of [WL] `prop:regrouping` comes from a unique compatible family
+of step groups when its old members belong to the form, as required by `StepGroup`. -/
+theorem existsUnique_isCompatibleFamily
+    {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk))}
+    (h𝔉 : IsGroupFamily F.Incompatible (fun W V ↦ ¬F.Incompatible W V)
+      (IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P)) 𝔉)
+    (hm : ↑(PreGroupingTerm.ofConstituents γ _ hk (𝔉.sup id)).members ⊆ F.groups) :
+    ∃! 𝔄 : Finset (StepGroup hk F P), IsCompatibleFamily 𝔄 ∧ 𝔄.image constituents = 𝔉 := by
+  classical
+  let g (s : 𝔉) := ofFamily h𝔉 s.2 fun W hW ↦
+    hm (PreGroupingTerm.mem_ofConstituents_members.2 (mem_sup.2 ⟨s, s.2, hW⟩))
+  have he : (𝔉.attach.image g).image constituents = 𝔉 := by
+    rw [image_image]
+    exact attach_image_val
+  exact ⟨_, ⟨by rwa [IsCompatibleFamily, he], he⟩,
+    fun _ h ↦ image_injective constituents_injective (h.2.trans he.symm)⟩
+
+end Compatibility
 
 section Geometry
 
@@ -216,7 +346,7 @@ private theorem intervals_subset_tiles :
 
 /-- The untouched members and marked polymers of compatible groups form an arc family
 on their actual tensor intervals ([WL] `prop:regrouping`). -/
-theorem IsCompatibleFamily.isArcFamily_factors (h : IsCompatibleFamily 𝔄) :
+theorem IsCompatibleFamily.isArcFamily_insertionFactors (h : IsCompatibleFamily 𝔄) :
     IsArcFamily (factorIntervals (t := t) (hk := hk)) (insertionFactors 𝔄) := by
   refine ⟨fun i hi ↦ factorIntervals_nonempty ⟨i, hi⟩, ?_,
     h.isTiling.isDisjointArcs.mono intervals_subset_tiles⟩
@@ -226,6 +356,9 @@ theorem IsCompatibleFamily.isArcFamily_factors (h : IsCompatibleFamily 𝔄) :
   obtain ⟨B, y, hy, hyb⟩ := exists_tile_of_mem (𝔄 := 𝔄) ⟨j, hj⟩ hjI
   have he := h.tileOwner_eq (A := A) (B := B) (hx.trans hy.symm)
   exact congrArg Subtype.val (Option.some.inj (hxa.symm.trans (he.trans hyb)))
+
+@[deprecated (since := "2027-01-01")]
+alias IsCompatibleFamily.isArcFamily_factors := IsCompatibleFamily.isArcFamily_insertionFactors
 
 /-- The input tensor of an untouched member or marked polymer ([WL] `def:groups-of-step`). -/
 def familyFactorTensor (y : ∀ W : TermGroup C γ t.label.ord_le,
@@ -278,14 +411,15 @@ private def contractionMap (A : 𝔄) :
 
 /-- The contraction word, indexed by the factors of the whole family
 ([WL] `prop:regrouping`). -/
-private def IsCompatibleFamily.contractionWord (h : IsCompatibleFamily 𝔄) :
+private def IsCompatibleFamily.contractionWord (h : IsCompatibleFamily 𝔄)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ) :
     (Π i : insertionFactors 𝔄, ⨂[ℂ] I : factorIntervals (t := t) (hk := hk) i.1,
       Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) →ₘₗ[ℂ] ℂ :=
   (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id ℂ)
     (fun i : insertionFactors 𝔄 ↦ ⨂[ℂ] I : factorIntervals (t := t) (hk := hk) i.1,
       Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) ℂ
     (Equiv.ofBijective _ h.factorAt_bijective).symm).symm
-    ((h.isArcFamily.word (fun _ ↦ ntrL) u).toMultilinearMap.compMultilinearMap
+    ((h.isArcFamily.word τ u).toMultilinearMap.compMultilinearMap
       fun A ↦ contractionMap u A)
 
 /-- Evaluate a group contraction on elementary factors using the tiling of the whole
@@ -313,25 +447,54 @@ private theorem IsCompatibleFamily.contractionMap_tprod (h : IsCompatibleFamily 
 
 /-- Contracting and then reading the word agrees with reading the factors directly
 ([WL] `prop:regrouping`). -/
-private theorem IsCompatibleFamily.contractionWord_eq (h : IsCompatibleFamily 𝔄) :
-    h.contractionWord u = (h.isArcFamily_factors.word (fun _ ↦ ntrL) u).toMultilinearMap := by
+private theorem IsCompatibleFamily.contractionWord_eq (h : IsCompatibleFamily 𝔄)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
+    (hτ : ∀ c (x y : Matrix (Fin (d c)) (Fin (d c)) ℂ), τ c (x * y) = τ c (y * x)) :
+    h.contractionWord u τ = (h.isArcFamily_insertionFactors.word τ u).toMultilinearMap := by
   refine PiTensorProduct.multilinearMap_ext fun m ↦ ?_
-  obtain ⟨B, hm, hB⟩ := h.isArcFamily_factors.exists_intervalOperators
+  obtain ⟨B, hm, hB⟩ := h.isArcFamily_insertionFactors.exists_intervalOperators
     (M := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) m
     fun J ↦ ((elems (γ J.1) J.2).map (u J.1)).prod
-  have he := h.isArcFamily.word_orderedProd h.isArcFamily_factors h.isTiling
-    intervals_subset_tiles (fun _ ↦ ntrL) (fun _ ↦ ntr_mul_comm) u B (fun J _ ↦ hB J)
+  have he := h.isArcFamily.word_orderedProd h.isArcFamily_insertionFactors h.isTiling
+    intervals_subset_tiles τ hτ u B (fun J _ ↦ hB J)
   have hinput (i : insertionFactors 𝔄) :
       m i = (fun I : factorIntervals (t := t) (hk := hk) i.1 ↦ B I.1) :=
     funext fun I ↦ (hm i I).symm
   simp only [hinput]
   refine Eq.trans ?_ he
-  exact congrArg (h.isArcFamily.word (fun _ ↦ ntrL) u) (funext fun A ↦
+  exact congrArg (h.isArcFamily.word τ u) (funext fun A ↦
     h.contractionMap_tprod u A B hB)
 
-/-- The word of the insertions of compatible groups is the numerical factor of their
-union times the word of their untouched members and marked polymers
+/-- For cyclic functionals the word of the insertions of compatible groups is the
+numerical factor of their union times the word of their untouched members and marked polymers
 ([WL] `prop:regrouping`, `eq:regrouped`). -/
+theorem IsCompatibleFamily.word_insertion_of_cyclic (h𝔄 : IsCompatibleFamily 𝔄)
+    (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
+    (hτ : ∀ c (x y : Matrix (Fin (d c)) (Fin (d c)) ℂ), τ c (x * y) = τ c (y * x))
+    (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
+    (u : ∀ c, Bond C.size → Matrix (Fin (d c)) (Fin (d c)) ℂ)
+    (y : ∀ W : TermGroup C γ t.label.ord_le,
+      ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ)
+    (h : ∀ M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+        (TermGroup C γ t.label.ord_le),
+      ⨂[ℂ] I : M.tensorPieces, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) :
+    h𝔄.isArcFamily.word τ u (fun A ↦ A.1.insertion φ φ₀ u y h) =
+      termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
+          (𝔄.biUnion StepGroup.constituents) *
+        h𝔄.isArcFamily_insertionFactors.word τ u
+          (fun i ↦ familyFactorTensor y h i.1) := by
+  rw [h𝔄.termFactor_biUnion φ φ₀]
+  have he := MultilinearMap.congr_fun (h𝔄.contractionWord_eq u τ hτ)
+    (fun i ↦ familyFactorTensor y h i.1)
+  refine Eq.trans ?_ (congrArg (_ * ·) he)
+  exact (h𝔄.isArcFamily.word τ u).map_smul_univ
+    (fun A ↦ termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
+      A.1.constituents)
+    (fun A ↦ A.1.contraction (transportTensor ℂ u A.1.transportArcs)
+      (⨂ₜ[ℂ] W : A.1.untouchedMembers, y W)
+      (⨂ₜ[ℂ] M : A.1.constituents.toRight, h M))
+
+/-- The normalised trace case of `word_insertion_of_cyclic` ([WL] `eq:regrouped`). -/
 theorem IsCompatibleFamily.word_insertion (h𝔄 : IsCompatibleFamily 𝔄)
     (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
     (u : ∀ c, Bond C.size → Matrix (Fin (d c)) (Fin (d c)) ℂ)
@@ -343,16 +506,198 @@ theorem IsCompatibleFamily.word_insertion (h𝔄 : IsCompatibleFamily 𝔄)
     h𝔄.isArcFamily.word (fun _ ↦ ntrL) u (fun A ↦ A.1.insertion φ φ₀ u y h) =
       termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
           (𝔄.biUnion StepGroup.constituents) *
-        h𝔄.isArcFamily_factors.word (fun _ ↦ ntrL) u (fun i ↦ familyFactorTensor y h i.1) := by
-  rw [h𝔄.termFactor_biUnion φ φ₀]
-  have he := MultilinearMap.congr_fun (h𝔄.contractionWord_eq u)
-    (fun i ↦ familyFactorTensor y h i.1)
-  refine Eq.trans ?_ (congrArg (_ * ·) he)
-  exact (h𝔄.isArcFamily.word (fun _ ↦ ntrL) u).map_smul_univ
-    (fun A ↦ termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber
-      A.1.constituents)
-    (fun A ↦ A.1.contraction (transportTensor ℂ u A.1.transportArcs)
-      (⨂ₜ[ℂ] W : A.1.untouchedMembers, y W)
-      (⨂ₜ[ℂ] M : A.1.constituents.toRight, h M))
+        h𝔄.isArcFamily_insertionFactors.word (fun _ ↦ ntrL) u
+          (fun i ↦ familyFactorTensor y h i.1) :=
+  h𝔄.word_insertion_of_cyclic (fun _ ↦ ntrL) (fun _ ↦ ntr_mul_comm) φ φ₀ u y h
 
-end CoreLean.WilsonLoop.StepGroup
+end StepGroup
+
+/-! ### Reading the base of the union term -/
+
+open StepGroup TermConstituent PreGroupingTerm
+
+/-- The marked polymer in [WL] `eq:pre-grouping`, before assigning links and vacuum
+occurrences. This removes all carried clusters, including those retained by `forgetLinks`. -/
+@[simps] def MarkedConstituent.withoutCarriers {n : ℕ} {g G : CubeGrid n} {Q : Type*}
+    (M : MarkedConstituent g G Q) : MarkedConstituent g G Q :=
+  { M with links := ∅, vacuum := ∅ }
+
+variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
+  {k : ℕ} {hk₀ : k ≤ C.k} {hk : k + 1 ≤ C.k}
+
+namespace PreGroupingTerm
+
+variable (z : PreGroupingTerm γ hk₀ hk)
+
+/-- On passing to the base only the carrier data of a marked polymer disappear
+([WL] `eq:pre-grouping`). -/
+@[simp] theorem marked_base (M) : z.base.marked M = (z.marked M).withoutCarriers := by
+  ext x <;> simp [mem_marked_links, mem_marked_vacuum] <;> rfl
+
+variable [DecidableEq (TermGroup C γ hk₀)]
+
+/-- The untouched members and marked polymers in the word of [WL] `eq:pre-grouping`. -/
+def wordFactors := (untouched z.toConstituents).disjSum z.toConstituents.toRight
+
+open scoped Classical in
+/-- Passing to the base relabels precisely the marked factors ([WL] `prop:regrouping`). -/
+theorem wordFactors_base :
+    z.base.wordFactors = z.wordFactors.image (Sum.map id MarkedConstituent.withoutCarriers) := by
+  have he : untouched z.base.toConstituents = untouched z.toConstituents := by
+    ext W
+    simp [untouched, toConstituents]
+  rw [wordFactors, he, wordFactors]
+  ext (W | M) <;> simp [mem_image, Sum.exists, inr_mem_toConstituents]
+
+end PreGroupingTerm
+
+variable {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
+  {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
+  [DecidableEq (TermGroup C γ t.label.ord_le)] {𝔄 : Finset (StepGroup hk F P)}
+
+variable [DecidableEq (TermConstituent γ t.label.ord_le hk)] in
+/-- The factors of the union term are the union of the factors of its groups
+([WL] `prop:regrouping`). A touched member belongs to the touching polymer's group. -/
+theorem StepGroup.IsCompatibleFamily.wordFactors_ofConstituents (ha : IsCompatibleFamily 𝔄) :
+    (ofConstituents γ _ hk ((𝔄.image constituents).sup id)).wordFactors = insertionFactors 𝔄 := by
+  have ht : (ofConstituents γ _ hk ((𝔄.image constituents).sup id)).toConstituents =
+      (𝔄.image constituents).sup id :=
+    toConstituents_groupsEquiv_symm_apply (Inc := F.Incompatible)
+      (R := fun W V ↦ ¬F.Incompatible W V) (IsOld := F.IsReferenceCluster)
+      (IsVac := Cubes.IsCluster P) ⟨_, ha⟩
+  have hd : ((𝔄.image constituents : Finset _) : Set _).PairwiseDisjoint id :=
+    fun _ hx _ hy hne ↦ (ha.pairwise hx hy hne).1
+  rw [wordFactors, ht, untouched_sup hd (fun A hA ↦ (ha.valid A hA).touchingValid),
+    image_biUnion, sup_image]
+  ext (W | M)
+  · rw [inl_mem_disjSum, inl_mem_insertionFactors, mem_biUnion]
+    rfl
+  · simp
+
+variable [Fintype κ]
+  (τ : ∀ c, Matrix (Fin (d c)) (Fin (d c)) ℂ →L[ℂ] ℂ)
+  (u : ∀ c, Bond C.size → Matrix (Fin (d c)) (Fin (d c)) ℂ)
+  (y : ∀ W : TermGroup C γ t.label.ord_le,
+    ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ)
+  (H : ∀ M : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+      (TermGroup C γ t.label.ord_le),
+    ⨂[ℂ] I : M.tensorPieces, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ)
+
+namespace PreGroupingTerm
+
+variable (F) in
+/-- The ordered tensor word for [WL] `eq:pre-grouping`, evaluated on a base. Extend by
+zero outside the old form or when the factors do not form an arc family. -/
+def word (z : PreGroupingTerm γ t.label.ord_le hk) : ℂ :=
+  open scoped Classical in
+  if h : ↑z.members ⊆ F.groups ∧ IsArcFamily (factorIntervals (t := t) (hk := hk)) z.wordFactors
+  then h.2.word τ u (fun i ↦ familyFactorTensor y H i.1)
+  else 0
+
+/-- Evaluate the word on the given family of factors ([WL] `eq:pre-grouping`). -/
+theorem word_eq_of_wordFactors_eq {z : PreGroupingTerm γ t.label.ord_le hk}
+    (hm : ↑z.members ⊆ F.groups) {s} (he : z.wordFactors = s)
+    (hs : IsArcFamily (factorIntervals (t := t) (hk := hk)) s) :
+    word F τ u y H z = hs.word τ u (fun i ↦ familyFactorTensor y H i.1) := by
+  subst s
+  exact dite_eq_left ⟨hm, hs⟩
+
+@[simp] theorem word_eq_zero_of_not_subset {z : PreGroupingTerm γ t.label.ord_le hk}
+    (hz : ¬↑z.members ⊆ F.groups) : word F τ u y H z = 0 :=
+  dite_eq_right (fun h ↦ hz h.1)
+
+/-- Move a scalar per marked polymer into its tensor by multilinearity. In [WL]
+`prop:regrouping` these are the reference exponentials. -/
+theorem word_smul_marked (z : PreGroupingTerm γ t.label.ord_le hk)
+    (r : Finset (C.pi (k + 1) hk).Idx → ℂ) :
+    word F τ u y (fun M ↦ r M.polymer • H M) z =
+      (∏ M ∈ z.polymers, r M) * word F τ u y H z := by
+  unfold word
+  split_ifs with h
+  · let c : TermGroup C γ t.label.ord_le ⊕
+        MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+          (TermGroup C γ t.label.ord_le) → ℂ :=
+      Sum.elim (fun _ ↦ 1) (fun M ↦ r M.polymer)
+    have hp : ∏ i : z.wordFactors, c i = ∏ M ∈ z.polymers, r M := by
+      rw [prod_coe_sort, wordFactors, prod_disjSum]
+      simp [c, toConstituents]
+    rw [← hp, ← smul_eq_mul, ← ContinuousMultilinearMap.map_smul_univ]
+    refine congrArg (h.2.word τ u) (funext ?_)
+    rintro ⟨W | M, _⟩
+    · exact (one_smul ℂ (y W)).symm
+    · rfl
+  · exact (mul_zero _).symm
+
+end PreGroupingTerm
+
+namespace StepGroup
+
+variable [DecidableEq (TermConstituent γ t.label.ord_le hk)]
+
+/-- The word of the base in [WL] `prop:regrouping` is precisely the word over
+`insertionFactors`. The marked tensors see neither links nor vacuum occurrences. -/
+theorem IsCompatibleFamily.word_base (ha : IsCompatibleFamily 𝔄) :
+    word F τ u y H (ofConstituents γ _ hk ((𝔄.image constituents).sup id)).base =
+      ha.isArcFamily_insertionFactors.word τ u
+        (fun i ↦ familyFactorTensor y (fun M ↦ H M.withoutCarriers) i.1) := by
+  classical
+  have hm : ↑(ofConstituents γ _ hk ((𝔄.image constituents).sup id)).base.members ⊆ F.groups := by
+    rw [base_members]
+    intro W hW
+    obtain ⟨s, hs, hw⟩ := mem_sup.1 (mem_ofConstituents_members.1 hW)
+    obtain ⟨A, -, rfl⟩ := mem_image.1 hs
+    exact A.mem_groups W hw
+  have hi : ∀ i, factorIntervals (γ := γ) (t := t) (hk := hk)
+      (Sum.map id MarkedConstituent.withoutCarriers i) =
+        factorIntervals (γ := γ) (t := t) (hk := hk) i :=
+    by rintro (W | M) <;> rfl
+  have h := ha.isArcFamily_insertionFactors
+  have he := (wordFactors_base (ofConstituents γ _ hk ((𝔄.image constituents).sup id))).trans
+    (congrArg (image (Sum.map id MarkedConstituent.withoutCarriers)) ha.wordFactors_ofConstituents)
+  exact (word_eq_of_wordFactors_eq τ u y H hm he (h.image hi)).trans
+    (h.word_image hi τ u (familyFactorTensor y (fun M ↦ H M.withoutCarriers))
+      (familyFactorTensor y H) (by rintro (W | M) _ <;> rfl))
+
+/-- Pass from the regrouped sum over constituent sets to the sum of insertion words
+([WL] `eq:regrouped`). The hypothesis is the conclusion of
+`DressedLoopForm.IsDressed.hasSum_regrouping_of_sizeBound` for `PreGroupingTerm.word`
+when `φ, φ₀` are the cluster weights and `r` is the reference exponential. -/
+theorem hasSum_word_insertion
+    (hτ : ∀ c (x y : Matrix (Fin (d c)) (Fin (d c)) ℂ), τ c (x * y) = τ c (y * x))
+    (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
+    (r : Finset (C.pi (k + 1) hk).Idx → ℂ) {a : ℂ}
+    (hs : HasSum (fun 𝔉 : {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk)) //
+          IsGroupFamily F.Incompatible (fun W V ↦ ¬F.Incompatible W V)
+            (IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P)) 𝔉} ↦
+        (∏ s ∈ 𝔉.1, termFactor (linkFactor φ φ₀) (vacuumOccurrenceFactor φ₀) F.clusterNumber s) *
+          ((∏ M ∈ (ofConstituents γ _ hk (𝔉.1.sup id)).polymers, r M) *
+            word F τ u y H (ofConstituents γ _ hk (𝔉.1.sup id)).base)) a) :
+    HasSum (fun 𝔄 : {𝔄 : Finset (StepGroup hk F P) // IsCompatibleFamily 𝔄} ↦
+      𝔄.2.isArcFamily.word τ u fun A ↦
+        A.1.insertion φ φ₀ u y (fun M ↦ r M.polymer • H M.withoutCarriers)) a := by
+  let f (𝔄 : {𝔄 : Finset (StepGroup hk F P) // IsCompatibleFamily 𝔄}) :
+      {𝔉 : Finset (Finset (TermConstituent γ t.label.ord_le hk)) //
+        IsGroupFamily F.Incompatible (fun W V ↦ ¬F.Incompatible W V)
+          (IsTerm F.Incompatible F.IsReferenceCluster (Cubes.IsCluster P)) 𝔉} :=
+    ⟨𝔄.1.image constituents, 𝔄.2⟩
+  have hf : Function.Injective f := fun _ _ e ↦ Subtype.ext
+    (image_injective constituents_injective (congrArg Subtype.val e))
+  refine ((hf.hasSum_iff ?_).2 hs).congr_fun ?_
+  · intro 𝔉 h𝔉
+    have hm : ¬↑(ofConstituents γ _ hk (𝔉.1.sup id)).base.members ⊆ F.groups := by
+      intro hm
+      obtain ⟨𝔄, ⟨ha, he⟩, -⟩ := existsUnique_isCompatibleFamily 𝔉.2 hm
+      exact h𝔉 ⟨⟨𝔄, ha⟩, Subtype.ext he⟩
+    rw [word_eq_zero_of_not_subset _ _ _ _ hm, mul_zero, mul_zero]
+  · rintro ⟨𝔄, ha⟩
+    dsimp only [Function.comp_apply, f]
+    refine (ha.word_insertion_of_cyclic τ hτ φ φ₀ u y
+      (fun M ↦ r M.polymer • H M.withoutCarriers)).trans ?_
+    rw [ha.termFactor_biUnion, prod_image constituents_injective.injOn, ← prod_coe_sort 𝔄]
+    refine congrArg (_ * ·) ?_
+    exact (ha.word_base τ u y (fun M ↦ r M.polymer • H M)).symm.trans
+      (word_smul_marked τ u y H _ r)
+
+end StepGroup
+
+end CoreLean.WilsonLoop

@@ -23,8 +23,8 @@ to complete the form.
   scalars with these bounds. `IsFullyDressedAtEndpoint.withScalars` preserves the endpoint choice.
 * `InductiveStepData.hasFlatPart_of_isFullyDressed` proves the exponential identity of a flat
   part given the logarithms and membership in the strong class with the new scalars.
-* `IsRegroupedForm.exists_isNewForm_of_lastScalarBound` obtains this membership from the scalar
-  bounds and completes a regrouped form.
+* `IsRegroupedForm.hasFlatPart_of_lastScalarBound` gives the flat part of a regrouped form.
+  `IsRegroupedForm.exists_isNewForm_of_lastScalarBound` uses it to complete the form.
 
 ## References
 
@@ -178,11 +178,26 @@ theorem hasFlatPart_of_exp_eq {F : D.NewForm} (hlast : ∀ X, F.localTerm (Fin.l
     (hr : Complex.exp r = D.recoveredStepFactor) : D.HasFlatPart F :=
   hasFlatPart_of_isFullyDressed hlast hd.toIsFullyDressed hΞ hr
 
-/-- **Completing a regrouped form** ([WL] `eq:scalar-bounds`, `eq:step-identity`). The regrouped
-form is assumed here (expected from `eq:regrouped`). Its membership at zero scalars supplies
-the other clauses of the strong class. The bounds on the chosen scalars and the two logarithm
-identities are assumed here (expected from `thm:flat-part`, `prop:r-flat-part` and
-`eq:recover-step`). -/
+/-- **The flat part of a regrouped form** ([WL] `eq:step-identity`). Regrouping is assumed
+here (expected from `eq:regrouped`), as are the last scalar bounds of `eq:scalar-bounds`
+(expected from `eq:step-remainder` and `lem:term-bound`) and the two logarithm identities
+(expected from `thm:flat-part`, `prop:r-flat-part` and `eq:recover-step`). -/
+theorem IsRegroupedForm.hasFlatPart_of_lastScalarBound {F : D.NewForm}
+    (hF : D.IsRegroupedForm F)
+    {ℓ r : ℂ}
+    {e : Multiset (TaggedGroup (Z.setting.cubeSystem.groupGrid D.newTerm.label.ord_le (Fin.last n))
+      (Z.setting.loopPath D.isLevel.le E) ℕ) → ℂ}
+    (he : FullDressedLoopForm.IsLastScalarBound D.newTerm
+      (Z.setting.loopPath D.isLevel.le E) c.toDressedLoopConstants
+      (Z.setting.runBounds c Z.run.x E (n + 1)) (F.constant + ℓ - r) e)
+    (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
+    (hr : Complex.exp r = D.recoveredStepFactor) :
+    D.HasFlatPart F :=
+  hasFlatPart_of_isFullyDressed hF.localTerm_last (hF.isFullyDressed.withScalars he) hΞ hr
+
+/-- **Completing a regrouped form** ([WL] `eq:step-identity`). The regrouped form is assumed
+here (expected from `eq:regrouped`), as are the scalar bounds of `eq:scalar-bounds` and the
+two logarithm identities in `IsRegroupedForm.hasFlatPart_of_lastScalarBound`. -/
 theorem IsRegroupedForm.exists_isNewForm_of_lastScalarBound {F : D.NewForm}
     (hF : D.IsRegroupedForm F)
     {ℓ r : ℂ}
@@ -194,8 +209,7 @@ theorem IsRegroupedForm.exists_isNewForm_of_lastScalarBound {F : D.NewForm}
     (hΞ : Complex.exp (ℓ + ∑' X, e X) = F.referenceGas.partitionFunction)
     (hr : Complex.exp r = D.recoveredStepFactor) :
     ∃ a e, D.IsNewForm (F.withScalars a e) :=
-  exists_newForm_of_isRegroupedForm hF
-    (hasFlatPart_of_isFullyDressed hF.localTerm_last (hF.isFullyDressed.withScalars he) hΞ hr)
+  exists_newForm_of_isRegroupedForm hF (hF.hasFlatPart_of_lastScalarBound he hΞ hr)
 
 end ParameterConstants.ChainRunSetting.InductiveStepData
 
