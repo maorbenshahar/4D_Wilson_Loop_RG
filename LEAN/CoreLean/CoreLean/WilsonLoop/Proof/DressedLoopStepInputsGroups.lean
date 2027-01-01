@@ -44,6 +44,7 @@ public import CoreLean.WilsonLoop.Proof.ProductionConstant
 import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
+import CoreLean.WilsonLoop.Proof.RetainedMarks
 import CoreLean.WilsonLoop.Proof.StepCountTotals
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
@@ -666,6 +667,18 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.IsCommonFlatTerm.lift_of_parent
   trivial
 
+/-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The key
+along which the terms of a run with first-class components are summed: the label and the marks
+without those of the first class, from which the next operation reads its components. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
+  have _ := @RunData.retainedKey
+  have _ := @StepFrame.operationIndex_eq_retainedMark
+  have _ := @RunData.isRemaining_retainedMarks_iff
+  have _ := @RunData.retainedMarks_succ
+  have _ := @RunData.oldComponents_eq_of_label_eq
+  have _ := @IsRunData.oldComponents_retainedMarks
+  trivial
+
 /-! ## Inputs to the inductive step -/
 
 /-- Groups and their production for [WL] `def:groups-of-step` and `prop:regrouping`. -/
@@ -704,6 +717,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
