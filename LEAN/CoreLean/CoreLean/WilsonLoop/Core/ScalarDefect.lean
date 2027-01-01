@@ -14,6 +14,7 @@ import CoreLean.ShortestExists
 import CoreLean.ShortestPaths
 import CoreLean.StepPartsReal
 import CoreLean.WilsonLoop.Core.BondLiftLocality
+import CoreLean.WilsonLoop.Core.SmallOnTransports
 
 /-!
 # The scalar defect on shared cubes
@@ -769,8 +770,7 @@ by the two parts of Supplement `prop:scalar-defect`. -/
 private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c : ℝ, 0 < c ∧ ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
-      ∀ j Q U (α : ℝ), 0 < α → α ≤ c →
-      SmallWith (unitaryGauge (N := N)) s.fine j Q U 0 (2 * α) 0 →
+      ∀ (G : GaugeGroup N) j Q U (α : ℝ), 0 < α → α ≤ c → SmallOn G s.fine j Q U α 0 →
       (∀ x, s.fine.toDomSeq.sc x ≤ j + 1) →
       (∀ t ∈ s.E, ∀ z, dist (s.fine.ef z) t ≤ 10 * sp S.L s.fine.k (j + 1) → z ∈ Q) →
       (∀ y ∈ detB s.fine.toDomSeq, ∀ x,
@@ -783,8 +783,12 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
         ∀ p, (RelativeAverage.trans U (up (hS S) S.mT (S.k + 1) 0 w) (hS S) p :
           Matrix (Fin N) (Fin N) ℂ) ∈ Matrix.unitaryGroup (Fin N) ℂ := by
   obtain ⟨c, hc, hgood⟩ := qgood1_small (unitaryGauge (N := N)) unitaryGauge_isClosed h hh
-  refine ⟨c / 2, by positivity, ?_⟩
-  intro S he s hn j Q U α hα hcα hs hj hQ
+  obtain ⟨d, hd, hu₀⟩ := exists_Wf_mem_unitary_of_smallOn N h hh
+  refine ⟨min (c / 2) d, by positivity, ?_⟩
+  intro S he s hn G j Q U α hα hcα hs hj hQ
+  have hWf := hu₀ s.fine he hn G j Q U α hα.le (hcα.trans (min_le_right _ _)) hs
+  replace hcα := hcα.trans (min_le_left _ _)
+  replace hs := hs.smallWith_of_le (G' := unitaryGauge) G.unitary
   subst h
   obtain ⟨V, hu, hv⟩ := smallWith_gField hs
   have hnear {i : ℕ} (hi : i ≤ j + 1) : sp s.fine.L s.fine.k i ≤ sp s.fine.L s.fine.k (j + 1) :=
@@ -804,26 +808,10 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
           have := Lattices.sp_pos (k := s.fine.k) s.fine.Lpos i
           linarith [hnear hi]))))
   constructor
-  · intro y hy x
-    obtain ⟨hl, hk, hlat, hΩ, -⟩ := detB_facts s.fine hy
-    rcases Nat.eq_zero_or_pos (s.fine.toDomSeq.sc y) with h0 | hp
-    · rw [Wf, dite_eq_left hl]
-      have hzero (i : ℕ) (hi : i = 0) (hl' : InLat s.fine.L i y) :
-          Wlev s.fine U i y hl' x = 1 := by subst i; rfl
-      rw [hzero _ h0, Units.val_one]
-      exact one_mem _
-    have ht := s.fine.Ω_anti hp hΩ
-    have hball (z) (hz : dinf z y ≤ s.fine.L ^ s.fine.toDomSeq.sc y) : z ∈ Q := by
-      apply hQ _ ht
-      rw [WalkFamilies.dist_ef_le_dinf]
-      have h := mul_le_mul_of_nonneg_right (Nat.cast_le (α := ℝ) |>.mpr hz)
-        (eta_pos (k := s.fine.k) s.fine.Lpos).le
-      rw [Nat.cast_pow] at h
-      exact h.trans ((hnear (hj y)).trans (le_mul_of_one_le_left
-        (Lattices.sp_pos S.Lpos _).le (by norm_num)))
-    exact Wf_mem_unitary_of_eqOn s.fine U V hn hu hy
-      (fun μ z hz hz' ↦ (hv μ z (hball _ hz) (hball _ hz')).symm)
-      (hg hk (hj y) V hv 0 _ (by rw [levelPoint_crd s.fine hk hlat]; exact ht)) x
+  · intro y hy
+    refine hWf y hy (hj y) fun hp z hz ↦
+      hQ (s.fine.ef y) (s.fine.Ω_anti hp (detB_facts s.fine hy).2.2.2.1) z (hz.trans ?_)
+    linarith [hnear (hj y), Lattices.sp_pos (k := s.fine.k) s.fine.Lpos (j + 1)]
   · intro μ w hw
     have ht := (s.mem_cast_dir_iff w).1 hw
     have h := hg (i := 1) (Nat.succ_pos _) (by omega) U (fun _ _ _ _ ↦ rfl) μ w ht
@@ -860,8 +848,8 @@ theorem exists_scalarDefectSources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ 
   have hα : 0 < α := by unfold α; positivity
   refine ⟨α, hα, fun aa β ha hβ ↦ ⟨K + 8 + aa, by positivity, ?_⟩⟩
   intro S he s hn hR G j Q U hs hj hQ B v _
-  obtain ⟨hsw, u, A, hu, hA⟩ := hs.exists_unitary_chart
-  obtain ⟨hW, hg⟩ := hr S he s hn j Q U α hα (min_le_left ..) hsw hj hQ
+  obtain ⟨-, u, A, hu, hA⟩ := hs.exists_unitary_chart
+  obtain ⟨hW, hg⟩ := hr S he s hn G j Q U α hα (min_le_left ..) hs hj hQ
   let E := Site.cast (nn_succ_succ (hS S) S.mT S.k 0) ⁻¹' s.dir
   let Y := D0 (aC s.fine) U v
   refine ⟨scalarDefect1 (j := 0) U E Y, scalarBoundarySource U s.dir (aC S) v +
