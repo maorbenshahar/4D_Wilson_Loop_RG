@@ -179,12 +179,6 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
   have he := h.nonneg
   have hN := mul_nonneg (Real.sqrt_nonneg N) he
   have hJ₀ : 0 < J := hJ 0 ▸ vectorBlockSpacing_pos T 0
-  have hRM : 8 * (T.L : ℝ) ^ 2 ≤ ((T.R * T.L ^ T.mM : ℕ) : ℝ) := by
-    have h₁ : T.L ≤ T.L ^ T.mM := Nat.le_self_pow (by have := hE.three_le; omega) _
-    have h₂ : 8 * T.L ^ 2 ≤ T.R * T.L ^ T.mM :=
-      calc 8 * T.L ^ 2 ≤ 12 * T.L * T.L := by nlinarith
-        _ ≤ T.R * T.L ^ T.mM := Nat.mul_le_mul E.hR h₁
-    exact_mod_cast h₂
   have hV : ∀ μ x, T.ef x ∈ ZSigma E.hD m n Yc σ ∨ T.ef (x + unit _ μ) ∈ ZSigma E.hD m n Yc σ →
       ∀ X : Mat, ‖Ad (Φ.U μ x)⁻¹ X‖ ≤ 2 * ‖X‖ := by
     intro μ x hx X
@@ -200,7 +194,8 @@ theorem IsSmallArgumentAt.liftTranspose_le (h : E.IsSmallArgumentAt Yc σ s Φ A
   have key {K : Form2 N (SequenceAverages.N0 T)} {ψ : Form0 N (SequenceAverages.N0 T)}
       {p : Form1 N (SequenceAverages.N0 T)} {M : ℝ} (hM : 0 ≤ M) (hanti) (hK) (hψ) (hp) :=
     retainedTripleSetLiftTranspose_divergence_le (K := K) (ψ := ψ) (p := p) (M := M) hB
-      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hRM hop.bounds hV hM hanti hK hψ hp
+      (half_pos E.hθ) (by linarith [E.hθ]) E.hr hE.eight_mul_sq_le_RM hop.bounds hV
+      hM hanti hK hψ hp
   simp only [hJ] at key
   constructor
   · rw [N0_add_hessOp_eq]

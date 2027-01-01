@@ -55,15 +55,6 @@ private theorem layerOrderThreeNorm_liftTranspose_current_le
     retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
       (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) Φ.J) ≤
         divergenceTransposeConst N ν.L ν.Bs ν.θ (ν.θ / 2) * M := by
-  have hRM : 8 * (S.L : ℝ) ^ 2 ≤ ((S.R * S.L ^ S.mM : ℕ) : ℝ) := by
-    have hL : S.L ≤ S.L ^ S.mM := Nat.le_self_pow (by have := hE.three_le; omega) _
-    have h : 8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM :=
-      calc
-        8 * S.L ^ 2 ≤ 12 * S.L * S.L := by
-          rw [mul_assoc, ← sq]
-          exact Nat.mul_le_mul_right _ (by norm_num)
-        _ ≤ S.R * S.L ^ S.mM := Nat.mul_le_mul E.hR hL
-    exact_mod_cast h
   have hr := E.hr
   rw [num.θ_eq] at hr
   have hθ := ν.θ_pos
@@ -72,7 +63,8 @@ private theorem layerOrderThreeNorm_liftTranspose_current_le
     norm_le_sourceNorm (β := b) hJ _ Φ.U Φ.K Φ.ψ Φ.p hx
   rw [← num.L_eq]
   refine retainedTripleSetLiftTranspose_divergence_le (K := Φ.K) (ψ := Φ.ψ) (p := Φ.p)
-    hB (half_pos hθ) (by linarith) hr hRM hop.bounds ?_ hM (fun μ μ' x _ ↦ hskew μ μ' x)
+    hB (half_pos hθ) (by linarith) hr hE.eight_mul_sq_le_RM hop.bounds ?_ hM
+    (fun μ μ' x _ ↦ hskew μ μ' x)
     (fun μ μ' x hx ↦ ?_) (fun x hx ↦ ?_) fun μ x hx ↦ ?_
   · intro μ x hx X
     have hx' : S.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) := by
