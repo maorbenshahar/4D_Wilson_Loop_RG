@@ -12,6 +12,7 @@ public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
+import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Proof.InsertionTransport
@@ -647,6 +648,17 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   trivial
 
+/-- [WL] `lem:background-averages`, `eq:carried-step`. The groups carried to a term are those of the
+form on its term of origin. The fields of a flat term lift to that term along the chain of common
+flat terms; those made from fresh terms with large-field regions are not covered. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
+  have _ := @RunData.nextFactor_congr
+  have _ := @RunData.noLargeFields_parent_or
+  have _ := @ChainRunSetting.IsPositiveAtFlatAverages.of_parent
+  have _ := @PreCouplingConstants.eventually_exists_chain_isCommonFlatTerm
+  have _ := @ChainRunSetting.IsCommonFlatTerm.lift_of_parent
+  trivial
+
 /-! ## Inputs to the inductive step -/
 
 /-- Groups and their production for [WL] `def:groups-of-step` and `prop:regrouping`. -/
@@ -684,6 +696,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

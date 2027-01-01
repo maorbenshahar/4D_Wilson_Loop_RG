@@ -146,9 +146,11 @@ clauses for the groups made after the step `k` (`hzero`, `hle`, expected from
 `prop:new-deviation`).
 
 The hypothesis `hlift` is needed at the term of `F`, one term for all fields.  For a chain run
-`ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq` gives a term without
-large-field regions whose index may depend on the field, and the uniqueness of this index is not
-proved (it may fail where the `𝐑`-operation acts). -/
+`ParameterConstants.ChainRunSetting.IsCommonFlatTerm.exists_backgroundField_eq` proves it where the
+term of `F` is a common flat term, and `IsCommonFlatTerm.lift_of_parent` at the term of origin of a
+later flat term, if that is a common flat term.  For the other terms of origin it is not proved:
+the `𝐑`-operation also makes flat terms from fresh terms with large-field regions
+(`RunData.noLargeFields_parent_or`). -/
 theorem IsFullyDressed.deviationBounds_of_carries {F : FullDressedLoopForm t γ (d := d)}
     {H : FullDressedLoopForm u γ (d := d)} (hF : F.IsFullyDressed π c bs a hG)
     (hℓ : t.label.NoLargeFields) (h : k ≤ n)
@@ -197,9 +199,11 @@ clauses for the groups made at the step `k + 1` (`hzero`, `hle`, expected from
 `prop:new-deviation`).  No clause of the class is assumed of `H`.
 
 The hypothesis `hlift` is needed at the term of `F`, one term for all fields.  For a chain run
-`ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq` gives a term without
-large-field regions whose index may depend on the field, and the uniqueness of this index is not
-proved (it may fail where the `𝐑`-operation acts). -/
+`ParameterConstants.ChainRunSetting.IsCommonFlatTerm.exists_backgroundField_eq` proves it where the
+term of `F` is a common flat term, and `IsCommonFlatTerm.lift_of_parent` at the term of origin of a
+later flat term, if that is a common flat term.  For the other terms of origin it is not proved:
+the `𝐑`-operation also makes flat terms from fresh terms with large-field regions
+(`RunData.noLargeFields_parent_or`). -/
 theorem deviationBounds_of_carried_and_made {u : CoreTerm C G (k + 1)}
     {F : FullDressedLoopForm t γ (d := d)} {H : FullDressedLoopForm u γ (d := d)}
     (hF : F.IsFullyDressed π c bs a hG) (hℓ : t.label.NoLargeFields)
