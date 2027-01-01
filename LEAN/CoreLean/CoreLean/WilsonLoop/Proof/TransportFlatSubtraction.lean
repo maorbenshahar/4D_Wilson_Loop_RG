@@ -28,8 +28,8 @@ subtraction asks: the covariance law, the value at the trivial pair, holomorphy 
   the covariance law of the transport of a pair and of the tensor of the transports.
 * `IsCovariantInsertion.exists_flatSubtraction_of_norm_le`: the flat subtraction with its bound, for
   any subtracted insertion with the identity as flat value.
-* `InsertionGroup.norm_tprod_transport_le_of_extension`: its bound at a configuration presented by
-  small moves.
+* `InsertionGroup.norm_tprod_transport_le_of_extension_of_intervalMovesLE`: the transport bound
+  for a configuration presented by small moves on the bonds of the intervals.
 * `InsertionGroup.exists_flatSubtraction_transport_of_extension`,
   `InsertionGroup.exists_flatSubtraction_transport_of_subset`,
   `InsertionGroup.exists_flatSubtraction_transport`: the flat subtraction on a group with one
@@ -235,11 +235,41 @@ namespace InsertionGroup
 variable {C : CubeSystem} {N k : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
   {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)}
 
-/-- **The bound of the transports along the intervals of a group** ([WL] `eq:group-product`,
-`cor:production-bound`): at a configuration `V` which is on the bonds of the intervals a move
-`e^{iB¹}⋯e^{iBᵐ}U` of a gauge field, with `Σ_j ‖Bʲ‖ ≤ r L^{-(k+1)}`, the links are in the Zariski
-closure of `G` and the tensor of the transports of `V` has projective norm at most
-`e^{a r n(W)}`, where `2 c_π ≤ a`. -/
+/-- **The transport factor read from the oriented links of `V`** ([WL] `eq:group-product`,
+`cor:production-bound`). On the bonds of the intervals we assume both a presentation
+`V = e^{iB¹}⋯e^{iBᵐ}U` and the move bound `r L^{-(k+1)}` (expected from `def:dressed-loop`(iii)).
+The oriented links there belong to the Zariski closure of `G`, and the tensor of the transports
+has projective norm at most `e^{a r n(W)}` for `2 c_π ≤ a`. -/
+theorem norm_tprod_transport_le_of_extension_of_intervalMovesLE
+    (hk : k + 1 ≤ C.k) {d : κ → ℕ}
+    {π : ∀ i, UnitaryRep G (d i)} (W : InsertionGroup (C.pi (k + 1) hk) γ)
+    {T : ∀ i, (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin (d i)) (Fin (d i)) ℂ}
+    (hT : ∀ i (g : zariskiClosure G.carrier), T i g = (π i).extension g) {a r : ℝ} (ha : 0 ≤ a)
+    (hr : 0 ≤ r) (hπ : ∀ i, 2 * (π i).repConst ≤ a) {V : Config N C.size}
+    (U : GField G C.size) (Bs : List (Form1 N C.size))
+    (hm : W.IntervalMovesLE G Bs (r / C.L ^ (k + 1)))
+    (hV : ∀ I ∈ W.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
+      V b.posCoord.1 b.posCoord.2 =
+        (Bs.map fun B ↦ expU (Complex.I • B b.posCoord.1 b.posCoord.2)).prod *
+          U.toConfig b.posCoord.1 b.posCoord.2) :
+    (∀ I ∈ W.intervals, ∀ b ∈ CyclicArc.elems (γ I.1) I.2,
+      V.val b ∈ zariskiClosure G.carrier) ∧
+    ‖⨂ₜ[ℂ] I : W.intervals,
+        ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (V.val b)).prod‖ ≤
+      Real.exp (a * r * #(W.traversals C.M)) := by
+  have hG := G.lieInput_of_compactSpace
+  refine ⟨fun I hI b hb ↦ (UnitaryRep.bondTransportC_eq_of_extension hG (hT I.1) U Bs V b
+    (hm I hI b hb).1 (hV I hI b hb)).1, ?_⟩
+  have htransport (I : W.intervals) :
+      ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (V.val b)).prod =
+        (π I.1.1).transportC hG U Bs (CyclicArc.elems (γ I.1.1) I.1.2) :=
+    (UnitaryRep.transportC_eq_prod_of_extension hG (hT I.1.1) U Bs V _
+      (fun b hb ↦ (hm I.1 I.2 b hb).1) (hV I.1 I.2)).symm
+  simpa only [htransport] using
+    W.norm_tprod_transportC_intervals_le_of_intervalMovesLE hk π hG U Bs ha hr hπ hm
+
+/-- The interval transport bound of [WL] `eq:group-product`, `cor:production-bound` with the
+move bound and the presentation of `V` given together at each bond. -/
 theorem norm_tprod_transport_le_of_extension (hk : k + 1 ≤ C.k) {d : κ → ℕ}
     {π : ∀ i, UnitaryRep G (d i)} (W : InsertionGroup (C.pi (k + 1) hk) γ)
     {T : ∀ i, (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin (d i)) (Fin (d i)) ℂ}
@@ -256,18 +286,10 @@ theorem norm_tprod_transport_le_of_extension (hk : k + 1 ≤ C.k) {d : κ → �
       V.val b ∈ zariskiClosure G.carrier) ∧
     ‖⨂ₜ[ℂ] I : W.intervals,
         ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (V.val b)).prod‖ ≤
-      Real.exp (a * r * #(W.traversals C.M)) := by
-  have hG := G.lieInput_of_compactSpace
-  refine ⟨fun I hI b hb ↦ (UnitaryRep.bondTransportC_eq_of_extension hG (hT I.1) U Bs V b
-    (hV I hI b hb).1 (hV I hI b hb).2.2).1, ?_⟩
-  have htransport (I : W.intervals) :
-      ((CyclicArc.elems (γ I.1.1) I.1.2).map fun b ↦ T I.1.1 (V.val b)).prod =
-        (π I.1.1).transportC hG U Bs (CyclicArc.elems (γ I.1.1) I.1.2) :=
-    (UnitaryRep.transportC_eq_prod_of_extension hG (hT I.1.1) U Bs V _
-      (fun b hb ↦ (hV I.1 I.2 b hb).1) fun b hb ↦ (hV I.1 I.2 b hb).2.2).symm
-  simp only [htransport]
-  exact W.norm_tprod_transportC_intervals_le hk π hG U Bs ha hr hπ
-    (fun I hI b hb ↦ (hV I hI b hb).1) fun I hI b hb ↦ (hV I hI b hb).2.1
+      Real.exp (a * r * #(W.traversals C.M)) :=
+  W.norm_tprod_transport_le_of_extension_of_intervalMovesLE hk hT ha hr hπ U Bs
+    (fun I hI b hb ↦ ⟨(hV I hI b hb).1, (hV I hI b hb).2.1⟩)
+    fun I hI b hb ↦ (hV I hI b hb).2.2
 
 variable (hk : k + 1 ≤ C.k) (W : InsertionGroup (C.pi (k + 1) hk) γ) (π : κ → Irrep G) (ρ : ℕ)
   (D : Set (PairOn N (W.dependenceSet ρ)))

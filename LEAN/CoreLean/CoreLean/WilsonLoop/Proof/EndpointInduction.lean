@@ -7,7 +7,14 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 
 ## Main definitions
 
-* `IsEndpointFamily` records the choice `θ(W) = ν σ(W)/16` for the forms and their flat witnesses.
+* `IsEndpointForm` represents the carried loop with `θ(W) = ν σ(W)/16` on every group.
+* `HasEndpointFlatRegularPart` places the regular groups in such a form on a flat term.
+* `IsEndpointFamily` requires both properties at every term of a step.
+* `IsEndpointFamily.stepData` builds the step data at a given new index from such a family.
+* `InductiveStepData.HasEndpointInputs` requires an endpoint family at the old step.
+* `InductiveStepData.HasEndpointOutput` asks for a form and a flat witness at the new term.
+* `InductiveStepData.IsEndpointRegroupedForm` combines regrouping, scalar recovery and the
+  endpoint choice on one form.
 * `InductiveStepData.HasEndpointRegrouping` asks for this choice before scalar recovery, both
   on the new term and on a flat term containing its regular groups.
 
@@ -115,6 +122,26 @@ def HasEndpointRegrouping : Prop :=
 
 variable {D}
 
+/-- A regrouped form in [WL] `sec:assembly` transfers to other data for the same construction
+at the same new index. The Lie input is a proof, so its choice is immaterial. -/
+theorem IsRegroupedForm.transfer {F : D.NewForm} (hF : D.IsRegroupedForm F)
+    (D' : Z.InductiveStepData Λ γs c q E n h) (hrg : D.rg = D'.rg) :
+    (D'.withNewIndex D.newIndex).IsRegroupedForm F where
+  localTerm_last := hF.localTerm_last
+  isFullyDressed := hF.isFullyDressed
+  value_eq := by
+    have hv := hF.value_eq
+    unfold oldNormalisation at hv
+    rw [hrg] at hv
+    exact hv
+
+/-- The transfer of a regrouped form also preserves the flat part and the choice of
+exponent in [WL] `sec:assembly`. -/
+theorem IsEndpointRegroupedForm.transfer {F : D.NewForm} (hF : D.IsEndpointRegroupedForm F)
+    (D' : Z.InductiveStepData Λ γs c q E n h) (hrg : D.rg = D'.rg) :
+    (D'.withNewIndex D.newIndex).IsEndpointRegroupedForm F :=
+  ⟨hF.toIsRegroupedForm.transfer D' hrg, hF.hasFlatPart, hF.hasProductionTheta⟩
+
 /-- Scalar recovery in [WL] `eq:recover-step` retains the chosen exponent. -/
 theorem IsEndpointRegroupedForm.exists_endpointForm {F : D.NewForm}
     (hF : D.IsEndpointRegroupedForm F) :
@@ -176,16 +203,29 @@ theorem IsInductiveStepSetting.exists_endpointFamily
     rw [hZ.ensembleStepFactor_succ hκ hn]
     exact (hout i).choose_spec
 
+/-- Assuming the endpoint step, the induction of [WL] `cor:dressed-every-step` supplies
+endpoint inputs for the same construction and new term. -/
+theorem InductiveStepData.exists_endpointStepData (D : Z.InductiveStepData Λ γs c q E n h)
+    (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h),
+      D.HasEndpointInputs → D.HasEndpointOutput) :
+    ∃ D' : Z.InductiveStepData Λ γs c q E n h,
+      D'.HasEndpointInputs ∧ D'.rg = D.rg ∧ D'.newIndex = D.newIndex := by
+  obtain ⟨F, hF⟩ := D.isInductiveStepSetting.exists_endpointFamily
+    D.hasRunRecoveredStepFactorsAt hs D.lieInput n (Nat.le_of_succ_le h)
+  exact ⟨hF.stepData D.isInductiveStepSetting D.hasRunRecoveredStepFactorsAt D.newIndex,
+    hF, rfl, rfl⟩
+
 /-- [WL] `thm:inductive-step` for general input data follows from the endpoint step on the
 same run. No relation between the supplied and constructed old forms is needed. -/
 theorem InductiveStepData.exists_newForm_of_endpoint (D : Z.InductiveStepData Λ γs c q E n h)
     (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h),
       D.HasEndpointInputs → D.HasEndpointOutput) :
     ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  obtain ⟨F, hF⟩ := D.isInductiveStepSetting.exists_endpointFamily
-    D.hasRunRecoveredStepFactorsAt hs D.lieInput n (Nat.le_of_succ_le h)
-  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hs n h
-    (hF.stepData D.isInductiveStepSetting D.hasRunRecoveredStepFactorsAt D.newIndex) hF
+  obtain ⟨D', hin, hrg, hi⟩ := D.exists_endpointStepData hs
+  have hout := hs n h D' hin
+  unfold InductiveStepData.HasEndpointOutput InductiveStepData.newNormalisation at hout
+  rw [hrg, hi] at hout
+  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hout
   exact ⟨A, hA.toIsFullyDressedFormOf, p, hp, A₀, h₀.toIsFullyDressedFormOf, hr⟩
 
 /-- The regrouped witnesses of [WL] `sec:assembly` can be constructed at the same new index
@@ -193,17 +233,12 @@ even if the supplied old forms use different exponents. -/
 theorem InductiveStepData.hasEndpointRegrouping_of_step (D : Z.InductiveStepData Λ γs c q E n h)
     (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h),
       D.HasEndpointInputs → D.HasEndpointRegrouping) : D.HasEndpointRegrouping := by
-  obtain ⟨F, hF⟩ := D.isInductiveStepSetting.exists_endpointFamily (c := c)
-    D.hasRunRecoveredStepFactorsAt (fun j hj A hA ↦ (hs j hj A hA).hasEndpointOutput)
-    D.lieInput n (Nat.le_of_succ_le h)
-  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hs n h
-    (hF.stepData D.isInductiveStepSetting D.hasRunRecoveredStepFactorsAt D.newIndex) hF
-  -- The last local term, the bounds and the value identity ignore the old forms.
-  refine ⟨A, ?_, p, hp, A₀, ?_, hr⟩
-  · exact ⟨⟨hA.localTerm_last, hA.isFullyDressed, hA.value_eq⟩,
-      hA.hasFlatPart, hA.hasProductionTheta⟩
-  · exact ⟨⟨h₀.localTerm_last, h₀.isFullyDressed, h₀.value_eq⟩,
-      h₀.hasFlatPart, h₀.hasProductionTheta⟩
+  obtain ⟨D', hin, hrg, hi⟩ := D.exists_endpointStepData
+    fun j hj A hA ↦ (hs j hj A hA).hasEndpointOutput
+  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hs n h D' hin
+  change (D.withNewIndex D.newIndex).HasEndpointRegrouping
+  rw [← hi]
+  exact ⟨A, hA.transfer D hrg, p, hp, A₀, h₀.transfer D hrg, hr⟩
 
 end ChainRunSetting
 

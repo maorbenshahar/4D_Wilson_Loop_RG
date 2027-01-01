@@ -86,7 +86,8 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong_of_agreeOnClasses
           (nearChart (Φ m).c.hG (C.spacing 0) _ v) ∈
             𝒮 m ((T m).toTorus (((T m).pi (j + 1) hj).unionSites X)))
     (hag : ∀ m, Cover.AgreeOnClasses (S := (Φ m).D₀.toSeqDom)
-      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩ (j + 1) (𝒮 m) (𝒮 (m + 1))
+      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1)
+      (C.isCover_onTorus_succ (a := m) (Φ m).D₀ (Φ (m + 1)).D₀) (j + 1) (𝒮 m) (𝒮 (m + 1))
       (regularTermFamily (Φ m).D₀ (E m) (j + 1))
       (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
     (href : ∀ m, (Φ m).ℓr = ellT C.L (C.mT + m) / 2)
@@ -149,7 +150,8 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL
       (nearPair (C.spacing 0 : ℂ) (((T m).pi (j + 1) hj).unionSites X) v.1 v.2, 1) ∈ 𝔒 m X)
     (hcov : ∀ m, (Φ m).c.IsCovariantFamily hj (E m (j + 1) hj))
     (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
-      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
+      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1)
+      (C.isCover_onTorus_succ (a := m) (Φ m).D₀ (Φ (m + 1)).D₀)
       (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
       (regularTermFamily (Φ m).D₀ (E m) (j + 1))
       (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))

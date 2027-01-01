@@ -3,6 +3,7 @@ module
 public import CoreLean.DivergenceConversion
 public import CoreLean.WilsonLoop.Core.CubeGridDistance
 public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
+public import CoreLean.WilsonLoop.Proof.TouchWidth
 
 /-!
 # The window of a polymer vertex without members — [WL] `lem:cube-set-sizes`(ii)
@@ -83,20 +84,8 @@ theorem Cubes.IsConn.union_biUnion_of_notSim {m : ℕ} {ι : Type*} {s : Finset 
 sum of their diameters"). The width of a set of sites counts the unit cell of a site. -/
 theorem CubeGrid.dinfDiam_unionSites_add_one_le {n : ℕ} [NeZero n] (g : CubeGrid n)
     {X : Finset g.Idx} (hX : Cubes.IsConn X) :
-    dinfDiam (g.unionSites X) + 1 ≤ #X * g.side := by
-  obtain ⟨d, hd⟩ := hX.nonempty
-  have hne : Nonempty (g.unionSites X : Set (Site n)) :=
-    ⟨⟨g.centre d, mem_unionSites.2 ((g.cubeOf_centre d).symm ▸ hd)⟩⟩
-  have hc : ((siteGraph n).induce (g.unionSites X : Set (Site n))).Connected :=
-    ⟨g.isDinfPreconnected_unionSites_of_isConn hX⟩
-  rw [unionSites_eq_biUnion] at hc ⊢
-  refine (dinfDiam_biUnion_le_of_connected _ _ hc).trans ?_
-  rw [← smul_eq_mul]
-  refine sum_le_card_nsmul _ _ _ fun d _ ↦ ?_
-  have : dinfDiam (g.sites d) ≤ g.side - 1 :=
-    dinfDiam_le_iff.2 fun _ hx _ hy ↦ dinf_le_side_sub_one_of_mem_sites hx hy
-  have := g.side_pos
-  omega
+    dinfDiam (g.unionSites X) + 1 ≤ #X * g.side :=
+  hX.isTouchConn.dinfDiam_unionSites_add_one_le
 
 namespace MarkedConstituent
 

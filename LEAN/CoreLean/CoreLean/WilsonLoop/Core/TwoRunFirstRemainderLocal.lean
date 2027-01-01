@@ -33,6 +33,11 @@ only.  The remainder `r₁(X)` at a bond reads `X` and `U^B` on the box of the b
   `TwoRunStep.exists_normA_firstRemainder_le_of_supported`: the norm `‖r₁(X)‖_{1,β}` for a field
   supported in `Z(σ)`, with the factor `(a₀/a_n)^{1-β}` and with the factor `ε_n`.
 * `TwoRunStep.unshift_mem_of_mem`: `T^B` preserves the forms supported in `Z(σ)`.
+* `MultiscaleAverages.firstRemainder_apply_congr`: the remainder at a bond reads the field on the
+  box of the bond.
+* `SeqDom.IsFull.dist_le_of_mem_rowBox`, `SeqDom.IsFull.dist_le_of_mem_layerAverageSupport`: the
+  box of a row lies near the row.
+* `TwoRunStep.exists_norm_Qseq_quadA_row_le_sum`: the kernel of the average `Q^A` at one row.
 * `TwoRunStep.exists_Qseq_quadA_row`: the average `Q^A` at one row reads the form near it.
 * `TwoRunStep.exists_layerNorm_rowsOf_Qseq_le`: the average `Q^A` to the layer in the suprema.
 * `TwoRunStep.IsParameter.normB_unshift_le`, `TwoRunStep.IsParameter.landauValueNorm_unshift_le`:
@@ -137,6 +142,17 @@ theorem WilsonLoop.retainedTripleResponseNorm_le_of_isFull [NeZero N] {S : SeqDo
 
 /-! ### The support of the remainder -/
 
+/-- **The remainder reads the field on the box of its bond** (Core `prop:relative-average`(i)). -/
+theorem MultiscaleAverages.firstRemainder_apply_congr {h m k : ℕ}
+    (U : Config N (nn h m (k + 1) 0)) (a : ℂ) {X X' : Form1 N (nn h m (k + 1) 0)} {μ : Fin 4}
+    {y : Site (nn h m (k + 1) 1)}
+    (hX : ∀ ρ z, BoxBond (up h m (k + 1) 0 y) h μ ρ z → X ρ z = X' ρ z) :
+    firstRemainder U a X μ (y.cast (nn_succ_succ h m k 0)) =
+      firstRemainder U a X' μ (y.cast (nn_succ_succ h m k 0)) := by
+  rw [firstRemainder_apply, firstRemainder_apply,
+    Crem_congr (B := a • X') (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) (fun _ _ _ ↦ rfl)
+      fun ρ z hz ↦ by rw [Pi.smul_apply, Pi.smul_apply, hX ρ z hz]; rfl]
+
 /-- **The remainder reads the field on the box of its bond** (Core `prop:relative-average`(i)): if
 `X` vanishes there, so does `r₁(X)`. -/
 theorem MultiscaleAverages.firstRemainder_apply_eq_zero {h m k : ℕ}
@@ -144,14 +160,7 @@ theorem MultiscaleAverages.firstRemainder_apply_eq_zero {h m k : ℕ}
     {y : Site (nn h m (k + 1) 1)}
     (hX : ∀ ρ z, BoxBond (up h m (k + 1) 0 y) h μ ρ z → X ρ z = 0) :
     firstRemainder U a X μ (y.cast (nn_succ_succ h m k 0)) = 0 := by
-  have e : firstRemainder U a X μ (y.cast (nn_succ_succ h m k 0)) =
-      firstRemainder U a 0 μ (y.cast (nn_succ_succ h m k 0)) := by
-    rw [firstRemainder_apply, firstRemainder_apply,
-      Crem_congr (B := a • 0) (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) (fun _ _ _ ↦ rfl)
-        fun ρ z hz ↦ by
-          rw [Pi.smul_apply, Pi.smul_apply, hX ρ z hz, smul_zero, smul_zero]
-          rfl]
-  rw [e, firstRemainder_zero]
+  rw [firstRemainder_apply_congr U a (X' := 0) hX, firstRemainder_zero]
   rfl
 
 namespace WilsonLoop
@@ -389,35 +398,48 @@ theorem unshift_mem_of_mem (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A
 
 /-! ### The average to the layer -/
 
+/-- On a sequence with one layer, the sites of the box of a row lie within twice the spacing of the
+layer of the beginning of the row (Core `prop:relative-average-order`(ii)). -/
+theorem _root_.CoreLean.Lattices.SeqDom.IsFull.dist_le_of_mem_rowBox {S : SeqDom} {p : ℕ}
+    (h : S.IsFull p) (b : LBond S) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ rowBox S b) :
+    dist (S.ef x) b.1.2.1 ≤ 2 * sp S.L S.k p := by
+  have hd := rowBox_dist S b hx
+  rwa [center, ite_eq_left (by
+    rw [h.scale_eq, h.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _),
+    show b.ac = sp S.L S.k p from congrArg (sp S.L S.k) (h.scale_eq b)] at hd
+
+/-- On a sequence with one layer, the bonds in the support box of a row begin within twice the
+spacing of the layer of the beginning of the row (Core `prop:relative-average-order`(ii)). -/
+theorem _root_.CoreLean.Lattices.SeqDom.IsFull.dist_le_of_mem_layerAverageSupport {S : SeqDom}
+    {p : ℕ} (h : S.IsFull p) (b : LBond S) {e : Site (SequenceAverages.N0 S) × Fin 4}
+    (he : e ∈ layerAverageSupport S b) :
+    dist (S.ef e.1) b.1.2.1 ≤ 2 * sp S.L S.k p :=
+  h.dist_le_of_mem_rowBox b (Xc_subset_rowBox S b (Finset.mem_filter.1 he).2.1)
+
 variable (hG ν) in
-/-- **The average `Q^A` at a row of `Z(σ)`** (Core `prop:relative-average-order`(ii),
+/-- **The kernel of the average `Q^A` at a row of `Z(σ)`** (Core `prop:relative-average-order`(ii),
 `eq:average-kernels`, as used in Supplement `lem:two-run-linearising`): for `α ≤ c` the average of a
-form `Y` of run A at a row `b` of `Z(σ)` reads `Y` at the bonds which begin within `2a_n` of the
-beginning of `b`.  If `a_n‖Y‖ ≤ r` there, then `a_n‖Q^A Y(b)‖ ≤ C r`, and if `Y` has values in `𝔤`
-there, so has `Q^A Y(b)`. -/
-theorem exists_Qseq_quadA_row (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+form `Y` of run A at a row `b` of `Z(σ)` reads `Y` at the bonds of the support box of `b`, with a
+kernel at most `3 L^{-4n}`.  If `Y` has values in `𝔤` there, so has `Q^A Y(b)`. -/
+theorem exists_norm_Qseq_quadA_row_le_sum (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ (Y : Form1 N (SequenceAverages.N0 T.A)) (b : LBond T.A), b.1.2.1 ∈ T.zA Yc σ →
-        (∀ r, 0 ≤ r → (∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing →
-            T.spacing * ‖Y μ x‖ ≤ r) →
-          T.spacing * ‖Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b‖ ≤ C * r) ∧
-        ((∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing → Y μ x ∈ G.lie) →
+        ‖Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b‖ ≤ 3 * (((T.A.L : ℝ) ^ b.1.1) ^ 4)⁻¹ *
+          ∑ e ∈ layerAverageSupport T.A b, ‖Y e.2 e.1‖ ∧
+        ((∀ e ∈ layerAverageSupport T.A b, Y e.2 e.1 ∈ G.lie) →
           Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b ∈ G.lie) := by
   classical
   obtain ⟨c, hc, C, hC, H⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
   obtain ⟨δ, hδ, HQ⟩ := SequenceOperators.exists_Qseq_mem_lie_and_norm_le_of_rowBox hGc hG
     (L := max 3 ν.L) (le_max_left _ _)
-  refine ⟨min c (δ / (C + 1)), by positivity, 24, by norm_num, fun T hT Yc σ s hs Y b hb ↦ ?_⟩
+  refine ⟨min c (δ / (C + 1)), by positivity, fun T hT Yc σ s hs Y b hb ↦ ?_⟩
   have ht := T.spacing_pos
   have ha := a0_pos T.A
   have hbn : b.1.1 = T.n := T.isFullA.scale_eq b
-  have hac : b.ac = T.spacing := by rw [LBond.ac, hbn, spacing]
-  have hdist (x) (hx : x ∈ rowBox T.A b) : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing := by
-    have h := rowBox_dist T.A b hx
-    rwa [center, ite_eq_left (by
-      rw [T.isFullA.scale_eq, T.isFullA.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _), hac] at h
+  have hdist (x) (hx : x ∈ rowBox T.A b) : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing :=
+    T.isFullA.dist_le_of_mem_rowBox b hx
   -- The values and the plaquettes of `Ũ` at the sites of the box of the bond `b`.
   have hbox (x) (hx : x ∈ rowBox T.A b) :=
     H T (hT.trans (min_le_left _ _)) x fun z hz ↦ hs.fine_mem_of_dist_zB (T.zA_subset_zB hs hb) (by
@@ -443,44 +465,67 @@ theorem exists_Qseq_quadA_row (hGc : IsClosed G.mats) :
     · have h₁ := Lattices.sp_pos (k := T.A.k) T.A.Lpos (b.1.1 - 1)
       have h₂ : sp T.A.L T.A.k (b.1.1 - 1) ≤ T.spacing := T.A.sp_mono (by omega)
       gcongr
-  -- Cut `Y` off away from `b`.
+  -- Cut `Y` off outside the support box of `b`.
   let Y' : Form1 N (SequenceAverages.N0 T.A) := fun μ x ↦
-    if dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing then Y μ x else 0
+    if (x, μ) ∈ layerAverageSupport T.A b then Y μ x else 0
   have hQ := HQ T.A (by rw [T.L_eq]; have := T.L_eq; have := T.twelve_le_L; omega) U' hU' b
     (hbn ▸ T.one_le_n) hplaq Y'
+  have hval (e) (he : e ∈ layerAverageSupport T.A b) : Y' e.2 e.1 = Y e.2 e.1 := ite_eq_left he
   have hcongr : Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b =
       Qseq T.A (fun _ ↦ True) lg U' Y' b := by
-    have hX {e} (he' : e ∈ SFBounds.Bq T.A b.scale (initialFine T.A b) b.1.2.2) :
-        e.1 ∈ rowBox T.A b := Xc_subset_rowBox T.A b (Finset.mem_filter.1 he').2.1
+    have hX {e} (he' : e ∈ layerAverageSupport T.A b) : e.1 ∈ rowBox T.A b :=
+      Xc_subset_rowBox T.A b (Finset.mem_filter.1 he').2.1
     have hn := fun l (hl : l < T.A.k) ↦ RetainedInteriorAveragesStep.level_size T.A hl
     rw [qseq_rowIndex, qseq_rowIndex]
     exact (Qat_congr_config_active T.A hn Y (rowIndex_mem T.A b) fun e he' ↦
       he _ (hX he') _).trans (SFBounds.Qat_congrB_active T.A hn U' Y Y' (rowIndex_mem T.A b)
-        fun e he' ↦ (ite_eq_left (hdist _ (hX he'))).symm)
+        fun e he' ↦ (hval e he').symm)
   rw [hcongr]
-  refine ⟨fun r hr hY ↦ ?_, fun hY ↦ hQ.1 fun μ x ↦ ?_⟩
-  · have hval (μ x) : T.spacing * ‖Y' μ x‖ ≤ r := by
-      by_cases hx : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing
-      · simpa only [Y', ite_eq_left hx] using hY μ x hx
-      · simpa only [Y', ite_eq_right hx, norm_zero, mul_zero] using hr
-    have hLn : (0 : ℝ) < ((T.A.L : ℝ) ^ b.1.1) ^ 4 := by have := T.A.Lpos; positivity
-    have hsum : T.spacing *
-        ∑ e ∈ SFBounds.Bq T.A b.1.1 (initialFine T.A b) b.1.2.2, ‖Y' e.2 e.1‖ ≤
-          8 * ((T.A.L : ℝ) ^ b.1.1) ^ 4 * r := by
-      rw [Finset.mul_sum]
-      refine (Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hval e.2 e.1).trans ?_
-      rw [nsmul_eq_mul]
-      exact mul_le_mul_of_nonneg_right (mod_cast
-        SFBounds.card_Bq T.A b.2.1 (initialFine_inLat T.A b) b.1.2.2) hr
-    refine (mul_le_mul_of_nonneg_left hQ.2 ht.le).trans ?_
-    rw [mul_left_comm]
-    refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq ?_
-    generalize ((T.A.L : ℝ) ^ b.1.1) ^ 4 = K at hLn ⊢
-    field_simp
-    ring
-  · by_cases hx : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing
-    · simpa only [Y', ite_eq_left hx] using hY μ x hx
-    · simpa only [Y', ite_eq_right hx] using G.zero_mem_lie
+  refine ⟨hQ.2.trans_eq (congrArg _ (Finset.sum_congr rfl fun e he' ↦ by rw [hval e he'])),
+    fun hY ↦ hQ.1 fun μ x ↦ ?_⟩
+  by_cases hx : (x, μ) ∈ layerAverageSupport T.A b
+  · simpa only [Y', ite_eq_left hx] using hY _ hx
+  · simpa only [Y', ite_eq_right hx] using G.zero_mem_lie
+
+variable (hG ν) in
+/-- **The average `Q^A` at a row of `Z(σ)`** (Core `prop:relative-average-order`(ii),
+`eq:average-kernels`, as used in Supplement `lem:two-run-linearising`): for `α ≤ c` the average of a
+form `Y` of run A at a row `b` of `Z(σ)` reads `Y` at the bonds which begin within `2a_n` of the
+beginning of `b`.  If `a_n‖Y‖ ≤ r` there, then `a_n‖Q^A Y(b)‖ ≤ C r`, and if `Y` has values in `𝔤`
+there, so has `Q^A Y(b)`. -/
+theorem exists_Qseq_quadA_row (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ (Y : Form1 N (SequenceAverages.N0 T.A)) (b : LBond T.A), b.1.2.1 ∈ T.zA Yc σ →
+        (∀ r, 0 ≤ r → (∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing →
+            T.spacing * ‖Y μ x‖ ≤ r) →
+          T.spacing * ‖Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b‖ ≤ C * r) ∧
+        ((∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing → Y μ x ∈ G.lie) →
+          Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b ∈ G.lie) := by
+  obtain ⟨c, hc, H⟩ := exists_norm_Qseq_quadA_row_le_sum hG ν hGc
+  refine ⟨c, hc, 24, by norm_num, fun T hT Yc σ s hs Y b hb ↦ ?_⟩
+  obtain ⟨hQ, hlie⟩ := H T hT Yc σ s hs Y b hb
+  refine ⟨fun r hr hY ↦ ?_, fun hY ↦ hlie fun e he ↦
+    hY _ _ (T.isFullA.dist_le_of_mem_layerAverageSupport b he)⟩
+  have ht := T.spacing_pos
+  have hLn : (0 : ℝ) < ((T.A.L : ℝ) ^ b.1.1) ^ 4 := by have := T.A.Lpos; positivity
+  have hsum : T.spacing * ∑ e ∈ layerAverageSupport T.A b, ‖Y e.2 e.1‖ ≤
+      8 * ((T.A.L : ℝ) ^ b.1.1) ^ 4 * r := by
+    rw [Finset.mul_sum]
+    refine (Finset.sum_le_card_nsmul (layerAverageSupport T.A b)
+      (fun e ↦ T.spacing * ‖Y e.2 e.1‖) r fun e he ↦
+        hY e.2 e.1 (T.isFullA.dist_le_of_mem_layerAverageSupport b he)).trans ?_
+    have hcard : (layerAverageSupport T.A b).card ≤ 8 * (T.A.L ^ b.1.1) ^ 4 :=
+      SFBounds.card_Bq T.A b.2.1 (initialFine_inLat T.A b) b.1.2.2
+    rw [nsmul_eq_mul]
+    exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hr
+  refine (mul_le_mul_of_nonneg_left hQ ht.le).trans ?_
+  rw [mul_left_comm]
+  refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq ?_
+  generalize ((T.A.L : ℝ) ^ b.1.1) ^ 4 = K at hLn ⊢
+  field_simp
+  ring
 
 variable (hG ν) in
 /-- **The average `Q^A` to the layer in the suprema** (Core `prop:relative-average-order`(ii),

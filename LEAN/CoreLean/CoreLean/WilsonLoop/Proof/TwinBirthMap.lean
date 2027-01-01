@@ -415,19 +415,22 @@ theorem firstSites_operationIndex :
       Label.isFirstClass_operationAnswers_iff (hp q hq)]
     exact hX
 
+/-- A treatment preserves the answer about `Λ` at every slot (Core `lem:operation-gluing`). -/
+theorem inΛ_operationIndex (q : C.HistorySlot n hn) :
+    HistoryMark.inΛ (ℓ.operationIndex .historyMark 𝔥 p q) = HistoryMark.inΛ (𝔥 q) := by
+  rw [Label.operationIndex, Function.map_piecewiseFamily HistoryMark.inΛ]
+  exact Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl
+
 /-- A treatment preserves all step answers (Core `lem:operation-gluing`). -/
 theorem stepSites_operationIndex (j : ℕ) :
     stepSites (ℓ.operationIndex .historyMark 𝔥 p) j = stepSites 𝔥 j := by
-  have h (q) : HistoryMark.inΛ (ℓ.operationIndex .historyMark 𝔥 p q) = HistoryMark.inΛ (𝔥 q) := by
-    rw [Label.operationIndex, Function.map_piecewiseFamily HistoryMark.inΛ]
-    exact Function.piecewiseFamily_eq (fun _ _ ↦ rfl) fun _ ↦ rfl
   cases j with
   | zero => simp
   | succ j =>
     ext x
     rw [mem_stepSites, mem_stepSites]
     rcases lt_or_ge j n with hj | hj
-    · rw [markAt_succ_of_lt hj, markAt_succ_of_lt hj, h]
+    · rw [markAt_succ_of_lt hj, markAt_succ_of_lt hj, inΛ_operationIndex]
     · rw [markAt_succ_of_le hj, markAt_succ_of_le hj]
 
 include hS hp in
