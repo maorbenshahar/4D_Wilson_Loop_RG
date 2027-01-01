@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
@@ -12,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
+import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -56,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
+import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
@@ -69,12 +72,15 @@ import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
+import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
 import CoreLean.WilsonLoop.Proof.TransportStopping
+import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordProductionDomain
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -101,6 +107,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True :=
 by [WL] `lem:infinite-volume`(ii) once the construction choices agree. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_families_on_covers : True := by
   have _ := @HistoryRun.agree_and_freshAgree
+  trivial
+
+/-- The first family on one torus and its coefficient (Core `thm:step-density`(ii),
+[WL] `lem:zero-coupling-family`). -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_first_family : True := by
+  have _ := @TorusStep.HasLevelStepFamilies.regularity_pos
+  have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
+  have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
+  have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   trivial
 
 /-- Start at order zero, then recover each step from the preceding orders with its
@@ -136,6 +151,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- all members with `X^+_W ⊆ X`, and bounds the product of their insertions by the sizes at the
   -- production or, on the torus at a real point, by the norms of the step.
   have _ := @movedPair_mem_production_and_prod_le.{0, 0}
+  -- Together, for the old word at the outer variables `0`: under `eq:expansion-condition` the
+  -- moved pairs lie in the production sets of all members for every parameter of
+  -- `eq:parameter-expansion`, and the insertions are analytic there, as the expansion asks.
+  have _ := @ChainRunSetting.mapsToProduction_and_analyticOnMovedPairs.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
@@ -275,9 +294,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
 traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
-tail clause from a step to the next. -/
+tail clause from a step to the next.  `prop:carried-real`(i): a group of an
+earlier form whose insertion the later form keeps satisfies `eq:per-insertion` at the later
+background, which is that of a flat term of the earlier order. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @TermGroup.exists_stepReachIndex_le.{0}
+  -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
+  -- earlier field with the same background, then the inequality and the vanishing of the earlier
+  -- form. The new form must have the insertion of the earlier one at the group.
+  have _ := @ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq
+  have _ := @ParameterConstants.ChainRunSetting.perInsertion_le_of_carried.{0}
   trivial
 
 /-- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,
@@ -298,6 +324,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  -- Choose `S_W` as the supremum over `eq:production-space` plus `|c_W|`, and `b_W` from it,
+  -- before the new form is in the class. One majorant then bounds the sums with both sizes.
+  have _ := @FullDressedLoopForm.restrict_mem_productionSpace_of_made.{0}
+  have _ := @FullDressedLoopForm.madeSize_bounds_of_productionSup.{0}
+  have _ := @FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
@@ -489,6 +520,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
   have _ := @InsertionGroup.toTaggedGroup.{0, 0}
   have _ := @InsertionGroup.geomSize_toTaggedGroup.{0, 0}
+  -- the groups of the step have distinct tags if the old form has countably many groups (at an
+  -- ordinary step): the injective choice of the tagged groups of the next form
+  have _ := @StepGroup.exists_injective_toTaggedGroup.{0}
+  -- the groups "at `p`" of `eq:size-bound`, read on the tagged groups: the exclusion of the single
+  -- old members stays a condition on the constituents
+  have _ := @StepGroup.isMadeAt_iff_toTaggedGroup.{0}
   trivial
 
 /-! ## The run and its coefficients -/
@@ -633,6 +670,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   -- Compare the values at the trivial pair in the common normalisation
   -- ([WL] `eq:constant-difference`).
   have _ := @StepFrame.Run.exists_hasTrivialValueBounds
+  -- The two numerical bounds at the trivial pair for [WL] `eq:constant-difference`.
+  have _ := @StepFrame.IsFor.trivialPair_regular_collection
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
@@ -724,6 +763,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_history : True := by
 theorem dressedLoopStepInputs_runs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_families_on_covers
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_first_family
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_history_prefixes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_localisation_radii

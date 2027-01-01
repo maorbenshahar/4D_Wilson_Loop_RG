@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
+import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.TwistForms
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.TwoSlices
 import CoreLean.WilsonLoop.GaugeGroup.Connected
@@ -153,41 +154,9 @@ theorem divergenceFormsOn_of_univ {S : SeqDom} [NeZero (hS S)] [NeZero S.mT]
     (h : T.IsFormOf G a V Finset.univ J)
     (hs : T.IsOfSizeOn (S := ChangeOfBase.grid (hS S) S.mT S.k) V Finset.univ Finset.univ j β γ)
     (hG : G.LieInput) (X : Set (Tor (ellT S.L S.mT))) :
-    DivergenceFormsOn S hG β X V j γ (T.secondEntry (aC S) V) T.K T.ψ T.p := by
-  have hj := Lattices.sp_pos (k := S.k) S.Lpos j
-  have hγ := hs.nonneg (Finset.mem_univ 0) (Finset.mem_univ _)
-  have he := ChangeOfBase.grid_spacing_seq S j
-  have hL : (ChangeOfBase.grid (hS S) S.mT S.k).L = S.L := (L_eq S).symm
-  have hX : fineSet S X ⊆ (Finset.univ : Finset (Site (SequenceAverages.N0 S))) :=
+    DivergenceFormsOn S hG β X V j γ (T.secondEntry (aC S) V) T.K T.ψ T.p :=
+  h.divergenceFormsOn_of_subset hs (hs.nonneg (Finset.mem_univ 0) (Finset.mem_univ _)) hG
     fun _ _ ↦ Finset.mem_univ _
-  have sup {ι : Type} [Finite ι] {P : ι → Prop} {f : ι → ℝ} {k : ℕ}
-      (hu : ∀ i, P i → (ChangeOfBase.grid (hS S) S.mT S.k).spacing j ^ k * f i ≤ γ) :
-      sp S.L S.k j ^ k * supOn P f ≤ γ := by
-    rw [← le_div_iff₀' (pow_pos hj k)]
-    refine (supOn_le_iff (by positivity)).2 fun i hi ↦ ?_
-    rw [le_div_iff₀' (pow_pos hj k), ← he]
-    exact hu i hi
-  refine
-    { K_mem := fun μ ν x _ _ ↦ h.K_mem x μ ν (Finset.subset_univ _)
-      ψ_mem := fun x _ ↦ h.ψ_mem x (Finset.mem_univ _)
-      p_mem := fun μ x _ ↦ h.p_mem _ (mem_innerBondsIn_univ (μ, x))
-      eq := fun _ _ _ ↦ rfl
-      K_sup := sup fun ⟨μ, ν, x⟩ _ ↦ hs.K_le x (Finset.mem_univ _) μ ν (Finset.subset_univ _)
-      K_holder := ?_
-      ψ_sup := sup fun x _ ↦ hs.ψ_le x (Finset.mem_univ _) (Finset.mem_univ _)
-      ψ_holder := ?_
-      p_sup := sup fun b _ ↦ hs.p_le b (mem_innerBondsIn_univ b) (Finset.mem_univ _)
-      K_skew := fun μ ν x _ _ ↦ h.K_antisymm x μ ν (Finset.subset_univ _) }
-  · have hK := hs.K_holder
-    rw [he, hL, plaqCell_eq_squareOffsets] at hK
-    rw [← le_div_iff₀' (pow_pos hj 2)]
-    exact hK.holderNormOn_le hX (fun _ ↦ squareOffsets_nonempty _ _)
-      (fun _ ↦ by simp [squareOffsets]) (by positivity) fun _ _ _ hp ↦ hp.2
-  · have hψ := hs.ψ_holder
-    rw [he, hL, siteCell_eq_siteOffsets] at hψ
-    rw [← le_div_iff₀' (pow_pos hj 2)]
-    exact hψ.holderNormOn_le hX (fun _ ↦ siteOffsets_nonempty)
-      (fun _ ↦ by simp [siteOffsets]) (by positivity) fun _ _ _ hp ↦ hp
 
 end WilsonLoop.SecondEntryForms.IsFormOf
 

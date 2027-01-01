@@ -13,9 +13,12 @@ import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalComparison
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
+import CoreLean.WilsonLoop.Core.ChartSourceSupported
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -29,6 +32,8 @@ import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
+import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
+import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
@@ -57,6 +62,7 @@ import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -107,6 +113,7 @@ import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixChange
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.MarkedPrefixIntegral
 import CoreLean.WilsonLoop.Proof.MarkedStageCoordinate
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
@@ -177,6 +184,17 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @TensorDivergence.exists_cellForms_of_tensorFrame
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- Supplement `prop:two-run-gradients`, the two local curvature products.
+  have _ := @gradAction_sub_current_sub_hessOp
+  have _ := @bondProduct_eq_localFormProduct
+  have _ := @card_gradientIndex
+  have _ := @gradientCoeff_mem_lie
+  have _ := @norm_gradientCoeff_le
+  have _ := @norm_gradientCoeff_expansion
+  have _ := @hessOp'_eq_products_on
+  have _ := @hessCommCoeff_mem_lie
+  have _ := @norm_hessCommCoeff_le
+  have _ := @norm_hessRealRemainder_le_on
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
@@ -335,6 +353,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
+  -- For `prop:two-run-parameter-fields`, every step admits the centre `Y` with no parameter
+  -- cubes and gives the signs of the constants in the bounds for both fields.
+  have _ := @TwoRunStep.isParameter_Y
+  have _ := @TwoRunStep.a₅_pos
+  have _ := @TwoRunStep.C₁₉_nonneg
   -- For `eq:two-run-linearising` at the solution of run B, `Y(𝓗^B)` is real and retained.
   have _ := @TwoRunStep.exists_averagedField_mem_lie
   -- The size of `𝓗^A`, for the functions `f^A_□` of `prop:two-run-remainder`(ii).
@@ -363,6 +386,12 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
+  -- For `eq:two-run-gradients`, the component `K^B_{μμ'}` in the Hölder norm of run B: a part
+  -- with a Hölder bound and a part which is small in the supremum, as in `eq:moved-curvature`.
+  have _ := @WalkLocal.retainedTripleSetHolder_le_of_split
+  have _ := @TwoRunStep.a0_fine_mul_pow
+  have _ := @TwoRunStep.ef_mem_plaquettesB
+  have _ := @TwoRunStep.holder_gradientSourceB_le_of_split
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
@@ -528,6 +557,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- Supplement `eq:excess-tests`. The logarithmic coordinate in the shell is the variable of
   -- integration at the marked stage even where its sharp test fails (Core `eq:stage-jacobian`).
   have _ := @MinimiserConstants.IsStageNumbers.stageCoordinate_eq_of_stageStep_mem
+  -- Supplement `eq:excess-tests`, the volume estimate at a marked stage in the old Haar variables:
+  -- the variables are changed through the marked stage only, at fixed exterior bonds, where the
+  -- soft tests up to it do not vanish and its largest logarithm lies in the shell.
+  have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_old_le
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
   -- averages of the two runs over the same Haar variables, with equal transports in the gauge
   -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
@@ -718,6 +751,18 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
   -- on the bonds of `X`.
   have _ := @ChangeOfBase.Data.local_firstAverages_eq
+  -- `lem:regular-real-points`(iii): the correction forms of `lem:change-of-base`(iii) on `X`, with
+  -- the average of the field of the family: the five bounds and the values of the second entry.
+  have _ := @SecondEntryForms.IsFormOf.divergenceFormsOn_of_subset
+  have _ := @SecondEntryForms.IsOfSizeOn.divergenceFormsOn_of_eqOnBondsIn
+  have _ := @ChangeOfBase.Data.secondEntry_avgU_eq
+  have _ := @ChangeOfBase.Data.divergenceFormsOn_twoRunAverage
+  have _ := @ChangeOfBase.Data.divergenceFormsOn_twoRunAverage_quarter
+  have _ := @ChangeOfBase.Data.restrictForm_secondEntry_twoRunAverage_mem_lieC
+  -- `lem:regular-real-points`(iii): the comparison of `lem:change-of-base`(iii) for the averages
+  -- formed from the field, the move and the forms of the family.
+  have _ := @ChangeOfBase.Data.comparison_of_local
+  have _ := @SecondEntryForms.secondEntry_atConfig
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
@@ -864,6 +909,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_scalar_defect_gauge : True := b
 /-- S-lem:chart-source for S-prop:core-minimisers. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_chart_source : True := by
   have _ := @RetainedVariational.chart_source
+  have _ := @RetainedVariational.chart_source_supported
   trivial
 
 /-- S-lem:holder-landau (i') for the Landau induction in S-prop:core-minimisers. -/
