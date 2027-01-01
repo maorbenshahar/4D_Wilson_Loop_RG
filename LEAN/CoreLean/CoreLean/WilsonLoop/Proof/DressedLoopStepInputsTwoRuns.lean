@@ -48,6 +48,7 @@ public import CoreLean.WilsonLoop.Core.StraightFaceLift
 import CoreLean.WilsonLoop.Core.StraightLiftBounds
 import CoreLean.WilsonLoop.Core.StraightLiftConfig
 import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
+import CoreLean.WilsonLoop.Core.StraightLiftLocality
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
@@ -507,6 +508,12 @@ theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
   have _ := @MultiscaleAverages.pairForm1_straightLiftT
   have _ := @MultiscaleAverages.Qstep_straightStepT_one_apply
+  have _ := @MultiscaleAverages.straightLift_gauge
+  have _ := @MultiscaleAverages.straightLift_mem_supportedOn
+  have _ := @MultiscaleAverages.straightLift_apply_congr_of_dinf
+  have _ := @MultiscaleAverages.straightLift_eq_top_of_support
+  have _ := @MultiscaleAverages.exists_norm_lift_defect_le
+  have _ := @MultiscaleAverages.exists_norm_straightLiftT_le
   trivial
 
 /-- Supplement `lem:moved-families` and `lem:product-field` for the moved readings of
@@ -769,6 +776,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_holder_landau : True := by
 theorem exists_isFullyDressedLoop_newLoop_inputs_two_lattice_products : True := by
   have _ := @straightLift_one_apply
   have _ := @isUnitStencil_straightLiftWeight
+  have _ := @isNearTranspose_straightLiftT_one
   have _ := @exists_isNearTranspose_straightLiftT
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
