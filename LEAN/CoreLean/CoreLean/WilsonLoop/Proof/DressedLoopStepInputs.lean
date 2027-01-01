@@ -365,6 +365,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @FullDressedLoopForm.flatCarriedData_carries.{0}
   have _ := @FullDressedLoopForm.tsum_tailCoeff_range_castLE.{0}
   have _ := @FullDressedLoopForm.hasSum_tailCoeff_flatCarriedData_iff.{0}
+  -- [WL] `eq:tail-clause` at the successor. Threshold one gives summability at the traversal.
+  have _ := @DressedLoopForm.deviationTail_zero.{0}
+  have _ := @DressedLoopForm.deviationTail_one.{0}
+  have _ := @tsum_tailCoeff_flatCarriedData_le.{0}
+  have _ := @summable_and_tsum_tailCoeff_flatCarriedData_le.{0}
   -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
   -- earlier field with the same background, then the inequality and the vanishing of the earlier
   -- form. The new form must have the insertion of the earlier one at the group.

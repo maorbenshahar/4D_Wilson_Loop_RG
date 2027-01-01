@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.SumElim
 public import CoreLean.WilsonLoop.Proof.CarriedTail
 public import CoreLean.WilsonLoop.Proof.FlatCarriedData
 public import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
@@ -20,6 +21,8 @@ public import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 * `FullDressedLoopForm.tsum_tailCoeff_range_castLE` identifies the carried contribution.
 * `FullDressedLoopForm.hasSum_tailCoeff_flatCarriedData_iff` identifies the entire tail
   with the disjoint sum in `ParameterConstants.TubeSetting.tsum_carriedTail_add_made_le`.
+* `ParameterConstants.TubeSetting.summable_and_tsum_tailCoeff_flatCarriedData_le`
+  assembles the two tail fields of `IsDressed` from the old form and the made part.
 
 ## Implementation notes
 
@@ -53,30 +56,10 @@ theorem hasSum_iff_castLE {M : Type*} [AddCommMonoid M] [TopologicalSpace M]
     (h : k ≤ n) (hk : k ≤ C.k) (f : TermGroup C γ hn → M) {b : M} :
     HasSum f b ↔ HasSum (Sum.elim (f ∘ castLE h hk hn)
       ({V : TermGroup C γ hn | k < V.1.val + 1}.indicator f)) b := by
-  classical
-  let e := castLE (γ := γ) h hk hn
-  let R := Set.range e
-  -- Split the later type into the old type and the complement of its image.
-  let p := (Equiv.sumCongr (Equiv.ofInjective e e.injective) (Equiv.refl ↥Rᶜ)).trans
-    (Equiv.Set.sumCompl R)
-  -- Include that complement back into the full index type of the second summand.
-  have hj : Function.Injective (Sum.map (@id (TermGroup C γ hk)) (Subtype.val : ↥Rᶜ → _)) :=
-    Function.injective_id.sumMap Subtype.val_injective
-  rw [← p.hasSum_iff, ← hj.hasSum_iff]
-  · apply Iff.of_eq
-    congr 1
-    funext i
-    cases i with
-    | inl W => rfl
-    | inr V =>
-      have hV : k < V.val.1.val + 1 :=
-        lt_of_not_ge fun hv ↦ V.property ((mem_range_castLE h).2 hv)
-      exact (Set.indicator_of_mem (s := {V : TermGroup C γ hn | k < V.1.val + 1}) hV f).symm
-  · rintro (W | V) hi
-    · exact (hi ⟨.inl W, rfl⟩).elim
-    · apply Set.indicator_of_notMem
-      intro hV
-      exact hi ⟨.inr ⟨V, fun hv ↦ not_lt_of_ge ((mem_range_castLE h).1 hv) hV⟩, rfl⟩
+  have hR : (Set.range (castLE (γ := γ) h hk hn))ᶜ =
+      {V : TermGroup C γ hn | k < V.1.val + 1} :=
+    Set.ext fun _ ↦ (not_congr (mem_range_castLE h)).trans not_le
+  rw [← hR, (castLE h hk hn).injective.hasSum_iff_sum_elim f]
 
 /-- Viewing a group at a later order preserves its reach at any fixed traversal and
 scale ([WL] `eq:contraction-first`). -/
@@ -100,6 +83,20 @@ def deviationTail (F : DressedLoopForm t γ (d := d)) (𝔫 : κ × ℕ) (r : �
     {W : TermGroup C γ t.label.ord_le} {𝔫 : κ × ℕ} {r : ℕ} :
     W ∈ F.deviationTail 𝔫 r ↔ W ∈ F.deviationGroups 𝔫 ∧ r ≤ W.stepReachIndex (C.L ^ k) 𝔫 := by
   rfl
+
+/-- At threshold zero the tail of [WL] `eq:tail-clause` contains all deviation groups
+meeting the traversal. -/
+@[simp] theorem deviationTail_zero (F : DressedLoopForm t γ (d := d)) (𝔫 : κ × ℕ) :
+    F.deviationTail 𝔫 0 = F.deviationGroups 𝔫 := by
+  ext W
+  simp
+
+/-- The first threshold in [WL] `eq:tail-clause` still includes every deviation group
+meeting the traversal, as required by `IsDressed.summable_tailCoeff`. -/
+@[simp] theorem deviationTail_one (F : DressedLoopForm t γ (d := d)) (𝔫 : κ × ℕ) :
+    F.deviationTail 𝔫 1 = F.deviationGroups 𝔫 := by
+  ext W
+  exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, W.one_le_stepReachIndex h.2⟩⟩
 
 /-- The weight of [WL] `eq:tail-clause` is unchanged when the coefficient `b_W` is kept
 fixed as in `def:dressed-loop`(ii). The equality is assumed here for arbitrary forms and
@@ -220,5 +217,65 @@ theorem hasSum_tailCoeff_flatCarriedData_iff {b : ℝ} :
   rw [heq]
 
 end FullDressedLoopForm
+
+namespace ParameterConstants.TubeSetting
+
+variable {L j₀ : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {x : ℕ → ℝ}
+  {c : DressedRunConstants Λ PC.A₁ PC.p₀} {E : Ensemble (S.cubeSystem.cellNum j₀) G}
+  {t : CoreTerm S.cubeSystem G k} {u : CoreTerm S.cubeSystem G (k + 1)}
+  {γ : κ → List (Bond S.cubeSystem.size)} [Fintype κ] {π : ∀ i, UnitaryRep G (d i)}
+  {a : ℂ} {hG : G.LieInput} {F : FullDressedLoopForm t γ (d := d)}
+  (A : FullDressedLoopForm u γ (d := d)) {T : Set (TermGroup S.cubeSystem γ t.label.ord_le)}
+  (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E k) a hG)
+  (hx : S.tube.IsHistory S.K (k + 1) x) (hPC : PC.toConstructionExponents.IsStageZero)
+  (hk : k + 1 ≤ S.k) (hL : 12 ≤ L) (hT : T ⊆ F.groups) (hF : F.attached = ∅) (𝔫 : κ × ℕ)
+
+include h hx hPC hk hL hT hF
+
+/-- [WL] `eq:deviation-recursion`, `eq:recursion-fixed-point` for the flat successor
+of a dressed form without attached groups, with any selection `T` of old groups.
+Summability and the bound with constant `Cχ / 2` for the newly made part are assumed
+here (expected from `eq:new-tail` and `sec:large-field-step`, including the operation). -/
+theorem tsum_tailCoeff_flatCarriedData_le {r : ℕ} (hr : 1 ≤ r)
+    (hs : Summable ((A.madeGroups ∩ (F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+      (A.tailCoeff c.toDressedLoopConstants)))
+    (hm : ∑' V, (A.madeGroups ∩ (F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+      (A.tailCoeff c.toDressedLoopConstants) V ≤ c.Cχ / 2 * S.tailUnit c x (k + 1) r) :
+    Summable (((F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+      ((F.flatCarriedData A T).tailCoeff c.toDressedLoopConstants)) ∧
+    ∑' V, ((F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+      ((F.flatCarriedData A T).tailCoeff c.toDressedLoopConstants) V ≤
+        c.Cχ * S.tailUnit c x (k + 1) r := by
+  obtain ⟨hsum, hle⟩ := tsum_carriedTail_add_made_le h hx hPC hk hL 𝔫 hr
+    (A := T ∩ F.carriedTail 𝔫 r) Set.inter_subset_right hs hm
+  have htail := (F.hasSum_tailCoeff_flatCarriedData_iff A hT hF _ 𝔫 r).2 hsum.hasSum
+  exact ⟨htail.summable, htail.tsum_eq.le.trans hle⟩
+
+/-- The two tail fields of `IsDressed` for the flat successor in [WL] `thm:inductive-step`,
+with `eq:tail-clause` in the units of `runBounds`. As in `tsum_tailCoeff_flatCarriedData_le`,
+the earlier form has no attached groups. Summability at this traversal and the bound with
+constant `Cχ / 2` at every positive threshold are assumed here for the made part (expected
+from `eq:new-tail` and `sec:large-field-step`). -/
+theorem summable_and_tsum_tailCoeff_flatCarriedData_le
+    (hs : Summable ((A.madeGroups ∩ (F.flatCarriedData A T).deviationGroups 𝔫).indicator
+      (A.tailCoeff c.toDressedLoopConstants)))
+    (hm : ∀ r : ℕ, 1 ≤ r →
+      ∑' V, (A.madeGroups ∩ (F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+        (A.tailCoeff c.toDressedLoopConstants) V ≤ c.Cχ / 2 * S.tailUnit c x (k + 1) r) :
+    Summable (((F.flatCarriedData A T).deviationGroups 𝔫).indicator
+      ((F.flatCarriedData A T).tailCoeff c.toDressedLoopConstants)) ∧
+    ∀ r : ℕ, 1 ≤ r →
+      ∑' V, ((F.flatCarriedData A T).deviationTail 𝔫 r).indicator
+        ((F.flatCarriedData A T).tailCoeff c.toDressedLoopConstants) V ≤
+          (S.runBounds c x E (k + 1)).devCoeff * ((S.cubeSystem.L ^ (k + 1) : ℕ) : ℝ) ^ 2 *
+            tailSum c.tailRate r := by
+  have hs' (r : ℕ) := hs.indicator {V | r ≤ V.stepReachIndex (S.cubeSystem.L ^ (k + 1)) 𝔫}
+  simp only [Set.indicator_indicator, Set.inter_comm _ (A.madeGroups ∩ _), Set.inter_assoc] at hs'
+  have htail (r : ℕ) (hr : 1 ≤ r) :=
+    tsum_tailCoeff_flatCarriedData_le A h hx hPC hk hL hT hF 𝔫 hr (hs' r) (hm r hr)
+  refine ⟨?_, fun r hr ↦ (htail r hr).2.trans_eq (Cχ_mul_tailUnit E)⟩
+  simpa only [DressedLoopForm.deviationTail_one] using (htail 1 le_rfl).1
+
+end ParameterConstants.TubeSetting
 
 end CoreLean.WilsonLoop
