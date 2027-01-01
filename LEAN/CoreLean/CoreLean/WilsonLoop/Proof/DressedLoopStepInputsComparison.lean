@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
+import CoreLean.WilsonLoop.Proof.PairMixedShells
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
@@ -159,6 +160,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.lf_comparison_of_exponents
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
+  have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_mixed_tests
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
