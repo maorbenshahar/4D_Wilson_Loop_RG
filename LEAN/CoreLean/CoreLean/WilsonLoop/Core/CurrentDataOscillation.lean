@@ -1,14 +1,10 @@
 module
 
-public import CoreLean.ShortestExists
 public import CoreLean.WilsonLoop.Core.ChangeOfBase
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.FieldSize
-public import CoreLean.WilsonLoop.Core.FlatNumbers
-public import CoreLean.WilsonLoop.Core.HolderNeighbour
-public import CoreLean.WilsonLoop.Core.L1Dist
 public import CoreLean.WilsonLoop.Core.ScalesShift
-public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
+public import CoreLean.WilsonLoop.Core.SiteBoxOscillation
 
 /-!
 # The oscillation of a field near a centre — values and first differences at the trivial gauge field
@@ -23,10 +19,6 @@ are trivial, and nothing but the two sizes of `𝐀` and its Hölder bound enter
 
 ## Main statements
 
-* `Transports.IsShortest.dinf_le`: a shortest path from `x` to `x'` runs within the
-  `ℓ^∞`-distance `|x' - x|_∞` of `x`.
-* `ofs_mem_siteBox_of_mem_boxHull`: the box of the cells of a pair of sites lies within the
-  `ℓ^∞`-distance `|x' - x|_∞ + 2` of the first site.
 * `IsFieldOfSize.norm_sub_le_of_dinf_le`, `IsFieldOfSize.norm_sub_le_of_dinf_le_of_dinf_le`: the
   values of a field of size `ϱ` at the trivial gauge field near a centre.
 * `HolderBoundOn.norm_sub_le_of_dinf_le`: a Hölder bound at the trivial gauge field between the
@@ -60,69 +52,6 @@ namespace CoreLean.WilsonLoop
 open Blocks Transports LatticePaths MultiscaleAverages
 
 variable {N : ℕ}
-
-/-! ### Shortest paths and boxes near a site -/
-
-section Geometry
-
-variable {n : ℕ} [NeZero n]
-
-/-- **A shortest path runs near its first site**: every site of a shortest path from `x` to `x'`
-lies within the `ℓ^∞`-distance `|x' - x|_∞` of `x`, since it lies between `x` and `x'` in every
-coordinate. -/
-theorem _root_.CoreLean.Transports.IsShortest.dinf_le {x x' : Site n} {γ : List (Bond n)}
-    (hγ : IsShortest x x' γ) {b : Bond n} (hb : b ∈ γ) :
-    dinf b.site x ≤ dinf x' x ∧ dinf b.plus x ≤ dinf x' x := by
-  have key {p : Site n} (hp : d1 x p + d1 p x' = d1 x x') : dinf p x ≤ dinf x' x :=
-    dinf_le_iff.2 fun κ ↦ by
-      have h₁ := coord_between hp κ
-      have h₂ := cd_le_dinf x' x κ
-      rw [cd_sub_comm] at h₂ ⊢
-      omega
-  obtain ⟨h₁, h₂⟩ := between_of_shortest hγ b hb
-  exact ⟨key h₁, key h₂⟩
-
-end Geometry
-
-/-- The offsets of the corners of a plaquette lie in `[0, 2]`. -/
-theorem mem_Icc_of_mem_plaqCell {μ ν : Fin 4} {o : Fin 4 → ℤ} (ho : o ∈ plaqCell μ ν) (κ : Fin 4) :
-    o κ ∈ Set.Icc 0 2 := by
-  simp only [plaqCell, Set.mem_insert_iff, Set.mem_singleton_iff] at ho
-  rcases ho with rfl | rfl | rfl | rfl <;> refine ⟨?_, ?_⟩ <;>
-    simp only [Pi.zero_apply, Pi.add_apply, Pi.single_apply] <;> (try split_ifs) <;> norm_num
-
-/-- The offset of a site lies in `[0, 2]`. -/
-theorem mem_Icc_of_mem_siteCell {o : Fin 4 → ℤ} (ho : o ∈ siteCell) (κ : Fin 4) :
-    o κ ∈ Set.Icc 0 2 := by
-  obtain rfl := ho
-  simp
-
-/-- **The box of the cells of a pair of sites lies near the first site**, for cells with offsets
-between `0` and `2`, as those of a site and of a plaquette: within the `ℓ^∞`-distance
-`|x' - x|_∞ + 2` of `x`. -/
-theorem ofs_mem_siteBox_of_mem_boxHull {n : ℕ} [NeZero n] {cell : Set (Fin 4 → ℤ)}
-    (hc : ∀ o ∈ cell, ∀ ν, o ν ∈ Set.Icc 0 2) {x x' : Site n} {z : Fin 4 → ℤ}
-    (hz : z ∈ boxHull (cell ∪ (displacement x x' +ᵥ cell))) :
-    ofs x z ∈ siteBox x (dinf x' x + 2) := by
-  have hd (ν : Fin 4) : |displacement x x' ν| ≤ dinf x' x := by
-    rw [Int.abs_eq_natAbs, natAbs_displacement, cd_sub_comm]
-    exact_mod_cast cd_le_dinf x' x ν
-  have key {p : Fin 4 → ℤ} (hp : p ∈ cell ∪ (displacement x x' +ᵥ cell)) (ν : Fin 4) :
-      |p ν| ≤ dinf x' x + 2 := by
-    have := abs_le.1 (hd ν)
-    rcases hp with hp | ⟨o, ho, rfl⟩
-    · have := hc p hp ν
-      exact abs_le.2 ⟨by linarith [this.1], by linarith [this.2]⟩
-    · have := hc o ho ν
-      simp only [vadd_eq_add, Pi.add_apply]
-      exact abs_le.2 ⟨by linarith [this.1], by linarith [this.2]⟩
-  refine mem_siteBox.2 (dinf_le_iff.2 fun ν ↦ ?_)
-  have e : ofs x z ν - x ν = ((z ν : ℤ) : ZMod n) := by simp [ofs]
-  rw [e]
-  refine (cd_intCast_le _).trans ?_
-  obtain ⟨p, hp, p', hp', h₁, h₂⟩ := hz ν
-  zify
-  exact abs_le.2 ⟨(abs_le.1 (key hp ν)).1.trans h₁, h₂.trans (abs_le.1 (key hp' ν)).2⟩
 
 /-! ### Values near a centre -/
 
@@ -160,21 +89,15 @@ lie in `X`, then for `|x - o|_∞ ≤ r` a shortest path of `|x - o|₁` bonds f
 theorem norm_sub_le_of_dinf_le (hA : IsFieldOfSize S 1 X i ϱ A) (hX : siteBox o (r + 1) ⊆ X)
     (hx : dinf x o ≤ r) (ν : Fin 4) :
     S.spacing i * ‖A ν x - A ν o‖ ≤ d1 o x / S.L ^ i * ϱ := by
-  obtain ⟨γ, hγ⟩ := exists_shortest o x
-  have hstep (κ : Fin 4) (y : Site S.size) (hy : y ∈ (siteBox o r : Set (Site S.size)))
-      (hy' : y + unit _ κ ∈ (siteBox o r : Set (Site S.size))) :
-      ‖A ν (y + unit _ κ) - A ν y‖ ≤ S.spacing 0 * (ϱ / S.spacing i ^ 2) := by
-    have h₁ (w : Site S.size) (hw : dinf w o ≤ r) : w + unit _ ν ∈ X :=
+  have h := norm_sub_le_d1_mul_of_mem_siteBox (f := A ν)
+    (δ := S.spacing 0 * (ϱ / S.spacing i ^ 2)) (fun b hb ↦ ?_) (mem_siteBox.2 hx)
+  swap
+  · obtain ⟨hy, hy'⟩ := mem_bondsIn.1 hb
+    have h₁ {w : Site S.size} (hw : w ∈ siteBox o r) : w + unit _ ν ∈ X :=
       hX (mem_siteBox.2 ((dinf_triangle _ w _).trans
-        (by rw [dinf_comm]; linarith [dinf_self_add_unit w ν])))
-    refine hA.norm_add_unit_sub_le (plaqCorners_subset_iff.2 ⟨?_, ?_, h₁ y ?_, h₁ _ ?_⟩)
-    · exact hX (siteBox_mono o r.le_succ hy)
-    · exact hX (siteBox_mono o r.le_succ hy')
-    · exact mem_siteBox.1 hy
-    · exact mem_siteBox.1 hy'
-  have h := norm_pend_sub_le hstep γ o hγ.1 fun b hb ↦
-    ⟨mem_siteBox.2 ((hγ.dinf_le hb).1.trans hx), mem_siteBox.2 ((hγ.dinf_le hb).2.trans hx)⟩
-  rw [hγ.2.1, hγ.2.2] at h
+        (by linarith [dinf_add_unit w ν, mem_siteBox.1 hw])))
+    have h₀ := (siteBox_mono o r.le_succ).trans hX
+    exact hA.norm_add_unit_sub_le (plaqCorners_subset_iff.2 ⟨h₀ hy, h₀ hy', h₁ hy, h₁ hy'⟩)
   have hi := S.spacing_pos i
   calc S.spacing i * ‖A ν x - A ν o‖
       ≤ S.spacing i * (d1 o x * (S.spacing 0 * (ϱ / S.spacing i ^ 2))) := by gcongr

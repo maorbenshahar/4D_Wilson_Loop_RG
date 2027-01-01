@@ -339,7 +339,7 @@ theorem InductiveStepData.exists_sizeBound_oldForm
     ∀ x ∈ U, H v x ≤ (D.oldForm i).toDressedLoopForm.polymerActivityBound r r₁
       (PolymerGrid.cKP r) ϖ ρ ca v at hH
   exact D.isInductiveStepSetting.exists_sizeBound_of_isFullyDressed i Q
-    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.toIsFullyDressed hi hs hsize hΛ hQ
+    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed hi hs hsize hΛ hQ
     r r₁ ϖ old ρ ca K J A Cβ hr hc hϖ hca hρ he hK hJ hA hβ hsmall hocc htot hτ V V₀ h₀ hU hH
 
 end ParameterConstants.ChainRunSetting

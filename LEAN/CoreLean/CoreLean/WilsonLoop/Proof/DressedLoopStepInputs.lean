@@ -72,6 +72,7 @@ import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
 import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+import CoreLean.WilsonLoop.Proof.LocalisationSettingRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 import CoreLean.WilsonLoop.Proof.MemberProductionMoves
@@ -105,6 +106,7 @@ import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
+import CoreLean.WilsonLoop.Proof.TaggedProductionBounds
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
@@ -211,6 +213,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
     @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_of_noLargeFields.{0, 0}
   -- Given the base of the step, the production neighbourhoods at the fields `B'(A)` of its support.
   have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_fibreStep.{0}
+  -- At the step data of the run the localisation setting holds, and the base is that of the new
+  -- term, for a field with the same block field, if both terms have no large-field regions.
+  have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_stepData.{0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
@@ -452,6 +457,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @TermGroup.isMadeAtStep_castLE.{0}
   have _ := @TermGroup.embeds_castLE.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
+  -- Ordinary witnesses give the three last-scale bounds in `lem:cross-wrapping`(i).
+  have _ := @FullDressedLoopForm.productionBoundsAt_of_stepGroups.{0}
   -- In the flat case of `prop:regrouping`, combine these with the bounds at the new step.
   have _ := @FullDressedLoopForm.productionBoundsAt_flatCarriedData.{0}
   -- The recorded sizes of the old form are finite, and only countably many of its groups have a
@@ -874,7 +881,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_crossProductionBound.{0}
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_wrapProductionBound.{0}
-  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.tsum_mul_madeWeight_le
+  have _ := @ChainRunSetting.HasEndpointFlatRegularPart.tsum_mul_madeWeight_le
   -- Hence `thm:inductive-step` asks a new form on the flat terms, and on the others a new form
   -- with its regular part in one at a flat term, with one choice of the constants for both.
   have _ := @newLoopFor_iff_flat_and_attached
@@ -950,9 +957,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- Both mass comparisons of [WL] `prop:large-field-weight` on the summed density, with the same
   -- normalisation from the term of the trivial index (`eq:trivial-term-lower`).
   have _ := @HistoryRun.IsWL.exists_hasLargeFieldMassBound
-  -- From the last density of the selected run to the indexed history density, along a map of the
-  -- terms which keeps the regions. The comparison of the weighted masses on its fibres, with the
-  -- normalisation of each term of the trivial index, is a hypothesis.
+  -- For `exists_eventually_hasLargeFieldMassBound_of_hasDensities` the proposed transfer
+  -- keeps the summed normalisation and requires equal masses at each label. The refinement
+  -- below assumes a comparison on fibres which is not expected to hold when passing from
+  -- the summed normalisation to that of the pure history.
   have _ := @DensityExpansion.HasHistoryMajorants.of_weighted_refinement
   trivial
 

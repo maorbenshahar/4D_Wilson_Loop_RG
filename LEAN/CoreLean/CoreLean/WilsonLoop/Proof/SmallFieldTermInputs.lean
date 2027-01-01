@@ -78,9 +78,11 @@ theorem ParameterConstants.TubeSetting.half_coupling_le_ε {L : ℕ} {PC : Param
 /-- **The term `i` has the trivial index** (Core `def:local-density`, `lem:numbers-form`: the
 trivial index `𝔥_⋆`): its marks are the trivial mark `HistoryMark.trivial`, of a cube in `Ω_i` and
 `Λ_i`, not in `𝖱` and in no component which an operation may treat, at every pair `(i, □)`.  This is
-the condition of `HistoryIndexing.HasSmallFieldTerm` (`HistoryIndexing.hasSmallFieldTerm_iff`).  For
-the marks of the run (`ParameterConstants.TubeSetting.historyMarks`) it is the term of small fields
-of the Core, whose constant `E^{ℓ₀}` [WL] uses as the normalisation.
+the condition of `HistoryIndexing.HasSmallFieldTerm` (`HistoryIndexing.hasSmallFieldTerm_iff`).
+In the Core's summed density this index selects the term of small fields whose constant
+`E^{ℓ₀}` [WL] uses for the normalisation in `prop:large-field-weight`.  For the marks of the
+unsummed run (`ParameterConstants.TubeSetting.historyMarks`) it selects only the pure history,
+before summing over the first-class choices (Core `eq:r-exponentiation`).
 
 In the Core the index determines the term (`def:local-density`); for the run this holds operation
 by operation (`HistoryIndexing.step`, `HistoryIndexing.operation`), so that at most one term has the

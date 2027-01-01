@@ -172,11 +172,7 @@ theorem mem_cast_dir_of_dinf_up (hh : 4 ≤ hS S) (hR : S.L ≤ S.R * S.L ^ S.mM
     (hx : 2 ≤ s.fine.toDomSeq.sc x) {w : C₁} (hw : dinf (up₁ w) x ≤ 8 * S.L) : w ∈ D₁ := by
   have hL : (9 : ℝ) ≤ S.L := by rw [L_eq S]; exact_mod_cast (by omega : 9 ≤ 2 * hS S + 1)
   have ha : 0 < sp S.L s.fine.k 1 := Lattices.sp_pos S.Lpos 1
-  apply (s.mem_cast_dir_iff w).2
-  refine s.fine.layer_bonds_i (c := 1) (by rw [one_mul]; exact_mod_cast hR)
-    (hx.trans (s.fine.toDomSeq.sc_le x)) (s.fine.Ω_anti hx (s.fine.ef_mem_sc x)) ?_
-  rw [dist_comm, one_mul, show sp s.fine.L s.fine.k 2 = S.L * sp S.L s.fine.k 1 from
-    SeqDom.sp_succ ..]
+  refine s.mem_cast_dir_of_dist_lt hR hx ?_
   refine (s.dist_levelPoint_le_of_dinf_up (r := 8) ((dinf_comm _ _).trans_le hw)).trans_lt ?_
   push_cast
   nlinarith

@@ -33,6 +33,7 @@ only.  The remainder `r₁(X)` at a bond reads `X` and `U^B` on the box of the b
   `TwoRunStep.exists_normA_firstRemainder_le_of_supported`: the norm `‖r₁(X)‖_{1,β}` for a field
   supported in `Z(σ)`, with the factor `(a₀/a_n)^{1-β}` and with the factor `ε_n`.
 * `TwoRunStep.unshift_mem_of_mem`: `T^B` preserves the forms supported in `Z(σ)`.
+* `TwoRunStep.exists_Qseq_quadA_row`: the average `Q^A` at one row reads the form near it.
 * `TwoRunStep.exists_layerNorm_rowsOf_Qseq_le`: the average `Q^A` to the layer in the suprema.
 * `TwoRunStep.IsParameter.normB_unshift_le`, `TwoRunStep.IsParameter.landauValueNorm_unshift_le`:
   `‖T^B(A')‖ ≤ 2 ‖A'‖` for small `A'`, in the norm `‖·‖^B_{1,β₀}` and in the supremum norm.
@@ -389,40 +390,39 @@ theorem unshift_mem_of_mem (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A
 /-! ### The average to the layer -/
 
 variable (hG ν) in
-/-- **The average `Q^A` to the layer in the suprema** (Core `prop:relative-average-order`(ii),
-`eq:average-kernels`, as used in Supplement `lem:two-run-linearising`): for `α ≤ c` and every form
-`Y` of run A, `‖Q^A Y‖_{∞,(-1)} ≤ C ‖Y‖_{∞,(-1)}` on the rows of `Z(σ)`.  The source has the
-constant `2`. -/
-theorem exists_layerNorm_rowsOf_Qseq_le (hGc : IsClosed G.mats) :
+/-- **The average `Q^A` at a row of `Z(σ)`** (Core `prop:relative-average-order`(ii),
+`eq:average-kernels`, as used in Supplement `lem:two-run-linearising`): for `α ≤ c` the average of a
+form `Y` of run A at a row `b` of `Z(σ)` reads `Y` at the bonds which begin within `2a_n` of the
+beginning of `b`.  If `a_n‖Y‖ ≤ r` there, then `a_n‖Q^A Y(b)‖ ≤ C r`, and if `Y` has values in `𝔤`
+there, so has `Q^A Y(b)`. -/
+theorem exists_Qseq_quadA_row (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
-      ∀ Y : Form1 N (SequenceAverages.N0 T.A),
-        retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
-            (rowsOf (T.zA Yc σ) (Qseq T.A (fun _ ↦ True) lg T.quadA.U Y)) ≤
-          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) Y := by
+      ∀ (Y : Form1 N (SequenceAverages.N0 T.A)) (b : LBond T.A), b.1.2.1 ∈ T.zA Yc σ →
+        (∀ r, 0 ≤ r → (∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing →
+            T.spacing * ‖Y μ x‖ ≤ r) →
+          T.spacing * ‖Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b‖ ≤ C * r) ∧
+        ((∀ μ x, dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing → Y μ x ∈ G.lie) →
+          Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b ∈ G.lie) := by
   classical
   obtain ⟨c, hc, C, hC, H⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
   obtain ⟨δ, hδ, HQ⟩ := SequenceOperators.exists_Qseq_mem_lie_and_norm_le_of_rowBox hGc hG
     (L := max 3 ν.L) (le_max_left _ _)
-  refine ⟨min c (δ / (C + 1)), by positivity, 24, by norm_num, fun T hT Yc σ s hs Y ↦ ?_⟩
+  refine ⟨min c (δ / (C + 1)), by positivity, 24, by norm_num, fun T hT Yc σ s hs Y b hb ↦ ?_⟩
   have ht := T.spacing_pos
   have ha := a0_pos T.A
-  have h12 := T.twelve_le_L
-  have hval (μ x) : T.spacing * ‖Y μ x‖ ≤ landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) Y := by
-    have h := landauValue_sample_le (S := T.A) (fun _ ↦ 1) (-1) Y μ x
-    simpa [landauSiteWeight, T.vectorBlockSpacing_A] using h
-  have hY₀ := (mul_nonneg ht.le (norm_nonneg _)).trans (hval 0 0)
-  refine ParameterFamilies.layerNorm_rowsOf_le _ (by positivity) fun b hb ↦ ?_
   have hbn : b.1.1 = T.n := T.isFullA.scale_eq b
   have hac : b.ac = T.spacing := by rw [LBond.ac, hbn, spacing]
+  have hdist (x) (hx : x ∈ rowBox T.A b) : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing := by
+    have h := rowBox_dist T.A b hx
+    rwa [center, ite_eq_left (by
+      rw [T.isFullA.scale_eq, T.isFullA.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _), hac] at h
   -- The values and the plaquettes of `Ũ` at the sites of the box of the bond `b`.
   have hbox (x) (hx : x ∈ rowBox T.A b) :=
     H T (hT.trans (min_le_left _ _)) x fun z hz ↦ hs.fine_mem_of_dist_zB (T.zA_subset_zB hs hb) (by
-      have h := rowBox_dist T.A b hx
-      rw [center, ite_eq_left (by
-        rw [T.isFullA.scale_eq, T.isFullA.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _), hac] at h
-      linarith [dist_triangle (T.shift.fine.ef z) (T.A.ef x) b.1.2.1, T.a0_le_spacing])
+      linarith [hdist x hx, dist_triangle (T.shift.fine.ef z) (T.A.ef x) b.1.2.1,
+        T.a0_le_spacing])
   -- Replace `Ũ` by `1` at the bonds where it does not lie in `G`.
   let U' : Config N (SequenceAverages.N0 T.A) := fun κ x ↦
     if T.quadA.U κ x ∈ G.carrier then T.quadA.U κ x else 1
@@ -443,28 +443,67 @@ theorem exists_layerNorm_rowsOf_Qseq_le (hGc : IsClosed G.mats) :
     · have h₁ := Lattices.sp_pos (k := T.A.k) T.A.Lpos (b.1.1 - 1)
       have h₂ : sp T.A.L T.A.k (b.1.1 - 1) ≤ T.spacing := T.A.sp_mono (by omega)
       gcongr
-  have hQ := (HQ T.A (by rw [T.L_eq]; have := T.L_eq; omega) U' hU' b
-    (hbn ▸ T.one_le_n) hplaq Y).2
-  have hcongr : Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b = Qseq T.A (fun _ ↦ True) lg U' Y b := by
+  -- Cut `Y` off away from `b`.
+  let Y' : Form1 N (SequenceAverages.N0 T.A) := fun μ x ↦
+    if dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing then Y μ x else 0
+  have hQ := HQ T.A (by rw [T.L_eq]; have := T.L_eq; have := T.twelve_le_L; omega) U' hU' b
+    (hbn ▸ T.one_le_n) hplaq Y'
+  have hcongr : Qseq T.A (fun _ ↦ True) lg T.quadA.U Y b =
+      Qseq T.A (fun _ ↦ True) lg U' Y' b := by
+    have hX {e} (he' : e ∈ SFBounds.Bq T.A b.scale (initialFine T.A b) b.1.2.2) :
+        e.1 ∈ rowBox T.A b := Xc_subset_rowBox T.A b (Finset.mem_filter.1 he').2.1
+    have hn := fun l (hl : l < T.A.k) ↦ RetainedInteriorAveragesStep.level_size T.A hl
     rw [qseq_rowIndex, qseq_rowIndex]
-    refine Qat_congr_config_active T.A
-      (fun _ hl ↦ RetainedInteriorAveragesStep.level_size T.A hl) Y (rowIndex_mem T.A b)
-      fun e he' ↦ he _ ?_ _
-    exact Xc_subset_rowBox T.A b (Finset.mem_filter.1 he').2.1
-  have hLn : (0 : ℝ) < ((T.A.L : ℝ) ^ b.1.1) ^ 4 := by have := T.A.Lpos; positivity
-  have hsum : T.spacing * ∑ e ∈ SFBounds.Bq T.A b.1.1 (initialFine T.A b) b.1.2.2, ‖Y e.2 e.1‖ ≤
-      8 * ((T.A.L : ℝ) ^ b.1.1) ^ 4 * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) Y := by
-    rw [Finset.mul_sum]
-    refine (Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hval e.2 e.1).trans ?_
-    rw [nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (mod_cast
-      SFBounds.card_Bq T.A b.2.1 (initialFine_inLat T.A b) b.1.2.2) hY₀
-  rw [hac, hcongr]
-  refine (mul_le_mul_of_nonneg_left hQ ht.le).trans ?_
-  rw [mul_left_comm]
-  refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq ?_
-  field_simp
-  ring
+    exact (Qat_congr_config_active T.A hn Y (rowIndex_mem T.A b) fun e he' ↦
+      he _ (hX he') _).trans (SFBounds.Qat_congrB_active T.A hn U' Y Y' (rowIndex_mem T.A b)
+        fun e he' ↦ (ite_eq_left (hdist _ (hX he'))).symm)
+  rw [hcongr]
+  refine ⟨fun r hr hY ↦ ?_, fun hY ↦ hQ.1 fun μ x ↦ ?_⟩
+  · have hval (μ x) : T.spacing * ‖Y' μ x‖ ≤ r := by
+      by_cases hx : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing
+      · simpa only [Y', ite_eq_left hx] using hY μ x hx
+      · simpa only [Y', ite_eq_right hx, norm_zero, mul_zero] using hr
+    have hLn : (0 : ℝ) < ((T.A.L : ℝ) ^ b.1.1) ^ 4 := by have := T.A.Lpos; positivity
+    have hsum : T.spacing *
+        ∑ e ∈ SFBounds.Bq T.A b.1.1 (initialFine T.A b) b.1.2.2, ‖Y' e.2 e.1‖ ≤
+          8 * ((T.A.L : ℝ) ^ b.1.1) ^ 4 * r := by
+      rw [Finset.mul_sum]
+      refine (Finset.sum_le_card_nsmul _ _ _ fun e _ ↦ hval e.2 e.1).trans ?_
+      rw [nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (mod_cast
+        SFBounds.card_Bq T.A b.2.1 (initialFine_inLat T.A b) b.1.2.2) hr
+    refine (mul_le_mul_of_nonneg_left hQ.2 ht.le).trans ?_
+    rw [mul_left_comm]
+    refine (mul_le_mul_of_nonneg_left hsum (by positivity)).trans_eq ?_
+    generalize ((T.A.L : ℝ) ^ b.1.1) ^ 4 = K at hLn ⊢
+    field_simp
+    ring
+  · by_cases hx : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing
+    · simpa only [Y', ite_eq_left hx] using hY μ x hx
+    · simpa only [Y', ite_eq_right hx] using G.zero_mem_lie
+
+variable (hG ν) in
+/-- **The average `Q^A` to the layer in the suprema** (Core `prop:relative-average-order`(ii),
+`eq:average-kernels`, as used in Supplement `lem:two-run-linearising`): for `α ≤ c` and every form
+`Y` of run A, `‖Q^A Y‖_{∞,(-1)} ≤ C ‖Y‖_{∞,(-1)}` on the rows of `Z(σ)`.  The source has the
+constant `2`. -/
+theorem exists_layerNorm_rowsOf_Qseq_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ Y : Form1 N (SequenceAverages.N0 T.A),
+        retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
+            (rowsOf (T.zA Yc σ) (Qseq T.A (fun _ ↦ True) lg T.quadA.U Y)) ≤
+          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) Y := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_Qseq_quadA_row hG ν hGc
+  refine ⟨c, hc, C, hC, fun T hT Yc σ s hs Y ↦ ?_⟩
+  have hval (μ x) : T.spacing * ‖Y μ x‖ ≤ landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) Y := by
+    have h := landauValue_sample_le (S := T.A) (fun _ ↦ 1) (-1) Y μ x
+    simpa [landauSiteWeight, T.vectorBlockSpacing_A] using h
+  have hY₀ := (mul_nonneg T.spacing_pos.le (norm_nonneg _)).trans (hval 0 0)
+  refine ParameterFamilies.layerNorm_rowsOf_le _ (by positivity) fun b hb ↦ ?_
+  rw [show b.ac = T.spacing from congrArg (sp T.A.L T.A.k) (T.isFullA.scale_eq b)]
+  exact (H T hT Yc σ s hs Y b hb).1 _ hY₀ fun μ x _ ↦ hval μ x
 
 /-! ### The quadratic bound of the shift -/
 

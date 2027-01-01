@@ -3,8 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
-import CoreLean.WilsonLoop.Core.SingleLayerHolder
-import CoreLean.WilsonLoop.Core.TwistForms
+public import CoreLean.WilsonLoop.Core.SingleLayerHolder
+public import CoreLean.WilsonLoop.Core.SourceMapLocality
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -24,10 +24,6 @@ which is small in the norm `‖·‖_{β,1}` on `Y(σ)`.
 
 ## Main statements
 
-* `WalkLocal.retainedTripleSetSourceNorm_le_of_isOfSizeOn`: on a sequence with one layer, the norm
-  `‖(K, ψ, p)‖_{β,1}` from the five numbers of Core `eq:local-divergence-size`.
-* `WalkLocal.retainedTripleSetHolder_congr_of_support`: the Hölder norm of a form reads the
-  configuration near the support of the form only.
 * `exists_forms_of_tensorFrames_near`, `exists_source_of_tensorFrames`: the lemma on a
   sequence with one layer, near any set, for a gauge field and for a configuration which lies in `G`
   near the set only.
@@ -59,126 +55,6 @@ namespace CoreLean
 
 open Lattices SeqDom SequenceAverages SequenceIndex WilsonLoop
 
-/-! ### The norms of a source on a sequence with one layer -/
-
-namespace WalkLocal
-
-open Transports LatticePaths
-
-variable {N : ℕ} {S : SeqDom} {Y : Set (Tor (ellT S.L S.mT))} {n : ℕ} {β : ℝ}
-
-/-- **The Hölder norm of a form reads the configuration near the support of the form** (Core
-`eq:divergence-source-norm`): on a sequence with one layer `n`, two configurations which agree
-within `a_n` of the sites where `f` does not vanish give the same norm. -/
-theorem retainedTripleSetHolder_congr_of_support (hsc : ∀ x, S.toDomSeq.sc x = n) {ι : Type}
-    {V V' : Config N (SequenceAverages.N0 S)} (w : Bp S → ℝ) (σ : ℝ)
-    {f : ι → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ}
-    (h : ∀ i x, f i x ≠ 0 → ∀ z, Blocks.dinf z x ≤ S.L ^ n → ∀ μ, V μ z = V' μ z) :
-    retainedTripleSetHolder Y V w β σ f = retainedTripleSetHolder Y V' w β σ f := by
-  have key {i x x' γ} (hγ : IsShortest x x' γ) (hd : Blocks.d1 x x' ≤ S.L ^ n) :
-      Ad (V.hol γ) (f i x') - f i x = Ad (V'.hol γ) (f i x') - f i x := by
-    by_cases h₀ : f i x' = 0
-    · simp [h₀, Ad]
-    have hz (z) (hz : Blocks.d1 x z + Blocks.d1 z x' = Blocks.d1 x x') (μ) : V μ z = V' μ z :=
-      h i x' h₀ z ((Blocks.dinf_le_d1 z x').trans (by omega)) μ
-    rw [StraightExtension.hol_congr_of γ fun b hb ↦ ?_]
-    obtain ⟨h₁, h₂⟩ := between_of_shortest hγ b hb
-    obtain ⟨z, μ, _ | _⟩ := b
-    · exact congrArg (·⁻¹) (hz _ h₂ μ)
-    · exact hz _ h₁ μ
-  have hm (y : Bp S) (C : Set (Site (SequenceAverages.N0 S))) :
-      {t | ∃ i x x' γ, x ∈ C ∧ x' ∈ C ∧ x ≠ x' ∧ Blocks.d1 x x' ≤ S.L ^ S.toDomSeq.sc y.1 ∧
-        IsShortest x x' γ ∧ t = ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ S.toDomSeq.sc y.1) ^ (-β) *
-          ‖Ad (V.hol γ) (f i x') - f i x‖} =
-      {t | ∃ i x x' γ, x ∈ C ∧ x' ∈ C ∧ x ≠ x' ∧ Blocks.d1 x x' ≤ S.L ^ S.toDomSeq.sc y.1 ∧
-        IsShortest x x' γ ∧ t = ((Blocks.d1 x x' : ℝ) / (S.L : ℝ) ^ S.toDomSeq.sc y.1) ^ (-β) *
-          ‖Ad (V'.hol γ) (f i x') - f i x‖} := by
-    ext r
-    constructor <;> rintro ⟨i, x, x', γ, hx, hx', hne, hd, hγ, rfl⟩ <;>
-      refine ⟨i, x, x', γ, hx, hx', hne, hd, hγ, ?_⟩
-    · rw [key hγ (hsc y.1 ▸ hd)]
-    · rw [key hγ (hsc y.1 ▸ hd)]
-  unfold retainedTripleSetHolder
-  refine iSup_congr fun y ↦ ?_
-  dsimp only
-  rw [hm y]
-
-/-- **The norm `‖(K, ψ, p)‖_{β,1}` reads the configuration near the supports of `K` and `ψ`** (Core
-`eq:divergence-source-norm`), on a sequence with one layer. -/
-theorem retainedTripleSetSourceNorm_congr_of_support (hsc : ∀ x, S.toDomSeq.sc x = n)
-    {V V' : Config N (SequenceAverages.N0 S)} (w : Bp S → ℝ)
-    (𝔰 : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-      Form1 N (SequenceAverages.N0 S))
-    (h : ∀ x, ((∃ i j, 𝔰.1 i j x ≠ 0) ∨ 𝔰.2.1 x ≠ 0) →
-      ∀ z, Blocks.dinf z x ≤ S.L ^ n → ∀ μ, V μ z = V' μ z) :
-    retainedTripleSetSourceNorm Y V w β 𝔰 = retainedTripleSetSourceNorm Y V' w β 𝔰 := by
-  unfold retainedTripleSetSourceNorm
-  rw [retainedTripleSetHolder_congr_of_support hsc w _ fun i x hx ↦ h x (Or.inl ⟨i.1, i.2, hx⟩),
-    retainedTripleSetHolder_congr_of_support hsc w _ fun _ x hx ↦ h x (Or.inr hx)]
-
-/-- **The `1`-form of a source reads the configuration at the bonds next to a site** (Core
-`def:differences`): two configurations which agree at the bonds which begin within `a₀` of `x` give
-the same value at the bonds which begin at `x`. -/
-theorem retainedTripleSource_congr_of_dist {V V' : Config N (SequenceAverages.N0 S)}
-    (𝔰 : Form2 N (SequenceAverages.N0 S) × Form0 N (SequenceAverages.N0 S) ×
-      Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) {x : Site (SequenceAverages.N0 S)}
-    (h : ∀ z, dist (S.ef z) (S.ef x) ≤ a0 S → ∀ ν, V ν z = V' ν z) :
-    retainedTripleSource V 𝔰 μ x = retainedTripleSource V' 𝔰 μ x := by
-  have h₀ : V μ x = V' μ x := h x ((dist_self _).trans_le (a0_pos S).le) μ
-  have hK : Ds2 (PairConcrete.aC S) V 𝔰.1 μ x = Ds2 (PairConcrete.aC S) V' 𝔰.1 μ x :=
-    Ds2_congr_stencil
-      (fun ν _ ↦ h _ ((dist_comm _ _).trans_le (WalkFamilies.dist_ef_sub_unit x ν)) ν)
-      fun _ _ ↦ ⟨rfl, rfl⟩
-  have hψ : D0 (PairConcrete.aC S) V 𝔰.2.1 μ x = D0 (PairConcrete.aC S) V' 𝔰.2.1 μ x := by
-    rw [D0, D0, Dfw, Dfw, h₀]
-  exact congrArg₂ (fun A B ↦ A + B + 𝔰.2.2 μ x) hK hψ
-
-variable [NeZero (hS S)] [NeZero S.mT]
-
-/-- **The norm `‖(K, ψ, p)‖_{β,1}` from the five numbers** of Core `eq:local-divergence-size` on the
-torus (Core `eq:divergence-source-norm`): on a sequence with one layer `n`, if the five numbers at
-the scale `n` are at most `γ`, the norm on any set is at most `5γ`.  The Hölder norms are tested on
-all shortest paths in both cases. -/
-theorem retainedTripleSetSourceNorm_le_of_isOfSizeOn (hsc : ∀ x, S.toDomSeq.sc x = n)
-    {V : Config N (SequenceAverages.N0 S)} {F : SecondEntryForms N (SequenceAverages.N0 S)}
-    {γ : ℝ} (hF : F.IsOfSizeOn (S := ChangeOfBase.grid (hS S) S.mT S.k) V univ univ n β γ) :
-    retainedTripleSetSourceNorm Y V (fun _ ↦ 1) β (F.K, F.ψ, F.p) ≤ 5 * γ := by
-  have ht : 0 < a0 S * (S.L : ℝ) ^ n := mul_pos (a0_pos S) (pow_pos (by exact_mod_cast S.Lpos) n)
-  have hγ : 0 ≤ γ := hF.nonneg (mem_univ 0) (mem_univ _)
-  have hs : (ChangeOfBase.grid (hS S) S.mT S.k).spacing n = a0 S * (S.L : ℝ) ^ n := by
-    rw [ChangeOfBase.grid_spacing_seq S, sp, mul_comm]
-  have hLn : (ChangeOfBase.grid (hS S) S.mT S.k).L ^ n = S.L ^ n :=
-    congrArg (· ^ n) (L_eq S).symm
-  have hpow : (a0 S * (S.L : ℝ) ^ n) ^ (-(-2 : ℝ)) = (a0 S * (S.L : ℝ) ^ n) ^ 2 := by
-    rw [neg_neg]; exact_mod_cast Real.rpow_natCast _ 2
-  have hpow₃ : (a0 S * (S.L : ℝ) ^ n) ^ (-(-3 : ℝ)) = (a0 S * (S.L : ℝ) ^ n) ^ 3 := by
-    rw [neg_neg]; exact_mod_cast Real.rpow_natCast _ 3
-  -- The two Hölder norms.
-  have hold {ι : Type} {cell : ι → Set (Fin 4 → ℤ)}
-      {f : ι → Form0 N (SequenceAverages.N0 S)}
-      (hf : ∀ i x, (a0 S * (S.L : ℝ) ^ n) ^ 2 * ‖f i x‖ ≤ γ)
-      (hh : HolderBoundOn V univ univ (S.L ^ n) cell f (γ / (a0 S * (S.L : ℝ) ^ n) ^ 2) β) :
-      retainedTripleSetHolder Y V (fun _ ↦ 1) β (-2) f ≤ 2 * γ := by
-    refine (retainedTripleSetHolder_le_of_forall (V := V) (f := f) hsc rfl
-      (M := γ / (a0 S * (S.L : ℝ) ^ n) ^ 2) (c := γ / (a0 S * (S.L : ℝ) ^ n) ^ 2)
-      (by positivity) (by positivity) (fun i x _ ↦ (le_div_iff₀' (by positivity)).2 (hf i x))
-      fun i x x' γ' _ _ _ hγ' h₀ hd ↦ ?_).trans_eq ?_
-    · exact_mod_cast hh i x x' γ' (mem_univ _) (mem_univ _) hγ' h₀ hd fun _ _ ↦ mem_univ _
-    · rw [hpow, ← two_mul, mul_left_comm, mul_div_cancel₀ _ (by positivity)]
-  have h₁ := hold (fun (i : Fin 4 × Fin 4) x ↦
-    hs ▸ hF.K_le x (mem_univ _) i.1 i.2 (subset_univ _)) (hs ▸ hLn ▸ hF.K_holder)
-  have h₂ := hold (fun (_ : Unit) x ↦ hs ▸ hF.ψ_le x (mem_univ _) (mem_univ _))
-    (hs ▸ hLn ▸ hF.ψ_holder)
-  have h₃ : retainedTripleSetValue Y (fun _ ↦ 1) (-3) F.p ≤ γ := by
-    refine Real.sSup_le ?_ hγ
-    rintro _ ⟨μ, x, -, rfl⟩
-    rw [landauSiteWeight, one_mul, vectorBlockSpacing, hsc, hpow₃, ← hs]
-    exact hF.p_le (μ, x) (by simp [mem_innerBondsIn]) (mem_univ _)
-  unfold retainedTripleSetSourceNorm
-  linarith
-
-end WalkLocal
-
 namespace WilsonLoop
 
 open PairConcrete WalkLocal WalkFamilies TensorDivergence CubeGrid
@@ -191,18 +67,6 @@ local notation "grid[" S "]" => ChangeOfBase.grid (hS S) (SeqDom.mT S) (SeqDom.k
 section OneLayer
 
 variable {N : ℕ} {G : GaugeGroup N} {β α B η : ℝ}
-
-/-- The tensor form of Supplement `eq:tensor-form` on a patch reads the configuration at the bonds
-which begin within one site of the patch. -/
-theorem HasTensorFrame.congr {E : Set (Matrix (Fin N) (Fin N) ℂ)} {C : Scales} {j : ℕ}
-    {V V' : Config N C.size} {g : Form1 N C.size} {Y : Finset (Site C.size)}
-    (h : HasTensorFrame G E j V g Y α B η) (hV : ∀ x ∈ siteNbhd Y 1, ∀ μ, V μ x = V' μ x) :
-    HasTensorFrame G E j V' g Y α B η := by
-  obtain ⟨u, T, p, hu, hT⟩ := h
-  refine ⟨u, T, p, fun b hb ↦ ?_, hT⟩
-  have he := hV b.2 (mem_bondsIn.1 hb).1 b.1
-  simpa only [Config.gauge, he] using hu b hb
-
 variable {S : SeqDom} {n : ℕ} [NeZero (hS S)] [NeZero S.mT]
 
 omit [NeZero (hS S)] [NeZero S.mT] in

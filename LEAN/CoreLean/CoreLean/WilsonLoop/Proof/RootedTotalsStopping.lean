@@ -22,10 +22,11 @@ import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 
 ## Implementation notes
 
-For representation constants in `[0,z]`, write `S₀` for the production constant at zero and
-`S` for the current one. The old sum is bounded by a fixed multiple of `S ρ` on this interval
-since `S₀ ≤ S`. The smallness tests apply at `S ρ` with production constant one. Only the last
-conclusion uses the ratio of consecutive amplitudes. The two couplings may vary independently.
+The first three smallness tests need no positive lower bound on the production constant `S`.
+For the production comparison the application must ensure `S₀ > 0` at zero, for example by
+raising the size amplitude `C_α` to at least one. On `[0,z]` we have `S₀ ≤ S`, so the old sum
+is bounded by a fixed multiple of `S ρ`. The proof uses this rescaling with production constant
+one for all four estimates. The two couplings may vary independently.
 
 ## References
 
@@ -131,14 +132,16 @@ end DressedRunConstants
 
 /-- **One stopping bound for the rooted sums and production** ([WL] `sec:assembly`,
 `app:constants`). Given a monotone family of classes with positive production constant at
-zero, choose the stopping bound before the representation constant `z`. Below it the conditions
-of `prop:rooted-sums`(iii), (v) and `thm:size-bound` hold, and `eq:rho-ratio` gives the last
-estimate of `cor:production-bound` with the production constant of the chosen class. -/
+zero, choose the stopping bound before the representation constant `z`. Below it the numerical
+tests of `prop:rooted-sums`(iii), (v) and the flat bound `E_α + E_β + E_o ≤ ν / 2` of
+`thm:size-bound` hold. The bound including `E′_α` in `prop:collar-count` is a separate obligation.
+For every `ρ'` satisfying `eq:rho-ratio`, the last estimate of `cor:production-bound` holds
+with the production constant of the chosen class. -/
 theorem exists_stoppingCouplingBound_rootedTotals {Λ A₁ p₀ : ℝ}
     (c : ℝ → DressedRunConstants Λ A₁ p₀) (ν β₀ Cβ K u B d : ℝ)
     (hc : MonotoneOn c (Set.Ici 0)) (hS₀ : 0 < (c 0).CS')
     (hν : 0 < ν) (hβ₀ : 0 ≤ β₀) (hβ : 0 ≤ Cβ) (hK : 0 ≤ K) (hu : 0 ≤ u)
-    (_hB : 0 ≤ B) (hd : 0 < d) :
+    (hd : 0 < d) :
     ∃ s : StoppingCouplingBound, ∀ z : ℝ, 0 ≤ z →
     ∀ A g ĝ ϖ E ρ : ℝ, 0 ≤ A → productionConstant ν β₀ A ≤ (c z).CS' →
       0 < g → g ≤ s z → 0 < ĝ → ĝ ≤ s z → ρ = (c z).params.rho g →

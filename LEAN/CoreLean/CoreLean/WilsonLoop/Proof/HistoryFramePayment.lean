@@ -29,17 +29,15 @@ coupling on `L`, `m`, `B_h` in addition. Both are chosen before the run and its 
 fields. The numbers form, the summed system, the values at the trivial pair and the estimate on the
 support are hypotheses on the frame and the last density of the same run.
 
-What is open before the two theorems serve `exists_eventually_hasHistoryMajorants_of_hasDensities`:
+To apply these theorems to `exists_eventually_hasLargeFieldMassBound_of_hasDensities`:
 
-* No theorem yet supplies `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` jointly with
-  the other hypotheses on one run.
-* The conclusion is on the last density of `R.run`.  Passing to the density
-  `ParameterConstants.TubeSetting.historyDensity` is open, and is not a rewrite: that density keeps
-  a term for every choice of a first class, so the payment with `V = V^ω` is not expected to follow
-  for it (docstring of `exists_eventually_hasHistoryMajorants_of_hasDensities`).
-* The theorems ask that the label of the term `i₀` be `Label.top`, where
-  `ParameterConstants.TubeSetting.HasHistoryMajorants` quantifies over the `i₀` with
-  `Density.TermMarks.IsTrivialAt`.  The caller needs that trivial marks give the top label.
+* One still needs `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` jointly with the
+  other hypotheses on one summed run.
+* A term with label `Label.top` on that run must supply both the normalisation and the lower
+  bound of [WL] `eq:trivial-term-lower`.
+* The resulting mass bounds transfer to `ParameterConstants.TubeSetting.historyDensity` by
+  `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` if the masses agree at every label.
+  Proving this agreement remains open.  The latter density keeps the first-class choices separate.
 
 ## References
 
