@@ -227,23 +227,21 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 /-- The remaining claim of [WL] `thm:inductive-step`, `sec:assembly`. At the reserve of
 `app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
 for regrouping, at all steps with the prescribed densities and numbers `K_m`, `a_⋆` of the run
-(`RunData.HasFixedNumbers`). The threshold may depend on `K_m`, and the family on both. The
-construction keeps the endpoint
-choice on the forms and their flat witnesses. On a flat new term its own form suffices as flat
-witness, both with and without the operation.
+(`RunData.HasFixedNumbers`), for `K_m` large. The threshold may depend on `K_m`, and the family on
+both (`ForallFixedNumbersBeyond`). The construction keeps the endpoint choice on the forms and their
+flat witnesses. On a flat new term its own form suffices as flat witness, both with and without the
+operation.
 
 This asks for a form of the carried loop on each raw term of the density, that is for each history.
 After an operation the source has the form for the summed term, with the quotient `Ξ^𝒞 / Ξ` of
 Supplement `S-prop:ensemble-operation`(ii) as its loop; the loop of a single history is not shown to
 have one. The statement for the summed loops is `exists_summedLoopFor`. -/
 theorem exists_endpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L)
-    (Km : ℝ≥0) (hKm : 1 ≤ Km) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      ∀ aStar : ℝ, 0 < aStar →
-        ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
-          InductiveStepAt C P e O H Λ (· = K) (· = (Km, aStar)) (inductiveFamily C T)
-            (fun D ↦ D.HasEndpointInputs → D.HasEndpointRegrouping) := by
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
+        InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
+          (fun D ↦ D.HasEndpointInputs → D.HasEndpointRegrouping) := by
   -- The dressed loop at a new term — [WL] `thm:inductive-step`.
   have _ := @dressedLoopStepInputs_runs
   have _ := @dressedLoopStepInputs_groups
@@ -280,16 +278,13 @@ theorem exists_endpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
 /-- The four cases of [WL] `sec:assembly` for arbitrary old witnesses, by induction with
 the endpoint choice at the same thresholds. -/
 theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L)
-    (Km : ℝ≥0) (hKm : 1 ≤ Km) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      ∀ aStar : ℝ, 0 < aStar →
-        ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
-          InductiveStepAt C P e O H Λ (· = K) (· = (Km, aStar)) (inductiveFamily C T)
-            (RegroupingCases C P e O H Λ) := by
-  refine (exists_endpointRegrouping (G := G) Λ hΛ hL Km hKm).mono
-    fun P _ C e O H K _ h aStar ha ↦ ?_
-  obtain ⟨T, hT, hs⟩ := h aStar ha
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
+        InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
+          (RegroupingCases C P e O H Λ) := by
+  refine (exists_endpointRegrouping (G := G) Λ hΛ hL).mono ?_
+  rintro P _ C e O H K p - ⟨T, hT, hs⟩
   exact ⟨T, hT, hs.regroupingCases_of_endpoint⟩
 
 /-- [WL] `thm:inductive-step`, `app:conditions`. The numerical choices for
@@ -301,20 +296,19 @@ theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     HasInductiveStepChoices G Λstar (1 / (1.2 * 10 ^ 6 * Λstar)) L := by
   obtain ⟨f, hf⟩ := exists_inductiveStepNumbers (G := G) Λstar hΛ hL
-  refine ⟨by positivity, le_rfl, f, fun Km hKm ↦
-    (hf.and (exists_regroupingCases Λstar hΛ hL Km hKm)).mono ?_⟩
+  obtain ⟨K₀, h⟩ := exists_regroupingCases (G := G) Λstar hΛ hL
+  refine ⟨by positivity, le_rfl, f, K₀, fun Km hKm ↦ (hf.and (h Km hKm)).mono ?_⟩
   rintro P T C e O H K - ⟨⟨hC, h₁, h₂, hc, LP, hLP, hb⟩, hcases⟩
   exact ⟨hC, h₁, h₂, hc, LP, hLP.holds, hb, hcases⟩
 
 /-- [WL] `thm:inductive-step` at the densities of the construction and the numbers `K_m`, `a_⋆` of
-its run data, with the block chosen after the word rate and a common family for the four cases. -/
+its run data, for `K_m` large, with the block chosen after the word rate and a common family for the
+four cases. -/
 theorem exists_isFullyDressedLoop_newLoop_beyond [NeZero L] [ConnectedSpace G.carrier]
-    (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (Km : ℝ≥0) (hKm : 1 ≤ Km) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      C.toConstructionExponents.IsStageZero ∧ ∀ aStar : ℝ, 0 < aStar →
-        NewLoopFor C P e O H Λstar (· = K) (· = (Km, aStar)) :=
-  newLoopFor_of_choices (hasInductiveStepChoices (G := G) Λstar hΛ hL) Km hKm
+    (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      C.toConstructionExponents.IsStageZero ∧ NewLoopFor C P e O H Λstar (· = K) (· = p) :=
+  newLoopFor_of_choices (hasInductiveStepChoices (G := G) Λstar hΛ hL)
 
 /-- With no requirement on the densities or the numbers of the run, the unrestricted step supplies
 `NewLoopFor`. -/
@@ -349,14 +343,14 @@ theorem exists_isEnsembleFullyDressedAt_of_step [NeZero L]
     (C : PreCouplingConstants L)
     (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
         (_hd : ∀ K, J K → Z.HasStepDensities K)
-        (_hI : ∀ p, I p → Z.runData.HasFixedNumbers p.1 p.2) (q : ℕ)
+        (_hI : ∀ p, I p → Z.runData.HasFixedNumbers p) (q : ℕ)
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
         (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -409,14 +403,14 @@ theorem exists_isEnsembleDressedAt_of_step [NeZero L]
     (C : PreCouplingConstants L)
     (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
         (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
         (_hd : ∀ K, J K → Z.HasStepDensities K)
-        (_hI : ∀ p, I p → Z.runData.HasFixedNumbers p.1 p.2) (q : ℕ)
+        (_hI : ∀ p, I p → Z.runData.HasFixedNumbers p) (q : ℕ)
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
         (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →

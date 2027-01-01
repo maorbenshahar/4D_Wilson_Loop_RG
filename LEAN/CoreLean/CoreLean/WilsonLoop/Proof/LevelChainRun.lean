@@ -137,10 +137,10 @@ theorem HasDensities.hasStepDensities
 /-- The level run of a construction with the numbers `K_m`, `a_⋆` has these numbers
 ([WL] `app:constants`). -/
 theorem HasFixedNumbers.runData_levelChainRunSetting {T : TermConstants} {w : P.WLConstruction T}
-    {Km : ℝ≥0} {aStar : ℝ} (h : w.HasFixedNumbers Km aStar) {gbar : ℝ} (hg : 0 < gbar)
+    {p : FixedNumbers} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
     (hle : gbar ≤ w.rg.constants.γ₀) {k' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ k')
     (hmq : 1 ≤ mT + q) :
-    (w.levelChainRunSetting hg hle k' q mT k hk hmq).runData.HasFixedNumbers Km aStar :=
+    (w.levelChainRunSetting hg hle k' q mT k hk hmq).runData.HasFixedNumbers p :=
   h _
 
 /-- Dressed ensembles on levels of every construction supplying the specified densities and numbers
@@ -149,7 +149,7 @@ def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
@@ -165,7 +165,7 @@ def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
       (∀ B, J B → (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
         P.WLConstruction T).HasDensities B) →
       (∀ p, I p → (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
-        P.WLConstruction T).HasFixedNumbers p.1 p.2) →
+        P.WLConstruction T).HasFixedNumbers p) →
       let Z := (⟨_, βc, 𝔇, rg, h, γs', hγs', eMc, O, hO, Hc, hHc⟩ :
         P.WLConstruction T).levelChainRunSetting hg hle K q mT k hk hmq
       ∀ E : Ensemble (Z.setting.cubeSystem.cellNum (K - q)) G, E.Admissible Λstar →
@@ -182,7 +182,7 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting_of_step
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     DressedAtLevelsFor P C eMc O Hc Λstar J I := by
   obtain ⟨γs, c, hmono, hc⟩ :=

@@ -367,23 +367,23 @@ runs with the densities `J` and the numbers `K_m`, `a_⋆` of `I` (`RunData.HasF
 their steps. -/
 def InductiveStepAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀)
     (Φ : InductiveStepProperty C P eMc O Hc Λ) : Prop :=
   ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
     (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
     (∀ K, J K → Z.HasStepDensities K) →
-    (∀ p, I p → Z.runData.HasFixedNumbers p.1 p.2) → ∀ (q : ℕ)
+    (∀ p, I p → Z.runData.HasFixedNumbers p) → ∀ (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
     (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λ γs (c E.repConst) q E n h), Φ D
 
 /-- The conclusion of [WL] `thm:inductive-step` with the flat witnesses of `prop:old-regions`.
-Use `J = (· = K)` for the construction with densities at `K` and `I = (· = (K_m, a_⋆))` for the
-numbers of its run data, which [WL] `app:constants` fixes before the family. Taking `J` and `I`
+Use `J = (· = K)` for the construction with densities at `K` and `I = (· = p)` for the
+numbers `p` of its run data, which [WL] `app:constants` fixes before the family. Taking `J` and `I`
 constantly false puts no restriction on the run. -/
 def NewLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     InductiveStepAt C P eMc O Hc Λ J I c fun D ↦ ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F
 
@@ -451,34 +451,33 @@ def RegroupingCases (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (
 function of the term rate before the construction threshold. The block condition uses the
 chosen localisation data and the word rate of the counts. Every run supplies `e + 2 ≤ C.m`.
 Positivity of `C_ρ` at zero gives a common positive lower bound for `prop:rooted-sums`.
-The construction threshold may depend on the factor `K_m` of the second threshold, and the class on
-`K_m` and the constant `a_⋆` of the operations. The word rate depends on neither. -/
+The factor `K_m` of the second threshold is large, as in `ForallFixedNumbersBeyond`. The
+construction threshold may depend on it, and the class on `K_m` and the constant `a_⋆` of the
+operations. The word rate depends on neither. -/
 def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν : ℝ)
     (L : ℕ) [NeZero L] : Prop :=
-  0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ, ∀ Km : ℝ≥0, 1 ≤ Km →
+  0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ, ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km →
     ForallWLConstantsBeyond G L fun P _ C e O H K ↦
       C.toConstructionExponents.IsStageZero ∧
       1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧ CountConditions ν Λ L K.κ (f K.κ) ∧
       ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
         (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) ∧
-        ∀ aStar : ℝ, 0 < aStar → ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
-          InductiveStepAt C P e O H Λ (· = K) (· = (Km, aStar)) (inductiveFamily C T)
+        ∀ p : FixedNumbers, p.Km = Km → ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
+          InductiveStepAt C P e O H Λ (· = K) (· = p) (inductiveFamily C T)
             (RegroupingCases C P e O H Λ)
 
 /-- Complete the regrouped forms and their flat witnesses at the selected constants
 ([WL] `sec:assembly`, `prop:old-regions`). The regular part is unchanged by completion. -/
-theorem newLoopFor_of_choices (hj : HasInductiveStepChoices G Λ ν L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      C.toConstructionExponents.IsStageZero ∧ ∀ aStar : ℝ, 0 < aStar →
-        NewLoopFor C P e O H Λ (· = K) (· = (Km, aStar)) := by
-  obtain ⟨_, _, _, hf⟩ := hj
-  refine (hf Km hKm).mono fun P _ C e O H K _ h ↦ ?_
+theorem newLoopFor_of_choices (hj : HasInductiveStepChoices G Λ ν L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      C.toConstructionExponents.IsStageZero ∧ NewLoopFor C P e O H Λ (· = K) (· = p) := by
+  obtain ⟨_, _, _, K₀, hf⟩ := hj
+  refine ⟨K₀, fun Km hKm ↦ (hf Km hKm).mono fun P _ C e O H K _ h p hp ↦ ?_⟩
   obtain ⟨hC, _, _, _, _, _, _, hT⟩ := h
-  refine ⟨hC, fun aStar ha ↦ ?_⟩
-  obtain ⟨T, _, γs, hs⟩ := hT aStar ha
+  obtain ⟨T, _, γs, hs⟩ := hT p hp
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (NeZero.pos L)
   have hM : (0 : ℝ) < (L ^ C.m : ℕ) := Nat.cast_pos.mpr (pow_pos (NeZero.pos L) _)
-  refine ⟨inductiveFamily C T, (T.monotone_toConstants C.β₀ hM hL).monotoneOn _, γs, ?_⟩
+  refine ⟨hC, inductiveFamily C T, (T.monotone_toConstants C.β₀ hM hL).monotoneOn _, γs, ?_⟩
   filter_upwards [hs] with γ h hγ Z hZ hI q E n hn D
   obtain ⟨h₁, h₂, h₃, h₄⟩ := h hγ Z hZ hI q E n hn D
   by_cases hp : D.newTerm.label.NoLargeFields

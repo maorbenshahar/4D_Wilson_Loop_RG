@@ -275,14 +275,15 @@ theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGro
 
 /-- **The bounds of the masses of the terms at the stopping step, for every construction with the
 densities of the Core** ([WL], the proof of `prop:large-field-weight`).  For a simple group, every
-`Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every `K_m ≥ 1` there is a threshold of the constants such
+`Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold of the constants such
 that for all constants with the conditions of [WL] beyond it and every `a_⋆ > 0` there are
 `c_⋆, c_𝔅 > 0` and `C_f ≥ 0` (`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or
 the ensemble, such that for every `B_h ≥ C_P = 2` every construction with these constants, a small
 `γ_♯` (depending on `B_h`), a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of
 its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has the bounds
 `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  It is proved from
-`exists_eventually_hasSummedRuns_of_hasDensities`, which is not proved.
+`exists_eventually_hasSummedRuns_of_hasDensities`, which is not proved.  The order of the constants
+is that of `ForallFixedNumbersBeyond`.
 
 *What it stands for.*
 * The sum over the histories (`DensityExpansion.HasLargeFieldMassBound.tsum_le`) is [WL]
@@ -316,17 +317,16 @@ Its own `expNegConst` is not expected to suffice for the upper bound uniformly i
 theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
+    (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 2 ≤ Bh →
         P.ForallWLConstructionsBelow T C eMc O Hc
-          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar)
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
           (·.HasLargeFieldMassBound Bh c) := by
   have := hsimple.neZero
-  refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL
-    Km hKm).mono fun P T C eMc O Hc K _ h aStar ha ↦ ?_
-  obtain ⟨k, hk⟩ := h aStar ha
+  refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono
+    fun P T C eMc O Hc K p _ ⟨k, hk⟩ ↦ ?_
   obtain ⟨c, hc⟩ := hk.exists_hasLargeFieldMassBound
   exact ⟨c, fun Bh hBh ↦ hc Bh (zero_le_two.trans hBh)⟩
 

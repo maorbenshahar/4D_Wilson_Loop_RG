@@ -221,14 +221,14 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I)
     (R : ∀ (_ : P.WLConstruction T) {A₁ p₀ : ℝ}, (ℝ → DressedRunConstants Λstar A₁ p₀) → Prop)
     (hR : ∀ {A₁ p₀ : ℝ}, 0 < A₁ → 0 < p₀ → ∀ c : ℝ → DressedRunConstants Λstar A₁ p₀,
       MonotoneOn c (Set.Ici 0) →
         ∃ γs : StoppingCouplingBound, ∀ w : P.WLConstruction T, w.γsharp ≤ γs → R w c) :
     ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧ R w c := by
   obtain ⟨γs, c, hmono, hev⟩ :=
@@ -296,10 +296,10 @@ theorem forallWLConstructionsBelow_isDressedAtStopping_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀,
         MonotoneOn c (Set.Ici 0) ∧ w.IsDressedAtStopping c :=
   (exists_forallWLConstructionsBelow_isDressedAtStopping_and_of_step P T C hC eMc O Hc hΛ hL J I hs
@@ -312,10 +312,10 @@ theorem exists_forallWLConstructionsBelow_isDressedAtStopping_of_step
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cfam : ℝ, 0 ≤ Cfam ∧ P.ForallWLConstructionsBelow T C eMc O Hc
-      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p.1 p.2) fun w ↦
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p) fun w ↦
       ∃ c : ℝ → DressedRunConstants Λstar w.PC.A₁ w.PC.p₀, MonotoneOn c (Set.Ici 0) ∧
         w.IsDressedAtStopping c ∧ (∀ t, 0 ≤ t → (c t).Cfam = Cfam) ∧
           w.AttachedConditionAtStopping c :=

@@ -213,18 +213,18 @@ theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassB
 
 /-- **The constructions with the densities of the Core have summed runs** ([WL] `thm:densities`,
 `prop:large-field-weight`; Core `thm:r-operation`, `prop:summed-factors`).  For a simple group,
-every `Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every factor `K_m ≥ 1` of the second threshold there is
-a threshold of the constants such that for all constants with the conditions of [WL] beyond it and
-every `a_⋆ > 0` there are constants `k` of the estimates, which do not depend on `q`, `K` or the
+every `Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large factor `K_m` of the second threshold there
+is a threshold of the constants such that for all constants with the conditions of [WL] beyond it
+and every `a_⋆ > 0` there are constants `k` of the estimates, which do not depend on `q`, `K` or the
 ensemble, such that every construction with these constants, a small `γ_♯`, a small `γ`, the
 densities of the Core and the numbers `K_m` and `a_⋆` of its run data
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`) has
 `ZeroCouplingSetting.WLConstruction.HasSummedRuns`.  Not proved.
 
-*The order of the constants.* It is that of the sources: `K_m` (Core `def:step-regions`(vi)), which
-depends on `L` and `G` only, then the constants, `a_⋆` after the block size (Core `sec:labels`,
-`eq:a-star`), then `k`, then `γ_♯` and `γ`. The `c_⋆` of Core `prop:operation-failures` is stated
-there to depend on `L`, `G`, `M`, `r` and `A₁`;
+*The order of the constants.* `K_m` (Core `def:step-regions`(vi)), which depends on `L` and `G`
+only in the Core, then the constants, `a_⋆` (Core `eq:a-star`), `k`, and then `γ_♯` and `γ`. Here
+`a_⋆` comes after all the constants; the sources fix it before `κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`. The
+`c_⋆` of Core `prop:operation-failures` is stated there to depend on `L`, `G`, `M`, `r` and `A₁`;
 `HasSupportMovedMinimiser.exists_forSmall_isCreditSystem` chooses it after `a_⋆` and `K_m`, so here
 `k` may depend on both. That the run data have these two numbers is assumed here; the existence
 `exists_isWLConstruction_hasDensities_of_window` provides it.
@@ -249,11 +249,11 @@ the mass at each label does not change.
 theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
+    (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ k : SummedRunConstants, P.ForallWLConstructionsBelow T C eMc O Hc
-        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar) (·.HasSummedRuns k) := by
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasSummedRuns k) := by
   -- The masses and the labels of the terms are those of the densities of the run, which are
   -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
   -- flow.

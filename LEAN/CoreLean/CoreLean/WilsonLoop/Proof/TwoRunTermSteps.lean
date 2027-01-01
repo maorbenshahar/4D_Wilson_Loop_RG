@@ -658,24 +658,24 @@ pairs which are young by descent are compared
 is `B_h = max(b, C_w + 1)`
 (`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`).
 
-The run data are assumed to have a factor `K_m ≥ 1`, fixed before the threshold, and a constant
-`a_⋆ > 0`, fixed after the constants and before `γ_♯`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`). -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`. -/
 theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) (Km : ℝ≥0) (_hKm : 1 ≤ Km) :
+    (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦ ∀ aStar : ℝ, 0 < aStar →
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       P.ForallWLConstructionsBelow T C eMc O Hc
-        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar) (·.HasPairBounds Λstar) := by
+        (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasPairBounds Λstar) := by
   have := hsimple.neZero
-  refine (((exists_eventually_hasHistoryPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd
+  refine ((((exists_eventually_hasHistoryPairEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL).and (exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL)).and ((exists_eventually_hasHistoryMatching_of_hasDensities G hsimple Λstar L hΛ hOdd
-    hL).and (exists_eventually_hasHistoryTermBounds_of_hasDensities G hsimple Λstar L hΛ hL))).mono
-    ?_
-  rintro P T C eMc O Hc K - ⟨⟨⟨b, hb, hpairs⟩, hweight⟩, hmatch, Cw, -, hbound⟩ aStar -
+    hL).and (exists_eventually_hasHistoryTermBounds_of_hasDensities G hsimple Λstar L hΛ hL)))
+    |>.forallFixedNumbersBeyond).mono ?_
+  rintro P T C eMc O Hc K _ - ⟨⟨⟨b, hb, hpairs⟩, hweight⟩, hmatch, Cw, -, hbound⟩
   -- the coefficient `B_h = max(b, C_w + 1)` of the history volumes
   have hBh : 2 ≤ max b (Cw + 1) := hb.trans (le_max_left _ _)
   exact (((hpairs.and (hweight _ hBh)).and (hmatch.and hbound)).mono_left fun _ ↦ And.left).mono

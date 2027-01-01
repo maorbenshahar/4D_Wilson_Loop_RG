@@ -223,11 +223,11 @@ the loop `W'` depend on the run, the ensemble and the step. Compare `NewLoopFor`
 form of the carried loop of each single term. -/
 def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : ℝ≥0 × ℝ → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
-      (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p.1 p.2) →
+      (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
       ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
@@ -237,9 +237,10 @@ def SummedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eM
 
 /-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
-construction beyond a threshold and the runs with its densities and with given numbers `K_m ≥ 1`
+construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
 and `a_⋆ > 0` (Core `def:step-regions`(vi), `eq:a-star`). The threshold may depend on `K_m`, and the
-constants of the class on both, as in [WL] `app:constants`. At the step `0` it is
+constants of the class on both (`ForallFixedNumbersBeyond`, which compares the order with that of
+the sources). At the step `0` it is
 `ChainRunSetting.isSummedEndpointFamily_zero`.
 
 The proof is open. It is the induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ`, and it needs
@@ -247,10 +248,9 @@ an invariant which is stronger than the class: the kernels of the step `n + 1` m
 term of `ϱ^h_n` than its key, its block field and its background, so equal sums at the step `n`
 against these alone are not claimed to give equal sums at the step `n + 1`. -/
 theorem exists_summedLoopFor [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) (Km : ℝ≥0) (hKm : 1 ≤ Km) :
-    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
-      C.toConstructionExponents.IsStageZero ∧ ∀ aStar : ℝ, 0 < aStar →
-        SummedLoopFor C P e O H Λ (· = K) (· = (Km, aStar)) := by
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) := by
   sorry
 
 end TubeSetting

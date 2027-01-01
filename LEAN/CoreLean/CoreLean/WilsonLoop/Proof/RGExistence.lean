@@ -86,10 +86,10 @@ variable {N : ℕ}
 /-- **The construction of [WL] exists, with the densities of the Core, for every small bound `γ_♯`**
 ([WL] `def:construction`, `thm:densities`, `prop:construction-admissible`, `lem:infinite-volume`,
 `prop:coefficients`, `eq:recover-step`; Core `thm:inductive`).  For a simple group, every `Λ_* ≥ 2`
-and every odd `L ≥ L₀(Λ_*)` there is a factor `K_m ≥ 1` of the second threshold (Core
-`def:step-regions`(vi)) such that, for every threshold `Θ` on the constants (`WLThresholds`), a
-function of the log radius and the numbers of `thm:minimiser`, at the settings `P` of the
-construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
+and every odd `L ≥ L₀(Λ_*)` there is beyond every bound `K₀` a factor `K_m ≥ 1` of the second
+threshold (Core `def:step-regions`(vi)) such that, for every threshold `Θ` on the constants
+(`WLThresholds`), a function of the log radius and the numbers of `thm:minimiser`, at the settings
+`P` of the construction (`ZeroCouplingSetting.wlRegime`) there are constants `T` of the terms
 (`TermConstants`, [WL] `app:constants`, stage 4) such that for every `C_W ≥ 0` of the one-loop
 window of the coefficients at zero coupling of `P` there are constants `K` of the construction (the
 rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients with a reference length, the
@@ -107,9 +107,12 @@ the coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients o
 the reference length of half the side.  The run data of these constructions have the numbers `K_m`
 and `a_⋆` (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
 
-The Core's `K_m` depends on `L` and `G` only, and here it comes before `Θ`, so that the threshold of
-an estimate may depend on it.  The constant `a_⋆` is chosen after the block size (Core
-`sec:labels`) and before `γ`.
+The Core's `K_m` is the least number with the lower bounds of its estimates, and it depends on `L`
+and `G` only.  A larger one serves as well: it makes `c_f` (Core `eq:step-component-factor`) and `γ`
+smaller.  Here `K_m` comes before `Θ`, so that the threshold of an estimate may depend on it, and
+`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constant `a_⋆` is existential
+beside `K`, before the other constants and `γ`; the sources choose it after the block size (Core
+`sec:labels`).
 
 It is the first of the three statements of the RG induction (`Proof/RGInduction.lean`); the
 estimates of [WL] §5–§11 are the other two, for every construction with the densities of the Core.
@@ -178,16 +181,16 @@ carried loops of the step term as well
 theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (hL : blockingThreshold Λstar ≤ L) (K₀ : ℝ≥0) :
     haveI := hsimple.neZero
-    ∃ Km : ℝ≥0, 1 ≤ Km ∧ ∀ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
+    ∃ Km : ℝ≥0, K₀ ≤ Km ∧ ∀ Θ : (Σ r, MinimiserConstants G r L) → WLThresholds,
       ∀ᶠ P in ZeroCouplingSetting.wlRegime G L, ∃ T : TermConstants, ∀ CW : ℝ, 0 ≤ CW →
         (∀ m n : ℕ, m < n → |∑ j ∈ Finset.Ico m n, zeroCouplingCoeff P j -
           2 * G.oneLoopCoefficient * Real.log L * ((n : ℝ) - m)| ≤ CW) →
-        ∃ (K : DensityConstructionConstants) (aStar : ℝ), 0 < aStar ∧
+        ∃ (K : DensityConstructionConstants) (p : FixedNumbers), p.Km = Km ∧
           P.ExistsWLConstructionBelow T CW (fun C eMc O _ ↦
               WLConstantConditions T C eMc O K ∧ (Θ ⟨P.r, P.K⟩).Admits C eMc O K)
-            fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers Km aStar := by
+            fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p := by
   -- For the formulation on Core runs, use the frame numbers and the reference coefficients
   -- below. Replacing the concrete run in HasDensities still requires the construction on covers.
   have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.isAdmissible
@@ -482,10 +485,10 @@ theorem exists_isWLConstruction_of_window (G : GaugeGroup N) [CompactSpace G.car
       P.ExistsWLConstruction T CW fun _ ↦ True := by
   have := hsimple.neZero
   obtain ⟨Km, -, hKm⟩ :=
-    exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL
+    exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL 0
   filter_upwards [hKm fun _ ↦ default] with P ⟨T, h⟩
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, aStar, -, hK⟩ := h CW hCW hwin
+  obtain ⟨K, _, -, hK⟩ := h CW hCW hwin
   exact hK.existsWLConstruction.mono fun _ _ ↦ trivial
 
 /-- **The construction of [WL] exists** (`def:construction`): for a simple group, every
