@@ -117,7 +117,7 @@ theorem mem_plusCollar_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A
     x ∈ plusCollar s X := by
   refine mem_siteNbhd.2 ⟨_, IsLocalShift.mem_blockCentres.2
     ⟨y.cast toA, mem_finFine.2 (mem_coarseSites.1 hy), rfl⟩, ?_⟩
-  rw [Site.cast_symm_cast, L_eq A]
+  rw [s.fineBase_cast, L_eq A]
   exact hx
 
 /-- Sites within `6L` steps of the block centre of a site of `X` lie in `X⁺`

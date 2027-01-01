@@ -10,12 +10,13 @@ import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.CarriedTail
-import CoreLean.WilsonLoop.Proof.CommonFlatParent
+import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 import CoreLean.WilsonLoop.Proof.CommonTopStep
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeThreshold
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
@@ -69,6 +70,7 @@ import CoreLean.WilsonLoop.Proof.KeepGroupClass
 import CoreLean.WilsonLoop.Proof.KeepGroupValue
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
+import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -225,6 +227,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
   have _ := @holderBoundOn_Dfw_of_yNorm_le
   -- Use the same field for the real move and the five bounds of `eq:localised-h-size`.
   have _ := @StepLocalisationChart.exists_isLocalisationField_with_shift
+  -- Choose the numbers so this field exists at every step with data uniform in the cube tests.
+  -- When `βd ≤ 1/2`, for `𝔤^c`-valued `B` in the field ball with `‖B‖ ≤ b_k`, its shift is the one
+  -- assumed in `PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift`.
+  have _ := @LocalisationNumbers.exists_holdsWithShift_hasUniformData
+  have _ := @LocalisationNumbers.HoldsWithShift.exists_shift
   trivial
 
 /-- [WL] `sec:localisation-expansion`.
@@ -655,6 +662,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   have _ := @exists_comparisonGaugeNumbers
   have _ := @ComparisonGaugeNumbers.isCauchyRadius_of_le
   have _ := @ChainRunSetting.TermField.perInsertion_le_of_comparisonGauge.{0}
+  -- Impose the same block floor on the settings and the constants of `thm:inductive-step`.
+  -- At the run bounds, use the background pair on the new group's dependence set.
+  have _ := @exists_forallWLConstantsBeyond_comparisonGauge
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -674,10 +684,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_averages : True := b
   have _ := @ChainRunSetting.hasCommonPositiveTop_succ
   -- One old term lifts every field of the later flat terms. Its real configurations contain theirs,
   -- hence so do those of every step `m ≤ k` of a form on it ([WL] `eq:production-space`).
-  have _ := @PreCouplingConstants.eventually_exists_isCommonFlatParent
-  have _ := @PreCouplingConstants.eventually_exists_common_flat_parent.{0}
-  have _ := @ChainRunSetting.IsCommonFlatParent.exists_backgroundField_eq
-  have _ := @ChainRunSetting.IsCommonFlatParent.realPoints_subset_realConf.{0}
+  have _ := @PreCouplingConstants.eventually_exists_isCommonFlatTerm
+  have _ := @PreCouplingConstants.eventually_exists_common_flat_term.{0}
+  have _ := @ChainRunSetting.IsCommonFlatTerm.exists_backgroundField_eq
+  have _ := @ChainRunSetting.IsCommonFlatTerm.realPoints_subset_realConf.{0}
   trivial
 
 /-- [WL] `def:groups-of-step`.

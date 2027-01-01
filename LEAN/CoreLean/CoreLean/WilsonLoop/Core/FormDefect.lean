@@ -375,15 +375,42 @@ theorem OnFormCubes.mono_rate {L : ℕ} {α δ δ' : ℝ}
 /-! ### Averaging on walk cubes without size thresholds
 
 The averaging argument of Supplement `prop:form-defect` uses only the rows on
-shells 0 and −1 and the local duality estimate of `lem:average-square`.
-The extension to block size one remains open. -/
+shells 0 and −1 and the local duality estimate of `lem:average-square`. The local
+separation product is only needed to be at least `L`, so block size one is included. -/
 
-/-- Extension of the averaging estimate of Supplement `prop:form-defect` to all walk cubes. -/
+/-- The sites within three spacings of run A's fine lattice around the first domain of a local
+cube lie in the cube on which the field is small (Supplement `def:two-local-sequences`). -/
+private theorem mem_tcube_of_dist_le_three {S : SeqDom} (s : S.IsLocalShift) {e m : ℕ} (b : ℕ)
+    (hme : m + 1 ≤ e) (heM : e + 1 ≤ S.mM) {j : ℕ} (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
+    (hj₀ : 0 < j) {t} (ht : t ∈ (s.cubeShift b hme heM hj c hj₀).E)
+    {z : Site (SequenceAverages.N0 s.fine)}
+    (hz : dist (s.fine.ef z) t ≤ 3 * sp S.L s.fine.k 1) :
+    z ∈ tcube s.fine (j + 1) c (b + 9) := by
+  refine s.cubeShift_margin b hme heM hj c hj₀ t ht z (hz.trans ?_)
+  have hsp := s.fine.sp_mono (show 1 ≤ j + 2 by omega)
+  have hpos : 0 < sp S.L s.fine.k 1 := Lattices.sp_pos S.Lpos 1
+  change 3 * sp S.L s.fine.k 1 ≤ 10 * sp S.L s.fine.k (j + 2)
+  linarith
+
+/-- The averaging estimate of Supplement `prop:form-defect` on all walk cubes, for every `L` and
+every local block size. The two conditions on the rate in `OnFormCubes` are not used. -/
 theorem exists_norm_averagingSource_le_unrestricted (G : GaugeGroup N) (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa δ₀ : ℝ, 0 < aa → 0 < δ₀ →
       OnFormCubes G L α δ₀ fun t U D ↦
         t.AveragingSourceBound U D aa (32 * N * (L : ℝ) ^ 4 * aa) := by
-  sorry
+  obtain ⟨α, hα, H⟩ :=
+    exists_norm_averagingSource_le_of_short_margin N (max 1 ((L - 1) / 2)) (le_max_left ..)
+  refine ⟨α, hα, fun aa δ₀ ha _ ↦ ?_⟩
+  intro S hSL s hM hR e m' r hme heM q hq hj U _ _ hs A _ y hy M hM₀ hA x hx μ
+  subst hSL
+  have hsep : S.L ≤ S.L ^ (e - m') * S.L ^ m' := by
+    rw [← pow_add]
+    exact Nat.le_self_pow (by omega) _
+  exact H (cubeLoc hM hR hme heM (r := r) hq).toSeqDom
+    (max_eq_right (one_le_hS S S.three_le_L)).symm (s.walkCubeShift r hme heM hM hR hq hj)
+    (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep G (q.1.val + 1) _ U hs.1
+    (fun _ ht _ hz ↦ mem_tcube_of_dist_le_three s r _ heM _ _ hj ht hz)
+    aa ha.le A y y.2 hy M hM₀ hA x hx μ
 
 /-- The averaging part of Supplement `prop:form-defect` in the local shell norm. -/
 theorem exists_formDefect_averaging_sources (G : GaugeGroup N) (L : ℕ) :
@@ -436,14 +463,10 @@ theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ)
     rw [← pow_add]
     calc 2 * S.L ≤ S.L ^ 2 := by nlinarith
       _ ≤ _ := Nat.pow_le_pow_right S.Lpos (by omega)
-  have hmargin := s.cubeShift_margin b hme heM hj c hj₀
-  refine H (cubeSpec S e m b hme heM j hj c).toSeqDom rfl (s.cubeShift b hme heM hj c hj₀)
+  exact H (cubeSpec S e m b hme heM j hj c).toSeqDom rfl (s.cubeShift b hme heM hj c hj₀)
     (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep G (j + 1) _ U hs
-    (fun t ht z hz ↦ hmargin t ht z (hz.trans ?_)) aa ha.le A y y.2 hy M hM hA x hx μ
-  have hsp := s.fine.sp_mono (show 1 ≤ j + 2 by omega)
-  have hpos : 0 < sp S.L s.fine.k 1 := Lattices.sp_pos S.Lpos 1
-  change 3 * sp S.L s.fine.k 1 ≤ 10 * sp S.L s.fine.k (j + 2)
-  linarith
+    (fun _ ht _ hz ↦ mem_tcube_of_dist_le_three s b hme heM hj c hj₀ ht hz)
+    aa ha.le A y y.2 hy M hM hA x hx μ
 
 /-- The curl part of Supplement `prop:form-defect` in the local shell norm. The constant of the
 proof does not depend on `β`, and the size conditions of `OnLocalCubes` are not used. -/

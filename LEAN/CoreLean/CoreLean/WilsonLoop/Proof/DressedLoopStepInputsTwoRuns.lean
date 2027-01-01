@@ -90,6 +90,7 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
@@ -125,6 +126,9 @@ import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDiffere
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
@@ -463,6 +467,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
   have _ := @TwoRunStep.exists_shiftedPoint_conditions
   have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
+  -- Only the bounds of the shifted argument at a small `A'` (`HasShiftedBounds`), for every
+  -- `α ≤ 1`, by `def:two-run-step`(ii); the two results above still need small `α`.
+  have _ := @TwoRunStep.exists_hasShiftedBounds_of_hasSmallCubes
   -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
   have _ := @ParameterFamilies.gradient_eq_of_linearise
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
@@ -510,6 +517,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
   have _ := @TwoRunStep.IsParameter.hasGradientSources
+  have _ := @twoRunInputs_gradient_defect
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
@@ -784,6 +792,9 @@ theorem twoRunInputs_affine_counterterms : True := by
   have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
   -- [WL] `lem:infinite-volume`(ii) for the second family: agreement on the open classes only.
   have _ := @cellIdentity_infiniteVolume_of_familiesAgree
+  have _ := @twoRunInputs_cell_identity_runs
+  have _ := @twoRunInputs_near_pairs
+  have _ := @twoRunInputs_second_family_covariance
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
   -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).

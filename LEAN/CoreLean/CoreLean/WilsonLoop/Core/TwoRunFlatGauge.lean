@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunFineBase
 import CoreLean.WilsonLoop.Core.AxialBall
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseMove
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -22,7 +23,7 @@ parallel bonds of `T^{(-1)}` near `c` by `O(a_0/a_n)`, for every `1`-form `X` of
 
 ## Main definitions
 
-* `WilsonLoop.TwoRunStep.fineBase`: the site of run B at a site of run A.
+* `WilsonLoop.TwoRunStep.fineBase`: the site of run B at a site of run A, for the shift of a step.
 * `WilsonLoop.TwoRunStep.IsFlatGauge`: the flat gauge on a ball, for both lattices.
 
 ## Main statements
@@ -36,14 +37,15 @@ parallel bonds of `T^{(-1)}` near `c` by `O(a_0/a_n)`, for every `1`-form `X` of
   site of run A within `4a_n` of `Z(σ)`.
 * `WilsonLoop.TwoRunStep.exists_fieldMap_sub_le_of_isFlatGauge`: the comparison
   `eq:neighbouring-fields` of `Q₁X` and `X`.
+* `WilsonLoop.TwoRunStep.exists_norm_Dfw_fieldMap_le_of_isFlatGauge`: the bound of `∇_Ũ Q₁X` in
+  `eq:neighbouring-fields`.
 
 ## Implementation notes
 
 * The source takes a gauge for each bond `c`, on the sites within `13a_0` of it.  Here one gauge
   serves a ball of radius `3a_n`, which contains these sites for all bonds near its centre.
-* In `exists_fieldMap_sub_le_of_isFlatGauge` the norms of `X` and `∇X` enter in the units of `a_n`,
-  as `a_n ‖X‖ + a_n² ‖∇_{U^B} X‖ ≤ r`.  The first term of `eq:neighbouring-fields` is bounded, not
-  the difference `∇_Ũ Q₁X`.
+* The two terms of `eq:neighbouring-fields` are bounded in two theorems.  In both the norms of `X`
+  and `∇X` enter in the units of `a_n`, as `a_n ‖X‖ + a_n² ‖∇_{U^B} X‖ ≤ r`.
 
 ## References
 
@@ -105,6 +107,27 @@ private theorem norm_sub_le_of_siteBox {n : ℕ} [NeZero n] {f : Site n → Mat}
   rw [Transports.d1_comm]
   exact_mod_cast (d1_le_four_dinf' z y).trans (Nat.mul_le_mul_left 4 hz)
 
+/-- **Free and covariant first differences in a gauge**: in a gauge `u` in which a link `U(w, l)` is
+near `1`, the difference of `Ad_u A_κ` along this bond has the size `a ‖∇_U A_κ‖` up to
+`2 ‖U^u(w, l) - 1‖ ‖A_κ(w + e_l)‖`. -/
+private theorem abs_norm_AdF1_sub_sub_le {n : ℕ} {U : Config N n} {u : Site n → GLN}
+    (hu : ∀ z, u z ∈ G.carrier) {a : ℝ} (ha : 0 < a) (A : Form1 N n) (κ l : Fin 4) {w : Site n}
+    (hW : U.gauge u l w ∈ G.carrier) :
+    |‖AdF1 u A κ (w + unit _ l) - AdF1 u A κ w‖ - a * ‖Dfw (a : ℂ) U l (A κ) w‖| ≤
+      2 * ‖(U.gauge u l w : Mat) - 1‖ * ‖A κ (w + unit _ l)‖ := by
+  have e : Ad (U.gauge u l w) (AdF1 u A κ (w + unit _ l)) - AdF1 u A κ w =
+      Ad (u w) ((a : ℂ) • Dfw (a : ℂ) U l (A κ) w) := by
+    rw [Dfw, smul_inv_smul₀ (by exact_mod_cast ha.ne')]
+    simp only [AdF1, Config.gauge, Ad_sub, ← Ad_mul, inv_mul_cancel_right]
+  have e₁ : a * ‖Dfw (a : ℂ) U l (A κ) w‖ =
+      ‖Ad (U.gauge u l w) (AdF1 u A κ (w + unit _ l)) - AdF1 u A κ w‖ := by
+    rw [e, G.opNorm_Ad (hu w), norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
+  have h := norm_Ad_sub_le_of_isU (G.unitary _ hW) (AdF1 u A κ (w + unit _ l))
+  rw [AdF1, G.opNorm_Ad (hu _), ← AdF1, norm_sub_rev] at h
+  rw [e₁]
+  refine (abs_norm_sub_norm_le _ _).trans ?_
+  rwa [sub_sub_sub_cancel_right]
+
 /-- **One step of the linear average against the neighbouring values** (Supplement
 `eq:neighbouring-fields`, one step between two lattices): let `c = (y, κ)` be a bond of the coarse
 lattice, and let `u` be a gauge transformation with values in `G` such that the links of `U^u` are
@@ -135,20 +158,12 @@ theorem exists_norm_Ad_Qstep_sub_AdF1_le [NeZero N] (G : GaugeGroup N) (h : ℕ)
       ‖AdF1 u A κ (w + unit _ l) - AdF1 u A κ w‖ ≤ a * q + 2 * ε * M := by
     have hW : U.gauge u l w ∈ G.carrier :=
       G.carrier.mul_mem (G.carrier.mul_mem (hu _) (hU l w)) (G.carrier.inv_mem (hu _))
-    have e : Ad (U.gauge u l w) (AdF1 u A κ (w + unit _ l)) - AdF1 u A κ w =
-        Ad (u w) ((a : ℂ) • Dfw (a : ℂ) U l (A κ) w) := by
-      rw [Dfw, smul_inv_smul₀ (by exact_mod_cast ha.ne')]
-      simp only [AdF1, Config.gauge, Ad_sub, ← Ad_mul, inv_mul_cancel_right]
-    have h₁ := norm_Ad_sub_le_of_isU (G.unitary _ hW) (AdF1 u A κ (w + unit _ l))
-    rw [norm_sub_rev] at h₁
-    refine (norm_sub_le_norm_sub_add_norm_sub _
-      (Ad (U.gauge u l w) (AdF1 u A κ (w + unit _ l))) _).trans ?_
-    rw [e, G.opNorm_Ad (hu w), norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le, add_comm]
-    refine add_le_add (mul_le_mul_of_nonneg_left (hq l w hw) ha.le) (h₁.trans ?_)
-    rw [AdF1, G.opNorm_Ad (hu _)]
-    have := hb (l, w) (mem_bondsIn.2 ⟨hw, hw'⟩)
-    have := hM κ _ hw'
-    gcongr
+    have h₁ := (abs_le.1 (abs_norm_AdF1_sub_sub_le hu ha A κ l hW)).2
+    have h₂ : 2 * ‖(U.gauge u l w : Mat) - 1‖ * ‖A κ (w + unit _ l)‖ ≤ 2 * ε * M := by
+      have := hb (l, w) (mem_bondsIn.2 ⟨hw, hw'⟩)
+      have := hM κ _ hw'
+      gcongr
+    linarith [mul_le_mul_of_nonneg_left (hq l w hw) ha.le]
   have hosc {w : Site _} {r' : ℕ} (hr' : r' ≤ r) (hw : w ∈ siteBox y₀ r') :
       ‖AdF1 u A κ w - AdF1 u A κ y₀‖ ≤ 4 * r' * (a * q + 2 * ε * M) :=
     norm_sub_le_of_siteBox hc (fun l v hv hv' ↦ hstep l v (siteBox_mono _ hr' hv)
@@ -192,41 +207,36 @@ variable [NeZero N] {hG : G.LieInput} {ν : TwoRunNumbers}
 
 /-! ### The sites of run A in the lattice of run B -/
 
-/-- **The site of run B at a site of run A**: the centre of its block (Supplement
-`def:two-local-sequences`). -/
-def fineBase (T : TwoRunStep hG ν) (x : Site (SequenceAverages.N0 T.A)) :
+/-- **The site of run B at a site of run A**: the map `SeqDom.IsLocalShift.fineBase` of the shift of
+a step (Supplement `def:two-local-sequences`). -/
+abbrev fineBase (T : TwoRunStep hG ν) (x : Site (SequenceAverages.N0 T.A)) :
     Site (SequenceAverages.N0 T.shift.fine) :=
-  up (hS T.A) T.A.mT (T.A.k + 1) 0 (x.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0).symm)
+  T.shift.fineBase x
 
 section FineBase
 
 variable (T : TwoRunStep hG ν)
 
-@[simp]
 theorem fineBase_cast (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)) :
     T.fineBase (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) =
-      up (hS T.A) T.A.mT (T.A.k + 1) 0 y := by
-  rw [fineBase, Site.cast_cast, Site.cast_rfl]
+      up (hS T.A) T.A.mT (T.A.k + 1) 0 y :=
+  T.shift.fineBase_cast y
 
 /-- The two sites are the same point of the torus. -/
-@[simp]
 theorem ef_fineBase (x : Site (SequenceAverages.N0 T.A)) :
-    T.shift.fine.ef (T.fineBase x) = T.A.ef x := by
-  obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
-  rw [fineBase_cast, T.shift.ef_up]
+    T.shift.fine.ef (T.fineBase x) = T.A.ef x :=
+  T.shift.ef_fineBase x
 
 /-- The neighbour of a site of run A is the next centre. -/
 theorem fineBase_add_unit (x : Site (SequenceAverages.N0 T.A)) (κ : Fin 4) :
-    T.fineBase (x + unit _ κ) = cPlus (T.fineBase x) κ (hS T.A) := by
-  obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
-  rw [← Site.cast_add_unit, fineBase_cast, fineBase_cast]
-  exact (MultiscaleAverages.cPlus_up (Nat.succ_pos _) y κ).symm
+    T.fineBase (x + unit _ κ) = cPlus (T.fineBase x) κ (hS T.A) :=
+  T.shift.fineBase_add_unit x κ
 
 /-- The distance of a site of run B from a site of run A, in the spacing of run B. -/
 theorem dist_fine_ef_ef (z : Site (SequenceAverages.N0 T.shift.fine))
     (x : Site (SequenceAverages.N0 T.A)) :
-    dist (T.shift.fine.ef z) (T.A.ef x) = dinf z (T.fineBase x) * a0 T.shift.fine := by
-  rw [← T.ef_fineBase, WalkFamilies.dist_ef_eq]
+    dist (T.shift.fine.ef z) (T.A.ef x) = dinf z (T.fineBase x) * a0 T.shift.fine :=
+  T.shift.dist_fine_ef_ef z x
 
 /-- `Ũ` at a bond of run A is the average of `U^B` at the centres (Supplement
 `def:two-run-step`(ii)). -/
@@ -360,7 +370,8 @@ theorem exists_isFlatGauge (hGc : IsClosed G.mats) :
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ x₀, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x₀) p ≤ 4 * T.spacing) →
         ∃ u, T.IsFlatGauge x₀ (3 * T.spacing) (C * T.α) u := by
-  obtain ⟨c₁, hc₁, HG⟩ := exists_quadA_mem_carrier_of_boxR hG ν hGc
+  obtain ⟨c₁, hc₁, HG⟩ : ∃ c₁ > 0, ∀ T : TwoRunStep hG ν, T.α ≤ c₁ → T.HasSmallPlaquettes hGc :=
+    ⟨_, averageThreshold_pos G hGc ν.L, fun T ↦ T.hasSmallPlaquettes_of_α_le⟩
   refine ⟨min c₁ (1 / (1024 * (24 * (Real.sqrt N + 1)))), by positivity, 960 * Real.sqrt N,
     by positivity, fun T hT Yc σ s hs x₀ ⟨p, hp, hd⟩ ↦ ?_⟩
   obtain ⟨hT₁, hT₂⟩ := le_min_iff.1 hT
@@ -396,7 +407,7 @@ theorem exists_isFlatGauge (hGc : IsClosed G.mats) :
     have hmem : T.quadA.U κ x ∈ G.carrier := by
       obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
       rw [fineBase_cast] at hball
-      refine HG T hT₁ κ y fun z hz ↦ hY z (hball ?_)
+      refine (HG T hT₁).quadA_mem_carrier_of_boxR κ y fun z hz ↦ hY z (hball ?_)
       rw [hL]
       exact mem_siteBox_of_mem_boxR_union_cPlus (ν := κ) (Or.inl hz)
     refine ⟨G.carrier.mul_mem (G.carrier.mul_mem (hu _) hmem) (G.carrier.inv_mem (hu _)), ?_⟩
@@ -416,20 +427,16 @@ theorem exists_isFlatGauge (hGc : IsClosed G.mats) :
 /-! ### The neighbouring fields -/
 
 variable (hG ν) in
-/-- **The neighbouring fields** (Supplement `eq:neighbouring-fields`, the first term): let `u` be a
-flat gauge with the constant `δ ≤ c`, and let `X` be a `1`-form of run B with
-`a_n ‖X‖ + a_n² ‖∇_{U^B} X‖ ≤ r` within `13a_0` of a site `x` of run A.  Then in the gauge `u`
-the values of `Q₁X` at the bonds of run A which begin at `x` are within
-`C (r/a_n)(a_0/a_n)` of those of `X` at the parallel bonds of run B which begin within `10a_0` of
-`x`. -/
-theorem exists_fieldMap_sub_le_of_isFlatGauge :
+/-- The comparison `exists_fieldMap_sub_le_of_isFlatGauge` with the sites which it reads, those
+within `10a_0` of `x`. -/
+private theorem exists_fieldMap_sub_le :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (x₀ : Site (SequenceAverages.N0 T.A))
       {R δ : ℝ} {u : Site (SequenceAverages.N0 T.shift.fine) → GLN},
       T.IsFlatGauge x₀ R δ u → δ ≤ c →
       ∀ (X : Form1 N (SequenceAverages.N0 T.shift.fine)) {r : ℝ}
         (x : Site (SequenceAverages.N0 T.A)),
-        dist (T.A.ef x) (T.A.ef x₀) + 13 * a0 T.A ≤ R →
-        (∀ κ κ' z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 13 * a0 T.A →
+        dist (T.A.ef x) (T.A.ef x₀) + 10 * a0 T.A ≤ R →
+        (∀ κ κ' z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A →
           T.spacing * ‖X κ z‖ +
             T.spacing ^ 2 * ‖Dfw (aC T.shift.fine) T.quadB.U κ' (X κ) z‖ ≤ r) →
         ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A →
@@ -492,6 +499,100 @@ theorem exists_fieldMap_sub_le_of_isFlatGauge :
         ring
     _ ≤ C * d * r * (a0 T.A / t) + 48 * (1 + 2 * d) * r * (a0 T.A / t) := by gcongr
     _ = _ := by ring
+
+variable (hG ν) in
+/-- **The neighbouring fields** (Supplement `eq:neighbouring-fields`, the first term): let `u` be a
+flat gauge with the constant `δ ≤ c`, and let `X` be a `1`-form of run B with
+`a_n ‖X‖ + a_n² ‖∇_{U^B} X‖ ≤ r` within `13a_0` of a site `x` of run A.  Then in the gauge `u`
+the values of `Q₁X` at the bonds of run A which begin at `x` are within
+`C (r/a_n)(a_0/a_n)` of those of `X` at the parallel bonds of run B which begin within `10a_0` of
+`x`. -/
+theorem exists_fieldMap_sub_le_of_isFlatGauge :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (x₀ : Site (SequenceAverages.N0 T.A))
+      {R δ : ℝ} {u : Site (SequenceAverages.N0 T.shift.fine) → GLN},
+      T.IsFlatGauge x₀ R δ u → δ ≤ c →
+      ∀ (X : Form1 N (SequenceAverages.N0 T.shift.fine)) {r : ℝ}
+        (x : Site (SequenceAverages.N0 T.A)),
+        dist (T.A.ef x) (T.A.ef x₀) + 13 * a0 T.A ≤ R →
+        (∀ κ κ' z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 13 * a0 T.A →
+          T.spacing * ‖X κ z‖ +
+            T.spacing ^ 2 * ‖Dfw (aC T.shift.fine) T.quadB.U κ' (X κ) z‖ ≤ r) →
+        ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A →
+          T.spacing * ‖AdF1 (u ∘ T.fineBase) (T.shift.fieldMap T.quadB.U X) κ x -
+            AdF1 u X κ z‖ ≤ C * r * (a0 T.A / T.spacing) := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_fieldMap_sub_le hG ν
+  refine ⟨c, hc, C, hC, fun T x₀ R δ u hu hδ X r x hR hX ↦ ?_⟩
+  have ha := a0_pos T.A
+  exact H T x₀ hu hδ X x (by linarith) fun κ κ' z hz ↦ hX κ κ' z (by linarith)
+
+variable (hG ν) in
+/-- **The first differences of the averaged field** (Supplement `eq:neighbouring-fields`, the second
+term): under the hypotheses of `exists_fieldMap_sub_le_of_isFlatGauge`, the covariant differences of
+`Q₁X` along the bonds of run A which begin at `x` satisfy
+`a_0 ‖(∇_Ũ Q₁X)(c)‖ ≤ C (r/a_n)(a_0/a_n)`.  The left side does not depend on the gauge. -/
+theorem exists_norm_Dfw_fieldMap_le_of_isFlatGauge :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (x₀ : Site (SequenceAverages.N0 T.A))
+      {R δ : ℝ} {u : Site (SequenceAverages.N0 T.shift.fine) → GLN},
+      T.IsFlatGauge x₀ R δ u → δ ≤ c →
+      ∀ (X : Form1 N (SequenceAverages.N0 T.shift.fine)) {r : ℝ}
+        (x : Site (SequenceAverages.N0 T.A)),
+        dist (T.A.ef x) (T.A.ef x₀) + 13 * a0 T.A ≤ R →
+        (∀ κ κ' z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 13 * a0 T.A →
+          T.spacing * ‖X κ z‖ +
+            T.spacing ^ 2 * ‖Dfw (aC T.shift.fine) T.quadB.U κ' (X κ) z‖ ≤ r) →
+        ∀ κ l, T.spacing * (a0 T.A *
+            ‖Dfw (aC T.A) T.quadA.U l (T.shift.fieldMap T.quadB.U X κ) x‖) ≤
+          C * r * (a0 T.A / T.spacing) := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_fieldMap_sub_le hG ν
+  refine ⟨c, hc, 2 * C + 2 * c * (1 + C), by positivity, ?_⟩
+  intro T x₀ R δ u hu hδ X r x hR hX κ l
+  have ha := a0_pos T.A
+  have ht := T.spacing_pos
+  have hq : a0 T.A / T.spacing ≤ 1 := (div_le_one ht).2 (by linarith [T.a0_le_spacing_div_four])
+  have he := WalkFamilies.dist_ef_add_unit (S := T.A) x l
+  -- `Q₁X` at the two ends of the bond against `X` at the centre of `x`
+  have h₁ := H T x₀ hu hδ X x (by linarith) (fun κ κ' z hz ↦ hX κ κ' z (by linarith)) κ
+    (T.fineBase x) (by rw [ef_fineBase, dist_self]; positivity)
+  have h₂ := H T x₀ hu hδ X (x + unit _ l)
+    (by linarith [dist_triangle (T.A.ef (x + unit _ l)) (T.A.ef x) (T.A.ef x₀)])
+    (fun κ κ' z hz ↦ hX κ κ' z (by
+      linarith [dist_triangle (T.shift.fine.ef z) (T.A.ef (x + unit _ l)) (T.A.ef x)]))
+    κ (T.fineBase x) (by rw [ef_fineBase, dist_comm]; linarith)
+  obtain ⟨hm, hW⟩ := hu.coarse l x (by linarith)
+  have hδ₀ : 0 ≤ δ := hu.nonneg (by linarith [dist_nonneg (x := T.A.ef x) (y := T.A.ef x₀)])
+  have hZ : T.spacing * ‖AdF1 u X κ (T.fineBase x)‖ ≤ r := by
+    rw [AdF1, G.opNorm_Ad (hu.mem _)]
+    exact (le_add_of_nonneg_right (by positivity)).trans
+      (hX κ l (T.fineBase x) (by rw [ef_fineBase, dist_self]; positivity))
+  have hr : 0 ≤ r := le_trans (by positivity) hZ
+  have h₃ : a0 T.A * ‖Dfw (aC T.A) T.quadA.U l (T.shift.fieldMap T.quadB.U X κ) x‖ ≤ _ :=
+    neg_le_sub_iff_le_add.1 (abs_le.1 (abs_norm_AdF1_sub_sub_le (u := u ∘ T.fineBase)
+      (fun z ↦ hu.mem (T.fineBase z)) ha (T.shift.fieldMap T.quadB.U X) κ l hm)).1
+  have hF : ‖AdF1 (u ∘ T.fineBase) (T.shift.fieldMap T.quadB.U X) κ (x + unit _ l)‖ =
+      ‖T.shift.fieldMap T.quadB.U X κ (x + unit _ l)‖ := G.opNorm_Ad (hu.mem _) _
+  generalize T.shift.fieldMap T.quadB.U X = Y at *
+  generalize AdF1 u X κ (T.fineBase x) = Z at *
+  set q := a0 T.A / T.spacing
+  have hq₀ : 0 ≤ q := by positivity
+  -- the size of `Q₁X` at the second end
+  have h₄ : T.spacing * ‖Y κ (x + unit _ l)‖ ≤ (1 + C) * r := by
+    rw [← hF]
+    have h₅ := mul_le_mul_of_nonneg_left (norm_le_norm_add_norm_sub' (AdF1 (u ∘ T.fineBase) Y κ
+      (x + unit _ l)) Z) ht.le
+    linarith [mul_le_of_le_one_right (mul_nonneg hC hr) hq]
+  have h₅ : T.spacing * (2 * ‖(T.quadA.U.gauge (u ∘ T.fineBase) l x : Mat) - 1‖ *
+      ‖Y κ (x + unit _ l)‖) ≤ 2 * c * (1 + C) * r * q := by
+    calc _ = 2 * ‖(T.quadA.U.gauge (u ∘ T.fineBase) l x : Mat) - 1‖ *
+          (T.spacing * ‖Y κ (x + unit _ l)‖) := by ring
+      _ ≤ 2 * (c * q) * ((1 + C) * r) := by
+          have := hW.trans (mul_le_mul_of_nonneg_right hδ hq₀)
+          gcongr
+      _ = _ := by ring
+  have h₆ := norm_sub_le_norm_sub_add_norm_sub
+    (AdF1 (u ∘ T.fineBase) Y κ (x + unit _ l)) Z (AdF1 (u ∘ T.fineBase) Y κ x)
+  rw [norm_sub_rev Z] at h₆
+  refine (mul_le_mul_of_nonneg_left (h₃.trans (add_le_add_left h₆ _)) ht.le).trans ?_
+  linarith
 
 end TwoRunStep
 

@@ -2,9 +2,9 @@ module
 
 public import CoreLean.WilsonLoop.Core.ClassAgreement
 public import CoreLean.WilsonLoop.Core.CoverGridMap
+public import CoreLean.WilsonLoop.Core.NearPairDerived
 public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Core.TorusFamilyRegular
-public import CoreLean.NearDerivTrivial
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompRightInverse
@@ -38,29 +38,13 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : CubeSystem}
 
-omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
-private theorem replace_entry {S : SeqDom} {hG : G.LieInput}
-    {Q : PairSetting hG S} {δ : ℝ} {hδ : δ ∈ Set.Ioo (0 : ℝ) 1}
-    {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {a b : ℝ}
-    {q q' : RetainedSmallField.PairOn (N := N) S X} {U A}
-    (h : PairSpaceRep { Q with βd := δ, βd_pos := hδ.1, βd_lt_one := hδ.2 } j X a b a q U A)
-    (he : q.1 = q'.1)
-    (hj : ∀ i, q'.2 i ∈ G.lieC)
-    (hs : IsOfSize S hG Q.βd X (supportedConfigValue S (fineSet S X) U) j a
-      (formValue S X q'.2)) : q' ∈ pairSpace₂ Q j X a b := by
-  rcases q with ⟨u, t⟩
-  rcases q' with ⟨u', t'⟩
-  change u = u' at he
-  subst u'
-  exact ⟨U, A, { h with second_mem := hj, second_size := hs }⟩
-
 /-- The chart about the trivial pair takes values in the space on the frame's
 reference sequence (Core `prop:space-stability`(ii), Supplement `lem:cell-identity`).
 
-The proof repeats the steps of `exists_mem_pairSpace_of_isFieldOfSize` for the space
-`pairSpace₂ Φ.Q₀`. With the condition `PairGridGood` on the numbers the statement would follow
-from that theorem through `exists_pairOnEquiv_mem_pairSpace`; the direct proof does not need the
-condition, which `cellIdentity_infiniteVolume` does not assume. -/
+The near pairs of a uniform size are representatives over the gauge field `1`
+(`exists_pairSpaceRep_nearPair`). With the condition `PairGridGood` on the numbers the statement
+would also follow from `exists_mem_pairSpace_of_isFieldOfSize` through
+`exists_pairOnEquiv_mem_pairSpace`; `cellIdentity_infiniteVolume` does not assume this condition. -/
 theorem StepFrame.eventually_nearChart_mem (Φ : StepFrame C G) (hL : 28 ≤ C.L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} (hP₀ : P₀.Good)
     (hP : Φ.Pd.setting.consts.SameNumbers P₀) {α₀ α₁ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁)
@@ -68,64 +52,13 @@ theorem StepFrame.eventually_nearChart_mem (Φ : StepFrame C G) (hL : 28 ≤ C.L
     ∀ᶠ v in 𝓝 (0 : NearForms C.size Φ.c.hG),
       pairOnEquiv (Φ.D₀.ef_preimage_toTorus X) (nearChart Φ.c.hG (C.spacing 0) X v) ∈
         pairSpace₂ Φ.Q₀ j (C.toTorus X) α₀ α₁ := by
-  obtain ⟨a, c, ha₀, hc, H⟩ := space_stability_ii G Φ.c.hG G.isClosed_mats
-    G.isConnected_carrier C.seqDom P₀ hP₀
-  let a₀ := min α₀ a
-  let a₁ := min α₁ a
-  have h₀ : 0 < a₀ := lt_min ha ha₀
-  have h₁ : 0 < a₁ := lt_min ha' ha₀
-  let ρ := min a₀ (c * min a₀ a₁ / 4)
-  have hρ : 0 < ρ := lt_min h₀ (by positivity)
-  obtain ⟨K, _, hK⟩ := exists_isNearSize_norm Φ.c.hG C.toScales X j Φ.Q₀.βd
+  obtain ⟨ρ, hρ, H⟩ := exists_pairSpaceRep_nearPair hL hP₀ ha ha'
+  obtain ⟨K, _, hK⟩ := exists_isNearSize_norm Φ.c.hG C.toScales X j Φ.Pd.βd
   have ht : Tendsto (fun v : NearForms C.size Φ.c.hG ↦ K * ‖v‖) (𝓝 0) (𝓝 0) :=
     (continuous_const.mul continuous_norm).tendsto' 0 0 (by simp)
   filter_upwards [ht.eventually (Iio_mem_nhds hρ)] with v hv
-  apply RetainedSmallField.pairSpace_mono (min_le_left α₀ a) (min_le_left α₁ a)
-  have hs := (hK v).mono (le_of_lt hv)
-  let D := Φ.D₀
-  let A : Form1 N C.size := fun μ x ↦ v (.inl (μ, x))
-  let q := nearChart Φ.c.hG (C.spacing 0) X v
-  -- Use a small Hölder exponent for the field move alone.
-  obtain ⟨δ, hδ, hshift⟩ := hs.field.exists_isShiftOfSize_one hρ.le
-  let Q := { Φ.Q₀ with βd := δ, βd_pos := hδ.1, βd_lt_one := hδ.2 }
-  have hM := Q.two_mul_mul_pow_mc_le (show 9 ≤ C.L by omega)
-  have hr := trivial_pairSpaceRep G Φ.c.hG G.isClosed_mats G.isConnected_carrier
-    C.seqDom P₀ hP₀ D.toSeqDom Q rfl hP Φ.Pd.setting.layer_ϱb.ge hM j
-    (C.toTorus X) (a₀ / 2) (a₁ / 2) (by positivity) (by positivity)
-  have hmove := IsShiftOfSize.upstream_le D (U := (1 : SupportField G X))
-    (A := A) (by rwa [SupportField.toConfig_extend_one_one] :
-      IsShiftOfSize C.toScales (SupportField.extend 1 (1 : SupportField G X)).toConfig
-        X j δ (4 * ρ) A 0) (by positivity)
-  obtain ⟨s₁, s₂, s₃, s₄, s₅⟩ := hmove
-  have hA : ∀ μ y, Form1.cast D.size_eq_N0 A μ y ∈ G.lieC := by
-    intro μ y
-    rw [← Site.cast_cast_symm D.size_eq_N0 y, Form1.cast_apply_cast]
-    exact hs.fst_mem μ _
-  have hm := (H D.toSeqDom Q rfl hP Φ.Pd.setting.layer_ϱb.ge hM hj h₀.le h₁.le
-    (min_le_right _ _) (min_le_right _ _) hr _ hA _ (by
-      intro y
-      rw [map_zero]
-      exact GaugeGroup.lie_subset_lieC G.zero_mem_lie)
-    (show 4 * ρ ≤ c * min a₀ a₁ by
-      linarith only [show ρ ≤ _ from min_le_right a₀ (c * min a₀ a₁ / 4)]) s₁ s₂ s₃ s₄ s₅).1
-  refine replace_entry (Q := Φ.Q₀) (hδ := hδ) (q' := pairOnEquiv (D.ef_preimage_toTorus X) q)
-    hm ?_ (fun b ↦ (v (.inr ((bondsInEquivOfEq (D.ef_preimage_toTorus X)).symm b).1)).2) ?_
-  · funext b
-    obtain ⟨b, rfl⟩ := (bondsInEquivOfEq (D.ef_preimage_toTorus X)).surjective b
-    rw [pairOnEquiv_apply_fst (D.ef_preimage_toTorus X) q, Equiv.symm_apply_apply]
-    change expU (Complex.I • ((a0 D.toSeqDom : ℂ) •
-      Form1.cast D.size_eq_N0 A b.1.1 (b.1.2.cast D.size_eq_N0))) *
-      supportedConfigValue D.toSeqDom (fineSet D.toSeqDom (C.toTorus X))
-        (restrictSupport D.toSeqDom (fineSet D.toSeqDom (C.toTorus X)) (fun _ _ ↦ 1))
-        b.1.1 (b.1.2.cast D.size_eq_N0) = _
-    rw [one_value (N := N) D.toSeqDom (C.toTorus X), mul_one, smul_smul,
-      Form1.cast_apply_cast, D.a0_toSeqDom]
-    rfl
-  · obtain ⟨F, hF, hf⟩ := hs.entry.mono_const (show ρ ≤ a₀ from min_le_left _ _)
-    have h := hF.divergenceFormsOn D (q := q) Φ.c.hG hf h₀.le
-    rw [Config.cast_one] at h
-    rw [one_value (N := N) D.toSeqDom (C.toTorus X)]
-    exact ⟨h₀.le, _, _, _, h⟩
+  obtain ⟨-, A', hr⟩ := H Φ.Pd rfl hP Φ.D₀ hj ((hK v).mono (le_of_lt hv))
+  exact ⟨_, A', hr⟩
 
 open Blocks
 local notation "red" => criticalRegularPeriodReduction

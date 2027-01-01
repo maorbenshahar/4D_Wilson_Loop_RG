@@ -13,7 +13,10 @@ import CoreLean.WilsonLoop.Proof.WordGradientHolder
 ## Main statements
 
 * `HolderBoundOn.of_exponent_le` lowers the Hölder exponent without changing the bound.
+* `isShiftOfSize_inv_spacing_smul` gives the five numbers from three bounds in step units.
 * `StepLocalisationChart.holderBoundOn_gradU_field` bounds the gradient in step units.
+* `StepLocalisationChart.isLocalisationField_toLocalisationField`: the field of the chart is a
+  field of the localisation expansion.
 * `StepLocalisationChart.exists_isLocalisationField_with_shift` keeps the real identification
   at one and the five bounds for the same field on the full torus.
 
@@ -71,14 +74,14 @@ theorem HolderBoundOn.of_exponent_le {U : Config N m} {X T : Finset (Site m)} {s
 
 /-- The fine spacing in units of the layer, as a scalar on complex forms
 (Core `eq:spacings`, [WL] `eq:localised-h-size`). -/
-private theorem spacing_zero_mul_inv (S : Scales) (n : ℕ) :
+theorem spacing_zero_mul_inv (S : Scales) (n : ℕ) :
     (S.spacing 0 : ℂ) * (S.spacing n : ℂ)⁻¹ = ((S.L : ℂ) ^ n)⁻¹ := by
   rw [← div_eq_mul_inv, ← Complex.ofReal_div, S.spacing_zero_div_spacing,
     Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
 
 /-- Convert the three bounds in step units to the five numbers of Core `eq:shift-domain`
 with zero second field, as in [WL] `eq:localised-h-size`. -/
-private theorem isShiftOfSize_inv_spacing_smul {S : Scales} {U : Config N S.size}
+theorem isShiftOfSize_inv_spacing_smul {S : Scales} {U : Config N S.size}
     {A : Form1 N S.size} {β ρ : ℝ} (hA : ‖A‖ ≤ ρ)
     (hK : ∀ μ ν x, ‖Dfw ((S.L : ℂ) ^ n)⁻¹ U ν (A μ) x‖ ≤ ρ)
     (hH : HolderBoundOn U univ univ (S.L ^ n) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
@@ -179,6 +182,26 @@ theorem holderBoundOn_gradU_field (hs : ‖s‖ < Real.exp κ) (hB : ‖B‖ < �
   exact hy.trans (le_trans (le_of_eq (by ring))
     (mul_le_mul_of_nonneg_right hbound (norm_nonneg B)))
 
+/-- The field of a full chart has the properties (b), (c) of [WL] `sec:localisation-expansion`.
+The radius and constant comparisons of `eq:localised-h-bound` (including `√N` for matrices) and
+the real identification (a′) on its own ball are assumed here. -/
+theorem isLocalisationField_toLocalisationField (hκ : 0 < κ) (hε : 0 < ε)
+    (hradius : Real.exp (112 * κ) * (Real.sqrt N * ε) ≤ D.c₁₂)
+    (hbound : 4 * D.C₁₉ * D.T.toContSeq.c1 (1 / 2) (D.θ / 2) *
+      Real.exp (112 * κ) * Real.sqrt N ≤ CH)
+    {εᵣ : ℝ} (hmove : D.RealisesBlockField εᵣ) :
+    S.IsLocalisationField (Real.exp κ) ε εᵣ CH
+      (D.toLocalisationField hκ hε hradius CH (D.normConst_nonneg hbound)
+        fun _ _ hs hB ↦ D.norm_field_le hradius hbound hs hB) where
+  paramRadius_eq := rfl
+  fieldRadius_eq := rfl
+  normConst_eq := rfl
+  isLocal := D.isLocal_toLocalisationField
+  toFun_eq_of_eqOn_stepBonds s _ _ _ _ h := D.field_eq_of_eqOn s fun d hd ↦ h d.1 d.2 hd
+  norm_Dfw_le _ _ hp := D.norm_Dfw_field_le hradius hbound (mem_ball_zero_iff.1 hp.1)
+    (mem_ball_zero_iff.1 hp.2)
+  exists_move_eq_smul := hmove
+
 /-- [WL] `eq:localised-h-size` for the field of this full chart. The radius and constant
 comparisons of `eq:localised-h-bound` (including `√N` for matrices) and the real
 identification (a′) of `sec:localisation-expansion` on its own ball are assumed here.
@@ -199,14 +222,8 @@ theorem exists_isLocalisationField_with_shift (hκ : 0 < κ) (hε : 0 < ε)
         ∀ β : ℝ, β ≤ D.β → IsShiftOfSize C.toScales S.background.toConfig univ n β (5 * CH * b)
           ((C.spacing n : ℂ)⁻¹ • F s B) 0 := by
   have hCH := D.normConst_nonneg hbound
-  refine ⟨D.toLocalisationField hκ hε hradius CH hCH
-    (fun _ _ hs hB ↦ D.norm_field_le hradius hbound hs hB), ?_, fun _ _ ↦ rfl, ?_⟩
-  · refine ⟨rfl, rfl, rfl, D.isLocal_toLocalisationField, ?_, ?_, hmove⟩
-    · intro s B B' _ _ h
-      exact D.field_eq_of_eqOn s fun d hd ↦ h d.1 d.2 hd
-    · intro s B hp
-      exact D.norm_Dfw_field_le hradius hbound (mem_ball_zero_iff.1 hp.1)
-        (mem_ball_zero_iff.1 hp.2)
+  refine ⟨_, D.isLocalisationField_toLocalisationField hκ hε hradius hbound hmove,
+    fun _ _ ↦ rfl, ?_⟩
   intro B hB b hb s hs
   refine ⟨by rw [smul_smul, spacing_zero_mul_inv], ?_⟩
   intro β hβ

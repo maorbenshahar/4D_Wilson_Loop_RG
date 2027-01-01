@@ -59,7 +59,22 @@ open scoped Matrix.Norms.L2Operator TensorProduct ENNReal
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting.TermField
+namespace CoreLean.WilsonLoop
+
+/-- Membership on the dependence set of a group made at step `n` ([WL] `eq:production-space`,
+`eq:space-of-step`), with the step radius at that order. -/
+theorem TermGroup.mem_productionNbhd_iff {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
+    {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k n : ℕ} {hk : k ≤ C.k}
+    (W : TermGroup C γ hk) {Λ : ℝ} {b : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
+    {V : GField G C.size} {p : PairOn N (W.2.dependenceSet (8 * C.M))}
+    (hn : (W.1 : ℕ) + 1 = n) :
+    p ∈ W.productionNbhd b bs V ↔
+      p ∈ stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
+        (W.2.dependenceSet (8 * C.M)) := by
+  subst n
+  rfl
+
+namespace ParameterConstants.ChainRunSetting.TermField
 
 variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
   {P : ZeroCouplingSetting G L} {PC : ParameterConstants L} {eMc : ℕ} {O : OldTestsConstants}
@@ -139,7 +154,7 @@ theorem weighted_insertionAt_le (B : ℝ) (hB₀ : 0 ≤ B)
   have hUD : PairOn.ofCurrent (Z.scales.spacing 0) Z.runData.c.hG
       (W.2.dependenceSet (8 * Z.setting.cubeSystem.M)) (z.term.backgroundField z.y).toConfig ∈
         W.productionNbhd b bs (z.term.backgroundField z.y) := by
-    rw [TermGroup.productionNbhd, hWn, ← z.backgroundConfig_eq]
+    rw [W.mem_productionNbhd_iff hWn, ← z.backgroundConfig_eq]
     exact hpair
   exact F.weighted_insertionAt_le_of_axialBackground z.term Z.runData.c Z.runData.c.𝔱 z.y π W p b
     bs B₃ R B hK (Z.hasPreCouplingNumbers.r_eq ▸ ha₀) ha₁ (by linarith) hL hm hR₂ hRM
@@ -170,4 +185,6 @@ theorem perInsertion_le_of_madeSize
     hR hRs hR' hRF hRa hZ hγ hreal W p hpair hWn hW hp hconn hD hhol hcov hzero _
     ENNReal.toReal_nonneg (by rw [ENNReal.ofReal_toReal hfin]; exact le_self_add.trans hsize)
 
-end CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting.TermField
+end ParameterConstants.ChainRunSetting.TermField
+
+end CoreLean.WilsonLoop

@@ -129,7 +129,7 @@ whole step radius meets both caps (expected for small coupling from `app:constan
 Take `cG ≥ 5` for the bound `10 R ≤ cF a` in the operator norm estimate. -/
 theorem ComparisonGaugeNumbers.isCauchyRadius_of_le {hG : G.LieInput} {r : ℝ}
     (Q : ComparisonGaugeNumbers hG L r) (a cF cG H : ℝ)
-    (_ha₁ : 0 < Q.a₁) (_hH : 0 < H) (hcF : 0 < cF) (hcG : 5 ≤ cG) (ha : 0 < a)
+    (hcF : 0 < cF) (hcG : 5 ≤ cG) (ha : 0 < a)
     (hle : a ≤ min (1 / 512) (H * Q.a₁ * Q.R₂ * (L ^ Q.m : ℕ))) :
     Q.IsCauchyRadius H cF a (min (3 / 4) (cF / (2 * cG)) * a) := by
   have hRa := cauchyRadius_le (cF := cF) (cG := cG) ha.le
@@ -187,7 +187,7 @@ theorem perInsertion_le_of_comparisonGauge
     Real.exp (F.θ W) * ‖F.toDressedLoopForm.insertionAt
         (Z.scales.spacing 0) Z.runData.c.hG z.y W‖ ≤
       F.perInsertionCoeff W * W.insertionDeviation p (z.term.backgroundField z.y) := by
-  rw [TermGroup.productionNbhd, hWn, ← z.backgroundConfig_eq] at hpair
+  rw [W.mem_productionNbhd_iff hWn, ← z.backgroundConfig_eq] at hpair
   exact z.perInsertion_le_of_madeSize π F b bs ℓ s Q.a₀ Q.a₁ Q.B₃ R
     Q.orbit Q.cap Q.cutoff_le hB₃ Q.grid Q.separation hfit.block hfit.collar hδ hδa
     hR.pos hR.le_step hR.small hR.curvature hR.cap hZ hγ hreal W p hpair hWn hW hp hconn
