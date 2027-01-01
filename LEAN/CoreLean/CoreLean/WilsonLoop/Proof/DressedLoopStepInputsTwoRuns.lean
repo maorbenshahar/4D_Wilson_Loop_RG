@@ -29,7 +29,6 @@ import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
-import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FormGalerkinSources
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
@@ -88,6 +87,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
+import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
@@ -98,6 +98,7 @@ import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -150,6 +151,7 @@ import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
 import CoreLean.WilsonLoop.Proof.RegularFamilyQuadruple
+import CoreLean.WilsonLoop.Proof.RegularFamilyFirstGauge
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.BoxGaugeShellIntegral
 import CoreLean.WilsonLoop.Proof.ConditionalBoxHaarShell
@@ -288,6 +290,10 @@ theorem twoRunInputs_data_operators : True := by
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
+  -- cubes of `def:two-local-sequences`.
+  have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_scalarPropagator_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.
@@ -505,6 +511,9 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @norm_bondProduct_apply_le
   have _ := @ParameterFamilies.gradientValue_eq_products
   have _ := @ParameterFamilies.norm_gradientValue_sub_transposes_le
+  -- The two transposes `𝔇(A')ᵀ μ₁` and `𝔇₃(A')ᵀ μ₂` of the value entry in `eq:two-run-gradients`.
+  have _ := @TwoRunStep.exists_value_liftTranspose_le
+  have _ := @TwoRunStep.exists_value_liftTranspose_le_A
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
@@ -919,13 +928,22 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @ChangeOfBase.Data.comparison_of_local
   have _ := @SecondEntryForms.atConfig_eq
   have _ := @SecondEntryForms.secondEntry_atConfig
-  -- `lem:regular-real-points`(iii), the current and its five bounds with the same site factors.
+  -- `lem:regular-real-points`(iii) gives the five bounds of the correction and the bound of
+  -- `v - 1`. The same site factors transform the first entry, current and quadruple at `w = 1`.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_current_defect_of_isRegularFamily
   -- `lem:regular-real-points`(iii)–(iv), the quadruples at zero and one, and the pair of
   -- the corresponding quadruple of run A.
   have _ := @BaseForms.norm_sub_le_of_pairQuad_comb.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_quadMap_pair.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.exists_quadruple_comparison_of_isRegularFamily.{0}
+  -- `lem:regular-real-points`(iii): the first entry and the same site factors for the current.
+  have _ :=
+    @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily
+  -- Supplement `lem:change-of-base`(iii), the lift and fine commutator in one local gauge.
+  have _ := @ChangeOfBase.straightLiftT_gauge_of_near
+  have _ := @ChangeOfBase.Data.norm_fineChange_sub_le
+  have _ := @ChangeOfBase.exists_norm_defect_p_le
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights

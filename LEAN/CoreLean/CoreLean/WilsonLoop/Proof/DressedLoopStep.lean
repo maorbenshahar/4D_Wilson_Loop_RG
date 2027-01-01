@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
+public import CoreLean.WilsonLoop.Proof.InductiveStepNumbers
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MarkedRootedSum
@@ -29,14 +30,15 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 ## Main statements
 
 * `ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_beyond` gives the step
-  at the densities of the construction from the open `hasInductiveStepChoices`.
+  at the densities of the construction. The numerical choices are proved in
+  `exists_inductiveStepNumbers`. The open step is `exists_regroupingCases`.
 * `ParameterConstants.TubeSetting.exists_isEnsembleFullyDressedAt_of_step` constructs fully
   dressed forms at every step. Forgetting gives `exists_isEnsembleDressedAt_of_step`
   ([WL] `cor:dressed-every-step`).
 
 ## Implementation notes
 
-* The inputs to `hasInductiveStepChoices` are grouped by source label in
+* The inputs to `exists_regroupingCases` are grouped by source label in
   `Proof/DressedLoopStepInputs.lean`, `Proof/DressedLoopStepInputsGroups.lean` and
   `Proof/DressedLoopStepInputsTwoRuns.lean`. Add new `have _ := @…` lines to those groups.
 
@@ -202,14 +204,17 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
   sorry
 
-/-- [WL] `thm:inductive-step`, `app:conditions`. Fix the reserve with `Λ_*` and choose the word
-rate in terms of the density rate for `eq:count-conditions` before imposing Core `def:block-size`
-through the construction threshold. The common family and the four cases of `RegroupingCases`
-with old and new forms in `IsFullyDressedAtEndpoint` (`θ(W) = ν σ(W)/16` for every group `W`)
-remain open. -/
-theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
-    (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
-    HasInductiveStepChoices G Λstar (1 / (1.2 * 10 ^ 6 * Λstar)) L := by
+/-- The remaining claim of [WL] `thm:inductive-step`, `sec:assembly`. At the reserve of
+`app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
+for the four cases of regrouping, at all steps with the prescribed densities. The old and new
+forms, with their flat witnesses, are in `IsFullyDressedAtEndpoint` (`θ(W) = ν σ(W)/16` for every
+group `W`). -/
+theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
+      ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
+        InductiveStepAt C P e O H Λ (· = K) (inductiveFamily C T)
+          (RegroupingCases C P e O H Λ) := by
   -- The dressed loop at a new term — [WL] `thm:inductive-step`.
   have _ := @dressedLoopStepInputs_runs
   have _ := @dressedLoopStepInputs_groups
@@ -240,6 +245,18 @@ theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ZeroCouplingSetting.blockRegime_neBot
   have _ := @ZeroCouplingSetting.wlRegime_eq_wlBlockRegime
   sorry
+
+/-- [WL] `thm:inductive-step`, `app:conditions`. The numerical choices for
+`eq:count-conditions` and Core `def:block-size` are proved in `exists_inductiveStepNumbers`.
+The common family and the four cases remain open in `exists_regroupingCases`. The supremum
+of the two construction thresholds enforces both choices together. -/
+theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
+    (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
+    HasInductiveStepChoices G Λstar (1 / (1.2 * 10 ^ 6 * Λstar)) L := by
+  obtain ⟨f, hf⟩ := exists_inductiveStepNumbers (G := G) Λstar hΛ hL
+  refine ⟨by positivity, le_rfl, f, (hf.and (exists_regroupingCases Λstar hΛ hL)).mono ?_⟩
+  rintro P T C e O H K - ⟨⟨hC, h₁, h₂, hc, LP, hLP, hb⟩, hcases⟩
+  exact ⟨hC, h₁, h₂, hc, LP, hLP, hb, hcases⟩
 
 /-- [WL] `thm:inductive-step` at the densities of the construction, with the block chosen
 after the word rate and a common family for the four cases. -/

@@ -4,7 +4,6 @@ public import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalComparison
 public import CoreLean.WilsonLoop.Core.MovedFamilies
 public import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
-import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectForms
 
 /-!
@@ -12,7 +11,6 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectForms
 
 ## Main definitions
 
-* `BaseForms.toSecondEntryForms`: the forms `(K, ψ, p)` of the second entry of a pair.
 * `IsLocalShift.twoRunSiteFactor`: the site factors `v_U(A')` on the finest lattice of run A.
 * `IsLocalShift.IsRealPointDefect`: the clauses of `lem:regular-real-points`(iii) for given
   correction forms: their five bounds, the site factors with the bound of `v - 1`, the first entry,
@@ -46,25 +44,38 @@ public section
 
 open scoped Matrix.Norms.L2Operator
 
-namespace CoreLean.Lattices.SeqDom.IsLocalShift
+namespace CoreLean
 
-open SequenceAverages SequenceOperators MultiscaleAverages RetainedSmallField PairConcrete
-  WilsonLoop WilsonLoop.ChangeOfBase
+open Lattices SequenceAverages SequenceOperators MultiscaleAverages RetainedSmallField
+  PairConcrete WilsonLoop WilsonLoop.ChangeOfBase
 
 variable {N : ℕ}
 
-/-- The three forms `(K, ψ, p)` of the second entry of a pair (Core `def:local-divergence-form`). -/
-@[expose] def _root_.CoreLean.WilsonLoop.BaseForms.toSecondEntryForms {S : SeqDom}
-    (F : BaseForms N S) : SecondEntryForms N (SequenceAverages.N0 S) :=
-  ⟨F.K, F.ψ, F.p⟩
-
-/-- The forms of a pair read at its configuration (Supplement `lem:regular-real-points`), in the
-notation of the second entry. -/
-theorem _root_.CoreLean.WilsonLoop.BaseForms.toSecondEntryForms_atCfg {S : SeqDom}
-    (F : BaseForms N S) (U : Config N (SequenceAverages.N0 S)) :
-    (F.atCfg U).toSecondEntryForms =
-      F.toSecondEntryForms.atConfig (aC S) U (F.cfg U) :=
+/-- The configuration `V = e^{ia₀Y_U(A')}M(U)` of the data of the change of base is that of the
+pull-back of `F` over `U` (Supplement `lem:change-of-base`, `eq:pull-back`) at the sites of `S` and
+next to them, if the field and the move of the data agree with those of `F` on the fine set. -/
+theorem WilsonLoop.ChangeOfBase.Data.V_eq_cfg_pullForms {G : GaugeGroup N} {A : SeqDom}
+    [NeZero (hS A)] [NeZero A.mT] {s : A.IsLocalShift}
+    {β c : ℝ} {U : Config N (SequenceAverages.N0 s.fine)} {F : BaseForms N s.fine}
+    (D : ChangeOfBase.Data (h := hS A) (m := A.mT) (k := A.k) G β c)
+    (hU : EqOnBondsIn D.X D.U U) (hA : EqOnBondsIn D.X D.A F.A)
+    {y : Site (SequenceAverages.N0 A)}
+    (hy : y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm ∈ D.nbhd) (μ : Fin 4) :
+    D.V μ (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) =
+      (s.pullForms U (s.torusLiftT U) F).cfg (s.twoRunAverage U) μ y := by
+  have := neZero_hS s.fine
+  have := neZero_mT s.fine
+  obtain ⟨hM, -, hY⟩ := ((D.local_firstAverages_eq U F.A hU hA).2 _ hy).2 μ
+  have ha : ((ChangeOfBase.grid (hS A) A.mT (A.k + 1)).spacing 0 : ℂ) = aC s.fine :=
+    grid_spacing_zero_seq s.fine
+  have h := congrArg₂ (fun Y W ↦ expU ((Complex.I * aC A) • Y) * W) hY hM
+  rw [ha] at h
+  refine Eq.trans ?_ h
+  rw [Data.V, grid_spacing_zero_seq A]
+  simp only [ha]
   rfl
+
+namespace Lattices.SeqDom.IsLocalShift
 
 /-- In Supplement `eq:pull-back`, the forms `Π𝔰` of the pull-back with the torus lift at `U` are
 the three averaged forms at `U`. -/
@@ -93,22 +104,6 @@ theorem second_pullForms_torusLiftT {A : SeqDom} (s : A.IsLocalShift)
   change _ = (averageForms (h := hS A) (m := A.mT) (k := A.k) U F.toSecondEntryForms).secondEntry
     (aC A) V
   rw [← toSecondEntryForms_pullForms_torusLiftT]
-  rfl
-
-/-- For a correction `D` without first form, the third form of `P + D` over `V`, read at its
-configuration (Supplement `lem:regular-real-points`(iii)), is that of the sum of the two triples of
-forms of the second entry, read at the configuration of `P` over `V`. -/
-theorem _root_.CoreLean.WilsonLoop.BaseForms.atCfg_p_comb_one {S : SeqDom} [NeZero N]
-    {P D : BaseForms N S} {V : Config N (SequenceAverages.N0 S)} (hD : D.A = 0) :
-    ((P.comb 1 D).atCfg V).p =
-      ((P.toSecondEntryForms + D.toSecondEntryForms).atConfig (aC S) V (P.cfg V)).p := by
-  have hK : (P.comb 1 D).K = P.K + D.K :=
-    funext fun μ ↦ funext fun ν ↦ funext fun x ↦ congrArg (P.K μ ν x + ·) (one_smul ℂ _)
-  have hψ : (P.comb 1 D).ψ = P.ψ + D.ψ :=
-    funext fun x ↦ congrArg (P.ψ x + ·) (one_smul ℂ _)
-  have hp : (P.comb 1 D).p = P.p + D.p :=
-    funext fun μ ↦ funext fun x ↦ congrArg (P.p μ x + ·) (one_smul ℂ _)
-  simp only [BaseForms.atCfg, BaseForms.cfg_comb_of_A_eq_zero hD, hK, hψ, hp]
   rfl
 
 /-- **The site factors `v_U(A')` on `T^{(0)}`** (Core `eq:site-factor`, in Supplement
@@ -174,30 +169,6 @@ structure IsRealPointDefect {A : SeqDom} [NeZero (hS A)] [NeZero A.mT] (s : A.Is
         ((((s.pullForms U (s.torusLiftT U) F).comb 1 D).atCfg (s.twoRunAverage U)).p μ y)
 
 variable {hG}
-
-omit [NeZero N] in
-/-- The configuration `V = e^{ia₀Y_U(A')}M(U)` of the data of the change of base is that of the
-pull-back of `F` over `U` (Supplement `lem:change-of-base`, `eq:pull-back`) at the sites of `S` and
-next to them, if the field and the move of the data agree with those of `F` on the fine set. -/
-theorem V_eq_cfg_pullForms {A : SeqDom} [NeZero (hS A)] [NeZero A.mT] {s : A.IsLocalShift}
-    {β c : ℝ} {U : Config N (SequenceAverages.N0 s.fine)} {F : BaseForms N s.fine}
-    (D : ChangeOfBase.Data (h := hS A) (m := A.mT) (k := A.k) G β c)
-    (hU : EqOnBondsIn D.X D.U U) (hA : EqOnBondsIn D.X D.A F.A)
-    {y : Site (SequenceAverages.N0 A)}
-    (hy : y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm ∈ D.nbhd) (μ : Fin 4) :
-    D.V μ (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) =
-      (s.pullForms U (s.torusLiftT U) F).cfg (s.twoRunAverage U) μ y := by
-  have := neZero_hS s.fine
-  have := neZero_mT s.fine
-  obtain ⟨hM, -, hY⟩ := ((D.local_firstAverages_eq U F.A hU hA).2 _ hy).2 μ
-  have ha : ((ChangeOfBase.grid (hS A) A.mT (A.k + 1)).spacing 0 : ℂ) = aC s.fine :=
-    grid_spacing_zero_seq s.fine
-  have h := congrArg₂ (fun Y W ↦ expU ((Complex.I * aC A) • Y) * W) hY hM
-  rw [ha] at h
-  refine Eq.trans ?_ h
-  rw [Data.V, grid_spacing_zero_seq A]
-  simp only [ha]
-  rfl
 
 omit [NeZero N] in
 /-- **The comparison of the change of base for the forms of two pull-backs** (Supplement
@@ -345,7 +316,7 @@ theorem exists_isRealPointDefect_of_data {A : SeqDom} [NeZero (hS A)] [NeZero A.
         have hM' := ((hlocal _ hz).2 μ).2.1
         have h := (hv _ hz).2.2 μ
         rw [hM', Config.gauge, hfactor' y hy, hfactor _ (D.add_mem_nbhd (hX y hy) μ),
-          Site.cast_add, Site.cast_unit, Site.cast_cast_symm, V_eq_cfg_pullForms D hU hA hz] at h
+          Site.cast_add, Site.cast_unit, Site.cast_cast_symm, D.V_eq_cfg_pullForms hU hA hz] at h
         exact h
       second_eq := fun y hy μ ↦ (H y hy μ).1
       K_eq := fun y hy μ ↦ (H y hy μ).2.1
@@ -403,4 +374,6 @@ theorem exists_current_defect_of_isRegularFamily (hGc : IsClosed G.mats) :
   rw [hS']
   exact Finset.mem_image_of_mem _ (Set.mem_toFinset.mpr hy)
 
-end CoreLean.Lattices.SeqDom.IsLocalShift
+end Lattices.SeqDom.IsLocalShift
+
+end CoreLean
