@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
+import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -599,6 +600,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_comb_of_univ
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_pullBack_comb.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
+  -- Split the current before estimating its three terms in `ChangeOfBase.exists_norm_defect_p_le`.
+  have _ := @ChangeOfBase.Data.defect_p_eq_three_terms
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
