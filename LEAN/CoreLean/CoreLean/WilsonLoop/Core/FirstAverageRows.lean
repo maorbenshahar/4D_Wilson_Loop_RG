@@ -139,6 +139,32 @@ private theorem Dfw_one_Qstep_one_sum (hj : j < k) (a : ℂ) (A : Form1 N Fine)
     Complex.ofReal_inv, Complex.ofReal_natCast]
   simp only [add_right_comm (up h m k j y) (L • unit Fine κ)]
 
+/-- Integer offset of a fine forward difference in the straight mean of Supplement
+`lem:two-lattice-current` (ii). The line runs in direction `ν`, the difference in direction `κ`. -/
+@[expose] def gradOffset (ν κ : Fin 4) (s : Pts h × ℕ × ℕ) : Fin 4 → ℤ :=
+  offP h s.1 + Pi.single ν (s.2.1 : ℤ) + Pi.single κ (s.2.2 : ℤ)
+
+/-- The block point and the two line indices of Supplement `lem:two-lattice-current` (ii),
+retaining multiplicities even when the directions agree. -/
+@[expose] def gradSamples (h : ℕ) : Finset (Pts h × ℕ × ℕ) :=
+  (univ : Finset (Pts h)) ×ˢ (range (2 * h + 1) ×ˢ range (2 * h + 1))
+
+/-- The `L⁶` samples of the gradient mean in Supplement `lem:regular-averages` (ii). -/
+@[simp] theorem card_gradSamples (h : ℕ) : #(gradSamples h) = (2 * h + 1) ^ 6 := by
+  rw [gradSamples, card_product, card_univ, BlockPaths.card_pts, card_product, card_range,
+    ← mul_assoc, ← pow_succ, ← pow_succ]
+
+/-- The fine shifts in the gradient of the trivial average, before reducing modulo the torus
+(Supplement `lem:two-lattice-current` (ii)). -/
+theorem Dfw_Qstep_one_eq_sum_gradOffset (hj : j < k) (a : ℂ) (A : Form1 N Fine)
+    (κ ν : Fin 4) (y : Site Coarse) :
+    Dfw ((L : ℂ) * a) 1 κ (Qstep h m k j 1 A ν) y =
+      (#(gradSamples h) : ℂ)⁻¹ • ∑ s ∈ gradSamples h,
+        Dfw a 1 κ (A ν) (ofs (up h m k j y) (gradOffset ν κ s)) := by
+  rw [Dfw_one_Qstep_one_sum hj, ← Complex.coe_smul, Complex.ofReal_inv, Complex.ofReal_natCast]
+  simp only [gradSamples, card_product, mul_assoc, sum_product, gradOffset, RegularAverages.ofs_sq]
+  simp only [lineShift, ofs, zero_add, add_assoc]
+
 variable (h m k j)
 
 /-- One straight averaging step at the identity is a probability mean of translates by

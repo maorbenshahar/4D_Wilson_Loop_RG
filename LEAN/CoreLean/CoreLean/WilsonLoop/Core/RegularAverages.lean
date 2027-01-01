@@ -387,6 +387,32 @@ theorem norm_Ad_mul_sub_Ad_stair_le (H : IsRegularAverage G U V X Y ω) [Compact
     simpa [Fin.sum_univ_four, add_assoc] using hw
   · rwa [← StraightExtension.stair_translate, add_sub_cancel]
 
+/-- Hölder bound for a mean of values at fixed offsets transported back to the block centre
+(Supplement `lem:regular-averages` (i) and (ii), `eq:translated-transports`). Each transport
+may be the staircase holonomy itself or a unitary matrix close to it. -/
+theorem holderBoundOn_stairMean (H : IsRegularAverage G U V X Y ω) [CompactSpace G.carrier]
+    (hj : j < k) (hG : G.LieInput) (hr : G.IsLogRadius r)
+    (hω : Real.sqrt N * (4 * (2 * h + 1 : ℕ) ^ 2 * ω) ≤ r) {ι τ : Type*}
+    {C : ι → Set (Fin 4 → ℤ)} (hC₀ : ∀ i, 0 ∈ C i)
+    (hC : ∀ i, ∀ v ∈ C i, ∀ σ, 0 ≤ v σ ∧ v σ ≤ 2) {f : ι → Form0 N Fine} {c β M : ℝ} {s : ℕ}
+    (hβ : β ≤ 1) (hs : 4 * s < Coarse) (hf : HolderBoundOn U Y Y ((2 * h + 1) * s) C f c β)
+    (hM : ∀ i x, (∀ v ∈ C i, ofs x v ∈ Y) → ‖f i x‖ ≤ M)
+    {T : Finset τ} (hT : T.Nonempty) (w : ι → τ → Fin 4 → ℤ) (l : ι → τ → List (Fin 4))
+    (W : ι → τ → Site Coarse → GLN) (hl : ∀ i, ∀ t ∈ T, (l i t).Perm [0, 1, 2, 3])
+    (hw : ∀ i, ∀ t ∈ T, ∑ σ, (w i t σ).natAbs ≤ 4 * (2 * h + 1))
+    (hW : ∀ i, ∀ t ∈ T, ∀ y ∈ X, IsU (W i t y) ∧
+      ‖(W i t y : Mat) - U.hol (stair (up h m k j y) (w i t) (l i t) 0)‖ ≤
+        12 * Real.sqrt N * (2 * h + 1 : ℕ) ^ 2 * ω) :
+    HolderBoundOn V X X s C (fun i y ↦ (T.card : ℂ)⁻¹ • ∑ t ∈ T,
+      Ad (W i t y) (f i (ofs (up h m k j y) (w i t)))) (c + averageConst N h * s * ω * M) β := by
+  intro i y y' γ hy hy' hγ hd₀ hds hX
+  rw [Ad_smul, Ad_sum, ← smul_sub, ← Finset.sum_sub_distrib]
+  refine Finset.norm_inv_smul_sum_le (Finset.card_pos.mpr hT) rfl fun t ht ↦ ?_
+  obtain ⟨hu, he⟩ := hW i t ht y hy
+  obtain ⟨hu', he'⟩ := hW i t ht y' hy'
+  exact H.norm_Ad_mul_sub_Ad_stair_le hj hG hr hω hC₀ hC hβ hf hM i hγ hd₀ hds hs hX
+    (hl i t ht) (hw i t ht) hu hu' he he'
+
 /-! ### The averages of `0`-forms -/
 
 /-- The blocks of the sites of `X` lie in `Y`. -/
@@ -423,24 +449,21 @@ theorem holderBoundOn_QpStep (H : IsRegularAverage G U V X Y ω) [CompactSpace G
     (hf : HolderBoundOn U Y Y ((2 * h + 1) * s) (fun _ : Unit ↦ siteCell) (fun _ ↦ ψ) c β)
     (hψ : ∀ x ∈ Y, ‖ψ x‖ ≤ M) :
     HolderBoundOn V X X s (fun _ : Unit ↦ siteCell) (fun _ ↦ QpStep h m k j U ψ)
-      (c + averageConst N h * s * ω * M) β := fun i y y' γ hy hy' hγ hd₀ hds hX ↦ by
-  have hω' := hω.trans hr.meanRadiusOf_le
-  have hω'' := hω.trans (GaugeGroup.meanRadiusOf_le_inv_1024 r)
-  have hU := H.isGField.gauge
-  change ‖Ad (V.hol γ) (QpStep h m k j U ψ y') - QpStep h m k j U ψ y‖ ≤ _
-  rw [QpStep_apply, QpStep_apply, blockAvg, blockAvg, Ad_smul, Ad_sum, ← smul_sub,
-    ← Finset.sum_sub_distrib]
-  refine norm_mean_pts_le fun x ↦ ?_
-  refine H.norm_Ad_mul_sub_Ad_stair_le hj hG hr hω' (fun _ ↦ zero_mem_siteCell) ?_ hβ hf
-    (fun _ x hx ↦ hψ x (by simpa [ofs_zero] using hx 0 zero_mem_siteCell)) i hγ hd₀ hds hs hX
-    (ordG_perm h x (firstG h x)) ?_ (H.isU_trans hG hr hω hy x) (H.isU_trans hG hr hω hy' x)
-    (norm_trans_sub_holG_le hU (H.plaqBoundHS_regB hy) H.nonneg hω'' x)
-    (norm_trans_sub_holG_le hU (H.plaqBoundHS_regB hy') H.nonneg hω'' x)
-  · rintro _ v rfl σ
-    simp
-  · refine (Finset.sum_le_card_nsmul _ _ h fun σ _ ↦ ?_).trans (by simp; omega)
-    have := offP_inM h x σ
-    omega
+      (c + averageConst N h * s * ω * M) β := by
+  have hmean := H.holderBoundOn_stairMean hj hG hr (hω.trans hr.meanRadiusOf_le)
+    (fun _ ↦ zero_mem_siteCell) (by rintro _ v rfl σ; simp) hβ hs hf
+    (fun _ x hx ↦ hψ x (by simpa [ofs_zero] using hx 0 zero_mem_siteCell))
+    (Finset.univ_nonempty (α := Pts h)) (fun _ ↦ offP h)
+    (fun _ x ↦ ordG h x (firstG h x)) (fun _ x y ↦ trans U (up h m k j y) h x)
+    (fun _ x _ ↦ ordG_perm h x (firstG h x)) (by
+      intro _ x _
+      refine (Finset.sum_le_card_nsmul _ _ h fun σ _ ↦ ?_).trans (by simp; omega)
+      have := offP_inM h x σ
+      omega) (fun _ x _ _ hy ↦ ⟨H.isU_trans hG hr hω hy x,
+        norm_trans_sub_holG_le H.isGField.gauge (H.plaqBoundHS_regB hy) H.nonneg
+          (hω.trans (GaugeGroup.meanRadiusOf_le_inv_1024 r)) x⟩)
+  rw [Finset.card_univ, card_pts, Nat.cast_pow] at hmean
+  exact hmean
 
 /-! ### The averages of `2`-forms -/
 
