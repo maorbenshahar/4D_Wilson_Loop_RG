@@ -2350,6 +2350,7 @@ public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.MovedFamilyForms
 public import CoreLean.WilsonLoop.Core.MovedFamilyHolo
 public import CoreLean.WilsonLoop.Core.MovedFamilyInterface
+public import CoreLean.WilsonLoop.Core.MovedFamilyPoint
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedFieldBounds
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued

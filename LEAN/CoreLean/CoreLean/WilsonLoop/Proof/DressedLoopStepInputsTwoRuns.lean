@@ -436,6 +436,9 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @RetainedSmallField.restrictPairTo_restrictPair
   have _ := @Lattices.SeqDom.IsLocalShift.isCubeUnion_fine_of_isLocDomain
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.of_point
+  -- Inputs of `lem:moved-families` which the proof of `moved_families` does not use.
+  have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
+  have _ := @BaseForms.curvatureMove_p_eq
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.

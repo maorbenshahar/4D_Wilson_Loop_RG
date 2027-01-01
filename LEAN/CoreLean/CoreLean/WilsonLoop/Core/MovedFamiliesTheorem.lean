@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.MovedFamilyBase
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.MovedFamilyForms
 public import CoreLean.WilsonLoop.Core.MovedFamilyHolo
+public import CoreLean.WilsonLoop.Core.MovedFamilyPoint
 public import CoreLean.WilsonLoop.Core.MovedFieldBounds
 public import CoreLean.WilsonLoop.Core.PullFormsBounds
 public import CoreLean.WilsonLoop.Core.RegularAverageField
@@ -34,7 +35,8 @@ constants of `lem:regular-averages` elsewhere (Supplement `prop:two-run-potentia
 radius `c_mf` together with the constants of `lem:regular-averages`(iii)). Its proof assembles
 the leaves of the other files of this family: the base on `X'⁺` (`MovedFamilyBase`), the forms
 of the moved pairs (`MovedFamilyForms`, `CurvatureIncrement`), the image under the pull-back
-(`PullFormsBounds`, `MovedFieldBounds`) and the holomorphy (`MovedFamilyHolo`).
+(`PullFormsBounds`, `MovedFieldBounds`) and the holomorphy (`MovedFamilyHolo`). The two runs at
+one point are in `MovedFamilyAssembly`, the point and the family in `MovedFamilyPoint`.
 
 ## References
 
@@ -142,35 +144,32 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).K) B ∧
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).ψ) B ∧
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).p) B := by
-  intro A s QA QB hAL _ _ _ _ _ _ _ α₀ α₁ αr _ _ _ _ _ _ hα₁ hαr _ _ _ _ _ _ _ _ _ _ hmc _
-    j n hj hjn hnk _ _ X X' _ hX' hXX U F hF
-  -- The setting and the constants of `lem:regular-averages` on `X'`.
-  have hset : IsRegularAverageSetting G s j X' U αr :=
-    hF.isRegularAverageSetting hαr.le hXX hX' hj (hjn.trans n.le_succ) hnk
-  have hαrc : αr ≤ c := by
-    have := hmc.trans (min_le_right _ _)
-    linarith [hα₁.1]
+  intro A s QA QB hAL hPA hPB hβAB hϱA hϱB hmA hmB α₀ α₁ αr α₀' α₁' _ _ _ hα₀ hα₁ hαr hα₀' hα₁'
+    _ _ _ _ _ _ _ _ hmc _ j n hj hjn hnk h₀ h₁ X X' hX hX' hXX U F hF ρ hρ hρr
   have hRA : RegularAverageConstants G A.L C c := hAL ▸ hR
   have hLA : 28 ≤ A.L := hAL ▸ hL
-  -- The base, the moved pairs and the product estimate on run B.
-  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.plaq_restrict
-  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
-  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pairConditions_plusDomain
-  have _ := fun B ↦ s.pairBox_of_plusDomain (B := B) hj hLA hX'
-  have _ := @movedFamilyRadius_bounds
-  -- The forms of the moved pairs: the second entry on run B.
-  have _ := @BaseForms.curvatureMove_p_eq
-  have _ := @BaseForms.second_curvatureMove_eq_add_remainder
-  have _ := @BaseForms.hasCurvatureMoveBound_of_pairConditions
-  -- The image under the pull-back: run A.
-  have _ := divergenceFormsOn_pullForms (β := QA.βd) s hRA hG hset hαrc
-  have _ := fieldBounds_firstMovedField_sub (β := QA.βd) s hRA hset hαrc
-  have _ := @exists_movedForm_eq
-  -- Holomorphy and the real points.
-  have _ := @BaseForms.analyticAt_curvatureMove
-  have _ := @formsAnalyticAt_curvatureMove
-  have _ := @formsReal_curvatureMove
-  sorry
+  obtain ⟨hρC, hρD⟩ := (movedFamilyRadius_bounds hR.one_le hS.2.1 N).2
+    (le_min hα₀.1.le hα₁.1.le) hρr
+  have hα₀I : α₀ ∈ Icc 0 a₆ := ⟨hα₀.1.le, hα₀.2⟩
+  have hα₁I : α₁ ∈ Icc 0 a₆ := ⟨hα₁.1.le, hα₁.2⟩
+  refine ⟨fun B hBa hBb hBr ↦ hF.isRegularFamily_curvatureMove hS ha₆ hRA hAL hLA hPA hPB hβAB
+    hϱA hϱB hmA hmB hα₀I hα₁I hα₀'.le hα₁'.le hαr.le hmc hj hjn hnk h₀ h₁ hX hX' hXX hρ hρC hρD
+    hBa hBb hBr, fun z hz B hBm hB ↦ ?_⟩
+  obtain ⟨hpt, hpair, hMb, hY, hM⟩ := hF.isRegularPoint_curvatureMove hS ha₆ hRA hAL hLA hPA hPB
+    hβAB hϱA hϱB hmA hmB hα₀I hα₁I hα₀'.le hα₁'.le hαr.le hmc hj hjn hnk h₀ h₁ hX hX' hXX hρ hρC
+    hρD hz hBm hB
+  -- The holomorphy in `B` (Core `lem:logarithm`(i)).
+  have hsmall : sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X') B ≤ 1 / 32 :=
+    hB.sup.trans (by
+      linarith only [hρC.trans (min_le_right _ _), hα₁.2, ha₆, spaceStabilityC13_le (N := N),
+        mul_nonneg (zero_le_one.trans hR.one_le) hρ, mul_le_mul_of_nonneg_right hR.one_le hρ])
+  have hsmallF : sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X') (F z).A ≤
+      1 / 32 :=
+    ((hF.point hz).restrict_bounds hXX j).1.trans (by
+      linarith only [h₁, hα₁.2, ha₆, spaceStabilityC13_le (N := N)])
+  -- The statement reads the restricted form with the classical `Fintype` of its bonds.
+  have hH := BaseForms.analyticAt_curvatureMove hG (F z) (U := U) hsmall hsmallF
+  exact ⟨hpt, hpair, hMb, hY, hM, by convert hH.1 using 3, hH.2⟩
 
 open Classical in
 /-- **The moved pairs of a regular family** (Supplement `lem:moved-families`).
