@@ -15,7 +15,8 @@ must be small enough for Core space stability and large enough to accommodate th
   at one choice of small coupling, uniformly in the run, ensemble and order.
 * `PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift` puts the moved pairs in
   the production neighbourhoods of every member of the word, given the small real
-  representative and the shift estimates.
+  representative and the shift estimates. The same coupling threshold works for all
+  lattice sizes of the fluctuation field and all index types of the parameters and loops.
 
 ## Implementation notes
 
@@ -65,23 +66,29 @@ theorem eventually_stepRadius_le_and_expansionConditionAt
   rw [Z.setting.runBounds_stepRadius c Z.run.x E k]
   exact hsmall hg Z.setting Z.run.x k
 
-variable [ConnectedSpace G.carrier] {m : ℕ} [NeZero m] {ι κ : Type*} [Fintype ι] [DecidableEq κ]
+variable [ConnectedSpace G.carrier]
 
 /-- **The moved pairs of a word at small coupling** ([WL] `lem:word-expansion`,
-`eq:space-of-step`, `eq:production-space`, `lem:space-inclusion`(i)). For all runs, ensembles
-and steps `k ≤ Z.k`, the moved pair on each member's dependence set lies in its production
-neighbourhood about `U` throughout the open parameter ball.
+`eq:space-of-step`, `eq:production-space`, `lem:space-inclusion`(i)). For `‖s‖ < R` the moved pair
+on each member's dependence set lies in its production neighbourhood about `U`. With `c`, `CH`
+and `r` fixed, the coupling threshold is uniform in the run, torus, ensemble and step `k ≤ Z.k`
+([WL] `def:dressed-loop`). In particular, the lattice size `m` of `B` and the index types `ι` of
+the parameters and `κ` of the loops may depend on these data.
 
 The small real representative of `(U, J(U))` on the torus is assumed here (expected from Core
-`prop:membership-background` and `prop:chain-membership`). The identification of the move
-with a shift in the complexified Lie algebra of size `h_k` is assumed here (expected from [WL]
-`eq:localised-h-size` for admissible fields). The pair parameters must have the same Hölder
-exponent as the class. -/
-theorem eventually_mapsToProductionNbhds_of_shift
+`prop:membership-background` and `prop:chain-membership`(i)). The five bounds of size `h_k` on
+the shift are assumed here (expected from [WL] `eq:localised-h-bound`, `eq:localised-h-size`),
+with the same Hölder exponent `βd` for the pair parameters and the class.
+
+The shift must satisfy `a₀ • A s = η • H s B` and take values in `𝔤^c`. For `R ≤ H.paramRadius`,
+`‖B‖ < H.fieldRadius` and `B` with values in `𝔤^c`, take `A s = a₀⁻¹ • (η • H s B)`. Then
+`H.mem_lieC` and closure under complex scalar multiplication give the Lie condition. -/
+theorem eventually_mapsToProductionNbhds_of_shift.{u, v}
     (hC : C.toConstructionExponents.IsStageZero) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc)
       (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) (k : ℕ) (hk : k ≤ Z.k)
+      {m : ℕ} [NeZero m] {ι : Type u} {κ : Type v} [Fintype ι] [DecidableEq κ]
       (γ : κ → List (Bond Z.scales.size)) (𝔅 : Finset (TermGroup Z.setting.cubeSystem γ hk))
       (Q : PairSpaceParams N Z.setting.cubeSystem G)
       (H : LocalisationField G Z.scales.size m ι) (U : GField G Z.scales.size)
@@ -96,7 +103,7 @@ theorem eventually_mapsToProductionNbhds_of_shift
       H.MapsToProductionNbhds 𝔅 c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
         (Z.scales.spacing 0) Q.setting.hG η U B R := by
   filter_upwards [C.eventually_stepRadius_le_and_expansionConditionAt P eMc O Hc c CH r hC]
-    with g h hg Z j E k hk γ 𝔅 Q H U B R δ η A hβd hδ hδa hU hA
+    with g h hg Z j E k hk m _ ι κ _ _ γ 𝔅 Q H U B R δ η A hβd hδ hδa hU hA
   obtain ⟨ha₁₃, hexp, -⟩ := h hg Z j E k
   exact Z.mapsToProductionNbhds_of_expansionConditionAt c E Q H U B 𝔅 CH r R δ η A hC.q₀_pos.le
     hβd ha₁₃ hδ hδa hexp hU hA
