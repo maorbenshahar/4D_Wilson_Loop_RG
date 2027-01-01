@@ -98,6 +98,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
@@ -548,6 +549,14 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.layerBond_bijective
   have _ := @TwoRunStep.exists_layer_datum_eq
   have _ := @TwoRunStep.exists_rowsA_eq
+  -- The quadratic terms of `eq:parameter-residual` and the commutation from `lem:form-lift`.
+  have _ := @WalkLocal.RetainedTripleSetOperatorBounds.mono
+  have _ := @WalkLocal.retainedLieProjection_spec
+  have _ := @MultiscaleAverages.piProj_straightLiftT
+  have _ := @TwoRunStep.IsParameter.retainedTripleCompress_firstFormLiftT_lieProjection
+  have _ := @TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le
+  have _ := @TwoRunStep.retainedLieProjection_quadratic
+  have _ := @TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le_of_small
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
