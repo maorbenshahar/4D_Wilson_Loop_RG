@@ -6179,6 +6179,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
+public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 public import CoreLean.WilsonLoop.Proof.SummedRunMass
 public import CoreLean.WilsonLoop.Proof.SummedStoppingTerms
