@@ -21,6 +21,7 @@ public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -531,6 +532,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
   -- the groups "at `p`" of `eq:size-bound`, read on the tagged groups: the exclusion of the single
   -- old members stays a condition on the constituents
   have _ := @StepGroup.isMadeAt_iff_toTaggedGroup.{0}
+  -- [WL] `sec:assembly`, `prop:carried-real`. Combine the selected old groups with the
+  -- newly made ones and recover the selection by testing membership at the old indices.
+  have _ := @FullDressedLoopForm.exists_flat_carried_data.{0}
+  have _ := @FullDressedLoopForm.cast_mem_flatCarriedData_groups.{0}
   trivial
 
 /-! ## The run and its coefficients -/
