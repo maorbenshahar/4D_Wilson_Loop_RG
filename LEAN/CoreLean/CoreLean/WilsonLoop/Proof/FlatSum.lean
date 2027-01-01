@@ -130,10 +130,11 @@ theorem complexMeasure_eq_setIntegral_flatField (i : ϱ.FlatIndex hn)
     (ϱ.term i).complexMeasure s =
       ∫ V in s, (ϱ.term i).integrand (ϱ.flatField hn f i V) ∂haarField G _ := by
   have h := Label.Z_eq_empty_of_eq_top i.2
-  rw [ExpansionTerm.complexMeasure_apply _ hF hs, ← DensityTerm.coe_blockEquiv h ⟨f i⟩,
-    ← (DensityTerm.measurePreserving_blockEquiv h ⟨f i⟩).setIntegral_preimage_emb
-      (MeasurableEquiv.measurableEmbedding _)]
-  simp [flatField, -DensityTerm.coe_blockEquiv]
+  simpa only [flatField] using
+    (ϱ.term i).toExpansionTerm.complexMeasure_eq_setIntegral_of_measurePreserving
+      ((ϱ.term i).blockEquiv h ⟨f i⟩)
+      (fun y ↦ congrFun (DensityTerm.coe_blockEquiv h ⟨f i⟩).symm y)
+      (DensityTerm.measurePreserving_blockEquiv h ⟨f i⟩) hF hs
 
 variable [Finite ϱ.Index]
 
