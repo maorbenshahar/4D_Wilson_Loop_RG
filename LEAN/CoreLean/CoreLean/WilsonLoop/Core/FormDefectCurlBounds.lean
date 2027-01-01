@@ -3,12 +3,14 @@ module
 public import CoreLean.WilsonLoop.Core.FormDefectCurl
 import CoreLean.HolderCube
 import CoreLean.ShortestExists
+import CoreLean.WalkDomDiffGlue
 import CoreLean.WilsonLoop.Core.AxialSmallnessBetweenOp
 import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
 import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 import CoreLean.WilsonLoop.Core.L1Dist
 import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
-import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TranslatedTransports
+import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
 
 /-!
 # The curl of an average: interior oscillation and the boundary source
@@ -23,10 +25,12 @@ Two of the four terms of the curl part of the defect of the one-form operator
   boxes which contain `p`.
 * `RegularAverages.norm_uG_inv_mul_uG_sub_hol_le`: in the box of a plaquette, the transport through
   the centre and the holonomy of a shortest path differ by the curvature.
+* `RegularAverages.norm_Ad_uG_sub_le`: the same for the adjoint actions on the values of a
+  function.
 * `MultiscaleAverages.norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder`: the first term from a
   bound of the differences along shortest paths, as the Hölder seminorm gives it.
 * `MultiscaleAverages.exists_norm_QstepT_curlBoundary_le`: the boundary source is at most
-  `C |a|⁻² sup ‖A‖`.
+  `C |a|⁻² sup ‖A‖`, the supremum over the `ℓ¹`-ball of radius `8L - 4`.
 * `MultiscaleAverages.QstepT_curlBoundary_eq_zero`: it vanishes away from the boundary.
 
 ## Implementation notes
@@ -171,7 +175,7 @@ theorem RegularAverages.norm_uG_inv_mul_uG_sub_hol_le [NeZero N] (hn : 16 * h + 
 /-- **From differences along a shortest path to transported differences through the centre**
 (Supplement, the curl part of `prop:form-defect`): at two sites of the box of a plaquette, the
 transport `U(τ_x)⁻¹ U(τ_z)` costs `2 |x - z|₁ (8h + 2) √N ω ‖f(z)‖`. -/
-theorem norm_transport_sub_le_of_holder [NeZero N] (hn : 16 * h + 5 ≤ n) {U : Config N n}
+theorem RegularAverages.norm_Ad_uG_sub_le [NeZero N] (hn : 16 * h + 5 ≤ n) {U : Config N n}
     (hU : U.IsGaugeField) {ω : ℝ} (hω : 0 ≤ ω)
     (hP : PlaqBoundHS U (boxR y (loD h) (hiD h μ ν)) ω) {x z : Site n}
     (hx : x ∈ boxR y (loD h) (hiD h μ ν)) (hz : z ∈ boxR y (loD h) (hiD h μ ν))
@@ -256,7 +260,7 @@ theorem norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder [NeZero N] (hj : j < k
   · rw [inv_mul_cancel, Ad_one, sub_self, norm_zero]
     positivity
   obtain ⟨γ, hγ⟩ := exists_shortest x z
-  refine (norm_transport_sub_le_of_holder hn hU hω (hP y hy) hy.1 hz.1 hγ
+  refine (norm_Ad_uG_sub_le hn hU hω (hP y hy) hy.1 hz.1 hγ
     (hFH z hne hd γ hγ)).trans (add_le_add_right ?_ _)
   have h₁ : (d1 x z : ℝ) ≤ 8 * (2 * h + 1 : ℕ) := by
     have := d1_le_four_dinf x z
@@ -332,45 +336,39 @@ theorem exists_norm_QstepT_apply_le (N h : ℕ) :
 
 /-! ### The boundary source -/
 
-/-- A site of the box of a bond lies within `3h + 1` of the centre of the first block. -/
-theorem dinf_le_of_inBoxB_centre [NeZero n] {y z : Site n} {κ : Fin 4}
-    (hz : AxialReference.Bm y h z ∨ AxialReference.Bp y h κ z) : dinf z y ≤ 3 * h + 1 := by
+/-- A site of the box of a bond lies within the `ℓ¹`-distance `6h + 1` of the centre of the first
+block. For the `ℓ^∞`-distance see `dinf_le_of_inBoxB_up`. -/
+theorem d1_le_of_inBoxB [NeZero n] {y z : Site n} {κ : Fin 4}
+    (hz : AxialReference.Bm y h z ∨ AxialReference.Bp y h κ z) : d1 z y ≤ 6 * h + 1 := by
   obtain ⟨v, hv, rfl⟩ : z ∈ boxR y (loD h) (hiD h κ κ) :=
     mem_of_inBox (regB_subset_boxR y κ) (regB_cPlus_subset_boxR y κ) hz
-  refine dinf_le_iff.2 fun σ ↦ ?_
-  rw [ofs, Pi.add_apply, add_sub_cancel_left]
-  refine (cd_intCast_le _).trans ?_
-  have := inD_range hv σ
-  omega
-
-/-- The plaquettes in the directions `ν, κ` which contain the bond `(y, κ)` have their corners
-within one spacing of `y`. -/
-theorem plaqIn_dinf_le_one [NeZero n] (y : Site n) {ν κ : Fin 4} (hν : ν ≠ κ) :
-    PlaqIn {z | dinf z y ≤ 1} ν κ y ∧ PlaqIn {z | dinf z y ≤ 1} ν κ (y - unit n ν) := by
-  have key (p q : ℤ) (hp : p.natAbs ≤ 1) (hq : q.natAbs ≤ 1) :
-      dinf (ofs y (Pi.single ν p + Pi.single κ q)) y ≤ 1 := by
-    refine dinf_le_iff.2 fun σ ↦ ?_
+  have hσ (σ : Fin 4) : cd (ofs y v σ - y σ) ≤ h + if σ = κ then 2 * h + 1 else 0 := by
     rw [ofs, Pi.add_apply, add_sub_cancel_left]
     refine (cd_intCast_le _).trans ?_
-    by_cases h₁ : σ = ν
-    · subst h₁
-      simpa [hν] using hp
-    · by_cases h₂ : σ = κ
-      · subst h₂
-        simpa [h₁] using hq
-      · simp [h₁, h₂]
-  have e (p q : ℤ) : ofs y (Pi.single ν p + Pi.single κ q) = y + p • unit n ν + q • unit n κ := by
-    rw [← zero_add (Pi.single ν p : Fin 4 → ℤ), ofs_add_single, ofs_add_single, ofs_zero]
-  simp only [e] at key
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
-  · simp
-  · simpa using key 1 0
-  · simpa using key 0 1
-  · simpa using key 1 1
-  · simpa [sub_eq_add_neg] using key (-1) 0
-  · simp
-  · simpa [sub_eq_add_neg] using key (-1) 1
-  · simpa using key 0 1
+    have := hv σ
+    simp only [loD, hiD, or_self] at this
+    split_ifs at this ⊢ <;> omega
+  refine (sum_le_sum fun σ _ ↦ hσ σ).trans_eq ?_
+  rw [sum_add_distrib, sum_const, card_univ, Fintype.card_fin, sum_ite_eq' univ κ,
+    ite_eq_left (mem_univ κ), smul_eq_mul]
+  ring
+
+/-- The plaquettes in the directions `ν, κ` which contain the bond `(y, κ)` have their corners
+within the `ℓ¹`-distance `2` of `y`. -/
+theorem plaqIn_d1_le_two [NeZero n] (y : Site n) (ν κ : Fin 4) :
+    PlaqIn {z | d1 z y ≤ 2} ν κ y ∧ PlaqIn {z | d1 z y ≤ 2} ν κ (y - unit n ν) := by
+  have hunit (z : Site n) (ρ : Fin 4) : d1 (z + unit n ρ) z ≤ 1 := by
+    rw [d1_comm]
+    exact WalkLocal.d1_add_unit_le z ρ
+  have hsub : d1 (y - unit n ν) y ≤ 1 := by
+    rw [d1_comm]
+    exact WalkLocal.d1_sub_unit_le y ν
+  have hstep {z : Site n} (hz : d1 z y ≤ 1) (ρ : Fin 4) : d1 (z + unit n ρ) y ≤ 2 :=
+    (d1_triangle _ z y).trans (add_le_add (hunit z ρ) hz)
+  have h₀ : d1 y y ≤ 1 := (d1_self y).trans_le zero_le_one
+  exact ⟨⟨h₀.trans one_le_two, hstep h₀ ν, hstep h₀ κ, hstep (hunit y ν) κ⟩,
+    hsub.trans one_le_two, hstep hsub ν, hstep hsub κ,
+    (sub_add_cancel y (unit n ν)).symm ▸ hstep h₀ κ⟩
 
 /-- The curl at a plaquette whose two transports are unitary is at most `4 |b|⁻¹` times a bound of
 the form on its bonds. -/
@@ -424,22 +422,22 @@ theorem curlBoundary_eq_zero_of_plaqIn {κ : Fin 4} {y : Site (nn h m k (j + 1))
 variable {a U W D A}
 
 /-- **The boundary source on the coarse lattice** (Supplement `prop:form-defect`, the source `σ″`):
-if, at the bonds from the sites within one coarse spacing of `y`, `W` is unitary and
+if, at the bonds from the sites within the `ℓ¹`-distance `2` of `y`, `W` is unitary and
 `‖Q(U)A‖ ≤ R`, the source at `(y, κ)` is at most `24 |La|⁻² R`. -/
 theorem norm_curlBoundary_apply_le {κ : Fin 4} {y : Site (nn h m k (j + 1))} {R : ℝ}
-    (hW : ∀ z, dinf z y ≤ 1 → ∀ ρ, IsU (W ρ z))
-    (hR : ∀ z, dinf z y ≤ 1 → ∀ ρ, ‖Qstep h m k j U A ρ z‖ ≤ R) :
+    (hW : ∀ z, d1 z y ≤ 2 → ∀ ρ, IsU (W ρ z))
+    (hR : ∀ z, d1 z y ≤ 2 → ∀ ρ, ‖Qstep h m k j U A ρ z‖ ≤ R) :
     ‖curlBoundary a U W D A κ y‖ ≤ 24 * ‖b‖⁻¹ ^ 2 * R := by
-  have hQ (z) (hz : dinf z y ≤ 1) (ρ : Fin 4) : ‖(QA) ρ z‖ ≤ R := by
+  have hQ (z) (hz : d1 z y ≤ 2) (ρ : Fin 4) : ‖(QA) ρ z‖ ≤ R := by
     rw [Form1.restrictOn_apply]
     exact (norm_indicator_le_norm_self _ _).trans (hR z hz ρ)
-  have hcut {ν : Fin 4} {z} (hz : PlaqIn {z | dinf z y ≤ 1} ν κ z) :
+  have hcut {ν : Fin 4} {z} (hz : PlaqIn {z | d1 z y ≤ 2} ν κ z) :
       ‖(cut) ν κ z‖ ≤ ‖b‖⁻¹ * (4 * R) :=
     (norm_cut_apply_le a U W D A ν κ z).trans (norm_D1_apply_le_of_isU (hW z hz.1 ν) (hW z hz.1 κ)
       (hQ z hz.1 ν) (hQ z hz.1 κ) (hQ _ hz.2.1 κ) (hQ _ hz.2.2.1 ν))
   have hDs : ‖Ds2 b W (cut) κ y‖ ≤ 3 * (‖b‖⁻¹ * (‖b‖⁻¹ * (4 * R) + ‖b‖⁻¹ * (4 * R))) := by
     refine norm_Ds2_le_three_mul fun ν hν ↦ ?_
-    obtain ⟨h₁, h₂⟩ := plaqIn_dinf_le_one y hν
+    obtain ⟨h₁, h₂⟩ := plaqIn_d1_le_two y ν κ
     have hu : IsU (W.val ⟨y, ν, false⟩) := by
       simpa only [Config.val, Bool.false_eq_true, ↓reduceIte] using (hW _ h₂.1 ν).inv
     rw [Dbw, norm_smul, norm_inv]
@@ -450,44 +448,46 @@ theorem norm_curlBoundary_apply_le {κ : Fin 4} {y : Site (nn h m k (j + 1))} {R
   rw [curlBoundary, Form1.restrictOn_apply]
   exact (norm_indicator_le_norm_self _ _).trans (hDs.trans_eq (by ring))
 
-/-- The coarse sites next to a bond which reads the fine bond `(s, μ)` lie within `4L` of `s`. -/
-private theorem dinf_up_le_of_boxBond (hj : j < k) {κ μ : Fin 4} {y z : Site (nn h m k (j + 1))}
-    {s : Site (nn h m k j)} (hb : BoxBond (up h m k j y) h κ μ s) (hz : dinf z y ≤ 1) :
-    dinf (up h m k j z) s ≤ 5 * h + 2 := by
-  have h₁ := dinf_triangle (up h m k j z) (up h m k j y) s
-  have h₂ := dinf_le_of_inBoxB_centre hb.1
-  rw [dinf_comm] at h₂
-  rw [dinf_up_up hj] at h₁
-  have h₃ := Nat.mul_le_mul_left (2 * h + 1) hz
+/-- The coarse sites next to a bond which reads the fine bond `(s, μ)` lie near `s`. -/
+private theorem d1_up_le_of_boxBond (hj : j < k) {κ μ : Fin 4} {y z : Site (nn h m k (j + 1))}
+    {s : Site (nn h m k j)} (hb : BoxBond (up h m k j y) h κ μ s) (hz : d1 z y ≤ 2) :
+    d1 (up h m k j z) s ≤ 10 * h + 3 := by
+  have h₁ := d1_triangle (up h m k j z) (up h m k j y) s
+  have h₂ := d1_le_of_inBoxB hb.1
+  have h₃ := d1_up_add hj z y 0
+  have h₄ := Nat.mul_le_mul_left (2 * h + 1) hz
+  rw [d1_comm] at h₂
+  rw [add_zero, add_zero] at h₃
   omega
 
 /-- **The boundary source vanishes away from the boundary** (Supplement `prop:form-defect`, where
 the boundary plaquettes lie in the shell `0`): `Q(U)ᵀσ″` is zero at a bond `(s, μ)` if the blocks
-with the centre within `4L` of `s` belong to `D`. -/
+with the centre within the `ℓ¹`-distance `8L - 4` of `s` belong to `D`. -/
 theorem QstepT_curlBoundary_eq_zero (hj : j < k) {μ : Fin 4} {s : Site (nn h m k j)}
-    (hD : ∀ y, dinf (up h m k j y) s ≤ 4 * (2 * h + 1) → y ∈ D) :
+    (hD : ∀ y, d1 (up h m k j y) s + 4 ≤ 8 * (2 * h + 1) → y ∈ D) :
     QstepT h m k j U (curlBoundary a U W D A) μ s = 0 := by
   have h₀ := QstepT_apply_congr hj U (Z := curlBoundary a U W D A) (Z' := 0) (μ := μ) (s := s)
     fun κ y hb ↦ curlBoundary_eq_zero_of_plaqIn a U W D A fun ν hν ↦ by
-      have hsub : {z | dinf z y ≤ 1} ⊆ D := fun z hz ↦
-        hD z ((dinf_up_le_of_boxBond hj hb hz).trans (by omega))
-      exact (plaqIn_dinf_le_one y hν).imp (·.mono hsub) (·.mono hsub)
+      have hsub : {z | d1 z y ≤ 2} ⊆ D := fun z hz ↦
+        hD z (by have := d1_up_le_of_boxBond hj hb hz; omega)
+      exact (plaqIn_d1_le_two y ν κ).imp (·.mono hsub) (·.mono hsub)
   rw [h₀, map_zero, Pi.zero_apply, Pi.zero_apply]
 
 /-- **The boundary source** (Supplement, the last term of the curl part of `prop:form-defect`).
 There are numbers `c > 0` and `C`, which depend on `N` and `L = 2h + 1` only, with the following
 property. Let `(s, μ)` be a bond of `T^{(j)}`, of the spacing `a`. Suppose that `‖A‖ ≤ M` at the
-bonds from the sites within `4L` of `s`, and that at the coarse bonds from the sites whose centres
-lie within `4L` of `s` the plaquettes of `U` in the box are at most `ω ≤ c` and `W` is the average
-`M(U)`. Then `‖(Q(U)ᵀσ″)(s, μ)‖ ≤ C |a|⁻² M`. The bound of the source has also a term with the
-gradient of `A`, which is not needed. -/
+bonds from the sites within the `ℓ¹`-distance `8L - 4` of `s`, and that at the coarse bonds from the
+sites whose centres lie within this distance the plaquettes of `U` in the box are at most `ω ≤ c`
+and `W` is the average `M(U)`. Then `‖(Q(U)ᵀσ″)(s, μ)‖ ≤ C |a|⁻² M`. These sites lie within the
+weighted distance `8L` of the block of `s` (`SequenceOperators.mem_shellSites_of_d1`). The bound of
+the source has also a term with the gradient of `A`, which is not needed. -/
 theorem exists_norm_QstepT_curlBoundary_le (N h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k → 4 * h + 4 ≤ nn h m k j →
       ∀ {U : Config N (nn h m k j)}, U.IsGaugeField → ∀ {W : Config N (nn h m k (j + 1))}
         (D : Set (Site (nn h m k (j + 1)))) {A : Form1 N (nn h m k j)} (μ : Fin 4)
         (s : Site (nn h m k j)) (a : ℂ) {ω M : ℝ}, 0 ≤ ω → ω ≤ c →
-      (∀ ρ z, dinf z s ≤ 4 * (2 * h + 1) → ‖A ρ z‖ ≤ M) →
-      (∀ y, dinf (up h m k j y) s ≤ 4 * (2 * h + 1) → ∀ κ,
+      (∀ ρ z, d1 z s + 4 ≤ 8 * (2 * h + 1) → ‖A ρ z‖ ≤ M) →
+      (∀ y, d1 (up h m k j y) s + 4 ≤ 8 * (2 * h + 1) → ∀ κ,
         PlaqBoundHS U (boxR (up h m k j y) (loD h) (hiD h κ κ)) ω ∧
           W κ y = avgM U (up h m k j y) κ h) →
       ‖QstepT h m k j U (curlBoundary a U W D A) μ s‖ ≤ C * ‖a‖⁻¹ ^ 2 * M := by
@@ -496,11 +496,11 @@ theorem exists_norm_QstepT_curlBoundary_le (N h : ℕ) :
   obtain ⟨c₃, hc₃, hω'⟩ := exists_axialGauge_threshold N h one_pos
   refine ⟨min c₁ (min c₂ c₃), C₂ * (24 * C₁), by positivity, by positivity, ?_⟩
   intro m k j hj hn U hU W D A μ s a ω M hω hωc hA hW
-  have hM : 0 ≤ M := (norm_nonneg _).trans (hA μ s (by simp))
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hA μ s (by rw [d1_self]; omega))
   simp only [le_min_iff] at hωc
   obtain ⟨hω₁, hω₂, hω₃⟩ := hωc
   have hsmall := (hω' ω hω hω₃).2
-  have hU' (y) (hy : dinf (up h m k j y) s ≤ 4 * (2 * h + 1)) (κ) : IsU (W κ y) := by
+  have hU' (y) (hy : d1 (up h m k j y) s + 4 ≤ 8 * (2 * h + 1)) (κ) : IsU (W κ y) := by
     obtain ⟨hP, e⟩ := hW y hy κ
     rw [e]
     refine avgM_mem_unitaryGroup hU (loopsGood_of_plaqBoundHS hU (hP.mono (Set.union_subset
@@ -508,13 +508,15 @@ theorem exists_norm_QstepT_curlBoundary_le (N h : ℕ) :
     linarith
   have hsource (κ y) (hb : BoxBond (up h m k j y) h κ μ s) :
       ‖curlBoundary a U W D A κ y‖ ≤ 24 * ‖a‖⁻¹ ^ 2 * (C₁ * M) := by
-    have hnear {z} (hz : dinf z y ≤ 1) := dinf_up_le_of_boxBond hj hb hz
+    have hnear {z} (hz : d1 z y ≤ 2) : d1 (up h m k j z) s + 4 ≤ 8 * (2 * h + 1) := by
+      have := d1_up_le_of_boxBond hj hb hz
+      omega
     refine (norm_curlBoundary_apply_le (R := C₁ * M) (fun z hz ρ ↦
-      hU' z ((hnear hz).trans (by omega)) ρ) fun z hz ρ ↦ ?_).trans ?_
-    · refine hQ hn hU hω hω₁ hM (hW z ((hnear hz).trans (by omega)) ρ).1 fun σ w hw ↦ hA σ w ?_
-      have h₁ := dinf_triangle w (up h m k j z) s
-      have h₂ := dinf_le_of_inBoxB_centre hw.1
-      have h₃ := hnear hz
+      hU' z (hnear hz) ρ) fun z hz ρ ↦ ?_).trans ?_
+    · refine hQ hn hU hω hω₁ hM (hW z (hnear hz) ρ).1 fun σ w hw ↦ hA σ w ?_
+      have h₁ := d1_triangle w (up h m k j z) s
+      have h₂ := d1_le_of_inBoxB hw.1
+      have h₃ := d1_up_le_of_boxBond hj hb hz
       omega
     · have hL : ‖a * ((2 * h + 1 : ℕ) : ℂ)‖⁻¹ ≤ ‖a‖⁻¹ := by
         rw [norm_mul, Complex.norm_natCast, mul_inv]
@@ -522,8 +524,9 @@ theorem exists_norm_QstepT_curlBoundary_le (N h : ℕ) :
           (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos (2 * h)))
       gcongr
   refine (hQT hj hn hU hω hω₂ (by positivity) fun κ y hb ↦
-    ⟨(hW y ((dinf_up_le_of_boxBond hj hb (by simp)).trans (by omega)) κ).1,
-      hsource κ y hb⟩).trans_eq (by ring)
+    ⟨(hW y ?_ κ).1, hsource κ y hb⟩).trans_eq (by ring)
+  have := d1_up_le_of_boxBond hj hb ((d1_self y).trans_le zero_le_two)
+  omega
 
 end MultiscaleAverages
 
