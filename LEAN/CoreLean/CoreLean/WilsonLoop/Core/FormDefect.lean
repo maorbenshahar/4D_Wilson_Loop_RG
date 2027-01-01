@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
 public import CoreLean.WilsonLoop.Core.FormDefectCurlSources
+public import CoreLean.WilsonLoop.Core.FormDefectCurvature
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.GWB2c
 import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -214,11 +215,6 @@ def HasFormDefectSources : Prop :=
 def curlPart (F A : B₁) : ℂ :=
   pair2 (aC S) (D1 (aC S) V (s.restrictQ U F)) (D1 (aC S) V (s.restrictQ U A)) -
     pair2 a (D1 a U F) (D1 a U A)
-
-/-- The curvature part, using the projected operator of Core `lem:hessian`(ii). -/
-def curvaturePart (F A : B₁) : ℂ :=
-  pairForm1 (aC S) (s.restrictQ U F) (hessOp' (aC S) hG V (s.restrictQ U A)) -
-    pairForm1 a F (hessOp' a hG U A)
 
 /-- The gauge-fixing term of Supplement `eq:gauge-fixing-split-core`. -/
 def gaugeFixingPart (F A : B₁) : ℂ :=
