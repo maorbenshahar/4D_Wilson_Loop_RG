@@ -6385,6 +6385,7 @@ public import CoreLean.WilsonLoop.Proof.TubeCubes
 public import CoreLean.WilsonLoop.Proof.TubeSettingCover
 public import CoreLean.WilsonLoop.Proof.TubeSmallness
 public import CoreLean.WilsonLoop.Proof.TubeThresholds
+public import CoreLean.WilsonLoop.Proof.TubeUpper
 public import CoreLean.WilsonLoop.Proof.TwinBirthCompatible
 public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap

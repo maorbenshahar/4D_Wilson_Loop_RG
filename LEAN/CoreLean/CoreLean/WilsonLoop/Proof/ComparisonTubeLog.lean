@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.TubeUpper
 
 /-!
 # Tube logarithms in the comparison of two runs
@@ -61,11 +62,8 @@ theorem ParameterConstants.TubeSetting.log_ref_le_log_cutoff
   rw [R.ref_zpow]
   refine (le_add_of_nonneg_left zero_le_one).trans
     (one_add_log_le_mul (R.tube.upper_pos _) hb hK ?_)
-  have hdist : ((R.K - n : ℕ) : ℝ) ≤ R.K := by exact_mod_cast Nat.sub_le R.K n
-  have hslope : R.tube.b' * ((R.K - n : ℕ) : ℝ) ≤ C.bUpp * R.K :=
-    mul_le_mul R.tube.b'_le_bUpp hdist (Nat.cast_nonneg _) C.bUpp_pos.le
-  rw [Tube.upper]
-  linarith only [ht, R.tube.CW_lt_t_div, R.tube.t_pos, hslope, C.bUpp_pos]
+  exact (R.tube.upper_le_of_t_le ht R.tube.b'_le_bUpp (Nat.sub_le R.K n)).trans
+    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_two) (zero_le_one.trans hb))
 
 /-- The factor `ℓ_n^p q^n` in the additive error of Supplement `eq:first-comparison` is
 bounded by a fixed multiple of the next weight from `eq:comparison-scales`. Multiplying by
