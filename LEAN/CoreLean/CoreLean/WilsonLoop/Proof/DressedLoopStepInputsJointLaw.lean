@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
+import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -40,6 +41,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @key_markedHistory
   have _ := @density_markedHistory
   have _ := @HistoryRun.IsWL.markedHistory_zero
+  -- Supplement `prop:ensemble-operation`(ii), the conditional version on each summed term.
+  have _ := @TermExpansion.exists_isSummedLoop_factorsThrough.{0, 0, 0, 0, 0}
+  have _ := @TermExpansion.IsSummedLoop.ae_eq_of_factorsThrough.{0, 0, 0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
