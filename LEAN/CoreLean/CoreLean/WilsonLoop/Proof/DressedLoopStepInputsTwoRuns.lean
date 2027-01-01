@@ -65,6 +65,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
@@ -359,6 +360,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
+  -- The quadratic terms of `eq:parameter-residual` with a Lie representative before lifting.
+  have _ := @WalkLocal.RetainedTripleSetOperatorBounds.mono
+  have _ := @WalkLocal.exists_lie_representative
+  have _ := @TwoRunStep.HasCloseOperators.normA_quadratic_response_sub_le
+  have _ := @TwoRunStep.exists_lie_representative_quadratic
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
