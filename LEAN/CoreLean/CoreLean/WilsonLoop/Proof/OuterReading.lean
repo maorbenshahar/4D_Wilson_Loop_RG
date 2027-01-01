@@ -50,22 +50,22 @@ variable {N : ℕ} {C : CubeSystem} {n : ℕ}
 /-- Cut the stored fields to the outer bonds of the label ([WL] `sec:collar-groups`).
 At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ`. The step field
 itself is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
-def Label.outerFluctPart (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
+def Label.outerFluct (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
   fun i μ x ↦ if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i)
     then A i μ x else 0
 
 /-- Cutting to the bonds of [WL] `sec:collar-groups` is measurable for a fixed label. -/
-theorem Label.measurable_outerFluctPart (ℓ : Label C n) :
-    Measurable (ℓ.outerFluctPart : ScaleForms N C.size → ScaleForms N C.size) := by
+theorem Label.measurable_outerFluct (ℓ : Label C n) :
+    Measurable (ℓ.outerFluct : ScaleForms N C.size → ScaleForms N C.size) := by
   refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
-  unfold Label.outerFluctPart
+  unfold Label.outerFluct
   split_ifs
   · fun_prop
   · exact measurable_const
 
 /-- On the label without large fields every bond is cut ([WL] `sec:collar-groups`). -/
-theorem Label.outerFluctPart_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
-    (A : ScaleForms N C.size) : ℓ.outerFluctPart A = 0 := by
+theorem Label.outerFluct_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
+    (A : ScaleForms N C.size) : ℓ.outerFluct A = 0 := by
   funext i μ x
   refine ite_eq_right fun ⟨hi, hx⟩ ↦ hx ?_
   rw [Label.eq_top_iff.1 h i hi.2]
@@ -118,14 +118,14 @@ with both ends in the new small-field region. -/
 def nextReading (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
     (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) (p : (𝔇.next f hk 𝔥 a).Index)
     (y : ((𝔇.next f hk 𝔥 a).term p).Field) : ScaleForms N C.size :=
-  ((𝔇.next f hk 𝔥 a).term p).label.outerFluctPart
+  ((𝔇.next f hk 𝔥 a).term p).label.outerFluct
     (𝔇.freshReading f hk a A p.1.1 ((𝔇.nextData f hk 𝔥 a p.1).basePoint y))
 
 /-- The reading after Core `def:r-operation` is measurable if the old reading is. -/
 theorem measurable_nextReading (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
     (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) {A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size}
     (hA : ∀ i, Measurable (A i)) (p) : Measurable (𝔇.nextReading f hk 𝔥 a A p) :=
-  (Label.measurable_outerFluctPart _).comp
+  (Label.measurable_outerFluct _).comp
     ((Density.measurable_stepOptReading hA (𝔇.stepData f hk) p.1.1).comp
       ((𝔇.nextData f hk 𝔥 a p.1).measurable_basePoint _ _))
 
@@ -146,7 +146,7 @@ theorem outerReading_eq_zero (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h
     (𝔇.outerReading f₀ a n h).1 i y = 0 := by
   cases n with
   | zero => rfl
-  | succ n => exact Label.outerFluctPart_eq_zero _ hi _
+  | succ n => exact Label.outerFluct_eq_zero _ hi _
 
 /-- If the initial fluctuation fields vanish, they vanish along the entire raw run.
 The raw terms of Core `def:step-operation` and `def:r-operation` both copy the old
