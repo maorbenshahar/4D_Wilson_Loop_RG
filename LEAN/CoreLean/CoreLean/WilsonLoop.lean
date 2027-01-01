@@ -1114,6 +1114,7 @@ public import CoreLean.WilsonLoop.Core.CubeUnionTwoGrids
 public import CoreLean.WilsonLoop.Core.CubesGrid
 public import CoreLean.WilsonLoop.Core.CurlAverage
 public import CoreLean.WilsonLoop.Core.CurlAverageTranspose
+public import CoreLean.WilsonLoop.Core.CurlLieValues
 public import CoreLean.WilsonLoop.Core.CurrentAffinePart
 public import CoreLean.WilsonLoop.Core.CurrentBilinearSplit
 public import CoreLean.WilsonLoop.Core.CurrentBondLocal
