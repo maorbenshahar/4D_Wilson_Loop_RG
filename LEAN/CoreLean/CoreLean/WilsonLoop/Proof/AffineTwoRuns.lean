@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.CellIdentity
 public import CoreLean.WilsonLoop.Core.CellIdentityTail
 public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.TorusAgreement
+public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 
 /-!
@@ -28,17 +29,6 @@ open RetainedSmallField Lattices
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-/-- One domain's contribution on a cover (Supplement `lem:cell-identity`).
-The integer indices are reduced modulo the number of cubes. Only domains
-through the chosen cell contribute. -/
-def RegularFamily.affineCellTerm {n : ℕ} [NeZero n] {π c : CubeGrid n}
-    (E : RegularFamily N π c) (hG : G.LieInput) (a : ℝ) (b o : Fin 4 → ℤ)
-    (F F' : Fin 4 → Fin 4 → Mat) (X : Finset (Fin 4 → ℤ)) : ℂ :=
-  let Y : Finset π.Idx := X.image fun x μ ↦ x μ
-  if Y ∈ Cubes.domains π.num ∧ (fun μ ↦ ↑(b μ)) ∈ Y then
-    ∑ z ∈ c.pointsIn (π.sites fun μ ↦ b μ), E.mixedAffineForm hG a (fun μ ↦ o μ) F F' Y z
-  else 0
 
 /-- Supplement `lem:cell-identity`(ii) in physical units. -/
 theorem affineActionHessian_eq {C : CubeSystem} {j : ℕ} (hj : j ≤ C.k)
@@ -101,6 +91,7 @@ theorem cellIdentity_infiniteVolume (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
   have _ := @RegularFamily.mixedAffineForm_self
   have _ := @exists_norm_cellEnergy_le
   have _ := @affineActionHessian_eq
+  have _ := @RegularFamily.cellEnergy_eq_sum_affineCellTerm
   sorry
 
 open GaugeGroup GaugeGroup.LieSpace in
