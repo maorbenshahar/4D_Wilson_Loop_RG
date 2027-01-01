@@ -70,6 +70,7 @@ import CoreLean.WilsonLoop.Proof.BoxTestComparison
 import CoreLean.WilsonLoop.Proof.ComponentMassExcess
 import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 import CoreLean.WilsonLoop.Proof.ExcessInterpolation
+import CoreLean.WilsonLoop.Proof.CoupledStageExcess
 import CoreLean.WilsonLoop.Proof.StageGaugeCoupling
 import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
@@ -423,6 +424,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.gaugeFixingWeight_eq_of_transport_equiv
   have _ := @Label.abs_stageGaugeFixing_sub_le
   have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_of_transport_equiv
+  -- Supplement `eq:excess-tests` for the coupled gauge averages. The density change costs
+  -- `2 D (1 - θ̄_A)`, leaving the soft error and the A shell for `prop:two-run-density-operation`.
+  have _ := @Label.IsSmallOld.posPart_stageGaugeAverage_sub_le_of_coupling
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.
