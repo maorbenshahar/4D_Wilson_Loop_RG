@@ -284,10 +284,9 @@ private theorem exists_norm_curl_sub_transport :
   have ht := T.spacing_pos
   have hα := T.α_nonneg
   have hq := (div_le_one ht).2 T.a0_fine_le_spacing
-  have hβ : ν.β₀ ≤ 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
   have hε := T.a0_fine_div_spacing_rpow_le_ε
   have hqε : a0 T.shift.fine / T.spacing ≤ T.ε := by
-    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq hβ
+    have h := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq ν.β₀_lt_one.le
     rw [Real.rpow_one] at h
     exact h.trans hε
   let P := E * T.weightedNormB y₀ w * T.decayB y₀ z
