@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
 import CoreLean.LocalUnitsProof
 import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
@@ -33,6 +34,15 @@ bond and the scalar lift. The final pairing uses the fine volume sum of the deca
 open scoped Matrix.Norms.L2Operator
 noncomputable section
 
+namespace CoreLean.WilsonLoop.TwoRunNumbers
+
+/-- The Hölder exponent of run B in Supplement `def:two-run-families` is strictly below one. -/
+theorem β₀_lt_one (ν : TwoRunNumbers) : ν.β₀ < 1 := by
+  unfold β₀
+  linarith [ν.β_lt_one]
+
+end CoreLean.WilsonLoop.TwoRunNumbers
+
 namespace CoreLean.WilsonLoop.TwoRunStep
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal
@@ -44,9 +54,11 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunN
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 omit [NeZero N] in
-/-- Sum the increments to an offset in the box along any staircase of the averages
+/-- If the one-bond covariant increments of `f` based in the box of radius `R` about `y`
+are bounded by `δ`, the value at any offset in the box transported back along any coordinate
+staircase differs from `f y` by at most `4 * R * δ`. This applies to the transported gradients
 in Supplement `lem:regular-averages` (ii). -/
-private theorem norm_Ad_stair_sub {n R : ℕ} [NeZero n] {U : Config N n} (hU : U.IsGaugeField)
+theorem norm_Ad_stair_sub {n R : ℕ} [NeZero n] {U : Config N n} (hU : U.IsGaugeField)
     (f : Form0 N n) {y : Site n} {v : Fin 4 → ℤ} (hv : AxialReference.InM R v)
     {l : List (Fin 4)} (hl : l.Perm [0, 1, 2, 3]) {δ : ℝ} (hδ : 0 ≤ δ)
     (hd : ∀ i z, dinf z y ≤ R → ‖Ad (U i z) (f (z + unit n i)) - f z‖ ≤ δ) :
@@ -75,9 +87,13 @@ private theorem dinf_le_of_boxBond_near {h m k j : ℕ} (hj : j < k)
   exact (dinf_triangle z (up h m k j p) _).trans
     ((Nat.add_le_add (dinf_le_of_inBoxB_up hz.1) h₁).trans (by omega))
 
-/-- The forward difference of the average against the fine difference at the block centre.
-Only the values on the reading box are needed in Supplement `prop:two-run-gradients`. -/
-private theorem exists_norm_Dfw_Qstep_sub_at_le (G : GaugeGroup N) (hGc : IsClosed G.mats)
+/-- For a regular average with sufficiently small `ω`, the diagonal forward difference of
+`Qstep` applied to `w` at `y` differs from the corresponding fine difference at the block
+centre by at most `C * δ`. The comparison via the gradient mean of Supplement
+`lem:regular-averages` (ii) uses a bound `M` on `w` within radius `5 * h + 2` and a bound
+`δ` on one-bond covariant increments of that fine difference within radius `5 * h`,
+with `ω * M ≤ ‖a‖ * δ`. -/
+theorem exists_norm_Dfw_Qstep_sub_at_le (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k →
       2 * (6 * ((2 * h + 1 : ℕ) : ℤ)) + 2 ≤ nn h m k j →
@@ -165,10 +181,13 @@ private theorem norm_Ad_sub_of_path {n : ℕ} [NeZero n] {U : Config N n} (hU : 
     _ = 2 * b * (ω * ‖X‖) := by ring
     _ ≤ _ := by gcongr
 
-/-- At one fine site of a block, compare the divergences after applying the scalar lift.
-The error `δ` bounds the one-bond increments of the gradient and the curvature errors
-of Supplement `lem:divergence-relations` and `lem:regular-averages`. -/
-private theorem exists_norm_Ds1_sub_blockLift_le (hGc : IsClosed G.mats) (h : ℕ) :
+/-- At every fine site of the block of `y`, the divergence of `w` differs from the block lift
+of the divergence of its regular average by at most `C * δ`. For sufficiently small `ω`,
+the bounds on `w`, its diagonal forward differences weighted by `ω` and their unweighted
+covariant increments are needed only within radius `7 * h + 3` of the block centre.
+This estimates the divergence term of Supplement `prop:two-run-gradients` directly, using
+`lem:regular-averages` (ii) for the cancellation in `lem:divergence-relations`. -/
+theorem exists_norm_Ds1_sub_blockLift_le (hGc : IsClosed G.mats) (h : ℕ) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k →
       2 * (6 * ((2 * h + 1 : ℕ) : ℤ)) + 2 ≤ nn h m k j →
       ∀ {U : Config N (nn h m k j)} {V : Config N (nn h m k (j + 1))}
@@ -400,8 +419,7 @@ private theorem exists_norm_scalarError_le (hGc : IsClosed G.mats) :
   have hP : 0 ≤ P := mul_nonneg (mul_nonneg hE.le (T.weightedNormB_nonneg y₀ w))
     (T.decayB_pos y₀ z).le
   have hq := (div_le_one ht).2 T.a0_fine_le_spacing
-  have hβ : ν.β₀ ≤ 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
-  have hqε := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq hβ
+  have hqε := Real.rpow_le_rpow_of_exponent_ge (div_pos ha ht) hq ν.β₀_lt_one.le
   rw [Real.rpow_one] at hqε
   have hω := (mul_le_of_le_one_right hα (pow_le_one₀ (n := 2) (by positivity) hq)).trans hT
   have hsmall : T.α * (a0 T.shift.fine / T.spacing) ^ 2 ≤
