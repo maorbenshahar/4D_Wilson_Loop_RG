@@ -3002,6 +3002,7 @@ public import CoreLean.WilsonLoop.Core.PullBackPairs
 public import CoreLean.WilsonLoop.Core.PullFormsBounds
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplitting
 public import CoreLean.WilsonLoop.Core.QuadraticInfraredSplittingTaylor
+public import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 public import CoreLean.WilsonLoop.Core.QuietComponents
 public import CoreLean.WilsonLoop.Core.RComponent
 public import CoreLean.WilsonLoop.Core.RComponentComm
