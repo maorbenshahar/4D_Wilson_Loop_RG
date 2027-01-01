@@ -65,7 +65,7 @@ theorem blockData_plaqDev_le_of_mem_gaugeBall {m : ℕ} [NeZero m] {V : GField G
 /-- The plaquette count of [WL] `eq:trivial-term-action` with any weight bounded
 in absolute value by one. Here `g / 2` bounds the scaled plaquette deviations. -/
 theorem Label.NoLargeFields.norm_weightedAction_le_of_abs_le {ℓ : Label C n}
-    {V : GField G C.size} (h : ℓ.NoLargeFields) (_hg : 0 < g)
+    {V : GField G C.size} (h : ℓ.NoLargeFields)
     (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) {ψ : Site C.size → ℝ}
     (hψ : ∀ x, |ψ x| ≤ 1) :
     ‖weightedAction ψ V.toConfig‖ ≤ 3 / 4 * g ^ 2 * (C.cellNum n : ℝ) ^ 4 := by
@@ -86,7 +86,7 @@ layer after multiplication by `g⁻²` ([WL] `eq:trivial-term-action`). -/
 theorem Label.NoLargeFields.norm_weightedAction_le {ℓ : Label C n} {V : GField G C.size}
     (h : ℓ.NoLargeFields) (hg : 0 < g) (hp : ℓ.LayerPlaquettesLE V (fun _ ↦ g / 2)) :
     ‖weightedAction (fun _ ↦ (g ^ 2)⁻¹) V.toConfig‖ ≤ 3 / 4 * (C.cellNum n : ℝ) ^ 4 := by
-  have hA := h.norm_weightedAction_le_of_abs_le hg hp (ψ := 1) (by simp)
+  have hA := h.norm_weightedAction_le_of_abs_le hp (ψ := 1) (by simp)
   rw [show (fun _ : Site C.size ↦ (g ^ 2)⁻¹) = (g ^ 2)⁻¹ • (1 : Site C.size → ℝ)
     from funext fun _ ↦ (mul_one _).symm, weightedAction_smul, norm_mul, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (by positivity)]

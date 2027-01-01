@@ -298,7 +298,9 @@ theorem norm_AdL_move_linearisation_le (ha : 0 < a) {X : Mat} (h : IsSelfAdjoint
       2 * (a * M) ^ 2 := by
   exact (norm_Eop_AdL_bounds ha h hm).2.2.2
 
-private theorem norm_inverse_error {V : GLN} (hV : IsU V) :
+/-- For unitary `V` the inverse adjoint action is as close to the identity as the adjoint
+action. Supplement `prop:two-run-gradients` uses it in a flat gauge. -/
+theorem norm_AdL_inv_sub_one_le {V : GLN} (hV : IsU V) :
     ‖AdL V⁻¹ - 1‖ ≤ ‖AdL V - 1‖ := by
   have e : AdL V⁻¹ - 1 = AdL V⁻¹ * (1 - AdL V) := by
     rw [mul_sub, mul_one, JacZ.AdL_mul, inv_mul_cancel, JacF.AdL_one]
@@ -357,7 +359,7 @@ theorem norm_gradientCoeff_expansion (ha : 0 < a) (μ ν : Fin 4) (x : Site n) {
   have he' := norm_Eop_move_linearisation_le ha hx mx
   have hd := norm_AdL_move_sub_one_le ha hy my
   have hd' := norm_AdL_move_linearisation_le ha hy my
-  have hi := (norm_inverse_error hv).trans hu
+  have hi := (norm_AdL_inv_sub_one_le hv).trans hu
   have hj : ‖AdL (expMul a A U ν (x - unit n ν))⁻¹ - 1‖ ≤ 2 * (a * M) + ε := by
     rw [expMul, mul_inv_rev, expU_inv, ← JacZ.AdL_mul,
       ← sub_add_sub_cancel _ (AdL (U ν (x - unit n ν))⁻¹) (1 : Op)]

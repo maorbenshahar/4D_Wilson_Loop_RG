@@ -10,8 +10,9 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 
 * `DressedLoopForm.operationSpecies_le` spends the reserve of the operation on separation
   and period, for the family of new regular groups at a given traversal or cube.
-* `DressedLoopForm.speciesProduction_le_of_operation` adds the contributions of the
-  ordinary step and the operation.
+* `DressedLoopForm.speciesProduction_le_of_productionSize` adds the ordinary estimates to
+  the operation contribution after subtraction.
+* `DressedLoopForm.speciesProduction_le_of_operation` applies this to a sum before subtraction.
 
 ## Implementation notes
 
@@ -286,6 +287,39 @@ theorem speciesProduction_add_le {Q : TermGroup C γ t.label.ord_le → Prop} {b
   · rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
     exact ENNReal.ofReal_le_ofReal (le_of_eq (by ring))
 
+/-- Add the two ordinary species estimates to the operation contribution after subtraction
+at a traversal or cube ([WL] `lem:cross-wrapping`(i), `eq:species-production`). We assume
+the estimates outside `P` (expected from `cor:production-bound` and the ordinary geometry),
+the geometry and weighted sum on `P` (Supplement `prop:operation-groups`(iv),
+`eq:operation-production`), the interaction bound of `def:dressed-loop` and the smallness
+`B ≤ b / 2` of `lem:cross-wrapping`(i). Here `b = C_{S'} ρ_k`. -/
+theorem speciesProduction_le_of_productionSize
+    (c : DressedLoopConstants Λ) (F : DressedLoopForm t γ (d := d))
+    (p : (κ × ℕ) ⊕ (C.pi k t.label.ord_le).Idx) (P : Set (TermGroup C γ t.label.ord_le))
+    (b νx : ℝ) (D : ℕ∞) (B : ℝ)
+    (hΛ : 0 < Λ) (hb : 0 ≤ b) (hB : B ≤ b / 2)
+    (hν : νx ≤ min (extentRate c.ν Λ) (c.ν / (2 * unitConstant Λ)))
+    (hc : c.catt ≤ min (extentRate c.ν Λ / 8) (c.ν / (14 * boxConstant * unitConstant Λ)))
+    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (hP : ∀ W ∈ P, W ∈ F.groups ∧ W.IsMadeAt p ∧ IsTouchConn W.2.domain ∧
+      (#W.2.domain : ℝ) ≤ unitConstant Λ * W.2.size ∧ F.θ W ≤ c.ν * W.2.size / 16)
+    (hsum : ∑' W, P.indicator (TermGroup.operationWeight c F.productionSize) W ≤
+      ENNReal.ofReal B)
+    (hx : ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p ∧ W ∉ P}.indicator
+      (F.productionWeight c) W ≤
+        ENNReal.ofReal (3 / 2 * b * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D))
+    (hw : ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p ∧ W ∉ P}.indicator
+      (F.productionWeight c) W ≤
+        ENNReal.ofReal (3 / 2 * b * Real.exp (-(c.catt * C.cellNum k / C.M)))) :
+    (∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W) ≤
+      ENNReal.ofReal (2 * b * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) ∧
+    (∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W) ≤
+      ENNReal.ofReal (2 * b * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
+  obtain ⟨hcross, hwrap⟩ := operationSpecies_le c F p P (unitConstant Λ) νx B D
+    (unitConstant_pos hΛ) hΛ.le (le_min_iff.mp hν).2 (le_min_iff.mp hc).2 hD hP hsum
+  exact ⟨speciesProduction_add_le hb (expDecay_nonneg _ _) hB hx hcross,
+    speciesProduction_add_le hb (Real.exp_pos _).le hB hw hwrap⟩
+
 /-- [WL] `eq:species-production` in `thm:inductive-step`, using both rate minima of
 `lem:cross-wrapping`(i). The ordinary estimates are for the groups outside `P`.
 The operation sum is Supplement `eq:operation-production` before the factor two,
@@ -315,10 +349,7 @@ theorem speciesProduction_le_of_operation {A R : TermGroup C γ t.label.ord_le �
   have hprod := tsum_operationWeight_le (F := F)
     (fun W hW ↦ productionSize_le_twice_of_sub (href W hW) (hsub W hW)) hsum
   rw [← mul_assoc] at hprod
-  obtain ⟨hcross, hwrap⟩ := operationSpecies_le c F p P (unitConstant Λ) νx _ D
-    (unitConstant_pos hΛ) hΛ.le (le_min_iff.mp hν).2 (le_min_iff.mp hc).2 hD hP hprod
-  exact ⟨speciesProduction_add_le hb (expDecay_nonneg _ _) hB hx hcross,
-    speciesProduction_add_le hb (Real.exp_pos _).le hB hw hwrap⟩
+  exact speciesProduction_le_of_productionSize c F p P b νx D _ hΛ hb hB hν hc hD hP hprod hx hw
 
 end DressedLoopForm
 

@@ -15,7 +15,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.FiniteDimensional.Bas
 @[expose] public section
 
 /-- `Ring.inverse T` commutes with every map, linear or not, which commutes with `T` and
-fixes `0`. For linear maps this is `Commute.ringInverse_right`. -/
+fixes `0`. For continuous linear maps, see `Commute.ringInverse_right` in ForMathlib. -/
 theorem ContinuousLinearMap.ringInverse_apply_comm {R M : Type*} [Semiring R] [TopologicalSpace M]
     [AddCommMonoid M] [Module R M] {T : M →L[R] M} {f : M → M} (hf₀ : f 0 = 0)
     (hf : ∀ x, T (f x) = f (T x)) (x : M) :

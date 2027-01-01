@@ -29,7 +29,6 @@ import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
-import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FormGalerkinSources
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
@@ -38,6 +37,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.GradientProducts
+import CoreLean.WilsonLoop.Core.HessCoefficientDifference
 import CoreLean.WilsonLoop.Core.GradientValueProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
@@ -100,9 +100,11 @@ import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
+import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
@@ -113,10 +115,12 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDifference
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
@@ -150,6 +154,8 @@ import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
+import CoreLean.WilsonLoop.Proof.RegularFamilyQuadruple
+import CoreLean.WilsonLoop.Proof.RegularFamilyFirstGauge
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.BoxGaugeShellIntegral
 import CoreLean.WilsonLoop.Proof.ConditionalBoxHaarShell
@@ -190,12 +196,6 @@ theorem twoRunInputs_curvature_tests : True := by
   have _ := @MultiscaleAverages.norm_valKernel_single_le
   have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
   have _ := @MultiscaleAverages.exists_norm_valRem_le
-  -- Supplement `prop:form-defect`, the curl part: the interior oscillation and the boundary source,
-  -- for `exists_formDefect_curl_sources`.
-  have _ := @MultiscaleAverages.norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder
-  have _ := @MultiscaleAverages.exists_norm_QstepT_curlBoundary_le
-  have _ := @MultiscaleAverages.QstepT_curlBoundary_eq_zero
-  have _ := @SequenceOperators.mem_shellSites_of_d1
   trivial
 
 /-- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
@@ -240,6 +240,8 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @hessCommCoeff_mem_lie
   have _ := @norm_hessCommCoeff_le
   have _ := @norm_hessRealRemainder_le_on
+  have _ := @norm_hessCommCoeff_sub_le
+  have _ := @norm_hessCommCoeff_apply_sub_le
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
@@ -294,6 +296,10 @@ theorem twoRunInputs_data_operators : True := by
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
+  -- cubes of `def:two-local-sequences`.
+  have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_scalarPropagator_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.
@@ -445,6 +451,10 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `Y(𝓗^B) = 𝓗^A(𝔟; 𝔣^A - R)`.
   have _ := @TwoRunStep.exists_fieldB_fixedPoint_linearise
   have _ := @TwoRunStep.exists_shiftedPoint_solutionAt_of_residual
+  -- Its hypotheses at the fixed point of run B, and the same conditions in `Y(σ)` at every small
+  -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
+  have _ := @TwoRunStep.exists_shiftedPoint_conditions
+  have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
   -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
   have _ := @ParameterFamilies.gradient_eq_of_linearise
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
@@ -569,6 +579,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `eq:common-integral`, for `prop:two-run-density-operation`: the change of the
+  -- integral of a matched seed, with the differences of the exponents and of the factors bounded
+  -- on the common support, by the two masses and the two excesses of `eq:excess-tests`.
+  have _ := @MeasureTheory.norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds.{0, 0}
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`. Every B
   -- extension below the upper cutoff is admissible in A through the common A collar test; the
@@ -746,6 +760,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_affine_counterterms : True := by
   have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
   have _ := @affineActionHessian_eq
+  -- [WL] `lem:infinite-volume`(ii) on consecutive covers, given matching steps.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.MatchingStep.agreeOnSmallDomains
   have _ := @cellIdentity_infiniteVolume
   have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
   have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
@@ -782,9 +798,7 @@ theorem twoRunInputs_straight_lift : True := by
 `lem:scale-constituents` and `prop:two-run-potentials`. -/
 theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
-  -- The form with given constants, for consumers sharing the constants of
-  -- `lem:regular-averages` and `prop:space-stability`(ii) (open; proved under the values in `𝔤^c`
-  -- by `moved_families_of_regularAverageValues`).
+  -- Shared constants of Supplement `lem:regular-averages` and Core `prop:space-stability`(ii).
   have _ := @moved_families
   have _ := @exists_regularAverageConstants
   have _ := @RegularAverageConstants.mono
@@ -854,8 +868,7 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @RetainedSmallField.hs_plaq_expMul_sub_one_le_of_plaqIn
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pairConditions_plusDomain
-  -- Inputs of `lem:moved-families` which the proof of `moved_families_of_regularAverageValues`
-  -- does not use.
+  -- The correction `−D*_U Θ` to the last component in the proof of `lem:moved-families`.
   have _ := @BaseForms.curvatureMove_p_eq
   trivial
 
@@ -931,8 +944,22 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @ChangeOfBase.Data.comparison_of_local
   have _ := @SecondEntryForms.atConfig_eq
   have _ := @SecondEntryForms.secondEntry_atConfig
-  -- `lem:regular-real-points`(iii), the current and its five bounds with the same site factors.
+  -- `lem:regular-real-points`(iii) gives the five bounds of the correction and the bound of
+  -- `v - 1`. The same site factors transform the first entry, current and quadruple at `w = 1`.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_current_defect_of_isRegularFamily
+  -- `lem:regular-real-points`(iii)–(iv), the quadruples at zero and one, and the pair of
+  -- the corresponding quadruple of run A.
+  have _ := @BaseForms.norm_sub_le_of_pairQuad_comb.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_quadMap_pair.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_quadruple_comparison_of_isRegularFamily.{0}
+  -- `lem:regular-real-points`(iii): the first entry and the same site factors for the current.
+  have _ :=
+    @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily
+  -- Supplement `lem:change-of-base`(iii), the lift and fine commutator in one local gauge.
+  have _ := @ChangeOfBase.straightLiftT_gauge_of_near
+  have _ := @ChangeOfBase.Data.norm_fineChange_sub_le
+  have _ := @ChangeOfBase.exists_norm_defect_p_le
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights

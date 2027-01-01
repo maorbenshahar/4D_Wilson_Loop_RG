@@ -4,14 +4,17 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+import CoreLean.WilsonLoop.Proof.CarriedCastLE
 import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.CarriedTail
+import CoreLean.WilsonLoop.Proof.CommonTopStep
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
@@ -46,6 +49,7 @@ import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
+import CoreLean.WilsonLoop.Proof.HistoryRunMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -55,9 +59,10 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+import CoreLean.WilsonLoop.Proof.KeepGroupClass
+import CoreLean.WilsonLoop.Proof.KeepGroupValue
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
-import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -70,11 +75,14 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
+import CoreLean.WilsonLoop.Proof.OperationExtent
+import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
 import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 import CoreLean.WilsonLoop.Proof.OrdinarySpecies
 import CoreLean.WilsonLoop.Proof.PreviousBackgroundSmall
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -95,10 +103,10 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TrivialPairFrameData
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordChartShift
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordGradientHolder
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
-import CoreLean.WilsonLoop.Proof.WordRateChoice
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -125,6 +133,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True :=
 by [WL] `lem:infinite-volume`(ii) once the construction choices agree. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_families_on_covers : True := by
   have _ := @HistoryRun.agree_and_freshAgree
+  -- The first family on the small domains of any two ordered covers (Core
+  -- `eq:small-domain-agreement`), given the choices at the steps up to its order.
+  have _ := @HistoryRun.agreeOnSmallDomains_fresh
   trivial
 
 /-- The first family on one torus and its coefficient (Core `thm:step-density`(ii),
@@ -196,10 +207,6 @@ the run, small `γ` puts the whole fluctuation domain inside both radii. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
   -- Use the chart exponent 1/2 for the Hölder bound in [WL] `eq:localised-h-size`.
   have _ := @exists_analyticLocalisationChart_holder
-  -- In stage 3 of [WL] `app:conditions`, fix the walk bounds at exponent zero.
-  -- The run supplies e + 2 ≤ m for the cube tests in Core `eq:block-size`.
-  have _ := @LocalisationNumbers.exists_holds_hasUniformData
-  have _ := @LocalisationNumbers.HasUniformData.isBlockSize_of_base
   have _ := fun {N L : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
       [ConnectedSpace G.carrier] (Z : ZeroCouplingSetting G L)
       (C : PreCouplingConstants L) (O : OldTestsConstants) (κ₁ : ℝ) ↦
@@ -209,6 +216,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
       h.choose_spec C O Z.K κ₁
   -- The gradient quotient in `eq:localised-h-size` from the full layer's block bound.
   have _ := @holderBoundOn_Dfw_of_yNorm_le
+  -- Use the same field for the real move and the five bounds of `eq:localised-h-size`.
+  have _ := @StepLocalisationChart.exists_isLocalisationField_with_shift
   trivial
 
 /-- [WL] `sec:localisation-expansion`.
@@ -272,10 +281,6 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
 /-- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
-  -- [WL] `app:conditions`, stage 3. Choose the word rate before the block exponent.
-  have _ := @exists_affine_wordRate
-  have _ := @RetainedSmallField.BlockSizeData.exists_mStar_affine_le
-  have _ := @RetainedSmallField.BlockSizeData.isBlockSize_pow_of_mStar_le
   have _ := @carriedLoop_succ
   -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
   -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
@@ -359,6 +364,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @tsum_carriedTail_add_made_le.{0, 0}
   have _ := @Cχ_mul_tailUnit
   have _ := @deviation_recursion_le
+  -- [WL] `eq:tail-clause` for the flat form. Pull the carried part back to the selected
+  -- old groups and transfer the disjoint sum of `eq:deviation-recursion` to the new order.
+  have _ := @FullDressedLoopForm.flatCarriedData_carries.{0}
+  have _ := @FullDressedLoopForm.tsum_tailCoeff_range_castLE.{0}
+  have _ := @FullDressedLoopForm.hasSum_tailCoeff_flatCarriedData_iff.{0}
+  -- [WL] `eq:tail-clause` at the successor. Threshold one gives summability at the traversal.
+  have _ := @DressedLoopForm.deviationTail_zero.{0}
+  have _ := @DressedLoopForm.deviationTail_one.{0}
+  have _ := @tsum_tailCoeff_flatCarriedData_le.{0}
+  have _ := @summable_and_tsum_tailCoeff_flatCarriedData_le.{0}
   -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
   -- earlier field with the same background, then the inequality and the vanishing of the earlier
   -- form. The new form must have the insertion of the earlier one at the group.
@@ -435,6 +450,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @mul_loopDist_le_dinf_loopPath
   have _ := @DressedLoopForm.crossProduction_le.{0}
   have _ := @DressedLoopForm.wrapProduction_le.{0}
+  -- Use the fine-site diameter in Supplement `prop:operation-groups`(iv) for the extent
+  -- in `eq:operation-production`, before charging the cube count in the weight.
+  have _ := @InsertionGroup.extent_le_of_operation_diameter.{0}
+  have _ := @TermGroup.extent_le_of_made_diameter.{0}
   -- Supplement `eq:operation-production` pays for reference subtraction and the two
   -- species made by the operation in [WL] `lem:cross-wrapping`(i) and `eq:cross-bound`.
   have _ := @TermGroup.operationWeight_le.{0}
@@ -442,9 +461,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.operationWrapping_le.{0}
   have _ := @DressedLoopForm.operationCross_le_of_amplitude.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_operation.{0}
-  -- The transport in the flat subtraction, paid out of `e^{7νσ/4}` (Supplement
-  -- `prop:operation-groups`(iv)), gives the sum of the operation for the two species.
+  -- Assuming the raw sum with weight `e^{7νσ/4}` (Supplement `prop:operation-groups`(iv)),
+  -- pay for flat transport and add the ordinary cross and wrapping estimates outside
+  -- the operation groups to obtain [WL] `eq:species-production` at each traversal or cube.
   have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
+  have _ := @DressedLoopForm.speciesProduction_le_of_transport.{0}
+  -- For the subtraction in Supplement `prop:operation-groups`(iv), use the represented
+  -- interval paths on the step space and read them from the pair on `eq:production-space`.
+  have _ := @DressedLoopForm.subtraction_bound_of_transportC.{0}
+  have _ := @TermGroup.norm_tprod_extension_le_of_mem_productionNbhd.{0}
   -- At each traversal or cube, add the two parts of [WL] `eq:production-clause`
   -- and `eq:species-production` before summing over generations.
   have _ := @DressedLoopForm.production_and_species_le_of_partition.{0}
@@ -538,6 +563,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   have _ := @FullDressedLoopForm.IsFullyDressed.mem_realConf_of_integrand_ne_zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_subtracted_le_madeSize.{0}
+  have _ := @FullDressedLoopForm.keepGroups_interaction_and_value.{0}
+  have _ := @FullDressedLoopForm.isFullyDressed_keepGroups.{0}
+  have _ := @FullDressedLoopForm.isFullyDressedAtEndpoint_keepGroups.{0}
+  have _ := @FullDressedLoopForm.regularPartIn_keepGroups.{0}
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
@@ -589,6 +618,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- field of the support of a flat term of a chain run: the background, its regularity and the
   -- outer variables are those of the run, and the coefficient is that of `eq:new-per-insertion`
   have _ := @ParameterConstants.ChainRunSetting.TermField.perInsertion_le_of_madeSize.{0}
+  -- For `eq:new-per-insertion`, select the gauge before the block, test the Cauchy radius
+  -- at the field and apply the bound on the dependence set of the new deviation group.
+  have _ := @exists_comparisonGaugeNumbers
+  have _ := @ComparisonGaugeNumbers.isCauchyRadius_of_le
+  have _ := @ChainRunSetting.TermField.perInsertion_le_of_comparisonGauge.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
@@ -603,6 +637,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_averages : True := b
   have _ := @ChainRunSetting.TermField.isMinimal_restrict_backgroundField
   have _ := @ChainRunSetting.TermField.backgroundField_averages_eq
   have _ := @PreCouplingConstants.eventually_flatData_le
+  -- Choose the old index before varying the averages in [WL] `prop:carried-real`(i).
+  have _ := @Density.hasCommonPositiveTop_initial
+  have _ := @ChainRunSetting.hasCommonPositiveTop_succ
   trivial
 
 /-- [WL] `def:groups-of-step`.
@@ -855,6 +892,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- here it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of `TubeSetting.HasHistoryMajorants`.
   have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
   have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
+  -- Both mass comparisons of [WL] `prop:large-field-weight` on the summed density, with the same
+  -- normalisation from the term of the trivial index (`eq:trivial-term-lower`).
+  have _ := @HistoryRun.IsWL.exists_hasLargeFieldMassBound
   -- From the last density of the selected run to the indexed history density, along a map of the
   -- terms which keeps the regions. The comparison of the weighted masses on its fibres, with the
   -- normalisation of each term of the trivial index, is a hypothesis.

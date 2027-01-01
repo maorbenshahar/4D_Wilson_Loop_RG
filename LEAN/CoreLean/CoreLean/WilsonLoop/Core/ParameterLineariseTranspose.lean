@@ -401,7 +401,7 @@ theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B
   obtain ⟨hDan, hDeq⟩ := hD _ hX.le
   have hDq : retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D (P X)) ≤
       2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * u[P X] ^ 2 := by
-    obtain ⟨h₁, h₂⟩ := hval X hX.le
+    obtain ⟨h₁, h₂, -⟩ := hval X hX.le
     rwa [h₁] at h₂
   have hDX : retainedTripleSetLayerNorm Z (fun _ ↦ 1) (D (P X)) ≤ u[P X] := by
     refine hDq.trans ?_

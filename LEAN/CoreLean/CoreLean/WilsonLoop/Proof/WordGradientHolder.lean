@@ -23,6 +23,12 @@ pairs the distance ratio is one, so unitarity and the two pointwise bounds
 suffice. The exponent can be any real number. At scale zero only the second
 case occurs.
 
+Core `lem:step-field`(ii), `WalkFamilies.step_field_ii`, treats sets meeting
+several layers and allows transports of norm up to two. On a full layer
+its hypotheses include `9 ≤ L`, `0 ≤ β` and `1 ≤ n`, and its quotient bound
+is `5 B / a_n²`. For a gauge field on a single layer the argument here
+gives `2 B / a_n²` for every admissible `L` and real `β`, including at `n = 0`.
+
 ## References
 
 * [WL] `eq:localised-h-bound`, `eq:localised-h-size`.

@@ -15,11 +15,13 @@ import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 
 * `scalarGalerkinError` compares the scalar propagators through the cut first average.
 * `scalarSourceMap` recovers the source of the defect from the pair `(s₁, ℓ s₀)`.
-* `HasScalarGalerkinEstimates` records the compressed inverse and one-run estimates
-  assumed in the reduction.
+* `HasScalarPropagatorBounds` records the two one-run estimates assumed in the reduction.
+* `HasScalarGalerkinEstimates` adds the compressed inverses and mapping properties.
 
 ## Main statements
 
+* `piF0_restrictQp_of_trans_mem` and `piF0_firstLift_of_trans_mem` give the mapping
+  properties from the one-step transports over the blocks of A's domain.
 * `HasScalarGalerkinEstimates.exists_estimates` gives a constant for fixed data.
 * `scalarGalerkinError_eq` tests the scalar defect against the transported lift.
 * `scalarGalerkin_of_scalarDefect_fullRate` gives the rate `δ₀ / 3` on retained output blocks.
@@ -128,20 +130,10 @@ def HasScalarGalerkinBound (β r C : ℝ) : Prop :=
     (fun y w ↦ C * (S.L : ℝ) ^ (-β * S.toDomSeq.sc y) * sp S.L S.k (S.toDomSeq.sc y) ^ 2 *
       exp (-(r / 3 * S.toContSeq.dd (S.ef y) (s.fine.ef w))))
 
-/-- The one-run hypotheses for Supplement `prop:data-operators`(i). Invertibility
-and the shell norm bound are assumed here (expected from Core `thm:propagators`
-(i), (iv), (v)). The compression conditions and the lifted row bound are also
-assumed here, as in the lift argument of `prop:data-operators`(i). The row uses
-the exponential majorant of [WL] `eq:lift-tails` with lift rate `δ₀`. -/
-structure HasScalarGalerkinEstimates (β δ₀ K : ℝ) : Prop where
-  /-- Invertibility on A's compressed scalar fields. -/
-  unitA : IsUnit (ckern PA OA)
-  /-- Invertibility on B's compressed scalar fields. -/
-  unitB : IsUnit (ckern PB OB)
-  /-- The cut average preserves the support and Lie conditions. -/
-  average (v) : PB v = v → PA (P v) = P v
-  /-- The lifted test belongs to B's compressed space. -/
-  lift (X) : PB (firstLift U (PA X)) = firstLift U (PA X)
+/-- The two one-run estimates for Supplement `prop:data-operators`(i): the shell norm of
+B's scalar propagator (expected from Core `thm:propagators`(iv), (v)) and the lifted row of A's.
+The row uses the exponential majorant of [WL] `eq:lift-tails` with lift rate `δ₀`. -/
+structure HasScalarPropagatorBounds (β δ₀ K : ℝ) : Prop where
   /-- Regularity of the fine solution at exponent `β` on B's blocks. -/
   local_bound (w : I) (g : B₀) : Function.support g ⊆ s.fineSites w → ∀ v : I,
     shellNorm B U β (GB g) (s.fine.toDomSeq.sc v) (shellSites B v) ≤
@@ -153,18 +145,33 @@ structure HasScalarGalerkinEstimates (β δ₀ K : ℝ) : Prop where
         ((s.formSpacing y + s.formSpacing y ^ 2 / s.formSpacing w) *
           exp (-(δ₀ * s.formDist y v))))
 
+/-- The one-run hypotheses for Supplement `prop:data-operators`(i). The two estimates of
+`HasScalarPropagatorBounds` and invertibility are assumed here (expected from Core
+`thm:propagators`(i), (iv), (v)), as are the compression conditions of the lift argument of
+`prop:data-operators`(i). -/
+structure HasScalarGalerkinEstimates (β δ₀ K : ℝ) : Prop
+    extends s.HasScalarPropagatorBounds hG U D β δ₀ K where
+  /-- Invertibility on A's compressed scalar fields. -/
+  unitA : IsUnit (ckern PA OA)
+  /-- Invertibility on B's compressed scalar fields. -/
+  unitB : IsUnit (ckern PB OB)
+  /-- The cut average preserves the support and Lie conditions. -/
+  average (v) : PB v = v → PA (P v) = P v
+  /-- The lifted test belongs to B's compressed space. -/
+  lift (X) : PB (firstLift U (PA X)) = firstLift U (PA X)
+
 section
 
 variable {s hG U D} {β δ₀ δ K K' C : ℝ}
 
 /-- The estimates persist at smaller decay rates and larger nonnegative constants
 in Supplement `prop:data-operators`(i). -/
-theorem HasScalarGalerkinEstimates.mono (h : s.HasScalarGalerkinEstimates hG U D β δ₀ K)
+theorem HasScalarPropagatorBounds.mono (h : s.HasScalarPropagatorBounds hG U D β δ₀ K)
     (hδ : δ ≤ δ₀) (hK : 0 ≤ K) (hKK : K ≤ K') :
-    s.HasScalarGalerkinEstimates hG U D β δ K' := by
+    s.HasScalarPropagatorBounds hG U D β δ K' := by
   have hℓ (v) : 0 < s.formSpacing v := SeqDom.sp_pos S.Lpos _
   have hK' := hK.trans hKK
-  refine ⟨h.unitA, h.unitB, h.average, h.lift, fun w g hg v ↦ (h.local_bound w g hg v).trans ?_,
+  refine ⟨fun w g hg v ↦ (h.local_bound w g hg v).trans ?_,
     h.lift_bound.mono fun y w ↦ ?_⟩
   · have := hℓ v
     have hd : 0 ≤ s.fine.dF v w := ENNReal.toReal_nonneg
@@ -176,6 +183,13 @@ theorem HasScalarGalerkinEstimates.mono (h : s.HasScalarGalerkinEstimates hG U D
     have := s.isShellDist_form.nonneg v w
     have := s.isShellDist_form.nonneg y v
     gcongr
+
+/-- The hypotheses persist at smaller decay rates and larger nonnegative constants
+in Supplement `prop:data-operators`(i). -/
+theorem HasScalarGalerkinEstimates.mono (h : s.HasScalarGalerkinEstimates hG U D β δ₀ K)
+    (hδ : δ ≤ δ₀) (hK : 0 ≤ K) (hKK : K ≤ K') :
+    s.HasScalarGalerkinEstimates hG U D β δ K' :=
+  { h with toHasScalarPropagatorBounds := h.toHasScalarPropagatorBounds.mono hδ hK hKK }
 
 /-- Supplement `eq:scalar-galerkin-bound` on retained blocks of both sequences.
 On the output block the cut on the first term can be omitted. -/
@@ -228,6 +242,73 @@ private theorem exists_shellNorm_le (hU : U.IsGaugeField) (hβ : 0 ≤ β) (T : 
     exact ((Transports.le_holderNorm μ hne hd₁ hγ).trans hh).trans
       (mul_le_mul_of_nonneg_left hd (by positivity))
 
+/-- A field with values in `𝔤^c` on a domain and zero outside is fixed by the compression of
+Core `def:landau-operators`. -/
+private theorem piF0_eq_self {n : ℕ} {E : Set (Site n)} {f : Form0 N n}
+    (hf : ∀ x ∈ E, f x ∈ G.lieC) (hs : Function.support f ⊆ E) : piF0 hG E f = f := by
+  funext x
+  change E.indicator (fun y ↦ piProj hG (f y)) x = f x
+  by_cases hx : x ∈ E
+  · rw [Set.indicator_of_mem hx, RelativeAverage.piProj_self hG (hf x hx)]
+  · rw [Set.indicator_of_notMem hx, Function.notMem_support.mp (mt (@hs x) hx)]
+
+/-- In Supplement `prop:data-operators`(i) the cut average maps B's compressed fields to A's, if
+the one-step transports over the blocks of A's domain have values in `G`. -/
+theorem piF0_restrictQp_of_trans_mem
+    (ht : ∀ y : Site (nn (hS S) S.mT (S.k + 1) 1),
+      y.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir →
+      ∀ p, RelativeAverage.trans U (up (hS S) S.mT (S.k + 1) 0 y) (hS S) p ∈ G.carrier)
+    {v : B₀} (hv : PB v = v) : PA (P v) = P v := by
+  refine piF0_eq_self (fun x hx ↦ ?_) Set.support_indicator_subset
+  rw [show P v x = firstQp U v x from Set.indicator_of_mem hx _]
+  exact RelativeAverage.blockAvg_mem_lieC hG (ht x hx) (l := v) fun _ ↦
+    hv ▸ QLieC.piF0_mem hG D v _
+
+/-- The lift of a field compressed to A's domain is supported in the blocks of that domain
+(Supplement `prop:data-operators`(i)). -/
+theorem support_firstLift_subset
+    (hgeo : ∀ y : Site (nn (hS S) S.mT (S.k + 1) 1),
+      y.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir →
+      BlockHolonomies.RegB (up (hS S) S.mT (S.k + 1) 0 y) (hS S) ⊆ D) (X : A₀) :
+    Function.support (firstLift U (PA X)) ⊆ D := by
+  intro x hx
+  by_contra hxD
+  refine hx ?_
+  change (∑ p : Site (nn (hS S) S.mT (S.k + 1) 1) × BlockPaths.Pts (hS S), _) = (0 : Mat)
+  refine Finset.sum_eq_zero fun p _ ↦ ?_
+  split_ifs with hp
+  · have hy : p.1.cast (nn_succ_succ (hS S) S.mT S.k 0) ∉ s.dir := fun hy ↦
+      hxD (hgeo _ hy ⟨_, BlockPaths.offP_inM (hS S) p.2, hp.symm⟩)
+    have h0 : PA X (p.1.cast (nn_succ_succ (hS S) S.mT S.k 0)) = 0 :=
+      Set.indicator_of_notMem hy fun y ↦ piProj hG (X y)
+    change Ad _ (PA X (p.1.cast (nn_succ_succ (hS S) S.mT S.k 0))) = 0
+    rw [h0, Ad, mul_zero, zero_mul]
+  · rfl
+
+/-- In Supplement `prop:data-operators`(i) the lift maps A's compressed fields to B's, if the
+one-step transports over the blocks of A's domain have values in `G` and the lifted fields are
+supported in B's domain. -/
+theorem piF0_firstLift_of_trans_mem
+    (ht : ∀ y : Site (nn (hS S) S.mT (S.k + 1) 1),
+      y.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir →
+      ∀ p, RelativeAverage.trans U (up (hS S) S.mT (S.k + 1) 0 y) (hS S) p ∈ G.carrier)
+    {X : A₀} (hgeo : Function.support (firstLift U (PA X)) ⊆ D) :
+    PB (firstLift U (PA X)) = firstLift U (PA X) := by
+  refine piF0_eq_self (fun x _ ↦ ?_) hgeo
+  change (∑ p : Site (nn (hS S) S.mT (S.k + 1) 1) × BlockPaths.Pts (hS S), _) ∈
+    G.lieCSubmodule hG
+  refine (G.lieCSubmodule hG).sum_mem fun p _ ↦ ?_
+  split_ifs
+  · by_cases hp : p.1.cast (nn_succ_succ (hS S) S.mT S.k 0) ∈ s.dir
+    · exact RelativeAverage.Ad_mem_lieC_of_mem G (G.carrier.inv_mem (ht _ hp _))
+        (QLieC.piF0_mem hG s.dir X _)
+    · have h0 : PA X (p.1.cast (nn_succ_succ (hS S) S.mT S.k 0)) = 0 :=
+        Set.indicator_of_notMem hp fun y ↦ piProj hG (X y)
+      change Ad _ (PA X (p.1.cast (nn_succ_succ (hS S) S.mT S.k 0))) ∈ _
+      rw [h0, Ad, mul_zero, zero_mul]
+      exact (G.lieCSubmodule hG).zero_mem
+  · exact (G.lieCSubmodule hG).zero_mem
+
 open RelativeAverage in
 /-- For fixed data of Supplement `prop:data-operators`(i) on proper domains, assume
 unitary links and averaging transports, first-step transports in `G` and support of
@@ -261,28 +342,12 @@ theorem HasScalarGalerkinEstimates.exists_estimates [NeZero N] (hβ : 0 ≤ β)
     max (c p.1 / q p.1 p.2) (a / m p.1 p.2)
   have hK (v w : I) : max (c v / q v w) (a / m v w) ≤ max 1 R :=
     (hR ⟨(v, w), rfl⟩).trans (le_max_right _ _)
-  have hfix {n : ℕ} (E : Set (Site n)) (f : Form0 N n) (hf : ∀ x ∈ E, f x ∈ G.lieC)
-      (hs : Function.support f ⊆ E) : piF0 hG E f = f := by
-    funext x
-    change E.indicator (fun y ↦ piProj hG (f y)) x = f x
-    by_cases hx : x ∈ E
-    · rw [Set.indicator_of_mem hx, piProj_self hG (hf x hx)]
-    · rw [Set.indicator_of_notMem hx, Function.notMem_support.mp (mt (@hs x) hx)]
   refine ⟨max 1 R, lt_of_lt_of_le one_pos (le_max_left _ _),
-    BlockFormDirichlet.unitG'_of_ne_univ S hG hdir hV hWV,
-    BlockFormDirichlet.unitG'_of_ne_univ B hG hD hU hWU, ?_, ?_, ?_, ?_⟩
-  · intro v hv
-    refine hfix _ _ (fun x hx ↦ ?_) Set.support_indicator_subset
-    rw [show P v x = firstQp U v x from Set.indicator_of_mem hx _]
-    exact blockAvg_mem_lieC hG (ht x) (l := v) fun _ ↦ hv ▸ QLieC.piF0_mem hG D v _
-  · intro X
-    refine hfix _ _ (fun x _ ↦ ?_) (hgeo X)
-    change (∑ p : Site (nn (hS S) S.mT (S.k + 1) 1) × BlockPaths.Pts (hS S), _) ∈
-      G.lieCSubmodule hG
-    refine (G.lieCSubmodule hG).sum_mem fun p _ ↦ ?_
-    split_ifs
-    · exact Ad_mem_lieC_of_mem G (G.carrier.inv_mem (ht _ _)) (QLieC.piF0_mem hG s.dir X _)
-    · exact (G.lieCSubmodule hG).zero_mem
+    { toHasScalarPropagatorBounds := ⟨?_, ?_⟩
+      unitA := BlockFormDirichlet.unitG'_of_ne_univ S hG hdir hV hWV
+      unitB := BlockFormDirichlet.unitG'_of_ne_univ B hG hD hU hWU
+      average := fun _ ↦ piF0_restrictQp_of_trans_mem fun y _ ↦ ht y
+      lift := fun X ↦ piF0_firstLift_of_trans_mem (fun y _ ↦ ht y) (hgeo X) }⟩
   · intro w g _ v
     have h := (div_le_iff₀ (hq v w)).mp (max_le_iff.mp (hK v w)).1
     refine (hc g v).trans ((mul_le_mul_of_nonneg_right h (norm_nonneg g)).trans_eq ?_)

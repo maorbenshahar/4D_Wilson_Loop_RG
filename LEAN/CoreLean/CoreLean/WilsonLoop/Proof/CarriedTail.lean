@@ -47,6 +47,18 @@ section Cover
 variable {C : CubeSystem} {γ : κ → List (Bond C.size)} {t : CoreTerm C G k}
   {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
+/-- Every traversal of a group at scale `L ^ m` has reach at least one, the first
+threshold of [WL] `eq:tail-clause`. -/
+theorem TermGroup.one_le_stepReachIndex {hk : k ≤ C.k} (W : TermGroup C γ hk)
+    {m : ℕ} {𝔫 : κ × ℕ} (h : 𝔫 ∈ W.2.traversalsAt (C.L ^ m)) :
+    1 ≤ W.stepReachIndex (C.L ^ m) 𝔫 := by
+  have hR : 0 < boxConstant * C.M * C.L ^ m := by
+    have := C.L_pos
+    unfold boxConstant CubeSystem.M
+    positivity
+  exact (W.2.stepReachIndex_spec
+    (InsertionGroup.traversalSites_nonempty_of_mem_traversalsAt h) hR).1
+
 namespace DressedLoopForm
 
 /-- The old deviation groups counted in [WL] `eq:contraction-first`, before restricting
@@ -68,13 +80,7 @@ theorem carriedTail_one (F : DressedLoopForm t γ (d := d)) (𝔫 : κ × ℕ) :
     F.carriedTail 𝔫 1 =
       {W | F.IsDeviationSpecies W ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ (k + 1))} := by
   ext W
-  refine ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, ?_⟩⟩
-  have hR : 0 < boxConstant * C.M * C.L ^ (k + 1) := by
-    have := C.L_pos
-    unfold boxConstant CubeSystem.M
-    positivity
-  exact (W.2.stepReachIndex_spec
-    (InsertionGroup.traversalSites_nonempty_of_mem_traversalsAt h.2) hR).1
+  exact ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, W.one_le_stepReachIndex h.2⟩⟩
 
 /-- [WL] `eq:contraction-first` in the units of the preceding step. Take `A` to be
 the full tail or any subfamily, for example the groups untouched by the step. -/

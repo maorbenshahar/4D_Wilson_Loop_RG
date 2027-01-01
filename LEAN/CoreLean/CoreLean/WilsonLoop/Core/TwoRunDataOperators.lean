@@ -5,6 +5,7 @@ public import CoreLean.WalkBlockDirichlet
 public import CoreLean.WilsonLoop.Core.DataShellGeometry
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
+public import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 import CoreLean.WilsonLoop.Core.GridCentresTorus
 import CoreLean.WilsonLoop.Core.ScalarDefect
@@ -18,8 +19,13 @@ import CoreLean.WilsonLoop.Core.ScalarDefect
   identifies the retained data on them.
 * `data_defect_sum_le_sites` gives the two kernel sums with the coefficient
   `dataDefectConstant` and the site spacing to the power `-4`.
+* `DomainSeq.exists_isLocalShift_shift` identifies run B's sequence of domains with the local
+  shift of run A's. `scalarGalerkinBound_of_isLocalShift` transports the scalar Galerkin estimate
+  along this identification.
+* `exists_two_run_scalar_bounds` is the scalar Galerkin estimate for the local sequences. It rests
+  on the one-run estimates `exists_scalarPropagator_bounds`, which are open.
 * `exists_two_run_data_bounds` combines the scalar Galerkin estimate and the
-  kernel bounds with these sums. The two operator inputs remain open.
+  kernel bounds with these sums. The kernel bounds `exists_two_run_kernel_bounds` are open.
 
 ## Implementation notes
 
@@ -82,6 +88,20 @@ theorem DomainSeq.shift_toSeqDom_Ω_succ (n : ℕ) :
       Scales.toTorus_empty]
     rfl
 
+/-- Run B of Supplement `def:equal-data` is the local shift of run A's sequence whose extra shell is
+empty (`def:two-local-sequences`(i)). This connects the sequences of domains of the two runs with
+the statements for local shifts. -/
+theorem DomainSeq.exists_isLocalShift_shift :
+    ∃ t : D.toSeqDom.IsLocalShift, t.E = Set.univ ∧
+      t.fine = (D.shift S.isShift_succ).toSeqDom := by
+  obtain ⟨t, ht⟩ := D.toSeqDom.exists_isLocalShift_univ
+  refine ⟨t, ht, (SeqDom.mk.injEq ..).mpr ⟨rfl, rfl, rfl, rfl, rfl, heq_of_eq ?_⟩⟩
+  funext n
+  match n with
+  | 0 => exact ((D.shift S.isShift_succ).toSeqDom.Ω_zero).symm
+  | 1 => exact ht.trans ((D.shift_toSeqDom_Ω_succ 0).trans D.toSeqDom.Ω_zero).symm
+  | n + 2 => exact (D.shift_toSeqDom_Ω_succ (n + 1)).symm
+
 variable {e m j : ℕ} (r : ℕ) (hme : m + 1 ≤ e) (hed : e + 1 ≤ d)
   (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
 
@@ -134,6 +154,26 @@ theorem DomainSeq.cubeSpec_shift_Γ (n : ℕ) :
     rw [hΩ i]
     exact (Set.inter_eq_left.mpr fun x hx ↦ (LB).toSeqDom.Ω_anti
       (Nat.succ_pos (i + 1)) ((hΩ i).symm ▸ hx.1.1)).symm
+
+/-- Run B's local sequence at a cube of Supplement `def:two-local-sequences`, formed with the
+sequence of domains of `def:equal-data`, is the one of the shifted local sequence of run A. Only
+the domains of run A at positive scales enter, so `s` may be any local shift of run A. -/
+theorem DomainSeq.cubeShift_fine_eq (s : D.toSeqDom.IsLocalShift) (hj₀ : 0 < j) :
+    (s.cubeShift r hme hed hj c hj₀).fine = (LB).toSeqDom := by
+  refine (SeqDom.mk.injEq ..).mpr ⟨rfl, rfl, rfl, rfl, rfl, heq_of_eq ?_⟩
+  funext n
+  match n with
+  | 0 => exact (LB).toSeqDom.Ω_zero.symm
+  | 1 =>
+    refine Eq.trans ?_ (D.cubeSpec_shift_Ω r hme hed hj c 0).symm
+    have ht := (LocalSpec.tgt_lt (n := 1) (cubeSpec s.fine e m r hme hed (j + 1)
+      (Nat.succ_le_succ hj) c) (Nat.succ_lt_succ hj₀)).trans ((congrArg (Metric.closedBall c)
+        (s.cubeSpec_ρ_succ r hme hed hj c 0)).trans (LA).tgt_zero_eq_closedBall.symm)
+    exact (LocalSpec.Ωl_of_ne _ one_ne_zero).trans
+      (congrArg₂ cellUnion (s.cubeSpec_sl_succ r hme hed hj c 0) ht)
+  | n + 2 =>
+    exact ((LA).Ωl_of_ne (Nat.succ_ne_zero n)).trans
+      (D.cubeSpec_shift_Ω r hme hed hj c (n + 1)).symm
 
 end Shared
 
@@ -265,9 +305,55 @@ retained blocks, with the coefficient and rate specified in advance. -/
           exp (-(δ / 3 * A.toSeqDom.toContSeq.dd (A.toSeqDom.ef y) (B.toSeqDom.ef w))) *
           ‖g‖
 
+/-- A sequence of Core `def:sequence` with its domains replaced by equal ones. The lattices of the
+new sequence are definitionally those of the old one. -/
+private abbrev _root_.CoreLean.Lattices.SeqDom.copy (S : SeqDom)
+    (Ω : ℕ → Set (Tor (ellT S.L S.mT))) (h : S.Ω = Ω) : SeqDom :=
+  { S with
+    Ω := Ω
+    Ω_zero := h ▸ S.Ω_zero
+    Ω_succ := h ▸ S.Ω_succ
+    Ω_top := h ▸ S.Ω_top
+    cubes := h ▸ S.cubes
+    sep := h ▸ S.sep }
+
+/-- The two forms of Supplement `eq:scalar-galerkin-bound`: the estimate for a local shift of run
+A's local sequence is the estimate for the pair of local sequences, if the shift gives run B's. The
+cut on A's sites is the first domain of run B and the field of run A is the average of `U`. -/
+theorem scalarGalerkinBound_of_isLocalShift {N : ℕ} [NeZero N] {G : GaugeGroup N}
+    {hG : G.LieInput} {S : Scales} {d R : ℕ} [NeZero R] {hd : d ≤ S.mT} {D : DomainSeq S d hd R}
+    {A : LocalSpec D.toSeqDom} {B : LocalSpec (D.shift S.isShift_succ).toSeqDom}
+    (t : A.toSeqDom.IsLocalShift) (hB : t.fine = B.toSeqDom)
+    {DB : Set (Site (SequenceAverages.N0 t.fine))} {U : Config N (SequenceAverages.N0 t.fine)}
+    {δ β F : ℝ} (h : t.HasScalarGalerkinBound hG U DB β δ F) :
+    ScalarGalerkinBound hG A B (A.toSeqDom.ef ⁻¹' B.toSeqDom.Ω 1) DB U
+      (firstAverage (fun _ ↦ True) (fun W ↦ LogM W.val) U) δ β F := by
+  have hΩ : t.fine.Ω = B.toSeqDom.Ω := eq_of_heq ((SeqDom.mk.injEq ..).mp hB).2.2.2.2.2
+  -- The two sequences of run B differ by their domains only: compare them at variable domains.
+  have key (Ω : ℕ → Set (Tor (ellT S.L S.mT))) (hΩ : t.fine.Ω = Ω) :
+      ∀ y ∈ BD A.toSeqDom t.dir, ∀ w ∈ BD (t.fine.copy Ω hΩ) DB,
+        ∀ g : Form0 N (SequenceAverages.N0 (t.fine.copy Ω hΩ)),
+        Function.support g ⊆
+          ↑(Blk (t.fine.copy Ω hΩ).toDomSeq ((t.fine.copy Ω hΩ).toDomSeq.sc w) w) →
+        ∀ x ∈ Blk A.toSeqDom.toDomSeq (A.toSeqDom.toDomSeq.sc y) y,
+          ‖firstQp U (Gp (t.fine.copy Ω hΩ) hG (fun _ ↦ True) (fun W ↦ LogM W.val) U 1 DB g) x -
+            Gp A.toSeqDom hG (fun _ ↦ True) (fun W ↦ LogM W.val)
+              (firstAverage (fun _ ↦ True) (fun W ↦ LogM W.val) U) 1 t.dir
+              (t.dir.indicator (firstQp U g)) x‖ ≤
+          F * (S.L : ℝ) ^ (-β * A.toSeqDom.toDomSeq.sc y) *
+            sp S.L S.k (A.toSeqDom.toDomSeq.sc y) ^ 2 *
+            exp (-(δ / 3 * A.toSeqDom.toContSeq.dd (A.toSeqDom.ef y)
+              ((t.fine.copy Ω hΩ).ef w))) * ‖g‖ := by
+    subst hΩ
+    exact h.pointwise
+  have hdir : t.dir = A.toSeqDom.ef ⁻¹' B.toSeqDom.Ω 1 :=
+    congrArg (A.toSeqDom.ef ⁻¹' ·) (congrFun hΩ 1)
+  exact hdir ▸ key _ hΩ
+
 /-- Supplement `prop:data-operators`(i), `eq:scalar-galerkin-bound`. The smallness
 and rate may be chosen below given positive caps for the one-run estimates.
-The scalar defect sources still have to be inserted into the shell reduction. -/
+It is `exists_scalarGalerkin_bound` on the cube's own local sequence, for run B's sequence of
+domains as the local shift of run A's. Its one open input is `exists_scalarPropagator_bounds`. -/
 theorem exists_two_run_scalar_bounds {N : ℕ} [NeZero N] (G : GaugeGroup N)
     [CompactSpace G.carrier] (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L)
     {α₁ δ₁ : ℝ} (hα₁ : 0 < α₁) (hδ₁ : 0 < δ₁) :
@@ -294,7 +380,26 @@ theorem exists_two_run_scalar_bounds {N : ℕ} [NeZero N] (G : GaugeGroup N)
       SmallOn G (D.shift S.isShift_succ).toSeqDom (j + 1)
         (tcube (D.shift S.isShift_succ).toSeqDom (j + 1) c 9) U α 0 →
       ScalarGalerkinBound hG A B DA DB U V δ β F := by
-  sorry
+  obtain ⟨m₀, e₀, d₀, α₀, δ₀, hα₀, hδ₀, hbound⟩ := exists_scalarGalerkin_bound hG L hodd hL
+  refine ⟨m₀, e₀, d₀, 0, min α₁ α₀, min δ₁ δ₀, ⟨lt_min hα₁ hα₀, min_le_left _ _⟩,
+    ⟨lt_min hδ₁ hδ₀.1, min_le_left _ _⟩, fun β hβ hβ' ↦ ?_⟩
+  obtain ⟨F, hF, hbound⟩ := hbound β ⟨hβ, hβ'⟩ _ ⟨lt_min hδ₁ hδ₀.1, min_le_right δ₁ δ₀⟩
+  refine ⟨F, hF, ?_⟩
+  intro S hSL d R _ hd D e m hme hed hm he hdd _ hT j hj hj₀ c A B hA hB hr hw DA DB hDA hDB U V hV
+    hVs hUs
+  subst hSL hV hDA hDB hA hB
+  obtain ⟨s, -⟩ := D.exists_isLocalShift_shift
+  have hLe : (S.L : ℝ) ≤ (S.L : ℝ) ^ e :=
+    le_self_pow₀ (by exact_mod_cast D.toSeqDom.Lpos) (by omega)
+  have htgt : (cubeSpec s.fine e m 0 hme hed (j + 1) (Nat.succ_le_succ hj) c).tgt 0 =
+      (cubeSpec (D.shift S.isShift_succ).toSeqDom e m 0 hme hed (j + 1)
+        (Nat.succ_le_succ hj) c).tgt 0 :=
+    (LocalSpec.tgt_zero_eq_closedBall _).trans (LocalSpec.tgt_zero_eq_closedBall _).symm
+  have key := (hbound.mono le_rfl le_rfl le_rfl (min_le_right α₁ α₀)) D.toSeqDom rfl s e m 0 hme hed
+    j hj hj₀ c U hm he hdd hT (max_le hLe hr) hw hUs hVs rfl
+  rw [htgt] at key
+  exact scalarGalerkinBound_of_isLocalShift (s.cubeShift 0 hme hed hj c hj₀)
+    (D.cubeShift_fine_eq 0 hme hed hj c s hj₀) key
 
 open Classical in
 /-- The one-run bounds and the block identities of Supplement `prop:data-operators`(ii),
@@ -442,8 +547,7 @@ theorem exists_two_run_data_bounds {N : ℕ} [NeZero N] (G : GaugeGroup N)
   -- Translate the width and the data points into A’s shell geometry.
   have hRM : A.toSeqDom.toContSeq.RM = (S.L : ℝ) ^ e := by
     rw [hA]
-    change ((S.L ^ (e - m) * S.L ^ m : ℕ) : ℝ) = _
-    rw [← pow_add, Nat.sub_add_cancel (by omega), Nat.cast_pow]
+    exact cubeSpec_RM D.toSeqDom hme hed hj c
   have ha (x) (hx : x ∈ dataSites A.toSeqDom DA) :
       x ∈ A.toSeqDom.toContSeq.BF ∧ x ∈ B.Ωl 1 := by
     rw [hDA] at hx

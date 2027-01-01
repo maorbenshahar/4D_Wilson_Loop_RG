@@ -548,13 +548,7 @@ theorem exists_eventually_affineCellTerm_eq :
   apply Classical.axiomOfChoice (r := fun X u ↦ ∀ᶠ m in atTop,
     (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X = u)
   intro X
-  let R := X.sup fun x ↦ univ.sup fun μ ↦ (x μ - b μ).natAbs
-  have hX : X ⊆ box b R := by
-    intro x hx
-    refine Fintype.mem_piFinset.2 fun μ ↦ mem_Icc.2 ?_
-    have : (x μ - b μ).natAbs ≤ R :=
-      Finset.le_sup_of_le hx (Finset.le_sup (f := fun ν ↦ (x ν - b ν).natAbs) (mem_univ μ))
-    omega
+  obtain ⟨R, hX⟩ := exists_subset_piFinset_Icc b X
   refine eventuallyConst_iff_exists_eventuallyEq.1
     (eventuallyConst_atTop_nat.2 ⟨4 * (R + 1), fun m hm ↦ ?_⟩)
   apply affineCellTerm_succ_eq_of_subset hL hj Φ E hP₀ hP ha ha' hag b o ho F F' hX
