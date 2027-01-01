@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.BlockTransportUnitary
 public import CoreLean.WilsonLoop.Core.CellUnionBall
+public import CoreLean.WilsonLoop.Core.LocalCubeShift
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
@@ -271,60 +272,6 @@ variable {S : SeqDom} (s : S.IsLocalShift) {e m' : ℕ} (r : ℕ) (hme : m' + 1 
   (heM : e + 1 ≤ S.mM) {j : ℕ} (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
 
 local notation "LA" => cubeSpec S e m' r hme heM j hj c
-local notation "LB" => cubeSpec s.fine e m' r hme heM (j + 1) (Nat.succ_le_succ hj) c
-
-/-- The radii of the two sequences agree ([WL] `eq:local-sequence`). -/
-theorem cubeSpec_ρ_succ (n : ℕ) : (LB).ρ (n + 1) = (LA).ρ n := by
-  simp only [cubeSpec, sM, ← Finset.sum_Ico_add' _ n j 1, S.sp_shift]
-
-/-- The grid sides of the local sequences agree (Supplement `def:two-local-sequences`). -/
-theorem cubeSpec_sl_succ (n : ℕ) : (LB).sl (n + 1) = (LA).sl n := by
-  simp only [LocalSpec.sl, cubeSpec, S.sp_shift]
-
-/-- Positive domains of the same cube in both runs ([WL] `eq:shared-shells`). -/
-theorem cubeSpec_Ω_succ (hj₀ : 0 < j) {n : ℕ} (hn : 0 < n) :
-    (LB).Ωl (n + 1) = (LA).Ωl n := by
-  rw [LocalSpec.Ωl_of_ne _ (Nat.succ_ne_zero _), LocalSpec.Ωl_of_ne _ hn.ne',
-    s.cubeSpec_sl_succ r hme heM hj c n]
-  have hρ₁ : (LB).ρ1 = (LA).ρ1 := by
-    simp only [cubeSpec, sM, S.sp_shift]
-  congr 1
-  rw [LocalSpec.tgt, LocalSpec.tgt, show (LB).j = j + 1 from rfl, show (LA).j = j from rfl,
-    s.cubeSpec_ρ_succ r hme heM hj c n, s.cubeSpec_ρ_succ r hme heM hj c j, hρ₁,
-    s.fine_Ω_succ hj₀, s.fine_Ω_succ (Nat.succ_pos j)]
-  simp only [Nat.succ_eq_add_one, Nat.add_lt_add_iff_right, Nat.add_right_cancel_iff]
-  rfl
-
-/-- Shift of the local sequences of a shared cube (Supplement `def:two-local-sequences`(i)).
-`cubeLoc` is `cubeSpec` with the centre of a walk cube. -/
-def cubeShift (hj₀ : 0 < j) : (LA).toSeqDom.IsLocalShift where
-  E := (LB).Ωl 1
-  sub := by
-    change (LA).Ωl 1 ⊆ _
-    rw [← s.cubeSpec_Ω_succ r hme heM hj c hj₀ one_pos]
-    exact (LB).toSeqDom.Ω_succ 1
-  cells := by
-    have h := (LB).toSeqDom.cubes 1 le_rfl (Nat.succ_pos _)
-    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
-  sep := by
-    intro hk
-    change 0 < S.k at hk
-    have h := (LB).toSeqDom.sep 1 le_rfl (Nat.succ_lt_succ hk)
-    change _ → ((LA).Ωl 1).Nonempty → _ < setDist _ ((LA).Ωl 1)
-    rw [← s.cubeSpec_Ω_succ r hme heM hj c hj₀ one_pos]
-    simpa only [LocalSpec.toSeqDom, fine_L, fine_k, fine_mT, S.sp_shift, cubeSpec] using h
-
-/-- Run B really is the `cubeSpec` of the same centre at the next scale. -/
-theorem cubeShift_fine (hj₀ : 0 < j) :
-    (s.cubeShift r hme heM hj c hj₀).fine = (LB).toSeqDom := by
-  let t := s.cubeShift r hme heM hj c hj₀
-  refine (SeqDom.mk.injEq ..).mpr
-    ⟨t.fine_L, t.fine_k, t.fine_mT, t.fine_mM, t.fine_R, heq_of_eq ?_⟩
-  funext n
-  match n with
-  | 0 => rfl
-  | 1 => rfl
-  | n + 2 => exact (s.cubeSpec_Ω_succ r hme heM hj c hj₀ (Nat.succ_pos n)).symm
 
 /-- The side of the walk grid is an integral multiple of the finest local cell side
 ([WL] `eq:local-sequence`). -/
@@ -931,44 +878,17 @@ theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) :
   obtain ⟨C, hC, h⟩ := hsrc aa β ha hβ
   refine ⟨C, hC, ?_⟩
   intro S hSL s hM hR e m' r hme heM q hq hj U hs
-  let t := s.walkCubeShift r hme heM hM hR hq hj
-  let b := s.walkCubeSpecB r hme heM hM hR hq
   have hh : hS S = max 1 ((L - 1) / 2) := by
     rw [← hSL]; exact (max_eq_right (one_le_hS S S.three_le_L)).symm
   have hm : 2 ≤ S.mM := by omega
   have hsep : S.L ≤ S.L ^ (e - m') * S.L ^ m' := by
     rw [← pow_add]; exact Nat.le_self_pow (by omega) _
-  refine h (cubeLoc hM hR hme heM (r := r) hq).toSeqDom hh t (hn_of_mM s.fine hm) hsep
-    G (q.1.val + 1) _ U hs.1 ?_ ?_ _
-  · rw [show t.fine = b.toSeqDom from s.walkCubeShift_fine ..]
-    intro x
-    by_contra! hx
-    have hΩ := b.toSeqDom.ef_mem_sc x
-    have ht := b.Ωl_subset_tgt (by omega : b.toSeqDom.toDomSeq.sc x ≠ 0) hΩ
-    rw [b.tgt_gt hx] at ht
-    exact ht
-  · intro w hw z hz
-    have ht := b.Ωl_subset_tgt one_ne_zero hw
-    rw [b.tgt_lt (n := 1) (Nat.succ_lt_succ hj)] at ht
-    let c := cubeC (S := S) hM hR (q := q)
-    have hw' : dist w c ≤ (cubeLoc hM hR hme heM (r := r) hq).ρ 0 :=
-      (Metric.mem_closedBall.mp ht).trans_eq
-        (s.cubeSpec_ρ_succ r hme heM (isWalkCube_of_InD hM hR hq).hj c 0)
-    have hm' : 10 * (S.L : ℝ) ≤ 4 * ((S.L ^ S.mM : ℕ) : ℝ) := by
-      have hp := Nat.pow_le_pow_right S.Lpos hm
-      have := S.three_le_L
-      exact_mod_cast (by nlinarith : 10 * S.L ≤ 4 * S.L ^ S.mM)
-    change dist (s.fine.ef z) w ≤ 10 * sp S.L (S.k + 1) (q.1.val + 1 + 1) at hz
-    rw [S.sp_shift, show sp S.L S.k (q.1.val + 1) = S.L * sp S.L S.k q.1 by
-      rw [sp, sp, pow_succ']; ring] at hz
-    have hzw : dist (s.fine.ef z) w ≤ 4 * sM S q.1 := hz.trans (by
-      rw [sM, ← mul_assoc, ← mul_assoc]
-      exact mul_le_mul_of_nonneg_right hm' (Lattices.sp_pos S.Lpos _).le)
-    change dist (s.fine.ef z) c ≤ ((↑(r + 9) : ℝ) + 1) * sM s.fine (q.1.val + 1)
-    rw [show sM s.fine (q.1.val + 1) = sM S q.1 by simp only [sM, S.sp_shift]]
-    have hρ := rho_zero_add_le hM hR hme heM (r := r) hq
-    push_cast at hρ ⊢
-    linarith [dist_triangle (s.fine.ef z) w c, eta_pos (k := S.k) S.Lpos]
+  have hjk := (isWalkCube_of_InD hM hR hq).hj
+  let c := cubeC (S := S) hM hR (q := q)
+  unfold IsLocalShift.walkCubeShift
+  exact h (cubeLoc hM hR hme heM (r := r) hq).toSeqDom hh (s.cubeShift r hme heM hjk c hj)
+    (hn_of_mM s.fine hm) hsep G (q.1.val + 1) _ U hs.1
+    (s.cubeShift_sc_le r hme heM hjk c hj) (s.cubeShift_margin r hme heM hjk c hj) _
 
 end Sources
 
