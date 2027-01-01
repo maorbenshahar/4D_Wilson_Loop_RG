@@ -5873,6 +5873,7 @@ public import CoreLean.WilsonLoop.Proof.FlatSumPositivity
 public import CoreLean.WilsonLoop.Proof.FlatSumValue
 public import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FlatTermOrigin
+public import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
