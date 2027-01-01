@@ -18,6 +18,8 @@ two charges with the factor `e^{(b + 1) P}`.
 
 * `StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le`: the summed
   excesses of the nontrivial young pairs.
+* `Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le_of_mass` uses the masses as
+  charges when they suffice for the bound on each pair.
 
 ## Implementation notes
 
@@ -47,9 +49,10 @@ variable {W W' : ℂ} {L k : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms W
 step for the excesses in [WL] `thm:lf-comparison`, with `1 + P ≤ e^P` as in `sec:cauchy-proof`), for
 a matching which keeps the histories `H`, `J`.  Assumed here, at the depth `m` of `eq:young-old`:
 
-* `hs`: the excess `σ i` of a young pair is at most `r (1 + P) (u i + v (M i))`, for nonnegative
-  charges `u`, `v` of the terms of the two runs (expected from Supplement `eq:excess-tests`, for the
-  sharp tests, and from the proof of [WL] `thm:lf-comparison`, for the soft tests);
+* `hs` assumes the excess `σ i` of a young pair is nonnegative and at most
+  `r (1 + P) (u i + v (M i))` for nonnegative charges `u`, `v` of the two runs (expected from
+  Supplement `eq:excess-tests` for the sharp tests and from the proof of [WL]
+  `thm:lf-comparison` for the soft tests).
 * `ha`, `hb`, `hA`, `hB`: the charges of the young terms of each run, with the history factor
   `e^{(b + 1) P}`, are summable with sums at most `ZA` and `ZB` (expected from the proof of [WL]
   `prop:large-field-weight` with one marked position).
@@ -100,5 +103,25 @@ theorem Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   refine ⟨hsum, (hsum.tsum_le_tsum hle hmaj).trans ?_⟩
   rw [tsum_mul_left, ha.tsum_add hgM]
   exact mul_le_mul_of_nonneg_left (add_le_add hA hgM') hr
+
+/-- The summation step of [WL] `thm:lf-comparison` when the charges are the masses.
+We assume the large-field weight estimates (expected from `prop:large-field-weight`) and
+the bound `hs` on each young pair. This special case applies only when the two masses
+suffice to control the excess. -/
+theorem Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le_of_mass
+    {M : A.Matching B} {H : A.ComponentHistory} {J : B.ComponentHistory}
+    (hM : M.PreservesHistory H J) (hC : A.cubeSystem.IsShift B.cubeSystem)
+    (m : ℕ) {b r Bh δA δB : ℝ} (hr : 0 ≤ r) (hb : 0 ≤ b + 1) (hbh : b + 1 ≤ Bh)
+    (hA : A.LargeFieldWeightWith H.volume Bh δA) (hB : B.LargeFieldWeightWith J.volume Bh δB)
+    (σ : A.expansion.Index → ℝ)
+    (hs : ∀ i ∈ H.youngSet m, 0 ≤ σ i ∧
+      σ i ≤ r * (1 + H.totalVolume i) * (A.mass i + B.mass (M i))) :
+    Summable ((H.youngSet m).indicator fun i ↦ H.historyWeight b i * σ i) ∧
+      ∑' i, (H.youngSet m).indicator (fun l ↦ H.historyWeight b l * σ l) i ≤
+        r * (δA * A.mass A.trivialTerm + δB * B.mass B.trivialTerm) := by
+  obtain ⟨hsA, htA⟩ := H.summable_and_tsum_youngSet_historyWeight_mul_mass_le m hA hb hbh
+  obtain ⟨hsB, htB⟩ := J.summable_and_tsum_youngSet_historyWeight_mul_mass_le m hB hb hbh
+  exact hM.summable_and_tsum_weight_mul_excess_le hC m hr A.mass B.mass σ
+    A.mass_nonneg B.mass_nonneg hs hsA hsB htA htB
 
 end CoreLean.WilsonLoop.StoppingTerms
