@@ -1113,6 +1113,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureCommBound
 public import CoreLean.WilsonLoop.Core.CurvatureDefectComm
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
 public import CoreLean.WilsonLoop.Core.CurvatureIncrement
+public import CoreLean.WilsonLoop.Core.CurvatureIncrementLocal
 public import CoreLean.WilsonLoop.Core.CurvaturePairing
 public import CoreLean.WilsonLoop.Core.CurvatureReader
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -1245,6 +1246,7 @@ public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
+public import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.DivergenceRelations
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales

@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
+import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
@@ -583,6 +584,13 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @exists_spaceStabilityConstants
   have _ := @SpaceStabilityConstants.mono
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
+  -- The five numbers of `𝔰^m - 𝔰`: the full current difference as the second entry
+  -- `(D_𝐔 B, 0, p')` with the two-form `D_𝐔 B` of Core `prop:space-stability`, and the data
+  -- which the numbers read on the domain.
+  have _ := @BaseForms.hasCurvatureMoveBound_of_pairConditions
+  have _ := @RetainedSmallField.PairConditions.divergenceFormsOn_D1
+  have _ := @RetainedSmallField.DivergenceFormsOn.congr_on
+  have _ := @RetainedSmallField.FieldBounds.congr_on
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
   -- Holomorphy in `ϑ` and the real points of the moved forms.
