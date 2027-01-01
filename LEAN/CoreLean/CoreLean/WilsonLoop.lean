@@ -4287,6 +4287,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 public import CoreLean.WilsonLoop.Core.TwoRunStep
 public import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
+public import CoreLean.WilsonLoop.Core.TwoRunValuePairing
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 public import CoreLean.WilsonLoop.Core.UncutFamily
