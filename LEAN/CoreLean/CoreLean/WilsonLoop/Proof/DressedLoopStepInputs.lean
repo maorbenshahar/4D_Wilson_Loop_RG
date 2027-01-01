@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
+import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
@@ -322,6 +323,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
+  -- Choose `S_W` as the supremum over `eq:production-space` plus `|c_W|`, and `b_W` from it,
+  -- before the new form is in the class. One majorant then bounds the sums with both sizes.
+  have _ := @FullDressedLoopForm.restrict_mem_productionSpace_of_made.{0}
+  have _ := @FullDressedLoopForm.madeSize_bounds_of_productionSup.{0}
+  have _ := @FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
