@@ -3253,6 +3253,7 @@ public import CoreLean.WilsonLoop.Core.SmallOldComponents
 public import CoreLean.WilsonLoop.Core.SmallOldExample
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SmallOn
+public import CoreLean.WilsonLoop.Core.SmallOnCharts
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 public import CoreLean.WilsonLoop.Core.SmallSystems

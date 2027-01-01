@@ -56,6 +56,7 @@ public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
+import CoreLean.WilsonLoop.Core.SmallOnCharts
 import CoreLean.WilsonLoop.Core.SourceCutoff
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.SquareAverageRows
@@ -167,6 +168,11 @@ namespace CoreLean.WilsonLoop
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_curvature_tests : True := by
+  -- The cube gauge and plaquettes for Supplement `lem:average-square`, `lem:curvature-term`
+  -- and the averaging, curl and curvature estimates of `prop:form-defect`.
+  have _ := @WalkLocal.SmallOn.exists_chartOnReadingBoxes
+  have _ := @WalkLocal.SmallOn.plaqBoundHS
+  have _ := @WalkLocal.SmallOn.plaqBoundHS_spacing
   have _ := @MultiscaleAverages.norm_valKernel_single_le
   have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
   have _ := @MultiscaleAverages.exists_norm_valRem_le
