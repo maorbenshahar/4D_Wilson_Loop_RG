@@ -41,7 +41,7 @@ variable (S : ComparisonScales)
 private theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K →
       S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le ht.le ht' 2 1] with K hK n hn hnK
+  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' 2 1] with K hK n hn hnK
   have h := hK (n + 1) (by omega)
   rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at h
   have hΛ := S.logFactor_nonneg K
@@ -55,7 +55,8 @@ private theorem eventually_log_ref_rpow_mul_pow_le {p b t : ℝ}
     ∀ᶠ K : ℕ in atTop, ∀ {L : ℕ} {P : ParameterConstants L} (R : P.TubeSetting),
       R.K = K → R.tube.t ≤ K → P.bUpp ≤ b → ∀ n : ℕ, K ≤ 4 * n →
       Real.log (R.ref n ^ (-2 : ℤ)) ^ p * t ^ n ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le ht.le ht' ((1 + Real.log (2 + b)) ^ p) 0]
+  filter_upwards
+    [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' ((1 + Real.log (2 + b)) ^ p) 0]
     with K hK L P R hRK hcut hb' n hn
   subst K
   have h := hK n hn

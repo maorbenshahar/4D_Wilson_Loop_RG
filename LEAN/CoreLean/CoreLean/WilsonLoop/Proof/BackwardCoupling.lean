@@ -45,7 +45,7 @@ private theorem sum_Ioc_comparisonWeight_le_add (hΛ : 0 ≤ Λ) (ht : 0 < t) (h
     ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j ≤
       (1 - t)⁻¹ ^ 2 * (Λ * (n + 2) * t ^ (n + 1)) + (∑ j ∈ Ioc n K, G j) * w := by
   simp only [comparisonWeight, sum_add_distrib, ← sum_mul, mul_assoc Λ, ← mul_sum]
-  linarith [mul_le_mul_of_nonneg_left (IsCouplingSlope.sum_Ioc_mul_pow_le ht ht' n K) hΛ]
+  linarith [mul_le_mul_of_nonneg_left (sum_Ioc_mul_pow_le ht ht' n K) hΛ]
 
 /-- The sum of the weights after the order `n`, without the factor `ĝ_n²` of
 `IsCouplingSlope.sq_mul_sum_comparisonWeight_le`. The sum of the couplings is at most
@@ -121,7 +121,7 @@ theorem exists_abs_coupling_sub_le_of_secondBounds {c a t Cu Cz Cδ E₀ : ℝ}
     ∀ {K J : ℕ} {G : ℕ → ℝ} {gbar Λ w : ℝ} {u z e δ : ℕ → ℝ},
       IsCouplingSlope G K c gbar → 2 * J ≤ K → 0 ≤ Λ → (K : ℝ) ^ (1 - a) ≤ w →
       HasSecondComparisonBounds G J K a Cu Cz u z →
-      (∀ i ∈ Ioc 0 K, e i ≤ E * comparisonWeight Λ t w G i) →
+      (∀ i, 0 < i → i ≤ K → e i ≤ E * comparisonWeight Λ t w G i) →
       (∀ j ∈ Icc J K, z j ≤ Z * w) →
       (∀ n < K, |δ n| ≤ Cδ * ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i)) →
       ∀ n < K, |δ n| ≤ B * (1 + E + Z) * (Λ * (n + 2) * t ^ (n + 1) +
@@ -136,7 +136,7 @@ theorem exists_abs_coupling_sub_le_of_secondBounds {c a t Cu Cz Cδ E₀ : ℝ}
   intro E Z hE hZ K J G gbar Λ w u z e δ h hJ hΛ hw hX he hlate hδ n hn
   have hw₀ : 0 ≤ w := (Real.rpow_nonneg K.cast_nonneg _).trans hw
   have hback := hX.sum_backward_le h hJ (by linarith) hw hu hz h₀ hZ (hsum h) n
-    (fun i hi ↦ he i (Ioc_subset_Ioc_left (Nat.zero_le n) hi)) hlate
+    (fun i hi ↦ he i (Nat.zero_lt_of_lt (mem_Ioc.mp hi).1) (mem_Ioc.mp hi).2) hlate
   set r := Λ * (n + 2) * t ^ (n + 1)
   have hr : 0 ≤ r := by positivity
   -- Both bounds follow from a bound of the sum of the weights with a factor `x ≥ 1` of `w`.
@@ -169,7 +169,7 @@ theorem exists_abs_coupling_sub_le_of_secondBounds {c a t Cu Cz Cδ E₀ : ℝ}
     linarith
 
 /-- The sum in Supplement `eq:coupling-backward` under the forward comparison bounds.
-The estimates for `e` through order `K` and `z = z^pol` on `[J, K]` are assumed here
+The bounds on `e` for `n < i ≤ K` and on `z = z^pol` for `J ≤ j ≤ K` are assumed here
 (expected from `lem:young-constants`). -/
 theorem HasForwardComparisonBounds.sum_backward_le {a Bp ag Cu Cz Cf E₀ E Z B : ℝ}
     {P : ℕ → ℕ → ℝ} {g u z f e : ℕ → ℝ}
@@ -177,17 +177,17 @@ theorem HasForwardComparisonBounds.sum_backward_le {a Bp ag Cu Cz Cf E₀ E Z B 
     (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hw : (K : ℝ) ^ (1 - a) ≤ w)
     (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (hE₀ : 0 ≤ E₀) (hZ : 0 ≤ Z)
     (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B)
-    (he : ∀ i ≤ K, e i ≤ E * comparisonWeight Λ t w G i) (hz : ∀ j ∈ Icc J K, z j ≤ Z * w)
-    (n : ℕ) :
+    (n : ℕ) (he : ∀ i ∈ Ioc n K, e i ≤ E * comparisonWeight Λ t w G i)
+    (hz : ∀ j ∈ Icc J K, z j ≤ Z * w) :
     ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i) ≤
       E₀ * (E * ∑ i ∈ Ioc n K, comparisonWeight Λ t w G i) +
         (Cu * Cz * (2 / c) ^ a * w + Cu * B * (Z * w)) :=
-  hX.secondBounds.sum_backward_le h hJ ha hw hCu hCz hE₀ hZ hB n
-    (fun i hi ↦ he i (mem_Ioc.mp hi).2) hz
+  hX.secondBounds.sum_backward_le h hJ ha hw hCu hCz hE₀ hZ hB n he hz
 
 /-- Both coupling difference estimates under the forward comparison bounds. The backward
-inequality (expected from Supplement `eq:coupling-backward`) and the bounds on `e` through
-order `K` and `z = z^pol` on `[J, K]` (expected from `lem:young-constants`) are assumed here. -/
+inequality (expected from Supplement `eq:coupling-backward`) and the bounds on `e` for
+`0 < i ≤ K` and on `z = z^pol` for `J ≤ j ≤ K` (expected from `lem:young-constants`) are
+assumed here. -/
 theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
     (hc : 0 < c) (ha : 2 < a) (ht : 0 < t) (ht' : t < 1)
     (hu : 0 ≤ Cu) (hz : 0 ≤ Cz) (hd : 0 ≤ Cδ) (h₀ : 0 ≤ E₀) :
@@ -196,7 +196,7 @@ theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
       {P : ℕ → ℕ → ℝ} {g u z f e δ : ℕ → ℝ},
       IsCouplingSlope G K c gbar → 2 * J ≤ K → 0 ≤ Λ → (K : ℝ) ^ (1 - a) ≤ w →
       HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u z f →
-      (∀ i ≤ K, e i ≤ E * comparisonWeight Λ t w G i) →
+      (∀ i, 0 < i → i ≤ K → e i ≤ E * comparisonWeight Λ t w G i) →
       (∀ j ∈ Icc J K, z j ≤ Z * w) →
       (∀ n < K, |δ n| ≤ Cδ * ∑ i ∈ Ioc n K, (E₀ * e i + u i * z i)) →
       ∀ n < K, |δ n| ≤ B * (1 + E + Z) * (Λ * (n + 2) * t ^ (n + 1) +
@@ -204,7 +204,7 @@ theorem exists_abs_coupling_sub_le {c a t Cu Cz Cδ E₀ : ℝ}
         |δ n| ≤ B * (1 + E + Z) * (Λ * (n + 2) * t ^ (n + 1) + ((K : ℝ) - n) * w) := by
   obtain ⟨B, hB, hbound⟩ := exists_abs_coupling_sub_le_of_secondBounds hc ha ht ht' hu hz hd h₀
   refine ⟨B, hB, ?_⟩
-  intro E Z hE hZ K J G gbar Λ w Bp ag Cf P g u z f e δ h hJ hΛ hw hX he hlate hδ
-  exact hbound hE hZ h hJ hΛ hw hX.secondBounds (fun i hi ↦ he i (mem_Ioc.mp hi).2) hlate hδ
+  intro E Z hE hZ K J G gbar Λ w Bp ag Cf P g u z f e δ h hJ hΛ hw hX
+  exact hbound hE hZ h hJ hΛ hw hX.secondBounds
 
 end CoreLean.WilsonLoop

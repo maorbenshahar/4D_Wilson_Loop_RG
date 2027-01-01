@@ -534,7 +534,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseB_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
-  have _ := @TwoRunStep.IsParameter.hasGradientSources
+  have _ := @TwoRunStep.IsParameter.hasGradientSources_of_isLinearising
   have _ := @twoRunInputs_gradient_defect
   have _ := @twoRunInputs_two_run_gradients
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
