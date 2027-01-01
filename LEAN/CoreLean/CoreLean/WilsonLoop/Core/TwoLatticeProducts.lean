@@ -128,7 +128,8 @@ def IsNearTranspose (w : Fin 4 → Site Fine → Site Coarse → ℝ)
 
 open scoped Classical in
 /-- Weights of the torus lift at the identity (Supplement `lem:form-lift`(iv),
-`eq:lift-defect`). Only crossing bonds receive the second-difference correction. -/
+`eq:lift-defect`). The formula represents the lift for `4 * h + 4 ≤ Fine`.
+Only crossing bonds receive the second-difference correction. -/
 def straightLiftWeight (hj : j < k) (μ : Fin 4) (b : Site Fine) (y : Site Coarse) : ℝ :=
   let δ (z : Site Coarse) : ℝ := if z = y then 1 else 0
   let c := blockIndex hj b
@@ -141,30 +142,26 @@ of `lem:form-lift`(iv) on every coarse form. -/
 theorem straightLift_one_apply (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
     (X : Form1 N Coarse) (μ : Fin 4) (b : Site Fine) :
     straightLift 1 hj ⊤ X μ b = ∑ y, straightLiftWeight hj μ b y • X μ y := by
-  have hT : straightStepT (1 : Config N Fine) = QstepT h m k j 1 := by
-    rw [straightStepT, straightStep_one]
-    rfl
-  have hN (y : Site Coarse) : Lc • faceN (1 : Config N Fine) μ y hj = 1 :=
-    ContinuousLinearMap.ext (faceN_one μ y hj hn)
   simp only [straightLiftWeight, sub_smul, mul_smul, add_smul, sum_smul, ite_smul,
     zero_smul, one_smul, sum_sub_distrib, ← smul_sum]
   rw [sum_comm]
   simp only [sum_ite_eq, mem_univ, ↓reduceIte]
-  simp only [straightLift, LinearMap.sub_apply, LinearMap.comp_apply, Pi.sub_apply,
-    LinearMap.id_apply, Form1.restrictOn_top, crossMask_apply]
+  rw [straightLift_apply, Form1.restrictOn_top]
+  simp only [one_apply_eq_self]
   congr 1
-  · rw [hT, QstepT_one_apply hj, ← Complex.ofReal_natCast, ← Complex.ofReal_inv,
+  · rw [straightStepT_one, QstepT_one_apply hj, ← Complex.ofReal_natCast, ← Complex.ofReal_inv,
       Complex.coe_smul]
-  have hL : Lc ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hcross (B : Form1 N Coarse) (hb : CrossesBlock hj μ b) :
+      straightStepT 1 B μ b = B μ (blockIndex hj b) := by
+    have hL : Lc ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+    rw [straightStepT_one, QstepT_one_apply hj,
+      sum_congr rfl fun t ht ↦ congrArg (B μ)
+        (blockIndex_sub_of_crossing hj hn hb (mem_range.mp ht))]
+    rw [sum_const, card_range, ← Nat.cast_smul_eq_nsmul ℂ, inv_smul_smul₀ hL]
   by_cases hb : CrossesBlock hj μ b
-  · rw [Form1.cutOff_apply_of_mem hb, hT, QstepT_one_apply hj]
-    rw [sum_congr rfl fun t ht ↦ congrArg _ (blockIndex_sub_of_crossing hj hn hb
-      (mem_range.mp ht))]
-    simp only [sum_const, card_range, ← Nat.cast_smul_eq_nsmul ℂ, inv_smul_smul₀ hL,
-      ← hT, LinearMap.pi_apply, LinearMap.comp_apply,
-      ContinuousLinearMap.coe_coe, one_apply_eq_self, RelativeAverage.evalL_apply,
-      Pi.sub_apply, Qstep_straightStepT_one_apply hj, add_sub_cancel_left, faceInv, hN,
-      Ring.inverse_one, smul_apply, hb, ↓reduceIte]
+  · rw [Form1.cutOff_apply_of_mem hb, hcross _ hb]
+    simp only [Pi.sub_apply, Qstep_straightStepT_one_apply hj, add_sub_cancel_left,
+      faceInv_one μ _ hj hn, hb, ↓reduceIte]
     simp only [← smul_sum, sum_add_distrib, sum_sub_distrib, sum_ite_eq, mem_univ, ↓reduceIte]
     rw [← Complex.coe_smul Lr, ← Complex.coe_smul ((Lr ^ 2 - 1) / (6 * Lr ^ 2))]
     push_cast
