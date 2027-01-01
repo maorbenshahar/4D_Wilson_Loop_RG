@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
+import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
@@ -64,6 +65,8 @@ theorem twoRunInputs_comparison_weights : True := by
   -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
   have _ := @EndpointComparison.exists_recent_max
   have _ := @EndpointComparison.exists_of_max_le
+  -- Both retained intervals of `def:close-densities` for the coverage in `lem:young-constants`.
+  have _ := @exists_retained_endpoint_comparison
   -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
   have _ := @IsCouplingSlope.sum_stopped_powers_le
   -- The first-family sum at the boundary in Supplement `lem:young-constants`.
