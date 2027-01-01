@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryFlatRatio
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
@@ -819,6 +820,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_flat_ratio
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_sample_observables
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_observable
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_weighted_amplitudes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_lift_comparison
