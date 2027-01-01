@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.StepParent
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 
 /-!
@@ -102,19 +103,6 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 namespace RunData
 
-private theorem exists_parent_stepOpt {hk : n < C.k} {ϱ : Density C G n}
-    {c : DensityConstants C G} (𝔤 : ϱ.TermMarks hk.le) (σ : Option (ϱ.StepData c hk)) (a : ℝ)
-    (i : ((ϱ.stepOpt σ).mulFactor a).Index) :
-    ∃ t, (∀ q, stepOptIndex .historyMark 𝔤 a σ i (HistorySlot.castSucc q) = 𝔤 t q) ∧
-      ∀ j ≤ n, (((ϱ.stepOpt σ).mulFactor a).term i).label.Z j = (ϱ.term t).label.Z j := by
-  cases σ with
-  | none => exact i.elim
-  | some σ =>
-    obtain ⟨t, p⟩ := i
-    refine ⟨t, p.index_castSucc .historyMark (𝔤 t), fun j hj ↦ ?_⟩
-    rw [label_term_mulFactor_stepOpt_some,
-      Label.step_Z_of_ne _ _ (Nat.ne_of_lt (Nat.lt_succ_of_le hj))]
-
 section Next
 
 variable (𝔇 : RunData C G) {hk : n < C.k} {ϱ : Density C G n}
@@ -153,9 +141,10 @@ private theorem descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).In
     let M := 𝔇.runMarks f₀ a n hk
     let σ := 𝔇.stepData f hn
     let i := t.1.1
-    obtain ⟨u, hc, hz⟩ := exists_parent_stepOpt M σ (a n) i
+    let u := stepOptParent (σ := σ) i
+    have hz := (stepOptParent_label (σ := σ) i).2.2 j hj
     have hcast (q) : 𝔇.runMarks f₀ a (n + 1) hn t (HistorySlot.castSucc q) = M u q :=
-      (𝔇.nextMarks_castSucc f M (a n) t q).trans (hc q)
+      (𝔇.nextMarks_castSucc f M (a n) t q).trans (stepOptIndex_castSucc (σ := σ) i q)
     have hfirst : firstSites (𝔇.runMarks f₀ a (n + 1) hn t) (n + 1) =
         t.2.2.choice.firstRegion := 𝔇.firstSites_nextMarks f M (a n) t
     rw [descentSites_castSucc hcast hj, hfirst]
@@ -168,7 +157,7 @@ private theorem descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).In
     intro y hy
     have hlast := (ℓ.rLabel t.2.2.choice hLR).Z_mono (hj.trans n.le_succ) hy
     have hkeep := (Label.rLabel_Z_self t.2.2.choice hLR).subset hlast
-    exact mem_sdiff.2 ⟨hs ((hz j hj).subset (Label.rLabel_Z_subset t.2.2.choice hLR j hy)),
+    exact mem_sdiff.2 ⟨hs (hz.subset (Label.rLabel_Z_subset t.2.2.choice hLR j hy)),
       (mem_sdiff.1 hkeep).2⟩
 
 /-- The label forgets at least as much as the marks, by the new label after Core
