@@ -65,11 +65,11 @@ theorem productionBoundsAt_of_stepGroups [Fintype κ] {π : ∀ i, UnitaryRep G 
     (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ q) (hF : F.IsDressed π c d₀ a hG)
     (hZ : ∀ X ∈ Z, Cubes.IsConn X)
     (hpack : ∀ A, pack A = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup (tag A) C.M⟩)
-    (hcov : ∀ W ∈ H.madeGroups, ∃ A, (¬ ∃ V, A.constituents = {.inl (.inl V)}) ∧
+    (hcov : ∀ W ∈ H.madeGroups, ∃ A, ¬ A.IsSingleMember ∧
       pack A = W ∧ H.θ W ≤ c.ν * W.2.size / 16 ∧
       H.madeSize W ≤ ENNReal.ofReal (3 * Real.exp (c.ν * W.2.size) * B A))
     (hB : StepGroup.SizeBound c.ν (extentRate c.ν Λ) R B)
-    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (hD : ∀ i i', i ≠ i' → ∀ n n', D ≤ dinf ((γ i).get n).site ((γ i').get n').site)
     (hν : νx ≤ 7 / 16 * c.ν) (hc : c.catt ≤ c.ν / (16 * boxConstant))
     (hR : 6 * Real.exp (2 * c.ν) / c.ν * R ≤ T)
     (ht : T ≤ b.productionBound)
@@ -89,8 +89,7 @@ theorem productionBoundsAt_of_stepGroups [Fintype κ] {π : ∀ i, UnitaryRep G 
   have hgeom (W) (hW : W ∈ P) :
       IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size := by
     obtain ⟨A, -, rfl, -⟩ := hlocal W hW
-    rw [hpack A]
-    exact ⟨A.isTouchConn_domain hF hZ hγ, A.toInsertionGroup.card_domain_le_size C.M⟩
+    exact A.isTouchConn_domain_and_card_le_of_pack hγ hF hZ (hpack A)
   have hsum := (tsum_productionMadeWeight_stepGroups_le_of_witness hγ le_rfl hpack hlocal hB).trans
     (ENNReal.ofReal_le_ofReal hR)
   have hprod := DressedLoopForm.production_and_species_le_of_enhanced_weight c
