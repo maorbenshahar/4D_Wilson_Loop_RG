@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
+import CoreLean.WilsonLoop.Proof.CarriedTail
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
@@ -320,6 +321,15 @@ earlier form whose insertion the later form keeps satisfies `eq:per-insertion` a
 background, which is that of a flat term of the earlier order. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @TermGroup.exists_stepReachIndex_le.{0}
+  -- [WL] `eq:rho-ratio`, also for `eq:species-sums`, and `eq:contraction-first`.
+  have _ := @speciesSumConditions_of_scale_le
+  have _ := @rhoTilde_le_mul_succ
+  have _ := @DressedLoopForm.mem_carriedTail.{0}
+  have _ := @DressedLoopForm.carriedTail_one.{0}
+  have _ := @tsum_carriedTail_runBounds_le.{0}
+  -- [WL] `eq:deviation-recursion` and `eq:recursion-fixed-point`, with `eq:new-tail`.
+  have _ := @tsum_carriedTail_add_made_le.{0, 0}
+  have _ := @deviation_recursion_le
   -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
   -- earlier field with the same background, then the inequality and the vanishing of the earlier
   -- form. The new form must have the insertion of the earlier one at the group.
