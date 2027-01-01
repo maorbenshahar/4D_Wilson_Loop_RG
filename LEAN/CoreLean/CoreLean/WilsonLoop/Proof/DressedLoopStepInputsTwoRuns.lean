@@ -107,6 +107,7 @@ import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
+import CoreLean.WilsonLoop.Proof.RegularFamilyFirstGauge
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
@@ -708,6 +709,10 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
   -- on the bonds of `X`.
   have _ := @ChangeOfBase.Data.local_firstAverages_eq
+  -- `lem:regular-real-points`(iii): the first entry and the same site factors for the current.
+  have _ :=
+    @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
