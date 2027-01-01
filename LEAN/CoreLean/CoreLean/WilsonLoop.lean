@@ -5801,6 +5801,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
@@ -6097,6 +6098,7 @@ public import CoreLean.WilsonLoop.Proof.RemainingRegularParts
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
+public import CoreLean.WilsonLoop.Proof.RootComparison
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 public import CoreLean.WilsonLoop.Proof.RootedSums
 public import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
