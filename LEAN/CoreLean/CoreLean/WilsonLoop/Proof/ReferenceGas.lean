@@ -30,7 +30,7 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 * `TorusGasSequence.limitWeight`, `TorusGasSequence.limitGas`: `Φ^{∘,∞}(Γ)` as the limit along the
   tori, and the line or bent-path gas (`sec:coefficients`).
 * `TorusGasSequence.TorusConsistent ε`: the comparison of the weights on the tori `T_m ⊂ T_{m+1}`
-  (from `prop:torus-consistency`(i), `lem:locality`(i) and `eq:cluster-tail`).
+  (assumed here, expected from `prop:torus-consistency`(i), `lem:locality` and `eq:cluster-tail`).
 * `TorusGasSequence.RootBounded D C`: the root bound `eq:root-bound`, with the weights `e^D`, on
   every torus.
 * `TorusGasSequence.Controlled ε D C`, `TorusGasSequence.ReferenceBounds ε D C c`: the hypotheses
@@ -68,10 +68,10 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
 
 * **One square per torus.** [WL] computes the weight of `Γ` on a torus `T'` in the gas of any square
   `C'` on `T'` which contains the arcs of `Γ` and is long compared with its network, independent of
-  the choice by `lem:locality`(i). Here the gas of each torus is a field: the instance takes one
-  square `C_m` on `T_m` growing with `m`, and lifts the clusters which fit in it (the others lift to
-  `0`, whose weight is `0`). By `lem:locality`(i) the weights agree with those of [WL] once `Γ`
-  fits, hence so do the limits.
+  the choice by `lem:locality`(i). With one growing square `C_m` on each `T_m`, the bound in
+  `TorusConsistent` is uniform in `b : ℤ`, so the lift must place every short cluster in `C_m`
+  wherever it lies, for instance by a period translation (`lem:locality`(ii)). Only clusters
+  long compared with `C_m` may lift to `0`.
 * **The tori.** The family `𝔗` is indexed by `m` (the tori of the periods `L^m T`), as in
   `prop:torus-consistency`(ii); the limit along `𝔗` is the limit along `atTop`.
 * **What is assumed.** The statements take the comparison of consecutive tori as the named
@@ -80,9 +80,8 @@ line and corner coefficients of `CoreLean.WilsonLoop.Proof.Coefficients`.
   `eq:network-diameter` as `ClusterGas.CrossingCost`. They are results of [WL] about the
   reference gases of the construction, to be proved for the instance. With one square `C_m` per
   torus, `TorusConsistent` compares the gas of `C_m` on `T_m` with that of the larger `C_{m+1}` on
-  `T_{m+1}`, and it counts the clusters which embed in `T_m` without fitting in `C_m`; so it rests
-  on `prop:torus-consistency`(i) together with `lem:locality`(i) (the independence of the square)
-  and `eq:cluster-tail` (those clusters are large), not on (i) alone.
+  `T_{m+1}`. The comparison must also account for clusters which embed in `T_m` but are too long
+  for `C_m` (`eq:cluster-tail`).
 
 ## References
 
@@ -168,8 +167,9 @@ lemma lift_ne_zero_of_torusWeight_ne_zero {m : ℕ} {Γ : K} (h : S.torusWeight 
 For the reference gases of [WL], with the weights on `T_m` computed in the gas of one square `C_m`
 growing with `m`, this is not `prop:torus-consistency`(i) alone, which compares the gas of one loop
 on `T_m` with that of its lift to `T_{m+1}`. It also needs `lem:locality`(i), to replace the lift
-of `C_m` by `C_{m+1}` on `T_{m+1}`, and `eq:cluster-tail`, for the clusters which embed in `T_m`
-but do not fit in `C_m`. In [WL], `ε_m` is of order `𝔞_{k+1} e^{-c ι_{T_m,k+1}}`. -/
+of `C_m` by `C_{m+1}` on `T_{m+1}`, `lem:locality`(ii) for period translations, and
+`eq:cluster-tail` for clusters too long for `C_m`. In [WL], `ε_m` is of order
+`𝔞_{k+1} e^{-c ι_{T_m,k+1}}`. -/
 def TorusConsistent (ε : ℕ → ℝ) : Prop :=
   ClusterGas.RootedCauchy S.positions S.torusWeight ε
 
