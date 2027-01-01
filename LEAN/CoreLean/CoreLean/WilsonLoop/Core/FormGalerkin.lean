@@ -497,7 +497,10 @@ theorem formGalerkin_of_formDefect {β δ₀ K : ℝ} {u R}
 
 /-- The local cubes of Supplement `def:two-local-sequences` under
 `eq:data-operator-conditions`, with width `L ^ e`. We allow any common centre.
-The index supplied to `P` is the enlargement of Core `def:walk-cubes`(ii). -/
+The index supplied to `P` is the enlargement of Core `def:walk-cubes`(ii).
+The thresholds `m₀`, `e₀`, `d₀` and the bound `10 * L ^ S.mM < L ^ S.mT` encode the size
+conditions of Core `thm:walks`, and both runs require smallness on the cube enlarged
+by `b + 9` layers. -/
 def OnLocalCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
     (P : ∀ {T : SeqDom} (_ : ℕ) (t : T.IsLocalShift), Config N (SequenceAverages.N0 t.fine) →
       Set (Site (SequenceAverages.N0 t.fine)) → Prop) : Prop :=

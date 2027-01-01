@@ -140,11 +140,11 @@ namespace WilsonLoop
 The same threshold and constant work at every centre and enlargement `b`,
 given smallness on the corresponding `b + 9` cubes in `OnLocalCubes`. -/
 theorem exists_scalarDefect_sources_of_onLocalCubes {N : ℕ} [NeZero N]
-    (G : GaugeGroup N) (L : ℕ) (_hodd : Odd L) (_hL : 28 ≤ L) :
+    (G : GaugeGroup N) (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
       ∃ C : ℝ, 0 < C ∧ ∀ (m₀ e₀ d₀ : ℕ) (δ₀ : ℝ),
         OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun _ t U D ↦ t.HasScalarDefectSources U D aa β C := by
-  obtain ⟨α, hα, hsrc⟩ := SeqDom.IsLocalShift.exists_sources_of_margin N
+  obtain ⟨α, hα, hsrc⟩ := SeqDom.IsLocalShift.exists_scalarDefectSources_of_margin N
     (max 1 ((L - 1) / 2)) (le_max_left ..)
   refine ⟨α, hα, fun aa β ha hβ ↦ ?_⟩
   obtain ⟨C, hC, h⟩ := hsrc aa β ha hβ
