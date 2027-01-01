@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedLayers
+import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
@@ -172,6 +173,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le_of_mass
   -- The nontrivial young pairs and the all-small-field pair at the common rate.
+  have _ := @ComparisonScales.eventually_norm_sub_le_of_leadingWordRate
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
   trivial
