@@ -89,6 +89,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
@@ -103,6 +104,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
@@ -125,6 +127,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
@@ -147,6 +150,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
+import CoreLean.WilsonLoop.Proof.TwoRunFineAction
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.TwoRunSelection
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
@@ -480,6 +484,16 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `eq:parameter-residual`, and the resulting bound of its norm.
   have _ := @TwoRunStep.residual_eq
   have _ := @TwoRunStep.normA_residual_le
+  -- The real argument, both fixed-point balls and the terms of `eq:parameter-residual`.
+  have _ := @TwoRunStep.IsRealData.fixedPoint_add_lift_mem_lie
+  have _ := @TwoRunStep.IsRealData.norm_lift₀_le
+  have _ := @TwoRunStep.exists_real_shiftedPoint
+  have _ := @TwoRunStep.exists_landauFieldNorm_shiftedArgument_le
+  have _ := @TwoRunStep.exists_normA_shiftError_le_of_shiftedLinearise
+  have _ := @TwoRunStep.quadraticResponseCost_zero
+  have _ := @TwoRunStep.HasCloseOperators.normA_residual_le_add_quadraticResponseCost
+  have _ := @TwoRunStep.exists_averagedField_eq_solutionAt_of_quadratic
+  have _ := @TwoRunStep.exists_averagedField_eq_solutionAt
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
@@ -517,6 +531,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
   have _ := @TwoRunStep.IsParameter.hasGradientSources
   have _ := @twoRunInputs_gradient_defect
+  have _ := @twoRunInputs_two_run_gradients
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
@@ -997,13 +1012,15 @@ theorem twoRunInputs_change_of_base : True := by
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
 from `eq:production-distance` on the common graph of `lem:matched-intervals`, and the sum of
-`eq:attached-distance` at a young birth.
+`eq:attached-distance` at a young birth. The rate `w` in these sums is that of
+`lem:young-constants`, whose sums over the orders are cited here too.
 
 Shared by `exists_regroupingCases` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_stopped_word : True := by
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
   have _ := @ComparisonScales.eventually_sum_le_loopNumber
+  have _ := @twoRunInputs_comparison_weights
   trivial
 
 /-- Supplement `eq:loop-windows` for the constant exponents and the recent cross and wrapping

@@ -30,6 +30,8 @@ and a form with values in `𝔤ᶜ` at all bonds, holds there if the two have su
 * `hessOp_congr_interior`: the Hessian `Δ(𝐔)A` at an interior bond of a set reads `𝐔` and `A` on the
   bonds of the set.
 * `ParameterFamilies.gradientForm_congr_interior`: the same for the gradient `𝖭` and the set `Y(σ)`.
+* `ParameterFamilies.fderiv_linearise_congr`: the same for the derivatives of the linearising map
+  and of its cubic part.
 * `ParameterFamilies.isGradientSourceAt_congr_interior`: the same for the representation.
 * `ParameterFamilies.isGradientSourceAt_of_analyticAt_of_interior`: the representation at the
   interior bonds of `Y(σ)`, from hypotheses in `Y(σ)` and the analyticity of the linearising map.
@@ -349,6 +351,26 @@ private theorem fderiv_eq_of_translate {V F : Type*} [NormedAddCommGroup V] [Nor
     (h : ∀ u, f u = g (u + (w - v))) : fderiv ℂ f v = fderiv ℂ g w := by
   rw [funext h, fderiv_comp_add_right, add_sub_cancel]
 
+/-- **The derivatives of the linearising map and of its cubic part read the quadruple and the form
+in `Y(σ)`** (Core `def:operator-triple`; Supplement `prop:two-run-gradients`), if the averages at
+the rows of `Z(σ)` are twice differentiable at `0` for the first configuration. -/
+theorem fderiv_linearise_congr (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
+    (h₂ : ∀ b : retainedTripleSetRows (S := T) Zσ,
+      ContDiffAt ℂ 2 (remMap T (fun _ ↦ True) logU Φ.U b) 0) (hΦ : Φ.EqOn Φ' Y)
+    (hXX : ∀ μ, ∀ x ∈ bondsOf Y μ, X μ x = X' μ x) :
+    fderiv ℂ (E.linearise Yc σ s Φ) X = fderiv ℂ (E.linearise Yc σ s Φ') X' ∧
+      fderiv ℂ (fun V ↦ E.linearise Yc σ s Φ V - retainedTripleSetQuadratic Zσ Φ.U
+          (retainedLieProjection hG V).val (retainedLieProjection hG V).val) X =
+        fderiv ℂ (fun V ↦ E.linearise Yc σ s Φ' V - retainedTripleSetQuadratic Zσ Φ'.U
+          (retainedLieProjection hG V).val (retainedLieProjection hG V).val) X' := by
+  have hshift (V : Form1 N (SequenceAverages.N0 T)) :
+      ∀ μ, ∀ x ∈ bondsOf Y μ, V μ x = (V + (X' - X)) μ x := fun μ x hx ↦ by
+    rw [Pi.add_apply, Pi.add_apply, Pi.sub_apply, Pi.sub_apply, hXX μ x hx, sub_self, add_zero]
+  exact ⟨fderiv_eq_of_translate fun V ↦ linearise_congr hE hL hΦ (hshift V),
+    fderiv_eq_of_translate fun V ↦ congrArg₂ (· - ·) (linearise_congr hE hL hΦ (hshift V))
+      (quadratic_congr hE.three_le hL h₂ (fun μ x hx ↦ (hΦ.2.1 μ x hx.1 hx.2).1)
+        (projection_congr (hshift V)))⟩
+
 /-- **The representation of the gradient in divergence form at an interior bond of `Y(σ)` reads the
 quadruple and the form in `Y(σ)`** (Supplement `prop:two-run-gradients`,
 `eq:gradient-representation`), where the linearising map is analytic. -/
@@ -361,17 +383,7 @@ theorem isGradientSourceAt_congr_interior (hE : E.HasWalkTerms) (hL : 12 ≤ T.L
     {μ : Fin 4} {x : Site (SequenceAverages.N0 T)} (hI : IsInteriorBond T Y μ x) :
     E.IsGradientSourceAt Yc σ s Φ X μ x ↔ E.IsGradientSourceAt Yc σ s Φ' X' μ x := by
   have hU : ∀ μ, ∀ x ∈ bondsOf Y μ, Φ.U μ x = Φ'.U μ x := fun μ x hx ↦ (hΦ.2.1 μ x hx.1 hx.2).1
-  have hshift (V : Form1 N (SequenceAverages.N0 T)) :
-      ∀ μ, ∀ x ∈ bondsOf Y μ, V μ x = (V + (X' - X)) μ x := fun μ x hx ↦ by
-    rw [Pi.add_apply, Pi.add_apply, Pi.sub_apply, Pi.sub_apply, hXX μ x hx, sub_self, add_zero]
-  have hlin : fderiv ℂ (E.linearise Yc σ s Φ) X = fderiv ℂ (E.linearise Yc σ s Φ') X' :=
-    fderiv_eq_of_translate fun V ↦ linearise_congr hE hL hΦ (hshift V)
-  have hlin₃ : fderiv ℂ (fun V ↦ E.linearise Yc σ s Φ V - retainedTripleSetQuadratic Zσ Φ.U
-        (retainedLieProjection hG V).val (retainedLieProjection hG V).val) X =
-      fderiv ℂ (fun V ↦ E.linearise Yc σ s Φ' V - retainedTripleSetQuadratic Zσ Φ'.U
-        (retainedLieProjection hG V).val (retainedLieProjection hG V).val) X' :=
-    fderiv_eq_of_translate fun V ↦ congrArg₂ (· - ·) (linearise_congr hE hL hΦ (hshift V))
-      (quadratic_congr hE.three_le hL h₂ hU (projection_congr (hshift V)))
+  obtain ⟨hlin, hlin₃⟩ := fderiv_linearise_congr (s := s) hE hL h₂ hΦ hXX
   have hop (d F) : E.liftTranspose Yc σ s Φ d F = E.liftTranspose Yc σ s Φ' d F := by
     rw [liftTranspose, liftTranspose, operators_congr hE hΦ]
   have hA : ∀ μ, ∀ x ∈ bondsOf Y μ, E.unshift Yc σ s Φ X μ x = E.unshift Yc σ s Φ' X' μ x :=

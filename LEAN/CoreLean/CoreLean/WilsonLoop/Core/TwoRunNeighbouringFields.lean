@@ -39,6 +39,8 @@ neighbouring bonds, in a gauge which is flat for both runs.
 * `WilsonLoop.TwoRunStep.exists_normA_shiftError_sub_firstRemainder_le`: for `A'` with
   values in `𝔤ᶜ` and small `‖A'‖^B_{1,β₀}`, the same identities and
   `‖e_T(A') - r₁(T^B(A'))‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
+* `WilsonLoop.TwoRunStep.exists_unshiftB_mem_lie`: `T^B(A')` has values in `𝔤` at every `A'` with
+  values in `𝔤` and `‖A'‖^B_{∞,(-1)} < a₃`.
 * `WilsonLoop.TwoRunStep.exists_hasNearFields`: the pairs `(A^A, A^B)` and `(A'', A')` near `Z(σ)`.
 
 ## Implementation notes
@@ -425,6 +427,47 @@ theorem exists_firstMovedField_mem_lie_of_dist (hGc : IsClosed G.mats) :
     (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))
   exact (congrArg (· ∈ G.lie) (sub_eq_of_eq_add' hE).symm).mpr (hG.sub_mem hY hQ)
 
+variable (hG ν) in
+/-- **The map `𝖣^B` of run B is real** (Supplement `prop:two-run-gradients`,
+`lem:two-run-linearising`; Core `prop:triple-fixed-points`): for `α ≤ c`, at real parameters,
+`𝖣^B(A')` has values in `𝔤` for a form `A'` with values in `𝔤` and `‖A'‖_{∞,(-1)} < a₃`.  The form
+is free outside `Z(σ)`. -/
+theorem exists_lineariseB_mem_lie (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lie) →
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ →
+        ∀ b, T.famB.linearise Yc σ s T.quadB A' b ∈ G.lie := by
+  obtain ⟨c₁, hc₁, H₁⟩ := exists_isRealRemainderAt_quadB hG ν
+  obtain ⟨c, ε, K₂, K₃, K_Q, K_K, hε, hK₂, hK₃, -, -, hrow, hfor⟩ := hν.out
+  refine ⟨c₁, hc₁, fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
+  obtain ⟨hb, hlie⟩ := hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
+    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB
+  have hrad := hfor.a₃_lt
+  have hsmall := hfor.two_mul_a₃_le
+  rw [← T.numB.a₃_eq] at hle hrad hsmall
+  rw [← T.numB.L_eq] at hrad hsmall
+  exact ParameterFamilies.linearise_mem_lie_of_row_bounds hε hK₂ hK₃ hfor.one_le_Bs
+    ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
+    (fun A hA hsize ↦ (hlie A hA hsize).1) hrad hsmall (T.opsRealB Yc σ s hs him)
+    (H₁ T hT Yc σ s hs) hA' hle
+
+variable (hG ν) in
+/-- **The field `T^B(A')` of run B is real** (Supplement `prop:two-run-gradients`,
+`lem:two-run-linearising`): for `α ≤ c`, at real parameters, for a form `A'` with values in `𝔤` and
+`‖A'‖_{∞,(-1)} < a₃`.  The form is free outside `Z(σ)`. -/
+theorem exists_unshiftB_mem_lie (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lie) →
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ →
+        ∀ μ x, T.famB.unshift Yc σ s T.quadB A' μ x ∈ G.lie := by
+  obtain ⟨c, hc, H⟩ := exists_lineariseB_mem_lie hG ν hν
+  exact ⟨c, hc, fun T hT Yc σ s hs him A' hA' hle μ x ↦ hG.sub_mem (hA' μ x)
+    ((T.opsRealB Yc σ s hs him).lift _ (H T hT Yc σ s hs him A' hA' hle) μ x)⟩
+
 variable (hG) in
 /-- **The linearising data of the two runs are real** (Supplement `lem:two-run-linearising`,
 `def:two-run-step`; Core `lem:real-walk-families`(ii)): for `α ≤ c`, real parameters and a form `A'`
@@ -442,28 +485,16 @@ theorem exists_unshiftB_mem_lie_and_shiftedLinearise_mem_lie (hGc : IsClosed G.m
   rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
   · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
   have ha₃ := T₀.a₃_pos
-  obtain ⟨c₁, hc₁, H₁⟩ := exists_isRealRemainderAt_quadB hG ν
+  obtain ⟨c₁, hc₁, H₁⟩ := exists_lineariseB_mem_lie hG ν hν
   obtain ⟨c₂, hc₂, C₂, -, H₂⟩ := exists_Qseq_quadA_row hG ν hGc
   obtain ⟨c₃, hc₃, C₃, -, H₃⟩ := exists_firstMovedField_mem_lie_of_dist hG ν hGc
   obtain ⟨c₄, hc₄, K, -, H₄⟩ := exists_layerNorm_lineariseB_le_and_normB_unshift_le hG hν
-  obtain ⟨c, ε, K₂, K₃, K_Q, K_K, hε, hK₂, hK₃, -, -, hrow, hfor⟩ := hν.out
   refine ⟨min (min c₁ c₂) (min (c₃ / 2) (min c₄ (ν.a₃ / 2))), by positivity,
     fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
   obtain ⟨⟨hT₁, hT₂⟩, hT₃, -⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨-, hle₃, hle₄, hle₅⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
-  have hlinB : ∀ b, T.famB.linearise Yc σ s T.quadB A' b ∈ G.lie := by
-    obtain ⟨hb, hlie⟩ := hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-      (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB
-    have hrad := hfor.a₃_lt
-    have hsmall := hfor.two_mul_a₃_le
-    rw [← T.numB.a₃_eq] at hrad hsmall
-    rw [← T.numB.L_eq] at hrad hsmall
-    refine ParameterFamilies.linearise_mem_lie_of_row_bounds hε hK₂ hK₃ hfor.one_le_Bs
-      ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
-      (fun A hA hsize ↦ (hlie A hA hsize).1) hrad hsmall (T.opsRealB Yc σ s hs him)
-      (H₁ T hT₁ Yc σ s hs) hA' ?_
-    rw [T.numB.a₃_eq]
-    linarith [T.landauValueNorm_le_normB A']
+  have hlinB := H₁ T hT₁ Yc σ s hs him A' hA'
+    (by linarith [T.landauValueNorm_le_normB A'])
   have hun (μ x) : T.famB.unshift Yc σ s T.quadB A' μ x ∈ G.lie :=
     hG.sub_mem (hA' μ x) ((T.opsRealB Yc σ s hs him).lift _ hlinB μ x)
   refine ⟨hun, fun b ↦ ?_⟩
