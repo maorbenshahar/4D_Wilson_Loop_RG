@@ -5725,6 +5725,7 @@ public import CoreLean.WilsonLoop.Proof.InteriorConstituents
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 public import CoreLean.WilsonLoop.Proof.InverseSquare
 public import CoreLean.WilsonLoop.Proof.IteratedAverage
+public import CoreLean.WilsonLoop.Proof.KeepGroupValue
 public import CoreLean.WilsonLoop.Proof.LargeFieldLimit
 public import CoreLean.WilsonLoop.Proof.LargeFieldMass
 public import CoreLean.WilsonLoop.Proof.LargeFieldSum
