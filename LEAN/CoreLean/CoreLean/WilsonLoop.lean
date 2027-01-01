@@ -6013,6 +6013,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryMatching
+public import CoreLean.WilsonLoop.Proof.HistoryNumeratorAtStopping
 public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale
 public import CoreLean.WilsonLoop.Proof.HistoryPairRates
 public import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
