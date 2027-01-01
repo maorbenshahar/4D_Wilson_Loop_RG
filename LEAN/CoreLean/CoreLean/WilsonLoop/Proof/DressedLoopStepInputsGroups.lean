@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFamilyWordContinuity
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDressedValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
@@ -819,6 +820,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_family_majorant
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_family_word_continuity
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_dressed_value_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_flat_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_field_background
