@@ -125,6 +125,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
@@ -1060,6 +1061,7 @@ orders since its birth, and the comparison of the label with this history.
 For both `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_history_descent : True := by
+  have _ := @twoRunInputs_matched_descent
   have _ := @RegionHistory.sub_birthScale_le_historyVolume
   have _ := @RegionHistory.birthScale_le_of_dominates
   have _ := @RegionHistory.IsYoung.of_dominates
