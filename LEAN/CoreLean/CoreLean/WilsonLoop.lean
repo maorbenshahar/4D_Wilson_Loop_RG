@@ -4488,6 +4488,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Analytic.ZeroSetMeasure
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.AffinePart
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Asymptotics.MulBounded
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Exponential
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.CStarAlgebra.Matrix.Curl
