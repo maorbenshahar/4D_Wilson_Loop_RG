@@ -192,7 +192,8 @@ of the lemma with `α_r ≤ c`,
   bonds of `X`;
 * the second entry `D^*_{M(U)}Q^{(2)}_1K + D_{M(U)}Q'_1ψ + 𝓛(U)ᵀp` of `eq:pull-back`, for forms
   `(K, ψ, p)` with values in `𝔤^c` at the plaquettes, the sites and the interior bonds of `X⁺`,
-  has its values in `𝔤^c` on the bonds of `X`.
+  has its values in `𝔤^c` on the bonds of `X`, those at the boundary of `X` included: the averages
+  which their backward differences read at sites next to `X` read the fields of run B inside `X⁺`.
 The lemma takes all forms with values in `𝔤^c`; the moved pairs of `lem:moved-families` are pairs
 of `𝔘^c` only with these values. It is kept apart from `RegularAverageConstants`, whose bounds do
 not read the values. -/
