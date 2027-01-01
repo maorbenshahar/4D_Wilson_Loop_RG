@@ -8,8 +8,9 @@ import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
-import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
@@ -806,6 +807,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_cover_allocation
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_chain_tori
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_flat_ratio
