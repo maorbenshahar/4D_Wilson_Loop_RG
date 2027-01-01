@@ -23,6 +23,7 @@ import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
 public import CoreLean.WilsonLoop.Proof.GaugePairSpacing
 import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
+import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 import CoreLean.WilsonLoop.Proof.HistoryCutoffAction
 import CoreLean.WilsonLoop.Proof.HistoryDiagonalCost
@@ -574,6 +575,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @DensityCouplings.HasRegularValues.norm_firstRegularPart_le_of_layer_budget.{0}
   -- Hence the regular premise of `hasPointwiseMajorant_of_regular_action` on the last density.
   have _ := @StepFrame.Run.re_regularPart_add_re_rPart_le_sum_cellCost
+  -- Compare the values at the trivial pair in the common normalisation
+  -- ([WL] `eq:constant-difference`).
+  have _ := @StepFrame.Run.exists_hasTrivialValueBounds
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
