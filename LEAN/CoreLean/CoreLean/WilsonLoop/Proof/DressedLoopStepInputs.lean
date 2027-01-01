@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 public import CoreLean.WilsonLoop.Proof.CouplingSums
+import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
@@ -382,6 +383,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- the gauge `e^{iξA}` in the units of the scale `k + 1`, with the transformed current, as a
   -- pair `(e^{i a₀ A'}, 𝐉)` at the fine spacing with its sizes (`eq:space-of-step`)
   have _ := @PairOn.exists_scaled_gauge_data
+  -- At the top step, apply `eq:new-per-insertion` to the flat-subtracted insertion on the
+  -- dependence set, using criticality and the radius bounds on the support of the run.
+  have _ := @InsertionGroup.norm_ofCurrent_le_of_critical.{0}
+  have _ := @StepGroup.norm_ofCurrent_le_of_critical.{0}
+  have _ := @PreCouplingConstants.eventually_norm_ofCurrent_le_mul_insertionDeviation.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
