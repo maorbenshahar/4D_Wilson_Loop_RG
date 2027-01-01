@@ -13,7 +13,8 @@ analytic in the ball of radius `a₃`, in all directions and not only in those s
 
 ## Main statements
 
-* `ParameterFamilies.linearise_eq_of_unique`: the chosen solution is the unique one.
+* `ParameterFamilies.linearise_eq_of_unique`: if `ν` is the only solution in the ball of radius
+  `a₃`, then `𝖣` is `ν`; the uniqueness is a hypothesis.
 * `ParameterFamilies.exists_analyticAt_eq_linearise`: on the `𝔤ᶜ`-valued forms of norm at most
   `a₃`, `𝖣` agrees with a function which is analytic on all forms, and it is quadratically small.
 * `ParameterFamilies.analyticAt_linearise_of_row_bounds`: `𝖣` is analytic at every form whose
@@ -55,8 +56,10 @@ local notation "u[" A "]" => landauValueNorm (S := T) (fun _ ↦ 1) (-1) A
 
 variable {E Yc σ s Φ}
 
-/-- **The linearising map is the unique solution** of `ν = 𝖢(A' - Hν)` with values in `𝔤ᶜ` and
-`‖ν‖ ≤ a₃`, at the projection of `A'` to `𝔤ᶜ` (Core `eq:linearising-equation`). -/
+/-- **The linearising map at a form with only one solution**: if `ν` is the only solution of
+`ν = 𝖢(A' - Hν)` with values in `𝔤ᶜ` and `‖ν‖ ≤ a₃`, where `A'` is the projection of `X` to `𝔤ᶜ`,
+then `𝖣(X) = ν` (Core `eq:linearising-equation`).  The uniqueness is assumed here (expected from
+Core `prop:linearising-pair`). -/
 theorem linearise_eq_of_unique {X : Fine}
     {ν : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat} (hν : ∀ c, ν c ∈ G.lieC)
     (hle : retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) ν ≤ E.a₃)
@@ -91,7 +94,9 @@ variable {ε C₂ C₃ C_Q C_K β B θ : ℝ}
 of norm at most `a₃`, and `‖𝖣(A')‖ ≤ 2κ‖A'‖²` with `κ = (C₂ + 1)L²` (Core `eq:linearising-equation`,
 `prop:triple-fixed-points`).  Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on
 the ball `L‖A‖ ≤ ε`, the bounds of the operators with parameters (expected from Core
-`prop:parameter-field`), and the two conditions on the radius `a₃` of the families. -/
+`prop:parameter-field`), and the two conditions on the radius `a₃` of the families.  These two hold
+for the radius and the constants chosen in the proof of upstream's `retained_triple_set`, and are to
+be recorded by `exists_twoRunNumbers`, whose present statement does not contain them. -/
 theorem exists_analyticAt_eq_linearise (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hB : 1 ≤ B)
     (hθ : 0 ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
@@ -141,7 +146,9 @@ and the norm of the projection (Core `eq:linearising-equation`, `prop:triple-fix
 is the analyticity used in the gradient of Supplement `prop:two-run-gradients` and in
 `eq:parameter-residual`.  Assumed here: the bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the
 ball `L‖A‖ ≤ ε`, the bounds of the operators with parameters (expected from Core
-`prop:parameter-field`), and the two conditions on `a₃`. -/
+`prop:parameter-field`), and the two conditions on `a₃`.  These two hold for the radius and the
+constants chosen in the proof of upstream's `retained_triple_set`, and are to be recorded by
+`exists_twoRunNumbers`, whose present statement does not contain them. -/
 theorem analyticAt_linearise_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hB : 1 ≤ B)
     (hθ : 0 ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
