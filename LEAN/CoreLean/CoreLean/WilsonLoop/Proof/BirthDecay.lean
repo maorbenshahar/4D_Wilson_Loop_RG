@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.YoungLoopRate
+import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Affine
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Decay of a polynomial initial error over a retained interval
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 Supplement `lem:young-constants` iterates the bounds on the birth maxima from `b₁ = K - 2H`.
 The initial error has decayed by `l = K - H`, with `H = ⌊K^α / 8⌋` from `def:close-densities`.
 Half the exponential decay absorbs the polynomial and the other half gives the rate `w`.
-Subtracting the fixed point of the affine recurrence reduces the iteration to `le_geom`.
+`le_geom_add_of_le_mul_add` iterates the recurrence from the initial order `b`.
 -/
 
 public section
@@ -86,15 +86,12 @@ theorem eventually_le_of_contraction {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) (B p
     mul_nonneg (div_nonneg hD (sub_nonneg.mpr hq'.le)) (S.comparisonRate_nonneg K)
   have hfix : (1 - q) * z = D * S.comparisonRate K := by
     rw [hz, ← mul_assoc, mul_div_cancel₀ _ (sub_pos.mpr hq').ne']
-  have hcenter (k : ℕ) (hk : k < i - b) :
-      y (b + (k + 1)) - z ≤ q * (y (b + k) - z) := by
-    have hnext := hstep (b + k) (mem_Ico.mpr (by omega))
-    rw [Nat.add_assoc] at hnext
-    linarith only [hnext, hfix]
-  have hgeom := le_geom (u := fun k ↦ y (b + k) - z) hq (i - b) hcenter
-  rw [Nat.add_sub_of_le (by omega : b ≤ i), Nat.add_zero] at hgeom
   rw [add_mul, one_mul, ← sub_le_iff_le_add]
-  calc y i - z ≤ q ^ (i - b) * (y b - z) := hgeom
+  calc y i - z ≤ q ^ (i - b) * (y b - z) := by
+        refine sub_le_iff_le_add.mpr (le_geom_add_of_le_mul_add hq y z (by omega) ?_)
+        intro k hk
+        rw [hfix]
+        exact hstep k (Ico_subset_Ico_right hiN hk)
     _ ≤ q ^ (i - b) * (B * (K : ℝ) ^ p) :=
       mul_le_mul_of_nonneg_left ((sub_le_self _ hz₀).trans hb) (pow_nonneg hq _)
     _ ≤ S.comparisonRate K := by rw [mul_comm]; exact hK _ (by omega)
