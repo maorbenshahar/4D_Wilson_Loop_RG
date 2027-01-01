@@ -66,6 +66,16 @@ open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages Retai
 
 variable {N : ℕ} {G : GaugeGroup N}
 
+/-- The fine spacing of run B is at most the spacing of run A at every index, including
+`j = 0` (Supplement `def:two-local-sequences`(i), `lem:regular-averages`). -/
+theorem Lattices.SeqDom.IsLocalShift.a0_fine_le_sp {A : SeqDom} (s : A.IsLocalShift) (j : ℕ) :
+    a0 s.fine ≤ sp A.L A.k j := by
+  have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
+  calc
+    a0 s.fine ≤ (A.L : ℝ) * a0 s.fine := le_mul_of_one_le_left (a0_pos s.fine).le hL
+    _ = a0 A := s.L_mul_a0_fine
+    _ ≤ sp A.L A.k j := le_mul_of_one_le_left (a0_pos A).le (one_le_pow₀ hL)
+
 namespace WilsonLoop
 
 variable {A : SeqDom} {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}

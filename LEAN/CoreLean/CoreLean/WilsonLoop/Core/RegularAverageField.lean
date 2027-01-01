@@ -132,9 +132,8 @@ theorem plaqBoundHS_of_subset (hset : IsRegularAverageSetting G s j X U αr) {R 
 theorem mul_sq_le (hset : IsRegularAverageSetting G s j X U αr) :
     αr * (a0 s.fine / sp s.fine.L s.fine.k (j + 1)) ^ 2 ≤ αr := by
   have ha := a0_pos (S := s.fine)
-  have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
-  have hle : a0 s.fine ≤ sp s.fine.L s.fine.k (j + 1) :=
-    (le_mul_of_one_le_left ha.le hL).trans (s.L_mul_a0_fine_le_sp j)
+  have hle := s.a0_fine_le_sp j
+  rw [← A.sp_shift j] at hle
   refine mul_le_of_le_one_right hset.nonneg (pow_le_one₀ (div_nonneg ha.le (ha.le.trans hle)) ?_)
   exact div_le_one_of_le₀ hle (ha.le.trans hle)
 
@@ -232,9 +231,7 @@ theorem exists_regularAverageFieldSupBounds [NeZero N] [CompactSpace G.carrier] 
         (hset.plaqBoundHS_of_subset (hcube hy)) (Mcfg_LogM ..) fun z hz ↦
           norm_Dfw_one_le_mul_supGradOn U Z
             ⟨hcube hy hz.1, hcube hy hz.2.1, hcube hy hz.2.2.1, hcube hy hz.2.2.2⟩)
-    have hfa : a0 s.fine ≤ a0 A := by
-      rw [← s.L_mul_a0_fine]
-      exact le_mul_of_one_le_left (a0_pos (S := s.fine)).le (by exact_mod_cast A.Lpos)
+    have hfa : a0 s.fine ≤ a0 A := (s.a0_fine_le_sp 0).trans_eq A.sp_zero
     have herr : C₂ * ω * M / a0 A ≤ (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2 := by
       have hω' : ω = αr * (a0 s.fine / t) ^ 2 := by simp only [ω, t, ← A.sp_shift j]
       rw [hω']
