@@ -66,7 +66,8 @@ variable [NeZero N] {G : GaugeGroup N} {S : Scales} {U : Config N S.size}
 /-- **The size of a second entry under a complex gauge transformation which keeps `U`** ([WL]
 `prop:one-carried`(ii), Core `lem:membership-twist`(ii)): if `𝐉` is of the size `γ` with respect to
 `U`, then `Ad_u 𝐉`, `u = e^{iω}` with `ω` in `𝔤^c`, is of the size `(1 + 67 μ) γ` with respect to
-the same `U`, if `‖ω‖` and `a_j ‖D_U ω‖` are at most `μ ≤ 1/128` on `X`. -/
+the same `U`, if `‖ω‖` and `a_j ‖D_U ω‖` are at most `μ ≤ 1/128` on `X`.  Here `U` has values in
+`G` on the torus, `0 ≤ β ≤ 1` and `j ≤ k`. -/
 theorem HasDivergenceSize.twist {m : ℝ} {ω : Form0 N S.size}
     (h : HasDivergenceSize G S U X j β γ J) (hG : G.LieInput) (hU : LatticeKappa.IsGField G U)
     (hj : j ≤ S.k) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1) (hω : ∀ x ∈ X, ω x ∈ G.lieC) (hm : m ≤ 1 / 128)
@@ -74,14 +75,15 @@ theorem HasDivergenceSize.twist {m : ℝ} {ω : Form0 N S.size}
     HasDivergenceSize G S U X j β ((1 + 67 * m) * γ) fun b ↦ Ad (expU (I • ω b.1.2)) (J b) :=
   let ⟨F, hF, hs⟩ := h
   ⟨F.twist (S.spacing 0 : ℂ) U fun x ↦ expU (I • ω x), hF.twist hG hU hω,
-    hs.twist hU subset_rfl hj hβ₀ hβ₁ hm hsize⟩
+    hs.twist_of_isFirstTwistOfSize hU subset_rfl hj hβ₀ hβ₁ hm hsize⟩
 
 /-- **The size of a second entry under a slowly varying complex gauge transformation** ([WL]
 `prop:one-carried`(ii), the path): let `U = e^{iζ}` with `‖ζ‖ ≤ z` on the bonds of `X`, and let `ω`
 have values in `𝔤^c`, with `‖ω‖ ≤ w` on `X` and `‖ω(x + e_μ) - ω(x)‖ ≤ d` along the bonds of `X`.
 If `𝐉` is of the size `γ` at the scale `j`, then `Ad_{e^{iω}} 𝐉` is of the size `(1 + 67 μ) γ` with
 respect to the same `U`, with `μ = w + (a_j/a₀)(d + 4 z w)`, if `μ ≤ 1/128`.  The term `4 z w`
-bounds the difference of `ω` and its transport by `U`. -/
+bounds the difference of `ω` and its transport by `U`.  Here `U` has values in
+`G` on the torus, `0 ≤ β ≤ 1` and `j ≤ k`. -/
 theorem HasDivergenceSize.twist_of_norm_sub_le {ω : Form0 N S.size} {ζ : Form1 N S.size}
     {w d z : ℝ} (h : HasDivergenceSize G S U X j β γ J) (hG : G.LieInput)
     (hU : LatticeKappa.IsGField G U) (hj : j ≤ S.k) (hβ₀ : 0 ≤ β) (hβ₁ : β ≤ 1)
@@ -123,7 +125,8 @@ theorem HasDivergenceSize.twist_of_norm_sub_le {ω : Form0 N S.size} {ζ : Form1
 entry `R(u_t) 𝐉` is of the size `(1 + 67 μ) γ` with respect to the same `U`, with
 `μ = 4aD + (a_j/a₀)(a + 4z · 4aD)`, if `μ ≤ 1/128`.  [WL] has a multiple of `|ω| + a_j a`, in
 fine units; the last term comes from the transports of `U`, and is at most a multiple of the first
-one when `z a_j/a₀ ≤ 1`, as it is there. -/
+one when `z a_j/a₀ ≤ 1`, as it is there.  Here `U` has values in
+`G` on the torus, `0 ≤ β ≤ 1` and `j ≤ k`. -/
 theorem LatticeBox.IsSlowlyVarying.hasDivergenceSize_reductionGauge {B : LatticeBox S.size}
     {α ζ : Form1 N S.size} {x₀ : Site S.size} {a a' z z' t : ℝ}
     (hB : B.IsSlowlyVarying G U α ζ x₀ a a' z z') (hX : ∀ x ∈ X, x ∈ B.sites)

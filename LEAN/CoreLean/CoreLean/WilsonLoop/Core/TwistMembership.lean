@@ -222,7 +222,7 @@ theorem hasLayerBoundsOn [NeZero N] (h : IsTwistableOn C βd T i b m q U A' F la
     simp only [LayerBounds.twist]
     linarith
   · refine .of_forall_mem fun x hx ↦ ⟨_, hx, (h.bounds.size.twist (isGField U) hTX hi hβ₀ hβ
-      h.le_one_div_128 h.twistSize.isFirstTwistOfSize).mono_const ?_⟩
+      h.le_one_div_128 h.twistSize).mono_const ?_⟩
     have h2 := h.bounds.size.nonneg hx (hTX hx)
     simp only [LayerBounds.twist]
     gcongr
@@ -239,7 +239,7 @@ theorem HasLayerBoundsOn.pow_mul_norm_gaugeDefect_le [NeZero N]
     {c : Fin 4 × Site C.size} (hc : c ∈ innerBondsIn X) (hx : c.2 ∈ T) :
     C.spacing i ^ 3 * ‖F.gaugeDefect (C.spacing 0 : ℂ) (U.extend 1).toConfig
       (fun x ↦ expU (I • lam x)) c.1 c.2‖ ≤ 64 * m * b.size i :=
-  h.size.pow_mul_norm_gaugeDefect_le (IsTwistableOn.isGField U) hβ hm hlam.isFirstTwistOfSize hc hx
+  h.size.pow_mul_norm_gaugeDefect_le (IsTwistableOn.isGField U) hβ hm hlam hc hx
 
 /-! ### The pairs of several scales -/
 
