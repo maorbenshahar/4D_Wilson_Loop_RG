@@ -33,8 +33,7 @@ side, giving the total coefficient `3 C̄_Z` of [WL].
 
 public section
 
-namespace CoreLean.WilsonLoop
-namespace TorusGasSequence
+namespace Real
 
 /-- The exponential series in [WL] `prop:torus-consistency`(ii) converges and costs at most
 twice its first term, since the geometric majorant has ratio at most one half. -/
@@ -45,26 +44,29 @@ private theorem summable_and_tsum_cover_exp_le {y L : ℝ} (hy : 1 ≤ y) (hL : 
   have hq : 1 * Real.exp (-(y * (L - 1))) ≤ 1 / 2 := by
     rw [one_mul, Real.exp_neg, inv_eq_one_div]
     exact one_div_le_one_div_of_le two_pos (by linarith [Real.add_one_le_exp (y * (L - 1))])
-  have hq' := hq.trans_lt one_half_lt_one
   have hy₀ := zero_le_one.trans hy
   have hL' : -1 ≤ L := by linarith
-  constructor
-  · simpa only [one_pow, one_mul] using
-      Real.summable_pow_mul_exp_neg_mul_pow zero_le_one hy₀ hL' hq'
-  · have hs := Real.tsum_pow_mul_exp_neg_mul_pow_le zero_le_one hy₀ hL' hq'
-    simp only [one_pow, one_mul] at hs hq
-    refine hs.trans ?_
-    rw [div_le_iff₀ (by linarith)]
-    nlinarith [Real.exp_pos (-y)]
+  simpa only [one_pow, one_mul] using And.intro
+    (summable_pow_mul_exp_neg_mul_pow zero_le_one hy₀ hL' (hq.trans_lt one_half_lt_one))
+    (tsum_pow_mul_exp_neg_mul_pow_le_two_mul zero_le_one hy₀ hL' hq)
 
 /-- The tail from cover `m` in [WL] `prop:torus-consistency`(ii), with the initial exponent
 and the growth of the margins as in `eq:torus-margin`, `eq:torus-margin-bound`. -/
-theorem tsum_cover_bound_le {A x L : ℝ} (hA : 0 ≤ A) (hx : 1 ≤ x) (hL : 2 ≤ L) (m : ℕ) :
+theorem tsum_mul_exp_neg_mul_pow_add_le {A x L : ℝ} (hA : 0 ≤ A) (hx : 1 ≤ x) (hL : 2 ≤ L)
+    (m : ℕ) :
     ∑' n : ℕ, A * Real.exp (-(x * L ^ (n + m))) ≤ 2 * A * Real.exp (-(x * L ^ m)) := by
   have hy : 1 ≤ x * L ^ m := one_le_mul_of_one_le_of_one_le hx (one_le_pow₀ (by linarith))
   simp_rw [Nat.add_comm _ m, pow_add, ← mul_assoc]
   rw [tsum_mul_left, mul_comm 2 A, mul_assoc]
   exact mul_le_mul_of_nonneg_left (summable_and_tsum_cover_exp_le hy hL).2 hA
+
+end Real
+
+namespace CoreLean.WilsonLoop
+namespace TorusGasSequence
+
+@[deprecated (since := "2027-01-01")]
+alias tsum_cover_bound_le := Real.tsum_mul_exp_neg_mul_pow_add_le
 
 /-- Control on the given lifts in [WL] `prop:torus-consistency`(ii). The weighted root bound
 is assumed here (expected from `eq:root-bound`), as is the consecutive comparison
@@ -79,7 +81,7 @@ theorem controlled_of_cover_bound {K ι : Type*} (S : TorusGasSequence K ι)
         A * Real.exp (-(x * L ^ m))) :
     S.Controlled (fun m ↦ A * Real.exp (-(x * L ^ m))) D C := by
   have hs (m : ℕ) (b : ι) := (hroot m).summable_rootNorm hD b
-  refine ⟨⟨(summable_and_tsum_cover_exp_le hx hL).1.mul_left A, ?_, hdiff⟩, hroot⟩
+  refine ⟨⟨(Real.summable_and_tsum_cover_exp_le hx hL).1.mul_left A, ?_, hdiff⟩, hroot⟩
   exact fun m b ↦ ClusterGas.summable_rootNorm_sub (hs m b) (hs (m + 1) b)
 
 /-- The telescoping part of [WL] `eq:torus-limit` from every cover. Assume consistency
@@ -89,7 +91,8 @@ theorem TorusConsistent.tsum_rootNorm_sub_le_of_cover_bound {K ι : Type*}
     (h : S.TorusConsistent (fun m ↦ A * Real.exp (-(x * L ^ m)))) (m : ℕ) (b : ι) :
     ∑' Γ, (ClusterGas.mk S.positions (S.torusWeight m - S.limitWeight)).rootNorm b Γ ≤
       2 * A * Real.exp (-(x * L ^ m)) :=
-  (h.summable_and_tsum_rootNorm_sub_le m b).2.trans (tsum_cover_bound_le hA hx hL m)
+  (h.summable_and_tsum_rootNorm_sub_le m b).2.trans
+    (Real.tsum_mul_exp_neg_mul_pow_add_le hA hx hL m)
 
 /-- The corresponding density error for [WL] `eq:density-comparison` on the same cluster
 type. Assume the consecutive comparisons as in `controlled_of_cover_bound` and summability
@@ -99,7 +102,7 @@ theorem TorusConsistent.norm_density_sub_le_of_cover_bound {K ι : Type*}
     (h : S.TorusConsistent (fun m ↦ A * Real.exp (-(x * L ^ m)))) {m : ℕ} {b : ι}
     (hm : Summable ((S.torusGas m).rootNorm b)) :
     ‖(S.torusGas m).density b - S.limitGas.density b‖ ≤ 2 * A * Real.exp (-(x * L ^ m)) :=
-  (h.norm_density_sub_le hm).trans (tsum_cover_bound_le hA hx hL m)
+  (h.norm_density_sub_le hm).trans (Real.tsum_mul_exp_neg_mul_pow_add_le hA hx hL m)
 
 end TorusGasSequence
 end CoreLean.WilsonLoop

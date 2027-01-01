@@ -21,6 +21,8 @@ For `x ≥ 2` and `L ≥ 3` we have `q ≤ 3 e^{-2} ≤ 1/2`, and the sum is at 
 
 * `Real.pow_mul_exp_neg_mul_pow_le`: the comparison of the terms.
 * `Real.summable_pow_mul_exp_neg_mul_pow`, `Real.tsum_pow_mul_exp_neg_mul_pow_le`: the series.
+* `Real.tsum_pow_mul_exp_neg_mul_pow_le_two_mul` bounds the sum by twice its first term for
+  `q ≤ 1/2`.
 * `Real.summable_three_mul_pow_mul_exp_neg_mul_pow`,
   `Real.tsum_three_mul_pow_mul_exp_neg_mul_pow_le`: the series with `a = 3 L` of
   [WL] `lem:cross-wrapping`(ii).
@@ -68,6 +70,15 @@ theorem tsum_pow_mul_exp_neg_mul_pow_le (ha : 0 ≤ a) (hx : 0 ≤ x) (hL : -1 �
     ((summable_geometric_of_lt_one hq0 hq).mul_left _)).trans_eq ?_
   rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq, div_eq_mul_inv]
 
+/-- The geometric majorant costs at most twice the first term when its ratio is at most
+one half, as in [WL] `lem:cross-wrapping`(ii) and `prop:torus-consistency`(ii). -/
+theorem tsum_pow_mul_exp_neg_mul_pow_le_two_mul
+    (ha : 0 ≤ a) (hx : 0 ≤ x) (hL : -1 ≤ L) (hq : a * exp (-(x * (L - 1))) ≤ 1 / 2) :
+    ∑' m : ℕ, a ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) := by
+  refine (tsum_pow_mul_exp_neg_mul_pow_le ha hx hL (hq.trans_lt one_half_lt_one)).trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith [exp_pos (-x)]
+
 /-- The ratio of [WL] `lem:cross-wrapping`(ii): `3 L e^{-x (L - 1)} ≤ 1/2` for `x ≥ 2`, `L ≥ 3`,
 from `L ≤ e^{L - 1}` and `6 ≤ e²`. -/
 theorem three_mul_mul_exp_neg_le_half (hx : 2 ≤ x) (hL : 3 ≤ L) :
@@ -99,11 +110,8 @@ theorem summable_three_mul_pow_mul_exp_neg_mul_pow (hx : 2 ≤ x) (hL : 3 ≤ L)
 /-- **The sum over the steps in [WL] `lem:cross-wrapping`(ii)**: for `x ≥ 2` and `L ≥ 3`,
 `∑_{m ≥ 0} (3L)^m e^{-x L^m} ≤ 2 e^{-x}`. -/
 theorem tsum_three_mul_pow_mul_exp_neg_mul_pow_le (hx : 2 ≤ x) (hL : 3 ≤ L) :
-    ∑' m : ℕ, (3 * L) ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) := by
-  have hq := three_mul_mul_exp_neg_le_half hx hL
-  refine (tsum_pow_mul_exp_neg_mul_pow_le (by linarith) (by linarith) (by linarith)
-    (hq.trans_lt one_half_lt_one)).trans ?_
-  rw [div_le_iff₀ (by linarith)]
-  nlinarith [exp_pos (-x)]
+    ∑' m : ℕ, (3 * L) ^ m * exp (-(x * L ^ m)) ≤ 2 * exp (-x) :=
+  tsum_pow_mul_exp_neg_mul_pow_le_two_mul (by linarith) (by linarith) (by linarith)
+    (three_mul_mul_exp_neg_le_half hx hL)
 
 end Real
