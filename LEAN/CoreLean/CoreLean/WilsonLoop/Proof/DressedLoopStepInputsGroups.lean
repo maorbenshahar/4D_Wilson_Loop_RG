@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
@@ -804,6 +805,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_diameter
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_bent_sites
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_gas_tail
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_paired_covers
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_pairs
