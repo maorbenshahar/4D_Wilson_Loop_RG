@@ -63,6 +63,7 @@ import CoreLean.WilsonLoop.Proof.KeepGroupClass
 import CoreLean.WilsonLoop.Proof.KeepGroupValue
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
+import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -214,6 +215,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
   have _ := @holderBoundOn_Dfw_of_yNorm_le
   -- Use the same field for the real move and the five bounds of `eq:localised-h-size`.
   have _ := @StepLocalisationChart.exists_isLocalisationField_with_shift
+  -- Choose the numbers so this field exists at every step with data uniform in the cube tests.
+  -- Its shift, with values in `𝔤^c`, is the one assumed in
+  -- `PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift` when `βd ≤ 1/2`.
+  have _ := @LocalisationNumbers.exists_holdsWithShift_hasUniformData
+  have _ := @LocalisationNumbers.HoldsWithShift.exists_shift
   trivial
 
 /-- [WL] `sec:localisation-expansion`.
