@@ -14,7 +14,9 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
+import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
+import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 
 /-!
 # The fine action of two runs
@@ -245,27 +247,6 @@ theorem exists_fieldB_mem_lie :
   exact hle.trans (min_le_right _ _)
 
 variable (hG ν) in
-/-- **The residual**, Supplement `eq:parameter-residual`: the averaged field of run B is the
-function of run A with the source term `𝔣^A - R`, and `‖R‖_{1,β} ≤ C ε_n (α + γ + ‖𝔟‖)`. -/
-theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
-      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
-        (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
-      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
-      ∃ R : retainedTripleFineSpace (S := T.A) hG (T.zA Yc σ),
-        T.normA R.val ≤ C * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) ∧
-        T.averagedField Yc σ s 𝔟 = (T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟)
-          (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val := by
-  -- The averaged field lies in the space of the forms on `Z(σ)`, as the solution of run A does.
-  have _ := @averagedField_apply_eq_zero
-  -- The defects of `H₀` and `G̃` at the data, at `𝔰` and at the source of the gradient of run B.
-  have _ := @exists_hasCloseOperators
-  have _ := @SeqDom.IsLocalShift.sourceMap_one_form
-  -- The source `Π(K^B, 0, p^B) - (K^A, 0, p^A)` at `A' = A'_B`.
-  have _ := @exists_hasCloseGradients
-  sorry
-
-variable (hG ν) in
 /-- **The function of run A depends on its source term with a bounded rate**, Core
 `prop:triple-fixed-points`(iv), `eq:triple-solution-decay`, with the weight `1`, integrated along a
 segment of source terms. -/
@@ -333,6 +314,84 @@ theorem exists_movedAverageAt_fieldB (hGc : IsClosed G.mats) :
     ((T.landauValueNorm_le_normB _).trans ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_)) μ y hy
   rw [le_div_iff₀ (by positivity)] at hT₃ hle₃
   nlinarith [T.γ_nonneg, T.normData_nonneg Yc σ 𝔟]
+
+variable (hG ν) in
+/-- **The average at the field of run B** (Supplement `prop:two-run-parameter-fields`).
+For small real data, `𝓗^B` is real and the one-bond conclusions `MovedAverageAt` of
+`lem:moved-average` hold at every bond starting in `Z^A(σ)`. The constants are
+uniform in the step and the bond. -/
+theorem exists_fieldB_mem_lie_and_movedAverageAt (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ)
+        (𝔟 : LBond T.shift.fine → Matrix (Fin N) (Fin N) ℂ),
+      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
+        (∀ μ x, T.fieldB Yc σ s 𝔟 μ x ∈ G.lie) ∧
+        ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
+          T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ T.zA Yc σ →
+          MovedAverageAt (h := hS T.A) (m := T.A.mT) (k := T.A.k) G T.quadB.U
+            (a0 T.shift.fine) T.spacing (T.fieldB Yc σ s 𝔟) μ y C C := by
+  obtain ⟨c₁, hc₁, hreal⟩ := exists_fieldB_mem_lie hG ν
+  obtain ⟨c₂, hc₂, C, hC, hmove⟩ := exists_movedAverageAt_fieldB hG ν hGc
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, C, hC, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hb
+  obtain ⟨hT₁, hT₂⟩ := le_min_iff.mp hT
+  obtain ⟨hb₁, hb₂⟩ := le_min_iff.mp hb
+  refine ⟨hreal T hT₁ Yc σ s 𝔟 h𝔟 hb₁, fun μ y hy ↦ ?_⟩
+  exact hmove T hT₂ Yc σ s 𝔟 h𝔟 hb₂ μ y (h𝔟.isParameter.boxR_subset_preimage_Y μ y hy)
+
+variable (hG ν) in
+/-- **The averaged solution is a real retained field of run A** (Supplement
+`prop:two-run-parameter-fields`). For small real data, the form `Y(𝓗^B)` of
+`eq:moved-average-field` has values in `𝔤` everywhere and belongs to the retained space
+on `Z^A(σ)`. This supplies the membership needed at the shifted argument of
+`lem:two-run-linearising` before forming `eq:parameter-residual`. -/
+theorem exists_averagedField_mem_lie (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ)
+        (𝔟 : LBond T.shift.fine → Matrix (Fin N) (Fin N) ℂ),
+      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
+        (∀ μ x, T.averagedField Yc σ s 𝔟 μ x ∈ G.lie) ∧
+        ∃ Y : retainedTripleFineSpace (S := T.A) hG (T.zA Yc σ),
+          Y.val = T.averagedField Yc σ s 𝔟 := by
+  obtain ⟨c, hc, C, -, H⟩ := exists_fieldB_mem_lie_and_movedAverageAt hG ν hGc
+  refine ⟨c, hc, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hb
+  obtain ⟨hreal, hmove⟩ := H T hT Yc σ s 𝔟 h𝔟 hb
+  have hY : ∀ μ x, T.averagedField Yc σ s 𝔟 μ x ∈ G.lie := by
+    intro μ x
+    -- On retained bonds the first endpoint gives access to the whole averaging box.
+    by_cases hx : x ∈ SequenceOperators.bondsOf (T.A.ef ⁻¹' T.zA Yc σ) μ
+    · obtain ⟨y, rfl⟩ : ∃ y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1),
+          y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) = x :=
+        (Site.castEquiv (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)).surjective x
+      exact ((hmove μ y hx.1).real hreal).1
+    -- On the other bonds the average vanishes by its support property.
+    · rw [T.averagedField_apply_eq_zero 𝔟 hx]
+      exact G.zero_mem_lie
+  exact ⟨hY, T.exists_val_eq_averagedField Yc σ s 𝔟 fun μ x ↦ G.lie_subset_lieC (hY μ x)⟩
+
+variable (hG ν) in
+/-- **The residual**, Supplement `eq:parameter-residual`: the averaged field of run B is the
+function of run A with the source term `𝔣^A - R`, and `‖R‖_{1,β} ≤ C ε_n (α + γ + ‖𝔟‖)`. -/
+theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
+      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
+      ∃ R : retainedTripleFineSpace (S := T.A) hG (T.zA Yc σ),
+        T.normA R.val ≤ C * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) ∧
+        T.averagedField Yc σ s 𝔟 = (T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟)
+          (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val := by
+  -- The averaged field lies in the space of the forms on `Z(σ)`, as the solution of run A does.
+  have _ := @averagedField_apply_eq_zero
+  -- The defects of `H₀` and `G̃` at the data, at `𝔰` and at the source of the gradient of run B.
+  have _ := @exists_hasCloseOperators
+  have _ := @SeqDom.IsLocalShift.sourceMap_one_form
+  -- The source `Π(K^B, 0, p^B) - (K^A, 0, p^A)` at `A' = A'_B`.
+  have _ := @exists_hasCloseGradients
+  sorry
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-parameter-fields`, the parameter fields of two runs.**  For
