@@ -380,12 +380,12 @@ theorem insertion_tprod (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → 
         ⨂ₜ[ℂ] I : A.toInsertionGroup.intervals,
         orderedProd (𝒳 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) A.factorArcs B I := by
   have hu (I : A.transportArcs) :
-      ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod = B I := by
+      B I = ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod := by
     obtain ⟨I, hI⟩ := I
     obtain ⟨p, -, -, rfl⟩ := A.mem_transportArcs.1 hI
     rw [hB p hI, elems_single, List.map_singleton, List.prod_singleton]
     rfl
-  rw [insertion, transportTensor, funext hu, A.contraction_tprod]
+  rw [insertion, transportTensor_eq_tprod_of_eq ℂ u A.transportArcs B hu, A.contraction_tprod]
 
 /-- **The insertion of a group is a contraction of its transports, its untouched members and its
 marked tensors** ([WL] `def:groups-of-step`, `eq:projective-norm`, first part of `eq:group-sup`).

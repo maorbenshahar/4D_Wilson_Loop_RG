@@ -15,11 +15,6 @@ the sum over the young pairs uses (`StoppingTerms.Matching.YoungPairEstimateWith
 `ComparisonScales.cauchyRate` of [WL] `eq:cauchy-sequence` times the history factor
 `e^{(C_w + 1) P}`, since `1 + P ≤ e^P`.
 
-## Main definitions
-
-* `StoppingTerms.ComponentHistory.totalVolume`: the history volume `P = ∑_X P(X)` of a term, with
-  the volumes of a component history.
-
 ## Main statements
 
 * `StoppingTerms.ComponentHistory.one_add_totalVolume_mul_historyWeight_le`:
@@ -116,24 +111,6 @@ namespace StoppingTerms
 namespace ComponentHistory
 
 variable {W : ℂ} {L K' : ℕ} {A : StoppingTerms W L K'} (H : A.ComponentHistory)
-
-/-- **The history volume `P = ∑_X P(X)` of a term** ([WL] `thm:lf-comparison`), with the volumes of
-the component history `H`. -/
-def totalVolume (ℓ : A.expansion.Index) : ℝ :=
-  ∑ X, (H.volume ℓ X : ℝ)
-
-theorem totalVolume_nonneg (ℓ : A.expansion.Index) : 0 ≤ H.totalVolume ℓ :=
-  sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
-
-/-- `∏_X e^{b P(X)} = e^{b P}`. -/
-theorem historyWeight_eq_exp (b : ℝ) (ℓ : A.expansion.Index) :
-    H.historyWeight b ℓ = Real.exp (b * H.totalVolume ℓ) := by
-  rw [historyWeight, totalVolume, mul_sum, Real.exp_sum]
-
-theorem one_le_historyWeight {b : ℝ} (hb : 0 ≤ b) (ℓ : A.expansion.Index) :
-    1 ≤ H.historyWeight b ℓ := by
-  rw [historyWeight_eq_exp]
-  exact Real.one_le_exp (mul_nonneg hb (H.totalVolume_nonneg ℓ))
 
 /-- `(1 + P) e^{b P} ≤ e^{(b + 1) P}` ([WL] `sec:cauchy-proof`: "since `1 + P ≤ e^P`"). -/
 theorem one_add_totalVolume_mul_historyWeight_le (b : ℝ) (ℓ : A.expansion.Index) :

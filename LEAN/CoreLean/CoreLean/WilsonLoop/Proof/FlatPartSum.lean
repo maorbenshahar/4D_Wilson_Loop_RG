@@ -92,12 +92,15 @@ universe u v w
 
 variable {V : Type*} {K : Type v} {K' : Type w} (S : StepReferenceGases.{u} V K K')
 
-/-- The segment sum of [WL] `thm:flat-part` for a periodic density
-(`lem:coefficients`) on a whole number of periods. -/
-theorem sum_line_density_eq (v : V) {ℓ : ℕ} (hp₀ : S.period ≠ 0) (hdvd : S.period ∣ ℓ)
+/-- The segment sum in [WL] `thm:flat-part`, assuming divisibility (`lem:period-points`)
+and periodicity (`lem:coefficients`). For period zero, divisibility forces length zero. -/
+theorem sum_line_density_eq_of_dvd (v : V) {ℓ : ℕ} (hdvd : S.period ∣ ℓ)
     (hper : Function.Periodic (S.line v).limitGas.density (S.period : ℤ)) :
     ∑ b ∈ range ℓ, (S.line v).limitGas.density b =
       (ℓ / S.period : ℂ) * S.lineCoefficient v := by
+  by_cases hp₀ : S.period = 0
+  · rw [hp₀, zero_dvd_iff] at hdvd
+    simp [hdvd]
   obtain ⟨n, rfl⟩ := hdvd
   rw [Nat.mul_comm, Nat.cast_mul, mul_div_cancel_right₀ _ (by exact_mod_cast hp₀)]
   exact (hper.sum_range_mul n).trans (nsmul_eq_mul _ _)
@@ -105,15 +108,34 @@ theorem sum_line_density_eq (v : V) {ℓ : ℕ} (hp₀ : S.period ≠ 0) (hdvd :
 /-- A closed straight line in [WL] `thm:flat-part`. Assume periodicity and divisibility
 as in `lem:coefficients` and `lem:period-points`, and the straight-line comparison
 of `eq:density-comparison` with error `δ`. There is no corner error. -/
+theorem norm_sum_density_sub_line_le_of_dvd (v : V) (α : ℕ → ℂ) {ℓ : ℕ}
+    (hdvd : S.period ∣ ℓ)
+    (hper : Function.Periodic (S.line v).limitGas.density (S.period : ℤ))
+    {δ : ℝ} (hα : ∀ b < ℓ, ‖α b - (S.line v).limitGas.density b‖ ≤ δ) :
+    ‖∑ b ∈ range ℓ, α b - (ℓ / S.period : ℂ) * S.lineCoefficient v‖ ≤ ℓ * δ := by
+  rw [← S.sum_line_density_eq_of_dvd v hdvd hper]
+  exact norm_sum_range_sub_sum_le hα
+
+-- Retain the named hypothesis `hp₀` for callers of the positive-period estimates.
+/-- The segment sum of [WL] `thm:flat-part` for a nonzero period. -/
+theorem sum_line_density_eq (v : V) {ℓ : ℕ} (hp₀ : S.period ≠ 0) (hdvd : S.period ∣ ℓ)
+    (hper : Function.Periodic (S.line v).limitGas.density (S.period : ℤ)) :
+    ∑ b ∈ range ℓ, (S.line v).limitGas.density b =
+      (ℓ / S.period : ℂ) * S.lineCoefficient v :=
+  have _ := hp₀
+  S.sum_line_density_eq_of_dvd v hdvd hper
+
+/-- The straight-line estimate of [WL] `thm:flat-part` for a nonzero period. -/
 theorem norm_sum_density_sub_line_le (v : V) (α : ℕ → ℂ) {ℓ : ℕ}
     (hp₀ : S.period ≠ 0) (hdvd : S.period ∣ ℓ)
     (hper : Function.Periodic (S.line v).limitGas.density (S.period : ℤ))
     {δ : ℝ} (hα : ∀ b < ℓ, ‖α b - (S.line v).limitGas.density b‖ ≤ δ) :
-    ‖∑ b ∈ range ℓ, α b - (ℓ / S.period : ℂ) * S.lineCoefficient v‖ ≤ ℓ * δ := by
-  rw [← S.sum_line_density_eq v hp₀ hdvd hper]
-  exact norm_sum_range_sub_sum_le hα
+    ‖∑ b ∈ range ℓ, α b - (ℓ / S.period : ℂ) * S.lineCoefficient v‖ ≤ ℓ * δ :=
+  have _ := hp₀
+  S.norm_sum_density_sub_line_le_of_dvd v α hdvd hper hα
 
-variable {m : ℕ} [NeZero m] (ℓ : ZMod m → ℕ) (o : ZMod m → V) (α : ZMod m → ℕ → ℂ)
+variable [Fintype V] [DecidableEq V]
+  {m : ℕ} [NeZero m] (ℓ : ZMod m → ℕ) (o : ZMod m → V) (α : ZMod m → ℕ → ℂ)
   (hp₀ : S.period ≠ 0) (hdvd : ∀ i, S.period ∣ ℓ i)
   (hper : ∀ i, Function.Periodic (S.line (o i)).limitGas.density (S.period : ℤ))
   {B y δ : ℝ} (hy₀ : 0 ≤ y) (hy : y < 1)
@@ -124,19 +146,20 @@ variable {m : ℕ} [NeZero m] (ℓ : ZMod m → ℕ) (o : ZMod m → V) (α : ZM
     ‖α i b - (S.bent (o i) (o (i + 1))).limitGas.density (b - ℓ i)‖ ≤ δ)
   {s : ℕ} (hs : ∀ i, s ≤ ℓ i)
 
-include hp₀ hdvd hper hy₀ hy hexc hout hin hs
+include hdvd hper hy₀ hy hexc hout hin hs
 
+omit [Fintype V] [DecidableEq V] in
 /-- The segment and corner sums of [WL] `eq:flat-part` for a cycle of segments of length
-at least `s`. Assume divisibility by a positive period (`lem:period-points`), periodicity
+at least `s`. Assume divisibility by the period (`lem:period-points`), periodicity
 and excess decay (`lem:coefficients`), and the two half-segment comparisons
 (`eq:density-comparison`). The error is per traversal plus two tails per corner. -/
-theorem norm_sum_density_sub_flat_le :
+theorem norm_sum_density_sub_flat_le_of_dvd :
     ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
         (∑ i, (ℓ i / S.period : ℂ) * S.lineCoefficient (o i) +
           ∑ i, S.cornerCoefficient (o i) (o (i + 1)))‖ ≤
       (∑ i, ℓ i : ℕ) * δ + m * (2 * B * y ^ ((s + 1) / 2) / (1 - y)) := by
   let r (i : ZMod m) (b : ℕ) := α i b - (S.line (o i)).limitGas.density b
-  have hline (i : ZMod m) := S.sum_line_density_eq (o i) hp₀ (hdvd i) (hper i)
+  have hline (i : ZMod m) := S.sum_line_density_eq_of_dvd (o i) (hdvd i) (hper i)
   have hcost := sum_segments_eq_sum_rays ℓ (fun _ _ ↦ δ)
   simp only [sum_const, card_range, nsmul_eq_mul, ← sum_mul, ← Nat.cast_sum] at hcost
   have htail (c : ℝ) : (m : ℝ) * c = ∑ _ : ZMod m, c := by simp [ZMod.card]
@@ -164,12 +187,10 @@ theorem norm_sum_density_sub_flat_le :
     rw [sub_sub_sub_cancel_right]
     exact hin i _ (by omega) (by omega)
 
-variable [Fintype V] [DecidableEq V]
-
 /-- The single-loop contribution of the 𝐑-gases in [WL] `prop:r-flat-part`, with the
-same comparison and decay assumptions as `norm_sum_density_sub_flat_le`. Count traversals
-by orientation and use the mean per traversal of `def:r-coefficients`. -/
-theorem norm_sum_density_sub_mean_flat_le :
+same assumptions as `norm_sum_density_sub_flat_le_of_dvd`. Count traversals by orientation
+and use the mean per traversal of `def:r-coefficients`. -/
+theorem norm_sum_density_sub_mean_flat_le_of_dvd :
     ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
         (∑ v, (∑ i with o i = v, (ℓ i : ℂ)) * S.meanLineCoefficient v +
           ∑ i, S.cornerCoefficient (o i) (o (i + 1)))‖ ≤
@@ -184,12 +205,12 @@ theorem norm_sum_density_sub_mean_flat_le :
     rw [(mem_filter.mp hi).2, ← S.lineCoefficient_div_period, div_mul_eq_mul_div,
       mul_div_assoc]
   rw [hline]
-  exact S.norm_sum_density_sub_flat_le ℓ o α hp₀ hdvd hper hy₀ hy hexc hout hin hs
+  exact S.norm_sum_density_sub_flat_le_of_dvd ℓ o α hdvd hper hy₀ hy hexc hout hin hs
 
 /-- The ordinary contribution in [WL] `def:step-factor`, with the same assumptions
-as `norm_sum_density_sub_flat_le`. The corner list has one entry per segment, preserving
-multiplicities even when the ordered pair of orientations repeats. -/
-theorem norm_sum_density_sub_logStepFactor_le :
+as `norm_sum_density_sub_flat_le_of_dvd`. The corner list has one entry per segment,
+preserving multiplicities even when the ordered pair of orientations repeats. -/
+theorem norm_sum_density_sub_logStepFactor_le_of_dvd :
     ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
         (StepCoefficients.ofGases S (none : Option (StepReferenceGases.{u} V K K'))).logStepFactor
           (fun v ↦ ∑ i with o i = v, (ℓ i : ℂ))
@@ -197,7 +218,41 @@ theorem norm_sum_density_sub_logStepFactor_le :
       (∑ i, ℓ i : ℕ) * δ + m * (2 * B * y ^ ((s + 1) / 2) / (1 - y)) := by
   simp only [StepCoefficients.logStepFactor_eq, StepCoefficients.stepMass_ofGases_none,
     StepCoefficients.stepCorner_ofGases_none, List.map_map, Function.comp_def, sum_map_toList]
-  exact S.norm_sum_density_sub_mean_flat_le ℓ o α hp₀ hdvd hper hy₀ hy hexc hout hin hs
+  exact S.norm_sum_density_sub_mean_flat_le_of_dvd ℓ o α hdvd hper hy₀ hy hexc hout hin hs
+
+-- The original estimates take the orientation instances after the comparison hypotheses.
+omit [Fintype V] [DecidableEq V]
+include hp₀
+
+/-- The segment and corner estimate of [WL] `eq:flat-part` for a nonzero period. -/
+theorem norm_sum_density_sub_flat_le :
+    ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
+        (∑ i, (ℓ i / S.period : ℂ) * S.lineCoefficient (o i) +
+          ∑ i, S.cornerCoefficient (o i) (o (i + 1)))‖ ≤
+      (∑ i, ℓ i : ℕ) * δ + m * (2 * B * y ^ ((s + 1) / 2) / (1 - y)) :=
+  have _ := hp₀
+  S.norm_sum_density_sub_flat_le_of_dvd ℓ o α hdvd hper hy₀ hy hexc hout hin hs
+
+variable [Fintype V] [DecidableEq V]
+
+/-- The single-loop estimate of [WL] `prop:r-flat-part` for a nonzero period. -/
+theorem norm_sum_density_sub_mean_flat_le :
+    ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
+        (∑ v, (∑ i with o i = v, (ℓ i : ℂ)) * S.meanLineCoefficient v +
+          ∑ i, S.cornerCoefficient (o i) (o (i + 1)))‖ ≤
+      (∑ i, ℓ i : ℕ) * δ + m * (2 * B * y ^ ((s + 1) / 2) / (1 - y)) :=
+  have _ := hp₀
+  S.norm_sum_density_sub_mean_flat_le_of_dvd ℓ o α hdvd hper hy₀ hy hexc hout hin hs
+
+/-- The ordinary step factor estimate of [WL] `thm:flat-part` for a nonzero period. -/
+theorem norm_sum_density_sub_logStepFactor_le :
+    ‖∑ i, ∑ b ∈ range (ℓ i), α i b -
+        (StepCoefficients.ofGases S (none : Option (StepReferenceGases.{u} V K K'))).logStepFactor
+          (fun v ↦ ∑ i with o i = v, (ℓ i : ℂ))
+          (univ.toList.map fun i ↦ (o i, o (i + 1)))‖ ≤
+      (∑ i, ℓ i : ℕ) * δ + m * (2 * B * y ^ ((s + 1) / 2) / (1 - y)) :=
+  have _ := hp₀
+  S.norm_sum_density_sub_logStepFactor_le_of_dvd ℓ o α hdvd hper hy₀ hy hexc hout hin hs
 
 end StepReferenceGases
 

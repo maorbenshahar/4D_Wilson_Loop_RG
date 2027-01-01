@@ -8,10 +8,14 @@ public import CoreLean.WilsonLoop.Proof.PairPresentation
 
 ## Main results
 
+* `PairPresentation.aestronglyMeasurable_excess` gives a.e. strong measurability of the excess
+  from that of the tests and rests.
 * `PairPresentation.integrable_excess_of_aestronglyMeasurable` proves integrability of the
   excess in [WL] `eq:three-piece` by comparison with the sum of the two mass densities.
-* `PairPresentation.estimate_of_exponents` derives [WL] `eq:lf-comparison` and assembles
-  the estimates of one pair from a comparison of exponents, word bounds and a shell bound.
+* `PairPresentation.lf_comparison_of_exponents` derives [WL] `eq:lf-comparison` from a
+  comparison of exponents on the common support.
+* `PairPresentation.estimate_of_exponents` combines this comparison with the word and shell
+  bounds to give the estimates of one pair.
 
 ## Application to the two runs
 
@@ -41,9 +45,16 @@ variable {W W' : ℂ} {L k k' : ℕ} {A : StoppingTerms W L k} {B : StoppingTerm
 
 namespace PairPresentation
 
-attribute [local instance] measurableSpace
-
 variable (p : A.PairPresentation B i j)
+
+/-- The sum of the two excesses in [WL] `eq:three-piece` is a.e. strongly measurable
+when each test and each rest is a.e. strongly measurable. -/
+theorem aestronglyMeasurable_excess
+    (hA : AEStronglyMeasurable p.testA p.μ) (hB : AEStronglyMeasurable p.testB p.μ)
+    (hrA : AEStronglyMeasurable p.restA p.μ) (hrB : AEStronglyMeasurable p.restB p.μ) :
+    AEStronglyMeasurable p.excess p.μ :=
+  (((hA.sub hB).sup aestronglyMeasurable_const).mul hrA).add
+    (((hB.sub hA).sup aestronglyMeasurable_const).mul hrB)
 
 /-- The sum of the two excesses in [WL] `eq:three-piece` is integrable if it is a.e. strongly
 measurable. Each positive part is bounded by the test of the run supplying its rest. -/
@@ -59,6 +70,25 @@ theorem integrable_excess_of_aestronglyMeasurable
   rw [Real.norm_of_nonneg hnonneg]
   exact add_le_add (mul_le_mul_of_nonneg_right (hpart hA hB) hrA)
     (mul_le_mul_of_nonneg_right (hpart hB hA) hrB)
+
+/-- The a.e. density comparison of [WL] `eq:lf-comparison` in the proof of
+`thm:lf-comparison`. The exponential representations and the bound `D` on the difference
+of exponents are assumed here where both tests are positive (expected from Supplement
+`prop:two-run-stopping`, `eq:stopped-density`). -/
+theorem lf_comparison_of_exponents {D : ℝ} (hD : 0 ≤ D) (f g : p.Ω → ℝ)
+    (he : ∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
+      p.restA x = Real.exp (f x) ∧ p.restB x = Real.exp (g x) ∧ |g x - f x| ≤ D) :
+    ∀ᵐ x ∂p.μ, min (p.testA x) (p.testB x) * |p.restB x - p.restA x| ≤
+      D * (p.testA x * p.restA x + p.testB x * p.restB x) := by
+  filter_upwards [p.testA_nonneg, p.testB_nonneg, p.restA_nonneg, p.restB_nonneg, he]
+    with x hA hB hrA hrB hx
+  rcases (le_min hA hB).eq_or_lt with hzero | hpos
+  · rw [← hzero, zero_mul]
+    exact mul_nonneg hD (add_nonneg (mul_nonneg hA hrA) (mul_nonneg hB hrB))
+  obtain ⟨hA', hB'⟩ := lt_min_iff.mp hpos
+  obtain ⟨hrestA, hrestB, hdiff⟩ := hx hA' hB'
+  rw [hrestA, hrestB]
+  exact min_mul_abs_exp_sub_exp_le hA hB hD fun _ _ ↦ hdiff
 
 /-- [WL] `eq:lf-comparison` and the estimates of one pair. The exponential representations
 and the bound `D` are assumed here on the intersection of the positive tests (expected from
@@ -76,26 +106,15 @@ theorem estimate_of_exponents {D β d σ : ℝ} (hD : 0 ≤ D) (hb : 0 ≤ β) (
     (hw : ∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 →
       p.testB x * p.restB x ≠ 0 → ‖p.wordB x - p.wordA x‖ ≤ d)
     (hm : AEStronglyMeasurable p.excess p.μ) (hs : ∫ x, p.excess x ∂p.μ ≤ σ) :
-    p.Estimate D β d σ := by
-  refine {
-    lf_comparison := ?_
-    β_nonneg := hb
-    norm_wordA_le := ha
-    norm_wordB_le := hb'
-    d_nonneg := hd
-    norm_wordB_sub_wordA_le := hw
-    integrable_excess := p.integrable_excess_of_aestronglyMeasurable hm
-    integral_excess_le := hs
-  }
-  filter_upwards [p.testA_nonneg, p.testB_nonneg, p.restA_nonneg, p.restB_nonneg, he]
-    with x hA hB hrA hrB hx
-  rcases (le_min hA hB).eq_or_lt with hzero | hpos
-  · rw [← hzero, zero_mul]
-    exact mul_nonneg hD (add_nonneg (mul_nonneg hA hrA) (mul_nonneg hB hrB))
-  obtain ⟨hA', hB'⟩ := lt_min_iff.mp hpos
-  obtain ⟨hrestA, hrestB, hdiff⟩ := hx hA' hB'
-  rw [hrestA, hrestB]
-  exact min_mul_abs_exp_sub_exp_le hA hB hD fun _ _ ↦ hdiff
+    p.Estimate D β d σ where
+  lf_comparison := p.lf_comparison_of_exponents hD f g he
+  β_nonneg := hb
+  norm_wordA_le := ha
+  norm_wordB_le := hb'
+  d_nonneg := hd
+  norm_wordB_sub_wordA_le := hw
+  integrable_excess := p.integrable_excess_of_aestronglyMeasurable hm
+  integral_excess_le := hs
 
 end PairPresentation
 
