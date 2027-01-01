@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunFields
-import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.WeightedNormSums
 import CoreLean.WilsonLoop.Lattice.PathIncrement
@@ -11,14 +10,16 @@ import CoreLean.WilsonLoop.Lattice.PathIncrement
 
 ## Main statements
 
-* `TwoRunStep.sample_le_normB` and `TwoRunStep.sample_le_normA` bound a field and a forward
-  difference at independently chosen sites, in units of `a_n` and `a_n²`.
+* `TwoRunStep.sample_le_normB` and `TwoRunStep.sample_le_normA` bound the sum
+  `a_n‖X_i(x)‖ + a_n²‖D_j X_i(y)‖` by one response norm. The sites are independent.
 * `TwoRunStep.gradU_transport_le_normB` bounds the increment of a component of the gradient
   along every shortest path of physical length at most `a_n`.
 
 ## Implementation notes
 
 Both sequences have a single layer. Its index is `n` in run A and `n + 1` in run B.
+The field norm bounds the first sample and the local Hölder norm of the gradient bounds
+the second, as in Core `eq:divergence-source-norm` and `eq:local-holder-norm`.
 For the increment we use the weighted response bound with rate zero about the block
 of the initial site. The estimates hold for arbitrary forms on the respective lattices.
 
@@ -38,38 +39,42 @@ open Lattices SeqDom SequenceAverages WalkLocal PairConcrete LatticePaths Transp
 
 variable {N : ℕ} [NeZero N]
 
-/-- On a single layer, the two samples in Supplement `lem:artefact-increment` each cost
-at most one response norm, even when taken at different sites. -/
+/-- On a single layer, the sum of the two samples in Supplement `lem:artefact-increment`
+is bounded by the response norm, even when the samples are taken at different sites. -/
 private theorem sample_le_responseNorm {S : SeqDom} {n : ℕ} (h : S.IsFull n)
     (U : Config N (SequenceAverages.N0 S)) (β : ℝ) (X : Form1 N (SequenceAverages.N0 S))
     (i j : Fin 4) (x y : Site (SequenceAverages.N0 S)) :
     sp S.L S.k n * ‖X i x‖ + sp S.L S.k n ^ 2 * ‖Dfw (aC S) U j (X i) y‖ ≤
-      2 * retainedTripleResponseNorm U (fun _ ↦ 1) β X := by
-  have hsite := sp_mul_norm_le_responseNorm (h.Ω_eq_univ_of_le le_rfl)
-    (h.Ω_eq_empty_of_lt (Nat.lt_succ_self n)) U β X i
-  rw [two_mul]
-  exact add_le_add (hsite x).1 ((hsite y).2 j)
+      retainedTripleResponseNorm U (fun _ ↦ 1) β X := by
+  have hfield := vectorBlockSpacing_mul_norm_le_landauFieldNorm U X i x
+  have hgrad := value_le_landauLocalHolderNorm (S := S) U (w := fun _ ↦ 1)
+    (fun _ ↦ one_pos) β (gradU (aC S) U X) (j, i) y
+  have hw : landauSiteWeight (S := S) (fun _ ↦ 1) y = 1 := rfl
+  rw [hw, one_mul] at hgrad
+  rw [WalkFamilies.vectorBlockSpacing_eq_sp, h.sc_eq] at hfield hgrad
+  exact add_le_add hfield hgrad
 
 namespace TwoRunStep
 
 variable {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers} (T : TwoRunStep hG ν)
 
-/-- The field and a forward difference on run B at the common spacing, for Supplement
-`eq:two-run-gradients` and the fine lattice hypothesis of `lem:artefact-increment`. -/
+/-- On run B, `a_n‖X_i(x)‖ + a_n²‖D_j X_i(y)‖ ≤ ‖X‖^B_{1,β₀}` at any two sites,
+for Supplement `eq:two-run-gradients` and `lem:artefact-increment`. -/
 theorem sample_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine))
     (i j : Fin 4) (x y : Site (SequenceAverages.N0 T.shift.fine)) :
     T.spacing * ‖X i x‖ + T.spacing ^ 2 * ‖Dfw (aC T.shift.fine) T.quadB.U j (X i) y‖ ≤
-      2 * T.normB X := by
+      T.normB X := by
   have h := sample_le_responseNorm T.isFullB T.quadB.U ν.β₀ X i j x y
   have hsp : sp T.shift.fine.L T.shift.fine.k (T.n + 1) = T.spacing := T.A.sp_shift T.n
   rwa [hsp] at h
 
-/-- The field and a forward difference on run A at the common spacing, for the averaged
-field in Supplement `lem:artefact-increment` and `prop:two-run-remainder`(ii). -/
+/-- On run A, `a_n‖Y_i(x)‖ + a_n²‖D_j Y_i(y)‖ ≤ ‖Y‖_{1,β}` at any two sites,
+as used for the averaged field in Supplement `lem:artefact-increment` and
+`prop:two-run-remainder`(ii). -/
 theorem sample_le_normA (Y : Form1 N (SequenceAverages.N0 T.A))
     (i j : Fin 4) (x y : Site (SequenceAverages.N0 T.A)) :
     T.spacing * ‖Y i x‖ + T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U j (Y i) y‖ ≤
-      2 * T.normA Y := by
+      T.normA Y := by
   exact sample_le_responseNorm T.isFullA T.quadA.U ν.β Y i j x y
 
 /-- The transported gradient increment on run B with exponent `β₀`, for Supplement
