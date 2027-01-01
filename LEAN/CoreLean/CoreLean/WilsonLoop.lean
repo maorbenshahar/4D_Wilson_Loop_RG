@@ -5172,6 +5172,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonome
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ChordDefect
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpIMul
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Trigonometric.ExpSubExp
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Affine
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.ChooseGeometric
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.IntGeometricTail
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecificLimits.Normed
