@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.CurrentLocality
 import CoreLean.WilsonLoop.Core.CurrentRemainderOn
 import CoreLean.WilsonLoop.Core.MovedAverageCurvature
@@ -336,21 +337,16 @@ private theorem exists_curl_cutoff
     · exact (congrArg ((χ x : ℂ) • ·) (hF x (hnear x hx) i j).2.1).trans (smul_neg _ _)
     · rw [hzero x hx, hzero x hx, neg_zero]
   · -- Extend the background only for estimating the norm.
-    let V : Config N (SequenceAverages.N0 T.A) :=
-      fun μ x ↦ if T.quadA.U μ x ∈ G.carrier then T.quadA.U μ x else 1
-    have hV : LatticeKappa.IsGField G V := by
-      intro μ x
-      unfold V
-      split
-      · assumption
-      · exact G.carrier.one_mem
+    let V := RetainedUnit.gExt G T.quadA.U
+    have hV : LatticeKappa.IsGField G V := RetainedUnit.gExt_isG G _
     have heq (x) (hx : T.A.ef x ∈ Y) (z) (hz : dinf z x ≤ T.A.L ^ T.n) (μ) :
         T.quadA.U μ z = V μ z := by
       obtain ⟨p, hp, hd⟩ := hnear x hx
       have hzx : dist (T.A.ef z) (T.A.ef x) ≤ T.spacing := by
         rw [dist_ef_eq, spacing, sp]
         exact mul_le_mul_of_nonneg_right (by exact_mod_cast hz) ha.le
-      exact (ite_eq_left (hU z ⟨p, hp, by linarith [dist_triangle (T.A.ef z) (T.A.ef x) p]⟩ μ)).symm
+      exact (RetainedUnit.gExt_eq (hU z
+        ⟨p, hp, by linarith [dist_triangle (T.A.ef z) (T.A.ef x) p]⟩ μ)).symm
     have hbound := holder_curl_le_of_split (T := T) (F := F) hV.gauge heq hM hB hE
       (fun x hx i j ↦ (hF x (hnear x hx) i j).2.2)
     have hcut := retainedTripleSetHolder_smul_le (S := T.A) (V := V) (w := fun _ ↦ 1)
