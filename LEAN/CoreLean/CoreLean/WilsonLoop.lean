@@ -4894,6 +4894,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.List.Range
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.SplitLengths
+public import CoreLean.WilsonLoop.ForMathlib.Data.Set.Countable
 public import CoreLean.WilsonLoop.ForMathlib.Data.Set.Piecewise
 public import CoreLean.WilsonLoop.ForMathlib.Data.Sym.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Data.ZMod.Basic
@@ -5804,6 +5805,7 @@ public import CoreLean.WilsonLoop.Proof.StepFunctionalSymm
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
+public import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 public import CoreLean.WilsonLoop.Proof.StepLoops
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
