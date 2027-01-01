@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.CarriedTail
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
@@ -589,6 +590,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- field of the support of a flat term of a chain run: the background, its regularity and the
   -- outer variables are those of the run, and the coefficient is that of `eq:new-per-insertion`
   have _ := @ParameterConstants.ChainRunSetting.TermField.perInsertion_le_of_madeSize.{0}
+  -- For `eq:new-per-insertion`, select the gauge before the block, test the Cauchy radius
+  -- at the field and apply the bound on the dependence set of the new deviation group.
+  have _ := @exists_comparisonGaugeNumbers
+  have _ := @ComparisonGaugeNumbers.isCauchyRadius_of_le
+  have _ := @ChainRunSetting.TermField.perInsertion_le_of_comparisonGauge.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
