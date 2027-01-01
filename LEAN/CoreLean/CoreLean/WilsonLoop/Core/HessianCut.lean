@@ -22,6 +22,7 @@ of the cut in the curvature part of Supplement `prop:form-defect`.
 
 ## Main statements
 
+* `hessBil_congr`: the Hessian form reads its entries on the plaquettes which meet the test only.
 * `hessTermBil_restrictOn_of_plaqIn`: a plaquette with its corners in `P` does not see the cut.
 * `hessBil_restrictOn_sub_eq_sum`: the change is the sum over the cut plaquettes.
 * `hessBil_restrictOn_sub_eq_pair1`: the change is the pairing with `cutHessianSource`.
@@ -66,6 +67,29 @@ theorem hessTermBil_comm (a : ℂ) (A F : Form1 N n) (U : Config N n) (μ ν : F
     hessTermBil a A F U μ ν x = hessTermBil a F A U μ ν x := by
   unfold hessTermBil
   rw [commPBil_comm, add_comm (D1 a U A μ ν x * D1 a U F μ ν x)]
+
+/-- **The Hessian form is local in its test** (Core `eq:hessian-form`, for the cut of Supplement
+`prop:form-defect`): both one-forms and the configuration may be changed if, on the four bonds of
+each plaquette, either the tests vanish or nothing changes. -/
+theorem hessBil_congr (a : ℂ) {A A' F F' : Form1 N n} {U U' : Config N n}
+    (H : ∀ μ ν x, μ < ν → (∀ κ z, Contains μ ν x κ z → F κ z = 0 ∧ F' κ z = 0) ∨
+      ∀ κ z, Contains μ ν x κ z → A κ z = A' κ z ∧ F κ z = F' κ z ∧ U κ z = U' κ z) :
+    hessBil a A F U = hessBil a A' F' U' := by
+  refine sum_congr rfl fun x _ ↦ sum_congr rfl fun μ _ ↦ sum_congr rfl fun ν _ ↦ ?_
+  split_ifs with hlt
+  swap
+  · rfl
+  have c₁ : Contains μ ν x μ x := .inl ⟨rfl, .inl rfl⟩
+  have c₂ : Contains μ ν x ν (x + unit n μ) := .inr ⟨rfl, .inl rfl⟩
+  have c₃ : Contains μ ν x μ (x + unit n ν) := .inl ⟨rfl, .inr rfl⟩
+  have c₄ : Contains μ ν x ν x := .inr ⟨rfl, .inr rfl⟩
+  rcases H μ ν x hlt with h | h
+  · rw [SFBounds.hessTermBil_zero a A F U (h _ _ c₁).1 (h _ _ c₂).1 (h _ _ c₃).1 (h _ _ c₄).1,
+      SFBounds.hessTermBil_zero a A' F' U' (h _ _ c₁).2 (h _ _ c₂).2 (h _ _ c₃).2 (h _ _ c₄).2]
+  · rw [hessTermBil_congr_forms a U (h _ _ c₁).1 (h _ _ c₂).1 (h _ _ c₃).1 (h _ _ c₄).1
+      (h _ _ c₁).2.1 (h _ _ c₂).2.1 (h _ _ c₃).2.1 (h _ _ c₄).2.1]
+    simp only [hessTermBil, D1, Dfw, pexp, plaq_eq, (h _ _ c₁).2.2, (h _ _ c₂).2.2,
+      (h _ _ c₃).2.2, (h _ _ c₄).2.2]
 
 /-- The term of a plaquette in Core `eq:hessian-form` is subtractive in its first one-form. -/
 theorem hessTermBil_sub_left (a : ℂ) (A A' F : Form1 N n) (U : Config N n) (μ ν : Fin 4)

@@ -1,8 +1,11 @@
 module
 
-public import CoreLean.QLieC
-public import CoreLean.WilsonLoop.Core.FormDefect
+public import CoreLean.WilsonLoop.Core.FormDefectAveraging
 public import CoreLean.WilsonLoop.Core.HessianCut
+import CoreLean.WilsonLoop.Core.AdStableCurves
+import CoreLean.WilsonLoop.Core.AverageDomain
+import CoreLean.WilsonLoop.Core.CurlAverage
+import CoreLean.WilsonLoop.Core.GradientAverage
 import CoreLean.WilsonLoop.Core.PullBackPairs
 import CoreLean.WilsonLoop.Core.RegularAverageField
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
@@ -68,13 +71,15 @@ theorem mem_boxR_of_boxBond {n h : ℕ} [NeZero n] {y z : Site n} {μ ρ : Fin 4
   ⟨⟨_, inBox_of_bmp hb.1, (StraightExtension.ofs_rep y h z).symm⟩,
     ⟨_, inBox_of_bmp hb.2, (StraightExtension.ofs_rep y h _).symm⟩⟩
 
+variable (N) in
 /-- **One average preserves the values in `𝔤ᶜ`, locally** (Core `prop:relative-average`(i), (vi)).
-There is `c > 0`, depending on `G` and `h` only, such that on a lattice with at least `4h + 4` sites
+There is `c > 0`, depending on `N` and `h` only, such that on a lattice with at least `4h + 4` sites
 per side `(Q(V)B)(κ, y) ∈ 𝔤ᶜ` if on the box of the bond `V` has its values in `G` and its
 plaquettes within `c` of `1` in the Hilbert–Schmidt norm, and `B` has its values in `𝔤ᶜ`.
-Nothing is assumed on `V` and `B` off the box. -/
-theorem exists_pos_Qstep_apply_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ}, 4 * h + 4 ≤ nn h m k j →
+Nothing is assumed on `V` and `B` off the box. The group need not be closed, since the adjoint
+action of `G` preserves `𝔤ᶜ`. -/
+theorem exists_pos_Qstep_apply_mem_lieC (h : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {G : GaugeGroup N}, G.LieInput → ∀ {m k j : ℕ}, 4 * h + 4 ≤ nn h m k j →
       ∀ {V : Config N (nn h m k j)} {B : Form1 N (nn h m k j)} {κ : Fin 4}
         {y : Site (nn h m k (j + 1))},
       (∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h κ κ) →
@@ -83,57 +88,36 @@ theorem exists_pos_Qstep_apply_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mat
       PlaqBoundHS V (boxR (up h m k j y) (loD h) (hiD h κ κ)) c →
       Qstep h m k j V B κ y ∈ G.lieC := by
   classical
-  have hG := GaugeGroup.lieInput_of_isClosed hGc
-  choose c hc hmem using fun μ : Fin 4 ↦ relative_average_lieC G hGc h μ
-  refine ⟨univ.inf' univ_nonempty c, (lt_inf'_iff _).2 fun μ _ ↦ hc μ, ?_⟩
-  intro m k j hn V B κ y hV hp
+  obtain ⟨c, hc, hsmall⟩ := exists_axialGauge_threshold N h one_pos
+  refine ⟨c, hc, ?_⟩
+  intro G hG m k j hn V B κ y hV hp
+  have hω := (hsmall c hc.le le_rfl).2
+  have hloop : Real.sqrt N * (4 * (2 * h + 1) ^ 2 * c) ≤ 1 / 32 := by linarith
   have h0 : (0 : Mat) ∈ G.lieC := (GaugeGroup.mem_lieCSubmodule hG).1 (zero_mem _)
   set R := boxR (up h m k j y) (loD h) (hiD h κ κ)
   -- outside the box the configuration and the form may be replaced by `1` and `0`
   let W : Config N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then V ρ z else 1
-  let B' : Form1 N (nn h m k j) := Form1.restrictOn (· ∈ R) B
+  have hWV (ρ z) (hz : z ∈ R ∧ z + unit _ ρ ∈ R) : W ρ z = V ρ z := ite_eq_left hz
   have hW : LatticeKappa.IsGField G W := fun ρ z ↦ by
     unfold W
     split_ifs with hz
     exacts [(hV ρ z hz.1 hz.2).1, one_mem _]
-  have hB' : ∀ ρ z, B' ρ z ∈ G.lieC :=
-    Form1.ValuedIn.restrictOn_apply_mem (fun ρ z h₁ h₂ ↦ (hV ρ z h₁ h₂).2) h0
-  have hpW (μ' ν' z) (hz : PlaqIn R μ' ν' z) :
-      hs (((plaq W μ' ν' z : GLN) : Mat) - 1) ≤ univ.inf' univ_nonempty c := by
-    have hz' := hz
-    obtain ⟨h₀, h₁, h₂, h₃⟩ := hz'
-    have h₃' : z + unit _ ν' + unit _ μ' ∈ R := by rwa [add_right_comm]
-    have e : plaq W μ' ν' z = plaq V μ' ν' z := by
-      simp only [plaq_eq, W, h₀, h₁, h₂, h₃, h₃', and_self, ite_true]
-    rw [e]
-    exact hp μ' ν' z hz
-  have e : Qstep h m k j V B κ y = Qlin W (up h m k j y) κ h B' := by
+  have hP : PlaqBoundHS W R c := plaqBoundHS_congr hp hWV
+  have hP₀ := hP.mono (regB_subset_boxR (up h m k j y) κ) le_rfl
+  have hP₁ := hP.mono (regB_cPlus_subset_boxR (up h m k j y) κ) le_rfl
+  have hl : LoopsIn (fun U ↦ ‖(U : Mat) - 1‖ ≤ 1 / 32) W (up h m k j y) κ h :=
+    (loopsIn_of_plaqBoundHS hW.gauge hc.le (hP.mono (Set.union_subset (regB_subset_boxR _ κ)
+      (regB_cPlus_subset_boxR _ κ)) le_rfl)).mono fun U hU ↦ hU.trans hloop
+  have e : Qstep h m k j V B κ y = Qlin W (up h m k j y) κ h (Form1.restrictOn (· ∈ R) B) := by
     rw [Qstep_apply]
     exact Qlin_congr (by omega)
-      (fun ρ z hb ↦ (ite_eq_left (mem_boxR_of_boxBond hb)).symm)
+      (fun ρ z hb ↦ (hWV ρ z (mem_boxR_of_boxBond hb)).symm)
       fun ρ z hb ↦ (Form1.restrictOn_apply_of_mem B (mem_boxR_of_boxBond hb)).symm
-  rw [e, Qlin, smul_apply, ← GaugeGroup.mem_lieCSubmodule hG]
-  refine Submodule.smul_mem _ _ (QLieC.fderiv_mem_of_eventually _ _ _ ?_)
-  have hsmall : ∀ᶠ t : ℂ in 𝓝 0,
-      ‖t‖ * ‖restrictF B' (InBoxB (up h m k j y) h κ)‖ < c κ := by
-    have ht : Tendsto (fun t : ℂ ↦ ‖t‖ * ‖restrictF B' (InBoxB (up h m k j y) h κ)‖) (𝓝 0)
-        (𝓝 (‖(0 : ℂ)‖ * ‖restrictF B' (InBoxB (up h m k j y) h κ)‖)) :=
-      (continuous_norm.mul continuous_const).tendsto 0
-    rw [norm_zero, zero_mul] at ht
-    exact ht (Iio_mem_nhds (hc κ))
-  filter_upwards [hsmall] with t ht
-  have hr : restrictF (t • B') (InBoxB (up h m k j y) h κ) =
-      t • restrictF B' (InBoxB (up h m k j y) h κ) := by
-    funext ρ z
-    simp only [restrictF, Pi.smul_apply]
-    split_ifs <;> simp
-  have hW₀ := hmem κ W hW hn (up h m k j y) (univ.inf' univ_nonempty c) 0
-    ((lt_inf'_iff _).2 fun μ _ ↦ hc μ).le le_rfl (inf'_le _ (mem_univ κ)) (hc κ).le hpW 0
-    (fun _ _ ↦ h0) (fun _ _ _ ↦ by simp) (t • B')
-    (fun ρ z ↦ (GaugeGroup.mem_lieCSubmodule hG).1
-      (Submodule.smul_mem _ t ((GaugeGroup.mem_lieCSubmodule hG).2 (hB' ρ z))))
-    (by rwa [hr, norm_smul])
-  rwa [AverageHolo.moveC_zero, ← GaugeGroup.mem_lieCSubmodule hG] at hW₀
+  rw [e, ← GaugeGroup.mem_lieCSubmodule hG]
+  exact Qlin_mem_of_adStabilizer
+    (fun ρ z ↦ GaugeGroup.carrier_le_adStabilizer_lieC hG (hW ρ z))
+    (Form1.ValuedIn.restrictOn_apply_mem (fun ρ z h₁ h₂ ↦ (hV ρ z h₁ h₂).2) h0)
+    (goodAt_of_plaqBoundHS hW.gauge hP₀ hω) (goodAt_of_plaqBoundHS hW.gauge hP₁ hω) hl
 
 /-- **The transpose of the first average**: a source on the lattice of run A, paired with `Q₁F`, is
 the transposed average of this source on the lattice of run B, paired with `F` (the duality of
@@ -166,14 +150,16 @@ local notation "V₁" => Mcfg (hS S) S.mT (S.k + 1) (fun _ ↦ True) logM 0 U
 local notation "Q₁" => Qstep (hS S) S.mT (S.k + 1) 0 U
 local notation "e₁" => nn_succ_succ (hS S) S.mT S.k 0
 
+variable (N) in
 /-- **The cut average preserves the values in `𝔤ᶜ`** (Core `prop:relative-average`(vi), for
-Supplement `def:two-local-sequences`(iv)). There is `c > 0`, depending on `G` and `L = 2h + 1`
+Supplement `def:two-local-sequences`(iv)). There is `c > 0`, depending on `N` and `L = 2h + 1`
 only, such that, if the finest lattice of run B has at least `4h + 4` sites per side, it suffices
 that on the boxes of the uncut bonds `U` has its values in `G` and its
 plaquettes within `c` of `1` in the Hilbert–Schmidt norm, and that `F` has its values in
 `𝔤ᶜ`. -/
-theorem exists_pos_restrictQ_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ {S : SeqDom} (s : S.IsLocalShift), S.L = L →
+theorem exists_pos_restrictQ_mem_lieC (L : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {G : GaugeGroup N}, G.LieInput →
+      ∀ {S : SeqDom} (s : S.IsLocalShift), S.L = L →
       4 * hS S + 4 ≤ SequenceAverages.N0 s.fine →
       ∀ {U : Config N (SequenceAverages.N0 s.fine)} {F : Form1 N (SequenceAverages.N0 s.fine)},
       (∀ κ (y : Site (nn (hS S) S.mT (S.k + 1) 1)),
@@ -184,20 +170,26 @@ theorem exists_pos_restrictQ_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats)
             z + unit _ ρ ∈ boxR (up (hS S) S.mT (S.k + 1) 0 y) (loD (hS S)) (hiD (hS S) κ κ) →
               U ρ z ∈ G.carrier ∧ F ρ z ∈ G.lieC) →
       ∀ μ x, s.restrictQ U F μ x ∈ G.lieC := by
-  obtain ⟨c, hc, H⟩ := exists_pos_Qstep_apply_mem_lieC G hGc ((L - 1) / 2)
+  obtain ⟨c, hc, H⟩ := exists_pos_Qstep_apply_mem_lieC N ((L - 1) / 2)
   refine ⟨c, hc, ?_⟩
-  rintro S s rfl hn U F hU μ x
+  rintro G hG S s rfl hn U F hU μ x
   by_cases hb : (μ, x) ∈ Form1.bondsIn (· ∈ s.dir)
   · obtain ⟨y, rfl⟩ : ∃ y, Site.cast (nn_succ_succ (hS S) S.mT S.k 0) y = x :=
       ⟨x.cast (nn_succ_succ (hS S) S.mT S.k 0).symm, Site.cast_cast_symm _ x⟩
     have hQ := (s.restrictQ_apply U F hb.1 hb.2).trans (s.firstQ_apply_cast U F μ y)
     have h := hU μ y hb.1 (by rw [Site.cast_add_unit]; exact hb.2)
-    exact Set.mem_of_eq_of_mem hQ (H hn h.2 h.1)
+    exact Set.mem_of_eq_of_mem hQ (H hG hn h.2 h.1)
   · have h0 : s.restrictQ U F μ x = 0 := Form1.restrictOn_apply_of_notMem _ hb
-    rw [h0, ← GaugeGroup.mem_lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)]
+    rw [h0, ← GaugeGroup.mem_lieCSubmodule hG]
     exact zero_mem _
 
 /-! ## The curvature part -/
+
+/-- The curvature part, using the projected operator of Core `lem:hessian`(ii). -/
+def curvaturePart [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
+    (F A : Form1 N (SequenceAverages.N0 s.fine)) : ℂ :=
+  pairForm1 (aC S) (s.restrictQ U F) (hessOp' (aC S) hG V (s.restrictQ U A)) -
+    pairForm1 (aC s.fine) F (hessOp' (aC s.fine) hG U A)
 
 /-- **The curvature part is a difference of Hessian forms** (Supplement `prop:form-defect`, from
 Core `lem:hessian`(ii), `eq:hessian-form`): the projection in the operator `Δ'` is not seen by a

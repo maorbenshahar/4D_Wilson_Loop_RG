@@ -1519,6 +1519,7 @@ public import CoreLean.WilsonLoop.Core.FormDefectAveragingBound
 public import CoreLean.WilsonLoop.Core.FormDefectCurl
 public import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 public import CoreLean.WilsonLoop.Core.FormDefectCurvature
+public import CoreLean.WilsonLoop.Core.FormDefectCurvatureSources
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 public import CoreLean.WilsonLoop.Core.FormGalerkinSources
 public import CoreLean.WilsonLoop.Core.FormMove

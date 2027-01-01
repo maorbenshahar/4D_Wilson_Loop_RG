@@ -1061,6 +1061,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_curvature_term : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.curvaturePart_eq_add_cut
   have _ := @norm_cutHessianSource_le
   have _ := @cutHessianSource_eq_zero
+  -- The sources of the curvature part for a field which is small on a region only.
+  have _ := @hessBil_congr
+  have _ := @MultiscaleAverages.exists_isUnitaryExtension
+  have _ := @MultiscaleAverages.IsUnitaryExtension.hessBil_defect_eq
+  have _ := @MultiscaleAverages.IsUnitaryExtension.exists_norm_cutSource_le
+  have _ := @MultiscaleAverages.IsUnitaryExtension.exists_norm_add_mul_norm_le
+  have _ := @Lattices.SeqDom.IsLocalShift.curvaturePart_eq_sources
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_curvatureSources_of_margin
   trivial
 
 /-- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`. -/

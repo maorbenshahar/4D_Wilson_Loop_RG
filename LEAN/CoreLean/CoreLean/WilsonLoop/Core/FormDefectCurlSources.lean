@@ -185,13 +185,13 @@ theorem mem_cast_dir_of_dinf_up (hh : 4 ≤ hS S) (hR : S.L ≤ S.R * S.L ^ S.mM
 
 /-- **The unitary extension from the collar of the cut-off domain** (Supplement
 `def:two-local-sequences`(iii)): a field which is small on a margin of ten spacings of the last
-layer around the first domain of run B. -/
+layer around the first domain of run B. The set of agreement is the whole region of smallness. -/
 theorem exists_isCollarExtension [NeZero N] {G : GaugeGroup N} {j : ℕ} {Q : Set F₀}
     {U : Config N (SequenceAverages.N0 s.fine)} {α : ℝ} (hj : 1 ≤ j) (hα : α ≤ 2)
     (hs : SmallOn G s.fine j Q U α 0)
     (hQ : ∀ t ∈ s.E, ∀ z, dist (s.fine.ef z) t ≤ 10 * sp S.L s.fine.k (j + 1) → z ∈ Q) :
-    ∃ U' Y, IsCollarExtension (h := hS S) (m := S.mT) (k := S.k + 1) (j := 0) U U' (W₁ U) D₁ Y
-      (6 * α / ((S.L : ℝ) ^ j) ^ 2) := by
+    ∃ U' Y, (∀ z, z ∈ Y ↔ z ∈ Q) ∧ IsCollarExtension (h := hS S) (m := S.mT) (k := S.k + 1)
+      (j := 0) U U' (W₁ U) D₁ Y (6 * α / ((S.L : ℝ) ^ j) ^ 2) := by
   classical
   have hP := hs.plaqBoundHS_of_le hα
   rw [show (2 : ℝ) + 2 * 2 = 6 by norm_num] at hP
@@ -200,7 +200,9 @@ theorem exists_isCollarExtension [NeZero N] {G : GaugeGroup N} {j : ℕ} {Q : Se
   have heq : EqOnBondsIn (univ.filter (· ∈ Q)) U U' := fun b hb ↦ by
     obtain ⟨h₁, h₂⟩ := mem_bondsIn.1 hb
     exact (he b.1 b.2 (mem_filter.1 h₁).2 (mem_filter.1 h₂).2).symm
-  refine ⟨U', univ.filter (· ∈ Q), heq, hU'.gauge, ?_, fun w hw x hx ↦ ?_, fun w hw κ ↦ ?_⟩
+  refine ⟨U', univ.filter (· ∈ Q), fun z ↦ ?_, heq, hU'.gauge, ?_,
+    fun w hw x hx ↦ ?_, fun w hw κ ↦ ?_⟩
+  · exact ⟨fun h ↦ (mem_filter.1 h).2, fun h ↦ mem_filter.2 ⟨mem_univ _, h⟩⟩
   · exact (plaqBoundHS_congr hP fun μ x hx ↦ he μ x hx.1 hx.2).mono hQ'.le le_rfl
   · refine mem_filter.2 ⟨mem_univ _, hQ _ ((s.mem_cast_dir_iff w).1 hw) x ?_⟩
     have hL : (3 : ℝ) ≤ S.L := by exact_mod_cast S.three_le_L
@@ -272,7 +274,7 @@ theorem exists_curlSources_of_margin [NeZero N] (h : ℕ) (hh : 4 ≤ h) :
   have hα₁ : α ≤ 1 := min_le_left ..
   have hL : S.L = 2 * hS S + 1 := L_eq S
   have hL₁ : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
-  obtain ⟨U', Y, H⟩ := s.exists_isCollarExtension hj (hα₁.trans one_le_two) hs hQ
+  obtain ⟨U', Y, -, H⟩ := s.exists_isCollarExtension hj (hα₁.trans one_le_two) hs hQ
   have hk : 0 < S.k + 1 := Nat.succ_pos _
   have hsize : 16 * hS S + 5 ≤ nn (hS S) S.mT (S.k + 1) 0 := by
     rw [nn_succ _ _ _ 0 hk]

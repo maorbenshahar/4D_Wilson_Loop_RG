@@ -436,7 +436,7 @@ theorem exists_realPlaquetteBounds_of_Mcfg (N h : ℕ) [NeZero N] :
 
 /-- The two component estimates before collecting constants in Supplement `lem:curvature-term`.
 Both transpose bounds read only boxes containing the queried site. The forward
-estimate reads the same box, so a radius of `2a₀` suffices here. -/
+estimate reads the same box, so a radius of `2L - 1` fine steps suffices here. -/
 theorem exists_norm_realSourceOn_le (N h : ℕ) :
     ∃ c C D : ℝ, 0 < c ∧ 0 ≤ C ∧ 0 ≤ D ∧
     ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
@@ -445,8 +445,8 @@ theorem exists_norm_realSourceOn_le (N h : ℕ) :
     ∀ {a : ℂ} {ω ω' M P : ℝ} {Ω : Set (Site (nn h m k j))} {s : Site (nn h m k j)}
       {B : Form1 N (nn h m k j)}, a ≠ 0 → 0 ≤ ω → ω ≤ c → 0 ≤ M → 0 ≤ P →
     PlaqBoundHS V Ω ω → RealPlaquetteBounds hj V V' Ω s ω' →
-    (∀ ρ z, Blocks.dinf z s ≤ 2 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 2 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * h + 1 → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * h + 1 → ‖gradU a V B q z‖ ≤ P) →
     ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ ≤
         (Real.sqrt N * ω') ^ 2 / 2 * (C * ω * ‖a‖⁻¹ * M + 2 * P) +
         (Real.sqrt N * ω) ^ 2 / 2 * (2 * P) ∧
@@ -469,8 +469,8 @@ theorem exists_norm_realSourceOn_le (N h : ℕ) :
     have hf : PlaqBoundHS V (boxR (up h m k j y) (loD h) (hiD h κ τ)) ω :=
       fun ρ σ z hz ↦ hp ρ σ z (hz.mono hsub)
     exact ⟨hf, eκ, eτ, H hj hn hV hV' a hne hω hωc hM hP hf eκ eτ hq
-      (fun ρ z hz _ ↦ hB ρ z (dinf_le_of_mem_plaqBox hz hs))
-      (fun z hz q ↦ hg q z (dinf_le_of_mem_plaqBox hz.1 hs))⟩
+      (fun ρ z hz _ ↦ hB ρ z (dinf_le_four_mul_add_one_of_mem_plaqBox hz hs))
+      (fun z hz q ↦ hg q z (dinf_le_four_mul_add_one_of_mem_plaqBox hz.1 hs))⟩
   constructor
   · unfold realSource1On
     split_ifs with hin
@@ -547,7 +547,8 @@ private theorem shell_size (hh : 1 ≤ h) (hm : 2 ≤ m + (k - j)) : 4 * h + 4 �
 /-- **Supplement `lem:curvature-term`, the real part at a bond.** For a fixed coarse
 plaquette factor `K` (of order `L²` in the proof), the threshold and constant depend only
 on `N, L, K`. The variable `J` is the shared spacing `a_j`, and `a` is the extra fine
-spacing. The local upper bounds `M, P` may be taken to be the suprema within `4a₀`.
+spacing. The local upper bounds `M, P` may be taken to be the suprema within `2L - 1`
+fine steps, less than the radius `4a₀` of the source.
 The shell range includes `ℓ = a`. -/
 theorem exists_realSourceOn_shell_bound_of_bounds (N h : ℕ) (K : ℝ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 2 ≤ m + (k - j) →
@@ -558,8 +559,8 @@ theorem exists_realSourceOn_shell_bound_of_bounds (N h : ℕ) (K : ℝ) (hh : 1 
     0 ≤ α → α ≤ c → 0 ≤ M → 0 ≤ P →
     PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
     RealPlaquetteBounds hj V V' Ω s (K * (6 * α * (a / J) ^ 2)) →
-    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * h + 1 → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * h + 1 → ‖gradU a V B q z‖ ≤ P) →
     ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ + ℓ * ‖realSource0On hj a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨c, C, D, hc, hC, hD, H⟩ := exists_norm_realSourceOn_le N h
@@ -595,14 +596,15 @@ theorem exists_realSourceOn_shell_bound_of_bounds (N h : ℕ) (K : ℝ) (hh : 1 
       _ = _ := by ring
   have bounds := H hj hn hV hV' (a := a) (B := B) (by exact_mod_cast ha.ne') hω
     (hωc.trans (min_le_left _ _)) hM hP hp hb
-    (fun ρ z hz ↦ hB ρ z (by omega)) (fun q z hz ↦ hg q z (by omega)) μ ν
+    hB hg μ ν
   rw [Complex.norm_real, Real.norm_of_nonneg ha.le] at bounds
   exact collect_real_bounds hC hD hL₀ hω ha hℓ hM hP (by positivity) hscale hsmall
     bounds.1 bounds.2
 
 /-- **Supplement `lem:curvature-term`, real part including the extra shell `ℓ = a`.**
 Core `prop:regular-averages` supplies the coarse plaquette bound, so the threshold
-and constant depend only on `N, L`. The upper bounds `M, P` are local to radius `4a₀`. -/
+and constant depend only on `N, L`. The upper bounds `M, P` are local to a radius
+of `2L - 1` fine steps, less than the `4a₀` of the source. -/
 theorem exists_realSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ} (hj : j < k), 2 ≤ m + (k - j) →
     ∀ {V : Config N (nn h m k j)} {V' : Config N (nn h m k (j + 1))},
@@ -613,8 +615,8 @@ theorem exists_realSourceOn_shell_bound (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     PlaqBoundHS V Ω (6 * α * (a / J) ^ 2) →
     (∀ ρ z, RegB (up h m k j z) h ⊆ Ω → RegB (up h m k j (z + unit _ ρ)) h ⊆ Ω →
       V' ρ z = Mcfg h m k (fun _ ↦ True) (fun W ↦ LogM W.val) j V ρ z) →
-    (∀ ρ z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖B ρ z‖ ≤ M) →
-    (∀ q z, Blocks.dinf z s ≤ 4 * (2 * h + 1) → ‖gradU a V B q z‖ ≤ P) →
+    (∀ ρ z, Blocks.dinf z s ≤ 4 * h + 1 → ‖B ρ z‖ ≤ M) →
+    (∀ q z, Blocks.dinf z s ≤ 4 * h + 1 → ‖gradU a V B q z‖ ≤ P) →
     ∀ μ ν, ‖realSource1On hj a V V' B Ω μ ν s‖ + ℓ * ‖realSource0On hj a V V' B Ω ν s‖ ≤
       C * (α * ((2 * h + 1 : ℕ) * a * ℓ / J ^ 2)) * (P + ℓ⁻¹ * M) := by
   obtain ⟨d, hd, hreg⟩ := exists_realPlaquetteBounds_of_Mcfg N h
