@@ -4249,6 +4249,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
+public import CoreLean.WilsonLoop.Core.TwoRunScalarPairing
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
