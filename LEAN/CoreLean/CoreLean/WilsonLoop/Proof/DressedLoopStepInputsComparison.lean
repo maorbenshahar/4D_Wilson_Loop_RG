@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
@@ -57,6 +58,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
+  -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
+  have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   trivial
