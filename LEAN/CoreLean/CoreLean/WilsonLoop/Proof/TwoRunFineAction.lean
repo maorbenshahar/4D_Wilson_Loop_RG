@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
@@ -44,6 +45,13 @@ potentials, the parameter fields and the functions `f_□` of the cubes of the t
   from `L`, `G`, `β`, `M_w` and `κ₁`, with `M_w` at a lower bound which depends on `L`, `G` and `β`;
   with this choice the constants depend on `L`, `G`, `β` and `κ₁` only.  The number `ν.γ` is the
   threshold of the local domains, and the size of the second entry is the field `TwoRunData.γ`.
+* **The numbers of the linearising map.**  The theorems which involve the linearising maps `𝖣` of
+  the two runs assume `ν.IsLinearising hG`: `c_□` is below the threshold of the remainder rows, and
+  `a₃` below the radius of Core `prop:linearising-pair` at the bound `B_s`.  The source chooses its
+  numbers so (`def:two-run-step`(i), the proof of `lem:two-run-linearising`), and
+  `exists_twoRunNumbers_isLinearising` states that there are such numbers.  For other `ν` the
+  function `ParameterFamilies.linearise` is some solution in the ball of radius `a₃`, which need not
+  be the analytic one.
 * **The domains of `prop:two-run-gradients`.**  The representation and the bounds of the sources are
   stated in `Y(σ)` (`HasGradientSources`, `HasGradientBounds`), and their versions near `Z(σ)`,
   which the comparison of the two runs reads, are derived (`HasGradientSources.runA_of_dist`,
@@ -115,7 +123,7 @@ theorem exists_hasCloseOperators :
 variable (hG ν) in
 /-- **The gradients of the two runs in divergence form**, Supplement `prop:two-run-gradients`, the
 representation `eq:gradient-representation`. -/
-theorem exists_hasGradientSources (hGc : IsClosed G.mats) :
+theorem exists_hasGradientSources (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r → ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
       T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
@@ -130,7 +138,7 @@ theorem exists_hasGradientSources (hGc : IsClosed G.mats) :
 variable (hG ν) in
 /-- **The bounds of the gradients of the two runs**, Supplement `prop:two-run-gradients`,
 `eq:two-run-gradients`. -/
-theorem exists_hasGradientBounds (hGc : IsClosed G.mats) :
+theorem exists_hasGradientBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
@@ -142,7 +150,7 @@ theorem exists_hasGradientBounds (hGc : IsClosed G.mats) :
 variable (hG ν) in
 /-- **The difference of the gradients of the two runs is a small source**, Supplement
 `prop:two-run-gradients`, `eq:two-run-gradient-triple`. -/
-theorem exists_hasGradientDefect (hGc : IsClosed G.mats) :
+theorem exists_hasGradientDefect (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
@@ -178,15 +186,15 @@ variable (hG ν) in
 `1`-form `A'` of run B with values in `𝔤` and `r = ‖A'‖^B_{1,β₀} ≤ r_g`, the gradients
 `𝖭^B(A')` and `𝖭^A(A'')` are in divergence form with sources of the size `α + γ + r`, and the
 sources differ by a source of the size `ε_n (α + γ + r)`. -/
-theorem exists_hasCloseGradients (hGc : IsClosed G.mats) :
+theorem exists_hasCloseGradients (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ r > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ r →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r → T.HasCloseGradients Yc σ s A' C := by
-  obtain ⟨r₁, hr₁, H₁⟩ := exists_hasGradientSources hG ν hGc
-  obtain ⟨r₂, hr₂, C₂, hC₂, H₂⟩ := exists_hasGradientBounds hG ν hGc
-  obtain ⟨r₃, hr₃, C₃, hC₃, H₃⟩ := exists_hasGradientDefect hG ν hGc
+  obtain ⟨r₁, hr₁, H₁⟩ := exists_hasGradientSources hG ν hGc hν
+  obtain ⟨r₂, hr₂, C₂, hC₂, H₂⟩ := exists_hasGradientBounds hG ν hGc hν
+  obtain ⟨r₃, hr₃, C₃, hC₃, H₃⟩ := exists_hasGradientDefect hG ν hGc hν
   refine ⟨min r₁ (min r₂ r₃), lt_min hr₁ (lt_min hr₂ hr₃), max C₂ C₃, le_max_of_le_left hC₂, ?_⟩
   intro T hT Yc σ s hs hre A' hA' hr
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
@@ -239,7 +247,7 @@ theorem exists_fieldB_mem_lie :
 variable (hG ν) in
 /-- **The residual**, Supplement `eq:parameter-residual`: the averaged field of run B is the
 function of run A with the source term `𝔣^A - R`, and `‖R‖_{1,β} ≤ C ε_n (α + γ + ‖𝔟‖)`. -/
-theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) :
+theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
@@ -329,14 +337,14 @@ variable (hG ν) in
 `α + γ ≤ c_pf` and `𝔟` with values in `𝔤` and `‖𝔟‖_{∞,(-1)} ≤ c_pf`, the averaged field
 `Y(𝓗^B)` of run B and the field `𝓗^A` of run A differ by at most `C_pf ε_n (α + γ + ‖𝔟‖)` in the
 norm `‖·‖_{1,β}`. -/
-theorem exists_hasCloseFields (hGc : IsClosed G.mats) :
+theorem exists_hasCloseFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
       T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c → T.HasCloseFields Yc σ s 𝔟 C := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normB_fieldB_le hG ν
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_fieldB hG ν hGc
-  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_averagedField_eq_solutionAt hG ν hGc
+  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_averagedField_eq_solutionAt hG ν hGc hν
   obtain ⟨c₄, hc₄, C₄, hC₄, H₄⟩ := exists_normA_solutionAt_sub_le hG ν
   obtain ⟨c₅, hc₅, H₅⟩ := exists_fieldB_mem_lie hG ν
   refine ⟨min c₅ (min c₁ (min c₂ (min c₃ (min c₄ (c₄ / (2 * (C₃ + 1))))))), by positivity,
@@ -430,7 +438,8 @@ variable (hG ν) in
 /-- **The cube function `Φ^A_□` is Lipschitz at the parameter fields**, Supplement
 `prop:two-run-remainder`(ii) (the proof of Core `lem:remainder-local`), for the difference of
 `Y(𝓗^B)` and `𝓗^A`. -/
-theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mats) :
+theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
@@ -440,7 +449,7 @@ theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mat
           T.quadA.U (a0 T.A) (T.averagedField Yc σ s 𝔟) -
             T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
           C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε := by
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasCloseFields hG ν hGc
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasCloseFields hG ν hGc hν
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_normA_fieldA_le hG ν
   obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_norm_phiBox_sub_le hG ν hGc
   refine ⟨min c₁ (min c₂ (min c₃ (c₃ / (2 * (C₁ + C₂ + 1))))), by positivity, C₃ * c₃,
@@ -483,7 +492,7 @@ theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mat
 variable (hG ν) in
 /-- **Supplement `prop:two-run-remainder`(ii), the functions of the cubes of two runs at real
 arguments**: `|f^B_□(s; 𝔟) - f^A_□(s; 𝔟)| ≤ C_rr M⁴ ε_n`. -/
-theorem exists_norm_cubeAction_sub_le (hGc : IsClosed G.mats) :
+theorem exists_norm_cubeAction_sub_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
@@ -494,7 +503,7 @@ theorem exists_norm_cubeAction_sub_le (hGc : IsClosed G.mats) :
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ :=
     exists_norm_cubeAction_sub_phiBox_averagedField_le hG ν hGc
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ :=
-    exists_norm_phiBox_averagedField_sub_cubeAction_le hG ν hGc
+    exists_norm_phiBox_averagedField_sub_cubeAction_le hG ν hGc hν
   refine ⟨min c₁ c₂, lt_min hc₁ hc₂, C₁ + C₂, add_nonneg hC₁ hC₂, ?_⟩
   intro T hT Yc σ s 𝔟 h𝔟 hle q k
   obtain ⟨hT₁, hT₂⟩ := le_min_iff.1 hT
@@ -507,7 +516,7 @@ variable (hG ν) in
 /-- **Supplement `prop:two-run-remainder`(iii), the functions of the cubes of two runs at complex
 arguments**: for `|s(Δ)| ≤ ¼ e^{κ₁}` and `𝔟` with values in `𝔤ᶜ`, `‖𝔟‖ ≤ ¼ c_rr`, the difference is
 at most `C_rr M⁴ ε_n^{θ_c}`, by (ii) and `lem:two-constants-real`. -/
-theorem exists_norm_cubeAction_sub_le_complex (hGc : IsClosed G.mats) :
+theorem exists_norm_cubeAction_sub_le_complex (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
@@ -517,7 +526,7 @@ theorem exists_norm_cubeAction_sub_le_complex (hGc : IsClosed G.mats) :
         ‖T.famB.cubeAction Yc σ s T.quadB k 𝔟 -
           T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
             C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε ^ Complex.twoConstantsExponent := by
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_norm_cubeAction_sub_le hG ν hGc hν
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_norm_cubeAction_le hG ν hGc
   have hN : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (Nat.one_le_cast.2 (NeZero.pos N))
   have hE := Real.exp_pos (112 * ν.κfam)
