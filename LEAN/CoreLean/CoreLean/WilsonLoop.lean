@@ -4111,6 +4111,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
+public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunStep
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps

@@ -77,6 +77,7 @@ import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
+import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
@@ -319,6 +320,9 @@ theorem twoRunInputs_two_run_linearising : True := by
   -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.
   have _ := @TwoRunStep.linearise_unshift_shiftedArgument_of_remainder
   have _ := @TwoRunStep.exists_val_eq_averagedField
+  -- The bounds of `e_T(A')` and of `ν^B - Q^A r₁` by the norms of `ν^B`, `r₁` and `Q^A r₁`.
+  have _ := @TwoRunStep.HasCloseOperators.normA_shiftError_le
+  have _ := @TwoRunStep.layerNorm_shiftedLinearise_le
   trivial
 
 namespace ParameterConstants.TubeSetting
