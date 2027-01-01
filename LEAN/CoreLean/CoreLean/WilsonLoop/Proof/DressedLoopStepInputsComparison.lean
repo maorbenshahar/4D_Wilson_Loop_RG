@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
@@ -64,6 +65,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- Decay of the initial polynomial from `b₁` to `l` in Supplement `lem:young-constants`.
+  have _ := @ComparisonScales.eventually_le_of_contraction
   -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
   have _ := @EndpointComparison.exists_recent_max
   have _ := @EndpointComparison.exists_of_max_le
