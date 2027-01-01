@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 import CoreLean.WilsonLoop.Core.FormGalerkin
+import CoreLean.WilsonLoop.Core.FormGalerkinSources
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
@@ -245,6 +246,8 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 theorem twoRunInputs_shell_reduction : True := by
   have _ := @IsShellDist.sum_mul_defect_le.{0}
   -- Supplement `prop:form-galerkin` on the two local sequences.
+  have _ := @Lattices.SeqDom.IsLocalShift.HasFormDefectSources.hasCompressedFormSources
+  have _ := @exists_formGalerkin_inputs
   have _ := @exists_formGalerkin_bound
   trivial
 

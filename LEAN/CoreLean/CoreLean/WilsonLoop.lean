@@ -1265,6 +1265,7 @@ public import CoreLean.WilsonLoop.Core.DeviationTestSetting
 public import CoreLean.WilsonLoop.Core.DifferencesOneMap
 public import CoreLean.WilsonLoop.Core.DifferencesPlaneWave
 public import CoreLean.WilsonLoop.Core.DinfShellCount
+public import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
@@ -1512,6 +1513,7 @@ public import CoreLean.WilsonLoop.Core.FormDefectCurl
 public import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 public import CoreLean.WilsonLoop.Core.FormDefectCurvature
 public import CoreLean.WilsonLoop.Core.FormGalerkin
+public import CoreLean.WilsonLoop.Core.FormGalerkinSources
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
 public import CoreLean.WilsonLoop.Core.FormPullback
