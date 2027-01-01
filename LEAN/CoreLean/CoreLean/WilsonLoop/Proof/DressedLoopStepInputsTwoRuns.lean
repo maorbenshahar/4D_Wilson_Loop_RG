@@ -81,6 +81,7 @@ import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
+import CoreLean.WilsonLoop.Proof.MarkedStageCoordinate
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
@@ -409,6 +410,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- where the change of variables stops, for `prop:two-run-density-operation` and
   -- `prop:two-run-stopping`.
   have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_prefix_le
+  -- Supplement `eq:excess-tests`. The logarithmic coordinate in the shell is the variable of
+  -- integration at the marked stage even where its sharp test fails (Core `eq:stage-jacobian`).
+  have _ := @MinimiserConstants.IsStageNumbers.stageCoordinate_eq_of_stageStep_mem
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
   -- averages of the two runs over the same Haar variables, with equal transports in the gauge
   -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
