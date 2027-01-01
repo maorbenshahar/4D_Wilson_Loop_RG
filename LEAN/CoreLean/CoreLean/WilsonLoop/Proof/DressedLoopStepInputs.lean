@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.CarriedTail
+import CoreLean.WilsonLoop.Proof.CommonTopStep
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
@@ -626,6 +627,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_averages : True := b
   have _ := @ChainRunSetting.TermField.isMinimal_restrict_backgroundField
   have _ := @ChainRunSetting.TermField.backgroundField_averages_eq
   have _ := @PreCouplingConstants.eventually_flatData_le
+  -- Choose the old index before varying the averages in [WL] `prop:carried-real`(i).
+  have _ := @Density.hasCommonPositiveTop_initial
+  have _ := @ChainRunSetting.hasCommonPositiveTop_succ
   trivial
 
 /-- [WL] `def:groups-of-step`.
