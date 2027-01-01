@@ -50,10 +50,6 @@ variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunN
   (T : TwoRunStep hG ν) {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
   {s : Tor (ellT T.A.L T.A.mT) → ℂ} {X H : Form1 N (SequenceAverages.N0 T.shift.fine)}
 
-/-- The norm of run B is nonnegative. -/
-theorem normB_nonneg (X : Form1 N (SequenceAverages.N0 T.shift.fine)) : 0 ≤ T.normB X :=
-  (norm_nonneg _).trans (T.norm_smul_le_normB X)
-
 /-- `a_n ‖X_i(x)‖ ≤ ‖X‖^B_{1,β₀}`. -/
 theorem spacing_mul_norm_le_normB (X : Form1 N (SequenceAverages.N0 T.shift.fine)) (i : Fin 4)
     (x : Site (SequenceAverages.N0 T.shift.fine)) : T.spacing * ‖X i x‖ ≤ T.normB X :=

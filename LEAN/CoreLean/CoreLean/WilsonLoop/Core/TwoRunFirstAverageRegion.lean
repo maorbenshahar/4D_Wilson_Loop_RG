@@ -4,13 +4,14 @@ public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 import CoreLean.RetainedAdmissibleTransformation
 import CoreLean.RetainedDataExtension
+import CoreLean.RetainedLandauDivergenceInverse
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.FaceLift
 import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 import CoreLean.WilsonLoop.Core.RegularAverageField
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
-import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 
 /-!
 # The average of run B on the bonds of `Y(σ)`
@@ -25,7 +26,8 @@ the averaged configuration `Ũ` has values in `G` there, and the moved field `Y(
 * `ParameterFamilies.cell_ef_subset_region`: the set `Y_c ∪ ⋃σ` contains the blocks of its sites.
 * `TwoRunStep.IsParameter.boxR_subset_of_mem_bondsOf`: the two blocks of a bond of `Y(σ)` lie in
   `Y`.
-* `TwoRunStep.exists_movedAverageAt_of_normB_le`: `lem:moved-average` at every small form of run B.
+* `TwoRunStep.exists_movedAverageAt_of_landauValueNorm_le`: `lem:moved-average` at every small form
+  of run B.
 * `TwoRunStep.exists_firstMovedField_mem_lieC_and_norm_le`, `…_of_bondsOf`: the values and the bound
   of `Y(X)`.
 * `TwoRunStep.exists_quadA_mem_carrier_of_boxR`: the values of `Ũ` in `G`.
@@ -132,13 +134,35 @@ end Box
 
 /-! ### The moved average of a small form -/
 
+/-- `a_n ‖X_i(x)‖ ≤ ‖X‖_{∞,(-1)}` for a form of run B. -/
+theorem spacing_mul_norm_le_landauValueNorm (T : TwoRunStep hG ν)
+    (X : Form1 N (SequenceAverages.N0 T.shift.fine)) (i : Fin 4)
+    (x : Site (SequenceAverages.N0 T.shift.fine)) :
+    T.spacing * ‖X i x‖ ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
+  have h := vectorBlockSpacing_pow_mul_norm_le_landauValueNorm (S := T.shift.fine) 1 X i x
+  rwa [pow_one, Nat.cast_one, T.vectorBlockSpacing_B] at h
+
+/-- `a₋₁ ‖X‖_∞ ≤ ‖X‖_{∞,(-1)}` for a form of run B. -/
+theorem norm_smul_le_landauValueNorm (T : TwoRunStep hG ν)
+    (X : Form1 N (SequenceAverages.N0 T.shift.fine)) :
+    ‖((a0 T.shift.fine : ℝ) : ℂ) • X‖ ≤
+      landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
+  have h₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  refine (pi_norm_le_iff_of_nonneg h₀).2 fun μ ↦ (pi_norm_le_iff_of_nonneg h₀).2 fun x ↦ ?_
+  rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
+    Real.norm_of_nonneg (a0_pos _).le]
+  exact (mul_le_mul_of_nonneg_right T.a0_fine_le_spacing (norm_nonneg _)).trans
+    (T.spacing_mul_norm_le_landauValueNorm X μ x)
+
 variable (hG ν) in
 /-- **The moved average of a small form of run B** (Supplement `lem:moved-average`): for `α ≤ c`,
-part (i) and the first two bounds of (iii) hold at every form `X` with `‖X‖^B_{1,β₀} ≤ c` and every
+part (i) and the first two bounds of (iii) hold at every form `X` with `‖X‖_{∞,(-1)} ≤ c` and every
 bond of run A whose two blocks lie in `Y`. -/
-theorem exists_movedAverageAt_of_normB_le (hGc : IsClosed G.mats) :
+theorem exists_movedAverageAt_of_landauValueNorm_le (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
-      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
         boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
             T.shift.fine.ef ⁻¹' T.Y →
@@ -157,16 +181,17 @@ theorem exists_movedAverageAt_of_normB_le (hGc : IsClosed G.mats) :
       pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
     linarith [mul_le_of_le_one_right T.α_nonneg h₁]
   exact (H (m := T.A.mT) (k := T.A.k) (by have := T.A.one_le_mT; omega) T.quadB.U T.gauge _ _
-    T.curvature hω _ _ ha ht X (((T.norm_smul_le_normB X).trans hX).trans_lt (half_lt_self hc))
-    μ y hy).mono ha ht (le_max_left _ _) (le_max_right _ _)
+    T.curvature hω _ _ ha ht X (((T.norm_smul_le_landauValueNorm X).trans hX).trans_lt
+      (half_lt_self hc)) μ y hy).mono ha ht (le_max_left _ _) (le_max_right _ _)
 
 variable (hG ν) in
 /-- **The moved field of a small form** (Supplement `eq:moved-average-field`): for `α ≤ c` and
-`‖X‖^B_{1,β₀} ≤ c`, at a bond of run A whose two blocks lie in `Y`,
+`‖X‖_{∞,(-1)} ≤ c`, at a bond of run A whose two blocks lie in `Y`,
 `a_n‖Y(X)‖ ≤ C ‖X‖^B_{1,β₀}`, and `Y(X)` has values in `𝔤ᶜ` if `X` has. -/
 theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
-      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
         boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
             T.shift.fine.ef ⁻¹' T.Y →
@@ -175,9 +200,9 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
             (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.lieC) ∧
         T.spacing * ‖firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
             (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤
-          C * T.normB X := by
+          C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
   classical
-  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_movedAverageAt_of_normB_le hG ν hGc
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
   obtain ⟨c₂, C₂, hc₂, hC₂, H₂⟩ := exists_norm_Qstep_apply_le N ((ν.L - 1) / 2)
   refine ⟨min (min c₁ c₂) 1, by positivity, C₂ + C₁, by positivity, fun T hT X hX μ y hy ↦ ?_⟩
   obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
@@ -189,13 +214,14 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
   have ht := T.spacing_pos
   have h12 := T.twelve_le_L
   have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
-  have hr : 0 ≤ T.normB X := (norm_nonneg _).trans (T.norm_smul_le_normB X)
-  have hval (ρ z) : ‖X ρ z‖ ≤ T.normB X / T.spacing := (le_div_iff₀' ht).2
-    ((le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normB X ρ 0 z z))
+  set r := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X
+  have hr : 0 ≤ r := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  have hval (ρ z) : ‖X ρ z‖ ≤ r / T.spacing :=
+    (le_div_iff₀' ht).2 (T.spacing_mul_norm_le_landauValueNorm X ρ z)
   have hω₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
     pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
   have hQ : T.spacing * ‖T.shift.fieldMap T.quadB.U X μ
-      (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₂ * T.normB X := by
+      (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₂ * r := by
     rw [SeqDom.IsLocalShift.fieldMap]
     refine (congrArg (T.spacing * ‖·‖) (T.shift.firstQ_apply_cast T.quadB.U X μ y)).trans_le ?_
     refine (mul_le_mul_of_nonneg_left (H₂ (m := T.A.mT) (k := T.A.k + 1) (j := 0)
@@ -205,9 +231,9 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
       (T.curvature.mono hy le_rfl) fun ρ z _ ↦ hval ρ z) ht.le).trans_eq ?_
     field_simp
   have hR : T.spacing * ‖firstRemainder (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
-      (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₁ * T.normB X := by
+      (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₁ * r := by
     have h₁ : T.spacing * ‖restrictBoxL (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ X‖ ≤
-        T.normB X := by
+        r := by
       refine (le_div_iff₀' ht).1 ?_
       refine (norm_restrictF_le _ _).trans ((pi_norm_le_iff_of_nonneg (by positivity)).2 fun ρ ↦
         (pi_norm_le_iff_of_nonneg (by positivity)).2 fun z ↦ hval ρ z)
@@ -217,8 +243,8 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
     have h₃ : (((2 * hS T.A + 1 : ℕ) : ℝ)⁻¹) ^ 2 ≤ 1 :=
       pow_le_one₀ (by positivity) (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.succ_pos _))
     refine hM.norm_le.trans ?_
-    calc _ ≤ C₁ * 1 * 1 * T.normB X ^ 2 := by gcongr
-      _ ≤ C₁ * T.normB X := by
+    calc _ ≤ C₁ * 1 * 1 * r ^ 2 := by gcongr
+      _ ≤ C₁ * r := by
         rw [mul_one, mul_one, sq]
         exact mul_le_mul_of_nonneg_left (mul_le_of_le_one_left hr hX₂) hC₁
   have hY := congrFun (congrFun (firstMovedField_eq (h := hS T.A) (m := T.A.mT) (k := T.A.k)
@@ -236,12 +262,14 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf (hGc : IsClosed G
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
-      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), T.normB X ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ,
         ((∀ ρ z, X ρ z ∈ G.lieC) → firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k)
           T.quadB.U (a0 T.shift.fine) X μ x ∈ G.lieC) ∧
         T.spacing * ‖firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
-          (a0 T.shift.fine) X μ x‖ ≤ C * T.normB X := by
+          (a0 T.shift.fine) X μ x‖ ≤
+            C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_firstMovedField_mem_lieC_and_norm_le hG ν hGc
   refine ⟨c, hc, C, hC, fun T hT Yc σ s hs X hX μ x hx ↦ ?_⟩
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x

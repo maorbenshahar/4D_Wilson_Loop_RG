@@ -41,6 +41,8 @@ At the fixed point of run B they hold at every bond, and they are the hypotheses
 
 * The source bounds `ν` by `‖ν^B‖ + ‖Q^A r₁‖`.  Here the bound is that of `𝖢^A(Y(T^B(A')))`,
   which is equal to `ν` by `lem:moved-average`(ii) and the linearising equation of run B.
+* The source has `α ≤ 1` and the smallness of the curvature from the domains of the families.  Here
+  `α ≤ c` is assumed, with `c` depending on the numbers of the step only.
 * Off `Y(σ)` the curvature of `U^B` is not bounded, and `A''` is not bounded there for a general
   `A'`.
 
@@ -77,19 +79,6 @@ section Linearising
 
 variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
   {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
-
-/-- `‖X‖_{∞,(-1)} ≤ ‖X‖^B_{1,β₀}`. -/
-theorem landauValueNorm_le_normB (T : TwoRunStep hG ν)
-    (X : Form1 N (SequenceAverages.N0 T.shift.fine)) :
-    landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ T.normB X :=
-  (le_max_left _ _).trans (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) _ _)
-
-/-- The common radius `a₃` of the two runs is positive at any step (Core
-`prop:triple-fixed-points`). -/
-theorem a₃_pos (T : TwoRunStep hG ν) : 0 < ν.a₃ := by
-  obtain ⟨-, -, -, -, -, -, -, h₅, h₄, -⟩ :=
-    T.isParameter_Y.isDefinedAtB.exists_fixedPointsAt
-  exact T.numB.a₃_eq ▸ (by linarith : 0 < T.famB.a₃)
 
 /-- **The linearising equation of run B** (Supplement `lem:two-run-linearising`; Core
 `eq:linearising-equation`): `𝖣^B(A') = 𝖢^B(T^B(A'))` for a form with values in `𝔤ᶜ` and
@@ -133,11 +122,10 @@ theorem exists_normB_le_two_mul_normB_unshift (hν : ν.IsLinearising hG) :
   set Y := T.famB.unshift Yc σ s T.quadB X with hYdef
   obtain ⟨hle₁, hle₂⟩ := le_min_iff.1 hle
   rw [le_div_iff₀ (by positivity)] at hle₁ hle₂
-  have hr : 0 ≤ T.normB Y := (norm_nonneg _).trans (T.norm_smul_le_normB Y)
+  have hr : 0 ≤ T.normB Y := T.normB_nonneg Y
   have hu := T.landauValueNorm_le_normB Y
-  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) Y := by
-    rw [← retainedLinearisingFineScale_norm]
-    exact norm_nonneg _
+  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) Y :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hL : (T.shift.fine.L : ℝ) = ν.L := by exact_mod_cast T.numB.L_eq
   have hsize : (T.shift.fine.L : ℝ) * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) Y ≤
       ε := by
@@ -146,38 +134,35 @@ theorem exists_normB_le_two_mul_normB_unshift (hν : ν.IsLinearising hG) :
   obtain ⟨-, hrem⟩ := (hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
     (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB).2 Y hY hsize
   rw [← hlin, hL] at hrem
-  have hT1 := ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds.lift _
-    (retainedLinearisingWeight_one _ ν.θ_pos.le) _ (T.famB.linearise_mem_lieC Yc σ s T.quadB X)).1
-  have hν₀ := retainedTripleSetLayerNorm_nonneg (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) (T.famB.linearise Yc σ s T.quadB X)
   have hX : X = Y + ((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB X)).val :=
     (sub_add_cancel _ _).symm
   calc T.normB X = T.normB (Y + ((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB X)).val) :=
         congrArg T.normB hX
     _ ≤ T.normB Y + |ν.Bs| * (C₂ * (ν.L : ℝ) ^ 2 * T.normB Y ^ 2) := by
         refine (retainedTripleResponseNorm_add_le _ _ (fun _ ↦ one_pos) _ _ _).trans
-          (add_le_add le_rfl (hT1.trans ?_))
-        refine mul_le_mul (le_abs_self _) (hrem.trans ?_) hν₀ (abs_nonneg _)
+          (add_le_add le_rfl ((hs.normB_lift_linearise_le X).trans ?_))
+        refine mul_le_mul_of_nonneg_left (hrem.trans ?_) (abs_nonneg _)
         gcongr
     _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_right hle₂ hr]
 
 variable (hG) in
 /-- **The averaging remainder of run A at a moved field** (Supplement `lem:two-run-linearising`, the
-equation for `ν`): for `α ≤ c` and a form `X` of run B with values in `𝔤ᶜ` and `‖X‖^B_{1,β₀} ≤ c`,
-`𝖢^A(Y(X))` has values in `𝔤ᶜ` and `‖𝖢^A(Y(X))‖_{∞,(-1)} ≤ C (‖X‖^B_{1,β₀})²`.  The field `Y(X)` is
+equation for `ν`): for `α ≤ c` and a form `X` of run B with values in `𝔤ᶜ` and `‖X‖_{∞,(-1)} ≤ c`,
+`𝖢^A(Y(X))` has values in `𝔤ᶜ` and `‖𝖢^A(Y(X))‖_{∞,(-1)} ≤ C ‖X‖²_{∞,(-1)}`.  The field `Y(X)` is
 bounded on the bonds of `Y(σ)` only, and `𝖢^A` at the rows of `Z(σ)` reads no other bond. -/
 theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
-      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, X μ x ∈ G.lieC) → T.normB X ≤ c →
+      ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, X μ x ∈ G.lieC) →
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
         (∀ b, retainedTripleSetRemainder (S := T.A) (T.zA Yc σ) T.quadA.U
           (firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine) X)
             b ∈ G.lieC) ∧
         retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
           (retainedTripleSetRemainder (S := T.A) (T.zA Yc σ) T.quadA.U
             (firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
-              X)) ≤ C * T.normB X ^ 2 := by
+              X)) ≤ C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ^ 2 := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ :=
     exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf hG ν hGc
   obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, -, -, -, hrow, hfor⟩ := hν.out
@@ -185,16 +170,16 @@ theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.I
     fun T hT Yc σ s hs X hX hle ↦ ?_⟩
   obtain ⟨hle₁, hle₂⟩ := le_min_iff.1 hle
   rw [le_div_iff₀ (by positivity)] at hle₂
-  have hr : 0 ≤ T.normB X := (norm_nonneg _).trans (T.norm_smul_le_normB X)
+  have hr : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hY := H₁ T (hT.trans (min_le_left _ _)) Yc σ s hs X hle₁
   obtain ⟨X₀, h₀, heq, hle₀⟩ := T.exists_mem_lieC_eqOn_bondsOf Yc σ
     (fun μ x hx ↦ (hY μ x hx).1 hX) (mul_nonneg hC₁ hr) fun μ x hx ↦ (hY μ x hx).2
   rw [ParameterFamilies.remainder_congr (E := T.famA) T.termsA.three_le T.twelve_le_L
     (fun _ _ _ ↦ rfl) heq]
   have hL : (T.A.L : ℝ) = ν.L := by exact_mod_cast T.numA.L_eq
-  have hu₀ : 0 ≤ landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X₀ := by
-    rw [← retainedLinearisingFineScale_norm]
-    exact norm_nonneg _
+  have hu₀ : 0 ≤ landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X₀ :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   obtain ⟨hmem, hquad⟩ := (hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
     (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA).2 X₀ h₀ (by
       rw [hL]
@@ -219,22 +204,24 @@ structure HasShiftedBounds (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A
       (a0 T.shift.fine) (T.famB.unshift Yc σ s T.quadB A'))
   /-- `ν` has values in `𝔤ᶜ`. -/
   linearise_mem : ∀ b, T.shiftedLinearise Yc σ s A' b ∈ G.lieC
-  /-- `‖ν‖_{∞,(-1)} ≤ C (‖A'‖^B_{1,β₀})²`. -/
+  /-- `‖ν‖_{∞,(-1)} ≤ C ‖A'‖²_{∞,(-1)}`. -/
   norm_linearise_le : retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
-    (T.shiftedLinearise Yc σ s A') ≤ C * T.normB A' ^ 2
+    (T.shiftedLinearise Yc σ s A') ≤
+      C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ^ 2
   /-- `Y(T^B(A'))` has values in `𝔤ᶜ` on the bonds of `Y(σ)`. -/
   movedField_mem : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, firstMovedField (h := hS T.A)
     (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine) (T.famB.unshift Yc σ s T.quadB A') μ x ∈
       G.lieC
   /-- `A''` has values in `𝔤ᶜ` on the bonds of `Y(σ)`. -/
   argument_mem : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ, T.shiftedArgument Yc σ s A' μ x ∈ G.lieC
-  /-- `a_n ‖A''‖ ≤ C ‖A'‖^B_{1,β₀}` on the bonds of `Y(σ)`. -/
+  /-- `a_n ‖A''‖ ≤ C ‖A'‖_{∞,(-1)}` on the bonds of `Y(σ)`. -/
   norm_argument_le : ∀ μ, ∀ x ∈ bondsOf (T.sitesA Yc σ) μ,
-    T.spacing * ‖T.shiftedArgument Yc σ s A' μ x‖ ≤ C * T.normB A'
+    T.spacing * ‖T.shiftedArgument Yc σ s A' μ x‖ ≤
+      C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
 
 variable (hG) in
 /-- **The shifted argument of a small form** (Supplement `lem:two-run-linearising`): for `α ≤ c` and
-a form `A'` of run B with values in `𝔤ᶜ` and `‖A'‖^B_{1,β₀} ≤ c`, with no condition on its support,
+a form `A'` of run B with values in `𝔤ᶜ` and `‖A'‖_{∞,(-1)} ≤ c`, with no condition on its support,
 the conditions `HasShiftedBounds` hold with a constant which depends on the numbers of the step
 only. -/
 theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
@@ -242,7 +229,8 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
-        T.normB A' ≤ c → T.HasShiftedBounds Yc σ s A' C := by
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
+          T.HasShiftedBounds Yc σ s A' C := by
   rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
   · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (h.false T).elim⟩
   have ha₃ := T₀.a₃_pos
@@ -257,37 +245,35 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
   obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨⟨hle₁, hle₂⟩, ⟨hle₃, hle₄⟩, hle₅⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ := by
     simpa only [le_min_iff] using hle
-  have hr : 0 ≤ T.normB A' := (norm_nonneg _).trans (T.norm_smul_le_normB A')
-  have hu := T.landauValueNorm_le_normB A'
-  have hlt : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ := by linarith
-  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' := by
-    rw [← retainedLinearisingFineScale_norm]
-    exact norm_nonneg _
+  set r := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
+  have hr : 0 ≤ r := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  have hlt : r < ν.a₃ := by linarith
   -- `T^B(A')` has values in `𝔤ᶜ` and is small
   have hlin : retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-      (T.famB.linearise Yc σ s T.quadB A') ≤ K * T.normB A' ^ 2 := by
+      (T.famB.linearise Yc σ s T.quadB A') ≤ K * r ^ 2 := by
     have h := (HK T Yc σ s hs A' (by
       rwa [retainedLieProjection_self (S := T.shift.fine) hG ⟨A', hA'⟩])).2
     rw [retainedLieProjection_self (S := T.shift.fine) hG ⟨A', hA'⟩] at h
-    exact h.trans (by gcongr)
+    exact h
+  set r₁ := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1)
+    (T.famB.unshift Yc σ s T.quadB A')
   have hmem : ∀ μ x, T.famB.unshift Yc σ s T.quadB A' μ x ∈ G.lieC := fun μ x ↦
     (G.lieCSubmodule hG).sub_mem (hA' μ x)
       (((mem_retainedTripleFineSpace_iff _).1 (Subtype.prop _)).1 μ x)
-  have hB₂ : T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' :=
-    hs.normB_unshift_le hlin (by
+  have hB₂ : r₁ ≤ 2 * r :=
+    hs.landauValueNorm_unshift_le hlin (by
       have := (le_div_iff₀ (by positivity : 0 < |ν.Bs| * K + 1)).1 hle₅
       linarith)
-  have hB₀ : 0 ≤ T.normB (T.famB.unshift Yc σ s T.quadB A') :=
-    (norm_nonneg _).trans (T.norm_smul_le_normB _)
+  have hB₀ : 0 ≤ r₁ := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   -- the equation, the values and the bound of `ν`
   have heq := T.shiftedLinearise_eq_remainder Yc σ s A' hs
     (hs.lineariseB_eq_remainder_unshift hν hA' hlt.le)
   obtain ⟨hνm, hνb⟩ := H₂ T (by linarith) Yc σ s hs _ hmem (by linarith)
   rw [← heq] at hνm hνb
   have hνb' : retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
-      (T.shiftedLinearise Yc σ s A') ≤ 4 * C₂ * T.normB A' ^ 2 :=
+      (T.shiftedLinearise Yc σ s A') ≤ 4 * C₂ * r ^ 2 :=
     hνb.trans (by
-      calc _ ≤ C₂ * (2 * T.normB A') ^ 2 := by gcongr
+      calc _ ≤ C₂ * (2 * r) ^ 2 := by gcongr
         _ = _ := by ring)
   have hY := H₁ T (by linarith) Yc σ s hs (T.famB.unshift Yc σ s T.quadB A') (by linarith)
   refine ⟨heq, hνm, hνb'.trans (by gcongr; exact le_max_left _ _), fun μ x hx ↦ (hY μ x hx).1 hmem,
@@ -300,19 +286,18 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
     have hν₀ := retainedTripleSetLayerNorm_nonneg (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
       (fun _ ↦ zero_le_one) (T.shiftedLinearise Yc σ s A')
     have hH : T.spacing * ‖((T.opsA Yc σ s).H (T.shiftedLinearise Yc σ s A')).val μ x‖ ≤
-        |ν.Bs| * (4 * C₂) * T.normB A' := by
+        |ν.Bs| * (4 * C₂) * r := by
       refine (le_add_of_nonneg_right (by positivity)).trans ((T.sample_le_normA _ μ 0 x x).trans
         (hT1.trans ((mul_le_mul (le_abs_self _) hνb' hν₀ hB).trans ?_)))
-      have : T.normB A' ^ 2 ≤ T.normB A' := by nlinarith
+      have : r ^ 2 ≤ r := by nlinarith
       rw [mul_assoc |ν.Bs|]
       gcongr
     rw [shiftedArgument_eq_add_H]
-    calc _ ≤ C₁ * T.normB (T.famB.unshift Yc σ s T.quadB A') +
-          |ν.Bs| * (4 * C₂) * T.normB A' := by
+    calc _ ≤ C₁ * r₁ + |ν.Bs| * (4 * C₂) * r := by
           refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) T.spacing_pos.le).trans ?_
           rw [mul_add]
           exact add_le_add (hY μ x hx).2 hH
-      _ ≤ (2 * C₁ + |ν.Bs| * (4 * C₂)) * T.normB A' := by
+      _ ≤ (2 * C₁ + |ν.Bs| * (4 * C₂)) * r := by
           nlinarith [mul_le_mul_of_nonneg_left hB₂ hC₁]
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
@@ -338,13 +323,15 @@ theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
   obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨⟨hle₁, -⟩, hle₂⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hle
   rw [le_div_iff₀ (by positivity)] at hle₂
-  have hr : 0 ≤ T.normB A' := (norm_nonneg _).trans (T.norm_smul_le_normB A')
-  have h := H₁ T hT₁ Yc σ s hs A' hA' hle₁
+  have hr : 0 ≤ T.normB A' := T.normB_nonneg A'
+  have hu := T.landauValueNorm_le_normB A'
+  have h := H₁ T hT₁ Yc σ s hs A' hA' (hu.trans hle₁)
   have hsmall : C₁ * T.normB A' ≤ ν.a₃ / 2 ∧ T.normB A' ≤ ν.a₃ / 2 := by
     constructor <;> nlinarith [mul_nonneg hC₁ hr]
   refine hs.hasGradientSources hν hGc hconn hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
-    (half_pos ha₃).le (half_lt_self ha₃) fun μ x hx ↦ (h.norm_argument_le μ x hx).trans hsmall.1
-  · exact ((T.landauValueNorm_le_normB A').trans hsmall.2).trans_lt (half_lt_self ha₃)
+    (half_pos ha₃).le (half_lt_self ha₃) fun μ x hx ↦ (h.norm_argument_le μ x hx).trans
+      ((mul_le_mul_of_nonneg_left hu hC₁).trans hsmall.1)
+  · exact (hu.trans hsmall.2).trans_lt (half_lt_self ha₃)
   · obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
     exact H₂ T hT₂ μ y (hs.boxR_subset_of_mem_bondsOf hx)
 
@@ -461,8 +448,7 @@ theorem exists_shiftedPoint_conditions (hGc : IsClosed G.mats) (hν : ν.IsLinea
   -- the sizes of `𝓗^B` and of `X`
   have hfield := H₁ T hT₁ Yc σ s 𝔟 hs h𝔟 hle₁
   have hsum : 2 * (C₁ * (T.normData Yc σ 𝔟 + T.γ)) ≤ ρ := by nlinarith
-  have hfield₀ : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) :=
-    (norm_nonneg _).trans (T.norm_smul_le_normB _)
+  have hfield₀ : 0 ≤ T.normB (T.fieldB Yc σ s 𝔟) := T.normB_nonneg _
   have hρ₂ : ρ ≤ c₂ := (min_le_left _ _).trans (min_le_left _ _)
   have hρ₃ : ρ ≤ c₃ := (min_le_left _ _).trans (min_le_right _ _)
   have hρ₁ : ρ ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
@@ -475,9 +461,12 @@ theorem exists_shiftedPoint_conditions (hGc : IsClosed G.mats) (hν : ν.IsLinea
     rw [hun] at h
     linarith
   have hXr : T.normB X.val ≤ ρ := hXn.trans hsum
-  have hX₀ : 0 ≤ T.normB X.val := (norm_nonneg _).trans (T.norm_smul_le_normB _)
+  have hX₀ : 0 ≤ T.normB X.val := T.normB_nonneg _
+  have hu := T.landauValueNorm_le_normB X.val
+  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X.val :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hb := H₃ T (by linarith) Yc σ s hs X.val ((mem_retainedTripleFineSpace_iff _).1 X.2).1
-    (hXr.trans hρ₃)
+    (hu.trans (hXr.trans hρ₃))
   have hYmem : ∀ μ x, T.averagedField Yc σ s 𝔟 μ x ∈ G.lieC := fun μ x ↦ by
     by_cases hx : x ∈ bondsOf (T.sitesA Yc σ) μ
     · have := hb.movedField_mem μ x hx
@@ -490,7 +479,7 @@ theorem exists_shiftedPoint_conditions (hGc : IsClosed G.mats) (hν : ν.IsLinea
     rw [shiftedArgument_eq_add_H, hun, ← averagedField, ← hY]
     exact add_mem Y.2 (Subtype.prop _)
   have hA := T.landauValueNorm_le_of_mem_fineSpace Yc σ hAmem (mul_nonneg hC₃ hX₀)
-    hb.norm_argument_le
+    fun μ x hx ↦ (hb.norm_argument_le μ x hx).trans (mul_le_mul_of_nonneg_left hu hC₃)
   have hCr : C₃ * T.normB X.val ≤ ν.a₃ := by
     nlinarith [mul_le_mul_of_nonneg_left hXr hC₃]
   exact

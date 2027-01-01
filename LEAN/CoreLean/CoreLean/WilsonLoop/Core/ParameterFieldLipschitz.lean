@@ -17,11 +17,12 @@ The function `𝓗(s; 𝔟)` with a source term `𝔣` is Lipschitz in `(𝔟, �
   `prop:triple-fixed-points` for the operators with parameters, with the sizes of the constants.
 * `ParameterFamilies.response_solutionAt_sub_le`: the Lipschitz bound of `𝓗(s; 𝔟)` in the data and
   the source term.
-* `ParameterFamilies.IsDefinedAt.a₅_pos`, `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
+* `ParameterFamilies.IsDefinedAt.a₃_pos`, `ParameterFamilies.IsDefinedAt.a₅_pos`,
+  `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
 * `ParameterFamilies.IsTripleAt.responseNorm_force_le`: the bound (T3) of `G̃(s)f_𝔱` by the norm of
   `𝔱` on a set which contains the enlargement of `Z(σ)`.
-* `TwoRunStep.isParameter_Y`, `TwoRunStep.a₅_pos`, `TwoRunStep.C₁₉_nonneg`: every step admits the
-  empty set of parameter cubes and has `0 < a₅` and `0 ≤ C₁₉`.
+* `TwoRunStep.isParameter_Y`, `TwoRunStep.a₃_pos`, `TwoRunStep.a₅_pos`, `TwoRunStep.C₁₉_nonneg`:
+  every step admits the empty set of parameter cubes and has `0 < a₃`, `0 < a₅` and `0 ≤ C₁₉`.
 * `ParameterFamilies.IsDefinedAt.lieSource`, `TwoRunStep.IsParameter.sourceNorm_enlargement_le`: the
   source `(K, ψ, p)` has values in `𝔤ᶜ`, and that of run B is at most `γ` near `Z(σ)`.
 * `TwoRunStep.IsParameter.normB_force_le`: the source term of run B is at most `|B_s| γ`.
@@ -86,6 +87,11 @@ theorem IsDefinedAt.exists_fixedPointsAt (h : E.IsDefinedAt Yc σ s Φ) :
 theorem IsDefinedAt.a₅_pos (h : E.IsDefinedAt Yc σ s Φ) : 0 < E.a₅ := by
   obtain ⟨-, -, -, -, -, -, -, h₅, -⟩ := h.exists_fixedPointsAt
   exact h₅
+
+/-- The radius `a₃` of the families is positive (Core `prop:triple-fixed-points`). -/
+theorem IsDefinedAt.a₃_pos (h : E.IsDefinedAt Yc σ s Φ) : 0 < E.a₃ := by
+  obtain ⟨-, -, -, -, -, -, -, h₅, h₄, -⟩ := h.exists_fixedPointsAt
+  linarith
 
 /-- **The function `𝓗(s; 𝔟)` vanishes for the data `0` and the source term `0`** (Core
 `prop:parameter-field`(vii)). -/
@@ -175,6 +181,11 @@ theorem isParameter_Y (T : TwoRunStep hG ν) : T.IsParameter T.Y ∅ 0 where
 `prop:two-run-parameter-fields`, Core `prop:triple-fixed-points`). -/
 theorem a₅_pos (T : TwoRunStep hG ν) : 0 < ν.a₅ :=
   T.numB.a₅_eq ▸ T.isParameter_Y.isDefinedAtB.a₅_pos
+
+/-- The common radius of the linearising map is positive at any step of two runs (Supplement
+`lem:two-run-linearising`, Core `prop:triple-fixed-points`). -/
+theorem a₃_pos (T : TwoRunStep hG ν) : 0 < ν.a₃ :=
+  T.numB.a₃_eq ▸ T.isParameter_Y.isDefinedAtB.a₃_pos
 
 /-- The common field bound is nonnegative at any step of two runs (Supplement
 `prop:two-run-parameter-fields`). -/

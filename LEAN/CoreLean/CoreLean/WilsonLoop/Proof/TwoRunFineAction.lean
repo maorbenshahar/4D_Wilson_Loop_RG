@@ -189,7 +189,7 @@ theorem exists_hasCloseGradients (hGc : IsClosed G.mats) :
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨h₁, h₂, h₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hr
   have h₀ : 0 ≤ T.α + T.γ + T.normB A' :=
-    add_nonneg (add_nonneg T.α_nonneg T.γ_nonneg) ((norm_nonneg _).trans (T.norm_smul_le_normB _))
+    add_nonneg (add_nonneg T.α_nonneg T.γ_nonneg) (T.normB_nonneg _)
   have hε := T.ε_pos.le
   refine ⟨H₁ T hT₁ Yc σ s hs hre A' hA' h₁, (H₂ T hT₂ Yc σ s hs hre A' hA' h₂).mono ?_,
     (H₃ T hT₃ Yc σ s hs hre A' hA' h₃).mono ?_⟩
@@ -310,13 +310,14 @@ theorem exists_movedAverageAt_fieldB (hGc : IsClosed G.mats) :
           MovedAverageAt (h := hS T.A) (m := T.A.mT) (k := T.A.k) G T.quadB.U (a0 T.shift.fine)
             T.spacing (T.fieldB Yc σ s 𝔟) μ y C C := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normB_fieldB_le hG ν
-  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_of_normB_le hG ν hGc
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
   refine ⟨min c₁ (min c₂ (c₂ / (2 * (C₁ + 1)))), by positivity, C₂, hC₂, ?_⟩
   intro T hT Yc σ s 𝔟 h𝔟 hle μ y hy
   obtain ⟨hT₁, hT₂, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨hle₁, -, hle₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
   have hα := T.α_nonneg
-  refine H₂ T (by linarith [T.γ_nonneg]) _ ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_) μ y hy
+  refine H₂ T (by linarith [T.γ_nonneg]) _ ((T.landauValueNorm_le_normB _).trans
+    ((H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).trans ?_)) μ y hy
   rw [le_div_iff₀ (by positivity)] at hT₃ hle₃
   nlinarith [T.γ_nonneg, T.normData_nonneg Yc σ 𝔟]
 

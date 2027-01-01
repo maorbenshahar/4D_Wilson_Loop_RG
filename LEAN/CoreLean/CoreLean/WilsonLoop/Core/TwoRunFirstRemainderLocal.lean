@@ -1,5 +1,7 @@
 module
 
+import CoreLean.ParamFieldV
+import CoreLean.RetainedLandauDivergenceInverse
 import CoreLean.SmallPlaquettes
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
@@ -32,7 +34,8 @@ only.  The remainder `r₁(X)` at a bond reads `X` and `U^B` on the box of the b
   supported in `Z(σ)`, with the factor `(a₀/a_n)^{1-β}` and with the factor `ε_n`.
 * `TwoRunStep.unshift_mem_of_mem`: `T^B` preserves the forms supported in `Z(σ)`.
 * `TwoRunStep.exists_layerNorm_rowsOf_Qseq_le`: the average `Q^A` to the layer in the suprema.
-* `TwoRunStep.IsParameter.normB_unshift_le`: `‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}` for small `A'`.
+* `TwoRunStep.IsParameter.normB_unshift_le`, `TwoRunStep.IsParameter.landauValueNorm_unshift_le`:
+  `‖T^B(A')‖ ≤ 2 ‖A'‖` for small `A'`, in the norm `‖·‖^B_{1,β₀}` and in the supremum norm.
 * `TwoRunStep.exists_normA_shiftError_le_sq`: `‖e_T(A')‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
 
 ## Implementation notes
@@ -256,7 +259,7 @@ theorem exists_firstRemainder_le_of_dist (hGc : IsClosed G.mats) :
   have hL₁ : (1 : ℝ) ≤ T.A.L := by exact_mod_cast T.A.Lpos
   have hq : a0 T.shift.fine / T.spacing ≤ 1 := (div_le_one ht).2 T.a0_fine_le_spacing
   have hq₀ : 0 < a0 T.shift.fine / T.spacing := div_pos ha ht
-  have hρ : 0 ≤ T.normB X := (norm_nonneg _).trans (T.norm_smul_le_normB X)
+  have hρ : 0 ≤ T.normB X := T.normB_nonneg X
   -- The boxes of the bond and of its translate lie in `Y`.
   have hbox {z} (hz : z ∈ Set.union
       (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ))
@@ -465,6 +468,21 @@ theorem exists_layerNorm_rowsOf_Qseq_le (hGc : IsClosed G.mats) :
 
 /-! ### The quadratic bound of the shift -/
 
+/-- **The lift of `𝖣^B(A')`** is at most `|B_s| ‖𝖣^B(A')‖_{∞,(-1)}` in the norm `‖·‖^B_{1,β₀}`, by
+(T1) of run B (Core `def:operator-triple`). -/
+theorem IsParameter.normB_lift_linearise_le {T : TwoRunStep hG ν}
+    {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
+    {s : Tor (ellT T.A.L T.A.mT) → ℂ} (hs : T.IsParameter Yc σ s)
+    (A' : Form1 N (SequenceAverages.N0 T.shift.fine)) :
+    T.normB ((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB A')).val ≤
+      |ν.Bs| * retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
+        (T.famB.linearise Yc σ s T.quadB A') :=
+  ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds.lift _
+    (retainedLinearisingWeight_one _ ν.θ_pos.le) _
+    (T.famB.linearise_mem_lieC Yc σ s T.quadB A')).1.trans
+      (mul_le_mul_of_nonneg_right (le_abs_self _)
+        (retainedTripleSetLayerNorm_nonneg _ _ (fun _ ↦ zero_le_one) _))
+
 /-- **`T^B` at most doubles the norm of a small form** (Supplement `lem:two-run-linearising`, the
 last bound): if `‖𝖣^B(A')‖_{∞,(-1)} ≤ K (‖A'‖^B_{1,β₀})²` and `|B_s| K ‖A'‖^B_{1,β₀} ≤ 1`, then
 `‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}`, by (T1) of run B at the exponent `β₀`. -/
@@ -475,21 +493,34 @@ theorem IsParameter.normB_unshift_le {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT
       (T.famB.linearise Yc σ s T.quadB A') ≤ K * T.normB A' ^ 2)
     (hle : |ν.Bs| * K * T.normB A' ≤ 1) :
     T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' := by
-  have hr : 0 ≤ T.normB A' := (norm_nonneg _).trans (T.norm_smul_le_normB A')
-  have hT1 := ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds.lift _
-    (retainedLinearisingWeight_one _ ν.θ_pos.le) _
-    (T.famB.linearise_mem_lieC Yc σ s T.quadB A')).1
   have hadd := retainedTripleResponseNorm_add_le (S := T.shift.fine) T.quadB.U (fun _ ↦ 1)
     (fun _ ↦ one_pos) ν.β₀ A' (-((T.opsB Yc σ s).H (T.famB.linearise Yc σ s T.quadB A')).val)
   rw [retainedTripleResponseNorm_neg, ← sub_eq_add_neg] at hadd
-  have hν₀ := retainedTripleSetLayerNorm_nonneg (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-    (fun _ ↦ zero_le_one) (T.famB.linearise Yc σ s T.quadB A')
-  have h₁ : ν.Bs * retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
-      (T.famB.linearise Yc σ s T.quadB A') ≤ |ν.Bs| * (K * T.normB A' ^ 2) :=
-    mul_le_mul (le_abs_self _) hlin hν₀ (abs_nonneg _)
-  have h₃ := mul_le_mul_of_nonneg_right hle hr
-  refine hadd.trans ((add_le_add le_rfl (hT1.trans h₁)).trans ?_)
+  have h₁ := (hs.normB_lift_linearise_le A').trans
+    (mul_le_mul_of_nonneg_left hlin (abs_nonneg _))
+  have h₃ := mul_le_mul_of_nonneg_right hle (T.normB_nonneg A')
+  refine hadd.trans ((add_le_add le_rfl h₁).trans ?_)
   change T.normB A' + _ ≤ _
+  linarith
+
+/-- **`T^B` at most doubles the supremum norm of a small form** (Supplement
+`lem:two-run-linearising`): if `‖𝖣^B(A')‖_{∞,(-1)} ≤ K ‖A'‖²_{∞,(-1)}` and
+`|B_s| K ‖A'‖_{∞,(-1)} ≤ 1`, then `‖T^B(A')‖_{∞,(-1)} ≤ 2 ‖A'‖_{∞,(-1)}`. -/
+theorem IsParameter.landauValueNorm_unshift_le {T : TwoRunStep hG ν}
+    {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
+    {s : Tor (ellT T.A.L T.A.mT) → ℂ} (hs : T.IsParameter Yc σ s)
+    {A' : Form1 N (SequenceAverages.N0 T.shift.fine)} {K : ℝ}
+    (hlin : retainedTripleSetLayerNorm (S := T.shift.fine) (T.zB Yc σ) (fun _ ↦ 1)
+      (T.famB.linearise Yc σ s T.quadB A') ≤
+        K * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ^ 2)
+    (hle : |ν.Bs| * K * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ 1) :
+    landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) (T.famB.unshift Yc σ s T.quadB A') ≤
+      2 * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' := by
+  have h₁ := (T.landauValueNorm_le_normB _).trans ((hs.normB_lift_linearise_le A').trans
+    (mul_le_mul_of_nonneg_left hlin (abs_nonneg _)))
+  have h₃ := mul_le_mul_of_nonneg_right hle (landauValueNorm_nonneg (S := T.shift.fine)
+    (fun _ ↦ 1) (fun _ ↦ zero_le_one) (-1) A')
+  refine (WalkFamilies.landauValueNorm_sub_le _ _).trans ((add_le_add le_rfl h₁).trans ?_)
   linarith
 
 variable (hG ν) in
@@ -522,7 +553,7 @@ theorem exists_normA_shiftError_le_sq (hGc : IsClosed G.mats) {D K : ℝ} (hD : 
   intro T hT Yc σ s hs hclose A' hA' hle hlin hQ
   obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨-, hle₁, hle₂⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
-  have hr : 0 ≤ T.normB A' := (norm_nonneg _).trans (T.norm_smul_le_normB A')
+  have hr : 0 ≤ T.normB A' := T.normB_nonneg A'
   have hε := T.ε_pos.le
   -- `‖T^B(A')‖^B_{1,β₀} ≤ 2 ‖A'‖^B_{1,β₀}`, by (T1) of run B at the exponent `β₀`.
   have hB : T.normB (T.famB.unshift Yc σ s T.quadB A') ≤ 2 * T.normB A' := by
@@ -530,7 +561,7 @@ theorem exists_normA_shiftError_le_sq (hGc : IsClosed G.mats) {D K : ℝ} (hD : 
     have := (le_div_iff₀ (by positivity : 0 < |ν.Bs| * K + 1)).1 hle₂
     linarith
   have hB₀ : 0 ≤ T.normB (T.famB.unshift Yc σ s T.quadB A') :=
-    (norm_nonneg _).trans (T.norm_smul_le_normB _)
+    T.normB_nonneg _
   have hr₁ : T.normA (T.firstRemainderB Yc σ s A') ≤ 4 * C₁ * T.ε * T.normB A' ^ 2 := by
     refine (H₁ T hT₁ Yc σ s hs ⟨_, T.unshift_mem_of_mem Yc σ s hA'⟩ (hB.trans ?_)).trans ?_
     · linarith
