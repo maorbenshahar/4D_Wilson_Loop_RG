@@ -53,6 +53,7 @@ import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
@@ -328,6 +329,10 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @norm_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_fwdDiff_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
+  -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
+  -- gradients, and its sum with the defect of `G̃`.
+  have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
+  have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
