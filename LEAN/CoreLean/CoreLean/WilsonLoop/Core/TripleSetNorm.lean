@@ -13,6 +13,10 @@ and `p` on the same set.  A component may be controlled on a larger set of its o
 
 * `retainedTripleSetHolder_le_of_components`, `retainedTripleSetValue_le_of_components`: the norms
   on `Y` from the norms of the components on sets which contain `Y`.
+* `retainedTripleSetHolder_zero` and `retainedTripleSetValue_zero` show that both terms vanish
+  on the zero field.
+* `retainedTripleSetSourceNorm_two_form` reduces the norm of `(K, 0, 0)` to the Hölder norm
+  of the components of `K` at scaling degree `-2`.
 * `retainedTripleSetHolder_mono`, `retainedTripleSetValue_mono`, `retainedTripleSetSourceNorm_mono`:
   the norms grow with the set.
 
