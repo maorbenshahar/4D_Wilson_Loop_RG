@@ -5880,6 +5880,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
@@ -6377,6 +6378,7 @@ public import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 public import CoreLean.WilsonLoop.Proof.UnshiftedLabels
 public import CoreLean.WilsonLoop.Proof.UpdateOldForm
 public import CoreLean.WilsonLoop.Proof.VacuumClusterSums
+public import CoreLean.WilsonLoop.Proof.VacuumPair
 public import CoreLean.WilsonLoop.Proof.WLConstruction
 public import CoreLean.WilsonLoop.Proof.WeightedAmplitudes
 public import CoreLean.WilsonLoop.Proof.WilsonConfigurationNumbers
