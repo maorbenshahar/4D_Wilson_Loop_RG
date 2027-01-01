@@ -1641,6 +1641,7 @@ public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.GradientAverage
 public import CoreLean.WilsonLoop.Core.GradientMean
+public import CoreLean.WilsonLoop.Core.GradientMeanAverage
 public import CoreLean.WilsonLoop.Core.GradientProducts
 public import CoreLean.WilsonLoop.Core.GradientValueProducts
 public import CoreLean.WilsonLoop.Core.Grid

@@ -449,6 +449,37 @@ theorem exists_norm_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N) (hG : 
           (hQ (by omega) ha hM hg.norm_sub_one_le hg.norm_form_le κ y)
     _ = M + C₁ * K * ω * M := by ring
 
+namespace IsAverageGauge
+
+variable {h m k j : ℕ} {V W : Config N (nn h m k j)} {A B : Form1 N (nn h m k j)}
+  {u : Site (nn h m k j) → (Matrix (Fin N) (Fin N) ℂ)ˣ} {a M : ℝ} {μ ν : Fin 4}
+
+/-- The fine difference has the same norm in the local gauge on every cell of the region
+(Core `lem:covariance` (ii), Supplement `lem:regular-averages` (ii)). -/
+theorem norm_Dfw_eq {R : Set (Site (nn h m k j))} (hg : IsAverageGauge V A R a M u W B)
+    {z : Site (nn h m k j)} (hz : PlaqIn R μ ν z) :
+    ‖Dfw 1 W μ (B ν) z‖ = ‖Dfw 1 V μ (A ν) z‖ := by
+  rw [Dfw_one_eq_Ad (V := V) (f := A ν) u (hg.gauge_eq μ z ⟨hz.1, hz.2.1⟩).symm
+    (hg.form_eq ν z ⟨hz.1, hz.2.2.1⟩) (hg.form_eq ν _ ⟨hz.2.1, hz.2.2.2⟩),
+    SupportCont.opNorm_Ad_unitary (hg.unitary _)]
+
+/-- Covariance of the difference of the linear average on a coarse bond in the cube gauge
+(Supplement `lem:regular-averages` (ii)). Only the average on the differencing bond is needed. -/
+theorem Dfw_Qstep_eq {y : Site (nn h m k (j + 1))}
+    (hg : IsAverageGauge V A (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+      (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) a M u W B)
+    (hj : j < k) {V' W' : Config N (nn h m k (j + 1))}
+    (hV' : V' μ y = avgM V (up h m k j y) μ h) (hW' : W' μ y = avgM W (up h m k j y) μ h) :
+    Dfw 1 W' μ (Qstep h m k j W B ν) y =
+      Ad (u (up h m k j y)) (Dfw 1 V' μ (Qstep h m k j V A ν) y) := by
+  obtain ⟨hR₀, hR₁, hR₂, hR₃⟩ := regB_bond_subset_cube hj y μ ν
+  have hRμ := (regB_bond_subset_cube hj y μ μ).2.1
+  refine Dfw_one_eq_Ad (fun z ↦ u (up h m k j z)) ?_
+    (hg.Qstep_eq ν y hR₀ hR₁) (hg.Qstep_eq ν _ hR₂ hR₃)
+  rw [hW', hg.avgM_eq μ y hR₀ hRμ, hV', cPlus_up hj]
+
+end IsAverageGauge
+
 /-- **The forward difference of the average** (Supplement `lem:regular-averages`(ii), the second
 bound, at a bond). There are numbers `c > 0` and `C`, which depend on `G` and `L = 2h + 1` only,
 with the following property. Let `V` be a configuration of `T^{(j)}` with values in `G` on the
@@ -480,25 +511,14 @@ theorem exists_norm_Dfw_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N)
   refine ⟨c, (4 * (2 * h + 1 : ℕ) + C₁) * K₀, hc, mul_nonneg (by positivity) hK₀, ?_⟩
   intro m k j hj hn V A y ω M K hVA hω hωc hM hPl V' μ ν hV' hK
   obtain ⟨ha, u, W, B, hg⟩ := hcube hj hn hVA hω hωc hM hPl
-  obtain ⟨hR₀, hR₁, hR₂, hR₃⟩ := regB_bond_subset_cube hj y μ ν
-  have hRμ := (regB_bond_subset_cube hj y μ μ).2.1
-  -- the covariance of the forward difference of the average
-  have hM₁ : avgM W (up h m k j y) μ h =
-      u (up h m k j y) * V' μ y * (u (up h m k j (y + unit _ μ)))⁻¹ := by
-    rw [hg.avgM_eq μ y hR₀ hRμ, hV', cPlus_up hj]
-  have e := Dfw_one_eq_Ad (V := V') (W := fun κ z ↦ avgM W (up h m k j z) κ h)
-    (f := Qstep h m k j V A ν) (g := Qstep h m k j W B ν) (fun z ↦ u (up h m k j z)) hM₁
-    (hg.Qstep_eq ν y hR₀ hR₁) (hg.Qstep_eq ν _ hR₂ hR₃)
+  have e := hg.Dfw_Qstep_eq (ν := ν) (W' := fun κ z ↦ avgM W (up h m k j z) κ h) hj hV' rfl
   -- the forward differences of `B` at the trivial configuration
   have hB₁ := norm_Dfw_Qstep_one_le hj (B := B) (y := y) (μ := μ) (ν := ν)
     (K := K + 4 * (K₀ * ω) * M) fun z hz ↦ by
-      have hWz : Dfw 1 W μ (B ν) z = Ad (u z) (Dfw 1 V μ (A ν) z) :=
-        Dfw_one_eq_Ad u (hg.gauge_eq μ z ⟨hz.1, hz.2.1⟩).symm (hg.form_eq ν z ⟨hz.1, hz.2.2.1⟩)
-          (hg.form_eq ν _ ⟨hz.2.1, hz.2.2.2⟩)
       refine (norm_le_norm_add_norm_sub (Dfw 1 W μ (B ν) z) _).trans (add_le_add ?_
         (norm_Dfw_one_sub_le (ha.trans (min_le_right _ _)) (hg.norm_sub_one_le _ _)
           (hg.norm_form_le _ _)))
-      rw [hWz, SupportCont.opNorm_Ad_unitary (hg.unitary _)]
+      rw [hg.norm_Dfw_eq hz]
       exact hK z hz
   have hnear := hD (by omega) (mul_nonneg hK₀ hω) (ha.trans (min_le_left _ _)) hM
     hg.norm_sub_one_le hg.norm_form_le (W' := fun κ z ↦ avgM W (up h m k j z) κ h) (μ := μ)
