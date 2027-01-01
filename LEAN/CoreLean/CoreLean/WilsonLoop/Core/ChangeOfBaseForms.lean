@@ -60,16 +60,26 @@ namespace MultiscaleAverages
 variable {h m k j : ℕ} {V V' : Config N (nn h m k j)} {K : Form2 N (nn h m k j)}
   {μ ν : Fin 4} {y : Site (nn h m k (j + 1))}
 
+/-- The average of a `2`-form at a gauge field preserves every real subspace `E` which is stable
+under `Ad` of `G`, as `𝔤` and `𝔤ᶜ` are (Supplement `eq:two-form-average`). -/
+theorem Q2step_mem {E : Submodule ℝ Mat} (hE : ∀ W ∈ G.carrier, ∀ Z ∈ E, Ad W Z ∈ E)
+    (hV : IsGField G V) (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
+      K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν) ∈ E) :
+    Q2step h m k j V K μ ν y ∈ E := by
+  have hs (n : ℕ) {Z : Mat} (hZ : Z ∈ E) : (n : ℂ)⁻¹ • Z ∈ E := by
+    have := E.smul_mem (n : ℝ)⁻¹ hZ
+    rwa [← Complex.coe_smul, ofReal_inv, ofReal_natCast] at this
+  rw [Q2step_apply, WilsonLoop.meanTransport, ← Nat.cast_pow]
+  exact hs _ (hs _ (E.sum_mem fun x _ ↦ E.sum_mem fun a ha ↦ E.sum_mem fun b hb ↦
+    hE _ (hV.hol_mem _) _ (hK x a (mem_range.1 ha) b (mem_range.1 hb))))
+
 /-- The average of a `2`-form preserves `𝔤ᶜ` (Supplement `eq:two-form-average`). -/
 theorem Q2step_mem_lieC (hG : G.LieInput) (hV : IsGField G V)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
       K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν) ∈ G.lieC) :
-    Q2step h m k j V K μ ν y ∈ G.lieC := by
-  rw [Q2step_apply, WilsonLoop.meanTransport]
-  refine (G.lieCSubmodule hG).smul_mem _ ((G.lieCSubmodule hG).smul_mem _
-    ((G.lieCSubmodule hG).sum_mem fun x _ ↦ (G.lieCSubmodule hG).sum_mem fun a ha ↦
-      (G.lieCSubmodule hG).sum_mem fun b hb ↦ ?_))
-  exact G.Ad_mem_lieC_of_mem_carrier (hV.hol_mem _) (hK x a (mem_range.1 ha) b (mem_range.1 hb))
+    Q2step h m k j V K μ ν y ∈ G.lieC :=
+  Q2step_mem (E := (G.lieCSubmodule hG).restrictScalars ℝ)
+    (fun _ hW _ hZ ↦ G.Ad_mem_lieC_of_mem_carrier hW hZ) hV hK
 
 /-- The average of a `2`-form is a `2`-form (Supplement `eq:two-form-average`). -/
 theorem Q2step_swap

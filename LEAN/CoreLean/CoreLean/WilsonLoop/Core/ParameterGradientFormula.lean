@@ -167,13 +167,6 @@ theorem isGradientSourceAt_of_mem_lieCStabilizer (hV : ∀ i x, Φ.U i x ∈ G.l
   apply (E.isGradientSourceAt_iff Yc σ s Φ X μ x).2
   rw [E.gradientForm_eq_of_mem_lieCStabilizer Yc σ s Φ X hV hX hD]
 
-/-- Projected form of Core `eq:potential-gradients` for links in `Gᶜ`. -/
-private theorem gradientForm_eq_piF1 (hV : ∀ i x, Φ.U i x ∈ G.complexified)
-    (hX : ∀ μ x, X μ x ∈ G.lieC) (hD : AnalyticAt ℂ 𝖣 X) (hD₃ : AnalyticAt ℂ 𝖣₃ X) :
-    E.gradientForm Yc σ s Φ X = P (R) :=
-  E.gradientForm_eq_piF1_stabilizer Yc σ s Φ X
-    (fun i x ↦ GaugeGroup.complexified_le_lieCStabilizer hG (hV i x)) hX hD hD₃
-
 /-- First line of Core `eq:potential-gradients` for the triple of `def:operator-triple`
 with links in `Gᶜ`, at any Lie-valued form where the linearising map is analytic. -/
 theorem gradientForm_eq_of_analyticAt (hV : ∀ i x, Φ.U i x ∈ G.complexified)

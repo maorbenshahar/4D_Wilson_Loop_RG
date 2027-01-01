@@ -66,6 +66,22 @@ theorem sum_exp_neg_dB_le {θ ρ : ℝ} (hρ : 0 < ρ) (hρθ : ρ ≤ 2 * θ)
 variable {hG : G.LieInput} {Z : Set (Tor (ellT S.L S.mT))} {V : Config N (SequenceAverages.N0 S)}
   {op : RetainedTripleSetOperators hG Z} {β B θ ρ : ℝ}
 
+omit [NeZero N] in
+/-- The transport estimate for Core `eq:minimiser-transpose`. A configuration with values in
+`G` on the enlargement of `Z` has inverse adjoint transports bounded by two on bonds meeting
+`Z`, as required by `retainedTripleSetLiftTranspose_divergence_le`. -/
+theorem norm_Ad_inv_le_of_mem_enlargement
+    (hV : ∀ μ x, S.ef x ∈ retainedTripleSetEnlargement Z → V μ x ∈ G.carrier)
+    (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) (hx : S.ef x ∈ Z ∨ S.ef (x + unit _ μ) ∈ Z)
+    (X : Matrix (Fin N) (Fin N) ℂ) : ‖Ad (V μ x)⁻¹ X‖ ≤ 2 * ‖X‖ := by
+  have hx' : S.ef x ∈ retainedTripleSetEnlargement Z := by
+    rcases hx with hx | hx
+    · exact retainedTripleSet_mem_enlargement hx (by rw [dist_self]; exact (a0_pos S).le)
+    · exact retainedTripleSet_mem_enlargement hx
+        (by rw [dist_comm]; exact RetainedSmallField.dist_ef_add_unit S x μ)
+  rw [GaugeGroup.opNorm_Ad (G.carrier.inv_mem (hV μ x hx'))]
+  exact le_mul_of_one_le_left (norm_nonneg _) one_le_two
+
 /-- **The transpose of `H` on a source in divergence form** (Core `eq:minimiser-transpose`): if in
 the enlargement of `Z` the tensor `K` is antisymmetric and `a²‖K‖`, `a²‖ψ‖` and `a³‖p‖` are at most
 `M`, then `Hᵀ(D^*_V K + D_Vψ + p)` is at most a constant times `M` in the norm of order `-3`. The
