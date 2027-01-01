@@ -5454,6 +5454,7 @@ public import CoreLean.WilsonLoop.MainTheorem
 public import CoreLean.WilsonLoop.NegativeControl
 public import CoreLean.WilsonLoop.Proof.Adjacency
 public import CoreLean.WilsonLoop.Proof.Admissible
+public import CoreLean.WilsonLoop.Proof.AffineCellCover
 public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
