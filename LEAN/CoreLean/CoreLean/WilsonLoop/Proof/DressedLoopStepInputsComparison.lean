@@ -2,6 +2,8 @@ module
 
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.BirthDecay
+import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
@@ -16,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
+import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
@@ -62,9 +65,16 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- Decay of the initial polynomial from `b₁` to `l` in Supplement `lem:young-constants`.
+  have _ := @ComparisonScales.eventually_le_of_contraction
   -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
   have _ := @EndpointComparison.exists_recent_max
   have _ := @EndpointComparison.exists_of_max_le
+  -- The fresh and post-operation birth maxima in Supplement `lem:young-constants`,
+  -- assuming the first two bounds of `eq:two-run-density-operation`.
+  have _ := @birthMaximum_succ_le
+  -- Both retained intervals of `def:close-densities` for the coverage in `lem:young-constants`.
+  have _ := @exists_retained_endpoint_comparison
   -- The two powers per determining point through `l = K - H` in `eq:stopped-density`.
   have _ := @IsCouplingSlope.sum_stopped_powers_le
   -- The first-family sum at the boundary in Supplement `lem:young-constants`.
