@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
+import CoreLean.WilsonLoop.Core.MovedFieldBounds
 import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
@@ -558,6 +559,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.firstQ2_mem_lieC
   have _ := @IsRegularAverageSetting.firstQ2_swap
   have _ := @IsRegularAverageSetting.torusLiftT_mem_lieC
+  -- The image under the first average: the numbers of `Y_U(A'') - Y_U(A')` and the inverse
+  -- product field `𝐀^P`.
+  have _ := @fieldBounds_firstMovedField_sub
+  have _ := @exists_movedForm_eq
+  have _ := @fieldBounds_movedForm_neg
+  have _ := @fieldBounds_of_movedForm_eq
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
