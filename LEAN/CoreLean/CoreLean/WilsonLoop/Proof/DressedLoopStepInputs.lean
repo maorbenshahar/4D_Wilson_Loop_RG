@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.MemberProductionMoves
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 import CoreLean.WilsonLoop.Proof.MarkedWordParity
 import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
+import CoreLean.WilsonLoop.Proof.MovedFamilyDomains
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
@@ -173,6 +174,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- Choose the coupling once for the step radius and `eq:expansion-condition` before
   -- applying the production neighbourhood bound to the word of `lem:word-expansion`.
   have _ := @PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift.{0, 0}
+  -- From the production neighbourhoods to the domains of the covariant family and the
+  -- product of the recorded sizes at each parameter of the word (`lem:word-expansion`).
+  have _ := @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le.{0, 0}
+  have _ :=
+    @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_of_noLargeFields.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
