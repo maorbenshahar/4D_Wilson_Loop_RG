@@ -11,10 +11,12 @@ inverse product field `𝐀^P` with `e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}`.
 
 ## Main statements
 
-* `fieldBounds_firstMovedField_sub`: the three numbers of `Y_U(A' + Z) - Y_U(A')`, from
-  Supplement `lem:regular-averages`(ii) and (iii).
-* `exists_movedForm_eq`: the inverse product field `𝐀^P`, with its three numbers at most twice
-  those of `Y'' - Y'`.
+* `fieldBounds_firstMovedField_sub`: the three numbers of `Y_U(A' + Z) - Y_U(A')` are at most
+  `6Cρ` plus the bound of the remainders, from Supplement `lem:regular-averages`(ii) and (iii).
+  The bound `7Cρ` of `lem:moved-families` also needs the smallness conditions of that lemma and
+  is not proved here.
+* `exists_movedForm_eq`: the inverse product field `𝐀^P`, with its three numbers at most `2ϱ`
+  when those of `Y'' - Y'` are at most `ϱ`.
 * `fieldBounds_movedForm_neg`, `fieldBounds_of_movedForm_eq`: the two steps of its proof.
 
 ## Implementation notes
@@ -79,7 +81,7 @@ theorem supGradOn_add_le (U : Config N (SequenceAverages.N0 S))
     simpa only [neg_one_smul] using gradU_smul (aC S) U A (-1) q y
   simp only [supGradOn, hg, norm_neg]
 
-/-- `c‖B‖_∞ ≤ s + t` from the bounds of `A` and `B - A`, over the bonds of `X`. -/
+/-- `a_j‖B‖_∞ ≤ s + t` if `a_j‖A‖_∞ ≤ s` and `a_j‖B - A‖_∞ ≤ t`, over the bonds of `X`. -/
 theorem sup1On_le_add {A B : Form1 N (SequenceAverages.N0 S)} {j : ℕ} {s t : ℝ}
     (hA : sp S.L S.k j * sup1On S X A ≤ s) (hB : sp S.L S.k j * sup1On S X (B - A) ≤ t) :
     sp S.L S.k j * sup1On S X B ≤ s + t := by
@@ -88,7 +90,8 @@ theorem sup1On_le_add {A B : Form1 N (SequenceAverages.N0 S)} {j : ℕ} {s t : �
   rw [add_sub_cancel, mul_add] at h
   exact h.trans (add_le_add hA hB)
 
-/-- `c²‖∇_UB‖_∞ ≤ s + t` from the bounds of `A` and `B - A`, over the cells of `X`. -/
+/-- `a_j²‖∇_UB‖_∞ ≤ s + t` if `a_j²‖∇_UA‖_∞ ≤ s` and `a_j²‖∇_U(B - A)‖_∞ ≤ t`, over the cells of
+`X`. -/
 theorem supGradOn_le_add {U : Config N (SequenceAverages.N0 S)}
     {A B : Form1 N (SequenceAverages.N0 S)} {j : ℕ} {s t : ℝ}
     (hA : sp S.L S.k j ^ 2 * supGradOn S X U A ≤ s)
@@ -115,9 +118,12 @@ end Numbers
 
 /-! ### The image under the first average -/
 
-/-- **`Y_U(A' + Z) - Y_U(A')`** has the three numbers at most `6Cρ + ` the remainder bound
-(Supplement `lem:moved-families`, the image under `P`, from `lem:regular-averages`(ii) and (iii);
-the part `6Cρ` uses `α_r ≤ c_ra ≤ 1 ≤ C_ra` from `RegularAverageConstants`). -/
+/-- **`Y_U(A' + Z) - Y_U(A')`** has the three numbers at most
+`6Cρ + C(a₀/a_j)^{1-β}(2σ + 4ρ)4ρ`, if the sum of the first two numbers of `A'` is at most `σ`, the
+three numbers of `Z` are at most `2ρ`, and `2σ + 4ρ ≤ c` (Supplement `lem:moved-families`, the
+image under `P`). The first term bounds the linear part, by `lem:regular-averages`(ii) and
+`α_r ≤ c ≤ 1 ≤ C`, and the second the difference of the remainders, by (iii). The numbers `C, c` of
+`lem:regular-averages` are assumed here (`RegularAverageConstants`). -/
 theorem fieldBounds_firstMovedField_sub [NeZero N] {C c : ℝ} {A : SeqDom} (s : A.IsLocalShift)
     (hR : RegularAverageConstants G A.L C c) {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}
     {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ}
@@ -181,11 +187,12 @@ variable [NeZero N] {S : SeqDom} {X : Set (Tor (ellT S.L S.mT))} {j : ℕ}
   {V : Config N (SequenceAverages.N0 S)} {β σ ϱ : ℝ}
   {Y' Y'' AP : Form1 N (SequenceAverages.N0 S)}
 
-/-- **The numbers of a factor of a product** (Supplement `lem:product-field`): if
-`e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}` on the bonds of `X`, where `Y'` is small and the first two
-numbers of `𝐀^P` are at most `1/8`, then the three numbers of `𝐀^P` are at most twice those of
-`Y'' - Y'`: the defect `Y'' - Y' - 𝐀^P` is at most `208ϱ_Pσ ≤ ϱ_P/2`, with `ϱ_P` the larger of the
-first two numbers of `𝐀^P`. -/
+/-- **The numbers of a factor of a product** (Supplement `lem:product-field`): if `𝐀^P` and `Y'`
+have the product field `Y''` (`movedForm 𝐀^P Y' = Y''`, so `e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}`) on
+the bonds of `X`, the first two numbers of `Y'` are at most `σ ≤ 1/416`, those of `𝐀^P` are at most
+`1/8`, and the three numbers of `Y'' - Y'` are at most `ϱ`, then the three numbers of `𝐀^P` are at
+most `2ϱ`: those of the defect `Y'' - Y' - 𝐀^P` are at most `208ϱ_Pσ ≤ ϱ_P/2`, with `ϱ_P` the larger
+of the first two numbers of `𝐀^P`. -/
 theorem fieldBounds_of_movedForm_eq (hj₀ : 1 ≤ j) (hj : j ≤ S.k)
     (hV : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, IsU (V μ x)) (hβ : β ∈ Icc (0 : ℝ) 1)
     (hY'1 : sp S.L S.k j * sup1On S X Y' ≤ σ) (hY'2 : sp S.L S.k j ^ 2 * supGradOn S X V Y' ≤ σ)
@@ -220,8 +227,9 @@ theorem fieldBounds_of_movedForm_eq (hj₀ : 1 ≤ j) (hj : j ≤ S.k)
   exact hAP.of_le (by linarith)
 
 /-- **The first bounds of the inverse product field** (Supplement `lem:product-field` for the two
-fields `Y''` and `-Y'`): the three numbers of `(ia₀)⁻¹ log(e^{ia₀Y''}e^{-ia₀Y'})` are at most
-`ϱ + 208(σ + ϱ)σ`. -/
+fields `Y''` and `-Y'`): if the first two numbers of `Y'` are at most `σ`, the three numbers of
+`Y'' - Y'` are at most `ϱ`, and `σ + ϱ ≤ 1/8`, then the three numbers of the product field
+`movedForm Y'' (-Y') = (ia₀)⁻¹ log(e^{ia₀Y''}e^{-ia₀Y'})` are at most `ϱ + 208(σ + ϱ)σ`. -/
 theorem fieldBounds_movedForm_neg (hj₀ : 1 ≤ j) (hj : j ≤ S.k)
     (hV : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, IsU (V μ x)) (hβ : β ∈ Icc (0 : ℝ) 1)
     (hY'1 : sp S.L S.k j * sup1On S X Y' ≤ σ) (hY'2 : sp S.L S.k j ^ 2 * supGradOn S X V Y' ≤ σ)
@@ -241,9 +249,12 @@ theorem fieldBounds_movedForm_neg (hj₀ : 1 ≤ j) (hj : j ≤ S.k)
 
 end ProductField
 
-/-- **The inverse product field** `𝐀^P` with `e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}` on the bonds of
-`X` (Supplement `lem:product-field` and Core `lem:logarithm`(i)), with the numbers of `𝐀^P` at
-most twice those of `Y'' - Y'`. -/
+/-- **The inverse product field** (Supplement `lem:product-field` and Core `lem:logarithm`(i)): for
+`Y', Y''` with values in `𝔤^c` on the bonds of `X`, the first two numbers of `Y'` at most
+`σ ≤ 1/416` and the three numbers of `Y'' - Y'` at most `ϱ ≤ 1/16`, there is a field `𝐀^P` with
+values in `𝔤^c`, zero off the bonds of `X`, such that `𝐀^P` and `Y'` have the product field `Y''`
+on these bonds (`movedForm 𝐀^P Y' = Y''`, so `e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}`), and its three
+numbers are at most `2ϱ`. -/
 theorem exists_movedForm_eq [NeZero N] (hG : G.LieInput) {S : SeqDom}
     {X : Set (Tor (ellT S.L S.mT))}
     {j : ℕ} (hj₀ : 1 ≤ j) (hj : j ≤ S.k) {V : Config N (SequenceAverages.N0 S)}
