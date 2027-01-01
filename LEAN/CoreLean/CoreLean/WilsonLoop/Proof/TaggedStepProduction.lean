@@ -13,6 +13,8 @@ sum `eq:size-bound` of `H` is bounded by the sum over the groups of the step, wh
 
 ## Main statements
 
+* `StepGroup.isTouchConn_domain_and_card_le_toTaggedGroup` shows that a tagged step group
+  has a connected domain with at most `σ` cubes.
 * `DressedLoopForm.weightedSize_toTaggedGroup` and `DressedLoopForm.tsum_taggedProduction_le`:
   the weight identity and sum comparison for a choice of size factor.
 * `DressedLoopForm.tsum_taggedProduction_le_of_surjOn`: the comparison restricted to any
@@ -55,7 +57,7 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond 
 
 /-- [WL] `lem:group-covering`(iv) and `lem:cross-wrapping`(i). A tagged ordinary
 step group has a connected domain with at most `σ` cubes. -/
-theorem StepGroup.isTouchConn_domain_and_card_le_of_pack [Fintype κ]
+theorem StepGroup.isTouchConn_domain_and_card_le_toTaggedGroup [Fintype κ]
     (A : StepGroup hk F P) {i : ℕ} {W : TermGroup C γ hk} {π : ∀ j, UnitaryRep G (d j)}
     {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
     {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {q : ℕ}
@@ -65,6 +67,10 @@ theorem StepGroup.isTouchConn_domain_and_card_le_of_pack [Fintype κ]
     Cubes.IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size := by
   rw [hW]
   exact ⟨A.isTouchConn_domain hF hP hγ, A.toInsertionGroup.card_domain_le_size C.M⟩
+
+@[deprecated (since := "2027-01-01")]
+alias StepGroup.isTouchConn_domain_and_card_le_of_pack :=
+  StepGroup.isTouchConn_domain_and_card_le_toTaggedGroup
 
 namespace DressedLoopForm
 
@@ -233,7 +239,7 @@ theorem enhancedProduction_of_stepGroups [Fintype κ] {π : ∀ i, UnitaryRep G 
   refine ⟨fun W hW hp hE ↦ ?_, (tsum_productionWeight_stepGroups_le hγ le_rfl hpack hcov hB).trans
     (ENNReal.ofReal_le_ofReal hR)⟩
   obtain ⟨A, -, rfl, -⟩ := hcov W hW hp hE
-  exact A.isTouchConn_domain_and_card_le_of_pack hγ hF hP (hpack A)
+  exact A.isTouchConn_domain_and_card_le_toTaggedGroup hγ hF hP (hpack A)
 
 end DressedLoopForm
 
