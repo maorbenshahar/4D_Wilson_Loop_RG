@@ -1,10 +1,11 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
-import CoreLean.WilsonLoop.Proof.ComparisonKernel
-import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.ComparisonKernel
+import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
+import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
@@ -45,6 +46,8 @@ theorem twoRunInputs_comparison_weights : True := by
   -- The numerical hypotheses of `uniform_comparison` from `eq:coupling-smallness`, at the
   -- reference couplings of a tube and at the rate `w`.
   have _ := @exists_comparisonWeight_strict_bound
+  -- The constants `E`, `Z`, `η` and the bound on the couplings, before the two runs.
+  have _ := @ComparisonScales.exists_strictBound_of_comparisonWeight
   have _ := @ParameterConstants.TubeSetting.isCouplingSlope_ref
   have _ := @ComparisonScales.logFactor_pos
   have _ := @ComparisonScales.rpow_le_comparisonRate
