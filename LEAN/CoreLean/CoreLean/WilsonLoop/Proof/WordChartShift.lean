@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.WordGradientHolder
 ## Main statements
 
 * `HolderBoundOn.of_exponent_le` lowers the Hölder exponent without changing the bound.
+* `isShiftOfSize_inv_spacing_smul` gives the five numbers from three bounds in step units.
 * `StepLocalisationChart.holderBoundOn_gradU_field` bounds the gradient in step units.
 * `StepLocalisationChart.isLocalisationField_toLocalisationField`: the field of the chart is a
   field of the localisation expansion.
@@ -73,14 +74,14 @@ theorem HolderBoundOn.of_exponent_le {U : Config N m} {X T : Finset (Site m)} {s
 
 /-- The fine spacing in units of the layer, as a scalar on complex forms
 (Core `eq:spacings`, [WL] `eq:localised-h-size`). -/
-private theorem spacing_zero_mul_inv (S : Scales) (n : ℕ) :
+theorem spacing_zero_mul_inv (S : Scales) (n : ℕ) :
     (S.spacing 0 : ℂ) * (S.spacing n : ℂ)⁻¹ = ((S.L : ℂ) ^ n)⁻¹ := by
   rw [← div_eq_mul_inv, ← Complex.ofReal_div, S.spacing_zero_div_spacing,
     Complex.ofReal_inv, Complex.ofReal_pow, Complex.ofReal_natCast]
 
 /-- Convert the three bounds in step units to the five numbers of Core `eq:shift-domain`
 with zero second field, as in [WL] `eq:localised-h-size`. -/
-private theorem isShiftOfSize_inv_spacing_smul {S : Scales} {U : Config N S.size}
+theorem isShiftOfSize_inv_spacing_smul {S : Scales} {U : Config N S.size}
     {A : Form1 N S.size} {β ρ : ℝ} (hA : ‖A‖ ≤ ρ)
     (hK : ∀ μ ν x, ‖Dfw ((S.L : ℂ) ^ n)⁻¹ U ν (A μ) x‖ ≤ ρ)
     (hH : HolderBoundOn U univ univ (S.L ^ n) (fun i : Fin 4 × Fin 4 ↦ plaqCell i.1 i.2)
