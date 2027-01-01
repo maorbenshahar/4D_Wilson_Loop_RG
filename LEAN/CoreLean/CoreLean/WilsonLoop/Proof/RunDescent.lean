@@ -126,8 +126,7 @@ variable (𝔇 : RunData C G) {hk : n < C.k} {ϱ : Density C G n}
 theorem nextMarks_castSucc (q : C.HistorySlot n hk.le) :
     𝔇.nextMarks f hk 𝔥 a t (HistorySlot.castSucc q) =
       𝔇.freshMarks f hk 𝔥 a t.1.1 (HistorySlot.castSucc q) :=
-  Label.operationIndex_of_forall_not (m := .historyMark) (p := t.2)
-    fun _ _ he ↦ absurd he (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))
+  Label.operationIndex_castSucc .historyMark (𝔇.freshMarks f hk 𝔥 a t.1.1) t.2 q
 
 /-- The first-class sites of the operation of order `n + 1` are those of its choice
 (Core `lem:operation-gluing`). -/
