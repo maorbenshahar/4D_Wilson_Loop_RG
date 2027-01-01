@@ -5762,6 +5762,7 @@ public import CoreLean.WilsonLoop.Proof.Lift
 public import CoreLean.WilsonLoop.Proof.LinkExpansion
 public import CoreLean.WilsonLoop.Proof.LocalRegularValues
 public import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
+public import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 public import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.LogBound
