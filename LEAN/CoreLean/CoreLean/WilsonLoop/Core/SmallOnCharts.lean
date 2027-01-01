@@ -122,6 +122,21 @@ theorem exists_chartOnReadingBoxes (hs : SmallOn G S j Q U α 0) :
 
 variable [NeZero N]
 
+omit [NeZero N] in
+/-- A small field has its values in the group on the bonds of its region (Core
+`def:walk-cubes`(iv), for Supplement `prop:form-defect`). -/
+theorem apply_mem_carrier (hs : SmallOn G S j Q U α 0) {μ : Fin 4}
+    {x : Site (SequenceAverages.N0 S)} (hx : x ∈ Q) (hx' : x + unit _ μ ∈ Q) :
+    U μ x ∈ G.carrier := by
+  obtain ⟨u, A, hu, hA, he, -, -⟩ := hs.exists_exp_chart
+  have h := exp_mem_of_lie G (hA μ x)
+  rw [← he μ x hx hx'] at h
+  have e : U μ x = (u x)⁻¹ * U.gauge u μ x * u (x + unit _ μ) := by
+    simp only [Config.gauge]
+    group
+  rw [e]
+  exact mul_mem (mul_mem (inv_mem (hu x)) h) (hu _)
+
 /-- Core `def:walk-cubes`(iv) gives the plaquette estimate of Supplement
 `lem:average-square` on every plaquette with corners in `Q`. Taking `c = α` retains
 the full quadratic estimate `(2α + 2α²) / L^{2j}`. -/

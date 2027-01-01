@@ -3,9 +3,10 @@ module
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
 public import CoreLean.WilsonLoop.Core.FormDefectCurlSources
 public import CoreLean.WilsonLoop.Core.FormDefectCurvature
+public import CoreLean.WilsonLoop.Core.FormDefectCurvatureSources
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.GWB2c
-import CoreLean.WilsonLoop.Core.CurvatureTerm
+import CoreLean.QLieC
 import CoreLean.WilsonLoop.Core.FormDefectAveragingBound
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.LocalCubeMargin
@@ -467,17 +468,37 @@ theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ)
   exact hbound y y.2 _ (localFormNorm_nonneg _ _ _ _ y)
     (isShellMajorant_localFormNorm _ _ _ _ y) x hx μ ν ρ
 
-/-- Supplement `lem:curvature-term`. Passing to the projected Hessian on cut bonds
-for the 𝔤ᶜ-valued tests and fields of `prop:form-defect` remains open. -/
+/-- **The curvature part of Supplement `prop:form-defect`** in the local shell norm, from
+`lem:curvature-term` and the bound of Core `eq:hessian` for the plaquettes at the cut. The tests and
+the forms have their values in `𝔤ᶜ`. The constant of the proof does not depend on `β`, and the size
+conditions of `OnLocalCubes` are not used. -/
 theorem exists_formDefect_curvature_sources
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ δ₀ : ℝ, 0 < δ₀ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasCurvatureSources U D hG β C := by
-  have _ := @pair1_hessOp'
-  have _ := @hessBil_defect_on_eq
-  have _ := @exists_curvatureTerm_sources
-  sorry
+  obtain ⟨α, C, hα, hC, H⟩ := exists_curvatureSources_of_margin N ((L - 1) / 2) (by omega)
+  refine ⟨0, 0, 0, α, hα, fun β hβ ↦ ⟨C, hC, fun _ _ ↦ ?_⟩⟩
+  intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _ A _
+  subst hSL
+  have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
+    rw [← pow_add]
+    exact Nat.le_self_pow (by omega) _
+  have hM : 2 * S.L + 1 ≤ S.L ^ S.mM :=
+    (by nlinarith : 2 * S.L + 1 ≤ S.L ^ 2).trans (Nat.pow_le_pow_right S.Lpos (by omega))
+  obtain ⟨t, v, hpair, hbound⟩ := H β hβ (cubeSpec S e m b hme heM j hj c).toSeqDom rfl
+    (s.cubeShift b hme heM hj c hj₀) (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep
+    G hG (j + 1) _
+    (s.fine.ef ⁻¹' (cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c).tgt 0)
+    U (by omega) hs (s.cubeShift_sc_le b hme heM hj c hj₀)
+    (s.cubeShift_margin b hme heM hj c hj₀)
+    (fun x hx z hz ↦ tcube_mono s.fine (j + 1) c (by omega : b + 6 ≤ b + 9)
+      (mem_tcube_of_dinf_le s.fine hme heM (Nat.succ_le_succ hj) c x z hx (hz.trans hM))) A
+  refine ⟨t, v, fun F hF ↦ hpair F (supported_of_piF1 _ _ hG hF) fun μ x ↦
+    hF ▸ QLieC.piF1_mem hG _ F μ x, fun y x hx μ ν ρ ↦ ?_⟩
+  rw [Pi.zero_apply, norm_zero, zero_add]
+  exact hbound y y.2 _ (localFormNorm_nonneg _ _ _ _ y)
+    (isShellMajorant_localFormNorm _ _ _ _ y) x hx μ ν ρ
 
 /-- The open gauge-fixing estimate in Supplement `prop:form-defect`.
 In `eq:projection-defect-core` the kernels have rate at least δ₀/27 independently

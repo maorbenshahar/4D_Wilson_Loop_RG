@@ -9,7 +9,8 @@ import CoreLean.WalkCubeOps
 ## Main statements
 
 * `cubeSpec_ρ_zero_le` bounds the Dirichlet radius by `(b + 6) M a_j`.
-* `mem_tcube_of_dist_le` allows a further displacement of one grid side.
+* `mem_tcube_of_dist_le` allows a further displacement of one grid side, and
+  `mem_tcube_of_dinf_le` states this in fine steps.
 * `IsLocalShift.cubeShift_margin` keeps the neighbourhood of the first domain of
   run B inside the region of smallness.
 * `exists_scalarDefect_sources_of_onLocalCubes` gives the two scalar sources
@@ -87,6 +88,18 @@ theorem mem_tcube_of_dist_le (x x' : Site (SequenceAverages.N0 S))
   change dist (S.ef x') c ≤ ((↑(b + 6) : ℝ) + 1) * sM S j
   push_cast
   linarith [dist_triangle (S.ef x') (S.ef x) c]
+
+/-- A site within `M = L^mM` fine steps of the Dirichlet target belongs to the sixth further
+enlargement (Supplement `prop:form-defect`, Core `def:walk-cubes`(ii)). -/
+theorem mem_tcube_of_dinf_le (x x' : Site (SequenceAverages.N0 S))
+    (hx : S.ef x ∈ (cubeSpec S e m b hme heM j hj c).tgt 0)
+    (hd : Blocks.dinf x' x ≤ S.L ^ S.mM) : x' ∈ tcube S j c (b + 6) := by
+  refine mem_tcube_of_dist_le S hme heM hj c x x' hx ?_
+  rw [WalkFamilies.dist_ef_le_dinf, sM]
+  have h₀ : eta S.L S.k ≤ sp S.L S.k j := by
+    simpa [sp] using S.sp_mono (Nat.zero_le j)
+  have h₁ : (Blocks.dinf x' x : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by exact_mod_cast hd
+  exact mul_le_mul h₁ h₀ (eta_pos S.Lpos).le (by positivity)
 
 end WalkLocal
 
