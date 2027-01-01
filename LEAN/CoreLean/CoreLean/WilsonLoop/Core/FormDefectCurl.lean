@@ -46,6 +46,17 @@ theorem interiorPlaq_apply_of_not_plaqIn {D : Set (Site n)} (Z : Form2 N n) {μ 
     {x : Site n} (hx : ¬PlaqIn D μ ν x) : interiorPlaq D Z μ ν x = 0 :=
   Set.indicator_of_notMem (s := {x | PlaqIn D μ ν x}) hx _
 
+/-- The cut to the interior plaquettes keeps a `2`-form antisymmetric
+(Supplement `prop:form-defect`). -/
+theorem interiorPlaq_swap (D : Set (Site n)) {Z : Form2 N n} {μ ν : Fin 4}
+    (hZ : Z ν μ = fun x ↦ -Z μ ν x) :
+    interiorPlaq D Z ν μ = fun x ↦ -interiorPlaq D Z μ ν x := by
+  funext x
+  by_cases hx : PlaqIn D μ ν x
+  · rw [interiorPlaq_apply_of_plaqIn _ hx, interiorPlaq_apply_of_plaqIn _ hx.swap, hZ]
+  · rw [interiorPlaq_apply_of_not_plaqIn _ hx,
+      interiorPlaq_apply_of_not_plaqIn _ (plaqIn_comm.not.1 hx), neg_zero]
+
 /-- The curl at an interior plaquette does not see the restriction of the form to the bonds of `D`
 (Supplement `prop:form-defect`, the curl part). -/
 theorem interiorPlaq_D1_restrictOn (b : ℂ) (W : Config N n) (D : Set (Site n)) (A : Form1 N n) :
@@ -63,13 +74,15 @@ theorem interiorPlaq_D1_restrictOn (b : ℂ) (W : Config N n) (D : Set (Site n))
       Form1.restrictOn_apply_of_mem _ h₃, Form1.restrictOn_apply_of_mem _ h₄]
   · simp [interiorPlaq, hx]
 
-private theorem pair2_interior [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form2 N n) :
+/-- The cut to the interior plaquettes is symmetric (Supplement `prop:form-defect`). -/
+theorem pair2_interiorPlaq [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form2 N n) :
     pair2 b X (interiorPlaq D Y) = pair2 b (interiorPlaq D X) Y := by
   classical
   simp only [pair2, pair0, interiorPlaq, Set.indicator_apply, mul_ite, ite_mul,
     mul_zero, zero_mul]
 
-private theorem pairForm1_restrict [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form1 N n) :
+/-- The cut to the bonds of `D` is symmetric (Supplement `prop:form-defect`). -/
+theorem pairForm1_restrict [NeZero n] (b : ℂ) (D : Set (Site n)) (X Y : Form1 N n) :
     pairForm1 b (Form1.restrictOn (· ∈ D) X) Y =
       pairForm1 b X (Form1.restrictOn (· ∈ D) Y) := by
   classical
@@ -102,11 +115,8 @@ theorem curlPart_eq :
     pairForm1 a F (QstepT h m k j U (Ds2 b W Z) - Ds2 a U (Q2stepT hj U Z)) +
     pairForm1 a F (QstepT h m k j U (curlBoundary a U W D A)) := by
   classical
-  have hZ (μ ν : Fin 4) : Z ν μ = fun x ↦ -Z μ ν x := by
-    funext x
-    simp only [interiorPlaq, Set.indicator_apply, Set.mem_ofPred_eq, plaqIn_comm (μ := ν)
-      (ν := μ), D1_antisymm b W (Q A) μ ν]
-    split <;> simp
+  have hZ (μ ν : Fin 4) : Z ν μ = fun x ↦ -Z μ ν x :=
+    interiorPlaq_swap D (D1_antisymm b W (Q A) μ ν)
   have hb (μ ν : Fin 4) (_ : μ ≠ ν) :
       (D1 b W (Form1.restrictOn (· ∈ D) (Q A)) - Z) ν μ =
         fun x ↦ -(D1 b W (Form1.restrictOn (· ∈ D) (Q A)) - Z) μ ν x := by
@@ -114,7 +124,7 @@ theorem curlPart_eq :
     simp only [Pi.sub_apply, D1_antisymm b W _ μ ν, hZ μ ν, neg_sub_neg, neg_sub]
   have hcut : pair2 b (D1 b W (Form1.restrictOn (· ∈ D) (Q F))) Z =
       pair2 b (D1 b W (Q F)) Z := by
-    rw [pair2_interior, interiorPlaq_D1_restrictOn, ← pair2_interior]
+    rw [pair2_interiorPlaq, interiorPlaq_D1_restrictOn, ← pair2_interiorPlaq]
   have hsub : interiorPlaq D (D1 b W (Q A) - P (D1 a U A)) =
       Z - interiorPlaq D (P (D1 a U A)) := by
     funext μ ν x

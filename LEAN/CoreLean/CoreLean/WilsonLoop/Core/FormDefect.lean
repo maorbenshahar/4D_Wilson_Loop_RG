@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
-public import CoreLean.WilsonLoop.Core.FormDefectCurl
+public import CoreLean.WilsonLoop.Core.FormDefectCurlSources
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.GWB2c
 import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -98,6 +98,14 @@ def localFormNorm (y : BlocksB) : ℝ :=
 theorem localFormNorm_nonneg (y : BlocksB) : 0 ≤ localFormNorm S U β A y := by
   have := SeqDom.sp_pos (k := S.k) S.Lpos (S.toDomSeq.sc y)
   exact add_nonneg (supOn_nonneg fun _ ↦ by positivity) holderNormOn_nonneg
+
+/-- The local shell norm of a form, [WL] `eq:shell-norm`, is a majorant on the sites read by
+the block. -/
+theorem isShellMajorant_localFormNorm (y : BlocksB) :
+    IsShellMajorant S U β A y (localFormNorm S U β A y) where
+  value μ _ hz := norm_le_mul_shellNorm1 S U β A _ hz μ
+  gradient q _ hz := norm_gradU_le_shellNorm1 S U β A _ hz q
+  holder q _ hx _ hz hne hd _ hγ := norm_sub_le_shellNorm1 S U β A _ hx hz q hne hd hγ
 
 /-- The gauge-fixing majorant of Supplement `prop:form-defect`. Use the extended
 distance of A on the determining blocks of B, as in [WL] `lem:shell-reduction`. -/
@@ -440,21 +448,28 @@ theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ)
   change 3 * sp S.L s.fine.k 1 ≤ 10 * sp S.L s.fine.k (j + 2)
   linarith
 
-/-- Supplement `prop:form-defect`. The interior Hölder estimate and the shell bounds
-for the transposed remainder and boundary source remain open. -/
+/-- The curl part of Supplement `prop:form-defect` in the local shell norm. The constant of the
+proof does not depend on `β`, and the size conditions of `OnLocalCubes` are not used. -/
 theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ)
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ δ₀ : ℝ, 0 < δ₀ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasActionSources U D β C (t.curlPart U) := by
-  have _ := @curlPart_eq
-  have _ := @norm_curlSources_le
-  have _ := @curl_spacing_le
-  have _ := @norm_gradU_le_shellNorm1
-  have _ := @norm_sub_le_shellNorm1
-  have _ := @pair2_eq_sum_gradU
-  have _ := @exists_norm_QstepT_Ds2_sub_Ds2_Q2stepT_le
-  sorry
+  obtain ⟨α, C, hα, hC, H⟩ := exists_curlSources_of_margin N ((L - 1) / 2) (by omega)
+  refine ⟨0, 0, 0, α, hα, fun β hβ ↦ ⟨C, hC, fun _ _ ↦ ?_⟩⟩
+  intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _ A _
+  subst hSL
+  have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
+    rw [← pow_add]
+    exact Nat.le_self_pow (by omega) _
+  obtain ⟨t, v, hpair, hbound⟩ := H β hβ (cubeSpec S e m b hme heM j hj c).toSeqDom rfl
+    (s.cubeShift b hme heM hj c hj₀) (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep
+    G (j + 1) _ U (by omega) hs (s.cubeShift_sc_le b hme heM hj c hj₀)
+    (s.cubeShift_margin b hme heM hj c hj₀) A
+  refine ⟨t, v, fun F _ ↦ hpair F, fun y x hx μ ν ρ ↦ ?_⟩
+  rw [Pi.zero_apply, norm_zero, zero_add]
+  exact hbound y y.2 _ (localFormNorm_nonneg _ _ _ _ y)
+    (isShellMajorant_localFormNorm _ _ _ _ y) x hx μ ν ρ
 
 /-- Supplement `lem:curvature-term`. Passing to the projected Hessian on cut bonds
 for the 𝔤ᶜ-valued tests and fields of `prop:form-defect` remains open. -/
