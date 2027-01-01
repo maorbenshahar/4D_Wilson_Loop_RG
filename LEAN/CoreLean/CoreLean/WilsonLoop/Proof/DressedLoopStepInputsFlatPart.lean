@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.CornerIsolation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopSegments
 import CoreLean.WilsonLoop.Proof.ExactFactorisation
 import CoreLean.WilsonLoop.Proof.FlatPartSum
+import CoreLean.WilsonLoop.Proof.LastStepScalars
 
 /-!
 # Single-loop inputs to the flat part of a step
@@ -44,6 +45,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_part : True := by
   have _ := @StepReferenceGases.norm_sum_density_sub_flat_le.{0, 0, 0, 0}
   have _ := @StepReferenceGases.norm_sum_density_sub_mean_flat_le.{0, 0, 0, 0}
   have _ := @StepReferenceGases.norm_sum_density_sub_logStepFactor_le.{0, 0, 0, 0}
+  -- [WL] `eq:step-identity`: keep the constant explicit for recovery in `eq:recover-step`.
+  have _ := @ChainRunSetting.InductiveStepData.IsRegroupedForm.isNewForm_withScalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_loop_segments
   trivial
 
