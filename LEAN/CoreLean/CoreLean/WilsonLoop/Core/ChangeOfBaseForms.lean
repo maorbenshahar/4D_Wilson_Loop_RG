@@ -402,12 +402,13 @@ theorem ρ_nonneg : 0 ≤ D.ρ :=
 
 variable (D) in
 /-- The two lattices share the data scale (Supplement `lem:change-of-base`(iii)).
-The fine spacing ratio is bounded by the coarse one and hence by its Hölder power. -/
-theorem spacing_ratios (hβ : β ≤ 1) :
+The fine spacing ratio is bounded by the coarse one and hence by its powers `β' ≤ 1`. The
+exponent is independent of the Hölder exponent of the data. -/
+theorem spacing_ratios {β' : ℝ} (hβ : β' ≤ 1) :
     (fine).spacing 0 / (fine).spacing (D.j + 1) ≤ (coarse).spacing 0 / (fine).spacing (D.j + 1) ∧
       (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤ 1 ∧
       (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤
-        ((coarse).spacing 0 / (fine).spacing (D.j + 1)) ^ β := by
+        ((coarse).spacing 0 / (fine).spacing (D.j + 1)) ^ β' := by
   have hr := (fine).spacing_pos (D.j + 1)
   have ha : (coarse).spacing 0 = (fine).spacing 1 := grid_spacing 0
   have hq := div_pos ((coarse).spacing_pos 0) hr

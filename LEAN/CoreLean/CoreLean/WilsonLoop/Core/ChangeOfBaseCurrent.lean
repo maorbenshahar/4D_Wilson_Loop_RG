@@ -1,6 +1,5 @@
 module
 
-public import CoreLean.RetainedBackgroundMovedDataBound
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
 public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 

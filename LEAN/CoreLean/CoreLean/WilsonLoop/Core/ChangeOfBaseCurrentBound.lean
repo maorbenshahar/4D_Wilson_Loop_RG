@@ -2,7 +2,6 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 import CoreLean.DA4
-import CoreLean.RetainedBackgroundMovedDataBound
 import CoreLean.WilsonLoop.Core.AxialLift
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseMove
@@ -203,9 +202,11 @@ theorem norm_currentCentre_le {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n} {
   ring
 
 /-- **Both changes of transport at one bond about a commutator at a site of any lattice**
-(Supplement `lem:change-of-base`(iii), `eq:change-of-base-commutator`). The links which are read are
-within `b` of `1`, the entries which are read are at most `M` and `P`, and within `e` and `f` of the
-entries of the commutator. -/
+(Supplement `lem:change-of-base`(iii), from `eq:change-of-base-commutator`). The links which are
+read are unitary and within `b` of `1`. The entries of `A` which are read are at most `M` and within
+`e` of those of `A₀` at the centre `o`, and all four entries `A₀ ν o` are at most `M` as well, with
+`2 a M ≤ 1`. The entries of `K` and `ψ` which are read are at most `P` and within `f` of those of
+`K₀` and `ψ₀` at `o`. -/
 theorem norm_transportChange_sub_currentCentre_le {n' : ℕ} {a b e f M P : ℝ} (ha : 0 < a)
     (hsmall : 2 * a * M ≤ 1) {U : Config N n} {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n}
     {A₀ : Form1 N n'} {K₀ : Form2 N n'} {ψ₀ : Form0 N n'} {x : Site n} {o : Site n'} {μ : Fin 4}
@@ -561,7 +562,7 @@ theorem exists_norm_coarseChange_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsCl
         C * ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β *
           (D.ρ / (grid h m (k + 1)).spacing (D.j + 1)) *
           (D.γ / (grid h m (k + 1)).spacing (D.j + 1) ^ 2) := by
-  obtain ⟨d₁, C₁, hd₁, hC₁, H₁⟩ := exists_norm_coarseMove_sub_le G hG h hβ.2.le
+  obtain ⟨d₁, C₁, hd₁, hC₁, H₁⟩ := exists_norm_coarseMove_sub_le G hG h (β := β) hβ.2.le
   obtain ⟨d₂, C₂, hd₂, hC₂, H₂⟩ := exists_norm_based_sub_le G hG h hβ
   obtain ⟨d₃, hd₃, H₃⟩ := exists_averages_mem G hG h
   refine ⟨min (min d₁ d₂) (min d₃ (1 / (2 * (1 + C₁)))),

@@ -226,11 +226,13 @@ theorem Data.exists_norm_firstRemainder_le [NeZero N] (G : GaugeGroup N) (hG : I
 `lem:change-of-base`(iii)). Let `u` be a gauge in which the fine links within `5L` of the centre
 `o = Ly` are within `(a₀/a_j) c` of `1`. For both bonds of a direction `ν` at `y ∈ S`, the one
 which leaves `y` and the one which enters it, the averaged link `M(U)` is within `C a₀/a_j` of `1`
-in the gauge `u` of the centres, and `Ad_u Y_U(A')` is within `C (a₀/a_j)^β ϱ/a_j` of
-`(Ad_u A')_ν(o)`, for any `β ≤ 1`. The oscillation of `Ad_u A'` within `9h + 4` of `o` is assumed
-here; `Data.norm_adFields_sub_centre_le` proves it from the bounds of `A'` and `∇_U A'`. -/
+in the gauge `u` of the centres, and `Ad_u Y_U(A')` is within `C (a₀/a_j)^β' ϱ/a_j` of
+`(Ad_u A')_ν(o)`. The rate `β' ≤ 1` is free: it need not be the Hölder exponent `β` of the data.
+The oscillation of `Ad_u A'` within `9h + 4` of `o`, at the same rate, is assumed here. For
+`β' = 1`, which is the rate `a₀/a_j` of the source, `Data.norm_adF1_sub_centre_le` proves it from
+the bounds of `A'` and `∇_U A'`; `Data.norm_adFields_sub_centre_le` has the rate `β' = β`. -/
 theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ≤ 1) :
+    (h : ℕ) [NeZero h] {β β' : ℝ} (hβ : β' ≤ 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
       ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ y ∈ D.S,
       ∀ u : Site (nn h m (k + 1) 0) → GLN, (∀ x, u x ∈ G.carrier) →
@@ -240,7 +242,7 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
       (∀ ν x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
         ‖AdF1 u D.A ν x - AdF1 u D.A ν (up h m (k + 1) 0 y)‖ ≤
           12 * ((9 * h + 4 : ℕ) : ℝ) *
-            ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β *
+            ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β' *
             (D.ρ / (grid h m (k + 1)).spacing (D.j + 1))) →
       ∀ ν, ∀ z ∈ ({y, y - unit _ ν} : Finset _),
         ‖(D.avgU.gauge (fun w ↦ u (up h m (k + 1) 0 w)) ν z : Mat) - 1‖ ≤
@@ -248,7 +250,7 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
         ‖Ad (u (up h m (k + 1) 0 z))
             (firstMovedField D.U ((grid h m (k + 1)).spacing 0) D.A ν z) -
           AdF1 u D.A ν (up h m (k + 1) 0 y)‖ ≤
-          C * ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β *
+          C * ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β' *
             (D.ρ / (grid h m (k + 1)).spacing (D.j + 1)) := by
   obtain ⟨d₁, C₁, hd₁, hC₁, H₁⟩ := exists_norm_Ad_Qstep_sub_le G h
   obtain ⟨d₂, C₂, hd₂, hC₂, H₂⟩ := Data.exists_norm_firstRemainder_le G hG h (β := β)
@@ -304,11 +306,11 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
     rw [e, Ad_add, add_sub_right_comm]
     refine (norm_add_le _ _).trans ((add_le_add hlin
       ((G.opNorm_Ad (hu _) _).trans_le hrem)).trans ?_)
-    have hlin' : C₁ * (a₀ / t * c) * (D.ρ / t) ≤ C₁ * (a₀ / t) ^ β * (D.ρ / t) := by
+    have hlin' : C₁ * (a₀ / t * c) * (D.ρ / t) ≤ C₁ * (a₀ / t) ^ β' * (D.ρ / t) := by
       have := (mul_le_of_le_one_right hq.le hc₃).trans hqβ
       gcongr
-    have hrem' : C₂ * (a₀ / t) * (D.ρ ^ 2 / t) ≤ C₂ * (a₀ / t) ^ β * (D.ρ / t) := by gcongr
-    have : 0 ≤ 40 * Lr h * (a₀ / t) ^ β * (D.ρ / t) := by positivity
+    have hrem' : C₂ * (a₀ / t) * (D.ρ ^ 2 / t) ≤ C₂ * (a₀ / t) ^ β' * (D.ρ / t) := by gcongr
+    have : 0 ≤ 40 * Lr h * (a₀ / t) ^ β' * (D.ρ / t) := by positivity
     linarith
 
 end ChangeOfBase
