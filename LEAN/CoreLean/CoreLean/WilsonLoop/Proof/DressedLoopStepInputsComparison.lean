@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
+import CoreLean.WilsonLoop.Proof.YoungCollection
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -151,6 +152,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- `∑ᵢ #Γᵢ ≤ N_q⁴ + P` with the component histories of run A.
   have _ := @StoppingTerms.ComponentHistory.IsYoung.Ω_eq_univ
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
+  -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
+  -- including at the extra order of run B, given the logarithmic depth bound.
+  have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- The excesses of `eq:three-piece` and the comparison on the common support.
