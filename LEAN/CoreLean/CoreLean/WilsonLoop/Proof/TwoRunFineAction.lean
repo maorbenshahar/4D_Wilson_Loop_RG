@@ -14,6 +14,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
+import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
@@ -384,13 +386,12 @@ theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) (hν : ν.IsL
         T.normA R.val ≤ C * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) ∧
         T.averagedField Yc σ s 𝔟 = (T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟)
           (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val := by
-  -- The averaged field lies in the space of the forms on `Z(σ)`, as the solution of run A does.
-  have _ := @averagedField_apply_eq_zero
-  -- The defects of `H₀` and `G̃` at the data, at `𝔰` and at the source of the gradient of run B.
-  have _ := @exists_hasCloseOperators
-  have _ := @SeqDom.IsLocalShift.sourceMap_one_form
-  -- The source `Π(K^B, 0, p^B) - (K^A, 0, p^A)` at `A' = A'_B`.
-  have _ := @exists_hasCloseGradients
+  obtain ⟨D, hD, hop⟩ := exists_hasCloseOperators hG ν
+  obtain ⟨r, hr, K, hK, hg⟩ := exists_hasCloseGradients hG ν hGc hν
+  refine exists_averagedField_eq_solutionAt_of_quadratic hGc hν hD hr hK hop hg ?_
+  -- The remaining bound in `eq:parameter-residual` is for the quadratic response.
+  -- Compare the two transposes at the lift of the datum by testing on one bond.
+  have _ := @pairForm1_quadratic_defect_eq
   sorry
 
 variable (hG ν) in
