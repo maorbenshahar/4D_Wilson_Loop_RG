@@ -5809,6 +5809,7 @@ public import CoreLean.WilsonLoop.Proof.ElementaryLoops
 public import CoreLean.WilsonLoop.Proof.EndpointInduction
 public import CoreLean.WilsonLoop.Proof.EnsembleCast
 public import CoreLean.WilsonLoop.Proof.EnsembleDistance
+public import CoreLean.WilsonLoop.Proof.ExactFactorisation
 public import CoreLean.WilsonLoop.Proof.ExcessInterpolation
 public import CoreLean.WilsonLoop.Proof.Expectation
 public import CoreLean.WilsonLoop.Proof.FamilyCoefficientBound
