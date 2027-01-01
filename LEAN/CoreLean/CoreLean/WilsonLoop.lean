@@ -3156,6 +3156,7 @@ public import CoreLean.WilsonLoop.Core.RegularValues
 public import CoreLean.WilsonLoop.Core.RelativeAverageBondLocal
 public import CoreLean.WilsonLoop.Core.RelativeAverageContinuous
 public import CoreLean.WilsonLoop.Core.RelativeAverageReference
+public import CoreLean.WilsonLoop.Core.RelativeAverageTwoMoves
 public import CoreLean.WilsonLoop.Core.RelativeFactor
 public import CoreLean.WilsonLoop.Core.RelativeForm
 public import CoreLean.WilsonLoop.Core.RelativeHolder

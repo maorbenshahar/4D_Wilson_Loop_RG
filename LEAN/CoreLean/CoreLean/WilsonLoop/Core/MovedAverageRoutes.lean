@@ -1,9 +1,11 @@
 module
 
 public import CoreLean.WilsonLoop.Core.MovedAverageCurvature
+public import CoreLean.WilsonLoop.Core.MovedPairConfig
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
-import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 import CoreLean.WilsonLoop.Core.InterpolatedGauge
+import CoreLean.WilsonLoop.Core.ProductRemainder
+import CoreLean.WilsonLoop.Core.RelativeAverageTwoMoves
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ProductDefectField
 
 /-!
@@ -25,21 +27,20 @@ gives `V₂ = e^{ia₀Y_U(ξ₂)}M(U)`, or in two steps through `U'`, which give
 
 ## Main statements
 
-* `RelativeAverage.exists_norm_Crem_sub_Crem_le`: the Lipschitz bound of the remainder of the
-  average at one bond.
-* `RelativeAverage.exists_norm_relLog_moveC_sub_le`: the logarithm of the relative average is
-  additive up to the second order under the composition of two moves.
+* `MultiscaleAverages.isTwoStepMoveAt_movedForm`: the hypotheses hold for any two small forms and
+  the field of their composition.
 * `MultiscaleAverages.exists_movedSiteFactor_bounds`: `lem:change-of-base`(i) at a site, with the
   hypotheses near it.
 * `MultiscaleAverages.exists_gauge_firstMovedField_of_expMul`: `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ`, `σ` is
-  within `C α a/t` of `1` and is `1` where `ξ` vanishes on the block, and
-  `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ϱ a₀/t` for the field `𝐀ᴾ` with `V₂ = e^{ia₀𝐀ᴾ}V₁`.
+  within `C α a/t` of `1`, and is `1` where `ξ` vanishes at the bonds with both ends in the block;
+  and `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ρ a₀/t` for the field `𝐀ᴾ` with `V₂ = e^{ia₀𝐀ᴾ}V₁`.
 
 ## Implementation notes
 
 The closeness of `σ` to `1` only gives `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α`, so the second bound is proved from the
-expansion of the source. All its terms are estimated without units: if `aξ₁` and `aξ₂` are at most
-`α` and `aξ` at most `ϱ ≤ α` on the box of the bond, each term is at most `C α ϱ`.
+expansion of the source. Its terms are estimated without units in
+`RelativeAverage.exists_norm_relLog_moveC_sub_le`: if `aξ₁` and `aξ₂` are at most `α` and `aξ` at
+most `ρ ≤ α` on the box of the bond, each term is at most `C α ρ`.
 
 Everything is stated at one site `y` of `T^{(0)}` and reads the fields within `3L` of `Ly`.
 
@@ -64,182 +65,6 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The defect of a product of exponentials** (Core `eq:product`, Supplement
-`lem:product-field`): if `e^{iZ} = e^{iX}e^{iY}` with small `X`, `Y`, `Z`, then
-`‖Z - X - Y‖ ≤ 256 ‖X‖ ‖Y‖`. -/
-theorem WilsonLoop.norm_sub_sub_le_of_expU_eq_mul {X Y Z : Mat} (hX : ‖X‖ ≤ 1 / 32)
-    (hY : ‖Y‖ ≤ 1 / 32) (hZ : ‖Z‖ < 1 / 4)
-    (h : expU (Complex.I • Z) = expU (Complex.I • X) * expU (Complex.I • Y)) :
-    ‖Z - X - Y‖ ≤ 256 * ‖X‖ * ‖Y‖ := by
-  have hψ : ‖psi X Y‖ < 1 / 4 := (norm_psi_le_mul (by linarith)).trans_lt (by linarith)
-  rw [eq_of_expU_I_smul_eq_of_small hZ hψ (h.trans (expU_I_smul_psi hX hY).symm), sub_right_comm]
-  exact SpaceStability.complex_part hX hY
-
-namespace RelativeAverage
-
-open Classical in
-/-- **The logarithm of the relative average is at most linear and its remainder quadratic** (Core
-`prop:relative-average`(v), (vi)), for a move `A'` of the base which is at most `c` and a form `B`
-which is at most `b ≤ c` on the bonds of the box. -/
-theorem exists_norm_relLog_moveC_le (N h : ℕ) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
-      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
-      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) c →
-      ∀ (A' B : Form1 N n) {b : ℝ}, 0 ≤ b → b ≤ c →
-      (∀ κ z, BoxBond y h μ κ z → ‖A' κ z‖ ≤ c) → (∀ κ z, BoxBond y h μ κ z → ‖B κ z‖ ≤ b) →
-        ‖relLog (moveC U A') B y μ h‖ ≤ C * b ∧ ‖Crem (moveC U A') B y μ h‖ ≤ C * b ^ 2 := by
-  obtain ⟨c, _, C₁, C₂, _, hc, -, hC₁, hC₂, -, H⟩ := relative_average_box_uniform (N := N) h
-  refine ⟨min (c / 2) 1, C₁ + C₂, by positivity, by positivity, ?_⟩
-  intro n _ hn U hU y μ hP A' B b hb hbc hA hB
-  have hc' : min (c / 2) 1 ≤ c := (min_le_left _ _).trans (by linarith)
-  obtain ⟨hbc, hb₁⟩ := le_min_iff.1 hbc
-  obtain ⟨-, hQ, hC⟩ := H μ U hU hn y c c hc.le hc.le le_rfl le_rfl (hP.mono subset_rfl hc') A'
-    (fun κ z hz ↦ (hA κ z hz).trans hc') B
-  have hr := norm_restrictF_box_le hb hB
-  have hrem : ‖Crem (moveC U A') B y μ h‖ ≤ C₂ * b ^ 2 :=
-    (hC (by linarith)).1.trans (by gcongr)
-  refine ⟨?_, hrem.trans (by gcongr; exact le_add_of_nonneg_left hC₁)⟩
-  rw [linear_part]
-  calc _ ≤ C₁ * b + C₂ * b ^ 2 :=
-        (norm_add_le _ _).trans (add_le_add (hQ.trans (by gcongr)) hrem)
-    _ ≤ C₁ * b + C₂ * b := by gcongr; exact pow_le_of_le_one hb hb₁ two_ne_zero
-    _ = _ := by ring
-
-open Classical in
-/-- **The remainder of the average is Lipschitz with a small constant** (Core
-`prop:relative-average`(vi), the bound of the derivative of `C(U; ·)`), at one bond:
-`‖C(U; B) - C(U; B')‖ ≤ C b ‖B - B'‖` with the norm of `B - B'` on the box of the bond, if `B` and
-`B'` are at most `b ≤ c` there. -/
-theorem exists_norm_Crem_sub_Crem_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
-      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
-      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) c →
-      ∀ (B B' : Form1 N n) {b : ℝ}, 0 ≤ b → b ≤ c →
-      (∀ κ z, BoxBond y h μ κ z → ‖B κ z‖ ≤ b) → (∀ κ z, BoxBond y h μ κ z → ‖B' κ z‖ ≤ b) →
-        ‖Crem U B y μ h - Crem U B' y μ h‖ ≤ C * b * ‖restrictF (B - B') (InBoxB y h μ)‖ := by
-  obtain ⟨_, C, -, hC, H⟩ := MultiscaleAverages.exists_zeroBackgroundAt G hG h
-  have hr := MultiscaleAverages.movedAverageRadius_pos G hG h
-  refine ⟨MultiscaleAverages.movedAverageRadius G hG h / 2, C, by positivity, hC, ?_⟩
-  intro n _ hn U hU y μ hP B B' b hb hbc hB hB'
-  -- The remainder reads the restriction of the form to the box.
-  have hres (A : Form1 N n) : Crem U (restrictF A (InBoxB y h μ)) y μ h = Crem U A y μ h :=
-    Crem_congr (by omega) (fun _ _ _ ↦ rfl) fun _ _ hz ↦ restrictF_box_apply _ hz
-  have hZ (Z : Form1 N n) (hZ : Z ∈ Metric.closedBall 0 b) :=
-    H U hU hn y μ (hP.mono subset_rfl (by linarith)) Z ((norm_restrictF_le _ _).trans_lt
-      ((mem_closedBall_zero_iff.1 hZ).trans_lt (by linarith)))
-  have hdiff (Z) (h' : Z ∈ Metric.closedBall 0 b) :
-      DifferentiableAt ℂ (fun W ↦ Crem U W y μ h) Z :=
-    (hZ Z h').diff.sub ((Qlin U y μ h).differentiableAt.const_smul ((2 * h + 1 : ℕ) : ℂ))
-  have hder (Z) (h' : Z ∈ Metric.closedBall 0 b) :
-      ‖fderiv ℂ (fun W ↦ Crem U W y μ h) Z‖ ≤ C * b := by
-    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun W ↦
-      ((hZ Z h').deriv_le W).trans ?_
-    have := (norm_restrictF_le Z (InBoxB y h μ)).trans (mem_closedBall_zero_iff.1 h')
-    have := norm_restrictF_le W (InBoxB y h μ)
-    gcongr
-  have hmvt := (convex_closedBall (0 : Form1 N n) b).norm_image_sub_le_of_norm_fderiv_le hdiff hder
-    (mem_closedBall_zero_iff.2 (norm_restrictF_box_le hb hB'))
-    (mem_closedBall_zero_iff.2 (norm_restrictF_box_le hb hB))
-  have hsub : restrictF B (InBoxB y h μ) - restrictF B' (InBoxB y h μ) =
-      restrictF (B - B') (InBoxB y h μ) := (map_sub (restrictBoxL y h μ) B B').symm
-  simpa only [hres, hsub] using hmvt
-
-open Classical in
-/-- **The logarithm of the relative average under the composition of two moves** (Supplement, the
-bound of `𝐀ᶜ - 𝐀ᴾ` in the proof of `lem:moved-readings`): if `e^{iB₂} = e^{iB}e^{iB₁}` on the bonds
-of the box, where `B₁` and `B₂` are at most `α ≤ c` and `B` at most `ϱ ≤ α`, then
-`(1/i) log 𝓜_{e^{iB₁}U}(B) = (1/i) log 𝓜_U(B₂) - (1/i) log 𝓜_U(B₁)` up to `C α ϱ`. -/
-theorem exists_norm_relLog_moveC_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
-      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
-      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) c →
-      ∀ (B₁ B B₂ : Form1 N n) {α ρ : ℝ}, 0 ≤ ρ → ρ ≤ α → α ≤ c →
-      (∀ κ z, BoxBond y h μ κ z → ‖B₁ κ z‖ ≤ α) → (∀ κ z, BoxBond y h μ κ z → ‖B κ z‖ ≤ ρ) →
-      (∀ κ z, BoxBond y h μ κ z → ‖B₂ κ z‖ ≤ α) →
-      (∀ κ z, BoxBond y h μ κ z →
-        expU (Complex.I • B₂ κ z) = expU (Complex.I • B κ z) * expU (Complex.I • B₁ κ z)) →
-        ‖relLog (moveC U B₁) B y μ h - (relLog U B₂ y μ h - relLog U B₁ y μ h)‖ ≤
-          C * α * ρ := by
-  obtain ⟨c₁, C₁, hc₁, hC₁, H₁⟩ := exists_norm_relLog_moveC_le N h
-  obtain ⟨c₂, _, K, _, _, hc₂, -, hK, -, -, H₂⟩ := relative_average_box_uniform (N := N) h
-  obtain ⟨c₃, K', hc₃, hK', H₃⟩ := relative_average_vii_box_uniform (N := N) h
-  obtain ⟨c₄, C₄, hc₄, hC₄, H₄⟩ := exists_norm_Crem_sub_Crem_le G hG h
-  refine ⟨min (min c₁ c₂) (min (min c₃ c₄) (1 / 32)), C₁ + 9 * C₄ + K' + 256 * K, by positivity,
-    by positivity, ?_⟩
-  intro n _ hn U hU y μ hP B₁ B B₂ α ρ hρ hρα hαc h₁ hB h₂ hprod
-  have hP' {c : ℝ} (hc : min (min c₁ c₂) (min (min c₃ c₄) (1 / 32)) ≤ c) := hP.mono subset_rfl hc
-  simp only [le_min_iff] at hαc
-  obtain ⟨⟨hα₁, hα₂⟩, ⟨hα₃, hα₄⟩, hα₅⟩ := hαc
-  have hα := hρ.trans hρα
-  have h₀ : ∀ κ z, BoxBond y h μ κ z → ‖(0 : Form1 N n) κ z‖ ≤ α :=
-    fun _ _ _ ↦ norm_zero.trans_le hα
-  -- the defect `B₂ - B - B₁` of the product
-  have hg : ∀ κ z, BoxBond y h μ κ z → ‖(B₂ - B - B₁) κ z‖ ≤ 256 * ρ * α := fun κ z hz ↦ by
-    refine (norm_sub_sub_le_of_expU_eq_mul ((hB κ z hz).trans (hρα.trans hα₅))
-      ((h₁ κ z hz).trans hα₅) ((h₂ κ z hz).trans_lt (by linarith)) (hprod κ z hz)).trans ?_
-    have := hB κ z hz
-    have := h₁ κ z hz
-    gcongr
-  have hdiff : ∀ κ z, BoxBond y h μ κ z → ‖(B₂ - B₁) κ z‖ ≤ 9 * ρ := fun κ z hz ↦ by
-    have e : (B₂ - B₁) κ z = (B₂ - B - B₁) κ z + B κ z := by simp only [Pi.sub_apply]; abel
-    rw [e]
-    refine (norm_add_le_of_le (hg κ z hz) (hB κ z hz)).trans ?_
-    nlinarith
-  -- the remainder at the moved base, and the difference of the two remainders at `U`
-  have r := (H₁ hn U hU y μ (hP' ((min_le_left _ _).trans (min_le_left _ _))) B₁ B hρ
-    (hρα.trans hα₁) (fun κ z hz ↦ (h₁ κ z hz).trans hα₁) hB).2
-  have r' := (H₄ hn U hU y μ (hP' ((min_le_right _ _).trans ((min_le_left _ _).trans
-    (min_le_right _ _)))) B₂ B₁ hα hα₄ h₂ h₁).trans
-    (mul_le_mul_of_nonneg_left (norm_restrictF_box_le (by positivity) hdiff) (by positivity))
-  -- the change of the base in the linear part, and the linear part of the defect
-  have q := H₃ μ U hU hn y c₃ α hc₃.le hα le_rfl hα₃ (hP' ((min_le_right _ _).trans
-    ((min_le_left _ _).trans (min_le_left _ _)))) B₁ 0 h₁ h₀ B
-  have g := (H₂ μ U hU hn y c₂ α hc₂.le hα le_rfl hα₂ (hP' ((min_le_left _ _).trans
-    (min_le_right _ _))) 0 h₀ (B₂ - B - B₁)).2.1.trans
-    (mul_le_mul_of_nonneg_left (norm_restrictF_box_le (by positivity) hg) hK)
-  rw [RelativeAverage.moveC_zero] at q g
-  rw [sub_zero] at q
-  have hq := q.trans (c := K' * α * ρ) (by
-    have := norm_restrictF_box_le hρ hB
-    have := norm_restrictF_box_le hα h₁
-    gcongr)
-  have e : relLog (moveC U B₁) B y μ h - (relLog U B₂ y μ h - relLog U B₁ y μ h) =
-      Crem (moveC U B₁) B y μ h - (Crem U B₂ y μ h - Crem U B₁ y μ h) +
-      (((2 * h + 1 : ℕ) : ℂ) • Qlin (moveC U B₁) y μ h B -
-        ((2 * h + 1 : ℕ) : ℂ) • Qlin U y μ h B) -
-      ((2 * h + 1 : ℕ) : ℂ) • Qlin U y μ h (B₂ - B - B₁) := by
-    simp only [linear_part, map_sub, smul_sub]
-    abel
-  rw [e]
-  calc _ ≤ C₁ * ρ ^ 2 + C₄ * α * (9 * ρ) + K' * α * ρ + K * (256 * ρ * α) :=
-        norm_sub_le_of_le (norm_add_le_of_le (norm_sub_le_of_le r r') hq) g
-    _ ≤ C₁ * (α * ρ) + C₄ * α * (9 * ρ) + K' * α * ρ + K * (256 * ρ * α) := by
-        rw [sq]
-        gcongr
-    _ = _ := by ring
-
-end RelativeAverage
-
-/-- **The two logarithms of a product** (Supplement, the last of the six terms in the bound of
-`𝐀ᶜ - 𝐀ᴾ` in `lem:moved-readings`): let `e^{iY₂} = e^{iX}e^{iY₁}` with small matrices, and let `Y₃`
-be within `e` of `Y₂ - Y₁`. Then `X` is within `e + 512 ‖Y₁‖ (‖Y₃‖ + e)` of `Y₃`. -/
-theorem WilsonLoop.norm_sub_le_of_expU_eq_mul {X Y₁ Y₂ Y₃ : Mat} {e : ℝ} (hX : ‖X‖ ≤ 1 / 32)
-    (hY₁ : ‖Y₁‖ ≤ 1 / 512) (hY₂ : ‖Y₂‖ < 1 / 4)
-    (h : expU (Complex.I • Y₂) = expU (Complex.I • X) * expU (Complex.I • Y₁))
-    (he : ‖Y₃ - (Y₂ - Y₁)‖ ≤ e) :
-    ‖Y₃ - X‖ ≤ e + 512 * ‖Y₁‖ * (‖Y₃‖ + e) := by
-  have hd := norm_sub_sub_le_of_expU_eq_mul hX (hY₁.trans (by norm_num)) hY₂ h
-  have h₁ : ‖Y₃ - X‖ ≤ e + 256 * ‖X‖ * ‖Y₁‖ := by
-    rw [show Y₃ - X = Y₃ - (Y₂ - Y₁) + (Y₂ - X - Y₁) by abel]
-    exact norm_add_le_of_le he hd
-  have h₂ : ‖X‖ ≤ ‖Y₃‖ + ‖Y₃ - X‖ := norm_le_norm_add_norm_sub Y₃ X
-  have h₃ : ‖X‖ * ‖Y₁‖ ≤ ‖X‖ * (1 / 512) := by gcongr
-  have h₄ : ‖X‖ ≤ 2 * (‖Y₃‖ + e) := by linarith
-  have h₅ : ‖X‖ * ‖Y₁‖ ≤ 2 * (‖Y₃‖ + e) * ‖Y₁‖ := by gcongr
-  linarith
 
 namespace MultiscaleAverages
 
@@ -278,8 +103,8 @@ def twoStepGauge (U : Config N (nn h m (k + 1) 0)) (a : ℝ)
 /-- **Two moves and their composition near a site** (the setting of Supplement
 `lem:moved-readings`, with any three forms in place of `A'_ϑ`, `𝐀_ϑ` and their composition): `U` is
 a gauge field with values in `G` and the forms have values in `𝔤`. At the sites within `3L` of `Ly`
-the plaquettes of `U` are at most `ω (a/t)²`, `ξ₁` and `ξ₂` are at most `α/t`, `ξ` is at most `ϱ/t`
-with `ϱ ≤ α`, and `e^{iaξ₂}U = e^{iaξ}e^{iaξ₁}U`. Also `t ‖ξ₁‖ + t² ‖∇_U ξ₁‖ ≤ α` there, which
+the plaquettes of `U` are at most `ω (a/t)²`, `ξ₁` and `ξ₂` are at most `α/t`, `ξ` is at most `ρ/t`
+with `ρ ≤ α`, and `e^{iaξ₂}U = e^{iaξ}e^{iaξ₁}U`. Also `t ‖ξ₁‖ + t² ‖∇_U ξ₁‖ ≤ α` there, which
 controls the plaquettes of `e^{iaξ₁}U`. -/
 structure IsTwoStepMoveAt (G : GaugeGroup N) (U : Config N (nn h m (k + 1) 0))
     (ξ₁ ξ ξ₂ : Form1 N (nn h m (k + 1) 0)) (a t ω α ρ : ℝ) (y : Site (nn h m (k + 1) 1)) :
@@ -297,6 +122,54 @@ structure IsTwoStepMoveAt (G : GaugeGroup N) (U : Config N (nn h m (k + 1) 0))
   size₂ : ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 3 * L → t * ‖ξ₂ κ z‖ ≤ α
   move : ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 3 * L →
     expMul (a : ℂ) ξ₂ U κ z = expMul (a : ℂ) ξ (expMul (a : ℂ) ξ₁ U) κ z
+
+/-- **Two small forms and the field of their composition** satisfy `IsTwoStepMoveAt`: let `U` be a
+gauge field with values in `G` whose plaquettes near `Ly` are at most `ω (a/t)²`, and `ξ₁`, `ξ`
+forms with values in `𝔤`, `a ‖ξ‖ + a ‖ξ₁‖ < 1/10`, which near `Ly` are at most `α/t` (with the
+differences) and `ρ/t`. Then the form `ξ₂` with `e^{iaξ₂} = e^{iaξ}e^{iaξ₁}` (Supplement
+`lem:product-field`) is at most `(α + 9ρ)/t` near `Ly`. -/
+theorem isTwoStepMoveAt_movedForm (hG : G.LieInput) {U : Config N (nn h m (k + 1) 0)}
+    (hU : IsGField G U) {ξ₁ ξ : Form1 N (nn h m (k + 1) 0)} (h₁ : ∀ κ z, ξ₁ κ z ∈ G.lie)
+    (h₀ : ∀ κ z, ξ κ z ∈ G.lie) {a t ω α ρ : ℝ} (ha : 0 < a) (ht : 0 < t)
+    (hsmall : ∀ κ z, a * ‖ξ κ z‖ + a * ‖ξ₁ κ z‖ < 1 / 10) (y : Site (nn h m (k + 1) 1))
+    (hP : ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 3 * L →
+      hs (((plaq U κ κ' z : GLN) : Mat) - 1) ≤ ω * (a / t) ^ 2)
+    (hs₁ : ∀ κ κ' z, dinf z (up h m (k + 1) 0 y) ≤ 3 * L →
+      t * ‖ξ₁ κ z‖ + t ^ 2 * ‖Dfw (a : ℂ) U κ' (ξ₁ κ) z‖ ≤ α)
+    (hs₀ : ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 3 * L → t * ‖ξ κ z‖ ≤ ρ) :
+    IsTwoStepMoveAt G U ξ₁ ξ (movedForm a ξ ξ₁) a t ω (α + 9 * ρ) ρ y := by
+  have hα₀ : 0 ≤ α :=
+    (by positivity : (0 : ℝ) ≤ _).trans (hs₁ 0 0 (up h m (k + 1) 0 y) (by simp))
+  have hρ₀ : 0 ≤ ρ := (by positivity : (0 : ℝ) ≤ _).trans (hs₀ 0 (up h m (k + 1) 0 y) (by simp))
+  have ha' : (a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 ha.ne'
+  have hn (X : Mat) : ‖(a : ℂ) • X‖ = a * ‖X‖ := Complex.norm_ofReal_smul_of_nonneg ha.le X
+  have hξ κ z : a * ‖ξ κ z‖ ≤ 1 / 8 := by
+    linarith [hsmall κ z, mul_nonneg ha.le (norm_nonneg (ξ₁ κ z))]
+  have hξ₁ κ z : a * ‖ξ₁ κ z‖ ≤ 1 / 8 := by
+    linarith [hsmall κ z, mul_nonneg ha.le (norm_nonneg (ξ κ z))]
+  have hmoved κ z : (a : ℂ) • movedForm a ξ ξ₁ κ z = psi ((a : ℂ) • ξ κ z) ((a : ℂ) • ξ₁ κ z) := by
+    rw [movedForm_apply, smul_inv_smul₀ ha']
+  have hsize κ z : ‖movedForm a ξ ξ₁ κ z‖ ≤ ‖ξ₁ κ z‖ + 9 * ‖ξ κ z‖ := by
+    have d := norm_psi_sub_right_le_mul ((hn _).trans_le (hξ κ z)) ((hn _).trans_le (hξ₁ κ z))
+    rw [← hmoved, ← smul_sub, hn, hn, hn, mul_left_comm] at d
+    have d' := (le_of_mul_le_mul_left d ha).trans (mul_le_mul_of_nonneg_right
+      (show 1 + 64 * (a * ‖ξ₁ κ z‖) ≤ 9 by linarith [hξ₁ κ z]) (norm_nonneg _))
+    exact (norm_le_norm_add_norm_sub' _ _).trans (by gcongr)
+  exact
+    { gauge := hU
+      mem₁ := h₁
+      mem := h₀
+      mem₂ := fun κ z ↦ movedForm_mem_lie hG ha (h₀ κ z) (h₁ κ z) (hsmall κ z)
+      le := by linarith
+      plaq_le := hP
+      size₁ := fun κ κ' z hz ↦ (hs₁ κ κ' z hz).trans (by linarith)
+      size := hs₀
+      size₂ := fun κ z hz ↦ by
+        have b₁ : t * ‖ξ₁ κ z‖ ≤ α := le_of_add_le_of_nonneg_left (hs₁ κ 0 z hz) (by positivity)
+        linarith [hs₀ κ z hz, mul_le_mul_of_nonneg_left (hsize κ z) ht.le]
+      move := fun κ z _ ↦ by
+        simp only [expMul, ← mul_assoc, mul_smul, hmoved]
+        rw [expU_mul_expU (by rw [hn, hn]; linarith [hsmall κ z, Real.log_two_gt_d9])] }
 
 /-! ### The identity -/
 
@@ -374,22 +247,27 @@ private theorem norm_smul_le_mul_div {a t b : ℝ} (ha : 0 < a) (ht : 0 < t) {X 
   linarith [mul_le_mul_of_nonneg_left hX ha.le]
 
 /-- **`σ(y) = 1` where the second move vanishes** (Supplement, the proof of `lem:moved-readings`):
-if `ξ = 0` on the block of `y`, then `ξ₂ = ξ₁` there, so `v₂ = v₁` and `v₃ = 1` at `y`. -/
+if `ξ = 0` at the bonds with both ends in the block of `y`, then `ξ₂ = ξ₁` there, so
+`v₂ = v₁` and `v₃ = 1` at `y`. -/
 theorem IsTwoStepMoveAt.twoStepGauge_eq_one {U : Config N (nn h m (k + 1) 0)}
     {ξ₁ ξ ξ₂ : Form1 N (nn h m (k + 1) 0)} {a t ω α ρ : ℝ} {y : Site (nn h m (k + 1) 1)}
     (H : IsTwoStepMoveAt G U ξ₁ ξ ξ₂ a t ω α ρ y) (ha : 0 < a) (ht : 0 < t)
-    (hα : α * (a / t) < 1 / 4) (hξ : ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) :
+    (hα : α * (a / t) < 1 / 4)
+    (hξ : ∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h →
+      dinf (z + unit _ κ) (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) :
     twoStepGauge U a ξ₁ ξ ξ₂ y = 1 := by
   have hn := four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos
   have h₃ : movedSiteFactor (expMul (a : ℂ) ξ₁ U) a ξ y = 1 := by
     rw [movedSiteFactor, ← siteFactor_zero (expMul (a : ℂ) ξ₁ U) (up h m (k + 1) 0 y) h]
-    exact siteFactor_local hn fun κ z hz _ ↦ ⟨rfl, by simp [hξ κ z (dinf_le_of_bm hz)]⟩
+    exact siteFactor_local hn fun κ z hz hz' ↦
+      ⟨rfl, by simp [hξ κ z (dinf_le_of_bm hz) (dinf_le_of_bm hz')]⟩
   have h₂ : movedSiteFactor U a ξ₂ y = movedSiteFactor U a ξ₁ y := by
-    refine siteFactor_local hn fun κ z hz _ ↦ ⟨rfl, ?_⟩
+    refine siteFactor_local hn fun κ z hz hz' ↦ ⟨rfl, ?_⟩
     have hd := dinf_le_of_bm hz
     have hd' : dinf z (up h m (k + 1) 0 y) ≤ 3 * L := hd.trans (by omega)
     have e := H.expU_eq_mul κ hd'
-    rw [show ((a : ℂ) • ξ) κ z = 0 by simp [hξ κ z hd], smul_zero, expU_zero, one_mul] at e
+    have h₀ : ((a : ℂ) • ξ) κ z = 0 := by simp [hξ κ z hd (dinf_le_of_bm hz')]
+    rw [h₀, smul_zero, expU_zero, one_mul] at e
     exact eq_of_expU_I_smul_eq_of_small
       ((norm_smul_le_mul_div ha ht (H.size₂ κ z hd')).trans_lt hα)
       ((norm_smul_le_mul_div ha ht (H.norm_le₁ κ hd')).trans_lt hα) e
@@ -466,7 +344,8 @@ theorem IsTwoStepMoveAt.plaqBoundHS {U : Config N (nn h m (k + 1) 0)}
 /-- **The change of gauge between the two routes** (Supplement, the proof of `lem:moved-readings`,
 the first step; `lem:change-of-base`(i)). Under `IsTwoStepMoveAt` with `ω, α ≤ c` the
 transformation `σ = v₂⁻¹v₃v₁` has its value at `y` in `G`, within `C α a/t` of `1`, and equal to `1`
-if `ξ` vanishes on the block of `y`; and `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ` at the bonds from `y`. -/
+if `ξ` vanishes at the bonds with both ends in the block of `y`; and `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ` at the
+bonds from `y`. -/
 theorem exists_twoStepGauge_bounds [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ)
     (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
@@ -475,7 +354,8 @@ theorem exists_twoStepGauge_bounds [NeZero N] (G : GaugeGroup N) (hGc : IsClosed
       ∀ y : Site (nn h m (k + 1) 1), IsTwoStepMoveAt G U ξ₁ ξ ξ₂ a t ω α ρ y →
         twoStepGauge U a ξ₁ ξ ξ₂ y ∈ G.carrier ∧
         ‖(twoStepGauge U a ξ₁ ξ ξ₂ y : Mat) - 1‖ ≤ C * α * (a / t) ∧
-        ((∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) →
+        ((∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h →
+            dinf (z + unit _ κ) (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) →
           twoStepGauge U a ξ₁ ξ ξ₂ y = 1) ∧
         ∀ μ, movedAverage U a ξ₂ μ (Site.cast (nn_succ_succ h m k 0) y) =
           twoStepGauge U a ξ₁ ξ ξ₂ y *
@@ -535,7 +415,7 @@ theorem smul_firstMovedField_apply {a : ℝ} (ha : 0 < a) (U : Config N (nn h m 
 
 /-- **The fields of the two routes** (Supplement, the proof of `lem:moved-readings`, the bound of
 `𝐀ᶜ - 𝐀ᴾ` by its six terms). Under `IsTwoStepMoveAt` with `ω, α ≤ c`, let `𝐀ᴾ` be a matrix with
-`t ‖𝐀ᴾ‖ ≤ c` and `V₂ = e^{ia₀𝐀ᴾ}V₁` at a bond from `y`. Then `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ϱ a₀/t` there. -/
+`t ‖𝐀ᴾ‖ ≤ c` and `V₂ = e^{ia₀𝐀ᴾ}V₁` at a bond from `y`. Then `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ρ a₀/t` there. -/
 theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsClosed G.mats)
     (h : ℕ) (hh : 1 ≤ h) :
     ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
@@ -551,8 +431,8 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
   obtain ⟨c₁, C₁, hc₁, hC₁, H₁⟩ := exists_norm_relLog_moveC_le N h
   obtain ⟨c₂, K, hc₂, hK, H₂⟩ := exists_norm_relLog_moveC_sub_le G hGc h
   obtain ⟨d, D, _, _, hd, hD, Hv⟩ := exists_movedSiteFactor_bounds G hGc h hh
-  refine ⟨min (min c₁ c₂) (min d (1 / (512 * (C₁ + 1)))),
-    2 * D * C₁ + K + 512 * C₁ * (C₁ + K), by positivity, by positivity, ?_⟩
+  refine ⟨min (min c₁ c₂) (min d (1 / (128 * (C₁ + 1)))),
+    2 * D * C₁ + K + 128 * C₁ * (C₁ + K), by positivity, by positivity, ?_⟩
   intro m k hmk U ξ₁ ξ ξ₂ a t ω α ρ ha hat hω hα y H μ AP hAP hV
   simp only [le_min_iff] at hω hα hAP
   obtain ⟨⟨hω₁, hω₂⟩, hω₃, -⟩ := hω
@@ -565,10 +445,10 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
     simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
       four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
   have hL : (1 : ℝ) ≤ (2 * h + 1 : ℕ) := by exact_mod_cast Nat.le_add_left 1 (2 * h)
-  have hCα : (C₁ + 1) * α ≤ 1 / 512 := by
+  have hCα : (C₁ + 1) * α ≤ 1 / 128 := by
     rw [le_div_iff₀ (by positivity)] at hα₄
     linarith
-  -- the three forms without units, at most `α' = α a/t`, `ϱ' = ϱ a/t`, `α'` on the box
+  -- the three forms without units, at most `α' = α a/t`, `ρ' = ρ a/t`, `α'` on the box
   obtain ⟨α', hα'⟩ : ∃ α', α' = α * (a / t) := ⟨_, rfl⟩
   obtain ⟨ρ', hρ'⟩ : ∃ ρ', ρ' = ρ * (a / t) := ⟨_, rfl⟩
   have hρ'₀ : 0 ≤ ρ' := hρ' ▸ by positivity
@@ -599,7 +479,7 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
   have s₂ : ‖Y₂‖ ≤ C₁ * α' := hY₂ ▸ s₀ ξ₂ h₂
   have s₃ : ‖Y₃‖ ≤ C₁ * ρ' := hY₃ ▸ (H₁ hn U H.gauge.gauge _ μ (hP hc₁.le hω₁) _ _ hρ'₀
     ((hρα'.trans hαα').trans hα₁) (fun κ z hz ↦ (h₁ κ z hz).trans (hαα'.trans hα₁)) h₃).1
-  have hsmall : C₁ * α' ≤ 1 / 512 := by
+  have hsmall : C₁ * α' ≤ 1 / 128 := by
     nlinarith [mul_le_mul_of_nonneg_left hαα' hC₁]
   -- the second-order additivity, and `𝐀ᴾ` against `Y₂ - Y₁`
   have hadd : ‖Y₃ - (Y₂ - Y₁)‖ ≤ K * α' * ρ' := by
@@ -612,7 +492,7 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
       smul_firstMovedField_apply ha, ← mul_assoc, mul_left_inj] at hV
     rw [hY₁, hY₂]
     exact hV
-  have hAP' : ‖(((2 * h + 1 : ℕ) : ℝ) * a) • AP‖ ≤ 1 / 32 := by
+  have hAP' : ‖(((2 * h + 1 : ℕ) : ℝ) * a) • AP‖ ≤ 1 / 8 := by
     rw [norm_smul, Real.norm_of_nonneg (by positivity)]
     refine ((mul_le_mul_of_nonneg_right hat (norm_nonneg _)).trans hAP.2.2).trans ?_
     gcongr
@@ -625,7 +505,7 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
   have hAd := norm_Ad_sub_le_of_isU (G.unitary _ (G.carrier.inv_mem hv)) Y₃
   rw [norm_inv_sub_one' (G.unitary _ hv)] at hAd
   have hsum : (((2 * h + 1 : ℕ) : ℝ) * a) * ‖twoStepField U a ξ₁ ξ μ y - AP‖ ≤
-      (2 * D * C₁ + K + 512 * C₁ * (C₁ + K)) * (α' * ρ') := by
+      (2 * D * C₁ + K + 128 * C₁ * (C₁ + K)) * (α' * ρ') := by
     have e : (((2 * h + 1 : ℕ) : ℝ) * a) • (twoStepField U a ξ₁ ξ μ y - AP) =
         Ad (movedSiteFactor U a ξ₁ y)⁻¹ Y₃ - Y₃ + (Y₃ - (((2 * h + 1 : ℕ) : ℝ) * a) • AP) := by
       rw [sub_add_sub_cancel, smul_sub, twoStepField, ← Complex.coe_smul, ← Ad_smul,
@@ -633,7 +513,7 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
         RetainedSmallField.SignedPerm.expMul_eq_moveC]
     rw [← Real.norm_of_nonneg (show 0 ≤ ((2 * h + 1 : ℕ) : ℝ) * a by positivity), ← norm_smul, e]
     calc _ ≤ 2 * (D * α') * (C₁ * ρ') +
-          (K * α' * ρ' + 512 * (C₁ * α') * (C₁ * ρ' + K * 1 * ρ')) := by
+          (K * α' * ρ' + 128 * (C₁ * α') * (C₁ * ρ' + K * 1 * ρ')) := by
           refine norm_add_le_of_le (hAd.trans ?_) (hfar.trans ?_)
           · gcongr
             rwa [hα', ← mul_assoc]
@@ -641,11 +521,11 @@ theorem exists_norm_twoStepField_sub_le [NeZero N] (G : GaugeGroup N) (hGc : IsC
       _ = _ := by ring
   rw [← mul_le_mul_iff_right₀ (show 0 < ((2 * h + 1 : ℕ) : ℝ) * a by positivity)]
   calc _ = t * ((((2 * h + 1 : ℕ) : ℝ) * a) * ‖twoStepField U a ξ₁ ξ μ y - AP‖) := by ring
-    _ ≤ t * ((2 * D * C₁ + K + 512 * C₁ * (C₁ + K)) * (α' * ρ')) := by gcongr
-    _ = (2 * D * C₁ + K + 512 * C₁ * (C₁ + K)) * α * ρ * (a * a / t) := by
+    _ ≤ t * ((2 * D * C₁ + K + 128 * C₁ * (C₁ + K)) * (α' * ρ')) := by gcongr
+    _ = (2 * D * C₁ + K + 128 * C₁ * (C₁ + K)) * α * ρ * (a * a / t) := by
         rw [hα', hρ']
         field_simp
-    _ ≤ (2 * D * C₁ + K + 512 * C₁ * (C₁ + K)) * α * ρ *
+    _ ≤ (2 * D * C₁ + K + 128 * C₁ * (C₁ + K)) * α * ρ *
         (((2 * h + 1 : ℕ) : ℝ) * a * (((2 * h + 1 : ℕ) : ℝ) * a) / t) := by
         gcongr <;> exact le_mul_of_one_le_left ha.le hL
     _ = _ := by ring
@@ -655,9 +535,10 @@ first step of the proof and the bound of `𝐀ᶜ - 𝐀ᴾ`). There are numbers
 on `G` and `L = 2h + 1` only, with the following property. Under `IsTwoStepMoveAt` at a site `y` of
 `T^{(0)}`, with `a₀ = L a ≤ t` and `ω, α ≤ c`, let `V_i = e^{ia₀Y_U(ξ_i)}M(U)`. Then
 
-* `σ(y) ∈ G`, `‖σ(y) - 1‖ ≤ C α a/t`, and `σ(y) = 1` if `ξ` vanishes on the block of `y`;
+* `σ(y) ∈ G`, `‖σ(y) - 1‖ ≤ C α a/t`, and `σ(y) = 1` if `ξ` vanishes at the bonds with both
+  ends in the block of `y`;
 * `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ` at the bonds from `y`;
-* `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ϱ a₀/t` at such a bond for every `𝐀ᴾ` with `t ‖𝐀ᴾ‖ ≤ c` and
+* `t ‖𝐀ᶜ - 𝐀ᴾ‖ ≤ C α ρ a₀/t` at such a bond for every `𝐀ᴾ` with `t ‖𝐀ᴾ‖ ≤ c` and
   `V₂ = e^{ia₀𝐀ᴾ}V₁`.
 
 The source states this for the families of `lem:moved-families`; here the three forms are any forms
@@ -670,7 +551,8 @@ theorem exists_gauge_firstMovedField_of_expMul [NeZero N] (G : GaugeGroup N)
       ∀ y : Site (nn h m (k + 1) 1), IsTwoStepMoveAt G U ξ₁ ξ ξ₂ a t ω α ρ y →
         twoStepGauge U a ξ₁ ξ ξ₂ y ∈ G.carrier ∧
         ‖(twoStepGauge U a ξ₁ ξ ξ₂ y : Mat) - 1‖ ≤ C * α * (a / t) ∧
-        ((∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) →
+        ((∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ h →
+            dinf (z + unit _ κ) (up h m (k + 1) 0 y) ≤ h → ξ κ z = 0) →
           twoStepGauge U a ξ₁ ξ ξ₂ y = 1) ∧
         ∀ μ, movedAverage U a ξ₂ μ (Site.cast (nn_succ_succ h m k 0) y) =
           twoStepGauge U a ξ₁ ξ ξ₂ y *
