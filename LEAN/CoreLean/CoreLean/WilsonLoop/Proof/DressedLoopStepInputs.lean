@@ -75,6 +75,7 @@ public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 import CoreLean.WilsonLoop.Proof.OperationExtent
+import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
 import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
@@ -460,6 +461,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   -- the operation groups to obtain [WL] `eq:species-production` at each traversal or cube.
   have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_transport.{0}
+  -- For the subtraction in Supplement `prop:operation-groups`(iv), use the represented
+  -- interval paths on the step space and read them from the pair on `eq:production-space`.
+  have _ := @DressedLoopForm.subtraction_bound_of_transportC.{0}
+  have _ := @TermGroup.norm_tprod_extension_le_of_mem_productionNbhd.{0}
   -- At each traversal or cube, add the two parts of [WL] `eq:production-clause`
   -- and `eq:species-production` before summing over generations.
   have _ := @DressedLoopForm.production_and_species_le_of_partition.{0}
