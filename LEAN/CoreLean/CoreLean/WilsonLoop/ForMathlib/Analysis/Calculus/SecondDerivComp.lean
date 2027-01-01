@@ -1,7 +1,6 @@
 module
 
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.WeakSecond
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.LineDeriv.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.CauchyEstimates
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
@@ -17,6 +16,13 @@ Only the linear part of the average enters the Hessian of the difference.
 * `iteratedFDeriv_two_apply_eq_zero_of_invariant` gives the Ward identity by comparing
   a two-parameter map with its restriction to the second axis.
 * `iteratedFDeriv_two_add_of_eq_zero` removes two independent kernel directions.
+
+## Implementation notes
+
+For the real polarisation at zero, see `polarisation_comp_of_fderiv_eq_zero`,
+`polarisation_add_left_of_eq_zero` and `polarisation_add_right_of_eq_zero` in
+`CoreLean.WilsonLoop.Core.PolarisationComp`. The Ward identity below also gives
+`polarisation_eq_zero_of_comp_eventuallyEq` in `CoreLean.WilsonLoop.Core.GaugeWard`.
 -/
 
 @[expose] public section
@@ -57,38 +63,33 @@ theorem iteratedDeriv_two_comp_line_of_fderiv_eq_zero
 theorem fderiv_sub_comp_eq_zero {f : E → H} (hf : DifferentiableAt 𝕜 f x)
     (hg : DifferentiableAt 𝕜 g (Y x)) (hY : DifferentiableAt 𝕜 Y x)
     (hf₀ : fderiv 𝕜 f x = 0) (hg₀ : fderiv 𝕜 g (Y x) = 0) :
-    fderiv 𝕜 (fun z ↦ f z - (g ∘ Y) z) x = 0 := by
-  rw [fderiv_fun_sub hf (hg.comp x hY), fderiv_comp x hg hY, hf₀, hg₀,
-    ContinuousLinearMap.zero_comp, sub_zero]
+    fderiv 𝕜 (fun z ↦ f z - g (Y z)) x = 0 := by
+  refine (fderiv_fun_sub hf (hg.comp x hY)).trans ?_
+  rw [fderiv_comp x hg hY, hf₀, hg₀, ContinuousLinearMap.zero_comp, sub_zero]
 
 /-- The polarised identity for the difference in Supplement `lem:difference-trivial-base`
 (iii) and `prop:theorem-two-pullback` (i). Only the pulled-back term needs to be stationary. -/
 theorem iteratedFDeriv_two_sub_comp_of_fderiv_eq_zero {f : E → H}
     (hf : ContDiffAt 𝕜 2 f x) (hg : ContDiffAt 𝕜 2 g (Y x)) (hY : ContDiffAt 𝕜 2 Y x)
     (hg₀ : fderiv 𝕜 g (Y x) = 0) (u v : E) :
-    iteratedFDeriv 𝕜 2 (fun z ↦ f z - (g ∘ Y) z) x ![u, v] =
+    iteratedFDeriv 𝕜 2 (fun z ↦ f z - g (Y z)) x ![u, v] =
       iteratedFDeriv 𝕜 2 f x ![u, v] -
         iteratedFDeriv 𝕜 2 g (Y x) ![fderiv 𝕜 Y x u, fderiv 𝕜 Y x v] := by
   rw [← iteratedFDeriv_two_comp_of_fderiv_eq_zero hg hY hg₀]
-  simp only [iteratedFDeriv_two_apply, fderiv_fderiv_sub hf (hg.comp x hY),
-    sub_apply]
+  simp only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrArg (fun A : E →L[𝕜] E →L[𝕜] H ↦ A u v) (fderiv_fderiv_sub hf (hg.comp x hY))
 
 /-- Ward identity of Supplement `lem:difference-trivial-base` (iii). Invariance in the
 first parameter makes its tangent a null direction against the second tangent. -/
-theorem iteratedFDeriv_two_apply_eq_zero_of_invariant {𝒴 : 𝕜 × 𝕜 → F} {Y' v : F}
+theorem iteratedFDeriv_two_apply_eq_zero_of_invariant {𝒴 : 𝕜 × 𝕜 → F}
     (hg : ContDiffAt 𝕜 2 g (𝒴 0)) (h𝒴 : ContDiffAt 𝕜 2 𝒴 0)
     (hg₀ : fderiv 𝕜 g (𝒴 0) = 0)
-    (hinv : ∀ᶠ p in 𝓝 (0 : 𝕜 × 𝕜), g (𝒴 p) = g (𝒴 (0, p.2)))
-    (ht : ∀ t, 𝒴 (0, t) = 𝒴 0 + t • Y') (hs : fderiv 𝕜 𝒴 0 (1, 0) = v) :
-    iteratedFDeriv 𝕜 2 g (𝒴 0) ![v, Y'] = 0 := by
-  have ht' : fderiv 𝕜 𝒴 0 (0, 1) = Y' := by
-    apply (h𝒴.differentiableAt (by simp)).fderiv_apply_eq_of_eventuallyEq_add_smul
-    filter_upwards with t
-    simpa only [zero_add, Prod.smul_mk, mul_zero, smul_eq_mul, mul_one] using ht t
+    (hinv : ∀ᶠ p in 𝓝 (0 : 𝕜 × 𝕜), g (𝒴 p) = g (𝒴 (0, p.2))) :
+    iteratedFDeriv 𝕜 2 g (𝒴 0) ![fderiv 𝕜 𝒴 0 (1, 0), fderiv 𝕜 𝒴 0 (0, 1)] = 0 := by
   let P := (ContinuousLinearMap.inr 𝕜 𝕜 𝕜).comp (ContinuousLinearMap.snd 𝕜 𝕜 𝕜)
   have he : g ∘ 𝒴 =ᶠ[𝓝 0] fun p ↦ (g ∘ 𝒴) (P p) := hinv
   have hc : ContDiffAt 𝕜 2 (g ∘ 𝒴) (P 0) := by rw [map_zero]; exact hg.comp 0 h𝒴
-  rw [← hs, ← ht', ← iteratedFDeriv_two_comp_of_fderiv_eq_zero hg h𝒴 hg₀,
+  rw [← iteratedFDeriv_two_comp_of_fderiv_eq_zero hg h𝒴 hg₀,
     iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     he.fderiv.fderiv_eq, P.fderiv_fderiv_comp_right_apply hc,
     show P (1, 0) = 0 by simp [P], map_zero, zero_apply]
