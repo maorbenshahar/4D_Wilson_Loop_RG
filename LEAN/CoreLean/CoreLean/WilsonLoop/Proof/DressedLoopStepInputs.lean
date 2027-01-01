@@ -69,6 +69,7 @@ import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
+import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
@@ -489,6 +490,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
   have _ := @TermGroup.isMadeAtStep_iff_isMadeAt.{0}
   have _ := @InsertionGroup.toTaggedGroup.{0, 0}
   have _ := @InsertionGroup.geomSize_toTaggedGroup.{0, 0}
+  -- the groups of the step have distinct tags if the old form has countably many groups (at an
+  -- ordinary step): the injective choice of the tagged groups of the next form
+  have _ := @StepGroup.exists_injective_toTaggedGroup.{0}
+  -- the groups "at `p`" of `eq:size-bound`, read on the tagged groups: the exclusion of the single
+  -- old members stays a condition on the constituents
+  have _ := @StepGroup.isMadeAt_iff_toTaggedGroup.{0}
   trivial
 
 /-! ## The run and its coefficients -/
