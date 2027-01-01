@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.TensorDivergenceNear
 import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
+import CoreLean.WilsonLoop.Core.TwoRunCurrentPairing
 import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
 import CoreLean.WilsonLoop.Core.TwoRunScalarPairing
 import CoreLean.WilsonLoop.Core.TwoRunValuePairing
@@ -40,6 +41,8 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_pair_curl_sub_le
   have _ := @TwoRunStep.exists_pair_scalar_sub_le
   have _ := @TwoRunStep.exists_pair_value_sub_le
+  have _ := @TwoRunStep.exists_pair_current_sub_le
+  have _ := @TwoRunStep.exists_weightedNormB_lift_single_le
   have _ := @TwoRunStep.hasGradientDefect_of_split
   have _ := @TwoRunStep.Ds2_eq_of_eqOn_plaquettes
   trivial
