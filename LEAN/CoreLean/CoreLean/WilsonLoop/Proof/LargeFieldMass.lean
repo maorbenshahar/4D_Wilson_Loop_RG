@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryConstantDifference
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
+public import CoreLean.WilsonLoop.Proof.HistoryRunMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryTermMajorant
 public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RegularValues
@@ -25,14 +26,13 @@ public import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 factors of its components (`eq:term-majorant`), whose sum over the histories with a given region is
 bounded with the credits of the Core (`eq:history-payment`), and the integral of `ℓ₀` below by the
 Haar volume of a ball of configurations (`eq:trivial-term-lower`), all terms being divided by the
-factor `e^{-E^{ℓ₀}}` of the term of small fields.  This file states these bounds for the labelled
-terms of a density (`DensityExpansion.HasLargeFieldMassBound`) and for the runs of a construction,
-and derives them from the majorants of the terms (`Proof/HistoryMajorants.lean`) and the bound of
-`ℓ₀`; the sum over the terms is in `Proof/LargeFieldSum.lean`.
+factor `e^{-E^{ℓ₀}}` of the term of small fields.  This file specialises the bounds of
+`DensityExpansion.HasLargeFieldMassBound` to the runs of a construction and derives them from
+the majorants of the terms and the bound of `ℓ₀`. The sum over the terms is in
+`Proof/LargeFieldSum.lean`.
 
 ## Main definitions
 
-* `DensityExpansion.HasLargeFieldMassBound`: the bounds of the masses of the labelled terms.
 * `LargeFieldMassConstants`: the constants `c_⋆`, `c_𝔅` and `C_f` of these bounds.
 * `ParameterConstants.TubeSetting.HasLargeFieldMassBound`,
   `ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`: the bounds for a density of a run,
@@ -49,9 +49,8 @@ and derives them from the majorants of the terms (`Proof/HistoryMajorants.lean`)
   with the trivial index and without large fields.
 * `ParameterConstants.TubeSetting.hasTrivialTermLowerBound_of_hasTrivialTermValues`: the bound of
   `ℓ₀` from below on one run, from the term of small fields and its values.
-* `DensityExpansion.HasLargeFieldMassBound.of_hasHistoryMajorants`,
-  `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants.hasLargeFieldMassBound`: the majorants
-  and the bound of `ℓ₀` give the bounds of the masses.
+* `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants.hasLargeFieldMassBound` combines
+  the majorants and the bound of `ℓ₀` to bound the masses.
 * `exists_eventually_hasHistoryMajorants_of_hasDensities`: **the majorants and the payment of the
   histories hold for every construction with the densities of the Core** (`eq:term-majorant`,
   `eq:constant-difference`, `eq:history-payment`).  Not proved.
@@ -80,56 +79,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ}
-
-/-! ### The bounds of the masses -/
-
-namespace DensityExpansion
-
-variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
-
-/-- **The bounds of the masses of the labelled terms of a density** ([WL], the proof of
-`prop:large-field-weight`), with the coefficient `B_h` of the history volumes, the exponent `A` of
-the two comparisons, the credit `ι + μ D_n(X) 1_big(X)` of a component `X`
-(`CubeSystem.componentCredit`), the radius `r` of the ball of configurations and the number
-`s = e^{-E^{ℓ₀}} > 0` which normalises all terms. -/
-structure HasLargeFieldMassBound (ϱ : DensityExpansion C G n) (hn : n ≤ C.k)
-    (Bh A ι μ r : ℝ) (s : ℝ≥0) : Prop where
-  /-- The normalisation is positive. -/
-  ne_zero : s ≠ 0
-  /-- **The sum over the histories** with the region `U ≠ ∅` of large fields ([WL]
-  `eq:term-majorant`, `eq:history-payment`):
-  `∑_{Z_n(ℓ) = U} Z_ℓ ∏_{X ∈ Z(ℓ)} e^{B_h P(X)} ≤ s e^A ∏_X e^{-(ι + μ D_n(X) 1_big(X))}`, the last
-  product over the components of `U`. -/
-  tsum_le : ∀ U : Finset (C.r n hn).Idx, U.Nonempty →
-    ∑' ℓ : {ℓ : ϱ.labels // ℓ.1.Z n = (C.r n hn).unionSites U},
-        ϱ.labelledTerms.mass ℓ.1 * ENNReal.ofReal (∏ X : ℓ.1.1.largeComponents,
-          Real.exp (Bh * ℓ.1.1.historyVolume ((C.pi n ℓ.1.1.ord_le).unionSites X.1))) ≤
-      s * ENNReal.ofReal (Real.exp A *
-        ∏ X ∈ Cubes.touchComponents U, Real.exp (-C.componentCredit hn ι μ X))
-  /-- **The mass of `ℓ₀` from below** ([WL] `eq:trivial-term-action` and the first inequality of
-  `eq:trivial-term-lower`, before the Haar volume is inserted): `Z_{ℓ₀}` is at least `s e^{-A}`
-  times the Haar volume of the ball of the configurations `V` with `‖V(b) - 1‖ < r` on every
-  bond. -/
-  le_mass_trivialTerm : s * ENNReal.ofReal (Real.exp (-A)) *
-      haarField G (C.cellNum n) {V | ∀ ν x, V ν x ∈ gaugeBall G r} ≤
-    ϱ.labelledTerms.mass (ϱ.trivialTerm hn)
-
-/-- **The bounds of the masses from the majorants of the terms** ([WL], the proof of
-`prop:large-field-weight`): the majorants and the payment of the histories
-(`HasHistoryMajorants`), with a normalisation `s ≠ 0` with which the mass of `ℓ₀` is bounded from
-below, give the bounds. -/
-theorem HasLargeFieldMassBound.of_hasHistoryMajorants {ϱ : DensityExpansion C G n}
-    {hn : n ≤ C.k} {Bh A ι μ r : ℝ} {s : ℝ≥0} {V : ϱ.Index → Finset (C.r n hn).Idx → ℝ≥0∞}
-    (h : ϱ.HasHistoryMajorants hn Bh A ι μ s V) (hs : s ≠ 0)
-    (hlow : s * ENNReal.ofReal (Real.exp (-A)) *
-        haarField G (C.cellNum n) {V | ∀ ν x, V ν x ∈ gaugeBall G r} ≤
-      ϱ.labelledTerms.mass (ϱ.trivialTerm hn)) :
-    ϱ.HasLargeFieldMassBound hn Bh A ι μ r s where
-  ne_zero := hs
-  tsum_le := h.tsum_le
-  le_mass_trivialTerm := hlow
-
-end DensityExpansion
 
 /-! ### The term of small fields and the constants of the bounds -/
 

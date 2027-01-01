@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
+import CoreLean.WilsonLoop.Proof.HistoryRunMassBound
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryStepLimit
@@ -661,6 +662,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- here it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of `TubeSetting.HasHistoryMajorants`.
   have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
   have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
+  -- Both mass comparisons of [WL] `prop:large-field-weight` on the summed density, with the same
+  -- normalisation from the term of the trivial index (`eq:trivial-term-lower`).
+  have _ := @HistoryRun.IsWL.exists_hasLargeFieldMassBound
   -- From the last density of the selected run to the indexed history density, along a map of the
   -- terms which keeps the regions. The comparison of the weighted masses on its fibres, with the
   -- normalisation of each term of the trivial index, is a hypothesis.
