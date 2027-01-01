@@ -28,6 +28,7 @@ positive densities `D₀`, `D₁`, one key and the field as observable, the loop
 * `TermExpansion.IsSummedLoop.refl`, `TermExpansion.IsSummedLoop.trans`.
 * `TermExpansion.IsSummedLoop.coarsen`: the relation passes to a coarser key and to a measurable
   function of the observables, for an expansion with finitely many terms.
+* `TermExpansion.IsSummedLoop.div_const`: both loops may be divided by a constant.
 * `TermExpansion.integral_regroupInsertion`: the integral of a bounded insertion against a regrouped
   term is the finite sum of its integrals against the terms of the group.
 * `TermExpansion.IsSummedLoop.weight_smul_expect_eq`: `W` and `W'` have the same weighted term
@@ -75,10 +76,14 @@ variable (𝔈 : TermExpansion.{u, v, w} V) {κ Ω : Type*} [MeasurableSpace Ω]
 
 /-- **The loop `W'` has the sums of the loop `W` over the fibres of the key `k`**, tested on the
 observables `obs`: `W'` is measurable and bounded, uniformly in the term, and for every value `j` of
-the key and every bounded measurable function `h` of the observables the integrals
-`∫ h(obs) W' F dτ` over the terms with the key `j` have the same sum as the integrals
-`∫ h(obs) W F dτ`. This is the property by which the quotient `Ξ^𝒞 / Ξ` of Supplement
-`S-prop:ensemble-operation`(ii) replaces the loops of the summed terms. -/
+the key and every bounded measurable function `h` of the observables the integrals of `h(obs) W'`
+over the terms with the key `j` have the same sum as the integrals of `h(obs) W`. The integrals are
+against `ExpansionTerm.weighted`, the measure `(Re F)⁺ τ`, which is `F τ` for a positive term.
+
+The relation is intended for the quotient `Ξ^𝒞 / Ξ` of Supplement `S-prop:ensemble-operation`(ii) in
+the place of the loops of the summed terms; that the quotient satisfies it is not proved here. It is
+meant for keys with finite fibres: on an infinite fibre the sums `∑ᶠ` may be `0` by convention, and
+`IsSummedLoop.coarsen` assumes that the index type is finite. -/
 structure IsSummedLoop (k : 𝔈.Index → κ) (obs : ∀ i, (𝔈.term i).Field → Ω)
     (W W' : ∀ i, (𝔈.term i).Field → ℂ) : Prop where
   /-- The new loop is measurable on every term. -/
@@ -109,20 +114,32 @@ theorem trans (h : 𝔈.IsSummedLoop k obs W W') (h' : 𝔈.IsSummedLoop k obs W
 
 /-- **A coarser key and fewer observables.** If `W'` has the sums of `W` over the fibres of `k`,
 tested on `obs`, it has them over the fibres of every key `k'` which is constant on the fibres of
-`k`, tested on a measurable function `o` of the observables. The key `k'` is given by a relation and
-not as a composite with `k`, so that for instance the label is read from a finer key without a
-cast. -/
+`k`, tested on a measurable function `o` of the observables. The hypothesis on `k'` is the relation
+`Function.FactorsThrough`, and `k'` is not given as a composite with `k`, so that for instance the
+label is read from a finer key without a cast. -/
 theorem coarsen [Finite 𝔈.Index] {κ' Ω' : Type*} [MeasurableSpace Ω']
-    {k' : 𝔈.Index → κ'} {o : Ω → Ω'} (hk : ∀ i i', k i = k i' → k' i = k' i')
+    {k' : 𝔈.Index → κ'} {o : Ω → Ω'} (hk : k'.FactorsThrough k)
     (ho : Measurable o) (h : 𝔈.IsSummedLoop k obs W W') :
     𝔈.IsSummedLoop k' (fun i y ↦ o (obs i y)) W W' where
   measurable := h.measurable
   exists_norm_le := h.exists_norm_le
   integral_eq j' f hf := fun ⟨B, hB⟩ ↦
-    finsum_fiber_congr_of_refines hk
+    finsum_fiber_congr_of_factorsThrough hk
       (f := fun i ↦ ∫ y, f (o (obs i y)) * W' i y ∂(𝔈.term i).weighted)
       (g := fun i ↦ ∫ y, f (o (obs i y)) * W i y ∂(𝔈.term i).weighted)
       (fun j ↦ h.integral_eq j (f ∘ o) (hf.comp ho) ⟨B, fun ω ↦ hB (o ω)⟩) j'
+
+/-- **Both loops may be divided by a constant**, for instance by a normalisation of the loop. -/
+theorem div_const (h : 𝔈.IsSummedLoop k obs W W') (c : ℂ) :
+    𝔈.IsSummedLoop k obs (fun i y ↦ W i y / c) (fun i y ↦ W' i y / c) where
+  measurable i := (h.measurable i).div_const c
+  exists_norm_le := by
+    obtain ⟨B, hB⟩ := h.exists_norm_le
+    exact ⟨B / ‖c‖, fun i y ↦ by rw [norm_div]; gcongr; exact hB i y⟩
+  integral_eq j f hf := fun ⟨B, hB⟩ ↦ by
+    simpa only [div_mul_eq_mul_div, mul_div_assoc] using
+      h.integral_eq j (fun ω ↦ f ω / c) (hf.div_const c)
+        ⟨B / ‖c‖, fun ω ↦ by rw [norm_div]; gcongr; exact hB ω⟩
 
 end IsSummedLoop
 
