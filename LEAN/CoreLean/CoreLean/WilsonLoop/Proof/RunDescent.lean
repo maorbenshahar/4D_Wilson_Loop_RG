@@ -115,6 +115,29 @@ private theorem exists_parent_stepOpt {hk : n < C.k} {ϱ : Density C G n}
     rw [label_term_mulFactor_stepOpt_some,
       Label.step_Z_of_ne _ _ (Nat.ne_of_lt (Nat.lt_succ_of_le hj))]
 
+section Next
+
+variable (𝔇 : RunData C G) {hk : n < C.k} {ϱ : Density C G n}
+  (f : ∀ i, (ϱ.term i).ComponentForm) (𝔥 : ϱ.TermMarks hk.le) (a : ℝ)
+  (t : (𝔇.next f hk 𝔥 a).Index)
+
+/-- The operation of order `n + 1` leaves the marks of the orders `j ≤ n` as they are
+(Core `lem:operation-gluing`). -/
+theorem nextMarks_castSucc (q : C.HistorySlot n hk.le) :
+    𝔇.nextMarks f hk 𝔥 a t (HistorySlot.castSucc q) =
+      𝔇.freshMarks f hk 𝔥 a t.1.1 (HistorySlot.castSucc q) :=
+  Label.operationIndex_of_forall_not (m := .historyMark) (p := t.2)
+    fun _ _ he ↦ absurd he (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))
+
+/-- The first-class sites of the operation of order `n + 1` are those of its choice
+(Core `lem:operation-gluing`). -/
+theorem firstSites_nextMarks :
+    firstSites (𝔇.nextMarks f hk 𝔥 a t) (n + 1) = t.2.2.choice.firstRegion :=
+  firstSites_operationIndex (Density.markedOldComponents_subset t.1.1)
+    (plainAt_stepOptIndex StepMarks.historyMark_mem_plain (𝔇.stepData f hk) t.1.1) t.2
+
+end Next
+
 variable (𝔇 : RunData C G) {ϱ₀ : Density C G 0} (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
 
 private theorem descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).Index) (hj : j ≤ n) :
@@ -131,15 +154,10 @@ private theorem descentSites_run (hn : n ≤ C.k) (t : (𝔇.run f₀ a n hn).In
     let σ := 𝔇.stepData f hn
     let i := t.1.1
     obtain ⟨u, hc, hz⟩ := exists_parent_stepOpt M σ (a n) i
-    have hcast : ∀ q, 𝔇.runMarks f₀ a (n + 1) hn t (HistorySlot.castSucc q) = M u q := by
-      intro q
-      exact (Label.operationIndex_of_forall_not (m := .historyMark) (p := t.2)
-        (𝔥 := 𝔇.freshMarks f hn M (a n) i)
-        fun _ _ he ↦ absurd he (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))).trans (hc q)
+    have hcast (q) : 𝔇.runMarks f₀ a (n + 1) hn t (HistorySlot.castSucc q) = M u q :=
+      (𝔇.nextMarks_castSucc f M (a n) t q).trans (hc q)
     have hfirst : firstSites (𝔇.runMarks f₀ a (n + 1) hn t) (n + 1) =
-        t.2.2.choice.firstRegion :=
-      firstSites_operationIndex (Density.markedOldComponents_subset i)
-        (plainAt_stepOptIndex (𝔥 := M) (a := a n) StepMarks.historyMark_mem_plain σ i) t.2
+        t.2.2.choice.firstRegion := 𝔇.firstSites_nextMarks f M (a n) t
     rw [descentSites_castSucc hcast hj, hfirst]
     obtain ⟨hs, hu⟩ := ih hk u
     refine ⟨?_, hu.sdiff (t.2.2.choice.isUnion_firstRegion.of_dvd

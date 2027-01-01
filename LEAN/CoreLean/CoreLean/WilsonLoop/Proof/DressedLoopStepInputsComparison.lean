@@ -1,12 +1,15 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 
 /-!
-# The sums over the orders in the comparison of two runs — Supplement `lem:young-constants`
+# The comparison of two runs: the sums over the orders and the keys of the terms
 
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
-(have-attachments), cited by `twoRunInputs_stopped_word`.
+(have-attachments): the sums of Supplement `lem:young-constants`, cited by
+`twoRunInputs_stopped_word`, and the histories of Supplement `S-def:matched-terms`(iii) read from
+the retained marks, cited by `twoRunInputs_history_descent`.
 -/
 
 public section
@@ -27,6 +30,19 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.rpow_le_comparisonRate
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  trivial
+
+/-- [WL] `eq:history-quantities`, `eq:young-old`, Supplement `S-def:matched-terms`(iii),
+`S-prop:ensemble-operation`, Core `eq:r-exponentiation`: the label of a term with its marks after
+the sum over the first class determines the births and the history volumes by descent of its
+components.  Nothing is claimed here on the integrals of the terms with one such key.
+
+Cited by `twoRunInputs_history_descent`. -/
+theorem twoRunInputs_history_comparison : True := by
+  have _ := @Density.stepSites_retainedMark
+  have _ := @RunData.stepSites_retainedMarks
+  have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
+  have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
   trivial
 
 end CoreLean.WilsonLoop
