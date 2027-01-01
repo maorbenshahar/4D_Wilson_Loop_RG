@@ -5,8 +5,8 @@ public import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 import CoreLean.DA4
 import CoreLean.RetainedHaarFormula
 import CoreLean.VertexAlgebra
-import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
 import CoreLean.WilsonLoop.Core.SourceMapLocality
+import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 
 /-!
 # Gauge covariance of the local curvature products and of the transposed lift
@@ -157,7 +157,7 @@ theorem firstFormLiftT_gauge_of_near [NeZero N] {h m k : ℕ} (hn : 4 * h + 4 �
     firstFormLiftT (U.gauge u) (AdF1 u g) μ (y.cast (nn_succ_succ h m k 0)) =
       Ad (u (up h m (k + 1) 0 y)) (firstFormLiftT U g μ (y.cast (nn_succ_succ h m k 0))) := by
   rw [firstFormLiftT_apply_cast, firstFormLiftT_apply_cast]
-  exact ChangeOfBase.straightLiftT_gauge_of_near (k := k + 1) (Nat.succ_pos k) hn hu y ha hs hU g μ
+  exact straightLiftT_gauge_of_near (k := k + 1) (Nat.succ_pos k) hn hu y ha hs hU g μ
 
 namespace TwoRunStep
 
