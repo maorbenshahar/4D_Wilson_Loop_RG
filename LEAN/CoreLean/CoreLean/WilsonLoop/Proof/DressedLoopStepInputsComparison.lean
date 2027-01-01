@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 
@@ -37,8 +38,15 @@ theorem twoRunInputs_comparison_weights : True := by
 the sum over the first class determines the births and the history volumes by descent of its
 components.  Nothing is claimed here on the integrals of the terms with one such key.
 
+For both the trivial pair and a young pair of histories, [WL] `eq:lf-comparison` follows from
+the common-support bound of Supplement `eq:stopped-density`. The cited result assumes the
+presentation, exponent and word bounds, excess measurability and shell bound.
+
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
+  -- The excesses of `eq:three-piece` and the comparison on the common support.
+  have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
+  have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
