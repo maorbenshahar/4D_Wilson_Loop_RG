@@ -28,9 +28,14 @@ factors of its components (`eq:term-majorant`), whose sum over the histories wit
 bounded with the credits of the Core (`eq:history-payment`), and the integral of `ℓ₀` below by the
 Haar volume of a ball of configurations (`eq:trivial-term-lower`), all terms being divided by the
 factor `e^{-E^{ℓ₀}}` of the term of small fields.  This file specialises the bounds of
-`DensityExpansion.HasLargeFieldMassBound` to the runs of a construction and derives them from
-the majorants of the terms and the bound of `ℓ₀`. The sum over the terms is in
-`Proof/LargeFieldSum.lean`.
+`DensityExpansion.HasLargeFieldMassBound` to the runs of a construction.  The stopping-scale
+estimate remains open.  The sum over the terms is in `Proof/LargeFieldSum.lean`.
+
+In [WL] `sec:identity`, the term `ℓ₀` collects all histories whose large-field components have been
+treated.  The unsummed density `historyDensity` keeps the first-class choices separate.  Its term
+of the trivial index represents only the pure history.  The bounds on a summed run transfer with
+their common normalisation if the two densities have equal masses at every label
+(`DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses`).  This matching remains open.
 
 ## Main definitions
 
@@ -41,25 +46,20 @@ the majorants of the terms and the bound of `ℓ₀`. The sum over the terms is 
 * `ParameterConstants.TubeSetting.HasHistoryMajorants`,
   `ParameterConstants.TubeSetting.HasTrivialTermLowerBound` and their versions at the stopping step
   (`ZeroCouplingSetting.WLConstruction.ForallStoppingRuns`, `Proof/SmallFieldTermInputs.lean`): the
-  majorants of the terms with the payment of their histories, and the bound of `ℓ₀` from below,
+  majorants with the payment of histories and the lower bound for the pure history,
   with the normalisation of a term of the trivial index (`Density.TermMarks.IsTrivialAt`).
 
 ## Main statements
 
 * `Density.HistoryIndexing.hasSmallFieldTerm_iff`: the term of small fields of an indexing is a term
   with the trivial index and without large fields.
-* `ParameterConstants.TubeSetting.hasTrivialTermLowerBound_of_hasTrivialTermValues`: the bound of
-  `ℓ₀` from below on one run, from the term of small fields and its values.
+* `ParameterConstants.TubeSetting.hasTrivialTermLowerBound_of_hasTrivialTermValues` and
+  `exists_eventually_hasTrivialTermLowerBound_of_hasDensities` bound the pure history from below
+  given its regular values (`eq:trivial-term-action`, `eq:trivial-term-lower`).
 * `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants.hasLargeFieldMassBound` combines
-  the majorants and the bound of `ℓ₀` to bound the masses.
-* `exists_eventually_hasHistoryMajorants_of_hasDensities`: **the majorants and the payment of the
-  histories hold for every construction with the densities of the Core** (`eq:term-majorant`,
-  `eq:constant-difference`, `eq:history-payment`).  Not proved.
-* `exists_eventually_hasTrivialTermLowerBound_of_hasDensities`: **the bound of `ℓ₀` from below**
-  (`eq:trivial-term-action`, `eq:trivial-term-lower`), from the trivial index and its values
-  (`exists_eventually_hasTrivialTermValues_of_hasDensities`).
-* `exists_eventually_hasLargeFieldMassBound_of_hasDensities`: **the bounds hold for every
-  construction with the densities of the Core**, from the two statements above.
+  the majorants and the lower bound for the pure history at its own normalisation.
+* `exists_eventually_hasLargeFieldMassBound_of_hasDensities` states the open estimate at the
+  stopping step for every construction with the densities of the Core.
 
 ## References
 
@@ -135,7 +135,9 @@ histories, with the numbers of the Core and of [WL]** ([WL] `eq:term-majorant`,
 of small fields, `Density.TermMarks.IsTrivialAt` for the marks of the run), with the normalisation
 `s = e^{-E^{t₀}}` (`CoreTerm.expNegConst`), there are numbers `V(X; t)` with
 `DensityExpansion.HasHistoryMajorants`, with the credits `ι_n = ¼ c_⋆ ℓ_n^{p_⋆}` and
-`μ = 2 · 52⁴ ℓ_n^𝖾` and the exponent `C_f N_q⁴` of `HasLargeFieldMassBound`. -/
+`μ = 2 · 52⁴ ℓ_n^𝖾` and the exponent `C_f N_q⁴` of `HasLargeFieldMassBound`.
+The majorants with this pure-history normalisation are not expected to hold for the unsummed
+density. -/
 def HasHistoryMajorants (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
     (n : ℕ) (hn : n ≤ S.k) (Bh cstar Cf : ℝ) : Prop :=
   ∀ i₀, (S.historyMarks 𝔇 β x n hn).IsTrivialAt i₀ →
@@ -161,7 +163,7 @@ def HasTrivialTermLowerBound (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ 
           {V | ∀ ν y, V ν y ∈ gaugeBall G (cB * (S.parameterSystem x).coupling n)} ≤
       ((S.historyDensity 𝔇 β x n hn).toDensityExpansion.term i₀).mass
 
-/-- **The bound of `ℓ₀` from below on one run** ([WL] `eq:trivial-term-action`,
+/-- **The lower bound for the pure history on one run** ([WL] `eq:trivial-term-action`,
 `eq:trivial-term-lower`, the proof of `prop:large-field-weight`): for a family of run data of [WL]
 (`RunFamily.IsWLRun`), at the last step `k ≥ 1` of a history, with `γ ≤ a^v_1`, `A₀ ≥ 1` and
 `R_k ≥ 7`, a term of small fields of `ϱ^h_k` with the two bounds of Core `eq:theorem-two`
@@ -200,10 +202,12 @@ theorem hasTrivialTermLowerBound_of_hasTrivialTermValues {𝔇 : PC.RunFamily G}
   rw [← ENNReal.ofReal_coe_nnreal, CoreTerm.coe_expNegConst]
   exact hbound
 
-/-- **The bounds of the masses from the majorants and the bound of `ℓ₀`** ([WL], the proof of
-`prop:large-field-weight`): with the normalisation of a term of the trivial index, the majorants of
-the terms and the bound of `ℓ₀` from below give the bounds of the masses, with the larger of the
-two exponents. -/
+/-- **The bounds of the masses from the majorants and the pure history** ([WL], the proof of
+`prop:large-field-weight`): with the normalisation of a term of the trivial index, the majorants
+and the lower bound for the pure history give the bounds of the masses with any exponent at least
+as large as both exponents.
+The majorants with this pure-history normalisation are not expected to hold for the unsummed
+density. -/
 theorem HasHistoryMajorants.hasLargeFieldMassBound {S : PC.TubeSetting}
     {𝔇 : RunData S.cubeSystem G}
     {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ} {n : ℕ} {hn : n ≤ S.k} {Bh Cf₁ Cf₂ : ℝ}
@@ -238,7 +242,9 @@ def HasLargeFieldMassBound (Bh : ℝ) (c : LargeFieldMassConstants) : Prop :=
 ([WL] `eq:term-majorant`, `eq:constant-difference`, `eq:history-payment`), with the constant `c_⋆`
 of the reserve and the constant `C_f` of the exponent:
 `ParameterConstants.TubeSetting.HasHistoryMajorants` for the density `ϱ_{K'}` of the run of the
-target (`ForallStoppingRuns`). -/
+target (`ForallStoppingRuns`).
+The majorants with this pure-history normalisation are not expected to hold for the unsummed
+density. -/
 def HasHistoryMajorants (Bh cstar Cf : ℝ) : Prop :=
   w.ForallStoppingRuns fun S 𝔇 β x n hn ↦ S.HasHistoryMajorants 𝔇 β x n hn Bh cstar Cf
 
@@ -250,8 +256,10 @@ target (`ForallStoppingRuns`). -/
 def HasTrivialTermLowerBound (cB Cf : ℝ) : Prop :=
   w.ForallStoppingRuns fun S 𝔇 β x n hn ↦ S.HasTrivialTermLowerBound 𝔇 β x n hn cB Cf
 
-/-- **The bounds of the masses at the stopping step from the majorants and the bound of `ℓ₀`**
-([WL], the proof of `prop:large-field-weight`), with `C_f` at least the two exponents. -/
+/-- **The bounds of the masses at the stopping step from the majorants and the pure history**
+([WL], the proof of `prop:large-field-weight`), with `C_f` at least the two exponents.
+The majorants with this pure-history normalisation are not expected to hold for the unsummed
+density. -/
 theorem HasHistoryMajorants.hasLargeFieldMassBound {w : P.WLConstruction T} {Bh Cf₁ Cf₂ : ℝ}
     {c : LargeFieldMassConstants} (h₁ : w.HasHistoryMajorants Bh c.cstar Cf₁)
     (h₂ : w.HasTrivialTermLowerBound c.cB Cf₂) (hCf₁ : Cf₁ ≤ c.Cf) (hCf₂ : Cf₂ ≤ c.Cf) :
@@ -261,117 +269,10 @@ theorem HasHistoryMajorants.hasLargeFieldMassBound {w : P.WLConstruction T} {Bh 
 
 end ZeroCouplingSetting.WLConstruction
 
-/-- **The majorants of the terms at the stopping step and the payment of their histories, for
-every construction with the densities of the Core** ([WL] the proof of `prop:large-field-weight`,
-"The normalisation", "The upper bound" and "The sum over the histories").  For a simple group, every
-`Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all
-constants with the conditions of [WL] beyond it there are `c_⋆ > 0` and `C_f ≥ 0`, which do not
-depend on `B_h`, `q`, `K` or the ensemble, such that for every `B_h ≥ C_P = 2` every construction
-with these constants, a small `γ_♯` (depending on `B_h`), a small `γ` and the densities of the Core
-has `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants`.  Not proved.
-
-*A presentation of the sum, not yet a reduction.*  The numbers `V(X; t)` are existential, and with
-`V` free the majorants and the payment together are equivalent to the bound of the sum over the
-terms with a region, `DensityExpansion.HasLargeFieldMassBound.tsum_le` with the normalisation of the
-term of the trivial index (take for `V` the ratio of the two sides at one component; module
-docstring of `Proof/HistoryMajorants.lean`).  The statement becomes the two steps of [WL] once `V`
-is fixed to `V^ω`.  For the sequences of densities of the Core this is
-`StepFrame.Run.HasTermMajorants.hasHistoryMajorants`: the majorants `eq:term-majorant`
-(`StepFrame.Run.HasTermMajorants`) and the inequalities of the factors
-(`StepFrame.Run.HasPaidFactors`) give `DensityExpansion.HasHistoryMajorants` with `V = V^ω`.
-
-*What it stands for.*  The numbers `V(X; t)` are those of [WL] `eq:history-payment`,
-`V^ω_{K'}(X; t) = 𝔗^rel_{K'}(X) e^{credit(X) + (C_V + B_h) P(X)}`, with the relative factor of Core
-`def:relative-factor` and the credits of Core `prop:large-field-factors` formed with `C_𝖲 + 2`.
-* The majorants are [WL] `eq:term-majorant`, `Z_t ≤ e^{-E^{ℓ₀}} e^{C_K} ∏_X 𝔗^rel(X) e^{C_V P(X)}`:
-  the comparison of the constants `eq:constant-difference`, by Core `lem:numbers-form`,
-  `lem:cube-count` and the sums of the domains; the regular parts and the `𝐑`-parts by Core
-  `eq:theorem-two` (`exists_eventually_hasRegularValues`); the boundary terms by the count
-  `eq:countable`; and the integral of the measure of the term by the factors `𝔗(X)` of its
-  components (the remark after Core `def:component-factor`).  The exponent is
-  `C_𝓔 N_q⁴ ≤ C_f N_q⁴`.
-* The payment is [WL] `eq:history-payment`, by the proof of Core `prop:summed-factors` with the
-  numbers `V^ω`: the inequality `eq:summed-step` at the steps, by the growth of the history volume,
-  and `eq:summed-operation` at the operations.  It is proved for the sequences of densities of the
-  Core from these two inequalities (`StepFrame.Run.HasPaidFactors.tsum_prod_le_one`).  There a term
-  after an operation has no component of the first class.  The density of the run used here keeps a
-  term for every choice of a first class, so that the payment with `V = V^ω` is not
-  expected to follow for it: the removed components leave the product, and their number is not
-  bounded.
-* The history volume in `V^ω` is that of [WL], which continues through the components of the second
-  class (`StepFrame.Run.historyVolume`).  The weights `e^{B_h P(X)}` of the statement are formed
-  with the volume read from the label of the term (`Label.historyVolume`), which is at most the
-  history volume (`StepFrame.Run.historyVolume_label_le_historyVolume`).  As far as the weights are
-  concerned, the statement asks no more than [WL]: `B_h ≥ 0`, and the label volume is the smaller
-  one, strictly so only for a term with a component of the second class.
-* The bound of the majorants by `e^{-(ι + μ D(X) 1_big(X))} V^ω(X; t)` uses that the credits of
-  `V^ω` are at least `ι_{K'} + μ_{K'} D_{K'}(X) 1_big(X)`.
-
-*Not more than the source.*  The credits `ι`, `μ` are at most those of the source (the docstring of
-`exists_eventually_hasLargeFieldMassBound_of_hasDensities`).  The normalisation is the factor
-`e^{-E}` of every term of the trivial index, the term of small fields of the Core. -/
-theorem exists_eventually_hasHistoryMajorants_of_hasDensities (G : GaugeGroup N)
-    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
-    haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
-      ∃ cstar Cf : ℝ, 0 < cstar ∧ 0 ≤ Cf ∧ ∀ Bh : ℝ, 2 ≤ Bh →
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-          (·.HasHistoryMajorants Bh cstar Cf) := by
-  -- The masses and the labels of the terms are those of the densities of the run, which are
-  -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
-  -- flow.
-  have _ :=
-    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
-  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
-  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
-  -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
-  have _ := @WLConstantConditions.A_add_δ_add_CW_le
-  -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
-  have _ := @exists_eventually_hasRegularValues
-  -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
-  -- included ([WL] `prop:large-field-weight`), for the nested labels of the terms.
-  have _ := @Label.IsNested.sum_innerΛ_layers_le
-  -- The sum of Core `eq:theorem-two` over the layers is paid by the numbers `𝖤(X)` of the
-  -- components and one torus allowance for the last layer, with the coefficient bounded by
-  -- `StepFrame.IsFor.cell_le` (the upper bound of `prop:large-field-weight`).
-  have _ := @CoreTerm.sum_layerCount_le_sum_cellCost
-  -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
-  have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor
-  have _ := @ParameterConstants.TubeSetting.historyForm
-  -- The terms of the run at the stopping step, and the history volumes of their components
-  -- (`eq:history-quantities`).
-  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
-  have _ := @StoppingTerms.historyVolume
-  -- At B₀ ≥ 0 and κ ≥ κ_c + 1 the last density supplies the boundary estimate by
-  -- Core `eq:countable`. It remains to control the regular and action terms on the support.
-  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
-  -- On the selected last density, combine the three estimates on the support and integrate
-  -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
-  -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
-  have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
-  -- For the numerical fields of `HasTrivialPairData` in `eq:constant-difference`, use
-  -- a common depth bound across tori. The rate and trivial-pair membership remain inputs.
-  have _ := @StepFrame.IsFor.trivialPair_regular_collection
-  have _ := @StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm
-  -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
-  -- `eq:history-payment`), for the sequences of densities of the Core; to be used once the run here
-  -- is such a sequence.
-  have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
-  -- On the post-operation density of the chosen run, the chain comparison and the count
-  -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
-  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
-  -- On the selected run take s = t₀.expNegConst. The same credits give the fixed
-  -- witness and the sum with the continued volume before grouping by label.
-  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
-  sorry
-
 open Filter Topology in
-/-- **The mass of `ℓ₀` at the stopping step from below, for every construction with the densities
-of the Core** ([WL] the proof of `prop:large-field-weight`, "The lower bound").  For a simple group,
-every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all
+/-- **The lower bound for the pure history at the stopping step, for every construction with
+the densities of the Core** ([WL] the proof of `prop:large-field-weight`, "The lower bound").
+For a simple group, `Λ_* ≥ 2` and odd `L ≥ L₀(Λ_*)` there is a threshold such that for all
 constants with the conditions of [WL] beyond it there are `c_𝔅 > 0` and `C_f ≥ 0`, which do not
 depend on `q`, `K` or the ensemble, such that every construction with these constants, a small
 `γ_♯`, a small `γ` and the densities of the Core has
@@ -379,12 +280,11 @@ depend on `q`, `K` or the ensemble, such that every construction with these cons
 
 On each stopping run apply
 `ParameterConstants.TubeSetting.hasTrivialTermLowerBound_of_hasTrivialTermValues` to the term of
-small fields and its values (`exists_eventually_hasTrivialTermValues_of_hasDensities`, assembled
-from three open statements in `Proof/SmallFieldTermInputs.lean`). Unitarity and the normalised
-Hilbert–Schmidt identity give the radius `g_{K'} / (10 B₃)` and action cost `¾ N_q⁴` in
-`eq:trivial-term-action`. Sum the first family with ratio `L^{-b}` and add the remaining cost
-`B N_q⁴`. This gives the first inequality of `eq:trivial-term-lower` for one term. The mass of
-`ℓ₀` is at least as large. -/
+small fields and its values (`exists_eventually_hasTrivialTermValues_of_hasDensities`).
+Unitarity and the normalised Hilbert–Schmidt identity give the radius `g_{K'} / (10 B₃)`
+and action cost `¾ N_q⁴` in `eq:trivial-term-action`. Sum the first family with ratio `L^{-b}` and
+add the remaining cost `B N_q⁴`. This gives the first inequality of `eq:trivial-term-lower` for
+one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large. -/
 theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -427,10 +327,7 @@ constants with the conditions of [WL] beyond it there are `c_⋆, c_𝔅 > 0` an
 (`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or the ensemble, such that for
 every `B_h ≥ C_P = 2` every construction with these constants, a small `γ_♯` (depending on `B_h`), a
 small `γ` and the densities of the Core has the bounds
-`ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  Proved from the majorants of the terms
-(`exists_eventually_hasHistoryMajorants_of_hasDensities`) and the bound of `ℓ₀` from below
-(`exists_eventually_hasTrivialTermLowerBound_of_hasDensities`), with `C_f` the larger of their two
-exponents.
+`ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  Not proved.
 
 *What it stands for.*
 * The sum over the histories (`DensityExpansion.HasLargeFieldMassBound.tsum_le`) is [WL]
@@ -444,31 +341,27 @@ exponents.
   `r_𝔅 = g_{K'} / (10 c_h B₃)` the test functions are one on the ball, and the exponent is at least
   `-(¾ c_h² + C_𝓔) N_q⁴`, so that `C_f = C_𝓔 + ¾ c_h²` serves in both parts.
 
-*One normalisation.*  Both parts are for the terms divided by the same number `s = e^{-E^{ℓ₀}}`,
-which is chosen before them; for two numbers they would not bound a quotient.  So the two statements
-from which this one is proved use the factor `e^{-E}` of the constant of a term of the trivial index
-(`CoreTerm.expNegConst`, `Density.TermMarks.IsTrivialAt`): the bound of `ℓ₀` for one such term,
-and the majorants for every such term (at most one term has the trivial index, as the index
-determines the term; `Density.TermMarks.IsTrivialAt`).
+*One normalisation.*  The two bounds must use the same `s` to bound the quotient.  The statement
+allows any such `s ≠ 0`.  In [WL] it is `e^{-E^{ℓ₀}}` after summing over the first-class choices
+(Core `eq:r-exponentiation`).  The pure history in `historyDensity` omits these contributions.
+Its own `expNegConst` is not expected to suffice for the upper bound uniformly in `K`.
 
-*Not more than the source.*
+*Comparison with [WL].*
 * The credits are at most those of the source, where `μ_j = 2 ρ_j 52⁴ (C_𝖲 + 2) ℓ_j^𝖾` with
   `ρ_j ≥ 1`, and which has the part of the clock in addition.  The size at the last order of the
   setting is `100`, and the Core has `78` at a rare step, so that a component which is big here is
   big there.
-* Several terms of the density can have the same label, since the `𝐑`-operation gives the label of
-  the remaining regions to the parts of the terms whose components it removes.  The statement is for
-  the masses of the *labelled* terms, the sums over the terms with a given label: the terms of the
-  Core, which the exponentiation has summed (`prop:summed-factors`).  For the bound from below this
-  is the sum over all terms with the label of `ℓ₀`, which are positive; the bound from above is not
-  asked for `ℓ₀`.
+* The weights use `Label.historyVolume`, bounded by the volume continued through components of
+  the second class (`StepFrame.Run.historyVolume_label_le_historyVolume`).
+* The upper bound groups terms by label and the lower bound uses the whole mass at `Label.top`.
+  Thus `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` would transfer both bounds
+  from a summed run.  Equality of the label masses with those of `historyDensity` is open.
 
-*Why the two parts do not follow from the hypotheses at hand.*  `HasDensities`
+*Open inputs for the proposed proof.*  `HasDensities`
 (`ZeroCouplingSetting.WLConstruction.HasDensities`) contains neither the values of the regular
 terms (`thm:densities`(iii), Core `eq:theorem-two`), which both parts use, nor the factors of the
-components.  The values of the first family are `exists_eventually_hasRegularValues`, for spaces of
-pairs whose numbers do not depend on the torus, which `HasDensities` does not say.  The terms are
-those of the run as Lean defines it (`Proof/StoppingTermEstimates.lean`, implementation notes). -/
+components.  `exists_eventually_hasRegularValues` addresses the first family for spaces of pairs
+whose numbers do not depend on the torus. This uniformity is not part of `HasDensities`. -/
 theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -478,14 +371,62 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
       ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 2 ≤ Bh →
         P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
           (·.HasLargeFieldMassBound Bh c) := by
-  have := hsimple.neZero
-  refine ((exists_eventually_hasHistoryMajorants_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
-    (exists_eventually_hasTrivialTermLowerBound_of_hasDensities G hsimple Λstar L hΛ hOdd
-      hL)).mono ?_
-  rintro P T C eMc O Hc K - ⟨⟨cstar, Cf₁, hcstar, hCf₁, h₁⟩, cB, Cf₂, hcB, hCf₂, h₂⟩
-  refine ⟨⟨cstar, hcstar, cB, hcB, max Cf₁ Cf₂, hCf₁.trans (le_max_left _ _)⟩, fun Bh hBh ↦ ?_⟩
-  exact ((h₁ Bh hBh).and h₂).mono fun w _ h ↦
-    h.1.hasLargeFieldMassBound h.2 (le_max_left _ _) (le_max_right _ _)
+  -- The masses and the labels of the terms are those of the densities of the run, which are
+  -- densities of the Core (`HasDensities`, [WL] `thm:densities`), with the coefficients of the
+  -- flow.
+  have _ :=
+    @ZeroCouplingSetting.WLConstruction.HasDensities.exists_isHistoryDensities_levelTubeSetting
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.isConstructionDensity
+  have _ := @ZeroCouplingSetting.WLConstruction.flowCoeff_eq_add
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
+  -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
+  have _ := @WLConstantConditions.A_add_δ_add_CW_le
+  -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
+  have _ := @exists_eventually_hasRegularValues
+  -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
+  -- included ([WL] `prop:large-field-weight`), for the nested labels of the terms.
+  have _ := @Label.IsNested.sum_innerΛ_layers_le
+  -- The sum of Core `eq:theorem-two` over the layers is paid by the numbers `𝖤(X)` of the
+  -- components and one torus allowance for the last layer, with the coefficient bounded by
+  -- `StepFrame.IsFor.cell_le` (the upper bound of `prop:large-field-weight`).
+  have _ := @CoreTerm.sum_layerCount_le_sum_cellCost
+  -- The factors `𝔗(X)` of the components (Core `def:component-factor`).
+  have _ := @DensityTerm.ComponentForm.OuterSplitting.componentFactor
+  have _ := @ParameterConstants.TubeSetting.historyForm
+  -- The terms of the run at the stopping step, and the history volumes of their components
+  -- (`eq:history-quantities`).
+  have _ := @ZeroCouplingSetting.WLConstruction.stoppingTerms
+  have _ := @StoppingTerms.historyVolume
+  -- At B₀ ≥ 0 and κ ≥ κ_c + 1 the last density supplies the boundary estimate by
+  -- Core `eq:countable`. It remains to control the regular and action terms on the support.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_regular_action
+  -- On the selected last density, combine the three estimates on the support and integrate
+  -- with `eq:constant-difference` at E₀ = t₀.action.const. The construction must supply
+  -- `Density.HasNumbersForm` and `StepFrame.HasTrivialPairData` on that same run.
+  have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
+  -- For the numerical fields of `HasTrivialPairData` in `eq:constant-difference`, use
+  -- a common depth bound across tori. The rate and trivial-pair membership remain inputs.
+  have _ := @StepFrame.IsFor.trivialPair_regular_collection
+  have _ := @StepFrame.Run.exists_hasTermMajorants_of_hasNumbersForm
+  -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
+  -- `eq:history-payment`), for the summed run of the Core.
+  have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
+  -- On the post-operation density of the chosen run, the chain comparison and the count
+  -- suffice for the payment in `DensityExpansion.HasHistoryMajorants.of_largeComponents`.
+  have _ := @StepFrame.Run.tsum_prod_weightedFactor_le_one
+  -- On the selected run take s = t₀.expNegConst. The same credits give the fixed
+  -- witness and the sum with the continued volume before grouping by label.
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasHistoryMajorants_of_isSummedSystem
+  -- On the summed run, use the same small-field term for the upper and lower bounds
+  -- ([WL] `eq:term-majorant`, `eq:history-payment`, `eq:trivial-term-lower`).
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
+  have _ := @DensityExpansion.HasHistoryMajorants.tsum_le
+  have _ := @CoreTerm.IsDensityTerm.le_mass_of_noLargeFields
+  have _ := @DensityExpansion.mass_le_mass_trivialTerm
+  have _ := @DensityExpansion.HasLargeFieldMassBound.of_hasHistoryMajorants
+  -- Transfer both bounds once the masses at each label agree with those of `historyDensity`.
+  have _ := @DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses
+  sorry
 
 end WilsonLoop
 
