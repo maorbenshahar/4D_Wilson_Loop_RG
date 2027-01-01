@@ -116,6 +116,7 @@ import CoreLean.WilsonLoop.Proof.WordChartShift
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordGradientHolder
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
+import CoreLean.WilsonLoop.Proof.WordProductionNumbers
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -208,6 +209,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   have _ := @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le.{0, 0}
   have _ :=
     @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_of_noLargeFields.{0, 0}
+  -- Given the base of the step, the production neighbourhoods at the fields `B'(A)` of its support.
+  have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_fibreStep.{0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
