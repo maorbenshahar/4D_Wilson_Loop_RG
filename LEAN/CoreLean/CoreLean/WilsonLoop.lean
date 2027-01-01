@@ -2498,6 +2498,7 @@ public import CoreLean.WilsonLoop.Core.MoveOfBase
 public import CoreLean.WilsonLoop.Core.MoveOperators
 public import CoreLean.WilsonLoop.Core.MoveRead
 public import CoreLean.WilsonLoop.Core.MovedAverageBond
+public import CoreLean.WilsonLoop.Core.MovedAverageCurvature
 public import CoreLean.WilsonLoop.Core.MovedAverageDeviation
 public import CoreLean.WilsonLoop.Core.MovedAverageLevels
 public import CoreLean.WilsonLoop.Core.MovedAverageLoops
