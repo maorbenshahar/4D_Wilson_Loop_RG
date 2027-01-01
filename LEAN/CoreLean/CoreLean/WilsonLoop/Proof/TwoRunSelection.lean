@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.LocalisationFamilies
+public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 
 /-!
@@ -19,7 +20,7 @@ numbers and the families exist on the geometry of a step.
 * `exists_twoRunNumbers`: Supplement `def:two-run-step`, the choice of the numbers and of the
   families at prescribed bounds for the cube constant and the linearising radius.
 * `exists_twoRunNumbers_isLinearising` chooses the bounds from the uniform remainder estimates
-  of Core `lem:constraint-remainder`.
+  of Core `lem:constraint-remainder` and from the threshold of the averages of run B.
 * `exists_twoRunStep`: every quadruple over the geometry of a step, admissible at both exponents, is
   one of a step of two runs.
 
@@ -108,28 +109,39 @@ theorem exists_twoRunNumbers (hG : G.LieInput) (hGc : IsClosed G.mats)
 /-- The families and numbers of Supplement `def:two-run-step` can be selected with the
 cube and radius bounds for `lem:two-run-linearising` at a single choice of constants for
 the remainder rows. The row estimates are uniform in both runs and precede the choice of
-the walk block size. The selection at prescribed constants is `exists_twoRunNumbers`. -/
+the walk block size. The cube constant is also small for the averages of run B
+(`TwoRunNumbers.HasSmallCubes`), as the admissibility in `def:two-run-step`(ii) is used in
+`lem:moved-average` and `lem:two-run-linearising`. The selection at prescribed constants is
+`exists_twoRunNumbers`. -/
 theorem exists_twoRunNumbers_isLinearising (hG : G.LieInput) (hGc : IsClosed G.mats)
     (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ)) (L : ℕ) (hL : 28 ≤ L)
     (β : ℝ) (hβ : 0 < β) (hβ' : β < 1) :
     ∃ mw₀ : ℕ, ∀ mw ≥ mw₀, ∃ C' > 0, ∃ aw > 0, ∀ κ, 0 ≤ κ → ∃ ν : TwoRunNumbers,
-      ν.IsChosenFor L mw β κ C' ∧ ν.IsLinearising hG ∧ ∃ m₀ : ℕ, ν.IsBlockExponent m₀ ∧
+      ν.IsChosenFor L mw β κ C' ∧ ν.IsLinearising hG ∧ ν.HasSmallCubes G hGc ∧
+      ∃ m₀ : ℕ, ν.IsBlockExponent m₀ ∧
         ∀ Γ : TwoRunGeometry ν, m₀ ≤ Γ.m → Γ.A.IsWalkGeometry Γ.m Γ.n Γ.ΩD →
           ∃ F : TwoRunFamilies hG Γ,
             F.famA.ExpandsOnWalkConfigs aw ∧ F.famB.ExpandsOnWalkConfigs aw ∧
               ∀ q : TwoRunQuadruple G Γ, q.IsCrossAdmissible → F.IsStepAt q := by
   obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hc, hε, hC₂, hC₃, hCQ, hCK, hrows⟩ :=
     ParameterFamilies.exists_remainder_rows_of_isDefinedAt hG hGc hconn L (by omega)
+  -- a cube constant below the threshold of the rows and that of the averages
+  have hd : 0 < min (1 / (5120 * Real.sqrt N)) (averageThreshold G hGc L / 10) :=
+    lt_min (by have := Real.sqrt_pos.2 (Nat.cast_pos (α := ℝ).2 (NeZero.pos N)); positivity)
+      (div_pos (averageThreshold_pos G hGc L) (by norm_num))
   obtain ⟨mw₀, H⟩ :=
-    exists_twoRunNumbers hG hGc hconn L hL β hβ hβ' c ε C₂ C₃ hc hε hC₂ hC₃
+    exists_twoRunNumbers hG hGc hconn L hL β hβ hβ' _ ε C₂ C₃ (lt_min hc hd) hε hC₂ hC₃
   refine ⟨mw₀, fun mw hmw ↦ ?_⟩
   obtain ⟨C', hC', aw, haw, H⟩ := H mw hmw
   refine ⟨C', hC', aw, haw, fun κ hκ ↦ ?_⟩
   obtain ⟨ν, hν, hlin, hsteps⟩ := H κ hκ
-  refine ⟨ν, hν, ⟨?_⟩, hsteps⟩
-  refine ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, ?_, hlin⟩
-  rw [hν.L_eq]
-  exact hrows
+  obtain ⟨hcc, hcd⟩ := le_min_iff.1 hlin.ccube_le
+  refine ⟨ν, hν, ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, ?_, ?_⟩, ?_, hsteps⟩
+  · rw [hν.L_eq]
+    exact hrows
+  · exact { hlin with ccube_mem := ⟨hlin.ccube_mem.1, hcc⟩ }
+  · rw [TwoRunNumbers.HasSmallCubes, hν.L_eq]
+    exact ⟨hlin.ccube_mem.1, hcd⟩
 
 /-- **Corresponding quadruples over the geometry of a step, admissible at both exponents, are those
 of a step of two runs** (Supplement `def:two-run-step`), for the numbers and the block sizes of

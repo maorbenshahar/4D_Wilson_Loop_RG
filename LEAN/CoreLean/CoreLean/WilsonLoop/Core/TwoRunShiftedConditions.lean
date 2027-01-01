@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ParameterRemainderRows
+public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
@@ -41,8 +42,10 @@ At the fixed point of run B they hold at every bond, and they are the hypotheses
 
 * The source bounds `ν` by `‖ν^B‖ + ‖Q^A r₁‖`.  Here the bound is that of `𝖢^A(Y(T^B(A')))`,
   which is equal to `ν` by `lem:moved-average`(ii) and the linearising equation of run B.
-* The source has `α ≤ 1` and the smallness of the curvature from the domains of the families.  Here
-  `α ≤ c` is assumed, with `c` depending on the numbers of the step only.
+* The smallness of the curvature is the hypothesis `TwoRunStep.HasSmallPlaquettes`.  As in the
+  source, it follows from the domains of the families, for `α ≤ 1`, when the cube constant is small
+  (`exists_hasShiftedBounds_of_hasSmallCubes`).  The statements about the gradients and the fixed
+  point assume that `α` is small, as the source does there.
 * Off `Y(σ)` the curvature of `U^B` is not bounded, and `A''` is not bounded there for a general
   `A'`.
 
@@ -147,11 +150,12 @@ theorem exists_normB_le_two_mul_normB_unshift (hν : ν.IsLinearising hG) :
 
 variable (hG) in
 /-- **The averaging remainder of run A at a moved field** (Supplement `lem:two-run-linearising`, the
-equation for `ν`): for `α ≤ c` and a form `X` of run B with values in `𝔤ᶜ` and `‖X‖_{∞,(-1)} ≤ c`,
+equation for `ν`): if the plaquettes of `U^B` in `Y` are below the threshold of the averages, then
+for a form `X` of run B with values in `𝔤ᶜ` and `‖X‖_{∞,(-1)} ≤ c`,
 `𝖢^A(Y(X))` has values in `𝔤ᶜ` and `‖𝖢^A(Y(X))‖_{∞,(-1)} ≤ C ‖X‖²_{∞,(-1)}`.  The field `Y(X)` is
 bounded on the bonds of `Y(σ)` only, and `𝖢^A` at the rows of `Z(σ)` reads no other bond. -/
 theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, X μ x ∈ G.lieC) →
@@ -172,7 +176,7 @@ theorem exists_remainderA_firstMovedField_le (hGc : IsClosed G.mats) (hν : ν.I
   rw [le_div_iff₀ (by positivity)] at hle₂
   have hr : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X :=
     landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hY := H₁ T (hT.trans (min_le_left _ _)) Yc σ s hs X hle₁
+  have hY := H₁ T hT Yc σ s hs X hle₁
   obtain ⟨X₀, h₀, heq, hle₀⟩ := T.exists_mem_lieC_eqOn_bondsOf Yc σ
     (fun μ x hx ↦ (hY μ x hx).1 hX) (mul_nonneg hC₁ hr) fun μ x hx ↦ (hY μ x hx).2
   rw [ParameterFamilies.remainder_congr (E := T.famA) T.termsA.three_le T.twelve_le_L
@@ -220,12 +224,12 @@ structure HasShiftedBounds (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A
       C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
 
 variable (hG) in
-/-- **The shifted argument of a small form** (Supplement `lem:two-run-linearising`): for `α ≤ c` and
-a form `A'` of run B with values in `𝔤ᶜ` and `‖A'‖_{∞,(-1)} ≤ c`, with no condition on its support,
-the conditions `HasShiftedBounds` hold with a constant which depends on the numbers of the step
-only. -/
+/-- **The shifted argument of a small form** (Supplement `lem:two-run-linearising`): if the
+plaquettes of `U^B` in `Y` are below the threshold of the averages, then for a form `A'` of run B
+with values in `𝔤ᶜ` and `‖A'‖_{∞,(-1)} ≤ c`, with no condition on its support, the conditions
+`HasShiftedBounds` hold with a constant which depends on the numbers of the step only. -/
 theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
@@ -242,7 +246,6 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
   refine ⟨min (min (c₁ / 2) (c₂ / 2)) (min (min (ν.a₃ / 2) 1) (1 / (|ν.Bs| * K + 1))),
     by positivity, max (4 * C₂) (2 * C₁ + |ν.Bs| * (4 * C₂)), by positivity, ?_⟩
   intro T hT Yc σ s hs A' hA' hle
-  obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨⟨hle₁, hle₂⟩, ⟨hle₃, hle₄⟩, hle₅⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ := by
     simpa only [le_min_iff] using hle
   set r := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
@@ -268,14 +271,14 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
   -- the equation, the values and the bound of `ν`
   have heq := T.shiftedLinearise_eq_remainder Yc σ s A' hs
     (hs.lineariseB_eq_remainder_unshift hν hA' hlt.le)
-  obtain ⟨hνm, hνb⟩ := H₂ T (by linarith) Yc σ s hs _ hmem (by linarith)
+  obtain ⟨hνm, hνb⟩ := H₂ T hT Yc σ s hs _ hmem (by linarith)
   rw [← heq] at hνm hνb
   have hνb' : retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
       (T.shiftedLinearise Yc σ s A') ≤ 4 * C₂ * r ^ 2 :=
     hνb.trans (by
       calc _ ≤ C₂ * (2 * r) ^ 2 := by gcongr
         _ = _ := by ring)
-  have hY := H₁ T (by linarith) Yc σ s hs (T.famB.unshift Yc σ s T.quadB A') (by linarith)
+  have hY := H₁ T hT Yc σ s hs (T.famB.unshift Yc σ s T.quadB A') (by linarith)
   refine ⟨heq, hνm, hνb'.trans (by gcongr; exact le_max_left _ _), fun μ x hx ↦ (hY μ x hx).1 hmem,
     fun μ x hx ↦ ?_, fun μ x hx ↦ ?_⟩
   · rw [shiftedArgument_eq_add_H]
@@ -302,6 +305,21 @@ theorem exists_hasShiftedBounds (hGc : IsClosed G.mats) (hν : ν.IsLinearising 
       _ ≤ _ := by gcongr; exact le_max_right _ _
 
 variable (hG) in
+/-- **The shifted argument of a small form, for `α ≤ 1`** (Supplement `lem:two-run-linearising`):
+when the cube constant of the numbers is small for the averages, `exists_hasShiftedBounds` holds for
+every step, since the admissibility of `def:two-run-step`(ii) makes the curvature of `U^B` small. -/
+theorem exists_hasShiftedBounds_of_hasSmallCubes {hGc : IsClosed G.mats}
+    (hν : ν.IsLinearising hG) (hν' : ν.HasSmallCubes G hGc) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν)
+      (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
+          T.HasShiftedBounds Yc σ s A' C := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_hasShiftedBounds hG hGc hν
+  exact ⟨c, hc, C, hC, fun T ↦ H T (T.hasSmallPlaquettes_of_hasSmallCubes hν')⟩
+
+variable (hG) in
 /-- **The gradients of both runs are in divergence form at a small argument** (Supplement
 `prop:two-run-gradients`, `eq:gradient-representation`): for `α ≤ c` and a form `A'` of run B with
 values in `𝔤ᶜ` and `‖A'‖^B_{1,β₀} ≤ c`.  This is `IsParameter.hasGradientSources` with its
@@ -317,15 +335,16 @@ theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
   · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
   have ha₃ := T₀.a₃_pos
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasShiftedBounds hG hGc hν
-  obtain ⟨c₂, hc₂, H₂⟩ := exists_quadA_mem_carrier_of_boxR hG ν hGc
-  refine ⟨min (min c₁ c₂) (ν.a₃ / 2 / (C₁ + 1)), by positivity,
+  have hc₂ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ (averageThreshold G hGc ν.L)) (ν.a₃ / 2 / (C₁ + 1)), by positivity,
     fun T hT Yc σ s hs A' hA' hle ↦ ?_⟩
-  obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨-, hT⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
+  have hT := T.hasSmallPlaquettes_of_α_le hT
   obtain ⟨⟨hle₁, -⟩, hle₂⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hle
   rw [le_div_iff₀ (by positivity)] at hle₂
   have hr : 0 ≤ T.normB A' := T.normB_nonneg A'
   have hu := T.landauValueNorm_le_normB A'
-  have h := H₁ T hT₁ Yc σ s hs A' hA' (hu.trans hle₁)
+  have h := H₁ T hT Yc σ s hs A' hA' (hu.trans hle₁)
   have hsmall : C₁ * T.normB A' ≤ ν.a₃ / 2 ∧ T.normB A' ≤ ν.a₃ / 2 := by
     constructor <;> nlinarith [mul_nonneg hC₁ hr]
   refine hs.hasGradientSources hν hGc hconn hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
@@ -333,7 +352,7 @@ theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
       ((mul_le_mul_of_nonneg_left hu hC₁).trans hsmall.1)
   · exact (hu.trans hsmall.2).trans_lt (half_lt_self ha₃)
   · obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
-    exact H₂ T hT₂ μ y (hs.boxR_subset_of_mem_bondsOf hx)
+    exact hT.quadA_mem_carrier_of_boxR μ y (hs.boxR_subset_of_mem_bondsOf hx)
 
 /-! ### The conditions at the fixed point of run B -/
 
@@ -417,7 +436,9 @@ theorem exists_shiftedPoint_conditions (hGc : IsClosed G.mats) (hν : ν.IsLinea
   -- a number below every threshold, for the size `2 C₁ (γ + ‖𝔟‖)` of `X`
   set ρ := min (min c₂ c₃) (min 1 (ν.a₃ / (C₃ + 1))) with hρ
   have hρ₀ : 0 < ρ := by positivity
-  refine ⟨min (min c₁ c₃) (min (ν.a₅ / (4 * (|ν.Bs| + 1))) (ρ / (4 * (C₁ + 1)))), by positivity,
+  have hc₄ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ (averageThreshold G hGc ν.L))
+    (min (ν.a₅ / (4 * (|ν.Bs| + 1))) (ρ / (4 * (C₁ + 1)))), by positivity,
     max (2 * C₁) (C₃ * (2 * C₁)), by positivity, ?_⟩
   intro T hT Yc σ s 𝔟 hs h𝔟 hle
   obtain ⟨⟨hT₁, hT₃⟩, hT₄, hT₅⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
@@ -465,7 +486,8 @@ theorem exists_shiftedPoint_conditions (hGc : IsClosed G.mats) (hν : ν.IsLinea
   have hu := T.landauValueNorm_le_normB X.val
   have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X.val :=
     landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hb := H₃ T (by linarith) Yc σ s hs X.val ((mem_retainedTripleFineSpace_iff _).1 X.2).1
+  have hb := H₃ T (T.hasSmallPlaquettes_of_α_le (by linarith)) Yc σ s hs X.val
+    ((mem_retainedTripleFineSpace_iff _).1 X.2).1
     (hu.trans (hXr.trans hρ₃))
   have hYmem : ∀ μ x, T.averagedField Yc σ s 𝔟 μ x ∈ G.lieC := fun μ x ↦ by
     by_cases hx : x ∈ bondsOf (T.sitesA Yc σ) μ
