@@ -111,7 +111,7 @@ theorem eventually_commonFlat_movedPairsMemDomains.{u}
   obtain ⟨i, hi, hreal⟩ := h hg Z k hk h1
   refine ⟨i, hi, ?_⟩
   intro Λstar γs c q E D z hn hz m _ ι _ 𝔅 h𝔅 H η B R hmove
-  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.toIsFullyDressed
+  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed
   have hU := (hreal z hn hz).2 _ _ _ _ D.lieInput _ (D.oldForm i) hF
   exact hF.movedPairsMemDomains_and_prod_le_of_noLargeFields hi h𝔅 hU hmove
 
