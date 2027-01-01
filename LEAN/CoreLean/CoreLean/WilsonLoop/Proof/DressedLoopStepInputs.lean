@@ -680,8 +680,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_conditions : True := by
   have _ := @exists_stoppingCouplingBound_rootedTotals
   trivial
 
-/-- The flat term ℓ₀ of [WL] `sec:reference-gas` at the successor order. -/
+/-- The flat term ℓ₀ of [WL] `sec:reference-gas` at every order, and at the successor order from
+a given term by the recurrence of the density. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_flat_term : True := by
+  have _ := @ChainRunSetting.exists_noLargeFields
   have _ := @ChainRunSetting.exists_noLargeFields_density_succ
   trivial
 
