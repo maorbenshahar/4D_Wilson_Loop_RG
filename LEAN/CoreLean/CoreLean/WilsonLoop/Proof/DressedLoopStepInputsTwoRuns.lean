@@ -58,6 +58,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
@@ -315,6 +316,10 @@ theorem twoRunInputs_parameter_fields : True := by
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
+  -- At the field of run B: its fixed point with the linearising data, and the identification
+  -- `Y(𝓗^B) = 𝓗^A(𝔟; 𝔣^A - R)`.
+  have _ := @TwoRunStep.exists_fieldB_fixedPoint_linearise
+  have _ := @TwoRunStep.exists_shiftedPoint_solutionAt_of_residual
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
