@@ -1,15 +1,21 @@
 module
 
+import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.HistoryExcess
+import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
+import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 
 /-!
-# The comparison of two runs: the sums over the orders and the keys of the terms
+# The comparison of two runs: sums over the orders, keys, numerators and rates of the histories
 
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
-(have-attachments): the sums of Supplement `lem:young-constants`, cited by
-`twoRunInputs_stopped_word`, and the histories of Supplement `S-def:matched-terms`(iii) read from
-the retained marks, cited by `twoRunInputs_history_descent`.
+(have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
+`twoRunInputs_stopped_word`; the histories of Supplement `S-def:matched-terms`(iii) read from
+the retained marks, the numerators of the terms with a given history in [WL]
+`sec:cauchy-proof`, and the rates of the young pairs of [WL] `sec:cauchy-proof`, all cited by
+`twoRunInputs_history_descent`.
 -/
 
 public section
@@ -32,17 +38,42 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
   trivial
 
-/-- [WL] `eq:history-quantities`, `eq:young-old`, Supplement `S-def:matched-terms`(iii),
-`S-prop:ensemble-operation`, Core `eq:r-exponentiation`: the label of a term with its marks after
-the sum over the first class determines the births and the history volumes by descent of its
-components.  Nothing is claimed here on the integrals of the terms with one such key.
+/-- [WL] `eq:history-quantities`, `eq:young-old`, `lem:term-bound`, `lem:old-component` and
+`sec:cauchy-proof`, Supplement `S-def:matched-terms`(iii), `S-prop:ensemble-operation`, Core
+`eq:r-exponentiation`: the label of a term with its marks after the sum over the first class
+determines the births and the history volumes by descent of its components; the numerator of the
+terms with a given label, births and history volumes is bounded through a loop with the same sums
+over these terms, the quotient of Supplement `S-prop:ensemble-operation`. The sums and the bound
+of that loop are hypotheses.
+
+[WL] `thm:lf-comparison`, `sec:cauchy-proof` and `eq:cauchy-sequence`, Supplement
+`prop:two-run-stopping` and `prop:dressed-loops-two-runs`: the estimates of the nontrivial young
+pairs with the history factor `e^{(C_w + 1) P}`, at the rate of `eq:cauchy-sequence`. The estimates
+of the densities, of the words and of the excesses are hypotheses of the cited theorem.
+
+For both the trivial pair and a young pair of histories, [WL] `eq:lf-comparison` follows from
+the common-support bound of Supplement `eq:stopped-density`. The cited result assumes the
+presentation, exponent and word bounds, excess measurability and shell bound.
+
+[WL] `thm:lf-comparison`, Supplement `eq:excess-tests`: the sum of the excesses of the nontrivial
+young pairs with the factor `e^{C_w P}`, from charges in the two runs. The bounds of the excesses by
+the charges and of the sums of the charges are hypotheses of the cited theorem.
 
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
+  -- The excesses of `eq:three-piece` and the comparison on the common support.
+  have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
+  have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
   have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
+  have _ := @Density.norm_historyNumerator_le_of_summed
+  have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
+  -- The rates of the young pairs.
+  have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
+  -- The excesses of the young pairs, summed from charges in the two runs.
+  have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   trivial
 
 end CoreLean.WilsonLoop
