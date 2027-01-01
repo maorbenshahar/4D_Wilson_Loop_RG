@@ -9,6 +9,9 @@ public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.KindsTriple
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
+import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
+import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
+import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 
 /-!
 # The fine action of two runs
@@ -24,6 +27,8 @@ potentials, the parameter fields and the functions `f_□` of the cubes of the t
   (`TwoRunStep.exists_normA_green_sub_le`).
 * `TwoRunStep.exists_hasCloseGradients`: Supplement `prop:two-run-gradients`.
 * `TwoRunStep.exists_hasCloseFields`: Supplement `prop:two-run-parameter-fields`.
+* `TwoRunStep.exists_norm_cubeAction_sub_phiBox_averagedField_le`: the function `f^B_□` against
+  `Φ^A_□(Y(𝓗^B))`, by Supplement `lem:artefact-increment`.
 * `TwoRunStep.exists_norm_cubeAction_sub_le`, `TwoRunStep.exists_norm_cubeAction_sub_le_complex`:
   the estimates of Supplement `prop:two-run-remainder`(ii), (iii), for the functions of the data
   `𝔟`.
@@ -405,10 +410,40 @@ theorem exists_norm_cubeAction_sub_phiBox_averagedField_le (hGc : IsClosed G.mat
         ‖T.famB.cubeAction Yc σ s T.quadB k 𝔟 - DirectAction.phiBox
           (fun x ↦ StepCubes.cubeZeta (ellT T.A.L T.A.mT) (piSide (S := T.A) T.m T.n) k (T.A.ef x))
           T.quadA.U (a0 T.A) (T.averagedField Yc σ s 𝔟)‖ ≤ C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε := by
-  -- The bound of `𝓗^B`, which is real, and the average of the moved configuration, whose site
-  -- factors then lie in `G`.
-  have _ := @exists_hasCloseFields
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_normB_fieldB_le hG ν
+  obtain ⟨c₂, hc₂, C₂, -, H₂⟩ := exists_movedAverageAt_fieldB hG ν hGc
+  obtain ⟨c₃, hc₃, H₃⟩ := exists_fieldB_mem_lie hG ν
+  obtain ⟨c₄, hc₄, C₄, hC₄, H₄⟩ := exists_norm_phiBox_averagedField_sub_le hG ν hGc
+  obtain ⟨K, hK, hweight⟩ := StepCubes.exists_isLocalisedWeight_cubeZeta
+  refine ⟨min (min c₁ c₂) (min c₃ (c₄ / (2 * (C₁ + 1)))), by positivity, C₄ * (K + 20),
+    by positivity, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hle q k
+  obtain ⟨⟨hT₁, hT₂⟩, hT₃, hT₄⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨hle₁, hle₂⟩, hle₃, hle₄⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have ht := T.spacing_pos
+  have hL : (1 : ℝ) ≤ T.A.L := by exact_mod_cast T.A.Lpos
+  have hM : (1 : ℝ) ≤ (T.A.L : ℝ) ^ T.m := one_le_pow₀ hL
+  -- the curvature and the field of run B are small
+  have hsmall : T.α + T.normB (T.fieldB Yc σ s 𝔟) ≤ c₄ := by
+    have hα := T.α_nonneg
+    have hγ := T.γ_nonneg
+    have hd := T.normData_nonneg Yc σ 𝔟
+    calc _ ≤ T.α + C₁ * (T.normData Yc σ 𝔟 + T.γ) := by gcongr; exact H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁
+      _ ≤ (C₁ + 1) * (T.normData Yc σ 𝔟 + (T.α + T.γ)) := by nlinarith [mul_nonneg hC₁ hα]
+      _ ≤ (C₁ + 1) * (c₄ / (2 * (C₁ + 1)) + c₄ / (2 * (C₁ + 1))) := by gcongr
+      _ = c₄ := by field_simp; ring
+  -- the weight of the cube of run B, which is that of run A at the centres of the blocks
+  have hside : piSide (S := T.shift.fine) T.m (T.n + 1) = (T.A.L : ℝ) ^ T.m * T.spacing := by
+    rw [piSide_fine_succ]
+    simp only [piSide, RetainedSmallField.gridSide, Nat.cast_pow, spacing]
+  have hw := (hweight T.shift.fine ((T.A.L : ℝ) ^ T.m * T.spacing) (by positivity) k).mono
+    (Λ' := K / T.spacing) (a0_pos _).le (by gcongr; exact le_mul_of_one_le_left ht.le hM)
+  have key := H₄ T h𝔟.isParameter (H₃ T hT₃ Yc σ s 𝔟 h𝔟 hle₃) (H₂ T hT₂ Yc σ s 𝔟 h𝔟 hle₂)
+    hsmall (by positivity) hM hw
+  have hcentre := funext (T.cubeZeta_fine_centre k)
+  rw [hside] at hcentre
+  rw [ParameterFamilies.cubeAction, hside, norm_sub_rev, ← hcentre]
+  exact key
 
 variable (hG ν) in
 /-- **The cube function `Φ^A_□` is Lipschitz at the parameter fields**, Supplement

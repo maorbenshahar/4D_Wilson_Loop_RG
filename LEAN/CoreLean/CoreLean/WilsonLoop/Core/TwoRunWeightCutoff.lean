@@ -20,6 +20,8 @@ before the increment of the artefact is estimated, and neither action changes.
 ## Main statements
 
 * `IsLocalisedWeight.mul`: the product of a localised weight and a Lipschitz function.
+* `IsLocalisedWeight.mono`, `IsLocalisedWeight.smul`: a larger Lipschitz constant, and the product
+  with a number of `[0, 1]`.
 * `IsLocalisedWeight.exists_near`: a localised weight cut off near a set of the torus.
 * `DirectAction.phiBox_eq_of_eq_near`: `Φ(A)` reads the weight within one spacing of the first ends
   of the bonds at which `A` does not vanish.
@@ -65,6 +67,28 @@ theorem mul {n : ℕ} {a r Λ Λ' : ℝ} {w χ : Site n → ℝ} (hw : IsLocalis
   exists_centre := by
     obtain ⟨z, hz⟩ := hw.exists_centre
     exact ⟨z, fun x hx ↦ hz x (left_ne_zero_of_mul hx)⟩
+
+/-- A localised weight has every larger Lipschitz constant. -/
+theorem mono {n : ℕ} {a r Λ Λ' : ℝ} {w : Site n → ℝ} (hw : IsLocalisedWeight a r Λ w)
+    (ha : 0 ≤ a) (hΛ : Λ ≤ Λ') : IsLocalisedWeight a r Λ' w where
+  abs_le_one := hw.abs_le_one
+  abs_sub_le x x' := (hw.abs_sub_le x x').trans (by gcongr)
+  exists_centre := hw.exists_centre
+
+/-- **The product of a localised weight and a number `c ∈ [0, 1]`** is a localised weight, with the
+Lipschitz constant `c Λ`. -/
+theorem smul {n : ℕ} {a r Λ c : ℝ} {w : Site n → ℝ} (hw : IsLocalisedWeight a r Λ w)
+    (hc₀ : 0 ≤ c) (hc₁ : c ≤ 1) : IsLocalisedWeight a r (c * Λ) (c • w) where
+  abs_le_one x := by
+    rw [Pi.smul_apply, smul_eq_mul, abs_mul, abs_of_nonneg hc₀]
+    exact (mul_le_of_le_one_left (abs_nonneg _) hc₁).trans (hw.abs_le_one x)
+  abs_sub_le x x' := by
+    rw [Pi.smul_apply, Pi.smul_apply, ← smul_sub, smul_eq_mul, abs_mul, abs_of_nonneg hc₀,
+      mul_assoc]
+    exact mul_le_mul_of_nonneg_left (hw.abs_sub_le x x') hc₀
+  exists_centre := by
+    obtain ⟨z, hz⟩ := hw.exists_centre
+    exact ⟨z, fun x hx ↦ hz x (right_ne_zero_of_mul hx)⟩
 
 /-- **A localised weight cut off near a set `Z` of the torus**: for `t > 0` there is a weight which
 agrees with `w` within `t / 4` of `Z`, vanishes at the sites farther than `t / 2` from `Z`, and has
