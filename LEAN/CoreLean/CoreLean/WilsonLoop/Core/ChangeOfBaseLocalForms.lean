@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AverageStepCongr
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
-public import CoreLean.WilsonLoop.Core.CurrentLocality
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 
 /-!
@@ -11,8 +11,8 @@ public import CoreLean.WilsonLoop.Core.PairQuadAdmissible
 The data of Supplement `lem:change-of-base` at a real point of a regular family carry the field,
 the move and the forms of the family near the sites of `S` only, and the `2`-form `K` with its
 diagonal set to `0`.  The three averaged forms `(Q^{(2)}_1(W)K, Q'_1(W)ψ, 𝓛(W)ᵀp)` at a site read
-the configuration `W` within `5L` lattice units of the site, so at the sites of `S` and next to it
-those of the data are those of the family.
+the configuration `W` within `5L` lattice units of the site, `L = 2h + 1`.  So at the sites of `S`
+and next to it those of the data are those of the family, up to the diagonal of the `2`-form.
 
 ## Main statements
 
@@ -25,6 +25,9 @@ those of the data are those of the family.
   field and at the moved field.
 * `ChangeOfBase.Data.averageForms_ψ_K_eq_of_local`: the first two averaged forms at two
   configurations which agree on the bonds of the fine set of the data.
+* `ChangeOfBase.Data.averageForms_eq_of_local`: all three averaged forms of the data, at the field
+  and at the moved field, if the field, the move and the forms of the data are those of the family
+  on the bonds of the fine set, up to the diagonal of `K`.
 
 ## Implementation notes
 
@@ -69,8 +72,8 @@ two averaged forms do not read `K`. -/
 theorem averageForms_offDiag (U : Config N Fine) (F : SecondEntryForms N Fine) :
     averageForms U F.offDiag = (averageForms U F).offDiag := by
   have key {K K' : Form2 N Fine} {μ ν : Fin 4} (hK : K μ ν = K' μ ν) (y : Site Coarse) :
-      Q2step h m (k + 1) 0 U K μ ν y = Q2step h m (k + 1) 0 U K' μ ν y :=
-    Q2step_congr_of_dinf_le (EqOnBondsIn.refl univ U) (fun x _ ↦ mem_univ x) hK
+      Q2step h m (k + 1) 0 U K μ ν y = Q2step h m (k + 1) 0 U K' μ ν y := by
+    rw [Q2step_apply, Q2step_apply, hK]
   refine SecondEntryForms.ext (funext fun μ ↦ funext fun ν ↦ funext fun y ↦ ?_) rfl rfl
   obtain rfl | hμν := eq_or_ne μ ν
   · rw [SecondEntryForms.offDiag_K_self]
@@ -100,13 +103,13 @@ theorem averageForms_ψ_congr_config (hW : EqOnBondsIn X W W')
     (averageForms W F).ψ z = (averageForms W' F).ψ z :=
   QpStep_congr_of_dinf_le (four_mul_add_two_le_nn h m (k + 1) 0 (Nat.succ_pos k)) hW hX F.ψ
 
-/-- **The third averaged form reads the configuration within `5L` of the site** (Supplement
+/-- **The third averaged form reads the configuration within `9h + 3` of the site** (Supplement
 `lem:form-lift`(ii), (iv)). -/
 theorem averageForms_p_congr_config [NeZero h] [NeZero m] (hW : EqOnBondsIn X W W')
-    (hX : ∀ x, dinf x (liftSite z) ≤ 5 * L → x ∈ X) (F : SecondEntryForms N Fine) (μ : Fin 4) :
+    (hX : ∀ x, dinf x (liftSite z) ≤ 9 * h + 3 → x ∈ X) (F : SecondEntryForms N Fine) (μ : Fin 4) :
     (averageForms W F).p μ z = (averageForms W' F).p μ z := by
   rw [averageForms_p, averageForms_p]
-  exact straightLiftT_congr_config (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k)
+  exact straightLiftT_congr_config_of_dinf (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k)
     (four_mul_add_four_le_nn (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)) z
     (hW.mono fun x hx ↦ hX x (mem_siteBox.1 hx)) μ
 
@@ -129,12 +132,6 @@ variable [NeZero h] [NeZero m] {G : GaugeGroup N} {β c : ℝ}
 
 local notation "a₋₁" => Scales.spacing (grid h m (k + 1)) 0
 
-/-- The moved field of the data is `e^{ia_{-1}A}U` on the bonds of the fine set if the field and the
-move of the data are `U` and `A` there (Supplement `lem:regular-real-points`). -/
-theorem eqOnBondsIn_moved {U : Config N Fine} {A : Form1 N Fine} (hU : EqOnBondsIn D.X D.U U)
-    (hA : EqOnBondsIn D.X D.A A) : EqOnBondsIn D.X D.moved (expMul a₋₁ A U) := fun b hb ↦ by
-  simp only [moved, expMul, hU b hb, hA b hb]
-
 /-- **The third averaged forms of local data** (Supplement `lem:change-of-base`(iii),
 `lem:regular-real-points`): let the forms of the data be `𝔰 = (K, ψ, p)` with the diagonal of `K`
 set to `0`, and let the field and the moved field of the data agree with `U` and
@@ -150,7 +147,8 @@ theorem averageForms_p_eq_of_local (U : Config N Fine) (A : Form1 N Fine)
         ⟨F.K, F.ψ, F.p + (Ds2 a₋₁ U F.K - Ds2 a₋₁ (expMul a₋₁ A U) F.K) +
           (D0 a₋₁ U F.ψ - D0 a₋₁ (expMul a₋₁ A U) F.ψ)⟩).p μ z := by
   intro z hz μ
-  have hX (x : Site Fine) (hx : dinf x (liftSite z) ≤ 5 * L) : x ∈ D.X := mem_X_of_dinf_le hz hx
+  have hX (x : Site Fine) (hx : dinf x (liftSite z) ≤ 9 * h + 3) : x ∈ D.X :=
+    mem_X_of_dinf_le hz (hx.trans (by omega))
   refine ⟨(averageForms_p_congr_config hU hX _ μ).trans
     (averageForms_p_congr_form U (fun κ x _ ↦ by rw [hF, F.offDiag_p]) μ),
     (averageForms_p_congr_config hmoved hX _ μ).trans
@@ -174,6 +172,35 @@ theorem averageForms_ψ_K_eq_of_local (F : SecondEntryForms N Fine) :
   have hX (x : Site Fine) (hx : dinf x (liftSite z) ≤ 4 * L) : x ∈ D.X :=
     mem_X_of_dinf_le hz (hx.trans (by omega))
   exact ⟨averageForms_ψ_congr_config hW hX F, averageForms_K_congr_config hW hX F⟩
+
+/-- **The averaged forms of local data are those of the family** (Supplement
+`lem:change-of-base`(iii), `lem:regular-real-points`): let the field and the move of the data agree
+with `U` and `A` on the bonds of the fine set, and let the forms of the data be `𝔰 = (K, ψ, p)` with
+the diagonal of `K` set to `0`.  Put `U' = e^{ia_{-1}A}U` and
+`p'' = p + (D^*_U - D^*_{U'})K + (D_U - D_{U'})ψ`.  Then, at the sites of `S` and next to it, the
+averaged forms of the data at the field are `(Q^{(2)}_1(U)K, Q'_1(U)ψ, 𝓛(U)ᵀp)` and those at the
+moved field are `(Q^{(2)}_1(U')K, Q'_1(U')ψ, 𝓛(U')ᵀp'')`, with the diagonals of the two `2`-forms
+set to `0`. -/
+theorem averageForms_eq_of_local (U : Config N Fine) (A : Form1 N Fine)
+    (F : SecondEntryForms N Fine) (hF : D.F = F.offDiag) (hU : EqOnBondsIn D.X D.U U)
+    (hA : EqOnBondsIn D.X D.A A) {z : Site Coarse} (hz : z ∈ D.nbhd) :
+    ((∀ μ ν, (averageForms D.U D.F).K μ ν z = (averageForms U F).offDiag.K μ ν z) ∧
+      (averageForms D.U D.F).ψ z = (averageForms U F).ψ z ∧
+      ∀ μ, (averageForms D.U D.F).p μ z = (averageForms U F).p μ z) ∧
+    (∀ μ ν, D.movedForms.K μ ν z = (averageForms (expMul a₋₁ A U) F).offDiag.K μ ν z) ∧
+      D.movedForms.ψ z = (averageForms (expMul a₋₁ A U) F).ψ z ∧
+      ∀ μ, D.movedForms.p μ z = (averageForms (expMul a₋₁ A U)
+        ⟨F.K, F.ψ, F.p + (Ds2 a₋₁ U F.K - Ds2 a₋₁ (expMul a₋₁ A U) F.K) +
+          (D0 a₋₁ U F.ψ - D0 a₋₁ (expMul a₋₁ A U) F.ψ)⟩).p μ z := by
+  have hmoved : EqOnBondsIn D.X D.moved (expMul a₋₁ A U) := hU.expMul_of_eqOnBondsIn _ hA
+  have hp := D.averageForms_p_eq_of_local U A F hF hU hmoved z hz
+  obtain ⟨hψ, hK⟩ := D.averageForms_ψ_K_eq_of_local F.offDiag _ _ hU z hz
+  obtain ⟨hψ', hK'⟩ := D.averageForms_ψ_K_eq_of_local F.offDiag _ _ hmoved z hz
+  have hKm : D.movedForms.K = (averageForms D.moved F.offDiag).K := by rw [← hF]; rfl
+  have hψm : D.movedForms.ψ = (averageForms D.moved F.offDiag).ψ := by rw [← hF]; rfl
+  rw [← averageForms_offDiag, ← averageForms_offDiag, hKm, hψm, hF]
+  rw [hF] at hp
+  exact ⟨⟨hK, hψ, fun μ ↦ (hp μ).1⟩, hK', hψ', fun μ ↦ (hp μ).2⟩
 
 end Data
 
