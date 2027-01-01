@@ -5555,6 +5555,7 @@ public import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
+public import CoreLean.WilsonLoop.Proof.CountableProduction
 public import CoreLean.WilsonLoop.Proof.CoupledStageExcess
 public import CoreLean.WilsonLoop.Proof.CouplingFlow
 public import CoreLean.WilsonLoop.Proof.CouplingSums

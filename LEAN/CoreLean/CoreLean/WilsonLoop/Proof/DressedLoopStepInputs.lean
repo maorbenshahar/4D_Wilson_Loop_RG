@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 import CoreLean.WilsonLoop.Proof.CoreRunStepExports
+import CoreLean.WilsonLoop.Proof.CountableProduction
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -375,6 +376,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @TermGroup.isMadeAtStep_castLE.{0}
   have _ := @TermGroup.embeds_castLE.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
+  -- The recorded sizes of the old form are finite, and only countably many of its groups have a
+  -- nonzero size, insertion or subtracted number.
+  have _ := @FullDressedLoopForm.IsFullyDressed.countable_nonzero_madeSize_and_finite.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.countable_nonzero_insertion.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
