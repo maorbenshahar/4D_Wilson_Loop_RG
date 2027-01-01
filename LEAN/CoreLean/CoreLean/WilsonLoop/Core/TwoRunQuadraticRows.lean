@@ -241,14 +241,13 @@ theorem exists_rowsA_quadratic_eq (hGc : IsClosed G.mats) (hν : ν.IsLinearisin
         rowsOf (T.zA Yc σ) (Qseq T.A (fun _ ↦ True)
           (fun V ↦ LogM (V : Matrix (Fin N) (Fin N) ℂ)) T.quadA.U
           ((2 : ℂ)⁻¹ • fderiv ℂ (fderiv ℂ (T.nearRemainder Yc σ)) 0 X W)) := by
-  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, -, -, -, -, hrow, hfor⟩ := hν.out
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hε := B.ε_pos
   obtain ⟨c, hc, H⟩ := exists_contDiffAt_nearRemainder hG ν hGc
   refine ⟨c, hc, fun T hT Yc σ s hs X W ↦ ?_⟩
   obtain ⟨hr, hr'⟩ := H T hT Yc σ s hs
-  have hA := (hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA).1
-  have hB := (hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB).1
+  have hA := (B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA).1
+  have hB := (B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB).1
   funext b
   let b' : retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) :=
     ⟨T.shift.layerBond T.E_eq b.val, zA_subset_zB hs b.property⟩

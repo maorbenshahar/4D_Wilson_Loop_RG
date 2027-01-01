@@ -70,7 +70,7 @@ private theorem ParameterFamilies.analyticAt_linearise_of_isNumbersOf {c ε C₂
       retainedTripleSetLayerNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) (E.linearise Yc σ s Φ X) ≤
         2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2) *
           landauValueNorm (S := T) (fun _ ↦ 1) (-1) (retainedLieProjection hG X).val ^ 2 := by
-  obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hν.ccube_mem) hdef
+  obtain ⟨hb, hlie⟩ := hν.rowBounds hrow num h₃ hdef
   have hrad := hν.a₃_lt
   have hsmall := hν.two_mul_a₃_le
   rw [← num.a₃_eq] at hX hrad hsmall
@@ -94,10 +94,12 @@ theorem IsLinearising.exists_analyticAt_lineariseB (hν : ν.IsLinearising hG) :
             (T.famB.linearise Yc σ s T.quadB X) ≤
           K * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1)
             (retainedLieProjection (S := T.shift.fine) hG X).val ^ 2 := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  exact ⟨2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2), by positivity, fun T Yc σ s hs X hX ↦
-    ParameterFamilies.analyticAt_linearise_of_isNumbersOf hε hC₂ hC₃ hrow hfor T.numB
-      T.termsB.three_le hs.isDefinedAtB (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)) hX⟩
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have := B.C₂_nonneg
+  exact ⟨2 * ((B.C₂ + 1) * (ν.L : ℝ) ^ 2), by positivity, fun T Yc σ s hs X hX ↦
+    ParameterFamilies.analyticAt_linearise_of_isNumbersOf B.ε_pos B.C₂_nonneg B.C₃_nonneg
+      B.rows B.linearising T.numB T.termsB.three_le hs.isDefinedAtB
+      (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)) hX⟩
 
 /-- **The linearising map of run A is analytic below the radius `a₃`**, with a quadratic bound whose
 constant depends on `ν` only (Supplement `lem:two-run-linearising`; Core `prop:linearising-pair`).
@@ -113,10 +115,12 @@ theorem IsLinearising.exists_analyticAt_lineariseA (hν : ν.IsLinearising hG) :
             (T.famA.linearise Yc σ s T.quadA X) ≤
           K * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1)
             (retainedLieProjection (S := T.A) hG X).val ^ 2 := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  exact ⟨2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2), by positivity, fun T Yc σ s hs X hX ↦
-    ParameterFamilies.analyticAt_linearise_of_isNumbersOf hε hC₂ hC₃ hrow hfor T.numA
-      T.termsA.three_le hs.isDefinedAtA (T.tripleA Yc σ s hs ν.β (Or.inl rfl)) hX⟩
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have := B.C₂_nonneg
+  exact ⟨2 * ((B.C₂ + 1) * (ν.L : ℝ) ^ 2), by positivity, fun T Yc σ s hs X hX ↦
+    ParameterFamilies.analyticAt_linearise_of_isNumbersOf B.ε_pos B.C₂_nonneg B.C₃_nonneg
+      B.rows B.linearising T.numA T.termsA.three_le hs.isDefinedAtA
+      (T.tripleA Yc σ s hs ν.β (Or.inl rfl)) hX⟩
 
 /-- **Cutting a form of run A off outside `Y(σ)`** (Supplement `lem:two-run-linearising`): a form
 which has values in `𝔤ᶜ` and `a_n ‖X‖ ≤ r` on the bonds of `Y(σ)` agrees there with a form with
@@ -242,9 +246,8 @@ theorem IsParameter.isGradientSourceAt_runA (hs : T.IsParameter Yc σ s) (hν : 
         T.shiftedArgument Yc σ s A' μ x := fun ν y hy ↦ by
     rw [retainedLieProjection_apply]
     exact RelativeAverage.piProj_self hG (hX ν y hy)
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, -, -, -, -, -, hrow, hfor⟩ := hν.out
-  obtain ⟨hb, -⟩ := hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  obtain ⟨hb, -⟩ := B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA
   refine ParameterFamilies.isGradientSourceAt_of_analyticAt_of_interior T.termsA T.twelve_le_L
     (fun b ↦ (hb b).analytic_zero.contDiffAt)
     (fun ν y hy ↦ AverageHolo.carrier_le_complexified G hGc hconn (hU ν y hy)) hX

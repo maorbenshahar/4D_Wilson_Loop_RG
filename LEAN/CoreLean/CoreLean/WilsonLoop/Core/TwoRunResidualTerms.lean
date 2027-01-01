@@ -2,7 +2,7 @@ module
 
 import CoreLean.KindSeminorm
 import CoreLean.RetainedLinearisingPairNorms
-public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
