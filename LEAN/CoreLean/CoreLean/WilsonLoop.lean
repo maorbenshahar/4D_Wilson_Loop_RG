@@ -6358,6 +6358,7 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 public import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 public import CoreLean.WilsonLoop.Proof.SummedEndpointValue
+public import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 public import CoreLean.WilsonLoop.Proof.SummedRunMass

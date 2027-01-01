@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
+import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
@@ -165,6 +166,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
   have _ := @Density.norm_historyNumerator_le_of_summed
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
+  have _ := @ParameterConstants.TubeSetting.termNumerator_historyStoppingTerms_eq_integral_of_summed
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
