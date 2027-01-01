@@ -24,10 +24,11 @@ near `Z^B(σ)`.
   form with the moved-average identity on the boundary of each supported coarse plaquette.
 * `TwoRunStep.mem_enlargement_zB_of_dist`: the enlargement of `Z^B(σ)` contains the closed ball
   of radius `4La_n` around each of its points.
-* `TwoRunStep.mem_enlargement_zB_of_dinf_le`: the sites within `4a₀` of a site at the distance at
+* `TwoRunStep.mem_enlargement_zB_of_dinf_le`: the sites within `8a₀` of a site at the distance at
   most `a_n / 2` from `Z^B(σ)` lie in this enlargement.
 * `TwoRunStep.mem_enlargement_of_dinf_le_of_near_zB`, `TwoRunStep.mem_Y_of_dinf_le_of_near_zB`:
-  the sites within `4a₀` of the support of the weight lie in this enlargement, and so in `Y`.
+  the sites within `8a₀` of the support of the weight lie in this enlargement, and those within
+  `4a₀` in `Y`.
 * `TwoRunStep.phiBox_sub_eq_artefact_increment`: the identity at `𝓗^B` and `Y(𝓗^B)`, given the
   moved-average identity at the bonds whose box lies in `Y`.
 * `TwoRunStep.HasCloseFields.phiBox_sub_eq_artefact_increment`: the same from `HasCloseFields`.
@@ -120,29 +121,29 @@ theorem mem_enlargement_zB_of_dist {x z : Tor (ellT T.A.L T.A.mT)} (hz : z ∈ T
 
 /-- **The sites near `Z^B(σ)` have their neighbourhood in its enlargement** (Supplement
 `def:two-run-step`, for `lem:artefact-increment`): if `p` is at the distance at most `a_n / 2` from
-a point of `Z^B(σ)`, every site within `4a₀` of `p` lies in the enlargement. -/
+a point of `Z^B(σ)`, every site within `8a₀` of `p` lies in the enlargement. -/
 theorem mem_enlargement_zB_of_dinf_le {z : Tor (ellT T.A.L T.A.mT)} (hz : z ∈ T.zB Yc σ)
     {p x : Site (SequenceAverages.N0 T.shift.fine)}
-    (hpz : dist (T.shift.fine.ef p) z ≤ T.spacing / 2) (hx : Blocks.dinf x p ≤ 4 * T.A.L) :
+    (hpz : dist (T.shift.fine.ef p) z ≤ T.spacing / 2) (hx : Blocks.dinf x p ≤ 8 * T.A.L) :
     T.shift.fine.ef x ∈ retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ) := by
   refine mem_enlargement_zB_of_dist hz ?_
-  have hxp : dist (T.shift.fine.ef x) (T.shift.fine.ef p) ≤ 4 * a0 T.A := by
+  have hxp : dist (T.shift.fine.ef x) (T.shift.fine.ef p) ≤ 8 * a0 T.A := by
     rw [dist_ef_eq, ← IsLocalShift.L_mul_a0_fine (s := T.shift), ← mul_assoc]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast hx) (a0_pos _).le
   have ha : a0 T.A ≤ T.spacing := T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n)
   have hL : (12 : ℝ) ≤ T.A.L := by exact_mod_cast T.twelve_le_L
   have ht := T.spacing_pos
-  calc dist (T.shift.fine.ef x) z ≤ 4 * a0 T.A + T.spacing / 2 :=
+  calc dist (T.shift.fine.ef x) z ≤ 8 * a0 T.A + T.spacing / 2 :=
         (dist_triangle _ _ _).trans (add_le_add hxp hpz)
     _ ≤ 4 * (T.A.L * T.spacing) := by nlinarith
 
 /-- **The neighbourhood of the support lies in the enlargement of `Z^B(σ)`** (Supplement
 `lem:artefact-increment`, for `prop:two-run-remainder`(ii)): if the weight is supported within
-`a_n / 2` of `Z^B(σ)`, every site within `4a₀` of its support lies in the enlargement. -/
+`a_n / 2` of `Z^B(σ)`, every site within `8a₀` of its support lies in the enlargement. -/
 theorem mem_enlargement_of_dinf_le_of_near_zB
     (hw : ∀ p, w p ≠ 0 → ∃ z ∈ T.zB Yc σ, dist (T.shift.fine.ef p) z ≤ T.spacing / 2)
     {p x : Site (SequenceAverages.N0 T.shift.fine)} (hp : w p ≠ 0)
-    (hx : Blocks.dinf x p ≤ 4 * T.A.L) :
+    (hx : Blocks.dinf x p ≤ 8 * T.A.L) :
     T.shift.fine.ef x ∈ retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ) := by
   obtain ⟨z, hz, hpz⟩ := hw p hp
   exact mem_enlargement_zB_of_dinf_le hz hpz hx
@@ -155,7 +156,7 @@ theorem mem_Y_of_dinf_le_of_near_zB (hs : T.IsParameter Yc σ s)
     (p : Site (SequenceAverages.N0 T.shift.fine)) (hp : w p ≠ 0)
     (x : Site (SequenceAverages.N0 T.shift.fine)) (hx : Blocks.dinf x p ≤ 4 * T.A.L) :
     T.shift.fine.ef x ∈ T.Y :=
-  hs.mem_of_mem_enlargement (mem_enlargement_of_dinf_le_of_near_zB hw hp hx)
+  hs.mem_of_mem_enlargement (mem_enlargement_of_dinf_le_of_near_zB hw hp (hx.trans (by omega)))
 
 /-! ### The identity at the parameter fields -/
 

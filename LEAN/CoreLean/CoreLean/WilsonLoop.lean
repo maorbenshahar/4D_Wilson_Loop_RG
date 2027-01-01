@@ -2448,6 +2448,7 @@ public import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 public import CoreLean.WilsonLoop.Core.MovedFamilyPoint
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedFieldBounds
+public import CoreLean.WilsonLoop.Core.MovedFieldSample
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
@@ -5947,6 +5948,7 @@ public import CoreLean.WilsonLoop.Proof.TwinBirthCompatible
 public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 public import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 public import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 public import CoreLean.WilsonLoop.Proof.TwoRunFineAction
