@@ -946,6 +946,7 @@ public import CoreLean.WilsonLoop.Core.ComponentMassBound
 public import CoreLean.WilsonLoop.Core.ComponentMassLocal
 public import CoreLean.WilsonLoop.Core.ComponentMatch
 public import CoreLean.WilsonLoop.Core.ComponentNearData
+public import CoreLean.WilsonLoop.Core.ComponentRealData
 public import CoreLean.WilsonLoop.Core.ComponentRegion
 public import CoreLean.WilsonLoop.Core.ComponentRemainder
 public import CoreLean.WilsonLoop.Core.ComponentRotation
@@ -1913,6 +1914,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataOrdersSum
 public import CoreLean.WilsonLoop.Core.LabelDataReal
 public import CoreLean.WilsonLoop.Core.LabelDataRealExists
 public import CoreLean.WilsonLoop.Core.LabelDataRegular
+public import CoreLean.WilsonLoop.Core.LabelDataSmall
 public import CoreLean.WilsonLoop.Core.LabelDataStageResponse
 public import CoreLean.WilsonLoop.Core.LabelDataStages
 public import CoreLean.WilsonLoop.Core.LabelDataStep
@@ -2736,6 +2738,7 @@ public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxReal
 public import CoreLean.WilsonLoop.Core.OperationBoxesDefined
 public import CoreLean.WilsonLoop.Core.OperationChain
+public import CoreLean.WilsonLoop.Core.OperationComponentBound
 public import CoreLean.WilsonLoop.Core.OperationConstraintHolomorphic
 public import CoreLean.WilsonLoop.Core.OperationCouplings
 public import CoreLean.WilsonLoop.Core.OperationExpansion
@@ -2774,6 +2777,7 @@ public import CoreLean.WilsonLoop.Core.OperationPairForms
 public import CoreLean.WilsonLoop.Core.OperationPairMove
 public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
+public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
 public import CoreLean.WilsonLoop.Core.OperationSecondCentre
@@ -2792,6 +2796,7 @@ public import CoreLean.WilsonLoop.Core.OperationSeedRegions
 public import CoreLean.WilsonLoop.Core.OperationSeedTerms
 public import CoreLean.WilsonLoop.Core.OperationSizes
 public import CoreLean.WilsonLoop.Core.OperationSources
+public import CoreLean.WilsonLoop.Core.OperationStagePoints
 public import CoreLean.WilsonLoop.Core.OperationTests
 public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
@@ -3025,6 +3030,7 @@ public import CoreLean.WilsonLoop.Core.PlateauCutoff
 public import CoreLean.WilsonLoop.Core.PointCutoff
 public import CoreLean.WilsonLoop.Core.PointFamily
 public import CoreLean.WilsonLoop.Core.PointGauge
+public import CoreLean.WilsonLoop.Core.PointRealFields
 public import CoreLean.WilsonLoop.Core.PointTwist
 public import CoreLean.WilsonLoop.Core.PointwiseVertices
 public import CoreLean.WilsonLoop.Core.Polarisation
@@ -3509,6 +3515,7 @@ public import CoreLean.WilsonLoop.Core.StabilizerPotential
 public import CoreLean.WilsonLoop.Core.StageAction
 public import CoreLean.WilsonLoop.Core.StageActionSupport
 public import CoreLean.WilsonLoop.Core.StageAverageGauge
+public import CoreLean.WilsonLoop.Core.StageAverageLipschitz
 public import CoreLean.WilsonLoop.Core.StageBallAction
 public import CoreLean.WilsonLoop.Core.StageBondCells
 public import CoreLean.WilsonLoop.Core.StageBondRow
