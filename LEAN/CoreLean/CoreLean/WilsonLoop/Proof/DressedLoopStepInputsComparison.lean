@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.PairExponents
+import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
@@ -61,11 +62,18 @@ presentation, exponent and word bounds, excess measurability and shell bound.
 young pairs with the factor `e^{C_w P}`, from charges in the two runs. The bounds of the excesses by
 the charges and of the sums of the charges are hypotheses of the cited theorem.
 
+For the all-small-field pair, [WL] `eq:three-piece`, `lem:soft-shells` and
+`prop:stopping-shells` bound the two excesses before division. The comparison of the tested
+quantities and the sharp mass bounds on each run are hypotheses of the soft product estimate.
+
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.integrable_excess_of_aestronglyMeasurable
   have _ := @StoppingTerms.PairPresentation.estimate_of_exponents
+  -- Each excess of the trivial pair uses the sharp bound of its own run.
+  have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
+  have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
