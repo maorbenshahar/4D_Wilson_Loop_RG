@@ -189,6 +189,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   have _ := @StoppingTerms.trivialPairEstimate_of_rates
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
+  have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
   trivial
 

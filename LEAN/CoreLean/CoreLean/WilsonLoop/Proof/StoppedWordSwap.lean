@@ -38,13 +38,25 @@ open scoped Topology
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 
+/-- Restoring the constant exponent in [WL] `eq:constant-swap` on one word costs at
+most `2 ‖z‖ ‖B‖` when the difference `z` of the exponents has norm at most one. -/
+theorem norm_sub_le_of_constSwap {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
+    ‖B - A‖ ≤ ‖Complex.exp (-z) * B - A‖ + 2 * ‖z‖ * ‖B‖ := by
+  rw [add_comm]
+  refine (norm_sub_le_norm_sub_add_norm_sub B (Complex.exp (-z) * B) A).trans
+    (add_le_add ?_ le_rfl)
+  rw [norm_sub_rev, ← sub_one_mul, norm_mul]
+  have h := Complex.norm_exp_sub_one_le ((norm_neg z).le.trans hz)
+  rw [norm_neg] at h
+  exact mul_le_mul_of_nonneg_right h (norm_nonneg B)
+
 /-- Restore the second exponent of [WL] `eq:constant-swap` on individual words, for any
 nonnegative error `lam`. The bounds on the exponent difference and on the difference with
 a common exponent are assumed here (expected from Supplement `prop:dressed-loops-two-runs`
 with `eq:loop-numbers`). The individual bound on `B` is assumed here (expected from [WL]
 `lem:term-bound`). -/
 theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
-    (_hC : 0 ≤ C) (hD : 0 ≤ D) (hb : 0 ≤ b) :
+    (hD : 0 ≤ D) (hb : 0 ≤ b) :
     ∀ᶠ K : ℕ in atTop, ∀ (z A B : ℂ) (P F lam : ℝ), 0 ≤ P → 0 ≤ F → 0 ≤ lam →
       ‖z‖ ≤ D * S.loopNumber K → ‖B‖ ≤ b * F →
       ‖Complex.exp (-z) * B - A‖ ≤ C * (1 + P) * F * (S.loopNumber K + lam) →
@@ -54,23 +66,16 @@ theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
   filter_upwards [hlim.eventually_le_const one_pos] with K hK
   intro z A B P F lam hP hF hlam hz hB hcommon
   have hx := S.loopNumber_nonneg K
-  have hz' : ‖-z‖ ≤ D * S.loopNumber K := (norm_neg z).le.trans hz
-  have hexp : ‖Complex.exp (-z) - 1‖ ≤ 2 * (D * S.loopNumber K) :=
-    (Complex.norm_exp_sub_one_le (hz'.trans hK)).trans
-      (mul_le_mul_of_nonneg_left hz' zero_le_two)
-  have hswap : ‖B - Complex.exp (-z) * B‖ ≤
-      2 * D * b * (1 + P) * F * (S.loopNumber K + lam) := by
-    rw [norm_sub_rev, ← sub_one_mul, norm_mul]
+  have hswap : 2 * ‖z‖ * ‖B‖ ≤ 2 * D * b * (1 + P) * F * (S.loopNumber K + lam) := by
     calc
-      _ ≤ 2 * (D * S.loopNumber K) * (b * F) :=
-        mul_le_mul hexp hB (norm_nonneg _) (by positivity)
+      _ ≤ 2 * (D * S.loopNumber K) * (b * F) := by gcongr
       _ = 2 * D * b * 1 * F * S.loopNumber K := by ring
       _ ≤ _ := by
         gcongr
         · exact le_add_of_nonneg_right hP
         · exact le_add_of_nonneg_right hlam
-  refine (norm_sub_le_norm_sub_add_norm_sub B (Complex.exp (-z) * B) A).trans
-    ((add_le_add hswap hcommon).trans_eq ?_)
+  refine (norm_sub_le_of_constSwap (hz.trans hK) A B).trans
+    ((add_le_add hcommon hswap).trans_eq ?_)
   ring
 
 /-- Restore the second exponent with `lam` from [WL] `eq:leading-word-difference` at `K - j`.
@@ -83,27 +88,27 @@ from [WL] `lem:term-bound`). -/
 theorem eventually_norm_sub_le_of_leadingWordRate (S : ComparisonScales)
     {m n : ℕ} {G : GaugeGroup m} (E : Ensemble n G)
     {C D b c ε κ L ρ : ℝ} (hC : 0 ≤ C) (hD : 0 ≤ D) (hb : 0 ≤ b)
-    (hc : 0 ≤ c) (hε : 0 ≤ ε) (hκ : 0 < κ) (hL : 1 < L) (hρ : L ^ (-κ) ≤ ρ)
+    (hc : 0 ≤ c) (hε : 0 ≤ ε) (hκ : 0 ≤ κ) (hL : 1 ≤ L) (hρ : L ^ (-κ) ≤ ρ)
     (r j : ℕ) :
     ∃ U : ℝ, 0 ≤ U ∧ ∀ᶠ K : ℕ in atTop, ∀ (z A B : ℂ) (P F : ℝ), 0 ≤ P → 0 ≤ F →
       ‖z‖ ≤ D * S.loopNumber K → ‖B‖ ≤ b * F →
       ‖Complex.exp (-z) * B - A‖ ≤ C * (1 + P) * F *
         (S.loopNumber K + E.leadingWordRate c ε κ r L (K - j)) →
       ‖B - A‖ ≤ U * (1 + P) * F * (S.loopNumber K + ρ ^ K) := by
-  have hL₀ : 0 ≤ L := zero_le_one.trans hL.le
+  have hL₀ : 0 ≤ L := zero_le_one.trans hL
   have hbase := Real.rpow_nonneg hL₀ (-κ)
   have hρ₀ := hbase.trans hρ
   have hcoeff := E.leadingWordCoeff_nonneg hc hε r
   let a := E.leadingWordCoeff c ε r * L ^ (κ * j)
   have ha : 0 ≤ a := mul_nonneg hcoeff (Real.rpow_nonneg hL₀ _)
   refine ⟨(C + 2 * D * b) * (1 + a), by positivity, ?_⟩
-  filter_upwards [S.eventually_norm_sub_le_of_constSwap hC hD hb] with K hswap
+  filter_upwards [S.eventually_norm_sub_le_of_constSwap (C := C) hD hb] with K hswap
   intro z A B P F hP hF hz hB hcommon
   have hlam : 0 ≤ E.leadingWordRate c ε κ r L (K - j) := by
     rw [E.leadingWordRate_eq]
     exact mul_nonneg hcoeff (Real.rpow_nonneg hL₀ _)
   have hgeo : E.leadingWordRate c ε κ r L (K - j) ≤ a * ρ ^ K :=
-    (E.leadingWordRate_le hc hε hκ.le hL.le r j K).trans
+    (E.leadingWordRate_le hc hε hκ hL r j K).trans
       (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hbase hρ K) ha)
   have hrate : S.loopNumber K + E.leadingWordRate c ε κ r L (K - j) ≤
       (1 + a) * (S.loopNumber K + ρ ^ K) := by

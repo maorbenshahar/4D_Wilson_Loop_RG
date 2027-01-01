@@ -19,6 +19,8 @@ shared scale, and equality of the two volumes.
   at the stopping orders of the two runs.
 * `HasMatchedTerms.existsUnique_historyMatching` gives eventual unique existence assuming
   a matching of labels and a lift to histories.
+* `hasHistoryPairEstimates_of_exists_matching` extends estimates for one history-preserving
+  matching to every such matching by uniqueness.
 * `hasHistoryPairEstimates_iff_exists_matching` reduces the universal estimate on young pairs
   to the estimate for one such matching, with the same two normalisations as the trivial pair.
 
@@ -40,7 +42,7 @@ run, so both estimates keep their original rate and normalisations.
 Supplement `def:matched-terms`(i),(iii), `lem:matched-terms`.
 -/
 
-@[expose] public section
+public section
 
 open Filter
 open scoped ENNReal NNReal
@@ -134,6 +136,43 @@ theorem HasMatchedTerms.existsUnique_historyMatching {Λ : ℝ} (h : w.HasMatche
   obtain ⟨F, hF, -⟩ := hlift K hK hk₁ DA DB M
   exact ⟨F, hF, fun F' hF' ↦ historyMatching_eq hg hle hmq hK.le E DA DB hF' hF⟩
 
+/-- The trivial and young pair estimates of [WL] `sec:cauchy-proof` are assumed here
+for one matching preserving the histories of `eq:history-quantities` (expected from
+`lem:matched-decomposition`, `thm:lf-comparison`, `prop:stopping-shells` and Supplement
+`prop:dressed-loops-two-runs`). Uniqueness gives the estimate for every such matching
+with the same normalisations. -/
+theorem hasHistoryPairEstimates_of_exists_matching {Λ b : ℝ}
+    (h : ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀)
+        (E : Ensemble (2 * L ^ (mT + q)) G), E.Admissible Λ →
+        w.rg.constants.qsharp E.repConst g ≤ q →
+        ∃ (S : ComparisonScales) (C c ρ : ℝ), 0 < c ∧ 0 ≤ ρ ∧ ρ < 1 ∧
+        ∀ᶠ K : ℕ in atTop, ∀ (hK : w.rg.stoppingIndex g q < K)
+          (DA : w.StoppingTermsData hg hle hK.le E)
+          (DB : w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E),
+          ∃ (a d : ℝ≥0) (ha : a ≠ 0) (hd : d ≠ 0)
+            (M : (w.historyTerms hg hle hmq hK.le E DA).Matching
+              (w.historyTermsSucc hg hle hmq hK.le E DB)),
+            M.PreservesHistory (w.descentHistory hg hle hmq hK.le E DA)
+              (w.descentHistorySucc hg hle hmq hK.le E DB) ∧
+            ((w.stoppingTerms hg hle hmq hK.le E DA).smulMeasure a ha).TrivialPairEstimate
+              ((w.stoppingTermsSucc hg hle hmq hK.le E DB).smulMeasure d hd)
+              (C * S.cauchyRate c ρ K) ∧
+            (M.smulMeasure ha hd).YoungPairEstimateWith
+              ((w.descentHistory hg hle hmq hK.le E DA).smulMeasure a ha) b
+              (S.youngDepth K) (C * S.cauchyRate c ρ K)) :
+    w.HasHistoryPairEstimates Λ b := by
+  intro mT q hmq g hg hle E hE hq
+  obtain ⟨S, C, c, ρ, hc, hρ₀, hρ₁, hpair⟩ := h mT q hmq g hg hle E hE hq
+  obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 hpair
+  refine ⟨S, C, c, ρ, k₀, hc, hρ₀, hρ₁, ?_⟩
+  intro K hK hk DA DB
+  obtain ⟨a, d, ha, hd, M, hM, htriv, hyoung⟩ := hk₀ K hk hK DA DB
+  refine ⟨a, d, ha, hd, htriv, ?_⟩
+  intro M' hM'
+  -- Identify the matchings on the original history keys before rescaling the measures.
+  rw [historyMatching_eq hg hle hmq hK.le E DA DB hM' hM]
+  exact hyoung
+
 /-- In the pair estimates of [WL] `sec:cauchy-proof`, it suffices to compare the young
 pairs of one matching preserving descent histories (`eq:young-old`). Both estimates
 use the same normalisations, chosen after the stopping data. The forward implication
@@ -171,17 +210,7 @@ theorem hasHistoryPairEstimates_iff_exists_matching {Λ b : ℝ}
     obtain ⟨a, d, ha, hd, htriv, hyoung⟩ := hpair K hK hk₀ DA DB
     obtain ⟨M, hM⟩ := (hmatch hK DA DB).exists
     exact ⟨a, d, ha, hd, M, hM, htriv, hyoung M hM⟩
-  · intro h mT q hmq g hg hle E hE hq
-    obtain ⟨S, C, c, ρ, hc, hρ₀, hρ₁, hpair⟩ := h mT q hmq g hg hle E hE hq
-    obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 hpair
-    refine ⟨S, C, c, ρ, k₀, hc, hρ₀, hρ₁, ?_⟩
-    intro K hK hk DA DB
-    obtain ⟨a, d, ha, hd, M, hM, htriv, hyoung⟩ := hk₀ K hk hK DA DB
-    refine ⟨a, d, ha, hd, htriv, ?_⟩
-    intro M' hM'
-    -- Identify the matchings on the original history keys before rescaling the measures.
-    rw [historyMatching_eq hg hle hmq hK.le E DA DB hM' hM]
-    exact hyoung
+  · exact hasHistoryPairEstimates_of_exists_matching
 
 end ZeroCouplingSetting.WLConstruction
 
