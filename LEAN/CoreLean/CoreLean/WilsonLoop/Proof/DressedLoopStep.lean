@@ -81,9 +81,10 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ}
 
-/-- Unrestricted endpoint step preserving the size comparison of [WL] `def:dressed-loop`(vii).
-Stage zero alone goes beyond `thm:inductive-step`. Neither densities nor numbers of the run
-are prescribed. This construction remains open off the main path. -/
+/-- Unrestricted endpoint step preserving the size comparison of [WL] `def:dressed-loop`(vii)
+on terms without large-field regions. Stage zero alone goes beyond `thm:inductive-step`.
+Neither densities nor numbers of the run are prescribed. This construction remains open
+off the main path. -/
 theorem exists_sizedEndpointOutput [NeZero L] [ConnectedSpace G.carrier]
     (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
@@ -97,7 +98,7 @@ theorem exists_sizedEndpointOutput [NeZero L] [ConnectedSpace G.carrier]
 /-- The unrestricted version of [WL] `thm:inductive-step` for the endpoint construction.
 The block is arbitrary subject to stage zero, beyond the scope of `sec:assembly`. This
 off-path assertion follows from the open `exists_sizedEndpointOutput` by constructing
-old forms that also control their production sizes. -/
+old forms that control their production sizes on flat terms. -/
 theorem exists_endpointOutput [NeZero L] [ConnectedSpace G.carrier]
     (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
@@ -163,8 +164,8 @@ The forms and their flat witnesses allow the whole interval of `def:dressed-loop
    `‖Y_W‖_{(n)} ≤ ‖Y_W‖_{(j)} ≤ S_W`, a supremum over the whole space of the step, while the
    strong class bounds `S_W` by the supremum over `𝒟_W` only
    (`FullDressedLoopForm.IsFullyDressed.productionSup_add_le`). The internal family carries
-   this extra bound via `ControlsOldSizes`. Its preservation is assumed here, expected from
-   `def:dressed-loop`(vii) and `lem:space-inclusion`(ii);
+   this extra bound on flat terms via `ControlsOldSizes`. Its preservation is assumed here,
+   expected from `def:dressed-loop`(vii) and `lem:space-inclusion`(ii);
 6. the split at the reference data and the resummation of the hard core into `Q_{n+1}`, `𝓔_{n+1}`
    and the step factor ([WL] §6: the exact factorisation, `thm:flat-part`): the new form;
 7. the clauses of `def:dressed-loop` at the step `n + 1`, and those of the strong class: (i) from
@@ -248,9 +249,10 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
 for regrouping, at all steps with the prescribed densities and numbers `K_m`, `a_⋆` of the run
 (`RunData.HasFixedNumbers`), for `K_m` large. The threshold may depend on `K_m`, and the family on
 both (`ForallFixedNumbersBeyond`). The construction keeps the endpoint choice on the forms and their
-flat witnesses. The selected old forms also control their production sizes. The step must
-supply a new endpoint form with the same comparison, as expected from `def:dressed-loop`(vii)
-and `lem:space-inclusion`(ii). On a flat term the new form can be its own flat witness.
+flat witnesses. Only on terms without large-field regions do we require the size comparison
+of `def:dressed-loop`(vii), both for the selected old forms and for the new endpoint form.
+Its persistence is expected from `lem:space-inclusion`(ii), as in `lem:cross-wrapping`(ii).
+On a flat term the new form can be its own flat witness.
 
 The two conclusions may use different forms. This asks for a form of the carried loop
 on each raw term of the density, that is for each history. After an operation the source has
@@ -298,7 +300,7 @@ theorem exists_sizedEndpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
   sorry
 
 /-- The endpoint regrouping of [WL] `sec:assembly` on arbitrary endpoint inputs follows by
-constructing a family satisfying the size comparison internally at the same thresholds. -/
+constructing a family satisfying the size comparison on flat terms at the same thresholds. -/
 theorem exists_endpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦

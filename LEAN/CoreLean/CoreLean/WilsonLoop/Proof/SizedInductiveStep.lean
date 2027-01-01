@@ -9,8 +9,8 @@ public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 ## Main definitions
 
 * `InductiveStepData.ControlsOldSizes` compares the size on the space of the current step with
-  the size recorded at production for every group of each old form.
-* `InductiveStepData.HasSizedEndpointOutput` requires the comparison on an endpoint output.
+  the recorded size for every group of each flat old term.
+* `InductiveStepData.HasSizedEndpointOutput` requires the comparison when the new term is flat.
 * `TubeSetting.NewSizedLoopFor` asks for the one-term step preserving this comparison.
 
 ## Main statements
@@ -28,8 +28,10 @@ The comparison used in [WL] `lem:cross-wrapping`(ii) concerns the space of the s
 on the production domain in `IsFullyDressed` alone does not give that comparison. At a flat
 successor `controlsProductionSize_flatCarriedData` also needs inclusion of the step spaces
 and the size bound for every new group, including those made by the `𝐑`-operation. These
-inputs to the one-term step remain to be supplied. The comparison here is on the selected
-forms. The separate witnesses in `HasEnsembleFlatRegularParts` need not be selected forms.
+inputs to the one-term step remain to be supplied. The comparison is required only on the
+selected forms of terms without large-field regions. On other terms [WL] `lem:cross-wrapping`
+treats regular cross groups through the flat term of `prop:old-regions`(ii). The separate
+witnesses in `HasEnsembleFlatRegularParts` need not be selected forms.
 
 ## References
 
@@ -63,39 +65,43 @@ variable {PC : ParameterConstants L} {Z : PC.ChainRunSetting G P eMc O Hc}
   {γs : StoppingCouplingBound} {c : DressedRunConstants Λ PC.A₁ PC.p₀} {q : ℕ}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
 
-/-- Every old form satisfies the comparison with the size recorded in [WL]
-`def:dressed-loop`(vii) at production. Its persistence is expected from
-`lem:space-inclusion`(ii). -/
+/-- On each old term without large-field regions, the sizes recorded at production in
+[WL] `def:dressed-loop`(vii) bound the current sizes. Persistence of this comparison
+is expected from `lem:space-inclusion`(ii), as in `lem:cross-wrapping`(ii). -/
 def InductiveStepData.ControlsOldSizes {n : ℕ} {h : n + 1 ≤ Z.k}
     (D : Z.InductiveStepData Λ γs c q E n h) : Prop :=
-  ∀ i, (D.oldForm i).ControlsProductionSize
+  ∀ i, ((Z.density n (Nat.le_of_succ_le h)).term i).label.NoLargeFields →
+    (D.oldForm i).ControlsProductionSize
 
 /-- [WL] `cor:dressed-every-step` on a fixed run. Assume the one-term step of
-`thm:inductive-step` with the comparison of `def:dressed-loop`(vii) on input and output.
+`thm:inductive-step` with the comparison of `def:dressed-loop`(vii) on flat inputs and outputs.
 At each successor the input consists of the forms obtained at the preceding step. -/
 theorem IsInductiveStepSetting.exists_sizedFamily {rg : RGConstruction G L}
     (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
     (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2)
     (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h), D.ControlsOldSizes →
-      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧ F.ControlsProductionSize)
+      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧
+        (D.newTerm.label.NoLargeFields → F.ControlsProductionSize))
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k) :
     ∃ F, Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
       Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
-      ∀ i, (F i).ControlsProductionSize :=
-  hZ.exists_dressedFamily hκ (fun F ↦ F.ControlsProductionSize)
-    (fun _ ↦ FullDressedLoopForm.controlsProductionSize_zero _) hs hG n hn
+      ∀ i, ((Z.density n hn).term i).label.NoLargeFields → (F i).ControlsProductionSize :=
+  hZ.exists_dressedFamily hκ (fun {_} {t} F ↦ t.label.NoLargeFields → F.ControlsProductionSize)
+    (fun _ _ ↦ FullDressedLoopForm.controlsProductionSize_zero _) hs hG n hn
 
 variable {n : ℕ} {h : n + 1 ≤ Z.k}
 
-/-- The endpoint step of [WL] `sec:assembly` with the size bound of `def:dressed-loop`(vii)
-on the same output form. The separate flat witness is required to be endpoint. -/
+/-- The endpoint step of [WL] `sec:assembly`. If the new term has no large-field regions,
+the output form also satisfies the size bound of `def:dressed-loop`(vii). The separate
+flat witness is required to be endpoint. -/
 def InductiveStepData.HasSizedEndpointOutput (D : Z.InductiveStepData Λ γs c q E n h) : Prop :=
   ∃ F, Z.IsEndpointForm c D.isLevel.le E D.lieInput D.newNormalisation (n + 1) h D.newIndex F ∧
     Z.HasEndpointFlatRegularPart c D.isLevel.le E D.lieInput D.newNormalisation (n + 1) h
-      D.newIndex F ∧ F.ControlsProductionSize
+      D.newIndex F ∧ (D.newTerm.label.NoLargeFields → F.ControlsProductionSize)
 
-/-- [WL] `cor:dressed-every-step` with the simultaneous choices of `sec:assembly` and
-`def:dressed-loop`(vii). The one-term step preserving both is assumed here. -/
+/-- [WL] `cor:dressed-every-step` with the endpoint choice of `sec:assembly` on all terms
+and the size comparison of `def:dressed-loop`(vii) on flat terms. The one-term step
+preserving both is assumed here. -/
 theorem IsInductiveStepSetting.exists_sizedEndpointFamily {rg : RGConstruction G L}
     (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
     (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2)
@@ -103,13 +109,14 @@ theorem IsInductiveStepSetting.exists_sizedEndpointFamily {rg : RGConstruction G
       D.HasEndpointInputs ∧ D.ControlsOldSizes → D.HasSizedEndpointOutput)
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k) :
     ∃ F, Z.IsEndpointFamily c hZ.isLevel.le E hG n hn rg F ∧
-      ∀ i, (F i).ControlsProductionSize :=
+      ∀ i, ((Z.density n hn).term i).label.NoLargeFields → (F i).ControlsProductionSize :=
   hZ.exists_invariantFamily (c := c) hκ
     (fun n hn rg F ↦ Z.IsEndpointFamily c hZ.isLevel.le E hG n hn rg F ∧
-      ∀ i, (F i).ControlsProductionSize)
+      ∀ i, ((Z.density n hn).term i).label.NoLargeFields → (F i).ControlsProductionSize)
     (fun n hn κ i F ↦ Z.IsEndpointForm c hZ.isLevel.le E hG κ n hn i F ∧
-      Z.HasEndpointFlatRegularPart c hZ.isLevel.le E hG κ n hn i F ∧ F.ControlsProductionSize)
-    ⟨_, hZ.isEndpointFamily_zero c hG, fun _ ↦ FullDressedLoopForm.controlsProductionSize_zero _⟩
+      Z.HasEndpointFlatRegularPart c hZ.isLevel.le E hG κ n hn i F ∧
+      (((Z.density n hn).term i).label.NoLargeFields → F.ControlsProductionSize))
+    ⟨_, hZ.isEndpointFamily_zero c hG, fun _ _ ↦ FullDressedLoopForm.controlsProductionSize_zero _⟩
     (fun _ _ _ hF i ↦ ⟨hF.1.stepData hZ hκ i, rfl, rfl, rfl⟩) hs
     (fun _ _ _ hF ↦ ⟨fun i ↦ ⟨(hF i).1, (hF i).2.1⟩, fun i ↦ (hF i).2.2⟩) n hn
 
@@ -141,14 +148,15 @@ end ChainRunSetting
 
 namespace TubeSetting
 
-/-- [WL] `thm:inductive-step` with the size comparison of `def:dressed-loop`(vii) carried from
-the old forms to the new one. One family and one stopping bound serve all steps. -/
+/-- [WL] `thm:inductive-step` with the size comparison of `def:dressed-loop`(vii) on flat
+terms at both steps. One family and one stopping bound serve all steps. -/
 def NewSizedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
     (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     InductiveStepAt C P eMc O Hc Λ J I c fun D ↦ D.ControlsOldSizes →
-      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧ F.ControlsProductionSize
+      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧
+        (D.newTerm.label.NoLargeFields → F.ControlsProductionSize)
 
 variable {C : PreCouplingConstants L} {J : DensityConstructionConstants → Prop}
   {I : FixedNumbers → Prop}
