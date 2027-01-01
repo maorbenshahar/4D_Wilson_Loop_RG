@@ -22,8 +22,7 @@ constants of `lem:regular-averages` together with the radius of `lem:moved-famil
   `RegularAverageRemainderBounds`: parts (i) (the averages of `ψ` and `K`, and the transpose of
   the lift), (ii) and (iii) of Supplement `lem:regular-averages` with the numbers `C, c`.
 * `RegularAverageValues G L c`: the averages of `lem:regular-averages` have their values in `𝔤^c`.
-* `RegularAverageConstants G L C c`: the numbers `C ≥ 1`, `c ∈ (0, 1]` with all four bounds and
-  the values in `𝔤^c`.
+* `RegularAverageConstants G L C c`: the numbers `C ≥ 1`, `c ∈ (0, 1]` with all four bounds.
 
 ## Main statements
 
@@ -195,7 +194,8 @@ of the lemma with `α_r ≤ c`,
   `(K, ψ, p)` with values in `𝔤^c` at the plaquettes, the sites and the interior bonds of `X⁺`,
   has its values in `𝔤^c` on the bonds of `X`.
 The lemma takes all forms with values in `𝔤^c`; the moved pairs of `lem:moved-families` are pairs
-of `𝔘^c` only with these values. -/
+of `𝔘^c` only with these values. It is kept apart from `RegularAverageConstants`, whose bounds do
+not read the values. -/
 def RegularAverageValues [NeZero N] (G : GaugeGroup N) (L : ℕ) (c : ℝ) : Prop :=
   ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
   ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
@@ -215,7 +215,7 @@ def RegularAverageValues [NeZero N] (G : GaugeGroup N) (L : ℕ) (c : ℝ) : Pro
           D0 (aC A) (s.twoRunAverage U) (firstQp U ψ) μ x + s.torusLiftT U p μ x ∈ G.lieC
 
 /-- The numbers `C_ra ≥ 1`, `c_ra ∈ (0, 1]` of Supplement `lem:regular-averages`, parts
-(i)–(iii), with the values of the averages in `𝔤^c`. -/
+(i)–(iii). -/
 structure RegularAverageConstants [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop where
   one_le : 1 ≤ C
   pos : 0 < c
@@ -224,7 +224,6 @@ structure RegularAverageConstants [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c :
   lift : RegularAverageLiftBounds G L C c
   field : RegularAverageFieldBounds G L C c
   remainder : RegularAverageRemainderBounds G L C c
-  values : RegularAverageValues G L c
 
 /-! ### Monotonicity in the constants -/
 
@@ -277,6 +276,7 @@ theorem RegularAverageRemainderBounds.mono (h : RegularAverageRemainderBounds G 
     Real.rpow_nonneg (div_nonneg (a0_pos (S := A)).le hsp) _
   gcongr
 
+/-- A smaller `c` keeps the values of Supplement `lem:regular-averages` in `𝔤^c`. -/
 theorem RegularAverageValues.mono (h : RegularAverageValues G L c) (hc : c' ≤ c) :
     RegularAverageValues G L c' := by
   intro A s hA j X U αr hset hαrc
@@ -297,7 +297,6 @@ theorem RegularAverageConstants.mono [NeZero N] {L : ℕ} {C c C' c' : ℝ}
   lift := RegularAverageLiftBounds.mono h.lift hC hc'
   field := RegularAverageFieldBounds.mono h.field hC hc'
   remainder := RegularAverageRemainderBounds.mono h.remainder hC hc'
-  values := RegularAverageValues.mono h.values hc'
 
 end WilsonLoop
 

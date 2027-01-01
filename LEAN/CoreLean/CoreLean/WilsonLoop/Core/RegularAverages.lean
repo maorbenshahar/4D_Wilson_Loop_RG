@@ -444,6 +444,20 @@ theorem holderBoundOn_QpStep (H : IsRegularAverage G U V X Y ω) [CompactSpace G
 
 /-! ### The averages of `2`-forms -/
 
+/-- The plaquettes which the average of a `2`-form reads at a site of `X` have their corners
+in `Y` (Supplement, `eq:two-form-average`). -/
+theorem ofs_square_mem (H : IsRegularAverage G U V X Y ω) {y : Site Coarse} (hy : y ∈ X)
+    {μ ν : Fin 4} (x : Pts h) {p q : ℕ} (hp : p < 2 * h + 1) (hq : q < 2 * h + 1) {v : Fin 4 → ℤ}
+    (hv : v ∈ plaqCell μ ν) :
+    ofs (ofs (up h m k j y) (offP h x) + p • unit _ μ + q • unit _ ν) v ∈ Y := by
+  rw [← ofs_sq, ofs_ofs]
+  refine H.ofs_mem hy fun σ ↦ ?_
+  have h₁ := offP_inM h x σ
+  have h₂ := mem_Icc_of_mem_plaqCell hv σ
+  simp only [Set.mem_Icc] at h₂
+  simp only [Pi.add_apply, Pi.single_apply]
+  split_ifs <;> omega
+
 /-- **The average of a `2`-form does not increase the supremum** (Supplement,
 `lem:regular-averages`(i), the second bound), for all components and the supremum over the
 plaquettes with their corners in `Y`; `CoreLean.MultiscaleAverages.norm_Q2step_apply_le` is the case
@@ -454,15 +468,8 @@ theorem norm_Q2step_apply_le (H : IsRegularAverage G U V X Y ω) {K : Form2 N Fi
   have key (x : Pts h) (p : ℕ) (hp : p < 2 * h + 1) (q : ℕ) (hq : q < 2 * h + 1) :
       ‖Ad (uG U (up h m k j y) h (ofs (up h m k j y) (offP h x) + p • unit _ μ + q • unit _ ν))
         (K μ ν (ofs (up h m k j y) (offP h x) + p • unit _ μ + q • unit _ ν))‖ ≤ M := by
-    rw [uG, SupportCont.opNorm_Ad_unitary (hol_isU H.isGField.gauge _), ← ofs_sq]
-    refine hK _ fun v hv ↦ ?_
-    rw [ofs_ofs]
-    refine H.ofs_mem hy fun σ ↦ ?_
-    have h₁ := offP_inM h x σ
-    have h₂ := mem_Icc_of_mem_plaqCell hv σ
-    simp only [Set.mem_Icc] at h₂
-    simp only [Pi.add_apply, Pi.single_apply]
-    split_ifs <;> omega
+    rw [uG, SupportCont.opNorm_Ad_unitary (hol_isU H.isGField.gauge _)]
+    exact hK _ fun _ ↦ H.ofs_square_mem hy x hp hq
   have hM := (norm_nonneg _).trans (key (fun _ ↦ 0) 0 (by omega) 0 (by omega))
   rw [Q2step_apply, norm_smul, norm_inv, norm_pow, Complex.norm_natCast,
     inv_mul_le_iff₀ (by positivity)]

@@ -7,7 +7,9 @@ public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
+import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -41,6 +43,8 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
+import CoreLean.WilsonLoop.Proof.StepTransportMove
+import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
@@ -120,6 +124,20 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @StepGroup.eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.iSup_eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.eNorm_contraction_tprod_le_groupProduct.{0, 0, 0, 0, 0}
+  -- Their hypotheses on the moves at a point of `𝒮_{k+1}(U)`: one move, at the radius
+  -- `𝖺_{k+1} ≤ ĝ_{k+1}^{1/2}`; from the Hilbert–Schmidt norm the radius takes the factor `√N`.
+  have _ := @exists_transportMove_of_mem_stepNbhd
+  have _ := @exists_singleton_moves_of_mem_stepNbhd
+  have _ := @PreCouplingConstants.eventually_stepRadius_le_sqrt_ref
+  have _ := @sum_norm_singleton_le_sqrt_mul_div
+  -- `def:groups-of-step`: the insertion `Y_𝒢` is such a contraction, in the order of each loop, of
+  -- its one-bond transports, its untouched members and its marked tensors; so `eq:group-sup`
+  -- holds for `Y_𝒢` itself.
+  have _ := @CyclicArc.elems_single.{0, 0}
+  have _ := @StepGroup.contraction_transport.{0}
+  have _ := @StepGroup.insertion_tprod.{0}
+  have _ := @StepGroup.exists_contraction_insertion.{0}
+  have _ := @StepGroup.iSup_eNorm_insertion_le_groupProduct.{0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
@@ -317,6 +335,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   have _ := @CyclicArc.arcGap_eq_empty_or.{0}
   have _ := @CyclicArc.pos_len_gapAfter
   have _ := @CyclicArc.card_arcGap_lt.{0}
+  -- `eq:group-product`: the places of a group outside its untouched members and the places of its
+  -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
+  have _ := @StepGroup.exists_transport_arcs.{0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
@@ -326,6 +347,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_covering : True := by
   have _ := @StepGroup.hullPlaces_arcSet.{0}
   have _ := @StepGroup.connected_bodySites.{0}
   have _ := @StepGroup.exists_mem_window.{0}
+  have _ := @StepGroup.exists_mem_window_of_mem_arcGap.{0}
+  have _ := @IsStepLoops.card_arcGap_le.{0}
   have _ := @StepGroup.maximal_interval.{0}
   have _ := @StepGroup.connected_pointGraph.{0}
   have _ := @StepGroup.isTouchConn_domain.{0}
@@ -439,7 +462,9 @@ occurrences, `(-φ_n(Γ))ᵐ / m!` of its occurrence vertices; `eq:link-factor`,
 `eq:vacuum-occurrences`, `eq:old-occurrences`) are multiplicative over its groups, `s(𝒞)`
 being the same in the term as in the group of the carrier (tie (ii)); so the rearrangement
 distributes them over the groups, as the insertions `Y_𝒢` of `def:groups-of-step` do.  The
-tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`. -/
+tensors `e^{-Ψ_∘(M)} H̃(M)` and the insertions of the members are the word `h`; a weight of the
+untouched members times a weight of the marked polymers (`TermConstituent.tensorWeight`, the
+norms of `eq:group-product`) is multiplicative over the groups as well. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   have _ := @linkFactor.{0, 0}
   have _ := @vacuumOccurrenceFactor.{0}
@@ -450,6 +475,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_factors : True := by
   -- The norms of the factors of one group are at most the product of `eq:group-product`,
   -- before the transports (`lem:group-weight`).
   have _ := @StepGroup.eNorm_termFactor_mul_le_factorProduct.{0, 0}
+  -- `eq:group-product`: the weight of the tensors (untouched members, marked polymers) and its
+  -- product with the norm of the numerical factor are multiplicative over the groups; the bound
+  -- of the products of the absolute factors of the terms substitutes `‖Y_W‖_{(k)}` and the
+  -- suprema of the marked tensors and splits them over the groups of `groupsEquiv`.
+  have _ := @TermConstituent.tensorWeight_sup_of_isGroupFamily.{0, 0}
+  have _ := @TermConstituent.eNorm_numericalFactor_mul_tensorWeight_sup_of_isGroupFamily.{0}
   trivial
 
 /-- The expansions of the soft interaction of the marked polymers (`eq:link-expansion`,

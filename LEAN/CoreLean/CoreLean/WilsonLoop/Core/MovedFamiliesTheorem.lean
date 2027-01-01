@@ -62,7 +62,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 namespace WilsonLoop
 
 /-- **Supplement `lem:regular-averages`(i)–(iii)**: numbers `C_ra ≥ 1`, `c_ra ∈ (0, 1]`, which
-depend on `L` and `G` only, with all the bounds of the lemma and the values in `𝔤^c`. -/
+depend on `L` and `G` only, with all the bounds of the lemma. -/
 theorem exists_regularAverageConstants [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ C c : ℝ, RegularAverageConstants G L C c := by
@@ -70,21 +70,18 @@ theorem exists_regularAverageConstants [NeZero N] [CompactSpace G.carrier]
   obtain ⟨C₂, c₂, hC₂, hc₂, h₂⟩ := exists_regularAverageLiftBounds (G := G) L
   obtain ⟨C₃, c₃, hC₃, hc₃, h₃⟩ := exists_regularAverageFieldBounds (G := G) L
   obtain ⟨C₄, c₄, hC₄, hc₄, h₄⟩ := exists_regularAverageRemainderBounds (G := G) L
-  obtain ⟨c₅, hc₅, h₅⟩ := exists_regularAverageValues (G := G) L
-  refine ⟨max (max C₁ C₂) (max C₃ C₄), min (min (min c₁ c₂) (min c₃ c₄)) c₅,
+  refine ⟨max (max C₁ C₂) (max C₃ C₄), min (min c₁ c₂) (min c₃ c₄),
     { one_le := hC₁.trans (le_max_left _ _ |>.trans (le_max_left _ _))
-      pos := lt_min (lt_min (lt_min hc₁.1 hc₂.1) (lt_min hc₃.1 hc₄.1)) hc₅.1
-      le_one := (min_le_right _ _).trans hc₅.2
+      pos := lt_min (lt_min hc₁.1 hc₂.1) (lt_min hc₃.1 hc₄.1)
+      le_one := (min_le_left _ _).trans ((min_le_left _ _).trans hc₁.2)
       source := h₁.mono ?_ ?_
       lift := h₂.mono ?_ ?_
       field := h₃.mono ?_ ?_
-      remainder := h₄.mono ?_ ?_
-      values := h₅.mono ?_ }⟩
+      remainder := h₄.mono ?_ ?_ }⟩
   all_goals first
     | simp only [le_max_iff, le_refl, true_or, or_true]
     | simp only [min_le_iff, le_refl, true_or, or_true]
 
-open Classical in
 /-- **The moved pairs of a regular family** (Supplement `lem:moved-families`) for certified
 constants: `a₆, c₁₅` of Core `prop:space-stability`(ii) and `C, c` of Supplement
 `lem:regular-averages`(i)–(iii). The constants are uniform in the two runs with the same derived
@@ -95,7 +92,8 @@ an extension to a family. -/
 theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (hG : G.LieInput) (R : SeqDom) (hL : 28 ≤ R.L) (P : DerivedConstants hG R.L)
     {a₆ c₁₅ C c : ℝ} (hS : SpaceStabilityConstants hG R P a₆ c₁₅)
-    (ha₆ : a₆ ≤ spaceStabilityC13 N / 2) (hR : RegularAverageConstants G R.L C c) :
+    (ha₆ : a₆ ≤ spaceStabilityC13 N / 2) (hR : RegularAverageConstants G R.L C c)
+    (hV : RegularAverageValues G R.L c) :
     ∀ {A : SeqDom} (s : A.IsLocalShift) (QA : PairSetting hG A) (QB : PairSetting hG s.fine),
       A.L = R.L → QA.P.SameNumbers P → QB.P.SameNumbers P → QA.βd = QB.βd →
       QA.P.ϱ ≤ QA.layer.ϱb → QB.P.ϱ ≤ QB.layer.ϱb →
@@ -147,15 +145,16 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
   intro A s QA QB hAL hPA hPB hβAB hϱA hϱB hmA hmB α₀ α₁ αr α₀' α₁' _ _ _ hα₀ hα₁ hαr hα₀' hα₁'
     _ _ _ _ _ _ _ _ hmc _ j n hj hjn hnk h₀ h₁ X X' hX hX' hXX U F hF ρ hρ hρr
   have hRA : RegularAverageConstants G A.L C c := hAL ▸ hR
+  have hVA : RegularAverageValues G A.L c := hAL ▸ hV
   have hLA : 28 ≤ A.L := hAL ▸ hL
   obtain ⟨hρC, hρD⟩ := (movedFamilyRadius_bounds hR.one_le hS.2.1 N).2
     (le_min hα₀.1.le hα₁.1.le) hρr
   have hα₀I : α₀ ∈ Icc 0 a₆ := ⟨hα₀.1.le, hα₀.2⟩
   have hα₁I : α₁ ∈ Icc 0 a₆ := ⟨hα₁.1.le, hα₁.2⟩
-  refine ⟨fun B hBa hBb hBr ↦ hF.isRegularFamily_curvatureMove hS ha₆ hRA hAL hLA hPA hPB hβAB
+  refine ⟨fun B hBa hBb hBr ↦ hF.isRegularFamily_curvatureMove hS ha₆ hRA hVA hAL hLA hPA hPB hβAB
     hϱA hϱB hmA hmB hα₀I hα₁I hα₀'.le hα₁'.le hαr.le hmc hj hjn hnk h₀ h₁ hX hX' hXX hρ hρC hρD
     hBa hBb hBr, fun z hz B hBm hB ↦ ?_⟩
-  obtain ⟨hpt, hpair, hMb, hY, hM⟩ := hF.isRegularPoint_curvatureMove hS ha₆ hRA hAL hLA hPA hPB
+  obtain ⟨hpt, hpair, hMb, hY, hM⟩ := hF.isRegularPoint_curvatureMove hS ha₆ hRA hVA hAL hLA hPA hPB
     hβAB hϱA hϱB hmA hmB hα₀I hα₁I hα₀'.le hα₁'.le hαr.le hmc hj hjn hnk h₀ h₁ hX hX' hXX hρ hρC
     hρD hz hBm hB
   -- The holomorphy in `B` (Core `lem:logarithm`(i)).
@@ -167,11 +166,8 @@ theorem moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.car
       1 / 32 :=
     ((hF.point hz).restrict_bounds hXX j).1.trans (by
       linarith only [h₁, hα₁.2, ha₆, spaceStabilityC13_le (N := N)])
-  -- The statement reads the restricted form with the classical `Fintype` of its bonds.
-  have hH := BaseForms.analyticAt_curvatureMove hG (F z) (U := U) hsmall hsmallF
-  exact ⟨hpt, hpair, hMb, hY, hM, by convert hH.1 using 3, hH.2⟩
+  exact ⟨hpt, hpair, hMb, hY, hM, BaseForms.analyticAt_curvatureMove hG (F z) hsmall hsmallF⟩
 
-open Classical in
 /-- **The moved pairs of a regular family** (Supplement `lem:moved-families`).
 The constants are uniform in the two runs with the same derived numbers, as in Core
 `prop:space-stability`(ii). The change-of-base numbers in `eq:regular-conditions` can be
@@ -233,11 +229,13 @@ theorem exists_moved_families [NeZero N] [CompactSpace G.carrier] [ConnectedSpac
       AnalyticAt ℂ (fun H ↦ ((F z).curvatureMove hG U H).p) B := by
   obtain ⟨a, c₁₅, hS⟩ := exists_spaceStabilityConstants hG R P hP
   obtain ⟨C, c, hR⟩ := exists_regularAverageConstants (G := G) R.L
+  obtain ⟨c₅, hc₅, hV⟩ := exists_regularAverageValues (G := G) R.L
+  have hR' := hR.mono le_rfl (lt_min hR.pos hc₅.1) (min_le_left c c₅)
   have ha : 0 < min a (spaceStabilityC13 N / 2) := lt_min hS.1 (half_pos spaceStabilityC13_pos)
-  refine ⟨min a (spaceStabilityC13 N / 2), c₁₅, ⟨ha, min_le_right _ _⟩, hS.2.1, C, c, hR.one_le,
-    ⟨hR.pos, hR.le_one⟩, (movedFamilyRadius_bounds hR.one_le hS.2.1 N).1, ?_⟩
+  refine ⟨min a (spaceStabilityC13 N / 2), c₁₅, ⟨ha, min_le_right _ _⟩, hS.2.1, C, min c c₅,
+    hR'.one_le, ⟨hR'.pos, hR'.le_one⟩, (movedFamilyRadius_bounds hR.one_le hS.2.1 N).1, ?_⟩
   exact moved_families hG R hL P (hS.mono ha (min_le_left _ _) hS.2.1 le_rfl)
-    (min_le_right _ _) hR
+    (min_le_right _ _) hR' (hV.mono (min_le_right c c₅))
 
 end WilsonLoop
 

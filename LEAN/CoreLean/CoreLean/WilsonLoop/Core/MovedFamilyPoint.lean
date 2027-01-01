@@ -105,7 +105,8 @@ at the scale `n`, and forms of the increment `F' - F₀` of the size `γ'` on `X
 `j ≤ n`, give forms of the pulled-back second entry of `F'` of the size `(a_j/a_n)γ + 2Cγ'` on
 `X'`. -/
 theorem divergenceFormsOn_pullForms_of_sub (hR : RegularAverageConstants G A.L C c)
-    (hset : IsRegularAverageSetting G s j X' U αr) (hαrc : αr ≤ c) (hβ : β ∈ Ioo (0 : ℝ) 1)
+    (hset : IsRegularAverageSetting G s j X' U αr) (hαrc : αr ≤ c)
+    (hαrN : Real.sqrt N * αr ≤ 1 / 512) (hβ : β ∈ Ioo (0 : ℝ) 1)
     (hXX : X' ⊆ X) (hjn : j ≤ n) {F₀ F' : BaseForms N s.fine}
     (hF : DivergenceFormsOn A hG β X (s.twoRunAverage U) n γ
       ((s.pullForms U (s.torusLiftT U) F₀).second (s.twoRunAverage U))
@@ -130,7 +131,7 @@ theorem divergenceFormsOn_pullForms_of_sub (hR : RegularAverageConstants G A.L C
       s.torusLiftT U (F'.p - F₀.p) := by
     rw [pullForms_p, pullForms_p, map_sub]
   rw [pullForms_second_sub, hK, hψ, hp]
-  exact divergenceFormsOn_pullForms s hR hG hset hαrc hβ hD
+  exact divergenceFormsOn_pullForms s hR hG hset hαrc hαrN hβ hD
 
 /-! ### The increment of the forms -/
 
@@ -248,7 +249,8 @@ on `X'` is the moved pair `eq:moved-pair`; `A'' - A'` has the three numbers `2ρ
 theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hS : SpaceStabilityConstants hG R P a₆ c₁₅)
     (ha₆ : a₆ ≤ spaceStabilityC13 N / 2) (hR : RegularAverageConstants G A.L C c)
-    (hAL : A.L = R.L) (hL : 28 ≤ A.L) (hPA : QA.P.SameNumbers P) (hPB : QB.P.SameNumbers P)
+    (hV : RegularAverageValues G A.L c) (hAL : A.L = R.L) (hL : 28 ≤ A.L)
+    (hPA : QA.P.SameNumbers P) (hPB : QB.P.SameNumbers P)
     (hβAB : QA.βd = QB.βd) (hϱA : QA.P.ϱ ≤ QA.layer.ϱb) (hϱB : QB.P.ϱ ≤ QB.layer.ϱb)
     (hmA : 2 * (27 + A.L) * A.L ^ QA.mc ≤ A.L ^ A.mM)
     (hmB : 2 * (27 + A.L) * A.L ^ QB.mc ≤ A.L ^ A.mM)
@@ -286,6 +288,9 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
   obtain ⟨hρ₁, hρc, hρD'⟩ := le_of_movedFamilyRadius hC hρ hρC hρD
   have hα₁c : α₁ ≤ c / 11 := by linarith only [hαr.trans (min_le_right _ _), hαr₀]
   have hαrc : αr ≤ c := by linarith only [hαr.trans (min_le_right _ _), hα₁.1]
+  have hαrN : Real.sqrt N * αr ≤ 1 / 512 :=
+    (mul_le_mul_of_nonneg_left (by linarith only [hαr.trans (min_le_left _ _), hα₁.1])
+      (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le
   have hα₁₃ : α₁ ≤ spaceStabilityC13 N / 2 := hα₁.2.trans ha₆
   have hr₁ : sp A.L A.k j / sp A.L A.k (n + 1) * α₁' ≤ α₁ / 14 := by linarith only [h₁]
   have hr₂ : (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' ≤
@@ -306,12 +311,12 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
   obtain ⟨hFs, hFg⟩ := (h.point hz).restrict_bounds hXX j
   have hMs : sp s.fine.L s.fine.k (j + 1) *
       sup1On s.fine (plusDomain A X') ((F z).curvatureMove hG U B).A ≤
-      sp A.L A.k j / sp A.L A.k (n + 1) * α₁' + 2 * ρ := by
-    simpa only [add_sub_cancel] using hMb.sup_add_le hFs
+      sp A.L A.k j / sp A.L A.k (n + 1) * α₁' + 2 * ρ :=
+    sup1On_le_add hFs hMb.sup
   have hMg : sp s.fine.L s.fine.k (j + 1) ^ 2 *
       supGradOn s.fine (plusDomain A X') U ((F z).curvatureMove hG U B).A ≤
-      (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' + 2 * ρ := by
-    simpa only [add_sub_cancel] using hMb.grad_add_le hFg
+      (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' + 2 * ρ :=
+    supGradOn_le_add hFg hMb.grad
   -- The forms of the moved pairs and their pull-backs.
   have hDB : DivergenceFormsOn s.fine hG QB.βd (plusDomain A X') U (j + 1) (α₀ / 2)
       (((F z).curvatureMove hG U B).second U) ((F z).curvatureMove hG U B).K
@@ -325,7 +330,7 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
       (s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).K
       (s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).ψ
       (s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).p :=
-    (divergenceFormsOn_pullForms_of_sub hR hset hαrc hβA hXX (n := n + 1) (by omega)
+    (divergenceFormsOn_pullForms_of_sub hR hset hαrc hαrN hβA hXX (n := n + 1) (by omega)
       (h.pullBack_forms z hz) hM').mono_size (by linarith only [hα₀.1, h₀, hρD])
   -- `Y_U(A'') - Y_U(A')`.
   have hY : FieldBounds A X' j (s.twoRunAverage U) QA.βd (7 * C * ρ)
@@ -346,7 +351,7 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
       (fun μ x hx ↦ congrFun (congrArg Prod.fst hpair) ⟨(μ, x), hx⟩) (fun _ _ _ ↦ rfl)
       (hDB.mono_size (by linarith only [hα₀.1]))
   · -- Run A.
-    refine h.pullBack_rep_of_forms hS hAL hPA hϱA hmA hR.values hX hset hαrc hXX hjn hnk
+    refine h.pullBack_rep_of_forms hS hAL hPA hϱA hmA hV hX hset hαrc hXX hjn hnk
       (by omega) hα₀ hα₁ hα₀' h₀ (by linarith only [hα₁.1, h₁])
       (by linarith only [hα₁.1, hα₁₃, hc₁₃]) hz hMm ?_
       (by linarith only [hα₁.1, hρC, min_le_right (c₁₅ * min α₀ α₁ / 2) α₁, hα₁₃, hc₁₃])
@@ -365,7 +370,8 @@ increment of the forms has the size `C'₂₂ρ` at the exponent `β_b`. -/
 theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hS : SpaceStabilityConstants hG R P a₆ c₁₅)
     (ha₆ : a₆ ≤ spaceStabilityC13 N / 2) (hR : RegularAverageConstants G A.L C c)
-    (hAL : A.L = R.L) (hL : 28 ≤ A.L) (hPA : QA.P.SameNumbers P) (hPB : QB.P.SameNumbers P)
+    (hV : RegularAverageValues G A.L c) (hAL : A.L = R.L) (hL : 28 ≤ A.L)
+    (hPA : QA.P.SameNumbers P) (hPB : QB.P.SameNumbers P)
     (hβAB : QA.βd = QB.βd) (hϱA : QA.P.ϱ ≤ QA.layer.ϱb) (hϱB : QB.P.ϱ ≤ QB.layer.ϱb)
     (hmA : 2 * (27 + A.L) * A.L ^ QA.mc ≤ A.L ^ A.mM)
     (hmB : 2 * (27 + A.L) * A.L ^ QB.mc ≤ A.L ^ A.mM)
@@ -400,6 +406,9 @@ theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
   have hα₁₃ : α₁ ≤ spaceStabilityC13 N / 2 := hα₁.2.trans ha₆
   have hc₁₃ := spaceStabilityC13_le (N := N)
   have hαrc : αr ≤ c := by linarith only [hαr.trans (min_le_right _ _), hα₁.1]
+  have hαrN : Real.sqrt N * αr ≤ 1 / 512 :=
+    (mul_le_mul_of_nonneg_left (by linarith only [hαr.trans (min_le_left _ _), hα₁.1])
+      (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le
   have hset : IsRegularAverageSetting G s j X' U αr :=
     h.isRegularAverageSetting hαr₀ hXX hX' hj₁ (hjn.trans n.le_succ) hnk
   have hp : plusDomain A X' ⊆ plusDomain A X := cthickening_subset_of_subset _ hXX
@@ -407,7 +416,7 @@ theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
     rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_lt]
     exact ⟨by linarith only [ht.1], by linarith only [ht.2]⟩
   have hpt (z : ℂ) (hz : z ∈ ball (0 : ℂ) 4) :=
-    h.isRegularPoint_curvatureMove hS ha₆ hR hAL hL hPA hPB hβAB hϱA hϱB hmA hmB hα₀ hα₁ hα₀'
+    h.isRegularPoint_curvatureMove hS ha₆ hR hV hAL hL hPA hPB hβAB hϱA hϱB hmA hmB hα₀ hα₁ hα₀'
       hα₁' hαr₀ hαr hj₁ hjn hnk h₀ h₁ hX hX' hXX hρ hρC hρD hz
       (fun μ x hx ↦ (hBa z hz μ x hx).2) (hBb z hz)
   have hβb : (1 + QB.βd) / 2 ∈ Ioo (0 : ℝ) 1 :=
@@ -436,19 +445,17 @@ theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
   · have hF := sp_mul_sup1On_le_of_subset (S := s.fine) hp (j + 1) (n + 1 + 1)
       (h.real_form_sup t ht)
     rw [hr] at hF
-    have hM := (hpt t (hball t ht)).2.2.1.sup_add_le hF
-    rw [add_sub_cancel] at hM
+    have hM := sup1On_le_add hF (hpt t (hball t ht)).2.2.1.sup
     exact hM.trans (by linarith only [hα₁.1, hr₁, hρ₁])
   · have hF := sp_sq_mul_supGradOn_le_of_subset (S := s.fine) hp (j + 1) (n + 1 + 1)
       (h.real_form_grad t ht)
     rw [hr] at hF
-    have hM := (hpt t (hball t ht)).2.2.1.grad_add_le hF
-    rw [add_sub_cancel] at hM
+    have hM := supGradOn_le_add hF (hpt t (hball t ht)).2.2.1.grad
     exact hM.trans (by linarith only [hα₁.1, hr₂, hr₁, hρ₁])
   · exact (divergenceFormsOn_plusDomain_of_sub hβb.1.le hXX (n := n + 1) (by omega)
       (h.real_forms t ht) (hMb t ht)).mono_size (by linarith only [hα₀.1, h₀, hρD'])
   · obtain ⟨-, -, -, -, hM⟩ := hpt t (hball t ht)
-    exact (divergenceFormsOn_pullForms_of_sub hR hset hαrc ⟨QA.βd_pos, QA.βd_lt_one⟩ hXX
+    exact (divergenceFormsOn_pullForms_of_sub hR hset hαrc hαrN ⟨QA.βd_pos, QA.βd_lt_one⟩ hXX
       (n := n + 1) (by omega) (h.real_pullForms t ht) (hβAB ▸ hM)).mono_size
       (by linarith only [hα₀.1, h₀, hρD])
 

@@ -2,15 +2,18 @@ module
 
 public import CoreLean.KindsData
 public import CoreLean.WilsonLoop.Core.BlockSeminormKinds
+public import CoreLean.WilsonLoop.Core.SourceCutoff
+public import CoreLean.WilsonLoop.Core.SourceMapLocality
+public import CoreLean.WilsonLoop.Core.TwoRunCubes
 public import CoreLean.WilsonLoop.Core.TwoRunDefectSum
-public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.WalkParametersHolomorphy
 
 /-!
-# The operators `H` and `H₀` with parameters of two runs
+# The operators with parameters of two runs
 
 For a step of two runs the operators with parameters `H(s)` and `H₀(s)` of the two runs differ by
-`O(ε_n)` from the data on the bonds of the layer to the fields with the norm `‖·‖_{1,β}`.
+`O(ε_n)` from the data on the bonds of the layer to the fields with the norm `‖·‖_{1,β}`, and the
+operators `G̃(s)` differ by `O(ε_n)` from the sources in divergence form to these fields.
 
 ## Main statements
 
@@ -19,6 +22,7 @@ For a step of two runs the operators with parameters `H(s)` and `H₀(s)` of the
 * `TwoRunStep.normA_le_of_blocks`: the norm `‖·‖_{1,β}` of run A from the block norms.
 * `TwoRunStep.exists_normA_lift_sub_le`: Supplement `eq:two-run-parameter-operators`, the first
   line, for `H` and `H₀`.
+* `TwoRunStep.exists_normA_green_sub_le`: the second line, for `G̃` and a source in divergence form.
 
 ## References
 
@@ -237,6 +241,70 @@ theorem exists_normA_lift_sub_le :
   obtain ⟨_, _, h₀, hsum₀⟩ := T.exists_hasSum_lift₀
   exact ⟨normA_sum_defects_le h hs η (hsum Yc σ s hs η),
     normA_sum_defects_le h₀ hs η (hsum₀ Yc σ s hs η)⟩
+
+variable (hG ν) in
+/-- **The operators `G̃` with parameters of two runs**, Supplement
+`eq:two-run-parameter-operators`, the second line, for every source of run B in divergence form:
+the field `HasCloseOperators.green`.
+
+The terms read the source on their last cubes, which are larger than the enlargement of `Z(σ)`.  The
+currents on the bonds of `Z(σ)` read it within `6a₀` only, so it is cut off at the scale `a_n`
+first (`exists_cutoff_source`). -/
+theorem exists_normA_green_sub_le :
+    ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s → ∀ 𝔰, RetainedTripleLieSource (S := T.shift.fine) G 𝔰 →
+        T.normA (T.shift.fieldMap T.quadB.U ((T.opsB Yc σ s).green (retainedTripleCompress
+            (S := T.shift.fine) hG _ (retainedTripleSource (S := T.shift.fine) T.quadB.U 𝔰))).val -
+          ((T.opsA Yc σ s).green (retainedTripleCompress (S := T.A) hG _
+            (retainedTripleSource (S := T.A) T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰)))).val) ≤
+          C * T.ε * retainedTripleSetSourceNorm (S := T.shift.fine)
+            (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1)
+              ν.β₀ 𝔰 := by
+  refine ⟨(2 + (ν.L : ℝ) ^ 2) * (ν.defectConst * 9), mul_nonneg (by positivity)
+    (mul_nonneg ν.defectConst_nonneg (by norm_num)), fun T Yc σ s hs 𝔰 h𝔰 ↦ ?_⟩
+  have ha := T.spacing_pos
+  have hsp : sp T.shift.fine.L T.shift.fine.k (T.n + 1) = T.spacing := T.A.sp_shift T.n
+  have hβ₀ : 0 ≤ ν.β₀ := (ν.β_pos.trans ν.β_lt_β₀).le
+  have hβ₁ : ν.β₀ ≤ 1 := by have := ν.β_lt_one; unfold TwoRunNumbers.β₀; linarith
+  obtain ⟨𝔰', -, hagree, hblk⟩ := exists_cutoff_source (S := T.shift.fine) (n := T.n + 1)
+    T.shift.fine.three_le_L hβ₀ hβ₁ (T.isFullB.Ω_eq_univ_of_le le_rfl)
+    (T.isFullB.Ω_eq_empty_of_lt (Nat.lt_succ_self _)) T.gauge (T.zB Yc σ) h𝔰
+  have haA : a0 T.A ≤ T.spacing := T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n)
+  have haB := T.a0_fine_le_spacing
+  -- The two currents of `𝔰` and `𝔰'` agree on the bonds of `Z(σ)`.
+  have eB : retainedTripleCompress (S := T.shift.fine) hG (T.zB Yc σ)
+      (retainedTripleSource (S := T.shift.fine) T.quadB.U 𝔰') =
+      retainedTripleCompress (S := T.shift.fine) hG (T.zB Yc σ)
+        (retainedTripleSource (S := T.shift.fine) T.quadB.U 𝔰) :=
+    retainedTripleCompress_congr hG fun μ x hx ↦ retainedTripleSource_congr _ (fun z hz ↦
+      hagree z ⟨_, hx, by
+        rw [hsp]
+        linarith⟩) μ
+  have eA : retainedTripleCompress (S := T.A) hG (T.zA Yc σ) (retainedTripleSource (S := T.A)
+      T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰')) = retainedTripleCompress (S := T.A) hG (T.zA Yc σ)
+        (retainedTripleSource (S := T.A) T.quadA.U (T.shift.sourceMap T.quadB.U 𝔰)) :=
+    retainedTripleCompress_congr hG fun μ x hx ↦ retainedTripleSource_congr _ (fun z hz ↦
+      T.shift.sourceMap_congr _ fun w hw ↦ hagree w ⟨_, zA_subset_zB hs hx, by
+        have := dist_triangle (T.shift.fine.ef w) (T.A.ef z) (T.A.ef x)
+        rw [hsp]
+        linarith⟩) μ
+  rw [← eB, ← eA]
+  obtain ⟨_, _, h, hsum⟩ := T.exists_hasSum_green
+  set r := retainedTripleSetSourceNorm (S := T.shift.fine)
+    (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1) ν.β₀ 𝔰
+  have hr : 0 ≤ r := sourceNorm_nonneg (S := T.shift.fine) _ _ (fun _ ↦ one_pos) _ _
+  have hblk' (y : Bp T.shift.fine) :
+      (divKind ν.β₀).blk T.quadB.U 𝔰' y ≤ 9 * r / T.spacing ^ 3 := by
+    have := hblk y
+    rwa [T.vectorBlockSpacing_B, ← le_div_iff₀' (pow_pos ha 3)] at this
+  refine (T.normA_le_of_blocks (M := ν.defectConst * T.ε * (9 * r)) (mul_nonneg
+    (mul_nonneg ν.defectConst_nonneg T.ε_pos.le) (by positivity)) fun y ↦ ?_).trans_eq (by ring)
+  refine (mul_le_mul_of_nonneg_left (blk_sum_defects_le h (divKind_isBlockNorm _)
+    (fieldKind1_isContinuousBlockSeminorm ν.β) hs (hsum Yc σ s hs 𝔰') hblk' y)
+    (sq_nonneg _)).trans_eq ?_
+  rw [zpow_one]
+  field_simp
 
 end TwoRunStep
 

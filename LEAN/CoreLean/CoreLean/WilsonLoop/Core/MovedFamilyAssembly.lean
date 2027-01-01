@@ -66,30 +66,7 @@ variable {S : SeqDom}
 
 section Suprema
 
-variable [NeZero N] (X : Set (Tor (ellT S.L S.mT)))
-
-omit [NeZero N] in
-/-- `‖A + A'‖_∞ ≤ ‖A‖_∞ + ‖A'‖_∞` over the bonds of `X`. -/
-theorem sup1On_add_le (A A' : Form1 N (SequenceAverages.N0 S)) :
-    sup1On S X (A + A') ≤ sup1On S X A + sup1On S X A' := by
-  simpa only [sup1On, Pi.add_apply] using
-    supOn_add_le (P := fun q : Fin 4 × Site (SequenceAverages.N0 S) ↦
-      q.2 ∈ bondsOf (fineSet S X) q.1) (fun q ↦ A q.1 q.2) fun q ↦ A' q.1 q.2
-
-omit [NeZero N] in
-/-- `‖∇_U(A + A')‖_∞ ≤ ‖∇_UA‖_∞ + ‖∇_UA'‖_∞` over the plaquettes of `X`. -/
-theorem supGradOn_add_le (U : Config N (SequenceAverages.N0 S))
-    (A A' : Form1 N (SequenceAverages.N0 S)) :
-    supGradOn S X U (A + A') ≤ supGradOn S X U A + supGradOn S X U A' := by
-  have hg (q : Fin 4 × Fin 4) (y : Site (SequenceAverages.N0 S)) :
-      Transports.gradU (aC S) U (A + A') q y =
-        Transports.gradU (aC S) U A q y + Transports.gradU (aC S) U A' q y := by
-    have h := gradU_add_smul (aC S) U A A' 1 q y
-    rwa [one_smul, one_smul] at h
-  simp only [supGradOn, hg]
-  exact supOn_add_le _ _
-
-variable {X}
+variable [NeZero N] {X : Set (Tor (ellT S.L S.mT))}
 
 /-- The value bound of a form on a smaller set at a lower scale, with the ratio of the units. -/
 theorem sp_mul_sup1On_le_of_subset {X' : Set (Tor (ellT S.L S.mT))} (hX : X' ⊆ X) (i' i : ℕ)
@@ -112,29 +89,6 @@ theorem sp_sq_mul_supGradOn_le_of_subset {X' : Set (Tor (ellT S.L S.mT))} (hX : 
     (supGradOn_restrict S hX (fun _ _ _ ↦ rfl) fun _ _ _ ↦ rfl) h
 
 end Suprema
-
-section Fields
-
-variable {X : Set (Tor (ellT S.L S.mT))} {j : ℕ} {U : Config N (SequenceAverages.N0 S)}
-  {β h a : ℝ} {Z A' : Form1 N (SequenceAverages.N0 S)}
-
-/-- The value bound of `A' + Z` for a field `Z` with the three numbers `h`. -/
-theorem FieldBounds.sup_add_le (hZ : FieldBounds S X j U β h Z)
-    (hA : sp S.L S.k j * sup1On S X A' ≤ a) : sp S.L S.k j * sup1On S X (A' + Z) ≤ a + h := by
-  have := mul_le_mul_of_nonneg_left (sup1On_add_le X A' Z)
-    (Lattices.sp_pos (k := S.k) S.Lpos j).le
-  rw [mul_add] at this
-  linarith only [this, hA, hZ.sup]
-
-/-- The gradient bound of `A' + Z` for a field `Z` with the three numbers `h`. -/
-theorem FieldBounds.grad_add_le (hZ : FieldBounds S X j U β h Z)
-    (hA : sp S.L S.k j ^ 2 * supGradOn S X U A' ≤ a) :
-    sp S.L S.k j ^ 2 * supGradOn S X U (A' + Z) ≤ a + h := by
-  have := mul_le_mul_of_nonneg_left (supGradOn_add_le X U A' Z) (sq_nonneg (sp S.L S.k j))
-  rw [mul_add] at this
-  linarith only [this, hA, hZ.grad]
-
-end Fields
 
 /-! ### Restricted pairs and their moves -/
 
@@ -320,6 +274,13 @@ namespace Lattices.SeqDom.IsLocalShift
 
 open RetainedSmallField
 
+/-- The bonds of run B on a set of the torus of run A are finitely many. The instance of
+`RetainedRegularTerms` for `XBonds S X` is not found at `S = s.fine`, so the pairs of run B on
+`X'⁺` in Supplement `lem:moved-families` read this one; both are `Fintype.ofFinite`. -/
+noncomputable instance fintypeXBondsFine {A : SeqDom} (s : A.IsLocalShift)
+    (X : Set (Tor (ellT A.L A.mT))) : Fintype (XBonds s.fine X) :=
+  Fintype.ofFinite _
+
 variable [NeZero N] {hG : G.LieInput} {A : SeqDom} {s : A.IsLocalShift}
   {QA : PairSetting hG A} {QB : PairSetting hG s.fine}
 
@@ -348,7 +309,8 @@ variable {R : SeqDom} {P : DerivedConstants hG R.L} {a₆ c₁₅ C c : ℝ}
   {n j : ℕ} {X X' : Set (Tor (ellT A.L A.mT))} {α₀ α₁ αr α₀' α₁' ρ : ℝ}
   {U : Config N (SequenceAverages.N0 s.fine)} {F : ℂ → BaseForms N s.fine}
 
-/-- The scale `a_j` of run A is the index `j + 1` of run B. -/
+/-- The scale `a_j` of run A is the index `j + 1` of run B (`sp_shift` as read by `s.fine`, for
+rewriting). -/
 theorem sp_fine_succ (s : A.IsLocalShift) (j : ℕ) :
     sp s.fine.L s.fine.k (j + 1) = sp A.L A.k j :=
   sp_shift A j

@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 
 /-!
-# Locality of the corrected straight lift in the gauge field
+# Locality of the corrected straight lift
 
 The torus lift of Supplement `lem:form-lift`(iv) reads the gauge field only near the coarse bonds
 which carry its argument. By duality the value of the transposed lift at a coarse bond reads the
@@ -19,6 +19,8 @@ apply in a gauge which is adapted to one site.
   bond.
 * `straightLiftT_congr_config_of_dinf`: the transposed lift, with the radius `9h + 3`.
 * `straightLiftT_congr_config`: the same with the radius `5L`.
+* `stepTranspose_apply_congr_form`, `straightLiftT_congr_form`: the values of a transpose and of the
+  transposed lift read their argument near the bond only.
 
 ## Implementation notes
 
@@ -208,5 +210,33 @@ theorem straightLiftT_congr_config (hj : j < k) (hn : 4 * h + 4 ≤ Fine)
     (μ : Fin 4) : straightLiftT U hj ⊤ g μ y = straightLiftT V hj ⊤ g μ y :=
   straightLiftT_congr_config_of_dinf hj hn y (hUV.mono fun _ hz ↦
     WilsonLoop.mem_siteBox.2 ((WilsonLoop.mem_siteBox.1 hz).trans (by omega))) μ
+
+/-- The value of a transpose at a bond reads its argument only at the bonds at which the image of a
+form carried by this bond does not vanish (Supplement `lem:average-square`, the single-bond
+test). -/
+theorem stepTranspose_apply_congr_form {n n' : ℕ} [NeZero n] [NeZero n'] (r : ℂ)
+    {T : Form1 N n →ₗ[ℂ] Form1 N n'} {μ : Fin 4} {s : Site n} {Z Z' : Form1 N n'}
+    (hZ : ∀ X κ y, T (single1 μ s X) κ y ≠ 0 → Z κ y = Z' κ y) :
+    stepTranspose r T Z μ s = stepTranspose r T Z' μ s := by
+  refine sub_eq_zero.1 (ntr_star_mul_self_eq_zero_iff.1 ?_)
+  rw [mul_sub, ntr_sub, ntr_mul_stepTranspose, ntr_mul_stepTranspose, sub_eq_zero]
+  refine congrArg _ (Finset.sum_congr rfl fun κ _ ↦ Finset.sum_congr rfl fun y _ ↦ ?_)
+  by_cases h₀ : T (single1 μ s (star (stepTranspose r T Z μ s - stepTranspose r T Z' μ s))) κ y = 0
+  · rw [h₀, zero_mul, zero_mul]
+  · rw [hZ _ κ y h₀]
+
+/-- **The range of the transposed lift** (Supplement `lem:form-lift`(ii), (iv)): its value at a
+coarse bond reads the fine form within `9h + 3` of the first end only. -/
+theorem straightLiftT_congr_form (hj : j < k) (V : Config N (nn h m k j))
+    {g g' : Form1 N (nn h m k j)} (y : Site (nn h m k (j + 1)))
+    (hg : ∀ κ b, dinf b (up h m k j y) ≤ 9 * h + 3 → g κ b = g' κ b) (μ : Fin 4) :
+    straightLiftT V hj ⊤ g μ y = straightLiftT V hj ⊤ g' μ y := by
+  refine stepTranspose_apply_congr_form _ fun X κ b hb ↦ hg κ b ?_
+  contrapose! hb
+  refine straightLift_apply_eq_zero V hj fun ν z hz ↦ ?_
+  rw [single1_apply]
+  refine ite_eq_right ?_
+  rintro ⟨-, rfl⟩
+  exact absurd hz hb.not_ge
 
 end CoreLean.MultiscaleAverages
