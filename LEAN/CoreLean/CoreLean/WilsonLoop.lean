@@ -5725,6 +5725,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
@@ -5752,6 +5753,7 @@ public import CoreLean.WilsonLoop.Proof.FlatCarriedDeviation
 public import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
 public import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+public import CoreLean.WilsonLoop.Proof.FlatPartSum
 public import CoreLean.WilsonLoop.Proof.FlatProductionBounds
 public import CoreLean.WilsonLoop.Proof.FlatProductionDomains
 public import CoreLean.WilsonLoop.Proof.FlatProductionSize
