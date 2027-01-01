@@ -27,7 +27,7 @@ shell `δ ≤ ‖B'(b)‖ ≤ δ + η` at some nontree bond `b` of `𝐁₀`.
 * `Label.IsSmallOld.lintegral_pi_le_of_boxFluctuationTest_change`: the case of a weight which
   lives where the sharp box test passes in run B and fails in run A.
 * `Label.IsSmallOld.boxReferenceData_ofBond_updateFinset`: the reference data of the box stay
-  fixed when no coordinate is an outer bond of the scale `n`.
+  fixed when no coordinate is an outer bond of the scale `n`, where `U^r_0` is defined at `V`.
 
 ## Implementation notes
 
@@ -72,7 +72,8 @@ measurable weight `w` is nonzero it is at most one and at some `b i`, `i ∈ S`,
 tree gauge deviate from the reference by at most the logarithm radius `r`, with fluctuation field
 of norm in `[δ, δ + η]`. Then the integral of `w` is at most the one-bond bound per coordinate of
 `S`. The shell condition is assumed here (expected from the displacement of the sharp test in the
-proof of `eq:excess-tests`). -/
+proof of `eq:excess-tests`). In the box applications below the marked bonds `b i` lie in
+`IsSmallOld.boxNontreeBonds`. -/
 theorem lintegral_pi_boxFluctuation_shell_le
     (μ : ι → Measure G.carrier) [∀ i, IsProbabilityMeasure (μ i)] (hμ : ∀ i ∈ S, μ i = haar G)
     (V₀ : (ι → G.carrier) → Data G C.toScales)
@@ -125,6 +126,22 @@ section Operation
 variable {P : OperationParams} {X : Finset (C.pi n ℓ.ord_le).Idx} (hX : ℓ.IsSmallOld P X)
   (hL : 28 ≤ C.L) (R : SignedPerm (Fin 4))
 
+/-- The bonds of `𝐁₀` off the tree `T^r_0` (Core, `def:box-fluctuation`(i), (iii)).
+These are the Haar coordinates left after conditioning on the exterior field and the tree
+bonds in the proof of Supplement `eq:excess-tests`. -/
+noncomputable def boxNontreeBonds : Set C.Bond :=
+  C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R)
+
+@[simp]
+theorem mem_boxNontreeBonds {b : C.Bond} :
+    b ∈ hX.boxNontreeBonds hL R ↔
+      b ∈ C.bondSet (hX.boxBonds hL) ∧ b ∉ C.bondSet (ℓ.boxTree P X R) :=
+  Set.mem_sdiff b
+
+theorem boxNontreeBonds_subset :
+    hX.boxNontreeBonds hL R ⊆ C.bondSet (hX.boxBonds hL) :=
+  Set.sdiff_subset
+
 /-- **The shell of the box fluctuation field under product Haar measure** (Supplement, the proof
 of `eq:excess-tests`; Core, `def:box-fluctuation`(i), (iv)):
 `Label.lintegral_pi_boxFluctuation_shell_le` for Haar measure on every coordinate, fixed reference
@@ -136,7 +153,7 @@ theorem lintegral_boxFluctuation_shell_le (V₀ : Data G C.toScales)
     (W : (ι → G.carrier) → Data G C.toScales) (w : (ι → G.carrier) → ℝ≥0∞) (r δ η a : ℝ)
     (hr : G.IsLogRadius r) (hδ : 0 < δ) (hη : 0 ≤ η) (hle : δ + η ≤ a) (ha : a < Real.log 2)
     (hw : Measurable w)
-    (hb : ∀ i ∈ S, b i ∈ C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R))
+    (hb : ∀ i ∈ S, b i ∈ hX.boxNontreeBonds hL R)
     (hcoord : ∀ z, ∀ i ∈ S, (W z).toBond (b i) = z i)
     (htree : ∀ z z' : ι → G.carrier, Set.EqOn z z' (S : Set ι)ᶜ →
       Set.EqOn (W z).toBond (W z').toBond (C.bondSet (ℓ.boxTree P X R)))
@@ -148,8 +165,8 @@ theorem lintegral_boxFluctuation_shell_le (V₀ : Data G C.toScales)
       ENNReal.ofReal ((S.card : ℝ) * haarDensitySup hG a *
         (finrank ℝ (LieSpace hG) : ℝ) * (η / δ) * volume.real (opClosedBall hG a)) :=
   lintegral_pi_boxFluctuation_shell_le hG R S b W w r δ η a (fun _ ↦ haar G) (fun _ _ ↦ rfl)
-    (fun _ ↦ V₀) hr hδ hη hle ha hw (fun i hi ↦ (hb i hi).1.1) hcoord (fun _ _ _ ↦ rfl) htree
-    hshell
+    (fun _ ↦ V₀) hr hδ hη hle ha hw (fun i hi ↦ (hX.boxNontreeBonds_subset hL R (hb i hi)).1)
+    hcoord (fun _ _ _ ↦ rfl) htree hshell
 
 /-- **The shell of the box fluctuation field, with the bonds of a finite set `E` as coordinates**
 (Supplement, the proof of `eq:excess-tests`; Core, `def:box-fluctuation`(i), (iv)). The data are
@@ -161,12 +178,11 @@ and the deviation is at most `r` at a nontree bond of `𝐁₀`; this is assumed
 the displacement of the sharp test). The loss is the number of nontree bonds of `𝐁₀`, whatever
 `E`. -/
 theorem lintegral_pi_boxFluctuation_shell_le_ncard (E : Finset C.Bond)
-    (hE : C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R) ⊆ E)
+    (hE : hX.boxNontreeBonds hL R ⊆ E)
     (μ : E → Measure G.carrier) [∀ e, IsProbabilityMeasure (μ e)]
-    (hμ : ∀ e : E, e.1 ∈ C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R) → μ e = haar G)
+    (hμ : ∀ e : E, e.1 ∈ hX.boxNontreeBonds hL R → μ e = haar G)
     (V : Data G C.toScales) (V₀ : (E → G.carrier) → Data G C.toScales)
-    (hV₀ : DependsOn V₀
-      {e : E | e.1 ∉ C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R)})
+    (hV₀ : DependsOn V₀ {e : E | e.1 ∉ hX.boxNontreeBonds hL R})
     (w : (E → G.carrier) → ℝ≥0∞) (r δ η a : ℝ)
     (hr : G.IsLogRadius r) (hδ : 0 < δ) (hη : 0 ≤ η) (hle : δ + η ≤ a) (ha : a < Real.log 2)
     (hw : Measurable w)
@@ -177,16 +193,14 @@ theorem lintegral_pi_boxFluctuation_shell_le_ncard (E : Finset C.Bond)
         ‖ℓ.boxFluctuation P X R (V₀ z) (Data.ofBond (updateFinset V.toBond E z)) i b‖ ∈
           Set.Icc δ (δ + η)) :
     ∫⁻ z, w z ∂(Measure.pi μ) ≤
-      ENNReal.ofReal
-        (((C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R)).ncard : ℝ) *
+      ENNReal.ofReal (((hX.boxNontreeBonds hL R).ncard : ℝ) *
         haarDensitySup hG a * (finrank ℝ (LieSpace hG) : ℝ) * (η / δ) *
         volume.real (opClosedBall hG a)) := by
   classical
-  set T := C.bondSet (hX.boxBonds hL) \ C.bondSet (ℓ.boxTree P X R)
-  let S : Finset E := {e | e.1 ∈ T}
-  have hS (e : E) : e ∈ S ↔ e.1 ∈ T := by simp [S]
-  have hSc : (S : Set E)ᶜ = {e : E | e.1 ∉ T} := by ext e; simp [hS]
-  have hcard : S.card = T.ncard := by
+  let S : Finset E := {e | e.1 ∈ hX.boxNontreeBonds hL R}
+  have hS (e : E) : e ∈ S ↔ e.1 ∈ hX.boxNontreeBonds hL R := by simp [S]
+  have hSc : (S : Set E)ᶜ = {e : E | e.1 ∉ hX.boxNontreeBonds hL R} := by ext e; simp [hS]
+  have hcard : S.card = (hX.boxNontreeBonds hL R).ncard := by
     rw [← Finset.card_map (Embedding.subtype (· ∈ E)), ← Set.ncard_coe_finset]
     congr 1
     ext e
@@ -194,15 +208,18 @@ theorem lintegral_pi_boxFluctuation_shell_le_ncard (E : Finset C.Bond)
   rw [← hcard]
   refine lintegral_pi_boxFluctuation_shell_le (ℓ := ℓ) (P := P) (X := X) hG R S Subtype.val
     (fun z ↦ Data.ofBond (updateFinset V.toBond E z)) w r δ η a μ
-    (fun e he ↦ hμ e ((hS e).1 he)) V₀ hr hδ hη hle ha hw (fun e he ↦ ((hS e).1 he).1.1)
+    (fun e he ↦ hμ e ((hS e).1 he)) V₀ hr hδ hη hle ha hw
+    (fun e he ↦ (hX.boxNontreeBonds_subset hL R ((hS e).1 he)).1)
     (fun z e _ ↦ dite_eq_left e.2) (hSc ▸ hV₀) (fun z z' h e he ↦ ?_) fun z hz ↦ ?_
   · rw [Data.toBond_ofBond, Data.toBond_ofBond]
     by_cases heE : e ∈ E
-    · have hzz : z ⟨e, heE⟩ = z' ⟨e, heE⟩ := h (hSc ▸ fun heT ↦ heT.2 he)
+    · have hzz : z ⟨e, heE⟩ = z' ⟨e, heE⟩ :=
+        h (hSc ▸ fun heT ↦ ((hX.mem_boxNontreeBonds hL R).1 heT).2 he)
       simp only [updateFinset, dite_eq_left heE, hzz]
     · simp only [updateFinset, dite_eq_right heE]
   · obtain ⟨hle_one, i, hi, c, hc, hct, hdev, hlog⟩ := hshell z hz
-    have hcT : (⟨i, c⟩ : C.Bond) ∈ T := ⟨⟨hi, hc⟩, fun ⟨_, h⟩ ↦ hct h⟩
+    have hcT : (⟨i, c⟩ : C.Bond) ∈ hX.boxNontreeBonds hL R :=
+      (hX.mem_boxNontreeBonds hL R).2 ⟨⟨hi, hc⟩, fun ⟨_, h⟩ ↦ hct h⟩
     exact ⟨hle_one, ⟨⟨i, c⟩, hE hcT⟩, (hS _).2 hcT, hdev, hlog⟩
 
 end Operation
@@ -257,14 +274,11 @@ the two thresholds (equal at the shared scales of shifted runs, [WL] `lem:shared
 theorem IsSmallOld.lintegral_pi_le_of_boxFluctuationTest_change
     (hXA : ℓA.IsSmallOld PA.toOperationParams XA) (hXB : ℓB.IsSmallOld PB.toOperationParams XB)
     (hLA : 28 ≤ CA.L) (hLB : 28 ≤ CB.L) (R S : SignedPerm (Fin 4)) (E : Finset CA.Bond)
-    (hE : CA.bondSet (hXA.boxBonds hLA) \
-      CA.bondSet (ℓA.boxTree PA.toOperationParams XA R) ⊆ E)
+    (hE : hXA.boxNontreeBonds hLA R ⊆ E)
     (μ : E → Measure G.carrier) [∀ e, IsProbabilityMeasure (μ e)]
-    (hμ : ∀ e : E, e.1 ∈ CA.bondSet (hXA.boxBonds hLA) \
-      CA.bondSet (ℓA.boxTree PA.toOperationParams XA R) → μ e = haar G)
+    (hμ : ∀ e : E, e.1 ∈ hXA.boxNontreeBonds hLA R → μ e = haar G)
     (V : Data G CA.toScales) (V₀ : (E → G.carrier) → Data G CA.toScales)
-    (hV₀ : DependsOn V₀ {e : E | e.1 ∉ CA.bondSet (hXA.boxBonds hLA) \
-      CA.bondSet (ℓA.boxTree PA.toOperationParams XA R)})
+    (hV₀ : DependsOn V₀ {e : E | e.1 ∉ hXA.boxNontreeBonds hLA R})
     (W₀ W : (E → G.carrier) → Data G CB.toScales) (w : (E → G.carrier) → ℝ≥0∞) (d r a : ℝ)
     (hr : G.IsLogRadius r) (hr2 : r ≤ 1 / 2) (hδ : PB.δ' nB ≤ PA.δ' nA) (hd : 0 ≤ d)
     (hsmall : PA.δ' nA + d ≤ r) (hle : PA.δ' nA + 12 * d ≤ a) (ha : a < Real.log 2)
@@ -279,8 +293,7 @@ theorem IsSmallOld.lintegral_pi_le_of_boxFluctuationTest_change
           (ℓB.boxGaugedData PB.toOperationParams XB S (W₀ z) (W z) j) b c +
         linkDist (V₀ z i) (W₀ z j) b c ≤ d) :
     ∫⁻ z, w z ∂(Measure.pi μ) ≤
-      ENNReal.ofReal (((CA.bondSet (hXA.boxBonds hLA) \
-          CA.bondSet (ℓA.boxTree PA.toOperationParams XA R)).ncard : ℝ) *
+      ENNReal.ofReal (((hXA.boxNontreeBonds hLA R).ncard : ℝ) *
         haarDensitySup hG a * (finrank ℝ (LieSpace hG) : ℝ) * (12 * d / PA.δ' nA) *
         volume.real (opClosedBall hG a)) :=
   hXA.lintegral_pi_boxFluctuation_shell_le_ncard hG hLA R E hE μ hμ V V₀ hV₀ w r (PA.δ' nA)
