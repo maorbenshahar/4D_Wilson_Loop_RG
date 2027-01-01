@@ -6,7 +6,7 @@ public import CoreLean.RetainedConstraintRemainder
 public import CoreLean.RetainedDivergenceFixedPoints
 public import CoreLean.RetainedUnitLatticeLandau
 public import CoreLean.WilsonLoop.Core.ChartSource
-import CoreLean.WilsonLoop.Core.ParameterFamilyTerms
+import CoreLean.WilsonLoop.Core.SeqDomSeparation
 
 /-!
 # A source through the derivative of the chart, uniformly — `lem:chart-source`

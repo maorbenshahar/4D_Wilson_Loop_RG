@@ -5,6 +5,7 @@ public import CoreLean.DataKindBlockNorm
 public import CoreLean.DW2a
 public import CoreLean.WilsonLoop.Core.ParameterFamilyGradient
 public import CoreLean.WilsonLoop.Core.ParameterFamilySource
+public import CoreLean.WilsonLoop.Core.SeqDomSeparation
 public import CoreLean.WilsonLoop.Core.WalkParameters
 
 /-!
@@ -167,12 +168,6 @@ theorem HasWalkTerms.le_RM (h : E.HasWalkTerms) : T.L ≤ T.R * T.L ^ T.mM := by
   have h₁ := h.sep
   have h₂ : 0 < T.L ^ T.mM := Nat.pow_pos T.Lpos
   nlinarith
-
-/-- The separation used for the transpose in Core `eq:minimiser-transpose` and
-Supplement `lem:chart-source` follows already from `M ≥ L²` and `R ≥ 8`. -/
-theorem _root_.CoreLean.Lattices.SeqDom.eight_mul_sq_le_RM {S : SeqDom}
-    (hm : 2 ≤ S.mM) (hR : 8 ≤ S.R) : 8 * S.L ^ 2 ≤ S.R * S.L ^ S.mM :=
-  Nat.mul_le_mul hR (Nat.pow_le_pow_right S.Lpos hm)
 
 /-- The walk parameters give the separation for Core `eq:minimiser-transpose`
 (Supplement `prop:two-run-gradients`). -/
