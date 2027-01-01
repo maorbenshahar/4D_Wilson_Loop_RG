@@ -25,15 +25,17 @@ the same value on the support.
   the same function.
 * `PreCouplingConstants.eventually_enorm_insertionAt_le_madeSize`: for small coupling,
   `‖Y_W‖ ≤ S_W` at the fields of the support of the terms without large-field regions of a run.
-* `PreCouplingConstants.eventually_exists_countable_flat_form`: for small coupling, the restriction
-  to the groups with `S_W ≠ 0` has countably many groups and is a fully dressed form of the same
-  function.
+* `PreCouplingConstants.eventually_countable_and_isFullyDressedFormOf_keepGroups`: for small
+  coupling, the restriction to the groups with `S_W ≠ 0` has countably many groups and is a fully
+  dressed form of the same function.
 
 ## Implementation notes
 
 The restricted form is chosen before the field, and nothing is said about the values off the
-support.  The bound on the coupling does not depend on the loops, their number or their
-representations, nor on the run.
+support.  Only the rates `c₀ : DressedLoopConstants Λ` of the class are fixed before the coupling.
+For fixed `c₀` the bound on the coupling is uniform in the amplitudes (the other constants of
+`DressedRunConstants`, which may depend on the ensemble, [WL] `def:dressed-loop`(v)), the run, the
+ensemble and the loops.
 
 ## References
 
@@ -76,17 +78,18 @@ namespace PreCouplingConstants
 variable {N L : ℕ} [NeZero N] [NeZero L] {G : GaugeGroup N} [CompactSpace G.carrier]
   (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
   (P : ZeroCouplingSetting G L) (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
-  {Λ : ℝ} (c : DressedRunConstants Λ C.A₁ C.p₀)
+  {Λ : ℝ} (c₀ : DressedLoopConstants Λ)
 include hC
 
 /-- **The insertions on the support are bounded by the recorded sizes** ([WL]
-`def:dressed-loop`(iii),(vii), `lem:space-inclusion`(i)): for small `g`, uniformly in the run, the
-step, the ensemble and the loops, a form in the strong class on a term without large-field regions
-satisfies `‖Y_W‖ ≤ S_W` for its groups, at every field at which the integrand of the term does not
-vanish.  There the background `U` with its current lies in `𝒮_k(U)`, which restricts to the domain
-of the production of `W`. -/
+`def:dressed-loop`(iii),(vii), `lem:space-inclusion`(i)): for fixed rates `c₀` and small `g`,
+uniformly in the amplitudes of the constants `c`, the run, the step, the ensemble and the loops, a
+form in the strong class on a term without large-field regions satisfies `‖Y_W‖ ≤ S_W` for its
+groups, at every field at which the integrand of the term does not vanish.  There the background
+`U` with its current lies in `𝒮_k(U)`, which restricts to the domain of the production of `W`. -/
 theorem eventually_enorm_insertionAt_le_madeSize :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (j : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) {κ : Type*} [DecidableEq κ] [Fintype κ]
       {d : κ → ℕ} (π : ∀ i, UnitaryRep G (d i)) (k : ℕ) (hk : k ≤ Z.k) (i : (Z.density k hk).Index),
@@ -97,8 +100,9 @@ theorem eventually_enorm_insertionAt_le_madeSize :
         (Z.scales.spacing 0) Z.runData.c.hG →
       ∀ x, ((Z.density k hk).term i).integrand x ≠ 0 → ∀ W ∈ F.groups,
         ‖F.insertionAt (Z.scales.spacing 0) Z.runData.c.hG x W‖ₑ ≤ F.madeSize W := by
-  filter_upwards [C.eventually_ofCurrent_mem_stepNbhd hC P eMc O Hc c.cf_pos c.cF_pos c.βd]
-    with g hmem hg Z j E κ _ _ d π k hk i hi γ F hF x hx W hW
+  filter_upwards [C.eventually_ofCurrent_mem_stepNbhd hC P eMc O Hc c₀.cf_pos c₀.cF_pos c₀.βd]
+    with g hmem hg c hc Z j E κ _ _ d π k hk i hi γ F hF x hx W hW
+  subst hc
   -- a group of the step `k` was made at a step `j(W) ≤ k`, so that `k ≥ 1`
   let z : Z.TermField := ⟨k, hk, Nat.one_le_of_lt W.1.isLt, i, x, hx⟩
   have hU := hF.mem_realConf_of_integrand_ne_zero hi le_rfl hx
@@ -106,14 +110,15 @@ theorem eventually_enorm_insertionAt_le_madeSize :
     le_rfl hk hU (hmem hg Z z hi Z.runData.c.hG univ) hW (subset_univ _)
 
 /-- **A form with countably many groups on a flat term** ([WL] `eq:dressed-loop`,
-`eq:production-clause`): for small `g`, uniformly in the run, the step, the ensemble and the loops,
-let `F` be a fully dressed form of a function `A` on a term without large-field regions.  Its
-restriction `H` to the groups of recorded size `S_W ≠ 0` has countably many groups, its regular
-groups are regular groups of `F` with the same data, and it is a fully dressed form of `A` with the
-same constants, bounds and normalisation.  The form `H` does not depend on the field, and the term
-may have empty support. -/
-theorem eventually_exists_countable_flat_form :
+`eq:production-clause`): for fixed rates `c₀` and small `g`, uniformly in the amplitudes of the
+constants `c`, the run, the step, the ensemble and the loops, let `F` be a fully dressed form of a
+function `A` on a term without large-field regions.  Its restriction to the groups of recorded size
+`S_W ≠ 0` has countably many groups, its regular groups are regular groups of `F` with the same
+data, and it is a fully dressed form of `A` with the same constants, bounds and normalisation.  The
+term may have empty support. -/
+theorem eventually_countable_and_isFullyDressedFormOf_keepGroups :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (j : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) {κ : Type*} [DecidableEq κ] [Fintype κ]
       {d : κ → ℕ} (π : ∀ i, UnitaryRep G (d i)) (k : ℕ) (hk : k ≤ Z.k) (i : (Z.density k hk).Index),
@@ -123,23 +128,23 @@ theorem eventually_exists_countable_flat_form :
         (A : ((Z.density k hk).term i).Field → ℂ),
       F.IsFullyDressedFormOf π c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
         (Z.scales.spacing 0) Z.runData.c.hG κ₀ A →
-      ∃ H : FullDressedLoopForm ((Z.density k hk).term i) γ (d := d),
-        H = F.keepGroups {W | W ∈ F.groups ∧ F.madeSize W ≠ 0} ∧ H.groups.Countable ∧
-        H.RegularPartIn F ∧
-        H.IsFullyDressedFormOf π c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
-          (Z.scales.spacing 0) Z.runData.c.hG κ₀ A := by
-  filter_upwards [C.eventually_enorm_insertionAt_le_madeSize hC P eMc O Hc c]
-    with g hle hg Z j E κ _ _ d π k hk i hi γ F κ₀ A hF
+      {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}.Countable ∧
+        (F.keepGroups {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}).RegularPartIn F ∧
+        (F.keepGroups {W | W ∈ F.groups ∧ F.madeSize W ≠ 0}).IsFullyDressedFormOf π
+          c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0)
+          Z.runData.c.hG κ₀ A := by
+  filter_upwards [C.eventually_enorm_insertionAt_le_madeSize hC P eMc O Hc c₀]
+    with g hle hg c hc Z j E κ _ _ d π k hk i hi γ F κ₀ A hF
   have hF' := hF.isFullyDressed.toIsFullyDressed
   have hS : {W | W ∈ F.groups ∧ F.madeSize W ≠ 0} ⊆ F.groups := fun _ h ↦ h.1
   have hsize : ∀ W ∈ F.groups, W ∉ {W | W ∈ F.groups ∧ F.madeSize W ≠ 0} → F.madeSize W = 0 :=
     fun W hW h ↦ not_not.1 fun h0 ↦ h ⟨hW, h0⟩
-  refine ⟨_, rfl, hF'.countable_nonzero_madeSize hi, F.regularPartIn_keepGroups _ hS,
+  refine ⟨hF'.countable_nonzero_madeSize hi, F.regularPartIn_keepGroups _ hS,
     hF.keepGroups hS (fun W hW h ↦ ?_) fun x hx W hW h ↦ ?_⟩
   · have hW' := F.madeGroups_subset hW
     exact eNorm_eq_zero.1 (le_zero_iff.1 (hsize W hW' h ▸ hF'.enorm_subtracted_le_madeSize hW'))
   · exact eNorm_eq_zero.1
-      (le_zero_iff.1 (hsize W hW h ▸ hle hg Z j E π k hk i hi γ F hF' x hx W hW))
+      (le_zero_iff.1 (hsize W hW h ▸ hle hg c hc Z j E π k hk i hi γ F hF' x hx W hW))
 
 end PreCouplingConstants
 

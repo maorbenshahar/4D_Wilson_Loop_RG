@@ -567,7 +567,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   -- on a flat term the groups with `S_W ≠ 0` form a countable form of the same function
   -- (`eq:dressed-loop`), as the tags of the groups of the next step ask (`def:groups-of-step`)
   have _ := @PreCouplingConstants.eventually_enorm_insertionAt_le_madeSize.{0}
-  have _ := @PreCouplingConstants.eventually_exists_countable_flat_form.{0}
+  have _ := @PreCouplingConstants.eventually_countable_and_isFullyDressedFormOf_keepGroups.{0}
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
