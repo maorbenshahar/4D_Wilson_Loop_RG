@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.GradientAverage
 public import CoreLean.WilsonLoop.Core.GradientMean
+public import CoreLean.WilsonLoop.Core.GradientMeanAverage
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
 public import CoreLean.WilsonLoop.Core.TwoRunFields
@@ -270,6 +271,7 @@ theorem exists_regularAverageFieldHolderBounds [NeZero N] [CompactSpace G.carrie
   have _ := @MultiscaleAverages.gradMean_gauge_of_eqOnBondsOf
   have _ := @MultiscaleAverages.norm_gradMean_le
   have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_gradMean
+  have _ := @MultiscaleAverages.exists_norm_Dfw_Qstep_sub_gradMean_le
   sorry
 
 /-- **Supplement `lem:regular-averages`(ii)**: the numbers `C ≥ 1`, `c ∈ (0, 1]` exist, depending
