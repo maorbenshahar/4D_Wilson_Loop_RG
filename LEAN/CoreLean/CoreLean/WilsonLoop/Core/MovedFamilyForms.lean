@@ -67,8 +67,8 @@ theorem PairConditions.mono_plaq (h : PairConditions Q j Y α₀ α₁ γ₀ q U
     plaq_bound := fun μ ν x hne hP ↦ (h.plaq_bound μ ν x hne hP).trans
       (mul_le_mul_of_nonneg_right hα (sq_nonneg _)) }
 
-/-- **The linear part of the increment of the second entry** (Core `prop:space-stability`, "The
-second entry", for `ψ' = 0`): for a pair with the conditions (i)–(iii) and the second entry of
+/-- **The increment of the second entry, with the two-form `D_𝐔 B`** (Core `prop:space-stability`,
+"The second entry", for `ψ' = 0`): for a pair with the conditions (i)–(iii) and the second entry of
 the size `0`, with the configuration `𝐔` and the real part `U`, and a field `B` with values in
 `𝔤^c` whose three numbers are at most `ρ`, the current `J(e^{ia₀B}𝐔) - J(𝐔)` has the forms
 `(D_𝐔 B, 0, p')`, `p' = J(e^{ia₀B}𝐔) - J(𝐔) - D^*_U D_𝐔 B`, with the five numbers at most
@@ -198,7 +198,8 @@ theorem BaseForms.hasCurvatureMoveBound_of_pairConditions [NeZero N] [CompactSpa
   have hρ₁ : 48 * ρ ≤ 1 := by
     have h₁ : 1 ≤ Real.sqrt N := Real.one_le_sqrt.2 (by exact_mod_cast NeZero.one_le (n := N))
     linarith only [hρs, hρ, mul_le_mul_of_nonneg_right h₁ hρ]
-  -- The linear part `(D_V B, 0, p')` and the nonlinear part `(Θ, 0, -D*_UΘ)`.
+  -- The full current difference as `(D_V B, 0, p')` (only the two-form `D_V B` is linearised)
+  -- and the nonlinear part `(Θ, 0, -D*_UΘ)`.
   have h := (hq.divergenceFormsOn_D1 G.carrier_le_complexified hjk hsm hα₁ hρ hρs hBm' hBB).add
     (curvatureIncrement_bound hG hjk hq hsm hα₁ ⟨Q.βd_pos, Q.βd_lt_one⟩ hρ₁
       B' (fun μ x _ ↦ hBm' μ x) hBB)
