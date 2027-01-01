@@ -4296,6 +4296,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunResidualData
 public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 public import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 public import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+public import CoreLean.WilsonLoop.Core.TwoRunRowEquiv
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
