@@ -32,10 +32,12 @@ moved field of `T^B(A')`.
 
 ## Implementation notes
 
-The gradient of `Y(X)` is not bounded here at the boundary of `Y(σ)`: the gradient of an average
-reads the curvature of `U^B` in a neighbourhood which may leave `Y`.  The curl is bounded from the
-plaquettes of the two configurations (`sq_mul_norm_D1_le_of_plaq_expMul`), which read the blocks of
-the plaquette only.
+The curl of `Y(X)` is bounded from the plaquettes of the two configurations
+(`sq_mul_norm_D1_le_of_plaq_expMul`), by `C (α + ‖X‖^B)`.  This is enough for Supplement
+`eq:two-run-gradients`, whose right side contains `α`, but it is not the bound `O(‖X‖^B)` of the
+source, which follows from `lem:curl-average` and `lem:moved-average`(iii).  That route is local
+too: it reads the box of the plaquette, which lies in `Y(σ)`
+(`IsParameter.boxR_subset_sitesB_of_plaqIn`).
 
 ## References
 
@@ -139,8 +141,8 @@ private theorem exists_plaqBoundHS_moved (hGc : IsClosed G.mats) :
 variable (hG ν) in
 /-- **The moved field of a small real form** (Supplement `prop:two-run-gradients`): for a form `X`
 of run B with values in `𝔤` and `α + ‖X‖^B ≤ c`, the moved field `Y(X)` is small in `Y(σ)` with the
-number `C (α + ‖X‖^B)`.  The curl is bounded from the plaquettes of `Ũ` and `e^{ia₀Y(X)}Ũ`, so no
-gradient of `Y(X)` is used at the boundary of `Y(σ)`. -/
+number `C (α + ‖X‖^B)`.  The curl is bounded from the plaquettes of `Ũ` and `e^{ia₀Y(X)}Ũ`; its
+bound contains `α`, while the source's route gives `O(‖X‖^B)` for it. -/
 theorem exists_isSmallMovedField (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
       (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
