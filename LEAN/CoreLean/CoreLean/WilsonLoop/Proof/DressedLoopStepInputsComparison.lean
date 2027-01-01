@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonDecay
 import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
+import CoreLean.WilsonLoop.Proof.CollectionVolume
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
@@ -153,6 +154,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
+  -- Sum the missing flat operation values in Supplement `eq:stopped-density` at the
+  -- source or collection scale, given the per-order bounds for the paired readings.
+  have _ := @Label.norm_sum_le_historyVolume_of_collection.{0}
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
