@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Core.RegularAverageField
 public import CoreLean.WilsonLoop.Core.RegularAverageLift
 public import CoreLean.WilsonLoop.Core.RegularAverageRemainder
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
+public import CoreLean.WilsonLoop.Core.RegularAverageValues
 
 /-!
 # The moved pairs of a regular family
@@ -59,7 +60,7 @@ variable {N : ℕ} {G : GaugeGroup N}
 namespace WilsonLoop
 
 /-- **Supplement `lem:regular-averages`(i)–(iii)**: numbers `C_ra ≥ 1`, `c_ra ∈ (0, 1]`, which
-depend on `L` and `G` only, with all the bounds of the lemma. -/
+depend on `L` and `G` only, with all the bounds of the lemma and the values in `𝔤^c`. -/
 theorem exists_regularAverageConstants [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ C c : ℝ, RegularAverageConstants G L C c := by
@@ -67,14 +68,16 @@ theorem exists_regularAverageConstants [NeZero N] [CompactSpace G.carrier]
   obtain ⟨C₂, c₂, hC₂, hc₂, h₂⟩ := exists_regularAverageLiftBounds (G := G) L
   obtain ⟨C₃, c₃, hC₃, hc₃, h₃⟩ := exists_regularAverageFieldBounds (G := G) L
   obtain ⟨C₄, c₄, hC₄, hc₄, h₄⟩ := exists_regularAverageRemainderBounds (G := G) L
-  refine ⟨max (max C₁ C₂) (max C₃ C₄), min (min c₁ c₂) (min c₃ c₄),
+  obtain ⟨c₅, hc₅, h₅⟩ := exists_regularAverageValues (G := G) L
+  refine ⟨max (max C₁ C₂) (max C₃ C₄), min (min (min c₁ c₂) (min c₃ c₄)) c₅,
     { one_le := hC₁.trans (le_max_left _ _ |>.trans (le_max_left _ _))
-      pos := lt_min (lt_min hc₁.1 hc₂.1) (lt_min hc₃.1 hc₄.1)
-      le_one := (min_le_left _ _).trans ((min_le_left _ _).trans hc₁.2)
+      pos := lt_min (lt_min (lt_min hc₁.1 hc₂.1) (lt_min hc₃.1 hc₄.1)) hc₅.1
+      le_one := (min_le_right _ _).trans hc₅.2
       source := h₁.mono ?_ ?_
       lift := h₂.mono ?_ ?_
       field := h₃.mono ?_ ?_
-      remainder := h₄.mono ?_ ?_ }⟩
+      remainder := h₄.mono ?_ ?_
+      values := h₅.mono ?_ }⟩
   all_goals first
     | simp only [le_max_iff, le_refl, true_or, or_true]
     | simp only [min_le_iff, le_refl, true_or, or_true]

@@ -21,7 +21,9 @@ constants of `lem:regular-averages` together with the radius of `lem:moved-famil
 * `RegularAverageSourceBounds`, `RegularAverageLiftBounds`, `RegularAverageFieldBounds`,
   `RegularAverageRemainderBounds`: parts (i) (the averages of `ψ` and `K`, and the transpose of
   the lift), (ii) and (iii) of Supplement `lem:regular-averages` with the numbers `C, c`.
-* `RegularAverageConstants G L C c`: the numbers `C ≥ 1`, `c ∈ (0, 1]` with all four bounds.
+* `RegularAverageValues G L c`: the averages of `lem:regular-averages` have their values in `𝔤^c`.
+* `RegularAverageConstants G L C c`: the numbers `C ≥ 1`, `c ∈ (0, 1]` with all four bounds and
+  the values in `𝔤^c`.
 
 ## Main statements
 
@@ -184,8 +186,36 @@ def RegularAverageRemainderBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c :
       (C * (a0 A / sp A.L A.k j) ^ (1 - β) * (2 * ϱ₁ + ϱ₂) * ϱ₂)
       (firstRemainder U (aC s.fine) (Z₁ + Z₂) - firstRemainder U (aC s.fine) Z₁)
 
+/-- **Supplement `lem:regular-averages`, the values in `𝔤^c`** with the number `c`: in the setting
+of the lemma with `α_r ≤ c`,
+* the field `Y_U(Z)` of `eq:moved-average-field` of a form `Z` with values in `𝔤^c` on the bonds
+  of `X⁺`, whose two numbers at the scale `j` sum to at most `c`, has its values in `𝔤^c` on the
+  bonds of `X`;
+* the second entry `D^*_{M(U)}Q^{(2)}_1K + D_{M(U)}Q'_1ψ + 𝓛(U)ᵀp` of `eq:pull-back`, for forms
+  `(K, ψ, p)` with values in `𝔤^c` at the plaquettes, the sites and the interior bonds of `X⁺`,
+  has its values in `𝔤^c` on the bonds of `X`.
+The lemma takes all forms with values in `𝔤^c`; the moved pairs of `lem:moved-families` are pairs
+of `𝔘^c` only with these values. -/
+def RegularAverageValues [NeZero N] (G : GaugeGroup N) (L : ℕ) (c : ℝ) : Prop :=
+  ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+  ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (SequenceAverages.N0 s.fine)} {αr : ℝ},
+    IsRegularAverageSetting G s j X U αr → αr ≤ c →
+    (∀ Z : Form1 N (SequenceAverages.N0 s.fine),
+      (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lieC) →
+      sp A.L A.k j * sup1On s.fine (plusDomain A X) Z +
+        sp A.L A.k j ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ c →
+      ∀ μ, ∀ x ∈ bondsOf (fineSet A X) μ, firstMovedField U (aC s.fine) Z μ x ∈ G.lieC) ∧
+    ∀ (K : Form2 N (SequenceAverages.N0 s.fine)) (ψ : Form0 N (SequenceAverages.N0 s.fine))
+      (p : Form1 N (SequenceAverages.N0 s.fine)),
+      (∀ μ ν x, μ ≠ ν → PlaqIn (fineSet s.fine (plusDomain A X)) μ ν x → K μ ν x ∈ G.lieC) →
+      (∀ x ∈ fineSet s.fine (plusDomain A X), ψ x ∈ G.lieC) →
+      (∀ μ x, IsInteriorBond s.fine (fineSet s.fine (plusDomain A X)) μ x → p μ x ∈ G.lieC) →
+      ∀ μ, ∀ x ∈ bondsOf (fineSet A X) μ,
+        Ds2 (aC A) (s.twoRunAverage U) (firstQ2 U K) μ x +
+          D0 (aC A) (s.twoRunAverage U) (firstQp U ψ) μ x + s.torusLiftT U p μ x ∈ G.lieC
+
 /-- The numbers `C_ra ≥ 1`, `c_ra ∈ (0, 1]` of Supplement `lem:regular-averages`, parts
-(i)–(iii). -/
+(i)–(iii), with the values of the averages in `𝔤^c`. -/
 structure RegularAverageConstants [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c : ℝ) : Prop where
   one_le : 1 ≤ C
   pos : 0 < c
@@ -194,6 +224,7 @@ structure RegularAverageConstants [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c :
   lift : RegularAverageLiftBounds G L C c
   field : RegularAverageFieldBounds G L C c
   remainder : RegularAverageRemainderBounds G L C c
+  values : RegularAverageValues G L c
 
 /-! ### Monotonicity in the constants -/
 
@@ -246,6 +277,12 @@ theorem RegularAverageRemainderBounds.mono (h : RegularAverageRemainderBounds G 
     Real.rpow_nonneg (div_nonneg (a0_pos (S := A)).le hsp) _
   gcongr
 
+theorem RegularAverageValues.mono (h : RegularAverageValues G L c) (hc : c' ≤ c) :
+    RegularAverageValues G L c' := by
+  intro A s hA j X U αr hset hαrc
+  obtain ⟨h₁, h₂⟩ := h s hA hset (hαrc.trans hc)
+  exact ⟨fun Z hZ hZc ↦ h₁ Z hZ (hZc.trans hc), h₂⟩
+
 end Mono
 
 /-- A larger `C` and a smaller positive `c` keep the numbers of Supplement
@@ -260,6 +297,7 @@ theorem RegularAverageConstants.mono [NeZero N] {L : ℕ} {C c C' c' : ℝ}
   lift := RegularAverageLiftBounds.mono h.lift hC hc'
   field := RegularAverageFieldBounds.mono h.field hC hc'
   remainder := RegularAverageRemainderBounds.mono h.remainder hC hc'
+  values := RegularAverageValues.mono h.values hc'
 
 end WilsonLoop
 
