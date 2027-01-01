@@ -66,6 +66,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -362,6 +363,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
+  -- The terms of the data and of the current in `eq:parameter-residual`.
+  have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
+  have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
