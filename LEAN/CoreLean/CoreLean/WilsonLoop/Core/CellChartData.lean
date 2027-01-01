@@ -76,6 +76,22 @@ theorem HasRealFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N :
   rw [h.partialForm_eq_fieldForm hρ hsimple (C.cellDomains_subset _ _), hB, ← hz]
   exact (h.fieldForm_add_gradient hρ hsimple (C.cellDomains_subset _ _) hl).symm
 
+/-- Special case of `HasRealFieldBounds.fieldForm_lieLift_eq_partialForm`. -/
+theorem HasFieldBounds.fieldForm_lieLift_eq_partialForm {E : TermFamily (N := N) C.seqDom}
+    {ρ E₁ κ : ℝ} (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hsimple : SimpleLie hG)
+    (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set (Matrix (Fin N) (Fin N) ℂ)ˣ))
+    (haV : 0 < Q.P.aV0) (z : ZoneChart C.seqDom Q univ (j + 1) hj) (Λ T : Finset (Site C.size))
+    {W : Fin 4 × Site C.size → LieSpace hG}
+    (hW : ∀ δ, C.toScales.levelAverage (LieSpace hG) (j + 1)
+      (hj.trans (Nat.le_add_left _ _)) δ = 0 → curvaturePairing (LieSpace hG) W δ = 0)
+    {B : Fin 4 × Site (nn (hS C.seqDom) C.seqDom.mT C.seqDom.k (j + 1)) → LieSpace hG}
+    (hB : B = fun e ↦ (C.spacing (j + 1) • C.toScales.levelAverage (LieSpace hG) (j + 1)
+      (hj.trans (Nat.le_add_left _ _)) W) (e.1, e.2.cast (C.nn_seqDom_eq_cellNum hj))) :
+    fieldForm hG E (C.cellDomains hj Λ T) (C.lieLift hG W) (C.lieLift hG W) =
+      partialForm C.seqDom z E (C.cellDomains hj Λ T) (zoneField C.seqDom Q hj rfl B)
+        (zoneField C.seqDom Q hj rfl B) :=
+  h.hasRealFieldBounds.fieldForm_lieLift_eq_partialForm hρ hsimple hGc hconn haV z Λ T hW hB
+
 omit [NeZero N] in
 /-- The centre of a cell as a point of `T^{(j+1)}` lies at the centre of the cell. -/
 theorem CubeSystem.levelEmbedding_levelCellEquiv_cellPoint (b : (C.pi (j + 1) hj).Idx) :

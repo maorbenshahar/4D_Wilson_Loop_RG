@@ -94,11 +94,10 @@ private theorem eq_of_real_polydisc_prod (hG : G.LieInput) {r : ℝ}
     (Sum.rec (fun x ↦ ((norm_le_pi_norm p.1 x).trans (norm_fst_le p)).trans_lt hp)
       fun b ↦ ((norm_le_pi_norm p.2 b).trans (norm_snd_le p)).trans_lt hp)
 
-/-- **Ward data in logarithmic coordinates** (Core `lem:ward`). On any finite graph,
-suppose that near zero the values of `F` at a field with values in the real Lie algebra and at a
-complex Lie algebra field agree whenever their exponentials are related by a real gauge
-transformation. Then all derivatives of
-`F` at zero are the Ward forms. No closedness assumption on the group is needed. -/
+/-- **Ward data in logarithmic coordinates** (Core `lem:ward`). On any finite graph, suppose that
+near zero the values of `F` at a field with values in the real Lie algebra and at a complex Lie
+algebra field agree whenever their exponentials are related by a real gauge transformation. Then all
+derivatives of `F` at zero are the Ward forms. No closedness assumption on the group is needed. -/
 theorem exists_wardData_of_real_gauge (hG : G.LieInput) (mn pl : Bd → St)
     {F : (Bd → Mat) → ℂ} (hF : AnalyticAt ℂ F 0)
     (hinv : ∀ᶠ p : (Bd → Mat) × (Bd → Mat) in 𝓝 0,

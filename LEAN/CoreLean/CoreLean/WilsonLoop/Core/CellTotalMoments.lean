@@ -227,6 +227,54 @@ theorem norm_polarisationPairMoment_cellTotal_le
 
 end RegularFamily.IsInvariant
 
+/-! ### The families of regular terms -/
+
+namespace RegularFamily.IsRegular
+
+variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {P : PairSpaceParams N C G}
+  {P₀ : DerivedConstants P.setting.hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
+  {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+  {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ}
+
+/-- Special case of `RegularFamily.IsInvariant.exists_cellTotal_translate`. -/
+theorem exists_cellTotal_translate
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) (a a' : (C.pi (j + 1) hj).Idx) :
+    ∃ s, E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a' ∘
+          permField (GaugeGroup.LieSpace P.setting.hG) (translateBond s) 1 =ᶠ[𝓝 0]
+      E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a :=
+  hE.isInvariant.exists_cellTotal_translate h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁) a a'
+
+/-- Special case of `RegularFamily.IsInvariant.norm_polarisationPairMoment_cellTotal_le`. -/
+theorem norm_polarisationPairMoment_cellTotal_le
+    (h𝕋 : IsCellTorus P P₀ K hr he R hj) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+      E₀ κ) {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ}
+    (hN : HasNearBounds c E.toTermFamily r₁ A κ₁ δ)
+    (hκ₁ : 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ₁) {ρ : ℝ} (hρ : 0 < ρ) (hρδ : 2 * ρ ≤ δ)
+    (hρM : 2 * ρ * C.M ≤ 1)
+    (hF : ∀ s, E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) ∘
+          permField (GaugeGroup.LieSpace P.setting.hG) (translateBond s) 1 =ᶠ[𝓝 0]
+      E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj))
+    (a : (C.pi (j + 1) hj).Idx) (μ ν κ' l : Fin 4) :
+    ‖polarisationPairMoment (E.cellTotal (C.spacing 0 : ℂ) P.setting.hG
+        (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj) a) μ ν κ' l‖ ≤
+      (C.M : ℝ) ^ 4 * (‖polarisationMoment (E.torusTotal (C.spacing 0 : ℂ) P.setting.hG
+          (torusMovedMinimiser hr P.setting.hG C.toScales e he R K.a₀v K.a₁v j hj)) μ ν κ' l‖ +
+        N * kernelDecayConst ρ * (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) *
+          expMoment 4 2 (ρ / 2)) :=
+  hE.isInvariant.norm_polarisationPairMoment_cellTotal_le h𝕋
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L hj hα₀ hα₁)
+    hN hκ₁ hρ hρδ hρM hF a μ ν κ' l
+
+end RegularFamily.IsRegular
+
 end Cell
 
 end WilsonLoop

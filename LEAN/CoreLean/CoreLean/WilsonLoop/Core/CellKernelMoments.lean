@@ -183,6 +183,42 @@ theorem RegularFamily.IsInvariant.exists_norm_pairMoment_partialKernel_le [Compa
     (h₁.trans ?_)
   exact mul_le_mul_of_nonneg_left (add_le_add_left (hη μ ν κ' l) _) (by positivity)
 
+/-- Special case of `RegularFamily.IsInvariant.exists_norm_pairMoment_partialKernel_le`. -/
+theorem RegularFamily.IsRegular.exists_norm_pairMoment_partialKernel_le [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] (hsimple : G.IsSimple) (hG : G.LieInput) :
+    ∃ C_G : ℝ, 0 < C_G ∧ ∀ {C : CubeSystem} {j : ℕ} {hj : j + 1 ≤ C.k} {P : PairSpaceParams N C G}
+      {P₀ : DerivedConstants hG C.L} {r : ℝ} {hr : G.IsLogRadius r} {L : ℕ}
+      {K : MinimiserConstants G r L} {e : ℕ} {he : e ≤ C.mT} {R : ℕ} [NeZero R]
+      {E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj)} {α₀ α₁ E₀ κ : ℝ},
+      IsCellTorus P P₀ K hr he R hj →
+      0 < α₀ → 0 < α₁ →
+      E.IsRegular G (fun X ↦ pairSpace P (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ →
+      ∀ {c : ZoneChart C.seqDom P.setting.pair univ (j + 1) hj} {r₁ A κ₁ δ : ℝ},
+      HasNearBounds c E.toTermFamily r₁ A κ₁ δ → 2 ^ 9 * (6 * Real.log 2 + 1) + 3 ≤ κ₁ →
+      ∀ {ρ : ℝ}, 0 < ρ → 2 * ρ ≤ δ → 2 * ρ * C.M ≤ 1 →
+      (∀ s, E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj) ∘
+            permField (GaugeGroup.LieSpace hG) (translateBond s) 1 =ᶠ[𝓝 0]
+        E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj)) →
+      ∀ {η : ℝ}, (∀ μ ν κ' l, ‖polarisationMoment (E.torusTotal (C.spacing 0 : ℂ) hG
+          (torusMovedMinimiser hr hG C.toScales e he R K.a₀v K.a₁v j hj)) μ ν κ' l‖ ≤ η) →
+      ∀ a : (C.pi (j + 1) hj).Idx,
+        ∃ T : LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) →
+            LBond (zoneT C.seqDom P.setting.pair univ (j + 1) hj) → ℂ,
+          HasTraceCoefficients (partialForm C.seqDom c E.toTermFamily
+            (C.cellDomains hj
+              (siteBox ((C.pi (j + 1) hj).centre a) C.halfRadius) ((C.pi (j + 1) hj).sites a))) T ∧
+          IsCellKernel (partialKernel T (C.cellPoint hj a)) (C_G * (C.M : ℝ) ^ 4 * A) ρ ∧
+          ∀ μ κ' ν l, ‖pairMoment (partialKernel T (C.cellPoint hj a)) μ κ' ν l‖ ≤
+            (C.M : ℝ) ^ 4 * (η + N * kernelDecayConst ρ *
+              (A * Real.exp (-(((C.pi (j + 1) hj).num : ℝ) / 4 - 3))) * expMoment 4 2 (ρ / 2)) +
+            10 * ((C.cellNum (j + 1) : ℝ) + 2) ^ 13 * (C_G * (C.M : ℝ) ^ 4 * A *
+              Real.exp (-ρ * ((C.cellNum (j + 1) : ℝ) / 2 - 2))) :=
+  let ⟨C_G, hC_G, H⟩ := IsInvariant.exists_norm_pairMoment_partialKernel_le hsimple hG
+  ⟨C_G, hC_G, fun h𝕋 hα₀ hα₁ hE ↦ H h𝕋 hE.isInvariant
+    (hasSmallFields_pairSpace h𝕋.good h𝕋.same h𝕋.le_L _ hα₀ hα₁)⟩
+
 end WilsonLoop
 
 end CoreLean

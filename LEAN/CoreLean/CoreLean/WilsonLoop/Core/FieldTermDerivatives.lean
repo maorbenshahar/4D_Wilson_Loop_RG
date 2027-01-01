@@ -206,6 +206,39 @@ theorem norm_iteratedFDeriv_two_fieldTerm_le (h : HasRealFieldBounds Q hj E ρ E
 
 end HasRealFieldBounds
 
+/-! ### The fields with values in `𝔤ᶜ` -/
+
+namespace HasFieldBounds
+
+/-- Special case of `HasRealFieldBounds.fderiv_fieldTerm_zero`. -/
+theorem fderiv_fieldTerm_zero (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hsimple : SimpleLie hG) (y : Site (nn (hS S) S.mT S.k j)) {X : Set (Tor (ellT S.L S.mT))}
+    (hX : X ∈ polDomains S hj (levelPoint S j y)) :
+    fderiv ℂ (fieldTerm hG E X (levelPoint S j y)) 0 = 0 :=
+  h.hasRealFieldBounds.fderiv_fieldTerm_zero hρ hsimple y hX
+
+/-- Special case of `HasRealFieldBounds.iteratedFDeriv_two_fieldTerm_gradient`. -/
+theorem iteratedFDeriv_two_fieldTerm_gradient (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (hsimple : SimpleLie hG) (y : Site (nn (hS S) S.mT S.k j)) {X : Set (Tor (ellT S.L S.mT))}
+    (hX : X ∈ polDomains S hj (levelPoint S j y))
+    (lam : Site (SequenceAverages.N0 S) → G.lieCSubmodule hG)
+    (A : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG) :
+    iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0
+      ![fun μ x ↦ lam (x + unit _ μ) - lam x, A] = 0 :=
+  h.hasRealFieldBounds.iteratedFDeriv_two_fieldTerm_gradient hρ hsimple y hX lam A
+
+/-- Special case of `HasRealFieldBounds.norm_iteratedFDeriv_two_fieldTerm_le`. -/
+theorem norm_iteratedFDeriv_two_fieldTerm_le (h : HasFieldBounds Q hj E ρ E₀ κ) (hρ : 0 < ρ)
+    (y : Site (nn (hS S) S.mT S.k j)) {X : Set (Tor (ellT S.L S.mT))}
+    (hX : X ∈ polDomains S hj (levelPoint S j y))
+    (A B : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG) :
+    ‖iteratedFDeriv ℂ 2 (fieldTerm hG E X (levelPoint S j y)) 0 ![A, B]‖ ≤
+      4 * (E₀ * Real.exp (-κ * linearSize S j X)) / ρ ^ 2 *
+        (xNorm hG X j Q.βd A * xNorm hG X j Q.βd B) :=
+  h.hasRealFieldBounds.norm_iteratedFDeriv_two_fieldTerm_le hρ y hX A B
+
+end HasFieldBounds
+
 end WilsonLoop
 
 end CoreLean

@@ -65,6 +65,34 @@ private theorem energy_le_of_large {e Cb c₁ K₁ T M n x y X Y w z : ℝ} (hT 
 
 namespace DensityConstants
 
+/-- **A family less its counterterm is regular at the small fields** (Core `lem:cell-energy`): its
+terms are holomorphic, bounded and gauge invariant at the pairs of the fields with `‖𝐀‖_X ≤ ρ`, with
+the bound `A E₀`. The numbers `ρ` and `A` depend on `L`, the numbers `P₀`, `M`, `α₀`, `α₁`, `κ` and
+`K₉` only. -/
+theorem exists_hasFieldBounds_subAction {L : ℕ} (hL : 28 ≤ L)
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {α₀ α₁ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) (K₉ : ℝ) :
+    ∃ ρ > (0 : ℝ), ∃ A ≥ (0 : ℝ), ∀ C : CubeSystem, C.L = L → C.eM = eM →
+      ∀ (c : DensityConstants C G), c.minimiser.IsMinimalOrbit c.hr c.hG →
+      ∀ Pp : PairSpaceParams N C G, Pp.setting.consts.SameNumbers P₀ → Pp.βd ≤ P₀.βb →
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (E : RegularFamily N (C.pi (j + 1) hj) (C.cells (j + 1) hj))
+        {E₀ : ℝ},
+        E.IsRegular G (fun X ↦ pairSpace Pp (j + 1) ((C.pi (j + 1) hj).unionSites X) α₀ α₁ α₀)
+          E₀ κ →
+      ∀ {ℓr β : ℝ}, 0 ≤ ℓr → c.IsRefCoeff K₉ ℓr hj E E₀ β →
+        HasFieldBounds Pp.setting.pair hj (E.subAction β).toTermFamily ρ (A * E₀) κ := by
+  by_cases hodd : Odd L
+  swap
+  · exact ⟨1, one_pos, 0, le_rfl, fun C hC ↦ absurd (hC ▸ C.odd_L) hodd⟩
+  obtain ⟨α, hα, -, A, hA, H⟩ := exists_isRegular_subAction hL hP₀ eM hα₀ hα₁ hκ K₉
+  obtain ⟨a, c₀, ha, hc₀, H'⟩ := exists_hasFieldBounds_toTermFamily (G := G) _
+    (SeqDom.torus L hodd (by omega)) P₀ hP₀
+  refine ⟨c₀ * min (min α a) (min α₁ a), by positivity, A, hA, ?_⟩
+  intro C hCL hCM c hc Pp hPp hβd j hj E E₀ hE ℓr β hℓ hβ
+  exact H' Pp hCL hPp (hCL ▸ hL) hj _ (lt_min hα ha) (lt_min hα₁ ha) (min_le_right _ _)
+    (min_le_right _ _) ((H C hCL hCM c hc Pp hPp hβd hj E hE hℓ hβ).mono fun X ↦
+      pairSpace_mono (min_le_left _ _) (min_le_left _ _) (min_le_left _ _))
+
 /-- **The energy of a cell is at most `C M⁴ n² E₀ a_{j+1}⁴ |F|²`**, `n = ℓ_𝕋/a_{j+1}` (Core
 `lem:cell-energy` on the tori with a bounded `n`). The number `C` depends on `L`, the numbers `P₀`,
 `M`, the radius `ρ₀`, `κ` and `K₉` only, not on the step or on the torus. -/

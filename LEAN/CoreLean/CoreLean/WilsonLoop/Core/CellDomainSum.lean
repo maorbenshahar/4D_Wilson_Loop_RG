@@ -98,6 +98,18 @@ theorem HasRealFieldBounds.norm_fieldForm_sub_le_card_mul (h : HasRealFieldBound
   rw [nsmul_eq_mul]
   ring
 
+/-- Special case of `HasRealFieldBounds.norm_fieldForm_sub_le_card_mul`. -/
+theorem HasFieldBounds.norm_fieldForm_sub_le_card_mul (h : HasFieldBounds Q hj E ρ E₀ κ)
+    (hρ : 0 < ρ) (hE₀ : 0 ≤ E₀) (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ)
+    (hD : ∀ y, D y ⊆ polDomains S hj (levelPoint S j y))
+    {T : Finset (Site (nn (hS S) S.mT S.k j))} (hT : ∀ y ∉ T, D y = ∅)
+    {A B : Fin 4 → Site (SequenceAverages.N0 S) → G.lieCSubmodule hG} {w : ℝ} (hw : 0 ≤ w)
+    (hAB : ∀ y, ∀ X ∈ D y, xNorm hG X j Q.βd (A - B) *
+      (2 * xNorm hG X j Q.βd B + xNorm hG X j Q.βd (A - B)) ≤ w * Real.exp (linearSize S j X)) :
+    ‖fieldForm hG E D A A - fieldForm hG E D B B‖ ≤
+      T.card * domainSumBound * (4 * E₀ / ρ ^ 2) * w :=
+  h.hasRealFieldBounds.norm_fieldForm_sub_le_card_mul hρ hE₀ hκ hD hT hw hAB
+
 end Sum
 
 /-! ### The domains of a cell -/
@@ -473,6 +485,36 @@ theorem RegularFamily.norm_fieldForm_halfRadius_sub_cellEnergy_le
       ((hsup.1 _ k).trans ((hW _).1 hZΛ)))
   refine (pow_le_pow_left₀ (xNorm_nonneg _ _ _ _ _) hx 2).trans ?_
   linarith [mul_le_mul_of_nonneg_left hfar (show 0 ≤ (√N + K) ^ 2 * t ^ 2 by positivity)]
+
+/-- Special case of `HasRealFieldBounds.norm_fieldForm_sub_le_cell`. -/
+theorem HasFieldBounds.norm_fieldForm_sub_le_cell {E : TermFamily (N := N) C.seqDom}
+    (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hE₁ : 0 ≤ E₁)
+    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ) {Λ : Finset (Site C.size)}
+    {A B : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG} {w : ℝ} (hw : 0 ≤ w)
+    (hAB : ∀ Z : Finset (C.pi (j + 1) hj).Idx, b ∈ Z → Cubes.IsConn Z →
+      (C.pi (j + 1) hj).unionSites Z ⊆ Λ →
+      xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd (A - B) *
+        (2 * xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd B +
+          xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd
+            (A - B)) ≤ w * Real.exp ((C.pi (j + 1) hj).linSize Z)) :
+    ‖fieldForm hG E (C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b)) A A -
+        fieldForm hG E (C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b)) B B‖ ≤
+      C.M ^ 4 * domainSumBound * (4 * E₁ / ρ ^ 2) * w :=
+  h.hasRealFieldBounds.norm_fieldForm_sub_le_cell hρ hE₁ hκ hw hAB
+
+/-- Special case of `HasRealFieldBounds.norm_fieldForm_cellDomains_sub_le`. -/
+theorem HasFieldBounds.norm_fieldForm_cellDomains_sub_le {E : TermFamily (N := N) C.seqDom}
+    (h : HasFieldBounds Q hj E ρ E₁ κ) (hρ : 0 < ρ) (hE₁ : 0 ≤ E₁)
+    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 1 ≤ κ) {Λ Λ' : Finset (Site C.size)} (hΛ : Λ' ⊆ Λ)
+    {A : Fin 4 → Site (SequenceAverages.N0 C.seqDom) → G.lieCSubmodule hG} {w : ℝ} (hw : 0 ≤ w)
+    (hA : ∀ Z : Finset (C.pi (j + 1) hj).Idx, b ∈ Z → Cubes.IsConn Z →
+      (C.pi (j + 1) hj).unionSites Z ⊆ Λ → ¬(C.pi (j + 1) hj).unionSites Z ⊆ Λ' →
+      xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites Z)) (j + 1) Q.βd A ^ 2 ≤
+        w * Real.exp ((C.pi (j + 1) hj).linSize Z)) :
+    ‖fieldForm hG E (C.cellDomains hj Λ ((C.pi (j + 1) hj).sites b)) A A -
+        fieldForm hG E (C.cellDomains hj Λ' ((C.pi (j + 1) hj).sites b)) A A‖ ≤
+      C.M ^ 4 * domainSumBound * (4 * E₁ / ρ ^ 2) * w :=
+  h.hasRealFieldBounds.norm_fieldForm_cellDomains_sub_le hρ hE₁ hκ hΛ hw hA
 
 end Cell
 

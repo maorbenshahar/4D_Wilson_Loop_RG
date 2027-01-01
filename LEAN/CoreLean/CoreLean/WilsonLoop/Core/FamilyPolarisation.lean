@@ -416,14 +416,13 @@ end HasNearBounds
 /-! ### The families of a cube system -/
 
 /-- **Core `prop:polarisation`(i) for the families of a cube system which are regular at the small
-fields**: with a
-number `δ > 0`, which depends on the numbers `P₀` of the derived configurations only, for every
-block size `M = L^{m₀}` and every `ρ₀ > 0` there is a number `C₉` such that `C₉` and `δ₄ = ¼
-min{δ, M⁻¹}` are constants of `prop:polarisation`(i) (`IsPolarisationConstants`) for the families
-with the radius `ρ₀` (`RegularFamily.IsSmallRegular`) and any rate `κ ≥ κ₁`: the total of a family
-with the bound `E₀` at the minimal configurations `U_{j+1}(e^{iB})` of the torus has `‖Π(b, b')‖ ≤
-C₉ E₀ e^{−δ₄|b'₋ − b₋|_∞}`. The numbers do not depend on the torus, the scale, the family or the
-numbers of `thm:minimiser`; `C₉` depends on `M`, through `δ₄` only. -/
+fields**: with a number `δ > 0`, which depends on the numbers `P₀` of the derived configurations
+only, for every block size `M = L^{m₀}` and every `ρ₀ > 0` there is a number `C₉` such that `C₉` and
+`δ₄ = ¼ min{δ, M⁻¹}` are constants of `prop:polarisation`(i) (`IsPolarisationConstants`) for the
+families with the radius `ρ₀` (`RegularFamily.IsSmallRegular`) and any rate `κ ≥ κ₁`: the total of a
+family with the bound `E₀` at the minimal configurations `U_{j+1}(e^{iB})` of the torus has
+`‖Π(b, b')‖ ≤ C₉ E₀ e^{−δ₄|b'₋ − b₋|_∞}`. The numbers do not depend on the torus, the scale, the
+family or the numbers of `thm:minimiser`; `C₉` depends on `M`, through `δ₄` only. -/
 theorem exists_isPolarisationConstants_of_isSmallRegular [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (hG : G.LieInput) (R₀ : SeqDom) (P₀ : DerivedConstants hG R₀.L)
     (hP₀ : P₀.Good) :

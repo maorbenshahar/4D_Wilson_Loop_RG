@@ -178,6 +178,39 @@ theorem IsInvariant.sumIn_act (hE : E.IsInvariant G 𝔘) (hd : c.side ∣ π.si
   · obtain ⟨hX, hz, hXΛ⟩ := Finset.mem_filter.1 hX
     exact (hE.apply_ofCurrent_act hd ha hG hk hU hX (hΛ.mono hXΛ) hz hz' (h₁ _) (h₂ _) (h₃ _)).symm
 
+variable {E₀ κ : ℝ}
+
+/-- Special case of `RegularFamily.IsInvariant.apply_ofCurrent_act`. -/
+theorem IsRegular.apply_ofCurrent_act (hE : E.IsRegular G 𝔘 E₀ κ) (hd : c.side ∣ π.side) {a : ℂ}
+    (ha : a.im = 0) (hG : G.LieInput) {k : LatticeSymm π.num} (hk : ∀ μ, k.sign μ = true)
+    {U : Config N n} (hU : LatticeKappa.IsGField G U) {X : Finset π.Idx}
+    (hX : X ∈ Cubes.domains π.num) (hfit : FitsHalfTorus (π.unionSites X)) {z z' : c.Idx}
+    (hz : z ∈ c.pointsIn (π.unionSites X))
+    (hz' : c.centre z' = (π.liftSymm k).site (c.centre z))
+    (h₁ : PairOn.ofCurrent a hG (π.unionSites X) U ∈ 𝔘 X)
+    (h₂ : PairOn.ofCurrent a hG (π.unionSites (X.image (LatticeSymm.coordPerm k.perm).site))
+      (AverageHolo.act (π.liftSymm (.coordPerm k.perm))⁻¹.bond U) ∈ 𝔘 _)
+    (h₃ : PairOn.ofCurrent a hG (π.unionSites (X.image k.site))
+      (AverageHolo.act (π.liftSymm k)⁻¹.bond U) ∈ 𝔘 _) :
+    E (X.image k.site) (PairOn.ofCurrent a hG _ (AverageHolo.act (π.liftSymm k)⁻¹.bond U)) z' =
+      E X (PairOn.ofCurrent a hG _ U) z :=
+  hE.isInvariant.apply_ofCurrent_act hd ha hG hk hU hX hfit hz hz' h₁ h₂ h₃
+
+/-- Special case of `RegularFamily.IsInvariant.sumIn_act`. -/
+theorem IsRegular.sumIn_act (hE : E.IsRegular G 𝔘 E₀ κ) (hd : c.side ∣ π.side) {a : ℂ}
+    (ha : a.im = 0) (hG : G.LieInput) {k : LatticeSymm π.num} (hk : ∀ μ, k.sign μ = true)
+    {U : Config N n} (hU : LatticeKappa.IsGField G U)
+    (h₁ : ∀ X, PairOn.ofCurrent a hG (π.unionSites X) U ∈ 𝔘 X)
+    (h₂ : ∀ X, PairOn.ofCurrent a hG (π.unionSites X)
+      (AverageHolo.act (π.liftSymm (.coordPerm k.perm))⁻¹.bond U) ∈ 𝔘 X)
+    (h₃ : ∀ X, PairOn.ofCurrent a hG (π.unionSites X)
+      (AverageHolo.act (π.liftSymm k)⁻¹.bond U) ∈ 𝔘 X)
+    {Λ : Finset (Site n)} (hΛ : FitsHalfTorus Λ) {z z' : c.Idx}
+    (hz' : c.centre z' = (π.liftSymm k).site (c.centre z)) :
+    E.sumIn a hG (Λ.image (π.liftSymm k).site) (AverageHolo.act (π.liftSymm k)⁻¹.bond U) z' =
+      E.sumIn a hG Λ U z :=
+  hE.isInvariant.sumIn_act hd ha hG hk hU h₁ h₂ h₃ hΛ hz'
+
 end RegularFamily
 
 end WilsonLoop

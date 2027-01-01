@@ -290,7 +290,7 @@ theorem StepFrame.exists_isSmallRegular_of_isCoefficient (hG : G.LieInput) (R₀
   have hx : ∀ X : Finset (C.pi (j + 1) hj).Idx, ∀ᶠ A in 𝓝 (0 : Form1 N C.size),
       xNorm (S := C.seqDom) hG (C.toTorus ((C.pi (j + 1) hj).unionSites X)) (j + 1) Φ.Pd.βd (L A) <
         c * min (min Φ.c.ᾱ₀ Φ.c.ᾱ₁) a := fun X ↦ hL₀.eventually <|
-    eventually_xNorm_lt Φ.Pd.βd_pos.le Φ.Pd.βd_lt_one.le 
+    eventually_xNorm_lt Φ.Pd.βd_pos.le Φ.Pd.βd_lt_one.le
       (((xNorm_isSupOf hG _ _ _).2 0 0 le_rfl fun _ ↦ by simp).trans_lt hr)
   have hmem : ∀ X : Finset (C.pi (j + 1) hj).Idx, ∀ᶠ A in 𝓝 (0 : Form1 N C.size),
       (∀ μ x, A μ x ∈ G.lieC) → X ∈ Cubes.domains (C.pi (j + 1) hj).num →

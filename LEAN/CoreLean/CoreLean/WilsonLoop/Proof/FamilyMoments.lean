@@ -121,11 +121,10 @@ private theorem norm_sub_counterterm_le {M MA T b : ℂ} {β A E₀ Cβ Cac K₉
 /-- **The second moments of the polarisation of a family less its counterterm vanish** (Core
 `lem:cell-energy`, the proof, "The moments"): for a simple group there are numbers `C_m` and
 `δ_m > 0`, which depend on `L`, the numbers `P₀`, the block size `M`, the radius `ρ₀` and `K₉` only,
-such that for every covariant family `𝐄` which is
-regular at the small fields (`RegularFamily.IsSmallRegular`) with the bound `E₀` and every
-coefficient `β` of it with the reference length `ℓ_r`, the second moments of the polarisation of the
-total of `𝐄 − β 𝒜` at the minimal configurations are at most
-`C_m E₀ (e^{−δ_m ℓ_𝕋/a_{j+1}} + e^{−δ_m ℓ_r/a_{j+1}})`. -/
+such that for every covariant family `𝐄` which is regular at the small fields
+(`RegularFamily.IsSmallRegular`) with the bound `E₀` and every coefficient `β` of it with the
+reference length `ℓ_r`, the second moments of the polarisation of the total of `𝐄 − β 𝒜` at the
+minimal configurations are at most `C_m E₀ (e^{−δ_m ℓ_𝕋/a_{j+1}} + e^{−δ_m ℓ_r/a_{j+1}})`. -/
 theorem exists_norm_polarisationMoment_subAction_le (hsimple : G.IsSimple) {L : ℕ} (hL : 28 ≤ L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {ρ₀ : ℝ}
     (hρ₀ : 0 < ρ₀) (K₉ : ℝ) :

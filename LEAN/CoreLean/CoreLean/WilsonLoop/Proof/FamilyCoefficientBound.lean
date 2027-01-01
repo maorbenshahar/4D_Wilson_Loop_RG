@@ -96,10 +96,9 @@ theorem exists_isSmallRegular_of_isRegular {L : ℕ} (hL : 28 ≤ L)
     H Pp hC hPp (hC ▸ hL) hα₀ hα₁ hE⟩
 
 /-- **The coefficient of a family which is regular at the small fields is at most a multiple of its
-bound** (Core
-`prop:polarisation`(i) with `eq:coefficient`): `|β(𝐄)| ≤ C_β E₀`, with a number `C_β` which depends
-on `L`, the numbers `P₀`, the block size `M` and the radius `ρ₀`, not on the torus, the scale, the
-family or its rate `κ ≥ κ₁`. -/
+bound** (Core `prop:polarisation`(i) with `eq:coefficient`): `|β(𝐄)| ≤ C_β E₀`, with a number `C_β`
+which depends on `L`, the numbers `P₀`, the block size `M` and the radius `ρ₀`, not on the torus,
+the scale, the family or its rate `κ ≥ κ₁`. -/
 theorem exists_norm_familyCoeff_le_of_isSmallRegular {L : ℕ} (hL : 28 ≤ L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace L} (hP₀ : P₀.Good) (eM : ℕ) {ρ₀ : ℝ}
     (hρ₀ : 0 < ρ₀) :

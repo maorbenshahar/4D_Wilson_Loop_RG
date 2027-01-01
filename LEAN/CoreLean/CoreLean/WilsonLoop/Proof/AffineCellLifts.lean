@@ -253,6 +253,48 @@ theorem IsNearRegular.cellEnergy_eq_sum_affineCellTerm {hj : j ≤ C.k}
     E.sum_cellLifts_affineCellTerm hG _ o F F Subset.rfl hR hR']
   simp only [h₀, mixedAffineForm_self]
 
+/-- Special case of `RegularFamily.cellEnergy_eq_sub_action`. -/
+theorem IsRegular.cellEnergy_eq_sub_action {hj : j ≤ C.k}
+    {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
+    (h32 : 32 * (C.pi j hj).side ≤ C.size) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (β : ℝ)
+    (Q : Finset (Site C.size)) {b : (C.pi j hj).Idx} {o : Site C.size}
+    (ho : o ∈ (C.pi j hj).sites b) {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lieC)
+    (hs : ∀ μ ν, F ν μ = -F μ ν) :
+    E.cellEnergy (C.spacing 0) P.setting.hG β Q ((C.pi j hj).sites b) o F =
+      E.cellEnergy (C.spacing 0) P.setting.hG 0 Q ((C.pi j hj).sites b) o F -
+        (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
+          ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
+  have hA (μ x) : constCurvatureForm (C.spacing 0) o F μ x ∈ G.lieC := by
+    rw [constCurvatureForm_eq_linExp]
+    exact linExp_crdAt_mem P.setting.hG
+      (fun κ ↦ (G.lieCSubmodule P.setting.hG).smul_mem _ (hF κ μ)) x
+  have hc := ((hE.analyticAt_cellSum_expMul hP₀ hP hL hα₀ hα₁ 0 Q ((C.pi j hj).sites b) hA
+    ).contDiffAt (n := 2)).restrict_scalars ℝ
+  rw [← Complex.ofReal_zero] at hc
+  exact E.cellEnergy_eq_sub_action h32 β Q ho hs
+    (hc.comp (0 : ℝ) Complex.ofRealCLM.contDiff.contDiffAt)
+
+/-- Special case of `RegularFamily.IsNearRegular.cellEnergy_eq_sum_affineCellTerm`. -/
+theorem cellEnergy_eq_sum_affineCellTerm (hsimple : G.IsSimple) (hL : 28 ≤ C.L)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hj : j ≤ C.k)
+    (h32 : 32 * (C.pi j hj).side ≤ C.size)
+    {E : RegularFamily N (C.pi j hj) (C.cells j hj)} (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (β : ℝ) (b o : Fin 4 → ℤ) (ho : (fun μ ↦ ↑(o μ)) ∈ (C.pi j hj).sites (fun μ ↦ b μ)) {R : ℕ}
+    (hR : (C.pi j hj).num / 4 ≤ R) (hR' : 2 * R < (C.pi j hj).num)
+    {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lie) (hs : ∀ μ ν, F ν μ = -F μ ν) :
+    E.cellEnergy (C.spacing 0) P.setting.hG β
+        (siteBox ((C.pi j hj).centre fun μ ↦ b μ) (C.size / 4))
+        ((C.pi j hj).sites fun μ ↦ b μ) (fun μ ↦ ↑(o μ)) F =
+      ∑ X ∈ (C.pi j hj).cellLifts b R (siteBox ((C.pi j hj).centre fun μ ↦ b μ) (C.size / 4)),
+        E.affineCellTerm P.setting.hG (C.spacing 0) b o F F X -
+      (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) :=
+  (hE.isNearRegular hsimple (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj)
+    ).cellEnergy_eq_sum_affineCellTerm h32 β b o ho hR hR' hF hs
+
 end RegularFamily
 
 end CoreLean.WilsonLoop

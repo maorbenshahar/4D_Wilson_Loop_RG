@@ -218,10 +218,10 @@ theorem exists_isCellKernel_subAction (hsimple : G.IsSimple) {L : ℕ} (hL : 28 
 /-- **The energy of a cell at data which are affine near its centre** (Core `lem:cell-energy`, the
 proof, "The data of the affine field"): for a simple group there are numbers `C_b` and `δ_b > 0`,
 which depend on `L`, the numbers `P₀`, the block size `M`, the radius `ρ₀`, `κ` and `K₉` only, such
-that for every covariant family `𝐄` which is
-regular at the small fields (`RegularFamily.IsSmallRegular`) with the bound `E₀`, every coefficient
-`β` of it with the reference length `ℓ_r`, every cell `a` with the centre `p` and all real data `B`
-with `‖B‖ ≤ N b`, `N = ℓ_𝕋/a_{j+1}`, and
+that for every covariant family `𝐄` which is regular at the small fields
+(`RegularFamily.IsSmallRegular`) with the bound `E₀`, every coefficient `β` of it with the reference
+length `ℓ_r`, every cell `a` with the centre `p` and all real data `B` with `‖B‖ ≤ N b`,
+`N = ℓ_𝕋/a_{j+1}`, and
 
 `B_μ(p + x) = g_μ + ∑_κ n_κ(x) F_{κμ}`, `‖g_μ‖ ≤ N b`, `‖F_{κμ}‖ ≤ b`,
 

@@ -14,11 +14,11 @@ public import CoreLean.WilsonLoop.Proof.FrameSmallRegular
 # The cell identity in infinite volume
 
 Supplement `lem:cell-identity`(iii), for the families which are regular near the trivial pair, and
-for the regular terms of the first kind. On each torus the
-sum of the affine Hessians over the domains near a cell is the Hessian of the action, multiplied by
-the coefficient of the family, up to the energy of Core `lem:cell-energy`. Along the covers the
-energy tends to zero. The terms of the domains in a box about the cell do not change, and the
-domains which leave the box have an exponentially small sum.
+for the regular terms of the first kind. On each torus the sum of the affine Hessians over the
+domains near a cell is the Hessian of the action, multiplied by the coefficient of the family, up to
+the energy of Core `lem:cell-energy`. Along the covers the energy tends to zero. The terms of the
+domains in a box about the cell do not change, and the domains which leave the box have an
+exponentially small sum.
 
 ## Main statements
 
@@ -174,8 +174,10 @@ end
 
 /-- **The contribution of a domain to a cell is symmetric in the two curvatures** (Supplement, the
 proof of `lem:cell-identity`(iii)): the terms are analytic near the trivial pair. -/
-theorem IsNearRegular.affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid n}
-    {E : RegularFamily N π c} {hG : G.LieInput} {a : ℝ} (hE : E.IsNearRegular hG (a : ℂ))
+theorem affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid n} {E : RegularFamily N π c}
+    {hG : G.LieInput} {a : ℝ}
+    (hE : ∀ X ∈ Cubes.domains π.num, ∀ z ∈ c.pointsIn (π.unionSites X),
+      AnalyticAt ℂ (fun v : NearForms n hG ↦ E X (nearChart hG (a : ℂ) (π.unionSites X) v) z) 0)
     (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat) (X : Finset (Fin 4 → ℤ)) :
     E.affineCellTerm hG a b o F F' X = E.affineCellTerm hG a b o F' F X := by
   unfold affineCellTerm
@@ -189,7 +191,28 @@ theorem IsNearRegular.affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid 
     rw [CubeGrid.mem_pointsIn, CubeGrid.mem_unionSites,
       CubeGrid.mem_sites.1 (CubeGrid.mem_pointsIn.1 hz)]
     exact hY.2
-  exact ((hE.analyticAt _ hY.1 z hz').contDiffAt (n := 2)).isSymmSndFDerivAt (by simp) _ _
+  exact ((hE _ hY.1 z hz').contDiffAt (n := 2)).isSymmSndFDerivAt (by simp) _ _
+
+/-- Special case of `RegularFamily.affineCellTerm_comm`. -/
+theorem IsNearRegular.affineCellTerm_comm {n : ℕ} [NeZero n] {π c : CubeGrid n}
+    {E : RegularFamily N π c} {hG : G.LieInput} {a : ℝ} (hE : E.IsNearRegular hG (a : ℂ))
+    (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat) (X : Finset (Fin 4 → ℤ)) :
+    E.affineCellTerm hG a b o F F' X = E.affineCellTerm hG a b o F' F X :=
+  RegularFamily.affineCellTerm_comm hE.analyticAt b o F F' X
+
+/-- Special case of `RegularFamily.affineCellTerm_comm`. -/
+theorem IsRegular.affineCellTerm_comm [NeZero N] [CompactSpace G.carrier]
+    [ConnectedSpace G.carrier] {C : CubeSystem} {P : PairSpaceParams N C G}
+    {P₀ : DerivedConstants P.setting.hG C.L} {j : ℕ} {hj : j ≤ C.k} {α₀ α₁ E₀ κ : ℝ}
+    {E : RegularFamily N (C.pi j hj) (C.cells j hj)}
+    (hE : E.IsRegular G (fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) E₀ κ)
+    (hP₀ : P₀.Good) (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L)
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) (b o : Fin 4 → ℤ) (F F' : Fin 4 → Fin 4 → Mat)
+    (X : Finset (Fin 4 → ℤ)) :
+    E.affineCellTerm P.setting.hG (C.spacing 0) b o F F' X =
+      E.affineCellTerm P.setting.hG (C.spacing 0) b o F' F X :=
+  RegularFamily.affineCellTerm_comm (fun X hX _ hz ↦ hE.analyticAt_nearChart_term hX hz
+    (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj X)) b o F F' X
 
 end RegularFamily
 
