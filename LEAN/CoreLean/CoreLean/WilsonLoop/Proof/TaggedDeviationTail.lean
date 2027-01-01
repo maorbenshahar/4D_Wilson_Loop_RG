@@ -13,6 +13,9 @@ import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.Indicator
 
 * `DressedLoopForm.summable_and_tsum_tailCoeff_le_of_enhanced` proves the summability and
   real tail bound of [WL] `eq:new-tail` for a selected family of groups made at a traversal.
+* `FullDressedLoopForm.tsum_productionMadeWeight_stepGroups_le_of_witness` and
+  `FullDressedLoopForm.summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness` give the
+  production and tail estimates with one suitable witness per selected tag.
 * `FullDressedLoopForm.tsum_productionMadeWeight_stepGroups_le` bounds the enhanced sum
   with the recorded size at a traversal or cube.
 * `FullDressedLoopForm.summable_and_tsum_tailCoeff_le_of_stepGroups` applies this to the
@@ -192,21 +195,9 @@ theorem tsum_productionMadeWeight_stepGroups_le_of_witness [Finite κ]
     ∑' W, P.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionMadeWeight c W) W ≤
         ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
-  let T := {A : StepGroup u.label.ord_le F Z |
-    H.θ (pack A) ≤ c.ν * A.toInsertionGroup.size C.M / 16 ∧
-    H.madeSize (pack A) ≤
-      ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)}
-  refine DressedLoopForm.tsum_taggedProduction_le_of_surjOn (p := p) (pack := pack) (T := T)
-    (θ := fun A ↦ H.θ (pack A)) (S := fun A ↦ H.madeSize (pack A)) hγ hr ?_ hB
-    (fun _ _ hA ↦ hA.1) (fun _ _ hA ↦ hA.2) ?_
-  · intro W hW
-    obtain ⟨A, hA, rfl, hbounds⟩ := hcov W hW
-    have hsize : (pack A).2.size = A.toInsertionGroup.size C.M := by rw [hpack A]; rfl
-    rw [hsize] at hbounds
-    exact ⟨A, ⟨hA, hbounds⟩, rfl⟩
-  · intro A _ _
-    rw [H.productionMadeWeight_eq]
-    exact (DressedLoopForm.weightedSize_toTaggedGroup H.toDressedLoopForm c r A _ (hpack A)).le
+  simp_rw [H.productionMadeWeight_eq c]
+  exact DressedLoopForm.tsum_taggedProduction_le_of_witness H.toDressedLoopForm H.madeSize
+    hγ hr hpack hcov hB
 
 /-- [WL] `prop:new-deviation`, `eq:new-tail`. The real tail coefficients on `P` are summable
 and obey the tail bound at every threshold. Assume `1 ≤ Λ`, `exp ν ≤ 2`, nonnegative `x`
@@ -287,8 +278,8 @@ theorem tsum_productionMadeWeight_stepGroups_le [Finite κ]
         ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)) :
     ∑' W, P.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionMadeWeight c W) W ≤
-        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
-  exact tsum_productionMadeWeight_stepGroups_le_of_witness hγ hr hpack
+        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) :=
+  tsum_productionMadeWeight_stepGroups_le_of_witness hγ hr hpack
     (exists_production_witness_of_forall hpack hcov hθ hS) hB
 
 /-- [WL] `eq:new-tail` for the ordinary groups of the proposed form, with `S` read at
@@ -320,8 +311,8 @@ theorem summable_and_tsum_tailCoeff_le_of_stepGroups [Fintype κ] {π : ∀ i, U
         ENNReal.ofReal (x * Real.exp (H.θ W)) * H.madeSize W) :
     Summable (P.indicator (H.tailCoeff c)) ∧
     ∀ r : ℕ, (∑' W, {W | W ∈ P ∧ r ≤ W.stepReachIndex (C.L ^ (k + 1)) p}.indicator
-      (H.tailCoeff c) W) ≤ 4 * x * b * (C.L : ℝ) ^ (2 * (k + 1)) * tailSum c.tailRate r := by
-  exact summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness hΛ hν hx hb hγ hF hZ hpack
+      (H.tailCoeff c) W) ≤ 4 * x * b * (C.L : ℝ) ^ (2 * (k + 1)) * tailSum c.tailRate r :=
+  summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness hΛ hν hx hb hγ hF hZ hpack
     (exists_production_witness_of_forall hpack hcov hθ hS) hB hR hcoeff
 
 end FullDressedLoopForm

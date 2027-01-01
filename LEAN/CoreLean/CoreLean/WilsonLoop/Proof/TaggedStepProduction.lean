@@ -17,6 +17,8 @@ sum `eq:size-bound` of `H` is bounded by the sum over the groups of the step, wh
   the weight identity and sum comparison for a choice of size factor.
 * `DressedLoopForm.tsum_taggedProduction_le_of_surjOn`: the comparison restricted to any
   set of witnesses covering the selected tags.
+* `DressedLoopForm.tsum_taggedProduction_le_of_witness`: the sum with a size assigned to
+  each tag, using one witness per selected tag for both bounds.
 * `DressedLoopForm.productionWeight_toTaggedGroup`: the production weight of a tagged group of the
   step is its `StepGroup.weightedSize`.
 * `DressedLoopForm.tsum_productionWeight_stepGroups_le`: the production sum at a cube or a
@@ -77,8 +79,8 @@ theorem productionWeight_toTaggedGroup [Finite κ] (r : ℝ) (A : StepGroup hk F
     {W : TermGroup C γ hk}
     (hW : W = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup i C.M⟩) :
     ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionWeight c W =
-      A.weightedSize (H.θ W) ((1 + r) * c.ν) (extentRate c.ν Λ) (H.productionSize W) := by
-  exact weightedSize_toTaggedGroup H c r A (H.productionSize W) hW
+      A.weightedSize (H.θ W) ((1 + r) * c.ν) (extentRate c.ν Λ) (H.productionSize W) :=
+  weightedSize_toTaggedGroup H c r A (H.productionSize W) hW
 
 variable {H c} {p : (κ × ℕ) ⊕ (C.pi (k + 1) hk).Idx} {E : Set (TermGroup C γ hk)}
   {m : ℕ} [NeZero m] {h : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m} {q : ℕ}
@@ -135,6 +137,36 @@ theorem tsum_taggedProduction_le [Finite κ] {B θ : StepGroup hk F P → ℝ} {
   obtain ⟨A, hA, rfl⟩ := hcov W hW
   exact ⟨A, ⟨hA, hW⟩, rfl⟩
 
+/-- [WL] `cor:production-bound` with an arbitrary size factor `S` on a set of tags `s`.
+Assume the cube estimate of `thm:size-bound` and coverage by ordinary groups made at `p`
+(`def:groups-of-step`). For each tag, assume the bounds on `θ` and `S` of
+`cor:production-bound` for one such witness, with no condition on other preimages. -/
+theorem tsum_taggedProduction_le_of_witness [Finite κ] {B : StepGroup hk F P → ℝ} {R r : ℝ}
+    (H : DressedLoopForm u γ (d := d)) (S : TermGroup C γ hk → ℝ≥0∞)
+    {s : Set (TermGroup C γ hk)}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ q) (hr : r ≤ 7 / 16)
+    (hpack : ∀ A, pack A = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup (tag A) C.M⟩)
+    (hcov : ∀ W ∈ s, ∃ A, A.IsMadeAt p ∧ pack A = W ∧ H.θ W ≤ c.ν * W.2.size / 16 ∧
+      S W ≤ ENNReal.ofReal (3 * Real.exp (c.ν * W.2.size) * B A))
+    (hB : StepGroup.SizeBound c.ν (extentRate c.ν Λ) R B) :
+    ∑' W, s.indicator (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) *
+      (ENNReal.ofReal (Real.exp (H.θ W + W.sizeWeight c.ν Λ) * #W.2.domain) * S W)) W ≤
+        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
+  -- Retain just the witnesses satisfying both bounds, even if other groups share the tag.
+  let T := {A : StepGroup hk F P |
+    H.θ (pack A) ≤ c.ν * A.toInsertionGroup.size C.M / 16 ∧
+    S (pack A) ≤
+      ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)}
+  refine tsum_taggedProduction_le_of_surjOn (p := p) (pack := pack) (T := T)
+    (θ := fun A ↦ H.θ (pack A)) (S := fun A ↦ S (pack A)) hγ hr ?_ hB
+    (fun _ _ hA ↦ hA.1) (fun _ _ hA ↦ hA.2)
+    (fun A _ _ ↦ (weightedSize_toTaggedGroup H c r A _ (hpack A)).le)
+  intro W hW
+  obtain ⟨A, hA, rfl, hbounds⟩ := hcov W hW
+  have hsize : (pack A).2.size = A.toInsertionGroup.size C.M := by rw [hpack A]; rfl
+  rw [hsize] at hbounds
+  exact ⟨A, ⟨hA, hbounds⟩, rfl⟩
+
 /-- **The production sum of the next form** ([WL] `cor:production-bound`, `eq:size-bound`), over
 its groups made at the cube or traversal `p` and outside `E`. Take `r = 0` for the production
 clause and `r = 7/16` for the cross and wrapping species. For each group in the sum, `hcov`
@@ -151,21 +183,10 @@ theorem tsum_productionWeight_stepGroups_le [Finite κ] {B : StepGroup hk F P �
     (hB : StepGroup.SizeBound c.ν (extentRate c.ν Λ) R B) :
     ∑' W, {W | W ∈ H.groups ∧ W.IsMadeAt p ∧ W ∉ E}.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionWeight c W) W ≤
-        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
-  -- Retain just the witnesses satisfying both bounds, even if other groups share the tag.
-  let T := {A : StepGroup hk F P |
-    H.θ (pack A) ≤ c.ν * A.toInsertionGroup.size C.M / 16 ∧
-    H.productionSize (pack A) ≤
-      ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)}
-  refine tsum_taggedProduction_le_of_surjOn (p := p) (pack := pack) (T := T)
-    (θ := fun A ↦ H.θ (pack A)) (S := fun A ↦ H.productionSize (pack A)) hγ hr ?_ hB
-    (fun _ _ hA ↦ hA.1) (fun _ _ hA ↦ hA.2)
-    (fun A _ _ ↦ (productionWeight_toTaggedGroup H c r A (hpack A)).le)
-  intro W hW
-  obtain ⟨A, hA, rfl, hθ, hS⟩ := hcov W hW.1 hW.2.1 hW.2.2
-  have hsize : (pack A).2.size = A.toInsertionGroup.size C.M := by rw [hpack A]; rfl
-  rw [hsize] at hθ hS
-  exact ⟨A, ⟨hA, hθ, hS⟩, rfl⟩
+        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) :=
+  tsum_taggedProduction_le_of_witness H H.productionSize
+    (s := {W | W ∈ H.groups ∧ W.IsMadeAt p ∧ W ∉ E}) hγ hr hpack
+    (fun W hW ↦ hcov W hW.1 hW.2.1 hW.2.2) hB
 
 /-- **The production sum with the further factor, and the domains of its groups** ([WL]
 `lem:group-covering`(iv), `cor:production-bound`, as used in the proof of `lem:cross-wrapping`(i)),
