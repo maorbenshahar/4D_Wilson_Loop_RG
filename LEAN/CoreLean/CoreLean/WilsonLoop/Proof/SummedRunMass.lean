@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.HistoryReduction
 import CoreLean.WilsonLoop.Proof.InnerRegularLayers
 import CoreLean.WilsonLoop.Proof.LabelMassFibres
 import CoreLean.WilsonLoop.Proof.LayerComponentCost
+import CoreLean.WilsonLoop.Proof.OperationLabelMass
 import CoreLean.WilsonLoop.Proof.RGExistence
 import CoreLean.WilsonLoop.Proof.RegularValues
 import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
@@ -261,6 +262,10 @@ theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
   -- The label masses agree along a map of terms that keeps the labels and sums the masses over
   -- its fibres, as expected of an operation from Core `eq:r-exponentiation`.
   have _ := @DensityExpansion.sameLabelMasses_of_fibres
+  -- One operation on a fresh density of the construction keeps the mass at every label: the parts
+  -- with one operation index have one label. The steps and the induction remain.
+  have _ := @StepFrame.IsStepOf.isFresh_indexing
+  have _ := @StepFrame.IsOperationOf.sameLabelMasses
   sorry
 
 end CoreLean.WilsonLoop

@@ -5999,6 +5999,7 @@ public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationExtent
 public import CoreLean.WilsonLoop.Proof.OperationFibres
 public import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
+public import CoreLean.WilsonLoop.Proof.OperationLabelMass
 public import CoreLean.WilsonLoop.Proof.OperationLetters
 public import CoreLean.WilsonLoop.Proof.OperationNumbers
 public import CoreLean.WilsonLoop.Proof.OperationPieceDomains
