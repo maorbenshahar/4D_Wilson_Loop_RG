@@ -10,8 +10,10 @@ import CoreLean.WalkCubeOps
 
 * `cubeSpec_ρ_zero_le` bounds the Dirichlet radius by `(b + 6) M a_j`.
 * `mem_tcube_of_dist_le` allows a further displacement of one grid side.
+* `IsLocalShift.cubeShift_E_subset` places run A's Dirichlet cut in the ball of its sequence.
 * `IsLocalShift.cubeShift_margin` keeps the neighbourhood of the first domain of
-  run B inside the region of smallness.
+  run B inside the region of smallness, and `IsLocalShift.cubeShift_margin_coarse` does so on
+  the sites of run A.
 * `exists_scalarDefect_sources_of_onLocalCubes` gives the two scalar sources
   uniformly in the centre, enlargement and thresholds.
 
@@ -75,6 +77,25 @@ theorem cubeSpec_ρ_zero_le :
   simp only [cubeSpec]
   linarith
 
+/-- Core `eq:local-sequence`. The ball of index zero is wider than that of index one by at least a
+spacing of `T^{(1)}`, hence by more than a block of the first average. -/
+theorem cubeSpec_ρ_one_add_le (hj₀ : 0 < j) :
+    (cubeSpec S e m b hme heM j hj c).ρ 1 + sp S.L S.k 1 ≤
+      (cubeSpec S e m b hme heM j hj c).ρ 0 := by
+  have h0 := Lattices.sp_pos (k := S.k) S.Lpos 0
+  have hp : (S.L : ℝ) ≤ ((S.L ^ e : ℕ) : ℝ) := by
+    exact_mod_cast Nat.le_self_pow (by omega : e ≠ 0) S.L
+  have hsp : sp S.L S.k 1 = S.L * sp S.L S.k 0 := by simp [sp]
+  simp only [cubeSpec]
+  rw [Finset.sum_eq_sum_Ico_succ_bot hj₀, hsp]
+  nlinarith [mul_le_mul_of_nonneg_right hp h0.le]
+
+/-- The separation width of the local sequence in Core `def:walk-cubes`(ii) is `L ^ e`. -/
+theorem cubeSpec_RM :
+    (cubeSpec S e m b hme heM j hj c).toSeqDom.toContSeq.RM = (S.L : ℝ) ^ e := by
+  change ((S.L ^ (e - m) * S.L ^ m : ℕ) : ℝ) = _
+  rw [← pow_add, Nat.sub_add_cancel (by omega : m ≤ e), Nat.cast_pow]
+
 /-- A site within one grid side of the Dirichlet target belongs to the sixth
 further enlargement (Supplement `prop:form-defect`, Core `def:walk-cubes`(ii)). -/
 theorem mem_tcube_of_dist_le (x x' : Site (SequenceAverages.N0 S))
@@ -105,6 +126,34 @@ theorem cubeShift_sc_le :
   rw [s.cubeShift_fine]
   exact (cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c).sc_le_succ
 
+/-- The first domain of run B, which gives run A's Dirichlet cut, lies in the ball of run A's
+local sequence at index zero ([WL] `eq:shared-shells`, Supplement
+`def:two-local-sequences`(ii)). -/
+theorem cubeShift_E_subset : (B).E ⊆ (cubeSpec S e m b hme heM j hj c).tgt 0 := by
+  intro w hw
+  let D := cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c
+  have ht := D.Ωl_subset_tgt one_ne_zero hw
+  rw [D.tgt_lt (n := 1) (Nat.succ_lt_succ hj₀), Metric.mem_closedBall] at ht
+  rw [LocalSpec.tgt_zero_eq_closedBall]
+  exact ht.trans_eq (s.cubeSpec_ρ_succ b hme heM hj c 0)
+
+/-- Ten spacings of the last possible layer around the first domain of run B stay within
+`b + 10` grid sides of the centre (Core `def:walk-cubes`(ii)). -/
+private theorem dist_centre_le {w p : Tor (ellT S.L S.mT)} (hw : w ∈ (B).E)
+    (hp : dist p w ≤ 10 * sp S.L S.k (j + 1)) : dist p c ≤ ((b : ℝ) + 10) * sM S j := by
+  have ht := s.cubeShift_E_subset b hme heM hj c hj₀ hw
+  rw [LocalSpec.tgt_zero_eq_closedBall, Metric.mem_closedBall] at ht
+  have hwc : dist w c ≤ ((b : ℝ) + 6) * sM S j := ht.trans (cubeSpec_ρ_zero_le S hme heM hj c)
+  have hM : 10 * (S.L : ℝ) ≤ 4 * ((S.L ^ S.mM : ℕ) : ℝ) := by
+    have hp := Nat.pow_le_pow_right S.Lpos (by omega : 2 ≤ S.mM)
+    have := S.three_le_L
+    exact_mod_cast (by nlinarith : 10 * S.L ≤ 4 * S.L ^ S.mM)
+  rw [SeqDom.sp_succ] at hp
+  have hpw : dist p w ≤ 4 * sM S j := hp.trans (by
+    rw [sM, ← mul_assoc, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hM (Lattices.sp_pos S.Lpos _).le)
+  linarith [dist_triangle p w c]
+
 /-- The margin for Supplement `prop:scalar-defect` and `prop:form-defect`.
 Ten spacings of the last possible layer around the first domain of run B
 stay in the ninth further enlargement of the cube. -/
@@ -112,25 +161,21 @@ theorem cubeShift_margin :
     ∀ w ∈ (B).E, ∀ z, dist ((B).fine.ef z) w ≤ 10 * sp S.L (B).fine.k (j + 2) →
       z ∈ tcube s.fine (j + 1) c (b + 9) := by
   intro w hw z hz
-  let D := cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c
-  have ht := D.Ωl_subset_tgt one_ne_zero hw
-  rw [D.tgt_lt (n := 1) (Nat.succ_lt_succ hj₀), Metric.mem_closedBall] at ht
-  have hwc : dist w c ≤ ((b : ℝ) + 6) * sM S j :=
-    (ht.trans_eq (s.cubeSpec_ρ_succ b hme heM hj c 0)).trans
-      (cubeSpec_ρ_zero_le S hme heM hj c)
-  have hM : 10 * (S.L : ℝ) ≤ 4 * ((S.L ^ S.mM : ℕ) : ℝ) := by
-    have hp := Nat.pow_le_pow_right S.Lpos (by omega : 2 ≤ S.mM)
-    have := S.three_le_L
-    exact_mod_cast (by nlinarith : 10 * S.L ≤ 4 * S.L ^ S.mM)
   change dist (s.fine.ef z) w ≤ 10 * sp S.L (S.k + 1) (j + 1 + 1) at hz
-  rw [S.sp_shift, SeqDom.sp_succ] at hz
-  have hzw : dist (s.fine.ef z) w ≤ 4 * sM S j := hz.trans (by
-    rw [sM, ← mul_assoc, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right hM (Lattices.sp_pos S.Lpos _).le)
+  rw [S.sp_shift] at hz
   change dist (s.fine.ef z) c ≤ ((↑(b + 9) : ℝ) + 1) * sM s.fine (j + 1)
   rw [show sM s.fine (j + 1) = sM S j by simp only [sM, S.sp_shift]]
   push_cast
-  linarith [dist_triangle (s.fine.ef z) w c]
+  linarith [s.dist_centre_le b hme heM hj c hj₀ hw hz]
+
+/-- The margin of `cubeShift_margin` on the fine sites of run A. Its last possible layer is
+`j + 1`, with the same spacing (Supplement `def:two-local-sequences`(iii)). -/
+theorem cubeShift_margin_coarse :
+    ∀ w ∈ (B).E, ∀ z, dist (S.ef z) w ≤ 10 * sp S.L S.k (j + 1) → z ∈ tcube S j c (b + 9) := by
+  intro w hw z hz
+  change dist (S.ef z) c ≤ ((↑(b + 9) : ℝ) + 1) * sM S j
+  push_cast
+  linarith [s.dist_centre_le b hme heM hj c hj₀ hw hz]
 
 end Lattices.SeqDom.IsLocalShift
 

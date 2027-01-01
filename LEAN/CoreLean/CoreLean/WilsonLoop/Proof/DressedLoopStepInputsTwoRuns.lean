@@ -98,6 +98,7 @@ import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
+import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
@@ -294,6 +295,10 @@ theorem twoRunInputs_data_operators : True := by
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
+  -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
+  -- cubes of `def:two-local-sequences`.
+  have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_scalarPropagator_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.
