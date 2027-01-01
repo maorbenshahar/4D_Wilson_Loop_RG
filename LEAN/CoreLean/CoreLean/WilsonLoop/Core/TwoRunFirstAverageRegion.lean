@@ -1,13 +1,10 @@
 module
 
-public import CoreLean.WilsonLoop.Core.TwoRunFields
-public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
+public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 import CoreLean.RetainedAdmissibleTransformation
-import CoreLean.RetainedDataExtension
 import CoreLean.RetainedLandauDivergenceInverse
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.FaceLift
-import CoreLean.WilsonLoop.Core.FormDefectCurlBounds
 import CoreLean.WilsonLoop.Core.RegularAverageField
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
@@ -30,13 +27,18 @@ the averaged configuration `Ũ` has values in `G` there, and the moved field `Y(
   of run B.
 * `TwoRunStep.exists_firstMovedField_mem_lieC_and_norm_le`, `…_of_bondsOf`: the values and the bound
   of `Y(X)`.
-* `TwoRunStep.exists_quadA_mem_carrier_of_boxR`: the values of `Ũ` in `G`.
+* `TwoRunStep.HasSmallPlaquettes.quadA_mem_carrier_of_boxR`: the values of `Ũ` in `G`.
 
 ## Implementation notes
 
 Near the boundary of `Y(σ)` a cube around a site may leave `Y`, so the statements which ask for a
 neighbourhood of the site in `Y` do not apply.  The set `Y(σ)` is a union of cells whose side is an
 odd multiple of `a₀`, and such a cell is a union of blocks.
+
+The smallness of the curvature which the averages need is the hypothesis
+`TwoRunStep.HasSmallPlaquettes`.  It holds for every step, with `α ≤ 1`, when the cube constant of
+the numbers is small (`TwoRunStep.hasSmallPlaquettes_of_hasSmallCubes`), which is how the source has
+it, and also for small `α` (`TwoRunStep.hasSmallPlaquettes_of_α_le`).
 
 ## References
 
@@ -156,11 +158,12 @@ theorem norm_smul_le_landauValueNorm (T : TwoRunStep hG ν)
     (T.spacing_mul_norm_le_landauValueNorm X μ x)
 
 variable (hG ν) in
-/-- **The moved average of a small form of run B** (Supplement `lem:moved-average`): for `α ≤ c`,
-part (i) and the first two bounds of (iii) hold at every form `X` with `‖X‖_{∞,(-1)} ≤ c` and every
-bond of run A whose two blocks lie in `Y`. -/
+/-- **The moved average of a small form of run B** (Supplement `lem:moved-average`): if
+the plaquettes of `U^B` in `Y` are below the threshold of the averages, part (i) and the first two
+bounds of (iii) hold at every form `X` with `‖X‖_{∞,(-1)} ≤ c` and every bond of run A whose two
+blocks lie in `Y`. -/
 theorem exists_movedAverageAt_of_landauValueNorm_le (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
       ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
@@ -168,28 +171,28 @@ theorem exists_movedAverageAt_of_landauValueNorm_le (hGc : IsClosed G.mats) :
             T.shift.fine.ef ⁻¹' T.Y →
           MovedAverageAt (h := hS T.A) (m := T.A.mT) (k := T.A.k) G T.quadB.U (a0 T.shift.fine)
             T.spacing X μ y C C := by
-  obtain ⟨c, C₂, C₃, hc, hC₂, hC₃, H⟩ :=
-    exists_movedAverageAt G hGc (max 1 ((ν.L - 1) / 2)) (le_max_left _ _)
-  refine ⟨c / 2, by positivity, max C₂ C₃, le_max_of_le_left hC₂, fun T hT X hX μ y hy ↦ ?_⟩
+  obtain ⟨hc, -, -⟩ := le_averageThreshold_iff.1 (le_refl (averageThreshold G hGc ν.L))
+  have hc₀ := averageThreshold_pos G hGc ν.L
+  obtain ⟨C₂, C₃, hC₂, hC₃, H⟩ :=
+    exists_movedAverageAt_of_le G hGc (max 1 ((ν.L - 1) / 2)) (le_max_left _ _) hc
+  refine ⟨averageThreshold G hGc ν.L / 2, by positivity, max C₂ C₃, le_max_of_le_left hC₂,
+    fun T hT X hX μ y hy ↦ ?_⟩
   have h12 := T.twelve_le_L
   have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
   rw [show max 1 ((ν.L - 1) / 2) = hS T.A by rw [← T.L_eq]; omega] at H
   have ha := a0_pos T.shift.fine
   have ht := T.spacing_pos
-  have hω : T.α * (a0 T.shift.fine / T.spacing) ^ 2 ≤ c := by
-    have h₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
-      pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
-    linarith [mul_le_of_le_one_right T.α_nonneg h₁]
   exact (H (m := T.A.mT) (k := T.A.k) (by have := T.A.one_le_mT; omega) T.quadB.U T.gauge _ _
-    T.curvature hω _ _ ha ht X (((T.norm_smul_le_landauValueNorm X).trans hX).trans_lt
-      (half_lt_self hc)) μ y hy).mono ha ht (le_max_left _ _) (le_max_right _ _)
+    hT le_rfl _ _ ha ht X (((T.norm_smul_le_landauValueNorm X).trans hX).trans_lt
+      (half_lt_self hc₀)) μ y hy).mono ha ht (le_max_left _ _) (le_max_right _ _)
 
 variable (hG ν) in
-/-- **The moved field of a small form** (Supplement `eq:moved-average-field`): for `α ≤ c` and
-`‖X‖_{∞,(-1)} ≤ c`, at a bond of run A whose two blocks lie in `Y`,
-`a_n‖Y(X)‖ ≤ C ‖X‖^B_{1,β₀}`, and `Y(X)` has values in `𝔤ᶜ` if `X` has. -/
+/-- **The moved field of a small form** (Supplement `eq:moved-average-field`): if the plaquettes
+of `U^B` in `Y` are below the threshold of the averages and `‖X‖_{∞,(-1)} ≤ c`, then at a bond of
+run A whose two blocks lie in `Y`, `a_n‖Y(X)‖ ≤ C ‖X‖_{∞,(-1)}`, and `Y(X)` has values in `𝔤ᶜ` if
+`X` has. -/
 theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
       ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X ≤ c →
       ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
@@ -203,13 +206,13 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
           C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
   classical
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
-  obtain ⟨c₂, C₂, hc₂, hC₂, H₂⟩ := exists_norm_Qstep_apply_le N ((ν.L - 1) / 2)
-  refine ⟨min (min c₁ c₂) 1, by positivity, C₂ + C₁, by positivity, fun T hT X hX μ y hy ↦ ?_⟩
-  obtain ⟨⟨hT₁, hT₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨hX₁, -⟩, hX₂⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hX
-  have hM := H₁ T hT₁ X hX₁ μ y hy
+  obtain ⟨-, hc₂, -⟩ := le_averageThreshold_iff.1 (le_refl (averageThreshold G hGc ν.L))
+  obtain ⟨C₂, -, hC₂, H₂⟩ := (exists_norm_Qstep_apply_le N ((ν.L - 1) / 2)).choose_spec
+  refine ⟨min c₁ 1, by positivity, C₂ + C₁, by positivity, fun T hT X hX μ y hy ↦ ?_⟩
+  obtain ⟨hX₁, hX₂⟩ := le_min_iff.1 hX
+  have hM := H₁ T hT X hX₁ μ y hy
   refine ⟨hM.complex, ?_⟩
-  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H₂
+  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at hc₂ H₂
   have ha := a0_pos T.shift.fine
   have ht := T.spacing_pos
   have h12 := T.twelve_le_L
@@ -218,17 +221,14 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le (hGc : IsClosed G.mats) :
   have hr : 0 ≤ r := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   have hval (ρ z) : ‖X ρ z‖ ≤ r / T.spacing :=
     (le_div_iff₀' ht).2 (T.spacing_mul_norm_le_landauValueNorm X ρ z)
-  have hω₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
-    pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
   have hQ : T.spacing * ‖T.shift.fieldMap T.quadB.U X μ
       (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₂ * r := by
     rw [SeqDom.IsLocalShift.fieldMap]
     refine (congrArg (T.spacing * ‖·‖) (T.shift.firstQ_apply_cast T.quadB.U X μ y)).trans_le ?_
     refine (mul_le_mul_of_nonneg_left (H₂ (m := T.A.mT) (k := T.A.k + 1) (j := 0)
       (four_mul_add_four_le_nn (by omega) (by have := T.A.one_le_mT; omega) (Nat.succ_pos _))
-      T.gauge.gauge (mul_nonneg T.α_nonneg (sq_nonneg _))
-      ((mul_le_of_le_one_right T.α_nonneg hω₁).trans hT₂) (by positivity)
-      (T.curvature.mono hy le_rfl) fun ρ z _ ↦ hval ρ z) ht.le).trans_eq ?_
+      T.gauge.gauge (averageThreshold_pos G hGc ν.L).le hc₂ (by positivity)
+      (hT.mono hy le_rfl) fun ρ z _ ↦ hval ρ z) ht.le).trans_eq ?_
     field_simp
   have hR : T.spacing * ‖firstRemainder (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
       (a0 T.shift.fine) X μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤ C₁ * r := by
@@ -259,7 +259,7 @@ variable (hG ν) in
 `eq:moved-average-field`): `exists_firstMovedField_mem_lieC_and_norm_le` at the centres and
 parameters of a step. -/
 theorem exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ X : Form1 N (SequenceAverages.N0 T.shift.fine),
@@ -275,31 +275,25 @@ theorem exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf (hGc : IsClosed G
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
   exact H T hT X hX μ y (hs.boxR_subset_of_mem_bondsOf hx)
 
-variable (hG ν) in
-/-- **The averaged configuration at the bonds of `Y`** (Core `prop:regular-averages`(i)): for
-`α ≤ c` the value of `Ũ = M(U^B)` at a bond whose two blocks lie in `Y` is in `G`. -/
-theorem exists_quadA_mem_carrier_of_boxR (hGc : IsClosed G.mats) :
-    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
-      ∀ (μ : Fin 4) (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)),
-        boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
-            T.shift.fine.ef ⁻¹' T.Y →
-          T.quadA.U μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.carrier := by
-  obtain ⟨c, hc, H⟩ :=
-    RetainedVariational.dataExtension_avgM_mem_on_two_blocks G hGc ((ν.L - 1) / 2)
-  refine ⟨c, hc, fun T hT μ y hy ↦ ?_⟩
-  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H
-  have ht := T.spacing_pos
-  have ha := a0_pos T.shift.fine
-  have hω₁ : (a0 T.shift.fine / T.spacing) ^ 2 ≤ 1 :=
-    pow_le_one₀ (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)
+/-- **The averaged configuration at the bonds of `Y`** (Core `prop:regular-averages`(i)): if the
+plaquettes of `U^B` in `Y` are below the threshold of the averages, the value of `Ũ = M(U^B)` at a
+bond whose two blocks lie in `Y` is in `G`. -/
+theorem HasSmallPlaquettes.quadA_mem_carrier_of_boxR {T : TwoRunStep hG ν}
+    {hGc : IsClosed G.mats} (hT : T.HasSmallPlaquettes hGc) (μ : Fin 4)
+    (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1))
+    (hy : boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+      T.shift.fine.ef ⁻¹' T.Y) :
+    T.quadA.U μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.carrier := by
+  obtain ⟨-, -, hc⟩ := le_averageThreshold_iff.1 (le_refl (averageThreshold G hGc ν.L))
+  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at hc
+  obtain ⟨-, H⟩ :=
+    (RetainedVariational.dataExtension_avgM_mem_on_two_blocks G hGc (hS T.A)).choose_spec
   rw [show T.quadA.U = (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
       (fun W ↦ LogM (W : Mat)) 0 T.quadB.U).cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) from rfl,
     Config.cast_apply_cast]
   refine (congrArg (· ∈ G.carrier) (Mcfg_LogM (hS T.A) T.A.mT (T.A.k + 1) 0 T.quadB.U μ y)).mpr ?_
-  refine H T.quadB.U T.gauge _ μ _ (mul_nonneg T.α_nonneg (sq_nonneg _))
-    ((mul_le_of_le_one_right T.α_nonneg hω₁).trans hT) ?_
-  exact T.curvature.mono
-    ((RetainedAxialSmallness.twoBlocks_eq_boxR _ _ _).subset.trans hy) le_rfl
+  refine H T.quadB.U T.gauge _ μ _ (averageThreshold_pos G hGc ν.L).le hc ?_
+  exact hT.mono ((RetainedAxialSmallness.twoBlocks_eq_boxR _ _ _).subset.trans hy) le_rfl
 
 end TwoRunStep
 

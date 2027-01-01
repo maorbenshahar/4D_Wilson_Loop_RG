@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.HistoryRunCellIdentity
+import CoreLean.WilsonLoop.Proof.HistoryRunCovariance
 
 /-!
 # Inputs of the cell identity — Supplement `lem:cell-identity`, `lem:affine-two-runs`
@@ -26,6 +27,10 @@ theorem twoRunInputs_cell_identity_runs : True := by
   have _ := @HistoryRun.StepWitness.derivedOver_subset_density_openOver
   have _ := @HistoryRun.cellIdentity_infiniteVolume_second
   have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_derivedOver
+  -- The same identity with the covariance (Core `eq:regular-covariance`) from the densities.
+  have _ := @HistoryRun.StepWitness.openOver_density_eq
+  have _ := @HistoryRun.StepWitness.isCovariantFamily_Ec
+  have _ := @HistoryRun.cellIdentity_infiniteVolume_second_of_coverFrames
   trivial
 
 end CoreLean.WilsonLoop

@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 public import CoreLean.WilsonLoop.Proof.RunOpenClasses
+import CoreLean.WilsonLoop.Proof.CoverFrames
 
 /-!
 # The cell identity for the second family of the history runs on the covers
@@ -143,20 +144,24 @@ step frames instead of in the open classes. This is `hder`, assumed here with on
 reference sequence, so those of a step frame are those of the frame of the run.
 
 They lie in the open classes by `StepWitness.derivedOver_subset_density_openOver`, for the step
-witnesses contained in the matching steps `hm`. The other assumptions are those of
-`cellIdentity_infiniteVolume_second`. -/
-theorem cellIdentity_infiniteVolume_second_of_derivedOver (hsimple : G.IsSimple)
-    (hL : 49 ≤ S.cubeSystem.L) (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
+witnesses contained in the matching steps `hm`. The worlds of these witnesses also give the simple
+group, `49 ≤ L`, the minimal orbits, the positive radii, the lower bound of the decay rate and the
+choice of the block size (`StepFrame.CoverFrames.ofStepWorlds`).
+
+The other assumptions are those of `cellIdentity_infiniteVolume_second`: the matching steps `hm` and
+compatible operations `hop`, the common data `hn` and `hE`, the numbers `hP₀`, `hd`, `hP` of the
+derived constants, the covariance `hcov` and the reference length `href`. -/
+theorem cellIdentity_infiniteVolume_second_of_derivedOver
+    (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
     {n : ℕ} (hnk : n ≤ S.k)
     (hm : ∀ a i (hi : i < n), (Rs a).HasMatchingStep (Rs (a + 1)) (hi.trans_le hnk))
     (hop : ∀ a i (hi : i < n), (Rs a).OperationAgrees (Rs (a + 1)) (hi.trans_le hnk))
     {j : ℕ} (hj : j < S.k) (hjn : j + 1 ≤ n)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace S.cubeSystem.L} (hP₀ : P₀.Good)
     {βd Br : ℝ} {mc : ℕ} (hd : βd ≤ P₀.βb) (hP : ∀ m, (Rs m).Φ.Pd.HasNumbers P₀ βd Br mc)
-    (hmin : ∀ m, (Rs m).Φ.c.minimiser.IsMinimalOrbit (Rs m).Φ.c.hr (Rs m).Φ.c.hG)
-    {α₀ α₁ E₀ κ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
+    {α₀ α₁ E₀ κ : ℝ}
     (hn : ∀ m, (Rs m).Φ.c.ᾱ₀ = α₀ ∧ (Rs m).Φ.c.ᾱ₁ = α₁ ∧ (Rs m).Φ.c.κ = κ ∧
-      (Rs m).Φ.ref = (Rs 0).Φ.ref) (hδ : (S.cubeSystem.M : ℝ)⁻¹ ≤ (Rs 0).Φ.ref.δ₆)
+      (Rs m).Φ.ref = (Rs 0).Φ.ref)
     (hE : ∀ m, (Rs m).Φ.c.Ec (j + 1) = E₀)
     {ρ : ℝ} (hρ : 0 < ρ)
     (hder : ∀ m, ∀ X ∈ Cubes.domains (((S.cover m).cubeSystem).pi (j + 1) hj).num,
@@ -178,8 +183,15 @@ theorem cellIdentity_infiniteVolume_second_of_derivedOver (hsimple : G.IsSimple)
       HasSum H ((((Rs 0).density n hnk).density.couplings.βc (j + 1) : ℂ) *
         ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
           ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
-  refine cellIdentity_infiniteVolume_second hsimple hL Rs hnk hm hop hj hjn hP₀ hd hP hmin ha ha' hκ
-    hn hδ hE hρ (fun m X hX _ hv ↦ ?_) hcov href b o ho F F' hF hF' hs hs'
+  have h𝒲 (m : ℕ) : Nonempty (StepWorld ((Rs m).Φ.atStep hj)) :=
+    (hm m j hjn).elim fun s ↦ ⟨s.left.world⟩
+  have hΦ : StepFrame.CoverFrames (C := S.cubeSystem) (fun m ↦ (Rs m).Φ) P₀ βd Br mc α₀ α₁ κ :=
+    .ofStepWorlds h𝒲 hP₀ hd hP hn href
+  obtain ⟨𝒲⟩ := h𝒲 0
+  have hL : 49 ≤ S.cubeSystem.L := 𝒲.L49.trans_eq 𝒲.L_eq.symm
+  refine cellIdentity_infiniteVolume_second 𝒲.simple hL Rs hnk hm hop hj hjn hP₀ hd hP
+    hΦ.isMinimalOrbit hΦ.α₀_pos hΦ.α₁_pos hΦ.polarisationKappa_le hn hΦ.inv_M_le hE hρ
+    (fun m X hX _ hv ↦ ?_) hcov href b o ho F F' hF hF' hs hs'
   obtain ⟨s⟩ := hm m j hjn
   exact s.left.derivedOver_subset_density_openOver hnk hjn X (hder m X hX hv)
 

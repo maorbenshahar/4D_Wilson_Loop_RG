@@ -138,11 +138,7 @@ theorem exists_norm_firstFormLiftT_le (N h : ℕ) :
       ‖firstFormLiftT U p μ (y.cast (nn_succ_succ h m k 0))‖ ≤ C * M := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_norm_straightLiftT_le_of_plaqBoundHS N h
   refine ⟨c, hc, C, hC, fun {m k} hn U p μ y M hU hP hp ↦ ?_⟩
-  have e : firstFormLiftT U p μ (y.cast (nn_succ_succ h m k 0)) =
-      straightLiftT U (Nat.succ_pos k) ⊤ p μ y := by
-    rw [firstFormLiftT_eq]
-    exact Form1.cast_apply_cast (nn_succ_succ h m k 0) (straightLiftT U (Nat.succ_pos k) ⊤ p) μ y
-  rw [e]
+  rw [firstFormLiftT_apply_cast]
   exact H (m := m) (k := k + 1) (j := 0) (Nat.succ_pos k) hn U ⊤ p μ y hU hP hp
 
 end MultiscaleAverages

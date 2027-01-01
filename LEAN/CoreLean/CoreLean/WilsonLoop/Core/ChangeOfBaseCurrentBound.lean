@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 import CoreLean.DA4
 import CoreLean.WilsonLoop.Core.AxialLift
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseForms
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseMove
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.CurrentDataOscillation
@@ -27,8 +29,9 @@ import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 `Data.norm_adF1_sub_centre_le` gives the linear oscillation bound for the move.
 `Data.norm_adFields_sub_centre_le` bounds the three fields and their differences from the centre.
 `Data.norm_fineChange_sub_le` estimates the fine input throughout the support of the lift.
-`exists_norm_defect_p_le` compares the currents using the open coarse estimate
-`exists_norm_coarseChange_sub_le`.
+`exists_averages_mem`: the averages `Ũ` and `V` have their values in `G` at the bonds read.
+`exists_norm_coarseChange_sub_le` estimates the coarse change about the same centre.
+`exists_norm_defect_p_le` compares the currents.
 
 ## Implementation notes
 
@@ -198,6 +201,35 @@ theorem norm_currentCentre_le {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n} {
   norm_num
   ring
 
+/-- **Both changes of transport at one bond about a commutator at a site of any lattice**
+(Supplement `lem:change-of-base`(iii), from `eq:change-of-base-commutator`). The links which are
+read are unitary and within `b` of `1`. The entries of `A` which are read are at most `M` and within
+`e` of those of `A₀` at the centre `o`, and all four entries `A₀ ν o` are at most `M` as well, with
+`2 a M ≤ 1`. The entries of `K` and `ψ` which are read are at most `P` and within `f` of those of
+`K₀` and `ψ₀` at `o`. -/
+theorem norm_transportChange_sub_currentCentre_le {n' : ℕ} {a b e f M P : ℝ} (ha : 0 < a)
+    (hsmall : 2 * a * M ≤ 1) {U : Config N n} {A : Form1 N n} {K : Form2 N n} {ψ : Form0 N n}
+    {A₀ : Form1 N n'} {K₀ : Form2 N n'} {ψ₀ : Form0 N n'} {x : Site n} {o : Site n'} {μ : Fin 4}
+    (hU : IsU (U μ x) ∧ ‖(U μ x : Mat) - 1‖ ≤ b)
+    (hU' : ∀ ν ≠ μ, IsU (U ν (x - unit _ ν)) ∧ ‖(U ν (x - unit _ ν) : Mat) - 1‖ ≤ b)
+    (hA₀ : ∀ ν, ‖A₀ ν o‖ ≤ M) (hA : ‖A μ x‖ ≤ M ∧ ‖A μ x - A₀ μ o‖ ≤ e)
+    (hA' : ∀ ν ≠ μ, ‖A ν (x - unit _ ν)‖ ≤ M ∧ ‖A ν (x - unit _ ν) - A₀ ν o‖ ≤ e)
+    (hK : ∀ ν ≠ μ, ‖K ν μ (x - unit _ ν)‖ ≤ P ∧ ‖K ν μ (x - unit _ ν) - K₀ ν μ o‖ ≤ f)
+    (hψ : ‖ψ (x + unit _ μ)‖ ≤ P ∧ ‖ψ (x + unit _ μ) - ψ₀ o‖ ≤ f) :
+    ‖transportChange a U (expMul a A U) K ψ μ x - currentCentre A₀ K₀ ψ₀ o μ‖ ≤
+      4 * (6 * a * M ^ 2 * P + 4 * b * M * P + 2 * (e * P + M * f)) := by
+  have hs {X : Mat} (hX : ‖X‖ ≤ M) : 2 * a * ‖X‖ ≤ 1 :=
+    (mul_le_mul_of_nonneg_left hX (by positivity)).trans hsmall
+  have hd := norm_Ds2_sub_Ds2_expMul_sub_commutator_le (A₀ := fun ν ↦ A₀ ν o)
+    (K₀ := fun ν ↦ K₀ ν μ o) ha (fun ν hν ↦ (hU' ν hν).1) (fun ν hν ↦ (hU' ν hν).2)
+    (fun ν hν ↦ hs (hA' ν hν).1) (fun ν hν ↦ (hA' ν hν).1) (fun ν _ ↦ hA₀ ν)
+    (fun ν hν ↦ (hK ν hν).1) (fun ν hν ↦ (hA' ν hν).2) (fun ν hν ↦ (hK ν hν).2)
+  have hf := norm_D0_sub_D0_expMul_add_commutator_le ha hU.1 hU.2 (hs hA.1) hA.1 (hA₀ μ) hψ.1
+    hA.2 hψ.2
+  simp only [transportChange, currentCentre, Pi.add_apply, Pi.sub_apply]
+  rw [sub_eq_add_neg (_ • _) (_ • _), add_sub_add_comm, sub_neg_eq_add]
+  exact ((norm_add_le _ _).trans (add_le_add hd hf)).trans_eq (by ring)
+
 /-- Both Taylor errors with the entries frozen at `o` (Supplement
 `eq:change-of-base-commutator`). Here `t` bounds the links' distances to one and the
 dimensionless size of the move, and `H t` bounds the relative oscillations. -/
@@ -212,24 +244,13 @@ theorem norm_transportChange_sub_le [NeZero n] {a t H M P : ℝ} (ha : 0 < a)
     (hψ : ∀ z ∈ X, ‖ψ z‖ ≤ P ∧ ‖ψ z - ψ o‖ ≤ H * t * P) :
     ‖transportChange a U (expMul a A U) K ψ μ x - currentCentre A K ψ o μ‖ ≤
       (40 + 16 * H) * t * M * P := by
-  have hs (ν z) (hz : z ∈ X) : 2 * a * ‖A ν z‖ ≤ 1 :=
-    (mul_le_mul_of_nonneg_left (hA ν z hz).1 (by positivity)).trans hsmall
-  have hb' (ν) := hb (ν, x - unit n ν) (mem_bondsIn.2 ⟨hx'' ν, by simpa using hx⟩)
-  have hd := norm_Ds2_sub_Ds2_expMul_sub_commutator_le (U := U) (A := A) (K := K)
-    (x := x) (μ := μ) (A₀ := fun ν ↦ A ν o) (K₀ := fun ν ↦ K ν μ o) ha
-    (fun ν _ ↦ (hb' ν).1) (fun ν _ ↦ (hb' ν).2) (fun ν _ ↦ hs ν _ (hx'' ν))
-    (fun ν _ ↦ (hA ν _ (hx'' ν)).1) (fun ν _ ↦ (hA ν _ ho).1)
-    (fun ν _ ↦ (hK ν _ (hx'' ν)).1) (fun ν _ ↦ (hA ν _ (hx'' ν)).2)
-    (fun ν _ ↦ (hK ν _ (hx'' ν)).2)
-  obtain ⟨hU, hnear⟩ := hb (μ, x) (mem_bondsIn.2 ⟨hx, hx'⟩)
-  have hf := norm_D0_sub_D0_expMul_add_commutator_le (U := U) (A := A) (ψ := ψ)
-    (μ := μ) (x := x) ha hU hnear (hs μ _ hx) (hA μ _ hx).1 (hA μ _ ho).1
-    (hψ _ hx').1 (hA μ _ hx).2 (hψ _ hx').2
-  simp only [transportChange, currentCentre, Pi.add_apply, Pi.sub_apply]
-  rw [sub_eq_add_neg (_ • _) (_ • _), add_sub_add_comm, sub_neg_eq_add]
-  refine ((norm_add_le _ _).trans (add_le_add hd hf)).trans ?_
   have hM := (norm_nonneg _).trans (hA μ _ hx).1
   have hP := (norm_nonneg _).trans (hψ _ hx).1
+  refine (norm_transportChange_sub_currentCentre_le (b := t) (e := H * t * M) (f := H * t * P) ha
+    (by linarith only [hsmall]) (hb (μ, x) (mem_bondsIn.2 ⟨hx, hx'⟩))
+    (fun ν _ ↦ hb (ν, x - unit n ν) (mem_bondsIn.2 ⟨hx'' ν, by simpa using hx⟩))
+    (fun ν ↦ (hA ν _ ho).1) (hA μ _ hx) (fun ν _ ↦ hA ν _ (hx'' ν)) (fun ν _ ↦ hK ν _ (hx'' ν))
+    (hψ _ hx')).trans ?_
   linarith only [mul_le_mul_of_nonneg_right haM (mul_nonneg hM hP)]
 
 variable {h m k : ℕ} [NeZero h] [NeZero m] {β c : ℝ}
@@ -296,19 +317,6 @@ theorem exists_near_pair {y : Site Coarse} (hy : y ∈ D.S) :
   rw [norm_sub_rev _ (D.U.gauge u b.1 b.2 : Mat), two_mul]
   exact add_le_add (hsub.trans (mul_le_mul_of_nonneg_left D.ρ_le hq.le)) hnear
 
-/-- The two lattices share the data scale (Supplement `lem:change-of-base`(iii)).
-The fine spacing ratio is bounded by the coarse one and hence by its Hölder power. -/
-theorem spacing_ratios (hβ : β ≤ 1) :
-    af / scale(D) ≤ ratio(D) ∧ ratio(D) ≤ 1 ∧ ratio(D) ≤ (ratio(D)) ^ β := by
-  have hr := (fine).spacing_pos (D.j + 1)
-  have ha : ac = (fine).spacing 1 := grid_spacing 0
-  have hq := div_pos ((coarse).spacing_pos 0) hr
-  have hq' : ratio(D) ≤ 1 :=
-    (div_le_one hr).2 (ha.trans_le ((fine).spacing_monotone (by omega)))
-  exact ⟨div_le_div_of_nonneg_right
-    (((fine).spacing_monotone (Nat.zero_le 1)).trans_eq ha.symm) hr.le, hq',
-    by simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq hq' hβ⟩
-
 /-- The unitary link estimate used both for oscillation and for the Taylor errors
 in Supplement `lem:change-of-base`(iii). -/
 private theorem isU_and_norm_gauge_sub_one_le (hc : c ≤ 1) {δ : ℝ} (hδ : ratio(D) ≤ δ)
@@ -339,7 +347,7 @@ private theorem siteBox_and_plaqCorners_subset_X {y : Site Coarse} (hy : y ∈ D
   rw [mem_siteBox, dinf_self] at hh
   exact mem_siteBox.2 ((dinf_triangle _ z _).trans (by have := mem_siteBox.1 hz; omega))
 
-/-- Linear oscillation bound for the move in the local gauge of Supplement
+/-- Size and linear oscillation of the move in the local gauge of Supplement
 `lem:change-of-base`(iii). The link bound on the box of radius `5L` is assumed here and
 holds for the gauge in `exists_near_pair`. The covariant gradient gives the factor
 `a₀ / a_j` before passing to the Hölder bound for the three fields. -/
@@ -370,45 +378,35 @@ theorem norm_adF1_sub_centre_le (hβ : β ≤ 1) (hc : c ≤ 1)
     _ = af / scale(D) * (D.ρ / scale(D)) := by field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_right (D.spacing_ratios hβ).1 hM
 
-local notation "t[" h ", " m ", " k ", " D "]" =>
-  Scales.spacing (grid h m (k + 1)) (Data.j D + 1)
-local notation "q[" h ", " m ", " k ", " D "]" => Scales.spacing (grid h m k) 0 / t[h, m, k, D]
-
 /-- Size and oscillation of the three gauged fields in the calculation of the two transport
 terms of `p_Δ` (Supplement `lem:change-of-base`(iii), `eq:change-of-base-commutator`).
 On the box of radius `R = 9h + 4` about the lifted site, the differences from the centre
 are bounded by `12 R (a₀ / a_j)^β` times the respective size bounds. The link bound on the
 box of radius `5L` is assumed here and follows for the gauge in `exists_near_pair`. -/
-theorem norm_adFields_sub_centre_le [NeZero N] (G : GaugeGroup N) (h : ℕ) [NeZero h]
-    {β c : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1)
-    {m k : ℕ} [NeZero m] (D : ChangeOfBase.Data (h := h) (m := m) (k := k) G β c)
-    (y : Site (nn h m (k + 1) 1)) (hy : y ∈ D.S)
-    (u : Site (nn h m (k + 1) 0) → GLN) (hu : ∀ x, u x ∈ G.carrier)
-    (hb : ∀ b ∈ bondsIn (siteBox (up h m (k + 1) 0 y) (5 * (2 * h + 1))),
-      ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ q[h, m, k, D] * c) :
-    (∀ ν x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
-      ‖AdF1 u D.A ν x‖ ≤ D.ρ / t[h, m, k, D] ∧
-      ‖AdF1 u D.A ν x - AdF1 u D.A ν (up h m (k + 1) 0 y)‖ ≤
-        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.ρ / t[h, m, k, D])) ∧
-    (∀ ν μ x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
-      ‖AdF2 u D.F.K ν μ x‖ ≤ D.γ / t[h, m, k, D] ^ 2 ∧
-      ‖AdF2 u D.F.K ν μ x - AdF2 u D.F.K ν μ (up h m (k + 1) 0 y)‖ ≤
-        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.γ / t[h, m, k, D] ^ 2)) ∧
-    (∀ x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4),
-      ‖AdF0 u D.F.ψ x‖ ≤ D.γ / t[h, m, k, D] ^ 2 ∧
-      ‖AdF0 u D.F.ψ x - AdF0 u D.F.ψ (up h m (k + 1) 0 y)‖ ≤
-        12 * ((9 * h + 4 : ℕ) : ℝ) * q[h, m, k, D] ^ β * (D.γ / t[h, m, k, D] ^ 2)) := by
-  let o := up h m (k + 1) 0 y
-  let s := grid h m (k + 1)
-  let r := 9 * h + 4
-  let t := t[h, m, k, D]
-  let q := q[h, m, k, D]
+theorem norm_adFields_sub_centre_le (hβ : β ∈ Set.Icc (0 : ℝ) 1) (hc : c ≤ 1)
+    {y : Site Coarse} (hy : y ∈ D.S) {u : Site Fine → GLN} (hu : ∀ x, u x ∈ G.carrier)
+    (hb : ∀ b ∈ bondsIn (siteBox (liftSite y) rad),
+      ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤ ratio(D) * c) :
+    (∀ ν, ∀ x ∈ siteBox (liftSite y) R, ‖AdF1 u D.A ν x‖ ≤ D.ρ / scale(D) ∧
+      ‖AdF1 u D.A ν x - AdF1 u D.A ν (liftSite y)‖ ≤
+        12 * (R : ℝ) * ratio(D) ^ β * (D.ρ / scale(D))) ∧
+    (∀ ν μ, ∀ x ∈ siteBox (liftSite y) R, ‖AdF2 u D.F.K ν μ x‖ ≤ D.γ / scale(D) ^ 2 ∧
+      ‖AdF2 u D.F.K ν μ x - AdF2 u D.F.K ν μ (liftSite y)‖ ≤
+        12 * (R : ℝ) * ratio(D) ^ β * (D.γ / scale(D) ^ 2)) ∧
+    ∀ x ∈ siteBox (liftSite y) R, ‖AdF0 u D.F.ψ x‖ ≤ D.γ / scale(D) ^ 2 ∧
+      ‖AdF0 u D.F.ψ x - AdF0 u D.F.ψ (liftSite y)‖ ≤
+        12 * (R : ℝ) * ratio(D) ^ β * (D.γ / scale(D) ^ 2) := by
+  let o := liftSite y
+  let s := fine
+  let r := R
+  let t := scale(D)
+  let q := ratio(D)
   have ht : 0 < t := s.spacing_pos _
   have ha := s.spacing_pos 0
   have hM := div_nonneg D.ρ_nonneg ht.le
   have hP := div_nonneg D.γ_nonneg (sq_nonneg t)
   have hq : 0 < q := div_pos ((grid h m k).spacing_pos 0) ht
-  obtain ⟨hf, -, hqβ⟩ := D.spacing_ratios hβ.2.le
+  obtain ⟨hf, -, hqβ⟩ := D.spacing_ratios hβ.2
   have hnear := D.isU_and_norm_gauge_sub_one_le hc hqβ hu hb
   obtain ⟨hX, hp⟩ := D.siteBox_and_plaqCorners_subset_X hy
   have hi (z) : IsU (u z) := G.unitary _ (hu z)
@@ -424,10 +422,10 @@ theorem norm_adFields_sub_centre_le [NeZero N] (G : GaugeGroup N) (h : ℕ) [NeZ
   have hpow : D.γ / t ^ 2 * (1 / (↑(s.L ^ (D.j + 1)) : ℝ)) ^ β ≤
       q ^ β * (D.γ / t ^ 2) := by
     rw [Nat.cast_pow, one_div, ← Scales.spacing_zero_div_spacing, mul_comm]
-    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) hf hβ.1.le) hP
+    exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (by positivity) hf hβ.1) hP
   refine ⟨?_, ?_, ?_⟩
   · intro ν z hz
-    obtain ⟨hA, hd⟩ := D.norm_adF1_sub_centre_le hβ.2.le hc hy hu hb ν z hz
+    obtain ⟨hA, hd⟩ := D.norm_adF1_sub_centre_le hβ.2 hc hy hu hb ν z hz
     exact ⟨hA, hd.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_left hqβ (by positivity)) hM)⟩
   · intro ν μ z hz
@@ -455,17 +453,11 @@ theorem norm_fineChange_sub_le (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1 
   change dinf x o ≤ 9 * h + 3 at hx
   have hr := (fine).spacing_pos (D.j + 1)
   have hρ := D.ρ_nonneg
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · have hγ := D.γ_nonneg
-    have ha := (coarse).spacing_pos 0
-    rw [Subsingleton.elim (_ - _ : Matrix (Fin 0) (Fin 0) ℂ) 0, norm_zero]
-    positivity
-  have : NeZero N := ⟨hN.ne'⟩
   have hc₁ : c ≤ 1 := hc.trans (by norm_num)
   have hlink (b) (e : b ∈ bondsIn (siteBox o rad)) := (hb b e).2
   obtain ⟨hf, hq₁, ht⟩ := D.spacing_ratios hβ.2.le
   have hnear := D.isU_and_norm_gauge_sub_one_le hc₁ ht hu hlink
-  obtain ⟨hA, hK, hψ⟩ := norm_adFields_sub_centre_le G h hβ hc₁ D y hy u hu hlink
+  obtain ⟨hA, hK, hψ⟩ := D.norm_adFields_sub_centre_le ⟨hβ.1.le, hβ.2.le⟩ hc₁ hy hu hlink
   have ha := (fine).spacing_pos 0
   have hsmall : af * (D.ρ / scale(D)) ≤ D.ρ := by
     rw [mul_div_left_comm]
@@ -480,9 +472,82 @@ theorem norm_fineChange_sub_le (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hc : c ≤ 1 
 
 end Data
 
-/-- Coarse comparison still required in Supplement `lem:change-of-base`(iii). The coarse
-change on the based forms must approximate the signed commutator of the fine data at
-the lifted first end, using the same gauge as in the fine estimate. -/
+/-- The averages `Ũ` and `V` have their values in `G` at the bonds which the second entry reads
+(Supplement `lem:change-of-base`(i)). -/
+theorem exists_averages_mem [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
+    [NeZero h] :
+    ∃ d : ℝ, 0 < d ∧ ∀ {c β : ℝ}, 0 < c → c ≤ d →
+      ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ z ∈ D.nbhd, ∀ ν,
+        D.avgU ν z ∈ G.carrier ∧ D.V ν z ∈ G.carrier := by
+  obtain ⟨r, _, hr, -, H⟩ := RetainedVariational.retained_background_one_step_data_bound hG h
+  obtain ⟨b, _, _, hb, -, -, M⟩ := exists_movedAverageAt G hG h (NeZero.pos h)
+  refine ⟨min (r / 4) (b / 8), by positivity, ?_⟩
+  intro c β hc hcd m k _ D z hz ν
+  have hc₁ : 4 * c ≤ r := by linarith [hcd.trans (min_le_left _ _)]
+  have hc₂ : 8 * c ≤ b := by linarith [hcd.trans (min_le_right _ _)]
+  have ha := (grid h m (k + 1)).spacing_pos 0
+  have hn := four_mul_add_four_le_nn (m := m) (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)
+  have hP := D.plaqBoundHS hz ν
+  have hU : D.avgU ν z ∈ G.carrier := by
+    have h₁ := (H D.U D.U D.gauge D.gauge hn (up h m (k + 1) 0 z) ν 0 (4 * c) 0 (by positivity)
+      hc₁ le_rfl hr.le hP (fun _ _ _ ↦ norm_zero.le)
+      fun _ _ _ ↦ by rw [AverageHolo.moveC_zero]).1
+    rw [← Mcfg_apply_eq_avgM_of_loopsIn (inN := fun _ ↦ True)
+      (log := fun W ↦ LogM (W : Mat)) (fun _ _ _ ↦ trivial) fun _ _ ↦ rfl] at h₁
+    exact h₁
+  refine ⟨hU, G.carrier.mul_mem ?_ hU⟩
+  have hA : ‖((grid h m (k + 1)).spacing 0 : ℂ) • D.A‖ < b := by
+    rw [norm_smul, norm_real, Real.norm_of_nonneg ha.le]
+    refine (mul_le_mul_of_nonneg_right ((grid h m (k + 1)).spacing_monotone
+      (Nat.zero_le (D.j + 1))) (norm_nonneg _)).trans_lt (D.move.trans_lt ?_)
+    linarith [D.ρ_le]
+  have hm : 1 ≤ m + k := by have := NeZero.pos m; omega
+  exact ((((M hm D.U D.gauge _ _ hP (by linarith) _ _ ha
+    ((grid h m (k + 1)).spacing_pos (D.j + 1)) D.A hA ν z (Set.Subset.refl _)).real
+      D.real).1).2 _)
+
+/-- The sum of the errors of Supplement `eq:change-of-base-commutator` on the coarse lattice
+(`lem:change-of-base`(iii)): `s` is the Hölder power of the ratio `q` of the spacings. -/
+private theorem coarse_errors_le {a q s M P C₁ C₂ : ℝ} (hM : 0 ≤ M) (hP : 0 ≤ P) (hC₁ : 0 ≤ C₁)
+    (hC₂ : 0 ≤ C₂) (ha : a * M ≤ s) (hq : q ≤ s) :
+    4 * (6 * a * ((1 + C₁) * M) ^ 2 * ((1 + C₂) * P) +
+        4 * (C₁ * q) * ((1 + C₁) * M) * ((1 + C₂) * P) +
+        2 * (C₁ * s * M * ((1 + C₂) * P) + (1 + C₁) * M * (C₂ * s * P))) ≤
+      4 * (6 * (1 + C₁) ^ 2 * (1 + C₂) + 4 * C₁ * (1 + C₁) * (1 + C₂) +
+        2 * (C₁ * (1 + C₂) + (1 + C₁) * C₂)) * s * M * P := by
+  calc
+    _ = 4 * (6 * (1 + C₁) ^ 2 * (1 + C₂) * (a * M) + 4 * C₁ * (1 + C₁) * (1 + C₂) * q +
+        2 * (C₁ * (1 + C₂) + (1 + C₁) * C₂) * s) * (M * P) := by ring
+    _ ≤ 4 * (6 * (1 + C₁) ^ 2 * (1 + C₂) * s + 4 * C₁ * (1 + C₁) * (1 + C₂) * s +
+        2 * (C₁ * (1 + C₂) + (1 + C₁) * C₂) * s) * (M * P) := by gcongr
+    _ = _ := by ring
+
+/-- An entry within `C s E` of one of size `E`, where `s ≤ 1`, is at most `(1 + C) E`
+(Supplement `lem:change-of-base`(iii)). -/
+private theorem norm_le_and_sub_le {X Z : Mat} {C E s : ℝ} (hC : 0 ≤ C) (hE : 0 ≤ E) (hs : s ≤ 1)
+    (hX : ‖X - Z‖ ≤ C * s * E) (hZ : ‖Z‖ ≤ E) :
+    ‖X‖ ≤ (1 + C) * E ∧ ‖X - Z‖ ≤ C * s * E := by
+  have := mul_le_mul_of_nonneg_right (mul_le_of_le_one_right hC hs) hE
+  exact ⟨by linarith only [norm_le_norm_add_norm_sub' X Z, this, hX, hZ], hX⟩
+
+/-- The coarse change of transport in a gauge `w` of the coarse sites: the configuration `V` is
+there the move of `Ũ^w` by `Ad_w Y_U(A')` (Supplement `eq:pull-back`, `lem:change-of-base`(iii)). -/
+theorem Data.Ad_transportChange_eq (D : Data (h := h) (m := m) (k := k) G β c)
+    (w : Site Coarse → GLN) (μ : Fin 4) (y : Site Coarse) :
+    Ad (w y) (transportChange ac D.avgU D.V D.based.K D.based.ψ μ y) =
+      transportChange ac (D.avgU.gauge w)
+        (expMul ac (AdF1 w (firstMovedField D.U af D.A)) (D.avgU.gauge w))
+        (AdF2 w D.based.K) (AdF0 w D.based.ψ) μ y := by
+  have hV : D.V.gauge w = expMul ac (AdF1 w (firstMovedField D.U af D.A)) (D.avgU.gauge w) :=
+    (DirectAction.expMul_gauge' _ _ _ _).symm
+  rw [← hV, transportChange_gauge, AdF1]
+
+/-- **The coarse change of transport against the commutator at one site** (Supplement
+`lem:change-of-base`(iii), the terms `T^A_μ` and `T'^A_μ`). The change from `Ũ` to `V` on the forms
+`K₂`, `ψ₂` at a bond based at `y ∈ S`, in a gauge in which the fine links within `5L` of the lift of
+`y` are within `(a₀ / a_j) c` of `1`, is within `C (a₀ / a_j)^β ϱ γ a_j⁻³` of the signed commutator
+of the fine `A'`, `K`, `ψ` at the lift of `y`. The gauge is the one of the fine estimate
+`Data.norm_fineChange_sub_le`; `Data.exists_near_pair` supplies it. -/
 theorem exists_norm_coarseChange_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
@@ -497,7 +562,60 @@ theorem exists_norm_coarseChange_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsCl
         C * ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β *
           (D.ρ / (grid h m (k + 1)).spacing (D.j + 1)) *
           (D.γ / (grid h m (k + 1)).spacing (D.j + 1) ^ 2) := by
-  sorry
+  obtain ⟨d₁, C₁, hd₁, hC₁, H₁⟩ := exists_norm_coarseMove_sub_le G hG h (β := β) hβ.2.le
+  obtain ⟨d₂, C₂, hd₂, hC₂, H₂⟩ := exists_norm_based_sub_le G hG h hβ
+  obtain ⟨d₃, hd₃, H₃⟩ := exists_averages_mem G hG h
+  refine ⟨min (min d₁ d₂) (min d₃ (1 / (2 * (1 + C₁)))),
+    4 * (6 * (1 + C₁) ^ 2 * (1 + C₂) + 4 * C₁ * (1 + C₁) * (1 + C₂) +
+      2 * (C₁ * (1 + C₂) + (1 + C₁) * C₂)), by positivity, by positivity, ?_⟩
+  intro c hc hcd m k _ D y hy u hu hb μ
+  obtain ⟨⟨hc₁, hc₂⟩, hc₃, hc₄⟩ :
+      (c ≤ d₁ ∧ c ≤ d₂) ∧ c ≤ d₃ ∧ c ≤ 1 / (2 * (1 + C₁)) := by
+    simpa only [le_min_iff] using hcd
+  have hc' : 2 * (1 + C₁) * c ≤ 1 := (le_div_iff₀' (by positivity)).1 hc₄
+  have hc₅ : c ≤ 1 := by nlinarith only [hc', mul_nonneg hC₁ hc.le, hc]
+  set a₀ := (grid h m k).spacing 0
+  set t := (grid h m (k + 1)).spacing (D.j + 1)
+  set M := D.ρ / t with hMdef
+  set P := D.γ / t ^ 2
+  set s := (a₀ / t) ^ β
+  have ha₀ : 0 < a₀ := (grid h m k).spacing_pos 0
+  have ht : 0 < t := (grid h m (k + 1)).spacing_pos (D.j + 1)
+  have hM : 0 ≤ M := div_nonneg D.ρ_nonneg ht.le
+  have hP : 0 ≤ P := div_nonneg D.γ_nonneg (by positivity)
+  obtain ⟨-, hq₁, hqs⟩ := D.spacing_ratios hβ.2.le
+  have hs₁ : s ≤ 1 := Real.rpow_le_one (div_pos ha₀ ht).le hq₁ hβ.1.le
+  have haM : a₀ * M = a₀ / t * D.ρ := by rw [hMdef]; ring
+  -- the entries read on the coarse lattice, against the fine values at the lift of `y`
+  obtain ⟨hA, hK, hψ⟩ := D.norm_adFields_sub_centre_le ⟨hβ.1.le, hβ.2.le⟩ hc₅ hy hu hb
+  have HA := H₁ hc hc₁ D y hy u hu hb fun ν x hx ↦ (hA ν x hx).2
+  obtain ⟨HK, Hψ⟩ := H₂ hc hc₂ D y hy u hu hb ⟨hK, hψ⟩
+  have ho := self_mem_siteBox (up h m (k + 1) 0 y) (9 * h + 4)
+  -- the coarse change in the gauge of the centres
+  let u₀ := fun z ↦ u (up h m (k + 1) 0 z)
+  have hU (ν) {z} (hz : z ∈ D.nbhd) : IsU (D.avgU.gauge u₀ ν z) :=
+    G.unitary _ (Config.gauge_apply_mem (hu _) (H₃ hc hc₃ D z hz ν).1 (hu _))
+  have hy₀ (ν) : y ∈ ({y, y - unit _ ν} : Finset (Site (nn h m (k + 1) 1))) := mem_insert_self _ _
+  have hy₁ (ν) : y - unit _ ν ∈ ({y, y - unit _ ν} : Finset (Site (nn h m (k + 1) 1))) :=
+    mem_insert_of_mem (mem_singleton_self _)
+  have hsmall : 2 * a₀ * ((1 + C₁) * M) ≤ 1 := by
+    have : a₀ * M ≤ c := haM.trans_le ((mul_le_of_le_one_left D.ρ_nonneg hq₁).trans D.ρ_le)
+    nlinarith only [this, hC₁, hc']
+  have haM' : a₀ * M ≤ s :=
+    haM.trans_le ((mul_le_of_le_one_right (div_pos ha₀ ht).le (D.ρ_le.trans hc₅)).trans hqs)
+  have key := norm_transportChange_sub_currentCentre_le (U := D.avgU.gauge u₀)
+    (A := AdF1 u₀ (firstMovedField D.U ((grid h m (k + 1)).spacing 0) D.A))
+    (K := AdF2 u₀ D.based.K) (ψ := AdF0 u₀ D.based.ψ) (A₀ := AdF1 u D.A) (K₀ := AdF2 u D.F.K)
+    (ψ₀ := AdF0 u D.F.ψ) (x := y) (o := up h m (k + 1) 0 y) (μ := μ) ha₀ hsmall
+    ⟨hU μ (D.mem_nbhd hy), (HA μ y (hy₀ μ)).1⟩
+    (fun ν _ ↦ ⟨hU ν (D.sub_mem_nbhd hy ν), (HA ν _ (hy₁ ν)).1⟩)
+    (fun ν ↦ (hA ν _ ho).1.trans (le_mul_of_one_le_left hM (le_add_of_nonneg_right hC₁)))
+    (norm_le_and_sub_le hC₁ hM hs₁ (HA μ y (hy₀ μ)).2 (hA μ _ ho).1)
+    (fun ν _ ↦ norm_le_and_sub_le hC₁ hM hs₁ (HA ν _ (hy₁ ν)).2 (hA ν _ ho).1)
+    (fun ν hν ↦ norm_le_and_sub_le hC₂ hP hs₁ (HK ν μ hν) (hK ν μ _ ho).1)
+    (norm_le_and_sub_le hC₂ hP hs₁ (Hψ μ) (hψ _ ho).1)
+  rw [← D.Ad_transportChange_eq u₀ μ y] at key
+  exact key.trans (coarse_errors_le hM hP hC₁ hC₂ haM' hqs)
 
 /-- Subtraction in the common gauge, including the cost of undoing the site factor
 (Supplement `lem:change-of-base`(iii)). The conjugation errors only read the reference

@@ -392,13 +392,12 @@ theorem exists_avgM_plaquette_bounds [NeZero N] [CompactSpace G.carrier] (hG : G
   rw [curv, RetainedUnit.plaq_congr he]
   exact hbound
 
-/-- The boxes of the four bonds stay in the comparison neighbourhood for
-`lem:artefact-increment`. -/
-theorem dinf_le_of_plaqBond_boxR (hj : j < k) {μ ν κ : Fin 4} {y z : Site (nn h m k (j + 1))}
-    (hμν : μ ≠ ν) (hz : PlaqBond μ ν y κ z) {x}
+/-- The boxes of the four bonds of a coarse plaquette stay within `3h + 1` of its corner, as the
+box of the plaquette does (Supplement, `lem:moved-average`, `lem:average-curvature`). -/
+theorem dinf_le_three_mul_add_one_of_plaqBond_boxR (hj : j < k) {μ ν κ : Fin 4}
+    {y z : Site (nn h m k (j + 1))} (hμν : μ ≠ ν) (hz : PlaqBond μ ν y κ z) {x}
     (hx : x ∈ boxR (up h m k j z) (loD h) (hiD h κ κ)) :
-    dinf x (up h m k j y) ≤ 2 * L := by
-  suffices dinf x (up h m k j y) ≤ 3 * h + 1 by omega
+    dinf x (up h m k j y) ≤ 3 * h + 1 := by
   rcases hz with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · exact dinf_le_of_mem_boxR_union_cPlus hμν (.inl hx)
   · rw [← cPlus_up hj] at hx
@@ -406,6 +405,92 @@ theorem dinf_le_of_plaqBond_boxR (hj : j < k) {μ ν κ : Fin 4} {y z : Site (nn
   · rw [← cPlus_up hj] at hx
     exact dinf_le_of_mem_boxR_union_cPlus hμν (.inr hx)
   · exact dinf_le_of_mem_boxR_union_cPlus hμν.symm (.inl hx)
+
+/-- The boxes of the four bonds stay in the comparison neighbourhood for
+`lem:artefact-increment`. -/
+theorem dinf_le_of_plaqBond_boxR (hj : j < k) {μ ν κ : Fin 4} {y z : Site (nn h m k (j + 1))}
+    (hμν : μ ≠ ν) (hz : PlaqBond μ ν y κ z) {x}
+    (hx : x ∈ boxR (up h m k j z) (loD h) (hiD h κ κ)) :
+    dinf x (up h m k j y) ≤ 2 * L :=
+  (dinf_le_three_mul_add_one_of_plaqBond_boxR hj hμν hz hx).trans (by omega)
+
+/-- **The first average at one coarse plaquette** `p' = p_{μν}(y)`: the moved-average identity holds
+on its four bonds (`lem:moved-average`), its plaquette is at most `2ϱ (a₀/t)²` (Core
+`prop:regular-averages`(i)), and its curvature is within `C ϱ² (a₀/t) t⁻²` of the transported mean
+`Q^{(2)}(V) F(V)` (`lem:average-curvature`), `a₀ = L a`. The plaquettes of `V` with corners within
+`3h + 1` of the corner of `p'` are at most `ϱ (a/t)²`, and `t ‖ξ‖ ≤ ϱ` at the sites there. -/
+theorem exists_firstAverage_coarse_bounds [NeZero N] [CompactSpace G.carrier] (hG : G.LieInput)
+    (hh : 1 ≤ h) :
+    ∃ c C C₂ C₃ : ℝ, 0 < c ∧ 0 < C ∧ ∀ {m k : ℕ}, 1 ≤ m + k →
+      ∀ (V : Config N (nn h m (k + 1) 0)), IsGField G V →
+      ∀ (ξ : Form1 N (nn h m (k + 1) 0)) {a t ρ : ℝ}, 0 < a → (L : ℝ) * a ≤ t →
+      0 ≤ ρ → ρ ≤ c → ∀ (y : Site (nn h m (k + 1) 1)) (μ ν : Fin 4), μ ≠ ν →
+      PlaqBoundHS V {z | dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1} (ρ * (a / t) ^ 2) →
+      (∀ κ z, dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1 → t * ‖ξ κ z‖ ≤ ρ) →
+      (∀ κ z, PlaqBond μ ν y κ z →
+        MovedAverageAt G V a t ξ κ z C₂ C₃ ∧ avg V κ (Site.cast (nn_succ_succ h m k 0) z)
+          ∈ G.carrier) ∧
+      hs (((plaq (avg V) μ ν (Site.cast (nn_succ_succ h m k 0) y) : GLN) : Mat) - 1) ≤
+        2 * ρ * ((L : ℝ) * a / t) ^ 2 ∧
+      t ^ 2 * ‖curv (((L : ℝ) * a : ℝ) : ℂ) hG (avg V) μ ν (Site.cast (nn_succ_succ h m k 0) y) -
+        Q2step h m (k + 1) 0 V (curv a hG V) μ ν y‖ ≤ C * ρ ^ 2 * ((L : ℝ) * a / t) := by
+  classical
+  have hc := movedAverageRadius_pos G G.isClosed_mats h
+  obtain ⟨C₂, C₃, _, _, H⟩ := exists_movedAverageAt_of_restrictF G G.isClosed_mats h hh le_rfl
+  obtain ⟨c, C, hc', hC, H'⟩ := exists_avgM_plaquette_bounds (h := h) hG
+  refine ⟨min c (movedAverageRadius G G.isClosed_mats h / 2), C, C₂, C₃,
+    by positivity, hC, ?_⟩
+  intro m k hmk V hV ξ a t ρ ha hat hρ hsmall y μ ν hμν hP hξ
+  obtain ⟨hρc, hhalf⟩ := by simpa only [le_min_iff] using hsmall
+  have hlt : ρ < movedAverageRadius G G.isClosed_mats h := by linarith
+  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
+    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
+      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
+  have hL : (1 : ℝ) ≤ L := by exact_mod_cast Nat.le_add_left 1 (2 * h)
+  have hat' := (le_mul_of_one_le_left ha.le hL).trans hat
+  have ht := ha.trans_le hat'
+  set q := (L : ℝ) * a / t
+  have hq : 0 < q := by unfold q; positivity
+  have hq₁ : q ≤ 1 := (div_le_one ht).2 hat
+  let f := up h m (k + 1) 0
+  have hb κ z (hz : PlaqBond μ ν y κ z) :
+      PlaqBoundHS V (boxR (f z) (loD h) (hiD h κ κ)) (ρ * (a / t) ^ 2) :=
+    hP.mono (fun _ hx ↦ dinf_le_three_mul_add_one_of_plaqBond_boxR (Nat.succ_pos k) hμν hz hx)
+      le_rfl
+  have hU κ z : avg V κ (Site.cast (nn_succ_succ h m k 0) z) = avgM V (f z) κ h := by
+    rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM]
+  have e : ρ * q ^ 2 / (L : ℝ) ^ 2 = ρ * (a / t) ^ 2 := by unfold q; field_simp
+  have hpn : 2 * L + 2 ≤ nn h m (k + 1) 0 := by omega
+  have hP' : PlaqBoundHS V (boxR (f y) (loD h) (hiD h μ ν)) (ρ * q ^ 2 / (L : ℝ) ^ 2) := by
+    rw [e]
+    refine hP.mono (fun x hx ↦ dinf_le_of_mem_boxR_of_bounds hx fun σ ↦ ?_) le_rfl
+    simp only [loD, hiD]
+    split <;> omega
+  have hsmall' : ρ * q ^ 2 ≤ c :=
+    (mul_le_of_le_one_right hρ (pow_le_one₀ hq.le hq₁)).trans hρc
+  have hb' : ∀ κ z, PlaqBond μ ν y κ z →
+      PlaqBoundHS V (boxR (f z) (loD h) (hiD h κ κ)) (ρ * q ^ 2 / (L : ℝ) ^ 2) := by
+    rw [e]
+    exact hb
+  let U : Config N (nn h m (k + 1) 1) := fun κ z ↦ avg V κ (Site.cast (nn_succ_succ h m k 0) z)
+  have hι : ∀ z i, f z i = ((L * (z i).val : ℕ) : ZMod (nn h m (k + 1) 0)) := fun _ _ ↦ rfl
+  obtain ⟨hg, hp, hf⟩ := H' (n := nn h m (k + 1) 0) (l := nn h m (k + 1) 1)
+    (nn_succ h m (k + 1) 0 (Nat.succ_pos k)) hpn V hV U f hι hU a y μ ν
+    (D := ρ * q ^ 2) (by positivity) hsmall' hP' hb'
+  refine ⟨fun κ z hz ↦ ⟨?_, hg κ z hz⟩, by rw [mul_assoc]; exact hp, ?_⟩
+  · refine H hmk V hV _ _ (hb κ z hz)
+      ((mul_le_of_le_one_right hρ (pow_le_one₀ (by positivity) ((div_le_one ht).2 hat'))).trans
+        hlt.le) a t ha ht ξ κ z (lt_of_le_of_lt (norm_restrictF_box_le hρ ?_) hlt) subset_rfl
+    intro i x hx
+    rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
+    exact (mul_le_mul_of_nonneg_right hat' (norm_nonneg _)).trans (hξ i x
+      (dinf_le_three_mul_add_one_of_plaqBond_boxR (Nat.succ_pos k) hμν hz
+        ⟨_, inBox_of_bmp hx.1, (StraightExtension.ofs_rep _ _ _).symm⟩))
+  · refine le_of_mul_le_mul_left ?_ (pow_pos hq 2)
+    rw [← mul_assoc, ← mul_pow, show q * t = (L : ℝ) * a from div_mul_cancel₀ _ ht.ne']
+    refine hf.trans ?_
+    calc _ = q ^ 2 * (C * ρ ^ 2 * q ^ 2) := by ring
+      _ ≤ _ := by gcongr; exact pow_le_of_le_one hq.le hq₁ two_ne_zero
 
 /-- At one coarse plaquette, the moved-average identity holds on its boundary
 and the curvature may be replaced by the transported mean (`lem:artefact-increment`,
@@ -427,64 +512,18 @@ theorem exists_increment_coarse_bounds [NeZero N] [CompactSpace G.carrier] (hG :
         2 * ρ * ((L : ℝ) * a / t) ^ 2 ∧
       t ^ 2 * ‖curv (((L : ℝ) * a : ℝ) : ℂ) hG (avg V) μ ν (Site.cast (nn_succ_succ h m k 0) y) -
         Q2step h m (k + 1) 0 V (curv a hG V) μ ν y‖ ≤ C * ρ * r := by
-  classical
-  have hc := movedAverageRadius_pos G G.isClosed_mats h
-  obtain ⟨C₂, C₃, _, _, H⟩ := exists_movedAverageAt_of_restrictF G G.isClosed_mats h hh le_rfl
-  obtain ⟨c, C, hc', hC, H'⟩ := exists_avgM_plaquette_bounds (h := h) hG
-  refine ⟨min (min c 1) (movedAverageRadius G G.isClosed_mats h / 2), C, C₂, C₃,
-    by positivity, hC, ?_⟩
-  intro m k hmk V hV ξ a t ρ r ha hat hρ hsmall hr y μ ν hμν hP hξ
-  obtain ⟨⟨hρc, hρ₁⟩, hhalf⟩ := by simpa only [le_min_iff] using hsmall
-  have hlt : ρ < movedAverageRadius G G.isClosed_mats h := by linarith
-  have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 := by
-    simpa only [nn, Nat.sub_zero, Nat.add_assoc] using
-      four_mul_add_four_le_nn hh hmk (Nat.succ_pos 0)
-  have hL : (1 : ℝ) ≤ L := by exact_mod_cast Nat.le_add_left 1 (2 * h)
-  have hat' := (le_mul_of_one_le_left ha.le hL).trans hat
-  have ht := ha.trans_le hat'
-  set q := (L : ℝ) * a / t
-  have hq : 0 < q := by unfold q; positivity
-  have hq₁ : q ≤ 1 := (div_le_one ht).2 hat
-  let f := up h m (k + 1) 0
-  have hb κ z (hz : PlaqBond μ ν y κ z) :
-      PlaqBoundHS V (boxR (f z) (loD h) (hiD h κ κ)) (ρ * (a / t) ^ 2) :=
-    fun i j x hx ↦ hP i j x (dinf_le_of_plaqBond_boxR (Nat.succ_pos k) hμν.ne hz hx.1)
-  have hU κ z : avg V κ (Site.cast (nn_succ_succ h m k 0) z) = avgM V (f z) κ h := by
-    rw [firstAverage, Config.cast_apply_cast, Mcfg_LogM]
-  have e : ρ * q ^ 2 / (L : ℝ) ^ 2 = ρ * (a / t) ^ 2 := by unfold q; field_simp
-  have hpn : 2 * L + 2 ≤ nn h m (k + 1) 0 := by omega
-  have hP' : PlaqBoundHS V (boxR (f y) (loD h) (hiD h μ ν)) (ρ * q ^ 2 / (L : ℝ) ^ 2) := by
-    rw [e]
-    exact fun i j x hx ↦ hP i j x (dinf_le_of_mem_boxR_of_bounds hx.1
-      fun σ ↦ by simp only [loD, hiD]; split <;> omega)
-  have hsmall' : ρ * q ^ 2 ≤ c :=
-    (mul_le_of_le_one_right hρ (pow_le_one₀ hq.le hq₁)).trans hρc
-  have hb' : ∀ κ z, PlaqBond μ ν y κ z →
-      PlaqBoundHS V (boxR (f z) (loD h) (hiD h κ κ)) (ρ * q ^ 2 / (L : ℝ) ^ 2) := by
-    rw [e]
-    exact hb
-  let U : Config N (nn h m (k + 1) 1) := fun κ z ↦ avg V κ (Site.cast (nn_succ_succ h m k 0) z)
-  have hι : ∀ z i, f z i = ((L * (z i).val : ℕ) : ZMod (nn h m (k + 1) 0)) := fun _ _ ↦ rfl
-  obtain ⟨hg, hp, hf⟩ := H' (n := nn h m (k + 1) 0) (l := nn h m (k + 1) 1)
-    (nn_succ h m (k + 1) 0 (Nat.succ_pos k)) hpn V hV U f hι hU a y μ ν
-    (D := ρ * q ^ 2) (by positivity) hsmall' hP' hb'
-  refine ⟨fun κ z hz ↦ ⟨?_, hg κ z hz⟩, by rw [mul_assoc]; exact hp, ?_⟩
-  · refine H hmk V hV _ _ (hb κ z hz)
-      ((mul_le_of_le_one_right hρ (pow_le_one₀ (by positivity) ((div_le_one ht).2 hat'))).trans
-        hlt.le) a t ha ht ξ κ z (lt_of_le_of_lt (norm_restrictF_box_le hρ ?_) hlt) subset_rfl
-    intro i x hx
-    rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real, Real.norm_of_nonneg ha.le]
-    exact (mul_le_mul_of_nonneg_right hat' (norm_nonneg _)).trans (hξ i x
-      (dinf_le_of_plaqBond_boxR (Nat.succ_pos k) hμν.ne hz
-        ⟨_, inBox_of_bmp hx.1, (StraightExtension.ofs_rep _ _ _).symm⟩))
-  · have hqρ : ρ * q ^ 2 ≤ r :=
-      (mul_le_of_le_one_left (sq_nonneg _) hρ₁).trans
-        ((pow_le_of_le_one hq.le hq₁ (by norm_num : 2 ≠ 0)).trans hr)
-    refine le_of_mul_le_mul_left ?_ (pow_pos hq 2)
-    rw [← mul_assoc, ← mul_pow, show q * t = (L : ℝ) * a from div_mul_cancel₀ _ ht.ne']
-    refine hf.trans ?_
-    calc _ = q ^ 2 * (C * ρ * (ρ * q ^ 2)) := by ring
-      _ ≤ _ := by gcongr
+  obtain ⟨c, C, C₂, C₃, hc, hC, H⟩ := exists_firstAverage_coarse_bounds (h := h) hG hh
+  refine ⟨min c 1, C, C₂, C₃, by positivity, hC, ?_⟩
+  intro m k hmk V hV ξ a t ρ r ha hat hρ hρc hr y μ ν hμν hP hξ
+  have hLa : 0 ≤ (L : ℝ) * a := by positivity
+  have hq : 0 ≤ (L : ℝ) * a / t := div_nonneg hLa (hLa.trans hat)
+  have hd {z} (hz : dinf z (up h m (k + 1) 0 y) ≤ 3 * h + 1) :
+      dinf z (up h m (k + 1) 0 y) ≤ 2 * L := hz.trans (by omega)
+  obtain ⟨h₁, h₂, h₃⟩ := H hmk V hV ξ ha hat hρ (hρc.trans (min_le_left _ _)) y μ ν hμν.ne
+    (fun i j x hx ↦ hP i j x (hd hx.1)) fun κ z hz ↦ hξ κ z (hd hz)
+  refine ⟨h₁, h₂, h₃.trans ?_⟩
+  have hρ₂ : ρ ^ 2 ≤ ρ := pow_le_of_le_one hρ (hρc.trans (min_le_right _ _)) two_ne_zero
+  gcongr
 
 /-- Collect the two remainders, the half-square and the pairing
 in `lem:artefact-increment`. -/
