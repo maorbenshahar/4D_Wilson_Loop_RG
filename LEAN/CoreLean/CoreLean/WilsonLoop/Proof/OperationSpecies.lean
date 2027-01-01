@@ -186,21 +186,10 @@ theorem operationCross_le (hν : νx ≤ c.ν / (2 * u))
   refine operationProduction_le hΛ (fun W hW ↦ (hP W hW).2.2.2.2) hsum
     (expDecay_nonneg _ _) fun W hW hx ↦ ?_
   obtain ⟨-, hp, hX, hcard, -⟩ := hP W hW
-  have hd := W.le_card_domain_mul_side_of_isCross hX hx.2.2 hD
-  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
-    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
-  rw [CubeSystem.pi_side, hp.1] at hd
-  have hm : (m : ℝ) ≤ #W.2.domain * ((C.M : ℝ) * (C.L : ℝ) ^ k) := by exact_mod_cast hd
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hL := C.L_pos
   have hν' := c.ν_pos
-  rw [expDecay_natCast, ← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
-    div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  calc
-    _ ≤ c.ν / (2 * u) * (u * W.2.size * (C.M * (C.L : ℝ) ^ k)) :=
-      mul_le_mul hν (hm.trans (mul_le_mul_of_nonneg_right hcard (by positivity)))
-        (by positivity) (by positivity)
-    _ = _ := by field_simp
+  rw [mul_div_right_comm c.ν]
+  exact W.one_le_expDecay_mul_exp_of_isCross hp hX hx.2.2 hD (by positivity) hu hcard
+    (by rwa [div_div])
 
 /-- The wrapping contribution of the operation at a place ([WL] `lem:cross-wrapping`(i)).
 The geometric factor `7 C_box` enters the rate through the smallest period. -/
@@ -210,20 +199,10 @@ theorem operationWrapping_le (hc : c.catt ≤ c.ν / (14 * boxConstant * u)) :
   refine operationProduction_le hΛ (fun W hW ↦ (hP W hW).2.2.2.2) hsum
     (Real.exp_pos _).le fun W hW hw ↦ ?_
   obtain ⟨-, hp, hX, hcard, -⟩ := hP W hW
-  have hn := W.cellNum_le_of_not_embeds hX hw.2.2.1 hw.2.2.2
-  rw [hp.1] at hn
-  have hn' : (C.cellNum k : ℝ) ≤ 7 * boxConstant * C.M * (#W.2.domain : ℝ) := by
-    exact_mod_cast hn
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hbox : 0 < boxConstant := by norm_num [boxConstant]
   have hν := c.ν_pos
-  rw [← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
-    div_le_iff₀ (by positivity)]
-  calc
-    _ ≤ c.ν / (14 * boxConstant * u) * (7 * boxConstant * C.M * (u * W.2.size)) :=
-      mul_le_mul hc (hn'.trans (mul_le_mul_of_nonneg_left hcard (by positivity)))
-        (by positivity) (by positivity)
-    _ = _ := by field_simp; ring
+  rw [mul_div_right_comm c.ν]
+  refine W.one_le_exp_mul_exp_of_not_embeds hp hX hw.2.2.1 hw.2.2.2 (by positivity) hu hcard ?_
+  exact hc.trans_eq (by rw [div_div]; ring)
 
 end Species
 
