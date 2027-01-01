@@ -5678,6 +5678,7 @@ public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 public import CoreLean.WilsonLoop.Proof.RootedSums
+public import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 public import CoreLean.WilsonLoop.Proof.RunBackgroundConditions
 public import CoreLean.WilsonLoop.Proof.RunBackgroundCritical
 public import CoreLean.WilsonLoop.Proof.RunBackgroundPair
