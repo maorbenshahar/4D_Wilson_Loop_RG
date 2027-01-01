@@ -21,7 +21,8 @@ import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 ## Main statements
 
 `straightLift_one_apply` and `isUnitStencil_straightLiftWeight` identify the unit stencil
-of the torus lift. `exists_isNearTranspose_straightLiftT` states its perturbation bound.
+of the torus lift. `exists_isNearTranspose_straightLiftT`, in a later file, is its
+perturbation bound.
 `norm_Q2step_sub_one_le` bounds the error of dropping transports.
 `IsUnitStencil.exists_flow` writes the difference of the unit transpose and the square
 average as a bounded divergence; `exists_localFormProduct_tensor` compares the products for
@@ -246,32 +247,6 @@ theorem isUnitStencil_straightLiftWeight (hj : j < k) :
     exact (add_le_add le_rfl (mul_le_mul hq hδ (by positivity) (by positivity))).trans
       (by linarith)
   · exact dinf_le_of_straightLiftWeight_ne_zero hj
-
-variable (h) in
-/-- Perturbation of the torus lift of Supplement `lem:form-lift`(iv) in
-`lem:two-lattice-products`. The constants depend only on the group and block size.
-The field and plaquette bounds are local to the six-spacing neighbourhood of each
-site of `S`. Both the real algebra and its complexification are allowed.
-Together with `straightLift_one_apply` and `isUnitStencil_straightLiftWeight` this
-supplies the lift hypotheses of `exists_localFormProduct_tensor` with `K = C'`. -/
-theorem exists_isNearTranspose_straightLiftT (G : GaugeGroup N) (hGc : IsClosed G.mats) :
-    ∃ c₄ K : ℝ, 0 < c₄ ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
-      ∀ (U : Config N (nn h m k j)) (S : Set (Site (nn h m k (j + 1)))) {r : ℝ}, 0 ≤ r →
-      (∀ y ∈ S, ∀ ν z, z ∈ siteBox (up h m k j y) (6 * Ln) →
-        z + unit _ ν ∈ siteBox (up h m k j y) (6 * Ln) →
-        U ν z ∈ G.carrier ∧ ‖(U ν z : Mat) - 1‖ ≤ r / Lr) →
-      (∀ y ∈ S, ∀ ρ ν z, PlaqIn (siteBox (up h m k j y) (6 * Ln)) ρ ν z →
-        hs ((plaq U ρ ν z : Mat) - 1) ≤ c₄) →
-      (∀ y ∈ S, ∀ ν z, dinf (up h m k j z) (up h m k j y) ≤ 3 * Ln →
-        ‖Lc • faceN U ν z hj - 1‖ ≤ 1 / 8) →
-      ∀ V : Submodule ℝ Mat, V = G.lieSubmodule (GaugeGroup.lieInput_of_isClosed hGc) ∨
-        V = (G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).restrictScalars ℝ →
-        IsNearTranspose (straightLiftWeight hj) (straightLiftT U hj ⊤) V (fun _ ↦ S) K r := by
-  -- Use the unit formula and compare the transports and inverse face blocks
-  -- on the boxes read by the transpose.
-  have _ := @straightLift_one_apply
-  have _ := @pairForm1_straightLiftT
-  sorry
 
 variable {C D η r ε : ℝ} {V : Submodule ℝ (Matrix (Fin N) (Fin N) ℂ)}
   {w : Fin 4 → Site (nn h m k j) → Site (nn h m k (j + 1)) → ℝ}
