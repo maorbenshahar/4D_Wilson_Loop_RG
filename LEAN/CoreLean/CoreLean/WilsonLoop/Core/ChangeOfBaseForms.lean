@@ -60,6 +60,19 @@ namespace MultiscaleAverages
 variable {h m k j : ℕ} {V V' : Config N (nn h m k j)} {K : Form2 N (nn h m k j)}
   {μ ν : Fin 4} {y : Site (nn h m k (j + 1))}
 
+/-- Two gauge fields which are within `ε` on the positive bonds of a set are within `ε` on every
+oriented bond with both ends in it. -/
+theorem _root_.CoreLean.Config.norm_val_sub_val_le {n : ℕ} [NeZero n] {V V' : Config N n}
+    (hV : V.IsGaugeField) (hV' : V'.IsGaugeField) {R : Set (Site n)} {ε : ℝ}
+    (hε : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε) {b : Bond n}
+    (h₀ : b.site ∈ R) (h₁ : b.plus ∈ R) : ‖(V.val b : Mat) - V'.val b‖ ≤ ε := by
+  obtain ⟨z, ρ, p⟩ := b
+  cases p
+  · simp only [Config.val, Bool.false_eq_true, ite_false]
+    rw [WilsonLoop.norm_inv_sub_inv_of_isU (hV _ _) (hV' _ _)]
+    exact hε ρ _ h₁ (by simpa using h₀)
+  · exact hε ρ z h₀ h₁
+
 /-- The average of a `2`-form preserves `𝔤ᶜ` (Supplement `eq:two-form-average`). -/
 theorem Q2step_mem_lieC (hG : G.LieInput) (hV : IsGField G V)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
@@ -95,24 +108,41 @@ theorem norm_Q2step_le (hV : V.IsGaugeField) {D : ℝ} (hD : 0 ≤ D)
     exact hK x a ha b hb
   simpa using this
 
+/-- **The averages of a `2`-form at two gauge fields which are close on the box of the plaquette**
+(Supplement `eq:two-form-average`, `prop:two-run-gradients`): the transports run along paths of at
+most `4L` bonds of the box. -/
+theorem norm_Q2step_sub_Q2step_le_of_boxR [NeZero N] (hj : j < k) (hV : V.IsGaugeField)
+    (hV' : V'.IsGaugeField) {ε D : ℝ} (hε₀ : 0 ≤ ε)
+    (hε : ∀ ρ z, z ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) →
+      z + unit _ ρ ∈ boxR (up h m k j y) (loD h) (hiD h μ ν) → ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε)
+    (hne : μ ≠ ν)
+    (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
+      ‖K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν)‖ ≤ D) :
+    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D := by
+  have hD : 0 ≤ D := (norm_nonneg _).trans (hK (ctr h) 0 (by omega) 0 (by omega))
+  refine WilsonLoop.norm_Q2step_sub_map_le V V' K K LinearMap.id μ ν y (by positivity)
+    fun x a ha b hb z hz ↦ ?_
+  subst hz
+  obtain ⟨hlen, hbox⟩ := WilsonLoop.square_path_bounds hj (up h m k j y) hne x ha hb
+  have hhol := Config.norm_hol_sub_hol_le (fun b _ ↦ (val_isU hV' b).norm_le_one)
+    (fun b _ ↦ (val_isU hV b).norm_le_one)
+    fun t ht ↦ Config.norm_val_sub_val_le hV hV' hε (hbox t ht).1 (hbox t ht).2
+  refine (norm_Ad_sub_Ad_le (hol_isU hV _) (hol_isU hV' _) _).trans ?_
+  calc _ ≤ 2 * ((4 * (2 * h + 1) : ℕ) * ε) * D := by
+        gcongr
+        · exact hhol.trans (by gcongr)
+        · exact hK x a ha b hb
+    _ = _ := by push_cast; ring
+
 /-- **The averages of a `2`-form at two gauge fields** (Supplement `lem:change-of-base`(iii), the
 operators): the transports run along paths of at most `4L` bonds. -/
 theorem norm_Q2step_sub_Q2step_le [NeZero N] (hj : j < k) (hV : V.IsGaugeField)
     (hV' : V'.IsGaugeField) {ε D : ℝ} (hε : ∀ ρ z, ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε) (hne : μ ≠ ν)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,
       ‖K μ ν (ofs (up h m k j y) (offP h x) + a • unit _ μ + b • unit _ ν)‖ ≤ D) :
-    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D := by
-  have hε₀ : 0 ≤ ε := (norm_nonneg _).trans (hε 0 0)
-  have hD : 0 ≤ D := (norm_nonneg _).trans (hK (ctr h) 0 (by omega) 0 (by omega))
-  refine WilsonLoop.norm_Q2step_sub_map_le V V' K K LinearMap.id μ ν y (by positivity)
-    fun x a ha b hb z hz ↦ ?_
-  subst hz
-  have hlen := WilsonLoop.length_square_path_le hj (up h m k j y) hne x ha hb
-  refine (norm_Ad_hol_sub_le hV hV' hε _ _).trans ?_
-  calc _ ≤ 2 * ((4 * (2 * h + 1) : ℕ) * ε) * D := by
-        gcongr
-        exact hK x a ha b hb
-    _ = _ := by push_cast; ring
+    ‖Q2step h m k j V K μ ν y - Q2step h m k j V' K μ ν y‖ ≤ 8 * (2 * h + 1 : ℕ) * ε * D :=
+  norm_Q2step_sub_Q2step_le_of_boxR hj hV hV' ((norm_nonneg _).trans (hε 0 0))
+    (fun ρ z _ _ ↦ hε ρ z) hne hK
 
 end MultiscaleAverages
 
