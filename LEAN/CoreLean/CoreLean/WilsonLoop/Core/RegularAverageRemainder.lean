@@ -192,11 +192,6 @@ private theorem plaqBound_le (hα : 0 ≤ αr) :
 private theorem a0_le_sp : a0 A ≤ sp A.L A.k j :=
   le_mul_of_one_le_left (a0_pos A).le (one_le_pow₀ (by exact_mod_cast A.Lpos))
 
-/-- `a_{-1} ≤ a_j`. -/
-private theorem a0_fine_le_sp (s : A.IsLocalShift) : a0 s.fine ≤ sp A.L A.k j :=
-  (le_mul_of_one_le_left (a0_pos s.fine).le (by exact_mod_cast A.Lpos)).trans
-    (s.L_mul_a0_fine.le.trans a0_le_sp)
-
 /-- The two boxes of a bond from a site of `X` and of its translate, which the remainder reads
 (Supplement `lem:moved-average`(iii)), lie in the collar of `X`. -/
 private theorem mem_plusCollar_of_mem_boxes {y : Site (nn (hS A) A.mT (A.k + 1) 1)}
@@ -290,7 +285,7 @@ theorem differentiableAt_firstRemainder (hset : IsRegularAverageSetting G s j X 
     refine norm_restrictF_box_le ((fieldNumber_nonneg ht.le).trans hZ) fun i z hz ↦ ?_
     rw [Pi.smul_apply, Pi.smul_apply, norm_smul, Complex.norm_real,
       Real.norm_of_nonneg (a0_pos s.fine).le]
-    exact (mul_le_mul_of_nonneg_right (a0_fine_le_sp s) (norm_nonneg _)).trans
+    exact (mul_le_mul_of_nonneg_right (s.a0_fine_le_sp j) (norm_nonneg _)).trans
       (mul_norm_le ht.le hZ (hmem hz.1) (hmem hz.2))
   have hω := (plaqBound_le hset.nonneg (A := A) (j := j)).trans
     ((mul_le_of_le_one_right hset.nonneg ((div_le_one ht).2 a0_le_sp)).trans hα)
@@ -343,8 +338,7 @@ theorem exists_norm_firstRemainder_le_of_setting [NeZero N] (G : GaugeGroup N)
   obtain ⟨b₀, b₁, b₂⟩ := H (m := A.mT) (k := A.k) (A.one_le_mT.trans (Nat.le_add_right _ _))
     U' R.isGField (a0 s.fine) (sp A.L A.k j) ϱ _ ha
     (hLa.trans_le IsRegularAverageSetting.a0_le_sp) hϱ
-    ((mul_le_of_le_one_left hϱ ((div_le_one ht).2
-      (IsRegularAverageSetting.a0_fine_le_sp s))).trans hϱc)
+    ((mul_le_of_le_one_left hϱ ((div_le_one ht).2 (s.a0_fine_le_sp j))).trans hϱc)
     ((IsRegularAverageSetting.plaqBound_le hset.nonneg).trans
       (by rw [hLa]; exact mul_le_mul_of_nonneg_right hαc hq.le)) Z μ ν y
     (R.plaq_le.mono (fun z hz ↦ hbox hz) le_rfl)

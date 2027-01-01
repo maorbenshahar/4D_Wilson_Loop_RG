@@ -57,11 +57,8 @@ private theorem a0_mul_norm_le {A : SeqDom} (s : A.IsLocalShift) {j : ℕ}
     (hx : x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ) :
     a0 s.fine * ‖Z μ x‖ ≤ sp A.L A.k j * sup1On s.fine (plusDomain A X) Z +
       sp A.L A.k j ^ 2 * supGradOn s.fine (plusDomain A X) U Z := by
-  have ha := a0_pos (S := s.fine)
-  have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
-  have hle : a0 s.fine ≤ sp A.L A.k j :=
-    (le_mul_of_one_le_left ha.le hL).trans ((s.L_mul_a0_fine_le_sp j).trans_eq (A.sp_shift j))
-  exact (mul_le_mul hle (norm_le_sup1On s.fine Z hx) (norm_nonneg _) (ha.le.trans hle)).trans
+  exact (mul_le_mul (s.a0_fine_le_sp j) (norm_le_sup1On s.fine Z hx) (norm_nonneg _)
+    (Lattices.sp_pos A.Lpos j).le).trans
     (le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (supOn_nonneg fun _ ↦ norm_nonneg _)))
 
 /-- **The values in `𝔤^c` of the moved average field** `Y_U(Z)` (Supplement
