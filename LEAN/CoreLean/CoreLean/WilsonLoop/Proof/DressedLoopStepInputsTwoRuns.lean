@@ -227,7 +227,9 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
   have _ := @exists_formDefect_sources
+  have _ := @OnFormCubes.formDefect_mono_rate
   trivial
 
 /-- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
