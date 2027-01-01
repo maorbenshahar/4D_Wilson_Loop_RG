@@ -71,14 +71,17 @@ private theorem exists_cube_le_remainder_threshold {L d : ℝ} (hL : 0 < L) (hd 
   exact ⟨h₀, h₁, h₂⟩
 
 /-- Uniform input to Supplement `lem:two-run-linearising` from Core `prop:parameter-field`.
-Every family with `0 ≤ E.ccube ≤ c` has the same row bounds at all its admissible
-parameter points. On the ball `L ‖A‖_{∞,(-1)} ≤ ε` of complex Lie-valued forms the
-remainder takes values in the complexified Lie algebra and satisfies the quadratic
-estimate. The cube threshold is a condition on the choice of families. -/
+For `12 ≤ L`, the row bounds have common nonnegative constants at all admissible points
+of families with `T.L = L`, `3 ≤ T.mM` and `0 ≤ E.ccube ≤ c`. At a step, `T.twelve_le_L`,
+`T.termsA.three_le` and `T.termsB.three_le` supply the scale and block size bounds.
+The upper bound `E.ccube ≤ c` is assumed here (expected from the choice of the cube
+constant in Core `prop:parameter-field`). On the ball `L ‖A‖_{∞,(-1)} ≤ ε` of complex
+Lie-valued forms the remainder takes values in the complexified Lie algebra and
+satisfies the quadratic estimate. -/
 theorem exists_remainder_rows_of_isDefinedAt (hG : G.LieInput)
     (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ))
     (L : ℕ) (hL : 12 ≤ L) :
-    ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < c ∧ 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+    ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < c ∧ 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧ 0 ≤ C_Q ∧ 0 ≤ C_K ∧
       ∀ {T : SeqDom} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ)
         (Yc : Set (Tor (ellT T.L T.mT))) (σ : Finset (Tor (ellT T.L T.mT)))
         (s : Tor (ellT T.L T.mT) → ℂ) (Φ : Quad T N),
@@ -93,13 +96,13 @@ theorem exists_remainder_rows_of_isDefinedAt (hG : G.LieInput)
             (retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A) ≤
             C₂ * (T.L : ℝ) ^ 2 * landauValueNorm (S := T) (fun _ ↦ 1) (-1) A ^ 2 := by
   have hL₃ : 3 ≤ L := by omega
-  obtain ⟨d₁, ε₁, C₂, C₃, C_Q, C_K, hd₁, hε₁, h₂, h₃, -, -, hrows⟩ :=
+  obtain ⟨d₁, ε₁, C₂, C₃, C_Q, C_K, hd₁, hε₁, h₂, h₃, hCQ, hCK, hrows⟩ :=
     retainedTripleSet_remainder_row_bounds G hGc hconn L hL₃
   obtain ⟨d₂, ε₂, hd₂, hε₂, hlie⟩ :=
     retainedTripleSet_remainder_lie G hGc hG hconn L hL₃
   obtain ⟨c, hc, hsmall⟩ := exists_cube_le_remainder_threshold
     (Nat.cast_pos.mpr (show 0 < L by omega)) (lt_min hd₁ hd₂)
-  refine ⟨c, min ε₁ ε₂, C₂, C₃, C_Q, C_K, hc, lt_min hε₁ hε₂, h₂, h₃, ?_⟩
+  refine ⟨c, min ε₁ ε₂, C₂, C₃, C_Q, C_K, hc, lt_min hε₁ hε₂, h₂, h₃, hCQ, hCK, ?_⟩
   intro T m n κ E Yc σ s Φ hTL hm hcube hΦ
   subst L
   have h12 : 12 * (T.L : ℝ) ^ 2 ≤ ((T.L ^ T.mM : ℕ) : ℝ) := by
