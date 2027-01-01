@@ -83,6 +83,7 @@ public import CoreLean.WilsonLoop.Proof.TorusTerms
 import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
 
 /-!
@@ -444,6 +445,7 @@ lies in the space of the step by its definition (Core `prop:chain-membership`(i)
 the Cauchy radius of `eq:cauchy-constants` and the background pair on the dependence set are
 taken for the same small `γ`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
+  have _ := @exists_linear_ofCurrent_rep
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
