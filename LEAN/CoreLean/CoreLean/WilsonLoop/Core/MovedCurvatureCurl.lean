@@ -15,6 +15,8 @@ where `H = T^X(A'_X)` and the curl is that of `A'_X`.
 
 * `MovedCurvature.Bounds.curl_split` is the decomposition at a plaquette in a set, with the
   supremum bounds of both summands.
+* `MovedCurvature.exists_bounds_local` supplies a finite plaquette bound on any set for use
+  with the regular summand.
 * `MovedCurvature.norm_transport_regularIncrement_sub_D1_le` is the transported bound of the
   regular summand along any shortest path, for a gauge field and a field bounded on the whole torus.
 
@@ -55,20 +57,6 @@ variable (hG : G.LieInput) (h : Bounds G a r ρ₀ ρ₁ S V H) (ha : 0 < a) (ha
 
 include h ha har h₁
 
-include h₀ in
-/-- The small supremum bound in Supplement `eq:moved-curvature`, also for equal directions, where
-the small form vanishes. -/
-theorem norm_smallIncrement_le_of_plaqIn (hx : PlaqIn S μ ν x) :
-    r ^ 2 * ‖smallIncrement a hG V H μ ν x‖ ≤ incrementConstant N * ρ₀ * ρ₁ * (a / r) := by
-  obtain rfl | hne := eq_or_ne μ ν
-  · have hC := (incrementConstant_pos N).le
-    have hρ₀ := h₀.1
-    have hρ₁ := h₁.1
-    have hr := ha.trans_le har
-    rw [smallIncrement_eq_zero hG (plaq_self μ x), norm_zero, mul_zero]
-    positivity
-  · exact h.norm_smallIncrement_le hG ha har h₀ h₁ hne hx
-
 omit [NeZero n] in
 /-- The regular form of Supplement `eq:moved-curvature` minus the curl of `X`, in the supremum.
 Only the two differences of `X` at the plaquette enter. -/
@@ -106,19 +94,29 @@ theorem curl_split (hx : PlaqIn S μ ν x)
 end Bounds
 
 omit [NeZero N] in
-/-- On a finite torus the plaquettes have some bound, so the hypotheses of Supplement
-`lem:moved-curvature` other than the one on the plaquettes give `Bounds` on the whole torus with an
-uncontrolled `ρ₀`. -/
+/-- For the regular increment in Supplement `lem:moved-curvature`, the gauge and field hypotheses
+on bonds in `S` and the gradient bound on plaquettes in `S` suffice to construct `Bounds`.
+Finiteness supplies some `ρ₀`, with no guarantee that `ρ₀ ≤ 1` as needed for the small increment. -/
+theorem exists_bounds_local (ha : 0 < a) (hr : 0 < r)
+    (hV : ∀ i z, z ∈ S → z + unit n i ∈ S → V i z ∈ G.carrier)
+    (hH : ∀ i z, z ∈ S → z + unit n i ∈ S → H i z ∈ G.lie ∧ r * ‖H i z‖ ≤ ρ₁)
+    (hD : ∀ i j z, PlaqIn S i j z → r ^ 2 * ‖gradU a V H (i, j) z‖ ≤ ρ₁) :
+    ∃ ρ₀, Bounds G a r ρ₀ ρ₁ S V H := by
+  obtain ⟨c, hc⟩ := Finite.bddAbove_range fun p : Fin 4 × Fin 4 × Site n ↦
+    hs ((plaq V p.1 p.2.1 p.2.2 : Matrix (Fin N) (Fin N) ℂ) - 1)
+  refine ⟨c / (a / r) ^ 2, hV, hH, hD, fun i j z _ _ ↦ ?_⟩
+  rw [div_mul_cancel₀ _ (by positivity)]
+  exact hc ⟨(i, j, z), rfl⟩
+
+omit [NeZero N] in
+/-- The whole-torus case of `exists_bounds_local` for the regular increment in Supplement
+`lem:moved-curvature`. -/
 theorem exists_bounds_univ (ha : 0 < a) (hr : 0 < r) (hV : ∀ i z, V i z ∈ G.carrier)
     (hH : ∀ i z, H i z ∈ G.lie ∧ r * ‖H i z‖ ≤ ρ₁)
     (hD : ∀ i z, r ^ 2 * ‖gradU a V H i z‖ ≤ ρ₁) :
-    ∃ ρ₀, Bounds G a r ρ₀ ρ₁ Set.univ V H := by
-  obtain ⟨c, hc⟩ := Finite.bddAbove_range fun p : Fin 4 × Fin 4 × Site n ↦
-    hs ((plaq V p.1 p.2.1 p.2.2 : Matrix (Fin N) (Fin N) ℂ) - 1)
-  refine ⟨c / (a / r) ^ 2, fun i z _ _ ↦ hV i z, fun i z _ _ ↦ hH i z,
-    fun i j z _ ↦ hD (i, j) z, fun i j z _ _ ↦ ?_⟩
-  rw [div_mul_cancel₀ _ (by positivity)]
-  exact hc ⟨(i, j, z), rfl⟩
+    ∃ ρ₀, Bounds G a r ρ₀ ρ₁ Set.univ V H :=
+  exists_bounds_local ha hr (fun i z _ _ ↦ hV i z) (fun i z _ _ ↦ hH i z)
+    (fun i j z _ ↦ hD (i, j) z)
 
 variable (hG : G.LieInput) (ha : 0 < a) (har : a ≤ r) (h₁ : ρ₁ ∈ Set.Icc (0 : ℝ) 1) (hβ : β ≤ 1)
   (hV : ∀ i z, V i z ∈ G.carrier) (hH : ∀ i z, H i z ∈ G.lie ∧ r * ‖H i z‖ ≤ ρ₁)
