@@ -58,6 +58,7 @@ import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
 import CoreLean.WilsonLoop.Core.MovedFieldBounds
+import CoreLean.WilsonLoop.Core.RegularAverageBackwardLinks
 import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
@@ -930,6 +931,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.pullBack_rep_comb_of_univ
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_pullBack_comb.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_defect_univ.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.exists_pullBack_rep_comb_of_univ
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.exists_norm_sub_le_of_defect_univ.{0}
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.real_changeConfig
   -- Split the current before estimating its three terms in `ChangeOfBase.exists_norm_defect_p_le`.
   have _ := @ChangeOfBase.Data.defect_p_eq_three_terms
