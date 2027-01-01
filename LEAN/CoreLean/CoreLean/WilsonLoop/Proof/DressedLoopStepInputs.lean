@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ArcGroupTensorMembers
 public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
+import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
@@ -291,9 +292,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
 traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
-tail clause from a step to the next. -/
+tail clause from a step to the next.  `prop:carried-real`(i): a group of an
+earlier form whose insertion the later form keeps satisfies `eq:per-insertion` at the later
+background, which is that of a flat term of the earlier order. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @TermGroup.exists_stepReachIndex_le.{0}
+  -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
+  -- earlier field with the same background, then the inequality and the vanishing of the earlier
+  -- form. The new form must have the insertion of the earlier one at the group.
+  have _ := @ParameterConstants.ChainRunSetting.exists_termField_backgroundField_eq
+  have _ := @ParameterConstants.ChainRunSetting.perInsertion_le_of_carried.{0}
   trivial
 
 /-- Clause (ii): a regular group with one interval is of the deviation or of the wrapping species,

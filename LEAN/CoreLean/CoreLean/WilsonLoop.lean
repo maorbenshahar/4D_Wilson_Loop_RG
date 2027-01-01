@@ -5426,6 +5426,7 @@ public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
+public import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CarrierChoices
