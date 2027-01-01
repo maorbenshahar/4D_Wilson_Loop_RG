@@ -126,6 +126,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
@@ -786,6 +787,7 @@ theorem twoRunInputs_affine_counterterms : True := by
   -- [WL] `lem:infinite-volume`(ii) for the second family: agreement on the open classes only.
   have _ := @cellIdentity_infiniteVolume_of_familiesAgree
   have _ := @twoRunInputs_cell_identity_runs
+  have _ := @twoRunInputs_near_pairs
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
   -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).
