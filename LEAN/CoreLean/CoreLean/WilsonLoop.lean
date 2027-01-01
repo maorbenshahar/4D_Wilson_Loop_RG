@@ -5744,6 +5744,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BackwardCoupling
 public import CoreLean.WilsonLoop.Proof.BentPath
+public import CoreLean.WilsonLoop.Proof.BentSites
 public import CoreLean.WilsonLoop.Proof.BirthDecay
 public import CoreLean.WilsonLoop.Proof.BirthMaximum
 public import CoreLean.WilsonLoop.Proof.BlockAverage
@@ -5875,6 +5876,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
