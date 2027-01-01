@@ -20,6 +20,7 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
+import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
@@ -87,8 +88,10 @@ theorem twoRunInputs_comparison_weights : True := by
 determines the births and the history volumes by descent of its components; the numerator of the
 terms with a given label, births and history volumes is bounded through a loop with the same sums
 over these terms, the quotient of Supplement `S-prop:ensemble-operation`. The loop of a summed
-endpoint family has these sums at every step of a run. The existence of the family and the bound of
-its loop are hypotheses.
+endpoint family has these sums at every step of a run. The family is assumed here (expected from
+`cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)). At the stopping step,
+the scale conditions of `lem:cross-total` and `eq:attached-condition` give the uniform bound
+for every such family and hence for the numerators of the histories.
 
 For the separate terms of the run, grouped by these histories, a bound of the form `eq:term-bound`
 is equivalent to a pointwise bound of their carried loops with the total volumes by descent.
@@ -138,6 +141,10 @@ theorem twoRunInputs_history_comparison : True := by
   -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
   have _ := open ParameterConstants in
     @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
+  -- The insertion total in `eq:term-bound` and the uniform estimates at the stopping step.
+  have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.norm_div_le_insertionTotal
+  have _ := @ParameterConstants.ChainRunSetting.exists_norm_div_le_at_stopping
+  have _ := @ParameterConstants.ChainRunSetting.exists_numeratorBoundWith_at_stopping
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
