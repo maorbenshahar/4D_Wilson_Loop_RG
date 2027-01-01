@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
+import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -105,6 +106,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   -- "Covariance": the tensor of the transports along arcs satisfies `eq:covariance-law` at the
   -- ends of the arcs, for the transport factors of a group before the contraction.
   have _ := @UnitaryRep.tprod_transportC_gauge.{0}
+  -- "Analyticity": the tensor of the transports, in the extensions of the representations to the
+  -- Zariski closure of `G`, is holomorphic in the pair on every set of pairs whose oriented links
+  -- along the arcs lie in the closure.
+  have _ := @UnitaryRep.holomorphicOn_tprod_transport_of_extension.{0}
   -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
   -- about the trivial pair and recover its norm at the original pair by covariance.
   have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
