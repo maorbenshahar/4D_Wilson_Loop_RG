@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 import CoreLean.WilsonLoop.Proof.CoreRunStepExports
+import CoreLean.WilsonLoop.Proof.CountableFlatForm
 import CoreLean.WilsonLoop.Proof.CountableProduction
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
@@ -585,6 +586,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   have _ := @FullDressedLoopForm.isFullyDressed_keepGroups.{0}
   have _ := @FullDressedLoopForm.isFullyDressedAtEndpoint_keepGroups.{0}
   have _ := @FullDressedLoopForm.regularPartIn_keepGroups.{0}
+  -- on a flat term the groups with `S_W ≠ 0` form a countable form of the same function
+  -- (`eq:dressed-loop`), as the tags of the groups of the next step ask (`def:groups-of-step`)
+  have _ := @PreCouplingConstants.eventually_enorm_insertionAt_le_madeSize.{0}
+  have _ := @PreCouplingConstants.eventually_countable_and_isFullyDressedFormOf_keepGroups.{0}
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
