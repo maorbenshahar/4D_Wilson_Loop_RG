@@ -85,6 +85,7 @@ import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
+import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
@@ -442,6 +443,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Label.gaugeFixingWeight_eq_of_transport_equiv
   have _ := @Label.abs_stageGaugeFixing_sub_le
   have _ := @TransportRule.abs_gaugeFixingWeight_sub_le_of_transport_equiv
+  -- Supplement `sec:two-run-density-operation`, `eq:excess-tests`: the relative factor of an
+  -- untreated component on the excess over the product `P_X` of Core `eq:operation-factors`, with
+  -- a finite sum of soft, shell and box errors, for `prop:two-run-density-operation` and
+  have _ := @CoreTerm.relative_operation_excess_le.{0}
   trivial
 
 /-- Supplement `lem:cell-identity` and `lem:affine-two-runs` for the affine counterterms.

@@ -5649,6 +5649,7 @@ public import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues
+public import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
