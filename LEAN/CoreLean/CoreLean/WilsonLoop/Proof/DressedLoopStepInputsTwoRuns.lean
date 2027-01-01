@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
@@ -423,6 +424,10 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.a0_fine_mul_pow
   have _ := @TwoRunStep.ef_mem_plaquettesB
   have _ := @TwoRunStep.holder_gradientSourceB_le_of_split
+  -- The two parts for the previous bound: the curvature increment minus the curl of `A'`, split as
+  -- in `eq:moved-curvature`, and the transport of its regular part along any shortest path.
+  have _ := @MovedCurvature.Bounds.curl_split
+  have _ := @MovedCurvature.norm_transport_regularIncrement_sub_D1_le
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
