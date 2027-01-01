@@ -132,6 +132,24 @@ theorem hasAxialBackground_term_run :
   | 0, _, _ => fun h ↦ absurd h (by norm_num)
   | _ + 1, _, _ => fun _ _ ↦ rfl
 
+variable {𝔇} in
+/-- **`δ̄_n ≤ a^v_1` from the numbers of the step `n`**: they give `δ̄_n ≤ c₈`
+(`RunData.IsStepNumbers.le_c₈`), and `10 B₃ L² c₈ ≤ a^v_1` (`MinimiserConstants.IsC₈Choice`). -/
+theorem IsStepNumbers.δ_le_a₁v {g : ℕ → ℝ} {n : ℕ} (h : 𝔇.IsStepNumbers g n)
+    (hO : 𝔇.c.minimiser.IsOldTestsConstants 𝔇.c.hr 𝔇.c.hG 𝔇.c.eMc 𝔇.O) :
+    𝔇.δ n ≤ 𝔇.c.a₁v := by
+  have hδ : 𝔇.δ n ≤ 𝔇.O.c₈ := (le_max_right _ _).trans h.le_c₈
+  have hc := hO.isC₈Choice.ten_mul_B₃_mul_le
+  have hB := 𝔇.c.minimiser.one_le_B₃
+  have ha := 𝔇.c.minimiser.a₁v_pos
+  have hL : (1 : ℝ) ≤ (C.L : ℝ) ^ 2 :=
+    one_le_pow₀ (by exact_mod_cast (𝔇.hL.trans' (by norm_num) : 1 ≤ _))
+  rcases le_or_gt 𝔇.O.c₈ 0 with h0 | h0
+  · exact hδ.trans (h0.trans ha.le)
+  · refine hδ.trans (le_trans ?_ hc)
+    have : (1 : ℝ) ≤ 10 * 𝔇.c.minimiser.B₃ * (C.L : ℝ) ^ 2 := by nlinarith
+    nlinarith [mul_le_mul_of_nonneg_right this h0.le]
+
 end RunData
 
 namespace ParameterConstants.ChainRunSetting
@@ -171,22 +189,10 @@ theorem dataRegular :
     (Z.hasRegularHistories.historyRegular Z.isRunData) z.one_le
     (fun _ hj ↦ Z.hasRegularHistories.δ_le Z.isRunData hj)
 
-/-- **`δ̄_n ≤ a^v_1` at the orders `n < k`**: the numbers of the step `n` give `δ̄_n ≤ c₈`
-(`RunData.IsStepNumbers.le_c₈`), and `10 B₃ L² c₈ ≤ a^v_1` (`MinimiserConstants.IsC₈Choice`). -/
-theorem δ_le_a₁v (hn : z.n < Z.k) : Z.runData.δ z.n ≤ Z.runData.c.a₁v := by
-  have hδ : Z.runData.δ z.n ≤ Z.runData.O.c₈ :=
-    (le_max_right _ _).trans (Z.isStepNumbers z.n hn).le_c₈
-  have hc := (Z.isRunData).isOldTestsConstants.isC₈Choice.ten_mul_B₃_mul_le
-  have hB := Z.runData.c.minimiser.one_le_B₃
-  have ha := Z.runData.c.minimiser.a₁v_pos
-  have hL : (1 : ℝ) ≤ (Z.setting.cubeSystem.L : ℝ) ^ 2 :=
-    one_le_pow₀ (by exact_mod_cast (Z.runData.hL.trans' (by norm_num) : 1 ≤ _))
-  rcases le_or_gt Z.runData.O.c₈ 0 with h0 | h0
-  · exact hδ.trans (h0.trans ha.le)
-  · refine hδ.trans (le_trans ?_ hc)
-    have : (1 : ℝ) ≤ 10 * Z.runData.c.minimiser.B₃ * (Z.setting.cubeSystem.L : ℝ) ^ 2 := by
-      nlinarith
-    nlinarith [mul_le_mul_of_nonneg_right this h0.le]
+/-- **`δ̄_n ≤ a^v_1` at the orders `n < k`**, from the numbers of the step `n`
+(`RunData.IsStepNumbers.δ_le_a₁v`). -/
+theorem δ_le_a₁v (hn : z.n < Z.k) : Z.runData.δ z.n ≤ Z.runData.c.a₁v :=
+  (Z.isStepNumbers z.n hn).δ_le_a₁v Z.isRunData.isOldTestsConstants
 
 /-- **The background of a field of the support of a term of the run is stationary** (Core,
 `def:density`(i), `thm:minimiser`(ii), `prop:history-regular`(i), as in `prop:chain-membership`(i);

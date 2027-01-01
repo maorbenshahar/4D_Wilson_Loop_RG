@@ -1,10 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
-public import CoreLean.WilsonLoop.Core.ParameterFieldReal
-import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
-import CoreLean.WilsonLoop.Core.ParameterGradientFormula
-import CoreLean.WilsonLoop.Core.ParameterGradientLocal
+public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -136,19 +133,10 @@ theorem exists_hasGradientSources (hGc : IsClosed G.mats) (hν : ν.IsLinearisin
       T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r → T.HasGradientSources Yc σ s A' := by
-  by_cases hconn : IsConnected (G.carrier : Set Matˣ)
-  · obtain ⟨c, hc, H⟩ := exists_hasGradientSources_of_isLinearising hG hGc hconn hν
-    refine ⟨c, hc, fun T hT Yc σ s hs _ A' hA' ↦ ?_⟩
-    exact H T ((le_add_of_nonneg_right T.γ_nonneg).trans hT) Yc σ s hs A'
-      (fun μ x ↦ G.lie_subset_lieC (hA' μ x))
-  -- In run B the linearising map agrees with that of the triple.
-  have _ := @ParameterFamilies.linearise_eq_tripleDcan
-  -- Reduce each `IsGradientSourceAt` goal to the first line of Core `eq:potential-gradients`.
-  have _ := @ParameterFamilies.isGradientSourceAt_iff
-  -- Carrier links stabilize `𝔤ᶜ` in every component, including on extensions of run A.
-  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer
-  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer_of_interior
-  sorry
+  obtain ⟨c, hc, H⟩ := exists_hasGradientSources_of_isClosed hG hGc hν
+  refine ⟨c, hc, fun T hT Yc σ s hs _ A' hA' ↦ ?_⟩
+  exact H T ((le_add_of_nonneg_right T.γ_nonneg).trans hT) Yc σ s hs A'
+    (fun μ x ↦ G.lie_subset_lieC (hA' μ x))
 
 variable (hG ν) in
 /-- **The bounds of the gradients of the two runs**, Supplement `prop:two-run-gradients`,
@@ -270,8 +258,9 @@ theorem exists_fieldB_mem_lie :
   intro T hT Yc σ s 𝔟 h𝔟 hle
   have hα : T.α ≤ c := by linarith [T.γ_nonneg, hT.trans (min_le_left _ _)]
   have hs := h𝔟.isParameter
-  refine ParameterFamilies.solution_mem_lie hs.isDefinedAtB (T.opsRealB Yc σ s hs h𝔟.im_eq_zero)
-    T.gauge T.realB (H T hα Yc σ s hs) ⟨fun b hb ↦ G.lie_subset_lieC (h𝔟.mem b hb), ?_⟩ h𝔟.mem
+  refine ParameterFamilies.solution_mem_lie_of_isRealRemainderAt hs.isDefinedAtB
+    (T.opsRealB Yc σ s hs h𝔟.im_eq_zero) T.gauge T.realB (H T hα Yc σ s hs)
+    ⟨fun b hb ↦ G.lie_subset_lieC (h𝔟.mem b hb), ?_⟩ h𝔟.mem
   rw [one_mul, T.numB.c₁₂_eq, ← le_div_iff₀' hE]
   exact hle.trans (min_le_right _ _)
 

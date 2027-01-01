@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.SourceMapLocality
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -192,13 +193,10 @@ theorem exists_source_of_tensorFrames [NeZero N] (hG : G.LieInput) (h : S.IsFull
   have hat := mul_a0_le_sp (S := S) hn₁ hL
   have hLn : 2 ≤ S.L ^ n := (by omega : 2 ≤ S.L).trans (Nat.le_self_pow (by omega) _)
   -- Replace `U` by `1` at the bonds where it does not lie in `G`.
-  let V : Config N (SequenceAverages.N0 S) := fun μ x ↦ if U μ x ∈ G.carrier then U μ x else 1
-  have hV : LatticeKappa.IsGField G V := fun μ x ↦ by
-    by_cases hx : U μ x ∈ G.carrier
-    · simpa only [V, ite_eq_left hx] using hx
-    · simpa only [V, ite_eq_right hx] using G.carrier.one_mem
+  let V := RetainedUnit.gExt G U
+  have hV : LatticeKappa.IsGField G V := RetainedUnit.gExt_isG G _
   have hUV (x) (hx : ∃ p ∈ Z, dist (S.ef x) p ≤ 4 * sp S.L S.k n) (μ) : U μ x = V μ x :=
-    (ite_eq_left (hU x hx μ)).symm
+    (RetainedUnit.gExt_eq (hU x hx μ)).symm
   obtain ⟨F, g', hF, hg', hsize, hzero⟩ := exists_forms_of_tensorFrames_near hG hn₁ hn hL hV
     hβ hβ' hα hB hη fun q hq ↦ (hf q hq).congr fun x hx ↦ hUV x
       (exists_dist_le_of_dist_le hq (dist_centre_le_of_mem_siteNbhd_tensorPatch hn hLn hx)
@@ -263,6 +261,36 @@ structure IsTensorFormNear (T : TwoRunStep hG ν) (g : Form1 N (SequenceAverages
   /-- `(Ad_v g)_μ = ∑_ρ ∂*_ρ Υ_{ρμ} + q_μ` near `x₀`. -/
   eq : ∀ μ x, dist (T.A.ef x) (T.A.ef x₀) ≤ R →
     Ad (v x) (g μ x) = Ds1 (aC T.A) 1 (fun ρ ↦ Υ ρ μ) x + q μ x
+
+/-- **Tensor forms in one gauge subtract** (Supplement `eq:tensor-form`).  The bounds `η ≤ η'` of
+the two `1`-forms may differ: the first form keeps `η` and the difference has `η'`, both with the
+number `2B`. -/
+theorem IsTensorFormNear.sub {T : TwoRunStep hG ν} {v x₀ R δ B η η' g g' Y Y' p p'}
+    (h : T.IsTensorFormNear g v Y p x₀ R δ B η)
+    (h' : T.IsTensorFormNear g' v Y' p' x₀ R δ B η') (hB : 0 ≤ B)
+    (hη : 0 ≤ η) (hle : η ≤ η') :
+    T.IsTensorFormNear g v Y p x₀ R δ (2 * B) η ∧
+    T.IsTensorFormNear (g - g') v (Y - Y') (p - p') x₀ R δ (2 * B) η' := by
+  have a := a0_pos T.A
+  have hb : B ≤ 2 * B := by linarith
+  have sub {Z Z' : Mat} {d : ℝ} (hz : T.spacing ^ 3 * ‖Z‖ ≤ B * d)
+      (hz' : T.spacing ^ 3 * ‖Z'‖ ≤ B * d) : T.spacing ^ 3 * ‖Z - Z'‖ ≤ 2 * B * d := by
+    apply (mul_le_mul_of_nonneg_left (norm_sub_le Z Z') (pow_nonneg T.spacing_pos.le 3)).trans
+    rw [mul_add, mul_assoc, two_mul]
+    exact add_le_add hz hz'
+  refine ⟨{ h with
+    tensor_le := fun i μ x ↦ (h.tensor_le i μ x).trans (mul_le_mul_of_nonneg_right hb a.le)
+    value_le := fun μ x hx ↦ (h.value_le μ x hx).trans (mul_le_mul_of_nonneg_right hb hη) },
+    h.mem, h.flat, fun i μ x ↦ (G.lieCSubmodule hG).sub_mem
+      (h.tensor_mem i μ x) (h'.tensor_mem i μ x),
+    fun i μ x ↦ sub (h.tensor_le i μ x) (h'.tensor_le i μ x),
+    fun μ x hx ↦ (G.lieCSubmodule hG).sub_mem (h.value_mem μ x hx) (h'.value_mem μ x hx),
+    fun μ x hx ↦ sub ((h.value_le μ x hx).trans (mul_le_mul_of_nonneg_left hle hB))
+      (h'.value_le μ x hx), ?_⟩
+  intro μ x hx
+  rw [Pi.sub_apply, Pi.sub_apply, Ad_sub, h.eq μ x hx, h'.eq μ x hx, add_sub_add_comm]
+  exact congrArg (· + (p μ x - p' μ x)) (congrFun (map_sub
+    (SequenceOperators.Ds1L (aC T.A) 1) (fun ρ ↦ Y ρ μ) (fun ρ ↦ Y' ρ μ)) x).symm
 
 /-- **The tensor form near a site gives the frame of a patch** of Supplement
 `lem:tensor-divergence`(iii), if the patch and the sites next to it lie in the ball. -/

@@ -45,8 +45,8 @@ variable {N L : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput}
 
 namespace LocalisationWalkConstants
 
-/-- For a configuration of Core `thm:walks` and an admissible pair, supply the field data of
-`prop:parameter-field` with the exponent `1 / 2` of the chosen block norms
+/-- For a regular gauge field of the walks with a real current and an admissible pair, supply the
+field data of `prop:parameter-field` with the exponent `1 / 2` of the chosen block norms
 (Core `def:block-bounds`). -/
 def SuppliesHolder (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
   ∀ {S : SeqDom} {n m : ℕ} {κ γ : ℝ}, IsWalkStep L W.w 1 W.P.size.R_sf S n →
@@ -57,7 +57,7 @@ def SuppliesHolder (W : LocalisationWalkConstants L) (hG : G.LieInput) : Prop :=
     ∀ (hM : 12 ≤ T.L ^ T.mM) (hR : 12 * T.L ≤ T.R)
       (hD : GridDirichlet T hM hR Set.univ)
       (U : Config N (SequenceAverages.N0 T)) (J : Form1 N (SequenceAverages.N0 T)),
-    (∀ μ x, J μ x ∈ G.lieC) → WalkConfig G T Set.univ W.aw U →
+    (∀ μ x, J μ x ∈ G.lie) → IsWalkGaugeField G T Set.univ W.aw U →
     WalkFamilies.Admissible hD (200 * L)
       (QXT (hM := hM) (hR := hR) G W.ccube W.cE (50 * L) γ (1 / 2))
       Set.univ (Quad.ofPair U J) →
@@ -89,13 +89,13 @@ theorem SuppliesFamilies.suppliesHolder (hf : W.SuppliesFamilies hG) :
       v.2.1 μ ν x = -v.2.1 ν μ x := neg_zero.symm
   let E' : ParameterFieldData T hG m n κ := {
     toParameterFamilies := E, U, v
-    lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, hJ⟩
+    lie := ⟨fun _ _ ↦ hz, fun _ _ _ ↦ hz, fun _ ↦ hz, fun μ x ↦ GaugeGroup.lie_subset_lieC (hJ μ x)⟩
     skew := hskew
     adm := hv.symm ▸ hadm' }
   refine ⟨E', hE.θ_eq, hE.c₁₂_eq, hE.C₁₉_eq, hv, ?_, hEΩ, hE.β_eq⟩
   change E.ExpandsAt (Quad.move (S := T) U v)
   rw [hv]
-  exact hE.expandsAt _ hadm' (hEΩ.symm ▸ hU) hskew fun _ ↦ hz
+  exact hE.expandsAt _ hadm' (Quad.conj_ofPair hU.1 hJ) (hEΩ.symm ▸ hU) hskew fun _ ↦ hz
 
 /-- Forget the exponent in the step version of Core `prop:parameter-field`. -/
 theorem SuppliesHolder.supplies (hf : W.SuppliesHolder hG) : W.Supplies hG := by
@@ -160,7 +160,7 @@ theorem LocalisationWalkConstants.SuppliesHolder.exists_localisationChart [Conne
   obtain ⟨hu, hadm⟩ := hset.walkConfig_admissible_stepBackground_reblock hL hn hLMc 𝔱 ha hb hc
     hγb hw hM hR hD
   have hreg := hset.regularField_stepBackground_reblock hLMc 𝔱 (Nat.sub_le e 1)
-  have hJ := current_lieC_of_G (hG := hG) g.T G.isClosed_mats G.isConnected_carrier hreg.1
+  have hJ := current_mem_lie hG (SequenceAverages.a0 g.T) hreg.1
   obtain ⟨X, hθ, hc₁₂, hC, hΦ, hexp, hΩD, hβ⟩ :=
     hf hs hw hest g.hmn (zero_le_one.trans hκ) hγ hγ₀ hγc hM hR hD _ _ hJ hu hadm
   refine ⟨hw.trans (Nat.sub_le e 1), { toStepLocalisationGrid := g, toParameterFieldData := X },

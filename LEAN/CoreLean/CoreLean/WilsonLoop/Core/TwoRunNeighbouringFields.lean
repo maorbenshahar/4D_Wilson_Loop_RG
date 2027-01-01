@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 import CoreLean.WilsonLoop.Core.ParameterFieldDecay
@@ -175,14 +175,14 @@ theorem IsParameter.lineariseA_eq_of_eq_remainder (hs : T.IsParameter Yc σ s)
     (hηe : η = retainedTripleSetRemainder (S := T.A) (T.zA Yc σ) T.quadA.U
       (X - ((T.opsA Yc σ s).H η).val)) :
     T.famA.linearise Yc σ s T.quadA X = η := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  obtain ⟨hb, hlie⟩ := hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-    (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA
+  have hrad := B.linearising.a₃_lt
+  have hsmall := B.linearising.two_mul_a₃_le
   rw [← T.numA.a₃_eq] at hle hrad hsmall hηb
   rw [← T.numA.L_eq] at hrad hsmall
-  exact ParameterFamilies.linearise_eq_of_row_bounds hε hC₂ hC₃ hfor.one_le_Bs ν.θ_pos.le hb
+  exact ParameterFamilies.linearise_eq_of_row_bounds B.ε_pos B.C₂_nonneg B.C₃_nonneg
+    B.linearising.one_le_Bs ν.θ_pos.le hb
     (T.tripleA Yc σ s hs ν.β (Or.inl rfl)).bounds (fun A hA hsize ↦ (hlie A hA hsize).1) hrad
     hsmall hX hle hη hηb hηe
 
@@ -225,16 +225,8 @@ theorem IsParameter.boxR_subset_of_dist_zB (hs : T.IsParameter Yc σ s)
     (hd : dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 4 * T.spacing)
     (μ : Fin 4) :
     boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
-      T.shift.fine.ef ⁻¹' T.Y := fun z hz ↦ by
-  refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
-    (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
-  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
-  have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
-    rw [hL]
-    exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus (ν := μ) (Or.inl hz))
-  have h₂ := mul_le_mul_of_nonneg_right h₁ (a0_pos T.shift.fine).le
-  have h₃ := (T.shift.dist_fine_ef_ef_cast z y).trans_le h₂
-  linarith [T.a0_le_spacing, T.spacing_pos, T.shift.a0_eq_mul_a0_fine]
+      T.shift.fine.ef ⁻¹' T.Y :=
+  fun _ hz ↦ hs.boxR_union_cPlus_subset_of_dist_zB hp hd μ μ (Or.inl hz)
 
 end Parameter
 
@@ -440,16 +432,15 @@ theorem exists_lineariseB_mem_lie (hν : ν.IsLinearising hG) :
         landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ →
         ∀ b, T.famB.linearise Yc σ s T.quadB A' b ∈ G.lie := by
   obtain ⟨c₁, hc₁, H₁⟩ := exists_isRealRemainderAt_quadB hG ν
-  obtain ⟨c, ε, K₂, K₃, K_Q, K_K, hε, hK₂, hK₃, -, -, hrow, hfor⟩ := hν.out
+  obtain ⟨B⟩ := hν.exists_rowBounds
   refine ⟨c₁, hc₁, fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
-  obtain ⟨hb, hlie⟩ := hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB
-  have hrad := hfor.a₃_lt
-  have hsmall := hfor.two_mul_a₃_le
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB
+  have hrad := B.linearising.a₃_lt
+  have hsmall := B.linearising.two_mul_a₃_le
   rw [← T.numB.a₃_eq] at hle hrad hsmall
   rw [← T.numB.L_eq] at hrad hsmall
-  exact ParameterFamilies.linearise_mem_lie_of_row_bounds hε hK₂ hK₃ hfor.one_le_Bs
-    ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
+  exact ParameterFamilies.linearise_mem_lie_of_row_bounds B.ε_pos B.C₂_nonneg B.C₃_nonneg
+    B.linearising.one_le_Bs ν.θ_pos.le hb (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).bounds
     (fun A hA hsize ↦ (hlie A hA hsize).1) hrad hsmall (T.opsRealB Yc σ s hs him)
     (H₁ T hT Yc σ s hs) hA' hle
 
@@ -601,8 +592,8 @@ gauge about a site within `a_n` of `Z(σ)`, at the sites of run A within `2a_n` 
 `A^A = T^A(A'')` and `A^B = T^B(A')` are at most `C r/a_n` and within `C (r/a_n)(a₀/a_n)` of each
 other, and the arguments `A''` and `A'` are at most `C r/a_n` and within
 `C (r/a_n)(a₀/a_n + ε_n r)`.  The covariant differences of `A^A` and of `A''` there are at most
-`C r/a_n²`.  The source states the sizes as `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on the whole lattice;
-here they are bounded near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
+`C r/a_n²`.  The source bounds `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on `Y(σ)`.  Here the size bounds
+hold near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
 operators is assumed here; `exists_hasCloseOperators` gives it. -/
 theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) {D : ℝ}
     (hD : 0 ≤ D) :
