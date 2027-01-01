@@ -59,6 +59,7 @@ public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
+import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
@@ -435,6 +436,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- a group made at that order and bounded on the domain of its production (`eq:per-insertion`)
   have _ := @InsertionGroup.norm_ofCurrent_le_of_axialBackground.{0}
   have _ := @FullDressedLoopForm.weighted_insertionAt_le_of_axialBackground.{0}
+  -- the clause `perInsertion_le` of the new form for one deviation group made at the step, at a
+  -- field of the support of a flat term of a chain run: the background, its regularity and the
+  -- outer variables are those of the run, and the coefficient is that of `eq:new-per-insertion`
+  have _ := @ParameterConstants.ChainRunSetting.TermField.perInsertion_le_of_madeSize.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
