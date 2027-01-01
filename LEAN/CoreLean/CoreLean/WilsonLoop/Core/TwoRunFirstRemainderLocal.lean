@@ -171,7 +171,6 @@ the proof). -/
 theorem TwoRunNumbers.γu_le_one_sub_β (ν : TwoRunNumbers) : ν.γu ≤ 1 - ν.β := by
   have hd : 0 < ν.β₀ - ν.β := sub_pos.2 ν.β_lt_β₀
   have h₀ : 0 < ν.β₀ := ν.β_pos.trans ν.β_lt_β₀
-  have h₁ : ν.β₀ < 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
   have hβ := ν.β_pos
   have e₁ : ν.β₀ / (2 * (1 + ν.β₀)) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
   have e₂ : (ν.β₀ - ν.β) / (4 + ν.β₀) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
@@ -179,7 +178,7 @@ theorem TwoRunNumbers.γu_le_one_sub_β (ν : TwoRunNumbers) : ν.γu ≤ 1 - ν
         unfold TwoRunNumbers.γu; ring
     _ ≤ ν.β₀ - ν.β := mul_le_of_le_one_right hd.le
         ((mul_le_of_le_one_right (by positivity) e₂).trans e₁)
-    _ ≤ 1 - ν.β := by linarith
+    _ ≤ 1 - ν.β := (sub_lt_sub_right ν.β₀_lt_one ν.β).le
 
 namespace TwoRunStep
 
