@@ -39,6 +39,7 @@ import CoreLean.WilsonLoop.Proof.PreGroupingConvergence
 public import CoreLean.WilsonLoop.Proof.PreGroupingSum
 public import CoreLean.WilsonLoop.Proof.ProductionBound
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
+import CoreLean.WilsonLoop.Proof.ProductionFlatSubtraction
 import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.RegroupingMajorant
 import CoreLean.WilsonLoop.Proof.StepCountTotals
@@ -145,6 +146,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @InsertionGroup.exists_flatSubtraction_transport.{0}
   have _ := @UnitaryRep.prod_map_val_eq_apply_hol
   have _ := @PairOn.MemComplexified.val_mem_zariskiClosure
+  -- On the domain `𝒟_W` of `eq:production-space` of a form, the union over the real configurations
+  -- of the step: one `c_W` for all the sets `𝒮_j(U)|_{X^+_W}`, with the joint bound of
+  -- `sup_{𝒟_W} ‖Y_W - c_W V‖ + |c_W|`.
+  have _ := @exists_flatSubtraction_on_productionSpace.{0}
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   -- `eq:group-product`: the transports between the factors of a contraction cost `e^{a r n(W)}`,
   -- each traversal once; along all the intervals this bounds the subtracted transport.
