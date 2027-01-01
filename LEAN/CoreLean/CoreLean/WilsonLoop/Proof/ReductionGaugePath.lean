@@ -339,6 +339,15 @@ structure LatticeBox.IsSlowGauge {n : ℕ} (B : LatticeBox n)
   norm_zeta_sub_le : ∀ ν μ x, B.IsBond ⟨x, μ, true⟩ → B.IsBond ⟨x + unit n ν, μ, true⟩ →
     B.IsBond ⟨x, ν, true⟩ → ‖ζ μ (x + unit n ν) - ζ μ x‖ ≤ z'
 
+/-- Larger bounds may be used in `LatticeBox.IsSlowGauge`. -/
+theorem LatticeBox.IsSlowGauge.mono {n : ℕ} {B : LatticeBox n} {U : Config N n} {ζ : Form1 N n}
+    {z₁ z₁' z₂ z₂' : ℝ} (h : B.IsSlowGauge G U ζ z₁ z₁') (hz : z₁ ≤ z₂) (hz' : z₁' ≤ z₂') :
+    B.IsSlowGauge G U ζ z₂ z₂' where
+  config_eq := h.config_eq
+  zeta_mem := h.zeta_mem
+  norm_zeta_le μ x hb := (h.norm_zeta_le μ x hb).trans hz
+  norm_zeta_sub_le ν μ x hb hb' hν := (h.norm_zeta_sub_le ν μ x hb hb' hν).trans hz'
+
 /-- The trivial configuration is slowly varying in the trivial gauge. -/
 theorem LatticeBox.isSlowGauge_one {n : ℕ} (B : LatticeBox n) (G : GaugeGroup N) {z z' : ℝ}
     (hz : 0 ≤ z) (hz' : 0 ≤ z') : B.IsSlowGauge G 1 0 z z' where
