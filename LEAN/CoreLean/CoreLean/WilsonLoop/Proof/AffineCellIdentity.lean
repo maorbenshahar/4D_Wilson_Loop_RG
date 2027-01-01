@@ -31,7 +31,9 @@ exponentially small sum.
 * `tendsto_cellEnergy_onTorus`: the energy of a cell tends to zero along the covers.
 * `hasSum_of_tendsto_sum_cellLifts`: the sum over the infinite lattice as a limit along the covers.
 * `exists_hasSum_affineCellTerm_self`: the cell identity for `F' = F` with values in `𝔤`.
-* `cellIdentity_infiniteVolume_of_isSmallRegular`: the cell identity for families of either kind;
+* `cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`: the cell identity for families
+  of either kind which agree on classes of pairs;
+  `cellIdentity_infiniteVolume_of_isSmallRegular`: on the spaces `𝔘^c_j(X; α₀, α₁)`;
   `cellIdentity_infiniteVolume`: for the regular terms.
 
 ## References
@@ -446,28 +448,36 @@ theorem tendsto_cellEnergy_onTorus {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν
   rw [href] at h
   exact h
 
-variable (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
-  (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
-  (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
-  (regularTermFamily (Φ m).D₀ (E m) (j + 1))
-  (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
+section Classes
 
-include hag hnr hol hbd hρ hmem
+variable {𝒮 : ∀ m : ℕ, ∀ X, Set (RetainedSmallField.PairOn (N := N) (Φ m).D₀.toSeqDom X)}
+  (hnear : ∀ m, ∀ X ∈ Cubes.domains ((T C m).pi (j + 1) hj).num,
+    ∀ᶠ v in 𝓝 (0 : NearForms (T C m).size (Φ m).c.hG),
+      pairOnEquiv ((Φ m).D₀.ef_preimage_toTorus (((T C m).pi (j + 1) hj).unionSites X))
+        (nearChart (Φ m).c.hG (C.spacing 0) _ v) ∈
+          𝒮 m ((T C m).toTorus (((T C m).pi (j + 1) hj).unionSites X)))
+  (hag : ∀ m, Cover.AgreeOnClasses (S := (Φ m).D₀.toSeqDom)
+    (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩ (j + 1) (𝒮 m) (𝒮 (m + 1))
+    (regularTermFamily (Φ m).D₀ (E m) (j + 1))
+    (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
+
+include hag hnear hnr hol hbd hρ hmem
 
 /-- **The cell identity at one real curvature** (Supplement, the proof of `lem:cell-identity`(iii)):
-the case `F' = F` with values in `𝔤`. The agreement `hag` and the coefficient `hc` are assumed, as
-in `cellIdentity_infiniteVolume`. -/
-theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lie)
+the case `F' = F` with values in `𝔤`. The agreement `hag` on classes `𝒮 m`, the pairs
+`hnear` near the trivial pair in these classes, and the coefficient `hc` are assumed, as in
+`cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`. -/
+theorem exists_hasSum_affineCellTerm_self_of_agreeOnClasses {F : Fin 4 → Fin 4 → Mat}
+    (hF : ∀ μ ν, F μ ν ∈ G.lie)
     (hs : ∀ μ ν, F ν μ = -F μ ν) :
     ∃ H : Finset (Fin 4 → ℤ) → ℂ,
       (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
         (C.spacing 0) b o F F X = H X) ∧
       HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0)) := by
-  have hL' : 28 ≤ C.L := (by norm_num : 28 ≤ 49).trans hL
-  have hP' (m) := (hP m).sameNumbers
   have hFc (μ ν) : F μ ν ∈ G.lieC := G.lie_subset_lieC (hF μ ν)
-  obtain ⟨H, hH⟩ := exists_eventually_affineCellTerm_eq hL' hj Φ E hP₀ hP' ha ha' hag b o ho F F
+  obtain ⟨H, hH⟩ := exists_eventually_affineCellTerm_eq_of_agreeOnClasses hj Φ E hnear hag b o ho
+    F F
   refine ⟨H, hH, ?_⟩
   have hnum := tendsto_atTop_mono (le_num_onTorus (C := C) hj) tendsto_id
   have h32 : ∀ᶠ m in atTop, 32 * ((T C m).pi (j + 1) hj).side ≤ (T C m).size := by
@@ -486,7 +496,7 @@ theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : �
     (K := 1024 * PolymerGrid.D7 * ρ⁻¹ ^ 2 * E₀ * (C.M : ℝ) ^ 6 *
       (C.spacing (j + 1) ^ 4 * ‖F‖ * ‖F‖)) (fun m R X hX hR ↦ ?_) ?_ ?_
   · obtain ⟨m', hm', hle⟩ := ((hH X).and (eventually_ge_atTop m)).exists
-    exact (affineCellTerm_eq_of_le_of_subset hL' hj Φ E hP₀ hP' ha ha' hag b o ho F F hX hR
+    exact (affineCellTerm_eq_of_le_of_subset_of_agreeOnClasses hj Φ E hnear hag b o ho F F hX hR
       hle).symm.trans hm'
   · filter_upwards [h32] with m hm D s hsL hD
     refine RegularFamily.sum_norm_affineCellTerm_le (hhalf m) (fun s' hs' ↦ ?_) hsL hD
@@ -514,10 +524,16 @@ cover near the trivial pair only:
 * in the chart of the pairs it is analytic without a part of the first order (`hnr`);
 * on sets `𝔇 m X` which contain the pairs of the size `ρ` it is holomorphic along the families of
   pairs and bounded (`hol`, `hbd`, `hmem`), for the tail of `lem:cell-identity`(i).
-The radii `ρ₀`, `ρ` are those of all covers. See `cellIdentity_infiniteVolume` for the regular terms
-and `cellIdentity_infiniteVolume_of_isRegularAlong` for the second family; the agreement `hag` and
-the coefficients `hc` are assumed as there. -/
-theorem cellIdentity_infiniteVolume_of_isSmallRegular
+* the families of consecutive covers agree on classes `𝒮 m` (`hag`), which are any sets of pairs
+  that contain those of a neighbourhood of the trivial pair (`hnear`; the neighbourhood can depend
+  on the cover and on the domain).
+The radii `ρ₀`, `ρ` are those of all covers.
+
+Assumed here: the agreement `hag` (Core `eq:small-domain-agreement`, expected from [WL]
+`lem:infinite-volume`(ii)), the pairs near the trivial pair in the classes (`hnear`, `hmem`,
+expected from Supplement `lem:free-field-pairs`), and the coefficient `hc` of each family with the
+reference length `href`, half the period (expected from [WL] `eq:beta-definition`). -/
+theorem cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses
     (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
       (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Mat)
     (hF : ∀ μ ν, F μ ν ∈ G.lieC) (hF' : ∀ μ ν, F' μ ν ∈ G.lieC)
@@ -534,10 +550,62 @@ theorem cellIdentity_infiniteVolume_of_isSmallRegular
     (fun m X ↦ (E m (j + 1) hj).isBilinearMap_affineCellTerm (Φ m).c.hG (C.spacing 0) b o X) hA
     (fun m X F F' ↦ (hnr m).affineCellTerm_comm b o F F' X)
     (fun F F' ↦ by simp only [ntr, Matrix.trace_mul_comm (F _ _)])
-    (fun F h ↦ exists_hasSum_affineCellTerm_self hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn hδ
-      hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho hag h.1 h.2) (mem_span_realCurvatures hF hs)
-    (mem_span_realCurvatures hF' hs')
+    (fun F h ↦ exists_hasSum_affineCellTerm_self_of_agreeOnClasses hsimple hL hj Φ E hP₀ hd hP
+      hmin ha ha' hκ hn hδ hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho hnear hag h.1 h.2)
+    (mem_span_realCurvatures hF hs) (mem_span_realCurvatures hF' hs')
 
+
+end Classes
+
+variable (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
+  (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
+  (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
+  (regularTermFamily (Φ m).D₀ (E m) (j + 1))
+  (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
+
+include hag hnr hol hbd hρ hmem
+
+/-- **The cell identity at one real curvature** (Supplement, the proof of `lem:cell-identity`(iii)):
+the case `F' = F` with values in `𝔤`. The agreement `hag` and the coefficient `hc` are assumed, as
+in `cellIdentity_infiniteVolume`. -/
+theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lie)
+    (hs : ∀ μ ν, F ν μ = -F μ ν) :
+    ∃ H : Finset (Fin 4 → ℤ) → ℂ,
+      (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
+        (C.spacing 0) b o F F X = H X) ∧
+      HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0)) :=
+  exists_hasSum_affineCellTerm_self_of_agreeOnClasses hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn
+    hδ hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho
+    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
+    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem ((by norm_num : 28 ≤ 49).trans hL) hP₀
+      (hP m).sameNumbers ha ha' hj _)
+    (fun m ↦ Cover.agreeOnClasses_pairSpace_iff.2 (hag m)) hF hs
+
+omit b o ho in
+/-- **The cell identity in infinite volume for the families of either kind** (Supplement
+`lem:cell-identity`(iii), with the action evaluated by (ii)). This is
+`cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses` with the agreement `hag` at all
+pairs of the spaces `𝔘^c_j(X; α₀, α₁)`, which contain the pairs near the trivial pair by Core
+`prop:space-stability`(ii). See `cellIdentity_infiniteVolume` for the regular terms and
+`cellIdentity_infiniteVolume_of_isRegularAlong` for the second family; the agreement `hag` and the
+coefficients `hc` are assumed as there. -/
+theorem cellIdentity_infiniteVolume_of_isSmallRegular
+    (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
+      (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Mat)
+    (hF : ∀ μ ν, F μ ν ∈ G.lieC) (hF' : ∀ μ ν, F' μ ν ∈ G.lieC)
+    (hs : ∀ μ ν, F ν μ = -F μ ν) (hs' : ∀ μ ν, F' ν μ = -F' μ ν) :
+    ∃ H : Finset (Fin 4 → ℤ) → ℂ,
+      (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
+        (C.spacing 0) b o F F' X = H X) ∧
+      HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
+        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) :=
+  cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses hsimple hL hj Φ E hP₀ hd hP hmin
+    ha ha' hκ hn hδ hρ₀ hsr hnr hol hbd hρ hmem hcov href hc
+    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
+    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem ((by norm_num : 28 ≤ 49).trans hL) hP₀
+      (hP m).sameNumbers ha ha' hj _)
+    (fun m ↦ Cover.agreeOnClasses_pairSpace_iff.2 (hag m)) b o ho F F' hF hF' hs hs'
 end
 
 section

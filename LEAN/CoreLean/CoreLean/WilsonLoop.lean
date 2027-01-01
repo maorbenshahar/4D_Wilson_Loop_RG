@@ -802,6 +802,7 @@ public import CoreLean.WilsonLoop.Core.ChartTangent
 public import CoreLean.WilsonLoop.Core.ChartTranslation
 public import CoreLean.WilsonLoop.Core.Circulation
 public import CoreLean.WilsonLoop.Core.CirculationPullback
+public import CoreLean.WilsonLoop.Core.ClassAgreement
 public import CoreLean.WilsonLoop.Core.ClassConj
 public import CoreLean.WilsonLoop.Core.ClassNearJoined
 public import CoreLean.WilsonLoop.Core.ClassSymmetry

@@ -749,6 +749,8 @@ theorem twoRunInputs_affine_counterterms : True := by
   have _ := @cellIdentity_infiniteVolume
   have _ := @RegularFamily.IsRegularAlong.sum_norm_mixedAffineForm_le
   have _ := @cellIdentity_infiniteVolume_of_isRegularAlong
+  -- [WL] `lem:infinite-volume`(ii) for the second family: agreement on the open classes only.
+  have _ := @cellIdentity_infiniteVolume_of_familiesAgree
   have _ := @exists_unit_curvature
   have _ := @abs_beta_sub_le
   -- Supplement `lem:difference-trivial-base` (iii) and `prop:theorem-two-pullback` (i).
