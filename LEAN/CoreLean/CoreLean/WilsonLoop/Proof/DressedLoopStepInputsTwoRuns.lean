@@ -135,6 +135,7 @@ import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
 import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
+import CoreLean.WilsonLoop.Proof.TwinDescent
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
@@ -1092,6 +1093,7 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @ParameterConstants.TubeSetting.descentRegions_Z_last
   have _ := @ParameterConstants.TubeSetting.descentHistory
   have _ := @ParameterConstants.TubeSetting.historyCoarsening
+  have _ := @ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung
   trivial
 
 end CoreLean.WilsonLoop
