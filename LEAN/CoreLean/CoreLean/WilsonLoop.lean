@@ -5721,6 +5721,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BackwardCoupling
 public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BirthDecay
+public import CoreLean.WilsonLoop.Proof.BirthMaximum
 public import CoreLean.WilsonLoop.Proof.BlockAverage
 public import CoreLean.WilsonLoop.Proof.BodyCentreNumbers
 public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
@@ -5869,7 +5870,9 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
@@ -5921,6 +5924,7 @@ public import CoreLean.WilsonLoop.Proof.FrameCoefficientBound
 public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.FrameSmallRegular
+public import CoreLean.WilsonLoop.Proof.FreshComparison
 public import CoreLean.WilsonLoop.Proof.FullyDressed
 public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GapChoices
@@ -6150,6 +6154,7 @@ public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
 public import CoreLean.WilsonLoop.Proof.RecoveryLogBounds
 public import CoreLean.WilsonLoop.Proof.RecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.RecoverySquareBound
+public import CoreLean.WilsonLoop.Proof.RecoverySquareLevel
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReductionGaugePath
 public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound
@@ -6180,6 +6185,7 @@ public import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 public import CoreLean.WilsonLoop.Proof.RemainderSum
 public import CoreLean.WilsonLoop.Proof.RemainingRegularParts
 public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
+public import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
@@ -6218,6 +6224,7 @@ public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
+public import CoreLean.WilsonLoop.Proof.SingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.SingleLoopObservable
 public import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.SiteDiameter
@@ -6287,6 +6294,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
 public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 public import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
+public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 public import CoreLean.WilsonLoop.Proof.SummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 public import CoreLean.WilsonLoop.Proof.SummedLoop

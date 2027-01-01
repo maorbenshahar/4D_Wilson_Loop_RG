@@ -35,15 +35,6 @@ bond and the scalar lift. The final pairing uses the fine volume sum of the deca
 open scoped Matrix.Norms.L2Operator
 noncomputable section
 
-namespace CoreLean.WilsonLoop.TwoRunNumbers
-
-/-- The Hölder exponent of run B in Supplement `def:two-run-families` is strictly below one. -/
-theorem β₀_lt_one (ν : TwoRunNumbers) : ν.β₀ < 1 := by
-  unfold β₀
-  linarith [ν.β_lt_one]
-
-end CoreLean.WilsonLoop.TwoRunNumbers
-
 namespace CoreLean.WilsonLoop.TwoRunStep
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal
