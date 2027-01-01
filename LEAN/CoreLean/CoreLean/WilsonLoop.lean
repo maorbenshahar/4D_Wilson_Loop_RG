@@ -2221,6 +2221,7 @@ public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.LocalBlockMap
 public import CoreLean.WilsonLoop.Core.LocalBoxGauge
 public import CoreLean.WilsonLoop.Core.LocalCubeMargin
+public import CoreLean.WilsonLoop.Core.LocalCubeScalar
 public import CoreLean.WilsonLoop.Core.LocalDensity
 public import CoreLean.WilsonLoop.Core.LocalDeviationTest
 public import CoreLean.WilsonLoop.Core.LocalFactor
@@ -2232,6 +2233,7 @@ public import CoreLean.WilsonLoop.Core.LocalQuadraticSum
 public import CoreLean.WilsonLoop.Core.LocalReference
 public import CoreLean.WilsonLoop.Core.LocalReferenceProof
 public import CoreLean.WilsonLoop.Core.LocalRegularTerms
+public import CoreLean.WilsonLoop.Core.LocalScalarUnits
 public import CoreLean.WilsonLoop.Core.LocalTermsProposition
 public import CoreLean.WilsonLoop.Core.LocalTermsTheorem
 public import CoreLean.WilsonLoop.Core.Localisation
@@ -3275,6 +3277,7 @@ public import CoreLean.WilsonLoop.Core.SmallOldExample
 public import CoreLean.WilsonLoop.Core.SmallOldLocality
 public import CoreLean.WilsonLoop.Core.SmallOn
 public import CoreLean.WilsonLoop.Core.SmallOnCharts
+public import CoreLean.WilsonLoop.Core.SmallOnTransports
 public import CoreLean.WilsonLoop.Core.SmallPlaquetteTestCube
 public import CoreLean.WilsonLoop.Core.SmallPlaquettesNhds
 public import CoreLean.WilsonLoop.Core.SmallSystems
@@ -4176,6 +4179,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 public import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
+public import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
