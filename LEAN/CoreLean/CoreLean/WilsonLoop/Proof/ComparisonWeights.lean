@@ -18,6 +18,8 @@ numerical hypotheses of `uniform_comparison_weights`.
 
 * `IsCouplingSlope G K c gbar`: the properties of the couplings used in the sums.
 * `comparisonWeight Λ t w G i`: the weight `m_i`.
+* `HasForwardComparisonBounds`: the bounds on the kernel, the coefficients and the individual
+  errors of the forward comparison.
 
 ## Main statements
 
@@ -28,6 +30,9 @@ numerical hypotheses of `uniform_comparison_weights`.
 * `IsCouplingSlope.sum_kernel_mul_comparisonWeight_le`,
   `IsCouplingSlope.sq_mul_sum_comparisonWeight_le`: the forward and the backward sum of the
   weights, with the constants `B_p` and `B_g` of the source.
+* `HasForwardComparisonBounds.row_le`, `HasForwardComparisonBounds.old_le`,
+  `HasForwardComparisonBounds.late_le`: the three numerical hypotheses of
+  `uniform_comparison_weights`, with explicit constants.
 * `exists_comparisonWeight_bounds`, `exists_comparisonWeight_strict_bound`: the hypotheses and the
   conclusion of `uniform_comparison_weights` for these weights, with constants independent of the
   interval and of the couplings.
@@ -38,8 +43,8 @@ numerical hypotheses of `uniform_comparison_weights`.
 ## Implementation notes
 
 The smallness condition `hsmall` is Supplement `eq:coupling-smallness`, with the step coefficient
-`a_p` included in the kernel `P`. The bounds on the kernel, on the coefficients and on the
-individual errors are hypotheses on real sequences.
+`a_p` included in the kernel `P`. The bounds on the sequences are collected in the hypothesis
+`HasForwardComparisonBounds`, which is on real sequences only.
 
 ## References
 
@@ -159,7 +164,10 @@ theorem sum_Ioc_le (h : IsCouplingSlope G K c gbar) {n : ℕ} (hn : n < K) :
   linarith
 
 /-- The sum of the powers `ĝ_j^a` is bounded for every `a > 2`, uniformly in `K` and in the
-couplings of a given slope. The source uses it for `a = a_*`. -/
+couplings of a given slope. The source uses it for `a = a_*`.
+
+`StepNumbers.IsAdmissible.sum_rpow_le` is the corresponding bound for the couplings of an admissible
+system of parameters, with the explicit constant `scaleSum`. -/
 theorem exists_sum_rpow_le {c a : ℝ} (hc : 0 < c) (ha : 2 < a) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ {G : ℕ → ℝ} {K : ℕ} {gbar : ℝ}, IsCouplingSlope G K c gbar →
       ∑ j ∈ range (K + 1), G j ^ a ≤ B := by
@@ -325,28 +333,169 @@ theorem mul_le_comparisonWeight (hΛ : 0 ≤ Λ) (ht : 0 ≤ t) (i : ℕ) :
     G i * w ≤ comparisonWeight Λ t w G i :=
   le_add_of_nonneg_left (by positivity)
 
+/-- The bounds on the sequences of the forward comparison of two runs, in the form used by
+Supplement `lem:young-constants` with the couplings `G i = ĝ_i` and the weights
+`comparisonWeight Λ t w G`.
+
+They are assumed here (expected from `eq:first-comparison`, `eq:coupling-backward` and the
+individual estimates of the source). The kernel `P` includes the step coefficient `a_p`, and the
+exponent `a` is `a_*` in the source. The constants `t`, `a`, `Bp`, `ag`, `Cu`, `Cz` and `Cf` are
+meant to be independent of the couplings and of the orders `J` and `K`. -/
+structure HasForwardComparisonBounds (G : ℕ → ℝ) (J K : ℕ) (Λ t w a Bp ag Cu Cz Cf : ℝ)
+    (P : ℕ → ℕ → ℝ) (g u zpol f : ℕ → ℝ) : Prop where
+  /-- The forward kernel is nonnegative. -/
+  kernel_nonneg : ∀ n < K, ∀ j ≤ n, 0 ≤ P n j
+  /-- The weighted row sums of the forward kernel, the number `a_p B_p` of the source. -/
+  kernel_sum_le : ∀ n < K, ∑ j ∈ range (n + 1), P n j / t ^ (n + 1 - j) ≤ Bp
+  /-- The coefficient of the coupling difference is nonnegative. -/
+  coeff_nonneg : ∀ n < K, 0 ≤ g n
+  /-- The coefficient of the coupling difference is at most `a_g ĝ_n²`. -/
+  coeff_le : ∀ n < K, g n ≤ ag * G n ^ 2
+  /-- The weights of the second family in the backward sum are nonnegative. -/
+  second_nonneg : ∀ j ≤ K, 0 ≤ u j
+  /-- The weights of the second family in the backward sum are at most `C ĝ_j^a`. -/
+  second_le : ∀ j ≤ K, u j ≤ Cu * G j ^ a
+  /-- The individual errors of the second family below `J` are nonnegative. -/
+  zpol_nonneg : ∀ j < J, 0 ≤ zpol j
+  /-- The individual errors of the second family below `J` are at most `C ĝ_j^a`. -/
+  zpol_le : ∀ j < J, zpol j ≤ Cz * G j ^ a
+  /-- The additive errors are at most a multiple of the next weight. In the source they contain a
+  power of `log ĝ_n⁻²`, which the power of the logarithm in `Λ` has to absorb. -/
+  error_le : ∀ n < K, f n ≤ Cf * comparisonWeight Λ t w G (n + 1)
+
+namespace HasForwardComparisonBounds
+
+variable {J : ℕ} {a Bp ag Cu Cz Cf Cδ E₀ B : ℝ} {P : ℕ → ℕ → ℝ} {g u zpol f : ℕ → ℝ}
+
+/-- The hypothesis `hrow` of `uniform_comparison_weights`: the forward and the backward sum of the
+weights, under the smallness condition Supplement `eq:coupling-smallness`. -/
+theorem row_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
+    (h : IsCouplingSlope G K c gbar) (hΛ : 0 < Λ) (ht : 0 < t) (ht₁ : t < 1) (hw : 0 ≤ w)
+    (hag : 0 ≤ ag) (hCδ : 0 ≤ Cδ) (hE₀ : 0 ≤ E₀)
+    (hsmall : Bp + ag * Cδ * E₀ * ((1 - t)⁻¹ ^ 2 + 1 + 2 / c) ≤ 1 / 4) {n : ℕ} (hn : n < K) :
+    (∑ j ∈ range (n + 1), P n j * comparisonWeight Λ t w G j) +
+      g n * (Cδ * ∑ j ∈ Ioc n K, E₀ * comparisonWeight Λ t w G j) ≤
+        comparisonWeight Λ t w G (n + 1) / 4 := by
+  have hm (i : ℕ) (hi : i ≤ K) := h.comparisonWeight_pos hΛ ht hw hi
+  have hforward := h.sum_kernel_mul_comparisonWeight_le hΛ.le ht ht₁.le hw hn
+    (hX.kernel_nonneg n hn) (hX.kernel_sum_le n hn)
+  have hsum₀ : 0 ≤ ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j :=
+    sum_nonneg fun j hj ↦ (hm j (mem_Ioc.1 hj).2).le
+  have hback : g n * (Cδ * ∑ j ∈ Ioc n K, E₀ * comparisonWeight Λ t w G j) ≤
+      ag * Cδ * E₀ * (((1 - t)⁻¹ ^ 2 + 1 + 2 / c) * comparisonWeight Λ t w G (n + 1)) := by
+    rw [← mul_sum]
+    calc _ ≤ ag * G n ^ 2 * (Cδ * (E₀ * ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j)) := by
+          gcongr
+          exact hX.coeff_le n hn
+      _ = ag * Cδ * E₀ * (G n ^ 2 * ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+          (h.sq_mul_sum_comparisonWeight_le hΛ.le ht ht₁ hw hn) (by positivity)
+  linarith [mul_le_mul_of_nonneg_right hsmall (hm _ hn).le]
+
+/-- The second family below `J` contributes `O(K^(1 - a))` to the backward sum, hence `O(w)`. -/
+theorem sum_lt_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
+    (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hw : (K : ℝ) ^ (1 - a) ≤ w)
+    (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (n : ℕ) :
+    ∑ j ∈ Ioc n K with j < J, u j * zpol j ≤ Cu * Cz * (2 / c) ^ a * w := by
+  have hc := h.slope_pos
+  have hJK {j : ℕ} (hj : j ∈ range J) : j < J ∧ j ≤ K := by
+    have := mem_range.1 hj
+    omega
+  calc _ ≤ ∑ j ∈ range J, u j * zpol j :=
+        sum_le_sum_of_subset_of_nonneg (fun j hj ↦ mem_range.2 (mem_filter.1 hj).2)
+          fun j hj _ ↦ mul_nonneg (hX.second_nonneg j (hJK hj).2) (hX.zpol_nonneg j (hJK hj).1)
+    _ ≤ ∑ j ∈ range J, Cu * Cz * G j ^ (2 * a) := by
+        refine sum_le_sum fun j hj ↦ ?_
+        have hG := h.pos j (hJK hj).2
+        calc _ ≤ Cu * G j ^ a * (Cz * G j ^ a) := mul_le_mul (hX.second_le j (hJK hj).2)
+              (hX.zpol_le j (hJK hj).1) (hX.zpol_nonneg j (hJK hj).1) (by positivity)
+          _ = _ := by rw [two_mul, Real.rpow_add hG]; ring
+    _ ≤ Cu * Cz * ((2 / c) ^ a * (K : ℝ) ^ (1 - a)) := by
+        rw [← mul_sum]
+        gcongr
+        exact h.sum_rpow_lt_le hJ ha
+    _ ≤ Cu * Cz * ((2 / c) ^ a * w) := by gcongr
+    _ = _ := by ring
+
+/-- The hypothesis `hold` of `uniform_comparison_weights`: the contribution of the orders below `J`
+and the additive errors. -/
+theorem old_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
+    (h : IsCouplingSlope G K c gbar) (hJ : 2 * J ≤ K) (ha : 0 ≤ a) (hΛ : 0 ≤ Λ) (ht : 0 ≤ t)
+    (hw : (K : ℝ) ^ (1 - a) ≤ w) (hag : 0 ≤ ag) (hCδ : 0 ≤ Cδ) (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz)
+    {n : ℕ} (hn : n < K) :
+    g n * (Cδ * ∑ j ∈ Ioc n K with j < J, u j * zpol j) + f n ≤
+      (ag * Cδ * (Cu * Cz * (2 / c) ^ a) + Cf) * comparisonWeight Λ t w G (n + 1) := by
+  have hc := h.slope_pos
+  have hw₀ : 0 ≤ w := (Real.rpow_nonneg K.cast_nonneg _).trans hw
+  have hG := (h.pos _ hn).le
+  have hg₀ := hX.coeff_nonneg n hn
+  have hg : g n ≤ ag * G (n + 1) :=
+    (hX.coeff_le n hn).trans (mul_le_mul_of_nonneg_left (h.sq_le_succ hn) hag)
+  rw [add_mul]
+  refine add_le_add ?_ (hX.error_le n hn)
+  calc _ ≤ g n * (Cδ * (Cu * Cz * (2 / c) ^ a * w)) := by
+        gcongr
+        exact hX.sum_lt_le h hJ ha hw hCu hCz n
+    _ ≤ ag * G (n + 1) * (Cδ * (Cu * Cz * (2 / c) ^ a * w)) := by gcongr
+    _ = ag * Cδ * (Cu * Cz * (2 / c) ^ a) * (G (n + 1) * w) := by ring
+    _ ≤ _ := by
+        gcongr
+        exact mul_le_comparisonWeight hΛ ht _
+
+/-- The hypothesis `hlate` of `uniform_comparison_weights`: the contribution of the orders from `J`
+on, per unit of the trial bound. One factor `ĝ_n` gives the small factor `gbar`. -/
+theorem late_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
+    (h : IsCouplingSlope G K c gbar) (hΛ : 0 ≤ Λ) (ht : 0 ≤ t) (hw : 0 ≤ w) (hag : 0 ≤ ag)
+    (hCδ : 0 ≤ Cδ) (hCu : 0 ≤ Cu) (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B) {n : ℕ} (hn : n < K) :
+    g n * (Cδ * ∑ j ∈ Ioc n K with J ≤ j, u j * w) ≤
+      ag * Cδ * (Cu * B) * gbar * comparisonWeight Λ t w G (n + 1) := by
+  have hjK {j : ℕ} (hj : j ∈ range (K + 1)) : j ≤ K := Nat.le_of_lt_succ (mem_range.1 hj)
+  have hB₀ : 0 ≤ B :=
+    (sum_nonneg fun j hj ↦ Real.rpow_nonneg (h.pos j (hjK hj)).le _).trans hB
+  have hsum : ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B :=
+    calc _ ≤ ∑ j ∈ range (K + 1), u j :=
+          sum_le_sum_of_subset_of_nonneg
+            (fun j hj ↦ mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2))
+            fun j hj _ ↦ hX.second_nonneg j (hjK hj)
+      _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a := sum_le_sum fun j hj ↦ hX.second_le j (hjK hj)
+      _ ≤ Cu * B := by
+          rw [← mul_sum]
+          gcongr
+  have hG := (h.pos n hn.le).le
+  have hG' := (h.pos _ hn).le
+  have hgbar := hG.trans (h.le_bound n hn.le)
+  have hg₀ := hX.coeff_nonneg n hn
+  have hg : g n ≤ ag * (gbar * G (n + 1)) := by
+    refine (hX.coeff_le n hn).trans ?_
+    rw [sq]
+    gcongr
+    · exact h.le_bound n hn.le
+    · exact h.mono n _ n.le_succ hn
+  rw [← sum_mul]
+  calc _ ≤ g n * (Cδ * (Cu * B * w)) := by gcongr
+    _ ≤ ag * (gbar * G (n + 1)) * (Cδ * (Cu * B * w)) := by gcongr
+    _ = ag * Cδ * (Cu * B) * gbar * (G (n + 1) * w) := by ring
+    _ ≤ _ := by
+        gcongr
+        exact mul_le_comparisonWeight hΛ ht _
+
+end HasForwardComparisonBounds
+
 /-- The three numerical hypotheses of `uniform_comparison_weights` for the weights of Supplement
 `eq:comparison-scales`, and the positivity of the weights.
 
 The constants `A` and `Cη` depend only on the slope `c`, the exponent `a` (`a_*` in the source)
 and the constants of the sequences. They precede the couplings, the orders `J` and `K`, and the
-numbers `Λ` and `w`. The bounds on the kernel `P`, on the coefficient `g`, on the weights `u` of
-the second family, on its individual errors `zpol` below `J` and on the additive errors `f` are
-assumed here (expected from `prop:two-run-density-step` and the individual estimates of the
-source); `hsmall` is `eq:coupling-smallness`. -/
+numbers `Λ` and `w`. The bounds on the sequences are the hypothesis `HasForwardComparisonBounds`,
+and `hsmall` is `eq:coupling-smallness`, also assumed here. -/
 theorem exists_comparisonWeight_bounds {c a t Cu Cz ag Cδ E₀ Bp : ℝ} (hc : 0 < c) (ha : 2 < a)
     (ht : 0 < t) (ht₁ : t < 1) (hCu : 0 ≤ Cu) (hCz : 0 ≤ Cz) (hag : 0 ≤ ag) (hCδ : 0 ≤ Cδ)
     (hE₀ : 0 ≤ E₀)
     (hsmall : Bp + ag * Cδ * E₀ * ((1 - t)⁻¹ ^ 2 + 1 + 2 / c) ≤ 1 / 4) :
     ∃ A Cη : ℝ, 0 ≤ A ∧ 0 ≤ Cη ∧ ∀ {G : ℕ → ℝ} {K : ℕ} {gbar : ℝ}, IsCouplingSlope G K c gbar →
       ∀ {J : ℕ}, 2 * J ≤ K → ∀ {Λ : ℝ}, 0 < Λ → ∀ {w : ℝ}, (K : ℝ) ^ (1 - a) ≤ w →
-      ∀ {P : ℕ → ℕ → ℝ} {g f u zpol : ℕ → ℝ} {Cf : ℝ},
-      (∀ n < K, ∀ j ≤ n, 0 ≤ P n j) →
-      (∀ n < K, ∑ j ∈ range (n + 1), P n j / t ^ (n + 1 - j) ≤ Bp) →
-      (∀ n < K, 0 ≤ g n ∧ g n ≤ ag * G n ^ 2) →
-      (∀ j ≤ K, 0 ≤ u j ∧ u j ≤ Cu * G j ^ a) →
-      (∀ j < J, 0 ≤ zpol j ∧ zpol j ≤ Cz * G j ^ a) →
-      (∀ n < K, f n ≤ Cf * comparisonWeight Λ t w G (n + 1)) →
+      ∀ {P : ℕ → ℕ → ℝ} {g u zpol f : ℕ → ℝ} {Cf : ℝ},
+      HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f →
       (∀ i ≤ K, 0 < comparisonWeight Λ t w G i) ∧
       (∀ n < K, (∑ j ∈ range (n + 1), P n j * comparisonWeight Λ t w G j) +
         g n * (Cδ * ∑ j ∈ Ioc n K, E₀ * comparisonWeight Λ t w G j) ≤
@@ -357,87 +506,12 @@ theorem exists_comparisonWeight_bounds {c a t Cu Cz ag Cδ E₀ Bp : ℝ} (hc : 
         Cη * gbar * comparisonWeight Λ t w G (n + 1) := by
   obtain ⟨B, hB, hsum⟩ := IsCouplingSlope.exists_sum_rpow_le hc ha
   refine ⟨ag * Cδ * (Cu * Cz * (2 / c) ^ a), ag * Cδ * (Cu * B), by positivity, by positivity, ?_⟩
-  intro G K gbar h J hJ Λ hΛ w hw P g f u zpol Cf hP hPsum hg hu hz hf
+  intro G K gbar h J hJ Λ hΛ w hw P g u zpol f Cf hX
   have hw₀ : 0 ≤ w := (Real.rpow_nonneg K.cast_nonneg _).trans hw
-  have hm (i : ℕ) (hi : i ≤ K) := h.comparisonWeight_pos hΛ ht hw₀ hi
-  have hGw (i : ℕ) : G i * w ≤ comparisonWeight Λ t w G i := mul_le_comparisonWeight hΛ.le ht.le i
-  refine ⟨hm, fun n hn ↦ ?_, fun n hn ↦ ?_, fun n hn ↦ ?_⟩
-  · -- The forward and the backward sum of the weights, and the smallness condition.
-    have hforward := h.sum_kernel_mul_comparisonWeight_le hΛ.le ht ht₁.le hw₀ hn (hP n hn)
-      (hPsum n hn)
-    have hsum₀ : 0 ≤ ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j :=
-      sum_nonneg fun j hj ↦ (hm j (mem_Ioc.1 hj).2).le
-    have hback : g n * (Cδ * ∑ j ∈ Ioc n K, E₀ * comparisonWeight Λ t w G j) ≤
-        ag * Cδ * E₀ * (((1 - t)⁻¹ ^ 2 + 1 + 2 / c) * comparisonWeight Λ t w G (n + 1)) := by
-      rw [← mul_sum]
-      calc _ ≤ ag * G n ^ 2 * (Cδ * (E₀ * ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j)) := by
-            gcongr
-            exact (hg n hn).2
-        _ = ag * Cδ * E₀ * (G n ^ 2 * ∑ j ∈ Ioc n K, comparisonWeight Λ t w G j) := by ring
-        _ ≤ _ := by
-            exact mul_le_mul_of_nonneg_left
-              (h.sq_mul_sum_comparisonWeight_le hΛ.le ht ht₁ hw₀ hn) (by positivity)
-    linarith [mul_le_mul_of_nonneg_right hsmall (hm _ hn).le]
-  · -- The orders below `J` contribute `O(K^(1 - a))`.
-    have hold : ∑ j ∈ Ioc n K with j < J, u j * zpol j ≤ Cu * Cz * (2 / c) ^ a * w := by
-      calc _ ≤ ∑ j ∈ range J, u j * zpol j := by
-            refine sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j hj _ ↦ ?_
-            · exact mem_range.2 (mem_filter.1 hj).2
-            · have hjJ := mem_range.1 hj
-              exact mul_nonneg (hu j (by omega)).1 (hz j hjJ).1
-        _ ≤ ∑ j ∈ range J, Cu * Cz * G j ^ (2 * a) := by
-            refine sum_le_sum fun j hj ↦ ?_
-            have hjJ := mem_range.1 hj
-            have hG := h.pos j (by omega)
-            calc _ ≤ Cu * G j ^ a * (Cz * G j ^ a) :=
-                  mul_le_mul (hu j (by omega)).2 (hz j hjJ).2 (hz j hjJ).1 (by positivity)
-              _ = _ := by rw [two_mul, Real.rpow_add hG]; ring
-        _ ≤ Cu * Cz * ((2 / c) ^ a * (K : ℝ) ^ (1 - a)) := by
-            rw [← mul_sum]
-            gcongr
-            exact h.sum_rpow_lt_le hJ (by linarith)
-        _ ≤ Cu * Cz * ((2 / c) ^ a * w) := by gcongr
-        _ = _ := by ring
-    rw [add_mul]
-    refine add_le_add ?_ (hf n hn)
-    calc _ ≤ ag * G (n + 1) * (Cδ * (Cu * Cz * (2 / c) ^ a * w)) := by
-          refine mul_le_mul ((hg n hn).2.trans ?_) (by gcongr) (mul_nonneg hCδ ?_)
-            (mul_nonneg hag (h.pos _ hn).le)
-          · gcongr
-            exact h.sq_le_succ hn
-          · refine sum_nonneg fun j hj ↦ ?_
-            obtain ⟨hj, hjJ⟩ := mem_filter.1 hj
-            exact mul_nonneg (hu j (mem_Ioc.1 hj).2).1 (hz j hjJ).1
-      _ = ag * Cδ * (Cu * Cz * (2 / c) ^ a) * (G (n + 1) * w) := by ring
-      _ ≤ _ := by gcongr; exact hGw _
-  · -- The sum of the `u_j` is bounded, and one factor `ĝ_n` is at most `gbar`.
-    have hlate : ∑ j ∈ Ioc n K with J ≤ j, u j * w ≤ Cu * B * w := by
-      rw [← sum_mul]
-      gcongr
-      calc _ ≤ ∑ j ∈ range (K + 1), u j := by
-            refine sum_le_sum_of_subset_of_nonneg (fun j hj ↦ ?_) fun j hj _ ↦ ?_
-            · exact mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2)
-            · exact (hu j (Nat.le_of_lt_succ (mem_range.1 hj))).1
-        _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a :=
-            sum_le_sum fun j hj ↦ (hu j (Nat.le_of_lt_succ (mem_range.1 hj))).2
-        _ ≤ Cu * B := by
-            rw [← mul_sum]
-            gcongr
-            exact hsum h
-    have hG := (h.pos n hn.le).le
-    have hgbar := hG.trans (h.le_bound n hn.le)
-    have hgsq : g n ≤ ag * (gbar * G (n + 1)) := by
-      refine (hg n hn).2.trans ?_
-      rw [sq]
-      gcongr
-      · exact h.le_bound n hn.le
-      · exact h.mono n _ n.le_succ hn
-    calc _ ≤ g n * (Cδ * (Cu * B * w)) := by
-          have := (hg n hn).1
-          gcongr
-      _ ≤ ag * (gbar * G (n + 1)) * (Cδ * (Cu * B * w)) := by gcongr
-      _ = ag * Cδ * (Cu * B) * gbar * (G (n + 1) * w) := by ring
-      _ ≤ _ := by gcongr; exact hGw _
+  exact ⟨fun i hi ↦ h.comparisonWeight_pos hΛ ht hw₀ hi,
+    fun n hn ↦ hX.row_le h hΛ ht ht₁ hw₀ hag hCδ hE₀ hsmall hn,
+    fun n hn ↦ hX.old_le h hJ (by linarith) hΛ.le ht.le hw hag hCδ hCu hCz hn,
+    fun n hn ↦ hX.late_le h hΛ.le ht.le hw₀ hag hCδ hCu (hsum h) hn⟩
 
 /-- The conclusion of `uniform_comparison_weights` for the weights of Supplement
 `eq:comparison-scales`: the closing condition for the endpoint errors and the strict trial bound
@@ -454,13 +528,8 @@ theorem exists_comparisonWeight_strict_bound {c a t Cu Cz ag Cδ E₀ Bp : ℝ} 
       2 + 4 * B * (1 + E) ≤ Z → 0 ≤ Z → η * Z ≤ 1 / 4 →
       ∀ {G : ℕ → ℝ} {K : ℕ} {gbar : ℝ}, IsCouplingSlope G K c gbar → Cη * gbar ≤ η →
       ∀ {J : ℕ}, 2 * J ≤ K → ∀ {Λ : ℝ}, 0 < Λ → ∀ {w : ℝ}, (K : ℝ) ^ (1 - a) ≤ w →
-      ∀ {P : ℕ → ℕ → ℝ} {g f u zpol : ℕ → ℝ},
-      (∀ n < K, ∀ j ≤ n, 0 ≤ P n j) →
-      (∀ n < K, ∑ j ∈ range (n + 1), P n j / t ^ (n + 1 - j) ≤ Bp) →
-      (∀ n < K, 0 ≤ g n ∧ g n ≤ ag * G n ^ 2) →
-      (∀ j ≤ K, 0 ≤ u j ∧ u j ≤ Cu * G j ^ a) →
-      (∀ j < J, 0 ≤ zpol j ∧ zpol j ≤ Cz * G j ^ a) →
-      (∀ n < K, f n ≤ Cf * comparisonWeight Λ t w G (n + 1)) →
+      ∀ {P : ℕ → ℕ → ℝ} {g u zpol f : ℕ → ℝ},
+      HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f →
       1 + 4 * (B * (1 + E) + η * Z) ≤ Z ∧
       ∀ n < K, (∑ j ∈ range (n + 1), P n j * (E * comparisonWeight Λ t w G j)) +
         g n * (Cδ * ∑ j ∈ Ioc n K, (E₀ * (E * comparisonWeight Λ t w G j) +
@@ -469,8 +538,8 @@ theorem exists_comparisonWeight_strict_bound {c a t Cu Cz ag Cδ E₀ Bp : ℝ} 
   obtain ⟨A, Cη, hA, hCη, hbounds⟩ :=
     exists_comparisonWeight_bounds hc ha ht ht₁ hCu hCz hag hCδ hE₀ hsmall
   refine ⟨A, Cη, hA, hCη, ?_⟩
-  intro B Cf E Z η hCf hE hZ hZ₀ hηZ G K gbar h hη J hJ Λ hΛ w hw P g f u zpol hP hPsum hg hu hz hf
-  obtain ⟨hm, hrow, hold, hlate⟩ := hbounds h hJ hΛ hw hP hPsum hg hu hz hf
+  intro B Cf E Z η hCf hE hZ hZ₀ hηZ G K gbar h hη J hJ Λ hΛ w hw P g u zpol f hX
+  obtain ⟨hm, hrow, hold, hlate⟩ := hbounds h hJ hΛ hw hX
   exact uniform_comparison_weights (add_nonneg hA hCf) hE hZ hηZ hZ₀ hm hrow hold fun n hn ↦
     (hlate n hn).trans (mul_le_mul_of_nonneg_right hη (hm _ hn).le)
 
@@ -492,7 +561,7 @@ in `exists_comparisonWeight_bounds`. Supplement `eq:comparison-scales` takes thi
 sufficiently large. -/
 theorem rpow_le_comparisonRate (hS : 0 ≤ S.logPower) (K : ℕ) :
     (K : ℝ) ^ (1 - S.aStar) ≤ S.comparisonRate K :=
-  le_mul_of_one_le_left (Real.rpow_nonneg K.cast_nonneg _) 
+  le_mul_of_one_le_left (Real.rpow_nonneg K.cast_nonneg _)
     (Real.one_le_rpow (one_le_one_add_log K) hS)
 
 /-- The geometric tail over a retained interval in the proof of Supplement `lem:young-constants`:
