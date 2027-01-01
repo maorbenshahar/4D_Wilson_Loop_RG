@@ -4060,6 +4060,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 public import CoreLean.WilsonLoop.Core.TwoRunRows
 public import CoreLean.WilsonLoop.Core.TwoRunSequence
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
