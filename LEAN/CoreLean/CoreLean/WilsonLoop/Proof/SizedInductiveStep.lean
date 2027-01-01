@@ -14,7 +14,7 @@ public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 
 ## Main statements
 
-* `exists_isEnsembleFullyDressedAt_of_sizedStep` carries the comparison from the leading forms
+* `IsInductiveStepSetting.exists_sizedFamily` carries the comparison from the leading forms
   to every step, assuming the one-term step.
 * `InductiveStepAt.regroupingCases_of_sizedStep` reduces the four regrouping cases on arbitrary
   inputs to regrouping and the size-preserving step on inputs satisfying the comparison.
@@ -35,9 +35,6 @@ forms. The separate witnesses in `HasEnsembleFlatRegularParts` need not be selec
 -/
 
 @[expose] public section
-
-open Filter
-open scoped Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -81,23 +78,9 @@ theorem IsInductiveStepSetting.exists_sizedFamily {rg : RGConstruction G L}
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k) :
     ∃ F, Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
       Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
-      ∀ i, (F i).ControlsProductionSize := by
-  induction n with
-  | zero =>
-    exact ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q _ E hG hn,
-      Z.setting.hasEnsembleFlatRegularParts_leading rg Z.run Z.setting_eq c q _ E hG hn,
-      fun _ ↦ FullDressedLoopForm.controlsProductionSize_zero _⟩
-  | succ n ih =>
-    obtain ⟨F, hF, hflat, hsize⟩ := ih (Nat.le_of_succ_le hn)
-    have hnew p := hs n hn
-      { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
-        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF,
-        hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := p } hsize
-    refine ⟨fun p ↦ (hnew p).choose, fun p ↦ ?_, fun p ↦ ?_, fun p ↦ (hnew p).choose_spec.2.2⟩
-    · rw [hZ.ensembleStepFactor_succ hκ hn]
-      exact (hnew p).choose_spec.1
-    · rw [hZ.ensembleStepFactor_succ hκ hn]
-      exact (hnew p).choose_spec.2.1.hasFlatRegularPart
+      ∀ i, (F i).ControlsProductionSize :=
+  hZ.exists_dressedFamily hκ (fun F ↦ F.ControlsProductionSize)
+    (fun _ ↦ FullDressedLoopForm.controlsProductionSize_zero _) hs hG n hn
 
 end ChainRunSetting
 
@@ -124,32 +107,6 @@ theorem NewSizedLoopFor.newLoop_of_controlsOldSizes
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
   obtain ⟨c, hc, h⟩ := hs
   exact ⟨c, hc, h.mono fun _ hD hsize ↦ (hD hsize).imp fun _ hF ↦ ⟨hF.1, hF.2.1⟩⟩
-
-/-- [WL] `cor:dressed-every-step`, assuming the size-preserving step of
-`thm:inductive-step`. The same monotone family and stopping bound work throughout the run,
-including for the comparison with the sizes recorded in `def:dressed-loop`(vii). -/
-theorem exists_isEnsembleFullyDressedAt_of_sizedStep
-    (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
-    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
-    (hs : NewSizedLoopFor C P eMc O Hc Λstar J I) :
-    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
-      MonotoneOn c (Set.Ici 0) ∧
-      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (rg : RGConstruction G L)
-        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc)
-        (_hd : ∀ K, J K → Z.HasStepDensities K)
-        (_hI : ∀ p, I p → Z.runData.HasFixedNumbers p) (q : ℕ)
-        (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G)
-        (hZ : Z.IsInductiveStepSetting Λstar γs rg q E),
-      (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
-      ∀ (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k), ∃ F, Z.setting.IsEnsembleFullyDressedAt rg
-        Z.run Z.setting_eq (c E.repConst) q hZ.isLevel.le E hG n hn F ∧
-        Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq (c E.repConst) q
-          hZ.isLevel.le E hG n hn F ∧ ∀ i, (F i).ControlsProductionSize := by
-  obtain ⟨c, hmono, γs, hs⟩ := hs
-  refine ⟨γs, c, hmono, ?_⟩
-  filter_upwards [hs] with γ hs hγ rg Z hd hI q E hZ hκ
-  exact hZ.exists_sizedFamily hκ (hs hγ Z hd hI q E)
 
 /-- The four cases of [WL] `sec:assembly` are independent of the representation chosen for
 the old loops. The new index fixes the carried loop, the construction fixes the normalisation,

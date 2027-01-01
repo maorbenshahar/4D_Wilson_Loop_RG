@@ -360,20 +360,12 @@ theorem exists_isEnsembleFullyDressedAt_of_step [NeZero L]
           hZ.isLevel.le E hG n hn F := by
   obtain ⟨c, hmono, γs, hc⟩ := hs
   refine ⟨γs, c, hmono, ?_⟩
-  filter_upwards [hc] with γ hc hγ rg Z hd hI q E hZ hκ hG n
-  induction n with
-  | zero =>
-    exact fun h ↦ ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq _ q _ E hG h,
-      Z.setting.hasEnsembleFlatRegularParts_leading rg Z.run Z.setting_eq _ q _ E hG h⟩
-  | succ n ih =>
-    intro h
-    obtain ⟨F, hF, hflat⟩ := ih (Nat.le_of_succ_le h)
-    have hD p := hc hγ Z hd hI q E n h
-      { rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ, lieInput := hG,
-        oldForm := F, isEnsembleFullyDressedAt_oldForm := hF,
-        hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := p }
-    refine ⟨fun p ↦ (hD p).choose, fun p ↦ ?_, fun p ↦ ?_⟩ <;> rw [hZ.ensembleStepFactor_succ hκ h]
-    exacts [(hD p).choose_spec.1, (hD p).choose_spec.2.hasFlatRegularPart]
+  filter_upwards [hc] with γ hc hγ rg Z hd hI q E hZ hκ hG n hn
+  specialize hc hγ Z hd hI q E
+  refine (hZ.exists_dressedFamily (PC := C.toParameterConstants γ hγ) (c := c E.repConst)
+    hκ (fun _ ↦ True) (fun _ ↦ trivial) ?_ hG n hn).imp fun _ h ↦ ⟨h.1, h.2.1⟩
+  intro j hj D _
+  exact (hc j hj D).imp fun _ h ↦ ⟨h.1, h.2, trivial⟩
 
 /-- Induction for arbitrary runs, conditional on the unrestricted inductive step. -/
 theorem exists_isEnsembleFullyDressedAt [NeZero L] [ConnectedSpace G.carrier]

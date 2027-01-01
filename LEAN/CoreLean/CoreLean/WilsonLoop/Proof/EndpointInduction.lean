@@ -20,6 +20,8 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 
 ## Main statements
 
+* `IsInductiveStepSetting.exists_invariantFamily` carries an invariant on the whole family.
+* `IsInductiveStepSetting.exists_dressedFamily` carries a condition on each dressed form.
 * `IsInductiveStepSetting.exists_endpointFamily` constructs such families at every step,
   assuming the step for endpoint witnesses.
 * `InductiveStepAt.regroupingCases_of_endpoint` recovers the general regrouping claim at the
@@ -178,6 +180,102 @@ def IsEndpointFamily.stepData (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
     exact ⟨p, F₀, hp, h₀.toIsFullyDressedFormOf, hr⟩
   newIndex := i
 
+/-- [WL] `cor:dressed-every-step` on one run, with a family invariant `Inv`. The constructor
+`stepData` supplies the induction hypothesis at each requested index. The one-term step is
+assumed here (expected from `thm:inductive-step`). It gives `Out` at the recovered
+normalisation, and `collect` assembles the new witnesses into a family. -/
+theorem IsInductiveStepSetting.exists_invariantFamily
+    (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
+    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2)
+    (Inv : ∀ (n : ℕ) (hn : n ≤ Z.k), RGConstruction G L →
+      (∀ i, FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hZ.isLevel.le E)
+        (d := fun j ↦ (E.loops.get j).2.dim)) → Prop)
+    (Out : ∀ (n : ℕ) (hn : n ≤ Z.k), ℂ → ∀ i,
+      FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hZ.isLevel.le E)
+        (d := fun j ↦ (E.loops.get j).2.dim) → Prop)
+    (base : ∃ F, Inv 0 (Nat.zero_le _) rg F)
+    (stepData : ∀ (n : ℕ) (h : n + 1 ≤ Z.k) F, Inv n (Nat.le_of_succ_le h) rg F →
+      ∀ i, ∃ D : Z.InductiveStepData Λ γs c q E n h,
+        D.oldForm = F ∧ D.rg = rg ∧ D.newIndex = i)
+    (step : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h),
+      Inv n (Nat.le_of_succ_le h) D.rg D.oldForm →
+        ∃ F, Out (n + 1) h D.newNormalisation D.newIndex F)
+    (collect : ∀ n hn F, (∀ i, Out n hn (rg.ensembleStepFactor Z.setting.K q Z.gbar E n)
+      i (F i)) → Inv n hn rg F)
+    (n : ℕ) (hn : n ≤ Z.k) : ∃ F, Inv n hn rg F := by
+  induction n with
+  | zero => exact base
+  | succ n ih =>
+    obtain ⟨F, hF⟩ := ih (Nat.le_of_succ_le hn)
+    have hout (i : (Z.density (n + 1) hn).Index) :
+        ∃ A, Out (n + 1) hn (rg.ensembleStepFactor Z.setting.K q Z.gbar E (n + 1)) i A := by
+      obtain ⟨D, hOld, hrg, hi⟩ := stepData n hn F hF i
+      have ho := step n hn D (by rw [hOld, hrg]; exact hF)
+      unfold InductiveStepData.newNormalisation at ho
+      rw [hrg, hi] at ho
+      rw [hZ.ensembleStepFactor_succ hκ hn]
+      exact ho
+    exact ⟨_, collect _ _ (fun i ↦ (hout i).choose) fun i ↦ (hout i).choose_spec⟩
+
+/-- [WL] `cor:dressed-every-step` with an extra condition `P₀` on each fully dressed form.
+Assume it for the leading forms and assume its preservation in `thm:inductive-step`. -/
+theorem IsInductiveStepSetting.exists_dressedFamily
+    (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
+    (hκ : ∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2)
+    (P₀ : ∀ {n : ℕ} {t : CoreTerm Z.setting.cubeSystem G n},
+      FullDressedLoopForm t (Z.setting.loopPath hZ.isLevel.le E)
+        (d := fun j ↦ (E.loops.get j).2.dim) → Prop)
+    (h₀ : ∀ t : CoreTerm Z.setting.cubeSystem G 0, P₀ (.leading t _))
+    (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h), (∀ i, P₀ (D.oldForm i)) →
+      ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧ P₀ F)
+    (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k) :
+    ∃ F, Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
+      Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
+      ∀ i, P₀ (F i) := by
+  refine hZ.exists_invariantFamily (c := c) hκ
+    (fun n hn rg F ↦
+      Z.setting.IsEnsembleFullyDressedAt rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
+      Z.setting.HasEnsembleFlatRegularParts rg Z.run Z.setting_eq c q hZ.isLevel.le E hG n hn F ∧
+      ∀ i, P₀ (F i))
+    (fun n hn κ i F ↦
+      F.IsFullyDressedFormOf (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
+        (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ
+        (Z.setting.carriedLoop Z.runData Z.run.β Z.run.x
+          (Z.setting.ensembleObservable hZ.isLevel.le E)
+          (Z.setting.measurable_ensembleObservable hZ.isLevel.le E) n hn i) ∧
+      Z.setting.HasFlatRegularPart Z.runData Z.run.β Z.run.x
+        (Z.setting.ensembleObservable hZ.isLevel.le E)
+        (Z.setting.measurable_ensembleObservable hZ.isLevel.le E)
+        (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.setting.loopPath hZ.isLevel.le E)
+        c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ
+        n hn i F ∧ P₀ F) ?_ ?_ ?_ ?_ n hn
+  · exact ⟨_, Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q _ E hG _,
+      Z.setting.hasEnsembleFlatRegularParts_leading rg Z.run Z.setting_eq c q _ E hG _,
+      fun _ ↦ h₀ _⟩
+  · rintro n h F ⟨hf, hflat, _⟩ i
+    exact ⟨{ rg, isInductiveStepSetting := hZ, hasRunRecoveredStepFactorsAt := hκ,
+             lieInput := hG, oldForm := F, isEnsembleFullyDressedAt_oldForm := hf,
+             hasEnsembleFlatRegularParts_oldForm := hflat, newIndex := i }, rfl, rfl, rfl⟩
+  · intro n h D hin
+    obtain ⟨F, hf, hflat, hp⟩ := hs n h D hin.2.2
+    exact ⟨F, hf, hflat.hasFlatRegularPart, hp⟩
+  · exact fun _ _ _ hout ↦
+      ⟨fun i ↦ (hout i).1, fun i ↦ (hout i).2.1, fun i ↦ (hout i).2.2⟩
+
+omit [NeZero L] in
+/-- The leading forms are their own flat witnesses at the endpoint of [WL]
+`def:dressed-loop`(i), since they have no groups. -/
+theorem IsInductiveStepSetting.isEndpointFamily_zero
+    (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
+    (c : DressedRunConstants Λ PC.A₁ PC.p₀) (hG : G.LieInput) :
+    Z.IsEndpointFamily c hZ.isLevel.le E hG 0 (Nat.zero_le _) rg (fun _ ↦ .leading _ _) := by
+  intro i
+  have hlead := Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q
+    hZ.isLevel.le E hG (Nat.zero_le _) i
+  have hθ := FullDressedLoopForm.IsEndpointFormOf.mk hlead
+    (fun _ hW ↦ (Set.notMem_empty _ hW).elim)
+  exact ⟨hθ, i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _), _, hθ, .refl _⟩
+
 /-- [WL] `cor:dressed-every-step` with the endpoint choice, assuming the one-term step of
 `sec:assembly` for endpoint inputs. The old forms supplied to that step come from the preceding
 stage of this induction. -/
@@ -187,21 +285,13 @@ theorem IsInductiveStepSetting.exists_endpointFamily
     (hs : ∀ n h (D : Z.InductiveStepData Λ γs c q E n h),
       D.HasEndpointInputs → D.HasEndpointOutput)
     (hG : G.LieInput) (n : ℕ) (hn : n ≤ Z.k) :
-    ∃ F, Z.IsEndpointFamily c hZ.isLevel.le E hG n hn rg F := by
-  induction n with
-  | zero =>
-    have hlead := Z.setting.isEnsembleFullyDressedAt_leading rg Z.run Z.setting_eq c q
-      hZ.isLevel.le E hG hn
-    refine ⟨fun _ ↦ .leading _ _, fun i ↦ ?_⟩
-    have hθ := FullDressedLoopForm.IsEndpointFormOf.mk (hlead i)
-      (fun _ hW ↦ (Set.notMem_empty _ hW).elim)
-    exact ⟨hθ, i, Label.noLargeFields_iff_Z_eq_empty.2 (Label.Z_zero _), _, hθ, .refl _⟩
-  | succ n ih =>
-    obtain ⟨F, hF⟩ := ih (Nat.le_of_succ_le hn)
-    have hout i := hs n hn (hF.stepData hZ hκ i) hF
-    refine ⟨fun i ↦ (hout i).choose, fun i ↦ ?_⟩
-    rw [hZ.ensembleStepFactor_succ hκ hn]
-    exact (hout i).choose_spec
+    ∃ F, Z.IsEndpointFamily c hZ.isLevel.le E hG n hn rg F :=
+  hZ.exists_invariantFamily (c := c) hκ (Z.IsEndpointFamily c hZ.isLevel.le E hG)
+    (fun n hn κ i F ↦ Z.IsEndpointForm c hZ.isLevel.le E hG κ n hn i F ∧
+      Z.HasEndpointFlatRegularPart c hZ.isLevel.le E hG κ n hn i F)
+    ⟨_, hZ.isEndpointFamily_zero c hG⟩
+    (fun _ _ _ hF i ↦ ⟨hF.stepData hZ hκ i, rfl, rfl, rfl⟩)
+    hs (fun _ _ _ hF ↦ hF) n hn
 
 /-- Assuming the endpoint step, the induction of [WL] `cor:dressed-every-step` supplies
 endpoint inputs for the same construction and new term. -/

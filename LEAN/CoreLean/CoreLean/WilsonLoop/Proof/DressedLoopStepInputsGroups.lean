@@ -498,7 +498,7 @@ groups (`isLocalValidity_isValidTerm`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_regrouping : True := by
   -- [WL] `sec:assembly`, `cor:dressed-every-step`. Reconstruct old forms with their recorded
   -- size bounds on this run, then transfer the four cases to the prescribed new term.
-  have _ := And.intro (@exists_isEnsembleFullyDressedAt_of_sizedStep)
+  have _ := And.intro (@ChainRunSetting.IsInductiveStepSetting.exists_sizedFamily)
     (And.intro (@NewSizedLoopFor.newLoop_of_controlsOldSizes)
       (@InductiveStepAt.regroupingCases_of_sizedStep))
   have _ := @TermConstituent.groupFamilyEquiv.{0}
