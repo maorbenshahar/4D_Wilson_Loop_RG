@@ -10,7 +10,7 @@ import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.CarriedTail
-import CoreLean.WilsonLoop.Proof.CommonFlatParent
+import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 import CoreLean.WilsonLoop.Proof.CommonTopStep
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
@@ -665,10 +665,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_averages : True := b
   have _ := @ChainRunSetting.hasCommonPositiveTop_succ
   -- One old term lifts every field of the later flat terms. Its real configurations contain theirs,
   -- hence so do those of every step `m ≤ k` of a form on it ([WL] `eq:production-space`).
-  have _ := @PreCouplingConstants.eventually_exists_isCommonFlatParent
-  have _ := @PreCouplingConstants.eventually_exists_common_flat_parent.{0}
-  have _ := @ChainRunSetting.IsCommonFlatParent.exists_backgroundField_eq
-  have _ := @ChainRunSetting.IsCommonFlatParent.realPoints_subset_realConf.{0}
+  have _ := @PreCouplingConstants.eventually_exists_isCommonFlatTerm
+  have _ := @PreCouplingConstants.eventually_exists_common_flat_term.{0}
+  have _ := @ChainRunSetting.IsCommonFlatTerm.exists_backgroundField_eq
+  have _ := @ChainRunSetting.IsCommonFlatTerm.realPoints_subset_realConf.{0}
   trivial
 
 /-- [WL] `def:groups-of-step`.
