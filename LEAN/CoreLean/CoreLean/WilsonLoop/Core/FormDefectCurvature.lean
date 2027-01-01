@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Core.HessianCut
 import CoreLean.WilsonLoop.Core.PullBackPairs
 import CoreLean.WilsonLoop.Core.RegularAverageField
 import CoreLean.WilsonLoop.Core.SequenceOperatorsCast
+import CoreLean.WilsonLoop.Lattice.Form1RestrictOnValues
 
 /-!
 # The curvature part of the defect of the one-form operator
@@ -68,9 +69,10 @@ theorem mem_boxR_of_boxBond {n h : ℕ} [NeZero n] {y z : Site n} {μ ρ : Fin 4
     ⟨_, inBox_of_bmp hb.2, (StraightExtension.ofs_rep y h _).symm⟩⟩
 
 /-- **One average preserves the values in `𝔤ᶜ`, locally** (Core `prop:relative-average`(i), (vi)).
-There is `c > 0`, depending on `G` and `h` only, such that `(Q(V)B)(κ, y) ∈ 𝔤ᶜ` if on the box of
-the bond `V` has its values in `G` and its plaquettes within `c` of `1` in the Hilbert–Schmidt
-norm, and `B` has its values in `𝔤ᶜ`. Nothing is assumed on `V` and `B` off the box. -/
+There is `c > 0`, depending on `G` and `h` only, such that on a lattice with at least `4h + 4` sites
+per side `(Q(V)B)(κ, y) ∈ 𝔤ᶜ` if on the box of the bond `V` has its values in `G` and its
+plaquettes within `c` of `1` in the Hilbert–Schmidt norm, and `B` has its values in `𝔤ᶜ`.
+Nothing is assumed on `V` and `B` off the box. -/
 theorem exists_pos_Qstep_apply_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) (h : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {m k j : ℕ}, 4 * h + 4 ≤ nn h m k j →
       ∀ {V : Config N (nn h m k j)} {B : Form1 N (nn h m k j)} {κ : Fin 4}
@@ -89,15 +91,13 @@ theorem exists_pos_Qstep_apply_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mat
   set R := boxR (up h m k j y) (loD h) (hiD h κ κ)
   -- outside the box the configuration and the form may be replaced by `1` and `0`
   let W : Config N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then V ρ z else 1
-  let B' : Form1 N (nn h m k j) := fun ρ z ↦ if z ∈ R ∧ z + unit _ ρ ∈ R then B ρ z else 0
+  let B' : Form1 N (nn h m k j) := Form1.restrictOn (· ∈ R) B
   have hW : LatticeKappa.IsGField G W := fun ρ z ↦ by
     unfold W
     split_ifs with hz
     exacts [(hV ρ z hz.1 hz.2).1, one_mem _]
-  have hB' (ρ z) : B' ρ z ∈ G.lieC := by
-    unfold B'
-    split_ifs with hz
-    exacts [(hV ρ z hz.1 hz.2).2, h0]
+  have hB' : ∀ ρ z, B' ρ z ∈ G.lieC :=
+    Form1.ValuedIn.restrictOn_apply_mem (fun ρ z h₁ h₂ ↦ (hV ρ z h₁ h₂).2) h0
   have hpW (μ' ν' z) (hz : PlaqIn R μ' ν' z) :
       hs (((plaq W μ' ν' z : GLN) : Mat) - 1) ≤ univ.inf' univ_nonempty c := by
     have hz' := hz
@@ -111,7 +111,7 @@ theorem exists_pos_Qstep_apply_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mat
     rw [Qstep_apply]
     exact Qlin_congr (by omega)
       (fun ρ z hb ↦ (ite_eq_left (mem_boxR_of_boxBond hb)).symm)
-      fun ρ z hb ↦ (ite_eq_left (mem_boxR_of_boxBond hb)).symm
+      fun ρ z hb ↦ (Form1.restrictOn_apply_of_mem B (mem_boxR_of_boxBond hb)).symm
   rw [e, Qlin, smul_apply, ← GaugeGroup.mem_lieCSubmodule hG]
   refine Submodule.smul_mem _ _ (QLieC.fderiv_mem_of_eventually _ _ _ ?_)
   have hsmall : ∀ᶠ t : ℂ in 𝓝 0,
@@ -167,8 +167,9 @@ local notation "Q₁" => Qstep (hS S) S.mT (S.k + 1) 0 U
 local notation "e₁" => nn_succ_succ (hS S) S.mT S.k 0
 
 /-- **The cut average preserves the values in `𝔤ᶜ`** (Core `prop:relative-average`(vi), for
-Supplement `def:two-local-sequences`(iv)). There is `c > 0`, depending on `G` and `L` only, such
-that it suffices that on the boxes of the uncut bonds `U` has its values in `G` and its
+Supplement `def:two-local-sequences`(iv)). There is `c > 0`, depending on `G` and `L = 2h + 1`
+only, such that, if the finest lattice of run B has at least `4h + 4` sites per side, it suffices
+that on the boxes of the uncut bonds `U` has its values in `G` and its
 plaquettes within `c` of `1` in the Hilbert–Schmidt norm, and that `F` has its values in
 `𝔤ᶜ`. -/
 theorem exists_pos_restrictQ_mem_lieC (G : GaugeGroup N) (hGc : IsClosed G.mats) (L : ℕ) :
