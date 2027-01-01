@@ -47,7 +47,9 @@ import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 import CoreLean.WilsonLoop.Core.ParameterGradientFormula
+import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
+import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
@@ -84,6 +86,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
+import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
@@ -467,6 +470,22 @@ theorem twoRunInputs_parameter_fields : True := by
   -- Supplement `prop:two-run-gradients` at ambient forms where the linearising map is analytic.
   have _ := @ParameterFamilies.gradientForm_eq_of_analyticAt
   have _ := @ParameterFamilies.isGradientSourceAt_of_analyticAt
+  -- The linearising map and, at interior bonds, the gradient read the data in `Y(σ)` only, where
+  -- `Ũ` and `A''` are controlled.
+  have _ := @ParameterFamilies.operators_congr
+  have _ := @ParameterFamilies.remainder_congr
+  have _ := @ParameterFamilies.linearise_congr
+  have _ := @ParameterFamilies.analyticAt_linearise_congr
+  have _ := @ParameterFamilies.gradientForm_congr_interior
+  have _ := @ParameterFamilies.isGradientSourceAt_congr_interior
+  have _ := @ParameterFamilies.isGradientSourceAt_of_analyticAt_of_interior
+  -- `lem:two-run-linearising` at a step: `𝖣` is analytic in both runs below the radius `a₃`, and
+  -- `eq:gradient-representation` holds at the arguments of both runs.
+  have _ := @TwoRunStep.IsLinearising.exists_analyticAt_lineariseB
+  have _ := @TwoRunStep.IsLinearising.exists_analyticAt_lineariseA
+  have _ := @TwoRunStep.IsParameter.analyticAt_lineariseB_of_landauFieldNorm_lt
+  have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
+  have _ := @TwoRunStep.IsParameter.hasGradientSources
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
