@@ -110,6 +110,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
+import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
@@ -286,6 +287,9 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The common cube weight and its variation in `prop:two-run-remainder`(ii).
   have _ := @TwoRunStep.cubeZeta_fine_centre
   have _ := @StepCubes.exists_isLocalisedWeight_cubeZeta
+  -- The two weighted actions at the parameter fields as an increment of the artefact
+  -- (`prop:two-run-remainder`(ii)).
+  have _ := @TwoRunStep.HasCloseFields.phiBox_sub_eq_artefact_increment
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
