@@ -264,6 +264,36 @@ structure IsTensorFormNear (T : TwoRunStep hG ν) (g : Form1 N (SequenceAverages
   eq : ∀ μ x, dist (T.A.ef x) (T.A.ef x₀) ≤ R →
     Ad (v x) (g μ x) = Ds1 (aC T.A) 1 (fun ρ ↦ Υ ρ μ) x + q μ x
 
+/-- **Tensor forms in one gauge subtract** (Supplement `eq:tensor-form`).  The bounds `η ≤ η'` of
+the two `1`-forms may differ: the first form keeps `η` and the difference has `η'`, both with the
+number `2B`. -/
+theorem IsTensorFormNear.sub {T : TwoRunStep hG ν} {v x₀ R δ B η η' g g' Y Y' p p'}
+    (h : T.IsTensorFormNear g v Y p x₀ R δ B η)
+    (h' : T.IsTensorFormNear g' v Y' p' x₀ R δ B η') (hB : 0 ≤ B)
+    (hη : 0 ≤ η) (hle : η ≤ η') :
+    T.IsTensorFormNear g v Y p x₀ R δ (2 * B) η ∧
+    T.IsTensorFormNear (g - g') v (Y - Y') (p - p') x₀ R δ (2 * B) η' := by
+  have a := a0_pos T.A
+  have hb : B ≤ 2 * B := by linarith
+  have sub {Z Z' : Mat} {d : ℝ} (hz : T.spacing ^ 3 * ‖Z‖ ≤ B * d)
+      (hz' : T.spacing ^ 3 * ‖Z'‖ ≤ B * d) : T.spacing ^ 3 * ‖Z - Z'‖ ≤ 2 * B * d := by
+    apply (mul_le_mul_of_nonneg_left (norm_sub_le Z Z') (pow_nonneg T.spacing_pos.le 3)).trans
+    rw [mul_add, mul_assoc, two_mul]
+    exact add_le_add hz hz'
+  refine ⟨{ h with
+    tensor_le := fun i μ x ↦ (h.tensor_le i μ x).trans (mul_le_mul_of_nonneg_right hb a.le)
+    value_le := fun μ x hx ↦ (h.value_le μ x hx).trans (mul_le_mul_of_nonneg_right hb hη) },
+    h.mem, h.flat, fun i μ x ↦ (G.lieCSubmodule hG).sub_mem
+      (h.tensor_mem i μ x) (h'.tensor_mem i μ x),
+    fun i μ x ↦ sub (h.tensor_le i μ x) (h'.tensor_le i μ x),
+    fun μ x hx ↦ (G.lieCSubmodule hG).sub_mem (h.value_mem μ x hx) (h'.value_mem μ x hx),
+    fun μ x hx ↦ sub ((h.value_le μ x hx).trans (mul_le_mul_of_nonneg_left hle hB))
+      (h'.value_le μ x hx), ?_⟩
+  intro μ x hx
+  rw [Pi.sub_apply, Pi.sub_apply, Ad_sub, h.eq μ x hx, h'.eq μ x hx, add_sub_add_comm]
+  exact congrArg (· + (p μ x - p' μ x)) (congrFun (map_sub
+    (SequenceOperators.Ds1L (aC T.A) 1) (fun ρ ↦ Y ρ μ) (fun ρ ↦ Y' ρ μ)) x).symm
+
 /-- **The tensor form near a site gives the frame of a patch** of Supplement
 `lem:tensor-divergence`(iii), if the patch and the sites next to it lie in the ball. -/
 theorem IsTensorFormNear.hasTensorFrame {T : TwoRunStep hG ν} [NeZero (hS T.A)] [NeZero T.A.mT]
