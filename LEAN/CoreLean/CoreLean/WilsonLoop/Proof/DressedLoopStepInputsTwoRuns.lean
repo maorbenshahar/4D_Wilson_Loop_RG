@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChartSourceUniform
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
@@ -634,6 +635,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.offDiag_on_liftNbhd
   -- `lem:regular-real-points`: the data of `lem:change-of-base` at a real point.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_changeOfBase_data_of_isRegularFamily
+  -- `lem:regular-real-points`: the averaged forms of these data are those of the family.
+  have _ := @ChangeOfBase.Data.averageForms_eq_of_local
   -- `lem:regular-real-points`(iv), for functions on the space of pairs.
   have _ := @HolomorphicOnSet.norm_sub_le_of_affine_pair_regularDisc.{0}
   -- Supplement `lem:regular-real-points`(iii), the five bounds along the affine family.

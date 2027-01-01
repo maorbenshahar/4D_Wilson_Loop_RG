@@ -781,6 +781,7 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 public import CoreLean.WilsonLoop.Core.ChangeTerms
 public import CoreLean.WilsonLoop.Core.ChangeTermsComplex
 public import CoreLean.WilsonLoop.Core.ChartAverage
