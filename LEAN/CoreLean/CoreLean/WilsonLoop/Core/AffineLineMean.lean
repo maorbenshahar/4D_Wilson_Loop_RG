@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.AverageSquare
 public import CoreLean.WilsonLoop.Core.CellCentreDistance
 public import CoreLean.WilsonLoop.Core.CellEnergy
+public import CoreLean.WilsonLoop.Core.TwoRunAverages
 
 /-!
 # One-step means of affine fields
@@ -113,6 +114,18 @@ theorem Qstep_one_constCurvatureForm (hj : j < k)
   rw [smul_smul, show Fintype.card (Pts h) * (2 * h + 1) = (2 * h + 1) ^ 5 by
     simp [Pts, pow_succ], ← Nat.cast_smul_eq_nsmul ℂ, inv_smul_smul₀]
   exact Nat.cast_ne_zero.mpr (by positivity)
+
+/-- The first relative average from run B to run A fixes the physical affine field
+(Supplement `lem:affine-two-runs`, `prop:theorem-two-pullback` (i)). -/
+theorem firstQ_one_constCurvatureForm {y x₀ : Site (nn h m k 0)}
+    (hy : 2 * dinf (up h m (k + 1) 0 y) (up h m (k + 1) 0 x₀) < nn h m (k + 1) 0)
+    (a : ℝ) {F : Fin 4 → Fin 4 → Mat} {ν : Fin 4} (hF : F ν ν = 0) :
+    firstQ (h := h) (m := m) (k := k) 1
+        (constCurvatureForm a (up h m (k + 1) 0 x₀) F) ν y =
+      constCurvatureForm ((2 * h + 1 : ℕ) * a) x₀ F ν y := by
+  rw [firstQ_apply, Form1.castₗ_apply]
+  exact Qstep_one_constCurvatureForm (h := h) (m := m) (k := k + 1) (j := 0)
+    (y := y) (x₀ := x₀) (Nat.succ_pos k) hy a hF
 
 end MultiscaleAverages
 
