@@ -132,17 +132,25 @@ theorem exists_norm_Ad_QpStep_sub_le (N h : ℕ) :
       ∀ {u : Site (nn h m k j) → (Matrix (Fin N) (Fin N) ℂ)ˣ}, (∀ x, IsU (u x)) →
       ∀ (f : Form0 N (nn h m k j)) {z : Site (nn h m k (j + 1))} {o : Site (nn h m k j)} {r : ℕ},
       dinf (up h m k j z) o + (3 * h + 1) ≤ r →
-      ∀ {ω b P e : ℝ}, 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * ω ≤ 1 →
-      PlaqBoundHS V (boxR (up h m k j z) (loD h) (hiD h 0 0)) ω → b ≤ c →
+      ∀ {b P e : ℝ}, b ≤ c →
       (∀ i ∈ bondsIn (siteBox o r),
         ‖(V.gauge u i.1 i.2 : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ b) →
       (∀ x ∈ siteBox o r, ‖AdF0 u f x‖ ≤ P) →
       (∀ x ∈ siteBox o r, ‖AdF0 u f x - AdF0 u f o‖ ≤ e) →
       ‖Ad (u (up h m k j z)) (QpStep h m k j V f z) - AdF0 u f o‖ ≤ C * b * P + e := by
   classical
+  obtain rfl | hN := Nat.eq_zero_or_pos N
+  · refine ⟨1, 0, one_pos, le_rfl, ?_⟩
+    intro m k j _ V _ u _ f z o r _ b P e _ _ _ he
+    rw [Subsingleton.elim (_ - _ : Matrix (Fin 0) (Fin 0) ℂ) 0, norm_zero, zero_mul, zero_mul,
+      zero_add]
+    exact (norm_nonneg _).trans (he o (self_mem_siteBox o r))
+  have : NeZero N := ⟨hN.ne'⟩
   obtain ⟨c, C, hc, hC, H⟩ := exists_norm_blockAvg_sub_blockAvg_one_le N h
-  refine ⟨c, C, hc, hC, ?_⟩
-  intro m k j hn V hV u hu f z o r hr ω b P e hω hpl hbc hb hP he
+  obtain ⟨d, hd, Hω⟩ := exists_axialGauge_threshold N h one_pos
+  refine ⟨min c (d / 4), C, by positivity, hC, ?_⟩
+  intro m k j hn V hV u hu f z o r hr b P e hbd hb hP he
+  obtain ⟨hbc, hbd⟩ := le_min_iff.1 hbd
   set z₀ := up h m k j z
   have hball {x} (hx : dinf x z₀ ≤ 3 * h + 1) : x ∈ siteBox o r :=
     mem_siteBox.2 ((dinf_triangle x z₀ o).trans (by omega))
@@ -154,6 +162,10 @@ theorem exists_norm_Ad_QpStep_sub_le (N h : ℕ) :
   -- the configuration and the form in the gauge, trivial off the ball
   have hVu (i : Fin 4 × Site (nn h m k j)) : IsU (V.gauge u i.1 i.2) :=
     ((hu _).mul (hV i.1 i.2)).mul (hu _).inv
+  have hpl : PlaqBoundHS V (boxR z₀ (loD h) (hiD h 0 0)) (4 * b) :=
+    ChangeOfBase.plaqBoundHS_of_norm_gauge_sub_one_le hu fun i x hx hx' ↦
+      ⟨hVu (i, x), hb (i, x) (mem_bondsIn.2 ⟨hbox hx, hbox hx'⟩)⟩
+  have hω := (Hω (4 * b) (by positivity) (by linarith)).2
   have hW := (IsNearOnePair.restrictOn (W := V.gauge u) (W' := V.gauge u) hb₀ le_rfl
     fun i hi ↦ ⟨hVu i, hVu i, hb i hi, hb i hi, by rw [sub_self, norm_zero]⟩).near
   let g : Form0 N (nn h m k j) := fun x ↦ if x ∈ siteBox o r then AdF0 u f x else 0
@@ -246,14 +258,13 @@ theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.
             (D.γ / (grid h m (k + 1)).spacing (D.j + 1) ^ 2) := by
   obtain ⟨d₁, C₁, hd₁, hC₁, Hdef⟩ := exists_defect_size G hG h
   obtain ⟨d₂, C₂, hd₂, hC₂, Hψ⟩ := exists_norm_Ad_QpStep_sub_le N h
-  obtain ⟨d₃, hd₃, Hω⟩ := exists_axialGauge_threshold N h one_pos
   set H : ℝ := 12 * ((9 * h + 4 : ℕ) : ℝ) with hH
   set B : ℝ := 12 * (2 * h + 1) * (2 + 2 * H) + H with hB
   have hH₀ : 0 ≤ H := by positivity
   have hB₀ : 0 ≤ B := by positivity
-  refine ⟨min (min d₁ d₂) (min (d₃ / 4) 1), C₁ + (B + (C₂ + H)), by positivity, by positivity, ?_⟩
+  refine ⟨min (min d₁ d₂) 1, C₁ + (B + (C₂ + H)), by positivity, by positivity, ?_⟩
   intro c hc hcd m k _ D y hy u hu hb ⟨hK, hψ⟩
-  obtain ⟨⟨hcd₁, hcd₂⟩, hcd₃, hc₁⟩ : (c ≤ d₁ ∧ c ≤ d₂) ∧ c ≤ d₃ / 4 ∧ c ≤ 1 := by
+  obtain ⟨⟨hcd₁, hcd₂⟩, hc₁⟩ : (c ≤ d₁ ∧ c ≤ d₂) ∧ c ≤ 1 := by
     simpa only [le_min_iff] using hcd
   have ht := (grid h m (k + 1)).spacing_pos (D.j + 1)
   set q := (grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)
@@ -261,10 +272,7 @@ theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.
   have hP : 0 ≤ P := div_nonneg D.γ_nonneg (by positivity)
   -- the ratio of the spacings
   have hq₀ : 0 < q := div_pos ((grid h m k).spacing_pos 0) ht
-  have hq₁ : q ≤ 1 := (div_le_one ht).2
-    ((grid_spacing 0).trans_le ((grid h m (k + 1)).spacing_monotone (by omega)))
-  have hq : q ≤ q ^ β := by
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq₀ hq₁ hβ.2.le
+  obtain ⟨-, hq₁, hq⟩ := D.spacing_ratios hβ.2.le
   have hqc : q * c ≤ q ^ β := (mul_le_of_le_one_right hq₀.le hc₁).trans hq
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 :=
     four_mul_add_four_le_nn (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)
@@ -289,23 +297,16 @@ theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.
     have hdef := norm_le_of_defect_size D hc₁ hq hC₁ ((Hdef hc hcd₁ D _ hz).1 ν μ)
     have hQ := norm_Ad_Q2step_sub_le hn D.gauge.gauge hU D.F.K hνμ (hnear (dinf_sub_unit y ν))
       hb' (fun x hx ↦ (hK ν μ x hx).1) fun x hx ↦ (hK ν μ x hx).2
-    have e : D.based.K ν μ (y - unit _ ν) =
-        Q2step h m (k + 1) 0 D.U D.F.K ν μ (y - unit _ ν) + D.defect.K ν μ (y - unit _ ν) :=
-      (add_sub_cancel _ _).symm
-    rw [e]
+    rw [D.based_K_eq]
     refine key (hU _) (le_add_of_nonneg_right (by positivity)) hdef (hQ.trans ?_)
     calc _ ≤ 12 * (2 * h + 1) * (2 * q ^ β * P + 2 * (H * q ^ β * P)) + H * q ^ β * P := by gcongr
       _ = _ := by rw [hB]; ring
   · have hz := D.add_mem_nbhd hy μ
     have hdef := norm_le_of_defect_size D hc₁ hq hC₁ (Hdef hc hcd₁ D _ hz).2
     have hQ := Hψ hn D.gauge.gauge hU D.F.ψ (hnear (dinf_add_unit y μ))
-      (Hω (4 * c) (by positivity) (by linarith)).2 (D.plaqBoundHS hz 0)
       ((mul_le_of_le_one_left hc.le hq₁).trans hcd₂) hb' (fun x hx ↦ (hψ x hx).1)
       fun x hx ↦ (hψ x hx).2
-    have e : D.based.ψ (y + unit _ μ) =
-        QpStep h m (k + 1) 0 D.U D.F.ψ (y + unit _ μ) + D.defect.ψ (y + unit _ μ) :=
-      (add_sub_cancel _ _).symm
-    rw [e]
+    rw [D.based_ψ_eq]
     refine key (hU _) (le_add_of_nonneg_left hB₀) hdef (hQ.trans ?_)
     calc _ ≤ C₂ * q ^ β * P + H * q ^ β * P := by gcongr
       _ = _ := by ring

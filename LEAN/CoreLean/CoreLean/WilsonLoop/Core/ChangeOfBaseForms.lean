@@ -265,6 +265,17 @@ theorem defectOn_ψ {z : Site Coarse} (hz : z ∈ D.nbhd) :
     D.defectOn.ψ z = D.based.ψ z - (averageForms D.U D.F).ψ z := ite_eq_left hz
 
 variable (D) in
+/-- The `2`-form `K₂` is the average of `K` at `U` and the form `K_Δ`. -/
+theorem based_K_eq (μ ν : Fin 4) (z : Site Coarse) : D.based.K μ ν z =
+    Q2step h m (k + 1) 0 D.U D.F.K μ ν z + D.defect.K μ ν z := (add_sub_cancel _ _).symm
+
+variable (D) in
+/-- The `0`-form `ψ₂` is the average of `ψ` at `U` and the form `ψ_Δ`. -/
+theorem based_ψ_eq (z : Site Coarse) : D.based.ψ z =
+    SequenceOperators.QpStep h m (k + 1) 0 D.U D.F.ψ z + D.defect.ψ z :=
+  (add_sub_cancel _ _).symm
+
+variable (D) in
 /-- The moved forms are the transforms of the forms at the old base. -/
 theorem movedForms_K : D.movedForms.K = AdF2 D.v D.based.K := by
   funext μ ν y
@@ -388,6 +399,23 @@ theorem spacing_mul_norm_A_le : (fine).spacing 0 * ‖D.A‖ ≤
 variable (D) in
 theorem ρ_nonneg : 0 ≤ D.ρ :=
   (mul_nonneg ((fine).spacing_pos _).le (norm_nonneg _)).trans D.move
+
+variable (D) in
+/-- The two lattices share the data scale (Supplement `lem:change-of-base`(iii)).
+The fine spacing ratio is bounded by the coarse one and hence by its Hölder power. -/
+theorem spacing_ratios (hβ : β ≤ 1) :
+    (fine).spacing 0 / (fine).spacing (D.j + 1) ≤ (coarse).spacing 0 / (fine).spacing (D.j + 1) ∧
+      (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤ 1 ∧
+      (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤
+        ((coarse).spacing 0 / (fine).spacing (D.j + 1)) ^ β := by
+  have hr := (fine).spacing_pos (D.j + 1)
+  have ha : (coarse).spacing 0 = (fine).spacing 1 := grid_spacing 0
+  have hq := div_pos ((coarse).spacing_pos 0) hr
+  have hq' : (coarse).spacing 0 / (fine).spacing (D.j + 1) ≤ 1 :=
+    (div_le_one hr).2 (ha.trans_le ((fine).spacing_monotone (by omega)))
+  exact ⟨div_le_div_of_nonneg_right
+    (((fine).spacing_monotone (Nat.zero_le 1)).trans_eq ha.symm) hr.le, hq',
+    by simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq hq' hβ⟩
 
 /-- The plaquettes of the moved field are small as well (Supplement
 `lem:change-of-base`(iv)). -/

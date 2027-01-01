@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.FirstRemainderLocal
 import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
+import CoreLean.WilsonLoop.Lattice.GaugeTransformMem
 
 /-!
 # The averaged links and the coarse move in one local gauge
@@ -54,11 +55,6 @@ local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-! ### One step of the average in a gauge -/
 
-/-- A gauge transformation with values in `G` preserves the gauge fields. -/
-private theorem isGField_gauge {U : Config N n} {u : Site n → GLN} (hU : IsGField G U)
-    (hu : ∀ z, u z ∈ G.carrier) : IsGField G (U.gauge u) := fun ρ z ↦
-  G.carrier.mul_mem (G.carrier.mul_mem (hu z) (hU ρ z)) (G.carrier.inv_mem (hu _))
-
 /-- Links within `ε` of `1` on the bonds of a region extend to a configuration within `ε` of `1`
 on every bond. -/
 private theorem exists_eq_and_norm_sub_one_le [NeZero n] {X : Finset (Site n)} {V : Config N n}
@@ -85,7 +81,7 @@ theorem norm_gauge_avgM_sub_one_le [NeZero n] {h : ℕ} (hn : 4 * h + 2 ≤ n) {
     (h₀ : RegB y h ⊆ X) (h₁ : RegB (cPlus y κ h) h ⊆ X) :
     ‖((u y * avgM U y κ h * (u (cPlus y κ h))⁻¹ : GLN) : Mat) - 1‖ ≤ 40 * (Lr h * ε) := by
   obtain ⟨W, hW, hW₁⟩ := exists_eq_and_norm_sub_one_le hε
-    (fun b _ ↦ isGField_gauge hU hu b.1 b.2) hb
+    (fun b _ ↦ Config.gauge_mem hU hu b.1 b.2) hb
   rw [← avgM_eq_of_gauge hn hW h₀ h₁]
   exact (norm_avgM_sub_one_le y κ hW₁ hε₁).2
 
@@ -110,7 +106,7 @@ theorem exists_norm_Ad_Qstep_sub_le [NeZero N] (G : GaugeGroup N) (h : ℕ) :
   refine ⟨min d (1 / (B + 1)), C, by positivity, hC, ?_⟩
   intro m k j hj hn X U u A ε M K Z hε hεd hU hu hb hA κ y h₀ h₁ hZ
   have hi (z) : IsU (u z) := G.unitary _ (hu z)
-  have hUu : IsGField G (U.gauge u) := isGField_gauge hU hu
+  have hUu : IsGField G (U.gauge u) := Config.gauge_mem hU hu
   have hω : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * (4 * ε) ≤ 1 := by
     have := (le_div_iff₀ (by positivity)).1 (hεd.trans (min_le_right _ _))
     rw [← mul_assoc]
@@ -208,7 +204,7 @@ theorem Data.exists_norm_firstRemainder_le [NeZero N] (G : GaugeGroup N) (hG : I
       (D.ρ_le.trans (by linarith))
   have hP : PlaqBoundHS D.U (siteBox (up h m (k + 1) 0 y) (5 * (2 * h + 1))) (4 * (a₀ / t * c)) :=
     plaqBoundHS_of_norm_gauge_sub_one_le (fun x ↦ G.unitary _ (hu x)) fun i x hx hx' ↦
-      ⟨G.unitary _ (isGField_gauge D.gauge hu i x), hb (i, x) (mem_bondsIn.2 ⟨hx, hx'⟩)⟩
+      ⟨G.unitary _ (Config.gauge_mem D.gauge hu i x), hb (i, x) (mem_bondsIn.2 ⟨hx, hx'⟩)⟩
   have hω : 4 * (a₀ / t * c) ≤ d * (((2 * h + 1 : ℕ) : ℝ) * a / t) := by
     rw [← coarse_spacing_eq]
     have := div_pos ((grid h m k).spacing_pos 0) ht
@@ -231,10 +227,10 @@ theorem Data.exists_norm_firstRemainder_le [NeZero N] (G : GaugeGroup N) (hG : I
 `o = Ly` are within `(a₀/a_j) c` of `1`. For both bonds of a direction `ν` at `y ∈ S`, the one
 which leaves `y` and the one which enters it, the averaged link `M(U)` is within `C a₀/a_j` of `1`
 in the gauge `u` of the centres, and `Ad_u Y_U(A')` is within `C (a₀/a_j)^β ϱ/a_j` of
-`(Ad_u A')_ν(o)`. The size and the oscillation of `Ad_u A'` within `9h + 4` of `o` are assumed here
-(expected from the bounds of `A'` and `∇_U A'` in `lem:change-of-base`). -/
+`(Ad_u A')_ν(o)`, for any `β ≤ 1`. The oscillation of `Ad_u A'` within `9h + 4` of `o` is assumed
+here (expected from the bounds of `A'` and `∇_U A'` in `lem:change-of-base`). -/
 theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
-    (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
+    (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ≤ 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
       ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ y ∈ D.S,
       ∀ u : Site (nn h m (k + 1) 0) → GLN, (∀ x, u x ∈ G.carrier) →
@@ -242,7 +238,6 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
         ‖(D.U.gauge u b.1 b.2 : Mat) - 1‖ ≤
           (grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1) * c) →
       (∀ ν x, x ∈ siteBox (up h m (k + 1) 0 y) (9 * h + 4) →
-        ‖AdF1 u D.A ν x‖ ≤ D.ρ / (grid h m (k + 1)).spacing (D.j + 1) ∧
         ‖AdF1 u D.A ν x - AdF1 u D.A ν (up h m (k + 1) 0 y)‖ ≤
           12 * ((9 * h + 4 : ℕ) : ℝ) *
             ((grid h m k).spacing 0 / (grid h m (k + 1)).spacing (D.j + 1)) ^ β *
@@ -268,10 +263,7 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
     simpa only [le_min_iff] using hcd
   have ht : 0 < t := (grid h m (k + 1)).spacing_pos (D.j + 1)
   have hq : 0 < a₀ / t := div_pos ((grid h m k).spacing_pos 0) ht
-  have hq₁ : a₀ / t ≤ 1 := (div_le_one ht).2
-    ((grid_spacing 0).trans_le ((grid h m (k + 1)).spacing_monotone (by omega)))
-  have hqβ : a₀ / t ≤ (a₀ / t) ^ β := by
-    simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge hq hq₁ hβ.2.le
+  obtain ⟨-, hq₁, hqβ⟩ := D.spacing_ratios hβ
   have hM := div_nonneg D.ρ_nonneg ht.le
   -- the two blocks of the bond
   obtain ⟨κ, hκ⟩ := exists_ne ν
@@ -296,10 +288,10 @@ theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClos
   · -- the linear part
     have hlin := H₁ (Nat.succ_pos k) hn hqc (hqc'.trans hc₁) D.gauge hu hb
       (fun i x ↦ (Form1.norm_apply_le D.A i x).trans ((le_div_iff₀' ht).2 D.move)) h₀ h₁
-      fun x hx ↦ (hosc ν x (mem_siteBox.2 ((dinf_triangle x (up h m (k + 1) 0 z) _).trans (by
+      fun x hx ↦ hosc ν x (mem_siteBox.2 ((dinf_triangle x (up h m (k + 1) 0 z) _).trans (by
         have h₂ : dinf x (up h m (k + 1) 0 z) ≤ 3 * h + 1 := dinf_le_of_inBoxB_up hx
         have h₃ := dinf_liftSite_le hz
-        omega)))).2
+        omega)))
     -- the remainder
     have hrem := H₂ hc hc₂ D y hy u hu hb ν z hz
     have hsq : D.ρ ^ 2 / t ≤ D.ρ / t :=
