@@ -8,6 +8,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
@@ -56,6 +57,9 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- Include the maximum of `eq:two-run-density-step` in the row of `lem:young-constants`.
+  have _ := @EndpointComparison.exists_recent_max
+  have _ := @EndpointComparison.exists_of_max_le
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
