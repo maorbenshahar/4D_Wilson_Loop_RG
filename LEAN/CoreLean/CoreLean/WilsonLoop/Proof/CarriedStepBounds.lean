@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+public import CoreLean.WilsonLoop.Core.ScalesShift
 
 /-!
 # Quantitative inclusion of step neighbourhoods — [WL] `lem:space-inclusion`(iii)
@@ -137,16 +138,6 @@ theorem mul_inv_pow_le_carriedRadiusFactor (ha' : a' ≤ Kf * carriedKappa β₀
   ac_rfl
 
 variable {S : Scales}
-
-/-- The spacing ratio for a gap of `m` steps (Core `eq:spacings`). -/
-theorem Scales.spacing_div_spacing_add (S : Scales) (j m : ℕ) :
-    S.spacing j / S.spacing (j + m) = ((S.L : ℝ) ^ m)⁻¹ := by
-  rw [S.spacing_div_spacing, Nat.cast_add, sub_add_cancel_left, zpow_neg, zpow_natCast]
-
-/-- The fine spacing in the units of the scale `n`, `a₀ / a_n = L^{-n}` (Core `eq:spacings`). -/
-theorem Scales.spacing_zero_div_spacing (S : Scales) (n : ℕ) :
-    S.spacing 0 / S.spacing n = ((S.L : ℝ) ^ n)⁻¹ := by
-  simpa only [zero_add] using S.spacing_div_spacing_add 0 n
 
 /-! ### The four strict bounds at the earlier step -/
 

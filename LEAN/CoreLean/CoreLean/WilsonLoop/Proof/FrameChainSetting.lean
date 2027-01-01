@@ -12,11 +12,11 @@ The Core's step (`thm:small-field-step`, `thm:step-density`) is carried out on t
 `step_density_tori`; the coefficients `β_{k+1}` of [WL] (`eq:beta-definition`) are limits of the
 moments of the step functional on the tori `𝕋_m` of the chain of a setting
 (`ZeroCouplingSetting.chainScales`, [WL] `lem:infinite-volume`, the chain `𝔗_∞`).  This file
-relates the two: a frame gives settings with its log radius and numbers of `thm:minimiser`
-(`ZeroCouplingSetting.ofFrame`), in the regime for a large block exponent; the scales of a cube
-system with `k = n + 1` steps are those of a torus of the chain for the step `n + 1`, and its torus
-sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
-(`ZeroCouplingSetting.levelSeqDom`) when the block exponents and separations agree.
+relates the two. As the block exponent grows, `ZeroCouplingSetting.ofFrame` tends to
+`ZeroCouplingSetting.blockRegime` with the frame's log radius and numbers of `thm:minimiser`
+fixed. The scales of a cube system with `k = n + 1` steps are those of a torus of the chain
+for the step `n + 1`. When the block exponents and separations agree, its torus sequence at
+level `j + 1` is the sequence at that level of the chain (`ZeroCouplingSetting.levelSeqDom`).
 
 ## Main definitions
 
@@ -32,23 +32,22 @@ sequence of the level `j + 1` is the sequence of the level `j + 1` of the chain
 * `CubeSystem.toSeqDom_torus_eq_levelSeqDom`: its torus sequence of the level `j + 1` with the
   block exponent and the separation of the setting is the sequence of the level `j + 1` of the
   chain.
-* `ZeroCouplingSetting.eventually_ofFrame`: what holds in the regime holds at the settings of a
-  frame with a large block exponent.
+* `ZeroCouplingSetting.eventually_ofFrame` transfers each eventual property in `blockRegime`
+  to the settings of a fixed frame for all sufficiently large block exponents.
 
 ## Implementation notes
 
-* **The minimiser of the frame.**  The frames of `step_density_tori` have the numbers of
-  `thm:minimiser` of upstream's `GroundStage`, at which `thm:minimiser` holds (`GroundStage.hK`),
-  but neither the frame nor its `StepWorld` keeps that fact.  It is taken as the hypothesis
-  `StepFrame.HasMinimalOrbit` until upstream exports it (`MathePhysics/4D_Wilson_Loop_RG#96`,
-  proposals X5 and X5′).
+* **The minimiser of the frame.**  A frame does not keep the fact that `thm:minimiser` holds at
+  its numbers, so it is the hypothesis `StepFrame.HasMinimalOrbit` here.  The frames of
+  `exists_stepWorld_tori` and `step_density_tori` have it: their numbers are given ones at which
+  `thm:minimiser` holds (`DensityConstants.HasMinimiser.isMinimalOrbit`).
 * **The block exponent and the separation.**  The setting of a frame takes its own block exponent
   `e` and separation, not those of the frame: the objects on the tori of the chain do not read them
   (`torusLevelFunctional_congr_params`), and the coefficient of the frame's step functional needs
   only the log radius and the numbers `a^v_0`, `a^v_1` of the frame
-  (`DensityConstants.stepCoeff_eq_stepMoment`).  The regime (`ZeroCouplingSetting.regime`) asks
-  `L^e` large and nothing of the numbers of `thm:minimiser`, so the setting of a frame is in it for
-  `e` large.
+  (`DensityConstants.stepCoeff_eq_stepMoment`).  The filter `ZeroCouplingSetting.blockRegime` asks
+  only that `L^e` be large. The product `2 B₃ a^v_1` stays fixed and positive, so it cannot
+  tend to zero as required by `ZeroCouplingSetting.regime`.
 * **Placement.**  `Scales.ext` and `CubeSystem.onTorus_L` (and its siblings) belong next to
   `Scales` (`Core/Scales.lean`) and `CubeSystem.onTorus` (`Core/TorusAgreement.lean`); they are
   here because editing those files rebuilds most of the library, and are to move there when those
@@ -135,10 +134,10 @@ variable {C : CubeSystem} (Φ : StepFrame C G)
 /-- **The conclusion of `thm:minimiser` holds at the numbers of the frame** (Core
 `thm:minimiser`): the numbers `Φ.c.minimiser` with the log radius `Φ.c.r`.
 
-The frames of `step_density_tori` have it: their numbers are those of upstream's `GroundStage`,
-whose field `hK` is this statement, but it is not kept by the frame, its `StepWorld` or the
-conclusion of `exists_stepWorld_tori`.  It is a hypothesis of the statements here until upstream
-exports it (`MathePhysics/4D_Wilson_Loop_RG#96`, proposals X5 and X5′). -/
+The frames of `exists_stepWorld_tori` and `step_density_tori` have it, by the clause `HasMinimiser`
+of these theorems (`DensityConstants.HasMinimiser.isMinimalOrbit`).  It also follows from a
+`StepWorld` at any step of the frame, by the field `isMinimalOrbit` of its setting
+(`IsHistoryFrames.hasMinimalOrbit` for the frames of a history). -/
 def HasMinimalOrbit : Prop :=
   Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG
 
@@ -157,8 +156,9 @@ least `49` at the frames of `step_density_tori` (`StepWorld.fortyNine_le_L`).
 The block exponent and the separation of the setting need not be those of the frame: the objects
 on the tori of the chain do not read them (`torusLevelFunctional_congr_params`), and the
 coefficient of the step functional of the frame is a moment of the chain of any setting with the
-frame's log radius and numbers `a^v_0`, `a^v_1` (`DensityConstants.stepCoeff_eq_stepMoment`).  So
-`e` is free, and the setting is in the regime for `e` large (`eventually_ofFrame`). -/
+frame's log radius and numbers `a^v_0`, `a^v_1` (`DensityConstants.stepCoeff_eq_stepMoment`).
+Thus we may increase `e` to satisfy any eventual property in `blockRegime`
+(`eventually_ofFrame`). -/
 def ofFrame (hK : Φ.HasMinimalOrbit) (h49 : 49 ≤ C.L) (e : ℕ) (he : Φ.c.minimiser.eM₁ ≤ e) :
     ZeroCouplingSetting G C.L where
   odd_L := C.odd_L
@@ -195,13 +195,13 @@ theorem ofFrame_a₀v : (ofFrame Φ hK h49 e he).K.a₀v = Φ.c.a₀v := rfl
 theorem ofFrame_a₁v : (ofFrame Φ hK h49 e he).K.a₁v = Φ.c.a₁v := rfl
 
 variable {Φ hK h49} in
-/-- **What holds in the regime holds at the settings of a frame with a large block exponent**
-(`regime`, the settings with `M = L^e` large): for a property of the settings which holds in the
-regime, it holds at `ofFrame Φ hK h49 e he` for every large `e`. -/
+/-- **What holds in the block regime holds at the settings of a frame with a large block exponent**
+([WL] `lem:infinite-volume`). A property that holds for large `M = L^e` holds at
+`ofFrame Φ hK h49 e he` for every large `e`. -/
 theorem eventually_ofFrame {Q : ZeroCouplingSetting G C.L → Prop}
-    (h : ∀ᶠ P in regime G C.L, Q P) :
+    (h : ∀ᶠ P in blockRegime G C.L, Q P) :
     ∀ᶠ e in Filter.atTop, ∀ he : Φ.c.minimiser.eM₁ ≤ e, Q (ofFrame Φ hK h49 e he) := by
-  obtain ⟨Mc, hMc⟩ := eventually_regime_iff.1 h
+  obtain ⟨Mc, hMc⟩ := eventually_blockRegime_iff.1 h
   filter_upwards [Filter.eventually_ge_atTop Mc] with e hMe he
   exact hMc _ (hMe.trans (Nat.lt_pow_self C.one_lt_L).le)
 

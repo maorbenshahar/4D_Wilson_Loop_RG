@@ -447,10 +447,9 @@ theorem exists_norm_wilsonFree_sub_le [NeZero N] (hr : G.IsLogRadius r) (hG : G.
     (h𝒳.unionSites_subset_newSeqOn_Ω hX 𝔟 hnum.le_L) (.inr ⟨rfl, heq, hlow⟩)
     (w := ℓ.wilsonInnerWeight X) ?_ hdata hU hU' hax hax' j hj g
   intro p _ hp
-  have h := wilsonInnerWeight_ne_zero_iff.1 hp
-  exact ⟨ℓ.unionSites_subset_componentNbhd X
-    (wilsonInnerSites_subset (h (mem_plaqCorners_self ..))), wilsonInnerWeight_eq_one_of_subset h,
-    fun z hz y hy ↦ le_two_mul_dinf_of_wilsonInnerWeight_ne_zero hp hz (mem_compl.1 hy)⟩
+  have h := of_not_not (fun hn ↦ hp (ite_eq_right hn))
+  exact ⟨ℓ.unionSites_subset_componentNbhd X (by_contra fun ho ↦
+    hp (wilsonInnerWeight_eq_zero_of_notMem (mem_plaqCorners_self _ _ _) ho)), ite_eq_left h, h⟩
 
 /-- **The set `Y ∩ W⁺` is a support of the sequence of the label localised to `Y`** (Core, the
 convention after `def:successive-sequences`, `def:density`(i)), for a union `Y` of cubes of `π_n`,
