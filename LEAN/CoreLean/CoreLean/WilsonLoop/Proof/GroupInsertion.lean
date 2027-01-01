@@ -48,6 +48,16 @@ For [WL] `prop:regrouping`, `StepGroup.IsCompatibleFamily.word_insertion` in
 `GroupFamilyWord` applies the elementary contraction formula to the intervals of a whole family.
 It identifies the word of the insertions with the numerical factor of the union of the
 constituents times the word of the untouched members and marked polymers.
+`StepGroup.IsCompatibleFamily.word_base` identifies the latter word on the base of the
+union term. `StepGroup.hasSum_word_insertion` then passes from the sum over constituent
+sets to the sum of insertion words in `eq:regrouped`.
+
+## Open items
+
+For the application to `eq:pre-grouping`, one still needs to identify the concrete tensors
+and transports from `lem:word-expansion` and `prop:marked-polymers`, verify the word bound
+used in `hasSum_regrouping_of_sizeBound`, and establish the background locality of these
+insertions in `prop:regrouping`.
 
 ## References
 
@@ -370,12 +380,12 @@ theorem insertion_tprod (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → 
         ⨂ₜ[ℂ] I : A.toInsertionGroup.intervals,
         orderedProd (𝒳 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ) A.factorArcs B I := by
   have hu (I : A.transportArcs) :
-      ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod = B I := by
+      B I = ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod := by
     obtain ⟨I, hI⟩ := I
     obtain ⟨p, -, -, rfl⟩ := A.mem_transportArcs.1 hI
     rw [hB p hI, elems_single, List.map_singleton, List.prod_singleton]
     rfl
-  rw [insertion, transportTensor, funext hu, A.contraction_tprod]
+  rw [insertion, transportTensor_eq_tprod_of_eq ℂ u A.transportArcs B hu, A.contraction_tprod]
 
 /-- **The insertion of a group is a contraction of its transports, its untouched members and its
 marked tensors** ([WL] `def:groups-of-step`, `eq:projective-norm`, first part of `eq:group-sup`).

@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.Analytic.OfScalars
 public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
+public import Mathlib.Data.Multiset.Fintype
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.MixedCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
@@ -19,7 +20,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 ## Main statements
 
 * `ContinuousMultilinearMap.pairNorm_le` and `ContinuousMultilinearMap.lp_pairNorm_le`
-  preserve the operator norm bound. `FormalMultilinearSeries.pairNorm_sum_le` gives
+  preserve the operator norm bound. `Multiset.pairNorm_prod_map_le` is the case of a product
+  over a multiset in a normed commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives
   the series estimate, including the boundary of convergence of the majorant.
   `lp.pairNorm_tsum_mul_pow_le` gives the power series estimate for bounded functions.
 * `AnalyticOnNhd.pairNorm_mixedFDeriv_le_of_polydisc` and
@@ -71,6 +73,10 @@ theorem norm_le_pairSeminorm (z : E × F) : ‖z‖ ≤ pairSeminorm R p z := by
   rw [pairSeminorm_apply]
   exact le_add_of_nonneg_right (by positivity)
 
+/-- The weighted difference is at most the norm of the pair ([WL] `eq:pair-norm`). -/
+theorem mul_norm_sub_le_pairSeminorm (z : E × F) : R * ‖z.1 - p z.2‖ ≤ pairSeminorm R p z :=
+  le_add_of_nonneg_left (norm_nonneg z)
+
 /-- Both seminorms are definite, including at weight zero ([WL] `lem:pair-norm`(i)). -/
 @[simp] theorem pairSeminorm_eq_zero_iff {z : E × F} : pairSeminorm R p z = 0 ↔ z = 0 :=
   ⟨fun h ↦ norm_le_zero_iff.mp ((norm_le_pairSeminorm R p z).trans_eq h),
@@ -94,6 +100,10 @@ abbrev pairNorm (R : ℝ≥0) : Seminorm 𝕜 (E × E) :=
   pairSeminorm R LinearMap.id
 
 @[simp] theorem pairNorm_apply (x y : E) : pairNorm 𝕜 R (x, y) = max ‖x‖ ‖y‖ + R * ‖x - y‖ := rfl
+
+/-- The weighted difference is at most the norm `N` of the pair ([WL] `eq:pair-norm`). -/
+theorem mul_norm_sub_le_pairNorm (x y : E) : R * ‖x - y‖ ≤ pairNorm 𝕜 R (x, y) :=
+  mul_norm_sub_le_pairSeminorm R LinearMap.id (x, y)
 
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
@@ -236,6 +246,18 @@ theorem lp_pairNorm_le (e : S → T) (f : ∀ i, lp (fun _ : S ↦ E i) ∞)
       (lp.norm_apply_le_norm ENNReal.top_ne_zero _ _)
 
 end ContinuousMultilinearMap
+
+/-- The norm of a pair of products is at most the product of bounds on the pairs of factors,
+counted with multiplicity ([WL] `lem:pair-norm`(ii) for the multiplication). -/
+theorem Multiset.pairNorm_prod_map_le {ι A : Type*} (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+    [NormedCommRing A] [NormedAlgebra 𝕜 A] [NormOneClass A] (s : Multiset ι) (R : ℝ≥0)
+    {x y : ι → A} {w : ι → ℝ} (hw : ∀ i ∈ s, pairNorm 𝕜 R (x i, y i) ≤ w i) :
+    pairNorm 𝕜 R ((s.map x).prod, (s.map y).prod) ≤ (s.map w).prod := by
+  classical
+  have h := (ContinuousMultilinearMap.mkPiAlgebra 𝕜 s A).pairNorm_le R (fun i ↦ x i) fun i ↦ y i
+  rw [ContinuousMultilinearMap.norm_mkPiAlgebra, one_mul] at h
+  rw [← s.map_univ x, ← s.map_univ y, ← s.map_univ w]
+  exact h.trans (prod_le_prod₀ (fun _ _ ↦ apply_nonneg _ _) fun i _ ↦ hw i Multiset.coe_mem)
 
 end Multilinear
 

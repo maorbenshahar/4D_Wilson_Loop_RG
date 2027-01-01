@@ -232,11 +232,11 @@ theorem exists_regularAverageFieldSupBounds [NeZero N] [CompactSpace G.carrier] 
         (hset.plaqBoundHS_of_subset (hcube hy)) (Mcfg_LogM ..) fun z hz ↦
           norm_Dfw_one_le_mul_supGradOn U Z
             ⟨hcube hy hz.1, hcube hy hz.2.1, hcube hy hz.2.2.1, hcube hy hz.2.2.2⟩)
-    have hfa : a0 s.fine ≤ a0 A := (s.a0_fine_le_sp 0).trans_eq A.sp_zero
     have herr : C₂ * ω * M / a0 A ≤ (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2 := by
       have hω' : ω = αr * (a0 s.fine / t) ^ 2 := by simp only [ω, t, ← A.sp_shift j]
       rw [hω']
-      exact gradient_error_le hC₂ (by linarith) hαr₀ (a0_pos (S := s.fine)).le hfa ha ht hM
+      exact gradient_error_le hC₂ (by linarith) hαr₀ (a0_pos (S := s.fine)).le
+        s.a0_fine_le_a0 ha ht hM
     calc t ^ 2 * supGradOn A X (s.twoRunAverage U) (firstQ U Z) ≤
           t ^ 2 * (K + (1 + C₁ + C₂) * αr * (a0 A / t) * (t * M) / t ^ 2) := by
           gcongr
