@@ -81,29 +81,14 @@ omit [NeZero n] in
 distance from a matrix `Z` is at most that of the transported values of `F(X)` at the plaquettes of
 the box `Δ(p')`. -/
 theorem norm_meanCurv_sub_le (hL : Odd L) (hn : 2 * L + 2 ≤ L * n) (a : ℂ) (hG : G.LieInput)
-    {μ ν : Fin 4} (hμν : μ ≠ ν) {Z : Mat} {ω : ℝ} (hω : 0 ≤ ω)
+    {μ ν : Fin 4} (hμν : μ ≠ ν) {Z : Mat} {ω : ℝ}
     (h : ∀ z, (∀ σ, AxialReference.rep (scaleSite L y) (L / 2) z σ ≤ 3 * (L / 2 : ℕ) + 1) →
       ‖Ad (uG X (scaleSite L y) (L / 2) z) (curv (a / L) hG X μ ν z) - Z‖ ≤ ω) :
-    ‖meanCurv a hG L X μ ν y - Z‖ ≤ ω := by
-  have hh := Nat.two_mul_div_two_add_one_of_odd hL
-  have hL0 : (0 : ℝ) < (L : ℝ) ^ 2 := by have := hL.pos; positivity
-  have hL1 : (L : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 (Nat.cast_ne_zero.2 hL.pos.ne')
-  set T : Pts (L / 2) → ℕ → ℕ → Mat := fun x i j ↦
-    Ad (uG X (scaleSite L y) (L / 2)
-        (ofs (scaleSite L y) (offP (L / 2) x) + i • unit _ μ + j • unit _ ν))
-      (curv (a / L) hG X μ ν
-        (ofs (scaleSite L y) (offP (L / 2) x) + i • unit _ μ + j • unit _ ν)) with hT
-  have hcard : (Fintype.card (Pts (L / 2)) : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_pos.ne'
-  have e : meanCurv a hG L X μ ν y - Z = ((L : ℂ) ^ 2)⁻¹ • ((Fintype.card (Pts (L / 2)) : ℂ)⁻¹ •
-      ∑ x, ∑ i ∈ range L, ∑ j ∈ range L, (T x i j - Z)) := by
-    simp only [sum_sub_distrib, sum_const, card_range, card_univ, smul_sub]
-    rw [← Nat.cast_smul_eq_nsmul ℂ (Fintype.card _), inv_smul_smul₀ hcard, smul_smul L L Z,
-      ← Nat.cast_smul_eq_nsmul ℂ, Nat.cast_mul, ← sq, inv_smul_smul₀ hL1]
-    rfl
-  rw [e, norm_smul, norm_inv, norm_pow, Complex.norm_natCast, inv_mul_le_iff₀ hL0]
-  refine norm_card_inv_smul_sum_le hω fun x i hi j hj ↦ h _ fun σ ↦ ?_
-  exact rep_le_of_mem_boxR hL hn
-    (plaqIn_translate hμν (offP_inM _ x) (i := i) (j := j) (by omega) (by omega)).1 σ
+    ‖meanCurv a hG L X μ ν y - Z‖ ≤ ω :=
+  norm_inv_sq_smul_meanTransport_sub_le hL.pos fun x i hi j hj ↦ h _ fun σ ↦
+    rep_le_of_mem_boxR hL hn (plaqIn_translate hμν (offP_inM _ x) (i := i) (j := j)
+      (by have := Nat.two_mul_div_two_add_one_of_odd hL; omega)
+      (by have := Nat.two_mul_div_two_add_one_of_odd hL; omega)).1 σ
 
 variable [NeZero N] [CompactSpace G.carrier] {r : ℝ}
 
@@ -138,7 +123,7 @@ theorem exists_norm_artefactCurv_le (hr : G.IsLogRadius r) (hG : G.LieInput) :
   have h₁ := H hL hn X a y μ ν hα fun μ' ν' z hz ↦
     hP μ' ν' z ⟨hball hz.1, hball hz.2.1, hball hz.2.2.1, hball hz.2.2.2⟩
   rw [Complex.norm_real, Real.norm_of_nonneg ha.le, ← le_div_iff₀' (by positivity)] at h₁
-  have h₂ := norm_meanCurv_sub_le (X := X.toConfig) (y := y) hL hn a hG hμν hω hZ
+  have h₂ := norm_meanCurv_sub_le (X := X.toConfig) (y := y) hL hn a hG hμν hZ
   have h2n : 2 ≤ n := (Nat.lt_of_mul_lt_mul_left (a := L) (by omega) : 2 < n).le
   have h₃ := norm_axialLift₂Transpose_sub_le (X := X.toConfig)
     (F := curv ((a : ℂ) / L) hG X.toConfig) hL h2n hμν (y := y) (Z := Z) (ω := ω)

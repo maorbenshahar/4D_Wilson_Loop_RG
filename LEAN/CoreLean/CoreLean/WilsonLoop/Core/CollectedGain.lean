@@ -78,7 +78,7 @@ theorem smallMin_one {m : ℕ} (hm : m ≤ S.k) {a ε : ℝ} (ha : 0 ≤ a) (hε
 /-- **The trivial pair on the torus is a root**, if the roots contain the minimal configurations for small data. -/
 theorem HasSmallMinimisers.trivial_root {m : ℕ} {hm : m ≤ S.k} {ε : ℝ} (h : HasSmallMinimisers Q 𝓡₀ m hm ε) (ha : 0 ≤ Q.P.aV0) (hε : 0 ≤ ε) :
     ∃ rt ∈ 𝓡₀, rt.P = trivialData hG m univ :=
-  h 1 (smallMin_one hm ha hε)
+  (h 1 (smallMin_one hm ha hε)).imp fun _ h => ⟨h.1, h.2.1⟩
 
 end Args
 
@@ -168,7 +168,8 @@ theorem HasSmallMinimisers.mem_baseArgs (G : GaugeGroup N) {hG : G.LieInput} (hG
     {𝒢 : StepGeometry hG R₀ P₀ ν κ mm aV0 aV1 B₃ εBF cloc k n mM} (hϱ : P₀.ϱ ≤ ν.layer.ϱb) (hM : 2 * (27 + R₀.L) * R₀.L ^ ν.mc ≤ R₀.L ^ mM)
     (hβd : ν.βd ≤ P₀.βb) {α₀ α₁ : ℝ} {ρ : StepRadii} {r₀ r₁ c : ℝ} {𝓡 𝓡₀ : Set (Root 𝒢.S N)} (hComplex : G.carrier ≤ G.complexified)
     (hd : ∀ j ≤ n, IsDerivedNumbers 𝒢.S N ρ r₀ r₁ c j α₀ α₁)
-    (hr : 0 < ρ.θ * r₀) (hreps : SelfReps 𝒢 α₀ α₁) {ε₃ : ℝ} (hε₃ : 0 < ε₃) (h𝓡 : HasSmallMinimisers 𝒢.Q 𝓡₀ (n + 1) 𝒢.step.lt_k ε₃) :
+    (hr : 0 < ρ.θ * r₀) (hreps : SelfReps 𝒢 α₀ α₁) {ε₃ : ℝ} (hε₃ : 0 < ε₃) 
+    (h𝓡 : HasSmallMinimisers 𝒢.Q {r | r ∈ 𝓡₀ ∧ IsLayerRegular hG 𝒢.S ρ.Kreg (fun i => 1 / 16 * ρ.reg i) r.P} (n + 1) 𝒢.step.lt_k ε₃) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ W, SmallMin hG 𝒢.S 𝒢.Q.P.aV0 (n + 1) 𝒢.step.lt_k ε W → ∀ j, 1 ≤ j → j ≤ n → ∀ X, IsLocDomain 𝒢.S j X →
       (currentPair 𝒢.S hG X W, restrictSupport 𝒢.S (fineSet 𝒢.S X) W) ∈ baseArgs 𝒢.Q ρ r₀ r₁ c 𝓡 𝓡₀ j X := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, hϱ', hβb⟩ := id 𝒢.numbers.P_eq

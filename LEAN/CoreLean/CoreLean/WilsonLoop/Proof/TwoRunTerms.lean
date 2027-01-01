@@ -42,8 +42,8 @@ quotient (`TwoRunTerms.toPhysicalQuotient`), from which `thm:cauchy` is proved
 * `CoreLean.WilsonLoop.TwoRunTerms W W' L K'`: the labelled terms of the two runs, at the stopping
   steps `K'` and `K' + 1`, on shifted cube systems, matched.
 * `ComparisonScales.youngDepth K` is the depth `⌊H/2⌋` of [WL] `eq:young-old`.
-* `StoppingTerms.Matching.Covers e`: every term of run B without large fields at the scale `e` is
-  matched ([WL] `lem:matched-decomposition`, last sentence, with `e = 1` in [WL]).
+* `StoppingTerms.Matching.Covers e` asks that every term of run B with `Z^B_e = ∅` be matched.
+  This is the label version of the last assertion of [WL] `lem:matched-decomposition`.
 * `TwoRunTerms.IsYoung`: the young pairs of [WL] `eq:young-old`; `TwoRunTerms.oldVolume m` and
   `TwoRunTerms.unmatchedVolume K' e`, the numbers `m + 1` and `K' + 2 - e` of `cor:unmatched-old`
   (`K' + 1` in [WL]).
@@ -208,12 +208,11 @@ variable (A) in
 B at its stopping step `K' + 1`: matching the choices at the shared scales is an injection of the
 terms of run A into those of run B under which matched terms have the same labels at the shared
 scales `j ≥ 1` and the same relic regions (`Label.AgreeShifted`), which sends `ℓ₀` to `ℓ₀`, and
-whose range has no large field at the extra step, `Z^B_1 = ∅`: the choices of a matched term of run
-B at the extra step are trivial.
+whose range has `Z^B_1 = ∅`, as follows from trivial choices at the extra step.
 
-Which terms of run B the range contains is a separate statement (`Matching.Covers`): [WL] says
-that it contains every term whose choices at the extra step are trivial, and that every other term
-has a large field born at the shared scale `0` (`lem:matched-decomposition`, last sentence).
+In [WL] `lem:matched-decomposition` the range consists of terms with trivial choices at the
+extra step. Every other term has a component descended from the extra step. The coverage
+condition for labels is a separate statement (`Matching.Covers`).
 
 The labels at the shared scales, the trivial choices at the extra step and the relic regions fix
 the label of the matched term of run B; so where the labels determine the terms of run B, as for
@@ -258,31 +257,30 @@ theorem label_agree (ℓ : A.expansion.Index) : (A.label ℓ).AgreeShifted (B.la
 theorem map_trivialTerm : M A.trivialTerm = B.trivialTerm :=
   M.map_trivialTerm'
 
-/-- A matched term of run B has no large field at the extra step: its choices there are trivial
-([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`). -/
+/-- A matched label of run B has `Z^B_1 = ∅`, as required by trivial choices at the extra
+step ([WL] `lem:matched-decomposition`, Supplement `S-lem:matched-terms`). -/
 theorem Z_one_eq_empty (ℓ : A.expansion.Index) : (B.label (M ℓ)).Z 1 = ∅ :=
   M.Z_one_eq_empty' ℓ
 
-/-- **The matching covers the terms of run B without large fields at the scale `e`** ([WL]
-`lem:matched-decomposition`, last sentence, in contrapositive; MathePhysics/4D_Wilson_Loop_RG#81):
-every term of run B with `Z^B_e = ∅` is matched, so that an unmatched term of run B has a large
-field at the scale `e` of run B, and a component of history volume at least `K' + 2 - e`
-(`TwoRunTerms.exists_le_historyVolume_of_notMem_range`).
+/-- **The matching covers the terms of run B without large fields at the scale `e`.**
+Every term with `Z^B_e = ∅` is matched. Hence an unmatched term has a component of history
+volume at least `K' + 2 - e` (`TwoRunTerms.exists_le_historyVolume_of_notMem_range`).
 
-[WL] has `e = 1`: a term whose choices at the extra step are not trivial "has a component of its
-region of large fields at the stopping step which contains a region born at the shared scale `0`".
-This is false for the labels of the runs of Lean (#81): run B's operation is of the old order `1` at
-an order `j* + 1` at which that of run A is not active, for infinitely many cutoffs, and a treatment
-of the second class there erases `Z^B_j ∩ X` for `j ≤ j*` and leaves a relic `(j* + 1, X)` which no
-label of run A has.  The Lean run is in the first indexing of the Core (`lem:operation-gluing`,
-`RunData.next`), where [WL] matches the choices in the exponentiated one (Core
-`thm:r-operation`(iii), (iv), `lem:operation-seeds`), and its terms are grouped by their labels.
-The scale `e` is at most one more than the depth of the operations of run B, `O(log log K)`, and
-the weaker count `K' + 2 - e` still closes the proof of `thm:cauchy`
-(`TwoRunTermBounds.toTwoRunBounds`).
-The faithful form splits run B by its resummed choices at the extra step, with history volumes
-continued through the relics of the second class ([WL] `eq:history-quantities`), once the seed
-exponentiation of the Core is formalised. -/
+In [WL] `lem:matched-decomposition` an unmatched term has a component at the stopping step
+which "descends from a region born at the shared scale `0`". Supplement `S-def:matched-terms`(iii)
+takes the least shared scale in its history. A merger takes the minimum of predecessor births.
+A first-class treatment ends a history, and a second-class treatment continues it through a
+relic ([WL] `eq:history-quantities`). This gives the count `K' + 1` in `cor:unmatched-old`.
+
+Lean uses the first indexing of the Core (`lem:operation-gluing`, `RunData.next`) and groups
+terms by label. For these labels `e = 1` is false. For infinitely many cutoffs run B has an
+operation of old order `1` at an order `j* + 1` where run A's operation is inactive. A treatment
+of the second class there erases `Z^B_j ∩ X` for `j ≤ j*` and leaves a relic `(j* + 1, X)` which
+no label of run A has. Thus even `Z^B_1 = ∅` can leave an unmatched label.
+
+For a construction we take `e` one more than the largest depth of run B's operations,
+of order `O(log log K)`. The resulting count `K' + 2 - e` suffices for `thm:cauchy`
+(`TwoRunTermBounds.toTwoRunBounds`). -/
 def Covers (e : ℕ) : Prop :=
   ∀ ℓ, (B.label ℓ).Z e = ∅ → ℓ ∈ Set.range M
 
@@ -370,8 +368,8 @@ run A at its stopping step `K' + 1` (`StoppingTerms W^{B,A} L (K' + 1)`,
 `W' = e^{E^B - E^A} W^{B,A}`, `eq:constant-swap`), on cube systems of which that of run B is the
 shift of that of run A (`lem:shared-parameters`, `CubeSystem.IsShift`); and the matching of the
 choices at the shared scales (`StoppingTerms.Matching`, `lem:matched-decomposition`), with the scale
-`e` of run B at which an unmatched term has a large field (`StoppingTerms.Matching.Covers`; `1` in
-[WL], MathePhysics/4D_Wilson_Loop_RG#81).
+`e` of run B at which the label of an unmatched term shows a large field
+(`StoppingTerms.Matching.Covers`).
 
 From these, the young pairs (`TwoRunTerms.IsYoung`, `eq:young-old`) are defined, and the lower
 bounds `m + 1` and `K' + 2 - e` of the history volumes of a component of the terms of an old pair
@@ -407,12 +405,12 @@ structure TwoRunTerms (W W' : ℂ) (L K' : ℕ) where
   cubeSystem_isShift : runA.cubeSystem.IsShift runB.cubeSystem
   /-- The matching of the choices at the shared scales ([WL] `lem:matched-decomposition`). -/
   toMatching : runA.Matching runB
-  /-- The scale `e` of run B at which an unmatched term has a large field: `1` in [WL], at most
-  one more than the depth of the operations of run B for the runs of a construction
-  (`StoppingTerms.Matching.Covers`, MathePhysics/4D_Wilson_Loop_RG#81). -/
+  /-- The scale `e` at which an unmatched label of run B shows a large field. For a construction
+  one can take one more than the largest depth of run B's operations
+  (`StoppingTerms.Matching.Covers`). -/
   unmatchedScale : ℕ
-  /-- Every term of run B without large fields at the scale `unmatchedScale` is matched ([WL]
-  `lem:matched-decomposition`, last sentence, in contrapositive). -/
+  /-- Every term with `Z^B_e = ∅` is matched, the label version of the last assertion of
+  [WL] `lem:matched-decomposition`. -/
   covers : toMatching.Covers unmatchedScale
 
 /-- The lower bound `m + 1` on the history volume of a component of each term of an old
@@ -422,9 +420,8 @@ def TwoRunTerms.oldVolume (m : ℕ) : ℝ :=
 
 /-- The lower bound `K' + 2 - e` of a history volume of an unmatched term of run B, at the
 stopping step `K'` of run A, for a matching which covers the terms of run B without large fields at
-the scale `e` of run B (`StoppingTerms.Matching.Covers`).  [WL] `cor:unmatched-old` has `e = 1`,
-hence `K' + 1`; for the runs of Lean `e` is at most one more than the depth of the operations of
-run B (MathePhysics/4D_Wilson_Loop_RG#81). -/
+the scale `e` of run B (`StoppingTerms.Matching.Covers`). [WL] `cor:unmatched-old` counts
+`K' + 1` scales by descent from the extra step. -/
 def TwoRunTerms.unmatchedVolume (K' e : ℕ) : ℝ :=
   ((K' + 2 - e : ℕ) : ℝ)
 
@@ -463,7 +460,7 @@ theorem isYoung_trivialTerm (m : ℕ) : R.IsYoung m R.runA.trivialTerm := fun _ 
 `cor:unmatched-old`, from `lem:matched-decomposition`), for the scale `e = unmatchedScale` of the
 matching: it has a large field at the scale `e` of run B (`TwoRunTerms.covers`), or, if
 `e > K' + 1`, at the stopping step, and that lies in a component born at the latest at this scale.
-[WL] has `e = 1` and the count `K' + 1` (MathePhysics/4D_Wilson_Loop_RG#81). -/
+[WL] `cor:unmatched-old` counts `K' + 1` scales by descent through relics. -/
 theorem exists_le_historyVolume_of_notMem_range {ℓ : R.runB.expansion.Index}
     (hℓ : ℓ ∉ range R.toMatching) :
     ∃ X, unmatchedVolume K' R.unmatchedScale ≤ R.runB.historyVolume ℓ X := by
@@ -532,20 +529,18 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
     (S := (range R.toMatching)ᶜ) (p := unmatchedVolume K' R.unmatchedScale) (fun h ↦ h ⟨_, hm₀⟩)
     fun _ hℓ ↦ R.exists_le_historyVolume_of_notMem_range hℓ
   -- the masses and the numerators are absolutely summable
-  have hsZ : ∀ {W L n} (T : StoppingTerms W L n), Summable fun ℓ ↦ ‖T.mass ℓ‖ := fun T ↦
-    T.hasSum_mass.summable.congr fun ℓ ↦ (Real.norm_of_nonneg (mass_nonneg ℓ)).symm
   have hCwBh : Cw ≤ Bh := by linarith
   have hsNA := R.runA.summable_norm_termNumerator hTA hLA hCwBh
   have hsNB := R.runB.summable_norm_termNumerator hTB hLB hCwBh
   have hdZ : Summable fun ℓ ↦ ‖R.runB.mass (R.toMatching ℓ) - R.runA.mass ℓ‖ :=
-    (((hsZ _).comp_injective hm).add (hsZ _)).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
-      fun _ ↦ norm_sub_le _ _
+    ((summable_norm_mass.comp_injective hm).add summable_norm_mass).of_nonneg_of_le
+      (fun _ ↦ norm_nonneg _) fun _ ↦ norm_sub_le _ _
   have hdN : Summable fun ℓ ↦ ‖R.runB.termNumerator (R.toMatching ℓ) - R.runA.termNumerator ℓ‖ :=
     ((hsNB.comp_injective hm).add hsNA).of_nonneg_of_le (fun _ ↦ norm_nonneg _)
       fun _ ↦ norm_sub_le _ _
   -- the difference along the matching, for the masses and for the numerators
-  have hZ := norm_tsum_sub_tsum_le_of_injective_split hm (hsZ _) (hsZ _) R.runA.trivialTerm
-    {ℓ | R.IsYoung m ℓ}
+  have hZ := norm_tsum_sub_tsum_le_of_injective_split hm summable_norm_mass summable_norm_mass
+    R.runA.trivialTerm {ℓ | R.IsYoung m ℓ}
   have hN := norm_tsum_sub_tsum_le_of_injective_split hm hsNB hsNA
     R.runA.trivialTerm {ℓ | R.IsYoung m ℓ}
   -- the sums over a set of a sum of two summable families
@@ -555,9 +550,10 @@ theorem abs_sub_add_norm_sub_le {m : ℕ} {B I Cw Bh CP δ r₀ r : ℝ}
     rw [← (hu.indicator S).tsum_add (hv.indicator S)]
     exact tsum_congr fun i ↦ (congrFun (indicator_add' S u v) i).symm
   have eY := hadd ({ℓ | R.IsYoung m ℓ} \ {R.runA.trivialTerm}) hdZ hdN
-  have eOA := hadd ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}) (hsZ R.runA) hsNA
-  have eOB := hadd (R.toMatching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ})) (hsZ R.runB) hsNB
-  have eU := hadd (range R.toMatching)ᶜ (hsZ R.runB) hsNB
+  have eOA := hadd ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}) summable_norm_mass hsNA
+  have eOB := hadd (R.toMatching '' ({R.runA.trivialTerm}ᶜ \ {ℓ | R.IsYoung m ℓ}))
+    summable_norm_mass hsNB
+  have eU := hadd (range R.toMatching)ᶜ summable_norm_mass hsNB
   -- the bounds of the all-small-field pair and of the young pairs
   have h₀' : ‖R.runB.mass (R.toMatching R.runA.trivialTerm) - R.runA.mass R.runA.trivialTerm‖ +
       ‖R.runB.termNumerator (R.toMatching R.runA.trivialTerm) -
@@ -698,7 +694,7 @@ which the runs at `stopStep K` and `stopStep K + 1` are matched (`TwoRunTerms`) 
 * the bound `|E^B_const - E^A_const| ≤ C x^W_K` of the constants (Supplement `S-eq:loop-numbers`,
   `S-prop:dressed-loops-two-runs`; `ComparisonScales.loopNumber`);
 * the bound `2 e ≤ K' + 2` of the scale `e` of run B at which an unmatched term has a large field
-  (`TwoRunTerms.unmatchedScale`; [WL] has `e = 1`, MathePhysics/4D_Wilson_Loop_RG#81).
+  in its label (`TwoRunTerms.unmatchedScale`, `StoppingTerms.Matching.Covers`).
 
 The former depth `⌊K'/2⌋` made the old terms cheaper by increasing the history volume in
 `lem:old-component`, but left more young pairs than `thm:lf-comparison` covers. The former
@@ -708,10 +704,10 @@ normalisation by the trivial masses required a stronger estimate than the proof 
 `K ≥ 2 j_q`.  Only `toTwoRunBounds` needs this inequality, with the bound `2 e ≤ K' + 2` of the
 scale `e` of the unmatched terms of run B (`TwoRunTerms.unmatchedScale`), to cover the unmatched
 volume `K' + 2 - e` by the estimate for the old volume `m + 1`
-(`ComparisonScales.oldComponentFactor_le_mul_cauchyRate`).  [WL] has `e = 1` and the volume
-`K' + 1`; for the runs of Lean `e` is at most one more than the depth of the operations of run B
-(MathePhysics/4D_Wilson_Loop_RG#81), and the rate `e^{-(C_P - 1)(K' + 1 - e)}` is still within
-`e^{-c H}` of `eq:cauchy-sequence`.
+(`ComparisonScales.oldComponentFactor_le_mul_cauchyRate`). [WL] `cor:unmatched-old` uses
+the volume `K' + 1` from birth by descent. For labelled terms we can take `e` one more than
+the largest depth of run B's operations. The rate `e^{-(C_P - 1)(K' + 1 - e)}` is still
+within `e^{-c H}` of `eq:cauchy-sequence`.
 
 The constants are fields, fixed for the sequence as in the source.  They are not yet tied to the
 quantities `StoppingQuantities.remainderSum`, `StoppingQuantities.insertionTotal`,

@@ -15,7 +15,7 @@ step (Core, `Continuum Limit Drafts/BALABAN_CORE.tex`, `lem:step-gluing`;
 fields (`Label.univStepTermIndex`).
 
 A term can thus omit in `K` the large fields which another term creates there, and create them at a
-later step (`Core/StepTransfer.lean`); [WL] `lem:matched-decomposition` compares such terms.
+later step (`Core/StepTransfer.lean`) in the label version of [WL] `lem:matched-decomposition`.
 `Label.StepTermIndex.IsTrivializedOn K p p'` says that the sets of the index `p'` are those of `p`
 made trivial in `K`, for indices of the steps of two labels.  The label and the marks of the two
 steps then agree outside `K` and are trivial in `K` (`IsTrivializedOn.newS_choice`,
@@ -29,8 +29,8 @@ here to spare the dependents of those files a rebuild.
 
 ## References
 
-* Core `lem:step-gluing`, `def:step-regions`, `eq:step-term`; [WL] `lem:matched-decomposition`,
-  MathePhysics/4D_Wilson_Loop_RG#81.
+* Core `lem:step-gluing`, `def:step-regions`, `eq:step-term`.
+* [WL] `lem:matched-decomposition`.
 -/
 
 @[expose] public section
