@@ -158,13 +158,10 @@ theorem torusLiftT_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.
   obtain ⟨U', hU, H⟩ := h.exists_isRegularAverage
   obtain ⟨y, rfl⟩ : ∃ x, Site.cast toA x = y := ⟨y.cast (toA).symm, Site.cast_cast_symm _ y⟩
   have hy' : y ∈ coarseSites A X := mem_coarseSites.2 hy
-  have hcollar {r : ℕ} (hr : r ≤ 6 * (2 * hS A + 1)) {x : Site (SequenceAverages.N0 s.fine)}
-      (hx : Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) ≤ r) : x ∈ plusCollar s X :=
-    mem_plusCollar_of_dinf_up_le hy' (hx.trans hr)
   have hn : 4 * hS A + 4 ≤ nn (hS A) A.mT (A.k + 1) 0 :=
     four_mul_hS_add_four_le_nn s.fine A.k.succ_pos
   have hU₅ : EqOnBondsIn (siteBox (up (hS A) A.mT (A.k + 1) 0 y) (5 * (2 * hS A + 1))) U U' :=
-    hU.mono fun _ hx ↦ hcollar (by omega) (mem_siteBox.1 hx)
+    hU.mono fun _ hx ↦ mem_plusCollar_of_dinf_up_le hy' ((mem_siteBox.1 hx).trans (by omega))
   have hlift := straightLiftT_congr_config (h := hS A) (m := A.mT) (k := A.k + 1) (j := 0) (g := p)
     (Nat.succ_pos A.k) hn y hU₅ μ
   refine Set.mem_of_eq_of_mem ((s.torusLiftT_apply_cast U p μ y).trans hlift) ?_
@@ -176,17 +173,7 @@ theorem torusLiftT_mem_lieC (h : IsRegularAverageSetting G s j X U αr) (hG : G.
       have := hv σ
       dsimp only at this
       omega
-  · have hb' : (κ, b) ∈ innerBondsIn (plusCollar s X) :=
-      mem_innerBondsIn_of_dinf_le (fun w hw ↦ hcollar (r := 2 + (9 * hS A + 3)) (by omega)
-        ((Blocks.dinf_triangle w b _).trans (add_le_add hw hb))) κ
-    have hX {ν : Fin 4} {x : Site (SequenceAverages.N0 s.fine)}
-        (hx : plaqCorners x ν κ ⊆ plusCollar s X) :
-        PlaqIn (fineSet s.fine (plusDomain A X)) κ ν x :=
-      plaqIn_comm.1 (plaqIn_mono s.fine plusCollar_subset (plaqIn_coe_iff.2 hx))
-    have hb'' := innerBondsIn_subset_bondsIn _ hb'
-    refine ⟨⟨plusCollar_subset (mem_bondsIn.1 hb'').1,
-      plusCollar_subset (mem_bondsIn.1 hb'').2⟩, fun ν hν ↦ ?_⟩
-    exact ⟨hX (mem_innerBondsIn.1 hb' ν hν).1, hX (mem_innerBondsIn.1 hb' ν hν).2⟩
+  · exact isInteriorBond_of_dinf_up_add_two_le hy' κ ((Nat.add_le_add_right hb 2).trans (by omega))
 
 end IsRegularAverageSetting
 

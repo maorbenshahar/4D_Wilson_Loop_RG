@@ -110,6 +110,25 @@ theorem mem_plusCollar_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A
   rw [Site.cast_symm_cast, L_eq A]
   exact hx
 
+/-- Sites within `6L` steps of the block centre of a site of `X` lie in `X⁺`
+(Supplement `def:regular-families`). -/
+theorem mem_fineSet_plusDomain_of_dinf_up_le {y : Site Coarse} (hy : y ∈ coarseSites A X)
+    {x : Site (SequenceAverages.N0 s.fine)}
+    (hx : Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) ≤ 6 * (2 * hS A + 1)) :
+    x ∈ fineSet s.fine (plusDomain A X) :=
+  plusCollar_subset (mem_plusCollar_of_dinf_up_le hy hx)
+
+/-- A bond based within `6L - 2` steps of the block centre of a site of `X` is interior to `X⁺`.
+The two extra steps cover every corner of its incident plaquettes (Supplement
+`def:regular-families`, `lem:regular-averages`(i)). -/
+theorem isInteriorBond_of_dinf_up_add_two_le {y : Site Coarse} (hy : y ∈ coarseSites A X)
+    (κ : Fin 4) {x : Site (SequenceAverages.N0 s.fine)}
+    (hx : Blocks.dinf x (up (hS A) A.mT (A.k + 1) 0 y) + 2 ≤ 6 * (2 * hS A + 1)) :
+    IsInteriorBond s.fine (fineSet s.fine (plusDomain A X)) κ x := by
+  refine isInteriorBond_of_near_two (S := s.fine) (fun z hz ↦ ?_) κ
+  refine mem_fineSet_plusDomain_of_dinf_up_le hy ((Blocks.dinf_triangle z x _).trans ?_)
+  omega
+
 /-- The real box of a pair whose box of sites lies in the collar lies in `X⁺`. -/
 theorem pairBox_subset_of_plusCollar (O : Finset (Fin 4 → ℤ)) (hO : O.Nonempty)
     (x x' : Site (SequenceAverages.N0 s.fine))
