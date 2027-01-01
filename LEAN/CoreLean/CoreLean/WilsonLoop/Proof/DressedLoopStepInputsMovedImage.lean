@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Core.MovedAverageRoutes
 import CoreLean.WilsonLoop.Core.MovedImage
+import CoreLean.WilsonLoop.Core.MovedImagePair
 import CoreLean.WilsonLoop.Core.TensorPatchGauge
 import CoreLean.WilsonLoop.Core.TransportCorrectionDifference
 
@@ -12,7 +13,7 @@ Inputs of the pair estimates of [WL] `thm:lf-comparison`, through Supplement
 `prop:theorem-two-pullback`, and of the inductive step (have-attachments), cited by
 `twoRunInputs_change_of_base`. The gauge of "The patches and their gauge", in which the field is
 small on a cell and its neighbours, is among them, and so is the current comparison of
-`lem:moved-image` for one field and for the two endpoints of `eq:moved-forms`.
+`lem:moved-image` for one field and for the two endpoints of `eq:moved-forms`, with the move `𝐀ᴾ`.
 -/
 
 public section
@@ -38,6 +39,8 @@ theorem twoRunInputs_moved_image : True := by
   -- The current comparison for one field and for the two endpoints of `eq:moved-forms`.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_sub_current
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_movedPair_sub
+  -- The image of the moved pair as the moved pair by `𝐀ᴾ`, with `f_{𝔰_δ}` added.
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_eq_movedSecond
   trivial
 
 end CoreLean.WilsonLoop
