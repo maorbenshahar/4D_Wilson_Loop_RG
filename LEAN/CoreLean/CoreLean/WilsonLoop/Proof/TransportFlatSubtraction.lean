@@ -31,6 +31,7 @@ subtraction asks: the covariance law, the value at the trivial pair, holomorphy 
 * `InsertionGroup.norm_tprod_transport_le_of_extension`: its bound at a configuration presented by
   small moves.
 * `InsertionGroup.exists_flatSubtraction_transport_of_extension`,
+  `InsertionGroup.exists_flatSubtraction_transport_of_subset`,
   `InsertionGroup.exists_flatSubtraction_transport`: the flat subtraction on a group with one
   interval.
 
@@ -42,6 +43,9 @@ subtraction asks: the covariance law, the value at the trivial pair, holomorphy 
 * The domain `D` is any set of pairs which contains the trivial pair and whose points are small
   moves of gauge fields.  The sets of [WL] `eq:production-space` are of this kind
   (`exists_transportMove_of_mem_stepNbhd`).
+* The covariance and the bounds are on `D`, the holomorphy in the pair is on a subset `D₀`.  In [WL]
+  the supremum of `cor:production-bound` is over the space of the step, while the holomorphy in the
+  pair is on the sets of `eq:production-space` which it contains (`def:dressed-loop`(iii)).
 
 ## References
 
@@ -201,23 +205,25 @@ end UnitaryRep
 /-! ### The flat subtraction on a group with one interval -/
 
 /-- **The flat subtraction with its bound** ([WL] `sec:small-field-map`, "The flat parts";
-`cor:production-bound`): let `Y` and `V` be holomorphic covariant insertions with one interval on a
-set `D` of pairs which contains the trivial pair, with `V(1, 0) = ⨂ₜ 1`, `‖Y‖ ≤ P` and `‖V‖ ≤ e^z`
-on `D`.  There is a number `c`, `|c| ≤ P`, such that `Y - c V` vanishes at the trivial pair, is
-holomorphic and covariant on `D`, and `sup_D ‖Y - c V‖ + |c| ≤ 3 e^z P`.  This puts together
+`cor:production-bound`): let `Y` and `V` be covariant insertions with one interval on a set `D` of
+pairs which contains the trivial pair, with `V(1, 0) = ⨂ₜ 1`, `‖Y‖ ≤ P` and `‖V‖ ≤ e^z` on `D`,
+and holomorphic on a set `D₀`. There is a number `c`, `|c| ≤ P`, such that `Y - c V` vanishes at
+the trivial pair, is covariant on `D` with `sup_D ‖Y - c V‖ + |c| ≤ 3 e^z P`, and is holomorphic
+on `D₀`. No relation between `D₀` and `D` is used: in [WL] the supremum is over the space of the
+step, and the holomorphy in the pair is on the sets of `eq:production-space`. This puts together
 `IsCovariantInsertion.exists_flatSubtraction` and `iSup_enorm_sub_smul_add_enorm_le`. -/
 theorem IsCovariantInsertion.exists_flatSubtraction_of_norm_le {N n : ℕ} [NeZero n]
     {G : GaugeGroup N} {κ : Type*} {γ : κ → List (Bond n)} {π : κ → Irrep G}
-    {S : Finset (Σ c, CyclicArc (γ c).length)} {X : Finset (Site n)} {D : Set (PairOn N X)}
+    {S : Finset (Σ c, CyclicArc (γ c).length)} {X : Finset (Site n)} {D D₀ : Set (PairOn N X)}
     {Y V : PairOn N X → ⨂[ℂ] I : S, Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ}
     {P z : ℝ} (hS : S.card = 1) (hD : PairOn.trivial ∈ D)
     (hY : IsCovariantInsertion ℂ γ (fun c ↦ (π c).toUnitaryRep.toGL) S D Y)
     (hV : IsCovariantInsertion ℂ γ (fun c ↦ (π c).toUnitaryRep.toGL) S D V)
-    (hYh : PairOn.HolomorphicOn G D Y) (hVh : PairOn.HolomorphicOn G D V)
+    (hYh : PairOn.HolomorphicOn G D₀ Y) (hVh : PairOn.HolomorphicOn G D₀ V)
     (hV₀ : V PairOn.trivial =
       ⨂ₜ[ℂ] I : S, (1 : Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ))
     (hz : 0 ≤ z) (hYP : ∀ q ∈ D, ‖Y q‖ ≤ P) (hVz : ∀ q ∈ D, ‖V q‖ ≤ Real.exp z) :
-    ∃ c : ℂ, (Y - c • V) PairOn.trivial = 0 ∧ PairOn.HolomorphicOn G D (Y - c • V) ∧
+    ∃ c : ℂ, (Y - c • V) PairOn.trivial = 0 ∧ PairOn.HolomorphicOn G D₀ (Y - c • V) ∧
       IsCovariantInsertion ℂ γ (fun c ↦ (π c).toUnitaryRep.toGL) S D (Y - c • V) ∧
       ‖c‖ ≤ P ∧ (⨆ q ∈ D, ‖Y q - c • V q‖ₑ) + ‖c‖ₑ ≤ ENNReal.ofReal (3 * Real.exp z * P) := by
   obtain ⟨c, h0, hcov, q, hq, hc⟩ := hY.exists_flatSubtraction hS hD hV hV₀
@@ -274,13 +280,15 @@ exponent `a r n(W)` of the transport in the place of `ν σ(W)`), for a group wi
 closed loops and any functions `T i` which agree with the extensions of the irreducible
 representations on the Zariski closure of `G`.
 
-The insertion `Y` is assumed holomorphic, covariant and bounded by `P` on a set `D` of pairs
-(expected from `lem:new-insertions` and `eq:group-sup`).  The set contains the trivial pair, and
-each of its points is on the bonds of `X_W` a move `e^{iB¹}⋯e^{iBᵐ}U` of a gauge field with
-`Σ_j ‖Bʲ‖ ≤ r L^{-(k+1)}`.  Then there is a number `c`, `|c| ≤ P`, such that `Y - c V`, where `V` is
-the tensor of the transports, vanishes at the trivial pair, is holomorphic and covariant on `D`,
-and `sup_D ‖Y - c V‖ + |c| ≤ 3 e^{a r n(W)} P`. -/
-theorem exists_flatSubtraction_transport_of_extension
+The insertion `Y` is assumed covariant and bounded by `P` on a set `D` of pairs, and holomorphic
+on a subset `D₀` of it (expected from `lem:new-insertions` and `eq:group-sup`). The set `D`
+contains the trivial pair, and each of its points is on the bonds of `X_W` a move
+`e^{iB¹}⋯e^{iBᵐ}U` of a gauge field with `Σ_j ‖Bʲ‖ ≤ r L^{-(k+1)}`. Then there is a number `c`,
+`|c| ≤ P`, such that `Y - c V`, where `V` is the tensor of the transports, vanishes at the trivial
+pair, is covariant on `D` with `sup_D ‖Y - c V‖ + |c| ≤ 3 e^{a r n(W)} P`, and is holomorphic on
+`D₀`. -/
+theorem exists_flatSubtraction_transport_of_extension {D₀ : Set (PairOn N (W.dependenceSet ρ))}
+    (hD₀ : D₀ ⊆ D)
     {T : ∀ i, (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin (π i).dim) (Fin (π i).dim) ℂ}
     (hT : ∀ i (g : zariskiClosure G.carrier), T i g = (π i).toUnitaryRep.extension g)
     {V : PairOn N (W.dependenceSet ρ) →
@@ -289,7 +297,7 @@ theorem exists_flatSubtraction_transport_of_extension
       ((CyclicArc.elems (γ I.1.1) I.1.2).map (fun b ↦ T I.1.1 (q.toConfig.val b))).prod)
     {a r P : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r) (hπ : ∀ i, 2 * (π i).toUnitaryRep.repConst ≤ a)
     (hγ : ∀ i, ∃ x, IsPathFromTo x (γ i) x) (hW : W.intervals.card = 1)
-    (hD : PairOn.trivial ∈ D) (hYh : PairOn.HolomorphicOn G D Y)
+    (hD : PairOn.trivial ∈ D) (hYh : PairOn.HolomorphicOn G D₀ Y)
     (hYc : IsCovariantInsertion ℂ γ (fun i ↦ (π i).toUnitaryRep.toGL) W.intervals D Y)
     (hYP : ∀ q ∈ D, ‖Y q‖ ≤ P)
     (hmove : ∀ q ∈ D, ∃ (U : GField G C.size) (Bs : List (Form1 N C.size)),
@@ -298,7 +306,7 @@ theorem exists_flatSubtraction_transport_of_extension
         (Bs.map (fun B ↦ ‖B b.1 b.2‖)).sum ≤ r / C.L ^ (k + 1) ∧
         q.toConfig b.1 b.2 = (Bs.map (fun B ↦ expU (Complex.I • B b.1 b.2))).prod *
           U.toConfig b.1 b.2) :
-    ∃ c : ℂ, (Y - c • V) PairOn.trivial = 0 ∧ PairOn.HolomorphicOn G D (Y - c • V) ∧
+    ∃ c : ℂ, (Y - c • V) PairOn.trivial = 0 ∧ PairOn.HolomorphicOn G D₀ (Y - c • V) ∧
       IsCovariantInsertion ℂ γ (fun i ↦ (π i).toUnitaryRep.toGL) W.intervals D (Y - c • V) ∧
       ‖c‖ ≤ P ∧ (⨆ q ∈ D, ‖Y q - c • V q‖ₑ) + ‖c‖ₑ ≤
         ENNReal.ofReal (3 * Real.exp (a * r * #(W.traversals C.M)) * P) := by
@@ -314,14 +322,46 @@ theorem exists_flatSubtraction_transport_of_extension
   exact hYc.exists_flatSubtraction_of_norm_le hW hD
     (UnitaryRep.isCovariantInsertion_tprod_transport_of_extension hT hγ hX hclosure) hYh
     (UnitaryRep.holomorphicOn_tprod_transport_of_extension
-      (fun i ↦ (π i).toUnitaryRep) W.intervals D T hT hclosure)
+      (fun i ↦ (π i).toUnitaryRep) W.intervals D₀ T hT fun q hq ↦ hclosure q (hD₀ hq))
     (UnitaryRep.tprod_transport_trivial hT) (mul_nonneg (mul_nonneg ha hr) (Nat.cast_nonneg _))
     hYP fun q hq ↦ (hbound q hq).2
 
 /-- **The flat subtraction with the transport of the pair**, existence of the transport included:
 `InsertionGroup.exists_flatSubtraction_transport_of_extension` for the extensions of the
 representations continued by `0` off the Zariski closure of `G` (`UnitaryRep.extensionOrZero`).
-One tensor `V`, a function of the links of the pair, has all the properties. -/
+One tensor `V`, a function of the links of the pair, has all the properties: the covariance and the
+bounds are on `D`, the holomorphy is on the subset `D₀`. -/
+theorem exists_flatSubtraction_transport_of_subset {D₀ : Set (PairOn N (W.dependenceSet ρ))}
+    (hD₀ : D₀ ⊆ D) (a r P : ℝ) (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hπ : ∀ i, 2 * (π i).toUnitaryRep.repConst ≤ a)
+    (hγ : ∀ i, ∃ x, IsPathFromTo x (γ i) x) (hW : W.intervals.card = 1)
+    (hD : PairOn.trivial ∈ D) (hYh : PairOn.HolomorphicOn G D₀ Y)
+    (hYc : IsCovariantInsertion ℂ γ (fun i ↦ (π i).toUnitaryRep.toGL) W.intervals D Y)
+    (hYP : ∀ q ∈ D, ‖Y q‖ ≤ P)
+    (hmove : ∀ q ∈ D, ∃ (U : GField G C.size) (Bs : List (Form1 N C.size)),
+      ∀ b ∈ bondsIn (W.dependenceSet ρ),
+        (∀ B ∈ Bs, B b.1 b.2 ∈ G.lieC) ∧
+        (Bs.map (fun B ↦ ‖B b.1 b.2‖)).sum ≤ r / C.L ^ (k + 1) ∧
+        q.toConfig b.1 b.2 = (Bs.map (fun B ↦ expU (Complex.I • B b.1 b.2))).prod *
+          U.toConfig b.1 b.2) :
+    ∃ (T : ∀ i, (Matrix (Fin N) (Fin N) ℂ)ˣ → Matrix (Fin (π i).dim) (Fin (π i).dim) ℂ)
+      (V : PairOn N (W.dependenceSet ρ) →
+        ⨂[ℂ] I : W.intervals, Matrix (Fin (π I.1.1).dim) (Fin (π I.1.1).dim) ℂ) (c : ℂ),
+      (∀ i (g : zariskiClosure G.carrier), T i g = (π i).toUnitaryRep.extension g) ∧
+      (∀ q, V q = ⨂ₜ[ℂ] I : W.intervals,
+        ((CyclicArc.elems (γ I.1.1) I.1.2).map (fun b ↦ T I.1.1 (q.toConfig.val b))).prod) ∧
+      (Y - c • V) PairOn.trivial = 0 ∧ PairOn.HolomorphicOn G D₀ (Y - c • V) ∧
+      IsCovariantInsertion ℂ γ (fun i ↦ (π i).toUnitaryRep.toGL) W.intervals D (Y - c • V) ∧
+      ‖c‖ ≤ P ∧ (⨆ q ∈ D, ‖Y q - c • V q‖ₑ) + ‖c‖ₑ ≤
+        ENNReal.ofReal (3 * Real.exp (a * r * #(W.traversals C.M)) * P) :=
+  ⟨fun i ↦ (π i).toUnitaryRep.extensionOrZero, _, _, fun i ↦ (π i).toUnitaryRep.extensionOrZero_coe,
+    fun _ ↦ rfl, (W.exists_flatSubtraction_transport_of_extension hk π ρ D Y hD₀
+      (fun i ↦ (π i).toUnitaryRep.extensionOrZero_coe) (fun _ ↦ rfl) ha hr hπ hγ hW hD hYh hYc hYP
+      hmove).choose_spec⟩
+
+/-- **The flat subtraction with the transport of the pair, on one set `D`**: the case `D₀ = D` of
+`InsertionGroup.exists_flatSubtraction_transport_of_subset`, where the holomorphy, the covariance
+and the bounds are all on `D`. -/
 theorem exists_flatSubtraction_transport (a r P : ℝ) (ha : 0 ≤ a) (hr : 0 ≤ r)
     (hπ : ∀ i, 2 * (π i).toUnitaryRep.repConst ≤ a)
     (hγ : ∀ i, ∃ x, IsPathFromTo x (γ i) x) (hW : W.intervals.card = 1)
@@ -344,10 +384,8 @@ theorem exists_flatSubtraction_transport (a r P : ℝ) (ha : 0 ≤ a) (hr : 0 �
       IsCovariantInsertion ℂ γ (fun i ↦ (π i).toUnitaryRep.toGL) W.intervals D (Y - c • V) ∧
       ‖c‖ ≤ P ∧ (⨆ q ∈ D, ‖Y q - c • V q‖ₑ) + ‖c‖ₑ ≤
         ENNReal.ofReal (3 * Real.exp (a * r * #(W.traversals C.M)) * P) :=
-  ⟨fun i ↦ (π i).toUnitaryRep.extensionOrZero, _, _, fun i ↦ (π i).toUnitaryRep.extensionOrZero_coe,
-    fun _ ↦ rfl, (W.exists_flatSubtraction_transport_of_extension hk π ρ D Y
-      (fun i ↦ (π i).toUnitaryRep.extensionOrZero_coe) (fun _ ↦ rfl) ha hr hπ hγ hW hD hYh hYc hYP
-      hmove).choose_spec⟩
+  W.exists_flatSubtraction_transport_of_subset hk π ρ D Y subset_rfl a r P ha hr hπ hγ hW hD hYh hYc
+    hYP hmove
 
 end InsertionGroup
 
