@@ -299,10 +299,8 @@ private theorem IsCompatibleFamily.contractionMap_tprod (h : IsCompatibleFamily 
       ⨂ₜ[ℂ] I : A.1.toInsertionGroup.intervals,
         orderedProd (𝒳 := fun c ↦ Matrix (Fin (d c)) (Fin (d c)) ℂ)
           (𝔄.biUnion fun A ↦ A.factorArcs) B I := by
-  have htr : transportTensor ℂ u A.1.transportArcs =
-      ⨂ₜ[ℂ] I : A.1.transportArcs, B I := by
-    exact congrArg (PiTensorProduct.tprod ℂ) <| funext fun I ↦
-      (hB I (h.notMem_intervals_of_transport A I.2)).symm
+  have htr := transportTensor_eq_tprod_of_eq ℂ u A.1.transportArcs B fun I ↦
+    hB I (h.notMem_intervals_of_transport A I.2)
   simp only [contractionMap, LinearMap.compMultilinearMap_apply, htr]
   refine (A.1.contraction_tprod B).trans ?_
   refine congrArg (PiTensorProduct.tprod ℂ) <| funext fun I ↦ Eq.symm ?_
