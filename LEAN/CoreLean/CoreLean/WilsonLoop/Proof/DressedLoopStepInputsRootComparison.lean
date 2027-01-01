@@ -20,8 +20,9 @@ embed are hypotheses of these results.
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_root_comparison : True := by
-  -- `eq:root-bound-pair`, without the factor `e^{a°(Γ)}`: the pairs are dominated by the clusters
-  -- of one gas, through a map which is injective on the compared clusters at the root.
+  -- `eq:root-bound-pair`, with and without the factor `e^{a°(Γ)}`: the pairs are dominated by the
+  -- clusters of one gas, through a map which is injective on the compared clusters at the root.
+  have _ := @ClusterGas.exists_hasSum_pairNorm_mul_exp_of_rootBounded.{0, 0, 0, 0, 0, 0, 0}
   have _ := @ClusterGas.exists_hasSum_pairNorm_of_rootBounded.{0, 0, 0, 0, 0, 0, 0}
   -- `eq:torus-comparison`: the compared clusters and the two tails of `eq:cluster-tail`.
   have _ := @ClusterGas.tsum_rootNorm_sub_le_of_pair.{0, 0, 0, 0}

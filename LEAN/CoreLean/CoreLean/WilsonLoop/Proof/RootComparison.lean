@@ -20,9 +20,10 @@ with a set `A` of clusters to be compared.
 * `ClusterGas.tsum_rootNorm_sub_le_of_pair`: the two parts added, the generic form of
   `eq:torus-comparison`. It bounds the sum of the norms of the differences, cluster by cluster.
   `ClusterGas.RootMatch.norm_density_sub_le` bounds the difference of two densities instead.
-* `ClusterGas.exists_hasSum_pairNorm_of_rootBounded`: the bound for the compared clusters, from the
-  root bound of a third gas which dominates the pairs of weights, the generic form of the passage
-  from `eq:root-bound` to `eq:root-bound-pair`.
+* `ClusterGas.exists_hasSum_pairNorm_mul_exp_of_rootBounded`: the bound for the compared clusters,
+  from the root bound of a third gas which dominates the pairs of weights, the generic form of
+  `eq:root-bound-pair`. `ClusterGas.exists_hasSum_pairNorm_of_rootBounded` is the same bound
+  without the exponential factor.
 
 ## Implementation notes
 
@@ -59,7 +60,7 @@ theorem tsum_rootNorm_sub_le_of_pair (J : K → Finset ι) (x y : K → E) (b : 
     (hl : ∀ Γ ∉ A, b ∈ J Γ → x Γ ≠ 0 → r ≤ D Γ)
     (hr : ∀ Γ ∉ A, b ∈ J Γ → y Γ ≠ 0 → r ≤ D' Γ)
     (hp : ∃ z ≤ B, HasSum (fun Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ} ↦
-      pairNorm 𝕜 ⟨Real.exp s, (Real.exp_pos s).le⟩ (x Γ, y Γ)) z) :
+      pairNorm 𝕜 (.mk (Real.exp s) (Real.exp_pos s).le) (x Γ, y Γ)) z) :
     ∑' Γ, (ClusterGas.mk J (x - y)).rootNorm b Γ ≤
       Real.exp (-s) * B + Real.exp (-r) * (C + C') := by
   obtain ⟨z, hz, hsum⟩ := hp
@@ -70,10 +71,10 @@ theorem tsum_rootNorm_sub_le_of_pair (J : K → Finset ι) (x y : K → E) (b : 
   refine add_le_add ?_ ?_
   · -- The compared clusters: the difference is at most `e^{-s}` times the norm of the pair.
     have hle (Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ}) : (ClusterGas.mk J (x - y)).rootNorm b Γ ≤
-        Real.exp (-s) * pairNorm 𝕜 ⟨Real.exp s, (Real.exp_pos s).le⟩ (x Γ, y Γ) := by
+        Real.exp (-s) * pairNorm 𝕜 (.mk (Real.exp s) (Real.exp_pos s).le) (x Γ, y Γ) := by
       rw [rootNorm_of_mem (ClusterGas.mk J _) Γ.2.2, Real.exp_neg,
         le_inv_mul_iff₀ (Real.exp_pos s)]
-      exact mul_norm_sub_le_pairNorm 𝕜 ⟨Real.exp s, (Real.exp_pos s).le⟩ (x Γ) (y Γ)
+      exact mul_norm_sub_le_pairNorm 𝕜 (.mk (Real.exp s) (Real.exp_pos s).le) (x Γ) (y Γ)
     calc _ ≤ Real.exp (-s) * z := (hs.subtype _).tsum_le_of_sum_le fun t ↦
           (Finset.sum_le_sum fun Γ _ ↦ hle Γ).trans <| sum_le_hasSum t (fun Γ _ ↦
             mul_nonneg (Real.exp_pos _).le (apply_nonneg _ _)) (hsum.mul_left _)
@@ -93,27 +94,47 @@ theorem tsum_rootNorm_sub_le_of_pair (J : K → Finset ι) (x y : K → E) (b : 
     rw [(hc hxs).tsum_add (hc hys), mul_add]
     exact add_le_add hxt hyt
 
-/-- **The root bound for pairs of weights** (the generic form of the passage from [WL]
-`eq:root-bound` to `eq:root-bound-pair`). Let `g` be a gas with a root bound `B` for a nonnegative
-cost. If `f` is injective on the clusters of `A` at `b`, takes them to clusters of `g` at `b'`,
-and the norm `N` of the pair of weights of `Γ` is at most the norm of the weight of `f Γ`, then the
-norms of the pairs are summable over the clusters of `A` at `b`, with sum at most `B`.
+section Transfer
 
-The bound has no factor `e^{a°(Γ)}`, in contrast to `eq:root-bound-pair`. The domination by `g` is
-assumed here (expected from `lem:pair-norm` and the bounds on the activities). -/
-theorem exists_hasSum_pairNorm_of_rootBounded {K' ι' F : Type*} [NormedAddCommGroup F]
-    (J : K → Finset ι) (x y : K → E) (b : ι) (A : Set K) {R : ℝ≥0} {g : ClusterGas K' ι' F}
-    {D : K' → ℝ} {B : ℝ} (hg : g.RootBounded D B) (hD : 0 ≤ D) (b' : ι') (f : K → K')
-    (hi : Set.InjOn f {Γ | Γ ∈ A ∧ b ∈ J Γ})
+variable {K' ι' F : Type*} [NormedAddCommGroup F] (J : K → Finset ι) (x y : K → E) (b : ι)
+  (A : Set K) {R : ℝ≥0} {g : ClusterGas K' ι' F} {D : K' → ℝ} {B : ℝ}
+
+/-- **The root bound for pairs of weights** (the generic form of [WL] `eq:root-bound-pair`). Let `g`
+be a gas with a root bound `B` for the cost `D`. If `f` is injective on the clusters of `A` at `b`,
+takes them to clusters of `g` at `b'`, and the norm `N` of the pair of weights of `Γ` is at most the
+norm of the weight of `f Γ`, then `Σ N(x Γ, y Γ) e^{D(f Γ)} ≤ B` over the clusters of `A` at `b`,
+the series converging.
+
+The domination by `g` is assumed here (expected from `lem:pair-norm` and the bounds on the
+activities). -/
+theorem exists_hasSum_pairNorm_mul_exp_of_rootBounded (hg : g.RootBounded D B) (b' : ι')
+    (f : K → K') (hi : Set.InjOn f {Γ | Γ ∈ A ∧ b ∈ J Γ})
+    (hp : ∀ Γ ∈ A, b ∈ J Γ → b' ∈ g.positions (f Γ))
+    (hw : ∀ Γ ∈ A, b ∈ J Γ → pairNorm 𝕜 R (x Γ, y Γ) ≤ ‖g.weight (f Γ)‖) :
+    ∃ z ≤ B, HasSum (fun Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ} ↦
+      pairNorm 𝕜 R (x Γ, y Γ) * Real.exp (D (f Γ))) z := by
+  have hle (Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ}) : pairNorm 𝕜 R (x Γ, y Γ) * Real.exp (D (f Γ)) ≤
+      g.rootNorm b' (f Γ) * Real.exp (D (f Γ)) := by
+    rw [g.rootNorm_of_mem (hp Γ Γ.2.1 Γ.2.2)]
+    exact mul_le_mul_of_nonneg_right (hw Γ Γ.2.1 Γ.2.2) (Real.exp_pos _).le
+  obtain ⟨hs, hsB⟩ := summable_and_tsum_le_of_le_comp
+    (F := fun Γ' ↦ g.rootNorm b' Γ' * Real.exp (D Γ')) (fun Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ} ↦ f Γ)
+    (fun _ ↦ mul_nonneg (apply_nonneg _ _) (Real.exp_pos _).le)
+    (fun Γ' ↦ mul_nonneg (g.rootNorm_nonneg b' Γ') (Real.exp_pos _).le) hle
+    hi.injective.injOn (hg.summable b')
+  exact ⟨_, hsB.trans (hg.tsum_le b'), hs.hasSum⟩
+
+/-- The bound `exists_hasSum_pairNorm_mul_exp_of_rootBounded` without the exponential factor, for a
+nonnegative cost: `Σ N(x Γ, y Γ) ≤ B` over the clusters of `A` at `b`. This is the bound which
+`tsum_rootNorm_sub_le_of_pair` uses ([WL] `eq:root-bound-pair`, `eq:torus-comparison`). -/
+theorem exists_hasSum_pairNorm_of_rootBounded (hg : g.RootBounded D B) (hD : 0 ≤ D) (b' : ι')
+    (f : K → K') (hi : Set.InjOn f {Γ | Γ ∈ A ∧ b ∈ J Γ})
     (hp : ∀ Γ ∈ A, b ∈ J Γ → b' ∈ g.positions (f Γ))
     (hw : ∀ Γ ∈ A, b ∈ J Γ → pairNorm 𝕜 R (x Γ, y Γ) ≤ ‖g.weight (f Γ)‖) :
     ∃ z ≤ B, HasSum (fun Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ} ↦ pairNorm 𝕜 R (x Γ, y Γ)) z := by
-  obtain ⟨hgs, hgB⟩ := rootBounded_zero_iff.1 (hg.mono hD le_rfl) b'
-  obtain ⟨hs, hle⟩ := summable_and_tsum_le_of_le_comp
-    (t := fun Γ : {Γ | Γ ∈ A ∧ b ∈ J Γ} ↦ pairNorm 𝕜 R (x Γ, y Γ)) (fun Γ ↦ f Γ)
-    (fun _ ↦ apply_nonneg _ _) (g.rootNorm_nonneg b')
-    (fun Γ ↦ (hw Γ Γ.2.1 Γ.2.2).trans_eq (g.rootNorm_of_mem (hp Γ Γ.2.1 Γ.2.2)).symm)
-    hi.injective.injOn hgs
-  exact ⟨_, hle.trans hgB, hs.hasSum⟩
+  simpa only [Pi.zero_apply, Real.exp_zero, mul_one] using
+    exists_hasSum_pairNorm_mul_exp_of_rootBounded J x y b A (hg.mono hD le_rfl) b' f hi hp hw
+
+end Transfer
 
 end CoreLean.WilsonLoop.ClusterGas

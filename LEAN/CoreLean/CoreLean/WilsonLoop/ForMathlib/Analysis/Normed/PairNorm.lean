@@ -71,6 +71,10 @@ theorem norm_le_pairSeminorm (z : E × F) : ‖z‖ ≤ pairSeminorm R p z := by
   rw [pairSeminorm_apply]
   exact le_add_of_nonneg_right (by positivity)
 
+/-- The weighted difference is at most the norm of the pair ([WL] `eq:pair-norm`). -/
+theorem mul_norm_sub_le_pairSeminorm (z : E × F) : R * ‖z.1 - p z.2‖ ≤ pairSeminorm R p z :=
+  le_add_of_nonneg_left (norm_nonneg z)
+
 /-- Both seminorms are definite, including at weight zero ([WL] `lem:pair-norm`(i)). -/
 @[simp] theorem pairSeminorm_eq_zero_iff {z : E × F} : pairSeminorm R p z = 0 ↔ z = 0 :=
   ⟨fun h ↦ norm_le_zero_iff.mp ((norm_le_pairSeminorm R p z).trans_eq h),
@@ -97,7 +101,7 @@ abbrev pairNorm (R : ℝ≥0) : Seminorm 𝕜 (E × E) :=
 
 /-- The weighted difference is at most the norm `N` of the pair ([WL] `eq:pair-norm`). -/
 theorem mul_norm_sub_le_pairNorm (x y : E) : R * ‖x - y‖ ≤ pairNorm 𝕜 R (x, y) :=
-  le_add_of_nonneg_left (norm_nonneg (x, y))
+  mul_norm_sub_le_pairSeminorm R LinearMap.id (x, y)
 
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
