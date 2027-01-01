@@ -25,7 +25,8 @@ neighbouring bonds, in a gauge which is flat for both runs.
 ## Main definitions
 
 * `WilsonLoop.TwoRunStep.HasNearFields`: the values in `𝔤`, the sizes and the distance, in a gauge,
-  of a form of run A at a site and of a form of run B near this site.
+  of a form of run A at a site and of a form of run B near this site, and the size of the first
+  differences of the form of run A.
 
 ## Main statements
 
@@ -33,8 +34,11 @@ neighbouring bonds, in a gauge which is flat for both runs.
   `𝔤` at a form with values in `𝔤`, with no condition on its support.
 * `WilsonLoop.TwoRunStep.IsParameter.linearise_unshift_shiftedArgument`: `𝖣^A(A'') = ν` and
   `T^A(A'') = Y(T^B(A'))`, from the bounds of the shifted argument in `Y(σ)`.
-* `WilsonLoop.TwoRunStep.exists_normA_shiftError_sub_firstRemainder_le`: these identities at every
-  small `A'` with values in `𝔤ᶜ`, and `‖e_T(A') - r₁(T^B(A'))‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
+* `WilsonLoop.TwoRunStep.exists_linearise_unshift_shiftedArgument`: these identities at every `A'`
+  with values in `𝔤ᶜ` and small `‖A'‖^B_{∞,(-1)}`.
+* `WilsonLoop.TwoRunStep.exists_normA_shiftError_sub_firstRemainder_le`: for `A'` with
+  values in `𝔤ᶜ` and small `‖A'‖^B_{1,β₀}`, the same identities and
+  `‖e_T(A') - r₁(T^B(A'))‖_{1,β} ≤ C ε_n (‖A'‖^B_{1,β₀})²`.
 * `WilsonLoop.TwoRunStep.exists_hasNearFields`: the pairs `(A^A, A^B)` and `(A'', A')` near `Z(σ)`.
 
 ## Implementation notes
@@ -266,6 +270,36 @@ theorem exists_layerNorm_lineariseB_le_and_normB_unshift_le (hν : ν.IsLinearis
   exact ⟨hlin, hs.normB_unshift_le hlin (by linarith [T.normB_nonneg A'])⟩
 
 variable (hG) in
+/-- **The linearising transformations of the two runs** (Supplement `lem:two-run-linearising`,
+`eq:two-run-linearising`): if the plaquettes of `U^B` in `Y` are below the threshold of the
+averages, then for every form `A'` of run B with values in `𝔤ᶜ` and `‖A'‖^B_{∞,(-1)} ≤ c`,
+`𝖣^A(A'') = ν^B - Q^A r₁(T^B(A'))` and `T^A(A'') = Y(T^B(A'))`. -/
+theorem exists_linearise_unshift_shiftedArgument (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.HasSmallPlaquettes hGc →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ c →
+        T.famA.linearise Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+          T.shiftedLinearise Yc σ s A' ∧
+        T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
+          firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
+            (T.famB.unshift Yc σ s T.quadB A') := by
+  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
+  · exact ⟨1, one_pos, fun T ↦ (h.false T).elim⟩
+  have ha₃ := T₀.a₃_pos
+  obtain ⟨c, hc, C, hC, H⟩ := exists_hasShiftedBounds hG hGc hν
+  refine ⟨min c (min 1 (ν.a₃ / (C + 1))), by positivity, fun T hT Yc σ s hs A' hA' hle ↦ ?_⟩
+  obtain ⟨hle₁, hle₂, hle₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' :=
+    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  rw [le_div_iff₀ (by positivity)] at hle₃
+  have hCu : C * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ ν.a₃ := by nlinarith
+  exact hs.linearise_unshift_shiftedArgument hν (H T hT Yc σ s hs A' hA' hle₁) hC hCu
+    ((mul_le_mul_of_nonneg_left (by nlinarith) hC).trans hCu)
+
+variable (hG) in
 /-- **The shifted argument without a condition on the support** (Supplement
 `lem:two-run-linearising`, `eq:shifted-argument`, `eq:two-run-linearising`): let the operators of
 the two runs be within `D ε_n`.  For `α ≤ c` and a form `A'` of run B with values in `𝔤ᶜ` and
@@ -289,30 +323,25 @@ theorem exists_normA_shiftError_sub_firstRemainder_le (hGc : IsClosed G.mats)
         T.famA.unshift Yc σ s T.quadA (T.shiftedArgument Yc σ s A') =
           firstMovedField (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine)
             (T.famB.unshift Yc σ s T.quadB A') := by
-  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
-  · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (h.false T).elim⟩
-  have ha₃ := T₀.a₃_pos
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_firstRemainder_le_of_dist hG ν hGc
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_Qseq_quadA_row hG ν hGc
-  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_hasShiftedBounds hG hGc hν
+  obtain ⟨c₃, hc₃, C₃, -, H₃⟩ := exists_hasShiftedBounds hG hGc hν
   obtain ⟨c₄, hc₄, K, hK, H₄⟩ := exists_layerNorm_lineariseB_le_and_normB_unshift_le hG hν
-  refine ⟨min (min (c₁ / 2) c₂) (min (min c₃ c₄) (min 1 (ν.a₃ / (C₃ + 1)))), by positivity,
-    D * K + |ν.Bs| * (C₂ * (4 * C₁)), by positivity, fun T hT Yc σ s hs hclose A' hA' hle ↦ ?_⟩
-  obtain ⟨⟨hT₁, hT₂⟩, ⟨hT₃, -⟩, -⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ := by
+  obtain ⟨c₅, hc₅, H₅⟩ := exists_linearise_unshift_shiftedArgument hG hGc hν
+  have hθ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min (c₁ / 2) c₂) (min (min c₃ c₄) (min c₅ (averageThreshold G hGc ν.L))),
+    by positivity, D * K + |ν.Bs| * (C₂ * (4 * C₁)), by positivity,
+    fun T hT Yc σ s hs hclose A' hA' hle ↦ ?_⟩
+  obtain ⟨⟨hT₁, hT₂⟩, -, -, hTθ⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by
     simpa only [le_min_iff] using hT
-  obtain ⟨⟨hle₁, -⟩, ⟨hle₃, hle₄⟩, hle₅, hle₆⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by
+  obtain ⟨⟨hle₁, -⟩, ⟨hle₃, hle₄⟩, hle₅, -⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by
     simpa only [le_min_iff] using hle
-  rw [le_div_iff₀ (by positivity)] at hle₆
+  have hP : T.HasSmallPlaquettes hGc := T.hasSmallPlaquettes_of_α_le hTθ
   have hr := T.normB_nonneg A'
   have hu := T.landauValueNorm_le_normB A'
-  have hu₀ : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' :=
-    landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
-  have hb := H₃ T hT₃ Yc σ s hs A' hA' (hu.trans hle₃)
+  have hb := H₃ T hP Yc σ s hs A' hA' (hu.trans hle₃)
   obtain ⟨hlin, hB⟩ := H₄ T Yc σ s hs A' hA' hle₄
-  have hCu : C₃ * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ ν.a₃ := by
-    nlinarith [mul_le_mul_of_nonneg_left hu hC₃]
-  refine ⟨?_, hs.linearise_unshift_shiftedArgument hν hb hC₃ hCu
-    ((mul_le_mul_of_nonneg_left (by nlinarith) hC₃).trans hCu)⟩
+  refine ⟨?_, H₅ T hP Yc σ s hs A' hA' (hu.trans hle₅)⟩
   -- the remainder at the rows of `Z(σ)`
   have hq : 0 ≤ a0 T.A / T.spacing := (div_pos (a0_pos T.A) T.spacing_pos).le
   have hQ : retainedTripleSetLayerNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1)
@@ -366,15 +395,17 @@ theorem exists_firstMovedField_mem_lie_of_dist (hGc : IsClosed G.mats) :
   obtain ⟨c₁, hc₁, C₁, -, H₁⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_firstMovedField_mem_lieC_and_norm_le hG ν hGc
   obtain ⟨c₃, hc₃, H₃⟩ := QLie.exists_rayLie_of_plaqBoundHS G hGc ((ν.L - 1) / 2)
-  refine ⟨min (min c₁ c₂) c₃, by positivity, C₂, hC₂,
+  have hθ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ c₂) (min c₃ (averageThreshold G hGc ν.L)), by positivity, C₂, hC₂,
     fun T hT Yc σ s hs X hX x ⟨p, hp, hd⟩ μ ↦ ?_⟩
-  obtain ⟨⟨hT₁, hT₂⟩, hT₃⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨hX₁, hX₂⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hX
+  obtain ⟨-, hT₃, hTθ⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨hX₁, hX₂⟩, -⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hX
+  have hP : T.HasSmallPlaquettes hGc := T.hasSmallPlaquettes_of_α_le hTθ
   rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H₃
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
   have hbox := hs.boxR_subset_of_dist_zB hp hd μ
-  refine ⟨(H₂ T hT₂ X hX₂ μ y hbox).2, fun hXl ↦ ?_⟩
-  have hY := ((H₁ T hT₁ X hX₁ μ y hbox).real hXl).1
+  refine ⟨(H₂ T hP X hX₂ μ y hbox).2, fun hXl ↦ ?_⟩
+  have hY := ((H₁ T hP X hX₁ μ y hbox).real hXl).1
   refine ⟨hY, ?_⟩
   have hω : T.α * (a0 T.shift.fine / T.spacing) ^ 2 ≤ c₃ :=
     (mul_le_of_le_one_right T.α_nonneg (pow_le_one₀
@@ -446,8 +477,9 @@ theorem exists_unshiftB_mem_lie_and_shiftedLinearise_mem_lie (hGc : IsClosed G.m
 
 /-- **Two fields at neighbouring bonds of the two runs** (Supplement `prop:two-run-gradients`,
 proof, after `eq:neighbouring-fields`): the form `XA` of run A at the site `x` and the form `XB` of
-run B within `10a₀` of `x` have values in `𝔤` and size at most `M/a_n`, and in the gauge `u` their
-values at parallel bonds are within `d/a_n` of each other. -/
+run B within `10a₀` of `x` have values in `𝔤` and size at most `M/a_n`, the covariant differences
+of `XA` at `x` are at most `M/a_n²`, and in the gauge `u` the values of the two forms at parallel
+bonds are within `d/a_n` of each other. -/
 structure HasNearFields (T : TwoRunStep hG ν) (u : Site (SequenceAverages.N0 T.shift.fine) → GLN)
     (XA : Form1 N (SequenceAverages.N0 T.A)) (XB : Form1 N (SequenceAverages.N0 T.shift.fine))
     (x : Site (SequenceAverages.N0 T.A)) (M d : ℝ) : Prop where
@@ -456,9 +488,12 @@ structure HasNearFields (T : TwoRunStep hG ν) (u : Site (SequenceAverages.N0 T.
   /-- The form of run B has values in `𝔤` near `x`. -/
   memB : ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A → XB κ z ∈ G.lie
   /-- `a_n ‖XA(x)‖ ≤ M`. -/
-  normA_le : ∀ κ, T.spacing * ‖XA κ x‖ ≤ M
+  norm_formA_le : ∀ κ, T.spacing * ‖XA κ x‖ ≤ M
+  /-- `a_n² ‖(∇_Ũ XA)(x)‖ ≤ M`. -/
+  norm_gradA_le : ∀ κ l, T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U l (XA κ) x‖ ≤ M
   /-- `a_n ‖XB(z)‖ ≤ M` near `x`. -/
-  normB_le : ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A → T.spacing * ‖XB κ z‖ ≤ M
+  norm_formB_le : ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A →
+    T.spacing * ‖XB κ z‖ ≤ M
   /-- `a_n ‖XA(x) - XB(z)‖ ≤ d` in the gauge `u`, near `x`. -/
   dist_le : ∀ κ z, dist (T.shift.fine.ef z) (T.A.ef x) ≤ 10 * a0 T.A →
     T.spacing * ‖AdF1 (u ∘ T.fineBase) XA κ x - AdF1 u XB κ z‖ ≤ d
@@ -492,14 +527,51 @@ theorem exists_fieldMap_add_sub_le_of_isFlatGauge :
   rw [mul_add, G.opNorm_Ad (hu.mem _)]
   exact add_le_add h (hR κ)
 
+omit [NeZero N] in
+private theorem norm_Dfw_add_le {n : ℕ} [NeZero n] (a : ℂ) (U : Config N n) (l : Fin 4)
+    (f g : Form0 N n) (x : Site n) : ‖Dfw a U l (f + g) x‖ ≤ ‖Dfw a U l f x‖ + ‖Dfw a U l g x‖ :=
+  (congrArg norm (Dfw_add'' a U l f g x)).trans_le (norm_add_le _ _)
+
+variable (hG ν) in
+/-- **The first differences of the averaged field with an error** (Supplement
+`eq:neighbouring-fields`, the second term): in a flat gauge on the ball of radius `3a_n` about `x₀`,
+with the constant `δ ≤ c`, at a site `x` within `2a_n` of `x₀`,
+`a_n² ‖∇_Ũ(Q₁X + R)‖ ≤ C ‖X‖^B_{1,β₀} + e` if `a_n² ‖∇_Ũ R‖ ≤ e`. -/
+theorem exists_norm_Dfw_fieldMap_add_le_of_isFlatGauge :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (x₀ : Site (SequenceAverages.N0 T.A))
+      {δ : ℝ} {u : Site (SequenceAverages.N0 T.shift.fine) → GLN},
+      T.IsFlatGauge x₀ (3 * T.spacing) δ u → δ ≤ c →
+      ∀ (X : Form1 N (SequenceAverages.N0 T.shift.fine)) (R : Form1 N (SequenceAverages.N0 T.A))
+        {e : ℝ} (x : Site (SequenceAverages.N0 T.A)),
+        dist (T.A.ef x) (T.A.ef x₀) ≤ 2 * T.spacing →
+        ∀ κ l, T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U l (R κ) x‖ ≤ e →
+          T.spacing ^ 2 *
+              ‖Dfw (aC T.A) T.quadA.U l ((T.shift.fieldMap T.quadB.U X + R) κ) x‖ ≤
+            C * T.normB X + e := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_norm_Dfw_fieldMap_le_of_isFlatGauge hG ν
+  refine ⟨c, hc, C, hC, fun T x₀ δ u hu hδ X R e x hx κ l hR ↦ ?_⟩
+  have h := H T x₀ hu hδ X x (by linarith [T.thirteen_mul_a0_le_spacing])
+    (fun κ κ' z _ ↦ T.sample_le_normB X κ κ' z z) κ l
+  have ht := T.spacing_pos
+  have hQ : T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U l (T.shift.fieldMap T.quadB.U X κ) x‖ ≤
+      C * T.normB X := by
+    refine le_of_mul_le_mul_right ?_ (div_pos (a0_pos T.A) ht)
+    refine le_trans (le_of_eq ?_) h
+    field_simp
+  refine (mul_le_mul_of_nonneg_left (norm_Dfw_add_le _ _ l _ _ x) (by positivity)).trans ?_
+  rw [mul_add]
+  exact add_le_add hQ hR
+
 variable (hG) in
-/-- **The fields of the two runs near `Z(σ)`** (Supplement `prop:two-run-gradients`, proof, the two
-displays after `eq:neighbouring-fields`): let the operators of the two runs be within `D ε_n`, let
+/-- **The fields of the two runs near `Z(σ)`** (Supplement `prop:two-run-gradients`, proof, the
+display after `eq:neighbouring-fields`): let the operators of the two runs be within `D ε_n`, let
 the parameters be real, and let `A'` have values in `𝔤` and `r = ‖A'‖^B_{1,β₀} ≤ c`.  In a flat
 gauge about a site within `a_n` of `Z(σ)`, at the sites of run A within `2a_n` of it, the fields
 `A^A = T^A(A'')` and `A^B = T^B(A')` are at most `C r/a_n` and within `C (r/a_n)(a₀/a_n)` of each
 other, and the arguments `A''` and `A'` are at most `C r/a_n` and within
-`C (r/a_n)(a₀/a_n + ε_n r)`.  Nothing is assumed on the support of `A'`.  The closeness of the
+`C (r/a_n)(a₀/a_n + ε_n r)`.  The covariant differences of `A^A` and of `A''` there are at most
+`C r/a_n²`.  The source states the sizes as `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on the whole lattice;
+here they are bounded near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
 operators is assumed here; `exists_hasCloseOperators` gives it. -/
 theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) {D : ℝ}
     (hD : 0 ≤ D) :
@@ -509,7 +581,7 @@ theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
       T.HasCloseOperators Yc σ s (D * T.ε) →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lie) →
         T.normB A' ≤ c →
-      ∀ x₀, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x₀) p ≤ 1 * T.spacing) →
+      ∀ x₀, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x₀) p ≤ T.spacing) →
       ∀ {δ : ℝ} {u : Site (SequenceAverages.N0 T.shift.fine) → GLN},
         T.IsFlatGauge x₀ (3 * T.spacing) δ u → δ ≤ c →
       ∀ x, dist (T.A.ef x) (T.A.ef x₀) ≤ 2 * T.spacing →
@@ -526,21 +598,23 @@ theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
   obtain ⟨c₅, hc₅, H₅⟩ := exists_unshiftB_mem_lie_and_shiftedLinearise_mem_lie hG hGc hν
   obtain ⟨c₆, hc₆, C₆, hC₆, H₆⟩ := exists_fieldMap_add_sub_le_of_isFlatGauge hG ν
   obtain ⟨c₇, hc₇, C₇, hC₇, H₇⟩ := exists_hasShiftedBounds hG hGc hν
-  obtain ⟨M, hM₀, hM₁, hM₂, hM₃, hM₄⟩ : ∃ M : ℝ, 0 ≤ M ∧ 2 ≤ M ∧ 2 * C₃ + |ν.Bs| * C₇ ≤ M ∧
-      2 * C₆ + 4 * C₁ ≤ M ∧ C₂ ≤ M := by
+  obtain ⟨c₈, hc₈, C₈, hC₈, H₈⟩ := exists_norm_Dfw_fieldMap_add_le_of_isFlatGauge hG ν
+  have hθ := averageThreshold_pos G hGc ν.L
+  obtain ⟨M, hM₀, hM₁, hM₂, hM₃, hM₄, hM₅⟩ : ∃ M : ℝ, 0 ≤ M ∧ 2 ≤ M ∧
+      2 * C₃ + |ν.Bs| * C₇ ≤ M ∧ 2 * C₆ + 4 * C₁ ≤ M ∧ C₂ ≤ M ∧ 2 * C₈ + 4 * C₁ + C₂ ≤ M := by
     have := mul_nonneg (abs_nonneg ν.Bs) hC₇
-    exact ⟨2 + 2 * C₃ + |ν.Bs| * C₇ + 2 * C₆ + 4 * C₁ + C₂, by linarith, by linarith, by linarith,
-      by linarith, by linarith⟩
+    exact ⟨2 + 2 * C₃ + |ν.Bs| * C₇ + 2 * C₆ + 4 * C₁ + C₂ + 2 * C₈, by linarith, by linarith,
+      by linarith, by linarith, by linarith, by linarith⟩
   have hBC := mul_nonneg (abs_nonneg ν.Bs) hC₇
-  refine ⟨min (min (min (c₁ / 2) c₂) (min (c₃ / 2) c₄)) (min (min c₅ c₆) (min c₇ 1)),
-    by positivity, M, hM₀, ?_⟩
+  refine ⟨min (min (min (c₁ / 2) c₂) (min (c₃ / 2) c₄)) (min (min c₅ c₆)
+    (min (min c₇ 1) (min (averageThreshold G hGc ν.L) c₈))), by positivity, M, hM₀, ?_⟩
   intro T hT Yc σ s hs him hclose A' hA' hle x₀ ⟨p, hp, hd⟩ δ u hu hδ x hx
-  obtain ⟨⟨⟨hT₁, hT₂⟩, hT₃, -⟩, ⟨hT₅, -⟩, hT₇, -⟩ :
-    ((_ ∧ _) ∧ _ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨⟨hle₁, hle₂⟩, hle₃, hle₄⟩, ⟨hle₅, -⟩, hle₇, hle₈⟩ :
-    ((_ ∧ _) ∧ _ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
-  have hδ₆ : δ ≤ c₆ := hδ.trans ((min_le_right _ _).trans ((min_le_left _ _).trans
-    (min_le_right _ _)))
+  obtain ⟨⟨⟨hT₁, hT₂⟩, hT₃, -⟩, ⟨hT₅, -⟩, -, hTθ, -⟩ :
+    ((_ ∧ _) ∧ _ ∧ _) ∧ (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨⟨hle₁, hle₂⟩, hle₃, hle₄⟩, ⟨hle₅, -⟩, ⟨hle₇, hle₈⟩, -⟩ :
+    ((_ ∧ _) ∧ _ ∧ _) ∧ (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  obtain ⟨-, ⟨-, hδ₆⟩, -, -, hδ₈⟩ :
+    ((_ ∧ _) ∧ _ ∧ _) ∧ (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hδ
   have ht := T.spacing_pos
   have hq₀ : 0 ≤ a0 T.A / T.spacing := (div_pos (a0_pos T.A) ht).le
   have hε := T.ε_pos.le
@@ -566,24 +640,43 @@ theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
     calc _ ≤ C₁ * (a0 T.A / T.spacing) * (2 * r) ^ 2 := by gcongr
       _ = 4 * C₁ * r ^ 2 * (a0 T.A / T.spacing) := by ring
       _ ≤ _ := by gcongr
+  have hgr₁ (κ l) : T.spacing ^ 2 *
+      ‖Dfw (aC T.A) T.quadA.U l (T.firstRemainderB Yc σ s A' κ) x‖ ≤ 4 * C₁ * r := by
+    have hq₁ : a0 T.A / T.spacing ≤ 1 := (div_le_one ht).2 T.a0_le_spacing
+    refine (H₁ T (by linarith) Yc σ s hs AB (by linarith) x ⟨p, hp, hpx⟩ κ l).2.trans ?_
+    calc _ ≤ C₁ * 1 * (2 * r) ^ 2 := by gcongr
+      _ = 4 * C₁ * r ^ 2 := by ring
+      _ ≤ _ := by gcongr
   have hvalB (X : Form1 N (SequenceAverages.N0 T.shift.fine)) (κ z) :
       T.spacing * ‖X κ z‖ ≤ T.normB X :=
     (le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normB X κ 0 z z)
   have hvalA (X : Form1 N (SequenceAverages.N0 T.A)) (κ) : T.spacing * ‖X κ x‖ ≤ T.normA X :=
     (le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normA X κ 0 x x)
+  have hgradA (X : Form1 N (SequenceAverages.N0 T.A)) (κ l) :
+      T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U l (X κ) x‖ ≤ T.normA X :=
+    (le_add_of_nonneg_left (by positivity)).trans (T.sample_le_normA X κ l x x)
+  -- the shift error is the remainder and a small form
+  have herr : T.shiftError Yc σ s A' = T.firstRemainderB Yc σ s A' +
+      (T.shiftError Yc σ s A' - T.firstRemainderB Yc σ s A') := (add_sub_cancel _ _).symm
   constructor
   · rw [hun]
     refine ⟨fun κ ↦ ((hY κ).2 hBl).1, fun κ z _ ↦ hBl κ z, fun κ ↦ (hYn κ).trans ?_,
-      fun κ z _ ↦ (hvalB AB κ z).trans (hB.trans ?_), fun κ z hz ↦ ?_⟩
+      fun κ l ↦ ?_, fun κ z _ ↦ (hvalB AB κ z).trans (hB.trans ?_), fun κ z hz ↦ ?_⟩
     · linarith [hMr (by linarith : 2 * C₃ ≤ M)]
+    · rw [T.firstMovedField_unshift_eq]
+      refine (H₈ T x₀ hu hδ₈ AB _ x hx κ l (hgr₁ κ l)).trans ?_
+      calc _ ≤ C₈ * (2 * r) + 4 * C₁ * r := by gcongr
+        _ = (2 * C₈ + 4 * C₁) * r := by ring
+        _ ≤ _ := hMr (by linarith)
     · exact hMr hM₁
     · rw [T.firstMovedField_unshift_eq]
       refine (H₆ T x₀ hu hδ₆ AB _ x hx hr₁ κ z hz).trans ?_
       calc _ ≤ C₆ * (2 * r) * (a0 T.A / T.spacing) + 4 * C₁ * r * (a0 T.A / T.spacing) := by gcongr
         _ = (2 * C₆ + 4 * C₁) * r * (a0 T.A / T.spacing) := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (hMr hM₃) hq₀
-  · have hb := H₇ T hT₇ Yc σ s hs A' hA'c ((T.landauValueNorm_le_normB A').trans hle₇)
-    refine ⟨fun κ ↦ ?_, fun κ z _ ↦ hA' κ z, fun κ ↦ ?_,
+  · have hb := H₇ T (T.hasSmallPlaquettes_of_α_le hTθ) Yc σ s hs A' hA'c
+      ((T.landauValueNorm_le_normB A').trans hle₇)
+    refine ⟨fun κ ↦ ?_, fun κ z _ ↦ hA' κ z, fun κ ↦ ?_, fun κ l ↦ ?_,
       fun κ z _ ↦ (hvalB A' κ z).trans ?_, fun κ z hz ↦ ?_⟩
     · rw [shiftedArgument_eq_add_H]
       exact hG.add_mem _ ((hY κ).2 hBl).1 _ ((T.opsRealA Yc σ s hs him).lift _ hνl κ x)
@@ -603,13 +696,21 @@ theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
             exact add_le_add (hYn κ) hH
         _ = (2 * C₃ + |ν.Bs| * C₇) * r := by ring
         _ ≤ _ := hMr hM₂
+    · have hR : T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U l (T.shiftError Yc σ s A' κ) x‖ ≤
+          4 * C₁ * r + C₂ * r := by
+        rw [herr]
+        refine (mul_le_mul_of_nonneg_left (norm_Dfw_add_le _ _ l _ _ x) (by positivity)).trans ?_
+        rw [mul_add]
+        refine add_le_add (hgr₁ κ l) (((hgradA _ κ l).trans hdiff).trans ?_)
+        calc _ ≤ C₂ * 1 * r := by gcongr; exact T.ε_le_one
+          _ = _ := by ring
+      refine (H₈ T x₀ hu hδ₈ A' _ x hx κ l hR).trans ?_
+      calc _ = (C₈ + 4 * C₁ + C₂) * r := by ring
+        _ ≤ _ := hMr (by linarith)
     · linarith [hMr hM₁]
     · have hR (κ) : T.spacing * ‖T.shiftError Yc σ s A' κ x‖ ≤
           4 * C₁ * r * (a0 T.A / T.spacing) + C₂ * T.ε * r ^ 2 := by
-        have e : T.shiftError Yc σ s A' κ x = T.firstRemainderB Yc σ s A' κ x +
-            (T.shiftError Yc σ s A' - T.firstRemainderB Yc σ s A') κ x := by
-          simp only [Pi.sub_apply, add_sub_cancel]
-        rw [e]
+        rw [herr, Pi.add_apply, Pi.add_apply]
         refine (mul_le_mul_of_nonneg_left (norm_add_le _ _) ht.le).trans ?_
         rw [mul_add]
         exact add_le_add (hr₁ κ) ((hvalA _ κ).trans hdiff)
