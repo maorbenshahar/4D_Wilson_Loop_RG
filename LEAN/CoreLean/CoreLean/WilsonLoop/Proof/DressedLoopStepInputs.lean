@@ -299,9 +299,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
-  -- Choose `S_W` as the supremum over `eq:production-space` plus `|c_W|`, and `b_W` from it,
-  -- before the new form is in the class. One majorant then bounds the sums with both sizes.
+  -- Choose `S_W` as the larger of the suprema over the space of the step and over
+  -- `eq:production-space`, plus `|c_W|`, and `b_W` from it, before the new form is in the class.
+  -- The second supremum alone suffices only if the space of the step restricts into
+  -- `eq:production-space`. One majorant then bounds the sums with both sizes.
   have _ := @FullDressedLoopForm.restrict_mem_productionSpace_of_made.{0}
+  have _ := @FullDressedLoopForm.madeSize_bounds_of_max.{0}
   have _ := @FullDressedLoopForm.madeSize_bounds_of_productionSup.{0}
   have _ := @FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le.{0}
   trivial

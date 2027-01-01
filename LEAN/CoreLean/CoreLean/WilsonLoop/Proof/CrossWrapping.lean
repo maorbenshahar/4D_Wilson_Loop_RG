@@ -256,6 +256,18 @@ abbrev HasSpeciesProduction (P : Set (TermGroup C γ t.label.ord_le)) (b : ℕ �
 
 end DressedLoopForm
 
+/-- The supremum over the space of the step is at most the supremum over the production domain
+([WL] `eq:production-space`), if the pairs of the space of the step restrict into that domain. The
+form is not assumed to lie in any class. -/
+theorem FullDressedLoopForm.stepNorm_le_productionSup
+    (H : FullDressedLoopForm t γ (d := d)) (bs : ℕ → DressedLoopBounds)
+    {W : TermGroup C γ t.label.ord_le}
+    (hinc : ∀ q ∈ H.stepSpace,
+      (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
+    H.stepNorm W ≤ H.productionSup c bs W :=
+  H.toDressedLoopForm.insertionSup_le fun q hq ↦
+    H.enorm_insertion_le_productionSup c bs (p := (q.1.restrict (subset_univ _), q.2)) (hinc q hq)
+
 /-- The size read on the space of the step is at most the supremum over the production domain
 plus `|c_W|` ([WL] `eq:production-space`, `def:dressed-loop`(vii)), if the pairs of the space of
 the step restrict into that domain. The form is not assumed to lie in any class. -/
@@ -266,10 +278,7 @@ theorem FullDressedLoopForm.productionSize_le_productionSup_add
       (q.1.restrict (subset_univ _), q.2) ∈ H.productionSpace c bs W) :
     H.productionSize W ≤ H.productionSup c bs W + ‖H.subtracted W‖ₑ := by
   rw [DressedLoopForm.productionSize_eq]
-  refine add_le_add ?_ le_rfl
-  refine H.toDressedLoopForm.insertionSup_le (S := H.stepSpace) (W := W) fun q hq ↦ ?_
-  exact H.enorm_insertion_le_productionSup c bs (W := W)
-    (p := (q.1.restrict (subset_univ _), q.2)) (hinc q hq)
+  exact add_le_add (H.stepNorm_le_productionSup bs hinc) le_rfl
 
 /-- A sufficient condition for the size comparison in [WL] `lem:cross-wrapping`(ii).
 It suffices that the current points restrict into `eq:production-space`. -/
