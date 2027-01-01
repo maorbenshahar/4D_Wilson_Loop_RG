@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
 import CoreLean.WilsonLoop.Core.FormDefect
+import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
@@ -939,6 +940,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_curvature_term : True := by
   have _ := @hessBil_eq_realPart_add
   have _ := @MultiscaleAverages.hessBil_realPart_defect_on_eq
   have _ := @MultiscaleAverages.exists_realSourceOn_shell_bound
+  -- The curvature part as a difference of Hessian forms, and the source of the cut plaquettes.
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_pos_restrictQ_mem_lieC
+  have _ := @Lattices.SeqDom.IsLocalShift.curvaturePart_eq_hessBil
+  have _ := @Lattices.SeqDom.IsLocalShift.hessBil_restrictQ_sub_eq_sum
+  have _ := @Lattices.SeqDom.IsLocalShift.curvaturePart_eq_add_cut
+  have _ := @norm_cutHessianSource_le
+  have _ := @cutHessianSource_eq_zero
   trivial
 
 /-- Supplement `lem:moved-average` for `lem:two-run-linearising` and `prop:two-run-gradients`. -/

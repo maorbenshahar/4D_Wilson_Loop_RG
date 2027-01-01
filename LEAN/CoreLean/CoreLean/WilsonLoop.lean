@@ -1496,6 +1496,7 @@ public import CoreLean.WilsonLoop.Core.FormBoundsNear
 public import CoreLean.WilsonLoop.Core.FormDefect
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
 public import CoreLean.WilsonLoop.Core.FormDefectCurl
+public import CoreLean.WilsonLoop.Core.FormDefectCurvature
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 public import CoreLean.WilsonLoop.Core.FormMove
 public import CoreLean.WilsonLoop.Core.FormOperatorExtendByZero
@@ -1639,6 +1640,7 @@ public import CoreLean.WilsonLoop.Core.HessianBondStencil
 public import CoreLean.WilsonLoop.Core.HessianContinuous
 public import CoreLean.WilsonLoop.Core.HessianCovariantDerivativeConstantField
 public import CoreLean.WilsonLoop.Core.HessianCurvaturePairing
+public import CoreLean.WilsonLoop.Core.HessianCut
 public import CoreLean.WilsonLoop.Core.HessianDefectAnalytic
 public import CoreLean.WilsonLoop.Core.HessianDefectBracket
 public import CoreLean.WilsonLoop.Core.HessianDefectL2
