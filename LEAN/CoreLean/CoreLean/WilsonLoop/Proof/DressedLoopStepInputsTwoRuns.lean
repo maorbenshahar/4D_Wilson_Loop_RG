@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
@@ -355,6 +356,9 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @norm_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_fwdDiff_fwdDiff_latticeBoxMean_latticeBoxMean_le.{0}
   have _ := @norm_sub_le_of_holder_below_scale.{0, 0}
+  -- Reduce Supplement `eq:gradient-representation` to Core `eq:potential-gradients` at each bond.
+  have _ := @ParameterFamilies.source_gradientSource_eq
+  have _ := @ParameterFamilies.isGradientSourceAt_iff
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
