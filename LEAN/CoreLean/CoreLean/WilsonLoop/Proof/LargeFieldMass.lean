@@ -323,14 +323,9 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
           (·.HasLargeFieldMassBound Bh c) := by
   have := hsimple.neZero
   refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono ?_
-  rintro P T C eMc O Hc K _ ⟨k, γs, hev⟩
-  obtain ⟨c, hc⟩ := exists_hasLargeFieldMassBound_of_hasSummedRuns G L k
-  refine ⟨c, fun Bh hBh ↦ ?_⟩
-  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh (by linarith)
-  refine ⟨γs, ?_⟩
-  filter_upwards [hev, nhdsWithin_le_nhds (gt_mem_nhds hγ₀)] with γ hv hγ w hw hs hd
-  obtain ⟨_, heq⟩ := hw.exists_PC_eq
-  exact hmain P T w (by rw [heq]; rfl) (by rw [heq]; exact hγ.le) (hv w hw hs hd)
+  rintro P T C eMc O Hc K _ ⟨k, hk⟩
+  obtain ⟨c, hc⟩ := hk.exists_hasLargeFieldMassBound
+  exact ⟨c, fun Bh hBh ↦ hc Bh (zero_le_two.trans hBh)⟩
 
 end WilsonLoop
 

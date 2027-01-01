@@ -36,6 +36,8 @@ and not proved.
 ## Main statements
 
 * `exists_hasLargeFieldMassBound_of_hasSummedRuns`: summed runs give the bounds of the masses.
+* `ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassBound`: the same for all
+  constructions with given constants and a given property, at small couplings.
 * `exists_eventually_hasSummedRuns_of_hasDensities`: the constructions with the densities of the
   Core have summed runs.  Not proved.
 
@@ -182,6 +184,29 @@ theorem exists_hasLargeFieldMassBound_of_hasSummedRuns (G : GaugeGroup N) [NeZer
     hin.hasTrivialPairData hin.hasNumbersForm hsum hmaj hin.exists_smallFieldTerm
   rw [hin.B₃_eq] at hb
   exact ⟨_, hb.of_sameLabelMasses hmass⟩
+
+/-- **The bounds of the masses for all constructions with a property `R` from their summed runs**
+([WL], the proof of `prop:large-field-weight`; the order of `app:constants`).  If the constructions
+with the constants `C`, a small `γ_♯`, a small `γ` and the property `R` have summed runs with the
+constants `k`, then they have the bounds of the masses with constants `c` that depend on neither
+`B_h` nor `γ`.  The property `R` may contain conditions on numbers that the source fixes before
+`γ`, such as `K_m` (Core `def:step-regions`(vi)). -/
+theorem ZeroCouplingSetting.ForallWLConstructionsBelow.exists_hasLargeFieldMassBound
+    {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZero L]
+    {P : ZeroCouplingSetting G L} {T : TermConstants} {C : PreCouplingConstants L} {eMc : ℕ}
+    {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {R : P.WLConstruction T → Prop}
+    {k : SummedRunConstants}
+    (h : P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasSummedRuns k)) :
+    ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 0 ≤ Bh →
+      P.ForallWLConstructionsBelow T C eMc O Hc R (·.HasLargeFieldMassBound Bh c) := by
+  obtain ⟨γs, hev⟩ := h
+  obtain ⟨c, hc⟩ := exists_hasLargeFieldMassBound_of_hasSummedRuns G L k
+  refine ⟨c, fun Bh hBh ↦ ?_⟩
+  obtain ⟨γ₀, hγ₀, hmain⟩ := hc C.m Bh hBh
+  refine ⟨γs, ?_⟩
+  filter_upwards [hev, nhdsWithin_le_nhds (gt_mem_nhds hγ₀)] with γ hv hγ w hw hs hR
+  obtain ⟨_, heq⟩ := hw.exists_PC_eq
+  exact hmain P T w (by rw [heq]; rfl) (by rw [heq]; exact hγ.le) (hv w hw hs hR)
 
 /-- **The constructions with the densities of the Core have summed runs** ([WL] `thm:densities`,
 `prop:large-field-weight`; Core `thm:r-operation`, `prop:summed-factors`).  For a simple group,
