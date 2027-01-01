@@ -570,6 +570,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.pairForm1_quadratic_defect_eq
   have _ := @TwoRunStep.exists_retainedTripleSetQuadratic_symm
   have _ := @Lattices.SeqDom.IsLocalShift.layerBond_bijective
+  have _ := @TwoRunStep.rowEquiv
   have _ := @TwoRunStep.exists_layer_datum_eq
   have _ := @TwoRunStep.exists_rowsA_eq
   -- The quadratic terms of `eq:parameter-residual` and the commutation from `lem:form-lift`.
