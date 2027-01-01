@@ -405,8 +405,8 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- in the density cancel the explicit volumes of the coordinates, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
-  -- Supplement `eq:excess-tests` applies Core `eq:stage-jacobian` only through the marked stage.
-  -- The product density and the coordinate balls are those of this prefix.
+  -- Supplement `eq:excess-tests` applies Core `eq:stage-jacobian` through the marked stage,
+  -- or through all stages for the box. The density and coordinate balls are those of this prefix.
   have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stagePrefix
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
   -- estimate of `E₀`): the integral over the shell of the largest logarithm at the marked stage,

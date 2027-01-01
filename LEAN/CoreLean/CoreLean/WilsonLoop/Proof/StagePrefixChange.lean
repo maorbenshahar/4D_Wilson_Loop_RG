@@ -25,8 +25,13 @@ fields reconstructs the stages in reverse order, starting with `h + m - 1`.
 
 Use `Function.chainComp` and `Function.chainDomain` with a free terminal index. At a mark of
 offset `i` take `m = i + 1`. At the box take `m = n - h`, which recovers the map, domain and
-weight of the full chain. The domain only tests the charts before the terminal level. The
-inclusion of the relevant support in its image is separate.
+weight of the full chain. The domain tests the charts, with their condition `W ∈ 𝒲`, only at
+stages before the terminal level. The inclusion of the relevant support in its image is separate.
+
+`stagePrefix_apply_inr`, `isChangeOfVariables_stagePrefix` and
+`abs_g_mul_norm_val_le_of_mem_stagePrefix` generalise the full-chain lemmas
+`stageChain_apply_inr`, `isChangeOfVariables_stageChain` and
+`abs_g_mul_norm_val_le_of_mem_stageChainDomain` of the Core, respectively.
 
 ## References
 
@@ -166,9 +171,11 @@ include hN hc in
 `eq:excess-tests`. The product density carries the restricted measure at level `h + m` to the
 measure at level `h + s` restricted to the image. -/
 theorem isChangeOfVariables_stageSegment (hm : j₀ + m ≤ n) {s : ℕ} (hs : s ≤ m) :
-    IsChangeOfVariables (pathP s) ((πs m).restrict (domP s))
+    IsChangeOfVariables (pathP s)
+      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (j₀ + m)).restrict (domP s))
       (fun x ↦ ∏ k ∈ Ico s m, hX.stageStepWeight hL 𝔫 V₀ k (pathP (k + 1) x))
-      ((πs s).restrict (pathP s '' domP s)) := by
+      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (j₀ + s)).restrict
+        (pathP s '' domP s)) := by
   have hj : ∀ {k}, k < m → j₀ + k < n :=
     fun hk ↦ (Nat.add_lt_add_left hk _).trans_le hm
   exact isChangeOfVariables_chain_of_standardBorel
@@ -186,9 +193,11 @@ include hN hc in
 Supplement `eq:stage-jac`) gives the old field measure on the image, and the coordinates on the
 domain satisfy the chart bounds. No test after the last of these stages is imposed. -/
 theorem isChangeOfVariables_stagePrefix (hm : j₀ + m ≤ n) :
-    IsChangeOfVariables (pathP 0) ((πs m).restrict (domP 0))
+    IsChangeOfVariables (pathP 0)
+      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (j₀ + m)).restrict (domP 0))
       (fun x ↦ ∏ k ∈ range m, hX.stageStepWeight hL 𝔫 V₀ k (pathP (k + 1) x))
-      ((πs 0).restrict (pathP 0 '' domP 0)) ∧
+      ((ℓ.stageChainMeasure P.toOperationParams X 𝔫.cubeTest.hG (j₀ + 0)).restrict
+        (pathP 0 '' domP 0)) ∧
     ∀ x ∈ domP 0, ∀ b, x b ∈ fieldOrCoordBall G 𝔫.cubeTest.hG
       (fun q : C.toScales.Bond ↦ fluctCoordRadius 𝔫.cubeTest.r C.L / |𝔫.g q.1|) b.1 := by
   rw [range_eq_Ico]
