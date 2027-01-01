@@ -514,7 +514,8 @@ theorem twoRunInputs_straight_lift : True := by
 theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
   -- The form with given constants, for consumers sharing the constants of
-  -- `lem:regular-averages` and `prop:space-stability`(ii).
+  -- `lem:regular-averages` and `prop:space-stability`(ii) (open; proved under the values in `𝔤^c`
+  -- by `moved_families_of_regularAverageValues`).
   have _ := @moved_families
   have _ := @exists_regularAverageConstants
   have _ := @RegularAverageConstants.mono
@@ -571,7 +572,8 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.differentiableAt_firstRemainder
   have _ := @exists_norm_firstRemainder_le_of_setting
   have _ := @fieldBounds_of_norm_le
-  -- Inputs of `lem:moved-families` which the proof of `moved_families` does not use.
+  -- Inputs of `lem:moved-families` which the proof of `moved_families_of_regularAverageValues`
+  -- does not use.
   have _ := @Lattices.SeqDom.IsLocalShift.pairBox_of_plusDomain
   have _ := @BaseForms.curvatureMove_p_eq
   trivial

@@ -31,7 +31,14 @@ variable {N : ℕ} {G : GaugeGroup N}
 namespace WilsonLoop
 
 /-- **Supplement `lem:regular-averages`, the values in `𝔤^c`**: the number `c ∈ (0, 1]` exists,
-depending on `L` and `G` only. -/
+depending on `L` and `G` only.
+
+Open. The Supplement does not state it: its forms all have their values in `𝔤^c`, and the moved
+pairs of `lem:moved-families` lie in `𝔘^c`. It is expected from Core `prop:relative-average`
+(the average `M(U)` lies in `G`) and `lem:moved-transports`, for a radius small enough that the
+logarithms stay on their branch. `RegularAverageValues` asks more than the source's setting:
+any forms with values in `𝔤^c` (no skew-symmetry of `K`), and the second entry at every bond of
+`X`, including the bonds at the boundary, whose backward differences read sites outside `X`. -/
 theorem exists_regularAverageValues [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ c : ℝ, c ∈ Ioc (0 : ℝ) 1 ∧ RegularAverageValues G L c := sorry

@@ -73,12 +73,6 @@ theorem divergenceFormsOn_plusDomain_of_sub (hβ : 0 ≤ β) (hXX : X' ⊆ X) (h
     (by omega) (le_of_eq (by rw [sp_fine_succ, sp_fine_succ])) hF).of_sub hD
 
 omit [NeZero N] in
-/-- `D_U(ψ - ψ') = D_Uψ - D_Uψ'`. -/
-theorem D0_sub {n : ℕ} (a : ℂ) (V : Config N n) (ψ ψ' : Form0 N n) :
-    D0 a V (ψ - ψ') = D0 a V ψ - D0 a V ψ' :=
-  eq_sub_of_add_eq (by rw [← WilsonLoop.D0_add, sub_add_cancel])
-
-omit [NeZero N] in
 /-- The second entry of the pull-back of `F'` minus that of `F₀` is the second entry of the
 pull-back of the forms `F' - F₀` (Supplement `eq:pull-back`: `Π` is linear). -/
 theorem pullForms_second_sub (U : Config N (SequenceAverages.N0 s.fine))
@@ -92,7 +86,7 @@ theorem pullForms_second_sub (U : Config N (SequenceAverages.N0 s.fine))
     exact (congrArg (Ds2 (aC A) V) (map_sub (firstQ2 U) _ _)).trans (Ds2_sub _ _ _ _)
   have hψ : D0 (aC A) V (firstQp U (F'.ψ - F₀.ψ)) =
       D0 (aC A) V (firstQp U F'.ψ) - D0 (aC A) V (firstQp U F₀.ψ) := by
-    exact (congrArg (D0 (aC A) V) (map_sub (firstQp U) _ _)).trans (D0_sub _ _ _ _)
+    exact (congrArg (D0 (aC A) V) (map_sub (firstQp U) _ _)).trans (map_sub (D0L (aC A) V) _ _)
   funext μ x
   simp only [BaseForms.second, pullForms_K, pullForms_ψ, pullForms_p, Pi.add_apply, Pi.sub_apply]
   rw [hK, hψ, map_sub]

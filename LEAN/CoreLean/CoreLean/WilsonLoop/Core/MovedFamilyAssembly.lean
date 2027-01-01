@@ -213,14 +213,12 @@ theorem PairSpaceRep.restrict_half {X Y : Set (Tor (ellT S.L S.mT))} (hXY : X �
   nlinarith only [h₀, this, mul_nonneg hr₀ hα₀']
 
 /-- `4(L^j + 2) < N₀`: the pairs of the Hölder numbers at the scales `j ≤ k` do not wrap around
-the torus, for `L ≥ 7`. -/
+the torus, for `L ≥ 7` (`WilsonLoop.Scales.four_mul_pow_add_two_lt_size` for the scales of `S`). -/
 theorem four_mul_pow_add_two_lt_N0 (S : SeqDom) {j : ℕ} (hjk : j ≤ S.k) (hL : 7 ≤ S.L) :
     4 * (S.L ^ j + 2) < SequenceAverages.N0 S := by
-  rw [N0_eq S, pow_add]
-  have h₁ : S.L ^ j ≤ S.L ^ S.k := Nat.pow_le_pow_right S.Lpos hjk
-  have h₂ : 7 ≤ S.L ^ S.mT := hL.trans (Nat.le_self_pow (by have := S.one_le_mT; omega) _)
-  have h₃ : 1 ≤ S.L ^ S.k := Nat.one_le_pow _ _ S.Lpos
-  nlinarith
+  rw [N0_eq S]
+  exact WilsonLoop.Scales.four_mul_pow_add_two_lt_size
+    ⟨S.L, S.L_odd, S.three_le_L, S.k, S.mT, S.one_le_mT⟩ hL hjk
 
 end RetainedSmallField
 
@@ -276,8 +274,9 @@ open RetainedSmallField
 
 /-- The bonds of run B on a set of the torus of run A are finitely many. The instance of
 `RetainedRegularTerms` for `XBonds S X` is not found at `S = s.fine`, so the pairs of run B on
-`X'⁺` in Supplement `lem:moved-families` read this one; both are `Fintype.ofFinite`. -/
-noncomputable instance fintypeXBondsFine {A : SeqDom} (s : A.IsLocalShift)
+`X'⁺` in Supplement `lem:moved-families` read this one; both are `Fintype.ofFinite`. It is scoped,
+so that statements elaborated elsewhere under `open Classical` keep their instance. -/
+noncomputable scoped instance fintypeXBondsFine {A : SeqDom} (s : A.IsLocalShift)
     (X : Set (Tor (ellT A.L A.mT))) : Fintype (XBonds s.fine X) :=
   Fintype.ofFinite _
 
@@ -386,10 +385,14 @@ theorem IsRegularFamily.rep_of_cfg_eq (hS : SpaceStabilityConstants hG R P a₆ 
 be forms with `A'' ∈ 𝔤^c` on the bonds of `X'⁺` and small, whose image `Y'' = Y_U(A'')` differs
 from `Y' = Y_U(A')` of `F z` by a field of the three numbers `ϱ`, and whose pulled-back second
 entry has forms of the size `α₀` on `X'`. Then the restriction of the pull-back of `F'` to `X'`
-is a representative of `𝔘^{c,A}_j(X'; α₀, α₁)` with the real part `M(U)` and the form `Y''`: it
-is the moved pair of the restriction of the pull-back of `F z` by the inverse product field
-`𝐀^P` (`lem:product-field`), with `e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}` (Core
-`prop:space-stability`(ii) with `ψ' = 0`). -/
+is a representative of `𝔘^{c,A}_j(X'; α₀, α₁)` with the real part `M(U)` and the form `Y''`: its
+first entry agrees on the bonds of `X'` with that of the moved pair of the restriction of the
+pull-back of `F z` by the inverse product field `𝐀^P` (`lem:product-field`), with
+`e^{ia₀𝐀^P}e^{ia₀Y'} = e^{ia₀Y''}`, and its second entry has the size `α₀` (Core
+`prop:space-stability`(ii) with `ψ' = 0`, through
+`SpaceStabilityConstants.pairSpaceRep_restrictPair`; the second entries are not compared). The
+values in `𝔤^c` of `Y''` and of the second entry are taken from
+`hV : RegularAverageValues G A.L c`. -/
 theorem IsRegularFamily.pullBack_rep_of_forms (hS : SpaceStabilityConstants hG R P a₆ c₁₅)
     (hAL : A.L = R.L) (hPA : QA.P.SameNumbers P) (hϱA : QA.P.ϱ ≤ QA.layer.ϱb)
     (hmA : 2 * (27 + A.L) * A.L ^ QA.mc ≤ A.L ^ A.mM) (hV : RegularAverageValues G A.L c)
