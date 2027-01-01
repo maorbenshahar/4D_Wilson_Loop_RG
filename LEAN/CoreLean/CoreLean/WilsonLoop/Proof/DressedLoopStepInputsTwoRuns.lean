@@ -490,6 +490,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.exists_real_shiftedPoint
   have _ := @TwoRunStep.exists_landauFieldNorm_shiftedArgument_le
   have _ := @TwoRunStep.exists_normA_shiftError_le_of_shiftedLinearise
+  have _ := @twoRunInputs_quadratic
   have _ := @TwoRunStep.quadraticResponseCost_zero
   have _ := @TwoRunStep.HasCloseOperators.normA_residual_le_add_quadraticResponseCost
   have _ := @TwoRunStep.exists_averagedField_eq_solutionAt_of_quadratic
