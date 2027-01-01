@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
@@ -783,6 +784,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
