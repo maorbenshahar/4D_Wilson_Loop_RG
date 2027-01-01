@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
+import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
@@ -334,6 +335,17 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @FullDressedLoopForm.madeSize_bounds_of_max.{0}
   have _ := @FullDressedLoopForm.madeSize_bounds_of_productionSup.{0}
   have _ := @FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le.{0}
+  -- The three bounds of the steps `j ≤ n` for the form of the step `n + 1`, from those of the form
+  -- of the step `n` whose groups it carries (`prop:regrouping`).
+  have _ := @TermGroup.exists_castLE.{0}
+  -- The inclusion is the identity at equal orders and composes along the steps; the step, the
+  -- places and the species of a group are read on the same tagged group.
+  have _ := @TermGroup.castLE_rfl.{0}
+  have _ := @TermGroup.castLE_castLE.{0}
+  have _ := @TermGroup.castLE_fst.{0}
+  have _ := @TermGroup.isMadeAtStep_castLE.{0}
+  have _ := @TermGroup.embeds_castLE.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
