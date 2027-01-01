@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Core.AverageSquare
 import CoreLean.WilsonLoop.Core.FirstFormLiftSingle
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
+import CoreLean.WilsonLoop.Core.RegularAverageSource
 import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunMassBounds
@@ -319,10 +320,10 @@ theorem single1_eq_zero_of_far (hs : T.IsParameter Yc σ s) {i : Fin 4}
   have h₃ : dist (T.A.ef z) b.val.1.2.1 ≤ 2 * T.spacing := h₁
   linarith [T.spacing_pos]
 
-/-- The spacing of the finest lattice of run B is at most that of run A. -/
-theorem a0_fine_le_a0 (T : TwoRunStep hG ν) : a0 T.shift.fine ≤ a0 T.A := by
-  rw [T.shift.a0_eq_mul_a0_fine]
-  exact le_mul_of_one_le_left (a0_pos _).le (by exact_mod_cast T.A.Lpos)
+/-- The spacing of the finest lattice of run B is at most that of run A
+(Supplement `def:two-local-sequences`(i)). -/
+theorem a0_fine_le_a0 (T : TwoRunStep hG ν) : a0 T.shift.fine ≤ a0 T.A :=
+  T.shift.a0_fine_le_a0
 
 variable (hG ν) in
 /-- **The forms at one bond from the directions with values in `𝔤ᶜ`** (Supplement

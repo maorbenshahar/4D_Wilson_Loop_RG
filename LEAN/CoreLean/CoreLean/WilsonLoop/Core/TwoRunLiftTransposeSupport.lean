@@ -47,7 +47,6 @@ namespace CoreLean
 
 open Lattices SeqDom SequenceIndex SequenceAverages MultiscaleAverages WalkLocal
   ConcretePairing PairConcrete SequenceOperators SFBounds
-open BlockFormDirichlet.LayerBump (rowBox_dist Xc_subset_rowBox center)
 
 variable {N : ℕ} [NeZero N]
 
@@ -75,12 +74,8 @@ variable {G : GaugeGroup N} (hG : G.LieInput) {ν : TwoRunNumbers}
 private theorem dist_le_of_mem_support_B {hG : G.LieInput} (T : TwoRunStep hG ν)
     (b : LBond T.shift.fine) {e : Site (SequenceAverages.N0 T.shift.fine) × Fin 4}
     (he : e ∈ layerAverageSupport T.shift.fine b) :
-    dist (T.shift.fine.ef e.1) b.1.2.1 ≤ 2 * T.spacing := by
-  have h := rowBox_dist T.shift.fine b (Xc_subset_rowBox _ b (Finset.mem_filter.1 he).2.1)
-  have hac : b.ac = T.spacing :=
-    (congrArg (sp _ _) (T.isFullB.scale_eq b)).trans (T.A.sp_shift T.n)
-  rwa [center, ite_eq_left (by
-    rw [T.isFullB.scale_eq, T.isFullB.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _), hac] at h
+    dist (T.shift.fine.ef e.1) b.1.2.1 ≤ 2 * T.spacing :=
+  (T.isFullB.dist_le_of_mem_layerAverageSupport b he).trans_eq (congrArg (2 * ·) (T.A.sp_shift T.n))
 
 /-- **The bound of `𝓛ᵀ` on sources near `Z(σ)`** (Supplement `lem:form-lift`(iv), for the quadratic
 terms of `eq:parameter-residual`): for `α ≤ c` and a source `p` of run B which vanishes at the bonds
