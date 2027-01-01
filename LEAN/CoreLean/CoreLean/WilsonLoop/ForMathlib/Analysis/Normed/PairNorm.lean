@@ -95,6 +95,10 @@ abbrev pairNorm (R : ℝ≥0) : Seminorm 𝕜 (E × E) :=
 
 @[simp] theorem pairNorm_apply (x y : E) : pairNorm 𝕜 R (x, y) = max ‖x‖ ‖y‖ + R * ‖x - y‖ := rfl
 
+/-- The weighted difference is at most the norm `N` of the pair ([WL] `eq:pair-norm`). -/
+theorem mul_norm_sub_le_pairNorm (x y : E) : R * ‖x - y‖ ≤ pairNorm 𝕜 R (x, y) :=
+  le_add_of_nonneg_left (norm_nonneg (x, y))
+
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
   toFun g := ⟨fun s ↦ g (e s), memℓp_infty ⟨‖g‖, forall_mem_range.2 fun s ↦

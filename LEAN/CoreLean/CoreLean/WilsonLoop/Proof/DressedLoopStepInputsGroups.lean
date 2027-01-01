@@ -22,6 +22,7 @@ import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
@@ -782,6 +783,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
