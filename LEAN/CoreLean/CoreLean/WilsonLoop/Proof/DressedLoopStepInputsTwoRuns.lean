@@ -127,6 +127,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
+import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
@@ -1058,6 +1059,10 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @TermGenealogy.birthScale_descentRegions_succ.{0, 0}
   have _ := @StepFrame.Run.descentRegions
   have _ := @StepFrame.Run.historyVolume_eq
+  -- Group the run by surviving histories before comparing young pairs in [WL] sec:cauchy-proof.
+  have _ := @ParameterConstants.TubeSetting.descentRegions_Z_last
+  have _ := @ParameterConstants.TubeSetting.descentHistory
+  have _ := @ParameterConstants.TubeSetting.historyCoarsening
   trivial
 
 end CoreLean.WilsonLoop
