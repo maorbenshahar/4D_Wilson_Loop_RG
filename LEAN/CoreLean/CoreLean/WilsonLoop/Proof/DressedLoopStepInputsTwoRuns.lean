@@ -99,6 +99,7 @@ import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
 import CoreLean.WilsonLoop.Proof.StageDisplacement
 import CoreLean.WilsonLoop.Proof.PairedBoxDiff
+import CoreLean.WilsonLoop.Proof.StagePrefixChange
 import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
@@ -502,6 +503,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- in the density cancel the explicit volumes of the coordinates, for
   -- `prop:two-run-density-operation` and `prop:two-run-stopping`.
   have _ := @MinimiserConstants.IsStageNumbers.exists_stageStepWeight_mul_box_le
+  -- Supplement `eq:excess-tests` applies Core `eq:stage-jacobian` through the marked stage,
+  -- or through all stages for the box. The density and coordinate balls are those of this prefix.
+  have _ := @MinimiserConstants.IsStageNumbers.isChangeOfVariables_stagePrefix
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests` (the volume
   -- estimate of `E₀`): the integral over the shell of the largest logarithm at the marked stage,
   -- where the change of variables stops, for `prop:two-run-density-operation` and
