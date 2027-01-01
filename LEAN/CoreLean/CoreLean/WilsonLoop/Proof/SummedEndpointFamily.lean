@@ -107,7 +107,7 @@ background and at the fields of the new term"). The pending variables are not am
 depends on the term. -/
 def blockBackground (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field) :
     GField G (Z.setting.cubeSystem.cellNum n) × GField G Z.setting.cubeSystem.size :=
-  (((Z.density n hn).term i).toBlock y, ((Z.density n hn).term i).backgroundField y)
+  ((Z.density n hn).term i).blockBackground y
 
 /-- The pair of a term of the run is that of the term itself (`CoreTerm.blockBackground`). -/
 theorem blockBackground_eq (i : (Z.density n hn).Index) :

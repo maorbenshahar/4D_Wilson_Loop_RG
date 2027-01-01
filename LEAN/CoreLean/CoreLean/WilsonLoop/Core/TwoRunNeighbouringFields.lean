@@ -225,16 +225,8 @@ theorem IsParameter.boxR_subset_of_dist_zB (hs : T.IsParameter Yc σ s)
     (hd : dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 4 * T.spacing)
     (μ : Fin 4) :
     boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
-      T.shift.fine.ef ⁻¹' T.Y := fun z hz ↦ by
-  refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
-    (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
-  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
-  have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
-    rw [hL]
-    exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus (ν := μ) (Or.inl hz))
-  have h₂ := mul_le_mul_of_nonneg_right h₁ (a0_pos T.shift.fine).le
-  have h₃ := (T.shift.dist_fine_ef_ef_cast z y).trans_le h₂
-  linarith [T.a0_le_spacing, T.spacing_pos, T.shift.a0_eq_mul_a0_fine]
+      T.shift.fine.ef ⁻¹' T.Y :=
+  fun _ hz ↦ hs.boxR_union_cPlus_subset_of_dist_zB hp hd μ μ (Or.inl hz)
 
 end Parameter
 
@@ -600,8 +592,8 @@ gauge about a site within `a_n` of `Z(σ)`, at the sites of run A within `2a_n` 
 `A^A = T^A(A'')` and `A^B = T^B(A')` are at most `C r/a_n` and within `C (r/a_n)(a₀/a_n)` of each
 other, and the arguments `A''` and `A'` are at most `C r/a_n` and within
 `C (r/a_n)(a₀/a_n + ε_n r)`.  The covariant differences of `A^A` and of `A''` there are at most
-`C r/a_n²`.  The source states the sizes as `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on the whole lattice;
-here they are bounded near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
+`C r/a_n²`.  The source bounds `‖A^A‖_{∞,*} + ‖A''‖_{∞,*} ≤ C r` on `Y(σ)`.  Here the size bounds
+hold near `Z(σ)`.  Nothing is assumed on the support of `A'`.  The closeness of the
 operators is assumed here; `exists_hasCloseOperators` gives it. -/
 theorem exists_hasNearFields (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG) {D : ℝ}
     (hD : 0 ≤ D) :

@@ -51,7 +51,7 @@ theorem exists_abs_invSq_succ_sub_le (w : P.WLConstruction T) {c a t Cu Cz Cδ E
       {θ : ℕ → ℕ → ℝ} {γ u z f e : ℕ → ℝ},
       IsCouplingSlope ĝ K c gbar → 2 * J ≤ K → 0 ≤ Λ → (K : ℝ) ^ (1 - a) ≤ s →
       HasForwardComparisonBounds ĝ J K Λ t s a Bp ag Cu Cz Cf θ γ u z f →
-      (∀ i ≤ K, e i ≤ E * comparisonWeight Λ t s ĝ i) →
+      (∀ i, 0 < i → i ≤ K → e i ≤ E * comparisonWeight Λ t s ĝ i) →
       (∀ j ∈ Icc J K, z j ≤ Z * s) →
       (∀ i ∈ Ioc 0 K,
         |w.flowCoeff hg hle (K + 1) i (w.rg.invSq (K + 1) g) -
