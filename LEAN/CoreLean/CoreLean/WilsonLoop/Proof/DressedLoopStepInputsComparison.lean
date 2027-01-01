@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
+import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -153,6 +154,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
+  -- Charge the flat 𝐑-term difference in `eq:stopped-density` to `Z_j` or `Z_{m_j}`.
+  have _ := @TermAction.norm_sum_rDomains_sub_le_local.{0, 0}
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
