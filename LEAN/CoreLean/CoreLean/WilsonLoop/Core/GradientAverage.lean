@@ -32,6 +32,9 @@ at the spacing `1`, where `K` bounds `‖(D_{V,μ}A_ν)(z)‖` at the sites `z` 
   `A` in the same gauge and the gauge field near `1` on every bond.
 * `CoreLean.MultiscaleAverages.exists_isAverageGauge_cube`: the gauge `IsAverageGauge` on the cube
   of half-width `6L`, within any given tolerance of `1`.
+* `CoreLean.MultiscaleAverages.IsAverageGauge.norm_Dfw_eq`,
+  `CoreLean.MultiscaleAverages.IsAverageGauge.Dfw_Qstep_eq`: the fine and the coarse forward
+  differences in the gauge.
 * `CoreLean.MultiscaleAverages.exists_norm_Dfw_Qstep_sub_le`: the forward difference of the average
   near the trivial configuration.
 * `CoreLean.MultiscaleAverages.exists_norm_Qstep_le_of_plaqBoundHS`: the supremum.
