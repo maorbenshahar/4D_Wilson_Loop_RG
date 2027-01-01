@@ -6137,6 +6137,7 @@ public import CoreLean.WilsonLoop.Proof.WordChartShift
 public import CoreLean.WilsonLoop.Proof.WordCurrentRep
 public import CoreLean.WilsonLoop.Proof.WordGradientHolder
 public import CoreLean.WilsonLoop.Proof.WordProductionDomain
+public import CoreLean.WilsonLoop.Proof.WordProductionNumbers
 public import CoreLean.WilsonLoop.Proof.WordRateChoice
 public import CoreLean.WilsonLoop.Proof.YoungLoopRate
 public import CoreLean.WilsonLoop.RGConstruction
