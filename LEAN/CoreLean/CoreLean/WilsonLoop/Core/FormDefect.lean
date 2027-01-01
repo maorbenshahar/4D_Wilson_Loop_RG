@@ -362,11 +362,11 @@ theorem OnFormCubes.mono_rate {L : ℕ} {α δ δ' : ℝ}
     gcongr
   · gcongr
 
-/-! ### Walk cubes without size thresholds
+/-! ### Averaging on walk cubes without size thresholds
 
-The following extension of Supplement `prop:form-defect` asks for estimates even
-at block size one. These stronger walk-cube estimates remain open separately.
-The result under the thresholds of Core `thm:walks` below uses none of them. -/
+The averaging argument of Supplement `prop:form-defect` uses only the rows on
+shells 0 and −1 and the local duality estimate of `lem:average-square`.
+The extension to block size one remains open. -/
 
 /-- Extension of the averaging estimate of Supplement `prop:form-defect` to all walk cubes. -/
 theorem exists_norm_averagingSource_le_unrestricted (G : GaugeGroup N) (L : ℕ) :
@@ -390,58 +390,6 @@ theorem exists_formDefect_averaging_sources (G : GaugeGroup N) (L : ℕ) :
     (s.averagingPart_eq_walkCube U r hme heM hM hR hq hj aa)
     (H aa δ ha hδ S hSL s hM hR e m' r hme heM q hq hj U hw hd hp)
 
-/-- Extension of the curl estimate of Supplement `prop:form-defect` to all walk cubes. -/
-theorem exists_formDefect_curl_sources_unrestricted (G : GaugeGroup N) (L : ℕ) :
-    ∃ α : ℝ, 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
-      ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
-        t.HasActionSources U D β C (t.curlPart U) := by
-  sorry
-
-/-- Extension of the curvature estimate of Supplement `prop:form-defect` to all walk cubes. -/
-theorem exists_formDefect_curvature_sources_unrestricted :
-    ∃ α : ℝ, 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
-      ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
-        t.HasCurvatureSources U D hG β C := by
-  sorry
-
-/-- Extension of the gauge-fixing estimate of Supplement `prop:form-defect` to all walk
-cubes, allowing the rate to depend on the coefficient and exponent. -/
-theorem exists_formDefect_gaugeFixing_sources_unrestricted :
-    ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
-      ∃ δ₀ C : ℝ, δ₀ ∈ Set.Ioc 0 1 ∧ 0 < C ∧ OnFormCubes G L α δ₀ fun t U D ↦
-        t.HasGaugeFixingSources U D hG aa β δ₀ C := by
-  sorry
-
-/-- Extension of Supplement `prop:form-defect` to unrestricted walk cubes.
-Here the rate may depend on the coefficient and exponent. -/
-theorem exists_formDefect_sources_unrestricted :
-    ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
-      ∃ δ₀ C : ℝ, δ₀ ∈ Set.Ioc 0 1 ∧ 0 < C ∧ OnFormCubes G L α δ₀ fun t U D ↦
-        t.HasFormDefectSources U D hG aa β δ₀ C := by
-  obtain ⟨α₁, h₁, av⟩ := exists_formDefect_averaging_sources G L
-  obtain ⟨α₂, h₂, cu⟩ := exists_formDefect_curl_sources_unrestricted G L
-  obtain ⟨α₃, h₃, ct⟩ := exists_formDefect_curvature_sources_unrestricted hG L
-  obtain ⟨α₄, h₄, gf⟩ := exists_formDefect_gaugeFixing_sources_unrestricted hG L
-  let α := min (min α₁ α₂) (min α₃ α₄)
-  refine ⟨α, by unfold α; positivity, ?_⟩
-  intro aa β ha hβ
-  obtain ⟨K, hK, hcu⟩ := cu β hβ
-  obtain ⟨J, hJ, hct⟩ := ct β hβ
-  obtain ⟨δ, H, hδ, hH, hgf⟩ := gf aa β ha hβ
-  refine ⟨δ, 32 * N * (L : ℝ) ^ 4 * aa + K + J + H, hδ, by positivity, ?_⟩
-  intro S hSL s hM hR e m' r hme heM q hq hj U hw hd hp
-  have small {u : ℝ} (hu : α ≤ u) : s.IsCubePair r hM hR G q U u :=
-    ⟨hp.1.le_params hu le_rfl, hp.2.le_params hu le_rfl⟩
-  have hav := av aa β ha hβ δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_left _ _).trans (min_le_left _ _)))
-  have hcu' := hcu δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_left _ _).trans (min_le_right _ _)))
-  have hct' := hct δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_right _ _).trans (min_le_left _ _)))
-  have hgf' := hgf S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_right _ _).trans (min_le_right _ _)))
-  exact hasFormDefectSources_of_parts _ _ _ hG _ _ _ hav hcu' hct' hgf' (by positivity) hH.le
-
 /-- The same sources work with any smaller positive rate in Supplement
 `prop:form-defect`, with no change of constant. -/
 theorem OnFormCubes.formDefect_mono_rate {L : ℕ} {α aa β δ δ' C : ℝ} (hC : 0 ≤ C)
@@ -458,9 +406,9 @@ As in `OnGalerkinCubes`, the centre is arbitrary. We use the enlargements
 `b ≤ 4` of Core `def:walk-cubes`(ii) with smallness through `b + 9`.
 Supplement `def:two-local-sequences` uses `b = 0`. The local block exponent
 is at least `m₀ + 1`, so that the local separation product is at least `L ^ 2`.
-For `L ≥ 28`, the torus inequality with factor ten forces `S.mM < S.mT`, hence
-also the factor twenty of Core `thm:walks`. As in `OnGalerkinCubes`, we impose
-no extra lower bound on the ambient separation `S.R`. -/
+Since `ellT L m = 2 * L ^ m`, `M = L ^ S.mM` and `a_k = 1`, the condition
+`10 * L ^ S.mM < L ^ S.mT` is exactly `20 M a_k < ℓ_𝕋` in Core `thm:walks`.
+As in `OnGalerkinCubes`, we impose no extra lower bound on the ambient separation `S.R`. -/
 
 /-- Supplement `prop:form-defect`. The duality estimate of `lem:average-square` on
 the two exceptional layers remains open. `M` is any local upper bound. -/
@@ -568,8 +516,9 @@ theorem exists_formDefect_sources
   exact hasFormDefectSources_of_parts t U _ hG aa β δ ha' hc ht' hg (by positivity) hH.le
 
 /-- The defect input at `aa = 1` for Supplement `prop:form-galerkin`, valid
-at any smaller positive common rate. The compressed pairing and the propagator
-estimates in `exists_formGalerkin_inputs` still need to be supplied. -/
+at any smaller positive common rate. This covers only `b ≤ 4` as in Core
+`def:walk-cubes`(ii), while `exists_formGalerkin_inputs` asks for every enlargement.
+The compressed pairing and the propagator estimates still need to be supplied. -/
 theorem exists_formDefect_sources_for_galerkin
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧
