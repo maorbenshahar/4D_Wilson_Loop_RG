@@ -33,19 +33,19 @@ public section
 
 namespace CoreLean.WilsonLoop
 
-namespace ParameterFamilies
-
 open Lattices SeqDom WalkLocal WalkFamilies
 open scoped Matrix.Norms.L2Operator
+
+namespace ParameterFamilies
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
 
 /-- The quadratic estimate of Core `eq:remainder-transposes` on the rows of either
 run in Supplement `eq:parameter-residual`. The constant is uniform in the family and
-parameter. This proof takes `32 N C_Q L⁶`. Core `eq:remainder-transposes` takes
-`κ''₂ = 32 N C_Q L`. The extra factor `L⁵` comes from the squared weight loss in
-`retainedTripleSet_quadratic_transpose_on_form` at rate zero. The constants in
-Supplement `prop:two-run-parameter-fields` may depend on `L`.
+parameter. This proof takes `32 N C_Q L⁶`. At rate zero the squared weight loss
+`L⁶` in `retainedTripleSet_quadratic_transpose_on_form` replaces the factor `L` in
+Core's `κ''₂ = 32 N C_Q L`. Supplement `prop:two-run-parameter-fields` permits this
+extra factor `L⁵` since the constants may depend on `L`.
 The choice of linearising numbers is assumed here (expected from Supplement
 `def:two-run-step` and `lem:two-run-linearising`). No smallness or Lie condition is
 imposed on the form or the row data. -/
@@ -109,12 +109,42 @@ theorem exists_retainedTripleSetQuadraticOperator_le (hν : ν.IsLinearising hG)
 
 end ParameterFamilies
 
-@[deprecated (since := "2027-01-01")]
-alias TwoRunStep.exists_constraintTranspose_quadratic_le :=
-  ParameterFamilies.exists_constraintTranspose_quadratic_le
+namespace TwoRunStep
 
-@[deprecated (since := "2027-01-01")]
-alias TwoRunStep.exists_retainedTripleSetQuadraticOperator_le :=
-  ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput) {ν : TwoRunNumbers}
+
+/-- Core `eq:remainder-transposes` with the Lie input supplied explicitly. -/
+@[deprecated ParameterFamilies.exists_constraintTranspose_quadratic_le (since := "2027-01-01")]
+theorem exists_constraintTranspose_quadratic_le (hν : ν.IsLinearising hG) :
+    ∃ C, 0 ≤ C ∧ ∀ {S : SeqDom} {m n : ℕ} {E : ParameterFamilies S hG m n ν.κfam}
+      {b : ℝ}, ν.IsNumbersOf E b → 3 ≤ S.mM →
+      ∀ {Yc : Set (Tor (ellT S.L S.mT))} {σ : Finset (Tor (ellT S.L S.mT))}
+        {s : Tor (ellT S.L S.mT) → ℂ} {Φ : Quad S N}, E.IsDefinedAt Yc σ s Φ →
+      ∀ (X : Form1 N (SequenceAverages.N0 S))
+        (μ : retainedTripleSetRows (S := S) (ZSigma E.hD m n Yc σ) → Matrix (Fin N) (Fin N) ℂ),
+      landauValueNorm (S := S) (fun _ ↦ 1) (-3)
+        (retainedTripleSetConstraintTranspose (ZSigma E.hD m n Yc σ)
+          (retainedTripleSetQuadraticDerivative _ Φ.U X).toLinearMap μ) ≤
+        C * landauValueNorm (S := S) (fun _ ↦ 1) (-1) X *
+          retainedTripleSetLayerOrderThreeNorm (S := S) (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) μ :=
+  ParameterFamilies.exists_constraintTranspose_quadratic_le hν
+
+/-- Core `def:operator-triple` with the Lie input supplied explicitly. -/
+@[deprecated ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le (since := "2027-01-01")]
+theorem exists_retainedTripleSetQuadraticOperator_le (hν : ν.IsLinearising hG) :
+    ∃ C, 0 ≤ C ∧ ∀ {S : SeqDom} {m n : ℕ} {E : ParameterFamilies S hG m n ν.κfam}
+      {b : ℝ}, ν.IsNumbersOf E b → 3 ≤ S.mM →
+      ∀ {Yc : Set (Tor (ellT S.L S.mT))} {σ : Finset (Tor (ellT S.L S.mT))}
+        {s : Tor (ellT S.L S.mT) → ℂ} {Φ : Quad S N}, E.IsDefinedAt Yc σ s Φ →
+      ∀ (op : RetainedTripleSetOperators hG (ZSigma E.hD m n Yc σ))
+        (J X : Form1 N (SequenceAverages.N0 S)),
+      landauValueNorm (S := S) (fun _ ↦ 1) (-3)
+        (retainedTripleSetQuadraticOperator hG (ZSigma E.hD m n Yc σ) Φ.U J op X) ≤
+        C * landauValueNorm (S := S) (fun _ ↦ 1) (-1) X *
+          retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+            (retainedTripleSetLiftTranspose hG _ op J) :=
+  ParameterFamilies.exists_retainedTripleSetQuadraticOperator_le hν
+
+end TwoRunStep
 
 end CoreLean.WilsonLoop
