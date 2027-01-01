@@ -289,6 +289,7 @@ theorem twoRunInputs_artefact_increment : True := by
   have _ := @StepCubes.exists_isLocalisedWeight_cubeZeta
   -- The two weighted actions at the parameter fields as an increment of the artefact
   -- (`prop:two-run-remainder`(ii)).
+  have _ := @TwoRunStep.phiBox_sub_eq_artefact_increment
   have _ := @TwoRunStep.HasCloseFields.phiBox_sub_eq_artefact_increment
   trivial
 
