@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 
 /-!
@@ -9,7 +10,7 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
 (have-attachments): the sums of Supplement `lem:young-constants`, cited by
 `twoRunInputs_stopped_word`, and the histories of Supplement `S-def:matched-terms`(iii) read from
-the retained marks, cited by `twoRunInputs_history_descent`.
+the retained marks, with the bound of their dressed loops, cited by `twoRunInputs_history_descent`.
 -/
 
 public section
@@ -35,7 +36,9 @@ theorem twoRunInputs_comparison_weights : True := by
 /-- [WL] `eq:history-quantities`, `eq:young-old`, Supplement `S-def:matched-terms`(iii),
 `S-prop:ensemble-operation`, Core `eq:r-exponentiation`: the label of a term with its marks after
 the sum over the first class determines the births and the history volumes by descent of its
-components.  Nothing is claimed here on the integrals of the terms with one such key.
+components.  For the terms grouped by these histories the bound `eq:term-bound` is equivalent to a
+pointwise bound of the carried loops with the total volumes by descent.  Nothing is claimed here on
+that pointwise bound, nor on the comparison of the integrals of the terms with one such key.
 
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
@@ -43,6 +46,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
   have _ := @ParameterConstants.TubeSetting.historyKeyOf_factorsThrough_retainedKey
+  -- The bound `eq:term-bound` on the terms with histories, read on the terms of the density.
+  have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
   trivial
 
 end CoreLean.WilsonLoop
