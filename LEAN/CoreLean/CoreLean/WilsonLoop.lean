@@ -5818,6 +5818,7 @@ public import CoreLean.WilsonLoop.Proof.RegularCellDomains
 public import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
 public import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 public import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
+public import CoreLean.WilsonLoop.Proof.RegularFamilyQuadruple
 public import CoreLean.WilsonLoop.Proof.RegularInsertionTotal
 public import CoreLean.WilsonLoop.Proof.RegularNearSum
 public import CoreLean.WilsonLoop.Proof.RegularValues
