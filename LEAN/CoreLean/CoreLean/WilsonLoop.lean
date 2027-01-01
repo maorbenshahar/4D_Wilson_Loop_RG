@@ -3045,6 +3045,7 @@ public import CoreLean.WilsonLoop.Core.RegionWeightLower
 public import CoreLean.WilsonLoop.Core.RegionWeightSums
 public import CoreLean.WilsonLoop.Core.RegionWeights
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
+public import CoreLean.WilsonLoop.Core.RegularAverageBackwardLinks
 public import CoreLean.WilsonLoop.Core.RegularAverageField
 public import CoreLean.WilsonLoop.Core.RegularAverageFieldValues
 public import CoreLean.WilsonLoop.Core.RegularAverageLift
