@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
 import CoreLean.WilsonLoop.Proof.LoopGaps
 import CoreLean.WilsonLoop.Proof.LoopLengths
+import CoreLean.WilsonLoop.Proof.SlowGaugeBox
 import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.TransportStopping
 
@@ -26,8 +27,8 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced` gives the
   covariant excess from the reduced endpoint.
 * `ParameterConstants.ChainRunSetting.eventually_hasReducedPair` gives the reduced endpoint along
-  the run. It rests on `ParameterConstants.ChainRunSetting.eventually_exists_isSlowGauge`, the
-  gauge of the background on a box about the group, which is open.
+  the run, from `ParameterConstants.ChainRunSetting.eventually_exists_isSlowGauge`, the gauge of
+  the background on a box about the group.
 
 ## Implementation notes
 
@@ -100,6 +101,40 @@ theorem TermGroup.inv_pow_le_carriedDiameter {hk : k ≤ C.k} (W : TermGroup C �
   have h₀ : 0 ≤ ((C.L : ℝ) ^ m)⁻¹ := by positivity
   exact (le_mul_of_one_le_left h₀ h).trans
     (le_mul_of_one_le_right (mul_nonneg (zero_le_one.trans h) h₀) W.2.one_le_size)
+
+/-- **The side of the box about a carried group** ([WL] `prop:one-carried`(ii), `eq:carried-sizes`):
+with the radius `R = #X_W M L^j + 8 M`, `j = j_W`, the side `2 R` is at most `(9/8) δ_W` in the
+units of the step `j + m`, if the geometric size of the group is at most `u_⋆ σ(W)`.  The `8 M`
+costs the `1/8`, as `u_⋆ ≥ 2⁸`. -/
+theorem TermGroup.two_mul_boxRadius_le_carriedDiameter {hk : k ≤ C.k}
+    (W : TermGroup C γ hk) (hΛ : 1 ≤ Λ) (hsize : W.2.geomSize C.M ≤ unitConstant Λ * W.2.size)
+    (m : ℕ) :
+    2 * ((#W.2.domain * (C.groupGrid hk W.1).side + 8 * C.M : ℕ) : ℝ) *
+      (C.toScales.spacing 0 / C.toScales.spacing (W.1 + 1 + m)) ≤
+        9 / 8 * W.carriedDiameter Λ m := by
+  have hL : (1 : ℝ) ≤ C.L := by exact_mod_cast C.L_pos
+  have hj : (1 : ℝ) ≤ (C.L : ℝ) ^ (W.1.val + 1) := one_le_pow₀ hL
+  have hX := (W.2.card_domain_le_geomSize C.M).trans hsize
+  have hu : 256 ≤ unitConstant Λ * W.2.size := by
+    have h₁ : (256 : ℝ) ≤ unitConstant Λ := by unfold unitConstant; linarith only [hΛ]
+    exact h₁.trans (le_mul_of_one_le_right (by linarith only [h₁]) W.2.one_le_size)
+  have hside : (C.groupGrid hk W.1).side = C.M * C.L ^ (W.1.val + 1) := C.pi_side _
+  have hη : C.toScales.spacing 0 / C.toScales.spacing (W.1 + 1 + m) =
+      ((C.L : ℝ) ^ (W.1.val + 1))⁻¹ * ((C.L : ℝ) ^ m)⁻¹ := by
+    rw [Scales.spacing_zero_div_spacing, pow_add, mul_inv]
+  rw [hside, hη, TermGroup.carriedDiameter]
+  set q := (C.L : ℝ) ^ (W.1.val + 1)
+  set a := unitConstant Λ * W.2.size
+  have hq : 0 < q := zero_lt_one.trans_le hj
+  have hMm : (0 : ℝ) ≤ C.M * ((C.L : ℝ) ^ m)⁻¹ := by positivity
+  have key : (#W.2.domain : ℝ) + 8 * q⁻¹ ≤ 9 / 8 * a := by
+    linarith only [hX, hu, inv_le_one_of_one_le₀ hj]
+  calc _ = 2 * (C.M * ((C.L : ℝ) ^ m)⁻¹) * (#W.2.domain + 8 * q⁻¹) := by
+        push_cast
+        rw [show (C.L : ℝ) ^ (W.1.val + 1) = q from rfl]
+        field_simp
+    _ ≤ 2 * (C.M * ((C.L : ℝ) ^ m)⁻¹) * (9 / 8 * a) := by gcongr
+    _ = _ := by ring
 
 /-- The step norm bounds the insertion at each member of the space of the step
 ([WL] `def:dressed-loop`(vii)). -/
@@ -294,8 +329,9 @@ variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] [NeZero N] [NeZero 
 real configuration `V` of the term without large fields at the step `n + 1` has a gauge transform
 by a `G`-valued `v` which is slowly varying on a box: `V^v = e^{iζ}` with `‖ζ‖ ≤ b L^{-(n+1)}` and
 differences at most `b L^{-2(n+1)}`.  The box contains `X_W^+` with its bonds and the bonds at `x_W`
-in the positive directions, and its side is at most `(9/8) δ_W L^{n+1}`.  In [WL] the numbers are
-`b̂ L^{-(n+1)}` and `b̂ L^{-2(n+1)}`, with `b̂` small with the coupling. -/
+in the positive directions, and its side is at most `(9/8) δ_W L^{n+1}`; the cube `Q_W` of [WL] has
+the side `δ_W L^{n+1}`.  In [WL] the numbers are `b̂ L^{-(n+1)}` and
+`b̂ L^{-2(n+1)}`, with `b̂` small with the coupling. -/
 theorem eventually_exists_isSlowGauge (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
@@ -321,9 +357,52 @@ theorem eventually_exists_isSlowGauge (C : PreCouplingConstants L)
         B.IsSlowGauge G (v • V).toConfig ζ
           (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)))
           (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)) ^ 2) := by
-  -- At the gauge transforms of the trivial configuration take `v` the inverse transformation.
-  have _ := @LatticeBox.isSlowGauge_one
-  sorry
+  -- the gauge does not use the conditions on the exponents
+  have _ := hC
+  filter_upwards [C.eventually_exists_isSlowGauge_backgroundField P eMc O Hc hb] with
+    g hgauge hg Z l E n hn γs c hcc D i W m V hℓ hW hm hδ hV
+  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed
+  have hside := W.two_mul_boxRadius_le_carriedDiameter (one_le_two.trans hΛ)
+    (hF.geomSize_le W hW.1) m
+  rw [hm] at hside
+  -- the radius `R` of the box: `2 R ≤ L^{n+1}`, which is less than the period by two at least
+  obtain ⟨R, hR⟩ : ∃ R, R = #W.2.domain * (Z.setting.cubeSystem.groupGrid
+      (Nat.le_of_succ_le hn) W.1).side + 8 * Z.setting.cubeSystem.M := ⟨_, rfl⟩
+  rw [← hR] at hside
+  have hη₀ : 0 < Z.scales.spacing 0 / Z.scales.spacing (n + 1) :=
+    div_pos (Z.scales.spacing_pos _) (Z.scales.spacing_pos _)
+  have hRL : 2 * R ≤ L ^ (n + 1) := by
+    have h₁ : 2 * (R : ℝ) * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)) ≤ 1 := by
+      linarith only [hside, hδ]
+    rw [Scales.spacing_zero_div_spacing, ← div_eq_mul_inv, div_le_one (by
+      have := Z.scales.L_pos; positivity)] at h₁
+    exact_mod_cast h₁
+  have hRn : 2 * R + 1 < Z.scales.size := by
+    have h₁ : L ^ (n + 1) ≤ L ^ (Z.scales.mT + Z.scales.k) :=
+      Nat.pow_le_pow_right Z.scales.L_pos (hn.trans (Nat.le_add_left _ _))
+    have h₂ : 1 < L ^ (n + 1) := Nat.one_lt_pow (Nat.succ_ne_zero n) Z.scales.one_lt_L
+    change _ < 2 * L ^ (Z.scales.mT + Z.scales.k)
+    omega
+  obtain ⟨y, hXB, hXb, hx₀⟩ := W.2.toInsertionGroup.exists_ballBox (hF.isConnected_domain W hW.1)
+    (Nat.mul_pos (by norm_num) (pow_pos Z.scales.L_pos _)) hR hRn
+  -- the gauge on the box, at a transform of the trivial configuration and of a background
+  obtain ⟨v, ζ, hU⟩ : ∃ (v : GaugeTransform G.carrier Z.scales.size) (ζ : Form1 N Z.scales.size),
+      (ballBox y R hRn).IsSlowGauge G (v • V).toConfig ζ
+        (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)))
+        (b * (Z.scales.spacing 0 / Z.scales.spacing (n + 1)) ^ 2) := by
+    obtain ⟨w, h | ⟨x, hx, h⟩⟩ := hV
+    · obtain rfl : V = w • 1 := congrArg Prod.fst h
+      refine ⟨w⁻¹, 0, ?_⟩
+      rw [inv_smul_smul, GField.toConfig_one]
+      exact LatticeBox.isSlowGauge_one _ G (by positivity) (by positivity)
+    · obtain rfl : V = w • D.newTerm.backgroundField x := congrArg Prod.fst h
+      obtain ⟨v, ζ, hU⟩ := hgauge hg Z ⟨n + 1, hn, Nat.le_add_left _ _, D.newIndex, x, hx⟩ hℓ y R
+        hRL hRn
+      refine ⟨v * w⁻¹, ζ, ?_⟩
+      rw [mul_smul, inv_smul_smul]
+      exact hU
+  refine ⟨v, ballBox y R hRn, ζ, hXB, hXb, hx₀, ?_, hU⟩
+  simpa only [ballBox, Nat.cast_mul, Nat.cast_ofNat] using hside
 
 /-- The gauge and path steps of [WL] `prop:one-carried`(ii), `eq:reduced-datum`, from the gauge
 `eventually_exists_isSlowGauge`.

@@ -13,8 +13,10 @@ import CoreLean.WilsonLoop.Proof.DressedLoopTail
   of the next step. It gives summability and the estimate for every subset of the tail.
 * `ParameterConstants.TubeSetting.tsum_carriedTail_runBounds_le` measures this sum in
   the units of the next step, with contraction factor `L⁻¹ (1 + β₀)⁸`.
-* `tsum_carriedTail_add_made_le` adds the new groups, including an operation contribution.
-  `deviation_recursion_le` gives the uniform constant starting from the empty family of groups.
+* `tsum_carriedTail_add_made_le` preserves `Cχ` when the new groups, including any operation
+  contribution, satisfy the bound with constant `Cχ / 2`. `Cχ_mul_tailUnit` rewrites the
+  result in the form of the tail clause of `runBounds`.
+* `deviation_recursion_le` gives the uniform constant starting from the empty family of groups.
 
 ## Implementation notes
 
@@ -45,6 +47,18 @@ section Cover
 variable {C : CubeSystem} {γ : κ → List (Bond C.size)} {t : CoreTerm C G k}
   {F : DressedLoopForm t γ (d := d)} {c : DressedLoopConstants Λ} {b : DressedLoopBounds}
 
+/-- Every traversal of a group at scale `L ^ m` has reach at least one, the first
+threshold of [WL] `eq:tail-clause`. -/
+theorem TermGroup.one_le_stepReachIndex {hk : k ≤ C.k} (W : TermGroup C γ hk)
+    {m : ℕ} {𝔫 : κ × ℕ} (h : 𝔫 ∈ W.2.traversalsAt (C.L ^ m)) :
+    1 ≤ W.stepReachIndex (C.L ^ m) 𝔫 := by
+  have hR : 0 < boxConstant * C.M * C.L ^ m := by
+    have := C.L_pos
+    unfold boxConstant CubeSystem.M
+    positivity
+  exact (W.2.stepReachIndex_spec
+    (InsertionGroup.traversalSites_nonempty_of_mem_traversalsAt h) hR).1
+
 namespace DressedLoopForm
 
 /-- The old deviation groups counted in [WL] `eq:contraction-first`, before restricting
@@ -66,13 +80,7 @@ theorem carriedTail_one (F : DressedLoopForm t γ (d := d)) (𝔫 : κ × ℕ) :
     F.carriedTail 𝔫 1 =
       {W | F.IsDeviationSpecies W ∧ 𝔫 ∈ W.2.traversalsAt (C.L ^ (k + 1))} := by
   ext W
-  refine ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, ?_⟩⟩
-  have hR : 0 < boxConstant * C.M * C.L ^ (k + 1) := by
-    have := C.L_pos
-    unfold boxConstant CubeSystem.M
-    positivity
-  exact (W.2.stepReachIndex_spec
-    (InsertionGroup.traversalSites_nonempty_of_mem_traversalsAt h.2) hR).1
+  exact ⟨fun h ↦ ⟨h.1, h.2.1⟩, fun h ↦ ⟨h.1, h.2, W.one_le_stepReachIndex h.2⟩⟩
 
 /-- [WL] `eq:contraction-first` in the units of the preceding step. Take `A` to be
 the full tail or any subfamily, for example the groups untouched by the step. -/
@@ -167,6 +175,16 @@ theorem tailUnit_nonneg (S : PC.TubeSetting) (c : DressedRunConstants Λ PC.A₁
   exact mul_nonneg (mul_nonneg (S.rhoTilde_nonneg c.params x hk) (sq_nonneg _))
     (tailSum_nonneg _ _)
 
+variable (E) in
+/-- [WL] `eq:tail-clause` with constant `Cχ`, in the form used by
+`DressedLoopForm.IsDressed.tsum_tailCoeff_le` for the bounds of a run. -/
+theorem Cχ_mul_tailUnit {r : ℕ} :
+    c.Cχ * S.tailUnit c x k r =
+      (S.runBounds c x E k).devCoeff * ((S.cubeSystem.L ^ k : ℕ) : ℝ) ^ 2 *
+        tailSum c.tailRate r := by
+  rw [cubeSystem_L, Nat.cast_pow, runBounds_devCoeff, mul_div_assoc, tailUnit, rhoTilde]
+  ring
+
 /-- [WL] `eq:contraction-first` and `eq:rho-ratio` in the units of step `k + 1`.
 The factor `L` counting subtraversals cancels one of the two powers of the scale. -/
 theorem tsum_carriedTail_runBounds_le
@@ -191,35 +209,30 @@ theorem tsum_carriedTail_runBounds_le
   field_simp
   ring
 
-/-- [WL] `eq:deviation-recursion`, `eq:recursion-fixed-point`. Add the untouched groups
-to the new ones at the same traversal and threshold. Their summability and bound are assumed here
-(expected from `eq:new-tail` with the allowance `R` of `sec:large-field-step`, zero
-without an operation).
-The two families may have different index types. -/
+/-- [WL] `eq:deviation-recursion`, `eq:recursion-fixed-point`. The disjoint sum of the
+carried and made groups at a traversal and threshold satisfies the tail bound with the
+same constant `Cχ`. Summability and the bound with constant `Cχ / 2` are assumed here for
+all made groups together (expected from `eq:new-tail` and `sec:large-field-step`, including
+any groups made by the operation). -/
 theorem tsum_carriedTail_add_made_le
     [Fintype κ] (h : F.IsDressed π c.toDressedLoopConstants (S.runBounds c x E k) a hG)
     (hx : S.tube.IsHistory S.K (k + 1) x) (hPC : PC.toConstructionExponents.IsStageZero)
-    (hk : k + 1 ≤ S.k) (hL : 12 ≤ L)
-    {B R : ℝ} (hχ : c.Cχ ≤ 2 * (B + R))
-    (𝔫 : κ × ℕ) {r : ℕ} (hr : 1 ≤ r)
-    {A : κ × ℕ → ℕ → Set (TermGroup S.cubeSystem γ t.label.ord_le)}
-    (hA : A 𝔫 r ⊆ F.carriedTail 𝔫 r)
-    {ι : Type*} {made : κ × ℕ → ℕ → Set ι} {w : ι → ℝ}
-    (hs : Summable ((made 𝔫 r).indicator w))
-    (hm : ∑' i, (made 𝔫 r).indicator w i ≤ (B + R) * S.tailUnit c x (k + 1) r) :
-    Summable (Sum.elim ((A 𝔫 r).indicator (F.tailCoeff c.toDressedLoopConstants))
-      ((made 𝔫 r).indicator w)) ∧
-    ∑' i, Sum.elim ((A 𝔫 r).indicator (F.tailCoeff c.toDressedLoopConstants))
-        ((made 𝔫 r).indicator w) i ≤ 2 * (B + R) * S.tailUnit c x (k + 1) r := by
+    (hk : k + 1 ≤ S.k) (hL : 12 ≤ L) (𝔫 : κ × ℕ) {r : ℕ} (hr : 1 ≤ r)
+    {A : Set (TermGroup S.cubeSystem γ t.label.ord_le)} (hA : A ⊆ F.carriedTail 𝔫 r)
+    {ι : Type*} {made : Set ι} {w : ι → ℝ} (hs : Summable (made.indicator w))
+    (hm : ∑' i, made.indicator w i ≤ c.Cχ / 2 * S.tailUnit c x (k + 1) r) :
+    Summable (Sum.elim (A.indicator (F.tailCoeff c.toDressedLoopConstants)) (made.indicator w)) ∧
+    ∑' i, Sum.elim (A.indicator (F.tailCoeff c.toDressedLoopConstants)) (made.indicator w) i ≤
+      c.Cχ * S.tailUnit c x (k + 1) r := by
   obtain ⟨hsc, hc⟩ := tsum_carriedTail_runBounds_le h hx hPC.q₀_pos.le hk 𝔫 hr hA
   have hsum := HasSum.sum (f := Sum.elim
-    ((A 𝔫 r).indicator (F.tailCoeff c.toDressedLoopConstants)) ((made 𝔫 r).indicator w))
-    hsc.hasSum hs.hasSum
+    (A.indicator (F.tailCoeff c.toDressedLoopConstants)) (made.indicator w)) hsc.hasSum hs.hasSum
   refine ⟨hsum.summable, hsum.tsum_eq.le.trans ((add_le_add hc hm).trans ?_)⟩
   rw [add_comm, ← add_mul]
-  exact mul_le_mul_of_nonneg_right
-    (deviation_recursion_step le_rfl (deviation_factor_mem_Icc hPC hL) hχ
-      (by linarith [c.Cχ_nonneg])) (S.tailUnit_nonneg c x hk r)
+  refine mul_le_mul_of_nonneg_right ?_ (S.tailUnit_nonneg c x hk r)
+  have htwo := mul_div_cancel₀ c.Cχ (two_ne_zero : (2 : ℝ) ≠ 0)
+  exact (deviation_recursion_step le_rfl (deviation_factor_mem_Icc hPC hL) htwo.ge
+    (div_nonneg c.Cχ_nonneg zero_le_two)).trans_eq htwo
 
 end ParameterConstants.TubeSetting
 

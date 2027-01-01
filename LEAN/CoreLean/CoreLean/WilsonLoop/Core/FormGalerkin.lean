@@ -1,12 +1,15 @@
 module
 
 import CoreLean.CriticalSequence
+import CoreLean.GWB2c
+public import CoreLean.SFDirichletOps
 public import CoreLean.WilsonLoop.Core.DataShellGeometry
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ShellReduction
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.SummationNumbers
 import CoreLean.WilsonLoop.Core.DeterminingSet
+import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 
 /-!
 # The Galerkin error of the one-form propagators
@@ -16,14 +19,17 @@ import CoreLean.WilsonLoop.Core.DeterminingSet
 * `formGalerkinError` uses the cut average and the transpose of the corrected lift.
 * `HasCompressedFormSources` expresses the bilinear defect on the range of the
   fine compression. `HasFormGalerkinEstimates` supplies the two propagator estimates.
+* `OnLocalCubes` is the family of cubes of the two local sequences. `OnGalerkinCubes`
+  restricts it to the enlargements of Core `def:walk-cubes`(ii).
 
 ## Main statements
 
 * `formGalerkin_of_formDefect` reduces the estimate to the compressed defect sources.
-* `exists_formGalerkin_bound` gives the uniform bound on the two local sequences.
 
 ## Implementation notes
 
+The Dirichlet domains `s.dir` and `D` are proper. We use `DeltaAD` and `GsD`, whose
+inverses are taken on the forms which vanish outside them (Core `def:operators`(iii), (iv)).
 Use the determining blocks of B, with the shell number shifted down by one.
 The distance in the kernel is always that of A, also for centres outside A.
 We combine the three sources into a single site field with the product norm.
@@ -261,18 +267,19 @@ theorem pairForm1_firstLiftT (X : A₁) (g : B₁) :
   exact he _
 
 local notation "V" => firstAverage (fun _ ↦ True) logM U
-local notation "GA" => Gs S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
-local notation "GB" => Gs B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
+local notation "GA" => GsD S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
+local notation "GB" => GsD B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
 
-/-- The operator of Supplement `prop:form-galerkin`. Sites come first in a block
+/-- The operator of Supplement `prop:form-galerkin`, with the propagators `GsD` of
+the two Dirichlet domains. Sites come first in a block
 test, with the supremum over the four directions in the fibre norm. -/
 def formGalerkinError (g : Site (SequenceAverages.N0 B) → Fin 4 → Mat) :
     Site (SequenceAverages.N0 S) → Fin 4 → Mat :=
   Function.swap (Form1.restrictOn (· ∈ s.dir) (firstQ U (GB (Function.swap g))) -
     GA (s.firstLiftT U (Function.swap g)))
 
-local notation "OA" => DeltaA S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
-local notation "OB" => DeltaA B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
+local notation "OA" => DeltaAD S hG (fun _ ↦ True) logM V 1 s.dir (aC_ne S)
+local notation "OB" => DeltaAD B hG (fun _ ↦ True) logM U 1 D (aC_ne B)
 local notation "PA" => piF1 hG s.dir
 local notation "PB" => piF1 hG D
 local notation "P" => fun X ↦ Form1.restrictOn (· ∈ s.dir) (firstQ U X)
@@ -334,7 +341,7 @@ private theorem formGalerkinError_eq {β δ₀ K : ℝ} {u R}
   let g' : B₁ := Function.swap g
   have hg : PB (GB g') = GB g' := P_cinv (piF1_idem hG D) _
   obtain ⟨f, heq, hf⟩ := hdef _ hg
-  have hGB := (Gs_inverse B hG U 1 D (fun _ ↦ True) logM (aC_ne B) h.unitB g').1
+  have hGB := (GsD_inverse B hG U 1 D (fun _ ↦ True) logM (aC_ne B) h.unitB g').1
   have hpair : PA (OA (P (GB g')) - s.firstLiftT U g') = PA (s.firstLiftT U (R f)) := by
     apply sub_eq_zero.mp
     refine (pairForm1_nondegenerate (a0_pos S)).2 _ fun X ↦ ?_
@@ -351,7 +358,7 @@ private theorem formGalerkinError_eq {β δ₀ K : ℝ} {u R}
       ((congrArg (pairForm1 (aC B) (s.firstFormLift U (PA X))) hGB).trans (hproj g'))
     have hq := congrArg (fun Y ↦ pairForm1 (aC S) Y (OA (P (GB g')))) hi
     exact sub_eq_zero.mpr ((congrArg₂ (· - ·) hq htest).symm.trans hβ)
-  have hGA := (Gs_inverse S hG V 1 s.dir (fun _ ↦ True) logM (aC_ne S) h.unitA (P (GB g'))).2
+  have hGA := (GsD_inverse S hG V 1 s.dir (fun _ ↦ True) logM (aC_ne S) h.unitA (P (GB g'))).2
   rw [h.average _ hg] at hGA
   have hm (v : A₁) : GA (PA v) = GA v := cinv_P (piF1_idem hG s.dir) v
   have hh := congrArg GA hpair
@@ -485,7 +492,7 @@ theorem formGalerkin_of_formDefect {β δ₀ K : ℝ} {u R}
     · rw [Function.notMem_support.mp (mt (@hg i) hi), norm_zero]
       exact hM
   obtain ⟨f, he, hf⟩ := s.formGalerkinError_eq hG U D h hdef g
-  let A := Gs S hG (fun _ ↦ True) (fun W ↦ LogM W.val)
+  let A := GsD S hG (fun _ ↦ True) (fun W ↦ LogM W.val)
     (firstAverage (fun _ ↦ True) (fun W ↦ LogM W.val) U) 1 s.dir (aC_ne S)
   let T := LinearMap.pi fun x ↦ LinearMap.pi fun μ ↦
     LinearMap.proj x ∘ₗ LinearMap.proj μ ∘ₗ A ∘ₗ s.firstLiftT U ∘ₗ R
@@ -519,64 +526,23 @@ def OnLocalCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
     P b (s.cubeShift b hme heM hj c hj₀) U
       (s.fine.ef ⁻¹' (cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c).tgt 0)
 
-/-- The cubes for Supplement `prop:form-galerkin`, allowing every enlargement
-with smallness on the corresponding nine further layers. -/
+/-- The cubes for Supplement `prop:form-galerkin` with the enlargements of
+Core `def:walk-cubes`(ii). Smallness is tested through nine further layers. -/
 def OnGalerkinCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
     (P : ∀ {T : SeqDom} (t : T.IsLocalShift), Config N (SequenceAverages.N0 t.fine) →
       Set (Site (SequenceAverages.N0 t.fine)) → Prop) : Prop :=
-  OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun _ t U D ↦ P t U D
+  OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 → P t U D
 
-variable [CompactSpace G.carrier]
-
-/-- Analytic input to Supplement `prop:form-galerkin` at `𝖺 = 1`. Test the
-sources of `prop:form-defect` against `lem:form-lift`(ii), then apply (iii)
-and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences.
-This statement asks for every enlargement `b`, beyond the range `b ≤ 4` of
-Core `def:walk-cubes`(ii) covered by the defect estimate. -/
-theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
-    ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
-    ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧
-      OnGalerkinCubes G L m₀ e₀ d₀ α δ₀ fun t U D ↦ ∃ u R,
-        t.HasFormGalerkinEstimates hG U D δ₀ K u R ∧
-        t.HasCompressedFormSources hG U D β δ₀ K u R := by
-  sorry
-
-/-- **The propagators of the one-forms of two runs** (Supplement
-`prop:form-galerkin`). The two additional width conditions at the minimum rate
-follow from `eq:data-operator-conditions` since `δ𝓛 = δ₀`. The constant is
-chosen before the local sequences, cube and configurations. -/
-theorem exists_formGalerkin_bound (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
-    ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
-    ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ C : ℝ, 0 < C ∧
-      OnGalerkinCubes G L m₀ e₀ d₀ α δ₀ fun t U D ↦
-        HasFormGalerkinBound t hG U D β (formGalerkinRate δ₀) C := by
-  obtain ⟨m₀, e₀, d₀, α, δ₀, hα, hδ, inputs⟩ := exists_formGalerkin_inputs hG L hodd hL
-  refine ⟨m₀, e₀, d₀, α, δ₀, hα, hδ, ?_⟩
-  intro β hβ
-  obtain ⟨K, hK, hc⟩ := inputs β hβ
-  have hr : formGalerkinRate δ₀ = δ₀ / 81 := min_eq_left (by linarith [hδ.1])
-  have hp : 0 < formGalerkinRate δ₀ := by rw [hr]; exact div_pos hδ.1 (by norm_num)
-  have hc1 := summationC1_pos (show 1 ≤ L by omega) (α := 1 / 3)
-    (δ := formGalerkinRate δ₀) (by positivity)
-  refine ⟨formGalerkinConst L β (formGalerkinRate δ₀) K, ?_, ?_⟩
-  · unfold formGalerkinConst
-    positivity
-  intro S hSL s e m b hme heM j hj hj₀ c U hm he hd ht hw hlog hu hv
-  obtain ⟨u, R, ha, hs⟩ := hc S hSL s e m b hme heM j hj hj₀ c U hm he hd ht hw hlog hu hv
-  let T := (cubeSpec S e m b hme heM j hj c).toSeqDom
-  have hTL : T.L = L := hSL
-  have hRM : T.toContSeq.RM = (L : ℝ) ^ e := by
-    change ((S.L ^ (e - m) * S.L ^ m : ℕ) : ℝ) = _
-    rw [← pow_add, Nat.sub_add_cancel (by omega : m ≤ e), hSL, Nat.cast_pow]
-  have hw' : summationR1 T.L (1 / 3) (formGalerkinRate δ₀) ≤ T.toContSeq.RM := by
-    rw [hRM, hTL, hr]
-    exact (le_max_right _ _).trans hw
-  have hlog' : (2 + β) * log T.L ≤ 2 / 3 * formGalerkinRate δ₀ * T.toContSeq.RM := by
-    rw [hRM, hTL, hr]
-    have hl := log_nonneg (show (1 : ℝ) ≤ L by exact_mod_cast (by omega : 1 ≤ L))
-    linarith [mul_le_mul_of_nonneg_right hβ.2.le hl]
-  rw [← hTL]
-  exact formGalerkin_of_formDefect hβ hδ hK hw' hlog' ha hs
+omit [NeZero N] in
+/-- A uniform assertion on the cubes of Supplement `def:two-local-sequences`
+persists under larger size thresholds and smaller field bounds. -/
+theorem OnLocalCubes.mono {L m e d m' e' d' : ℕ} {α α' δ : ℝ} {P}
+    (h : OnLocalCubes G L m e d α δ P)
+    (hm : m ≤ m') (he : e ≤ e') (hd : d ≤ d') (hα : α' ≤ α) :
+    OnLocalCubes G L m' e' d' α' δ P := by
+  intro S hSL s e₁ m₁ b hme heM j hj hj₀ c U hm₁ he₁ hd₁ ht hw hl hu hv
+  exact h S hSL s e₁ m₁ b hme heM j hj hj₀ c U (hm.trans hm₁) (he.trans he₁)
+    (hd.trans hd₁) ht hw hl (hu.le_params hα le_rfl) (hv.le_params hα le_rfl)
 
 end WilsonLoop
 

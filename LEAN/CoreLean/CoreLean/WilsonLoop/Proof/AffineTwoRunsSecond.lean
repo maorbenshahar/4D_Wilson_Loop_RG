@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.CellIdentitySecond
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 
 /-!
 # Infinite-volume cell cancellation for the second family
@@ -85,6 +86,10 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL
         (C.spacing 0) b o F F' X = H X) ∧
       HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
+  -- [WL] `lem:infinite-volume`(ii): gives `hag` for the first family only;
+  -- for the second the comparison is on the open classes.
+  have _ := @StepFrame.FamiliesAgree.agreeOnSmallDomains
+  have _ := @StepFrame.FamiliesAgree.regularC_eq_of_smallIn
   have hL' : 28 ≤ C.L := (by norm_num : 28 ≤ 49).trans hL
   -- the pairs near the trivial one lie in the classes over the gauge field `1`
   have hD : ∀ m, ∀ X ∈ Cubes.domains ((T m).pi (j + 1) hj).num,

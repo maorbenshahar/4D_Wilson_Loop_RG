@@ -191,11 +191,11 @@ theorem exists_normA_solutionAt_sub_solutionAt_le :
         T.normA ((T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟) 𝔣).val -
           (T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟') 𝔣').val) ≤
             C * (T.normData Yc σ (𝔟 - 𝔟') + T.normA (𝔣 - 𝔣').val) := by
-  rcases isEmpty_or_nonempty {T : TwoRunStep hG ν // ∃ Yc σ s, T.IsParameter Yc σ s} with h₀ | h₀
-  · exact ⟨1, one_pos, 0, le_rfl, fun T Yc σ s hs ↦ (h₀.false ⟨T, Yc, σ, s, hs⟩).elim⟩
-  obtain ⟨T₀, Yc₀, σ₀, s₀, hs₀⟩ := h₀
-  have ha : 0 < ν.a₅ := T₀.numA.a₅_eq ▸ hs₀.isDefinedAtA.a₅_pos
-  have hC : 0 ≤ ν.C₁₉ := T₀.numA.C₁₉_eq ▸ T₀.famA.hC
+  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h₀ | h
+  · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (h₀.false T).elim⟩
+  obtain ⟨T₀⟩ := h
+  have ha := T₀.a₅_pos
+  have hC := T₀.C₁₉_nonneg
   set E := ν.C₁₉ * Real.exp (16 * ν.κfam) with hE
   have hE₀ : 0 ≤ E := by positivity
   -- the threshold `c = a₅ / (8(E + 1))` makes the data and the source terms small

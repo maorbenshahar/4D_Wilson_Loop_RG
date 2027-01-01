@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.FormDefectAveraging
-public import CoreLean.WilsonLoop.Core.FormDefectCurl
+public import CoreLean.WilsonLoop.Core.FormDefectCurlSources
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.GWB2c
 import CoreLean.WilsonLoop.Core.CurvatureTerm
@@ -23,6 +23,7 @@ import CoreLean.WilsonLoop.Core.LocalCubeMargin
 
 Supplement `prop:form-defect`, `def:two-local-sequences`, [WL] `eq:defect-sources`.
 Run B supplies the blocks. Run A supplies the extended distance in the gauge-fixing norm.
+The Dirichlet domains are proper, so we use `DeltaAD` and `RsD` (Core `def:operators`(iii), (iv)).
 -/
 
 @[expose] public section
@@ -98,6 +99,14 @@ theorem localFormNorm_nonneg (y : BlocksB) : 0 ≤ localFormNorm S U β A y := b
   have := SeqDom.sp_pos (k := S.k) S.Lpos (S.toDomSeq.sc y)
   exact add_nonneg (supOn_nonneg fun _ ↦ by positivity) holderNormOn_nonneg
 
+/-- The local shell norm of a form, [WL] `eq:shell-norm`, is a majorant on the sites read by
+the block. -/
+theorem isShellMajorant_localFormNorm (y : BlocksB) :
+    IsShellMajorant S U β A y (localFormNorm S U β A y) where
+  value μ _ hz := norm_le_mul_shellNorm1 S U β A _ hz μ
+  gradient q _ hz := norm_gradU_le_shellNorm1 S U β A _ hz q
+  holder q _ hx _ hz hne hd _ hγ := norm_sub_le_shellNorm1 S U β A _ hx hz q hne hd hγ
+
 /-- The gauge-fixing majorant of Supplement `prop:form-defect`. Use the extended
 distance of A on the determining blocks of B, as in [WL] `lem:shell-reduction`. -/
 def gaugeFormNorm {T : SeqDom} (s : T.IsLocalShift) (V : Config N (SequenceAverages.N0 s.fine))
@@ -169,11 +178,13 @@ local notation "B₁" => Form1 N (SequenceAverages.N0 s.fine)
 local notation "V" => firstAverage (fun _ ↦ True) logM U
 local notation "a" => aC s.fine
 
-/-- The bilinear defect β of Supplement `prop:form-defect`. -/
+/-- The bilinear defect β of Supplement `prop:form-defect`. Both operators are those of
+Core `def:operators`(iv) with the inverses taken on the forms which vanish outside the
+Dirichlet domain. -/
 def formDefect (F A : B₁) : ℂ :=
   pairForm1 (aC S) (s.restrictQ U F)
-      (DeltaA S hG (fun _ ↦ True) logM V aa s.dir (aC_ne S) (s.restrictQ U A)) -
-    pairForm1 a F (DeltaA s.fine hG (fun _ ↦ True) logM U aa D (aC_ne s.fine) A)
+      (DeltaAD S hG (fun _ ↦ True) logM V aa s.dir (aC_ne S) (s.restrictQ U A)) -
+    pairForm1 a F (DeltaAD s.fine hG (fun _ ↦ True) logM U aa D (aC_ne s.fine) A)
 
 /-- The two source fields for an action or averaging term in Supplement `prop:form-defect`. -/
 def HasActionSources (B : B₁ → B₁ → ℂ) : Prop :=
@@ -212,18 +223,18 @@ def curvaturePart (F A : B₁) : ℂ :=
 /-- The gauge-fixing term of Supplement `eq:gauge-fixing-split-core`. -/
 def gaugeFixingPart (F A : B₁) : ℂ :=
   pairForm0 (aC S) (Ds1 (aC S) V (s.restrictQ U F))
-      (Rs S hG (fun _ ↦ True) logM V aa s.dir (Ds1 (aC S) V (s.restrictQ U A))) -
-    pairForm0 a (Ds1 a U F) (Rs s.fine hG (fun _ ↦ True) logM U aa D (Ds1 a U A))
+      (RsD S hG (fun _ ↦ True) logM V aa s.dir (Ds1 (aC S) V (s.restrictQ U A))) -
+    pairForm0 a (Ds1 a U F) (RsD s.fine hG (fun _ ↦ True) logM U aa D (Ds1 a U A))
 
-private theorem pair_DeltaA (T : SeqDom) (W : Config N (SequenceAverages.N0 T))
+private theorem pair_DeltaAD (T : SeqDom) (W : Config N (SequenceAverages.N0 T))
     (E : Set (Site (SequenceAverages.N0 T))) (F A : Form1 N (SequenceAverages.N0 T)) :
-    pairForm1 (aC T) F (DeltaA T hG (fun _ ↦ True) logM W aa E (aC_ne T) A) =
+    pairForm1 (aC T) F (DeltaAD T hG (fun _ ↦ True) logM W aa E (aC_ne T) A) =
       pair2 (aC T) (D1 (aC T) W F) (D1 (aC T) W A) +
       pairForm1 (aC T) F (hessOp' (aC T) hG W A) +
       pairForm0 (aC T) (Ds1 (aC T) W F)
-        (Rs T hG (fun _ ↦ True) logM W aa E (Ds1 (aC T) W A)) +
+        (RsD T hG (fun _ ↦ True) logM W aa E (Ds1 (aC T) W A)) +
       pairForm1 (aC T) F (constraintOp T (fun _ ↦ True) logM W aa A) := by
-  rw [DeltaA, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
+  rw [DeltaAD, LinearMap.add_apply, LinearMap.add_apply, map_add, map_add,
     LinearMap.comp_apply, pairForm1_symm _ F (D0L _ _ _), D0L_transpose, wpair_symm]
   change pairForm1 (aC T) F (Ds2 _ W (D1 _ W A) + hessOp' _ hG W A) + _ + _ = _
   rw [map_add, pairForm1_apply, ← pair2_D1 _ _ _ _ (fun μ ν _ ↦ D1_antisymm _ _ _ μ ν)]
@@ -234,8 +245,8 @@ theorem formDefect_eq (F A : B₁) :
     s.formDefect U D hG aa F A =
       s.averagingPart U aa F A + s.curlPart U F A + s.curvaturePart U hG F A +
         s.gaugeFixingPart U D hG aa F A := by
-  rw [formDefect, pair_DeltaA, pair_DeltaA, averagingPart, curlPart, curvaturePart, gaugeFixingPart,
-    add_sub_add_comm, add_sub_add_comm, add_sub_add_comm, add_comm]
+  rw [formDefect, pair_DeltaAD, pair_DeltaAD, averagingPart, curlPart, curvaturePart,
+    gaugeFixingPart, add_sub_add_comm, add_sub_add_comm, add_sub_add_comm, add_comm]
   simp only [add_assoc]
   rfl
 
@@ -437,21 +448,28 @@ theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ)
   change 3 * sp S.L s.fine.k 1 ≤ 10 * sp S.L s.fine.k (j + 2)
   linarith
 
-/-- Supplement `prop:form-defect`. The interior Hölder estimate and the shell bounds
-for the transposed remainder and boundary source remain open. -/
+/-- The curl part of Supplement `prop:form-defect` in the local shell norm. The constant of the
+proof does not depend on `β`, and the size conditions of `OnLocalCubes` are not used. -/
 theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ)
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ δ₀ : ℝ, 0 < δ₀ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasActionSources U D β C (t.curlPart U) := by
-  have _ := @curlPart_eq
-  have _ := @norm_curlSources_le
-  have _ := @curl_spacing_le
-  have _ := @norm_gradU_le_shellNorm1
-  have _ := @norm_sub_le_shellNorm1
-  have _ := @pair2_eq_sum_gradU
-  have _ := @exists_norm_QstepT_Ds2_sub_Ds2_Q2stepT_le
-  sorry
+  obtain ⟨α, C, hα, hC, H⟩ := exists_curlSources_of_margin N ((L - 1) / 2) (by omega)
+  refine ⟨0, 0, 0, α, hα, fun β hβ ↦ ⟨C, hC, fun _ _ ↦ ?_⟩⟩
+  intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _ A _
+  subst hSL
+  have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
+    rw [← pow_add]
+    exact Nat.le_self_pow (by omega) _
+  obtain ⟨t, v, hpair, hbound⟩ := H β hβ (cubeSpec S e m b hme heM j hj c).toSeqDom rfl
+    (s.cubeShift b hme heM hj c hj₀) (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep
+    G (j + 1) _ U (by omega) hs (s.cubeShift_sc_le b hme heM hj c hj₀)
+    (s.cubeShift_margin b hme heM hj c hj₀) A
+  refine ⟨t, v, fun F _ ↦ hpair F, fun y x hx μ ν ρ ↦ ?_⟩
+  rw [Pi.zero_apply, norm_zero, zero_add]
+  exact hbound y y.2 _ (localFormNorm_nonneg _ _ _ _ y)
+    (isShellMajorant_localFormNorm _ _ _ _ y) x hx μ ν ρ
 
 /-- Supplement `lem:curvature-term`. Passing to the projected Hessian on cut bonds
 for the 𝔤ᶜ-valued tests and fields of `prop:form-defect` remains open. -/
@@ -532,9 +550,8 @@ theorem exists_formDefect_sources
   exact hasFormDefectSources_of_parts t U _ hG aa β δ ha' hc ht' hg (by positivity) hH.le
 
 /-- The defect input at `aa = 1` for Supplement `prop:form-galerkin`, valid
-at any smaller positive common rate. This covers only `b ≤ 4` as in Core
-`def:walk-cubes`(ii), while `exists_formGalerkin_inputs` asks for every enlargement.
-The compressed pairing and the propagator estimates still need to be supplied. -/
+at any smaller positive common rate, on the enlargements `b ≤ 4` of Core
+`def:walk-cubes`(ii). -/
 theorem exists_formDefect_sources_for_galerkin
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧

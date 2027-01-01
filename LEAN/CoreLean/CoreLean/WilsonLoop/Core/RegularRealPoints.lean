@@ -16,6 +16,7 @@ it are controlled by Supplement `lem:change-of-base`.
 ## Main definitions
 
 * `RegularConditions`: the conditions `eq:regular-conditions` on the constants.
+* `BaseForms.toSecondEntryForms`: the forms `(K, ψ, p)` of the second entry of a pair.
 * `BaseForms.atCfg`: the forms `𝔰'' = (K, ψ, p'')` of a pair read at its configuration, with
   `p'' = p + (D^*_U - D^*_{U'})K + (D_U - D_{U'})ψ`.
 
@@ -233,6 +234,11 @@ section AtCfg
 open Lattices SequenceAverages PairConcrete
 
 variable {S : SeqDom}
+
+/-- The three forms `(K, ψ, p)` of the second entry of a pair (Core `def:local-divergence-form`). -/
+def BaseForms.toSecondEntryForms (F : BaseForms N S) :
+    SecondEntryForms N (SequenceAverages.N0 S) :=
+  ⟨F.K, F.ψ, F.p⟩
 
 /-- **The forms `𝔰'' = (K, ψ, p'')` of a pair read at its configuration** (Supplement
 `lem:regular-real-points`): with `U' = e^{ia₀A'}U`,

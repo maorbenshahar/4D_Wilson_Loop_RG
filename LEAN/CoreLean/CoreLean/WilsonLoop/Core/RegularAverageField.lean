@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GradientAverage
+public import CoreLean.WilsonLoop.Core.GradientMean
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
 public import CoreLean.WilsonLoop.Core.TwoRunFields
@@ -262,7 +263,14 @@ def RegularAverageFieldHolderBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c
 `c ∈ (0, 1]` exist, depending on `L` and `G` only. -/
 theorem exists_regularAverageFieldHolderBounds [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
-    ∃ C c : ℝ, 1 ≤ C ∧ c ∈ Ioc (0 : ℝ) 1 ∧ RegularAverageFieldHolderBounds G L C c := sorry
+    ∃ C c : ℝ, 1 ≤ C ∧ c ∈ Ioc (0 : ℝ) 1 ∧ RegularAverageFieldHolderBounds G L C c := by
+  -- Supplement `lem:regular-averages` (ii). Compare the gradient with the staircase mean
+  -- in a local gauge, then combine its Hölder bound with the estimate of the error.
+  have _ := @MultiscaleAverages.Dfw_Qstep_one_eq_gradMean
+  have _ := @MultiscaleAverages.gradMean_gauge_of_eqOnBondsOf
+  have _ := @MultiscaleAverages.norm_gradMean_le
+  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_gradMean
+  sorry
 
 /-- **Supplement `lem:regular-averages`(ii)**: the numbers `C ≥ 1`, `c ∈ (0, 1]` exist, depending
 on `L` and `G` only. -/
