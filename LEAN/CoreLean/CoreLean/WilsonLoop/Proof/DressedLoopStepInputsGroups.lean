@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 import CoreLean.WilsonLoop.Proof.GroupInsertion
@@ -694,6 +695,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
   have _ := @RunData.oldComponents_eq_of_label_eq_of_freshMarks_eq
   have _ := @RunData.fresh_eq_of_retainedKey_eq
   have _ := @IsRunData.oldComponents_retainedMarks
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_joint_law
   trivial
 
 /-! ## Inputs to the inductive step -/
