@@ -61,6 +61,7 @@ public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
+import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
@@ -443,6 +444,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   -- `P` and the constants `C`; if `e₀ ≤ C.m`, their inequalities with `δ̄_n` and the Cauchy radius
   -- hold for all small `γ`; to be used at `r = P.r`
   have _ := @PreCouplingConstants.exists_eventually_comparisonGaugeData
+  -- the clause `perInsertion_le` of the new form for one deviation group made at the step, at a
+  -- field of the support of a flat term of a chain run: the background, its regularity and the
+  -- outer variables are those of the run, and the coefficient is that of `eq:new-per-insertion`
+  have _ := @ParameterConstants.ChainRunSetting.TermField.perInsertion_le_of_madeSize.{0}
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
