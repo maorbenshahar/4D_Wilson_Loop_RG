@@ -3,6 +3,8 @@ module
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
+import CoreLean.WilsonLoop.Core.ParameterGradientFormula
+import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -16,6 +18,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
+import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 
@@ -132,10 +135,18 @@ theorem exists_hasGradientSources (hGc : IsClosed G.mats) (hν : ν.IsLinearisin
       T.IsParameter Yc σ s → (∀ c ∈ σ, (s c).im = 0) →
       ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine),
         (∀ μ x, A' μ x ∈ G.lie) → T.normB A' ≤ r → T.HasGradientSources Yc σ s A' := by
-  -- In run B the function `𝖣` is that of the triple, so upstream's gradient formula applies.
+  by_cases hconn : IsConnected (G.carrier : Set Matˣ)
+  · obtain ⟨c, hc, H⟩ := exists_hasGradientSources_of_isLinearising hG hGc hconn hν
+    refine ⟨c, hc, fun T hT Yc σ s hs _ A' hA' ↦ ?_⟩
+    exact H T ((le_add_of_nonneg_right T.γ_nonneg).trans hT) Yc σ s hs A'
+      (fun μ x ↦ G.lie_subset_lieC (hA' μ x))
+  -- In run B the linearising map agrees with that of the triple.
   have _ := @ParameterFamilies.linearise_eq_tripleDcan
   -- Reduce each `IsGradientSourceAt` goal to the first line of Core `eq:potential-gradients`.
   have _ := @ParameterFamilies.isGradientSourceAt_iff
+  -- Carrier links stabilize `𝔤ᶜ` in every component, including on extensions of run A.
+  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer
+  have _ := @ParameterFamilies.isGradientSourceAt_of_mem_lieCStabilizer_of_interior
   sorry
 
 variable (hG ν) in
