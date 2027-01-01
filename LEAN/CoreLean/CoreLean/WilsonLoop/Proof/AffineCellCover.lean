@@ -7,7 +7,7 @@ public import CoreLean.WilsonLoop.Core.TorusFamilyRegular
 public import CoreLean.NearDerivTrivial
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
 public import CoreLean.WilsonLoop.Proof.TorusLift
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompLeftInverse
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.CompRightInverse
 
 /-!
 # The affine Hessian on successive covering tori
@@ -32,53 +32,6 @@ open Lattices SeqDom SequenceAverages RetainedSmallField RetainedVariational Cov
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
-/-- Eventual constancy from equality on neighbouring covers (Supplement `lem:cell-identity`). -/
-theorem exists_eventually_eq_of_eventually_succ_eq {α : Type*} {u : ℕ → α}
-    (h : ∀ᶠ m in atTop, u (m + 1) = u m) : ∃ c, ∀ᶠ m in atTop, u m = c := by
-  obtain ⟨n, hn⟩ := eventually_atTop.1 h
-  exact ⟨u n, eventually_atTop.2 ⟨n, fun m hm ↦
-    Nat.le_induction rfl (fun i hi ih ↦ (hn i hi).trans ih) m hm⟩⟩
-
-section Derivatives
-
-open ContinuousLinearMap
-
-variable {𝕜 E F V : Type*} [NontriviallyNormedField 𝕜]
-  [NormedAddCommGroup E] [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-  [NormedAddCommGroup V] [NormedSpace 𝕜 V] {L : E →L[𝕜] F} {P : F →L[𝕜] E}
-
--- A right inverse detects failure of differentiability as well. Lean then sets both
--- derivatives to zero. This matters here since the two chart dimensions differ.
-private theorem fderiv_comp_of_rightInverse (h : Function.RightInverse P L)
-    (f : F → V) (x : E) :
-    fderiv 𝕜 (f ∘ L) x = (fderiv 𝕜 f (L x)).comp L := by
-  by_cases hf : DifferentiableAt 𝕜 f (L x)
-  · exact (hf.hasFDerivAt.comp x L.hasFDerivAt).fderiv
-  have hn : ¬ DifferentiableAt 𝕜 (f ∘ L) x := by
-    intro hd
-    have ht : DifferentiableAt 𝕜 (fun y ↦ x + P (y - L x)) (L x) := by fun_prop
-    have hc := (show DifferentiableAt 𝕜 (f ∘ L) (x + P (L x - L x)) by
-      simpa using hd).comp (L x) ht
-    apply hf
-    simpa [Function.comp_def, h _] using hc
-  rw [fderiv_zero_of_not_differentiableAt hn, fderiv_zero_of_not_differentiableAt hf, zero_comp]
-
-private theorem second_comp_of_rightInverse (h : Function.RightInverse P L)
-    {g : E → V} {f : F → V} (he : g =ᶠ[𝓝 0] f ∘ L) (u v : E) :
-    fderiv 𝕜 (fderiv 𝕜 g) 0 u v = fderiv 𝕜 (fderiv 𝕜 f) 0 (L u) (L v) := by
-  let B := (compL 𝕜 E F V).flip L
-  have hb : Function.LeftInverse (compL 𝕜 F E V |>.flip P) B := by
-    intro A
-    ext y
-    exact congrArg A (h y)
-  have hd : fderiv 𝕜 (f ∘ L) = B ∘ (fderiv 𝕜 f ∘ L) :=
-    funext (fderiv_comp_of_rightInverse h f)
-  rw [he.fderiv.fderiv_eq (𝕜 := 𝕜), hd, comp_fderiv_of_leftInverse hb,
-    fderiv_comp_of_rightInverse h, map_zero]
-  rfl
-
-end Derivatives
-
 variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : CubeSystem}
 
 omit [CompactSpace G.carrier] [ConnectedSpace G.carrier] in
@@ -98,7 +51,12 @@ private theorem replace_entry {S : SeqDom} {hG : G.LieInput}
   exact ⟨U, A, { h with second_mem := hj, second_size := hs }⟩
 
 /-- The chart about the trivial pair takes values in the space on the frame's
-reference sequence (Core `prop:space-stability`(ii), Supplement `lem:cell-identity`). -/
+reference sequence (Core `prop:space-stability`(ii), Supplement `lem:cell-identity`).
+
+The proof repeats the steps of `exists_mem_pairSpace_of_isFieldOfSize` for the space
+`pairSpace₂ Φ.Q₀`. With the condition `PairGridGood` on the numbers the statement would follow
+from that theorem through `exists_pairOnEquiv_mem_pairSpace`; the direct proof does not need the
+condition, which `cellIdentity_infiniteVolume` does not assume. -/
 theorem StepFrame.eventually_nearChart_mem (Φ : StepFrame C G) (hL : 28 ≤ C.L)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} (hP₀ : P₀.Good)
     (hP : Φ.Pd.setting.consts.SameNumbers P₀) {α₀ α₁ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁)
@@ -197,10 +155,10 @@ private theorem dist_idx (hX : X ⊆ box b R) {x : Site n'}
   exact (cd_intCast_le _).trans (by omega)
 
 omit [NeZero n] in
-/-- On a box narrower than half the period, reduction preserves and reflects
-wall adjacency (Supplement `lem:cell-identity`). -/
-theorem cubeMap_red_of_subset (hd : n ∣ n') (hX : X ⊆ box b R)
-    (hR : 4 * (R + 1) < n) : CubeMap (red hd) (X.image fun x ↦ idx n' x) := by
+/-- On a box narrower than the period, reduction modulo the smaller period is injective, and
+preserves and reflects wall adjacency (Supplement `lem:cell-identity`). -/
+theorem cubeMap_criticalRegularPeriodReduction_of_subset (hd : n ∣ n') (hX : X ⊆ box b R)
+    (hR : 2 * R + 1 < n) : CubeMap (red hd) (X.image fun x ↦ idx n' x) := by
   have close {x y : Site n'} (hx : x ∈ X.image fun z ↦ idx n' z)
       (hy : y ∈ X.image fun z ↦ idx n' z) : dinf x y ≤ 2 * R := by
     have h := dinf_triangle x (idx n' b) y
@@ -224,6 +182,30 @@ theorem cubeMap_red_of_subset (hd : n ∣ n') (hX : X ⊆ box b R)
     exact (dinf_triangle y x _).trans_lt (by have := close hy hx; omega)
   · rintro ⟨hne, p, he⟩
     exact ⟨fun h ↦ hne (hi hx hy h), p, (congrArg _ he).trans (hw x p)⟩
+
+/-- Reduction maps the base points of a cell one to one onto those of the reduced cell, if the
+latter are not more. -/
+private theorem bijOn_pointsIn_sites {g c : CubeGrid n} {g' c' : CubeGrid n'} (hd : n ∣ n')
+    (hs : g'.side = g.side) (ht : c'.side = c.side) (x : g'.Idx)
+    (hcard : #(c.pointsIn (g.sites (red (num_dvd_num hs hd) x))) ≤ #(c'.pointsIn (g'.sites x))) :
+    Set.BijOn (red (num_dvd_num ht hd)) (c'.pointsIn (g'.sites x))
+      (c.pointsIn (g.sites (red (num_dvd_num hs hd) x))) := by
+  have hmap : Set.MapsTo (red (num_dvd_num ht hd)) (c'.pointsIn (g'.sites x))
+      (c.pointsIn (g.sites (red (num_dvd_num hs hd) x))) := by
+    intro z hz
+    apply mem_pointsIn.2
+    rw [← criticalRegularPeriodReduction_centre hd ht,
+      ← image_sites_criticalRegularPeriodReduction hd hs]
+    exact mem_image_of_mem _ (mem_pointsIn.1 hz)
+  have hinj : Set.InjOn (red (num_dvd_num ht hd)) (c'.pointsIn (g'.sites x)) := by
+    intro z hz w hw he
+    have h := injOn_unionSites_criticalRegularPeriodReduction hd hs (Y := {x}) (by simp)
+    rw [unionSites_singleton] at h
+    apply centre_injective
+    apply h (mem_pointsIn.1 hz) (mem_pointsIn.1 hw)
+    rw [criticalRegularPeriodReduction_centre hd ht, criticalRegularPeriodReduction_centre hd ht]
+    exact congrArg c.centre he
+  exact ⟨hmap, hinj, surjOn_of_injOn_of_card_le _ hmap hinj hcard⟩
 
 omit [NeZero n] in
 private theorem short_of_mem {g : CubeGrid n'} (hX : X ⊆ box b R)
@@ -436,7 +418,8 @@ private theorem mixed_cover {C' : CubeSystem} {j d : ℕ} (hj : j + 1 ≤ C.k)
       Equiv.symm_apply_apply, Equiv.symm_apply_apply] at h
     exact h
   unfold RegularFamily.mixedAffineForm
-  rw [second_comp_of_rightInverse hr he]
+  rw [he.fderiv.fderiv_eq (𝕜 := ℂ), ContinuousLinearMap.fderiv_fderiv_comp_apply_of_rightInverse hr,
+    map_zero]
   unfold L
   rw [readForms_const _ (Nat.le_of_dvd (NeZero.pos _) hd),
     readForms_const _ (Nat.le_of_dvd (NeZero.pos _) hd)]
@@ -461,7 +444,9 @@ variable (hL : 28 ≤ C.L)
 
 include hL hP₀ hP ha ha' hag ho
 
-/-- Equality on successive covers in a fixed box (Supplement `lem:cell-identity`). -/
+/-- Equality on successive covers in a fixed box (Supplement `lem:cell-identity`), for the sets in
+the box of radius `R` about the cell with `4 (R + 1)` below the number of cubes. The agreement of
+the families on small domains is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
 theorem affineCellTerm_succ_eq_of_subset
     {R : ℕ} {X : Finset (Fin 4 → ℤ)}
     (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
@@ -479,7 +464,8 @@ theorem affineCellTerm_succ_eq_of_subset
   have hs : g'.side = g.side := rfl
   have ht : c'.side = c.side := rfl
   have hdg := num_dvd_num hs hd
-  have hm := cubeMap_red_of_subset hdg (X := box b R) (Subset.refl _) hR
+  have hm := cubeMap_criticalRegularPeriodReduction_of_subset hdg (X := box b R) (Subset.refl _)
+    ((by omega : 2 * R + 1 < 4 * (R + 1)).trans hR)
   have hsub := image_subset_image (f := fun x ↦ idx g'.num x) hX
   have hb : idx g'.num b ∈ (box b R).image (fun x ↦ idx g'.num x) :=
     mem_image_of_mem _ (Fintype.mem_piFinset.2 fun μ ↦ mem_Icc.2 (by omega))
@@ -505,25 +491,12 @@ theorem affineCellTerm_succ_eq_of_subset
   let Z' := c'.pointsIn (g'.sites (idx g'.num b))
   have hZ (z : c'.Idx) (hz : z ∈ Z') : c'.centre z ∈ g'.unionSites Y' :=
     mem_unionSites.2 ((mem_sites.1 (mem_pointsIn.1 hz)).symm ▸ hy.2)
-  have hp : Set.MapsTo p Z' Z := by
-    intro z hz
-    apply mem_pointsIn.2
-    rw [← criticalRegularPeriodReduction_centre hd ht, ← red_idx hdg,
-      ← image_sites_criticalRegularPeriodReduction hd hs]
-    exact mem_image_of_mem _ (mem_pointsIn.1 hz)
-  have hi : Set.InjOn p Z' := by
-    intro z hz w hw he
-    apply centre_injective
-    apply injOn_unionSites_criticalRegularPeriodReduction hd hs (hm.inj.mono hsub)
-      (hZ z hz) (hZ w hw)
-    rw [criticalRegularPeriodReduction_centre hd ht, criticalRegularPeriodReduction_centre hd ht]
-    exact congrArg c.centre he
-  have hsur := surjOn_of_injOn_of_card_le p hp hi (by
-    unfold Z Z' c g c' g'
-    exact ((CubeSystem.card_pointsIn_pi (C := T C m) hj _).trans
+  have hp : Set.BijOn p Z' Z := by
+    have h := bijOn_pointsIn_sites (c := c) (c' := c') hd hs ht (idx g'.num b)
+    rw [red_idx hdg] at h
+    exact h (((CubeSystem.card_pointsIn_pi (C := T C m) hj _).trans
       (CubeSystem.card_pointsIn_pi (C := T C (m + 1)) hj _).symm).le)
-  refine sum_bij (fun z _ ↦ p z) (fun _ hz ↦ hp hz) (fun _ hx _ hy ↦ hi hx hy)
-    (fun _ hz ↦ (hsur hz).imp fun _ h ↦ ⟨h.1, h.2⟩) ?_
+  refine sum_nbij p hp.mapsTo hp.injOn hp.surjOn ?_
   intro z hz
   have hc : IsCover (Φ m).D₀.toSeqDom (Φ (m + 1)).D₀.toSeqDom 1 := ⟨rfl, rfl, rfl, rfl⟩
   refine mixed_cover (C := T C m) (C' := T C (m + 1)) hj hj (Φ m) (Φ (m + 1)) hc hd
@@ -548,7 +521,9 @@ theorem affineCellTerm_succ_eq_of_subset
     exact (Set.image_image (torCovT (coverMul hc)) (projR _) _).trans
       (Set.image_congr fun x _ ↦ torCovT_projR (coverMul hc) x)
 
-/-- Equality on all larger covers in a fixed box (Supplement `lem:cell-identity`). -/
+/-- Equality on all larger covers in a fixed box (Supplement `lem:cell-identity`): the threshold is
+on the smaller cover only. The agreement of the families on small domains is assumed, as in
+`affineCellTerm_succ_eq_of_subset`. -/
 theorem affineCellTerm_eq_of_le_of_subset
     {R : ℕ} {X : Finset (Fin 4 → ℤ)}
     (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}
@@ -563,7 +538,10 @@ theorem affineCellTerm_eq_of_le_of_subset
     exact Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right C.L_pos (Nat.sub_le_sub_right
       (Nat.add_le_add_right (Nat.add_le_add_left hi C.mT) C.k) _))
 
-/-- The infinite-volume affine contribution (Supplement `lem:cell-identity`). -/
+/-- There is one function `H` of the finite sets `X` of integer cube indices such that, for each
+`X`, the cell term on the cover `m` equals `H X` for all large `m` (Supplement `lem:cell-identity`,
+first paragraph of the proof). The agreement of the families of consecutive covers on small domains
+is assumed here (expected from [WL] `lem:infinite-volume`(ii)). -/
 theorem exists_eventually_affineCellTerm_eq :
     ∃ H : Finset (Fin 4 → ℤ) → ℂ, ∀ X, ∀ᶠ m in atTop,
       (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X = H X := by
@@ -577,9 +555,8 @@ theorem exists_eventually_affineCellTerm_eq :
     have : (x μ - b μ).natAbs ≤ R :=
       Finset.le_sup_of_le hx (Finset.le_sup (f := fun ν ↦ (x ν - b ν).natAbs) (mem_univ μ))
     omega
-  apply exists_eventually_eq_of_eventually_succ_eq (u := fun m ↦
-    (E m (j + 1) hj).affineCellTerm (Φ m).c.hG (C.spacing 0) b o F F' X)
-  filter_upwards [eventually_ge_atTop (4 * (R + 1))] with m hm
+  refine eventuallyConst_iff_exists_eventuallyEq.1
+    (eventuallyConst_atTop_nat.2 ⟨4 * (R + 1), fun m hm ↦ ?_⟩)
   apply affineCellTerm_succ_eq_of_subset hL hj Φ E hP₀ hP ha ha' hag b o ho F F' hX
   change 4 * (R + 1) < 2 * C.L ^ (C.mT + m + C.k - (C.eM + (j + 1)))
   have := Nat.lt_pow_self (n := C.mT + m + C.k - (C.eM + (j + 1))) C.one_lt_L
