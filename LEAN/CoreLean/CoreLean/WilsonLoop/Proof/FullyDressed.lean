@@ -34,6 +34,7 @@ to the class of [WL] and its base case.
 * `FullDressedLoopForm.IsFullyDressedAtEndpoint`: the strong class with that choice.
 * `FullDressedLoopForm.IsFullyDressedFormOf`: a form in the strong class whose value is a given
   function on the support.
+* `FullDressedLoopForm.IsEndpointFormOf`: the same value witness with the production exponent.
 * `FullDressedLoopForm.RegularPartIn`: the regular groups of a form are regular groups of another
   form, with the same data ([WL] `prop:old-regions`(ii)).
 * `CoreLean.WilsonLoop.IsFullyDressedLoop`: a function of the fields of the term which is the
@@ -85,9 +86,9 @@ to the class of [WL] and its base case.
 * **The weights `θ`.** [WL] `def:dressed-loop`(i) allows `0 ≤ θ(W) ≤ ν σ(W)/16`. In
   `sec:assembly` the construction takes the upper endpoint for all groups, including carried ones.
   Since `TaggedGroup.size` is fixed at production, this keeps the same weight in
-  `eq:generation-production` and `eq:carried-pointwise` ([WL] `prop:carried-sup`). The induction
-  and its flat witnesses use `IsFullyDressedAtEndpoint`. The bounds on `IsFullyDressed` apply to
-  arbitrary choices in the interval.
+  `eq:generation-production` and `eq:carried-pointwise` ([WL] `prop:carried-sup`). The construction
+  uses `IsEndpointFormOf` for its forms and flat witnesses. The class `IsFullyDressedFormOf`
+  allows the whole interval.
 * **Multipliers on the regular part.**  `RegularPartIn` does not compare the exponents `θ` of the
   two forms, so the transferred bounds ask for a domination of the multiplier by the exponential
   of the flat form.  For two forms with the choice of `sec:assembly` it holds with equality
@@ -396,13 +397,27 @@ theorem isFullyDressedAtEndpoint_leading (hb : (bs k).Nonneg)
 
 variable (π c bs a hG) in
 /-- **A fully dressed form of `W`** ([WL] `def:dressed-loop`, in the strong class): `F` is in the
-strong class with the production choice of `sec:assembly` and its value with the normalisation
-`κ₀` is `W` at every field of the support. -/
+strong class (`IsFullyDressed`) and its value with the normalisation `κ₀` is `W` at every field of
+the support. -/
 structure IsFullyDressedFormOf (κ₀ : ℂ) (W : t.Field → ℂ) : Prop where
-  /-- The form has the production exponent of [WL] `sec:assembly`. -/
-  isFullyDressed : F.IsFullyDressedAtEndpoint π c bs a hG
+  /-- The form is in the strong class. -/
+  isFullyDressed : F.IsFullyDressed π c bs a hG
   /-- The value of the form is `W` on the support. -/
   value_eq : ∀ x, t.integrand x ≠ 0 → W x = F.value π a hG κ₀ x
+
+variable (π c bs a hG) in
+/-- A value witness of [WL] `def:dressed-loop` with the choice of `sec:assembly`.
+Forgetting the choice preserves the form, the normalisation and the equality on the support. -/
+structure IsEndpointFormOf (κ₀ : ℂ) (W : t.Field → ℂ) : Prop
+    extends F.IsFullyDressedFormOf π c bs a hG κ₀ W where
+  /-- The construction takes the upper endpoint for each group. -/
+  hasProductionTheta : F.toDressedLoopForm.HasProductionTheta c.ν
+
+variable {F} in
+/-- Forget the value identity of an endpoint witness ([WL] `sec:assembly`). -/
+theorem IsEndpointFormOf.isFullyDressedAtEndpoint {κ₀ : ℂ} {W : t.Field → ℂ}
+    (h : F.IsEndpointFormOf π c bs a hG κ₀ W) : F.IsFullyDressedAtEndpoint π c bs a hG :=
+  ⟨h.isFullyDressed, h.hasProductionTheta⟩
 
 end
 
@@ -634,7 +649,7 @@ variable [Fintype κ] (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBou
 
 /-- **A dressed loop of the step `k` in the strong class** on the term `t`: a function of the
 fields of the term which, at every field of the support, is the value `eq:dressed-loop` of a form
-with the production choice of [WL] `sec:assembly` (`FullDressedLoopForm.IsFullyDressedFormOf`,
+with the data of the earlier steps in the strong class (`FullDressedLoopForm.IsFullyDressedFormOf`,
 for the bounds `bs j` of the steps `j ≤ k`). -/
 def IsFullyDressedLoop (W : t.Field → ℂ) : Prop :=
   ∃ F : FullDressedLoopForm t γ (d := d), F.IsFullyDressedFormOf π c bs a hG κ₀ W
