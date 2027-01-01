@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Cluster.ClusterGas
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.MultisetProd
 
 /-!
 # Rooted differences of cluster weights — a common positive majorant
@@ -48,15 +49,6 @@ public section
 namespace Multiset
 
 variable {ι R : Type*} [SeminormedCommRing R] [NormOneClass R]
-
-/-- The norm of a product is bounded by the product of bounds on its factors, including
-repetitions, as needed in Supplement `prop:dressed-loops-two-runs`. -/
-theorem norm_prod_map_le (s : Multiset ι) {x : ι → R} {h : ι → ℝ}
-    (hx : ∀ i ∈ s, ‖x i‖ ≤ h i) :
-    ‖(s.map x).prod‖ ≤ (s.map h).prod := by
-  refine le_trans ?_ (prod_map_le_prod_map₀ (fun i ↦ ‖x i‖) h (fun _ _ ↦ norm_nonneg _) hx)
-  rcases s with ⟨l⟩
-  simpa using! (l.map x).norm_prod_le
 
 /-- The product estimate of Supplement `prop:dressed-loops-two-runs`. In a telescoping
 difference we may bound the factors of the first product by `h` and those of the second

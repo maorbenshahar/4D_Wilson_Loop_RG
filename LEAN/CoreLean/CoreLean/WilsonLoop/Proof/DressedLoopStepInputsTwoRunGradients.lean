@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Core.QuadraticTransposeBound
 import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+import CoreLean.WilsonLoop.Core.TwoRunLiftTransposeSupport
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
 
 /-!
@@ -42,6 +43,9 @@ theorem twoRunInputs_quadratic : True := by
   -- Core `eq:remainder-transposes` at a difference of row currents and at `HᵀJ`.
   have _ := @TwoRunStep.exists_constraintTranspose_quadratic_le
   have _ := @TwoRunStep.exists_retainedTripleSetQuadraticOperator_le
+  -- `𝓛ᵀ` on the transposes from the rows of `Z(σ)`, where the curvature is bounded in `Y` only.
+  have _ := @TwoRunStep.exists_landauValueNorm_firstFormLiftT_le_of_support
+  have _ := @TwoRunStep.exists_dist_le_of_quadraticTranspose_ne
   trivial
 
 end CoreLean.WilsonLoop
