@@ -35,6 +35,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.GradientProducts
+import CoreLean.WilsonLoop.Core.GradientValueProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
@@ -428,6 +429,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- in `eq:moved-curvature`, and the transport of its regular part along any shortest path.
   have _ := @MovedCurvature.Bounds.curl_split
   have _ := @MovedCurvature.norm_transport_regularIncrement_sub_D1_le
+  -- For the value entry in `eq:two-run-gradients`, split off the transposes and bound
+  -- the two curvature products of `prop:two-run-gradients` and the real remainder.
+  have _ := @norm_bondProduct_apply_le
+  have _ := @ParameterFamilies.gradientValue_eq_products
+  have _ := @ParameterFamilies.norm_gradientValue_sub_transposes_le
   -- The terms of the data and of the current in `eq:parameter-residual`.
   have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
   have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
