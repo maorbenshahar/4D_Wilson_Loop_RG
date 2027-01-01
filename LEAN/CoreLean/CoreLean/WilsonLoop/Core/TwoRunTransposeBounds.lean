@@ -1,9 +1,10 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
-import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
+import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 
 /-!
 # The transposes in the value entries of the gradients of the two runs
@@ -18,14 +19,18 @@ the argument as a factor and the second with its square.
 * `ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf`: the transposes of the
   derivatives of `𝖣` and of its cubic part, at any data on the rows, and the transpose of `H`, for
   the families of one run.
+* `ParameterFamilies.exists_liftTranspose_le_layer`: the bounds by the norm of the data `HᵀW`, for
+  the families of one run and an argument which is read in `Y(σ)`.
 * `TwoRunStep.exists_value_liftTranspose_le`: run B, at an argument `A'`.
 * `TwoRunStep.exists_value_liftTranspose_le_A`: run A, at an argument which stands for `A''`.
 
 ## Implementation notes
 
-The norm of the one-form `W` to which the transposes are applied is that of the whole lattice, but
-`W` enters only through the bonds of `Z(σ)` (`ParameterFamilies.liftTranspose_congr`), so that it
-may first be cut off to them.  The argument of run A is small on the whole lattice.
+A one-form `W` in divergence form has no bound of order `-3` which is uniform in the spacing, and
+`exists_liftTranspose_le_layer` is for such `W`. In the theorems of the two runs the norm of `W` is
+that of the whole lattice, but `W` enters only through the bonds of `Z(σ)`
+(`ParameterFamilies.liftTranspose_congr`), so that it may first be cut off to them. The argument of
+run A is small on the whole lattice.
 
 ## References
 
@@ -126,7 +131,46 @@ theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν
     h.2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
       (by linarith [show 0 ≤ √N * (2 * R) by positivity]) (sq_nonneg _)) hη)⟩
 
-/-- The two bounds for the families of one run, with the constants of the numbers `ν`. -/
+/-- **The two transposes of the value entry of the gradient, for the families of one run**
+(Supplement `prop:two-run-gradients`; Core `eq:linearising-transposes`), by the norm of order `-3`
+of the data `HᵀW`, with constants which depend on the numbers `ν` only.  The argument `A'` is read
+in `Y(σ)`: it is asked to agree there with a form `X` with values in `𝔤ᶜ` and norm at most `c`. -/
+theorem ParameterFamilies.exists_liftTranspose_le_layer (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam}
+      {b b' : ℝ}, ν.IsNumbersOf E b → E.HasWalkTerms → 12 ≤ T.L →
+      ∀ {Yc : Set (Tor (ellT T.L T.mT))} {σ : Finset (Tor (ellT T.L T.mT))}
+      {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N},
+      E.IsDefinedAt Yc σ s Φ → E.IsTripleAt Yc σ s Φ b' ν.Bs ν.θ →
+      ∀ X A' : Form1 N (SequenceAverages.N0 T), (∀ μ x, X μ x ∈ G.lieC) →
+      landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ≤ c →
+      (∀ μ, ∀ x ∈ SequenceOperators.bondsOf (YSigma (S := T) m n Yc σ) μ, A' μ x = X μ x) →
+      ∀ W : Form1 N (SequenceAverages.N0 T),
+        landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) A') W) ≤
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
+            retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+              (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) ∧
+        landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
+              retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+                (retainedLieProjection (S := T) hG Y).val
+                (retainedLieProjection (S := T) hG Y).val) A') W) ≤
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ^ 2 *
+            retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+              (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) := by
+  obtain ⟨c, hc, C, hC, H⟩ := exists_constraintTranspose_le_of_isNumbersOf hν
+  refine ⟨c, hc, C, hC, fun {T m n E b b'} num hE hL Yc σ s Φ hdef htriple X A' hX hle hXA W ↦ ?_⟩
+  obtain ⟨_, ε, _, _, _, _, _, _, _, _, _, hrow, hfor⟩ := hν.out
+  obtain ⟨hb, -⟩ := hrow E Yc σ s Φ num.L_eq hE.three_le (num.ccube_eq ▸ hfor.ccube_mem) hdef
+  obtain ⟨hd, hd₃⟩ := ParameterFamilies.fderiv_linearise_congr (s := s) hE hL
+    (fun b ↦ (hb b).analytic_zero.contDiffAt)
+    ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ hXA
+  rw [hd, hd₃]
+  simp only [liftTranspose_eq]
+  exact (H num hE.three_le hdef htriple).1 X hX hle _
+
+/-- The two bounds for the families of one run, with the constants of the numbers `ν`, by
+the norm of order `-3` of `W`. -/
 private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
     (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam}

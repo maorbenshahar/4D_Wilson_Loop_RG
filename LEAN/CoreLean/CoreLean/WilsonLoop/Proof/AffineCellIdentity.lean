@@ -30,7 +30,6 @@ exponentially small sum.
 * `mem_span_realCurvatures`: the curvatures with values in `𝔤ᶜ` are combinations of real ones.
 * `tendsto_cellEnergy_onTorus`: the energy of a cell tends to zero along the covers.
 * `hasSum_of_tendsto_sum_cellLifts`: the sum over the infinite lattice as a limit along the covers.
-* `exists_hasSum_affineCellTerm_self`: the cell identity for `F' = F` with values in `𝔤`.
 * `cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`: the cell identity for families
   of either kind which agree on classes of pairs;
   `cellIdentity_infiniteVolume_of_isSmallRegular`: on the spaces `𝔘^c_j(X; α₀, α₁)`;
@@ -565,23 +564,6 @@ variable (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
   (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
 
 include hag hnr hol hbd hρ hmem
-
-/-- **The cell identity at one real curvature** (Supplement, the proof of `lem:cell-identity`(iii)):
-the case `F' = F` with values in `𝔤`. The agreement `hag` and the coefficient `hc` are assumed, as
-in `cellIdentity_infiniteVolume`. -/
-theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : ∀ μ ν, F μ ν ∈ G.lie)
-    (hs : ∀ μ ν, F ν μ = -F μ ν) :
-    ∃ H : Finset (Fin 4 → ℤ) → ℂ,
-      (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
-        (C.spacing 0) b o F F X = H X) ∧
-      HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0)) :=
-  exists_hasSum_affineCellTerm_self_of_agreeOnClasses hsimple hL hj Φ E hP₀ hd hP hmin ha ha' hκ hn
-    hδ hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho
-    (𝒮 := fun m X ↦ pairSpace₂ (Φ m).Q₀ (j + 1) X α₀ α₁)
-    (fun m _ _ ↦ (Φ m).eventually_nearChart_mem ((by norm_num : 28 ≤ 49).trans hL) hP₀
-      (hP m).sameNumbers ha ha' hj _)
-    (fun m ↦ Cover.agreeOnClasses_pairSpace_iff.2 (hag m)) hF hs
 
 omit b o ho in
 /-- **The cell identity in infinite volume for the families of either kind** (Supplement

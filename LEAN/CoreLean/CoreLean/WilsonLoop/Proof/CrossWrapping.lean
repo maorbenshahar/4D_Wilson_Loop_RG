@@ -268,22 +268,9 @@ theorem crossProduction_le (h : F.HasEnhancedProduction c p B) {D : ℕ∞}
       ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) := by
   refine h.tsum_le (P := {W | F.IsCrossSpecies W}) (expDecay_nonneg _ _)
     (fun _ hW ↦ hW.1) fun W hW hp hX hσ ↦ ?_
-  have hd := W.le_card_domain_mul_side_of_isCross hX hW.2.2 hD
-  obtain ⟨m, rfl⟩ := ENat.ne_top_iff_exists.1
-    (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hd)
-  rw [expDecay_natCast, ← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg]
-  rw [CubeSystem.pi_side, hp.1] at hd
-  have hm : (m : ℝ) ≤ #W.2.domain * ((C.M : ℝ) * (C.L : ℝ) ^ k) := by exact_mod_cast hd
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hL := C.L_pos
-  rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-  have hν' := c.ν_pos
-  calc
-    _ ≤ 7 / 16 * c.ν * m := mul_le_mul_of_nonneg_right hν (by positivity)
-    _ ≤ 7 / 16 * c.ν * (W.2.size * (C.M * (C.L : ℝ) ^ k)) :=
-      mul_le_mul_of_nonneg_left (hm.trans (mul_le_mul_of_nonneg_right hσ (by positivity)))
-        (by positivity)
-    _ = _ := (mul_assoc _ _ _).symm
+  have := c.ν_pos
+  exact W.one_le_expDecay_mul_exp_of_isCross hp hX hW.2.2 hD (by positivity) one_pos
+    (by rwa [one_mul]) (by rwa [div_one])
 
 /-- [WL] `lem:cross-wrapping`(i), second line of `eq:species-production`. -/
 theorem wrapProduction_le (h : F.HasEnhancedProduction c p B)
@@ -292,20 +279,10 @@ theorem wrapProduction_le (h : F.HasEnhancedProduction c p B)
       ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
   refine h.tsum_le (P := {W | F.IsWrappingSpecies W}) (Real.exp_pos _).le
     (fun _ hW ↦ hW.1) fun W hW hp hX hσ ↦ ?_
-  have hn := W.cellNum_le_of_not_embeds hX hW.2.2.1 hW.2.2.2
-  rw [hp.1] at hn
-  have hn' : (C.cellNum k : ℝ) ≤ 7 * boxConstant * C.M * (#W.2.domain : ℝ) := by
-    exact_mod_cast hn
-  have hM : 0 < C.M := pow_pos C.L_pos _
-  have hB : 0 < boxConstant := by norm_num [boxConstant]
-  have hν := c.ν_pos
-  rw [← Real.exp_add, Real.one_le_exp_iff, add_comm, ← sub_eq_add_neg, sub_nonneg,
-    div_le_iff₀ (by positivity)]
-  calc
-    _ ≤ c.ν / (16 * boxConstant) * (7 * boxConstant * C.M * W.2.size) :=
-      mul_le_mul hc (hn'.trans (mul_le_mul_of_nonneg_left hσ (by positivity)))
-        (by positivity) (by positivity)
-    _ = _ := by field_simp
+  have := c.ν_pos
+  refine W.one_le_exp_mul_exp_of_not_embeds hp hX hW.2.2.1 hW.2.2.2 (by positivity)
+    one_pos (by rwa [one_mul]) ?_
+  exact hc.trans_eq (by ring)
 
 /-! ### Production at earlier steps -/
 

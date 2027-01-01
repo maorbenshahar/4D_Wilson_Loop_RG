@@ -31,8 +31,9 @@ The value entry of the gradient in Supplement `eq:gradient-representation` conta
   from the forms to the data.
 * `ParameterFamilies.landauValue_constraintTranspose_fderiv_linearise_le`: the two bounds for the
   transposes of the derivatives of `𝖣` and of its cubic part, at any data on the rows.
-* `ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le`: the two bounds for `𝖣`, with
-  the lift `H`.
+* `ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le_layer`: the two bounds for `𝖣`,
+  by the norm of `HᵀW`.
+* `ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le`: the same by the norm of `W`.
 
 ## Implementation notes
 
@@ -476,6 +477,50 @@ theorem landauValue_constraintTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_
     rw [hY]
     rfl
 
+/-- **The two transposes of the value entry of the gradient, by the data `HᵀW`** (Core
+`eq:linearising-transposes`, `lem:potential-gradients`; Supplement `prop:two-run-gradients`): at a
+form `X` whose projection to `𝔤ᶜ` has norm `u < a₃`, the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)` at
+`W`, with `𝔇₃` the derivative of `𝖣 - 𝖰(P·, P·)`, are bounded in the norm of order `-3` by the norm
+of order `-3` of `HᵀW`, with the factors `u` and `u²`.  For `W` in divergence form, `HᵀW` is small
+although `W` is not (Core `eq:minimiser-transpose`).  Assumed here: the
+bounds of the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, the bounds of the operators
+with parameters (expected from Core `prop:parameter-field`), the two conditions on `a₃`, and the
+further smallness `hinv` of `u`, under which the transposed linearising equation is inverted. -/
+theorem landauValue_liftTranspose_fderiv_linearise_le_layer {ε C₂ C₃ C_Q C_K β B θ : ℝ}
+    (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hCQ : 0 ≤ C_Q) (hCK : 0 ≤ C_K) (hB : 1 ≤ B)
+    (hθ : E.θ ≤ θ)
+    (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+      RetainedTripleSetRemainderRowBounds (S := T) Φ.U b.val ε C₂ C₃ C_Q C_K)
+    (hop : RetainedTripleSetOperatorBounds hG (ZSigma E.hD m n Yc σ) Φ.U
+      (E.operators Yc σ s Φ) β B θ)
+    (hlie : ∀ A : Fine, A ∈ lieForms hG → (T.L : ℝ) * u[A] ≤ ε →
+      ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
+        retainedTripleSetRemainder (S := T) (ZSigma E.hD m n Yc σ) Φ.U A b ∈ G.lieC)
+    (hrad : E.a₃ < retainedLinearisingRadius T.L ε ((C₂ + 1) * (T.L : ℝ) ^ 2)
+      ((C₃ + 1) * (T.L : ℝ) ^ 2) (B * Real.sqrt N))
+    (hsmall : 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) * E.a₃ ≤ 1) {X : Fine}
+    (hX : u[(retainedLieProjection (S := T) hG X).val] < E.a₃)
+    (hinv : liftTransposeConst N T.L B (E.θ / 2) *
+      (remainderTransposeConst N T.L B C_K * u[(retainedLieProjection (S := T) hG X).val]) ≤ 1 / 2)
+    (W : Fine) :
+    p[E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) X) W] ≤
+        √N * (2 * remainderTransposeConst N T.L B C_K) *
+          u[(retainedLieProjection (S := T) hG X).val] *
+          retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+            (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) ∧
+      p[E.liftTranspose Yc σ s Φ (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
+          retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+            (retainedLieProjection (S := T) hG Y).val (retainedLieProjection (S := T) hG Y).val)
+            X) W] ≤
+        √N * (cubicTransposeConst N T.L B C_Q C_K ε (liftTransposeConst N T.L B (E.θ / 2))
+            (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2))) *
+          u[(retainedLieProjection (S := T) hG X).val] ^ 2 *
+          retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
+            (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) := by
+  simp only [liftTranspose_eq]
+  exact landauValue_constraintTranspose_fderiv_linearise_le hε hC₂ hC₃ hCQ hCK hB hθ hrow hop hlie
+    hrad hsmall hX hinv _
+
 /-- **The two transposes of the value entry of the gradient** (Core `eq:linearising-transposes`,
 `lem:potential-gradients`; Supplement `prop:two-run-gradients`): at a form `X` whose projection to
 `𝔤ᶜ` has norm `u < a₃`, the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)`, with `𝔇₃` the derivative of
@@ -485,7 +530,8 @@ the rows of `𝖢` and its values in `𝔤ᶜ` on the ball `L‖A‖ ≤ ε`, th
 parameters (expected from Core `prop:parameter-field`), the two conditions on `a₃`, and the further
 smallness `hinv` of `u`, under which the transposed linearising equation is inverted. -/
 theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B θ : ℝ} (hε : 0 < ε)
-    (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hCQ : 0 ≤ C_Q) (hCK : 0 ≤ C_K) (hB : 1 ≤ B) (hθ : E.θ ≤ θ)
+    (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃) (hCQ : 0 ≤ C_Q) (hCK : 0 ≤ C_K) (hB : 1 ≤ B)
+    (hθ : E.θ ≤ θ)
     (hrow : ∀ b : retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ),
       RetainedTripleSetRemainderRowBounds (S := T) Φ.U b.val ε C₂ C₃ C_Q C_K)
     (hop : RetainedTripleSetOperatorBounds hG (ZSigma E.hD m n Yc σ) Φ.U
@@ -517,12 +563,11 @@ theorem landauValue_liftTranspose_fderiv_linearise_le {ε C₂ C₃ C_Q C_K β B
   have hR := remainderTransposeConst_nonneg N T.L hB₀ hCK
   have hR₃ := cubicTransposeConst_nonneg N T.L hB₀ hCQ hCK hε.le
     (liftTransposeConst_nonneg N T.L (E.θ / 2) hB₀)
-    (by positivity : 0 ≤ 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2))
-  obtain ⟨h₁, h₂⟩ := landauValue_constraintTranspose_fderiv_linearise_le hε hC₂ hC₃ hCQ hCK hB hθ
-    hrow hop hlie hrad hsmall hX hinv
-    (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W)
-  simp only [liftTranspose_eq]
-  exact ⟨(h₁.trans (mul_le_mul_of_nonneg_left hHt (by positivity))).trans_eq (by ring),
-    (h₂.trans (mul_le_mul_of_nonneg_left hHt (by positivity))).trans_eq (by ring)⟩
+    (show 0 ≤ 2 * ((C₂ + 1) * (T.L : ℝ) ^ 2) by positivity)
+  have h := landauValue_liftTranspose_fderiv_linearise_le_layer hε hC₂ hC₃ hCQ hCK hB hθ hrow hop
+    hlie hrad hsmall hX hinv W
+  have hmul (c K u p : ℝ) : √N * c * u * (K * p) = √N * (c * K) * u * p := by ring
+  exact ⟨h.1.trans ((mul_le_mul_of_nonneg_left hHt (by positivity)).trans_eq (hmul _ _ _ _)),
+    h.2.trans ((mul_le_mul_of_nonneg_left hHt (by positivity)).trans_eq (hmul _ _ _ _))⟩
 
 end CoreLean.WilsonLoop.ParameterFamilies

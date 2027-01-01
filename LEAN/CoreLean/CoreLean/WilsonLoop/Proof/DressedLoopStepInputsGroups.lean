@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 import CoreLean.WilsonLoop.Proof.InsertionTransport
+import CoreLean.WilsonLoop.Proof.LastStepScalars
 public import CoreLean.WilsonLoop.Proof.MarkedComponentContact
 public import CoreLean.WilsonLoop.Proof.MarkedIncidence
 public import CoreLean.WilsonLoop.Proof.MarkedReferenceActivity
@@ -58,6 +59,7 @@ import CoreLean.WilsonLoop.Proof.TransportDescent
 import CoreLean.WilsonLoop.Proof.TransportFlatSubtraction
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
+import CoreLean.WilsonLoop.Proof.UpdateOldForm
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
 
 /-!
@@ -664,6 +666,18 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.IsPositiveAtFlatAverages.of_parent
   have _ := @PreCouplingConstants.eventually_exists_chain_isCommonFlatTerm
   have _ := @ChainRunSetting.IsCommonFlatTerm.lift_of_parent
+  -- `prop:old-regions`(ii): the flat witness of an old form takes the place of the old form on its
+  -- term, at the same new term, loop and normalisation.
+  have _ := @ChainRunSetting.InductiveStepData.oldForm_updateOldForm_self
+  have _ := @ChainRunSetting.InductiveStepData.oldForm_updateOldForm_of_ne
+  have _ := @ChainRunSetting.InductiveStepData.newTerm_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.newLoop_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.newNormalisation_updateOldForm
+  have _ := @ChainRunSetting.InductiveStepData.recoveredStepFactor_updateOldForm
+  -- `eq:scalar-bounds`, `eq:step-identity`: the scalars of the last step of a form.
+  have _ := @FullDressedLoopForm.IsLastScalarBound.zero.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars.{0}
+  have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
   trivial
 
 /-! ## Inputs to the inductive step -/
