@@ -196,7 +196,7 @@ theorem a0_fine_div_spacing_rpow_le_ε :
     (a0 T.shift.fine / T.spacing) ^ ν.β₀ ≤ T.ε :=
   (Real.rpow_le_rpow (div_nonneg (a0_pos _).le T.spacing_pos.le)
     (div_le_div_of_nonneg_right T.shift.a0_fine_le_a0 T.spacing_pos.le)
-    (ν.β_pos.trans ν.β_lt_β₀).le).trans T.rpow_β₀_le_ε
+    ν.β₀_pos.le).trans T.rpow_β₀_le_ε
 
 /-- The run A curl in the indices of the first averaging step of run B
 (Supplement `lem:curl-average`). -/
