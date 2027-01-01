@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 
 /-!
@@ -30,7 +31,9 @@ formed from the data.  At the bonds based in `S` it is the comparison of the ave
 ## Implementation notes
 
 For the forms of a pair of run B, `SecondEntryForms.atConfig` at the configuration of the pair gives
-the three forms of `BaseForms.atCfg`, by definition.
+the three forms of `BaseForms.atCfg` by definition (`BaseForms.toSecondEntryForms_atCfg`).
+For a correction with zero first form, `BaseForms.atCfg_p_comb_one` identifies the third form
+at the unchanged configuration.
 
 `ChangeOfBase.Data.Comparison` is a hypothesis of the main statement; `exists_changeOfBase` supplies
 it.  The identities of `K` are stated for two different directions, since the diagonal of the `K` of
@@ -103,6 +106,37 @@ theorem secondEntry_add (F F' : SecondEntryForms N n) (a : ℂ) (U : Config N n)
   abel
 
 end SecondEntryForms
+
+namespace BaseForms
+
+open Lattices PairConcrete
+
+variable {S : SeqDom}
+
+/-- The forms of a pair read at its configuration (Supplement `lem:regular-real-points`), in the
+notation of the second entry. -/
+theorem toSecondEntryForms_atCfg (F : BaseForms N S) (U : Config N (SequenceAverages.N0 S)) :
+    (F.atCfg U).toSecondEntryForms =
+      F.toSecondEntryForms.atConfig (aC S) U (F.cfg U) :=
+  rfl
+
+/-- For a correction `D` without first form, the third form of `P + D` over `V`, read at its
+configuration (Supplement `lem:regular-real-points`(iii)), is that of the sum of the two triples of
+forms of the second entry, read at the configuration of `P` over `V`. -/
+theorem atCfg_p_comb_one {P D : BaseForms N S} {V : Config N (SequenceAverages.N0 S)}
+    (hD : D.A = 0) :
+    ((P.comb 1 D).atCfg V).p =
+      ((P.toSecondEntryForms + D.toSecondEntryForms).atConfig (aC S) V (P.cfg V)).p := by
+  have hK : (P.comb 1 D).K = P.K + D.K :=
+    funext fun μ ↦ funext fun ν ↦ funext fun x ↦ congrArg (P.K μ ν x + ·) (one_smul ℂ _)
+  have hψ : (P.comb 1 D).ψ = P.ψ + D.ψ :=
+    funext fun x ↦ congrArg (P.ψ x + ·) (one_smul ℂ _)
+  have hp : (P.comb 1 D).p = P.p + D.p :=
+    funext fun μ ↦ funext fun x ↦ congrArg (P.p μ x + ·) (one_smul ℂ _)
+  simp only [BaseForms.atCfg, BaseForms.cfg_comb_of_A_eq_zero hD, hK, hψ, hp]
+  rfl
+
+end BaseForms
 
 /-! ### The values read by a second entry at a bond -/
 

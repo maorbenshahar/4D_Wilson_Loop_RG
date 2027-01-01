@@ -925,7 +925,8 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @ChangeOfBase.Data.comparison_of_local
   have _ := @SecondEntryForms.atConfig_eq
   have _ := @SecondEntryForms.secondEntry_atConfig
-  -- `lem:regular-real-points`(iii), the current and its five bounds with the same site factors.
+  -- `lem:regular-real-points`(iii) gives the five bounds of the correction and the bound of
+  -- `v - 1`. The same site factors transform the first entry, current and quadruple at `w = 1`.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_current_defect_of_isRegularFamily
   -- `lem:regular-real-points`(iii)–(iv), the quadruples at zero and one, and the pair of
   -- the corresponding quadruple of run A.
