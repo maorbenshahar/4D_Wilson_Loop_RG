@@ -495,12 +495,11 @@ theorem formGalerkin_of_formDefect {β δ₀ K : ℝ} {u R}
   have hc := summationC1_nonneg S.L (1 / 3) (formGalerkinRate δ₀)
   positivity
 
-/-- The cubes of Supplement `def:two-local-sequences` under
-`eq:data-operator-conditions`. We use `cubeShift` directly, allowing any common
-centre and enlargement under the thresholds of Core `thm:walks`.
-The width is the local product `L ^ e`. -/
-def OnGalerkinCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
-    (P : ∀ {T : SeqDom} (t : T.IsLocalShift), Config N (SequenceAverages.N0 t.fine) →
+/-- The local cubes of Supplement `def:two-local-sequences` under
+`eq:data-operator-conditions`, with width `L ^ e`. We allow any common centre.
+The index supplied to `P` is the enlargement of Core `def:walk-cubes`(ii). -/
+def OnLocalCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
+    (P : ∀ {T : SeqDom} (_ : ℕ) (t : T.IsLocalShift), Config N (SequenceAverages.N0 t.fine) →
       Set (Site (SequenceAverages.N0 t.fine)) → Prop) : Prop :=
   ∀ (S : SeqDom), S.L = L → ∀ (s : S.IsLocalShift) (e m b : ℕ)
     (hme : m + 1 ≤ e) (heM : e + 1 ≤ S.mM) (j : ℕ) (hj : j ≤ S.k) (hj₀ : 0 < j)
@@ -511,14 +510,23 @@ def OnGalerkinCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
     SmallOn G s.fine (j + 1) (tcube s.fine (j + 1) c (b + 9)) U α 0 →
     SmallOn G S j (tcube S j c (b + 9))
       (firstAverage (fun _ ↦ True) (fun W ↦ LogM W.val) U) α 0 →
-    P (s.cubeShift b hme heM hj c hj₀) U
+    P b (s.cubeShift b hme heM hj c hj₀) U
       (s.fine.ef ⁻¹' (cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c).tgt 0)
+
+/-- The cubes for Supplement `prop:form-galerkin`, allowing every enlargement
+with smallness on the corresponding nine further layers. -/
+def OnGalerkinCubes (G : GaugeGroup N) (L m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ)
+    (P : ∀ {T : SeqDom} (t : T.IsLocalShift), Config N (SequenceAverages.N0 t.fine) →
+      Set (Site (SequenceAverages.N0 t.fine)) → Prop) : Prop :=
+  OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun _ t U D ↦ P t U D
 
 variable [CompactSpace G.carrier]
 
 /-- Analytic input to Supplement `prop:form-galerkin` at `𝖺 = 1`. Test the
 sources of `prop:form-defect` against `lem:form-lift`(ii), then apply (iii)
-and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences. -/
+and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences.
+This statement asks for every enlargement `b`, beyond the range `b ≤ 4` of
+Core `def:walk-cubes`(ii) covered by the defect estimate. -/
 theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧

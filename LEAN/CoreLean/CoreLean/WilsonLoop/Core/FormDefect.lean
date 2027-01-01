@@ -14,7 +14,8 @@ import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 
 * `shellNorm1` measures a one-form and its covariant gradient on a set of sites.
 * `formDefect_eq` splits the defect into the four terms of the operator.
-* `exists_formDefect_sources` collects the four estimates on compressed one-forms.
+* `exists_formDefect_sources` collects the four estimates at a common rate.
+* `exists_formDefect_sources_for_galerkin` permits a smaller common rate at unit penalty.
 
 ## Implementation notes and references
 
@@ -251,6 +252,81 @@ def HasGaugeFixingSources : Prop :=
         pairForm0 a (Ds1 a U F) w + actionPair s.fine U F t v) ∧
       SourceBound s.fine β C (gaugeFormNorm s U β A δ₀) w t v
 
+/-- The exceptional-layer estimate in Supplement `prop:form-defect` with arbitrary
+local majorant `M` and coefficient `C`. -/
+def AveragingSourceBound : Prop :=
+  ∀ A ∈ Form1.supportedOn (N := N) (· ∈ D),
+  ∀ y : detB s.fine.toDomSeq, s.fine.toDomSeq.sc y ≤ 1 → ∀ M : ℝ, 0 ≤ M →
+    (∀ μ z, z ∈ shellSites s.fine y → ‖A μ z‖ ≤ M) →
+    ∀ x ∈ Blk s.fine.toDomSeq (s.fine.toDomSeq.sc y) y, ∀ μ,
+    sp S.L s.fine.k (s.fine.toDomSeq.sc y) * ‖s.averagingSource U aa A μ x‖ ≤
+      C * ((sp S.L s.fine.k (s.fine.toDomSeq.sc y))⁻¹ * M)
+
+/-- Supplement `prop:form-defect` on any shift with the averaging identity. -/
+theorem hasActionSources_averaging (hC : 0 ≤ C) (hsep : S.L ≤ S.R * S.L ^ S.mM)
+    (heq : ∀ F A, s.averagingPart U aa F A = pairForm1 a F (s.averagingSource U aa A))
+    (hbound : s.AveragingSourceBound U D aa C) :
+    s.HasActionSources U D β C (s.averagingPart U aa) := by
+  intro A hA
+  have hb := hbound A hA
+  refine ⟨0, s.averagingSource U aa A, fun F _ ↦ ?_, ?_⟩
+  · refine (heq F A).trans ?_
+    simp [actionPair, pair0, ntr]
+  intro y x hx μ ν ρ
+  let l := sp s.fine.L s.fine.k (s.fine.toDomSeq.sc y)
+  have hl : 0 < l := SeqDom.sp_pos s.fine.Lpos _
+  have hn := localFormNorm_nonneg s.fine U β A y
+  have hval (i z) (hz : z ∈ shellSites s.fine y) :
+      ‖A i z‖ ≤ l * localFormNorm s.fine U β A y :=
+    norm_le_mul_shellNorm1 s.fine U β A _ hz i
+  simp only [Pi.zero_apply, norm_zero, zero_add]
+  by_cases hy : s.fine.toDomSeq.sc y ≤ 1
+  · refine (hb y hy _ (mul_nonneg hl.le hn) hval x hx ρ).trans ?_
+    rw [shellWeight_of_nonpos (show (s.fine.toDomSeq.sc y : ℤ) - 1 ≤ 0 by omega), mul_one]
+    exact le_of_eq (congrArg (_ * ·) (inv_mul_cancel_left₀ hl.ne' _))
+  have hi : 2 ≤ s.fine.toDomSeq.sc x := by
+    rw [sc_of_mem_blk s.fine y.2 hx]
+    omega
+  rw [s.averagingSource_eq_zero U hsep aa A ρ hi, norm_zero, mul_zero]
+  exact mul_nonneg (mul_nonneg hC (shellWeight_nonneg (by positivity))) hn
+
+/-- Combine the four estimates of Supplement `prop:form-defect` on one local sequence. -/
+theorem hasFormDefectSources_of_parts {Cav Ccu Cct Cgf : ℝ}
+    (hav : s.HasActionSources U D β Cav (s.averagingPart U aa))
+    (hcu : s.HasActionSources U D β Ccu (s.curlPart U))
+    (hct : s.HasCurvatureSources U D hG β Cct)
+    (hgf : s.HasGaugeFixingSources U D hG aa β δ₀ Cgf)
+    (hact : 0 ≤ Cav + Ccu + Cct) (hg : 0 ≤ Cgf) :
+    s.HasFormDefectSources U D hG aa β δ₀ (Cav + Ccu + Cct + Cgf) := by
+  intro A hA
+  have hs := supported_of_piF1 _ _ hG hA
+  obtain ⟨ta, va, ea, ba⟩ := hav A hs
+  obtain ⟨tc, vc, ec, bc⟩ := hcu A hs
+  obtain ⟨th, vh, eh, bh⟩ := hct A hA
+  obtain ⟨w, tg, vg, eg, bg⟩ := hgf A hA
+  refine ⟨ta + tc + th, va + vc + vh, w, tg, vg, fun F hF ↦ ?_, ?_, ?_⟩
+  · have hsF := supported_of_piF1 _ _ hG hF
+    refine (formDefect_eq s U _ hG aa F A).trans ?_
+    have hsum := actionPair_add s.fine U F
+    rw [ea F hsF, ec F hsF, eh F hF, eg F hF, hsum, hsum, hsum, add_left_comm]
+  · have hb := (ba.add_action _ _ bc).add_action _ _ bh
+    exact hb.mono _ _ (le_add_of_nonneg_right hg) (fun y ↦ localFormNorm_nonneg _ _ _ _ y)
+  refine bg.mono _ _ (le_add_of_nonneg_left hact) fun y ↦ ?_
+  unfold gaugeFormNorm
+  refine le_trans ?_ (le_weightedShellNorm _ _ _ _ _ y)
+  exact mul_nonneg (by unfold formSpacing sp eta; positivity) (localFormNorm_nonneg ..)
+
+/-- Lowering the gauge rate in Supplement `prop:form-defect` preserves all three sources. -/
+theorem HasFormDefectSources.mono_rate {aa β δ δ' C : ℝ} (hC : 0 ≤ C) (h : δ' ≤ δ)
+    (H : s.HasFormDefectSources U D hG aa β δ C) :
+    s.HasFormDefectSources U D hG aa β δ' C := by
+  intro A hA
+  obtain ⟨t, v, w, t', v', he, ha, hg⟩ := H A hA
+  refine ⟨t, v, w, t', v', he, ha, ?_⟩
+  intro y x hx μ ν ρ
+  exact (hg y x hx μ ν ρ).trans (mul_le_mul_of_nonneg_left (gaugeFormNorm_anti s U β A h y)
+    (mul_nonneg hC (shellWeight_nonneg (by positivity))))
+
 end Lattices.SeqDom.IsLocalShift
 
 open Lattices.SeqDom.IsLocalShift
@@ -286,19 +362,17 @@ theorem OnFormCubes.mono_rate {L : ℕ} {α δ δ' : ℝ}
     gcongr
   · gcongr
 
-/-- Supplement `prop:form-defect`. The duality estimate of `lem:average-square` on
-the two exceptional layers remains open. `M` is any local upper bound. -/
-theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ) :
+/-! ### Averaging on walk cubes without size thresholds
+
+The averaging argument of Supplement `prop:form-defect` uses only the rows on
+shells 0 and −1 and the local duality estimate of `lem:average-square`.
+The extension to block size one remains open. -/
+
+/-- Extension of the averaging estimate of Supplement `prop:form-defect` to all walk cubes. -/
+theorem exists_norm_averagingSource_le_unrestricted (G : GaugeGroup N) (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa δ₀ : ℝ, 0 < aa → 0 < δ₀ →
-      OnFormCubes G L α δ₀ fun {T} t U D ↦
-        ∀ A ∈ Form1.supportedOn (N := N) (· ∈ D),
-        ∀ y : detB t.fine.toDomSeq, t.fine.toDomSeq.sc y ≤ 1 → ∀ M : ℝ, 0 ≤ M →
-          (∀ μ z, z ∈ shellSites t.fine y → ‖A μ z‖ ≤ M) →
-          ∀ x ∈ Blk t.fine.toDomSeq (t.fine.toDomSeq.sc y) y, ∀ μ,
-          sp T.L t.fine.k (t.fine.toDomSeq.sc y) * ‖t.averagingSource U aa A μ x‖ ≤
-            32 * N * (L : ℝ) ^ 4 * aa * ((sp T.L t.fine.k (t.fine.toDomSeq.sc y))⁻¹ * M) := by
-  have _ := @mem_shellSites_of_dinf
-  have _ := @norm_QstepT_sub_QstepT_one_le
+      OnFormCubes G L α δ₀ fun t U D ↦
+        t.AveragingSourceBound U D aa (32 * N * (L : ℝ) ^ 4 * aa) := by
   sorry
 
 /-- The averaging part of Supplement `prop:form-defect` in the local shell norm. -/
@@ -306,41 +380,53 @@ theorem exists_formDefect_averaging_sources (G : GaugeGroup N) (L : ℕ) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
       ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
         t.HasActionSources U D β (32 * N * (L : ℝ) ^ 4 * aa) (t.averagingPart U aa) := by
-  obtain ⟨α, hα, H⟩ := exists_norm_averagingSource_le G L
+  obtain ⟨α, hα, H⟩ := exists_norm_averagingSource_le_unrestricted G L
   refine ⟨α, hα, ?_⟩
-  intro aa β ha _ δ hδ S hSL s hM hR e m' r hme heM q hq hj U hw hd hp A hA
-  let t := s.walkCubeShift r hme heM hM hR hq hj
-  have hb := H aa δ ha hδ S hSL s hM hR e m' r hme heM q hq hj U hw hd hp A hA
-  refine ⟨0, t.averagingSource U aa A, fun F _ ↦ ?_, ?_⟩
-  · refine (s.averagingPart_eq_walkCube U r hme heM hM hR hq hj aa F A).trans ?_
-    simp [actionPair, pair0, ntr, t]
-    rfl
-  intro y x hx μ ν ρ
-  let l := sp t.fine.L t.fine.k (t.fine.toDomSeq.sc y)
-  have hl : 0 < l := SeqDom.sp_pos t.fine.Lpos _
-  have hn := localFormNorm_nonneg t.fine U β A y
-  have hval (i z) (hz : z ∈ shellSites t.fine y) :
-      ‖A i z‖ ≤ l * localFormNorm t.fine U β A y :=
-    norm_le_mul_shellNorm1 t.fine U β A _ hz i
-  simp only [Pi.zero_apply, norm_zero, zero_add]
-  by_cases hy : t.fine.toDomSeq.sc y ≤ 1
-  · refine (hb y hy _ (mul_nonneg hl.le hn) hval x hx ρ).trans ?_
-    rw [shellWeight_of_nonpos (show (t.fine.toDomSeq.sc y : ℤ) - 1 ≤ 0 by omega), mul_one]
-    exact le_of_eq (congrArg (_ * ·) (inv_mul_cancel_left₀ hl.ne' _))
+  intro aa β ha _ δ hδ S hSL s hM hR e m' r hme heM q hq hj U hw hd hp
   have hsep : S.L ≤ S.L ^ (e - m') * S.L ^ m' := by
     rw [← pow_add, Nat.sub_add_cancel (by omega)]
     exact Nat.le_self_pow (by omega) _
-  have hi : 2 ≤ t.fine.toDomSeq.sc x := by
-    rw [sc_of_mem_blk t.fine y.2 hx]
-    omega
-  rw [t.averagingSource_eq_zero U hsep aa A ρ hi, norm_zero, mul_zero]
-  exact mul_nonneg (mul_nonneg (by positivity) (shellWeight_nonneg (by positivity))) hn
+  exact hasActionSources_averaging _ _ _ _ β _ (by positivity) hsep
+    (s.averagingPart_eq_walkCube U r hme heM hM hR hq hj aa)
+    (H aa δ ha hδ S hSL s hM hR e m' r hme heM q hq hj U hw hd hp)
+
+/-- The same sources work with any smaller positive rate in Supplement
+`prop:form-defect`, with no change of constant. -/
+theorem OnFormCubes.formDefect_mono_rate {L : ℕ} {α aa β δ δ' C : ℝ} (hC : 0 ≤ C)
+    (h0 : 0 < δ') (h : δ' ≤ δ)
+    (H : OnFormCubes G L α δ fun t U D ↦ t.HasFormDefectSources U D hG aa β δ C) :
+    OnFormCubes G L α δ' fun t U D ↦ t.HasFormDefectSources U D hG aa β δ' C := by
+  intro S hS s hM hR e m' r hme heM q hq hj U hw hd hp
+  exact HasFormDefectSources.mono_rate _ _ _ hG hC h
+    (H.mono_rate h0 h S hS s hM hR e m' r hme heM q hq hj U hw hd hp)
+
+/-! ### Local cubes under the thresholds of Core `thm:walks`
+
+As in `OnGalerkinCubes`, the centre is arbitrary. We use the enlargements
+`b ≤ 4` of Core `def:walk-cubes`(ii) with smallness through `b + 9`.
+Supplement `def:two-local-sequences` uses `b = 0`. The local block exponent
+is at least `m₀ + 1`, so that the local separation product is at least `L ^ 2`.
+Since `ellT L m = 2 * L ^ m`, `M = L ^ S.mM` and `a_k = 1`, the condition
+`10 * L ^ S.mM < L ^ S.mT` is exactly `20 M a_k < ℓ_𝕋` in Core `thm:walks`.
+As in `OnGalerkinCubes`, we impose no extra lower bound on the ambient separation `S.R`. -/
+
+/-- Supplement `prop:form-defect`. The duality estimate of `lem:average-square` on
+the two exceptional layers remains open. `M` is any local upper bound. -/
+theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ)
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ aa δ₀ : ℝ, 0 < aa → 0 < δ₀ →
+      OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
+        t.AveragingSourceBound U D aa (32 * N * (L : ℝ) ^ 4 * aa) := by
+  have _ := @mem_shellSites_of_dinf
+  have _ := @norm_QstepT_sub_QstepT_one_le
+  sorry
 
 /-- Supplement `prop:form-defect`. The interior Hölder estimate and the shell bounds
 for the transposed remainder and boundary source remain open. -/
-theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ) :
-    ∃ α : ℝ, 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
-      ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
+theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ)
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
+      ∀ δ₀ : ℝ, 0 < δ₀ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasActionSources U D β C (t.curlPart U) := by
   have _ := @curlPart_eq
   have _ := @norm_curlSources_le
@@ -353,85 +439,103 @@ theorem exists_formDefect_curl_sources (G : GaugeGroup N) (L : ℕ) :
 
 /-- Supplement `lem:curvature-term`. Passing to the projected Hessian on cut bonds
 for the 𝔤ᶜ-valued tests and fields of `prop:form-defect` remains open. -/
-theorem exists_formDefect_curvature_sources :
-    ∃ α : ℝ, 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
-      ∀ δ₀ : ℝ, 0 < δ₀ → OnFormCubes G L α δ₀ fun t U D ↦
+theorem exists_formDefect_curvature_sources
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β : ℝ, β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
+      ∀ δ₀ : ℝ, 0 < δ₀ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasCurvatureSources U D hG β C := by
   have _ := @pair1_hessOp'
   have _ := @hessBil_defect_on_eq
   have _ := @exists_curvatureTerm_sources
   sorry
 
-/-- Supplement `prop:form-defect`. The gauge-fixing sources for 𝔤ᶜ-valued tests and
-fields and their bound in [WL] `eq:weighted-shell-norm` at rate δ₀/81 remain open. -/
-theorem exists_formDefect_gaugeFixing_sources :
-    ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
-      ∃ δ₀ C : ℝ, δ₀ ∈ Set.Ioc 0 1 ∧ 0 < C ∧ OnFormCubes G L α δ₀ fun t U D ↦
+/-- The open gauge-fixing estimate in Supplement `prop:form-defect`.
+In `eq:projection-defect-core` the kernels have rate at least δ₀/27 independently
+of β. Reserving a third for the weight leaves the same δ₀/81 for every β.
+For general `aa > 0` we expect the same projection as at `aa = 1`. Changing
+the penalty by an operator of the form Q′*aQ′ should preserve the range of G′Q′*.
+This independence is also open. -/
+theorem exists_formDefect_gaugeFixing_sources
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧
+      ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
+      OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasGaugeFixingSources U D hG aa β δ₀ C := by
   have _ := @GaugeFixing.pairing_sub_pairing_eq_add.{0, 0, 0, 0}
   have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
   sorry
 
-/-- Supplement `prop:form-defect`. The source takes `aa = 1`. Both the decay rate and
-the constant are uniform over the sequences and the walk cubes. The four estimates
-above remain open. -/
-theorem exists_formDefect_sources :
-    ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
-      ∃ δ₀ C : ℝ, δ₀ ∈ Set.Ioc 0 1 ∧ 0 < C ∧ OnFormCubes G L α δ₀ fun t U D ↦
+/-- Supplement `prop:form-defect` from the four open estimates. The thresholds,
+smallness and rate are uniform in the positive penalty and the Hölder exponent.
+The source uses `aa = 1`. -/
+theorem exists_formDefect_sources
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧
+      ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
+      OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.HasFormDefectSources U D hG aa β δ₀ C := by
-  obtain ⟨α₁, h₁, av⟩ := exists_formDefect_averaging_sources G L
-  obtain ⟨α₂, h₂, cu⟩ := exists_formDefect_curl_sources G L
-  obtain ⟨α₃, h₃, ct⟩ := exists_formDefect_curvature_sources hG L
-  obtain ⟨α₄, h₄, gf⟩ := exists_formDefect_gaugeFixing_sources hG L
+  obtain ⟨m₁, e₁, d₁, α₁, h₁, av⟩ := exists_norm_averagingSource_le G L hodd hL
+  obtain ⟨m₂, e₂, d₂, α₂, h₂, cu⟩ := exists_formDefect_curl_sources G L hodd hL
+  obtain ⟨m₃, e₃, d₃, α₃, h₃, ct⟩ := exists_formDefect_curvature_sources hG L hodd hL
+  obtain ⟨m₄, e₄, d₄, α₄, δ, h₄, hδ, gf⟩ := exists_formDefect_gaugeFixing_sources hG L hodd hL
   let α := min (min α₁ α₂) (min α₃ α₄)
-  refine ⟨α, by unfold α; positivity, ?_⟩
+  refine ⟨max (max m₁ m₂) (max m₃ m₄), max (max e₁ e₂) (max e₃ e₄),
+    max (max d₁ d₂) (max d₃ d₄), α, δ, by unfold α; positivity, hδ, ?_⟩
   intro aa β ha hβ
   obtain ⟨K, hK, hcu⟩ := cu β hβ
   obtain ⟨J, hJ, hct⟩ := ct β hβ
-  obtain ⟨δ, H, hδ, hH, hgf⟩ := gf aa β ha hβ
-  refine ⟨δ, 32 * N * (L : ℝ) ^ 4 * aa + K + J + H, hδ, by positivity, ?_⟩
-  intro S hSL s hM hR e m' r hme heM q hq hj U hw hd hp
-  have small {u : ℝ} (hu : α ≤ u) : s.IsCubePair r hM hR G q U u :=
-    ⟨hp.1.le_params hu le_rfl, hp.2.le_params hu le_rfl⟩
-  have hav := av aa β ha hβ δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_left _ _).trans (min_le_left _ _)))
-  have hcu' := hcu δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_left _ _).trans (min_le_right _ _)))
-  have hct' := hct δ hδ.1 S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_right _ _).trans (min_le_left _ _)))
-  have hgf' := hgf S hSL s hM hR e m' r hme heM q hq hj U hw hd
-    (small ((min_le_right _ _).trans (min_le_right _ _)))
-  intro A hA
-  have hs := supported_of_piF1 _ _ hG hA
-  obtain ⟨ta, va, ea, ba⟩ := hav A hs
-  obtain ⟨tc, vc, ec, bc⟩ := hcu' A hs
-  obtain ⟨th, vh, eh, bh⟩ := hct' A hA
-  obtain ⟨w, tg, vg, eg, bg⟩ := hgf' A hA
-  refine ⟨ta + tc + th, va + vc + vh, w, tg, vg, fun F hF ↦ ?_, ?_, ?_⟩
-  · have hsF := supported_of_piF1 _ _ hG hF
-    refine (formDefect_eq (s.walkCubeShift r hme heM hM hR hq hj) U _ hG aa F A).trans ?_
-    have hsum := actionPair_add (s.walkCubeShift r hme heM hM hR hq hj).fine U F
-    rw [ea F hsF, ec F hsF, eh F hF, eg F hF, hsum, hsum, hsum, add_left_comm]
-  · have hb := (ba.add_action _ _ bc).add_action _ _ bh
-    exact hb.mono _ _ (le_add_of_nonneg_right hH.le) (fun y ↦ localFormNorm_nonneg _ _ _ _ y)
-  refine bg.mono _ _ (le_add_of_nonneg_left (by positivity)) fun y ↦ ?_
-  unfold gaugeFormNorm
-  refine le_trans ?_ (le_weightedShellNorm _ _ _ _ _ y)
-  exact mul_nonneg (by unfold formSpacing sp eta; positivity) (localFormNorm_nonneg ..)
+  obtain ⟨H, hH, hgf⟩ := gf aa β ha hβ
+  refine ⟨32 * N * (L : ℝ) ^ 4 * aa + K + J + H, by positivity, ?_⟩
+  intro S hSL s e m b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv hb
+  rw [Nat.add_one_le_iff, max_lt_iff, max_lt_iff, max_lt_iff] at hm
+  simp only [max_le_iff] at he hd
+  have apply_bound {m' e' d' : ℕ} {u : ℝ} {P}
+      (h : OnLocalCubes G L (m' + 1) e' d' u δ P)
+      (hm' : m' < m) (he' : e' ≤ e) (hd' : d' ≤ S.mM) (hu' : α ≤ u) :=
+    h S hSL s e m b hme heM j hj hj₀ c U hm' he' hd' ht hw hl
+      (hu.le_params hu' le_rfl) (hv.le_params hu' le_rfl)
+  have hav := apply_bound (av aa δ ha hδ.1) hm.1.1 he.1.1 hd.1.1
+    ((min_le_left _ _).trans (min_le_left _ _)) hb
+  have hc := apply_bound (hcu δ hδ.1) hm.1.2 he.1.2 hd.1.2
+    ((min_le_left _ _).trans (min_le_right _ _)) hb
+  have ht' := apply_bound (hct δ hδ.1) hm.2.1 he.2.1 hd.2.1
+    ((min_le_right _ _).trans (min_le_left _ _)) hb
+  have hg := apply_bound hgf hm.2.2 he.2.2 hd.2.2
+    ((min_le_right _ _).trans (min_le_right _ _)) hb
+  let T := (cubeSpec S e m b hme heM j hj c).toSeqDom
+  let t := s.cubeShift b hme heM hj c hj₀
+  have hsep : 2 * T.L ≤ T.R * T.L ^ T.mM := by
+    change 2 * S.L ≤ S.L ^ (e - m) * S.L ^ m
+    rw [← pow_add, Nat.sub_add_cancel (by omega)]
+    have h₂ := S.three_le_L
+    calc
+      _ ≤ S.L ^ 2 := by rw [sq]; gcongr; omega
+      _ ≤ _ := Nat.pow_le_pow_right S.Lpos (by omega)
+  have ha' := hasActionSources_averaging t U _ aa β _ (by positivity)
+    ((Nat.le_mul_of_pos_left _ (by norm_num : 0 < 2)).trans hsep) (t.averagingPart_eq U hsep aa) hav
+  exact hasFormDefectSources_of_parts t U _ hG aa β δ ha' hc ht' hg (by positivity) hH.le
 
-/-- The same sources work with any smaller positive rate in Supplement
-`prop:form-defect`, with no change of constant. -/
-theorem OnFormCubes.formDefect_mono_rate {L : ℕ} {α aa β δ δ' C : ℝ} (hC : 0 ≤ C)
-    (h0 : 0 < δ') (h : δ' ≤ δ)
-    (H : OnFormCubes G L α δ fun t U D ↦ t.HasFormDefectSources U D hG aa β δ C) :
-    OnFormCubes G L α δ' fun t U D ↦ t.HasFormDefectSources U D hG aa β δ' C := by
-  intro S hS s hM hR e m' r hme heM q hq hj U hw hd hp A hA
-  obtain ⟨t, v, w, t', v', he, ha, hg⟩ :=
-    H.mono_rate h0 h S hS s hM hR e m' r hme heM q hq hj U hw hd hp A hA
-  refine ⟨t, v, w, t', v', he, ha, ?_⟩
-  intro y x hx μ ν ρ
-  exact (hg y x hx μ ν ρ).trans (mul_le_mul_of_nonneg_left (gaugeFormNorm_anti
-    (s.walkCubeShift r hme heM hM hR hq hj) U β A h y)
-      (mul_nonneg hC (shellWeight_nonneg (by positivity))))
+/-- The defect input at `aa = 1` for Supplement `prop:form-galerkin`, valid
+at any smaller positive common rate. This covers only `b ≤ 4` as in Core
+`def:walk-cubes`(ii), while `exists_formGalerkin_inputs` asks for every enlargement.
+The compressed pairing and the propagator estimates still need to be supplied. -/
+theorem exists_formDefect_sources_for_galerkin
+    (hodd : Odd L) (hL : 28 ≤ L) :
+    ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧
+      ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ C : ℝ, 0 < C ∧ ∀ δ ∈ Set.Ioc 0 δ₀,
+      OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ fun b t U D ↦ b ≤ 4 →
+        t.HasFormDefectSources U D hG 1 β δ C := by
+  obtain ⟨m₀, e₀, d₀, α, δ₀, hα, hδ₀, H⟩ := exists_formDefect_sources hG L hodd hL
+  refine ⟨m₀, e₀, d₀, α, δ₀, hα, hδ₀, ?_⟩
+  intro β hβ
+  obtain ⟨C, hC, hc⟩ := H 1 β one_pos hβ
+  refine ⟨C, hC, ?_⟩
+  intro δ hδ S hSL s e m b hme heM j hj hj₀ c U hm he hd ht hw hl hu hv hb
+  have hr := summationR1_anti_of_mul_le (L := L) (by omega)
+    (α := 1 / 3) (δ := δ / 81) (α' := 1 / 3) (δ' := δ₀ / 81)
+    (by have := hδ.1; positivity) (by gcongr; exact hδ.2)
+  exact HasFormDefectSources.mono_rate _ _ _ hG hC.le hδ.2
+    (hc S hSL s e m b hme heM j hj hj₀ c U hm he hd ht ((max_le_max le_rfl hr).trans hw)
+      (hl.trans (mul_le_mul_of_nonneg_right hδ.2 (by positivity))) hu hv hb)
 
 end CoreLean
