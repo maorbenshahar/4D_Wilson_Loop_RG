@@ -36,6 +36,7 @@ import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
+import CoreLean.WilsonLoop.Proof.YoungTestCost
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -164,6 +165,7 @@ theorem twoRunInputs_history_comparison : True := by
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
+  have _ := @ComparisonScales.eventually_sum_test_cost_le.{0}
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
