@@ -13,6 +13,10 @@ and `p` on the same set.  A component may be controlled on a larger set of its o
 
 * `retainedTripleSetHolder_le_of_components`, `retainedTripleSetValue_le_of_components`: the norms
   on `Y` from the norms of the components on sets which contain `Y`.
+* `retainedTripleSetHolder_zero` and `retainedTripleSetValue_zero` show that both terms vanish
+  on the zero field.
+* `retainedTripleSetSourceNorm_two_form` reduces the norm of `(K, 0, 0)` to the Hölder norm
+  of the components of `K` at scaling degree `-2`.
 * `retainedTripleSetHolder_mono`, `retainedTripleSetValue_mono`, `retainedTripleSetSourceNorm_mono`:
   the norms grow with the set.
 
@@ -102,6 +106,23 @@ variable (Y V w β σ) in
   dsimp only
   rw [h₁ _ (by rintro _ ⟨_, _, _, rfl⟩; exact norm_zero),
     h₁ _ (by rintro _ ⟨_, _, _, _, _, _, _, _, _, rfl⟩; simp [Ad]), add_zero, mul_zero]
+
+variable (Y w σ) in
+/-- The value term of the norm in Core `eq:divergence-source-norm` vanishes on zero. -/
+@[simp] theorem retainedTripleSetValue_zero :
+    retainedTripleSetValue Y w σ
+      (0 : ι → Site (SequenceAverages.N0 S) → Matrix (Fin N) (Fin N) ℂ) = 0 := by
+  refine le_antisymm (Real.sSup_nonpos ?_) (Real.sSup_nonneg ?_) <;>
+    rintro _ ⟨i, x, _, rfl⟩ <;> simp
+
+variable (Y V w β) in
+/-- For a pure two-form source, only the first term in Core `eq:divergence-source-norm`
+contributes. -/
+theorem retainedTripleSetSourceNorm_two_form (K : Form2 N (SequenceAverages.N0 S)) :
+    retainedTripleSetSourceNorm Y V w β (K, 0, 0) =
+      retainedTripleSetHolder Y V w β (-2) (fun i : Fin 4 × Fin 4 ↦ K i.1 i.2) := by
+  rw [retainedTripleSetSourceNorm, retainedTripleSetValue_zero, add_zero, add_eq_left]
+  exact retainedTripleSetHolder_zero Y V w β (-2)
 
 /-! ### Monotonicity in the set
 
