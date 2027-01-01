@@ -30,6 +30,8 @@ public import CoreLean.WilsonLoop.GaugeGroup.UnitaryLogarithm
 * `hs_plaq_expMul_sub_one_le_add_four_mul_of_plaqIn` keeps coefficient one on the old plaquette
   of a region, reading the field and the form on the bonds of the region only;
   `hs_plaq_expMul_sub_one_le_add_four_mul` is its form for a gauge field on the whole torus.
+* `exists_norm_siteFactor_sub_one_le`: the site factor at the centre of a block is within `C b` of
+  `1` for a field which is at most `b` on the bonds of the block.
 * `exists_average_nbhd` and `exists_average` are part (i), at the sites of `S` and next to it.
 
 ## Implementation notes
@@ -384,6 +386,28 @@ theorem exists_siteFactor_bound (h : ℕ) [NeZero N] :
     · rw [expU_val]
       exact norm_exp_sub_one_lt_one hn
     rwa [expU_val, LogM_exp hn]
+
+open AxialReference in
+/-- **The site factor for a field which is small on the block**. For one step, Core
+`prop:relative-average-order`(iv) bounds the logarithm of the site factor. Here we bound
+`‖v - 1‖ ≤ C b` if `‖B‖ ≤ b` on the bonds of the block, with no restriction on `B` elsewhere. -/
+theorem _root_.CoreLean.MultiscaleAverages.exists_norm_siteFactor_sub_one_le
+    (N h : ℕ) [NeZero N] :
+    ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
+      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
+      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) d →
+      ∀ (B : Form1 N n) {b : ℝ}, 0 ≤ b → b < d →
+      (∀ ν z, Bm y h z → Bm y h (z + unit n ν) → ‖B ν z‖ ≤ b) →
+        ‖(siteFactor U B y h : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * b := by
+  classical
+  obtain ⟨d, C, hd, hC, H⟩ := ChangeOfBase.exists_siteFactor_bound (N := N) h
+  refine ⟨d, 2 * C, hd, by positivity, ?_⟩
+  intro n _ hn U hU y μ hP B b hb hbd hB
+  have hr := norm_restrictF_le_of hb hB
+  have hs := (H hn U hU y μ hP _ (hr.trans_lt hbd) false).1
+  rw [show ofs y (endW h μ false) = y by simp [endW, ofs_zero], siteFactor_eq_sExp,
+    ← sExp_local (by omega), ← siteFactor_eq_sExp] at hs
+  exact hs.trans (by gcongr)
 
 /-- The grid of a run with blocking factor `2h+1` (Core `def:lattices`). -/
 def grid (h m k : ℕ) [NeZero h] [NeZero m] : Scales where

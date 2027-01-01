@@ -16,8 +16,6 @@ of `prop:two-run-gradients`). The difference is of the second order, with the fa
 
 ## Main statements
 
-* `exists_norm_siteFactor_sub_one_le`: the site factor at the centre of a block is within `C b` of
-  `1` for a field which is at most `b` on the bonds of the block.
 * `curv_firstAverage_expMul`: the curvature of `M(e^{iaξ}V)` at a plaquette is the transform by the
   site factor of that of `e^{ia₀Y(ξ)}M(V)`.
 * `exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le`: the comparison. At `ξ = 0` it is the
@@ -29,9 +27,10 @@ Write `W = e^{iaξ}V`. The proof has three steps.
 * `F(M(W))` is within `C ϱ² (a₀/t) t⁻²` of `Q^{(2)}(W)F(W)` (`lem:average-curvature`).
 * `F(M(W))` is the transform of the curvature of run A by a site factor (`lem:moved-average`(i)),
   which is within `C ϱ a/t` of `1`.
-* The transports of `Q^{(2)}(W)` and `Q^{(2)}(V)` run along the same axial paths, and `W` is within
-  `ϱ a/t` of `V` there. So no holonomy of a closed path enters here. The source, whose two means
-  use different paths, compares these by `lem:block-holonomies`.
+* `Q2step` uses the axial path from the block centre to the first corner of each plaquette,
+  as in `eq:mean-curvature`. Thus the transports at `W` and `V` use the same paths, along which
+  `W` is within `ϱ a/t` of `V`. The source uses paths through `x` in `eq:two-form-average` and
+  compares them with the axial paths by `lem:block-holonomies`.
 
 The plaquettes of `V`, the field and its differences are read at the sites within `3h + 1` of the
 corner of the plaquette, `L = 2h + 1`.
@@ -59,26 +58,6 @@ variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
-
-/-- **The site factor for a field which is small on the block** (Core
-`prop:relative-average-order`(iv) for one step): `‖v - 1‖ ≤ C b` if `‖B‖ ≤ b` on the bonds of the
-block. The field is not restricted elsewhere. -/
-theorem exists_norm_siteFactor_sub_one_le (N h : ℕ) [NeZero N] :
-    ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {n : ℕ} [NeZero n], 4 * h + 4 ≤ n →
-      ∀ (U : Config N n), U.IsGaugeField → ∀ (y : Site n) (μ : Fin 4),
-      PlaqBoundHS U (boxR y (loD h) (hiD h μ μ)) d →
-      ∀ (B : Form1 N n) {b : ℝ}, 0 ≤ b → b < d →
-      (∀ ν z, Bm y h z → Bm y h (z + unit n ν) → ‖B ν z‖ ≤ b) →
-        ‖(siteFactor U B y h : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ C * b := by
-  classical
-  obtain ⟨d, C, hd, hC, H⟩ := ChangeOfBase.exists_siteFactor_bound (N := N) h
-  refine ⟨d, 2 * C, hd, by positivity, ?_⟩
-  intro n _ hn U hU y μ hP B b hb hbd hB
-  have hr := norm_restrictF_le_of hb hB
-  have hs := (H hn U hU y μ hP _ (hr.trans_lt hbd) false).1
-  rw [show ofs y (endW h μ false) = y by simp [endW, ofs_zero], siteFactor_eq_sExp,
-    ← sExp_local (by omega), ← siteFactor_eq_sExp] at hs
-  exact hs.trans (by gcongr)
 
 variable {h m k : ℕ}
 
@@ -144,9 +123,10 @@ private theorem sq_mul_norm_sub_Ad_le {v : GLN} (hv : v ∈ G.carrier) {X Q : Ma
     refine (mul_le_mul_of_nonneg_left (norm_le_norm_add_norm_sub' _ Q) (sq_nonneg t)).trans ?_
     rw [mul_add]
     linarith
-  have h₁ := norm_Ad_sub_Ad_le (G.unitary v hv) (G.unitary 1 G.carrier.one_mem) X
-  rw [Ad_one, Units.val_one, norm_sub_rev] at h₁
-  calc _ ≤ t ^ 2 * (2 * ε * ‖X‖) := by gcongr; exact h₁.trans (by gcongr)
+  rw [norm_sub_rev]
+  calc _ ≤ t ^ 2 * (2 * ε * ‖X‖) := by
+          gcongr
+          exact (norm_Ad_sub_le_of_isU (G.unitary v hv) X).trans (by gcongr)
     _ = 2 * ε * (t ^ 2 * ‖X‖) := by ring
     _ ≤ _ := by gcongr
 
