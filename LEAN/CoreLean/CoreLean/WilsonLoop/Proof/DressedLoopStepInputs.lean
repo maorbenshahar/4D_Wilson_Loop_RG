@@ -51,6 +51,7 @@ public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
+import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -177,6 +178,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
 analytic numbers are chosen before the minimiser constants; with `O` fixed as in the choice of
 the run, small `γ` puts the whole fluctuation domain inside both radii. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
+  -- In stage 3 of [WL] `app:conditions`, fix the walk bounds at exponent zero.
+  -- The run supplies e + 2 ≤ m for the cube tests in Core `eq:block-size`.
+  have _ := @LocalisationNumbers.exists_holds_hasUniformData
+  have _ := @LocalisationNumbers.HasUniformData.isBlockSize_of_base
   have _ := fun {N L : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
       [ConnectedSpace G.carrier] (Z : ZeroCouplingSetting G L)
       (C : PreCouplingConstants L) (O : OldTestsConstants) (κ₁ : ℝ) ↦
