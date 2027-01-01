@@ -119,7 +119,11 @@ of the pairs (`HasPairEstimates`) with the coefficient `b ≥ 0` of the history 
 of the large-field terms (`HasLargeFieldWeight`, `prop:large-field-weight`) at a coefficient
 `B_h ≥ b` give the bounds of the young pairs (`HasPairBounds`), with the constant `C` of the
 estimates times `max(3, 1 + 2 δ̄_LF)` (`StoppingTerms.TrivialPairEstimate.trivialPairBound`,
-`StoppingTerms.Matching.YoungPairEstimate.youngPairBound`). -/
+`StoppingTerms.Matching.YoungPairEstimate.youngPairBound`).
+
+For the runs of a construction the bounds are proved from the estimates of the pairs which are young
+by descent instead (`HasHistoryPairEstimates.hasPairBounds`,
+`Proof/TwoRunHistoryEstimates.lean`). -/
 theorem HasPairEstimates.hasPairBounds {Λstar b Bh : ℝ} (h : w.HasPairEstimates Λstar b)
     (hLF : w.HasLargeFieldWeight Bh) (hb : 0 ≤ b) (hbh : b ≤ Bh) : w.HasPairBounds Λstar := by
   intro mT q hmq g hg hle E hE hq
