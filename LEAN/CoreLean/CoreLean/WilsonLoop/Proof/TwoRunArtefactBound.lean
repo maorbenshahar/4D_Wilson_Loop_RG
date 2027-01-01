@@ -56,7 +56,8 @@ namespace CoreLean.WilsonLoop
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkLocal WalkFamilies
   LatticePaths RegularAverages PairConcrete
 
-/-- `γ_u ≤ β₀` (Supplement `def:two-run-families`). -/
+/-- The decreased exponent `γ_u` before Supplement `lem:two-run-vertex` is at most the exponent
+`β₀` of run B from `def:two-run-families`. -/
 theorem TwoRunNumbers.γu_le_β₀ (ν : TwoRunNumbers) : ν.γu ≤ ν.β₀ := by
   have hβ := ν.β_pos
   have hd := sub_pos.2 ν.β_lt_β₀
@@ -78,13 +79,17 @@ theorem rpow_β₀_le_ε (T : TwoRunStep hG ν) : (a0 T.A / T.spacing) ^ ν.β�
   Real.rpow_le_rpow_of_exponent_ge (div_pos (a0_pos T.A) T.spacing_pos)
     ((div_le_one T.spacing_pos).2 (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n))) ν.γu_le_β₀
 
-local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+/-- The block half-width of run A in terms of the scale factor of the step (Supplement
+`def:two-run-step`). -/
+theorem hS_eq (T : TwoRunStep hG ν) : hS T.A = (ν.L - 1) / 2 := by
+  rw [hS, T.L_eq]
 
-/-- The distance of sites is the same after a cast of the size of the lattice. -/
-private theorem dinf_cast {n n' : ℕ} [NeZero n] [NeZero n'] (e : n = n') (x y : Site n) :
-    Blocks.dinf (x.cast e) (y.cast e) = Blocks.dinf x y := by
-  subst e
-  rfl
+/-- The block half-width is positive whenever the numbers admit a step (Supplement
+`def:two-run-step`). -/
+theorem one_le_L_sub_one_div_two (T : TwoRunStep hG ν) : 1 ≤ (ν.L - 1) / 2 :=
+  (SFBounds.one_le_hS T.A T.A.three_le_L).trans_eq T.hS_eq
+
+local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-- The condition of the averages on the size of the lattice of run B. -/
 private theorem two_mul_add_two_le (T : TwoRunStep hG ν) :
@@ -114,17 +119,11 @@ theorem exists_sample_averagedField_le (hGc : IsClosed G.mats) :
           T.spacing ^ 2 * ‖Dfw (aC T.A) T.quadA.U κ' (T.averagedField Yc σ s 𝔟 κ)
             (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤
           C * (T.α + T.normB (T.fieldB Yc σ s 𝔟)) := by
-  by_cases hν : 1 ≤ (ν.L - 1) / 2
-  swap
-  · refine ⟨1, one_pos, 0, le_rfl, fun T ↦ absurd ?_ hν⟩
-    have := T.twelve_le_L
-    have := T.numA.L_eq
-    omega
-  obtain ⟨c, C, hc, hC, H⟩ := exists_sample_firstMovedField_le G hGc ((ν.L - 1) / 2) hν
+  obtain ⟨c, C, hc, hC, H⟩ := exists_sample_firstMovedField_le G hGc
+    (max 1 ((ν.L - 1) / 2)) (le_max_left _ _)
   refine ⟨c, hc, 2 * C, by positivity, ?_⟩
   intro T Yc σ s 𝔟 hs hρc w hw y hy κ κ' z hz
-  have hh : hS T.A = (ν.L - 1) / 2 := by rw [hS, T.numA.L_eq]
-  rw [← hh] at H
+  rw [max_eq_right T.one_le_L_sub_one_div_two, ← T.hS_eq] at H
   have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
   have ha := a0_pos T.shift.fine
   have ht := T.spacing_pos
@@ -146,7 +145,7 @@ theorem exists_sample_averagedField_le (hGc : IsClosed G.mats) :
         exact le_add_of_nonneg_right hB)
       (fun i j x _ ↦ (T.sample_le_normB _ i j x x).trans (le_add_of_nonneg_left T.α_nonneg))
   obtain ⟨z, rfl⟩ := (Site.castEquiv (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)).surjective z
-  have h₁ := le_of_add_le_of_nonneg_left (key z ((dinf_cast _ z y).symm.trans_le hz) κ κ')
+  have h₁ := le_of_add_le_of_nonneg_left (key z ((Blocks.dinf_cast _ z y).symm.trans_le hz) κ κ')
     (by positivity)
   have h₂ := le_of_add_le_of_nonneg_right (key y (by simp) κ κ')
     (mul_nonneg ht.le (norm_nonneg _))
@@ -179,16 +178,10 @@ theorem exists_norm_phiBox_averagedField_sub_le (hGc : IsClosed G.mats) :
             (T.averagedField Yc σ s 𝔟) -
           DirectAction.phiBox w T.quadB.U (a0 T.shift.fine) (T.fieldB Yc σ s 𝔟)‖ ≤
           C * (K + 20) * r ^ 4 * T.ε := by
-  by_cases hν : 1 ≤ (ν.L - 1) / 2
-  swap
-  · refine ⟨1, one_pos, 0, le_rfl, fun T ↦ absurd ?_ hν⟩
-    have := T.twelve_le_L
-    have := T.numA.L_eq
-    omega
   have := RetainedUnit.compactSpace_carrier G hGc
   have hβ₁ : ν.β₀ < 1 := by have := ν.β_lt_one; unfold TwoRunNumbers.β₀; linarith
-  obtain ⟨c₁, C₁, hc₁, hC₁, Hinc⟩ := exists_abs_artefact_increment_le G hG ((ν.L - 1) / 2) hν
-    (ν.β_pos.trans ν.β_lt_β₀) hβ₁
+  obtain ⟨c₁, C₁, hc₁, hC₁, Hinc⟩ := exists_abs_artefact_increment_le G hG
+    (max 1 ((ν.L - 1) / 2)) (le_max_left _ _) (ν.β_pos.trans ν.β_lt_β₀) hβ₁
   obtain ⟨c₂, hc₂, C₂, hC₂, Hav⟩ := exists_sample_averagedField_le hG ν hGc
   -- all the tests of the increment lemma hold with the number `D (α + ‖𝓗^B‖)`
   set D : ℝ := 1 + 6 * (ν.L : ℝ) ^ 2 + C₂ with hD
@@ -199,8 +192,7 @@ theorem exists_norm_phiBox_averagedField_sub_le (hGc : IsClosed G.mats) :
   refine ⟨min c₂ (min c₁ 1 / D), by positivity, C₁, hC₁, ?_⟩
   intro T Yc σ s 𝔟 C₃ C₄ hs hreal hmove hρc K r hK hr w hw
   obtain ⟨hρ₂, hρ₁⟩ := le_min_iff.1 hρc
-  have hh : hS T.A = (ν.L - 1) / 2 := by rw [hS, T.numA.L_eq]
-  rw [← hh] at Hinc
+  rw [max_eq_right T.one_le_L_sub_one_div_two, ← T.hS_eq] at Hinc
   have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
   have ha := a0_pos T.shift.fine
   have ht := T.spacing_pos
