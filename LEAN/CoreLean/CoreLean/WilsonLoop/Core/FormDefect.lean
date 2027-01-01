@@ -516,9 +516,8 @@ theorem exists_formDefect_sources
   exact hasFormDefectSources_of_parts t U _ hG aa β δ ha' hc ht' hg (by positivity) hH.le
 
 /-- The defect input at `aa = 1` for Supplement `prop:form-galerkin`, valid
-at any smaller positive common rate. This covers only `b ≤ 4` as in Core
-`def:walk-cubes`(ii), while `exists_formGalerkin_inputs` asks for every enlargement.
-The compressed pairing and the propagator estimates still need to be supplied. -/
+at any smaller positive common rate, on the enlargements `b ≤ 4` of Core
+`def:walk-cubes`(ii). -/
 theorem exists_formDefect_sources_for_galerkin
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc 0 1 ∧

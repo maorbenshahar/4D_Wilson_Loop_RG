@@ -217,38 +217,24 @@ namespace WilsonLoop
 
 variable [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
 
-/-- Two open uniform estimates for Supplement `prop:form-galerkin`. The first
-is the propagator and lift estimate. The second is `prop:form-defect` on
-local cubes with a common rate chosen before the Hölder exponent.
-The walk-cube estimate `exists_formDefect_sources` chooses its rate afterwards. -/
-theorem exists_formGalerkin_estimates_and_sources (hG : G.LieInput)
-    (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
-    (∃ (m₀ e₀ d₀ : ℕ) (α δ₁ : ℝ), 0 < α ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧
-      ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧ ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁,
-      OnLocalCubes G L m₀ e₀ d₀ α δ fun b t U D ↦ b ≤ 4 →
-        t.HasFormGalerkinEstimates hG U D δ K (localFormNorm t.fine U β)
-          (t.formSourceMapₗ U)) ∧
-    (∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
-      ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ C : ℝ, 0 < C ∧ ∀ δ ∈ Set.Ioc 0 δ₀,
-      OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ fun b t U D ↦ b ≤ 4 →
-        t.HasFormDefectSources U D hG 1 β δ C) := by
-  sorry
-
-/-- The propagator estimates for Supplement `prop:form-galerkin`, with the local
-form norm and the map of the three sources fixed. The estimates from Supplement
-`lem:form-lift`(i)–(iii) and Core `thm:propagators`(iv), (v), (viii) for the
-one-forms of both local sequences remain open. -/
+/-- The propagator part of Supplement `prop:form-galerkin`, with the local form
+norm and the map of the three sources fixed. Assumed here: the face bound, the
+preservation of the constraints and the tails of the lift (expected from Supplement
+`lem:form-lift`(i)–(iii)), and the compressed inverses and decay bounds of the
+one-form propagators of both local sequences (expected from Core
+`thm:propagators`(iv), (v), (viii)). -/
 theorem exists_formGalerkin_estimates (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₁ : ℝ), 0 < α ∧ δ₁ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧ ∀ δ ∈ Set.Ioc (0 : ℝ) δ₁,
       OnLocalCubes G L m₀ e₀ d₀ α δ fun b t U D ↦ b ≤ 4 →
         t.HasFormGalerkinEstimates hG U D δ K (localFormNorm t.fine U β)
           (t.formSourceMapₗ U) := by
-  exact (exists_formGalerkin_estimates_and_sources hG L hodd hL).1
+  sorry
 
 /-- Combine the two uniform estimates for Supplement `prop:form-galerkin`
 at unit penalty. The thresholds and rate are chosen before the exponent.
-Both estimates are assumed in `exists_formGalerkin_estimates_and_sources`. -/
+The propagator part is assumed in `exists_formGalerkin_estimates`. The defect
+sources come from `exists_formDefect_sources_for_galerkin`. -/
 theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧
@@ -258,7 +244,7 @@ theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (h
   obtain ⟨m₁, e₁, d₁, α₁, δ₁, ha₁, hδ₁, estimates⟩ :=
     exists_formGalerkin_estimates hG L hodd hL
   obtain ⟨m₂, e₂, d₂, α₂, δ₂, ha₂, hδ₂, sources⟩ :=
-    (exists_formGalerkin_estimates_and_sources hG L hodd hL).2
+    exists_formDefect_sources_for_galerkin hG L hodd hL
   let δ := min δ₁ δ₂
   have hδ : 0 < δ := lt_min hδ₁.1 hδ₂.1
   refine ⟨max m₁ (m₂ + 1), max e₁ e₂, max d₁ d₂, min α₁ α₂, δ, lt_min ha₁ ha₂,
