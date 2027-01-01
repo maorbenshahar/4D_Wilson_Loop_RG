@@ -65,6 +65,7 @@ import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
@@ -362,6 +363,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
+  -- The quadratic term of `eq:parameter-residual`: the difference of the operators `Δ^{(2)}` of the
+  -- two runs, paired with a `1`-form of run A, and a datum of run B which reads `ν_δ`.
+  have _ := @TwoRunStep.pairForm1_firstFormLiftT
+  have _ := @TwoRunStep.pairForm1_quadratic_defect_eq
+  have _ := @TwoRunStep.exists_rowsA_eq
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
