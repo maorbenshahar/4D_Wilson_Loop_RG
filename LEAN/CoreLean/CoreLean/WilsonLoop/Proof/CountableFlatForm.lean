@@ -165,7 +165,8 @@ theorem eventually_countable_and_isFullyDressedFormOf_keepGroups :
 
 /-- On a flat term at small coupling, deleting the groups of recorded size zero preserves
 the endpoint of [WL] `sec:assembly` as well as the value on the support. The remaining groups
-are countable by `eq:production-clause`. -/
+are countable by `eq:production-clause`. The restricted form satisfies `RegularPartIn F`, so
+its regular groups are regular groups of `F` with the same data. -/
 theorem eventually_countable_and_isEndpointFormOf_keepGroups :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)

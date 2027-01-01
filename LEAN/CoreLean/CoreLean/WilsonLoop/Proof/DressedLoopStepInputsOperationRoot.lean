@@ -15,9 +15,11 @@ public section
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-- [WL] `prop:r-flat-part`, `eq:operation-root`: the clusters which contain a group made by the
-operation, at a root which may belong to ordinary groups only. The condition `eq:kp-condition` and
-the rooted sums for the activities multiplied by `ε / h_j` are hypotheses of the cited bound
-(expected from Supplement `eq:operation-production`). -/
+operation, at a root which may belong to ordinary groups only. The cited theorem assumes the
+rooted sum bounds and `eq:kp-condition`. After scaling the operation groups by `ε / h_j`, the
+sum bounds are expected from Supplement `eq:operation-production` and the production bound
+`C ρ_j` for the ordinary groups. For `eq:kp-condition`, [WL] also counts at most `81 u_⋆ σ`
+contact cubes and chooses `81 u_⋆ C (ρ_j + ε) ≤ ν/32`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_operation_root : True := by
   have _ := @HardCoreGas.rootBounded_marked_of_KP.{0, 0}
   trivial

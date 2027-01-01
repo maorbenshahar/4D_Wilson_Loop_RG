@@ -26,6 +26,8 @@ positions is enough, with a summable discrepancy of the weights.
 
 * `ClusterGas.RootBounded.tsum_compl_rootNorm_le`: the tail of the clusters at `b` of nonzero
   weight under a root bound (the generic form of `eq:cluster-tail`).
+* `ClusterGas.norm_density_sub_le_of_equiv` bounds the density difference by the error on
+  paired clusters and the two tails.
 * `ClusterGas.RootMatch.norm_density_sub_le`: `|a(b) - a'(b')| ≤ δ + e^{-R} (C + C')`, the generic
   form of `eq:density-comparison`.
 
@@ -72,6 +74,32 @@ theorem RootBounded.tsum_compl_rootNorm_le {g : ClusterGas K ι E} {D : K → �
     (hD₀ ▸ h.summable b)
   rw [hD₀, one_mul] at htail
   exact htail.trans (mul_le_mul_of_nonneg_left (h.tsum_le b) (Real.exp_pos _).le)
+
+/-- Split the comparison in [WL] `eq:density-comparison` into paired clusters and two tails.
+On the paired clusters, `m` bounds the difference of the shares in `eq:allocation` in norm,
+with sum at most `δ`. On each complement, a bound on the sum of rooted norms suffices.
+The two roots may belong to different position types. -/
+theorem norm_density_sub_le_of_equiv [NormedSpace ℝ E] [CompleteSpace E]
+    {g : ClusterGas K ι E} {g' : ClusterGas K' ι' E} {b : ι} {b' : ι'}
+    (hs : Summable (g.rootNorm b)) (hs' : Summable (g'.rootNorm b'))
+    {A : Set K} {A' : Set K'} (e : A ≃ A') {m : A → ℝ} {z δ ε₁ ε₂ : ℝ}
+    (hm : ∀ x : A, ‖g.densityTerm b x - g'.densityTerm b' (e x)‖ ≤ m x)
+    (hsum : HasSum m z) (hz : z ≤ δ)
+    (h₁ : ∑' x : ↥Aᶜ, g.rootNorm b x ≤ ε₁) (h₂ : ∑' y : ↥A'ᶜ, g'.rootNorm b' y ≤ ε₂) :
+    ‖g.density b - g'.density b'‖ ≤ δ + (ε₁ + ε₂) := by
+  have ht := g.summable_densityTerm hs
+  have ht' := g'.summable_densityTerm hs'
+  have hmatched : ‖∑' x : A, g.densityTerm b x - ∑' y : A', g'.densityTerm b' y‖ ≤ δ := by
+    have hl : Summable fun x : A => g.densityTerm b x := ht.subtype _
+    have hr : Summable fun x : A => g'.densityTerm b' (e x) :=
+      e.summable_iff.2 (ht'.subtype (· ∈ A'))
+    rw [← e.tsum_eq fun y : A' => g'.densityTerm b' y, ← hl.tsum_sub hr]
+    exact (tsum_of_norm_bounded hsum hm).trans hz
+  rw [density, density, ← ht.tsum_subtype_add_tsum_subtype_compl A,
+    ← ht'.tsum_subtype_add_tsum_subtype_compl A', add_sub_add_comm]
+  refine (norm_add_le _ _).trans (add_le_add hmatched ((norm_sub_le _ _).trans (add_le_add ?_ ?_)))
+  · exact (g.norm_tsum_subtype_densityTerm_le hs _).trans h₁
+  · exact (g'.norm_tsum_subtype_densityTerm_le hs' _).trans h₂
 
 /-- **A match of the clusters at two roots** (the generic form of the correspondence of the small
 clusters in the proof of [WL] `thm:flat-part`, from `lem:locality` and `eq:torus-limit`): some
@@ -169,27 +197,11 @@ and `eq:torus-limit`). -/
 theorem norm_density_sub_le [CompleteSpace E] (h : g.RootMatch g' b b' D D' R δ) (hD : 0 ≤ D)
     (hD' : 0 ≤ D') (hg : g.RootBounded D C) (hg' : g'.RootBounded D' C') :
     ‖g.density b - g'.density b'‖ ≤ δ + Real.exp (-R) * (C + C') := by
-  have hs := hg.summable_rootNorm hD b
-  have hs' := hg'.summable_rootNorm hD' b'
-  have ht := g.summable_densityTerm hs
-  have ht' := g'.summable_densityTerm hs'
-  -- The matched clusters.
-  have hmatched : ‖∑' x : h.left, g.densityTerm b x - ∑' y : h.right, g'.densityTerm b' y‖ ≤ δ := by
-    obtain ⟨z, hz, hsum⟩ := h.error
-    have hl : Summable fun x : h.left => g.densityTerm b x := ht.subtype _
-    have hr : Summable fun x : h.left => g'.densityTerm b' (h.equiv x) :=
-      h.equiv.summable_iff.2 (ht'.subtype (· ∈ h.right))
-    rw [← h.equiv.tsum_eq fun y : h.right => g'.densityTerm b' y, ← hl.tsum_sub hr]
-    exact (tsum_of_norm_bounded hsum h.norm_densityTerm_sub_le).trans hz
-  -- The costly clusters of the two gases.
-  have hleft := (g.norm_tsum_subtype_densityTerm_le hs h.leftᶜ).trans
-    (hg.tsum_compl_rootNorm_le h.cost_left)
-  have hright := (g'.norm_tsum_subtype_densityTerm_le hs' h.rightᶜ).trans
+  obtain ⟨z, hz, hsum⟩ := h.error
+  rw [mul_add]
+  exact norm_density_sub_le_of_equiv (hg.summable_rootNorm hD b) (hg'.summable_rootNorm hD' b')
+    h.equiv h.norm_densityTerm_sub_le hsum hz (hg.tsum_compl_rootNorm_le h.cost_left)
     (hg'.tsum_compl_rootNorm_le h.cost_right)
-  rw [density, density, ← ht.tsum_subtype_add_tsum_subtype_compl h.left,
-    ← ht'.tsum_subtype_add_tsum_subtype_compl h.right, add_sub_add_comm, mul_add]
-  exact (norm_add_le _ _).trans
-    (add_le_add hmatched ((norm_sub_le _ _).trans (add_le_add hleft hright)))
 
 end RootMatch
 
