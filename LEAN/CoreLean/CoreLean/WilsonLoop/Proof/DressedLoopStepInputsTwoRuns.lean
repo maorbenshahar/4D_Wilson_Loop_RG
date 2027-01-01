@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
+import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseMove
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
@@ -876,6 +877,8 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
   have _ := @norm_Ds2_sub_Ds2_expMul_sub_commutator_le
   have _ := @norm_D0_sub_D0_expMul_add_commutator_le
+  -- `lem:change-of-base`(iii): the averaged links and `Y_U(A')` in the local gauge, for `p_Δ`.
+  have _ := @ChangeOfBase.exists_norm_coarseMove_sub_le
   -- `lem:regular-real-points`: the local gauges, parts (i), (ii) and the Schwarz bound of (iv).
   have _ := @pow_three_mul_norm_Ds2_add_D0_sub_expMul_le
   have _ := @ChangeOfBase.exists_localGauge_boxR
