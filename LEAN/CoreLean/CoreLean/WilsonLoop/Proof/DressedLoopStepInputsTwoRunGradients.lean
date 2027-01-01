@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticSingle
 
 /-!
 # Inputs for the gradients and the quadratic terms of two runs
@@ -38,6 +39,8 @@ theorem twoRunInputs_quadratic : True := by
   have _ := @TwoRunStep.exists_layerOrderThreeNorm_liftTranspose_current_le
   -- `lem:moved-average`(ii), polarised, at the rows of run A in `Z(σ)`.
   have _ := @TwoRunStep.exists_rowsA_quadratic_eq
+  -- One column of the difference of the quadratic forms, in the sum of the norms of the rows.
+  have _ := @TwoRunStep.exists_tsum_norm_rowsA_quadratic_sub_le
   trivial
 
 end CoreLean.WilsonLoop
