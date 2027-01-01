@@ -20,6 +20,8 @@ The function `𝓗(s; 𝔟)` with a source term `𝔣` is Lipschitz in `(𝔟, �
 * `ParameterFamilies.IsDefinedAt.a₅_pos`, `ParameterFamilies.IsDefinedAt.solutionAt_zero`.
 * `ParameterFamilies.IsTripleAt.responseNorm_force_le`: the bound (T3) of `G̃(s)f_𝔱` by the norm of
   `𝔱` on a set which contains the enlargement of `Z(σ)`.
+* `TwoRunStep.isParameter_Y`, `TwoRunStep.a₅_pos`, `TwoRunStep.C₁₉_nonneg`: every step admits the
+  empty set of parameter cubes and has `0 < a₅` and `0 ≤ C₁₉`.
 * `TwoRunStep.IsParameter.normB_force_le`: the source term of run B is at most `|B_s| γ`.
 * `TwoRunStep.exists_normB_fieldB_le_of_mem_lieC`: the bound of `𝓗^B`, for complex parameters and
   data in `𝔤ᶜ`.
@@ -147,11 +149,31 @@ theorem IsTripleAt.responseNorm_force_le {b B θ : ℝ} (h : E.IsTripleAt Yc σ 
 
 end ParameterFamilies
 
-/-! ### The field of run B -/
+/-! ### Parameters and constants of a step of two runs -/
 
 namespace TwoRunStep
 
 variable {ν : TwoRunNumbers}
+
+/-- Taking `Y` itself as centre and no parameter cubes satisfies Supplement
+`def:two-run-step`(i). -/
+theorem isParameter_Y (T : TwoRunStep hG ν) : T.IsParameter T.Y ∅ 0 where
+  centre := T.isCellUnion
+  cells := by simp
+  norm_le := by simp
+  region_subset := by simp [ParameterFamilies.region]
+
+/-- The common fixed point radius is positive at any step of two runs (Supplement
+`prop:two-run-parameter-fields`, Core `prop:triple-fixed-points`). -/
+theorem a₅_pos (T : TwoRunStep hG ν) : 0 < ν.a₅ :=
+  T.numB.a₅_eq ▸ T.isParameter_Y.isDefinedAtB.a₅_pos
+
+/-- The common field bound is nonnegative at any step of two runs (Supplement
+`prop:two-run-parameter-fields`). -/
+theorem C₁₉_nonneg (T : TwoRunStep hG ν) : 0 ≤ ν.C₁₉ :=
+  T.numB.C₁₉_eq ▸ T.famB.hC
+
+/-! ### The field of run B -/
 
 section Force
 
@@ -188,11 +210,11 @@ theorem exists_normB_fieldB_le_of_mem_lieC :
         (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Mat),
       T.IsParameter Yc σ s → (∀ c, c.1.2.1 ∈ T.zB Yc σ → 𝔟 c ∈ G.lieC) → T.normData Yc σ 𝔟 ≤ c →
         T.normB (T.fieldB Yc σ s 𝔟) ≤ C * (T.normData Yc σ 𝔟 + T.γ) := by
-  rcases isEmpty_or_nonempty {T : TwoRunStep hG ν // ∃ Yc σ s, T.IsParameter Yc σ s} with h₀ | h₀
-  · exact ⟨1, one_pos, 0, le_rfl, fun T _ Yc σ s _ hs ↦ (h₀.false ⟨T, Yc, σ, s, hs⟩).elim⟩
-  obtain ⟨T₀, Yc₀, σ₀, s₀, hs₀⟩ := h₀
-  have ha : 0 < ν.a₅ := T₀.numB.a₅_eq ▸ hs₀.isDefinedAtB.a₅_pos
-  have hC : 0 ≤ ν.C₁₉ := T₀.numB.C₁₉_eq ▸ T₀.famB.hC
+  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h₀ | h
+  · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (h₀.false T).elim⟩
+  obtain ⟨T₀⟩ := h
+  have ha := T₀.a₅_pos
+  have hC := T₀.C₁₉_nonneg
   have hB := abs_nonneg ν.Bs
   set M := ν.C₁₉ * Real.exp (16 * ν.κfam) + |ν.Bs| + 1 with hM
   have hE : 0 ≤ ν.C₁₉ * Real.exp (16 * ν.κfam) := by positivity

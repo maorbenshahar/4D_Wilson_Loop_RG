@@ -104,9 +104,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- and the vacuum cluster weights to obtain the products of `eq:size-bound-new`.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_countConditions.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm.{0}
-  -- `cor:production-bound` for the next form: the cube estimate bounds the production sum with the
-  -- factor `e^{7/16 ν σ}` over its groups which are tagged groups of the step, at a cube or a
-  -- traversal. That these are all its groups there is an input.
+  -- For `cor:production-bound` with the factor `e^{7/16 ν σ}`, assume the cube estimate and
+  -- the budget. Each group in the sum at a cube or traversal must have a witness among the
+  -- groups of the step there, with the bounds on `θ` and production size for that witness.
   have _ := @DressedLoopForm.enhancedProduction_of_stepGroups.{0}
   trivial
 

@@ -351,6 +351,11 @@ theorem twoRunInputs_parameter_fields : True := by
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
+  -- For `prop:two-run-parameter-fields`, every step admits the centre `Y` with no parameter
+  -- cubes and gives the signs of the constants in the bounds for both fields.
+  have _ := @TwoRunStep.isParameter_Y
+  have _ := @TwoRunStep.a₅_pos
+  have _ := @TwoRunStep.C₁₉_nonneg
   -- For `eq:two-run-linearising` at the solution of run B, `Y(𝓗^B)` is real and retained.
   have _ := @TwoRunStep.exists_averagedField_mem_lie
   -- The size of `𝓗^A`, for the functions `f^A_□` of `prop:two-run-remainder`(ii).
