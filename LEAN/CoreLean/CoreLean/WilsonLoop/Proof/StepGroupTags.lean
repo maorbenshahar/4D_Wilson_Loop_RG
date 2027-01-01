@@ -119,7 +119,7 @@ of a single old member and its tagged group, with any tag, is at `p`. The condit
 is not seen by the tagged group. -/
 theorem isMadeAt_iff_toTaggedGroup [Finite κ] (A : StepGroup hk F P) (i : ℕ)
     (p : (κ × ℕ) ⊕ (C.pi (k + 1) hk).Idx) :
-    A.IsMadeAt p ↔ (¬ ∃ W, A.constituents = {.inl (.inl W)}) ∧
+    A.IsMadeAt p ↔ ¬ A.IsSingleMember ∧
       TermGroup.IsMadeAt
         (⟨Fin.last k, A.toInsertionGroup.toTaggedGroup i C.M⟩ : TermGroup C γ hk) p := by
   refine and_congr_right fun _ ↦ ?_

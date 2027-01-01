@@ -129,12 +129,14 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 import CoreLean.WilsonLoop.Proof.ConstructionGenealogy
 import CoreLean.WilsonLoop.Proof.GenealogyBirth
 import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
+import CoreLean.WilsonLoop.Proof.TwinDescent
 import CoreLean.WilsonLoop.Proof.YoungLoopRate
 import CoreLean.WilsonLoop.Proof.LoopWindow
 import CoreLean.WilsonLoop.Proof.BoxTestComparison
@@ -200,7 +202,7 @@ namespace CoreLean.WilsonLoop
 /-- Supplement `lem:curvature-term`, the gradient and value tests for the commutator sources.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_curvature_tests : True := by
   -- The cube gauge and plaquettes for Supplement `lem:average-square`, `lem:curvature-term`
   -- and the averaging, curl and curvature estimates of `prop:form-defect`.
@@ -216,7 +218,7 @@ theorem twoRunInputs_curvature_tests : True := by
 and `lem:artefact-increment`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_moved_remainder : True := by
   have _ := @MultiscaleAverages.exists_norm_grad_firstRemainder_le
   have _ := @MultiscaleAverages.exists_holder1_firstRemainder_le
@@ -235,7 +237,7 @@ theorem twoRunInputs_moved_remainder : True := by
 means of S-lem:two-lattice-products on the torus.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_tensor_divergence : True := by
   have _ := @exists_divergenceForms_of_bounded.{0}
   have _ := @TensorDivergence.exists_covariantForms_of_tensor
@@ -264,7 +266,7 @@ theorem twoRunInputs_tensor_divergence : True := by
 /-- P-lem:shell-reduction for S-prop:data-operators(i), S-prop:form-galerkin.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_shell_reduction : True := by
   have _ := @IsShellDist.sum_mul_defect_le.{0}
   -- Supplement `prop:form-galerkin` on the two local sequences.
@@ -277,7 +279,7 @@ theorem twoRunInputs_shell_reduction : True := by
 Compose the lifted propagator with each source operator in the block estimate.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_block_kernels : True := by
   have _ := @HasBlockKernelBound.comp.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @HasBlockKernelBound.of_row_sum.{0, 0, 0, 0, 0, 0, 0}
@@ -294,7 +296,7 @@ theorem twoRunInputs_block_kernels : True := by
 /-- Supplement `lem:difference-near-function` (ii) uses (i) for jet cancellation.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_cell_cancellation : True := by
   have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   trivial
@@ -302,7 +304,7 @@ theorem twoRunInputs_cell_cancellation : True := by
 /-- S-prop:data-operators(i)–(iii).
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinEstimates.exists_estimates
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinBound.pointwise
@@ -320,7 +322,7 @@ theorem twoRunInputs_data_operators : True := by
 /-- S-prop:scalar-defect, the differences.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_scalar_defect_bounds : True := by
   have _ := @SequenceOperators.pairForm1_D0_indicator_firstQp_sub
   have _ := @SequenceOperators.norm_scalarBoundarySource_le
@@ -332,7 +334,7 @@ theorem twoRunInputs_scalar_defect_bounds : True := by
 /-- S-lem:artefact-increment for S-prop:two-run-remainder.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_artefact_increment : True := by
   -- The change of one plaquette (`eq:plaquette-increment`), the forms of the two lattices
   -- (`eq:increment-forms`) and their squares.
@@ -364,7 +366,7 @@ theorem twoRunInputs_artefact_increment : True := by
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_localised_artefact : True := by
   have _ := @exists_norm_localised_artefact_le
   have _ := @exists_norm_action_average_sub_le_of_isMinimal
@@ -373,7 +375,7 @@ theorem twoRunInputs_localised_artefact : True := by
 /-- S-prop:scalar-defect and S-prop:form-defect for P-prop:local-defect.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
@@ -389,7 +391,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
 /-- Supplement `lem:two-run-linearising`, to apply after `lem:two-run-parameter-operators`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_two_run_linearising : True := by
   have _ := @Linearising.twoRunRadius_pos.{0, 0, 0}
   have _ := @Linearising.Data.twoRun_T_eq_and_fix_eq_of_norm_le.{0, 0, 0}
@@ -438,7 +440,7 @@ end ParameterConstants.TubeSetting
 Hölder bounds of the averaged source forms of `eq:divergence-source-map`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_parameter_fields : True := by
   -- `lem:two-run-parameter-operators` sums the defects of `prop:two-run-families-second`.
   have _ :=
@@ -490,7 +492,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.exists_real_shiftedPoint
   have _ := @TwoRunStep.exists_landauFieldNorm_shiftedArgument_le
   have _ := @TwoRunStep.exists_normA_shiftError_le_of_shiftedLinearise
-  have _ := @twoRunInputs_quadratic
+  have _ := twoRunInputs_quadratic
   have _ := @TwoRunStep.quadraticResponseCost_zero
   have _ := @TwoRunStep.HasCloseOperators.normA_residual_le_add_quadraticResponseCost
   have _ := @TwoRunStep.exists_averagedField_eq_solutionAt_of_quadratic
@@ -574,6 +576,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.pairForm1_quadratic_defect_eq
   have _ := @TwoRunStep.exists_retainedTripleSetQuadratic_symm
   have _ := @Lattices.SeqDom.IsLocalShift.layerBond_bijective
+  have _ := @TwoRunStep.rowEquiv
   have _ := @TwoRunStep.exists_layer_datum_eq
   have _ := @TwoRunStep.exists_rowsA_eq
   -- The quadratic terms of `eq:parameter-residual` and the commutation from `lem:form-lift`.
@@ -589,7 +592,7 @@ theorem twoRunInputs_parameter_fields : True := by
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_two_run_remainder : True := by
   have _ := @norm_sub_le_rpow_mul_rpow_of_prod_ball.{0, 0, 0}
   have _ := @parameter_expansion_sub.{0, 0}
@@ -601,7 +604,7 @@ theorem twoRunInputs_two_run_remainder : True := by
 approximant at every vertex.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_coefficient_distance : True := by
   have _ := @pairedDist_boxDiff_le.{0, 0, 0, 0}
   have _ := @pairedDist_pairedBoxDiff_le.{0, 0, 0, 0}
@@ -612,7 +615,7 @@ theorem twoRunInputs_coefficient_distance : True := by
 /-- Supplement `prop:two-run-fluctuation-integrals` and `prop:two-run-second-step`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_min_inv.{0}
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
@@ -796,7 +799,7 @@ with the derivatives at the origin of `lem:difference-trivial-base` (iii) and
 `prop:theorem-two-pullback` (i).
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_affine_counterterms : True := by
   have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
   have _ := @affineActionHessian_eq
@@ -825,7 +828,7 @@ theorem twoRunInputs_affine_counterterms : True := by
 /-- S-lem:form-lift for S-prop:form-galerkin, S-lem:two-lattice-products.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_straight_lift : True := by
   have _ := @MultiscaleAverages.exists_norm_faceN_sub_le_of_gauge
   have _ := @MultiscaleAverages.exists_straightLift_mem_lieC
@@ -920,7 +923,7 @@ theorem twoRunInputs_moved_families : True := by
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
   have _ := @twoRunInputs_moved_families
   have _ := @twoRunInputs_moved_image
@@ -1016,7 +1019,8 @@ from `eq:production-distance` on the common graph of `lem:matched-intervals`, an
 `eq:attached-distance` at a young birth. The rate `w` in these sums is that of
 `lem:young-constants`, whose sums over the orders are cited here too.
 
-Shared by `exists_regroupingCases` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
+Shared by `exists_regroupingCases` and
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_stopped_word : True := by
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}
@@ -1029,7 +1033,7 @@ orders of `prop:dressed-loops-two-runs`: the terms `(1 + log K)^4` and `(K + 2)^
 `eq:loop-numbers`.
 
 Cited by `exists_isFullyDressedLoop_newLoop`; for the pair estimates
-`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_loop_windows : True := by
   have _ := @exists_loopWindow_bounds
   trivial
@@ -1038,7 +1042,7 @@ theorem twoRunInputs_loop_windows : True := by
 compatible list, before the summation of the stopped word.
 
 Cited by `exists_isFullyDressedLoop_newLoop`; an input of the pair estimates
-`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_contact_interaction : True := by
   have _ := @ClusterGas.norm_exp_contact_le.{0, 0}
   have _ := @ClusterGas.norm_exp_contact_sub_le.{0, 0}
@@ -1050,7 +1054,7 @@ between two constituents, with their equal weights, correspond in the two runs. 
 bonds in a component for the fine lattices of the two runs, and the merging rule for these choices.
 
 For both `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_matched_gap_choices : True := by
   have _ := @Finset.sum_choiceGraphs_prod_one_div_card.{0, 0, 0}
   have _ := @CyclicArc.addedGaps_eq_singleton
@@ -1078,8 +1082,9 @@ the birth and the history volume of a component by descent through the relics, t
 orders since its birth, and the comparison of the label with this history.
 
 For both `exists_isFullyDressedLoop_newLoop` and
-`exists_eventually_hasPairEstimates_of_hasDensities`. -/
+`exists_eventually_hasHistoryPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_history_descent : True := by
+  have _ := @twoRunInputs_matched_descent
   have _ := @RegionHistory.sub_birthScale_le_historyVolume
   have _ := @RegionHistory.birthScale_le_of_dominates
   have _ := @RegionHistory.IsYoung.of_dominates
@@ -1091,6 +1096,8 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @ParameterConstants.TubeSetting.descentRegions_Z_last
   have _ := @ParameterConstants.TubeSetting.descentHistory
   have _ := @ParameterConstants.TubeSetting.historyCoarsening
+  have _ := @ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung
+  have _ := @twoRunInputs_history_comparison
   trivial
 
 end CoreLean.WilsonLoop

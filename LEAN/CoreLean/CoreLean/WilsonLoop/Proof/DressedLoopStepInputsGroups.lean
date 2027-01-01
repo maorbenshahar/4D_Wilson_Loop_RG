@@ -3,10 +3,12 @@ module
 import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 import CoreLean.WilsonLoop.Proof.GroupInsertion
@@ -14,6 +16,8 @@ public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -53,6 +57,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.StepTransportMove
+import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 import CoreLean.WilsonLoop.Proof.TaggedStepProduction
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
@@ -381,6 +386,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   -- `eq:group-product`: the places of a group outside its untouched members and the places of its
   -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
   have _ := @StepGroup.exists_transport_arcs.{0}
+  -- `eq:multilinear-split` absorbs transports after the refinement of `prop:regrouping`.
+  have _ := @IsArcFamily.word_smul_transportTensor_add.{0, 0, 0, 0, 0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form
@@ -699,6 +706,17 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
 
 /-! ## Inputs to the inductive step -/
 
+/-- [WL] `thm:inductive-step`, `eq:flat-value-ratio`, Supplement `prop:ensemble-operation`. After an
+operation the source has a dressed form of the quotient `Ξ^𝒞 / Ξ`, a loop with the sums of the
+carried loops over the histories with one key. The class of such forms, its base at the step `0`,
+and the existence at every step of the run, whose proof is open (`exists_summedLoopFor`). -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_summed_loop : True := by
+  have _ := @ChainRunSetting.retainedKey_fst
+  have _ := @ChainRunSetting.isSummedEndpointFamily_zero
+  have _ := @ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label
+  have _ := @exists_summedLoopFor
+  trivial
+
 /-- Groups and their production for [WL] `def:groups-of-step` and `prop:regrouping`. -/
 theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_connected_sets
@@ -737,6 +755,10 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

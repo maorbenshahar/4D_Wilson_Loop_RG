@@ -2,15 +2,17 @@ module
 
 import CoreLean.WilsonLoop.Core.TwoRunCurrentTranspose
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
 
 /-!
-# Inputs for the gradients and quadratic terms of two runs
+# Inputs for the gradients and the quadratic terms of two runs
 
 ## Main statements
 
 * `twoRunInputs_two_run_gradients` groups the four bounds of the sources `(K^X, 0, p^X)` of the
   gradients of the two runs, which `TwoRunStep.exists_hasGradientBounds` combines.
-* `twoRunInputs_quadratic` groups the estimates for the quadratic terms of the residual.
+* `twoRunInputs_quadratic` groups the inputs for the comparison of the quadratic terms of the two
+  runs in `eq:parameter-residual`.
 
 ## References
 
@@ -34,6 +36,8 @@ theorem twoRunInputs_two_run_gradients : True := by
 `eq:parameter-residual`. -/
 theorem twoRunInputs_quadratic : True := by
   have _ := @TwoRunStep.exists_layerOrderThreeNorm_liftTranspose_current_le
+  -- `lem:moved-average`(ii), polarised, at the rows of run A in `Z(σ)`.
+  have _ := @TwoRunStep.exists_rowsA_quadratic_eq
   trivial
 
 end CoreLean.WilsonLoop
