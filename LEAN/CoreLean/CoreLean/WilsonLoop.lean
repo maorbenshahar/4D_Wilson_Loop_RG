@@ -5801,6 +5801,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 public import CoreLean.WilsonLoop.Proof.HistoryRunCellIdentity
+public import CoreLean.WilsonLoop.Proof.HistoryRunCovariance
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
