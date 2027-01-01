@@ -15,9 +15,8 @@ of `X⁺`, to forms of run A bounded on the interior bonds of `X`, up to a facto
 
 * `ChangeOfBase.exists_gauge_near_one_of_plaqBoundHS`: a gauge field with small plaquettes on a
   ball of sites is near `1` on the bonds of the ball in a unitary gauge (Core `lem:axial-box`).
-* `IsLocalShift.torusLiftT_apply`: the transposed lift at a bond of run A.
-* `IsRegularAverageSetting.norm_apply_le_supInteriorOn`: the bonds which the transposed lift
-  reads at a site of `X` are interior bonds of `X⁺`.
+* `norm_le_supInteriorOn_of_dinf_up_le`: the bonds which the transposed lift reads at a site of
+  `X` are interior bonds of `X⁺`.
 * `exists_regularAverageLiftBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
   `RegularAverageLiftBounds`.
 
@@ -51,21 +50,6 @@ open Lattices SeqDom SequenceAverages SequenceOperators MultiscaleAverages Retai
 variable {N : ℕ} {G : GaugeGroup N}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
-
-namespace Lattices.SeqDom.IsLocalShift
-
-variable {A : SeqDom} (s : A.IsLocalShift)
-
-/-- The transposed lift at a bond of run A is the transpose of the straight lift at the
-corresponding bond of the index `1` of run B. -/
-theorem torusLiftT_apply (U : Config N (SequenceAverages.N0 s.fine))
-    (p : Form1 N (SequenceAverages.N0 s.fine)) (μ : Fin 4) (x : Site (SequenceAverages.N0 A)) :
-    s.torusLiftT U p μ x = straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) U
-      (Nat.succ_pos A.k) ⊤ p μ (x.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) :=
-  Form1.cast_apply_eq (nn_succ_succ (hS A) A.mT A.k 0)
-    (straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) U (Nat.succ_pos A.k) ⊤ p) μ x
-
-end Lattices.SeqDom.IsLocalShift
 
 namespace WilsonLoop
 
@@ -158,7 +142,7 @@ theorem exists_regularAverageLiftBounds [NeZero N] [CompactSpace G.carrier]
   refine ⟨max 1 K, min 1 (min (r / d) (c₁ / (Real.pi / 2 * d))), le_max_left _ _,
     ⟨by positivity, min_le_left _ _⟩, ?_⟩
   rintro A s rfl j X U αr h hαc p
-  rw [show (A.L - 1) / 2 = hS A from rfl] at Hl
+  rw [← hS.eq_def A] at Hl
   have hM : 0 ≤ supInteriorOn s.fine (plusDomain A X) p := supOn_nonneg fun _ ↦ norm_nonneg _
   refine (supOn_le_iff (by positivity)).2 fun ⟨μ, x⟩ hx ↦ ?_
   set y : Site (nn (hS A) A.mT (A.k + 1) 1) := x.cast (nn_succ_succ (hS A) A.mT A.k 0).symm
@@ -186,9 +170,10 @@ theorem exists_regularAverageLiftBounds [NeZero N] [CompactSpace G.carrier]
       (SequenceAverages.four_mul_hS_add_four_le_nn s.fine A.k.succ_pos) y
       (fun z ↦ G.unitary _ (hu z)) (by positivity) hc₁' hnear hM
       (fun κ x hx ↦ norm_le_supInteriorOn_of_dinf_up_le hy p κ hx) μ
-  have e : ‖s.torusLiftT U p μ x‖ = ‖straightLiftT (h := hS A) (m := A.mT) (k := A.k + 1) U
-      (Nat.succ_pos A.k) ⊤ p μ y‖ := congrArg norm (IsLocalShift.torusLiftT_apply s U p μ x)
-  exact e.trans_le (hlift.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hM))
+  have e := s.torusLiftT_apply_cast U p μ y
+  rw [Site.cast_cast_symm] at e
+  rw [e]
+  exact hlift.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) hM)
 
 end WilsonLoop
 

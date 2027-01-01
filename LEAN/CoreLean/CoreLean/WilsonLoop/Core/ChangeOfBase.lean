@@ -346,10 +346,7 @@ theorem LocalGauge.plaqBoundHS [NeZero N] [NeZero n] {U : Config N n} {R : Set (
     exact (mul_le_mul_of_nonneg_right har (norm_nonneg _)).trans hb
   intro μ ν x hx
   have hP := plaqBoundHS_of_norm_sub_one_le (fun i z hz hz' ↦ link i z hz hz') μ ν x hx
-  have e : ((plaq (U.gauge u) μ ν x : GLN) : Mat) - 1 = Ad (u x) ((plaq U μ ν x : Mat) - 1) := by
-    rw [plaq_gauge, Ad, Units.val_mul, Units.val_mul, mul_sub, sub_mul, mul_one,
-      Units.mul_inv]
-  rwa [e, GaugeGroup.hs_Ad (hu x)] at hP
+  rwa [hs_plaq_gauge_sub_one (hu x)] at hP
 
 /-- Site-factor part of Core `prop:relative-average`(vi) for Supplement
 `lem:change-of-base`(i), at either end of a bond. For a unitary site factor the
