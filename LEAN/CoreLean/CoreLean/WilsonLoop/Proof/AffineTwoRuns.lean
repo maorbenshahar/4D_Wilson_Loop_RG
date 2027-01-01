@@ -1,20 +1,15 @@
 module
 
 public import CoreLean.WilsonLoop.Core.CellIdentity
-public import CoreLean.WilsonLoop.Core.CellIdentityTail
-public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
-public import CoreLean.WilsonLoop.Core.TorusAgreement
-public import CoreLean.WilsonLoop.Proof.AffineCellCover
-public import CoreLean.WilsonLoop.Proof.AffineCellLifts
-public import CoreLean.WilsonLoop.Proof.CellEnergy
+public import CoreLean.WilsonLoop.Proof.AffineCellIdentity
 
 /-!
-# Infinite-volume cell cancellation and the difference of action coefficients
+# The Hessian of the action on a cell and the difference of action coefficients
 
-Supplement `lem:cell-identity`(iii) and `lem:affine-two-runs`. Index domains by
-finite sets of integer cube indices. Their images on the successive covers
-eventually give the infinite-volume Hessian, summed over one cell. For the
-comparison the input is the Cauchy estimate on the affine variations.
+Supplement `lem:cell-identity`(ii) and `lem:affine-two-runs`. The cell identity in
+infinite volume is `cellIdentity_infiniteVolume` (`Proof/AffineCellIdentity.lean`),
+for domains indexed by finite sets of integer cube indices. For the comparison of
+two runs the input is the Cauchy estimate on the affine variations.
 -/
 
 @[expose] public section
@@ -51,55 +46,9 @@ theorem affineActionHessian_eq {C : CubeSystem} {j : ℕ} (hj : j ≤ C.k)
 
 section
 
-variable [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : CubeSystem}
-
-local notation "T" m => C.onTorus (C.mT + m) (Nat.le_add_right _ _)
-
-/-- Supplement `lem:cell-identity`(iii), with the action evaluated by (ii).
-The coefficient of [WL] `eq:beta-definition` has reference length half the
-period. The families on the covers and Core `eq:small-domain-agreement`
-are inputs pending [WL] `lem:infinite-volume` and issues #95 and #96. -/
-theorem cellIdentity_infiniteVolume (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
-    {j : ℕ} (hj : j + 1 ≤ C.k)
-    (Φ : ∀ m : ℕ, StepFrame (T m) G)
-    (E : ∀ m : ℕ, ∀ i : ℕ, ∀ hi : i ≤ C.k, RegularFamily N ((T m).pi i hi) ((T m).cells i hi))
-    {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} (hP₀ : P₀.Good)
-    {βd Br : ℝ} {mc : ℕ} (hd : βd ≤ P₀.βb) (hP : ∀ m, (Φ m).Pd.HasNumbers P₀ βd Br mc)
-    (hmin : ∀ m, (Φ m).c.minimiser.IsMinimalOrbit (Φ m).c.hr (Φ m).c.hG)
-    {α₀ α₁ E₀ κ β : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) (hκ : polarisationKappa ≤ κ)
-    (hn : ∀ m, (Φ m).c.ᾱ₀ = α₀ ∧ (Φ m).c.ᾱ₁ = α₁ ∧ (Φ m).c.κ = κ ∧
-      (Φ m).ref = (Φ 0).ref) (hδ : (C.M : ℝ)⁻¹ ≤ (Φ 0).ref.δ₆)
-    (hr : ∀ m, (E m (j + 1) hj).IsRegular G (fun X ↦ pairSpace (Φ m).Pd (j + 1)
-      (((T m).pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
-    (hcov : ∀ m, (Φ m).c.IsCovariantFamily hj (E m (j + 1) hj))
-    (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
-      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
-      (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
-      (regularTermFamily (Φ m).D₀ (E m) (j + 1))
-      (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))
-    (href : ∀ m, (Φ m).ℓr = ellT C.L (C.mT + m) / 2)
-    (hc : ∀ m, (Φ m).IsCoefficient (E m) E₀ β (j + 1) hj)
-    (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T m).pi (j + 1) hj).sites
-      (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Mat)
-    (hF : ∀ μ ν, F μ ν ∈ G.lieC) (hF' : ∀ μ ν, F' μ ν ∈ G.lieC)
-    (hs : ∀ μ ν, F ν μ = -F μ ν) (hs' : ∀ μ ν, F' ν μ = -F' μ ν) :
-    ∃ H : Finset (Fin 4 → ℤ) → ℂ,
-      (∀ X, ∀ᶠ m in atTop, (E m (j + 1) hj).affineCellTerm (Φ m).c.hG
-        (C.spacing 0) b o F F' X = H X) ∧
-      HasSum H ((β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing (j + 1) : ℂ) ^ 4 *
-        ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) := by
-  have _ := @RegularFamily.exists_sum_norm_mixedAffineForm_le
-  have _ := @RegularFamily.mixedAffineForm_self
-  have _ := @exists_norm_cellEnergy_le
-  have _ := @affineActionHessian_eq
-  have _ := @RegularFamily.cellEnergy_eq_sum_affineCellTerm
-  have _ := @affineCellTerm_succ_eq_of_subset
-  have _ := @affineCellTerm_eq_of_le_of_subset
-  have _ := @exists_eventually_affineCellTerm_eq
-  sorry
+variable [CompactSpace G.carrier]
 
 open GaugeGroup GaugeGroup.LieSpace in
-omit [ConnectedSpace G.carrier] in
 /-- The single curvature component of unit trace norm in Supplement `lem:affine-two-runs`.
 It gives the action `M⁴ aⱼ⁴` in `affineActionHessian_eq`. -/
 theorem exists_unit_curvature (hsimple : G.IsSimple) :

@@ -175,6 +175,20 @@ variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] {C : Cub
   {P : PairSpaceParams N C G} {P₀ : DerivedConstants P.setting.hG C.L} {j : ℕ}
   {α₀ α₁ E₀ κ : ℝ}
 
+/-- The pairs of the chart near `0` lie in the spaces of pairs of every set of cubes, for all
+radii `α₀, α₁ > 0` (Core `lem:cell-smooth`, the radius of "The third order"). -/
+theorem eventually_nearChart_mem_pairSpace (hP₀ : P₀.Good)
+    (hP : P.setting.consts.SameNumbers P₀) (hL : 28 ≤ C.L) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hj : j ≤ C.k) (X : Finset (C.pi j hj).Idx) :
+    ∀ᶠ v in 𝓝 (0 : NearForms C.size P.setting.hG),
+      nearChart P.setting.hG (C.spacing 0 : ℂ) ((C.pi j hj).unionSites X) v ∈
+        pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀ := by
+  obtain ⟨ρ, hρ, hm⟩ := exists_mem_pairSpace_of_isFieldOfSize hL hP₀ hα₀ hα₁
+  exact IsRegular.eventually_nearChart_mem (S := C.toScales) (j := j) (β := P.βd)
+    (D := fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) hρ fun {v} hv ↦
+      hm P rfl hP hj (fun i _ ↦ hv.fst_mem i.1 i.2) (fun _ ↦ rfl) hv.field
+        (fun i ↦ hv.snd_mem i.val.1 i.val.2) hv.entry
+
 /-- **The counterterm of the energy of a cell** (Core `eq:cell-energy`, Supplement
 `lem:cell-identity`(ii)): at an antisymmetric curvature the energy with the coefficient `β` is that
 with the coefficient zero less `β M⁴ a_j⁴ ∑_{μ<ν} tr F_{μν}²`, with the normalised trace. -/
@@ -240,20 +254,13 @@ theorem cellEnergy_eq_sum_affineCellTerm (hsimple : G.IsSimple) (hL : 28 ≤ C.L
         E.affineCellTerm P.setting.hG (C.spacing 0) b o F F X -
       (β : ℂ) * ((C.M : ℂ) ^ 4 * (C.spacing j : ℂ) ^ 4 *
         ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F μ ν) else 0) := by
-  obtain ⟨ρ, hρ, hm⟩ := exists_mem_pairSpace_of_isFieldOfSize hL hP₀ hα₀ hα₁
   have h₀ : E.subAction 0 = E := by simp [subAction]
-  have hnear (X : Finset (C.pi j hj).Idx) : ∀ᶠ v in 𝓝 (0 : NearForms C.size P.setting.hG),
-      nearChart P.setting.hG (C.spacing 0 : ℂ) ((C.pi j hj).unionSites X) v ∈
-        pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀ :=
-    IsRegular.eventually_nearChart_mem (S := C.toScales) (j := j) (β := P.βd)
-      (D := fun X ↦ pairSpace P j ((C.pi j hj).unionSites X) α₀ α₁ α₀) hρ fun {v} hv ↦
-        hm P rfl hP hj (fun i _ ↦ hv.fst_mem i.1 i.2) (fun _ ↦ rfl) hv.field
-          (fun i ↦ hv.snd_mem i.val.1 i.val.2) hv.entry
   rw [hE.cellEnergy_eq_sub_action hP₀ hP hL h32 hα₀ hα₁ β _ ho
       (fun μ ν ↦ G.lie_subset_lieC (hF μ ν)) hs,
     IsRegular.cellEnergy_eq_sum_affineForm (S := C.toScales) (β := 0) hsimple P.setting.hG
       (by rwa [Complex.ofReal_zero, h₀])
-      (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) h32 hnear ho hF,
+      (Nat.le_of_dvd (C.pi j hj).side_pos (CubeSystem.cells_side_dvd_pi hj)) h32
+      (eventually_nearChart_mem_pairSpace hP₀ hP hL hα₀ hα₁ hj) ho hF,
     E.sum_cellLifts_affineCellTerm P.setting.hG _ o F F Subset.rfl hR hR']
   simp only [Complex.ofReal_zero, h₀, mixedAffineForm_self]
 
