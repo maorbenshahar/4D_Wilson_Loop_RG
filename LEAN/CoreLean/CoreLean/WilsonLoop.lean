@@ -4253,6 +4253,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 public import CoreLean.WilsonLoop.Core.TwoRunCubes
+public import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 public import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 public import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 public import CoreLean.WilsonLoop.Core.TwoRunDataOperators
