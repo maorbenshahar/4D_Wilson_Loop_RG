@@ -5,7 +5,9 @@ public import CoreLean.WilsonLoop.Core.FormDefectCurl
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.GWB2c
 import CoreLean.WilsonLoop.Core.CurvatureTerm
+import CoreLean.WilsonLoop.Core.FormDefectAveragingBound
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
+import CoreLean.WilsonLoop.Core.LocalCubeMargin
 
 /-!
 # The defect of the one-form operator
@@ -410,16 +412,30 @@ Since `ellT L m = 2 * L ^ m`, `M = L ^ S.mM` and `a_k = 1`, the condition
 `10 * L ^ S.mM < L ^ S.mT` is exactly `20 M a_k < ℓ_𝕋` in Core `thm:walks`.
 As in `OnGalerkinCubes`, we impose no extra lower bound on the ambient separation `S.R`. -/
 
-/-- Supplement `prop:form-defect`. The duality estimate of `lem:average-square` on
-the two exceptional layers remains open. `M` is any local upper bound. -/
+/-- The averaging part of Supplement `prop:form-defect` on the extra shell and the first shared
+shell, with the constant of the source. `M` is any local upper bound. The size conditions of
+`OnLocalCubes` are used only through `1 ≤ m`. -/
 theorem exists_norm_averagingSource_le (G : GaugeGroup N) (L : ℕ)
     (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ aa δ₀ : ℝ, 0 < aa → 0 < δ₀ →
       OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ₀ fun b t U D ↦ b ≤ 4 →
         t.AveragingSourceBound U D aa (32 * N * (L : ℝ) ^ 4 * aa) := by
-  have _ := @mem_shellSites_of_dinf
-  have _ := @norm_QstepT_sub_QstepT_one_le
-  sorry
+  obtain ⟨α, hα, H⟩ := exists_norm_averagingSource_le_of_margin N ((L - 1) / 2) (by omega)
+  refine ⟨0, 0, 0, α, hα, fun aa δ₀ ha _ ↦ ?_⟩
+  intro S hSL s e m b hme heM j hj hj₀ c U hm _ _ _ _ _ hs _ _ A _ y hy M hM hA x hx μ
+  subst hSL
+  have hsep : 2 * S.L ≤ S.L ^ (e - m) * S.L ^ m := by
+    rw [← pow_add]
+    calc 2 * S.L ≤ S.L ^ 2 := by nlinarith
+      _ ≤ _ := Nat.pow_le_pow_right S.Lpos (by omega)
+  have hmargin := s.cubeShift_margin b hme heM hj c hj₀
+  refine H (cubeSpec S e m b hme heM j hj c).toSeqDom rfl (s.cubeShift b hme heM hj c hj₀)
+    (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep G (j + 1) _ U hs
+    (fun t ht z hz ↦ hmargin t ht z (hz.trans ?_)) aa ha.le A y y.2 hy M hM hA x hx μ
+  have hsp := s.fine.sp_mono (show 1 ≤ j + 2 by omega)
+  have hpos : 0 < sp S.L s.fine.k 1 := Lattices.sp_pos S.Lpos 1
+  change 3 * sp S.L s.fine.k 1 ≤ 10 * sp S.L s.fine.k (j + 2)
+  linarith
 
 /-- Supplement `prop:form-defect`. The interior Hölder estimate and the shell bounds
 for the transposed remainder and boundary source remain open. -/
@@ -465,7 +481,7 @@ theorem exists_formDefect_gaugeFixing_sources
   have _ := @GaugeFixing.residual_sub_map_residual_eq.{0, 0, 0, 0, 0}
   sorry
 
-/-- Supplement `prop:form-defect` from the four open estimates. The thresholds,
+/-- Supplement `prop:form-defect` from the estimates of its four parts. The thresholds,
 smallness and rate are uniform in the positive penalty and the Hölder exponent.
 The source uses `aa = 1`. -/
 theorem exists_formDefect_sources
