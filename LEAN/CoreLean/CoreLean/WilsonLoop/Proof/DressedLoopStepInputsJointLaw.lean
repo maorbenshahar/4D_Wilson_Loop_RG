@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 
 /-!
@@ -40,6 +41,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @key_markedHistory
   have _ := @density_markedHistory
   have _ := @HistoryRun.IsWL.markedHistory_zero
+  -- The step as a kernel on one old term.
+  have _ := exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
