@@ -33,6 +33,7 @@ on the bonds of `X⁺` only, and the norms are those of sets of the continuum to
   suprema of `Q'₁ψ` and `Q^{(2)}_1K` on `X` are at most those of `ψ` and `K` on `X⁺`.
 * `IsRegularAverageSetting.holder0On_firstQp_le`, `IsRegularAverageSetting.holder2On_firstQ2_le`:
   the bounds of their Hölder numbers, with the error `C α_r (a₀/a_j)` times the supremum.
+* `IsRegularAverageSetting.average_error_le`: the error of the averages in the units of the source.
 * `exists_regularAverageSourceBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
   `RegularAverageSourceBounds`.
 
@@ -162,9 +163,10 @@ theorem exists_isRegularAverage (h : IsRegularAverageSetting G s j X U αr) :
 
 /-! ### The four bounds -/
 
-/-- The error of the averages in the units of the source: `s ω ≤ α_r a_0/a_j` for the distance
-`s = a_j/a_0` and the bound `ω = α_r (a_{-1}/a_j)²` of the plaquettes. -/
-private theorem error_le (hα : 0 ≤ αr) {C M : ℝ} (hC : 0 ≤ C) (hM : 0 ≤ M) :
+/-- The error of the averages in the units of Supplement `lem:regular-averages`:
+`s ω ≤ α_r a_0/a_j` for the distance `s = a_j/a_0` and the bound `ω = α_r (a_{-1}/a_j)²` of the
+plaquettes. -/
+theorem average_error_le (hα : 0 ≤ αr) {C M : ℝ} (hC : 0 ≤ C) (hM : 0 ≤ M) :
     C * (A.L ^ j : ℕ) * (αr / ((A.L : ℝ) ^ (j + 1)) ^ 2) * M ≤
       C * αr * (a0 A / sp A.L A.k j) * M := by
   have hL : (1 : ℝ) ≤ A.L := by exact_mod_cast A.Lpos
@@ -180,8 +182,9 @@ private theorem error_le (hα : 0 ≤ αr) {C M : ℝ} (hC : 0 ≤ C) (hM : 0 �
   rw [e, Nat.cast_pow, mul_assoc C _ (αr / _), mul_assoc C αr]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₁ hC) hM
 
-/-- The torus of run B is larger than four times the scale `a_j` in each direction. -/
-private theorem four_mul_pow_succ_lt (h : IsRegularAverageSetting G s j X U αr) :
+/-- The torus of run B is larger than four times the scale `a_j` in each direction (used for the
+Hölder numbers of Supplement `lem:regular-averages`). -/
+theorem four_mul_pow_succ_lt (h : IsRegularAverageSetting G s j X U αr) :
     4 * (s.fine.L ^ (j + 1)) < SequenceAverages.N0 s.fine :=
   (IsLocalShift.four_mul_pow_lt_coarse (A := s.fine) (Nat.succ_le_succ h.le_k)).trans_eq
     (nn_succ_succ (hS s.fine) s.fine.mT s.fine.k 0)
@@ -276,7 +279,7 @@ theorem holder0On_firstQp_le (h : IsRegularAverageSetting G s j X U αr) (hG : G
         (by simpa [ofs_zero] using hy 0 zero_mem_siteCell) hx) ψ
   exact (holder0On_cast_le (h := toA) fineSet_eq_image_cast_coarseSites
     (F := ⟨0, QpStep (hS A) A.mT (A.k + 1) 0 U ψ, 0⟩) (by positivity) hg').trans
-    (add_le_add_right (error_le h.nonneg hC hM) _)
+    (add_le_add_right (average_error_le h.nonneg hC hM) _)
 
 /-- **`‖Q^{(2)}_1K‖_β ≤ ‖K‖_β + C α_r (a₀/a_j) ‖K‖_∞`** (Supplement `lem:regular-averages`(i), the
 fourth bound), with `C = averageConst N h`. -/
@@ -319,7 +322,7 @@ theorem holder2On_firstQ2_le [NeZero N] (h : IsRegularAverageSetting G s j X U �
   rw [e]
   exact (holder2On_cast_le (h := toA) fineSet_eq_image_cast_coarseSites (F := F₁)
     (by positivity) hg).trans
-    (add_le_add_right (error_le h.nonneg hC hM) _)
+    (add_le_add_right (average_error_le h.nonneg hC hM) _)
 
 end Bounds
 
