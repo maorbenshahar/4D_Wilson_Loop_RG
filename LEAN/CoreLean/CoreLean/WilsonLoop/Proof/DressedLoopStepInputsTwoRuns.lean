@@ -118,6 +118,7 @@ import CoreLean.WilsonLoop.Proof.StagePrefixDensity
 import CoreLean.WilsonLoop.Proof.RegularFamilyGrid
 import CoreLean.WilsonLoop.Proof.MarkedPrefixIntegral
 import CoreLean.WilsonLoop.Proof.MarkedStageCoordinate
+import CoreLean.WilsonLoop.Proof.MarkedStageSum
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
@@ -567,6 +568,9 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- the variables are changed through the marked stage only, at fixed exterior bonds, where the
   -- soft tests up to it do not vanish and its largest logarithm lies in the shell.
   have _ := @MinimiserConstants.IsStageNumbers.lintegral_stageLogPeak_old_le
+  -- Supplement `eq:excess-tests` sums these integrals over the marks at a common lower
+  -- threshold, counting the possible maximisers at each stage once.
+  have _ := @MinimiserConstants.IsStageNumbers.lintegral_sum_stageLogPeak_old_le
   -- Supplement `sec:two-run-density-operation`, the proof of `eq:excess-tests`: the stage
   -- averages of the two runs over the same Haar variables, with equal transports in the gauge
   -- fixings of Core `eq:preparatory-gauge` and the distance of the two gauge transformations, for
