@@ -2535,6 +2535,8 @@ public import CoreLean.WilsonLoop.Core.MovedFamilyPoint
 public import CoreLean.WilsonLoop.Core.MovedFieldBlocks
 public import CoreLean.WilsonLoop.Core.MovedFieldBounds
 public import CoreLean.WilsonLoop.Core.MovedFieldSample
+public import CoreLean.WilsonLoop.Core.MovedImage
+public import CoreLean.WilsonLoop.Core.MovedImageCurvature
 public import CoreLean.WilsonLoop.Core.MovedLevelsLieValued
 public import CoreLean.WilsonLoop.Core.MovedLevelsOnBlocks
 public import CoreLean.WilsonLoop.Core.MovedMinimiserBridge
