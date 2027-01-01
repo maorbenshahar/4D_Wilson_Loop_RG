@@ -259,7 +259,7 @@ theorem sum_kernel_mul_comparisonWeight_le (h : IsCouplingSlope G K c gbar)
     exact mul_le_mul_of_nonneg_right (h.mono j _ (by omega) hn) hw
 
 /-- The geometric part of the backward sum of the weights in Supplement `lem:young-constants`. -/
-private theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
+theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
     ∑ j ∈ Ioc n K, ((j : ℝ) + 1) * t ^ j ≤ (1 - t)⁻¹ ^ 2 * ((n + 2) * t ^ (n + 1)) := by
   have hs := hasSum_choose_mul_geometric_of_norm_lt_one 1
     (show ‖t‖ < 1 by rwa [Real.norm_of_nonneg ht.le])
@@ -442,6 +442,21 @@ theorem old_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P 
         gcongr
         exact mul_le_comparisonWeight hΛ ht _
 
+/-- The weights of the second family at the orders from `J` on have a bounded sum, by the sum of the
+powers `ĝ_j^a` in the proof of Supplement `lem:young-constants`. -/
+theorem sum_second_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
+    (hCu : 0 ≤ Cu) (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B) (n : ℕ) :
+    ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B := by
+  have hjK {j : ℕ} (hj : j ∈ range (K + 1)) : j ≤ K := Nat.le_of_lt_succ (mem_range.1 hj)
+  calc _ ≤ ∑ j ∈ range (K + 1), u j :=
+        sum_le_sum_of_subset_of_nonneg
+          (fun j hj ↦ mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2))
+          fun j hj _ ↦ hX.second_nonneg j (hjK hj)
+    _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a := sum_le_sum fun j hj ↦ hX.second_le j (hjK hj)
+    _ ≤ Cu * B := by
+        rw [← mul_sum]
+        gcongr
+
 /-- The hypothesis `hlate` of `uniform_comparison_weights`: the contribution of the orders from `J`
 on, per unit of the trial bound. One factor `ĝ_n` gives the small factor `gbar`. -/
 theorem late_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P g u zpol f)
@@ -449,18 +464,9 @@ theorem late_le (hX : HasForwardComparisonBounds G J K Λ t w a Bp ag Cu Cz Cf P
     (hCδ : 0 ≤ Cδ) (hCu : 0 ≤ Cu) (hB : ∑ j ∈ range (K + 1), G j ^ a ≤ B) {n : ℕ} (hn : n < K) :
     g n * (Cδ * ∑ j ∈ Ioc n K with J ≤ j, u j * w) ≤
       ag * Cδ * (Cu * B) * gbar * comparisonWeight Λ t w G (n + 1) := by
-  have hjK {j : ℕ} (hj : j ∈ range (K + 1)) : j ≤ K := Nat.le_of_lt_succ (mem_range.1 hj)
-  have hB₀ : 0 ≤ B :=
-    (sum_nonneg fun j hj ↦ Real.rpow_nonneg (h.pos j (hjK hj)).le _).trans hB
-  have hsum : ∑ j ∈ Ioc n K with J ≤ j, u j ≤ Cu * B :=
-    calc _ ≤ ∑ j ∈ range (K + 1), u j :=
-          sum_le_sum_of_subset_of_nonneg
-            (fun j hj ↦ mem_range.2 (Nat.lt_succ_of_le (mem_Ioc.1 (mem_filter.1 hj).1).2))
-            fun j hj _ ↦ hX.second_nonneg j (hjK hj)
-      _ ≤ ∑ j ∈ range (K + 1), Cu * G j ^ a := sum_le_sum fun j hj ↦ hX.second_le j (hjK hj)
-      _ ≤ Cu * B := by
-          rw [← mul_sum]
-          gcongr
+  have hB₀ : 0 ≤ B := (sum_nonneg fun j hj ↦
+    Real.rpow_nonneg (h.pos j (Nat.le_of_lt_succ (mem_range.1 hj))).le _).trans hB
+  have hsum := hX.sum_second_le hCu hB n
   have hG := (h.pos n hn.le).le
   have hG' := (h.pos _ hn).le
   have hgbar := hG.trans (h.le_bound n hn.le)

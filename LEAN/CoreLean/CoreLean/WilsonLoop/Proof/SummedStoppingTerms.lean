@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
+public import CoreLean.WilsonLoop.Proof.StoppingTermsLoop
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 
 /-!
@@ -35,6 +36,8 @@ the fields, which the bounds of [WL] `lem:term-bound` read.
 
 * `ParameterConstants.TubeSetting.summedStoppingTerms_eq_tsum`: **[WL] `eq:stopping-identity`** with
   the summed loop, for the number `∫ N_n / (∑_ℓ Z_ℓ · κ)`.
+* `ParameterConstants.TubeSetting.summedStoppingTerms_eq_replaceLoop`: the terms with the summed
+  loop are those with the carried loop, with another loop (`StoppingTerms.replaceLoop`).
 * `ParameterConstants.TubeSetting.termNumerator_summedStoppingTerms`: the numerators of the terms
   are those of the terms with the carried loop.
 * `ParameterConstants.TubeSetting.largeFieldWeight_summedStoppingTerms_iff`: [WL]
@@ -68,18 +71,6 @@ namespace CoreLean
 namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N}
-
-/-- The numerator `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` of a term is the total mass times its summand `w_ℓ ⟨Ŵ_ℓ⟩_ℓ` in [WL]
-`eq:stopping-identity`. Both sides are `0` if the total mass is `0`. -/
-theorem StoppingTerms.termNumerator_eq_totalMass_mul {W : ℂ} {L K' : ℕ} (T : StoppingTerms W L K')
-    (ℓ : T.expansion.Index) :
-    T.termNumerator ℓ = T.totalMass * (T.expansion.weight ℓ • T.value ℓ) := by
-  have hw : T.expansion.weight ℓ = T.mass ℓ / T.totalMass := by
-    rw [TermExpansion.weight, totalMass,
-      ← (T.expansion.hasSum_mass_toReal T.totalMass_ne_top).tsum_eq]
-  have hm : T.totalMass * (T.mass ℓ / T.totalMass) = T.mass ℓ :=
-    mul_div_cancel_of_imp' fun h0 ↦ le_antisymm (h0 ▸ mass_le_totalMass ℓ) (mass_nonneg ℓ)
-  rw [hw, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, hm]
 
 /-! ### The run of a history -/
 
@@ -126,6 +117,11 @@ def rawStoppingTermsData (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) :
   leadingWord := 0
   familySum := S.stoppingLoop 𝔇 β x W hW n hn κ _
   stoppingLoop_trivialTerm _ _ := by simp
+
+/-- Data of the carried loop on `ℓ₀` exist for every run (`rawStoppingTermsData`). -/
+instance nonempty_stoppingTermsData (n : ℕ) (hn : n ≤ S.k) (κ : ℂ) :
+    Nonempty (S.StoppingTermsData 𝔇 β x W hW n hn κ) :=
+  ⟨S.rawStoppingTermsData 𝔇 β x W hW n hn κ⟩
 
 variable {S 𝔇 β x W hW} in
 /-- The carried loop is a summed loop, if it is bounded: data of its form on `ℓ₀` give data of a
@@ -197,26 +193,58 @@ theorem summedStoppingTerms_ofStoppingTermsData (D' : S.StoppingTermsData 𝔇 �
       S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D' :=
   rfl
 
+variable (D' : S.StoppingTermsData 𝔇 β x W hW n hn κ)
+
+/-- The summed loop as another loop on the terms with the carried loop
+(`StoppingTerms.LoopReplacement`), for any data `D'` of the latter on `ℓ₀`. The weighted
+expectations agree by `weight_smul_expect_summedLoop`. -/
+def summedLoopReplacement : (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').LoopReplacement where
+  loop := (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).dressedLoop
+  measurable_loop := (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).measurable_dressedLoop
+  loopConstant := D.loopConstant
+  leadingWord := D.leadingWord
+  familySum := D.familySum
+  weight_smul_expect_eq := S.weight_smul_expect_summedLoop 𝔇 β x W hW n hn κ hfin hB D
+  loop_trivialTerm := D.loop_trivialTerm
+
+/-- **The terms with the summed loop are the terms with the carried loop, with another loop**
+(`StoppingTerms.replaceLoop`; [WL] `eq:term-expectation`, Supplement `S-prop:ensemble-operation`),
+for any data `D'` of the carried loop on `ℓ₀`. In particular the terms, the labels, the masses and
+the numerators of the two families are the same (`StoppingTerms.expansion_replaceLoop`,
+`label_replaceLoop`, `mass_replaceLoop`, `totalMass_replaceLoop`, `termNumerator_replaceLoop`). -/
+theorem summedStoppingTerms_eq_replaceLoop :
+    S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D =
+      (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').replaceLoop
+        (S.summedLoopReplacement 𝔇 β x W hW n hn κ hfin hB D D') :=
+  rfl
+
+/-- The terms with the summed loop are the terms with the carried loop, with some other loop
+(`summedStoppingTerms_eq_replaceLoop`). -/
+theorem exists_summedStoppingTerms_eq_replaceLoop :
+    ∃ R : (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').LoopReplacement,
+      S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D =
+        (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').replaceLoop R :=
+  ⟨_, S.summedStoppingTerms_eq_replaceLoop 𝔇 β x W hW n hn κ hfin hB D D'⟩
+
 /-- **The numerators of the terms do not see the replacement of the loop** ([WL]
 `eq:term-integral`, `eq:term-expectation`): `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` is the same for the terms with the summed
-loop and for those with the carried loop, for any data `D'` of the latter on `ℓ₀`. -/
-theorem termNumerator_summedStoppingTerms (D' : S.StoppingTermsData 𝔇 β x W hW n hn κ)
+loop and for those with the carried loop, for any data `D'` of the latter on `ℓ₀`
+(`StoppingTerms.termNumerator_replaceLoop`). -/
+theorem termNumerator_summedStoppingTerms
     (ℓ : (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).expansion.Index) :
     (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).termNumerator ℓ =
-      (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').termNumerator ℓ := by
-  set T := S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D'
-  exact (StoppingTerms.termNumerator_eq_totalMass_mul _ ℓ).trans <|
-    (congrArg ((T.totalMass : ℂ) * ·)
-      (S.weight_smul_expect_summedLoop 𝔇 β x W hW n hn κ hfin hB D ℓ)).trans
-      (T.termNumerator_eq_totalMass_mul ℓ).symm
+      (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').termNumerator ℓ :=
+  StoppingTerms.termNumerator_replaceLoop _
+    (S.summedLoopReplacement 𝔇 β x W hW n hn κ hfin hB D D') ℓ
 
 /-- **[WL] `prop:large-field-weight` is the same statement for the terms with the summed loop and
-those with the carried loop**: it reads only the masses and the labels. -/
-theorem largeFieldWeight_summedStoppingTerms_iff (D' : S.StoppingTermsData 𝔇 β x W hW n hn κ)
-    {Bh δ : ℝ} :
+those with the carried loop**: it reads only the masses and the labels
+(`StoppingTerms.largeFieldWeight_replaceLoop_iff`). -/
+theorem largeFieldWeight_summedStoppingTerms_iff {Bh δ : ℝ} :
     (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).LargeFieldWeight Bh δ ↔
-      (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').LargeFieldWeight Bh δ :=
-  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+      (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').LargeFieldWeight Bh δ := by
+  rw [S.summedStoppingTerms_eq_replaceLoop 𝔇 β x W hW n hn κ hfin hB D D',
+    StoppingTerms.largeFieldWeight_replaceLoop_iff]
 
 end Terms
 

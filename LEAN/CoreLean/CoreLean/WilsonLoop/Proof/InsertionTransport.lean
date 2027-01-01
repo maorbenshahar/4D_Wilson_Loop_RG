@@ -149,13 +149,14 @@ theorem norm_tprod_transportC_le (hk : k + 1 ≤ C.k) (π : ∀ i, UnitaryRep G 
     _ = a * r * #(W.traversals C.M) := by field_simp
 
 /-- **The transport factor for all intervals of a group** ([WL] `eq:group-product`,
-`cor:production-bound`). The move bound `r L^{-(k+1)}` is assumed only on the bonds of these
-intervals (expected from `def:dressed-loop`(iii)). -/
+`cor:production-bound`). On the bonds of these intervals we assume the moves take values in
+`𝔤^c` and the sum of their norms is at most `r L^{-(k+1)}` (expected from
+`def:dressed-loop`(iii)). -/
 theorem norm_tprod_transportC_intervals_le_of_intervalMovesLE
     (hk : k + 1 ≤ C.k) (π : ∀ i, UnitaryRep G (d i))
     (hG : G.LieInput) (W : InsertionGroup (C.pi (k + 1) hk) γ) (U : GField G C.size)
-    (Bs : List (Fin 4 → Site C.size → Matrix (Fin N) (Fin N) ℂ)) {a r : ℝ} (ha : 0 ≤ a)
-    (hr : 0 ≤ r) (hπ : ∀ i, 2 * (π i).repConst ≤ a)
+    (Bs : List (Form1 N C.size)) {a r : ℝ} (ha : 0 ≤ a) (hr : 0 ≤ r)
+    (hπ : ∀ i, 2 * (π i).repConst ≤ a)
     (hm : W.IntervalMovesLE G Bs (r / C.L ^ (k + 1))) :
     ‖⨂ₜ[ℂ] I : W.intervals,
         (π I.1.1).transportC hG U Bs (CyclicArc.elems (γ I.1.1) I.1.2)‖ ≤
@@ -209,7 +210,7 @@ theorem StepGroup.prodSize_transport_le {C : CubeSystem} {κ : Type*} [Decidable
         (π I.1.1).transportC hG (U x) (Bs x) (CyclicArc.elems (γ I.1.1) I.1.2)‖ₑ) + ‖z‖ₑ ≤
       ENNReal.ofReal (3 * Real.exp (ν * g.toInsertionGroup.size C.M) * f) :=
   g.prodSize_le_of_groupProduct hν har hf hfp hY
-    (fun x hx ↦ g.toInsertionGroup.norm_tprod_transportC_intervals_le hk π hG (U x) (Bs x) ha hr
-      hπ (hBs x hx) (hb x hx)) hz
+    (fun x hx ↦ g.toInsertionGroup.norm_tprod_transportC_intervals_le_of_intervalMovesLE
+      hk π hG (U x) (Bs x) ha hr hπ fun I hI b h ↦ ⟨hBs x hx I hI b h, hb x hx I hI b h⟩) hz
 
 end CoreLean.WilsonLoop

@@ -36,7 +36,8 @@ namespace CoreLean.WilsonLoop
 
 variable {N n : ℕ} (a : ℂ) {G : GaugeGroup N}
 
-/-- The covariant curl preserves Lie values on stabilizing links (Core `def:differences`). -/
+/-- The covariant curl preserves Lie values on stabilizing links
+(Core `def:differences`, `lem:norms`(iii)). -/
 theorem D1_mem_of_mem_lieCStabilizer (hG : G.LieInput) {U : Config N n}
     (hU : ∀ μ x, U μ x ∈ G.lieCStabilizer) {A : Form1 N n}
     (hA : ∀ μ x, A μ x ∈ G.lieC) (μ ν : Fin 4) (x : Site n) :
@@ -47,7 +48,7 @@ theorem D1_mem_of_mem_lieCStabilizer (hG : G.LieInput) {U : Config N n}
   exact (G.lieCSubmodule hG).sub_mem (hd μ ν) (hd ν μ)
 
 /-- The divergence preserves Lie values since the inverse links also stabilize `𝔤ᶜ`
-(Core `def:differences`). -/
+(Core `def:differences`, `lem:norms`(iii)). -/
 theorem Ds2_mem_of_mem_lieCStabilizer (hG : G.LieInput) {U : Config N n}
     (hU : ∀ μ x, U μ x ∈ G.lieCStabilizer) {F : Form2 N n}
     (hF : ∀ μ ν x, F μ ν x ∈ G.lieC) (μ : Fin 4) (x : Site n) :
