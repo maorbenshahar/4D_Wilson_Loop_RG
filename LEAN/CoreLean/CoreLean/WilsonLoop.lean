@@ -5530,6 +5530,7 @@ public import CoreLean.WilsonLoop.Proof.FullyDressedRun
 public import CoreLean.WilsonLoop.Proof.GapChoices
 public import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.GaugePairSpacing
+public import CoreLean.WilsonLoop.Proof.GenealogyBirth
 public import CoreLean.WilsonLoop.Proof.GenerationConstant
 public import CoreLean.WilsonLoop.Proof.GroupCompatibility
 public import CoreLean.WilsonLoop.Proof.GroupContractionBound
