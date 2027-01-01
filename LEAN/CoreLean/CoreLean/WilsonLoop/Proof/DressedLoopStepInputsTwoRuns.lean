@@ -62,6 +62,7 @@ import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
@@ -384,6 +385,12 @@ theorem twoRunInputs_parameter_fields : True := by
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
   have _ := @TwoRunStep.HasGradientDefect.normA_fieldMap_force_sub_le
+  -- For `eq:two-run-gradients`, the component `K^B_{μμ'}` in the Hölder norm of run B: a part
+  -- with a Hölder bound and a part which is small in the supremum, as in `eq:moved-curvature`.
+  have _ := @WalkLocal.retainedTripleSetHolder_le_of_split
+  have _ := @TwoRunStep.a0_fine_mul_pow
+  have _ := @TwoRunStep.ef_mem_plaquettesB
+  have _ := @TwoRunStep.holder_gradientSourceB_le_of_split
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
