@@ -5571,6 +5571,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
 public import CoreLean.WilsonLoop.Proof.MaximalArcs
+public import CoreLean.WilsonLoop.Proof.MemberProductionMoves
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 public import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
 public import CoreLean.WilsonLoop.Proof.MemberlessPlaces
