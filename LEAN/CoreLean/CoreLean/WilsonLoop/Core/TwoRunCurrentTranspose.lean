@@ -81,43 +81,6 @@ private theorem layerOrderThreeNorm_liftTranspose_current_le
   · rw [hJ]
     exact ((hdata hx).2.2 μ).trans hsrc
 
-/-- The source and transports of run A on its enlargement (Supplement `def:two-run-step`,
-`eq:divergence-source-map`). Only the curvature bound needs to be small. -/
-private theorem exists_sourceNorm_quadA_le (hGc : IsClosed G.mats) (ν : TwoRunNumbers) :
-    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
-      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
-        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
-      (∀ μ x, T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ) →
-        T.quadA.U μ x ∈ G.carrier) ∧
-      retainedTripleSetSourceNorm (S := T.A)
-        (retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ)) T.quadA.U (fun _ ↦ 1) ν.β
-        (T.quadA.K, T.quadA.ψ, T.quadA.p) ≤ C * T.γ := by
-  obtain ⟨c₁, hc₁, _, _, hU⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
-  obtain ⟨c₂, hc₂, C, hC, H⟩ := IsLocalShift.exists_sourceNorm_sourceMap_le N ν.L
-  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, C, hC, fun T hT Yc σ s hs ↦ ?_⟩
-  obtain ⟨h₁, h₂⟩ := le_min_iff.mp hT
-  -- The same margin supplies the local gauge condition and the source-map bound.
-  let YA := T.A.ef '' (T.A.ef ⁻¹' retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ))
-  let YB := {z | ∃ x ∈ YA, dist z x ≤ 5 * T.spacing}
-  have hY (z : Site (SequenceAverages.N0 T.shift.fine)) (hz : T.shift.fine.ef z ∈ YB) :
-      T.shift.fine.ef z ∈ T.Y := by
-    obtain ⟨_, ⟨x, hx, rfl⟩, hd⟩ := hz
-    exact hs.region_subset (hs.fine_mem_region_of_dist hx hd)
-  constructor
-  · intro μ x hx
-    refine (hU T h₁ x fun z hz ↦ hY z ⟨_, ⟨x, hx, rfl⟩, hz.trans ?_⟩).1 μ
-    linarith [T.a0_le_spacing, T.spacing_pos]
-  · have hβ₀ : ν.β₀ ≤ 1 := by
-      unfold TwoRunNumbers.β₀
-      linarith [ν.β_lt_one]
-    have hmap := H T.shift T.L_eq T.E_eq T.n T.n_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U
-      T.gauge.gauge YA YB (fun x hx _ hz ↦ ⟨x, hx, hz⟩) T.α T.α_nonneg h₂
-      (T.curvature.mono hY le_rfl) ν.β ν.β₀ ν.β_lt_β₀.le hβ₀ (T.quadB.K, T.quadB.ψ, T.quadB.p)
-    have hsrc := (retainedTripleSetSourceNorm_mono (S := T.shift.fine) hY _
-      (fun _ ↦ zero_le_one) _ _).trans T.source_le
-    exact (retainedTripleSetSourceNorm_mono (S := T.A) (Y₂ := YA) (fun x hx ↦ ⟨x, hx, rfl⟩) _
-      (fun _ ↦ zero_le_one) _ _).trans (hmap.trans (mul_le_mul_of_nonneg_left hsrc hC))
-
 /-- **The two current transposes** (Supplement `prop:two-run-gradients`,
 `prop:two-run-parameter-fields`). For sufficiently small `α`, each `H(s)ᵀ𝐉` has layer norm
 of order `-3` at most `C γ`, uniformly in the step and the complex parameters. The linearising
@@ -135,9 +98,18 @@ theorem exists_layerOrderThreeNorm_liftTranspose_current_le (hGc : IsClosed G.ma
   have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
   let K := divergenceTransposeConst N ν.L ν.Bs ν.θ (ν.θ / 2)
   have hK : 0 ≤ K := divergenceTransposeConst_nonneg N ν.L _ _ hB
-  obtain ⟨c, hc, C, hC, H⟩ := exists_sourceNorm_quadA_le hG hGc ν
-  refine ⟨c, hc, max (K * C) K, le_max_of_le_right hK, fun T hT Yc σ s hs ↦ ?_⟩
-  obtain ⟨hU, hsrc⟩ := H T hT Yc σ s hs
+  obtain ⟨c₁, hc₁, _, _, HU⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
+  obtain ⟨c₂, hc₂, C, hC, H⟩ := exists_sourceNorm_sourceMap_le_of_α_le hG ν
+  refine ⟨min c₁ c₂, lt_min hc₁ hc₂, max (K * C) K, le_max_of_le_right hK,
+    fun T hT Yc σ s hs ↦ ?_⟩
+  obtain ⟨h₁, h₂⟩ := le_min_iff.mp hT
+  have hU : ∀ μ x, T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ) →
+      T.quadA.U μ x ∈ G.carrier := by
+    intro μ x hx
+    refine (HU T h₁ x fun z hz ↦ hs.region_subset (hs.fine_mem_region_of_dist hx ?_)).1 μ
+    linarith [T.a0_le_spacing, T.spacing_pos]
+  have hsrc := (H T h₂ (T.quadB.K, T.quadB.ψ, T.quadB.p) Yc σ s hs).trans
+    (mul_le_mul_of_nonneg_left hs.sourceNorm_region_le hC)
   constructor
   · refine (layerOrderThreeNorm_liftTranspose_current_le hG T.numA T.termsA hB
       (T.tripleA Yc σ s hs ν.β (Or.inl rfl)) T.vectorBlockSpacing_A hU T.realA.K_skew
