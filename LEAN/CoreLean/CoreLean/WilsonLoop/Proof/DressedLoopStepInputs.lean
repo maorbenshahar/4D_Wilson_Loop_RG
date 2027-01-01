@@ -87,6 +87,7 @@ import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
+import CoreLean.WilsonLoop.Proof.WordRateChoice
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -247,6 +248,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_polymers : True := by
 /-- The rate `κ ≥ 2⁹ (2 + 16 log 2)` of `lem:group-weight` (`app:conditions`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_group_weight_rate : True := by
   have _ := @WLConstantConditions.two_pow_nine_mul_le_κ
+  -- [WL] `app:conditions`, stage 3. Choose the word rate before the block exponent.
+  have _ := @exists_affine_wordRate
+  have _ := @RetainedSmallField.BlockSizeData.exists_mStar_affine_le
+  have _ := @RetainedSmallField.BlockSizeData.isBlockSize_pow_of_mStar_le
   have _ := @carriedLoop_succ
   -- `sec:assembly`: `4 Λ M c'_π 𝔯_{n+1} ≤ ν` below a bound `γ_♯` chosen before the ensemble; it
   -- bounds the transport factor of `eq:group-product` here and in `prop:marked-size`.
