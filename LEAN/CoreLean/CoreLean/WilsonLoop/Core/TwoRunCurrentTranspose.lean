@@ -66,14 +66,7 @@ private theorem layerOrderThreeNorm_liftTranspose_current_le
     hB (half_pos hθ) (by linarith) hr hE.eight_mul_sq_le_RM hop.bounds ?_ hM
     (fun μ μ' x _ ↦ hskew μ μ' x)
     (fun μ μ' x hx ↦ ?_) (fun x hx ↦ ?_) fun μ x hx ↦ ?_
-  · intro μ x hx X
-    have hx' : S.ef x ∈ retainedTripleSetEnlargement (ZSigma E.hD m n Yc σ) := by
-      rcases hx with hx | hx
-      · exact retainedTripleSet_mem_enlargement hx (by rw [dist_self]; exact (a0_pos S).le)
-      · exact retainedTripleSet_mem_enlargement hx
-          (by rw [dist_comm]; exact RetainedSmallField.dist_ef_add_unit S x μ)
-    rw [GaugeGroup.opNorm_Ad (G.carrier.inv_mem (hU μ x hx'))]
-    exact le_mul_of_one_le_left (norm_nonneg _) one_le_two
+  · exact norm_Ad_inv_le_of_mem_enlargement hU
   · rw [hJ]
     exact ((hdata hx).1 μ μ').trans hsrc
   · rw [hJ]
