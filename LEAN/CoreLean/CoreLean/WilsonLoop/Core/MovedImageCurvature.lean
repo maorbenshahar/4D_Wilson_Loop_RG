@@ -16,6 +16,11 @@ import CoreLean.WilsonLoop.Core.TrivialPairMembership
 Supplement `lem:moved-image` and `eq:moved-image-two-form`. The comparison applies on the
 one-site outer layer by extending the configuration and field from the six-block collar.
 The minimum distance between distinct sites gives the Hölder estimate from the supremum.
+
+## Main statements
+
+* `exists_realPull_values_near`, `realPull_K_mem_lie`: the values of the pull-back in `G` and `𝔤`.
+* `exists_realPull_curvature_le`: the curvature of the pulled configuration.
 -/
 
 @[expose] public section
@@ -90,6 +95,26 @@ theorem plaqIn_plusCollar_of_offset {y : Site Coarse}
     hc _ ((WalkFamilies.dinf_add_succ hd).trans (by omega)),
     hc _ ((WalkFamilies.dinf_add_succ (WalkFamilies.dinf_add_succ hd)).trans (by omega))⟩
 
+omit [NeZero N] in
+/-- The moved field and the average of run A at a bond within two steps of a site in the
+one-step neighbourhood of `X` read only the collar, Supplement `lem:moved-image`. -/
+private theorem average_congr_near
+    {U' : Config N (Fine s.fine)} {Z Z' : Form1 N (Fine s.fine)}
+    (hU : EqOnBondsIn (plusCollar s X) U U') (hZ : EqOnBondsIn (plusCollar s X) Z Z')
+    {y : Site Coarse} (hy : ∃ x ∈ fineSet A X, dinf (y.cast toA) x ≤ 1)
+    {w : Site Coarse} (hw : dinf w y ≤ 2) (κ : Fin 4) :
+    firstMovedField U (aC s.fine) Z κ (w.cast toA) =
+      firstMovedField U' (aC s.fine) Z' κ (w.cast toA) ∧
+    s.twoRunAverage U κ (w.cast toA) = s.twoRunAverage U' κ (w.cast toA) := by
+  have hn (z) (hz : dinf z (up (hS A) A.mT (A.k + 1) 0 w) ≤ 3 * hS A + 1) :
+      z ∈ plusCollar s X := by
+    refine mem_plusCollar_near (s := s) hy z
+      ((dinf_triangle _ (up (hS A) A.mT (A.k + 1) 0 w) _).trans ?_)
+    exact (add_le_add hz ((dinf_up_le (Nat.succ_pos A.k) w y).trans
+      (Nat.mul_le_mul_left _ hw))).trans (by omega)
+  exact ⟨firstMovedField_congr_of_near (y := w) hU hZ hn (aC s.fine) κ,
+    firstAverage_congr_of_near (y := w) hU hn κ⟩
+
 /-- The two curvatures compared in `eq:moved-image-two-form` read only the collar.
 This allows extension to global real fields before the comparison. -/
 private theorem realPull_congr_near (hG : G.LieInput)
@@ -112,15 +137,8 @@ private theorem realPull_congr_near (hG : G.LieInput)
   · refine curv_congr_in _ hG (F := {x | dinf x (y.cast toA) ≤ 2}) ?_ ?_
     · intro κ x hx
       obtain ⟨w, rfl⟩ := Site.cast_surjective toA x
-      have hd : dinf w y ≤ 2 := (dinf_cast toA w y).symm.trans_le hx.1
-      have hn (z) (hz : dinf z (up (hS A) A.mT (A.k + 1) 0 w) ≤ 3 * hS A + 1) :
-          z ∈ plusCollar s X := by
-        refine hc z ((dinf_triangle _ (up (hS A) A.mT (A.k + 1) 0 w) _).trans ?_)
-        exact (add_le_add hz ((dinf_up_le (Nat.succ_pos A.k) w y).trans
-          (Nat.mul_le_mul_left _ hd))).trans (by omega)
-      exact congrArg₂ (fun B V ↦ expU ((Complex.I * aC A) • B) * V)
-        (firstMovedField_congr_of_near (y := w) hU hZ hn (aC s.fine) κ)
-        (firstAverage_congr_of_near (y := w) hU hn κ)
+      obtain ⟨hB, hV⟩ := average_congr_near hU hZ hy ((dinf_cast toA w y).symm.trans_le hx.1) κ
+      exact congrArg₂ (fun B V ↦ expU ((Complex.I * aC A) • B) * V) hB hV
     · have hd : dinf (y.cast toA) (y.cast toA) ≤ 0 := by simp
       exact ⟨hd.trans (by decide), (WalkFamilies.dinf_add_succ hd).trans (by decide),
         (WalkFamilies.dinf_add_succ hd).trans (by decide),
@@ -132,8 +150,7 @@ omit [NeZero N] in
 private theorem curvature_data_near (h : IsRegularAverageSetting G s j X U αr)
     {U' : Config N (Fine s.fine)} {Z Z' : Form1 N (Fine s.fine)}
     (hU : EqOnBondsIn (plusCollar s X) U U') (hZ : EqOnBondsIn (plusCollar s X) Z Z')
-    (hρ : 0 ≤ ρ) (h₁ : sp A.L A.k j * sup1On s.fine (plusDomain A X) Z ≤ ρ)
-    (h₂ : sp A.L A.k j ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ ρ)
+    (hR : RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z)
     {y : Site Coarse} (hy : ∃ x ∈ fineSet A X, dinf (y.cast toA) x ≤ 1)
     (κ ι : Fin 4) (z : Site (Fine s.fine))
     (hz : dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ 3 * hS A + 1) :
@@ -148,6 +165,10 @@ private theorem curvature_data_near (h : IsRegularAverageSetting G s j X U αr)
       hc _ ((WalkFamilies.dinf_add_succ (WalkFamilies.dinf_add_succ hz)).trans (by omega))⟩
   have hp' := plaqIn_mono s.fine plusCollar_subset hp
   have ha := h.nonneg
+  have hρ := hR.nonneg
+  have h₁ := hR.sup
+  have h₂ := hR.grad
+  rw [sp_fine_succ] at h₁ h₂
   constructor
   · rw [← plaq_congr_of_plaqIn (eqOnBondsIn_iff_eqOnBondsOf.1 hU) hp]
     refine (h.plaqBoundHS κ ι z hp').trans ?_
@@ -166,17 +187,91 @@ private theorem curvature_data_near (h : IsRegularAverageSetting G s j X U αr)
       (norm_le_sup1On s.fine Z ⟨hp'.1, hp'.2.1⟩) ht).trans h₁)
       ((mul_le_mul_of_nonneg_left hD (sq_nonneg _)).trans h₂)).trans (by linarith)
 
+omit [NeZero N] in
+/-- The configuration of run B and a real form on `X⁺` agree on the collar with a gauge field
+and a form with values in `𝔤` on the whole torus. -/
+private theorem exists_extension (h : IsRegularAverageSetting G s j X U αr)
+    {Z : Form1 N (Fine s.fine)}
+    (hZ : ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie) :
+    ∃ (V : Config N (Fine s.fine)) (ξ : Form1 N (Fine s.fine)), IsGField G V ∧
+      (∀ κ z, ξ κ z ∈ G.lie) ∧ EqOnBondsIn (plusCollar s X) U V ∧
+        EqOnBondsIn (plusCollar s X) Z ξ := by
+  obtain ⟨V, hU, hV⟩ := h.exists_isRegularAverage
+  refine ⟨V, fun κ z ↦ if (κ, z) ∈ bondsIn (plusCollar s X) then Z κ z else 0, hV.isGField,
+    fun κ z ↦ ?_, hU, fun b hb ↦ (ite_eq_left hb).symm⟩
+  dsimp only
+  split
+  · rename_i hb
+    exact hZ _ _ ⟨plusCollar_subset (mem_bondsIn.1 hb).1, plusCollar_subset (mem_bondsIn.1 hb).2⟩
+  · exact G.zero_mem_lie
+
+/-- The average `Q^{(2)}_1(U)F(e^{iaZ}U)` in `K^δ` of Supplement `lem:moved-image` has its values
+in `𝔤` at the sites within one step of `X`, if `Z` has on `X⁺`. -/
+theorem realPull_K_mem_lie (h : IsRegularAverageSetting G s j X U αr) (hG : G.LieInput)
+    {Z : Form1 N (Fine s.fine)}
+    (hZ : ∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie)
+    {x : Site (Fine A)} (hx : ∃ x' ∈ fineSet A X, dinf x x' ≤ 1) (μ ν : Fin 4) :
+    (s.realPull hG U Z).K μ ν x ∈ G.lie := by
+  obtain ⟨y, rfl⟩ := Site.cast_surjective toA x
+  exact h.firstQ2_mem_of_near (E := G.lieSubmodule hG) (fun _ hW _ ↦ GaugeGroup.Ad_mem_lie hW)
+    (fun z hz ↦ curv_mem_lie_of_plaqIn hG (a0 s.fine)
+      (fun κ w hw ↦ G.carrier.mul_mem ((hZ κ w hw).2 _) (h.mem_carrier κ w hw)) hz)
+    (mem_plusCollar_near hx)
+
+/-- **The average and the moved field near `X`** (Supplement `lem:moved-image`, the third bound of
+`eq:moved-image-coefficients` and the real values): at the bonds of a plaquette of run A whose
+first corner is within one step of `X`, `M(U)` has its values in `G` and `Y_U(Z)` in `𝔤`, and
+`a_j ‖Y_U(Z)‖ ≤ C (αr + ρ)` at the bond from the first corner. -/
+theorem exists_realPull_values_near (hG : G.LieInput) (hGc : IsClosed G.mats)
+    (L : ℕ) (hL : 28 ≤ L) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
+      ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (Fine s.fine)}
+        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → αr + ρ ≤ c →
+      ∀ Z : Form1 N (Fine s.fine),
+      RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z →
+      ∀ μ ν x, μ ≠ ν → (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) →
+        (∀ κ z, PlaqBond μ ν x κ z →
+          s.twoRunAverage U κ z ∈ G.carrier ∧ (s.realPull hG U Z).A κ z ∈ G.lie) ∧
+        sp A.L A.k j * ‖(s.realPull hG U Z).A μ x‖ ≤ C * (αr + ρ) := by
+  obtain ⟨c, C, hc, hC, H⟩ := exists_firstMovedField_values hG hGc ((L - 1) / 2) (by omega)
+  refine ⟨c / 2, 2 * C, by positivity, by positivity, ?_⟩
+  rintro A s rfl j X U αr ρ h hr Z hZ μ ν x hμν hx
+  obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS A) A.mT A.k 0) x
+  obtain ⟨V, ξ, hV, hξ, hU, he⟩ := exists_extension h hZ.mem
+  have hdata := curvature_data_near h hU he hZ hx
+  have hr₀ : 0 ≤ 2 * (αr + ρ) := by linarith [h.nonneg, hZ.nonneg]
+  have h₀ : ((2 * hS A + 1 : ℕ) : ℝ) * a0 s.fine ≤ sp A.L A.k j := by
+    rw [← L_eq A, L_mul_a0_fine]
+    exact a0_le_sp j
+  have hp := H (m := A.mT) (k := A.k) (A.one_le_mT.trans (Nat.le_add_right _ _)) V hV ξ hξ
+    (a0_pos s.fine) h₀ hr₀ (by linarith) y μ ν hμν
+    (fun i l z hz ↦ (hdata i l z hz).1) (fun i l z hz ↦ (hdata i l z hz).2)
+  constructor
+  · intro κ z hz
+    obtain ⟨w, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS A) A.mT A.k 0) z
+    have hz' : PlaqBond μ ν y κ w := by
+      simpa only [PlaqBond, ← Site.cast_add_unit, (Site.cast_injective _).eq_iff] using hz
+    have hy : dinf y y ≤ 0 := by simp
+    have hw : dinf w y ≤ 2 := by
+      rcases hz' with ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩ | ⟨-, rfl⟩
+      · exact hy.trans (by decide)
+      · exact (WalkFamilies.dinf_add_succ hy).trans (by decide)
+      · exact (WalkFamilies.dinf_add_succ hy).trans (by decide)
+      · exact hy.trans (by decide)
+    obtain ⟨hB, hM⟩ := average_congr_near hU he hx hw κ
+    exact ⟨Set.mem_of_eq_of_mem hM (hp.1 κ w hz').1, Set.mem_of_eq_of_mem hB (hp.1 κ w hz').2⟩
+  · have hB := (average_congr_near hU he hx (by simp : dinf y y ≤ 2) μ).1
+    exact (congrArg (fun W ↦ sp A.L A.k j * ‖W‖) hB).trans_le (hp.2.trans_eq (by ring))
+
 /-- Supplement `eq:moved-image-two-form` and the curvature bound in `lem:moved-image` for
 one field, including the outer layer. The error is quadratic in `αr + ρ`. -/
 theorem exists_realPull_curvature_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     (L : ℕ) (hL : 28 ≤ L) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L → 2 ≤ A.mT + A.k →
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {A : SeqDom} (s : A.IsLocalShift), A.L = L →
       ∀ {j : ℕ} {X : Set (Tor (ellT A.L A.mT))} {U : Config N (Fine s.fine)}
-        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → 0 ≤ ρ → αr + ρ ≤ c →
+        {αr ρ : ℝ}, IsRegularAverageSetting G s j X U αr → αr + ρ ≤ c →
       ∀ Z : Form1 N (Fine s.fine),
-      (∀ μ, ∀ x ∈ bondsOf (fineSet s.fine (plusDomain A X)) μ, Z μ x ∈ G.lie) →
-      sp s.fine.L s.fine.k (j + 1) * sup1On s.fine (plusDomain A X) Z ≤ ρ →
-      sp s.fine.L s.fine.k (j + 1) ^ 2 * supGradOn s.fine (plusDomain A X) U Z ≤ ρ →
+      RealFieldNumbersOn G s.fine (plusDomain A X) (j + 1) U ρ Z →
       ∀ μ ν x, μ ≠ ν → (∃ x' ∈ fineSet A X, dinf x x' ≤ 1) →
         sp A.L A.k j ^ 2 * ‖(s.realPull hG U Z).K μ ν x -
           curv (aC A) hG ((s.realPull hG U Z).cfg (s.twoRunAverage U)) μ ν x‖ ≤
@@ -187,21 +282,13 @@ theorem exists_realPull_curvature_le (hG : G.LieInput) (hGc : IsClosed G.mats)
   obtain ⟨c, C, hc, hC, H⟩ := exists_sq_mul_norm_curv_firstMovedField_sub_Q2step_le
     hG hGc ((L - 1) / 2) (by omega)
   refine ⟨min (c / 2) (1 / 2), 4 * C + 10 * Real.sqrt N, by positivity, by positivity, ?_⟩
-  rintro A s rfl hmk j X U αr ρ h hρ hr Z hZ h₁ h₂ μ ν x hμν hx
+  rintro A s rfl j X U αr ρ h hr Z hZ μ ν x hμν hx
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS A) A.mT A.k 0) x
-  obtain ⟨V, hU, hV⟩ := h.exists_isRegularAverage
-  let ξ : Form1 N (Fine s.fine) := fun κ z ↦ if (κ, z) ∈ bondsIn (plusCollar s X) then Z κ z else 0
-  have he : EqOnBondsIn (plusCollar s X) Z ξ := fun b hb ↦ (ite_eq_left hb).symm
-  have hξ (κ z) : ξ κ z ∈ G.lie := by
-    unfold ξ
-    split
-    · rename_i hb
-      exact hZ _ _ ⟨plusCollar_subset (mem_bondsIn.1 hb).1, plusCollar_subset (mem_bondsIn.1 hb).2⟩
-    · exact G.zero_mem_lie
+  obtain ⟨V, ξ, hV, hξ, hU, he⟩ := exists_extension h hZ.mem
   obtain ⟨heK, heF⟩ := realPull_congr_near hG hU he hx μ ν
   rw [heK, heF, norm_sub_rev]
-  rw [sp_fine_succ] at h₁ h₂
-  have hdata := curvature_data_near h hU he hρ h₁ h₂ hx
+  have hdata := curvature_data_near h hU he hZ hx
+  have hρ := hZ.nonneg
   have hα := h.nonneg
   have ha := a0_pos s.fine
   have ht := Lattices.sp_pos (k := A.k) A.Lpos j
@@ -210,7 +297,8 @@ theorem exists_realPull_curvature_le (hG : G.LieInput) (hGc : IsClosed G.mats)
     rw [← L_eq A, L_mul_a0_fine]
   have hr' := le_min_iff.1 hr
   have hr₁ : 2 * (αr + ρ) ≤ 1 := by linarith
-  have hp := H (m := A.mT) (k := A.k) (by omega) V hV.isGField ξ hξ ha
+  have hp := H (m := A.mT) (k := A.k)
+    (A.one_le_mT.trans (Nat.le_add_right _ _)) V hV ξ hξ ha
     (h₀.trans_le (a0_le_sp j)) (by positivity : 0 ≤ 2 * (αr + ρ)) (by linarith) y μ ν
     (fun i l z hz ↦ (hdata i l z hz).1) (fun i l z hz ↦ (hdata i l z hz).2)
   rw [show ((2 * ((A.L - 1) / 2) + 1 : ℕ) : ℝ) * a0 s.fine = a0 A from h₀] at hp
@@ -219,15 +307,15 @@ theorem exists_realPull_curvature_le (hG : G.LieInput) (hGc : IsClosed G.mats)
   constructor
   · exact hcmp.trans (by have := a0_pos A; gcongr; exact le_add_of_nonneg_right (by positivity))
   let R := {z | dinf z (up (hS A) A.mT (A.k + 1) 0 y) ≤ 3 * hS A + 1}
-  have hP := plaqBoundHS_expMul (R := R) hV.isGField hξ ha ht hr₁
+  have hP := plaqBoundHS_expMul (R := R) hV hξ ha ht hr₁
     (fun i l z hz ↦ (hdata i l z hz).1) (fun i l z hz ↦ (hdata i l z hz).2)
   have hW : IsGField G (expMul (aC s.fine) ξ V) :=
-    fun i z ↦ G.carrier.mul_mem ((hξ i z).2 _) (hV.isGField i z)
+    fun i z ↦ G.carrier.mul_mem ((hξ i z).2 _) (hV i z)
   have hQ : sp A.L A.k j ^ 2 *
       ‖Q2step (hS A) A.mT (A.k + 1) 0 V (s.realForms hG V ξ).K μ ν y‖ ≤
       10 * Real.sqrt N * (αr + ρ) := by
     rw [← le_div_iff₀' (by positivity)]
-    refine norm_Q2step_apply_le hV.isGField.gauge hμν (by positivity) fun z hz ↦
+    refine norm_Q2step_apply_le hV.gauge hμν (by positivity) fun z hz ↦
       (norm_curv_le_hs _ hG hW.gauge μ ν z).trans ?_
     rw [Complex.norm_real, Real.norm_of_nonneg ha.le]
     have hbox : boxR (up (hS A) A.mT (A.k + 1) 0 y) (loD (hS A)) (hiD (hS A) μ ν) ⊆ R :=
