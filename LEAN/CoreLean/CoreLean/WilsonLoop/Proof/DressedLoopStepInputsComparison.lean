@@ -1,12 +1,15 @@
 module
 
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 
 /-!
-# The sums over the orders in the comparison of two runs — Supplement `lem:young-constants`
+# The comparison of two runs: sums over the orders, numerators of the histories
 
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
-(have-attachments), cited by `twoRunInputs_stopped_word`.
+(have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
+`twoRunInputs_stopped_word`, and the numerators of the terms with a given history in
+[WL] `sec:cauchy-proof`, cited by `twoRunInputs_history_descent`.
 -/
 
 public section
@@ -27,6 +30,17 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.rpow_le_comparisonRate
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  trivial
+
+/-- [WL] `lem:term-bound`, `lem:old-component` and `sec:cauchy-proof`, with the histories of
+Supplement `S-def:matched-terms`(iii): the numerator of the terms with a given label, births and
+history volumes is bounded through a loop with the same sums over these terms, the quotient of
+Supplement `S-prop:ensemble-operation`. The sums and the bound of that loop are hypotheses.
+
+Cited by `twoRunInputs_history_descent`. -/
+theorem twoRunInputs_history_comparison : True := by
+  have _ := @Density.norm_historyNumerator_le_of_summed
+  have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   trivial
 
 end CoreLean.WilsonLoop
