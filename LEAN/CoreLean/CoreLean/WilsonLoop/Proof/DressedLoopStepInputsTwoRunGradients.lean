@@ -1,18 +1,22 @@
 module
 
 import CoreLean.WilsonLoop.Core.TwoRunGradientBounds
+import CoreLean.WilsonLoop.Core.TwoRunLiftTransposeSupport
 
 /-!
-# Inputs for the bounds of the gradients of two runs
+# Inputs for the gradients and the quadratic terms of two runs
 
-## Main statement
+## Main statements
 
 * `twoRunInputs_two_run_gradients` groups the four bounds of the sources `(K^X, 0, p^X)` of the
   gradients of the two runs, which `TwoRunStep.exists_hasGradientBounds` combines.
+* `twoRunInputs_quadratic` groups the inputs for the comparison of the quadratic terms of the two
+  runs in `eq:parameter-residual`.
 
 ## References
 
 * Supplement `prop:two-run-gradients`, `eq:two-run-gradients`.
+* Supplement `prop:two-run-parameter-fields`, `eq:parameter-residual`.
 -/
 
 public section
@@ -25,6 +29,14 @@ theorem twoRunInputs_two_run_gradients : True := by
   have _ := @TwoRunStep.exists_valueB_le
   have _ := @TwoRunStep.exists_curlA_le
   have _ := @TwoRunStep.exists_valueA_le
+  trivial
+
+/-- Inputs for the quadratic terms of Supplement `prop:two-run-parameter-fields`,
+`eq:parameter-residual`. -/
+theorem twoRunInputs_quadratic : True := by
+  -- `𝓛ᵀ` on the transposes from the rows of `Z(σ)`, where the curvature is bounded in `Y` only.
+  have _ := @TwoRunStep.exists_landauValueNorm_firstFormLiftT_le_of_support
+  have _ := @TwoRunStep.exists_dist_le_of_quadraticTranspose_ne
   trivial
 
 end CoreLean.WilsonLoop
