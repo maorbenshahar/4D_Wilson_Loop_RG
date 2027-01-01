@@ -5858,6 +5858,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopSegments
@@ -6000,6 +6001,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepNumbers
 public import CoreLean.WilsonLoop.Proof.InductiveThresholds
 public import CoreLean.WilsonLoop.Proof.InnerRegularLayers
+public import CoreLean.WilsonLoop.Proof.InsertionContinuity
 public import CoreLean.WilsonLoop.Proof.InsertionDeviation
 public import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
