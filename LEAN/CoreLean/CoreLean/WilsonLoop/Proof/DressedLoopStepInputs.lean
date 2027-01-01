@@ -77,6 +77,7 @@ public import CoreLean.WilsonLoop.Proof.TorusTerms
 import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordProductionDomain
 
 /-!
 # The dressed loop at a new term — [WL] `thm:inductive-step`
@@ -147,6 +148,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- all members with `X^+_W ⊆ X`, and bounds the product of their insertions by the sizes at the
   -- production or, on the torus at a real point, by the norms of the step.
   have _ := @movedPair_mem_production_and_prod_le.{0, 0}
+  -- Together, for the old word at the outer variables `0`: under `eq:expansion-condition` the
+  -- moved pairs lie in the production sets of all members for every parameter of
+  -- `eq:parameter-expansion`, and the insertions are analytic there, as the expansion asks.
+  have _ := @ChainRunSetting.mapsToProduction_and_analyticOnMovedPairs.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
