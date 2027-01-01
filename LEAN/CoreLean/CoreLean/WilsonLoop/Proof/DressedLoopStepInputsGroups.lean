@@ -47,6 +47,7 @@ import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
+import CoreLean.WilsonLoop.Proof.TransportDescent
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
@@ -105,6 +106,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   -- "Covariance": the tensor of the transports along arcs satisfies `eq:covariance-law` at the
   -- ends of the arcs, for the transport factors of a group before the contraction.
   have _ := @UnitaryRep.tprod_transportC_gauge.{0}
+  -- The transports are functions of the pair: along a path they read the oriented links only, for
+  -- every presentation of the configuration, and the law holds for any two presentations.
+  have _ := @UnitaryRep.transportC_eq_prod_of_extension
+  have _ := @UnitaryRep.transportC_eq_conj_of_eqOn_gauge
   -- For `prop:new-deviation`, use the insertion after flat subtraction on the disc
   -- about the trivial pair and recover its norm at the original pair by covariance.
   have _ := @IsCovariantInsertion.exists_disc_of_expMul.{0}
