@@ -5473,6 +5473,7 @@ public import CoreLean.WilsonLoop.Proof.BodyCentreRuns
 public import CoreLean.WilsonLoop.Proof.BoxContinuity
 public import CoreLean.WilsonLoop.Proof.BoxExtensionComparison
 public import CoreLean.WilsonLoop.Proof.BoxFluctuationShell
+public import CoreLean.WilsonLoop.Proof.BoxGaugeShellIntegral
 public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers

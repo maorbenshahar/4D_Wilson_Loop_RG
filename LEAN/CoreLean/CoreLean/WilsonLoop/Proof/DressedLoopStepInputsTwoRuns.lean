@@ -136,6 +136,7 @@ import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
+import CoreLean.WilsonLoop.Proof.BoxGaugeShellIntegral
 import CoreLean.WilsonLoop.Proof.ConditionalBoxHaarShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
@@ -536,6 +537,13 @@ theorem twoRunInputs_two_run_integrals : True := by
   -- The same bound over all the bonds, with translations which read only the unmarked bonds,
   -- as the gauge of the box reads the tree: only the marked bonds are counted.
   have _ := @GaugeGroup.LieSpace.lintegral_haar_le_of_dependsOn_log_shell.{0}
+  -- The same bound for the box fluctuation field in the tree gauge of Core
+  -- `def:box-fluctuation`: at a fixed reference, and with the integrated bonds as coordinates
+  -- for a box test which passes in B and fails in A. The reference data stay fixed when the
+  -- outer bonds of the scale `n` are not integrated.
+  have _ := @Label.IsSmallOld.lintegral_boxFluctuation_shell_le.{0}
+  have _ := @Label.IsSmallOld.lintegral_pi_le_of_boxFluctuationTest_change
+  have _ := @Label.IsSmallOld.boxReferenceData_ofBond_updateFinset
   -- `sec:two-run-density-operation`: the change of the coupling in the gauge fixing at common
   -- fields, that is the cost of `log z_j` before `eq:gauge-exp-change` and the gauge density
   -- contribution `D` to the excess in `eq:excess-tests`.
