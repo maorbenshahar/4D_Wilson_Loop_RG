@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
+import CoreLean.WilsonLoop.Proof.ArcWordSplit
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
@@ -376,6 +377,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_group_arcs : True := by
   -- `eq:group-product`: the places of a group outside its untouched members and the places of its
   -- marked polymers are disjoint arcs of one bond, the transports of the contraction `eq:group-sup`
   have _ := @StepGroup.exists_transport_arcs.{0}
+  -- `eq:multilinear-split` absorbs transports after the refinement of `prop:regrouping`.
+  have _ := @IsArcFamily.word_smul_transportTensor_add.{0, 0, 0, 0, 0}
   trivial
 
 /-- The classes of `prop:regrouping` and their geometry for the count and the new form

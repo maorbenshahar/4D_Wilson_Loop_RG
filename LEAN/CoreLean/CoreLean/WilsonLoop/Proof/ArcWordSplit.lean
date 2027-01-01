@@ -1,0 +1,287 @@
+module
+
+public import CoreLean.WilsonLoop.Core.ArcContraction
+
+/-!
+# Refinement and multilinear expansion of a family word
+
+## Main definitions
+
+* `transportTensor` assigns to each interval the ordered transport of its bonds.
+
+## Main statements
+
+* `IsArcFamily.word_orderedProd` refines intervals into tiles and restores the gaps.
+* `IsArcFamily.word_eq_of_transportTensor` removes members carrying transport tensors.
+* `IsArcFamily.word_smul_transportTensor_add` expands a word over all subfamilies.
+
+## Implementation notes
+
+The collapsed loops may have different first positions. Read the retained factors from
+each coarse interval in turn, then use cyclicity of the trace to move the cut.
+
+## References
+
+[WL] `sec:dressed-loops`, `prop:regrouping`, `eq:multilinear-split`.
+-/
+
+@[expose] public section
+
+open Finset PiTensorProduct
+open scoped TensorProduct
+
+namespace CoreLean.WilsonLoop
+
+open CyclicArc
+
+section Refinement
+
+variable {κ : Type*} [DecidableEq κ] {β : Type*} {γ : κ → List β}
+  {𝓘 𝓣 𝓢 : Finset (Σ c, CyclicArc (γ c).length)}
+  {M : κ → Type*} [∀ c, Monoid (M c)]
+
+/-- A tile of [WL] `prop:regrouping` contributes its operator if retained and the
+ordered product of its bonds otherwise. -/
+private theorem prod_filter_heads_tile (hT : IsDisjointArcs 𝓣) (hsub : 𝓢 ⊆ 𝓣)
+    (u : ∀ c, β → M c) (B : ∀ J : Σ c, CyclicArc (γ c).length, M J.1)
+    (hB : ∀ J ∈ 𝓣, J ∉ 𝓢 → B J = ((elems (γ J.1) J.2).map (u J.1)).prod)
+    {c : κ} {a : CyclicArc (γ c).length} (ha : ⟨c, a⟩ ∈ 𝓣) :
+    ((a.toList.filter fun p ↦ IsHead 𝓢 ⟨c, p⟩).map fun p ↦
+      (collapsedToken 𝓢 c p).elim (fun q ↦ u c ((γ c).get q)) fun b ↦ B ⟨c, b⟩).prod =
+        B ⟨c, a⟩ := by
+  have hS := hT.mono hsub
+  by_cases hs : (⟨c, a⟩ : Σ c, CyclicArc (γ c).length) ∈ 𝓢
+  · have hf := hS.filter_toList_leadArc (p := a.start) (isHead_head hs)
+    rw [hS.leadArc_start hs] at hf
+    simp [hf, hS.collapsedToken_start hs]
+  have hfree (p) (hp : p ∈ a.toList) :
+      (⟨c, p⟩ : Σ c, Fin (γ c).length) ∉ 𝓢.biUnion places := by
+    intro h
+    obtain ⟨J, hJ, hpJ⟩ := mem_biUnion.1 h
+    exact hs ((hT.eq_of_mem_places (hsub hJ) ha hpJ (mem_places_mk.2 (mem_toList.1 hp))) ▸ hJ)
+  have hf : a.toList.filter (fun p ↦ IsHead 𝓢 ⟨c, p⟩) = a.toList :=
+    List.filter_eq_self.2 fun p hp ↦ decide_eq_true (Or.inl (hfree p hp))
+  rw [hf, hB _ ha hs, elems_eq_map_get, List.map_map]
+  refine congrArg List.prod (List.map_congr_left fun p hp ↦ ?_)
+  rw [hS.collapsedToken_of_notMem (hfree p hp)]
+  rfl
+
+/-- Refinement on one loop in [WL] `prop:regrouping`. Cyclicity compares the two cuts. -/
+private theorem trace_prod_orderedProd (hT : IsTiling 𝓣 𝓘) (hsub : 𝓢 ⊆ 𝓣)
+    (u : ∀ c, β → M c) (B : ∀ J : Σ c, CyclicArc (γ c).length, M J.1)
+    (hB : ∀ J ∈ 𝓣, J ∉ 𝓢 → B J = ((elems (γ J.1) J.2).map (u J.1)).prod)
+    (c : κ) {α : Type*} (τ : M c → α) (hτ : ∀ x y, τ (x * y) = τ (y * x)) :
+    τ (List.ofFn fun i ↦ collapsedFactor 𝓘 u (orderedProd 𝓣 B) ⟨c, i⟩).prod =
+      τ (List.ofFn fun i ↦ collapsedFactor 𝓢 u B ⟨c, i⟩).prod := by
+  let f (p : Fin (γ c).length) := (collapsedToken 𝓢 c p).elim
+    (fun q ↦ u c ((γ c).get q)) fun b ↦ B ⟨c, b⟩
+  let read (l : List (Fin (γ c).length)) := ((l.filter fun p ↦ IsHead 𝓢 ⟨c, p⟩).map f).prod
+  have hflat {ι : Type} (l : List ι) (g : ι → List (Fin (γ c).length)) :
+      read (l.flatMap g) = (l.map fun i ↦ read (g i)).prod := by
+    simp only [read, List.flatMap_def, List.filter_flatten, List.map_flatten, List.prod_flatten,
+      List.map_map, Function.comp_def]
+  have hI := hT.isDisjointArcs_intervals
+  have hS := hT.isDisjointArcs.mono hsub
+  have hinterval (a : CyclicArc (γ c).length) (ha : ⟨c, a⟩ ∈ 𝓘) :
+      read a.toList = orderedProd 𝓣 B ⟨c, a⟩ := by
+    have hconcat : (arcsIn 𝓣 ⟨c, a⟩).flatMap CyclicArc.toList = a.toList :=
+      hT.flatMap_toList_arcsIn ha
+    rw [← hconcat, hflat, orderedProd]
+    refine congrArg List.prod (List.map_congr_left fun b hb ↦ ?_)
+    exact prod_filter_heads_tile hT.isDisjointArcs hsub u B hB
+      (hT.isDisjointArcs.mem_arcsIn.mp hb).1
+  have hfactor (p : Fin (γ c).length) (hp : p ∈ heads 𝓘 c) :
+      read (leadArc 𝓘 c p).toList = (collapsedToken 𝓘 c p).elim
+        (fun q ↦ u c ((γ c).get q)) fun a ↦ orderedProd 𝓣 B ⟨c, a⟩ := by
+    rcases mem_heads.1 hp with hfree | ⟨⟨d, a⟩, ha, he⟩
+    · have hs : (⟨c, p⟩ : Σ c, Fin (γ c).length) ∉ 𝓢.biUnion places := by
+        rw [← hT.biUnion_places] at hfree
+        exact fun h ↦ hfree (biUnion_subset_biUnion_of_subset_left places hsub h)
+      rw [← elim_collapsedToken, hI.collapsedToken_of_notMem hfree]
+      have hp' : IsHead 𝓢 ⟨c, p⟩ := Or.inl hs
+      simp [read, hp', f, hS.collapsedToken_of_notMem hs]
+    · rw [head_mk, Sigma.mk.inj_iff] at he
+      obtain ⟨rfl, he⟩ := he
+      obtain rfl := eq_of_heq he
+      rw [hI.leadArc_start ha, hI.collapsedToken_start ha]
+      exact hinterval a ha
+  let l := List.finRange (γ c).length
+  calc
+    _ = τ (read (l.rotate (firstHead 𝓘 c))) := by
+      unfold l
+      rw [← hI.flatMap_toList_leadArc_heads, hflat, List.map_congr_left hfactor,
+        ← List.ofFn_getElem_eq_map]
+      rfl
+    _ = τ (read l) := by
+      have hle : firstHead 𝓘 c ≤ l.length := firstHead_le.trans_eq (List.length_finRange ..).symm
+      rw [List.rotate_eq_drop_append_take hle]
+      conv_rhs => rw [← List.take_append_drop (firstHead 𝓘 c) l]
+      simp only [read, List.filter_append, List.map_append, List.prod_append]
+      exact hτ _ _
+    _ = _ := by
+      change τ ((heads 𝓢 c).map f).prod = _
+      rw [← List.ofFn_getElem_eq_map]
+      rfl
+
+end Refinement
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {κ : Type*} [Fintype κ] [DecidableEq κ]
+  {β : Type*} {γ : κ → List β} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)]
+  [∀ c, NormedAlgebra 𝕜 (𝒜 c)] {Q Q' : Type*}
+  {ints : Q → Finset (Σ c, CyclicArc (γ c).length)}
+  {ints' : Q' → Finset (Σ c, CyclicArc (γ c).length)} {𝔅 D : Finset Q} {𝔅' : Finset Q'}
+
+/-- **Refinement of a family word** ([WL] `prop:regrouping`). Fill each interval with
+the ordered product of its tiles. The tiles carrying ordinary transports can be absorbed
+into gaps, leaving the elementary word of the retained family. -/
+theorem IsArcFamily.word_orderedProd (h : IsArcFamily ints 𝔅) (h' : IsArcFamily ints' 𝔅')
+    {𝓣 : Finset (Σ c, CyclicArc (γ c).length)} (hT : IsTiling 𝓣 (𝔅.biUnion ints))
+    (hsub : 𝔅'.biUnion ints' ⊆ 𝓣) (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜)
+    (hτ : ∀ c x y, τ c (x * y) = τ c (y * x))
+    (u : ∀ c, β → 𝒜 c) (B : ∀ J : Σ c, CyclicArc (γ c).length, 𝒜 J.1)
+    (hB : ∀ J ∈ 𝓣, J ∉ 𝔅'.biUnion ints' → B J = ((elems (γ J.1) J.2).map (u J.1)).prod) :
+    h.word τ u (fun W ↦ ⨂ₜ[𝕜] I : ints W, orderedProd 𝓣 B I.1) =
+      h'.word τ u (fun W ↦ ⨂ₜ[𝕜] I : ints' W, B I.1) := by
+  rw [h.word_tprod, h'.word_tprod, ← h.isDisjointArcs.loopsWord_one_collapsedFactor,
+    ← h'.isDisjointArcs.loopsWord_one_collapsedFactor]
+  simp only [loopsWord_apply, loopWord_apply, Pi.one_apply, one_mul, mul_one]
+  exact prod_congr rfl fun c _ ↦ trace_prod_orderedProd hT hsub u B hB c (τ c) (hτ c)
+
+section SelfTiling
+
+variable {κ : Type*} [DecidableEq κ] {P : κ → ℕ} {𝓘 : Finset (Σ c, CyclicArc (P c))}
+
+/-- In [WL] `eq:multilinear-split` the original intervals tile themselves. -/
+private theorem isTiling_self (h : IsDisjointArcs 𝓘) : IsTiling 𝓘 𝓘 := by
+  refine ⟨h, h, rfl, fun I hI J hJ hx ↦ ?_⟩
+  exact (h.isHead_iff hJ hx).1 (isHead_head hI)
+
+omit [DecidableEq κ] in
+/-- Contracting an interval in the tiling by the intervals themselves returns its
+operator ([WL] `eq:multilinear-split`). -/
+private theorem orderedProd_self (h : IsDisjointArcs 𝓘) {M : κ → Type*} [∀ c, Monoid (M c)]
+    (B : ∀ J : Σ c, CyclicArc (P c), M J.1) {I : Σ c, CyclicArc (P c)} (hI : I ∈ 𝓘) :
+    orderedProd 𝓘 B I = B I := by
+  obtain ⟨c, a⟩ := I
+  have hsingle : arcsIn 𝓘 ⟨c, a⟩ = [a] := by
+    by_contra hne
+    rcases ((nodup_arcsIn 𝓘 ⟨c, a⟩).ne_singleton_iff a).1 hne with he | ⟨b, hb, hba⟩
+    · exact List.ne_nil_of_mem
+        ((h.mem_arcsIn (I := ⟨c, a⟩) (a := a)).2
+          ⟨hI, start_mem_positions (h.len_pos _ hI)⟩) he
+    obtain ⟨hb, hs⟩ := (h.mem_arcsIn (I := ⟨c, a⟩)).1 hb
+    have he := h.eq_of_mem_places hb hI (head_mem_places (h.len_pos _ hb)) (mem_places_mk.2 hs)
+    exact hba (eq_of_heq (Sigma.mk.inj he).2)
+  simp [orderedProd, hsingle]
+
+end SelfTiling
+
+/-- The tensor of the ordered bond transports along the intervals of one member
+([WL] `eq:multilinear-split`). -/
+noncomputable def transportTensor (𝕜 : Type*) [NontriviallyNormedField 𝕜] {κ : Type*} {β : Type*}
+    {γ : κ → List β} {𝒜 : κ → Type*} [∀ c, NormedRing (𝒜 c)] [∀ c, NormedAlgebra 𝕜 (𝒜 c)]
+    (u : ∀ c, β → 𝒜 c) (S : Finset (Σ c, CyclicArc (γ c).length)) : ⨂[𝕜] I : S, 𝒜 I.1.1 :=
+  ⨂ₜ[𝕜] I : S, ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod
+
+variable [DecidableEq Q] in
+/-- Fix the transport tensors off the subfamily and evaluate the word at elementary
+tensors on it ([WL] `eq:multilinear-split`). -/
+private theorem word_fill_tprod (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
+    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hτ : ∀ c x y, τ c (x * y) = τ c (y * x)) (u : ∀ c, β → 𝒜 c)
+    (m : ∀ W : D, ∀ I : ints W, 𝒜 I.1.1) :
+    h.word τ u (fun W ↦ if hW : W.1 ∈ D then tprod 𝕜 (m ⟨W, hW⟩)
+      else transportTensor 𝕜 u (ints W)) =
+        (h.mono hD).word τ u (fun W ↦ tprod 𝕜 (m W)) := by
+  classical
+  let B (J : Σ c, CyclicArc (γ c).length) : 𝒜 J.1 :=
+    if hJ : ∃ W : D, J ∈ ints W then m hJ.choose ⟨J, hJ.choose_spec⟩
+    else ((elems (γ J.1) J.2).map (u J.1)).prod
+  have hkeep (W : D) (I : ints W) : B I.1 = m W I := by
+    obtain ⟨J, hJ⟩ := I
+    have hw : ∃ V : D, J ∈ ints V := ⟨W, hJ⟩
+    have he : hw.choose = W := Subtype.ext <|
+      (h.mono hD).pairwiseDisjoint_ints.elim_finset hw.choose.2 W.2 J hw.choose_spec hJ
+    obtain rfl := he
+    exact dite_eq_left hw
+  have hdrop (J) (hJ : J ∉ D.biUnion ints) :
+      B J = ((elems (γ J.1) J.2).map (u J.1)).prod :=
+    dite_eq_right fun ⟨W, hW⟩ ↦ hJ (mem_biUnion.2 ⟨W, W.2, hW⟩)
+  have hsub := biUnion_subset_biUnion_of_subset_left ints hD
+  refine Eq.trans ?_ ((h.word_orderedProd (h.mono hD) (isTiling_self h.isDisjointArcs)
+    hsub τ hτ u B (fun J _ ↦ hdrop J)).trans ?_)
+  · refine congrArg (h.word τ u) (funext fun W ↦ ?_)
+    have he (I : ints W) : orderedProd (𝔅.biUnion ints) B I.1 = B I.1 :=
+      orderedProd_self h.isDisjointArcs B (mem_biUnion.2 ⟨W, W.2, I.2⟩)
+    simp only [he]
+    split_ifs with hW
+    · exact congrArg (PiTensorProduct.tprod 𝕜) (funext fun I ↦ (hkeep ⟨W, hW⟩ I).symm)
+    refine congrArg (PiTensorProduct.tprod 𝕜) (funext fun I ↦ (hdrop I.1 ?_).symm)
+    intro hI
+    obtain ⟨V, hV, hIV⟩ := mem_biUnion.1 hI
+    have he := h.pairwiseDisjoint_ints.elim_finset (hD hV) W.2 I.1 hIV I.2
+    exact hW (he ▸ hV)
+  · exact congrArg ((h.mono hD).word τ u) (funext fun W ↦
+      congrArg (PiTensorProduct.tprod 𝕜) (funext (hkeep W)))
+
+/-- **Removal of transport tensors** ([WL] `eq:multilinear-split`). When every member
+outside `D` carries the transport tensor, the word equals the word on `D` with its
+original insertions, including when those insertions are arbitrary tensors. -/
+theorem IsArcFamily.word_eq_of_transportTensor (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
+    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hτ : ∀ c x y, τ c (x * y) = τ c (y * x)) (u : ∀ c, β → 𝒜 c)
+    (Y : ∀ W : Q, ⨂[𝕜] I : ints W, 𝒜 I.1.1)
+    (hY : ∀ W ∈ 𝔅, W ∉ D → Y W = transportTensor 𝕜 u (ints W)) :
+    h.word τ u (fun W ↦ Y W) = (h.mono hD).word τ u (fun W ↦ Y W) := by
+  classical
+  -- Restrict to the slots indexed by D, then identify the nested subtype with D.
+  let e : D ≃ {W : 𝔅 // W.1 ∈ D} :=
+    (Equiv.subtypeSubtypeEquivSubtype (fun hW ↦ hD hW)).symm
+  let w := (MultilinearMap.domDomCongrLinearEquiv' ℕ (RingHom.id 𝕜)
+    (fun W : D ↦ ⨂[𝕜] I : ints W, 𝒜 I.1.1) 𝕜 e).symm
+      ((h.word τ u).toMultilinearMap.domDomRestrict (fun W ↦ W.1 ∈ D)
+        (fun W ↦ transportTensor 𝕜 u (ints W.1)))
+  have hw : w = ((h.mono hD).word τ u).toMultilinearMap :=
+    multilinearMap_ext fun m ↦ word_fill_tprod h hD τ hτ u m
+  refine Eq.trans ?_ (congr($hw fun W ↦ Y W))
+  refine congrArg (h.word τ u) (funext fun W ↦ ?_)
+  change Y W = if W.1 ∈ D then Y W else transportTensor 𝕜 u (ints W)
+  split_ifs with hW
+  · rfl
+  · exact hY W W.2 hW
+
+variable [DecidableEq Q] in
+/-- **Multilinear split of the word** ([WL] `eq:multilinear-split`). Choose the
+insertion `Y` on `D` and the scalar multiple of transport on its complement. The
+coefficient is the product of the scalars on that complement. -/
+theorem IsArcFamily.word_smul_transportTensor_add (h : IsArcFamily ints 𝔅)
+    (τ : ∀ c, 𝒜 c →L[𝕜] 𝕜) (hτ : ∀ c x y, τ c (x * y) = τ c (y * x)) (u : ∀ c, β → 𝒜 c)
+    (c : Q → 𝕜) (Y : ∀ W : Q, ⨂[𝕜] I : ints W, 𝒜 I.1.1) :
+    h.word τ u (fun W ↦ c W • transportTensor 𝕜 u (ints W) + Y W) =
+      ∑ D : {D // D ∈ 𝔅.powerset}, (∏ W ∈ 𝔅 \ D.1, c W) *
+        (h.mono (mem_powerset.1 D.2)).word τ u (fun W ↦ Y W) := by
+  -- The multilinear expansion indexes subsets of the subtype of family members.
+  let e : {D // D ∈ 𝔅.powerset} ≃ Finset 𝔅 :=
+    { toFun D := D.1.subtype (· ∈ 𝔅)
+      invFun s := ⟨s.map (Function.Embedding.subtype _),
+        mem_powerset.2 fun _ hW ↦ s.property_of_mem_map_subtype hW⟩
+      left_inv D := Subtype.ext (subtype_map_of_mem fun _ hW ↦ mem_powerset.1 D.2 hW)
+      right_inv s := map_injective (Function.Embedding.subtype _)
+        (subtype_map_of_mem fun _ hW ↦ s.property_of_mem_map_subtype hW) }
+  let T (W : Q) := transportTensor 𝕜 u (ints W)
+  change h.word τ u ((fun W : 𝔅 ↦ c W • T W) + (fun W : 𝔅 ↦ Y W)) = _
+  rw [add_comm, ContinuousMultilinearMap.map_add_univ]
+  symm
+  refine Fintype.sum_equiv e _ _ fun D ↦ ?_
+  let Z := D.1.piecewise Y T
+  have hZ : h.word τ u (fun W ↦ Z W) = (h.mono (mem_powerset.1 D.2)).word τ u (fun W ↦ Y W) := by
+    rw [h.word_eq_of_transportTensor (mem_powerset.1 D.2) τ hτ u Z
+      (fun _ _ hW ↦ D.1.piecewise_eq_of_notMem Y T hW)]
+    exact congrArg ((h.mono (mem_powerset.1 D.2)).word τ u)
+      (funext fun W ↦ D.1.piecewise_eq_of_mem Y T W.2)
+  rw [← hZ, sdiff_eq_filter, prod_filter,
+    ← prod_coe_sort 𝔅 (fun W ↦ if W ∉ D.1 then c W else 1), ← smul_eq_mul,
+    ← ContinuousMultilinearMap.map_smul_univ]
+  refine congrArg (h.word τ u) (funext fun W ↦ ?_)
+  have he : W ∈ e D ↔ W.1 ∈ D.1 := mem_subtype
+  by_cases hW : W.1 ∈ D.1 <;> simp [piecewise, he, Z, hW]
+
+end CoreLean.WilsonLoop
