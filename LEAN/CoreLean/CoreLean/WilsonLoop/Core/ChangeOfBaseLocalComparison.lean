@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
+public import CoreLean.WilsonLoop.Core.RegularRealPoints
+import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 
 /-!
 # The comparison of a local change of base, in the forms of the family
