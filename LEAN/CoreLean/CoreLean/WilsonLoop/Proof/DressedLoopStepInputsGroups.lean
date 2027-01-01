@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
@@ -121,6 +122,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @StepGroup.eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.iSup_eNorm_contraction_le_groupProduct.{0, 0, 0, 0, 0}
   have _ := @StepGroup.eNorm_contraction_tprod_le_groupProduct.{0, 0, 0, 0, 0}
+  -- `def:groups-of-step`: the insertion `Y_𝒢` is such a contraction, in the order of each loop, of
+  -- its one-bond transports, its untouched members and its marked tensors; so `eq:group-sup`
+  -- holds for `Y_𝒢` itself.
+  have _ := @CyclicArc.elems_single.{0, 0}
+  have _ := @StepGroup.contraction_transport.{0}
+  have _ := @StepGroup.insertion_tprod.{0}
+  have _ := @StepGroup.exists_contraction_insertion.{0}
+  have _ := @StepGroup.iSup_eNorm_insertion_le_groupProduct.{0, 0}
   have _ := @StepGroup.tsum_production_le.{0}
   have _ := @ClassParameterConstants.eventually_productionBound_le
   trivial
