@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ComparisonDecay
 public import CoreLean.WilsonLoop.Proof.Tube
+import CoreLean.WilsonLoop.Proof.TubeUpper
 import CoreLean.WilsonLoop.Proof.TwoRunTerms
 
 /-!
@@ -62,17 +63,14 @@ private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) (hb : 0 �
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l ≤ K, |x l| * Real.exp (-c * K) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_exp_intervalLength_sub_mul_le hc 0 1 (2 + b)]
+  filter_upwards [S.eventually_exp_intervalLength_sub_mul_le_comparisonRate hc 0 1 (2 + b)]
     with K hK 𝔠 R x ht hb' hx l hl
   rw [Real.rpow_one, zero_mul, zero_sub, ← neg_mul] at hK
-  have hslope : R.b' * ((K - l : ℕ) : ℝ) ≤ b * K :=
-    mul_le_mul hb' (Nat.cast_le.mpr (Nat.sub_le K l)) (Nat.cast_nonneg _) hb
   have hupper : |x l| ≤ (2 + b) * K := by
     rw [abs_of_pos (hx.pos hl)]
-    refine (hx.le_upper l hl).trans ?_
-    rw [Tube.upper]
-    linarith only [ht, R.CW_lt_t_div, R.t_pos, hslope]
-  exact (mul_le_mul_of_nonneg_right hupper (Real.exp_pos _).le).trans hK
+    exact (hx.le_upper l hl).trans (R.upper_le_of_t_le ht hb' (Nat.sub_le K l))
+  exact (mul_le_mul hupper le_rfl (Real.exp_pos _).le
+    (mul_nonneg (add_nonneg zero_le_two hb) K.cast_nonneg)).trans hK
 
 /-- The action contribution to Supplement `eq:stopped-density` at `l = K - H`.
 The bound on the difference of inverse squares is assumed here (expected from [WL]
