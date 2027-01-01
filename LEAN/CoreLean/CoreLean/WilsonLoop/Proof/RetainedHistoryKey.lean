@@ -78,18 +78,6 @@ theorem stepSites_retainedMark {hn : n ≤ C.k} {ϱ : Density C G n} {m : ϱ.Ter
       exact (and_iff_left (mt hfirst.2 h)).symm
   · simp [markAt_succ_of_le hj, HistoryMark.inΛ, HistoryMark.trivial]
 
-variable [NeZero N] [CompactSpace G.carrier]
-
-/-- At the orders `j ≤ n` the marks of a term of `F T ϱ` are those of its term of origin (Core,
-`def:local-density`). -/
-theorem stepOptIndex_castSucc {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
-    {A : Type} {a₀ : A} {s : StepMarks A a₀} {𝔥 : ϱ.Index → C.HistorySlot n hk.le → A} {a : ℝ}
-    {σ : Option (ϱ.StepData c hk)} (i : (ϱ.stepOpt σ).Index) (q : C.HistorySlot n hk.le) :
-    stepOptIndex s 𝔥 a σ i (HistorySlot.castSucc q) = 𝔥 (stepOptParent i) q := by
-  cases σ with
-  | none => exact isEmptyElim i
-  | some σ => exact i.2.index_castSucc s (𝔥 i.1) q
-
 end Density
 
 variable [NeZero N] [CompactSpace G.carrier]
