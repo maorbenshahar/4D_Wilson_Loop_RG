@@ -233,6 +233,49 @@ theorem fieldBounds_firstMovedField_sub_le (hR : RegularAverageConstants G A.L C
   have hCρ : 0 ≤ C * ρ := mul_nonneg (zero_le_one.trans hR.one_le) hρ
   linarith only [mul_le_mul_of_nonneg_left hm hCρ]
 
+/-! ### Scale bounds for the moved forms -/
+
+omit [NeZero N] in
+/-- The spacing ratio in Supplement `lem:moved-families` lies in `[0, 1/28]`, including at
+`j = n`. -/
+theorem sp_div_sp_succ_mem_Icc (A : SeqDom) {j n : ℕ} (hL : 28 ≤ A.L) (hjn : j ≤ n) :
+    sp A.L A.k j / sp A.L A.k (n + 1) ∈ Icc (0 : ℝ) (1 / 28) :=
+  ⟨(div_pos (Lattices.sp_pos A.Lpos _) (Lattices.sp_pos A.Lpos _)).le,
+    (sp_div_sp_le_inv A (Nat.lt_succ_of_le hjn)).trans
+      (one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hL))⟩
+
+omit [NeZero N] in
+/-- In Supplement `lem:moved-families` the rescaled bounds for the field and its gradient
+are both at most `r α₁'`, which is at most `α₁/14`. -/
+private theorem movedFamily_scale_bounds {r : ℝ} (hr : r ∈ Icc (0 : ℝ) (1 / 28))
+    (hα₁' : 0 ≤ α₁') (h₁ : 14 * r * α₁' ≤ α₁) :
+    r * α₁' ≤ α₁ / 14 ∧ r ^ 2 * α₁' ≤ r * α₁' :=
+  ⟨by linarith only [h₁],
+    mul_le_mul_of_nonneg_right (sq_le hr.1 (hr.2.trans (by norm_num))) hα₁'⟩
+
+/-- The base of a regular family on the smaller domain and the two smallness bounds used
+for the pull-back in Supplement `lem:moved-families` and `lem:regular-averages`. -/
+private theorem IsRegularFamily.regularAverageSetting_of_moved_conditions
+    {Lt : Form1 N (SequenceAverages.N0 s.fine) →ₗ[ℂ] Form1 N (SequenceAverages.N0 A)}
+    (h : s.IsRegularFamily QA QB Lt n X α₀' α₁' αr U F)
+    (hα₁ : 0 ≤ α₁) (hαr₀ : 0 ≤ αr) (hαr : αr + 11 * α₁ ≤ min (spaceStabilityC13 N) c)
+    (hXX : X' ⊆ X) (hX' : IsLocDomain A j X') (hj₁ : 1 ≤ j) (hjn : j ≤ n) (hnk : n ≤ A.k) :
+    IsRegularAverageSetting G s j X' U αr ∧ αr ≤ c ∧ Real.sqrt N * αr ≤ 1 / 512 := by
+  have hsmall : αr ≤ min (spaceStabilityC13 N) c :=
+    (le_add_of_nonneg_right (mul_nonneg (by norm_num) hα₁)).trans hαr
+  obtain ⟨h₁₃, hc⟩ := le_min_iff.mp hsmall
+  exact ⟨h.isRegularAverageSetting hαr₀ hXX hX' hj₁ hjn hnk, hc,
+    (mul_le_mul_of_nonneg_left h₁₃ (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le⟩
+
+/-- For an old field bound `τ ≤ α₁/14`, the moved field bound `τ + 2ρ` and the smallness
+conditions for the remainder at `σ = 2τ` in Supplement `lem:moved-families`. -/
+private theorem movedFamily_field_bounds {τ : ℝ} (hτ : τ ≤ α₁ / 14) (hρ₁ : 14 * ρ ≤ α₁)
+    (hα₁ : 0 ≤ α₁) (hc : α₁ ≤ c / 11) (h₁₃ : α₁ ≤ spaceStabilityC13 N / 2) :
+    τ + 2 * ρ ≤ α₁ ∧ 2 * (2 * τ) + 4 * ρ ≤ c ∧ 4 * (2 * (2 * τ) + 4 * ρ) ≤ 1 := by
+  have hs : 2 * (2 * τ) + 4 * ρ ≤ α₁ := by linarith only [hτ, hρ₁, hα₁]
+  exact ⟨by linarith only [hτ, hρ₁, hα₁], by linarith only [hs, hc, hα₁],
+    by linarith only [hs, h₁₃, spaceStabilityC13_le (N := N)]⟩
+
 /-- **The moved forms at one point** (Supplement `lem:moved-families` at a parameter `z`, for a
 form `B` on `X'⁺` with values in `𝔤^c` and three numbers at most `ρ`): the moved forms are a point
 of a regular family of the scale `j` on `X'` (property (ii) of `def:regular-families`); their pair
@@ -270,47 +313,29 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
       ((s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).A -
         (s.pullForms U (s.torusLiftT U) (F z)).A) ∧
     (F z).HasCurvatureMoveBound (S := s.fine) hG (plusDomain A X') (j + 1) U QB.βd ρ B := by
-  -- The numbers; `r = a_j/a_{n+1} ≤ 1/28`.
-  have hr₀ : 0 ≤ sp A.L A.k j / sp A.L A.k (n + 1) :=
-    (div_pos (Lattices.sp_pos A.Lpos _) (Lattices.sp_pos A.Lpos _)).le
-  have hr : sp A.L A.k j / sp A.L A.k (n + 1) ≤ 1 / 28 :=
-    (sp_div_sp_le_inv A (by omega)).trans (one_div_le_one_div_of_le (by norm_num)
-      (by exact_mod_cast hL))
+  obtain ⟨hr₁, hr₂⟩ := movedFamily_scale_bounds (sp_div_sp_succ_mem_Icc A hL hjn) hα₁' h₁
+  obtain ⟨hset, hαrc, hαrN⟩ :=
+    h.regularAverageSetting_of_moved_conditions hα₁.1 hαr₀ hαr hXX hX' hj₁ (hjn.trans n.le_succ) hnk
   have hc₁₃ := spaceStabilityC13_le (N := N)
-  have hc₁₃₀ := spaceStabilityC13_pos (N := N)
   have hC := hR.one_le
   obtain ⟨hρ₁, hρc, hρD'⟩ := le_of_movedFamilyRadius hC hρ hρC hρD
   have hα₁c : α₁ ≤ c / 11 := by linarith only [hαr.trans (min_le_right _ _), hαr₀]
-  have hαrc : αr ≤ c := by linarith only [hαr.trans (min_le_right _ _), hα₁.1]
-  have hαrN : Real.sqrt N * αr ≤ 1 / 512 :=
-    (mul_le_mul_of_nonneg_left (by linarith only [hαr.trans (min_le_left _ _), hα₁.1])
-      (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le
-  have hα₁₃ : α₁ ≤ spaceStabilityC13 N / 2 := hα₁.2.trans ha₆
-  have hr₁ : sp A.L A.k j / sp A.L A.k (n + 1) * α₁' ≤ α₁ / 14 := by linarith only [h₁]
-  have hr₂ : (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' ≤
-      sp A.L A.k j / sp A.L A.k (n + 1) * α₁' :=
-    mul_le_mul_of_nonneg_right (sq_le hr₀ (by linarith only [hr])) hα₁'
+  have hα₁₃ := hα₁.2.trans ha₆
+  obtain ⟨hsize, hsmall, hs⟩ := movedFamily_field_bounds hr₁ hρ₁ hα₁.1 hα₁c hα₁₃
   have hβB : QB.βd ∈ Ioo (0 : ℝ) 1 := ⟨QB.βd_pos, QB.βd_lt_one⟩
   have hβA : QA.βd ∈ Ioo (0 : ℝ) 1 := ⟨QA.βd_pos, QA.βd_lt_one⟩
-  have hset : IsRegularAverageSetting G s j X' U αr :=
-    h.isRegularAverageSetting hαr₀ hXX hX' hj₁ (hjn.trans n.le_succ) hnk
   -- The moved pair of run B and the increment of the forms.
   obtain ⟨hpair, hMm, hMb⟩ := h.moved_pair hXX hjn hnk hα₁' h₁
-    (by linarith only [hα₁.1, hα₁₃, hc₁₃₀])
-    hρ hρ₁ hz ⟨QB.βd_pos.le, QB.βd_lt_one.le⟩ hBm hB
+    (hα₁₃.trans (half_le_self (spaceStabilityC13_pos (N := N)).le)) hρ hρ₁ hz
+    ⟨hβB.1.le, hβB.2.le⟩ hBm hB
   have hM : (F z).HasCurvatureMoveBound (S := s.fine) hG (plusDomain A X') (j + 1) U QB.βd ρ B :=
     h.hasCurvatureMoveBound hX hX' hXX hj₁ hjn hnk hL hα₀' hα₁' hαr₀ (hα₀.2.trans ha₆) hα₁₃
       (hαr.trans (min_le_left _ _)) h₀ h₁ hρ hρ₁ hβB hz hBm hB
   -- The numbers of `A''` on `X'⁺`.
   obtain ⟨hFs, hFg⟩ := (h.point hz).restrict_bounds hXX j
-  have hMs : sp s.fine.L s.fine.k (j + 1) *
-      sup1On s.fine (plusDomain A X') ((F z).curvatureMove hG U B).A ≤
-      sp A.L A.k j / sp A.L A.k (n + 1) * α₁' + 2 * ρ :=
-    sup1On_le_add hFs hMb.sup
-  have hMg : sp s.fine.L s.fine.k (j + 1) ^ 2 *
-      supGradOn s.fine (plusDomain A X') U ((F z).curvatureMove hG U B).A ≤
-      (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' + 2 * ρ :=
-    supGradOn_le_add hFg hMb.grad
+  have hFg' := hFg.trans hr₂
+  have hMs := (sup1On_le_add hFs hMb.sup).trans hsize
+  have hMg := (supGradOn_le_add hFg' hMb.grad).trans hsize
   -- The forms of the moved pairs and their pull-backs.
   have hDB : DivergenceFormsOn s.fine hG QB.βd (plusDomain A X') U (j + 1) (α₀ / 2)
       (((F z).curvatureMove hG U B).second U) ((F z).curvatureMove hG U B).K
@@ -330,15 +355,12 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
   have hY : FieldBounds A X' j (s.twoRunAverage U) QA.βd (7 * C * ρ)
       ((s.pullForms U (s.torusLiftT U) ((F z).curvatureMove hG U B)).A -
         (s.pullForms U (s.torusLiftT U) (F z)).A) := by
+    have hA' := (add_le_add hFs hFg').trans_eq (two_mul _).symm
+    rw [sp_fine_succ] at hA'
     have h7 := fieldBounds_firstMovedField_sub_le hR hset hαrc hβA (A' := (F z).A)
-      (Z := ((F z).curvatureMove hG U B).A - (F z).A)
-      (σ := 2 * (sp A.L A.k j / sp A.L A.k (n + 1) * α₁')) hρ
-      (by rw [sp_fine_succ] at hFs hFg; linarith only [hFs, hFg, hr₂]) (hβAB ▸ hMb)
-      (by linarith only [hα₁.1, hr₁, hρ₁, hα₁c])
-      (by linarith only [hα₁.1, hr₁, hρ₁, hα₁₃, hc₁₃])
+      (Z := ((F z).curvatureMove hG U B).A - (F z).A) hρ hA' (hβAB ▸ hMb) hsmall hs
     rwa [add_sub_cancel] at h7
-  refine ⟨⟨hMm, ?_, hMs.trans (by linarith only [hα₁.1, hr₁, hρ₁]),
-    hMg.trans (by linarith only [hα₁.1, hr₂, hr₁, hρ₁]), hDB, ?_, hDA⟩, hpair, hMb, hY, hM⟩
+  refine ⟨⟨hMm, ?_, hMs, hMg, hDB, ?_, hDA⟩, hpair, hMb, hY, hM⟩
   · -- Run B.
     exact h.rep_of_cfg_eq hS hAL hPB hϱB hmB hX hXX hjn hnk (by omega) hα₀ hα₁ hα₀' h₀
       (by linarith only [hα₁.1, h₁]) hz hBm hρc hB
@@ -352,7 +374,7 @@ theorem IsRegularFamily.isRegularPoint_curvatureMove [CompactSpace G.carrier]
       (by linarith only [hα₀.1, hα₁.1, hρC, min_le_left (c₁₅ * min α₀ α₁ / 2) α₁,
         mul_nonneg (zero_le_one.trans hC) hρ]) hY hDB hDA
     rw [sp_fine_succ] at hMs hMg
-    linarith only [hα₁.1, hMs, hMg, hr₂, hr₁, hρ₁, hα₁c]
+    exact (add_le_add hMs hMg).trans (by linarith only [hα₁.1, hα₁c])
 
 /-! ### The moved family -/
 
@@ -390,21 +412,14 @@ theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
   have hr : sp s.fine.L s.fine.k (j + 1) / sp s.fine.L s.fine.k (n + 1 + 1) =
       sp A.L A.k j / sp A.L A.k (n + 1) := by
     rw [sp_fine_succ, sp_fine_succ]
-  have hr₁ : sp A.L A.k j / sp A.L A.k (n + 1) * α₁' ≤ α₁ / 14 := by linarith only [h₁]
-  have hr₂ : (sp A.L A.k j / sp A.L A.k (n + 1)) ^ 2 * α₁' ≤
-      sp A.L A.k j / sp A.L A.k (n + 1) * α₁' :=
-    mul_le_mul_of_nonneg_right (sq_le (div_pos (Lattices.sp_pos A.Lpos _)
-      (Lattices.sp_pos A.Lpos _)).le ((div_le_one (Lattices.sp_pos A.Lpos _)).2
-        (A.sp_mono (by omega)))) hα₁'
+  obtain ⟨hr₁, hr₂⟩ := movedFamily_scale_bounds (sp_div_sp_succ_mem_Icc A hL hjn) hα₁' h₁
+  obtain ⟨hset, hαrc, hαrN⟩ :=
+    h.regularAverageSetting_of_moved_conditions hα₁.1 hαr₀ hαr hXX hX' hj₁ (hjn.trans n.le_succ) hnk
   obtain ⟨hρ₁, -, hρD'⟩ := le_of_movedFamilyRadius hR.one_le hρ hρC hρD
-  have hα₁₃ : α₁ ≤ spaceStabilityC13 N / 2 := hα₁.2.trans ha₆
+  have hα₁₃ := hα₁.2.trans ha₆
   have hc₁₃ := spaceStabilityC13_le (N := N)
-  have hαrc : αr ≤ c := by linarith only [hαr.trans (min_le_right _ _), hα₁.1]
-  have hαrN : Real.sqrt N * αr ≤ 1 / 512 :=
-    (mul_le_mul_of_nonneg_left (by linarith only [hαr.trans (min_le_left _ _), hα₁.1])
-      (Real.sqrt_nonneg _)).trans sqrt_mul_spaceStabilityC13_le
-  have hset : IsRegularAverageSetting G s j X' U αr :=
-    h.isRegularAverageSetting hαr₀ hXX hX' hj₁ (hjn.trans n.le_succ) hnk
+  have hreal : sp A.L A.k j / sp A.L A.k (n + 1) * (α₁' / 2) + 2 * ρ ≤ α₁ / 2 := by
+    linarith only [hα₁.1, hr₁, hρ₁]
   have hp : plusDomain A X' ⊆ plusDomain A X := cthickening_subset_of_subset _ hXX
   have hball (t : ℝ) (ht : t ∈ Icc (-2 : ℝ) 2) : (t : ℂ) ∈ ball (0 : ℂ) 4 := by
     rw [mem_ball_zero_iff, Complex.norm_real, Real.norm_eq_abs, abs_lt]
@@ -440,12 +455,12 @@ theorem IsRegularFamily.isRegularFamily_curvatureMove [CompactSpace G.carrier]
       (h.real_form_sup t ht)
     rw [hr] at hF
     have hM := sup1On_le_add hF (hpt t (hball t ht)).2.2.1.sup
-    exact hM.trans (by linarith only [hα₁.1, hr₁, hρ₁])
+    exact hM.trans hreal
   · have hF := sp_sq_mul_supGradOn_le_of_subset (S := s.fine) hp (j + 1) (n + 1 + 1)
       (h.real_form_grad t ht)
     rw [hr] at hF
     have hM := supGradOn_le_add hF (hpt t (hball t ht)).2.2.1.grad
-    exact hM.trans (by linarith only [hα₁.1, hr₂, hr₁, hρ₁])
+    exact hM.trans (by linarith only [hr₂, hreal])
   · exact (divergenceFormsOn_plusDomain_of_sub hβb.1.le hXX (n := n + 1) (by omega)
       (h.real_forms t ht) (hMb t ht)).mono_size (by linarith only [hα₀.1, h₀, hρD'])
   · obtain ⟨-, -, -, -, hM⟩ := hpt t (hball t ht)
