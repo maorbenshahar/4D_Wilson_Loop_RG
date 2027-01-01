@@ -2785,6 +2785,7 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 public import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 public import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 public import CoreLean.WilsonLoop.Core.ParameterGradientFormula
+public import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 public import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 public import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
