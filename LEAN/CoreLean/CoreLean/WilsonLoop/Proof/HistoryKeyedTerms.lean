@@ -16,8 +16,10 @@ public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 
 ## Main statements
 
-`TubeSetting.historyCoarsening` recovers the mass and numerator of each labelled term by
-summing over its keys.
+* `Density.historyKeys_counts_eq_zero_of_notMem` gives zero birth and volume outside the
+  components of a realised key's label.
+* `TubeSetting.historyCoarsening` recovers the mass and numerator of each labelled term by
+  summing over its keys.
 
 ## Implementation notes
 
@@ -90,6 +92,7 @@ theorem historyKey_counts (ℓ : ϱ.labels) (R : RegionHistory C n)
 
 /-- Outside the components of the label, the key extends the birth and history volume
 of [WL] `eq:young-old` and `eq:history-quantities` by zero. -/
+@[simp]
 theorem historyKey_counts_of_notMem (ℓ : ϱ.labels) (R : RegionHistory C n)
     {X : Finset (C.pi n hn).Idx} (hX : X ∉ ℓ.1.largeComponents) :
     (ϱ.historyKey hn ℓ R).counts X = ⟨0, 0⟩ :=
@@ -128,11 +131,16 @@ def trivialHistoryKey : ϱ.historyKeys hn R :=
 theorem trivialHistoryKey_label :
     (ϱ.trivialHistoryKey hn R).1.label = ϱ.trivialTerm hn := rfl
 
-/-- Every realised key, including the adjoined all-small-field key, has zero birth and
-volume off the components of its label ([WL] `eq:young-old`, `eq:history-quantities`). -/
-theorem counts_eq_zero_of_notMem (k : ϱ.historyKeys hn R) {X : Finset (C.pi n hn).Idx}
-    (hX : X ∉ k.1.label.1.largeComponents) : k.1.counts X = ⟨0, 0⟩ := by
+/-- Every key in `historyKeys`, including the adjoined all-small-field key, extends the birth
+and history volume of its components by zero ([WL] `eq:young-old`, `eq:history-quantities`,
+Supplement `S-def:matched-terms`(iii)). -/
+theorem historyKeys_counts_eq_zero_of_notMem (k : ϱ.historyKeys hn R)
+    {X : Finset (C.pi n hn).Idx} (hX : X ∉ k.1.label.1.largeComponents) :
+    k.1.counts X = ⟨0, 0⟩ := by
   rcases k with ⟨k, rfl | ⟨i, rfl⟩⟩ <;> exact ϱ.historyKey_counts_of_notMem hn _ _ hX
+
+@[deprecated (since := "2027-01-01")]
+alias counts_eq_zero_of_notMem := historyKeys_counts_eq_zero_of_notMem
 
 /-- The expansion indexed by label, birth and history volume ([WL] `eq:young-old`). -/
 def historyTerms : TermExpansion.{0, 0, 0} (GField G (C.cellNum n)) :=
