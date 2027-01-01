@@ -38,10 +38,13 @@ one dressed form (`Proof/DressedFormStopping.lean`): on `ℓ₀` with one consta
   `ℓ₀` and on the other terms are proved for the same loop, and not separately as for the carried
   loop (`HasTrivialTermBounds`, `HasLargeFieldTermBounds`).
 * **What the bounds say.**  `SummedStoppingTermsData` ties the loop to the carried loop only by its
-  integrals over each label, and `HasSummedTermBounds` asks for the bounds of one such loop.  For a
-  term `ℓ ≠ ℓ₀` this bounds in effect the expectation `⟨Ŵ_ℓ⟩_ℓ`, which is weaker than the pointwise
-  bound of `lem:term-bound` for the quotient `Ξ^𝒞 / Ξ`.  The estimates at the stopping step read
-  the masses and the numerators of the terms only.
+  integrals over each label, and `HasSummedTermBounds` asks for the bounds of one such loop.  On
+  every label, `ℓ₀` included, this bounds in effect the expectation `⟨Ŵ_ℓ⟩_ℓ`, which is weaker than
+  the pointwise bound of `lem:term-bound` for the quotient `Ξ^𝒞 / Ξ`.  The constant, the leading
+  words and the family sum on `ℓ₀` are supplied data too: the statement does not say that they are
+  those of [WL], though the proof here takes the leading words of the terms
+  (`CoreTerm.leadingWord`).  The estimates at the stopping step read the masses and the numerators
+  of the terms only.
 * **The quantity `I`** is `I_*(𝒞) + 2 B_E(𝒞)`, as for the carried loop (`HasTrivialTermBounds`).
 
 ## References
@@ -116,8 +119,10 @@ labelled terms have the bounds `StoppingTerms.TermBound` and, for loops of small
 `h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the bound of the leading words (`StoppingTerms.LeadingWordBound`).
 
 It is `HasStoppingTermBounds` with the summed loop in the place of the carried loop. The loop is
-existential and is not identified with `Ξ^𝒞 / Ξ`: for `ℓ ≠ ℓ₀` this is in effect a bound of the
-expectation of the loop on the term. -/
+existential and is not identified with `Ξ^𝒞 / Ξ`: on every label, `ℓ₀` included, this is in effect
+a bound of the expectation of the loop on the term. The constant, the leading words and the family
+sum on `ℓ₀` are supplied data, not tied to those of [WL], so that `LeadingWordBound` is about the
+supplied leading words. -/
 def HasSummedTermBounds (w : P.WLConstruction T) (Λstar Cw : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ Q : w.rg.StoppingQuantities Λstar mT q,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),

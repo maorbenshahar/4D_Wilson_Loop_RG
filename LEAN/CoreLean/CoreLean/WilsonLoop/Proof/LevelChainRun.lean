@@ -144,7 +144,9 @@ theorem HasFixedNumbers.runData_levelChainRunSetting {T : TermConstants} {w : P.
   h _
 
 /-- Dressed ensembles on levels of every construction supplying the specified densities and numbers
-([WL] `cor:dressed-every-step`). -/
+([WL] `cor:dressed-every-step`). The bounds at the stopping step use the general form for any
+property of the runs, `ZeroCouplingSetting.HoldsAlongRuns`
+(`Proof/DressedAtStoppingConstants.lean`), instead. -/
 def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)

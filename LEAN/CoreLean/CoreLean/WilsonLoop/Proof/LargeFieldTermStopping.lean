@@ -182,7 +182,7 @@ theorem IsDressedAtStopping.hasLargeFieldTermBounds (h : w.IsDressedAtStopping c
   · rw [classQuantities_insertionTotal, E.repConst_data,
       E.perimeterSum_data]
     exact le_add_of_nonneg_right (mul_nonneg zero_le_two (mul_nonneg (mul_nonneg
-      (c E.repConst).remainderFactor_nonneg 
+      (c E.repConst).remainderFactor_nonneg
         (mul_nonneg hB₁ (logPowerRate_nonneg _ _ _))) (Nat.cast_nonneg _)))
 
 end ZeroCouplingSetting.WLConstruction

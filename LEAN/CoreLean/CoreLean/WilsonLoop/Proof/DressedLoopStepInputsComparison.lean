@@ -1,12 +1,16 @@
 module
 
-import CoreLean.WilsonLoop.Proof.PairExponents
-import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonDecay
+import CoreLean.WilsonLoop.Proof.ComparisonKernel
+import CoreLean.WilsonLoop.Proof.PairExponents
+import CoreLean.WilsonLoop.Proof.BackwardCoupling
+import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
+import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
+import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
@@ -18,8 +22,9 @@ import CoreLean.WilsonLoop.Proof.TrivialPairRates
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
 (have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
 `twoRunInputs_stopped_word`; the histories of Supplement `S-def:matched-terms`(iii) read from
-the retained marks, the numerators of the terms with a given history in [WL]
-`sec:cauchy-proof`, and the rates of the trivial pair and the other young pairs of [WL]
+the retained marks, the bound of the carried loops of the separate terms, the numerators of the
+terms with a given history in [WL] `sec:cauchy-proof`, and the rates of the trivial pair and the
+other young pairs of [WL]
 `sec:cauchy-proof`, all cited by `twoRunInputs_history_descent`.
 -/
 
@@ -29,7 +34,8 @@ namespace CoreLean.WilsonLoop
 
 /-- Supplement `eq:comparison-scales` and `lem:young-constants`: the sums over the orders against
 the weights `m_i = Λ (i + 1) t^i + ĝ_i w`, for the comparison of the densities in
-`prop:two-run-stopping`.
+`prop:two-run-stopping`, and the exponential weight for the recursion `eq:two-run-density-step`.
+The bounds for the coupling difference assume the backward sum `eq:coupling-backward`.
 
 Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
@@ -39,11 +45,19 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ParameterConstants.TubeSetting.isCouplingSlope_ref
   have _ := @ComparisonScales.logFactor_pos
   have _ := @ComparisonScales.rpow_le_comparisonRate
+  -- The geometric error of `eq:first-comparison` and the lag of `lem:young-constants`.
+  have _ := @ParameterConstants.TubeSetting.error_le_comparisonWeight
+  have _ := @ParameterConstants.exists_collection_lag_le_log
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
+  -- The two bounds for the coupling difference, from the assumed backward sum
+  -- `eq:coupling-backward`.
+  have _ := @exists_abs_coupling_sub_le
+  -- The rate of the exponential weight for the recursion `eq:two-run-density-step`.
+  have _ := @exists_exp_weighted_row_le
   trivial
 
 /-- [WL] `eq:history-quantities`, `eq:young-old`, `lem:term-bound`, `lem:old-component` and
@@ -54,6 +68,10 @@ terms with a given label, births and history volumes is bounded through a loop w
 over these terms, the quotient of Supplement `S-prop:ensemble-operation`. The loop of a summed
 endpoint family has these sums at every step of a run. The existence of the family and the bound of
 its loop are hypotheses.
+
+For the separate terms of the run, grouped by these histories, a bound of the form `eq:term-bound`
+is equivalent to a pointwise bound of their carried loops with the total volumes by descent.
+Nothing is claimed here on that pointwise bound.
 
 [WL] `thm:lf-comparison`, `sec:cauchy-proof` and `eq:cauchy-sequence`, Supplement
 `prop:two-run-stopping` and `prop:dressed-loops-two-runs`: the estimates of the nontrivial young
@@ -92,6 +110,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
+  -- A bound of the form `eq:term-bound` for the separate terms of the run.
+  have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
+  have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   -- The excesses of the young pairs, summed from charges in the two runs.

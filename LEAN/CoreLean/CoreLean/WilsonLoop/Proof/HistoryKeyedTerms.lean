@@ -102,6 +102,16 @@ instance countableHistoryKeys : Countable (ϱ.historyKeys hn R) :=
 def historyKeyOf (i : ϱ.Index) : ϱ.historyKeys hn R :=
   ⟨ϱ.historyKey hn (ϱ.labelOf i) (R i), Or.inr ⟨i, rfl⟩⟩
 
+/-- The factors `e^{C_w P(X)}` with the volumes of the key of a term are those with the volumes of
+its history ([WL] `eq:history-quantities`, `eq:attached-weight`). -/
+theorem prod_exp_counts_historyKeyOf (i : ϱ.Index) (Cw : ℝ) :
+    ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
+        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).volume) =
+      ∏ X : (ϱ.term i).label.largeComponents,
+        Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)) :=
+  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : HistoryCounts ↦ Real.exp (Cw * c.volume))
+    (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
+
 /-- The all-small-field key ([WL] `sec:identity`). -/
 def trivialHistoryKey : ϱ.historyKeys hn R :=
   ⟨ϱ.historyKey hn (ϱ.trivialTerm hn) (Label.top C n hn).toRegionHistory, Or.inl rfl⟩
