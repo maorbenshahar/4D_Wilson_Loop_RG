@@ -498,12 +498,16 @@ valid sets of constituents (`constituentsEquiv`), whose validity is local to the
 through the tie (i) (`isLocalValidity_isTerm`); so `t ↦ 𝔉` is a bijection onto [WL]'s sets
 of pairwise compatible groups (`groupsEquiv`), and under the convergence of the sum over the
 terms the sum over these sets converges to it (`hasSum_regrouping_of_summable_norm`,
-`hasSum_regrouping_mul_of_summable_norm`).  Still to do: the word of a term as the word
-`w_{k+1}(𝔉)` of the insertions `Y_𝒢` of its groups (`eq:regrouped`), the word of
-`eq:pre-grouping` (below), and the convergence itself (`thm:size-bound`). -/
+`hasSum_regrouping_mul_of_summable_norm`). For `PreGroupingTerm.word` the regrouped sum
+is the sum of the words of the insertions `Y_𝒢` (`eq:regrouped`). The identification of
+the concrete tensors in `eq:pre-grouping` remains open. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_terms : True := by
   have _ := @TermConstituent.isLocalValidity_isTerm.{0}
   have _ := @PreGroupingTerm.groupsEquiv.{0}
+  have _ := @StepGroup.isCompatibleFamily_iff.{0}
+  have _ := @StepGroup.existsUnique_isCompatibleFamily.{0}
+  have _ := @StepGroup.IsCompatibleFamily.word_base.{0}
+  have _ := @StepGroup.hasSum_word_insertion.{0}
   trivial
 
 /-- The groups of a marked polymer of a valid term, computed within it, are [WL]'s groups
