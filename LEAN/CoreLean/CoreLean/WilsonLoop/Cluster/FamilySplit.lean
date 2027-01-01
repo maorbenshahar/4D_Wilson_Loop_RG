@@ -36,11 +36,10 @@ namespace CoreLean.WilsonLoop.HardCoreGas
 
 variable {Q E : Type*} (G : HardCoreGas Q) [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-open Classical in
 /-- Absolute convergence on disjoint pairs whose union is a family
 ([WL] `eq:exact-factorisation`). The scalar activities and the deviation words on families
 are assumed absolutely summable here (expected from `eq:size-bound`). -/
-theorem summable_norm_compat_disjoint (y : Finset Q → E)
+theorem summable_norm_compat_disjoint [DecidableEq Q] (y : Finset Q → E)
     (hc : Summable fun q ↦ ‖G.activity q‖)
     (hy : Summable ({D | Cluster.Compat G.Incompatible D}.indicator fun D ↦ ‖y D‖)) :
     Summable fun p : Finset Q × Finset Q ↦
@@ -59,12 +58,11 @@ theorem summable_norm_compat_disjoint (y : Finset Q → E)
     simp [Set.indicator, h, hD, norm_smul, norm_prod, mul_comm]
   · simp [Set.indicator, h]
 
-open Classical in
 /-- Sum [WL] `eq:multilinear-split` over families to obtain `eq:exact-factorisation` with
 the compatible partition function as coefficient, including the empty deviation family.
 The words may take values in any complex Banach space. Absolute summability of the activities
 and of the words on families is assumed here (expected from `eq:size-bound`). -/
-theorem tsum_compat_sum_powerset [CompleteSpace E] (y : Finset Q → E)
+theorem tsum_compat_sum_powerset [DecidableEq Q] [CompleteSpace E] (y : Finset Q → E)
     (hc : Summable fun q ↦ ‖G.activity q‖)
     (hy : Summable ({D | Cluster.Compat G.Incompatible D}.indicator fun D ↦ ‖y D‖)) :
     ∑' F, {F | Cluster.Compat G.Incompatible F}.indicator
