@@ -163,8 +163,8 @@ theorem exists_isSmallArgumentAt_B (hν : ν.IsLinearising hG) :
   have hP := hs.plaqBoundHS_expMul hmem hle
   have hsrc {x : Site (SequenceAverages.N0 T.shift.fine)} (hx : T.shift.fine.ef x ∈
       retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) :=
-    norm_le_sourceNorm (β := ν.β₀) T.vectorBlockSpacing_B T.Y T.quadB.U T.quadB.K T.quadB.ψ
-      T.quadB.p (hs.mem_of_mem_enlargement hx)
+    WalkLocal.norm_le_sourceNorm (β := ν.β₀) T.vectorBlockSpacing_B T.Y T.quadB.U T.quadB.K
+      T.quadB.ψ T.quadB.p (hs.mem_of_mem_enlargement hx)
   have hsle {t : ℝ} (h : t ≤ retainedTripleSetSourceNorm (S := T.shift.fine) T.Y T.quadB.U
       (fun _ ↦ 1) ν.β₀ (T.quadB.K, T.quadB.ψ, T.quadB.p)) : t ≤ C * δ :=
     (h.trans T.source_le).trans ((by simp only [δ]; linarith : T.γ ≤ 2 * δ).trans e₁)

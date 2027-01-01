@@ -98,7 +98,7 @@ theorem IsSmallMovedField.isSmallArgumentAt {A' : Form1 N (SequenceAverages.N0 T
     (mul_nonneg hC (landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _)) h.norm_argument_le
   have hsite {x : Site (SequenceAverages.N0 T.A)}
       (hx : T.A.ef x ∈ retainedTripleSetEnlargement (S := T.A) (T.zA Yc σ)) :=
-    norm_le_sourceNorm (β := ν.β) T.vectorBlockSpacing_A _ T.quadA.U T.quadA.K T.quadA.ψ
+    WalkLocal.norm_le_sourceNorm (β := ν.β) T.vectorBlockSpacing_A _ T.quadA.U T.quadA.K T.quadA.ψ
       T.quadA.p hx
   refine
     { config_mem := hY.config_mem
