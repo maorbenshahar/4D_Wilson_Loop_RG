@@ -124,6 +124,7 @@ theorem dressedLoop_replaceLoop : (T.replaceLoop R).dressedLoop = R.loop :=
   rfl
 
 /-- The expectations of the terms with another loop are those of the new loop. -/
+@[simp]
 theorem value_replaceLoop (ℓ : T.expansion.Index) :
     (T.replaceLoop R).value ℓ = (T.expansion.term ℓ).expect (R.loop ℓ) :=
   congrArg (T.expansion.term ℓ).expect (congrFun (T.dressedLoop_replaceLoop R) ℓ)

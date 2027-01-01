@@ -62,6 +62,12 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
   {P : ZeroCouplingSetting G L} {T : TermConstants} (w : P.WLConstruction T)
   {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
 
+/-- Data of the carried loop on `ℓ₀` exist for every run of a construction
+(`TubeSetting.nonempty_stoppingTermsData`). -/
+instance nonempty_stoppingTermsData {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
+    (E : Ensemble (2 * L ^ (mT + q)) G) : Nonempty (w.StoppingTermsData hg hle hK E) :=
+  ParameterConstants.TubeSetting.nonempty_stoppingTermsData ..
+
 /-- **The labelled terms of run B with a summed loop** ([WL] `sec:two-runs`): the terms of the run
 of the target `(K + 1, ḡ)` at its stopping step (`summedStoppingTerms`), typed at the step `K' + 1`
 of run B for the stopping step `K' = K - j_q` of run A, as `stoppingTermsSucc`. -/
@@ -131,8 +137,7 @@ theorem HasLargeFieldWeight.summedStoppingTerms {Bh : ℝ} (hC : w.HasLargeField
           (w.summedStoppingTerms hg hle hmq hK.le E D).LargeFieldWeight Bh (δ g) := by
   obtain ⟨δ, hδ₀, hδ, hLF⟩ := hC mT q hmq
   refine ⟨δ, hδ₀, hδ, fun g hg hle E hlevel K hK D ↦ ?_⟩
-  obtain ⟨D'⟩ : Nonempty (w.StoppingTermsData hg hle hK.le E) :=
-    ParameterConstants.TubeSetting.nonempty_stoppingTermsData ..
+  obtain ⟨D'⟩ : Nonempty (w.StoppingTermsData hg hle hK.le E) := inferInstance
   exact (w.largeFieldWeight_summedStoppingTerms_iff hg hle hmq hK.le E D D').2
     (hLF g hg hle E hlevel K hK D')
 
@@ -183,10 +188,8 @@ theorem HasStoppingValue.hasTwoRunTermBounds_of_summed (c : LargeFieldConstants)
       hM.exists_hasMatchedPairBounds hP hmq hg hle E hE hlevel
     refine ⟨S, C, c₀, ρ, k₀, hc, hρ₀, hρ₁, fun K hK hk ↦
       Set.forall_mem_range.2 fun SA ↦ Set.forall_mem_range.2 fun SB ↦ ?_⟩
-    obtain ⟨DA⟩ : Nonempty (w.StoppingTermsData hg hle hK.le E) :=
-      ParameterConstants.TubeSetting.nonempty_stoppingTermsData ..
-    obtain ⟨DB⟩ : Nonempty (w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E) :=
-      ParameterConstants.TubeSetting.nonempty_stoppingTermsData ..
+    obtain ⟨DA⟩ : Nonempty (w.StoppingTermsData hg hle hK.le E) := inferInstance
+    obtain ⟨DB⟩ : Nonempty (w.StoppingTermsData hg hle (hK.le.trans K.le_succ) E) := inferInstance
     exact hasMatchedPairBounds_summedStoppingTerms hmq hK.le E (h K hK hk DA DB) SA SB
 
 end ZeroCouplingSetting.WLConstruction
