@@ -1,9 +1,10 @@
 module
 
-public import CoreLean.RetainedTripleSetStatement
+public import CoreLean.ParamBackground
+public import CoreLean.RetainedTripleSetWeightedCorrections
 public import CoreLean.WilsonLoop.Core.PullBackPairs
+public import CoreLean.WilsonLoop.Core.SourceMapLocality
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
-public import CoreLean.WilsonLoop.Lattice.SpacingHomogeneity
 
 /-!
 # The quadratic defect of two runs, tested against a one-form
@@ -20,20 +21,25 @@ before the Green operator of run A is applied.
   a step.
 * `WalkLocal.pairForm1_retainedTripleSetQuadraticOperator`: the polarisation
   `⟨Δ^{(2)}A, W⟩ = 2⟨H 𝖢^{(2)}(A, W), 𝐉⟩` on the rows of a set, for one sequence.
-* `TwoRunStep.exists_rowsA_eq`: every datum on the rows of run A is read from a datum on the rows
-  of run B which vanishes off the common bonds.
+* `Lattices.SeqDom.IsLocalShift.layerBond_bijective`: the layers of run B are those of run A.
+* `TwoRunStep.exists_layer_datum_eq`: every datum on the whole layers of run A is the restriction
+  of one on those of run B, also on the rows of the sets `Z(σ)`.
+* `TwoRunStep.exists_rowsA_eq`: the same for a datum given on the rows of run A only, extended by
+  zero.
+* `TwoRunStep.exists_retainedTripleSetQuadratic_symm`: the forms `𝖢^{(2)}` of the two runs are
+  symmetric on the rows of `Z(σ)`, for `c_□` small.
 * `TwoRunStep.pairForm1_quadratic_defect_eq`: the pairing of `δ` with the difference of the two
   quadratic operators.
 
 ## Implementation notes
 
-The rows of `Z(σ)` of run B can be more than those of run A.  So the row
-`ν_δ = 𝖢^{(2)A}(Q₁X, δ)` of the source is given in run B by any datum `η` which reads `ν_δ` in
-run A, and the last term of the identity has `𝖢^{(2)B}(X, 𝓛δ) - η` where the source has
-`Qᴬr₁^{(2)}(X, 𝓛δ)`.  The equality of these two is not used and not proved here.
-
-The symmetry of the forms `𝖢^{(2)}` is a hypothesis.  It holds where the relative averages of the
-rows are analytic at `0` (`WalkLocal.retainedTripleSetQuadratic_symm`).
+The sets `Z(σ)` of the two runs are formed with the cubes of each run, and only
+`Z^A(σ) ⊆ Z^B(σ)` is known.  So the row `ν_δ = 𝖢^{(2)A}(Q₁X, δ)` of the source is given in run B by
+a datum `η` which reads `ν_δ` in run A, and the last term of the identity has `𝖢^{(2)B}(X, 𝓛δ) - η`
+where the source has `Qᴬr₁^{(2)}(X, 𝓛δ)`.  For the bounds `η` is to be `ν_δ` on the whole layers, as
+in the source (`TwoRunStep.exists_layer_datum_eq`): at a row of run B outside `Z^A(σ)` the extension
+by zero leaves all of `𝖢^{(2)B}(X, 𝓛δ)` in the remainder.  The equality of the two remainders is not
+proved here.
 
 ## References
 
@@ -59,12 +65,17 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 
 /-! ### The transpose of the torus lift -/
 
-/-- An identity between pairings of `1`-forms on two lattices is kept when the two spacings are
-multiplied by the same number. -/
-theorem ConcretePairing.pairForm1_mul_eq_mul {n m : ℕ} [NeZero n] [NeZero m] {c b : ℂ}
-    {A A' : Form1 N n} {B B' : Form1 N m} (h : pairForm1 c A A' = pairForm1 b B B') (a : ℂ) :
-    pairForm1 (a * c) A A' = pairForm1 (a * b) B B' := by
-  simp only [pairForm1_mul_spacing, LinearMap.smul_apply, h]
+/-- **`⟨𝓛ᵀp, δ⟩ = ⟨p, 𝓛δ⟩`** for the pairings of two lattices whose spacings have the ratio `L`
+(Supplement `def:two-local-sequences`(ii), `lem:form-lift`(iv)). -/
+theorem MultiscaleAverages.pairForm1_firstFormLiftT {h m k : ℕ} (U : Config N (nn h m (k + 1) 0))
+    (a : ℂ) (p : Form1 N (nn h m (k + 1) 0)) (δ : Form1 N (nn h m k 0)) :
+    pairForm1 (a * ((2 * h + 1 : ℕ) : ℂ)) (firstFormLiftT U p) δ =
+      pairForm1 a p (firstFormLift U δ) := by
+  obtain ⟨B, rfl⟩ := (Form1.castₗ (nn_succ_succ h m k 0)).surjective δ
+  rw [firstFormLiftT_eq]
+  refine (pairForm1_cast_cast (nn_succ_succ h m k 0) _ _ B).trans
+    ((pairForm1_straightLiftT (V := U) (Nat.succ_pos k) ⊤ a p B).trans ?_)
+  simp [firstFormLift]
 
 namespace Lattices.SeqDom.IsLocalShift
 
@@ -76,13 +87,9 @@ theorem pairForm1_firstFormLiftT (U : Config N (SequenceAverages.N0 sh.fine))
     (p : Form1 N (SequenceAverages.N0 sh.fine)) (δ : Form1 N (SequenceAverages.N0 A)) :
     pairForm1 (aC A) (firstFormLiftT (h := hS A) (m := A.mT) (k := A.k) U p) δ =
       pairForm1 (aC sh.fine) p (firstFormLift (h := hS A) (m := A.mT) (k := A.k) U δ) := by
-  have ha : aC sh.fine * (((2 * hS A + 1 : ℕ) : ℝ) : ℂ) = aC A := by
-    rw [sh.aC_eq_mul_aC_fine, mul_comm, Complex.ofReal_natCast]
-  have h := pairForm1_mul_eq_mul (transpose_spec (pairForm1 (((2 * hS A + 1 : ℕ) : ℝ) : ℂ))
-    (pairForm1 1) (pairForm1_nondegenerate (by positivity))
-    (firstFormLift (h := hS A) (m := A.mT) (k := A.k) U) p δ) (aC sh.fine)
-  rw [ha, mul_one] at h
-  exact h
+  rw [sh.aC_eq_mul_aC_fine, mul_comm]
+  exact MultiscaleAverages.pairForm1_firstFormLiftT (h := hS A) (m := A.mT) (k := A.k) U
+    (aC sh.fine) p δ
 
 /-- Different bonds of the layers of run A are different bonds of the layers of run B (Supplement
 `def:two-run-step`). -/
@@ -90,6 +97,34 @@ theorem layerBond_injective (hE : sh.E = Set.univ) : Function.Injective (sh.laye
   intro c c' h
   obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 (congrArg Subtype.val h)
   exact Subtype.ext (Prod.ext (Nat.succ_injective h₁) h₂)
+
+/-- The domains of run B at the shared scales are those of run A, also at the scale `0` of run A
+(Supplement `def:two-run-step`). -/
+theorem fine_Ω_succ_of_E_eq (hE : sh.E = Set.univ) (j : ℕ) : sh.fine.Ω (j + 1) = A.Ω j := by
+  rcases j.eq_zero_or_pos with rfl | hj
+  · rw [sh.fine_Ω_one, hE, A.Ω_zero]
+  · exact sh.fine_Ω_succ hj
+
+/-- **Every bond of a layer of run B is one of run A**, when `Ω^B_1 = 𝕋`: the additional layer of
+run B is empty (Supplement `def:two-run-step`). -/
+theorem layerBond_surjective (hE : sh.E = Set.univ) :
+    Function.Surjective (sh.layerBond hE) := by
+  rintro ⟨⟨j, y, μ⟩, h₁, h₂, h₃, h₄, h₅⟩
+  have hΩ := sh.fine_Ω_succ_of_E_eq hE
+  rcases j with _ | j
+  · exact absurd ((hΩ 0).trans A.Ω_zero ▸ Set.mem_univ y) h₄
+  · have hstep : step sh.fine (j + 1) μ = step A j μ :=
+      congrArg (fun r : ℝ ↦ fun ν ↦ if ν = μ then (r : AddCircle (ellT A.L A.mT)) else 0)
+        (A.sp_shift j)
+    refine ⟨⟨(j, y, μ), Nat.le_of_succ_le_succ h₁, sh.fine_TL_succ _ ▸ h₂, ?_, ?_, ?_⟩, rfl⟩
+    · rwa [hΩ, hstep] at h₃
+    · rwa [hΩ] at h₄
+    · rwa [hΩ, hstep] at h₅
+
+/-- **The layers of the two runs have the same bonds**, when `Ω^B_1 = 𝕋` (Supplement
+`def:two-run-step`). -/
+theorem layerBond_bijective (hE : sh.E = Set.univ) : Function.Bijective (sh.layerBond hE) :=
+  ⟨sh.layerBond_injective hE, sh.layerBond_surjective hE⟩
 
 end Lattices.SeqDom.IsLocalShift
 
@@ -115,6 +150,51 @@ theorem WalkLocal.pairForm1_retainedTripleSetQuadraticOperator [NeZero N] {S : S
   rw [← hSym]
   ring
 
+/-! ### The symmetry of the quadratic forms -/
+
+/-- `12L² ≤ M_w` for `L ≥ 12` and `M_w = L^{m_w}` with `m_w ≥ 3` (Core `def:block-size`). -/
+theorem Lattices.SeqDom.twelve_mul_sq_le (T : SeqDom) (h₃ : 3 ≤ T.mM) (hL : 12 ≤ T.L) :
+    12 * (T.L : ℝ) ^ 2 ≤ ((T.L ^ T.mM : ℕ) : ℝ) := by
+  have h : 12 * T.L ^ 2 ≤ T.L ^ T.mM :=
+    calc 12 * T.L ^ 2 ≤ T.L * T.L ^ 2 := Nat.mul_le_mul_right _ hL
+      _ = T.L ^ 3 := by ring
+      _ ≤ T.L ^ T.mM := Nat.pow_le_pow_right T.Lpos h₃
+  exact_mod_cast h
+
+/-- **The form `𝖢^{(2)}` is symmetric on the rows of `Z(σ)`** at the quadruples of families with
+`c_□` small for `L` and `G` (Core `prop:relative-average`(i), `def:constraint-field`): the
+configuration is small there, and the averages of the rows are analytic at `0`. -/
+theorem WilsonLoop.ParameterFamilies.exists_retainedTripleSetQuadratic_symm [NeZero N]
+    {G : GaugeGroup N} (hGc : IsClosed G.mats) (hconn : IsConnected (G.carrier : Set Matˣ)) {L : ℕ}
+    (hL : 3 ≤ L) :
+    ∃ c > 0, ∀ {hG : G.LieInput} {T : SeqDom} {m n : ℕ} {κ : ℝ} (E : ParameterFamilies T hG m n κ),
+      T.L = L → 2 ≤ T.mM → 12 * (T.L : ℝ) ^ 2 ≤ ((T.L ^ T.mM : ℕ) : ℝ) →
+      0 ≤ E.ccube → E.ccube ≤ c →
+      ∀ {Yc : Set (Tor (ellT T.L T.mT))} {σ : Finset (Tor (ellT T.L T.mT))}
+        {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N}, E.IsDefinedAt Yc σ s Φ →
+      ∀ Z W, retainedTripleSetQuadratic (ZSigma E.hD m n Yc σ) Φ.U Z W =
+        retainedTripleSetQuadratic (ZSigma E.hD m n Yc σ) Φ.U W Z := by
+  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hc, -, -, -, -, -, hRow⟩ :=
+    retainedTripleSet_remainder_row_bounds G hGc hconn L hL
+  have hL₁ : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
+  refine ⟨min (1 / 512) (c / (10 * (L : ℝ) ^ 4)), by positivity, ?_⟩
+  intro hG T m n κ E hTL hm h12 h₀ hle Yc σ s Φ hdef
+  subst hTL
+  have hα : 10 * (T.L : ℝ) ^ 4 * E.ccube ≤ c := by
+    have h := hle.trans (min_le_right _ _)
+    rwa [le_div_iff₀ (by positivity), mul_comm] at h
+  have hα₁ : (T.L : ℝ) ^ 3 * E.ccube ≤ 10 * (T.L : ℝ) ^ 4 * E.ccube := by
+    refine mul_le_mul_of_nonneg_right ?_ h₀
+    have : (T.L : ℝ) ^ 3 ≤ (T.L : ℝ) ^ 4 := pow_le_pow_right₀ hL₁ (by norm_num)
+    have : (0 : ℝ) ≤ (T.L : ℝ) ^ 4 := by positivity
+    linarith
+  have hRM : 4 * T.L ≤ T.R * T.L ^ T.mM := by
+    have := Nat.mul_le_mul E.hR E.hM
+    omega
+  have hBg := triple_background E.hD E.hR h12 (hle.trans (min_le_left _ _)) hdef.adm False not_false
+  exact retainedTripleSetQuadratic_symm _ _ (hRow T rfl hm hRM _ _ _ _ _ (by positivity)
+    (by linarith) (by positivity) (by linarith) hBg)
+
 /-! ### The quadratic operators of two runs -/
 
 namespace WilsonLoop.TwoRunStep
@@ -132,12 +212,52 @@ theorem pairForm1_firstFormLiftT (p : Form1 N (SequenceAverages.N0 T.shift.fine)
         (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U δ) :=
   T.shift.pairForm1_firstFormLiftT T.quadB.U p δ
 
+omit T in
+/-- **The forms `𝖢^{(2)}` of the two runs are symmetric on the rows of `Z(σ)`** (Supplement, the
+proof of `prop:two-run-parameter-fields`), at every step whose number `c_□` is small for `L` and `G`
+and at all its parameters. -/
+theorem exists_retainedTripleSetQuadratic_symm (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (L : ℕ) :
+    ∃ c > 0, ∀ {ν : TwoRunNumbers} (T : TwoRunStep hG ν), ν.L = L → 0 ≤ ν.ccube → ν.ccube ≤ c →
+      ∀ {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
+        {s : Tor (ellT T.A.L T.A.mT) → ℂ}, T.IsParameter Yc σ s →
+      (∀ Z W, retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U Z W =
+        retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U W Z) ∧
+      ∀ Z W, retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U Z W =
+        retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U W Z := by
+  by_cases hL : 3 ≤ L
+  swap
+  · exact ⟨1, one_pos, fun T h ↦ absurd ((T.L_eq.trans h) ▸ T.A.three_le_L) hL⟩
+  obtain ⟨c, hc, H⟩ :=
+    ParameterFamilies.exists_retainedTripleSetQuadratic_symm (G := G) hGc hconn hL
+  refine ⟨c, hc, fun {ν} T hν h₀ hle {Yc σ s} hs ↦ ?_⟩
+  have h₃ := T.termsA.three_le
+  have h12 := T.A.twelve_mul_sq_le h₃ T.twelve_le_L
+  have hTL := T.L_eq.trans hν
+  exact ⟨H T.famA hTL (by omega) h12 (T.numA.ccube_eq ▸ h₀) (T.numA.ccube_eq ▸ hle)
+      hs.isDefinedAtA,
+    H T.famB hTL (by exact (by omega : 2 ≤ T.A.mM)) h12 (T.numB.ccube_eq ▸ h₀)
+      (T.numB.ccube_eq ▸ hle) hs.isDefinedAtB⟩
+
 variable (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
   (s : Tor (ellT T.A.L T.A.mT) → ℂ)
 
+/-- **A datum on the whole layers of run A is one of run B**, and on the rows of the sets `Z(σ)` the
+second reads the first (Supplement `prop:two-run-parameter-fields`).  For
+`μ = 𝖢^{(2)A}(Q₁X, δ)` this is the datum `ν_δ` of the source, at all rows of run B; it is the only
+one, by `Lattices.SeqDom.IsLocalShift.layerBond_bijective`. -/
+theorem exists_layer_datum_eq (hs : T.IsParameter Yc σ s) (μ : LBond T.A → Mat) :
+    ∃ η : LBond T.shift.fine → Mat, (∀ c, η (T.shift.layerBond T.E_eq c) = μ c) ∧
+      T.rowsA Yc σ (rowsOf (T.zB Yc σ) η) = rowsOf (T.zA Yc σ) μ := by
+  have hi := T.shift.layerBond_injective T.E_eq
+  refine ⟨Function.extend (T.shift.layerBond T.E_eq) μ 0, hi.extend_apply μ 0, ?_⟩
+  rw [T.rowsA_rowsOf Yc σ s hs]
+  exact funext fun c ↦ hi.extend_apply μ 0 c.val
+
 /-- **Every datum on the rows of `Z(σ)` of run A is read from one of run B**, which vanishes at the
-rows of run B that are not bonds of `Z(σ)` of run A (Supplement `prop:two-run-parameter-fields`, for
-`ν_δ`).  A datum with the first property alone is not unique. -/
+rows of run B that are not bonds of `Z(σ)` of run A.  A datum with the first property alone need not
+be unique.  This is not the datum `ν_δ` of Supplement `prop:two-run-parameter-fields`, which is
+given on the whole layers: for that one see `TwoRunStep.exists_layer_datum_eq`. -/
 theorem exists_rowsA_eq (hs : T.IsParameter Yc σ s)
     (μ : retainedTripleSetRows (S := T.A) (T.zA Yc σ) → Mat) :
     ∃ η : retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) → Mat,
@@ -160,18 +280,23 @@ theorem exists_rowsA_eq (hs : T.IsParameter Yc σ s)
 proof of `prop:two-run-parameter-fields`):
 `⟨δ, 𝓛ᵀΔ^{(2)B}X - Δ^{(2)A}Q₁X⟩_A` is
 `2(⟨H^B η, 𝐉^B⟩_B - ⟨H^A ν_δ, 𝐉^A⟩_A) + 2⟨H^B(𝖢^{(2)B}(X, 𝓛δ) - η), 𝐉^B⟩_B` for every datum `η` of
-run B which reads `ν_δ = 𝖢^{(2)A}(Q₁X, δ)` in run A; `TwoRunStep.exists_rowsA_eq` gives one.
+run B which reads `ν_δ = 𝖢^{(2)A}(Q₁X, δ)` in run A.  The datum of the source is `ν_δ` on the whole
+layers, which `TwoRunStep.exists_layer_datum_eq` gives for `μ = 𝖢^{(2)A}(Q₁X, δ)`.
 
-The symmetry of the two forms `𝖢^{(2)}` is assumed here (expected from Core
-`prop:relative-average`(i), by `WalkLocal.retainedTripleSetQuadratic_symm`).  The source has
+The symmetry of the two forms `𝖢^{(2)}` at the pairs `(Q₁X, δ)` and `(X, 𝓛δ)` is assumed here; it
+holds for `c_□` small, by `TwoRunStep.exists_retainedTripleSetQuadratic_symm`.  The source has
 `Qᴬr₁^{(2)}(X, 𝓛δ)` for the difference `𝖢^{(2)B}(X, 𝓛δ) - η`. -/
 theorem pairForm1_quadratic_defect_eq (X : Form1 N (SequenceAverages.N0 T.shift.fine))
     (δ : Form1 N (SequenceAverages.N0 T.A))
     (η : retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) → Mat)
-    (hA : ∀ Z W, retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U Z W =
-      retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U W Z)
-    (hB : ∀ Z W, retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U Z W =
-      retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U W Z)
+    (hA : retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
+        (T.shift.fieldMap T.quadB.U X) δ =
+      retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U δ
+        (T.shift.fieldMap T.quadB.U X))
+    (hB : retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U X
+        (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U δ) =
+      retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U
+        (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U δ) X)
     (hη : T.rowsA Yc σ η = retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
       (T.shift.fieldMap T.quadB.U X) δ) :
     pairForm1 (aC T.A) δ
@@ -192,10 +317,10 @@ theorem pairForm1_quadratic_defect_eq (X : Form1 N (SequenceAverages.N0 T.shift.
               (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U δ) - η))
           T.quadB.J := by
   have eA := pairForm1_retainedTripleSetQuadraticOperator (S := T.A) hG (T.zA Yc σ) T.quadA.U
-    T.quadA.J (T.opsA Yc σ s) (hA (T.shift.fieldMap T.quadB.U X) δ)
+    T.quadA.J (T.opsA Yc σ s) hA
   have eB := (T.pairForm1_firstFormLiftT _ δ).trans
     (pairForm1_retainedTripleSetQuadraticOperator (S := T.shift.fine) hG (T.zB Yc σ) T.quadB.U
-      T.quadB.J (T.opsB Yc σ s) (hB X _))
+      T.quadB.J (T.opsB Yc σ s) hB)
   rw [map_sub, pairForm1_symm _ δ, pairForm1_symm _ δ, eA, eB, ← hη, map_sub, map_sub,
     LinearMap.sub_apply]
   ring
