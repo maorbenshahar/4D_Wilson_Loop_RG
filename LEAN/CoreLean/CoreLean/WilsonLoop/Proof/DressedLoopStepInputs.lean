@@ -47,6 +47,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
+import CoreLean.WilsonLoop.Proof.KeepGroupValue
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
@@ -446,6 +447,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_old_forms : True := by
   have _ := @FullDressedLoopForm.IsFullyDressed.mem_realConf_of_integrand_ne_zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.enorm_subtracted_le_madeSize.{0}
+  have _ := @FullDressedLoopForm.keepGroups_interaction_and_value.{0}
   trivial
 
 /-- For the Schwarz estimate of `prop:new-deviation`, put the background on the cube of
