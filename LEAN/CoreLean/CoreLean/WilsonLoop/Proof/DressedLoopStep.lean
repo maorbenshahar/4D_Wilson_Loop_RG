@@ -7,7 +7,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
-public import CoreLean.WilsonLoop.Proof.InductiveStepNumbers
+import CoreLean.WilsonLoop.Proof.InductiveStepNumbers
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
 import CoreLean.WilsonLoop.Proof.MarkedRootedSum
@@ -244,12 +244,15 @@ theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
   have _ := @ZeroCouplingSetting.eventually_levelFluctuationStep_of_stepTheorem
   have _ := @ZeroCouplingSetting.blockRegime_neBot
   have _ := @ZeroCouplingSetting.wlRegime_eq_wlBlockRegime
+  -- For all four cases in [WL] `sec:assembly`, take κ₁, C_𝐇 = LP.fieldConst κ₁ and M ≥ M_*(κ₁).
+  obtain ⟨f, hf⟩ := exists_inductiveStepNumbers (G := G) Λ hΛ hL
   sorry
 
 /-- [WL] `thm:inductive-step`, `app:conditions`. The numerical choices for
 `eq:count-conditions` and Core `def:block-size` are proved in `exists_inductiveStepNumbers`.
 The common family and the four cases remain open in `exists_regroupingCases`. The supremum
-of the two construction thresholds enforces both choices together. -/
+of the two construction thresholds enforces both choices together. The proof of the four
+regrouping cases does not yet use the chosen word rate. -/
 theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
     (Λstar : ℝ) (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
     HasInductiveStepChoices G Λstar (1 / (1.2 * 10 ^ 6 * Λstar)) L := by
