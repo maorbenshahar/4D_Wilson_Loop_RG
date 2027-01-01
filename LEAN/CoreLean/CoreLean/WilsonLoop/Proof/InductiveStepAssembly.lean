@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
 public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
 public import CoreLean.WilsonLoop.Proof.InductiveThresholds
+public import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 
 /-!
 # The assembly of the inductive step — [WL] `thm:inductive-step`
@@ -448,15 +449,17 @@ def RegroupingCases (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (
 
 /-- Joint choice for [WL] `thm:inductive-step`. At fixed reserve choose the word rate as a
 function of the term rate before the construction threshold. The block condition uses the
-chosen localisation data and the word rate of the counts. Every run supplies `e + 2 ≤ C.m`.
-Positivity of `C_ρ` at zero gives a common positive lower bound for `prop:rooted-sums`. -/
+chosen localisation data, with the shift bounds of `eq:localised-h-size`, and the word rate of the
+counts. Every run supplies `e + 2 ≤ C.m`. Positivity of `C_ρ` at zero gives a common positive lower
+bound for `prop:rooted-sums`. -/
 def HasInductiveStepChoices (G : GaugeGroup N) [CompactSpace G.carrier] (Λ ν : ℝ)
     (L : ℕ) [NeZero L] : Prop :=
   0 < ν ∧ ν ≤ 1 / (1.2 * 10 ^ 6 * Λ) ∧ ∃ f : ℝ → ℝ,
     ForallWLConstantsBeyond G L fun P _ C e O H K ↦
       C.toConstructionExponents.IsStageZero ∧
       1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧ CountConditions ν Λ L K.κ (f K.κ) ∧
-      ∃ LP : LocalisationNumbers G P.r L, LP.Holds P.isLogRadius G.lieInput_of_compactSpace ∧
+      ∃ LP : LocalisationNumbers G P.r L,
+        LP.HoldsWithShift P.isLogRadius G.lieInput_of_compactSpace ∧
         (e + 2 ≤ C.m → (LP.data P.K e).IsBlockSize (f K.κ) (L ^ C.m)) ∧
         ∃ T : InductiveThresholds Λ ν, 0 < T.amplitudeAt .rho 0 ∧
           InductiveStepAt C P e O H Λ (· = K) (inductiveFamily C T) (RegroupingCases C P e O H Λ)
