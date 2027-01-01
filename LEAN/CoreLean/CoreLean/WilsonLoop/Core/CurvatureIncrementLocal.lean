@@ -272,6 +272,14 @@ theorem bondsOf_of_plaqIn {m : ℕ} {R : Set (Site m)} {μ ν : Fin 4} {x : Site
   ⟨⟨h.1, h.2.1⟩, ⟨h.2.1, h.2.2.2⟩, ⟨h.2.2.1, by rw [add_right_comm]; exact h.2.2.2⟩,
     ⟨h.1, h.2.2.1⟩⟩
 
+/-- A form with `a_j‖B‖_{∞,X} ≤ ρ` is at most `ρ/a_j` on each bond of `X`. -/
+theorem norm_le_div_of_sp_mul_sup1On_le {X : Set (Tor (ellT S.L S.mT))} {j : ℕ}
+    {B : Form1 N (SequenceAverages.N0 S)} {ρ : ℝ} (hB : sp S.L S.k j * sup1On S X B ≤ ρ)
+    {κ : Fin 4} {y : Site (SequenceAverages.N0 S)} (hy : y ∈ bondsOf (fineSet S X) κ) :
+    ‖B κ y‖ ≤ ρ / sp S.L S.k j := by
+  have hs : 0 < sp S.L S.k j := Lattices.sp_pos S.Lpos j
+  exact (le_div_iff₀' hs).2 ((mul_le_mul_of_nonneg_left (norm_le_sup1On S B hy) hs.le).trans hB)
+
 variable [NeZero N] {j : ℕ} {B : Form1 N (SequenceAverages.N0 S)} {ρ : ℝ}
 
 /-- **The plaquette at a site between the two sites of a Hölder pair of a `2`-form** lies in `X`
@@ -311,8 +319,8 @@ theorem sq_mul_holder2On_commutatorForm_le {X : Set (Tor (ellT S.L S.mT))}
   have hs : 0 < s := Lattices.sp_pos S.Lpos j
   have hLs : a0 S * (S.L : ℝ) ^ j = s := by simp only [hs_def, sp, a0]; ring
   have hρ0 : 0 ≤ ρ := (mul_nonneg hs.le (supOn_nonneg fun _ => norm_nonneg _)).trans hB1
-  have pB : ∀ κ y, y ∈ bondsOf (fineSet S X) κ → ‖B κ y‖ ≤ ρ / s := fun κ y hy =>
-    (le_div_iff₀' hs).2 ((mul_le_mul_of_nonneg_left (norm_le_sup1On S B hy) hs.le).trans hB1)
+  have pB : ∀ κ y, y ∈ bondsOf (fineSet S X) κ → ‖B κ y‖ ≤ ρ / s := fun _ _ hy =>
+    norm_le_div_of_sp_mul_sup1On_le hB1 hy
   have hg : a0 S * supGradOn S X V B ≤ a0 S * (ρ / s ^ 2) :=
     mul_le_mul_of_nonneg_left ((le_div_iff₀' (by positivity)).2 hB2) ha.le
   have hH : holder2On S X j V β (commutatorForm B) ≤

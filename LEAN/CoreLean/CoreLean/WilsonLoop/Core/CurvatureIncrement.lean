@@ -7,6 +7,7 @@ import CoreLean.CubeBall
 import CoreLean.CurrentRemainder
 import CoreLean.LR3
 import CoreLean.NearDataPoint
+import CoreLean.RetainedVariationalSupportedGeometry
 import CoreLean.SS3
 import CoreLean.SS4f
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
@@ -68,14 +69,6 @@ variable [NeZero N] {S : SeqDom} {hG : G.LieInput} {Q : PairSetting hG S} {j : �
   {U : SupportedConfig S (fineSet S Y) N} {A' : XBonds S Y → Matrix (Fin N) (Fin N) ℂ}
   {B : Form1 N (SequenceAverages.N0 S)} {ρ : ℝ}
 
-/-- The real part of a pair with the conditions (i)–(iii) is a `G`-field. -/
-theorem isGField_of_pairConditions (hq : PairConditions Q j Y α₀ α₁ γ₀ q U A') :
-    LatticeKappa.IsGField G (supportedConfigValue S (fineSet S Y) U) := fun κ y => by
-  unfold supportedConfigValue
-  split_ifs
-  · exact hq.real_mem _
-  · exact G.carrier.one_mem
-
 /-- The scalar estimate of the remainder of `eq:curvature-product` for `m₀ = ρ/s`,
 `m₁ = 2ρ/s²` and `ω = c(b/s)²`, in the unit `s ≥ b`. -/
 private theorem sq_mul_curvature_remainder_le {s b ρ r c : ℝ} (hs : 0 < s) (hb : 0 < b)
@@ -120,14 +113,10 @@ theorem sq_mul_norm_curvIncrement_sub_commutatorForm_le (hComplex : G.carrier �
   have haC : aC S ≠ 0 := by rw [← norm_ne_zero_iff, hnorm]; exact ha.ne'
   have hρ0 : 0 ≤ ρ := (mul_nonneg hs.le (supOn_nonneg fun _ => norm_nonneg _)).trans hB1
   -- the four bonds of the plaquette
-  obtain ⟨h₀, hμ, hν, hμν'⟩ := hx
-  have b₁ : x ∈ bondsOf (fineSet S Y) μ := ⟨h₀, hμ⟩
-  have b₂ : x + unit _ μ ∈ bondsOf (fineSet S Y) ν := ⟨hμ, hμν'⟩
-  have b₃ : x + unit _ ν ∈ bondsOf (fineSet S Y) μ := ⟨hν, by rwa [add_right_comm]⟩
-  have b₄ : x ∈ bondsOf (fineSet S Y) ν := ⟨h₀, hν⟩
+  obtain ⟨b₁, b₂, b₃, b₄⟩ := bondsOf_of_plaqIn hx
   -- the bounds of `B` and of the transports of `V = e^{ia₀A'}U`
-  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → ‖B κ y‖ ≤ ρ / s := fun κ y hy =>
-    (le_div_iff₀' hs).2 ((mul_le_mul_of_nonneg_left (norm_le_sup1On S B hy) hs.le).trans hB1)
+  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → ‖B κ y‖ ≤ ρ / s := fun _ _ hy =>
+    norm_le_div_of_sp_mul_sup1On_le hB1 hy
   have hrep : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ →
       pairConfig S q κ y = expU ((Complex.I * aC S) • z κ y) * Uc κ y := fun κ y hy => by
     have hb : (κ, y) ∈ supportBondSet S (fineSet S Y) := hy
@@ -141,14 +130,14 @@ theorem sq_mul_norm_curvIncrement_sub_commutatorForm_le (hComplex : G.carrier �
   have hAd : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → ∀ W : Mat,
       ‖Ad (pairConfig S q κ y) W‖ ≤ 2 * ‖W‖ := fun κ y hy W => by
     rw [hrep κ y hy]
-    exact Ad_moved_le ha (sz κ y hy) (isGField_of_pairConditions hq κ y) W
+    exact Ad_moved_le ha (sz κ y hy) (supportedConfigValue_isGField S G _ U hq.real_mem κ y) W
   have hgrad := grad_moved_le S hG hq B hB1 hB2 hα₁
   have hD : ∀ κ la, PlaqIn (fineSet S Y) κ la x →
       ‖Dfw (aC S) (pairConfig S q) κ (B la) x‖ ≤ 2 * ρ / s ^ 2 := fun κ la h => by
     rw [le_div_iff₀' (by positivity)]
     exact hgrad κ la x h
   -- the plaquette of the base, in the operator norm
-  have hP := hq.plaq_bound μ ν x hμν ⟨h₀, hμ, hν, hμν'⟩
+  have hP := hq.plaq_bound μ ν x hμν hx
   have hα₀ : 0 ≤ α₀ := by
     by_contra h
     have := mul_neg_of_neg_of_pos (not_le.1 h) (by positivity : 0 < (a0 S / s) ^ 2)
@@ -171,7 +160,7 @@ theorem sq_mul_norm_curvIncrement_sub_commutatorForm_le (hComplex : G.carrier �
     (hVc _ _) (hBm _ _ b₁) (hBm _ _ b₂) (hBm _ _ b₃) (hBm _ _ b₄) (pB _ _ b₁) (pB _ _ b₄)
     ((hAd _ _ b₁ _).trans (by gcongr; exact pB _ _ b₂))
     ((hAd _ _ b₄ _).trans (by rw [norm_neg]; gcongr; exact pB _ _ b₃))
-    (hD μ ν ⟨h₀, hμ, hν, hμν'⟩) (hD ν μ (plaqIn_swap ⟨h₀, hμ, hν, hμν'⟩)) hω hω1 hηm
+    (hD μ ν hx) (hD ν μ (plaqIn_swap hx)) hω hω1 hηm
   rw [hnorm] at key
   exact (mul_le_mul_of_nonneg_left key (sq_nonneg s)).trans
     (sq_mul_curvature_remainder_le hs ha has hρ0 hρ (Real.sqrt_nonneg _) hsm)
@@ -191,8 +180,8 @@ theorem sq_mul_norm_curvIncrement_le (hComplex : G.carrier ≤ G.complexified)
   have hs : 0 < s := Lattices.sp_pos S.Lpos j
   have hρ0 : 0 ≤ ρ := (mul_nonneg hs.le (supOn_nonneg fun _ => norm_nonneg _)).trans hB1
   have ht1 : a0 S / s ≤ 1 := (div_le_one hs).2 (WalkFamilies.a0_le_sp j)
-  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → s * ‖B κ y‖ ≤ ρ := fun κ y hy =>
-    (mul_le_mul_of_nonneg_left (norm_le_sup1On S B hy) hs.le).trans hB1
+  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → s * ‖B κ y‖ ≤ ρ := fun _ _ hy =>
+    (le_div_iff₀' hs).1 (norm_le_div_of_sp_mul_sup1On_le hB1 hy)
   have hC : s ^ 2 * ‖commutatorForm B μ ν x‖ ≤ 2 * ρ ^ 2 := by
     have h1 := pB _ _ (bondsOf_of_plaqIn hx).1
     have h2 := pB _ _ (bondsOf_of_plaqIn hx).2.2.2
@@ -246,7 +235,7 @@ theorem sq_mul_holder2On_curvIncrement_le (hComplex : G.carrier ≤ G.complexifi
   have hs : 0 < s := Lattices.sp_pos S.Lpos j
   have hLs : a0 S * (S.L : ℝ) ^ j = s := by simp only [hs_def, sp, a0]; ring
   have hρ0 : 0 ≤ ρ := (mul_nonneg hs.le (supOn_nonneg fun _ => norm_nonneg _)).trans hB1
-  have hUG := isGField_of_pairConditions hq
+  have hUG := supportedConfigValue_isGField S G _ U hq.real_mem
   -- the remainder `Θ' = Θ - i[B, B]` at the plaquettes of `Y`
   have hT : ∀ μ ν x, μ ≠ ν → PlaqIn (fineSet S Y) μ ν x →
       ‖(Θ - commutatorForm B) μ ν x‖ ≤ Real.sqrt N * (a0 S / s) * ρ / s ^ 2 :=
@@ -298,9 +287,9 @@ theorem cube_mul_norm_Ds2_curvIncrement_le (hComplex : G.carrier ≤ G.complexif
   have hnorm : ‖aC S‖ = a0 S := by rw [Complex.norm_real, Real.norm_of_nonneg ha.le]
   have haC : aC S ≠ 0 := by rw [← norm_ne_zero_iff, hnorm]; exact ha.ne'
   have hρ0 : 0 ≤ ρ := (mul_nonneg hs.le (supOn_nonneg fun _ => norm_nonneg _)).trans hB1
-  have hUG := isGField_of_pairConditions hq
-  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → ‖B κ y‖ ≤ ρ / s := fun κ y hy =>
-    (le_div_iff₀' hs).2 ((mul_le_mul_of_nonneg_left (norm_le_sup1On S B hy) hs.le).trans hB1)
+  have hUG := supportedConfigValue_isGField S G _ U hq.real_mem
+  have pB : ∀ κ y, y ∈ bondsOf (fineSet S Y) κ → ‖B κ y‖ ≤ ρ / s := fun _ _ hy =>
+    norm_le_div_of_sp_mul_sup1On_le hB1 hy
   -- a backward difference of `B` is a component of `∇_U B` at a plaquette of `Y`
   have dB : ∀ κ la y, PlaqIn (fineSet S Y) κ la (y - unit _ κ) →
       ‖Dbw (aC S) Uc κ (B la) y‖ ≤ ρ / s ^ 2 := fun κ la y hy => by
@@ -356,7 +345,11 @@ theorem cube_mul_norm_Ds2_curvIncrement_le (hComplex : G.carrier ≤ G.complexif
 
 /-- **The five numbers of the nonlinear curvature increment** `Θ = F(e^{ia₀B}V) - F(V) - D_V B`
 of Supplement `lem:moved-families`: the forms `(Θ, 0, -D*_U Θ)` have the five numbers at most
-`2⁹√N ρ`, for every exponent `β`. -/
+`2⁹√N ρ`, for every exponent `β`. In place of the Supplement's hypotheses the statement takes
+the consequences that the proof uses, which those hypotheses imply: `48ρ ≤ 1` (the bound
+`|a|m₀ ≤ 1/48` of Core `eq:curvature-product`, from `ρ ≤ c_mf min(α₀, α₁)`), `512α₁ ≤ 1` (from
+`eq:moved-conditions` `2⁹C_raα₁ ≤ 1` with `C_ra ≥ 1`), and `G` compact and connected, as in the
+Core (so that `G ⊆ G^c`). -/
 theorem curvatureIncrement_bound [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     {S : SeqDom} (hG : G.LieInput) {Q : PairSetting hG S}
     {j : ℕ} (hjk : j ≤ S.k) {Y : Set (Tor (ellT S.L S.mT))} {α₀ α₁ : ℝ}
@@ -381,7 +374,7 @@ theorem curvatureIncrement_bound [CompactSpace G.carrier] [ConnectedSpace G.carr
     rw [Real.one_le_sqrt]; exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
   have hρN : ρ ^ 2 ≤ Real.sqrt N * ρ := by nlinarith
   have hVc := pairConfig_complexified S hG hComplex hq
-  exact DivergenceFormsOn.of_form2 S (isGField_of_pairConditions hq)
+  exact DivergenceFormsOn.of_form2 S (supportedConfigValue_isGField S G _ U hq.real_mem)
     (mul_nonneg (by positivity) hρ0)
     (fun μ ν x _ hx =>
       curvIncrement_mem_lieC hG (hVc _ _) (hVc _ _) (hBm _ _ (bondsOf_of_plaqIn hx).1)
