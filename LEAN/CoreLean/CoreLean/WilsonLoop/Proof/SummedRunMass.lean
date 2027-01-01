@@ -9,7 +9,6 @@ import CoreLean.WilsonLoop.Proof.InnerRegularLayers
 import CoreLean.WilsonLoop.Proof.LayerComponentCost
 import CoreLean.WilsonLoop.Proof.RGExistence
 import CoreLean.WilsonLoop.Proof.RegularValues
-import CoreLean.WilsonLoop.Proof.SmallFieldTermInputs
 import CoreLean.WilsonLoop.Proof.StoppingTermEstimates
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 
@@ -57,8 +56,6 @@ and not proved.
 @[expose] public section
 
 noncomputable section
-
-open Filter Topology
 
 namespace CoreLean.WilsonLoop
 
@@ -109,7 +106,8 @@ variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ}
 
 /-- **The estimates on a run that enter the proof of [WL] `prop:large-field-weight`**, for its
 last density and the history `x`, with the constants `k`.  They are the hypotheses on the run of
-`HistoryRun.IsWL.exists_hasLargeFieldMassBound`, apart from `HistoryRun.IsWL` itself. -/
+`HistoryRun.IsWL.exists_hasLargeFieldMassBound`, apart from `HistoryRun.IsWL`, `1 ≤ S.k` and the
+condition that `x` is a history of the tube. -/
 structure HasMassInputs (R : S.HistoryRun G) (x : ℕ → ℝ) (k : SummedRunConstants) : Prop where
   /-- Half the last coupling is at most the last threshold of the tests (expected from [WL]
   `lem:tube-couplings`). -/
@@ -147,7 +145,8 @@ variable {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ} [NeZer
 /-- **Every stopping run has a summed run** ([WL] `sec:identity`, `prop:large-field-weight`; Core
 `thm:r-operation`): a run of the construction on the same torus and history (`HistoryRun.IsWL`),
 with the estimates `HistoryRun.HasMassInputs` at the constants `k`, whose density at the stopping
-step has the same mass at every label as `historyDensity`. -/
+step has the same mass at every label as `historyDensity`.  The constants `K` and `O` of the summed
+run are chosen for each stopping run and are not tied to those of the construction. -/
 def HasSummedRuns (w : P.WLConstruction T) (k : SummedRunConstants) : Prop :=
   w.ForallStoppingRuns fun S 𝔇 β x n hn ↦
     ∃ (R : S.HistoryRun G) (K : DensityConstructionConstants) (O : ROperationConstants),
@@ -207,7 +206,11 @@ the mass at each label does not change.
   factors of the components.  `exists_eventually_hasRegularValues` addresses the first regular
   family of the terms of `historyDensity`, for spaces of pairs whose numbers do not depend on the
   torus.  `exists_eventually_hasCoreNumbers_of_hasDensities` gives this uniformity from an open
-  estimate.  The summed run needs the same uniformity. -/
+  estimate.  The summed run needs the same uniformity.
+* The order of the constants.  The constants `k` are chosen before the factor `K_m ≥ 1` of the
+  second threshold (Core `def:step-regions`(vi)) and the constant `a_⋆` of the operations, on
+  which `c_⋆` depends: a proof needs `K_m` bounded before `γ` ([WL] `app:constants`, stage 2), as
+  for `exists_eventually_hasLargeFieldMassBound_of_hasDensities`. -/
 theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -225,8 +228,6 @@ theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.historyCoeff_eq_couplingDefect
   -- `thm:densities` applies with `b̄ = b' + C_W` (`prop:construction-admissible`).
   have _ := @WLConstantConditions.A_add_δ_add_CW_le
-  -- The summed run also needs the numbers of the spaces of pairs to be uniform in the torus.
-  have _ := @exists_eventually_hasCoreNumbers_of_hasDensities
   -- The values of the first family of regular terms at the backgrounds (Core `eq:theorem-two`).
   have _ := @exists_eventually_hasRegularValues
   -- Their right sides at `Ω = Λ_j^{∼-1}` summed over the scales and the layers, the collars
