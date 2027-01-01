@@ -51,6 +51,7 @@ public import CoreLean.WilsonLoop.Proof.InsertionGaugeBox
 import CoreLean.WilsonLoop.Proof.InsertionDisc
 public import CoreLean.WilsonLoop.Proof.InteriorGroups
 import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
+import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
@@ -177,6 +178,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
 analytic numbers are chosen before the minimiser constants; with `O` fixed as in the choice of
 the run, small `γ` puts the whole fluctuation domain inside both radii. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
+  -- Use the chart exponent 1/2 for the Hölder bound in [WL] `eq:localised-h-size`.
+  have _ := @exists_analyticLocalisationChart_holder
   have _ := fun {N L : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
       [ConnectedSpace G.carrier] (Z : ZeroCouplingSetting G L)
       (C : PreCouplingConstants L) (O : OldTestsConstants) (κ₁ : ℝ) ↦
