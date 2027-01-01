@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
+import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
@@ -108,6 +109,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
+  -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
+  have _ := open ParameterConstants in
+    @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
   -- A bound of the form `eq:term-bound` for the separate terms of the run.
