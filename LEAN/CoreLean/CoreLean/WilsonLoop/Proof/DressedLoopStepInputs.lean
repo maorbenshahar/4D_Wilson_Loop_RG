@@ -532,10 +532,37 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
   -- the groups "at `p`" of `eq:size-bound`, read on the tagged groups: the exclusion of the single
   -- old members stays a condition on the constituents
   have _ := @StepGroup.isMadeAt_iff_toTaggedGroup.{0}
-  -- [WL] `sec:assembly`, `prop:carried-real`. Combine the selected old groups with the
-  -- newly made ones and recover the selection by testing membership at the old indices.
-  have _ := @FullDressedLoopForm.exists_flat_carried_data.{0}
+  -- [WL] `sec:assembly`. Separate the carried groups from those made at the new step.
+  have _ := @FullDressedLoopForm.flatCarriedData_groups.{0}
   have _ := @FullDressedLoopForm.cast_mem_flatCarriedData_groups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_attached.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_atoms.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_Incompatible.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_realConf.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_stepSpace.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_constant.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_localTerm.{0}
+  -- [WL] `prop:carried-real`, `eq:production-space`. Keep the old functions and compare
+  -- their production spaces using the real configurations at the production step.
+  have _ := @FullDressedLoopForm.flatCarriedData_θ_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_perInsertionCoeff_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_madeSize_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_subtracted_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_insertion_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_domain_cast.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_productionSpace_cast_subset.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_productionSpace_cast.{0}
+  -- [WL] `def:groups-of-step`, `sec:reference-gas`. Read the new groups and cluster
+  -- numbers from the template and transfer the exponent choice on the union.
+  have _ := @FullDressedLoopForm.flatCarriedData_θ_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_perInsertionCoeff_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_madeSize_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_subtracted_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_insertion_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_domain_of_mem_madeGroups.{0}
+  have _ := @FullDressedLoopForm.flatCarriedData_clusterNumber.{0}
+  have _ := @FullDressedLoopForm.hasProductionTheta_flatCarriedData.{0}
   trivial
 
 /-! ## The run and its coefficients -/

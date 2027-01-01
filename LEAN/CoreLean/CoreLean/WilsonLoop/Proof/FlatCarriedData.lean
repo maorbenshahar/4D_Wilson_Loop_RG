@@ -13,20 +13,39 @@ public import CoreLean.WilsonLoop.Proof.FullyDressed
 ## Main statements
 
 * `cast_mem_flatCarriedData_groups` and `flatCarriedData_madeGroups` recover the two parts.
-* `exists_flat_carried_data` gives their insertion functions, domains and numerical data,
-  and preserves the choice of interaction exponent in [WL] `sec:assembly`.
+* The projection lemmas for `flatCarriedData` give the insertion function, the field `domain`
+  and the numerical data on each part.
+* `flatCarriedData_productionSpace_cast` and `flatCarriedData_productionSpace_cast_subset`
+  compare production spaces using the real configurations at the production step.
+* `flatCarriedData_clusterNumber` identifies the cluster numbers of the new reference gas.
+* `hasProductionTheta_flatCarriedData` transfers the choice of exponent in [WL] `sec:assembly`.
 
 ## Implementation notes
 
 The production index determines which form to read. Its value determines the grid, so both
 the dependence set and the tensor factors of a carried insertion stay definitionally equal.
-The template is arbitrary. The estimates for the new reference gas, in particular the sum
-over clusters incompatible with a carried group, remain separate from this construction.
+The choice of `S ⊆ F.groups` corresponding to the single-member classes of [WL]
+`def:groups-of-step` is separate from the construction.
+
+The template `A` is arbitrary. To retain the history of `F` in [WL] `sec:assembly`, the
+assembly must arrange agreement of the following data.
+
+* For `1 ≤ j ≤ k`, equality of `A.realConf j` and `F.realConf j` preserves the production
+  spaces of [WL] `eq:production-space`. The inclusion `A.realConf j ⊆ F.realConf j` suffices
+  to transfer `productionSpace_subset_domain`, `holomorphicOn_insertion` and
+  `productionSup_add_le` of `IsFullyDressed` on the selected groups with the same bounds.
+* The earlier scalar data are `F.constant` and `F.localTerm j` for `j < k`. The template
+  must keep the constant and agree on these terms at the corresponding cast indices.
+* On casts of two carried groups, `A.Incompatible` must agree with `F.Incompatible`
+  on the original groups ([WL] `def:groups-of-step`).
+
+The estimates for the new reference gas, in particular the sum over clusters incompatible
+with a carried group, remain separate from this construction.
 
 ## References
 
 [WL] `def:dressed-loop`(i)–(iii), (vii), `def:groups-of-step`, `prop:regrouping`,
-`prop:carried-real`, `sec:assembly`.
+`prop:carried-real`, `eq:production-space`, `sec:reference-gas`, `sec:assembly`.
 -/
 
 @[expose] public section
@@ -67,10 +86,10 @@ variable [DecidableEq κ] {d : κ → ℕ} {t : CoreTerm C G k} {u : CoreTerm C 
 
 open flatCarriedData
 
-/-- The flat candidate of [WL] `sec:assembly` after `prop:regrouping`. Keep the ambient
-data (including the incompatibility relation and scalar terms) of `A`, with no attached
-groups or atoms. Only the old groups in `S` are included, but the old functions give the
-extension at every earlier index, even outside the recorded domains. -/
+/-- The flat candidate of [WL] `sec:assembly` after `prop:regrouping`. It is intended for
+terms without large-field regions. Keep the ambient data of `A` and set the attached groups
+and atoms to be empty. The old groups in `S` keep their insertion functions and the field
+`domain`. At every earlier index the old functions give the extension outside that field. -/
 def flatCarriedData : FullDressedLoopForm u γ (d := d) :=
   { A with
     groups := (fun W : TermGroup C γ t.label.ord_le ↦
@@ -97,14 +116,25 @@ theorem flatCarriedData_groups :
 /-- The flat candidate has no atoms at any step ([WL] `def:dressed-loop`(ii)). -/
 @[simp] theorem flatCarriedData_atoms (j : ℕ) : (F.flatCarriedData A S).atoms j = ∅ := rfl
 
-/-- The ambient data and scalar terms in [WL] `sec:assembly` come from the template. -/
-@[simp] theorem flatCarriedData_ambient :
-    (F.flatCarriedData A S).Incompatible = A.Incompatible ∧
-    (F.flatCarriedData A S).realConf = A.realConf ∧
-    (F.flatCarriedData A S).stepSpace = A.stepSpace ∧
-    (F.flatCarriedData A S).constant = A.constant ∧
-    (F.flatCarriedData A S).localTerm = A.localTerm := by
-  simp [flatCarriedData]
+/-- The template supplies the relation used for [WL] `def:groups-of-step`. -/
+@[simp] theorem flatCarriedData_Incompatible :
+    (F.flatCarriedData A S).Incompatible = A.Incompatible := rfl
+
+/-- The real configurations at every step come from the template ([WL] `eq:production-space`). -/
+@[simp] theorem flatCarriedData_realConf :
+    (F.flatCarriedData A S).realConf = A.realConf := rfl
+
+/-- The template supplies the successor step space ([WL] `def:dressed-loop`(iii)). -/
+@[simp] theorem flatCarriedData_stepSpace :
+    (F.flatCarriedData A S).stepSpace = A.stepSpace := rfl
+
+/-- The candidate takes the template's scalar constant ([WL] `sec:assembly`). -/
+@[simp] theorem flatCarriedData_constant :
+    (F.flatCarriedData A S).constant = A.constant := rfl
+
+/-- The template supplies the local terms at every index ([WL] `sec:assembly`). -/
+@[simp] theorem flatCarriedData_localTerm :
+    (F.flatCarriedData A S).localTerm = A.localTerm := rfl
 
 omit [DecidableEq κ] in
 /-- No old production index belongs to the new part of [WL] `def:groups-of-step`. -/
@@ -134,32 +164,120 @@ private theorem cast_step_ne {hk : k ≤ C.k} (W : TermGroup C γ hk) :
     · exact hV
   · exact fun hV ↦ ⟨Or.inr hV, hV.2⟩
 
-/-- A carried group keeps its data of [WL] `def:dressed-loop`(i)–(iii), (vii), including
-the whole function used at the new background in `prop:carried-real`(i). -/
-@[simp] theorem flatCarriedData_cast (W : TermGroup C γ t.label.ord_le) :
-    (F.flatCarriedData A S).θ ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.θ W ∧
-    (F.flatCarriedData A S).perInsertionCoeff ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ =
-      F.perInsertionCoeff W ∧
-    (F.flatCarriedData A S).madeSize ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.madeSize W ∧
-    (F.flatCarriedData A S).subtracted ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.subtracted W ∧
-    (F.flatCarriedData A S).insertion ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.insertion W ∧
-    (F.flatCarriedData A S).domain ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.domain W := by
-  simp [flatCarriedData]
+/-! ### Groups at earlier production steps -/
 
-/-- At a group made at the new step all six fields of [WL] `def:dressed-loop`(i)–(iii),
-(vii) are those of the template. -/
-@[simp] theorem flatCarriedData_of_mem_madeGroups
-    (V : TermGroup C γ u.label.ord_le) (hV : V ∈ A.madeGroups) :
-    (F.flatCarriedData A S).θ V = A.θ V ∧
-    (F.flatCarriedData A S).perInsertionCoeff V = A.perInsertionCoeff V ∧
-    (F.flatCarriedData A S).madeSize V = A.madeSize V ∧
-    (F.flatCarriedData A S).subtracted V = A.subtracted V ∧
-    (F.flatCarriedData A S).insertion V = A.insertion V ∧
-    (F.flatCarriedData A S).domain V = A.domain V := by
-  simp only [flatCarriedData, byProduction_of_last _ _ _ V hV.2, and_self]
+section
+
+variable (W : TermGroup C γ t.label.ord_le)
+
+/-- A carried group keeps its interaction exponent `θ(W)` ([WL] `def:dressed-loop`(i)). -/
+@[simp] theorem flatCarriedData_θ_cast :
+    (F.flatCarriedData A S).θ ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.θ W :=
+  byProduction_cast t.label.ord_le A.θ F.θ W
+
+/-- A carried group keeps its coefficient `b_W` ([WL] `eq:per-insertion`). -/
+@[simp] theorem flatCarriedData_perInsertionCoeff_cast :
+    (F.flatCarriedData A S).perInsertionCoeff ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ =
+      F.perInsertionCoeff W :=
+  byProduction_cast t.label.ord_le A.perInsertionCoeff F.perInsertionCoeff W
+
+/-- A carried group keeps its recorded size `S_W` ([WL] `def:dressed-loop`(vii)). -/
+@[simp] theorem flatCarriedData_madeSize_cast :
+    (F.flatCarriedData A S).madeSize ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.madeSize W :=
+  byProduction_cast t.label.ord_le A.madeSize F.madeSize W
+
+/-- A carried group keeps its subtracted scalar `c_W` ([WL] `sec:reference-gas`). -/
+@[simp] theorem flatCarriedData_subtracted_cast :
+    (F.flatCarriedData A S).subtracted ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.subtracted W :=
+  byProduction_cast t.label.ord_le A.subtracted F.subtracted W
+
+/-- A carried group keeps its insertion function `Y_W` ([WL] `prop:carried-real`(i)). -/
+@[simp] theorem flatCarriedData_insertion_cast :
+    (F.flatCarriedData A S).insertion ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.insertion W :=
+  byProduction_cast t.label.ord_le A.insertion F.insertion W
+
+/-- A carried group keeps its field `domain` ([WL] `def:dressed-loop`(iii)). -/
+@[simp] theorem flatCarriedData_domain_cast :
+    (F.flatCarriedData A S).domain ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.domain W :=
+  byProduction_cast t.label.ord_le A.domain F.domain W
+
+variable {Λ : ℝ} (c : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
+
+/-- A carried group's production space is contained in its old one if the template uses
+only old real configurations at its production step. This inclusion of configurations is
+assumed here (expected from [WL] `eq:production-space`, `sec:assembly`). -/
+theorem flatCarriedData_productionSpace_cast_subset
+    (h : A.realConf (W.1 + 1) ⊆ F.realConf (W.1 + 1)) :
+    (F.flatCarriedData A S).productionSpace c bs ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ ⊆
+      F.productionSpace c bs W := by
+  rintro p ⟨V, hV, hp⟩
+  exact ⟨V, h hV, hp⟩
+
+/-- A carried group keeps its production space when the real configurations agree at its
+production step. Agreement is assumed here (expected from [WL] `eq:production-space`,
+`sec:assembly`). -/
+theorem flatCarriedData_productionSpace_cast
+    (h : A.realConf (W.1 + 1) = F.realConf (W.1 + 1)) :
+    (F.flatCarriedData A S).productionSpace c bs ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ =
+      F.productionSpace c bs W := by
+  simp only [productionSpace, flatCarriedData_realConf, Fin.val_castLE, h]
+  rfl
+
+end
+
+/-! ### Newly made groups and the reference gas -/
+
+section
+
+variable (V : TermGroup C γ u.label.ord_le)
+
+/-- A new group takes its exponent `θ(W)` from the template ([WL] `def:dressed-loop`(i)). -/
+@[simp] theorem flatCarriedData_θ_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).θ V = A.θ V :=
+  byProduction_of_last t.label.ord_le A.θ F.θ V hV.2
+
+/-- A new group takes its coefficient `b_W` from the template ([WL] `eq:per-insertion`). -/
+@[simp] theorem flatCarriedData_perInsertionCoeff_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).perInsertionCoeff V = A.perInsertionCoeff V :=
+  byProduction_of_last t.label.ord_le A.perInsertionCoeff F.perInsertionCoeff V hV.2
+
+/-- A new group takes its recorded size `S_W` from the template ([WL] `def:dressed-loop`(vii)). -/
+@[simp] theorem flatCarriedData_madeSize_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).madeSize V = A.madeSize V :=
+  byProduction_of_last t.label.ord_le A.madeSize F.madeSize V hV.2
+
+/-- A new group takes its subtracted scalar `c_W` from the template ([WL] `sec:reference-gas`). -/
+@[simp] theorem flatCarriedData_subtracted_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).subtracted V = A.subtracted V :=
+  byProduction_of_last t.label.ord_le A.subtracted F.subtracted V hV.2
+
+/-- A new group takes its insertion `Y_W` from the template ([WL] `def:dressed-loop`(iii)). -/
+@[simp] theorem flatCarriedData_insertion_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).insertion V = A.insertion V :=
+  byProduction_of_last t.label.ord_le A.insertion F.insertion V hV.2
+
+/-- A new group takes its field `domain` from the template ([WL] `def:dressed-loop`(iii)). -/
+@[simp] theorem flatCarriedData_domain_of_mem_madeGroups (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).domain V = A.domain V :=
+  byProduction_of_last t.label.ord_le A.domain F.domain V hV.2
+
+end
+
+/-- The cluster numbers of the candidate are those of the template for every multiset.
+Only groups made at the new step contribute activities ([WL] `sec:reference-gas`). -/
+@[simp] theorem flatCarriedData_clusterNumber (Γ : Multiset (TermGroup C γ u.label.ord_le)) :
+    (F.flatCarriedData A S).clusterNumber Γ = A.clusterNumber Γ := by
+  have h : (F.flatCarriedData A S).madeGroups.indicator (F.flatCarriedData A S).subtracted =
+      A.madeGroups.indicator A.subtracted := by
+    rw [flatCarriedData_madeGroups]
+    exact Set.indicator_congr fun V hV ↦ F.flatCarriedData_subtracted_of_mem_madeGroups A S V hV
+  unfold DressedLoopForm.clusterNumber
+  rw [h]
+  rfl
 
 /-- The choice `θ(W) = ν σ(W)/16` in [WL] `sec:assembly` passes from the two parts
-to the candidate. It suffices to have the equation on the selected groups of each part. -/
+to the candidate. The equation is assumed here on each part (expected from the old form's
+`HasProductionTheta` with `S ⊆ F.groups` and the choice of template in `sec:assembly`). -/
 theorem hasProductionTheta_flatCarriedData (ν : ℝ)
     (hF : ∀ W ∈ S, F.θ W = ν * W.2.size / 16)
     (hA : ∀ V ∈ A.madeGroups, A.θ V = ν * V.2.size / 16) :
@@ -167,36 +285,7 @@ theorem hasProductionTheta_flatCarriedData (ν : ℝ)
   intro V hV
   rw [flatCarriedData_groups] at hV
   rcases hV with ⟨W, hW, rfl⟩ | hV
-  · exact (F.flatCarriedData_cast A S W).1.trans (hF W hW)
-  · exact (F.flatCarriedData_of_mem_madeGroups A S V hV).1.trans (hA V hV)
-
-/-- Group data for the flat term of [WL] `thm:inductive-step`. With any selection of
-old groups and any successor template, the carried and newly made groups retain their
-respective data, including the functions in `prop:carried-real`(i), the production domains
-and the recorded sizes. The last implication transfers the choice in `sec:assembly`. -/
-theorem exists_flat_carried_data :
-    S ⊆ F.groups → ∃ H : FullDressedLoopForm u γ (d := d),
-      H.groups = ((fun W : TermGroup C γ t.label.ord_le ↦
-        (⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ : TermGroup C γ u.label.ord_le)) '' S) ∪
-        A.madeGroups ∧ H.attached = ∅ ∧ H.madeGroups = A.madeGroups ∧
-      H.Incompatible = A.Incompatible ∧ H.realConf = A.realConf ∧ H.stepSpace = A.stepSpace ∧
-      (∀ W ∈ S, ∀ V : TermGroup C γ u.label.ord_le, V = ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ →
-        H.θ V = F.θ W ∧ H.perInsertionCoeff V = F.perInsertionCoeff W ∧
-        H.madeSize V = F.madeSize W ∧ H.subtracted V = F.subtracted W ∧
-        (∀ q o, H.insertion ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ q o = F.insertion W q o) ∧
-        H.domain ⟨Fin.castLE (Nat.le_succ k) W.1, W.2⟩ = F.domain W) ∧
-      (∀ V ∈ A.madeGroups, H.θ V = A.θ V ∧ H.perInsertionCoeff V = A.perInsertionCoeff V ∧
-        H.madeSize V = A.madeSize V ∧ H.subtracted V = A.subtracted V ∧
-        H.insertion V = A.insertion V ∧ H.domain V = A.domain V) ∧
-      ∀ ν : ℝ, (∀ W ∈ S, F.θ W = ν * W.2.size / 16) →
-        (∀ V ∈ A.madeGroups, A.θ V = ν * V.2.size / 16) →
-        ∀ V ∈ H.groups, H.θ V = ν * V.2.size / 16 := by
-  intro _
-  refine ⟨F.flatCarriedData A S, F.flatCarriedData_groups A S, ?_⟩
-  simp only [flatCarriedData_attached, flatCarriedData_madeGroups,
-    flatCarriedData_ambient, true_and]
-  refine ⟨?_, F.flatCarriedData_of_mem_madeGroups A S, F.hasProductionTheta_flatCarriedData A S⟩
-  rintro W _ _ rfl
-  simp only [flatCarriedData_cast, implies_true, and_self]
+  · exact (F.flatCarriedData_θ_cast A S W).trans (hF W hW)
+  · exact (F.flatCarriedData_θ_of_mem_madeGroups A S V hV).trans (hA V hV)
 
 end CoreLean.WilsonLoop.FullDressedLoopForm
