@@ -54,6 +54,7 @@ public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
 import CoreLean.WilsonLoop.Proof.OperationSpecies
+import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -290,6 +291,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
 compares `‖Y_W‖_{(n+1)}` with `‖Y_W‖_{(j)}` (`lem:cross-wrapping`(ii)). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_norm : True := by
+  have _ := @DressedLoopForm.enorm_insertion_le_stepNorm.{0}
   have _ := @DressedLoopForm.stepNorm_mono.{0}
   trivial
 
@@ -350,6 +352,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_carried_radius : True := by
   have _ := @mem_stepNbhd_runBounds_mul_carriedRadiusConstant
   have _ := @runBounds_stepRadius_mul_inv_pow_le
   have _ := @carriedKappa_mul_inv_pow_le
+  -- [WL] `prop:one-carried`: inclusion for every gap and Schwarz for the plain excess.
+  have _ := @enorm_insertion_le.{0}
+  have _ := @hasCarriedCurvature_of_le
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le.{0}
+  -- For the covariant excess, take γs ≤ γs₀ so `IsInductiveStepSetting.coupling_le`
+  -- supplies the representation-dependent bound on γ_q of `sec:results`.
+  have _ := @ChainRunSetting.eventually_hasReducedPair
+  have _ := @FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced.{0}
   trivial
 
 /-- `sec:carried-complex`: the sets `𝒮_n(U)` are gauge covariant, so are the pairs of the space

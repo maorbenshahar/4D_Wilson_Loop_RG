@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BlockBoxes
 public import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 public import CoreLean.WilsonLoop.Core.RegularAverages
+import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 
 /-!
 # The averages of one step read the configuration near a site
@@ -18,8 +19,10 @@ of `Ly`, the collar of `IsRegularAverage`.
 
 * `LatticePaths.hol_congr_of_chain`: the transport along a path reads the configuration within the
   length of the path of its first point.
-* `MultiscaleAverages.avgM_congr_of_dinf_le`, `MultiscaleAverages.QpStep_congr_of_dinf_le`,
-  `MultiscaleAverages.Q2step_congr_of_dinf_le`: the three averages at `y`, with the radius `4L`.
+* `MultiscaleAverages.avgM_congr_of_near`: the average `M(U)` reads the sites within `3h + 1` of
+  `Ly`.
+* `MultiscaleAverages.QpStep_congr_of_dinf_le`, `MultiscaleAverages.Q2step_congr_of_dinf_le`: the
+  averages `Q'(U)` and `Q^{(2)}(U)` at `y`, with the radius `4L`.
 * `MultiscaleAverages.uG_congr_of_dinf_le`: the transports of the plaquettes in `Q^{(2)}(U)`.
 * `MultiscaleAverages.avgM_congr_of_collar`, `MultiscaleAverages.QpStep_congr_of_collar`,
   `MultiscaleAverages.Q2step_congr_of_collar`, `MultiscaleAverages.uG_congr_of_collar`: the same
@@ -67,15 +70,15 @@ private theorem bm_self_of_le {n : ℕ} [NeZero n] (hn : 4 * h + 2 ≤ n) (y : S
 variable {U U' : Config N (nn h m k j)} {Y : Finset (Site (nn h m k j))}
   {y : Site (nn h m k (j + 1))}
 
-/-! ### The radius `4L` -/
+/-! ### The sites which the averages read -/
 
-/-- **`M(U)` at a bond from `y`** reads `U` within `4L` of the centre of the block of `y`. -/
-theorem avgM_congr_of_dinf_le (hn : 4 * h + 2 ≤ Fine) (hU : EqOnBondsIn Y U U')
-    (hY : ∀ x, dinf x (up h m k j y) ≤ 4 * (2 * h + 1) → x ∈ Y) (κ : Fin 4) :
-    avgM U (up h m k j y) κ h = avgM U' (up h m k j y) κ h := by
-  have hmem {z} (hz : Bm (up h m k j y) h z ∨ Bp (up h m k j y) h κ z) : z ∈ Y :=
-    hY z ((dinf_le_of_inBoxB hz (Or.inl (bm_self_of_le hn _))).trans (by omega))
-  exact avgM_local hn fun ν z hz hz' ↦ hU (ν, z) (mem_bondsIn.2 ⟨hmem hz, hmem hz'⟩)
+/-- **`M(U)` at a bond from `y`** (Core `prop:relative-average`(i), `lem:average`(ii)) reads `U` on
+the bonds between the sites within `3h + 1` of `Ly`, which contain the two blocks of the bond. -/
+theorem avgM_congr_of_near (hn : 4 * h + 2 ≤ Fine) (hU : EqOnBondsIn Y U U')
+    (hY : ∀ x, dinf x (up h m k j y) ≤ 3 * h + 1 → x ∈ Y) (κ : Fin 4) :
+    avgM U (up h m k j y) κ h = avgM U' (up h m k j y) κ h :=
+  avgM_local hn fun ν z hz hz' ↦
+    hU (ν, z) (mem_bondsIn.2 ⟨hY z (dinf_le_of_inBoxB_up hz), hY _ (dinf_le_of_inBoxB_up hz')⟩)
 
 /-- **`Q'(U)ψ` at `y`** (Core `eq:block-average`) reads `U` within `4L` of the centre
 of the block of `y`. -/
@@ -129,7 +132,7 @@ private theorem mem_of_dinf_le_of_collar
 theorem avgM_congr_of_collar (hn : 4 * h + 2 ≤ Fine) (hU : EqOnBondsIn Y U U')
     (hY : ∀ x, dinf x (up h m k j y) ≤ 6 * (2 * h + 1) → x ∈ Y) (κ : Fin 4) :
     avgM U (up h m k j y) κ h = avgM U' (up h m k j y) κ h :=
-  avgM_congr_of_dinf_le hn hU (mem_of_dinf_le_of_collar hY) κ
+  avgM_congr_of_near hn hU (fun x hx ↦ hY x (hx.trans (by omega))) κ
 
 /-- **`Q'(U)ψ` at `y`** (Core `eq:block-average`) reads `U` in the collar of `y`. -/
 theorem QpStep_congr_of_collar (hn : 4 * h + 2 ≤ Fine) (hU : EqOnBondsIn Y U U')

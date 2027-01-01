@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.IndicatorComparison
 public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.PolymerCubeSets
+public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 
 /-!
 # The weight of a group — [WL] `lem:group-weight`
