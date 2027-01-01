@@ -670,9 +670,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
   have _ := @Cubes.rootedSumLE_collar.{0, 0}
   trivial
 
-/-- [WL] `lem:background-averages`, `eq:carried-step`. The groups carried to a term are those of the
-form on its term of origin. The fields of a flat term lift to that term along the chain of common
-flat terms; those whose term of origin has large-field regions are not covered. -/
+/-- [WL] `lem:background-averages`, `eq:carried-step`, `prop:old-regions`(ii). The groups carried
+to a term are those of the form on its term of origin. The fields of a flat term lift along the
+chain of common flat terms when its term of origin is flat. Replacing the old form on a flat
+term preserves the new term, loop and normalisation. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @RunData.nextFactor_congr
   have _ := @RunData.noLargeFields_parent_or
@@ -689,10 +690,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @ChainRunSetting.InductiveStepData.newLoop_updateOldForm
   have _ := @ChainRunSetting.InductiveStepData.newNormalisation_updateOldForm
   have _ := @ChainRunSetting.InductiveStepData.recoveredStepFactor_updateOldForm
-  -- `eq:scalar-bounds`, `eq:step-identity`: the scalars of the last step of a form.
+  trivial
+
+/-- [WL] `eq:scalar-bounds`, `eq:step-identity`, `eq:recover-step`. Given the last scalar bounds
+and the two logarithm identities, a regrouped form yields a new form in the strong class. -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_step_scalars : True := by
   have _ := @FullDressedLoopForm.IsLastScalarBound.zero.{0}
   have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.withScalars.{0}
   have _ := @ChainRunSetting.InductiveStepData.hasFlatPart_of_exp_eq
+  have _ := @ChainRunSetting.InductiveStepData.IsRegroupedForm.exists_isNewForm_of_lastScalarBound
   trivial
 
 /-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The
@@ -760,6 +766,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
