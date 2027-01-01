@@ -2792,7 +2792,9 @@ public import CoreLean.WilsonLoop.Core.ParameterFieldReal
 public import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 public import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 public import CoreLean.WilsonLoop.Core.ParameterGradientFormula
+public import CoreLean.WilsonLoop.Core.ParameterGradientLocal
 public import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
+public import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 public import CoreLean.WilsonLoop.Core.ParameterLocalisation
 public import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 public import CoreLean.WilsonLoop.Core.ParameterResidualSolution
@@ -4170,6 +4172,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunGradientForce
+public import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 public import CoreLean.WilsonLoop.Core.TwoRunLinearising
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
