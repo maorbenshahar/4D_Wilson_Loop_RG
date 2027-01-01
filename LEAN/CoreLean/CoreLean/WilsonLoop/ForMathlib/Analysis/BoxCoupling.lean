@@ -141,15 +141,16 @@ theorem norm_log_integral_sub_le_of_ae (hFm : AEStronglyMeasurable F μ)
     _ = _ := mul_right_comm _ _ _
 
 /-- Change of coupling in `eq:box-comparison`. The common scale in the two integral
-bounds cancels in the logarithmic derivative. -/
+bounds cancels in the logarithmic derivative. It suffices to bound the action
+almost everywhere for the cutoff measure. -/
 theorem norm_log_scaledIntegral_sub_le {m : ℕ} (hFm : AEStronglyMeasurable F μ)
-    {C c u₀ u₁ : ℝ} (hu₀ : 0 < u₀) (hu : u₀ ≤ u₁) (hc : 0 < c) (hF : ∀ x, ‖F x‖ ≤ K)
+    {C c u₀ u₁ : ℝ} (hu₀ : 0 < u₀) (hu : u₀ ≤ u₁) (hc : 0 < c) (hF : ∀ᵐ x ∂μ, ‖F x‖ ≤ K)
     (hre : ∀ u ∈ Icc u₀ u₁, 0 < (∫ x, Complex.exp (-(u * F x)) ∂μ).re)
     (hlow : ∀ u ∈ Icc u₀ u₁, c * u ^ (-(m : ℝ) / 2) ≤ ‖∫ x, Complex.exp (-(u * F x)) ∂μ‖)
     (hup : ∀ u ∈ Icc u₀ u₁, ∫ x, ‖Complex.exp (-(u * F x))‖ ∂μ ≤ C * u ^ (-(m : ℝ) / 2)) :
     ‖Complex.log (∫ x, Complex.exp (-(u₁ * F x)) ∂μ) -
         Complex.log (∫ x, Complex.exp (-(u₀ * F x)) ∂μ)‖ ≤ C / c * K * (u₁ - u₀) := by
-  refine norm_log_integral_sub_le_of_ae hFm hu (.of_forall hF) hre ?_
+  refine norm_log_integral_sub_le_of_ae hFm hu hF hre ?_
   intro u hu'
   have huPos := hu₀.trans_le hu'.1
   have hC : 0 ≤ C := nonneg_of_mul_nonneg_left
@@ -296,6 +297,69 @@ private theorem integral_bounds_of_smul_bounds {u : ℝ} {w : E → ℝ} {ν : M
   · exact integral_mono_of_nonneg (.of_forall fun x ↦ mul_nonneg (hw₀ x) (norm_nonneg _))
       (hU.comp_smul hs) (.of_forall fun x ↦ (h x).2)
 
+/-- In `eq:box-comparison`, a sufficiently small multiple of the phase error
+leaves positive mass. The choice also respects a prescribed coercivity bound. -/
+private theorem exists_pos_integral_sub_mul {X : Type*} [MeasurableSpace X]
+    {ν : Measure X} {A W : X → ℝ} {r : ℝ} (hr : 0 < r) (hA : Integrable A ν)
+    (hW : Integrable W ν) (hpos : 0 < ∫ x, A x ∂ν) :
+    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ δ ≤ r ∧ 0 < ∫ x, A x - δ * W x ∂ν := by
+  have hsmall : ∀ᶠ δ : ℝ in 𝓝[>] 0,
+      0 < δ ∧ δ ≤ 1 ∧ δ ≤ r ∧ δ * (∫ x, W x ∂ν) < ∫ x, A x ∂ν := by
+    have ht := (continuous_id'.mul continuous_const :
+      Continuous fun t : ℝ ↦ t * ∫ x, W x ∂ν).tendsto 0
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds one_pos),
+      mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hr),
+      mem_nhdsWithin_of_mem_nhds (ht.eventually (gt_mem_nhds (by simpa using hpos)))]
+      with δ h₀ h₁ h₂ h₃
+    exact ⟨h₀, le_of_lt h₁, le_of_lt h₂, h₃⟩
+  obtain ⟨δ, hδ, hδ₁, hδr, hδW⟩ := hsmall.exists
+  refine ⟨δ, hδ, hδ₁, hδr, ?_⟩
+  rw [integral_sub hA (hW.const_mul δ), integral_const_mul]
+  exact sub_pos.mpr hδW
+
+/-- Pointwise comparison in `eq:box-comparison` at the scaled variable `y = √u • x`.
+The unit ball gives a lower bound for the modulus. The phase error is controlled
+on the entire support by the first three moments of the Gaussian majorant. -/
+private theorem scaled_gaussian_pointwise_bounds {E : Type*} [NormedAddCommGroup E]
+    {a b d D u δ L B ρ w : ℝ} {z q : ℂ}
+    {x y : E} (hy : ‖y‖ = Real.sqrt u * ‖x‖) (ha : 0 < a) (hb : 0 ≤ b)
+    (hd : 0 < d) (hD : 0 < D) (hδ : 0 < δ) (hδ₁ : δ ≤ 1) (hδa : δ ≤ a / 4)
+    (hu : 0 < u) (hL : Real.sqrt u * L ≤ δ) (hB : B ≤ δ * Real.sqrt u) (hρ : B * ρ ≤ a / 2)
+    (hw : w ∈ Icc 0 D) (hwd : Real.sqrt u * ‖x‖ ≤ 1 → d ≤ w) (hcut : w ≠ 0 → ‖x‖ ≤ ρ)
+    (hQ : w ≠ 0 → a * ‖x‖ ^ 2 ≤ q.re ∧ q.re ≤ b * ‖x‖ ^ 2 ∧
+      |q.im| ≤ δ * ‖x‖ ^ 2 ∧ ‖z - q‖ ≤ L * ‖x‖ + B * ‖x‖ ^ 3) :
+    (Metric.ball (0 : E) 1).indicator (fun _ ↦ d * Real.exp (-(b + 2))) y -
+      δ * ((‖y‖ + ‖y‖ ^ 2 + ‖y‖ ^ 3) * (D * Real.exp 1 * Real.exp (-(a / 4) * ‖y‖ ^ 2))) ≤
+        (w • Complex.exp (-(u * z))).re ∧
+    w * ‖Complex.exp (-(u * z))‖ ≤ D * Real.exp 1 * Real.exp (-(a / 4) * ‖y‖ ^ 2) := by
+  by_cases hx : w = 0
+  · have hy' : y ∉ Metric.ball (0 : E) 1 := by
+      rw [Metric.mem_ball, dist_zero_right, hy]
+      exact fun h ↦ hd.not_ge ((hwd h.le).trans_eq hx)
+    rw [hx, zero_smul, Complex.zero_re, zero_mul]
+    rw [indicator_of_notMem hy']
+    exact ⟨sub_nonpos.mpr (by positivity), by positivity⟩
+  obtain ⟨hlo, hhi, him, he⟩ := hQ hx
+  have hBr : B * ‖x‖ ≤ a / 2 := by
+    rcases le_total 0 B with h | h
+    · exact (mul_le_mul_of_nonneg_left (hcut hx) h).trans hρ
+    exact (mul_nonpos_of_nonpos_of_nonneg h (norm_nonneg _)).trans (by positivity)
+  obtain ⟨h₁, h₂, h₃⟩ := scaled_action_bounds hu (norm_nonneg _) hy hb hδ hδ₁ hδa
+    hL hB hBr hlo hhi him he
+  have hub : w * ‖Complex.exp (-(u * z))‖ ≤
+      D * Real.exp 1 * Real.exp (-(a / 4) * ‖y‖ ^ 2) := by
+    rw [Complex.norm_exp, mul_assoc, ← Real.exp_add]
+    exact mul_le_mul hw.2 (Real.exp_le_exp.mpr h₁) (Real.exp_pos _).le hD.le
+  refine ⟨?_, hub⟩
+  rw [← mul_assoc]
+  refine exp_re_ge hw.1 ?_ hub h₃
+  by_cases hy' : y ∈ Metric.ball (0 : E) 1
+  · rw [indicator_of_mem hy', Complex.norm_exp]
+    have ht : ‖y‖ ≤ 1 := (mem_ball_zero_iff.mp hy').le
+    exact mul_le_mul (hwd (hy ▸ ht)) (Real.exp_le_exp.mpr (h₂ ht)) (by positivity) hw.1
+  rw [indicator_of_notMem hy']
+  exact mul_nonneg hw.1 (norm_nonneg _)
+
 /-- The two-sided Gaussian estimate of `eq:box-comparison` for any finite-dimensional
 real normed space with Haar measure. In coordinates take `E = Fin m → ℝ` and `μ = volume`.
 The weight `w` includes the cutoff. It is bounded below on the ball of radius `1 / √u`.
@@ -337,67 +401,19 @@ theorem scaledGaussianIntegral_bounds {a b d D : ℝ} (ha : 0 < a) (hb : 0 ≤ b
       (fun x ↦ by unfold U; positivity) (by unfold U; positivity)
   have hP : Integrable (fun x ↦ P x * U x) μ := by
     simpa only [P, pow_one, add_mul] using! ((hmoment 1).add (hmoment 2)).add (hmoment 3)
-  have hsmall : ∀ᶠ δ : ℝ in 𝓝[>] 0,
-      0 < δ ∧ δ ≤ 1 ∧ δ ≤ a / 4 ∧ δ * (∫ x, P x * U x ∂μ) < ∫ x, A x ∂μ := by
-    have ht := (continuous_id'.mul continuous_const :
-      Continuous fun t : ℝ ↦ t * ∫ x, P x * U x ∂μ).tendsto 0
-    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds one_pos),
-      mem_nhdsWithin_of_mem_nhds (gt_mem_nhds (show 0 < a / 4 by positivity)),
-      mem_nhdsWithin_of_mem_nhds (ht.eventually (gt_mem_nhds (by simpa using hA₀)))]
-      with δ h₀ h₁ h₂ h₃
-    exact ⟨h₀, le_of_lt h₁, le_of_lt h₂, h₃⟩
-  obtain ⟨δ, hδ, hδ₁, hδa, hδP⟩ := hsmall.exists
+  obtain ⟨δ, hδ, hδ₁, hδa, hg₀⟩ :=
+    exists_pos_integral_sub_mul (show 0 < a / 4 by positivity) hA hP hA₀
   let g (x : E) := A x - δ * (P x * U x)
   have hg : Integrable g μ := hA.sub (hP.const_mul δ)
-  have hg₀ : 0 < ∫ x, g x ∂μ := by
-    unfold g
-    rw [integral_sub hA (hP.const_mul δ), integral_const_mul]
-    exact sub_pos.mpr hδP
   refine ⟨_, _, δ, hg₀, hU₀, hδ, ?_⟩
   intro u L B ρ w F Q ν hu hL hB hρ hw hF hν hwD hwd hcut hQ
   have hm : Measurable (fun x ↦ Complex.exp (-(u * F x))) := by fun_prop
-  suffices h : ∀ x, g (Real.sqrt u • x) ≤ (w x • Complex.exp (-(u * F x))).re ∧
-      w x * ‖Complex.exp (-(u * F x))‖ ≤ U (Real.sqrt u • x) by
-    obtain ⟨hl, hh⟩ := integral_bounds_of_smul_bounds μ hu hw (fun x ↦ (hwD x).1)
-      hν hm hg hU h
-    exact ⟨lt_of_lt_of_le (by positivity) hl, hl.trans (Complex.re_le_norm _),
-      norm_integral_le_integral_norm _, hh⟩
-  intro x
-  let y := Real.sqrt u • x
-  have hy : ‖y‖ = Real.sqrt u * ‖x‖ := norm_smul_of_nonneg (Real.sqrt_nonneg _) _
-  have hU' : 0 ≤ U y := by unfold U; positivity
-  by_cases hx : w x = 0
-  · have hy' : y ∉ Metric.ball (0 : E) 1 := by
-      rw [Metric.mem_ball, dist_zero_right, hy]
-      exact fun h ↦ hd.not_ge ((hwd x h.le).trans_eq hx)
-    change g y ≤ _ ∧ _ ≤ U y
-    rw [hx, zero_smul, Complex.zero_re, zero_mul]
-    unfold g A
-    rw [indicator_of_notMem hy']
-    exact ⟨sub_nonpos.mpr (by unfold P; positivity), hU'⟩
-  obtain ⟨hlo, hhi, him, he⟩ := hQ x hx
-  have hBr : B * ‖x‖ ≤ a / 2 := by
-    rcases le_total 0 B with h | h
-    · exact (mul_le_mul_of_nonneg_left (hcut x hx) h).trans hρ
-    exact (mul_nonpos_of_nonpos_of_nonneg h (norm_nonneg _)).trans (by positivity)
-  obtain ⟨h₁, h₂, h₃⟩ := scaled_action_bounds hu (norm_nonneg _) hy hb hδ hδ₁ hδa
-    hL hB hBr hlo hhi him he
-  have hub : w x * ‖Complex.exp (-(u * F x))‖ ≤ U y := by
-    unfold U
-    rw [Complex.norm_exp, mul_assoc, ← Real.exp_add]
-    exact mul_le_mul (hwD x).2 (Real.exp_le_exp.mpr h₁) (Real.exp_pos _).le hD.le
-  refine ⟨?_, hub⟩
-  change A y - δ * (P y * U y) ≤ _
-  rw [← mul_assoc]
-  refine exp_re_ge (hwD x).1 ?_ hub h₃
-  by_cases hy' : y ∈ Metric.ball (0 : E) 1
-  · unfold A
-    rw [indicator_of_mem hy', Complex.norm_exp]
-    have ht : ‖y‖ ≤ 1 := (mem_ball_zero_iff.mp hy').le
-    exact mul_le_mul (hwd x (hy ▸ ht)) (Real.exp_le_exp.mpr (h₂ ht)) (by positivity) (hwD x).1
-  unfold A
-  rw [indicator_of_notMem hy']
-  exact mul_nonneg (hwD x).1 (norm_nonneg _)
+  obtain ⟨hl, hh⟩ := integral_bounds_of_smul_bounds μ hu hw (fun x ↦ (hwD x).1)
+    hν hm hg hU fun x ↦ scaled_gaussian_pointwise_bounds
+      (norm_smul_of_nonneg (Real.sqrt_nonneg _) x) ha hb hd hD hδ hδ₁ hδa hu hL hB hρ
+      (hwD x) (hwd x) (hcut x) (hQ x)
+  exact ⟨lt_of_lt_of_le (by positivity) hl, hl.trans (Complex.re_le_norm _),
+    norm_integral_le_integral_norm _, hh⟩
 
 end Gaussian
 
