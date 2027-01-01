@@ -13,8 +13,8 @@ public section
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
 /-- [WL] `eq:flat-value-ratio`. The flat terms of a density are summed on the block fields, and a
-loop with the sums of the carried loops over the fibres of a key gives the quotient of the two
-sums.
+loop with the sums of the carried loops over the fibres of a key, and with one common value over
+each block field on the flat terms, gives the quotient of the two sums at almost every block field.
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_flat_sum : True := by
