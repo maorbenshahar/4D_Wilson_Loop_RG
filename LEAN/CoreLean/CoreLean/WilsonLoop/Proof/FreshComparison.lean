@@ -2,23 +2,24 @@ module
 
 public import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 public import CoreLean.WilsonLoop.Proof.ComparisonDecay
-import CoreLean.WilsonLoop.Proof.TubeSmallness
+import CoreLean.WilsonLoop.ForMathlib.Topology.Order.LeftRightNhds
 
 /-!
 # Fresh errors and the forward sum at late orders
 
 ## Main statements
 
+* `eventually_logFactor_mul_succ_pow_le` bounds the geometric part of `m_{n+1}` by `w`.
+* `eventually_comparisonWeight_succ_le` bounds `m_{n+1}` by `2w` when `G (n+1) ≤ 1`.
 * `eventually_fresh_error_le` bounds the fresh error `σ_n` of Supplement `eq:fresh-distance`
   with an arbitrarily small coefficient of the bound on the coupling difference.
 * `eventually_sum_kernel_mul_le` bounds the forward sum `T_n e` at the rate `w`.
 
 ## Implementation notes
 
-Both estimates apply for `K ≤ 4 n` and `n < K`. The rate `w` is `S.comparisonRate K` and
-`Λ` is `S.logFactor K`. The geometric term of the next weight is at most `w` throughout this
-range. The coupling threshold precedes the cutoff and the trial bounds. The condition
-`R.tube.t ≤ K` holds eventually for each fixed target coupling.
+The estimates apply for `K ≤ 4 n` and `n < K`. The rate `w` is `S.comparisonRate K` and
+`Λ` is `S.logFactor K`. The coupling threshold precedes the cutoff and the trial bounds.
+The condition `R.tube.t ≤ K` holds eventually for each fixed target coupling.
 
 ## References
 
@@ -38,7 +39,7 @@ variable (S : ComparisonScales)
 
 /-- The geometric part of the next weight of Supplement `eq:comparison-scales` is at most
 `w` on the late orders of `lem:young-constants`. -/
-private theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K →
       S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
   filter_upwards [S.eventually_logFactor_mul_pow_le ht.le ht' 2 1] with K hK n hn hnK
@@ -47,6 +48,16 @@ private theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht'
   have hΛ := S.logFactor_nonneg K
   have : (n : ℝ) + 2 ≤ 2 * K := by exact_mod_cast (by omega : n + 2 ≤ 2 * K)
   exact le_trans (by gcongr) h
+
+/-- On the late orders of Supplement `lem:young-constants`, the next weight `m_{n+1}` of
+`eq:comparison-scales` is at most `2w` whenever the next coupling is at most one. -/
+theorem eventually_comparisonWeight_succ_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+    ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K → ∀ G : ℕ → ℝ, G (n + 1) ≤ 1 →
+      comparisonWeight (S.logFactor K) t (S.comparisonRate K) G (n + 1) ≤
+        2 * S.comparisonRate K := by
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le ht ht'] with K hK n hn hnK G hG
+  rw [comparisonWeight, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two, two_mul]
+  exact add_le_add (hK n hn hnK) (mul_le_of_le_one_left (S.comparisonRate_nonneg K) hG)
 
 /-- The geometric part of Supplement `eq:fresh-distance` is at most `w` for large `K`,
 uniformly in tubes with a common upper slope bound in [WL] `eq:tube-couplings`. -/
@@ -125,13 +136,7 @@ theorem eventually_fresh_error_le {p c b t ε : ℝ}
     S.eventually_logFactor_mul_succ_pow_le ht ht']
     with K hgeom hnext L P R hRK hcut hg hc' hb' n hn hnK B δ hB hδ
   subst K
-  have h := R.isCouplingSlope_ref
-  have hslope : IsCouplingSlope R.ref R.K c R.tube.gbar :=
-    { h with
-      slope_pos := hc
-      slope_le := fun i hi ↦
-        (mul_le_mul_of_nonneg_right hc' (sub_nonneg.mpr (Nat.cast_le.mpr hi))).trans
-          (h.slope_le i hi) }
+  have hslope := R.isCouplingSlope_ref.mono_slope hc hc'
   have hs := hsmall (R.ref n) (R.ref_pos n) ((R.tube.ref_le_gbar _).trans hg)
   rw [couplingThreshold, one_mul] at hs
   rw [mul_add, add_mul, one_mul]
@@ -149,16 +154,12 @@ theorem eventually_sum_kernel_mul_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
       (∀ i ≤ n, e i ≤ U * comparisonWeight (S.logFactor K) t (S.comparisonRate K) G i) →
       (∀ i ≤ n, 0 ≤ θ i) → (∑ i ∈ range (n + 1), θ i / t ^ (n + 1 - i)) ≤ B →
       ∑ i ∈ range (n + 1), θ i * e i ≤ 2 * B * U * S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_succ_pow_le ht ht']
+  filter_upwards [S.eventually_comparisonWeight_succ_le ht ht']
     with K hnext c gbar G h n hn hnK e θ U B hU he hθ hB
   have hw := S.comparisonRate_nonneg K
   have hB₀ : 0 ≤ B := le_trans (sum_nonneg fun i hi ↦
     div_nonneg (hθ i (Nat.le_of_lt_succ (mem_range.mp hi))) (pow_nonneg ht.le _)) hB
-  have hm : comparisonWeight (S.logFactor K) t (S.comparisonRate K) G (n + 1) ≤
-      2 * S.comparisonRate K := by
-    rw [comparisonWeight, Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two, two_mul]
-    exact add_le_add (hnext n hn hnK)
-      (mul_le_of_le_one_left hw ((h.le_bound _ hnK).trans h.bound_le_one))
+  have hm := hnext n hn hnK G ((h.le_bound _ hnK).trans h.bound_le_one)
   have hrow := h.sum_kernel_mul_comparisonWeight_le (S.logFactor_nonneg K) ht ht'.le hw hnK
     hθ hB
   calc
