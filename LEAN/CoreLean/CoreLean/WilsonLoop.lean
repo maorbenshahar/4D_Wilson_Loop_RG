@@ -1241,6 +1241,7 @@ public import CoreLean.WilsonLoop.Core.DinfShellCount
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
+public import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.DivergenceRelations
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
