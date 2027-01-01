@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.PairBoxHull
 public import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.SiteNeighbourhood
 public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunFineBase
 
 /-!
 # The real box of a pair of sites near a set of centres of blocks
@@ -184,13 +185,12 @@ variable {A : SeqDom} (s : A.IsLocalShift)
 (`ef_image_blockCentres`). -/
 def blockCentres (Y : Finset (Site (SequenceAverages.N0 A))) :
     Finset (Site (SequenceAverages.N0 s.fine)) :=
-  Y.image fun y ↦ up (hS A) A.mT (A.k + 1) 0 (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm)
+  Y.image s.fineBase
 
 variable {s} {X : Set (Tor (ellT A.L A.mT))} {Y : Finset (Site (SequenceAverages.N0 A))}
 
 theorem mem_blockCentres {z : Site (SequenceAverages.N0 s.fine)} :
-    z ∈ s.blockCentres Y ↔
-      ∃ y ∈ Y, up (hS A) A.mT (A.k + 1) 0 (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm) = z :=
+    z ∈ s.blockCentres Y ↔ ∃ y ∈ Y, s.fineBase y = z :=
   Finset.mem_image
 
 /-- The coordinates of the centres of blocks are multiples of `L`. -/
@@ -204,17 +204,7 @@ variable (s Y) in
 theorem ef_image_blockCentres :
     s.fine.ef '' (s.blockCentres Y : Set (Site (SequenceAverages.N0 s.fine))) =
       A.ef '' (Y : Set (Site (SequenceAverages.N0 A))) := by
-  have hef (y : Site (SequenceAverages.N0 A)) :
-      s.fine.ef (up (hS A) A.mT (A.k + 1) 0 (y.cast (nn_succ_succ (hS A) A.mT A.k 0).symm)) =
-        A.ef y := by
-    rw [s.ef_up, Site.cast_cast_symm]
-  ext p
-  constructor
-  · rintro ⟨_, hz, rfl⟩
-    obtain ⟨y, hy, rfl⟩ := mem_blockCentres.1 (Finset.mem_coe.1 hz)
-    exact ⟨y, hy, (hef y).symm⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, Finset.mem_coe.2 (mem_blockCentres.2 ⟨y, hy, rfl⟩), hef y⟩
+  simp only [blockCentres, Finset.coe_image, Set.image_image, ef_fineBase]
 
 /-- The radius `6a₀` of `X⁺` is `6L` in the unit `a_{-1}`. -/
 private theorem six_mul_a0 : 6 * a0 A = ((6 : ℕ) : ℝ) * (s.fine.L : ℝ) * a0 s.fine := by

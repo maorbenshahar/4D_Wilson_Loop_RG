@@ -9,12 +9,8 @@ public import CoreLean.WilsonLoop.Proof.ProductionSizeComparison
 A form reads the size `S_W = ‖Y_W‖_{(k)} + |c_W|` of [WL] `def:dressed-loop`(vii) in two ways:
 `DressedLoopForm.productionSize` takes the supremum over the space of the current step, and
 `FullDressedLoopForm.madeSize` is the number recorded when the group was made. This file carries
-the inequality `productionSize ≤ madeSize` from a form and the groups made at the next step to
-`FullDressedLoopForm.flatCarriedData`.
-
-## Main definitions
-
-* `FullDressedLoopForm.ControlsProductionSize`: the inequality at every group of the form.
+the inequality `productionSize ≤ madeSize` (`FullDressedLoopForm.ControlsProductionSize`) from
+a form and the groups made at the next step to `FullDressedLoopForm.flatCarriedData`.
 
 ## Main statements
 
@@ -37,6 +33,8 @@ The results assume the following, which the construction has to supply.
 * The groups made at the step `k + 1` satisfy the inequality. It holds if the larger of the two
   suprema, plus `|c_W|`, is recorded (`madeSize_bounds_of_max`). That choice, and the upper
   bound of the maximum needed for `eq:production-clause`, are not made here.
+* The selected old groups satisfy the inequality at the step `k`. This is the induction
+  hypothesis for `thm:inductive-step`. `IsFullyDressed` does not contain it.
 
 All groups of the form are treated alike, whatever their species. This includes cross and
 wrapping groups made by an `𝐑`-operation, for which the second assumption is a condition on the
@@ -60,13 +58,6 @@ namespace CoreLean.WilsonLoop.FullDressedLoopForm
 
 variable {N k : ℕ} {G : GaugeGroup N} {C : CubeSystem}
   {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {d : κ → ℕ}
-
-/-- **The recorded sizes bound the sizes on the space of the step** ([WL]
-`def:dressed-loop`(vii)): `‖Y_W‖_{(n)} + |c_W| ≤ S_W` for every group `W` of the form, with the
-supremum over the space of the current step `n` and the recorded size `S_W`. -/
-def ControlsProductionSize {n : ℕ} {v : CoreTerm C G n}
-    (H : FullDressedLoopForm v γ (d := d)) : Prop :=
-  ∀ V ∈ H.groups, H.productionSize V ≤ H.madeSize V
 
 section Flat
 
@@ -97,15 +88,20 @@ theorem flatCarriedData_productionSize_cast_le (hspace : A.stepSpace ⊆ F.stepS
   exact ((F.flatCarriedData A S).stepNorm_mono hspace _).trans_eq
     (F.flatCarriedData_insertionSup_cast A S _ W)
 
+/-- For a new group the supremum of the insertion norm over the space of the step agrees
+with that of the template ([WL] `def:dressed-loop`(vii)). -/
+@[simp] theorem flatCarriedData_stepNorm_of_mem_madeGroups
+    {V : TermGroup C γ u.label.ord_le} (hV : V ∈ A.madeGroups) :
+    (F.flatCarriedData A S).stepNorm V = A.stepNorm V := by
+  simp only [DressedLoopForm.stepNorm, DressedLoopForm.insertionSup, flatCarriedData_stepSpace,
+    F.flatCarriedData_insertion_of_mem_madeGroups A S V hV]
+
 /-- A new group takes its size on the space of the step from the template ([WL]
 `def:dressed-loop`(vii)). -/
 @[simp] theorem flatCarriedData_productionSize_of_mem_madeGroups
     {V : TermGroup C γ u.label.ord_le} (hV : V ∈ A.madeGroups) :
     (F.flatCarriedData A S).productionSize V = A.productionSize V := by
-  simp only [DressedLoopForm.productionSize_eq, DressedLoopForm.stepNorm,
-    DressedLoopForm.insertionSup, flatCarriedData_stepSpace,
-    F.flatCarriedData_subtracted_of_mem_madeGroups A S V hV,
-    F.flatCarriedData_insertion_of_mem_madeGroups A S V hV]
+  simp [DressedLoopForm.productionSize_eq, hV]
 
 variable {F A S}
 

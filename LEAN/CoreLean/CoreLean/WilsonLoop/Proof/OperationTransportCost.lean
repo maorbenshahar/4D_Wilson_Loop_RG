@@ -93,13 +93,14 @@ theorem productionSize_le_of_transport {F : DressedLoopForm t γ (d := d)}
 /-- **The sum of the operation after the flat subtraction** (Supplement `prop:operation-groups`(iv),
 `eq:operation-production`; [WL] `lem:cross-wrapping`(i)). On the groups of `P`, `A` bounds the
 insertion before subtraction and `R` its reference value, and the subtracted term is bounded by
-`e^{zσ} R` with `0 ≤ z ≤ ν/64`. Assumed here (expected from the proof of
-`prop:operation-groups`(iv)) are the sum of `A + R` with the weight `e^{7νσ/4}`, the bounds on
-the number of cubes and on the extent, and the bound of the subtracted term. -/
+`e^{zσ} R` with `z ≤ ν/64`. For nonempty `P` the cube count forces `0 ≤ u`. We assume the bound
+on the sum of `A + R` with weight `e^{7νσ/4}` before subtraction, the cube count and extent
+bounds, and the insertion, reference and transport estimates (expected from the proof of
+`prop:operation-groups`(iv)). -/
 theorem tsum_operationWeight_le_of_transport (c : DressedLoopConstants Λ)
     (F : DressedLoopForm t γ (d := d)) (P : Set (TermGroup C γ t.label.ord_le))
     (A R : TermGroup C γ t.label.ord_le → ℝ≥0∞) (u z B : ℝ)
-    (hΛ : 0 < Λ) (hu : 0 ≤ u) (hz : 0 ≤ z) (hzν : z ≤ c.ν / 64)
+    (hΛ : 0 < Λ) (hzν : z ≤ c.ν / 64)
     (hP : ∀ W ∈ P, (#W.2.domain : ℝ) ≤ u * W.2.size ∧
       W.extent ≤ 512 * Λ * W.2.size + 3 * boxConstant + 1)
     (href : ∀ W ∈ P, ‖F.subtracted W‖ₑ ≤ R W)
@@ -112,36 +113,47 @@ theorem tsum_operationWeight_le_of_transport (c : DressedLoopConstants Λ)
     ∑' W, P.indicator (TermGroup.operationWeight c F.productionSize) W ≤
       ENNReal.ofReal (2 * (64 * u / c.ν *
         Real.exp (13 / 8 * extentRate c.ν Λ * (3 * boxConstant + 1)) * B)) := by
+  rcases P.eq_empty_or_nonempty with rfl | ⟨W₀, hW₀⟩
+  · rw [Set.indicator_empty, tsum_zero]
+    exact zero_le
+  have hu : 0 ≤ u :=
+    nonneg_of_mul_nonneg_left ((Nat.cast_nonneg _).trans (hP W₀ hW₀).1) W₀.2.size_pos
   have hν := c.ν_pos
+  have hz : max z 0 ≤ c.ν / 64 := max_le hzν (by positivity)
   refine tsum_operationWeight_le
-    (S := fun W ↦ ENNReal.ofReal (Real.exp (z * W.2.size)) * (A W + R W))
-    (fun W hW ↦ productionSize_le_of_transport ?_ (href W hW) (hsub W hW)) ?_
+    (S := fun W ↦ ENNReal.ofReal (Real.exp (max z 0 * W.2.size)) * (A W + R W))
+    (fun W hW ↦ productionSize_le_of_transport ?_ (href W hW) ?_) ?_
   · rw [ENNReal.one_le_ofReal, Real.one_le_exp_iff]
-    exact mul_nonneg hz W.2.size_nonneg
+    exact mul_nonneg (le_max_right _ _) W.2.size_nonneg
+  · intro x hx
+    obtain ⟨Y, T, heq, hY, hT⟩ := hsub W hW x hx
+    refine ⟨Y, T, heq, hY, hT.trans (mul_le_mul' ?_ le_rfl)⟩
+    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) W.2.size_nonneg))
   rw [ENNReal.ofReal_mul (by positivity)]
   refine le_trans ?_ (mul_le_mul' le_rfl hsum)
   rw [← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun W ↦ ?_
   by_cases hW : W ∈ P
   · rw [Set.indicator_of_mem hW, Set.indicator_of_mem hW]
-    exact TermGroup.operationWeight_exp_mul_le c hΛ (fun W ↦ A W + R W) W hu hzν
+    exact TermGroup.operationWeight_exp_mul_le c hΛ (fun W ↦ A W + R W) W hu hz
       (hP W hW).1 (hP W hW).2
   · rw [Set.indicator_of_notMem hW]
     exact zero_le
 
 /-- Both bounds of [WL] `eq:species-production` at a traversal or cube, allowing the flat
-transport to cost `e^{zσ}`. We assume the raw sum of `A + R` with weight `e^{7νσ/4}`, the
-geometry on `P`, and the insertion, reference and transport estimates (expected from the
-proof of Supplement `prop:operation-groups`(iv)). We also assume the interaction bound of
-`def:dressed-loop`, the ordinary estimates outside `P` and smallness after subtraction
-(expected from [WL] `cor:production-bound` and `lem:cross-wrapping`(i)). The factor two in
-`hB` already accounts for subtraction. -/
+transport to cost `e^{zσ}` for any `z ≤ ν/64`. We assume the bound on the sum of `A + R` with
+weight `e^{7νσ/4}` before subtraction, the geometry on `P`, and the insertion, reference and
+transport estimates (expected from the proof of Supplement `prop:operation-groups`(iv)).
+We also assume the interaction bound of `def:dressed-loop`, the ordinary estimates outside
+`P` and smallness after subtraction (expected from [WL] `cor:production-bound` and
+`lem:cross-wrapping`(i)). The factor two in `hB` already accounts for subtraction. -/
 theorem speciesProduction_le_of_transport
     (c : DressedLoopConstants Λ) (F : DressedLoopForm t γ (d := d))
     (p : (κ × ℕ) ⊕ (C.pi k t.label.ord_le).Idx) (P : Set (TermGroup C γ t.label.ord_le))
     (b νx : ℝ) (D : ℕ∞)
     (A R : TermGroup C γ t.label.ord_le → ℝ≥0∞) (z B : ℝ)
-    (hΛ : 0 < Λ) (hb : 0 ≤ b) (hz : 0 ≤ z) (hzν : z ≤ c.ν / 64)
+    (hΛ : 0 < Λ) (hb : 0 ≤ b) (hzν : z ≤ c.ν / 64)
     (hB : 2 * (64 * unitConstant Λ / c.ν *
       Real.exp (13 / 8 * extentRate c.ν Λ * (3 * boxConstant + 1)) * B) ≤ b / 2)
     (hν : νx ≤ min (extentRate c.ν Λ) (c.ν / (2 * unitConstant Λ)))
@@ -168,8 +180,8 @@ theorem speciesProduction_le_of_transport
     (∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p}.indicator (F.productionWeight c) W) ≤
       ENNReal.ofReal (2 * b * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
   refine speciesProduction_le_of_productionSize c F p P b νx D _ hΛ hb hB hν hc hD hP ?_ hx hw
-  exact tsum_operationWeight_le_of_transport c F P A R (unitConstant Λ) z B hΛ
-    (unitConstant_pos hΛ).le hz hzν (fun W hW ↦ ⟨(hP W hW).2.2.2.1, hext W hW⟩) href hsub hsum
+  exact tsum_operationWeight_le_of_transport c F P A R (unitConstant Λ) z B hΛ hzν
+    (fun W hW ↦ ⟨(hP W hW).2.2.2.1, hext W hW⟩) href hsub hsum
 
 end DressedLoopForm
 

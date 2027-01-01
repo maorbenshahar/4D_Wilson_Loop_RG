@@ -138,12 +138,14 @@ theorem exists_isSmallArgumentAt_A (hGc : IsClosed G.mats) (hν : ν.IsLinearisi
   obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_hasShiftedBounds hG hGc hν
   obtain ⟨c₄, hc₄, H₄⟩ := exists_unshiftA_shiftedArgument_eq hG hGc hν
   obtain ⟨c₅, hc₅, C₅, hC₅, H₅⟩ := exists_sourceNorm_sourceMap_le hG ν
-  refine ⟨min (min c₁ (c₂ / 3)) (min (min c₃ c₄) (min c₅ 1)), by positivity,
+  have hθ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ (c₂ / 3)) (min (min c₃ c₄) (min c₅ (min 1 (averageThreshold G hGc ν.L)))),
+    by positivity,
     2 * C₂ + 2 * (Real.sqrt N * C₂) + C₃ + 2 * (|ν.Bs| * C₃) + C₅, by positivity,
     fun T hT Yc σ s hs him A' hA' hle ↦ ?_⟩
-  obtain ⟨⟨hT₁, hT₂⟩, ⟨hT₃, hT₄⟩, hT₅, -⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by
+  obtain ⟨⟨hT₁, hT₂⟩, ⟨-, hT₄⟩, hT₅, -, hT₆⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ ∧ _ := by
     simpa only [le_min_iff] using hT
-  obtain ⟨⟨hle₁, hle₂⟩, ⟨hle₃, hle₄⟩, -, hle₆⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ := by
+  obtain ⟨⟨hle₁, hle₂⟩, ⟨hle₃, hle₄⟩, -, hle₆, -⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ ∧ _ ∧ _ := by
     simpa only [le_min_iff] using hle
   have hα := T.α_nonneg
   have hγ := T.γ_nonneg
@@ -178,7 +180,7 @@ theorem exists_isSmallArgumentAt_A (hGc : IsClosed G.mats) (hν : ν.IsLinearisi
     exact mul_le_of_le_one_left hu₀ (hu.trans hle₆)
   have q₅ := mul_le_mul_of_nonneg_left (by linarith : T.γ ≤ δ) hC₅
   exact (H₂ T Yc σ s hs H hmem (by linarith)).isSmallArgumentAt hs
-    (H₃ T (by linarith) Yc σ s hs A' hA'c (hu.trans hle₃)) hC₃
+    (H₃ T (T.hasSmallPlaquettes_of_α_le (by linarith)) Yc σ s hs A' hA'c (hu.trans hle₃)) hC₃
     (H₄ T (by linarith) Yc σ s hs A' hA'c (hu.trans hle₄))
     (by linarith) (by linarith) (by linarith) (by linarith) (hsrc.trans (by linarith))
 

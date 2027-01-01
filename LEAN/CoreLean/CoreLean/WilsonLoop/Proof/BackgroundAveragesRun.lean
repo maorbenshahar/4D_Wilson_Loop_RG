@@ -24,18 +24,22 @@ the term, and `χ_i ≠ 0` there.  These hold where the integrand does not vanis
 term is positive at `V*_i`.  By induction on `i` one term is continuous on the region
 `TubeSetting.topReach`, which contains `V*_i`, and positive at the averages `V*_i` of all flat
 backgrounds of the orders `m ≥ i`: a step carries the positivity at the fields `V^{(i)}` of a set of
-block fields to the set (`ChainRunSetting.hasCommonPositiveTop_succ`), and the field `V^{(i)}` of
-`V*_{i+1}` is `V*_i` (`HistoryTests.IsFlatBackground.torusReference_averages`).
+block fields to the set (`ChainRunSetting.exists_isCommonPositiveTopAt_succ`), and the field
+`V^{(i)}` of `V*_{i+1}` is `V*_i` (`HistoryTests.IsFlatBackground.torusReference_averages`).
 
 ## Main definitions
 
 * `ParameterConstants.ChainRunSetting.flatAverages`: the averages of the order `j` of all flat
   backgrounds of the orders `m ≥ j`.
+* `ParameterConstants.ChainRunSetting.IsPositiveAtFlatAverages`: a flat term continuous on
+  `topReach j` and positive on `flatAverages j`.
 * `ParameterConstants.ChainRunSetting.TestedField.HasBackgroundAverages`: the assertions of the
   lemma for a field of a term.
 
 ## Main statements
 
+* `ChainRunSetting.IsPositiveAtFlatAverages.exists_child`: such a term is the origin of one of the
+  next order.
 * `ChainRunSetting.hasCommonPositiveTop_flatAverages`: one flat term of `ϱ^h_j` is positive on
   `flatAverages j`.
 * `ChainRunSetting.hasContinuousPositiveTopTerm_of_isFlatBackground`: a flat term of `ϱ^h_i` is
@@ -114,30 +118,52 @@ def flatAverages (j : ℕ) : Set (GField G (Z.setting.cubeSystem.cellNum j)) :=
       (Data.averages Z.runData.c.historyTests.cubeTest.hr U m) ≠ 0 ∧
     Data.averages Z.runData.c.historyTests.cubeTest.hr U j = V}
 
+variable {Z} in
+/-- **A flat term positive at the averages of all later flat backgrounds** ([WL]
+`lem:background-averages`): the term `i` of `ϱ^h_j` is without large-field regions and, in its
+block coordinate, continuous on `topReach j` and positive on `flatAverages j`. -/
+def IsPositiveAtFlatAverages {j : ℕ} (hj : j ≤ Z.k) (i : (Z.density j hj).Index) : Prop :=
+  (Z.density j hj).IsCommonPositiveTopAt hj
+    (Z.setting.topReach Z.runData Z.run.β Z.run.x j hj) (Z.flatAverages j) i
+
 variable [ConnectedSpace G.carrier]
+
+variable {Z} in
+/-- **A flat term positive at the averages of all later flat backgrounds has a child of the same
+kind** ([WL] `lem:background-averages`, `eq:carried-step`; Core `lem:step-term`): the field
+`V^{(j)}` of `V*_{j+1}` is `V*_j`, so that the step carries the positivity on `flatAverages j` to
+`flatAverages (j + 1)`. -/
+theorem IsPositiveAtFlatAverages.exists_child {j : ℕ} {hj : j + 1 ≤ Z.k}
+    {i : (Z.density j (Nat.le_of_succ_le hj)).Index}
+    (hi : IsPositiveAtFlatAverages (Nat.le_of_succ_le hj) i) :
+    ∃ p, Z.parent hj p = i ∧ Z.HasFlatFreshTerm hj p ∧ IsPositiveAtFlatAverages hj p := by
+  have hS := (Z.isStepNumbers j hj).minimiserSetting
+  have hO := Z.isRunData.isOldTestsConstants
+  refine Z.exists_isCommonPositiveTopAt_succ hj _ ?_
+    (Density.IsCommonPositiveTopAt.mono hi subset_rfl ?_)
+  · rintro _ ⟨m, hm, ε, U, hjm, h, hχ, rfl⟩
+    rw [h.torusReference_averages hS hjm, h.labelTest_eq_one hS hO hχ hjm]
+    exact ⟨h.regionTest_ne_zero hS hO hχ hjm,
+      h.continuousAt_regionTest hS hO hχ (Nat.le_of_succ_le hjm) _, one_ne_zero,
+      averages_mem_topReach_of_isFlatBackground Z hm h hχ (Nat.le_of_succ_le hjm)⟩
+  · rintro _ ⟨_, ⟨m, hm, ε, U, hjm, h, hχ, rfl⟩, rfl⟩
+    exact ⟨m, hm, ε, U, Nat.le_of_succ_le hjm, h, hχ, (h.torusReference_averages hS hjm).symm⟩
 
 /-- **One flat term is positive at the averages of all flat backgrounds of the later orders**
 ([WL] `lem:background-averages`; Core `lem:step-term`): at every order `j ≤ k` a single term of
 `ϱ^h_j` without large-field regions is, in its block coordinate, continuous on `topReach j` and
 positive on `flatAverages j`.  By induction on `j`: the term of `ϱ₀` is positive at every field,
-and the field `V^{(j)}` of `V*_{j+1}` is `V*_j`, so that the step carries the positivity on
-`flatAverages j` to `flatAverages (j + 1)`. -/
+and the step carries the property to a term made from the given one
+(`IsPositiveAtFlatAverages.exists_child`). -/
 theorem hasCommonPositiveTop_flatAverages (j : ℕ) (hj : j ≤ Z.k) :
     (Z.density j hj).HasCommonPositiveTop hj
       (Z.setting.topReach Z.runData Z.run.β Z.run.x j hj) (Z.flatAverages j) := by
   induction j with
   | zero => exact Density.hasCommonPositiveTop_initial _ _ _ _
   | succ j ih =>
-    have hS := (Z.isStepNumbers j hj).minimiserSetting
-    have hO := Z.isRunData.isOldTestsConstants
-    refine Z.hasCommonPositiveTop_succ hj _ ?_ ((ih (Nat.le_of_succ_le hj)).mono subset_rfl ?_)
-    · rintro _ ⟨m, hm, ε, U, hjm, h, hχ, rfl⟩
-      rw [h.torusReference_averages hS hjm, h.labelTest_eq_one hS hO hχ hjm]
-      exact ⟨h.regionTest_ne_zero hS hO hχ hjm,
-        h.continuousAt_regionTest hS hO hχ (Nat.le_of_succ_le hjm) _, one_ne_zero,
-        averages_mem_topReach_of_isFlatBackground Z hm h hχ (Nat.le_of_succ_le hjm)⟩
-    · rintro _ ⟨_, ⟨m, hm, ε, U, hjm, h, hχ, rfl⟩, rfl⟩
-      exact ⟨m, hm, ε, U, Nat.le_of_succ_le hjm, h, hχ, (h.torusReference_averages hS hjm).symm⟩
+    have ⟨_, hi⟩ := ih (Nat.le_of_succ_le hj)
+    have ⟨p, _, _, hp⟩ := IsPositiveAtFlatAverages.exists_child (hj := hj) hi
+    exact ⟨p, hp⟩
 
 end CommonIndex
 

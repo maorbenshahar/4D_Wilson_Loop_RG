@@ -105,9 +105,11 @@ private theorem exists_plaqBoundHS_moved (hGc : IsClosed G.mats) :
   obtain ⟨c₁, hc₁, H₁⟩ := exists_plaqBoundHS_averageMap hG ν hGc
   obtain ⟨c₂, hc₂, C₂, -, H₂⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
   have hI := incrementConstant_pos N
-  refine ⟨min (min c₁ c₂) (min 1 (c₁ / incrementConstant N)), by positivity,
-    2 * (1 + incrementConstant N), by positivity, fun T Yc σ s hs X hX hle ↦ ?_⟩
-  obtain ⟨⟨hle₁, hle₂⟩, hle₃, hle₄⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have hθ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ (min c₂ (averageThreshold G hGc ν.L))) (min 1 (c₁ / incrementConstant N)),
+    by positivity, 2 * (1 + incrementConstant N), by positivity, fun T Yc σ s hs X hX hle ↦ ?_⟩
+  obtain ⟨⟨hle₁, hle₂, hle₀⟩, hle₃, hle₄⟩ : (_ ∧ _ ∧ _) ∧ _ ∧ _ := by
+    simpa only [le_min_iff] using hle
   rw [le_div_iff₀' hI] at hle₄
   have hα := T.α_nonneg
   have hr := T.normB_nonneg X
@@ -125,7 +127,8 @@ private theorem exists_plaqBoundHS_moved (hGc : IsClosed G.mats) :
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
   have hb (κ z) (hz : RetainedUnit.PlaqBond μ μ' y κ z) : MovedAverageAt (h := hS T.A)
       (m := T.A.mT) (k := T.A.k) G T.quadB.U (a0 T.shift.fine) T.spacing X κ z C₂ C₂ := by
-    refine H₂ T (by linarith) X ((T.landauValueNorm_le_normB X).trans (by linarith)) κ z
+    refine H₂ T (T.hasSmallPlaquettes_of_α_le (by linarith)) X
+      ((T.landauValueNorm_le_normB X).trans (by linarith)) κ z
       (hs.boxR_subset_of_mem_bondsOf (hx.mem_bondsOf_of_plaqBond ?_))
     simp only [RetainedUnit.PlaqBond, ← Site.cast_add_unit, Site.cast_inj]
     exact hz
@@ -152,32 +155,33 @@ theorem exists_isSmallMovedField (hGc : IsClosed G.mats) :
   obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_movedAverageAt_of_landauValueNorm_le hG ν hGc
   obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ :=
     exists_firstMovedField_mem_lieC_and_norm_le_of_bondsOf hG ν hGc
-  obtain ⟨c₄, hc₄, H₄⟩ := exists_quadA_mem_carrier_of_boxR hG ν hGc
+  have hθ := averageThreshold_pos G hGc ν.L
   have hN := Real.sqrt_nonneg N
-  refine ⟨min (min c₁ c₂) (min (min c₃ c₄) (1 / (4 * C₃ + 1))), by positivity,
-    C₁ + 3 * Real.sqrt N * C₁ + 4 * C₃, by positivity, fun T Yc σ s hs X hX hle ↦ ?_⟩
+  refine ⟨min (min c₁ c₂) (min (min c₃ (averageThreshold G hGc ν.L)) (1 / (4 * C₃ + 1))),
+    by positivity, C₁ + 3 * Real.sqrt N * C₁ + 4 * C₃, by positivity, fun T Yc σ s hs X hX hle ↦ ?_⟩
   obtain ⟨⟨hle₁, hle₂⟩, ⟨hle₃, hle₄⟩, hle₅⟩ : (_ ∧ _) ∧ (_ ∧ _) ∧ _ := by
     simpa only [le_min_iff] using hle
   rw [le_div_iff₀ (by positivity)] at hle₅
   have hα := T.α_nonneg
   have hr := T.normB_nonneg X
   have hu := T.landauValueNorm_le_normB X
+  have hP₀ : T.HasSmallPlaquettes hGc := T.hasSmallPlaquettes_of_α_le (by linarith)
   obtain ⟨hP, hW⟩ := H₁ T Yc σ s hs X hX hle₁
   set δ := T.α + T.normB X
   have hδ : 0 ≤ δ := by positivity
   have hU (μ x) (hx : x ∈ bondsOf (T.sitesA Yc σ) μ) : T.quadA.U μ x ∈ G.carrier := by
     obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
-    exact H₄ T (by linarith) μ y (hs.boxR_subset_of_mem_bondsOf hx)
+    exact hP₀.quadA_mem_carrier_of_boxR μ y (hs.boxR_subset_of_mem_bondsOf hx)
   have hY (μ x) (hx : x ∈ bondsOf (T.sitesA Yc σ) μ) : T.spacing * ‖firstMovedField
       (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine) X μ x‖ ≤ C₃ * δ :=
-    (H₃ T (by linarith) Yc σ s hs X (hu.trans (by linarith)) μ x hx).2.trans
+    (H₃ T hP₀ Yc σ s hs X (hu.trans (by linarith)) μ x hx).2.trans
       (mul_le_mul_of_nonneg_left (hu.trans (by simp only [δ]; linarith)) hC₃)
   have h₁ : C₁ * δ ≤ (C₁ + 3 * Real.sqrt N * C₁ + 4 * C₃) * δ :=
     mul_le_mul_of_nonneg_right (by nlinarith [mul_nonneg hN hC₁]) hδ
   refine ⟨hU, fun μ x hx ↦ ?_, fun μ x hx ↦ (hY μ x hx).trans ?_, hP.mono subset_rfl ?_,
     hW.mono subset_rfl ?_, fun μ μ' x hx ↦ ?_⟩
   · obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
-    exact ((H₂ T (by linarith) X (hu.trans (by linarith)) μ y
+    exact ((H₂ T hP₀ X (hu.trans (by linarith)) μ y
       (hs.boxR_subset_of_mem_bondsOf hx)).real hX).1
   · exact mul_le_mul_of_nonneg_right (by nlinarith [mul_nonneg hN hC₁]) hδ
   · exact mul_le_mul_of_nonneg_right h₁ (sq_nonneg _)
@@ -214,11 +218,13 @@ theorem exists_linearise_and_unshiftA_shiftedArgument_eq (hGc : IsClosed G.mats)
   have ha₃ := T₀.a₃_pos
   obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasShiftedBounds hG hGc hν
   obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, -, -, hrow, hfor⟩ := hν.out
-  refine ⟨min (min c₁ 1) (ν.a₃ / (C₁ + 1)), by positivity, fun T hT Yc σ s hs A' hA' hle ↦ ?_⟩
-  obtain ⟨⟨hT₁, -⟩, -⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hT
-  obtain ⟨⟨hle₁, hle₂⟩, hle₃⟩ : (_ ∧ _) ∧ _ := by simpa only [le_min_iff] using hle
+  have hθ := averageThreshold_pos G hGc ν.L
+  refine ⟨min (min c₁ 1) (min (ν.a₃ / (C₁ + 1)) (averageThreshold G hGc ν.L)), by positivity,
+    fun T hT Yc σ s hs A' hA' hle ↦ ?_⟩
+  obtain ⟨-, -, hT₁⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨⟨hle₁, hle₂⟩, hle₃, -⟩ : (_ ∧ _) ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
   rw [le_div_iff₀ (by positivity)] at hle₃
-  have h := H₁ T hT₁ Yc σ s hs A' hA' hle₁
+  have h := H₁ T (T.hasSmallPlaquettes_of_α_le hT₁) Yc σ s hs A' hA' hle₁
   set r := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
   have hr : 0 ≤ r := landauValueNorm_nonneg _ (fun _ ↦ zero_le_one) _ _
   obtain ⟨X₀, hX₀, heq, hle₀⟩ := T.exists_mem_lieC_eqOn_bondsOf Yc σ h.argument_mem

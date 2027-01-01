@@ -14,8 +14,8 @@ source of run B at a site of run A only within `5a₀` of the site.  The current
 
 * `MultiscaleAverages.Q2step_apply_congr`, `MultiscaleAverages.QpStep_apply_congr`: the averages of
   `2`-forms and of `0`-forms read their argument on a box.
-* `MultiscaleAverages.firstFormLiftT_eq`: the transposed lift between the finest lattices of the two
-  runs is `straightLiftT`.
+* `MultiscaleAverages.firstFormLiftT_eq`, `MultiscaleAverages.firstFormLiftT_apply_cast`: the
+  transposed lift between the finest lattices of the two runs is `straightLiftT`.
 * `SeqDom.IsLocalShift.sourceMap_congr`: the locality of `Π`.
 * `WalkLocal.retainedTripleSource_congr`, `WalkLocal.retainedTripleCompress_congr`: the locality of
   the current of a source and of the compression to a set.
@@ -94,6 +94,15 @@ theorem firstFormLiftT_eq (U : Config N (nn h m (k + 1) 0)) (p : Form1 N (nn h m
   · simp [firstFormLift]
   · exact (pairForm1_cast_cast (nn_succ_succ h m k 0) _ (straightLiftT U _ ⊤ p) B).symm
 
+/-- `𝓛ᵀ` at a site of run A is the transposed lift of one step at the corresponding site (Supplement
+`lem:form-lift`(iv)). -/
+theorem firstFormLiftT_apply_cast (U : Config N (nn h m (k + 1) 0))
+    (p : Form1 N (nn h m (k + 1) 0)) (μ : Fin 4) (y : Site (nn h m (k + 1) 1)) :
+    firstFormLiftT U p μ (y.cast (nn_succ_succ h m k 0)) =
+      straightLiftT U (Nat.succ_pos k) ⊤ p μ y := by
+  rw [firstFormLiftT_eq]
+  exact Form1.cast_apply_cast (nn_succ_succ h m k 0) (straightLiftT U (Nat.succ_pos k) ⊤ p) μ y
+
 /-- `Q^{(2)}_1` at a site of run A reads the `2`-form within `5h` of the site. -/
 theorem firstQ2_apply_congr (U : Config N (nn h m (k + 1) 0)) {F F' : Form2 N (nn h m (k + 1) 0)}
     {μ ν : Fin 4} {y : Site (nn h m (k + 1) 1)}
@@ -120,10 +129,8 @@ theorem firstFormLiftT_apply_congr (U : Config N (nn h m (k + 1) 0))
     (hp : ∀ κ b, dinf b (up h m (k + 1) 0 y) ≤ 9 * h + 3 → p κ b = p' κ b) (μ : Fin 4) :
     firstFormLiftT U p μ (y.cast (nn_succ_succ h m k 0)) =
       firstFormLiftT U p' μ (y.cast (nn_succ_succ h m k 0)) := by
-  rw [firstFormLiftT_eq, firstFormLiftT_eq]
-  have e (A : Form1 N (nn h m (k + 1) 1)) : Form1.castₗ (nn_succ_succ h m k 0) A μ
-      (y.cast (nn_succ_succ h m k 0)) = A μ y := Form1.cast_apply_cast (nn_succ_succ h m k 0) A μ y
-  exact (e _).trans ((straightLiftT_congr_form _ U y hp μ).trans (e _).symm)
+  rw [firstFormLiftT_apply_cast, firstFormLiftT_apply_cast]
+  exact straightLiftT_congr_form _ U y hp μ
 
 end MultiscaleAverages
 

@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
+public import CoreLean.WilsonLoop.Proof.EndpointInduction
 
 /-!
 # Production transferred from the flat witness — [WL] `prop:old-regions`(ii)
@@ -15,8 +15,8 @@ regular groups are among the groups of `ℓ₀`, with the same data, and satisfy
 
 ## Main statements
 
-* `InductiveStepData.HasNewFlatRegularPart.tsum_mul_madeWeight_le`: the production of the regular
-  groups of a form with a flat witness at the new step is bounded as in the run.
+* `ChainRunSetting.HasEndpointFlatRegularPart.tsum_mul_madeWeight_le`: the production of the regular
+  groups of a form with an endpoint flat witness is bounded as in the run.
 * `InductiveStepData.exists_newForm_iff_flat_and_attached`: the conclusion of the inductive step
   at one new term is the existence of a new form on a flat term, and on the other terms that of a
   new form whose regular part lies in a new form at a flat term.
@@ -25,7 +25,7 @@ regular groups are among the groups of `ℓ₀`, with the same data, and satisfy
 
 ## Implementation notes
 
-`HasNewFlatRegularPart.tsum_mul_madeWeight_le` bounds the multiplier by `e^{ν σ(W)/16}`, the
+`HasEndpointFlatRegularPart.tsum_mul_madeWeight_le` bounds the multiplier by `e^{ν σ(W)/16}`, the
 exponential of `sec:assembly`, and so reads nothing of the form on the term with large-field
 regions but its regular part.
 
@@ -47,40 +47,47 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
 
 /-! ### The two cases of the inductive step -/
 
-namespace ParameterConstants.ChainRunSetting.InductiveStepData
+namespace ParameterConstants.ChainRunSetting
 
-variable {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
+variable {L : ℕ} {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Z : PC.ChainRunSetting G P eMc O Hc}
   {Λstar : ℝ} {γs : StoppingCouplingBound} {c : DressedRunConstants Λstar PC.A₁ PC.p₀} {q : ℕ}
   {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G} {n : ℕ} {h : n + 1 ≤ Z.k}
 
 section
 
-variable {D : Z.InductiveStepData Λstar γs c q E n h} {F : D.NewForm}
+variable {hq : Z.setting.K - q ≤ Z.setting.mT + Z.k} {hG : G.LieInput} {κ₀ : ℂ}
+  {hn : n ≤ Z.k} {i : (Z.density n hn).Index}
+  {F : FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
+    (d := fun j ↦ (E.loops.get j).2.dim)}
 
-/-- **The production of the regular groups of the new term at every step `j ≤ n + 1`** ([WL]
-`prop:old-regions`(ii), `eq:production-clause`): a form with a flat witness at the new step has
+/-- **The production of the regular groups at every step `j ≤ n`** ([WL]
+`prop:old-regions`(ii), `eq:production-clause`): a form with an endpoint flat witness has
 the bounds of the run for its regular groups, for a multiplier at most `e^{ν σ(W)/16}`, the
 exponential which `sec:assembly` fixes at production.  The form itself need not be in the
 strong class. -/
-theorem HasNewFlatRegularPart.tsum_mul_madeWeight_le (hF : D.HasNewFlatRegularPart F)
-    {w : TermGroup Z.setting.cubeSystem (Z.setting.loopPath D.isLevel.le E)
-      D.newTerm.label.ord_le → ℝ≥0∞}
+theorem HasEndpointFlatRegularPart.tsum_mul_madeWeight_le
+    (hF : Z.HasEndpointFlatRegularPart c hq E hG κ₀ n hn i F)
+    {w : TermGroup Z.setting.cubeSystem (Z.setting.loopPath hq E)
+      ((Z.density n hn).term i).label.ord_le → ℝ≥0∞}
     (hw : ∀ W ∈ F.regularGroups, w W ≤ ENNReal.ofReal (Real.exp (c.ν * W.2.size / 16)))
-    (j : ℕ) (hj : j ≤ n + 1) (p) :
+    (j : ℕ) (hj : j ≤ n) (p) :
     ∑' W, (F.regularGroups ∩
-        {W | W.IsMadeAtStep j (hj.trans D.newTerm.label.ord_le) p}).indicator
+        {W | W.IsMadeAtStep j (hj.trans ((Z.density n hn).term i).label.ord_le) p}).indicator
       (fun W ↦ w W * F.madeWeight c.toDressedLoopConstants W) W ≤
         ENNReal.ofReal (Z.setting.runBounds c Z.run.x E j).productionBound := by
-  obtain ⟨i, hi, F₀, hF₀, hreg⟩ := hF
-  refine hreg.tsum_mul_madeWeight_le_productionBound hF₀.isFullyDressed.toIsFullyDressed hi
+  obtain ⟨i₀, hi, F₀, hF₀, hreg⟩ := hF
+  have h₀ := hF₀.isFullyDressedAtEndpoint
+  refine hreg.tsum_mul_madeWeight_le_productionBound h₀.toIsFullyDressed hi
     (fun W hW ↦ ?_) j hj p
-  rw [hF₀.isFullyDressed.hasProductionTheta W (hreg.regularGroups_subset hW).1]
+  rw [h₀.hasProductionTheta W (hreg.regularGroups_subset hW).1]
   exact hw W hW
 
 end
 
-variable (D : Z.InductiveStepData Λstar γs c q E n h)
+namespace InductiveStepData
+
+variable [NeZero L] (D : Z.InductiveStepData Λstar γs c q E n h)
 
 /-- **The two cases of the inductive step at one new term** ([WL] `thm:inductive-step`,
 `prop:old-regions`(ii)).  On a flat term a new form is its own witness, so that only its existence
@@ -100,7 +107,9 @@ theorem exists_newForm_iff_flat_and_attached :
   · obtain ⟨p, hp, F₀, hF₀, F, hF, hreg⟩ := hatt hD
     exact ⟨F, hF, p, hp, F₀, hF₀, hreg⟩
 
-end ParameterConstants.ChainRunSetting.InductiveStepData
+end InductiveStepData
+
+end ParameterConstants.ChainRunSetting
 
 namespace ParameterConstants.TubeSetting
 

@@ -6,7 +6,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
-public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
+public import CoreLean.WilsonLoop.Proof.EndpointInduction
 import CoreLean.WilsonLoop.Proof.InductiveStepNumbers
 import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 import CoreLean.WilsonLoop.Core.ThreeKernelShell
@@ -31,14 +31,14 @@ The setting and the data of the step are in `Proof/InductiveStepData.lean`.
 
 * `ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_beyond` gives the step
   at the densities of the construction. The numerical choices are proved in
-  `exists_inductiveStepNumbers`. The open step is `exists_regroupingCases`.
+  `exists_inductiveStepNumbers`. The open step is `exists_endpointRegrouping`.
 * `ParameterConstants.TubeSetting.exists_isEnsembleFullyDressedAt_of_step` constructs fully
   dressed forms at every step. Forgetting gives `exists_isEnsembleDressedAt_of_step`
   ([WL] `cor:dressed-every-step`).
 
 ## Implementation notes
 
-* The inputs to `exists_regroupingCases` are grouped by source label in
+* The inputs to `exists_endpointRegrouping` are grouped by source label in
   `Proof/DressedLoopStepInputs.lean`, `Proof/DressedLoopStepInputsGroups.lean` and
   `Proof/DressedLoopStepInputsTwoRuns.lean`. Add new `have _ := @…` lines to those groups.
 
@@ -80,6 +80,23 @@ namespace ParameterConstants.TubeSetting
 
 variable {L : ℕ}
 
+/-- The unrestricted version of [WL] `thm:inductive-step` for the endpoint construction.
+The block is arbitrary subject to stage zero, beyond the scope of `sec:assembly`. This
+off-path assertion remains open even with the endpoint invariant. -/
+theorem exists_endpointOutput [NeZero L] [ConnectedSpace G.carrier]
+    (C : PreCouplingConstants L)
+    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λstar : ℝ) (hΛ : 2 ≤ Λstar)
+    (hL : blockingThreshold Λstar ≤ L) :
+    ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
+      MonotoneOn c (Set.Ici 0) ∧
+      ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
+        (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) (q : ℕ)
+        (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
+        (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
+        D.HasEndpointInputs → D.HasEndpointOutput := by
+  sorry
+
 /-- **The unrestricted step.** Stage zero alone goes beyond [WL] `thm:inductive-step`.
 This assertion is neither proved nor refuted. For example, `m = 2` gives no chain run.
 Stage 3 of `app:conditions` chooses the block after the word rate. `boundAndLimit` uses
@@ -106,8 +123,7 @@ For the construction `D.rg` this is its normalisation `κ^{(n+1)}` at the step `
 (`ChainRunSetting.IsInductiveStepSetting.ensembleStepFactor_succ`), and the induction is
 `exists_isEnsembleFullyDressedAt`; the class of [WL] at every step follows by forgetting
 (`exists_isEnsembleDressedAt`), whose docstring discusses the quantifiers and the hypotheses.
-The old and new forms, including their flat witnesses, satisfy
-`FullDressedLoopForm.IsFullyDressedAtEndpoint` with `θ(W) = ν σ(W)/16` for every group `W`.
+The forms and their flat witnesses allow the whole interval of `def:dressed-loop`(i).
 
 **The proof in [WL]** (`sec:inductive-class`), for a term of `𝐑 F_{n+1} T ϱ^h_n`:
 1. the conditions on the constants for small `γ`, `γ_q` (`app:conditions`;
@@ -165,8 +181,8 @@ the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-re
 production and the vanishing of the deviation species at the reference data, which are the strong
 class (`FullDressedLoopForm.IsFullyDressed`), and `prop:old-regions`(ii) at the step `n`, which is
 the flat clause of step 8 (`TubeSetting.HasEnsembleFlatRegularParts`).
-Following `sec:assembly`, we assume the endpoint `θ(W) = ν σ(W)/16` for every group of the old
-forms and their flat witnesses and require it of the new ones (`IsFullyDressedAtEndpoint`).
+For the construction we use the endpoint `θ(W) = ν σ(W)/16` of `sec:assembly` on an internally
+constructed family (`IsInductiveStepSetting.exists_endpointFamily`).
 
 **The normalisation** ([WL] `def:step-factor`, `eq:recover-step`, `sec:normalisation`).
 `def:step-factor` defines `κ_{n+1}(C, χ) = exp(Σ_v N_v(C) m_v + Σ_c z_{v_c,w_c})` with coefficients
@@ -202,19 +218,22 @@ theorem exists_isFullyDressedLoop_newLoop [NeZero L] [ConnectedSpace G.carrier]
         (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)
         (h : n + 1 ≤ Z.k) (D : Z.InductiveStepData Λstar γs (c E.repConst) q E n h),
         ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F := by
-  sorry
+  obtain ⟨γs, c, hmono, hs⟩ := exists_endpointOutput C hC P eMc O Hc Λstar hΛ hL
+  refine ⟨γs, c, hmono, ?_⟩
+  filter_upwards [hs] with γ hs hγ Z q E n h D
+  exact D.exists_newForm_of_endpoint (hs hγ Z q E)
 
 /-- The remaining claim of [WL] `thm:inductive-step`, `sec:assembly`. At the reserve of
 `app:constants`(b), choose one family with positive `C_ρ` at zero and one stopping bound
-for the four cases of regrouping, at all steps with the prescribed densities. The old and new
-forms, with their flat witnesses, are in `IsFullyDressedAtEndpoint` (`θ(W) = ν σ(W)/16` for every
-group `W`). -/
-theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
+for regrouping, at all steps with the prescribed densities. The construction keeps the endpoint
+choice on the forms and their flat witnesses. On a flat new term its own form suffices as flat
+witness, both with and without the operation. -/
+theorem exists_endpointRegrouping [NeZero L] [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallWLConstantsBeyond G L fun P _ C e O H K ↦
       ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
         InductiveStepAt C P e O H Λ (· = K) (inductiveFamily C T)
-          (RegroupingCases C P e O H Λ) := by
+          (fun D ↦ D.HasEndpointInputs → D.HasEndpointRegrouping) := by
   -- The dressed loop at a new term — [WL] `thm:inductive-step`.
   have _ := @dressedLoopStepInputs_runs
   have _ := @dressedLoopStepInputs_groups
@@ -248,9 +267,21 @@ theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
   obtain ⟨f, hf⟩ := exists_inductiveStepNumbers (G := G) Λ hΛ hL
   sorry
 
+/-- The four cases of [WL] `sec:assembly` for arbitrary old witnesses, by induction with
+the endpoint choice at the same thresholds. -/
+theorem exists_regroupingCases [NeZero L] [ConnectedSpace G.carrier]
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallWLConstantsBeyond G L fun P _ C e O H K ↦
+      ∃ T : InductiveThresholds Λ (1 / (1.2 * 10 ^ 6 * Λ)), 0 < T.amplitudeAt .rho 0 ∧
+        InductiveStepAt C P e O H Λ (· = K) (inductiveFamily C T)
+          (RegroupingCases C P e O H Λ) := by
+  refine (exists_endpointRegrouping (G := G) Λ hΛ hL).mono ?_
+  rintro P _ C e O H K - ⟨T, hT, hs⟩
+  exact ⟨T, hT, hs.regroupingCases_of_endpoint⟩
+
 /-- [WL] `thm:inductive-step`, `app:conditions`. The numerical choices for
 `eq:count-conditions` and Core `def:block-size` are proved in `exists_inductiveStepNumbers`.
-The common family and the four cases remain open in `exists_regroupingCases`. The supremum
+The common family and the four cases remain open in `exists_endpointRegrouping`. The supremum
 of the two construction thresholds enforces both choices together. The proof of the four
 regrouping cases does not yet use the chosen word rate. -/
 theorem hasInductiveStepChoices [NeZero L] [ConnectedSpace G.carrier]
