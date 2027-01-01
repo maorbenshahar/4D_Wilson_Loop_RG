@@ -4345,6 +4345,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunProductDefect
+public import CoreLean.WilsonLoop.Core.TwoRunQuadraticDefect
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
