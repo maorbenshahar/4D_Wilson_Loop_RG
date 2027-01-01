@@ -370,7 +370,8 @@ theorem exists_isFlatGauge (hGc : IsClosed G.mats) :
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ x₀, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x₀) p ≤ 4 * T.spacing) →
         ∃ u, T.IsFlatGauge x₀ (3 * T.spacing) (C * T.α) u := by
-  obtain ⟨c₁, hc₁, HG⟩ := exists_quadA_mem_carrier_of_boxR hG ν hGc
+  obtain ⟨c₁, hc₁, HG⟩ : ∃ c₁ > 0, ∀ T : TwoRunStep hG ν, T.α ≤ c₁ → T.HasSmallPlaquettes hGc :=
+    ⟨_, averageThreshold_pos G hGc ν.L, fun T ↦ T.hasSmallPlaquettes_of_α_le⟩
   refine ⟨min c₁ (1 / (1024 * (24 * (Real.sqrt N + 1)))), by positivity, 960 * Real.sqrt N,
     by positivity, fun T hT Yc σ s hs x₀ ⟨p, hp, hd⟩ ↦ ?_⟩
   obtain ⟨hT₁, hT₂⟩ := le_min_iff.1 hT
@@ -406,7 +407,7 @@ theorem exists_isFlatGauge (hGc : IsClosed G.mats) :
     have hmem : T.quadA.U κ x ∈ G.carrier := by
       obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
       rw [fineBase_cast] at hball
-      refine HG T hT₁ κ y fun z hz ↦ hY z (hball ?_)
+      refine (HG T hT₁).quadA_mem_carrier_of_boxR κ y fun z hz ↦ hY z (hball ?_)
       rw [hL]
       exact mem_siteBox_of_mem_boxR_union_cPlus (ν := κ) (Or.inl hz)
     refine ⟨G.carrier.mul_mem (G.carrier.mul_mem (hu _) hmem) (G.carrier.inv_mem (hu _)), ?_⟩
