@@ -18,6 +18,8 @@ agrees with it near the domain `D` of the cut-off.
 
 ## Main statements
 
+* `MultiscaleAverages.Qstep_congr_of_inBoxB`: the average at a bond reads the field in the box of
+  the bond.
 * `MultiscaleAverages.Qstep_congr_of_collar`, `Q2stepT_interiorPlaq_congr`,
   `QstepT_restrictOn_congr`: the averages and their transposes, cut to `D`, read the field in the
   collar of `D`.
@@ -72,16 +74,24 @@ theorem dinf_le_of_mem_plaqBox_up {y : Site (nn h m k (j + 1))} {z : Site (nn h 
 variable {U U' : Config N (nn h m k j)} {Y : Finset (Site (nn h m k j))}
   {D : Set (Site (nn h m k (j + 1)))}
 
+/-- **`Q(U)A` at the bond `c` from `y` in the direction `κ`** (Core `eq:linear-part`) reads `U` on
+the bonds of the box `B(c₋) ∪ B(c₊)` (`RelativeAverage.InBoxB`) only
+(Core `prop:relative-average`(i)). -/
+theorem Qstep_congr_of_inBoxB (hn : 4 * h + 2 ≤ nn h m k j) (hU : EqOnBondsIn Y U U')
+    {y : Site (nn h m k (j + 1))} {κ : Fin 4}
+    (hY : ∀ z, InBoxB (up h m k j y) h κ z → z ∈ Y) (A : Form1 N (nn h m k j)) :
+    Qstep h m k j U A κ y = Qstep h m k j U' A κ y := by
+  rw [Qstep_apply, Qstep_apply]
+  exact Qlin_congr hn (fun ρ z hz ↦ hU (ρ, z) (mem_bondsIn.2 ⟨hY _ hz.1, hY _ hz.2⟩))
+    fun _ _ _ ↦ rfl
+
 /-- **`Q(U)A` at a bond from `y`** (Core `prop:relative-average`(i)) reads `U` in the collar
 of `y`. -/
 theorem Qstep_congr_of_collar (hn : 4 * h + 2 ≤ nn h m k j) (hU : EqOnBondsIn Y U U')
     {y : Site (nn h m k (j + 1))} (hY : ∀ x, dinf x (up h m k j y) ≤ 6 * (2 * h + 1) → x ∈ Y)
     (A : Form1 N (nn h m k j)) (κ : Fin 4) :
-    Qstep h m k j U A κ y = Qstep h m k j U' A κ y := by
-  rw [Qstep_apply, Qstep_apply]
-  refine Qlin_congr hn (fun ρ z hz ↦ hU (ρ, z) (mem_bondsIn.2 ⟨?_, ?_⟩)) fun _ _ _ ↦ rfl
-  · exact hY z ((dinf_le_of_inBoxB_up hz.1).trans (by omega))
-  · exact hY _ ((dinf_le_of_inBoxB_up hz.2).trans (by omega))
+    Qstep h m k j U A κ y = Qstep h m k j U' A κ y :=
+  Qstep_congr_of_inBoxB hn hU (fun z hz ↦ hY z ((dinf_le_of_inBoxB_up hz).trans (by omega))) A
 
 variable (hY : ∀ y ∈ D, ∀ x, dinf x (up h m k j y) ≤ 6 * (2 * h + 1) → x ∈ Y)
 include hY
