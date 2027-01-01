@@ -8,6 +8,7 @@ public import CoreLean.WilsonLoop.Cluster.ClusterGas
 public import CoreLean.WilsonLoop.Cluster.ContactInteraction
 public import CoreLean.WilsonLoop.Cluster.EdgeTreeCount
 public import CoreLean.WilsonLoop.Cluster.Expansion
+public import CoreLean.WilsonLoop.Cluster.FamilySplit
 public import CoreLean.WilsonLoop.Cluster.HardCoreGas
 public import CoreLean.WilsonLoop.Cluster.LimitGas
 public import CoreLean.WilsonLoop.Cluster.MergeClasses
