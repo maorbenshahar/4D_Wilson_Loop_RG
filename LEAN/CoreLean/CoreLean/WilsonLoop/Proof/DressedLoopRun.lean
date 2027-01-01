@@ -10,6 +10,7 @@ public import CoreLean.WilsonLoop.Proof.TorusMargin
 public import CoreLean.WilsonLoop.Core.InitialDensity
 public import CoreLean.WilsonLoop.Core.MovedPairAnalytic
 public import CoreLean.WilsonLoop.Statement
+import CoreLean.WilsonLoop.Proof.ObservableCast
 
 /-!
 # Dressed loops along the run — [WL] `thm:inductive-step`, `cor:dressed-every-step`
@@ -446,10 +447,8 @@ def ensembleObservable (V : GField G (S.cubeSystem.cellNum 0)) : ℂ :=
 
 omit [CompactSpace G.carrier] [NeZero N] in
 /-- The ensemble observable of [WL] `eq:ensemble-observable` is continuous in the fine field. -/
-theorem continuous_ensembleObservable {N L : ℕ} {G : GaugeGroup N} {PC : ParameterConstants L}
-    (S : PC.TubeSetting) {j₀ : ℕ} (hj : j₀ ≤ S.mT + S.k)
-    (E : Ensemble (S.cubeSystem.cellNum j₀) G) : Continuous (S.ensembleObservable hj E) :=
-  (E.continuous_observable _).comp (GField.continuous_cast _)
+theorem continuous_ensembleObservable : Continuous (S.ensembleObservable hj E) :=
+  E.continuous_castObservable _ (S.cellNum_zero_eq_pow_mul hj)
 
 omit [CompactSpace G.carrier] [NeZero N] in
 theorem measurable_ensembleObservable : Measurable (S.ensembleObservable hj E) :=
