@@ -385,6 +385,7 @@ public import CoreLean.WilsonLoop.Core.BoundaryFieldFrame
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSame
 public import CoreLean.WilsonLoop.Core.BoundaryFieldSecond
 public import CoreLean.WilsonLoop.Core.BoundaryFieldThird
+public import CoreLean.WilsonLoop.Core.BoundaryFieldWide
 public import CoreLean.WilsonLoop.Core.BoundaryGeometry
 public import CoreLean.WilsonLoop.Core.BoundaryIdentity
 public import CoreLean.WilsonLoop.Core.BoundaryInvariance
@@ -679,6 +680,7 @@ public import CoreLean.WilsonLoop.Core.ChainCutRegular
 public import CoreLean.WilsonLoop.Core.ChainCutRegularData
 public import CoreLean.WilsonLoop.Core.ChainCutSource
 public import CoreLean.WilsonLoop.Core.ChainCutTrivial
+public import CoreLean.WilsonLoop.Core.ChainCutoffBounds
 public import CoreLean.WilsonLoop.Core.ChainCutoffs
 public import CoreLean.WilsonLoop.Core.ChainDomainChange
 public import CoreLean.WilsonLoop.Core.ChainDomainStages
@@ -871,6 +873,7 @@ public import CoreLean.WilsonLoop.Core.ComparisonRegionAction
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.ComplexAverageGauge
 public import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
+public import CoreLean.WilsonLoop.Core.ComplexAveragesOne
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiser
 public import CoreLean.WilsonLoop.Core.ComplexAxialMinimiserReal
 public import CoreLean.WilsonLoop.Core.ComplexComparison
@@ -1674,6 +1677,9 @@ public import CoreLean.WilsonLoop.Core.GaussianNormalisationReparam
 public import CoreLean.WilsonLoop.Core.GaussianNormalisationSetting
 public import CoreLean.WilsonLoop.Core.GaussianTotal
 public import CoreLean.WilsonLoop.Core.GluedBoxes
+public import CoreLean.WilsonLoop.Core.GluedConfigAverages
+public import CoreLean.WilsonLoop.Core.GluedConfigOperation
+public import CoreLean.WilsonLoop.Core.GluedConfigRows
 public import CoreLean.WilsonLoop.Core.GluedFamily
 public import CoreLean.WilsonLoop.Core.GluedFamilyForms
 public import CoreLean.WilsonLoop.Core.GluedFamilyPair
@@ -1686,6 +1692,8 @@ public import CoreLean.WilsonLoop.Core.GluedNearAtPair
 public import CoreLean.WilsonLoop.Core.GluedPair
 public import CoreLean.WilsonLoop.Core.GluedPairArgument
 public import CoreLean.WilsonLoop.Core.GluedPairField
+public import CoreLean.WilsonLoop.Core.GluedPairFrame
+public import CoreLean.WilsonLoop.Core.GluedPairSource
 public import CoreLean.WilsonLoop.Core.GluedSecondEntry
 public import CoreLean.WilsonLoop.Core.GluedSidesNear
 public import CoreLean.WilsonLoop.Core.GradientAverage
@@ -1782,6 +1790,7 @@ public import CoreLean.WilsonLoop.Core.InnerAtBackground
 public import CoreLean.WilsonLoop.Core.InnerBackground
 public import CoreLean.WilsonLoop.Core.InnerCentre
 public import CoreLean.WilsonLoop.Core.InnerCentreReal
+public import CoreLean.WilsonLoop.Core.InnerConfigOfRegular
 public import CoreLean.WilsonLoop.Core.InnerCutoff
 public import CoreLean.WilsonLoop.Core.InnerExponent
 public import CoreLean.WilsonLoop.Core.InnerFamily
@@ -1878,6 +1887,7 @@ public import CoreLean.WilsonLoop.Core.LabelDataComplexLast
 public import CoreLean.WilsonLoop.Core.LabelDataComplexStep
 public import CoreLean.WilsonLoop.Core.LabelDataGauge
 public import CoreLean.WilsonLoop.Core.LabelDataLastStage
+public import CoreLean.WilsonLoop.Core.LabelDataMoves
 public import CoreLean.WilsonLoop.Core.LabelDataNearRealPair
 public import CoreLean.WilsonLoop.Core.LabelDataNewBackground
 public import CoreLean.WilsonLoop.Core.LabelDataOrders
@@ -2746,6 +2756,7 @@ public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
+public import CoreLean.WilsonLoop.Core.OperationSecondCharts
 public import CoreLean.WilsonLoop.Core.OperationSecondField
 public import CoreLean.WilsonLoop.Core.OperationSecondLink
 public import CoreLean.WilsonLoop.Core.OperationSeedConditions
@@ -3014,6 +3025,8 @@ public import CoreLean.WilsonLoop.Core.PrincipalConstraintAnalytic
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintClose
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintDilation
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintLocality
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintMoveFamily
+public import CoreLean.WilsonLoop.Core.PrincipalConstraintMoves
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintNearOne
 public import CoreLean.WilsonLoop.Core.PrincipalConstraintTranslation
 public import CoreLean.WilsonLoop.Core.ProblemLatticeSymm
@@ -4061,6 +4074,8 @@ public import CoreLean.WilsonLoop.Core.ThirdCentreTransition
 public import CoreLean.WilsonLoop.Core.ThirdConfigDomains
 public import CoreLean.WilsonLoop.Core.ThirdConfigRegular
 public import CoreLean.WilsonLoop.Core.ThirdConstraintClose
+public import CoreLean.WilsonLoop.Core.ThirdConstraintMoves
+public import CoreLean.WilsonLoop.Core.ThirdConstraintOperation
 public import CoreLean.WilsonLoop.Core.ThirdExcessFamily
 public import CoreLean.WilsonLoop.Core.ThirdGluedGauge
 public import CoreLean.WilsonLoop.Core.ThirdGluedOuter
