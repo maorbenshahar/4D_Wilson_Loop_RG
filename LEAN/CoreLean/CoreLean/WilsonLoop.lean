@@ -6005,6 +6005,7 @@ public import CoreLean.WilsonLoop.Proof.WilsonTailPairRuns
 public import CoreLean.WilsonLoop.Proof.WilsonTailRuns
 public import CoreLean.WilsonLoop.Proof.WordCurrentRep
 public import CoreLean.WilsonLoop.Proof.WordProductionDomain
+public import CoreLean.WilsonLoop.Proof.WordRateChoice
 public import CoreLean.WilsonLoop.Proof.YoungLoopRate
 public import CoreLean.WilsonLoop.RGConstruction
 public import CoreLean.WilsonLoop.Sanity.Gauge
