@@ -339,10 +339,12 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   obtain ⟨Θ, hΘ⟩ :=
     (exists_eventually_hasStoppingTermEstimates_of_hasDensities G hsimple Λstar L hΛ hOdd hL).and
       (exists_eventually_hasTwoRunTermBounds_of_hasDensities G hsimple Λstar L hΛ hOdd hL)
-  filter_upwards [exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL Θ,
-    hΘ] with P ⟨T, hex⟩ hest
+  obtain ⟨Km, -, hKm⟩ :=
+    exists_isWLConstruction_hasDensities_of_window G hsimple Λstar L hΛ hOdd hL
+  filter_upwards [hKm Θ, hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
-  obtain ⟨K, hK⟩ := hex CW hCW hwin
+  obtain ⟨K, aStar, -, hK⟩ := hex CW hCW hwin
+  replace hK := hK.mono fun _ ↦ And.left
   -- the estimates at the stopping step, then the bounds on two runs, below the least of the bounds
   have h := (hK.and_of_forall fun C hC eMc O Hc hc ↦
     (hest T C hC eMc O Hc K hc.1 hc.2).1).and_of_forall fun C hC eMc O Hc hc ↦

@@ -31,6 +31,10 @@ estimates combine by one lemma each.
   construction every choice of the constants with the stage 0 inequalities and the conditions of
   `app:conditions` beyond `Θ` has the property `R`.
 
+* `RunData.HasFixedNumbers`, `ZeroCouplingSetting.WLConstruction.HasFixedNumbers`: the factor `K_m`
+  of the second threshold and the constant `a_⋆` of the operations are given numbers.  An estimate
+  whose constants depend on them takes this as a premise.
+
 ## Main statements
 
 * `ZeroCouplingSetting.ForallWLConstructionsBelow.and`: two properties of every construction
@@ -60,7 +64,7 @@ estimates combine by one lemma each.
 
 open Filter
 
-open scoped Topology
+open scoped NNReal Topology
 
 namespace CoreLean
 
@@ -68,9 +72,35 @@ namespace WilsonLoop
 
 variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : ℕ}
 
+/-! ### The numbers fixed before the coupling -/
+
+/-- **The run data have the factor `K_m` of the second threshold and the constant `a_⋆` of the
+operations, at every order** (Core `def:step-regions`(vi), `eq:a-star`). The sources fix both
+numbers before `γ` ([WL] `app:constants`; Core `sec:labels`), and constants of the estimates depend
+on them. -/
+structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G) (Km : ℝ≥0) (aStar : ℝ) :
+    Prop where
+  /-- The factor of the second threshold is `K_m`. -/
+  Km_eq : 𝔇.Km = Km
+  /-- The constant of the operation of every order is `a_⋆`. -/
+  aStar_eq : ∀ j, (𝔇.op j).aStar = aStar
+
+/-- Run data with prescribed numbers of the run and of the operations, as
+`PreCouplingConstants.eventually_exists_isWLRun` gives them, have the two fixed numbers. -/
+theorem RunData.HasRunNumbers.hasFixedNumbers {C : CubeSystem} {𝔇 : RunData C G} {R : RunNumbers}
+    {Km : ℝ≥0} {M₀ aStar : ℝ} (h : 𝔇.HasRunNumbers R) (hR : R.Km = Km)
+    (hop : 𝔇.c.HasOperationNumbers M₀ aStar) : 𝔇.HasFixedNumbers Km aStar :=
+  ⟨h.Km_eq.trans hR, fun j ↦ (hop j).2⟩
+
 namespace ZeroCouplingSetting
 
 variable [NeZero L]
+
+/-- The run data of the construction have the numbers `K_m` and `a_⋆` on every tube setting
+([WL] `app:constants`; Core `def:step-regions`(vi), `eq:a-star`). -/
+def WLConstruction.HasFixedNumbers {P : ZeroCouplingSetting G L} {T : TermConstants}
+    (w : P.WLConstruction T) (Km : ℝ≥0) (aStar : ℝ) : Prop :=
+  ∀ S, (w.runFamily.runData S).HasFixedNumbers Km aStar
 
 /-- **Every construction of [WL] with given constants, a small bound `γ_♯` and the property `R`
 has the property `Q`** ([WL] `app:constants`, `sec:cauchy-proof`): there is a bound `γ_♯¹` on the
