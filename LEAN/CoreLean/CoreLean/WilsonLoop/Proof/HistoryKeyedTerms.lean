@@ -42,6 +42,22 @@ namespace CoreLean.WilsonLoop
 
 variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
 
+/-- The birth `b(X)` and the history volume `P(X)` of a component ([WL] `eq:young-old`,
+`eq:history-quantities`), the two numbers of its history which the estimates read. -/
+@[ext]
+structure HistoryCounts where
+  /-- The birth `b(X)`, an order within the run. -/
+  birth : ℕ
+  /-- The history volume `P(X)`. -/
+  volume : ℕ
+
+/-- The birth and the history volume of a set of sites in a history of regions
+([WL] `eq:history-quantities`). -/
+@[simps]
+def RegionHistory.counts (R : RegionHistory C n) (X : Finset (Site C.size)) : HistoryCounts where
+  birth := R.birthScale X
+  volume := R.historyVolume X
+
 namespace Density
 
 variable (ϱ : Density C G n) (hn : n ≤ C.k)
@@ -52,14 +68,13 @@ structure HistoryKey where
   /-- The key projects to a label of the density. -/
   label : ϱ.labels
   /-- Birth and volume on components, extended by zero elsewhere by `historyKey`. -/
-  counts : Finset (C.pi n hn).Idx → ℕ × ℕ
+  counts : Finset (C.pi n hn).Idx → HistoryCounts
 
 /-- The key of a label with a specified history ([WL] `eq:history-quantities`). -/
 def historyKey (ℓ : ϱ.labels) (R : RegionHistory C n) : ϱ.HistoryKey hn where
   label := ℓ
   counts X := if X ∈ ℓ.1.largeComponents then
-    (R.birthScale ((C.pi n hn).unionSites X), R.historyVolume ((C.pi n hn).unionSites X))
-    else 0
+    R.counts ((C.pi n hn).unionSites X) else ⟨0, 0⟩
 
 @[simp]
 theorem historyKey_label (ℓ : ϱ.labels) (R : RegionHistory C n) :
@@ -70,8 +85,7 @@ and Supplement `S-def:matched-terms`(iii). -/
 @[simp]
 theorem historyKey_counts (ℓ : ϱ.labels) (R : RegionHistory C n)
     {X : Finset (C.pi n hn).Idx} (hX : X ∈ ℓ.1.largeComponents) :
-    (ϱ.historyKey hn ℓ R).counts X =
-      (R.birthScale ((C.pi n hn).unionSites X), R.historyVolume ((C.pi n hn).unionSites X)) :=
+    (ϱ.historyKey hn ℓ R).counts X = R.counts ((C.pi n hn).unionSites X) :=
   ite_eq_left hX
 
 /-- The keys of the terms together with the key of `ℓ₀` ([WL] `sec:identity`). -/
@@ -125,7 +139,7 @@ theorem exists_regions_historyKey
     (h : ∀ i, (ϱ.term i).label.toRegionHistory.Dominates (R i)) (k : ϱ.historyKeys hn R) :
     ∃ r : RegionHistory C n, k.1.label.1.toRegionHistory.Dominates r ∧
       ∀ X ∈ k.1.label.1.largeComponents, k.1.counts X =
-        (r.birthScale ((C.pi n hn).unionSites X), r.historyVolume ((C.pi n hn).unionSites X)) := by
+        r.counts ((C.pi n hn).unionSites X) := by
   rcases k with ⟨k, rfl | ⟨i, rfl⟩⟩
   · exact ⟨(Label.top C n hn).toRegionHistory, fun _ ↦ Finset.Subset.rfl,
       fun _ hX ↦ ϱ.historyKey_counts hn (ϱ.trivialTerm hn) _ hX⟩
@@ -146,12 +160,12 @@ end Density
 /-- Form a component history from birth and volume data realised by regions containing
 the label's regions ([WL] `eq:history-quantities`, `cor:unmatched-old`). -/
 def StoppingTerms.ComponentHistory.ofRegions {W : ℂ} {L : ℕ} (T : StoppingTerms W L n)
-    (counts : ∀ ℓ, T.Component ℓ → ℕ × ℕ)
+    (counts : ∀ ℓ, T.Component ℓ → HistoryCounts)
     (h : ∀ ℓ, ∃ R : RegionHistory T.cubeSystem n, (T.label ℓ).toRegionHistory.Dominates R ∧
-      ∀ X : T.Component ℓ, counts ℓ X = (R.birthScale X.sites, R.historyVolume X.sites)) :
+      ∀ X : T.Component ℓ, counts ℓ X = R.counts X.sites) :
     T.ComponentHistory where
-  birth ℓ X := (counts ℓ X).1
-  volume ℓ X := (counts ℓ X).2
+  birth ℓ X := (counts ℓ X).birth
+  volume ℓ X := (counts ℓ X).volume
   one_le_birth ℓ X := by
     obtain ⟨R, -, he⟩ := h ℓ
     rw [he X]

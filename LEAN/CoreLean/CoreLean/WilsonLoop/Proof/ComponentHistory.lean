@@ -178,6 +178,22 @@ def castStep {K'' : ℕ} (h : K' = K'') : (T.castStep h).ComponentHistory := by
 theorem castStep_rfl : H.castStep rfl = H :=
   rfl
 
+/-- The bound of the dressed loops with the volumes of a history, at an equal step. -/
+@[simp]
+theorem dressedLoopBoundWith_castStep_iff {K'' : ℕ} (h : K' = K'') {B Cw : ℝ} :
+    (T.castStep h).DressedLoopBoundWith (H.castStep h).volume B Cw ↔
+      T.DressedLoopBoundWith H.volume B Cw := by
+  subst h
+  rfl
+
+/-- `prop:large-field-weight` with the volumes of a history, at an equal step. -/
+@[simp]
+theorem largeFieldWeightWith_castStep_iff {K'' : ℕ} (h : K' = K'') {Bh δ : ℝ} :
+    (T.castStep h).LargeFieldWeightWith (H.castStep h).volume Bh δ ↔
+      T.LargeFieldWeightWith H.volume Bh δ := by
+  subst h
+  rfl
+
 /-! #### Young terms and history factors -/
 
 /-- A term is *young at the order `j`* if all its components are born at the orders `≥ j`
@@ -301,6 +317,11 @@ structure PreservesHistory (HA : A.ComponentHistory) (HB : B.ComponentHistory) :
 variable {M} {HA : A.ComponentHistory} {HB : B.ComponentHistory}
 
 namespace PreservesHistory
+
+/-- A matching which keeps the histories keeps them when the runs are divided by constants. -/
+theorem smulMeasure (h : M.PreservesHistory HA HB) {cA cB : ℝ≥0} (hA : cA ≠ 0) (hB : cB ≠ 0) :
+    (M.smulMeasure hA hB).PreservesHistory (HA.smulMeasure cA hA) (HB.smulMeasure cB hB) :=
+  ⟨h.birth_eq, h.volume_eq⟩
 
 variable (h : M.PreservesHistory HA HB) (hC : A.cubeSystem.IsShift B.cubeSystem)
 include h hC

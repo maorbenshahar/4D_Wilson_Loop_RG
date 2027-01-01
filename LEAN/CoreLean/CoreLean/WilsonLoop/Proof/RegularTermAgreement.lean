@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ClassAgreement
 public import CoreLean.WilsonLoop.Core.CoverGridMap
+public import CoreLean.WilsonLoop.Proof.DomainSeqCover
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
 
 /-!
@@ -306,13 +307,8 @@ variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {a b : ℕ}
 /-- The reference sequence of a run on a larger cover covers that on a smaller one: the
 periods of the tori of [WL] `lem:infinite-volume` differ by the factor `L ^ (b - a)`. -/
 theorem isCover_of_le (R : (S.cover a).HistoryRun G) (R' : (S.cover b).HistoryRun G)
-    (hab : a ≤ b) : IsCover R.Φ.D₀.toSeqDom R'.Φ.D₀.toSeqDom (b - a) where
-  hL := rfl
-  hk := rfl
-  hmM := rfl
-  hmT := by
-    change S.mT + b = S.mT + a + (b - a)
-    omega
+    (hab : a ≤ b) : IsCover R.Φ.D₀.toSeqDom R'.Φ.D₀.toSeqDom (b - a) :=
+  S.cubeSystem.isCover_onTorus (a := a) (b := b) R.Φ.D₀ R'.Φ.D₀ hab
 
 /-- Core `eq:small-domain-agreement` for the fresh first families on any two ordered covers
 at the common radii ([WL] `lem:infinite-volume`(ii)). Matching steps and agreement at
@@ -356,7 +352,8 @@ theorem MatchingStep.agreeOnSmallDomains {L : ℕ} {PC : ParameterConstants L}
     {R' : (S.cover (m + 1)).HistoryRun G} {hj : j < S.k}
     (w : R.MatchingStep R' hj) (ha : R.Agree R' j hj.le) :
     AgreeOnSmallDomains (S := R.Φ.D₀.toSeqDom) (S' := R'.Φ.D₀.toSeqDom) (d := 1)
-      ⟨rfl, rfl, rfl, rfl⟩ R.Φ.Q₀ R'.Φ.Q₀ (j + 1) R.Φ.c.ᾱ₀ R.Φ.c.ᾱ₁
+      (S.cubeSystem.isCover_onTorus_succ (a := m) R.Φ.D₀ R'.Φ.D₀)
+      R.Φ.Q₀ R'.Φ.Q₀ (j + 1) R.Φ.c.ᾱ₀ R.Φ.c.ᾱ₁
       (regularTermFamily R.Φ.D₀ (R.run.fresh j hj).density.couplings.E (j + 1))
       (regularTermFamily R'.Φ.D₀ (R'.run.fresh j hj).density.couplings.E (j + 1)) := by
   simpa only [Nat.add_sub_cancel_left] using

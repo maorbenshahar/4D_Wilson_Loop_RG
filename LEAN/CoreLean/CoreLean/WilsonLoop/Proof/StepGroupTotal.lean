@@ -91,7 +91,7 @@ variable (hk F P) in
 /-- The groups of [WL] `def:groups-of-step` which consist of a single old member and nothing else,
 the groups excluded from `eq:size-bound-new`. -/
 def singles : Set (StepGroup hk F P) :=
-  {A | ∃ W, A.constituents = {.inl (.inl W)}}
+  {A | A.IsSingleMember}
 
 /-- A sum over the groups with a single old member is at most the sum over the old groups
 ([WL] `thm:size-bound`, the convergence): the member determines the group. -/
@@ -100,7 +100,7 @@ theorem tsum_singles_le_tsum_groups {p : StepGroup hk F P → ℝ≥0∞}
     (hp : ∀ (A : StepGroup hk F P) W, A.constituents = {.inl (.inl W)} → p A ≤ q W) :
     ∑' A, (singles hk F P).indicator p A ≤ ∑' W, F.groups.indicator q W := by
   rw [← _root_.tsum_subtype]
-  choose W hW using fun A : singles hk F P ↦ A.2
+  choose W hW using fun A : singles hk F P ↦ A.1.isSingleMember_iff.mp A.2
   have hinj : Function.Injective W := fun A A' h ↦
     Subtype.ext (StepGroup.ext ((hW A).trans (h ▸ (hW A').symm)))
   refine (tsum_le_tsum fun A ↦ ?_).trans

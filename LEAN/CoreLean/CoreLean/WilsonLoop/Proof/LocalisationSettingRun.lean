@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.NewDataConstant
+import CoreLean.WilsonLoop.Core.StepLocalisationZero
 public import CoreLean.WilsonLoop.Proof.BackgroundAverages
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.CommonTopStep
@@ -21,6 +22,8 @@ file proves both for the steps which a run makes from its terms without large-fi
 
 * `HistoryTests.StepIdentitySetting.isLocalisationSetting_fibreStep`: the localisation setting at
   a fibre of Core `thm:step-identity` on the torus, for a small constant `ε'` of the new data.
+* `HistoryTests.StepIdentitySetting.exists_isLocalisationField_fibreStep_zero`: at the order `0` the
+  field of the localisation expansion exists at every fibre, for every region `Ω₁`.
 * `PreCouplingConstants.eventually_isLocalisationSetting_fibreStep`: for small `γ` it holds at all
   such fibres of the tests of a run with `ε̂ ≤ max {ε_n, δ̄_n}`.
 * `PreCouplingConstants.eventually_isLocalisationSetting_stepData`: in particular for the step data
@@ -37,9 +40,12 @@ file proves both for the steps which a run makes from its terms without large-fi
 
 ## Implementation notes
 
-At the order `0` the data `V₀` are regular on `Ω₁^∼` only (Core `lem:old-tests`(i)), so the setting
-on the torus is stated for `Ω₁ = 𝕋`.  The step to a term without large-field regions has this region
-at every order.
+At the order `0` the data `V₀` are regular on `Ω₁^∼` only (Core `lem:old-tests`(i)), while
+`BoundaryChangeStep.IsLocalisationSetting` asks for data regular on the torus, so the setting is
+stated for `Ω₁ = 𝕋`.  What [WL] uses at the order `0` is the field of the expansion itself ("The
+step from order zero").  It needs the data on `Ω₁^∼` only, so
+`StepIdentitySetting.exists_isLocalisationField_fibreStep_zero` gives it for every region `Ω₁`, at
+any coupling.  The step to a term without large-field regions has the region `𝕋` at every order.
 
 The constants `D` and `c` of the setting are numbers fixed before `γ`, and the numbers `K` of Core
 `thm:minimiser` are free, since those of the run are only equal to the given ones as a pair with the
@@ -117,6 +123,33 @@ theorem HistoryTests.StepIdentitySetting.isLocalisationSetting_fibreStep {C : Cu
   isBlockSize := hD
   M_mul_le := hM
   le_mul_exp := hc
+
+/-- **`ε' ≤ a^v_1` in the setting of Core `thm:step-identity`**
+(`MinimiserConstants.IsC₈Choice.newDataConstant_le_a₁v`): the constant of the regularity of the new
+data is at most the number `a^v_1` of the tests. -/
+theorem HistoryTests.StepIdentitySetting.newDataConstant_le_a₁v {C : CubeSystem}
+    {H : HistoryTests C G} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    (T : H.StepIdentitySetting O K hr hG eMc ℓ hk) :
+    H.newDataConstant T.ε ≤ H.cubeTest.a₁v :=
+  (T.isOldTestsConstants.isC₈Choice.newDataConstant_le_a₁v T.minimiserSetting.L_eq
+    T.hyp.numbers (T.oldTestsParams default)).trans_eq T.minimiserSetting.a₁v_eq.symm
+
+/-- **The field of the localisation expansion at a fibre of a step of order zero**, for every region
+`Ω₁` of the step ([WL] `sec:localisation-expansion`, "The step from order zero"; Core
+`lem:old-tests`(i)): the label is without large-field regions and the block field lies in `𝒲`, so
+that `V₀` is regular on the support `Ω₁^∼` of the step.  The radii `ε > 0` and `εᵣ` are free, and
+the constant `C_𝐇` is at least `2e^{κ₁}`. -/
+theorem HistoryTests.StepIdentitySetting.exists_isLocalisationField_fibreStep_zero {C : CubeSystem}
+    {H : HistoryTests C G} {O : OldTestsConstants} {K : MinimiserConstants G r L}
+    {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ} {ℓ : Label C 0} {hk : 0 < C.k}
+    (T : H.StepIdentitySetting O K hr hG eMc ℓ hk) (hℓ : ℓ.NoLargeFields) {σ : ℓ.StepChoice hk}
+    {w : (ℓ.stepCoordinateSets T.hLR σ.region).coarse → G.carrier}
+    {Vout : ℓ.stepOutBonds σ.region → G.carrier} (hw : w ∈ T.regularSet σ.region Vout)
+    {κ₁ ε εᵣ CH : ℝ} (hκ₁ : 1 ≤ κ₁) (hε : 0 < ε) (hCH : 2 * Real.exp κ₁ ≤ CH) :
+    ∃ F, (T.fibreStep σ w Vout).IsLocalisationField (Real.exp κ₁) ε εᵣ CH F :=
+  BoundaryChangeStep.exists_isLocalisationField_zero_of_isRegularData T.minimiserSetting hℓ
+    T.newDataConstant_le_a₁v (T.oldTestsNewRegular_fibreField σ hw).isRegularData hκ₁ hε hCH
 
 /-! ### The setting for small `γ` -/
 
@@ -205,7 +238,8 @@ end PreCouplingConstants
 /-- **The background of a step is that of the new label at the new data** (Core `def:density`(i) at
 the order `n + 1`, `lem:support`, `thm:step-identity`; [WL] `prop:step-identity`), where the block
 field lies in `𝒲` and the support of the step contains the set `W⁺` of the new label: both minimise
-the action for the same data. -/
+the action for the same data.  This is `CoreTerm.backgroundField_stepTermData` reversed, with its
+hypothesis `ε' ≤ a^v_1` proved from the constants of the tests. -/
 theorem CoreTerm.background_fieldStep_eq {C : CubeSystem} {n : ℕ}
     {t : CoreTerm C G n} {c : DensityConstants C G} {f : t.ComponentForm} {O : OldTestsConstants}
     {K : MinimiserConstants G r L} {hr : G.IsLogRadius r} {hG : G.LieInput} {eMc : ℕ}
@@ -216,12 +250,8 @@ theorem CoreTerm.background_fieldStep_eq {C : CubeSystem} {n : ℕ}
     (hy : stepTermW y ∈ (T.componentFibre hT f (stepTermFibre y)).regularSet Ω (stepTermVout y)) :
     (fieldStep hT y).background =
       (stepLabel T Ω R Λ).backgroundField c.cubeTest c.historyTests.𝔱
-        (t.stepTermData c f T Ω R Λ y) := by
-  refine (backgroundField_stepTermData (hT := hT) hW ?_ hy).symm
-  refine (T.isOldTestsConstants.isC₈Choice.newDataConstant_le_a₁v T.minimiserSetting.L_eq
-    T.hyp.numbers (T.oldTestsParams (.ofCascade Ω R Λ))).trans_eq ?_
-  change _ = c.historyTests.cubeTest.a₁v
-  rw [T.minimiserSetting.cubeTest_eq]; rfl
+        (t.stepTermData c f T Ω R Λ y) :=
+  (backgroundField_stepTermData (hT := hT) hW T.newDataConstant_le_a₁v hy).symm
 
 /-- **The fields of a flat fresh term at a block field of the support** (Core `def:r-operation`;
 [WL] `eq:carried-step`): if the fresh term of a term of `𝐑 F T ϱ` is without large-field regions,
@@ -347,13 +377,14 @@ theorem RunData.HasPreCouplingNumbers.forall_fibreStep {C : CubeSystem} {𝔇 : 
 /-- **The moved pairs at the steps of the run lie in the production neighbourhoods** ([WL]
 `lem:word-expansion`, `eq:production-space`, `prop:step-identity`): this is
 `exists_eventually_mapsToProductionNbhds_fibreStep` at the step data of the run, where its
-hypotheses on the setting and on the background hold.  Fix localisation numbers `LP` with the shift
-bounds, a rate `κ₁ ≥ 1` with the block size `M ≥ M_*(κ₁)`, and class constants `c₀` with
-`β_d ≤ 1 / 2`.  For small `g`, every field of the support of a term of `ϱ^h_{n+1}` which, with its
-term of origin, is without large-field regions has a field `y` of the step from the term of origin
-with the same background and the same block field, which lies in `𝒲`.  One field `F` of the
-localisation expansion at `y` has the moved pairs of every fluctuation in the domain of integration
-in the production neighbourhoods of all members. -/
+hypotheses on the setting and on the background hold. Assume `L ≥ 49`, exponents of stage zero and
+`M = L^m` with `m ≥ m₀`, where `m₀` depends on `L` and the group only. Fix localisation numbers
+`LP` with the shift bounds, a rate `κ₁ ≥ 1` with the block size `M ≥ M_*(κ₁)`, and class constants
+`c₀` with `β_d ≤ 1 / 2`. For small `g`, every field of the support of a term of `ϱ^h_{n+1}` which,
+with its term of origin, is without large-field regions has a field `y` of the step from the term
+of origin with the same background and the same block field, which lies in `𝒲`. One field `F` of
+the localisation expansion at `y` has the moved pairs of every fluctuation in the domain of
+integration in the production neighbourhoods of all members. -/
 theorem PreCouplingConstants.exists_eventually_mapsToProductionNbhds_stepData.{v} [NeZero L]
     [ConnectedSpace G.carrier] (hL : 49 ≤ L) :
     ∃ m₀ : ℕ, ∀ (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
