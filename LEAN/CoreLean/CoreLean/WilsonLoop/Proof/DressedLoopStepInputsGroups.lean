@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 import CoreLean.WilsonLoop.Proof.TransportDescent
+import CoreLean.WilsonLoop.Proof.TransportFlatSubtraction
 import CoreLean.WilsonLoop.Proof.TransportTensorGauge
 import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 import CoreLean.WilsonLoop.Proof.VacuumClusterSums
@@ -123,6 +124,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_insertions : True := by
   have _ := @IsCovariantInsertion.existsUnique_flatScalar.{0}
   have _ := @IsCovariantInsertion.exists_flatSubtraction.{0}
   have _ := @PairOn.HolomorphicOn.sub_smul.{0}
+  -- For one interval and the transport of the pair itself, `π(𝐔(I_W))`: one function of the links
+  -- has the covariance, the holomorphy, the flat value and the bound, for `Y_W` on the sets
+  -- `eq:production-space`, whose links are in the Zariski closure of `G`.
+  have _ := @InsertionGroup.exists_flatSubtraction_transport.{0}
+  have _ := @UnitaryRep.prod_map_val_eq_apply_hol
+  have _ := @PairOn.MemComplexified.val_mem_zariskiClosure
   have _ := @InsertionGroup.prodSize_le.{0, 0, 0, 0, 0}
   -- `eq:group-product`: the transports between the factors of a contraction cost `e^{a r n(W)}`,
   -- each traversal once; along all the intervals this bounds the subtracted transport.
