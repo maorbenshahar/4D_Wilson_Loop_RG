@@ -40,6 +40,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
+import CoreLean.WilsonLoop.Core.ParameterRemainderRows
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
 import CoreLean.WilsonLoop.Core.MovedFamilyInterface
@@ -316,6 +317,9 @@ theorem twoRunInputs_two_run_linearising : True := by
   -- Read the data and transport the remainder equation to the retained rows of run A.
   have _ := @TwoRunStep.rowsA_rowsOf
   have _ := @TwoRunStep.shiftedLinearise_eq_remainder
+  -- Use the same row bounds in both runs and test the Lie condition on the corrected rows.
+  have _ := @ParameterFamilies.exists_remainder_rows_of_isDefinedAt
+  have _ := @TwoRunStep.rowsOf_firstRemainderB_mem_lieC_iff
   -- The concrete identity: `𝖣^A(A'') = ν^B - Q^A r₁` and `T^A(A'') = Y(T^B(A'))`, and the averaged
   -- field as a form on `Z(σ)`, for the residual of `prop:two-run-parameter-fields`.
   have _ := @TwoRunStep.linearise_unshift_shiftedArgument_of_remainder
