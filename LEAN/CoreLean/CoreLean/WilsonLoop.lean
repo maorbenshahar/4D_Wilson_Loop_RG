@@ -3734,6 +3734,7 @@ public import CoreLean.WilsonLoop.Core.StraightFaceLift
 public import CoreLean.WilsonLoop.Core.StraightLiftBounds
 public import CoreLean.WilsonLoop.Core.StraightLiftComplement
 public import CoreLean.WilsonLoop.Core.StraightLiftConfig
+public import CoreLean.WilsonLoop.Core.StraightLiftGauge
 public import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 public import CoreLean.WilsonLoop.Core.StraightLiftLocality
 public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
