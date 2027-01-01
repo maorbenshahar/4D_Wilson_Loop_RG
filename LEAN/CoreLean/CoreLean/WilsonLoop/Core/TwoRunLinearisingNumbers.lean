@@ -56,7 +56,7 @@ choice of constants for the rows of Core `lem:constraint-remainder`. -/
 structure IsLinearising {N : ℕ} [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
     (ν : TwoRunNumbers) : Prop where
   /-- The same threshold and row constants apply to the chosen numbers and to the estimates. -/
-  out : ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧
+  out : ∃ c ε C₂ C₃ C_Q C_K : ℝ, 0 < ε ∧ 0 ≤ C₂ ∧ 0 ≤ C₃ ∧ 0 ≤ C_Q ∧ 0 ≤ C_K ∧
     ParameterFamilies.HasRemainderRows hG ν.L c ε C₂ C₃ C_Q C_K ∧ ν.IsLinearisingFor N c ε C₂ C₃
 
 end CoreLean.WilsonLoop.TwoRunNumbers

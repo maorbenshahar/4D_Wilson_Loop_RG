@@ -118,7 +118,7 @@ theorem exists_twoRunNumbers_isLinearising (hG : G.LieInput) (hGc : IsClosed G.m
           ∃ F : TwoRunFamilies hG Γ,
             F.famA.ExpandsOnWalkConfigs aw ∧ F.famB.ExpandsOnWalkConfigs aw ∧
               ∀ q : TwoRunQuadruple G Γ, q.IsCrossAdmissible → F.IsStepAt q := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hc, hε, hC₂, hC₃, -, -, hrows⟩ :=
+  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, hc, hε, hC₂, hC₃, hCQ, hCK, hrows⟩ :=
     ParameterFamilies.exists_remainder_rows_of_isDefinedAt hG hGc hconn L (by omega)
   obtain ⟨mw₀, H⟩ :=
     exists_twoRunNumbers hG hGc hconn L hL β hβ hβ' c ε C₂ C₃ hc hε hC₂ hC₃
@@ -127,7 +127,7 @@ theorem exists_twoRunNumbers_isLinearising (hG : G.LieInput) (hGc : IsClosed G.m
   refine ⟨C', hC', aw, haw, fun κ hκ ↦ ?_⟩
   obtain ⟨ν, hν, hlin, hsteps⟩ := H κ hκ
   refine ⟨ν, hν, ⟨?_⟩, hsteps⟩
-  refine ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, ?_, hlin⟩
+  refine ⟨c, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, ?_, hlin⟩
   rw [hν.L_eq]
   exact hrows
 
