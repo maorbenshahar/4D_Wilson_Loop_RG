@@ -490,6 +490,12 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @IsRegularAverageSetting.exists_isRegularAverage
   have _ := @RetainedSmallField.holderBoundOn_offDiag_K_of_holder2On_le
   have _ := @RetainedSmallField.holderBoundOn_of_holder0On_le
+  -- `lem:regular-averages`(iii): the differences of the remainders on the domains of a regular
+  -- family, which `exists_regularAverageConstants` uses, from the bounds at a site of `X`.
+  have _ := @exists_regularAverageRemainderBounds
+  have _ := @IsRegularAverageSetting.differentiableAt_firstRemainder
+  have _ := @exists_norm_firstRemainder_le_of_setting
+  have _ := @fieldBounds_of_norm_le
   trivial
 
 /-- Supplement `lem:change-of-base` at the real points of `lem:regular-real-points`.
