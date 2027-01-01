@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrentBound
 public import CoreLean.WilsonLoop.Core.StraightLiftComplement
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
 
 /-!
 # The pulled-back current at the moved gauge field: the third form and the comparison
@@ -298,7 +299,7 @@ theorem exists_changeOfBase_forms [NeZero N] (G : GaugeGroup N) (hG : IsClosed G
         D.Comparison C := by
   obtain ⟨d₁, C₁, hd₁, hC₁, Hs⟩ := exists_defect_size G hG h
   obtain ⟨d₂, hd₂, Hm⟩ := exists_defect_mem G hG h
-  obtain ⟨d₃, C₃, hd₃, hC₃, Hp⟩ := exists_norm_defect_p_le G hG h hβ
+  obtain ⟨d₃, C₃, hd₃, hC₃, Hp⟩ := exists_norm_defect_p_le G hG h (Set.Ioo_subset_Icc_self hβ)
   obtain ⟨d₄, hd₄, Hpm⟩ := exists_defect_p_mem G hG h
   obtain ⟨d₅, _, hd₅, -, Hv⟩ := exists_average_nbhd G hG h
   obtain ⟨c, hc, hct, hc₁, hc₂, hc₃, hc₄, hc₅⟩ :

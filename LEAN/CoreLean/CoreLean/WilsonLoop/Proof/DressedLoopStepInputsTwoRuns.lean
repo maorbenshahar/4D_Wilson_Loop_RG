@@ -11,8 +11,6 @@ import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
 import CoreLean.WilsonLoop.Core.ArtefactIncrementSums
 public import CoreLean.WilsonLoop.Core.CellCancellation
 import CoreLean.WilsonLoop.Core.ChangeOfBase
-import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseMove
-import CoreLean.WilsonLoop.Core.ChangeOfBaseCoarseForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
@@ -91,6 +89,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
@@ -105,6 +104,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 import CoreLean.WilsonLoop.Core.TwoRunScalarGalerkin
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
@@ -127,6 +127,7 @@ import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 import CoreLean.WilsonLoop.Proof.RegularTermAgreement
@@ -148,6 +149,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
+import CoreLean.WilsonLoop.Proof.TwoRunFineAction
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.TwoRunSelection
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
@@ -481,6 +483,16 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `eq:parameter-residual`, and the resulting bound of its norm.
   have _ := @TwoRunStep.residual_eq
   have _ := @TwoRunStep.normA_residual_le
+  -- The real argument, both fixed-point balls and the terms of `eq:parameter-residual`.
+  have _ := @TwoRunStep.IsRealData.fixedPoint_add_lift_mem_lie
+  have _ := @TwoRunStep.IsRealData.norm_lift₀_le
+  have _ := @TwoRunStep.exists_real_shiftedPoint
+  have _ := @TwoRunStep.exists_landauFieldNorm_shiftedArgument_le
+  have _ := @TwoRunStep.exists_normA_shiftError_le_of_shiftedLinearise
+  have _ := @TwoRunStep.quadraticResponseCost_zero
+  have _ := @TwoRunStep.HasCloseOperators.normA_residual_le_add_quadraticResponseCost
+  have _ := @TwoRunStep.exists_averagedField_eq_solutionAt_of_quadratic
+  have _ := @TwoRunStep.exists_averagedField_eq_solutionAt
   -- For `lem:two-run-parameter-operators`, use interpolation on each block in
   -- `lem:two-run-one-cube` (e). For (ii) use the box means of `eq:split-means`, the
   -- exponents of `eq:split-scale` and the metric estimate needed for `eq:split-bounds`.
@@ -518,6 +530,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
   have _ := @TwoRunStep.IsParameter.hasGradientSources
   have _ := @twoRunInputs_gradient_defect
+  have _ := @twoRunInputs_two_run_gradients
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
@@ -908,6 +921,7 @@ Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_change_of_base : True := by
   have _ := @twoRunInputs_moved_families
+  have _ := @twoRunInputs_moved_image
   -- Supply the data from the local bounds at a real point of the family.
   have _ := @ChangeOfBase.exists_data_of_local
   have _ := @exists_changeOfBase
@@ -915,8 +929,6 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:change-of-base-commutator` with errors in both entries, for the estimate of `p_Δ` in (iii).
   have _ := @norm_Ds2_sub_Ds2_expMul_sub_commutator_le
   have _ := @norm_D0_sub_D0_expMul_add_commutator_le
-  -- `lem:change-of-base`(iii): the averaged links and `Y_U(A')` in the local gauge, for `p_Δ`.
-  have _ := @ChangeOfBase.exists_norm_coarseMove_sub_le
   -- `lem:regular-real-points`: the local gauges, parts (i), (ii) and the Schwarz bound of (iv).
   have _ := @pow_three_mul_norm_Ds2_add_D0_sub_expMul_le
   have _ := @ChangeOfBase.exists_localGauge_boxR
@@ -936,9 +948,6 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @MultiscaleAverages.exists_norm_straightLiftT_sub_const_le_on_box
   have _ := @ChangeOfBase.grid_spacing_zero_seq
   have _ := @RetainedSmallField.DivergenceFormsOn.offDiag_on_finset
-  -- `lem:change-of-base`(iii): the coarse forms at the neighbours of a site against the fine values
-  -- at its lift, for the coarse change of transport in `p_Δ`.
-  have _ := @ChangeOfBase.exists_norm_based_sub_le
   -- `lem:regular-real-points`: the sites and the real boxes of the Hölder numbers within `6a₀` of
   -- the sites of `X` lie in `X⁺`.
   have _ := @Lattices.SeqDom.IsLocalShift.siteNbhd_blockCentres_subset_fineSet_plusDomain
@@ -995,7 +1004,7 @@ theorem twoRunInputs_change_of_base : True := by
     @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_eq_siteFactor_of_isRegularFamily
   have _ := @Lattices.SeqDom.IsLocalShift.exists_gauge_twoRunAverage_cfg_of_isRegularFamily
   -- Supplement `lem:change-of-base`(iii), the lift and fine commutator in one local gauge.
-  have _ := @ChangeOfBase.straightLiftT_gauge_of_near
+  have _ := @MultiscaleAverages.straightLiftT_gauge_of_near
   have _ := @ChangeOfBase.Data.norm_fineChange_sub_le
   have _ := @ChangeOfBase.exists_norm_defect_p_le
   trivial

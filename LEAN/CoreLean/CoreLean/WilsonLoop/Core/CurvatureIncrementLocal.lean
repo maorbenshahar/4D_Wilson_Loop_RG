@@ -2,12 +2,14 @@ module
 
 public import CoreLean.CurvatureProduct
 public import CoreLean.RetainedPairGeometry
+public import CoreLean.RetainedUnitCircCompare
 import CoreLean.CubeBall
 import CoreLean.DT4c
 import CoreLean.LR3
 import CoreLean.NearDataPoint
 import CoreLean.SA2e
 import CoreLean.SS4a
+import CoreLean.WilsonLoop.Core.CurvatureAtPlaquette
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 
 /-!
@@ -31,6 +33,8 @@ domain, and the Hölder number of the commutator form.
   `G^c` and the form in `𝔤^c` on the four bonds of the plaquette only.
 * `RetainedSmallField.DivergenceFormsOn.of_form2`: a `2`-form `K` on `X` gives the forms
   `(K, 0, -D*_U K)` of the second entry `0` (`def:local-divergence-form`).
+* `RetainedSmallField.sq_mul_norm_curv_le_of_plaqBoundHS`: the curvature at the small plaquettes of
+  a set.
 * `RetainedSmallField.holderNormOn_le_of_norm_sub_le`: a Hölder number at the scale `j` from the
   transported differences; a quotient over a distance of at least `a₀` loses the factor `a_j/a₀`.
 * `RetainedSmallField.sq_mul_holder2On_commutatorForm_le`: `a_j²‖i[B, B]‖^{(j)}_{β,X} ≤ 4ρ²`.
@@ -271,6 +275,26 @@ theorem bondsOf_of_plaqIn {m : ℕ} {R : Set (Site m)} {μ ν : Fin 4} {x : Site
       x ∈ bondsOf R ν :=
   ⟨⟨h.1, h.2.1⟩, ⟨h.2.1, h.2.2.2⟩, ⟨h.2.2.1, by rw [add_right_comm]; exact h.2.2.2⟩,
     ⟨h.1, h.2.2.1⟩⟩
+
+/-- The four bonds of a plaquette in a set of sites are bonds of the set. -/
+theorem _root_.CoreLean.LatticePaths.PlaqIn.mem_bondsOf_of_plaqBond {m : ℕ} [NeZero m]
+    {R : Set (Site m)} {μ ν κ : Fin 4} {x z : Site m} (hx : PlaqIn R μ ν x)
+    (hz : RetainedUnit.PlaqBond μ ν x κ z) : z ∈ bondsOf R κ := by
+  obtain ⟨b₁, b₂, b₃, b₄⟩ := bondsOf_of_plaqIn hx
+  rcases hz with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  exacts [b₁, b₂, b₃, b₄]
+
+/-- **The curvature at the small plaquettes of a set** (Core, the proof of
+`lem:current-plaquettes`), in units of a scale `a`: if `U` has values in `G` on the bonds of `R` and
+its plaquettes there are within `δ (η/a)²` of `1`, then `a²‖F(U)(p)‖ ≤ √N δ` for `p` in `R`. -/
+theorem sq_mul_norm_curv_le_of_plaqBoundHS {m : ℕ} [NeZero m] [NeZero N] (hG : G.LieInput)
+    {U : Config N m} {R : Set (Site m)} {η a δ : ℝ} (hη : 0 < η) (ha : 0 < a)
+    (hU : ∀ μ, ∀ x ∈ bondsOf R μ, U μ x ∈ G.carrier)
+    (hP : BlockHolonomies.PlaqBoundHS U R (δ * (η / a) ^ 2)) {μ ν : Fin 4} {x : Site m}
+    (hx : PlaqIn R μ ν x) : a ^ 2 * ‖curv (η : ℂ) hG U μ ν x‖ ≤ Real.sqrt N * δ := by
+  obtain ⟨b₁, b₂, b₃, b₄⟩ := bondsOf_of_plaqIn hx
+  exact sq_mul_norm_curv_le hG hη ha
+    (plaq_mem_carrier_of_bonds (hU _ _ b₁) (hU _ _ b₂) (hU _ _ b₃) (hU _ _ b₄)) (hP μ ν x hx)
 
 /-- A form with `a_j‖B‖_{∞,X} ≤ ρ` is at most `ρ/a_j` on each bond of `X`. -/
 theorem norm_le_div_of_sp_mul_sup1On_le {X : Set (Tor (ellT S.L S.mT))} {j : ℕ}

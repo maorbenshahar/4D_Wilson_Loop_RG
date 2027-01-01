@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.HistoryBoundaryCost
 import CoreLean.WilsonLoop.Proof.HistoryChainWeight
 import CoreLean.WilsonLoop.Proof.HistoryReduction
 import CoreLean.WilsonLoop.Proof.InnerRegularLayers
+import CoreLean.WilsonLoop.Proof.LabelMassFibres
 import CoreLean.WilsonLoop.Proof.LayerComponentCost
 import CoreLean.WilsonLoop.Proof.RGExistence
 import CoreLean.WilsonLoop.Proof.RegularValues
@@ -257,6 +258,9 @@ theorem exists_eventually_hasSummedRuns_of_hasDensities (G : GaugeGroup N)
   -- The majorants and the payment of the histories with the numbers `V^ω` (`eq:term-majorant`,
   -- `eq:history-payment`), for the summed run of the Core.
   have _ := @StepFrame.Run.HasTermMajorants.hasHistoryMajorants
+  -- The label masses agree along a map of terms that keeps the labels and sums the masses over
+  -- its fibres, as expected of an operation from Core `eq:r-exponentiation`.
+  have _ := @DensityExpansion.sameLabelMasses_of_fibres
   sorry
 
 end CoreLean.WilsonLoop

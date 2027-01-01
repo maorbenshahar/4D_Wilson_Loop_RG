@@ -60,19 +60,6 @@ namespace MultiscaleAverages
 variable {h m k j : ℕ} {V V' : Config N (nn h m k j)} {K : Form2 N (nn h m k j)}
   {μ ν : Fin 4} {y : Site (nn h m k (j + 1))}
 
-/-- Two gauge fields which are within `ε` on the positive bonds of a set are within `ε` on every
-oriented bond with both ends in it. -/
-theorem _root_.CoreLean.Config.norm_val_sub_val_le {n : ℕ} [NeZero n] {V V' : Config N n}
-    (hV : V.IsGaugeField) (hV' : V'.IsGaugeField) {R : Set (Site n)} {ε : ℝ}
-    (hε : ∀ ρ z, z ∈ R → z + unit n ρ ∈ R → ‖(V ρ z : Mat) - V' ρ z‖ ≤ ε) {b : Bond n}
-    (h₀ : b.site ∈ R) (h₁ : b.plus ∈ R) : ‖(V.val b : Mat) - V'.val b‖ ≤ ε := by
-  obtain ⟨z, ρ, p⟩ := b
-  cases p
-  · simp only [Config.val, Bool.false_eq_true, ite_false]
-    rw [WilsonLoop.norm_inv_sub_inv_of_isU (hV _ _) (hV' _ _)]
-    exact hε ρ _ h₁ (by simpa using h₀)
-  · exact hε ρ z h₀ h₁
-
 /-- The average of a `2`-form preserves `𝔤ᶜ` (Supplement `eq:two-form-average`). -/
 theorem Q2step_mem_lieC (hG : G.LieInput) (hV : IsGField G V)
     (hK : ∀ x : Pts h, ∀ a < 2 * h + 1, ∀ b < 2 * h + 1,

@@ -23,6 +23,8 @@ of the two fields vanishes.
   cube of the side `L^m a_n`.
 * `norm_phiBox_cubeZeta_sub_le`: on a sequence with one layer, the cube function is Lipschitz in
   the norm `‖·‖_{1,β}`, if the plaquettes near the support of the difference are small.
+* `TwoRunStep.exists_averageMap_mem_carrier_and_plaq_sub_one_le`: the values and the plaquettes of
+  the average of a gauge field of run B, from the plaquettes of the field in the blocks.
 * `TwoRunStep.exists_quadA_mem_carrier_and_plaq_sub_one_le`: in `Y` the values of `Ũ` lie in `G`,
   and its plaquettes are within `C α (a₀/a_n)²` of `1`.
 * `TwoRunStep.exists_plaq_quadA_sub_one_le`: in `Y` the values of `Ũ` are isometries, and its
@@ -160,6 +162,41 @@ theorem a0_le_spacing (T : TwoRunStep hG ν) : a0 T.A ≤ T.spacing :=
 /-! ### The averaged configuration in `Y` -/
 
 variable (hG ν) in
+/-- **The average of a gauge field at a plaquette** (Core `prop:regular-averages`(i)), on the
+lattices of a step: if the plaquettes of a gauge field `V` of run B in the box of the plaquette
+`p_{μμ'}(y)` and in the boxes of its four bonds are within `D L⁻²` of `1`, `D ≤ c`, then `M(V)` has
+values in `G` on the bond `(y, μ)` and `|M(V)(∂p) - 1| ≤ 2D`. -/
+theorem exists_averageMap_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν) (V : Config N (SequenceAverages.N0 T.shift.fine)),
+      LatticeKappa.IsGField G V → ∀ {D : ℝ}, 0 ≤ D → D ≤ c →
+      ∀ (y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)) {μ μ' : Fin 4}, μ ≠ μ' →
+      PlaqBoundHS V (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A))
+        (hiD (hS T.A) μ μ')) (D / (T.A.L : ℝ) ^ 2) →
+      (∀ κ z, RetainedUnit.PlaqBond μ μ' y κ z →
+        PlaqBoundHS V (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 z) (loD (hS T.A))
+          (hiD (hS T.A) κ κ)) (D / (T.A.L : ℝ) ^ 2)) →
+      T.shift.averageMap V μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈ G.carrier ∧
+        hs (((plaq (T.shift.averageMap V) μ μ' (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) :
+          (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤ 2 * D := by
+  have := RetainedUnit.compactSpace_carrier G hGc
+  obtain ⟨c, _, hc, -, H⟩ := exists_avgM_plaquette_bounds (h := (ν.L - 1) / 2) hG
+  refine ⟨c, hc, fun T V hV D hD hDc y μ μ' hμ hP hb ↦ ?_⟩
+  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H
+  have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
+  have h12 := T.twelve_le_L
+  have hn : 4 * hS T.A + 4 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
+    four_mul_add_four_le_nn (by omega) (by have := T.A.one_le_mT; omega) (Nat.succ_pos _)
+  rw [hL] at hP hb
+  obtain ⟨hmem, hplaq, -⟩ := H (nn_succ (hS T.A) T.A.mT (T.A.k + 1) 0 (Nat.succ_pos _)) (by omega)
+    V hV (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
+      (fun W ↦ LogM (W : Mat)) 0 V) (up (hS T.A) T.A.mT (T.A.k + 1) 0) (fun _ _ ↦ rfl)
+    (fun κ z ↦ Mcfg_LogM _ _ _ _ _ _ _) 1 y μ μ' hD hDc hP hb
+  rw [show T.shift.averageMap V = (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
+      (fun W ↦ LogM (W : Mat)) 0 V).cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) from rfl,
+    Config.cast_apply_cast, plaq_cast]
+  exact ⟨hmem μ y (RetainedUnit.plaqBond_1 μ μ' y), hplaq⟩
+
+variable (hG ν) in
 /-- **The averaged configuration in `Y`** (Supplement `def:two-run-step`(ii); Core
 `prop:regular-averages`(i)): if the sites of run B within `4a₀` of `x` lie in `Y`, the values of
 `Ũ = M(U^B)` at the bonds which begin at `x` lie in `G`, and the plaquettes of `Ũ` at `x` are within
@@ -170,8 +207,7 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
       (∀ μ, T.quadA.U μ x ∈ G.carrier) ∧ ∀ μ μ',
         hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
           C * T.α * (a0 T.A / T.spacing) ^ 2 := by
-  have := RetainedUnit.compactSpace_carrier G hGc
-  obtain ⟨c, _, hc, -, H⟩ := exists_avgM_plaquette_bounds (h := (ν.L - 1) / 2) hG
+  obtain ⟨c, hc, H⟩ := exists_averageMap_mem_carrier_and_plaq_sub_one_le hG ν hGc
   refine ⟨c, hc, 2, zero_le_two, fun T hT x hx ↦ ?_⟩
   suffices key : ∀ μ μ', μ ≠ μ' → T.quadA.U μ x ∈ G.carrier ∧
       hs (((plaq T.quadA.U μ μ' x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
@@ -185,14 +221,10 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
         positivity
       · exact (key μ μ' hμ).2
   intro μ μ' hμ
-  rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at H
   obtain ⟨y, rfl⟩ : ∃ y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1),
       y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) = x :=
     (Site.castEquiv (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)).surjective x
   have hL : T.A.L = 2 * hS T.A + 1 := L_eq T.A
-  have h12 := T.twelve_le_L
-  have hn : 4 * hS T.A + 4 ≤ nn (hS T.A) T.A.mT (T.A.k + 1) 0 :=
-    four_mul_add_four_le_nn (by omega) (by have := T.A.one_le_mT; omega) (Nat.succ_pos _)
   set D := T.α * (a0 T.A / T.spacing) ^ 2 with hD
   have hDc : D ≤ c := by
     have h : a0 T.A / T.spacing ≤ 1 := (div_le_one T.spacing_pos).2 T.a0_le_spacing
@@ -202,7 +234,7 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
   -- the plaquettes of `U^B` in the sets within `2L` steps of the centre of the block
   have hP {R : Set (Site (nn (hS T.A) T.A.mT (T.A.k + 1) 0))} (hR : ∀ z ∈ R, Blocks.dinf z
       (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 2 * (2 * hS T.A + 1)) :
-      PlaqBoundHS T.quadB.U R (D / ((2 * hS T.A + 1 : ℕ) : ℝ) ^ 2) := by
+      PlaqBoundHS T.quadB.U R (D / (T.A.L : ℝ) ^ 2) := by
     refine T.curvature.mono (fun z hz ↦ hx z ?_) (le_of_eq ?_)
     · have h : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 2 * T.A.L := by
         rw [hL]
@@ -212,19 +244,13 @@ theorem exists_quadA_mem_carrier_and_plaq_sub_one_le (hGc : IsClosed G.mats) :
       nlinarith [a0_pos T.shift.fine, mul_le_mul_of_nonneg_right h (a0_pos T.shift.fine).le,
         mul_nonneg (Nat.cast_nonneg (α := ℝ) T.A.L) (a0_pos T.shift.fine).le]
     · have hL₀ : (T.A.L : ℝ) ≠ 0 := Nat.cast_ne_zero.2 T.A.Lpos.ne'
-      rw [hD, ← hL, T.shift.a0_eq_mul_a0_fine, spacing]
+      rw [hD, T.shift.a0_eq_mul_a0_fine, spacing]
       field_simp
-  obtain ⟨hmem, hplaq, -⟩ := H (nn_succ (hS T.A) T.A.mT (T.A.k + 1) 0 (Nat.succ_pos _)) (by omega)
-    T.quadB.U T.gauge (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
-      (fun W ↦ LogM (W : Mat)) 0 T.quadB.U) (up (hS T.A) T.A.mT (T.A.k + 1) 0) (fun _ _ ↦ rfl)
-    (fun κ z ↦ Mcfg_LogM _ _ _ _ _ _ _) 1 y μ μ' (mul_nonneg T.α_nonneg (sq_nonneg _)) hDc
+  rw [mul_assoc]
+  exact H T T.quadB.U T.gauge (mul_nonneg T.α_nonneg (sq_nonneg _)) hDc y hμ
     (hP fun z hz ↦ dinf_le_of_mem_boxR_of_bounds hz fun κ ↦ by
       simp only [loD, hiD]; split <;> omega)
     fun κ z hz ↦ hP fun w hw ↦ dinf_le_of_plaqBond_boxR (Nat.succ_pos _) hμ hz hw
-  rw [show T.quadA.U = (Mcfg (hS T.A) T.A.mT (T.A.k + 1) (fun _ ↦ True)
-      (fun W ↦ LogM (W : Mat)) 0 T.quadB.U).cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) from rfl,
-    Config.cast_apply_cast, plaq_cast, mul_assoc]
-  exact ⟨hmem μ y (RetainedUnit.plaqBond_1 μ μ' y), hplaq⟩
 
 variable (hG ν) in
 /-- **The averaged configuration in `Y`** (Supplement `def:two-run-step`(ii); Core
