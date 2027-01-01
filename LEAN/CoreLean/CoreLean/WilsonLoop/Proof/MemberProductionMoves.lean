@@ -97,10 +97,9 @@ theorem enorm_insertion_restrict_le_madeSize
     (hWX : W.2.dependenceSet (8 * S.cubeSystem.M) ⊆ X) :
     ‖F.insertion W (q.restrict hWX) o‖ₑ ≤ F.madeSize W :=
   have hU' : (U, o) ∈ F.realConf (W.1 + 1) := hF.realConf_anti hZ (W.1 + 1) k W.1.isLt le_rfl hU
-  have hp : (q.restrict hWX, o) ∈
-      F.productionSpace c.toDressedLoopConstants (S.runBounds c x E) W :=
-    ⟨U, hU', S.restrict_mem_productionNbhd c x E hq₀ hkn hn hq W hWX⟩
-  hF.enorm_insertion_le_madeSize hW (p := (q.restrict hWX, o)) hp
+  hF.enorm_insertion_le_madeSize hW (p := (q.restrict hWX, o))
+    (FullDressedLoopForm.mem_productionSpace_of_mem_productionNbhd hU'
+      (S.restrict_mem_productionNbhd c x E hq₀ hkn hn hq W hWX))
 
 /-- **An insertion at the restriction of a pair on the torus, bounded by the norm of the step**
 ([WL] `lem:space-inclusion`(i); for the untouched members of `eq:group-product`, which takes the

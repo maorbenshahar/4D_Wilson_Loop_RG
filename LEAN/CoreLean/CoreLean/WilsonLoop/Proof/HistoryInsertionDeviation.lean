@@ -182,10 +182,11 @@ theorem weighted_insertionAt_le_of_axialBackground [Finite κ]
   have hWl : W.2.Embeds C.M (boxConstant * C.M) l :=
     hl.trans (congrArg C.cellNum hWn.symm) ▸ hW
   have hmem_one : ∀ q ∈ W.productionNbhd b bs (1 : GField G C.size),
-      (q, 0) ∈ F.productionSpace b bs W := fun q hq ↦ ⟨1, hWn.symm ▸ hone, hq⟩
+      (q, 0) ∈ F.productionSpace b bs W :=
+    fun _ hq ↦ mem_productionSpace_of_mem_productionNbhd (hWn.symm ▸ hone) hq
   have hmem_bg : (PairOn.ofCurrent (C.toScales.spacing 0) c.hG (W.2.dependenceSet (8 * C.M))
       (u.backgroundField z).toConfig, 0) ∈ F.productionSpace b bs W :=
-    ⟨u.backgroundField z, hWn.symm ▸ hreal, hUD⟩
+    mem_productionSpace_of_mem_productionNbhd (hWn.symm ▸ hreal) hUD
   have hsub : ∀ q ∈ W.productionNbhd b bs (1 : GField G C.size), q ∈ F.domain W :=
     fun q hq ↦ hD _ (hmem_one q hq)
   have hle : ∀ q ∈ W.productionNbhd b bs (1 : GField G C.size), ‖F.insertion W q 0‖ ≤ B :=
