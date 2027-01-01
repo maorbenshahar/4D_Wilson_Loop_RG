@@ -54,16 +54,17 @@ theorem historyKeyOf_counts (t : ρ.Index) {X : Finset (C.pi n hn).Idx}
     (ρ.historyKeyOf hn R t).1.counts X = (R t).counts ((C.pi n hn).unionSites X) :=
   ρ.historyKey_counts hn (ρ.labelOf t) (R t) hX
 
-/-- The label and the counts on its components determine a realised history key
-([WL] `eq:history-quantities`). Off those components both counts are zero. -/
+/-- For [WL] `lem:matched-decomposition`, a realised key is determined by its label and the
+birth and volume on each component ([WL] `eq:young-old`, `eq:history-quantities`).
+Both counts vanish outside the components. -/
 theorem historyKeys_ext {a b : ρ.historyKeys hn R} (hl : a.1.label.1 = b.1.label.1)
     (hc : ∀ X ∈ a.1.label.1.largeComponents, a.1.counts X = b.1.counts X) : a = b := by
   refine Subtype.ext (HistoryKey.ext (Subtype.ext hl) ?_)
   funext X
   by_cases hX : X ∈ a.1.label.1.largeComponents
   · exact hc X hX
-  · exact (ρ.counts_eq_zero_of_notMem hn R a hX).trans
-      (ρ.counts_eq_zero_of_notMem hn R b (hl ▸ hX)).symm
+  · exact (ρ.historyKeys_counts_eq_zero_of_notMem hn R a hX).trans
+      (ρ.historyKeys_counts_eq_zero_of_notMem hn R b (hl ▸ hX)).symm
 
 /-- Agreement of keys for [WL] `lem:matched-decomposition`. At a shared scale the
 lift of each component has the same birth (one order higher) and the same volume
@@ -116,9 +117,7 @@ theorem trivialHistoryKey :
     (ρ.trivialHistoryKey hn R).1.AgreeShifted (ρ'.trivialHistoryKey hn' R').1 := by
   refine ⟨Label.agreeShifted_top, Label.top_Z (Nat.succ_pos n), ?_⟩
   intro X hX
-  rw [Density.trivialHistoryKey_label, Density.trivialTerm, DensityExpansion.coe_trivialTerm,
-    Label.largeComponents_top] at hX
-  exact absurd hX (Finset.notMem_empty _)
+  simp at hX
 
 end HistoryKey.AgreeShifted
 
