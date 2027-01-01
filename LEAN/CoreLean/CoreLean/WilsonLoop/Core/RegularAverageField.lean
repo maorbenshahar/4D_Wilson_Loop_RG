@@ -1,10 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Core.GradientAverage
-public import CoreLean.WilsonLoop.Core.GradientMean
-public import CoreLean.WilsonLoop.Core.GradientMeanAverage
 public import CoreLean.WilsonLoop.Core.MovedFamilyConstants
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
+import CoreLean.WilsonLoop.Core.RegularAverageFieldHolder
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 
 /-!
@@ -28,7 +27,7 @@ and its gradient and Hölder numbers with the transports of `M(U)` up to
 * `IsLocalShift.norm_gradU_firstQ_le`: a forward difference of `Q(U)Z` at the spacing `1` of run B
   as a component of the gradient at the spacing `a₀` of run A.
 * `exists_regularAverageFieldSupBounds`: the supremum and the gradient.
-* `exists_regularAverageFieldHolderBounds`: the Hölder number (stated, not proved yet).
+* `exists_regularAverageFieldHolderBounds`: the Hölder number.
 * `exists_regularAverageFieldBounds`: numbers `C ≥ 1`, `c ∈ (0, 1]` with
   `RegularAverageFieldBounds`.
 
@@ -265,14 +264,18 @@ def RegularAverageFieldHolderBounds [NeZero N] (G : GaugeGroup N) (L : ℕ) (C c
 theorem exists_regularAverageFieldHolderBounds [NeZero N] [CompactSpace G.carrier]
     [ConnectedSpace G.carrier] (L : ℕ) :
     ∃ C c : ℝ, 1 ≤ C ∧ c ∈ Ioc (0 : ℝ) 1 ∧ RegularAverageFieldHolderBounds G L C c := by
-  -- Supplement `lem:regular-averages` (ii). Compare the gradient with the staircase mean
-  -- in a local gauge, then combine its Hölder bound with the estimate of the error.
-  have _ := @MultiscaleAverages.Dfw_Qstep_one_eq_gradMean
-  have _ := @MultiscaleAverages.gradMean_gauge_of_eqOnBondsOf
-  have _ := @MultiscaleAverages.norm_gradMean_le
-  have _ := @MultiscaleAverages.IsRegularAverage.holderBoundOn_gradMean
-  have _ := @MultiscaleAverages.exists_norm_Dfw_Qstep_sub_gradMean_le
-  sorry
+  obtain ⟨C, c, -, hc, hbound⟩ :=
+    IsRegularAverageSetting.exists_holderGradOn_firstQ_le (G := G) L
+  refine ⟨max 1 C, min c 1, le_max_left _ _, ⟨lt_min hc one_pos, min_le_right _ _⟩, ?_⟩
+  intro A s hA j X U αr hset hαr β hβ Z
+  refine (hbound s hA hset (hαr.trans (min_le_left _ _)) hβ Z).trans ?_
+  have hsp := (Lattices.sp_pos (k := A.k) A.Lpos j).le
+  have ha : 0 ≤ a0 A / sp A.L A.k j := div_nonneg (a0_pos (S := A)).le hsp
+  have h1 : 0 ≤ sup1On s.fine (plusDomain A X) Z := supOn_nonneg fun _ ↦ norm_nonneg _
+  have h2 : 0 ≤ supGradOn s.fine (plusDomain A X) U Z := supOn_nonneg fun _ ↦ norm_nonneg _
+  have hαr₀ := hset.nonneg
+  gcongr
+  exact le_max_right _ _
 
 /-- **Supplement `lem:regular-averages`(ii)**: the numbers `C ≥ 1`, `c ∈ (0, 1]` exist, depending
 on `L` and `G` only. -/

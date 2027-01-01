@@ -10,7 +10,8 @@ public import CoreLean.WilsonLoop.Core.RegularAverages
 
 * `gradMean` transports the fine differences back to the block centre. At the trivial
   configuration `Dfw_Qstep_one_eq_gradMean` identifies it with the coarse difference of `Qstep`.
-* `gradMean_one_eq_smul` and `Dfw_one_Qstep_one_eq_smul_gradMean` change the spacing.
+* `gradMean_one_eq_smul`, `norm_Dfw_sub_gradMean_eq` and `Dfw_one_Qstep_one_eq_smul_gradMean`
+  change the spacing.
 * `gradMean_congr`, `gradMean_gauge` and `norm_gradMean_le` give locality, gauge covariance
   and the supremum bound.
 * `IsRegularAverage.holderBoundOn_gradMean` gives the Hölder bound with the transports of
@@ -69,6 +70,18 @@ theorem Dfw_Qstep_one_eq_gradMean (hj : j < k) (a : ℂ) (A : Form1 N Fine) (κ 
 theorem gradMean_one_eq_smul {a : ℂ} (ha : a ≠ 0) (V : Config N Fine) (A : Form1 N Fine)
     (κ ν : Fin 4) (y : Site Coarse) : gradMean 1 V A κ ν y = a • gradMean a V A κ ν y := by
   simp only [gradMean, WalkLocal.Dfw_one_eq ha, Ad_smul, smul_sum, smul_comm a]
+
+/-- The distance of a coarse difference at spacing `La` from the mean at spacing `a`, in terms of
+the two at spacing one (Supplement `lem:regular-averages` (ii)). -/
+theorem norm_Dfw_sub_gradMean_eq {a : ℂ} (ha : a ≠ 0) (V : Config N Fine) (V' : Config N Coarse)
+    (A : Form1 N Fine) (f : Form0 N Coarse) (κ ν : Fin 4) (y : Site Coarse) :
+    ‖Dfw ((L : ℂ) * a) V' κ f y - gradMean a V A κ ν y‖ =
+      ‖Dfw 1 V' κ f y - (L : ℂ) • gradMean 1 V A κ ν y‖ / (L * ‖a‖) := by
+  have hL : (L : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (2 * h)
+  have hn : 0 < (L : ℝ) * ‖a‖ :=
+    mul_pos (by exact_mod_cast Nat.succ_pos (2 * h)) (norm_pos_iff.mpr ha)
+  rw [WalkLocal.Dfw_one_eq (mul_ne_zero hL ha), gradMean_one_eq_smul ha, smul_smul, ← smul_sub,
+    norm_smul, norm_mul, Complex.norm_natCast, mul_div_cancel_left₀ _ hn.ne']
 
 /-- At spacing one and the trivial configuration the coarse difference is `L` times the mean
 (Supplement `lem:two-lattice-current` (ii)). -/
