@@ -10,7 +10,8 @@ on its term of origin in `ϱ_n` (`eq:carried-step`, `ChainRunSetting.parent`).  
 `prop:carried-real`(i) for these groups need the fields of the new term to lift to that term.  This
 file proves the lift for one chain of terms, `i_0, i_1, …, i_k`, each the term of origin of the
 next, and determines the children which belong to the chain: those whose fresh term is without
-large-field regions.
+large-field regions, which are all the children without large-field regions of a term of the chain
+(`RunData.hasFlatFreshTerm_iff`).
 
 ## Main statements
 
@@ -26,12 +27,17 @@ large-field regions.
 
 ## Implementation notes
 
-The `𝐑`-operation also makes terms without large-field regions from fresh terms with such regions
-(`RunData.noLargeFields_parent_or`), when all their components are of the first class.  In the Core
-these are summed into the others (`eq:r-exponentiation`); here they are terms of their own, and
-nothing is asserted of them.  For a flat term of origin, `TestedField.toBlock_eq_averages_iff`
-reduces the lift of a later flat field with the background `U` to one condition: the integrand does
-not vanish at some field over `M^k(U)`.
+There are two kinds of flat terms (`RunData.noLargeFields_parent_or`).  For the first kind the term
+of origin is flat, and so is the fresh term.  For the second kind the term of origin and the fresh
+term have large-field regions, and the components of the first class cover those of the fresh term.
+In the Core the terms of the second kind are summed into the others (`eq:r-exponentiation`); here
+they are terms of their own, and nothing is asserted of them: `IsCommonFlatTerm.lift_of_parent`
+never applies to them, as its hypothesis makes the term of origin flat.  So a flat term of an order
+`n ≤ k` is in the chain, or it or one of its ancestors is of the second kind.
+
+For a term of the first kind whose term of origin is not in the chain,
+`TestedField.toBlock_eq_averages_iff` reduces the lift of a later flat field with the background `U`
+to one condition: the integrand of the term of origin does not vanish at some field over `M^k(U)`.
 
 ## References
 

@@ -41,8 +41,8 @@ the domains of `eq:production-space` require.
 
 The name refers to the fields only.  It is not asserted here that a later term was formed from the
 common term by the steps of the run, nor that the common term is unique.  The terms of origin are in
-`Proof/FlatTermOrigin.lean`.  The order `0` is excluded, as
-`TestedField` and `TermField` have orders at least `1`.
+`Proof/FlatTermOrigin.lean`.  The order `0` is excluded, as `TestedField` and `TermField` have
+orders at least `1`.
 
 ## References
 
@@ -151,8 +151,7 @@ theorem exists_backgroundField_eq (x : ((Z.density n hn).term j).Field)
   exact ⟨y, hy, hU, ho.trans (z.outerVariables_eq_zero x).symm⟩
 
 /-- **The real configurations of a later flat term are real configurations of the common
-term** ([WL]
-`def:dressed-loop`(iii), `lem:background-averages`), with their outer variables. -/
+term** ([WL] `def:dressed-loop`(iii), `lem:background-averages`), with their outer variables. -/
 theorem realPoints_subset :
     ((Z.density n hn).term j).realPoints ⊆ ((Z.density k hk).term i).realPoints := by
   rintro _ ⟨v, rfl | ⟨x, hx, rfl⟩⟩

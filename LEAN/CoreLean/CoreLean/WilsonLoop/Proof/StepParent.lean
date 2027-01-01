@@ -23,9 +23,21 @@ large-field regions by their terms of origin.
   origin only.
 * `RunData.noLargeFields_next_iff`: a term of `𝐑 F T ϱ` is without large-field regions exactly when
   the region of large fields of its fresh term lies in the components of the first class.
+* `RunData.hasFlatFreshTerm_iff`: the fresh term of such a term is without large-field regions
+  exactly when the term of origin is.
 * `RunData.noLargeFields_parent_or`: the two kinds of such terms.
 * `RunData.eq_of_nextParent_eq`: a term of `ϱ` has at most one child whose fresh term is without
   large-field regions.
+* `RunData.eq_of_nextParent_eq'`: a term without large-field regions has at most one child without
+  large-field regions.
+
+## The two kinds of terms without large-field regions
+
+Let a term of `𝐑 F T ϱ` be without large-field regions.  Either its term of origin is without
+large-field regions; then so is its fresh term, and it is the only such child of its term of origin.
+Or its term of origin has large-field regions; then so has its fresh term, and the components of the
+first class cover them.  There is no other case, for the operation treats old components only: they
+meet the region `Z_h` of an order `h ≤ n`, which the step `n + 1` does not change.
 
 ## Implementation notes
 
@@ -89,6 +101,20 @@ theorem noLargeFields_stepOptParent {σ : Option (ϱ.StepData c hk)} (j : (ϱ.st
   | some σ =>
     exact Label.noLargeFields_iff_eq_top.2
       ((label_term_step_eq_top_iff ϱ σ j.1 j.2).1 (Label.noLargeFields_iff_eq_top.1 h)).1
+
+/-- The regions of large fields of the orders `m ≤ n` of a term of `T ϱ` are empty if its term of
+origin is without large-field regions: the step does not change them (Core `def:step-regions`). -/
+theorem Z_term_stepOpt_eq_empty {σ : Option (ϱ.StepData c hk)} (j : (ϱ.stepOpt σ).Index)
+    (h : (ϱ.term (stepOptParent j)).label.NoLargeFields) {m : ℕ} (hm : m ≤ n) :
+    ((ϱ.stepOpt σ).term j).label.Z m = ∅ := by
+  cases σ with
+  | none => exact isEmptyElim j
+  | some σ =>
+    have hZ : ((ϱ.step σ).term ⟨j.1, j.2⟩).label.Z m = (ϱ.term j.1).label.Z m := by
+      rw [label_term_step]
+      exact Label.step_Z_of_ne _ _ (by omega)
+    exact hZ.trans <| Finset.subset_empty.1 <|
+      ((ϱ.term j.1).label.Z_mono hm).trans (Label.noLargeFields_iff_Z_eq_empty.1 h).subset
 
 /-- A term of `ϱ` is the origin of at most one term of `T ϱ` without large-field regions, that of
 `(𝕋, ∅, 𝕋)` (Core `def:step-regions`(vi)). -/
@@ -154,18 +180,43 @@ theorem HasFlatFreshTerm.noLargeFields_nextParent {p : (𝔇.next f hk 𝔥 a).I
     (h : 𝔇.HasFlatFreshTerm p) : (ϱ.term (𝔇.nextParent p)).label.NoLargeFields :=
   Density.noLargeFields_stepOptParent (σ := 𝔇.stepData f hk) p.1.1 h
 
+/-- **A term without large-field regions has a fresh term without such regions exactly when its term
+of origin is without them** (Core `def:treated-components`, `def:r-operation`).  If the term of
+origin is, the fresh term has no small and old component, as such a component meets a region of
+large fields of an earlier order.  So no component is of the first class, and the operation has
+removed no region. -/
+theorem hasFlatFreshTerm_iff (p : (𝔇.next f hk 𝔥 a).Index)
+    (hp : ((𝔇.next f hk 𝔥 a).term p).label.NoLargeFields) :
+    𝔇.HasFlatFreshTerm p ↔ (ϱ.term (𝔇.nextParent p)).label.NoLargeFields := by
+  refine ⟨fun h ↦ h.noLargeFields_nextParent, fun h ↦ ?_⟩
+  have hm : (𝔇.op (n + 1)).toOperationParams.oldOrder (n + 1) ≤ n := by
+    have := (𝔇.op (n + 1)).toOperationParams.one_le_depth
+    unfold OperationParams.oldOrder
+    omega
+  have hS := Label.smallOldComponents_eq_empty_of_Z_oldOrder_eq_empty
+    (Density.Z_term_stepOpt_eq_empty (σ := 𝔇.stepData f hk) p.1.1 h hm)
+  have ht : p.2.2.choice.treated = ∅ := Finset.subset_empty.1 <|
+    (p.2.2.treated_subset.trans (Density.markedOldComponents_subset p.1.1)).trans hS.subset
+  have hf : p.2.2.choice.first = ∅ :=
+    Finset.subset_empty.1 (p.2.2.choice.first_subset.trans ht.subset)
+  refine Label.noLargeFields_iff_Z_eq_empty.2 <|
+    Finset.subset_empty.1 (((𝔇.noLargeFields_next_iff p).1 hp).trans fun x hx ↦ ?_)
+  obtain ⟨X, hX, -⟩ := p.2.2.choice.mem_firstRegion.1 hx
+  simp [hf] at hX
+
 /-- **The two kinds of terms without large-field regions after the operation** ([WL]
 `sec:reference-gas`, `prop:old-regions`; Core `def:r-operation`): either the term of origin and the
-fresh term are without large-field regions, or the fresh term has such regions, and the components
-of the first class cover them. -/
+fresh term are without large-field regions, or both have such regions, and the components of the
+first class cover those of the fresh term. -/
 theorem noLargeFields_parent_or (p : (𝔇.next f hk 𝔥 a).Index)
     (hp : ((𝔇.next f hk 𝔥 a).term p).label.NoLargeFields) :
     ((ϱ.term (𝔇.nextParent p)).label.NoLargeFields ∧ 𝔇.HasFlatFreshTerm p) ∨
-      (¬ 𝔇.HasFlatFreshTerm p ∧
+      (¬ (ϱ.term (𝔇.nextParent p)).label.NoLargeFields ∧ ¬ 𝔇.HasFlatFreshTerm p ∧
         ((𝔇.fresh f hk a).term p.1.1).label.Z (n + 1) ⊆ p.2.2.choice.firstRegion) := by
   by_cases h : 𝔇.HasFlatFreshTerm p
   · exact .inl ⟨h.noLargeFields_nextParent, h⟩
-  · exact .inr ⟨h, (𝔇.noLargeFields_next_iff p).1 hp⟩
+  · exact .inr ⟨fun hi ↦ h ((𝔇.hasFlatFreshTerm_iff p hp).2 hi), h,
+      (𝔇.noLargeFields_next_iff p).1 hp⟩
 
 variable {𝔇} in
 /-- **A term has at most one child whose fresh term is without large-field regions** (Core
@@ -189,6 +240,17 @@ theorem eq_of_nextParent_eq {p p' : (𝔇.next f hk 𝔥 a).Index}
       ((Label.RChoice.treated_eq_empty ht).trans (Label.RChoice.treated_eq_empty ht').symm)
       ((Label.RChoice.first_eq_empty ht).trans (Label.RChoice.first_eq_empty ht').symm)
   rw [hr, hρ]
+
+variable {𝔇} in
+/-- **A term without large-field regions has at most one child without large-field regions** (Core
+`def:step-regions`(vi), `def:treated-components`, `def:r-operation`). -/
+theorem eq_of_nextParent_eq' {p p' : (𝔇.next f hk 𝔥 a).Index}
+    (h : ((𝔇.next f hk 𝔥 a).term p).label.NoLargeFields)
+    (h' : ((𝔇.next f hk 𝔥 a).term p').label.NoLargeFields)
+    (hi : (ϱ.term (𝔇.nextParent p)).label.NoLargeFields)
+    (hp : 𝔇.nextParent p = 𝔇.nextParent p') : p = p' :=
+  eq_of_nextParent_eq ((𝔇.hasFlatFreshTerm_iff p h).2 hi)
+    ((𝔇.hasFlatFreshTerm_iff p' h').2 (hp ▸ hi)) hp
 
 end RunData
 

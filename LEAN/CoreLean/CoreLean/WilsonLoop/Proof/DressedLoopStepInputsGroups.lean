@@ -650,10 +650,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
 
 /-- [WL] `lem:background-averages`, `eq:carried-step`. The groups carried to a term are those of the
 form on its term of origin. The fields of a flat term lift to that term along the chain of common
-flat terms; those made from fresh terms with large-field regions are not covered. -/
+flat terms; those whose term of origin has large-field regions are not covered. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_term_of_origin : True := by
   have _ := @RunData.nextFactor_congr
   have _ := @RunData.noLargeFields_parent_or
+  have _ := @RunData.hasFlatFreshTerm_iff
+  have _ := @RunData.eq_of_nextParent_eq'
   have _ := @ChainRunSetting.IsPositiveAtFlatAverages.of_parent
   have _ := @PreCouplingConstants.eventually_exists_chain_isCommonFlatTerm
   have _ := @ChainRunSetting.IsCommonFlatTerm.lift_of_parent
