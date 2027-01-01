@@ -26,13 +26,27 @@ transformation with values in `G`, connected or not, where the averages are cova
 * `SFBounds.isUnit_ckern_DeltaP_gauge_iff`, `isUnit_ckern_Mop_gauge_iff`,
   `isUnit_ckern_DeltaAD_gauge_iff`: the operators inverted by `G'`, by the block inverse and by `G`
   are invertible on their compressions at `U^u` if and only if they are at `U`.
-* `SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` and `SFBounds.*_gauge_loc_of_mem_lieCStabilizer`: the
-  same with the smallness of the exponents of the averages (`SFCov.QGood`, `SFCov.QGood1`) in the
-  place of the covariance of the averages, as in `SFBounds.GsD_gauge_loc`.
+* `SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` and `SFBounds.blockInvD_`, `PsD_`, `RsD_`, `DeltaAD_`,
+  `GsD_gauge_loc_of_mem_lieCStabilizer`: the same with the smallness of the exponents of the
+  averages (`SFCov.QGood`, `SFCov.QGood1`) and a bound on `Ad_u` in the place of the covariance
+  of the averages, as in `SFBounds.GsD_gauge_loc`.
+* `SFBounds.isUnit_ckern_DeltaP_gauge_loc_iff_of_mem_lieCStabilizer`,
+  `isUnit_ckern_Mop_gauge_loc_iff_of_mem_lieCStabilizer`,
+  `isUnit_ckern_DeltaAD_gauge_loc_iff_of_mem_lieCStabilizer`: the invertibility at `U^u` and at `U`
+  under the same hypotheses.
+* `SFCov.Gp_gauge_loc_of_mem_carrier`, `SFBounds.GsD_gauge_loc_of_mem_carrier`: the covariance of
+  `G'` and `G` for `u` with values in `G`, where the bound on `Ad_u` is automatic.
+
+## Implementation notes
+
+The smallness of the exponents in the `*_gauge_loc_*` statements is asked at every point of `𝐁` and
+every bond of the layers of the whole torus, also for a proper Dirichlet domain; for a field which
+is good only near the domain, truncate the field first and use the locality of the operators.
 
 ## References
 
-* Core, `thm:propagators`(iii), `def:dirichlet-domain`, `def:operators`(iii).
+* Core, `thm:propagators`(iii), `def:dirichlet-domain`, `def:operators`: (ii) for `G'`, (iii) for
+  the block inverse, `P` and `R`, (iv) for `Δ_𝖺` and `G`.
 -/
 
 @[expose] public section
@@ -195,15 +209,28 @@ variable (S : SeqDom) [NeZero N] {G : GaugeGroup N} (hG : G.LieInput)
   (u : Site (SequenceAverages.N0 S) → (Matrix (Fin N) (Fin N) ℂ)ˣ)
   (huG : ∀ x, u x ∈ G.lieCStabilizer)
   (hu : ∀ x (X : Matrix (Fin N) (Fin N) ℂ), ‖Ad (u x) X‖ ≤ 2 * ‖X‖)
-  (hn : ∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT S.k l)
   (hg : ∀ c : LBond S, SFCov.QGood1 (hS S) S.mT S.k U c.1.1 c.1.2.2 (crd S c.1.1 c.1.2.1))
   (hY : ∀ y : BPt S, SFCov.QGood (hS S) S.mT S.k U y.1.1 (crd S y.1.1 y.1.2))
+
+omit [NeZero N] in
+include hu hg in
+/-- **The covariance of `Q`** where the exponents of the averages at the bonds of the layers are
+small (`SFCov.QGood1`) and `‖Ad_u X‖ ≤ 2‖X‖`: `SFCov.Qseq_gauge_loc` without the lower bound on the
+sizes of the lattices. -/
+theorem SFCov.Qseq_gauge_of_qGood1 (A : Form1 N (SequenceAverages.N0 S)) (c : LBond S) :
+    Qseq S (fun _ ↦ True) logM (U.gauge u) (AdF1 u A) c =
+      Ad (SFCov.uC S u c) (Qseq S (fun _ ↦ True) logM U A c) := by
+  rw [Qseq_apply, Qseq_apply,
+    SFCov.Qcomp_gauge_at1_of (hS S) S.mT S.k U u hu
+      (fun j hj ↦ SFCov.Mpow_gauge _ _ _ U u j hj.le) (SFCov.QGood1 (hS S) S.mT S.k U)
+      (fun _ _ _ h ↦ h) A c.1.1 c.2.1 _ _ (hg c)]
+  rfl
 
 include huG hu hY
 
 /-- **`thm:propagators`(iii) for `G'`**: `G'(U^u)Ad_u = Ad_uG'(U)` for `u` with values in the
-stabiliser of `𝔤^c`, bounded on `Ad`, where the exponents of the averages at the points of `𝐁` are
-small. -/
+stabiliser of `𝔤^c` and `‖Ad_u X‖ ≤ 2‖X‖`, where the exponents of the averages at the points of `𝐁`
+are small (`SFCov.QGood`). -/
 theorem SFCov.Gp_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (lam : Form0 N (SequenceAverages.N0 S)) :
     Gp S hG (fun _ ↦ True) logM (U.gauge u) aa D (fun z ↦ Ad (u z) (lam z)) =
@@ -213,21 +240,29 @@ theorem SFCov.Gp_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (Sequ
 namespace SFBounds
 
 /-- **`thm:propagators`(iii), the block inverse on `𝐁_D`**, for `u` with values in the stabiliser of
-`𝔤^c`. -/
+`𝔤^c`, under the hypotheses of
+`SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points
+of `𝐁`). -/
 theorem blockInvD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (μ : BPt S → Mat) :
     blockInvD S hG (fun _ ↦ True) logM (U.gauge u) aa D (fun y ↦ Ad (SFCov.uB S u y) (μ y)) =
       fun y ↦ Ad (SFCov.uB S u y) (blockInvD S hG (fun _ ↦ True) logM U aa D μ y) :=
   blockInvD_gauge_of S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY) aa D μ
 
-/-- **`thm:propagators`(iii) for `P_D`**, for `u` with values in the stabiliser of `𝔤^c`. -/
+/-- **`thm:propagators`(iii) for `P_D`**, for `u` with values in the stabiliser of `𝔤^c`,
+under the hypotheses of
+`SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points
+of `𝐁`). -/
 theorem PsD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (lam : Form0 N (SequenceAverages.N0 S)) :
     PsD S hG (fun _ ↦ True) logM (U.gauge u) aa D (fun z ↦ Ad (u z) (lam z)) =
       fun x ↦ Ad (u x) (PsD S hG (fun _ ↦ True) logM U aa D lam x) :=
   PsD_gauge_of S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY) aa D lam
 
-/-- **`thm:propagators`(iii) for `R_D`**, for `u` with values in the stabiliser of `𝔤^c`. -/
+/-- **`thm:propagators`(iii) for `R_D`**, for `u` with values in the stabiliser of `𝔤^c`,
+under the hypotheses of
+`SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points
+of `𝐁`). -/
 theorem RsD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (lam : Form0 N (SequenceAverages.N0 S)) :
     RsD S hG (fun _ ↦ True) logM (U.gauge u) aa D (fun z ↦ Ad (u z) (lam z)) =
@@ -235,15 +270,21 @@ theorem RsD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceA
   RsD_gauge_of S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY) aa D lam
 
 /-- The invertibility of `Δ'_𝖺` on the domain at `U^u` and at `U`, for `u` with values in the
-stabiliser of `𝔤^c`. -/
-theorem isUnit_ckern_DeltaP_gauge_loc_iff (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S))) :
+stabiliser of `𝔤^c`, under the hypotheses of
+`SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points
+of `𝐁`). -/
+theorem isUnit_ckern_DeltaP_gauge_loc_iff_of_mem_lieCStabilizer (aa : ℝ)
+    (D : Set (Site (SequenceAverages.N0 S))) :
     IsUnit (ckern (piF0 hG D) (DeltaP S (fun _ ↦ True) logM (U.gauge u) aa)) ↔
       IsUnit (ckern (piF0 hG D) (DeltaP S (fun _ ↦ True) logM U aa)) :=
   isUnit_ckern_DeltaP_gauge_iff S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY) aa D
 
 /-- The invertibility of `Q'G'²Q'^*` on `𝐁_D` at `U^u` and at `U`, for `u` with values in the
-stabiliser of `𝔤^c`. -/
-theorem isUnit_ckern_Mop_gauge_loc_iff (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S))) :
+stabiliser of `𝔤^c`, under the hypotheses of
+`SFCov.Gp_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points
+of `𝐁`). -/
+theorem isUnit_ckern_Mop_gauge_loc_iff_of_mem_lieCStabilizer (aa : ℝ)
+    (D : Set (Site (SequenceAverages.N0 S))) :
     IsUnit (ckern (piB S hG D) (Mop (Gp S hG (fun _ ↦ True) logM (U.gauge u) aa D)
         (Qpseq S (fun _ ↦ True) logM (U.gauge u))
         (QpseqStar S (fun _ ↦ True) logM (U.gauge u)))) ↔
@@ -251,35 +292,69 @@ theorem isUnit_ckern_Mop_gauge_loc_iff (aa : ℝ) (D : Set (Site (SequenceAverag
         (Qpseq S (fun _ ↦ True) logM U) (QpseqStar S (fun _ ↦ True) logM U))) :=
   isUnit_ckern_Mop_gauge_iff S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY) aa D
 
-include hn hg
+include hg
 
-/-- **`thm:propagators`(iii) for `Δ_{𝖺,D}`**, for `u` with values in the stabiliser of `𝔤^c`. -/
+/-- **`thm:propagators`(iii) for `Δ_{𝖺,D}`**, for `u` with values in the stabiliser of `𝔤^c`,
+under the hypotheses of
+`GsD_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points of `𝐁`
+and the bonds of the layers). -/
 theorem DeltaAD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (ha : ((a0 S : ℝ) : ℂ) ≠ 0) :
     DeltaAD S hG (fun _ ↦ True) logM (U.gauge u) aa D ha * SFCov.AdL1 S u =
       SFCov.AdL1 S u * DeltaAD S hG (fun _ ↦ True) logM U aa D ha :=
   DeltaAD_gauge_of S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY)
-    (SFCov.Qseq_gauge_loc S U u hu hn hg) aa D ha
+    (SFCov.Qseq_gauge_of_qGood1 S U u hu hg) aa D ha
 
 /-- **`thm:propagators`(iii) for `G_D`**: `G_D(U^u)Ad_u = Ad_uG_D(U)` for `u` with values in the
-stabiliser of `𝔤^c`, bounded on `Ad`, where the exponents of the averages are small. In particular
-`u` may have values in `G` (`GaugeGroup.carrier_le_lieCStabilizer`), connected or not. -/
+stabiliser of `𝔤^c` and `‖Ad_u X‖ ≤ 2‖X‖`, where the exponents of the averages at the points of `𝐁`
+(`SFCov.QGood`) and at the bonds of the layers (`SFCov.QGood1`) are small. For `u` with values in
+`G` see `GsD_gauge_loc_of_mem_carrier`. -/
 theorem GsD_gauge_loc_of_mem_lieCStabilizer (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
     (ha : ((a0 S : ℝ) : ℂ) ≠ 0) (A : Form1 N (SequenceAverages.N0 S)) :
     GsD S hG (fun _ ↦ True) logM (U.gauge u) aa D ha (AdF1 u A) =
       AdF1 u (GsD S hG (fun _ ↦ True) logM U aa D ha A) :=
   GsD_gauge_of S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY)
-    (SFCov.Qseq_gauge_loc S U u hu hn hg) aa D ha A
+    (SFCov.Qseq_gauge_of_qGood1 S U u hu hg) aa D ha A
 
 /-- The invertibility of `Δ_{𝖺,D}` on the domain at `U^u` and at `U`, for `u` with values in the
-stabiliser of `𝔤^c`. -/
-theorem isUnit_ckern_DeltaAD_gauge_loc_iff (aa : ℝ) (D : Set (Site (SequenceAverages.N0 S)))
+stabiliser of `𝔤^c`, under the hypotheses of
+`GsD_gauge_loc_of_mem_lieCStabilizer` (`‖Ad_u X‖ ≤ 2‖X‖` and small exponents at the points of `𝐁`
+and the bonds of the layers). -/
+theorem isUnit_ckern_DeltaAD_gauge_loc_iff_of_mem_lieCStabilizer (aa : ℝ)
+    (D : Set (Site (SequenceAverages.N0 S)))
     (ha : ((a0 S : ℝ) : ℂ) ≠ 0) :
     IsUnit (ckern (piF1 hG D) (DeltaAD S hG (fun _ ↦ True) logM (U.gauge u) aa D ha)) ↔
       IsUnit (ckern (piF1 hG D) (DeltaAD S hG (fun _ ↦ True) logM U aa D ha)) :=
   isUnit_ckern_DeltaAD_gauge_iff S hG huG (SFCov.Qpseq_gauge_loc S U u hu hY)
-    (SFCov.Qseq_gauge_loc S U u hu hn hg) aa D ha
+    (SFCov.Qseq_gauge_of_qGood1 S U u hu hg) aa D ha
 
 end SFBounds
+
+/-! ### Gauge transformations with values in `G` -/
+
+omit huG hu in
+/-- **`thm:propagators`(iii) for `G'`**, for `u` with values in `G`, connected or not, where the
+exponents of the averages at the points of `𝐁` are small (`SFCov.QGood`). -/
+theorem SFCov.Gp_gauge_loc_of_mem_carrier (huG : ∀ x, u x ∈ G.carrier) (aa : ℝ)
+    (D : Set (Site (SequenceAverages.N0 S))) (lam : Form0 N (SequenceAverages.N0 S)) :
+    Gp S hG (fun _ ↦ True) logM (U.gauge u) aa D (fun z ↦ Ad (u z) (lam z)) =
+      fun x ↦ Ad (u x) (Gp S hG (fun _ ↦ True) logM U aa D lam x) :=
+  SFCov.Gp_gauge_loc_of_mem_lieCStabilizer S hG U u
+    (fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (huG x))
+    (fun x X ↦ by linarith [GaugeGroup.opNorm_Ad (huG x) X, norm_nonneg X]) hY aa D lam
+
+omit huG hu in
+include hg in
+/-- **`thm:propagators`(iii) for `G_D`**, for `u` with values in `G`, connected or not, where the
+exponents of the averages at the points of `𝐁` (`SFCov.QGood`) and at the bonds of the layers
+(`SFCov.QGood1`) are small. -/
+theorem SFBounds.GsD_gauge_loc_of_mem_carrier (huG : ∀ x, u x ∈ G.carrier) (aa : ℝ)
+    (D : Set (Site (SequenceAverages.N0 S))) (ha : ((a0 S : ℝ) : ℂ) ≠ 0)
+    (A : Form1 N (SequenceAverages.N0 S)) :
+    GsD S hG (fun _ ↦ True) logM (U.gauge u) aa D ha (AdF1 u A) =
+      AdF1 u (GsD S hG (fun _ ↦ True) logM U aa D ha A) :=
+  SFBounds.GsD_gauge_loc_of_mem_lieCStabilizer S hG U u
+    (fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (huG x))
+    (fun x X ↦ by linarith [GaugeGroup.opNorm_Ad (huG x) X, norm_nonneg X]) hg hY aa D ha A
 
 end CoreLean
