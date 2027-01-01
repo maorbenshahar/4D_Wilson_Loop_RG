@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Core.ArcContraction
 
 * `IsArcFamily.isTiling_biUnion` combines the tilings of disjoint members.
 * `IsArcFamily.word_orderedProd` refines intervals into tiles and restores the gaps.
+* `transportTensor_eq_tprod_of_eq` evaluates the tensor from operators on its intervals.
 * `IsArcFamily.word_eq_of_transportTensor` removes members carrying transport tensors.
 * `IsArcFamily.word_smul_transportTensor_add` expands a word over all subfamilies.
 
@@ -271,6 +272,16 @@ noncomputable def transportTensor (𝕜 : Type*) [NontriviallyNormedField 𝕜] 
 
 variable (𝕜) in
 omit [Fintype κ] [DecidableEq κ] in
+/-- Evaluate the transport tensor with any operators that agree with the ordered
+transports on its intervals ([WL] `eq:multilinear-split`, `prop:regrouping`). -/
+theorem transportTensor_eq_tprod_of_eq (u : ∀ c, β → 𝒜 c)
+    (S : Finset (Σ c, CyclicArc (γ c).length)) (B : ∀ J : Σ c, CyclicArc (γ c).length, 𝒜 J.1)
+    (hB : ∀ I : S, B I = ((elems (γ I.1.1) I.1.2).map (u I.1.1)).prod) :
+    transportTensor 𝕜 u S = ⨂ₜ[𝕜] I : S, B I :=
+  congrArg (PiTensorProduct.tprod 𝕜) (funext hB).symm
+
+variable (𝕜) in
+omit [Fintype κ] [DecidableEq κ] in
 /-- The transport tensor has projective norm at most one when all path transports
 are contractions, in particular for unitary transports ([WL] `eq:multilinear-split`,
 `lem:word-norm`). -/
@@ -302,7 +313,7 @@ private theorem word_fill_tprod (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
     simp only [he]
     split_ifs with hW
     · exact congrArg (PiTensorProduct.tprod 𝕜) (funext fun I ↦ (hkeep ⟨W, hW⟩ I).symm)
-    refine congrArg (PiTensorProduct.tprod 𝕜) (funext fun I ↦ (hdrop I.1 ?_).symm)
+    refine transportTensor_eq_tprod_of_eq 𝕜 u (ints W) B fun I ↦ hdrop I.1 ?_
     intro hI
     obtain ⟨V, hV, hIV⟩ := mem_biUnion.1 hI
     have he := h.pairwiseDisjoint_ints.elim_finset (hD hV) W.2 I.1 hIV I.2

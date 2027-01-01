@@ -338,8 +338,11 @@ theorem exists_flatSubtraction_transport_of_extension {D₀ : Set (PairOn N (W.d
     W.posCoord_mem_bondsIn_of_mem_elems (W.places_subset_of_mem hI) ρ hb
   have hbound := fun q hq ↦
     let ⟨U, Bs, hU⟩ := hmove q hq
-    W.norm_tprod_transport_le_of_extension hk hT ha hr hπ (V := q.toConfig) U Bs
-      fun I hI b hb ↦ hU _ (hX I hI b hb)
+    W.norm_tprod_transport_le_of_extension_of_intervalMovesLE hk hT ha hr hπ (V := q.toConfig) U Bs
+      (fun I hI b hb ↦
+        let h := hU _ (hX I hI b hb)
+        ⟨h.1, h.2.1⟩)
+      fun I hI b hb ↦ (hU _ (hX I hI b hb)).2.2
   have hclosure := fun q hq ↦ (hbound q hq).1
   exact hYc.exists_flatSubtraction_of_norm_le hW hD
     (UnitaryRep.isCovariantInsertion_tprod_transport_of_extension hT hγ hX hclosure) hYh

@@ -34,8 +34,8 @@ At the fixed point of run B they hold at every bond, and they are the hypotheses
 * `TwoRunStep.IsParameter.lineariseB_eq_remainder_unshift`: the linearising equation of run B.
 * `TwoRunStep.exists_remainderA_firstMovedField_le`: `𝖢^A(Y(X))` is in `𝔤ᶜ` and quadratically small.
 * `TwoRunStep.exists_hasShiftedBounds`: `HasShiftedBounds` at every small `A'` with values in `𝔤ᶜ`.
-* `TwoRunStep.exists_hasGradientSources_of_isLinearising`: the gradients of both runs are in
-  divergence form at such an `A'`.
+* `TwoRunStep.exists_hasGradientSources_of_isClosed` gives the divergence form of both gradients
+  at such an `A'` for a closed gauge group and small `α`.
 * `TwoRunStep.exists_shiftedPoint_conditions`: the fixed point of run B gives an `IsShiftedPoint`.
 
 ## Implementation notes
@@ -325,12 +325,13 @@ theorem exists_hasShiftedBounds_of_hasSmallCubes {hGc : IsClosed G.mats}
   exact ⟨c, hc, C, hC, fun T ↦ H T (T.hasSmallPlaquettes_of_hasSmallCubes hν')⟩
 
 variable (hG) in
-/-- **The gradients of both runs are in divergence form at a small argument** (Supplement
-`prop:two-run-gradients`, `eq:gradient-representation`): for `α ≤ c` and a form `A'` of run B with
-values in `𝔤ᶜ` and `‖A'‖^B_{1,β₀} ≤ c`.  This is `IsParameter.hasGradientSources` with its
-conditions on `Ũ` and `A''` in `Y(σ)` proved. -/
-theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
-    (hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
+/-- **Divergence form of both gradients for a closed gauge group** (Supplement
+`prop:two-run-gradients`, `eq:gradient-representation`). A single positive radius bounds both
+`α` and `‖A'‖^B_{1,β₀}`. Complex parameters and `𝔤ᶜ`-valued arguments are allowed. The shifted
+bounds and the plaquette threshold supply the local hypotheses on `A''` and `Ũ` in
+`IsParameter.hasGradientSources_of_isLinearising`. -/
+theorem exists_hasGradientSources_of_isClosed (hGc : IsClosed G.mats)
+    (hν : ν.IsLinearising hG) :
     ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
@@ -352,12 +353,25 @@ theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
   have h := H₁ T hT Yc σ s hs A' hA' (hu.trans hle₁)
   have hsmall : C₁ * T.normB A' ≤ ν.a₃ / 2 ∧ T.normB A' ≤ ν.a₃ / 2 := by
     constructor <;> nlinarith [mul_nonneg hC₁ hr]
-  refine hs.hasGradientSources hν hGc hconn hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
+  refine hs.hasGradientSources_of_isLinearising hν hA' ?_ (fun μ x hx ↦ ?_) h.argument_mem
     (half_pos ha₃).le (half_lt_self ha₃) fun μ x hx ↦ (h.norm_argument_le μ x hx).trans
       ((mul_le_mul_of_nonneg_left hu hC₁).trans hsmall.1)
   · exact (hu.trans hsmall.2).trans_lt (half_lt_self ha₃)
   · obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
     exact hT.quadA_mem_carrier_of_boxR μ y (hs.boxR_subset_of_mem_bondsOf hx)
+
+variable (hG) in
+/-- Supplement `prop:two-run-gradients`, `eq:gradient-representation` for closed connected
+groups, with the same radius as in `exists_hasGradientSources_of_isClosed`. -/
+theorem exists_hasGradientSources_of_isLinearising (hGc : IsClosed G.mats)
+    (hconn : IsConnected (G.carrier : Set Matˣ)) (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∀ (T : TwoRunStep hG ν), T.α ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
+        T.normB A' ≤ c → T.HasGradientSources Yc σ s A' := by
+  have _ := hconn
+  exact exists_hasGradientSources_of_isClosed hG hGc hν
 
 /-! ### The conditions at the fixed point of run B -/
 

@@ -22,6 +22,7 @@ links it reads are near `1` in the new gauge, which holds inside a flat gauge.
 * `WilsonLoop.bondProduct_gauge`: a product whose coefficients are covariant is covariant.
 * `WilsonLoop.bondProduct_gradientCoeff_gauge`, `WilsonLoop.bondProduct_hessCommCoeff_gauge`: the
   two products of Supplement `prop:two-run-gradients`.
+* `WilsonLoop.Q2step_gauge_apply`: the average of `2`-forms of Supplement `eq:two-form-average`.
 * `WilsonLoop.firstFormLiftT_gauge_of_near`: the transposed lift at one site.
 * `IsLocalShift.firstFormLiftT_eq` identifies the transpose in the source map with `torusLiftT`.
 * `WilsonLoop.TwoRunStep.exists_firstFormLiftT_gauge_of_isFlatGauge` and
@@ -143,6 +144,28 @@ theorem bondProduct_hessCommCoeff_gauge (U : Config N n) (A : Form1 N n) (R : Fo
   bondProduct_gauge (hessCommCoeff_gauge U A u) R
 
 end Gauge
+
+/-! ### The average of `2`-forms -/
+
+open RegularAverages LatticePaths in
+/-- The staircase transport of Supplement `eq:two-form-average` from `x` to `z` carries the gauge at
+`x` to the gauge at `z`. -/
+theorem uG_gauge {n : ℕ} [NeZero n] (U : Config N n) (u : Site n → GLN) (h : ℕ) (x z : Site n) :
+    uG (U.gauge u) x h z = u x * uG U x h z * (u z)⁻¹ := by
+  have hc := chain_endpt_stair x (AxialReference.rep x h z) [0, 1, 2, 3] 0
+  rw [ofs_zero, zero_add, offs_perm _ (List.Perm.refl _), StraightExtension.ofs_rep] at hc
+  rw [uG, uG, RegularAverages.hol_gauge U u _ x hc.1, hc.2]
+
+open MultiscaleAverages in
+/-- **The average of `2`-forms is gauge covariant** (Supplement `eq:two-form-average`), for every
+gauge transformation with invertible values: the average at `y` carries the gauge at the centre of
+the block of `y`. -/
+theorem Q2step_gauge_apply {h m k j : ℕ} (U : Config N (nn h m k j))
+    (u : Site (nn h m k j) → GLN) (F : Form2 N (nn h m k j)) (μ ν : Fin 4)
+    (y : Site (nn h m k (j + 1))) :
+    Q2step h m k j (U.gauge u) (AdF2 u F) μ ν y =
+      Ad (u (up h m k j y)) (Q2step h m k j U F μ ν y) := by
+  simp only [Q2step_apply, meanTransport, AdF2, uG_gauge, Ad_gauge, Ad_smul, Ad_sum]
 
 /-! ### The transposed lift in a flat gauge -/
 

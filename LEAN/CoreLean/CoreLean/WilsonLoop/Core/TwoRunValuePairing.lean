@@ -309,7 +309,7 @@ private theorem exists_value_bounds (hG : G.LieInput) (ν : TwoRunNumbers)
       ⟨p, hp, by linarith [dist_triangle_left (T.A.ef o) p (T.shift.fine.ef z)]⟩
     have ha' : B * T.α * (a0 T.shift.fine / T.spacing) ≤ r :=
       (mul_le_of_le_one_left (by positivity) h₄).trans
-        (div_le_div_of_nonneg_right ((T.shift.a0_fine_le_sp 0).trans_eq T.A.sp_zero) ht.le)
+        (div_le_div_of_nonneg_right T.shift.a0_fine_le_a0 ht.le)
     have hc : B * T.α * (a0 T.shift.fine / T.spacing) ≤ c₃ :=
       (mul_le_of_le_one_right (by positivity) ((div_le_one ht).2 T.a0_fine_le_spacing)).trans h₃
     rw [← show hS T.A = (ν.L - 1) / 2 by rw [hS, T.L_eq]] at HL

@@ -171,7 +171,6 @@ the proof). -/
 theorem TwoRunNumbers.γu_le_one_sub_β (ν : TwoRunNumbers) : ν.γu ≤ 1 - ν.β := by
   have hd : 0 < ν.β₀ - ν.β := sub_pos.2 ν.β_lt_β₀
   have h₀ : 0 < ν.β₀ := ν.β_pos.trans ν.β_lt_β₀
-  have h₁ : ν.β₀ < 1 := by unfold TwoRunNumbers.β₀; linarith [ν.β_lt_one]
   have hβ := ν.β_pos
   have e₁ : ν.β₀ / (2 * (1 + ν.β₀)) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
   have e₂ : (ν.β₀ - ν.β) / (4 + ν.β₀) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
@@ -179,7 +178,7 @@ theorem TwoRunNumbers.γu_le_one_sub_β (ν : TwoRunNumbers) : ν.γu ≤ 1 - ν
         unfold TwoRunNumbers.γu; ring
     _ ≤ ν.β₀ - ν.β := mul_le_of_le_one_right hd.le
         ((mul_le_of_le_one_right (by positivity) e₂).trans e₁)
-    _ ≤ 1 - ν.β := by linarith
+    _ ≤ 1 - ν.β := (sub_lt_sub_right ν.β₀_lt_one ν.β).le
 
 namespace TwoRunStep
 
@@ -206,6 +205,29 @@ theorem IsParameter.fine_mem_of_dist_zB (hs : T.IsParameter Yc σ s)
   have hL : (12 : ℝ) ≤ T.A.L := by exact_mod_cast T.twelve_le_L
   rw [e]
   nlinarith [mul_le_mul_of_nonneg_right hL T.spacing_pos.le, T.spacing_pos]
+
+/-- **The boxes of a bond and its translate near `Z(σ)`** (Supplement `def:two-run-step`,
+`lem:moved-average`(iii)). If a bond of run A begins within `4a_n` of `Z(σ)`, the fine sites
+in its box and in the box of its translate by `a₀` in any direction lie in `Y`. -/
+theorem IsParameter.boxR_union_cPlus_subset_of_dist_zB (hs : T.IsParameter Yc σ s)
+    {p : Tor (ellT T.A.L T.A.mT)} (hp : p ∈ T.zB Yc σ)
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    (hd : dist (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) p ≤ 4 * T.spacing)
+    (μ μ' : Fin 4) :
+    Set.union
+      (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ))
+      (boxR (cPlus (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) μ' (hS T.A)) (loD (hS T.A))
+        (hiD (hS T.A) μ μ)) ⊆ T.shift.fine.ef ⁻¹' T.Y := by
+  intro z hz
+  refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
+    (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
+  have hbox : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
+    rw [L_eq T.A]
+    exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus hz)
+  have hnear := (T.shift.dist_fine_ef_ef_cast z y).trans_le
+    (mul_le_mul_of_nonneg_right hbox (a0_pos T.shift.fine).le)
+  rw [mul_assoc, ← T.shift.a0_eq_mul_a0_fine] at hnear
+  linarith only [hnear, hd, T.a0_le_spacing, T.spacing_pos]
 
 /-- **The remainder of a field supported in `Z(σ)` is supported near `Z(σ)`** (Supplement
 `lem:moved-average`(iii)): if `r₁(X)` does not vanish at a bond which begins at `x`, then `x` is
@@ -271,26 +293,14 @@ theorem exists_firstRemainder_le_of_dist (hGc : IsClosed G.mats) :
   have hq : a0 T.shift.fine / T.spacing ≤ 1 := (div_le_one ht).2 T.a0_fine_le_spacing
   have hq₀ : 0 < a0 T.shift.fine / T.spacing := div_pos ha ht
   have hρ : 0 ≤ T.normB X := T.normB_nonneg X
-  -- The boxes of the bond and of its translate lie in `Y`.
-  have hbox {z} (hz : z ∈ Set.union
-      (boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ))
-      (boxR (cPlus (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) μ' (hS T.A)) (loD (hS T.A))
-        (hiD (hS T.A) μ μ))) : z ∈ T.shift.fine.ef ⁻¹' T.Y := by
-    refine hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef (y.cast
-      (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans ?_)
-    have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 3 * T.A.L := by
-      rw [hL]
-      exact_mod_cast mem_siteBox.1 (mem_siteBox_of_mem_boxR_union_cPlus hz)
-    have h₂ := mul_le_mul_of_nonneg_right h₁ ha.le
-    have h₃ := (T.shift.dist_fine_ef_ef_cast z y).trans_le h₂
-    linarith [T.a0_le_spacing]
+  have hbox := hs.boxR_union_cPlus_subset_of_dist_zB hp hd μ μ'
   obtain ⟨-, h₁, h₂⟩ := H (m := T.A.mT) (k := T.A.k) (by have := T.A.one_le_mT; omega) T.quadB.U
     T.gauge (a0 T.shift.fine) T.spacing (T.normB X) (T.α * (a0 T.shift.fine / T.spacing) ^ 2) ha
     (hLa.trans_le T.a0_le_spacing) hρ ((mul_le_of_le_one_left hρ hq).trans hX)
     (by
       rw [mul_div_assoc, sq]
       exact mul_le_mul hT (mul_le_mul_of_nonneg_right (hq.trans hL₁) hq₀.le) (by positivity) hc.le)
-    X μ μ' y (T.curvature.mono (fun _ ↦ hbox) le_rfl)
+    X μ μ' y (T.curvature.mono hbox le_rfl)
     (fun i z _ _ ↦ (le_add_of_nonneg_right (by positivity)).trans (T.sample_le_normB X i 0 z z))
     (fun i z _ ↦ (le_add_of_nonneg_left (by positivity)).trans (T.sample_le_normB X i μ' z z))
   have hfac : C * (T.A.L : ℝ)⁻¹ ^ 2 * (T.A.L * a0 T.shift.fine / T.spacing) * T.normB X ^ 2 ≤
