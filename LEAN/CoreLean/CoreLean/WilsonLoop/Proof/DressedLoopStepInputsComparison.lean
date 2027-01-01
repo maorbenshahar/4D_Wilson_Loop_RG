@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
+import CoreLean.WilsonLoop.Proof.TrivialPairRates
 
 /-!
 # The comparison of two runs: sums over the orders, keys, numerators and rates of the histories
@@ -17,8 +18,8 @@ Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive st
 (have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
 `twoRunInputs_stopped_word`; the histories of Supplement `S-def:matched-terms`(iii) read from
 the retained marks, the numerators of the terms with a given history in [WL]
-`sec:cauchy-proof`, and the rates of the young pairs of [WL] `sec:cauchy-proof`, all cited by
-`twoRunInputs_history_descent`.
+`sec:cauchy-proof`, and the rates of the trivial pair and the other young pairs of [WL]
+`sec:cauchy-proof`, all cited by `twoRunInputs_history_descent`.
 -/
 
 public section
@@ -52,8 +53,9 @@ its loop are hypotheses.
 
 [WL] `thm:lf-comparison`, `sec:cauchy-proof` and `eq:cauchy-sequence`, Supplement
 `prop:two-run-stopping` and `prop:dressed-loops-two-runs`: the estimates of the nontrivial young
-pairs with the history factor `e^{(C_w + 1) P}`, at the rate of `eq:cauchy-sequence`. The estimates
-of the densities, of the words and of the excesses are hypotheses of the cited theorem.
+pairs with the history factor `e^{(C_w + 1) P}` and of the trivial pair with the shell bound of
+[WL] `prop:stopping-shells`, both at the rate of `eq:cauchy-sequence`. Both theorems assume
+presentations with bounds on the densities, words and excesses.
 
 For both the trivial pair and a young pair of histories, [WL] `eq:lf-comparison` follows from
 the common-support bound of Supplement `eq:stopped-density`. The cited result assumes the
@@ -90,6 +92,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
+  -- The nontrivial young pairs and the all-small-field pair at the common rate.
+  have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
+  have _ := @StoppingTerms.trivialPairEstimate_of_rates
   trivial
 
 end CoreLean.WilsonLoop
