@@ -300,10 +300,11 @@ theorem norm_Q2step_apply_le {V : Config N (nn h m k j)} (hV : V.IsGaugeField)
     inv_mul_le_iff₀ (by positivity)]
   exact norm_meanTransport_le (G := RetainedUnit.unitaryGauge) hV hμν (offP_inM h) hM hZ
 
-/-- Two sites in one plaquette box are within `2a₀` in Supplement `lem:curvature-term`. -/
-theorem dinf_le_of_mem_plaqBox {y z s : Site n} {μ ν : Fin 4}
+/-- Two sites in one plaquette box are within `2L - 1` fine steps (Supplement `prop:form-defect`,
+`lem:curvature-term`). -/
+theorem dinf_le_four_mul_add_one_of_mem_plaqBox {y z s : Site n} {μ ν : Fin 4}
     (hz : z ∈ boxR y (loD h) (hiD h μ ν)) (hs : s ∈ boxR y (loD h) (hiD h μ ν)) :
-    Blocks.dinf z s ≤ 2 * (2 * h + 1) := by
+    Blocks.dinf z s ≤ 4 * h + 1 := by
   obtain ⟨v, hv, rfl⟩ := hz
   obtain ⟨w, hw, rfl⟩ := hs
   refine GridMaps.dinf_ofs_le' _ fun σ ↦ ?_
@@ -311,6 +312,12 @@ theorem dinf_le_of_mem_plaqBox {y z s : Site n} {μ ν : Fin 4}
   have := inD_range hw σ
   rw [abs_le]
   omega
+
+/-- Two sites in one plaquette box are within `2a₀` in Supplement `lem:curvature-term`. -/
+theorem dinf_le_of_mem_plaqBox {y z s : Site n} {μ ν : Fin 4}
+    (hz : z ∈ boxR y (loD h) (hiD h μ ν)) (hs : s ∈ boxR y (loD h) (hiD h μ ν)) :
+    Blocks.dinf z s ≤ 2 * (2 * h + 1) :=
+  (dinf_le_four_mul_add_one_of_mem_plaqBox hz hs).trans (by omega)
 
 omit [NeZero n] in
 private theorem norm_curl_le {U : Config N n} {A : Form1 N n} {x : Site n} {P : ℝ}

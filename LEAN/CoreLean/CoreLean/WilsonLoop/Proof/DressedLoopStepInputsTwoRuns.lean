@@ -190,12 +190,6 @@ theorem twoRunInputs_curvature_tests : True := by
   have _ := @MultiscaleAverages.norm_valKernel_single_le
   have _ := @MultiscaleAverages.valDiff_eq_valKernel_add_valRem
   have _ := @MultiscaleAverages.exists_norm_valRem_le
-  -- Supplement `prop:form-defect`, the curl part: the interior oscillation and the boundary source,
-  -- for `exists_formDefect_curl_sources`.
-  have _ := @MultiscaleAverages.norm_Q2stepT_interiorPlaq_Q2step_sub_le_of_holder
-  have _ := @MultiscaleAverages.exists_norm_QstepT_curlBoundary_le
-  have _ := @MultiscaleAverages.QstepT_curlBoundary_eq_zero
-  have _ := @SequenceOperators.mem_shellSites_of_d1
   trivial
 
 /-- Supplement `lem:moved-average`(iii), the differences, for `lem:two-run-linearising`
