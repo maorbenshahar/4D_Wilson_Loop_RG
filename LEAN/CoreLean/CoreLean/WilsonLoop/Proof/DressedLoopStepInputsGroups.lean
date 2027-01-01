@@ -16,6 +16,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFieldBackground
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFamilyWordContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
@@ -775,6 +776,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_size_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_new_insertions
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_production_near_one
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_insertion_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_merge_classes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_local_validity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_coarse_cubes
