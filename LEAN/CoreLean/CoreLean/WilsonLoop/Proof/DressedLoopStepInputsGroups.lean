@@ -13,6 +13,7 @@ public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
 import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -735,6 +736,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
