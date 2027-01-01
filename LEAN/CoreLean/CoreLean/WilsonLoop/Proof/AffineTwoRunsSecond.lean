@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.CellIdentitySecond
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 
 /-!
 # Infinite-volume cell cancellation for the second family
@@ -84,6 +85,9 @@ theorem cellIdentity_infiniteVolume_of_isRegularAlong (hsimple : G.IsSimple) (hL
   have _ := @RegularFamily.mixedAffineForm_self
   have _ := @exists_norm_cellEnergy_le
   have _ := @affineActionHessian_eq
+  -- [WL] `lem:infinite-volume`(ii). For the second family the comparison is on open classes.
+  have _ := @StepFrame.FamiliesAgree.agreeOnSmallDomains
+  have _ := @StepFrame.FamiliesAgree.regularC_eq_of_smallIn
   -- the first conjunct, under the hypotheses of this theorem
   have _ := @exists_eventually_affineCellTerm_eq
   sorry

@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.TorusAgreement
 public import CoreLean.WilsonLoop.Proof.AffineCellCover
 public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.CellEnergy
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 
 /-!
 # Infinite-volume cell cancellation and the difference of action coefficients
@@ -93,6 +94,8 @@ theorem cellIdentity_infiniteVolume (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
   have _ := @exists_norm_cellEnergy_le
   have _ := @affineActionHessian_eq
   have _ := @RegularFamily.cellEnergy_eq_sum_affineCellTerm
+  -- [WL] `lem:infinite-volume`(ii) for step families with the comparison on two tori.
+  have _ := @StepFrame.FamiliesAgree.agreeOnSmallDomains
   have _ := @affineCellTerm_succ_eq_of_subset
   have _ := @affineCellTerm_eq_of_le_of_subset
   have _ := @exists_eventually_affineCellTerm_eq
