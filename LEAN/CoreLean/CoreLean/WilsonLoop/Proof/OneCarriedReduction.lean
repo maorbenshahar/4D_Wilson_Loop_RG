@@ -17,8 +17,7 @@ the bounds of `eq:reduced-datum`, and `‖Y(q)‖ ≤ 2 ‖Y(q')‖`.
 
 ## Main statements
 
-* `CarriedStepBounds.of_scale_add`, `CarriedStepBounds.smul`: the change of the step and of the
-  gauge.
+* `CarriedStepBounds.smul` transports the bounds under a change of gauge.
 * `PairOn.HolomorphicOn.norm_le_of_path`: `eq:carried-identity` for the norms.
 * `IsStepNbhdRep.exists_reducedPair_of_isSlowGauge`: the reduced pair for one insertion.
 * `FullDressedLoopForm.IsFullyDressed.exists_reducedPair_of_isSlowGauge`: the same for a group of
@@ -51,52 +50,12 @@ variable {N : ℕ} {G : GaugeGroup N}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-! ### The change of scale and of gauge -/
+/-! ### The change of gauge -/
 
 namespace CarriedStepBounds
 
-variable {S : Scales} {βd cF a₁ a₂ b₁ b₂ f : ℝ} {j m : ℕ} {U : Config N S.size}
+variable {S : Scales} {βd cF a₁ a₂ : ℝ} {j : ℕ} {U : Config N S.size}
   {X : Finset (Site S.size)} {q : PairOn N X} {A' : Form1 N S.size}
-
-/-- **The bounds at an earlier step** ([WL] `lem:space-inclusion`(iii)): from the step `j + m` to
-the step `j` the bound `f` of the form gains a factor `L^{-m}`, that of the differences, the
-plaquettes and the second entry a factor `L^{-2m}`. -/
-theorem of_scale_add (h : CarriedStepBounds G S βd cF (j + m) b₁ b₂ U q A')
-    (hf : ∀ e ∈ bondsIn X, S.spacing (j + m) * ‖A' e.1 e.2‖ < f) (hβ : 0 ≤ βd) (hcF : 0 ≤ cF)
-    (h₁ : f * ((S.L : ℝ) ^ m)⁻¹ ≤ a₁) (h₂ : b₂ * ((S.L : ℝ) ^ m)⁻¹ ^ 2 ≤ a₂) (h₂₁ : a₂ ≤ a₁) :
-    CarriedStepBounds G S βd cF j a₁ a₂ U q A' := by
-  have hL : S.spacing j / S.spacing (j + m) = ((S.L : ℝ) ^ m)⁻¹ := S.spacing_div_spacing_add j m
-  have hk := S.spacing_pos (j + m)
-  have hr : 0 < ((S.L : ℝ) ^ m)⁻¹ := hL ▸ div_pos (S.spacing_pos j) hk
-  have hj : S.spacing j = ((S.L : ℝ) ^ m)⁻¹ * S.spacing (j + m) := by
-    rw [← hL, div_mul_cancel₀ _ hk.ne']
-  obtain ⟨γ, hγ, hγa, hJ⟩ := h.size
-  have hgrad (x μ ν) (hp : plaqCorners x μ ν ⊆ X) :
-      S.spacing j ^ 2 * ‖Dfw (S.spacing 0 : ℂ) U μ (A' ν) x‖ < a₂ := by
-    have := mul_lt_mul_of_pos_right (h.grad_lt x μ ν hp) (pow_pos hr 2)
-    rw [hj]
-    linarith only [this, h₂]
-  have hplaq (x μ ν) (hμν : μ ≠ ν) (hp : plaqCorners x μ ν ⊆ X) :
-      hs ((plaq q.toConfig μ ν x : Mat) - 1) < cF * a₂ * (S.spacing 0 / S.spacing j) ^ 2 := by
-    refine (h.plaq_lt x μ ν hμν hp).trans_le ?_
-    have e : S.spacing 0 / S.spacing (j + m) =
-        ((S.L : ℝ) ^ m)⁻¹ * (S.spacing 0 / S.spacing j) := by
-      rw [← hL]
-      have := (S.spacing_pos j).ne'
-      field_simp
-    rw [e, mul_pow, ← mul_assoc, mul_assoc cF]
-    gcongr
-  have hsize : HasDivergenceSize G S U X j βd (((S.L : ℝ) ^ m)⁻¹ ^ 2 * γ) q.J :=
-    hL ▸ hJ.of_scale_le (Nat.le_add_right j m) hγ hβ
-  have hlt : ((S.L : ℝ) ^ m)⁻¹ ^ 2 * γ < a₂ := by
-    have := mul_lt_mul_of_pos_right hγa (pow_pos hr 2)
-    linarith only [this, h₂]
-  refine ⟨⟨h.rep.eq, h.rep.form_mem, fun e he ↦ ?_, fun x μ ν hp ↦ (hgrad x μ ν hp).trans_le h₂₁,
-    fun x μ ν hμν hp ↦ (hplaq x μ ν hμν hp).trans_le (by gcongr), h.rep.J_mem,
-    ⟨_, by positivity, hlt.trans_le h₂₁, hsize⟩⟩, hgrad, hplaq, ⟨_, by positivity, hlt, hsize⟩⟩
-  have := mul_lt_mul_of_pos_right (hf e he) hr
-  rw [hj]
-  linarith only [this, h₁]
 
 /-- **The bounds are gauge covariant** ([WL] `sec:carried-complex`), as the conditions of
 `IsStepNbhdRep.smul`. -/
@@ -341,8 +300,8 @@ theorem FullDressedLoopForm.IsFullyDressed.exists_reducedPair_of_isSlowGauge
     stepNbhd_mono (mul_le_of_le_one_left ha₀ hrδ) c.cF_pos.le hp.mem_stepNbhd
   have hqX : q.restrict (subset_univ XW) ∈ W.productionNbhd c bs V :=
     have h₀ := hq.restrict (subset_univ XW)
-    (CarriedStepBounds.of_scale_add (S := C.toScales) ⟨h₀, h₀.grad_lt, h₀.plaq_lt, h₀.size⟩
-      h₀.form_lt c.βd_pos.le c.cF_pos.le (hr.trans hra) (hs.trans hsa) le_rfl).mem_stepNbhd
+    (h₀.toCarriedStepBounds.of_scale_add h₀.form_lt c.βd_pos.le c.cF_pos.le
+      (hr.trans hra) (hs.trans hsa) le_rfl).mem_stepNbhd
   -- back to the gauge of `V`
   have hQ' := hQ.smul v⁻¹
   rw [hVv, smul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul] at hQ'
