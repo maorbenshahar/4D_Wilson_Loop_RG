@@ -304,6 +304,11 @@ theorem ε_le_one : T.ε ≤ 1 := by
     ((div_le_one T.spacing_pos).2 ?_) ν.γu_pos.le
   exact (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n) :)
 
+/-- `(a₀/a_n)^{β₀} ≤ ε_n`, because `γ_u ≤ β₀` (Supplement `prop:two-run-remainder`(ii)). -/
+theorem rpow_β₀_le_ε : (a0 T.A / T.spacing) ^ ν.β₀ ≤ T.ε :=
+  Real.rpow_le_rpow_of_exponent_ge (div_pos (a0_pos T.A) T.spacing_pos)
+    ((div_le_one T.spacing_pos).2 (T.A.sp_zero ▸ T.A.sp_mono (Nat.zero_le T.n))) ν.γu_le_β₀
+
 /-- `a₋₁ ≤ a_n`. -/
 theorem a0_fine_le_spacing : a0 T.shift.fine ≤ T.spacing := by
   rw [← SeqDom.sp_zero, spacing, ← SeqDom.sp_shift T.A T.n]
