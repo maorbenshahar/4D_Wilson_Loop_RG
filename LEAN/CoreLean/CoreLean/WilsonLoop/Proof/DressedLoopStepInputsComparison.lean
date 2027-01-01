@@ -15,6 +15,7 @@ import CoreLean.WilsonLoop.Proof.PairSoftShells
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
+import CoreLean.WilsonLoop.Proof.BoundaryCellRate
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.FreshComparison
@@ -91,6 +92,7 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @IsCouplingSlope.sum_stopped_powers_le
   -- The first-family sum at the boundary in Supplement `lem:young-constants`.
   have _ := @sum_boundary_first_le_of_comparisonWeight
+  have _ := @ComparisonScales.eventually_sum_boundary_cells_le.{0}
   have _ := @ComparisonScales.eventually_sum_boundary_first_le
   -- The strip below the first retained birth for the second family in `lem:young-constants`.
   have _ := @ComparisonScales.eventually_sum_strip_le
