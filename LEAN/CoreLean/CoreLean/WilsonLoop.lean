@@ -5677,6 +5677,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
@@ -5757,6 +5758,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryRegularCost
 public import CoreLean.WilsonLoop.Proof.HistoryRegularRun
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
+public import CoreLean.WilsonLoop.Proof.HistoryRunCellIdentity
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
@@ -5954,6 +5956,7 @@ public import CoreLean.WilsonLoop.Proof.RunLabels
 public import CoreLean.WilsonLoop.Proof.RunLocalHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunMarks
 public import CoreLean.WilsonLoop.Proof.RunNumbers
+public import CoreLean.WilsonLoop.Proof.RunOpenClasses
 public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 public import CoreLean.WilsonLoop.Proof.RunRIntegrals
 public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
