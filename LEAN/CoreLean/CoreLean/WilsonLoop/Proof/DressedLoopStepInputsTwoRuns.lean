@@ -778,6 +778,7 @@ theorem twoRunInputs_change_of_base : True := by
   -- `lem:regular-real-points`(iii): the comparison of `lem:change-of-base`(iii) for the averages
   -- formed from the field, the move and the forms of the family.
   have _ := @ChangeOfBase.Data.comparison_of_local
+  have _ := @SecondEntryForms.atConfig_eq
   have _ := @SecondEntryForms.secondEntry_atConfig
   trivial
 
