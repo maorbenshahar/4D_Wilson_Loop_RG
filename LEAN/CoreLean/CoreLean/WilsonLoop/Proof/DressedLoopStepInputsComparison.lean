@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
+import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
@@ -54,6 +55,10 @@ For both the trivial pair and a young pair of histories, [WL] `eq:lf-comparison`
 the common-support bound of Supplement `eq:stopped-density`. The cited result assumes the
 presentation, exponent and word bounds, excess measurability and shell bound.
 
+[WL] `thm:lf-comparison`, Supplement `eq:excess-tests`: the sum of the excesses of the nontrivial
+young pairs with the factor `e^{C_w P}`, from charges in the two runs. The bounds of the excesses by
+the charges and of the sums of the charges are hypotheses of the cited theorem.
+
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
   -- The excesses of `eq:three-piece` and the comparison on the common support.
@@ -67,6 +72,8 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.TubeSetting.norm_termNumerator_historyStoppingTerms_le_of_summed
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
+  -- The excesses of the young pairs, summed from charges in the two runs.
+  have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   trivial
 
 end CoreLean.WilsonLoop
