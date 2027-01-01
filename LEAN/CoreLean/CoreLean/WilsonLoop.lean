@@ -5872,6 +5872,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
+public import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
