@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
 public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.KindsTriple
@@ -422,9 +423,45 @@ theorem exists_norm_phiBox_averagedField_sub_cubeAction_le (hGc : IsClosed G.mat
           T.quadA.U (a0 T.A) (T.averagedField Yc σ s 𝔟) -
             T.famA.cubeAction Yc σ s T.quadA k (T.shift.rowMap T.E_eq 𝔟)‖ ≤
           C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.ε := by
-  have _ := @exists_hasCloseFields
-  have _ := @DirectAction.phiBox_lipschitz
-  sorry
+  obtain ⟨c₁, hc₁, C₁, hC₁, H₁⟩ := exists_hasCloseFields hG ν hGc
+  obtain ⟨c₂, hc₂, C₂, hC₂, H₂⟩ := exists_normA_fieldA_le hG ν
+  obtain ⟨c₃, hc₃, C₃, hC₃, H₃⟩ := exists_norm_phiBox_sub_le hG ν hGc
+  refine ⟨min c₁ (min c₂ (min c₃ (c₃ / (2 * (C₁ + C₂ + 1))))), by positivity, C₃ * c₃,
+    by positivity, ?_⟩
+  intro T hT Yc σ s 𝔟 h𝔟 hle q k
+  obtain ⟨hT₁, hT₂, hT₃, hT₄⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
+  obtain ⟨hle₁, hle₂, -, hle₄⟩ : _ ∧ _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hle
+  have hα := T.α_nonneg
+  have hγ := T.γ_nonneg
+  have hd := T.normData_nonneg Yc σ 𝔟
+  have hε := T.ε_pos.le
+  have hsum : (C₁ + C₂ + 1) * (T.α + T.γ + T.normData Yc σ 𝔟) ≤ c₃ := by
+    have h : c₃ / (2 * (C₁ + C₂ + 1)) + c₃ / (2 * (C₁ + C₂ + 1)) = c₃ / (C₁ + C₂ + 1) := by
+      field_simp
+      ring
+    rw [← le_div_iff₀' (by positivity), ← h]
+    linarith
+  -- the field of run A is in the ball, and the difference of the fields is at most `c₃ ε_n`
+  have hA : T.normA (T.fieldA Yc σ s 𝔟) ≤ c₃ := by
+    refine (H₂ T hT₂ Yc σ s 𝔟 h𝔟.isParameter (fun c hc ↦ G.lie_subset_lieC (h𝔟.mem c hc))
+      hle₂).2.trans (le_trans ?_ hsum)
+    exact mul_le_mul (by linarith) (by linarith) (by positivity) (by positivity)
+  have hΔ : T.normA (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) ≤ c₃ * T.ε :=
+    calc _ ≤ C₁ * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) := (H₁ T hT₁ Yc σ s 𝔟 h𝔟 hle₁).dist_le
+      _ = C₁ * (T.α + T.γ + T.normData Yc σ 𝔟) * T.ε := by ring
+      _ ≤ _ := by
+        gcongr
+        exact le_trans (by gcongr; linarith) hsum
+  have key := H₃ T hT₃ Yc σ s h𝔟.isParameter (T.fieldA Yc σ s 𝔟)
+    (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) (fun μ x hx ↦ by
+      rw [Pi.sub_apply, Pi.sub_apply, T.averagedField_apply_eq_zero 𝔟 hx,
+        T.fieldA_apply_eq_zero Yc σ s 𝔟 hx, sub_zero]) hA
+    (hΔ.trans (mul_le_of_le_one_right hc₃.le T.ε_le_one)) k
+  rw [add_sub_cancel] at key
+  calc _ ≤ C₃ * ((T.A.L : ℝ) ^ T.m) ^ 4 *
+        T.normA (T.averagedField Yc σ s 𝔟 - T.fieldA Yc σ s 𝔟) := key
+    _ ≤ C₃ * ((T.A.L : ℝ) ^ T.m) ^ 4 * (c₃ * T.ε) := by gcongr
+    _ = _ := by ring
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-remainder`(ii), the functions of the cubes of two runs at real
