@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
 import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+import CoreLean.WilsonLoop.Proof.FlatProductionSize
 public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
@@ -503,6 +504,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_space_inclusion : True := by
   have _ := @DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd.{0}
   have _ := @stepNbhd_runBounds_subset
   have _ := @ConstructionExponents.IsStageZero.q₀_pos
+  -- `lem:space-inclusion`(ii), assumed there, carries the comparison of the size on the space of
+  -- the step with the recorded size (`def:dressed-loop`(vii)) to the flat successor.
+  have _ := @FullDressedLoopForm.controlsProductionSize_flatCarriedData.{0}
+  have _ := @FullDressedLoopForm.ControlsProductionSize.tsum_le.{0}
   trivial
 
 /-- For Schwarz in `prop:one-carried`, `lem:space-inclusion`(iii) gives the linear and
