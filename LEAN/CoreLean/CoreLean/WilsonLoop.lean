@@ -5690,6 +5690,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 public import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 public import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 public import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
+public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
 public import CoreLean.WilsonLoop.Proof.HistoryMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryMarkReading
 public import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
@@ -5879,6 +5880,7 @@ public import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 public import CoreLean.WilsonLoop.Proof.RunData
 public import CoreLean.WilsonLoop.Proof.RunDataExist
 public import CoreLean.WilsonLoop.Proof.RunDensities
+public import CoreLean.WilsonLoop.Proof.RunDescent
 public import CoreLean.WilsonLoop.Proof.RunFamily
 public import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 public import CoreLean.WilsonLoop.Proof.RunFlatTerm
