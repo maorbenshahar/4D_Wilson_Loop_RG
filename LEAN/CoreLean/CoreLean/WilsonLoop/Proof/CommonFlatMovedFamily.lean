@@ -5,11 +5,11 @@ public import CoreLean.WilsonLoop.Proof.MovedFamilyDomains
 import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 
 /-!
-# Moved insertions on a common flat parent — [WL] `lem:word-expansion`
+# Moved insertions on a common flat term — [WL] `lem:word-expansion`
 
 ## Main statements
 
-* `ChainRunSetting.eventually_parent_movedPairsMemDomains` chooses one term at order
+* `ChainRunSetting.eventually_commonFlat_movedPairsMemDomains` chooses one flat term at order
   `k ≥ 1` before the data of the inductive step and the field of order `k + 1`. At the
   new background it gives domain membership and pointwise bounds for the insertions of
   the old form on that term, including a bound on the product of their norms.
@@ -20,8 +20,7 @@ import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 
 The old forms of `InductiveStepData` live on the history density of the run. This is
 `ChainRunSetting.density`, so the index from `lem:background-averages` applies directly
-to the old forms. The common parent is chosen by its backgrounds. Identifying it with
-the term whose groups the step carries is a separate question.
+to the old forms.
 
 ## References
 
@@ -69,14 +68,16 @@ variable {L : ℕ} [NeZero L] [NeZero N] [CompactSpace G.carrier] [ConnectedSpac
 /-- **The insertions of the old form at the new background** ([WL] `lem:word-expansion`,
 `eq:parameter-expansion`). For small coupling and `1 ≤ k < Z.k`, one flat term of order `k`
 serves every choice of step data and every supported flat field of order `k + 1`.
+The index `i` selects this common flat term by its backgrounds, with no claim that
+`D.newTerm` was formed from it.
 For `‖s‖ < R` the moved pairs over the successor background lie in the domains of
 the covariant insertion family at outer variables zero. Each insertion norm is at
 most its recorded size, and the product of the norms is at most the product of the sizes.
 
 Membership in the production neighbourhoods is assumed here (expected from
 `eq:expansion-condition` and `eq:localised-h-size`). The real configuration needed for
-`eq:production-space` follows from `lem:background-averages` on this common parent. -/
-theorem eventually_parent_movedPairsMemDomains.{u}
+`eq:production-space` follows from `lem:background-averages` on this common flat term. -/
+theorem eventually_commonFlat_movedPairsMemDomains.{u}
     (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)

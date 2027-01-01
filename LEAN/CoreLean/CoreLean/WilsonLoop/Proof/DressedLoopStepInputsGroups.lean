@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.OperationExpansion
 public import CoreLean.WilsonLoop.ForMathlib.Combinatorics.SimpleGraph.RootedConnectedSum
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeClasses
 public import CoreLean.WilsonLoop.Proof.CollarActivity
+import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
@@ -564,6 +565,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_pre_grouping_sum : True := by
   have _ := @CubeGrid.IsVacuumBounded.hasSum_vacuumData
   have _ := @DressedLoopForm.IsDressed.hasSum_oldData.{0}
   have _ := @DressedLoopForm.IsDressed.hasSum_preGrouping_of_summable_norm.{0}
+  -- For the word in `lem:word-expansion`, bound the moved insertions on a common flat
+  -- term before `eq:parameter-expansion`. At order zero the word has no insertions.
+  have _ := @ChainRunSetting.eventually_commonFlat_movedPairsMemDomains.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_zero.{0, 0}
   -- The absolute convergence (`thm:size-bound`), from the cube estimate `eq:size-bound-new` and a
   -- word bounded by the norms of its tensors (`lem:word-norm` at a real background); with it, the
   -- sum over the terms is the sum over the bases and over the sets of compatible groups.

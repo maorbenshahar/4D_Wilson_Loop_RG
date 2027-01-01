@@ -5636,6 +5636,7 @@ public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
+public import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.CommonFlatParent
 public import CoreLean.WilsonLoop.Proof.CommonFlatTerm
 public import CoreLean.WilsonLoop.Proof.CommonTopStep
@@ -5914,7 +5915,6 @@ public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
-public import CoreLean.WilsonLoop.Proof.ParentMovedFamily
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 public import CoreLean.WilsonLoop.Proof.PieceStarts
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
