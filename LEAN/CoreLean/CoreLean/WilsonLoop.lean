@@ -3980,6 +3980,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergence
 public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.TensorDivergenceNear
 public import CoreLean.WilsonLoop.Core.TensorPartition
+public import CoreLean.WilsonLoop.Core.TensorPatchGauge
 public import CoreLean.WilsonLoop.Core.TermActionCut
 public import CoreLean.WilsonLoop.Core.TermClass
 public import CoreLean.WilsonLoop.Core.TermConstruction
