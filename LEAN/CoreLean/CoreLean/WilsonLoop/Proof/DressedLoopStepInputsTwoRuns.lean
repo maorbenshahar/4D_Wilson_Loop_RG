@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
@@ -514,6 +515,7 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_landauFieldNorm_lt
   have _ := @TwoRunStep.IsParameter.analyticAt_lineariseA_of_bondsOf
   have _ := @TwoRunStep.IsParameter.hasGradientSources
+  have _ := @twoRunInputs_gradient_defect
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le

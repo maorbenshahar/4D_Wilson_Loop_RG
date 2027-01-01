@@ -6,7 +6,6 @@ public import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.AverageDomain
 import CoreLean.WilsonLoop.Core.AverageStepCongr
 import CoreLean.WilsonLoop.Core.ComplexAverageUnitary
-import CoreLean.WilsonLoop.Core.ConeAveragesCongr
 import CoreLean.WilsonLoop.Core.ConeMeanTransports
 import CoreLean.WilsonLoop.Core.PullBackPairs
 import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
@@ -96,10 +95,9 @@ variable {U U' : Config N (nn h m k j)} {W W' : Config N (nn h m k (j + 1))}
 theorem Qstep_congr_of_regB (hj : j < k) (hU : EqOnBondsIn Y U U') {κ : Fin 4}
     {y : Site (nn h m k (j + 1))} (h₀ : RegB (up h m k j y) h ⊆ Y)
     (h₁ : RegB (up h m k j (y + unit _ κ)) h ⊆ Y) (A : Form1 N (nn h m k j)) :
-    Qstep h m k j U A κ y = Qstep h m k j U' A κ y := by
-  rw [Qstep_apply, Qstep_apply]
-  exact Qlin_congr (four_mul_add_two_le_nn h m k j hj) (fun ρ z hz ↦ hU (ρ, z) (mem_bondsIn.2
-    ⟨mem_of_inBoxB_up hj h₀ h₁ hz.1, mem_of_inBoxB_up hj h₀ h₁ hz.2⟩)) fun _ _ _ ↦ rfl
+    Qstep h m k j U A κ y = Qstep h m k j U' A κ y :=
+  Qstep_congr_of_inBoxB (four_mul_add_two_le_nn h m k j hj) hU
+    (fun _ hz ↦ mem_of_inBoxB_up hj h₀ h₁ hz) A
 
 /-- The average of `U` at a bond reads `U` on the blocks of its two ends (Core
 `def:average`). -/

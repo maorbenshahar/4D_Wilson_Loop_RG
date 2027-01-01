@@ -13,6 +13,8 @@ public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
 
 ## Main statements
 
+* `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses` transfers both bounds between
+  expansions with equal masses at every label, preserving the common normalisation.
 * `StepFrame.Run.le_mass_of_noLargeFields` bounds a term of small fields from below at
   the last positive order of a run, given its regular values and the half-coupling test.
 * `ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasLargeFieldMassBound` combines
@@ -50,8 +52,8 @@ variable {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n : ℕ}
 /-- **The bounds of the masses of the labelled terms of a density** ([WL], the proof of
 `prop:large-field-weight`), with the coefficient `B_h` of the history volumes, the exponent `A` of
 the two comparisons, the credit `ι + μ D_n(X) 1_big(X)` of a component `X`
-(`CubeSystem.componentCredit`), the radius `r` of the ball of configurations and the number
-`s = e^{-E^{ℓ₀}} > 0` which normalises all terms. -/
+(`CubeSystem.componentCredit`), the radius `r` of the ball of configurations and a common
+normalisation `s > 0` (in [WL], `e^{-E^{ℓ₀}}` of the summed density). -/
 structure HasLargeFieldMassBound (ϱ : DensityExpansion C G n) (hn : n ≤ C.k)
     (Bh A ι μ r : ℝ) (s : ℝ≥0) : Prop where
   /-- The normalisation is positive. -/
@@ -73,6 +75,24 @@ structure HasLargeFieldMassBound (ϱ : DensityExpansion C G n) (hn : n ≤ C.k)
   le_mass_trivialTerm : s * ENNReal.ofReal (Real.exp (-A)) *
       haarField G (C.cellNum n) {V | ∀ ν x, V ν x ∈ gaugeBall G r} ≤
     ϱ.labelledTerms.mass (ϱ.trivialTerm hn)
+
+/-- Transfer both bounds of [WL] `prop:large-field-weight` with the same normalisation `s`.
+Equality of the label masses is assumed here. The weight in the upper bound depends only on the
+label, and the lower bound uses just the mass at `Label.top`. -/
+theorem HasLargeFieldMassBound.of_sameLabelMasses
+    {ϱ ϱ' : DensityExpansion C G n} {hn : n ≤ C.k} {Bh A ι μ r : ℝ} {s : ℝ≥0}
+    (h : ϱ'.HasLargeFieldMassBound hn Bh A ι μ r s) (hm : ϱ.SameLabelMasses ϱ') :
+    ϱ.HasLargeFieldMassBound hn Bh A ι μ r s where
+  ne_zero := h.ne_zero
+  tsum_le U hU := by
+    let p := fun ℓ : Label C n ↦ ℓ.Z n = (C.r n hn).unionSites U
+    let w := fun ℓ : Label C n ↦ ENNReal.ofReal (∏ X : ℓ.largeComponents,
+      Real.exp (Bh * ℓ.historyVolume ((C.pi n ℓ.ord_le).unionSites X.1)))
+    have hu := h.tsum_le U hU
+    rw [tsum_mass_labelledTerms_mul p w, tsum_mass_mul_eq_tsum_labelMass _ p w] at hu ⊢
+    simpa only [hm _] using hu
+  le_mass_trivialTerm := by
+    simpa only [mass_labelledTerms_eq_labelMass, coe_trivialTerm, hm _] using h.le_mass_trivialTerm
 
 /-- **The bounds of the masses from the majorants of the terms** ([WL], the proof of
 `prop:large-field-weight`): the majorants and the payment of the histories

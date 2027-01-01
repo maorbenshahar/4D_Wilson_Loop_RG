@@ -13,6 +13,8 @@ import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
   the trivial configuration.
 * `exists_norm_Dfw_Qstep_sub_gradMean_le` bounds the error in replacing the difference of
   the first average by the transported mean of fine differences, at a single coarse bond.
+* `exists_norm_Dfw_Qstep_le_of_plaqBoundHS` bounds the forward difference by `L` times
+  the bound on the fine differences plus the error `C ω M`.
 
 ## Implementation notes
 
@@ -173,5 +175,46 @@ theorem exists_norm_Dfw_Qstep_sub_gradMean_le [NeZero N] (G : GaugeGroup N)
       rw [← smul_sub, norm_smul, Complex.norm_natCast, norm_sub_rev]
       exact mul_le_mul_of_nonneg_left hmean (by positivity)
     _ = _ := by ring
+
+/-- **The forward difference of the average** (Supplement `lem:regular-averages`(ii), the second
+bound, at a bond). There are numbers `c > 0` and `C`, which depend on `G` and `L = 2h + 1` only,
+with the following property. Let `V` be a configuration of `T^{(j)}` with values in `G` on the
+bonds of the cube `R` of half-width `6L` around the centre `Ly` of a block, whose plaquettes in `R`
+are at most `ω ≤ c` (`|·|`), let `‖A‖ ≤ M` on the bonds of `R`, and let `‖(D_{V,μ}A_ν)(z)‖ ≤ K`
+at the spacing `1` at the first corners `z` of the plaquettes `p_{μν}(z)` of `R`. If `V'` is the
+average `M(V)` on the bond `(y, μ)`, then `‖(D_{V',μ}(Q(V)A)_ν)(y)‖ ≤ L K + C ω M` at the
+spacing `1`. -/
+theorem exists_norm_Dfw_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N)
+    (hG : IsClosed G.mats) (h : ℕ) :
+    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k →
+      2 * (6 * ((2 * h + 1 : ℕ) : ℤ)) + 2 ≤ nn h m k j →
+      ∀ {V : Config N (nn h m k j)} {A : Form1 N (nn h m k j)} {y : Site (nn h m k (j + 1))}
+        {ω M K : ℝ},
+      (∀ ρ z, z ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) →
+        z + unit _ ρ ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) → V ρ z ∈ G.carrier ∧ ‖A ρ z‖ ≤ M) →
+      0 ≤ ω → ω ≤ c → 0 ≤ M →
+      PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+        (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) ω →
+      ∀ {V' : Config N (nn h m k (j + 1))} {μ ν : Fin 4}, V' μ y = avgM V (up h m k j y) μ h →
+      (∀ z, PlaqIn (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
+          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) μ ν z → ‖Dfw 1 V μ (A ν) z‖ ≤ K) →
+      ‖Dfw 1 V' μ (Qstep h m k j V A ν) y‖ ≤ (2 * h + 1 : ℕ) * K + C * ω * M := by
+  obtain ⟨c, C, hc, hC, hE⟩ := exists_norm_Dfw_Qstep_sub_gradMean_le G hG h
+  refine ⟨c, C, hc, hC, ?_⟩
+  intro m k j hj hn V A y ω M K hVA hω hωc hM hPl V' μ ν hV' hK
+  have herr := hE hj hn hVA hω hωc hM hPl (ν := ν) hV'
+  refine (norm_le_norm_add_norm_sub' _ _).trans (add_le_add ?_ herr)
+  rw [norm_smul, Complex.norm_natCast]
+  refine mul_le_mul_of_nonneg_left (norm_gradMean_le 1 ?_ ?_) (by positivity)
+  · intro ρ z hz _
+    have hp := plaqIn_boxR_of_dinf_le (mem_siteBox.mp hz) ρ ν
+    exact G.unitary _ (hVA ρ z hp.1 hp.2.1).1
+  · intro s hs
+    refine hK _ (plaqIn_boxR_of_dinf_le (GridMaps.dinf_ofs_self_le _ ?_) μ ν)
+    intro σ
+    rw [Int.abs_eq_natAbs]
+    exact_mod_cast (gradOffset_bounds (ν := ν) (κ := μ) hs).2 σ
 
 end CoreLean.MultiscaleAverages

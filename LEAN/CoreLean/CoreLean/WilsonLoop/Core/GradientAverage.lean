@@ -13,13 +13,9 @@ import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 Let `V` be a gauge field of `T^{(j)}` whose plaquettes are at most `ω` on the cube of sites within
 `6L` lattice units of the centre `Ly` of a block, `L = 2h + 1`, and let `A` be a `1`-form with
 `‖A‖ ≤ M` on the bonds of the cube. The linear part `Q(V)` of the average keeps the supremum of
-`A` at the bonds `(y, κ)` up to `C ω M`, and the forward difference of `Q(V)A` with the transports
-of `M(V)` is a mean of forward differences of `A` with the transports of `V`, up to `C ω M`
-(Supplement `lem:regular-averages`(ii), the first two bounds):
-
-`‖Q(V)A(y, κ)‖ ≤ M + C ω M`, `‖(D_{M(V),μ} (Q(V)A)_ν)(y)‖ ≤ L K + C ω M`,
-
-at the spacing `1`, where `K` bounds `‖(D_{V,μ}A_ν)(z)‖` at the sites `z` of the cube.
+`A` at the bonds `(y, κ)` up to `C ω M` (Supplement `lem:regular-averages` (ii), the first bound).
+The comparison of forward differences near the trivial configuration below is used in
+`GradientMeanAverage` to prove the second bound.
 
 ## Main definitions
 
@@ -38,7 +34,6 @@ at the spacing `1`, where `K` bounds `‖(D_{V,μ}A_ν)(z)‖` at the sites `z` 
 * `CoreLean.MultiscaleAverages.exists_norm_Dfw_Qstep_sub_le`: the forward difference of the average
   near the trivial configuration.
 * `CoreLean.MultiscaleAverages.exists_norm_Qstep_le_of_plaqBoundHS`: the supremum.
-* `CoreLean.MultiscaleAverages.exists_norm_Dfw_Qstep_le_of_plaqBoundHS`: the forward difference.
 
 ## Implementation notes
 
@@ -482,57 +477,6 @@ theorem Dfw_Qstep_eq {y : Site (nn h m k (j + 1))}
   rw [hW', hg.avgM_eq μ y hR₀ hRμ, hV', cPlus_up hj]
 
 end IsAverageGauge
-
-/-- **The forward difference of the average** (Supplement `lem:regular-averages`(ii), the second
-bound, at a bond). There are numbers `c > 0` and `C`, which depend on `G` and `L = 2h + 1` only,
-with the following property. Let `V` be a configuration of `T^{(j)}` with values in `G` on the
-bonds of the cube `R` of half-width `6L` around the centre `Ly` of a block, whose plaquettes in `R`
-are at most `ω ≤ c` (`|·|`), let `‖A‖ ≤ M` on the bonds of `R`, and let `‖(D_{V,μ}A_ν)(z)‖ ≤ K`
-at the spacing `1` at the first corners `z` of the plaquettes `p_{μν}(z)` of `R`. If `V'` is the
-average `M(V)` on the bond `(y, μ)`, then `‖(D_{V',μ}(Q(V)A)_ν)(y)‖ ≤ L K + C ω M` at the
-spacing `1`. -/
-theorem exists_norm_Dfw_Qstep_le_of_plaqBoundHS [NeZero N] (G : GaugeGroup N)
-    (hG : IsClosed G.mats) (h : ℕ) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧ ∀ {m k j : ℕ}, j < k →
-      2 * (6 * ((2 * h + 1 : ℕ) : ℤ)) + 2 ≤ nn h m k j →
-      ∀ {V : Config N (nn h m k j)} {A : Form1 N (nn h m k j)} {y : Site (nn h m k (j + 1))}
-        {ω M K : ℝ},
-      (∀ ρ z, z ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
-          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) →
-        z + unit _ ρ ∈ boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
-          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ)) → V ρ z ∈ G.carrier ∧ ‖A ρ z‖ ≤ M) →
-      0 ≤ ω → ω ≤ c → 0 ≤ M →
-      PlaqBoundHS V (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
-        (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) ω →
-      ∀ {V' : Config N (nn h m k (j + 1))} {μ ν : Fin 4}, V' μ y = avgM V (up h m k j y) μ h →
-      (∀ z, PlaqIn (boxR (up h m k j y) (fun _ ↦ -(6 * ((2 * h + 1 : ℕ) : ℤ)))
-          (fun _ ↦ 6 * ((2 * h + 1 : ℕ) : ℤ))) μ ν z → ‖Dfw 1 V μ (A ν) z‖ ≤ K) →
-      ‖Dfw 1 V' μ (Qstep h m k j V A ν) y‖ ≤ (2 * h + 1 : ℕ) * K + C * ω * M := by
-  obtain ⟨c₁, C₁, hc₁, hC₁, hD⟩ := exists_norm_Dfw_Qstep_sub_le N h
-  obtain ⟨K₀, hK₀, hcube⟩ := exists_isAverageGauge_cube G hG h
-  obtain ⟨c, hc, hcube⟩ := hcube (lt_min hc₁ one_half_pos)
-  refine ⟨c, (4 * (2 * h + 1 : ℕ) + C₁) * K₀, hc, mul_nonneg (by positivity) hK₀, ?_⟩
-  intro m k j hj hn V A y ω M K hVA hω hωc hM hPl V' μ ν hV' hK
-  obtain ⟨ha, u, W, B, hg⟩ := hcube hj hn hVA hω hωc hM hPl
-  have e := hg.Dfw_Qstep_eq (ν := ν) (W' := fun κ z ↦ avgM W (up h m k j z) κ h) hj hV' rfl
-  -- the forward differences of `B` at the trivial configuration
-  have hB₁ := norm_Dfw_Qstep_one_le hj (B := B) (y := y) (μ := μ) (ν := ν)
-    (K := K + 4 * (K₀ * ω) * M) fun z hz ↦ by
-      refine (norm_le_norm_add_norm_sub (Dfw 1 W μ (B ν) z) _).trans (add_le_add ?_
-        (norm_Dfw_one_sub_le (ha.trans (min_le_right _ _)) (hg.norm_sub_one_le _ _)
-          (hg.norm_form_le _ _)))
-      rw [hg.norm_Dfw_eq hz]
-      exact hK z hz
-  have hnear := hD (by omega) (mul_nonneg hK₀ hω) (ha.trans (min_le_left _ _)) hM
-    hg.norm_sub_one_le hg.norm_form_le (W' := fun κ z ↦ avgM W (up h m k j z) κ h) (μ := μ)
-    (ν := ν) (y := y) rfl
-  calc ‖Dfw 1 V' μ (Qstep h m k j V A ν) y‖ =
-        ‖Dfw 1 (fun κ z ↦ avgM W (up h m k j z) κ h) μ (Qstep h m k j W B ν) y‖ := by
-        rw [e, SupportCont.opNorm_Ad_unitary (hg.unitary _)]
-    _ ≤ ‖Dfw 1 1 μ (Qstep h m k j 1 B ν) y‖ + C₁ * (K₀ * ω) * M :=
-        (norm_le_norm_add_norm_sub' _ _).trans (add_le_add le_rfl hnear)
-    _ ≤ (2 * h + 1 : ℕ) * (K + 4 * (K₀ * ω) * M) + C₁ * (K₀ * ω) * M := by gcongr
-    _ = _ := by ring
 
 end MultiscaleAverages
 

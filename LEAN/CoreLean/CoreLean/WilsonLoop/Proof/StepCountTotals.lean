@@ -24,7 +24,8 @@ public import CoreLean.WilsonLoop.Proof.UniformClusterWeights
 * `DressedLoopForm.IsDressed.exists_sizeBound_of_vacuumBounded` takes the cluster weights
   of vacuum activities and a pointwise bound for the marked activities.
 * `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed`
-  proves the cube estimate for any fully dressed form on the flat term.
+  proves the cube estimate on a flat term given a fully dressed form with
+  `ControlsProductionSize`.
 * `ParameterConstants.ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm`
   applies this estimate to a flat old term with the bounds of the run.
 
@@ -244,7 +245,7 @@ theorem IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed
     (hF : F.IsFullyDressed π c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) a hG)
     (hi : ((Z.density n (Nat.le_of_succ_le h)).term i).label.NoLargeFields)
     (hs : Z.setting.SpeciesSumConditions c Z.run.x (Z.setting.K - q) n)
-    (hsize : ∀ W ∈ F.groups, F.productionSize W ≤ F.madeSize W)
+    (hsize : F.ControlsProductionSize)
     (hΛ : 2 ≤ Λ) (hQ : ∀ U ∈ Q, Cubes.IsConn U)
     (r r₁ ϖ old ρ ca K J A Cβ : ℝ)
     (hr : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ r)
@@ -297,12 +298,12 @@ theorem IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed
 
 open Classical in
 /-- Apply the cube estimate of [WL] `sec:assembly` to the old form of the induction.
-Only the bounds of `IsFullyDressed` are used, for every exponent of `def:dressed-loop`(i). -/
+For the exponent in `def:dressed-loop`(i) the proof uses only the bounds of `IsFullyDressed`.
+The size comparison of `lem:cross-wrapping`(ii) is assumed separately. -/
 theorem InductiveStepData.exists_sizeBound_oldForm
     (hi : ((Z.density n (Nat.le_of_succ_le h)).term i).label.NoLargeFields)
     (hs : Z.setting.SpeciesSumConditions c Z.run.x (Z.setting.K - q) n)
-    (hsize : ∀ W ∈ (D.oldForm i).groups,
-      (D.oldForm i).productionSize W ≤ (D.oldForm i).madeSize W)
+    (hsize : (D.oldForm i).ControlsProductionSize)
     (hΛ : 2 ≤ Λ) (hQ : ∀ U ∈ Q, Cubes.IsConn U)
     (r r₁ ϖ old ρ ca K J A Cβ : ℝ)
     (hr : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ r)
@@ -338,7 +339,7 @@ theorem InductiveStepData.exists_sizeBound_oldForm
     ∀ x ∈ U, H v x ≤ (D.oldForm i).toDressedLoopForm.polymerActivityBound r r₁
       (PolymerGrid.cKP r) ϖ ρ ca v at hH
   exact D.isInductiveStepSetting.exists_sizeBound_of_isFullyDressed i Q
-    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.toIsFullyDressed hi hs hsize hΛ hQ
+    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed hi hs hsize hΛ hQ
     r r₁ ϖ old ρ ca K J A Cβ hr hc hϖ hca hρ he hK hJ hA hβ hsmall hocc htot hτ V V₀ h₀ hU hH
 
 end ParameterConstants.ChainRunSetting
