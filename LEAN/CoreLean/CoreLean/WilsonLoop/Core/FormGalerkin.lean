@@ -378,7 +378,7 @@ open Lattices.SeqDom.IsLocalShift
 /-- The two legs of [WL] `eq:shell-reduction-general` with one product fibre
 for the three sources. This is the analytic part of `shell_reduction` without
 its ambient inverse identities, which fail for compressed propagators. -/
-private theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module ℂ F]
+theorem norm_liftedSource_le {F : Type} [NormedAddCommGroup F] [Module ℂ F]
     {E : Type} [NormedAddCommGroup E] [Module ℂ E]
     {T : (Site (SequenceAverages.N0 s.fine) → F) →ₗ[ℂ] Site (SequenceAverages.N0 S) → E}
     {β δ₀ K M : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ₀ ∈ Set.Ioc (0 : ℝ) 1)
