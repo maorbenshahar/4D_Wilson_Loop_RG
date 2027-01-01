@@ -5854,6 +5854,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFamilyWordContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
@@ -5896,6 +5897,7 @@ public import CoreLean.WilsonLoop.Proof.FamilyCoefficientDictionary
 public import CoreLean.WilsonLoop.Proof.FamilyMoments
 public import CoreLean.WilsonLoop.Proof.FamilySum
 public import CoreLean.WilsonLoop.Proof.FamilyTotalSetting
+public import CoreLean.WilsonLoop.Proof.FamilyWordContinuity
 public import CoreLean.WilsonLoop.Proof.FiniteCyclicArc
 public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
