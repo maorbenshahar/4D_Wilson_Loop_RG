@@ -38,6 +38,7 @@ the frame's family `𝒯.E` is a separate argument.
 * `TorusStep.exists_fluctStep_withD`: the step at other data with the same cut-off exists.
 * `TorusStep.hasLevelStepFamilies`: **the new families of the torus steps give the step
   functionals of their levels** on the regular minimal configurations, uniformly in the step.
+* `StepWorld.HasStepData.hasLevelStepFamilies`: the same at the numbers of a world.
 * `StepFrame.IsFirstStepFamily.exists_hasLevelStepFamilies`: the same for the step of the family
   of `IsFirstStepFamily`.
 
@@ -269,6 +270,16 @@ theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
 
 end TorusStep
 
+/-- **The level identity at the numbers of a world** (`TorusStep.hasLevelStepFamilies`; Core
+`thm:small-field-step`(iii), `eq:step-torus-identity`): the group of a world is connected and
+simple, so its Lie algebra is not trivial. -/
+theorem StepWorld.HasStepData.hasLevelStepFamilies {C : CubeSystem} {Φ : StepFrame C G}
+    {𝒲 : StepWorld Φ} (h : 𝒲.HasStepData) :
+    TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF :=
+  have : ConnectedSpace G.carrier := isConnected_iff_connectedSpace.1 𝒲.connected
+  have := 𝒲.simple.nontrivial_lieSpace G.lieInput_of_compactSpace
+  TorusStep.hasLevelStepFamilies h.stepDataExist (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)
+
 namespace StepFrame
 
 variable {C : CubeSystem} (Φ : StepFrame C G) {n : ℕ} (hk : n < C.k)
@@ -289,18 +300,16 @@ variable {Φ hk Rf ϱ}
 /-- **The first family of the step of a density is the first family of a step whose new family gives
 the step functionals of its levels** (Core `thm:step-density`(ii), `thm:small-field-step`(iii);
 [WL] `lem:zero-coupling-family`): the torus steps at the numbers of its world have
-`TorusStep.HasLevelStepFamilies` (`TorusStep.hasLevelStepFamilies`), and `c_loc > 0`, so that
-`2 B₃ ρ ≤ c_loc` for small `ρ`. -/
-theorem IsFirstStepFamily.exists_hasLevelStepFamilies [ConnectedSpace G.carrier]
-    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)]
+`TorusStep.HasLevelStepFamilies` (`StepWorld.HasStepData.hasLevelStepFamilies`), and `c_loc > 0`,
+so that `2 B₃ ρ ≤ c_loc` for small `ρ`. -/
+theorem IsFirstStepFamily.exists_hasLevelStepFamilies
     {E : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)}
     (h : Φ.IsFirstStepFamily hk Rf ϱ E) :
     ∃ (𝒲 : StepWorld (Φ.withSeq (.torus C.toScales C.eM C.eM_le_mT Φ.R₁ (n + 1) hk)))
       (𝒯 : TorusStep 𝒲 hk Rf ϱ.couplings), 0 < 𝒲.cloc ∧ 𝒯.IsTrivialFull ∧ E = 𝒯.E ∧
       TorusStep.HasLevelStepFamilies G C.L Φ.c.a₀v Φ.c.a₁v 𝒲.B₃ 𝒲.εBF := by
   obtain ⟨𝒲, 𝒯, h𝒲, h𝒯, rfl⟩ := h
-  exact ⟨𝒲, 𝒯, h𝒲.cloc_pos, h𝒯, rfl, TorusStep.hasLevelStepFamilies h𝒲.stepDataExist
-    (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)⟩
+  exact ⟨𝒲, 𝒯, h𝒲.cloc_pos, h𝒯, rfl, h𝒲.hasLevelStepFamilies⟩
 
 end StepFrame
 

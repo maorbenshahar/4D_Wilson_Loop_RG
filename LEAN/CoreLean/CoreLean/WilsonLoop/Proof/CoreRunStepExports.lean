@@ -8,8 +8,8 @@ public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 
 Core `thm:step-density`(ii) gives the new families of a step as those of a step on the torus, over
 a world with given constants (`StepFrame.IsStepFamilies`). Here we show that the first of them is
-a first family in the sense of `StepFrame.IsFirstStepFamily`, and read the level identity and the
-coefficient of [WL] `lem:zero-coupling-family` on it.
+a first family in the sense of `StepFrame.IsFirstStepFamily`, and read on it the level identity
+(Core `eq:step-torus-identity`) and the coefficient of [WL] `eq:beta-definition`.
 
 ## Main statements
 
@@ -35,14 +35,14 @@ setting of the chain (`StepWorld.IsLevelSetting`) and the identities of the earl
 ## References
 
 * Core `thm:small-field-step`, `thm:step-density`(ii), (iii), `def:reference-coefficient`.
-* [WL] `thm:densities`, `def:construction`, `lem:zero-coupling-family`.
+* [WL] `thm:densities`, `def:construction`, `eq:beta-definition`.
 -/
 
 public section
 
 namespace CoreLean.WilsonLoop
 
-open RetainedSmallField WalkFamilies
+open RetainedSmallField
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
   {Φ : StepFrame C G} {n : ℕ} {hk : n < C.k}
@@ -83,24 +83,22 @@ theorem isFirstStepFamily (h : Φ.IsStepFamilies hk Rf K ϱ.couplings E Ec Rf') 
   exact hE hk ▸ 𝒯.isFirstStepFamily ϱ 𝒲
 
 /-- **The level identity at the constants of a step** (Core `thm:small-field-step`(iii),
-`eq:step-torus-identity`; [WL] `lem:zero-coupling-family`). The statement reads only the blocking
-factor and numbers of `K`. So for a setting `P`, a regularity `ρ` and the radius `r_M` of `K`, its
-thresholds are common to the steps with the constants `K` on all tori. -/
-theorem hasLevelStepFamilies [ConnectedSpace G.carrier]
-    [Nontrivial (GaugeGroup.LieSpace G.lieInput_of_compactSpace)]
-    (h : Φ.IsStepFamilies hk Rf K Dc E Ec Rf') :
+`eq:step-torus-identity`). The statement reads only the blocking factor and numbers of `K`. So for
+a setting `P`, a regularity `ρ` and the radius `r_M` of `K`, its thresholds are common to the steps
+with the constants `K` on all tori. -/
+theorem hasLevelStepFamilies (h : Φ.IsStepFamilies hk Rf K Dc E Ec Rf') :
     TorusStep.HasLevelStepFamilies G C.L K.a₀v K.a₁v K.B₃ K.εBF := by
   obtain ⟨𝒲, rfl, -⟩ := h
-  exact TorusStep.hasLevelStepFamilies 𝒲.hasStepData.stepDataExist
-    (Φ.c.minimiser.one_le_B₃.trans 𝒲.minB₃)
+  exact 𝒲.hasStepData.hasLevelStepFamilies
 
 /-- **The coefficient of the first family of a step** (Core `def:polarisation`, [WL]
-`eq:beta-definition`, `lem:zero-coupling-family`): there is a world with the constants `K` such
-that, in every setting `P` which matches it (`StepWorld.IsLevelSetting`), if the earlier first
-families give their level functionals (`StepFrame.HasOldLevelFamilies`), then the coefficient of
-the first family is that of the step functional. These two conditions are assumed here (expected
-from the choice of the constants in Core `thm:step-density` and from the induction on the order
-in [WL] `lem:zero-coupling-family`). -/
+`eq:beta-definition`): there is a world with the constants `K` such that, in every setting `P`
+which matches it (`StepWorld.IsLevelSetting`), if the earlier first families give their level
+functionals (`StepFrame.HasOldLevelFamilies`), then the coefficient of the first family is that of
+the step functional. These two conditions are assumed here (expected
+from the choice of the constants in Core `thm:step-density`, and from Core
+`thm:small-field-step`(iii), `eq:step-torus-identity`, at the earlier orders, by induction on the
+step as for [WL] `eq:beta-definition`). -/
 theorem exists_familyCoeff_eq_stepCoeff (h : Φ.IsStepFamilies hk Rf K ϱ.couplings E Ec Rf') :
     ∃ 𝒲 : StepWorld (Φ.torusFrame hk), 𝒲.consts = K ∧
       ∀ {n' m : ℕ} {hn : n ≤ n'} {P : ZeroCouplingSetting G C.L}
