@@ -1,5 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.Core.ConstructionRun
+public import CoreLean.WilsonLoop.Core.StepWorld
 public import CoreLean.WilsonLoop.Proof.AffineCellIdentity
 public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 
@@ -10,6 +12,8 @@ public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 Supplement `lem:cell-identity`(iii). The reference numbers are common to the covers, while the
 reference length is half the period of each cover ([WL] `lem:infinite-volume`(i)).
 
+* `StepFrame.CoverFrames.ofStepWorlds` builds them from the worlds of one step on the covers and
+  the data common to the covers.
 * `StepFrame.CoverFrames.cellIdentity_infiniteVolume` treats the first family.
 * `StepFrame.CoverFrames.cellIdentity_infiniteVolume_of_familiesAgree` treats the second family
   under `StepFrame.FamiliesAgree` on consecutive covers.
@@ -91,6 +95,40 @@ theorem StepFrame.CoverFrames.mk'
   ref_eq m := (hn m).2.2.2
   inv_M_le := hδ
   refLength_eq := href
+
+/-- The decay rate of a step is at least the threshold `κ₁ + 2^7` of Supplement
+`lem:cell-identity`, since `κ ≥ 10κ₂` (Core `thm:small-field-step`). -/
+theorem StepWorld.polarisationKappa_le
+    {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
+    {Φ : StepFrame C G} (𝒲 : StepWorld Φ) : polarisationKappa ≤ Φ.c.κ := by
+  have hκ := 𝒲.κ_ge
+  have hlog := Real.log_pos one_lt_two
+  rw [PolymerGrid.kappa2] at hκ
+  rw [polarisationKappa]
+  linarith only [hκ, hlog]
+
+/-- Build the frame hypotheses of Supplement `lem:cell-identity`(iii) from the worlds of the step
+`j + 1` on the covers and the data common to the covers. The worlds give the minimal orbits, the
+positive radii, the bound `κ ≥ κ₁ + 2^7` and `M⁻¹ ≤ δ₆`. For the history runs on the covers they are
+contained in the step witnesses (`HistoryRun.StepWitness.world`).
+
+Assumed here are the common data: one `P₀` with its numbers, the same radii, decay rate and
+reference numbers on all covers (expected from Core `sec:labels`), and a reference length of half
+the period (expected from [WL] `lem:infinite-volume`(i)). -/
+theorem StepFrame.CoverFrames.ofStepWorlds
+    {N : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier] {C : CubeSystem}
+    {Φ : ∀ m : ℕ, StepFrame (T C m) G} {j : ℕ} {hj : j < C.k}
+    (h𝒲 : ∀ m, Nonempty (StepWorld ((Φ m).atStep hj)))
+    {P₀ : DerivedConstants G.lieInput_of_compactSpace C.L} {βd Br : ℝ} {mc : ℕ} {α₀ α₁ κ : ℝ}
+    (hP₀ : P₀.Good) (hd : βd ≤ P₀.βb) (hP : ∀ m, (Φ m).Pd.HasNumbers P₀ βd Br mc)
+    (hn : ∀ m, (Φ m).c.ᾱ₀ = α₀ ∧ (Φ m).c.ᾱ₁ = α₁ ∧ (Φ m).c.κ = κ ∧
+      (Φ m).ref = (Φ 0).ref)
+    (href : ∀ m, (Φ m).ℓr = ellT C.L (C.mT + m) / 2) :
+    StepFrame.CoverFrames Φ P₀ βd Br mc α₀ α₁ κ := by
+  obtain ⟨𝒲⟩ := h𝒲 0
+  obtain ⟨h₀, h₁, hκ, -⟩ := hn 0
+  exact .mk' hP₀ hd hP (fun m ↦ (h𝒲 m).elim fun 𝒱 ↦ 𝒱.setting.isMinimalOrbit)
+    (h₀ ▸ 𝒲.ᾱ₀_pos) (h₁ ▸ 𝒲.ᾱ₁_pos) (hκ ▸ 𝒲.polarisationKappa_le) hn 𝒲.inv_M_le href
 
 /-- The common constants in the form used by the two proofs of Supplement
 `lem:cell-identity`(iii). -/

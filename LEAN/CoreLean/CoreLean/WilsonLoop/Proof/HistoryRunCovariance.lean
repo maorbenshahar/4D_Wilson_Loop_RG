@@ -64,17 +64,18 @@ theorem StepWitness.isCovariantFamily_Ec {R : S.HistoryRun G} {j : ℕ} {hj : j 
 with the action evaluated by (ii) and without a hypothesis on the covariance: this is
 `cellIdentity_infiniteVolume_second_of_derivedOver` with the covariance from
 `StepWitness.isCovariantFamily_Ec`, for the step witnesses contained in the matching steps `hm`.
+These witnesses also give the simple group and `49 ≤ L`. Of `hΦ` they leave the data common to the
+covers (`StepFrame.CoverFrames.ofStepWorlds`).
 
 Assumed here:
 * the hypotheses `hΦ` on the frames of the covers (`StepFrame.CoverFrames`) and the same bound of
   the second family on all covers, `hE` (expected from Core `sec:labels`);
 * the matching steps `hm` and compatible operations `hop` of consecutive covers at the steps before
   `n` (expected from Core `thm:step-density` and `thm:r-operation`(iii));
-* the lower bound `hL` of the scale factor `L`;
 * the pairs of the size `ρ`, one for all covers, over the gauge field `1` among the pairs of the
   constructions on the step frames, `hder` (expected from Supplement `lem:free-field-pairs`). -/
-theorem cellIdentity_infiniteVolume_second_of_coverFrames (hsimple : G.IsSimple)
-    (hL : 49 ≤ S.cubeSystem.L) (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
+theorem cellIdentity_infiniteVolume_second_of_coverFrames
+    (Rs : ∀ a : ℕ, (S.cover a).HistoryRun G)
     {P₀ : DerivedConstants G.lieInput_of_compactSpace S.cubeSystem.L} {βd Br : ℝ} {mc : ℕ}
     {α₀ α₁ κ : ℝ}
     (hΦ : StepFrame.CoverFrames (C := S.cubeSystem) (fun m ↦ (Rs m).Φ) P₀ βd Br mc α₀ α₁ κ)
@@ -100,9 +101,8 @@ theorem cellIdentity_infiniteVolume_second_of_coverFrames (hsimple : G.IsSimple)
       HasSum H ((((Rs 0).density n hnk).density.couplings.βc (j + 1) : ℂ) *
         ((S.cubeSystem.M : ℂ) ^ 4 * (S.cubeSystem.spacing (j + 1) : ℂ) ^ 4 *
           ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then ntr (F μ ν * F' μ ν) else 0)) :=
-  cellIdentity_infiniteVolume_second_of_derivedOver hsimple hL Rs hnk hm hop hj hjn hΦ.good
-    hΦ.βd_le hΦ.hasNumbers hΦ.isMinimalOrbit hΦ.α₀_pos hΦ.α₁_pos hΦ.polarisationKappa_le
-    hΦ.constants_eq hΦ.inv_M_le hE hρ hder
+  cellIdentity_infiniteVolume_second_of_derivedOver Rs hnk hm hop hj hjn hΦ.good hΦ.βd_le
+    hΦ.hasNumbers hΦ.constants_eq hE hρ hder
     (fun m ↦ (hm m j hjn).elim fun s ↦ s.left.isCovariantFamily_Ec hnk hjn)
     hΦ.refLength_eq b o ho F F' hF hF' hs hs'
 
