@@ -2,6 +2,7 @@ module
 
 public import CoreLean.CubicBound
 public import CoreLean.WilsonLoop.Core.CurvatureDefectReal
+public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 public import CoreLean.WilsonLoop.GaugeGroup.Adjoint
 import CoreLean.GridOps
 import CoreLean.JacF
@@ -143,6 +144,18 @@ theorem bondProduct_eq_sum [NeZero n] (c : Fin 4 → Fin 4 → Site n → Bool �
     ← GridMaps.sub_unit_eq_ofs]
   rw [bondProduct, ← sum_filter]
   exact sum_subtype _ (p := fun ν ↦ ν ≠ μ) (by simp) _
+
+/-- The common triples of Supplement `eq:local-form-product` on either lattice. -/
+def GradientIndex.shift (i : GradientIndex) : ProductShift :=
+  ⟨i.1, i.2.1.1, i.1, i.2.1.2, i.offset, i.bound⟩
+
+/-- Both products have the form required by Supplement `lem:two-lattice-products`. -/
+theorem bondProduct_eq_localFormProduct [NeZero n]
+    (c : Fin 4 → Fin 4 → Site n → Bool → Op) (R : Form2 N n) :
+    bondProduct c R = localFormProduct GradientIndex.shift
+      (fun i x ↦ (c i.1 i.2.1.1 x i.2.2).toLinearMap.restrictScalars ℝ) R := by
+  funext μ x
+  exact bondProduct_eq_sum c R μ x
 
 variable {U : Config N n} {A : Form1 N n} {a : ℝ}
 

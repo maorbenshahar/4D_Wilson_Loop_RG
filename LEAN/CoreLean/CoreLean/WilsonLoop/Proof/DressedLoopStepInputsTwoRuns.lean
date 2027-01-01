@@ -25,6 +25,7 @@ import CoreLean.WilsonLoop.Core.FormGalerkin
 import CoreLean.WilsonLoop.Core.FirstAverageBounds
 import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
+import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
@@ -156,6 +157,17 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @TensorDivergence.exists_cellForms_of_tensorFrame
   have _ := @exists_forms_of_tensorDivergence
   have _ := @SecondEntryForms.IsFormFrom.isFormOf
+  -- Supplement `prop:two-run-gradients`, the two local curvature products.
+  have _ := @gradAction_sub_current_sub_hessOp
+  have _ := @bondProduct_eq_localFormProduct
+  have _ := @card_gradientIndex
+  have _ := @gradientCoeff_mem_lie
+  have _ := @norm_gradientCoeff_le
+  have _ := @norm_gradientCoeff_expansion
+  have _ := @hessOp'_eq_products
+  have _ := @hessCommCoeff_mem_lie
+  have _ := @norm_hessCommCoeff_le
+  have _ := @norm_hessRealRemainder_le
   -- Supplement `lem:two-lattice-products` (the two means), for `prop:two-run-gradients`.
   have _ := @exists_localFormProduct_tensor.{0}
   trivial
