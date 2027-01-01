@@ -6122,6 +6122,7 @@ public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
 public import CoreLean.WilsonLoop.Proof.SingletonFlatInsertion
 public import CoreLean.WilsonLoop.Proof.SiteDiameter
 public import CoreLean.WilsonLoop.Proof.SlowGaugeBox
