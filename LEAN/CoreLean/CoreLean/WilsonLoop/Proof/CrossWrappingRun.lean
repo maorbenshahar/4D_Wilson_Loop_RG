@@ -2,8 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CrossWrapping
 public import CoreLean.WilsonLoop.Proof.InsertionTotalRun
-import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
 public import CoreLean.WilsonLoop.Proof.RemainderSum
+import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
 
 /-!
 # The old sum and the cross groups of a run

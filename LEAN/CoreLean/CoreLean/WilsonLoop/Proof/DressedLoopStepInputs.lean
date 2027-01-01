@@ -316,19 +316,20 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
 traversal `𝔫 ⊂ 𝔫'` of the step `n` with `t^{(n)}_𝔫(W) ≥ t^{(n+1)}_{𝔫'}(W)`, which carries the
-tail clause from a step to the next.  `prop:carried-real`(i): a group of an
-earlier form whose insertion the later form keeps satisfies `eq:per-insertion` at the later
-background, which is that of a flat term of the earlier order. -/
+tail clause from a step to the next. Combining the count of subtraversals with
+`eq:rho-ratio` gives the contraction in `eq:deviation-recursion`.
+In `prop:carried-real`(i), a group of an earlier form whose insertion the later form keeps
+satisfies `eq:per-insertion` at the later background, that of a flat term of the earlier order. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_carried_reach : True := by
   have _ := @TermGroup.exists_stepReachIndex_le.{0}
-  -- [WL] `eq:rho-ratio`, also for `eq:species-sums`, and `eq:contraction-first`.
-  have _ := @speciesSumConditions_of_scale_le
+  -- [WL] `eq:rho-ratio` and `eq:contraction-first`.
   have _ := @rhoTilde_le_mul_succ
   have _ := @DressedLoopForm.mem_carriedTail.{0}
   have _ := @DressedLoopForm.carriedTail_one.{0}
   have _ := @tsum_carriedTail_runBounds_le.{0}
   -- [WL] `eq:deviation-recursion` and `eq:recursion-fixed-point`, with `eq:new-tail`.
   have _ := @tsum_carriedTail_add_made_le.{0, 0}
+  have _ := @Cχ_mul_tailUnit
   have _ := @deviation_recursion_le
   -- `prop:carried-real`(i), for the clause `IsDressed.perInsertion_le` at the carried groups: the
   -- earlier field with the same background, then the inequality and the vanishing of the earlier
@@ -413,6 +414,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @FullDressedLoopForm.IsFullyDressed.productionSize_le_madeSize.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.tsum_madeWeight_le.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.hasWeightedSpeciesProduction.{0}
+  have _ := @speciesSumConditions_of_scale_le
   have _ := @tsum_species_runBounds_le
   have _ := @tsum_crossGroups_runBounds_le
   trivial
