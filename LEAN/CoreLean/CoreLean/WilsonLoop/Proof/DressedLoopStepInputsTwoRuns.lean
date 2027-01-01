@@ -987,7 +987,7 @@ theorem twoRunInputs_change_of_base : True := by
 from `eq:production-distance` on the common graph of `lem:matched-intervals`, and the sum of
 `eq:attached-distance` at a young birth.
 
-Shared by `hasInductiveStepChoices` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
+Shared by `exists_regroupingCases` and `exists_eventually_hasPairEstimates_of_hasDensities`. -/
 theorem twoRunInputs_stopped_word : True := by
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le.{0, 0}
   have _ := @HardCoreGas.summable_and_tsum_rootNorm_sub_mul_exp_le_of_pos.{0, 0}

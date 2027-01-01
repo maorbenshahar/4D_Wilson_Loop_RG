@@ -1,8 +1,9 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.ConstructionEstimates
+public import CoreLean.WilsonLoop.Proof.InductiveStepConditions
 import CoreLean.WilsonLoop.Proof.LocalisationNumbersUniform
-public import CoreLean.WilsonLoop.Proof.WordRateChoice
+import CoreLean.WilsonLoop.Proof.WordRateChoice
 
 /-!
 # The numerical choices for the inductive step — [WL] `thm:inductive-step`
@@ -69,7 +70,9 @@ namespace ParameterConstants.TubeSetting
 
 /-- The numerical choices of [WL] `thm:inductive-step`. At the maximal reserve of
 `eq:count-conditions`, choose the word rate as a function of the term rate before imposing
-the block threshold of Core `def:block-size` for that same word rate. -/
+the block threshold of Core `def:block-size` for that same word rate. The counts here hold
+before the two-run losses. Stage 3 of [WL] `app:conditions` also requires the last count
+after those losses. -/
 theorem exists_inductiveStepNumbers (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ∃ f : ℝ → ℝ, ForallWLConstantsBeyond G L fun P _ C e _ _ K ↦
       C.toConstructionExponents.IsStageZero ∧ 1 ≤ f K.κ ∧ 2 ^ 10 * K.κ ≤ f K.κ ∧
