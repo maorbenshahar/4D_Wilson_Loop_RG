@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupFamilyWord
 import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
@@ -461,6 +462,7 @@ compatible groups. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_compatible_groups : True := by
   have _ := @TermConstituent.groupsCompatible_iff.{0}
   have _ := @TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible.{0}
+  have _ := @StepGroup.IsCompatibleFamily.word_insertion.{0}
   trivial
 
 /-- `prop:regrouping`, the rearrangement: for a validity of the terms local to their groups

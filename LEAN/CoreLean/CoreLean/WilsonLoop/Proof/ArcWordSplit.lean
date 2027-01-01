@@ -11,6 +11,7 @@ public import CoreLean.WilsonLoop.Core.ArcContraction
 
 ## Main statements
 
+* `IsArcFamily.isTiling_biUnion` combines the tilings of disjoint members.
 * `IsArcFamily.word_orderedProd` refines intervals into tiles and restores the gaps.
 * `IsArcFamily.word_eq_of_transportTensor` removes members carrying transport tensors.
 * `IsArcFamily.word_smul_transportTensor_add` expands a word over all subfamilies.
@@ -147,6 +148,90 @@ theorem IsArcFamily.word_orderedProd (h : IsArcFamily ints 𝔅) (h' : IsArcFami
   simp only [loopsWord_apply, loopWord_apply, Pi.one_apply, one_mul, mul_one]
   exact prod_congr rfl fun c _ ↦ trace_prod_orderedProd hT hsub u B hB c (τ c) (hτ c)
 
+section FamilyTiling
+
+variable {κ Q : Type*} [DecidableEq κ] {P : κ → ℕ}
+  {ints tiles : Q → Finset (Σ c, CyclicArc (P c))} {s : Finset Q}
+
+/-- In [WL] `prop:regrouping`, tilings of the individual members of an arc family
+combine to tile the union of their intervals. -/
+theorem IsArcFamily.isTiling_biUnion (h : IsArcFamily ints s)
+    (ht : ∀ W ∈ s, IsTiling (tiles W) (ints W)) :
+    IsTiling (s.biUnion tiles) (s.biUnion ints) := by
+  have uniq {W V : Q} (hw : W ∈ s) (hv : V ∈ s) {p}
+      (hp : p ∈ (ints W).biUnion places) (hq : p ∈ (ints V).biUnion places) : W = V := by
+    obtain ⟨I, hi, hi'⟩ := mem_biUnion.1 hp
+    obtain ⟨J, hj, hj'⟩ := mem_biUnion.1 hq
+    exact (h.eq_of_not_disjoint hw hv hi hj (not_disjoint_iff.2 ⟨p, hi', hj'⟩)).1
+  have cover {W : Q} (hw : W ∈ s) {J p} (hj : J ∈ tiles W) (hp : p ∈ places J) :
+      p ∈ (ints W).biUnion places := by
+    rw [← (ht W hw).biUnion_places]
+    exact mem_biUnion.2 ⟨J, hj, hp⟩
+  refine ⟨⟨?_, ?_⟩, h.isDisjointArcs, ?_, ?_⟩
+  · intro J hj
+    obtain ⟨W, hw, hj⟩ := mem_biUnion.1 hj
+    exact (ht W hw).isDisjointArcs.len_pos J hj
+  · intro I hi J hj hne
+    obtain ⟨W, hw, hi⟩ := mem_biUnion.1 (mem_coe.1 hi)
+    obtain ⟨V, hv, hj⟩ := mem_biUnion.1 (mem_coe.1 hj)
+    refine disjoint_left.2 fun p hp hq ↦ hne ?_
+    obtain rfl := uniq hw hv (cover hw hi hp) (cover hv hj hq)
+    exact (ht W hw).isDisjointArcs.eq_of_mem_places hi hj hp hq
+  · rw [biUnion_biUnion, biUnion_biUnion]
+    exact biUnion_congr rfl fun W hw ↦ (ht W hw).biUnion_places
+  · intro I hi J hj hp
+    obtain ⟨W, hw, hi⟩ := mem_biUnion.1 hi
+    obtain ⟨V, hv, hj⟩ := mem_biUnion.1 hj
+    have hpos := (ht W hw).isDisjointArcs_intervals.len_pos I hi
+    obtain rfl := uniq hw hv (mem_biUnion.2 ⟨I, hi, head_mem_places hpos⟩) (cover hv hj hp)
+    exact (ht W hw).head_eq I hi J hj hp
+
+/-- Enlarging a tiling by disjoint arcs leaves the ordered product on each of
+the original intervals unchanged ([WL] `prop:regrouping`). -/
+theorem CyclicArc.IsTiling.orderedProd_of_subset {𝓣 𝓢 𝓘 : Finset (Σ c, CyclicArc (P c))}
+    (h : IsTiling 𝓣 𝓘) (hs : 𝓣 ⊆ 𝓢) (hd : IsDisjointArcs 𝓢)
+    {M : κ → Type*} [∀ c, Monoid (M c)] (B : ∀ J : Σ c, CyclicArc (P c), M J.1)
+    {I : Σ c, CyclicArc (P c)} (hI : I ∈ 𝓘) :
+    orderedProd 𝓢 B I = orderedProd 𝓣 B I := by
+  obtain ⟨c, a⟩ := I
+  have he (p) (hp : p ∈ a.toList) : collapsedToken 𝓢 c p = collapsedToken 𝓣 c p := by
+    rcases collapsedToken_cases (𝓘 := 𝓢) p with ⟨b, hb, hbS, rfl⟩ | ⟨hb, hf⟩
+    · have hc : (⟨c, b.start⟩ : Σ c, Fin (P c)) ∈ 𝓣.biUnion places := by
+        rw [h.biUnion_places]
+        exact mem_biUnion.2 ⟨_, hI, mem_places_mk.2 (mem_toList.1 hp)⟩
+      obtain ⟨J, hj, hpj⟩ := mem_biUnion.1 hc
+      obtain rfl := hd.eq_of_mem_places (hs hj) hbS hpj (head_mem_places (hd.len_pos _ hbS))
+      exact hb.trans (h.isDisjointArcs.collapsedToken_start hj).symm
+    · rcases collapsedToken_cases (𝓘 := 𝓣) p with ⟨b, -, ht, he⟩ | ⟨ht, -⟩
+      · exact (hf b (hs ht) he).elim
+      exact hb.trans ht.symm
+  unfold orderedProd arcsIn
+  rw [List.map_congr_left he]
+
+/-- Read elementary inputs of a family as a single assignment to arcs, with
+a prescribed value in the gaps ([WL] `prop:regrouping`, `eq:multilinear-split`). -/
+theorem IsArcFamily.exists_intervalOperators (h : IsArcFamily ints s) {M : κ → Type*}
+    (m : ∀ W : s, ∀ I : ints W, M I.1.1) (g : ∀ J : Σ c, CyclicArc (P c), M J.1) :
+    ∃ B : ∀ J : Σ c, CyclicArc (P c), M J.1,
+      (∀ (W : s) (I : ints W), B I.1 = m W I) ∧ (∀ J ∉ s.biUnion ints, B J = g J) := by
+  classical
+  let B (J : Σ c, CyclicArc (P c)) : M J.1 :=
+    if hJ : ∃ W : s, J ∈ ints W then m hJ.choose ⟨J, hJ.choose_spec⟩
+    else g J
+  have hkeep (W : s) (I : ints W) : B I.1 = m W I := by
+    obtain ⟨J, hJ⟩ := I
+    have hw : ∃ V : s, J ∈ ints V := ⟨W, hJ⟩
+    have he : hw.choose = W := Subtype.ext <|
+      h.pairwiseDisjoint_ints.elim_finset hw.choose.2 W.2 J hw.choose_spec hJ
+    obtain rfl := he
+    exact dite_eq_left hw
+  have hdrop (J) (hJ : J ∉ s.biUnion ints) :
+      B J = g J :=
+    dite_eq_right fun ⟨W, hW⟩ ↦ hJ (mem_biUnion.2 ⟨W, W.2, hW⟩)
+  exact ⟨B, hkeep, hdrop⟩
+
+end FamilyTiling
+
 section SelfTiling
 
 variable {κ : Type*} [DecidableEq κ] {P : κ → ℕ} {𝓘 : Finset (Σ c, CyclicArc (P c))}
@@ -193,19 +278,8 @@ private theorem word_fill_tprod (h : IsArcFamily ints 𝔅) (hD : D ⊆ 𝔅)
       else transportTensor 𝕜 u (ints W)) =
         (h.mono hD).word τ u (fun W ↦ tprod 𝕜 (m W)) := by
   classical
-  let B (J : Σ c, CyclicArc (γ c).length) : 𝒜 J.1 :=
-    if hJ : ∃ W : D, J ∈ ints W then m hJ.choose ⟨J, hJ.choose_spec⟩
-    else ((elems (γ J.1) J.2).map (u J.1)).prod
-  have hkeep (W : D) (I : ints W) : B I.1 = m W I := by
-    obtain ⟨J, hJ⟩ := I
-    have hw : ∃ V : D, J ∈ ints V := ⟨W, hJ⟩
-    have he : hw.choose = W := Subtype.ext <|
-      (h.mono hD).pairwiseDisjoint_ints.elim_finset hw.choose.2 W.2 J hw.choose_spec hJ
-    obtain rfl := he
-    exact dite_eq_left hw
-  have hdrop (J) (hJ : J ∉ D.biUnion ints) :
-      B J = ((elems (γ J.1) J.2).map (u J.1)).prod :=
-    dite_eq_right fun ⟨W, hW⟩ ↦ hJ (mem_biUnion.2 ⟨W, W.2, hW⟩)
+  obtain ⟨B, hkeep, hdrop⟩ := (h.mono hD).exists_intervalOperators (M := 𝒜) m
+    fun J ↦ ((elems (γ J.1) J.2).map (u J.1)).prod
   have hsub := biUnion_subset_biUnion_of_subset_left ints hD
   refine Eq.trans ?_ ((h.word_orderedProd (h.mono hD) (isTiling_self h.isDisjointArcs)
     hsub τ hτ u B (fun J _ ↦ hdrop J)).trans ?_)
