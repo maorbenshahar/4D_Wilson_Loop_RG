@@ -42,25 +42,29 @@ namespace CoreLean.WilsonLoop.PreCouplingConstants
 variable {N L : ℕ} [NeZero N] [NeZero L] {G : GaugeGroup N} [CompactSpace G.carrier]
   (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
   (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants)
-  {Λ : ℝ} (c : DressedRunConstants Λ C.A₁ C.p₀) (CH r : ℝ)
+  {Λ : ℝ} (c₀ : DressedLoopConstants Λ) (CH r : ℝ)
 
 /-- **Both radius bounds for the word expansion at small coupling** ([WL] `eq:step-radius`,
-`eq:expansion-condition`). With `c`, `CH` and `r` fixed before the coupling, the upper bound
+`eq:expansion-condition`). With `c₀`, `CH` and `r` fixed before the coupling, the upper bound
 `𝖺_k ≤ C₁₃` of Core `prop:space-stability` and the expansion inequality with `β = 3/80` hold
 for all orders of every run and every ensemble. At orders `k ≤ Z.k` the latter gives the
-half-radius bound for the move. -/
+half-radius bound for the move. For fixed class constants `c₀` the threshold on `g` is uniform in
+the ensemble and in the other constants of the run, which may depend on the ensemble
+([WL] `def:dressed-loop`(v), `app:constants`). -/
 theorem eventually_stepRadius_le_and_expansionConditionAt
     (hC : C.toConstructionExponents.IsStageZero) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc)
-      (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) (k : ℕ),
+      (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀) (k : ℕ),
       (Z.setting.runBounds c Z.run.x E k).stepRadius ≤ spaceStabilityC13 N ∧
       Z.ExpansionConditionAt wlCascadeBeta c.toDressedLoopConstants (spaceStabilityC22 N) CH r k ∧
       (k ≤ Z.k → spaceStabilityC22 N / c.cF * Z.localisedFieldBound CH r k ≤
         (Z.setting.runBounds c Z.run.x E k).stepRadius / 2) := by
-  filter_upwards [C.eventually_stepRadius_le c.cf_pos.le (spaceStabilityC13_pos (N := N)),
-    C.eventually_expansionConditionAt hC P eMc O Hc wlCascadeBeta_pos c.toDressedLoopConstants
-      (spaceStabilityC22 N) CH r] with g hsmall hexp hg Z j E k
+  filter_upwards [C.eventually_stepRadius_le c₀.cf_pos.le (spaceStabilityC13_pos (N := N)),
+    C.eventually_expansionConditionAt hC P eMc O Hc wlCascadeBeta_pos c₀
+      (spaceStabilityC22 N) CH r] with g hsmall hexp hg Z j E c hc k
+  subst hc
   have hexp_k := hexp hg Z k
   refine ⟨?_, hexp_k, fun hk ↦ Z.half_radius_of_expansionConditionAt E hk hexp_k⟩
   rw [Z.setting.runBounds_stepRadius c Z.run.x E k]
@@ -70,10 +74,12 @@ variable [ConnectedSpace G.carrier]
 
 /-- **The moved pairs of a word at small coupling** ([WL] `lem:word-expansion`,
 `eq:space-of-step`, `eq:production-space`, `lem:space-inclusion`(i)). For `‖s‖ < R` the moved pair
-on each member's dependence set lies in its production neighbourhood about `U`. With `c`, `CH`
-and `r` fixed, the coupling threshold is uniform in the run, torus, ensemble and step `k ≤ Z.k`
-([WL] `def:dressed-loop`). In particular, the lattice size `m` of `B` and the index types `ι` of
-the parameters and `κ` of the loops may depend on these data.
+on each member's dependence set lies in its production neighbourhood about `U`. With `c₀`, `CH`
+and `r` fixed, the coupling threshold is uniform in the run, torus and step `k ≤ Z.k`. In
+particular, the lattice size `m` of `B` and the index types `ι` of the parameters and `κ` of the
+loops may depend on these data. For fixed class constants `c₀` the threshold on `g` is uniform in
+the ensemble and in the other constants of the run, which may depend on the ensemble
+([WL] `def:dressed-loop`(v), `app:constants`).
 
 The small real representative of `(U, J(U))` on the torus is assumed here (expected from Core
 `prop:membership-background` and `prop:chain-membership`(i)). The five bounds of size `h_k` on
@@ -87,7 +93,9 @@ theorem eventually_mapsToProductionNbhds_of_shift.{u, v}
     (hC : C.toConstructionExponents.IsStageZero) :
     ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
       (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc)
-      (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G) (k : ℕ) (hk : k ≤ Z.k)
+      (j : ℕ) (E : Ensemble (Z.setting.cubeSystem.cellNum j) G)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
+      (k : ℕ) (hk : k ≤ Z.k)
       {m : ℕ} [NeZero m] {ι : Type u} {κ : Type v} [Fintype ι] [DecidableEq κ]
       (γ : κ → List (Bond Z.scales.size)) (𝔅 : Finset (TermGroup Z.setting.cubeSystem γ hk))
       (Q : PairSpaceParams N Z.setting.cubeSystem G)
@@ -102,9 +110,9 @@ theorem eventually_mapsToProductionNbhds_of_shift.{u, v}
           (Z.localisedFieldBound CH r k) (A s) 0) →
       H.MapsToProductionNbhds 𝔅 c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
         (Z.scales.spacing 0) Q.setting.hG η U B R := by
-  filter_upwards [C.eventually_stepRadius_le_and_expansionConditionAt P eMc O Hc c CH r hC]
-    with g h hg Z j E k hk m _ ι κ _ _ γ 𝔅 Q H U B R δ η A hβd hδ hδa hU hA
-  obtain ⟨ha₁₃, hexp, -⟩ := h hg Z j E k
+  filter_upwards [C.eventually_stepRadius_le_and_expansionConditionAt P eMc O Hc c₀ CH r hC]
+    with g h hg Z j E c hc k hk m _ ι κ _ _ γ 𝔅 Q H U B R δ η A hβd hδ hδa hU hA
+  obtain ⟨ha₁₃, hexp, -⟩ := h hg Z j E c hc k
   exact Z.mapsToProductionNbhds_of_expansionConditionAt c E Q H U B 𝔅 CH r R δ η A hC.q₀_pos.le
     hβd ha₁₃ hδ hδa hexp hU hA
 
