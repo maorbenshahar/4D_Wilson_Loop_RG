@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -397,6 +398,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     S.exists_hasLabelValue_historyDensity_top_pos (𝔇.runData S) β x (𝔇.isRunData S)
       (H.isOperationNumbers S hS) hx (H.hasRegularHistories S) (H.isTestedOperationNumbers S) hn
       fun j hj ↦ H.isStepNumbers S x hx j (hj.trans_le hn)
+  -- Several terms may carry the label of ℓ₀, so the word is the quotient of two sums of flat terms;
+  -- it is `v 1` when the flat numerator is the flat sum times `v` (eq:flat-value-ratio).
+  have _ := @ParameterConstants.TubeSetting.conditionalWord_eq_of_ae_eq_flatSum_mul
   -- Items 5 and 6: the normalisation of the RG construction of step coefficients is the product
   -- of the step factors of def:step-factor (the number divided out in thm:stopping-identity), and
   -- that product has the coefficients of eq:mass-and-corner, with their bounds

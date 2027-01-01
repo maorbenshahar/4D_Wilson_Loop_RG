@@ -1,0 +1,119 @@
+module
+
+public import CoreLean.WilsonLoop.Cluster.ActivityDifference
+public import CoreLean.WilsonLoop.Cluster.ClusterGas
+
+/-!
+# The root bound for clusters with a marked polymer — keeping one small factor
+
+Let `M` be a set of marked polymers of a hard-core gas. In the proof of [WL] `prop:r-flat-part`
+these are the groups made by the `𝐑`-operation, and their activities are small by a factor `h_j`.
+The clusters which contain a marked polymer keep this factor even when they are rooted at
+an ordinary polymer (`eq:operation-root`). To see this we multiply the activities of the marked
+polymers by `t = ε / h_j`, assume the condition of Kotecký and Preiss for a majorant `w` of
+the activities so changed, and remove the multiplier once.
+
+## Main statements
+
+* `Multiset.mul_norm_prod_map_le`: if one factor of a product can be multiplied by `t` within
+  its bound, then so can the product.
+* `HardCoreGas.norm_indicator_clusterWeight_le`: the weight of a cluster with a marked polymer is at
+  most `t⁻¹` times its weight for the activities `w`, in norm.
+* `HardCoreGas.rootBounded_marked_of_KP`: the root bound `t⁻¹ C` for the clusters with a
+  marked polymer, where `C` bounds the rooted sums of the majorant.
+
+## Implementation notes
+
+The multiplier is used at a single occurrence of a marked polymer. Further marked occurrences
+are bounded by `w` alone, so a cluster gains `t⁻¹` and not a power of it.
+`HardCoreGas.clusterWeight_withActivity_mul` scales every occurrence and does not apply here.
+
+## References
+
+* [WL] `prop:r-flat-part`, `eq:operation-root`, `lem:root-bound`, `eq:kp-condition`.
+-/
+
+public section
+
+/-- If the factors of a product are bounded by `w` and one of them still is after multiplication
+by `t`, then `t` times the norm of the product is at most the product of the bounds. The factor is
+taken at one occurrence only (the removal of the multiplier in [WL] `eq:operation-root`). -/
+theorem Multiset.mul_norm_prod_map_le {ι R : Type*} [SeminormedCommRing R] [NormOneClass R]
+    {s : Multiset ι} {x : ι → R} {w : ι → ℝ} {t : ℝ} (ht : 0 ≤ t) (hx : ∀ i ∈ s, ‖x i‖ ≤ w i)
+    {i : ι} (hi : i ∈ s) (hxi : t * ‖x i‖ ≤ w i) :
+    t * ‖(s.map x).prod‖ ≤ (s.map w).prod := by
+  obtain ⟨s, rfl⟩ := exists_cons_of_mem hi
+  simp only [map_cons, prod_cons]
+  calc
+    t * ‖x i * (s.map x).prod‖ ≤ t * (‖x i‖ * ‖(s.map x).prod‖) := by gcongr; exact norm_mul_le _ _
+    _ = t * ‖x i‖ * ‖(s.map x).prod‖ := (mul_assoc _ _ _).symm
+    _ ≤ w i * (s.map w).prod :=
+      mul_le_mul hxi (s.norm_prod_map_le fun j hj ↦ hx j (mem_cons_of_mem hj)) (norm_nonneg _)
+        ((norm_nonneg _).trans (hx i hi))
+
+namespace CoreLean.WilsonLoop
+
+namespace HardCoreGas
+
+variable {Q ι : Type*}
+
+/-- **One factor is gained from a marked polymer** ([WL] `eq:operation-root`, "removing the
+multiplier once"). Let `w` bound the activities of the polymers of `Γ`, and `t` times the
+activities of the marked ones. Then the weight of `Γ`, set to zero if `Γ` has no
+marked polymer, is at most `t⁻¹` times the weight for the activities `w`, in norm. -/
+theorem norm_indicator_clusterWeight_le (G : HardCoreGas Q) (M : Set Q) {t : ℝ} (ht : 0 < t)
+    {w : Q → ℝ} {Γ : Multiset Q} (hc : ∀ q ∈ Γ, ‖G.activity q‖ ≤ w q)
+    (hm : ∀ q ∈ Γ, q ∈ M → t * ‖G.activity q‖ ≤ w q) :
+    ‖{Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M}.indicator G.clusterWeight Γ‖ ≤
+      t⁻¹ * ‖(G.withActivity fun q ↦ (w q : ℂ)).clusterWeight Γ‖ := by
+  by_cases hΓ : ∃ q ∈ Γ, q ∈ M
+  · obtain ⟨q, hq, hqM⟩ := hΓ
+    rw [Set.indicator_of_mem (show Γ ∈ {Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M} from ⟨q, hq, hqM⟩),
+      le_inv_mul_iff₀ ht, clusterWeight, norm_mul, mul_left_comm,
+      G.norm_clusterWeight_withActivity_of_nonneg Γ fun q hq ↦ (norm_nonneg _).trans (hc q hq)]
+    exact mul_le_mul_of_nonneg_left (Multiset.mul_norm_prod_map_le ht.le hc hq (hm q hq hqM))
+      (norm_nonneg _)
+  · rw [Set.indicator_of_notMem (by exact hΓ), norm_zero]
+    positivity
+
+/-- **The root bound for the clusters with a marked polymer** ([WL] `eq:operation-root`, in the
+proof of `prop:r-flat-part`). Let `w` bound the activities, and also `t` times the activities of
+the polymers in `M`. Assume the condition of Kotecký and Preiss for `w e^d` and `a`
+(`eq:kp-condition`) and the bound `C` for the sums `Σ_{𝒢 : b ∈ J_𝒢} w(𝒢) e^{a(𝒢) + d(𝒢)}`. Then at
+every position `b`
+
+`Σ_{Γ : b ∈ J_Γ, Γ ∩ M ≠ ∅} |Φ(Γ)| e^{d(Γ)} ≤ t⁻¹ C`.
+
+The position `b` may belong to unmarked polymers of `Γ` only.
+
+In [WL] `M` is the set of groups made by the operation, `t = ε / h_j`, `d = νσ/2` and `a = νσ/32`.
+The condition of Kotecký and Preiss and the rooted sums for this majorant are assumed here
+(expected from Supplement `eq:operation-production`). -/
+theorem rootBounded_marked_of_KP [DecidableEq ι] (G : HardCoreGas Q) (J : Q → Finset ι) (M : Set Q)
+    {t C : ℝ} (ht : 1 ≤ t) {w a d : Q → ℝ}
+    (hc : ∀ q, ‖G.activity q‖ ≤ w q)
+    (hm : ∀ q ∈ M, t * ‖G.activity q‖ ≤ w q)
+    (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
+    (hs : ∀ b, Summable fun q : {q | b ∈ J q} ↦ w q * Real.exp (a q + d q))
+    (hb : ∀ b, ∑' q : {q | b ∈ J q}, w q * Real.exp (a q + d q) ≤ C) :
+    (ClusterGas.mk (G.toClusterGas J).positions
+      ({Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M}.indicator G.clusterWeight)).RootBounded
+        (fun Γ ↦ (Γ.map d).sum) (t⁻¹ * C) := by
+  intro b
+  have ht0 : 0 < t := zero_lt_one.trans_le ht
+  let W := G.withActivity fun q ↦ (w q : ℂ)
+  have hW : ∀ q, ‖W.activity q‖ ≤ w q := fun q ↦ by
+    rw [withActivity_activity, Complex.norm_real,
+      Real.norm_of_nonneg ((norm_nonneg _).trans (hc q))]
+  have hWKP : W.KP (fun q ↦ w q * Real.exp (d q)) a := (G.kp_withActivity _).2 hKP
+  obtain ⟨hsum, hle⟩ := ClusterGas.summable_and_tsum_rootNorm_mul_le_of_norm_le_mul
+    (G.toClusterGas J).positions (Ψ := W.clusterWeight) (fun Γ ↦ Real.exp (Γ.map d).sum)
+    (fun _ ↦ (Real.exp_pos _).le)
+    (fun Γ _ ↦ G.norm_indicator_clusterWeight_le M ht0 (fun q _ ↦ hc q) fun q _ ↦ hm q)
+    (W.summable_rootNorm_mul_exp_toClusterGas hW hWKP (hs b))
+  refine ⟨hsum, hle.trans (mul_le_mul_of_nonneg_left ?_ (inv_nonneg.2 ht0.le))⟩
+  exact (W.tsum_rootNorm_mul_exp_toClusterGas_le hW hWKP (hs b)).trans (hb b)
+
+end HardCoreGas
+
+end CoreLean.WilsonLoop
