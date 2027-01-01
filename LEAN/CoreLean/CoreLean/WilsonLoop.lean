@@ -5848,6 +5848,7 @@ public import CoreLean.WilsonLoop.Proof.TransportDescent
 public import CoreLean.WilsonLoop.Proof.TransportFlatSubtraction
 public import CoreLean.WilsonLoop.Proof.TransportStopping
 public import CoreLean.WilsonLoop.Proof.TransportTensorGauge
+public import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 public import CoreLean.WilsonLoop.Proof.TrivialRegularSum
 public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
 public import CoreLean.WilsonLoop.Proof.TrivialTermLowerBound
