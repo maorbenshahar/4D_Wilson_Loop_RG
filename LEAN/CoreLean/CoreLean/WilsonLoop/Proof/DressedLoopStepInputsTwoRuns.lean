@@ -81,6 +81,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
+import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 import CoreLean.WilsonLoop.Proof.OperationProductExcess
@@ -311,6 +312,8 @@ theorem twoRunInputs_parameter_fields : True := by
   -- without a jump inside the enlargement, has its block norms bounded by its norm there.
   have _ := @exists_cutoff_source
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
+  -- For `eq:two-run-linearising` at the solution of run B, `Y(𝓗^B)` is real and retained.
+  have _ := @TwoRunStep.exists_averagedField_mem_lie
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
