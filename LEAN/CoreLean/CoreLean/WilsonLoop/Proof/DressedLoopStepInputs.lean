@@ -96,6 +96,7 @@ import CoreLean.WilsonLoop.Proof.TrivialPairFrameData
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
+import CoreLean.WilsonLoop.Proof.WordGradientHolder
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
 import CoreLean.WilsonLoop.Proof.WordRateChoice
 
@@ -206,6 +207,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
       Z.twentyEight_le_L
     LocalisationNumbers.Holds.eventually_word_oldBackground_fibreStep_eq_sum.{0, 0}
       h.choose_spec C O Z.K κ₁
+  -- The gradient quotient in `eq:localised-h-size` from the full layer's block bound.
+  have _ := @holderBoundOn_Dfw_of_yNorm_le
   trivial
 
 /-- [WL] `sec:localisation-expansion`.
