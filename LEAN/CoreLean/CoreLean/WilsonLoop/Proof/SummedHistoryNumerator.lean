@@ -30,8 +30,10 @@ terms bounds the numerator of `W`. Nothing is said about the size of `W` on a se
 
 * The numerators are not normalised by the total mass, as in [WL] `sec:cauchy-proof`. All statements
   hold also for a fibre which is empty or of mass `0`, where both sides are `0`.
-* The bound of `W'` is assumed with the history volumes of the labels. The keys carry the volumes of
-  histories which contain the regions of the labels, and these are at least as large.
+* The bound of `W'` is assumed with the volumes of the histories from which the keys are formed. For
+  the run these are the volumes by descent through the relics, which [WL] `eq:history-quantities`
+  counts. They are at least the volumes of the labels, which can forget the past of a relic
+  (`RegionHistory.historyVolume_le_of_dominates`).
 
 ## References
 
@@ -96,39 +98,31 @@ variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem} (ϱ : Density C G n)
 local notation "𝔈ₙ" => DensityExpansion.toTermExpansion (Density.toDensityExpansion ϱ)
 local notation "Fₙ" => Density.historyKeyOf ϱ hn R
 
-/-- The factors `e^{C_w P(X)}` of the components of a label are at most those with the volumes of
-its key, if the history of the key contains the regions of the label
-([WL] `eq:history-quantities`, `eq:attached-weight`). -/
-theorem prod_exp_historyVolume_le_historyKeyOf {i : ϱ.Index}
-    (hR : (ϱ.term i).label.toRegionHistory.Dominates (R i)) {Cw : ℝ} (hw : 0 ≤ Cw) :
-    ∏ X : (ϱ.term i).label.largeComponents,
-        Real.exp (Cw * (ϱ.term i).label.historyVolume ((C.pi n hn).unionSites X.1)) ≤
-      ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
-        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).2) := by
-  refine Finset.prod_le_prod₀ (fun _ _ ↦ (Real.exp_pos _).le) fun X _ ↦ ?_
-  have hc : ((ϱ.historyKeyOf hn R i).1.counts X.1).2 =
-      (R i).historyVolume ((C.pi n hn).unionSites X.1) :=
-    congrArg Prod.snd (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
-  rw [hc]
-  gcongr
-  exact RegionHistory.historyVolume_le_of_dominates hR _
+/-- The factors `e^{C_w P(X)}` with the volumes of the key of a term are those with the volumes of
+its history ([WL] `eq:history-quantities`, `eq:attached-weight`). -/
+theorem prod_exp_counts_historyKeyOf (i : ϱ.Index) (Cw : ℝ) :
+    ∏ X : (ϱ.historyKeyOf hn R i).1.label.1.largeComponents,
+        Real.exp (Cw * ((ϱ.historyKeyOf hn R i).1.counts X.1).2) =
+      ∏ X : (ϱ.term i).label.largeComponents,
+        Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)) :=
+  Finset.prod_congr rfl fun X _ ↦ congrArg (fun c : ℕ × ℕ ↦ Real.exp (Cw * c.2))
+    (ϱ.historyKey_counts hn (ϱ.labelOf i) (R i) X.2)
 
 /-- **The numerator of a history key from a summed loop** ([WL] `lem:term-bound` with the volumes of
 `eq:history-quantities`, for the keys of Supplement `S-def:matched-terms`(iii)): if `W'` has the
 sums of `W` over the terms with the same label, births and history volumes, and satisfies on the
-support of every term the bound `e^B ∏_X e^{C_w P(X)}` with the volumes of its label, then
-`‖Z_k ⟨W⟩_k‖ ≤ Z_k e^B ∏_X e^{C_w P_k(X)}` with the volumes of the key. The histories `R` contain
-the regions of the labels. The relation between `W` and `W'` (expected from Supplement
-`S-prop:ensemble-operation`) and the bound of `W'` (expected from [WL] `lem:term-bound`) are
-assumed here. -/
+support of every term `i` the bound `e^B ∏_X e^{C_w P(X)}` with the volumes of its history `R i`
+at the components of its label, then `‖Z_k ⟨W⟩_k‖ ≤ Z_k e^B ∏_X e^{C_w P_k(X)}` with the volumes of
+the key. The histories `R` are arbitrary. The relation between `W` and `W'` (expected from
+Supplement `S-prop:ensemble-operation`) and the bound of `W'` (expected from [WL] `lem:term-bound`
+if `R` is the history by descent through the relics) are assumed here. -/
 theorem norm_historyNumerator_le_of_summed [Finite ϱ.Index] (hfin : ϱ.totalMass ≠ ∞)
-    (hR : ∀ i, (ϱ.term i).label.toRegionHistory.Dominates (R i))
     {W W' : ∀ i, ((𝔈ₙ).term i).Field → ℂ} (hW : ∀ i, Measurable (W i))
     (hb : ∃ B, ∀ i y, ‖W i y‖ ≤ B) (hsum : (𝔈ₙ).IsSummedLoop Fₙ (fun _ _ ↦ ()) W W')
-    {B Cw : ℝ} (hw : 0 ≤ Cw)
+    {B Cw : ℝ}
     (hs : ∀ i y, ((𝔈ₙ).term i).integrand y ≠ 0 →
       ‖W' i y‖ ≤ Real.exp B * ∏ X : (ϱ.term i).label.largeComponents,
-        Real.exp (Cw * (ϱ.term i).label.historyVolume ((C.pi n hn).unionSites X.1)))
+        Real.exp (Cw * (R i).historyVolume ((C.pi n hn).unionSites X.1)))
     (k : ϱ.historyKeys hn R) :
     ‖((ϱ.historyTerms hn R).mass k).toReal •
       ((ϱ.historyTerms hn R).term k).expect ((𝔈ₙ).regroupInsertion Fₙ W k)‖ ≤
@@ -136,8 +130,8 @@ theorem norm_historyNumerator_le_of_summed [Finite ϱ.Index] (hfin : ϱ.totalMas
           (Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).2)) :=
   hsum.norm_mass_smul_expect_le hfin hW hb
     (fun k ↦ Real.exp B * ∏ X : k.1.label.1.largeComponents, Real.exp (Cw * (k.1.counts X.1).2))
-    (fun i y hy ↦ (hs i y hy).trans <| mul_le_mul_of_nonneg_left
-      (ϱ.prod_exp_historyVolume_le_historyKeyOf hn R (hR i) hw) (Real.exp_pos B).le) k
+    (fun i y hy ↦ (hs i y hy).trans_eq
+      (congrArg (Real.exp B * ·) (ϱ.prod_exp_counts_historyKeyOf hn R i Cw).symm)) k
 
 end Density
 
@@ -158,8 +152,9 @@ local notation "Fₙ" => Density.historyKeyOf ρₙ hn (descentRegions S 𝔇 β
 /-- **The numerators of the stopping terms grouped by label, birth and history volume**
 ([WL] `lem:term-bound`, `sec:cauchy-proof`): let `W'` have the sums of the carried loop over the
 fibres of the history key, and let `W' / κ` satisfy on the support of every term of the run the
-bound `e^B ∏_X e^{C_w P(X)}` with the volumes of the label. Then the numerator of every history key
-is at most its mass times `e^B ∏_X e^{C_w P(X)}` with the volumes by descent through the relics.
+bound `e^B ∏_X e^{C_w P(X)}`, with the components `X` of the label and their volumes `P(X)` by
+descent through the relics (`descentRegions`). Then the numerator of every history key is at most
+its mass times `e^B ∏_X e^{C_w P(X)}` with the volumes of the key.
 
 Both properties of `W'` are assumed here: the sums are expected from Supplement
 `S-prop:ensemble-operation`, the bound from [WL] `lem:term-bound`. The statement gives no bound of
@@ -167,10 +162,10 @@ the carried loop on a separate term of the run. -/
 theorem norm_termNumerator_historyStoppingTerms_le_of_summed
     {W' : ∀ i, ((𝔈ₙ).term i).Field → ℂ}
     (hsum : (𝔈ₙ).IsSummedLoop Fₙ (fun _ _ ↦ ()) (S.carriedLoop 𝔇 β x W hW n hn) W')
-    {B Cw : ℝ} (hw : 0 ≤ Cw)
+    {B Cw : ℝ}
     (hs : ∀ i y, ((𝔈ₙ).term i).integrand y ≠ 0 →
       ‖W' i y / κ‖ ≤ Real.exp B * ∏ X : ((ρₙ).term i).label.largeComponents,
-        Real.exp (Cw * ((ρₙ).term i).label.historyVolume
+        Real.exp (Cw * (S.descentRegions 𝔇 β x n hn i).historyVolume
           ((S.cubeSystem.pi n hn).unionSites X.1)))
     (k : (ρₙ).historyKeys hn (S.descentRegions 𝔇 β x n hn)) :
     ‖(S.historyStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).termNumerator k‖ ≤
@@ -181,9 +176,8 @@ theorem norm_termNumerator_historyStoppingTerms_le_of_summed
     exact ⟨b / ‖κ‖, fun i y ↦ by rw [norm_div]; gcongr; exact hb i y⟩
   simp only [StoppingTerms.termNumerator, ← Complex.real_smul]
   exact (ρₙ).norm_historyNumerator_le_of_summed hn (S.descentRegions 𝔇 β x n hn) hfin
-    (S.dominates_descentRegions 𝔇 β x n hn)
     (fun i ↦ (S.measurable_carriedLoop 𝔇 β x W hW n hn i).div_const κ) hb (hsum.div_const κ)
-    hw hs k
+    hs k
 
 end ParameterConstants.TubeSetting
 
