@@ -468,6 +468,9 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @BaseForms.second_curvatureMove_eq_add_remainder
   have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.moved_pair
   have _ := @BaseForms.analyticAt_curvatureMove
+  -- Holomorphy in `ϑ` and the real points of the moved forms.
+  have _ := @formsAnalyticAt_curvatureMove
+  have _ := @formsReal_curvatureMove
   have _ := @isProductDefect_psi
   have _ := @expU_psiField.{0}
   have _ := @psiField_mem_lieC.{0}
