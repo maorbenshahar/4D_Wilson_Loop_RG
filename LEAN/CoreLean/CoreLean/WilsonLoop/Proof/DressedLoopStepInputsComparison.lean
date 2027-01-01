@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
@@ -22,7 +23,7 @@ namespace CoreLean.WilsonLoop
 
 /-- Supplement `eq:comparison-scales` and `lem:young-constants`: the sums over the orders against
 the weights `m_i = Λ (i + 1) t^i + ĝ_i w`, for the comparison of the densities in
-`prop:two-run-stopping`.
+`prop:two-run-stopping`; and the exponential weight for the recursion `eq:two-run-density-step`.
 
 Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
@@ -34,6 +35,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.rpow_le_comparisonRate
   -- The hypothesis `tail_le` of `EndpointComparison` over a retained interval.
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
+  -- The rate of the exponential weight for the recursion `eq:two-run-density-step`.
+  have _ := @exists_exp_weighted_row_le
   trivial
 
 /-- [WL] `eq:history-quantities`, `eq:young-old`, `lem:term-bound`, `lem:old-component` and
