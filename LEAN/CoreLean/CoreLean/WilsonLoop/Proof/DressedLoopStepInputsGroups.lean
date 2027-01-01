@@ -47,6 +47,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.StepTransportMove
+import CoreLean.WilsonLoop.Proof.TaggedStepProduction
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
@@ -102,6 +103,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_size_bound : True := by
   -- and the vacuum cluster weights to obtain the products of `eq:size-bound-new`.
   have _ := @DressedLoopForm.IsDressed.exists_rootedTotals_of_countConditions.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm.{0}
+  -- `cor:production-bound` for the next form: the cube estimate bounds the production sum with the
+  -- factor `e^{7/16 ν σ}` over its groups which are tagged groups of the step, at a cube or a
+  -- traversal. That these are all its groups there is an input.
+  have _ := @DressedLoopForm.enhancedProduction_of_stepGroups.{0}
   trivial
 
 /-- Clauses (iii) and (vii) on the small-field term. Contract the factors on the
