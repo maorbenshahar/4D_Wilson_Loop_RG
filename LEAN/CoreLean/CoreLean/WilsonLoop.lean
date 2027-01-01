@@ -3033,8 +3033,10 @@ public import CoreLean.WilsonLoop.Core.RegionWeightSums
 public import CoreLean.WilsonLoop.Core.RegionWeights
 public import CoreLean.WilsonLoop.Core.RegionsOfCubes
 public import CoreLean.WilsonLoop.Core.RegularAverageField
+public import CoreLean.WilsonLoop.Core.RegularAverageFieldValues
 public import CoreLean.WilsonLoop.Core.RegularAverageLift
 public import CoreLean.WilsonLoop.Core.RegularAverageRemainder
+public import CoreLean.WilsonLoop.Core.RegularAverageSecondValues
 public import CoreLean.WilsonLoop.Core.RegularAverageSource
 public import CoreLean.WilsonLoop.Core.RegularAverageValues
 public import CoreLean.WilsonLoop.Core.RegularAverages
