@@ -439,9 +439,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @DressedLoopForm.operationWrapping_le.{0}
   have _ := @DressedLoopForm.operationCross_le_of_amplitude.{0}
   have _ := @DressedLoopForm.speciesProduction_le_of_operation.{0}
-  -- The transport in the flat subtraction, paid out of `e^{7νσ/4}` (Supplement
-  -- `prop:operation-groups`(iv)), gives the sum of the operation for the two species.
+  -- Assuming the raw sum with weight `e^{7νσ/4}` (Supplement `prop:operation-groups`(iv)),
+  -- pay for flat transport and add the ordinary cross and wrapping estimates outside
+  -- the operation groups to obtain [WL] `eq:species-production` at each traversal or cube.
   have _ := @DressedLoopForm.tsum_operationWeight_le_of_transport.{0}
+  have _ := @DressedLoopForm.speciesProduction_le_of_transport.{0}
   -- At each traversal or cube, add the two parts of [WL] `eq:production-clause`
   -- and `eq:species-production` before summing over generations.
   have _ := @DressedLoopForm.production_and_species_le_of_partition.{0}
