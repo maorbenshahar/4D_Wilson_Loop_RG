@@ -5768,6 +5768,7 @@ public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 public import CoreLean.WilsonLoop.Proof.RunRIntegrals
 public import CoreLean.WilsonLoop.Proof.RunRestFiniteHaarBlocks
 public import CoreLean.WilsonLoop.Proof.RunTotalMass
+public import CoreLean.WilsonLoop.Proof.RunWordRadius
 public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.SecondFamilyFrame
 public import CoreLean.WilsonLoop.Proof.SecondFamilySum
