@@ -1,18 +1,20 @@
 module
 
-public import CoreLean.AverageHoloLogRel
 public import CoreLean.WalkBlockDirichlet
 public import CoreLean.WilsonLoop.GaugeGroup.Connected
 
 /-!
 # The identity component of the gauge group — same Lie algebra, projection and operators
 
-The Core (`sec:group`) takes `G` to be compact and connected.  This file reduces a compact group
-to its identity component `G₀`, which is again compact, and connected.  The path `t ↦ e^{itA}`
+The Core (`sec:group`) takes `G` to be compact and connected.  This file passes from a compact
+group to its identity component `G₀`, which is again compact, and connected.  The path `t ↦ e^{itA}`
 starts at `1`, so `G₀` has the Lie algebra `𝔤` of `G` (`def:group`(i)), hence the same `𝔤^c` and
 the same orthogonal projection `π` onto it (`def:group`(iii)).  The operators of a sequence of
 domains (`def:operators`) depend on the group only through `𝔤^c`, so they are the same for `G₀`
-and for `G`: a statement about them for connected compact groups holds for all compact groups.
+and for `G`.  A bound on them proved for connected compact groups therefore holds for every compact
+group, for configurations that satisfy its hypotheses with `G₀` in the place of `G`.  Statements
+about fields or gauge transformations with values in `G` are not covered: applied to `G₀`, they
+concern values in `G₀` only, and `G₀` is trivial for `G = {1, -1}`.
 
 ## Main definitions
 
@@ -32,7 +34,8 @@ and for `G`: a statement about them for connected compact groups holds for all c
 
 ## References
 
-* The Core, `def:group`, `lem:norms`(iii), `def:hessian`, `def:operators`.
+* The Core, `sec:group`, `def:group`, `lem:lie-algebra`, `lem:norms`(iii), `def:hessian`,
+  `def:operators`.
 -/
 
 @[expose] public section
@@ -95,7 +98,7 @@ theorem lie_identityComponent : G.identityComponent.lie = G.lie := by
   refine Set.Subset.antisymm
     (fun A hA ↦ ⟨hA.1, fun t ↦ G.carrier_identityComponent_le (hA.2 t)⟩) fun A hA ↦ ⟨hA.1, ?_⟩
   let γ : ℝ → G.carrier := fun t ↦ ⟨expU ((Complex.I * t) • A), hA.2 t⟩
-  have hγ : Continuous γ := (RetainedUnit.continuous_expU.comp (by fun_prop)).subtype_mk _
+  have hγ : Continuous γ := (continuous_expU.comp (by fun_prop)).subtype_mk _
   have hγ0 : γ 0 = 1 := Subtype.ext (by simp [γ])
   intro t
   exact mem_carrier_identityComponent.2 ⟨hA.2 t,
