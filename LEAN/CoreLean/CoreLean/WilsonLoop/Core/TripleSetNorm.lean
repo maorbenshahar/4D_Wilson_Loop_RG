@@ -83,6 +83,13 @@ theorem retainedTripleSetValue_le_of_components (hC : 0 ≤ C)
   rintro _ ⟨-, x, -, rfl⟩
   exact ⟨x, rfl⟩
 
+/-- The pointwise norm is nonnegative. -/
+theorem retainedTripleSetValue_nonneg (hw : ∀ y, 0 ≤ w y) : 0 ≤ retainedTripleSetValue Y w σ f :=
+  Real.sSup_nonneg <| by
+    rintro _ ⟨i, x, -, rfl⟩
+    exact mul_nonneg (mul_nonneg (hw _) (Real.rpow_nonneg (vectorBlockSpacing_pos S x).le _))
+      (norm_nonneg _)
+
 variable (Y V w β σ) in
 /-- The Hölder norm of `0` vanishes. -/
 @[simp] theorem retainedTripleSetHolder_zero :

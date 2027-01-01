@@ -3208,6 +3208,7 @@ public import CoreLean.WilsonLoop.Core.SourceFieldOnSupport
 public import CoreLean.WilsonLoop.Core.SourceFormsDecay
 public import CoreLean.WilsonLoop.Core.SourceMapBounds
 public import CoreLean.WilsonLoop.Core.SourceMapLocality
+public import CoreLean.WilsonLoop.Core.SourceMapNorm
 public import CoreLean.WilsonLoop.Core.SourceNumbers
 public import CoreLean.WilsonLoop.Core.SourceProfile
 public import CoreLean.WilsonLoop.Core.SpaceBounds
@@ -4063,6 +4064,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunCubes
 public import CoreLean.WilsonLoop.Core.TwoRunDataOperators
 public import CoreLean.WilsonLoop.Core.TwoRunDefectSum
 public import CoreLean.WilsonLoop.Core.TwoRunFamilies
+public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry

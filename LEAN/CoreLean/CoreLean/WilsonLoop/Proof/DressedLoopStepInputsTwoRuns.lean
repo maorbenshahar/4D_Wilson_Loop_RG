@@ -56,6 +56,7 @@ import CoreLean.WilsonLoop.Core.TorusMeanDivergence
 import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 import CoreLean.WilsonLoop.Core.TwoRunDataOperators
+import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLinearising
@@ -327,6 +328,8 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.exists_holder_sourceMap_le
   -- For `eq:two-run-linearising` at the solution of run B, `Y(𝓗^B)` is real and retained.
   have _ := @TwoRunStep.exists_averagedField_mem_lie
+  -- The size of `𝓗^A`, for the functions `f^A_□` of `prop:two-run-remainder`(ii).
+  have _ := @TwoRunStep.exists_normA_fieldA_le
   -- The fixed point of run A: `T^A(A'') = 𝓗^A(𝔟; 𝔣^A - R)` from the residual `R`.
   have _ := @ParameterFamilies.IsDefinedAt.exists_solutionAt_fixedPoint
   have _ := @ParameterFamilies.IsDefinedAt.unshift_eq_solutionAt_sub_of_residual
