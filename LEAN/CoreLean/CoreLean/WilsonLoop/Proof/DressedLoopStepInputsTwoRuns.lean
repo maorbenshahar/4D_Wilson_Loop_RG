@@ -49,6 +49,7 @@ import CoreLean.WilsonLoop.Core.RegularAverages
 import CoreLean.WilsonLoop.Core.RegularRealPoints
 public import CoreLean.WilsonLoop.Core.ScalarDefect
 public import CoreLean.WilsonLoop.Core.ScalarDefectDifferences
+import CoreLean.WilsonLoop.Core.ScalarGalerkin
 public import CoreLean.WilsonLoop.Core.ScaledActivities
 import CoreLean.WilsonLoop.Core.ShellReduction
 import CoreLean.WilsonLoop.Core.SourceCutoff
@@ -238,11 +239,13 @@ theorem twoRunInputs_cell_cancellation : True := by
   have _ := @RetainedNear.exists_cellJetCancellationBound.{0, 0}
   trivial
 
-/-- S-prop:data-operators(ii), (iii).
+/-- S-prop:data-operators(i)–(iii).
 
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
+  have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect
+  have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect_fullRate
   have _ := @LinearMap.comp_sq_sub_eq_defect.{0, 0, 0, 0}
   have _ := @LinearMap.fst_comp_inl_sub_eq.{0, 0, 0}
   have _ := @DataShell.data_defect_le.{0}
