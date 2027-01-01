@@ -17,20 +17,17 @@ young pairs are those of the terms with the carried loop.  The bounds of the you
 as they are (`ZeroCouplingSetting.WLConstruction.HasPairBounds`); their own proof reads the carried
 loop on the terms keyed by their histories, which are finer than the labels.
 
-The replacement of the loop is an operation on any labelled terms (`StoppingTerms.replaceLoop`).  It
-changes neither the terms, the labels and the masses, nor the numerators, hence none of the
-statements which read only these (`StoppingTerms.HasMatchedPairBounds.replaceLoop`).
+The replacement of the loop is an operation on any labelled terms (`StoppingTerms.replaceLoop`,
+`Proof/StoppingTermsLoop.lean`), which keeps the matching and the bounds of the pairs
+(`StoppingTerms.HasMatchedPairBounds.replaceLoop`).
 
 ## Main definitions
 
-* `StoppingTerms.LoopReplacement T`: a loop with the term expectations of the loop of `T` on the
-  terms of positive weight, and its form on `ℓ₀`; `StoppingTerms.replaceLoop`: `T` with this loop.
 * `ZeroCouplingSetting.WLConstruction.summedStoppingTermsSucc`: the labelled terms of run B with a
   summed loop, typed at the step `K' + 1`.
 
 ## Main statements
 
-* `StoppingTerms.termNumerator_replaceLoop`: the numerators do not change.
 * `ZeroCouplingSetting.WLConstruction.hasMatchedPairBounds_summedStoppingTerms`: the matching and
   the pair bounds of two runs pass from the carried loops to the summed loops.
 * `ZeroCouplingSetting.WLConstruction.HasStoppingValue.hasStoppingEstimates_of_summed`,
@@ -57,176 +54,7 @@ namespace CoreLean
 
 namespace WilsonLoop
 
-/-! ### Labelled terms with another loop -/
-
-namespace StoppingTerms
-
-variable {W W' : ℂ} {L K' : ℕ}
-
-/-- **Another loop on labelled terms with the same weighted expectations** ([WL]
-`thm:stopping-identity`, `eq:term-expectation`): measurable functions on the terms of `T` with
-`w_ℓ ⟨Ŵ'_ℓ⟩_ℓ = w_ℓ ⟨Ŵ_ℓ⟩_ℓ` on every term, and the form
-`e^{E_const} [∏ᵢ f^{(i)} + ∑_{𝔅 ≠ ∅} Q(𝔅) w(𝔅)]` of the new loop on the support of `ℓ₀`. -/
-structure LoopReplacement (T : StoppingTerms W L K') where
-  /-- The new loop. -/
-  loop : ∀ ℓ, (T.expansion.term ℓ).Field → ℂ
-  measurable_loop : ∀ ℓ, Measurable (loop ℓ)
-  /-- The constant `E_const` of the new loop on `ℓ₀`. -/
-  loopConstant : ℂ
-  /-- The leading words of the new loop on `ℓ₀`. -/
-  leadingWord : (T.expansion.term T.trivialTerm).Field → ℂ
-  /-- The sum over the nonempty families of the new loop on `ℓ₀`. -/
-  familySum : (T.expansion.term T.trivialTerm).Field → ℂ
-  /-- The weighted expectations are those of the loop of `T`. -/
-  weight_smul_expect_eq : ∀ ℓ, T.expansion.weight ℓ • (T.expansion.term ℓ).expect (loop ℓ) =
-    T.expansion.weight ℓ • T.value ℓ
-  /-- The form of the new loop on the support of `ℓ₀`. -/
-  loop_trivialTerm : ∀ x, (T.expansion.term T.trivialTerm).integrand x ≠ 0 →
-    loop T.trivialTerm x = Complex.exp loopConstant * (leadingWord x + familySum x)
-
-variable (T : StoppingTerms W L K') (R : T.LoopReplacement)
-
-/-- **The labelled terms with another loop** (`LoopReplacement`): the same terms, labels and grids,
-and the identity of [WL] `eq:stopping-identity` with the new loop. -/
-def replaceLoop : StoppingTerms W L K' :=
-  { T with
-    dressedLoop := R.loop
-    measurable_dressedLoop := R.measurable_loop
-    loopConstant := R.loopConstant
-    leadingWord := R.leadingWord
-    familySum := R.familySum
-    eq_tsum := T.eq_tsum.trans (tsum_congr fun ℓ ↦ (R.weight_smul_expect_eq ℓ).symm)
-    dressedLoop_trivialTerm := R.loop_trivialTerm }
-
-@[simp]
-theorem expansion_replaceLoop : (T.replaceLoop R).expansion = T.expansion :=
-  rfl
-
-@[simp]
-theorem trivialTerm_replaceLoop : (T.replaceLoop R).trivialTerm = T.trivialTerm :=
-  rfl
-
-@[simp]
-theorem cubeSystem_replaceLoop : (T.replaceLoop R).cubeSystem = T.cubeSystem :=
-  rfl
-
-@[simp]
-theorem label_replaceLoop : (T.replaceLoop R).label = T.label :=
-  rfl
-
-@[simp]
-theorem mass_replaceLoop (ℓ : T.expansion.Index) : (T.replaceLoop R).mass ℓ = T.mass ℓ :=
-  rfl
-
-@[simp]
-theorem totalMass_replaceLoop : (T.replaceLoop R).totalMass = T.totalMass :=
-  rfl
-
-/-- **The numerators `Z_ℓ ⟨Ŵ_ℓ⟩_ℓ` do not change with the loop** ([WL] `eq:term-expectation`). -/
-@[simp]
-theorem termNumerator_replaceLoop (ℓ : T.expansion.Index) :
-    (T.replaceLoop R).termNumerator ℓ = T.termNumerator ℓ :=
-  ((T.replaceLoop R).termNumerator_eq_totalMass_mul ℓ).trans <|
-    (congrArg ((T.totalMass : ℂ) * ·) (R.weight_smul_expect_eq ℓ)).trans
-      (T.termNumerator_eq_totalMass_mul ℓ).symm
-
-/-- The terms with another loop, at a step `K'' = K'` (`castStep`), are those at `K''` with another
-loop. -/
-theorem exists_castStep_replaceLoop {K'' : ℕ} (h : K' = K'') :
-    ∃ R' : (T.castStep h).LoopReplacement,
-      (T.replaceLoop R).castStep h = (T.castStep h).replaceLoop R' := by
-  subst h
-  exact ⟨R, rfl⟩
-
-/-! #### Two runs -/
-
-variable (A : StoppingTerms W L K') (B : StoppingTerms W' L (K' + 1))
-  (RA : A.LoopReplacement) (RB : B.LoopReplacement)
-
-variable {A B} in
-/-- A matching of two runs is a matching of the runs with other loops: it reads the labels. -/
-def Matching.replaceLoop (M : A.Matching B) : (A.replaceLoop RA).Matching (B.replaceLoop RB) where
-  toFun := M
-  injective' := M.injective
-  label_agree' := M.label_agree
-  map_trivialTerm' := M.map_trivialTerm
-  Z_one_eq_empty' := M.Z_one_eq_empty
-
-/-- The numerators of the runs with other loops, divided by a constant. -/
-theorem termNumerator_smulMeasure_replaceLoop (c : ℝ≥0) (hc : c ≠ 0) (ℓ : T.expansion.Index) :
-    ((T.replaceLoop R).smulMeasure c hc).termNumerator ℓ =
-      (T.smulMeasure c hc).termNumerator ℓ :=
-  ((T.replaceLoop R).termNumerator_smulMeasure c hc ℓ).trans <|
-    (congrArg (((c : ℝ) : ℂ) * ·) (T.termNumerator_replaceLoop R ℓ)).trans
-      (T.termNumerator_smulMeasure c hc ℓ).symm
-
-/-- The bound of the pair of the terms `ℓ₀` does not see the loops, only the numerators. -/
-theorem trivialPairBound_replaceLoop_iff {cA cB : ℝ≥0} (hA : cA ≠ 0) (hB : cB ≠ 0) {r : ℝ} :
-    ((A.replaceLoop RA).smulMeasure cA hA).TrivialPairBound
-        ((B.replaceLoop RB).smulMeasure cB hB) r ↔
-      (A.smulMeasure cA hA).TrivialPairBound (B.smulMeasure cB hB) r :=
-  Eq.to_iff <| congrArg (· ≤ r * ((A.smulMeasure cA hA).totalMass +
-    (B.smulMeasure cB hB).totalMass)) <| congrArg (_ + ‖·‖) <| congrArg₂ (· - ·)
-      (B.termNumerator_smulMeasure_replaceLoop RB cB hB B.trivialTerm)
-      (A.termNumerator_smulMeasure_replaceLoop RA cA hA A.trivialTerm)
-
-variable {A B} in
-/-- The bound of the young pairs does not see the loops, only the numerators. -/
-theorem Matching.youngPairBound_replaceLoop_iff (M : A.Matching B) {cA cB : ℝ≥0} (hA : cA ≠ 0)
-    (hB : cB ≠ 0) {m : ℕ} {r : ℝ} :
-    ((M.replaceLoop RA RB).smulMeasure hA hB).YoungPairBound m r ↔
-      (M.smulMeasure hA hB).YoungPairBound m r := by
-  refine Eq.to_iff (congrArg (· ≤ r * ((A.smulMeasure cA hA).totalMass +
-    (B.smulMeasure cB hB).totalMass)) (congrArg (fun f ↦ ∑' ℓ, (A.youngSet m).indicator f ℓ)
-      (funext fun ℓ ↦ congrArg₂ (· + ·) rfl (congrArg norm (congrArg₂ (· - ·) ?_ ?_)))))
-  · exact B.termNumerator_smulMeasure_replaceLoop RB cB hB (M ℓ)
-  · exact A.termNumerator_smulMeasure_replaceLoop RA cA hA ℓ
-
-variable {A B} in
-/-- Matched terms with pair bounds keep them when the loops are replaced. -/
-theorem HasMatchedPairBounds.replaceLoop {m : ℕ} {r : ℝ} (h : A.HasMatchedPairBounds B m r) :
-    (A.replaceLoop RA).HasMatchedPairBounds (B.replaceLoop RB) m r := by
-  obtain ⟨hsh, M, e, he, hM, cA, cB, hA, hB, h₀, hy⟩ := h
-  exact ⟨hsh, M.replaceLoop RA RB, e, he, hM, cA, cB, hA, hB,
-    (trivialPairBound_replaceLoop_iff A B RA RB hA hB).2 h₀,
-    (M.youngPairBound_replaceLoop_iff RA RB hA hB).2 hy⟩
-
-end StoppingTerms
-
 /-! ### The terms of a run with a summed loop -/
-
-section Tube
-
-open MeasureTheory
-
-open scoped ENNReal
-
-variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ}
-  {PC : ParameterConstants L} (S : PC.TubeSetting) (𝔇 : RunData S.cubeSystem G)
-  (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ) (W : GField G (S.cubeSystem.cellNum 0) → ℂ)
-  (hW : Measurable W) (n : ℕ) (hn : n ≤ S.k) (κ : ℂ)
-  (hfin : (S.historyDensity 𝔇 β x n hn).totalMass ≠ ∞)
-  (hB : ∃ B, ∀ i y, ‖S.carriedLoop 𝔇 β x W hW n hn i y‖ ≤ B)
-  (D : S.SummedStoppingTermsData 𝔇 β x W hW n hn κ) (D' : S.StoppingTermsData 𝔇 β x W hW n hn κ)
-
-/-- **The terms with the summed loop are the terms with the carried loop, with another loop**
-(`StoppingTerms.replaceLoop`; [WL] `eq:term-expectation`, Supplement `S-prop:ensemble-operation`),
-for any data `D'` of the carried loop on `ℓ₀`. In particular the terms, the labels, the masses and
-the numerators of the two families are the same (`StoppingTerms.expansion_replaceLoop`,
-`label_replaceLoop`, `mass_replaceLoop`, `totalMass_replaceLoop`, `termNumerator_replaceLoop`). -/
-theorem ParameterConstants.TubeSetting.exists_summedStoppingTerms_eq_replaceLoop :
-    ∃ R : (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').LoopReplacement,
-      S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D =
-        (S.stoppingTerms 𝔇 β x W hW n hn κ hfin hB D').replaceLoop R :=
-  ⟨{ loop := (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).dressedLoop
-     measurable_loop := (S.summedStoppingTerms 𝔇 β x W hW n hn κ hfin hB D).measurable_dressedLoop
-     loopConstant := D.loopConstant
-     leadingWord := D.leadingWord
-     familySum := D.familySum
-     weight_smul_expect_eq := S.weight_smul_expect_summedLoop 𝔇 β x W hW n hn κ hfin hB D
-     loop_trivialTerm := D.loop_trivialTerm }, rfl⟩
-
-end Tube
 
 namespace ZeroCouplingSetting.WLConstruction
 
@@ -235,10 +63,10 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
   {gbar : ℝ} (hg : 0 < gbar) (hle : gbar ≤ w.rg.constants.γ₀)
 
 /-- Data of the carried loop on `ℓ₀` exist for every run of a construction
-(`TubeSetting.rawStoppingTermsData`). -/
-instance {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G) :
-    Nonempty (w.StoppingTermsData hg hle hK E) :=
-  ⟨ParameterConstants.TubeSetting.rawStoppingTermsData _ _ _ _ _ _ _ _ _⟩
+(`TubeSetting.nonempty_stoppingTermsData`). -/
+instance nonempty_stoppingTermsData {mT q K : ℕ} (hK : w.rg.stoppingIndex gbar q ≤ K)
+    (E : Ensemble (2 * L ^ (mT + q)) G) : Nonempty (w.StoppingTermsData hg hle hK E) :=
+  ParameterConstants.TubeSetting.nonempty_stoppingTermsData ..
 
 /-- **The labelled terms of run B with a summed loop** ([WL] `sec:two-runs`): the terms of the run
 of the target `(K + 1, ḡ)` at its stopping step (`summedStoppingTerms`), typed at the step `K' + 1`
