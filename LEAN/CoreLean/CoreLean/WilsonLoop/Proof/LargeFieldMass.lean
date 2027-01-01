@@ -21,17 +21,18 @@ factors of its components (`eq:term-majorant`), whose sum over the histories wit
 bounded with the credits of the Core (`eq:history-payment`), and the integral of `ℓ₀` below by the
 Haar volume of a ball of configurations (`eq:trivial-term-lower`), all terms being divided by the
 factor `e^{-E^{ℓ₀}}` of the term of small fields.  This file specialises the bounds of
-`DensityExpansion.HasLargeFieldMassBound` to the runs of a construction.  The stopping-scale
-estimate is reduced to the existence of summed runs with the same label masses
-(`Proof/SummedRunMass.lean`), which remains open.  The sum over the terms is in
+`DensityExpansion.HasHistoryMassBound` and `DensityExpansion.HasLargeFieldMassBound` to the runs of
+a construction.  The stopping-scale estimate is reduced to the existence of summed runs with the
+same masses for labels with histories (`Proof/SummedRunMass.lean`), which remains open.  The sum
+over the terms is in
 `Proof/LargeFieldSum.lean`.
 
 In [WL] `sec:identity`, the term `ℓ₀` collects all histories whose large-field components have been
 treated.  The unsummed density `historyDensity` keeps the first-class choices separate.  Its term
 of the trivial index represents only the pure history.  The bounds on a summed run transfer with
-their common normalisation if the two densities have equal masses at every label
-(`DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses`).  The existence of such a summed run
-is `exists_eventually_hasSummedRuns_of_hasDensities`, not proved.
+their common normalisation if the two densities have equal masses for every label with its history
+by descent (`DensityExpansion.HasHistoryMassBound.of_sameHistoryMasses`).  The existence of such a
+summed run is `exists_eventually_hasHistorySummedRuns_of_hasDensities`, not proved.
 
 ## Main definitions
 
@@ -50,9 +51,11 @@ is `exists_eventually_hasSummedRuns_of_hasDensities`, not proved.
   given its regular values (`eq:trivial-term-action`, `eq:trivial-term-lower`).
 * `ZeroCouplingSetting.WLConstruction.HasHistoryMajorants.hasLargeFieldMassBound` combines
   the majorants and the lower bound for the pure history at its own normalisation.
-* `exists_eventually_hasLargeFieldMassBound_of_hasDensities`: the bounds at the stopping step for
-  every construction with the densities of the Core, from the summed runs of
-  `exists_eventually_hasSummedRuns_of_hasDensities`.
+* `exists_eventually_hasHistoryMassBound_of_hasDensities`: the bounds at the stopping step, with
+  the history volumes by descent, for every construction with the densities of the Core, from the
+  summed runs of `exists_eventually_hasHistorySummedRuns_of_hasDensities`.
+* `exists_eventually_hasLargeFieldMassBound_of_hasDensities`: the same with the volumes read from
+  the labels, a consequence.
 
 ## References
 
@@ -277,26 +280,27 @@ theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGro
     (Nat.sub_pos_of_lt hk) (hgγ.trans_le ha.le) (by rw [heq]; exact hA₀)
     (by exact_mod_cast hR w.PC hgγ.le _ _) hD hE hb ht
 
-/-- **The bounds of the masses of the terms at the stopping step, for every construction with the
-densities of the Core** ([WL], the proof of `prop:large-field-weight`).  For a simple group, every
+/-- **The bounds of the masses of the terms at the stopping step with the history volumes by
+descent, for every construction with the densities of the Core** ([WL], the proof of
+`prop:large-field-weight`, `eq:history-quantities`).  For a simple group, every
 `Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold of the constants such
 that for all constants with the conditions of [WL] beyond it and every `a_⋆ > 0` there are
 `c_⋆, c_𝔅 > 0` and `C_f ≥ 0` (`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or
 the ensemble, such that for every `B_h ≥ C_P = 2` every construction with these constants, a small
 `γ_♯` (depending on `B_h`), a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of
 its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has the bounds
-`ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`.  It is proved from
-`exists_eventually_hasSummedRuns_of_hasDensities`, which is not proved.  The order of the constants
-is that of `ForallFixedNumbersBeyond`.
+`ZeroCouplingSetting.WLConstruction.HasHistoryMassBound`.  It is proved from
+`exists_eventually_hasHistorySummedRuns_of_hasDensities`, which is not proved.  The order of
+the constants is that of `ForallFixedNumbersBeyond`.
 
 *What it stands for.*
-* The sum over the histories (`DensityExpansion.HasLargeFieldMassBound.tsum_le`) is [WL]
+* The sum over the histories (`DensityExpansion.HasHistoryMassBound.tsum_le`) is [WL]
   `eq:term-majorant`, which bounds the mass of a term by the relative factors `𝔗^rel(X)` (Core
   `def:relative-factor`) and `e^{C_V P(X)}` of its components and contains the comparison
   `eq:constant-difference` of the constants, together with [WL] `eq:history-payment`, the bound of
   the sum over the histories with a given region, by the proof of Core `prop:summed-factors` with
   the weights `e^{(C_V + B_h) P(X)}`.
-* The bound of `ℓ₀` from below (`DensityExpansion.HasLargeFieldMassBound.le_mass_trivialTerm`) is
+* The bound of `ℓ₀` from below (`DensityExpansion.HasHistoryMassBound.le_mass_trivialTerm`) is
   [WL] `eq:trivial-term-action` and the first inequality of `eq:trivial-term-lower`: for
   `r_𝔅 = g_{K'} / (10 c_h B₃)` the test functions are one on the ball, and the exponent is at least
   `-(¾ c_h² + C_𝓔) N_q⁴`, so that `C_f = C_𝓔 + ¾ c_h²` serves in both parts.
@@ -311,13 +315,37 @@ Its own `expNegConst` is not expected to suffice for the upper bound uniformly i
   `ρ_j ≥ 1`, and which has the part of the clock in addition.  The size at the last order of the
   setting is `100`, and the Core has `78` at a rare step, so that a component which is big here is
   big there.
-* The weights use `Label.historyVolume`, bounded by the volume continued through components of
-  the second class (`StepFrame.Run.historyVolume_label_le_historyVolume`).
-* The upper bound groups terms by label and the lower bound uses the whole mass at `Label.top`.
-  `ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasLargeFieldMassBound` gives both
+* The weights use the volumes `P(X)` of [WL], which continue through the components of the second
+  class (`ParameterConstants.TubeSetting.descentRegions`).
+* The upper bound sums over the terms and the lower bound uses the whole mass at `Label.top`.
+  `ParameterConstants.TubeSetting.HistoryRun.IsWL.exists_hasHistoryMassBound` gives both
   bounds on a summed run under its hypotheses.  They transfer to `historyDensity` by
-  `DensityExpansion.HasLargeFieldMassBound.of_sameLabelMasses`, as the summed run of
-  `ZeroCouplingSetting.WLConstruction.HasSummedRuns` has the same label masses. -/
+  `DensityExpansion.HasHistoryMassBound.of_sameHistoryMasses`, as the summed run of
+  `ZeroCouplingSetting.WLConstruction.HasHistorySummedRuns` has the same mass for every label with
+  its history. -/
+theorem exists_eventually_hasHistoryMassBound_of_hasDensities (G : GaugeGroup N)
+    [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
+    (hL : blockingThreshold Λstar ≤ L) :
+    haveI := hsimple.neZero
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
+      ∃ c : LargeFieldMassConstants, ∀ Bh : ℝ, 2 ≤ Bh →
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
+          (·.HasHistoryMassBound Bh c) := by
+  have := hsimple.neZero
+  refine (exists_eventually_hasHistorySummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd
+    hL).mono
+    fun P T C eMc O Hc K p _ ⟨k, hk⟩ ↦ ?_
+  obtain ⟨c, hc⟩ := hk.exists_hasHistoryMassBound
+  exact ⟨c, fun Bh hBh ↦ hc Bh (zero_le_two.trans hBh)⟩
+
+/-- **The bounds of the masses of the terms at the stopping step with the volumes read from the
+labels, for every construction with the densities of the Core** ([WL], the proof of
+`prop:large-field-weight`): `exists_eventually_hasHistoryMassBound_of_hasDensities`, with the same
+constants, for the smaller volumes `Label.historyVolume`
+(`ZeroCouplingSetting.WLConstruction.HasLargeFieldMassBound`).  It rests on
+`exists_eventually_hasHistorySummedRuns_of_hasDensities`, which is not proved. -/
 theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -329,10 +357,9 @@ theorem exists_eventually_hasLargeFieldMassBound_of_hasDensities (G : GaugeGroup
           (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
           (·.HasLargeFieldMassBound Bh c) := by
   have := hsimple.neZero
-  refine (exists_eventually_hasSummedRuns_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono
-    fun P T C eMc O Hc K p _ ⟨k, hk⟩ ↦ ?_
-  obtain ⟨c, hc⟩ := hk.exists_hasLargeFieldMassBound
-  exact ⟨c, fun Bh hBh ↦ hc Bh (zero_le_two.trans hBh)⟩
+  exact (exists_eventually_hasHistoryMassBound_of_hasDensities G hsimple Λstar L hΛ hOdd hL).mono
+    fun _ _ _ _ _ _ _ _ _ ⟨c, hc⟩ ↦ ⟨c, fun Bh hBh ↦ (hc Bh hBh).mono fun _ _ h ↦
+      h.hasLargeFieldMassBound (zero_le_two.trans hBh)⟩
 
 end WilsonLoop
 
