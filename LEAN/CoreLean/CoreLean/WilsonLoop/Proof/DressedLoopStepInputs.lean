@@ -321,6 +321,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_supremum : True := b
 at every step `j ≤ n`, with the same `θ(W)` fixed at production as in `prop:carried-sup`.
 At step `n` the class of [WL] also bounds the sums with the size read at that step. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
+  have _ := @DressedLoopForm.HasProductionTheta.θ_eq_of_size_eq.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressedAtEndpoint.hasProductionTheta.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_cross_made_le.{0}
   have _ := @DressedLoopForm.IsDressed.tsum_stepNorm_wrapping_made_le.{0}
@@ -646,6 +648,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_term : True := by
 /-- [WL] `prop:old-regions`(ii). The step has a new term without large-field regions,
 and on it a new form is its own flat witness. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_cross_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_wrapping_le.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
   trivial
