@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
 import CoreLean.WilsonLoop.Core.HolderLandauApriori
+import CoreLean.WilsonLoop.Core.LocalCubeMargin
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
@@ -299,6 +300,8 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.averagingDefect_eq
   have _ := @SequenceOperators.norm_averagingSource_le
   have _ := @exists_scalarDefect_sources
+  have _ := @WalkLocal.mem_tcube_of_dist_le
+  have _ := @exists_scalarDefect_sources_of_onLocalCubes
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
