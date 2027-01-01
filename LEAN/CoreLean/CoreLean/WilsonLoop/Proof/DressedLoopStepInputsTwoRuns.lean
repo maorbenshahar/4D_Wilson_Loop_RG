@@ -93,6 +93,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
+import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualBound
@@ -443,6 +444,10 @@ theorem twoRunInputs_parameter_fields : True := by
   -- `Y(𝓗^B) = 𝓗^A(𝔟; 𝔣^A - R)`.
   have _ := @TwoRunStep.exists_fieldB_fixedPoint_linearise
   have _ := @TwoRunStep.exists_shiftedPoint_solutionAt_of_residual
+  -- Its hypotheses at the fixed point of run B, and the same conditions in `Y(σ)` at every small
+  -- argument, which give `eq:gradient-representation` there (`lem:two-run-linearising`).
+  have _ := @TwoRunStep.exists_shiftedPoint_conditions
+  have _ := @TwoRunStep.exists_hasGradientSources_of_isLinearising
   -- Use the ambient gradient in each run's fixed-point map for `eq:parameter-residual`.
   have _ := @ParameterFamilies.gradient_eq_of_linearise
   have _ := @ParameterFamilies.tripleFixedMapCan_eq_force_sub
