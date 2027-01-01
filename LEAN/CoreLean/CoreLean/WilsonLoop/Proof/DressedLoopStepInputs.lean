@@ -97,6 +97,7 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 import CoreLean.WilsonLoop.Proof.TrivialPairFrameData
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordChartShift
 import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordGradientHolder
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
@@ -206,6 +207,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_localisation_radii : True := by
       h.choose_spec C O Z.K κ₁
   -- The gradient quotient in `eq:localised-h-size` from the full layer's block bound.
   have _ := @holderBoundOn_Dfw_of_yNorm_le
+  -- Use the same field for the real move and the five bounds of `eq:localised-h-size`.
+  have _ := @StepLocalisationChart.exists_isLocalisationField_with_shift
   trivial
 
 /-- [WL] `sec:localisation-expansion`.
