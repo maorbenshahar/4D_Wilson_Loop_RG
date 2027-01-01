@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.ComponentHistory
 public import CoreLean.WilsonLoop.Proof.DressedFormStopping
 public import CoreLean.WilsonLoop.Proof.SummedStoppingTerms
 public import CoreLean.WilsonLoop.Proof.TrivialTermBounds
