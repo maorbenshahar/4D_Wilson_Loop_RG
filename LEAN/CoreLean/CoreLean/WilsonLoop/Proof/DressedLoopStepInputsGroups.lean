@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
@@ -815,6 +816,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
