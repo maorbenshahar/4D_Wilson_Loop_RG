@@ -509,13 +509,35 @@ variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ 
   [CompactSpace G.carrier] [NeZero N] {PC : ParameterConstants L} {tube : Tube PC.toTubeClass}
   {K : ℕ} (γs : StoppingCouplingBound)
 
+/-- [WL] `eq:recover-step` for the run with `d = L⁴ M R_j`. The conditions on the sampled
+squares, circuits and dilations are assumed here, expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency`
+and `lem:coefficients`. -/
+theorem hasRunRecoveredStepFactorsAt_of_isFlatOnGrid
+    (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
+    (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
+    (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
+    (C : Loop n) (π : Irrep G)
+    (hD : (F.rgConstructionOfSteps G γs c).IsChainLoopAt tube K q n →
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
+        (R.wordRatio π j).IsFlatOnGrid L (PC.squareUnit tube K (j + 1))
+          (L ^ (K - q - j) * n) (c K tube.gbar (j + 1) π.character).stepMass
+          (c K tube.gbar (j + 1) π.character).stepCorner E ∧
+        (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
+          (c K tube.gbar (j + 1) π.character).stepMass
+          (c K tube.gbar (j + 1) π.character).stepCorner E
+          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
+  F.hasRecoveredStepFactorsAt_of_isFlatOnGrid G γs c _ _ hL
+    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
+
 /-- **Non-vacuity of `HasRunRecoveredStepFactorsAt`** ([WL] `eq:recover-step`): if, for a loop on
 the tori of the chain, at every step `j + 1 ≤ K - j_q` and for a representation `π` the ratios of
 the words of the run have the exact factorisation with the coefficients of the step coefficients
 `c K ḡ (j + 1) χ` on the torus of the step `j` and along the dilations of the loop
 (`LoopFunctional.IsFlatFactorisation`, `LoopFunctional.IsFlatOnDilations`: [WL] `thm:flat-part`,
 `prop:r-flat-part`), the RG construction of these step coefficients has the step factors recovered
-from the run (`FlowData.hasRecoveredStepFactorsAt_rgConstructionOfSteps`). -/
+from the run by `FlowData.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid`. -/
 theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
@@ -530,9 +552,10 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K tube.gbar (j + 1) π.character).stepMass
           (c K tube.gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
-    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
-  F.hasRecoveredStepFactorsAt_rgConstructionOfSteps G γs c _ _ hL
-    (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
+    (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π :=
+  F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c R hL hq C π fun hC j hj ↦ by
+    obtain ⟨E, hE, hDil⟩ := hD hC j hj
+    exact ⟨E, hE.isFlatOnGrid hL (ParameterConstants.squareUnit_pos _ _ _), hDil⟩
 
 end FlowData
 
