@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 import CoreLean.RetainedTripleReconstruction
+import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 
 /-!
 # The residual of the averaged field as five differences of the two runs
@@ -55,11 +56,6 @@ private theorem sub_sub_eq_five_differences {M : Type*} [AddCommGroup M]
     a'' - a' - (-f' + d' - g') = (a - a') + e - (f - f') + (d - d') - (g - g') := by
   rw [ha, hq]
   abel
-
-/-- The triangle inequality for the norm `‖·‖_{1,β}` of run A. -/
-private theorem normA_add_le (X Y : Form1 N (SequenceAverages.N0 T.A)) :
-    T.normA (X + Y) ≤ T.normA X + T.normA Y :=
-  retainedTripleResponseNorm_add_le _ _ (fun _ ↦ one_pos) _ _ _
 
 /-- The triangle inequality for a difference, in the norm `‖·‖_{1,β}` of run A. -/
 private theorem normA_sub_le (X Y : Form1 N (SequenceAverages.N0 T.A)) :

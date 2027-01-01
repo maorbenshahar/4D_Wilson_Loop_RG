@@ -228,7 +228,7 @@ here; `Data.norm_adFields_sub_centre_le` proves them from the Hölder numbers. T
 `K₂_{νμ}(y - e_ν)`, `ν ≠ μ`, and `ψ₂(y + e_μ)` in the gauge are within `C (a₀ / a_j)^β γ a_j⁻²` of
 the values of `K_{νμ}` and `ψ` at the lift of `y`. -/
 theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)
-    [NeZero h] {β : ℝ} (hβ : β ∈ Set.Ioo (0 : ℝ) 1) :
+    [NeZero h] {β : ℝ} (hβ : β ∈ Set.Icc (0 : ℝ) 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
       ∀ {m k : ℕ} [NeZero m] (D : Data (h := h) (m := m) (k := k) G β c), ∀ y ∈ D.S,
       ∀ u : Site (nn h m (k + 1) 0) → GLN, (∀ x, u x ∈ G.carrier) →
@@ -272,7 +272,7 @@ theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.
   have hP : 0 ≤ P := div_nonneg D.γ_nonneg (by positivity)
   -- the ratio of the spacings
   have hq₀ : 0 < q := div_pos ((grid h m k).spacing_pos 0) ht
-  obtain ⟨-, hq₁, hq⟩ := D.spacing_ratios hβ.2.le
+  obtain ⟨-, hq₁, hq⟩ := D.spacing_ratios hβ.2
   have hqc : q * c ≤ q ^ β := (mul_le_of_le_one_right hq₀.le hc₁).trans hq
   have hn : 4 * h + 4 ≤ nn h m (k + 1) 0 :=
     four_mul_add_four_le_nn (NeZero.pos h) (NeZero.pos m) (Nat.succ_pos k)

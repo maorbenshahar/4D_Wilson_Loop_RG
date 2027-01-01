@@ -12,14 +12,25 @@ import CoreLean.WilsonLoop.GaugeGroup.Logarithm
 * `IsRegularAverageSetting.exists_twoRunAverage_backward_mem` gives a positive radius depending
   only on `G` and `L` for which the backward links at the first ends of bonds of `X` lie in `G`.
 * `IsRegularFamily.exists_pullBack_rep_comb_of_univ` and
-  `IsRegularFamily.exists_norm_sub_le_of_defect_univ` use these links for the affine disc of the
-  pull-back and the Schwarz estimate with a given correction on the coarse torus.
+  `IsRegularFamily.exists_norm_sub_le_of_defect_univ` are conditional: for correction forms given
+  on the whole coarse torus, with their five bounds there, they use these links for the affine disc
+  of the pull-back and for the Schwarz estimate.
 
 ## Implementation notes
 
 The backward difference at `x` reads a link from `x - e_ν`, possibly outside `X`. Its averaging
 box of radius `5L` in fine steps lies in the collar of radius `6L` about `X`. Thus the plaquette
-bound on `X⁺` suffices, including at the boundary.
+bound on `X⁺` suffices, including at the boundary. The condition `αr ≤ c(L, G)` is a smallness
+condition of its own, to be arranged where the theorems are used; it is not derived here from
+`eq:regular-conditions`.
+
+The two corollaries assume more on the correction than the source has. Both the form property and
+the five bounds are assumed on the whole coarse torus with the transports of `M(U)`, while
+`lem:change-of-base`(iii) bounds the correction only at the sites and bonds of `X`. The global
+bounds of `exists_comparison_pullForms` are formed with the averaged field of the data of the change
+of base, which agrees with `M(U)` only locally, so they do not give these premises. The proof from
+local bounds on `X` is `exists_current_defect_of_isRegularFamily` for the correction, then
+`IsRegularFamily.norm_sub_le_of_quadMap_pair` and `exists_quadruple_comparison_of_isRegularFamily`.
 
 ## References
 
@@ -81,9 +92,12 @@ theorem exists_twoRunAverage_backward_mem (hGc : IsClosed G.mats) (L : ℕ) :
   intro A s hL hG QA QB Lt j X α₀ α₁ αr U F h hX hj hjk hr hrc
   exact hmem hL (h.isRegularAverageSetting hr (Set.Subset.refl X) hX hj le_rfl hjk) hrc
 
-/-- The affine representatives of Supplement `lem:regular-real-points`(iii) for small `αr`,
-including the boundary of the parameter disc. The correction forms on the coarse torus and
-their size bound are assumed here (expected from `lem:change-of-base`(iii)). -/
+/-- The affine representatives on `X` of Supplement `lem:regular-real-points`(iii) for
+`αr ≤ c(L, G)`, including the boundary of the parameter disc, for a given correction `T`. It is
+assumed here that `T` has the form property and its five bounds on the whole coarse torus, with the
+transports of `M(U)`. This is stronger than `lem:change-of-base`(iii), which bounds the correction
+on `X` only; `IsRegularFamily.pullBack_rep_comb` takes the bounds on `X`, with the values in `𝔤ᶜ`
+of the current of the correction there. -/
 theorem exists_pullBack_rep_comb_of_univ (hGc : IsClosed G.mats) (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧
     ∀ {A : SeqDom} [NeZero (hS A)] [NeZero A.mT] {s : A.IsLocalShift}, A.L = L →
@@ -110,11 +124,14 @@ theorem exists_pullBack_rep_comb_of_univ (hGc : IsClosed G.mats) (L : ℕ) :
   intro A _ _ s hL hG QA QB Lt j X α₀ α₁ αr U F h hX hj hjk hr hrc t ht T Ccb βΔ hT hs
   exact h.pullBack_rep_comb_of_univ ht hjk hT hs (hbw hL h hX hj hjk hr hrc)
 
-/-- The Schwarz bound of Supplement `lem:regular-real-points`(iv) for small `αr`, comparing the
-pull-back with the gauge transform of the corrected pair. The correction forms on the coarse
-torus, their bound and the gauge transformation are assumed here (expected from
-`lem:change-of-base`(i), (iii)). The identification with the pair after moving the field is
-separate. -/
+/-- The Schwarz bound of Supplement `lem:regular-real-points`(iv) for `αr ≤ c(L, G)`, comparing the
+pull-back on `X` with the transform by `v` of the pair with the correction `T` added to its current.
+As in `exists_pullBack_rep_comb_of_univ`, the form property and the five bounds of `T` are assumed
+on the whole coarse torus with the transports of `M(U)`, more than `lem:change-of-base`(iii) gives;
+`IsRegularFamily.norm_sub_le_of_defect` takes the bounds on `X`. The values of `v` in `G` are
+assumed at the sites of `X` only (expected from `lem:change-of-base`(i)). That the transformed pair
+is the pair of run A at the moved field is not stated here; for the site factors `v_U(A')` see
+`IsRealPointDefect.restrictPair_quadMap_eq_gaugePair`. -/
 theorem exists_norm_sub_le_of_defect_univ [CompactSpace G.carrier] [ConnectedSpace G.carrier]
     (L : ℕ) :
     ∃ c : ℝ, 0 < c ∧

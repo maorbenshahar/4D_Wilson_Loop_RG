@@ -2,6 +2,8 @@ module
 
 public import CoreLean.WilsonLoop.Core.ComplexAverage
 public import CoreLean.WilsonLoop.Core.StraightLiftConfig
+import CoreLean.WilsonLoop.Core.PlaquetteBound
+import CoreLean.WilsonLoop.Core.StraightLiftLocality
 
 /-!
 # The transposed lift at gauge fields near the trivial configuration around one site
@@ -19,6 +21,8 @@ makes the gauge field small in a box, not on the torus.
 * `exists_norm_straightLiftT_sub_le_on_box`: the transposed lifts at two such gauge fields.
 * `exists_norm_straightLiftT_sub_const_le_on_box`: the transposed lift of a form which is nearly
   constant near the bond.
+* `straightLiftT_gauge_of_near`: the covariance of the transposed lift at a bond, for a gauge in
+  which the links around this bond are near `1`.
 
 ## Implementation notes
 
@@ -42,11 +46,12 @@ noncomputable section
 namespace CoreLean.MultiscaleAverages
 
 open LatticePaths LatticeKappa ConcretePairing Blocks
-open WilsonLoop (bondsIn siteBox)
+open BlockHolonomies RelativeAverage Transports WilsonLoop
 
 variable {N : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
+local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
 /-- **Two gauge fields near `1` on the bonds in `X`, continued by `1`** (Supplement
 `lem:change-of-base`(iii), the local gauge): the bounds on the bonds in `X` become bounds on the
@@ -115,5 +120,50 @@ theorem exists_norm_straightLiftT_sub_const_le_on_box (N h : ℕ) [NeZero N] :
       ⟨(hW b hb).1, (hW b hb).1, (hW b hb).2, (hW b hb).2, by simp⟩
   rw [← straightLiftT_congr_config hj hn y (W.eqOnBondsIn_restrictOn _) μ]
   exact H hj hn hpair.gauge hpair.near hac μ y hη hZ hg
+
+/-- The transposed lift on a single bond commutes with a change of gauge when the transformed
+links are small on its box (Supplement `lem:form-lift`(iv), `lem:change-of-base`(iii)). -/
+theorem straightLiftT_gauge_of_near [NeZero N] {h m k j : ℕ} (hj : j < k)
+    (hn : 4 * h + 4 ≤ nn h m k j) {W : Config N (nn h m k j)}
+    {u : Site (nn h m k j) → GLN} (hu : ∀ x, IsU (u x))
+    (y : Site (nn h m k (j + 1))) {a : ℝ} (ha : 0 ≤ a)
+    (hs : 4096 * Real.sqrt N * (2 * h + 1) ^ 2 * (4 * a) ≤ 1)
+    (hW : ∀ b ∈ bondsIn (siteBox (up h m k j y) (5 * (2 * h + 1))),
+      IsU (W.gauge u b.1 b.2) ∧ ‖(W.gauge u b.1 b.2 : Mat) - 1‖ ≤ a)
+    (g : Form1 N (nn h m k j)) (μ : Fin 4) :
+    straightLiftT (W.gauge u) hj ⊤ (AdF1 u g) μ y =
+      Ad (u (up h m k j y)) (straightLiftT W hj ⊤ g μ y) := by
+  let X := siteBox (up h m k j y) (5 * (2 * h + 1))
+  let V := (W.gauge u).restrictOn X
+  have hpair : IsNearOnePair V V a 0 :=
+    .restrictOn ha le_rfl fun b hb ↦
+      ⟨(hW b hb).1, (hW b hb).1, (hW b hb).2, (hW b hb).2, by simp⟩
+  have hp (S : Set (Site (nn h m k j))) : PlaqBoundHS V S (4 * a) := by
+    intro κ ν z _
+    refine (hs_le_opNorm (NeZero.pos N) _).trans ?_
+    have he := norm_hol_sub_hol_le_of_isGaugeField hpair.gauge
+      (V' := 1) (fun _ _ ↦ IsU.one) hpair.near (plaqPath κ ν z)
+    rw [Config.hol_one] at he
+    simpa [plaq, plaqPath] using he
+  let v := fun z ↦ (u z)⁻¹
+  have he : EqOnBondsIn X (V.gauge v) W := by
+    intro b hb
+    conv_rhs => rw [← RelativeAverage.gauge_gauge_inv W u]
+    exact congrArg (fun g ↦ v b.2 * g * (v (b.2 + unit _ b.1))⁻¹)
+      ((W.gauge u).eqOnBondsIn_restrictOn X b hb)
+  rw [← straightLiftT_congr_config hj hn y ((W.gauge u).eqOnBondsIn_restrictOn X) μ,
+    ← straightLiftT_congr_config hj hn y he μ]
+  have hcov := stepTranspose_gauge (((2 * h + 1 : ℕ) : ℂ)⁻¹) (straightLift V hj ⊤)
+    (straightLift (V.gauge v) hj ⊤) (v ∘ up h m k j) v
+    (straightLift_gauge V hj ⊤ v hn (fun z ↦ (hu z).inv) fun _ _ _ ↦
+      ⟨goodAt_of_plaqBoundHS hpair.gauge (hp _) hs,
+        goodAt_of_plaqBoundHS hpair.gauge (hp _) hs,
+        loopsGood_of_plaqBoundHS hpair.gauge (hp _) (by linarith)⟩) (AdF1 u g)
+  have hinv : AdF1 v (AdF1 u g) = g := funext fun _ ↦ funext fun _ ↦ Ad_inv_Ad _ _
+  rw [hinv] at hcov
+  unfold straightLiftT
+  rw [hcov, AdF1, Function.comp_apply]
+  dsimp only [v]
+  rw [← Ad_mul, mul_inv_cancel, Ad_one]
 
 end CoreLean.MultiscaleAverages

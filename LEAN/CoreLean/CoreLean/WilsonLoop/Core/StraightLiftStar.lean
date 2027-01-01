@@ -72,19 +72,31 @@ theorem Qlin_star (hV : QLie.RayLie unitaryGauge V y μ h) (B : Form1 N n) :
     (QLie.Qlin_mem_lie (GaugeGroup.lieInput_of_isClosed hGc) hGc hV fun ν z ↦
       WilsonLoop.mem_lie_unitaryGauge_iff.2 (congrFun₂ hA.star_eq ν z))
 
+/-- **The logarithm of the relative average stays in `𝔤` along real rays at a bond with small
+plaquettes on its box** (Core `prop:relative-average`): the local form of
+`QLie.exists_pos_forall_rayLie`, with a threshold which depends on `G` and `h` only. -/
+theorem _root_.CoreLean.QLie.exists_rayLie_of_plaqBoundHS (G : GaugeGroup N)
+    (hGc : IsClosed G.mats) (h : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} [NeZero n] {V : Config N n}, LatticeKappa.IsGField G V →
+      4 * h + 4 ≤ n → ∀ (y : Site n) (μ : Fin 4),
+        PlaqBoundHS V (boxR y (loD h) (hiD h μ μ)) c → QLie.RayLie G V y μ h := by
+  choose c hc hray using QLie.rayLie_of_regular (N := N) G hGc h
+  refine ⟨univ.inf' univ_nonempty c, (lt_inf'_iff _).2 fun μ _ ↦ hc μ, ?_⟩
+  intro n _ V hV hn y μ hP
+  refine hray μ V hV hn y _ 0 (hc μ).le le_rfl le_rfl (hc μ).le
+    (fun ρ σ z hz ↦ (hP ρ σ z hz).trans (inf'_le c (mem_univ μ))) 0
+    (fun _ _ ↦ GaugeGroup.zero_mem_lie _) (fun _ _ _ ↦ by simp) V fun _ _ _ _ ↦ ?_
+  rw [AverageHolo.moveC_zero]
+
 /-- `Qlin_star` at a unitary gauge field with small plaquettes on the box of the bond (Core
 `prop:relative-average`), with a threshold which depends on `N` and `h` only. -/
 theorem exists_Qlin_star (N h : ℕ) :
     ∃ c : ℝ, 0 < c ∧ ∀ {n : ℕ} [NeZero n] {V : Config N n}, V.IsGaugeField → 4 * h + 4 ≤ n →
       ∀ (y : Site n) (μ : Fin 4), PlaqBoundHS V (boxR y (loD h) (hiD h μ μ)) c →
         ∀ B, Qlin V y μ h (star B) = star (Qlin V y μ h B) := by
-  choose c hc hray using QLie.rayLie_of_regular (N := N) unitaryGauge unitaryGauge_isClosed h
-  refine ⟨univ.inf' univ_nonempty c, (lt_inf'_iff _).2 fun μ _ ↦ hc μ, ?_⟩
-  intro n _ V hV hn y μ hP
-  refine Qlin_star (hray μ V hV hn y _ 0 (hc μ).le le_rfl le_rfl (hc μ).le
-    (fun ρ σ z hz ↦ (hP ρ σ z hz).trans (inf'_le c (mem_univ μ))) 0
-    (fun _ _ ↦ GaugeGroup.zero_mem_lie _) (fun _ _ _ ↦ by simp) V fun _ _ _ _ ↦ ?_)
-  rw [AverageHolo.moveC_zero]
+  obtain ⟨c, hc, H⟩ := QLie.exists_rayLie_of_plaqBoundHS (N := N) unitaryGauge
+    unitaryGauge_isClosed h
+  exact ⟨c, hc, fun hV hn y μ hP ↦ Qlin_star (H hV hn y μ hP)⟩
 
 end RelativeAverage
 
