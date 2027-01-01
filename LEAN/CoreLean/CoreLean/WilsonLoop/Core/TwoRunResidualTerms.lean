@@ -7,6 +7,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 public import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 import CoreLean.WilsonLoop.Core.TwoRunResidualData
@@ -20,6 +21,7 @@ import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 ## Main statements
 
 * `IsRealData.fixedPoint_add_lift_mem_lie` gives reality at the argument of the gradient.
+* `exists_quadraticResponseCost_le` states the uniform bound on the quadratic terms.
 * `exists_landauFieldNorm_shiftedArgument_le` controls the full norm of a retained
   shifted argument, including its first differences.
 * `exists_averagedField_eq_solutionAt_of_quadratic` identifies the averaged field with the
@@ -45,12 +47,37 @@ open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
-namespace CoreLean.WilsonLoop.TwoRunStep
+namespace CoreLean.WilsonLoop
 
 open Lattices SeqDom SequenceAverages SequenceIndex MultiscaleAverages WalkBridge WalkLocal
   WalkFamilies PairConcrete LatticePaths
 
 variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
+
+namespace ParameterFamilies
+
+variable {S : SeqDom} {m n : ℕ} {κ : ℝ} {E : ParameterFamilies S hG m n κ}
+  {Yc : Set (Tor (ellT S.L S.mT))} {σ : Finset (Tor (ellT S.L S.mT))}
+  {s : Tor (ellT S.L S.mT) → ℂ} {Φ : Quad S N}
+
+/-- The two radii in Core `prop:triple-fixed-points` for a parameter family. -/
+private theorem IsDefinedAt.four_mul_a₅_le_a₃ (h : E.IsDefinedAt Yc σ s Φ) :
+    4 * E.a₅ ≤ E.a₃ := by
+  obtain ⟨_, _, _, _, _, _, -, -, h₄, -⟩ := h.exists_fixedPointsAt
+  exact h₄
+
+/-- The linearising radius and fixed-point conclusions of Core `prop:triple-fixed-points`. -/
+private theorem IsDefinedAt.exists_fixedPointsAtD (h : E.IsDefinedAt Yc σ s Φ) :
+    ∃ B c₄ κ₀ κ₀' : ℝ, E.a₃ = retainedLinearisingRadius S.L c₄ κ₀ κ₀' B ∧
+      ∃ C₇ γ' D, RetainedTripleSetFixedPointsAtD hG (ZSigma E.hD m n Yc σ) (0 : ℂ)
+        (fun _ ↦ Φ.U) (fun _ ↦ (Φ.K, Φ.ψ, Φ.p)) (fun _ ↦ E.operators Yc σ s Φ)
+        E.β B E.θ γ' c₄ κ₀ κ₀' E.a₅ C₇ D := by
+  obtain ⟨B, c₄, κ₀, κ₀', C₇, γ', h₃, -, -, -, -, -, -, -, D, -, hFP⟩ := h.exists_fixedPointsAt
+  exact ⟨B, c₄, κ₀, κ₀', h₃, C₇, γ', D, hFP⟩
+
+end ParameterFamilies
+
+namespace TwoRunStep
 
 section Point
 
@@ -86,8 +113,9 @@ theorem IsRealData.fixedPoint_add_lift_mem_lie (hb : T.IsRealData Yc σ s 𝔟)
   have ho := T.opsRealB Yc σ s hs hb.im_eq_zero
   have hJ := funext₂ fun μ x ↦ (T.realB.retainedTripleSource_mem_lie hG T.gauge μ x).1
   have hlr := ho.lift₀ (rowsOf _ 𝔟) fun b ↦ hb.mem _ b.prop
-  obtain ⟨_, _, _, _, _, _, h₃, h₅, h₄, -, -, -, -, -, _, -, hFP⟩ :=
-    hs.isDefinedAtB.exists_fixedPointsAt
+  have h₅ := hs.isDefinedAtB.a₅_pos
+  have h₄ := hs.isDefinedAtB.four_mul_a₅_le_a₃
+  obtain ⟨B, c₄, κ₀, κ₀', h₃, C₇, γ', D, hFP⟩ := hs.isDefinedAtB.exists_fixedPointsAtD
   rw [h₃] at hfix
   have heq := tripleFcan_eq_of hFP h₅ (h₃ ▸ h₄) hl hf p hp hfix
   have hr := (tripleFcan_mem_lie hFP h₅ (h₃ ▸ h₄) T.gauge (fun b ↦ hav b b.prop)
@@ -106,12 +134,29 @@ local notation "ltB" => (firstFormLiftT (h := hS T.A) (m := T.A.mT) (k := T.A.k)
 variable (T Yc σ s 𝔟) in
 /-- The three bounds for the quadratic difference in Supplement `eq:parameter-residual`
 at the two lifts of the datum, with operator defect `E`. The first two use the ambient
-norms of order `-3`. The last is the response to the difference of the lifts. -/
+norms of order `-3`. The factors `√N` come from the Lie projections of the B source
+before the Green comparison and of the A discrepancy before (T3). The last term is
+the response to the difference of the lifts. -/
 def quadraticResponseCost (E : ℝ) : ℝ :=
   E * (Real.sqrt N * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) (dB (liftB).val)) +
     (|ν.Bs| * Real.sqrt N) * landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
       (ltB (dB (liftB).val) - dA (Q₁ (liftB).val)) +
     T.normA (forceA (dA (Q₁ (liftB).val - (liftA).val))).val
+
+variable (hG) in
+/-- The sum of the three quadratic costs in Supplement `eq:parameter-residual`,
+in the proof of `prop:two-run-parameter-fields`. For any fixed `D ≥ 0`, the radius and
+the bound at operator defect `D ε_n` are uniform in the step and the real data. -/
+theorem exists_quadraticResponseCost_le (hGc : IsClosed G.mats) (hν : ν.IsLinearising hG)
+    {D : ℝ} (hD : 0 ≤ D) :
+    ∃ c > 0, ∃ H, 0 ≤ H ∧ ∀ (T : TwoRunStep hG ν), T.α + T.γ ≤ c →
+      ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
+        (s : Tor (ellT T.A.L T.A.mT) → ℂ) (𝔟 : LBond T.shift.fine → Matrix (Fin N) (Fin N) ℂ),
+      T.IsRealData Yc σ s 𝔟 → T.normData Yc σ 𝔟 ≤ c →
+        T.quadraticResponseCost Yc σ s 𝔟 (D * T.ε) ≤ H * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) := by
+  -- Compare the two transposes at the lift of the datum by testing on one bond.
+  have _ := @pairForm1_quadratic_defect_eq
+  sorry
 
 /-- The quadratic contribution to Supplement `eq:parameter-residual` vanishes at zero data. -/
 @[simp] theorem quadraticResponseCost_zero (E : ℝ) :
@@ -204,7 +249,6 @@ private theorem residual_terms_le {D L J H P ε α γ d r q : ℝ}
       gcongr
     _ = _ := by ring
 
-
 variable (hG ν) in
 /-- The full norm of `A''` in Supplement `prop:two-run-parameter-fields`, for a shifted
 argument supported on the retained bonds of run A. The first differences are controlled
@@ -291,6 +335,16 @@ theorem exists_normA_shiftError_le_of_shiftedLinearise (hGc : IsClosed G.mats)
     (fun _ ↦ zero_le_one) X
   exact h.trans (by gcongr)
 
+variable (hG ν) in
+/-- To choose uniform constants in Supplement `prop:two-run-parameter-fields`, one may
+assume `0 < ν.a₅`, since any step witnesses this inequality. -/
+private theorem exists_uniform_bound_of_a₅_pos {P : ℝ → ℝ → TwoRunStep hG ν → Prop}
+    (h : 0 < ν.a₅ → ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ T, P c C T) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ T, P c C T := by
+  by_cases ha : 0 < ν.a₅
+  · exact h ha
+  · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (ha T.a₅_pos).elim⟩
+
 variable (hG) in
 /-- Supplement `prop:two-run-parameter-fields`, the argument of run B before shifting.
 For real data the point is real, so the comparison of `prop:two-run-gradients` applies
@@ -312,9 +366,7 @@ theorem exists_real_shiftedPoint (hGc : IsClosed G.mats) (hν : ν.IsLinearising
           (∀ μ x, X.val μ x ∈ G.lie) ∧ P * (T.γ + T.normData Yc σ 𝔟) ≤ r := by
   obtain ⟨c, hc, P, hP, HP⟩ := exists_shiftedPoint_conditions hG hGc hν
   obtain ⟨d, hd, Hd⟩ := exists_isRealRemainderAt_quadB hG ν
-  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
-  · exact ⟨1, one_pos, P, hP, fun T ↦ (h.false T).elim⟩
-  have ha := T₀.a₅_pos
+  refine exists_uniform_bound_of_a₅_pos hG ν fun ha ↦ ?_
   obtain ⟨e, he, hPe⟩ := exists_pos_mul_lt (lt_min hr (show 0 < ν.a₅ / 4 by positivity)) (2 * P)
   obtain ⟨b, hb, hBb⟩ := exists_pos_mul_lt (show 0 < ν.a₅ / 4 by positivity) |ν.Bs|
   refine ⟨min (min c d) (min e b), by positivity, P, hP, ?_⟩
@@ -376,9 +428,7 @@ theorem exists_averagedField_eq_solutionAt_of_quadratic (hGc : IsClosed G.mats)
         T.normA R.val ≤ C * T.ε * (T.α + T.γ + T.normData Yc σ 𝔟) ∧
         T.averagedField Yc σ s 𝔟 = (T.famA.solutionAt Yc σ s T.quadA (T.shift.rowMap T.E_eq 𝔟)
           (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val := by
-  rcases isEmpty_or_nonempty (TwoRunStep hG ν) with h | ⟨⟨T₀⟩⟩
-  · exact ⟨1, one_pos, 0, le_rfl, fun T ↦ (h.false T).elim⟩
-  have ha := T₀.a₅_pos
+  refine exists_uniform_bound_of_a₅_pos hG ν fun ha ↦ ?_
   obtain ⟨cq, hcq, H, hH, HQ⟩ := hq
   obtain ⟨cl, hcl, L, hL, HL⟩ := exists_normA_shiftError_le_of_shiftedLinearise hG hGc hν hD
   obtain ⟨cb, hcb, B, hB, HB⟩ := exists_landauFieldNorm_shiftedArgument_le hG ν hGc
@@ -434,7 +484,7 @@ theorem exists_averagedField_eq_solutionAt_of_quadratic (hGc : IsClosed G.mats)
     exact (add_le_add (mul_le_mul_of_nonneg_left (hx.trans hxe) hB)
       (he₁.trans (mul_le_mul_of_nonneg_left (hx.trans hxe) hL))).trans he'.le
   -- The ambient linearising maps are analytic at the two points.
-  obtain ⟨_, _, _, _, _, _, -, -, h₄, -⟩ := hs.isDefinedAtA.exists_fixedPointsAt
+  have h₄ := hs.isDefinedAtA.four_mul_a₅_le_a₃
   rw [T.numA.a₅_eq, T.numA.a₃_eq] at h₄
   have hlt : ν.a₅ / 4 < ν.a₃ := by linarith only [ha, h₄]
   have hlinB := hs.analyticAt_lineariseB_of_landauFieldNorm_lt hν
@@ -471,5 +521,6 @@ theorem exists_averagedField_eq_solutionAt_of_quadratic (hGc : IsClosed G.mats)
     exact (landauFieldNorm_sub_le _ _ (fun _ ↦ zero_le_one) _ _).trans
       ((add_le_add harg hA).trans (by linarith only [ha]))
 
+end TwoRunStep
 
-end CoreLean.WilsonLoop.TwoRunStep
+end CoreLean.WilsonLoop

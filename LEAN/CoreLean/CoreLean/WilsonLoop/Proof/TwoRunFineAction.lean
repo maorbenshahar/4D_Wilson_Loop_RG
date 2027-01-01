@@ -14,7 +14,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.TwoConstants
 import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
-import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
@@ -388,11 +387,8 @@ theorem exists_averagedField_eq_solutionAt (hGc : IsClosed G.mats) (hν : ν.IsL
           (T.famA.force Yc σ s T.quadA T.quadA.J - R)).val := by
   obtain ⟨D, hD, hop⟩ := exists_hasCloseOperators hG ν
   obtain ⟨r, hr, K, hK, hg⟩ := exists_hasCloseGradients hG ν hGc hν
-  refine exists_averagedField_eq_solutionAt_of_quadratic hGc hν hD hr hK hop hg ?_
-  -- The remaining bound in `eq:parameter-residual` is for the quadratic response.
-  -- Compare the two transposes at the lift of the datum by testing on one bond.
-  have _ := @pairForm1_quadratic_defect_eq
-  sorry
+  exact exists_averagedField_eq_solutionAt_of_quadratic hGc hν hD hr hK hop hg
+    (exists_quadraticResponseCost_le hG hGc hν hD)
 
 variable (hG ν) in
 /-- **Supplement `prop:two-run-parameter-fields`, the parameter fields of two runs.**  For
