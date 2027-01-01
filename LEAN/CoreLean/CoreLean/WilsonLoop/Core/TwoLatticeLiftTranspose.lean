@@ -146,14 +146,15 @@ open MultiscaleAverages
 /-- **The transposed torus lift and its weights at the trivial field** (Supplement
 `lem:two-lattice-products`, `lem:form-lift`(iv), `eq:lift-defect`). For unitary links within
 `r / L` of `1` and small plaquettes in the box of radius `5L` about `Ly`, the error at `y` is at
-most `K r M` for a form bounded by `M` on the fine torus. This holds for every `r ≥ 0`. -/
+most `K r M` for a form bounded by `M` within `9h + 3` of `Ly`. This holds for every `r ≥ 0`. -/
 theorem exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS (N h : ℕ) :
     ∃ c K : ℝ, 0 < c ∧ 0 ≤ K ∧ ∀ {m k j : ℕ} (hj : j < k), 4 * h + 4 ≤ nn h m k j →
       ∀ {U : Config N (nn h m k j)} (y : Site (nn h m k (j + 1))) {r : ℝ}, 0 ≤ r →
       (∀ b ∈ bondsIn (siteBox (up h m k j y) (5 * (2 * h + 1))), IsU (U b.1 b.2) ∧
         ‖(U b.1 b.2 : Matrix (Fin N) (Fin N) ℂ) - 1‖ ≤ r / ((2 * h + 1 : ℕ) : ℝ)) →
       PlaqBoundHS U (siteBox (up h m k j y) (5 * (2 * h + 1))) c →
-      ∀ {g : Form1 N (nn h m k j)} {M : ℝ}, 0 ≤ M → (∀ ν b, ‖g ν b‖ ≤ M) →
+      ∀ {g : Form1 N (nn h m k j)} {M : ℝ}, 0 ≤ M →
+      (∀ κ x, dinf x (up h m k j y) ≤ 9 * h + 3 → ‖g κ x‖ ≤ M) →
       ∀ μ, ‖straightLiftT U hj ⊤ g μ y - unitTranspose (straightLiftWeight hj) μ (g μ) y‖ ≤
         K * r * M := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -175,17 +176,16 @@ theorem exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS (N h : ℕ
   rcases le_or_gt (r / ((2 * h + 1 : ℕ) : ℝ)) c with hs | hl
   · -- the links are within the threshold: the perturbation bound
     have hr₀ : 0 ≤ r / ((2 * h + 1 : ℕ) : ℝ) := by positivity
-    refine (H hj hn (W' := 1) y hr₀ hs hr₀ (fun b hb ↦ ?_) hM (fun κ x _ ↦ hg κ x) μ).2.trans ?_
+    refine (H hj hn (W' := 1) y hr₀ hs hr₀ (fun b hb ↦ ?_) hM hg μ).2.trans ?_
     · exact ⟨(hU b hb).1, IsU.one, (hU b hb).2, hone hr₀, (hU b hb).2⟩
     · gcongr
       exact le_max_left _ _
   · -- otherwise `c ≤ r`: the bounds of the two values
     have h₁ : ‖straightLiftT (1 : Config N (nn h m k j)) hj ⊤ g μ y‖ ≤ K * M :=
       (H hj hn (W := 1) (W' := 1) y le_rfl hc.le le_rfl
-        (fun b _ ↦ ⟨IsU.one, IsU.one, hone le_rfl, hone le_rfl, by simp⟩) hM
-        (fun κ x _ ↦ hg κ x) μ).1
+        (fun b _ ↦ ⟨IsU.one, IsU.one, hone le_rfl, hone le_rfl, by simp⟩) hM hg μ).1
     have h₂ : ‖straightLiftT U hj ⊤ g μ y‖ ≤ C * M :=
-      H' hj hn y (fun b hb ↦ (hU b hb).1) hP (fun ν s _ ↦ hg ν s) μ
+      H' hj hn y (fun b hb ↦ (hU b hb).1) hP (fun ν s hs ↦ hg ν s (by omega)) μ
     have h₃ : C + K ≤ (C + K) / c * r := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hc]
       exact mul_le_mul_of_nonneg_left (hl.le.trans hrL) (by positivity)
@@ -210,7 +210,7 @@ theorem exists_norm_straightLiftT_sub_unitTranspose_le (N h : ℕ) :
         K * r * M := by
   obtain ⟨c, K, hc, hK, H⟩ := exists_norm_straightLiftT_sub_unitTranspose_le_of_plaqBoundHS N h
   exact ⟨c, K, hc, hK, fun {m k j} hj hn {U} y {r} hr hU hP _ {g M} hM hg ↦
-    H hj hn y hr hU hP hM hg⟩
+    H hj hn y hr hU hP hM (fun κ x _ ↦ hg κ x)⟩
 
 variable (h : ℕ)
 
@@ -219,7 +219,6 @@ local notation "Ln" => (2 * h + 1 : ℕ)
 local notation "Lr" => ((2 * h + 1 : ℕ) : ℝ)
 local notation "Lc" => ((2 * h + 1 : ℕ) : ℂ)
 
-variable {h} in
 /-- **The torus lift in Supplement `lem:two-lattice-products`**. Link and plaquette bounds
 within `6L` of each `Ly` for `y ∈ S` suffice for the transpose comparison on `S`, both for
 the real Lie algebra and its complexification. This gives the `IsNearTranspose` hypothesis
@@ -256,7 +255,7 @@ theorem exists_isNearTranspose_straightLiftT_of_plaqBoundHS (G : GaugeGroup N)
     · exact hmem.1 fun κ b _ ↦ hgV κ b
     · exact hmem.2 fun κ b _ ↦ hgV κ b
   · exact Hnear hj hn y hr (fun b hb ↦ (hU' b hb).imp_left (G.unitary _))
-      (hP' (min_le_right _ _)) hM hgM μ
+      (hP' (min_le_right _ _)) hM (fun κ x _ ↦ hgM κ x) μ
 
 /-- The transpose comparison of Supplement `lem:two-lattice-products` with the explicit face
 estimate of `lem:form-lift`(i) within `3L` of the lifted sites of `S`. -/
@@ -273,8 +272,7 @@ theorem exists_isNearTranspose_straightLiftT (G : GaugeGroup N) (hGc : IsClosed 
       ∀ V : Submodule ℝ Mat, V = G.lieSubmodule (GaugeGroup.lieInput_of_isClosed hGc) ∨
         V = (G.lieCSubmodule (GaugeGroup.lieInput_of_isClosed hGc)).restrictScalars ℝ →
         IsNearTranspose (straightLiftWeight hj) (straightLiftT U hj ⊤) V (fun _ ↦ S) K r := by
-  obtain ⟨c, K, hc, hK, H⟩ :=
-    exists_isNearTranspose_straightLiftT_of_plaqBoundHS (h := h) G hGc
+  obtain ⟨c, K, hc, hK, H⟩ := exists_isNearTranspose_straightLiftT_of_plaqBoundHS h G hGc
   exact ⟨c, K, hc, hK, fun {m k j} hj hn U S {r} hr hU hP _ ↦ H hj hn U S hr hU hP⟩
 
 end WilsonLoop
