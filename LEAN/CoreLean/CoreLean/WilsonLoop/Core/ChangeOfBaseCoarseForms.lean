@@ -224,7 +224,7 @@ private theorem norm_le_of_defect_size (D : Data (h := h) (m := m) (k := k) G β
 `lem:change-of-base`(iii), the values which `T^A_μ` and `T'^A_μ` read): let `u` be a gauge in which
 the links of `U` within `5L` of the lift of `y ∈ S` are within `(a₀ / a_j) c` of `1`. The sizes of
 `K` and `ψ` in this gauge within `9h + 4` of the lift, and their oscillations about it, are assumed
-here; they are expected from the Hölder numbers of `lem:change-of-base`. Then
+here; `Data.norm_adFields_sub_centre_le` proves them from the Hölder numbers. Then
 `K₂_{νμ}(y - e_ν)`, `ν ≠ μ`, and `ψ₂(y + e_μ)` in the gauge are within `C (a₀ / a_j)^β γ a_j⁻²` of
 the values of `K_{νμ}` and `ψ` at the lift of `y`. -/
 theorem exists_norm_based_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats) (h : ℕ)

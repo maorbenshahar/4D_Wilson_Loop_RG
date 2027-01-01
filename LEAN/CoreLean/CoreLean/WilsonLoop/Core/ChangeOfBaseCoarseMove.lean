@@ -228,7 +228,7 @@ theorem Data.exists_norm_firstRemainder_le [NeZero N] (G : GaugeGroup N) (hG : I
 which leaves `y` and the one which enters it, the averaged link `M(U)` is within `C a₀/a_j` of `1`
 in the gauge `u` of the centres, and `Ad_u Y_U(A')` is within `C (a₀/a_j)^β ϱ/a_j` of
 `(Ad_u A')_ν(o)`, for any `β ≤ 1`. The oscillation of `Ad_u A'` within `9h + 4` of `o` is assumed
-here (expected from the bounds of `A'` and `∇_U A'` in `lem:change-of-base`). -/
+here; `Data.norm_adFields_sub_centre_le` proves it from the bounds of `A'` and `∇_U A'`. -/
 theorem exists_norm_coarseMove_sub_le [NeZero N] (G : GaugeGroup N) (hG : IsClosed G.mats)
     (h : ℕ) [NeZero h] {β : ℝ} (hβ : β ≤ 1) :
     ∃ d C : ℝ, 0 < d ∧ 0 ≤ C ∧ ∀ {c : ℝ}, 0 < c → c ≤ d →
