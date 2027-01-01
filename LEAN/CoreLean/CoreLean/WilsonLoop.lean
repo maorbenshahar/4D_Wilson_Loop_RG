@@ -6155,6 +6155,7 @@ public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusMargin
 public import CoreLean.WilsonLoop.Proof.TorusTerms
+public import CoreLean.WilsonLoop.Proof.TouchWidth
 public import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
 public import CoreLean.WilsonLoop.Proof.TouchedPolymerSum
 public import CoreLean.WilsonLoop.Proof.TransportDescent
