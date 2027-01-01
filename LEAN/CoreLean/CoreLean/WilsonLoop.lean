@@ -6025,6 +6025,7 @@ public import CoreLean.WilsonLoop.Proof.OperationTestNumbers
 public import CoreLean.WilsonLoop.Proof.OperationTransportCost
 public import CoreLean.WilsonLoop.Proof.OrdinarySpecies
 public import CoreLean.WilsonLoop.Proof.OuterFieldTransport
+public import CoreLean.WilsonLoop.Proof.PairExponents
 public import CoreLean.WilsonLoop.Proof.PairPresentation
 public import CoreLean.WilsonLoop.Proof.PairedBoxDiff
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
