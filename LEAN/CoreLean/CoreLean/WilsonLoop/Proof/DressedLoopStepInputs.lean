@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.HistoryFirstCoefficient
 import CoreLean.WilsonLoop.Proof.HistoryFrameCost
 import CoreLean.WilsonLoop.Proof.HistoryFramePayment
 import CoreLean.WilsonLoop.Proof.HistoryInsertionDeviation
+import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
 public import CoreLean.WilsonLoop.Proof.HistoryRunMajorants
 public import CoreLean.WilsonLoop.Proof.HistoryRunMass
 public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
@@ -641,6 +642,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_history_payment : True := by
   -- here it is lowered to `2 · 52⁴ ℓ^𝖾`, the form of `TubeSetting.HasHistoryMajorants`.
   have _ := @HistoryRun.IsWL.exists_historyMajorants_of_pointwise
   have _ := @HistoryRun.IsWL.exists_forall_exists_hasHistoryMajorants
+  -- From the last density of the selected run to the indexed history density, along a map of the
+  -- terms which keeps the regions. The comparison of the weighted masses on its fibres, with the
+  -- normalisation of each term of the trivial index, is a hypothesis.
+  have _ := @DensityExpansion.HasHistoryMajorants.of_weighted_refinement
   trivial
 
 /-- Supplement `prop:attached` (ii), (iv) for [WL] `prop:old-regions`. Use the coupling
