@@ -3698,6 +3698,7 @@ public import CoreLean.WilsonLoop.Core.StraightLiftConfig
 public import CoreLean.WilsonLoop.Core.StraightLiftLocalBounds
 public import CoreLean.WilsonLoop.Core.StraightLiftLocality
 public import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
+public import CoreLean.WilsonLoop.Core.StraightLiftStar
 public import CoreLean.WilsonLoop.Core.StraightPlaquettes
 public import CoreLean.WilsonLoop.Core.StraightRows
 public import CoreLean.WilsonLoop.Core.StrictRoot
@@ -4036,6 +4037,7 @@ public import CoreLean.WilsonLoop.Core.TwoGaugesOfBox
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrent
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentLift
 public import CoreLean.WilsonLoop.Core.TwoLatticeCurrentSteps
+public import CoreLean.WilsonLoop.Core.TwoLatticeLiftTranspose
 public import CoreLean.WilsonLoop.Core.TwoLatticeProducts
 public import CoreLean.WilsonLoop.Core.TwoLocalSequences
 public import CoreLean.WilsonLoop.Core.TwoMinimisers
@@ -4741,6 +4743,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NearIdenti
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.NormingFamily
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.OrthonormalEigenbasisOn
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RealFormBounds
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.RingInverseComm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValueBounds
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.SingularValues
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Operator.TraceCompression
@@ -4868,6 +4871,7 @@ public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.CommutingClosed
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Complexification
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSelfAdjoint
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ExtendSingle
+public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.MapStar
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.Module
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.ReQuadForm
 public import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.Complex.RealForm
