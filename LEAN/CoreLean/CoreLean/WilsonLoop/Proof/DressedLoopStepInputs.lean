@@ -72,6 +72,7 @@ import CoreLean.WilsonLoop.Proof.LayerExpansionCondition
 import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
 import CoreLean.WilsonLoop.Proof.LocalisationNumbersShift
 public import CoreLean.WilsonLoop.Proof.LocalisationRun
+import CoreLean.WilsonLoop.Proof.LocalisationSettingRun
 public import CoreLean.WilsonLoop.Proof.MarkedSize
 public import CoreLean.WilsonLoop.Proof.NewDeviationTail
 import CoreLean.WilsonLoop.Proof.MemberProductionMoves
@@ -211,6 +212,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
     @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_of_noLargeFields.{0, 0}
   -- Given the base of the step, the production neighbourhoods at the fields `B'(A)` of its support.
   have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_fibreStep.{0}
+  -- At the step data of the run the localisation setting holds, and the base is that of the new
+  -- term, for a field with the same block field, if both terms have no large-field regions.
+  have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_stepData.{0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
