@@ -170,7 +170,7 @@ namespace WilsonLoop
 the proof). -/
 theorem TwoRunNumbers.γu_le_one_sub_β (ν : TwoRunNumbers) : ν.γu ≤ 1 - ν.β := by
   have hd : 0 < ν.β₀ - ν.β := sub_pos.2 ν.β_lt_β₀
-  have h₀ : 0 < ν.β₀ := ν.β_pos.trans ν.β_lt_β₀
+  have h₀ := ν.β₀_pos
   have hβ := ν.β_pos
   have e₁ : ν.β₀ / (2 * (1 + ν.β₀)) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
   have e₂ : (ν.β₀ - ν.β) / (4 + ν.β₀) ≤ 1 := (div_le_one (by positivity)).2 (by linarith)
