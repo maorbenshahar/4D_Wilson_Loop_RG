@@ -111,6 +111,17 @@ theorem mass_add_le (A B : Form1 N n) : mass (A + B) ≤ mass A + mass B := by
 theorem mass_sub_le (A B : Form1 N n) : mass (A - B) ≤ mass A + mass B := by
   simpa only [sub_eq_add_neg, mass_neg] using mass_add_le A (-B)
 
+/-- Multiplying a one-form by `c : ℂ` scales the unweighted sum of its operator norms by
+`‖c‖` (Core `def:norms`(iv) with unit spacing and `p = 1`). -/
+theorem mass_smul (c : ℂ) (A : Form1 N n) : mass (c • A) = ‖c‖ * mass A := by
+  simp only [mass, Pi.smul_apply, norm_smul, mul_sum]
+
+/-- The unweighted sum of the operator norms is continuous in the one-form
+(Core `def:norms`(iv) with unit spacing and `p = 1`). -/
+theorem continuous_mass : Continuous (mass : Form1 N n → ℝ) := by
+  unfold mass
+  fun_prop
+
 /-- The supremum of the values is at most the sum of their norms. -/
 theorem norm_le_mass (A : Form1 N n) : ‖A‖ ≤ mass A := by
   refine (pi_norm_le_iff_of_nonneg (mass_nonneg A)).2 fun μ ↦

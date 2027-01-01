@@ -692,6 +692,22 @@ end LoopFunctional
 
 namespace RGConstruction
 
+/-- The factor of step `j + 1` in [WL] `def:step-factor`, `eq:step-factor`, expressed on the
+lattice of order `j`. Refining the level-`q` loop multiplies its traversal counts by
+`L ^ (K - q - j)` and preserves its corners. -/
+theorem stepFactor_eq_exp_flatExponent
+    {N L : ℕ} [NeZero L] {G : GaugeGroup N} (rg : RGConstruction G L)
+    {K q j : ℕ} (hj : j ≤ K - q) (g : ℝ) {n : ℕ} [NeZero n] (C : Loop n) (π : Irrep G) :
+    rg.stepFactor K q g j C π = Complex.exp
+      (LoopFunctional.flatExponent (rg.stepMass K g (j + 1) π.character)
+        (rg.stepCorner K g (j + 1) π.character)
+        (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) := by
+  have hL : (L : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne L
+  have hpow : (L : ℂ) ^ (K - q) = (L : ℂ) ^ (K - q - j) * (L : ℂ) ^ j := by
+    rw [← pow_add, Nat.sub_add_cancel hj]
+  rw [stepFactor, LoopFunctional.flatExponent_refine, ← List.sum_map_mul_left]
+  simp only [fineStepMass, Nat.cast_pow, hpow, mul_assoc, mul_inv_cancel_left₀ (pow_ne_zero j hL)]
+
 variable {N : ℕ} {G : GaugeGroup N} {L : ℕ} [NeZero L]
 
 /-- **The step factors of an RG construction on a loop are recovered from the word ratios** ([WL]
@@ -764,21 +780,9 @@ theorem hasRecoveredStepFactorsAt_rgConstructionOfSteps
     have h₁ : L ≤ L ^ (K - q - j) := Nat.le_self_pow (by omega) L
     nlinarith [C.two_le_size]
   obtain ⟨E, hE, hC⟩ := hD j hj
-  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC, LoopFunctional.flatExponent_refine,
-    RGConstruction.stepFactor]
-  congr 1
-  simp only [rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner,
-    RGConstruction.fineStepMass]
-  congr 1
-  rw [← List.sum_map_mul_left]
-  congr 1
-  refine List.map_congr_left fun v _ ↦ ?_
-  have hL0 : (L : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne L
-  have hpow : (L : ℂ) ^ (K - q) = (L : ℂ) ^ (K - q - j) * (L : ℂ) ^ j := by
-    rw [← pow_add, Nat.sub_add_cancel hjq.le]
-  push_cast
-  rw [hpow]
-  field_simp
+  rw [hE.recoveredStepFactor_eq hp hL (hd _ _ _) hC,
+    RGConstruction.stepFactor_eq_exp_flatExponent _ hjq.le,
+    rgConstructionOfSteps_stepMass, rgConstructionOfSteps_stepCorner]
 
 end FlowData
 

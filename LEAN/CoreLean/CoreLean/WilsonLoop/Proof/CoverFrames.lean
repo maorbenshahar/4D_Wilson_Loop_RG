@@ -159,7 +159,8 @@ theorem StepFrame.CoverFrames.cellIdentity_infiniteVolume
       (((T C m).pi (j + 1) hj).unionSites X) α₀ α₁ α₀) E₀ κ)
     (hcov : ∀ m, (Φ m).c.IsCovariantFamily hj (E m (j + 1) hj))
     (hag : ∀ m, Cover.AgreeOnSmallDomains (S := (Φ m).D₀.toSeqDom)
-      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1) ⟨rfl, rfl, rfl, rfl⟩
+      (S' := (Φ (m + 1)).D₀.toSeqDom) (d := 1)
+      (C.isCover_onTorus_succ (a := m) (Φ m).D₀ (Φ (m + 1)).D₀)
       (Φ m).Q₀ (Φ (m + 1)).Q₀ (j + 1) α₀ α₁
       (regularTermFamily (Φ m).D₀ (E m) (j + 1))
       (regularTermFamily (Φ (m + 1)).D₀ (E (m + 1)) (j + 1)))

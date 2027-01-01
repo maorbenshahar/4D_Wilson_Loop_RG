@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.HistoryKeyedTerms
+public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale
 public import CoreLean.WilsonLoop.Proof.TwoRunTermEstimates
 
 /-!
@@ -28,10 +29,14 @@ In the namespace `ZeroCouplingSetting.WLConstruction`, for the runs A and B of a
   (`lem:matched-decomposition`);
 * `HasHistoryLargeFieldWeight`, `HasHistoryTermBounds`: `prop:large-field-weight` and the bound
   `eq:term-bound` of `lem:term-bound` with the history volumes by descent.
+* `HasHistoryNumeratorBounds` bounds the integrated numerators with the same volumes.
 
 ## Main statements
 
-* `HasHistoryPairEstimates.hasPairBounds`: these four give `HasPairBounds`.
+* `HasHistoryPairEstimates.hasPairBounds_of_numerators` uses integrated bounds to handle
+  old keys inside young pairs of labels.
+* `HasHistoryTermBounds.hasHistoryNumeratorBounds` integrates the pointwise bound, so
+  `HasHistoryPairEstimates.hasPairBounds` follows with the same constants.
 * `HasStoppingTermBounds.hasHistoryTermBounds`: the bound of the dressed loops with the volumes read
   from the labels implies that with the volumes by descent.
 
@@ -245,7 +250,28 @@ def HasHistoryTermBounds (Λstar Cw : ℝ) : Prop :=
         (w.historyTerms hg hle hmq hK.le E D).DressedLoopBoundWith
           (w.descentHistory hg hle hmq hK.le E D).volume (B g E) Cw
 
+/-- The integrated form of [WL] `eq:term-bound` for the terms grouped by label and history.
+For fixed torus parameters, a single exponent `B g E` works for every cutoff above the stopping
+index and every choice of stopping data. Each numerator is bounded in norm by its mass times
+`e^B ∏_X e^{C_w P(X)}`, with `P(X)` read by descent through the relics of the second class
+(`eq:history-quantities`). -/
+def HasHistoryNumeratorBounds (Λstar Cw : ℝ) : Prop :=
+  ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ B : (g : ℝ) → Ensemble (2 * L ^ (mT + q)) G → ℝ,
+    ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
+      E.Admissible Λstar → w.rg.constants.qsharp E.repConst g ≤ q →
+      ∀ (K : ℕ) (hK : w.rg.stoppingIndex g q < K) (D : w.StoppingTermsData hg hle hK.le E),
+        (w.historyTerms hg hle hmq hK.le E D).NumeratorBoundWith
+          (w.descentHistory hg hle hmq hK.le E D).volume (B g E) Cw
+
 variable {w}
+
+/-- Integrating the pointwise bound of [WL] `eq:term-bound` preserves the exponent `B g E`
+uniformly in the cutoff and the stopping data. -/
+theorem HasHistoryTermBounds.hasHistoryNumeratorBounds {Λstar Cw : ℝ}
+    (ht : w.HasHistoryTermBounds Λstar Cw) : w.HasHistoryNumeratorBounds Λstar Cw := by
+  intro mT q hmq
+  obtain ⟨B, hB⟩ := ht mT q hmq
+  exact ⟨B, fun g hg hle E hE hq K hK D ↦ (hB g hg hle E hE hq K hK D).numeratorBoundWith⟩
 
 /-- The dressed loops of the terms with histories have the bound of those of the labelled terms,
 with the volumes by descent in place of the smaller volumes read from the labels ([WL]
@@ -280,19 +306,17 @@ theorem HasStoppingTermBounds.hasHistoryTermBounds {Λstar Cw : ℝ}
   exact dressedLoopBoundWith_historyTerms hg hle hmq hK.le E D D'
     (StoppingTerms.termBoundWith_iff.2 hT).dressedLoopBoundWith
 
-/-- **The bounds of the young pairs of the labels from the estimates on the terms with histories**
-([WL] `sec:cauchy-proof`): the estimates of the pairs which are young by descent
-(`HasHistoryPairEstimates`, coefficient `b`), the bound of the dressed loops
-(`HasHistoryTermBounds`, constant `C_w`), the matching (`HasHistoryMatching`) and the weight of the
-large-field terms (`HasHistoryLargeFieldWeight`) at a coefficient `B_h ≥ max(b, 2, C_w + 1)` give
-`HasPairBounds`.
+/-- **Young pairs of labels from integrated bounds on terms with histories** ([WL]
+`sec:cauchy-proof`). Assume the estimates on pairs young by descent (expected from
+`thm:lf-comparison`, `prop:stopping-shells` and Supplement `prop:dressed-loops-two-runs`),
+the history matching, the weight bound of `prop:large-field-weight` and the integrated
+form of `eq:term-bound`.
 
-Inside a pair of labels which is young by its labels, the pairs which are young by descent are
-compared, and the other terms of the two runs are removed by `lem:old-component` at `C_P = 2`
-(`StoppingTerms.Matching.youngPairBound_of_coarsening`).  They cost at most
-`δ̄_LF (1 + e^B) a_K` at a decay constant `c ≤ 1/2`, since `m + 1 ≥ H/2`. -/
-theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
-    (h : w.HasHistoryPairEstimates Λstar b) (hT : w.HasHistoryTermBounds Λstar Cw)
+We use the same `B g E` at both cutoffs, with each run normalised separately. At `C_P = 2`
+the contribution of old keys in the two runs is bounded using `lem:old-component` at the
+decay rate `min c (1/2)`, since `m + 1 ≥ H/2` in `eq:young-old`. -/
+theorem HasHistoryPairEstimates.hasPairBounds_of_numerators {Λstar b Cw Bh : ℝ}
+    (h : w.HasHistoryPairEstimates Λstar b) (hT : w.HasHistoryNumeratorBounds Λstar Cw)
     (hM : w.HasHistoryMatching Λstar) (hLF : w.HasHistoryLargeFieldWeight Bh)
     (hb : 0 ≤ b) (hbh : b ≤ Bh) (hBh : 2 ≤ Bh) (hCw : Cw + 1 ≤ Bh) :
     w.HasPairBounds Λstar := by
@@ -330,10 +354,10 @@ theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
     have := S.two_mul_youngDepth_le_sub hkj
     omega
   -- the bounds of the terms with histories of the two runs, each divided by its constant
-  have hTA := (StoppingTerms.dressedLoopBoundWith_smulMeasure_iff _ cA hA).2
+  have hTA := (StoppingTerms.numeratorBoundWith_smulMeasure_iff _ cA hA).2
     (hT g hg hle E hE hq K hK DA)
-  have hTB := (StoppingTerms.dressedLoopBoundWith_smulMeasure_iff _ cB hB).2
-    ((StoppingTerms.ComponentHistory.dressedLoopBoundWith_castStep_iff _
+  have hTB := (StoppingTerms.numeratorBoundWith_smulMeasure_iff _ cB hB).2
+    ((StoppingTerms.ComponentHistory.numeratorBoundWith_castStep_iff _
       (Nat.sub_add_comm (m := 1) hK.le)).2
       (hT g hg hle E hE hq (K + 1) (hK.trans K.lt_succ_self) DB))
   have hLA := (StoppingTerms.largeFieldWeightWith_smulMeasure_iff _ cA hA).2
@@ -342,8 +366,7 @@ theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
     ((StoppingTerms.ComponentHistory.largeFieldWeightWith_castStep_iff _
       (Nat.sub_add_comm (m := 1) hK.le)).2
       (hLF g hg hle E hq (K + 1) (hK.trans K.lt_succ_self) DB))
-  rw [← add_zero (B g E)] at hTA hTB
-  refine (StoppingTerms.Matching.youngPairBound_of_coarsening
+  refine (StoppingTerms.Matching.youngPairBound_of_coarsening_of_numerators
     ((w.historyCoarsening hg hle hmq hK.le E DA).smulMeasure cA hA)
     ((w.historyCoarseningSucc hg hle hmq hK.le E DB).smulMeasure cB hB)
     (M.smulMeasure hA hB) (hM'.smulMeasure hA hB)
@@ -353,6 +376,16 @@ theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
   rw [max_self, TwoRunTerms.oldVolume]
   have := hpairs (by positivity) (le_max_right 3 (1 + 2 * δ g))
   linarith
+
+/-- The young-pair bounds of [WL] `sec:cauchy-proof` assuming the pointwise bound
+`eq:term-bound` on terms with histories, along with the pair estimates, matching and
+large-field weights. -/
+theorem HasHistoryPairEstimates.hasPairBounds {Λstar b Cw Bh : ℝ}
+    (h : w.HasHistoryPairEstimates Λstar b) (hT : w.HasHistoryTermBounds Λstar Cw)
+    (hM : w.HasHistoryMatching Λstar) (hLF : w.HasHistoryLargeFieldWeight Bh)
+    (hb : 0 ≤ b) (hbh : b ≤ Bh) (hBh : 2 ≤ Bh) (hCw : Cw + 1 ≤ Bh) :
+    w.HasPairBounds Λstar :=
+  h.hasPairBounds_of_numerators hT.hasHistoryNumeratorBounds hM hLF hb hbh hBh hCw
 
 end ZeroCouplingSetting.WLConstruction
 
