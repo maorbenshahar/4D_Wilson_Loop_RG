@@ -4149,6 +4149,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunStep
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
+public import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 public import CoreLean.WilsonLoop.Core.UncutFamily
 public import CoreLean.WilsonLoop.Core.UncutMembers
 public import CoreLean.WilsonLoop.Core.UncutOuter

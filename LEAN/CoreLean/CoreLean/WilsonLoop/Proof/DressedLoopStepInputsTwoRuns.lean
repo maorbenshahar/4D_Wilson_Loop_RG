@@ -88,6 +88,7 @@ import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
+import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
 import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 import CoreLean.WilsonLoop.ForMathlib.Analysis.BoxCoupling
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
@@ -293,6 +294,9 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The common cube weight and its variation in `prop:two-run-remainder`(ii).
   have _ := @TwoRunStep.cubeZeta_fine_centre
   have _ := @StepCubes.exists_isLocalisedWeight_cubeZeta
+  -- The weight cut off near `Z(σ)`, with the same actions of the fields of the two runs.
+  have _ := @TwoRunStep.exists_weight_near_zB
+  have _ := @TwoRunStep.phiBox_eq_of_eq_near_zB
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
