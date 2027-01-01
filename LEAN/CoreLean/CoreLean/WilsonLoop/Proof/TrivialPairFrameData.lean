@@ -24,8 +24,10 @@ frames of the construction, over any reference sequence.
 
 ## Implementation notes
 
-The bound `|E₀| + |Ec|` and the bound `K⁴ ∑_m (1 + c_g m)^{-(κ₀-4)/2}` depend on neither the torus
-nor the order, if `K` does not. For a threshold stage one can take `K = T.KD`.
+The bounds `|E₀| + |Ec|` and `K⁴ ∑_m (1 + c_g m)^{-(κ₀-4)/2}` do not depend on the order. In
+`StepFrame.IsFor.hasTrivialPairData` the number `E₀` is that of the frame, which `StepFrame.IsFor`
+does not fix: the bounds are uniform in the torus only if `E₀`, `Ec` and `K` are fixed as well. For
+a threshold stage they are: `E₀ = S.E₀`, `Ec = T.E₀c`, and one can take `K = T.KD`.
 
 ## References
 
@@ -63,7 +65,7 @@ theorem HasClass.trivial_mem_regular_and_derived (h : Φ.HasClass) (j : ℕ) (hj
 
 /-- **The frame bounds at the trivial pair** ([WL] `eq:constant-difference`), for a frame with the
 class conditions and admissible numbers. The bound of the depths is assumed here (expected from
-Core `lem:collection-depth`). -/
+Core `lem:collection-depth`). The first bound contains the number `E₀` of the frame. -/
 theorem IsFor.hasTrivialPairData {s : StepNumbers} {D : ThresholdData} {κ κ₀ Ec θ h K : ℝ}
     {n : ℕ} (hΦ : Φ.IsFor s κ κ₀ Ec θ h) (hn : n ≤ C.k) (hcl : Φ.HasClass)
     (hs : s.IsAdmissible D C) (hγ : D.γ ≤ 1) (hκ₀ : 6 < κ₀)
@@ -94,9 +96,10 @@ theorem pow_depth_le (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (op 
   simp only [CollectionRadii.depthConstant, KD, consts, CubeSystem.M]
 
 /-- **The frame bounds at the trivial pair for the frame of a threshold stage**, over any reference
-sequence ([WL] `prop:large-field-weight`, `eq:constant-difference`). The bounds are uniform in the
-torus and in the order `n ≤ k`. The facts `T.Facts s` for a small coupling and the size of the torus
-are those under which the frame has the class conditions (`ThresholdStage.hasClass`). -/
+sequence ([WL] `prop:large-field-weight`, `eq:constant-difference`). The bounds depend on the
+stage, `c_g` and `K` only, so they are uniform in the torus and in the order `n ≤ k`. The facts
+`T.Facts s` for a small coupling and the size of the torus are those under which the frame has the
+class conditions (`ThresholdStage.hasClass`). -/
 theorem hasTrivialPairData_withSeq {K : ℝ} {n : ℕ} (op : ℕ → ROperationParams) (s₀ : ℝ)
     (nb : BaseNumbers) (hα : ∀ i ≤ C.k, 0 < s.α₀ i ∧ 0 < s.α₁ i) (F : RelicClasses N C) (ℓr : ℝ)
     (E : DomainSeq C.toScales C.eM C.eM_le_mT 27) (hn : n ≤ C.k) (γ : ℝ) (hγ : 0 < γ)
@@ -104,7 +107,7 @@ theorem hasTrivialPairData_withSeq {K : ℝ} {n : ℕ} (op : ℕ → ROperationP
     (hq₀ : 0 ≤ D.q₀) (hq₁ : 0 ≤ D.q₁) (hK : T.KD ≤ K) (hF : T.Facts s)
     (hsize : 20 * C.M * C.L ^ C.k < C.size) {Φ : StepFrame C G}
     (hΦ : Φ = (T.frame s hα F ℓr op s₀ nb).withSeq E) :
-    Φ.HasTrivialPairData n hn (|Φ.c.E₀| + |T.E₀c|) (K ^ 4 * scaleSum D.cg (κ₀ - 4)) := by
+    Φ.HasTrivialPairData n hn (|S.E₀| + |T.E₀c|) (K ^ 4 * scaleSum D.cg (κ₀ - 4)) := by
   subst hΦ
   have hcl := T.hasClass (op := op) (s₀ := s₀) (nb := nb) hF hα F ℓr E hsize
   have hfor : ((T.frame s hα F ℓr op s₀ nb).withSeq E).IsFor s κ κ₀ T.E₀c T.cθ T.ch :=
