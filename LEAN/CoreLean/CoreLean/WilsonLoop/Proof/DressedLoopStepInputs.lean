@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
+import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -101,6 +102,15 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True :=
 by [WL] `lem:infinite-volume`(ii) once the construction choices agree. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_families_on_covers : True := by
   have _ := @HistoryRun.agree_and_freshAgree
+  trivial
+
+/-- The first family on one torus and its coefficient (Core `thm:step-density`(ii),
+[WL] `lem:zero-coupling-family`). -/
+theorem exists_isFullyDressedLoop_newLoop_inputs_first_family : True := by
+  have _ := @TorusStep.HasLevelStepFamilies.regularity_pos
+  have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
+  have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
+  have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
   trivial
 
 /-- Start at order zero, then recover each step from the preceding orders with its
@@ -724,6 +734,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_history : True := by
 theorem dressedLoopStepInputs_runs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_families_on_covers
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_first_family
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_history_prefixes
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_word_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_localisation_radii
