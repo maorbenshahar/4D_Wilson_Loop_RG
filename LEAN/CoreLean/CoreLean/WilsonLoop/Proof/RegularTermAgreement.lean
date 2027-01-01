@@ -15,7 +15,9 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
   common radii. The classes can be given on the reference sequences of the steps.
 * `StepFrame.FamiliesAgree.regularC_eq_of_smallIn` compares the second family on the
   open classes on both tori.
-* `HistoryRun.MatchingStep.agreeOnSmallDomains` applies this to fresh entries of a run.
+* `HistoryRun.MatchingStep.agreeOnSmallDomains_of_lt` applies this to fresh entries of runs
+  on two ordered covers. `HistoryRun.MatchingStep.agreeOnSmallDomains` is the consecutive case.
+* `HistoryRun.agreeOnSmallDomains_fresh` needs only the choices at the steps up to that order.
 
 ## Implementation notes
 
@@ -272,6 +274,55 @@ end StepFrame
 
 namespace ParameterConstants.TubeSetting.HistoryRun
 
+section OrderedCovers
+
+variable {L : ℕ} {PC : ParameterConstants L} {S : PC.TubeSetting} {a b : ℕ}
+  {R : (S.cover a).HistoryRun G} {R' : (S.cover b).HistoryRun G} {hj : j < S.k}
+
+/-- The reference sequence of a run on a larger cover covers that on a smaller one: the
+periods of the tori of [WL] `lem:infinite-volume` differ by the factor `L ^ (b - a)`. -/
+theorem isCover_of_le (R : (S.cover a).HistoryRun G) (R' : (S.cover b).HistoryRun G)
+    (hab : a ≤ b) : IsCover R.Φ.D₀.toSeqDom R'.Φ.D₀.toSeqDom (b - a) where
+  hL := rfl
+  hk := rfl
+  hmM := rfl
+  hmT := by
+    change S.mT + b = S.mT + a + (b - a)
+    omega
+
+/-- Core `eq:small-domain-agreement` for the fresh first families on any two ordered covers
+at the common radii ([WL] `lem:infinite-volume`(ii)). Matching steps and agreement at
+the preceding order are assumed here (expected from Core `thm:step-density`(iii) and
+[WL] `lem:infinite-volume`(ii), respectively). -/
+theorem MatchingStep.agreeOnSmallDomains_of_lt
+    (w : R.MatchingStep R' hj) (ha : R.Agree R' j hj.le) (hab : a < b)
+    (hc : IsCover R.Φ.D₀.toSeqDom R'.Φ.D₀.toSeqDom (b - a)) :
+    AgreeOnSmallDomains hc R.Φ.Q₀ R'.Φ.Q₀ (j + 1) R.Φ.c.ᾱ₀ R.Φ.c.ᾱ₁
+      (regularTermFamily R.Φ.D₀ (R.run.fresh j hj).density.couplings.E (j + 1))
+      (regularTermFamily R'.Φ.D₀ (R'.run.fresh j hj).density.couplings.E (j + 1)) := by
+  have hf := freshAgree ha w.consts_eq w.left_matches w.right_matches
+  exact hf.1.agreeOnSmallDomains hj le_rfl hc (Nat.sub_pos_of_lt hab)
+    w.left.seqAgree w.right.seqAgree w.left.world.classes w.right.world.classes le_rfl le_rfl
+    (congrArg StepConsts.ᾱ₀ w.consts_eq).ge (congrArg StepConsts.ᾱ₁ w.consts_eq).ge
+
+/-- The first family in [WL] `lem:infinite-volume`(ii) at order `j + 1` on any two ordered
+covers, in the sense of Core `eq:small-domain-agreement`. Matching steps through `j` and
+compatible operations before `j` are assumed here (expected from Core `thm:step-density`
+and `thm:r-operation`(iii)). -/
+theorem agreeOnSmallDomains_fresh
+    (R : (S.cover a).HistoryRun G) (R' : (S.cover b).HistoryRun G)
+    (hab : a < b) (hm : ∀ i (hi : i ≤ j), R.HasMatchingStep R' (hi.trans_lt hj))
+    (hop : ∀ i (hi : i < j), R.OperationAgrees R' (hi.trans hj)) :
+    AgreeOnSmallDomains (isCover_of_le R R' hab.le) R.Φ.Q₀ R'.Φ.Q₀ (j + 1)
+      R.Φ.c.ᾱ₀ R.Φ.c.ᾱ₁
+      (regularTermFamily R.Φ.D₀ (R.run.fresh j hj).density.couplings.E (j + 1))
+      (regularTermFamily R'.Φ.D₀ (R'.run.fresh j hj).density.couplings.E (j + 1)) := by
+  obtain ⟨w⟩ := hm j le_rfl
+  exact w.agreeOnSmallDomains_of_lt
+    (R.agree_of_steps R' hj.le (fun i hi ↦ hm i hi.le) hop) hab _
+
+end OrderedCovers
+
 /-- Core `eq:small-domain-agreement` for the fresh first families on consecutive covers
 at the common radii (Supplement `lem:cell-identity`). Matching steps and agreement at
 the preceding order are assumed here (expected from Core `thm:step-density`(iii) and
@@ -284,10 +335,8 @@ theorem MatchingStep.agreeOnSmallDomains {L : ℕ} {PC : ParameterConstants L}
       ⟨rfl, rfl, rfl, rfl⟩ R.Φ.Q₀ R'.Φ.Q₀ (j + 1) R.Φ.c.ᾱ₀ R.Φ.c.ᾱ₁
       (regularTermFamily R.Φ.D₀ (R.run.fresh j hj).density.couplings.E (j + 1))
       (regularTermFamily R'.Φ.D₀ (R'.run.fresh j hj).density.couplings.E (j + 1)) := by
-  have hf := freshAgree ha w.consts_eq w.left_matches w.right_matches
-  exact hf.1.agreeOnSmallDomains hj le_rfl _ Nat.one_pos w.left.seqAgree w.right.seqAgree
-    w.left.world.classes w.right.world.classes le_rfl le_rfl
-    (congrArg StepConsts.ᾱ₀ w.consts_eq).ge (congrArg StepConsts.ᾱ₁ w.consts_eq).ge
+  simpa only [Nat.add_sub_cancel_left] using
+    w.agreeOnSmallDomains_of_lt ha m.lt_succ_self (isCover_of_le R R' m.le_succ)
 
 end ParameterConstants.TubeSetting.HistoryRun
 

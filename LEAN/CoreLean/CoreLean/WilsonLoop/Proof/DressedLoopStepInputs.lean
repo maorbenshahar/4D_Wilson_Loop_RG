@@ -82,6 +82,7 @@ import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 import CoreLean.WilsonLoop.Proof.OrdinarySpecies
 import CoreLean.WilsonLoop.Proof.PreviousBackgroundSmall
+import CoreLean.WilsonLoop.Proof.RegularTermAgreement
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
@@ -132,6 +133,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_matched_decomposition : True :=
 by [WL] `lem:infinite-volume`(ii) once the construction choices agree. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_families_on_covers : True := by
   have _ := @HistoryRun.agree_and_freshAgree
+  -- The first family on the small domains of any two ordered covers (Core
+  -- `eq:small-domain-agreement`), given the choices at the steps up to its order.
+  have _ := @HistoryRun.agreeOnSmallDomains_fresh
   trivial
 
 /-- The first family on one torus and its coefficient (Core `thm:step-density`(ii),
