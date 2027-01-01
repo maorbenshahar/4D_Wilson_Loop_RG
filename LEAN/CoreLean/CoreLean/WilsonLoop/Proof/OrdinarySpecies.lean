@@ -12,6 +12,8 @@ enhanced sum of [WL] `cor:production-bound` to a set of groups.
 
 ## Main statements
 
+* `DressedLoopForm.production_and_species_le_of_enhanced_weight` gives the total, cross and
+  wrapping bounds on the ordinary groups in `S` for any weight satisfying the enhanced bound.
 * `HasEnhancedProductionOn.crossProduction_le` and `HasEnhancedProductionOn.wrapProduction_le`
   give the two ordinary contributions to [WL] `eq:species-production`.
 * `DressedLoopForm.production_and_species_le_of_partition` adds the operation contribution
@@ -66,6 +68,101 @@ def HasEnhancedProductionOn : Prop :=
     F.HasEnhancedProductionOn c p Set.univ B ↔ F.HasEnhancedProduction c p B := by
   simp [HasEnhancedProductionOn, HasEnhancedProduction]
 
+section
+
+variable {w : TermGroup C γ t.label.ord_le → ℝ≥0∞}
+  (hgeom : ∀ W ∈ F.groups, W.IsMadeAt p → W ∈ S →
+    IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size)
+  (hsum : ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ S}.indicator
+    (fun W ↦ ENNReal.ofReal (Real.exp (7 / 16 * c.ν * W.2.size)) * w W) W ≤
+      ENNReal.ofReal B)
+
+include hgeom hsum
+
+/-- Spend the extra exponential of [WL] `cor:production-bound` on a subfamily `Q` in `S`.
+The geometry of `lem:group-covering`(iv) and the enhanced bound are assumed here on `S`.
+The price comparison is needed only for groups in `Q` made at `p` in `S`. -/
+theorem tsum_le_of_enhanced_weight
+    {Q : TermGroup C γ t.label.ord_le → Prop} {r : ℝ} (hr : 0 ≤ r)
+    (hQ : ∀ W, Q W → W ∈ F.groups)
+    (hle : ∀ W, Q W → W.IsMadeAt p → W ∈ S → IsTouchConn W.2.domain →
+      (#W.2.domain : ℝ) ≤ W.2.size → 1 ≤ r * Real.exp (7 / 16 * c.ν * W.2.size)) :
+    ∑' W, {W | Q W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W ≤
+      ENNReal.ofReal (B * r) := by
+  rw [mul_comm B, ENNReal.ofReal_mul hr]
+  refine le_trans ?_ (mul_le_mul' (le_refl (ENNReal.ofReal r)) hsum)
+  rw [← ENNReal.tsum_mul_left]
+  refine tsum_le_tsum fun W ↦ ?_
+  by_cases hW : Q W ∧ W.IsMadeAt p ∧ W ∈ S
+  · have hg := hQ W hW.1
+    obtain ⟨hX, hσ⟩ := hgeom W hg hW.2.1 hW.2.2
+    have hprice := hle W hW.1 hW.2.1 hW.2.2 hX hσ
+    have hmem : W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ S := ⟨hg, hW.2⟩
+    rw [Set.indicator_of_mem hW, Set.indicator_of_mem hmem, ← mul_assoc, ← ENNReal.ofReal_mul hr]
+    exact le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 hprice)
+  · rw [Set.indicator_of_notMem hW]
+    exact zero_le
+
+/-- The cross bound of [WL] `eq:species-production` on `S` for any weight, with separation
+in fine bonds. Assume the geometry of `lem:group-covering`(iv) and the enhanced bound of
+`cor:production-bound` on `S`. -/
+theorem crossProduction_le_of_enhanced_weight
+    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (hν : νx ≤ 7 / 16 * c.ν) :
+    ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W ≤
+      ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) := by
+  refine tsum_le_of_enhanced_weight hgeom hsum (Q := F.IsCrossSpecies)
+    (expDecay_nonneg _ _) (fun _ hW ↦ hW.1) fun W hW hp _ hX hσ ↦ ?_
+  have := c.ν_pos
+  exact W.one_le_expDecay_mul_exp_of_isCross hp hX hW.2.2 hD (by positivity) one_pos
+    (by rwa [one_mul]) (by rwa [div_one])
+
+/-- The wrapping bound of [WL] `eq:species-production` on `S` for any weight. Assume the
+geometry of `lem:group-covering`(iv) and the enhanced bound of `cor:production-bound` on `S`. -/
+theorem wrapProduction_le_of_enhanced_weight
+    (hc : c.catt ≤ c.ν / (16 * boxConstant)) :
+    ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W ≤
+      ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
+  refine tsum_le_of_enhanced_weight hgeom hsum (Q := F.IsWrappingSpecies)
+    (Real.exp_pos _).le (fun _ hW ↦ hW.1) fun W hW hp _ hX hσ ↦ ?_
+  have := c.ν_pos
+  refine W.one_le_exp_mul_exp_of_not_embeds hp hX hW.2.2.1 hW.2.2.2 (by positivity)
+    one_pos (by rwa [one_mul]) ?_
+  exact hc.trans_eq (by ring)
+
+end
+
+/-- The ordinary part of [WL] `lem:cross-wrapping`(i) at one traversal or cube.
+For any weight on the groups made at `p` in `S`, the enhanced estimate implies
+`eq:production-clause` and both bounds of `eq:species-production` with budget `B`.
+The geometry and enhanced estimate are assumed here (expected from `lem:group-covering`(iv)
+and `cor:production-bound`). In particular, one can use the size recorded at production
+in `FullDressedLoopForm.productionMadeWeight`. -/
+theorem production_and_species_le_of_enhanced_weight
+    (c : DressedLoopConstants Λ) (F : DressedLoopForm t γ (d := d))
+    (p : (κ × ℕ) ⊕ (C.pi k t.label.ord_le).Idx) (S : Set (TermGroup C γ t.label.ord_le))
+    (w : TermGroup C γ t.label.ord_le → ℝ≥0∞) {B νx : ℝ} {D : ℕ∞}
+    (hD : ∀ i i', i ≠ i' → ∀ q q', D ≤ dinf ((γ i).get q).site ((γ i').get q').site)
+    (hν : νx ≤ 7 / 16 * c.ν) (hc : c.catt ≤ c.ν / (16 * boxConstant))
+    (hgeom : ∀ W ∈ F.groups, W.IsMadeAt p → W ∈ S →
+      IsTouchConn W.2.domain ∧ (#W.2.domain : ℝ) ≤ W.2.size)
+    (hsum : ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ S}.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (7 / 16 * c.ν * W.2.size)) * w W) W ≤
+        ENNReal.ofReal B) :
+    (∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W) ≤ ENNReal.ofReal B ∧
+    (∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W) ≤
+      ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) ∧
+    (∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator w W) ≤
+      ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
+  refine ⟨?_, crossProduction_le_of_enhanced_weight hgeom hsum hD hν,
+    wrapProduction_le_of_enhanced_weight hgeom hsum hc⟩
+  rw [← mul_one B]
+  refine tsum_le_of_enhanced_weight hgeom hsum (Q := fun W ↦ W ∈ F.groups)
+    zero_le_one (fun _ h ↦ h) fun W _ _ _ _ _ ↦ ?_
+  have := c.ν_pos
+  rw [one_mul, Real.one_le_exp_iff]
+  exact mul_nonneg (by positivity) W.2.size_nonneg
+
 namespace HasEnhancedProductionOn
 
 /-- Spend the extra exponential of [WL] `cor:production-bound` on any subfamily
@@ -76,20 +173,8 @@ theorem tsum_le (h : F.HasEnhancedProductionOn c p S B)
     (hle : ∀ W, Q W → W.IsMadeAt p → W ∈ S → IsTouchConn W.2.domain →
       (#W.2.domain : ℝ) ≤ W.2.size → 1 ≤ r * Real.exp (7 / 16 * c.ν * W.2.size)) :
     ∑' W, {W | Q W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator (F.productionWeight c) W ≤
-      ENNReal.ofReal (B * r) := by
-  rw [mul_comm B, ENNReal.ofReal_mul hr]
-  refine le_trans ?_ (mul_le_mul' (le_refl (ENNReal.ofReal r)) h.2)
-  rw [← ENNReal.tsum_mul_left]
-  refine tsum_le_tsum fun W ↦ ?_
-  by_cases hW : Q W ∧ W.IsMadeAt p ∧ W ∈ S
-  · have hg := hQ W hW.1
-    obtain ⟨hX, hσ⟩ := h.1 W hg hW.2.1 hW.2.2
-    have hprice := hle W hW.1 hW.2.1 hW.2.2 hX hσ
-    have hmem : W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ S := ⟨hg, hW.2⟩
-    rw [Set.indicator_of_mem hW, Set.indicator_of_mem hmem, ← mul_assoc, ← ENNReal.ofReal_mul hr]
-    exact le_mul_of_one_le_left' (ENNReal.one_le_ofReal.2 hprice)
-  · rw [Set.indicator_of_notMem hW]
-    exact zero_le
+      ENNReal.ofReal (B * r) :=
+  tsum_le_of_enhanced_weight h.1 h.2 hr hQ hle
 
 /-- The cross contribution in `S` to [WL] `eq:species-production`, with the ordinary
 reserve of `cor:production-bound` and separation measured on the fine lattice. -/
@@ -98,12 +183,8 @@ theorem crossProduction_le (h : F.HasEnhancedProductionOn c p S B)
     (hν : νx ≤ 7 / 16 * c.ν) :
     ∑' W, {W | F.IsCrossSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator
       (F.productionWeight c) W ≤
-        ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) := by
-  refine h.tsum_le (Q := F.IsCrossSpecies) (expDecay_nonneg _ _)
-    (fun _ hW ↦ hW.1) fun W hW hp _ hX hσ ↦ ?_
-  have := c.ν_pos
-  exact W.one_le_expDecay_mul_exp_of_isCross hp hX hW.2.2 hD (by positivity) one_pos
-    (by rwa [one_mul]) (by rwa [div_one])
+        ENNReal.ofReal (B * expDecay (νx / (C.M * (C.L : ℝ) ^ k)) D) :=
+  crossProduction_le_of_enhanced_weight h.1 h.2 hD hν
 
 /-- The wrapping contribution in `S` to [WL] `eq:species-production`, with the ordinary
 reserve of `cor:production-bound`. -/
@@ -111,13 +192,8 @@ theorem wrapProduction_le (h : F.HasEnhancedProductionOn c p S B)
     (hc : c.catt ≤ c.ν / (16 * boxConstant)) :
     ∑' W, {W | F.IsWrappingSpecies W ∧ W.IsMadeAt p ∧ W ∈ S}.indicator
       (F.productionWeight c) W ≤
-        ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) := by
-  refine h.tsum_le (Q := F.IsWrappingSpecies) (Real.exp_pos _).le
-    (fun _ hW ↦ hW.1) fun W hW hp _ hX hσ ↦ ?_
-  have := c.ν_pos
-  refine W.one_le_exp_mul_exp_of_not_embeds hp hX hW.2.2.1 hW.2.2.2 (by positivity)
-    one_pos (by rwa [one_mul]) ?_
-  exact hc.trans_eq (by ring)
+        ENNReal.ofReal (B * Real.exp (-(c.catt * C.cellNum k / C.M))) :=
+  wrapProduction_le_of_enhanced_weight h.1 h.2 hc
 
 end HasEnhancedProductionOn
 

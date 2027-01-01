@@ -474,6 +474,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_cross_wrapping : True := by
   have _ := @Blocks.cast_dinfDiam_le_iff
   have _ := @InsertionGroup.extent_le_of_operation_diameter.{0}
   have _ := @TermGroup.extent_le_of_made_diameter.{0}
+  -- Use the size recorded at production for the ordinary tags in [WL] `lem:cross-wrapping`(i).
+  have _ := @DressedLoopForm.production_and_species_le_of_enhanced_weight.{0}
   -- Supplement `eq:operation-production` pays for reference subtraction and the two
   -- species made by the operation in [WL] `lem:cross-wrapping`(i) and `eq:cross-bound`.
   have _ := @TermGroup.operationWeight_le.{0}
