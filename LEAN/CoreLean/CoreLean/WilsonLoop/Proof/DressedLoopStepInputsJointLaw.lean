@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
+import CoreLean.WilsonLoop.Proof.OuterReading
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -36,6 +37,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @RunData.backgroundHasData_fresh
   have _ := @backgroundHasData_historyDensity_of_lt
   have _ := @backgroundHasData_historyDensity_of_isTestedOperationNumbers
+  -- [WL] `def:dressed-loop`, `sec:collar-groups`. On the support of a raw term an endpoint
+  -- form reads only the background. Transfer the form to a copy with the outer fields.
+  have _ := @RunData.fluct_run_eq_zero
+  have _ := @ParameterConstants.ChainRunSetting.eq_of_isEndpointFormOf_of_backgroundField_eq
+  have _ := @RunData.outerReading_eq_zero
+  have _ := @CoreTerm.outerVariables_withFluct
+  have _ := @FullDressedLoopForm.onTerm_onTerm.{0}
+  have _ := @DressedLoopForm.value_onTerm_congr.{0}
   -- The start of the two runs.
   have _ := @key_markedHistory
   have _ := @density_markedHistory
