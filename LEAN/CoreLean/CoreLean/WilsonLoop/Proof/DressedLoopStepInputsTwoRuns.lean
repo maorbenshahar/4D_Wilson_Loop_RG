@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
+import CoreLean.WilsonLoop.Core.ParameterGradientFormula
 import CoreLean.WilsonLoop.Core.ParameterLineariseAnalytic
 import CoreLean.WilsonLoop.Core.ParameterResidualSolution
 import CoreLean.WilsonLoop.Core.RealSecondEntry
@@ -414,6 +415,9 @@ theorem twoRunInputs_parameter_fields : True := by
   -- Reduce Supplement `eq:gradient-representation` to Core `eq:potential-gradients` at each bond.
   have _ := @ParameterFamilies.source_gradientSource_eq
   have _ := @ParameterFamilies.isGradientSourceAt_iff
+  -- Supplement `prop:two-run-gradients` at ambient forms where the linearising map is analytic.
+  have _ := @ParameterFamilies.gradientForm_eq_of_analyticAt
+  have _ := @ParameterFamilies.isGradientSourceAt_of_analyticAt
   -- The two gradient terms of `eq:parameter-residual`: the response of run A to the defect of the
   -- gradients, and its sum with the defect of `G̃`.
   have _ := @TwoRunStep.HasGradientDefect.normA_force_sub_le
