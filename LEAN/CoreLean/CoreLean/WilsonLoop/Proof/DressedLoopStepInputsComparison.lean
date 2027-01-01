@@ -101,7 +101,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_succ_mul_pow_le_comparisonRate
   -- The fresh error and the forward sum in `eq:two-run-density-step` at late orders.
-  have _ := @IsCouplingSlope.mono_slope
+  have _ := @IsCouplingSlope.of_slope_le
+  have _ := @ComparisonScales.eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag
   have _ := @ComparisonScales.eventually_logFactor_mul_succ_pow_le
   have _ := @ComparisonScales.eventually_comparisonWeight_succ_le
   have _ := @ComparisonScales.eventually_fresh_error_le

@@ -129,13 +129,16 @@ theorem sum_Ioc_mul_pow_le (ht : 0 < t) (ht₁ : t < 1) (n K : ℕ) :
 namespace IsCouplingSlope
 
 /-- The positive lower slope in Supplement `lem:young-constants` may be decreased. -/
-theorem mono_slope (h : IsCouplingSlope G K c gbar) {c' : ℝ}
+theorem of_slope_le (h : IsCouplingSlope G K c gbar) {c' : ℝ}
     (hc' : 0 < c') (hle : c' ≤ c) : IsCouplingSlope G K c' gbar :=
   { h with
     slope_pos := hc'
     slope_le := fun i hi ↦
       (mul_le_mul_of_nonneg_right hle (sub_nonneg.mpr (Nat.cast_le.mpr hi))).trans
         (h.slope_le i hi) }
+
+@[deprecated (since := "2027-01-01")]
+alias mono_slope := of_slope_le
 
 /-- `ĝ_i² c (K - i) ≤ 1`. -/
 theorem sq_mul_le_one (h : IsCouplingSlope G K c gbar) {i : ℕ} (hi : i ≤ K) :
