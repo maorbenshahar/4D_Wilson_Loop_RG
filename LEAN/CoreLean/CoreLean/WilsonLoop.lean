@@ -4661,6 +4661,7 @@ public import CoreLean.WilsonLoop.FixedVolumeGap.Transfer
 public import CoreLean.WilsonLoop.FixedVolumeGap.TransferPower
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.ChoiceGraphs
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Fin
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.FinprodFiber
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.Group.List.Telescope
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.List
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.BigOperators.PowersetBiUnion
@@ -6121,6 +6122,7 @@ public import CoreLean.WilsonLoop.Proof.StoppingTerms
 public import CoreLean.WilsonLoop.Proof.StoppingTermsDataDressed
 public import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 public import CoreLean.WilsonLoop.Proof.StoppingTermsScale
+public import CoreLean.WilsonLoop.Proof.SummedLoop
 public import CoreLean.WilsonLoop.Proof.Symmetries
 public import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
 public import CoreLean.WilsonLoop.Proof.TaggedProductionBounds
