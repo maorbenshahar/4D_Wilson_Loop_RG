@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Core.BondLiftLocality
 * `averagingDefect_eq` identifies the source of the difference of the two constraint forms.
 * `shellNorm` uses the covariant Hölder number, already scaled by the shell spacing.
 * `cubeShift_dir` identifies the cutoff of a walk cube.
+* `exists_scalarDefectSources_of_margin` gives both scalar sources under a ten-spacing margin.
 * `exists_scalarDefect_sources` combines the averaging and difference sources with the
   shell bound of Supplement `prop:scalar-defect`.
 
@@ -827,7 +828,7 @@ private theorem exists_regular (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
 /-- Supplement `prop:scalar-defect` on local sequences with the chart available within
 ten spacings of the largest layer around the first domain. The identity holds for all
 forms, so the support set is arbitrary. -/
-private theorem exists_sources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
+theorem exists_scalarDefectSources_of_margin (N h : ℕ) [NeZero N] (hh : 1 ≤ h) :
     ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 → ∃ C : ℝ, 0 < C ∧
       ∀ (S : SeqDom), hS S = h → ∀ (s : S.IsLocalShift),
       (∀ l, 4 * hS S + 4 ≤ nn (hS S) S.mT (S.k + 1) l) →
@@ -919,7 +920,7 @@ theorem exists_scalarDefect_sources [NeZero N] (G : GaugeGroup N) (L : ℕ) :
         (U : Config N (SequenceAverages.N0 s.fine)), s.IsCubePair r hM hR G q U α →
         (s.walkCubeShift r hme heM hM hR hq hj).HasScalarDefectSources U
           (s.walkCubeDomB r hme heM hM hR hq) aa β C := by
-  obtain ⟨α, hα, hsrc⟩ := Lattices.SeqDom.IsLocalShift.exists_sources_of_margin N
+  obtain ⟨α, hα, hsrc⟩ := Lattices.SeqDom.IsLocalShift.exists_scalarDefectSources_of_margin N
     (max 1 ((L - 1) / 2)) (le_max_left ..)
   refine ⟨α, hα, fun aa β ha hβ ↦ ?_⟩
   obtain ⟨C, hC, h⟩ := hsrc aa β ha hβ

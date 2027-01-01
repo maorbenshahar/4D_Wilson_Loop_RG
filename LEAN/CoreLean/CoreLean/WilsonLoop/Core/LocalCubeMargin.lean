@@ -1,0 +1,165 @@
+module
+
+public import CoreLean.WilsonLoop.Core.FormGalerkin
+import CoreLean.WalkCubeOps
+
+/-!
+# Local cubes with arbitrary centre
+
+## Main statements
+
+* `cubeSpec_ρ_zero_le` bounds the Dirichlet radius by `(b + 6) M a_j`.
+* `mem_tcube_of_dist_le` allows a further displacement of one grid side.
+* `IsLocalShift.cubeShift_margin` keeps the neighbourhood of the first domain of
+  run B inside the region of smallness.
+* `exists_scalarDefect_sources_of_onLocalCubes` gives the two scalar sources
+  uniformly in the centre, enlargement and thresholds.
+
+## Implementation notes
+
+The common scale is `j` in run A and `j + 1` in run B. Each local sequence
+can have one further layer. The margin uses the spacing of that last layer.
+All inclusions use the torus metric, so they require no injectivity of a covering box.
+
+## References
+
+Core `def:walk-cubes`, `eq:local-sequence`, Supplement `def:two-local-sequences`,
+`prop:scalar-defect`, `prop:data-operators`, `prop:form-defect`.
+-/
+
+public section
+
+noncomputable section
+
+namespace CoreLean
+
+open Lattices WalkLocal SFBounds
+
+namespace WalkLocal
+
+variable {S : SeqDom}
+
+/-- At scale zero the target of Core `def:walk-cubes`(ii) is a closed ball,
+including when the cube itself is at scale zero. -/
+theorem LocalSpec.tgt_zero_eq_closedBall (D : LocalSpec S) :
+    D.tgt 0 = Metric.closedBall D.c (D.ρ 0) := by
+  rcases Nat.eq_zero_or_pos D.j with hj | hj
+  · simpa only [hj, S.Ω_zero, Set.inter_univ] using D.tgt_eq
+  · exact D.tgt_lt hj
+
+/-- No site of the local sequence in Core `def:walk-cubes`(ii) has an index
+above the last possible layer `j + 1`. -/
+theorem LocalSpec.sc_le_succ (D : LocalSpec S) (x : Site (SequenceAverages.N0 D.toSeqDom)) :
+    D.toSeqDom.toDomSeq.sc x ≤ D.j + 1 := by
+  by_contra! h
+  have ht := D.Ωl_subset_tgt (by omega : D.toSeqDom.toDomSeq.sc x ≠ 0) (D.toSeqDom.ef_mem_sc x)
+  rw [D.tgt_gt h] at ht
+  exact ht
+
+variable (S : SeqDom) {e m b : ℕ} (hme : m + 1 ≤ e) (heM : e + 1 ≤ S.mM)
+  {j : ℕ} (hj : j ≤ S.k) (c : Tor (ellT S.L S.mT))
+
+/-- Core `eq:local-sequence`. The shell widths add at most one grid side to
+the radius, for any centre and any enlargement. -/
+theorem cubeSpec_ρ_zero_le :
+    (cubeSpec S e m b hme heM j hj c).ρ 0 ≤ ((b : ℝ) + 6) * sM S j := by
+  have hsum : ∑ i ∈ Finset.Ico 0 j, sp S.L S.k i ≤ sp S.L S.k j / 2 := sum_sp_le S j
+  have hp : ((S.L ^ e : ℕ) : ℝ) ≤ ((S.L ^ S.mM : ℕ) : ℝ) := by
+    exact_mod_cast Nat.pow_le_pow_right S.Lpos (Nat.le_of_succ_le heM)
+  have hwidth : 2 * ((S.L ^ e : ℕ) : ℝ) * ∑ i ∈ Finset.Ico 0 j, sp S.L S.k i ≤ sM S j := by
+    calc
+      _ ≤ 2 * ((S.L ^ e : ℕ) : ℝ) * (sp S.L S.k j / 2) :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
+      _ = ((S.L ^ e : ℕ) : ℝ) * sp S.L S.k j := by ring
+      _ ≤ sM S j := mul_le_mul_of_nonneg_right hp (Lattices.sp_pos S.Lpos _).le
+  simp only [cubeSpec]
+  linarith
+
+/-- A site within one grid side of the Dirichlet target belongs to the sixth
+further enlargement (Supplement `prop:form-defect`, Core `def:walk-cubes`(ii)). -/
+theorem mem_tcube_of_dist_le (x x' : Site (SequenceAverages.N0 S))
+    (hx : S.ef x ∈ (cubeSpec S e m b hme heM j hj c).tgt 0)
+    (hd : dist (S.ef x') (S.ef x) ≤ sM S j) :
+    x' ∈ tcube S j c (b + 6) := by
+  rw [LocalSpec.tgt_zero_eq_closedBall, Metric.mem_closedBall] at hx
+  have hxc : dist (S.ef x) c ≤ ((b : ℝ) + 6) * sM S j :=
+    hx.trans (cubeSpec_ρ_zero_le S hme heM hj c)
+  change dist (S.ef x') c ≤ ((↑(b + 6) : ℝ) + 1) * sM S j
+  push_cast
+  linarith [dist_triangle (S.ef x') (S.ef x) c]
+
+end WalkLocal
+
+namespace Lattices.SeqDom.IsLocalShift
+
+variable {S : SeqDom} (s : S.IsLocalShift) (b : ℕ) {e m : ℕ}
+  (hme : m + 1 ≤ e) (heM : e + 1 ≤ S.mM) {j : ℕ} (hj : j ≤ S.k)
+  (c : Tor (ellT S.L S.mT)) (hj₀ : 0 < j)
+
+local notation "B" => s.cubeShift b hme heM hj c hj₀
+
+/-- In run B the last possible layer is `j + 2`, one beyond the shared cube's
+index in that run (Supplement `def:two-local-sequences`(i)). -/
+theorem cubeShift_sc_le :
+    ∀ x, (B).fine.toDomSeq.sc x ≤ j + 2 := by
+  rw [s.cubeShift_fine]
+  exact (cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c).sc_le_succ
+
+/-- The margin for Supplement `prop:scalar-defect` and `prop:form-defect`.
+Ten spacings of the last possible layer around the first domain of run B
+stay in the ninth further enlargement of the cube. -/
+theorem cubeShift_margin :
+    ∀ w ∈ (B).E, ∀ z, dist ((B).fine.ef z) w ≤ 10 * sp S.L (B).fine.k (j + 2) →
+      z ∈ tcube s.fine (j + 1) c (b + 9) := by
+  intro w hw z hz
+  let D := cubeSpec s.fine e m b hme heM (j + 1) (Nat.succ_le_succ hj) c
+  have ht := D.Ωl_subset_tgt one_ne_zero hw
+  rw [D.tgt_lt (n := 1) (Nat.succ_lt_succ hj₀), Metric.mem_closedBall] at ht
+  have hwc : dist w c ≤ ((b : ℝ) + 6) * sM S j :=
+    (ht.trans_eq (s.cubeSpec_ρ_succ b hme heM hj c 0)).trans
+      (cubeSpec_ρ_zero_le S hme heM hj c)
+  have hM : 10 * (S.L : ℝ) ≤ 4 * ((S.L ^ S.mM : ℕ) : ℝ) := by
+    have hp := Nat.pow_le_pow_right S.Lpos (by omega : 2 ≤ S.mM)
+    have := S.three_le_L
+    exact_mod_cast (by nlinarith : 10 * S.L ≤ 4 * S.L ^ S.mM)
+  change dist (s.fine.ef z) w ≤ 10 * sp S.L (S.k + 1) (j + 1 + 1) at hz
+  rw [S.sp_shift, SeqDom.sp_succ] at hz
+  have hzw : dist (s.fine.ef z) w ≤ 4 * sM S j := hz.trans (by
+    rw [sM, ← mul_assoc, ← mul_assoc]
+    exact mul_le_mul_of_nonneg_right hM (Lattices.sp_pos S.Lpos _).le)
+  change dist (s.fine.ef z) c ≤ ((↑(b + 9) : ℝ) + 1) * sM s.fine (j + 1)
+  rw [show sM s.fine (j + 1) = sM S j by simp only [sM, S.sp_shift]]
+  push_cast
+  linarith [dist_triangle (s.fine.ef z) w c]
+
+end Lattices.SeqDom.IsLocalShift
+
+namespace WilsonLoop
+
+/-- Supplement `prop:scalar-defect` on the local cubes of `prop:data-operators`.
+The same threshold and constant work at every centre and enlargement `b`,
+given smallness on the corresponding `b + 9` cubes in `OnLocalCubes`. -/
+theorem exists_scalarDefect_sources_of_onLocalCubes {N : ℕ} [NeZero N]
+    (G : GaugeGroup N) (L : ℕ) :
+    ∃ α : ℝ, 0 < α ∧ ∀ aa β : ℝ, 0 < aa → β ∈ Set.Ioo 0 1 →
+      ∃ C : ℝ, 0 < C ∧ ∀ (m₀ e₀ d₀ : ℕ) (δ₀ : ℝ),
+        OnLocalCubes G L m₀ e₀ d₀ α δ₀ fun _ t U D ↦ t.HasScalarDefectSources U D aa β C := by
+  obtain ⟨α, hα, hsrc⟩ := SeqDom.IsLocalShift.exists_scalarDefectSources_of_margin N
+    (max 1 ((L - 1) / 2)) (le_max_left ..)
+  refine ⟨α, hα, fun aa β ha hβ ↦ ?_⟩
+  obtain ⟨C, hC, h⟩ := hsrc aa β ha hβ
+  refine ⟨C, hC, ?_⟩
+  intro _ _ _ _ S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _
+  have hh : SequenceAverages.hS S = max 1 ((L - 1) / 2) := by
+    rw [← hSL]
+    exact (max_eq_right (one_le_hS S S.three_le_L)).symm
+  have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
+    rw [← pow_add]
+    exact Nat.le_self_pow (by omega) _
+  exact h (cubeSpec S e m b hme heM j hj c).toSeqDom hh (s.cubeShift b hme heM hj c hj₀)
+    (hn_of_mM s.fine (by change 2 ≤ S.mM; omega)) hsep G (j + 1) _ U hs
+    (s.cubeShift_sc_le b hme heM hj c hj₀) (s.cubeShift_margin b hme heM hj c hj₀) _
+
+end WilsonLoop
+
+end CoreLean
