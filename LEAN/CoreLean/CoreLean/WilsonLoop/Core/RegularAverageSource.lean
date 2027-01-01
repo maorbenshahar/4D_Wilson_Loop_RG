@@ -91,6 +91,12 @@ theorem Lattices.SeqDom.IsLocalShift.a0_fine_le_sp {A : SeqDom} (s : A.IsLocalSh
     _ = a0 A := s.L_mul_a0_fine
     _ ≤ sp A.L A.k j := le_mul_of_one_le_left (a0_pos A).le (one_le_pow₀ hL)
 
+/-- In a one-step shift, the fine spacing `a₋₁` of run B is at most the fine spacing `a₀`
+of run A (Supplement `def:two-local-sequences`(i)). -/
+theorem Lattices.SeqDom.IsLocalShift.a0_fine_le_a0 {A : SeqDom} (s : A.IsLocalShift) :
+    a0 s.fine ≤ a0 A :=
+  (s.a0_fine_le_sp 0).trans_eq A.sp_zero
+
 namespace WilsonLoop
 
 variable {A : SeqDom} {s : A.IsLocalShift} {j : ℕ} {X : Set (Tor (ellT A.L A.mT))}

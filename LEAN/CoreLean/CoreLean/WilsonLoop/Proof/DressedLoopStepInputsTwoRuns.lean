@@ -849,6 +849,7 @@ theorem twoRunInputs_moved_families : True := by
   have _ := @exists_moved_families
   -- Shared constants of Supplement `lem:regular-averages` and Core `prop:space-stability`(ii).
   have _ := @moved_families
+  have _ := @Lattices.SeqDom.IsLocalShift.a0_fine_le_a0
   have _ := @exists_regularAverageConstants
   have _ := @RegularAverageConstants.mono
   have _ := @exists_spaceStabilityConstants
