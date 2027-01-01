@@ -157,8 +157,7 @@ theorem exists_isSmallArgumentAt_A (hGc : IsClosed G.mats) (hν : ν.IsLinearisi
   have hA'c (μ x) : A' μ x ∈ G.lieC := G.lie_subset_lieC (hA' μ x)
   obtain ⟨hmem, hn⟩ := H₁ T (by linarith) Yc σ s hs him A' hA' hle₁
   have hsrc := (H₅ T hT₅ (T.quadB.K, T.quadB.ψ, T.quadB.p) Yc σ s hs).trans
-    (mul_le_mul_of_nonneg_left ((retainedTripleSetSourceNorm_mono (S := T.shift.fine)
-      (fun _ hz ↦ hs.region_subset hz) _ (fun _ ↦ zero_le_one) _ _).trans T.source_le) hC₅)
+    (mul_le_mul_of_nonneg_left hs.sourceNorm_region_le hC₅)
   set H := T.famB.unshift Yc σ s T.quadB A'
   set u := landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A'
   set δ := T.α + T.γ + T.normB A' with hδ'

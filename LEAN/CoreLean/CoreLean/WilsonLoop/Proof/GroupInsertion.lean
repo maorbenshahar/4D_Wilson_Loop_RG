@@ -48,6 +48,16 @@ For [WL] `prop:regrouping`, `StepGroup.IsCompatibleFamily.word_insertion` in
 `GroupFamilyWord` applies the elementary contraction formula to the intervals of a whole family.
 It identifies the word of the insertions with the numerical factor of the union of the
 constituents times the word of the untouched members and marked polymers.
+`StepGroup.IsCompatibleFamily.word_base` identifies the latter word on the base of the
+union term. `StepGroup.hasSum_word_insertion` then passes from the sum over constituent
+sets to the sum of insertion words in `eq:regrouped`.
+
+## Open items
+
+For the application to `eq:pre-grouping`, one still needs to identify the concrete tensors
+and transports from `lem:word-expansion` and `prop:marked-polymers`, verify the word bound
+used in `hasSum_regrouping_of_sizeBound`, and establish the background locality of these
+insertions in `prop:regrouping`.
 
 ## References
 
