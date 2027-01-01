@@ -3314,6 +3314,7 @@ public import CoreLean.WilsonLoop.Core.SeqDomComparison
 public import CoreLean.WilsonLoop.Core.SeqDomDilation
 public import CoreLean.WilsonLoop.Core.SeqDomLevelSide
 public import CoreLean.WilsonLoop.Core.SeqDomReparam
+public import CoreLean.WilsonLoop.Core.SeqDomSeparation
 public import CoreLean.WilsonLoop.Core.Sequence
 public import CoreLean.WilsonLoop.Core.SequenceAverageGradientOne
 public import CoreLean.WilsonLoop.Core.SequenceAveragesCovariance
