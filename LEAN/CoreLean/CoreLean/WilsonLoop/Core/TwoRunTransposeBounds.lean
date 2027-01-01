@@ -1,0 +1,170 @@
+module
+
+public import CoreLean.WilsonLoop.Core.TwoRunFields
+public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
+import CoreLean.WilsonLoop.Core.ParameterLineariseTranspose
+
+/-!
+# The transposes in the value entries of the gradients of the two runs
+
+The value entry `p` of the gradient in Supplement `eq:gradient-representation` contains the
+transposes of `H 𝔇(A')` and of `H 𝔇₃(A')`.  At a step of the two runs they are bounded in the value
+norm of order `-3`, with constants which depend on the numbers `ν` only and with a factor the norm
+of the argument.
+
+## Main statements
+
+* `TwoRunStep.exists_value_liftTranspose_le`: run B, at an argument `A'`.
+* `TwoRunStep.exists_value_liftTranspose_le_A`: run A, at an argument which stands for `A''`.
+
+## Implementation notes
+
+The one-form `W` to which the transposes are applied is bounded on the whole lattice, and the
+argument of run A is small on the whole lattice.  The radius `a₃` is not asked to be positive: the
+argument is asked to be smaller than `a₃`.
+
+## References
+
+* Supplement `prop:two-run-gradients`, `eq:two-run-gradients`, `eq:gradient-representation`.
+* Core `eq:linearising-transposes`, `lem:potential-gradients`, `lem:constraint-remainder`.
+-/
+
+public section
+
+open scoped Matrix.Norms.L2Operator
+
+noncomputable section
+
+namespace CoreLean.WilsonLoop
+
+open Lattices SeqDom SequenceIndex WalkLocal WalkFamilies
+
+variable {N : ℕ} [NeZero N] {G : GaugeGroup N} {hG : G.LieInput} {ν : TwoRunNumbers}
+
+/-- The two bounds for the families of one run, with the constants of the numbers `ν`. -/
+private theorem ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf
+    (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ {T : SeqDom} {m n : ℕ} {E : ParameterFamilies T hG m n ν.κfam}
+      {b b' : ℝ}, ν.IsNumbersOf E b → 3 ≤ T.mM → ∀ {Yc : Set (Tor (ellT T.L T.mT))}
+      {σ : Finset (Tor (ellT T.L T.mT))} {s : Tor (ellT T.L T.mT) → ℂ} {Φ : Quad T N},
+      E.IsDefinedAt Yc σ s Φ → E.IsTripleAt Yc σ s Φ b' ν.Bs ν.θ →
+      ∀ X : Form1 N (SequenceAverages.N0 T), (∀ μ x, X μ x ∈ G.lieC) →
+      landauValueNorm (S := T) (fun _ ↦ 1) (-1) X < ν.a₃ →
+      landauValueNorm (S := T) (fun _ ↦ 1) (-1) X ≤ c →
+      ∀ W : Form1 N (SequenceAverages.N0 T),
+        landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (E.linearise Yc σ s Φ) X) W) ≤
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
+            landauValueNorm (S := T) (fun _ ↦ 1) (-3) W ∧
+        landauValueNorm (S := T) (fun _ ↦ 1) (-3)
+            (E.liftTranspose Yc σ s Φ (fderiv ℂ (fun Y ↦ E.linearise Yc σ s Φ Y -
+              retainedTripleSetQuadratic (S := T) (ZSigma E.hD m n Yc σ) Φ.U
+                (retainedLieProjection (S := T) hG Y).val
+                (retainedLieProjection (S := T) hG Y).val) X) W) ≤
+          C * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X *
+            landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
+  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, hrow, hfor⟩ := hν.out
+  have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
+  let K := liftTransposeConst N ν.L ν.Bs (ν.θ / 2)
+  let R := remainderTransposeConst N ν.L ν.Bs C_K
+  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K
+  have hK : 0 ≤ K := liftTransposeConst_nonneg N ν.L _ hB
+  have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB hCK
+  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK
+  refine ⟨(2 * (K * R + 1))⁻¹, by positivity, √N * (2 * R * K) + √N * (R₃ * K), by positivity, ?_⟩
+  intro T m n E b b' num h₃ Yc σ s Φ hdef htriple X hX hlt hle W
+  have hP : (retainedLieProjection (S := T) hG X).val = X :=
+    congrArg Subtype.val (retainedLieProjection_self (S := T) hG ⟨X, hX⟩)
+  obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hfor.ccube_mem) hdef
+  have hu : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-1) X :=
+    retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X
+  have hW : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-3) W :=
+    solution_holder_norm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  have hinv : K * (R * landauValueNorm (S := T) (fun _ ↦ 1) (-1) X) ≤ 1 / 2 := by
+    have h := mul_le_mul_of_nonneg_left hle (show 0 ≤ K * R + 1 by positivity)
+    rw [mul_inv, mul_left_comm, mul_inv_cancel₀ (by positivity), mul_one] at h
+    linarith
+  have hKT : liftTransposeConst N T.L ν.Bs (E.θ / 2) = K := by rw [num.L_eq, num.θ_eq]
+  have hRT : remainderTransposeConst N T.L ν.Bs C_K = R := by rw [num.L_eq]
+  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K = R₃ := by rw [num.L_eq]
+  have h := ParameterFamilies.landauValue_liftTranspose_fderiv_linearise_le (E := E) (X := X) hε
+    hC₂ hC₃ hCQ hCK hfor.one_le_Bs num.θ_eq.le hb htriple.bounds
+    (fun A hA hsize ↦ (hlie A hA hsize).1)
+    (by rw [num.a₃_eq, num.L_eq]; exact hfor.a₃_lt)
+    (by rw [num.a₃_eq, num.L_eq]; exact hfor.two_mul_a₃_le)
+    (by rw [hP, num.a₃_eq]; exact hlt) (by rw [hP, hKT, hRT]; exact hinv) W
+  rw [hP, hKT, hRT, hR₃T] at h
+  exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_right (by positivity)) hu) hW),
+    h.2.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+      (le_add_of_nonneg_left (by positivity)) hu) hW)⟩
+
+namespace TwoRunStep
+
+/-- **The two transposes of the value entry of the gradient of run B** (Supplement
+`prop:two-run-gradients`, `eq:two-run-gradients`; Core `eq:linearising-transposes`): for an argument
+`A'` with values in `𝔤ᶜ`, smaller than `a₃` and with `‖A'‖_{1,β₀} ≤ c`, the transposes of `H 𝔇(A')`
+and of `H 𝔇₃(A')` are bounded in the norm of order `-3` by `C ‖A'‖_{1,β₀}`.  The numbers `c` and
+`C` depend on `ν`, `N` and `G` only. -/
+theorem exists_value_liftTranspose_le (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s →
+      ∀ A' : Form1 N (SequenceAverages.N0 T.shift.fine), (∀ μ x, A' μ x ∈ G.lieC) →
+      landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' < ν.a₃ → T.normB A' ≤ c →
+      ∀ W : Form1 N (SequenceAverages.N0 T.shift.fine),
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3)
+            (T.famB.liftTranspose Yc σ s T.quadB
+              (fderiv ℂ (T.famB.linearise Yc σ s T.quadB) A') W) ≤
+          C * T.normB A' * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W ∧
+        landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3)
+            (T.famB.liftTranspose Yc σ s T.quadB (fderiv ℂ (fun X ↦
+              T.famB.linearise Yc σ s T.quadB X -
+                retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U
+                  (retainedLieProjection (S := T.shift.fine) hG X).val
+                  (retainedLieProjection (S := T.shift.fine) hG X).val) A') W) ≤
+          C * T.normB A' * landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W := by
+  obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν
+  refine ⟨c, hc, C, hC, fun T Yc σ s hs A' hA' hlt hle W ↦ ?_⟩
+  have hu : landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) A' ≤ T.normB A' :=
+    (le_max_left _ _).trans (retainedTripleResponseNorm_field_le _ _ (fun _ ↦ one_pos) _ _)
+  have hW : 0 ≤ landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-3) W :=
+    solution_holder_norm_nonneg _ (fun _ ↦ zero_le_one) _ _
+  have hmono := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hu hC) hW
+  have h' := h T.numB T.termsB.three_le hs.isDefinedAtB (T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl))
+    A' hA' hlt (hu.trans hle) W
+  exact ⟨h'.1.trans hmono, h'.2.trans hmono⟩
+
+/-- **The two transposes of the value entry of the gradient of run A** (Supplement
+`prop:two-run-gradients`, `eq:two-run-gradients`; Core `eq:linearising-transposes`), at a form `X`
+with values in `𝔤ᶜ`, smaller than `a₃` and than `c`: the transposes of `H 𝔇(X)` and of `H 𝔇₃(X)` are
+bounded in the norm of order `-3` by `C ‖X‖`.  It is for the argument `A''`; its smallness is
+assumed here (expected from the proof of `prop:two-run-gradients`). -/
+theorem exists_value_liftTranspose_le_A (hν : ν.IsLinearising hG) :
+    ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A.mT)))
+      (σ : Finset (Tor (ellT T.A.L T.A.mT))) (s : Tor (ellT T.A.L T.A.mT) → ℂ),
+      T.IsParameter Yc σ s →
+      ∀ X : Form1 N (SequenceAverages.N0 T.A), (∀ μ x, X μ x ∈ G.lieC) →
+      landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X < ν.a₃ →
+      landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X ≤ c →
+      ∀ W : Form1 N (SequenceAverages.N0 T.A),
+        landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
+            (T.famA.liftTranspose Yc σ s T.quadA
+              (fderiv ℂ (T.famA.linearise Yc σ s T.quadA) X) W) ≤
+          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X *
+            landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) W ∧
+        landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
+            (T.famA.liftTranspose Yc σ s T.quadA (fderiv ℂ (fun Y ↦
+              T.famA.linearise Yc σ s T.quadA Y -
+                retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
+                  (retainedLieProjection (S := T.A) hG Y).val
+                  (retainedLieProjection (S := T.A) hG Y).val) X) W) ≤
+          C * landauValueNorm (S := T.A) (fun _ ↦ 1) (-1) X *
+            landauValueNorm (S := T.A) (fun _ ↦ 1) (-3) W := by
+  obtain ⟨c, hc, C, hC, h⟩ := ParameterFamilies.exists_liftTranspose_le_of_isNumbersOf hν
+  exact ⟨c, hc, C, hC, fun T _ _ _ hs ↦
+    h T.numA T.termsA.three_le hs.isDefinedAtA (T.tripleA _ _ _ hs ν.β (Or.inl rfl))⟩
+
+end TwoRunStep
+
+end CoreLean.WilsonLoop
