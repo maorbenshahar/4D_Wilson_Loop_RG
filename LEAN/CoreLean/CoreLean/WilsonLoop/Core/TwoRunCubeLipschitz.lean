@@ -3,6 +3,7 @@ module
 public import CoreLean.PhiBox
 public import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.ArtefactIncrementBound
+import CoreLean.WilsonLoop.Core.LocalisedArtefactStepCube
 import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 
 /-!
@@ -10,7 +11,7 @@ import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 
 The cube function `Φ^A_□` of run A is compared at two fields which differ by `Δ`, in the norm
 `‖·‖_{1,β}`.  In the torus setting all sites of run A have the scale `n`, so each site of the
-support of `ζ_□` costs at most `C ‖Δ‖ (a₀/a_n)⁴`, and there are at most `(4L^{m+n})⁴` of them.  The
+support of `ζ_□` costs at most `C ‖Δ‖ (a₀/a_n)⁴`, and there are at most `(2L^{m+n})⁴` of them.  The
 curvature of `Ũ` is controlled in `Y` only; at a plaquette which is not near `Z(σ)` the difference
 of the two fields vanishes.
 
@@ -20,6 +21,8 @@ of the two fields vanishes.
   the difference may vanish at a plaquette in the place of a bound of the configuration.
 * `StepCubes.card_cubeZeta_support_le`: the number of the sites of the support of `ζ_□`, for a
   cube of the side `L^m a_n`.
+* `norm_phiBox_cubeZeta_sub_le`: on a sequence with one layer, the cube function is Lipschitz in
+  the norm `‖·‖_{1,β}`, if the plaquettes near the support of the difference are small.
 * `TwoRunStep.exists_plaq_quadA_sub_one_le`: in `Y` the values of `Ũ` are isometries, and its
   plaquettes are within `C α (a₀/a_n)²` of `1`.
 * `TwoRunStep.exists_norm_phiBox_sub_le`: for a field `A₀` and a form `Δ` supported on the
@@ -90,45 +93,52 @@ namespace StepCubes
 
 open Lattices SeqDom SequenceAverages WalkLocal WalkFamilies
 
-/-- **The support of `ζ_□` has at most `(4L^{m+n})⁴` sites**, for a cube of the side `L^m a_n` (Core
-`def:step-cubes`): two of its sites are within `4/3` of the side.  Upstream's
-`WalkFamilies.card_stepZeta_support` is the case `m = m_M`, with the number `2` for `4`. -/
+/-- **The support of `ζ_□` has at most `(2L^{m+n})⁴` sites**, for a cube of the side `L^m a_n` (Core
+`def:step-cubes`): in each direction they lie in an interval of `4/3` of the side.  Upstream's
+`WalkFamilies.card_stepZeta_support` is the case `m = m_M`. -/
 theorem card_cubeZeta_support_le (S : SeqDom) (m n : ℕ) {q : ℕ} (k : Fin 4 → Fin q) :
     #{x : Site (SequenceAverages.N0 S) |
-      cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k (S.ef x) ≠ 0} ≤ (4 * S.L ^ (m + n)) ^ 4 := by
+      cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k (S.ef x) ≠ 0} ≤ (2 * S.L ^ (m + n)) ^ 4 := by
   classical
-  obtain h | ⟨x₀, hx₀⟩ := Finset.eq_empty_or_nonempty {x : Site (SequenceAverages.N0 S) |
-      cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k (S.ef x) ≠ 0}
-  · rw [h, card_empty]
-    exact Nat.zero_le _
+  set P := S.L ^ (m + n) with hP
+  have hP₁ : (1 : ℝ) ≤ P := by exact_mod_cast Nat.one_le_pow _ _ S.Lpos
   have ha := a0_pos S
-  have hP : (0 : ℝ) < (S.L : ℝ) ^ (m + n) := pow_pos (by exact_mod_cast S.Lpos) _
-  have hs : piSide (S := S) m n = (S.L : ℝ) ^ (m + n) * a0 S := by
-    change ((S.L ^ m : ℕ) : ℝ) * ((S.L : ℝ) ^ n * a0 S) = _
+  have hs : piSide (S := S) m n = P * a0 S := by
+    rw [piSide_eq_sp, hP, sp]
     push_cast
-    ring
-  have hs₀ : 0 < piSide (S := S) m n := hs ▸ mul_pos hP ha
+    rfl
+  let I (μ : Fin 4) : Finset ℤ := Icc ⌈(P : ℝ) * ((k μ : ℕ) + 1 / 2) - 2 / 3 * P⌉
+    ⌊(P : ℝ) * ((k μ : ℕ) + 1 / 2) + 2 / 3 * P⌋
+  have hI (μ : Fin 4) : #(I μ) ≤ 2 * P := by
+    have h₁ := Int.floor_le ((P : ℝ) * ((k μ : ℕ) + 1 / 2) + 2 / 3 * P)
+    have h₂ := Int.le_ceil ((P : ℝ) * ((k μ : ℕ) + 1 / 2) - 2 / 3 * P)
+    rw [Int.card_Icc, Int.toNat_le, ← Int.lt_add_one_iff]
+    have h : ((⌊(P : ℝ) * ((k μ : ℕ) + 1 / 2) + 2 / 3 * P⌋ + 1 -
+        ⌈(P : ℝ) * ((k μ : ℕ) + 1 / 2) - 2 / 3 * P⌉ : ℤ) : ℝ) <
+          (((2 * P : ℕ) : ℤ) + 1 : ℤ) := by
+      push_cast
+      linarith
+    exact_mod_cast h
   have hsub : ({x : Site (SequenceAverages.N0 S) |
       cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k (S.ef x) ≠ 0} : Finset _) ⊆
-      Fintype.piFinset fun ν ↦ {t | Blocks.cd (t - x₀ ν) < 2 * S.L ^ (m + n)} := by
+      Fintype.piFinset fun μ ↦ (I μ).image fun j : ℤ ↦ (j : ZMod (SequenceAverages.N0 S)) := by
     intro x hx
-    refine Fintype.mem_piFinset.2 fun ν ↦ mem_filter.2 ⟨mem_univ _, ?_⟩
-    have hdist : dist (S.ef x) (S.ef x₀) < 2 * piSide (S := S) m n := by
-      refine (dist_pi_lt_iff (by positivity)).2 fun κ ↦ ?_
-      have h₁ := cubeZeta_support _ _ hs₀ k _ (mem_filter.1 hx).2 κ
-      have h₂ := cubeZeta_support _ _ hs₀ k _ (mem_filter.1 hx₀).2 κ
-      rw [← RetainedSmallField.norm_eq_abs_rep, ← dist_eq_norm] at h₁ h₂
-      have := dist_triangle_right (S.ef x κ) (S.ef x₀ κ)
-        ((piSide (S := S) m n * ((k κ : ℕ) + 1 / 2) : ℝ) : AddCircle (ellT S.L S.mT))
-      linarith
-    rw [dist_eq_norm, GridMaps.norm_ef_sub, hs, ← mul_assoc] at hdist
-    have h := lt_of_mul_lt_mul_right hdist ha.le
-    exact (Blocks.cd_le_dinf x x₀ ν).trans_lt (by exact_mod_cast h)
+    refine Fintype.mem_piFinset.2 fun μ ↦ ?_
+    obtain ⟨j, hj, hle⟩ := WilsonLoop.exists_int_abs_sub_le_of_cubeZeta_ne_zero (a := a0 S)
+      (ellT_eq_N S.Lpos (SequenceAverages.N0_eq S)) (hs ▸ by positivity) k x
+      (mem_filter.1 hx).2 μ
+    refine mem_image.2 ⟨j, mem_Icc.2 ?_, hj⟩
+    have h : |(j : ℝ) - P * ((k μ : ℕ) + 1 / 2)| ≤ 2 / 3 * P := by
+      refine le_of_mul_le_mul_left ?_ ha
+      rw [← abs_of_pos ha, ← abs_mul, abs_of_pos ha]
+      rw [hs] at hle
+      refine (congrArg _ ?_).trans_le (hle.trans_eq ?_) <;> ring
+    obtain ⟨h₁, h₂⟩ := abs_le.1 h
+    exact ⟨Int.ceil_le.2 (by linarith), Int.le_floor.2 (by linarith)⟩
   refine (card_le_card hsub).trans ?_
   rw [Fintype.card_piFinset]
-  refine (prod_le_prod fun ν _ ↦ card_cd_lt (x₀ ν) (2 * S.L ^ (m + n))).trans_eq ?_
-  rw [prod_const, card_univ, Fintype.card_fin]
-  ring
+  refine (prod_le_prod fun μ _ ↦ card_image_le.trans (hI μ)).trans_eq ?_
+  simp
 
 end StepCubes
 
@@ -202,21 +212,83 @@ theorem exists_plaq_quadA_sub_one_le (hGc : IsClosed G.mats) :
     Config.cast_apply_cast, plaq_cast, mul_assoc]
   exact ⟨fun Z ↦ (G.opNorm_Ad (hmem μ y (RetainedUnit.plaqBond_1 μ μ' y)) Z).le, hplaq⟩
 
-/-! ### The cube function near a field of run A -/
+/-! ### The cube function near a field -/
 
-/-- **The norm `‖·‖_{1,β}` in the torus setting**: it bounds the field in the unit `a_n` and its
-covariant differences in the unit `a_n²` at every site, because all sites have the scale `n`. -/
-theorem spacing_mul_norm_le_normA (T : TwoRunStep hG ν) (A : Form1 N (SequenceAverages.N0 T.A))
-    (μ : Fin 4) (x : Site (SequenceAverages.N0 T.A)) :
-    T.spacing * ‖A μ x‖ ≤ T.normA A ∧
-      ∀ μ', T.spacing ^ 2 * ‖MovedPlaquette.Dcov T.quadA.U A (a0 T.A) μ' μ x‖ ≤ T.normA A := by
-  have hs : vectorBlockSpacing T.A x = T.spacing := by
-    rw [vectorBlockSpacing_eq_sp, sc_eq_of_single_layer (T.Ω_eq _ le_rfl) T.Ω_succ_eq, spacing]
-  have h := retainedTripleResponseNorm_field_le (S := T.A) T.quadA.U (fun _ ↦ 1)
-    (fun _ ↦ one_pos) ν.β A
+/-- **The norm `‖·‖_{1,β}` on a sequence with one layer**: it bounds the field in the unit `a_n` and
+its covariant differences in the unit `a_n²` at every site, because all sites have the scale `n`. -/
+theorem _root_.CoreLean.WilsonLoop.sp_mul_norm_le_responseNorm {S : SeqDom} {n : ℕ}
+    (hΩ : S.Ω n = Set.univ) (hΩ' : S.Ω (n + 1) = ∅) (U : Config N (SequenceAverages.N0 S)) (β : ℝ)
+    (A : Form1 N (SequenceAverages.N0 S)) (μ : Fin 4) (x : Site (SequenceAverages.N0 S)) :
+    sp S.L S.k n * ‖A μ x‖ ≤ retainedTripleResponseNorm U (fun _ ↦ 1) β A ∧
+      ∀ μ', sp S.L S.k n ^ 2 * ‖MovedPlaquette.Dcov U A (a0 S) μ' μ x‖ ≤
+        retainedTripleResponseNorm U (fun _ ↦ 1) β A := by
+  have hs : vectorBlockSpacing S x = sp S.L S.k n := by
+    rw [vectorBlockSpacing_eq_sp, sc_eq_of_single_layer hΩ hΩ']
+  have h := retainedTripleResponseNorm_field_le U (fun _ ↦ 1) (fun _ ↦ one_pos) β A
   rw [← hs]
   exact ⟨(vectorBlockSpacing_mul_norm_le_landauFieldNorm _ _ _ _).trans h,
     fun μ' ↦ (vectorBlockSpacing_sq_mul_norm_Dfw_le_landauFieldNorm _ _ μ' μ x).trans h⟩
+
+/-- **The cube function is Lipschitz on a sequence with one layer** (Core, the proof of
+`lem:remainder-local`): let all sites have the scale `n`, `‖A₀‖_{1,β} ≤ 1/1024` and
+`‖Δ‖_{1,β} ≤ 1/2048`.  If the transports and the plaquettes at the sites within `a₀` of the support
+of `Δ` are bounded, the latter by `α (a₀/a_n)²`, then
+`|Φ_□(A₀ + Δ) - Φ_□(A₀)| ≤ 4032 M⁴ ‖Δ‖_{1,β}`, `M = L^m`. -/
+theorem _root_.CoreLean.WilsonLoop.norm_phiBox_cubeZeta_sub_le {S : SeqDom} {m n q : ℕ}
+    (hΩ : S.Ω n = Set.univ) (hΩ' : S.Ω (n + 1) = ∅) (k : Fin 4 → Fin q)
+    {U : Config N (SequenceAverages.N0 S)} {A₀ Δ : Form1 N (SequenceAverages.N0 S)} {α β : ℝ}
+    (hα : 0 ≤ α) (hαs : Real.sqrt N * α ≤ 1 / 512)
+    (hA₀ : retainedTripleResponseNorm U (fun _ ↦ 1) β A₀ ≤ 1 / 1024)
+    (hΔ : retainedTripleResponseNorm U (fun _ ↦ 1) β Δ ≤ 1 / 2048)
+    (hU : ∀ x, (∃ κ z, Δ κ z ≠ 0 ∧ dist (S.ef z) (S.ef x) ≤ a0 S) → ∀ μ ν : Fin 4, μ < ν →
+      (∀ Z : Mat, ‖Ad (U μ x) Z‖ ≤ 2 * ‖Z‖) ∧ (∀ Z : Mat, ‖Ad (U ν x) Z‖ ≤ 2 * ‖Z‖) ∧
+      hs (((plaq U μ ν x : (Matrix (Fin N) (Fin N) ℂ)ˣ) : Mat) - 1) ≤
+        α * (a0 S / sp S.L S.k n) ^ 2) :
+    ‖DirectAction.phiBox (fun x ↦ StepCubes.cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k
+          (S.ef x)) U (a0 S) (A₀ + Δ) -
+        DirectAction.phiBox (fun x ↦ StepCubes.cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k
+          (S.ef x)) U (a0 S) A₀‖ ≤
+      4032 * ((S.L : ℝ) ^ m) ^ 4 * retainedTripleResponseNorm U (fun _ ↦ 1) β Δ := by
+  have ha := a0_pos S
+  have hbd (μ x) := sp_mul_norm_le_responseNorm hΩ hΩ' U β Δ μ x
+  have hbA (μ x) := sp_mul_norm_le_responseNorm hΩ hΩ' U β A₀ μ x
+  have hsp : 0 < sp S.L S.k n := Lattices.sp_pos S.Lpos _
+  have hd₀ : 0 ≤ retainedTripleResponseNorm U (fun _ ↦ 1) β Δ :=
+    (mul_nonneg hsp.le (norm_nonneg _)).trans (hbd 0 0).1
+  obtain hd₀ | hd₀ := hd₀.eq_or_lt
+  · have : Δ = 0 := funext fun μ ↦ funext fun x ↦ norm_le_zero_iff.1
+      (nonpos_of_mul_nonpos_right ((hbd μ x).1.trans_eq hd₀.symm) hsp)
+    rw [← hd₀, this, add_zero, sub_self, norm_zero, mul_zero]
+  have key := DirectAction.norm_phiBox_sub_le_card_mul U A₀ Δ
+    (fun x ↦ StepCubes.cubeZeta (ellT S.L S.mT) (piSide (S := S) m n) k (S.ef x))
+    (fun x ↦ ⟨StepCubes.cubeZeta_nonneg _ _ _ _, StepCubes.cubeZeta_le_one _ _ _ _⟩) ha
+    (S.sp_zero ▸ S.sp_mono (Nat.zero_le n)) (ρ := 1 / 512) (by norm_num) le_rfl hα hαs hd₀
+    (by linarith) (fun μ x ↦ (hbA μ x).1.trans (by linarith))
+    (fun μ μ' x ↦ ((hbA μ' x).2 μ).trans (by linarith)) (fun μ x ↦ (hbd μ x).1)
+    (fun μ μ' x ↦ ((hbd μ' x).2 μ).trans (by linarith)) fun x _ μ ν hμν ↦ ?_
+  · refine key.trans ?_
+    have hLn : a0 S / sp S.L S.k n = ((S.L : ℝ) ^ n)⁻¹ := by
+      rw [show sp S.L S.k n = (S.L : ℝ) ^ n * a0 S from rfl, div_mul_cancel_right₀ ha.ne']
+    have hL₀ : (0 : ℝ) < S.L := by exact_mod_cast S.Lpos
+    have hcard := StepCubes.card_cubeZeta_support_le S m n k
+    calc _ ≤ ((2 * S.L ^ (m + n)) ^ 4 : ℕ) *
+          (252 * retainedTripleResponseNorm U (fun _ ↦ 1) β Δ * 1 *
+            (a0 S / sp S.L S.k n) ^ 4) := by
+          gcongr
+          linarith
+      _ = _ := by
+          rw [hLn]
+          push_cast
+          field_simp
+          ring
+  -- at a plaquette which is not near the support of `Δ` the form vanishes
+  by_cases hx : ∃ κ z, Δ κ z ≠ 0 ∧ dist (S.ef z) (S.ef x) ≤ a0 S
+  · exact Or.inr (hU x hx μ ν hμν)
+  · have hz {z} (hz : dist (S.ef z) (S.ef x) ≤ a0 S) (κ) : Δ κ z = 0 := by
+      by_contra h
+      exact hx ⟨κ, z, h, hz⟩
+    have h₀ : dist (S.ef x) (S.ef x) ≤ a0 S := (dist_self _).trans_le ha.le
+    exact Or.inl ⟨hz h₀ _, hz (dist_ef_add_unit x μ) _, hz (dist_ef_add_unit x ν) _, hz h₀ _⟩
 
 /-- **The margin of `Y` around `Z(σ)`** (Core `def:parameter-operators`(i)): the sites of run B
 within `4a₀` of a neighbour of a site of `Z(σ)` lie in `Y`. -/
@@ -253,61 +325,27 @@ theorem exists_norm_phiBox_sub_le (hGc : IsClosed G.mats) :
           C * ((T.A.L : ℝ) ^ T.m) ^ 4 * T.normA Δ := by
   obtain ⟨c₁, hc₁, C₁, hC₁, H⟩ := exists_plaq_quadA_sub_one_le hG ν hGc
   refine ⟨min c₁ (min (1 / 2048) (1 / (512 * (Real.sqrt N * C₁ + 1)))), by positivity,
-    252 * 256, by norm_num, ?_⟩
+    4032, by norm_num, ?_⟩
   intro T hT Yc σ s hs A₀ Δ hΔ hA₀ hd q k
   obtain ⟨hT₁, -, hT₃⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hT
   obtain ⟨-, hA₀', -⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hA₀
   obtain ⟨-, hd', -⟩ : _ ∧ _ ∧ _ := by simpa only [le_min_iff] using hd
-  have ha := a0_pos T.A
-  have han := T.a0_le_spacing
   have hα := T.α_nonneg
   have hsmall : Real.sqrt N * (C₁ * T.α) ≤ 1 / 512 := by
     have h : T.α ≤ 1 / (512 * (Real.sqrt N * C₁ + 1)) := by linarith [T.γ_nonneg]
     rw [le_div_iff₀ (by positivity)] at h
     linarith
-  have hbd (μ x) := T.spacing_mul_norm_le_normA Δ μ x
-  have hbA (μ x) := T.spacing_mul_norm_le_normA A₀ μ x
-  have hd₀ : 0 ≤ T.normA Δ := (mul_nonneg T.spacing_pos.le (norm_nonneg _)).trans (hbd 0 0).1
-  obtain hd₀ | hd₀ := hd₀.eq_or_lt
-  · have : Δ = 0 := funext fun μ ↦ funext fun x ↦ norm_le_zero_iff.1
-      (nonpos_of_mul_nonpos_right ((hbd μ x).1.trans_eq hd₀.symm) T.spacing_pos)
-    rw [this, add_zero, sub_self, norm_zero, ← this]
-    positivity
-  have key := DirectAction.norm_phiBox_sub_le_card_mul T.quadA.U A₀ Δ
-    (fun x ↦ StepCubes.cubeZeta (ellT T.A.L T.A.mT) (piSide (S := T.A) T.m T.n) k (T.A.ef x))
-    (fun x ↦ ⟨StepCubes.cubeZeta_nonneg _ _ _ _, StepCubes.cubeZeta_le_one _ _ _ _⟩) ha han
-    (ρ := 1 / 512) (by norm_num) le_rfl (mul_nonneg hC₁ hα) hsmall hd₀ (by linarith)
-    (fun μ x ↦ (hbA μ x).1.trans (by linarith)) (fun μ μ' x ↦ ((hbA μ' x).2 μ).trans (by linarith))
-    (fun μ x ↦ (hbd μ x).1) (fun μ μ' x ↦ ((hbd μ' x).2 μ).trans (by linarith))
-    fun x _ μ μ' hμ ↦ ?_
-  · refine key.trans ?_
-    have hLn : a0 T.A / T.spacing = ((T.A.L : ℝ) ^ T.n)⁻¹ := by
-      rw [spacing, show sp T.A.L T.A.k T.n = (T.A.L : ℝ) ^ T.n * a0 T.A from rfl,
-        div_mul_cancel_right₀ ha.ne']
-    have hL₀ : (0 : ℝ) < T.A.L := by exact_mod_cast T.A.Lpos
-    have hcard := StepCubes.card_cubeZeta_support_le T.A T.m T.n k
-    calc _ ≤ ((4 * T.A.L ^ (T.m + T.n)) ^ 4 : ℕ) *
-          (252 * T.normA Δ * 1 * (a0 T.A / T.spacing) ^ 4) := by
-          gcongr
-          linarith
-      _ = _ := by
-          rw [hLn]
-          push_cast
-          field_simp
-          ring
-  -- at a plaquette which is not near `Z(σ)` the form `Δ` vanishes
-  by_cases hnear : ∃ w, T.A.ef w ∈ T.zA Yc σ ∧ dist (T.A.ef w) (T.A.ef x) ≤ a0 T.A
-  · obtain ⟨w, hw, hwx⟩ := hnear
-    have hY (z) (hz : dist (T.shift.fine.ef z) (T.A.ef x) ≤ 4 * a0 T.A) :=
-      hs.fine_mem_of_dist_zA hw hwx hz
-    obtain ⟨h₁, h₂⟩ := H T hT₁ μ μ' x hμ.ne hY
-    exact Or.inr ⟨fun Z ↦ (h₁ Z).trans (by linarith [norm_nonneg Z]),
-      fun Z ↦ ((H T hT₁ μ' μ x hμ.ne' hY).1 Z).trans (by linarith [norm_nonneg Z]), h₂⟩
-  · have hz {w : Site (SequenceAverages.N0 T.A)} (hw : dist (T.A.ef w) (T.A.ef x) ≤ a0 T.A) (κ) :
-        Δ κ w = 0 := hΔ κ w fun h ↦ hnear ⟨w, h.1, hw⟩
-    have hx : dist (T.A.ef x) (T.A.ef x) ≤ a0 T.A := (dist_self _).trans_le ha.le
-    exact Or.inl ⟨hz hx _, hz (dist_ef_add_unit x μ) _, hz (dist_ef_add_unit x μ') _,
-      hz hx _⟩
+  refine norm_phiBox_cubeZeta_sub_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq k (mul_nonneg hC₁ hα) hsmall
+    (hA₀'.trans (by norm_num)) hd' ?_
+  rintro x ⟨κ, w, hw, hwx⟩ μ μ' hμ
+  have hwZ : T.A.ef w ∈ T.zA Yc σ := by
+    by_contra h
+    exact hw (hΔ κ w fun h' ↦ h h'.1)
+  have hY (z) (hz : dist (T.shift.fine.ef z) (T.A.ef x) ≤ 4 * a0 T.A) :=
+    hs.fine_mem_of_dist_zA hwZ hwx hz
+  obtain ⟨h₁, h₂⟩ := H T hT₁ μ μ' x hμ.ne hY
+  exact ⟨fun Z ↦ (h₁ Z).trans (by linarith [norm_nonneg Z]),
+    fun Z ↦ ((H T hT₁ μ' μ x hμ.ne' hY).1 Z).trans (by linarith [norm_nonneg Z]), h₂⟩
 
 /-- The field `𝓗^A` vanishes off the bonds of `Z(σ)` (Supplement
 `prop:two-run-parameter-fields`). -/
