@@ -69,13 +69,10 @@ theorem IsParameter.hs_plaq_quadB_le_of_dinf_le {T : TwoRunStep hG ν}
     (hz : dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) ≤ 3 * hS T.A + 1) :
     CoreLean.hs ((plaq T.quadB.U κ κ' z).val - 1) ≤ ρ * (a0 T.shift.fine / T.spacing) ^ 2 := by
   have hz' : dist (T.shift.fine.ef z) p ≤ 4 * T.spacing := by
-    refine (dist_triangle _ (T.A.ef (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))) _).trans
-      ((add_le_add (T.shift.dist_fine_ef_ef_cast z y).le hx).trans ?_)
-    have h : (dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) : ℝ) ≤ 2 * T.A.L := by
-      have := L_eq T.A
-      exact_mod_cast (by omega : dinf z _ ≤ 2 * T.A.L)
-    linarith [mul_le_mul_of_nonneg_right h (a0_pos T.shift.fine).le,
-      T.shift.a0_eq_mul_a0_fine, T.a0_le_spacing]
+    have hd := T.shift.dist_fine_ef_le_of_dinf_up_le (j := 2) (hz.trans (by omega))
+    refine (dist_triangle _ _ _).trans ((add_le_add hd hx).trans ?_)
+    push_cast
+    linarith only [T.a0_le_spacing]
   have he := T.isFullB.mem_enlargement_of_dist hp (hz'.trans
     (mul_le_mul_of_nonneg_left ((T.A.sp_shift T.n).ge.trans
       (T.shift.fine.sp_mono (Nat.le_succ _))) (by norm_num)))

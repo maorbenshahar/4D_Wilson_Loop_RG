@@ -42,6 +42,8 @@ to the class of [WL] and its base case.
 
 ## Main statements
 
+* `TermGroup.productionNbhd_eq_stepNbhd` identifies the production neighbourhood with the
+  step neighbourhood at the order of production ([WL] `eq:production-space`).
 * `FullDressedLoopForm.IsFullyDressed.isDressed`, `IsFullyDressedLoop.isDressedLoop`: the strong
   class lies in the class of [WL].
 * `FullDressedLoopForm.isFullyDressed_leading`: the base case, the form without groups.
@@ -148,8 +150,8 @@ end TermGroup
 at radius `𝖺_n` on its dependence set ([WL] `eq:production-space`, `eq:space-of-step`). -/
 theorem TermGroup.productionNbhd_eq_stepNbhd {N : ℕ} {G : GaugeGroup N} {C : CubeSystem}
     {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k n : ℕ} {hk : k ≤ C.k}
-    (W : TermGroup C γ hk) {Λ : ℝ} (b : DressedLoopConstants Λ) (bs : ℕ → DressedLoopBounds)
-    (V : GField G C.size) (hn : (W.1 : ℕ) + 1 = n) :
+    (W : TermGroup C γ hk) {Λ : ℝ} {b : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds}
+    {V : GField G C.size} (hn : (W.1 : ℕ) + 1 = n) :
     W.productionNbhd b bs V =
       stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
         (W.2.dependenceSet (8 * C.M)) := by
@@ -166,7 +168,7 @@ theorem TermGroup.mem_productionNbhd_iff {N : ℕ} {G : GaugeGroup N} {C : CubeS
     p ∈ W.productionNbhd b bs V ↔
       p ∈ stepNbhd G C.toScales b.βd b.cF n (bs n).stepRadius V.toConfig
         (W.2.dependenceSet (8 * C.M)) := by
-  rw [W.productionNbhd_eq_stepNbhd b bs V hn]
+  rw [W.productionNbhd_eq_stepNbhd hn]
 
 /-! ### The objects of a dressed loop with the data of the earlier steps -/
 

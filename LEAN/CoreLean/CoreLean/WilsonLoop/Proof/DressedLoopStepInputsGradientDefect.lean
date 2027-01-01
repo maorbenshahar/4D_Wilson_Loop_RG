@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.GradientProductGauge
+import CoreLean.WilsonLoop.Core.SourceMapBounds
 import CoreLean.WilsonLoop.Core.TensorDivergenceNear
 import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
@@ -34,6 +35,7 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_torusLiftT_gauge_of_isFlatGauge
   have _ := @TwoRunStep.exists_source_of_isTensorFormNear
   have _ := @TwoRunStep.exists_source_of_isTensorFormNear_of_largeRadius
+  have _ := @Lattices.SeqDom.IsLocalShift.mul_dist_fine_ef_le_of_mul_dinf_up_le
   have _ := @TwoRunStep.exists_curl_defect
   have _ := @TwoRunStep.exists_pair_curl_sub_le
   have _ := @TwoRunStep.exists_pair_scalar_sub_le

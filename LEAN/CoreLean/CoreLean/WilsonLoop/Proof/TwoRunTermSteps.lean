@@ -573,8 +573,9 @@ labelled terms of its two runs a matching of the terms grouped by label and hist
 births and the history volumes by descent and reaches every term of run B which is young at a depth
 `m` with `m + 1 ≤ K'` (`ZeroCouplingSetting.WLConstruction.HasHistoryMatching`).
 
-This holds for every construction. The proof does not need `2 ≤ Λ_*`, oddness of `L` or the
-blocking threshold. -/
+The stage-chain room needed for this matching is assumed through
+`exists_isStageChainRoom_historyDensity` (open, #112 item 7). The proof does not use
+`2 ≤ Λ_*`, oddness of `L` or the blocking threshold. -/
 theorem exists_eventually_hasHistoryMatching_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (_hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
