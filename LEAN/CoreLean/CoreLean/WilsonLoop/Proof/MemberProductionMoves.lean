@@ -9,15 +9,16 @@ public import CoreLean.WilsonLoop.Proof.FullyDressed
 
 In the expansion of a word ([WL] `sec:localisation-expansion`) the insertions of all members `W` of
 a family are evaluated at one moved configuration `e^{iη𝐇(s, B')}U` with its current, each at the
-restriction to its own dependence set `X^+_W`.  The estimate `eq:expansion-condition` places the
-moved pair in the space `𝒮_n(U)` of one step `n`, on one set `X`.  This file passes from there to
-the members: if `X` contains the sets `X^+_W`, the restrictions lie in the sets
+restriction to its own dependence set `X^+_W`.  This file assumes that the moved pair lies in the
+set `𝒮_n(U)` (`eq:space-of-step`) of one step `n`, on one set `X`, and passes from there to the
+members: if `X` contains the sets `X^+_W`, the restrictions lie in the sets
 `𝒮_{j(W)}(U)|_{X^+_W}` of `eq:production-space` for all members at once, by the inclusion of the
 spaces of the steps (`lem:space-inclusion`(i)), whatever the steps `j(W) ≤ k` at which the members
 were made.  The product of the norms of the insertions is then at most the product of the sizes
 `S_W` at the production, and, for a pair on the whole torus about a real point of the term, at most
-the product of the norms `‖Y_W‖_{(k)}`, which is how `eq:group-product` pays for the untouched
-members.
+the product of the norms `‖Y_W‖_{(k)}`.  The last bound holds at the pairs of `𝒮_n(U)` about the
+real points of the term; `eq:group-product`, which pays for the untouched members by these norms,
+takes the supremum over the space of the step `k + 1`.
 
 ## Main statements
 
@@ -31,10 +32,13 @@ members.
 
 ## Implementation notes
 
-The membership of the moved pair in `𝒮_n(U)|_X` is a hypothesis: it is what
-`eq:expansion-condition` and Core `prop:space-stability` give.  The outer variables `o` are those of
-the real configuration `(U, o)` and stay fixed.  The bound by `‖Y_W‖_{(k)}` asks for a real point of
-the term, since the space of the step contains the sets `𝒮_k(U)` about these only
+The membership of the moved pair in `𝒮_n(U)|_X`, about the same `U`, is a hypothesis.  It is
+expected from `eq:expansion-condition` and Core `prop:space-stability`, and is not derived here.
+It is stronger than what [WL] concludes after `eq:expansion-condition`, that the moved pair is a
+point of the space of the step `k`: that space (`def:dressed-loop`(iii)) contains the sets
+`𝒮_k(U)` and is in general larger.  The outer variables `o` are those of the real configuration
+`(U, o)` and stay fixed.  The bound by `‖Y_W‖_{(k)}` asks for a real point of the term, since the
+space of the step contains the sets `𝒮_k(U)` about these only
 (`DressedLoopForm.IsDressed.stepNbhdPoints_subset_stepSpace`); `S_W` and `‖Y_W‖_{(k)}` are not
 compared.
 
@@ -99,9 +103,9 @@ theorem enorm_insertion_restrict_le_madeSize
   hF.enorm_insertion_le_madeSize hW (p := (q.restrict hWX, o)) hp
 
 /-- **An insertion at the restriction of a pair on the torus, bounded by the norm of the step**
-([WL] `eq:group-product`, the untouched members; `lem:space-inclusion`(i)): about a real point
-`(U, o)` of the term, for a pair `q` of `𝒮_n(U)` on the torus with `k ≤ n`,
-`‖Y_W(q|_{X^+_W}, o)‖ ≤ ‖Y_W‖_{(k)}`.  At `n = k` it is
+([WL] `lem:space-inclusion`(i); for the untouched members of `eq:group-product`, which takes the
+supremum over the space of the step `k + 1`): about a real point `(U, o)` of the term, for a pair
+`q` of `𝒮_n(U)` on the torus with `k ≤ n`, `‖Y_W(q|_{X^+_W}, o)‖ ≤ ‖Y_W‖_{(k)}`.  At `n = k` it is
 `DressedLoopForm.IsDressed.enorm_insertion_le_stepNorm_of_mem_stepNbhd`. -/
 theorem enorm_insertion_restrict_le_stepNorm
     (hF : F.toDressedLoopForm.IsDressed π c.toDressedLoopConstants (S.runBounds c x E k) a hG)
@@ -122,14 +126,18 @@ are bounded** ([WL] `sec:localisation-expansion`, `lem:word-expansion`, with
 `lem:space-inclusion`(i)): on the term without large-field regions let `(U, o)` be a real
 configuration of the step `k`, `𝔅` a finite family of groups of the form with `X^+_W ⊆ X`, and
 suppose that for `‖s‖ < r` the moved pairs `(e^{iη𝐇(s, B)}U, J)|_X` lie in `𝒮_n(U)|_X`, for one
-step `n ≥ k` (`eq:expansion-condition`).  Then
+step `n ≥ k`.  Then
 
 * for every member `W` the moved pairs on `X^+_W` lie in the set `𝒮_{j(W)}(U)|_{X^+_W}` of its
   production (`eq:production-space`);
 * `∏_W ‖Y_W‖ ≤ ∏_W S_W` at each of these `s`, the same for all members, with the outer variables
   `o`;
 * if `X` is the torus and `(U, o)` is a real point of the term, also `∏_W ‖Y_W‖ ≤ ∏_W ‖Y_W‖_{(k)}`
-  (`eq:group-product`). -/
+  (the norms of the untouched members in `eq:group-product`).
+
+The membership of the moved pairs in `𝒮_n(U)|_X` is expected from `eq:expansion-condition` and Core
+`prop:space-stability`, and is not derived here.  [WL] concludes only that they are points of the
+space of the step `k`, which contains the sets `𝒮_k(U)` and is in general larger. -/
 theorem movedPair_mem_production_and_prod_le {m : ℕ} [NeZero m]
     {ι : Type*} [Fintype ι] (𝔅 : Finset (TermGroup S.cubeSystem γ t.label.ord_le))
     (H : LocalisationField G S.cubeSystem.size m ι) (η : ℂ) (U : GField G S.cubeSystem.size)

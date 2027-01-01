@@ -108,9 +108,10 @@ step and an operation carry. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   have _ :=
     @HistoryTests.StepIdentitySetting.word_oldBackground_fibreStep_eq_sum_of_holomorphicAlong.{0, 0}
-  -- One membership of the moved pair on a set `X` (`eq:expansion-condition`) puts it in the
-  -- production spaces of all members with `X^+_W ⊆ X`, and bounds the product of their insertions
-  -- by the sizes at the production or, on the torus at a real point, by the norms of the step.
+  -- One membership of the moved pair in `𝒮_n(U)` on a set `X` (a hypothesis, expected from
+  -- `eq:expansion-condition` and Core `prop:space-stability`) puts it in the production spaces of
+  -- all members with `X^+_W ⊆ X`, and bounds the product of their insertions by the sizes at the
+  -- production or, on the torus at a real point, by the norms of the step.
   have _ := @movedPair_mem_production_and_prod_le.{0, 0}
   trivial
 
