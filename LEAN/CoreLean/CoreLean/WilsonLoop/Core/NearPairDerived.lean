@@ -173,8 +173,8 @@ namespace StepFrame
 /-- **Near pairs over the gauge field `1` are derived pairs** (Supplement `lem:free-field-pairs`
 over the trivial pair): there is a size `ρ` such that for all frames with the conditions `HasClass`
 and with the same numbers, every pair `(e^{ia₀A}, J)` of the size `ρ` at a scale `j + 1` on the
-sites of a domain `X`, with the gauge field `1`, is a pair of the set `𝔓_{j+1}(X̂)` of the frame.
-The size is chosen before the cube system and the frame.
+sites of a set `X` of cubes (a domain or not), with the gauge field `1`, is a pair of the set
+`𝔓_{j+1}(X̂)` of the frame. The size is chosen before the cube system and the frame.
 
 The set `Φ.Sp.derivedOver` asks a join to real pairs (`JoinedToReal`), which is constructed here
 (`IsFreeField.joinedToReal_trivialRoot`). -/
@@ -183,22 +183,26 @@ theorem HasClass.exists_nearPair_mem_derivedOver {L : ℕ} (hL : 28 ≤ L)
     {βd Br : ℝ} {mc : ℕ} {α₀ α₁ : ℝ} (ha : 0 < α₀) (ha' : 0 < α₁) :
     ∃ ρ > 0, ∀ {C : CubeSystem} (Φ : StepFrame C G), C.L = L → Φ.HasClass →
       Φ.Pd.HasNumbers P₀ βd Br mc → Φ.c.ᾱ₀ = α₀ → Φ.c.ᾱ₁ = α₁ →
-      ∀ {j : ℕ} (hj : j + 1 ≤ C.k), ∀ X ∈ Cubes.domains (C.pi (j + 1) hj).num,
-      ∀ {v : Form1 N C.size × Form1 N C.size},
+      ∀ {j : ℕ} (hj : j + 1 ≤ C.k) (X : Finset (C.pi (j + 1) hj).Idx)
+      {v : Form1 N C.size × Form1 N C.size},
       IsNearSize G C.toScales ((C.pi (j + 1) hj).unionSites X) (j + 1) βd ρ v →
       (nearPair (C.spacing 0 : ℂ) ((C.pi (j + 1) hj).unionSites X) v.1 v.2, 1) ∈
         Φ.Sp.derivedOver (j + 1) hj X := by
   obtain ⟨ρ, hρ, H⟩ := exists_pairSpaceRep_nearPair hL hP₀ ha ha'
-  refine ⟨ρ, hρ, fun {C} Φ hCL hΦ hP h₀ h₁ {j} hj X _ {v} hv ↦ ?_⟩
+  refine ⟨ρ, hρ, fun {C} Φ hCL hΦ hP h₀ h₁ {j} hj X {v} hv ↦ ?_⟩
   subst h₀ h₁
   rw [← hP.βd_eq] at hv
   obtain ⟨⟨hsup, hgrad⟩, A', hrep⟩ := H Φ.Pd hCL hP.sameNumbers Φ.D₀ hj hv
   have hn := hΦ.numbers (j + 1) hj
+  have hCJ : 0 < Φ.ρ.CJ := zero_lt_one.trans_le hn.valid.one_le_CJ
+  have hα₀ : Φ.c.ᾱ₀ ≤ _ / (2 * Φ.ρ.CJ) := hn.α₀_le.trans <|
+    div_le_div_of_nonneg_left (hn.valid.ρ₀_nonneg 0) (by positivity) (by gcongr; norm_num)
   rw [hΦ.derivedOver_eq]
   exact derivedOver_subset_orbitOver (freeField_mem_derivedOver_trivialRoot (Q := Φ.Q₀)
-    (A := Form1.cast Φ.D₀.size_eq_N0 v.1) hn
+    (A := Form1.cast Φ.D₀.size_eq_N0 v.1) hn.valid hα₀
     (trivialRoot_mem_stepRoots _ Φ.c.hG (k' := C.k) le_rfl) hj
-    (form1Cast_mem Φ.D₀.size_eq_N0 hv.fst_mem) (hsup.trans hn.min_le) (hgrad.trans hn.min_le)
+    (fun μ x _ ↦ form1Cast_mem Φ.D₀.size_eq_N0 hv.fst_mem μ x) (hsup.trans hn.min_le)
+    (hgrad.trans hn.min_le)
     (pairOnEquiv_nearPair_fst Φ.D₀ _ _ _) hrep)
 
 end StepFrame

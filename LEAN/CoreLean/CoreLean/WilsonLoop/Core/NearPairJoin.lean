@@ -208,36 +208,46 @@ theorem IsFreeField.joinedToReal_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsVal
       fun μ x hx ↦ matLine_real hG (hK.p_mem μ x hx) t, fun _ _ _ ↦ G.zero_mem_lie⟩
 
 /-- **Supplement `lem:free-field-pairs` over the trivial pair, in the joined class**: let `𝐀` be a
-`1`-form with values in `𝔤^c` with `a_j‖𝐀‖_∞, a_j²‖∇𝐀‖_∞ ≤ ρ̄₂ = c r̄₀` on `X`, and let the pair
-`q` with the links `e^{ia₀𝐀}` on the bonds of `X` be, over the gauge field `1`, a representative of
-`𝔘^c_j(X; α₀, α₁)`. Then `q` with the gauge field `1` is a pair of `𝔓_j(X)` in the reading
-`derivedOver`, if the trivial pair is a root. The numbers are those of Core `def:derived-terms`. -/
-theorem freeField_mem_derivedOver_trivialRoot (hn : IsDerivedNumbers S N ρ r₀ r₁ c j α₀ α₁)
-    (h𝓡 : trivialRoot S N k' ∈ 𝓡₀) (hj : j ≤ k') (hA : ∀ μ x, A μ x ∈ G.lieC)
+`1`-form with values in `𝔤^c` on the bonds of `X` and with `a_j‖𝐀‖_∞, a_j²‖∇𝐀‖_∞ ≤ ρ̄₂ = c r̄₀` on
+`X`, and let the pair `q` with the links `e^{ia₀𝐀}` on the bonds of `X` be, over the gauge field
+`1`, a representative of `𝔘^c_j(X; α₀, α₁)`. Then `q` with the gauge field `1` is a pair of
+`𝔓_j(X)` in the reading `derivedOver`, if the trivial pair is a root.
+
+Assumed of the numbers: `α₀ ≤ r̄₀/(2C_J)` (Core `eq:pairs-machinery`), and that the radii
+`ρ.const r₀ r₁ c` are valid (`StepRadii.IsValid`), which for constant radii includes `r̄₀ ≤ r̄₁`.
+`IsFreeField.explicit_trivial` needs the latter; of the radii `freeField_mem_deepRepOver`, in the
+larger class, assumes `StepRadii.IsFreeFieldRadii` only. -/
+theorem freeField_mem_derivedOver_trivialRoot (hρ : (ρ.const r₀ r₁ c).IsValid N S.L)
+    (hα₀ : α₀ ≤ r₀ / (2 * ρ.CJ)) (h𝓡 : trivialRoot S N k' ∈ 𝓡₀) (hj : j ≤ k')
+    (hA : ∀ μ, ∀ x ∈ bondsOf (fineSet S X) μ, A μ x ∈ G.lieC)
     (hsup : sp S.L S.k j * sup1On S X A ≤ c * r₀)
     (hgrad : sp S.L S.k j ^ 2 * supGradOn S X 1 A ≤ c * r₀)
     {q : RetainedSmallField.PairOn (N := N) S X}
     (hq : q.1 = restrictSupport S (fineSet S X) (expMul (aC S) A 1)) {A' : XBonds S X → Mat}
     (hrep : PairSpaceRep Q j X α₀ α₁ α₀ q (restrictSupport S (fineSet S X) 1) A') :
     (q, restrictSupport S (fineSet S X) 1) ∈ derivedOver Q ρ r₀ r₁ c 𝓡 𝓡₀ j α₀ α₁ X := by
-  have hCJ : 0 < ρ.CJ := zero_lt_one.trans_le hn.valid.one_le_CJ
-  have hr₀ : 0 ≤ r₀ := hn.valid.ρ₀_nonneg 0
-  have hJ0 : 0 ≤ r₀ / ρ.CJ := div_nonneg hr₀ hCJ.le
-  have hα₀ : α₀ ≤ r₀ / ρ.CJ / 2 := by
-    have h1 : r₀ / (4 * ρ.CJ) = r₀ / ρ.CJ / 4 := by rw [div_div, mul_comm]
-    linarith only [h1, hn.α₀_le, hJ0]
-  have hsize := hrep.second_size.mono hα₀
+  have hJ0 : 0 ≤ r₀ / ρ.CJ :=
+    div_nonneg (hρ.ρ₀_nonneg 0) (zero_le_one.trans hρ.one_le_CJ)
+  have hα : α₀ ≤ r₀ / ρ.CJ / 2 := by rwa [div_div, mul_comm]
+  have hsize := hrep.second_size.mono hα
   rw [show supportedConfigValue S (fineSet S X) (restrictSupport S (fineSet S X) 1) =
     (1 : Config N (SequenceAverages.N0 S)) from one_value S X] at hsize
   obtain ⟨-, K, ψ, p, hK⟩ := id hsize
-  have hfree : IsFreeField Q (ρ.const r₀ r₁ c) j X 1 A (formValue S X q.2) :=
-    ⟨hA, hsup, hgrad, hsize.mono (half_le_self hJ0)⟩
+  -- the field extended by zero from the bonds of `X`
+  have hon (μ x) (hx : x ∈ bondsOf (fineSet S X) μ) :
+      formValue S X (restrictForm S X A) μ x = A μ x := formValue_on S _ hx
+  have hfree : IsFreeField Q (ρ.const r₀ r₁ c) j X 1 (formValue S X (restrictForm S X A))
+      (formValue S X q.2) :=
+    ⟨formValue_restrictForm_mem hA, by rwa [sup1On_congr hon], by rwa [supGradOn_congr hon],
+      hsize.mono (half_le_self hJ0)⟩
   have hJ (μ x) : formValue S X q.2 μ x ∈ G.lieC := by
     unfold formValue
     split_ifs
     exacts [hrep.second_mem _, G.lie_subset_lieC G.zero_mem_lie]
-  exact ⟨_, _, hfree.joinedToReal_trivialRoot hn.valid h𝓡 hj hJ hK, hq,
+  refine ⟨_, _, hfree.joinedToReal_trivialRoot hρ h𝓡 hj hJ hK, ?_,
     fun b _ ↦ (formValue_on S q.2 b.property).symm, rfl, A', hrep⟩
+  rw [hq, ← DirectAction.move_eq_expMul, ← DirectAction.move_eq_expMul,
+    restrictSupport_move_formValue_restrictForm]
 
 end TrivialRoot
 
