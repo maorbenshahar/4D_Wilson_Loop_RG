@@ -2672,6 +2672,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.OneRunScalar
 public import CoreLean.WilsonLoop.Core.OpenArgs
 public import CoreLean.WilsonLoop.Core.OpenBoundary
 public import CoreLean.WilsonLoop.Core.OpenClasses
