@@ -116,6 +116,7 @@ import CoreLean.WilsonLoop.Proof.StageGaugeDensityComparison
 import CoreLean.WilsonLoop.Proof.RelativeFailureMass
 import CoreLean.WilsonLoop.Proof.StageGaugeVariation
 import CoreLean.WilsonLoop.Proof.StageMeanComparison
+import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
 import CoreLean.WilsonLoop.Proof.TwoRunGaugeWeight
 import CoreLean.WilsonLoop.Proof.BoxIncrementSum
@@ -298,6 +299,10 @@ theorem twoRunInputs_artefact_increment : True := by
   -- The weight cut off near `Z(σ)`, with the same actions of the fields of the two runs.
   have _ := @TwoRunStep.exists_weight_near_zB
   have _ := @TwoRunStep.phiBox_eq_of_eq_near_zB
+  -- The two weighted actions at the parameter fields as an increment of the artefact
+  -- (`prop:two-run-remainder`(ii)).
+  have _ := @TwoRunStep.phiBox_sub_eq_artefact_increment
+  have _ := @TwoRunStep.HasCloseFields.phiBox_sub_eq_artefact_increment
   trivial
 
 /-- S-lem:localised-artefact for S-prop:two-run-remainder and S-prop:two-minima.
