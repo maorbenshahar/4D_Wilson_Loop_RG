@@ -222,7 +222,9 @@ as their values and the normalisation `Π_i Π_{j ≤ n} κ_j(C_i, χ_i)` of the
 groups of fully dressed forms on terms without large-field regions (`prop:old-regions`(ii) at the
 step `n`, `TubeSetting.HasEnsembleFlatRegularParts`), and a term of
 `ϱ^h_{n+1} = 𝐑 F_{n+1} T ϱ^h_n` (`newIndex`).  The loops at the step are
-`isInductiveStepSetting.isStepLoops`. -/
+`isInductiveStepSetting.isStepLoops`. Both the old forms and their flat witnesses satisfy
+`IsFullyDressedFormOf`, with the endpoint choice of [WL] `sec:assembly`. The new forms and
+their witnesses use the same choice via `IsNewForm`. -/
 structure InductiveStepData (Z : PC.ChainRunSetting G P eMc O Hc) (Λstar : ℝ)
     (γs : StoppingCouplingBound) (c : DressedRunConstants Λstar PC.A₁ PC.p₀) (q : ℕ)
     (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (n : ℕ)

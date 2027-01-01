@@ -38,6 +38,9 @@ step `0` (the forms without groups) and the class of [WL] by forgetting.
 
 ## Implementation notes
 
+* The forms of the run and the flat witnesses use `IsFullyDressedFormOf`, hence the production
+  exponent of [WL] `sec:assembly` at every step. On regular groups the two exponents agree by
+  `FullDressedLoopForm.RegularPartIn.θ_eq` (`prop:old-regions`(ii)).
 * **The forms of the terms are related through flat witnesses only.**  The predicate asks a form
   in the strong class on every term of `ϱ^h_n`, each on its own.  [WL] reads relations of two
   kinds: the regular groups of a term with large-field regions are groups of the term `ℓ₀` without
@@ -118,7 +121,7 @@ theorem isFullyDressedAt_leading
     (hWγ : ∀ V, W V = (V.cast S.cubeSystem.cellNum_zero).leadingWord π γ) (hb : (bs 0).Nonneg)
     (h : 0 ≤ S.k) :
     S.IsFullyDressedAt 𝔇 β x W hW π γ c bs a hG 1 0 h fun _ ↦ .leading _ γ := fun _ ↦ by
-  refine ⟨FullDressedLoopForm.isFullyDressed_leading π hb fun _ _ ↦
+  refine ⟨FullDressedLoopForm.isFullyDressedAtEndpoint_leading π hb fun _ _ ↦
     insertionBound_nonneg_of_Z_eq_empty c hb (Label.Z_zero _) _ _, fun y _ ↦ ?_⟩
   rw [FullDressedLoopForm.leading_toDressedLoopForm, DressedLoopForm.value_leading, one_mul]
   exact (hWγ _).trans

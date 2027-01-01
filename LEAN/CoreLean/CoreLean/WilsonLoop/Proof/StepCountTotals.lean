@@ -18,6 +18,8 @@ public import CoreLean.WilsonLoop.Proof.UniformClusterWeights
   of `eq:group-product` and the cube estimate of `eq:size-bound-new`.
 * `DressedLoopForm.IsDressed.exists_sizeBound_of_vacuumBounded` takes the cluster weights
   of vacuum activities and a pointwise bound for the marked activities.
+* `ParameterConstants.ChainRunSetting.IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed`
+  proves the cube estimate for any fully dressed form on the flat term.
 * `ParameterConstants.ChainRunSetting.InductiveStepData.exists_sizeBound_oldForm`
   applies this estimate to a flat old term with the bounds of the run.
 
@@ -195,7 +197,7 @@ theorem exists_sizeBound_of_vacuumBounded
 
 end DressedLoopForm.IsDressed
 
-namespace ParameterConstants.ChainRunSetting.InductiveStepData
+namespace ParameterConstants.ChainRunSetting
 
 variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N]
   {L : ℕ} [NeZero L] {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
@@ -213,7 +215,68 @@ production bound `2 C_{S'} ρ` and, given the size comparison of `lem:space-incl
 numerical conditions of `lem:cross-wrapping`, the old sum bound `(C_c + 8 C_{S'}) ρ`.
 The vacuum and marked activity estimates are inputs at the points of the new evaluation set.
 The conclusion concerns the products before the flat subtraction (`eq:group-product`). -/
-theorem exists_sizeBound_oldForm
+theorem IsInductiveStepSetting.exists_sizeBound_of_isFullyDressed
+    {rg : RGConstruction G L} (hZ : Z.IsInductiveStepSetting Λ γs rg q E)
+    {d : Fin E.loops.length → ℕ} {π : ∀ j, UnitaryRep G (d j)} {a : ℂ} {hG : G.LieInput}
+    {F : FullDressedLoopForm ((Z.density n (Nat.le_of_succ_le h)).term i)
+      (Z.setting.loopPath hZ.isLevel.le E) (d := d)}
+    (hF : F.IsFullyDressed π c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) a hG)
+    (hi : ((Z.density n (Nat.le_of_succ_le h)).term i).label.NoLargeFields)
+    (hs : Z.setting.SpeciesSumConditions c Z.run.x (Z.setting.K - q) n)
+    (hsize : ∀ W ∈ F.groups, F.productionSize W ≤ F.madeSize W)
+    (hΛ : 2 ≤ Λ) (hQ : ∀ U ∈ Q, Cubes.IsConn U)
+    (r r₁ ϖ old ρ ca K J A Cβ : ℝ)
+    (hr : 2 ^ 9 * (2 + 16 * Real.log 2) ≤ r)
+    (hc : CountConditions c.ν Λ L r r₁)
+    (hϖ : 0 ≤ ϖ) (hca : 0 ≤ ca)
+    (hρ : ρ = c.params.rho ((Z.setting.parameterSystem Z.run.x).coupling n))
+    (he : (c.Cc + 8 * c.CS') * ρ ≤ old)
+    (hK : K = boxCount c.ν Λ (unitConstant Λ) L Z.setting.cubeSystem.M)
+    (hJ : J = polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) L) *
+      ((L : ℝ) ^ 4 * Real.exp (-componentRate L r r₁)))
+    (hA : 2 * J * ca ≤ A) (hβ : 3 * J * K ≤ Cβ)
+    (hsmall : Real.exp (1 / 50) * K * old ≤ 1 / 2)
+    (hocc : 10368 * unitConstant Λ * Real.exp (1 / 60) * c.CS' * ρ ≤ c.ν)
+    (htot : A * ρ + Cβ * ϖ * old + oldRootedTotal K c.CS' old ρ ≤ c.ν / 2)
+    {τ : ℝ} (hτ : τ ≤ c.ν / Z.setting.cubeSystem.M)
+    {X : Type*} {U : Set X} (V : X → Q → ℂ) (V₀ : Q → ℂ)
+    (h₀ : (Z.setting.cubeSystem.pi (n + 1) h).IsVacuumBounded r V₀)
+    (hU : ∀ x ∈ U, (Z.setting.cubeSystem.pi (n + 1) h).IsVacuumBounded r (V x))
+    {H : MarkedConstituent (Z.setting.cubeSystem.pi n (Nat.le_of_succ_le h))
+      (Z.setting.cubeSystem.pi (n + 1) h)
+      (TermGroup Z.setting.cubeSystem (Z.setting.loopPath hZ.isLevel.le E)
+        (Nat.le_of_succ_le h)) → X → ℝ≥0∞}
+    (hH : ∀ v, .inr v ∈ StepGroup.occurringVertices h F.toDressedLoopForm Q →
+      ∀ x ∈ U, H v x ≤ ENNReal.ofReal ((if v.touched = ∅ then ca * ρ else ϖ) *
+        Real.exp (-(markedPolymerRate r - PolymerGrid.cKP r) * #v.polymer) *
+        Real.exp (-componentRate L r r₁ * #(v.components.sup id)) *
+        ∏ W ∈ v.touched, (F.toDressedLoopForm.stepNorm W).toReal)) :
+    ∃ f : StepGroup h F.toDressedLoopForm Q → ℝ, (∀ g, 0 ≤ f g) ∧
+      (∀ g Δ, g.IsMadeAt (.inr Δ) →
+        ENNReal.ofReal (f g) = g.groupProduct τ (g.factorProduct U
+          (fun x ↦ Cubes.clusterWeight Q (V x)) (Cubes.clusterWeight Q V₀) H)) ∧
+      StepGroup.SizeBound c.ν (extentRate c.ν Λ)
+        (sizeBoundTotal c.ν (A * ρ) (Cβ * ϖ * old) (oldRootedTotal K c.CS' old ρ)) f := by
+  subst ρ
+  have hn := (Nat.le_of_succ_le h).trans hZ.k_le_sub_level
+  have hγ := hZ.isStepLoops (r := Z.setting.K - q - (n + 1)) h
+    (Nat.add_sub_of_le (h.trans hZ.k_le_sub_level))
+  obtain ⟨hx, hw⟩ := hF.hasSpeciesProduction hi hsize
+  have hold := TubeSetting.oldSum_runBounds_le hF.toIsDressed hi hn hs hx hw
+  have hb := (Z.setting.runBounds_nonneg c Z.run.x E (Nat.le_of_succ_le h)).productionBound
+  have hρ₀ := c.params.rho_nonneg ((Z.setting.parameterSystem Z.run.x).coupling n)
+  have hS := c.CS'_nonneg
+  have hCc := c.Cc_nonneg
+  have he₀ : 0 ≤ old := le_trans (mul_nonneg (by positivity) hρ₀) he
+  exact DressedLoopForm.IsDressed.exists_sizeBound_of_vacuumBounded h _ Q c.toDressedLoopConstants
+    r r₁ ϖ old _ c.CS' ca K J A Cβ hF.toIsDressed hi hQ hγ hΛ hc hϖ he₀ hρ₀ hS hca
+    (hold.trans (ENNReal.ofReal_le_ofReal he)) hK hJ hA hβ hsmall hb le_rfl hocc
+    htot hτ V V₀ hr h₀ hU hH
+
+open Classical in
+/-- Apply the cube estimate of [WL] `sec:assembly` to the old form of the induction.
+Only the bounds of `IsFullyDressed` are used, for every exponent of `def:dressed-loop`(i). -/
+theorem InductiveStepData.exists_sizeBound_oldForm
     (hi : ((Z.density n (Nat.le_of_succ_le h)).term i).label.NoLargeFields)
     (hs : Z.setting.SpeciesSumConditions c Z.run.x (Z.setting.K - q) n)
     (hsize : ∀ W ∈ (D.oldForm i).groups,
@@ -251,23 +314,10 @@ theorem exists_sizeBound_oldForm
           (fun x ↦ Cubes.clusterWeight Q (V x)) (Cubes.clusterWeight Q V₀) H)) ∧
       StepGroup.SizeBound c.ν (extentRate c.ν Λ)
         (sizeBoundTotal c.ν (A * ρ) (Cβ * ϖ * old) (oldRootedTotal K c.CS' old ρ)) f := by
-  subst ρ
-  have hn := (Nat.le_of_succ_le h).trans D.isInductiveStepSetting.k_le_sub_level
-  have hγ := D.isInductiveStepSetting.isStepLoops (r := Z.setting.K - q - (n + 1)) h
-    (Nat.add_sub_of_le (h.trans D.isInductiveStepSetting.k_le_sub_level))
-  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed
-  obtain ⟨hx, hw⟩ := hF.hasSpeciesProduction hi hsize
-  have hold := TubeSetting.oldSum_runBounds_le hF.toIsDressed hi hn hs hx hw
-  have hb := (Z.setting.runBounds_nonneg c Z.run.x E (Nat.le_of_succ_le h)).productionBound
-  have hρ₀ := c.params.rho_nonneg ((Z.setting.parameterSystem Z.run.x).coupling n)
-  have hS := c.CS'_nonneg
-  have hCc := c.Cc_nonneg
-  have he₀ : 0 ≤ old := le_trans (mul_nonneg (by positivity) hρ₀) he
-  exact DressedLoopForm.IsDressed.exists_sizeBound_of_vacuumBounded h _ Q c.toDressedLoopConstants
-    r r₁ ϖ old _ c.CS' ca K J A Cβ hF.toIsDressed hi hQ hγ hΛ hc hϖ he₀ hρ₀ hS hca
-    (hold.trans (ENNReal.ofReal_le_ofReal he)) hK hJ hA hβ hsmall hb le_rfl hocc
-    htot hτ V V₀ hr h₀ hU hH
+  exact D.isInductiveStepSetting.exists_sizeBound_of_isFullyDressed i Q
+    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.toIsFullyDressed hi hs hsize hΛ hQ
+    r r₁ ϖ old ρ ca K J A Cβ hr hc hϖ hca hρ he hK hJ hA hβ hsmall hocc htot hτ V V₀ h₀ hU hH
 
-end ParameterConstants.ChainRunSetting.InductiveStepData
+end ParameterConstants.ChainRunSetting
 
 end CoreLean.WilsonLoop
