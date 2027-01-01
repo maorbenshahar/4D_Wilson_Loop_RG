@@ -780,6 +780,7 @@ public import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
+public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalComparison
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 public import CoreLean.WilsonLoop.Core.ChangeTerms
