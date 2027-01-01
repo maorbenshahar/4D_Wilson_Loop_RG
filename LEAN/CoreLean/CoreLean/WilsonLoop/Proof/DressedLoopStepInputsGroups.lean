@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Algebra.InfiniteSum.MergeC
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 import CoreLean.WilsonLoop.Proof.GroupInsertion
@@ -735,6 +736,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
