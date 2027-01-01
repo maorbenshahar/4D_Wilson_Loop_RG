@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
+import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.SecondComp
@@ -114,12 +115,8 @@ run A which do not begin within `2a_n` of `Z(σ)`. -/
 (Core `eq:average-kernels`). -/
 theorem dist_le_of_mem_layerAverageSupport (b : LBond T.A)
     {e : Site (SequenceAverages.N0 T.A) × Fin 4}
-    (he : e ∈ layerAverageSupport T.A b) : dist (T.A.ef e.1) b.1.2.1 ≤ 2 * T.spacing := by
-  have hbn : b.1.1 = T.n := T.isFullA.scale_eq b
-  have h := rowBox_dist T.A b (Xc_subset_rowBox T.A b (Finset.mem_filter.1 he).2.1)
-  rwa [center, ite_eq_left (by
-    rw [T.isFullA.scale_eq, T.isFullA.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _),
-    show b.ac = T.spacing by rw [LBond.ac, hbn, spacing]] at h
+    (he : e ∈ layerAverageSupport T.A b) : dist (T.A.ef e.1) b.1.2.1 ≤ 2 * T.spacing :=
+  T.isFullA.dist_le_of_mem_layerAverageSupport b he
 
 variable {T Yc σ}
 
