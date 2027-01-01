@@ -607,7 +607,8 @@ theorem twoRunInputs_change_of_base : True := by
   -- Split the current before estimating its three terms in `ChangeOfBase.exists_norm_defect_p_le`.
   have _ := @ChangeOfBase.Data.defect_p_eq_three_terms
   -- `lem:regular-real-points`: the site factors, the two first averages and the field of
-  -- `eq:moved-average-field` of the data are those of the family at the sites read.
+  -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
+  -- on the bonds of `X`.
   have _ := @ChangeOfBase.Data.local_firstAverages_eq
   trivial
 

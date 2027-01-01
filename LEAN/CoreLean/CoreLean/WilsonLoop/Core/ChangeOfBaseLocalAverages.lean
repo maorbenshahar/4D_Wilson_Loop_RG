@@ -1,8 +1,8 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
+import CoreLean.WilsonLoop.Core.AverageStepCongr
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
-import CoreLean.WilsonLoop.Core.CurrentLocality
 
 /-!
 # The site factor and the first averages read from the local data of the change of base
@@ -11,10 +11,11 @@ import CoreLean.WilsonLoop.Core.CurrentLocality
 
 * `EqOnBondsIn.expMul_of_eqOnBondsIn`: the moved configuration on the bonds of a set reads the
   configuration and the field on these bonds.
-* `MultiscaleAverages.siteFactor_congr_of_near`, `MultiscaleAverages.firstAverage_congr_of_near`,
-  `MultiscaleAverages.firstMovedField_congr_of_near`: the site factor at `Ly`, and the first
-  average and the first moved field at the bonds from `y`, read the configuration and the field on
-  the bonds of any set which contains the sites within `3h + 1` of `Ly`.
+* `MultiscaleAverages.siteFactor_congr_of_near`: the site factor at `Ly` reads the configuration
+  and the field on the bonds between the sites within `h` of `Ly`, those of its block.
+* `MultiscaleAverages.firstAverage_congr_of_near`,
+  `MultiscaleAverages.firstMovedField_congr_of_near`: the first average and the first moved field
+  at the bonds from `y` read the bonds between the sites within `3h + 1` of `Ly`.
 * `ChangeOfBase.Data.local_firstAverages_eq`: if the data of the change of base agree with a
   configuration `U` and a field `A` on the bonds of `X`, then the site factors, the averages of `U`
   and of the moved configuration, and the first moved field of the data are those of `U` and `A`
@@ -22,9 +23,9 @@ import CoreLean.WilsonLoop.Core.CurrentLocality
 
 ## Implementation notes
 
-The box of a coarse bond from `y` lies within `3h + 1` fine bonds of `Ly`. At a site next to `S`
-the set `X` contains only the sites within `5L` of `Ly`, `L = 2h + 1`, so a collar of radius `6L`
-is not available there.
+The block of `y` lies within `h` fine bonds of `Ly`, and the two blocks of a coarse bond from `y`
+within `3h + 1`. At a site next to `S` the set `X` is only known to contain the sites within `5L`
+of `Ly`, `L = 2h + 1`, so a collar of radius `6L` is not available there.
 
 ## References
 
@@ -40,8 +41,8 @@ open scoped Matrix.Norms.L2Operator
 
 namespace CoreLean
 
-open Blocks LatticePaths LatticeKappa Transports RelativeAverage RegularAverages MultiscaleAverages
-open WilsonLoop
+open AxialReference Blocks LatticePaths LatticeKappa Transports RelativeAverage RegularAverages
+open MultiscaleAverages WilsonLoop
 
 variable {N : ℕ}
 
@@ -55,23 +56,32 @@ theorem WilsonLoop.EqOnBondsIn.expMul_of_eqOnBondsIn {n : ℕ} [NeZero n] (a : �
     (hA : EqOnBondsIn X A A') : EqOnBondsIn X (expMul a A U) (expMul a A' U') :=
   fun b hb ↦ by simp only [CoreLean.expMul, hU b hb, hA b hb]
 
+/-- A site of the block `B(y)` is within `h` of its centre. -/
+theorem RelativeAverage.dinf_le_of_bm {n h : ℕ} [NeZero n] {y z : Site n} (hz : Bm y h z) :
+    dinf z y ≤ h := by
+  refine dinf_le_iff.2 fun i ↦ ?_
+  rw [← rep_cast y h z i]
+  refine (cd_intCast_le _).trans ?_
+  have := hz i
+  omega
+
 namespace MultiscaleAverages
+
+/-- **The site factor `v_U(A)(Ly)`** (Core `eq:site-factor`, `prop:relative-average`(i)) reads `U`
+and `A` on the bonds between the sites within `h` of `Ly`, those of the block of `y`. -/
+theorem siteFactor_congr_of_near {h m k j : ℕ} (hj : j < k) {Y : Finset (Site (nn h m k j))}
+    {U U' : Config N (nn h m k j)} {A A' : Form1 N (nn h m k j)} {y : Site (nn h m k (j + 1))}
+    (hU : EqOnBondsIn Y U U') (hA : EqOnBondsIn Y A A')
+    (hY : ∀ x, dinf x (up h m k j y) ≤ h → x ∈ Y) (a : ℂ) :
+    siteFactor U (a • A) (up h m k j y) h = siteFactor U' (a • A') (up h m k j y) h :=
+  siteFactor_local (four_mul_add_two_le_nn h m k j hj) fun ν z hz hz' ↦
+    have hb : (ν, z) ∈ bondsIn Y :=
+      mem_bondsIn.2 ⟨hY z (dinf_le_of_bm hz), hY _ (dinf_le_of_bm hz')⟩
+    ⟨hU _ hb, congrArg (a • ·) (hA _ hb)⟩
 
 variable {h m k : ℕ} {Y : Finset (Site (nn h m (k + 1) 0))}
   {U U' : Config N (nn h m (k + 1) 0)} {A A' : Form1 N (nn h m (k + 1) 0)}
   {y : Site (nn h m (k + 1) 1)}
-
-/-- **The site factor `v_U(A)(Ly)`** (Core `eq:site-factor`) reads `U` and `A` on the bonds
-between the sites within `3h + 1` of `Ly`. -/
-theorem siteFactor_congr_of_near (hU : EqOnBondsIn Y U U') (hA : EqOnBondsIn Y A A')
-    (hY : ∀ x, dinf x (up h m (k + 1) 0 y) ≤ 3 * h + 1 → x ∈ Y) (a : ℂ) :
-    siteFactor U (a • A) (up h m (k + 1) 0 y) h =
-      siteFactor U' (a • A') (up h m (k + 1) 0 y) h := by
-  refine siteFactor_local (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) fun ν z hz hz' ↦ ?_
-  have hb : (ν, z) ∈ bondsIn Y := mem_bondsIn.2
-    ⟨hY z (dinf_le_of_inBoxB_up (κ := 0) (.inl hz)),
-      hY _ (dinf_le_of_inBoxB_up (κ := 0) (.inl hz'))⟩
-  exact ⟨hU _ hb, congrArg (a • ·) (hA _ hb)⟩
 
 /-- **The first average `M(U)` at a bond from `y`** (Core `lem:average`(ii)) reads `U` on the
 bonds between the sites within `3h + 1` of `Ly`. -/
@@ -83,8 +93,7 @@ theorem firstAverage_congr_of_near (hU : EqOnBondsIn Y U U')
         (y.cast (nn_succ_succ h m k 0)) := by
   rw [firstAverage, firstAverage, Config.cast_apply_cast, Config.cast_apply_cast, Mcfg_LogM,
     Mcfg_LogM]
-  exact avgM_local (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) fun ν z hz hz' ↦
-    hU (ν, z) (mem_bondsIn.2 ⟨hY z (dinf_le_of_inBoxB_up hz), hY _ (dinf_le_of_inBoxB_up hz')⟩)
+  exact avgM_congr_of_near (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) hU hY μ
 
 /-- **The first moved field `Y_U(A)` at a bond from `y`** (Supplement `eq:moved-average-field`)
 reads `U` and `A` on the bonds between the sites within `3h + 1` of `Ly`. -/
@@ -92,13 +101,11 @@ theorem firstMovedField_congr_of_near (hU : EqOnBondsIn Y U U') (hA : EqOnBondsI
     (hY : ∀ x, dinf x (up h m (k + 1) 0 y) ≤ 3 * h + 1 → x ∈ Y) (a : ℂ) (μ : Fin 4) :
     firstMovedField U a A μ (y.cast (nn_succ_succ h m k 0)) =
       firstMovedField U' a A' μ (y.cast (nn_succ_succ h m k 0)) := by
-  have e : relAvg U (a • A) (up h m (k + 1) 0 y) μ h =
-      relAvg U' (a • A') (up h m (k + 1) 0 y) μ h := by
-    refine relAvg_local (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos) fun ν z hz hz' ↦ ?_
-    have hb : (ν, z) ∈ bondsIn Y :=
-      mem_bondsIn.2 ⟨hY z (dinf_le_of_inBoxB_up hz), hY _ (dinf_le_of_inBoxB_up hz')⟩
-    exact ⟨hU _ hb, congrArg (a • ·) (hA _ hb)⟩
-  rw [firstMovedField_apply, firstMovedField_apply, relLog, relLog, e]
+  have hb {ν z} (hz : BoxBond (up h m (k + 1) 0 y) h μ ν z) : (ν, z) ∈ bondsIn Y :=
+    mem_bondsIn.2 ⟨hY z (dinf_le_of_inBoxB_up hz.1), hY _ (dinf_le_of_inBoxB_up hz.2)⟩
+  rw [firstMovedField_apply, firstMovedField_apply]
+  exact congrArg _ (relLog_congr (four_mul_add_two_le_nn h m (k + 1) 0 k.succ_pos)
+    (fun _ _ hz ↦ hU _ (hb hz)) fun _ _ hz ↦ congrArg (a • ·) (hA _ (hb hz)))
 
 end MultiscaleAverages
 
@@ -128,8 +135,10 @@ theorem local_firstAverages_eq (D : ChangeOfBase.Data (h := h) (m := m) (k := k)
   refine ⟨hmoved, fun z hz ↦ ?_⟩
   have hX (x) (hx : dinf x (up h m (k + 1) 0 z) ≤ 3 * h + 1) : x ∈ D.X :=
     mem_X_of_dinf_le hz (hx.trans (by omega))
-  exact ⟨siteFactor_congr_of_near hU hA hX _, fun μ ↦ ⟨firstAverage_congr_of_near hU hX μ,
-    firstAverage_congr_of_near hmoved hX μ, firstMovedField_congr_of_near hU hA hX _ μ⟩⟩
+  have hX' (x) (hx : dinf x (up h m (k + 1) 0 z) ≤ h) : x ∈ D.X := hX x (hx.trans (by omega))
+  exact ⟨siteFactor_congr_of_near k.succ_pos hU hA hX' _, fun μ ↦
+    ⟨firstAverage_congr_of_near hU hX μ, firstAverage_congr_of_near hmoved hX μ,
+      firstMovedField_congr_of_near hU hA hX _ μ⟩⟩
 
 end WilsonLoop.ChangeOfBase.Data
 
