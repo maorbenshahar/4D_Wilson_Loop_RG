@@ -114,6 +114,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.LatticeBoxMean
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.MulExpNeg
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Pow.LogAsymptotics
 import CoreLean.WilsonLoop.ForMathlib.LinearAlgebra.DataOperatorDefect
+import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.ExpWeight
 import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Integral.Bochner.TestDifference
 import CoreLean.WilsonLoop.GaugeGroup.LieSpaceShell
 import CoreLean.WilsonLoop.Proof.AffineTwoRuns
@@ -575,6 +576,10 @@ theorem twoRunInputs_two_run_integrals : True := by
   have _ := @Complex.norm_sub_le_two_mul_div_of_norm_one_le.{0}
   have _ := @Complex.norm_mixedDiff_le.{0}
   have _ := @Complex.norm_sub_le_of_affine_bound.{0}
+  -- Supplement `eq:common-integral`, for `prop:two-run-density-operation`: the change of the
+  -- integral of a matched seed, with the differences of the exponents and of the factors bounded
+  -- on the common support, by the two masses and the two excesses of `eq:excess-tests`.
+  have _ := @MeasureTheory.norm_integral_ofReal_mul_exp_smul_sub_le_of_common_bounds.{0, 0}
   -- Supplement `sec:two-run-density-operation`, the outer box test before `eq:box-aligned`:
   -- one-sided comparison of the box cutoffs on the excess of `eq:excess-tests`. Every B
   -- extension below the upper cutoff is admissible in A through the common A collar test; the
