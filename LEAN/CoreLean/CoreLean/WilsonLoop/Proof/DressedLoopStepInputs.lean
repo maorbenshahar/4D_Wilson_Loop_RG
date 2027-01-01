@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 import CoreLean.WilsonLoop.Proof.FlatCarriedData
 import CoreLean.WilsonLoop.Proof.FlatDeviationSplit
+import CoreLean.WilsonLoop.Proof.FlatBackgroundRep
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
@@ -506,6 +507,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
   -- [WL] `lem:word-expansion` uses the new background in the units of the preceding step.
   have _ := @ChainRunSetting.eventually_background_small_at_pred
+  have _ := @ChainRunSetting.exists_isPairSpaceRep_newBackground
+  have _ := @exists_pairSpaceParams_βd
+  have _ := @PreCouplingConstants.exists_eventually_mapsToProductionNbhds_of_flat.{0, 0}
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   have _ := @PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd
   have _ := @PreCouplingConstants.eventually_mem_of_stepNbhd_subset
