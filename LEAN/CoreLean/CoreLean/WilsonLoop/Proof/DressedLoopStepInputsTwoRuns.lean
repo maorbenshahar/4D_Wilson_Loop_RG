@@ -1090,6 +1090,7 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @ParameterConstants.TubeSetting.descentRegions_Z_last
   have _ := @ParameterConstants.TubeSetting.descentHistory
   have _ := @ParameterConstants.TubeSetting.historyCoarsening
+  have _ := @twoRunInputs_history_comparison
   trivial
 
 end CoreLean.WilsonLoop
