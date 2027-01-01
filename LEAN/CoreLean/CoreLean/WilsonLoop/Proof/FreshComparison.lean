@@ -39,10 +39,10 @@ variable (S : ComparisonScales)
 
 /-- The geometric part of the next weight of Supplement `eq:comparison-scales` is at most
 `w` on the late orders of `lem:young-constants`. -/
-theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K →
       S.logFactor K * (n + 2) * t ^ (n + 1) ≤ S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht.le ht' 2 1] with K hK n hn hnK
+  filter_upwards [S.eventually_logFactor_mul_pow_le_comparisonRate ht ht' 2 1] with K hK n hn hnK
   have h := hK (n + 1) (by omega)
   rw [Real.rpow_one, mul_comm _ (S.logFactor K)] at h
   have hΛ := S.logFactor_nonneg K
@@ -51,7 +51,7 @@ theorem eventually_logFactor_mul_succ_pow_le {t : ℝ} (ht : 0 < t) (ht' : t < 1
 
 /-- On the late orders of Supplement `lem:young-constants`, the next weight `m_{n+1}` of
 `eq:comparison-scales` is at most `2w` whenever the next coupling is at most one. -/
-theorem eventually_comparisonWeight_succ_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
+theorem eventually_comparisonWeight_succ_le {t : ℝ} (ht : 0 ≤ t) (ht' : t < 1) :
     ∀ᶠ K : ℕ in atTop, ∀ n : ℕ, K ≤ 4 * n → n < K → ∀ G : ℕ → ℝ, G (n + 1) ≤ 1 →
       comparisonWeight (S.logFactor K) t (S.comparisonRate K) G (n + 1) ≤
         2 * S.comparisonRate K := by
@@ -134,10 +134,10 @@ theorem eventually_fresh_error_le {p c b t ε : ℝ}
     eventually_nhdsGT_iff_exists_forall_le.mp (hlim.eventually_le_const hε)
   refine ⟨γ, hγ, ?_⟩
   filter_upwards [S.eventually_log_ref_rpow_mul_pow_le hp hp' hb ht ht',
-    S.eventually_logFactor_mul_succ_pow_le ht ht']
+    S.eventually_logFactor_mul_succ_pow_le ht.le ht']
     with K hgeom hnext L P R hRK hcut hg hc' hb' n hn hnK B δ hB hδ
   subst K
-  have hslope := R.isCouplingSlope_ref.mono_slope hc hc'
+  have hslope := R.isCouplingSlope_ref.of_slope_le hc hc'
   have hs := hsmall (R.ref n) (R.ref_pos n) ((R.tube.ref_le_gbar _).trans hg)
   rw [couplingThreshold, one_mul] at hs
   rw [mul_add, add_mul, one_mul]
@@ -155,7 +155,7 @@ theorem eventually_sum_kernel_mul_le {t : ℝ} (ht : 0 < t) (ht' : t < 1) :
       (∀ i ≤ n, e i ≤ U * comparisonWeight (S.logFactor K) t (S.comparisonRate K) G i) →
       (∀ i ≤ n, 0 ≤ θ i) → (∑ i ∈ range (n + 1), θ i / t ^ (n + 1 - i)) ≤ B →
       ∑ i ∈ range (n + 1), θ i * e i ≤ 2 * B * U * S.comparisonRate K := by
-  filter_upwards [S.eventually_comparisonWeight_succ_le ht ht']
+  filter_upwards [S.eventually_comparisonWeight_succ_le ht.le ht']
     with K hnext c gbar G h n hn hnK e θ U B hU he hθ hB
   have hw := S.comparisonRate_nonneg K
   have hB₀ : 0 ≤ B := le_trans (sum_nonneg fun i hi ↦
