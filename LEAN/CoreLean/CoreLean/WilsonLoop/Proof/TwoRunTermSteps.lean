@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 import CoreLean.WilsonLoop.Proof.HistoryMatching
+import CoreLean.WilsonLoop.Proof.HistoryNumeratorAtStopping
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
@@ -65,7 +66,7 @@ of [WL] with the densities of the Core, at constants beyond a threshold and a sm
   (`exists_eventually_hasPairBounds_of_hasDensities`), proved from four statements on the terms
   grouped by label and history, with the histories read by descent
   (`Proof/TwoRunHistoryEstimates.lean`): the estimates of the young pairs in common variables, the
-  matching of these terms, `prop:large-field-weight` and the bound `eq:term-bound`.
+  matching of these terms, `prop:large-field-weight` and the integrated form of `eq:term-bound`.
 
 `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`) is proved from
 them and the three parts of the estimates at the stopping step (`Proof/StoppingTermSteps.lean`) by
@@ -90,7 +91,7 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
   `ZeroCouplingSetting.WLConstruction.hasHistoryMatching`.
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, from the four statements on histories
-  (`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`).
+  (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
 
 The other statements are not yet proved.  Their proofs record the proved infrastructure built for
 them, so that the dependency graph shows it until the steps that use it are stated.
@@ -101,8 +102,8 @@ them, so that the dependency graph shows it until the steps that use it are stat
   `S-lem:matched-terms` is the witness in [WL]).
 * `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`: [WL] `prop:large-field-weight`
   with the history volumes by descent.
-* `exists_eventually_hasHistoryTermBounds_of_hasDensities`: the bound `eq:term-bound` of [WL]
-  `lem:term-bound` on the terms with histories.
+* `exists_eventually_hasHistoryTermBounds_of_hasDensities`: a stronger pointwise version of
+  [WL] `eq:term-bound` on separate terms, unused in the pair bounds.
 
 ## Implementation notes
 
@@ -617,7 +618,7 @@ theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeG
   have _ := @twoRunInputs_history_descent
   sorry
 
-/-- **The bound `eq:term-bound` of [WL] `lem:term-bound` on the terms with histories, for every
+/-- **A pointwise bound of the form of [WL] `eq:term-bound` on separate terms, for every
 construction with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every
 `L ≥ L₀(Λ_*)` there is a threshold of the constants such that for all constants with the conditions
 of [WL] beyond it there is a constant `C_w ≥ 1` such that every construction of [WL] with these
@@ -626,10 +627,12 @@ constants, a small bound `γ_♯`, a small `γ` and the densities of the Core ha
 history, with the history volumes `P(X)` by descent
 (`ZeroCouplingSetting.WLConstruction.HasHistoryTermBounds`).
 
-[WL] states `lem:term-bound` for a term of the density with its own history volume, which this is.
-The bound of the labelled terms (`exists_eventually_hasStoppingTermBounds_of_hasDensities`) implies
-it (`ZeroCouplingSetting.WLConstruction.HasStoppingTermBounds.hasHistoryTermBounds`), but is not
-used here: it asks more than [WL], since the label volume is smaller than the volume by descent.
+[WL] `lem:term-bound` bounds the quotient of sums after an operation (Supplement
+`S-prop:ensemble-operation`(ii)). Here each field in a group still belongs to a separate term,
+so this would bound its carried loop pointwise
+(`TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff`). The labelled bound implies this
+stronger statement by `HasStoppingTermBounds.hasHistoryTermBounds`. The pair proof uses only
+the integrated bound from `exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`.
 
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
@@ -643,8 +646,7 @@ theorem exists_eventually_hasHistoryTermBounds_of_hasDensities (G : GaugeGroup N
         (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p)
         (·.HasHistoryTermBounds Λstar Cw) := by
   have := hsimple.neZero
-  -- The inductive step gives dressed loops at stopping; the bound of the terms with large fields is
-  -- read from them (`lem:term-bound`, `eq:attached-condition`).
+  -- This route would require dressed loops on the separate terms at stopping.
   have _ := @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_beyond
   have _ := @ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermBounds_of_step
   -- The bound of the labelled terms implies this one; it asks more than [WL].
@@ -665,15 +667,17 @@ young pairs at the depth `⌊H/2⌋`, summed, by at most `a_K (Z_A + Z_B)`, with
 numerators include all contributions with the same label in the first indexing of the Core
 (`lem:operation-gluing`, `ZeroCouplingSetting.WLConstruction.HasPairBounds`).
 
-[WL] proves it in `sec:cauchy-proof`, with the histories read by descent: inside a pair of labels
-the terms with histories are matched (`exists_eventually_hasHistoryMatching_of_hasDensities`), the
-pairs which are young by descent are compared
-(`exists_eventually_hasHistoryPairEstimates_of_hasDensities`), and the other terms are removed by
-`lem:old-component`, from `prop:large-field-weight`
-(`exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`) and `lem:term-bound`
-(`exists_eventually_hasHistoryTermBounds_of_hasDensities`).  The coefficient of the history volumes
-is `B_h = max(b, C_w + 1)`
-(`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`).
+Following [WL] `sec:cauchy-proof`, match terms by history inside each pair of labels
+(`exists_eventually_hasHistoryMatching_of_hasDensities`). The estimates on pairs young by
+descent are assumed here (expected from `thm:lf-comparison`, `prop:stopping-shells` and
+Supplement `S-prop:dressed-loops-two-runs`), as is the history weight estimate (expected from
+`prop:large-field-weight`). To remove old histories by `lem:old-component`, combine this weight
+estimate with the integrated form of `lem:term-bound`
+(`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`). The summed families are
+assumed here (expected from `cor:dressed-every-step` and Supplement
+`S-prop:ensemble-operation`(ii)).
+The coefficient of the history volumes is `B_h = max(b, C_w + 1)`
+(`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
 
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
@@ -691,13 +695,13 @@ theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     hL).and (exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL)).and ((exists_eventually_hasHistoryMatching_of_hasDensities G hsimple Λstar L hΛ hOdd
     hL).forallFixedNumbersBeyond.and
-    (exists_eventually_hasHistoryTermBounds_of_hasDensities G hsimple Λstar L hΛ hL))).mono ?_
+    (exists_eventually_hasHistoryNumeratorBounds_of_hasDensities G hsimple Λstar L hΛ hL))).mono ?_
   rintro P T C eMc O Hc K _ - ⟨⟨⟨b, hb, hpairs⟩, hweight⟩, hmatch, Cw, -, hbound⟩
   -- the coefficient `B_h = max(b, C_w + 1)` of the history volumes
   have hBh : 2 ≤ max b (Cw + 1) := hb.trans (le_max_left _ _)
   exact ((hpairs.and (hweight _ hBh)).and ((hmatch.mono_left fun _ ↦ And.left).and hbound)).mono
-    fun _ _ ⟨⟨hP, hW⟩, hM, hT⟩ ↦ hP.hasPairBounds hT hM hW (zero_le_two.trans hb)
-      (le_max_left _ _) hBh (le_max_right _ _)
+    fun _ _ ⟨⟨hP, hW⟩, hM, hT⟩ ↦ hP.hasPairBounds_of_hasHistoryNumeratorBounds hT hM hW
+      (zero_le_two.trans hb) (le_max_left _ _) hBh (le_max_right _ _)
 
 end WilsonLoop
 
