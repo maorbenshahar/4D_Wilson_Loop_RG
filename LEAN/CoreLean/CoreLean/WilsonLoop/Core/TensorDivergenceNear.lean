@@ -31,12 +31,14 @@ which is small in the norm `‖·‖_{β,1}` on `Y(σ)`.
 * `exists_forms_of_tensorFrames_near`, `exists_source_of_tensorFrames`: the lemma on a
   sequence with one layer, near any set, for a gauge field and for a configuration which lies in `G`
   near the set only.
-* `TwoRunStep.exists_source_of_isTensorFormNear`: the lemma for run A of a step of two runs.
+* `TwoRunStep.exists_source_of_isTensorFormNear` uses frames of radius `7a_n/4` for small `α`.
+* `TwoRunStep.exists_source_of_isTensorFormNear_of_largeRadius` uses frames of radius `13a_n/4`
+  for every step.
 
 ## Implementation notes
 
 * The source asks for a frame on every cube `□̃⁹ ⊆ Y(σ)`.  Here frames are asked near `Z(σ)` only,
-  on boxes of radius `7a_n/4`, and the cells of the partition of unity have the side `a_n`.
+  on balls of radius `7a_n/4` or `13a_n/4`. The cells of the partition of unity have side `a_n`.
 * The configuration `Ũ` has values in `G` near `Z(σ)` only, and the norms test arbitrary shortest
   paths.  The triple is built for the configuration which is `Ũ` where `Ũ` lies in `G` and `1`
   elsewhere.  Its forms vanish beyond `5a_n/2` from `Z(σ)`, so a path of length `≤ a_n` which
@@ -374,7 +376,8 @@ in the gauge `v`, and within the distance `R` of `x₀`, the configuration `Ũ` 
 is within `δ a₀/a_n` of `1`, and `Ad_v g` is the divergence of the tensor `Υ`, which need not be
 antisymmetric, up to the `1`-form `q`.  The tensor is bounded by `B a₀ a_n^{-3}` and `q` by
 `B η a_n^{-3}`, and both have values in `𝔤ᶜ`.  The differences are those of the trivial
-configuration.  The source has `δ = 1` and cubes `□̃⁹` in place of the ball of radius `R`. -/
+configuration. The source takes `δ = 1`, with the gauge bound on `□̃⁹` and the equation and
+the bound on `p̃` (here `q`) on `□̃⁸`. Here one radius `R` serves both regions. -/
 structure IsTensorFormNear (T : TwoRunStep hG ν) (g : Form1 N (SequenceAverages.N0 T.A))
     (v : Site (SequenceAverages.N0 T.A) → GLN)
     (Υ : Form2 N (SequenceAverages.N0 T.A)) (q : Form1 N (SequenceAverages.N0 T.A))
@@ -437,6 +440,78 @@ theorem IsParameter.mem_region_of_dist_zA {T : TwoRunStep hG ν}
   unfold spacing
   linarith
 
+section TensorSource
+
+variable (T : TwoRunStep hG ν) {Yc : Set (Tor (ellT T.A.L T.A.mT))}
+  {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
+  {g : Form1 N (SequenceAverages.N0 T.A)} {B η : ℝ}
+
+/-- The frame construction of Supplement `lem:tensor-divergence`(i) needs `Ũ ∈ G` only
+within `4a_n` of `Z(σ)` and a frame covering each patch and its neighbours. -/
+private theorem exists_source_of_isTensorFormNear_of_mem (hs : T.IsParameter Yc σ s)
+    (hB : 0 ≤ B) (hη : 0 ≤ η) {R : ℝ} (hR : 7 / 4 * T.spacing ≤ R)
+    (hg : ∀ x₀, (∃ p ∈ T.zA Yc σ, dist (T.A.ef x₀) p ≤ T.spacing) →
+      ∃ v Υ q, T.IsTensorFormNear g v Υ q x₀ R 1 B η)
+    (hU : ∀ x, (∃ p ∈ T.zA Yc σ, dist (T.A.ef x) p ≤ 4 * T.spacing) →
+      ∀ μ, T.quadA.U μ x ∈ G.carrier) :
+    ∃ t, RetainedTripleSetLieSource (S := T.A) (G := G)
+        (ParameterFamilies.region T.A T.m T.n Yc σ) t ∧
+      retainedTripleSetSourceNorm (S := T.A) (ParameterFamilies.region T.A T.m T.n Yc σ)
+        T.quadA.U (fun _ ↦ 1) ν.β t ≤
+          5 * (2 ^ 22 * (1 + CS ν.β) * 2) * B * ((a0 T.A / T.spacing) ^ (1 - ν.β) + η) ∧
+      ∀ μ x, (∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) →
+        retainedTripleSource (S := T.A) T.quadA.U t μ x = g μ x := by
+  have := ChangeOfBase.neZero_hS T.A
+  have := ChangeOfBase.neZero_mT T.A
+  have hLn : 2 ≤ T.A.L ^ T.n :=
+    (by have := T.twelve_le_L; omega : 2 ≤ T.A.L).trans
+      (Nat.le_self_pow (by have := T.one_le_n; omega) _)
+  obtain ⟨t, htL, htn, hte⟩ := exists_source_of_tensorFrames hG T.isFullA T.one_le_n T.n_le
+    T.setting.L_ge ν.β_pos ν.β_lt_one zero_le_one hB hη hU
+    (fun x hx ↦ hs.mem_region_of_dist_zA hx) fun q hq ↦
+      let ⟨_, _, _, h⟩ := hg _ hq
+      h.hasTensorFrame fun x hx ↦
+        (dist_centre_le_of_mem_siteNbhd_tensorPatch T.n_le hLn hx).trans hR
+  exact ⟨t, htL, htn.trans_eq (by unfold spacing; ring), hte⟩
+
+/-- **Small tensor divergences for every step** (Supplement `lem:tensor-divergence`(i),
+`def:two-run-step`(iv)). A ball of radius `13a_n/4` about a site within `a_n` of `Z(σ)` lies
+inside the corresponding `□̃⁵` since `M_w ≥ 28`. The gauge bounds on these balls supply `Ũ ∈ G`
+within `4a_n` of `Z(σ)` without further smallness of `α` or closedness of `G.mats`. The source
+equation holds at bonds beginning within `4a₀` of `Z(σ)`. -/
+theorem exists_source_of_isTensorFormNear_of_largeRadius (hs : T.IsParameter Yc σ s)
+    (hB : 0 ≤ B) (hη : 0 ≤ η)
+    (hg : ∀ x₀, (∃ p ∈ T.zA Yc σ, dist (T.A.ef x₀) p ≤ T.spacing) →
+      ∃ v Υ q, T.IsTensorFormNear g v Υ q x₀ (13 / 4 * T.spacing) 1 B η) :
+    ∃ t, RetainedTripleSetLieSource (S := T.A) (G := G)
+        (ParameterFamilies.region T.A T.m T.n Yc σ) t ∧
+      retainedTripleSetSourceNorm (S := T.A) (ParameterFamilies.region T.A T.m T.n Yc σ)
+        T.quadA.U (fun _ ↦ 1) ν.β t ≤
+          5 * (2 ^ 22 * (1 + CS ν.β) * 2) * B * ((a0 T.A / T.spacing) ^ (1 - ν.β) + η) ∧
+      ∀ μ x, (∃ z ∈ T.zA Yc σ, dist (T.A.ef x) z ≤ 4 * a0 T.A) →
+        retainedTripleSource (S := T.A) T.quadA.U t μ x = g μ x := by
+  have ht := T.spacing_pos
+  refine T.exists_source_of_isTensorFormNear_of_mem hs hB hη (R := 13 / 4 * T.spacing)
+    (by linarith) hg ?_
+  rintro x ⟨p, hp, hd⟩ μ
+  -- Leave a margin of `a_n/8` on each side for rounding to a site of run A.
+  obtain ⟨z, hzx, hzp⟩ := (GridMaps.exists_near_both_iff
+    (a := 25 / 8 * T.spacing) (b := 7 / 8 * T.spacing) (by positivity) (by positivity)
+    (T.A.ef x) p).2 (by linarith)
+  obtain ⟨x₀, hx₀⟩ := GridMaps.exists_fine_near T.A z
+  rw [← dist_eq_norm] at hx₀
+  have ha : 28 * a0 T.A ≤ T.spacing := mul_a0_le_sp T.one_le_n T.setting.L_ge
+  have hp₀ : dist (T.A.ef x₀) p ≤ T.spacing :=
+    (dist_triangle_left _ _ z).trans (by linarith only [hx₀, hzp, ha, ht])
+  have hx : dist (T.A.ef x) (T.A.ef x₀) ≤ 13 / 4 * T.spacing :=
+    (dist_triangle_left _ _ z).trans (by linarith only [hzx, hx₀, ha, ht])
+  obtain ⟨v, _, _, hv⟩ := hg x₀ ⟨p, hp, hp₀⟩
+  have hmem := (hv.flat μ x hx).1
+  rwa [Config.gauge, G.carrier.mul_mem_cancel_right (G.carrier.inv_mem (hv.mem _)),
+    G.carrier.mul_mem_cancel_left (hv.mem _)] at hmem
+
+end TensorSource
+
 variable (hG ν) in
 /-- **Small tensor divergences near `Z(σ)`** (Supplement `lem:tensor-divergence`(i), used for
 `prop:two-run-gradients`): for `α ≤ c`, if the `1`-form `g` of run A has the tensor form
@@ -444,7 +519,8 @@ variable (hG ν) in
 within `a_n` of `Z(σ)`, there is a source `𝔱 = (K', ψ', p')` with values in `𝔤ᶜ`, zero off `Y(σ)`,
 with `D*_Ũ K' + D_Ũ ψ' + p' = g` at the bonds which begin within `4a₀` of `Z(σ)` and
 `‖𝔱‖_{β,1} ≤ C B ((a₀/a_n)^{1-β} + η)` on `Y(σ)`.  The source asks for frames on all cubes
-`□̃⁹ ⊆ Y(σ)`. -/
+`□̃⁹ ⊆ Y(σ)`. The explicit constant comes from `exists_source_of_tensorFrames` with flatness
+parameter `1`, giving `C = 5 · 2²² · (1 + C_S(β)) · 2`. -/
 theorem exists_source_of_isTensorFormNear (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -460,25 +536,13 @@ theorem exists_source_of_isTensorFormNear (hGc : IsClosed G.mats) :
             retainedTripleSource (S := T.A) T.quadA.U t μ x = g μ x := by
   obtain ⟨c, hc, _, -, H⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
   have hCS := LocalLaplacian.CS_pos ν.β_pos ν.β_lt_one
-  refine ⟨c, hc, 5 * (2 ^ 22 * (1 + CS ν.β) * (1 + 1)), by positivity,
+  refine ⟨c, hc, 5 * (2 ^ 22 * (1 + CS ν.β) * 2), by positivity,
     fun T hT Yc σ s hs g B η hB hη hg ↦ ?_⟩
-  have := ChangeOfBase.neZero_hS T.A
-  have := ChangeOfBase.neZero_mT T.A
-  have hLn : 2 ≤ T.A.L ^ T.n :=
-    (by have := T.twelve_le_L; omega : 2 ≤ T.A.L).trans
-      (Nat.le_self_pow (by have := T.one_le_n; omega) _)
+  refine T.exists_source_of_isTensorFormNear_of_mem hs hB hη le_rfl hg ?_
+  rintro x ⟨p, hp, hd⟩ μ
   have ht := T.spacing_pos
-  have hU (x) (hx : ∃ p ∈ T.zA Yc σ, dist (T.A.ef x) p ≤ 4 * T.spacing) (μ) :
-      T.quadA.U μ x ∈ G.carrier := by
-    obtain ⟨p, hp, hd⟩ := hx
-    refine (H T hT x fun z hz ↦ hs.fine_mem_of_dist_zB (T.zA_subset_zB hs hp) ?_).1 μ
-    linarith [dist_triangle (T.shift.fine.ef z) (T.A.ef x) p, T.a0_le_spacing]
-  obtain ⟨t, htL, htn, hte⟩ := exists_source_of_tensorFrames hG T.isFullA T.one_le_n T.n_le
-    T.setting.L_ge ν.β_pos ν.β_lt_one zero_le_one hB hη hU
-    (fun x hx ↦ hs.mem_region_of_dist_zA hx) fun q hq ↦
-      let ⟨_, _, _, h⟩ := hg _ hq
-      h.hasTensorFrame fun x hx ↦ dist_centre_le_of_mem_siteNbhd_tensorPatch T.n_le hLn hx
-  exact ⟨t, htL, htn.trans_eq (by unfold spacing; ring), hte⟩
+  refine (H T hT x fun z hz ↦ hs.fine_mem_of_dist_zB (T.zA_subset_zB hs hp) ?_).1 μ
+  linarith [dist_triangle (T.shift.fine.ef z) (T.A.ef x) p, T.a0_le_spacing]
 
 end TwoRunStep
 
