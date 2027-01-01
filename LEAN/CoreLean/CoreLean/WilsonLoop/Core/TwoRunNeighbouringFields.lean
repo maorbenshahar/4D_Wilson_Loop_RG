@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 public import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 import CoreLean.WilsonLoop.Core.ParameterFieldDecay
