@@ -4304,6 +4304,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 public import CoreLean.WilsonLoop.Core.TwoRunNeumann
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
+public import CoreLean.WilsonLoop.Core.TwoRunProductDefect
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticResponse
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
