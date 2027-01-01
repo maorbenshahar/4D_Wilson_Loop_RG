@@ -121,6 +121,7 @@ import CoreLean.WilsonLoop.Proof.MarkedStageCoordinate
 import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
+import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.StageShellIntegral
 import CoreLean.WilsonLoop.Proof.StageShellMeasure
@@ -779,6 +780,8 @@ theorem twoRunInputs_change_of_base : True := by
   -- formed from the field, the move and the forms of the family.
   have _ := @ChangeOfBase.Data.comparison_of_local
   have _ := @SecondEntryForms.secondEntry_atConfig
+  -- `lem:regular-real-points`(iii), the current and its five bounds with the same site factors.
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_current_defect_of_isRegularFamily
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
