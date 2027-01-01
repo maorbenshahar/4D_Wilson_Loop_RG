@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.ChangeOfBase
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCommutator
 import CoreLean.WilsonLoop.Core.ChangeOfBaseCurrent
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalComparison
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalData
 import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalForms
 import CoreLean.WilsonLoop.Core.ChangeOfBaseDefectSplit
@@ -708,6 +709,10 @@ theorem twoRunInputs_change_of_base : True := by
   -- `eq:moved-average-field` of the data are those of any field and move which agree with the data
   -- on the bonds of `X`.
   have _ := @ChangeOfBase.Data.local_firstAverages_eq
+  -- `lem:regular-real-points`(iii): the comparison of `lem:change-of-base`(iii) for the averages
+  -- formed from the field, the move and the forms of the family.
+  have _ := @ChangeOfBase.Data.comparison_of_local
+  have _ := @SecondEntryForms.secondEntry_atConfig
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
