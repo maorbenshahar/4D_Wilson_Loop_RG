@@ -58,7 +58,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_mul_rpow_le_comparisonRate
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
-  have _ := @ComparisonScales.eventually_logFactor_mul_pow_le
+  have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
+  have _ := @ComparisonScales.eventually_logFactor_mul_succ_mul_pow_le_comparisonRate
   -- The two bounds for the coupling difference, from the assumed backward sum
   -- `eq:coupling-backward`.
   have _ := @exists_abs_coupling_sub_le
