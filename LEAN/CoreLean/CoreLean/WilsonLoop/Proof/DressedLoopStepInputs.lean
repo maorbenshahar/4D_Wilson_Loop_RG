@@ -14,6 +14,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeConstants
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeDilation
 import CoreLean.WilsonLoop.Proof.ComparisonGaugeNumbers
+import CoreLean.WilsonLoop.Proof.ComparisonGaugeThreshold
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
@@ -595,6 +596,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_background_gauge : True := by
   have _ := @exists_comparisonGaugeNumbers
   have _ := @ComparisonGaugeNumbers.isCauchyRadius_of_le
   have _ := @ChainRunSetting.TermField.perInsertion_le_of_comparisonGauge.{0}
+  -- Impose the same block floor on the settings and the constants of `thm:inductive-step`.
+  -- At the run bounds, use the background pair on the new group's dependence set.
+  have _ := @exists_forallWLConstantsBeyond_comparisonGauge
   trivial
 
 /-- [WL] `lem:background-averages`, first half: the background of the term without large-field
