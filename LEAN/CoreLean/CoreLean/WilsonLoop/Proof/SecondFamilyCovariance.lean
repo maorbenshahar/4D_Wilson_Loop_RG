@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.StepDensityGaps
+public import CoreLean.WilsonLoop.Core.StepSymmetric
 public import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.FrameFirstFamily
 public import CoreLean.WilsonLoop.Proof.RegularAlongTorusTotal
@@ -20,17 +21,22 @@ first family this is `StepFrame.exists_isCovariantFamily`.
 * `StepFrame.isCovariantFamily_of_isRegularAlong`: a family regular along classes, with sums
   covariant along them, is a covariant family of the frame, if the classes contain the pairs of the
   minimal configurations for small data.
+* `DerivedConstants.Good.exists_sameNumbers_of_eq`: good numbers read at an equal blocking factor.
 * `StepWorld.exists_good_sameNumbers`: the numbers of a frame with a world are good.
 * `TorusStep.smallMinimal_mem_overPairs`: the open classes of the new scale contain them.
+* `TorusStep.isCovariantFamily_of_sumCovariant`: a family regular along the open classes of a torus
+  step, with sums covariant along them, is covariant.
 * `TorusStep.isCovariantFamily_Ec`, `StepFrame.IsStepFamilies.isCovariantFamily_Ec`: the second
-  family of a step is covariant.
+  family of a step is covariant, if the sums of the collected `𝐑`-terms are.
+* `StepFrame.IsStepFamilies.isCovariantFamily_Ec_of_isSymmetric`: it is covariant for a step of a
+  symmetric density of the class.
 
 ## Implementation notes
 
-The minimality of the orbit of the minimiser of the frame (`IsMinimalOrbit`) is a hypothesis, as
-for the first family. The match of the numbers of the frame with good numbers (`SameNumbers`,
-`βd ≤ βb`) is a hypothesis for a frame, and holds for a frame with a world
-(`StepWorld.exists_good_sameNumbers`).
+For a bare frame the minimality of the orbit of the minimiser (`IsMinimalOrbit`) and the match of
+its numbers with good numbers (`SameNumbers`, `βd ≤ βb`) are hypotheses, as for the first family.
+Both hold for a frame with a world (`StepWorld.setting`, `StepWorld.exists_good_sameNumbers`), so
+the statements on the steps do not assume them.
 
 ## References
 
@@ -126,47 +132,58 @@ theorem smallMinimal_mem_overPairs (𝒯 : TorusStep 𝒲 hk Rf Dc)
   exact ⟨V, hpair ▸ (mem_torusOver_iff rfl hfine hV).2 hX'⟩
 
 /-- **A family regular along the open classes of a torus step, with sums covariant along them, is
-covariant** (Core `eq:regular-covariance`). The minimality of the orbit of the minimiser is assumed
-here (expected from `thm:minimiser`(ii)). -/
+covariant** (Core `eq:regular-covariance`), if the earlier `𝐑`-families are families of the
+frame. -/
 theorem isCovariantFamily_of_sumCovariant (𝒯 : TorusStep 𝒲 hk Rf Dc)
     (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj))
-    (hK : Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG)
     {E : RegularFamily N (C.pi (n + 1) hk) (C.cells (n + 1) hk)} {E₀ κ : ℝ}
     (hE : E.IsRegularAlong G (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))) E₀ κ)
     (hcov : E.SumCovariant Φ.c.hG hk Φ.c.a₀v
       (overPairs (torusOver Φ.D₀ hk (Φ.openOver Rf (n + 1))))) :
     Φ.c.IsCovariantFamily hk E := by
   obtain ⟨P₀, hP₀, hP, hβd⟩ := 𝒲.exists_good_sameNumbers
-  exact Φ.isCovariantFamily_of_isRegularAlong hP₀ hP hβd 𝒲.classes.le_L hK hE hcov
-    (𝒯.smallMinimal_mem_overPairs hRf)
+  exact Φ.isCovariantFamily_of_isRegularAlong hP₀ hP hβd 𝒲.classes.le_L
+    𝒲.setting.isMinimalOrbit hE hcov (𝒯.smallMinimal_mem_overPairs hRf)
 
 /-- **The second family of a torus step is covariant** (Core `thm:collected-step`(i), property (iv)
-of `def:derived-terms`), if the sums of the collected `𝐑`-terms are. The minimality of the
-orbit of the minimiser is assumed here (expected from `thm:minimiser`(ii)). -/
+of `def:derived-terms`), if the earlier `𝐑`-families are families of the frame and the sums
+of their collected terms are covariant. -/
 theorem isCovariantFamily_Ec (𝒯 : TorusStep 𝒲 hk Rf Dc)
     (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj))
-    (hcol : Φ.CollectedCovariant hk Rf)
-    (hK : Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG) :
+    (hcol : Φ.CollectedCovariant hk Rf) :
     Φ.c.IsCovariantFamily hk 𝒯.Ec :=
-  𝒯.isCovariantFamily_of_sumCovariant hRf hK (𝒯.Ec_isRegularAlong hRf)
+  𝒯.isCovariantFamily_of_sumCovariant hRf (𝒯.Ec_isRegularAlong hRf)
     (𝒯.Ec_sumCovariant hRf hcol)
 
 end TorusStep
 
 /-- **The second of the families of a step is covariant** (Core `thm:step-density`(ii),
-`thm:collected-step`(i), property (iv) of `def:derived-terms`), if the sums of the collected
-`𝐑`-terms are, over the torus sequence of the step. The minimality of the orbit of the minimiser is
-assumed here (expected from `thm:minimiser`(ii)). -/
+`thm:collected-step`(i), property (iv) of `def:derived-terms`), if the earlier `𝐑`-families are
+families of the frame and the sums of their collected terms are covariant, over the torus sequence
+of the step. -/
 theorem StepFrame.IsStepFamilies.isCovariantFamily_Ec {K : StepConsts G}
     {Rf' : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)}
     {E Ec : (hj : n + 1 ≤ C.k) → RegularFamily N (C.pi (n + 1) hj) (C.cells (n + 1) hj)}
     (h : Φ.IsStepFamilies hk Rf K Dc E Ec Rf')
     (hRf : ∀ j (hj : j ≤ C.k), 1 ≤ j → j ≤ n → Φ.IsRFamily hj (Rf j hj))
-    (hcol : (Φ.torusFrame hk).CollectedCovariant hk Rf)
-    (hK : Φ.c.minimiser.IsMinimalOrbit Φ.c.hr Φ.c.hG) :
+    (hcol : (Φ.torusFrame hk).CollectedCovariant hk Rf) :
     Φ.c.IsCovariantFamily hk (Ec hk) := by
   obtain ⟨𝒲, -, 𝒯, -, hEc, -⟩ := h
   rw [hEc hk]
-  exact 𝒯.isCovariantFamily_Ec (fun j hj h₁ h₂ ↦ (hRf j hj h₁ h₂).withSeq _) hcol hK
+  exact 𝒯.isCovariantFamily_Ec (fun j hj h₁ h₂ ↦ (hRf j hj h₁ h₂).withSeq _) hcol
+
+/-- **The second of the families of a step of a symmetric density is covariant** (Core
+`thm:step-density`(ii), `thm:collected-step`(i), property (iv) of `def:derived-terms`): for a
+density of the class which is symmetric (`StepFrame.IsSymmetric`), both over the torus sequence of
+the step, the sums of the collected `𝐑`-terms are covariant (Core `lem:collected-terms`(iii)). -/
+theorem StepFrame.IsStepFamilies.isCovariantFamily_Ec_of_isSymmetric {K : StepConsts G}
+    {ϱ : Density C G n} {Rf' : ∀ j (hj : j ≤ C.k), RTermFamily N (C.pi j hj)}
+    {E Ec : (hj : n + 1 ≤ C.k) → RegularFamily N (C.pi (n + 1) hj) (C.cells (n + 1) hj)}
+    (h : Φ.IsStepFamilies hk Rf K ϱ.couplings E Ec Rf')
+    (hϱ : (Φ.torusFrame hk).IsStepDensity Rf ϱ) (hs : (Φ.torusFrame hk).IsSymmetric Rf ϱ) :
+    Φ.c.IsCovariantFamily hk (Ec hk) := by
+  obtain ⟨𝒲, -, 𝒯, -, hEc, -⟩ := h
+  rw [hEc hk]
+  exact 𝒯.isCovariantFamily_Ec hϱ.rFamilies (hs.collectedCovariant 𝒲 hϱ)
 
 end CoreLean.WilsonLoop

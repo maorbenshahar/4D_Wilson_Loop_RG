@@ -29,6 +29,7 @@ theorem twoRunInputs_second_family_covariance : True := by
   have _ := @TorusStep.smallMinimal_mem_overPairs
   have _ := @TorusStep.isCovariantFamily_Ec
   have _ := @StepFrame.IsStepFamilies.isCovariantFamily_Ec
+  have _ := @StepFrame.IsStepFamilies.isCovariantFamily_Ec_of_isSymmetric
   trivial
 
 end CoreLean.WilsonLoop
