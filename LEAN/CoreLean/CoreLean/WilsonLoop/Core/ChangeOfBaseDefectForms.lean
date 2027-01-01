@@ -2,7 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Core.AffinePairRepresentative
 public import CoreLean.WilsonLoop.Core.ChangeOfBaseForms
-import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalAverages
+import CoreLean.WilsonLoop.Core.ChangeOfBaseLocalComparison
 import CoreLean.WilsonLoop.Core.CurrentLinearPart
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 import CoreLean.WilsonLoop.Core.TwistForms
@@ -50,9 +50,8 @@ this bond and at the backward links `(x - ae_ν, x)`, `ν ≠ μ` (Core `eq:dive
 theorem SecondEntryForms.secondEntry_congr_config {N n : ℕ} [NeZero n] (F : SecondEntryForms N n)
     (a : ℂ) {U V : Config N n} {μ : Fin 4} {x : Site n} (h₀ : U μ x = V μ x)
     (h : ∀ ν, ν ≠ μ → U ν (x - unit n ν) = V ν (x - unit n ν)) :
-    F.secondEntry a U μ x = F.secondEntry a V μ x := by
-  have h₁ : D0 a U F.ψ μ x = D0 a V F.ψ μ x := by simp only [D0, Dfw, h₀]
-  simp only [secondEntry, Pi.add_apply, h₁, Ds2_congr_stencil h fun _ _ ↦ ⟨rfl, rfl⟩]
+    F.secondEntry a U μ x = F.secondEntry a V μ x :=
+  SecondEntryForms.secondEntry_congr_stencil h₀ h (fun _ _ ↦ ⟨rfl, rfl⟩) rfl rfl rfl
 
 namespace ChangeOfBase.Data
 

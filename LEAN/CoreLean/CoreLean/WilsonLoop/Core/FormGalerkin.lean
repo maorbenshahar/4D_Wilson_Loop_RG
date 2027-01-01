@@ -527,7 +527,9 @@ variable [CompactSpace G.carrier]
 
 /-- Analytic input to Supplement `prop:form-galerkin` at `𝖺 = 1`. Test the
 sources of `prop:form-defect` against `lem:form-lift`(ii), then apply (iii)
-and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences. -/
+and Core `thm:propagators`(iv), (v) for one-forms via (viii) to both sequences.
+This statement asks for every enlargement `b`, beyond the range `b ≤ 4` of
+Core `def:walk-cubes`(ii) covered by the defect estimate. -/
 theorem exists_formGalerkin_inputs (hG : G.LieInput) (L : ℕ) (hodd : Odd L) (hL : 28 ≤ L) :
     ∃ (m₀ e₀ d₀ : ℕ) (α δ₀ : ℝ), 0 < α ∧ δ₀ ∈ Set.Ioc (0 : ℝ) 1 ∧
     ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ K : ℝ, 0 < K ∧

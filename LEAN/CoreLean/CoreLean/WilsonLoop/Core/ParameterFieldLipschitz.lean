@@ -22,6 +22,8 @@ The function `𝓗(s; 𝔟)` with a source term `𝔣` is Lipschitz in `(𝔟, �
   `𝔱` on a set which contains the enlargement of `Z(σ)`.
 * `TwoRunStep.isParameter_Y`, `TwoRunStep.a₅_pos`, `TwoRunStep.C₁₉_nonneg`: every step admits the
   empty set of parameter cubes and has `0 < a₅` and `0 ≤ C₁₉`.
+* `ParameterFamilies.IsDefinedAt.lieSource`, `TwoRunStep.IsParameter.sourceNorm_enlargement_le`: the
+  source `(K, ψ, p)` has values in `𝔤ᶜ`, and that of run B is at most `γ` near `Z(σ)`.
 * `TwoRunStep.IsParameter.normB_force_le`: the source term of run B is at most `|B_s| γ`.
 * `TwoRunStep.exists_normB_fieldB_le_of_mem_lieC`: the bound of `𝓗^B`, for complex parameters and
   data in `𝔤ᶜ`.
@@ -130,6 +132,12 @@ theorem response_solutionAt_sub_le (h : E.IsDefinedAt Yc σ s Φ) {𝔟 𝔟' : 
   exact (landauFieldNorm_nonneg _ _ (fun y ↦ (hw.1 y).le) _).trans
     (retainedTripleResponseNorm_field_le _ _ hw.1 _ _)
 
+/-- The source `(K, ψ, p)` of a quadruple at which the operators with parameters are defined has
+values in `𝔤ᶜ`, and `K` is antisymmetric (Core `prop:parameter-field`). -/
+theorem IsDefinedAt.lieSource (h : E.IsDefinedAt Yc σ s Φ) :
+    RetainedTripleLieSource G (Φ.K, Φ.ψ, Φ.p) :=
+  ⟨h.lie.2.1, h.skew, h.lie.2.2.1, h.lie.2.2.2⟩
+
 /-- **The bound (T3) for a source on a set `Y` which contains the enlargement of `Z(σ)`** (Core
 `def:operator-triple`): `‖G̃(s)f_𝔱‖_{1,b} ≤ |B| ‖𝔱‖_{b,1}`, with the norm of `𝔱` on `Y`. -/
 theorem IsTripleAt.responseNorm_force_le {b B θ : ℝ} (h : E.IsTripleAt Yc σ s Φ b B θ)
@@ -187,16 +195,22 @@ theorem IsParameter.mem_of_mem_enlargement (hs : T.IsParameter Yc σ s)
     T.shift.fine.ef x ∈ T.Y :=
   hs.region_subset ((mem_sitesB_of_mem_enlargement hx).1 0 0).1
 
+/-- The norm of the source `𝔰 = (K, ψ, p)` of run B on the enlargement of `Z(σ)` is at most `γ`
+(Supplement `def:two-run-step`(ii)). -/
+theorem IsParameter.sourceNorm_enlargement_le (hs : T.IsParameter Yc σ s) :
+    retainedTripleSetSourceNorm (S := T.shift.fine)
+      (retainedTripleSetEnlargement (S := T.shift.fine) (T.zB Yc σ)) T.quadB.U (fun _ ↦ 1) ν.β₀
+      (T.quadB.K, T.quadB.ψ, T.quadB.p) ≤ T.γ :=
+  (retainedTripleSetSourceNorm_mono (S := T.shift.fine) (fun _ ↦ hs.mem_of_mem_enlargement) _
+    (fun _ ↦ zero_le_one) _ _).trans T.source_le
+
 /-- **The source term of run B** (Supplement `prop:two-run-parameter-fields`, the first step of the
 proof): `‖G̃^B(s)𝐉^B‖^B_{1,β₀} ≤ |B_s| γ`, by (T3) at the exponent `β₀`. -/
 theorem IsParameter.normB_force_le (hs : T.IsParameter Yc σ s) :
     T.normB (T.famB.force Yc σ s T.quadB T.quadB.J).val ≤ |ν.Bs| * T.γ := by
-  have hlie := hs.isDefinedAtB.lie
   exact ((T.tripleB Yc σ s hs ν.β₀ (Or.inr rfl)).responseNorm_force_le ν.θ_pos.le
-    (𝔱 := (T.quadB.K, T.quadB.ψ, T.quadB.p))
-    ⟨hlie.2.1, hs.isDefinedAtB.skew, hlie.2.2.1, hlie.2.2.2⟩
-    fun _ ↦ hs.mem_of_mem_enlargement).trans
-      (mul_le_mul_of_nonneg_left T.source_le (abs_nonneg _))
+    hs.isDefinedAtB.lieSource fun _ ↦ id).trans
+      (mul_le_mul_of_nonneg_left hs.sourceNorm_enlargement_le (abs_nonneg _))
 
 end Force
 

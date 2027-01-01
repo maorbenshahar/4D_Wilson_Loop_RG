@@ -18,11 +18,13 @@ formed from the data.  At the bonds based in `S` it is the comparison of the ave
 
 ## Main statements
 
+* `SecondEntryForms.atConfig_eq`: on the whole torus, `atConfig` is `withConfig` applied to the
+  original second entry.
 * `SecondEntryForms.secondEntry_atConfig`: the second entry is unchanged.
 * `SecondEntryForms.secondEntry_add`: the second entry is additive in the forms.
-* `SecondEntryForms.secondEntry_congr_stencil`, `SecondEntryForms.withConfig_p_congr_stencil`: the
-  second entry and the third form `p''` at a bond read the configuration at the bond and at the
-  three backward bonds, the off-diagonal components of `K`, and `ψ` at the two ends of the bond.
+* `SecondEntryForms.secondEntry_congr_stencil`, `SecondEntryForms.withConfig_p_congr_stencil_on`:
+  the second entry and the remainder at an interior bond read the same values of the configuration,
+  `K` and `ψ`. At the bond the second entry also reads `p` and the remainder reads `𝐉`.
 * `ChangeOfBase.Data.comparison_of_local`: the comparison for `U`, `A` and `𝔰`.
 
 ## Implementation notes
@@ -76,6 +78,16 @@ theorem atConfig_p (F : SecondEntryForms N n) (a : ℂ) (U U' : Config N n) :
     (F.atConfig a U U').p =
       F.p + (Ds2 a U F.K - Ds2 a U' F.K) + (D0 a U F.ψ - D0 a U' F.ψ) := rfl
 
+/-- On the whole torus, the forms of Supplement `lem:change-of-base` read at `U'` are obtained by
+reconstructing the remainder at `U'` from the second entry at `U`. Every bond is interior. -/
+theorem atConfig_eq [NeZero n] (F : SecondEntryForms N n) (a : ℂ) (U U' : Config N n) :
+    F.atConfig a U U' = F.withConfig a U' univ (fun b ↦ F.secondEntry a U b.1.1 b.1.2) := by
+  refine SecondEntryForms.ext rfl rfl ?_
+  funext μ x
+  simp only [withConfig_p_of_mem (mem_innerBondsIn_univ (μ, x)), atConfig_p, secondEntry,
+    Pi.add_apply, Pi.sub_apply]
+  abel
+
 /-- **The second entry is the same** (Supplement `lem:change-of-base`): `(K, ψ, p'')` at `U'` has
 the second entry of `(K, ψ, p)` at `U`. -/
 @[simp]
@@ -117,8 +129,24 @@ theorem secondEntry_congr_stencil (hU : U μ x = U' μ x)
     (hp : F.p μ x = F'.p μ x) : F.secondEntry a U μ x = F'.secondEntry a U' μ x := by
   simp only [secondEntry, Pi.add_apply, Ds2_congr_stencil hU' hK, D0_congr_stencil hU hψ hψ', hp]
 
-/-- **The third form `p'' = 𝐉 - D^*_U K - D_U ψ` at one bond of the torus** (Supplement
-`lem:change-of-base`) reads the values which the second entry reads, and `𝐉` at the bond. -/
+/-- At an interior bond of `X`, the remainder `p'' = 𝐉 - D^*_U K - D_U ψ` (Supplement
+`lem:change-of-base`) reads `U`, `K` and `ψ` on the stencil of the second entry and `𝐉` at the bond.
+At every other bond the remainder vanishes. -/
+theorem withConfig_p_congr_stencil_on {X : Finset (Site n)}
+    {J J' : bondsIn X → Matrix (Fin N) (Fin N) ℂ} (hU : U μ x = U' μ x)
+    (hU' : ∀ ν, ν ≠ μ → U ν (x - unit n ν) = U' ν (x - unit n ν))
+    (hK : ∀ ν, ν ≠ μ → F.K ν μ x = F'.K ν μ x ∧
+      F.K ν μ (x - unit n ν) = F'.K ν μ (x - unit n ν))
+    (hψ : F.ψ x = F'.ψ x) (hψ' : F.ψ (x + unit n μ) = F'.ψ (x + unit n μ))
+    (hJ : ∀ hb : (μ, x) ∈ bondsIn X, J ⟨(μ, x), hb⟩ = J' ⟨(μ, x), hb⟩) :
+    (F.withConfig a U X J).p μ x = (F'.withConfig a U' X J').p μ x := by
+  by_cases hb : (μ, x) ∈ innerBondsIn X
+  · simp only [withConfig_p_of_mem hb, hJ (innerBondsIn_subset_bondsIn X hb),
+      Ds2_congr_stencil hU' hK, D0_congr_stencil hU hψ hψ']
+  · simp only [withConfig_p_of_notMem hb]
+
+/-- On the whole torus the remainder `p''` of Supplement `lem:change-of-base` reads the
+configuration `U`, `K` and `ψ` on the stencil of the second entry and `𝐉` at the bond. -/
 theorem withConfig_p_congr_stencil {J J' : bondsIn (univ : Finset (Site n)) →
       Matrix (Fin N) (Fin N) ℂ} (hU : U μ x = U' μ x)
     (hU' : ∀ ν, ν ≠ μ → U ν (x - unit n ν) = U' ν (x - unit n ν))
@@ -126,11 +154,8 @@ theorem withConfig_p_congr_stencil {J J' : bondsIn (univ : Finset (Site n)) →
       F.K ν μ (x - unit n ν) = F'.K ν μ (x - unit n ν))
     (hψ : F.ψ x = F'.ψ x) (hψ' : F.ψ (x + unit n μ) = F'.ψ (x + unit n μ))
     (hJ : ∀ hb : (μ, x) ∈ bondsIn univ, J ⟨(μ, x), hb⟩ = J' ⟨(μ, x), hb⟩) :
-    (F.withConfig a U univ J).p μ x = (F'.withConfig a U' univ J').p μ x := by
-  have hb : (μ, x) ∈ innerBondsIn (univ : Finset (Site n)) :=
-    mem_innerBondsIn.2 fun _ _ ↦ ⟨subset_univ _, subset_univ _⟩
-  refine (withConfig_p_of_mem hb).trans (Eq.trans ?_ (withConfig_p_of_mem hb).symm)
-  rw [hJ, Ds2_congr_stencil hU' hK, D0_congr_stencil hU hψ hψ']
+    (F.withConfig a U univ J).p μ x = (F'.withConfig a U' univ J').p μ x :=
+  withConfig_p_congr_stencil_on hU hU' hK hψ hψ' hJ
 
 end SecondEntryForms
 

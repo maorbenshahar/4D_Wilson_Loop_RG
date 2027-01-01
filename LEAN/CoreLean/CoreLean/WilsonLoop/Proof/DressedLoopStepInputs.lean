@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Proof.AttachedCarry
 public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
+import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 import CoreLean.WilsonLoop.Proof.ComparisonBoxGauge
@@ -14,6 +15,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantConditions
 import CoreLean.WilsonLoop.Proof.ConstituentWord
 import CoreLean.WilsonLoop.Proof.ConstructionFirstRegularCost
 import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.CouplingSums
 import CoreLean.WilsonLoop.Proof.CriticalInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.CrossWrappingRun
@@ -22,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.DilatedBackground
 import CoreLean.WilsonLoop.Proof.DressedInsertionFamily
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
+public import CoreLean.WilsonLoop.Proof.FlatProductionTransfer
 public import CoreLean.WilsonLoop.Proof.FramePolarisation
 import CoreLean.WilsonLoop.Proof.GaugeInsertionDeviation
 import CoreLean.WilsonLoop.Proof.HistoryBackgroundUniform
@@ -55,6 +58,7 @@ import CoreLean.WilsonLoop.Proof.MemberProductionMoves
 public import CoreLean.WilsonLoop.Proof.MemberRadiusRate
 import CoreLean.WilsonLoop.Proof.MarkedWordParity
 import CoreLean.WilsonLoop.Proof.MemberRadiusStopping
+import CoreLean.WilsonLoop.Proof.MovedFamilyDomains
 public import CoreLean.WilsonLoop.Proof.NewGroupTail
 public import CoreLean.WilsonLoop.Proof.NewInsertionDeviation
 public import CoreLean.WilsonLoop.Proof.ProductionReserve
@@ -63,23 +67,28 @@ import CoreLean.WilsonLoop.Proof.OperationSpecies
 import CoreLean.WilsonLoop.Proof.OperationTransportCost
 import CoreLean.WilsonLoop.Proof.OneCarried
 import CoreLean.WilsonLoop.Proof.OrdinarySpecies
+import CoreLean.WilsonLoop.Proof.PreviousBackgroundSmall
 public import CoreLean.WilsonLoop.Proof.RegionAttachment
 public import CoreLean.WilsonLoop.Proof.RegionsOfTerm
 public import CoreLean.WilsonLoop.Proof.RunCauchyRadius
 import CoreLean.WilsonLoop.Proof.RunComparisonNumbers
 import CoreLean.WilsonLoop.Proof.RunFirstRegularCost
 import CoreLean.WilsonLoop.Proof.RunInsertionDeviation
+import CoreLean.WilsonLoop.Proof.RunWordRadius
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
+import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
 import CoreLean.WilsonLoop.Proof.TransportStopping
+import CoreLean.WilsonLoop.Proof.TrivialPairFrameData
 import CoreLean.WilsonLoop.Proof.TrivialPairNumbers
 import CoreLean.WilsonLoop.Proof.TwinBirthLabels
+import CoreLean.WilsonLoop.Proof.WordCurrentRep
 import CoreLean.WilsonLoop.Proof.WordProductionDomain
 
 /-!
@@ -116,6 +125,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_first_family : True := by
   have _ := @TorusStep.HasLevelStepFamilies.cutoff_pos
   have _ := @StepFrame.IsFirstStepFamily.torusTotal_eq
   have _ := @StepFrame.IsFirstStepFamily.familyCoeff_eq_stepCoeff
+  -- The families which `thm:step-density` gives are those of a torus step: read the level
+  -- identity, the coefficient and the limit on the covers at its one choice of constants.
+  have _ := @StepFrame.IsStepFamilies.isFirstStepFamily
+  have _ := @StepFrame.IsStepFamilies.hasLevelStepFamilies
+  have _ := @StepFrame.IsStepFamilies.exists_familyCoeff_eq_stepCoeff
+  have _ := @StepFrame.IsStepFamilies.isReferenceNumbers
+  have _ := @StepFrame.IsStepFamilies.inv_M_le
   trivial
 
 /-- Start at order zero, then recover each step from the preceding orders with its
@@ -155,6 +171,14 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_word_expansion : True := by
   -- moved pairs lie in the production sets of all members for every parameter of
   -- `eq:parameter-expansion`, and the insertions are analytic there, as the expansion asks.
   have _ := @ChainRunSetting.mapsToProduction_and_analyticOnMovedPairs.{0, 0}
+  -- Choose the coupling once for the step radius and `eq:expansion-condition` before
+  -- applying the production neighbourhood bound to the word of `lem:word-expansion`.
+  have _ := @PreCouplingConstants.eventually_mapsToProductionNbhds_of_shift.{0, 0}
+  -- From the production neighbourhoods to the domains of the covariant family and the
+  -- product of the recorded sizes at each parameter of the word (`lem:word-expansion`).
+  have _ := @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le.{0, 0}
+  have _ :=
+    @FullDressedLoopForm.IsFullyDressed.movedPairsMemDomains_and_prod_le_of_noLargeFields.{0, 0}
   trivial
 
 /-- The locality of the field `B'(A)` of a fluctuation (`sec:localisation-expansion`): the
@@ -290,6 +314,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
   -- take the subset version.
   have _ := @StepGroup.tsum_newDeviationCoeff_le.{0}
   have _ := @StepGroup.tsum_newDeviationCoeff_le_of_subset.{0}
+  -- For `eq:tail-clause`, sum the ordinary deviation tags of the output form before adding
+  -- the carried terms. Use `eq:new-tail` with the same size as in `cor:production-bound`,
+  -- in particular the size recorded on `eq:production-space` for the full form.
+  have _ := @DressedLoopForm.summable_and_tsum_tailCoeff_le_of_enhanced.{0}
+  have _ := @FullDressedLoopForm.summable_and_tsum_tailCoeff_le_of_stepGroups.{0}
   trivial
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
@@ -334,6 +363,17 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_species_production : True := by
   have _ := @FullDressedLoopForm.madeSize_bounds_of_max.{0}
   have _ := @FullDressedLoopForm.madeSize_bounds_of_productionSup.{0}
   have _ := @FullDressedLoopForm.tsum_productionWeight_le_madeWeight_le.{0}
+  -- The three bounds of the steps `j ≤ n` for the form of the step `n + 1`, from those of the form
+  -- of the step `n` whose groups it carries (`prop:regrouping`).
+  have _ := @TermGroup.exists_castLE.{0}
+  -- The inclusion is the identity at equal orders and composes along the steps; the step, the
+  -- places and the species of a group are read on the same tagged group.
+  have _ := @TermGroup.castLE_rfl.{0}
+  have _ := @TermGroup.castLE_castLE.{0}
+  have _ := @TermGroup.castLE_fst.{0}
+  have _ := @TermGroup.isMadeAtStep_castLE.{0}
+  have _ := @TermGroup.embeds_castLE.{0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.tsum_productionMadeWeight_le_of_carried.{0}
   trivial
 
 /-- `lem:space-inclusion`: the supremum over a larger set of pairs bounds `‖Y_W‖_{(k)}`, which
@@ -425,9 +465,12 @@ lies in the space of the step by its definition (Core `prop:chain-membership`(i)
 the Cauchy radius of `eq:cauchy-constants` and the background pair on the dependence set are
 taken for the same small `γ`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_background_pairs : True := by
+  have _ := @exists_linear_ofCurrent_rep
   have _ := @smul_stepNbhd
   have _ := @CoreTerm.smul_mem_stepNbhdPoints
   have _ := @ChainRunSetting.exists_ofCurrent_mem_stepNbhd
+  -- [WL] `lem:word-expansion` uses the new background in the units of the preceding step.
+  have _ := @ChainRunSetting.eventually_background_small_at_pred
   have _ := @CoreTerm.ofCurrent_mem_stepNbhdPoints
   have _ := @PreCouplingConstants.eventually_cauchyRadius_and_mem_stepNbhd
   have _ := @PreCouplingConstants.eventually_mem_of_stepNbhd_subset
@@ -656,6 +699,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flat_witness : True := by
   have _ := @FullDressedLoopForm.RegularPartIn.tsum_madeWeight_wrapping_le.{0}
   have _ := @ChainRunSetting.InductiveStepData.exists_noLargeFields
   have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.of_noLargeFields
+  -- The same bounds with any multiplier at most `e^{θ₀(W)}`, `θ₀` the exponent of the flat form,
+  -- and at the new term with the exponent `ν σ(W)/16` of `sec:assembly`.
+  have _ := @FullDressedLoopForm.RegularPartIn.trans.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_crossProductionBound.{0}
+  have _ := @FullDressedLoopForm.RegularPartIn.tsum_mul_madeWeight_le_wrapProductionBound.{0}
+  have _ := @ChainRunSetting.InductiveStepData.HasNewFlatRegularPart.tsum_mul_madeWeight_le
+  -- Hence `thm:inductive-step` asks a new form on the flat terms, and on the others a new form
+  -- with its regular part in one at a flat term, with one choice of the constants for both.
+  have _ := @newLoopFor_iff_flat_and_attached
   trivial
 
 /-- Core `eq:countable` supplies the boundary estimate on the whole stopping label
@@ -680,6 +733,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_term_majorant : True := by
   have _ := @StepFrame.Run.exists_hasTrivialValueBounds
   -- The two numerical bounds at the trivial pair for [WL] `eq:constant-difference`.
   have _ := @StepFrame.IsFor.trivialPair_regular_collection
+  -- The whole record `HasTrivialPairData`, the premise of the values above, for the frame of a
+  -- threshold stage over any reference sequence (`eq:constant-difference`).
+  have _ := @ThresholdStage.hasTrivialPairData_withSeq
   -- Integrate the component bounds for the large-field terms of the run (`eq:term-majorant`).
   have _ := @StepFrame.Run.hasPointwiseMajorant_of_estimates
   have _ := @StepFrame.Run.hasTermMajorants_of_hasPointwiseMajorant
