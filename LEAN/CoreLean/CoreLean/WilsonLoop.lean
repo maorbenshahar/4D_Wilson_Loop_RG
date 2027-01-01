@@ -4229,6 +4229,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 public import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 public import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
+public import CoreLean.WilsonLoop.Core.TwoRunFlatGauge
 public import CoreLean.WilsonLoop.Core.TwoRunGeometry
 public import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 public import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
