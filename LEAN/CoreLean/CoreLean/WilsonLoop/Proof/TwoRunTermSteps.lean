@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
+import CoreLean.WilsonLoop.Proof.HistoryMatching
 import CoreLean.WilsonLoop.Core.InterpolatedOperators
 import CoreLean.WilsonLoop.Core.InterpolatedPotentials
 import CoreLean.WilsonLoop.Core.InterpolatedActivities
@@ -84,8 +85,11 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
   `lem:matched-decomposition` at the scale `e = N + 1` of the unmatched terms
   (`ZeroCouplingSetting.WLConstruction.hasUnshiftedLabels`, whose proof rests on the twin labels,
   `TubeSetting.IsShift.exists_agreeShifted_of_mem_labels_succ`).
+* `exists_eventually_hasHistoryMatching_of_hasDensities`: [WL] `lem:matched-decomposition` for the
+  terms with histories (Supplement `S-def:matched-terms`(iii)), by
+  `ZeroCouplingSetting.WLConstruction.hasHistoryMatching`.
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
-  `prop:stopping-shells`, from the four statements below
+  `prop:stopping-shells`, from the four statements on histories
   (`ZeroCouplingSetting.WLConstruction.HasHistoryPairEstimates.hasPairBounds`).
 
 The other statements are not yet proved.  Their proofs record the proved infrastructure built for
@@ -95,8 +99,6 @@ them, so that the dependency graph shows it until the steps that use it are stat
   `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs` on each pair which is young by
   descent, in common variables (any presentation; the physical one of Supplement
   `S-lem:matched-terms` is the witness in [WL]).
-* `exists_eventually_hasHistoryMatching_of_hasDensities`: [WL] `lem:matched-decomposition` for the
-  terms with histories (Supplement `S-def:matched-terms`(iii)).
 * `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`: [WL] `prop:large-field-weight`
   with the history volumes by descent.
 * `exists_eventually_hasHistoryTermBounds_of_hasDensities`: the bound `eq:term-bound` of [WL]
@@ -116,7 +118,7 @@ them, so that the dependency graph shows it until the steps that use it are stat
   `exists_eventually_hasTwoRunTermBounds_of_hasDensities` (`Proof/RGInduction.lean`): the
   conditions on the constants of the terms which are debts of `WLConstantConditions` are not
   assumed, and `HasDensities` does not state that the regular terms are independent of the torus
-  (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the matching of the two runs uses.  The
+  (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the comparison of regular terms uses. The
   terms are those of the runs as Lean defines them (`Proof/StoppingTermEstimates.lean`,
   implementation notes); the pair bounds divide each run by a constant and keep the constant of
   run B (`Proof/TwoRunTermEstimates.lean`, implementation notes).
@@ -563,20 +565,20 @@ that every construction of [WL] at constants with the conditions of [WL] beyond 
 `γ_♯`, a small `γ` and the densities of the Core has, for `K` large, over every matching of the
 labelled terms of its two runs a matching of the terms grouped by label and history which keeps the
 births and the history volumes by descent and reaches every term of run B which is young at a depth
-`m` with `m + 1 ≤ K'` (`ZeroCouplingSetting.WLConstruction.HasHistoryMatching`). -/
+`m` with `m + 1 ≤ K'` (`ZeroCouplingSetting.WLConstruction.HasHistoryMatching`).
+
+This holds for every construction. The proof does not need `2 ≤ Λ_*`, oddness of `L` or the
+blocking threshold. -/
 theorem exists_eventually_hasHistoryMatching_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
-    (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
-    (hL : blockingThreshold Λstar ≤ L) :
+    (Λstar : ℝ) (L : ℕ) [NeZero L] (_hΛ : 2 ≤ Λstar) (_hOdd : Odd L)
+    (_hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
     ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
       P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
         (·.HasHistoryMatching Λstar) := by
   have := hsimple.neZero
-  -- The matching of the labels, and the histories by descent through the relics.
-  have _ := @exists_eventually_hasMatchedTerms_of_hasDensities
-  have _ := @twoRunInputs_history_descent
-  sorry
+  exact .of_forall fun _ _ _ _ _ _ _ _ ↦ .of_forall fun w _ ↦ w.hasHistoryMatching Λstar
 
 /-- **[WL] `prop:large-field-weight` with the history volumes by descent, for every construction
 with the densities of the Core.**  For a simple group, every `Λ_* ≥ 2` and every odd `L ≥ L₀(Λ_*)`

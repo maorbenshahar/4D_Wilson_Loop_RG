@@ -9,11 +9,15 @@ public import CoreLean.WilsonLoop.Proof.CollarActivity
 import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 import CoreLean.WilsonLoop.Proof.GroupContractionBound
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
+import CoreLean.WilsonLoop.Proof.GroupFamilyWord
 import CoreLean.WilsonLoop.Proof.GroupInsertion
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 import CoreLean.WilsonLoop.Proof.GroupTransportPlaces
@@ -22,7 +26,10 @@ import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -461,6 +468,7 @@ compatible groups. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_compatible_groups : True := by
   have _ := @TermConstituent.groupsCompatible_iff.{0}
   have _ := @TermConstituent.isCompatibleMergeFamily_iff_groupsCompatible.{0}
+  have _ := @StepGroup.IsCompatibleFamily.word_insertion.{0}
   trivial
 
 /-- `prop:regrouping`, the rearrangement: for a validity of the terms local to their groups
@@ -707,8 +715,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_step_scalars : True := by
 /-- Core `lem:operation-seeds`, `eq:r-exponentiation`, Supplement `prop:ensemble-operation`. The
 label of a term of a run and its marks, without those of the first class and without the
 orientations of the untreated components. The label and these marks of a fresh term determine the
-components on which the next operation acts; nothing is claimed here on its kernel or on the sums
-over the terms with a key. -/
+components on which the next operation acts; nothing is claimed here on its kernel. The sums over
+the terms with a key are compared in the group cited last
+(`exists_isFullyDressedLoop_newLoop_inputs_joint_law`), which does not say how the operation
+changes them. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
   have _ := @RunData.retainedKey
   have _ := @StepFrame.operationIndex_eq_retainedMark
@@ -717,6 +727,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
   have _ := @RunData.oldComponents_eq_of_label_eq_of_freshMarks_eq
   have _ := @RunData.fresh_eq_of_retainedKey_eq
   have _ := @IsRunData.oldComponents_retainedMarks
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_joint_law
   trivial
 
 /-! ## Inputs to the inductive step -/
@@ -729,6 +740,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_loop : True := by
   have _ := @ChainRunSetting.retainedKey_fst
   have _ := @ChainRunSetting.isSummedEndpointFamily_zero
   have _ := @ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_label
+  have _ := @ChainRunSetting.IsSummedEndpointFamily.sameKeyLaw
   have _ := @exists_summedLoopFor
   trivial
 
@@ -775,10 +787,15 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_loop
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_bound
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_chain_tori
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_observable
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
