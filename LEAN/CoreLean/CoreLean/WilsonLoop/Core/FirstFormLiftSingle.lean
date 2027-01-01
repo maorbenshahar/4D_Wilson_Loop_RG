@@ -11,6 +11,7 @@ import CoreLean.WilsonLoop.Core.StraightLiftComplement
 import CoreLean.WilsonLoop.Core.StraightLiftLocality
 import CoreLean.WilsonLoop.Core.StraightLiftPerturbation
 import CoreLean.WilsonLoop.Core.TwoLatticeProducts
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 
 /-!
 # The torus lift of a form at one bond — right inverse, mass and values
@@ -52,21 +53,6 @@ variable {N h m k : ℕ}
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "toA" => nn_succ_succ h m k 0
-
-/-- The transpose `𝓛ᵀ` in the pairings of the two lattices with the spacings `b` and `L b`
-(Supplement `def:two-local-sequences`). -/
-theorem pairForm1_firstFormLift (b : ℂ) (U : Config N (nn h m (k + 1) 0))
-    (X : Form1 N (nn h m k 0)) (g : Form1 N (nn h m (k + 1) 0)) :
-    pairForm1 b (firstFormLift U X) g =
-      pairForm1 ((((2 * h + 1 : ℕ) : ℝ) : ℂ) * b) X (firstFormLiftT U g) := by
-  have hpow {n : ℕ} [NeZero n] (a : ℂ) (A A' : Form1 N n) :
-      pairForm1 (a * b) A A' = b ^ 4 * pairForm1 a A A' := by
-    simp only [pairForm1_apply', wpair_apply, mul_sum, mul_pow]
-    exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
-  have h₁ : pairForm1 1 (firstFormLift U X) g =
-      pairForm1 (((2 * h + 1 : ℕ) : ℝ) : ℂ) X (firstFormLiftT U g) := by
-    rw [pairForm1_symm, pairForm1_symm _ X, firstFormLiftT, transpose_spec]
-  rw [hpow, ← h₁, ← hpow, one_mul]
 
 /-- A form at one bond, read on the same lattice as one of run A. -/
 theorem castₗ_single1 (μ : Fin 4) (y : Site (nn h m (k + 1) 1)) (Z : Mat) :
@@ -176,7 +162,8 @@ theorem exists_mass_firstFormLift_single1_le (N h : ℕ) [NeZero N] :
       (firstFormLift U (single1 μ (y.cast (nn_succ_succ h m k 0)) Z)) g =
       (((2 * h + 1 : ℕ) : ℝ) : ℂ) ^ 4 *
         ntr (Z * firstFormLiftT U g μ (y.cast (nn_succ_succ h m k 0))) := by
-    rw [Complex.ofReal_one, pairForm1_firstFormLift, mul_one, pairForm1_single1]
+    rw [Complex.ofReal_one, pairForm1_symm, ← pairForm1_firstFormLiftT, one_mul, pairForm1_symm,
+      pairForm1_single1, Complex.ofReal_natCast]
   rw [one_pow, one_mul, hpair, norm_mul, norm_pow, Complex.norm_real,
     Real.norm_of_nonneg (Nat.cast_nonneg _)] at hle
   refine hle.trans ?_

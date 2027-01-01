@@ -14,7 +14,9 @@ import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunMassBounds
 import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
+import CoreLean.WilsonLoop.Core.TwoRunQuadraticPairing
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
 
 /-!
 # The transposes of the derivatives of the two linearising maps
@@ -38,8 +40,10 @@ shifted argument `A''`.  This file proves the bound for `𝖣`:
 
 ## Implementation notes
 
-* The function `η` lives on the rows of run A.  A function on all rows of run B is not covered: the
-  rows of `Z^B(σ)` which are not in `Z^A(σ)` have no counterpart in run A.
+* The function `η` lives on the rows of run A and is carried to run B by `rowsAT`.  The source has
+  one set `Z(σ)` for the two runs.  In Lean each run has its own, and their rows correspond one to
+  one by `layerBond`, since the cubes of the two runs do (not proved here); so every function on the
+  rows of run B is of this form.
 * As in the source, the identity `eq:two-run-linearising` is differentiated in the direction `𝓛δ` of
   a form `δ` of run A.  The source then transposes the factors and bounds them by the decay of their
   kernels, with Cauchy's formula for the derivative of `e_T`.  Here `δ` is carried by one bond, and
@@ -80,7 +84,7 @@ variable {T : SeqDom} {m n : ℕ} {κ : ℝ} {E : ParameterFamilies T hG m n κ}
 theorem fderiv_linearise_apply_eq_zero (hE : E.HasWalkTerms) (hL : 12 ≤ T.L)
     (hZ : ∀ μ x, averageBonds (ZSigma E.hD m n Yc σ) μ x → Z μ x = 0) :
     fderiv ℂ (E.linearise Yc σ s Φ) X Z = 0 := by
-  rw [fderiv_apply_congr_of_line (Z' := 0) fun τ ↦ linearise_congr_of_support hE hL
+  rw [fderiv_apply_congr_of_line (w := 0) fun τ ↦ linearise_congr_of_support hE hL
     ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ fun b e he ↦ ?_, map_zero]
   rw [Pi.add_apply, Pi.add_apply, Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply,
     hZ _ _ (averageBonds_of_mem b he), smul_zero, smul_zero]
@@ -177,15 +181,7 @@ theorem landauValueNorm_constraintTranspose_sub_le (hs : T.IsParameter Yc σ s)
         wpair (fun c : retainedTripleSetRows (S := T.A) (T.zA Yc σ) ↦ (c.val.ac : ℂ) ^ 4) η
           (T.rowsA Yc σ (FB (firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
             (single1 i x (g default))))) := by
-      have hL : (((2 * hS T.A + 1 : ℕ) : ℝ) : ℂ) * aC T.shift.fine = aC T.A := by
-        rw [← L_eq T.A]
-        exact_mod_cast congrArg Complex.ofReal T.shift.a0_eq_mul_a0_fine.symm
-      have h₀ := pairForm1_firstFormLift (h := hS T.A) (m := T.A.mT) (k := T.A.k)
-        (aC T.shift.fine) T.quadB.U (single1 i x (g default))
-          (retainedTripleSetConstraintTranspose (S := T.shift.fine) (T.zB Yc σ) FB
-            (T.rowsAT Yc σ η))
-      rw [hL] at h₀
-      refine h₀.symm.trans ((pairForm1_symm _ _ _).trans ?_)
+      refine (pairForm1_symm _ _ _).trans ((T.pairForm1_firstFormLiftT _ _).trans ?_)
       exact (ParameterFamilies.pairForm1_constraintTranspose (T := T.shift.fine) FB _ _).trans
         (wpair_rowsAT hs η _)
     have h₂ : (a0 T.A : ℂ) ^ 4 * ntr (V i x * g default) =

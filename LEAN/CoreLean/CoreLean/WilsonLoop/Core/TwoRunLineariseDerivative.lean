@@ -4,7 +4,6 @@ public import CoreLean.WilsonLoop.Core.FormMass
 public import CoreLean.WilsonLoop.Core.TwoRunAdmissibleCurvature
 public import CoreLean.WilsonLoop.Core.TwoRunFields
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
-public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 import CoreLean.BlockFormBumpEntries
 import CoreLean.CubeRepCharts
 import CoreLean.WalkConstrLocal
@@ -19,6 +18,7 @@ import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
 
 /-!
 # The derivatives of the two linearising maps at corresponding fields
@@ -31,7 +31,6 @@ that of `W`.
 ## Main definitions
 
 * `averageBonds`: the fine bonds which the averages at the rows of a set read.
-* `Form1.cutOffL`: the cut-off of a form as a continuous linear map.
 * `TwoRunStep.rowAverageA`: the average `Q^A` at the rows of `Z^A(σ)`, as a continuous linear map.
 
 ## Main statements
@@ -74,44 +73,7 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "lg" => fun W : (Matrix (Fin N) (Fin N) ℂ)ˣ ↦ LogM (W : Matrix (Fin N) (Fin N) ℂ)
 
-/-! ### Maps which read a form through a linear map -/
-
-/-- The cut-off of a form to a set of bonds, as a continuous linear map (Core `def:norms`(i)). -/
-def Form1.cutOffL {n : ℕ} [NeZero n] (P : Fin 4 → Site n → Prop) :
-    Form1 N n →L[ℂ] Form1 N n :=
-  LinearMap.toContinuousLinearMap
-    { toFun := Form1.cutOff P
-      map_add' := fun A B ↦ by
-        funext μ x
-        by_cases h : P μ x
-        · simp only [Pi.add_apply, Form1.cutOff_apply_of_mem h]
-        · simp only [Pi.add_apply, Form1.cutOff_apply_of_notMem h, add_zero]
-      map_smul' := fun c A ↦ by
-        funext μ x
-        by_cases h : P μ x
-        · simp only [Pi.smul_apply, Form1.cutOff_apply_of_mem h, RingHom.id_apply]
-        · simp only [Pi.smul_apply, Form1.cutOff_apply_of_notMem h, smul_zero] }
-
-theorem Form1.cutOffL_apply {n : ℕ} [NeZero n] (P : Fin 4 → Site n → Prop) (A : Form1 N n) :
-    Form1.cutOffL P A = Form1.cutOff P A := rfl
-
-theorem Form1.mass_cutOff_le {n : ℕ} [NeZero n] (P : Fin 4 → Site n → Prop) (A : Form1 N n) :
-    Form1.mass (Form1.cutOff P A) ≤ Form1.mass A :=
-  Form1.mass_mono fun μ x ↦ by
-    by_cases h : P μ x
-    · rw [Form1.cutOff_apply_of_mem h]
-    · rw [Form1.cutOff_apply_of_notMem h, norm_zero]
-      exact norm_nonneg _
-
-/-- The derivative of a map which reads its argument through a linear map `L`. -/
-theorem fderiv_apply_of_comp_eq {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    [NormedAddCommGroup F] [NormedSpace ℂ F] {f : E → F} (L : E →L[ℂ] E) (hf : ∀ X, f (L X) = f X)
-    {X : E} (hd : DifferentiableAt ℂ f (L X)) (Z : E) :
-    fderiv ℂ f X Z = fderiv ℂ f (L X) (L Z) := by
-  have h : HasFDerivAt (fun X ↦ f (L X)) ((fderiv ℂ f (L X)).comp L) X :=
-    hd.hasFDerivAt.comp X L.hasFDerivAt
-  rw [funext hf] at h
-  rw [h.fderiv, ContinuousLinearMap.comp_apply]
+/-! ### The values of a derivative, and the bonds of the averages -/
 
 /-- The derivative of a map with values in `𝔤ᶜ` has values in `𝔤ᶜ`. -/
 theorem fderiv_apply_mem_lieC {G : GaugeGroup N} (hG : G.LieInput) {E ι : Type*}

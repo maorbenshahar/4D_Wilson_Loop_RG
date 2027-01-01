@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFirstAverageRegion
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunLiftPairing
 import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
 
 /-!
 # The factors of the derivatives of the two linearising maps, in the sums of the norms
@@ -27,8 +28,6 @@ bounds for the operators which enter the derivative of Supplement `eq:two-run-li
 * `TwoRunStep.exists_mass_lift_le`: the lifts `H^B(s)` and `H^A(s)`.
 * `TwoRunStep.exists_mass_lift_sub_le`: the defect `Q₁H^B(s) - H^A(s)`, with the factor `ε_n`.
 * `TwoRunStep.exists_sum_norm_Qseq_quadA_le`: the average `Q^A` to the rows of `Z(σ)`.
-* `fderiv_apply_congr_of_line`: a derivative is the same in two directions if the map is the same on
-  the two lines.
 * `TwoRunStep.exists_mass_cutOff_fderiv_firstRemainder_le`: the derivative of the remainder `r₁`,
   with the factor `a₀/a_n`.
 
@@ -340,16 +339,6 @@ theorem exists_sum_norm_Qseq_quadA_le (hGc : IsClosed G.mats) :
         gcongr
     _ = _ := by ring
 
-/-- A derivative is the same in two directions if the map is the same on the two lines. -/
-theorem _root_.CoreLean.fderiv_apply_congr_of_line {E F : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F] {f : E → F} {X Z Z' : E}
-    (h : ∀ τ : ℂ, f (X + τ • Z) = f (X + τ • Z')) : fderiv ℂ f X Z = fderiv ℂ f X Z' := by
-  by_cases hd : DifferentiableAt ℂ f X
-  · rw [← hd.lineDeriv_eq_fderiv, ← hd.lineDeriv_eq_fderiv]
-    exact congrArg (fun f : ℂ → F ↦ deriv f 0) (funext h)
-  · rw [fderiv_zero_of_not_differentiableAt hd]
-    rfl
-
 omit [NeZero N] in
 /-- The derivative of the remainder at a bond reads the direction on the box of the bond (Core
 `prop:relative-average`(i)). -/
@@ -376,6 +365,28 @@ theorem _root_.CoreLean.MultiscaleAverages.card_boxBond_le {h m k : ℕ} (μ ρ 
   rw [mem_insert, mem_singleton]
   exact (blockIndex_of_inBoxB (Nat.succ_pos k) (mem_filter.1 hy).2.1).imp Eq.symm
     fun e ↦ eq_sub_of_add_eq e.symm
+
+omit [NeZero N] in
+/-- The sums of the norms of a form over the boxes of the bonds of a given direction add up to at
+most twice the whole sum (Core `prop:relative-average`(i)). -/
+theorem _root_.CoreLean.MultiscaleAverages.sum_mass_cutOff_boxBond_le {h m k : ℕ} (μ : Fin 4)
+    (ζ : Form1 N (nn h m (k + 1) 0)) :
+    ∑ y : Site (nn h m (k + 1) 1),
+      Form1.mass (Form1.cutOff (BoxBond (up h m (k + 1) 0 y) h μ) ζ) ≤ 2 * Form1.mass ζ := by
+  classical
+  have e (y : Site (nn h m (k + 1) 1)) (ρ z) :
+      ‖Form1.cutOff (BoxBond (up h m (k + 1) 0 y) h μ) ζ ρ z‖ =
+        if BoxBond (up h m (k + 1) 0 y) h μ ρ z then ‖ζ ρ z‖ else 0 := by
+    split_ifs with hz
+    · rw [Form1.cutOff_apply_of_mem hz]
+    · rw [Form1.cutOff_apply_of_notMem hz, norm_zero]
+  simp only [Form1.mass, e]
+  rw [sum_comm, mul_sum]
+  refine sum_le_sum fun ρ _ ↦ ?_
+  rw [sum_comm, mul_sum]
+  refine sum_le_sum fun z _ ↦ ?_
+  rw [← sum_filter, sum_const, nsmul_eq_mul]
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_boxBond_le μ ρ z) (norm_nonneg _)
 
 open scoped Classical in
 variable (hG ν) in
@@ -421,32 +432,15 @@ theorem exists_mass_cutOff_fderiv_firstRemainder_le (hGc : IsClosed G.mats) :
       ‖Form1.cutOff P (fun μ x ↦ fderiv ℂ (fun W ↦ firstRemainder (h := hS T.A) (m := T.A.mT)
         (k := T.A.k) T.quadB.U (a0 T.shift.fine) W μ x) X ζ) μ
           (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))‖ ≤
-        K * ∑ ρ, ∑ z, if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ ρ z
-          then ‖ζ ρ z‖ else 0 := by
-    have hnn : 0 ≤ ∑ ρ, ∑ z, if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ ρ z
-        then ‖ζ ρ z‖ else 0 := sum_nonneg fun ρ _ ↦ sum_nonneg fun z _ ↦ by split_ifs <;> positivity
+        K * Form1.mass
+          (Form1.cutOff (BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ) ζ) := by
     by_cases hy : P μ (y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0))
     swap
     · rw [Form1.cutOff_apply_of_notMem hy, norm_zero]
-      exact mul_nonneg hK hnn
+      exact mul_nonneg hK (Form1.mass_nonneg _)
     have hM := H T hT X hX μ y (hP μ y hy)
     let ζ' : Form1 N (nn (hS T.A) T.A.mT (T.A.k + 1) 0) :=
       Form1.cutOff (BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ) ζ
-    have hζ' : ‖ζ'‖ ≤ ∑ ρ, ∑ z, if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ ρ z
-        then ‖ζ ρ z‖ else 0 := by
-      refine (pi_norm_le_iff_of_nonneg hnn).2 fun ρ ↦ (pi_norm_le_iff_of_nonneg hnn).2 fun z ↦ ?_
-      have e : ‖ζ' ρ z‖ = if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ ρ z
-          then ‖ζ ρ z‖ else 0 := by
-        split_ifs with hz
-        · exact congrArg norm (Form1.cutOff_apply_of_mem hz)
-        · exact (congrArg norm (Form1.cutOff_apply_of_notMem hz)).trans norm_zero
-      rw [e]
-      refine (single_le_sum (f := fun z ↦ if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y)
-        (hS T.A) μ ρ z then ‖ζ ρ z‖ else 0) (fun z _ ↦ by split_ifs <;> positivity)
-          (mem_univ z)).trans ?_
-      exact single_le_sum (f := fun ρ ↦ ∑ z, if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y)
-        (hS T.A) μ ρ z then ‖ζ ρ z‖ else 0) (fun ρ _ ↦ sum_nonneg fun z _ ↦ by
-          split_ifs <;> positivity) (mem_univ ρ)
     rw [Form1.cutOff_apply_of_mem hy]
     refine (congrArg norm (fderiv_firstRemainder_apply_congr (ζ' := ζ')
       fun ρ z hz ↦ (Form1.cutOff_apply_of_mem hz).symm)).trans_le ?_
@@ -459,17 +453,9 @@ theorem exists_mass_cutOff_fderiv_firstRemainder_le (hGc : IsClosed G.mats) :
       calc C * (a0 T.A / T.spacing) * (T.spacing * ‖X‖) * (T.spacing * ‖ζ'‖)
           ≤ C * (a0 T.A / T.spacing) * r * (T.spacing * ‖ζ'‖) := by gcongr
         _ = T.spacing * (K * ‖ζ'‖) := by simp only [K]; ring
-    exact (le_of_mul_le_mul_left h₁ ht).trans (mul_le_mul_of_nonneg_left hζ' hK)
+    exact (le_of_mul_le_mul_left h₁ ht).trans
+      (mul_le_mul_of_nonneg_left (Form1.norm_le_mass ζ') hK)
   -- The sum over the bonds of run A.
-  have hcount (μ : Fin 4) : ∑ y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1), ∑ ρ, ∑ z,
-      (if BoxBond (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (hS T.A) μ ρ z then ‖ζ ρ z‖ else 0) ≤
-        2 * Form1.mass ζ := by
-    rw [sum_comm, Form1.mass, mul_sum]
-    refine sum_le_sum fun ρ _ ↦ ?_
-    rw [sum_comm, mul_sum]
-    refine sum_le_sum fun z _ ↦ ?_
-    rw [← sum_filter, sum_const, nsmul_eq_mul]
-    exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_boxBond_le μ ρ z) (norm_nonneg _)
   have hmass : Form1.mass (Form1.cutOff P fun μ x ↦ fderiv ℂ (fun W ↦ firstRemainder
       (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U (a0 T.shift.fine) W μ x) X ζ) ≤
         8 * K * Form1.mass ζ := by
@@ -481,7 +467,7 @@ theorem exists_mass_cutOff_fderiv_firstRemainder_le (hGc : IsClosed G.mats) :
               Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)⟩]
           refine (sum_le_sum fun y _ ↦ hbond μ y).trans ?_
           rw [← mul_sum]
-          exact mul_le_mul_of_nonneg_left (hcount μ) hK
+          exact mul_le_mul_of_nonneg_left (sum_mass_cutOff_boxBond_le μ ζ) hK
       _ = 8 * K * Form1.mass ζ := by
           rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; push_cast; ring
   refine (mul_le_mul_of_nonneg_left hmass (by positivity)).trans_eq ?_

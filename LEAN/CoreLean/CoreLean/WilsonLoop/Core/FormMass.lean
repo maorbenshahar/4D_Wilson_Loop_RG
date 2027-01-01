@@ -2,6 +2,7 @@ module
 
 public import CoreLean.ConcretePairing
 public import CoreLean.Norms
+public import CoreLean.WilsonLoop.Lattice.Form1CutOff
 import CoreLean.OpNorm
 import CoreLean.RetainedUnitCurrent
 import CoreLean.SchurII
@@ -17,12 +18,14 @@ to the operators, and not to their transposes, in Supplement `prop:two-run-gradi
 ## Main definitions
 
 * `Form1.mass`: the sum of the norms of the values of a one-form.
+* `Form1.cutOffL`: the cut-off of a form to a set of bonds, as a continuous linear map.
 
 ## Main statements
 
 * `exists_sum_norm_le_wpair`, `Form1.exists_mass_le_pairForm1`: a function with values of norm at
   most `1` which tests the sum of the norms.
 * `norm_wpair_le_sum`, `Form1.norm_pairForm1_le_mass`: the converse bounds.
+* `Form1.mass_cutOff_le`, `Form1.norm_le_mass`: the cut-off, and the supremum of the values.
 
 ## References
 
@@ -107,6 +110,42 @@ theorem mass_add_le (A B : Form1 N n) : mass (A + B) ≤ mass A + mass B := by
 
 theorem mass_sub_le (A B : Form1 N n) : mass (A - B) ≤ mass A + mass B := by
   simpa only [sub_eq_add_neg, mass_neg] using mass_add_le A (-B)
+
+/-- The supremum of the values is at most the sum of their norms. -/
+theorem norm_le_mass (A : Form1 N n) : ‖A‖ ≤ mass A := by
+  refine (pi_norm_le_iff_of_nonneg (mass_nonneg A)).2 fun μ ↦
+    (pi_norm_le_iff_of_nonneg (mass_nonneg A)).2 fun x ↦ ?_
+  exact (single_le_sum (f := fun x ↦ ‖A μ x‖) (fun _ _ ↦ norm_nonneg _) (mem_univ x)).trans
+    (single_le_sum (f := fun μ ↦ ∑ x, ‖A μ x‖) (fun _ _ ↦ sum_nonneg fun _ _ ↦ norm_nonneg _)
+      (mem_univ μ))
+
+/-- The cut-off of a form to a set of bonds, as a continuous linear map (Core `def:norms`(i)). -/
+def cutOffL (P : Fin 4 → Site n → Prop) : Form1 N n →L[ℂ] Form1 N n :=
+  LinearMap.toContinuousLinearMap
+    { toFun := cutOff P
+      map_add' := fun A B ↦ by
+        funext μ x
+        by_cases h : P μ x
+        · simp only [Pi.add_apply, cutOff_apply_of_mem h]
+        · simp only [Pi.add_apply, cutOff_apply_of_notMem h, add_zero]
+      map_smul' := fun c A ↦ by
+        funext μ x
+        by_cases h : P μ x
+        · simp only [Pi.smul_apply, cutOff_apply_of_mem h, RingHom.id_apply]
+        · simp only [Pi.smul_apply, cutOff_apply_of_notMem h, smul_zero] }
+
+@[simp]
+theorem cutOffL_apply (P : Fin 4 → Site n → Prop) (A : Form1 N n) :
+    cutOffL P A = cutOff P A := rfl
+
+/-- The cut-off does not increase the sum of the norms. -/
+theorem mass_cutOff_le (P : Fin 4 → Site n → Prop) (A : Form1 N n) :
+    mass (cutOff P A) ≤ mass A :=
+  mass_mono fun μ x ↦ by
+    by_cases h : P μ x
+    · rw [cutOff_apply_of_mem h]
+    · rw [cutOff_apply_of_notMem h, norm_zero]
+      exact norm_nonneg _
 
 /-- **A test form for the sum of the norms** (Core `eq:linearising-transposes`). -/
 theorem exists_mass_le_pairForm1 [NeZero N] {a : ℝ} (ha : 0 ≤ a) (A : Form1 N n) :
