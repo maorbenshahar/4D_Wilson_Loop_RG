@@ -174,6 +174,100 @@ variable {u : CoreTerm C G (k + 1)} {F : DressedLoopForm t γ (d := d)}
   {pack : StepGroup u.label.ord_le F Z → TermGroup C γ u.label.ord_le}
   {tag : StepGroup u.label.ord_le F Z → ℕ}
 
+/-- [WL] `cor:production-bound` with the extra exponential for `r ≤ 7/16` at a cube or
+traversal of the step loops. The cube estimate and coverage by ordinary step groups are
+assumed here (expected from `thm:size-bound` and `def:groups-of-step`). For each tag in `P`,
+one preimage `A` made at `p` must satisfy both the upper bound on `θ` and the estimate on
+the recorded size (`eq:production-space`) with its own majorant `B A`. The size estimate
+is assumed here (expected from `cor:production-bound`). -/
+theorem tsum_productionMadeWeight_stepGroups_le_of_witness [Finite κ]
+    {p : (κ × ℕ) ⊕ (C.pi (k + 1) u.label.ord_le).Idx} {P : Set (TermGroup C γ u.label.ord_le)}
+    {B : StepGroup u.label.ord_le F Z → ℝ} {R r : ℝ}
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ q) (hr : r ≤ 7 / 16)
+    (hpack : ∀ A, pack A = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup (tag A) C.M⟩)
+    (hcov : ∀ W ∈ P, ∃ A, A.IsMadeAt p ∧ pack A = W ∧
+      H.θ W ≤ c.ν * W.2.size / 16 ∧
+      H.madeSize W ≤ ENNReal.ofReal (3 * Real.exp (c.ν * W.2.size) * B A))
+    (hB : StepGroup.SizeBound c.ν (extentRate c.ν Λ) R B) :
+    ∑' W, P.indicator
+      (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionMadeWeight c W) W ≤
+        ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
+  let T := {A : StepGroup u.label.ord_le F Z |
+    H.θ (pack A) ≤ c.ν * A.toInsertionGroup.size C.M / 16 ∧
+    H.madeSize (pack A) ≤
+      ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)}
+  refine DressedLoopForm.tsum_taggedProduction_le_of_surjOn (p := p) (pack := pack) (T := T)
+    (θ := fun A ↦ H.θ (pack A)) (S := fun A ↦ H.madeSize (pack A)) hγ hr ?_ hB
+    (fun _ _ hA ↦ hA.1) (fun _ _ hA ↦ hA.2) ?_
+  · intro W hW
+    obtain ⟨A, hA, rfl, hbounds⟩ := hcov W hW
+    have hsize : (pack A).2.size = A.toInsertionGroup.size C.M := by rw [hpack A]; rfl
+    rw [hsize] at hbounds
+    exact ⟨A, ⟨hA, hbounds⟩, rfl⟩
+  · intro A _ _
+    rw [H.productionMadeWeight_eq]
+    exact (DressedLoopForm.weightedSize_toTaggedGroup H.toDressedLoopForm c r A _ (hpack A)).le
+
+/-- [WL] `prop:new-deviation`, `eq:new-tail`. The real tail coefficients on `P` are summable
+and obey the tail bound at every threshold. Assume `1 ≤ Λ`, `exp ν ≤ 2`, nonnegative `x`
+and `b`, step loops, a dressed input and connected input polymers for `lem:group-covering`(iv).
+As in the production sum, assume the cube estimate and one ordinary step group satisfying
+both bounds per tag (`thm:size-bound`, `def:groups-of-step`, `cor:production-bound`).
+The budget comparison is assumed here (expected from `cor:production-bound`), as are the
+coefficient bounds on `P` with the same recorded size (expected from `prop:new-deviation`). -/
+theorem summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness [Fintype κ]
+    {π : ∀ i, UnitaryRep G (d i)}
+    {d₀ : DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {B : StepGroup u.label.ord_le F Z → ℝ}
+    {R x b : ℝ} {P : Set (TermGroup C γ u.label.ord_le)}
+    (hΛ : 1 ≤ Λ) (hν : Real.exp c.ν ≤ 2) (hx : 0 ≤ x) (hb : 0 ≤ b)
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m h ℓ Λ q) (hF : F.IsDressed π c d₀ a hG)
+    (hZ : ∀ X ∈ Z, Cubes.IsConn X)
+    (hpack : ∀ A, pack A = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup (tag A) C.M⟩)
+    (hcov : ∀ W ∈ P, ∃ A, A.IsMadeAt (.inl p) ∧ pack A = W ∧
+      H.θ W ≤ c.ν * W.2.size / 16 ∧
+      H.madeSize W ≤ ENNReal.ofReal (3 * Real.exp (c.ν * W.2.size) * B A))
+    (hB : StepGroup.SizeBound c.ν (extentRate c.ν Λ) R B)
+    (hR : 6 * Real.exp (2 * c.ν) / c.ν * R ≤ 2 * b)
+    (hcoeff : ∀ W ∈ P, 0 ≤ H.perInsertionCoeff W ∧
+      ENNReal.ofReal (H.perInsertionCoeff W) ≤
+        ENNReal.ofReal (x * Real.exp (H.θ W)) * H.madeSize W) :
+    Summable (P.indicator (H.tailCoeff c)) ∧
+    ∀ r : ℕ, (∑' W, {W | W ∈ P ∧ r ≤ W.stepReachIndex (C.L ^ (k + 1)) p}.indicator
+      (H.tailCoeff c) W) ≤ 4 * x * b * (C.L : ℝ) ^ (2 * (k + 1)) * tailSum c.tailRate r := by
+  refine DressedLoopForm.summable_and_tsum_tailCoeff_le_of_enhanced c H.toDressedLoopForm
+    H.madeSize p P x b hΛ hν hx hb ?_ ?_
+  · intro W hW
+    obtain ⟨A, hA, rfl, -⟩ := hcov W hW
+    have hc := hcoeff _ hW
+    rw [hpack A] at hc ⊢
+    exact ⟨⟨rfl, hA.2⟩, A.isTouchConn_domain hF hZ hγ,
+      A.toInsertionGroup.card_domain_le_size C.M, hc⟩
+  · simp_rw [← H.productionMadeWeight_eq c]
+    exact (tsum_productionMadeWeight_stepGroups_le_of_witness hγ le_rfl hpack hcov hB).trans
+      (ENNReal.ofReal_le_ofReal hR)
+
+/-- For [WL] `cor:production-bound`, estimates on every preimage made at `p` apply in
+particular to the witness supplied by coverage. -/
+private theorem exists_production_witness_of_forall [Finite κ]
+    {p : (κ × ℕ) ⊕ (C.pi (k + 1) u.label.ord_le).Idx} {P : Set (TermGroup C γ u.label.ord_le)}
+    {B : StepGroup u.label.ord_le F Z → ℝ}
+    (hpack : ∀ A, pack A = ⟨Fin.last k, A.toInsertionGroup.toTaggedGroup (tag A) C.M⟩)
+    (hcov : ∀ W ∈ P, ∃ A, A.IsMadeAt p ∧ pack A = W)
+    (hθ : ∀ A, A.IsMadeAt p → pack A ∈ P →
+      H.θ (pack A) ≤ c.ν * A.toInsertionGroup.size C.M / 16)
+    (hS : ∀ A, A.IsMadeAt p → pack A ∈ P →
+      H.madeSize (pack A) ≤
+        ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M) * B A)) :
+    ∀ W ∈ P, ∃ A, A.IsMadeAt p ∧ pack A = W ∧
+      H.θ W ≤ c.ν * W.2.size / 16 ∧
+      H.madeSize W ≤ ENNReal.ofReal (3 * Real.exp (c.ν * W.2.size) * B A) := by
+  intro W hW
+  obtain ⟨A, hA, rfl⟩ := hcov W hW
+  refine ⟨A, hA, rfl, ?_⟩
+  have hbounds := And.intro (hθ A hA hW) (hS A hA hW)
+  rw [hpack A] at hbounds ⊢
+  exact hbounds
+
 /-- [WL] `cor:production-bound` for a selected family of ordinary tags, using the size
 recorded at production (`eq:production-space`). Assumed here are the coverage of the
 family (`def:groups-of-step`), the cube estimate (`thm:size-bound`) and the bounds on the
@@ -194,11 +288,8 @@ theorem tsum_productionMadeWeight_stepGroups_le [Finite κ]
     ∑' W, P.indicator
       (fun W ↦ ENNReal.ofReal (Real.exp (r * c.ν * W.2.size)) * H.productionMadeWeight c W) W ≤
         ENNReal.ofReal (6 * Real.exp (2 * c.ν) / c.ν * R) := by
-  refine DressedLoopForm.tsum_taggedProduction_le (θ := fun A ↦ H.θ (pack A))
-    (S := fun A ↦ H.madeSize (pack A)) hγ hr hcov hB hθ hS ?_
-  intro A _ _
-  rw [H.productionMadeWeight_eq]
-  exact (DressedLoopForm.weightedSize_toTaggedGroup H.toDressedLoopForm c r A _ (hpack A)).le
+  exact tsum_productionMadeWeight_stepGroups_le_of_witness hγ hr hpack
+    (exists_production_witness_of_forall hpack hcov hθ hS) hB
 
 /-- [WL] `eq:new-tail` for the ordinary groups of the proposed form, with `S` read at
 production (`eq:production-space`). Take `P` to be the made deviation groups at `p`
@@ -230,17 +321,8 @@ theorem summable_and_tsum_tailCoeff_le_of_stepGroups [Fintype κ] {π : ∀ i, U
     Summable (P.indicator (H.tailCoeff c)) ∧
     ∀ r : ℕ, (∑' W, {W | W ∈ P ∧ r ≤ W.stepReachIndex (C.L ^ (k + 1)) p}.indicator
       (H.tailCoeff c) W) ≤ 4 * x * b * (C.L : ℝ) ^ (2 * (k + 1)) * tailSum c.tailRate r := by
-  refine DressedLoopForm.summable_and_tsum_tailCoeff_le_of_enhanced c H.toDressedLoopForm
-    H.madeSize p P x b hΛ hν hx hb ?_ ?_
-  · intro W hW
-    obtain ⟨A, hA, rfl⟩ := hcov W hW
-    have hc := hcoeff _ hW
-    rw [hpack A] at hc ⊢
-    exact ⟨⟨rfl, hA.2⟩, A.isTouchConn_domain hF hZ hγ,
-      A.toInsertionGroup.card_domain_le_size C.M, hc⟩
-  · simp_rw [← H.productionMadeWeight_eq c]
-    exact (tsum_productionMadeWeight_stepGroups_le hγ le_rfl hpack hcov hB hθ hS).trans
-      (ENNReal.ofReal_le_ofReal hR)
+  exact summable_and_tsum_tailCoeff_le_of_stepGroups_of_witness hΛ hν hx hb hγ hF hZ hpack
+    (exists_production_witness_of_forall hpack hcov hθ hS) hB hR hcoeff
 
 end FullDressedLoopForm
 
