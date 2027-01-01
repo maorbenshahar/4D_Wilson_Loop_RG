@@ -238,7 +238,6 @@ theorem HasHistoryMassBound.hasHistoryWeightBound
 sum over the labelled terms `ℓ ≠ ℓ₀`; from `HasHistoryMassBound.hasHistoryWeightBound`. -/
 theorem HasLargeFieldMassBound.tsum_indicator_le
     (h : S.HasLargeFieldMassBound 𝔇 β x n hn Bh c) (h1 : 1 ≤ n)
-    (_hconf : ∀ ℓ : (S.historyDensity 𝔇 β x n hn).labels, ℓ.1.ConfinedRelics)
     (hC₀ : 0 ≤ C)
     (hC : ∀ ι μ : ℝ, 10 * 50 ^ 4 ≤ μ →
       open Classical in

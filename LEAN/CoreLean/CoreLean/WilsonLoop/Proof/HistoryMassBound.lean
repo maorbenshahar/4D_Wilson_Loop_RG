@@ -83,6 +83,17 @@ theorem SameHistoryMasses.sameLabelMasses (h : ϱ.SameHistoryMasses ϱ' R R') :
     ϱ.SameLabelMasses ϱ' := fun ℓ ↦ by
   simpa only [labelMass, mul_one] using h.tsum_mass_mul_eq (·.1 = ℓ) fun _ ↦ 1
 
+/-- Equal label masses give equal masses with histories read from the labels
+([WL] `prop:large-field-weight`). -/
+theorem SameLabelMasses.sameHistoryMasses (h : ϱ.SameLabelMasses ϱ') :
+    ϱ.SameHistoryMasses ϱ' (fun i ↦ (ϱ.term i).label.toRegionHistory)
+      (fun i ↦ (ϱ'.term i).label.toRegionHistory) := by
+  intro ℓ r
+  let p := fun l : Label C n ↦ (l, l.toRegionHistory) = (ℓ, r)
+  have e := ϱ.tsum_mass_mul_eq_tsum_labelMass p (fun _ ↦ 1)
+  simp only [h _] at e
+  simpa only [mul_one] using e.trans (ϱ'.tsum_mass_mul_eq_tsum_labelMass p (fun _ ↦ 1)).symm
+
 /-- **Equal masses along a map of terms** which keeps the labels and the histories and whose fibres
 sum to the masses of the target ([WL] `eq:term-integral`).  Both are assumed here; for one
 `𝐑`-operation the sums are expected from Core `eq:r-exponentiation`. -/
@@ -221,17 +232,9 @@ Equality of the label masses is assumed here. The weight in the upper bound depe
 label, and the lower bound uses just the mass at `Label.top`. -/
 theorem HasLargeFieldMassBound.of_sameLabelMasses
     (h : ϱ'.HasLargeFieldMassBound hn Bh A ι μ r s) (hm : ϱ.SameLabelMasses ϱ') :
-    ϱ.HasLargeFieldMassBound hn Bh A ι μ r s where
-  ne_zero := h.ne_zero
-  tsum_le U hU := by
-    let p := fun ℓ : Label C n ↦ ℓ.Z n = (C.r n hn).unionSites U
-    let w := fun ℓ : Label C n ↦ ENNReal.ofReal (∏ X : ℓ.largeComponents,
-      Real.exp (Bh * ℓ.historyVolume ((C.pi n ℓ.ord_le).unionSites X.1)))
-    have hu := h.tsum_le U hU
-    rw [tsum_mass_labelledTerms_mul p w, tsum_mass_mul_eq_tsum_labelMass _ p w] at hu ⊢
-    simpa only [hm _] using hu
-  le_mass_trivialTerm := by
-    simpa only [mass_labelledTerms_eq_labelMass, coe_trivialTerm, hm _] using h.le_mass_trivialTerm
+    ϱ.HasLargeFieldMassBound hn Bh A ι μ r s :=
+  hasHistoryMassBound_label_iff.1
+    ((hasHistoryMassBound_label_iff.2 h).of_sameHistoryMasses hm.sameHistoryMasses)
 
 /-- **The bounds of the masses from the majorants of the terms** ([WL], the proof of
 `prop:large-field-weight`): the majorants and the payment of the histories
