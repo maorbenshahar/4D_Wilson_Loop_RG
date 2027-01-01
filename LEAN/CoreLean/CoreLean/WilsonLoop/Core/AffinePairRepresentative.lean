@@ -55,7 +55,7 @@ variable {S : SeqDom} {Q : PairSetting hG S} {X : Set (Tor (ellT S.L S.mT))}
 /-- At fixed configuration and real part, replacing the current of a representative of Core
 `def:pair-space` only requires the new membership and size bounds. Restricting to the supported
 configuration and current at the same scale preserves the size exactly. -/
-theorem RetainedSmallField.PairSpaceRep.withSecond {γ γ' : ℝ}
+theorem RetainedSmallField.PairSpaceRep.withSecond_restrict {γ γ' : ℝ}
     {q : RetainedSmallField.PairOn (N := N) S X}
     {A : XBonds S X → Matrix (Fin N) (Fin N) ℂ}
     (h : PairSpaceRep Q j X α₀ α₁ γ q (restrictSupport S (fineSet S X) U) A)
@@ -107,7 +107,7 @@ theorem pairSpaceRep_comb_of_divergenceFormsOn (hj : j ≤ S.k) (hA : D.A = 0)
       (restrictSupport S (fineSet S X) U) (restrictForm S X F.A) := by
   have hs := hF.comb_of_mul_norm_le_one hD hw
   rw [BaseForms.cfg_comb_of_A_eq_zero hA]
-  refine hrep.withSecond hj (J := (F.comb w D).second U) ?_ ⟨hs.nonneg, _, _, _, hs⟩
+  refine hrep.withSecond_restrict hj (J := (F.comb w D).second U) ?_ ⟨hs.nonneg, _, _, _, hs⟩
   intro b
   change (F.comb w D).second U b.val.1 b.val.2 ∈ G.lieC
   rw [BaseForms.second_comb]
