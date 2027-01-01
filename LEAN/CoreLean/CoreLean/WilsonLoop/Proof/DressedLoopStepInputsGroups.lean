@@ -629,10 +629,10 @@ summability before clause (i) of the new class. For the scalar parts of the word
 `HardCoreGas.hasSum_compat_sum_powerset` gives the sum under absolute convergence. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_cluster_numbers : True := by
   have _ := @DressedLoopForm.summable_norm_clusterNumber_of_kp.{0}
-  have _ := @DressedLoopForm.IsDressed.summable_norm_clusterNumber_of_noLargeFields.{0}
+  have _ := @DressedLoopForm.HasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields.{0}
   -- [WL] `eq:exact-factorisation`, `eq:interaction-ratio`. Sum the scalar parts and
   -- express the compatible partition function through the excluded clusters.
-  have _ := @HardCoreGas.tsum_compat_sum_powerset.{0, 0}
+  have _ := @HardCoreGas.hasSum_compat_sum_powerset.{0, 0}
   have _ := @HardCoreGas.partitionFunction_compatibleWith_eq_mul_exp.{0}
   trivial
 

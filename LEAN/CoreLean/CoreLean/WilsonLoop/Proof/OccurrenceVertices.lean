@@ -429,14 +429,14 @@ namespace HasProductionBounds
 variable {F} {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ}
   {hG : G.LieInput}
 
-@[inherit_doc HasRootBoundInputs.tsum_incompatible_productionWeight_le]
+/-- Bound incompatible production weights without large fields ([WL] `lem:root-bound`). -/
 theorem tsum_incompatible_productionWeight_le (h : F.HasProductionBounds c b a hG)
     (hZ : t.label.NoLargeFields) {W : TermGroup C γ t.label.ord_le} (hW : W ∈ F.madeGroups) :
     ∑' W', {W' | W' ∈ F.madeGroups ∧ F.Incompatible W' W}.indicator (F.productionWeight c) W' ≤
       81 * #W.2.domain * ENNReal.ofReal b.productionBound :=
   h.toHasRootBoundInputs.tsum_incompatible_productionWeight_le hZ hW
 
-@[inherit_doc HasRootBoundInputs.ofReal_subtracted_mul_exp_le]
+/-- Production bounds control the weighted subtraction ([WL] `prop:rooted-sums`(iii)). -/
 theorem ofReal_subtracted_mul_exp_le
     (h : F.HasProductionBounds c b a hG) {W : TermGroup C γ t.label.ord_le}
     (hW : W ∈ F.groups) :
@@ -445,21 +445,21 @@ theorem ofReal_subtracted_mul_exp_le
       ENNReal.ofReal (Real.exp (1 / 60)) * F.productionWeight c W :=
   h.toHasRootBoundInputs.ofReal_subtracted_mul_exp_le hW
 
-@[inherit_doc HasRootBoundInputs.summable_subtracted_mul_exp]
+/-- Weighted subtractions are summable without large fields ([WL] `lem:root-bound`). -/
 theorem summable_subtracted_mul_exp [Finite κ]
     (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields) :
     Summable fun W : F.madeGroups ↦ ‖F.subtracted W‖ *
       Real.exp (c.ν / 64 * W.1.2.size + (1 / 60 + c.ν / 32 * W.1.2.size)) :=
   h.toHasRootBoundInputs.summable_subtracted_mul_exp hZ
 
-@[inherit_doc HasRootBoundInputs.kp_referenceGas]
+/-- Small production gives KP without large fields ([WL] `eq:kp-condition`). -/
 theorem kp_referenceGas (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
     F.referenceGas.KP (fun W ↦ ‖F.subtracted W‖ * Real.exp (1 / 60 + c.ν / 32 * W.1.2.size))
       fun W ↦ c.ν / 64 * W.1.2.size :=
   h.toHasRootBoundInputs.kp_referenceGas hZ hρ
 
-@[inherit_doc HasRootBoundInputs.summable_norm_clusterNumber_of_noLargeFields]
+/-- Small production gives cluster summability without large fields ([WL] `lem:root-bound`). -/
 theorem summable_norm_clusterNumber_of_noLargeFields [Finite κ]
     (h : F.HasProductionBounds c b a hG) (hZ : t.label.NoLargeFields)
     (hρ : 5184 * unitConstant Λ * Real.exp (1 / 60) * b.productionBound ≤ c.ν) :
