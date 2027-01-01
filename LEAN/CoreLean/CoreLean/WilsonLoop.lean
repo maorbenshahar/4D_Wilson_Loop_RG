@@ -1520,6 +1520,7 @@ public import CoreLean.WilsonLoop.Core.FormDefectCurlExtension
 public import CoreLean.WilsonLoop.Core.FormDefectCurlLocality
 public import CoreLean.WilsonLoop.Core.FormDefectCurlSources
 public import CoreLean.WilsonLoop.Core.FormDefectCurvature
+public import CoreLean.WilsonLoop.Core.FormDefectCurvatureSources
 public import CoreLean.WilsonLoop.Core.FormGalerkin
 public import CoreLean.WilsonLoop.Core.FormGalerkinSources
 public import CoreLean.WilsonLoop.Core.FormMove
