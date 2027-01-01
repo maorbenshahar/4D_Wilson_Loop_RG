@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryChainTori
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryLogs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
 import CoreLean.WilsonLoop.Proof.FlatTermOrigin
 public import CoreLean.WilsonLoop.Proof.GroupWeight
 public import CoreLean.WilsonLoop.Proof.InductiveStepData
@@ -799,6 +800,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_logs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_refinement
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_single_loop_observable
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_weighted_amplitudes
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
