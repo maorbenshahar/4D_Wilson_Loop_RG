@@ -108,33 +108,6 @@ theorem NewSizedLoopFor.newLoop_of_controlsOldSizes
   obtain ⟨c, hc, h⟩ := hs
   exact ⟨c, hc, h.mono fun _ hD hsize ↦ (hD hsize).imp fun _ hF ↦ ⟨hF.1, hF.2.1⟩⟩
 
-/-- The four cases of [WL] `sec:assembly` are independent of the representation chosen for
-the old loops. The new index fixes the carried loop, the construction fixes the normalisation,
-and the Lie input is a proposition. -/
-theorem regroupingCases_congr {γ : ℝ} {hγ : C.IsSmallCoupling γ}
-    {Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc} {q : ℕ}
-    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
-    {n : ℕ} {h : n + 1 ≤ Z.k} {γs : StoppingCouplingBound} {c : DressedRunConstants Λ C.A₁ C.p₀}
-    {D D' : Z.InductiveStepData Λ γs c q E n h} (hr : D.rg = D'.rg)
-    (hi : D.newIndex = D'.newIndex) :
-    RegroupingCases C P eMc O Hc Λ D ↔ RegroupingCases C P eMc O Hc Λ D' := by
-  cases D
-  cases D'
-  dsimp only at hr hi
-  subst_vars
-  constructor
-  all_goals
-    rintro ⟨h₁, h₂, h₃, h₄⟩
-    refine ⟨fun hR hp ↦ (h₁ hR hp).imp ?flat, fun hR hp ↦ (h₂ hR hp).imp ?flatR,
-      fun hR hp ↦ (h₃ hR hp).imp ?large, fun hR hp ↦ (h₄ hR hp).imp ?largeR⟩
-    case flat | flatR =>
-      rintro F ⟨hF, hl⟩
-      exact ⟨⟨hF.localTerm_last, hF.isFullyDressed, hF.value_eq⟩, hl⟩
-    case large | largeR =>
-      rintro p ⟨hp, F₀, h₀, hl₀, F, hF, hl, hreg⟩
-      exact ⟨hp, F₀, ⟨h₀.localTerm_last, h₀.isFullyDressed, h₀.value_eq⟩, hl₀,
-        F, ⟨hF.localTerm_last, hF.isFullyDressed, hF.value_eq⟩, hl, hreg⟩
-
 /-- To prove the four cases of [WL] `sec:assembly` for arbitrary old forms, it suffices to
 assume both regrouping and the size-preserving step on inputs satisfying the comparison,
 at the same thresholds. Reconstruct the old forms on the same run, then transfer regrouping

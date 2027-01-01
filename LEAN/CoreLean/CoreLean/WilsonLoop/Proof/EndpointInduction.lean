@@ -24,6 +24,7 @@ public import CoreLean.WilsonLoop.Proof.InductiveStepAssembly
 * `IsInductiveStepSetting.exists_dressedFamily` carries a condition on each dressed form.
 * `IsInductiveStepSetting.exists_endpointFamily` constructs such families at every step,
   assuming the step for endpoint witnesses.
+* `regroupingCases_congr` transfers the four cases at a fixed construction and new index.
 * `InductiveStepAt.regroupingCases_of_endpoint` recovers the general regrouping claim at the
   same constants.
 
@@ -143,6 +144,16 @@ theorem IsEndpointRegroupedForm.transfer {F : D.NewForm} (hF : D.IsEndpointRegro
     (D' : Z.InductiveStepData Λ γs c q E n h) (hrg : D.rg = D'.rg) :
     (D'.withNewIndex D.newIndex).IsEndpointRegroupedForm F :=
   ⟨hF.toIsRegroupedForm.transfer D' hrg, hF.hasFlatPart, hF.hasProductionTheta⟩
+
+/-- Transfer both witnesses of [WL] `sec:assembly` to the same new term of the same
+construction, independently of the old forms. -/
+theorem HasEndpointRegrouping.transfer (hr : D.HasEndpointRegrouping)
+    (D' : Z.InductiveStepData Λ γs c q E n h) (hrg : D.rg = D'.rg)
+    (hi : D.newIndex = D'.newIndex) : D'.HasEndpointRegrouping := by
+  obtain ⟨A, hA, p, hp, A₀, h₀, hreg⟩ := hr
+  change (D'.withNewIndex D'.newIndex).HasEndpointRegrouping
+  rw [← hi]
+  exact ⟨A, hA.transfer D' hrg, p, hp, A₀, h₀.transfer D' hrg, hreg⟩
 
 /-- Scalar recovery in [WL] `eq:recover-step` retains the chosen exponent. -/
 theorem IsEndpointRegroupedForm.exists_endpointForm {F : D.NewForm}
@@ -325,14 +336,37 @@ theorem InductiveStepData.hasEndpointRegrouping_of_step (D : Z.InductiveStepData
       D.HasEndpointInputs → D.HasEndpointRegrouping) : D.HasEndpointRegrouping := by
   obtain ⟨D', hin, hrg, hi⟩ := D.exists_endpointStepData
     fun j hj A hA ↦ (hs j hj A hA).hasEndpointOutput
-  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hs n h D' hin
-  change (D.withNewIndex D.newIndex).HasEndpointRegrouping
-  rw [← hi]
-  exact ⟨A, hA.transfer D hrg, p, hp, A₀, h₀.transfer D hrg, hr⟩
+  exact (hs n h D' hin).transfer D hrg hi
 
 end ChainRunSetting
 
 namespace TubeSetting
+
+/-- The four cases of [WL] `sec:assembly` are independent of the representation chosen for
+the old loops. The new index fixes the carried loop, the construction fixes the normalisation,
+and the Lie input is a proposition. -/
+theorem regroupingCases_congr {C : PreCouplingConstants L} {γ : ℝ} {hγ : C.IsSmallCoupling γ}
+    {Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc} {q : ℕ}
+    {E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G}
+    {n : ℕ} {h : n + 1 ≤ Z.k} {γs : StoppingCouplingBound} {c : DressedRunConstants Λ C.A₁ C.p₀}
+    {D D' : Z.InductiveStepData Λ γs c q E n h} (hr : D.rg = D'.rg)
+    (hi : D.newIndex = D'.newIndex) :
+    RegroupingCases C P eMc O Hc Λ D ↔ RegroupingCases C P eMc O Hc Λ D' := by
+  suffices transfer : ∀ A B : Z.InductiveStepData Λ γs c q E n h, A.rg = B.rg →
+      A.newIndex = B.newIndex → RegroupingCases C P eMc O Hc Λ A →
+        RegroupingCases C P eMc O Hc Λ B from
+    ⟨transfer D D' hr hi, transfer D' D hr.symm hi.symm⟩
+  rintro A B hrg hidx ⟨h₁, h₂, h₃, h₄⟩
+  change RegroupingCases C P eMc O Hc Λ (B.withNewIndex B.newIndex)
+  rw [← hidx]
+  refine ⟨fun hR hp ↦ (h₁ hR hp).imp ?flat, fun hR hp ↦ (h₂ hR hp).imp ?flatR,
+    fun hR hp ↦ (h₃ hR hp).imp ?large, fun hR hp ↦ (h₄ hR hp).imp ?largeR⟩
+  case flat | flatR =>
+    rintro F ⟨hF, hl⟩
+    exact ⟨hF.transfer B hrg, hl⟩
+  case large | largeR =>
+    rintro p ⟨hp, F₀, h₀, hl₀, F, hF, hl, hreg⟩
+    exact ⟨hp, F₀, h₀.transfer B hrg, hl₀, F, hF.transfer B hrg, hl, hreg⟩
 
 /-- The endpoint construction suffices for all four cases of [WL] `sec:assembly` on general
 input data. The family, stopping bound, coupling range and requirements on the run are unchanged. -/
@@ -344,8 +378,12 @@ theorem InductiveStepAt.regroupingCases_of_endpoint {C : PreCouplingConstants L}
     InductiveStepAt C P eMc O Hc Λ J I c (RegroupingCases C P eMc O Hc Λ) := by
   obtain ⟨γs, hs⟩ := hs
   refine ⟨γs, ?_⟩
-  filter_upwards [hs] with γ hs hγ Z hd hI q E n h D
-  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := D.hasEndpointRegrouping_of_step (hs hγ Z hd hI q E)
+  filter_upwards [hs] with γ hs hγ Z hd hI q E n h D₀
+  specialize hs hγ Z hd hI q E
+  obtain ⟨D, hin, hrg, hi⟩ := D₀.exists_endpointStepData fun j hj A hA ↦
+    (hs j hj A hA).hasEndpointOutput
+  apply (regroupingCases_congr (D := D) (D' := D₀) hrg hi).mp
+  obtain ⟨A, hA, p, hp, A₀, h₀, hr⟩ := hs n h D hin
   have hflat : ∃ F, D.IsRegroupedForm F ∧ D.HasFlatPart F :=
     ⟨A, hA.toIsRegroupedForm, hA.hasFlatPart⟩
   have hatt : ∃ p, (D.withNewIndex p).newTerm.label.NoLargeFields ∧
