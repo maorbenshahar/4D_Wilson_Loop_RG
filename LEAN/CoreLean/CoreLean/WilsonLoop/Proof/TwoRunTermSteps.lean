@@ -267,8 +267,8 @@ old pairs of `lem:old-component` (`exists_eventually_hasPairBounds_of_hasDensiti
 
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may
-depend on them, as `C_w` does; `lem:inner-mean` uses `K_m` in the range of `γ`.
+the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may depend on them, as
+`C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
 
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
 (`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
@@ -600,8 +600,8 @@ labels, hence fewer admissible weights `ω(X) ≤ e^{B_h P(X)}`.
 
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on
-them (`exists_eventually_hasLargeFieldMassBound_of_hasDensities`). -/
+the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on them
+(`exists_eventually_hasLargeFieldMassBound_of_hasDensities`). -/
 theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)

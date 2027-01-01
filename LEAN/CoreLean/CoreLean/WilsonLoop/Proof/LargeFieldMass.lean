@@ -237,23 +237,27 @@ small fields and its values (`exists_eventually_hasTrivialTermValues_of_hasDensi
 Unitarity and the normalised Hilbert–Schmidt identity give the radius `g_{K'} / (10 B₃)`
 and action cost `¾ N_q⁴` in `eq:trivial-term-action`. Sum the first family with ratio `L^{-b}` and
 add the remaining cost `B N_q⁴`. This gives the first inequality of `eq:trivial-term-lower` for
-one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large. -/
+one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large.
+
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
+the order of `ForallFixedNumbersBeyond`, as for the values of the term. -/
 theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
     (hL : blockingThreshold Λstar ≤ L) :
     haveI := hsimple.neZero
-    ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
+    ForallFixedNumbersBeyond G L fun P T C eMc O Hc K p ↦
       ∃ cB Cf : ℝ, 0 < cB ∧ 0 ≤ Cf ∧
-        P.ForallWLConstructionsBelow T C eMc O Hc (·.HasDensities K)
-          (·.HasTrivialTermLowerBound cB Cf) := by
+        P.ForallWLConstructionsBelow T C eMc O Hc
+          (fun w ↦ w.HasDensities K ∧ w.HasFixedNumbers p) (·.HasTrivialTermLowerBound cB Cf) := by
   have := hsimple.neZero
   have hA : ForallWLConstantsBeyond G L fun _ _ C _ _ _ _ ↦ 1 ≤ C.A₀ :=
     ⟨fun _ ↦ { (default : WLThresholds) with A₀ := fun _ ↦ 1 },
       Filter.Eventually.of_forall fun _ _ _ _ _ _ _ _ _ h ↦ h.A₀_le⟩
-  refine (hA.and (exists_eventually_hasTrivialTermValues_of_hasDensities G hsimple Λstar L hΛ
-    hOdd hL)).mono ?_
-  rintro P T C eMc O Hc K _ ⟨hA₀, hvals⟩
+  refine (hA.forallFixedNumbersBeyond.and (exists_eventually_hasTrivialTermValues_of_hasDensities G
+    hsimple Λstar L hΛ hOdd hL)).mono ?_
+  rintro P T C eMc O Hc K p _ ⟨hA₀, hvals⟩
   obtain ⟨E, b, B, hE, hb, hB, γs, hev⟩ := hvals
   have hq := sub_pos.mpr (Real.rpow_lt_one_of_one_lt_of_neg C.one_lt_cast_L (neg_neg_of_pos hb))
   have hpos := P.K.B₃_pos
