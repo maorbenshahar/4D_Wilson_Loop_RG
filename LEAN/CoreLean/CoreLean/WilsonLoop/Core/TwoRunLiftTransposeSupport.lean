@@ -1,15 +1,7 @@
 module
 
-public import CoreLean.RetainedTripleSetRemainderTranspose
-public import CoreLean.RetainedTripleSetWeightedCorrections
 public import CoreLean.WilsonLoop.Core.TwoRunLinearisingNumbers
-import CoreLean.RetainedLandauDivergenceInverse
-import CoreLean.WilsonLoop.Core.AverageOrderMoved
-import CoreLean.WilsonLoop.Core.BackgroundFieldNorm
-import CoreLean.WilsonLoop.Core.SourceMapBounds
-import CoreLean.WilsonLoop.Core.SourceMapLocality
 import CoreLean.WilsonLoop.Core.SourceMapNorm
-import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunMassBounds
 import CoreLean.WilsonLoop.Core.TwoRunNeighbouringFields
 import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
