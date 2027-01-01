@@ -13,6 +13,8 @@ public import CoreLean.WilsonLoop.Proof.HistoryRunAgreement
   `def:derived-terms`, with their gauge fields, lie in the open class for the R families of the
   step.
 * `HistoryRun.density_rTerms_of_le`: the R families of a run do not change after their order.
+* `HistoryRun.StepWitness.openOver_density_eq`: the open class at scale `j + 1` of the frame of the
+  run, for the R families of every later density, is that of the frame of the step.
 * `HistoryRun.StepWitness.derivedOver_subset_density_openOver`: the same pairs lie in the open class
   of the frame of the run, for the R families of every later density.
 
@@ -86,6 +88,19 @@ theorem density_rTerms_of_le (R : S.HistoryRun G) {m n : ℕ} (hmn : m ≤ n) (h
     exact ((R.run.isOperationOf k hk').rTerms_eq i hi (by omega)).trans
       (((R.run.isStepOf k hk').rTerms_eq i hi (by omega)).trans (ih hk'.le))
 
+/-- The open class at the scale `j + 1` of the frame of the run, for the R families of any density
+of order `n ≥ j`, is that of the frame of the step, for any families `T` which are those of the
+density of order `j` at the scales up to `j` (Core `thm:step-density`(ii)). Two instances of `T` are
+the families of that density and `w.rTerms`. The step witness `w` is assumed here (expected from
+Core `thm:step-density`). -/
+theorem StepWitness.openOver_density_eq {R : S.HistoryRun G} (w : R.StepWitness hj) {n : ℕ}
+    (hn : n ≤ S.k) (hjn : j ≤ n) {T : ∀ i (hi : i ≤ S.k), RTermFamily N (S.cubeSystem.pi i hi)}
+    (hT : ∀ i hi, i ≤ j → T i hi = (R.density j hj.le).rTerms i hi) :
+    R.Φ.openOver (R.density n hn).rTerms (j + 1) = (R.Φ.atStep hj).openOver T (j + 1) :=
+  (StepFrame.openOver_withSeq w.seqAgree hj).symm.trans
+    (w.world.classes.openOver_congr hj
+      (fun i hi hij ↦ (R.density_rTerms_of_le hjn hn hi hij).trans (hT i hi hij).symm) le_rfl)
+
 /-- The pairs of Core `def:derived-terms` on the step frame, with their gauge fields, lie in the
 open class on the frame of the run, for the R families of any density of order `n ≥ j + 1`. The step
 witness `w`, with its agreement `seqAgree` of the classes of the two frames, is assumed here
@@ -95,14 +110,8 @@ theorem StepWitness.derivedOver_subset_density_openOver {R : S.HistoryRun G}
     (X : Finset (S.cubeSystem.pi (j + 1) hj).Idx) :
     (R.Φ.atStep hj).Sp.derivedOver (j + 1) hj X ⊆
       torusOver R.Φ.D₀ hj (R.Φ.openOver (R.density n hn).rTerms (j + 1)) X := by
-  have hr : ∀ i (hi : i ≤ S.k), i ≤ j → (R.density n hn).rTerms i hi = w.rTerms i hi := by
-    intro i hi hij
-    rw [R.density_rTerms_of_le (by omega) hn hi hij, w.rTerms_of_ne hi (by omega)]
-  have h : R.Φ.openOver (R.density n hn).rTerms (j + 1) =
-      (R.Φ.atStep hj).openOver w.rTerms (j + 1) :=
-    (StepFrame.openOver_withSeq w.seqAgree hj).symm.trans
-      (w.world.classes.openOver_congr hj hr le_rfl)
-  rw [h]
+  rw [w.openOver_density_eq hn (Nat.le_of_succ_le hjn) fun i hi hij ↦
+    w.rTerms_of_ne hi (Nat.lt_succ_of_le hij).ne]
   exact w.derivedOver_subset_openOver X
 
 end ParameterConstants.TubeSetting.HistoryRun
