@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Core.ParameterFieldLipschitz
-public import CoreLean.WilsonLoop.Core.ParameterFieldReal
+public import CoreLean.WilsonLoop.Core.TwoRunParameterFieldReal
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
@@ -259,8 +259,9 @@ theorem exists_fieldB_mem_lie :
   intro T hT Yc σ s 𝔟 h𝔟 hle
   have hα : T.α ≤ c := by linarith [T.γ_nonneg, hT.trans (min_le_left _ _)]
   have hs := h𝔟.isParameter
-  refine ParameterFamilies.solution_mem_lie hs.isDefinedAtB (T.opsRealB Yc σ s hs h𝔟.im_eq_zero)
-    T.gauge T.realB (H T hα Yc σ s hs) ⟨fun b hb ↦ G.lie_subset_lieC (h𝔟.mem b hb), ?_⟩ h𝔟.mem
+  refine ParameterFamilies.solution_mem_lie_of_isRealRemainderAt hs.isDefinedAtB
+    (T.opsRealB Yc σ s hs h𝔟.im_eq_zero) T.gauge T.realB (H T hα Yc σ s hs)
+    ⟨fun b hb ↦ G.lie_subset_lieC (h𝔟.mem b hb), ?_⟩ h𝔟.mem
   rw [one_mul, T.numB.c₁₂_eq, ← le_div_iff₀' hE]
   exact hle.trans (min_le_right _ _)
 
