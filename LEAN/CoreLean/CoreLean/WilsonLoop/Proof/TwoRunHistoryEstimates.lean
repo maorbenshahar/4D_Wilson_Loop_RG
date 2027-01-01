@@ -32,15 +32,19 @@ In the namespace `ZeroCouplingSetting.WLConstruction`, for the runs A and B of a
 ## Main statements
 
 * `HasHistoryPairEstimates.hasPairBounds`: these four give `HasPairBounds`.
+* `HasStoppingTermBounds.hasHistoryTermBounds`: the bound of the dressed loops with the volumes read
+  from the labels implies that with the volumes by descent.
 
 ## Implementation notes
 
-* The bound of the dressed loop of a term with a history does not follow from that of the labelled
-  term (`HasStoppingTermBounds`): the loop of a label is the conditional mean of the loops of its
-  histories, and a bound of a mean does not bound its parts.  Nor does the bound `1` of the carried
-  word give it, since the dressed loop is divided by the normalisation of the loops, whose inverse
-  is not bounded in `K`.  It is the statement of `lem:term-bound` for one term of the density and
-  its history volume.
+* The fields of a grouped term are the disjoint union of the fields of the terms of the density in
+  the group (`ExpansionTerm.sigma`), and the dressed loop of the label and that of the history both
+  have the value of the loop of the single term there (`regroupInsertion`).  A volume read from a
+  label is at most the volume by descent (`ComponentHistory.historyVolume_le_volume`).  So the bound
+  of the labelled terms gives that of the terms with histories
+  (`HasStoppingTermBounds.hasHistoryTermBounds`).  The latter is the statement of `lem:term-bound`,
+  whose history volume continues through the relics; the former asks more than [WL], since the label
+  volume is smaller than the volume by descent.
 * The history coefficient is `B_h ≥ max(2, C_w + 1)`.  `lem:old-component` is used at `C_P = 2`,
   which needs `C_P ≤ B_h` and `C_P + C_w ≤ B_h + 1`; at `C_P = 1` its second factor
   `e^{-(C_P - 1)(m + 1)}` does not decay.
@@ -230,8 +234,9 @@ with admissible loops at a level `q ≥ q_♯(c_𝒞, ḡ)` and every `K > j_q` 
 `e^B ∏_X e^{C_w P(X)}` on the support of every term, with the history volumes `P(X)` by descent
 (`StoppingTerms.DressedLoopBoundWith`).
 
-It does not follow from `HasStoppingTermBounds`, which bounds the mean of these loops over the
-histories of each label (module docstring). -/
+`HasStoppingTermBounds` implies it (`HasStoppingTermBounds.hasHistoryTermBounds`), and asks more
+than [WL]: it bounds the same loops with the volumes read from the labels, which are smaller than
+the volumes by descent. -/
 def HasHistoryTermBounds (Λstar Cw : ℝ) : Prop :=
   ∀ mT q : ℕ, ∀ hmq : 1 ≤ mT + q, ∃ B : (g : ℝ) → Ensemble (2 * L ^ (mT + q)) G → ℝ,
     ∀ (g : ℝ) (hg : 0 < g) (hle : g ≤ w.rg.constants.γ₀) (E : Ensemble (2 * L ^ (mT + q)) G),
@@ -241,6 +246,39 @@ def HasHistoryTermBounds (Λstar Cw : ℝ) : Prop :=
           (w.descentHistory hg hle hmq hK.le E D).volume (B g E) Cw
 
 variable {w}
+
+/-- The dressed loops of the terms with histories have the bound of those of the labelled terms,
+with the volumes by descent in place of the smaller volumes read from the labels ([WL]
+`eq:term-bound`, `eq:history-quantities`).  The supplied data of the loop on `ℓ₀` of the two sides
+may differ: the dressed loops do not read them. -/
+theorem dressedLoopBoundWith_historyTerms {mT q K : ℕ} (hmq : 1 ≤ mT + q)
+    (hK : w.rg.stoppingIndex gbar q ≤ K) (E : Ensemble (2 * L ^ (mT + q)) G)
+    (D D' : w.StoppingTermsData hg hle hK E) {B Cw : ℝ}
+    (h : (w.stoppingTerms hg hle hmq hK E D').DressedLoopBoundWith
+      (w.stoppingTerms hg hle hmq hK E D').labelHistory.volume B Cw) :
+    (w.historyTerms hg hle hmq hK E D).DressedLoopBoundWith
+      (w.descentHistory hg hle hmq hK E D).volume B Cw := by
+  refine ⟨fun κ x hx ↦ ?_, h.weightConstant_nonneg⟩
+  -- a field of the term `κ` is a field of its label, with the same dressed loop
+  obtain ⟨⟨i, hi⟩, y⟩ := x
+  refine (h.norm_dressedLoop_le κ.1.label ⟨⟨i, congrArg (fun κ ↦ κ.1.label) hi⟩, y⟩ hx).trans
+    (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le)
+  refine Finset.prod_le_prod₀ (fun _ _ ↦ (Real.exp_pos _).le) fun X _ ↦ Real.exp_le_exp.2 <|
+    mul_le_mul_of_nonneg_left (Nat.cast_le.2 ?_) h.weightConstant_nonneg
+  exact (w.descentHistory hg hle hmq hK E D).historyVolume_le_volume κ X
+
+/-- **The bound of the dressed loops of the labelled terms implies that of the terms with
+histories** ([WL] `lem:term-bound`), with the same `C_w` and `B = B_E(𝒞) + I_*(𝒞)`.  The hypothesis
+asks more than [WL]: the label volume is smaller than the volume by descent. -/
+theorem HasStoppingTermBounds.hasHistoryTermBounds {Λstar Cw : ℝ}
+    (h : w.HasStoppingTermBounds Λstar Cw) : w.HasHistoryTermBounds Λstar Cw := by
+  intro mT q hmq
+  obtain ⟨Q, h⟩ := h mT q hmq
+  refine ⟨fun g E ↦ Q.remainderSum g E.data + Q.insertionTotal g E.data,
+    fun g hg hle E hE hq K hK D ↦ ?_⟩
+  obtain ⟨D', hT, -⟩ := h g hg hle E hE hq K hK
+  exact dressedLoopBoundWith_historyTerms hg hle hmq hK.le E D D'
+    (StoppingTerms.termBoundWith_iff.2 hT).dressedLoopBoundWith
 
 /-- **The bounds of the young pairs of the labels from the estimates on the terms with histories**
 ([WL] `sec:cauchy-proof`): the estimates of the pairs which are young by descent

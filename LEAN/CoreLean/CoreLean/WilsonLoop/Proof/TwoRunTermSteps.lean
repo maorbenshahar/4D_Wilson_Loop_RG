@@ -613,11 +613,9 @@ history, with the history volumes `P(X)` by descent
 (`ZeroCouplingSetting.WLConstruction.HasHistoryTermBounds`).
 
 [WL] states `lem:term-bound` for a term of the density with its own history volume, which this is.
-`exists_eventually_hasLargeFieldTermBounds_of_hasDensities` bounds the loop of a label, the
-conditional mean of the loops of its histories, by the smaller volume read from the label; that is
-more than [WL] asserts, and it does not give the bound here, since a bound of a mean does not bound
-its parts.  The bound `1` of the carried word does not give it either: the dressed loop is
-divided by the normalisation of the loops, whose inverse is not bounded in `K`. -/
+The bound of the labelled terms (`exists_eventually_hasStoppingTermBounds_of_hasDensities`) implies
+it (`ZeroCouplingSetting.WLConstruction.HasStoppingTermBounds.hasHistoryTermBounds`), but is not
+used here: it asks more than [WL], since the label volume is smaller than the volume by descent. -/
 theorem exists_eventually_hasHistoryTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
@@ -630,6 +628,8 @@ theorem exists_eventually_hasHistoryTermBounds_of_hasDensities (G : GaugeGroup N
   -- read from them (`lem:term-bound`, `eq:attached-condition`).
   have _ := @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_beyond
   have _ := @ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermBounds_of_step
+  -- The bound of the labelled terms implies this one; it asks more than [WL].
+  have _ := @ZeroCouplingSetting.WLConstruction.HasStoppingTermBounds.hasHistoryTermBounds
   sorry
 
 /-- **[WL] `thm:lf-comparison` and `prop:stopping-shells` for every construction with the densities
