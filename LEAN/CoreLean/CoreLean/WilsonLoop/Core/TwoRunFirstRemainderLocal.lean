@@ -35,7 +35,8 @@ only.  The remainder `r₁(X)` at a bond reads `X` and `U^B` on the box of the b
 * `TwoRunStep.unshift_mem_of_mem`: `T^B` preserves the forms supported in `Z(σ)`.
 * `MultiscaleAverages.firstRemainder_apply_congr`: the remainder at a bond reads the field on the
   box of the bond.
-* `SeqDom.IsFull.dist_le_of_mem_layerAverageSupport`: the support box of a row lies near the row.
+* `SeqDom.IsFull.dist_le_of_mem_rowBox`, `SeqDom.IsFull.dist_le_of_mem_layerAverageSupport`: the
+  box of a row lies near the row.
 * `TwoRunStep.exists_norm_Qseq_quadA_row_le_sum`: the kernel of the average `Q^A` at one row.
 * `TwoRunStep.exists_Qseq_quadA_row`: the average `Q^A` at one row reads the form near it.
 * `TwoRunStep.exists_layerNorm_rowsOf_Qseq_le`: the average `Q^A` to the layer in the suprema.
@@ -397,16 +398,23 @@ theorem unshift_mem_of_mem (T : TwoRunStep hG ν) (Yc : Set (Tor (ellT T.A.L T.A
 
 /-! ### The average to the layer -/
 
+/-- On a sequence with one layer, the sites of the box of a row lie within twice the spacing of the
+layer of the beginning of the row (Core `prop:relative-average-order`(ii)). -/
+theorem _root_.CoreLean.Lattices.SeqDom.IsFull.dist_le_of_mem_rowBox {S : SeqDom} {p : ℕ}
+    (h : S.IsFull p) (b : LBond S) {x : Site (SequenceAverages.N0 S)} (hx : x ∈ rowBox S b) :
+    dist (S.ef x) b.1.2.1 ≤ 2 * sp S.L S.k p := by
+  have hd := rowBox_dist S b hx
+  rwa [center, ite_eq_left (by
+    rw [h.scale_eq, h.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _),
+    show b.ac = sp S.L S.k p from congrArg (sp S.L S.k) (h.scale_eq b)] at hd
+
 /-- On a sequence with one layer, the bonds in the support box of a row begin within twice the
 spacing of the layer of the beginning of the row (Core `prop:relative-average-order`(ii)). -/
 theorem _root_.CoreLean.Lattices.SeqDom.IsFull.dist_le_of_mem_layerAverageSupport {S : SeqDom}
     {p : ℕ} (h : S.IsFull p) (b : LBond S) {e : Site (SequenceAverages.N0 S) × Fin 4}
     (he : e ∈ layerAverageSupport S b) :
-    dist (S.ef e.1) b.1.2.1 ≤ 2 * sp S.L S.k p := by
-  have hd := rowBox_dist S b (Xc_subset_rowBox S b (Finset.mem_filter.1 he).2.1)
-  rwa [center, ite_eq_left (by
-    rw [h.scale_eq, h.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _),
-    show b.ac = sp S.L S.k p from congrArg (sp S.L S.k) (h.scale_eq b)] at hd
+    dist (S.ef e.1) b.1.2.1 ≤ 2 * sp S.L S.k p :=
+  h.dist_le_of_mem_rowBox b (Xc_subset_rowBox S b (Finset.mem_filter.1 he).2.1)
 
 variable (hG ν) in
 /-- **The kernel of the average `Q^A` at a row of `Z(σ)`** (Core `prop:relative-average-order`(ii),
@@ -430,11 +438,8 @@ theorem exists_norm_Qseq_quadA_row_le_sum (hGc : IsClosed G.mats) :
   have ht := T.spacing_pos
   have ha := a0_pos T.A
   have hbn : b.1.1 = T.n := T.isFullA.scale_eq b
-  have hac : b.ac = T.spacing := by rw [LBond.ac, hbn, spacing]
-  have hdist (x) (hx : x ∈ rowBox T.A b) : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing := by
-    have h := rowBox_dist T.A b hx
-    rwa [center, ite_eq_left (by
-      rw [T.isFullA.scale_eq, T.isFullA.Ω_eq_univ_of_le le_rfl]; exact Set.mem_univ _), hac] at h
+  have hdist (x) (hx : x ∈ rowBox T.A b) : dist (T.A.ef x) b.1.2.1 ≤ 2 * T.spacing :=
+    T.isFullA.dist_le_of_mem_rowBox b hx
   -- The values and the plaquettes of `Ũ` at the sites of the box of the bond `b`.
   have hbox (x) (hx : x ∈ rowBox T.A b) :=
     H T (hT.trans (min_le_left _ _)) x fun z hz ↦ hs.fine_mem_of_dist_zB (T.zA_subset_zB hs hb) (by
