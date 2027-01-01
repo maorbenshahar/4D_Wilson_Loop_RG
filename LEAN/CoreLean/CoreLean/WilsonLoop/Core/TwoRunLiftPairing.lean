@@ -1,12 +1,6 @@
 module
 
-public import CoreLean.RetainedUnitPoincare
 public import CoreLean.WilsonLoop.Core.TwoRunOperatorDefects
-import CoreLean.LocalUnitsProof
-import CoreLean.RetainedUnitCurrent
-import CoreLean.VertexWeakK
-import CoreLean.WilsonLoop.Core.AverageSquare
-import CoreLean.WilsonLoop.Core.DeterminantPolymerTerms
 import CoreLean.WilsonLoop.Core.RegularAverageField
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
@@ -299,7 +293,6 @@ theorem exists_pair_lift_sub_le (hGc : IsClosed G.mats) :
         (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
       ∀ (k : Form2 N (SequenceAverages.N0 T.A)) (ψ : Form0 N (SequenceAverages.N0 T.A))
         (q : Form1 N (SequenceAverages.N0 T.A)) {M : ℝ},
-        (∀ μ μ' x, k μ' μ x = -k μ μ' x) →
         (∀ μ μ' x, (∃ p ∈ T.zB Yc σ, dist (T.A.ef x) p ≤ 4 * a0 T.A) →
           T.spacing ^ 2 * ‖k μ μ' x‖ ≤ M ∧ T.spacing ^ 2 * ‖ψ x‖ ≤ M ∧
             T.spacing ^ 3 * ‖q μ x‖ ≤ M) →
@@ -315,7 +308,7 @@ theorem exists_pair_lift_sub_le (hGc : IsClosed G.mats) :
   obtain ⟨c, hc, _, _, hU⟩ := exists_quadA_mem_carrier_and_plaq_sub_one_le hG ν hGc
   have := ν.defectConst_nonneg
   refine ⟨c, hc, 24 * ν.defectConst * √N, by positivity, ?_⟩
-  intro T hT Yc σ s hs k ψ q M _ h row Z
+  intro T hT Yc σ s hs k ψ q M h row Z
   have ha := a0_pos T.A
   -- A test row supplies a point of Z, hence a site where the source bounds apply.
   have hM : 0 ≤ M := by
