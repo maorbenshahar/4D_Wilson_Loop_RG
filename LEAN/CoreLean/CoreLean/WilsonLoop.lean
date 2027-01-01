@@ -5708,6 +5708,7 @@ public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.ChordArc
 public import CoreLean.WilsonLoop.Proof.ChordArcBound
 public import CoreLean.WilsonLoop.Proof.ChordBelowArc
+public import CoreLean.WilsonLoop.Proof.ClusterDiameter
 public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
@@ -5787,6 +5788,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStep
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
