@@ -2530,6 +2530,7 @@ public import CoreLean.WilsonLoop.Core.MovedPairConfig
 public import CoreLean.WilsonLoop.Core.MovedPairForms
 public import CoreLean.WilsonLoop.Core.MovedPairs
 public import CoreLean.WilsonLoop.Core.MovedPath
+public import CoreLean.WilsonLoop.Core.MovedPlaquetteCurl
 public import CoreLean.WilsonLoop.Core.MovedPlaquetteTerm
 public import CoreLean.WilsonLoop.Core.MovedRebase
 public import CoreLean.WilsonLoop.Core.MovedRebaseMin
@@ -4228,6 +4229,7 @@ public import CoreLean.WilsonLoop.Core.TwoMinimisersNear
 public import CoreLean.WilsonLoop.Core.TwoMoves
 public import CoreLean.WilsonLoop.Core.TwoMovesCurl
 public import CoreLean.WilsonLoop.Core.TwoPointMoments
+public import CoreLean.WilsonLoop.Core.TwoRunAveragePlaquettes
 public import CoreLean.WilsonLoop.Core.TwoRunAverages
 public import CoreLean.WilsonLoop.Core.TwoRunCubeComplex
 public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz

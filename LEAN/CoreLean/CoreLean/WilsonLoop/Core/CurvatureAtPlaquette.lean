@@ -11,7 +11,8 @@ Three facts on the curvature `F(U)(p) = a⁻² π(Im U(∂p))` at a single plaqu
 ## Main statements
 
 * `CoreLean.curv_self`: `F(U)` vanishes at a degenerate plaquette.
-* `CoreLean.norm_curv_le_hs`: `‖F(U)(p)‖ ≤ √N |a|⁻² |U(∂p) - 1|`.
+* `CoreLean.norm_curv_le_hs_of_isU`, `CoreLean.norm_curv_le_hs`:
+  `‖F(U)(p)‖ ≤ √N |a|⁻² |U(∂p) - 1|`, if `U(∂p)` is unitary and for a gauge field.
 * `CoreLean.curv_gauge_apply`: the covariance, for a gauge transformation with a value in `G` at the
   first corner.
 
@@ -46,16 +47,22 @@ theorem curv_self [NeZero n] (a : ℂ) (hG : G.LieInput) (U : Config N n) (μ : 
   rw [Matrix.zero_apply]
   linear_combination h / 2
 
+/-- **The curvature is bounded by the plaquette** (Core, the proof of `lem:current-plaquettes`), if
+the value of `U` at this plaquette is unitary. -/
+theorem norm_curv_le_hs_of_isU [NeZero n] [NeZero N] (a : ℂ) (hG : G.LieInput) {U : Config N n}
+    {μ ν : Fin 4} {x : Site n} (hU : IsU (plaq U μ ν x)) :
+    ‖curv a hG U μ ν x‖ ≤ ‖a‖⁻¹ ^ 2 * (Real.sqrt N * hs (((plaq U μ ν x : GLN) : Mat) - 1)) := by
+  rw [curv, norm_smul, norm_inv, norm_pow, ← inv_pow]
+  refine mul_le_mul_of_nonneg_left ((opNorm_le_sqrt_mul_hs _).trans ?_) (by positivity)
+  exact mul_le_mul_of_nonneg_left ((hs_proj_le hG _).trans (hs_imW_le hU)) (Real.sqrt_nonneg _)
+
 /-- **The curvature is bounded by the plaquette** (Core, the proof of `lem:current-plaquettes`):
 `‖F(U)(p)‖ ≤ √N |a|⁻² |U(∂p) - 1|` for a gauge field.  Upstream's
 `SupportCont.opNorm_curv_le` has the factor `N`. -/
 theorem norm_curv_le_hs [NeZero n] [NeZero N] (a : ℂ) (hG : G.LieInput) {U : Config N n}
     (hU : U.IsGaugeField) (μ ν : Fin 4) (x : Site n) :
-    ‖curv a hG U μ ν x‖ ≤ ‖a‖⁻¹ ^ 2 * (Real.sqrt N * hs (((plaq U μ ν x : GLN) : Mat) - 1)) := by
-  rw [curv, norm_smul, norm_inv, norm_pow, ← inv_pow]
-  refine mul_le_mul_of_nonneg_left ((opNorm_le_sqrt_mul_hs _).trans ?_) (by positivity)
-  exact mul_le_mul_of_nonneg_left ((hs_proj_le hG _).trans (hs_imW_le (hol_isU hU _)))
-    (Real.sqrt_nonneg _)
+    ‖curv a hG U μ ν x‖ ≤ ‖a‖⁻¹ ^ 2 * (Real.sqrt N * hs (((plaq U μ ν x : GLN) : Mat) - 1)) :=
+  norm_curv_le_hs_of_isU a hG (hol_isU hU _)
 
 /-- The covariance of the curvature at one plaquette: `F(U^u)(p) = Ad_{u(p₋)} F(U)(p)`, if
 `u(p₋) ∈ G` (Core, `eq:current-covariance`).  Upstream's `curv_gauge_of_mem_carrier` asks for

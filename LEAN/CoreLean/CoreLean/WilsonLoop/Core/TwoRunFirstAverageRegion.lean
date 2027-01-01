@@ -24,8 +24,8 @@ the averaged configuration `Ũ` has values in `G` there, and the moved field `Y(
 ## Main statements
 
 * `ParameterFamilies.cell_ef_subset_region`: the set `Y_c ∪ ⋃σ` contains the blocks of its sites.
-* `TwoRunStep.IsParameter.boxR_subset_of_mem_bondsOf`: the two blocks of a bond of `Y(σ)` lie in
-  `Y`.
+* `TwoRunStep.IsParameter.boxR_subset_sitesB_of_mem_bondsOf`, `…boxR_subset_of_mem_bondsOf`: the
+  two blocks of a bond of `Y(σ)` lie in `Y(σ)`, hence in `Y`.
 * `TwoRunStep.exists_movedAverageAt_of_landauValueNorm_le`: `lem:moved-average` at every small form
   of run B.
 * `TwoRunStep.exists_firstMovedField_mem_lieC_and_norm_le`, `…_of_bondsOf`: the values and the bound
@@ -99,22 +99,21 @@ section Box
 variable {T : TwoRunStep hG ν} {Yc : Set (Tor (ellT T.A.L T.A.mT))}
   {σ : Finset (Tor (ellT T.A.L T.A.mT))} {s : Tor (ellT T.A.L T.A.mT) → ℂ}
 
-/-- **The two blocks of a bond of `Y(σ)` lie in `Y`** (Supplement `def:two-run-step`): a bond of run
-A with both ends in `Y(σ)` is averaged in `Y`, where the curvature of `U^B` is bounded.  This holds
-up to the boundary of `Y(σ)`. -/
-theorem IsParameter.boxR_subset_of_mem_bondsOf (hs : T.IsParameter Yc σ s) {μ : Fin 4}
+/-- **The two blocks of a bond of `Y(σ)` lie in `Y(σ)`** (Supplement `def:two-run-step`): a bond of
+run A with both ends in `Y(σ)` is averaged in `Y(σ)`.  This holds up to the boundary of `Y(σ)`. -/
+theorem IsParameter.boxR_subset_sitesB_of_mem_bondsOf (hs : T.IsParameter Yc σ s) {μ : Fin 4}
     {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
     (hy : y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) ∈ bondsOf (T.sitesA Yc σ) μ) :
     boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
-      T.shift.fine.ef ⁻¹' T.Y := by
+      T.sitesB Yc σ := by
   have ha := a0_pos T.shift.fine
   have key (w : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1))
       (hw : T.A.ef (w.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0)) ∈
         ParameterFamilies.region T.A T.m T.n Yc σ) {z : Site (SequenceAverages.N0 T.shift.fine)}
       (hz : AxialReference.Bm (up (hS T.A) T.A.mT (T.A.k + 1) 0 w) (hS T.A) z) :
-      T.shift.fine.ef z ∈ T.Y := by
-    refine hs.region_subset (ParameterFamilies.cell_ef_subset_region hs.centre
-      (fun c hc ↦ (hs.cells hc).1) hw (Metric.mem_closedBall.2 ?_))
+      z ∈ T.sitesB Yc σ := by
+    refine ParameterFamilies.cell_ef_subset_region hs.centre
+      (fun c hc ↦ (hs.cells hc).1) hw (Metric.mem_closedBall.2 ?_)
     have h₁ : (Blocks.dinf z (up (hS T.A) T.A.mT (T.A.k + 1) 0 w) : ℝ) ≤ hS T.A := by
       exact_mod_cast dinf_le_of_bm hz
     have h₂ : (T.A.L : ℝ) = 2 * hS T.A + 1 := by exact_mod_cast L_eq T.A
@@ -129,6 +128,16 @@ theorem IsParameter.boxR_subset_of_mem_bondsOf (hs : T.IsParameter Yc σ s) {μ 
       (RetainedGauge.bp_is_next_bm T.shift.fine (Nat.succ_pos _) hn y μ z h)
     rw [Site.cast_add_unit]
     exact hy.2
+
+/-- **The two blocks of a bond of `Y(σ)` lie in `Y`** (Supplement `def:two-run-step`): a bond of run
+A with both ends in `Y(σ)` is averaged in `Y`, where the curvature of `U^B` is bounded.  This holds
+up to the boundary of `Y(σ)`. -/
+theorem IsParameter.boxR_subset_of_mem_bondsOf (hs : T.IsParameter Yc σ s) {μ : Fin 4}
+    {y : Site (nn (hS T.A) T.A.mT (T.A.k + 1) 1)}
+    (hy : y.cast (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) ∈ bondsOf (T.sitesA Yc σ) μ) :
+    boxR (up (hS T.A) T.A.mT (T.A.k + 1) 0 y) (loD (hS T.A)) (hiD (hS T.A) μ μ) ⊆
+      T.shift.fine.ef ⁻¹' T.Y :=
+  (hs.boxR_subset_sitesB_of_mem_bondsOf hy).trans fun _ hz ↦ hs.region_subset hz
 
 end Box
 
