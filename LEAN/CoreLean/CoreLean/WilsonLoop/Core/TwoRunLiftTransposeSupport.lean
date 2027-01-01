@@ -163,9 +163,8 @@ theorem exists_dist_le_of_quadraticTranspose_ne (hν : ν.IsLinearising hG)
     (hx : retainedTripleSetConstraintTranspose (T.zB Yc σ)
       (retainedTripleSetQuadraticDerivative _ T.quadB.U X).toLinearMap μ i x ≠ 0) :
     ∃ z ∈ T.zB Yc σ, dist (T.shift.fine.ef x) z ≤ 2 * T.spacing := by
-  obtain ⟨c, ε, C₂, C₃, C_Q, C_K, -, -, -, -, -, hrow, hfor⟩ := hν.out
-  have hb := (hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-    (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB).1
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have hb := (B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB).1
   by_contra! hfar
   refine hx (WalkLocal.retainedConstraintTransposeOn_apply_eq_zero (S := T.shift.fine) _ _ μ
     fun M ↦ funext fun b ↦ ?_)

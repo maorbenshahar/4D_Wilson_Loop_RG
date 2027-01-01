@@ -138,10 +138,8 @@ theorem exists_replaysWith_historyDensity (hR : S.IsRunData 𝔇)
     let T := S.historyMarks 𝔇 β x n hn t
     let H := S.historyMarks 𝔇 β x (i + 1) hk p
     have he : markAt H (i + 1) = markAt T (i + 1) := hp (Set.mem_Iic.2 le_rfl)
-    have hcast : ∀ q, H (HistorySlot.castSucc q) = M u q.castSucc := by
-      intro q
-      exact Label.operationIndex_of_forall_not (p := p.2) (𝔥 := M u) (m := .historyMark)
-        fun _ _ hq ↦ absurd hq (Nat.ne_of_lt (Nat.succ_lt_succ q.1.isLt))
+    have hcast : ∀ q, H (HistorySlot.castSucc q) = M u q.castSucc :=
+      Label.operationIndex_castSucc .historyMark (M u) p.2
     have hz : stepSites T (i + 1) = ((𝔇.fresh f hk a).term u).label.Z (i + 1) := by
       calc
         _ = stepSites H (i + 1) := Finset.ext fun y ↦
@@ -199,8 +197,8 @@ theorem birthMap_compatible [ConnectedSpace G.carrier]
       | succ j =>
         have hji : j < i + 1 := Nat.lt_of_succ_lt hj
         rw [markAt_succ_of_lt (𝔥 := M) hji, markAt_succ_of_lt (𝔥 := H) hji]
-        exact (Label.operationIndex_of_forall_not (p := p.2) (𝔥 := M) (m := .historyMark)
-          fun _ _ hq ↦ absurd hq hj.ne).symm
+        exact (Label.operationIndex_castSucc .historyMark M p.2
+          ⟨⟨j, Nat.lt_of_succ_lt_succ hj⟩, _⟩).symm
     have hs : stepSites M (i + 1) = stepSites T (i + 1) := by
       refine (stepSites_operationIndex p.2 _).symm.trans ?_
       change stepSites H (i + 1) = _

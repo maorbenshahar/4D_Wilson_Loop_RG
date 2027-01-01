@@ -188,7 +188,6 @@ theorem exists_tsum_norm_rowsA_quadratic_sub_le (hGc : IsClosed G.mats) (hν : �
               (T.shift.fieldMap T.quadB.U X) (single1 i x Z) r‖) ≤
         C * T.ε * (a0 T.A / T.spacing) ^ 4 * ‖Z‖ *
           landauValueNorm (S := T.shift.fine) (fun _ ↦ 1) (-1) X := by
-  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, -, -, -, -, -, hrow, hfor⟩ := hν.out
   obtain ⟨c₁, hc₁, H₁⟩ := exists_rowsA_quadratic_eq hG hGc hν
   obtain ⟨c₂, hc₂, C, hC, H₂⟩ := exists_mass_fderiv_fderiv_nearRemainder_le hG ν hGc
   obtain ⟨c₃, hc₃, H₃⟩ := exists_sum_norm_Qseq_quadA_le hG ν hGc
@@ -223,10 +222,9 @@ theorem exists_tsum_norm_rowsA_quadratic_sub_le (hGc : IsClosed G.mats) (hν : �
     ring
   · -- Far from `Z(σ)` the rows of the two runs do not read the forms.
     push Not at hx
-    have hA := (hrow T.famA Yc σ s T.quadA T.numA.L_eq T.termsA.three_le
-      (T.numA.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtA).1
-    have hB := (hrow T.famB Yc σ s T.quadB T.numB.L_eq T.termsB.three_le
-      (T.numB.ccube_eq ▸ hfor.ccube_mem) hs.isDefinedAtB).1
+    obtain ⟨B⟩ := hν.exists_rowBounds
+    have hA := (B.linearising.rowBounds B.rows T.numA T.termsA.three_le hs.isDefinedAtA).1
+    have hB := (B.linearising.rowBounds B.rows T.numB T.termsB.three_le hs.isDefinedAtB).1
     have hnA := RetainedSmallField.level_size_all T.A (by
       have := T.A.mM_le; have := T.termsA.three_le; omega)
     have hnB := RetainedSmallField.level_size_all T.shift.fine (by

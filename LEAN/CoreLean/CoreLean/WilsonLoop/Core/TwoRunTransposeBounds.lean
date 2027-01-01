@@ -78,14 +78,16 @@ theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν
         retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1)
             (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) ≤
           C * landauValueNorm (S := T) (fun _ ↦ 1) (-3) W := by
-  obtain ⟨c₀, ε, C₂, C₃, C_Q, C_K, hε, hC₂, hC₃, hCQ, hCK, hrow, hfor⟩ := hν.out
-  have hB : 0 ≤ ν.Bs := zero_le_one.trans hfor.one_le_Bs
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  have := B.C₂_nonneg
+  have hB : 0 ≤ ν.Bs := zero_le_one.trans B.linearising.one_le_Bs
   let K := liftTransposeConst N ν.L ν.Bs (ν.θ / 2)
-  let R := remainderTransposeConst N ν.L ν.Bs C_K
-  let R₃ := cubicTransposeConst N ν.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (ν.L : ℝ) ^ 2))
+  let R := remainderTransposeConst N ν.L ν.Bs B.C_K
+  let R₃ := cubicTransposeConst N ν.L ν.Bs B.C_Q B.C_K B.ε K (2 * ((B.C₂ + 1) * (ν.L : ℝ) ^ 2))
   have hK : 0 ≤ K := liftTransposeConst_nonneg N ν.L _ hB
-  have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB hCK
-  have hR₃ : 0 ≤ R₃ := cubicTransposeConst_nonneg N ν.L hB hCQ hCK hε.le hK (by positivity)
+  have hR : 0 ≤ R := remainderTransposeConst_nonneg N ν.L hB B.C_K_nonneg
+  have hR₃ : 0 ≤ R₃ :=
+    cubicTransposeConst_nonneg N ν.L hB B.C_Q_nonneg B.C_K_nonneg B.ε_pos.le hK (by positivity)
   -- The threshold is below `a₃` when `a₃` is positive, which it is at every step.
   refine ⟨if 0 < ν.a₃ then min (2 * (K * R + 1))⁻¹ (ν.a₃ / 2) else 1, ?_,
     √N * (2 * R) + √N * R₃ + K, by positivity, ?_⟩
@@ -107,7 +109,7 @@ theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν
   obtain ⟨hle, hlt⟩ := hc
   have hP : (retainedLieProjection (S := T) hG X).val = X :=
     congrArg Subtype.val (retainedLieProjection_self (S := T) hG ⟨X, hX⟩)
-  obtain ⟨hb, hlie⟩ := hrow E Yc σ s Φ num.L_eq h₃ (num.ccube_eq ▸ hfor.ccube_mem) hdef
+  obtain ⟨hb, hlie⟩ := B.linearising.rowBounds B.rows num h₃ hdef
   have hu : 0 ≤ landauValueNorm (S := T) (fun _ ↦ 1) (-1) X :=
     retainedLinearisingValue_nonneg _ (fun _ ↦ zero_le_one) X
   have hη : 0 ≤ retainedTripleSetLayerOrderThreeNorm (ZSigma E.hD m n Yc σ) (fun _ ↦ 1) η :=
@@ -116,14 +118,16 @@ theorem ParameterFamilies.exists_constraintTranspose_le_of_isNumbersOf (hν : ν
     have h := mul_le_mul_of_nonneg_left hle (show 0 ≤ K * R + 1 by positivity)
     rw [mul_inv, mul_left_comm, mul_inv_cancel₀ (by positivity), mul_one] at h
     linarith
-  have hRT : remainderTransposeConst N T.L ν.Bs C_K = R := by rw [num.L_eq]
-  have hR₃T : cubicTransposeConst N T.L ν.Bs C_Q C_K ε K (2 * ((C₂ + 1) * (T.L : ℝ) ^ 2)) = R₃ := by
+  have hRT : remainderTransposeConst N T.L ν.Bs B.C_K = R := by rw [num.L_eq]
+  have hR₃T : cubicTransposeConst N T.L ν.Bs B.C_Q B.C_K B.ε K
+      (2 * ((B.C₂ + 1) * (T.L : ℝ) ^ 2)) = R₃ := by
     rw [num.L_eq]
   have h := ParameterFamilies.landauValue_constraintTranspose_fderiv_linearise_le (E := E)
-    (X := X) hε hC₂ hC₃ hCQ hCK hfor.one_le_Bs num.θ_eq.le hb htriple.bounds
+    (X := X) B.ε_pos B.C₂_nonneg B.C₃_nonneg B.C_Q_nonneg B.C_K_nonneg
+    B.linearising.one_le_Bs num.θ_eq.le hb htriple.bounds
     (fun A hA hsize ↦ (hlie A hA hsize).1)
-    (by rw [num.a₃_eq, num.L_eq]; exact hfor.a₃_lt)
-    (by rw [num.a₃_eq, num.L_eq]; exact hfor.two_mul_a₃_le)
+    (by rw [num.a₃_eq, num.L_eq]; exact B.linearising.a₃_lt)
+    (by rw [num.a₃_eq, num.L_eq]; exact B.linearising.two_mul_a₃_le)
     (by rw [hP, num.a₃_eq]; linarith) (by rw [hP, hKT, hRT]; exact hinv) η
   rw [hP, hKT, hRT, hR₃T] at h
   exact ⟨h.1.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
@@ -160,8 +164,8 @@ theorem ParameterFamilies.exists_liftTranspose_le_layer (hν : ν.IsLinearising 
               (retainedTripleSetLiftTranspose hG _ (E.operators Yc σ s Φ) W) := by
   obtain ⟨c, hc, C, hC, H⟩ := exists_constraintTranspose_le_of_isNumbersOf hν
   refine ⟨c, hc, C, hC, fun {T m n E b b'} num hE hL Yc σ s Φ hdef htriple X A' hX hle hXA W ↦ ?_⟩
-  obtain ⟨_, ε, _, _, _, _, _, _, _, _, _, hrow, hfor⟩ := hν.out
-  obtain ⟨hb, -⟩ := hrow E Yc σ s Φ num.L_eq hE.three_le (num.ccube_eq ▸ hfor.ccube_mem) hdef
+  obtain ⟨B⟩ := hν.exists_rowBounds
+  obtain ⟨hb, -⟩ := B.linearising.rowBounds B.rows num hE.three_le hdef
   obtain ⟨hd, hd₃⟩ := ParameterFamilies.fderiv_linearise_congr (s := s) hE hL
     (fun b ↦ (hb b).analytic_zero.contDiffAt)
     ⟨fun _ _ ↦ rfl, fun _ _ _ _ ↦ ⟨rfl, rfl⟩, fun _ _ _ _ _ _ _ ↦ rfl⟩ hXA

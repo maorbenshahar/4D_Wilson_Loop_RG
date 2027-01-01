@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Core.TensorDivergenceDomain
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.SingleLayerHolder
 public import CoreLean.WilsonLoop.Core.SourceMapLocality
+import CoreLean.RetainedUnitLinearisingStep
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 import CoreLean.WilsonLoop.Core.TwoRunFieldA
@@ -192,13 +193,10 @@ theorem exists_source_of_tensorFrames [NeZero N] (hG : G.LieInput) (h : S.IsFull
   have hat := mul_a0_le_sp (S := S) hn₁ hL
   have hLn : 2 ≤ S.L ^ n := (by omega : 2 ≤ S.L).trans (Nat.le_self_pow (by omega) _)
   -- Replace `U` by `1` at the bonds where it does not lie in `G`.
-  let V : Config N (SequenceAverages.N0 S) := fun μ x ↦ if U μ x ∈ G.carrier then U μ x else 1
-  have hV : LatticeKappa.IsGField G V := fun μ x ↦ by
-    by_cases hx : U μ x ∈ G.carrier
-    · simpa only [V, ite_eq_left hx] using hx
-    · simpa only [V, ite_eq_right hx] using G.carrier.one_mem
+  let V := RetainedUnit.gExt G U
+  have hV : LatticeKappa.IsGField G V := RetainedUnit.gExt_isG G _
   have hUV (x) (hx : ∃ p ∈ Z, dist (S.ef x) p ≤ 4 * sp S.L S.k n) (μ) : U μ x = V μ x :=
-    (ite_eq_left (hU x hx μ)).symm
+    (RetainedUnit.gExt_eq (hU x hx μ)).symm
   obtain ⟨F, g', hF, hg', hsize, hzero⟩ := exists_forms_of_tensorFrames_near hG hn₁ hn hL hV
     hβ hβ' hα hB hη fun q hq ↦ (hf q hq).congr fun x hx ↦ hUV x
       (exists_dist_le_of_dist_le hq (dist_centre_le_of_mem_siteNbhd_tensorPatch hn hLn hx)
