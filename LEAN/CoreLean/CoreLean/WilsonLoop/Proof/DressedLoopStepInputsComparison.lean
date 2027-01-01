@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonWeights
 import CoreLean.WilsonLoop.Proof.HistoryExcess
 import CoreLean.WilsonLoop.Proof.HistoryLabelWeight
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
+import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
@@ -21,8 +22,9 @@ import CoreLean.WilsonLoop.Proof.TrivialPairRates
 Inputs of the pair estimates of [WL] `thm:lf-comparison` and of the inductive step
 (have-attachments): the sums over the orders of Supplement `lem:young-constants`, cited by
 `twoRunInputs_stopped_word`; the histories of Supplement `S-def:matched-terms`(iii) read from
-the retained marks, the numerators of the terms with a given history in [WL]
-`sec:cauchy-proof`, and the rates of the trivial pair and the other young pairs of [WL]
+the retained marks, the bound of the carried loops of the separate terms, the numerators of the
+terms with a given history in [WL] `sec:cauchy-proof`, and the rates of the trivial pair and the
+other young pairs of [WL]
 `sec:cauchy-proof`, all cited by `twoRunInputs_history_descent`.
 -/
 
@@ -67,6 +69,10 @@ over these terms, the quotient of Supplement `S-prop:ensemble-operation`. The lo
 endpoint family has these sums at every step of a run. The existence of the family and the bound of
 its loop are hypotheses.
 
+For the separate terms of the run, grouped by these histories, a bound of the form `eq:term-bound`
+is equivalent to a pointwise bound of their carried loops with the total volumes by descent.
+Nothing is claimed here on that pointwise bound.
+
 [WL] `thm:lf-comparison`, `sec:cauchy-proof` and `eq:cauchy-sequence`, Supplement
 `prop:two-run-stopping` and `prop:dressed-loops-two-runs`: the estimates of the nontrivial young
 pairs with the history factor `e^{(C_w + 1) P}` and of the trivial pair with the shell bound of
@@ -104,6 +110,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const
   -- The assumed history bound of `prop:large-field-weight` also bounds the labels.
   have _ := @ZeroCouplingSetting.WLConstruction.HasHistoryLargeFieldWeight.hasLargeFieldWeight
+  -- A bound of the form `eq:term-bound` for the separate terms of the run.
+  have _ := @ParameterConstants.TubeSetting.volume_descentHistory_of_historyKeyOf_eq
+  have _ := @ParameterConstants.TubeSetting.dressedLoopBoundWith_historyStoppingTerms_iff
   -- The rates of the young pairs.
   have _ := @StoppingTerms.Matching.youngPairEstimateWith_of_rates
   -- The excesses of the young pairs, summed from charges in the two runs.
