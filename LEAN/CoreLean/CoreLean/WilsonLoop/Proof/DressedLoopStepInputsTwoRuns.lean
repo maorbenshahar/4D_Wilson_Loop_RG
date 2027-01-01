@@ -145,6 +145,7 @@ import CoreLean.WilsonLoop.Proof.StagePrefixShell
 import CoreLean.WilsonLoop.Proof.RelativeExcessMass
 import CoreLean.WilsonLoop.Proof.RegularFamilyLocalData
 import CoreLean.WilsonLoop.Proof.RegularFamilyCurrent
+import CoreLean.WilsonLoop.Proof.RegularFamilyQuadruple
 import CoreLean.WilsonLoop.Proof.BoxHaarShell
 import CoreLean.WilsonLoop.Proof.BoxGaugeShellIntegral
 import CoreLean.WilsonLoop.Proof.ConditionalBoxHaarShell
@@ -906,6 +907,11 @@ theorem twoRunInputs_change_of_base : True := by
   have _ := @SecondEntryForms.secondEntry_atConfig
   -- `lem:regular-real-points`(iii), the current and its five bounds with the same site factors.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_current_defect_of_isRegularFamily
+  -- `lem:regular-real-points`(iii)–(iv), the quadruples at zero and one, and the pair of
+  -- the corresponding quadruple of run A.
+  have _ := @BaseForms.norm_sub_le_of_pairQuad_comb.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.IsRegularFamily.norm_sub_le_of_quadMap_pair.{0}
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_quadruple_comparison_of_isRegularFamily.{0}
   trivial
 
 /-- Supplement `prop:dressed-loops-two-runs`, the rooted differences of flat cluster weights
