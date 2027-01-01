@@ -1268,6 +1268,7 @@ public import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 public import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 public import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
 public import CoreLean.WilsonLoop.Core.DivergenceRelations
+public import CoreLean.WilsonLoop.Core.DivergenceSizeConj
 public import CoreLean.WilsonLoop.Core.DomSeqNearScales
 public import CoreLean.WilsonLoop.Core.DomainChange
 public import CoreLean.WilsonLoop.Core.DomainChangeClasses
