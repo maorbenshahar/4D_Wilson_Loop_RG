@@ -4294,6 +4294,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunResidualBound
 public import CoreLean.WilsonLoop.Core.TwoRunResidualData
 public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
+public import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
 public import CoreLean.WilsonLoop.Core.TwoRunResponseSamples
 public import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 public import CoreLean.WilsonLoop.Core.TwoRunRows
