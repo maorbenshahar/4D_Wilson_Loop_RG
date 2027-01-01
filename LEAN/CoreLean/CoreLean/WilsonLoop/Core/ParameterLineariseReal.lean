@@ -23,8 +23,7 @@ forms with values in `𝔤`.
 
 `linearise_mem_lie` is the reality at the forms supported in `Z`, from the fixed points of a triple.
 Here the form is free outside `Z(σ)`, as the argument `A'` of Supplement `prop:two-run-gradients`.
-The argument is the same: `𝖣(tX)` is Hermitian for small `t` by uniqueness, and so for all
-`t ∈ [0, 1]` by analyticity.
+Both are cases of `mem_lie_of_unique_linearise`.
 
 ## References
 
@@ -35,8 +34,7 @@ The argument is the same: `𝖣(tX)` is Hermitian for small `t` by uniqueness, a
 
 public section
 
-open Filter
-open scoped Matrix.Norms.L2Operator Topology
+open scoped Matrix.Norms.L2Operator
 
 noncomputable section
 
@@ -141,50 +139,11 @@ theorem linearise_mem_lie_of_row_bounds (hε : 0 < ε) (hC₂ : 0 ≤ C₂) (hC�
     AnalyticAt.comp (g := E.linearise Yc σ s Φ) (f := fun t : ℝ ↦ (t : ℂ) • X)
       ((hsol (abs_le.2 ⟨by linarith [ht.1], ht.2⟩)).1.restrictScalars (𝕜 := ℝ))
       ((Complex.ofRealCLM.analyticAt t).smul analyticAt_const)
-  have hstar : ∀ᶠ t in 𝓝 (0 : ℝ), f t ∈ selfAdjoint.submodule ℝ
-      (retainedTripleSetRows (S := T) (ZSigma E.hD m n Yc σ) → Mat) := by
-    have huniq {t : ℝ} (ht : |t| ≤ 1) {η : retainedTripleSetRows _ → Mat} :=
-      eq_linearise_of_row_bounds hε hC₂ hC₃ hB hθ hrow hop hlie hrad hsmall (hXl t) (hu ht).le
-        (η := η)
-    have h₀ : f 0 = 0 := by
-      refine (huniq (η := 0) (by simp) (fun _ ↦ G.lie_subset_lieC G.zero_mem_lie) ?_ ?_).symm
-      · exact (layerNorm_zero' _ _).trans_le ((retainedTripleSetLayerNorm_nonneg _ _
-          (fun _ ↦ zero_le_one) _).trans (hbd (t := 0) (by simp)))
-      · have h : ((0 : ℝ) : ℂ) • X - ((E.operators Yc σ s Φ).H 0).val = 0 := by simp
-        rw [h]
-        funext c
-        simp [retainedTripleSetRemainder, RemainderLink.Cseq_zero]
-    have hlim : Tendsto (fun t : ℝ ↦ E.unshift Yc σ s Φ ((t : ℂ) • X)) (𝓝 0) (𝓝 0) := by
-      have hH : Continuous (E.operators Yc σ s Φ).H := LinearMap.continuous_of_finiteDimensional _
-      have hc : ContinuousAt (fun t : ℝ ↦ E.unshift Yc σ s Φ ((t : ℂ) • X)) 0 :=
-        ((Complex.continuous_ofReal.smul continuous_const).continuousAt).sub
-          (continuous_subtype_val.continuousAt.comp
-            (hH.continuousAt.comp (han 0 (by simp)).continuousAt))
-      have h : E.unshift Yc σ s Φ (((0 : ℝ) : ℂ) • X) = 0 := by
-        rw [unshift, show E.linearise Yc σ s Φ (((0 : ℝ) : ℂ) • X) = 0 from h₀]
-        simp
-      rwa [ContinuousAt, h] at hc
-    filter_upwards [hlim.eventually (eventually_all.2 fun c ↦ (hav c).remainder_star),
-      Metric.ball_mem_nhds (0 : ℝ) one_pos] with t ht ht'
-    have ht₁ : |t| ≤ 1 := by simpa using (Metric.mem_ball.1 ht').le
-    have hL := E.linearise_mem_lieC Yc σ s Φ ((t : ℂ) • X)
-    refine huniq ht₁ (fun c ↦ G.conjTranspose_mem_lieC (hL c))
-      ((retainedTripleSetLayerNorm_star _ _).trans_le (hbd ht₁)) ?_
-    have hsX : (t : ℂ) • X - ((E.operators Yc σ s Φ).H (star (f t))).val =
-        star (E.unshift Yc σ s Φ ((t : ℂ) • X)) := by
-      have hsA : star X = X := funext₂ fun μ x ↦ (hX μ x).1
-      simp only [unshift, star_sub, star_smul, hsA, hreal.lift_star hL, Complex.star_def,
-        Complex.conj_ofReal, f]
-    rw [hsX]
-    funext c
-    rw [Pi.star_apply, show f t c = _ from congrFun (heq ht₁) c]
-    simp only [retainedTripleSetRemainder, star_smul, ht c]
-    simp
-  have hmem := han.mapsTo_of_eventually_mem isPreconnected_Icc (by simp : (0 : ℝ) ∈ Set.Icc 0 1)
-    (isClosed_eq continuous_star continuous_id) hstar (by simp : (1 : ℝ) ∈ Set.Icc 0 1)
-  have h₁ : f 1 = E.linearise Yc σ s Φ X := by simp [f]
-  rw [h₁] at hmem
-  exact GaugeGroup.mem_lie_iff.2 ⟨E.linearise_mem_lieC Yc σ s Φ X c, congrFun hmem c⟩
+  have h := mem_lie_of_unique_linearise hav hreal hX han
+    (fun t _ ↦ E.linearise_mem_lieC Yc σ s Φ ((t : ℂ) • X)) (fun _ ht ↦ hbd ht)
+    (fun _ ht ↦ heq ht) (fun t ht η ↦ eq_linearise_of_row_bounds hε hC₂ hC₃ hB hθ hrow hop hlie hrad
+      hsmall (hXl t) (hu ht).le) c
+  simpa [f] using h
 
 end ParameterFamilies
 
