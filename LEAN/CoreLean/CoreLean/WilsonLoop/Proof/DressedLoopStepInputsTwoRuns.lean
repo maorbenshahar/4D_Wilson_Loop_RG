@@ -75,6 +75,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunMovedAverage
 public import CoreLean.WilsonLoop.Core.TwoRunMovedRemainder
 import CoreLean.WilsonLoop.Core.TwoRunNeumann
 import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
+import CoreLean.WilsonLoop.Core.TwoRunResidualData
 import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 import CoreLean.WilsonLoop.Core.TwoRunRowRemainder
 import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
@@ -401,6 +402,9 @@ theorem twoRunInputs_parameter_fields : True := by
   have _ := @TwoRunStep.a0_fine_mul_pow
   have _ := @TwoRunStep.ef_mem_plaquettesB
   have _ := @TwoRunStep.holder_gradientSourceB_le_of_split
+  -- The terms of the data and of the current in `eq:parameter-residual`.
+  have _ := @TwoRunStep.HasCloseOperators.normA_lift₀_data_sub_le
+  have _ := @TwoRunStep.HasCloseOperators.normA_fieldMap_current_sub_le
   trivial
 
 /-- Supplement `prop:two-run-remainder`(iii)–(iv), continuation and parameter expansion.
