@@ -37,6 +37,7 @@ import CoreLean.WilsonLoop.Core.DivergenceFormsGrid
 import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
 import CoreLean.WilsonLoop.Core.DivergenceFormsOfGrid
+import CoreLean.WilsonLoop.Core.GradientCoefficientDifference
 import CoreLean.WilsonLoop.Core.GradientProducts
 import CoreLean.WilsonLoop.Core.GradientValueProducts
 import CoreLean.WilsonLoop.Core.HolderLandau
@@ -238,6 +239,7 @@ theorem twoRunInputs_tensor_divergence : True := by
   have _ := @gradientCoeff_mem_lie
   have _ := @norm_gradientCoeff_le
   have _ := @norm_gradientCoeff_expansion
+  have _ := @GradientIndex.norm_gradientCoeff_sub_apply_le
   have _ := @hessOp'_eq_products_on
   have _ := @hessCommCoeff_mem_lie
   have _ := @norm_hessCommCoeff_le
