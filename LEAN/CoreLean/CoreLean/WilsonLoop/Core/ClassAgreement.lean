@@ -15,6 +15,11 @@ is known only there. `Cover.AgreeOnClasses` is the comparison on two arbitrary c
 * `CoreLean.Cover.AgreeOnClasses`: two families of terms agree on the small domains, at the pairs of
   two classes.
 
+## Main statements
+
+* `CoreLean.Cover.agreeOnClasses_pairSpace_iff`: on the spaces it is `AgreeOnSmallDomains`.
+* `CoreLean.Cover.AgreeOnClasses.mono`: it passes to smaller classes.
+
 ## References
 
 Core `lem:polarisation-covering`, `eq:small-domain-agreement`, `def:derived-terms`.
@@ -62,6 +67,16 @@ theorem agreeOnClasses_pairSpace_iff {hc : IsCover S S' d} {Q : PairSetting hG S
     AgreeOnClasses hc j (fun X ↦ pairSpace₂ Q j X α₀ α₁) (fun X ↦ pairSpace₂ Q' j X α₀ α₁) E E' ↔
       AgreeOnSmallDomains hc Q Q' j α₀ α₁ E E' :=
   Iff.rfl
+
+omit [NeZero N] in
+/-- Families which agree on two classes agree on smaller classes. -/
+theorem AgreeOnClasses.mono {hc : IsCover S S' d} {j : ℕ}
+    {𝒮 𝒯 : ∀ X : Set (Tor (ellT S.L S.mT)), Set (PairOn (N := N) S X)}
+    {𝒮' 𝒯' : ∀ X : Set (Tor (ellT S'.L S'.mT)), Set (PairOn (N := N) S' X)}
+    {E : TermFamily (N := N) S} {E' : TermFamily (N := N) S'} (h : AgreeOnClasses hc j 𝒮 𝒮' E E')
+    (h𝒯 : ∀ X, 𝒯 X ⊆ 𝒮 X) (h𝒯' : ∀ X, 𝒯' X ⊆ 𝒮' X) : AgreeOnClasses hc j 𝒯 𝒯' E E' :=
+  fun X' hX' hs ↦ ⟨(h X' hX' hs).1, fun z' hz' q hq hq' ↦
+    (h X' hX' hs).2 z' hz' q (h𝒯 _ hq) (h𝒯' _ hq')⟩
 
 end Cover
 

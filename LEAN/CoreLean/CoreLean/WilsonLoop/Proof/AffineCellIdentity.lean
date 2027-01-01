@@ -464,8 +464,8 @@ variable {𝒮 : ∀ m : ℕ, ∀ X, Set (RetainedSmallField.PairOn (N := N) (Φ
 include hag hnear hnr hol hbd hρ hmem
 
 /-- **The cell identity at one real curvature** (Supplement, the proof of `lem:cell-identity`(iii)):
-the case `F' = F` with values in `𝔤`. The agreement `hag` on classes `𝒮 m`, the pairs
-`hnear` near the trivial pair in these classes, and the coefficient `hc` are assumed, as in
+the case `F' = F` with values in `𝔤`. The agreement `hag` on classes `𝒮 m`, the pairs `hnear` near
+the trivial pair in these classes, and the coefficient `hc` are assumed, as in
 `cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`. -/
 theorem exists_hasSum_affineCellTerm_self_of_agreeOnClasses {F : Fin 4 → Fin 4 → Mat}
     (hF : ∀ μ ν, F μ ν ∈ G.lie)
@@ -523,7 +523,7 @@ cover near the trivial pair only:
   Core `lem:cell-energy`;
 * in the chart of the pairs it is analytic without a part of the first order (`hnr`);
 * on sets `𝔇 m X` which contain the pairs of the size `ρ` it is holomorphic along the families of
-  pairs and bounded (`hol`, `hbd`, `hmem`), for the tail of `lem:cell-identity`(i).
+  pairs and bounded (`hol`, `hbd`, `hmem`), for the tail of `lem:cell-identity`(i);
 * the families of consecutive covers agree on classes `𝒮 m` (`hag`), which are any sets of pairs
   that contain those of a neighbourhood of the trivial pair (`hnear`; the neighbourhood can depend
   on the cover and on the domain).
@@ -531,8 +531,10 @@ The radii `ρ₀`, `ρ` are those of all covers.
 
 Assumed here: the agreement `hag` (Core `eq:small-domain-agreement`, expected from [WL]
 `lem:infinite-volume`(ii)), the pairs near the trivial pair in the classes (`hnear`, `hmem`,
-expected from Supplement `lem:free-field-pairs`), and the coefficient `hc` of each family with the
-reference length `href`, half the period (expected from [WL] `eq:beta-definition`). -/
+expected from Supplement `lem:free-field-pairs`), the covariance `hcov` of the sum of each family
+(property (iv) of Core `def:regular-terms` and `def:derived-terms`), and the coefficient `hc` of
+each family with the reference length `href`, half the period (expected from [WL]
+`eq:beta-definition`). -/
 theorem cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses
     (b o : Fin 4 → ℤ) (ho : ∀ m, (fun μ ↦ ↑(o μ)) ∈ ((T C m).pi (j + 1) hj).sites
       (fun μ ↦ b μ)) (F F' : Fin 4 → Fin 4 → Mat)
@@ -553,7 +555,6 @@ theorem cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses
     (fun F h ↦ exists_hasSum_affineCellTerm_self_of_agreeOnClasses hsimple hL hj Φ E hP₀ hd hP
       hmin ha ha' hκ hn hδ hρ₀ hsr hnr hol hbd hρ hmem hcov href hc b o ho hnear hag h.1 h.2)
     (mem_span_realCurvatures hF hs) (mem_span_realCurvatures hF' hs')
-
 
 end Classes
 
@@ -584,7 +585,7 @@ theorem exists_hasSum_affineCellTerm_self {F : Fin 4 → Fin 4 → Mat} (hF : �
 
 omit b o ho in
 /-- **The cell identity in infinite volume for the families of either kind** (Supplement
-`lem:cell-identity`(iii), with the action evaluated by (ii)). This is
+`lem:cell-identity`(iii), with the action evaluated by (ii)). It is the case of
 `cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses` with the agreement `hag` at all
 pairs of the spaces `𝔘^c_j(X; α₀, α₁)`, which contain the pairs near the trivial pair by Core
 `prop:space-stability`(ii). See `cellIdentity_infiniteVolume` for the regular terms and
@@ -606,6 +607,7 @@ theorem cellIdentity_infiniteVolume_of_isSmallRegular
     (fun m _ _ ↦ (Φ m).eventually_nearChart_mem ((by norm_num : 28 ≤ 49).trans hL) hP₀
       (hP m).sameNumbers ha ha' hj _)
     (fun m ↦ Cover.agreeOnClasses_pairSpace_iff.2 (hag m)) b o ho F F' hF hF' hs hs'
+
 end
 
 section

@@ -457,8 +457,8 @@ include hnear hag ho
 /-- Equality on successive covers in a fixed box (Supplement `lem:cell-identity`), for the sets in
 the box of radius `R` about the cell with `4 (R + 1)` below the number of cubes. The families agree
 on classes `𝒮 m` which contain the pairs near the trivial pair. Both are assumed here: the agreement
-is expected from [WL] `lem:infinite-volume`(ii), the pairs from Supplement `lem:free-field-pairs`.
--/
+is expected from [WL] `lem:infinite-volume`(ii), the pairs from Supplement
+`lem:free-field-pairs`. -/
 theorem affineCellTerm_succ_eq_of_subset_of_agreeOnClasses
     {R : ℕ} {X : Finset (Fin 4 → ℤ)}
     (hX : X ⊆ Fintype.piFinset fun μ ↦ Finset.Icc (b μ - R) (b μ + R)) {m : ℕ}

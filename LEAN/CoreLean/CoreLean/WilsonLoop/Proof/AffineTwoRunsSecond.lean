@@ -44,11 +44,10 @@ The affine Hessian reads the terms at these pairs, and regularity along `𝔒 m`
 the values off `𝔒 m`. For the sets `𝔓_j(X)`, the classes `(Φ m).Sp.derivedOver` of a step, the
 membership is Supplement `lem:free-field-pairs` over the trivial pair.
 
-The proof is that of the first kind
-(`cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`). The energy of an affine field
-in a cell tends to zero by Core `lem:cell-energy`, which applies since a family of the second kind
-with a reference coefficient is regular at the small fields
-(`StepFrame.exists_isSmallRegular_of_isCoefficient`), and the tail is that of
+The identity is a case of `cellIdentity_infiniteVolume_of_isSmallRegular_of_agreeOnClasses`, as for
+the first kind. The energy of an affine field in a cell tends to zero by Core `lem:cell-energy`,
+which applies since a family of the second kind with a reference coefficient is regular at the small
+fields (`StepFrame.exists_isSmallRegular_of_isCoefficient`), and the tail is that of
 `lem:cell-identity`(i).
 
 The families of consecutive covers agree on classes `𝒮 m`, any sets of pairs which contain those of
@@ -58,7 +57,8 @@ nothing about the terms off the classes.
 
 Assumed here: the agreement `hag` (Core `eq:small-domain-agreement`, expected from [WL]
 `lem:infinite-volume`(ii)), the pairs near the trivial pair in the classes (`hmem`, `hnear`,
-expected from Supplement `lem:free-field-pairs`), and the coefficient `hc` of each family with the
+expected from Supplement `lem:free-field-pairs`), the covariance `hcov` of the sum of each family
+(property (iv) of Core `def:derived-terms`), and the coefficient `hc` of each family with the
 reference length `href`, half the period (expected from [WL] `eq:beta-definition`). -/
 theorem cellIdentity_infiniteVolume_of_isRegularAlong_of_agreeOnClasses
     (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
@@ -182,8 +182,9 @@ pairs of the open classes `(Φ m).openOver`, along which it is regular (`hr`, th
 
 Assumed here: the agreement `hag` (expected from [WL] `lem:infinite-volume`(ii)), the pairs of the
 size `ρ` over the gauge field `1` in the open classes (`hmem`, expected from Supplement
-`lem:free-field-pairs`), and the coefficient `hc` of each family with the reference length `href`,
-half the period (expected from [WL] `eq:beta-definition`). -/
+`lem:free-field-pairs`), the covariance `hcov` of the sum of each family (property (iv) of Core
+`def:derived-terms`), and the coefficient `hc` of each family with the reference length `href`, half
+the period (expected from [WL] `eq:beta-definition`). -/
 theorem cellIdentity_infiniteVolume_of_familiesAgree (hsimple : G.IsSimple) (hL : 49 ≤ C.L)
     {j : ℕ} (hj : j + 1 ≤ C.k)
     (Φ : ∀ m : ℕ, StepFrame (T m) G)
