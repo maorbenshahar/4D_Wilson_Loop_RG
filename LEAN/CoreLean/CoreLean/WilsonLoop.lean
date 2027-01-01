@@ -5454,6 +5454,7 @@ public import CoreLean.WilsonLoop.Proof.FirstAverageArtefact
 public import CoreLean.WilsonLoop.Proof.FirstFamilyCoefficients
 public import CoreLean.WilsonLoop.Proof.FirstLayerAction
 public import CoreLean.WilsonLoop.Proof.FlatHolonomy
+public import CoreLean.WilsonLoop.Proof.FlatMoveNeighbourhood
 public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
