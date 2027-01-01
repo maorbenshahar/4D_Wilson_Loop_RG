@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Core.GradientProductGauge
 import CoreLean.WilsonLoop.Core.TensorDivergenceNear
 import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 import CoreLean.WilsonLoop.Core.TwoRunCurlPairing
+import CoreLean.WilsonLoop.Core.TwoRunCurvatureDefect
 import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
 import CoreLean.WilsonLoop.Core.TwoRunScalarPairing
 import CoreLean.WilsonLoop.Core.TwoRunValuePairing
@@ -35,6 +36,7 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_source_of_isTensorFormNear
   have _ := @TwoRunStep.exists_source_of_isTensorFormNear_of_largeRadius
   have _ := @TwoRunStep.exists_curl_defect
+  have _ := @TwoRunStep.exists_curvDefect_le
   have _ := @TwoRunStep.exists_pair_curl_sub_le
   have _ := @TwoRunStep.exists_pair_scalar_sub_le
   have _ := @TwoRunStep.exists_pair_value_sub_le
