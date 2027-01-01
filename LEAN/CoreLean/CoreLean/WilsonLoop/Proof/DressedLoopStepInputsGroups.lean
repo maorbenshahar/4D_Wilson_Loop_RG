@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
@@ -810,6 +811,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_value
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_corner_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cover_allocation

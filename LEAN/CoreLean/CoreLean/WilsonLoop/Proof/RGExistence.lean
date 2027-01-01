@@ -6,6 +6,7 @@ public import CoreLean.WilsonLoop.Proof.ConstantThresholds
 public import CoreLean.WilsonLoop.Proof.CoreAttachments
 public import CoreLean.WilsonLoop.Proof.CoreRun
 public import CoreLean.WilsonLoop.Proof.CoreRunFirstFamilyTotal
+import CoreLean.WilsonLoop.Proof.CornerMatch
 import CoreLean.WilsonLoop.Proof.FlatSumWord
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting
 public import CoreLean.WilsonLoop.Proof.HistoryStepWorlds
@@ -412,11 +413,12 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @RGConstruction.norm_coefficients_m_le
   have _ := @RGConstruction.norm_coefficients_z_le
   have _ := @StepReferenceGases.lineCoefficient_spec.{0, 0, 0, 0}
-  have _ := @StepReferenceGases.cornerCoefficient_spec.{0, 0, 0, 0}
-  -- lem:locality(i) on each torus gives the hypotheses `hIn`, `hOut` of `cornerCoefficient_spec`
-  -- through `agreeOn_limitGas`; the condition of Kotecký and Preiss on each torus gives the root
-  -- bounds through `rootBounded_of_KP`.
-  have _ := @TorusGasSequence.agreeOn_limitGas.{0, 0, 0, 0, 0}
+  have _ := @StepReferenceGases.cornerCoefficient_spec_of_rootMatch.{0, 0, 0, 0}
+  -- lem:locality(i) on each torus, for the clusters with a short network, and eq:network-diameter
+  -- for the others are to give the matches `hIn`, `hOut` of `cornerCoefficient_spec_of_rootMatch`
+  -- through `nonempty_rootMatch_limitGas`; the condition of Kotecký and Preiss on each torus gives
+  -- the root bounds through `rootBounded_of_KP`.
+  have _ := @TorusGasSequence.nonempty_rootMatch_limitGas.{0, 0, 0, 0, 0, 0}
   have _ := @TorusGasSequence.rootBounded_of_KP.{0, 0, 0}
   have _ := @TorusGasSequence.summable_and_tsum_rootNorm_torusGas_mul_le.{0, 0, 0}
   have _ := @TorusGasSequence.TorusConsistent.summable_and_tsum_rootNorm_sub_le.{0, 0, 0}
