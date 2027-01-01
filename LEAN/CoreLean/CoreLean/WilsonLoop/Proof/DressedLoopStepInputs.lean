@@ -76,6 +76,7 @@ import CoreLean.WilsonLoop.Proof.RootedTotalsStopping
 import CoreLean.WilsonLoop.Proof.SmallFieldTermRun
 import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepLoopsSetting
+import CoreLean.WilsonLoop.Proof.TaggedDeviationTail
 public import CoreLean.WilsonLoop.Proof.TorusEmbedding
 public import CoreLean.WilsonLoop.Proof.TorusLift
 public import CoreLean.WilsonLoop.Proof.TorusTerms
@@ -292,6 +293,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_deviation_tail : True := by
   -- take the subset version.
   have _ := @StepGroup.tsum_newDeviationCoeff_le.{0}
   have _ := @StepGroup.tsum_newDeviationCoeff_le_of_subset.{0}
+  -- For `eq:tail-clause`, sum the ordinary deviation tags of the output form before adding
+  -- the carried terms. Use `eq:new-tail` with the same size as in `cor:production-bound`,
+  -- in particular the size recorded on `eq:production-space` for the full form.
+  have _ := @DressedLoopForm.summable_and_tsum_tailCoeff_le_of_enhanced.{0}
+  have _ := @FullDressedLoopForm.summable_and_tsum_tailCoeff_le_of_stepGroups.{0}
   trivial
 
 /-- `prop:carried-real`(ii): a carried group at a traversal `𝔫'` of the step `n + 1` has a
