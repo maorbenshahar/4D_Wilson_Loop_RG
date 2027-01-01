@@ -5543,6 +5543,7 @@ public import CoreLean.WilsonLoop.Proof.CarriedStepBounds
 public import CoreLean.WilsonLoop.Proof.CarriedSup
 public import CoreLean.WilsonLoop.Proof.CarriedTail
 public import CoreLean.WilsonLoop.Proof.CarrierChoices
+public import CoreLean.WilsonLoop.Proof.CascadeBackgroundThreshold
 public import CoreLean.WilsonLoop.Proof.CascadeSmallness
 public import CoreLean.WilsonLoop.Proof.CellEnergy
 public import CoreLean.WilsonLoop.Proof.CellEnergyAllBlockSizes
