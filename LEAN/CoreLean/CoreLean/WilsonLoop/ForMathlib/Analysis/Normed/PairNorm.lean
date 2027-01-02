@@ -112,6 +112,13 @@ abbrev pairNorm (R : ℝ≥0) : Seminorm 𝕜 (E × E) :=
 theorem mul_norm_sub_le_pairNorm (x y : E) : R * ‖x - y‖ ≤ pairNorm 𝕜 R (x, y) :=
   mul_norm_sub_le_pairSeminorm R LinearMap.id (x, y)
 
+variable {𝕜} in
+/-- Bounds of both values and of their difference bound the norm `N` of the pair
+([WL] `eq:pair-norm`). -/
+theorem pairNorm_le_add_mul {x y : E} {A B : ℝ} (hx : ‖x‖ ≤ A) (hy : ‖y‖ ≤ A) (h : ‖x - y‖ ≤ B) :
+    pairNorm 𝕜 R (x, y) ≤ A + R * B :=
+  add_le_add (max_le hx hy) (mul_le_mul_of_nonneg_left h R.coe_nonneg)
+
 /-- Pull back bounded functions along the map of domains in [WL] `lem:pair-norm`. -/
 def lp.funLeftₗ (e : S → T) : lp (fun _ : T ↦ E) ∞ →ₗ[𝕜] lp (fun _ : S ↦ E) ∞ where
   toFun g := ⟨fun s ↦ g (e s), memℓp_infty ⟨‖g‖, forall_mem_range.2 fun s ↦

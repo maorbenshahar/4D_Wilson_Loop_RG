@@ -21,6 +21,7 @@ fixing (Core, `def:gauge-fixing`), summed over the positions of the orders.
 
 * `IsCouplingSlope.exists_sq_add_sq_mul_abs_le`: the bounds `|δ| ≤ C B w / ĝ_n` and
   `(ĝ_n² + ε_n²) |δ| ≤ C B w`.
+* `abs_haarBondConstant_sub_le`: the difference of the constant `dim 𝔤 log g + log σ₀` of a bond.
 * `IsCouplingSlope.exists_sum_log_gaugeNormalisation_le`: the sum over the orders of the
   differences of `log z(g, ε)`, with multiplicities bounded by volumes.
 * `ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le`,
@@ -29,9 +30,11 @@ fixing (Core, `def:gauge-fixing`), summed over the positions of the orders.
 
 ## Implementation notes
 
-The Gaussian determinants among the local constants need a bound of their derivative in the inverse
-squared coupling by `C (ĝ² + ε²)` per position. This derivative, the count of the positions by the
-volumes and the missing domains are not treated here.
+Besides `log z(g, ε)`, the coupling enters the local constants only through `dim 𝔤 log g` per bond
+(`GaugeGroup.haarBondConstant`): in the step numbers of Core `eq:step-numbers`, and in the box
+constants `c_X` of Core `eq:box-denominator` (`Label.Formation.boxConstant`).
+`abs_haarBondConstant_sub_le` bounds the difference of one bond. The sum of these differences over
+the bonds, the count of the positions by the volumes and the missing domains are not treated here.
 
 ## References
 
@@ -96,6 +99,44 @@ theorem IsCouplingSlope.exists_sq_add_sq_mul_abs_le {c p : ℝ} (hc : 0 < c) (A 
           field_simp
       _ ≤ (2 + 1 / c) * B * w * (1 + A ^ 2 * M) := by gcongr
       _ = _ := by ring
+
+/-! ### The constant of a bond -/
+
+/-- The change of `log g` in terms of the inverse squared coupling: for `a², b² ≤ 2 c` it is at most
+`c |b⁻² - a⁻²|`. -/
+theorem abs_log_sub_log_le_mul_abs_one_div_sq_sub {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (ha' : a ^ 2 ≤ 2 * c) (hb' : b ^ 2 ≤ 2 * c) :
+    |Real.log b - Real.log a| ≤ c * |1 / b ^ 2 - 1 / a ^ 2| := by
+  have key {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hb' : b ^ 2 ≤ 2 * c) :
+      Real.log b - Real.log a ≤ c * |1 / b ^ 2 - 1 / a ^ 2| := by
+    have h₁ := Real.log_le_sub_one_of_pos (show 0 < b ^ 2 / a ^ 2 by positivity)
+    rw [Real.log_div (by positivity) (by positivity), Real.log_pow, Real.log_pow] at h₁
+    have h₂ : b ^ 2 / a ^ 2 - 1 ≤ 2 * c * |1 / b ^ 2 - 1 / a ^ 2| := by
+      calc b ^ 2 / a ^ 2 - 1 = b ^ 2 * (1 / a ^ 2 - 1 / b ^ 2) := by field_simp
+        _ ≤ b ^ 2 * |1 / b ^ 2 - 1 / a ^ 2| := by
+            rw [abs_sub_comm]
+            exact mul_le_mul_of_nonneg_left (le_abs_self _) (sq_nonneg b)
+        _ ≤ _ := by gcongr
+    push_cast at h₁
+    linarith
+  refine abs_sub_le_iff.2 ⟨key ha hb hb', ?_⟩
+  rw [abs_sub_comm]
+  exact key hb ha ha'
+
+/-- **The change of the constant of a bond with the coupling** (Core `eq:step-numbers`,
+`eq:box-denominator`; Supplement, the constants in the proof of `prop:two-run-stopping`): the
+constants `dim 𝔤 log g + log σ₀` at two couplings with `g_A², g_B² ≤ (3/2) ĝ²`, as in Core
+`def:admissible`(i), differ by at most `dim 𝔤 ĝ² |g_B⁻² - g_A⁻²|`. -/
+theorem abs_haarBondConstant_sub_le {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier]
+    (hG : G.LieInput) {gA gB g : ℝ} (hA : 0 < gA) (hB : 0 < gB) (hA' : gA ^ 2 ≤ 3 / 2 * g ^ 2)
+    (hB' : gB ^ 2 ≤ 3 / 2 * g ^ 2) :
+    |haarBondConstant hG gB - haarBondConstant hG gA| ≤
+      Module.finrank ℝ (GaugeGroup.LieSpace hG) * (g ^ 2 * |1 / gB ^ 2 - 1 / gA ^ 2|) := by
+  rw [haarBondConstant, haarBondConstant, add_sub_add_right_eq_sub, ← mul_sub, abs_mul,
+    Nat.abs_cast]
+  gcongr
+  have hg := sq_nonneg g
+  exact abs_log_sub_log_le_mul_abs_one_div_sq_sub hA hB (c := g ^ 2) (by linarith) (by linarith)
 
 /-! ### The normalisations of the gauge fixing -/
 
@@ -215,7 +256,10 @@ theorem exists_eventually_sq_add_sq_mul_abs_le (hS : 0 ≤ S.logPower) {c p t Cu
 /-- **The normalisations of the gauge fixing at the late orders** (Supplement, the constants in the
 proof of `prop:two-run-stopping`): for large `K` the differences of `log z(g, ε_i)` of the two runs
 at the orders `l ≤ i < n ≤ K + 1`, `K ≤ 4 l`, sum to at most `C (1 + E + Z) A V w`. The
-multiplicities are at most `A vol_i`, with total volume at most `V`. The assumptions on the
+multiplicities are at most `A vol_i`, with total volume at most `V`. Here `i` is the order of the
+coupling: the source charges the step to the order `i + 1`, with the coupling of the order `i`, to
+`|Z_{i+1}|_{i+1}`, so for its orders from `l` on take the lower end `l - 1` and
+`vol i = |Z_{i+1}|_{i+1}`. The assumptions on the
 coupling differences `1 / (g^B_i)² - 1 / (g^A_i)²` are those of
 `exists_eventually_sq_add_sq_mul_abs_le`. -/
 theorem exists_eventually_sum_log_gaugeNormalisation_le (hS : 0 ≤ S.logPower)

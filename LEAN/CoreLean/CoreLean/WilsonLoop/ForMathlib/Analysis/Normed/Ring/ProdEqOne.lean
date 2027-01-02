@@ -62,7 +62,10 @@ theorem norm_sum_sub_one_le_of_prod_eq_one (hl : l.prod = 1) (ht : ∀ u ∈ l, 
     ‖(l.map (· - 1)).sum‖ ≤ (1 + t) ^ l.length - 1 - l.length * t := by
   simpa [hl] using norm_prod_sub_one_sub_sum_le ht
 
-/-- A product of `m` factors of norm at most `1` within `t` of `1` is within `m t` of `1`. -/
+/-- A product of `m` factors of norm at most `1` within `t` of `1` is within `m t` of `1`. If
+`‖1‖ = 1` this is the case `g = 1` of `List.norm_prod_map_sub_prod_map_le`. That lemma needs
+`NormOneClass`, since it bounds the products of the `g l` by `1`; here the class is dropped, so that
+the bound holds also for the matrices of size `0`. -/
 theorem norm_prod_sub_one_le_length_mul (h1 : ∀ u ∈ l, ‖u‖ ≤ 1) (ht : ∀ u ∈ l, ‖u - 1‖ ≤ t) :
     ‖l.prod - 1‖ ≤ l.length * t := by
   induction l with

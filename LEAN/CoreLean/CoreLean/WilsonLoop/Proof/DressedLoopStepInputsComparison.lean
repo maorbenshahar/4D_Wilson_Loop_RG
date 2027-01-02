@@ -259,7 +259,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @TermAction.mem_rDomains_succ_iff.{0, 0}
   have _ := @StoppingTerms.Matching.sum_rDomains_succ_sub.{0, 0, 0}
   -- The constants of Supplement `prop:two-run-stopping`: the cost `(ĝ_j² + ε_j²) |δ_j| ≤ C w` per
-  -- position, and the normalisations of the gauge fixing summed over the late orders.
+  -- position, the change of the constant of a bond in the step numbers and the box constants, and
+  -- the normalisations of the gauge fixing summed over the late orders.
+  have _ := @abs_haarBondConstant_sub_le
   have _ := @IsCouplingSlope.exists_sum_log_gaugeNormalisation_le
   have _ := @ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le
   have _ := @ComparisonScales.exists_eventually_sum_log_gaugeNormalisation_le
@@ -279,6 +281,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ComparisonScales.eventually_forall_propagation_le_exp_of_triangular
   have _ := @ComparisonScales.eventually_exp_mul_exponent_le_rpow
   have _ := @le_mul_one_add_pow_of_triangular
+  have _ := @triangular_conditional
   -- The derivative in the unit of the old layer and its extension by zero through the cut in
   -- Supplement `eq:cut-variation`, given the bounds with the decay over the layers.
   have _ := @Real.exp_neg_mul_sub_two_le_rpow

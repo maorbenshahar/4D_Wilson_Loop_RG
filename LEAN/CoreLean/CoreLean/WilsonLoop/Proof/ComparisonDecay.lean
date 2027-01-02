@@ -15,6 +15,7 @@ within `H` of the stopping order. The rate for comparison is `w = Λ K^(1 - a_*)
 ## Main statements
 
 * `isLittleO_intervalLength` gives `H = o(K)`.
+* `eventually_mul_intervalLength_mul_log_rpow_le` bounds `D (1 + H) (1 + log (K + 2))^p` by `c K`.
 * `eventually_exp_intervalLength_sub_mul_le_comparisonRate` bounds `B K^p exp (D H - c K)` by `w`.
 * `eventually_full_count_le_comparisonRate` absorbs the full cell count and the number of
   orders in the proof of `prop:two-run-stopping`.
@@ -62,6 +63,35 @@ theorem eventually_mul_intervalLength_le {c : ℝ} (hc : 0 < c) (D : ℝ) :
   filter_upwards [(S.isLittleO_intervalLength.const_mul_left D).bound hc] with K hK
   rw [Real.norm_of_nonneg (Nat.cast_nonneg K)] at hK
   exact (Real.le_norm_self _).trans hK
+
+/-- The logarithmic cost `O((1 + H) (1 + N_*) log K) = o(K)` of Supplement
+`sec:composition-comparisons`, for any fixed power of the logarithm. -/
+theorem eventually_mul_intervalLength_mul_log_rpow_le {c : ℝ} (hc : 0 < c) (D p : ℝ) :
+    ∀ᶠ K : ℕ in atTop,
+      D * (1 + S.intervalLength K) * (1 + Real.log (K + 2)) ^ p ≤ c * K := by
+  set ε := (1 - S.α) / 2 with hε_def
+  have hε : 0 < ε := half_pos (sub_pos.mpr S.α_lt_one)
+  obtain ⟨A, hA⟩ := exists_one_add_log_rpow_le p hε
+  have hpow := (tendsto_rpow_atTop hε).comp tendsto_natCast_atTop_atTop
+  filter_upwards [hpow.eventually_ge_atTop (2 * |D| * A / c), eventually_ge_atTop 1] with K hK hK₁
+  have hK₁' : (1 : ℝ) ≤ K := by exact_mod_cast hK₁
+  have hK₀ := one_pos.trans_le hK₁'
+  have hlog : 0 ≤ Real.log ((K : ℝ) + 2) := Real.log_nonneg (by linarith)
+  have hH : 1 + (S.intervalLength K : ℝ) ≤ 2 * (K : ℝ) ^ S.α := by
+    linarith [S.intervalLength_le K, Real.one_le_rpow hK₁' S.α_pos.le]
+  rw [Function.comp_apply, div_le_iff₀ hc] at hK
+  -- One factor K^ε absorbs the logarithm, the other the constant.
+  calc D * (1 + S.intervalLength K) * (1 + Real.log (K + 2)) ^ p
+      ≤ |D| * (2 * (K : ℝ) ^ S.α) * (A * (K : ℝ) ^ ε) := by
+        gcongr
+        exacts [le_abs_self D, hA K hK₁']
+    _ = 2 * |D| * A * ((K : ℝ) ^ S.α * (K : ℝ) ^ ε) := by ring
+    _ ≤ (K : ℝ) ^ ε * c * ((K : ℝ) ^ S.α * (K : ℝ) ^ ε) := by gcongr
+    _ = c * (K : ℝ) ^ (ε + S.α + ε) := by
+        rw [Real.rpow_add hK₀, Real.rpow_add hK₀]
+        ring
+    _ = c * K := by
+        rw [show ε + S.α + ε = 1 by rw [hε_def]; ring, Real.rpow_one]
 
 /-- The exponential error in Supplement `prop:two-run-stopping` remains below the rate
 of `eq:comparison-scales` after multiplication by a fixed power of `K` and an exponential
