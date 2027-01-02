@@ -19,7 +19,8 @@ such as the differences of two runs in [WL] `prop:torus-consistency`(iii).
 
 ## Main statements
 
-* `StepGroup.tsum_weightProduct_le`: the products of the groups with a given vertex set sum to at
+* `StepGroup.tsum_weightProduct_le_prod` and its specialisation `StepGroup.tsum_weightProduct_le`
+  show that the products of the groups with a given vertex set sum to at
   most the product of the activities, each marked polymer charged for the clusters it carries.
 * `StepGroup.tsum_factorProduct_le`: the same for the factor product of a dressed form.
 * `StepGroup.tsum_weight_vertexSet_le`: the weight of the groups with a given vertex set.
@@ -123,6 +124,22 @@ variable {D φ φ₀} in
 /-- [WL] `lem:group-weight`, the sum over the groups with the vertex set `S`, for arbitrary
 activities. These groups differ by the links and vacuum occurrences of their marked polymers, whose
 factors sum to at most one charge for each cluster that a polymer carries. -/
+theorem tsum_weightProduct_le_prod {φb : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ}
+    (hb : ClusterBounds P D φ φ₀ φb)
+    (act : TermConstituent γ t.label.ord_le hk → ℝ≥0∞)
+    (S : Finset (TermConstituent γ t.label.ord_le hk)) :
+    ∑' g : {g : StepGroup hk F P // g.vertexSet = S}, g.1.weightProduct D φ φ₀ act ≤
+      ∏ v ∈ S, act v * Sum.elim (fun _ ↦ 1)
+        (fun M ↦ ∏ Γ ∈ M.clusters, clusterCharge φb Γ) v := by
+  have hS (g : {g : StepGroup hk F P // g.vertexSet = S}) : g.1.vertexSet = S := g.property
+  simp only [weightProduct, hS]
+  rw [ENNReal.tsum_mul_left, prod_mul_distrib]
+  refine mul_le_mul' le_rfl ((tsum_clusterProduct_le (F := F) D φ φ₀ φb S hb).trans ?_)
+  simp [prod_sum_eq_prod_toLeft_mul_prod_toRight S]
+
+variable {D φ φ₀} in
+/-- In [WL] `lem:group-weight` for `constituentActivity`, the charges can be absorbed
+into the activity of each marked polymer. -/
 theorem tsum_weightProduct_le {φb : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ}
     (hb : ClusterBounds P D φ φ₀ φb)
     (y : TermGroup C γ t.label.ord_le → ℝ≥0∞) (z : Multiset (TermGroup C γ t.label.ord_le) → ℝ)
@@ -133,14 +150,11 @@ theorem tsum_weightProduct_le {φb : Multiset (Finset (C.pi (k + 1) hk).Idx) →
         g.1.weightProduct D φ φ₀ (constituentActivity y z R) ≤
       ∏ v ∈ S, constituentActivity y z
         (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge φb Γ) v := by
-  have hS (g : {g : StepGroup hk F P // g.vertexSet = S}) : g.1.vertexSet = S := g.property
-  simp only [weightProduct, hS]
-  rw [ENNReal.tsum_mul_left]
-  refine (mul_le_mul' le_rfl (tsum_clusterProduct_le (F := F) D φ φ₀ φb S hb)).trans ?_
-  simp only [prod_sum_eq_prod_toLeft_mul_prod_toRight S, constituentActivity_polymer,
-    prod_mul_distrib, ← mul_assoc]
-  refine mul_le_mul' (mul_le_mul' (le_of_eq (prod_congr rfl ?_)) le_rfl) le_rfl
-  rintro (W | o) _ <;> rfl
+  refine (tsum_weightProduct_le_prod hb _ S).trans (prod_le_prod ?_)
+  rintro ((W | o) | M) _
+  · exact (mul_one _).le
+  · exact (mul_one _).le
+  · exact le_rfl
 
 variable (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ)
   (S : Finset (TermConstituent γ t.label.ord_le hk))
