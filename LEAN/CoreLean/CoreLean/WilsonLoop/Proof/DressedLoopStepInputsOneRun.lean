@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Core.FormShellNorm
+import CoreLean.WilsonLoop.Core.GaugeFixingSources
 import CoreLean.WilsonLoop.Core.OneRunForm
 import CoreLean.WilsonLoop.Core.OneRunScalar
 import CoreLean.WilsonLoop.Core.OneRunTransfer
@@ -42,13 +43,16 @@ theorem twoRunInputs_one_run_bounds : True := by
   trivial
 
 /-- The bounds of each run alone in the gauge-fixing part of Supplement `prop:form-defect`. The
-comparison of the two residuals in `eq:projection-defect-core` starts from them.
+comparison of the two residuals in `eq:projection-defect-core` starts from them, and the
+gauge-fixing sources at penalty one follow from it.
 
 Cited by `twoRunInputs_scalar_defect_sources`. -/
 theorem twoRunInputs_one_run_residuals : True := by
   have _ := @exists_hasOneRunResidualBounds
   -- The oscillation of the divergence of run B over the block of a site of run A.
   have _ := @exists_hasDivergenceBounds
+  -- The sources at penalty one, from the bounds of the two residuals and of their comparison.
+  have _ := @exists_gaugeFixing_sources_one_of_residualBounds
   trivial
 
 end CoreLean.WilsonLoop
