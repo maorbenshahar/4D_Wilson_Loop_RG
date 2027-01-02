@@ -47,9 +47,9 @@ the pairs of the marked ones. If `Γ` has a marked polymer, then the pair of wei
 `f(Γ)` is at most `t⁻¹` times the weight of `Γ` for the activities `w`, in norm. That `f` is
 injective on `Γ` and preserves the incompatibility there is assumed here (expected from [WL]
 `lem:locality`(i)). -/
-theorem pairNorm_clusterWeight_map_le_inv_mul (G : HardCoreGas Q) (G' : HardCoreGas Q')
-    (f : Q → Q') (Γ : Multiset Q) (hf : Set.InjOn f {q | q ∈ Γ})
-    (hi : ∀ q ∈ Γ, ∀ r ∈ Γ, G'.Incompatible (f q) (f r) ↔ G.Incompatible q r)
+theorem IsPartnerOn.pairNorm_clusterWeight_map_le_inv_mul
+    {G : HardCoreGas Q} {G' : HardCoreGas Q'} {f : Q → Q'} {Γ : Multiset Q}
+    (hf : G.IsPartnerOn G' f Γ)
     (R : ℝ≥0) (M : Set Q) {t : ℝ} (ht : 0 < t) {w : Q → ℝ}
     (hw : ∀ q ∈ Γ, pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q)
     (hm : ∀ q ∈ Γ, q ∈ M → t * pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q)
@@ -63,7 +63,19 @@ theorem pairNorm_clusterWeight_map_le_inv_mul (G : HardCoreGas Q) (G' : HardCore
   have hmark := P.norm_indicator_clusterWeight_le M ht (fun q hq ↦ (hP q).trans_le (hw q hq))
     fun q hq hqM ↦ (congrArg (t * ·) (hP q)).trans_le (hm q hq hqM)
   rw [Set.indicator_of_mem (show Γ ∈ {Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M} from hΓ)] at hmark
-  exact (G.pairNorm_clusterWeight_map_le G' f Γ hf hi R fun _ _ ↦ le_rfl).trans hmark
+  exact (hf.pairNorm_clusterWeight_map_le R fun _ _ ↦ le_rfl).trans hmark
+
+/-- The marked bound for [WL] `eq:operation-root` with separate map hypotheses. -/
+theorem pairNorm_clusterWeight_map_le_inv_mul (G : HardCoreGas Q) (G' : HardCoreGas Q')
+    (f : Q → Q') (Γ : Multiset Q) (hf : Set.InjOn f {q | q ∈ Γ})
+    (hi : G.SameIncompatibilityOn G' f Γ)
+    (R : ℝ≥0) (M : Set Q) {t : ℝ} (ht : 0 < t) {w : Q → ℝ}
+    (hw : ∀ q ∈ Γ, pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q)
+    (hm : ∀ q ∈ Γ, q ∈ M → t * pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q)
+    (hΓ : ∃ q ∈ Γ, q ∈ M) :
+    pairNorm ℂ R (G.clusterWeight Γ, G'.clusterWeight (Γ.map f)) ≤
+      t⁻¹ * ‖(G.withActivity fun q ↦ (w q : ℂ)).clusterWeight Γ‖ :=
+  IsPartnerOn.pairNorm_clusterWeight_map_le_inv_mul ⟨hf, hi⟩ R M ht hw hm hΓ
 
 /-- **The root bounds for pairs of cluster weights** ([WL] `eq:root-bound-pair`, and
 `eq:operation-root` for pairs). Let `A` be a set of clusters of `G`. Each `Γ ∈ A` is lifted to
@@ -86,12 +98,12 @@ and `a = νσ/32`. The following are assumed here:
   `prop:torus-consistency`(iii), and from Supplement `eq:operation-production` in the pair norm for
   the marked groups);
 * the condition `eq:kp-condition` for `w`. -/
-theorem rootBounded_pair_of_KP [DecidableEq ι] (G : HardCoreGas Q) (G' : HardCoreGas Q')
+theorem rootBounded_pair_of_KP_of_isPartnerOn [DecidableEq ι]
+    (G : HardCoreGas Q) (G' : HardCoreGas Q')
     (J : Q → Finset ι) (A : Set (Multiset Q)) (lift : Multiset Q → Multiset Q') (R : ℝ≥0)
     (M : Set Q) {t C : ℝ} (ht : 0 < t) {w a d : Q → ℝ}
     (hw : ∀ q, 0 ≤ w q)
-    (hpair : ∀ Γ ∈ A, ∃ f : Q → Q', lift Γ = Γ.map f ∧ Set.InjOn f {q | q ∈ Γ} ∧
-      (∀ q ∈ Γ, ∀ r ∈ Γ, G'.Incompatible (f q) (f r) ↔ G.Incompatible q r) ∧
+    (hpair : ∀ Γ ∈ A, ∃ f : Q → Q', lift Γ = Γ.map f ∧ G.IsPartnerOn G' f Γ ∧
       (∀ q ∈ Γ, pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q) ∧
       (∀ q ∈ Γ, q ∈ M → t * pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q))
     (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
@@ -107,13 +119,36 @@ theorem rootBounded_pair_of_KP [DecidableEq ι] (G : HardCoreGas Q) (G' : HardCo
   constructor
   · rw [← one_mul C]
     refine G.rootBounded_indicator_of_norm_le_mul J A zero_le_one hw (fun Γ hΓ ↦ ?_) hKP hs hb
-    obtain ⟨f, hlift, hf, hi, hle, -⟩ := hpair Γ hΓ
+    obtain ⟨f, hlift, hf, hle, -⟩ := hpair Γ hΓ
     rw [Real.norm_of_nonneg (apply_nonneg _ _), one_mul, hlift]
-    exact G.pairNorm_clusterWeight_map_le G' f Γ hf hi R hle
+    exact hf.pairNorm_clusterWeight_map_le R hle
   · refine G.rootBounded_indicator_of_norm_le_mul J _ (inv_nonneg.2 ht.le) hw
       (fun Γ hΓ ↦ ?_) hKP hs hb
-    obtain ⟨f, hlift, hf, hi, hle, hm⟩ := hpair Γ hΓ.1
+    obtain ⟨f, hlift, hf, hle, hm⟩ := hpair Γ hΓ.1
     rw [Real.norm_of_nonneg (apply_nonneg _ _), hlift]
-    exact G.pairNorm_clusterWeight_map_le_inv_mul G' f Γ hf hi R M ht hle hm hΓ.2
+    exact hf.pairNorm_clusterWeight_map_le_inv_mul R M ht hle hm hΓ.2
+
+/-- The root bounds of [WL] `eq:root-bound-pair` and `eq:operation-root` with separate
+map hypotheses. -/
+theorem rootBounded_pair_of_KP [DecidableEq ι] (G : HardCoreGas Q) (G' : HardCoreGas Q')
+    (J : Q → Finset ι) (A : Set (Multiset Q)) (lift : Multiset Q → Multiset Q') (R : ℝ≥0)
+    (M : Set Q) {t C : ℝ} (ht : 0 < t) {w a d : Q → ℝ}
+    (hw : ∀ q, 0 ≤ w q)
+    (hpair : ∀ Γ ∈ A, ∃ f : Q → Q', lift Γ = Γ.map f ∧ Set.InjOn f {q | q ∈ Γ} ∧
+      G.SameIncompatibilityOn G' f Γ ∧
+      (∀ q ∈ Γ, pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q) ∧
+      (∀ q ∈ Γ, q ∈ M → t * pairNorm ℂ R (G.activity q, G'.activity (f q)) ≤ w q))
+    (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
+    (hs : ∀ b, Summable fun q : {q | b ∈ J q} ↦ w q * Real.exp (a q + d q))
+    (hb : ∀ b, ∑' q : {q | b ∈ J q}, w q * Real.exp (a q + d q) ≤ C) :
+    (ClusterGas.mk (G.toClusterGas J).positions
+      (A.indicator fun Γ ↦ pairNorm ℂ R (G.clusterWeight Γ, G'.clusterWeight (lift Γ)))).RootBounded
+        (fun Γ ↦ (Γ.map d).sum) C ∧
+    (ClusterGas.mk (G.toClusterGas J).positions
+      ((A ∩ {Γ : Multiset Q | ∃ q ∈ Γ, q ∈ M}).indicator fun Γ ↦
+        pairNorm ℂ R (G.clusterWeight Γ, G'.clusterWeight (lift Γ)))).RootBounded
+          (fun Γ ↦ (Γ.map d).sum) (t⁻¹ * C) :=
+  G.rootBounded_pair_of_KP_of_isPartnerOn G' J A lift R M ht hw
+    (by simpa only [IsPartnerOn, and_assoc] using hpair) hKP hs hb
 
 end CoreLean.WilsonLoop.HardCoreGas

@@ -25,6 +25,7 @@ Upstream's abstract cluster expansion (`CoreLean.TreeGraph`, `ClusterLogXi.lean`
 * `HardCoreGas.ursell Γ`: the Ursell function `φ^U(Γ) = (1/n!) Σ_Z ρ^T(Z)` of a nonempty multiset.
 * `HardCoreGas.clusterWeight Γ`: `Φ(Γ) = φ^U(Γ) Π_{𝒢 ∈ Γ} c_𝒢`.
 * `HardCoreGas.IsCluster Γ`: `Γ` is a nonempty multiset with connected incompatibility graph.
+* `HardCoreGas.IsPartnerOn`: a relabelling that identifies the incompatibility graphs on `Γ`.
 
 ## Main statements
 
@@ -263,12 +264,29 @@ theorem clusterWeight_eq_zero_of_not_isCluster {Γ : Multiset Q} (h : ¬G.IsClus
 
 /-! ### Relabelling: the weight depends only on the incompatibility graph and the activities -/
 
+/-- The two incompatibility relations agree along `f` on the polymers of `Γ`
+([WL] `lem:locality`(i)). This clause alone does not require injectivity. -/
+abbrev SameIncompatibilityOn (G' : HardCoreGas Q') (f : Q → Q') (Γ : Multiset Q) : Prop :=
+  ∀ q ∈ Γ, ∀ r ∈ Γ, G'.Incompatible (f q) (f r) ↔ G.Incompatible q r
+
+/-- A partner map for a multiset of polymers ([WL] `lem:locality`(i)) is injective on the
+polymers occurring in the multiset and preserves and reflects incompatibility there.
+Neither the activities nor the behaviour of the map elsewhere are constrained. -/
+def IsPartnerOn (G' : HardCoreGas Q') (f : Q → Q') (Γ : Multiset Q) : Prop :=
+  Set.InjOn f {q | q ∈ Γ} ∧ G.SameIncompatibilityOn G' f Γ
+
+/-- Restriction of a partner map in [WL] `lem:locality`(i) only needs inclusion of supports. -/
+theorem IsPartnerOn.mono {G : HardCoreGas Q} {G' : HardCoreGas Q'} {f : Q → Q'}
+    {Γ Δ : Multiset Q} (hf : G.IsPartnerOn G' f Γ) (h : Δ ⊆ Γ) :
+    G.IsPartnerOn G' f Δ :=
+  ⟨hf.1.mono h, fun q hq r hr => hf.2 q (h hq) r (h hr)⟩
+
 /-- **The Ursell function under relabelling** (the generic content of [WL] `lem:locality`(i)):
 if `f` is injective on the polymers of `Γ` and carries their incompatibility relation to that of
 `G'`, then `φ^U_{G'}(f(Γ)) = φ^U_G(Γ)`. -/
-theorem ursell_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
-    (hf : Set.InjOn f {q | q ∈ Γ})
-    (hinc : ∀ q ∈ Γ, ∀ q' ∈ Γ, G'.Incompatible (f q) (f q') ↔ G.Incompatible q q') :
+theorem IsPartnerOn.ursell_map
+    {G : HardCoreGas Q} {G' : HardCoreGas Q'} {f : Q → Q'} {Γ : Multiset Q}
+    (hf : G.IsPartnerOn G' f Γ) :
     G'.ursell (Γ.map f) = G.ursell Γ := by
   rcases eq_or_ne Γ 0 with rfl | hΓ
   · simp
@@ -277,7 +295,7 @@ theorem ursell_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
   rw [G'.ursell_eq_sum (Multiset.card_map f Γ) hΓ', G.ursell_eq_sum rfl hΓ]
   congr 1
   set g := Function.invFunOn f {q | q ∈ Γ}
-  have hgf : ∀ q ∈ Γ, g (f q) = q := fun q hq => hf.leftInvOn_invFunOn hq
+  have hgf : ∀ q ∈ Γ, g (f q) = q := fun q hq => hf.1.leftInvOn_invFunOn hq
   have hfg : ∀ q' ∈ Γ.map f, f (g q') = q' := fun q' hq' =>
     Function.invFunOn_eq (by simpa [eq_comm] using Multiset.mem_map.1 hq')
   refine (Finset.sum_nbij' (fun Z => f ∘ Z) (fun Z => g ∘ Z) (fun Z hZ => ?_) (fun Z hZ => ?_)
@@ -289,19 +307,34 @@ theorem ursell_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
   · exact funext fun i => hfg _ (mem_of_mem_labellings hZ i)
   · rw [TreeGraph.ursS_comp, TreeGraph.ursS_congr (inc := fun a b => G'.Incompatible (f a) (f b)) Z
       fun i j =>
-      hinc _ (mem_of_mem_labellings hZ i) _ (mem_of_mem_labellings hZ j)]
+      hf.2 _ (mem_of_mem_labellings hZ i) _ (mem_of_mem_labellings hZ j)]
+
+/-- The Ursell identity of [WL] `lem:locality`(i) with the two hypotheses separate. -/
+theorem ursell_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
+    (hf : Set.InjOn f {q | q ∈ Γ})
+    (hinc : G.SameIncompatibilityOn G' f Γ) :
+    G'.ursell (Γ.map f) = G.ursell Γ :=
+  IsPartnerOn.ursell_map ⟨hf, hinc⟩
 
 /-- **The weight of a cluster under relabelling** (the generic content of [WL] `lem:locality` and
 `lem:reference-gas-term`): if `f` is injective on the polymers of `Γ`, carries their
 incompatibility relation to that of `G'` and preserves their activities, then
 `Φ_{G'}(f(Γ)) = Φ_G(Γ)`. -/
-theorem clusterWeight_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
-    (hf : Set.InjOn f {q | q ∈ Γ})
-    (hinc : ∀ q ∈ Γ, ∀ q' ∈ Γ, G'.Incompatible (f q) (f q') ↔ G.Incompatible q q')
+theorem IsPartnerOn.clusterWeight_map
+    {G : HardCoreGas Q} {G' : HardCoreGas Q'} {f : Q → Q'} {Γ : Multiset Q}
+    (hf : G.IsPartnerOn G' f Γ)
     (hact : ∀ q ∈ Γ, G'.activity (f q) = G.activity q) :
     G'.clusterWeight (Γ.map f) = G.clusterWeight Γ := by
-  rw [clusterWeight, clusterWeight, G.ursell_map G' f hf hinc, Multiset.map_map]
+  rw [clusterWeight, clusterWeight, hf.ursell_map, Multiset.map_map]
   exact congrArg _ (congrArg _ (Multiset.map_congr rfl hact))
+
+/-- The weight identity of [WL] `lem:locality`(i) with the two map hypotheses separate. -/
+theorem clusterWeight_map (G' : HardCoreGas Q') (f : Q → Q') {Γ : Multiset Q}
+    (hf : Set.InjOn f {q | q ∈ Γ})
+    (hinc : G.SameIncompatibilityOn G' f Γ)
+    (hact : ∀ q ∈ Γ, G'.activity (f q) = G.activity q) :
+    G'.clusterWeight (Γ.map f) = G.clusterWeight Γ :=
+  IsPartnerOn.clusterWeight_map ⟨hf, hinc⟩ hact
 
 /-- **Clusters under relabelling**: under the hypotheses of `HardCoreGas.ursell_map`, `f(Γ)` is a
 cluster of `G'` iff `Γ` is a cluster of `G`. -/
