@@ -5391,6 +5391,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.QuasiMea
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.SeminormBall
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.MapWithDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdAE
