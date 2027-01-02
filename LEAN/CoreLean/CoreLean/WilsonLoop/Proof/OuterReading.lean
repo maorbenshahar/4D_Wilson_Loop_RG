@@ -18,23 +18,29 @@ forms on a copy of the term. The run itself is unchanged.
 ## Main statements
 
 * `RunData.outerReading_eq_zero` shows that the reading vanishes on a term without large fields.
-* `RunData.fluct_run_eq_zero` shows that the original state keeps zero fluctuation fields
-  throughout a run starting with zero fluctuation fields.
+* `RunData.fluct_run_eq_zero` shows that initially zero fluctuation fields stay zero
+  in the present raw run.
 * `ParameterConstants.ChainRunSetting.eq_of_isEndpointFormOf_of_backgroundField_eq` shows
-  why the distinction matters. On the support of a raw term of the construction, a loop with
-  an endpoint form takes the same value at any two fields with the same background.
+  that on the support of a raw term a loop with an endpoint form takes the same value
+  at any two fields with the same background.
+
+The last two statements describe a limitation of the present raw run. They hold only because
+the state omits the outer variable `A'^out` of each step. In [WL] `def:dressed-loop` and
+`sec:old-regions`, insertions of attached groups read the outer fields. Once the run records
+`A'^out`, both statements fail in general on non-flat terms.
 
 ## Implementation notes
 
-At step `n → n + 1` we store `A'^out` at index `n + 1` in `ScaleForms`, on bonds of length
-`L ^ n`. After the operation we cut the reading using the new label. This gives the stored
-coordinates only. Evaluation of the boundary fields at a later background as in
-[WL] `eq:slot-values` is separate.
+At step `j → j + 1`, `RunData.outerReading` stores the outer coordinate `A'_j` of that step
+at index `j + 1` in `ScaleForms`, on bonds of length `L ^ j`. After the operation we cut the
+reading using the new label. On `𝓑_j`, [WL] `eq:slot-values` evaluates `σ_j` at the current
+background using `A'_j`, the boundary field `h_j` and the factor `θ_b`. The reading carries
+neither `h_j` nor `θ_b` and does not compute this slot value.
 
 ## References
 
-* [WL] `def:dressed-loop`, `sec:collar-groups`.
-* Core `def:step-operation`, `def:r-operation`.
+* [WL] `def:dressed-loop`, `sec:collar-groups`, `sec:old-regions`, `eq:slot-values`.
+* Core `def:step-operation`, `lem:step-term`, `def:r-operation`.
 -/
 
 @[expose] public section
@@ -148,9 +154,13 @@ theorem outerReading_eq_zero (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h
   | zero => rfl
   | succ n => exact Label.outerFluct_eq_zero _ hi _
 
-/-- If the initial fluctuation fields vanish, they vanish along the entire raw run.
-The raw terms of Core `def:step-operation` and `def:r-operation` both copy the old
-fluctuation fields at a base point. -/
+/-- Initially zero fluctuation fields stay zero in the present raw run. Both
+`CoreTerm.stepTerm` and `CoreTerm.newStepTerm` copy the old fluctuation fields at
+`stepTermBase` without recording `A'^out`. The operation copies them at `basePoint`.
+
+The Core's step (`def:step-operation`, `lem:step-term`) adds `A'^out` at the new scale,
+as `CoreTerm.stepNewTerm` does by `CoreTerm.stepFluct_self`. Once the run records this
+variable, the conclusion is false in general for non-flat terms. -/
 theorem fluct_run_eq_zero (h₀ : ∀ i x, (ϱ₀.term i).fluct x = 0) :
     ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index) (x),
       ((𝔇.run f₀ a n h).term i).fluct x = 0
@@ -175,9 +185,14 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
   (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (hG : G.LieInput)
   (κ₀ : ℂ) (n : ℕ) (hn : n ≤ Z.k)
 
-/-- On a raw term of the construction a loop with an endpoint form of [WL]
-`def:dressed-loop` is constant on each fibre of the background within the support
-of the integrand. The outer variables of the raw term vanish. -/
+/-- On the support of a term of the present raw run, a loop with an endpoint form is
+constant on each fibre of the background. This restriction holds only because the raw
+state omits `A'^out`, so its outer variables vanish.
+
+In [WL] `def:dressed-loop` and `sec:old-regions`, insertions of attached groups read the
+outer fields. Once the run records `A'^out`, the conclusion is false in general for
+non-flat terms. To let forms read the stored coordinates now, we evaluate them on a copy
+of the term made with `CoreTerm.withFluct` and `RunData.outerReading`. -/
 theorem eq_of_isEndpointFormOf_of_backgroundField_eq (i : (Z.density n hn).Index)
     {F : FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim)} {W' : ((Z.density n hn).term i).Field → ℂ}
