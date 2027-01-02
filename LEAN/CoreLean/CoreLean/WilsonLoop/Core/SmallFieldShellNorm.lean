@@ -25,6 +25,8 @@ import CoreLean.WilsonLoop.Core.StabilizerCovariance
 
 * `holderNormOn_cfgX_le_add`: the Hölder numbers of a matrix-valued family with the transports of
   two regular exponential fields differ by at most the supremum of the family.
+* `holderNormOn_shellSites_cfgX_le_truncD_add`: the same for a regular field and its truncation to a
+  wide Dirichlet domain, on the sites of a shell.
 * `holderNormOn_eq_of_eqOn_layerNbhd`: the Hölder numbers of a family supported next to a Dirichlet
   domain read the configuration on the bonds of `layerNbhd` only.
 * `shellNorm_cfgX_le_mul_truncD`, `shellNorm_eq_of_eqOn_layerNbhd`: the same for the shell norm of a
@@ -195,6 +197,29 @@ theorem sc_le_succ_of_mem_shellSites (hRM : 8 * S.L < S.R * S.L ^ S.mM) {v x : F
   refine WalkFamilies.sc_le_succ_of_dF (((S.dF_comm y v).trans_le hd).trans_lt ?_)
   exact_mod_cast hRM
 
+/-- On the sites of a shell, the Hölder number with the transports of a regular field `e^{iB}`
+exceeds the one with the transports of its truncation to a wide Dirichlet domain by at most the
+supremum, for a finite family of matrix-valued functions (Core `lem:holder-transports`). -/
+theorem holderNormOn_shellSites_cfgX_le_truncD_add {ι : Type*} [Finite ι]
+    {B : Form1 N (SequenceAverages.N0 S)} {b β M : ℝ} (hD : WideDom S D) (hB : RegField S B b)
+    (hb : 32 * (S.L : ℝ) ^ 2 * b ≤ 1) (hm : 1 ≤ S.mM) (hR : 9 * S.L ≤ S.R) (hβ : β ≤ 1)
+    (hM : 0 ≤ M) {g : ι → Fine[S] → Mat} {v : Fine[S]}
+    (hg : ∀ i, ∀ x ∈ shellSites S v, ‖g i x‖ ≤ M) :
+    holderNormOn S.L (S.toDomSeq.sc v) (cfgX B) β g
+        (fun _ x z ↦ x ∈ shellSites S v ∧ z ∈ shellSites S v) ≤
+      holderNormOn S.L (S.toDomSeq.sc v) (cfgX (truncD S D B)) β g
+        (fun _ x z ↦ x ∈ shellSites S v ∧ z ∈ shellSites S v) + M := by
+  have hL := S.Lpos
+  have hRM : S.L ^ 2 ≤ S.R * S.L ^ S.mM := by
+    rw [sq]
+    exact Nat.mul_le_mul (by omega) (Nat.le_self_pow (by omega) _)
+  have hRM' : 8 * S.L < S.R * S.L ^ S.mM :=
+    (by omega : 8 * S.L < S.R).trans_le (Nat.le_mul_of_pos_right _ (by positivity))
+  have hB' : RegField S (truncD S D B) b := regField_truncD (fun x hx ↦ (hD.hwide x hx).1)
+    ⟨fun i x μ _ ↦ hB.hA i x μ, fun i x μ ν _ _ ↦ hB.hdA i x μ ν⟩ (nonneg_of_regField hB)
+  exact holderNormOn_cfgX_le_add hB hB' hb hRM hβ hM fun i x z hp ↦
+    ⟨sc_le_succ_of_mem_shellSites hRM' hp.1, hg i z hp.2⟩
+
 /-- The shell norm with the transports of a regular field `e^{iB}` is at most twice the one with the
 transports of its truncation to a wide Dirichlet domain, for a function supported in the domain
 ([WL] `eq:shell-norm`, Core `lem:holder-transports`). -/
@@ -203,23 +228,11 @@ theorem shellNorm_cfgX_le_mul_truncD {B : Form1 N (SequenceAverages.N0 S)} {b β
     (hm : 1 ≤ S.mM) (hR : 9 * S.L ≤ S.R) (hβ : β ≤ 1) (hu : ∀ x ∉ D, u x = 0) (v : Fine[S]) :
     shellNorm S (cfgX B) β u (S.toDomSeq.sc v) (shellSites S v) ≤
       2 * shellNorm S (cfgX (truncD S D B)) β u (S.toDomSeq.sc v) (shellSites S v) := by
-  have hL := S.Lpos
-  have hM : S.L ≤ S.L ^ S.mM := Nat.le_self_pow (by omega) _
-  have hRM : S.L ^ 2 ≤ S.R * S.L ^ S.mM := by
-    rw [sq]
-    exact Nat.mul_le_mul (by omega) hM
-  have hRM' : 8 * S.L < S.R * S.L ^ S.mM :=
-    (by omega : 8 * S.L < S.R).trans_le (Nat.le_mul_of_pos_right _ (by positivity))
-  have hB' : RegField S (truncD S D B) b := regField_truncD (fun x hx ↦ (hD.hwide x hx).1)
-    ⟨fun i x μ _ ↦ hB.hA i x μ, fun i x μ ν _ _ ↦ hB.hdA i x μ ν⟩ (nonneg_of_regField hB)
   have hg : D0 (aC S) (cfgX B) u = D0 (aC S) (cfgX (truncD S D B)) u :=
     D0_eq_of_eqOn_nearD _ (fun μ x hx ↦ (cfgX_agree (truncD_of_mem hx)).symm) hu
-  have h := holderNormOn_cfgX_le_add hB hB' hb hRM (j := S.toDomSeq.sc v) hβ
+  have h := holderNormOn_shellSites_cfgX_le_truncD_add hD hB hb hm hR hβ
     (shellNorm_nonneg S (cfgX (truncD S D B)) β u (S.toDomSeq.sc v) (X := shellSites S v))
-    (g := D0 (aC S) (cfgX (truncD S D B)) u)
-    (P := fun _ x z ↦ x ∈ shellSites S v ∧ z ∈ shellSites S v)
-    fun μ x z hp ↦ ⟨sc_le_succ_of_mem_shellSites hRM' hp.1,
-      SequenceOperators.norm_D0_le_shellNorm _ _ _ _ _ hp.2 _⟩
+    fun μ x hx ↦ SequenceOperators.norm_D0_le_shellNorm _ _ _ _ _ hx μ
   rw [two_mul, shellNorm, hg]
   exact (add_le_add_right h _).trans_eq (add_assoc _ _ _).symm
 
