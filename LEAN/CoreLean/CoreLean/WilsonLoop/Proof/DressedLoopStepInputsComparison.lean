@@ -235,6 +235,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- Integrate the bound of the same summed loop for each history in `lem:old-component`.
   have _ := open ParameterConstants in
     @ChainRunSetting.IsSummedEndpointFamily.numeratorBoundWith_historyStoppingTerms
+  -- The two cases of `lem:term-bound` use only the core clauses of `def:dressed-loop`.
+  have _ := @DressedLoopForm.IsDressedCore.summable_and_tsum_not_isCross_le.{0}
+  have _ := @DressedLoopForm.IsDressedCore.norm_familySum_le_of_noLargeFields.{0}
+  have _ := @DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le_ordinary.{0}
+  have _ := @DressedLoopForm.IsDressedCore.norm_value_le_of_tsum_regularWeight_le.{0}
   -- The insertion total in `eq:term-bound` and the uniform estimates at the stopping step.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.norm_div_le_insertionTotal
   have _ := @ParameterConstants.ChainRunSetting.exists_norm_div_le_at_stopping

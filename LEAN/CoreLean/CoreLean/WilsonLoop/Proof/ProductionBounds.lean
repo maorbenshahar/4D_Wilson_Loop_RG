@@ -14,8 +14,8 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopClass
 
 ## Main statements
 
-* `IsDressed.toHasRootBoundInputs` and `IsDressed.toHasProductionBounds` extract the
-  respective inputs from the class.
+* `IsDressedCore.toHasRootBoundInputs` and `IsDressedCore.toHasProductionBounds` extract the
+  respective inputs from the core clauses of the class.
 
 ## Implementation notes
 
@@ -89,7 +89,7 @@ variable {F} [Fintype κ] {π : ∀ c, UnitaryRep G (d c)}
   {c : DressedLoopConstants Λ} {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
 
 /-- The inputs of [WL] `lem:root-bound` in a dressed loop. -/
-theorem IsDressed.toHasRootBoundInputs (h : F.IsDressed π c b a hG) :
+theorem IsDressedCore.toHasRootBoundInputs (h : F.IsDressedCore π c b a hG) :
     F.HasRootBoundInputs c b where
   θ_nonneg := h.θ_nonneg
   geomSize_le := h.geomSize_le
@@ -97,11 +97,21 @@ theorem IsDressed.toHasRootBoundInputs (h : F.IsDressed π c b a hG) :
   tsum_productionWeight_le := h.tsum_productionWeight_le
 
 /-- The inputs of [WL] `lem:root-bound` and `eq:exact-factorisation` in a dressed loop. -/
-theorem IsDressed.toHasProductionBounds (h : F.IsDressed π c b a hG) :
+theorem IsDressedCore.toHasProductionBounds (h : F.IsDressedCore π c b a hG) :
     F.HasProductionBounds c b a hG where
   toHasRootBoundInputs := h.toHasRootBoundInputs
   attached_eq_empty := h.attached_eq_empty
   summable_insertionWeight := h.summable_insertionWeight
   summable_crossWeight := h.summable_crossWeight
+
+/-- The inputs of [WL] `lem:root-bound` for the full class. -/
+theorem IsDressed.toHasRootBoundInputs (h : F.IsDressed π c b a hG) :
+    F.HasRootBoundInputs c b :=
+  h.toIsDressedCore.toHasRootBoundInputs
+
+/-- The production inputs of [WL] `eq:exact-factorisation` for the full class. -/
+theorem IsDressed.toHasProductionBounds (h : F.IsDressed π c b a hG) :
+    F.HasProductionBounds c b a hG :=
+  h.toIsDressedCore.toHasProductionBounds
 
 end CoreLean.WilsonLoop.DressedLoopForm
