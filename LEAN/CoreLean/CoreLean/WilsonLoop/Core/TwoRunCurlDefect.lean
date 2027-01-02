@@ -82,7 +82,7 @@ variable (hG ν) in
 /-- The first two brackets and the averaging error in the third bracket of the first entry
 in Supplement `prop:two-run-gradients`. The moved field and the argument of the curl may differ.
 Taking the moved field zero gives the comparison of the backgrounds. -/
-private theorem exists_local_curl_bounds (hGc : IsClosed G.mats) :
+theorem exists_local_curl_bounds (hGc : IsClosed G.mats) :
     ∃ c > 0, ∃ C D : ℝ, 0 ≤ C ∧ 0 ≤ D ∧ ∀ (T : TwoRunStep hG ν)
       (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
       (s : Tor (ellT T.A.L T.A.mT) → ℂ), T.IsParameter Yc σ s →
