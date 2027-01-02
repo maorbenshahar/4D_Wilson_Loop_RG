@@ -6242,6 +6242,7 @@ public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RTermSum
+public import CoreLean.WilsonLoop.Proof.RecordedStep
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.RecoveryChainTori
 public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
