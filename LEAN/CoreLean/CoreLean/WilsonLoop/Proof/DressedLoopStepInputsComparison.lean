@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
+import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
@@ -240,6 +241,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- positive order before subtracting the flat readings.
   have _ := @TermAction.mem_rDomains_succ_iff.{0, 0}
   have _ := @StoppingTerms.Matching.sum_rDomains_succ_sub.{0, 0, 0}
+  -- The constants of Supplement `prop:two-run-stopping`: the cost `(ĝ_j² + ε_j²) |δ_j| ≤ C w` per
+  -- position, and the normalisations of the gauge fixing summed over the late orders.
+  have _ := @IsCouplingSlope.exists_sum_log_gaugeNormalisation_le
+  have _ := @ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le
+  have _ := @ComparisonScales.exists_eventually_sum_log_gaugeNormalisation_le
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ
