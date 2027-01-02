@@ -29,6 +29,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
@@ -110,6 +111,7 @@ theorem stepFactorRecoveryInputs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_comparison
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_embedding_cost
   -- [WL] `prop:torus-consistency`(ii), `eq:torus-limit`: the limits along successive covers.
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_gases
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_torus_gas_tail
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_paired_covers
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_pairs
