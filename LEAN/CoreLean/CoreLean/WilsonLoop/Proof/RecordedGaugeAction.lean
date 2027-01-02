@@ -11,8 +11,7 @@ public import CoreLean.WilsonLoop.Proof.RunLabels
 The run of `Proof/RecordedStep.lean` records the outer variable `A'^out` of every step (Core
 `lem:step-term`) and cuts the record to the outer bonds of the new label after every operation
 `𝐑`.  This file proves that its terms are invariant under the gauge transformations of their
-labels, as those of the raw run are (`Proof/RunGaugeAction.lean`), with no condition on the
-recorded fields.  The raw run has none, and there the proof uses that they vanish.
+labels, with no condition on the recorded fields.
 
 * **A step.**  A gauge transformation of the new label moves the new outer variable by the adjoint
   action at the starting site of the bond, and the older ones as the old term does.

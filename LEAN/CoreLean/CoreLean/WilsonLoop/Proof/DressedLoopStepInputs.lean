@@ -759,10 +759,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_new_groups : True := by
 /-! ## The run and its coefficients -/
 
 /-- [WL] `thm:inductive-step`.
-The terms of the run have no outer variables, so that the real points of a term
-are its backgrounds with the outer variables `0`. -/
+On terms of the run without large fields, the outer variables vanish if the initial
+record is zero. The real points there are backgrounds with outer variables `0`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_outer_variables : True := by
-  have _ := @RunData.outerVariables_run_eq_zero
+  have _ := @RunData.fluct_run_eq_zero_of_label_eq_top
   trivial
 
 /-- For the coupling of the underlying density step, identify the first family's real

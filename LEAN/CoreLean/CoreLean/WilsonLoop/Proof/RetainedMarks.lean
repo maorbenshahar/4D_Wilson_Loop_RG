@@ -329,7 +329,7 @@ theorem isRemaining_nextRetainedMarks_iff
     Density.OperationMarks.historyMark.IsRemaining (𝔇.nextRetainedMarks f hk raw kept a j q) ↔
       Density.OperationMarks.historyMark.IsRemaining (𝔇.nextMarks f hk raw a j q) := by
   obtain ⟨i, r, ρ⟩ := j
-  rw [nextRetainedMarks_mk, nextMarks_mk]
+  erw [nextRetainedMarks_mk, nextMarks_mk]
   exact Density.isRemaining_retainedMark_iff
     (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _ _)
     (Density.plainAt_stepOptIndex Density.StepMarks.historyMark_mem_plain _ _)

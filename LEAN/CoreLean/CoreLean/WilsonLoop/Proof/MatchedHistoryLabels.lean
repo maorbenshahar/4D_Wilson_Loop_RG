@@ -156,6 +156,8 @@ theorem RunData.exists_areMatched_next_isTrivialAtFirstStep
   obtain ⟨⟨i, hi⟩, p⟩ := t
   obtain ⟨i', hm, ht⟩ := Density.exists_areMatched_stepOpt_isTrivialAtFirstStep hC h
     (𝔇.stepData f hk) hσ' a a' i
+  have hm : AreMatched (𝔇.freshMarks f hk 𝔥 a) (𝔇'.freshMarks f' hk' 𝔥' a') i i' :=
+    ⟨hm.agreeShifted, hm.Z_one, hm.marks⟩
   have hLR := C.lt_L_mul_R_of_le_L 𝔇.hL (n + 1)
   suffices ∃ p', AreMatched (𝔇.nextMarks f hk 𝔥 a) (𝔇'.nextMarks f' hk' 𝔥' a')
       ⟨⟨i, hi⟩, p⟩ ⟨⟨i', hJ' i'⟩, p'⟩ by
@@ -169,8 +171,10 @@ theorem RunData.exists_areMatched_next_isTrivialAtFirstStep
     exact ⟨p', hp', Finset.subset_empty.1 ((Label.rLabel_Z_subset p'.2.choice
       (hC.lt_L_mul_R_succ hLR) 1).trans hm.Z_one.subset), hmk⟩
   obtain ⟨hS, hS'⟩ := hm.markedOldComponents_eq_empty hP' ha
-  exact ⟨(fun _ ↦ 1, default), hm.rCoreMeanOn_of_eq_empty (𝔇.nextData f hk 𝔥 a)
-    (𝔇'.nextData f' hk' 𝔥' a') _ _ _ _ _ _ _ _ _ _ hS hS' hi _ p _⟩
+  have he := hm.rCoreMeanOn_of_eq_empty (𝔇.nextData f hk 𝔥 a) (𝔇'.nextData f' hk' 𝔥' a')
+    𝔇.hL 𝔇'.hL (𝔇.c.stageNumbers ϱ.couplings.coupling) (𝔇'.c.stageNumbers ϱ'.couplings.coupling)
+    𝔇.s 𝔇'.s 𝔇.c 𝔇'.c 𝔇.c.𝔱 𝔇'.c.𝔱 hS hS' hi (hJ' i') p (fun _ ↦ 1, default)
+  exact ⟨(fun _ ↦ 1, default), he.agreeShifted, he.Z_one, he.marks⟩
 
 namespace ParameterConstants
 

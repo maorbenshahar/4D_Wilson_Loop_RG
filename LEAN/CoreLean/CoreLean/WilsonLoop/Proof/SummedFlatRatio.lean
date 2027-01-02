@@ -76,8 +76,7 @@ as is vanishing of the selected form's wrapping insertions at the reference data
 from [WL] `eq:exact-factorisation`). The tested operation numbers are assumed for the run
 and are supplied by `RunFamily.IsWLRun.isTestedOperationNumbers` on construction runs.
 
-This uses zero outer variables in the present recursion (`RunData.outerVariables_run_eq_zero`).
-The step of Core `def:step-operation` adds an outer variable.
+The outer variables vanish on the flat term `i` (`RunData.outerVariables_run_eq_zero`).
 The density evaluation still depends on the open representative for terms becoming flat,
 `TubeSetting.hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`. -/
 theorem IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant
@@ -100,7 +99,7 @@ theorem IsSummedEndpointFamily.conditionalWord_eq_mul_exp_constant
   exact Z.runData.outerVariables_run_eq_zero
     (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
     (fun _ ↦ Density.outerVariables_initialTerm _)
-    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn i.1 _
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn i.1 (Label.noLargeFields_iff_eq_top.2 i.2) _
 
 end
 

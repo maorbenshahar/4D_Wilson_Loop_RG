@@ -134,11 +134,10 @@ theorem isDensity_next {K : DensityConstructionConstants} {a : AdmissibleConstan
     have : IsEmpty (𝔇.fresh (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
         (D.couplingDefect n)).Index := by
       rw [fresh, hσ]
-      infer_instance
+      exact ⟨fun i ↦ i.elim⟩
     have : IsEmpty (𝔇.next (𝔇.runForm (Density.initialForm P.coupling) b n hk.le) hk
         (𝔇.runMarks (Density.initialForm P.coupling) b n hk.le) (D.couplingDefect n)).Index := by
-      unfold next
-      infer_instance
+      exact ⟨fun i ↦ this.false i.1.1⟩
     exact ⟨Density.isDensity_of_isEmpty (hs.isRegularUpTo 𝔇), isEmptyElim⟩
   | some σ => exact hRop h hℓ hℓ' hk b hϱ (.refl _) hD hs σ hσ
 

@@ -13,11 +13,8 @@ Matching here compares a history with the summed run on the same torus. In [WL]
 `lem:matched-decomposition` two runs of depths `K` and `K + 1` match terms at the shared scales.
 
 The recorded laws agree at order zero for an `IsWL` run. At positive orders the history
-still has `A' = 0` (`RunData.outerVariables_run_eq_zero`, `RunData.fluct_run_eq_zero`).
-At keys with untreated collar components this omission is expected to change the label
-masses relative to the Core (`def:step-operation`, `lem:step-term`). Unequal label masses
-preclude matching for finite masses. No proved result may assume matching at positive
-orders until the history records the outer variable `A'^out`.
+records the outer variable of Core `lem:step-term`. Equality of laws after summing the
+first-class choices remains to be proved.
 
 ## Main definitions
 
@@ -87,11 +84,8 @@ summing by label and retained marks (Core `thm:r-operation`(i), `eq:r-exponentia
 The conditions on `R` in [WL] `thm:densities` are separate, in `HistoryRun.IsWL`.
 
 For an `IsWL` run the law agrees at order zero (`HistoryRun.IsWL.sameRecordedLaw_zero`).
-At positive orders the history has `A' = 0` (`RunData.outerVariables_run_eq_zero`).
-At keys with untreated collar components the missing outer variable is expected to give
-different label masses from the Core's run (`lem:step-term`), ruling out matching.
-Do not assume this predicate in proofs at positive orders until the history records
-`A'^out`. -/
+At positive orders the integral identities of Core `thm:r-operation` for functions of
+the block field alone do not supply the step hypothesis of `isMatchedRun_of_step`. -/
 def IsMatchedRun (𝔇 : RunData S.cubeSystem G) (β : ℕ → (ℕ → ℝ) → ℝ) (x : ℕ → ℝ)
     (R : S.HistoryRun G) : Prop :=
   ∀ n (hn : n ≤ S.k), (S.markedHistory 𝔇 β x n hn).SameRecordedLaw (fun _ _ ↦ 1)
@@ -123,8 +117,8 @@ theorem IsMatchedRun.sameLabelMasses {𝔇 : RunData S.cubeSystem G} {β : ℕ �
 /-- Induction on the order in [WL] `thm:densities`. Preservation of the recorded law
 through a step and its operation is assumed here (expected from Core `thm:inductive`,
 `thm:r-operation` and `eq:r-exponentiation`). The integral identities in `StepFrame.IsStepOf`
-and `StepFrame.IsOperationOf` test only the block field `V`. They do not supply this step,
-and the history still omits `A'^out` (Core `lem:step-term`). -/
+and `StepFrame.IsOperationOf` test only the block field `V`, so they do not supply this step for
+the law which includes the recorded outer variables. -/
 theorem isMatchedRun_of_step {𝔇 : RunData S.cubeSystem G} {β : ℕ → (ℕ → ℝ) → ℝ} {x : ℕ → ℝ}
     {R : S.HistoryRun G} {K : DensityConstructionConstants} {O : ROperationConstants}
     (h : R.IsWL x K O)

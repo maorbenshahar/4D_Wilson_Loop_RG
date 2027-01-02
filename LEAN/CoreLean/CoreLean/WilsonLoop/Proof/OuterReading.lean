@@ -4,33 +4,17 @@ public import CoreLean.WilsonLoop.Core.StepState
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.DressedFormTransfer
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
-import CoreLean.NearDataGeom
-import CoreLean.WilsonLoop.Core.BoxWeightLocality
-import CoreLean.WilsonLoop.Core.RelicLayer
-import CoreLean.WilsonLoop.Proof.RunOuterVariables
+public import CoreLean.WilsonLoop.Proof.RunOuterVariables
 
 /-!
-# Reading the outer fields of a raw term — [WL] `sec:collar-groups`
+# Reading the outer fields of a term — [WL] `sec:collar-groups`
 
 ## Main definitions
 
-`RunData.outerReading` records the outer coordinates of the steps on the field space of each
-term. Its value and measurability proof are arguments to `CoreTerm.withFluct` for evaluating
-forms on a copy of the term. The run itself is unchanged.
-
-## Main statements
-
-* `RunData.outerReading_eq_zero` shows that the reading vanishes on a term without large fields.
-* `RunData.fluct_run_eq_zero` shows that initially zero fluctuation fields stay zero
-  in the present raw run.
-* `ParameterConstants.ChainRunSetting.eq_of_isEndpointFormOf_of_backgroundField_eq` shows
-  that on the support of a raw term a loop with an endpoint form takes the same value
-  at any two fields with the same background.
-
-The last two statements describe a limitation of the present raw run. They hold only because
-the state omits the outer variable `A'^out` of each step. In [WL] `def:dressed-loop` and
-`sec:old-regions`, insertions of attached groups read the outer fields. Once the run records
-`A'^out`, both statements fail in general on non-flat terms.
+`RunData.outerReading` follows the outer coordinates starting with zero. For a zero
+initial record, `RunData.outerReading_eq_fluct` identifies it with the fields stored by
+the run. Thus the term carrying this reading is the history term itself
+(`ParameterConstants.ChainRunSetting.readingTerm_eq`).
 
 ## Implementation notes
 
@@ -54,107 +38,10 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
-section Label
-
-variable {N : ℕ} {C : CubeSystem} {n : ℕ}
-
-/-- Cut the stored fields to the outer bonds of the label ([WL] `sec:collar-groups`).
-At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ` and neither end
-in any relic of order `i` (Core `def:label`, `thm:r-operation`(v)). The step field itself
-is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
-def Label.outerFluct (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
-  fun i μ x ↦
-    if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i) ∧
-        ¬ ∃ r ∈ ℓ.relicsAt i, x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2
-    then A i μ x else 0
-
-/-- Cutting to the bonds of [WL] `sec:collar-groups` is measurable for a fixed label. -/
-theorem Label.measurable_outerFluct (ℓ : Label C n) :
-    Measurable (ℓ.outerFluct : ScaleForms N C.size → ScaleForms N C.size) := by
-  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
-  unfold Label.outerFluct
-  split_ifs
-  · fun_prop
-  · exact measurable_const
-
-/-- On the label without large fields every bond is cut ([WL] `sec:collar-groups`). -/
-theorem Label.outerFluct_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
-    (A : ScaleForms N C.size) : ℓ.outerFluct A = 0 := by
-  funext i μ x
-  refine ite_eq_right fun ⟨hi, hx, _⟩ ↦ hx ?_
-  rw [Label.eq_top_iff.1 h i hi.2]
-  exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
-
-/-- The outer variable of the step to `i` is cut on every bond meeting a relic of order
-`i` (Core `thm:r-operation`(v), [WL] `sec:old-regions`). -/
-theorem Label.outerFluct_eq_zero_of_relic {ℓ : Label C n} (A : ScaleForms N C.size)
-    {i : ℕ} {Y : Finset (Site C.size)} (hr : (i, Y) ∈ ℓ.relics) {μ : Fin 4} {x : Site C.size}
-    (hx : x ∈ Y ∨ x + C.L ^ (i - 1) • unit _ μ ∈ Y) :
-    ℓ.outerFluct A i μ x = 0 := by
-  exact ite_eq_right fun ⟨_, _, h⟩ ↦ h ⟨(i, Y), Label.mem_relicsAt.mpr ⟨hr, rfl⟩, hx⟩
-
-/-- On a formed label, every bond meeting a relic loses its outer coordinate through
-the relic's order (Core `def:label`, `thm:r-operation`(v)). At earlier indices both ends
-lie in the small-field region by `lem:relic-reach`(i). -/
-theorem Label.Formation.outerFluct_eq_zero_of_relic {ℓ : Label C n} (f : ℓ.Formation)
-    (A : ScaleForms N C.size) {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics)
-    {i : ℕ} (hi : i ≤ r.1) {μ : Fin 4} {x : Site C.size}
-    (hx : x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2) :
-    ℓ.outerFluct A i μ x = 0 := by
-  rcases hi.eq_or_lt with rfl | hi
-  · exact Label.outerFluct_eq_zero_of_relic A hr hx
-  refine ite_eq_right fun ⟨_, h, _⟩ ↦ h ?_
-  have hΛ : ℓ.Ω r.1 ⊆ ℓ.Λ i :=
-    (ℓ.toDomainSeq.Ω_anti hi).trans (ℓ.Ω_succ_subset_Λ i)
-  have hnear {a b : Site C.size} (hb : b ∈ r.2)
-      (hab : Blocks.dinf a b ≤ C.M * C.R r.1 * C.L ^ r.1) : a ∈ ℓ.Ω r.1 :=
-    (f.distGE_relic_compl r hr).mem_of_dinf_le (C.one_le_M_mul_R_mul_pow r.1) hb hab
-  have hd := (RetainedSmallField.dinf_add_nsmul_unit_le x (C.L ^ (i - 1)) μ).trans
-    ((Nat.pow_le_pow_right C.L_pos (by omega : i - 1 ≤ r.1)).trans (C.pow_le_M_mul_R_mul_pow _))
-  rcases hx with hx | hx
-  · exact ⟨hΛ (ℓ.relic_subset_Ω r hr hx), hΛ (hnear hx (by rwa [Blocks.dinf_comm]))⟩
-  · exact ⟨hΛ (hnear hx hd), hΛ (ℓ.relic_subset_Ω r hr hx)⟩
-
-end Label
-
-section Density
-variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
-variable {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
-
-/-- On the new terms of Core `def:step-operation`, read the old coordinates at the base
-point and record the outer variable of the step at index `n + 1`. This is the update
-of `CoreTerm.stepFluct` with an arbitrary previous reading. -/
-def Density.stepOptReading (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) :
-    (σ : Option (ϱ.StepData c hk)) → (p : (ϱ.stepOpt σ).Index) →
-      ((ϱ.stepOpt σ).term p).Field → ScaleForms N C.size
-  | none => fun p ↦ p.elim
-  | some σ => fun p (y : (ϱ.term p.1).stepTermField c (σ.componentForm p.1) (σ.setting p.1)
-        p.2.region p.2.R p.2.newΛ) ↦
-      Function.update (A p.1 ((ϱ.term p.1).stepTermBase c (σ.componentForm p.1) (σ.setting p.1)
-        p.2.region p.2.R p.2.newΛ y)) (n + 1) (CoreTerm.fluctForm hk _ (CoreTerm.stepTermAout y))
-
-/-- The update of the outer fields in Core `def:step-operation` preserves measurability. -/
-theorem Density.measurable_stepOptReading {A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size}
-    (hA : ∀ i, Measurable (A i)) (σ : Option (ϱ.StepData c hk)) :
-    ∀ p, Measurable (Density.stepOptReading A σ p) :=
-  Density.forall_stepOpt (p := fun σ p ↦ Measurable (Density.stepOptReading A σ p)) fun σ _ p ↦
-    (measurable_update' (a := n + 1) (X := fun _ ↦ Form1 N C.size)).comp
-      (((hA p.1).comp ((ϱ.term p.1).measurable_stepTermBase c (σ.componentForm p.1)
-        (σ.setting p.1) p.2.region p.2.R p.2.newΛ)).prodMk
-        ((CoreTerm.measurable_fluctForm hk _).comp CoreTerm.measurable_stepTermAout))
-
-end Density
-
 namespace RunData
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
 variable (𝔇 : RunData C G) {ϱ : Density C G n}
-
-/-- The outer fields on the fresh terms of the run, before Core `def:r-operation`. -/
-def freshReading (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ)
-    (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) :
-    ∀ p, ((𝔇.fresh f hk a).term p).Field → ScaleForms N C.size :=
-  Density.stepOptReading A (𝔇.stepData f hk)
 
 /-- Read the fresh fields at the base point of Core `def:r-operation`, then keep only
 the outer bonds of the resulting label. In particular the reading vanishes on bonds
@@ -192,24 +79,22 @@ theorem outerReading_eq_zero (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h
   | zero => rfl
   | succ n => exact Label.outerFluct_eq_zero _ hi _
 
-/-- Initially zero fluctuation fields stay zero in the present raw run. Both
-`CoreTerm.stepTerm` and `CoreTerm.newStepTerm` copy the old fluctuation fields at
-`stepTermBase` without recording `A'^out`. The operation copies them at `basePoint`.
+/-- In Core `lem:step-term` and `thm:r-operation`(v), following the outer coordinates from
+zero gives exactly the stored fields of a run with zero initial record. -/
+theorem outerReading_eq_fluct (h₀ : ∀ i x, (ϱ₀.term i).fluct x = 0) (n : ℕ) (h : n ≤ C.k) :
+    (𝔇.outerReading f₀ a n h).1 = fun i ↦ ((𝔇.run f₀ a n h).term i).fluct := by
+  induction n with
+  | zero => exact funext fun i ↦ funext fun x ↦ (h₀ i x).symm
+  | succ n ih =>
+    rw [outerReading]
+    dsimp only
+    rw [ih (Nat.le_of_succ_le h)]
+    exact funext fun p ↦ funext fun y ↦
+      (𝔇.fluct_recordedNext (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h
+        (𝔇.runMarks f₀ a n (Nat.le_of_succ_le h)) (a n) p y).symm
 
-The Core's step (`def:step-operation`, `lem:step-term`) adds `A'^out` at the new scale,
-as `CoreTerm.stepNewTerm` does by `CoreTerm.stepFluct_self`. Once the run records this
-variable, the conclusion is false in general for non-flat terms. -/
-theorem fluct_run_eq_zero (h₀ : ∀ i x, (ϱ₀.term i).fluct x = 0) :
-    ∀ (n : ℕ) (h : n ≤ C.k) (i : (𝔇.run f₀ a n h).Index) (x),
-      ((𝔇.run f₀ a n h).term i).fluct x = 0
-  | 0, _ => h₀
-  | n + 1, h => fun i x ↦ by
-    have hfresh : ∀ p y,
-        ((𝔇.fresh (𝔇.runForm f₀ a n (Nat.le_of_succ_le h)) h (a n)).term p).fluct y = 0 :=
-      fun p ↦ Density.forall_term_stepOpt (p := fun T ↦ ∀ y, T.fluct y = 0)
-        (fun σ _ p y ↦ fluct_run_eq_zero h₀ n (Nat.le_of_succ_le h) p.1 _) p
-    exact ((𝔇.nextData _ h _ (a n) i.1).fluct_rCoreTerm 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱
-      i.2.2.choice x).trans (hfresh _ _)
+@[deprecated (since := "2027-01-01")]
+alias fluct_run_eq_zero := fluct_run_eq_zero_of_label_eq_top
 
 end RunData
 
@@ -223,15 +108,40 @@ variable {N : ℕ} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : �
   (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (hG : G.LieInput)
   (κ₀ : ℂ) (n : ℕ) (hn : n ≤ Z.k)
 
-/-- On the support of a term of the present raw run, a loop with an endpoint form is
-constant on each fibre of the background. This restriction holds only because the raw
-state omits `A'^out`, so its outer variables vanish.
+/-- The outer fields of [WL] `sec:collar-groups` read from the history. -/
+def outerReading (i : (Z.density n hn).Index) :
+    ((Z.density n hn).term i).Field → ScaleForms N Z.setting.cubeSystem.size :=
+  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).1 i
 
-In [WL] `def:dressed-loop` and `sec:old-regions`, insertions of attached groups read the
-outer fields. Once the run records `A'^out`, the conclusion is false in general for
-non-flat terms. To let forms read the stored coordinates now, we evaluate them on a copy
-of the term made with `CoreTerm.withFluct` and `RunData.outerReading`. -/
+/-- Measurability of the outer fields used in Supplement `prop:ensemble-operation`(ii). -/
+theorem measurable_outerReading (i : (Z.density n hn).Index) :
+    Measurable (Z.outerReading n hn i) :=
+  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).2 i
+
+/-- Evaluate [WL] `def:dressed-loop` on the original field space with the fluctuation
+coordinate set to the outer fields. -/
+def readingTerm (i : (Z.density n hn).Index) : CoreTerm Z.setting.cubeSystem G n :=
+  ((Z.density n hn).term i).withFluct (Z.outerReading n hn i) (Z.measurable_outerReading n hn i)
+
+/-- Reading from zero in [WL] `def:construction` recovers the term itself. -/
+theorem readingTerm_eq (i : (Z.density n hn).Index) :
+    Z.readingTerm n hn i = (Z.density n hn).term i := by
+  have e := Z.runData.outerReading_eq_fluct
+    (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn
+  unfold readingTerm
+  have copy : ∀ A (hA : Measurable A), A = ((Z.density n hn).term i).fluct →
+      ((Z.density n hn).term i).withFluct A hA = (Z.density n hn).term i := by
+    rintro A hA rfl
+    rfl
+  exact copy _ _ (congrFun e i)
+
+/-- On the support of a flat term the value of an endpoint form depends only on
+the background ([WL] `def:dressed-loop`, `sec:old-regions`). -/
 theorem eq_of_isEndpointFormOf_of_backgroundField_eq (i : (Z.density n hn).Index)
+    (hi : ((Z.density n hn).term i).label.NoLargeFields)
     {F : FullDressedLoopForm ((Z.density n hn).term i) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim)} {W' : ((Z.density n hn).term i).Field → ℂ}
     (h : F.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
@@ -247,7 +157,7 @@ theorem eq_of_isEndpointFormOf_of_backgroundField_eq (i : (Z.density n hn).Index
   have hzero := RunData.outerVariables_run_eq_zero Z.runData
     (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
     (fun _ ↦ Density.outerVariables_initialTerm _)
-    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn i
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn i hi
   exact (hzero x).trans (hzero y).symm
 
 end ParameterConstants.ChainRunSetting
