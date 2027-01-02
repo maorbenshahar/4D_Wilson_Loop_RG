@@ -242,9 +242,9 @@ and action cost `¾ N_q⁴` in `eq:trivial-term-action`. Sum the first family wi
 add the remaining cost `B N_q⁴`. This gives the first inequality of `eq:trivial-term-lower` for
 one term with the pure-history normalisation. The mass of `ℓ₀` is at least as large.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`, as for the values of the term. -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`, as for the values of the term. -/
 theorem exists_eventually_hasTrivialTermLowerBound_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -287,11 +287,11 @@ descent, for every construction with the densities of the Core** ([WL], the proo
 that for all constants with the conditions of [WL] beyond it and every `a_⋆ > 0` there are
 `c_⋆, c_𝔅 > 0` and `C_f ≥ 0` (`LargeFieldMassConstants`), which do not depend on `B_h`, `q`, `K` or
 the ensemble, such that for every `B_h ≥ C_P = 2` every construction with these constants, a small
-`γ_♯` (depending on `B_h`), a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of
-its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has the bounds
-`ZeroCouplingSetting.WLConstruction.HasHistoryMassBound`.  It is proved from
-`exists_eventually_hasHistorySummedRuns_of_hasDensities`, which is not proved.  The order of
-the constants is that of `ForallFixedNumbersBeyond`.
+`γ_♯` (depending on `B_h`), a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆`,
+`s`, `M₀` of its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has
+the bounds `ZeroCouplingSetting.WLConstruction.HasHistoryMassBound`.  It is proved from
+`exists_eventually_hasHistorySummedRuns_of_hasDensities`, which is not proved.  The order of the
+constants is that of `ForallFixedNumbersBeyond`.
 
 *What it stands for.*
 * The sum over the histories (`DensityExpansion.HasHistoryMassBound.tsum_le`) is [WL]

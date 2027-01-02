@@ -232,8 +232,8 @@ variable [NeZero L]
 /-- **The summed loops are dressed at every step** ([WL] `thm:inductive-step`,
 `cor:dressed-every-step`, for the summed loops): there are constants of the class, nondecreasing in
 `c_𝒞`, and a bound on the coupling of the stopping scale, such that for all small `γ`, for every
-chain run whose densities have the constants `J` and whose numbers `K_m`, `a_⋆` are those of `I`
-(`RunData.HasFixedNumbers`), every level, every ensemble and every RG
+chain run whose densities have the constants `J` and whose numbers `K_m`, `a_⋆`, `s`, `M₀` are
+those of `I` (`RunData.HasFixedNumbers`), every level, every ensemble and every RG
 construction in the setting of the inductive step with the step factors recovered from the run,
 there is at every step `n ≤ k` a summed family (`ChainRunSetting.IsSummedEndpointFamily`) with the
 normalisation of the construction. The constants and the bound are chosen before `γ`; the forms and

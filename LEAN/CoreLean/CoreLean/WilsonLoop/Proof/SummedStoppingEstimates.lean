@@ -206,9 +206,9 @@ open inputs). Beyond a threshold of the constants there is `C_w ≥ 1`, chosen b
 such that the constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with
 `C_w`.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
 theorem exists_eventually_hasSummedTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
@@ -230,9 +230,9 @@ constants there is a bound `γ_♯¹` such that for every small `γ > 0` every c
 `RGConstruction.HasTwoRunTermBounds`. The order of the constants is that of
 `exists_eventually_hasStoppingTermEstimates_of_hasDensities`.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`.
 
 Proved from the value of the identity (`eq:two-integrals`), the bounds of the terms with a summed
 loop (`lem:term-bound`), the weight of the large-field terms (`prop:large-field-weight`) with the

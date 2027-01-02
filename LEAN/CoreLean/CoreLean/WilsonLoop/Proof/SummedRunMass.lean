@@ -373,7 +373,7 @@ every `Λ_* ≥ 2`, every odd `L ≥ L₀(Λ_*)` and every large factor `K_m` of
 is a threshold of the constants such that for all constants with the conditions of [WL] beyond it
 and every `a_⋆ > 0` there are constants `k` of the estimates, which do not depend on `q`, `K` or the
 ensemble, such that every construction with these constants, a small `γ_♯`, a small `γ`, the
-densities of the Core and the numbers `K_m` and `a_⋆` of its run data
+densities of the Core and the numbers `K_m`, `a_⋆`, `s` and `M₀` of its run data
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`) has
 `ZeroCouplingSetting.WLConstruction.HasHistorySummedRuns`.  Not proved.
 
@@ -382,7 +382,8 @@ only in the Core, then the constants, `a_⋆` (Core `eq:a-star`), `k`, and then 
 `a_⋆` comes after all the constants; the sources fix it before `κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`. The
 `c_⋆` of Core `prop:operation-failures` is stated there to depend on `L`, `G`, `M`, `r` and `A₁`;
 `HasSupportMovedMinimiser.exists_forSmall_isCreditSystem` chooses it after `a_⋆` and `K_m`, so here
-`k` may depend on both. That the run data have these two numbers is assumed here; the existence
+`k` may depend on both, and on the numbers `s` and `M₀` of the box, which come with `a_⋆`. That the
+run data have these numbers is assumed here; the existence
 `exists_isWLConstruction_hasDensities_of_window` provides it.
 
 *The expected run.*  It is the run of the Core: after each fresh step the operation puts into one

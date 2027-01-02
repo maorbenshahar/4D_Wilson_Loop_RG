@@ -279,8 +279,11 @@ with these constants. `HasDensities` does not state that the regular terms are i
 torus (`thm:densities`(ii), `lem:infinite-volume`(ii)), which the comparison of regular terms uses
 (module docstring).
 
-The numbers `s` and `M₀` of the box and the coefficients `β^c` are not assumed to be the same for
-the two runs; [WL] `lem:shared-parameters` has one choice of them. -/
+The two runs have the same numbers `p`, among them `s` and `M₀` (`HasFixedNumbers`; [WL]
+`lem:shared-parameters`). Nothing is assumed which compares their coefficients `β^c`: a proof needs
+the bound of Supplement `eq:affine-two-runs` for the second family
+(`ZeroCouplingSetting.WLConstruction.HasSecondCoeffComparison`), which `HasDensities` does not
+give. -/
 theorem exists_eventually_hasStoppedComparisons_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -592,10 +595,10 @@ in [WL] (the birth scale before `eq:young-old`).  More pairs are young by their 
 forget the relics; [WL] has no estimate of the additional ones, and none is asserted here.  They are
 old pairs of `lem:old-component` (`exists_eventually_hasPairBounds_of_hasDensities`).
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may depend on them, as
-`C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`, for both runs.  The constant `b` may
+depend on them, as `C_w` does, and Core `lem:inner-mean` uses `K_m` in the range of `γ`.
 
 [WL] bounds the geometric terms `λ_K` (`eq:leading-word-difference`) and `b^{(S)}_K`
 (`eq:stopping-shells`) by `C ρ^K` (`Ensemble.leadingWordRate_add_stoppingShellRate_le`); with the
@@ -661,10 +664,10 @@ It is proved from the bounds of the masses with these volumes
 runs with the same masses for labels with histories
 (`exists_eventually_hasHistorySummedRuns_of_hasDensities`), not proved.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on them
-(`exists_eventually_hasHistoryMassBound_of_hasDensities`). -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`.  The bounds of the masses depend on
+them (`exists_eventually_hasHistoryMassBound_of_hasDensities`). -/
 theorem exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -697,9 +700,9 @@ so this would bound its carried loop pointwise
 stronger statement by `HasStoppingTermBounds.hasHistoryTermBounds`. The pair proof uses only
 the integrated bound from `exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`.
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`; `C_w` may depend on them. -/
 theorem exists_eventually_hasHistoryTermBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L) :
@@ -749,9 +752,9 @@ To remove old histories by `lem:old-component`, combine two estimates.
 The coefficient of the history volumes is `B_h = max(b, C_w + 1)`
 (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
 
-The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
-(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
-the order of `ForallFixedNumbersBeyond`. -/
+The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆`, `s`, `M₀ > 0`
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`,
+`sec:constants`), in the order of `ForallFixedNumbersBeyond`. -/
 theorem exists_eventually_hasPairBounds_of_hasDensities (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
