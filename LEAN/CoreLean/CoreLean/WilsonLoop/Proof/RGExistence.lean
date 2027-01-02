@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Proof.FramePolarisation
 public import CoreLean.WilsonLoop.Proof.HistoryCoeffContinuity
 public import CoreLean.WilsonLoop.Proof.HistoryRunExtension
 import CoreLean.WilsonLoop.Proof.HistoryRunMass
+import CoreLean.WilsonLoop.Proof.InactiveOperationLaw
 public import CoreLean.WilsonLoop.Proof.RunDensities
 import CoreLean.WilsonLoop.Proof.StepFactorRecoveryInputs
 public import CoreLean.WilsonLoop.Proof.TestedOperationNumbers
@@ -462,6 +463,14 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   have _ := @ZeroCouplingSetting.eventually_tendsto_stepMoment
   -- the numbers of the steps of a run can satisfy the Core's hypotheses
   have _ := @RunData.exists_isStepNumbers
+  -- For [WL] `thm:densities`, compare the keys and joint laws after the fresh step.
+  -- Through order three Core `thm:r-operation` admits the unchanged integrand.
+  have _ := @OperationParams.not_isActive_of_le_three
+  have _ := @MarkedDensity.sameJointLaw_cutOuter
+  have _ := @ParameterConstants.TubeSetting.sameJointLaw_markedHistory_succ_of_not_isActive
+  have _ := @StepFrame.IsOperationOf.exists_equiv_key_of_not_isActive
+  have _ := @StepFrame.IsOperationOf.complexIntegral_eq_of_not_isActive
+  have _ := @StepFrame.Run.exists_isOperationOf_sameJointLaw_of_not_isActive
   -- The results on the terms of the densities, the `𝐑`-operation, the components and the chain
   -- (Core `sec:step-density`, `sec:r-operation`) which no stated step uses yet are recorded in
   -- `Proof/CoreAttachments.lean`.
