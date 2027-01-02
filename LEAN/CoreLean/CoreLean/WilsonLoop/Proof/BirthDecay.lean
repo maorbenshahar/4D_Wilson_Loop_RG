@@ -17,9 +17,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 ## Implementation notes
 
 Supplement `lem:young-constants` iterates the bounds on the birth maxima from `b₁ = K - 2H`.
+`sub_le_geom_mul_sub_of_le_mul_add` bounds the difference from the fixed point
+`D / (1 - q) * w`, where `D w` includes the operation error from `eq:two-run-density-operation`.
 The initial error has decayed by `l = K - H`, with `H = ⌊K^α / 8⌋` from `def:close-densities`.
 Half the exponential decay absorbs the polynomial and the other half gives the rate `w`.
-`le_geom_add_of_le_mul_add` iterates the recurrence from the initial order `b`.
 -/
 
 public section
@@ -62,7 +63,7 @@ theorem eventually_le_of_contraction {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1) (B p
     rw [hz, ← mul_assoc, mul_div_cancel₀ _ (sub_pos.mpr hq').ne']
   rw [add_mul, one_mul, ← sub_le_iff_le_add]
   calc y i - z ≤ q ^ (i - b) * (y b - z) := by
-        refine sub_le_iff_le_add.mpr (le_geom_add_of_le_mul_add hq y z (by omega) ?_)
+        refine sub_le_geom_mul_sub_of_le_mul_add hq y z (by omega) ?_
         intro k hk
         rw [hfix]
         exact hstep k (Ico_subset_Ico_right hiN hk)
