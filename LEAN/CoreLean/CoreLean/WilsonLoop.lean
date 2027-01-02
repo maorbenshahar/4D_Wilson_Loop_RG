@@ -5515,6 +5515,7 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdNull
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdProdProdComm
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sigma
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Sum
+public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.SumMapKernel
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Tilted
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityBind
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.WithDensityMap
@@ -6496,6 +6497,7 @@ public import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
 public import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
+public import CoreLean.WilsonLoop.Proof.RetainedState
 public import CoreLean.WilsonLoop.Proof.RootComparison
 public import CoreLean.WilsonLoop.Proof.RootPairs
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
