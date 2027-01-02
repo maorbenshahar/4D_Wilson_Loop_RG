@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFields
 
 * `HasDivergenceDefect` bounds the difference between the divergence of the cut
   average and the average of the divergence by the local shell norm on the same block.
+* `onLocalCubes_isSmallNearCut`: on the local cubes the field is small near the cut.
 * `exists_hasDivergenceDefect` gives this estimate uniformly on local cubes.
 
 ## Implementation notes
@@ -445,6 +446,20 @@ theorem exists_hasDivergenceDefect_of_margin (N h : ℕ) [NeZero N] (hh : 4 ≤ 
 
 end Lattices.SeqDom.IsLocalShift
 
+/-- On the local cubes of Supplement `def:two-local-sequences` the field of run B is small near the
+cut, at a scale at most one below its last layer, and the separation is at least one block. -/
+theorem onLocalCubes_isSmallNearCut (G : GaugeGroup N) (L : ℕ) (α δ : ℝ) :
+    OnLocalCubes G L 1 0 0 α δ fun {T} b t U _ ↦ b ≤ 4 →
+      T.L ≤ T.R * T.L ^ T.mM ∧
+        ∃ j, t.IsSmallNearCut G U j α ∧ ∀ x, t.fine.toDomSeq.sc x ≤ j + 1 := by
+  intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _
+  subst hSL
+  refine ⟨?_, j + 1, ⟨by omega, hn_of_mM s.fine (by change 2 ≤ S.mM; omega), _, hs,
+    s.cubeShift_margin b hme heM hj c hj₀⟩, s.cubeShift_sc_le b hme heM hj c hj₀⟩
+  change S.L ≤ S.L ^ (e - m) * S.L ^ m
+  rw [← pow_add]
+  exact Nat.le_self_pow (by omega) _
+
 /-- The divergence estimate on the local cubes of Supplement `prop:form-defect`.
 The constant precedes the Hölder exponent and the rate. -/
 theorem exists_hasDivergenceDefect [NeZero N] (G : GaugeGroup N) (L : ℕ)
@@ -455,14 +470,9 @@ theorem exists_hasDivergenceDefect [NeZero N] (G : GaugeGroup N) (L : ℕ)
   obtain ⟨α, C, hα, hC, H⟩ :=
     Lattices.SeqDom.IsLocalShift.exists_hasDivergenceDefect_of_margin N ((L - 1) / 2) (by omega)
   refine ⟨0, 0, 0, α, C, hα, hC, fun β hβ _ _ ↦ ?_⟩
-  intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _
-  subst hSL
-  have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
-    rw [← pow_add]
-    exact Nat.le_self_pow (by omega) _
-  exact H β hβ (cubeSpec S e m b hme heM j hj c).toSeqDom rfl
-    (s.cubeShift b hme heM hj c hj₀) hsep G (j + 1) U
-    ⟨by omega, hn_of_mM s.fine (by change 2 ≤ S.mM; omega),
-      _, hs, s.cubeShift_margin b hme heM hj c hj₀⟩ (s.cubeShift_sc_le b hme heM hj c hj₀)
+  intro S hSL s e m b hme heM j hj hj₀ c U hm he hd hT hw hl hsU hsV hb
+  obtain ⟨hR, j', hU, hsc⟩ := onLocalCubes_isSmallNearCut G L α _ S hSL s e m b hme heM j hj hj₀ c U
+    hm he hd hT hw hl hsU hsV hb
+  exact H β hβ _ (by subst hSL; rfl) _ hR G j' U hU hsc
 
 end CoreLean
