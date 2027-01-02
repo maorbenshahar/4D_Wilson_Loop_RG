@@ -6692,6 +6692,7 @@ public import CoreLean.WilsonLoop.Proof.WordProductionDomain
 public import CoreLean.WilsonLoop.Proof.WordProductionNumbers
 public import CoreLean.WilsonLoop.Proof.WordRateChoice
 public import CoreLean.WilsonLoop.Proof.YoungCollection
+public import CoreLean.WilsonLoop.Proof.YoungLayerMesh
 public import CoreLean.WilsonLoop.Proof.YoungLoopRate
 public import CoreLean.WilsonLoop.Proof.YoungTestCost
 public import CoreLean.WilsonLoop.RGConstruction
