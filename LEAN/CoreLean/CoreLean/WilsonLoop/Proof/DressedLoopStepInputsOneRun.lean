@@ -3,16 +3,19 @@ module
 import CoreLean.WilsonLoop.Core.OneRunForm
 import CoreLean.WilsonLoop.Core.OneRunScalar
 import CoreLean.WilsonLoop.Core.OneRunTransfer
+import CoreLean.WilsonLoop.Core.ResidualBounds
 
 /-!
 # Inputs of the kernel estimates of two runs: the bounds of one run
 
 The uniform bounds of the scalar, data and one-form operators of a single run near a wide
-Dirichlet domain, which the kernel estimates of two runs apply to each run on the local cubes.
+Dirichlet domain, which the kernel estimates of two runs apply to each run on the local cubes, and
+the gauge-fixing residual of each run alone.
 
 ## References
 
-* Supplement `prop:data-operators`, “The bounds of one run”, `prop:form-galerkin`.
+* Supplement `prop:data-operators`, “The bounds of one run”, `prop:form-galerkin`,
+  `prop:form-defect`.
 * Core `thm:propagators`(i), (iii), (iv), (vii), (viii), `lem:cube-small-field`.
 -/
 
@@ -30,6 +33,16 @@ theorem twoRunInputs_one_run_bounds : True := by
   -- The reduction of a local and covariant estimate to a regular exponential field.
   have _ := @exists_forall_isLocalCovariant_of_isSmallNear
   have _ := @IsSmallNear.exists_regular_gauge
+  trivial
+
+/-- The bounds of each run alone in the gauge-fixing part of Supplement `prop:form-defect`. The
+comparison of the two residuals in `eq:projection-defect-core` starts from them.
+
+Cited by `twoRunInputs_scalar_defect_sources`. -/
+theorem twoRunInputs_one_run_residuals : True := by
+  have _ := @exists_hasOneRunResidualBounds
+  -- The oscillation of the divergence of run B over the block of a site of run A.
+  have _ := @exists_hasDivergenceBounds
   trivial
 
 end CoreLean.WilsonLoop

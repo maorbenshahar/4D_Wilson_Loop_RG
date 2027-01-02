@@ -395,6 +395,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
   have _ := @exists_hasDivergenceDefect
   have _ := @exists_gaugeFixingPart_eq
+  have _ := @twoRunInputs_one_run_residuals
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
   have _ := @exists_formDefect_sources_for_galerkin
