@@ -1600,6 +1600,7 @@ public import CoreLean.WilsonLoop.Core.FormGalerkinSources
 public import CoreLean.WilsonLoop.Core.FormLiftGradient
 public import CoreLean.WilsonLoop.Core.FormLiftGradientSmall
 public import CoreLean.WilsonLoop.Core.FormLiftMaps
+public import CoreLean.WilsonLoop.Core.FormLiftRow
 public import CoreLean.WilsonLoop.Core.FormMass
 public import CoreLean.WilsonLoop.Core.FormModulus
 public import CoreLean.WilsonLoop.Core.FormMove
