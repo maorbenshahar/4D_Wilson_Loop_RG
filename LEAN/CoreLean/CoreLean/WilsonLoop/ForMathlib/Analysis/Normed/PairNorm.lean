@@ -24,6 +24,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
   over a multiset in a normed commutative algebra. `FormalMultilinearSeries.pairNorm_sum_le` gives
   the series estimate, including the boundary of convergence of the majorant.
   `lp.pairNorm_tsum_mul_pow_le` gives the power series estimate for bounded functions.
+* `ContinuousMultilinearMap.norm_image_sub_le_of_eqOn` bounds the difference of two values when
+  some of the variables agree.
 * `AnalyticOnNhd.pairNorm_mixedFDeriv_le_of_polydisc` and
   `Complex.pairNorm_le_mul_prod_div_of_eq_zero` give the mixed Cauchy and Schwarz
   estimates with one radius per coordinate.
@@ -177,6 +179,43 @@ theorem Finset.prod_add_mul_sum_le_prod_add_mul [DecidableEq ι] (s : Finset ι)
     refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left ih (ha k))
       (mul_le_mul_of_nonneg_left hle (mul_nonneg hr (hd k))))
     exact le_of_eq (by ring)
+
+/-- Exchange the variables outside `p` one at a time when those in `p` agree ([WL]
+`lem:pair-norm`(ii)). The variables in `p` contribute their bounds `c`. Each term of the sum has
+the bound `d i` of one difference and the bounds `a j` of the other variables. This sharpens
+`norm_image_sub_le'` for variables known to be equal. -/
+theorem ContinuousMultilinearMap.norm_image_sub_le_of_eqOn {𝕜 : Type*}
+    [NontriviallyNormedField 𝕜] {E : ι → Type*} {F : Type*} [∀ i, SeminormedAddCommGroup (E i)]
+    [∀ i, NormedSpace 𝕜 (E i)] [SeminormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι]
+    (m : ContinuousMultilinearMap 𝕜 E F) (p : ι → Prop) [DecidablePred p] [DecidableEq {i // ¬p i}]
+    {x y : ∀ i, E i} {c : {i // p i} → ℝ} {a d : {i // ¬p i} → ℝ}
+    (hxy : ∀ i : {i // p i}, x i.1 = y i.1) (hc : ∀ i : {i // p i}, ‖x i.1‖ ≤ c i)
+    (hx : ∀ i : {i // ¬p i}, ‖x i.1‖ ≤ a i) (hy : ∀ i : {i // ¬p i}, ‖y i.1‖ ≤ a i)
+    (hd : ∀ i : {i // ¬p i}, ‖x i.1 - y i.1‖ ≤ d i) :
+    ‖m x - m y‖ ≤ ‖m‖ * ((∏ i, c i) * ∑ i, ∏ j, if j = i then d j else a j) := by
+  classical
+  refine (m.norm_image_sub_le' x y).trans (mul_le_mul_of_nonneg_left ?_ (norm_nonneg m))
+  have hnonneg (i j : ι) : 0 ≤ if j = i then ‖x i - y i‖ else max ‖x j‖ ‖y j‖ := by
+    split_ifs
+    exacts [norm_nonneg _, le_max_of_le_left (norm_nonneg _)]
+  have hzero (i : {i // p i}) :
+      (∏ j, if j = i.1 then ‖x i.1 - y i.1‖ else max ‖x j‖ ‖y j‖) = 0 :=
+    prod_eq_zero (mem_univ i.1) (by simp [hxy i])
+  rw [← Fintype.sum_subtype_add_sum_subtype p, sum_eq_zero fun i _ ↦ hzero i, zero_add, mul_sum]
+  refine sum_le_sum fun i _ ↦ ?_
+  rw [← Fintype.prod_subtype_mul_prod_subtype p]
+  refine mul_le_mul (prod_le_prod₀ (fun j _ ↦ hnonneg _ _) fun j _ ↦ ?_)
+    (prod_le_prod₀ (fun j _ ↦ hnonneg _ _) fun j _ ↦ ?_)
+    (prod_nonneg fun j _ ↦ hnonneg _ _)
+    (prod_nonneg fun j _ ↦ (norm_nonneg _).trans (hc j))
+  · have hj : j.1 ≠ i.1 := fun hj ↦ i.2 (hj ▸ j.2)
+    rw [ite_eq_right hj, ← hxy j, max_self]
+    exact hc j
+  · by_cases hj : j = i
+    · subst hj
+      simpa using hd j
+    · rw [ite_eq_right (Subtype.coe_ne_coe.2 hj), ite_eq_right hj]
+      exact max_le (hx j) (hy j)
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : ι → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
