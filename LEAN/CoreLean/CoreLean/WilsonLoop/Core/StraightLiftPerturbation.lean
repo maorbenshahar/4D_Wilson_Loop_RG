@@ -250,17 +250,13 @@ theorem nearPair_crossMask (hj : j < k) (hε : 0 ≤ ε) :
     zero_le_one hε
 
 omit [NeZero N] in
-/-- The cut to the bonds of a set is bounded by `1`. -/
+/-- The cut to the bonds of a set is bounded by `1` (Supplement `lem:form-lift`(ii)). -/
 theorem nearPair_restrictOn {n : ℕ} [NeZero n] (D : Site n → Prop) (hε : 0 ≤ ε) :
     NearPair (Form1.restrictOn (N := N) D).toLinearMap (Form1.restrictOn D).toLinearMap 1 ε :=
   .refl (fun B ↦ by
-    rw [one_mul]
-    refine Form1.norm_le_of_forall (norm_nonneg B) fun ν z ↦ ?_
-    by_cases hb : (ν, z) ∈ Form1.bondsIn D
-    · exact (congrArg norm (Form1.restrictOn_apply_of_mem B hb)).trans_le
-        (Form1.norm_apply_le B ν z)
-    · exact (congrArg norm (Form1.restrictOn_apply_of_notMem B hb)).trans_le
-        (norm_zero.trans_le (norm_nonneg B))) zero_le_one hε
+    rw [one_mul, ContinuousLinearMap.coe_coe, Form1.restrictOn_eq_cutOff]
+    exact Form1.norm_cutOff_le (norm_nonneg B) fun ν z _ ↦ Form1.norm_apply_le B ν z)
+    zero_le_one hε
 
 /-- The linear averages at two gauge fields near `1` (Core `prop:relative-average`(vii)). -/
 theorem exists_nearPair_Qstep (N h : ℕ) [NeZero N] :
