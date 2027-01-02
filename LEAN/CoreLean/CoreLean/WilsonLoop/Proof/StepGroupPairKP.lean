@@ -8,8 +8,9 @@ public import CoreLean.WilsonLoop.Proof.StepGroupSize
 /-!
 # Production and Kotecký–Preiss for pairs of step groups
 
-## Main statements
+## Main definition and statements
 
+* `HasRootedSumBound` bounds the summable weights of groups at a cube or traversal.
 * `tsum_weightedSize_le_of_vertexTotals` bounds the production sum at a cube or traversal
   for any sizes dominated by the group products after flat subtraction.
 * `kp_gas_of_weightedSize_le_of_add_le` gives the gas condition, with one rate for the charge and
@@ -45,6 +46,15 @@ namespace CoreLean.WilsonLoop.StepGroup
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond C.size)} {k : ℕ}
   {hk : k + 1 ≤ C.k} {N : ℕ} {G : GaugeGroup N} {t : CoreTerm C G k} {d : κ → ℕ}
   {F : DressedLoopForm t γ (d := d)} {P : Finset (Finset (C.pi (k + 1) hk).Idx)}
+
+/-- The group bound in [WL] `lem:root-bound` at rate `ν`. At each traversal or cube, the
+weights `h A * exp (ν σ(A))` are summable with sum at most `E` over any subset of the groups
+made there, together with any single old members. In the applications `h` vanishes on those
+members. The rate is independent of the two rates in `eq:kp-condition`. -/
+@[expose] def HasRootedSumBound [Finite κ] (ν : ℝ) (h : StepGroup hk F P → ℝ) (E : ℝ) : Prop :=
+  ∀ q (𝒮 : Set (StepGroup hk F P)), (∀ A ∈ 𝒮, A.IsSingleMember ∨ A.IsMadeAt q) →
+    Summable (fun A : 𝒮 ↦ h A * Real.exp (ν * A.1.toInsertionGroup.size C.M)) ∧
+    ∑' A : 𝒮, h A * Real.exp (ν * A.1.toInsertionGroup.size C.M) ≤ E
 
 /-- The comparison in [WL] `lem:root-bound` at one cube or traversal. The size weight alone
 is covered by the production weight, since the domain has at least one cube. Vanishing on
@@ -114,9 +124,7 @@ theorem kp_gas_of_weightedSize_le_of_add_le (z : StepGroup hk F P → ℂ) {h : 
       (fun A ↦ A.weightedSize 0 c.ν (extentRate c.ν Λ) (S A)) A ≤ ENNReal.ofReal E) :
     (gas z).KP (fun A ↦ h A * Real.exp (y * A.toInsertionGroup.size C.M))
         (fun A ↦ x * A.toInsertionGroup.size C.M) ∧
-      ∀ q (𝒮 : Set (StepGroup hk F P)), (∀ A ∈ 𝒮, A.IsSingleMember ∨ A.IsMadeAt q) →
-        Summable (fun A : 𝒮 ↦ h A * Real.exp (c.ν * A.1.toInsertionGroup.size C.M)) ∧
-        ∑' A : 𝒮, h A * Real.exp (c.ν * A.1.toInsertionGroup.size C.M) ≤ E := by
+      HasRootedSumBound c.ν h E := by
   refine ⟨kp_gas_of_tsum_weightedSize_le hF z c.extentRate_pos.le hh hsingle (fun A _ _ ↦ hhS A)
     hE0 hxy hE fun Δ ↦ hS (.inr Δ), fun q 𝒮 h𝒮 ↦ ?_⟩
   have hbound := (tsum_indicator_mul_exp_le_tsum_weightedSize c.extentRate_pos.le q 𝒮 h𝒮 hsingle
@@ -140,9 +148,7 @@ theorem kp_gas_of_weightedSize_le (z : StepGroup hk F P → ℂ) {h : StepGroup 
     (hS : ∀ q, ∑' A : StepGroup hk F P, {A | A.IsMadeAt q}.indicator
       (fun A ↦ A.weightedSize 0 c.ν (extentRate c.ν Λ) (S A)) A ≤ ENNReal.ofReal E) :
     (gas z).KP h (fun A ↦ c.ν * A.toInsertionGroup.size C.M) ∧
-      ∀ q (𝒮 : Set (StepGroup hk F P)), (∀ A ∈ 𝒮, A.IsSingleMember ∨ A.IsMadeAt q) →
-        Summable (fun A : 𝒮 ↦ h A * Real.exp (c.ν * A.1.toInsertionGroup.size C.M)) ∧
-        ∑' A : 𝒮, h A * Real.exp (c.ν * A.1.toInsertionGroup.size C.M) ≤ E := by
+      HasRootedSumBound c.ν h E := by
   simpa using kp_gas_of_weightedSize_le_of_add_le hF z (y := 0) hh hsingle hhS hE0
     (add_zero c.ν).le hE hS
 
@@ -172,11 +178,8 @@ theorem kp_gas_pair_of_vertexTotals_of_add_le (ρ : ℝ≥0) (z z' : StepGroup h
     (hsmall : 6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo ≤ x) :
     (gas z).KP (fun A ↦ pairNorm ℂ ρ (z A, z' A) * Real.exp (y * A.toInsertionGroup.size C.M))
         (fun A ↦ x * A.toInsertionGroup.size C.M) ∧
-      ∀ q (𝒮 : Set (StepGroup hk F P)), (∀ A ∈ 𝒮, A.IsSingleMember ∨ A.IsMadeAt q) →
-        Summable (fun A : 𝒮 ↦ pairNorm ℂ ρ (z A, z' A) *
-          Real.exp (c.ν * A.1.toInsertionGroup.size C.M)) ∧
-        ∑' A : 𝒮, pairNorm ℂ ρ (z A, z' A) * Real.exp (c.ν * A.1.toInsertionGroup.size C.M) ≤
-          6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo := by
+      HasRootedSumBound c.ν (fun A ↦ pairNorm ℂ ρ (z A, z' A))
+        (6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo) := by
   have hν := c.ν_pos
   have hO := hR.dependent.nonneg ((C.pi (k + 1) hk).cubeOf 0)
   have hE := add_le_half_of_sizeBoundTotal_le hν c.ν_le_one hα hβ hO (by linarith)
@@ -211,11 +214,8 @@ theorem kp_gas_pair_of_vertexTotals (ρ : ℝ≥0) (z z' : StepGroup hk F P → 
       ENNReal.ofReal (3 * Real.exp (c.ν * A.toInsertionGroup.size C.M)) * A.groupProduct τ (p A))
     (hsmall : 6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo ≤ c.ν) :
     (gas z).KP (fun A ↦ pairNorm ℂ ρ (z A, z' A)) (fun A ↦ c.ν * A.toInsertionGroup.size C.M) ∧
-      ∀ q (𝒮 : Set (StepGroup hk F P)), (∀ A ∈ 𝒮, A.IsSingleMember ∨ A.IsMadeAt q) →
-        Summable (fun A : 𝒮 ↦ pairNorm ℂ ρ (z A, z' A) *
-          Real.exp (c.ν * A.1.toInsertionGroup.size C.M)) ∧
-        ∑' A : 𝒮, pairNorm ℂ ρ (z A, z' A) * Real.exp (c.ν * A.1.toInsertionGroup.size C.M) ≤
-          6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo := by
+      HasRootedSumBound c.ν (fun A ↦ pairNorm ℂ ρ (z A, z' A))
+        (6 * Real.exp (2 * c.ν) / c.ν * sizeBoundTotal c.ν Eα Eβ Eo) := by
   simpa using kp_gas_pair_of_vertexTotals_of_add_le hF hP hγ hΛ hτ ρ z z' hsingle hR hα hβ hp hz
     le_rfl (add_zero c.ν).le hsmall
 
