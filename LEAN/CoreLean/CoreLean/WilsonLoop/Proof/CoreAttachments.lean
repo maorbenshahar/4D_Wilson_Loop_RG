@@ -3,6 +3,7 @@ module
 public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -57,6 +58,7 @@ theorem coreAttachments : True := by
   -- and the proofs of the estimates use the identities: the coupling flow, the flow from the bare
   -- coupling, the recovery.
   have _ := @FlowData.isWLConstruction_rgConstructionOfSteps
+  have _ := ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_flow_data
   have _ := @RGConstruction.IsWLConstruction.couplingFlow
   have _ := @RGConstruction.IsWLConstruction.exists_eq_rgConstruction
   have _ := @RGConstruction.IsWLConstruction.invSq_zero_mem_flowSolutions
