@@ -42,6 +42,7 @@ import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
 import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
+import CoreLean.WilsonLoop.Proof.MatchedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
@@ -358,6 +359,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Finset.sum_sum_mul_prod_erase_le_mul_sum.{0, 0}
   have _ := @Finset.sum_norm_prod_sub_prod_le_of_max.{0, 0}
   have _ := @sum_pairedDist_multilinear_le.{0, 0, 0, 0, 0}
+  -- The action term of Supplement `eq:stopped-density` for a matched term at the running
+  -- couplings, given the comparison `eq:affine-two-runs` of the coefficients and the difference of
+  -- the actions.
+  have _ := @ComparisonScales.exists_eventually_abs_matched_action_sub_le_of_flowCoeff
   trivial
 
 end CoreLean.WilsonLoop
