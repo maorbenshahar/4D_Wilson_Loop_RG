@@ -59,6 +59,7 @@ import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SecondEntryCurvature
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
+import CoreLean.WilsonLoop.Proof.ShiftedLayerValues
 import CoreLean.WilsonLoop.Proof.StoppedActionData
 import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.MatchedActionRate
@@ -321,6 +322,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- For the action difference in Supplement `prop:two-run-stopping`, apply the two bounds
   -- of `eq:two-minima` once the matched minima and the average of run B are identified.
   have _ := @StoppingTerms.ComponentHistory.abs_action_sub_le_of_young
+  -- For `hart` in Supplement `prop:two-run-stopping`, use the second bound of
+  -- `eq:two-minima` at the given B minimum once the completed layer values agree.
+  have _ := @Label.exists_norm_action_average_sub_le_of_layer_values
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- In Supplement `eq:stopped-density`, pair the uncollected domains at each shared

@@ -6560,6 +6560,7 @@ public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
 public import CoreLean.WilsonLoop.Proof.ShiftedCollection
+public import CoreLean.WilsonLoop.Proof.ShiftedLayerValues
 public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
 public import CoreLean.WilsonLoop.Proof.ShortArcHull
 public import CoreLean.WilsonLoop.Proof.ShortArcPlaces
