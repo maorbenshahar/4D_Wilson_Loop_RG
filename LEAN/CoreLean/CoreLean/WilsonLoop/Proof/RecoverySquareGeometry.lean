@@ -172,16 +172,14 @@ constant is at most `2`, and its corner isolation is exactly `s / 2` ([WL] `lem:
 theorem square_geometry {s : ℕ} (hs : 0 < s) (hsn : s < n) (hclear : 3 * s < n) :
     (square μ ν h s hs hsn).ChordArcLE 2 ∧
       (square μ ν h s hs hsn).cornerIsolation = (s : ℝ) / 2 := by
+  refine ⟨?_, cornerIsolation_square h hs hsn hclear⟩
   have : NeZero n := ⟨by omega⟩
   have hs0 : (0 : ℝ) < s := Nat.cast_pos.2 hs
   have hδ := le_separation_square h hs hsn hclear
-  constructor
-  · refine (chordArcLE_max _).mono (max_le le_rfl ?_)
-    rw [perimeter_square, div_le_iff₀ (by linarith)]
-    push_cast
-    linarith
-  · rw [cornerIsolation, shortestSegment_square, perimeter_square,
-      min_eq_left (le_min (by linarith) (by push_cast; linarith))]
+  refine (chordArcLE_max _).mono (max_le le_rfl ?_)
+  rw [perimeter_square, div_le_iff₀ (by linarith)]
+  push_cast
+  linarith
 
 /-- The ratio of the perimeter to the corner isolation of a square is `8`
 ([WL] `lem:chord-arc`), on a torus with more than `3 s` sites per side. -/

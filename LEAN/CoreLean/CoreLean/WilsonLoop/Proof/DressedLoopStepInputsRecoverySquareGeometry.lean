@@ -21,6 +21,7 @@ loops yet. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_square_geometry : True := by
   have _ := @Loop.liftDiam_square_le
   have _ := @Loop.smallDiameter_square
+  have _ := @Loop.shortestSegment_square
   have _ := @Loop.square_geometry
   have _ := @Loop.isolationRatio_square
   have _ := @Loop.eventually_square_geometry
