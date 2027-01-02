@@ -20,14 +20,17 @@ public section
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
-/-- Inputs to [WL] `thm:inductive-step` for `eq:recover-step`. Given a summed family (expected
-from Supplement `prop:ensemble-operation`(ii)), every flat form has continuous value at the
-trivial block field. With tested operation numbers, the conditional word in `eq:flat-value-ratio`
-can therefore be evaluated on a supported term. The density representative used in this
-evaluation remains open for terms that become flat in the operation. -/
+/-- Inputs to [WL] `thm:inductive-step` for `eq:recover-step`. Every fully dressed form on a
+flat term of the present run has continuous value at the trivial block field. For the evaluation
+in `eq:flat-value-ratio`, the summed family is assumed here (expected from Supplement
+`prop:ensemble-operation`(ii)), as are the tested operation numbers. The conditional word is
+the value of a supported form and the value of the summed loop on every flat term. The density
+representative remains open for terms that become flat in the operation. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_continuity : True := by
+  have _ := @ChainRunSetting.continuousAt_value_flatField_of_isFullyDressed.{0}
   have _ := @ChainRunSetting.IsSummedEndpointFamily.continuousAt_value_flatField
   have _ := @ChainRunSetting.IsSummedEndpointFamily.exists_conditionalWord_eq_value
+  have _ := @ChainRunSetting.IsSummedEndpointFamily.conditionalWord_eq_summedLoop
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
