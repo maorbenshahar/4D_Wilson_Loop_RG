@@ -89,6 +89,18 @@ should determine the label as in Core `def:local-density`(L). Earlier large regi
 relics of the label lie in its current large region. The first-class components whose
 marks were erased have disappeared from the label. This reconstruction is not proved here.
 
+We assume one global constant `E_const` across all keys at a given order. This is stronger
+than Supplement `def:letter-parts`(iii), which compares families over one base term.
+`FreshStepFor` and `OperationStepFor` must preserve this invariant for every input form.
+A component can first become old at order `n + 1`, so equality for seed pairs at order `n`
+does not cover all the fresh pairs. An arbitrary history indexing also need not satisfy
+the label locality of Core `def:local-density`(L).
+
+A shift independent of the label is consistent with [WL] `eq:scalar-bounds`, which bounds
+the constant by the step remainders alone. The operation retains `exp (𝓔(t_∅))`, and the
+terms of `log Ξ` away from `D` and the marked components cancel in Supplement
+`lem:marked-seeds`. Preservation of the global equality remains open.
+
 DEVIATION: We test site disjointness from the group's own domain, omitting the enlargement to
 parents and neighbours and contact along a wall. In `lem:piece-locality`, `eq:body-distance`
 uses no shared cube and needs about `c + 1` of the `2c + 2` layers of `r_n`. The remaining
@@ -119,16 +131,8 @@ structure FormsLocal (T : ι → CoreTerm C G n) (m : ι → C.HistorySlot n hn 
       FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
         ((C.groupGrid hn l).unionSites W.domain)) →
       (F i).localTerm l X = (F j).localTerm l X
-  /-- Supplement `def:letter-parts`(iii) factors out the exponent of the empty family.
-  Only the local terms change from that base term to the term of an admissible family.
-  Match the two keys of Core `lem:local-density-seeds` so that the raw terms themselves
-  need not be indexed injectively by their retained marks. -/
-  constant_eq : ∀ {ϱ : Density C G n} (I : ϱ.HistoryIndexing hn Density.HistoryMark),
-    I.trivialMark = .trivial →
-    ∀ {t₀ t : ϱ.Index} {S : Finset (C.HistorySeed n hn Density.HistoryMark)},
-    I.IsSeedTerm P (CubeSystem.HistorySeed.oldSeeds Density.OperationMarks.historyMark P) t₀ S t →
-    ∀ i j, ((T i).label, m i) = ((ϱ.term t).label, I.index t) →
-      ((T j).label, m j) = ((ϱ.term t₀).label, I.index t₀) → (F i).constant = (F j).constant
+  /-- We assume the constant part of [WL] `def:dressed-loop`(e) is common to all terms. -/
+  constant_eq : ∀ i j, (F i).constant = (F j).constant
 
 end FormsLocal
 
@@ -260,7 +264,7 @@ theorem isReadingShape_zero [NeZero L] (rg : RGConstruction G L) (h : 0 ≤ Z.k)
   · exact
       { group_congr := fun _ _ W ↦ Fin.elim0 W.1
         localTerm_congr := fun _ _ l ↦ Fin.elim0 l
-        constant_eq := by intros; rfl }
+        constant_eq := fun _ _ ↦ rfl }
 
 variable {Z c hq E hG κ₀ n hn}
 
