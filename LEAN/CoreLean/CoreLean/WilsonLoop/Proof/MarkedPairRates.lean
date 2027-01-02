@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 
 ## Main result
 
-`StoppingTerms.Matching.PreservesHistory.youngPairEstimateWith_of_marked` gives the bound in
+`StoppingTerms.Matching.PreservesHistory.youngPairEstimateWith_of_localBounds` gives the bound in
 [WL] `sec:cauchy-proof` for the pairs in `ComponentHistory.youngSet` at depth `⌊H/2⌋`. It
 combines the comparison of density exponents, bounds on the words and a bound on the two
 excesses of [WL] `eq:three-piece`. The all-small-field pair is treated separately in
@@ -39,32 +39,13 @@ geometric rate of `λ_K`.
 
 public section
 
+open MeasureTheory
+
 namespace CoreLean.WilsonLoop.StoppingTerms.Matching
 
 variable {W W' : ℂ} {L k : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms W' L (k + 1)}
 
-/-- For a matching preserving the histories on shifted grids (Supplement `def:matched-terms`),
-the nontrivial young pairs satisfy the estimate of [WL] `sec:cauchy-proof` with coefficient
-`Cw + 1` and rate `(1 + b) C (1 + N)` times [WL] `eq:cauchy-sequence`.
-
-The following physical inputs are assumed here.
-
-* A common presentation of each such pair, including the integral identities for both runs
-  (expected from Supplement `lem:matched-terms` and [WL] `sec:cauchy-proof`).
-* Exponential rests and the exponent difference bound where both tests are positive
-  (expected from Supplement `prop:two-run-stopping`, `eq:stopped-density`).
-* Each word bound on its own density support (expected from [WL] `lem:term-bound`) and
-  the bound on their difference on the common density support (expected from Supplement
-  `prop:dressed-loops-two-runs`, `eq:loop-numbers` and [WL] `eq:leading-word-difference`).
-* A.e. strong measurability of the excess of [WL] `eq:three-piece` and the bound on its
-  integral by the two nonnegative charges (expected from [WL] `thm:lf-comparison` and
-  Supplement `eq:excess-tests`).
-* Summability of each run's weighted charges on its own young set, with sum at most its
-  total mass (expected from [WL] `prop:large-field-weight` with one marked position).
-
-`HasLocalBounds` is used with `z = 0` to compare the normalised words directly. All support
-restrictions hold almost everywhere with respect to each pair's measure. -/
-theorem PreservesHistory.youngPairEstimateWith_of_marked
+variable
     {M : A.Matching B} {H : A.ComponentHistory} {J : B.ComponentHistory}
     (hM : M.PreservesHistory H J) (hC : A.cubeSystem.IsShift B.cubeSystem)
     (S : ComparisonScales) (K : ℕ) {c ρ C N b Cw : ℝ}
@@ -79,13 +60,39 @@ theorem PreservesHistory.youngPairEstimateWith_of_marked
       (fun l ↦ H.historyWeight (Cw + 1) l * u l) i ≤ A.totalMass)
     (hb' : ∑' j, (J.youngSet (S.youngDepth K)).indicator
       (fun l ↦ J.historyWeight (Cw + 1) l * v l) j ≤ B.totalMass)
+
+include hM hC hρ hc hN hb hw hu hv hu' hv' ha hb'
+
+/-- For a matching preserving the histories on shifted grids (Supplement `def:matched-terms`),
+the nontrivial young pairs satisfy the estimate of [WL] `sec:cauchy-proof` with coefficient
+`Cw + 1` and rate `(1 + b) C (1 + N)` times [WL] `eq:cauchy-sequence`.
+
+The following physical inputs are assumed here.
+
+* A common presentation of each such pair, including the integral identities for both runs
+  (expected from Supplement `lem:matched-terms` and [WL] `sec:cauchy-proof`).
+* Exponential rests and the exponent difference bound where both tests are positive
+  (expected from Supplement `prop:two-run-stopping`, `eq:stopped-density`).
+* Each word bound on its own density support (expected from [WL] `lem:term-bound`) and
+  the bound on their difference on the common density support (expected from Supplement
+  `prop:dressed-loops-two-runs`, `eq:loop-numbers` and [WL] `eq:leading-word-difference`).
+* A.e. strong measurability of the excess of [WL] `eq:three-piece`.
+* Separately, the bound on its integral by the two nonnegative charges (expected from
+  [WL] `thm:lf-comparison` and Supplement `eq:excess-tests`).
+* Summability of each run's weighted charges on its own young set, with sum at most its
+  total mass (expected from [WL] `prop:large-field-weight` with one marked position).
+
+`HasLocalBounds` is used with `z = 0` to compare the normalised words directly. All support
+restrictions hold almost everywhere with respect to each pair's measure. -/
+theorem PreservesHistory.youngPairEstimateWith_of_localBounds
     (hp : ∀ i ∈ H.youngSet (S.youngDepth K), ∃ p : A.PairPresentation B i (M i),
-      ∃ f g : p.Ω → ℝ, p.HasLocalBounds f g
-        (fun Δ ↦ |Δ| ≤ C * (N + H.totalVolume i) * S.stoppedDensityRate c K) 0
-        (b * H.historyWeight Cw i)
-        (C * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + ρ ^ K))
-        (C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
-          (1 + H.totalVolume i) * (u i + v (M i)))) :
+      ∃ f g : p.Ω → ℝ,
+        p.HasLocalBounds f g
+          (fun Δ ↦ |Δ| ≤ C * (N + H.totalVolume i) * S.stoppedDensityRate c K) 0
+          (b * H.historyWeight Cw i)
+          (C * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + ρ ^ K)) ∧
+        (∫ x, p.excess x ∂p.μ) ≤ C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
+          (1 + H.totalVolume i) * (u i + v (M i))) :
     M.YoungPairEstimateWith H (Cw + 1) (S.youngDepth K)
       ((1 + b) * C * (1 + N) * S.cauchyRate c ρ K) := by
   let D (i : A.expansion.Index) := C * (N + H.totalVolume i) * S.stoppedDensityRate c K
@@ -103,7 +110,7 @@ theorem PreservesHistory.youngPairEstimateWith_of_marked
   have hpair : ∀ i ∈ H.youngSet (S.youngDepth K),
       ∃ p : A.PairPresentation B i (M i), p.Estimate (D i) (β i) (d i) (σ i) := by
     intro i hi
-    obtain ⟨p, f, g, h⟩ := hp i hi
+    obtain ⟨p, f, g, h, hs⟩ := hp i hi
     have hP := H.totalVolume_nonneg i
     have hW := H.historyWeight_pos Cw i
     have hD : 0 ≤ D i :=
@@ -114,12 +121,41 @@ theorem PreservesHistory.youngPairEstimateWith_of_marked
       unfold d
       positivity
     refine ⟨p, p.estimate_of_exponents hD hβ hd f g h.exponents h.wordA_le h.wordB_le
-      ?_ h.measurable h.integral_excess_le⟩
+      ?_ h.measurable hs⟩
     simpa only [neg_zero, Complex.exp_zero, one_mul] using h.diff_le
   -- Sum the marked excess bounds using the history of each charge in its own run.
   obtain ⟨hsum, htotal⟩ := hM.summable_and_tsum_weight_mul_excess_le hC (S.youngDepth K)
     (b := Cw) hr u v σ hu hv (fun i _ ↦ ⟨hσ i, le_rfl⟩) hu' hv' ha hb'
   exact M.youngPairEstimateWith_of_rates H S K hρ hc hN hb hw D β d σ hpair
     (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl) (fun _ _ ↦ le_rfl) hsum htotal
+
+/-- The marked estimate of [WL] `sec:cauchy-proof` with separate assumptions on the
+exponents (Supplement `eq:stopped-density`), the words ([WL] `lem:term-bound` and Supplement
+`prop:dressed-loops-two-runs`) and the excess ([WL] `thm:lf-comparison`).
+The presentation and charge assumptions are those of `youngPairEstimateWith_of_localBounds`. -/
+theorem PreservesHistory.youngPairEstimateWith_of_marked
+    (hp : ∀ i ∈ H.youngSet (S.youngDepth K), ∃ p : A.PairPresentation B i (M i),
+      ∃ f g : p.Ω → ℝ,
+        (∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
+          p.restA x = Real.exp (f x) ∧ p.restB x = Real.exp (g x) ∧
+          |g x - f x| ≤ C * (N + H.totalVolume i) *
+            (Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
+              (1 + S.intervalLength K) * S.comparisonRate K)) ∧
+        (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ b * H.historyWeight Cw i) ∧
+        (∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ b * H.historyWeight Cw i) ∧
+        (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → p.testB x * p.restB x ≠ 0 →
+          ‖p.wordB x - p.wordA x‖ ≤ C * (1 + H.totalVolume i) * H.historyWeight Cw i *
+            (S.loopNumber K + ρ ^ K)) ∧
+        AEStronglyMeasurable p.excess p.μ ∧
+        (∫ x, p.excess x ∂p.μ) ≤ C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
+          (1 + H.totalVolume i) * (u i + v (M i))) :
+    M.YoungPairEstimateWith H (Cw + 1) (S.youngDepth K)
+      ((1 + b) * C * (1 + N) * S.cauchyRate c ρ K) := by
+  apply hM.youngPairEstimateWith_of_localBounds hC S K (c := c) hρ hc hN hb hw u v
+    hu hv hu' hv' ha hb'
+  intro i hi
+  obtain ⟨p, f, g, he, hA, hB, hdiff, hm, hs⟩ := hp i hi
+  refine ⟨p, f, g, .mk he hA hB ?_ hm, hs⟩
+  simpa only [neg_zero, Complex.exp_zero, one_mul] using hdiff
 
 end CoreLean.WilsonLoop.StoppingTerms.Matching

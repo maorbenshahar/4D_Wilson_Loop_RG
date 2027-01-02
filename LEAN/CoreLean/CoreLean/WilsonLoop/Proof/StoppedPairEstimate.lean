@@ -15,8 +15,9 @@ the exponent difference at one point.
 
 `ComparisonScales.eventually_pair_estimate_of_localBounds` gives the four estimates
 of a pair in [WL] `sec:cauchy-proof` for all sufficiently large cutoffs at fixed stopping
-offset. The inputs are local bounds on a given presentation of the two terms. In the
-application each run has already been divided by the scalar constant of its trivial term.
+offset. We assume the bound on the integral of the excess separately, so it can be proved
+from the shells of the tests. In the application each run has already been divided by the
+scalar constant of its trivial term.
 
 ## Implementation notes
 
@@ -52,9 +53,10 @@ variable {W W' : ℂ} {L n n' : ℕ} {A : StoppingTerms W L n} {B : StoppingTerm
 `cost` on the real exponent difference can be a layer decomposition or the resulting
 bound of Supplement `eq:stopped-density`. For `z = E_B - E_A`, compare the words with A's
 constant exponent as in [WL] `eq:constant-swap`. For `z = 0`, compare the normalised words
-directly as in Supplement `prop:dressed-loops-two-runs`. -/
+directly as in Supplement `prop:dressed-loops-two-runs`. Only a.e. strong measurability
+is required of the excess in [WL] `eq:three-piece`. -/
 structure PairPresentation.HasLocalBounds (p : A.PairPresentation B i i') (f g : p.Ω → ℝ)
-    (cost : ℝ → Prop) (z : ℂ) (β d σ : ℝ) : Prop where
+    (cost : ℝ → Prop) (z : ℂ) (β d : ℝ) : Prop where
   /-- Exponential rests and the cost on the common positive tests, assumed here
   (expected from Supplement `prop:two-run-stopping`). -/
   exponents : ∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
@@ -69,9 +71,6 @@ structure PairPresentation.HasLocalBounds (p : A.PairPresentation B i i') (f g :
     ‖Complex.exp (-z) * p.wordB x - p.wordA x‖ ≤ d
   /-- A.e. strong measurability of the excess in [WL] `eq:three-piece` is assumed here. -/
   measurable : AEStronglyMeasurable p.excess p.μ
-  /-- Excess bound assumed here (expected from [WL] `thm:lf-comparison` for nontrivial
-  pairs or `prop:stopping-shells` for the trivial pair). -/
-  integral_excess_le : (∫ x, p.excess x ∂p.μ) ≤ σ
 
 /-- Costs for one real exponent difference `Δ` at label `i`, assumed here (expected from
 the proof of Supplement `prop:two-run-stopping`, `eq:stopped-density`). Each layer pays
@@ -90,10 +89,13 @@ per determining point. The remainder is counted once outside the sum. -/
 end StoppingTerms
 
 /-- The estimates of [WL] `sec:cauchy-proof` on a pair young at the depth of `eq:young-old`.
-The cutoff threshold is independent of the terms, the presentation and the fields. We assume
-the local bounds with the layer costs of Supplement `prop:two-run-stopping`, using A's history
-weight for both words. The bound on `z` is assumed here (expected from Supplement
-`prop:dressed-loops-two-runs`, `eq:loop-numbers`). -/
+The cutoff threshold is independent of the terms, the presentation and the fields.
+On a common presentation (assumed here, expected from Supplement `lem:matched-terms`),
+we assume `HasLocalBounds` with the costs of Supplement `prop:two-run-stopping` and A's
+history weight for both words. The bound on `z` is assumed here (expected from Supplement
+`prop:dressed-loops-two-runs`, `eq:loop-numbers`). We assume separately that the integral
+of the excess is at most `σ` (expected from [WL] `thm:lf-comparison` for nontrivial pairs
+or `prop:stopping-shells` for the trivial pair). -/
 theorem ComparisonScales.eventually_pair_estimate_of_localBounds
     (S : ComparisonScales) (j : ℕ) {c F R D b C Cw : ℝ}
     (hc : 0 ≤ c) (hF : 0 ≤ F) (hD : 0 ≤ D) (hb : 0 ≤ b)
@@ -106,13 +108,14 @@ theorem ComparisonScales.eventually_pair_estimate_of_localBounds
       ∀ (f g : p.Ω → ℝ) (z : ℂ) (lam σ V : ℝ),
       0 ≤ lam → (A.cubeSystem.cellNum n : ℝ) ^ 4 ≤ V → ‖z‖ ≤ D * S.loopNumber K →
       p.HasLocalBounds f g (H.HasLayerCosts i S K l c F) z (b * H.historyWeight Cw i)
-        (R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam)) σ →
+        (R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam)) →
+      (∫ x, p.excess x ∂p.μ) ≤ σ →
       p.Estimate (C * (V + H.totalVolume i) * S.stoppedDensityRate c K)
         (b * H.historyWeight Cw i)
         (C * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam)) σ := by
   filter_upwards [S.eventually_four_mul_le_intervalLength j,
     S.eventually_norm_sub_le_of_constSwap R hD hb] with K hlength hswap
-  intro W W' L n A B H i i' p l hK hl hy f g z lam σ V hlam hV hz h
+  intro W W' L n A B H i i' p l hK hl hy f g z lam σ V hlam hV hz h hs
   have hP := H.totalVolume_nonneg i
   have hweight := (H.historyWeight_pos Cw i).le
   have hrate := S.stoppedDensityRate_nonneg c K
@@ -120,7 +123,7 @@ theorem ComparisonScales.eventually_pair_estimate_of_localBounds
   have hC₀ : 0 ≤ C := (mul_nonneg zero_le_two hF).trans hC
   have hV₀ : 0 ≤ V := (pow_nonneg (Nat.cast_nonneg _) 4).trans hV
   refine p.estimate_of_exponents (by positivity) (mul_nonneg hb hweight) (by positivity)
-    f g ?_ h.wordA_le h.wordB_le ?_ h.measurable h.integral_excess_le
+    f g ?_ h.wordA_le h.wordB_le ?_ h.measurable hs
   · -- Only the intersection of the positive tests needs a layer decomposition.
     filter_upwards [h.exponents] with x hx
     intro ha hb'
@@ -164,6 +167,6 @@ theorem ComparisonScales.eventually_pair_estimate_of_layers_constSwap
   filter_upwards [S.eventually_pair_estimate_of_localBounds j (Cw := Cw) hc hF hD hb hC hR]
     with K hpair
   intro W W' L n A B H i i' p l hK hl hy f g z lam σ V hlam hV hz he hA hB hw hm hs
-  exact hpair H p l hK hl hy f g z lam σ V hlam hV hz (.mk he hA hB hw hm hs)
+  exact hpair H p l hK hl hy f g z lam σ V hlam hV hz (.mk he hA hB hw hm) hs
 
 end CoreLean.WilsonLoop
