@@ -1103,6 +1103,7 @@ public import CoreLean.WilsonLoop.Core.CubeDataRegular
 public import CoreLean.WilsonLoop.Core.CubeField
 public import CoreLean.WilsonLoop.Core.CubeFieldComponents
 public import CoreLean.WilsonLoop.Core.CubeFieldOnSupport
+public import CoreLean.WilsonLoop.Core.CubeGauge
 public import CoreLean.WilsonLoop.Core.CubeGridDistance
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers
@@ -5938,6 +5939,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDeviationPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDressedValueContinuity
