@@ -286,6 +286,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- For the common tests in Supplement `eq:stopped-density`, split the two exponents at
   -- `l` and `l + 1` before reducing their action contributions and comparing real parts.
   have _ := @CoreTerm.exponent_eq_lateAction_add_sums
+  -- Supplement `prop:two-run-stopping` on the terms of either selected Core run.
+  have _ := @CoreTerm.IsDensityTerm.cutoff_eq_one_of_Z_eq_empty
+  have _ := @CoreTerm.IsDensityTerm.lateAction_eq
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.

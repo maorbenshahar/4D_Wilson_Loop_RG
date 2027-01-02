@@ -18,8 +18,8 @@ data for that cancellation in each run.
   at every order through `l` if there are no large fields at `l`.
 * `Label.AreCutoffs.eq_one_of_Z_eq_empty` gives unit cutoffs through any order `l`
   with no large fields, allowing large fields at later orders.
-* `IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty` applies this cutoff identity
-  to each term of a history density.
+* `CoreTerm.IsDensityTerm.cutoff_eq_one_of_Z_eq_empty` applies this cutoff identity
+  to any term satisfying Core `def:density`.
 * `IsRunDensities.couplingDefect_eq_zero` gives vanishing defects at each step `j < n`.
 * `IsRunDensities.inv_coupling_sq_eq_invSq` identifies the inverse squares of the
   couplings with the flow at each order `j ≤ n`.
@@ -71,9 +71,19 @@ theorem Label.AreCutoffs.eq_one_of_Z_eq_empty {C : CubeSystem} {n l : ℕ}
   rw [Label.innerΛ_eq_univ_of_Z_eq_empty hZ hjl]
   exact mem_univ x
 
-/-- For any history density of order `n ≤ S.k` ([WL] `thm:densities`(ii)), each term
-with no large fields at order `l ≤ n` has unit cutoffs through `l`, as used in
-Supplement `prop:two-run-stopping`. -/
+/-- In Supplement `prop:two-run-stopping`, a term of Core `def:density`(i) with no
+large fields at order `l` has unit cutoffs at all positive orders through `l`. -/
+theorem CoreTerm.IsDensityTerm.cutoff_eq_one_of_Z_eq_empty
+    {N n : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+    {C : CubeSystem} {t : CoreTerm C G n} {c : DensityConstants C G}
+    {D : DensityCouplings N C} {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D Sp)
+    {l : ℕ} (hl : l ≤ n) (hZ : t.label.Z l = ∅) :
+    ∀ j ∈ range l, t.action.cutoff (j + 1) = 1 :=
+  ht.cutoff.eq_one_of_Z_eq_empty hl hZ
+
+/-- The cutoff identity of Supplement `prop:two-run-stopping` under the original
+history density hypothesis. At positive orders the concrete history does not satisfy
+this hypothesis. Use the terms of a Core run for [WL] `thm:densities`(ii). -/
 theorem ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty
     {N L : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
     {PC : ParameterConstants L} {S : PC.TubeSetting} {𝔇 : RunData S.cubeSystem G}
@@ -83,7 +93,7 @@ theorem ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_
     (i : (S.historyDensity 𝔇 (β₁ + βc) x n hn).Index) {l : ℕ} (hl : l ≤ n)
     (hZ : ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).label.Z l = ∅) :
     ∀ j ∈ range l, ((S.historyDensity 𝔇 (β₁ + βc) x n hn).term i).action.cutoff (j + 1) = 1 :=
-  ((h.isDensity n hn).term i).cutoff.eq_one_of_Z_eq_empty hl hZ
+  ((h.isDensity n hn).term i).cutoff_eq_one_of_Z_eq_empty hl hZ
 
 namespace ZeroCouplingSetting.WLConstruction
 
