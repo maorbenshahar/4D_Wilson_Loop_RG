@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.LateFirstDomains
 import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
+import CoreLean.WilsonLoop.Proof.MarkedYoungCharges
 import CoreLean.WilsonLoop.Proof.MatchedCollection
 import CoreLean.WilsonLoop.Proof.MatchedLayerSums
 import CoreLean.WilsonLoop.Proof.MixedShellProducts
@@ -443,6 +444,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- For [WL] `thm:lf-comparison`, sum the charges in each rescaled run once the marked
   -- majorant, the payments on the physical keys and the mass comparison are available.
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_charges_of_region_payments
+  -- In [WL] `thm:lf-comparison`, charge the soft and sharp bounds to the same marked
+  -- payment at each key, giving one `HasYoungCharges` estimate per rescaled run.
+  have _ := @StoppingTerms.ComponentHistory.hasYoungCharges_max_of_marked
   -- The excesses of the young pairs, summed from charges in the two runs.
   have _ := @StoppingTerms.Matching.PreservesHistory.summable_and_tsum_weight_mul_excess_le
   have _ := @StoppingTerms.ComponentHistory.summable_and_tsum_youngSet_historyWeight_mul_mass_le
