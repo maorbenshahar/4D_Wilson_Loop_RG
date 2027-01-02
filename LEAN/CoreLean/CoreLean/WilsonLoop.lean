@@ -238,6 +238,7 @@ public import CoreLean.WilsonLoop.Core.BaseDataChart
 public import CoreLean.WilsonLoop.Core.BaseFormBounds
 public import CoreLean.WilsonLoop.Core.BaseFormSetting
 public import CoreLean.WilsonLoop.Core.BaseFromMinimiser
+public import CoreLean.WilsonLoop.Core.BaseGaugeBlock
 public import CoreLean.WilsonLoop.Core.BaseNeighbourhoodSites
 public import CoreLean.WilsonLoop.Core.BaseOfMinimiser
 public import CoreLean.WilsonLoop.Core.BaseOfProduct
@@ -2883,10 +2884,12 @@ public import CoreLean.WilsonLoop.Core.OuterFieldForms
 public import CoreLean.WilsonLoop.Core.OuterFieldHolo
 public import CoreLean.WilsonLoop.Core.OuterFieldLink
 public import CoreLean.WilsonLoop.Core.OuterFieldPair
+public import CoreLean.WilsonLoop.Core.OuterGaugeNear
 public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.OuterNearSource
 public import CoreLean.WilsonLoop.Core.OuterOperationArgument
 public import CoreLean.WilsonLoop.Core.OuterOperationBase
+public import CoreLean.WilsonLoop.Core.OuterOperationCentres
 public import CoreLean.WilsonLoop.Core.OuterOperationCharts
 public import CoreLean.WilsonLoop.Core.OuterOperationCollars
 public import CoreLean.WilsonLoop.Core.OuterOperationComparison
@@ -2895,6 +2898,7 @@ public import CoreLean.WilsonLoop.Core.OuterOperationGeometry
 public import CoreLean.WilsonLoop.Core.OuterOperationLinks
 public import CoreLean.WilsonLoop.Core.OuterOperationLocal
 public import CoreLean.WilsonLoop.Core.OuterOperationMargins
+public import CoreLean.WilsonLoop.Core.OuterOperationMinimiser
 public import CoreLean.WilsonLoop.Core.OuterOperationNumbers
 public import CoreLean.WilsonLoop.Core.OuterOperationParameters
 public import CoreLean.WilsonLoop.Core.OuterOperationRead
