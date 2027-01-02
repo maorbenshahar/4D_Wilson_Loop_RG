@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OneChange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Interpolation.PairedMultilinear
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -62,31 +63,6 @@ section OneChange
 
 variable [DecidableEq ι] {m d : ι → ℝ} {z : ℝ}
 
-/-- The part of `∏ (m_i + z d_i)` of order at most one in `z` is at most the product. -/
-theorem Finset.prod_add_mul_sum_mul_prod_erase_le (s : Finset ι) (hz : 0 ≤ z)
-    (hm : ∀ i ∈ s, 0 ≤ m i) (hd : ∀ i ∈ s, 0 ≤ d i) :
-    ∏ i ∈ s, m i + z * ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j ≤ ∏ i ∈ s, (m i + z * d i) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    simp only [mem_insert, forall_eq_or_imp] at hm hd
-    have hS : 0 ≤ ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j := sum_nonneg fun i hi ↦
-      mul_nonneg (hd.2 i hi) (prod_nonneg fun j hj ↦ hm.2 j (mem_of_mem_erase hj))
-    have he : ∑ i ∈ s, d i * ∏ j ∈ (insert a s).erase i, m j =
-        m a * ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j := by
-      rw [mul_sum]
-      refine sum_congr rfl fun i hi ↦ ?_
-      rw [erase_insert_of_ne (ne_of_mem_of_not_mem hi ha).symm,
-        prod_insert fun h ↦ ha (mem_of_mem_erase h)]
-      ring
-    rw [prod_insert ha, prod_insert ha, sum_insert ha, erase_insert ha, he]
-    calc _ ≤ m a * ∏ i ∈ s, m i + z * (d a * ∏ i ∈ s, m i +
-            m a * ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j) +
-          z * d a * (z * ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j) :=
-          le_add_of_nonneg_right (mul_nonneg (mul_nonneg hz hd.1) (mul_nonneg hz hS))
-      _ = (m a + z * d a) * (∏ i ∈ s, m i + z * ∑ i ∈ s, d i * ∏ j ∈ s.erase i, m j) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_left (ih hm.2 hd.2) (add_nonneg hm.1 (mul_nonneg hz hd.1))
-
 /-- **The sum with one changed member** (Supplement, "Assignment of a difference" in the proof of
 `eq:attached-distance`): the coefficient of `z` in the sum of the products `∏ (m_i + z d_i)` is at
 most this sum at any `z > 0`, divided by `z`. -/
@@ -103,7 +79,8 @@ theorem Finset.sum_sum_mul_prod_erase_le (T : Finset (Finset ι)) (hz : 0 < z)
 `eq:attached-distance`): if the change at a member is at most `∑ k, U_k t_{k,i}`, with `k` the order
 at which it first occurs, and the positive sums with the weights `m_i + z t_{k,i}` are at most `Z`,
 the sum with one changed member is at most `z⁻¹ Z ∑ k, U_k`. The bound `Z` is assumed here (expected
-from `eq:carry-bound`, with a change of the order `k` divided by `U_k`). -/
+from the argument of `eq:carry-bound`, applied to the weights `m_i`, with a change of the order `k`
+divided by `U_k`; if `m_i` bounds both runs this is not the bound of `eq:joint-mass`). -/
 theorem Finset.sum_sum_mul_prod_erase_le_mul_sum {κ : Type*} (T : Finset (Finset ι))
     (K : Finset κ) {U : κ → ℝ} {t : κ → ι → ℝ} {Z : ℝ} (hz : 0 < z) (hm : ∀ i, 0 ≤ m i)
     (hU : ∀ k ∈ K, 0 ≤ U k) (ht : ∀ k ∈ K, ∀ i, 0 ≤ t k i) (hd : ∀ i, d i ≤ ∑ k ∈ K, U k * t k i)
@@ -223,7 +200,9 @@ variable [DecidableEq ι] {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : ι 
 the sum with one changed member. The tests `P s`, the real paired readings and the approximants
 depend on the family `s`. The bounds `m_i` of the readings of a member, in both runs, and `d_i` of
 their distances do not. Together with `Finset.sum_sum_mul_prod_erase_le_mul_sum` this gives
-`e z⁻¹ Z ∑ U_k`. -/
+`e z⁻¹ Z ∑ U_k`. The bound `Z` is assumed there (expected from the argument of `eq:carry-bound`,
+applied to the weights `m_i`; since `m_i` bounds both runs this is not the bound of
+`eq:joint-mass`). -/
 theorem sum_pairedDist_multilinear_le (T : Finset (Finset ι))
     {V : ∀ (s : Finset ι) (i : s), Submodule 𝕜 (lp (fun _ : P s ↦ E i) ∞)}
     {W : ∀ s, Submodule 𝕜 (lp (fun _ : P s ↦ G s) ∞)} {Q : ∀ s, Set (P s × P s)} {θ : ℝ}

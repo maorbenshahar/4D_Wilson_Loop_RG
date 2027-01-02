@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import Mathlib.Analysis.Normed.Module.Seminorm.Norm
 public import Mathlib.Data.Multiset.Fintype
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OneChange
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.MixedCauchyEstimates
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
 
@@ -152,32 +153,6 @@ section Multilinear
 
 variable {ι : Type*}
 
-/-- The constant and linear terms in a product with nonnegative increments are bounded
-by the full product ([WL] `lem:pair-norm`(ii)). The conditional factors match the terms in
-`ContinuousMultilinearMap.norm_image_sub_le'`. -/
-theorem Finset.prod_add_mul_sum_le_prod_add_mul [DecidableEq ι] (s : Finset ι)
-    {a d : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (hd : ∀ i, 0 ≤ d i) {r : ℝ} (hr : 0 ≤ r) :
-    (∏ j ∈ s, a j) + r * (∑ i ∈ s, ∏ j ∈ s, if j = i then d i else a j) ≤
-      ∏ j ∈ s, (a j + r * d j) := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert k s hk ih =>
-    have hprod : (∏ j ∈ s, if j = k then d k else a j) = ∏ j ∈ s, a j :=
-      prod_congr rfl fun j hj ↦ ite_eq_right (ne_of_mem_of_not_mem hj hk)
-    have hsum :
-        (∑ i ∈ s, ∏ j ∈ insert k s, if j = i then d i else a j) =
-          a k * (∑ i ∈ s, ∏ j ∈ s, if j = i then d i else a j) := by
-      rw [mul_sum]
-      refine sum_congr rfl fun i hi ↦ ?_
-      rw [prod_insert hk, ite_eq_right (ne_of_mem_of_not_mem hi hk).symm]
-    rw [prod_insert hk, sum_insert hk, prod_insert hk, ite_eq_left rfl, hprod, hsum,
-      prod_insert hk, add_mul]
-    have hle : (∏ j ∈ s, a j) ≤ ∏ j ∈ s, (a j + r * d j) :=
-      prod_le_prod₀ (fun j _ ↦ ha j) fun j _ ↦ le_add_of_nonneg_right (mul_nonneg hr (hd j))
-    refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left ih (ha k))
-      (mul_le_mul_of_nonneg_left hle (mul_nonneg hr (hd k))))
-    exact le_of_eq (by ring)
-
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : ι → Type*}
   [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
   {F S T : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [Fintype ι]
@@ -193,7 +168,8 @@ private theorem weighted_le_prod [DecidableEq ι] {a d : ι → ℝ} (ha : ∀ i
   refine (add_le_add hu (mul_le_mul_of_nonneg_left hv R.coe_nonneg)).trans ?_
   rw [mul_left_comm (R : ℝ), ← mul_add]
   exact mul_le_mul_of_nonneg_left
-    (Finset.prod_add_mul_sum_le_prod_add_mul _ ha hd R.coe_nonneg) (norm_nonneg _)
+    (Finset.prod_add_mul_sum_le_prod_add_mul _ (fun i _ ↦ ha i) (fun i _ ↦ hd i)
+      R.coe_nonneg) (norm_nonneg _)
 
 /-- Multilinear maps obey their usual operator norm bound on pairs of values
 ([WL] `lem:pair-norm`(ii), with the factor `‖m‖` retained). -/
