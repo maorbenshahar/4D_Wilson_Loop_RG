@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.PairRootBound
 public import CoreLean.WilsonLoop.Cluster.RootMatch
+public import CoreLean.WilsonLoop.Cluster.RootedKP
 public import CoreLean.WilsonLoop.Cluster.SigmaGas
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
@@ -5956,6 +5957,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservabl
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupKP
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
@@ -6377,6 +6379,7 @@ public import CoreLean.WilsonLoop.Proof.StepFunctionalSymm
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 public import CoreLean.WilsonLoop.Proof.StepGroupGas
+public import CoreLean.WilsonLoop.Proof.StepGroupKP
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
