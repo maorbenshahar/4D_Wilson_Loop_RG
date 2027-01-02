@@ -185,18 +185,20 @@ and along dilations of `C` are assumed here (expected from `eq:recover-step` and
 `eq:exact-factorisation`).
 
 Conjugacy of the ratio functionals is assumed here in `hr` (expected from
-`eq:flat-value-symmetries` for dressed loops). At each active step this global equality covers
-every loop on every chain torus, including undressed loops. Both sides vanish off the chain.
-The proof of `prop:reflection-normalisation` uses conjugacy only on the grid squares, straight
-circuits and dilations of `C` sampled by `eq:recover-step`. See
-`ParameterConstants.ChainRun.wordRatio_conj` for the global value hypothesis that suffices
-for `hr`. -/
+`eq:flat-value-symmetries`), at each active step `j` and only on the loops sampled by the
+recovery of the step factor of the dilation `L^{K-q-j} C` (`LoopFunctional.IsRecoveryLoop`): the
+grid squares, the straight circuits and the dilations of that loop.  These are the loops to which
+the proof of `prop:reflection-normalisation` applies `eq:flat-value-symmetries`.
+`ParameterConstants.ChainRun.wordRatio_conj` gives the conjugacy on every loop from a global value
+hypothesis. -/
 theorem normalisation_conj_of_recovery [NeZero L] (R : PC.ChainRun G tube K)
     {q n : ℕ} [NeZero n] {C : Loop n} {π : Irrep G} (hC : rg.IsLevelChainLoopAt tube K q n)
     (h : rg.HasRunRecoveredStepFactorsAt R q C π)
     (hc : rg.HasRunRecoveredStepFactorsAt R q C π.conj)
-    (hr : ∀ j < K - rg.stoppingIndex tube.gbar q,
-      R.wordRatio π.conj j = fun p D ↦ conj (R.wordRatio π j p D))
+    (hr : ∀ j < K - rg.stoppingIndex tube.gbar q, ∀ p (D : Loop p),
+      LoopFunctional.IsRecoveryLoop L (PC.squareUnit tube K (j + 1))
+        (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _)) p D →
+      R.wordRatio π.conj j p D = conj (R.wordRatio π j p D))
     (hf : ∀ j < K - rg.stoppingIndex tube.gbar q, ∃ a ζ E,
       (R.wordRatio π j).IsFlatOnGrid L (PC.squareUnit tube K (j + 1))
         (L ^ (K - q - j) * n) a ζ E ∧
@@ -212,9 +214,9 @@ theorem normalisation_conj_of_recovery [NeZero L] (R : PC.ChainRun G tube K)
     exact S.cubeSystem.three_le_cellNum (by change j < S.mT + S.k; rw [hS.2.2.1]; omega)
   obtain ⟨a, ζ, E, hg, hd⟩ := hf j hj'
   rw [hc.stepFactor_eq hC hj', h.stepFactor_eq hC hj',
-    ParameterConstants.ChainRun.recoveredStepFactor, hr j hj']
-  exact hg.recoveredStepFactor_conj hp (le_trans (by decide : 2 ≤ 3) PC.three_le_L)
-    (ParameterConstants.squareUnit_pos _ _ _) hd
+    ParameterConstants.ChainRun.recoveredStepFactor]
+  exact hg.recoveredStepFactor_eq_conj hp (le_trans (by decide : 2 ≤ 3) PC.three_le_L)
+    (ParameterConstants.squareUnit_pos _ _ _) hd (hr j hj')
 
 omit [NeZero N] in
 /-- The first clause of [WL] `cor:symmetries`(iii) at finite cutoff,

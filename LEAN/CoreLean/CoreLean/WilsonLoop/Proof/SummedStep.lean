@@ -328,7 +328,7 @@ of `ForallRunsAt`. The sums are tested on the retained key, block field and back
 The loops at different orders need not be chosen along a single route. -/
 def SummedReadingLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ForallRunsAt C P eMc O Hc Λ J I γs fun Z q hq E rg hG ↦
       ∀ (n : ℕ) (hn : n ≤ Z.k), ∃ F W',
@@ -338,7 +338,7 @@ def SummedReadingLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G
 section
 variable {C : PreCouplingConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Λ : ℝ}
-  {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+  {J : DensityConstructionConstants → Prop} {I : FixedNumbers G L → Prop}
 
 /-- A single route as in [WL] `cor:dressed-every-step` supplies summed families at
 each order with the same constants and stopping bound. The joint law uses the open
