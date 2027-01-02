@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupPairKP
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
@@ -120,6 +121,7 @@ theorem stepFactorRecoveryInputs : True := by
   -- [WL] `prop:torus-consistency`(iii), `eq:root-bound-pair`, `eq:vacuum-factor-pair`: the pairs.
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cluster_pairs
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_group_pair_kp
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
   -- [WL] `prop:r-flat-part`, `eq:operation-root`: the clusters with a group of the `𝐑`-operation.

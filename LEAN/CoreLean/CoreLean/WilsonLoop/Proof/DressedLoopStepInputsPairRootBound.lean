@@ -23,7 +23,9 @@ embed. It assumes their lifts with the correspondence of the incompatibilities (
 the majorant. It does not identify the clusters of the larger torus which are lifts. For the
 groups of a step, `StepGroup.kp_and_hasSum_of_sizeBound` deduces the condition and the rooted sums
 of the majorant from the bound of the products, which is assumed (expected from `thm:size-bound`).
-It also assumes that the products dominate the majorant (expected from `cor:production-bound`). -/
+It also assumes that the products dominate the majorant (expected from `cor:production-bound`), the
+smallness of the total (expected from `eq:amplitude-bound` and `cor:production-bound`) and that
+the majorant vanishes on single old members (expected from `sec:assembly`). -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound : True := by
   -- Restrict the correspondence to the polymers of a cluster in [WL] `lem:locality`(i).
   have _ := @HardCoreGas.IsPartnerOn.mono.{0, 0}
