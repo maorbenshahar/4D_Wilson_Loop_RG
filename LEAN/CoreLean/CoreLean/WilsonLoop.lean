@@ -5136,6 +5136,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Commutator
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ENorm
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ListProdExp
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.MultisetProd
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.ProdEqOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.Units
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsConj
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Ring.UnitsNearOne
@@ -6127,6 +6128,7 @@ public import CoreLean.WilsonLoop.Proof.LevelChainRun
 public import CoreLean.WilsonLoop.Proof.LevelThreshold
 public import CoreLean.WilsonLoop.Proof.LevelTubeSetting
 public import CoreLean.WilsonLoop.Proof.Lift
+public import CoreLean.WilsonLoop.Proof.LinearBianchi
 public import CoreLean.WilsonLoop.Proof.LinkExpansion
 public import CoreLean.WilsonLoop.Proof.LocalRegularValues
 public import CoreLean.WilsonLoop.Proof.LocalisationChartHolder
