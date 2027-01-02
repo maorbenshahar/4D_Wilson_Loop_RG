@@ -3378,6 +3378,7 @@ public import CoreLean.WilsonLoop.Core.ReplayedTerms
 public import CoreLean.WilsonLoop.Core.ReplayedTermsBirth
 public import CoreLean.WilsonLoop.Core.ReplayedTermsOperation
 public import CoreLean.WilsonLoop.Core.ResidualBounds
+public import CoreLean.WilsonLoop.Core.ResidualDifference
 public import CoreLean.WilsonLoop.Core.ResponseAtSite
 public import CoreLean.WilsonLoop.Core.ResponseBounds
 public import CoreLean.WilsonLoop.Core.ResponseDecay
