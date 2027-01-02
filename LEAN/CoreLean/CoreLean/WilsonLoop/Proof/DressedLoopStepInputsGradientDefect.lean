@@ -66,6 +66,10 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_value_defect
   have _ := @TwoRunStep.hasGradientDefect_of_split
   have _ := @TwoRunStep.Ds2_eq_of_eqOn_plaquettes
+  -- The representations and the bounds of the sources, near `Z(σ)`.
+  have _ := @TwoRunStep.HasGradientSources.runA_of_dist
+  have _ := @TwoRunStep.HasGradientBounds.sourceB
+  have _ := @TwoRunStep.HasGradientBounds.runA_of_mem_enlargement
   trivial
 
 end CoreLean.WilsonLoop
