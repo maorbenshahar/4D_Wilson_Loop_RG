@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.StoppedLayers
+public import CoreLean.WilsonLoop.Proof.CubeSystem
 public import CoreLean.WilsonLoop.Proof.HistoryVolume
+public import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Core.EnlargeCount
 import CoreLean.WilsonLoop.Core.LabelGaugeGroup
 import CoreLean.WilsonLoop.Core.RegionIndicatorComponents
@@ -18,6 +19,8 @@ Here we charge each whole relic region, which contains its marked cube.
 * `Label.sum_pointCount_relics_le` counts each relic once at its own order.
 * `Label.sum_card_enlarge_r_mul_le_historyVolume` bounds the volume of the inner cubes
   enlarged by any number of layers, with the full grid factor `(M Rᵢ)⁴`.
+* `Label.ConfinedRelics.inner_r_Z` identifies the inner cubes of `Zⱼ` with the cubes
+  meeting it at every order of the cube system.
 * `StoppingTerms.ComponentHistory.boundary_volume_le` bounds the sum of the two costs
   by `626` times the recorded component volume.
 
@@ -98,17 +101,20 @@ theorem Label.sum_card_enlarge_r_mul_le_historyVolume (ℓ : Label C n) (d : ℕ
   exact Nat.mul_le_mul_left _
     (CubeSystem.card_enlargeIter_inner_mul_le_pointCount (ℓ.succ_le_k j) _ d)
 
-/-- The block size of Core `def:parameters` is a power of the positive block factor. -/
-theorem CubeSystem.M_pos (C : CubeSystem) : 0 < C.M :=
-  pow_pos C.L_pos _
-
-/-- For a confined label the inner cubes of `Zⱼ` are exactly the cubes meeting it,
-as used in `Label.enlargedZ` and Supplement `prop:two-run-stopping`. -/
+/-- At every order of a confined label's cube system, the inner cubes of `Zⱼ` form the
+complement of the inner cubes of `Λⱼ`. Since `Zⱼ = Λⱼᶜ`, this complement consists of the
+cubes meeting `Zⱼ`, as in `Label.enlargedZ` and Supplement `prop:two-run-stopping`. -/
 theorem Label.ConfinedRelics.inner_r_Z {ℓ : Label C n} (h : ℓ.ConfinedRelics)
-    {j : ℕ} (hj : j ≤ n) (h1 : 1 ≤ j) :
-    (C.r j (hj.trans ℓ.ord_le)).inner (ℓ.Z j) =
-      ((C.r j (hj.trans ℓ.ord_le)).inner (ℓ.Λ j))ᶜ :=
-  (h.1 j hj h1).inner_compl
+    {j : ℕ} (hj : j ≤ C.k) :
+    (C.r j hj).inner (ℓ.Z j) = ((C.r j hj).inner (ℓ.Λ j))ᶜ := by
+  refine CubeGrid.IsUnion.inner_compl ?_
+  rcases Nat.eq_zero_or_pos j with rfl | h1
+  · rw [ℓ.Λ_zero]
+    exact CubeGrid.isUnion_univ
+  rcases le_or_gt j n with hjn | hjn
+  · exact h.1 j hjn h1
+  · rw [ℓ.Λ_of_lt j hjn]
+    exact CubeGrid.isUnion_empty
 
 /-- The volume count for the remaining boundary terms of Supplement `eq:stopped-density`.
 The whole relic regions cost at most one copy of the total history volume of [WL]
