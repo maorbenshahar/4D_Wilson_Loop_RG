@@ -352,6 +352,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- The image density for `eq:three-piece` is assumed here.
   have _ := open ParameterConstants in
     @TubeSetting.exists_weightedPushforward_historyStoppingTerms_of_observables
+  -- Transfer `lem:term-bound` at each key to this run's support in `sec:cauchy-proof`.
+  have _ := @TermExpansion.IsSummedLoop.ae_norm_le_of_factorsThrough.{0, 0, 0, 0, 0}
+  have _ := @ParameterConstants.TubeSetting.map_regroupInsertion_historyStoppingTerms
+  have _ := open ParameterConstants in
+    @TubeSetting.exists_weightedPushforward_historyStoppingTerms_of_termBound
   -- The sums of a summed endpoint family over the terms with one history.
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const

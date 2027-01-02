@@ -19,6 +19,8 @@ import Mathlib.MeasureTheory.Function.FactorsThrough
 * `exists_isSummedLoop_factorsThrough_of_norm_le` gives a version of a loop which depends only
   on the key and the observables, with the same uniform norm bound.
 * `IsSummedLoop.ae_eq_of_factorsThrough` gives uniqueness almost everywhere for each key.
+* `IsSummedLoop.ae_norm_le_of_factorsThrough` transfers an almost everywhere bound on
+  one fibre to any such version at that key.
 
 ## Implementation notes
 
@@ -177,6 +179,58 @@ private theorem exists_bounded_condExp {X : Type*} [MeasurableSpace X] (μ : Mea
   rw [hx]
   exact hx'.symm
 
+/-- Condition on the observables within a single key, using only the bound on its fibre
+(Supplement `prop:ensemble-operation`(ii), [WL] `lem:term-bound`). -/
+private theorem exists_bounded_keyVersion [Finite 𝔈.Index]
+    (hmass : ∀ i, (𝔈.term i).mass ≠ ∞) (hobs : ∀ i, Measurable (obs i))
+    {W : ∀ i, (𝔈.term i).Field → ℂ} (hm : ∀ i, Measurable (W i))
+    (j : κ) {b : ℝ} (hb₀ : 0 ≤ b)
+    (hb : ∀ i, k i = j → ∀ᵐ y ∂(𝔈.term i).weighted, ‖W i y‖ ≤ b) :
+    ∃ g : Ω → ℂ, Measurable g ∧ (∀ ω, ‖g ω‖ ≤ b) ∧ (𝔈.keyMeasure k obs j = 0 → g = 0) ∧
+      ∀ h : Ω → ℂ, Measurable h → (∃ C, ∀ ω, ‖h ω‖ ≤ C) →
+        ∫ ω, h ω * g ω ∂𝔈.keyMeasure k obs j =
+          ∑ᶠ i : {i // k i = j}, ∫ y, h (obs i.1 y) * W i.1 y ∂(𝔈.term i.1).weighted := by
+  let joint (i : 𝔈.Index) (y : (𝔈.term i).Field) := (obs i y, W i y)
+  have hjoint : ∀ i, Measurable (joint i) := fun i ↦ (hobs i).prodMk (hm i)
+  let μ := 𝔈.keyMeasure k joint j
+  have : IsFiniteMeasure μ := isFiniteMeasure_keyMeasure hmass j
+  have hb' : ∀ᵐ p ∂μ, ‖p.2‖ ≤ b :=
+    (ae_keyMeasure_iff hjoint j (measurableSet_le measurable_snd.norm measurable_const)).2
+      fun i ↦ hb i.1 i.2
+  have hmap : μ.map Prod.fst = 𝔈.keyMeasure k obs j :=
+    map_keyMeasure hjoint measurable_fst j
+  obtain ⟨g, hg, hgb, hz, he⟩ :=
+    exists_bounded_condExp μ measurable_fst measurable_snd hb₀ hb'
+  refine ⟨g, hg, hgb, fun hj ↦ ?_, fun h hh hc ↦ ?_⟩
+  · exact hz ((Measure.map_eq_zero_iff measurable_fst.aemeasurable).mp (hmap.trans hj))
+  rw [← hmap, he h hh hc]
+  obtain ⟨C, hC⟩ := hc
+  have hi : Integrable Prod.snd μ := .of_bound measurable_snd.aestronglyMeasurable b hb'
+  exact integral_keyMeasure hjoint j (hi.bdd_mul (hh.comp measurable_fst).aestronglyMeasurable
+    (ae_of_all _ fun p ↦ hC p.1))
+
+/-- At one key, every bounded measurable version of the summed loop depending only on the
+observables inherits the almost everywhere bound on the terms of that key. This transfers
+the history factor of [WL] `lem:term-bound` through the summed relation of Supplement
+`prop:ensemble-operation`(ii), without a bound on the original loop at other keys. -/
+theorem IsSummedLoop.ae_norm_le_of_factorsThrough [Finite 𝔈.Index]
+    (hmass : ∀ i, (𝔈.term i).mass ≠ ∞) (hobs : ∀ i, Measurable (obs i))
+    {W : ∀ i, (𝔈.term i).Field → ℂ} (hm : ∀ i, Measurable (W i))
+    {g : κ → Ω → ℂ} (hg : IsKeyTest g)
+    (h : 𝔈.IsSummedLoop k obs W fun i y ↦ g (k i) (obs i y)) (j : κ) {b : ℝ} (hb₀ : 0 ≤ b)
+    (hb : ∀ i, k i = j → ∀ᵐ y ∂(𝔈.term i).weighted, ‖W i y‖ ≤ b) :
+    ∀ᵐ ω ∂𝔈.keyMeasure k obs j, ‖g j ω‖ ≤ b := by
+  obtain ⟨g', hm', hb', -, he⟩ := exists_bounded_keyVersion hmass hobs hm j hb₀ hb
+  have := isFiniteMeasure_keyMeasure (k := k) (obs := obs) hmass j
+  have hi : Integrable g' (𝔈.keyMeasure k obs j) :=
+    .of_bound hm'.aestronglyMeasurable b (ae_of_all _ hb')
+  have heq : g j =ᵐ[𝔈.keyMeasure k obs j] g' := by
+    refine (hg.integrable j).ae_eq_of_forall_integral_mul_eq hi fun f hf h₁ ↦ ?_
+    simp_rw [mul_comm _ (f _)]
+    rw [integral_keyMeasure_mul hmass hobs hg j hf.measurable ⟨1, h₁⟩,
+      he f hf.measurable ⟨1, h₁⟩, h.integral_eq j f hf.measurable ⟨1, h₁⟩]
+  exact heq.mono fun ω hω ↦ hω ▸ hb' ω
+
 /-- The conditional version of a loop for a finite expansion with finite term masses, with
 any prescribed nonnegative bound valid on the terms (Supplement `prop:ensemble-operation`(ii)).
 The bound holds everywhere. At a key of zero mass, in particular a key with no terms, the
@@ -189,28 +243,12 @@ theorem exists_isSummedLoop_factorsThrough_of_norm_le (𝔈 : TermExpansion.{u, 
     ∃ g : κ → Ω → ℂ, IsKeyTest g ∧ (∀ j ω, ‖g j ω‖ ≤ B) ∧
       (∀ j, 𝔈.keyMeasure k obs j = 0 → g j = 0) ∧
       𝔈.IsSummedLoop k obs W fun i y ↦ g (k i) (obs i y) := by
-  let joint (i : 𝔈.Index) (y : (𝔈.term i).Field) := (obs i y, W i y)
-  have hjoint : ∀ i, Measurable (joint i) := fun i ↦ (hobs i).prodMk (hm i)
-  let μ := 𝔈.keyMeasure k joint
-  have : ∀ j, IsFiniteMeasure (μ j) := isFiniteMeasure_keyMeasure hmass
-  have hb' (j : κ) : ∀ᵐ p ∂μ j, ‖p.2‖ ≤ B :=
-    (ae_keyMeasure_iff hjoint j (measurableSet_le measurable_snd.norm measurable_const)).2
-      fun i ↦ ae_of_all _ (hb i.1)
-  have hmap (j : κ) : (μ j).map Prod.fst = 𝔈.keyMeasure k obs j :=
-    map_keyMeasure hjoint measurable_fst j
   choose g hg hgb hz he using fun j ↦
-    exists_bounded_condExp (μ j) measurable_fst measurable_snd hB (hb' j)
+    exists_bounded_keyVersion (k := k) hmass hobs hm j hB (fun i _ ↦ ae_of_all _ (hb i))
   have htest : IsKeyTest g := fun j ↦ ⟨hg j, B, hgb j⟩
-  refine ⟨g, htest, hgb, ?_, fun i ↦ (hg (k i)).comp (hobs i),
+  refine ⟨g, htest, hgb, hz, fun i ↦ (hg (k i)).comp (hobs i),
     ⟨B, fun i y ↦ hgb (k i) (obs i y)⟩, fun j h hh hc ↦ ?_⟩
-  · intro j hj
-    exact hz j ((Measure.map_eq_zero_iff measurable_fst.aemeasurable).mp ((hmap j).trans hj))
-  rw [← integral_keyMeasure_mul hmass hobs htest j hh hc, ← hmap j, he j h hh hc]
-  obtain ⟨C, hC⟩ := hc
-  have hi : Integrable Prod.snd (μ j) :=
-    .of_bound measurable_snd.aestronglyMeasurable B (hb' j)
-  exact integral_keyMeasure hjoint j (hi.bdd_mul (hh.comp measurable_fst).aestronglyMeasurable
-    (ae_of_all _ fun p ↦ hC p.1))
+  exact (integral_keyMeasure_mul hmass hobs htest j hh hc).symm.trans (he j h hh hc)
 
 /-- Every measurable uniformly bounded loop on finitely many terms of finite mass has a
 version depending only on the key and the observables (Supplement `prop:ensemble-operation`(ii)).
