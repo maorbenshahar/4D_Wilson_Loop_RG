@@ -67,6 +67,7 @@ import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
+import CoreLean.WilsonLoop.Proof.TrivialTestedMeasure
 import CoreLean.WilsonLoop.Proof.TwistedBonds
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
@@ -339,6 +340,11 @@ theorem twoRunInputs_history_comparison : True := by
   -- Each excess of the trivial pair uses the sharp bound of its own run.
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_majorants
   have _ := @StoppingTerms.PairPresentation.integral_excess_le_of_softProduct.{0}
+  -- For `prop:stopping-shells`, keep the test in the Haar bound for each trivial summand.
+  -- Once the tested laws are identified in common coordinates (`lem:matched-terms`),
+  -- use the rescaled lower bound of `eq:trivial-term-lower` separately for each run.
+  have _ := @CoreTerm.IsDensityTerm.toMeasure_le_of_noLargeFields
+  have _ := @exists_sharp_majorant_of_tested_measure_le.{0}
   have _ := @ComparisonScales.eventually_sum_test_cost_le.{0}
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
