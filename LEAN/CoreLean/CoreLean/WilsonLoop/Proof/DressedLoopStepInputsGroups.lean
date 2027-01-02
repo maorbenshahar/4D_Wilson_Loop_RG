@@ -94,6 +94,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
+import CoreLean.WilsonLoop.Proof.SummedRoute
 import CoreLean.WilsonLoop.Proof.TaggedStepProduction
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
@@ -747,8 +748,8 @@ label of a term of a run and its marks, without those of the first class and wit
 orientations of the untreated components. The label and these marks of a fresh term determine the
 components on which the next operation acts; nothing is claimed here on its kernel. The sums over
 the terms with a key are compared in the group cited last
-(`exists_isFullyDressedLoop_newLoop_inputs_joint_law`), which does not say how the operation
-changes them. -/
+(`exists_isFullyDressedLoop_newLoop_inputs_joint_law`), which includes the reduction to transport
+through the step and operation. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
   have _ := @RunData.retainedKey
   have _ := @StepFrame.operationIndex_eq_retainedMark
@@ -765,7 +766,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_retained_marks : True := by
 /-- [WL] `thm:inductive-step`, `eq:flat-value-ratio`, Supplement `prop:ensemble-operation`. After an
 operation the source has a dressed form of the quotient `Ξ^𝒞 / Ξ`, a loop with the sums of the
 carried loops over the histories with one key. The class of such forms, its base at the step `0`,
-and the existence at every step of the run, whose proof is open (`exists_summedLoopFor`). -/
+and the reduction of `exists_summedLoopFor` to dressed routes and transport of laws. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_summed_loop : True := by
   have _ := @ChainRunSetting.retainedKey_fst
   have _ := @ChainRunSetting.isSummedEndpointFamily_zero

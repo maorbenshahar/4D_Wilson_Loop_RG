@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 
@@ -19,8 +20,8 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 /-- Supplement `prop:ensemble-operation`, Core `thm:step-density`, `def:density`(i). The joint law
 of a loop with the key, the block field and the background, key by key; the background determines
 the live data and the block field on the terms of a run, before and after the operation; the
-densities of order `0` agree. Nothing is claimed here on how a step or an operation changes the
-law. -/
+densities of order `0` agree. The route uses the open transport statements for the step and the
+operation. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @TermExpansion.sameKeyLaw_iff.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @TermExpansion.isSummedLoop_iff_sameKeyLaw.{0, 0, 0, 0, 0}
@@ -47,6 +48,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @TermExpansion.IsSummedLoop.ae_eq_of_factorsThrough.{0, 0, 0, 0, 0}
   -- The step as a kernel on one old term.
   have _ := exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_route
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

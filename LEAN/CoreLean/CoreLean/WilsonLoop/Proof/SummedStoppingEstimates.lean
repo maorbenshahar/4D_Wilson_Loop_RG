@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
+public import CoreLean.WilsonLoop.Proof.SummedRoute
 public import CoreLean.WilsonLoop.Proof.SummedTermBounds
 public import CoreLean.WilsonLoop.Proof.TwoRunTermSteps
 
@@ -200,9 +201,10 @@ variable {N : ℕ}
 
 /-- **The bounds of the terms with a summed loop for every construction of [WL] with the densities
 of the Core** ([WL] `lem:term-bound`, `eq:nonvanishing-quantities`, from `thm:inductive-step` and
-`cor:dressed-every-step` for the summed loops, `TubeSetting.exists_summedLoopFor`, whose proof is
-open): beyond a threshold of the constants there is `C_w ≥ 1`, chosen before `γ_♯` and `γ`, such
-that the constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with `C_w`.
+`cor:dressed-every-step` for the summed loops, via `TubeSetting.exists_summedLoopFor` and its
+open inputs). Beyond a threshold of the constants there is `C_w ≥ 1`, chosen before `γ_♯` and `γ`,
+such that the constructions have `ZeroCouplingSetting.WLConstruction.HasSummedTermBounds` with
+`C_w`.
 
 The run data are assumed to have the numbers `K_m`, beyond a bound, and `a_⋆ > 0`
 (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`; Core `def:step-regions`(vi), `eq:a-star`), in
