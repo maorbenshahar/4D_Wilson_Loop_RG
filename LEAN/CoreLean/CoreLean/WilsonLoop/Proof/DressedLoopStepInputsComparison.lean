@@ -43,6 +43,7 @@ import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MatchedCollection
+import CoreLean.WilsonLoop.Proof.MatchedLayerSums
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.SecondEntryCurvature
@@ -253,6 +254,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- `∑ᵢ #Γᵢ ≤ N_q⁴ + P` with the component histories of run A.
   have _ := @StoppingTerms.ComponentHistory.IsYoung.Ω_eq_univ
   have _ := @StoppingTerms.ComponentHistory.sum_card_layer_le_totalVolume
+  -- For the early sums in Supplement `prop:two-run-stopping`, use the separate bounds
+  -- on the physical readings to distribute their total signed difference over A's layers.
+  have _ := @StoppingTerms.Matching.exists_sub_sum_of_layer_bounds
   -- The bound of `eq:stopped-density` from assumed costs per determining point of each layer, and
   -- its rate against `eq:cauchy-sequence`.
   have _ := @ComparisonScales.eventually_four_mul_le_intervalLength

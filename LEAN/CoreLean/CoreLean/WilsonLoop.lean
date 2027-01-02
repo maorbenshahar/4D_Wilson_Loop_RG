@@ -6339,6 +6339,7 @@ public import CoreLean.WilsonLoop.Proof.MatchedGapChoices
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryLabels
 public import CoreLean.WilsonLoop.Proof.MatchedHistoryWeight
 public import CoreLean.WilsonLoop.Proof.MatchedLabelComparison
+public import CoreLean.WilsonLoop.Proof.MatchedLayerSums
 public import CoreLean.WilsonLoop.Proof.MatchedPairBounds
 public import CoreLean.WilsonLoop.Proof.MatchedRun
 public import CoreLean.WilsonLoop.Proof.MaximalArcs
