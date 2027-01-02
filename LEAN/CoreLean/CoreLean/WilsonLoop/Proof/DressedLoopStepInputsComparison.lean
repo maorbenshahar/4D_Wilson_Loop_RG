@@ -39,6 +39,7 @@ import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayers
+import CoreLean.WilsonLoop.Proof.StoppedFirstSum
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
 import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
@@ -118,6 +119,8 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
   have _ := @ComparisonScales.eventually_logFactor_mul_succ_mul_pow_le_comparisonRate
+  -- The late first family and the projection loss in Supplement `eq:stopped-density`.
+  have _ := @ComparisonScales.eventually_sum_late_first_le
   -- The fresh error and the forward sum in `eq:two-run-density-step` at late orders.
   have _ := @IsCouplingSlope.of_slope_le
   have _ := @ComparisonScales.eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag
