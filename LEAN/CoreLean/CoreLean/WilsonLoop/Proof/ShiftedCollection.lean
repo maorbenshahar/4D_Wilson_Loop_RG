@@ -86,20 +86,18 @@ end CollectionOrder
 /-- Lifting a set of cubes from run A to run B commutes with contraction from `j` to `m`
 (Core `def:collection`). At the collection order this identifies the contracted domains
 in the sums of Supplement `prop:two-run-density-step` and `eq:stopped-density`. -/
-theorem contractTo_map {j m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k)
+theorem contractTo_map {j m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) (hm' : m + 1 ≤ C'.k)
     (X : Finset (C.pi j (hjm.trans hm)).Idx) :
-    C'.contractTo ((Nat.succ_le_succ (hjm.trans hm)).trans hC.k_eq.ge) (Nat.succ_le_succ hjm)
-      ((Nat.succ_le_succ hm).trans hC.k_eq.ge)
+    C'.contractTo ((Nat.succ_le_succ hjm).trans hm') (Nat.succ_le_succ hjm) hm'
       (X.map (hC.isLift_pi (hjm.trans hm)
-        ((Nat.succ_le_succ (hjm.trans hm)).trans hC.k_eq.ge)).cubeEquiv.toEmbedding) =
-      (C.contractTo (hjm.trans hm) hjm hm X).map
-        (hC.isLift_pi hm ((Nat.succ_le_succ hm).trans hC.k_eq.ge)).cubeEquiv.toEmbedding := by
+        ((Nat.succ_le_succ hjm).trans hm')).cubeEquiv.toEmbedding) =
+      (C.contractTo (hjm.trans hm) hjm hm X).map (hC.isLift_pi hm hm').cubeEquiv.toEmbedding := by
   induction m, hjm using Nat.le_induction with
   | base => rw [contractTo_self, contractTo_self]
   | succ i hji ih =>
     have hi : i ≤ C.k := Nat.le_of_succ_le hm
-    have hm' := (Nat.succ_le_succ hm).trans hC.k_eq.ge
-    rw [contractTo_succ (Nat.succ_le_succ hji), contractTo_succ hji, ih hi X]
-    exact (hC.isLift_pi hi (Nat.le_of_succ_le hm')).meet_map (hC.isLift_pi hm hm') _
+    have hi' : i + 1 ≤ C'.k := Nat.le_of_succ_le hm'
+    rw [contractTo_succ (Nat.succ_le_succ hji), contractTo_succ hji, ih hi hi' X]
+    exact (hC.isLift_pi hi hi').meet_map (hC.isLift_pi hm hm') _
 
 end CoreLean.WilsonLoop.CubeSystem.IsShift
