@@ -35,8 +35,11 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @carriedLoop_succ_eq_nextLoop_freshLoop
   have _ := @ChainRunSetting.isSummedRoute_ensembleLoop
   have _ := @ChainRunSetting.IsSummedRoute.sameJointLaw
-  have _ := @ChainRunSetting.isSummedShape_zero
-  have _ := @summedLoopFor_of_summedDressFor
+  have _ := @ChainRunSetting.isSummedReadingFamily_zero
+  have _ := @ChainRunSetting.IsSummedRoute.isSummedReadingFamily
+  have _ := @ChainRunSetting.IsSummedReadingFamily.isSummedEndpointFamily
+  have _ := @summedReadingLoopFor_of_summedReadingDressFor
+  have _ := @SummedReadingLoopFor.summedLoopFor
   -- Core `lem:step-term`, `thm:r-operation`. Record the outer fields for the stage tests.
   have _ := @RunData.toDensityExpansion_recordedFresh
   have _ := @RunData.recordedFresh_zero

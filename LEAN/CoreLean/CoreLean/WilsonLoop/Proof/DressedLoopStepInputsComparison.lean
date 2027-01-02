@@ -411,6 +411,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @DressedLoopForm.IsDressedCore.summable_and_tsum_regular_le_ordinary.{0}
   have _ := @DressedLoopForm.IsDressedCore.norm_value_le_of_tsum_regularWeight_le.{0}
   -- The insertion total in `eq:term-bound` and the uniform estimates at the stopping step.
+  have _ := @ParameterConstants.ChainRunSetting.IsReadingShape.norm_div_le_of_regular
   have _ := @ParameterConstants.ChainRunSetting.IsSummedEndpointFamily.norm_div_le_insertionTotal
   have _ := @ParameterConstants.ChainRunSetting.exists_norm_div_le_at_stopping
   have _ := @ParameterConstants.ChainRunSetting.exists_numeratorBoundWith_at_stopping

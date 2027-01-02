@@ -31,6 +31,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_endpoint_continuity : Tr
   have _ := @ChainRunSetting.IsSummedEndpointFamily.continuousAt_value_flatField
   have _ := @ChainRunSetting.IsSummedEndpointFamily.exists_conditionalWord_eq_value
   have _ := @ChainRunSetting.IsSummedEndpointFamily.conditionalWord_eq_summedLoop
+  -- The same ratio for forms reading the outer fields of the history.
+  have _ := @ChainRunSetting.IsSummedReadingFamily.ae_flatNumerator_eq
+  have _ := @ChainRunSetting.IsSummedReadingFamily.conditionalWord_eq_value
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

@@ -14,6 +14,8 @@ public import CoreLean.WilsonLoop.Proof.SummedBoundShape
 * `TubeSetting.FreshStepFor` and `TubeSetting.OperationStepFor` each allow collection
   at their output, preserving the joint law.
 * `TubeSetting.SummedStepFor` specifies a full step with the same dressed constants.
+* `TubeSetting.SummedReadingLoopFor` asks for a summed family with outer fields at each
+  order. `TubeSetting.SummedReadingDressFor` asks for one route through all orders.
 
 ## Main statements
 
@@ -319,6 +321,47 @@ def SummedReadingDressFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting 
         Z.IsReadingShape (c E.repConst) hq E hG
           (rg.ensembleStepFactor Z.setting.K q Z.gbar E n) n hn F (v n hn)
 
+/-- [WL] `cor:dressed-every-step` with a summed loop reading the outer fields at each
+order. The constants and stopping bound precede the coupling and work for all the runs
+of `ForallRunsAt`. The sums are tested on the retained key, block field and background.
+The loops at different orders need not be chosen along a single route. -/
+def SummedReadingLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+  ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
+    ∃ γs : StoppingCouplingBound, ForallRunsAt C P eMc O Hc Λ J I γs fun Z q hq E rg hG ↦
+      ∀ (n : ℕ) (hn : n ≤ Z.k), ∃ F W',
+        Z.IsSummedReadingFamily (c E.repConst) hq E hG
+          (rg.ensembleStepFactor Z.setting.K q Z.gbar E n) n hn F W'
+
+section
+variable {C : PreCouplingConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
+  {O : OldTestsConstants} {Hc : HistoryPlaquetteConstants} {Λ : ℝ}
+  {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+
+/-- A single route as in [WL] `cor:dressed-every-step` supplies summed families at
+each order with the same constants and stopping bound. The joint law uses the open
+transports in `IsSummedRoute.sameJointLaw`. -/
+theorem summedReadingLoopFor_of_summedReadingDressFor
+    (h : SummedReadingDressFor C P eMc O Hc Λ J I) : SummedReadingLoopFor C P eMc O Hc Λ J I := by
+  obtain ⟨c, hc, γs, hr⟩ := h
+  refine ⟨c, hc, γs, hr.mono ?_⟩
+  rintro γ hγ Z q hq E rg hG ⟨v, hv, hs⟩ n hn
+  obtain ⟨F, hF⟩ := hs n hn
+  exact ⟨F, v n hn, hv.isSummedReadingFamily hF⟩
+
+/-- For the term and history estimates of [WL] `lem:term-bound` and `lem:old-component`,
+read the forms on the original terms. This preserves the loop on every field and the
+normalisation, including on terms with large fields. -/
+theorem SummedReadingLoopFor.summedLoopFor
+    (h : SummedReadingLoopFor C P eMc O Hc Λ J I) : SummedLoopFor C P eMc O Hc Λ J I := by
+  obtain ⟨c, hc, γs, hr⟩ := h
+  refine ⟨c, hc, γs, Filter.Eventually.mono hr fun γ h hγ Z hd hp hw q E rg hZ hκ hG n hn ↦ ?_⟩
+  obtain ⟨F, W', hF⟩ := h hγ Z hd hp hw q E rg hZ hκ hG n hn
+  exact ⟨_, W', hF.isSummedEndpointFamily⟩
+
+end
+
 /-- Compose the two halves of [WL] `thm:inductive-step` below the smaller stopping bound.
 The open transport statements carry the law of the ensemble to the fresh terms and that of
 the collected fresh loop through Supplement `prop:ensemble-operation`. -/
@@ -429,8 +472,8 @@ The summed loop at each step has the law of (V, U, A′, pending) of the loop ca
 previous step, for each label and each set of marks (`ChainRunSetting.IsSummedRoute.collect`,
 `MarkedDensity.SameRouteLaw`). Supplement `prop:ensemble-operation` reads the outer fields and the
 pending variables, so equality of the laws of (V, U) is not enough. Given the two transports, this
-statement implies `exists_summedLoopFor` (`summedLoopFor_of_summedDressFor`) and is stronger. The
-converse is not known, since a summed loop there only has the law of (V, U) of the carried loop. -/
+statement gives endpoint families by `summedLoopFor_of_summedDressFor`. For the locality and
+measurability clauses of the forms use `exists_summedReadingDressFor` directly. -/
 theorem exists_summedDressFor [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
@@ -444,16 +487,27 @@ construction beyond a threshold and the runs with its densities and with given n
 and `a_⋆`, `s`, `M₀ > 0` (Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`). The threshold
 may depend on `K_m`, and the constants of the class on all four (`ForallFixedNumbersBeyond`, which
 compares the order with that of the sources). At the step `0` it is
-`ChainRunSetting.isSummedEndpointFamily_zero`.
+`ChainRunSetting.isSummedReadingFamily_zero`.
 
 The induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ` reduces here to the open statements
-`exists_transports_fresh`, `exists_transports_next` and `exists_summedSteps`. -/
+`exists_transports_fresh`, `exists_transports_next` and `exists_summedSteps`. As there, the premise
+`HasStepDensities` fails at positive orders for the current run, which retains the old action.
+The reduction from a route works for any density predicate, including the empty one. -/
 theorem exists_summedLoopFor [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
+      C.toConstructionExponents.IsStageZero ∧
+        SummedReadingLoopFor C P e O H Λ (· = K) (· = p) :=
+  (exists_summedReadingDressFor Λ hΛ hL).mono fun _ _ _ _ _ _ _ _ _ h ↦
+    ⟨h.1, summedReadingLoopFor_of_summedReadingDressFor h.2⟩
+
+/-- The endpoint conclusion of [WL] `cor:dressed-every-step` on the original terms,
+under the same restrictions as `exists_summedLoopFor`. -/
+theorem exists_summedEndpointLoopFor [ConnectedSpace G.carrier]
+    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
+    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
       C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) :=
-  (exists_summedDressFor Λ hΛ hL).mono fun _ _ _ _ _ _ _ _ _ h ↦
-    ⟨h.1, summedLoopFor_of_summedDressFor h.2⟩
+  (exists_summedLoopFor Λ hΛ hL).mono fun _ _ _ _ _ _ _ _ _ h ↦ ⟨h.1, h.2.summedLoopFor⟩
 
 end TubeSetting
 

@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.SummedEndpointValue
+public import CoreLean.WilsonLoop.Proof.SummedReadingShape
 import CoreLean.WilsonLoop.Proof.FlatFieldBackground
 import CoreLean.WilsonLoop.Proof.ReferenceValueContinuity
 
@@ -20,6 +21,8 @@ at the reference data applies to any fully dressed form on a flat term.
   integrand near the trivial field and evaluates the conditional word using its dressed form.
 * `IsSummedEndpointFamily.conditionalWord_eq_summedLoop` identifies the word with the value of
   the summed loop at the trivial field on every flat term.
+* `IsSummedReadingFamily.conditionalWord_eq_value` evaluates a form reading the outer
+  fields on any flat term supported at the trivial field.
 
 ## Implementation notes
 
@@ -41,7 +44,7 @@ fields, including at order zero. On other terms the outer variable recorded in t
 
 public section
 
-open Filter
+open Filter MeasureTheory
 open scoped Topology
 
 namespace CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting
@@ -136,5 +139,46 @@ theorem IsSummedEndpointFamily.conditionalWord_eq_summedLoop
   obtain ⟨i, hs, hi⟩ := h.exists_conditionalWord_eq_value ht
   rw [hi, ← h.eq_on_flat i j 1]
   exact ((h.isEndpointFormOf i).value_eq _ hs.self_of_nhds).symm
+
+section Reading
+
+variable {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+  (d := fun j ↦ (E.loops.get j).2.dim)}
+
+omit [ConnectedSpace G.carrier] in
+/-- For a summed family reading the outer fields, the numerator of [WL]
+`eq:flat-value-ratio` factors at almost every block field. -/
+theorem IsSummedReadingFamily.ae_flatNumerator_eq
+    (h : Z.IsSummedReadingFamily c hq E hG κ₀ n hn F W')
+    (i : (Z.density n hn).FlatIndex hn) :
+    ∀ᵐ V ∂haarField G (Z.setting.cubeSystem.cellNum n),
+      (Z.density n hn).flatNumerator hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn)
+          (Z.ensembleLoop hq E n hn) V =
+        (Z.density n hn).flatSum hn (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) V *
+          W' i ((Z.density n hn).flatField hn
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i V) :=
+  ae_flatNumerator_eq_of_isSummedLoop h.isSummedLoop h.eq_on_flat i
+
+/-- Evaluate the form reading the outer fields in [WL] `eq:flat-value-ratio`,
+`lem:flat-values`. Assume a summed family (expected from Supplement
+`prop:ensemble-operation`(ii)) and the tested operation numbers as in
+`IsSummedEndpointFamily.conditionalWord_eq_summedLoop`. That theorem uses the open
+density representative on terms becoming flat. Since it already identifies the loop
+on every flat term, the chosen term need only be supported at the trivial field. -/
+theorem IsSummedReadingFamily.conditionalWord_eq_value
+    (h : Z.IsSummedReadingFamily c hq E hG κ₀ n hn F W')
+    (ht : Z.setting.IsTestedOperationNumbers Z.runData)
+    (i : (Z.density n hn).FlatIndex hn)
+    (hs : ((Z.density n hn).term i).integrand ((Z.density n hn).flatField hn
+      (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i 1) ≠ 0) :
+    Z.setting.conditionalWord Z.runData Z.run.β Z.run.x (Z.setting.ensembleObservable hq E)
+      (Z.setting.measurable_ensembleObservable hq E) n hn =
+        (F i).value (fun j ↦ E.loops[j].2.toUnitaryRep) (Z.scales.spacing 0) hG κ₀
+          ((Z.density n hn).flatField hn
+            (Z.setting.historyForm Z.runData Z.run.β Z.run.x n hn) i 1) :=
+  (h.isSummedEndpointFamily.conditionalWord_eq_summedLoop ht i).trans
+    ((h.isEndpointFormOf i).value_eq _ hs)
+
+end Reading
 
 end CoreLean.WilsonLoop.ParameterConstants.ChainRunSetting

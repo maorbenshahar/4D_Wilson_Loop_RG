@@ -220,7 +220,7 @@ theorem exists_eventually_hasSummedTermBounds_of_hasDensities (G : GaugeGroup N)
   refine (ParameterConstants.TubeSetting.exists_summedLoopFor Λstar hΛ hL).mono ?_
   rintro P T C eMc O Hc K p _ ⟨hC, hs⟩
   obtain ⟨Cw, hCw, h⟩ := P.exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step T C hC eMc
-    O Hc hΛ hL (· = K) (· = p) hs
+    O Hc hΛ hL (· = K) (· = p) hs.summedLoopFor
   exact ⟨Cw, hCw, h.mono_left fun w hw ↦ ⟨fun _ e ↦ e ▸ hw.1, fun _ e ↦ e ▸ hw.2⟩⟩
 
 /-- **A construction of [WL] with the densities of the Core has the estimates at the stopping step
