@@ -1,18 +1,19 @@
 module
 
-import CoreLean.WilsonLoop.Core.DataKernelBounds
+import CoreLean.WilsonLoop.Core.DataKernelComparison
 
 /-!
 # Data operators on two local sequences
 
 ## Main statements
 
-* `twoRunInputs_data_kernels` collects the numerical kernels and the estimates before
-  the two terms of the inverse identity are summed.
+* `twoRunInputs_data_kernels` collects the numerical kernels, the identities for the two
+  data operators and their inverses, and the kernel bounds on the local cubes.
 
 ## References
 
-Supplement `prop:data-operators`(ii), (iii), `eq:data-identity-core`.
+Supplement `prop:data-operators`(ii), (iii), `eq:delta-k-core`,
+`eq:data-identity-core`.
 -/
 
 public section
@@ -29,6 +30,13 @@ theorem twoRunInputs_data_kernels : True := by
   have _ := @norm_blockSiteInverse_coarse_le
   have _ := @norm_blockSiteInverse_fine_le
   have _ := @exists_dataKernelInputs
+  have _ := @dataSites_subset
+  have _ := @dataGreen_mono
+  have _ := @dataMixed_mono
+  have _ := @blockSiteOp_sub_eq
+  have _ := @blockSiteInverse_extendData_sub
+  -- consumed by the kernel bounds of the data operators of two runs
+  have _ := @exists_hasDataKernelBounds
   trivial
 
 end CoreLean.WilsonLoop
