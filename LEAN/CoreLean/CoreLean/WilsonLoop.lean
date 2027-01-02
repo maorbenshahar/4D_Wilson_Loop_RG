@@ -6024,6 +6024,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupKP
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
@@ -6462,6 +6463,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupCovering
 public import CoreLean.WilsonLoop.Proof.StepGroupGas
 public import CoreLean.WilsonLoop.Proof.StepGroupKP
+public import CoreLean.WilsonLoop.Proof.StepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
