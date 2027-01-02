@@ -5945,6 +5945,7 @@ public import CoreLean.WilsonLoop.Proof.CollarTotalsStopping
 public import CoreLean.WilsonLoop.Proof.CollectedCoeffCover
 public import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 public import CoreLean.WilsonLoop.Proof.CollectionVolume
+public import CoreLean.WilsonLoop.Proof.CommonCoefficientCovers
 public import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.CommonFlatParent
 public import CoreLean.WilsonLoop.Proof.CommonFlatTerm
