@@ -137,6 +137,10 @@ def unshift : Fine := A' - ((E.operators Yc σ s Φ).H (E.linearise Yc σ s Φ A
 /-- **`W = e^{iaT(A')} 𝐔`** (Supplement `prop:two-run-gradients`). -/
 def movedConfig : Config N (SequenceAverages.N0 T) := expMul (aC T) (E.unshift Yc σ s Φ A') Φ.U
 
+/-- The moved configuration in Supplement `prop:two-run-gradients` uses the unshifted field. -/
+theorem movedConfig_def :
+    E.movedConfig Yc σ s Φ A' = expMul (aC T) (E.unshift Yc σ s Φ A') Φ.U := rfl
+
 /-- **The gradient `𝖭`** of the potential of the triple, at all bonds (Core
 `def:operator-triple`). -/
 def gradientForm : Fine :=

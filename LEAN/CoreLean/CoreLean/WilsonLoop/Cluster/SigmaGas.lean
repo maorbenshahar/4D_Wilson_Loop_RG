@@ -67,8 +67,8 @@ lemma fst_eq_of_sigma_incompatible {x y : Σ t, Q t} (h : (sigma G).Incompatible
 gas of this component. -/
 theorem clusterWeight_sigma_map (t : T) (Γ : Multiset (Q t)) :
     (sigma G).clusterWeight (Γ.map (Sigma.mk t)) = (G t).clusterWeight Γ :=
-  (G t).clusterWeight_map (sigma G) (Sigma.mk t) sigma_mk_injective.injOn
-    (fun _ _ _ _ ↦ sigma_incompatible_mk G) fun _ _ ↦ rfl
+  IsPartnerOn.clusterWeight_map
+    ⟨sigma_mk_injective.injOn, fun _ _ _ _ ↦ sigma_incompatible_mk G⟩ fun _ _ ↦ rfl
 
 /-- A multiset in one component is a cluster of the disjoint union iff it is a cluster of this
 component. -/

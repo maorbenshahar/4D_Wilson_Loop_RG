@@ -85,6 +85,16 @@ open Cubes CubeGrid GaugeGroup GaugeGroup.LieSpace
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier]
 
+omit [CompactSpace G.carrier] in
+/-- Replacing the values of a Borel field `F` on the outer bonds by the values of a Borel
+field `V_n` gives a Borel field (implicit in Core `lem:step-term`). -/
+theorem Label.measurable_glue_stepOutBonds {n : ℕ} {ℓ : Label C n} {hk : n < C.k}
+    (Ω : ℓ.newRegions hk) {α : Type*} [MeasurableSpace α]
+    {F Vn : α → GField G (C.cellNum n)} (hF : Measurable F) (hVn : Measurable Vn) :
+    Measurable fun a ↦ GField.glue (ℓ.stepOutBonds Ω)
+      (GField.restrict (ℓ.stepOutBonds Ω) (Vn a)) (F a) :=
+  (GField.measurable_glue _).comp (((GField.measurable_restrict _).comp hVn).prodMk hF)
+
 /-! ### The coordinates of a field `V_n` and the weight of a region -/
 
 namespace HistoryTests.StepIdentitySetting
@@ -340,18 +350,13 @@ theorem norm_stepDeviationAt_sub_one_lt {Vn : GField G (C.cellNum n)} (h : Vn �
   linarith [Real.pi_lt_four]
 
 include hVn in
-/-- The coarse averages of a Borel family of fields are Borel (Core `lem:step-term`). -/
+/-- The coarse averages of a Borel family of fields are Borel (implicit in Core
+`lem:step-term`). -/
 theorem measurable_stepCoarseAt : Measurable fun a ↦ T.stepCoarseAt Ω (Vn a) :=
   (GField.measurable_restrict _).comp ((measurable_stepAverage _ _ _ _).comp hVn)
 
-omit [CompactSpace G.carrier] [NeZero N] in
-include hF hVn in
-/-- Replacing the values of a Borel field `F` on the outer bonds by the values of a Borel
-field `V_n` gives a Borel field (Core `lem:step-term`). -/
-theorem measurable_glue_stepOutBonds :
-    Measurable fun a ↦ GField.glue (ℓ.stepOutBonds Ω)
-      (GField.restrict (ℓ.stepOutBonds Ω) (Vn a)) (F a) :=
-  (GField.measurable_glue _).comp (((GField.measurable_restrict _).comp hVn).prodMk hF)
+@[deprecated (since := "2027-01-01")]
+alias measurable_glue_stepOutBonds := Label.measurable_glue_stepOutBonds
 
 include hF hVn in
 /-- The averages and the field `V^{out}_n` of a Borel family of fields are Borel (Core, implicit in
@@ -360,7 +365,7 @@ theorem measurable_stepCoarseAt_outField :
     (Measurable fun a ↦ T.stepCoarseAt Ω (Vn a)) ∧
       Measurable fun a ↦ GField.glue (ℓ.stepOutBonds Ω)
         (GField.restrict (ℓ.stepOutBonds Ω) (Vn a)) (F a) :=
-  ⟨T.measurable_stepCoarseAt Ω hVn, measurable_glue_stepOutBonds Ω hF hVn⟩
+  ⟨T.measurable_stepCoarseAt Ω hVn, Label.measurable_glue_stepOutBonds Ω hF hVn⟩
 
 include hV hF hVn
 
@@ -401,7 +406,7 @@ private theorem exists_measurable_stepFluctAt_of_norm_lt :
     congrArg (T.g⁻¹ • ·) (Set.indicator_of_mem (ha b) _).symm⟩
 
 /-- On the image of the coordinates the fluctuation agrees with a Borel function of
-the data, the fixed field and the field `V_n` (Core `lem:step-term`). -/
+the data, the fixed field and the field `V_n` (implicit in Core `lem:step-term`). -/
 theorem exists_measurable_stepFluctAt_withData :
     ∃ A : α → ℓ.regionUnitBonds Ω → LieSpace H.cubeTest.hG, Measurable A ∧
       ∀ a, Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω →
@@ -411,7 +416,7 @@ theorem exists_measurable_stepFluctAt_withData :
     ((T.withData (V a) (F a) (hT a)).norm_stepDeviationAt_sub_one_lt ha)⟩
 
 /-- The image condition on a field is Borel in the data, the fixed field and the field
-`V_n` (Core `lem:step-term`). -/
+`V_n` (implicit in Core `lem:step-term`). -/
 theorem measurableSet_mem_stepImage_withData :
     MeasurableSet {a | Vn a ∈ (T.withData (V a) (F a) (hT a)).stepImage Ω} := by
   obtain ⟨hw, hVo⟩ := T.measurable_stepCoarseAt_outField Ω hF hVn

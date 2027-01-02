@@ -21,7 +21,11 @@ embed. It assumes their lifts with the correspondence of the incompatibilities (
 `prop:torus-consistency`(iii) and Supplement `eq:operation-production`), and `eq:kp-condition` for
 the majorant. It does not identify the clusters of the larger torus which are lifts. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound : True := by
-  have _ := @HardCoreGas.rootBounded_pair_of_KP.{0, 0, 0}
+  -- Restrict the correspondence to the polymers of a cluster in [WL] `lem:locality`(i).
+  have _ := @HardCoreGas.IsPartnerOn.mono.{0, 0}
+  have _ := @HardCoreGas.IsPartnerOn.clusterWeight_map.{0, 0}
+  have _ := @HardCoreGas.IsPartnerOn.pairNorm_clusterWeight_map_le.{0, 0}
+  have _ := @HardCoreGas.rootBounded_pair_of_KP_of_isPartnerOn.{0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

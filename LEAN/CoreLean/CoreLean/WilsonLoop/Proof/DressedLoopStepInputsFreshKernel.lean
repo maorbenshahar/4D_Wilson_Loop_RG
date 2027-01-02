@@ -21,7 +21,7 @@ claimed here on how the kernels of two runs compare. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel : True := by
   -- The coordinates and weight of a region at a field `V_n`.
   have _ := @HistoryTests.StepIdentitySetting.measurable_stepCoarseAt.{0}
-  have _ := @HistoryTests.StepIdentitySetting.measurable_glue_stepOutBonds.{0}
+  have _ := @Label.measurable_glue_stepOutBonds.{0}
   have _ := @HistoryTests.StepIdentitySetting.measurableSet_mem_stepImage_withData.{0}
   have _ := @HistoryTests.StepIdentitySetting.exists_measurable_stepFluctAt_withData.{0}
   have _ := @HistoryTests.StepIdentitySetting.sum_stepPreimageWeight_le

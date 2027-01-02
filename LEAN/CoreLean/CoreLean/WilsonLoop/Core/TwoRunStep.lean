@@ -133,6 +133,14 @@ def sourceMap (U : Config N (SequenceAverages.N0 sh.fine))
     SequenceOperators.firstQp (h := hS A) (m := A.mT) (k := A.k) U s.2.1,
     firstFormLiftT (h := hS A) (m := A.mT) (k := A.k) U s.2.2)
 
+/-- The first component of the source map is the two-form average
+(Supplement `eq:divergence-source-map`). -/
+@[simp]
+theorem sourceMap_fst (U : Config N (SequenceAverages.N0 sh.fine))
+    (s : Form2 N (SequenceAverages.N0 sh.fine) × Form0 N (SequenceAverages.N0 sh.fine) ×
+      Form1 N (SequenceAverages.N0 sh.fine)) :
+    (sh.sourceMap U s).1 = firstQ2 (h := hS A) (m := A.mT) (k := A.k) U s.1 := rfl
+
 /-- **`Π(0, 0, p') = (0, 0, 𝓛ᵀp')`** (Supplement `lem:two-run-parameter-operators`). -/
 theorem sourceMap_one_form (U : Config N (SequenceAverages.N0 sh.fine))
     (p : Form1 N (SequenceAverages.N0 sh.fine)) :

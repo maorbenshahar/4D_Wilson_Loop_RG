@@ -43,6 +43,7 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @TwoRunStep.exists_source_of_isTensorFormNear_of_largeRadius
   have _ := @Lattices.SeqDom.IsLocalShift.mul_dist_fine_ef_le_of_mul_dinf_up_le
   have _ := @TwoRunStep.exists_curl_defect
+  have _ := @TwoRunStep.exists_curvDefect_le_sq_of_unshift
   have _ := @TwoRunStep.exists_curvDefect_le_of_unshift
   have _ := @TwoRunStep.exists_curvDefect_le_a0_div_spacing
   have _ := @TwoRunStep.exists_curvDefect_le
