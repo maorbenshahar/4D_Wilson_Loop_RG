@@ -95,7 +95,8 @@ threshold (Core `def:step-regions`(vi)) such that, for every threshold `Θ` on t
 (`TermConstants`, [WL] `app:constants`, stage 4) such that for every `C_W ≥ 0` of the one-loop
 window of the coefficients at zero coupling of `P` there are constants `K` of the construction (the
 rate `κ`, the number `b̄`, the number `C_* M⁶ C₉` of the coefficients with a reference length, the
-numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`) and one
+numbers of the collection), a constant `a_⋆ > 0` of the operations (Core `eq:a-star`), the
+numbers `s`, `M₀ > 0` of the box (Core `sec:constants`) and one
 choice of `C` with this `C_W` and the stage 0 inequalities, of `M_c`, `O`, the numbers `Hc` of Core
 `prop:history-regular`(ii) and of a bound `γ_♯⁰`, which with `T` and `K` satisfy the conditions of
 [WL] `app:conditions` (`WLConstantConditions`) and are beyond the threshold of `P`
@@ -106,15 +107,16 @@ second family, run data `𝔇` of the tubes and an RG construction of [WL] with 
 are those of the Core at `K` (`ZeroCouplingSetting.WLConstruction.HasDensities`): on every torus
 which admits the steps the densities of the histories of the tube of a target are densities, and
 the coefficients `β_{k+1}`, `β^c_{k+1}` of the construction are coefficients of their families with
-the reference length of half the side.  The run data of these constructions have the numbers `K_m`
-and `a_⋆` (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
+the reference length of half the side.  The run data of these constructions have the numbers `K_m`,
+`a_⋆`, `s` and `M₀` on every tube setting
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`).
 
 The Core's `K_m` is the least number with the lower bounds of its estimates, and it depends on `L`
 and `G` only.  A larger one serves as well: it makes `c_f` (Core `eq:step-component-factor`) and `γ`
 smaller.  Here `K_m` comes before `Θ`, so that the threshold of an estimate may depend on it, and
-`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constant `a_⋆` is existential
-beside `K`, before the other constants and `γ`; the sources choose it after the block size (Core
-`sec:labels`).
+`K₀` is the bound of the estimates (`ForallFixedNumbersBeyond`).  The constants `a_⋆`, `s` and `M₀`
+are existential beside `K`, before the other constants and `γ`; the sources choose them after the
+block size (Core `sec:labels`).
 
 It is the first of the three statements of the RG induction (`Proof/RGInduction.lean`); the
 estimates of [WL] §5–§11 are the other two, for every construction with the densities of the Core.
@@ -168,18 +170,19 @@ ratios of the words of the runs factorise ([WL] `thm:flat-part`, `prop:r-flat-pa
 (`ParameterConstants.TubeSetting.isDensity_historyDensity`), with the second coefficients of
 [WL] `eq:beta-definition` in the place of those read off the families of one torus.
 
-**The statement is about the run as Lean defines it, and may fail for the present step term.**
+**The statement is about the run as Lean defines it, and is false for the present step term.**
 `HasDensities` says that the densities of the run (`TubeSetting.historyDensity`) are densities of
 the Core with the data of their terms.  The new term of a step (`CoreTerm.stepTerm`) has the
 Core's measure, but it takes its action, its fluctuation variable and its pending data from the
 old term at the base point, where Core `lem:step-term` has the action `𝒩` of `eq:step-exponent`,
-the outer variable and the boundary field (ledger #920, #1986); the step on a density is a
-proposition which may fail for it (`RunData.StepDensityHolds`).  Until the step term is the
-Core's, this statement may fail for the present definitions.  The other two statements of the RG
-induction assume the densities.  Whether the present step term affects their estimates beyond
-what `HasDensities` states is open: the labelled terms of the run read the pending data and the
-carried loops of the step term as well
-(`ZeroCouplingSetting.WLConstruction.HasStoppingTermEstimates`). -/
+the outer variable and the boundary field (ledger #920, #1986).  With the old action the densities
+of the run fail Core `def:density` at every order `k ≥ 1`, so no construction satisfies
+`HasDensities`.  This is a fault of the formulation, not of [WL] `thm:densities`: the densities
+must be stated for a run of Core `thm:inductive` with the joint laws of this run.
+
+The other two statements of the RG induction assume the densities.  Until the formulation is
+corrected they have no content at positive order, and must not be proved from the falsity of
+`HasDensities`. -/
 theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
     [CompactSpace G.carrier] [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (Λstar : ℝ) (L : ℕ) [NeZero L] (hΛ : 2 ≤ Λstar) (hOdd : Odd L)
@@ -243,8 +246,9 @@ theorem exists_isWLConstruction_hasDensities_of_window (G : GaugeGroup N)
   -- size `M_c` of the first of these results is chosen beyond it.
   have _ := ZeroCouplingSetting.exists_eventually_runConstants G L
   have _ := @PreCouplingConstants.eventually_exists_isWLRun
-  -- Its run data have the numbers `K_m` and `a_⋆` fixed before `γ` (Core `def:step-regions`(vi),
-  -- `eq:a-star`), if the numbers of the runs are chosen with this `K_m`.
+  -- Its run data have the numbers `K_m`, `a_⋆`, `s` and `M₀` fixed before `γ` (Core
+  -- `def:step-regions`(vi), `eq:a-star`, `sec:constants`), if the numbers of the runs are chosen
+  -- with this `K_m`: `s` and `M₀` are those of one choice of the numbers of the box.
   have _ := @RunData.HasRunNumbers.hasFixedNumbers
   -- The numbers `Hc` of `prop:history-regular`(ii) are chosen after `M_c` and `O`, before `γ`, for
   -- `P.K` in the orbit regime and `M_c` large, and the run data have the hypotheses of the part

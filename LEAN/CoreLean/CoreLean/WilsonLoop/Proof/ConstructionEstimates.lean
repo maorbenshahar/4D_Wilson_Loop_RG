@@ -32,10 +32,11 @@ estimates combine by one lemma each.
   `app:conditions` beyond `Θ` has the property `R`.
 
 * `FixedNumbers`, `RunData.HasFixedNumbers`, `ZeroCouplingSetting.WLConstruction.HasFixedNumbers`:
-  the factor `K_m` of the second threshold and the constant `a_⋆` of the operations, and the run
-  data which have them.  An estimate whose constants may depend on them takes this as a premise.
+  the factor `K_m` of the second threshold, the constants `a_⋆` and `M₀` of the operations and the
+  smallness `s` of the box, and the run data which have them on every tube setting.  An estimate
+  which compares runs, or whose constants may depend on these numbers, takes this as a premise.
 * `ForallFixedNumbersBeyond G L R`: for every large `K_m` there is a threshold such that every
-  choice of the constants beyond it has the property `R` at every pair `(K_m, a_⋆)` with this `K_m`.
+  choice of the constants beyond it has the property `R` at all fixed numbers with this `K_m`.
 
 ## Main statements
 
@@ -46,7 +47,7 @@ estimates combine by one lemma each.
   small bound.
 * `ForallWLConstantsBeyond.and`: two properties of the constants beyond two thresholds hold
   together beyond their supremum (`WLThresholds.admits_sup`).
-* `ForallFixedNumbersBeyond.and`: the same for two properties at the numbers `(K_m, a_⋆)`.
+* `ForallFixedNumbersBeyond.and`: the same for two properties at the fixed numbers.
 
 ## Implementation notes
 
@@ -60,7 +61,10 @@ estimates combine by one lemma each.
 
 ## References
 
-* [WL] `app:constants`, `app:conditions`, `sec:cauchy-proof`, `thm:densities`.
+* [WL] `app:constants`, `app:conditions`, `sec:cauchy-proof`, `thm:densities`,
+  `lem:shared-parameters`.
+* Core `sec:constants`, `def:step-regions`(vi), `eq:a-star`, `prop:free-data`, `lem:central-bond`,
+  `lem:box-cutoffs`.
 -/
 
 @[expose] public section
@@ -77,9 +81,17 @@ variable {N : ℕ} {G : GaugeGroup N} [NeZero N] [CompactSpace G.carrier] {L : �
 
 /-! ### The numbers fixed before the coupling -/
 
-/-- **The factor `K_m` of the second threshold and the constant `a_⋆` of the operations** (Core
-`def:step-regions`(vi), `eq:a-star`), with the two requirements `K_m ≥ 1` and `a_⋆ > 0`.  The
-sources fix both before `γ` ([WL] `app:constants`; Core `sec:labels`). -/
+/-- **The numbers of the run data fixed once for all runs of a construction**: the factor `K_m` of
+the second threshold (Core `def:step-regions`(vi)), the constant `a_⋆` of the operations
+(`eq:a-star`), the smallness `s` of the box measures and the scale `M₀` of the cut-offs of the
+operations, with `K_m ≥ 1` and the other three positive.  The sources fix all four before `γ`
+([WL] `app:constants`; Core `sec:labels`).
+
+In the Core `s = c₉ M^{-10}` (`lem:central-bond`, `prop:free-data`) and
+`M₀ = max {4 C₁₄ M⁷, 4.4 · 10⁸ √𝗇 B₈ M⁹}` (the remark after `lem:box-cutoffs`), where `c₉`, `B₈` and
+`C₁₄` depend on `L` and `G` only (`sec:constants`).  These formulas are not part of the structure:
+`RunData.HasCoreNumbers` says them of the run data, for some numbers of the box
+(`MinimiserConstants.BoxConstants`), which it alone would allow to change with the tube setting. -/
 structure FixedNumbers where
   /-- The factor `K_m` of the second threshold `ϑ_n / K_m`. -/
   Km : ℝ≥0
@@ -87,28 +99,46 @@ structure FixedNumbers where
   /-- The constant `a_⋆` of the operations. -/
   aStar : ℝ
   aStar_pos : 0 < aStar
+  /-- The smallness `s` of the critical sets of the box measures. -/
+  s : ℝ
+  s_pos : 0 < s
+  /-- The scale `M₀` of the cut-offs of the operations. -/
+  M₀ : ℝ
+  M₀_pos : 0 < M₀
 
-/-- **The run data have the numbers `K_m` and `a_⋆`, at every order** (Core `def:step-regions`(vi),
-`eq:a-star`).  The constants of the estimates may depend on them. -/
+/-- **The run data have the numbers `K_m`, `a_⋆`, `s` and `M₀`, the last of the operations at every
+order** (Core `def:step-regions`(vi), `eq:a-star`, `lem:central-bond`, `prop:free-data`, the remark
+after `lem:box-cutoffs`).  The constants of the estimates may depend on them. -/
 structure RunData.HasFixedNumbers {C : CubeSystem} (𝔇 : RunData C G) (p : FixedNumbers) : Prop where
   /-- The factor of the second threshold is `K_m`. -/
   Km_eq : 𝔇.Km = p.Km
   /-- The constant of the operation of every order is `a_⋆`. -/
   aStar_eq : ∀ j, (𝔇.op j).aStar = p.aStar
+  /-- The smallness of the box measures is `s`. -/
+  s_eq : 𝔇.s = p.s
+  /-- The scale of the cut-offs of the operation of every order is `M₀`. -/
+  M₀_eq : ∀ j, (𝔇.op j).M₀ = p.M₀
 
-/-- Run data with prescribed numbers of the run and of the operations, as
-`PreCouplingConstants.eventually_exists_isWLRun` gives them, have the two fixed numbers. -/
+/-- Run data with prescribed numbers of the run, of the operations and of the box have the fixed
+numbers.  `PreCouplingConstants.eventually_exists_isWLRun` gives such run data on all tube settings,
+with `s = b.smallness M` and `M₀ = b.cutoffScale N M` for one choice `b` of the numbers of the
+box. -/
 theorem RunData.HasRunNumbers.hasFixedNumbers {C : CubeSystem} {𝔇 : RunData C G} {R : RunNumbers}
-    {p : FixedNumbers} {M₀ : ℝ} (h : 𝔇.HasRunNumbers R) (hR : R.Km = p.Km)
-    (hop : 𝔇.c.HasOperationNumbers M₀ p.aStar) : 𝔇.HasFixedNumbers p :=
-  ⟨h.Km_eq.trans hR, fun j ↦ (hop j).2⟩
+    {p : FixedNumbers} (h : 𝔇.HasRunNumbers R) (hR : R.Km = p.Km)
+    (hop : 𝔇.c.HasOperationNumbers p.M₀ p.aStar) (hs : 𝔇.s = p.s) : 𝔇.HasFixedNumbers p where
+  Km_eq := h.Km_eq.trans hR
+  aStar_eq j := (hop j).2
+  s_eq := hs
+  M₀_eq j := (hop j).1
 
 namespace ZeroCouplingSetting
 
 variable [NeZero L]
 
-/-- The run data of the construction have the numbers `K_m` and `a_⋆` on every tube setting
-([WL] `app:constants`; Core `def:step-regions`(vi), `eq:a-star`). -/
+/-- **The run data of the construction have the numbers `K_m`, `a_⋆`, `s` and `M₀` on every tube
+setting** ([WL] `app:constants`, `lem:shared-parameters`; Core `sec:constants`).  In particular the
+runs at two cutoffs have the same ones.  `RunFamily.IsWLRun` does not say this: it has numbers of
+the box on each tube setting. -/
 def WLConstruction.HasFixedNumbers {P : ZeroCouplingSetting G L} {T : TermConstants}
     (w : P.WLConstruction T) (p : FixedNumbers) : Prop :=
   ∀ S, (w.runFamily.runData S).HasFixedNumbers p
@@ -254,15 +284,16 @@ theorem and (h : ForallWLConstantsBeyond G L R) (h' : ForallWLConstantsBeyond G 
 
 end ForallWLConstantsBeyond
 
-/-- **All constants beyond a threshold, and all numbers `(K_m, a_⋆)` with `K_m` large** ([WL]
-`app:constants`; Core `def:step-regions`(vi), `eq:a-star`): there is a bound `K₀` such that for
-every `K_m ≥ K₀` there is a threshold of the constants (`ForallWLConstantsBeyond`, which may depend
-on `K_m`) beyond which the property `R` holds at every `a_⋆ > 0`.
+/-- **All constants beyond a threshold, and all fixed numbers with `K_m` large** ([WL]
+`app:constants`; Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`): there is a bound `K₀`
+such that for every `K_m ≥ K₀` there is a threshold of the constants (`ForallWLConstantsBeyond`,
+which may depend on `K_m`) beyond which the property `R` holds at all positive `a_⋆`, `s` and `M₀`.
 
 The Core takes `K_m = max {1, 8 √N B₇² N_δ², 8 C_W}`, and its estimates use this lower bound
 (`lem:inner-mean`, `lem:mean-admissible`); its numbers depend on `L` and `G` only, and so may `K₀`.
-Here `a_⋆` comes after all the constants; the sources fix it before `κ₀`, `E₀`, `A₀`, `A₁`,
-`C^α_0`. -/
+Here `a_⋆`, `s` and `M₀` come after all the constants and before the bound `γ_♯`, which
+`R` chooses; so `γ_♯` may depend on them and the threshold may not.  The sources fix `a_⋆` before
+`κ₀`, `E₀`, `A₀`, `A₁`, `C^α_0`, and `s` and `M₀` with the block size `M`. -/
 def ForallFixedNumbersBeyond (G : GaugeGroup N) [CompactSpace G.carrier] (L : ℕ) [NeZero L]
     (R : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
       OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants →
@@ -270,7 +301,7 @@ def ForallFixedNumbersBeyond (G : GaugeGroup N) [CompactSpace G.carrier] (L : �
   ∃ K₀ : ℝ≥0, ∀ Km : ℝ≥0, K₀ ≤ Km → ForallWLConstantsBeyond G L fun P T C eMc O Hc K ↦
     ∀ p : FixedNumbers, p.Km = Km → R P T C eMc O Hc K p
 
-/-- A property of the constants beyond a threshold holds at all numbers `(K_m, a_⋆)`. -/
+/-- A property of the constants beyond a threshold holds at all fixed numbers. -/
 theorem ForallWLConstantsBeyond.forallFixedNumbersBeyond [NeZero L]
     {R : ZeroCouplingSetting G L → TermConstants → PreCouplingConstants L → ℕ →
       OldTestsConstants → HistoryPlaquetteConstants → DensityConstructionConstants → Prop}

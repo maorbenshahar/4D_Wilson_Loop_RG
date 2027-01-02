@@ -103,11 +103,11 @@ and the bound of the leading words, for every construction with the densities of
 simple group, every `Λ_* ≥ 2`, every `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold of the
 constants such that, for every `a_⋆ > 0`, every construction of [WL] at constants with the
 conditions of [WL] beyond it, a small bound `γ_♯`, a small `γ`, the densities of the Core and the
-numbers `K_m`, `a_⋆` of its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed
-here) has the bounds on `ℓ₀` at the stopping step
-(`ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`): `|E_const| ≤ B_E(𝒞)`, the sum over the
-nonempty families at most `e^{I} - 1`, and, for loops of small diameter with `h_y(ḡ) P_q(Cᵢ)² ≤
-m_G`, the leading words within `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` of one.
+numbers `K_m`, `a_⋆`, `s`, `M₀` of its run data
+(`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has the bounds on `ℓ₀` at the
+stopping step (`ZeroCouplingSetting.WLConstruction.HasTrivialTermBounds`): `|E_const| ≤ B_E(𝒞)`, the
+sum over the nonempty families at most `e^{I} - 1`, and, for loops of small diameter with
+`h_y(ḡ) P_q(Cᵢ)² ≤ m_G`, the leading words within `∑ᵢ c_{πᵢ} h_y(ḡ) P_q(Cᵢ)²` of one.
 
 The number `I` is `I_*(𝒞) + 2 B_E(𝒞)` where [WL] has `I_*(𝒞)`, because several terms of the density
 can carry the label of `ℓ₀`, each with a constant of its own (`HasTrivialTermBounds`).  The order of
@@ -135,8 +135,8 @@ densities of the Core** (`eq:term-bound` for `ℓ ≠ ℓ₀`, with the weights 
 For a simple group, every `Λ_* ≥ 2`, every `L ≥ L₀(Λ_*)` and every large `K_m` there is a threshold
 of the constants such that for all constants with the conditions of [WL] beyond it and every
 `a_⋆ > 0` there is a constant `C_w ≥ 1` such that every construction of [WL] with these constants, a
-small bound `γ_♯`, a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆` of its run
-data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has
+small bound `γ_♯`, a small `γ`, the densities of the Core and the numbers `K_m`, `a_⋆`, `s`, `M₀` of
+its run data (`ZeroCouplingSetting.WLConstruction.HasFixedNumbers`, assumed here) has
 `|Ŵ_ℓ| ≤ e^{B_E(𝒞) + I_*(𝒞)} ∏_{X ∈ Z(ℓ)} e^{C_w P(X)}` on the support
 of every term `ℓ ≠ ℓ₀` at the stopping step
 (`ZeroCouplingSetting.WLConstruction.HasLargeFieldTermBounds`).

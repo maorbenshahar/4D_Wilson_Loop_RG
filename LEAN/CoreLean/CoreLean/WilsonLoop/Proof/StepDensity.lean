@@ -58,9 +58,9 @@ construction (`RunData`): they are interfaces to the Core's sections "The Step o
 
 ## Implementation notes
 
-* **Propositions, not theorems.**  The step statement may fail for the present definition of the
-  new terms of a step (`CoreTerm.stepTerm` keeps the action of the old term; ledger #920), so
-  neither statement is asserted, and neither is to be discharged by `sorry`.
+* **Propositions, not theorems.**  The new terms of a step (`CoreTerm.stepTerm`) keep the action of
+  the old term (ledger #920), and the densities of such a run fail Core `def:density` at every
+  order `k ≥ 1`.  So neither statement is asserted, and neither is to be discharged by `sorry`.
   They are the statements for the Core's step and operation, to be proved for the constants of the
   construction once these are the Core's.
 * **The constants which the statements fix.**  Every constant of the construction which the
@@ -761,8 +761,8 @@ of `c_{n+1} = g_n⁻² − g_{n+1}⁻² − β_{n+1} − β^c_{n+1}` is a densit
 same constants, whose boundary terms are countable.
 
 The number `b̄` is a constant of the construction (`K.bBar`), chosen before the system of
-parameters, the torus and the densities.  This is a proposition, not a theorem: it may fail for the
-present step term (ledger #920; see the module docstring).
+parameters, the torus and the densities.  This is a proposition, not a theorem: the present step
+term keeps the old action (ledger #920; see the module docstring).
 
 **The radii** (`thm:step-density`: "take `θ_i = c_θ g_{i−1} / ε_{i−1}` and
 `𝔡_i = c_h g_{i−1}² / ε_{i−1}` in `def:density`(v)"; (iii): the boundary terms at scale `n + 1`
