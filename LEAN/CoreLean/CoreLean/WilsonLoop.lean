@@ -6014,6 +6014,7 @@ public import CoreLean.WilsonLoop.Proof.CubesAlongArc
 public import CoreLean.WilsonLoop.Proof.CurvatureGauge
 public import CoreLean.WilsonLoop.Proof.CurvatureHolder
 public import CoreLean.WilsonLoop.Proof.CutFieldExtension
+public import CoreLean.WilsonLoop.Proof.CutStripDecay
 public import CoreLean.WilsonLoop.Proof.CutVariationDecay
 public import CoreLean.WilsonLoop.Proof.DensityTermRegularPart
 public import CoreLean.WilsonLoop.Proof.DensityTermsBound
