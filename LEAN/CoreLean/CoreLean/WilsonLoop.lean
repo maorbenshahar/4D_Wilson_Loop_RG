@@ -655,6 +655,7 @@ public import CoreLean.WilsonLoop.Core.CentredMinimiserMove
 public import CoreLean.WilsonLoop.Core.CentredMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPairBound
 public import CoreLean.WilsonLoop.Core.CentredMinimiserPolydisc
+public import CoreLean.WilsonLoop.Core.CentredMinimiserRadius
 public import CoreLean.WilsonLoop.Core.CentredMinimiserReal
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRegular
 public import CoreLean.WilsonLoop.Core.CentredMinimiserRelative
@@ -1178,6 +1179,7 @@ public import CoreLean.WilsonLoop.Core.CurvatureReader
 public import CoreLean.WilsonLoop.Core.CurvatureTerm
 public import CoreLean.WilsonLoop.Core.CutAffine
 public import CoreLean.WilsonLoop.Core.CutAffineField
+public import CoreLean.WilsonLoop.Core.CutLayerAverages
 public import CoreLean.WilsonLoop.Core.CutSequence
 public import CoreLean.WilsonLoop.Core.CutSource
 public import CoreLean.WilsonLoop.Core.CutSourceForms
@@ -2320,6 +2322,7 @@ public import CoreLean.WilsonLoop.Core.LinearisingLink
 public import CoreLean.WilsonLoop.Core.LinfDiam
 public import CoreLean.WilsonLoop.Core.LinfDist
 public import CoreLean.WilsonLoop.Core.LinkAverages
+public import CoreLean.WilsonLoop.Core.LinkCentreAverages
 public import CoreLean.WilsonLoop.Core.LinkCharts
 public import CoreLean.WilsonLoop.Core.LinkDomains
 public import CoreLean.WilsonLoop.Core.LinkEstimates
@@ -2753,6 +2756,7 @@ public import CoreLean.WilsonLoop.Core.OperationArgumentRescale
 public import CoreLean.WilsonLoop.Core.OperationAverageFailure
 public import CoreLean.WilsonLoop.Core.OperationBareDensity
 public import CoreLean.WilsonLoop.Core.OperationBaseCurrent
+public import CoreLean.WilsonLoop.Core.OperationBoxMoves
 public import CoreLean.WilsonLoop.Core.OperationBoxPair
 public import CoreLean.WilsonLoop.Core.OperationBoxReal
 public import CoreLean.WilsonLoop.Core.OperationBoxesDefined
@@ -2774,6 +2778,7 @@ public import CoreLean.WilsonLoop.Core.OperationFieldDecay
 public import CoreLean.WilsonLoop.Core.OperationFieldRoom
 public import CoreLean.WilsonLoop.Core.OperationFields
 public import CoreLean.WilsonLoop.Core.OperationFirstArgument
+public import CoreLean.WilsonLoop.Core.OperationFirstBoxes
 public import CoreLean.WilsonLoop.Core.OperationFirstFamily
 public import CoreLean.WilsonLoop.Core.OperationFirstField
 public import CoreLean.WilsonLoop.Core.OperationFirstFieldHolomorphic
@@ -2817,6 +2822,7 @@ public import CoreLean.WilsonLoop.Core.OperationSecondClause
 public import CoreLean.WilsonLoop.Core.OperationSecondField
 public import CoreLean.WilsonLoop.Core.OperationSecondForm
 public import CoreLean.WilsonLoop.Core.OperationSecondLink
+public import CoreLean.WilsonLoop.Core.OperationSecondLinkCentre
 public import CoreLean.WilsonLoop.Core.OperationSecondPoint
 public import CoreLean.WilsonLoop.Core.OperationSeedConditions
 public import CoreLean.WilsonLoop.Core.OperationSeedCount
