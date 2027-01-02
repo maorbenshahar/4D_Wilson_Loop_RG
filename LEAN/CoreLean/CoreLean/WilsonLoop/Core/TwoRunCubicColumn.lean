@@ -278,10 +278,11 @@ private theorem rowsA_fderiv_quadratic_sub_eq (hs : T.IsParameter Yc σ s)
 variable (hG) in
 /-- For small curvature and a small field, the quadratic part subtracted in `𝖣₃` has derivative
 difference bounded in sums of norms by `C ε_n ‖A'‖^B_{1,β₀}` times the mass of the direction
-(Supplement `prop:two-run-gradients`, `eq:two-run-gradient-triple`). The choice of numbers
-in `exists_twoRunNumbers_isLinearising` supplies `ν.IsLinearising hG` for
-`lem:two-run-linearising`. The operator closeness hypothesis holds for the constant
-`D` given by `exists_hasCloseOperators` (`lem:two-run-parameter-operators`). -/
+(Supplement `prop:two-run-gradients`, `eq:two-run-gradient-triple`).
+The numbers satisfy `ν.IsLinearising hG`, as supplied by
+`TwoRunStep.exists_twoRunNumbers_isLinearising`. Operator closeness at `D * T.ε` is a
+hypothesis. `TwoRunStep.exists_hasCloseOperators` supplies a suitable `D ≥ 0`, and the
+constants `c` and `C` depend on `D`. -/
 theorem exists_sum_norm_fderiv_quadratic_sub_le (hGc : IsClosed G.mats)
     (hν : ν.IsLinearising hG) {D : ℝ} (hD : 0 ≤ D) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
