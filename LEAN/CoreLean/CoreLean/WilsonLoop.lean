@@ -4927,6 +4927,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.Fin
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OneChange
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.OrderedFailure
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPartErase
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.SumSq
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.GeomSum
 public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.Field.Slack
@@ -6562,6 +6563,7 @@ public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.SharpFailureIntegrals
 public import CoreLean.WilsonLoop.Proof.ShiftedCollection
 public import CoreLean.WilsonLoop.Proof.ShiftedLayerValues
 public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
