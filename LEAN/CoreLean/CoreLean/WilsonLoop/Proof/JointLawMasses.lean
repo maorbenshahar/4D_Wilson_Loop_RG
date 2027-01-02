@@ -9,7 +9,6 @@ public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 
 ## Main statements
 
-* `TermExpansion.SameKeyLaw.tsum_mass_eq` compares the masses selected by any key predicate.
 * `MarkedDensity.SameJointLaw.sameHistoryMasses` selects a label and a history of regions
   when the step answers in the marks recover those regions.
 * `TubeSetting.HasJointLaws.sameHistoryMasses` compares the concrete history measure with
@@ -33,23 +32,6 @@ public section
 open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
-
-/-- For finite expansions of finite total mass, equality of the laws of the constant
-loop one gives equality of the sums of masses over any set of keys ([WL] `eq:term-integral`).
-The two expansions may have different index and field spaces. -/
-theorem TermExpansion.SameKeyLaw.tsum_mass_eq
-    {V V' κ Ω : Type*} [MeasurableSpace V] [MeasurableSpace V'] [MeasurableSpace Ω]
-    {𝔈 : TermExpansion V} {𝔈' : TermExpansion V'} [Finite 𝔈.Index] [Finite 𝔈'.Index]
-    {k : 𝔈.Index → κ} {k' : 𝔈'.Index → κ}
-    {obs : ∀ i, (𝔈.term i).Field → Ω} {obs' : ∀ i, (𝔈'.term i).Field → Ω}
-    (h : 𝔈.SameKeyLaw k obs (fun _ _ ↦ 1) 𝔈' k' obs' (fun _ _ ↦ 1))
-    (hfin : 𝔈.totalMass ≠ ∞) (hfin' : 𝔈'.totalMass ≠ ∞) (p : κ → Prop) :
-    ∑' i : {i // p (k i)}, 𝔈.mass i.1 = ∑' i : {i // p (k' i)}, 𝔈'.mass i.1 := by
-  have he := h p (fun _ _ ↦ 1) fun _ ↦ ⟨measurable_const, 1, by simp⟩
-  rw [keyIntegral_one hfin, keyIntegral_one hfin', Complex.ofReal_inj] at he
-  refine (ENNReal.toReal_eq_toReal_iff' ?_ ?_).mp he
-  · exact ne_top_of_le_ne_top hfin (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈.mass)
-  · exact ne_top_of_le_ne_top hfin' (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈'.mass)
 
 variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
 

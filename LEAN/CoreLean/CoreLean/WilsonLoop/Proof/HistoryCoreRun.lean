@@ -139,11 +139,13 @@ structure IsHistoryCoreRun (𝔇 : RunData S.cubeSystem G) (K : DensityConstruct
     Prop where
   /-- The frame, operations and fresh coefficients belong to the history. -/
   isWL : R.IsWL x K (𝔇.rOperationConstants F)
-  /-- Assume shared tests, minimiser and threshold (Core `def:history`, `def:step-regions`). -/
+  /-- Assume shared tests, minimiser and threshold (Core `def:history`, `def:step-regions`,
+  `thm:minimiser`). -/
   hasNumbersOf : R.HasNumbersOf 𝔇
   /-- Assume the frame has the construction constants of Core `thm:inductive`. -/
   isConstructionConstants : R.Φ.c.IsConstructionConstants K S.ref
-  /-- Assume the relic counts of Core `def:density` for the reference couplings. -/
+  /-- Assume the relic counts of Core `def:other-terms`(iii) (used in `def:density`) for the
+  reference couplings. -/
   relicNumber_eq : ∀ r, R.Φ.Sp.relicNumber r = relicCount S.cubeSystem S.ref r.1
   /-- Assume the layer parameter is `3/80` as in [WL] `app:constants`. -/
   cascade_eq : R.Φ.Pd.β = wlCascadeBeta
@@ -160,7 +162,11 @@ structure IsHistoryCoreRun (𝔇 : RunData S.cubeSystem G) (K : DensityConstruct
   hasReferenceCoefficients : ∀ n (hn : n ≤ S.k),
     (R.density n hn).density.couplings.HasReferenceCoefficients R.Φ.c K.refCoeff
       (S.cubeSystem.size / 2) n
-  /-- Assume equal joint laws (Core `eq:r-exponentiation`). This is open at orders ≥ 4. -/
+  /-- Assume equal joint laws at every order (Core `thm:step-density`, `thm:r-operation`(i),
+  `eq:r-exponentiation`). This is not proved in Lean at any positive order. On paper it is argued
+  at orders 1–3, and at orders ≥ 4 if the run satisfies the step and operation identities for
+  functions of the retained state (the proof of Core `thm:r-operation`(iii), (iv)) and the
+  operation drops no raw term. -/
   hasJointLaws : S.HasJointLaws 𝔇 (β₁ + βc) x R
 
 namespace IsHistoryCoreRun
