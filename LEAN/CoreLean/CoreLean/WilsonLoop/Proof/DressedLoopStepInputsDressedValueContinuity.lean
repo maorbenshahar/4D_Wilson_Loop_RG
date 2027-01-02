@@ -26,6 +26,7 @@ At the reference data of `lem:flat-values`, the application must supply continui
 of the background and of each insertion, and a common neighbourhood where the
 insertions are bounded by their recorded sizes. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_dressed_value_continuity : True := by
+  have _ := @DressedLoopForm.continuousAt_value_of_dominated.{0, 0}
   have _ := @FullDressedLoopForm.IsFullyDressed.continuousAt_value.{0, 0}
   trivial
 
