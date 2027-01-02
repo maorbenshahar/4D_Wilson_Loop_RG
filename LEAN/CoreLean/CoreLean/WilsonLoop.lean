@@ -5222,6 +5222,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.SumUpdate
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
+public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurnsReverse
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Range
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
@@ -5932,6 +5933,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObser
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySymmetry
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
@@ -6128,6 +6130,7 @@ public import CoreLean.WilsonLoop.Proof.LoopLengths
 public import CoreLean.WilsonLoop.Proof.LoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
+public import CoreLean.WilsonLoop.Proof.LoopReverse
 public import CoreLean.WilsonLoop.Proof.LoopSegmentCycle
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopWindow
@@ -6240,6 +6243,7 @@ public import CoreLean.WilsonLoop.Proof.RecoverySampleObservables
 public import CoreLean.WilsonLoop.Proof.RecoverySmallness
 public import CoreLean.WilsonLoop.Proof.RecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.RecoverySquareLevel
+public import CoreLean.WilsonLoop.Proof.RecoverySymmetry
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReductionGaugePath
 public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound
