@@ -5842,6 +5842,7 @@ public import CoreLean.WilsonLoop.Proof.CoreRunStepExports
 public import CoreLean.WilsonLoop.Proof.CornerCount
 public import CoreLean.WilsonLoop.Proof.CornerIsolation
 public import CoreLean.WilsonLoop.Proof.Corners
+public import CoreLean.WilsonLoop.Proof.CountWeights
 public import CoreLean.WilsonLoop.Proof.CountableFlatForm
 public import CoreLean.WilsonLoop.Proof.CountableProduction
 public import CoreLean.WilsonLoop.Proof.CoupledStageExcess
@@ -5884,6 +5885,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
