@@ -17,9 +17,9 @@ import CoreLean.WilsonLoop.Proof.StoppedLayers
 
 * `DensityCouplings.neg_action_sub_sum_eq_lateAction_sub_sum` separates the early
   counterterms from the late action.
-* `ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq` reduces this expression
-  for a term with empty large-field region at `l` to the negative action times the running
-  inverse square at `l`.
+* `CoreTerm.IsDensityTerm.lateAction_eq` reduces this expression for any density term
+  with empty large-field region at `l` to the negative action times the running inverse
+  square at `l`, given the flow identities.
 * `StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth` gives the two empty
   regions for a young pair, including the all-small-field pair.
 
@@ -83,6 +83,20 @@ theorem neg_action_sub_sum_eq_lateAction_sub_sum {l n : ℕ} (hl : l ≤ n) (U :
 
 end DensityCouplings
 
+/-- The cancellation in Supplement `prop:two-run-stopping` for any term of Core
+`def:density`. We assume the flow identities of [WL] `def:construction` for the couplings
+through order `n`. No restriction on the large fields after `l` is needed. -/
+theorem CoreTerm.IsDensityTerm.lateAction_eq
+    {N n : ℕ} [NeZero N] {G : GaugeGroup N} [CompactSpace G.carrier]
+    {C : CubeSystem} {t : CoreTerm C G n} {c : DensityConstants C G}
+    {D : DensityCouplings N C} {Sp : DensitySpaces N C} (ht : t.IsDensityTerm c D Sp)
+    {x : ℕ → ℝ} (hz : ∀ j < n, D.couplingDefect j = 0)
+    (hg : ∀ j ≤ n, (D.coupling j ^ 2)⁻¹ = x j) {l : ℕ} (hl : l ≤ n) (hZ : t.label.Z l = ∅)
+    (U : Config N C.size) :
+    D.lateAction t.action.cutoff l n U = -(x l : ℂ) * CoreLean.action U := by
+  rw [DensityCouplings.lateAction_def, D.neg_action_sub_counterterms hl
+    (ht.cutoff_eq_one_of_Z_eq_empty hl hZ) (fun j hj ↦ hz j (mem_Ico.mp hj).2), hg l hl]
+
 namespace ZeroCouplingSetting.WLConstruction
 
 variable
@@ -98,19 +112,17 @@ local notation "S₀" => w.levelTubeSetting hg hle K q mT n hk
 local notation "ρ₀" => ParameterConstants.TubeSetting.historyDensity S₀ 𝔇
   (w.flowCoeff hg hle K) (w.rg.invSq K g) n le_rfl
 
-/-- The cancellation in Supplement `prop:two-run-stopping` for a term of the run density.
-The run density data are assumed here (expected from [WL] `thm:densities`(ii) and
-`def:construction`). Emptiness at `l` suffices for the term's own cutoffs, and the flow
-makes every later defect in `eq:history-factor` vanish. -/
+/-- The cancellation in Supplement `prop:two-run-stopping` under the original run
+density hypothesis. At positive orders the concrete history does not satisfy this
+hypothesis. Use `CoreTerm.IsDensityTerm.lateAction_eq` on a Core run instead. -/
 theorem IsRunDensities.lateAction_eq
     (h : w.IsRunDensities K₀ S₀ 𝔇 𝒮 (w.rg.invSq K g) D)
     (i : (ρ₀).Index) {l : ℕ} (hl : l ≤ n) (hZ : ((ρ₀).term i).label.Z l = ∅)
     (U : Config N (S₀).cubeSystem.size) :
     D.lateAction ((ρ₀).term i).action.cutoff l n U =
-      -(w.rg.invSq K g l : ℂ) * action U := by
-  obtain ⟨hz, hg', hφ⟩ := h.stopped_action_data
-  rw [DensityCouplings.lateAction_def, D.neg_action_sub_counterterms hl (hφ i l hl hZ)
-    (fun j hj ↦ hz j (mem_Ico.mp hj).2), hg' l hl]
+      -(w.rg.invSq K g l : ℂ) * action U :=
+  ((h.isHistoryDensities.isDensity n le_rfl).term i).lateAction_eq
+    h.couplingDefect_eq_zero h.inv_coupling_sq_eq_invSq hl hZ U
 
 end ZeroCouplingSetting.WLConstruction
 
