@@ -17,7 +17,6 @@ public import CoreLean.WilsonLoop.Cluster.MergeClasses
 public import CoreLean.WilsonLoop.Cluster.Occurrences
 public import CoreLean.WilsonLoop.Cluster.PairRootBound
 public import CoreLean.WilsonLoop.Cluster.RootMatch
-public import CoreLean.WilsonLoop.Cluster.SigmaGas
 public import CoreLean.WilsonLoop.Cluster.TreeGraph
 public import CoreLean.WilsonLoop.Cluster.Ursell
 public import CoreLean.WilsonLoop.Cluster.WeightSums
@@ -369,7 +368,6 @@ public import CoreLean.WilsonLoop.Core.BoundaryActionBound
 public import CoreLean.WilsonLoop.Core.BoundaryBondBlocks
 public import CoreLean.WilsonLoop.Core.BoundaryBondDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBondDiffeo
-public import CoreLean.WilsonLoop.Core.BoundaryBondDistance
 public import CoreLean.WilsonLoop.Core.BoundaryBondMapDerivative
 public import CoreLean.WilsonLoop.Core.BoundaryBonds
 public import CoreLean.WilsonLoop.Core.BoundaryChange
@@ -914,7 +912,6 @@ public import CoreLean.WilsonLoop.Core.ComplexMinimiserMove
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserNear
 public import CoreLean.WilsonLoop.Core.ComplexMinimiserOffSupport
 public import CoreLean.WilsonLoop.Core.ComplexMove
-public import CoreLean.WilsonLoop.Core.ComplexMoveNear
 public import CoreLean.WilsonLoop.Core.ComplexSecondOrderForm
 public import CoreLean.WilsonLoop.Core.ComplexStageData
 public import CoreLean.WilsonLoop.Core.ComplexStepTransport
@@ -1820,7 +1817,6 @@ public import CoreLean.WilsonLoop.Core.InnerNumbers
 public import CoreLean.WilsonLoop.Core.InnerNumbersCore
 public import CoreLean.WilsonLoop.Core.InnerNumbersLayer
 public import CoreLean.WilsonLoop.Core.InnerPairs
-public import CoreLean.WilsonLoop.Core.InnerRegionGeometry
 public import CoreLean.WilsonLoop.Core.InnerRegular
 public import CoreLean.WilsonLoop.Core.InnerSamePair
 public import CoreLean.WilsonLoop.Core.InnerVanishing
@@ -2329,7 +2325,6 @@ public import CoreLean.WilsonLoop.Core.LinkedClasses
 public import CoreLean.WilsonLoop.Core.LocDomainGrid
 public import CoreLean.WilsonLoop.Core.LocalAverages
 public import CoreLean.WilsonLoop.Core.LocalBlockMap
-public import CoreLean.WilsonLoop.Core.LocalBoundaryField
 public import CoreLean.WilsonLoop.Core.LocalBoxGauge
 public import CoreLean.WilsonLoop.Core.LocalCubeMargin
 public import CoreLean.WilsonLoop.Core.LocalCubeScalar
@@ -2789,8 +2784,6 @@ public import CoreLean.WilsonLoop.Core.OperationPieceGeometry
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
 public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationPointFamily
-public import CoreLean.WilsonLoop.Core.OperationRealFrames
-public import CoreLean.WilsonLoop.Core.OperationRealThirdForm
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
 public import CoreLean.WilsonLoop.Core.OperationSecondCentre
@@ -2816,11 +2809,8 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
-public import CoreLean.WilsonLoop.Core.OperationThirdClauses
-public import CoreLean.WilsonLoop.Core.OperationThirdData
 public import CoreLean.WilsonLoop.Core.OperationThirdFamily
 public import CoreLean.WilsonLoop.Core.OperationThirdField
-public import CoreLean.WilsonLoop.Core.OperationThirdPoint
 public import CoreLean.WilsonLoop.Core.OperationThirdReal
 public import CoreLean.WilsonLoop.Core.OperationTreatedCosts
 public import CoreLean.WilsonLoop.Core.OperationUntreatedCosts
@@ -4383,7 +4373,6 @@ public import CoreLean.WilsonLoop.Core.TwoRunCubeLipschitz
 public import CoreLean.WilsonLoop.Core.TwoRunCubeWeight
 public import CoreLean.WilsonLoop.Core.TwoRunCubes
 public import CoreLean.WilsonLoop.Core.TwoRunCubicColumn
-public import CoreLean.WilsonLoop.Core.TwoRunCubicTranspose
 public import CoreLean.WilsonLoop.Core.TwoRunCurlDefect
 public import CoreLean.WilsonLoop.Core.TwoRunCurlEstimate
 public import CoreLean.WilsonLoop.Core.TwoRunCurlHolder
@@ -4444,7 +4433,6 @@ public import CoreLean.WilsonLoop.Core.TwoRunShiftBounds
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedArgument
 public import CoreLean.WilsonLoop.Core.TwoRunShiftedConditions
 public import CoreLean.WilsonLoop.Core.TwoRunStep
-public import CoreLean.WilsonLoop.Core.TwoRunTransposeArgPairing
 public import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
 public import CoreLean.WilsonLoop.Core.TwoRunValuePairing
@@ -4975,7 +4963,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLinear
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzLipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixed
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzMixedIncrement
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzPick
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SchwarzRemainder
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderCoefficients
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.SecondOrderExpansion
@@ -5157,7 +5144,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.GeometricRecursion
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.ODE.UniformComparison
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.PowerBounds
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Artanh
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.ExpMulProd
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogNearOne
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.LogOfExp
@@ -5244,7 +5230,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Data.Fintype.SumUpdate
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Box
 public import CoreLean.WilsonLoop.ForMathlib.Data.Int.Div
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurns
-public import CoreLean.WilsonLoop.ForMathlib.Data.List.CyclicTurnsReverse
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Range
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Rotate
 public import CoreLean.WilsonLoop.ForMathlib.Data.List.Runs
@@ -5415,7 +5400,6 @@ public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.QuasiMea
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Haar.SeminormBall
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
-public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.MapWithDensity
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.OpenPos
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.Prod
 public import CoreLean.WilsonLoop.ForMathlib.MeasureTheory.Measure.ProdAE
@@ -5588,7 +5572,6 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.PathCover
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
-public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.BiInvariant
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
@@ -5803,7 +5786,7 @@ public import CoreLean.WilsonLoop.Proof.BoxHaarShell
 public import CoreLean.WilsonLoop.Proof.BoxIncrementSum
 public import CoreLean.WilsonLoop.Proof.BoxPairNumbers
 public import CoreLean.WilsonLoop.Proof.BoxTestComparison
-public import CoreLean.WilsonLoop.Proof.BranchRadius
+public import CoreLean.WilsonLoop.Proof.BranchPropagation
 public import CoreLean.WilsonLoop.Proof.CarriedCastLE
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
 public import CoreLean.WilsonLoop.Proof.CarriedProduction
@@ -5962,18 +5945,13 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObservables
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareGeometry
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySymmetry
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
-public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
@@ -6166,7 +6144,6 @@ public import CoreLean.WilsonLoop.Proof.LoopLengths
 public import CoreLean.WilsonLoop.Proof.LoopLiftComparison
 public import CoreLean.WilsonLoop.Proof.LoopRecursion
 public import CoreLean.WilsonLoop.Proof.LoopRefinementDistance
-public import CoreLean.WilsonLoop.Proof.LoopReverse
 public import CoreLean.WilsonLoop.Proof.LoopSegmentCycle
 public import CoreLean.WilsonLoop.Proof.LoopSymmetry
 public import CoreLean.WilsonLoop.Proof.LoopWindow
@@ -6183,7 +6160,6 @@ public import CoreLean.WilsonLoop.Proof.MarkedStageOverwrite
 public import CoreLean.WilsonLoop.Proof.MarkedStageSum
 public import CoreLean.WilsonLoop.Proof.MarkedWord
 public import CoreLean.WilsonLoop.Proof.MarkedWordParity
-public import CoreLean.WilsonLoop.Proof.MatchedCollection
 public import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 public import CoreLean.WilsonLoop.Proof.MatchedDescent
 public import CoreLean.WilsonLoop.Proof.MatchedGapChoices
@@ -6219,7 +6195,6 @@ public import CoreLean.WilsonLoop.Proof.OneCarried
 public import CoreLean.WilsonLoop.Proof.OneCarriedReduction
 public import CoreLean.WilsonLoop.Proof.OperationData
 public import CoreLean.WilsonLoop.Proof.OperationExtent
-public import CoreLean.WilsonLoop.Proof.OperationFactorBackground
 public import CoreLean.WilsonLoop.Proof.OperationFibres
 public import CoreLean.WilsonLoop.Proof.OperationIntervalTransport
 public import CoreLean.WilsonLoop.Proof.OperationLabelMass
@@ -6274,7 +6249,6 @@ public import CoreLean.WilsonLoop.Proof.RGExistence
 public import CoreLean.WilsonLoop.Proof.RGInduction
 public import CoreLean.WilsonLoop.Proof.RGInductionImports
 public import CoreLean.WilsonLoop.Proof.RTermSum
-public import CoreLean.WilsonLoop.Proof.RecordedStep
 public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
 public import CoreLean.WilsonLoop.Proof.RecoveryChainTori
 public import CoreLean.WilsonLoop.Proof.RecoveryFlatRatio
@@ -6283,14 +6257,11 @@ public import CoreLean.WilsonLoop.Proof.RecoveryRefinement
 public import CoreLean.WilsonLoop.Proof.RecoverySampleObservables
 public import CoreLean.WilsonLoop.Proof.RecoverySmallness
 public import CoreLean.WilsonLoop.Proof.RecoverySquareBound
-public import CoreLean.WilsonLoop.Proof.RecoverySquareGeometry
 public import CoreLean.WilsonLoop.Proof.RecoverySquareLevel
-public import CoreLean.WilsonLoop.Proof.RecoverySymmetry
 public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReductionGaugePath
 public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
-public import CoreLean.WilsonLoop.Proof.ReferenceValueContinuity
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
@@ -6354,7 +6325,6 @@ public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.SecondFamilyCovariance
 public import CoreLean.WilsonLoop.Proof.SecondFamilyFrame
 public import CoreLean.WilsonLoop.Proof.SecondFamilySum
-public import CoreLean.WilsonLoop.Proof.SecondPatchSum
 public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
@@ -6376,7 +6346,6 @@ public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
-public import CoreLean.WilsonLoop.Proof.SquareGases
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.SquareRemainder
 public import CoreLean.WilsonLoop.Proof.StageAverageExcess
@@ -6399,7 +6368,6 @@ public import CoreLean.WilsonLoop.Proof.StepFactorNumbers
 public import CoreLean.WilsonLoop.Proof.StepFunctionalSymm
 public import CoreLean.WilsonLoop.Proof.StepGroup
 public import CoreLean.WilsonLoop.Proof.StepGroupCovering
-public import CoreLean.WilsonLoop.Proof.StepGroupGas
 public import CoreLean.WilsonLoop.Proof.StepGroupSize
 public import CoreLean.WilsonLoop.Proof.StepGroupTags
 public import CoreLean.WilsonLoop.Proof.StepGroupTotal
@@ -6511,7 +6479,6 @@ public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.TwinDescent
 public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
-public import CoreLean.WilsonLoop.Proof.TwistedBonds
 public import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 public import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 public import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
