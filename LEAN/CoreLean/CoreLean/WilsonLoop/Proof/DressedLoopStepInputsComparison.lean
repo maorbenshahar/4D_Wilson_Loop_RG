@@ -38,6 +38,7 @@ import CoreLean.WilsonLoop.Proof.StoppedActionRate
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
+import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 import CoreLean.WilsonLoop.Proof.StoppedFirstSum
 import CoreLean.WilsonLoop.Proof.StoppedWordSwap
@@ -192,6 +193,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
   have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
+  -- The action of the matched term of run B uses the same volume of run A
+  -- in Supplement `eq:stopped-density`.
+  have _ := @StoppingTerms.Matching.norm_action_apply_le
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- Match the collection orders and contracted domains in Supplement
