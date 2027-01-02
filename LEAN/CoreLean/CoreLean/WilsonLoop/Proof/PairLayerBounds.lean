@@ -1,0 +1,224 @@
+module
+
+public import CoreLean.WilsonLoop.Proof.PairPhysicalMeasure
+public import CoreLean.WilsonLoop.Proof.PairSoftShells
+public import CoreLean.WilsonLoop.Proof.StoppedComparison
+import CoreLean.WilsonLoop.Proof.HistoryExcess
+import CoreLean.WilsonLoop.Proof.PairMixedShells
+import CoreLean.WilsonLoop.Proof.StoppedDensityRate
+import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
+import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+
+/-!
+# Layer, word and shell estimates for a stopped matching
+
+## Main result
+
+`StoppingTerms.eventually_hasStoppedComparison_of_layers` combines local estimates on
+matched terms at orders `n` and `n + 1` for [WL] `sec:cauchy-proof`. It is conditional on
+`Matching.HasLayerComparison`, including the change to physical variables for each young pair.
+
+## Implementation notes
+
+`PairPresentation.HasLayerCosts` records the layer decomposition on the common support.
+`HasLayerBounds` adds the words and the data for the two excesses of [WL] `eq:three-piece`.
+The trivial term uses a product of soft tests. On the other young terms the mixed tests
+are charged to the two runs separately before summing with the history weight.
+
+## References
+
+* Supplement `lem:matched-terms`, `eq:excess-tests`, `prop:two-run-stopping`,
+  `prop:dressed-loops-two-runs`.
+* [WL] `lem:matched-decomposition`, `eq:young-old`, `thm:lf-comparison`, `prop:stopping-shells`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+open Filter Finset MeasureTheory
+open scoped NNReal ENNReal
+
+namespace CoreLean.WilsonLoop
+
+namespace StoppingTerms
+
+variable {W W' : ℂ} {L n : ℕ} {A : StoppingTerms W L n} {B : StoppingTerms W' L (n + 1)}
+variable {i : A.expansion.Index} {i' : B.expansion.Index}
+
+/-- Local data assumed for [WL] `lem:soft-shells` and `prop:stopping-shells`. Both tests
+use the same threshold and at most `N ^ 4` positions. We assume a uniform relative error
+`e` where either argument is below the enlarged threshold, and an integrable majorant
+on each run's own positive test with integral at most `exp (2 * U)` times its term mass. -/
+def PairPresentation.HasSoftShell (p : A.PairPresentation B i i')
+    (κ U : ℝ) (N : ℕ) (e : ℝ) : Prop :=
+  ∃ (ι : Type) (s : Finset ι) (t : ℝ≥0∞) (δ : ℝ≥0) (f g : p.Ω → ι → ℝ≥0∞) (u v : p.Ω → ℝ),
+    (δ : ℝ) = e ∧ t ≠ 0 ∧ t ≠ ∞ ∧ s.card ≤ N ^ 4 ∧
+    (∀ᵐ x ∂p.μ, p.testA x = softProduct κ t (f x) s) ∧
+    (∀ᵐ x ∂p.μ, p.testB x = softProduct κ t (g x) s) ∧
+    (∀ᵐ x ∂p.μ, ∀ l ∈ s, min (f x l) (g x l) < (1 + ENNReal.ofReal κ) * t →
+      absDiff (f x l) (g x l) ≤ δ * t) ∧
+    Integrable u p.μ ∧ Integrable v p.μ ∧
+    (∀ᵐ x ∂p.μ, 0 ≤ u x ∧ (0 < p.testA x → p.restA x ≤ u x)) ∧
+    (∀ᵐ x ∂p.μ, 0 ≤ v x ∧ (0 < p.testB x → p.restB x ≤ v x)) ∧
+    (∫ x, u x ∂p.μ) ≤ Real.exp (2 * U) * A.mass i ∧
+    (∫ x, v x ∂p.μ) ≤ Real.exp (2 * U) * B.mass i'
+
+/-- The two excesses of [WL] `eq:three-piece` together fit the rate of `prop:stopping-shells`
+times the sum of the total masses, given the soft tests and majorants above. -/
+theorem PairPresentation.HasSoftShell.integral_le {p : A.PairPresentation B i i'}
+    {κ U e : ℝ} {N : ℕ} (h : p.HasSoftShell κ U N e) (hκ : 0 < κ) :
+    (∫ x, p.excess x ∂p.μ) ≤ stoppingShellRate κ U N e * (A.totalMass + B.totalMass) := by
+  obtain ⟨ι, s, t, δ, f, g, u, v, rfl, ht₀, ht, hcard, htests⟩ := h
+  obtain ⟨ha, hb, hδ, hu, hv, hu', hv', hA, hB⟩ := htests
+  refine (p.integral_excess_le_of_softProduct hκ ht₀ ht hcard f g ha hb hδ
+    u v hu hv hu' hv' hA hB).trans ?_
+  have hr : 0 ≤ stoppingShellRate κ U N δ := stoppingShellRate_nonneg hκ.le N δ.coe_nonneg
+  exact mul_le_mul (div_le_self hr (by norm_num))
+    (add_le_add (A.mass_le_totalMass i) (B.mass_le_totalMass i'))
+    (add_nonneg (A.mass_nonneg i) (B.mass_nonneg i')) hr
+
+/-- Local data assumed for the nontrivial pairs of [WL] `thm:lf-comparison`. We assume
+factorisations into soft and sharp parts and four integrable majorants with combined cost
+at most `r`. The soft changes have a common coefficient `d`. Each sharp change has its own
+allowance (expected from Supplement `eq:excess-tests` after propagation). -/
+def PairPresentation.HasMixedShell (p : A.PairPresentation B i i') (r : ℝ) : Prop :=
+  ∃ (a b f g sA sB eA eB : p.Ω → ℝ) (d : ℝ),
+    (∀ᵐ x ∂p.μ, p.testA x = a x * f x ∧ 0 ≤ a x ∧ 0 ≤ f x) ∧
+    (∀ᵐ x ∂p.μ, p.testB x = b x * g x ∧ 0 ≤ b x ∧ 0 ≤ g x) ∧
+    (∀ᵐ x ∂p.μ, (a x - b x)⁺ * f x * p.restA x ≤ d * sA x) ∧
+    (∀ᵐ x ∂p.μ, (b x - a x)⁺ * g x * p.restB x ≤ d * sB x) ∧
+    (∀ᵐ x ∂p.μ, a x * (f x - g x)⁺ * p.restA x ≤ eA x) ∧
+    (∀ᵐ x ∂p.μ, b x * (g x - f x)⁺ * p.restB x ≤ eB x) ∧
+    Integrable sA p.μ ∧ Integrable sB p.μ ∧ Integrable eA p.μ ∧ Integrable eB p.μ ∧
+    d * ((∫ x, sA x ∂p.μ) + ∫ x, sB x ∂p.μ) +
+      ((∫ x, eA x ∂p.μ) + ∫ x, eB x ∂p.μ) ≤ r
+
+/-- The assumed mixed-test estimates bound the sum of the two excess integrals in
+[WL] `eq:three-piece` by their combined allowance. -/
+theorem PairPresentation.HasMixedShell.integral_le {p : A.PairPresentation B i i'}
+    {r : ℝ} (h : p.HasMixedShell r) : (∫ x, p.excess x ∂p.μ) ≤ r := by
+  obtain ⟨a, b, f, g, sA, sB, eA, eB, d, htests⟩ := h
+  obtain ⟨ha, hb, hsA, hsB, heA, heB, hiA, hiB, hjA, hjB, hcost⟩ := htests
+  exact (p.integral_excess_le_of_mixed_tests a b f g sA sB eA eB ha hb hsA hsB heA heB
+    hiA hiB hjA hjB).trans hcost
+
+/-- The marked charges of one run are assumed nonnegative and summable on its nontrivial
+young set with the indicated mass bound (expected from [WL] `prop:large-field-weight`
+with one marked position in `thm:lf-comparison`). The extra unit in the weight absorbs
+`1 + P` in `sec:cauchy-proof`. -/
+def ComponentHistory.HasYoungCharges (H : A.ComponentHistory) (m : ℕ) (Cw : ℝ)
+    (u : A.expansion.Index → ℝ) : Prop :=
+  (∀ i, 0 ≤ u i) ∧
+  Summable ((H.youngSet m).indicator fun i ↦ H.historyWeight (Cw + 1) i * u i) ∧
+  ∑' i, (H.youngSet m).indicator (fun l ↦ H.historyWeight (Cw + 1) l * u l) i ≤ A.totalMass
+
+/-- Exponential rests, costs per layer and a remainder on the common positive tests,
+assumed here as in the proof of Supplement `prop:two-run-stopping`, `eq:stopped-density`.
+The interval starts at `K - S.intervalLength K`, with the rate of `eq:comparison-scales`. -/
+def PairPresentation.HasLayerCosts (p : A.PairPresentation B i i') (H : A.ComponentHistory)
+    (S : ComparisonScales) (K : ℕ) (c F : ℝ) (f g : p.Ω → ℝ) : Prop :=
+  ∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
+    p.restA x = Real.exp (f x) ∧ p.restB x = Real.exp (g x) ∧
+    ∃ u : Fin (n + 1) → ℝ,
+      (∀ m : Fin (n + 1), |u m| ≤ F *
+        (#((A.label i).toDomainSeq.layer m
+          ((Nat.le_of_lt_succ m.isLt).trans (A.label i).ord_le)) : ℝ) *
+        (Real.exp (-(4 * c) * (m.val - (K - S.intervalLength K) : ℕ)) +
+          (S.intervalLength K : ℝ) ^ (2 - S.aStar) + S.comparisonRate K)) ∧
+      |g x - f x - ∑ m, u m| ≤ F *
+        ((A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i) *
+        ((1 + S.intervalLength K) * S.comparisonRate K)
+
+/-- Data assumed on one young pair for [WL] `thm:lf-comparison` and `prop:stopping-shells`.
+Each word bound holds on its own tested support (expected from [WL] `lem:term-bound`).
+Only on the overlap do we assume the comparison with the constant exponent of A
+(expected from Supplement `prop:dressed-loops-two-runs` and [WL] `eq:leading-word-difference`).
+We assume measurability of the excess and require shell data according to the key. -/
+structure PairPresentation.HasLayerBounds (p : A.PairPresentation B i i') (H : A.ComponentHistory)
+    (S : ComparisonScales) (K : ℕ) (c F R C b Cw lam κ U : ℝ) (N : ℕ) (e uA vB : ℝ)
+    (z : ℂ) (f g : p.Ω → ℝ) : Prop where
+  layers : p.HasLayerCosts H S K c F f g
+  wordA_le : (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ b * H.historyWeight Cw i)
+  wordB_le : (∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ b * H.historyWeight Cw i)
+  diff_le : (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → p.testB x * p.restB x ≠ 0 →
+    ‖Complex.exp (-z) * p.wordB x - p.wordA x‖ ≤
+      R * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + lam))
+  measurable : AEStronglyMeasurable p.excess p.μ
+  soft : i = A.trivialTerm → p.HasSoftShell κ U N e
+  mixed : i ≠ A.trivialTerm → p.HasMixedShell
+    (C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
+      (1 + H.totalVolume i) * (uA + vB))
+
+/-- Local comparison data assumed on a matching of [WL] `lem:matched-decomposition`.
+For each young key, including the trivial key, we assume both weighted map laws and
+numerator identities on one measure space (expected from Supplement `def:matched-terms`,
+`lem:matched-terms` and [WL] `sec:cauchy-proof`). The charges belong to the separate runs.
+A single exponent difference `z` works for every key at this cutoff, with the bound
+expected from Supplement `prop:dressed-loops-two-runs`, `eq:loop-numbers`. -/
+def Matching.HasLayerComparison (M : A.Matching B) (H : A.ComponentHistory) (J : B.ComponentHistory)
+    (S : ComparisonScales) (K : ℕ) (c F R D C b Cw lam κ U : ℝ) (N : ℕ) (e : ℝ) : Prop :=
+  ∃ (u : A.expansion.Index → ℝ) (v : B.expansion.Index → ℝ) (z : ℂ),
+    H.HasYoungCharges (S.youngDepth K) Cw u ∧ J.HasYoungCharges (S.youngDepth K) Cw v ∧
+    ‖z‖ ≤ D * S.loopNumber K ∧
+    ∀ i, H.IsYoung (n - S.youngDepth K) i →
+      ∃ (Ω : Type) (_m : MeasurableSpace Ω) (μ : Measure Ω)
+        (a : A.WeightedPushforward i μ) (d : B.WeightedPushforward (M i) μ) (f g : Ω → ℝ),
+        (PairPresentation.ofWeightedPushforward a d).HasLayerBounds H S K c F R C b Cw lam κ U N e
+          (u i) (v (M i)) z f g
+
+/-- For all sufficiently large cutoffs, the assumed local data give the stopped comparison
+of [WL] `sec:cauchy-proof` on every history-preserving matching on shifted grids.
+The coefficients cover the layer sum of Supplement `eq:stopped-density` and restoration
+of the constant exponent of B in `prop:dressed-loops-two-runs`. The trivial shell is
+bounded separately from the weighted sum of [WL] `thm:lf-comparison`. -/
+theorem eventually_hasStoppedComparison_of_layers
+    (S : ComparisonScales) (j : ℕ) {c F R D b C Cw : ℝ}
+    (hc : 0 ≤ c) (hF : 0 ≤ F) (hD : 0 ≤ D) (hb : 0 ≤ b)
+    (hC : 2 * F ≤ C) (hR : R + 2 * D * b ≤ C) :
+    ∀ᶠ K : ℕ in atTop, ∀ {W W' : ℂ} {L n : ℕ}
+      {A : StoppingTerms W L n} {B : StoppingTerms W' L (n + 1)} {M : A.Matching B}
+      {H : A.ComponentHistory} {J : B.ComponentHistory}, n + j = K →
+      M.PreservesHistory H J → A.cubeSystem.IsShift B.cubeSystem →
+      ∀ {lam V κ U : ℝ} {N : ℕ} {e : ℝ}, 0 ≤ lam → 0 < κ →
+      (A.cubeSystem.cellNum n : ℝ) ^ 4 ≤ V →
+      M.HasLayerComparison H J S K c F R D C b Cw lam κ U N e →
+      M.HasStoppedComparison H S K c C V b Cw lam (stoppingShellRate κ U N e) := by
+  classical
+  filter_upwards [S.eventually_pair_estimate_of_layers_constSwap j (Cw := Cw) hc hF hD hb hC hR]
+    with K hpair
+  have hl : K - S.intervalLength K + S.intervalLength K = K := by
+    have := S.eight_mul_intervalLength_le K
+    omega
+  intro W W' L n A B M H J hK hM hshift lam V κ U N e hlam hκ hV h
+  obtain ⟨u, v, z, hu, hv, hz, hp⟩ := h
+  obtain ⟨hu₀, hsu, htu⟩ := hu
+  obtain ⟨hv₀, hsv, htv⟩ := hv
+  let r := C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K)
+  have hr : 0 ≤ r := mul_nonneg ((mul_nonneg zero_le_two hF).trans hC)
+    (add_nonneg (Real.exp_pos _).le (S.comparisonRate_nonneg K))
+  let σ (i : A.expansion.Index) :=
+    if i = A.trivialTerm then stoppingShellRate κ U N e * (A.totalMass + B.totalMass)
+    else r * (1 + H.totalVolume i) * (u i + v (M i))
+  -- The weighted sum excludes the trivial key. Each charge uses its own run's history.
+  have hσ (i : A.expansion.Index) (hi : i ∈ H.youngSet (S.youngDepth K)) :
+      0 ≤ σ i ∧ σ i ≤ r * (1 + H.totalVolume i) * (u i + v (M i)) := by
+    simp only [σ, ite_eq_right (H.mem_youngSet.mp hi).2]
+    exact ⟨mul_nonneg (mul_nonneg hr (add_nonneg zero_le_one (H.totalVolume_nonneg i)))
+      (add_nonneg (hu₀ i) (hv₀ _)), le_rfl⟩
+  have hsum := hM.summable_and_tsum_weight_mul_excess_le hshift (S.youngDepth K)
+    (b := Cw) hr u v σ hu₀ hv₀ hσ hsu hsv htu htv
+  refine ⟨σ, ?_, by simp [σ], hsum⟩
+  intro i hi
+  obtain ⟨Ω, m, μ, a, d, f, g, bounds⟩ := hp i hi
+  -- The shell and the layer estimate concern the same physical presentation.
+  let p := PairPresentation.ofWeightedPushforward a d
+  refine ⟨p, hpair H p _ hK hl hi f g z lam (σ i) V hlam hV hz bounds.layers
+    bounds.wordA_le bounds.wordB_le bounds.diff_le bounds.measurable ?_⟩
+  by_cases hi' : i = A.trivialTerm
+  · simpa only [σ, ite_eq_left hi'] using (bounds.soft hi').integral_le hκ
+  · simpa only [σ, ite_eq_right hi'] using (bounds.mixed hi').integral_le
+
+end StoppingTerms
+
+end CoreLean.WilsonLoop
