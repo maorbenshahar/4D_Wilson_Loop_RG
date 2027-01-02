@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.BirthComparison
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
+import CoreLean.WilsonLoop.Proof.ChangedMember
 import CoreLean.WilsonLoop.Proof.CollectionVolume
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
@@ -256,6 +257,12 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
+  -- Supplement `eq:joint-mass`, `eq:attached-distance`: the larger product, the sum with one
+  -- changed member and the distances of the tensors over the compatible families.
+  have _ := @Finset.sum_max_prod_le.{0}
+  have _ := @Finset.sum_sum_mul_prod_erase_le_mul_sum.{0, 0}
+  have _ := @Finset.sum_norm_prod_sub_prod_le_of_max.{0, 0}
+  have _ := @sum_pairedDist_multilinear_le.{0, 0, 0, 0, 0}
   trivial
 
 end CoreLean.WilsonLoop
