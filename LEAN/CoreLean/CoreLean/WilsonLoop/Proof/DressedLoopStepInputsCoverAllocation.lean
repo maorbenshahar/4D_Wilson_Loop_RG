@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpScaleSum
 import CoreLean.WilsonLoop.Proof.CoverAllocation
+import CoreLean.WilsonLoop.Proof.SquareCoverPairs
 import CoreLean.WilsonLoop.Proof.SquareRemainder
 
 /-!
@@ -26,6 +27,8 @@ of errors and tails by a summable multiple of `exp (-(x * L ^ n))` for `x ≥ 1`
 theorem exists_isFullyDressedLoop_newLoop_inputs_cover_allocation : True := by
   have _ := @ClusterGas.exists_tendsto_density_of_rootMatch.{0, 0, 0}
   have _ := @ClusterGas.exists_tendsto_sum_density_sub_of_rootMatch.{0, 0, 0, 0}
+  -- [WL] `eq:recover-step` uses the limit of `eq:allocation` for a fixed square along the covers.
+  have _ := @ClusterGas.exists_tendsto_sum_density_sub_of_coverPairs.{0, 0, 0}
   have _ := @Real.summable_exp_neg_mul_pow
   have _ := @LoopFunctional.exists_tendsto_squareValue
   trivial
