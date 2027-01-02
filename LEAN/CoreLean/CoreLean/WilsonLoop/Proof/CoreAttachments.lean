@@ -5,6 +5,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollectedCoeff
+import CoreLean.WilsonLoop.Proof.HistoryCoreRun
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -38,6 +39,17 @@ namespace CoreLean.WilsonLoop
 /-- **Bookkeeping**: the proof cites the results built for the RG induction which no stated step
 uses yet.  See the module docstring. -/
 theorem coreAttachments : True := by
+  -- [WL] `thm:densities`: select a Core run for the history, and compare the joint laws
+  -- of its measures with those of the concrete run, starting at the bare density.
+  have _ := @ZeroCouplingSetting.WLConstruction.IsCoreRun
+  have _ := @ParameterConstants.TubeSetting.isHistoryCoreRun_ofRun
+  have _ := @ParameterConstants.TubeSetting.IsMatchedRun.hasJointLaws
+  have _ := @ParameterConstants.TubeSetting.HistoryRun.IsWL.hasJointLaws_of_k_eq_zero
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.isDensity
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.hasHistory
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.coeff_eq
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.density_β_succ
+  have _ := @ParameterConstants.TubeSetting.IsHistoryCoreRun.op_eq
   have _ := @IsBaseRep.isSmoothPair_cellBox -- lem:base-smooth for prop:lower-scale-chain
   -- iterating the step needs the terms of `𝐑 F T ϱ` carried by their history sets (`StepTermHyp`),
   -- from those of `T ϱ` and the tests of `lem:box-tests` which the step leaves in them
