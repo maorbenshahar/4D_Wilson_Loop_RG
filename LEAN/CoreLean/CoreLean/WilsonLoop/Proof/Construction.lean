@@ -127,9 +127,11 @@ construction once the objects it speaks of are defined; the Lean which exists fo
      bounds `ClusterGas.norm_lineCoeff_le`, `ClusterGas.norm_meanLineCoeff_le`
      (`lem:coefficients`(i)) and `ClusterGas.norm_cornerCoeff_le` (`lem:coefficients`(ii)); for
      the line and bent-path gases as limits along the tori,
-     `StepReferenceGases.lineCoefficient_spec` and `StepReferenceGases.cornerCoefficient_spec`
-     (`lem:coefficients`(i), (ii)).  Not yet defined: the groups of the step and their values
-     `c_𝒢` at the reference data (`def:groups-of-step`, `def:dressed-loop`(iii)).
+     `StepReferenceGases.lineCoefficient_spec` and
+     `StepReferenceGases.cornerCoefficient_spec_of_rootMatch` (`lem:coefficients`(i), (ii)).
+     For gases agreeing on whole rays, `StepReferenceGases.cornerCoefficient_spec` gives
+     the same corner bound. The groups of the step and their values `c_𝒢` at the reference
+     data (`def:groups-of-step`, `def:dressed-loop`(iii)) remain to be defined.
 2. `thm:densities` (Core `thm:inductive`), through `prop:construction-admissible`: the densities of
    every history are densities of the order `n` of the Core.  Lean: nothing beyond item 1.
 3. `lem:infinite-volume` and `prop:coefficients`: the limits `β`, `β^c` exist and do not depend on
