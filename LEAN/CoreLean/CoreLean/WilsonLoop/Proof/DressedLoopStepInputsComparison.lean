@@ -46,6 +46,7 @@ import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.YoungTestCost
+import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -189,6 +190,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ
   have _ := @CubeSystem.IsShift.contractTo_map
+  -- Charge the flat 𝐑-term difference in `eq:stopped-density` to `Z_j` or `Z_{m_j}`.
+  have _ := @TermAction.norm_sum_rDomains_sub_le_local.{0, 0}
   -- The excesses of `eq:three-piece` and the comparison on the common support.
   have _ := @StoppingTerms.PairPresentation.ofMapWeighted
   have _ := @StoppingTerms.PairPresentation.aestronglyMeasurable_excess
