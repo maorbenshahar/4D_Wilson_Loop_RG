@@ -5827,6 +5827,7 @@ public import CoreLean.WilsonLoop.Proof.BoxTestComparison
 public import CoreLean.WilsonLoop.Proof.BranchPropagation
 public import CoreLean.WilsonLoop.Proof.BranchRadius
 public import CoreLean.WilsonLoop.Proof.CarriedCastLE
+public import CoreLean.WilsonLoop.Proof.CarriedConjugation
 public import CoreLean.WilsonLoop.Proof.CarriedDisc
 public import CoreLean.WilsonLoop.Proof.CarriedProduction
 public import CoreLean.WilsonLoop.Proof.CarriedRealInsertion
@@ -5885,6 +5886,7 @@ public import CoreLean.WilsonLoop.Proof.ComponentMemberEncoding
 public import CoreLean.WilsonLoop.Proof.ComponentPieces
 public import CoreLean.WilsonLoop.Proof.ConditionalBoxHaarShell
 public import CoreLean.WilsonLoop.Proof.ConditionalWord
+public import CoreLean.WilsonLoop.Proof.ConditionalWordSymmetry
 public import CoreLean.WilsonLoop.Proof.ConjugateRep
 public import CoreLean.WilsonLoop.Proof.ConstantConditions
 public import CoreLean.WilsonLoop.Proof.ConstantThresholds
@@ -6012,6 +6014,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRuns
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVertexTotals
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWordSymmetry
 public import CoreLean.WilsonLoop.Proof.DressedLoopTail
 public import CoreLean.WilsonLoop.Proof.DressedValueContinuity
 public import CoreLean.WilsonLoop.Proof.ElementaryLoops
