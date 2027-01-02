@@ -42,6 +42,7 @@ for the run of a tube on the tori of the chain `𝔗_∞` and pins the ratios an
   order `j` of these tori, and the ratio `D` of those of the orders `j + 1`
   and `j`.
 * `ParameterConstants.squareUnit`: `d = L⁴ M R_{j-1}`.
+* `ChainRun.IsFlatAtStep`: the grid and dilation tests on the word ratio for one step.
 * `RGConstruction.IsChainLoopAt`: the loops whose torus is a torus of the chain at every step.
 * `RGConstruction.IsLevelChainLoopAt`: those of them on the lattice of a level, which has more than
   two sites per side.
@@ -429,6 +430,35 @@ namespace ParameterConstants.ChainRun
 variable {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {L : ℕ} [NeZero L]
   {PC : ParameterConstants L} {tube : Tube PC.toTubeClass} {K : ℕ}
 
+/-- **The flat tests for step `j + 1` of a run** ([WL] `def:step-factor`, `eq:recover-step`).
+Read the level-`q` loop on the lattice of order `j`, finer by `L^(K - q - j)`. The grid test
+uses square sides `(m + 1) d` for large `m`, with `d = L⁴ M R_j`. The winding circuits and
+the dilations of the refined loop share one remainder `E`. The errors in the square limits
+are separate. For the construction these tests are assumed here (expected from
+`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency`
+and `lem:coefficients`). -/
+def IsFlatAtStep {n : ℕ} [NeZero n] (R : PC.ChainRun G tube K) (q j : ℕ) (C : Loop n) (π : Irrep G)
+    (c : StepCoefficients (Fin 4 × Bool)) : Prop :=
+  ∃ E : LoopFunctional,
+    (R.wordRatio π j).IsFlatOnGrid L (PC.squareUnit tube K (j + 1))
+      (L ^ (K - q - j) * n) c.stepMass c.stepCorner E ∧
+    (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n) c.stepMass c.stepCorner E
+      (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))
+
+/-- For [WL] `eq:recover-step`, restrict the assumed factorisation on squares of every
+positive side to the sampled grid. The circuit and dilation tests keep the same `E`. -/
+theorem isFlatAtStep_of_isFlatFactorisation {n : ℕ} [NeZero n]
+    (R : PC.ChainRun G tube K) (q j : ℕ)
+    (C : Loop n) (π : Irrep G) (c : StepCoefficients (Fin 4 × Bool)) (hL : 2 ≤ L)
+    (h : ∃ E : LoopFunctional,
+      (R.wordRatio π j).IsFlatFactorisation L (PC.squareUnit tube K (j + 1))
+        (L ^ (K - q - j) * n) c.stepMass c.stepCorner E ∧
+      (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n) c.stepMass c.stepCorner E
+        (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+    R.IsFlatAtStep q j C π c := by
+  obtain ⟨E, hE, hDil⟩ := h
+  exact ⟨E, hE.isFlatOnGrid hL (ParameterConstants.squareUnit_pos _ _ _), hDil⟩
+
 /-- **The step factor recovered from the words of the run** ([WL] `eq:recover-step` and the
 paragraph before it): for a loop `C` read at the level `q` and the step `j + 1`, the factor
 `e^{A(C)} lim_m D(L^m C, L^m T) (e^{A(C)})^{-L^m}` recovered (`LoopFunctional.recoveredStepFactor`)
@@ -538,35 +568,30 @@ variable {c₁ : ℝ} {L : ℕ} [NeZero L] {b : ℕ → ℝ} (F : FlowData c₁ 
   [CompactSpace G.carrier] [NeZero N] {PC : ParameterConstants L} {tube : Tube PC.toTubeClass}
   {K : ℕ} (γs : StoppingCouplingBound)
 
-/-- [WL] `eq:recover-step` for the run with `d = L⁴ M R_j`. The conditions on the sampled
-squares, circuits and dilations are assumed here, expected from
-`eq:exact-factorisation`, `thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency`
-and `lem:coefficients`. -/
+/-- Recover the step factors from the words of the run ([WL] `eq:recover-step`) on a loop
+satisfying `IsLevelChainLoopAt`. For any supplied stopping coupling bound `γs`, assume
+`q ≤ stoppingIndex tube.gbar q` and, for each
+`j < K - stoppingIndex tube.gbar q`, the sampled square limits, logarithm bounds, circuit
+and dilation tests of `ChainRun.IsFlatAtStep` (expected from `eq:exact-factorisation`,
+`thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
 theorem hasRunRecoveredStepFactorsAt_of_isFlatOnGrid
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
     (hq : q ≤ (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q) {n : ℕ} [NeZero n]
     (C : Loop n) (π : Irrep G)
     (hD : (F.rgConstructionOfSteps G γs c).IsLevelChainLoopAt tube K q n →
-      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q, ∃ E : LoopFunctional,
-        (R.wordRatio π j).IsFlatOnGrid L (PC.squareUnit tube K (j + 1))
-          (L ^ (K - q - j) * n) (c K tube.gbar (j + 1) π.character).stepMass
-          (c K tube.gbar (j + 1) π.character).stepCorner E ∧
-        (R.wordRatio π j).IsFlatOnDilations L (L ^ (K - q - j) * n)
-          (c K tube.gbar (j + 1) π.character).stepMass
-          (c K tube.gbar (j + 1) π.character).stepCorner E
-          (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
+      ∀ j < K - (F.rgConstructionOfSteps G γs c).stoppingIndex tube.gbar q,
+        R.IsFlatAtStep q j C π (c K tube.gbar (j + 1) π.character)) :
     (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π := fun hC ↦
   F.hasRecoveredStepFactorsAt_of_isFlatOnGrid G γs c _ _ hL
     (fun _ _ _ ↦ ParameterConstants.squareUnit_pos _ _ _) hq C π (hD hC)
 
-/-- **Non-vacuity of `HasRunRecoveredStepFactorsAt`** ([WL] `eq:recover-step`): if, for a loop on
-the tori of the chain at a level, at every step `j + 1 ≤ K - j_q` and for a representation
-`π` the ratios of the words of the run have the exact factorisation with the coefficients of the
-step coefficients `c K ḡ (j + 1) χ` on the torus of the step `j` and along the dilations of the loop
-(`LoopFunctional.IsFlatFactorisation`, `LoopFunctional.IsFlatOnDilations`: [WL] `thm:flat-part`,
-`prop:r-flat-part`), the RG construction of these step coefficients has the step factors recovered
-from the run by `FlowData.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid`. -/
+/-- Recover the step factors from full factorisation ([WL] `eq:recover-step`).
+For any supplied stopping coupling bound `γs`, assume `q ≤ stoppingIndex tube.gbar q`.
+For a loop satisfying `IsLevelChainLoopAt` and each
+`j < K - stoppingIndex tube.gbar q`, assume full factorisation on squares of every positive
+side and the circuit and dilation conditions (expected from `eq:exact-factorisation`,
+`thm:flat-part`, `prop:r-flat-part`, `prop:torus-consistency` and `lem:coefficients`). -/
 theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
     (c : ℕ → ℝ → ℕ → (G.carrier → ℂ) → StepCoefficients (Fin 4 × Bool))
     (R : PC.ChainRun G tube K) (hL : 2 ≤ L) {q : ℕ}
@@ -582,9 +607,8 @@ theorem hasRunRecoveredStepFactorsAt_rgConstructionOfSteps
           (c K tube.gbar (j + 1) π.character).stepCorner E
           (C.refine (L ^ (K - q - j)) (pow_pos (Nat.pos_of_ne_zero (NeZero.ne L)) _))) :
     (F.rgConstructionOfSteps G γs c).HasRunRecoveredStepFactorsAt R q C π :=
-  F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c R hL hq C π fun hC j hj ↦ by
-    obtain ⟨E, hE, hDil⟩ := hD hC j hj
-    exact ⟨E, hE.isFlatOnGrid hL (ParameterConstants.squareUnit_pos _ _ _), hDil⟩
+  F.hasRunRecoveredStepFactorsAt_of_isFlatOnGrid γs c R hL hq C π fun hC j hj ↦
+    R.isFlatAtStep_of_isFlatFactorisation q j C π _ hL (hD hC j hj)
 
 end FlowData
 
