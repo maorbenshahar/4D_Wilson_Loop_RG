@@ -40,7 +40,6 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] {γ : κ → List (Bond 
   {Λ : ℝ} {π : ∀ i, UnitaryRep G (d i)} {c : DressedLoopConstants Λ}
   {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
 
-open scoped Classical in
 /-- **Kotecký–Preiss for the groups of the step** ([WL] `eq:kp-condition`). The cube
 bound `hE` is assumed here (expected from `cor:production-bound` for the reference gas).
 By `lem:group-covering`(v) in its common-cube form, `E ≤ ρ` suffices. -/
@@ -70,9 +69,9 @@ theorem kp_gas [Fintype κ] (hF : F.IsDressed π c b a hG) (act : StepGroup hk' 
 
 /-- The cube version of the first bound of [WL] `eq:root-bound`, with the right side
 of `eq:size-bound-new`. The cube estimate `hB` is assumed here (expected from
-`thm:size-bound`), as is the comparison `hact` with the product before subtraction
-(expected from `cor:production-bound`). Vanishing on single old members is
-assumed here (expected from `sec:assembly`).
+`thm:size-bound`). We assume `hact`, the comparison with the product before subtraction
+(expected from `eq:group-sup` as in the proof of `cor:production-bound`), and `hsingle`,
+vanishing on carried groups (expected from `prop:rooted-sums`(iii) and `sec:assembly`).
 The argument works for any rate with `2 ρ ≤ (5 / 2) ν`. -/
 theorem tsum_norm_activity_mul_exp_le_of_sizeBound [Finite κ] (act : StepGroup hk' F P → ℂ)
     {ν νe R ρ : ℝ} {B : StepGroup hk' F P → ℝ} (hνe : 0 ≤ νe) (hρ : 2 * ρ ≤ 5 / 2 * ν)
@@ -98,8 +97,9 @@ theorem tsum_norm_activity_mul_exp_le_of_sizeBound [Finite κ] (act : StepGroup 
     (le_add_of_nonneg_right (mul_nonneg hνe (A.toInsertionGroup.extent_nonneg _ _)))
 
 /-- **Kotecký–Preiss at the reference charge** ([WL] `lem:root-bound`, `eq:kp-condition`).
-The hypotheses on the products and activities are assumed here (expected from
-`thm:size-bound`, `cor:production-bound` and `sec:assembly`), as in the cube estimate above.
+As in the cube estimate, we assume `hB` (expected from `thm:size-bound`), `hact` (expected
+from `eq:group-sup` in the proof of `cor:production-bound`) and `hsingle` (expected from
+`prop:rooted-sums`(iii) and `sec:assembly`).
 Smallness of the cube total is assumed here (expected from `eq:amplitude-bound` and
 `cor:production-bound`). The second factor `exp a°` comes from the KP condition itself. -/
 theorem kp_gas_of_sizeBound [Fintype κ] (hF : F.IsDressed π c b a hG)
