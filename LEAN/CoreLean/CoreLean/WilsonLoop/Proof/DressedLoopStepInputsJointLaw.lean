@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 import CoreLean.WilsonLoop.Proof.OuterReading
 import CoreLean.WilsonLoop.Proof.MatchedRun
+import CoreLean.WilsonLoop.Proof.OperationFactorBackground
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -24,7 +25,9 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 of a loop with the key, the block field and the background, key by key; the background determines
 the live data and the block field on the terms of a run, before and after the operation; the
 densities of order `0` agree. The route uses the open transport statements for the step and the
-operation. -/
+operation. Where the integrand of a term does not vanish, the products of the operation (Core
+`eq:operation-factors`) are functions of its background and its outer variables, and the outer
+variables of the terms of a run are `0`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @TermExpansion.sameKeyLaw_iff.{0, 0, 0, 0, 0, 0, 0, 0}
   have _ := @TermExpansion.isSummedLoop_iff_sameKeyLaw.{0, 0, 0, 0, 0}
@@ -66,6 +69,13 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   -- The step as a kernel on one old term.
   have _ := exists_isFullyDressedLoop_newLoop_inputs_fresh_kernel
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_route
+  -- The products of the operation from the background and the outer variables.
+  have _ := @CoreTerm.operationFactor_eq_background
+  have _ := @CoreTerm.operationGaugeFactor_eq_background
+  have _ := @CoreTerm.operationAverageFactor_eq_background
+  have _ := @RunData.operationFactor_fresh_eq_background
+  have _ := @RunData.operationFactor_run_eq_background
+  have _ := @Label.stageOuterTest_zero_eq_one_and_eq_zero
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
