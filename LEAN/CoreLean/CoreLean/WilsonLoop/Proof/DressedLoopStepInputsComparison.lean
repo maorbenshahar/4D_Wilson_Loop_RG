@@ -46,6 +46,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPhysicalWord
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.LateFirstDomains
+import CoreLean.WilsonLoop.Proof.LayerTaylorGap
 import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.MarkedYoungCharges
@@ -312,6 +313,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- Whole relic regions and two layers around the cubes of Zᵢ in `prop:two-run-stopping`.
   have _ := @Label.ConfinedRelics.inner_r_Z
   have _ := @StoppingTerms.ComponentHistory.boundary_volume_le
+  -- For the first bound of Supplement `eq:two-minima`, sum the Taylor terms after
+  -- stationarity to supply `hgap` below, given the identity and both site estimates.
+  have _ := @Label.abs_re_action_sub_le_of_taylor
   -- For the action difference in Supplement `prop:two-run-stopping`, apply the two bounds
   -- of `eq:two-minima` once the matched minima and the average of run B are identified.
   have _ := @StoppingTerms.ComponentHistory.abs_action_sub_le_of_young
