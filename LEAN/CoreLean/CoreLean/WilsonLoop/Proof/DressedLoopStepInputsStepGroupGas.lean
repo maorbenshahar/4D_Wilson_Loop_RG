@@ -20,6 +20,7 @@ clause `domains_meet` of `DressedLoopForm.IsDressed` at the next step and for `l
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_group_gas : True := by
   have _ := @StepGroup.gas.{0}
+  have _ := @StepGroup.incompatible_iff_source.{0}
   have _ := @StepGroup.isGroupFamily_image_constituents_iff.{0}
   have _ := @StepGroup.not_disjoint_domain_of_incompatible.{0}
   trivial
