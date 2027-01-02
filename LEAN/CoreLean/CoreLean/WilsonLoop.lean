@@ -6224,6 +6224,7 @@ public import CoreLean.WilsonLoop.Proof.MarkedStageOverwrite
 public import CoreLean.WilsonLoop.Proof.MarkedStageSum
 public import CoreLean.WilsonLoop.Proof.MarkedWord
 public import CoreLean.WilsonLoop.Proof.MarkedWordParity
+public import CoreLean.WilsonLoop.Proof.MatchedActionRate
 public import CoreLean.WilsonLoop.Proof.MatchedCollection
 public import CoreLean.WilsonLoop.Proof.MatchedCyclicArcs
 public import CoreLean.WilsonLoop.Proof.MatchedDescent
