@@ -5793,6 +5793,7 @@ public import CoreLean.WilsonLoop.Proof.AffineCellLifts
 public import CoreLean.WilsonLoop.Proof.AffineCellTerm
 public import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 public import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
+public import CoreLean.WilsonLoop.Proof.AlignedBoundaryReading
 public import CoreLean.WilsonLoop.Proof.AmplitudeRatio
 public import CoreLean.WilsonLoop.Proof.AnchorExtension
 public import CoreLean.WilsonLoop.Proof.ArcGroupTensor
