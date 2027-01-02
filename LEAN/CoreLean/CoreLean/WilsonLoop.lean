@@ -3539,6 +3539,7 @@ public import CoreLean.WilsonLoop.Core.SmallDomainAgreement
 public import CoreLean.WilsonLoop.Core.SmallFieldFromPinned
 public import CoreLean.WilsonLoop.Core.SmallFieldNormGauge
 public import CoreLean.WilsonLoop.Core.SmallFieldRegionComponents
+public import CoreLean.WilsonLoop.Core.SmallFieldShellNorm
 public import CoreLean.WilsonLoop.Core.SmallFieldStepValues
 public import CoreLean.WilsonLoop.Core.SmallGaugeOn
 public import CoreLean.WilsonLoop.Core.SmallLiftOfFits

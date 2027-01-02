@@ -141,12 +141,6 @@ private theorem gauge {u : Fine[S] → Matˣ} (h : HasFormRunBounds S hG W D r C
     GsD_gauge_loc_of_mem_carrier S hG W u hb hy hu 1 D (aC_ne S) f
   let v := fun x ↦ (u x)⁻¹
   have hv (x) := G.carrier.inv_mem (hu x)
-  have src (f : Fine[S] → Mat) {E : Set Fine[S]} (hs : Function.support f ⊆ E) :
-      Function.support (AdF0 v f) ⊆ E := by
-    refine Function.support_subset_iff'.2 fun z hz ↦ ?_
-    simp [AdF0, Function.support_subset_iff'.1 hs z hz, Ad]
-  have bound (f : Fine[S] → Mat) {M : ℝ} (hf : ∀ z, ‖f z‖ ≤ M) (z) :
-      ‖AdF0 v f z‖ ≤ M := (GaugeGroup.opNorm_Ad (hv z) (f z)).le.trans (hf z)
   refine ⟨?_, ?_, ?_⟩
   · refine (isUnit_ckern_DeltaAD_gauge_loc_iff_of_mem_lieCStabilizer S hG W u
       (fun x ↦ GaugeGroup.carrier_le_lieCStabilizer (hu x)) (fun x X ↦ ?_) hb hy 1 D
@@ -155,12 +149,14 @@ private theorem gauge {u : Fine[S] → Matˣ} (h : HasFormRunBounds S hG W D r C
     exact le_add_of_nonneg_right (norm_nonneg _)
   · intro w hw f M hM hs hf y hY x hx μ
     rw [← AdF1_inv u f, hgs, AdF1, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.value w hw (AdF1 v f) M hM (fun μ ↦ src _ (hs μ)) (fun μ ↦ bound _ (hf μ)) y hY x hx μ
+    exact h.value w hw (AdF1 v f) M hM (fun μ ↦ (support_AdF0_subset v _).trans (hs μ))
+      (fun μ ↦ norm_AdF0_le hv (hf μ)) y hY x hx μ
   · intro w hw t M hM hs ht y hY x hx μ
     have hinv : AdF2 u (AdF2 v t) = t := funext fun μ ↦ AdF1_inv u (t μ)
     rw [← hinv, gradUT_gauge, hgs, AdF1, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.divergence w hw (AdF2 v t) M hM (fun μ ν ↦ src _ (hs μ ν))
-      (fun μ ν ↦ bound _ (ht μ ν)) y hY x hx μ
+    exact h.divergence w hw (AdF2 v t) M hM
+      (fun μ ν ↦ (support_AdF0_subset v _).trans (hs μ ν)) (fun μ ν ↦ norm_AdF0_le hv (ht μ ν))
+      y hY x hx μ
 
 /-- The one-form bounds satisfy the conditions of the transfer in the proof of Supplement
 `prop:data-operators`. -/
