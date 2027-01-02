@@ -9,6 +9,7 @@ import CoreLean.WilsonLoop.Proof.BranchPropagation
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
 import CoreLean.WilsonLoop.Proof.ChangedMember
 import CoreLean.WilsonLoop.Proof.CollectionVolume
+import CoreLean.WilsonLoop.Proof.CutFieldExtension
 import CoreLean.WilsonLoop.Proof.CutVariationDecay
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
@@ -289,6 +290,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
   -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
   have _ := @norm_sub_le_rpow_of_local.{0, 0}
+  -- The field in the same unit, and the covariant difference of its extension by zero through the
+  -- cut for a transported pair, given the bounds on the layers and the zero strip at the cut.
+  have _ := @Scales.spacing_mul_norm_le_of_layer_decay.{0}
+  have _ := @Scales.norm_Dfw_indicator_sub_Ad_le
   -- Divide each run by its own trivial-term constant before comparing the pair
   -- in `thm:lf-comparison` and `sec:cauchy-proof`.
   have _ := @StoppingTerms.WeightedPushforward.smulMeasure
