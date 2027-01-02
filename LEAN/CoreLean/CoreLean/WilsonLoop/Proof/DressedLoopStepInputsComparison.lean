@@ -29,6 +29,7 @@ import CoreLean.WilsonLoop.Proof.HistoryMatchingUnique
 import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
+import CoreLean.WilsonLoop.Proof.LinearBianchi
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
@@ -256,6 +257,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @ZeroCouplingSetting.WLConstruction.trivialPairEstimate_historyTerms_iff
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_of_exists_matching
   have _ := @ZeroCouplingSetting.WLConstruction.hasHistoryPairEstimates_iff_exists_matching
+  -- The equation `dF = O(η²)` in the proof of Supplement `eq:cut-holder`, given the bounds on the
+  -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
+  have _ := @GField.norm_curv_exteriorDiff_le
+  have _ := @List.norm_sum_sub_one_le_of_prod_eq_one.{0}
   trivial
 
 end CoreLean.WilsonLoop
