@@ -9,7 +9,7 @@ public import CoreLean.WilsonLoop.Proof.StepCountTotals
 
 On a term with a new large-field region, a polymer vertex without members has the amplitude
 `α = c_a ρ_k` only if its polymer has no cube in the collar `𝒩_{k+1}`. Otherwise its amplitude
-is `α' = ϖ_k`. This adds the total `E'_α = C'_α ϖ_k` of `eq:collar-total` to those of
+is `α' = b_k / ε_H`. This adds the total `E'_α = C'_α α'` of `eq:collar-total` to those of
 `eq:rooted-totals`.
 
 ## Main statements
@@ -29,15 +29,27 @@ is `α' = ϖ_k`. This adds the total `E'_α = C'_α ϖ_k` of `eq:collar-total` t
 `eq:collar-total`. The set `𝒩` is arbitrary, and with `𝒩 = ∅` the amplitude `α'` does not occur.
 An activity with amplitude `α` or `α'` is at most the one with amplitude `α + α'`, and the totals
 are linear in the amplitude, so the count with one amplitude applies.
+`Cubes.rootedSumLE_collar` has the totals `E_α`, `E'_α` of the two classes separately, for an
+abstract set of polymer vertices; here they enter the rooted totals of the groups.
+
+The amplitude `ϖ` of the vertices with members is separate from `α'`. In [WL] it is
+`b_k / min(ε_H, r_α)` (`sec:count`), while `eq:collar-total` has `b_k / ε_H` for the vertices at the
+collar.
 
 The old term has no large-field regions (`hZ`), as in [WL] `sec:new-region`: the region is new at
 the step `k + 1`, and the members and occurrences are those of the flat step.
 
-The groups are those of `StepGroup`. The collar occurrences `𝒦'_v` with their charges `ξ'`, which
-are a further datum of a polymer vertex in [WL], are not part of it, nor are the exterior tensors.
-The amplitude `α'` is free, so it can include the number of centres of an exterior tensor. The
-suprema are over one arbitrary set `D` for all groups, whose points can include the outer fields;
-[WL] takes the collar space on `X_𝒢` for the group `𝒢`.
+The groups are those of `StepGroup`. The collar occurrences `𝒦'_v`, which are a further datum of a
+polymer vertex in [WL] with the charges `ξ'`, are not a separate datum of `StepGroup`. If `V` is the
+extension by zero of the activities of the term with the region (`Cubes.extendActivity`) and `V₀`
+are the reference data of the term without regions, they are among the links
+(`CubeGrid.IsVacuumBounded.hasSum_linkExpansion_of_subset`), and the count includes them.
+
+Still open for `prop:collar-count` are the exterior tensors, which are not represented in
+`StepGroup`, the suprema on the domain of each group, and the bounds of the marked activities. The
+amplitude `α'` is free, so it can include the number of centres of an exterior tensor. The suprema
+here are over one arbitrary set `D` for all groups, whose points can include the outer fields; [WL]
+takes the collar space on `X_𝒢` for the group `𝒢`.
 
 ## References
 
@@ -133,8 +145,10 @@ open Classical in
 in the proof of `prop:collar-count`). The polymer vertices without members have the amplitude `α`
 if their polymer is disjoint from `𝒩` and `α'` otherwise, those with members have `ϖ`. Their
 totals are `E_α = 2Jα`, `E'_α = 2Jα'` and `E_β = 3JKϖE`; the members and occurrences have
-`E_o`. The bound `hR` of the marked factors is assumed here (expected from `prop:marked-size`
-away from the collar and from `prop:collar-size` at it). -/
+`E_o`. The bound `hR` of the marked factors, the marked activities times the reference
+exponentials, is assumed here: for the activities it is expected from `prop:marked-size` away from
+the collar and from `prop:collar-size` at it, and the factor `e^{u #M}` pays for the exponentials
+(Core `lem:fluctuation-kp`(ii)). -/
 theorem exists_rootedTotals_collar (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ)
     (R : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
       (TermGroup C γ t.label.ord_le) → ℝ≥0∞) (u : ℝ)
@@ -164,11 +178,17 @@ include htot hτ hr h₀ hD hH
 
 open Classical in
 /-- **The count at a new region** ([WL] `prop:collar-count`, `eq:collar-count`) for the groups of
-`StepGroup`, which carry no collar occurrences. If the four totals sum to at most `ν / 2`, there
-are real products `P(𝒢)` of `eq:group-product` which satisfy the cube estimate with the bracket
-of `eq:collar-count`. The clusters are those of the vacuum activities `V x` of the present term,
-on the points `x` of `D`, and `V₀` of the reference term. The bound `hH` of the marked factors is
-assumed here (expected from `prop:marked-size` away from `𝒩` and from `prop:collar-size` at it). -/
+`StepGroup`, without exterior tensors. If the four totals sum to at most `ν / 2`, there are real
+products `P(𝒢)` of `eq:group-product` which satisfy the cube estimate with the bracket of
+`eq:collar-count`. The clusters are those of the vacuum activities `V x` at the points `x` of `D`
+and of the reference data `V₀`, on one family `P`. For the term with the region, `V x` is the
+extension by zero of its activities and `V₀` the data of the term without regions; the links then
+contain the collar occurrences.
+
+`H` is the marked activity times the reference exponential `e^{-Ψ₀(M)}`. Its bound `hH` is assumed
+here: for the activity it is expected from `prop:marked-size` away from `𝒩` and from
+`prop:collar-size` at it, and the factor `e^{u #M}`, `u = c_KP(r)`, pays for the exponential
+(Core `lem:fluctuation-kp`(ii)). -/
 theorem exists_sizeBound_collar :
     ∃ f : StepGroup hk F P → ℝ, (∀ g, 0 ≤ f g) ∧
       (∀ g Δ, g.IsMadeAt (.inr Δ) →
@@ -188,9 +208,12 @@ open Classical in
 /-- **The count at a new region with the sizes of the insertions** ([WL] `prop:collar-count`,
 `cor:production-bound`), for the groups of `StepGroup`. The products of
 `exists_sizeBound_collar` also bound the size of each insertion `Y g` after the flat subtraction.
-A group which is not split, as the groups at the collar, has the flat value `z g = 0`. The bound
-`hY` is `eq:group-sup`, assumed here, as is the bound `hH` of the marked factors (expected from
-`prop:marked-size` and `prop:collar-size`). -/
+A group which is not split, as the groups at the collar, has the flat value `z g = 0`.
+
+Assumed here are the bound `hY` of the insertions (expected from `eq:group-sup`), the bound `hU` of
+the transports along the traversals of a group, the bound `hz` of a flat value which is not zero by
+the insertion at a point of `D`, and the bound `hH` of the marked activities times the reference
+exponentials, as in `exists_sizeBound_collar`. -/
 theorem exists_sizeBound_and_prodSize_le_collar
     {W : StepGroup hk F P → Type*} [∀ g, NormedAddCommGroup (W g)] [∀ g, NormedSpace ℂ (W g)]
     {Y U : ∀ g, X → W g} {z : StepGroup hk F P → ℂ}
