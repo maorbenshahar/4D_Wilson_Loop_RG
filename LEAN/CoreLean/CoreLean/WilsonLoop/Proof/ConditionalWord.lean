@@ -498,8 +498,8 @@ of the chain with it (`ParameterConstants.IsChainTorus.pow_mul`).  So the predic
 loops on the tori of the chain at a level, the loops of [WL] `thm:main`, and is true by convention
 on the other loops.  Off the chain the recovered factor of the words `0` would be `0`.  On the
 lattice with two sites per side (`m_𝕋 + q = 0`) [WL] has no loops (`def:loop-ensemble`: a level has
-`m_𝕋 + q ≥ 1`) and claims no recovery, and the straight circuits which the recovery reads have
-period at least three (`Loop.axis`); so the condition on the period asks no less than the source.
+`m_𝕋 + q ≥ 1`) and claims no recovery; so the condition on the period asks no less than the
+source.
 
 The predicate is not vacuous: it holds for the RG construction of the step coefficients with which
 the ratios of the run factorise (`FlowData.hasRunRecoveredStepFactorsAt_rgConstructionOfSteps`),

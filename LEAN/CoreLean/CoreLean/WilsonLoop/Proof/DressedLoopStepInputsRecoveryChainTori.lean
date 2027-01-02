@@ -28,6 +28,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_chain_tori : True := b
   have _ := @add_cubeExp_add_le
   have _ := @exists_isStepSetting_of_isLevel
   have _ := @isChainLoopAt_cellNum
+  have _ := @isLevelChainLoopAt_cellNum
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
