@@ -4478,6 +4478,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunTransposeArgPairing
 public import CoreLean.WilsonLoop.Core.TwoRunTransposeBounds
 public import CoreLean.WilsonLoop.Core.TwoRunTransposeTerms
 public import CoreLean.WilsonLoop.Core.TwoRunUnitMaps
+public import CoreLean.WilsonLoop.Core.TwoRunValueDefect
 public import CoreLean.WilsonLoop.Core.TwoRunValuePairing
 public import CoreLean.WilsonLoop.Core.TwoRunWalkProducts
 public import CoreLean.WilsonLoop.Core.TwoRunWeightCutoff
