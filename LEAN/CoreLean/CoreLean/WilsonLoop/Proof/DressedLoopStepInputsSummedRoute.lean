@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.PendingReading
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
 /-!
@@ -28,6 +29,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @ChainRunSetting.IsSummedRoute.sameJointLaw
   have _ := @ChainRunSetting.isSummedShape_zero
   have _ := @summedLoopFor_of_summedDressFor
+  -- [WL] `sec:old-regions`. Supply the pending fields to bound groups on the summed route.
+  have _ := @RunData.pendingReading_eq_trivial
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
