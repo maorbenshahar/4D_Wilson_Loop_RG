@@ -45,7 +45,8 @@ open Finset Filter
 
 /-- One birth in the first two inequalities of Supplement `eq:two-run-density-operation`, which
 are assumed here. The number `x` is the discrepancy `d_{i-1}^{(b)}` before the step, or zero at
-birth, `f` is the fresh discrepancy, `A` bounds `C F_i` and `G` bounds `Y_i⁻ + e^{-(i - b₀)}`.
+birth, and `f` is the fresh discrepancy. The number `W` is `Y_i⁻ + e^{-(i - b₀)}`,
+`G` bounds `W`, and `A` bounds `C F_i`.
 The factor `1 + s` stays on the previous discrepancy, as the last step of Supplement
 `lem:young-constants` requires. -/
 theorem birth_operation_le {x f d s A G W : ℝ} (hs : 0 ≤ s) (hs' : s ≤ 1) (hA : 0 ≤ A)
@@ -93,9 +94,7 @@ theorem eventually_birthMaximum_le {r q C M : ℝ} (hr : 0 ≤ r) (hrq : r ≤ q
   let y (n : ℕ) : ℝ := if n = b then birthMaximum r b₀ d b else
     max (birthMaximum r b₀ f n) (birthMaximum r b₀ d n)
   have hdy (n : ℕ) : birthMaximum r b₀ d n ≤ y n := by
-    by_cases h : n = b
-    · simp [y, h]
-    · simp [y, h]
+    by_cases h : n = b <;> simp [y, h]
   have hy {n : ℕ} (hn : b < n) :
       y n = max (birthMaximum r b₀ f n) (birthMaximum r b₀ d n) :=
     ite_eq_right hn.ne'
