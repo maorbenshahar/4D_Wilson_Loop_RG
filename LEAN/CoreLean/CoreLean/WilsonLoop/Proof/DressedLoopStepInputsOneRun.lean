@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Core.OneRunForm
 import CoreLean.WilsonLoop.Core.OneRunScalar
 import CoreLean.WilsonLoop.Core.OneRunTransfer
 import CoreLean.WilsonLoop.Core.ResidualBounds
+import CoreLean.WilsonLoop.Core.ResidualDifference
 import CoreLean.WilsonLoop.Core.SmallFieldShellNorm
 
 /-!
@@ -13,7 +14,7 @@ import CoreLean.WilsonLoop.Core.SmallFieldShellNorm
 The uniform bounds of the scalar, data and one-form operators of a single run near a wide
 Dirichlet domain and the shell norms of the scalar and one-form propagators, which the kernel
 estimates of two runs apply to each run on the local cubes, and the gauge-fixing residual of each
-run alone.
+run alone, with the covariant difference of that of run A.
 
 ## References
 
@@ -42,7 +43,8 @@ theorem twoRunInputs_one_run_bounds : True := by
   trivial
 
 /-- The bounds of each run alone in the gauge-fixing part of Supplement `prop:form-defect`. The
-comparison of the two residuals in `eq:projection-defect-core` starts from them.
+comparison of the two residuals in `eq:projection-defect-core` starts from them. The covariant
+difference of the residual of run A is one of the bounds of `r_A` in that proof.
 
 Cited by `twoRunInputs_scalar_defect_sources`. -/
 theorem twoRunInputs_one_run_residuals : True := by
@@ -52,6 +54,8 @@ theorem twoRunInputs_one_run_residuals : True := by
   -- The oscillation of the divergence of run B over the blocks of a site of run A and its
   -- neighbours.
   have _ := @exists_hasDivergenceBounds
+  -- The bound of `a₀ D_Ũ r_A`.
+  have _ := @exists_hasResidualDifference
   trivial
 
 end CoreLean.WilsonLoop
