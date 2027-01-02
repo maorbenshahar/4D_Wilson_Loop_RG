@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Core.CubeFlatDifferences
 import CoreLean.WilsonLoop.Core.HodgeHolderInterior
+import CoreLean.WilsonLoop.Proof.CurvatureHolder
 
 /-!
 # Inputs for the curvature across the cut
@@ -20,8 +21,8 @@ public section
 namespace CoreLean.WilsonLoop
 
 /-- Inputs for the Hölder bound of the curvature across the cut, Supplement `eq:cut-holder`.
-The flat first-order equations and the local bounds on their data are assumed in the estimates
-on the covering lattice (expected from the gauge and curvature estimates in the same proof).
+The curvature estimates assume the plaquette bound and a bounded divergence form of the
+current (expected from Core `lem:glued-admissible`).
 
 Cited by `twoRunInputs_history_comparison`. -/
 theorem twoRunInputs_cut_curvature : True := by
@@ -41,6 +42,9 @@ theorem twoRunInputs_cut_curvature : True := by
   have _ := @norm_sub_le_of_hodge.{0}
   have _ := @exists_hodge_cutoff.{0}
   have _ := @exists_norm_sub_le_of_hodge_interior.{0}
+  -- Apply the estimate on a cube or on a set covered by such cubes.
+  have _ := @exists_holder_curv_of_current
+  have _ := @exists_holder_curv_of_current_on
   trivial
 
 end CoreLean.WilsonLoop
