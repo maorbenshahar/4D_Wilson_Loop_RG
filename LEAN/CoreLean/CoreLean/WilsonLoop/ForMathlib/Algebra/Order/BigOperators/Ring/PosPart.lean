@@ -42,7 +42,7 @@ theorem smul_sub_smul_eq_min_smul_add_posPart {R E : Type*} [Ring R] [LinearOrde
 /-- A one-sided bound from [WL] `eq:three-piece` for nonnegative factors in a linearly
 ordered ring. The first term keeps `f` on the right and the second keeps `a` on the left,
 as in the separation of [WL] `eq:soft-shell-bound` and Supplement `eq:excess-tests`. -/
-theorem posPart_mul_sub_mul_le {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R]
+theorem posPart_mul_sub_mul_le {R : Type*} [Ring R] [LinearOrder R] [IsOrderedRing R]
     {a b f g : R} (ha : 0 ≤ a) (hb : 0 ≤ b) (hf : 0 ≤ f) (hg : 0 ≤ g) :
     (a * f - b * g)⁺ ≤ (a - b)⁺ * f + a * (f - g)⁺ := by
   have hshared : min a b * (f - g) ≤ a * (f - g)⁺ :=

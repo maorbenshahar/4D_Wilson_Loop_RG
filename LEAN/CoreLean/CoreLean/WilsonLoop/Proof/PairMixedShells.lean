@@ -13,7 +13,7 @@ by A still contributes to the bound. The same rule applies on side B.
 
 ## Main results
 
-* `StoppingTerms.posPart_mul_sub_mul_le` separates the two differences for one run.
+* `posPart_mul_sub_mul_le` separates the two differences for one run.
 * `StoppingTerms.PairPresentation.integral_excess_le_of_mixed_tests` adds the two runs'
   bounds for one pair in [WL] `thm:lf-comparison`, before summing over histories.
 
@@ -38,13 +38,8 @@ namespace CoreLean.WilsonLoop.StoppingTerms
 
 open MeasureTheory
 
-/-- Separate a one-sided excess in [WL] `eq:three-piece` into the soft shell of
-`eq:soft-shell-bound` and the sharp excess of Supplement `eq:excess-tests`.
-The factors need only be nonnegative. -/
-theorem posPart_mul_sub_mul_le {a b f g : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hf : 0 ≤ f) (hg : 0 ≤ g) :
-    (a * f - b * g)⁺ ≤ (a - b)⁺ * f + a * (f - g)⁺ :=
-  _root_.posPart_mul_sub_mul_le ha hb hf hg
+@[deprecated (since := "2027-01-01")]
+alias posPart_mul_sub_mul_le := _root_.posPart_mul_sub_mul_le
 
 variable {W W' : ℂ} {L k r : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms W' L r}
   {i : A.expansion.Index} {j : B.expansion.Index}
@@ -85,7 +80,7 @@ theorem PairPresentation.integral_excess_le_of_mixed_tests (p : A.PairPresentati
     obtain ⟨hu', hα, hφ⟩ := hux
     obtain ⟨hv', hβ, hψ⟩ := hvx
     rw [hu', hv', one_mul]
-    refine (mul_le_mul_of_nonneg_right (posPart_mul_sub_mul_le hα hβ hφ hψ) hρx).trans ?_
+    refine (mul_le_mul_of_nonneg_right (_root_.posPart_mul_sub_mul_le hα hβ hφ hψ) hρx).trans ?_
     rw [add_mul]
     exact add_le_add hsx hex
   -- Use unit rate for the sum so the sharp terms keep their own normalization.
