@@ -38,7 +38,8 @@ public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.Schwarz
   `Complex.pairNorm_le_mul_prod_div_of_eq_zero` give the mixed Cauchy and Schwarz
   estimates with one radius per coordinate.
 * `MeasureTheory.pairNorm_integral_le` bounds the pair of integrals by the mass times `𝒩`.
-* `iSup_ofReal_pairNorm_le_pairSup` compares `pairSup` with the supremum of the pointwise norm, and
+* `iSup_ofReal_pairNorm_le_pairSup` and `pairSup_le_two_mul_iSup_ofReal_pairNorm` compare
+  `pairSup` with the supremum of the pointwise norm up to a factor of two.
   `pairSup_le_mul_add_mul` bounds it from estimates of both functions and of their difference.
 
 ## Implementation notes
@@ -138,17 +139,31 @@ variable {D D' D'' E : Type*} [NormedAddCommGroup E] {R : ℝ≥0} {s : Set D} {
     pairSup 0 s f f = ⨆ x ∈ s, ‖f x‖ₑ := by
   simp [pairSup]
 
+/-- The pointwise norm in [WL] `eq:pair-norm`, expressed in `ℝ≥0∞` for taking suprema. -/
+private theorem ofReal_pairNorm_apply (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
+    (R : ℝ≥0) (x y : E) :
+    ENNReal.ofReal (pairNorm 𝕜 R (x, y)) = max ‖x‖ₑ ‖y‖ₑ + R * ‖x - y‖ₑ := by
+  rw [pairNorm_apply, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_max,
+    ENNReal.ofReal_mul R.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm, ofReal_norm,
+    ofReal_norm]
+
 /-- The supremum of the norm `N` of the two values at one point is at most the norm `𝒩` of the two
 functions ([WL] `eq:pair-norm`). -/
 theorem iSup_ofReal_pairNorm_le_pairSup (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E] (R : ℝ≥0)
     (s : Set D) (f f' : D → E) :
     ⨆ x ∈ s, ENNReal.ofReal (pairNorm 𝕜 R (f x, f' x)) ≤ pairSup R s f f' := by
   refine iSup₂_le fun x hx ↦ ?_
-  rw [pairNorm_apply, ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_max,
-    ENNReal.ofReal_mul R.coe_nonneg, ENNReal.ofReal_coe_nnreal, ofReal_norm, ofReal_norm,
-    ofReal_norm]
+  rw [ofReal_pairNorm_apply]
   exact add_le_add (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ max ‖f x‖ₑ ‖f' x‖ₑ) x hx)
     (mul_le_mul' le_rfl (le_iSup₂ (f := fun x (_ : x ∈ s) ↦ ‖f x - f' x‖ₑ) x hx))
+
+/-- On a common set, the norm `𝒩` of [WL] `eq:pair-norm` is at most twice the supremum
+of the pointwise norm `N`. Each of the two summands of `𝒩` is bounded by that supremum. -/
+theorem pairSup_le_two_mul_iSup_ofReal_pairNorm (𝕜 : Type*) [NormedField 𝕜] [NormedSpace 𝕜 E]
+    (R : ℝ≥0) (s : Set D) (f f' : D → E) :
+    pairSup R s f f' ≤ 2 * ⨆ x ∈ s, ENNReal.ofReal (pairNorm 𝕜 R (f x, f' x)) := by
+  simp only [ofReal_pairNorm_apply, pairSup, two_mul, ENNReal.mul_iSup]
+  exact add_le_add (iSup₂_mono fun _ _ ↦ le_self_add) (iSup₂_mono fun _ _ ↦ le_add_self)
 
 /-- A linear bound of suprema which holds for two functions and for their difference holds for the
 norm `𝒩`, with the same constants ([WL] `lem:pair-norm`(iii)). -/
