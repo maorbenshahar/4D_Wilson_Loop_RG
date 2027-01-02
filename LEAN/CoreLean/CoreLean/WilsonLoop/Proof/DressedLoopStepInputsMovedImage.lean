@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Core.CoarseCorrectionGauge
 import CoreLean.WilsonLoop.Core.MovedAverageRoutes
 import CoreLean.WilsonLoop.Core.MovedImage
 import CoreLean.WilsonLoop.Core.MovedImagePair
@@ -36,6 +37,7 @@ theorem twoRunInputs_moved_image : True := by
   -- The first step of `lem:moved-readings`, the gauge transformation `σ` with
   -- `V₂ = (e^{ia₀𝐀ᶜ}V₁)^σ`, and the bound of `𝐀ᶜ - 𝐀ᴾ` in the step on the size of `𝔱_σ`.
   have _ := @MultiscaleAverages.exists_gauge_firstMovedField_of_expMul
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_coarse_correction_gauge
   -- The current comparison for one field and for the two endpoints of `eq:moved-forms`.
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_sub_current
   have _ := @Lattices.SeqDom.IsLocalShift.exists_pullForms_second_movedPair_sub
