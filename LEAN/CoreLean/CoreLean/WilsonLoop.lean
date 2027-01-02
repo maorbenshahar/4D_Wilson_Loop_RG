@@ -5920,6 +5920,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroupInsertionPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroups
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
@@ -6019,6 +6020,7 @@ public import CoreLean.WilsonLoop.Proof.GroupExtent
 public import CoreLean.WilsonLoop.Proof.GroupFactorBound
 public import CoreLean.WilsonLoop.Proof.GroupFamilyWord
 public import CoreLean.WilsonLoop.Proof.GroupInsertion
+public import CoreLean.WilsonLoop.Proof.GroupInsertionPair
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 public import CoreLean.WilsonLoop.Proof.GroupSum
 public import CoreLean.WilsonLoop.Proof.GroupTensor
