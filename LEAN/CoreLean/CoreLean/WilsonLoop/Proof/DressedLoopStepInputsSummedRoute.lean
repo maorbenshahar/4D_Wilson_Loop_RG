@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.BoundLoopForm
 import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.SummedRoute
@@ -47,6 +48,16 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   -- [WL] `prop:step-identity`, Core `lem:step-term`. The recorded terms are gauge invariant.
   have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.recorded_outerVariables
   have _ := @RunData.exists_isRunInvariant_recordedRun
+  -- [WL] `sec:old-regions`, Supplement `prop:operation-groups`(v). With pending values fixed,
+  -- preserve the anchors, transfer the form and bound its value on the support.
+  have _ := @DressedLoopForm.not_isDressed_of_insertion_ne.{0}
+  have _ := @trace_eq_of_law
+  have _ := @BoundLoopForm.admissible_eq_univ.{0, 0}
+  have _ := @FullDressedLoopForm.IsFullyDressed.isBoundDressed.{0, 0}
+  have _ := @FullDressedLoopForm.IsEndpointFormOf.isBoundFormOf.{0, 0}
+  have _ := @BoundLoopForm.IsBoundDressed.relicsOf_eq_empty.{0, 0}
+  have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
+  have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
