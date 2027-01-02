@@ -188,16 +188,15 @@ noncomputable def smulMeasure (p : A.WeightedPushforward i μ) (c : ℝ≥0) (hc
       funext x
       rw [Pi.smul_apply, smul_eq_mul, mul_left_comm (p.test x), ENNReal.ofReal_mul c.coe_nonneg,
         ENNReal.ofReal_coe_nnreal]
-    aestronglyMeasurable_word := by
-      erw [hmap]
-      exact p.aestronglyMeasurable_word.mono_ac Measure.smul_absolutelyContinuous
+    aestronglyMeasurable_word :=
+      p.aestronglyMeasurable_word.mono_ac
+        (hmap.absolutelyContinuous.trans Measure.smul_absolutelyContinuous)
     integrable_word_comp := by
       rw [hweighted]
       exact p.integrable_word_comp.smul_measure ENNReal.coe_ne_top
     numerator_eq := by
       rw [termNumerator_smulMeasure, p.numerator_eq, hweighted]
-      erw [integral_smul_measure, ENNReal.coe_toReal, Complex.real_smul]
-      rfl }
+      exact (integral_smul_nnreal_measure _ c).symm }
 
 end WeightedPushforward
 
