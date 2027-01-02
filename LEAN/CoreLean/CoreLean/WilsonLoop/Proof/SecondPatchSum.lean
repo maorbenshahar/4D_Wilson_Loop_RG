@@ -294,9 +294,10 @@ the readings of `exists_sum_patch_second_le`, the second family costs at most `B
 The bound `E_j` of the terms of order `j` is assumed here (expected from `lem:young-constants`): a
 constant times `ĝ_j^{2 a_*}` below `J` and in the strip of `m` orders below `b`, where the
 individual bounds are used, and the inherited bound `ĝ_j^{a_*} V w` from `J` on. It is asked
-uniformly in the layer `i`. From `J` on the source proves it for `n - i < H / 2` only; the layers
-`n - i ≥ H / 2`, where it uses the exterior exponential, are to be treated separately by
-`exists_sum_patch_second_le`, with `θ = 1 / 4` and `E_j = ĝ_j^{2 a_*}`.
+uniformly in the layer `i`. For `J ≤ j` below the strip the source proves it for `n - i < H / 2`
+only. The layers `n - i ≥ H / 2` are to be treated separately by `exists_sum_patch_second_le`,
+with `y = 0` on the other layers, `θ = 1 / 4` and `E_j = ĝ_j^{2 a_*}`. The source's `θ ≤ 1 / 8`
+leaves a further factor `e^{-A H / 16}`, which makes them small.
 
 As there, the cells are cubes of the grid of the domains, and `y i j q X` is the sum of the readings
 at the base points of the cube `q`, at a fixed factor at most `M⁴`. The choices of

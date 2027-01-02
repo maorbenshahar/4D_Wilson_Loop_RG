@@ -30,6 +30,8 @@ number of moves (`eq:frame-error`).
 
 * `boundaryBond_boundaryTransport`, `boundaryBond_Ad_eq_opTwist`: the two lines of
   `eq:frame-axial`.
+* `boundaryBond_eq_opTwist_of_expU` gives the second line in the plain frame from the
+  exponential of the boundary field.
 * `KeptChange.IsSmall.boundaryBond_field_one`: the second line for the field of a kept piece.
 * `boundaryBond_boundaryValue`, `boundaryBond_Ad_boundaryValue_one`: `eq:outer-two`, and the same
   bond variable after a transformation.
