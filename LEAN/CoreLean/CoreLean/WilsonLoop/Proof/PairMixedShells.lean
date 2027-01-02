@@ -1,8 +1,7 @@
 module
 
+public import CoreLean.WilsonLoop.ForMathlib.Algebra.Order.BigOperators.Ring.PosPart
 public import CoreLean.WilsonLoop.Proof.PairSoftShells
-public import CoreLean.WilsonLoop.Proof.PairExponents
-public import CoreLean.WilsonLoop.Proof.SoftShells
 
 /-!
 # Soft and sharp excesses of a matched pair
@@ -29,8 +28,8 @@ an estimate such as `CoreTerm.relative_operation_excess_le` at that stage, as in
 Supplement `prop:two-run-density-operation`.
 
 As in `PairPresentation.integral_excess_le_of_majorants`, the integral bound alone does
-not establish integrability of the excess. `PairPresentation.estimate_of_exponents`
-also requires a.e. strong measurability to deduce integrability.
+not establish integrability of the excess. `PairPresentation.estimate_of_exponents` in
+`PairExponents` also requires a.e. strong measurability to deduce integrability.
 -/
 
 @[expose] public section
@@ -44,15 +43,8 @@ open MeasureTheory
 The factors need only be nonnegative. -/
 theorem posPart_mul_sub_mul_le {a b f g : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hf : 0 ≤ f) (hg : 0 ≤ g) :
-    (a * f - b * g)⁺ ≤ (a - b)⁺ * f + a * (f - g)⁺ := by
-  refine sup_le ?_ (add_nonneg (mul_nonneg (posPart_nonneg _) hf)
-    (mul_nonneg ha (posPart_nonneg _)))
-  have h := smul_sub_smul_eq_min_smul_add_posPart a b f g
-  simp only [smul_eq_mul] at h
-  rw [h, add_comm ((a - b)⁺ * f)]
-  refine (sub_le_self _ (mul_nonneg (posPart_nonneg _) hg)).trans (add_le_add ?_ le_rfl)
-  exact (mul_le_mul_of_nonneg_left (le_posPart _) (le_min ha hb)).trans
-    (mul_le_mul_of_nonneg_right (min_le_left a b) (posPart_nonneg _))
+    (a * f - b * g)⁺ ≤ (a - b)⁺ * f + a * (f - g)⁺ :=
+  _root_.posPart_mul_sub_mul_le ha hb hf hg
 
 variable {W W' : ℂ} {L k r : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms W' L r}
   {i : A.expansion.Index} {j : B.expansion.Index}
