@@ -7,6 +7,7 @@ import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
 import CoreLean.WilsonLoop.Proof.BranchPropagation
 import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
+import CoreLean.WilsonLoop.Core.BoundaryMoveChain
 import CoreLean.WilsonLoop.Proof.ChangedMember
 import CoreLean.WilsonLoop.Proof.CollectionVolume
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
@@ -313,6 +314,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- these arguments by a fraction `D` of the radii costs `8 M D`.
   have _ := @Complex.norm_le_third_of_chain.{0}
   have _ := @Complex.norm_sub_le_eight_mul.{0, 0, 0}
+  -- The same third of the ball for the transports of Core `lem:boundary-transport` along steps.
+  have _ := @MoveConst.norm_le_third_of_steps
   -- The equation `dF = O(η²)` in the proof of Supplement `eq:cut-holder`, given the bounds on the
   -- plaquettes and on the bonds in the gauge of coordinate paths, and the second-order expansions.
   have _ := @GField.norm_curv_exteriorDiff_le
