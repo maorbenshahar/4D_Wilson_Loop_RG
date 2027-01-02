@@ -69,13 +69,13 @@ theorem RegularTermsPresentation.isExpDecay_polarisationKernel
 
 variable [CompactSpace G.carrier] {L : ℕ}
 
-/-- Core `prop:polarisation`(i) at the rate threshold of `lem:polarisation-covering`,
-as used in [WL] `prop:coefficients`(i). For fixed block data and radii, the same
-positive `A` and `δ` work for every positive term bound `E` and every presentation. -/
+/-- Core `prop:polarisation`(i) at its rate threshold `κ₁`, as used in [WL] `prop:coefficients`(i).
+For fixed block data and radii, the same positive `A` and `δ` work for every positive term bound
+`E` and every presentation. -/
 theorem exists_linear_kernel_bound [ConnectedSpace G.carrier] (hsimple : G.IsSimple)
     (R₀ : SeqDom) (P₀ : DerivedConstants G.lieInput_of_compactSpace R₀.L)
     (hP₀ : P₀.Good) (m₀ : ℕ) {a b κ : ℝ} (ha : 0 < a) (hb : 0 < b)
-    (hκ : polarisationKappa ≤ κ) :
+    (hκ : 2 ^ 9 * (6 * Real.log 2 + 1) + 2 ≤ κ) :
     ∃ A δ : ℝ, 0 < A ∧ 0 < δ ∧ ∀ {E : ℝ}, 0 < E → ∀ {j c : ℕ} [NeZero c]
       {f : (Fin 4 × Site c → LieSpace G.lieInput_of_compactSpace) → ℝ},
       RegularTermsPresentation G.lieInput_of_compactSpace R₀ P₀ m₀ a b E κ j f →
@@ -89,7 +89,7 @@ theorem exists_linear_kernel_bound [ConnectedSpace G.carrier] (hsimple : G.IsSim
   refine ⟨1 + |C|, min δ M⁻¹ / 4, by positivity, by positivity, ?_⟩
   intro E hE j c _ f r μ ν
   have hdec := r.isExpDecay_polarisationKernel G.isClosed_mats G.isConnected_carrier hsimple
-    hP₀ hpol hδ.le ha hb hE (le_polarisationKappa.trans hκ) μ ν
+    hP₀ hpol hδ.le ha hb hE hκ μ ν
   refine hdec.mono ?_ le_rfl
   rw [polC9_eq_mul, ← mul_assoc]
   have hC : C ≤ 1 + |C| := (le_abs_self C).trans (le_add_of_nonneg_left zero_le_one)
@@ -112,7 +112,7 @@ theorem ZeroCouplingSetting.exists_linear_kernel_bound_level [ConnectedSpace G.c
   obtain ⟨a, ha, hc⟩ := exists_eventually_currentPair_levelPairSetting_mem hL K.isAdmissible
   obtain ⟨A, δ, hA, hδ, hbound⟩ := exists_linear_kernel_bound hsimple
     (refSeqDom L hL K.A.three_le_L) K.P₀ K.isAdmissible.good P.e
-    (lt_min α.α₀_pos ha) (lt_min α.α₁_pos ha) K.le_κ
+    (lt_min α.α₀_pos ha) (lt_min α.α₁_pos ha) (le_polarisationKappa.trans K.le_κ)
   refine ⟨A, δ, hA, hδ, ?_⟩
   intro E hE n m j f T z hf
   exact hbound hE (P.familyPairSettingPresentation hL K.isAdmissible hM

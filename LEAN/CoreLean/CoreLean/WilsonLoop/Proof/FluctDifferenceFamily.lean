@@ -82,7 +82,8 @@ theorem IsNormalisationFamilyOn.sumCovariant [ConnectedSpace G.carrier]
 /-- The difference in [WL] `eq:beta-split` gives the logarithm of the fluctuation
 integral on one torus, up to an additive constant near zero. The regular family
 has exactly the terms of `F` and retains its bound `B`, as needed for the
-polarisation estimate in [WL] `prop:coefficients`(i).
+polarisation estimate in [WL] `prop:coefficients`(i). The two families being
+subtracted may have different bounds and decay rates.
 
 The whole regular family and its exponential identity are assumed here (expected
 from Core `thm:small-field-step`(i), (iii)). The local order-zero terms and their
@@ -91,32 +92,34 @@ the current-pair condition of `IsNormalisationFamilyOn.sumCovariant` (expected
 from Core `lem:background-terms`). The local terms with bound `B` and their
 identification with the difference are assumed here (expected from Core
 `thm:fluctuation-integral`(iii) and `eq:step-family`). -/
-theorem exists_isFamilyOf_fluct_difference [ConnectedSpace G.carrier] (hL : Odd L)
-    (P : ZeroCouplingSetting G L) (K : RegularFamilyNumbers G L) (α : RegularFamilyConstants)
-    (hM : K.A.blockThreshold ≤ L ^ P.e) {n m : ℕ} (j : Fin (n + 1)) {ρ ρ₀ : ℝ}
+theorem exists_isFamilyOf_fluct_difference [ConnectedSpace G.carrier]
+    (P : ZeroCouplingSetting G L) {P₀ : DerivedConstants G.lieInput_of_compactSpace L}
+    {A : PairSettingNumbers P₀} (hA : A.IsAdmissible) {α₀ α₁ E₁ E₂ κ₁ κ₂ κ : ℝ}
+    (hα₀ : 0 < α₀) (hα₁ : 0 < α₁)
+    (hM : A.blockThreshold ≤ L ^ P.e) {n m : ℕ} (j : Fin (n + 1)) {ρ ρ₀ : ℝ}
     (hρ : 0 < ρ) (hρ₀ : 0 < ρ₀)
     (hpair : ∀ U ∈ P.regularLevelSets ρ₀ j m, ∀ X,
       IsLocDomain (P.levelSeqDom n m j j.is_le) (j + 1) X →
         currentPair (P.levelSeqDom n m j j.is_le) G.lieInput_of_compactSpace X
           (U.toConfig.cast (P.size_eq_N0_levelSeqDom j.is_le)) ∈
-            pairSpace₂ (P.levelPairSetting K.A hM n m j j.is_le) (j + 1) X α.α₀ α.α₁)
+            pairSpace₂ (P.levelPairSetting A hM n m j j.is_le) (j + 1) X α₀ α₁)
     {g β : ℕ → ℝ} {χ : ℕ → ℝ → ℝ} {c c₀ : ℂ} {B : ℝ}
-    (T : RegularTerms (P.levelPairSetting K.A hM n m j j.is_le)
-      (j + 1) α.α₀ α.α₁ α.E₀ K.κ)
-    (Z : LocalRegularTerms (P.levelPairSetting K.A hM n m j j.is_le)
-      (j + 1) α.α₀ α.α₁ α.E₀ K.κ)
-    (F : LocalRegularTerms (P.levelPairSetting K.A hM n m j j.is_le)
-      (j + 1) α.α₀ α.α₁ B K.κ)
+    (T : RegularTerms (P.levelPairSetting A hM n m j j.is_le)
+      (j + 1) α₀ α₁ E₁ κ₁)
+    (Z : LocalRegularTerms (P.levelPairSetting A hM n m j j.is_le)
+      (j + 1) α₀ α₁ E₂ κ₂)
+    (F : LocalRegularTerms (P.levelPairSetting A hM n m j j.is_le)
+      (j + 1) α₀ α₁ B κ)
     (hf : F.E = T.E - Z.E)
     (ht : P.IsStepFamilyOn g β χ (P.regularLevelSets ρ j m) T.E c)
     (hz : P.IsNormalisationFamilyOn (P.regularLevelSets ρ j m) Z.E c₀) :
-    ∃ R : RegularTerms (P.levelPairSetting K.A hM n m j j.is_le)
-        (j + 1) α.α₀ α.α₁ B K.κ, R.E = F.E ∧
+    ∃ R : RegularTerms (P.levelPairSetting A hM n m j j.is_le)
+        (j + 1) α₀ α₁ B κ, R.E = F.E ∧
       ∃ z, IsFamilyOf (P.levelFluctFunctional g β χ n m j) R.E z := by
   -- Use subtraction for covariance only. The bound is already part of `F`.
-  have hZ := hz.sumCovariant K.isAdmissible hM hρ hρ₀ hpair
-  have hF : SumCovariant (P.levelPairSetting K.A hM n m j j.is_le)
-      (j + 1) α.α₀ α.α₁ F.E := by
+  have hZ := hz.sumCovariant hA hM hρ hρ₀ hpair
+  have hF : SumCovariant (P.levelPairSetting A hM n m j j.is_le)
+      (j + 1) α₀ α₁ F.E := by
     rw [hf, sub_eq_add_neg]
     exact T.sumCovariant.add hZ.neg
   -- The exponential identity still holds at radius `ρ`.
@@ -125,7 +128,7 @@ theorem exists_isFamilyOf_fluct_difference [ConnectedSpace G.carrier] (hL : Odd 
     rw [hf]
     exact ht.isFluctFamilyOn_sub hz
   refine ⟨F.toRegularTerms hF, rfl, ?_⟩
-  exact IsFluctFamilyOn.exists_isFamilyOf (T := F.toRegularTerms hF) hL K.isAdmissible
-    hM hρ α.α₀_pos α.α₁_pos hfl
+  exact IsFluctFamilyOn.exists_isFamilyOf (T := F.toRegularTerms hF) P.odd_L hA
+    hM hρ hα₀ hα₁ hfl
 
 end CoreLean.WilsonLoop.ZeroCouplingSetting
