@@ -31,6 +31,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
@@ -850,6 +851,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_corner_match
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_comparison
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_gases
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_square_remainder
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_cover_allocation
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_recovery_square_bound
