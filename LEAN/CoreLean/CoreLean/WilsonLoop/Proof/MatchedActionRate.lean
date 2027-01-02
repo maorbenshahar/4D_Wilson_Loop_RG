@@ -74,7 +74,9 @@ theorem eventually_abs_matched_action_sub_le
         |(-(y (l + 1) : ℂ) * action U'.toConfig).re - (-(x l : ℂ) * action U).re| ≤
           (1 + F) * C * ((A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i) *
             ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  filter_upwards [S.eventually_abs_action_sub_le hc ht ht' hb] with K hK
+  -- the bound of one action difference does not use the sign of `b`
+  have _ := hb
+  filter_upwards [S.eventually_abs_action_sub_le (b := b) hc ht ht'] with K hK
   intro 𝔠 R x hcut hslope hx l hl W W' L n N _ G A B M hshift H i U U' y ε F C hF hC
     hU' hs hεC hδ hdiff
   have hV : 0 ≤ (A.cubeSystem.cellNum n : ℝ) ^ 4 + H.totalVolume i :=
