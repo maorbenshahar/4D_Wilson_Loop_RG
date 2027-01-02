@@ -50,51 +50,6 @@ namespace CoreLean.WilsonLoop.ComparisonScales
 
 open Filter Finset
 
-/-- At the late orders in [WL] `thm:lf-comparison`, the geometric factor in
-`eq:tested-quantities` decays exponentially in the cutoff, including when `q = 0`. -/
-private theorem pow_le_exp_of_youngDepth (S : ComparisonScales) {q : ℝ}
-    (hq : 0 ≤ q) (hq' : q < 1) {j K n : ℕ} (hK : 4 * (j + 1) ≤ K)
-    (hn : K - j - S.youngDepth K - 1 ≤ n) :
-    q ^ n ≤ Real.exp (-((1 - q) / 4 * K)) := by
-  have hH := S.eight_mul_intervalLength_le K
-  have hlate : K ≤ 4 * n := by
-    unfold youngDepth at hn
-    omega
-  have hlate' : (K : ℝ) ≤ 4 * n := by exact_mod_cast hlate
-  have hqexp : q ≤ Real.exp (-(1 - q)) := by
-    simpa only [sub_sub_cancel] using Real.one_sub_le_exp_neg (1 - q)
-  calc
-    q ^ n ≤ Real.exp (-(1 - q)) ^ n := pow_le_pow_left₀ hq hqexp n
-    _ = Real.exp (n * -(1 - q)) := (Real.exp_nat_mul _ _).symm
-    _ ≤ _ := by
-      apply Real.exp_le_exp.mpr
-      linarith only [mul_le_mul_of_nonneg_left hlate' (sub_nonneg.mpr hq'.le)]
-
-/-- For the reference coupling of [WL] `eq:tube-couplings`, the logarithmic power
-in `eq:tested-quantities` is bounded by a power of a linear function of the cutoff.
-The bound holds at every order, including orders beyond the cutoff. -/
-private theorem log_ref_rpow_le_mul {L : ℕ} {C : ParameterConstants L} (R : C.TubeSetting)
-    {b p : ℝ} (hp : 0 ≤ p) (ht : R.tube.t ≤ R.K) (hb : C.bUpp ≤ b) (n : ℕ) :
-    Real.log (R.ref n ^ (-2 : ℤ)) ^ p ≤
-      (3 * (1 + Real.log (2 + b))) ^ p * (R.K : ℝ) ^ p := by
-  have hK : (1 : ℝ) ≤ R.K :=
-    Nat.one_le_cast.mpr (Nat.cast_pos.mp (R.tube.t_pos.trans_le ht))
-  have hcut : 1 + Real.log (R.K + 2) ≤ 3 * R.K := by
-    linarith only [hK, Real.log_le_sub_one_of_pos (show 0 < (R.K : ℝ) + 2 by positivity)]
-  have hlog := Real.log_nonneg (le_add_of_le_of_nonneg one_le_two C.bUpp_pos.le)
-  have hslope := Real.log_le_log (add_pos two_pos C.bUpp_pos) (add_le_add_right hb 2)
-  have hb' : 0 ≤ Real.log (2 + b) := hlog.trans hslope
-  rw [← Real.mul_rpow (by positivity) (Nat.cast_nonneg R.K)]
-  refine Real.rpow_le_rpow (zero_le_two.trans (R.two_le_log_ref n)) ?_ hp
-  calc
-    _ ≤ (1 + Real.log (2 + C.bUpp)) * (1 + Real.log (R.K + 2)) :=
-      R.log_ref_le_log_cutoff ht n
-    _ ≤ (1 + Real.log (2 + C.bUpp)) * (3 * R.K) :=
-      mul_le_mul_of_nonneg_left hcut (by positivity)
-    _ ≤ (1 + Real.log (2 + b)) * (3 * R.K) :=
-      mul_le_mul_of_nonneg_right (add_le_add_right hslope 1) (by positivity)
-    _ = _ := by rw [mul_left_comm, mul_assoc]
-
 /-- The geometric part of the test costs in [WL] `thm:lf-comparison`, summed at the
 rate of Supplement `eq:comparison-scales`. The lower bound on the test orders is
 assumed here (expected from [WL] `thm:lf-comparison` and Supplement
@@ -130,8 +85,13 @@ theorem eventually_sum_test_cost_le (S : ComparisonScales) {b p q : ℝ}
         a i * (A ^ p * (R.K : ℝ) ^ p * E) := by
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (ha i hi)
-    exact mul_le_mul (log_ref_rpow_le_mul R hp ht hb' (n i))
-      (S.pow_le_exp_of_youngDepth hq hq' hK (hn i hi)) (pow_nonneg hq _) (by positivity)
+    have hlate : R.K ≤ 4 * n i := by
+      have hH := S.eight_mul_intervalLength_le R.K
+      have hi' := hn i hi
+      unfold youngDepth at hi'
+      omega
+    exact mul_le_mul (R.log_ref_rpow_le_mul hp ht hb' (n i))
+      (pow_le_exp_neg_of_le_four_mul hq hq' hlate) (pow_nonneg hq _) (by positivity)
   -- After summation the only power of the cutoff to absorb is d + p.
   calc
     _ ≤ ∑ i ∈ s, a i * (A ^ p * (R.K : ℝ) ^ p * E) := sum_le_sum htest

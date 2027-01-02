@@ -16,6 +16,9 @@ and `w = S.comparisonRate R.K`.
 
 * `ParameterConstants.TubeSetting.log_ref_le_log_cutoff` bounds the reference logarithm by
   a multiple of `1 + log (K + 2)`.
+* `ParameterConstants.TubeSetting.log_ref_rpow_le_mul` and `pow_le_exp_neg_of_le_four_mul`
+  bound the two factors of the geometric error in [WL] `eq:tested-quantities` and
+  Supplement `eq:fresh-distance`.
 * `ParameterConstants.TubeSetting.error_le_comparisonWeight` absorbs the geometric error of
   the first comparison into the next weight.
 * `ParameterConstants.exists_collection_lag_le_log` bounds the lag `n + 1 - j` of orders in
@@ -64,6 +67,46 @@ theorem ParameterConstants.TubeSetting.log_ref_le_log_cutoff
     (one_add_log_le_mul (R.tube.upper_pos _) hb hK ?_)
   exact (R.tube.upper_le_of_t_le ht R.tube.b'_le_bUpp (Nat.sub_le R.K n)).trans
     (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right zero_le_two) (zero_le_one.trans hb))
+
+/-- For the reference coupling of [WL] `eq:tube-couplings`, the logarithmic power
+in `eq:tested-quantities` is bounded by a power of a linear function of the cutoff.
+The bound holds at every order, including orders beyond the cutoff. -/
+theorem ParameterConstants.TubeSetting.log_ref_rpow_le_mul
+    {b p : ℝ} (hp : 0 ≤ p) (ht : R.tube.t ≤ R.K) (hb : C.bUpp ≤ b) (n : ℕ) :
+    Real.log (R.ref n ^ (-2 : ℤ)) ^ p ≤
+      (3 * (1 + Real.log (2 + b))) ^ p * (R.K : ℝ) ^ p := by
+  have hK : (1 : ℝ) ≤ R.K :=
+    Nat.one_le_cast.mpr (Nat.cast_pos.mp (R.tube.t_pos.trans_le ht))
+  have hcut : 1 + Real.log (R.K + 2) ≤ 3 * R.K := by
+    linarith only [hK, Real.log_le_sub_one_of_pos (show 0 < (R.K : ℝ) + 2 by positivity)]
+  have hlog := Real.log_nonneg (le_add_of_le_of_nonneg one_le_two C.bUpp_pos.le)
+  have hslope := Real.log_le_log (add_pos two_pos C.bUpp_pos) (add_le_add_right hb 2)
+  have hb' : 0 ≤ Real.log (2 + b) := hlog.trans hslope
+  rw [← Real.mul_rpow (by positivity) (Nat.cast_nonneg R.K)]
+  refine Real.rpow_le_rpow (zero_le_two.trans (R.two_le_log_ref n)) ?_ hp
+  calc
+    _ ≤ (1 + Real.log (2 + C.bUpp)) * (1 + Real.log (R.K + 2)) :=
+      R.log_ref_le_log_cutoff ht n
+    _ ≤ (1 + Real.log (2 + C.bUpp)) * (3 * R.K) :=
+      mul_le_mul_of_nonneg_left hcut (by positivity)
+    _ ≤ (1 + Real.log (2 + b)) * (3 * R.K) :=
+      mul_le_mul_of_nonneg_right (add_le_add_right hslope 1) (by positivity)
+    _ = _ := by rw [mul_left_comm, mul_assoc]
+
+/-- The geometric factor in [WL] `eq:tested-quantities` and Supplement `eq:fresh-distance`
+decays exponentially in the cutoff for `K ≤ 4 n`, including when `q = 0`. -/
+theorem pow_le_exp_neg_of_le_four_mul {q : ℝ} (hq : 0 ≤ q) (hq' : q < 1)
+    {K n : ℕ} (hn : K ≤ 4 * n) :
+    q ^ n ≤ Real.exp (-((1 - q) / 4 * K)) := by
+  have hn' : (K : ℝ) ≤ 4 * n := by exact_mod_cast hn
+  have hqexp : q ≤ Real.exp (-(1 - q)) := by
+    simpa only [sub_sub_cancel] using Real.one_sub_le_exp_neg (1 - q)
+  calc
+    q ^ n ≤ Real.exp (-(1 - q)) ^ n := pow_le_pow_left₀ hq hqexp n
+    _ = Real.exp (n * -(1 - q)) := (Real.exp_nat_mul _ _).symm
+    _ ≤ _ := by
+      apply Real.exp_le_exp.mpr
+      linarith only [mul_le_mul_of_nonneg_left hn' (sub_nonneg.mpr hq'.le)]
 
 /-- The factor `ℓ_n^p q^n` in the additive error of Supplement `eq:first-comparison` is
 bounded by a fixed multiple of the next weight from `eq:comparison-scales`. Multiplying by
