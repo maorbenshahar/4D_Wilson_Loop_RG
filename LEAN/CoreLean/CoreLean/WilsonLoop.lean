@@ -6176,6 +6176,7 @@ public import CoreLean.WilsonLoop.Proof.FlowData
 public import CoreLean.WilsonLoop.Proof.FluctDifferenceFamily
 public import CoreLean.WilsonLoop.Proof.FluctDifferenceTerms
 public import CoreLean.WilsonLoop.Proof.FluctLevelFamilies
+public import CoreLean.WilsonLoop.Proof.FluctStepChoice
 public import CoreLean.WilsonLoop.Proof.FluctThreshold
 public import CoreLean.WilsonLoop.Proof.FourCorners
 public import CoreLean.WilsonLoop.Proof.FrameChainSetting

@@ -2,6 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.FluctDifferenceTerms
 import CoreLean.WilsonLoop.Proof.FluctLevelFamilies
+import CoreLean.WilsonLoop.Proof.FluctStepChoice
 import CoreLean.WilsonLoop.Proof.FluctThreshold
 import CoreLean.WilsonLoop.Proof.FluctDifferenceFamily
 import CoreLean.WilsonLoop.Proof.HistoryFlowData
@@ -31,6 +32,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_flow_data : True := by
   have _ := @ZeroCouplingSetting.eventually_exists_fluct_triple
   -- [WL] `prop:coefficients`(i) uses a uniform C₁₁ for the fluctuation term of the first family.
   have _ := @ZeroCouplingSetting.IsLevelStep.exists_fluctStep_le
+  -- Core `thm:small-field-step` with the same threshold bound at every level.
+  have _ := @ZeroCouplingSetting.exists_fluct_steps
   -- [WL] `eq:beta-split`, `prop:coefficients`(i). Keep the fluctuation bound on each torus.
   have _ := @ZeroCouplingSetting.exists_isFamilyOf_fluct_difference
   -- [WL] `prop:coefficients`(i) needs decay linear in the bound of the fluctuation terms.
