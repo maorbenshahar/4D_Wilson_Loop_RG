@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Core.LiftCorrectionGauge
 import CoreLean.WilsonLoop.Core.MovedAverageRoutes
 import CoreLean.WilsonLoop.Core.MovedImage
 import CoreLean.WilsonLoop.Core.MovedImagePair
@@ -31,6 +32,7 @@ theorem twoRunInputs_moved_image : True := by
   -- The transposed lift of the correction of run B against the correction of run A, near the
   -- trivial field: a flat divergence of a small tensor and a small form.
   have _ := @exists_tensor_sub_transportCorrection
+  have _ := @Lattices.SeqDom.IsLocalShift.exists_lift_correction_gauge
   -- "The patches and their gauge": the gauge in which the field is small near a cell.
   have _ := @exists_gauge_tensorPatch
   -- The first step of `lem:moved-readings`, the gauge transformation `σ` with
