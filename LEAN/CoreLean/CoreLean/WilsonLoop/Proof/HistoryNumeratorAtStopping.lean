@@ -123,7 +123,7 @@ theorem exists_eventually_hasHistoryNumeratorBounds_of_hasDensities {N : ℕ} (G
   have := hsimple.neZero
   refine (ParameterConstants.TubeSetting.exists_summedLoopFor Λstar hΛ hL).mono ?_
   rintro P T C eMc O Hc K p _ ⟨hC, hs⟩
-  refine (hs.exists_forallWLConstructionsBelow_of_holdsAtStopping T hC hΛ hL
+  refine (hs.summedLoopFor.exists_forallWLConstructionsBelow_of_holdsAtStopping T hC hΛ hL
     (fun w ↦ w.HasHistoryNumeratorBounds Λstar)
     ZeroCouplingSetting.WLConstruction.hasHistoryNumeratorBounds_of_holdsAtStopping).imp ?_
   exact fun _ h ↦ ⟨h.1, h.2.mono_left fun _ hw ↦ ⟨fun _ e ↦ e ▸ hw.1, fun _ e ↦ e ▸ hw.2⟩⟩
