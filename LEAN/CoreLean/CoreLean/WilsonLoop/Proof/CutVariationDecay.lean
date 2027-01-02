@@ -16,13 +16,15 @@ into bounds in the one unit `a_h`, also for its extension by zero through the cu
 ## Main statements
 
 * `Scales.sq_spacing_mul_norm_le_of_layer_decay`: the supremum of the derivative in the unit `a_h`.
+* `Scales.rpow_spacing_mul_norm_sub_le_of_layer_decay`: the Hölder bound for two vectors.
 * `Scales.rpow_spacing_mul_norm_indicator_sub_le`: its Hölder quotients in the unit `a_h`.
 
 ## Implementation notes
 
 The field is an arbitrary function on a metric space with a layer at each point. Its bounds on the
-layers are hypotheses (expected from the first inequality of `eq:cut-variation`). The differences
-are ordinary ones; those of the source are formed with the transports of a gauge field.
+layers are hypotheses (expected from the first inequality of `eq:cut-variation`). The indicator
+estimate uses ordinary differences. The two-vector estimate also applies to the transported
+differences of the source.
 
 ## References
 
@@ -45,8 +47,9 @@ private theorem exp_neg_le_rpow_spacing (hA : 4 * Real.log S.L ≤ A) (hD : 0 �
   exact Real.exp_neg_mul_sub_two_le_rpow (by exact_mod_cast S.L_pos) hA (by linarith)
     (by linarith) j h
 
-/-- A bound with the weight `a_j^{2 + D}` and the decay over the layers, in the unit `a_h`. -/
-private theorem rpow_spacing_mul_le (hA : 4 * Real.log S.L ≤ A) (hD : 0 ≤ D) (hD' : D ≤ 2)
+/-- Convert a bound with weight `a_j^{2 + D}` and layer decay to the unit `a_h`, as in
+Supplement `eq:cut-variation`. The bound at layer `j` is assumed here. -/
+theorem rpow_spacing_mul_le (hA : 4 * Real.log S.L ≤ A) (hD : 0 ≤ D) (hD' : D ≤ 2)
     (hK : 0 ≤ K) {j h : ℕ} {t : ℝ}
     (ht : S.spacing j ^ (2 + D) * t ≤ K * Real.exp (-(A * (h - j - 2 : ℕ)))) :
     S.spacing h ^ (2 + D) * t ≤ K * S.L ^ 8 := by
@@ -79,6 +82,49 @@ theorem sq_spacing_mul_norm_le_of_layer_decay (hA : 4 * Real.log S.L ≤ A) (hD 
         (S.spacing j ^ D / S.spacing h ^ D) := by field_simp
     _ ≤ _ := by gcongr
 
+/-- **Two vectors with layer decay** (Supplement `eq:cut-variation`). The two supremum bounds
+and, for `d < c a_{max i j}`, the local Hölder bound with the spacing and decay of the larger
+layer are assumed here (expected from the first inequality of `eq:cut-variation`). For
+`A ≥ 4 log L` and `0 ≤ D ≤ 2` they give a bound in the unit `a_h` for every `d ≥ 0`.
+One vector may already have been transported to the frame of the other. -/
+theorem rpow_spacing_mul_norm_sub_le_of_layer_decay {c d : ℝ} {h i j : ℕ} {u v : E}
+    (hA : 4 * Real.log S.L ≤ A) (hD : 0 ≤ D) (hD' : D ≤ 2)
+    (hK : 0 ≤ K) (hc : 0 < c) (hc' : c ≤ 1) (hd : 0 ≤ d)
+    (hu : S.spacing i ^ 2 * ‖u‖ ≤ K * Real.exp (-(A * (h - i - 2 : ℕ))))
+    (hv : S.spacing j ^ 2 * ‖v‖ ≤ K * Real.exp (-(A * (h - j - 2 : ℕ))))
+    (hloc : d < c * S.spacing (max i j) →
+      S.spacing (max i j) ^ (2 + D) * ‖u - v‖ ≤
+        K * Real.exp (-(A * (h - max i j - 2 : ℕ))) * d ^ D) :
+    S.spacing h ^ (2 + D) * ‖u - v‖ ≤ 2 * c ^ (-D) * S.L ^ 8 * K * d ^ D := by
+  rcases le_or_gt (c * S.spacing (max i j)) d with hfar | hnear
+  · -- At large distances the two supremum bounds suffice.
+    have hh := S.spacing_pos h
+    have hhD : 0 < S.spacing h ^ (2 + D) := Real.rpow_pos_of_pos hh _
+    set b := K * S.L ^ 8 / S.spacing h ^ (2 + D) with hb
+    have hval {k : ℕ} {w : E}
+        (hw : S.spacing k ^ 2 * ‖w‖ ≤ K * Real.exp (-(A * (h - k - 2 : ℕ)))) :
+        ‖w‖ ≤ b * S.spacing k ^ D := by
+      have h₁ := S.sq_spacing_mul_norm_le_of_layer_decay hA hD hD' hK hw
+      rw [Real.div_rpow (S.spacing_pos k).le hh.le] at h₁
+      rw [hb, Real.rpow_add hh, Real.rpow_two]
+      refine le_of_mul_le_mul_left (h₁.trans_eq ?_) (pow_pos hh 2)
+      field_simp
+    rw [S.spacing_monotone.map_max] at hfar
+    have hsub := norm_sub_le_rpow_of_mul_max_le hD hc (S.spacing_pos i).le (S.spacing_pos j).le
+      (show 0 ≤ b by positivity) (hval hu) (hval hv) hfar
+    refine (mul_le_mul_of_nonneg_left hsub hhD.le).trans_eq ?_
+    rw [hb]
+    field_simp
+  · -- Keep the factor d ^ D on the right, including when d = 0.
+    have hloc' := S.rpow_spacing_mul_le hA hD hD' (mul_nonneg hK (Real.rpow_nonneg hd D))
+      ((hloc hnear).trans_eq (mul_right_comm _ _ _))
+    have hcD := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hc hc' (neg_nonpos.mpr hD)
+    calc
+      _ ≤ K * d ^ D * S.L ^ 8 := hloc'
+      _ ≤ 2 * c ^ (-D) * (K * d ^ D * S.L ^ 8) :=
+        le_mul_of_one_le_left (by positivity) (by linarith)
+      _ = _ := by ring
+
 /-- **The derivative has the `D` modulus `C Δ` in the unit `a_h`** (Supplement `eq:cut-variation`
 and the extension by zero through the cut). Let `F` be a field on a set `Y` with the layers `j x`,
 with the bounds of the second and third terms of `eq:cut-variation`, assumed here with the constant
@@ -99,38 +145,33 @@ theorem rpow_spacing_mul_norm_indicator_sub_le [PseudoMetricSpace X] {F : X → 
     (hY : ∀ x ∈ Y, F x ≠ 0 → ∀ y ∉ Y, c * S.spacing (j x) ≤ dist x y) (x y : X) :
     S.spacing h ^ (2 + D) * ‖Y.indicator F x - Y.indicator F y‖ ≤
       2 * c ^ (-D) * S.L ^ 8 * K * dist x y ^ D := by
-  have hh := S.spacing_pos h
-  have hhD : 0 < S.spacing h ^ (2 + D) := Real.rpow_pos_of_pos hh _
-  -- the constant of both bounds, in the distances of the space
-  set b : ℝ := K * S.L ^ 8 / S.spacing h ^ (2 + D) with hb
-  have hb₀ : 0 ≤ b := by positivity
-  have hsup : ∀ x ∈ Y, ‖F x‖ ≤ b * S.spacing (j x) ^ D := fun x hx ↦ by
-    have h₁ := S.sq_spacing_mul_norm_le_of_layer_decay hA hD hD' hK (hF x hx)
-    rw [Real.div_rpow (S.spacing_pos _).le hh.le] at h₁
-    have hhD' : 0 < S.spacing h ^ D := Real.rpow_pos_of_pos hh D
-    rw [hb, Real.rpow_add hh, Real.rpow_two]
-    refine le_of_mul_le_mul_left (h₁.trans_eq ?_) (pow_pos hh 2)
-    field_simp
-  have hnear : ∀ x ∈ Y, ∀ y ∈ Y, dist x y ≤ c * S.spacing (j x) →
-      ‖F x - F y‖ ≤ b * dist x y ^ D := fun x hx y hy hxy ↦ by
-    have h₁ := S.rpow_spacing_mul_le hA hD hD'
-      (mul_nonneg hK (Real.rpow_nonneg (dist_nonneg (x := x) (y := y)) D))
-      ((hloc x hx y hy hxy).trans_eq (mul_right_comm _ _ _))
-    rw [hb, div_mul_eq_mul_div, le_div_iff₀' hhD]
-    exact h₁.trans_eq (mul_right_comm _ _ _)
-  have hglobal := norm_indicator_sub_le_rpow (a := b) hD hc (fun x _ ↦ (S.spacing_pos (j x)).le)
-    hb₀ hsup (fun x hx y hy hxy ↦ ?_) hY x y
-  · have hcD : 1 ≤ c ^ (-D) := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hc hc' (by linarith)
-    rw [max_eq_right (by nlinarith)] at hglobal
-    refine (mul_le_mul_of_nonneg_left hglobal hhD.le).trans_eq ?_
-    rw [hb]
-    field_simp
-  -- the larger of the two spacings is the one of `x` or the one of `y`
-  · rcases max_choice (S.spacing (j x)) (S.spacing (j y)) with hm | hm <;> rw [hm] at hxy
-    · exact hnear x hx y hy hxy
-    · rw [dist_comm] at hxy ⊢
-      rw [norm_sub_rev]
-      exact hnear y hy x hx hxy
+  -- Across the cut use the inside layer for both values, including the zero outside.
+  have hcross {x y : X} (hx : x ∈ Y) (hy : y ∉ Y) :
+      S.spacing h ^ (2 + D) * ‖Y.indicator F x - Y.indicator F y‖ ≤
+        2 * c ^ (-D) * S.L ^ 8 * K * dist x y ^ D := by
+    rw [Set.indicator_of_mem hx, Set.indicator_of_notMem hy]
+    refine S.rpow_spacing_mul_norm_sub_le_of_layer_decay (j := j x) hA hD hD' hK hc hc'
+      dist_nonneg (hF x hx) ?_ ?_
+    · rw [norm_zero, mul_zero]
+      positivity
+    · rw [max_self]
+      intro hnear
+      have hzero : F x = 0 := by_contra fun hn ↦ hnear.not_ge (hY x hx hn y hy)
+      rw [hzero, sub_zero, norm_zero, mul_zero]
+      positivity
+  by_cases hx : x ∈ Y <;> by_cases hy : y ∈ Y
+  · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hy]
+    refine S.rpow_spacing_mul_norm_sub_le_of_layer_decay hA hD hD' hK hc hc' dist_nonneg
+      (hF x hx) (hF y hy) ?_
+    rcases max_choice (j x) (j y) with hm | hm <;> rw [hm]
+    · exact fun hnear ↦ hloc x hx y hy hnear.le
+    · rw [norm_sub_rev, dist_comm]
+      exact fun hnear ↦ hloc y hy x hx hnear.le
+  · exact hcross hx hy
+  · rw [norm_sub_rev, dist_comm]
+    exact hcross hy hx
+  · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hy, sub_zero, norm_zero, mul_zero]
+    positivity
 
 end Scales
 
