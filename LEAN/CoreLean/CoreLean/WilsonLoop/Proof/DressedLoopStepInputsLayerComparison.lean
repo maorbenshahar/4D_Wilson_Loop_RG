@@ -1,6 +1,6 @@
 module
 
-import CoreLean.WilsonLoop.Proof.PairLayerBounds
+import CoreLean.WilsonLoop.Proof.StoppedLayerComparisons
 
 /-!
 # Layer comparison for young pairs in the two runs
@@ -16,7 +16,7 @@ namespace CoreLean.WilsonLoop
 /-- The stopped comparison from assumed layer, word and shell data for [WL]
 `thm:lf-comparison` and `prop:stopping-shells`. -/
 theorem twoRunInputs_layer_comparison : True := by
-  have _ := @StoppingTerms.eventually_hasStoppedComparison_of_layers
+  have _ := @exists_eventually_hasStoppedComparisons_of_layers
   trivial
 
 end CoreLean.WilsonLoop
