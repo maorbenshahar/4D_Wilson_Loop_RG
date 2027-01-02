@@ -15,6 +15,10 @@ the sum over the young pairs uses (`StoppingTerms.Matching.YoungPairEstimateWith
 `ComparisonScales.cauchyRate` of [WL] `eq:cauchy-sequence` times the history factor
 `e^{(C_w + 1) P}`, since `1 + P ≤ e^P`.
 
+## Main definitions
+
+* `ComparisonScales.stoppedDensityRate` is the rate in Supplement `eq:stopped-density`.
+
 ## Main statements
 
 * `StoppingTerms.ComponentHistory.one_add_totalVolume_mul_historyWeight_le`:
@@ -55,6 +59,12 @@ namespace ComparisonScales
 
 variable (S : ComparisonScales)
 
+/-- The rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of Supplement `eq:stopped-density` and [WL]
+`eq:lf-comparison`, at the cutoff `K`. -/
+def stoppedDensityRate (c : ℝ) (K : ℕ) : ℝ :=
+  Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
+    (1 + S.intervalLength K) * S.comparisonRate K
+
 /-- `(1 + H) w ≤ x^W_K`: the square `(1 + H)² w` is one of the terms of Supplement
 `eq:loop-numbers`. -/
 theorem one_add_intervalLength_mul_comparisonRate_le_loopNumber (K : ℕ) :
@@ -85,11 +95,10 @@ include hρ
 /-- The rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of the densities ([WL] `eq:lf-comparison`,
 Supplement `prop:two-run-stopping`) is at most the sequence of [WL] `eq:cauchy-sequence`. -/
 theorem densityRate_le_cauchyRate :
-    Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-      (1 + S.intervalLength K) * S.comparisonRate K ≤ S.cauchyRate c ρ K := by
+    S.stoppedDensityRate c K ≤ S.cauchyRate c ρ K := by
   have := S.one_add_intervalLength_mul_comparisonRate_le_loopNumber K
   have := pow_nonneg hρ K
-  unfold cauchyRate
+  unfold stoppedDensityRate cauchyRate
   linarith
 
 /-- The rate `e^{-cH} + w` of the summed excesses ([WL] `thm:lf-comparison`) is at most the sequence
@@ -150,9 +159,7 @@ theorem youngPairEstimateWith_of_rates (M : A.Matching B)
     (hp : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
       ∃ p : A.PairPresentation B ℓ (M ℓ), p.Estimate (D ℓ) (β ℓ) (d ℓ) (σ ℓ))
     (hD : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
-      D ℓ ≤ C * (N + H.totalVolume ℓ) * (Real.exp (-(c * S.intervalLength K)) +
-        (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-        (1 + S.intervalLength K) * S.comparisonRate K))
+      D ℓ ≤ C * (N + H.totalVolume ℓ) * S.stoppedDensityRate c K)
     (hβ : ∀ ℓ ∈ H.youngSet (S.youngDepth K), β ℓ ≤ b * H.historyWeight Cw ℓ)
     (hd : ∀ ℓ ∈ H.youngSet (S.youngDepth K),
       d ℓ ≤ C * (1 + H.totalVolume ℓ) * H.historyWeight Cw ℓ * (S.loopNumber K + ρ ^ K))

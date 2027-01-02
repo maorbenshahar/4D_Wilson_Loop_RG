@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Core.ComponentFactor
+import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.StoppedLayers
 
 /-!
@@ -13,13 +14,10 @@ low order are empty, so a cost which decays geometrically in the distance from t
 `l = K - H` is exponentially small in `H` at every layer which occurs. The number of determining
 points is at most `N_q⁴ + P`, and the sum has the rate of `eq:stopped-density`.
 
-## Main definitions
-
-* `ComparisonScales.stoppedDensityRate`: the rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of
-  Supplement `eq:stopped-density`.
-
 ## Main statements
 
+* `ComparisonScales.eventually_four_mul_le_intervalLength` gives the order conditions for each
+  fixed stopping offset `j` and all sufficiently large cutoffs.
 * `ComparisonScales.stoppedDensityRate_le_cauchyRate`: this rate is at most the sequence of [WL]
   `eq:cauchy-sequence`.
 * `StoppingTerms.ComponentHistory.le_of_layer_nonempty`: a nonempty layer `i` of a young term
@@ -37,7 +35,7 @@ hypotheses, and nothing here identifies `A` and `B` with the exponents of the de
 
 The length `H` is that of the cutoff `K`, whereas the orders of the label end at `n = K - j`. The
 condition `4 (j + 1) ≤ H` holds for all large `K` when `j` is fixed
-(`ComparisonScales.lt_intervalLength_add_one`).
+(`ComparisonScales.eventually_four_mul_le_intervalLength`).
 
 ## References
 
@@ -49,7 +47,7 @@ condition `4 (j + 1) ≤ H` holds for all large `K` when `j` is fixed
 
 noncomputable section
 
-open Finset
+open Finset Filter
 
 namespace CoreLean.WilsonLoop
 
@@ -59,11 +57,15 @@ namespace ComparisonScales
 
 variable (S : ComparisonScales)
 
-/-- The rate `e^{-cH} + H^{2 - a_*} + (1 + H) w` of Supplement `eq:stopped-density` and [WL]
-`eq:lf-comparison`, at the cutoff `K`. -/
-def stoppedDensityRate (c : ℝ) (K : ℕ) : ℝ :=
-  Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-    (1 + S.intervalLength K) * S.comparisonRate K
+/-- For the orders in Supplement `prop:two-run-stopping`, the interval length `H` of
+`def:close-densities` eventually covers four times the fixed offset `j + 1`, and the
+stopping order `n = K - j` and comparison order `l = K - H` both exist. -/
+theorem eventually_four_mul_le_intervalLength (j : ℕ) :
+    ∀ᶠ K in atTop, 4 * (j + 1) ≤ S.intervalLength K ∧
+      ∃ n l : ℕ, n + j = K ∧ l + S.intervalLength K = K := by
+  filter_upwards [S.tendsto_intervalLength.eventually_ge_atTop (4 * (j + 1))] with K hK
+  have := S.eight_mul_intervalLength_le K
+  exact ⟨hK, K - j, K - S.intervalLength K, by omega, by omega⟩
 
 /-- The rate of Supplement `eq:stopped-density` is nonnegative. -/
 theorem stoppedDensityRate_nonneg (c : ℝ) (K : ℕ) : 0 ≤ S.stoppedDensityRate c K := by
@@ -132,7 +134,7 @@ estimates which are expected from the proof of `prop:two-run-stopping`:
 Then `|B - A| ≤ 2 C (N_q⁴ + P) (e^{-cH} + H^{2 - a_*} + (1 + H) w)`. -/
 theorem abs_sub_le_stoppedDensityRate (hK : n + j = K) (hl : l + S.intervalLength K = K)
     (hj : 4 * (j + 1) ≤ S.intervalLength K) (hy : R.IsYoung (n - S.youngDepth K) k)
-    {c C A B : ℝ} (hc : 0 < c) (hC : 0 ≤ C) (u : Fin (n + 1) → ℝ)
+    {c C A B : ℝ} (hc : 0 ≤ c) (hC : 0 ≤ C) (u : Fin (n + 1) → ℝ)
     (hu : ∀ i : Fin (n + 1), |u i| ≤ C *
       (#((T.label k).toDomainSeq.layer i
         ((Nat.le_of_lt_succ i.isLt).trans (T.label k).ord_le)) : ℝ) *
@@ -158,7 +160,7 @@ theorem abs_sub_le_stoppedDensityRate (hK : n + j = K) (hl : l + S.intervalLengt
     · have hH := R.le_of_layer_nonempty S hK hl hy (Nat.le_of_lt_succ i.isLt) h
       rw [mul_right_comm C r]
       exact mul_le_mul_of_nonneg_left
-        (S.pointCost_le_stoppedDensityRate hc.le (by omega)) (by positivity)
+        (S.pointCost_le_stoppedDensityRate hc (by omega)) (by positivity)
   have hsum : |∑ i, u i| ≤ C * r * V :=
     calc |∑ i, u i| ≤ ∑ i, |u i| := abs_sum_le_sum_abs _ _
       _ ≤ _ := sum_le_sum fun i _ ↦ hlayer i
