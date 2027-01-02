@@ -644,6 +644,7 @@ public import CoreLean.WilsonLoop.Core.CentreComparison
 public import CoreLean.WilsonLoop.Core.CentreContinuation
 public import CoreLean.WilsonLoop.Core.CentreCurrent
 public import CoreLean.WilsonLoop.Core.CentreCurrentHold
+public import CoreLean.WilsonLoop.Core.CentreFlowForm
 public import CoreLean.WilsonLoop.Core.CentreOuterCover
 public import CoreLean.WilsonLoop.Core.CentreOuterFamily
 public import CoreLean.WilsonLoop.Core.CentreOuterHolder
@@ -2829,6 +2830,7 @@ public import CoreLean.WilsonLoop.Core.OperationPlainChain
 public import CoreLean.WilsonLoop.Core.OperationPlainComparison
 public import CoreLean.WilsonLoop.Core.OperationPlainInputs
 public import CoreLean.WilsonLoop.Core.OperationPlaquetteLayers
+public import CoreLean.WilsonLoop.Core.OperationPointCharts
 public import CoreLean.WilsonLoop.Core.OperationPointData
 public import CoreLean.WilsonLoop.Core.OperationPointFamily
 public import CoreLean.WilsonLoop.Core.OperationReadField
@@ -2838,6 +2840,7 @@ public import CoreLean.WilsonLoop.Core.OperationReading
 public import CoreLean.WilsonLoop.Core.OperationRealFrames
 public import CoreLean.WilsonLoop.Core.OperationRealThirdForm
 public import CoreLean.WilsonLoop.Core.OperationRelicSupport
+public import CoreLean.WilsonLoop.Core.OperationRowPoint
 public import CoreLean.WilsonLoop.Core.OperationSecondArgument
 public import CoreLean.WilsonLoop.Core.OperationSecondCentre
 public import CoreLean.WilsonLoop.Core.OperationSecondCharts
@@ -2895,11 +2898,14 @@ public import CoreLean.WilsonLoop.Core.OuterLayerBonds
 public import CoreLean.WilsonLoop.Core.OuterNearSource
 public import CoreLean.WilsonLoop.Core.OuterOperationArgument
 public import CoreLean.WilsonLoop.Core.OuterOperationBase
+public import CoreLean.WilsonLoop.Core.OuterOperationCall
 public import CoreLean.WilsonLoop.Core.OuterOperationCentres
 public import CoreLean.WilsonLoop.Core.OuterOperationCharts
 public import CoreLean.WilsonLoop.Core.OuterOperationCollars
 public import CoreLean.WilsonLoop.Core.OuterOperationComparison
 public import CoreLean.WilsonLoop.Core.OuterOperationExcess
+public import CoreLean.WilsonLoop.Core.OuterOperationFamily
+public import CoreLean.WilsonLoop.Core.OuterOperationForm
 public import CoreLean.WilsonLoop.Core.OuterOperationGeometry
 public import CoreLean.WilsonLoop.Core.OuterOperationLinks
 public import CoreLean.WilsonLoop.Core.OuterOperationLocal
