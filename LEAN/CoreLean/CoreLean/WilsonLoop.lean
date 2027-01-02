@@ -1320,6 +1320,7 @@ public import CoreLean.WilsonLoop.Core.DirichletOperatorInverse
 public import CoreLean.WilsonLoop.Core.DirichletTorus
 public import CoreLean.WilsonLoop.Core.DivergenceBounds
 public import CoreLean.WilsonLoop.Core.DivergenceDefect
+public import CoreLean.WilsonLoop.Core.DivergenceErrorSources
 public import CoreLean.WilsonLoop.Core.DivergenceForm
 public import CoreLean.WilsonLoop.Core.DivergenceFormsAffine
 public import CoreLean.WilsonLoop.Core.DivergenceFormsCongr
@@ -1680,6 +1681,7 @@ public import CoreLean.WilsonLoop.Core.GaugeFixingBridge
 public import CoreLean.WilsonLoop.Core.GaugeFixingContinuity
 public import CoreLean.WilsonLoop.Core.GaugeFixingDefect
 public import CoreLean.WilsonLoop.Core.GaugeFixingLink
+public import CoreLean.WilsonLoop.Core.GaugeFixingSources
 public import CoreLean.WilsonLoop.Core.GaugeFixingTermLocality
 public import CoreLean.WilsonLoop.Core.GaugeFixingThirdOrder
 public import CoreLean.WilsonLoop.Core.GaugeFixingWeight
@@ -4511,6 +4513,7 @@ public import CoreLean.WilsonLoop.Core.TwoRunQuadraticRows
 public import CoreLean.WilsonLoop.Core.TwoRunQuadraticSingle
 public import CoreLean.WilsonLoop.Core.TwoRunRemainderAbstract
 public import CoreLean.WilsonLoop.Core.TwoRunResidualBound
+public import CoreLean.WilsonLoop.Core.TwoRunResidualBounds
 public import CoreLean.WilsonLoop.Core.TwoRunResidualData
 public import CoreLean.WilsonLoop.Core.TwoRunResidualIdentification
 public import CoreLean.WilsonLoop.Core.TwoRunResidualTerms
