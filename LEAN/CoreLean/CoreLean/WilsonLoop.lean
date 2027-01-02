@@ -6302,6 +6302,7 @@ public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters
 public import CoreLean.WilsonLoop.Proof.SharedScales
+public import CoreLean.WilsonLoop.Proof.ShiftedCollection
 public import CoreLean.WilsonLoop.Proof.ShiftedRegionHistory
 public import CoreLean.WilsonLoop.Proof.SingleLoopFlatValue
 public import CoreLean.WilsonLoop.Proof.SingleLoopObservable
