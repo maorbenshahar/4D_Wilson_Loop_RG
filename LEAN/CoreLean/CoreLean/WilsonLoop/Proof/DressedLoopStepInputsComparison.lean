@@ -286,6 +286,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
   -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
   have _ := @norm_sub_le_rpow_of_local.{0, 0}
+  have _ := @holderWith_of_local_norm_sub_le.{0, 0}
   -- Divide each run by its own trivial-term constant before comparing the pair
   -- in `thm:lf-comparison` and `sec:cauchy-proof`.
   have _ := @StoppingTerms.WeightedPushforward.smulMeasure
