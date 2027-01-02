@@ -81,29 +81,47 @@ theorem nextLoop_freshLoop (n : ℕ) (hn : n < S.k)
         (historyCoeff β x n) := rfl
 
 /-- The loop carried to order `n + 1` is the image of that at `n` ([WL] `eq:carried-step`). -/
-theorem carriedLoop_succ' (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W)
+theorem carriedLoop_succ_eq_nextLoop_freshLoop
+    (W : GField G (S.cubeSystem.cellNum 0) → ℂ) (hW : Measurable W)
     (n : ℕ) (hn : n < S.k) :
     S.carriedLoop 𝔇 β x W hW (n + 1) hn =
       S.nextLoop 𝔇 β x n hn (S.freshLoop 𝔇 β x n hn (S.carriedLoop 𝔇 β x W hW n hn.le)) := rfl
 
-/-- **Transport through the step on the raw run.** Assumed here for the induction of [WL]
-`sec:assembly`. The kernel from Core `thm:step-density`, `lem:step-term` and `lem:step-gluing`
-must factor through the retained key, the block field and the background. -/
+@[deprecated (since := "2027-01-01")]
+alias carriedLoop_succ' := carriedLoop_succ_eq_nextLoop_freshLoop
+
+/-- **Transport through the step on the current raw run.** Assumed here for [WL] `sec:assembly`
+and Supplement `prop:ensemble-operation`(ii), expected from Core `thm:step-density`,
+`lem:step-term` and `lem:step-gluing`.
+
+The run records the collar field `A'^out` as zero and has trivial pending data (`Pending = PUnit`).
+These coordinates therefore supply no further information to the step tests. This is why the
+kernel is expected to factor through the retained key, block field `V` and background `U`.
+In general the next step and the operation of Core `thm:r-operation` may read more than
+`(key, V, U)`. When the run records the actual collar field, restate this transport with
+observables `(V, U, A'^out, pending)`. -/
 theorem exists_transports_fresh (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ K, (S.markedHistory 𝔇 β x n hn.le).Transports (S.markedFresh 𝔇 β x n hn)
       (S.freshLoop 𝔇 β x n hn) K := by
+  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
-/-- **Transport through the operation on the raw run.** Assumed here for Supplement
-`prop:ensemble-operation`(ii). The kernel from Core `thm:r-operation` and `lem:operation-seeds`
-must factor through the fresh key, the block field and the background. -/
+/-- **Transport through the operation on the current raw run.** Assumed here for Supplement
+`prop:ensemble-operation`(ii), expected from Core `thm:r-operation` and `lem:operation-seeds`.
+
+In the current implementation of Core `thm:step-density`, the fresh terms record `A'^out = 0`
+and have trivial pending data (`Pending = PUnit`). The collar tests thus read a fixed field, so the
+kernel is expected to factor through the fresh key, block field `V` and background `U`.
+The actual collar field is a separate coordinate that `(key, V, U)` need not determine.
+When the run records it, restate this transport with observables `(V, U, A'^out, pending)`. -/
 theorem exists_transports_next (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ K, (S.markedFresh 𝔇 β x n hn).Transports (S.markedHistory 𝔇 β x (n + 1) hn)
       (S.nextLoop 𝔇 β x n hn) K := by
+  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   sorry
 
 end TubeSetting
@@ -257,7 +275,21 @@ theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
     (ChainRunSetting.IsSummedRoute.sameJointLaw Z hZ.isLevel.le E hv n hn).symm hF⟩
 
 /-- The existence of dressed routes with uniform constants is assumed here, expected from
-[WL] `thm:inductive-step`, `sec:assembly` and Supplement `prop:ensemble-operation`(ii). -/
+[WL] `thm:inductive-step`, `cor:dressed-every-step`, `sec:assembly` and Supplement
+`prop:ensemble-operation`(ii).
+
+Given the two transports, this is equivalent to the former statement of `exists_summedLoopFor`.
+`ChainRunSetting.IsSummedRoute.sameJointLaw` proves the induction on laws used in
+`summedLoopFor_of_summedDressFor`. Conversely, take the carried loop at zero and choose a
+summed witness at each positive order. Transport of equal laws then gives the collection
+condition at each step.
+
+`ChainRunSetting.IsSummedShape` still requires the old dressed class on every term. It has
+no pending argument and requires insertion covariance under every gauge transformation.
+The [WL] forms on terms with second-class components fail this requirement. With pending
+variables held fixed, covariance requires fixing the anchors ([WL] `sec:old-regions`,
+Supplement `prop:operation-groups`(v)). This leaves open the possibility of other forms
+with the same law. -/
 theorem exists_summedDressFor [ConnectedSpace G.carrier]
     (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
     ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
