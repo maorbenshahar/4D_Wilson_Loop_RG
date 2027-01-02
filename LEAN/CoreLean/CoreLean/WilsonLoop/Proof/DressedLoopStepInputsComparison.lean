@@ -28,6 +28,7 @@ import CoreLean.WilsonLoop.Proof.HistoryPairRates
 import CoreLean.WilsonLoop.Proof.HistoryTermBound
 import CoreLean.WilsonLoop.Proof.HistoryTrivialPair
 import CoreLean.WilsonLoop.Proof.MarkedPairRates
+import CoreLean.WilsonLoop.Proof.MatchedCollection
 import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 import CoreLean.WilsonLoop.Proof.ShiftedCollection
@@ -177,6 +178,10 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @DensityCouplings.neg_action_sub_counterterms
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
+  -- In Supplement `eq:stopped-density`, pair the uncollected domains at each shared
+  -- positive order before subtracting the flat readings.
+  have _ := @TermAction.mem_rDomains_succ_iff.{0, 0}
+  have _ := @StoppingTerms.Matching.sum_rDomains_succ_sub.{0, 0, 0}
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ
