@@ -45,9 +45,9 @@ private theorem eventually_stopped_coupling_le {t : ℝ} (ht : 0 ≤ t) (ht' : t
     ∀ᶠ K : ℕ in atTop, ∀ l : ℕ, l + S.intervalLength K = K →
       S.logFactor K * (l + 2) * t ^ (l + 1) + ((K : ℝ) - l) * S.comparisonRate K ≤
         (1 + S.intervalLength K) * S.comparisonRate K := by
-  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_of_nonneg ht ht'] with K hK l hl
+  filter_upwards [S.eventually_logFactor_mul_succ_pow_le_comparisonRate ht ht'] with K hK l hl
   have hH := S.eight_mul_intervalLength_le K
-  have hgeom := hK l (by omega) (by omega)
+  have hgeom := hK l (by omega)
   have hdist : (K : ℝ) - l = S.intervalLength K := by
     rw [sub_eq_iff_eq_add', ← Nat.cast_add, hl]
   rw [hdist, add_mul, one_mul]
@@ -55,7 +55,7 @@ private theorem eventually_stopped_coupling_le {t : ℝ} (ht : 0 ≤ t) (ht' : t
 
 /-- For the action difference in Supplement `prop:two-run-stopping`, the tube bound of
 [WL] `eq:tube-couplings` absorbs the inverse square at any order into the exponential decay. -/
-private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) :
+private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) :
     ∀ᶠ K : ℕ in atTop, ∀ {𝔠 : TubeClass} (R : Tube 𝔠) {x : ℕ → ℝ},
       R.t ≤ K → R.b' ≤ b → R.IsHistory K K x →
       ∀ l ≤ K, |x l| * Real.exp (-c * K) ≤ S.comparisonRate K := by
@@ -65,8 +65,7 @@ private theorem eventually_history_mul_exp_le {c b : ℝ} (hc : 0 < c) (hb : 0 �
   have hupper : |x l| ≤ (2 + b) * K := by
     rw [abs_of_pos (hx.pos hl)]
     exact (hx.le_upper l hl).trans (R.upper_le_of_t_le ht hb' (Nat.sub_le K l))
-  exact (mul_le_mul hupper le_rfl (Real.exp_pos _).le
-    (mul_nonneg (add_nonneg zero_le_two hb) K.cast_nonneg)).trans hK
+  exact (mul_le_mul_of_nonneg_right hupper (Real.exp_pos _).le).trans hK
 
 /-- The action contribution to Supplement `eq:stopped-density` at `l = K - H`.
 The bound on the difference of inverse squares is assumed here (expected from [WL]
@@ -85,7 +84,10 @@ theorem eventually_abs_action_sub_le {c t b : ℝ}
       |A'| ≤ C * V → |A' - A| ≤ C * Real.exp (-c * K) * V →
       |y * A' - x l * A| ≤
         (1 + B) * C * V * ((1 + S.intervalLength K) * S.comparisonRate K) := by
-  filter_upwards [S.eventually_stopped_coupling_le ht ht', S.eventually_history_mul_exp_le hc hb]
+  -- Keep the named hypothesis for callers. The history estimate no longer needs it.
+  have _ := hb
+  filter_upwards [S.eventually_stopped_coupling_le ht ht',
+    S.eventually_history_mul_exp_le (b := b) hc]
     with K hcoupling hhistory 𝔠 R x hcut hslope hx l hl A A' y B C V hB hC hV hδ hA' hdiff
   set r := (1 + S.intervalLength K) * S.comparisonRate K
   have hw : S.comparisonRate K ≤ r :=
