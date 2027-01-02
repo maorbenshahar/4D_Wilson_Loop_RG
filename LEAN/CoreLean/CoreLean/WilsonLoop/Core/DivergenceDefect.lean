@@ -446,15 +446,15 @@ theorem exists_hasDivergenceDefect_of_margin (N h : ℕ) [NeZero N] (hh : 4 ≤ 
 end Lattices.SeqDom.IsLocalShift
 
 /-- The divergence estimate on the local cubes of Supplement `prop:form-defect`.
-The constant can be chosen independently of the Hölder exponent and the rate. -/
+The constant precedes the Hölder exponent and the rate. -/
 theorem exists_hasDivergenceDefect [NeZero N] (G : GaugeGroup N) (L : ℕ)
     (hodd : Odd L) (hL : 28 ≤ L) :
-    ∃ (m₀ e₀ d₀ : ℕ) (α : ℝ), 0 < α ∧ ∀ β ∈ Set.Ioo (0 : ℝ) 1, ∃ C : ℝ, 0 < C ∧
+    ∃ (m₀ e₀ d₀ : ℕ) (α C : ℝ), 0 < α ∧ 0 < C ∧ ∀ β ∈ Set.Ioo (0 : ℝ) 1,
       ∀ δ : ℝ, 0 < δ → OnLocalCubes G L (m₀ + 1) e₀ d₀ α δ fun b t U _ ↦ b ≤ 4 →
         t.HasDivergenceDefect U β C := by
   obtain ⟨α, C, hα, hC, H⟩ :=
     Lattices.SeqDom.IsLocalShift.exists_hasDivergenceDefect_of_margin N ((L - 1) / 2) (by omega)
-  refine ⟨0, 0, 0, α, hα, fun β hβ ↦ ⟨C, hC, fun _ _ ↦ ?_⟩⟩
+  refine ⟨0, 0, 0, α, C, hα, hC, fun β hβ _ _ ↦ ?_⟩
   intro S hSL s e m b hme heM j hj hj₀ c U _ _ _ _ _ _ hs _ _
   subst hSL
   have hsep : S.L ≤ S.L ^ (e - m) * S.L ^ m := by
