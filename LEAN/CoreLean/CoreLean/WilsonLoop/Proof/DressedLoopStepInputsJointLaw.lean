@@ -4,6 +4,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
+import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 
 /-!
 # Inputs of the summed loop — Supplement `prop:ensemble-operation`
@@ -39,6 +40,9 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   have _ := @RunData.backgroundHasData_fresh
   have _ := @backgroundHasData_historyDensity_of_lt
   have _ := @backgroundHasData_historyDensity_of_isTestedOperationNumbers
+  -- [WL] `eq:flat-value-ratio`. Flat terms over one block field share a key and a background.
+  have _ := @RunData.retainedKey_eq_of_label_eq_top
+  have _ := @ChainRunSetting.backgroundField_flatField_eq_of_flatIndex
   -- The start of the two runs.
   have _ := @key_markedHistory
   have _ := @density_markedHistory

@@ -6238,6 +6238,7 @@ public import CoreLean.WilsonLoop.Proof.RestoredBirthSum
 public import CoreLean.WilsonLoop.Proof.RetainedEndpoints
 public import CoreLean.WilsonLoop.Proof.RetainedHistoryKey
 public import CoreLean.WilsonLoop.Proof.RetainedMarks
+public import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 public import CoreLean.WilsonLoop.Proof.RootComparison
 public import CoreLean.WilsonLoop.Proof.RootedProductionNumbers
 public import CoreLean.WilsonLoop.Proof.RootedSums
