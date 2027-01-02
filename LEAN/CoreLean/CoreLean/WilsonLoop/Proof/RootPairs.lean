@@ -8,9 +8,11 @@ public import CoreLean.WilsonLoop.Proof.PairedCovers
 
 ## Main statements
 
-* `TorusGasSequence.RootPairReading.exists_hasSum_mul_exp` bounds the sum over the compared
-  clusters at one cover and traversal, with the exponential of the cost of their polymers
-  ([WL] `eq:root-bound-pair`).
+* `TorusGasSequence.RootPairReading.exists_hasSum_mul_exp` bounds the sum of pair norms at
+  one cover and traversal, weighted by the exponential of the additive polymer cost
+  ([WL] `eq:root-bound-pair`). The pair norm in `eq:pair-norm` uses `s = ι_{T,k+1}/(16 M)`.
+* `TorusGasSequence.RootPairReading.exists_hasSum_pairNorm_mul_exp` gives the same bound
+  for any cluster cost dominated by the additive cost on the compared clusters at the traversal.
 * `TorusGasSequence.controlled_of_root_pair_readings` proves the comparison of [WL]
   `prop:torus-consistency`(i) on the successive covers of (ii) from estimates on polymers.
   At each cover and traversal one can use a different pair of reference gases, for instance
@@ -24,9 +26,9 @@ depends on the whole cluster. Only the polymers of that multiset need to satisfy
 estimate, but the same majorant must work for all the clusters at the traversal.
 
 We mark the traversal by a single position and use the unmarked case of the root bound for
-pairs. The cost `d` of the polymers is arbitrary, and the exponent of a cluster is the sum of `d`
-over its reading, with multiplicity. Zero cost gives the unweighted sum needed in
-`eq:torus-comparison`. The cost `D` in the root bound on each torus still controls the two tails.
+pairs. The additive cost sums `d` over the reading with multiplicity. Setting both the polymer
+and cluster costs to zero gives the unweighted sum needed in `eq:torus-comparison`. The cost
+`D` in the root bound on each torus still controls the two tails.
 
 ## References
 
@@ -79,15 +81,17 @@ is at most `C`, then
 the series converging, where `d(Γ)` is the sum of `d` over the reading of `Γ`, with multiplicity.
 The cost `d` may have any sign. Only the compared clusters at `b` are summed.
 
-For `eq:root-bound-pair` one takes `a = d = a°` and `C = C_{S'} 𝔞_{k+1}`. The following are
-assumed here:
-* the reading of the clusters in the two gases (expected from `lem:locality`(i)) and the
-  common majorant `w` in it (expected from `prop:torus-consistency`(iii));
-* the condition `hKP` (expected from `eq:kp-condition` for the pairs);
-* the rooted polymer bounds `hN` and `hC` (expected from `prop:torus-consistency`(iii), as in the
-  first bound of `eq:root-bound`).
+For `eq:root-bound-pair` one takes `a = d = a°`, `C = C_{S'} 𝔞_{k+1}` and
+`s = ι_{T,k+1}/(16 M)` in `eq:pair-norm`. The application must identify `d(Γ)` with `a°(Γ)`.
+For a cluster cost bounded above by `d(Γ)`, see
+`TorusGasSequence.RootPairReading.exists_hasSum_pairNorm_mul_exp`.
 
-The identification of `d(Γ)` with the cost `a°(Γ)` of [WL] is left to the application. -/
+Both forms assume the following inputs.
+* The reading of the clusters in the two gases (expected from `lem:locality`(i)) and the
+  common majorant `w` in it (expected from `prop:torus-consistency`(iii)).
+* The condition `hKP` (expected from `eq:kp-condition` for the pairs).
+* The rooted polymer bounds `hN` and `hC` (expected from `prop:torus-consistency`(iii), as in the
+  first bound of `eq:root-bound`). -/
 theorem TorusGasSequence.RootPairReading.exists_hasSum_mul_exp
     {Q Q' : Type*} {S : TorusGasSequence.{u} K ι} {m : ℕ} {b : ι} {A : Set K}
     {G : HardCoreGas Q} {G' : HardCoreGas Q'} {U : Set Q} {s C : ℝ} {w a d : Q → ℝ}
@@ -134,6 +138,33 @@ theorem TorusGasSequence.RootPairReading.exists_hasSum_mul_exp
     rw [Set.indicator_of_mem hmem, hlift Γ hB, r.weight Γ hB, r.weight_succ Γ hB,
       Real.norm_of_nonneg (apply_nonneg _ _)]
 
+/-- **The root bound for pairs with a dominated cluster cost** ([WL] `eq:root-bound-pair`).
+Under the same reading and polymer hypotheses as `exists_hasSum_mul_exp`, the sum of pair
+norms weighted by `exp (D Γ)` converges and is at most `C`. The cost `D` need only be bounded
+by the sum of `d` with multiplicity on the compared clusters at `b`. Both costs may have
+either sign. The source takes equality. -/
+theorem TorusGasSequence.RootPairReading.exists_hasSum_pairNorm_mul_exp
+    {Q Q' : Type*} {S : TorusGasSequence.{u} K ι} {m : ℕ} {b : ι} {A : Set K}
+    {G : HardCoreGas Q} {G' : HardCoreGas Q'} {U : Set Q} {s C : ℝ} {w a d : Q → ℝ}
+    (r : S.RootPairReading m {Γ | Γ ∈ A ∧ b ∈ S.positions Γ} G G' U s w)
+    (hw : ∀ q, 0 ≤ w q) (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
+    (hN : Summable fun q : U ↦ w q * Real.exp (a q + d q))
+    (hC : ∑' q : U, w q * Real.exp (a q + d q) ≤ C)
+    (D : K → ℝ) (hD : ∀ Γ ∈ A, b ∈ S.positions Γ → D Γ ≤ ((r.read Γ).map d).sum) :
+    ∃ z ≤ C, HasSum (fun Γ : {Γ | Γ ∈ A ∧ b ∈ S.positions Γ} ↦
+      pairNorm ℂ (NNReal.mk (Real.exp s) (Real.exp_pos _).le)
+        (S.torusWeight m Γ, S.torusWeight (m + 1) Γ) *
+        Real.exp (D Γ)) z := by
+  obtain ⟨z, hz, hs⟩ := r.exists_hasSum_mul_exp hw hKP hN hC
+  have hpair (Γ : {Γ | Γ ∈ A ∧ b ∈ S.positions Γ}) :
+      0 ≤ pairNorm ℂ (NNReal.mk (Real.exp s) (Real.exp_pos _).le)
+        (S.torusWeight m Γ, S.torusWeight (m + 1) Γ) := apply_nonneg _ _
+  have hle (Γ : {Γ | Γ ∈ A ∧ b ∈ S.positions Γ}) :=
+    mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (hD Γ Γ.2.1 Γ.2.2)) (hpair Γ)
+  have hsum := hs.summable.of_nonneg_of_le
+    (fun Γ ↦ mul_nonneg (hpair Γ) (Real.exp_pos (D Γ)).le) hle
+  exact ⟨_, (hsum.tsum_le_tsum hle hs.summable).trans (hs.tsum_eq.le.trans hz), hsum.hasSum⟩
+
 /-- **Control of successive covers from pairs of activities** ([WL]
 `prop:torus-consistency`(i)–(ii), `eq:torus-comparison`). At each cover `m` and root `b`,
 suppose the compared clusters in `A m b` at `b` can be read in two gases. A common bound
@@ -167,9 +198,11 @@ theorem TorusGasSequence.controlled_of_root_pair_readings
       (G m b) (G' m b) (rooted m b) (s m) (hbar m b)) :
     S.Controlled (fun m ↦ 3 * C * Real.exp (-(x * L ^ m))) D C := by
   refine S.controlled_of_pair_bounds A s hD hC hg hx hL hs hcost fun m b ↦ ?_
-  -- The comparison needs only the sum without the exponential, which is the case of zero cost.
-  simpa using (reading m b).exists_hasSum_mul_exp (d := fun _ ↦ 0) (a := a m b) (hh m b)
+  -- Both costs vanish in the comparison. The tails still use D.
+  simpa only [Real.exp_zero, mul_one] using (reading m b).exists_hasSum_pairNorm_mul_exp
+    (d := fun _ ↦ 0) (a := a m b) (hh m b)
     (by simpa using hKP m b) (by simpa using hN m b) (by simpa using hNC m b)
+    (fun _ ↦ 0) (by simp)
 
 /-- The control of successive covers in [WL] `prop:torus-consistency`(i)–(ii) with the fields
 of each `RootPairReading` supplied separately. -/
