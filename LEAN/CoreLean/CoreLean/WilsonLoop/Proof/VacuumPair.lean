@@ -1,7 +1,7 @@
 module
 
-public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.Group.InfiniteSum
 public import CoreLean.WilsonLoop.ForMathlib.Analysis.Normed.PairNorm
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.ExpWeightedSum
 import CoreLean.WilsonLoop.ForMathlib.Analysis.SpecialFunctions.Complex.ExpMulProd
 
 /-!
