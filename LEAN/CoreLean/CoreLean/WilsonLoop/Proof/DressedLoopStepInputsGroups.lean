@@ -47,6 +47,7 @@ import CoreLean.WilsonLoop.Proof.HolomorphicTransportTensor
 import CoreLean.WilsonLoop.Proof.CovariantInsertionDisc
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatSum
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsShortArcHull
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopFlatValue
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
@@ -811,6 +812,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_occurrence_regrouping
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_arcs
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_short_arc_hull
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_covering
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_polymer_vertices
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_weight
