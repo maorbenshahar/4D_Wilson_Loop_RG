@@ -130,6 +130,7 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @exists_exp_weighted_row_le
   -- [WL] `eq:recursion-solution` for the couplings of the two runs: the backward sum follows from
   -- the comparison `eq:affine-two-runs` of their coefficients.
+  have _ := @ZeroCouplingSetting.WLConstruction.exists_abs_invSq_succ_sub_le_of_secondBounds
   have _ := @ZeroCouplingSetting.WLConstruction.exists_abs_invSq_succ_sub_le
   trivial
 
