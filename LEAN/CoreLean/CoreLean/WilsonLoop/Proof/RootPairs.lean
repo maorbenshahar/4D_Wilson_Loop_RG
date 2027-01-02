@@ -6,12 +6,15 @@ public import CoreLean.WilsonLoop.Proof.PairedCovers
 /-!
 # Successive covers from a pair of gases at each root
 
-## Main statement
+## Main statements
 
-`TorusGasSequence.controlled_of_root_pair_readings` proves the comparison of [WL]
-`prop:torus-consistency`(i) on the successive covers of (ii) from estimates on polymers.
-At each cover and traversal one can use a different pair of reference gases, for instance
-those of a square through the traversal and its lift.
+* `TorusGasSequence.RootPairReading.exists_hasSum_mul_exp` bounds the sum over the compared
+  clusters at one cover and traversal, with the exponential of the cost of their polymers
+  ([WL] `eq:root-bound-pair`).
+* `TorusGasSequence.controlled_of_root_pair_readings` proves the comparison of [WL]
+  `prop:torus-consistency`(i) on the successive covers of (ii) from estimates on polymers.
+  At each cover and traversal one can use a different pair of reference gases, for instance
+  those of a square through the traversal and its lift.
 
 ## Implementation notes
 
@@ -20,14 +23,15 @@ On this image each multiset has a well-defined partner, even when the map of its
 depends on the whole cluster. Only the polymers of that multiset need to satisfy the pair
 estimate, but the same majorant must work for all the clusters at the traversal.
 
-We mark the traversal by a single position. The unmarked case of the root bound for pairs
-with zero extra cost gives the unweighted sum needed in `eq:torus-comparison`. The cost `D`
-in the root bound on each torus still controls the two tails.
+We mark the traversal by a single position and use the unmarked case of the root bound for
+pairs. The cost `d` of the polymers is arbitrary, and the exponent of a cluster is the sum of `d`
+over its reading, with multiplicity. Zero cost gives the unweighted sum needed in
+`eq:torus-comparison`. The cost `D` in the root bound on each torus still controls the two tails.
 
 ## References
 
-* [WL] `lem:locality`(i), `eq:pair-norm`, `eq:root-bound-pair`, `eq:network-diameter`,
-  `eq:torus-margin`, `prop:torus-consistency`.
+* [WL] `lem:locality`(i), `eq:pair-norm`, `lem:pair-norm`, `eq:kp-condition`,
+  `eq:root-bound-pair`, `eq:network-diameter`, `eq:torus-margin`, `prop:torus-consistency`.
 -/
 
 public section
@@ -64,6 +68,72 @@ structure TorusGasSequence.RootPairReading (S : TorusGasSequence.{u} K ι)
     pairNorm ℂ (NNReal.mk (Real.exp s) (Real.exp_pos _).le)
       (G.activity q, G'.activity (partner Γ q)) ≤ hbar q
 
+/-- **The root bound for pairs of compared clusters, with the exponential** ([WL]
+`eq:root-bound-pair`). Let the clusters of `A` at the position `b` be read in two gases, with a
+majorant `w` of the activity pairs in the norm `N` of `eq:pair-norm`. If `w e^d` satisfies the
+condition of Kotecký and Preiss with `a`, and the sum of `w e^{a + d}` over the polymers in `U`
+is at most `C`, then
+
+`Σ_{Γ ∈ A : b ∈ J_Γ} N(Φ(Γ; T_m), Φ(Γ; T_{m+1})) e^{d(Γ)} ≤ C`,
+
+the series converging, where `d(Γ)` is the sum of `d` over the reading of `Γ`, with multiplicity.
+The cost `d` may have any sign. Only the compared clusters at `b` are summed.
+
+For `eq:root-bound-pair` one takes `a = d = a°` and `C = C_{S'} 𝔞_{k+1}`. The following are
+assumed here:
+* the reading of the clusters in the two gases (expected from `lem:locality`(i)) and the
+  common majorant `w` in it (expected from `prop:torus-consistency`(iii));
+* the condition `hKP` (expected from `eq:kp-condition` for the pairs);
+* the rooted polymer bounds `hN` and `hC` (expected from `prop:torus-consistency`(iii), as in the
+  first bound of `eq:root-bound`).
+
+The identification of `d(Γ)` with the cost `a°(Γ)` of [WL] is left to the application. -/
+theorem TorusGasSequence.RootPairReading.exists_hasSum_mul_exp
+    {Q Q' : Type*} {S : TorusGasSequence.{u} K ι} {m : ℕ} {b : ι} {A : Set K}
+    {G : HardCoreGas Q} {G' : HardCoreGas Q'} {U : Set Q} {s C : ℝ} {w a d : Q → ℝ}
+    (r : S.RootPairReading m {Γ | Γ ∈ A ∧ b ∈ S.positions Γ} G G' U s w)
+    (hw : ∀ q, 0 ≤ w q) (hKP : G.KP (fun q ↦ w q * Real.exp (d q)) a)
+    (hN : Summable fun q : U ↦ w q * Real.exp (a q + d q))
+    (hC : ∑' q : U, w q * Real.exp (a q + d q) ≤ C) :
+    ∃ z ≤ C, HasSum (fun Γ : {Γ | Γ ∈ A ∧ b ∈ S.positions Γ} ↦
+      pairNorm ℂ (NNReal.mk (Real.exp s) (Real.exp_pos _).le)
+        (S.torusWeight m Γ, S.torusWeight (m + 1) Γ) *
+        Real.exp (((r.read Γ).map d).sum)) z := by
+  classical
+  -- Extend the partner to all multisets. Only its values on the image will be used.
+  let B := {Γ | Γ ∈ A ∧ b ∈ S.positions Γ}
+  let lift := Function.extend (B.domRestrict r.read)
+    (fun Γ : B ↦ (r.read Γ).map (r.partner Γ)) 0
+  have hlift (Γ : K) (hΓ : Γ ∈ B) :
+      lift (r.read Γ) = (r.read Γ).map (r.partner Γ) :=
+    r.injOn.injective.extend_apply _ _ ⟨Γ, hΓ⟩
+  -- The only position belongs exactly to the polymers at the chosen root.
+  let J (q : Q) := Finset.univ.filter fun _ : Unit ↦ q ∈ U
+  have hJ (i : Unit) : {q | i ∈ J q} = U := by
+    ext q
+    simp only [Set.mem_ofPred, J, Finset.mem_filter, Finset.mem_univ, true_and]
+  -- Apply the root bound for pairs on the image, with no marked polymers.
+  let R := NNReal.mk (Real.exp s) (Real.exp_pos _).le
+  let T := r.read '' B
+  have hroot := (G.rootBounded_pair_of_KP_of_isPartnerOn G' J T lift R ∅ (C := C) zero_lt_one
+    hw (by
+      rintro _ ⟨Γ, hΓ, rfl⟩
+      refine ⟨r.partner Γ, hlift Γ hΓ, r.isPartnerOn Γ hΓ, r.pair_le Γ hΓ, ?_⟩
+      simp) hKP
+    (fun i ↦ by rwa [hJ i]) (fun i ↦ by rwa [hJ i])).1
+  -- Transfer the bound back to the compared clusters at the root.
+  refine ClusterGas.exists_hasSum_pairNorm_mul_exp_of_rootBounded (𝕜 := ℂ) S.positions
+    (S.torusWeight m) (S.torusWeight (m + 1)) b A hroot () r.read r.injOn ?_ ?_
+  · intro Γ hΓ hb
+    apply G.mem_toClusterGas_positions.mpr
+    simpa only [J, Finset.mem_filter, Finset.mem_univ, true_and] using r.pos Γ ⟨hΓ, hb⟩
+  · intro Γ hΓ hb
+    have hB : Γ ∈ B := ⟨hΓ, hb⟩
+    have hmem : r.read Γ ∈ T := ⟨Γ, hB, rfl⟩
+    dsimp only
+    rw [Set.indicator_of_mem hmem, hlift Γ hB, r.weight Γ hB, r.weight_succ Γ hB,
+      Real.norm_of_nonneg (apply_nonneg _ _)]
+
 /-- **Control of successive covers from pairs of activities** ([WL]
 `prop:torus-consistency`(i)–(ii), `eq:torus-comparison`). At each cover `m` and root `b`,
 suppose the compared clusters in `A m b` at `b` can be read in two gases. A common bound
@@ -96,44 +166,10 @@ theorem TorusGasSequence.controlled_of_root_pair_readings
     (reading : ∀ m b, S.RootPairReading m {Γ | Γ ∈ A m b ∧ b ∈ S.positions Γ}
       (G m b) (G' m b) (rooted m b) (s m) (hbar m b)) :
     S.Controlled (fun m ↦ 3 * C * Real.exp (-(x * L ^ m))) D C := by
-  classical
   refine S.controlled_of_pair_bounds A s hD hC hg hx hL hs hcost fun m b ↦ ?_
-  -- Extend the partner to all multisets. Only its values on the image will be used.
-  let r := reading m b
-  let B := {Γ | Γ ∈ A m b ∧ b ∈ S.positions Γ}
-  let lift := Function.extend (B.domRestrict r.read)
-    (fun Γ : B ↦ (r.read Γ).map (r.partner Γ)) 0
-  have hlift (Γ : K) (hΓ : Γ ∈ B) :
-      lift (r.read Γ) = (r.read Γ).map (r.partner Γ) :=
-    r.injOn.injective.extend_apply _ _ ⟨Γ, hΓ⟩
-  -- The only position belongs exactly to the polymers at the chosen root.
-  let J (q : Q m b) := Finset.univ.filter fun _ : Unit ↦ q ∈ rooted m b
-  have hJ (i : Unit) : {q | i ∈ J q} = rooted m b := by
-    ext q
-    simp only [Set.mem_ofPred, J, Finset.mem_filter, Finset.mem_univ, true_and]
-  -- Apply the root bound for pairs on the image, with no marked polymers or extra cost.
-  let R := NNReal.mk (Real.exp (s m)) (Real.exp_pos _).le
-  let T := r.read '' B
-  have hroot := ((G m b).rootBounded_pair_of_KP_of_isPartnerOn (G' m b) J T lift R ∅
-    (C := C) zero_lt_one (d := fun _ ↦ 0) (a := a m b) (hh m b) (by
-      rintro _ ⟨Γ, hΓ, rfl⟩
-      refine ⟨r.partner Γ, hlift Γ hΓ, r.isPartnerOn Γ hΓ, r.pair_le Γ hΓ, ?_⟩
-      simp) (by simpa using hKP m b)
-    (fun i ↦ by rw [hJ i]; simpa only [add_zero] using hN m b)
-    (fun i ↦ by rw [hJ i]; simpa only [add_zero] using hNC m b)).1
-  -- Transfer the bound back to the compared clusters at the root.
-  refine ClusterGas.exists_hasSum_pairNorm_of_rootBounded (𝕜 := ℂ) S.positions
-    (S.torusWeight m) (S.torusWeight (m + 1)) b (A m b) hroot (fun Δ ↦ by simp) () r.read
-    r.injOn ?_ ?_
-  · intro Γ hΓ hb
-    apply (G m b).mem_toClusterGas_positions.mpr
-    simpa only [J, Finset.mem_filter, Finset.mem_univ, true_and] using r.pos Γ ⟨hΓ, hb⟩
-  · intro Γ hΓ hb
-    have hB : Γ ∈ B := ⟨hΓ, hb⟩
-    have hmem : r.read Γ ∈ T := ⟨Γ, hB, rfl⟩
-    dsimp only
-    rw [Set.indicator_of_mem hmem, hlift Γ hB, r.weight Γ hB, r.weight_succ Γ hB,
-      Real.norm_of_nonneg (apply_nonneg _ _)]
+  -- The comparison needs only the sum without the exponential, which is the case of zero cost.
+  simpa using (reading m b).exists_hasSum_mul_exp (d := fun _ ↦ 0) (a := a m b) (hh m b)
+    (by simpa using hKP m b) (by simpa using hN m b) (by simpa using hNC m b)
 
 /-- The control of successive covers in [WL] `prop:torus-consistency`(i)–(ii) with the fields
 of each `RootPairReading` supplied separately. -/
