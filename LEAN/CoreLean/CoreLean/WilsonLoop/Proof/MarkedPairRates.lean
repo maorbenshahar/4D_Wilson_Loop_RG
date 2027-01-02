@@ -2,7 +2,7 @@ module
 
 import CoreLean.WilsonLoop.Proof.PairExponents
 import CoreLean.WilsonLoop.Proof.HistoryExcess
-public import CoreLean.WilsonLoop.Proof.HistoryPairRates
+public import CoreLean.WilsonLoop.Proof.StoppedPairEstimate
 
 /-!
 # Nontrivial young pairs from physical estimates and marked charges
@@ -39,8 +39,6 @@ geometric rate of `λ_K`.
 
 public section
 
-open MeasureTheory
-
 namespace CoreLean.WilsonLoop.StoppingTerms.Matching
 
 variable {W W' : ℂ} {L k : ℕ} {A : StoppingTerms W L k} {B : StoppingTerms W' L (k + 1)}
@@ -64,7 +62,8 @@ The following physical inputs are assumed here.
 * Summability of each run's weighted charges on its own young set, with sum at most its
   total mass (expected from [WL] `prop:large-field-weight` with one marked position).
 
-The support restrictions hold almost everywhere with respect to each pair's measure. -/
+`HasLocalBounds` is used with `z = 0` to compare the normalised words directly. All support
+restrictions hold almost everywhere with respect to each pair's measure. -/
 theorem PreservesHistory.youngPairEstimateWith_of_marked
     {M : A.Matching B} {H : A.ComponentHistory} {J : B.ComponentHistory}
     (hM : M.PreservesHistory H J) (hC : A.cubeSystem.IsShift B.cubeSystem)
@@ -81,25 +80,15 @@ theorem PreservesHistory.youngPairEstimateWith_of_marked
     (hb' : ∑' j, (J.youngSet (S.youngDepth K)).indicator
       (fun l ↦ J.historyWeight (Cw + 1) l * v l) j ≤ B.totalMass)
     (hp : ∀ i ∈ H.youngSet (S.youngDepth K), ∃ p : A.PairPresentation B i (M i),
-      ∃ f g : p.Ω → ℝ,
-        (∀ᵐ x ∂p.μ, 0 < p.testA x → 0 < p.testB x →
-          p.restA x = Real.exp (f x) ∧ p.restB x = Real.exp (g x) ∧
-          |g x - f x| ≤ C * (N + H.totalVolume i) *
-            (Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-              (1 + S.intervalLength K) * S.comparisonRate K)) ∧
-        (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → ‖p.wordA x‖ ≤ b * H.historyWeight Cw i) ∧
-        (∀ᵐ x ∂p.μ, p.testB x * p.restB x ≠ 0 → ‖p.wordB x‖ ≤ b * H.historyWeight Cw i) ∧
-        (∀ᵐ x ∂p.μ, p.testA x * p.restA x ≠ 0 → p.testB x * p.restB x ≠ 0 →
-          ‖p.wordB x - p.wordA x‖ ≤ C * (1 + H.totalVolume i) * H.historyWeight Cw i *
-            (S.loopNumber K + ρ ^ K)) ∧
-        AEStronglyMeasurable p.excess p.μ ∧
-        (∫ x, p.excess x ∂p.μ) ≤ C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
-          (1 + H.totalVolume i) * (u i + v (M i))) :
+      ∃ f g : p.Ω → ℝ, p.HasLocalBounds f g
+        (fun Δ ↦ |Δ| ≤ C * (N + H.totalVolume i) * S.stoppedDensityRate c K) 0
+        (b * H.historyWeight Cw i)
+        (C * (1 + H.totalVolume i) * H.historyWeight Cw i * (S.loopNumber K + ρ ^ K))
+        (C * (Real.exp (-(c * S.intervalLength K)) + S.comparisonRate K) *
+          (1 + H.totalVolume i) * (u i + v (M i)))) :
     M.YoungPairEstimateWith H (Cw + 1) (S.youngDepth K)
       ((1 + b) * C * (1 + N) * S.cauchyRate c ρ K) := by
-  let D (i : A.expansion.Index) := C * (N + H.totalVolume i) *
-    (Real.exp (-(c * S.intervalLength K)) + (S.intervalLength K : ℝ) ^ (2 - S.aStar) +
-      (1 + S.intervalLength K) * S.comparisonRate K)
+  let D (i : A.expansion.Index) := C * (N + H.totalVolume i) * S.stoppedDensityRate c K
   let β (i : A.expansion.Index) := b * H.historyWeight Cw i
   let d (i : A.expansion.Index) := C * (1 + H.totalVolume i) * H.historyWeight Cw i *
     (S.loopNumber K + ρ ^ K)
@@ -114,20 +103,19 @@ theorem PreservesHistory.youngPairEstimateWith_of_marked
   have hpair : ∀ i ∈ H.youngSet (S.youngDepth K),
       ∃ p : A.PairPresentation B i (M i), p.Estimate (D i) (β i) (d i) (σ i) := by
     intro i hi
-    obtain ⟨p, f, g, he, hA, hB, hdiff, hm, hs⟩ := hp i hi
+    obtain ⟨p, f, g, h⟩ := hp i hi
     have hP := H.totalVolume_nonneg i
     have hW := H.historyWeight_pos Cw i
-    have hD : 0 ≤ D i := by
-      have : 0 ≤ (S.intervalLength K : ℝ) ^ (2 - S.aStar) :=
-        Real.rpow_nonneg (Nat.cast_nonneg _) _
-      unfold D
-      positivity
+    have hD : 0 ≤ D i :=
+      mul_nonneg (mul_nonneg hc (add_nonneg hN hP)) (S.stoppedDensityRate_nonneg c K)
     have hβ : 0 ≤ β i := mul_nonneg hb hW.le
     have hd : 0 ≤ d i := by
       have := S.loopNumber_nonneg K
       unfold d
       positivity
-    exact ⟨p, p.estimate_of_exponents hD hβ hd f g he hA hB hdiff hm hs⟩
+    refine ⟨p, p.estimate_of_exponents hD hβ hd f g h.exponents h.wordA_le h.wordB_le
+      ?_ h.measurable h.integral_excess_le⟩
+    simpa only [neg_zero, Complex.exp_zero, one_mul] using h.diff_le
   -- Sum the marked excess bounds using the history of each charge in its own run.
   obtain ⟨hsum, htotal⟩ := hM.summable_and_tsum_weight_mul_excess_le hC (S.youngDepth K)
     (b := Cw) hr u v σ hu hv (fun i _ ↦ ⟨hσ i, le_rfl⟩) hu' hv' ha hb'
