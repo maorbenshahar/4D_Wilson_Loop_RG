@@ -1,7 +1,8 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
+public import CoreLean.WilsonLoop.ForMathlib.Analysis.Complex.ExpMulAddSub
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
+public import CoreLean.WilsonLoop.Proof.TwoRunGeometricRates
 
 /-!
 # Restoring the constant exponent of a stopped word
@@ -12,8 +13,6 @@ it on each word on the common support, so the pair estimate compares the actual 
 
 ## Main statements
 
-* `Complex.norm_sub_le_norm_exp_neg_mul_sub_add` bounds the cost of restoring the exponent
-  on a single word when the exponent difference has norm at most one.
 * `ComparisonScales.eventually_norm_sub_le_of_constSwap` bounds the additional cost by
   increasing the coefficient of the word estimate from `C` to `C + 2 D b`.
 * `ComparisonScales.eventually_norm_sub_le_of_leadingWordRate` absorbs the leading word
@@ -22,9 +21,9 @@ it on each word on the common support, so the pair estimate compares the actual 
 ## Implementation notes
 
 For `z = E_const^B - E_const^A`, the word of run B with the exponent of A is `exp (-z) * B`.
-We bound its distance from `B` using the individual bound on `B`, without dividing by a
-word or by the history weight `F`. On a young pair, `P` is the total volume by descent and
-`F` the history weight. The trivial pair uses `P = 0` and `F = 1`.
+We apply `Complex.norm_sub_le_norm_exp_neg_mul_sub_add` and the individual bound on `B` without
+dividing by a word or by the history weight `F`. On a young pair, `P` is the total volume by
+descent and `F` the history weight. The trivial pair uses `P = 0` and `F = 1`.
 
 ## References
 
@@ -37,18 +36,6 @@ public section
 
 open Filter
 open scoped Topology
-
-/-- Restoring the constant exponent in [WL] `eq:constant-swap` on one word costs at
-most `2 ‖z‖ ‖B‖` when the difference `z` of the exponents has norm at most one. -/
-theorem Complex.norm_sub_le_norm_exp_neg_mul_sub_add {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
-    ‖B - A‖ ≤ ‖Complex.exp (-z) * B - A‖ + 2 * ‖z‖ * ‖B‖ := by
-  rw [add_comm]
-  refine (norm_sub_le_norm_sub_add_norm_sub B (Complex.exp (-z) * B) A).trans
-    (add_le_add ?_ le_rfl)
-  rw [norm_sub_rev, ← sub_one_mul, norm_mul]
-  have h := Complex.norm_exp_sub_one_le ((norm_neg z).le.trans hz)
-  rw [norm_neg] at h
-  exact mul_le_mul_of_nonneg_right h (norm_nonneg B)
 
 namespace CoreLean.WilsonLoop.ComparisonScales
 

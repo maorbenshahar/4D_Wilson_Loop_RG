@@ -10,6 +10,7 @@ import CoreLean.WilsonLoop.ForMathlib.Analysis.PSeries
 
 ## Main statements
 
+* `CollectionRadii.collectScale_eq` gives the collection scale `m_j = j + D_j`.
 * `TermAction.rDomains_eq_empty_of_Ω_eq_univ` rules out surviving operation domains at
   order `j` when `Ω` is the whole torus at the collection scale `m_j`.
 * `ComparisonScales.eventually_rDomains_eq_empty` applies this to young terms through
