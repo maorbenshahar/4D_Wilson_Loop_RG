@@ -5880,6 +5880,7 @@ public import CoreLean.WilsonLoop.Proof.ClusterSelections
 public import CoreLean.WilsonLoop.Proof.Coefficients
 public import CoreLean.WilsonLoop.Proof.CollarActivity
 public import CoreLean.WilsonLoop.Proof.CollarOccurrences
+public import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 public import CoreLean.WilsonLoop.Proof.CollectionVolume
 public import CoreLean.WilsonLoop.Proof.CommonFlatMovedFamily
 public import CoreLean.WilsonLoop.Proof.CommonFlatParent
@@ -6522,6 +6523,7 @@ public import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 public import CoreLean.WilsonLoop.Proof.SummedLoopVersion
+public import CoreLean.WilsonLoop.Proof.SummedReadingShape
 public import CoreLean.WilsonLoop.Proof.SummedRoute
 public import CoreLean.WilsonLoop.Proof.SummedRunMass
 public import CoreLean.WilsonLoop.Proof.SummedStoppingEstimates
