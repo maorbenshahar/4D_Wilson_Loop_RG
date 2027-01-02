@@ -135,8 +135,8 @@ end DressedRunConstants
 zero, choose the stopping bound before the representation constant `z`. Below it the numerical
 tests of `prop:rooted-sums`(iii), (v) and the flat bound `E_α + E_β + E_o ≤ ν / 2` of
 `thm:size-bound` hold. The bound including `E′_α`, which
-`DressedLoopForm.IsDressed.exists_sizeBound_collar` assumes for `prop:collar-count`, is a separate
-obligation.
+`DressedLoopForm.IsDressed.exists_sizeBound_collar` assumes for `prop:collar-count`, is
+`exists_stoppingCouplingBound_collarTotals`.
 For every `ρ'` satisfying `eq:rho-ratio`, the last estimate of `cor:production-bound` holds
 with the production constant of the chosen class. -/
 theorem exists_stoppingCouplingBound_rootedTotals {Λ A₁ p₀ : ℝ}

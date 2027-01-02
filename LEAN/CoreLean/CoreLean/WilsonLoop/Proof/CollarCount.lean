@@ -20,8 +20,6 @@ is `α' = b_k / ε_H`. This adds the total `E'_α = C'_α α'` of `eq:collar-tot
   `eq:collar-count`.
 * `DressedLoopForm.IsDressed.exists_sizeBound_and_prodSize_le_collar`: the same products also
   bound the sizes of the insertions after the flat subtraction.
-* `sizeBoundTotal_le_four_mul`: the bracket is at most `4 E'_α` when `E'_α` dominates the other
-  totals.
 
 ## Implementation notes
 
@@ -64,21 +62,6 @@ open Finset
 open scoped ENNReal
 
 namespace CoreLean.WilsonLoop
-
-/-- The remark after [WL] `prop:collar-count`: if the total `A' = E'_α` of the polymers at the
-collar is at least the sum of the other totals, the bracket of `eq:collar-count` is at most
-`4 E'_α`. -/
-theorem sizeBoundTotal_le_four_mul {ν A A' B O : ℝ} (hν : 0 < ν) (hA : 0 ≤ A) (hA' : 0 ≤ A')
-    (hB : 0 ≤ B) (hO : 0 ≤ O) (hsum : A + A' + B + O ≤ ν / 2) (hdom : A + B + O ≤ A') :
-    sizeBoundTotal ν (A + A') B O ≤ 4 * A' := by
-  have h1 : 2 / ν * (A + A' + B + O) ≤ 1 := by
-    rw [div_mul_eq_mul_div, div_le_one hν]
-    linarith
-  have h2 : 2 / ν * (B + O) ≤ 1 := by
-    rw [div_mul_eq_mul_div, div_le_one hν]
-    linarith
-  unfold sizeBoundTotal
-  linarith [mul_le_mul_of_nonneg_right h1 hO, mul_le_mul_of_nonneg_right h2 (add_nonneg hA hA')]
 
 -- The bound of the marked factors with the two amplitudes, written out in the statements.
 local notation "collarActivity[" F ", " L ", " r ", " r₁ ", " u ", " 𝒩 ", " α ", " α' ", " ϖ ", "
