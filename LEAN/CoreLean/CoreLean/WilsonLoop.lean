@@ -1217,6 +1217,7 @@ public import CoreLean.WilsonLoop.Core.DataBonds
 public import CoreLean.WilsonLoop.Core.DataBondsLocality
 public import CoreLean.WilsonLoop.Core.DataDeviation
 public import CoreLean.WilsonLoop.Core.DataGauge
+public import CoreLean.WilsonLoop.Core.DataKernelBounds
 public import CoreLean.WilsonLoop.Core.DataLocality
 public import CoreLean.WilsonLoop.Core.DataMean
 public import CoreLean.WilsonLoop.Core.DataOperatorKernels
@@ -6024,6 +6025,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariance
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariantInsertion
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDataOperators
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDeviationPair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDressedValueContinuity
