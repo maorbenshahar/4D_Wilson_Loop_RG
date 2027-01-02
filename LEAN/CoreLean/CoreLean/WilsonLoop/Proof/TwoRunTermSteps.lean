@@ -93,16 +93,15 @@ at the shared scales (`lem:shared-parameters`(i)) are proved
 * `exists_eventually_hasPairBounds_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, from the four statements on histories
   (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
+* `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`: [WL] `prop:large-field-weight`
+  with the history volumes by descent, from the history mass bound.
 
-The other statements are not yet proved.  Their proofs record the proved infrastructure built for
-them, so that the dependency graph shows it until the steps that use it are stated.
+Two statements remain open. Their proofs record the infrastructure built for them.
 
 * `exists_eventually_hasHistoryPairEstimates_of_hasDensities`: [WL] `thm:lf-comparison`,
   `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs` on each pair which is young by
   descent, in common variables (any presentation; the physical one of Supplement
   `S-lem:matched-terms` is the witness in [WL]).
-* `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`: [WL] `prop:large-field-weight`
-  with the history volumes by descent.
 * `exists_eventually_hasHistoryTermBounds_of_hasDensities`: a stronger pointwise version of
   [WL] `eq:term-bound` on separate terms, unused in the pair bounds.
 
@@ -682,13 +681,19 @@ numerators include all contributions with the same label in the first indexing o
 
 Following [WL] `sec:cauchy-proof`, match terms by history inside each pair of labels
 (`exists_eventually_hasHistoryMatching_of_hasDensities`). The estimates on pairs young by
-descent are assumed here (expected from `thm:lf-comparison`, `prop:stopping-shells` and
-Supplement `S-prop:dressed-loops-two-runs`), as is the history weight estimate (expected from
-`prop:large-field-weight`). To remove old histories by `lem:old-component`, combine this weight
-estimate with the integrated form of `lem:term-bound`
-(`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`). The summed families are
-assumed here (expected from `cor:dressed-every-step` and Supplement
-`S-prop:ensemble-operation`(ii)).
+descent rest on the open `exists_eventually_hasHistoryPairEstimates_of_hasDensities`
+(`thm:lf-comparison`, `prop:stopping-shells`, Supplement `S-prop:dressed-loops-two-runs`).
+To remove old histories by `lem:old-component`, combine two estimates.
+
+* The history weight estimate `exists_eventually_hasHistoryLargeFieldWeight_of_hasDensities`
+  (`prop:large-field-weight`) rests on the open
+  `exists_eventually_hasHistorySummedRuns_of_hasDensities`.
+* The integrated form of `eq:term-bound`
+  (`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`) uses the summed families of
+  `ParameterConstants.TubeSetting.exists_summedLoopFor` (`cor:dressed-every-step`, Supplement
+  `S-prop:ensemble-operation`(ii)). Its proof rests on the open `exists_summedDressFor`,
+  `exists_transports_fresh` and `exists_transports_next`.
+
 The coefficient of the history volumes is `B_h = max(b, C_w + 1)`
 (`HasHistoryPairEstimates.hasPairBounds_of_hasHistoryNumeratorBounds`).
 

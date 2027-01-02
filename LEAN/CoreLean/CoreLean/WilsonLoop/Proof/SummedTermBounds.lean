@@ -104,6 +104,42 @@ theorem holdsAlongRuns_summedFamilyProperty {P : ZeroCouplingSetting G L}
   exact ⟨c, hmono, γs, h.mono fun γ h hγ Z hd hI q E rg hZ hκ n hn ↦
     h hγ Z hd hI q E rg hZ hκ _ n hn⟩
 
+end ZeroCouplingSetting
+
+namespace ParameterConstants.TubeSetting
+
+/-- Transfer a consequence of summed families at stopping to all constructions with the
+specified densities and fixed numbers ([WL] `lem:term-bound`, `eq:attached-weight`).
+Assume summed families along the runs as in `cor:dressed-every-step`. The conditions of
+`lem:cross-total` and `eq:attached-condition` hold at stopping after reducing the coupling
+bounds. The common coefficient `C_w = C_fam + 1` is chosen before both bounds. -/
+theorem SummedLoopFor.exists_forallWLConstructionsBelow_of_holdsAtStopping
+    {P : ZeroCouplingSetting G L} (T : TermConstants) {C : PreCouplingConstants L}
+    (hC : C.toConstructionExponents.IsStageZero) {eMc : ℕ} {O : OldTestsConstants}
+    {Hc : HistoryPlaquetteConstants} {Λ : ℝ} (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L)
+    {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+    (hs : SummedLoopFor C P eMc O Hc Λ J I)
+    (Q : P.WLConstruction T → ℝ → Prop)
+    (hQ : ∀ {w : P.WLConstruction T} {c : ℝ → DressedRunConstants Λ w.PC.A₁ w.PC.p₀},
+      w.HoldsAtStopping (P.summedFamilyProperty Λ) c → w.HasCrossRatesAtStopping c →
+      w.AttachedConditionAtStopping c → w.PC.toConstructionExponents.IsStageZero →
+      0 < Λ → MonotoneOn c (Ici 0) → Q w ((c 0).Cfam + 1)) :
+    ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
+      (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
+      (fun w ↦ Q w Cw) := by
+  have hrun := ZeroCouplingSetting.holdsAlongRuns_summedFamilyProperty hs
+  obtain ⟨Cfam, hCfam, γs, hγs⟩ :=
+    hrun.exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL
+      (fun w _ _ c ↦ w.AttachedConditionAtStopping c)
+      ZeroCouplingSetting.WLConstruction.exists_attachedConditionAtStopping
+  refine ⟨Cfam + 1, le_add_of_nonneg_left hCfam, γs, hγs.mono fun _ h w hw hwγ hd ↦ ?_⟩
+  obtain ⟨c, hmono, hΦ, hr, hcf, hA⟩ := h w hw hwγ hd
+  rw [← hcf 0 le_rfl]
+  exact hQ hΦ hr hA (hw.isStageZero hC) (zero_lt_two.trans_le hΛ) hmono
+
+end ParameterConstants.TubeSetting
+
+namespace ZeroCouplingSetting
 namespace WLConstruction
 
 variable {P : ZeroCouplingSetting G L} {T : TermConstants}
@@ -276,19 +312,9 @@ theorem exists_forallWLConstructionsBelow_hasSummedTermBounds_of_step
     (I : FixedNumbers → Prop) (hs : SummedLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧ P.ForallWLConstructionsBelow T C eMc O Hc
       (fun w ↦ (∀ K, J K → w.HasDensities K) ∧ ∀ p, I p → w.HasFixedNumbers p)
-      (·.HasSummedTermBounds Λstar Cw) := by
-  obtain ⟨Cfam, hCfam, γs, hγs⟩ := (holdsAlongRuns_summedFamilyProperty hs
-    ).exists_forallWLConstructionsBelow_holdsAtStopping_and T hC hΛ hL
-      (fun w _ _ c ↦ w.AttachedConditionAtStopping c)
-      fun hA₁ hp₀ c hmono ↦ WLConstruction.exists_attachedConditionAtStopping hA₁ hp₀ c hmono
-  refine ⟨Cfam + 1, by linarith, γs, hγs.mono fun γ h w hw hwγ hd ↦ ?_⟩
-  obtain ⟨c, hmono, hΦ, hr, hcf, hA⟩ := h w hw hwγ hd
-  rw [← hcf 0 le_rfl]
-  refine WLConstruction.hasSummedTermBounds_of_holdsAtStopping hΦ hr hA ?_
-    (zero_lt_two.trans_le hΛ) hmono
-  obtain ⟨hγ, hPC⟩ := hw.exists_PC_eq
-  rw [hPC]
-  exact hC
+      (·.HasSummedTermBounds Λstar Cw) :=
+  hs.exists_forallWLConstructionsBelow_of_holdsAtStopping T hC hΛ hL
+    (fun w ↦ w.HasSummedTermBounds Λstar) WLConstruction.hasSummedTermBounds_of_holdsAtStopping
 
 end ZeroCouplingSetting
 
