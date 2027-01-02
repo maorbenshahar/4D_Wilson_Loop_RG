@@ -10,6 +10,8 @@ public import CoreLean.WilsonLoop.Proof.StepRemainder
 
 * `oldRootedTotal` is the contribution of the old members and occurrences.
 * `sizeBoundTotal` is the bracket in the ordinary size bound.
+* `add_le_half_of_sizeBoundTotal_le`: smallness of the production bound gives the smallness of
+  the totals which `thm:size-bound` assumes.
 * `sizeBoundTotal_le_four_mul` bounds the bracket when the total at a new region dominates.
 * `productionConstant` is the constant of the production clause.
 * `eventually_sizeBoundTotal_le` leaves half of this constant for the operation.
@@ -57,6 +59,31 @@ theorem le_sizeBoundTotal {ν A B O : ℝ} (hν : 0 ≤ ν) (hA : 0 ≤ A) (hBO 
     A + B + 2 * (A + B + O) / ν * O ≤ sizeBoundTotal ν A B O := by
   rw [sizeBoundTotal, div_mul_eq_mul_div (2 : ℝ) ν (A + B + O)]
   exact le_add_of_nonneg_right (by positivity)
+
+/-- If the right side of [WL] `eq:size-bound` is at most `ν ≤ 1`, then the sum of the totals is at
+most `ν / 2`, which is the hypothesis of `thm:size-bound`. -/
+theorem add_le_half_of_sizeBoundTotal_le {ν A B O : ℝ} (hν : 0 < ν) (hν1 : ν ≤ 1) (hA : 0 ≤ A)
+    (hB : 0 ≤ B) (hO : 0 ≤ O)
+    (h : 6 * Real.exp (2 * ν) / ν * sizeBoundTotal ν A B O ≤ ν) : A + B + O ≤ ν / 2 := by
+  have hR : 0 ≤ sizeBoundTotal ν A B O := by unfold sizeBoundTotal; positivity
+  have hsmall : 6 * sizeBoundTotal ν A B O ≤ ν ^ 2 := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ hν] at h
+    have he : 1 ≤ Real.exp (2 * ν) := Real.one_le_exp (by positivity)
+    linarith [mul_le_mul_of_nonneg_right he hR]
+  -- the linear terms of the bracket bound `A + B`, its quadratic terms bound `O`
+  have hAB : A + B ≤ sizeBoundTotal ν A B O := by
+    unfold sizeBoundTotal
+    linarith [show 0 ≤ 2 / ν * (A + B + O) * O by positivity,
+      show 0 ≤ 2 / ν * (B + O) * A by positivity]
+  have hOO : 2 * O ^ 2 ≤ ν * sizeBoundTotal ν A B O := calc
+    2 * O ^ 2 ≤ 2 * O ^ 2 + (ν * (A + B) + 2 * (A + B) * O + 2 * (B + O) * A) :=
+      le_add_of_nonneg_right (by positivity)
+    _ = _ := by unfold sizeBoundTotal; field_simp; ring
+  have hν2 : ν ^ 2 ≤ ν := by nlinarith
+  have hO' : O ≤ ν / 3 := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    nlinarith [mul_le_mul_of_nonneg_left hsmall hν.le, mul_le_mul_of_nonneg_left hν1 (sq_nonneg ν)]
+  linarith
 
 /-- The remark after [WL] `prop:collar-count`: if the total `A' = E'_α` of the polymers at a new
 region dominates `A + B + O` and the sum of all the totals is at most `ν / 2`, then the bracket
