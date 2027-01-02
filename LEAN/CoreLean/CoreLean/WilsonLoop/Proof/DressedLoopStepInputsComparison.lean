@@ -17,6 +17,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
+import CoreLean.WilsonLoop.Proof.DescentTestCount
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
 import CoreLean.WilsonLoop.Proof.EarlySecondFamily
 import CoreLean.WilsonLoop.Proof.EarlyFirstFamily
@@ -378,6 +379,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @CoreTerm.IsDensityTerm.toMeasure_le_of_noLargeFields
   have _ := @exists_sharp_majorant_of_tested_measure_le.{0}
   have _ := @ComparisonScales.eventually_sum_test_cost_le.{0}
+  -- For `thm:lf-comparison`, count the tests over the cubes of the history by descent and add
+  -- those of the stopping order. The assignment of the tests to the cubes is a hypothesis.
+  have _ := @ComparisonScales.eventually_sum_marked_test_cost_le.{0}
   have _ := @Density.stepSites_retainedMark
   have _ := @RunData.stepSites_retainedMarks
   have _ := @ParameterConstants.TubeSetting.descentRegions_eq_of_retainedMarks_eq
