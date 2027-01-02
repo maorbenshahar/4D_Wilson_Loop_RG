@@ -6440,6 +6440,7 @@ public import CoreLean.WilsonLoop.Proof.PairedCovers
 public import CoreLean.WilsonLoop.Proof.ParameterConstantsExist
 public import CoreLean.WilsonLoop.Proof.Parameters
 public import CoreLean.WilsonLoop.Proof.PendingReading
+public import CoreLean.WilsonLoop.Proof.PeriodPoints
 public import CoreLean.WilsonLoop.Proof.PhysicalQuotient
 public import CoreLean.WilsonLoop.Proof.PieceStarts
 public import CoreLean.WilsonLoop.Proof.PlaquetteHistories
