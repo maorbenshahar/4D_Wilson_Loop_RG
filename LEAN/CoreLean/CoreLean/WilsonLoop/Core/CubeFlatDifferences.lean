@@ -16,11 +16,12 @@ bounded terms, and transported Hölder quotients are ordinary ones up to the sup
 ## Main statements
 
 * `exists_gauge_near_one`: the gauge, and the bound of its links.
-* `norm_val_sub_one_le_of_cube`: the same bound at the bonds of either orientation.
+* `norm_val_sub_one_le_of_cube_lt`: the same bound at bonds of either orientation if `2h + 1 < n`.
 * `TensorDivergence.D0_ofs`, `TensorDivergence.Ds2_ofs`: the covariant differences of forms on the
   torus, read on the covering space around any site.
 * `TensorDivergence.norm_flat_residual_le`: a covariant divergence equation with flat differences.
-* `TensorDivergence.abs_norm_Ad_hol_sub_sub_le`: ordinary and transported differences.
+* `TensorDivergence.abs_norm_Ad_hol_sub_sub_le_of_cube_lt`: ordinary and transported differences
+  on the cube.
 
 ## Implementation notes
 
@@ -85,11 +86,12 @@ theorem exists_gauge_near_one (U : Config N n) (hU : LatticeKappa.IsGField G U) 
   push_cast
   ring
 
-/-- A bound of the positive links of a cube, in the form of `exists_gauge_near_one`, holds at the
-bonds of either orientation with both ends in the cube (Supplement, the proof of
-`eq:cut-holder`). -/
-theorem norm_val_sub_one_le_of_cube {V : Config N n} (hV : V.IsGaugeField) {h : ℕ}
-    (hn : 4 * h + 4 ≤ n) {y₀ : Site n} {δ : ℝ}
+/-- A bound on positive offset steps in the cube extends to bonds of either orientation with
+both ends in the cube. The bound is assumed here, as obtained in the coordinate path gauge
+by `exists_gauge_near_one` (Supplement `eq:cut-holder`). At `n = 2h + 1` a bond can wrap
+from `h` to `-h` without being an interior offset step. -/
+theorem norm_val_sub_one_le_of_cube_lt {V : Config N n} (hV : V.IsGaugeField) {h : ℕ}
+    (hn : 2 * h + 1 < n) {y₀ : Site n} {δ : ℝ}
     (hδ : ∀ (m : Fin 4 → ℤ) (ρ : Fin 4), (∀ σ, |m σ| ≤ h) →
       (∀ σ, |(m + Pi.single ρ 1 : Fin 4 → ℤ) σ| ≤ h) → ‖((V ρ (ofs y₀ m) : GLN) : Mat) - 1‖ ≤ δ)
     {b : Bond n} (hb : b.site ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)))
@@ -100,14 +102,25 @@ theorem norm_val_sub_one_le_of_cube {V : Config N n} (hV : V.IsGaugeField) {h : 
   rintro ρ _ ⟨m, hm, rfl⟩ ⟨m', hm', e⟩
   rw [← ofs1] at e
   have hmm : m + Pi.single ρ 1 = m' := by
-    refine ofs_inj hn y₀ (fun σ ↦ ?_) (fun σ ↦ ?_) e
-    · have : -(h : ℤ) ≤ m σ ∧ m σ ≤ h := hm σ
-      simp only [Pi.add_apply, Pi.single_apply]
-      split_ifs <;> omega
-    · have : -(h : ℤ) ≤ m' σ ∧ m' σ ≤ h := hm' σ
-      omega
+    refine AxialRegular.ofs_inj_lt y₀ e fun σ ↦ ?_
+    have hmσ : -(h : ℤ) ≤ m σ ∧ m σ ≤ h := hm σ
+    have hm'σ : -(h : ℤ) ≤ m' σ ∧ m' σ ≤ h := hm' σ
+    rw [Pi.add_apply, Pi.single_apply, abs_lt]
+    split <;> constructor <;> omega
   have hle := hδ m ρ (fun σ ↦ abs_le.2 (hm σ)) (fun σ ↦ abs_le.2 (hmm ▸ hm' σ))
   exact ⟨hle, (norm_inv_sub_one' (hV ρ _)).trans_le hle⟩
+
+/-- A bound of the positive links of a cube, in the form of `exists_gauge_near_one`, holds at the
+bonds of either orientation with both ends in the cube (Supplement, the proof of
+`eq:cut-holder`). -/
+theorem norm_val_sub_one_le_of_cube {V : Config N n} (hV : V.IsGaugeField) {h : ℕ}
+    (hn : 4 * h + 4 ≤ n) {y₀ : Site n} {δ : ℝ}
+    (hδ : ∀ (m : Fin 4 → ℤ) (ρ : Fin 4), (∀ σ, |m σ| ≤ h) →
+      (∀ σ, |(m + Pi.single ρ 1 : Fin 4 → ℤ) σ| ≤ h) → ‖((V ρ (ofs y₀ m) : GLN) : Mat) - 1‖ ≤ δ)
+    {b : Bond n} (hb : b.site ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)))
+    (hb' : b.plus ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ))) :
+    ‖((V.val b : GLN) : Mat) - 1‖ ≤ δ :=
+  norm_val_sub_one_le_of_cube_lt hV (by omega) hδ hb hb'
 
 namespace TensorDivergence
 
@@ -188,6 +201,21 @@ theorem abs_norm_Ad_hol_sub_sub_le {U : Config N n} {γ : List (Bond n)}
   refine (abs_norm_sub_norm_le _ _).trans ?_
   rwa [sub_sub_sub_cancel_right]
 
+/-- For `2h + 1 < n`, the ordinary and transported differences along any list of bonds in the
+cube with `ε|γ| ≤ 1` satisfy `abs_norm_Ad_hol_sub_sub_le`. The bound `αε` on positive offset
+steps is assumed here (expected from the coordinate path gauge in Supplement `eq:cut-holder`). -/
+theorem abs_norm_Ad_hol_sub_sub_le_of_cube_lt {V : Config N n} (hV : V.IsGaugeField) {h : ℕ}
+    (hn : 2 * h + 1 < n) {y₀ : Site n}
+    (hδ : ∀ (m : Fin 4 → ℤ) (ρ : Fin 4), (∀ σ, |m σ| ≤ h) →
+      (∀ σ, |(m + Pi.single ρ 1 : Fin 4 → ℤ) σ| ≤ h) →
+      ‖((V ρ (ofs y₀ m) : GLN) : Mat) - 1‖ ≤ α * ε)
+    {γ : List (Bond n)} (hγ : ∀ b ∈ γ, b.site ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)) ∧
+      b.plus ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)))
+    (hα : 0 ≤ α) (hε : 0 ≤ ε) (hβ : β ≤ 1) (hd : ε * γ.length ≤ 1) (Z Y : Mat) :
+    |‖Ad (V.hol γ) Z - Y‖ - ‖Z - Y‖| ≤ 2 * α * ‖Z‖ * (ε * γ.length) ^ β :=
+  abs_norm_Ad_hol_sub_sub_le (fun b hb ↦ ⟨val_isU hV b,
+    norm_val_sub_one_le_of_cube_lt hV hn hδ (hγ b hb).1 (hγ b hb).2⟩) hα hε hβ hd Z Y
+
 /-- **Ordinary and transported differences on a cube** (Supplement, the proof of `eq:cut-holder`):
 `abs_norm_Ad_hol_sub_sub_le` for a path in the cube `|m_σ| ≤ h` around `y₀`, from the bound of the
 positive links in the form of `exists_gauge_near_one`. -/
@@ -200,8 +228,7 @@ theorem abs_norm_Ad_hol_sub_sub_le_of_cube {V : Config N n} (hV : V.IsGaugeField
       b.plus ∈ boxR y₀ (fun _ ↦ -(h : ℤ)) (fun _ ↦ (h : ℤ)))
     (hα : 0 ≤ α) (hε : 0 ≤ ε) (hβ : β ≤ 1) (hd : ε * γ.length ≤ 1) (Z Y : Mat) :
     |‖Ad (V.hol γ) Z - Y‖ - ‖Z - Y‖| ≤ 2 * α * ‖Z‖ * (ε * γ.length) ^ β :=
-  abs_norm_Ad_hol_sub_sub_le (fun b hb ↦ ⟨val_isU hV b,
-    norm_val_sub_one_le_of_cube hV hn hδ (hγ b hb).1 (hγ b hb).2⟩) hα hε hβ hd Z Y
+  abs_norm_Ad_hol_sub_sub_le_of_cube_lt hV (by omega) hδ hγ hα hε hβ hd Z Y
 
 end TensorDivergence
 
