@@ -16,6 +16,8 @@ import CoreLean.WilsonLoop.Core.TwoRunScalarPairing
 
 ## Main statements
 
+* `IsFlatGauge.isTensorFormNear_zero` represents the zero form in a flat gauge by the zero
+  tensor and the zero remainder.
 * `exists_weightedNormB_lift_single_le` bounds the weighted response of run B to a datum
   at one row, with the weight centred at its initial block.
 * `exists_pair_current_sub_le` bounds the difference of the pairings defining `μ₂`
@@ -61,7 +63,9 @@ theorem IsFlatGauge.isTensorFormNear_zero {T : TwoRunStep hG ν}
   tensor_le _ _ _ := by simpa using mul_nonneg hB (a0_pos T.A).le
   value_mem _ _ _ := (G.lieCSubmodule hG).zero_mem
   value_le _ _ _ := by simpa using mul_nonneg hB hη
-  eq _ _ _ := by simp [Ad, Ds1, Dbw]
+  eq _ x _ := by
+    have h₀ : Ds1 (aC T.A) 1 0 x = (0 : Mat) := congrFun (map_zero (Ds1L (aC T.A) 1)) x
+    exact (BlockAverageTransports.Ad_zero _).trans (h₀.symm.trans (add_zero _).symm)
 
 variable (hG ν) in
 /-- The weighted norm of the lift in run B of an arbitrary matrix at one row, by (T1)
@@ -121,28 +125,18 @@ private theorem exists_source_bounds_near_zB :
         T.spacing ^ 2 * ‖T.quadA.K μ μ' x‖ ≤ C * T.γ ∧
         T.spacing ^ 2 * ‖T.quadA.ψ x‖ ≤ C * T.γ ∧
         T.spacing ^ 3 * ‖T.quadA.p μ x‖ ≤ C * T.γ := by
-  obtain ⟨c, hc, C, hC, H⟩ := IsLocalShift.exists_sourceNorm_sourceMap_le N ν.L
+  obtain ⟨c, hc, C, hC, H⟩ := exists_sourceNorm_sourceMap_le_on hG ν
   refine ⟨c, hc, C, hC, ?_⟩
   intro T hT Yc σ s hs
-  -- The source map reads a further five layer spacings around the coarse sites.
   let YA := {x | ∃ p ∈ T.zB Yc σ, dist x p ≤ 4 * a0 T.A}
-  let YB := {z | ∃ p ∈ T.zB Yc σ, dist z p ≤ 8 * T.spacing}
-  have hY : ∀ x ∈ YA, ∀ z, dist z x ≤ 5 * T.spacing → z ∈ YB := by
-    rintro x ⟨p, hp, hx⟩ z hz
-    exact ⟨p, hp, (dist_triangle _ x _).trans (by
-      linarith only [hx, hz, T.thirteen_mul_a0_le_spacing, T.spacing_pos])⟩
-  have hB (z : Site (SequenceAverages.N0 T.shift.fine)) (hz : T.shift.fine.ef z ∈ YB) :
-      T.shift.fine.ef z ∈ T.Y := by
-    obtain ⟨p, hp, hd⟩ := hz
-    exact hs.fine_mem_of_dist_zB hp hd
   have hsrc : retainedTripleSetSourceNorm (S := T.A) YA T.quadA.U (fun _ ↦ 1) ν.β
       (T.quadA.K, T.quadA.ψ, T.quadA.p) ≤ C * T.γ := by
-    refine (H T.shift T.L_eq T.E_eq T.n T.n_le (T.Ω_eq _ le_rfl) T.Ω_succ_eq T.quadB.U
-      T.gauge.gauge YA YB hY T.α T.α_nonneg hT (T.curvature.mono hB le_rfl)
-      ν.β ν.β₀ ν.β_lt_β₀.le ν.β₀_lt_one.le (T.quadB.K, T.quadB.ψ, T.quadB.p)).trans
-      (mul_le_mul_of_nonneg_left ?_ hC)
-    exact (retainedTripleSetSourceNorm_mono (S := T.shift.fine) hB _
-      (fun _ ↦ zero_le_one) _ _).trans T.source_le
+    refine (H T hT (T.quadB.K, T.quadB.ψ, T.quadB.p) YA T.Y subset_rfl ?_).trans
+      (mul_le_mul_of_nonneg_left T.source_le hC)
+    -- The source map reads a further five layer spacings around the coarse sites.
+    rintro x z ⟨p, hp, hx⟩ hz
+    exact hs.fine_mem_of_dist_zB hp ((dist_triangle _ (T.A.ef x) _).trans (by
+      linarith only [hx, hz, T.thirteen_mul_a0_le_spacing, T.spacing_pos]))
   intro μ μ' x hx
   obtain ⟨hK, hψ, hp⟩ := norm_le_sourceNorm (β := ν.β) T.vectorBlockSpacing_A YA
     T.quadA.U T.quadA.K T.quadA.ψ T.quadA.p (x := x) hx
@@ -181,8 +175,7 @@ private theorem exists_pair_fieldMap_current_sub_le (hGc : IsClosed G.mats) :
     (fun μ μ' ↦ T.realB.K_skew μ' μ) (fun μ μ' ↦ T.realA.K_skew μ' μ)
     (fun μ μ' z hz ↦ (hsite z hz).1 μ μ') (by
       intro μ μ' x _
-      change T.spacing ^ 2 * ‖T.quadA.K μ μ' x - T.quadA.K μ μ' x‖ ≤ _
-      rw [sub_self, norm_zero, mul_zero]
+      rw [T.sourceMap_fst_eq_quadA_K, sub_self, norm_zero, mul_zero]
       exact mul_nonneg T.ε_pos.le hγ)
   have hscalar := H₂ T h₂ Yc σ s hs y₀ w hw T.quadB.ψ hγ (fun z hz ↦ (hsite z hz).2)
   have hvalue := H₃ T h₃ Yc σ s hs y₀ w hw T.quadB.p 0 hγ
@@ -190,11 +183,7 @@ private theorem exists_pair_fieldMap_current_sub_le (hGc : IsClosed G.mats) :
   rw [sub_zero] at hvalue
   have hε := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left T.a0_div_spacing_le_ε hC₃) hγ) (T.weightedNormB_nonneg y₀ w)
-  rw [T.quadB.J_eq_retainedTripleSource, T.quadA_J]
-  change ‖pairForm1 (aC T.shift.fine) w (Ds2 (aC T.shift.fine) T.quadB.U T.quadB.K +
-    D0 (aC T.shift.fine) T.quadB.U T.quadB.ψ + T.quadB.p) -
-    pairForm1 (aC T.A) (T.shift.fieldMap T.quadB.U w)
-      (Ds2 (aC T.A) T.quadA.U T.quadA.K + D0 (aC T.A) T.quadA.U T.quadA.ψ + T.quadA.p)‖ ≤ _
+  rw [T.quadB.J_eq, T.quadA.J_eq]
   simp only [map_add, add_mul]
   rw [add_sub_add_comm, add_sub_add_comm]
   exact (norm_add_le _ _).trans (add_le_add
