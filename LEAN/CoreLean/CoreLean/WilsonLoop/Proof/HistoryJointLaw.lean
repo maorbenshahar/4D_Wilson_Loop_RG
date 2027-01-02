@@ -158,8 +158,9 @@ theorem trans {V'' : Type*} [MeasurableSpace V''] {𝔈'' : TermExpansion V''} {
     𝔈.SameKeyLaw k obs W 𝔈'' k'' obs'' W'' :=
   fun p h hh ↦ (e p h hh).trans (e' p h hh)
 
-/-- Applying the same measurable map to the observables preserves equality of laws
-(Supplement `prop:ensemble-operation`(ii)). Pulling a test back preserves its bound at each key. -/
+/-- Applying the same measurable map to the observables preserves equality of laws.
+Pulling a test back preserves its bound at each key. This is used for Supplement
+`prop:ensemble-operation`(ii). -/
 theorem comp_obs {Ω' : Type*} [MeasurableSpace Ω'] (f : Ω → Ω') (hf : Measurable f)
     (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') :
     𝔈.SameKeyLaw k (fun i ↦ f ∘ obs i) W 𝔈' k' (fun i ↦ f ∘ obs' i) W' := by
