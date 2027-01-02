@@ -1103,7 +1103,7 @@ public import CoreLean.WilsonLoop.Core.CubeDataRegular
 public import CoreLean.WilsonLoop.Core.CubeField
 public import CoreLean.WilsonLoop.Core.CubeFieldComponents
 public import CoreLean.WilsonLoop.Core.CubeFieldOnSupport
-public import CoreLean.WilsonLoop.Core.CubeGauge
+public import CoreLean.WilsonLoop.Core.CubeFlatDifferences
 public import CoreLean.WilsonLoop.Core.CubeGridDistance
 public import CoreLean.WilsonLoop.Core.CubeGridTorus
 public import CoreLean.WilsonLoop.Core.CubeLayers

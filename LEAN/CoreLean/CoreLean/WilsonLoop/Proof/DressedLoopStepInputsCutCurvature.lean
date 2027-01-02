@@ -1,6 +1,6 @@
 module
 
-import CoreLean.WilsonLoop.Core.CubeGauge
+import CoreLean.WilsonLoop.Core.CubeFlatDifferences
 
 /-!
 # Inputs for the curvature across the cut
@@ -24,7 +24,6 @@ Cited by `twoRunInputs_history_comparison`. -/
 theorem twoRunInputs_cut_curvature : True := by
   -- The gauge of coordinate paths on a cube, and its links at the bonds of both orientations.
   have _ := @exists_gauge_near_one
-  have _ := @exists_gauge_near_one_of_cube
   have _ := @norm_val_sub_one_le_of_cube
   -- The equation of the current around a site, with flat differences up to bounded terms.
   have _ := @TensorDivergence.D0_ofs
