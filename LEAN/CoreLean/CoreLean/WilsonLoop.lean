@@ -5946,6 +5946,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySampleObser
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySmallness
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareBound
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoverySquareLevel
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootComparison
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootMatch
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRootPairs
@@ -6262,6 +6263,7 @@ public import CoreLean.WilsonLoop.Proof.Reduction
 public import CoreLean.WilsonLoop.Proof.ReductionGaugePath
 public import CoreLean.WilsonLoop.Proof.ReferenceCoefficientBound
 public import CoreLean.WilsonLoop.Proof.ReferenceGas
+public import CoreLean.WilsonLoop.Proof.ReferenceValueContinuity
 public import CoreLean.WilsonLoop.Proof.Refine
 public import CoreLean.WilsonLoop.Proof.RefineLift
 public import CoreLean.WilsonLoop.Proof.RefineMul
