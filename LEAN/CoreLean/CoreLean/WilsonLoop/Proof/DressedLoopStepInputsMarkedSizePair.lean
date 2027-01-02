@@ -12,16 +12,18 @@ public section
 
 namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 
-/-- [WL] `prop:marked-size` for two tori, in the proof of `prop:torus-consistency`(iii): a marked
-activity is linear in its factor `𝒳_M` (Core `lem:marked-activity`), so the bound of
-`eq:marked-size` holds in the norms `N` and `𝒩` of `eq:pair-norm`, with `a_i + R d_i` in the
-place of the group bounds. It supplies the bound of the marked tensors of a group in the pair
-norm. The identity of the operators, cut-offs and potentials of the two tori on `M` is assumed
-here (expected from `lem:action-two-tori`), and so are the bounds of the tensors of the pair
-(expected from `lem:tensor-members`).
+/-- In the proof of [WL] `prop:torus-consistency`(iii), bounds on the group tensors give
+`prop:marked-size` for the marked polymer activity in the norms `N` and `𝒩` of `eq:pair-norm`.
+We assume a common local model for the polymer and its lift, as expected from that proof
+using Core `def:fluctuation-activities`, `lem:activity-term` and `prop:activity-locality`.
+The uniform tensor estimates and the zero difference bound for each group without members
+are assumed here (see `MarkedWord.PairTensorEstimates`).
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair : True := by
+  have _ := @MarkedWord.PairTensorEstimates.exists_norm_markedActivity_pair_le.{0, 0, 0}
+  have _ := @MarkedWord.PairTensorEstimates.pairNorm_markedActivity_le.{0, 0, 0}
+  have _ := @MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le.{0, 0, 0, 0, 0}
   have _ := @MarkedWord.exists_norm_markedActivity_pair_le.{0, 0, 0}
   have _ := @MarkedWord.pairNorm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedWord.lp_pairNorm_markedActivity_le.{0, 0, 0, 0, 0}
