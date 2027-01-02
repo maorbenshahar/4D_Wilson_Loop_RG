@@ -91,8 +91,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @BoundLoopForm.IsBoundFormOf.isEndpointFormOf.{0, 0}
   have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
   have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
-  -- [WL] `cor:dressed-every-step`. Iterate collection with forms reading the outer fields.
-  have _ := @TubeSetting.exists_summedReadingDressFor
+  -- [WL] `cor:dressed-every-step`. Iterate collection with forms reading the outer fields,
+  -- which the run stores on its terms before and after the operation.
+  have _ := @ChainRunSetting.freshReadingTerm_eq
+  have _ := @exists_summedReadingDressFor
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

@@ -49,7 +49,7 @@ the dressed forms represent `W'`.
   identity of a form holds only on the support of its term.
 * `SummedLoopFor` asks for families along the run. The reduction of
   `TubeSetting.exists_summedLoopFor` to transport of the joint law and the construction of
-  dressed loops is in `SummedRoute`.
+  dressed loops is in `SummedRoute` and `SummedStep`.
 
 ## References
 

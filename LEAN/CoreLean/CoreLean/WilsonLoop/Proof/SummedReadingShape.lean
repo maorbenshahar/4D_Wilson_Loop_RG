@@ -22,7 +22,8 @@ import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 ## Main statements
 
 The leading forms give `isReadingShape_zero`. On the supports, the key and `readingObs`
-determine the loop. On flat terms the same form works on the original term.
+determine the loop. The same form works on the original term, which stores the outer
+fields, and `IsReadingShape.isSummedShape` gives the shape of a summed family.
 `exists_isSummedLoop_readingObs` gives a conditional version for these observables.
 `sameJointLaw_of_isSummedLoop_readingObs` gives the joint law used in the induction.
 
@@ -287,33 +288,41 @@ theorem IsReadingShape.norm_le
   rw [hF.value_eq y hy]
   exact hF.isFullyDressed.isDressed.norm_value_le_of_tsum_regularWeight_le hy κ₀ hR zero_le_one hA
 
-/-- On a flat term the form of [WL] `def:dressed-loop` also represents the loop on the
-original term, since the outer fields and the original fluctuation fields both vanish. -/
+/-- The form of [WL] `def:dressed-loop` also represents the loop on the original term,
+which stores the outer fields read by the form. -/
+theorem IsReadingShape.isEndpointFormOf_onTerm
+    {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') (i : (Z.density n hn).Index) :
+    ((F i).onTerm ((Z.density n hn).term i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
+      (W' i) :=
+  (h.isEndpointFormOf i).onTerm_of_eq_fluct (Z.outerReading_eq_fluct n hn i)
+
+/-- The case of a flat term in `IsReadingShape.isEndpointFormOf_onTerm`, where the outer
+fields of [WL] `def:dressed-loop` vanish. -/
 theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
     {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim)} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
     (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') (i : (Z.density n hn).FlatIndex hn) :
     ((F i).onTerm ((Z.density n hn).term i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
       c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
-      (W' i) := by
-  have hr : Z.outerReading n hn i = ((Z.density n hn).term i).fluct := by
-    funext y
-    exact (Z.outerReading_eq_zero_of_flatIndex n hn i y).trans
-      (Z.runData.fluct_run_eq_zero_of_label_eq_top
-        (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-        (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn i.1 i.2 y).symm
-  have transfer : ∀ A (hA : Measurable A), A = ((Z.density n hn).term i).fluct →
-      ∀ D : FullDressedLoopForm (((Z.density n hn).term i).withFluct A hA)
-        (Z.setting.loopPath hq E) (d := fun j ↦ E.loops[j].2.dim),
-      D.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
-        c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
-        (W' i) →
-      (D.onTerm ((Z.density n hn).term i)).IsEndpointFormOf
-        (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
-        (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i) := by
-    rintro A hA rfl D hD
-    exact hD
-  exact transfer _ _ hr (F i) (h.isEndpointFormOf i)
+      (W' i) :=
+  h.isEndpointFormOf_onTerm i.1
+
+/-- A loop with forms reading the outer fields has the shape of a summed family in [WL]
+`def:dressed-loop`, `sec:assembly`, with the same data on the original terms. -/
+theorem IsReadingShape.isSummedShape
+    {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') :
+    Z.IsSummedShape c hq E hG κ₀ n hn (fun i ↦ (F i).onTerm ((Z.density n hn).term i)) W' where
+  isEndpointFormOf := h.isEndpointFormOf_onTerm
+  exists_regularPartIn i :=
+    have ⟨p, hp, hR⟩ := h.exists_regularPartIn i
+    ⟨p, hp, hR.regularGroups_subset, hR.insertion_eq, hR.subtracted_eq, hR.perInsertionCoeff_eq,
+      hR.madeSize_eq⟩
+  eq_on_flat := h.eq_on_flat
 
 /-! ### Collection with the outer fields -/
 

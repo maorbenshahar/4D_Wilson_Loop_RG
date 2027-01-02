@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.StoppingTermSteps
-public import CoreLean.WilsonLoop.Proof.SummedRoute
+public import CoreLean.WilsonLoop.Proof.SummedStep
 public import CoreLean.WilsonLoop.Proof.SummedTermBounds
 public import CoreLean.WilsonLoop.Proof.TwoRunTermSteps
 

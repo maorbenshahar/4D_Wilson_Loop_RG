@@ -121,7 +121,7 @@ public import CoreLean.WilsonLoop.Proof.StepGroupTotal
 import CoreLean.WilsonLoop.Proof.StepRootedTotals
 import CoreLean.WilsonLoop.Proof.StepTransportMove
 import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
-import CoreLean.WilsonLoop.Proof.SummedRoute
+import CoreLean.WilsonLoop.Proof.SummedStep
 import CoreLean.WilsonLoop.Proof.TaggedStepProduction
 import CoreLean.WilsonLoop.Proof.TermTensorWeight
 import CoreLean.WilsonLoop.Proof.TouchedPolymerFiber
