@@ -11,6 +11,8 @@ public import CoreLean.WilsonLoop.Proof.WLConstruction
 * `ZeroCouplingSetting.tendsto_fluctMoment_historyStepBeta_sub` identifies the correction to
   the coefficient at zero coupling on a history.
 * `ParameterConstants.abs_flowCoeff_sub_le` adds the error from the collected family.
+* `ParameterConstants.abs_flowCoeff_sub_le_of_fluctMoment` bounds the total error on a
+  history in terms of `γ` before choosing a flow tolerance.
 * `ZeroCouplingSetting.eventually_exists_flowData_of_fluctMoment_bound` constructs `FlowData`
   with the coefficients of [WL] `def:construction`, given the one-loop window, an eventual
   bound on the finite fluctuation moments for each history and a collected coefficient
@@ -73,6 +75,30 @@ theorem ParameterConstants.abs_flowCoeff_sub_le (PC : ParameterConstants L)
   exact mul_le_mul_of_nonneg_left
     (T.Ec_le_Ec ((tube hg hle).ref_pos _).le ((tube hg hle).ref_le_gamma _))
     (mul_nonneg T.C₉_nonneg T.Cδ_nonneg)
+
+/-- The two contributions to the error in [WL] `prop:coefficients`(i) on a history,
+using `eq:beta-split` for sequences agreeing with the history through `k`. The two moment
+limits are assumed here (expected from `lem:infinite-volume`(iii) and `eq:beta-split`).
+We also assume the eventual fluctuation bound on the covering tori for this history
+and the collected estimate in `IsCollectedCoeff`, both expected from the finite
+polarisation bound (Core `prop:polarisation`(i)) as in the proof of `prop:coefficients`(i). -/
+theorem ParameterConstants.abs_flowCoeff_sub_le_of_fluctMoment
+    (PC : ParameterConstants L) {P : ZeroCouplingSetting G L}
+    {T : TermConstants} {βc : ℕ → ℝ → ℕ → (ℕ → ℝ) → ℝ}
+    (hβc : PC.IsCollectedCoeff T βc) {g : ℝ} (hg : 0 < g) (hle : g ≤ PC.γ₀)
+    {K k : ℕ} (hk : k < K) {x : ℕ → ℝ} (hx : x ∈ (tube hg hle).histories K k)
+    {ϑ v : ℕ → ℝ} {f B : ℝ}
+    (hv : ∀ i ≤ k, (√(x i))⁻¹ = v i)
+    (hϑ : ∀ i ≤ k, PC.tubeThreshold (tube hg hle) K i = ϑ i)
+    (hf : Tendsto (P.fluctMoment ϑ v (P.stepBeta ϑ v) k) atTop (𝓝 f))
+    (hs : Tendsto (P.stepMoment ϑ v (P.stepBeta ϑ v) k) atTop
+      (𝓝 (zeroCouplingCoeff P k + f)))
+    (hb : ∀ᶠ m in atTop, |P.fluctMoment ϑ v (P.stepBeta ϑ v) k m| ≤
+      B * couplingThreshold PC.A₀ PC.p₀ PC.γ) :
+    |PC.flowCoeff P βc (tube hg hle) K k x - zeroCouplingCoeff P k| ≤
+      B * couplingThreshold PC.A₀ PC.p₀ PC.γ + T.C₉ * T.Cδ * T.Ec PC.γ := by
+  have hlim := P.tendsto_fluctMoment_historyStepBeta_sub _ x hv hϑ hf hs
+  exact PC.abs_flowCoeff_sub_le hβc hg hle hk hx (le_of_tendsto hlim.abs hb)
 
 /-- **Flow data for the construction of [WL]** (`def:construction`, `thm:coupling-flow`).
 Assume the window of `thm:one-loop-window` and the finite fluctuation bound expected from
@@ -147,9 +173,8 @@ theorem ZeroCouplingSetting.eventually_exists_flowData_of_fluctMoment_bound
     have hs : IsStepRegime γs Cs (fun i ↦ ϑ (min i k)) (fun i ↦ (√(x (min i k)))⁻¹) :=
       hreg (PC := PC) rfl hγ₁'.2 S (x := x) hx
     obtain ⟨f, hf, hstep⟩ := hmom _ _ hs k
-    have hlim := P.tendsto_fluctMoment_historyStepBeta_sub ϑ x
-      (fun i hi ↦ by rw [min_eq_left hi]) (fun i hi ↦ by rw [min_eq_left hi]) hf hstep
-    have hfirst := le_of_tendsto hlim.abs (hbound K g hg hle k hk x hx)
-    exact (PC.abs_flowCoeff_sub_le hβc hg hle hk hx hfirst).trans herror.le
+    exact (PC.abs_flowCoeff_sub_le_of_fluctMoment hβc hg hle hk hx
+      (fun i hi ↦ by rw [min_eq_left hi]) (fun i hi ↦ by rw [min_eq_left hi])
+      hf hstep (hbound K g hg hle k hk x hx)).trans herror.le
 
 end CoreLean.WilsonLoop
