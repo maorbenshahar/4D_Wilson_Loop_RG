@@ -89,6 +89,7 @@ import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOneRun
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
@@ -317,6 +318,7 @@ theorem twoRunInputs_data_operators : True := by
   -- cubes of `def:two-local-sequences`.
   have _ := @DomainSeq.exists_isLocalShift_shift
   have _ := @exists_scalarPropagator_bounds
+  have _ := @twoRunInputs_one_run_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.

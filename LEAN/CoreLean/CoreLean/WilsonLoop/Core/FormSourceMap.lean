@@ -52,6 +52,11 @@ theorem pairForm1_gradUT (F : Form1 N n) (t : Form2 N n) :
   rw [pair0_sum_right]
   exact Finset.sum_congr rfl fun μ _ ↦ pair0_Dfw a U μ (F ν) (t μ ν)
 
+/-- Covariance of the transpose of the full gradient (Core `lem:covariance`(ii)). -/
+theorem gradUT_gauge (u : Site n → (Matrix (Fin N) (Fin N) ℂ)ˣ) (t : Form2 N n) :
+    gradUT a (U.gauge u) (AdF2 u t) = AdF1 u (gradUT a U t) :=
+  funext fun ν ↦ Ds1_gauge a U u fun μ ↦ t μ ν
+
 end Transports
 
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ

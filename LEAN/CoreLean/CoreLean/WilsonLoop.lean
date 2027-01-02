@@ -2735,6 +2735,7 @@ public import CoreLean.WilsonLoop.Core.OneLoopVertexFamily
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyCoercive
 public import CoreLean.WilsonLoop.Core.OneLoopVertexFamilyInverse
 public import CoreLean.WilsonLoop.Core.OneLoopWindow
+public import CoreLean.WilsonLoop.Core.OneRunForm
 public import CoreLean.WilsonLoop.Core.OneRunScalar
 public import CoreLean.WilsonLoop.Core.OneRunTransfer
 public import CoreLean.WilsonLoop.Core.OpenArgs
@@ -6000,6 +6001,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMarkedSizePair
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOneRun
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOperationRoot
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairRootBound
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsPairedCovers
