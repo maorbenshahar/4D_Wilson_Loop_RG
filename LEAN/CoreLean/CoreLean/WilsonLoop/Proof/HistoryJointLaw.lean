@@ -37,6 +37,7 @@ fields determine the data `V_j` of the label wherever a term has them.
 ## Main statements
 
 * `TermExpansion.sameKeyLaw_iff`: for finitely many terms, equality of laws is equality key by key.
+* `TermExpansion.SameKeyLaw.comp_obs`: a measurable map of the observables preserves equal laws.
 * `TermExpansion.isSummedLoop_iff_sameKeyLaw`: the relation with `TermExpansion.IsSummedLoop`.
 * `MarkedDensity.SameJointLaw.sameLabelMasses`, `MarkedDensity.not_sameJointLaw_one_zero`: the law
   of the loop `1` gives the label masses, and differs from that of `0`.
@@ -156,6 +157,17 @@ theorem trans {V'' : Type*} [MeasurableSpace V''] {𝔈'' : TermExpansion V''} {
     (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') (e' : 𝔈'.SameKeyLaw k' obs' W' 𝔈'' k'' obs'' W'') :
     𝔈.SameKeyLaw k obs W 𝔈'' k'' obs'' W'' :=
   fun p h hh ↦ (e p h hh).trans (e' p h hh)
+
+/-- Applying the same measurable map to the observables preserves equality of laws
+(Supplement `prop:ensemble-operation`(ii)). Pulling a test back preserves its bound at each key. -/
+theorem comp_obs {Ω' : Type*} [MeasurableSpace Ω'] (f : Ω → Ω') (hf : Measurable f)
+    (e : 𝔈.SameKeyLaw k obs W 𝔈' k' obs' W') :
+    𝔈.SameKeyLaw k (fun i ↦ f ∘ obs i) W 𝔈' k' (fun i ↦ f ∘ obs' i) W' := by
+  intro p h hh
+  refine e p (fun j ↦ h j ∘ f) ?_
+  intro j
+  obtain ⟨hm, B, hB⟩ := hh j
+  exact ⟨hm.comp hf, B, fun ω ↦ hB (f ω)⟩
 
 end SameKeyLaw
 
