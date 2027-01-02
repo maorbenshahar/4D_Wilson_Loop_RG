@@ -10,17 +10,21 @@ public import CoreLean.WilsonLoop.Core.LabelShift
 In the comparison of the constants in Supplement `prop:two-run-stopping`
 (`eq:stopped-density`), removing the flat values involves the surviving domains of
 Core `def:density`(iii). At shared positive orders these domains correspond under the
-lift of the grids. The two readings on corresponding domains can differ.
+lift of the grids. The two readings on corresponding domains can differ. Order 1
+of run B (the extra step at shared scale 0) has no counterpart in these sums and
+is outside the comparison.
 
 ## Main results
 
 * `Label.AgreeShifted.isCollected_succ_iff` transports the collection test of Core
   `def:collection`, including collection orders beyond the stopping order.
 * `TermAction.mem_rDomains_succ_iff` also transports connectedness and containment in
-  the shrunken region. It uses the collection fields of the two density terms.
-* `TermAction.rDomains_succ_eq_map` identifies the two finite sets. For matched terms
-  as in [WL] `lem:matched-decomposition`, `StoppingTerms.Matching.sum_rDomains_succ_sub`
-  writes the difference of sums as a sum of the differences of paired readings.
+  the shrunken region. It takes `IsCollection` hypotheses on the two term actions, supplied
+  for density terms by their `collection` fields.
+* `TermAction.rDomains_succ_eq_map` identifies the two finite sets.
+  `Label.AgreeShifted.sum_rDomains_succ_sub` writes the difference of sums as a sum of
+  differences of paired readings. `StoppingTerms.Matching.sum_rDomains_succ_sub` applies
+  this to matched terms as in [WL] `lem:matched-decomposition`.
 
 ## Implementation notes
 
@@ -53,7 +57,11 @@ theorem Cubes.mem_domains_map_castEquiv {m m' : ℕ} [NeZero m] [NeZero m']
   subst e
   simp
 
-variable {C C' : CubeSystem} {n j N N' : ℕ} {P P' : Type*}
+variable {C C' : CubeSystem} {n j : ℕ}
+
+section
+
+variable {N N' : ℕ} {P P' : Type*}
   {ℓ : Label C n} {ℓ' : Label C' (n + 1)}
 
 /-- The sites of the contraction in Core `def:collection` lift by block preimage.
@@ -78,8 +86,8 @@ theorem CubeSystem.IsShift.collectSites_map {n' : ℕ} {ℓ' : Label C' n'}
     (hn : R.collectScale C j ≤ n) (hn' : R'.collectScale C' (j + 1) ≤ n')
     (hj : j ≤ C.k) (hj' : j + 1 ≤ C'.k) (X : Finset (C.pi j hj).Idx) :
     ℓ'.collectSites R' hn' (X.map (hC.isLift_pi hj hj').cubeEquiv.toEmbedding) =
-      blockPreimage C.L C'.size (ℓ.collectSites R hn X) := by
-  exact hC.unionSites_contractTo_map hm (R.self_le_collectScale C j)
+      blockPreimage C.L C'.size (ℓ.collectSites R hn X) :=
+  hC.unionSites_contractTo_map hm (R.self_le_collectScale C j)
     (R'.self_le_collectScale C' (j + 1)) (hn.trans ℓ.ord_le) (hn'.trans ℓ'.ord_le) X
 
 /-- Matched labels agree on collection in the sense of Core `def:collection`.
@@ -148,6 +156,26 @@ theorem TermAction.rDomains_succ_eq_map
   rw [mem_map_equiv, Equiv.symm_apply_apply]
   exact TermAction.mem_rDomains_succ_iff h hC hT hT' i hm X
 
+/-- Reindex the surviving domains in Supplement `prop:two-run-stopping` at a positive shared
+order for labels agreeing as in `lem:matched-terms`. The readings are arbitrary. The shift
+of collection orders is assumed here (expected from [WL] `lem:shared-parameters`(i)). -/
+theorem Label.AgreeShifted.sum_rDomains_succ_sub
+    {T : TermAction N C P} {T' : TermAction N' C' P'}
+    (h : ℓ.AgreeShifted ℓ') (hC : C.IsShift C') {R R' : CollectionRadii}
+    (hT : T.IsCollection ℓ R) (hT' : T'.IsCollection ℓ' R') (i : Fin n)
+    (hm : R'.collectScale C' (i.succ.val + 1) = R.collectScale C (i + 1) + 1)
+    {E : Type*} [AddCommGroup E]
+    (f : Finset (C.pi (i + 1) (ℓ.succ_le_k i)).Idx → E)
+    (g : Finset (C'.pi (i.succ.val + 1) (ℓ'.succ_le_k i.succ)).Idx → E) :
+    (∑ Y ∈ T'.rDomains ℓ' i.succ, g Y) - (∑ X ∈ T.rDomains ℓ i, f X) =
+      ∑ X ∈ T.rDomains ℓ i,
+        (g (X.map (hC.isLift_pi (ℓ.succ_le_k i) (ℓ'.succ_le_k i.succ)).cubeEquiv.toEmbedding) -
+          f X) := by
+  rw [TermAction.rDomains_succ_eq_map h hC hT hT' i hm, sum_map, sum_sub_distrib]
+  simp only [Equiv.coe_toEmbedding, Equiv.finsetCongr_apply]
+
+end
+
 /-- The surviving domains of a matched pair ([WL] `lem:matched-decomposition`)
 can be reindexed in the comparison of the flat values in Supplement
 `prop:two-run-stopping`. The readings `f` and `g` are arbitrary. The shift of the collection
@@ -167,9 +195,7 @@ theorem StoppingTerms.Matching.sum_rDomains_succ_sub
         (∑ X ∈ T.rDomains (A.label a) i, f X) =
       ∑ X ∈ T.rDomains (A.label a) i,
         (g (X.map (hC.isLift_pi ((A.label a).succ_le_k i)
-          ((B.label (M a)).succ_le_k i.succ)).cubeEquiv.toEmbedding) - f X) := by
-  rw [TermAction.rDomains_succ_eq_map (M.label_agree a) hC hT hT' i hm, sum_map,
-    sum_sub_distrib]
-  rfl
+          ((B.label (M a)).succ_le_k i.succ)).cubeEquiv.toEmbedding) - f X) :=
+  (M.label_agree a).sum_rDomains_succ_sub hC hT hT' i hm f g
 
 end CoreLean.WilsonLoop
