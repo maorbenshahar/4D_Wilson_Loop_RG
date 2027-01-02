@@ -271,6 +271,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @abs_sum_stepConstantAt_sub_le
   have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le
   have _ := @Label.abs_boxGaussianLog_sub_le
+  -- With the shift of [WL] `lem:shared-parameters`, read run B in its own cube system.
+  have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le_of_shift
+  have _ := @Label.AgreeShifted.abs_boxGaussianLog_sub_le
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ
