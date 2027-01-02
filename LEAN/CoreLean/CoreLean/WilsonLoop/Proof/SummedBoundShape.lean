@@ -344,7 +344,7 @@ theorem IsBoundReadingShape.isEndpointFormOf_onTerm_of_flat
     ((F i).toFullDressedLoopForm.onTerm ((Z.density n hn).term i)).IsEndpointFormOf
       (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
       (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i) :=
-  isEndpointFormOf_onTerm_of_flatIndex i (h.isEndpointFormOf_of_flat i)
+  (h.isEndpointFormOf_of_flat i).onTerm_of_eq_fluct (Z.outerReading_eq_fluct n hn i)
 
 /-! ### Collection with the pending variables -/
 

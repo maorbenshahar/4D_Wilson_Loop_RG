@@ -38,6 +38,30 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+section Transfer
+
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {k : ℕ} {t : CoreTerm C G k}
+  {A : t.Field → ScaleForms N C.size} {hA : Measurable A}
+
+/-- Recording the fluctuation fields which a term already has in Core `def:step-operation`
+leaves the term unchanged. -/
+theorem CoreTerm.withFluct_eq_self (h : A = t.fluct) : t.withFluct A hA = t := by
+  subst h
+  rfl
+
+/-- If the recorded fields are those of the term, an endpoint form of [WL]
+`def:dressed-loop` transfers to the original term with the same function as its value. -/
+theorem FullDressedLoopForm.IsEndpointFormOf.onTerm_of_eq_fluct {κ : Type*} [Fintype κ]
+    [DecidableEq κ] {d : κ → ℕ} {γ : κ → List (Bond C.size)} {π : ∀ i, UnitaryRep G (d i)} {Λ : ℝ}
+    {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {a : ℂ} {hG : G.LieInput} {κ₀ : ℂ}
+    {W : t.Field → ℂ} {F : FullDressedLoopForm (t.withFluct A hA) γ (d := d)}
+    (h : F.IsEndpointFormOf π c bs a hG κ₀ W) (e : A = t.fluct) :
+    (F.onTerm t).IsEndpointFormOf π c bs a hG κ₀ W := by
+  subst e
+  exact h
+
+end Transfer
+
 namespace RunData
 
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
@@ -125,18 +149,18 @@ coordinate set to the outer fields. -/
 def readingTerm (i : (Z.density n hn).Index) : CoreTerm Z.setting.cubeSystem G n :=
   ((Z.density n hn).term i).withFluct (Z.outerReading n hn i) (Z.measurable_outerReading n hn i)
 
+/-- Reading from zero gives the outer fields stored on the history ([WL] `def:construction`,
+`sec:collar-groups`). -/
+theorem outerReading_eq_fluct (i : (Z.density n hn).Index) :
+    Z.outerReading n hn i = ((Z.density n hn).term i).fluct :=
+  congrFun (Z.runData.outerReading_eq_fluct
+    (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
+    (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn) i
+
 /-- Reading from zero in [WL] `def:construction` recovers the term itself. -/
 theorem readingTerm_eq (i : (Z.density n hn).Index) :
-    Z.readingTerm n hn i = (Z.density n hn).term i := by
-  have e := Z.runData.outerReading_eq_fluct
-    (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-    (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn
-  unfold readingTerm
-  have copy : ∀ A (hA : Measurable A), A = ((Z.density n hn).term i).fluct →
-      ((Z.density n hn).term i).withFluct A hA = (Z.density n hn).term i := by
-    rintro A hA rfl
-    rfl
-  exact copy _ _ (congrFun e i)
+    Z.readingTerm n hn i = (Z.density n hn).term i :=
+  CoreTerm.withFluct_eq_self (Z.outerReading_eq_fluct n hn i)
 
 /-- On the support of a flat term the value of an endpoint form depends only on
 the background ([WL] `def:dressed-loop`, `sec:old-regions`). -/

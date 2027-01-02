@@ -3,7 +3,7 @@ module
 public import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 public import CoreLean.WilsonLoop.Proof.SummedTermBounds
 public import CoreLean.WilsonLoop.Proof.TwoRunHistoryEstimates
-import CoreLean.WilsonLoop.Proof.SummedRoute
+import CoreLean.WilsonLoop.Proof.SummedStep
 
 /-!
 # History numerators at the stopping step
@@ -106,7 +106,7 @@ end ZeroCouplingSetting.WLConstruction
 `eq:attached-weight` before choosing the bounds on `γ_♯` and `γ` (`app:constants`).
 
 The summed families along the runs come from `ParameterConstants.TubeSetting.exists_summedLoopFor`,
-which rests on the open `exists_summedDressFor`, `exists_transports_fresh` and
+which rests on the open `exists_summedSteps`, `exists_transports_fresh` and
 `exists_transports_next` ([WL] `thm:inductive-step`,
 `cor:dressed-every-step` and Supplement `S-prop:ensemble-operation`(ii)).
 The densities and the same `K_m`, `a_⋆`, `s` and `M₀` throughout the construction are assumed here
