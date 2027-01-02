@@ -50,6 +50,7 @@ import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
+import CoreLean.WilsonLoop.Proof.TwistedBonds
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
 import CoreLean.WilsonLoop.Proof.YoungCollection
@@ -179,6 +180,27 @@ quantities and the sharp mass bounds on each run are hypotheses of the soft prod
 
 Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
+  -- Supplement `eq:frame-axial`, `eq:outer-two`, `eq:frame-error`: the bond variable of a boundary
+  -- field at a step, at an operation and inside a component, its discrepancy between the runs at
+  -- real arguments, and the sum along a branch. The bound of `‖κ_A s - s̄ κ_B‖` by the discrepancy
+  -- of the averages is assumed here (expected from Core `eq:argument-gauge`).
+  have _ := @boundaryBond_boundaryTransport
+  have _ := @boundaryBond_boundaryValue
+  have _ := @boundaryBond_Ad_eq_opTwist
+  have _ := @opTwist_eq.{0}
+  have _ := @norm_step_twist_sub.{0}
+  have _ := @norm_opTwist_sub_le.{0}
+  have _ := @norm_restart_twist_sub_le.{0}
+  have _ := @norm_sub_Ad_le_add_sum
+  -- The estimates for unitary elements apply to the gauge group, also after an operation.
+  have _ := @GaugeGroup.coe_toUnitary
+  have _ := @map_opTwist.{0, 0}
+  have _ := @coe_opTwist.{0}
+  -- The boundary fields in the coordinates of the integration variables, before
+  -- Supplement `eq:boundary-radius`.
+  have _ := @norm_step_anchor_sub.{0}
+  have _ := @norm_anchor_sub_le.{0}
+  have _ := @norm_Ad_inv_sub_Ad_mul_inv_le
   -- Supplement `prop:two-run-stopping` uses the full early domains and the count
   -- `∑ᵢ #Γᵢ ≤ N_q⁴ + P` with the component histories of run A.
   have _ := @StoppingTerms.ComponentHistory.IsYoung.Ω_eq_univ

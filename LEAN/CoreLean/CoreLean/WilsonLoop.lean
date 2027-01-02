@@ -5583,6 +5583,7 @@ public import CoreLean.WilsonLoop.ForMathlib.Topology.Covering.PathCover
 public import CoreLean.WilsonLoop.ForMathlib.Topology.FiberArgmin
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.Annihilates
 public import CoreLean.WilsonLoop.ForMathlib.Topology.Instances.Matrix.ContinuousOn
+public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.BiInvariant
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Contracting
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.Lipschitz
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.PiSeparated
@@ -6502,6 +6503,7 @@ public import CoreLean.WilsonLoop.Proof.TwinBirthLabels
 public import CoreLean.WilsonLoop.Proof.TwinBirthMap
 public import CoreLean.WilsonLoop.Proof.TwinDescent
 public import CoreLean.WilsonLoop.Proof.TwinHistoryLabels
+public import CoreLean.WilsonLoop.Proof.TwistedBonds
 public import CoreLean.WilsonLoop.Proof.TwoRunArtefactBound
 public import CoreLean.WilsonLoop.Proof.TwoRunArtefactIdentity
 public import CoreLean.WilsonLoop.Proof.TwoRunAverageReal
