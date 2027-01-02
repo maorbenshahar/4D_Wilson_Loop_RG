@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.CollectedCoeffCover
+import CoreLean.WilsonLoop.Proof.CommonCoefficientCovers
 
 /-!
 # Inputs for the collected coefficients of the construction
@@ -31,6 +32,8 @@ of `prop:coefficients`. The second allows the limit and reference estimates of
 theorem exists_isFullyDressedLoop_newLoop_inputs_collected_coeff : True := by
   have _ := @exists_secondCoeff_of_cover
   have _ := @ParameterConstants.exists_isCollectedCoeff_of_steps
+  -- [WL] `lem:infinite-volume`(i), (iv): retain the prefix coefficient on all later covers.
+  have _ := @ParameterConstants.TubeSetting.transfer_refBound_of_common_covers
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
