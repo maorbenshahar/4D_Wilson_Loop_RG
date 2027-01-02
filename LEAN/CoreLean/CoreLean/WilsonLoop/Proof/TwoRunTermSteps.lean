@@ -746,7 +746,7 @@ To remove old histories by `lem:old-component`, combine two estimates.
 * The integrated form of `eq:term-bound`
   (`exists_eventually_hasHistoryNumeratorBounds_of_hasDensities`) uses the summed families of
   `ParameterConstants.TubeSetting.exists_summedLoopFor` (`cor:dressed-every-step`, Supplement
-  `S-prop:ensemble-operation`(ii)). Its proof rests on the open `exists_summedDressFor`,
+  `S-prop:ensemble-operation`(ii)). Its proof rests on the open `exists_summedSteps`,
   `exists_transports_fresh` and `exists_transports_next`.
 
 The coefficient of the history volumes is `B_h = max(b, C_w + 1)`

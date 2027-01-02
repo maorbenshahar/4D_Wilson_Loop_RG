@@ -25,7 +25,8 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 
 The induction uses transport of tests along the run of the history, which records `A′` before the
 collar tests (`RunData.fresh`, `RunData.next`). Transport through each of the two
-maps and the existence of dressed routes with uniform constants remain open.
+maps remains open. The existence of dressed routes with uniform constants is reduced to one
+step in `SummedStep` (`TubeSetting.exists_summedDressFor`).
 
 ## References
 
@@ -164,6 +165,66 @@ theorem isSummedRoute_ensembleLoop : Z.IsSummedRoute hq E (Z.ensembleLoop hq E) 
   start := rfl
   collect _ _ := TermExpansion.SameKeyLaw.refl
 
+/-- The step maps bounded loops to bounded loops on the fresh terms. This uses the transport
+assumed in `TubeSetting.exists_transports_fresh` (Core `thm:step-density`). -/
+theorem isBoundedLoop_freshLoop {n : ℕ} (hn : n < Z.k)
+    {v : ∀ i, ((Z.marked n hn.le).density.term i).Field → ℂ}
+    (hv : (Z.marked n hn.le).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v) :
+    (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n
+      hn).density.toDensityExpansion.toTermExpansion.IsBoundedLoop
+        (Z.setting.freshLoop Z.runData Z.run.β Z.run.x n hn v) :=
+  have ⟨_, t⟩ := Z.setting.exists_transports_fresh Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory Z.hasRegularHistories hn
+    (fun i hi ↦ Z.isStepNumbers i (hi.trans_lt hn))
+  t.isBoundedLoop v hv
+
+/-- The step preserves equality of the laws of two bounded loops ([WL] `sec:assembly`),
+by the transport assumed in `TubeSetting.exists_transports_fresh`. -/
+theorem sameRouteLaw_freshLoop {n : ℕ} (hn : n < Z.k)
+    {v v' : ∀ i, ((Z.marked n hn.le).density.term i).Field → ℂ}
+    (hv : (Z.marked n hn.le).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v)
+    (hv' : (Z.marked n hn.le).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v')
+    (h : (Z.marked n hn.le).SameRouteLaw v (Z.marked n hn.le) v') :
+    (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn).SameRouteLaw
+      (Z.setting.freshLoop Z.runData Z.run.β Z.run.x n hn v)
+      (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn)
+      (Z.setting.freshLoop Z.runData Z.run.β Z.run.x n hn v') :=
+  have ⟨_, t⟩ := Z.setting.exists_transports_fresh Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory Z.hasRegularHistories hn
+    (fun i hi ↦ Z.isStepNumbers i (hi.trans_lt hn))
+  TermExpansion.SameKeyLaw.transport t t hv hv' h
+
+/-- The operation preserves equality of the laws of two bounded loops (Supplement
+`prop:ensemble-operation`(ii)), by the transport assumed in
+`TubeSetting.exists_transports_next`. -/
+theorem sameRouteLaw_nextLoop {n : ℕ} (hn : n < Z.k)
+    {w w' : ∀ i, ((Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn).density.term i).Field → ℂ}
+    (hw : (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n
+      hn).density.toDensityExpansion.toTermExpansion.IsBoundedLoop w)
+    (hw' : (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n
+      hn).density.toDensityExpansion.toTermExpansion.IsBoundedLoop w')
+    (h : (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn).SameRouteLaw w
+      (Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn) w') :
+    (Z.marked (n + 1) hn).SameRouteLaw (Z.setting.nextLoop Z.runData Z.run.β Z.run.x n hn w)
+      (Z.marked (n + 1) hn) (Z.setting.nextLoop Z.runData Z.run.β Z.run.x n hn w') :=
+  have ⟨_, t⟩ := Z.setting.exists_transports_next Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory Z.hasRegularHistories hn
+    (fun i hi ↦ Z.isStepNumbers i (hi.trans_lt hn))
+  TermExpansion.SameKeyLaw.transport t t hw hw' h
+
+/-- If a bounded loop has the law of the carried ensemble, so does its image under the step
+and the operation at the next order ([WL] `eq:carried-step`, `cor:dressed-every-step`). -/
+theorem sameRouteLaw_ensembleLoop_succ {n : ℕ} (hn : n < Z.k)
+    {v : ∀ i, ((Z.marked n hn.le).density.term i).Field → ℂ}
+    (hv : (Z.marked n hn.le).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v)
+    (h : (Z.marked n hn.le).SameRouteLaw (Z.ensembleLoop hq E n hn.le) (Z.marked n hn.le) v) :
+    (Z.marked (n + 1) hn).SameRouteLaw (Z.ensembleLoop hq E (n + 1) hn) (Z.marked (n + 1) hn)
+      (Z.setting.nextLoop Z.runData Z.run.β Z.run.x n hn
+        (Z.setting.freshLoop Z.runData Z.run.β Z.run.x n hn v)) :=
+  have hb := Z.isBoundedLoop_ensembleLoop hq E n hn.le
+  Z.sameRouteLaw_nextLoop hn (Z.isBoundedLoop_freshLoop hn hb) (Z.isBoundedLoop_freshLoop hn hv)
+    (Z.sameRouteLaw_freshLoop hn hb hv h)
+
 /-- Along a route each loop has the joint law of the carried ensemble. This is the induction
 of [WL] `cor:dressed-every-step` for the laws, using the two open transport statements. -/
 theorem IsSummedRoute.sameRouteLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
@@ -176,16 +237,8 @@ theorem IsSummedRoute.sameRouteLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
     exact TermExpansion.SameKeyLaw.refl
   | succ j ih =>
     have hj : j < Z.k := hn
-    obtain ⟨K, tF⟩ := Z.setting.exists_transports_fresh Z.runData Z.run.β Z.run.x Z.isRunData
-      Z.isOperationNumbers Z.isHistory Z.hasRegularHistories hj
-      (fun i hi ↦ Z.isStepNumbers i (hi.trans_lt hj))
-    obtain ⟨K', tR⟩ := Z.setting.exists_transports_next Z.runData Z.run.β Z.run.x Z.isRunData
-      Z.isOperationNumbers Z.isHistory Z.hasRegularHistories hj
-      (fun i hi ↦ Z.isStepNumbers i (hi.trans_lt hj))
-    have t := tF.comp tR
-    have e := TermExpansion.SameKeyLaw.transport t t
-      (Z.isBoundedLoop_ensembleLoop hq E j hj.le) (h.isBoundedLoop j hj.le) (ih hj.le)
-    exact e.trans (h.collect j hj)
+    exact (Z.sameRouteLaw_ensembleLoop_succ hq E hj (h.isBoundedLoop j hj.le) (ih hj.le)).trans
+      (h.collect j hj)
 
 /-- Forgetting the recorded fields and pending data gives the law for the endpoint
 families of [WL] `cor:dressed-every-step`. -/
@@ -258,7 +311,7 @@ def SummedDressFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (e
     ∃ γs : StoppingCouplingBound, ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
       (∀ K, J K → Z.HasStepDensities K) → (∀ p, I p → Z.runData.HasFixedNumbers p) →
-      ∀ (q : ℕ)
+      Z.runData.HasFreshWidths → ∀ (q : ℕ)
       (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (rg : RGConstruction G L)
       (hZ : Z.IsInductiveStepSetting Λ γs rg q E),
       (∀ p ∈ E.loops, rg.HasRunRecoveredStepFactorsAt Z.run q p.1 p.2) →
@@ -274,52 +327,12 @@ theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
     {I : FixedNumbers → Prop} (h : SummedDressFor C P eMc O Hc Λ J I) :
     SummedLoopFor C P eMc O Hc Λ J I := by
   obtain ⟨c, hc, γs, hγ⟩ := h
-  refine ⟨c, hc, γs, hγ.mono fun γ hd hγ Z hJ hI q E rg hZ hrec hG n hn ↦ ?_⟩
-  obtain ⟨v, hv, hs⟩ := hd hγ Z hJ hI q E rg hZ hrec hG
+  refine ⟨c, hc, γs, hγ.mono fun γ hd hγ Z hJ hI hw q E rg hZ hrec hG n hn ↦ ?_⟩
+  obtain ⟨v, hv, hs⟩ := hd hγ Z hJ hI hw q E rg hZ hrec hG
   obtain ⟨F, hF⟩ := hs n hn
   exact ⟨F, v n hn, ChainRunSetting.isSummedEndpointFamily_of_sameKeyLaw
     ((hv.isBoundedLoop n hn).1) ((hv.isBoundedLoop n hn).2)
     (ChainRunSetting.IsSummedRoute.sameJointLaw Z hZ.isLevel.le E hv n hn).symm hF⟩
-
-/-- The existence of dressed routes with uniform constants is assumed here, expected from
-[WL] `thm:inductive-step`, `cor:dressed-every-step`, `sec:assembly` and Supplement
-`prop:ensemble-operation`(ii).
-
-The summed loop at each step must have the law of (V, U, A′, pending) of the loop carried from the
-previous step, for each label and each set of marks (`ChainRunSetting.IsSummedRoute.collect`,
-`MarkedDensity.SameRouteLaw`). Supplement `prop:ensemble-operation` reads the outer fields and the
-pending variables, so equality of the laws of (V, U) is not enough. Given the two transports, this
-statement implies `exists_summedLoopFor` (`summedLoopFor_of_summedDressFor`) and is stronger. The
-converse is not known, since a summed loop there only has the law of (V, U) of the carried loop.
-
-`ChainRunSetting.IsSummedShape` still requires the old dressed class on every term. It has
-no pending argument and requires insertion covariance under every gauge transformation.
-The [WL] forms on terms with second-class components fail this requirement. With pending
-variables held fixed, covariance requires fixing the anchors ([WL] `sec:old-regions`,
-Supplement `prop:operation-groups`(v)). This leaves open the possibility of other forms
-with the same law. -/
-theorem exists_summedDressFor [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
-    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
-      C.toConstructionExponents.IsStageZero ∧ SummedDressFor C P e O H Λ (· = K) (· = p) := by
-  sorry
-
-/-- **The summed loops of the construction are dressed at every step** ([WL] `thm:inductive-step`,
-`cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
-construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
-and `a_⋆`, `s`, `M₀ > 0` (Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`). The threshold
-may depend on `K_m`, and the constants of the class on all four (`ForallFixedNumbersBeyond`, which
-compares the order with that of the sources). At the step `0` it is
-`ChainRunSetting.isSummedEndpointFamily_zero`.
-
-The induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ` reduces here to the open statements
-`exists_transports_fresh`, `exists_transports_next` and `exists_summedDressFor`. -/
-theorem exists_summedLoopFor [ConnectedSpace G.carrier]
-    (Λ : ℝ) (hΛ : 2 ≤ Λ) (hL : blockingThreshold Λ ≤ L) :
-    ForallFixedNumbersBeyond G L fun P _ C e O H K p ↦
-      C.toConstructionExponents.IsStageZero ∧ SummedLoopFor C P e O H Λ (· = K) (· = p) :=
-  (exists_summedDressFor Λ hΛ hL).mono fun _ _ _ _ _ _ _ _ _ h ↦
-    ⟨h.1, summedLoopFor_of_summedDressFor h.2⟩
 
 end TubeSetting
 
