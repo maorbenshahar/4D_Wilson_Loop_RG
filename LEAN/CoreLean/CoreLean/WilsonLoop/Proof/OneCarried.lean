@@ -440,12 +440,14 @@ theorem eventually_exists_isSlowGauge (C : PreCouplingConstants L)
 
 /-- The gauge and path steps of [WL] `prop:one-carried`(ii), `eq:reduced-datum`, from the gauge
 `eventually_exists_isSlowGauge`.
-On the term without large fields the complex datum is given on the fine lattice.
-Use the enlarged later radius of `lem:space-inclusion`(iii) before restricting to the
-dependence set. For fixed class constants `c₀` the threshold on `g` is uniform in the
-ensemble. The representation enters through the bound `γ_q ≤ γs₀(c_𝒞)` on the stopping
-coupling ([WL] `sec:results`, `eq:stopping-coupling`). The endpoint works simultaneously
-for all covariant insertions as in [WL] `prop:torus-consistency`(iii). -/
+On the term without large fields, membership of `(V, 0)` at production is assumed here
+(expected from `sec:carried-complex`(b)), as is membership of `q` in the enlarged later
+neighbourhood on the fine lattice (expected from `lem:space-inclusion`(iii)). The former
+is used only in the specialization to the old form. In `eq:radius-constant` we allow
+any positive `B` with `4 B c_F c_𝖿 ≤ 1`. For fixed class constants `c₀` the threshold on
+`g` is uniform in the ensemble. The representation enters through the stopping coupling
+bound `γ_q ≤ γs₀(c_𝒞)` ([WL] `sec:results`, `eq:stopping-coupling`). The endpoint works
+simultaneously for all covariant insertions as in [WL] `prop:torus-consistency`(iii). -/
 theorem eventually_termGroup_hasReducedPair (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
@@ -489,7 +491,7 @@ theorem eventually_termGroup_hasReducedPair (C : PreCouplingConstants L)
     C.eventually_stepRadius_le_sqrt_ref c₀.cf_pos.le,
     (TubeSetting.eventually_forall_ref (hsqrt (div_pos hθ hK₀))).atConstants C,
     (TubeSetting.eventually_forall_ref (hsqrt (half_pos hc.pos))).atConstants C] with
-    g hgauge hrad hθ' hρ hg Z l E n hn γs c hcc D i W m V q hγs hℓ hW hm hgen hδ hV hV' hq
+    g hgauge hrad hθ' hρ hg Z l E n hn γs c hcc D i W m V q hγs hℓ hW hm hgen hδ hV _ hq
   subst hcc
   have hKc : C.runCarriedRadiusConstant c B = K := hK.symm
   rw [hKc] at hq hgen ⊢
@@ -529,10 +531,9 @@ theorem eventually_termGroup_hasReducedPair (C : PreCouplingConstants L)
   obtain ⟨v, B', ζ, hXB, hXb, hx₀, hD, hU⟩ :=
     hgauge hg Z l E n hn γs c rfl D i W m V hℓ hW hm hδ' hV
   rw [← hm] at hD hU
-  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed
-  refine hF.exists_reducedPair_forall_of_isSlowGauge
-    hW (fun i ↦ (D.isInductiveStepSetting.isStepLoops hn (r := Z.setting.K - l - (n + 1))
-      (by have := D.isInductiveStepSetting.k_le_sub_level; omega)).exists_isPathFromTo i) hV' hq hc
+  refine TermGroup.hasReducedPair_of_isSlowGauge hW.2.2.1
+    (fun i ↦ (D.isInductiveStepSetting.isStepLoops hn (r := Z.setting.K - l - (n + 1))
+      (by have := D.isInductiveStepSetting.k_le_sub_level; omega)).exists_isPathFromTo i) hq hc
     hjm hXB hXb hx₀ hU
     ((mul_le_mul_of_nonneg_left ((hrad' _).trans (hθ' hg Z.setting _)) hK₀.le).trans_eq
       (mul_div_cancel₀ _ hK₀.ne')) hθ.le le_rfl hδ' hD

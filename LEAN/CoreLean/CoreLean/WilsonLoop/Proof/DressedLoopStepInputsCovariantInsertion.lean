@@ -18,10 +18,14 @@ reduced pair for two covariant insertions and their difference on the same neigh
 Specialization to one insertion gives the gauge estimate for `eq:excess-covariant`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_covariant_insertion : True := by
   have _ := @IsStepNbhdRep.exists_reducedPair_forall_of_isSlowGauge.{0}
+  have _ := @TermGroup.IsCovariantInsertion.isCovariantInsertion.{0}
+  have _ := @TermGroup.IsCovariantInsertion.smul_base.{0}
+  have _ := @TermGroup.IsCovariantInsertion.zero.{0}
+  have _ := @TermGroup.IsCovariantInsertion.smul.{0}
   have _ := @TermGroup.IsCovariantInsertion.sub.{0}
   have _ := @FullDressedLoopForm.IsFullyDressed.isCovariantInsertion.{0}
   have _ := @TermGroup.HasReducedPair.hasReducedPair.{0}
-  have _ := @FullDressedLoopForm.IsFullyDressed.exists_reducedPair_forall_of_isSlowGauge.{0}
+  have _ := @TermGroup.hasReducedPair_of_isSlowGauge.{0}
   have _ := @ChainRunSetting.eventually_termGroup_hasReducedPair
   trivial
 
