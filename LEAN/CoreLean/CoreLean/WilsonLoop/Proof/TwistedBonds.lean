@@ -1,9 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.BoundaryTransportLie
+public import CoreLean.WilsonLoop.Core.PlainChainReading
 public import CoreLean.WilsonLoop.Core.TranslatedTransports
 public import CoreLean.WilsonLoop.ForMathlib.Topology.MetricSpace.BiInvariant
-public import CoreLean.WilsonLoop.GaugeGroup.AdUnitary
+public import CoreLean.WilsonLoop.GaugeGroup.UnitaryInclusion
 
 /-!
 # The bond variable of a boundary field — its discrepancy along two runs
@@ -23,16 +24,17 @@ number of moves (`eq:frame-error`).
 
 * `boundaryBond h P`: the bond variable `e^{-ih} P`.
 * `opTwist T T' κ Z P C`: the bond variable `T κ Z P⁻¹ κ⁻¹ C T'⁻¹` after an operation.
-* `GaugeGroup.toUnitary`: the gauge group in the unitary matrices, through which the estimates for
-  unitary elements of a C⋆-ring are applied to its elements.
 
 ## Main statements
 
 * `boundaryBond_boundaryTransport`, `boundaryBond_Ad_eq_opTwist`: the two lines of
   `eq:frame-axial`.
-* `boundaryBond_boundaryValue`: `eq:outer-two`.
+* `KeptChange.IsSmall.boundaryBond_field_one`: the second line for the field of a kept piece.
+* `boundaryBond_boundaryValue`, `boundaryBond_Ad_boundaryValue_one`: `eq:outer-two`, and the same
+  bond variable after a transformation.
 * `norm_step_twist_sub`, `norm_opTwist_sub_le`, `norm_restart_twist_sub_le`: the discrepancy of the
-  bond variable at a step, at an operation and inside a component.
+  bond variable at a step, at an operation and inside a component, for the unitary elements of a
+  C⋆-ring; the forms `…_of_isU` are for unitary matrices in `GL(N, ℂ)`.
 * `norm_step_anchor_sub`, `norm_anchor_sub_le`, `norm_Ad_inv_sub_Ad_mul_inv_le`: the discrepancy of
   the rotations, and the boundary fields in the coordinates of the integration variables.
 * `norm_sub_Ad_le_of_boundaryBond`, `norm_boundaryBond_sub_le`: the conversion between `Z` and `h`.
@@ -67,16 +69,6 @@ variable {N : ℕ}
 local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 local notation "GLN" => (Matrix (Fin N) (Fin N) ℂ)ˣ
 
-/-- The inclusion of the gauge group into the unitary matrices. -/
-def GaugeGroup.toUnitary (G : GaugeGroup N) : G.carrier →* _root_.unitary Mat where
-  toFun g := ⟨(g : GLN), G.unitary g g.2⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-@[simp]
-theorem GaugeGroup.coe_toUnitary (G : GaugeGroup N) (g : G.carrier) :
-    (G.toUnitary g : Mat) = ((g : GLN) : Mat) := rfl
-
 namespace WilsonLoop
 
 open LatticePaths RelativeAverage
@@ -91,10 +83,6 @@ def boundaryBond (h : Mat) (P : GLN) : GLN := (expU (Complex.I • h))⁻¹ * P
 theorem mul_inv_boundaryBond (h : Mat) (P : GLN) :
     P * (boundaryBond h P)⁻¹ = expU (Complex.I • h) := by
   simp [boundaryBond]
-
-theorem expU_I_smul_Ad (u : GLN) (h : Mat) :
-    expU (Complex.I • Ad u h) = u * expU (Complex.I • h) * u⁻¹ := by
-  rw [← Ad_smul, expU_Ad]
 
 /-- The bond variable transforms as a gauge field. -/
 theorem boundaryBond_Ad (u v : GLN) (h : Mat) (P : GLN) :
@@ -125,11 +113,20 @@ theorem boundaryBond_boundaryValue {τm τp M V : GLN}
     boundaryBond (boundaryValue τm τp M V) M = τm⁻¹ * V * τp := by
   have h : expU (Complex.I • ((-Complex.I) • Average.logU (τm * M * τp⁻¹ * V⁻¹))) =
       τm * M * τp⁻¹ * V⁻¹ := by
-    refine Units.ext ?_
-    rw [smul_smul, mul_neg, Complex.I_mul_I, neg_neg, one_smul]
-    exact exp_LogM hnear
+    rw [← Complex.inv_I, ← one_div]
+    exact expU_I_smul_logM hnear
   simp only [boundaryBond, boundaryValue, expU_I_smul_Ad, h]
   group
+
+/-- **The transformed bond variable inside a component** (Core `lem:boundary-covariance`, as it is
+used after Supplement `eq:data-error`): with trivial transports at the ends of the bond, the
+boundary field transformed by `T` has the bond variable `T V T'⁻¹`, where `V` is the value of the
+localised minimiser. -/
+theorem boundaryBond_Ad_boundaryValue_one {M V : GLN} (T T' : GLN)
+    (hnear : ‖((M * V⁻¹ : GLN) : Mat) - 1‖ < 1) :
+    boundaryBond (Ad T (boundaryValue 1 1 M V)) (T * M * T'⁻¹) = T * V * T'⁻¹ := by
+  rw [boundaryBond_Ad, boundaryBond_boundaryValue (by simpa using hnear)]
+  simp
 
 /-- **The bond variable after an operation** (Supplement, the second line of `eq:frame-axial`):
 `(Z P⁻¹ C^{κ⁻¹})^{Tκ}` at a bond, with `T`, `κ` the values at the first end and `T'` at the last;
@@ -164,6 +161,34 @@ theorem boundaryBond_Ad_eq_opTwist {h h' : Mat} {c C κ : GLN} (T T' P : GLN)
   rw [boundaryBond_Ad]
   simp only [boundaryBond, hh', expU_I_smul_Ad, opTwist]
   group
+
+/-- **The bond variable of a boundary field in the plain frame**: `boundaryBond_Ad_eq_opTwist` for
+a field `f` whose exponential is the product of Core `eq:read-boundary-field`, conjugated by the
+inverse of the transformation `w k`. This is the form of the exponential in
+`KeptChange.IsSmall.one` and `Label.keptPieceChange_one`, with `w k` the product of the change of
+representative and of the plain frame. -/
+theorem boundaryBond_eq_opTwist_of_expU {f h : Mat} {c C u w k : GLN} (T' P : GLN)
+    (hf : expU (Complex.I • f) =
+      (w * k)⁻¹ * (c * C⁻¹ * expU (Complex.I • Ad u h)) * (w * k)) :
+    boundaryBond f ((w * k)⁻¹ * c * T'⁻¹) =
+      opTwist (w * k)⁻¹ T' u (boundaryBond h P) P C := by
+  simp only [boundaryBond, hf, expU_I_smul_Ad, opTwist]
+  group
+
+/-- **The bond variable of the field of a kept piece** (Supplement, the second line of
+`eq:frame-axial`, for Core `eq:read-boundary-field`): at the end `1` of the comparison disc the
+field of a `KeptChange` has the bond variable `opTwist`. The smallness of the change and the
+values of its logarithms at the first end of the bond are assumed here, as in
+`KeptChange.IsSmall.one`. -/
+theorem KeptChange.IsSmall.boundaryBond_field_one {l m : ℕ} {d : KeptChange N l m}
+    {G : GaugeGroup N} {Z : ℝ} {rb : BoundaryRadii} {Ω : ℕ → Finset (Site l)}
+    {Y : Finset (Site l)} {Sd : ℕ → Set (Fin 4 × Site l)} (hd : d.IsSmall G Z rb Ω Y Sd)
+    (hZ : 1 ≤ Z) (i : Fin m) (μ : Fin 4) (x : Site l) {k u w c C : GLN} (T' P : GLN)
+    (hr : d.r x = k⁻¹ * u) (hL : expU (Complex.I • d.L x) = k⁻¹ * w * k)
+    (hB : expU (Complex.I • d.B i μ x) = k⁻¹ * (c * C⁻¹) * k) :
+    boundaryBond (d.field 1 i μ x) ((w * k)⁻¹ * c * T'⁻¹) =
+      opTwist (w * k)⁻¹ T' u (boundaryBond (d.h i μ x) P) P C :=
+  boundaryBond_eq_opTwist_of_expU T' P (hd.one hZ i μ x hr hL hB).2
 
 /-! ### The discrepancy of the bond variables -/
 
@@ -241,8 +266,9 @@ theorem norm_opTwist_sub_le
   linarith
 
 /-- **The discrepancy inside a component** (Supplement, before `eq:frame-error`): the bond variable
-`T C T'⁻¹` of `eq:outer-two` is compared with the alignment `T_A p T_B⁻¹`, without reference to the
-preceding boundary field. -/
+`T C T'⁻¹`, which the source obtains after `eq:data-error` from `eq:outer-two` and Core
+`lem:boundary-covariance` (`boundaryBond_Ad_boundaryValue_one`), is compared with the alignment
+`T_A p T_B⁻¹`, without reference to the preceding boundary field. -/
 theorem norm_restart_twist_sub_le (T₁ T₁' T₂ T₂' C₁ C₂ p p' σ σ' : unitary A) :
     ‖((T₁ * C₁ * T₁'⁻¹ : unitary A) : A) -
       (T₁ * p * T₂⁻¹ * (T₂ * C₂ * T₂'⁻¹) * (T₁' * p' * T₂'⁻¹)⁻¹ : unitary A)‖ ≤
@@ -283,13 +309,67 @@ theorem norm_anchor_sub_le (T₁ T₂ κ₁ κ₂ g₁ g₂ s p σ a : unitary A
 
 end Unitary
 
-/-! ### The conversion between the bond variable and the boundary field -/
+/-! ### The discrepancy of the bond variables for unitary matrices -/
 
-/-- `Ad_u h` is self-adjoint for a unitary `u` and a self-adjoint `h`. -/
-theorem isSelfAdjoint_Ad {u : GLN} (hu : IsU u) {h : Mat} (hh : IsSelfAdjoint h) :
-    IsSelfAdjoint (Ad u h) := by
-  rw [Ad, inv_val_eq_star hu]
-  exact hh.conjugate _
+section IsU
+
+/-- An invertible matrix with a unitary value is the image of this value. -/
+private theorem toUnits_mk {g : GLN} (hg : IsU g) :
+    Unitary.toUnits (⟨(g : Mat), hg⟩ : _root_.unitary Mat) = g := Units.ext rfl
+
+/-- **The discrepancy at a step for invertible matrices** (`norm_step_twist_sub`): only the
+transformation of the first run has to be unitary. -/
+theorem norm_step_twist_sub_of_isU {u v : GLN} (hu : IsU u) (hv : IsU v)
+    (Z Z' s t u' v' : GLN) :
+    ‖((u⁻¹ * Z * v : GLN) : Mat) -
+      (u⁻¹ * s * u' * (u'⁻¹ * Z' * v') * (v⁻¹ * t * v')⁻¹ : GLN)‖ =
+      ‖(Z : Mat) - (s * Z' * t⁻¹ : GLN)‖ := by
+  have e : u⁻¹ * s * u' * (u'⁻¹ * Z' * v') * (v⁻¹ * t * v')⁻¹ = u⁻¹ * (s * Z' * t⁻¹) * v := by
+    group
+  rw [e, Units.val_mul _ v, Units.val_mul _ v, ← sub_mul, CStarRing.norm_mul_mem_unitary _ hv,
+    Units.val_mul u⁻¹, Units.val_mul u⁻¹, ← mul_sub, CStarRing.norm_mem_unitary_mul _ hu.inv]
+
+/-- **The discrepancy at an operation for unitary matrices** (`norm_opTwist_sub_le`). The
+transformation `T₂`, `T₂'` of the second run cancels and can be arbitrary. -/
+theorem norm_opTwist_sub_le_of_isU {T₁ T₁' κ₁ κ₂ Z₁ Z₂ P₁ P₂ C₁ C₂ s s' p p' σ σ' : GLN}
+    (hT₁ : IsU T₁) (hT₁' : IsU T₁') (hκ₁ : IsU κ₁) (hκ₂ : IsU κ₂) (hZ₁ : IsU Z₁) (hZ₂ : IsU Z₂)
+    (hP₁ : IsU P₁) (hP₂ : IsU P₂) (hC₁ : IsU C₁) (hC₂ : IsU C₂) (hs : IsU s) (hs' : IsU s')
+    (hp : IsU p) (hp' : IsU p') (hσ : IsU σ) (hσ' : IsU σ') (T₂ T₂' : GLN) :
+    ‖((opTwist T₁ T₁' κ₁ Z₁ P₁ C₁ : GLN) : Mat) -
+      (T₁ * p * T₂⁻¹ * opTwist T₂ T₂' κ₂ Z₂ P₂ C₂ * (T₁' * p' * T₂'⁻¹)⁻¹ : GLN)‖ ≤
+    ‖(Z₁ : Mat) - (s * Z₂ * s'⁻¹ : GLN)‖ + ‖(P₁ : Mat) - (s * P₂ * s'⁻¹ : GLN)‖ +
+      ‖(C₁ : Mat) - (σ * C₂ * σ'⁻¹ : GLN)‖ +
+      2 * ‖((κ₁ * s : GLN) : Mat) - (σ * κ₂ : GLN)‖ + 3 * ‖(p : Mat) - σ‖ + ‖(p' : Mat) - σ'‖ := by
+  have e : T₁ * p * T₂⁻¹ * opTwist T₂ T₂' κ₂ Z₂ P₂ C₂ * (T₁' * p' * T₂'⁻¹)⁻¹ =
+      T₁ * p * 1⁻¹ * opTwist 1 1 κ₂ Z₂ P₂ C₂ * (T₁' * p' * 1⁻¹)⁻¹ := by
+    simp only [opTwist]
+    group
+  have h := norm_opTwist_sub_le (⟨T₁, hT₁⟩ : _root_.unitary Mat) ⟨T₁', hT₁'⟩ 1 1 ⟨κ₁, hκ₁⟩
+    ⟨κ₂, hκ₂⟩ ⟨Z₁, hZ₁⟩ ⟨Z₂, hZ₂⟩ ⟨P₁, hP₁⟩ ⟨P₂, hP₂⟩ ⟨C₁, hC₁⟩ ⟨C₂, hC₂⟩ ⟨s, hs⟩ ⟨s', hs'⟩
+    ⟨p, hp⟩ ⟨p', hp'⟩ ⟨σ, hσ⟩ ⟨σ', hσ'⟩
+  rw [e]
+  simpa only [← Unitary.val_toUnits_apply, map_mul, map_inv, map_one, map_opTwist, toUnits_mk]
+    using h
+
+/-- **The discrepancy inside a component for unitary matrices** (`norm_restart_twist_sub_le`). The
+transformation `T₂`, `T₂'` of the second run cancels and can be arbitrary. -/
+theorem norm_restart_twist_sub_le_of_isU {T₁ T₁' C₁ C₂ p p' σ σ' : GLN} (hT₁ : IsU T₁)
+    (hT₁' : IsU T₁') (hC₁ : IsU C₁) (hC₂ : IsU C₂) (hp : IsU p) (hp' : IsU p') (hσ : IsU σ)
+    (hσ' : IsU σ') (T₂ T₂' : GLN) :
+    ‖((T₁ * C₁ * T₁'⁻¹ : GLN) : Mat) -
+      (T₁ * p * T₂⁻¹ * (T₂ * C₂ * T₂'⁻¹) * (T₁' * p' * T₂'⁻¹)⁻¹ : GLN)‖ ≤
+      ‖(C₁ : Mat) - (σ * C₂ * σ'⁻¹ : GLN)‖ + (‖(p : Mat) - σ‖ + ‖(p' : Mat) - σ'‖) := by
+  have e : T₁ * p * T₂⁻¹ * (T₂ * C₂ * T₂'⁻¹) * (T₁' * p' * T₂'⁻¹)⁻¹ =
+      T₁ * p * 1⁻¹ * (1 * C₂ * 1⁻¹) * (T₁' * p' * 1⁻¹)⁻¹ := by
+    group
+  have h := norm_restart_twist_sub_le (⟨T₁, hT₁⟩ : _root_.unitary Mat) ⟨T₁', hT₁'⟩ 1 1 ⟨C₁, hC₁⟩
+    ⟨C₂, hC₂⟩ ⟨p, hp⟩ ⟨p', hp'⟩ ⟨σ, hσ⟩ ⟨σ', hσ'⟩
+  rw [e]
+  simpa only [← Unitary.val_toUnits_apply, map_mul, map_inv, map_one, toUnits_mk] using h
+
+end IsU
+
+/-! ### The conversion between the bond variable and the boundary field -/
 
 /-- **The boundary fields in the coordinates of the integration variables** (Supplement, the
 paragraph with this title): with `ĥ_X = Ad_{g_X}⁻¹ h_X` and `e = ‖s g_B - g_A a‖`,
@@ -307,18 +387,6 @@ theorem norm_Ad_inv_sub_Ad_mul_inv_le {g₁ g₂ s a : GLN} (hg₁ : IsU g₁) (
   refine (norm_sub_le_norm_sub_add_norm_sub _ (Ad (g₁⁻¹ * s) h₂) _).trans (add_le_add ?_ ?_)
   · rw [Ad_mul, ← Ad_sub, SupportCont.opNorm_Ad_unitary hg₁.inv]
   · exact norm_Ad_sub_Ad_le (hg₁.inv.mul hs) (ha.mul hg₂.inv) h₂
-
-/-- On the chart `‖h‖ ≤ 1/2` of self-adjoint matrices, `h` is a Lipschitz function of `e^{ih}`. -/
-theorem norm_sub_le_norm_expU_sub_expU {h k : Mat} (hsa : IsSelfAdjoint h) (ksa : IsSelfAdjoint k)
-    (hh : ‖h‖ ≤ 1 / 2) (hk : ‖k‖ ≤ 1 / 2) :
-    ‖h - k‖ ≤ 12 * ‖((expU (Complex.I • h) : GLN) : Mat) - expU (Complex.I • k)‖ := by
-  have hlog : (1 : ℝ) / 2 < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have e : h - k = (-Complex.I) • (LogM ((expU (Complex.I • h) : GLN) : Mat) -
-      LogM ((expU (Complex.I • k) : GLN) : Mat)) := by
-    rw [smul_sub, neg_I_smul_LogM_expU (hh.trans_lt hlog), neg_I_smul_LogM_expU (hk.trans_lt hlog)]
-  rw [e, norm_smul, norm_neg, Complex.norm_I, one_mul]
-  exact LogM_lip ((norm_expU_I_smul_sub_one_le hsa).trans hh)
-    ((norm_expU_I_smul_sub_one_le ksa).trans hk)
 
 theorem isU_boundaryBond {h : Mat} (hh : IsSelfAdjoint h) {P : GLN} (hP : IsU P) :
     IsU (boundaryBond h P) := (isU_expU_I_smul hh).inv.mul hP
@@ -377,9 +445,12 @@ theorem le_add_sum_of_step_or_restart {z E : ℕ → ℝ} {n : ℕ} (h₀ : 0 �
 constant `12` for every number `n` of moves. For `k ≤ n` let `h₁ k`, `h₂ k` be the boundary fields
 of the two runs at the bond read after `k` moves, `P₁ k`, `P₂ k` the averages there and `s k`,
 `s' k` the alignment at its ends. Assumed here is that each move adds at most `E k` to the
-discrepancy of the bond variables, or starts again with at most `E k`; this is the conclusion of
-`norm_step_twist_sub` (with `E k = 0`), `norm_opTwist_sub_le` and `norm_restart_twist_sub_le`. The
-discrepancies of the averages at the two ends of the branch come from the conversion between `Z`
+discrepancy of the bond variables, or starts again with at most `E k`. For unitary data this is the
+conclusion of `norm_step_twist_sub_of_isU` (with `E k = 0`), `norm_opTwist_sub_le_of_isU` and
+`norm_restart_twist_sub_le_of_isU`, once the bond variables after the move are written by
+`boundaryBond_boundaryTransport`, `boundaryBond_Ad_eq_opTwist` and
+`boundaryBond_Ad_boundaryValue_one`, and the alignment after it as `u_A⁻¹ s u_B` or `T_A p T_B⁻¹`.
+The discrepancies of the averages at the two ends of the branch come from the conversion between `Z`
 and `h`; the source adds them to the errors. -/
 theorem norm_sub_Ad_le_add_sum {n : ℕ} {h₁ h₂ : ℕ → Mat} {P₁ P₂ s s' : ℕ → GLN} {E : ℕ → ℝ}
     (hP₁ : IsU (P₁ n)) (hP₂ : ∀ k ∈ ({0, n} : Set ℕ), IsU (P₂ k))
