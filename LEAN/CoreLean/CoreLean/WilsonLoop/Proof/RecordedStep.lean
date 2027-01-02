@@ -17,6 +17,7 @@ public import CoreLean.WilsonLoop.Proof.OuterReading
 
 `RunData.toDensityExpansion_recordedFresh` identifies the fresh expansion before and after
 recording. The operation that follows reads the record in the tests of the stages.
+`RunData.fluct_recordedNext_eq_zero_of_relic` gives vanishing through each relic's order.
 `RunData.fluct_recordedRun_eq_zero` gives vanishing on terms without large fields.
 
 ## Implementation notes
@@ -416,6 +417,17 @@ theorem fluct_recordedNext (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
   refine congrArg ((𝔇.recordedNext f hk 𝔥 a).term p).label.outerFluct ?_
   exact ((𝔇.recordedNextData f hk 𝔥 a p.1).fluct_rCoreTerm 𝔇.hL _ _ 𝔇.s 𝔇.c 𝔇.c.𝔱
     p.2.2.choice y).trans (congrFun (𝔇.fluct_recordedFresh f hk a p.1.1) _)
+
+/-- On a bond meeting a relic of the new label, the recorded term has no fluctuation
+through the relic's order (Core `thm:r-operation`(v), [WL] `sec:old-regions`). -/
+theorem fluct_recordedNext_eq_zero_of_relic (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)
+    (𝔥 : ϱ.TermMarks hk.le) (a : ℝ) (p : (𝔇.recordedNext f hk 𝔥 a).Index)
+    {r : ℕ × Finset (Site C.size)} (hr : r ∈ ((𝔇.recordedNext f hk 𝔥 a).term p).label.relics)
+    {i : ℕ} (hi : i ≤ r.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2) (y) :
+    ((𝔇.recordedNext f hk 𝔥 a).term p).fluct y i μ x = 0 := by
+  rw [𝔇.fluct_recordedNext]
+  exact ((𝔇.recordedNext f hk 𝔥 a).term p).formation.outerFluct_eq_zero_of_relic _ hr hi hx
 
 /-- Component forms after the operation of Core `thm:r-operation`(v) and the cut. -/
 def recordedNextForm (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k)

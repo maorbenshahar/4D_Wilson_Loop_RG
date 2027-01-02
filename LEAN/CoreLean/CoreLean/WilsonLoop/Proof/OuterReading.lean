@@ -4,6 +4,9 @@ public import CoreLean.WilsonLoop.Core.StepState
 public import CoreLean.WilsonLoop.Proof.ChainRunSetting
 public import CoreLean.WilsonLoop.Proof.DressedFormTransfer
 public import CoreLean.WilsonLoop.Proof.DressedLoopRun
+import CoreLean.NearDataGeom
+import CoreLean.WilsonLoop.Core.BoxWeightLocality
+import CoreLean.WilsonLoop.Core.RelicLayer
 import CoreLean.WilsonLoop.Proof.RunOuterVariables
 
 /-!
@@ -33,14 +36,16 @@ the state omits the outer variable `A'^out` of each step. In [WL] `def:dressed-l
 
 At step `j → j + 1`, `RunData.outerReading` stores the outer coordinate `A'_j` of that step
 at index `j + 1` in `ScaleForms`, on bonds of length `L ^ j`. After the operation we cut the
-reading using the new label. On `𝓑_j`, [WL] `eq:slot-values` evaluates `σ_j` at the current
+reading using the new label. Bonds meeting a relic of order `j + 1` are excluded at that
+index since their outer variables are pending (Core `thm:r-operation`(v)).
+On `𝓑_j`, [WL] `eq:slot-values` evaluates `σ_j` at the current
 background using `A'_j`, the boundary field `h_j` and the factor `θ_b`. The reading carries
 neither `h_j` nor `θ_b` and does not compute this slot value.
 
 ## References
 
 * [WL] `def:dressed-loop`, `sec:collar-groups`, `sec:old-regions`, `eq:slot-values`.
-* Core `def:step-operation`, `lem:step-term`, `def:r-operation`.
+* Core `def:label`, `def:step-operation`, `lem:step-term`, `def:r-operation`, `thm:r-operation`(v).
 -/
 
 @[expose] public section
@@ -54,10 +59,13 @@ section Label
 variable {N : ℕ} {C : CubeSystem} {n : ℕ}
 
 /-- Cut the stored fields to the outer bonds of the label ([WL] `sec:collar-groups`).
-At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ`. The step field
-itself is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
+At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ` and neither end
+in any relic of order `i` (Core `def:label`, `thm:r-operation`(v)). The step field itself
+is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
 def Label.outerFluct (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
-  fun i μ x ↦ if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i)
+  fun i μ x ↦
+    if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i) ∧
+        ¬ ∃ r ∈ ℓ.relicsAt i, x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2
     then A i μ x else 0
 
 /-- Cutting to the bonds of [WL] `sec:collar-groups` is measurable for a fixed label. -/
@@ -73,9 +81,39 @@ theorem Label.measurable_outerFluct (ℓ : Label C n) :
 theorem Label.outerFluct_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
     (A : ScaleForms N C.size) : ℓ.outerFluct A = 0 := by
   funext i μ x
-  refine ite_eq_right fun ⟨hi, hx⟩ ↦ hx ?_
+  refine ite_eq_right fun ⟨hi, hx, _⟩ ↦ hx ?_
   rw [Label.eq_top_iff.1 h i hi.2]
   exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
+
+/-- The outer variable of the step to `i` is cut on every bond meeting a relic of order
+`i` (Core `thm:r-operation`(v), [WL] `sec:old-regions`). -/
+theorem Label.outerFluct_eq_zero_of_relic {ℓ : Label C n} (A : ScaleForms N C.size)
+    {i : ℕ} {Y : Finset (Site C.size)} (hr : (i, Y) ∈ ℓ.relics) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ Y ∨ x + C.L ^ (i - 1) • unit _ μ ∈ Y) :
+    ℓ.outerFluct A i μ x = 0 := by
+  exact ite_eq_right fun ⟨_, _, h⟩ ↦ h ⟨(i, Y), Label.mem_relicsAt.mpr ⟨hr, rfl⟩, hx⟩
+
+/-- On a formed label, every bond meeting a relic loses its outer coordinate through
+the relic's order (Core `def:label`, `thm:r-operation`(v)). At earlier indices both ends
+lie in the small-field region by `lem:relic-reach`(i). -/
+theorem Label.Formation.outerFluct_eq_zero_of_relic {ℓ : Label C n} (f : ℓ.Formation)
+    (A : ScaleForms N C.size) {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics)
+    {i : ℕ} (hi : i ≤ r.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2) :
+    ℓ.outerFluct A i μ x = 0 := by
+  rcases hi.eq_or_lt with rfl | hi
+  · exact Label.outerFluct_eq_zero_of_relic A hr hx
+  refine ite_eq_right fun ⟨_, h, _⟩ ↦ h ?_
+  have hΛ : ℓ.Ω r.1 ⊆ ℓ.Λ i :=
+    (ℓ.toDomainSeq.Ω_anti hi).trans (ℓ.Ω_succ_subset_Λ i)
+  have hnear {a b : Site C.size} (hb : b ∈ r.2)
+      (hab : Blocks.dinf a b ≤ C.M * C.R r.1 * C.L ^ r.1) : a ∈ ℓ.Ω r.1 :=
+    (f.distGE_relic_compl r hr).mem_of_dinf_le (C.one_le_M_mul_R_mul_pow r.1) hb hab
+  have hd := (RetainedSmallField.dinf_add_nsmul_unit_le x (C.L ^ (i - 1)) μ).trans
+    ((Nat.pow_le_pow_right C.L_pos (by omega : i - 1 ≤ r.1)).trans (C.pow_le_M_mul_R_mul_pow _))
+  rcases hx with hx | hx
+  · exact ⟨hΛ (ℓ.relic_subset_Ω r hr hx), hΛ (hnear hx (by rwa [Blocks.dinf_comm]))⟩
+  · exact ⟨hΛ (hnear hx hd), hΛ (ℓ.relic_subset_Ω r hr hx)⟩
 
 end Label
 

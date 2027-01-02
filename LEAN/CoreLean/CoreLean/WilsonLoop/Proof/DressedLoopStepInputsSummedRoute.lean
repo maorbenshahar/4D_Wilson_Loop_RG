@@ -49,6 +49,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @DensityTerm.ComponentForm.GaugeAction.StateCovariant.recorded_outerVariables
   have _ := @RunData.exists_isRunInvariant_recordedRun
   -- [WL] `sec:old-regions`. Supply the pending fields to bound groups on the summed route.
+  have _ := @RunData.fluct_recordedNext_eq_zero_of_relic
+  have _ := @PendingValue.mergeAbsorbedWith_data
+  have _ := @RunData.nextPending_outer_of_secondClass
+  have _ := @RunData.nextPending_outer_self
   have _ := @PendingValue.mergeAbsorbed_data
   have _ := @PendingValue.mergeAbsorbed_outer_of_notMem
   have _ := @RunData.nextPending_of_mem_eq
