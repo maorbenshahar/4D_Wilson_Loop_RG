@@ -6051,6 +6051,7 @@ public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupPairKP
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointContinuity
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedEndpointValue
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedFlatRatio
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
@@ -6549,6 +6550,7 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointHistory
 public import CoreLean.WilsonLoop.Proof.SummedEndpointNumerator
 public import CoreLean.WilsonLoop.Proof.SummedEndpointTermBound
 public import CoreLean.WilsonLoop.Proof.SummedEndpointValue
+public import CoreLean.WilsonLoop.Proof.SummedFlatRatio
 public import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 public import CoreLean.WilsonLoop.Proof.SummedLoop

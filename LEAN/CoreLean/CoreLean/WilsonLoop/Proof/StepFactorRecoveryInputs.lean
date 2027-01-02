@@ -34,6 +34,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSingleLoopObservable
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupPairKP
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedFlatRatio
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsVacuumPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsWeightedAmplitudes
@@ -44,7 +45,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariantInsertion
 
 The identity `eq:recover-step`, which gives the step factors of a single loop from the ratios of its
 conditional words, is one of the defining identities of the construction
-(`RGConstruction.IsWLConstruction.hasRunRecoveredStepFactorsAt`).  This file collects the proved
+(`RGConstruction.IsWLConstruction.hasRunRecoveredStepFactorsAt`).  This file collects the
 results from which it is to be derived, for the existence of the construction
 (`Proof/RGExistence.lean`).
 
@@ -57,7 +58,9 @@ results from which it is to be derived, for the existence of the construction
 The groups are among those of the inductive step `exists_isFullyDressedLoop_newLoop` and concern the
 recovery and its sources; the group of its symmetries serves `cor:symmetries`(iii) and is left out.
 They are cited one by one and not through `dressedLoopStepInputs_groups`, which also collects
-results that rest on statements not yet proved.
+results that rest on statements not yet proved.  One group here does so: the ratio of consecutive
+words from the summed families uses the continuity of the terms which become flat
+(`hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top`).
 
 ## References
 
@@ -103,6 +106,8 @@ theorem stepFactorRecoveryInputs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_sum
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_field_background
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_production_near_one
+  -- [WL] `eq:step-factor`, `eq:flat-value-ratio`: the ratio of consecutive words.
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_summed_flat_ratio
   -- [WL] `thm:flat-part`, `eq:density-comparison`: the sum of the densities over a closed path.
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_root_match
