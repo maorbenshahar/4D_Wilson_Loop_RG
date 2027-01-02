@@ -1,11 +1,10 @@
 module
 
 public import CoreLean.WilsonLoop.Core.TwoRunConstraintTranspose
-import CoreLean.CubeRepCharts
 import CoreLean.PairQuadraticProbe
 import CoreLean.WilsonLoop.Core.ParameterLineariseLocal
 import CoreLean.WilsonLoop.Core.TwoRunCubicColumn
-import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.ApplyCongr
+import CoreLean.WilsonLoop.ForMathlib.Analysis.Calculus.FDeriv.Projection
 
 /-!
 # Transposes of the derivatives of the cubic remainder in two runs
@@ -61,13 +60,13 @@ theorem fderiv_lineariseCubic_apply_eq_zero (hE : E.HasWalkTerms) (hL : 12 ≤ T
     (h₂ : ∀ b : retainedTripleSetRows (S := T) Zσ, ContDiffAt ℂ 2
       (remMap T (fun _ ↦ True) (fun V : Matˣ ↦ LogM (V : Mat)) Φ.U b.val) 0)
     (hW : ∀ μ x, averageBonds (S := T) Zσ μ x → W μ x = 0) :
-    fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X - Q (P X).val (P X).val) A W = 0 := by
+    fderiv ℂ (E.lineariseCubic Yc σ s Φ) A W = 0 := by
   have hn := RetainedSmallField.level_size_all T (by
     have := T.mM_le
     have := hE.three_le
     omega)
   rw [fderiv_apply_congr_of_line (w := 0) fun τ ↦ ?_, map_zero]
-  rw [smul_zero, add_zero]
+  rw [smul_zero, add_zero, lineariseCubic_apply, lineariseCubic_apply]
   have hs (b : retainedTripleSetRows (S := T) Zσ) (e) (he : e ∈ layerAverageSupport T b.val) :
       (A + τ • W) e.2 e.1 = A e.2 e.1 := by
     rw [Pi.add_apply, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, hW _ _ (averageBonds_of_mem b he),
@@ -83,26 +82,22 @@ theorem fderiv_lineariseCubic_apply_eq_zero (hE : E.HasWalkTerms) (hL : 12 ≤ T
 /-- The derivative of `𝖣₃` reads the direction through the projection to `𝔤ᶜ`
 (Supplement `eq:gradient-representation`). -/
 theorem fderiv_lineariseCubic_apply_lieProjection :
-    fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X - Q (P X).val (P X).val) A (P W).val =
-      fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X - Q (P X).val (P X).val) A W := by
-  refine fderiv_apply_congr_of_line fun τ ↦ ?_
-  have hp : P (A + τ • (P W).val) = P (A + τ • W) := by
-    rw [map_add, map_add, map_smul, map_smul, retainedLieProjection_self]
-  unfold linearise
-  rw [hp]
+    fderiv ℂ (E.lineariseCubic Yc σ s Φ) A (P W).val =
+      fderiv ℂ (E.lineariseCubic Yc σ s Φ) A W :=
+  fderiv_apply_of_projection (retainedLieProjection (S := T) hG).toLinearMap
+    (retainedLieProjection_self hG) (E.lineariseCubic_lieProjection Yc σ s Φ) A W
 
 /-- Split the derivative in Supplement `eq:gradient-representation` at a point of
 differentiability of the linearising map. -/
 private theorem fderiv_lineariseCubic_apply
     (hd : DifferentiableAt ℂ (E.linearise Yc σ s Φ) A) (W : Form1 N (SequenceAverages.N0 T)) :
-    fderiv ℂ (fun X ↦ E.linearise Yc σ s Φ X - Q (P X).val (P X).val) A W =
+    fderiv ℂ (E.lineariseCubic Yc σ s Φ) A W =
       fderiv ℂ (E.linearise Yc σ s Φ) A W - fderiv ℂ (fun X ↦ Q (P X).val (P X).val) A W := by
   let L := (lieForms hG).subtypeL.comp P
   have hQ : DifferentiableAt ℂ (fun X ↦ Q (P X).val (P X).val) A :=
     ((retainedTripleSetQuadraticL (S := T) Zσ Φ.U).hasFDerivAt_of_bilinear
       (L.hasFDerivAt (x := A)) L.hasFDerivAt).differentiableAt
-  rw [fderiv_fun_sub hd hQ]
-  rfl
+  exact DFunLike.congr_fun (fderiv_fun_sub hd hQ) W
 
 end ParameterFamilies
 
@@ -113,8 +108,10 @@ variable (hG) in
 For small `α` and small `𝔤ᶜ`-valued `A'`, with shifted argument `A''`, we have
 `‖𝓛ᵀ(D𝖣₃^B(A'))ᵀη - (D𝖣₃^A(A''))ᵀη‖_{∞,(-3)} ≤ C ε_n ‖A'‖^B_{1,β₀} ‖η‖_{∞,(-3)}`.
 The matrix data `η` on the rows of run A are carried to run B by `rowsAT`.
-Linearising numbers and operator closeness are assumed here
-(expected from `lem:two-run-linearising` and `lem:two-run-parameter-operators`). -/
+The numbers satisfy `ν.IsLinearising hG`, as supplied by
+`TwoRunStep.exists_twoRunNumbers_isLinearising`. Operator closeness at `D * T.ε` is a
+hypothesis. `TwoRunStep.exists_hasCloseOperators` supplies a suitable `D ≥ 0`, and the
+constants `c` and `C` depend on `D`. -/
 theorem exists_constraintTranspose_lineariseCubic_sub_le (hGc : IsClosed G.mats)
     (hν : ν.IsLinearising hG) {D : ℝ} (hD : 0 ≤ D) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
@@ -127,16 +124,10 @@ theorem exists_constraintTranspose_lineariseCubic_sub_le (hGc : IsClosed G.mats)
         landauValueNorm (S := T.A) (fun _ ↦ 1) (-3)
           (firstFormLiftT (h := hS T.A) (m := T.A.mT) (k := T.A.k) T.quadB.U
               (retainedTripleSetConstraintTranspose (S := T.shift.fine) (T.zB Yc σ)
-                (fderiv ℂ (fun X ↦ T.famB.linearise Yc σ s T.quadB X -
-                  retainedTripleSetQuadratic (S := T.shift.fine) (T.zB Yc σ) T.quadB.U
-                    (retainedLieProjection (S := T.shift.fine) hG X).val
-                    (retainedLieProjection (S := T.shift.fine) hG X).val) A').toLinearMap
+                (fderiv ℂ (T.famB.lineariseCubic Yc σ s T.quadB) A').toLinearMap
                 (T.rowsAT Yc σ η)) -
             retainedTripleSetConstraintTranspose (S := T.A) (T.zA Yc σ)
-              (fderiv ℂ (fun X ↦ T.famA.linearise Yc σ s T.quadA X -
-                  retainedTripleSetQuadratic (S := T.A) (T.zA Yc σ) T.quadA.U
-                    (retainedLieProjection (S := T.A) hG X).val
-                    (retainedLieProjection (S := T.A) hG X).val)
+              (fderiv ℂ (T.famA.lineariseCubic Yc σ s T.quadA)
                 (T.shiftedArgument Yc σ s A')).toLinearMap η) ≤
           C * T.ε * T.normB A' *
             retainedTripleSetLayerOrderThreeNorm (S := T.A) (T.zA Yc σ) (fun _ ↦ 1) η := by
