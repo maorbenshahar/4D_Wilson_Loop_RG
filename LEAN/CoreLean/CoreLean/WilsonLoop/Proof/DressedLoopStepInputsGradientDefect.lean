@@ -12,6 +12,7 @@ import CoreLean.WilsonLoop.Core.TwoRunCurvatureDefect
 import CoreLean.WilsonLoop.Core.TwoRunGradientDefectSum
 import CoreLean.WilsonLoop.Core.TwoRunScalarPairing
 import CoreLean.WilsonLoop.Core.TwoRunTransposeArgPairing
+import CoreLean.WilsonLoop.Core.TwoRunTransposeTerms
 import CoreLean.WilsonLoop.Core.TwoRunValuePairing
 
 /-!
@@ -21,7 +22,7 @@ import CoreLean.WilsonLoop.Core.TwoRunValuePairing
 
 * `twoRunInputs_gradient_defect` groups the lift in a flat gauge, the tensor divergence,
   the curl and curvature defects, the curl, scalar and value pairings, the local divergence
-  comparison and the addition of the two supported sources.
+  comparison, the transposed terms and the addition of the two supported sources.
 
 ## References
 
@@ -57,6 +58,8 @@ theorem twoRunInputs_gradient_defect : True := by
   have _ := @ParameterFamilies.gradientValue_eq_firstTransposeArg
   have _ := @TwoRunStep.exists_pair_transposeArg_sub_le
   have _ := @TwoRunStep.exists_pair_transposeArgs_sub_le
+  have _ := @TwoRunStep.constraintTranspose_eq_zero_of_far
+  have _ := @TwoRunStep.exists_transposeTerms_sub_le
   have _ := @TwoRunStep.hasGradientDefect_of_split
   have _ := @TwoRunStep.Ds2_eq_of_eqOn_plaquettes
   trivial
