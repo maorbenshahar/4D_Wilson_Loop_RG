@@ -2,6 +2,7 @@ module
 
 public import CoreLean.WilsonLoop.Proof.CollarGroups
 public import CoreLean.WilsonLoop.Proof.CountWeightTotals
+import CoreLean.WilsonLoop.Proof.StepCountTotals
 
 /-!
 # The counts at a new region for two tori
@@ -17,6 +18,8 @@ arbitrary weights of the members and occurrences and arbitrary sizes of the grou
   amplitudes `α`, `α'` of `eq:collar-total`, for arbitrary count weights.
 * `StepGroup.tsum_isAtCollar_le_of_vertexTotals`: the sum over the groups at the collar, with the
   decay of `eq:collar-bound`, for arbitrary activities with such totals.
+* `StepGroup.tsum_isAtCollar_le_pairNorm`: the collar sum with the old pair weights and the
+  doubled polymer cost of `eq:vacuum-factor-pair`.
 
 ## Implementation notes
 
@@ -163,5 +166,94 @@ theorem StepGroup.tsum_isAtCollar_le_of_vertexTotals {r : ℕ}
   obtain ⟨Δ, -, hΔ⟩ := hu A hA
   rw [hprod A Δ hΔ]
   exact hS A Δ hΔ hcoll
+
+open Classical in
+open scoped NNReal in
+/-- **The collar sum for pairs on two tori** ([WL] `prop:torus-consistency`(iii),
+`eq:collar-bound`). The cost of the marked polymer is doubled as in `eq:vacuum-factor-pair`.
+The set `𝒩` in `DressedLoopForm.CountWeights.exists_vertexTotals_collar` is the collar
+`collarCubes (C.pi (k + 1) hk) Λ'ᶜ (2 * q)` of `tsum_isAtCollar_le_of_vertexTotals`.
+The bound keeps the bracket of `eq:collar-count` and covers groups made at the step,
+without exterior tensors, on a term without large fields.
+
+The old and production sums for the weights `y` and `Y`, the comparison of the groups and
+clusters, and preservation of incompatibility are assumed as in
+`DressedLoopForm.countWeights_pairNorm` (expected from `def:dressed-loop`(vi),
+`prop:torus-consistency`(iii) and `lem:locality`(i)). Also assumed here are the cluster bound
+`hB` (expected from Core `lem:fluctuation-kp`(iv)), the marked bound `hR` (expected from
+`prop:marked-size`, `prop:collar-size` and `eq:vacuum-factor-pair`), the product sums `hp`
+(expected from `lem:group-weight`) and the bound `hU` for the sizes `U` (for insertion pair
+norms expected from `eq:group-sup` with `lem:pair-norm`(ii)). -/
+theorem StepGroup.tsum_isAtCollar_le_pairNorm {ι : Type*} (H : HardCoreGas ι)
+    (f : TermGroup C γ t.label.ord_le → ι) (w : ℝ≥0)
+    (D : Set (TermGroup C γ t.label.ord_le)) (T : Set (Multiset (TermGroup C γ t.label.ord_le)))
+    (y Y : TermGroup C γ t.label.ord_le → ℝ≥0∞)
+    (B : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℝ)
+    (R : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
+      (TermGroup C γ t.label.ord_le) → ℝ≥0∞)
+    (Λ' : Finset (Site C.size)) (q : ℕ) (r r₁ α α' ϖ ρ S E Q K J : ℝ)
+    (hF : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
+    (hP : ∀ Z ∈ P, Cubes.IsConn Z)
+    (hγ : IsStepLoops γ (C.L ^ (k + 1)) m hm ℓ Λ (C.L ^ 2 * C.M)) (hΛ : 2 ≤ Λ)
+    (hc : CountConditions c.ν Λ C.L r r₁)
+    (hD : ∀ W ∈ F.groups, W ∈ D → F.IsDeviationSpecies W)
+    (hold : ∀ 𝔫, ∑' W, (F.deviationGroups 𝔫 ∩ D).indicator (fun W ↦ ENNReal.ofReal
+      (Real.exp (F.θ W + supSizeRate * c.ν * W.2.size + extentRate c.ν Λ * W.extent)) * y W) W ≤
+        ENNReal.ofReal E)
+    (hprod : ∀ p, ∑' W, {W | W ∈ F.groups ∧ W.IsMadeAt p ∧ W ∈ D}.indicator (fun W ↦
+      ENNReal.ofReal (Real.exp (F.θ W + W.sizeWeight c.ν Λ) * #W.2.domain) *
+        (Y W + ENNReal.ofReal (pairNorm ℂ w (F.subtracted W, H.activity (f W))))) W ≤
+          ENNReal.ofReal Q)
+    (hT : ∀ Γ ∈ T, ∀ W ∈ Γ, W ∈ D)
+    (hf : ∀ Γ ∈ T, Set.InjOn f {W | W ∈ Γ})
+    (hi : ∀ Γ ∈ T, ∀ W ∈ Γ, ∀ V ∈ Γ, H.Incompatible (f W) (f V) ↔ F.Incompatible W V)
+    (hB : ∀ M, Cubes.WeightedClusterBound M B (PolymerGrid.cKP r * #M))
+    (hα : 0 ≤ α) (hα' : 0 ≤ α') (hϖ : 0 ≤ ϖ) (hE : 0 ≤ E)
+    (hK : K = boxCount c.ν Λ (unitConstant Λ) C.L C.M)
+    (hJ : J = polymerRootCount (polymerRootRate c.ν Λ (unitConstant Λ) C.L) *
+      ((C.L : ℝ) ^ 4 * Real.exp (-componentRate C.L r r₁)))
+    (hsmall : Real.exp (1 / 50) * K * E ≤ 1 / 2)
+    (hQ : 0 ≤ Q) (hQS : Q ≤ 2 * S * ρ)
+    (hocc : 10368 * unitConstant Λ * Real.exp (1 / 60) * S * ρ ≤ c.ν)
+    (hR : ∀ v, .inr v ∈ occurringVertices hk F P → R v ≤
+      ENNReal.ofReal ((if v.touched = ∅ then
+          if Disjoint v.polymer (collarCubes (C.pi (k + 1) hk) Λ'ᶜ (2 * q)) then α else α'
+        else ϖ) * Real.exp (-(markedPolymerRate r - 2 * PolymerGrid.cKP r) * #v.polymer) *
+        Real.exp (-componentRate C.L r r₁ * #(v.components.sup id)) *
+        ∏ W ∈ v.touched, (D.indicator y W).toReal))
+    (htot : 2 * J * α + 2 * J * α' + 3 * J * K * ϖ * E + oldRootedTotal K S E ρ ≤ c.ν / 2)
+    {τ : ℝ} (hτ : τ ≤ c.ν / C.M) {p U : StepGroup hk F P → ℝ≥0∞}
+    (hp : ∀ A : StepGroup hk F P,
+      ∑' g : {g : StepGroup hk F P // g.vertexSet = A.vertexSet}, p g ≤
+        ∏ v ∈ A.vertexSet, constituentActivity (D.indicator y)
+          (T.indicator fun Γ ↦ pairNorm ℂ w (F.clusterNumber Γ, H.clusterWeight (Γ.map f)))
+          (fun M ↦ R M * ∏ Γ ∈ M.clusters, clusterCharge B Γ) v)
+    (hU : ∀ A Δ, A.IsMadeAt (.inr Δ) → A.IsAtCollar Λ' q → U A ≤ A.groupProduct τ (p A))
+    (n : κ × ℕ) {θ : StepGroup hk F P → ℝ}
+    (hθ : ∀ A, A.IsMadeAt (.inl n) → θ A ≤ c.ν * A.toInsertionGroup.size C.M / 16) :
+    ∑' A : StepGroup hk F P, {A | A.IsMadeAt (.inl n) ∧ A.IsAtCollar Λ' q}.indicator
+      (fun A ↦ A.weightedSize (θ A) c.ν (3 / 4 * extentRate c.ν Λ) (U A)) A ≤
+        ENNReal.ofReal (2 * Real.exp (2 * c.ν) / c.ν *
+          sizeBoundTotal c.ν (2 * J * α + 2 * J * α') (3 * J * K * ϖ * E)
+            (oldRootedTotal K S E ρ)) *
+          ENNReal.ofReal (attachmentDecay γ (C.L ^ (k + 1)) C.M (extentRate c.ν Λ) n
+            ((C.pi (k + 1) hk).unionSites (collarCubes (C.pi (k + 1) hk) Λ'ᶜ (2 * q)))) := by
+  have hW := DressedLoopForm.countWeights_pairNorm (c := c) H f w D T Y hD hold hprod hT hf hi
+  have hr : 1 ≤ r := by
+    have h := hc.ten_le_markedPolymerRate
+    unfold markedPolymerRate at h
+    linarith only [h]
+  have hB' (M) : Cubes.WeightedClusterBound M B (2 * PolymerGrid.cKP r * #M) := by
+    rw [mul_assoc, two_mul]
+    exact ⟨(hB M).nonneg, fun s hs ↦ ((hB M).sum_le s hs).trans
+      (le_add_of_nonneg_right (by unfold PolymerGrid.cKP; positivity))⟩
+  obtain ⟨_, hv⟩ := hW.exists_vertexTotals_collar B R
+    (collarCubes (C.pi (k + 1) hk) Λ'ᶜ (2 * q)) r r₁ (2 * PolymerGrid.cKP r) α α' ϖ ρ S K J
+    hF hZ hP hγ hΛ hc (Cubes.collar_cost_two_mul_le_one hr) hB' hα hα' hϖ hE hK hJ hsmall hQ
+    hQS hocc hR
+  have hK₀ : 0 ≤ K := hK.symm ▸ boxCount_nonneg _ (by linarith only [hΛ]) _ _ _
+  have hJ₀ : 0 ≤ J := hJ ▸ mul_nonneg (polymerRootCount_nonneg _) (by positivity)
+  exact tsum_isAtCollar_le_of_vertexTotals hF hP hγ hΛ hτ hv (by positivity) (by positivity)
+    htot hp Λ' q hU n hθ
 
 end CoreLean.WilsonLoop
