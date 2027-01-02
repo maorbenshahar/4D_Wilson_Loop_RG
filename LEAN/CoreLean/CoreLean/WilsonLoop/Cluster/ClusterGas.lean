@@ -272,6 +272,25 @@ def RootBounded (g : ClusterGas K ι E) (D : K → ℝ) (C : ℝ) : Prop :=
   ∀ b, Summable (fun Γ => g.rootNorm b Γ * Real.exp (D Γ)) ∧
     ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ C
 
+omit [NormedSpace ℝ E] in
+/-- The rooted sums of [WL] `eq:root-bound` are monotone in the exponent. It suffices to
+compare exponents on the clusters at `b` of nonzero weight. -/
+theorem summable_and_tsum_rootNorm_mul_exp_le
+    (g : ClusterGas K ι E) {b : ι} {D D' : K → ℝ}
+    (hD : ∀ Γ, b ∈ g.positions Γ → g.weight Γ ≠ 0 → D Γ ≤ D' Γ)
+    (hs : Summable fun Γ ↦ g.rootNorm b Γ * Real.exp (D' Γ)) :
+    Summable (fun Γ ↦ g.rootNorm b Γ * Real.exp (D Γ)) ∧
+      ∑' Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ ∑' Γ, g.rootNorm b Γ * Real.exp (D' Γ) := by
+  have hle : ∀ Γ, g.rootNorm b Γ * Real.exp (D Γ) ≤ g.rootNorm b Γ * Real.exp (D' Γ) := fun Γ ↦ by
+    by_cases hb : b ∈ g.positions Γ
+    · by_cases h0 : g.weight Γ = 0
+      · simp [g.rootNorm_of_mem hb, h0]
+      · exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD Γ hb h0)) (g.rootNorm_nonneg b Γ)
+    · simp [g.rootNorm_of_notMem hb]
+  have hs' := hs.of_nonneg_of_le
+    (fun Γ ↦ mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le) hle
+  exact ⟨hs', hs'.tsum_le_tsum hle hs⟩
+
 variable {g : ClusterGas K ι E} {D D' : K → ℝ} {C C' : ℝ}
 
 section
@@ -294,11 +313,9 @@ lemma rootBounded_zero_iff :
 /-- **Root bounds are monotone** in the weight and in the bound. -/
 theorem RootBounded.mono (h : g.RootBounded D C) (hD : D' ≤ D) (hC : C ≤ C') :
     g.RootBounded D' C' := fun b => by
-  have hle : ∀ Γ, g.rootNorm b Γ * Real.exp (D' Γ) ≤ g.rootNorm b Γ * Real.exp (D Γ) := fun Γ =>
-    mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 (hD Γ)) (g.rootNorm_nonneg b Γ)
-  have hs := (h.summable b).of_nonneg_of_le
-    (fun Γ => mul_nonneg (g.rootNorm_nonneg b Γ) (Real.exp_pos _).le) hle
-  exact ⟨hs, (Summable.tsum_le_tsum hle hs (h.summable b)).trans ((h.tsum_le b).trans hC)⟩
+  obtain ⟨hs, hle⟩ := g.summable_and_tsum_rootNorm_mul_exp_le
+    (fun Γ _ _ ↦ hD Γ) (h.summable b)
+  exact ⟨hs, hle.trans ((h.tsum_le b).trans hC)⟩
 
 /-- Under a root bound with a nonnegative weight the rooted norms are summable. -/
 lemma RootBounded.summable_rootNorm (h : g.RootBounded D C) (hD : 0 ≤ D) (b : ι) :
