@@ -206,14 +206,17 @@ namespace IsDressed
 variable (h : F.IsDressed π c b a hG)
 include h
 
+/-- [WL] `eq:cross-bound` for the full class, summed over the steps. -/
 theorem summable_and_tsum_cross_le_sum :
     type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le_sum) :=
   h.toIsDressedCore.summable_and_tsum_cross_le_sum
 
+/-- [WL] `lem:cross-total` for the full class with the growth factors. -/
 theorem summable_and_tsum_cross_le :
     type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le) :=
   h.toIsDressedCore.summable_and_tsum_cross_le
 
+/-- [WL] `eq:cross-bound` for the full class without large fields. -/
 theorem summable_and_tsum_cross_le_of_noLargeFields :
     type_of% (@h.toIsDressedCore.summable_and_tsum_cross_le_of_noLargeFields) :=
   h.toIsDressedCore.summable_and_tsum_cross_le_of_noLargeFields

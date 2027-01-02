@@ -274,22 +274,27 @@ namespace IsDressed
 variable (h : F.IsDressed π c b a hG)
 include h
 
+/-- [WL] `prop:old-regions`(ii) for ordinary insertions of the full class. -/
 theorem ordinaryInsertionWeight_le :
     type_of% (@h.toIsDressedCore.ordinaryInsertionWeight_le (x := x)) :=
   h.toIsDressedCore.ordinaryInsertionWeight_le
 
+/-- [WL] `lem:term-bound` for the full class with the ordinary insertion bounds. -/
 theorem summable_and_tsum_regular_le_ordinary :
     type_of% (@h.toIsDressedCore.summable_and_tsum_regular_le_ordinary (x := x)) :=
   h.toIsDressedCore.summable_and_tsum_regular_le_ordinary
 
+/-- [WL] `eq:family-sum` and `eq:carry-product` for the full class. -/
 theorem norm_leadingWord_add_familySum_le_exp_mul_exp :
     type_of% (@h.toIsDressedCore.norm_leadingWord_add_familySum_le_exp_mul_exp (x := x)) :=
   h.toIsDressedCore.norm_leadingWord_add_familySum_le_exp_mul_exp
 
+/-- [WL] `eq:scalar-bounds` for the real part of the exponent in the full class. -/
 theorem re_exponent_le :
     type_of% (@h.toIsDressedCore.re_exponent_le) :=
   h.toIsDressedCore.re_exponent_le
 
+/-- [WL] `eq:attached-condition` and the history volume bound for the full class. -/
 theorem re_exponent_le_add_mul_historyVolume :
     type_of% (@h.toIsDressedCore.re_exponent_le_add_mul_historyVolume) :=
   h.toIsDressedCore.re_exponent_le_add_mul_historyVolume
