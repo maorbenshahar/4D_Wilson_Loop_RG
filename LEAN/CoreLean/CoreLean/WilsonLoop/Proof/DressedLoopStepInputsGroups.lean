@@ -19,6 +19,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatFamilyMajorant
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFamilyWordContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDressedValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlatPart
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGroupInsertionPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsInsertionContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsJointLaw
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLoopLiftComparison
@@ -831,6 +832,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_part
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_group_insertion_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_flat_family_majorant
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_family_word_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_dressed_value_continuity
