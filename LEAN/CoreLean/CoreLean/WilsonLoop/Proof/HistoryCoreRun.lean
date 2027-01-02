@@ -139,20 +139,34 @@ structure IsHistoryCoreRun (𝔇 : RunData S.cubeSystem G) (K : DensityConstruct
     Prop where
   /-- The frame, operations and fresh coefficients belong to the history. -/
   isWL : R.IsWL x K (𝔇.rOperationConstants F)
+  /-- Assume shared tests, minimiser and threshold (Core `def:history`, `def:step-regions`,
+  `thm:minimiser`). -/
   hasNumbersOf : R.HasNumbersOf 𝔇
+  /-- Assume the frame has the construction constants of Core `thm:inductive`. -/
   isConstructionConstants : R.Φ.c.IsConstructionConstants K S.ref
+  /-- Assume the relic counts of Core `def:other-terms`(iii) (used in `def:density`) for the
+  reference couplings. -/
   relicNumber_eq : ∀ r, R.Φ.Sp.relicNumber r = relicCount S.cubeSystem S.ref r.1
+  /-- Assume the layer parameter is `3/80` as in [WL] `app:constants`. -/
   cascade_eq : R.Φ.Pd.β = wlCascadeBeta
+  /-- Assume the numbers of Core `def:pair-space` with the same `M_c` as the tests. -/
   hasNumbers : R.Φ.Pd.HasNumbers F.P₀ F.βd F.Br 𝔇.c.eMc
   /-- Conditions for summing component factors (Core `prop:summed-factors`). -/
   exists_isSummedSystem : ∃ heM₁ : R.Φ.c.minimiser.eM₁ ≤ S.cubeSystem.mT + S.cubeSystem.k,
     R.Φ.IsSummedSystem R.op R.hL R.s₀ R.K heM₁ F.E₁ F.β' (PC.wlCreditData F.cstar F.CS)
+  /-- The first coefficient is prescribed by the history ([WL] `eq:beta-definition`). -/
   β_eq : ∀ j < S.k, R.β j = β₁ j x
+  /-- The collected coefficient is prescribed by the history ([WL] `eq:beta-definition`). -/
   βc_eq : ∀ j < S.k, R.βc j = βc j x
   /-- Reference length equal to half the side in fine lattice units. -/
   hasReferenceCoefficients : ∀ n (hn : n ≤ S.k),
     (R.density n hn).density.couplings.HasReferenceCoefficients R.Φ.c K.refCoeff
       (S.cubeSystem.size / 2) n
+  /-- Assume equal joint laws at every order (Core `thm:step-density`, `thm:r-operation`(i),
+  `eq:r-exponentiation`). This is not proved in Lean at any positive order. On paper it is argued
+  at orders 1–3, and at orders ≥ 4 if the run satisfies the step and operation identities for
+  functions of the retained state (the proof of Core `thm:r-operation`(iii), (iv)) and the
+  operation drops no raw term. -/
   hasJointLaws : S.HasJointLaws 𝔇 (β₁ + βc) x R
 
 namespace IsHistoryCoreRun

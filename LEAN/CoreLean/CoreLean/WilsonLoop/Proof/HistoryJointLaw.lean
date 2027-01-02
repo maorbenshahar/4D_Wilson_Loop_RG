@@ -39,6 +39,8 @@ fields determine the data `V_j` of the label wherever a term has them.
 * `TermExpansion.sameKeyLaw_iff`: for finitely many terms, equality of laws is equality key by key.
 * `TermExpansion.SameKeyLaw.comp_obs`: a measurable map of the observables preserves equal laws.
 * `TermExpansion.isSummedLoop_iff_sameKeyLaw`: the relation with `TermExpansion.IsSummedLoop`.
+* `TermExpansion.SameKeyLaw.tsum_mass_eq`: the law of the loop `1` gives the masses selected by any
+  key predicate.
 * `MarkedDensity.SameJointLaw.sameLabelMasses`, `MarkedDensity.not_sameJointLaw_one_zero`: the law
   of the loop `1` gives the label masses, and differs from that of `0`.
 * `CoreTerm.BackgroundHasData.liveData_averages`, `CoreTerm.BackgroundHasData.fieldAverage_eq`:
@@ -189,6 +191,23 @@ end KeyLaw
 
 end TermExpansion
 
+/-- For finite expansions of finite total mass, equality of the laws of the constant
+loop one gives equality of the sums of masses over any set of keys ([WL] `eq:term-integral`).
+The two expansions may have different index and field spaces. -/
+theorem TermExpansion.SameKeyLaw.tsum_mass_eq
+    {V V' κ Ω : Type*} [MeasurableSpace V] [MeasurableSpace V'] [MeasurableSpace Ω]
+    {𝔈 : TermExpansion V} {𝔈' : TermExpansion V'} [Finite 𝔈.Index] [Finite 𝔈'.Index]
+    {k : 𝔈.Index → κ} {k' : 𝔈'.Index → κ}
+    {obs : ∀ i, (𝔈.term i).Field → Ω} {obs' : ∀ i, (𝔈'.term i).Field → Ω}
+    (h : 𝔈.SameKeyLaw k obs (fun _ _ ↦ 1) 𝔈' k' obs' (fun _ _ ↦ 1))
+    (hfin : 𝔈.totalMass ≠ ∞) (hfin' : 𝔈'.totalMass ≠ ∞) (p : κ → Prop) :
+    ∑' i : {i // p (k i)}, 𝔈.mass i.1 = ∑' i : {i // p (k' i)}, 𝔈'.mass i.1 := by
+  have he := h p (fun _ _ ↦ 1) fun _ ↦ ⟨measurable_const, 1, by simp⟩
+  rw [keyIntegral_one hfin, keyIntegral_one hfin', Complex.ofReal_inj] at he
+  refine (ENNReal.toReal_eq_toReal_iff' ?_ ?_).mp he
+  · exact ne_top_of_le_ne_top hfin (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈.mass)
+  · exact ne_top_of_le_ne_top hfin' (tsum_comp_le_tsum_of_injective Subtype.val_injective 𝔈'.mass)
+
 /-! ### Densities with marks -/
 
 variable {N n : ℕ} {G : GaugeGroup N} {C : CubeSystem}
@@ -272,14 +291,8 @@ densities with finitely many terms and finite total mass. -/
 theorem SameJointLaw.sameLabelMasses [Finite s.density.Index] [Finite s'.density.Index]
     (hs : s.density.totalMass ≠ ∞) (hs' : s'.density.totalMass ≠ ∞)
     (e : s.SameJointLaw (fun _ _ ↦ 1) s' fun _ _ ↦ 1) :
-    s.density.toDensityExpansion.SameLabelMasses s'.density.toDensityExpansion := by
-  intro ℓ
-  have h := (keyIntegral_one_label hs ℓ).symm.trans <|
-    (e (·.1 = ℓ) (fun _ _ ↦ 1) fun _ ↦ ⟨measurable_const, 1, by simp⟩).trans
-      (keyIntegral_one_label hs' ℓ)
-  rw [Complex.ofReal_inj] at h
-  exact (ENNReal.toReal_eq_toReal_iff' (DensityExpansion.labelMass_ne_top hs ℓ)
-    (DensityExpansion.labelMass_ne_top hs' ℓ)).1 h
+    s.density.toDensityExpansion.SameLabelMasses s'.density.toDensityExpansion :=
+  fun ℓ ↦ e.tsum_mass_eq hs hs' (·.1 = ℓ)
 
 /-- **The joint law distinguishes the loops `1` and `0`** on a density with finitely many terms and
 finite total mass, if some label has a positive mass. -/
