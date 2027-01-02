@@ -6554,6 +6554,7 @@ public import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
 public import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 public import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 public import CoreLean.WilsonLoop.Proof.StoppedDensityRate
+public import CoreLean.WilsonLoop.Proof.StoppedExponentSplit
 public import CoreLean.WilsonLoop.Proof.StoppedFirstSum
 public import CoreLean.WilsonLoop.Proof.StoppedLayerAction
 public import CoreLean.WilsonLoop.Proof.StoppedLayers
