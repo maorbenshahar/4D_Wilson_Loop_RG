@@ -202,8 +202,7 @@ Cited by `twoRunInputs_history_descent`. -/
 theorem twoRunInputs_history_comparison : True := by
   -- Supplement `eq:frame-axial`, `eq:outer-two`, `eq:frame-error`: the bond variable of a boundary
   -- field at a step, at an operation and inside a component, its discrepancy between the runs at
-  -- real arguments, and the sum along a branch. The bound of `‖κ_A s - s̄ κ_B‖` by the discrepancy
-  -- of the averages is assumed here (expected from Core `eq:argument-gauge`).
+  -- real arguments, and the sum along a branch.
   have _ := @boundaryBond_boundaryTransport
   have _ := @boundaryBond_boundaryValue
   have _ := @boundaryBond_Ad_eq_opTwist
@@ -219,6 +218,13 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @norm_opTwist_sub_le_of_isU
   have _ := @norm_restart_twist_sub_le_of_isU
   have _ := @norm_sub_Ad_le_add_sum
+  -- The bound of `‖κ_A s - s̄ κ_B‖` by the discrepancy of the averages on a block, for the
+  -- transports of Core `eq:argument-gauge`, and the two estimates at an operation with it. The
+  -- chart of the mean transports is assumed here for both runs.
+  have _ := @RelativeAverage.norm_trans_mul_sub_le
+  have _ := @RetainedGauge.isU_blockTransport
+  have _ := @norm_opTwist_sub_le_of_blockTransport
+  have _ := @norm_anchor_sub_le_of_blockTransport
   -- The estimates for unitary elements apply to the gauge group, also after an operation.
   have _ := @GaugeGroup.coe_toUnitary
   have _ := @map_opTwist.{0, 0}
