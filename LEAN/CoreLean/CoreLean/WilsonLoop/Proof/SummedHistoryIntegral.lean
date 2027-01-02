@@ -20,9 +20,11 @@ estimate of [WL] `lem:term-bound` is a separate question.
 
 ## Implementation notes
 
-The replacement uses equality of mass times expectation before rescaling. This avoids division
-by the mass of the key, which can vanish. A summed endpoint family supplies the relation on
-history fibres by `ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const`.
+After factoring out the rescaling, `StoppingTerms.termNumerator_eq_integral` gives the integral
+of the normalised carried loop. Regrouping both integrals reduces their equality to the
+summed-loop relation tested at the constant one. This also works at keys of mass zero.
+A summed endpoint family supplies the relation on history fibres by
+`ChainRunSetting.IsSummedEndpointFamily.isSummedLoop_history_const`.
 
 ## References
 
@@ -93,8 +95,13 @@ theorem termNumerator_historyStoppingTerms_eq_integral_of_summed
         (S.carriedLoop 𝔇 β x W hW n hn) :=
       .refl (S.measurable_carriedLoop 𝔇 β x W hW n hn) hb
     have hdiv := hraw.div_const κ
-    rw [StoppingTerms.termNumerator, ← Complex.real_smul]
-    exact (hV.mass_smul_expect_eq hf hdiv.measurable hdiv.exists_norm_le k).symm.trans
-      (ExpansionTerm.mass_toReal_smul_expect _ hm _)
+    rw [(Tₕ).termNumerator_eq_integral k]
+    have hcarried := TermExpansion.integral_regroupInsertion (𝔈 := 𝔈ₙ) hf Fₙ
+      hdiv.measurable hdiv.exists_norm_le k
+    have hsummed := TermExpansion.integral_regroupInsertion (𝔈 := 𝔈ₙ) hf Fₙ
+      hV.measurable hV.exists_norm_le k
+    refine hcarried.trans (Eq.trans ?_ hsummed.symm)
+    simpa only [one_mul] using
+      (hV.integral_eq k (fun _ ↦ 1) measurable_const ⟨1, by simp⟩).symm
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
