@@ -73,8 +73,10 @@ theorem SameHistoryMasses.tsum_mass_mul_eq (h : ϱ.SameHistoryMasses ϱ' R R')
         (ϱ.term i.1).mass * w ((ϱ.term i.1).label, R i.1) =
       ∑' i : {i : ϱ'.Index // p ((ϱ'.term i).label, R' i)},
         (ϱ'.term i.1).mass * w ((ϱ'.term i.1).label, R' i.1) := by
-  rw [← tsum_subtype_tsum_fiber_mul (fun i ↦ ((ϱ.term i).label, R i)) (fun i ↦ (ϱ.term i).mass),
-    ← tsum_subtype_tsum_fiber_mul (fun i ↦ ((ϱ'.term i).label, R' i)) (fun i ↦ (ϱ'.term i).mass)]
+  rw [← ENNReal.tsum_subtype_tsum_fiber_mul (fun i ↦ ((ϱ.term i).label, R i))
+      (fun i ↦ (ϱ.term i).mass),
+    ← ENNReal.tsum_subtype_tsum_fiber_mul (fun i ↦ ((ϱ'.term i).label, R' i))
+      (fun i ↦ (ϱ'.term i).mass)]
   exact tsum_congr fun k ↦ congrArg (· * w k.1) (h k.1.1 k.1.2)
 
 /-- Equal masses for labels with histories give equal masses of the labels ([WL]
@@ -104,7 +106,7 @@ theorem sameHistoryMasses_of_fibres (π : ϱ.Index → ϱ'.Index)
   intro ℓ r
   have hk (i : ϱ.Index) : ((ϱ'.term (π i)).label, R' (π i)) = ((ϱ.term i).label, R i) :=
     Prod.ext (hl i) (hR i)
-  have h := tsum_subtype_tsum_fiber_mul π (fun i ↦ (ϱ.term i).mass)
+  have h := ENNReal.tsum_subtype_tsum_fiber_mul π (fun i ↦ (ϱ.term i).mass)
     (fun j ↦ ((ϱ'.term j).label, R' j) = (ℓ, r)) fun _ ↦ 1
   simp only [mul_one, ← hm] at h
   exact ((Equiv.subtypeEquivRight fun i ↦ by rw [hk]).tsum_eq
