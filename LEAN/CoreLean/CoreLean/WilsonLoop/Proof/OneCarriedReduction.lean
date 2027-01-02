@@ -15,13 +15,22 @@ made at the step `j`.  In a gauge in which `V` is slowly varying on a box about 
 of `IsStepNbhdRep.carriedStepBounds_reductionGauge` ends at a pair `q' = (𝐔^{u_1}, R(u_1) 𝐉)` with
 the bounds of `eq:reduced-datum`, and `‖Y(q)‖ ≤ 2 ‖Y(q')‖`.
 
+## Main definitions
+
+* `TermGroup.IsCovariantInsertion` records holomorphy and covariance near the gauge orbit.
+* `TermGroup.HasReducedPair` requires one endpoint for all such insertions.
+  `FullDressedLoopForm.HasReducedPair` only asks for the insertion of the given form.
+
 ## Main statements
 
 * `CarriedStepBounds.smul` transports the bounds under a change of gauge.
 * `PairOn.HolomorphicOn.norm_le_of_path`: `eq:carried-identity` for the norms.
-* `IsStepNbhdRep.exists_reducedPair_of_isSlowGauge`: the reduced pair for one insertion.
-* `FullDressedLoopForm.IsFullyDressed.exists_reducedPair_of_isSlowGauge`: the same for a group of
-  the deviation species of a fully dressed loop, with the gauge transformation of the background.
+* `IsStepNbhdRep.exists_reducedPair_forall_of_isSlowGauge` gives one reduced pair for every
+  holomorphic covariant insertion on the step neighbourhood.
+* `FullDressedLoopForm.IsFullyDressed.exists_reducedPair_forall_of_isSlowGauge` returns that
+  pair to the original gauge of the background for a group of the deviation species.
+* `TermGroup.IsCovariantInsertion.sub` lets the same estimate apply to a difference of
+  insertions in [WL] `prop:torus-consistency`(iii).
 
 ## Implementation notes
 
@@ -44,6 +53,95 @@ open scoped Topology Matrix.Norms.L2Operator TensorProduct
 noncomputable section
 
 namespace CoreLean.WilsonLoop
+
+/-! ### Covariant insertions on production neighbourhoods -/
+
+section Endpoints
+
+variable {N k : ℕ} {G : GaugeGroup N} {Λ : ℝ} {κ : Type*} [DecidableEq κ] {d : κ → ℕ}
+  {C : CubeSystem} {t : CoreTerm C G k} {γ : κ → List (Bond C.size)} {hk : k ≤ C.k}
+
+/-- Holomorphy and the gauge law of [WL] `eq:production-space` and `eq:covariance-law` near
+the real gauge orbit of `V`. The law applies to every gauge transform of a point in each
+neighbourhood, even when the transform leaves that particular neighbourhood. -/
+structure TermGroup.IsCovariantInsertion (π : ∀ i, UnitaryRep G (d i)) (c : DressedLoopConstants Λ)
+    (bs : ℕ → DressedLoopBounds) (W : TermGroup C γ hk) (V : GField G C.size)
+    (f : PairOn N (W.2.dependenceSet (8 * C.M)) →
+      ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ) : Prop where
+  /-- Holomorphy near every real gauge transform of the background. -/
+  holomorphicOn : ∀ w : GaugeTransform G.carrier C.size,
+    PairOn.HolomorphicOn G (W.productionNbhd c bs (w • V)) f
+  /-- The gauge law for every point based at such a transform. -/
+  covariant : ∀ w v : GaugeTransform G.carrier C.size, ∀ p ∈ W.productionNbhd c bs (w • V),
+    f (GaugeTransform.map G.carrier.subtype v • p) =
+      insertionConj ℂ γ (v.repUnits fun i ↦ (π i).toGL) W.2.intervals (f p)
+
+/-- The difference of the two insertions in [WL] `prop:torus-consistency`(iii) obeys the
+same gauge law on the common production neighbourhoods. -/
+theorem TermGroup.IsCovariantInsertion.sub {π : ∀ i, UnitaryRep G (d i)}
+    {c : DressedLoopConstants Λ} {bs : ℕ → DressedLoopBounds} {W : TermGroup C γ hk}
+    {V : GField G C.size} {f f' : PairOn N (W.2.dependenceSet (8 * C.M)) →
+      ⨂[ℂ] I : W.2.intervals, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
+    (h : W.IsCovariantInsertion π c bs V f) (h' : W.IsCovariantInsertion π c bs V f') :
+    W.IsCovariantInsertion π c bs V (f - f') where
+  holomorphicOn w := (h.holomorphicOn w).sub (h'.holomorphicOn w)
+  covariant w v p hp := by
+    simp only [Pi.sub_apply, h.covariant w v p hp, h'.covariant w v p hp, map_sub]
+
+/-- The endpoint in [WL] `prop:one-carried`(ii), `eq:reduced-datum`, shared by all covariant
+insertions as in `prop:torus-consistency`(iii). In particular the same pair works for two
+insertions and their difference. -/
+def TermGroup.HasReducedPair (π : ∀ i, UnitaryRep G (d i)) (c : DressedLoopConstants Λ)
+    (bs : ℕ → DressedLoopBounds) (W : TermGroup C γ hk) (V : GField G C.size)
+    (q : PairOn N (W.2.dependenceSet (8 * C.M))) (r s δ : ℝ) : Prop :=
+  ∃ q' A, CarriedStepBounds G C.toScales c.βd c.cF (W.1 + 1)
+    (5 * r * δ * (bs (W.1 + 1)).stepRadius) (2 * s * (bs (W.1 + 1)).stepRadius) V.toConfig q' A ∧
+    ∀ f, W.IsCovariantInsertion π c bs V f → ‖f q‖ ≤ 2 * ‖f q'‖
+
+namespace FullDressedLoopForm
+
+/-- The endpoint needed from [WL] `eq:reduced-datum` and `lem:complexified-covariance`.
+For a single interval, covariance at the endpoint fixing its start costs just the norm of
+the representation at the other end. The resulting factor two allows Schwarz on `Y_W`
+itself, without passing to its base point form. -/
+def HasReducedPair (F : FullDressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ)
+    (bs : ℕ → DressedLoopBounds) (W : TermGroup C γ t.label.ord_le) (V : GField G C.size)
+    (q : PairOn N (W.2.dependenceSet (8 * C.M))) (r s δ : ℝ) : Prop :=
+  ∃ q' A, CarriedStepBounds G C.toScales c.βd c.cF (W.1 + 1)
+    (5 * r * δ * (bs (W.1 + 1)).stepRadius) (2 * s * (bs (W.1 + 1)).stepRadius)
+    V.toConfig q' A ∧ ‖F.insertion W q 0‖ₑ ≤ 2 * ‖F.insertion W q' 0‖ₑ
+
+end FullDressedLoopForm
+
+variable [Fintype κ] {F : FullDressedLoopForm t γ (d := d)}
+  {W : TermGroup C γ t.label.ord_le} {V : GField G C.size} {c : DressedLoopConstants Λ}
+  {bs : ℕ → DressedLoopBounds} {π : ∀ i, UnitaryRep G (d i)} {u : ℂ} {hG : G.LieInput}
+
+/-- At zero outer variables the insertion of a fully dressed group satisfies the two
+conditions for gauge reduction by [WL] `def:dressed-loop`(iii) and `eq:production-space`. -/
+theorem FullDressedLoopForm.IsFullyDressed.isCovariantInsertion
+    (h : F.IsFullyDressed π c bs u hG) (hW : W ∈ F.groups) (hV : (V, 0) ∈ F.realConf (W.1 + 1)) :
+    W.IsCovariantInsertion π c bs V fun p ↦ F.insertion W p 0 := by
+  have hr (w : GaugeTransform G.carrier C.size) : (w • V, 0) ∈ F.realConf (W.1 + 1) := by
+    have := h.smul_mem_realConf (W.1 + 1) W.1.2 _ hV w
+    rwa [Scales.adLatticeForms_zero] at this
+  refine ⟨fun w ↦ h.holomorphicOn_insertion W hW _ (hr w), fun w v p hp ↦ ?_⟩
+  have := h.insertion_gauge W hW v p 0
+    (h.productionSpace_subset_domain W hW (p, 0) ⟨w • V, hr w, hp⟩)
+  rwa [Scales.adLatticeForms_zero] at this
+
+/-- Specializing the common endpoint of [WL] `prop:torus-consistency`(iii) to the insertion
+of the form gives the estimate used in `prop:one-carried`(ii). -/
+theorem TermGroup.HasReducedPair.hasReducedPair {q r s δ}
+    (hq : W.HasReducedPair π c bs V q r s δ)
+    (h : F.IsFullyDressed π c bs u hG) (hW : W ∈ F.groups) (hV : (V, 0) ∈ F.realConf (W.1 + 1)) :
+    F.HasReducedPair c bs W V q r s δ := by
+  obtain ⟨q', A, hb, hf⟩ := hq
+  refine ⟨q', A, hb, ?_⟩
+  rw [← ofReal_norm, ← ofReal_norm, ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two]
+  exact ENNReal.ofReal_le_ofReal (hf _ (h.isCovariantInsertion hW hV))
+
+end Endpoints
 
 variable {N : ℕ} {G : GaugeGroup N}
 
@@ -136,14 +234,10 @@ variable [NeZero N] [CompactSpace G.carrier] [ConnectedSpace G.carrier] {S : Sca
   {π : ∀ i, UnitaryRep G (d i)} {T : Finset (Σ i, CyclicArc (γ i).length)}
   {F : PairOn N X → ⨂[ℂ] I : T, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ}
 
-/-- **The reduced pair of one insertion in a slow gauge** ([WL] `prop:one-carried`(ii),
-`eq:reduced-datum`, `eq:carried-identity`): let `q` lie in `𝒮_{j+m}(U)` with the radius `τ`, and `U`
-be slowly varying on a box of the side at most `(9/8) δ L^{j+m}` which contains `X`, the ends of the
-interval and the sites `x_I + e_μ`; let `F` be holomorphic and covariant on `𝒮_j(U)|_X` with the
-radius `a`.  Then `q' = (𝐔^{u_1}, R(u_1) 𝐉)` satisfies the conditions at the step `j` with the
-radii `5rδa` and `2sa`, and `‖F(q)‖ ≤ 2 ‖F(q')‖`.  The constant of the representation enters through
-`8 c_π τ ≤ 1` alone. -/
-theorem IsStepNbhdRep.exists_reducedPair_of_isSlowGauge [Subsingleton T] (I : T)
+/-- The endpoint of the path in [WL] `lem:gauge-reduction` and `prop:one-carried`(ii)
+works simultaneously for all holomorphic covariant insertions with the given interval
+and representation. The bound at the far end of the interval uses only `8 c_π τ ≤ 1`. -/
+theorem IsStepNbhdRep.exists_reducedPair_forall_of_isSlowGauge [Subsingleton T] (I : T)
     (h : IsStepNbhdRep G S βd cF (j + m) τ U q A') (hc : ReductionConstants G ρ c)
     (hUG : LatticeKappa.IsGField G U) (hn : j + m ≤ S.k) (hβ₀ : 0 ≤ βd) (hβ₁ : βd ≤ 1)
     (hcF : 0 ≤ cF) (hXY : X ⊆ Y) (hBY : ∀ x ∈ B.sites, x ∈ Y) (hXB : ∀ x ∈ X, x ∈ B.sites)
@@ -156,13 +250,14 @@ theorem IsStepNbhdRep.exists_reducedPair_of_isSlowGauge [Subsingleton T] (I : T)
     (hδ : δ ≤ 1 / 2) (hD : B.side * (S.spacing 0 / S.spacing (j + m)) ≤ 9 / 8 * δ)
     (hπ : 8 * (π I.1.1).repConst * τ ≤ 1) (ha₀ : 0 ≤ a) (ha : a ≤ ρ / 2)
     (hr₀ : 0 ≤ r) (hr : τ * ((S.L : ℝ) ^ m)⁻¹ ≤ r * a) (hs : τ * ((S.L : ℝ) ^ m)⁻¹ ^ 2 ≤ s * a)
-    (hr₁ : 3 * r ≤ 1) (hsr : 2 * s ≤ 5 * r * δ)
-    (hF : PairOn.HolomorphicOn G (stepNbhd G S βd cF j a U X) F)
-    (hcov : ∀ v : GaugeTransform G.carrier S.size, ∀ p ∈ stepNbhd G S βd cF j a U X,
-      F (GaugeTransform.map G.carrier.subtype v • p) =
-        insertionConj ℂ γ (v.repUnits fun i ↦ (π i).toGL) T (F p)) :
+    (hr₁ : 3 * r ≤ 1) (hsr : 2 * s ≤ 5 * r * δ) :
     ∃ q' A, CarriedStepBounds G S βd cF j (5 * r * δ * a) (2 * s * a) U q' A ∧
-      ‖F (q.restrict hXY)‖ ≤ 2 * ‖F q'‖ := by
+      ∀ F : PairOn N X → ⨂[ℂ] I : T, Matrix (Fin (d I.1.1)) (Fin (d I.1.1)) ℂ,
+        PairOn.HolomorphicOn G (stepNbhd G S βd cF j a U X) F →
+        (∀ v : GaugeTransform G.carrier S.size, ∀ p ∈ stepNbhd G S βd cF j a U X,
+          F (GaugeTransform.map G.carrier.subtype v • p) =
+            insertionConj ℂ γ (v.repUnits fun i ↦ (π i).toGL) T (F p)) →
+        ‖F (q.restrict hXY)‖ ≤ 2 * ‖F q'‖ := by
   have hG := G.lieInput_of_compactSpace
   have hLm : 0 < ((S.L : ℝ) ^ m)⁻¹ := inv_pos.2 (pow_pos (Nat.cast_pos.2 S.L_pos) _)
   obtain ⟨hpath, hone⟩ := h.carriedStepBounds_reductionGauge hG hc hUG hn hβ₀ hβ₁ hcF hXY hBY hXB
@@ -185,7 +280,7 @@ theorem IsStepNbhdRep.exists_reducedPair_of_isSlowGauge [Subsingleton T] (I : T)
         ?_ h₂ h₄).mem_stepNbhd)
     linarith only [hr]
   refine ⟨(q.restrict hXY).gauge (u 1), _, (hpath 1 (Set.right_mem_Icc.2 zero_le_one)).of_scale_add
-    hone hβ₀ hcF ?_ h₂ h₃, ?_⟩
+    hone hβ₀ hcF ?_ h₂ h₃, fun F hF hcov ↦ ?_⟩
   · linarith only [mul_le_mul_of_nonneg_left hr (by positivity : 0 ≤ 5 * δ)]
   refine (hF.norm_le_of_path I (fun p ⟨_, hp⟩ ↦ hp.memComplexified hG fun e _ ↦
       G.carrier_le_complexified (hUG _ _)) (isLocallyGaugeInvariant_stepNbhd hc hG hUG
@@ -216,6 +311,32 @@ theorem IsStepNbhdRep.exists_reducedPair_of_isSlowGauge [Subsingleton T] (I : T)
   have := mul_le_mul_of_nonneg_left hω' (mul_nonneg zero_le_two hcπ)
   linarith only [this, hπ, Real.log_two_gt_d9]
 
+/-- The single-insertion estimate of [WL] `prop:one-carried`(ii), `eq:carried-identity`,
+in a slowly varying gauge. -/
+theorem IsStepNbhdRep.exists_reducedPair_of_isSlowGauge [Subsingleton T] (I : T)
+    (h : IsStepNbhdRep G S βd cF (j + m) τ U q A') (hc : ReductionConstants G ρ c)
+    (hUG : LatticeKappa.IsGField G U) (hn : j + m ≤ S.k) (hβ₀ : 0 ≤ βd) (hβ₁ : βd ≤ 1)
+    (hcF : 0 ≤ cF) (hXY : X ⊆ Y) (hBY : ∀ x ∈ B.sites, x ∈ Y) (hXB : ∀ x ∈ X, x ∈ B.sites)
+    (hXb : ∀ e ∈ bondsIn X, B.IsBond ⟨e.2, e.1, true⟩)
+    (hx₀ : ∀ μ, B.IsBond ⟨I.1.2.startSite (γ I.1.1), μ, true⟩)
+    (hx : I.1.2.startSite (γ I.1.1) ∈ X) (hx' : I.1.2.endSite (γ I.1.1) ∈ X)
+    (hU : B.IsSlowGauge G U ζ (b * (S.spacing 0 / S.spacing (j + m)))
+      (b * (S.spacing 0 / S.spacing (j + m)) ^ 2))
+    (hτ : τ ≤ reductionThreshold ρ c) (hb₀ : 0 ≤ b) (hb : b ≤ reductionThreshold ρ c)
+    (hδ : δ ≤ 1 / 2) (hD : B.side * (S.spacing 0 / S.spacing (j + m)) ≤ 9 / 8 * δ)
+    (hπ : 8 * (π I.1.1).repConst * τ ≤ 1) (ha₀ : 0 ≤ a) (ha : a ≤ ρ / 2)
+    (hr₀ : 0 ≤ r) (hr : τ * ((S.L : ℝ) ^ m)⁻¹ ≤ r * a) (hs : τ * ((S.L : ℝ) ^ m)⁻¹ ^ 2 ≤ s * a)
+    (hr₁ : 3 * r ≤ 1) (hsr : 2 * s ≤ 5 * r * δ)
+    (hF : PairOn.HolomorphicOn G (stepNbhd G S βd cF j a U X) F)
+    (hcov : ∀ v : GaugeTransform G.carrier S.size, ∀ p ∈ stepNbhd G S βd cF j a U X,
+      F (GaugeTransform.map G.carrier.subtype v • p) =
+        insertionConj ℂ γ (v.repUnits fun i ↦ (π i).toGL) T (F p)) :
+    ∃ q' A, CarriedStepBounds G S βd cF j (5 * r * δ * a) (2 * s * a) U q' A ∧
+      ‖F (q.restrict hXY)‖ ≤ 2 * ‖F q'‖ := by
+  obtain ⟨q', A, hb, hle⟩ := h.exists_reducedPair_forall_of_isSlowGauge (π := π) I hc hUG hn
+    hβ₀ hβ₁ hcF hXY hBY hXB hXb hx₀ hx hx' hU hτ hb₀ hb hδ hD hπ ha₀ ha hr₀ hr hs hr₁ hsr
+  exact ⟨q', A, hb, hle F hF hcov⟩
+
 end ReducedPair
 
 section Dressed
@@ -230,12 +351,77 @@ local notation "XW" => InsertionGroup.dependenceSet (TaggedGroup.toInsertionGrou
   (8 * C.M)
 local notation "aW" => DressedLoopBounds.stepRadius (bs (Fin.val (Sigma.fst W) + 1))
 
-/-- **The reduced pair of one carried insertion, in a gauge in which the background is slowly
-varying** ([WL] `prop:one-carried`(ii), `eq:reduced-datum`, `eq:carried-identity`): for a group of
-the deviation species of a fully dressed loop, a real configuration `(V, 0)` and a point `q` of
-`𝒮_{j+m}(V)` with the radius `τ`, let `V^v` be slowly varying on a box which contains `X_W^+` and
-the sites `x_W + e_μ`.  Then there is a pair with the bounds of `HasReducedPair` whose insertion is
-at least half of that of `q`.  The covariance and the holomorphy are those of the class. -/
+/-- For a deviation group in [WL] `prop:one-carried`(ii), apply the reduction in the slow
+gauge of the background and return to the original gauge. The endpoint is common to all
+insertions satisfying the gauge law near the orbit of `V`, as required for the comparison
+in `prop:torus-consistency`(iii). -/
+theorem FullDressedLoopForm.IsFullyDressed.exists_reducedPair_forall_of_isSlowGauge
+    (_h : F.IsFullyDressed π c bs u hG) (hW : F.IsDeviationSpecies W)
+    (hγ : ∀ i, ∃ x, IsPathFromTo x (γ i) x) (_hV : (V, 0) ∈ F.realConf (W.1 + 1))
+    {q : PairOn N (univ : Finset (Site C.size))}
+    (hq : q ∈ stepNbhd G C.toScales c.βd c.cF (W.1 + 1 + m) τ V.toConfig univ)
+    (hc : ReductionConstants G ρ cg) (hn : W.1 + 1 + m ≤ C.k) {v : GaugeTransform G.carrier C.size}
+    {B : LatticeBox C.size} {ζ : Form1 N C.size} (hXB : ∀ x ∈ XW, x ∈ B.sites)
+    (hXb : ∀ e ∈ bondsIn XW, B.IsBond ⟨e.2, e.1, true⟩)
+    (hx₀ : ∀ I ∈ W.2.intervals, ∀ μ, B.IsBond ⟨I.2.startSite (γ I.1), μ, true⟩)
+    (hU : B.IsSlowGauge G (v • V).toConfig ζ
+      (b * (C.toScales.spacing 0 / C.toScales.spacing (W.1 + 1 + m)))
+      (b * (C.toScales.spacing 0 / C.toScales.spacing (W.1 + 1 + m)) ^ 2))
+    (hτ : τ ≤ reductionThreshold ρ cg) (hb₀ : 0 ≤ b) (hb : b ≤ reductionThreshold ρ cg)
+    (hδ : δ ≤ 1 / 2)
+    (hD : B.side * (C.toScales.spacing 0 / C.toScales.spacing (W.1 + 1 + m)) ≤ 9 / 8 * δ)
+    (hπ : ∀ i, 8 * (π i).repConst * τ ≤ 1) (ha₀ : 0 ≤ aW) (ha : aW ≤ ρ / 2)
+    (hr₀ : 0 ≤ r) (hr : τ * ((C.L : ℝ) ^ m)⁻¹ ≤ r * aW)
+    (hs : τ * ((C.L : ℝ) ^ m)⁻¹ ^ 2 ≤ s * aW) (hr₁ : 3 * r ≤ 1) (hsr : 2 * s ≤ 5 * r * δ) :
+    W.HasReducedPair π c bs V (q.restrict (subset_univ XW)) r s δ := by
+  obtain ⟨A', hq⟩ := hq
+  obtain ⟨I, hI⟩ := W.2.toInsertionGroup.exists_intervals_eq_singleton hW.2.2.1
+  have hIW : I ∈ W.2.intervals := hI ▸ mem_singleton_self I
+  have : Subsingleton W.2.intervals := by rw [hI]; infer_instance
+  have hlen := W.2.len_pos I hIW
+  have hplace {i : ℕ} (hi : i < I.2.len) := W.2.ends_subset_dependenceSet
+    (W.2.places_subset_of_mem hIW (CyclicArc.mem_places_mk.2 (I.2.pos_mem_positions hi))) (8 * C.M)
+  have hx : I.2.startSite (γ I.1) ∈ XW := by
+    have := hplace hlen (mem_insert_self _ _)
+    rwa [CyclicArc.pos_zero] at this
+  have hx' : I.2.endSite (γ I.1) ∈ XW := by
+    obtain ⟨x, hx⟩ := hγ I.1
+    rw [CyclicArc.endSite_eq_plus hx hlen]
+    exact hplace (by omega) (mem_insert_of_mem (mem_singleton_self _))
+  -- Reduce in the slow gauge before choosing an insertion.
+  have hVv : (v • V).toConfig = GaugeTransform.map G.carrier.subtype v • V.toConfig :=
+    GField.toConfig_smul v V
+  have hq₁ : IsStepNbhdRep G C.toScales c.βd c.cF (W.1 + 1 + m) τ (v • V).toConfig
+    (GaugeTransform.map G.carrier.subtype v • q) _ := hVv ▸ hq.smul v
+  obtain ⟨Q, A, hQ, hle⟩ := hq₁.exists_reducedPair_forall_of_isSlowGauge
+    (π := π) (X := XW) ⟨I, hIW⟩ hc
+    (GField.isGField_toConfig _) hn c.βd_pos.le c.βd_lt_one.le c.cF_pos.le (subset_univ _)
+    (fun _ _ ↦ mem_univ _) hXB hXb (hx₀ I hIW) hx hx' hU hτ hb₀ hb hδ hD (hπ I.1) ha₀ ha hr₀ hr hs
+    hr₁ hsr
+  -- the radii are at most that of the step
+  have hrδ : 5 * r * δ ≤ 1 := by linarith only [mul_le_mul_of_nonneg_left hδ hr₀, hr₁]
+  have hra : r * aW ≤ aW := mul_le_of_le_one_left ha₀ (by linarith only [hr₀, hr₁])
+  have hsa : s * aW ≤ aW := mul_le_of_le_one_left ha₀ (by linarith only [hrδ, hsr])
+  have hmem : Q ∈ W.productionNbhd c bs (v • V) :=
+    stepNbhd_mono (mul_le_of_le_one_left ha₀ hrδ) c.cF_pos.le hQ.mem_stepNbhd
+  have hqX : q.restrict (subset_univ XW) ∈ W.productionNbhd c bs V :=
+    have h₀ := hq.restrict (subset_univ XW)
+    (h₀.toCarriedStepBounds.of_scale_add h₀.form_lt c.βd_pos.le c.cF_pos.le
+      (hr.trans hra) (hs.trans hsa) le_rfl).mem_stepNbhd
+  -- back to the gauge of `V`
+  have hQ' := hQ.smul v⁻¹
+  rw [hVv, smul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul] at hQ'
+  refine ⟨_, _, hQ', fun f hf ↦ ?_⟩
+  have hle' : ‖f (GaugeTransform.map G.carrier.subtype v • q.restrict (subset_univ XW))‖ ≤
+      2 * ‖f Q‖ := hle f (hf.holomorphicOn v) (hf.covariant v)
+  have hcov := hf.covariant 1 v
+  rw [one_smul] at hcov
+  rw [hcov _ hqX, norm_insertionConj_repUnits_apply] at hle'
+  rw [hf.covariant v v⁻¹ Q hmem, norm_insertionConj_repUnits_apply]
+  exact hle'
+
+/-- The reduced pair estimate of [WL] `prop:one-carried`(ii), `eq:reduced-datum`, for the
+insertion of the deviation group itself, at zero outer variables. -/
 theorem FullDressedLoopForm.IsFullyDressed.exists_reducedPair_of_isSlowGauge
     (h : F.IsFullyDressed π c bs u hG) (hW : F.IsDeviationSpecies W)
     (hγ : ∀ i, ∃ x, IsPathFromTo x (γ i) x) (hV : (V, 0) ∈ F.realConf (W.1 + 1))
@@ -257,63 +443,8 @@ theorem FullDressedLoopForm.IsFullyDressed.exists_reducedPair_of_isSlowGauge
     ∃ q' A, CarriedStepBounds G C.toScales c.βd c.cF (W.1 + 1) (5 * r * δ * aW) (2 * s * aW)
       V.toConfig q' A ∧
         ‖F.insertion W (q.restrict (subset_univ XW)) 0‖ₑ ≤ 2 * ‖F.insertion W q' 0‖ₑ := by
-  obtain ⟨A', hq⟩ := hq
-  obtain ⟨I, hI⟩ := W.2.toInsertionGroup.exists_intervals_eq_singleton hW.2.2.1
-  have hIW : I ∈ W.2.intervals := hI ▸ mem_singleton_self I
-  have : Subsingleton W.2.intervals := by rw [hI]; infer_instance
-  have hlen := W.2.len_pos I hIW
-  have hplace {i : ℕ} (hi : i < I.2.len) := W.2.ends_subset_dependenceSet
-    (W.2.places_subset_of_mem hIW (CyclicArc.mem_places_mk.2 (I.2.pos_mem_positions hi))) (8 * C.M)
-  have hx : I.2.startSite (γ I.1) ∈ XW := by
-    have := hplace hlen (mem_insert_self _ _)
-    rwa [CyclicArc.pos_zero] at this
-  have hx' : I.2.endSite (γ I.1) ∈ XW := by
-    obtain ⟨x, hx⟩ := hγ I.1
-    rw [CyclicArc.endSite_eq_plus hx hlen]
-    exact hplace (by omega) (mem_insert_of_mem (mem_singleton_self _))
-  -- the insertion in the gauge of `v`
-  have hins (w : GaugeTransform G.carrier C.size) {p} (hp : p ∈ F.domain W) :
-      F.insertion W (GaugeTransform.map G.carrier.subtype w • p) 0 =
-        insertionConj ℂ γ (w.repUnits fun i ↦ (π i).toGL) W.2.intervals (F.insertion W p 0) := by
-    have := h.insertion_gauge W hW.1 w p 0 hp
-    rwa [Scales.adLatticeForms_zero] at this
-  have hdom {V' : GField G C.size} (hV' : (V', 0) ∈ F.realConf (W.1 + 1)) {p}
-      (hp : p ∈ W.productionNbhd c bs V') : p ∈ F.domain W :=
-    h.productionSpace_subset_domain W hW.1 (p, 0) ⟨V', hV', hp⟩
-  have hV₁ : (v • V, 0) ∈ F.realConf (W.1 + 1) := by
-    have := h.smul_mem_realConf (W.1 + 1) W.1.2 _ hV v
-    rwa [Scales.adLatticeForms_zero] at this
-  have hVv : (v • V).toConfig = GaugeTransform.map G.carrier.subtype v • V.toConfig :=
-    GField.toConfig_smul v V
-  have hq₁ : IsStepNbhdRep G C.toScales c.βd c.cF (W.1 + 1 + m) τ (v • V).toConfig
-    (GaugeTransform.map G.carrier.subtype v • q) _ := hVv ▸ hq.smul v
-  obtain ⟨Q, A, hQ, hle⟩ := hq₁.exists_reducedPair_of_isSlowGauge (π := π) (X := XW) ⟨I, hIW⟩ hc
-    (GField.isGField_toConfig _) hn c.βd_pos.le c.βd_lt_one.le c.cF_pos.le (subset_univ _)
-    (fun _ _ ↦ mem_univ _) hXB hXb (hx₀ I hIW) hx hx' hU hτ hb₀ hb hδ hD (hπ I.1) ha₀ ha hr₀ hr hs
-    hr₁ hsr (h.holomorphicOn_insertion W hW.1 _ hV₁) fun w p hp ↦ hins w (hdom hV₁ hp)
-  -- the radii are at most that of the step
-  have hrδ : 5 * r * δ ≤ 1 := by linarith only [mul_le_mul_of_nonneg_left hδ hr₀, hr₁]
-  have hra : r * aW ≤ aW := mul_le_of_le_one_left ha₀ (by linarith only [hr₀, hr₁])
-  have hsa : s * aW ≤ aW := mul_le_of_le_one_left ha₀ (by linarith only [hrδ, hsr])
-  have hmem {p A₁} {V' : GField G C.size} (hp : CarriedStepBounds G C.toScales c.βd c.cF (W.1 + 1)
-      (5 * r * δ * aW) (2 * s * aW) V'.toConfig p A₁) : p ∈ W.productionNbhd c bs V' :=
-    stepNbhd_mono (mul_le_of_le_one_left ha₀ hrδ) c.cF_pos.le hp.mem_stepNbhd
-  have hqX : q.restrict (subset_univ XW) ∈ W.productionNbhd c bs V :=
-    have h₀ := hq.restrict (subset_univ XW)
-    (h₀.toCarriedStepBounds.of_scale_add h₀.form_lt c.βd_pos.le c.cF_pos.le
-      (hr.trans hra) (hs.trans hsa) le_rfl).mem_stepNbhd
-  -- back to the gauge of `V`
-  have hQ' := hQ.smul v⁻¹
-  rw [hVv, smul_smul, ← map_mul, inv_mul_cancel, map_one, one_smul] at hQ'
-  refine ⟨_, _, hQ', ?_⟩
-  have e₁ := hins v (hdom hV hqX)
-  have e₂ := hins v⁻¹ (hdom hV₁ (hmem hQ))
-  have hle' : ‖F.insertion W (GaugeTransform.map G.carrier.subtype v •
-      q.restrict (subset_univ XW)) 0‖ ≤ 2 * ‖F.insertion W Q 0‖ := hle
-  rw [e₁, norm_insertionConj_repUnits_apply] at hle'
-  rw [e₂, ← ofReal_norm, ← ofReal_norm, norm_insertionConj_repUnits_apply,
-    ← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul zero_le_two]
-  exact ENNReal.ofReal_le_ofReal hle'
+  exact (h.exists_reducedPair_forall_of_isSlowGauge hW hγ hV hq hc hn hXB hXb hx₀ hU hτ hb₀ hb
+    hδ hD hπ ha₀ ha hr₀ hr hs hr₁ hsr).hasReducedPair h hW.1 hV
 
 end Dressed
 

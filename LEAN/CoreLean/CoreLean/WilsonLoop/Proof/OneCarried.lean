@@ -17,7 +17,6 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 
 * `carriedPlainFactor`, `carriedCutoff` and `TermGroup.carriedDiameter` are `c_pl`, `μ_c`
   and `δ_W` of [WL] `eq:excess-plain`, `eq:excess-covariant` and `eq:carried-sizes`.
-* `FullDressedLoopForm.HasReducedPair` records the endpoint needed after gauge reduction.
 
 ## Main statements
 
@@ -29,9 +28,9 @@ import CoreLean.WilsonLoop.Proof.TransportStopping
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_sub_le` gives the plain excess.
 * `FullDressedLoopForm.IsFullyDressed.enorm_insertion_le_two_mul_of_reduced` gives the
   covariant excess from the reduced endpoint.
-* `ParameterConstants.ChainRunSetting.eventually_hasReducedPair` gives the reduced endpoint along
-  the run, from `ParameterConstants.ChainRunSetting.eventually_exists_isSlowGauge`, the gauge of
-  the background on a box about the group.
+* `ParameterConstants.ChainRunSetting.eventually_termGroup_hasReducedPair` gives a reduced
+  endpoint along the run for all covariant insertions of the group. Its specialization
+  `ParameterConstants.ChainRunSetting.eventually_hasReducedPair` applies to the given form.
 
 ## Implementation notes
 
@@ -211,17 +210,6 @@ local notation "jW" => (Fin.val (Sigma.fst W) + 1)
 local notation "XW" => InsertionGroup.dependenceSet (TaggedGroup.toInsertionGroup (Sigma.snd W))
   (8 * C.M)
 local notation "aW" => DressedLoopBounds.stepRadius (bs jW)
-
-/-- The endpoint needed from [WL] `eq:reduced-datum` and `lem:complexified-covariance`.
-For a single interval, covariance at the endpoint fixing its start costs just the norm of
-the representation at the other end. The resulting factor two allows Schwarz on `Y_W`
-itself, without passing to its base point form. -/
-def HasReducedPair (F : FullDressedLoopForm t γ (d := d)) (c : DressedLoopConstants Λ)
-    (bs : ℕ → DressedLoopBounds) (W : TermGroup C γ t.label.ord_le) (V : GField G C.size)
-    (q : PairOn N (W.2.dependenceSet (8 * C.M))) (r s δ : ℝ) : Prop :=
-  ∃ q' A, CarriedStepBounds G C.toScales c.βd c.cF (W.1 + 1)
-    (5 * r * δ * (bs (W.1 + 1)).stepRadius) (2 * s * (bs (W.1 + 1)).stepRadius)
-    V.toConfig q' A ∧ ‖F.insertion W q 0‖ₑ ≤ 2 * ‖F.insertion W q' 0‖ₑ
 
 namespace IsFullyDressed
 
@@ -456,8 +444,9 @@ On the term without large fields the complex datum is given on the fine lattice.
 Use the enlarged later radius of `lem:space-inclusion`(iii) before restricting to the
 dependence set. For fixed class constants `c₀` the threshold on `g` is uniform in the
 ensemble. The representation enters through the bound `γ_q ≤ γs₀(c_𝒞)` on the stopping
-coupling ([WL] `sec:results`, `eq:stopping-coupling`). -/
-theorem eventually_hasReducedPair (C : PreCouplingConstants L)
+coupling ([WL] `sec:results`, `eq:stopping-coupling`). The endpoint works simultaneously
+for all covariant insertions as in [WL] `prop:torus-consistency`(iii). -/
+theorem eventually_termGroup_hasReducedPair (C : PreCouplingConstants L)
     (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
     (c₀ : DressedLoopConstants Λ) {ρ B : ℝ} (hc : ReductionConstants G ρ cG)
@@ -479,8 +468,8 @@ theorem eventually_hasReducedPair (C : PreCouplingConstants L)
       q ∈ stepNbhd G Z.scales c.βd c.cF (n + 1)
         (C.runCarriedRadiusConstant c B * (Z.setting.runBounds c Z.run.x E (n + 1)).stepRadius)
         V.toConfig univ →
-      (D.oldForm i).HasReducedPair c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
-        W V (q.restrict (subset_univ _))
+      W.HasReducedPair (fun i ↦ E.loops[i].2.toUnitaryRep) c.toDressedLoopConstants
+        (Z.setting.runBounds c Z.run.x E) V (q.restrict (subset_univ _))
         (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 1)
         (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 2)
         (W.carriedDiameter Λ m) := by
@@ -540,8 +529,9 @@ theorem eventually_hasReducedPair (C : PreCouplingConstants L)
   obtain ⟨v, B', ζ, hXB, hXb, hx₀, hD, hU⟩ :=
     hgauge hg Z l E n hn γs c rfl D i W m V hℓ hW hm hδ' hV
   rw [← hm] at hD hU
-  refine (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed.exists_reducedPair_of_isSlowGauge hW
-    (fun i ↦ (D.isInductiveStepSetting.isStepLoops hn (r := Z.setting.K - l - (n + 1))
+  have hF := (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed
+  refine hF.exists_reducedPair_forall_of_isSlowGauge
+    hW (fun i ↦ (D.isInductiveStepSetting.isStepLoops hn (r := Z.setting.K - l - (n + 1))
       (by have := D.isInductiveStepSetting.k_le_sub_level; omega)).exists_isPathFromTo i) hV' hq hc
     hjm hXB hXb hx₀ hU
     ((mul_le_mul_of_nonneg_left ((hrad' _).trans (hθ' hg Z.setting _)) hK₀.le).trans_eq
@@ -558,6 +548,41 @@ theorem eventually_hasReducedPair (C : PreCouplingConstants L)
   have h₁ := mul_le_mul_of_nonneg_left hδL hR₀
   have h₂ := mul_nonneg hR₀ ((by positivity : 0 ≤ ((L : ℝ) ^ m)⁻¹).trans hδL)
   linarith only [h₁, h₂]
+
+/-- The gauge and path estimates of [WL] `prop:one-carried`(ii) along the run for the
+insertion of the old form, with the same stopping bound as for the common endpoint. -/
+theorem eventually_hasReducedPair (C : PreCouplingConstants L)
+    (hC : C.toConstructionExponents.IsStageZero) (P : ZeroCouplingSetting G L) (eMc : ℕ)
+    (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (hΛ : 2 ≤ Λ)
+    (c₀ : DressedLoopConstants Λ) {ρ B : ℝ} (hc : ReductionConstants G ρ cG)
+    (hB : 0 < B) (hcf : 4 * B * c₀.cF * c₀.cf ≤ 1) :
+    ∃ γs₀ : StoppingCouplingBound, ∀ᶠ g in 𝓝[>] (0 : ℝ), ∀ (hg : C.IsSmallCoupling g)
+      (Z : (C.toParameterConstants g hg).ChainRunSetting G P eMc O Hc) (l : ℕ)
+      (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - l)) G) (n : ℕ)
+      (hn : n + 1 ≤ Z.k) (γs : StoppingCouplingBound)
+      (c : DressedRunConstants Λ C.A₁ C.p₀) (_ : c.toDressedLoopConstants = c₀)
+      (D : Z.InductiveStepData Λ γs c l E n hn) (i) (W) (m : ℕ)
+      (V : GField G Z.scales.size) (q : PairOn N (univ : Finset (Site Z.scales.size))),
+      γs₀ E.repConst ^ (-2 : ℤ) ≤
+        Z.setting.tube.stoppingCouplingInvSq (D.rg.stoppingIndex Z.gbar l) →
+      D.newTerm.label.NoLargeFields → (D.oldForm i).IsDeviationSpecies W →
+      W.1.val + 1 + m = n + 1 →
+      generationThreshold L C.β₀ (C.runCarriedRadiusConstant c B) ≤ m →
+      W.carriedDiameter Λ m ≤ carriedCutoff Z.setting.cubeSystem.M c.cF cG →
+      (V, 0) ∈ D.newTerm.realPoints → (V, 0) ∈ (D.oldForm i).realConf (W.1 + 1) →
+      q ∈ stepNbhd G Z.scales c.βd c.cF (n + 1)
+        (C.runCarriedRadiusConstant c B * (Z.setting.runBounds c Z.run.x E (n + 1)).stepRadius)
+        V.toConfig univ →
+      (D.oldForm i).HasReducedPair c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E)
+        W V (q.restrict (subset_univ _))
+        (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 1)
+        (carriedRadiusFactor L C.β₀ (C.runCarriedRadiusConstant c B) m 2)
+        (W.carriedDiameter Λ m) := by
+  obtain ⟨γs₀, hred⟩ := eventually_termGroup_hasReducedPair C hC P eMc O Hc hΛ c₀ hc hB hcf
+  refine ⟨γs₀, ?_⟩
+  filter_upwards [hred] with g h hg Z l E n hn γs c hcc D i W m V q hγs hℓ hW hm hgen hδ hV hV' hq
+  exact (h hg Z l E n hn γs c hcc D i W m V q hγs hℓ hW hm hgen hδ hV hV' hq).hasReducedPair
+    (D.isEnsembleFullyDressedAt_oldForm i).isFullyDressed hW.1 hV'
 
 end ParameterConstants.ChainRunSetting
 
