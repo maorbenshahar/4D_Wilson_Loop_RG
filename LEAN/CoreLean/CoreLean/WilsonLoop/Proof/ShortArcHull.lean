@@ -62,12 +62,7 @@ variable {P P' : ℕ}
 
 /-! ### Offsets in an arc -/
 
-/-- Two arcs with the same start and the same length are equal. -/
-theorem eq_of_start_eq_of_len_eq {a b : CyclicArc P} (hs : a.start = b.start)
-    (hl : a.len = b.len) : a = b := by
-  cases a
-  cases b
-  simp_all
+@[deprecated (since := "2027-01-01")] alias eq_of_start_eq_of_len_eq := CyclicArc.ext
 
 /-- The forward distance from the offset `i` to a later offset `j`. -/
 theorem val_pos_sub_pos (a : CyclicArc P) {i j : ℕ} (hij : i ≤ j) (hj : j < P) :
@@ -159,7 +154,7 @@ theorem hullArcs_image_pos (X : Finset (Fin P)) {a : CyclicArc P} (ha : 2 * a.le
   have h' := eq_of_isShortest ha hI hne (subset_positions_of_mem_hullArcs hb)
     ((len_of_mem_hullArcs hb).trans_le (len_hull_image_pos_le hI)) (start_mem_of_mem_hullArcs hb)
     (pos_pred_len_mem_of_mem_hullArcs hb)
-  exact eq_of_start_eq_of_len_eq (h'.1.trans h.1.symm) (h'.2.trans h.2.symm)
+  exact CyclicArc.ext (h'.1.trans h.1.symm) (h'.2.trans h.2.symm)
 
 end Hull
 
@@ -277,7 +272,7 @@ theorem hull_image_movePos [NeZero P] [NeZero P'] {S : Finset (Fin P)} (hS : S �
   obtain ⟨hs, hn⟩ := hull_image_pos ha hI hne
   obtain ⟨hs', hn'⟩ := hull_image_pos ha' (hl ▸ hI) hne
   have hle := len_hull_image_pos_le hI
-  refine eq_of_start_eq_of_len_eq ?_ ?_
+  ext1
   · rw [hs', start_move, hs, movePos_pos (by omega)]
   · rw [hn', len_move (by omega), hn]
 
@@ -311,7 +306,7 @@ theorem addedGaps_move_of_le (X : Finset (Fin P)) (X' : Finset (Fin P')) {b c : 
     addedGaps_eq_of_short X' ha' hb' hc' hij' hj' hc₀', image_singleton, singleton_inj]
   obtain ⟨-, hs, hn, -⟩ := shorterGap_eq_gapAfter ha hb hc hij hj hc₀
   obtain ⟨-, hs', hn', -⟩ := shorterGap_eq_gapAfter ha' hb' hc' hij' hj' hc₀'
-  refine eq_of_start_eq_of_len_eq ?_ ?_
+  ext1
   · rw [hs', start_move, hs, movePos_pos (by omega), hbl]
   · rw [hn', hbl, len_move (by omega), hn]
 
