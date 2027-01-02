@@ -47,7 +47,10 @@ comparison of the two residuals in `eq:projection-defect-core` starts from them.
 Cited by `twoRunInputs_scalar_defect_sources`. -/
 theorem twoRunInputs_one_run_residuals : True := by
   have _ := @exists_hasOneRunResidualBounds
-  -- The oscillation of the divergence of run B over the block of a site of run A.
+  -- One constant and one rate for these bounds and those of the comparison.
+  have _ := @Lattices.SeqDom.IsLocalShift.HasOneRunResidualBounds.mono
+  -- The oscillation of the divergence of run B over the blocks of a site of run A and its
+  -- neighbours.
   have _ := @exists_hasDivergenceBounds
   trivial
 
