@@ -184,6 +184,10 @@ theorem twoRunInputs_history_comparison : True := by
   -- and above `l + 1` in run B before comparing the real parts of the actions.
   have _ := @DensityCouplings.neg_action_sub_counterterms
   -- The cutoffs and running couplings for cancellation in Supplement `eq:stopped-density`.
+  have _ := @Label.innerΛ_eq_univ_of_Z_eq_empty
+  have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.couplingDefect_eq_zero
+  have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.inv_coupling_sq_eq_invSq
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
