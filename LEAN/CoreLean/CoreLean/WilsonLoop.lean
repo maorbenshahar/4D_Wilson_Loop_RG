@@ -6167,6 +6167,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryNumeratorAtStopping
 public import CoreLean.WilsonLoop.Proof.HistoryNumeratorScale
 public import CoreLean.WilsonLoop.Proof.HistoryPairRates
 public import CoreLean.WilsonLoop.Proof.HistoryPaymentRefinement
+public import CoreLean.WilsonLoop.Proof.HistoryPhysicalWord
 public import CoreLean.WilsonLoop.Proof.HistoryPlaquetteRun
 public import CoreLean.WilsonLoop.Proof.HistoryReduction
 public import CoreLean.WilsonLoop.Proof.HistoryRegularCost
