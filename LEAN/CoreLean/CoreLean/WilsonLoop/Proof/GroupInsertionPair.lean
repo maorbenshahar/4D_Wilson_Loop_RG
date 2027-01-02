@@ -18,8 +18,8 @@ public import CoreLean.WilsonLoop.Proof.GroupWeightProduct
 
 ## Implementation notes
 
-The two domains are compared along an arbitrary map. Link factors agree along this map,
-so only their ordinary suprema enter the product. Old cluster numbers may differ.
+The two domains are compared along an arbitrary map. Only the weights of clusters in the
+group’s links must agree along this map. Old cluster numbers may differ.
 
 ## References
 
@@ -47,48 +47,14 @@ private noncomputable def mapBilinear (B : E →ₗ[ℂ] F →ₗ[ℂ] G)
     (fun _ ↦ B.mkContinuous₂ 1 fun x y ↦ by rw [one_mul]; exact hB x y)
     (fun _ ↦ B.mkContinuous₂_norm_le zero_le_one _)
 
-private theorem norm_mapBilinear_le (B : E →ₗ[ℂ] F →ₗ[ℂ] G)
-    (hB : ∀ x y, ‖B x y‖ ≤ ‖x‖ * ‖y‖)
-    (x : lp (fun _ : S ↦ E) ∞) (y : lp (fun _ : S ↦ F) ∞) :
-    ‖mapBilinear B hB x y‖ ≤ ‖x‖ * ‖y‖ := by
-  have h : ‖mapBilinear (S := S) B hB‖ ≤ 1 := lp.norm_holderL_le (K := 1) ∞ _ _
-  simpa only [one_mul] using
-    (mapBilinear B hB).le_of_opNorm₂_le_of_le h (le_refl ‖x‖) (le_refl ‖y‖)
-
 /-- The two-factor bound of [WL] `lem:pair-norm`(ii) for a curried map. -/
 private theorem lp_pairNorm_mapBilinear_le (ρ : ℝ≥0) (e : S → T) (B : E →ₗ[ℂ] F →ₗ[ℂ] G)
     (hB : ∀ x y, ‖B x y‖ ≤ ‖x‖ * ‖y‖)
     (f : lp (fun _ : S ↦ E) ∞) (f' : lp (fun _ : T ↦ E) ∞)
     (g : lp (fun _ : S ↦ F) ∞) (g' : lp (fun _ : T ↦ F) ∞) :
     lp.pairNorm ℂ ρ e (mapBilinear B hB f g, mapBilinear B hB f' g') ≤
-      lp.pairNorm ℂ ρ e (f, f') * lp.pairNorm ℂ ρ e (g, g') := by
-  let d := f - lp.funLeftₗ ℂ e f'
-  let d' := g - lp.funLeftₗ ℂ e g'
-  have hdiff : mapBilinear B hB f g - lp.funLeftₗ ℂ e (mapBilinear B hB f' g') =
-      mapBilinear B hB d g + mapBilinear B hB (lp.funLeftₗ ℂ e f') d' := by
-    refine lp.ext (funext fun s ↦ ?_)
-    change B (f s) (g s) - B (f' (e s)) (g' (e s)) =
-      B (f s - f' (e s)) (g s) + B (f' (e s)) (g s - g' (e s))
-    rw [map_sub, LinearMap.sub_apply, map_sub]
-    abel
-  have hle : ‖mapBilinear B hB f g - lp.funLeftₗ ℂ e (mapBilinear B hB f' g')‖ ≤
-      ‖d‖ * max ‖g‖ ‖g'‖ + max ‖f‖ ‖f'‖ * ‖d'‖ := by
-    rw [hdiff]
-    exact (norm_add_le _ _).trans (add_le_add
-      ((norm_mapBilinear_le B hB d g).trans
-        (mul_le_mul_of_nonneg_left (le_max_left _ _) (norm_nonneg _)))
-      ((norm_mapBilinear_le B hB (lp.funLeftₗ ℂ e f') d').trans (mul_le_mul_of_nonneg_right
-        ((lp.norm_funLeftₗ_le ℂ e f').trans (le_max_right _ _)) (norm_nonneg _))))
-  have hmax : max ‖mapBilinear B hB f g‖ ‖mapBilinear B hB f' g'‖ ≤
-      max ‖f‖ ‖f'‖ * max ‖g‖ ‖g'‖ :=
-    max_le
-      ((norm_mapBilinear_le B hB f g).trans
-        (mul_le_mul (le_max_left _ _) (le_max_left _ _) (norm_nonneg _) (by positivity)))
-      ((norm_mapBilinear_le B hB f' g').trans
-        (mul_le_mul (le_max_right _ _) (le_max_right _ _) (norm_nonneg _) (by positivity)))
-  refine (add_le_add hmax (mul_le_mul_of_nonneg_left hle ρ.coe_nonneg)).trans ?_
-  change _ ≤ (max ‖f‖ ‖f'‖ + ρ * ‖d‖) * (max ‖g‖ ‖g'‖ + ρ * ‖d'‖)
-  linarith only [show 0 ≤ (ρ : ℝ) ^ 2 * ‖d‖ * ‖d'‖ by positivity]
+      lp.pairNorm ℂ ρ e (f, f') * lp.pairNorm ℂ ρ e (g, g') :=
+  B.lp_pairNorm_le₂ hB ρ e f f' g g' (fun _ ↦ rfl) (fun _ ↦ rfl)
 
 /-- [WL] `eq:group-sup`, before taking the elementary tensors of the two families. -/
 private theorem exists_pairNorm_trilinear_le (ρ : ℝ≥0) (e : S → T)
@@ -162,22 +128,9 @@ private theorem lp_pairNorm_smul_le (ρ : ℝ≥0) (e : S → T) (a a' : ℂ)
   have hr : ‖r‖ ≤ c := lp.norm_le_of_forall_le hc hb
   let x := a • lp.funLeftₗ ℂ Sum.inl r
   let x' := a' • lp.funLeftₗ ℂ Sum.inr r
-  have hx : lp.pairNorm ℂ ρ e (x, x') ≤ pairNorm ℂ ρ (a, a') * c := by
-    rw [pairSeminorm_apply, pairNorm_apply, add_mul, mul_assoc]
-    refine add_le_add (max_le ?_ ?_) (mul_le_mul_of_nonneg_left ?_ ρ.coe_nonneg)
-    · exact (norm_smul_le _ _).trans (mul_le_mul (le_max_left _ _)
-        ((lp.norm_funLeftₗ_le ℂ Sum.inl r).trans hr) (norm_nonneg _) (by positivity))
-    · exact (norm_smul_le _ _).trans (mul_le_mul (le_max_right _ _)
-        ((lp.norm_funLeftₗ_le ℂ Sum.inr r).trans hr) (norm_nonneg _) (by positivity))
-    · refine lp.norm_le_of_forall_le (by positivity) fun s ↦ ?_
-      change ‖a * b (.inl s) - a' * b (.inr (e s))‖ ≤ _
-      rw [he, ← sub_mul, norm_mul]
-      exact mul_le_mul_of_nonneg_left (hb _) (norm_nonneg _)
-  let B := LinearMap.lsmul ℂ V
-  have hB (z : ℂ) (v : V) : ‖B z v‖ ≤ ‖z‖ * ‖v‖ := norm_smul_le z v
-  rw [show Y = mapBilinear B hB x f from lp.ext (funext h),
-    show Y' = mapBilinear B hB x' f' from lp.ext (funext h')]
-  exact (lp_pairNorm_mapBilinear_le ρ e B hB x x' f f').trans
+  have hx := lp.pairNorm_const_smul_le_of_eq ρ e a a'
+    ((lp.norm_funLeftₗ_le ℂ Sum.inl r).trans hr) ((lp.norm_funLeftₗ_le ℂ Sum.inr r).trans hr) he
+  exact (lp.pairNorm_smul_le ρ e x x' f f' h h').trans
     (mul_le_mul_of_nonneg_right hx (apply_nonneg _ _))
 
 /-- The old occurrences in [WL] `eq:group-product` with their multiplicities. -/
@@ -246,7 +199,8 @@ theorem lp_pairNorm_contraction_le (A : StepGroup hk F P) (ρ : ℝ≥0) (e : S 
 omit [DecidableEq (TermGroup C γ t.label.ord_le)] in
 /-- The numerical factor of [WL] `eq:group-product` at matching arguments.
 The old occurrences pay the pair norms with multiplicities as in `eq:old-occurrences`.
-The common factors of the links and vacuum occurrences pay their absolute value. -/
+This pointwise bound applies in particular at matching reference points. The common link
+and vacuum factors contribute their absolute value. -/
 theorem pairNorm_termFactor_le (A : StepGroup hk F P) (ρ : ℝ≥0)
     (φ φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
     (ψ ψ' : Multiset (TermGroup C γ t.label.ord_le) → ℂ)
@@ -306,14 +260,18 @@ private theorem ofReal_mul_le_groupProduct (A : StepGroup hk F P)
 
 variable [Fintype κ] in
 /-- [WL] `eq:group-sup` for a pair of insertions, as used in `prop:torus-consistency`(iii).
-The matching of link data is assumed here (expected from `lem:action-two-tori`), as is
-finiteness of the cluster product (expected from `lem:group-weight`, via `ClusterBounds`).
+The two insertions share the index types of `A` and the reference weight `φ₀`. Agreement
+along the lift is assumed here only for the clusters in the links of `A` (expected from
+`lem:action-two-tori` when these clusters embed). Finiteness of the cluster product is
+assumed here (expected from `lem:group-weight` via `ClusterBounds`).
 The transport bound is assumed here (expected from `eq:group-product`), the old occurrence
 and member bounds are assumed here (expected from `def:dressed-loop`(vi)), and the marked
 tensor bound is assumed here (expected from `prop:marked-size` for pairs). -/
 theorem ofReal_pairNorm_insertion_le_groupProduct (A : StepGroup hk F P) (ρ : ℝ≥0) (e : S → T)
     (φ : S ⊕ T → Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
-    (φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ) (hφ : ∀ s, φ (.inr (e s)) = φ (.inl s))
+    (φ₀ : Multiset (Finset (C.pi (k + 1) hk).Idx) → ℂ)
+    (hφ : ∀ s, ∀ M ∈ A.constituents.toRight, ∀ l ∈ M.links,
+      φ (.inr (e s)) l.2 = φ (.inl s) l.2)
     (ψ ψ' : Multiset (TermGroup C γ t.label.ord_le) → ℂ)
     {y₀ : TermGroup C γ t.label.ord_le → ℝ≥0∞} {z : Multiset (TermGroup C γ t.label.ord_le) → ℝ}
     {H : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
@@ -353,8 +311,10 @@ theorem ofReal_pairNorm_insertion_le_groupProduct (A : StepGroup hk F P) (ρ : �
     rw [← ENNReal.ofReal_le_iff_le_toReal hfin, ofReal_norm]
     exact A.eNorm_prod_constituentFactor_le_clusterProduct φ φ₀ ψ (Set.mem_univ x)
   have he (s) : b (.inr (e s)) = b (.inl s) := by
-    dsimp only [b]
-    rw [hφ]
+    refine prod_congr rfl fun M hM ↦ ?_
+    simp only [constituentFactor]
+    refine congrArg₂ (· * ·) (prod_congr rfl fun l hl ↦ ?_) rfl
+    rw [linkFactor, linkFactor, hφ s M hM l hl]
   have ho := pairNorm_prod_occurrences_le _ ρ ψ ψ' hz
   simp only [termFactor_eq_mul] at hY hY'
   have hmul := lp_pairNorm_smul_le ρ e
