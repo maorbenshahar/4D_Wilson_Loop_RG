@@ -86,13 +86,7 @@ theorem IsParameter.fieldMap_retainedLieProjection (hs : T.IsParameter Yc σ s)
   obtain ⟨y, rfl⟩ := Site.cast_surjective (nn_succ_succ (hS T.A) T.A.mT T.A.k 0) x
   have hP := T.curvature.mono (hs.boxR_subset_of_mem_bondsOf hx) le_rfl
   rw [T.shift.curvature_eq] at hP
-  have hω₀ := div_nonneg T.α_nonneg (sq_nonneg ((T.A.L : ℝ) ^ (T.n + 1)))
-  have hω : 4096 * Real.sqrt N * (2 * (hS T.A : ℝ) + 1) ^ 2 *
-      (T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2) ≤ 1 := by
-    have hL : (2 * (hS T.A : ℝ) + 1) = T.A.L := by exact_mod_cast (L_eq T.A).symm
-    rw [hL, ← mul_div_assoc, div_le_one (by have := T.A.Lpos; positivity), mul_right_comm]
-    exact (mul_le_of_le_one_left (sq_nonneg _) hα).trans
-      (by exact_mod_cast Nat.pow_le_pow_left (Nat.le_self_pow T.n.succ_ne_zero T.A.L) 2)
+  obtain ⟨hω₀, hω⟩ := T.plaqThreshold_bounds hα
   have hloop : Real.sqrt N * (4 * (2 * (hS T.A : ℝ) + 1) ^ 2 *
       (T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2)) ≤ 1 / 32 := by linarith only [hω]
   -- Both summands of the trace decomposition are stable under the average.
@@ -284,9 +278,10 @@ private theorem rowsA_fderiv_quadratic_sub_eq (hs : T.IsParameter Yc σ s)
 variable (hG) in
 /-- For small curvature and a small field, the quadratic part subtracted in `𝖣₃` has derivative
 difference bounded in sums of norms by `C ε_n ‖A'‖^B_{1,β₀}` times the mass of the direction
-(Supplement `prop:two-run-gradients`, `eq:two-run-gradient-triple`). The linearising numbers
-and operator closeness are assumed here (expected from `lem:two-run-linearising` and
-`lem:two-run-parameter-operators`). -/
+(Supplement `prop:two-run-gradients`, `eq:two-run-gradient-triple`). The choice of numbers
+in `exists_twoRunNumbers_isLinearising` supplies `ν.IsLinearising hG` for
+`lem:two-run-linearising`. The operator closeness hypothesis holds for the constant
+`D` given by `exists_hasCloseOperators` (`lem:two-run-parameter-operators`). -/
 theorem exists_sum_norm_fderiv_quadratic_sub_le (hGc : IsClosed G.mats)
     (hν : ν.IsLinearising hG) {D : ℝ} (hD : 0 ≤ D) :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →

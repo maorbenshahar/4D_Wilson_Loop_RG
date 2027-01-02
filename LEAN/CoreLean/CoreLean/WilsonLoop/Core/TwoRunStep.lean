@@ -437,6 +437,20 @@ theorem ε_pos : 0 < T.ε :=
 theorem γ_nonneg : 0 ≤ T.γ :=
   (mul_nonneg (pow_nonneg T.spacing_pos.le 3) (norm_nonneg _)).trans (T.p_le 0 0)
 
+/-- At the scale of run B the curvature bound of Supplement `def:two-run-step`(iv)
+is nonnegative and meets the smallness condition for the first average and the form lift
+in `prop:two-run-gradients` when `4096 √N α ≤ 1`. -/
+theorem plaqThreshold_bounds (hα : 4096 * Real.sqrt N * T.α ≤ 1) :
+    0 ≤ T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2 ∧
+    4096 * Real.sqrt N * (2 * (hS T.A : ℝ) + 1) ^ 2 *
+      (T.α / ((T.A.L : ℝ) ^ (T.n + 1)) ^ 2) ≤ 1 := by
+  refine ⟨div_nonneg T.α_nonneg (sq_nonneg _), ?_⟩
+  have hL : (2 * (hS T.A : ℝ) + 1) = T.A.L := by exact_mod_cast (SequenceAverages.L_eq T.A).symm
+  have hpow : T.A.L ≤ T.A.L ^ (T.n + 1) := Nat.le_self_pow T.n.succ_ne_zero _
+  rw [hL, ← mul_div_assoc, div_le_one (by have := T.A.Lpos; positivity), mul_right_comm]
+  exact (mul_le_of_le_one_left (sq_nonneg _) hα).trans
+    (by exact_mod_cast Nat.pow_le_pow_left hpow 2)
+
 /-- **The centres and the parameters of the step** (Supplement `def:two-run-step`(i)). -/
 def IsParameter (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
     (s : Tor (ellT T.A.L T.A.mT) → ℂ) : Prop := IsParameterIn T.A T.m T.n ν.κ T.Y Yc σ s
