@@ -66,40 +66,69 @@ section FormsLocal
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {hn : n ≤ C.k} {ι : Type*}
   {κ : Type*} [DecidableEq κ] {d : κ → ℕ} {γ : κ → List (Bond C.size)}
 
-/-- For Supplement `eq:mark-locality`, each large component containing a slot on which
-the marks differ has its closed neighbourhood of radius `r` disjoint from `D`. -/
+/-- Radius in fine sites of the enlargement by `2c + 2` layers of `r_n` in Core
+`lem:operation-seeds`, with `c` the width of the operation. -/
+def OperationParams.seedRadius (P : OperationParams) (C : CubeSystem) (n : ℕ) : ℕ :=
+  (2 * P.width + 2) * (C.M * C.R n) * C.L ^ n
+
+/-- For Supplement `eq:mark-locality`, take the union of the `r_n` parents of each large
+component. If a slot in this hull has changed, its enlarged hull must miss `D`. For a
+seed, `HistorySeed.cover_component` recovers its cubes and
+`HistorySeed.siteNbhd_component_eq_body` identifies the enlarged hull with its body. -/
 def FarFromDifference (ℓ : Label C n) (m m' : C.HistorySlot n hn → Density.HistoryMark) (r : ℕ)
     (D : Finset (Site C.size)) : Prop :=
-  ∀ X ∈ ℓ.largeComponents, (∃ q : C.HistorySlot n hn,
-    q.sites ⊆ (C.pi n ℓ.ord_le).unionSites X ∧ m q ≠ m' q) →
-      Disjoint (siteNbhd ((C.pi n ℓ.ord_le).unionSites X) r) D
+  ∀ X ∈ ℓ.largeComponents,
+    let hull := (C.pi n hn).refine (C.r n hn) ((C.pi n hn).cover (C.r n hn) X)
+    (∃ q : C.HistorySlot n hn, q.sites ⊆ (C.pi n hn).unionSites hull ∧ m q ≠ m' q) →
+      Disjoint (siteNbhd ((C.pi n hn).unionSites hull) r) D
 
 /-- Locality in the marks for Supplement `lem:marked-seeds` and `lem:piece-locality`.
-This compares the data of the forms themselves, before taking the pieces of a letter.
-The comparison uses group domains and checks both labels. It applies also to
-group indices absent from both forms, so the choice of data at such indices matters. -/
+This compares both labels and includes indices of groups absent from both forms.
+Equal marks make `FarFromDifference` automatic. In the intended run the retained history
+should determine the label as in Core `def:local-density`(L). Earlier large regions and
+relics of the label lie in its current large region. The first-class components whose
+marks were erased have disappeared from the label. This reconstruction is not proved here.
+
+DEVIATION: We test site disjointness from the group's own domain, omitting the enlargement to
+parents and neighbours and contact along a wall. In `lem:piece-locality`, `eq:body-distance`
+uses no shared cube and needs about `c + 1` of the `2c + 2` layers of `r_n`. The remaining
+margin should cover the extra layer and wall contact, but this is unproved. -/
 structure FormsLocal (T : ι → CoreTerm C G n) (m : ι → C.HistorySlot n hn → Density.HistoryMark)
-    (r : ℕ) (F : ∀ i, FullDressedLoopForm (T i) γ (d := d)) : Prop where
+    (P : OperationParams) (F : ∀ i, FullDressedLoopForm (T i) γ (d := d)) : Prop where
   /-- Group data agree far from the changes. Incompatibility agrees for two such groups. -/
   group_congr : ∀ i j (W : TermGroup C γ hn),
-    FarFromDifference (T i).label (m i) (m j) r ((C.groupGrid hn W.1).unionSites W.2.domain) →
-    FarFromDifference (T j).label (m j) (m i) r ((C.groupGrid hn W.1).unionSites W.2.domain) →
+    FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+      ((C.groupGrid hn W.1).unionSites W.2.domain) →
+    FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+      ((C.groupGrid hn W.1).unionSites W.2.domain) →
       (W ∈ (F i).groups ↔ W ∈ (F j).groups) ∧ (W ∈ (F i).attached ↔ W ∈ (F j).attached) ∧
       (F i).insertion W = (F j).insertion W ∧ (F i).θ W = (F j).θ W ∧
       (F i).subtracted W = (F j).subtracted W ∧ (F i).madeSize W = (F j).madeSize W ∧
       (F i).perInsertionCoeff W = (F j).perInsertionCoeff W ∧
       ∀ W' : TermGroup C γ hn,
-        FarFromDifference (T i).label (m i) (m j) r ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
-        FarFromDifference (T j).label (m j) (m i) r ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
+        FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+          ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
+        FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+          ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
           ((F i).Incompatible W W' ↔ (F j).Incompatible W W')
   /-- A local term agrees when every group of its cluster is far from the changes. -/
   localTerm_congr : ∀ i j (l : Fin n) (X : Multiset (TaggedGroup (C.groupGrid hn l) γ ℕ)),
     (∀ W ∈ X,
-      FarFromDifference (T i).label (m i) (m j) r ((C.groupGrid hn l).unionSites W.domain) ∧
-      FarFromDifference (T j).label (m j) (m i) r ((C.groupGrid hn l).unionSites W.domain)) →
+      FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+        ((C.groupGrid hn l).unionSites W.domain) ∧
+      FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+        ((C.groupGrid hn l).unionSites W.domain)) →
       (F i).localTerm l X = (F j).localTerm l X
-  /-- The constant is common to all terms, as used in Supplement `def:letter-parts`(iii). -/
-  constant_eq : ∀ i j, (F i).constant = (F j).constant
+  /-- Supplement `def:letter-parts`(iii) factors out the exponent of the empty family.
+  Only the local terms change from that base term to the term of an admissible family.
+  Match the two keys of Core `lem:local-density-seeds` so that the raw terms themselves
+  need not be indexed injectively by their retained marks. -/
+  constant_eq : ∀ {ϱ : Density C G n} (I : ϱ.HistoryIndexing hn Density.HistoryMark),
+    I.trivialMark = .trivial →
+    ∀ {t₀ t : ϱ.Index} {S : Finset (C.HistorySeed n hn Density.HistoryMark)},
+    I.IsSeedTerm P (CubeSystem.HistorySeed.oldSeeds Density.OperationMarks.historyMark P) t₀ S t →
+    ∀ i j, ((T i).label, m i) = ((ϱ.term t).label, I.index t) →
+      ((T j).label, m j) = ((ϱ.term t₀).label, I.index t₀) → (F i).constant = (F j).constant
 
 end FormsLocal
 
@@ -141,12 +170,11 @@ def readingObs (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field
 theorem measurable_readingObs (i : (Z.density n hn).Index) : Measurable (Z.readingObs n hn i) :=
   (CoreTerm.measurable_blockBackground _).prodMk (Z.measurable_outerReading n hn i)
 
-/-- Radius of the seed body in fine sites (Core `lem:operation-seeds`). The four further
-layers of π-cubes in Supplement `eq:piece-set` enlarge the set of the letter and its
-parameters. They do not enlarge the seed body. -/
+/-- Enlarge the `r_n`-hull by this many fine sites to obtain the seed body in Core
+`lem:operation-seeds`. The four layers of π-cubes in Supplement `eq:piece-set` enlarge
+the set of the letter and its parameters separately. -/
 def localityRadius : ℕ :=
-  (2 * (Z.runData.op n).width + 2) * (Z.setting.cubeSystem.M * Z.setting.cubeSystem.R n) *
-    Z.setting.cubeSystem.L ^ n
+  (Z.runData.op n).toOperationParams.seedRadius Z.setting.cubeSystem n
 
 /-- The radius of the run gives exactly the seed body of Core `lem:operation-seeds`. -/
 theorem siteNbhd_component_eq_body {A : Type*} (σ : Z.setting.cubeSystem.HistorySeed n hn A) :
@@ -199,7 +227,7 @@ structure IsReadingShape
     (F i).onTerm (Z.readingTerm n hn j) = F j
   /-- Locality of the data in the retained marks across keys. -/
   formsLocal : FormsLocal (Z.readingTerm n hn) (fun i ↦ (Z.retainedKey n hn i).2)
-    (Z.localityRadius n) F
+    (Z.runData.op n).toOperationParams F
   /-- Scalar evaluations of insertions are Borel after extension by zero. -/
   measurable_insertionAt : ∀ i, ∀ W ∈ (F i).groups, ∀ φ : Module.Dual ℂ
       (PiTensorProduct ℂ fun I : W.2.intervals ↦
@@ -232,7 +260,7 @@ theorem isReadingShape_zero [NeZero L] (rg : RGConstruction G L) (h : 0 ≤ Z.k)
   · exact
       { group_congr := fun _ _ W ↦ Fin.elim0 W.1
         localTerm_congr := fun _ _ l ↦ Fin.elim0 l
-        constant_eq := fun _ _ ↦ rfl }
+        constant_eq := by intros; rfl }
 
 variable {Z c hq E hG κ₀ n hn}
 
