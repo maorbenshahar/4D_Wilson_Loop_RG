@@ -6347,6 +6347,7 @@ public import CoreLean.WilsonLoop.Proof.ScaleSums
 public import CoreLean.WilsonLoop.Proof.SecondFamilyCovariance
 public import CoreLean.WilsonLoop.Proof.SecondFamilyFrame
 public import CoreLean.WilsonLoop.Proof.SecondFamilySum
+public import CoreLean.WilsonLoop.Proof.SecondPatchSum
 public import CoreLean.WilsonLoop.Proof.Segments
 public import CoreLean.WilsonLoop.Proof.Separation
 public import CoreLean.WilsonLoop.Proof.SharedParameters

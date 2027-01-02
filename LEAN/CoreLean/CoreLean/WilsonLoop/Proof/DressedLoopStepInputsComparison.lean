@@ -20,6 +20,7 @@ import CoreLean.WilsonLoop.Proof.BoundaryComparisonSum
 import CoreLean.WilsonLoop.Proof.BoundaryFirstRate
 import CoreLean.WilsonLoop.Proof.BoundaryCellRate
 import CoreLean.WilsonLoop.Proof.BoundarySecondSum
+import CoreLean.WilsonLoop.Proof.SecondPatchSum
 import CoreLean.WilsonLoop.Proof.EndpointMaximum
 import CoreLean.WilsonLoop.Proof.FlowCoefficientDifference
 import CoreLean.WilsonLoop.Proof.FreshComparison
@@ -119,6 +120,10 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_sum_strip_le
   -- The second-family and operation powers at the boundary in `lem:young-constants`.
   have _ := @ComparisonScales.eventually_sum_boundary_second_le
+  -- The readings of the second family on small patches in `lem:young-constants`: two zeros cancel
+  -- the cell count, given the vanishing first derivative and the size of the centred arguments.
+  have _ := @norm_le_mul_sq_of_fderiv_eq_zero.{0, 0}
+  have _ := @ComparisonScales.eventually_sum_patch_second_le
   -- The full count of `prop:two-run-stopping` and the late terms of `lem:young-constants`.
   have _ := @ComparisonScales.eventually_full_count_le_comparisonRate
   have _ := @ComparisonScales.eventually_sum_logFactor_mul_succ_mul_pow_le_comparisonRate
