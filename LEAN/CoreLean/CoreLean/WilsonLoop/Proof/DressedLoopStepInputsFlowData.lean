@@ -1,6 +1,7 @@
 module
 
 import CoreLean.WilsonLoop.Proof.FluctDifferenceTerms
+import CoreLean.WilsonLoop.Proof.FluctLevelFamilies
 import CoreLean.WilsonLoop.Proof.HistoryFlowData
 
 /-!
@@ -23,6 +24,8 @@ realise this coefficient and satisfy the step identities. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_flow_data : True := by
   -- [WL] `prop:coefficients`(i) uses the fluctuation bound after `eq:beta-split`.
   have _ := @exists_fluct_difference_terms
+  -- For [WL] `eq:beta-split`, take both totals and the small difference from one step.
+  have _ := @ZeroCouplingSetting.eventually_exists_fluct_triple
   have _ := @ZeroCouplingSetting.eventually_exists_flowData_of_fluctMoment_bound
   trivial
 
