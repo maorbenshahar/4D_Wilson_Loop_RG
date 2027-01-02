@@ -26,8 +26,9 @@ weights of each pair along covers of its own, and passes to the limits in both s
 
 ## Implementation notes
 
-The correspondence is a bijection of index types, so every index of small size at `b` needs a
-partner, also one whose weights are all zero.
+`MatchesShort` pairs every short index at `b`, including those of zero limit weight.
+`TorusGasSequence.nonempty_rootMatch_limitGas_of_common_covers_on` also allows a bijection
+between just the short indices of nonzero limit weight.
 
 ## References
 
@@ -53,6 +54,10 @@ with the same number of positions. For each pair there are covers `u m` of `S` a
 tending to infinity, on which the difference of the two weights tends to zero. The covers may depend
 on the pair, and the two sequences of tori may start from different tori.
 
+The bijection requires a partner for every short index at `b`, even one whose weights are zero
+on every torus. To omit indices of zero limit weight, use
+`nonempty_rootMatch_limitGas_of_common_covers_on`.
+
 In [WL] the size is the diameter of the network in units of the scale `k`. Clusters of size at least
 `|b|` are not compared. At `b = 0` no cluster has size less than `|b|` if the sizes are
 nonnegative. -/
@@ -69,6 +74,47 @@ def MatchesShort (S : TorusGasSequence K ℤ) (T : TorusGasSequence K' ℤ)
 theorem MatchesShort.refl (S : TorusGasSequence K ℤ) (b : ℤ) (size : K → ℝ) :
     S.MatchesShort S b size size :=
   ⟨Equiv.refl _, fun _ ↦ ⟨rfl, id, id, tendsto_id, tendsto_id, by simp⟩⟩
+
+/-- Reversing a short comparison in [WL] `lem:coefficients`(ii) exchanges the covers of each
+pair and negates the difference of their weights. -/
+theorem MatchesShort.symm {S : TorusGasSequence K ℤ} {T : TorusGasSequence K' ℤ}
+    {b : ℤ} {size : K → ℝ} {size' : K' → ℝ} (h : S.MatchesShort T b size size') :
+    T.MatchesShort S b size' size := by
+  obtain ⟨e, he⟩ := h
+  refine ⟨e.symm, fun Γ ↦ ?_⟩
+  obtain ⟨hcard, u, v, hu, hv, huv⟩ := he (e.symm Γ)
+  rw [e.apply_symm_apply] at hcard huv
+  exact ⟨hcard.symm, v, u, hv, hu, by simpa using huv.neg⟩
+
+/-- **A match from common covers on sets of clusters at a traversal** ([WL]
+`lem:coefficients`(ii)). The sets must contain all clusters at `b` of size less than `|b|` with
+nonzero limit weight. Each pair has the same number of positions and its own sequences of covers
+on which the weight difference tends to zero. The resulting match has zero error and any
+unmatched cluster of nonzero limit weight at `b` costs at least `c|b|`.
+
+The correspondence and comparison are assumed here (expected from `lem:locality`(i) and
+`prop:torus-consistency`), as are torus consistency (expected from `prop:torus-consistency`) and
+the costs at `b` for weights nonzero on infinitely many tori (expected from
+`eq:network-diameter`). -/
+theorem nonempty_rootMatch_limitGas_of_common_covers_on {S : TorusGasSequence K ℤ}
+    {T : TorusGasSequence K' ℤ} {b : ℤ} {size : K → ℝ} {size' : K' → ℝ}
+    {ε δ : ℕ → ℝ} (hS : S.TorusConsistent ε)
+    (hT : T.TorusConsistent δ) {D : K → ℝ} {D' : K' → ℝ} {c : ℝ} (hc : 0 ≤ c)
+    (hD : ∀ Γ, b ∈ S.positions Γ → (∃ᶠ m in atTop, S.torusWeight m Γ ≠ 0) → c * size Γ ≤ D Γ)
+    (hD' : ∀ Γ, b ∈ T.positions Γ → (∃ᶠ m in atTop, T.torusWeight m Γ ≠ 0) →
+      c * size' Γ ≤ D' Γ)
+    {X : Set K} {Y : Set K'} (e : X ≃ Y)
+    (hx : ∀ Γ ∈ X, b ∈ S.positions Γ) (hy : ∀ Γ ∈ Y, b ∈ T.positions Γ)
+    (hA : ∀ Γ, b ∈ S.positions Γ → S.limitWeight Γ ≠ 0 → size Γ < (b.natAbs : ℝ) → Γ ∈ X)
+    (hB : ∀ Γ, b ∈ T.positions Γ → T.limitWeight Γ ≠ 0 → size' Γ < (b.natAbs : ℝ) → Γ ∈ Y)
+    (he : ∀ Γ : X, #(S.positions Γ) = #(T.positions (e Γ)) ∧
+      ∃ u v : ℕ → ℕ, Tendsto u atTop atTop ∧ Tendsto v atTop atTop ∧
+        Tendsto (fun m ↦ S.torusWeight (u m) Γ - T.torusWeight (v m) (e Γ)) atTop (𝓝 0)) :
+    Nonempty (S.limitGas.RootMatch T.limitGas b b D D' (c * b.natAbs) 0) := by
+  refine S.nonempty_rootMatch_limitGas_of_limitWeight_eq_on T size size' hc hD hD' e hx hy hA hB
+    (fun Γ ↦ (he Γ).1) fun Γ ↦ ?_
+  obtain ⟨u, v, hu, hv, huv⟩ := (he Γ).2
+  exact hS.limitWeight_eq_of_common_covers hT ⟨b, hx Γ Γ.2⟩ ⟨b, hy (e Γ) (e Γ).2⟩ hu hv huv
 
 /-- **A match of two limit gases from short comparisons on common covers** ([WL]
 `lem:coefficients`(ii), with `prop:torus-consistency`(ii)): let the short clusters of two consistent
@@ -88,10 +134,10 @@ theorem MatchesShort.nonempty_rootMatch_limitGas {S : TorusGasSequence K ℤ}
       c * size' Γ ≤ D' Γ) :
     Nonempty (S.limitGas.RootMatch T.limitGas b b D D' (c * b.natAbs) 0) := by
   obtain ⟨e, he⟩ := h
-  refine S.nonempty_rootMatch_limitGas_of_limitWeight_eq T size size' hc hD hD' e
-    (fun Γ ↦ (he Γ).1) fun Γ ↦ ?_
-  obtain ⟨u, v, hu, hv, huv⟩ := (he Γ).2
-  exact hS.limitWeight_eq_of_common_covers hT ⟨b, Γ.2.1⟩ ⟨b, (e Γ).2.1⟩ hu hv huv
+  exact nonempty_rootMatch_limitGas_of_common_covers_on hS hT hc hD hD' e
+    (fun _ h ↦ h.1) (fun _ h ↦ h.1)
+    (fun _ hb _ hlt ↦ ⟨hb, hlt⟩) (fun _ hb _ hlt ↦ ⟨hb, hlt⟩) he
+
 end TorusGasSequence
 
 /-- **The corner coefficients of a step, from short comparisons on common covers** ([WL]
