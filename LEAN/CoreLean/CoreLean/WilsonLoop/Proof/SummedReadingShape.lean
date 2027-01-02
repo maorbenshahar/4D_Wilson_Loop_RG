@@ -24,6 +24,7 @@ import CoreLean.WilsonLoop.Proof.StoppingTermsOfRun
 The leading forms give `isReadingShape_zero`. On the supports, the key and `readingObs`
 determine the loop. On flat terms the same form works on the original term.
 `exists_isSummedLoop_readingObs` gives a conditional version for these observables.
+`exists_isSummedLoop_of_measurable` is the version for any measurable observables.
 `sameJointLaw_of_isSummedLoop_readingObs` gives the joint law used in the induction.
 
 ## Implementation notes
@@ -304,15 +305,16 @@ theorem IsReadingShape.norm_le
   rw [hF.value_eq y hy]
   exact hF.isFullyDressed.isDressed.norm_value_le_of_tsum_regularWeight_le hy κ₀ hR zero_le_one hA
 
-/-- On a flat term the form of [WL] `def:dressed-loop` also represents the loop on the
-original term, since the outer fields and the original fluctuation fields both vanish. -/
-theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
-    {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
-      (d := fun j ↦ E.loops[j].2.dim)} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
-    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') (i : (Z.density n hn).FlatIndex hn) :
-    ((F i).onTerm ((Z.density n hn).term i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
-      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
-      (W' i) := by
+/-- On a flat term an endpoint form of [WL] `def:dressed-loop` on the term with the outer
+fields is one on the original term, since the outer fields and the original fluctuation
+fields both vanish. -/
+theorem isEndpointFormOf_onTerm_of_flatIndex (i : (Z.density n hn).FlatIndex hn)
+    {F : FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)} {W : ((Z.density n hn).term i).Field → ℂ}
+    (h : F.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W) :
+    (F.onTerm ((Z.density n hn).term i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W := by
   have hr : Z.outerReading n hn i = ((Z.density n hn).term i).fluct := by
     funext y
     exact (Z.outerReading_eq_zero_of_flatIndex n hn i y).trans
@@ -324,13 +326,24 @@ theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
         (Z.setting.loopPath hq E) (d := fun j ↦ E.loops[j].2.dim),
       D.IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
         c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
-        (W' i) →
+        W →
       (D.onTerm ((Z.density n hn).term i)).IsEndpointFormOf
         (fun j ↦ E.loops[j].2.toUnitaryRep) c.toDressedLoopConstants
-        (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ (W' i) := by
+        (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀ W := by
     rintro A hA rfl D hD
     exact hD
-  exact transfer _ _ hr (F i) (h.isEndpointFormOf i)
+  exact transfer _ _ hr F h
+
+/-- On a flat term the form of [WL] `def:dressed-loop` also represents the loop on the
+original term, since the outer fields and the original fluctuation fields both vanish. -/
+theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
+    {F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
+      (d := fun j ↦ E.loops[j].2.dim)} {W' : ∀ i, ((Z.density n hn).term i).Field → ℂ}
+    (h : Z.IsReadingShape c hq E hG κ₀ n hn F W') (i : (Z.density n hn).FlatIndex hn) :
+    ((F i).onTerm ((Z.density n hn).term i)).IsEndpointFormOf (fun j ↦ E.loops[j].2.toUnitaryRep)
+      c.toDressedLoopConstants (Z.setting.runBounds c Z.run.x E) (Z.scales.spacing 0) hG κ₀
+      (W' i) :=
+  isEndpointFormOf_onTerm_of_flatIndex i (h.isEndpointFormOf i)
 
 /-! ### Collection with the outer fields -/
 
@@ -338,6 +351,20 @@ theorem IsReadingShape.isEndpointFormOf_onTerm_of_flat
 abbrev IsBoundedLoop (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ) (hn : n ≤ Z.k)
     (v : ∀ i, ((Z.marked n hn).density.term i).Field → ℂ) : Prop :=
   (Z.marked n hn).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v
+
+/-- A bounded measurable loop has a version depending only on the key and any family of
+measurable observables, for Supplement `prop:ensemble-operation`(ii). -/
+theorem exists_isSummedLoop_of_measurable {n : ℕ} {hn : n ≤ Z.k} {Ω : Type*} [MeasurableSpace Ω]
+    {obs : ∀ i, ((Z.density n hn).term i).Field → Ω} (hobs : ∀ i, Measurable (obs i))
+    {w : ∀ i, ((Z.marked n hn).density.term i).Field → ℂ} (hw : Z.IsBoundedLoop n hn w) :
+    ∃ g, TermExpansion.IsKeyTest g ∧
+      (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+        (Z.retainedKey n hn) obs w fun i y ↦ g (Z.retainedKey n hn i) (obs i y) := by
+  have hfin := Z.setting.totalMass_historyDensity_ne_top Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn))
+  exact TermExpansion.exists_isSummedLoop_factorsThrough _
+    ((Z.density n hn).toDensityExpansion.toTermExpansion.mass_ne_top hfin)
+    _ hobs hw.1 hw.2
 
 /-- A bounded measurable loop has a version depending only on the key and the observables
 for Supplement `prop:ensemble-operation`(ii). Identifying it with the explicit quotient
@@ -347,12 +374,8 @@ theorem exists_isSummedLoop_readingObs {n : ℕ} {hn : n ≤ Z.k}
     ∃ g, TermExpansion.IsKeyTest g ∧
       (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
         (Z.retainedKey n hn) (Z.readingObs n hn) w
-        fun i y ↦ g (Z.retainedKey n hn i) (Z.readingObs n hn i y) := by
-  have hfin := Z.setting.totalMass_historyDensity_ne_top Z.runData Z.run.β Z.run.x Z.isRunData
-    Z.isOperationNumbers Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn))
-  exact TermExpansion.exists_isSummedLoop_factorsThrough _
-    ((Z.density n hn).toDensityExpansion.toTermExpansion.mass_ne_top hfin)
-    _ (Z.measurable_readingObs n hn) hw.1 hw.2
+        fun i y ↦ g (Z.retainedKey n hn i) (Z.readingObs n hn i y) :=
+  exists_isSummedLoop_of_measurable (Z.measurable_readingObs n hn) hw
 
 /-- Projecting away the outer fields gives the joint law used for [WL] `sec:assembly`
 from the sums in Supplement `prop:ensemble-operation`(ii). -/
