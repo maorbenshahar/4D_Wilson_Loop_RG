@@ -48,6 +48,7 @@ import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
 import CoreLean.WilsonLoop.Proof.TrivialPairRates
 import CoreLean.WilsonLoop.Proof.YoungTestCost
 import CoreLean.WilsonLoop.Proof.TrivialValueBounds
+import CoreLean.WilsonLoop.Proof.YoungCollection
 
 /-!
 # Comparing two runs — sums over the orders, history keys, numerators, excesses and rates
@@ -185,6 +186,9 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @DensityCouplings.neg_action_sub_counterterms
   -- The cutoffs and running couplings for cancellation in Supplement `eq:stopped-density`.
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.stopped_action_data
+  -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
+  -- including at the extra order of run B, given the logarithmic depth bound.
+  have _ := @ComparisonScales.eventually_rDomains_eq_empty.{0}
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le
   -- Match the collection orders and contracted domains in Supplement
