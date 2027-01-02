@@ -20,7 +20,7 @@ these terms in the two runs, after `𝓛ᵀ` has carried those of run B to run A
 
 ## Main statements
 
-* `TwoRunStep.constraintTranspose_fderiv_eq_zero_of_far`: the transpose of a linear map which
+* `TwoRunStep.constraintTranspose_eq_zero_of_far`: the transpose of a linear map which
   reads the bonds of the averages only vanishes farther than `2a_n` from `Z^B(σ)`.
 * `TwoRunStep.exists_transposeTerms_sub_le`: both differences are at most
   `C ε_n (α + γ + ‖A'‖^B)` in the value norm of order `-3`.
@@ -55,7 +55,7 @@ local notation "Mat" => Matrix (Fin N) (Fin N) ℂ
 `prop:two-run-gradients`): if a linear map `F` from the forms of run B to the data vanishes at the
 forms which are zero at the bonds of the averages, then `Fᵀη` vanishes at the bonds which begin
 farther than `2a_n` from `Z^B(σ)`, for all data `η`. -/
-theorem constraintTranspose_fderiv_eq_zero_of_far {T : TwoRunStep hG ν}
+theorem constraintTranspose_eq_zero_of_far {T : TwoRunStep hG ν}
     {Yc : Set (Tor (ellT T.A.L T.A.mT))} {σ : Finset (Tor (ellT T.A.L T.A.mT))}
     (F : Form1 N (SequenceAverages.N0 T.shift.fine) →ₗ[ℂ]
       (retainedTripleSetRows (S := T.shift.fine) (T.zB Yc σ) → Mat))
@@ -76,8 +76,9 @@ variable (hG ν) in
 /-- **The difference of two transposes at different data** (Supplement `prop:two-run-gradients`):
 for `α ≤ c` and linear maps `F_B`, `F_A` from the forms of the two runs to the data, of which `F_B`
 reads the bonds of the averages only, `‖𝓛ᵀF_Bᵀμ^B - F_Aᵀμ^A‖_{∞,(-3)} ≤ C b m + e a`, where `b`
-bounds `F_Bᵀ`, `m` bounds `μ^B - μ^A`, `e` bounds `𝓛ᵀF_Bᵀ - F_Aᵀ` and `a` bounds `μ^A`, all in
-the norms of order `-3`. -/
+bounds `F_Bᵀ`, `m` bounds the difference of `μ^B` and `μ^A`, the latter extended by zero to the rows
+of `Z^B(σ)` (`rowsAT`), `e` bounds `𝓛ᵀF_Bᵀ - F_Aᵀ` on the data of run A (extended in the same way
+for `F_Bᵀ`), and `a` bounds `μ^A`, all in the norms of order `-3`. -/
 private theorem exists_firstFormLiftT_constraintTranspose_sub_le :
     ∃ c > 0, ∃ C, 0 ≤ C ∧ ∀ (T : TwoRunStep hG ν), T.α ≤ c →
       ∀ (Yc : Set (Tor (ellT T.A.L T.A.mT))) (σ : Finset (Tor (ellT T.A.L T.A.mT)))
@@ -115,7 +116,7 @@ private theorem exists_firstFormLiftT_constraintTranspose_sub_le :
       (map_add lT _ _)
   have h₁ := (H T hT Yc σ s hs (tB (μB - T.rowsAT Yc σ μA)) fun i x hx ↦ by
     by_contra! hfar
-    exact hx (constraintTranspose_fderiv_eq_zero_of_far FB hF _ i x hfar)).trans
+    exact hx (constraintTranspose_eq_zero_of_far FB hF _ i x hfar)).trans
       (mul_le_mul_of_nonneg_left ((hFB _).trans (mul_le_mul_of_nonneg_left hm hb)) hC)
   have h₂ := (hFA μA).trans (mul_le_mul_of_nonneg_left ha he)
   rw [hsplit, add_sub_assoc]
