@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFreshKernel
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSummedRoute
 import CoreLean.WilsonLoop.Proof.HistoryJointLaw
+import CoreLean.WilsonLoop.Proof.JointLawMasses
 import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 import CoreLean.WilsonLoop.Proof.RetainedMarksFlat
 import CoreLean.WilsonLoop.Proof.OuterReading
@@ -41,6 +42,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   -- Core `eq:r-exponentiation`. Compare the runs with the fluctuations recorded.
   have _ := @isMatchedRun_of_step
   have _ := @IsMatchedRun.sameLabelMasses
+  -- [WL] `prop:large-field-weight` uses the masses with the histories by descent.
+  have _ := @HasJointLaws.sameHistoryMasses
   -- The live data and the block field from the background, and the converse.
   have _ := @Label.measurable_liveData
   have _ := @CoreTerm.BackgroundHasData.liveData_averages
