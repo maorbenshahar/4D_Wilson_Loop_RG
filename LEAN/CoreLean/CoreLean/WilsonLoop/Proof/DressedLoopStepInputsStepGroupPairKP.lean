@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.CommonGroupProduct
 import CoreLean.WilsonLoop.Proof.StepGroupPairKP
 
 /-!
@@ -20,6 +21,8 @@ as majorant on each cover. The forms with two rates keep an extra weight `exp (y
 single members and smallness remain inputs. To use the resulting gas and rooted bounds one must
 also match the second activity to the partner on every compared cluster. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_step_group_pair_kp : True := by
+  -- [WL] `prop:torus-consistency`(iii), count one product before choosing the partner.
+  have _ := @StepGroup.exists_common_groupProduct.{0, 0, 0}
   have _ := @StepGroup.tsum_weightedSize_le_of_vertexTotals.{0}
   have _ := @StepGroup.kp_gas_of_weightedSize_le_of_add_le.{0}
   have _ := @StepGroup.kp_gas_of_weightedSize_le.{0}
