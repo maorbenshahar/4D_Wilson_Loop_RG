@@ -5,6 +5,7 @@ import CoreLean.WilsonLoop.Proof.BackwardCoupling
 import CoreLean.WilsonLoop.Proof.BirthComparison
 import CoreLean.WilsonLoop.Proof.BirthDecay
 import CoreLean.WilsonLoop.Proof.BirthMaximum
+import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
 import CoreLean.WilsonLoop.Proof.ComparisonTrial
@@ -64,7 +65,9 @@ namespace CoreLean.WilsonLoop
 /-- Supplement `eq:comparison-scales` and `lem:young-constants`: the sums over the orders against
 the weights `m_i = Λ (i + 1) t^i + ĝ_i w`, for the comparison of the densities in
 `prop:two-run-stopping`, and the exponential weight for the recursion `eq:two-run-density-step`.
-The bounds for the coupling difference assume the backward sum `eq:coupling-backward`.
+The bounds for the coupling difference use the backward sum `eq:coupling-backward`, which follows
+from the comparison `eq:affine-two-runs` of the coefficients of the two runs, assumed in the cited
+result.
 
 Cited by `twoRunInputs_stopped_word`. -/
 theorem twoRunInputs_comparison_weights : True := by
@@ -118,11 +121,13 @@ theorem twoRunInputs_comparison_weights : True := by
   have _ := @ComparisonScales.eventually_comparisonWeight_succ_le
   have _ := @ComparisonScales.eventually_fresh_error_le
   have _ := @ComparisonScales.eventually_sum_kernel_mul_le
-  -- The two bounds for the coupling difference, from the assumed backward sum
-  -- `eq:coupling-backward`.
+  -- The two bounds for a sequence with the backward sum `eq:coupling-backward`.
   have _ := @exists_abs_coupling_sub_le
   -- The rate of the exponential weight for the recursion `eq:two-run-density-step`.
   have _ := @exists_exp_weighted_row_le
+  -- [WL] `eq:recursion-solution` for the couplings of the two runs: the backward sum follows from
+  -- the comparison `eq:affine-two-runs` of their coefficients.
+  have _ := @ZeroCouplingSetting.WLConstruction.exists_abs_invSq_succ_sub_le
   trivial
 
 /-- [WL] `eq:history-quantities`, `eq:young-old`, `lem:term-bound`, `lem:old-component` and

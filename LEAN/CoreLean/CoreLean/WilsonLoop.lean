@@ -5760,6 +5760,7 @@ public import CoreLean.WilsonLoop.Proof.BackgroundAveragesRun
 public import CoreLean.WilsonLoop.Proof.BackgroundHistory
 public import CoreLean.WilsonLoop.Proof.BackgroundStopping
 public import CoreLean.WilsonLoop.Proof.BackwardCoupling
+public import CoreLean.WilsonLoop.Proof.BackwardCouplingFlow
 public import CoreLean.WilsonLoop.Proof.BentPath
 public import CoreLean.WilsonLoop.Proof.BentSites
 public import CoreLean.WilsonLoop.Proof.BirthComparison
