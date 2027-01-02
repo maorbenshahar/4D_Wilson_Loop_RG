@@ -32,6 +32,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsProductionNearOne
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRecoveryRefinement
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsReferenceValueContinuity
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTorusGasTail
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsRegionLinkExpansion
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareGases
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsSquareRemainder
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupGas
@@ -711,7 +712,10 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_collar_activity : True := by
   have _ := @FluctuationData.markedActivityWithMean_eq_shift.{0, 0}
   trivial
 
-/-- Expand the change of vacuum gas by [WL] `eq:collar-occurrences`. For polymers without
+/-- The change of vacuum gas ([WL] `eq:collar-occurrences`): its expansion at one marked polymer and
+the bounds of the clusters at the collar. The sum over the terms does not expand it separately: the
+collar occurrences are among the links of the expansion at the reference data of the term without
+regions (`exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion`). For polymers without
 members use `eq:root-reduction` and add the totals of `prop:rooted-sums`(iv) and
 `eq:collar-total` in `prop:collar-count`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences : True := by
@@ -838,6 +842,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_activity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_occurrences
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_region_link_expansion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_term_of_origin
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_step_scalars
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_retained_marks
