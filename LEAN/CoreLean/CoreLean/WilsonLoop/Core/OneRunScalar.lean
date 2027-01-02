@@ -135,12 +135,8 @@ private theorem of_agree (h : HasScalarRunBounds S hG W D r C)
     exact h.value
   · intro w hw f M hM hs hf y hy x hx μ
     rw [hgp]
-    refine le_trans (le_of_eq (congrArg norm ?_)) (h.gradient w hw f M hM hs hf y hy x hx μ)
-    by_cases hz : x + CoreLean.unit _ μ ∈ D
-    · have hn : x ∈ nearD S D :=
-        ⟨_, hz, by rw [Blocks.dinf_comm]; exact dinf_add_unit x μ⟩
-      simp only [D0, Dfw, he μ x hn]
-    · simp [D0, Dfw, GridMaps.Gp_supp S hG _ _ W 1 D f hz, Ad]
+    rw [D0_eq_of_eqOn_nearD _ he fun z hz ↦ GridMaps.Gp_supp S hG _ _ W 1 D f hz]
+    exact h.gradient w hw f M hM hs hf y hy x hx μ
   · intro w hw f M hM hs hf y hy x hx
     have hp : piF0 hG D (Ds1 (aC S) V f) = piF0 hG D (Ds1 (aC S) W f) :=
       Set.indicator_congr (s := D) (f := fun z ↦ piProj hG (Ds1 (aC S) V f z))
@@ -198,12 +194,6 @@ private theorem gauge (h : HasScalarRunBounds S hG W D r C)
     SFCov.Gp_gauge_loc_of_mem_carrier S hG W u hy hu 1 D f
   let v := fun x ↦ (u x)⁻¹
   have hv (x) := G.carrier.inv_mem (hu x)
-  have src (f : Fine[S] → Mat) {E : Set Fine[S]} (hs : Function.support f ⊆ E) :
-      Function.support (AdF0 v f) ⊆ E := by
-    refine Function.support_subset_iff'.2 fun z hz ↦ ?_
-    simp [AdF0, Function.support_subset_iff'.1 hs z hz, Ad]
-  have bound (f : Fine[S] → Mat) {M : ℝ} (hf : ∀ z, ‖f z‖ ≤ M) (z) :
-      ‖AdF0 v f z‖ ≤ M := (GaugeGroup.opNorm_Ad (hv z) (f z)).le.trans (hf z)
   constructor
   · exact (isUnit_ckern_DeltaP_gauge_loc_iff_of_mem_lieCStabilizer
       S hG W u hu' hnorm hy 1 D).2 h.unit
@@ -211,14 +201,16 @@ private theorem gauge (h : HasScalarRunBounds S hG W D r C)
       S hG W u hu' hnorm hy 1 D).2 h.dataUnit
   · intro w hw f M hM hs hf y hY x hx
     rw [← AdF0_inv u f, hgp, AdF0, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.value w hw _ M hM (src f hs) (bound f hf) y hY x hx
+    exact h.value w hw _ M hM ((support_AdF0_subset v f).trans hs)
+      (norm_AdF0_le hv hf) y hY x hx
   · intro w hw f M hM hs hf y hY x hx μ
     rw [← AdF0_inv u f, hgp, D0_gauge, AdF1, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.gradient w hw _ M hM (src f hs) (bound f hf) y hY x hx μ
+    exact h.gradient w hw _ M hM ((support_AdF0_subset v f).trans hs)
+      (norm_AdF0_le hv hf) y hY x hx μ
   · intro w hw f M hM hs hf y hY x hx
     rw [← AdF1_inv u f, Ds1_gauge, hgp, AdF0, GaugeGroup.opNorm_Ad (hu x)]
-    exact h.divergence w hw (AdF1 v f) M hM (fun μ ↦ src _ (hs μ))
-      (fun μ ↦ bound _ (hf μ)) y hY x hx
+    exact h.divergence w hw (AdF1 v f) M hM
+      (fun μ ↦ (support_AdF0_subset v _).trans (hs μ)) (fun μ ↦ norm_AdF0_le hv (hf μ)) y hY x hx
   · intro y hY w hw Z
     have hc := blockInvD_gauge_loc_of_mem_lieCStabilizer S hG W u hu' hnorm hy 1 D
     rw [norm_blockSiteInverse_gauge hG hu hc ⟨y, hY⟩ ⟨w, hw⟩ Z]

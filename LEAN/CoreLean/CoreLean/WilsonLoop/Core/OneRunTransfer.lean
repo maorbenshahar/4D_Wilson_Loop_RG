@@ -19,6 +19,8 @@ import CoreLean.CubeRepCharts
 
 * `IsSmallNear.exists_regField_gauge`: near the domain a small field is the gauge transform of
   `e^{iB}` with `B` regular on the whole torus.
+* `D0_eq_of_eqOn_nearD`: the difference of a function supported in a Dirichlet domain reads the
+  configuration only next to the domain.
 * `exists_forall_isLocalCovariant_of_isSmallNear`: a local and covariant estimate which holds at
   `e^{iB}` for every regular `B` with values in `𝔤^c`, for the identity component of the group and
   a large separation, holds at every field which is small near a wide domain.
@@ -62,14 +64,33 @@ local notation "Fine[" T "]" => Site (SequenceAverages.N0 T)
 /-! ### The neighbourhood of a Dirichlet domain -/
 
 /-- The sites within two spacings of the largest layer of a Dirichlet domain and of its
-neighbours. This is the region of Supplement `def:two-local-sequences`(iii) where `IsSmallNear`
-controls the field. -/
+neighbours. It is contained in the region where `IsSmallNear` controls the field
+(Supplement `def:two-local-sequences`(iii)). -/
 def layerNbhd (S : SeqDom) (D : Set Fine[S]) : Set Fine[S] :=
   {z | ∃ x ∈ nearD S D, ∃ y, dist (S.ef z) (S.ef x) ≤ 2 * sp S.L S.k (S.toDomSeq.sc y)}
 
 section Neighbourhood
 
 variable {S : SeqDom} {D : Set Fine[S]} {x : Fine[S]}
+
+/-- Membership in the neighbourhood of `def:two-local-sequences`(iii). -/
+theorem mem_layerNbhd_iff : x ∈ layerNbhd S D ↔
+    ∃ y ∈ nearD S D, ∃ z, dist (S.ef x) (S.ef y) ≤ 2 * sp S.L S.k (S.toDomSeq.sc z) := Iff.rfl
+
+/-- A set that contains the sites within two spacings of `T^{(j+1)}` of the domain contains its
+neighbourhood, if no layer lies above `j + 1` (Supplement `def:two-local-sequences`(iii)). -/
+theorem layerNbhd_subset_of_dist_le {j : ℕ} {Q : Set Fine[S]} (hj : ∀ x, S.toDomSeq.sc x ≤ j + 1)
+    (hQ : ∀ x ∈ nearD S D, ∀ z, dist (S.ef z) (S.ef x) ≤ 2 * sp S.L S.k (j + 1) → z ∈ Q) :
+    layerNbhd S D ⊆ Q := fun z ⟨x, hx, y, hy⟩ ↦
+  hQ x hx z (hy.trans (mul_le_mul_of_nonneg_left (S.sp_mono (hj y)) two_pos.le))
+
+/-- The neighbourhood of a Dirichlet domain does not see the block size of the sequence. -/
+theorem layerNbhd_retainedBaseReblock {m : ℕ} (hm : m ≤ S.mM) (hc : RetainedBaseCells S m)
+    (D : Set Fine[S]) :
+    layerNbhd (WalkLocal.retainedBaseReblock S m hm hc) D = layerNbhd S D := by
+  unfold layerNbhd
+  rw [sc_toDomSeq_retainedBaseReblock]
+  rfl
 
 /-- The neighbourhood of `def:two-local-sequences`(iii) contains the sites next to the domain. -/
 theorem nearD_subset_layerNbhd : nearD S D ⊆ layerNbhd S D := fun x hx ↦
@@ -84,6 +105,28 @@ theorem add_unit_mem_layerNbhd (hx : x ∈ nearD S D) (μ : Fin 4) :
   rw [Nat.cast_one, one_mul] at h
   have h₀ := Lattices.sp_pos (k := S.k) S.Lpos 0
   linarith only [h, h₀, S.sp_mono (Nat.zero_le (S.toDomSeq.sc x))]
+
+/-! ### Differences of functions supported in the domain -/
+
+variable {V W : Config N (SequenceAverages.N0 S)} {u : Form0 N (SequenceAverages.N0 S)}
+
+/-- The difference of a function supported in a Dirichlet domain vanishes at the sites which are
+not next to the domain (Core `def:differences`). -/
+theorem D0_eq_zero_of_notMem_nearD (a : ℂ) (hu : ∀ x ∉ D, u x = 0) (μ : Fin 4) {x : Fine[S]}
+    (hx : x ∉ nearD S D) : D0 a V u μ x = 0 := by
+  have h₀ : u x = 0 := hu x fun h ↦ hx (mem_nearD_of_mem h)
+  have h₁ : u (x + unit _ μ) = 0 := hu _ fun h ↦ hx
+    ⟨_, h, by rw [Blocks.dinf_comm]; exact dinf_add_unit x μ⟩
+  simp [D0, Dfw, h₀, h₁, Ad]
+
+/-- The difference of a function supported in a Dirichlet domain reads the configuration on the
+bonds that start next to the domain (Core `def:differences`). -/
+theorem D0_eq_of_eqOn_nearD (a : ℂ) (he : ∀ μ x, x ∈ nearD S D → V μ x = W μ x)
+    (hu : ∀ x ∉ D, u x = 0) : D0 a V u = D0 a W u := by
+  funext μ x
+  by_cases hx : x ∈ nearD S D
+  · simp only [D0, Dfw, he μ x hx]
+  · rw [D0_eq_zero_of_notMem_nearD a hu μ hx, D0_eq_zero_of_notMem_nearD a hu μ hx]
 
 end Neighbourhood
 
@@ -160,9 +203,7 @@ theorem IsSmallNear.exists_regField_gauge (h : IsSmallNear S G V Ω α) (hG : G.
     small_field_B G hG hα le_rfl (by rwa [add_zero]) hs
   simp only [add_zero] at hv hd
   let E := layerNbhd S (S.ef ⁻¹' Ω)
-  have hE (z : Fine[S]) (hz : z ∈ E) : z ∈ Q := by
-    obtain ⟨x, hx, y, hy⟩ := hz
-    exact hQ x hx z (hy.trans (mul_le_mul_of_nonneg_left (S.sp_mono (hj y)) two_pos.le))
+  have hE (z : Fine[S]) (hz : z ∈ E) : z ∈ Q := layerNbhd_subset_of_dist_le hj hQ hz
   have hL : (1 : ℝ) ≤ S.L := by exact_mod_cast S.Lpos
   have hpow (x : Fine[S]) (i : ℕ) (hi : S.ef x ∈ S.Ω i) :
       (S.L : ℝ) ^ i ≤ (S.L : ℝ) ^ j * S.L := by
