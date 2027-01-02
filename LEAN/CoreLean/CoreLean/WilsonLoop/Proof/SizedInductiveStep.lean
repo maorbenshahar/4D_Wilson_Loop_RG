@@ -152,14 +152,14 @@ namespace TubeSetting
 terms at both steps. One family and one stopping bound serve all steps. -/
 def NewSizedLoopFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     InductiveStepAt C P eMc O Hc Λ J I c fun D ↦ D.ControlsOldSizes →
       ∃ F, D.IsNewForm F ∧ D.HasNewFlatRegularPart F ∧
         (D.newTerm.label.NoLargeFields → F.ControlsProductionSize)
 
 variable {C : PreCouplingConstants L} {J : DensityConstructionConstants → Prop}
-  {I : FixedNumbers → Prop}
+  {I : FixedNumbers G L → Prop}
 
 /-- Forget the size bound on the output of [WL] `thm:inductive-step`, retaining the input
 condition and the common choice of constants. -/

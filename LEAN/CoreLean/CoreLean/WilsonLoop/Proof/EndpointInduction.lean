@@ -371,7 +371,7 @@ theorem regroupingCases_congr {C : PreCouplingConstants L} {γ : ℝ} {hγ : C.I
 /-- The endpoint construction suffices for all four cases of [WL] `sec:assembly` on general
 input data. The family, stopping bound, coupling range and requirements on the run are unchanged. -/
 theorem InductiveStepAt.regroupingCases_of_endpoint {C : PreCouplingConstants L}
-    {J : DensityConstructionConstants → Prop} {I : FixedNumbers → Prop}
+    {J : DensityConstructionConstants → Prop} {I : FixedNumbers G L → Prop}
     {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀}
     (hs : InductiveStepAt C P eMc O Hc Λ J I c fun D ↦
       D.HasEndpointInputs → D.HasEndpointRegrouping) :

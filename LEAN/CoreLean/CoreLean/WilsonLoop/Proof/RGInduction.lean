@@ -381,6 +381,7 @@ theorem exists_isWLConstruction_stoppingTermEstimates_of_window (G : GaugeGroup 
   filter_upwards [hex Θ, hΘ] with P ⟨T, hex⟩ hest
   refine ⟨T, fun CW hCW hwin ↦ ?_⟩
   obtain ⟨K, p, hp, hK⟩ := hex CW hCW hwin
+  have hK := hK.mono fun _ h ↦ And.intro h.1 h.2.1
   -- the estimates at the stopping step, then the bounds on two runs, below the least of the bounds
   have h := (hK.and_of_forall fun C hC eMc O Hc hc ↦
     (hest T C hC eMc O Hc K hc.1 hc.2 p hp).1).and_of_forall fun C hC eMc O Hc hc ↦

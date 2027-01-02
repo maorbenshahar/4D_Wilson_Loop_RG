@@ -342,6 +342,7 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @Label.AgreeShifted.abs_boxGaussianLog_sub_le
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
+  have _ := @ParameterConstants.TubeSetting.HasFixedRadii.collectionRadii_eq
   have _ := @CubeSystem.IsShift.collectScale_succ
   have _ := @CubeSystem.IsShift.contractTo_map
   -- Charge the flat 𝐑-term difference in `eq:stopped-density` to `Z_j` or `Z_{m_j}`.

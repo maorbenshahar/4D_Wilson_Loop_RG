@@ -207,7 +207,7 @@ theorem ZeroCouplingSetting.exists_forallWLConstructionsBelow_hasLargeFieldTermB
     (T : TermConstants) (C : PreCouplingConstants L) (hC : C.toConstructionExponents.IsStageZero)
     (eMc : ℕ) (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) {Λstar : ℝ}
     (hΛ : 2 ≤ Λstar) (hL : blockingThreshold Λstar ≤ L)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     ∃ Cw : ℝ, 1 ≤ Cw ∧
       P.ForallWLConstructionsBelow T C eMc O Hc

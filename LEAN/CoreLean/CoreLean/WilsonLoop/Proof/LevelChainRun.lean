@@ -137,7 +137,7 @@ theorem HasDensities.hasStepDensities
 /-- The level run of a construction with the numbers `K_m`, `a_⋆`, `s`, `M₀` has these
 numbers ([WL] `app:constants`). -/
 theorem HasFixedNumbers.runData_levelChainRunSetting {T : TermConstants} {w : P.WLConstruction T}
-    {p : FixedNumbers} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
+    {p : FixedNumbers G L} (h : w.HasFixedNumbers p) {gbar : ℝ} (hg : 0 < gbar)
     (hle : gbar ≤ w.rg.constants.γ₀) {k' q mT k : ℕ} (hk : k + w.rg.stoppingIndex gbar q ≤ k')
     (hmq : 1 ≤ mT + q) :
     (w.levelChainRunSetting hg hle k' q mT k hk hmq).runData.HasFixedNumbers p :=
@@ -151,7 +151,7 @@ def DressedAtLevelsFor (P : ZeroCouplingSetting G L)
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
     ∃ (γs : StoppingCouplingBound) (c : ℝ → DressedRunConstants Λstar C.A₁ C.p₀),
       MonotoneOn c (Set.Ici 0) ∧
       ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ) (T : TermConstants)
@@ -184,7 +184,7 @@ theorem exists_isEnsembleDressedAt_levelChainRunSetting_of_step
     (C : PreCouplingConstants L)
     (eMc : ℕ) (O : OldTestsConstants)
     (Hc : HistoryPlaquetteConstants) (Λstar : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (hs : NewLoopFor C P eMc O Hc Λstar J I) :
     DressedAtLevelsFor P C eMc O Hc Λstar J I := by
   obtain ⟨γs, c, hmono, hc⟩ :=

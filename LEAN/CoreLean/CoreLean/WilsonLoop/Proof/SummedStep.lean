@@ -184,7 +184,8 @@ and ensemble in the setting of the inductive step, and every construction whose 
 are recovered from the run (`eq:recover-step`). -/
 def ForallRunsAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) (γs : StoppingCouplingBound)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
+    (γs : StoppingCouplingBound)
     (Φ : RunProperty C P eMc O Hc) : Prop :=
   ∀ᶠ γ in 𝓝[>] (0 : ℝ), ∀ (hγ : C.IsSmallCoupling γ)
     (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc),
@@ -199,7 +200,7 @@ def ForallRunsAt (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc
 bound, as [WL] `app:constants` lowers `γ_♯` finitely often. -/
 def ForallRunsBelow (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (Φ : RunProperty C P eMc O Hc) : Prop :=
   ∃ s : StoppingCouplingBound, ∀ γs ≤ s, ForallRunsAt C P eMc O Hc Λ J I γs Φ
 
@@ -207,7 +208,7 @@ def ForallRunsBelow (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (
 theorem ForallRunsBelow.and {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     {Φ Ψ : RunProperty C P eMc O Hc} (h₁ : ForallRunsBelow C P eMc O Hc Λ J I Φ)
     (h₂ : ForallRunsBelow C P eMc O Hc Λ J I Ψ) :
     ForallRunsBelow C P eMc O Hc Λ J I
@@ -223,7 +224,7 @@ theorem ForallRunsBelow.and {C : PreCouplingConstants L}
 theorem ForallRunsAt.mono {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop} {γs : StoppingCouplingBound}
+    {I : FixedNumbers G L → Prop} {γs : StoppingCouplingBound}
     {Φ Ψ : RunProperty C P eMc O Hc} (h : ForallRunsAt C P eMc O Hc Λ J I γs Φ)
     (hΦ : ∀ {γ : ℝ} {hγ : C.IsSmallCoupling γ}
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) q hq E rg hG,
@@ -236,7 +237,7 @@ theorem ForallRunsAt.mono {C : PreCouplingConstants L}
 theorem ForallRunsBelow.mono {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     {Φ Ψ : RunProperty C P eMc O Hc} (h : ForallRunsBelow C P eMc O Hc Λ J I Φ)
     (hΦ : ∀ {γ : ℝ} {hγ : C.IsSmallCoupling γ}
       (Z : (C.toParameterConstants γ hγ).ChainRunSetting G P eMc O Hc) q hq E rg hG,
@@ -251,7 +252,7 @@ joint law of the full step and admits forms with the same constants and the next
 normalisation. -/
 def SummedStepFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀) : Prop :=
   ForallRunsBelow C P eMc O Hc Λ J I fun Z q hq E rg hG ↦ ∀ (n : ℕ) (hn : n < Z.k)
     (v : ∀ i, ((Z.marked n hn.le).density.term i).Field → ℂ) (F), Z.IsBoundedLoop n hn.le v →
@@ -269,7 +270,7 @@ keeping the old normalisation and the order-`n` bound on the constant of Supplem
 `eq:operation-input`. -/
 def FreshStepFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀) : Prop :=
   ForallRunsBelow C P eMc O Hc Λ J I fun Z q hq E rg hG ↦ ∀ (n : ℕ) (hn : n < Z.k)
     (v : ∀ i, ((Z.marked n hn.le).density.term i).Field → ℂ) (F), Z.IsBoundedLoop n hn.le v →
@@ -292,7 +293,7 @@ Its constant is common to all fresh terms and satisfies the order-`n` bound. To 
 be proved from `thm:flat-part` and the other contributions to `eq:step-remainder`. -/
 def OperationStepFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop)
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop)
     (c : ℝ → DressedRunConstants Λ C.A₁ C.p₀) : Prop :=
   ForallRunsBelow C P eMc O Hc Λ J I fun Z q hq E rg hG ↦ ∀ (n : ℕ) (hn : n < Z.k)
     (w : ∀ p, ((Z.setting.markedFresh Z.runData Z.run.β Z.run.x n hn).density.term p).Field → ℂ)
@@ -314,7 +315,7 @@ forms reading the outer fields. Both the constants and the stopping coupling bou
 are uniform over the run and chosen before the coupling. -/
 def SummedReadingDressFor (C : PreCouplingConstants L) (P : ZeroCouplingSetting G L) (eMc : ℕ)
     (O : OldTestsConstants) (Hc : HistoryPlaquetteConstants) (Λ : ℝ)
-    (J : DensityConstructionConstants → Prop) (I : FixedNumbers → Prop) : Prop :=
+    (J : DensityConstructionConstants → Prop) (I : FixedNumbers G L → Prop) : Prop :=
   ∃ c : ℝ → DressedRunConstants Λ C.A₁ C.p₀, MonotoneOn c (Set.Ici 0) ∧
     ∃ γs : StoppingCouplingBound, ForallRunsAt C P eMc O Hc Λ J I γs fun Z q hq E rg hG ↦
       ∃ v, Z.IsSummedRoute hq E v ∧ ∀ (n : ℕ) (hn : n ≤ Z.k), ∃ F,
@@ -368,7 +369,7 @@ the collected fresh loop through Supplement `prop:ensemble-operation`. -/
 theorem summedStepFor_of_fresh_of_operation {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀} (h₁ : FreshStepFor C P eMc O Hc Λ J I c)
     (h₂ : OperationStepFor C P eMc O Hc Λ J I c) : SummedStepFor C P eMc O Hc Λ J I c := by
   refine (ForallRunsBelow.and h₁ h₂).mono ?_
@@ -385,7 +386,7 @@ by the run, by the two open transport statements, so the next step applies to it
 theorem summedReadingDressFor_of_summedStepFor {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     {c : ℝ → DressedRunConstants Λ C.A₁ C.p₀} (hc : MonotoneOn c (Set.Ici 0))
     (h : SummedStepFor C P eMc O Hc Λ J I c) : SummedReadingDressFor C P eMc O Hc Λ J I := by
   obtain ⟨γs, h⟩ := h
@@ -420,7 +421,7 @@ terms, with the same loops, constants and stopping bound ([WL] `cor:dressed-ever
 theorem summedDressFor_of_summedReadingDressFor {C : PreCouplingConstants L}
     {P : ZeroCouplingSetting G L} {eMc : ℕ} {O : OldTestsConstants}
     {Hc : HistoryPlaquetteConstants} {Λ : ℝ} {J : DensityConstructionConstants → Prop}
-    {I : FixedNumbers → Prop}
+    {I : FixedNumbers G L → Prop}
     (h : SummedReadingDressFor C P eMc O Hc Λ J I) : SummedDressFor C P eMc O Hc Λ J I := by
   obtain ⟨c, hc, γs, h⟩ := h
   refine ⟨c, hc, γs, Filter.Eventually.mono h fun γ h hγ Z hJ hI hw q E rg hZ hr hG ↦ ?_⟩
@@ -485,8 +486,8 @@ theorem exists_summedDressFor [ConnectedSpace G.carrier]
 `cor:dressed-every-step`, Supplement `S-prop:ensemble-operation`), for all constants of the
 construction beyond a threshold and the runs with its densities and with given numbers `K_m`, large,
 and `a_⋆`, `s`, `M₀ > 0` (Core `def:step-regions`(vi), `eq:a-star`, `sec:constants`). The threshold
-may depend on `K_m`, and the constants of the class on all four (`ForallFixedNumbersBeyond`, which
-compares the order with that of the sources). At the step `0` it is
+may depend on `K_m`, and the constants of the class on all the fixed numbers, including those
+of Core `thm:inductive` (`ForallFixedNumbersBeyond`). At the step `0` it is
 `ChainRunSetting.isSummedReadingFamily_zero`.
 
 The induction of [WL] `sec:assembly` for the loops `Ξ^𝒞 / Ξ` reduces here to the open statements
