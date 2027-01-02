@@ -6542,6 +6542,7 @@ public import CoreLean.WilsonLoop.Proof.SmallRegularSecond
 public import CoreLean.WilsonLoop.Proof.SoftShells
 public import CoreLean.WilsonLoop.Proof.SoftTestFunction
 public import CoreLean.WilsonLoop.Proof.SoftTestFunctionProd
+public import CoreLean.WilsonLoop.Proof.SquareCoverPairs
 public import CoreLean.WilsonLoop.Proof.SquareGases
 public import CoreLean.WilsonLoop.Proof.SquareProperties
 public import CoreLean.WilsonLoop.Proof.SquareRemainder
