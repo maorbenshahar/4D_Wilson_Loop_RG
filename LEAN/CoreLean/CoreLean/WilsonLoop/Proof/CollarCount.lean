@@ -1,5 +1,6 @@
 module
 
+public import CoreLean.WilsonLoop.Proof.CollarCountPair
 public import CoreLean.WilsonLoop.Proof.GroupProductionSize
 public import CoreLean.WilsonLoop.Proof.ProductionConstant
 public import CoreLean.WilsonLoop.Proof.StepCountTotals
@@ -25,8 +26,9 @@ is `α' = b_k / ε_H`. This adds the total `E'_α = C'_α α'` of `eq:collar-tot
 
 `J` is `C_root L⁴ e^{-κ'}` and `K` is the box count, so `2J` is the constant `C'_α` of
 `eq:collar-total`. The set `𝒩` is arbitrary, and with `𝒩 = ∅` the amplitude `α'` does not occur.
-An activity with amplitude `α` or `α'` is at most the one with amplitude `α + α'`, and the totals
-are linear in the amplitude, so the count with one amplitude applies.
+The rooted totals are the case `IsDressed.countWeights` of
+`CountWeights.exists_vertexTotals_collar`, which holds for arbitrary weights of the members and
+occurrences.
 `Cubes.rootedSumLE_collar` has the totals `E_α`, `E'_α` of the two classes separately, for an
 abstract set of polymer vertices; here they enter the rooted totals of the groups.
 
@@ -73,13 +75,6 @@ local notation "collarActivity[" F ", " L ", " r ", " r₁ ", " u ", " 𝒩 ", "
       Real.exp (-componentRate L r r₁ * #(Finset.sup (MarkedConstituent.components v) id)) *
       ∏ W ∈ MarkedConstituent.touched v, ENNReal.toReal (DressedLoopForm.stepNorm F W))
 
-/-- The total of the members and occurrences depends on the production constant and `ρ` only
-through their product. -/
-private theorem oldRootedTotal_mul_one (K S E ρ : ℝ) :
-    oldRootedTotal K (S * ρ) E 1 = oldRootedTotal K S E ρ := by
-  unfold oldRootedTotal
-  ring
-
 namespace DressedLoopForm.IsDressed
 
 variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Fintype κ]
@@ -90,23 +85,6 @@ variable {C : CubeSystem} {κ : Type*} [DecidableEq κ] [Fintype κ]
   {b : DressedLoopBounds} {a : ℂ} {hG : G.LieInput}
   {m : ℕ} [NeZero m] {hm : C.L ^ (k + 1) * m = C.size} {ℓ : κ → Loop m}
   (𝒩 : Finset (C.pi (k + 1) hk).Idx) (r r₁ α α' ϖ E J K S ρ : ℝ)
-
-open Classical in
-omit [Fintype κ] in
-/-- The bound with the two amplitudes `α`, `α'` is at most the bound with their sum. -/
-private theorem collarActivity_le (u : ℝ)
-    (hα : 0 ≤ α) (hα' : 0 ≤ α')
-    (v : MarkedConstituent (C.pi k t.label.ord_le) (C.pi (k + 1) hk)
-      (TermGroup C γ t.label.ord_le)) :
-    collarActivity[F, C.L, r, r₁, u, 𝒩, α, α', ϖ, v] ≤
-      ENNReal.ofReal ((if v.touched = ∅ then (α + α') * 1 else ϖ) *
-        Real.exp (-(markedPolymerRate r - u) * #v.polymer) *
-        Real.exp (-componentRate C.L r r₁ * #(v.components.sup id)) *
-        ∏ W ∈ v.touched, (F.stepNorm W).toReal) := by
-  have : 0 ≤ ∏ W ∈ v.touched, (F.stepNorm W).toReal :=
-    prod_nonneg fun _ _ ↦ ENNReal.toReal_nonneg
-  gcongr
-  split_ifs <;> linarith
 
 variable (hF : F.IsDressed π c b a hG) (hZ : t.label.NoLargeFields)
   (hP : ∀ Z ∈ P, Cubes.IsConn Z)
@@ -141,11 +119,10 @@ theorem exists_rootedTotals_collar (B : Multiset (Finset (C.pi (k + 1) hk).Idx) 
       R v ≤ collarActivity[F, C.L, r, r₁, u, 𝒩, α, α', ϖ, v]) :
     ∃ w, StepGroup.RootedTotals hk F P c B R w
       (2 * J * α + 2 * J * α' + 3 * J * K * ϖ * E) (oldRootedTotal K S E ρ) := by
-  have h := exists_rootedTotals_of_countConditions hk F P c B R r r₁ u ϖ E 1 (S * ρ) (α + α')
-    K J (2 * J * (α + α')) (3 * J * K) hF hZ hP hγ hΛ hc hu hB hϖ hE zero_le_one
-    (by linarith) (add_nonneg hα hα') hold hK hJ le_rfl le_rfl hsmall hb (by linarith)
-    (by linarith) fun v hv ↦ (hR v hv).trans (collarActivity_le hk F 𝒩 r r₁ α α' ϖ u hα hα' v)
-  rwa [oldRootedTotal_mul_one, mul_one, mul_add] at h
+  obtain ⟨q, hq⟩ := (hF.countWeights hZ hold).exists_vertexTotals_collar B R 𝒩 r r₁ u α α' ϖ ρ S
+    K J hF hZ hP hγ hΛ hc hu hB hα hα' hϖ hE hK hJ hsmall hb hprod hocc hR
+  exact ⟨q, (StepGroup.rootedTotals_iff ..).mpr
+    (by rw [StepGroup.vertexActivity_eq_constituentActivity]; exact hq)⟩
 
 variable (htot : 2 * J * α + 2 * J * α' + 3 * J * K * ϖ * E + oldRootedTotal K S E ρ ≤ c.ν / 2)
   {τ : ℝ} (hτ : τ ≤ c.ν / C.M) {X : Type*} {D : Set X}
@@ -180,11 +157,13 @@ theorem exists_sizeBound_collar :
       StepGroup.SizeBound c.ν (extentRate c.ν Λ)
         (sizeBoundTotal c.ν (2 * J * α + 2 * J * α') (3 * J * K * ϖ * E)
           (oldRootedTotal K S E ρ)) f := by
-  have h := exists_sizeBound_of_vacuumBounded hk F P c r r₁ ϖ E 1 (S * ρ) (α + α') K J
+  have h := exists_sizeBound_of_vacuumBounded (H := H) hk F P c r r₁ ϖ E 1 (S * ρ) (α + α') K J
     (2 * J * (α + α')) (3 * J * K) hF hZ hP hγ hΛ hc hϖ hE zero_le_one (by linarith)
     (add_nonneg hα hα') hold hK hJ le_rfl le_rfl hsmall hb (by linarith) (by linarith)
     (by rwa [oldRootedTotal_mul_one, mul_one, mul_add]) hτ V V₀ hr h₀ hD
-    fun v hv x hx ↦ (hH v hv x hx).trans (collarActivity_le hk F 𝒩 r r₁ α α' ϖ _ hα hα' v)
+    fun v hv x hx ↦ by
+      rw [mul_one]
+      exact (hH v hv x hx).trans (v.ofReal_collarAmplitude_mul_le 𝒩 _ ϖ _ _ hα hα')
   rwa [oldRootedTotal_mul_one, mul_one, mul_add] at h
 
 open Classical in

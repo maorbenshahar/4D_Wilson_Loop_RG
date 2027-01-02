@@ -3,6 +3,7 @@ module
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsBentSites
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterDiameter
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsClusterPairs
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarCountPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDilation
@@ -122,6 +123,7 @@ theorem stepFactorRecoveryInputs : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_pair_root_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_vacuum_pair
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_collar_count_pair
   -- [WL] `prop:r-flat-part`, `eq:operation-root`: the clusters with a group of the `𝐑`-operation.
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_operation_root
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_covariant_insertion
