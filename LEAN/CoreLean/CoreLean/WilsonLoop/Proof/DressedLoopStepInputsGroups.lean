@@ -18,6 +18,7 @@ import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollarTotalsStopping
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCornerMatch
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeights
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCountWeightTotals
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCovariantInsertion
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCoverAllocation
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDeviationPair
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsEmbeddingCost
@@ -813,6 +814,7 @@ theorem dressedLoopStepInputs_groups : True := by
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_connected_sets
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_size_bound
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_new_insertions
+  have _ := @exists_isFullyDressedLoop_newLoop_inputs_covariant_insertion
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_production_near_one
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_insertion_continuity
   have _ := @exists_isFullyDressedLoop_newLoop_inputs_merge_classes
