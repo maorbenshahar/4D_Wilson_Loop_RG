@@ -24,9 +24,7 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair : True := by
   have _ := @MarkedWord.PairTensorEstimates.exists_norm_markedActivity_pair_le.{0, 0, 0}
   have _ := @MarkedWord.PairTensorEstimates.pairNorm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le.{0, 0, 0, 0, 0}
-  have _ := @MarkedWord.exists_norm_markedActivity_pair_le.{0, 0, 0}
-  have _ := @MarkedWord.pairNorm_markedActivity_le.{0, 0, 0}
-  have _ := @MarkedWord.lp_pairNorm_markedActivity_le.{0, 0, 0, 0, 0}
+  have _ := @MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le_of_domains.{0, 0, 0, 0, 0}
   -- The linearity in `𝒳_M` and the difference of the two activities.
   have _ :=
     @IsActivityTermConstants.activity_activityRestrict_compContinuousMultilinearMap.{0, 0, 0}

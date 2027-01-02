@@ -1,6 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
+public import Mathlib.MeasureTheory.Category.MeasCat
 
 /-!
 # Transport of the joint law of a loop
@@ -9,7 +10,7 @@ public import CoreLean.WilsonLoop.Proof.HistoryJointLaw
 
 A map of loops transports the joint law if it preserves bounded Borel loops and pulls back
 key tests independently of the loop (`TermExpansion.Transports`). For `MarkedDensity.Transports`
-the observables are the block field and the background.
+the observables include the recorded fluctuations and pending variables.
 
 ## Main statements
 
@@ -154,23 +155,50 @@ namespace MarkedDensity
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] {n m : ℕ}
   {hn : n ≤ C.k} {hm : m ≤ C.k}
 
-/-- Maps of tests for Supplement `prop:ensemble-operation`(ii), with labels and marks as keys
-and the block field and background as observables. -/
+/-- The variables tested at a key in Supplement `prop:ensemble-operation`(ii).
+Bundle the pending space with its value since `CoreTerm.Pending` can vary by term. -/
+abbrev RouteObs (C : CubeSystem) (G : GaugeGroup N) (n : ℕ) :=
+  (GField G (C.cellNum n) × GField G C.size) × ScaleForms N C.size × (Σ T : MeasCat.{0}, T)
+
+/-- The block field, background, recorded outer fields and pending value of a term
+(Core `thm:r-operation`(v)). This reads the pending data actually stored in the state. -/
+def routeObs (s : MarkedDensity C G n hn) (i : s.density.Index)
+    (x : (s.density.term i).Field) : RouteObs C G n :=
+  ((s.density.term i).blockBackground x, (s.density.term i).fluct x,
+    ⟨MeasCat.of (s.density.term i).Pending, (s.density.term i).pending x⟩)
+
+omit [CompactSpace G.carrier] in
+/-- The joint observation in Supplement `prop:ensemble-operation`(ii) is measurable. -/
+theorem measurable_routeObs (s : MarkedDensity C G n hn) (i : s.density.Index) :
+    Measurable (s.routeObs i) := by
+  have h (T : MeasCat.{0}) : Measurable (Sigma.mk (β := MeasCat.carrier) T) :=
+    Measurable.of_le_map (iInf_le (fun S : MeasCat.{0} ↦
+      S.str.map (Sigma.mk (β := MeasCat.carrier) S)) T)
+  exact (s.density.term i).measurable_blockBackground.prodMk
+    ((s.density.term i).measurable_fluct.prodMk
+      ((h (MeasCat.of (s.density.term i).Pending)).comp (s.density.term i).measurable_pending))
+
+/-- Equality of loop laws against all bounded measurable tests of the four coordinates
+in Supplement `prop:ensemble-operation`(ii), with labels and marks as keys. -/
+def SameRouteLaw (s : MarkedDensity C G n hn) (W : ∀ i, (s.density.term i).Field → ℂ)
+    (t : MarkedDensity C G n hn) (W' : ∀ i, (t.density.term i).Field → ℂ) : Prop :=
+  s.density.toDensityExpansion.toTermExpansion.SameKeyLaw s.key s.routeObs W
+    t.density.toDensityExpansion.toTermExpansion t.key t.routeObs W'
+
+/-- Pullbacks of tests of all four coordinates in Supplement `prop:ensemble-operation`(ii). -/
 abbrev TestMap (C : CubeSystem) (G : GaugeGroup N) (hn : n ≤ C.k) (hm : m ≤ C.k) :=
   ((Label C m × (C.HistorySlot m hm → Density.HistoryMark)) → Prop) →
     ((Label C m × (C.HistorySlot m hm → Density.HistoryMark)) →
-      GField G (C.cellNum m) × GField G C.size → ℂ) →
+      RouteObs C G m → ℂ) →
     (Label C n × (C.HistorySlot n hn → Density.HistoryMark)) →
-      GField G (C.cellNum n) × GField G C.size → ℂ
+      RouteObs C G n → ℂ
 
-/-- **A map of loops from `s` to `t` transports the joint law of the key, the block field and the
-background** (Supplement `prop:ensemble-operation`(ii), `TermExpansion.Transports`). -/
+/-- Transport of the full observation at each key (Supplement `prop:ensemble-operation`(ii)). -/
 def Transports (s : MarkedDensity C G n hn) (t : MarkedDensity C G m hm)
     (A : (∀ i, (s.density.term i).Field → ℂ) → ∀ i, (t.density.term i).Field → ℂ)
     (K : TestMap C G hn hm) : Prop :=
   s.density.toDensityExpansion.toTermExpansion.Transports s.key
-    (fun i ↦ (s.density.term i).blockBackground) t.density.toDensityExpansion.toTermExpansion t.key
-    (fun i ↦ (t.density.term i).blockBackground) A K
+    s.routeObs t.density.toDensityExpansion.toTermExpansion t.key t.routeObs A K
 
 end MarkedDensity
 

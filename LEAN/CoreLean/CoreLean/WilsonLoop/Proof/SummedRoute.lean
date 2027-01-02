@@ -23,8 +23,9 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointFamily
 
 ## Implementation notes
 
-The induction uses transport of tests on the raw run. Transport through each of the two maps
-and the existence of dressed routes with uniform constants remain open.
+The induction uses transport of tests along the run of the history, which records `A′` before the
+collar tests (`RunData.fresh`, `RunData.next`). Transport through each of the two
+maps and the existence of dressed routes with uniform constants remain open.
 
 ## References
 
@@ -90,38 +91,35 @@ theorem carriedLoop_succ_eq_nextLoop_freshLoop
 @[deprecated (since := "2027-01-01")]
 alias carriedLoop_succ' := carriedLoop_succ_eq_nextLoop_freshLoop
 
-/-- **Transport through the step on the current raw run.** Assumed here for [WL] `sec:assembly`
+/-- **Transport through the step of the run.** Assumed here for [WL] `sec:assembly`
 and Supplement `prop:ensemble-operation`(ii), expected from Core `thm:step-density`,
 `lem:step-term` and `lem:step-gluing`.
 
-The run records the collar field `A'^out` as zero and has trivial pending data (`Pending = PUnit`).
-These coordinates therefore supply no further information to the step tests. This is why the
-kernel is expected to factor through the retained key, block field `V` and background `U`.
-In general the next step and the operation of Core `thm:r-operation` may read more than
-`(key, V, U)`. When the run records the actual collar field, restate this transport with
-observables `(V, U, A'^out, pending)`. -/
+The test includes the new outer field as well as the block field, background and pending
+value. The step carries the old pending value at the base point (`CoreTerm.pending_stepTerm`). -/
 theorem exists_transports_fresh (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ K, (S.markedHistory 𝔇 β x n hn.le).Transports (S.markedFresh 𝔇 β x n hn)
       (S.freshLoop 𝔇 β x n hn) K := by
-  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @MarkedDensity.measurable_routeObs
+  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 1, 1, 0, 0, 0}
   sorry
 
-/-- **Transport through the operation on the current raw run.** Assumed here for Supplement
+/-- **Transport through the operation of the run.** Assumed here for Supplement
 `prop:ensemble-operation`(ii), expected from Core `thm:r-operation` and `lem:operation-seeds`.
 
-In the current implementation of Core `thm:step-density`, the fresh terms record `A'^out = 0`
-and have trivial pending data (`Pending = PUnit`). The collar tests thus read a fixed field, so the
-kernel is expected to factor through the fresh key, block field `V` and background `U`.
-The actual collar field is a separate coordinate that `(key, V, U)` need not determine.
-When the run records it, restate this transport with observables `(V, U, A'^out, pending)`. -/
+The collar tests of Core `def:preparatory-tests`(iv) read the actual outer variable.
+The input and output tests include it and the pending value. The current operation
+copies the latter at the base point (`pending_rCoreTerm`), so it is still trivial on a
+history from `Density.initial`. This does not add the second-class fields of `rNewTerm`. -/
 theorem exists_transports_next (hR : S.IsRunData 𝔇) (hop : S.IsOperationNumbers 𝔇)
     (hx : S.tube.IsHistory S.K S.k x) (hreg : S.HasRegularHistories 𝔇) {n : ℕ} (hn : n < S.k)
     (hnum : ∀ j ≤ n, 𝔇.IsStepNumbers (S.parameterSystem x).coupling j) :
     ∃ K, (S.markedFresh 𝔇 β x n hn).Transports (S.markedHistory 𝔇 β x (n + 1) hn)
       (S.nextLoop 𝔇 β x n hn) K := by
-  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+  have _ := @MarkedDensity.measurable_routeObs
+  have _ := @TermExpansion.Transports.of_kernel.{0, 0, 0, 0, 0, 1, 1, 0, 0, 0}
   sorry
 
 end TubeSetting
@@ -148,8 +146,8 @@ structure IsSummedRoute (v : ∀ n (hn : n ≤ Z.k), ∀ i, ((Z.marked n hn).den
     (v n hn)
   /-- At order zero the given ensemble is used. -/
   start : v 0 (Nat.zero_le _) = Z.ensembleLoop hq E 0 (Nat.zero_le _)
-  /-- Collection after the operation preserves the joint law. -/
-  collect : ∀ n (hn : n < Z.k), (Z.marked (n + 1) hn).SameJointLaw
+  /-- Collection preserves the joint law including fluctuations and pending variables. -/
+  collect : ∀ n (hn : n < Z.k), (Z.marked (n + 1) hn).SameRouteLaw
     (Z.setting.nextLoop Z.runData Z.run.β Z.run.x n hn
       (Z.setting.freshLoop Z.runData Z.run.β Z.run.x n hn (v n hn.le)))
     (Z.marked (n + 1) hn) (v (n + 1) hn)
@@ -168,10 +166,10 @@ theorem isSummedRoute_ensembleLoop : Z.IsSummedRoute hq E (Z.ensembleLoop hq E) 
 
 /-- Along a route each loop has the joint law of the carried ensemble. This is the induction
 of [WL] `cor:dressed-every-step` for the laws, using the two open transport statements. -/
-theorem IsSummedRoute.sameJointLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
+theorem IsSummedRoute.sameRouteLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
     ((Z.marked n hn).density.term i).Field → ℂ} (h : Z.IsSummedRoute hq E v) (n : ℕ)
     (hn : n ≤ Z.k) :
-    (Z.marked n hn).SameJointLaw (Z.ensembleLoop hq E n hn) (Z.marked n hn) (v n hn) := by
+    (Z.marked n hn).SameRouteLaw (Z.ensembleLoop hq E n hn) (Z.marked n hn) (v n hn) := by
   induction n with
   | zero =>
     rw [← h.start]
@@ -188,6 +186,15 @@ theorem IsSummedRoute.sameJointLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
     have e := TermExpansion.SameKeyLaw.transport t t
       (Z.isBoundedLoop_ensembleLoop hq E j hj.le) (h.isBoundedLoop j hj.le) (ih hj.le)
     exact e.trans (h.collect j hj)
+
+/-- Forgetting the recorded fields and pending data gives the law for the endpoint
+families of [WL] `cor:dressed-every-step`. -/
+theorem IsSummedRoute.sameJointLaw {v : ∀ n (hn : n ≤ Z.k), ∀ i,
+    ((Z.marked n hn).density.term i).Field → ℂ} (h : Z.IsSummedRoute hq E v) (n : ℕ)
+    (hn : n ≤ Z.k) :
+    (Z.marked n hn).SameJointLaw (Z.ensembleLoop hq E n hn) (Z.marked n hn) (v n hn) :=
+  TermExpansion.SameKeyLaw.comp_obs Prod.fst measurable_fst
+    (IsSummedRoute.sameRouteLaw Z hq E h n hn)
 
 variable (hG : G.LieInput) (κ₀ : ℂ) (n : ℕ) (hn : n ≤ Z.k)
 
@@ -278,11 +285,12 @@ theorem summedLoopFor_of_summedDressFor {C : PreCouplingConstants L}
 [WL] `thm:inductive-step`, `cor:dressed-every-step`, `sec:assembly` and Supplement
 `prop:ensemble-operation`(ii).
 
-Given the two transports, this is equivalent to the former statement of `exists_summedLoopFor`.
-`ChainRunSetting.IsSummedRoute.sameJointLaw` proves the induction on laws used in
-`summedLoopFor_of_summedDressFor`. Conversely, take the carried loop at zero and choose a
-summed witness at each positive order. Transport of equal laws then gives the collection
-condition at each step.
+The summed loop at each step must have the law of (V, U, A′, pending) of the loop carried from the
+previous step, for each label and each set of marks (`ChainRunSetting.IsSummedRoute.collect`,
+`MarkedDensity.SameRouteLaw`). Supplement `prop:ensemble-operation` reads the outer fields and the
+pending variables, so equality of the laws of (V, U) is not enough. Given the two transports, this
+statement implies `exists_summedLoopFor` (`summedLoopFor_of_summedDressFor`) and is stronger. The
+converse is not known, since a summed loop there only has the law of (V, U) of the carried loop.
 
 `ChainRunSetting.IsSummedShape` still requires the old dressed class on every term. It has
 no pending argument and requires insertion covariance under every gauge transformation.

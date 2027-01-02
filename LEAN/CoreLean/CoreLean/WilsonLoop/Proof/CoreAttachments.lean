@@ -4,6 +4,7 @@ public import CoreLean.WilsonLoop.Core.BaseSmooth
 public import CoreLean.WilsonLoop.Proof.ComponentAttachments
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsStepGroupNetwork
 public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFlowData
+public import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCollectedCoeff
 public import CoreLean.WilsonLoop.Proof.StoppingAttachments
 
 /-!
@@ -99,6 +100,7 @@ theorem coreAttachments : True := by
   have _ := @RegularFamily.norm_torusMoment_le.{0}
   have _ := @TermConstants.HasPolarisationDecay.hasKernelDecay.{0}
   have _ := @TermConstants.HasPolarisationDecay.norm_torusMoment_le.{0}
+  have _ := @ParameterConstants.TubeSetting.exists_isFullyDressedLoop_newLoop_inputs_collected_coeff
   have _ := @RegularFamily.minimalCoeff_eq_torusMoment_torusBackground
   -- the sets `𝔓` at which those constants are asked are formed from the pairs of the
   -- constructions of Core `def:evaluation-pairs`, which satisfy its explicit conditions (E1)–(E4)

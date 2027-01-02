@@ -1,7 +1,17 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.NumeratorIntegral
-public import CoreLean.WilsonLoop.Proof.OuterReading
+public import CoreLean.WilsonLoop.Core.AveragedData
+public import CoreLean.WilsonLoop.Core.CarriedFactor
+public import CoreLean.WilsonLoop.Core.ComponentLocality
+public import CoreLean.WilsonLoop.Core.ConstructionROperation
+public import CoreLean.WilsonLoop.Core.MarkedOldComponents
+public import CoreLean.WilsonLoop.Core.StepTermComponentForm
+public import CoreLean.WilsonLoop.Core.LabelValue
+public import CoreLean.WilsonLoop.Core.StepState
+public import CoreLean.WilsonLoop.Proof.DressedFormTransfer
+import CoreLean.NearDataGeom
+import CoreLean.WilsonLoop.Core.BoxWeightLocality
+import CoreLean.WilsonLoop.Core.RelicLayer
 
 /-!
 # Recording fluctuation fields on densities — Core `def:density`
@@ -36,12 +46,103 @@ noncomputable section
 
 namespace CoreLean.WilsonLoop
 
+section Label
+
+variable {N : ℕ} {C : CubeSystem} {n : ℕ}
+
+/-- Cut the stored fields to the outer bonds of the label ([WL] `sec:collar-groups`).
+At index `1 ≤ i ≤ n` keep the bonds with at least one end outside `Λᵢ` and neither end
+in any relic of order `i` (Core `def:label`, `thm:r-operation`(v)). The step field itself
+is extended by zero off the bonds of the step by `CoreTerm.fluctForm`. -/
+def Label.outerFluct (ℓ : Label C n) (A : ScaleForms N C.size) : ScaleForms N C.size :=
+  fun i μ x ↦
+    if (1 ≤ i ∧ i ≤ n) ∧ ¬ (x ∈ ℓ.Λ i ∧ x + C.L ^ (i - 1) • unit _ μ ∈ ℓ.Λ i) ∧
+        ¬ ∃ r ∈ ℓ.relicsAt i, x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2
+    then A i μ x else 0
+
+/-- Cutting to the bonds of [WL] `sec:collar-groups` is measurable for a fixed label. -/
+theorem Label.measurable_outerFluct (ℓ : Label C n) :
+    Measurable (ℓ.outerFluct : ScaleForms N C.size → ScaleForms N C.size) := by
+  refine Measurable.of_eval fun i ↦ Measurable.of_eval fun μ ↦ Measurable.of_eval fun x ↦ ?_
+  unfold Label.outerFluct
+  split_ifs
+  · fun_prop
+  · exact measurable_const
+
+/-- On the label without large fields every bond is cut ([WL] `sec:collar-groups`). -/
+theorem Label.outerFluct_eq_zero (ℓ : Label C n) (h : ℓ = Label.top C n ℓ.ord_le)
+    (A : ScaleForms N C.size) : ℓ.outerFluct A = 0 := by
+  funext i μ x
+  refine ite_eq_right fun ⟨hi, hx, _⟩ ↦ hx ?_
+  rw [Label.eq_top_iff.1 h i hi.2]
+  exact ⟨Finset.mem_univ _, Finset.mem_univ _⟩
+
+/-- The outer variable of the step to `i` is cut on every bond meeting a relic of order
+`i` (Core `thm:r-operation`(v), [WL] `sec:old-regions`). -/
+theorem Label.outerFluct_eq_zero_of_relic {ℓ : Label C n} (A : ScaleForms N C.size)
+    {i : ℕ} {Y : Finset (Site C.size)} (hr : (i, Y) ∈ ℓ.relics) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ Y ∨ x + C.L ^ (i - 1) • unit _ μ ∈ Y) :
+    ℓ.outerFluct A i μ x = 0 := by
+  exact ite_eq_right fun ⟨_, _, h⟩ ↦ h ⟨(i, Y), Label.mem_relicsAt.mpr ⟨hr, rfl⟩, hx⟩
+
+/-- On a formed label, every bond meeting a relic loses its outer coordinate through
+the relic's order (Core `def:label`, `thm:r-operation`(v)). At earlier indices both ends
+lie in the small-field region by `lem:relic-reach`(i). -/
+theorem Label.Formation.outerFluct_eq_zero_of_relic {ℓ : Label C n} (f : ℓ.Formation)
+    (A : ScaleForms N C.size) {r : ℕ × Finset (Site C.size)} (hr : r ∈ ℓ.relics)
+    {i : ℕ} (hi : i ≤ r.1) {μ : Fin 4} {x : Site C.size}
+    (hx : x ∈ r.2 ∨ x + C.L ^ (i - 1) • unit _ μ ∈ r.2) :
+    ℓ.outerFluct A i μ x = 0 := by
+  rcases hi.eq_or_lt with rfl | hi
+  · exact Label.outerFluct_eq_zero_of_relic A hr hx
+  refine ite_eq_right fun ⟨_, h, _⟩ ↦ h ?_
+  have hΛ : ℓ.Ω r.1 ⊆ ℓ.Λ i :=
+    (ℓ.toDomainSeq.Ω_anti hi).trans (ℓ.Ω_succ_subset_Λ i)
+  have hnear {a b : Site C.size} (hb : b ∈ r.2)
+      (hab : Blocks.dinf a b ≤ C.M * C.R r.1 * C.L ^ r.1) : a ∈ ℓ.Ω r.1 :=
+    (f.distGE_relic_compl r hr).mem_of_dinf_le (C.one_le_M_mul_R_mul_pow r.1) hb hab
+  have hd := (RetainedSmallField.dinf_add_nsmul_unit_le x (C.L ^ (i - 1)) μ).trans
+    ((Nat.pow_le_pow_right C.L_pos (by omega : i - 1 ≤ r.1)).trans (C.pow_le_M_mul_R_mul_pow _))
+  rcases hx with hx | hx
+  · exact ⟨hΛ (ℓ.relic_subset_Ω r hr hx), hΛ (hnear hx (by rwa [Blocks.dinf_comm]))⟩
+  · exact ⟨hΛ (hnear hx hd), hΛ (ℓ.relic_subset_Ω r hr hx)⟩
+
+end Label
+
+section Density
+variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} [CompactSpace G.carrier] [NeZero N] {n : ℕ}
+variable {ϱ : Density C G n} {c : DensityConstants C G} {hk : n < C.k}
+
+/-- On the new terms of Core `def:step-operation`, read the old coordinates at the base
+point and record the outer variable of the step at index `n + 1`. This is the update
+of `CoreTerm.stepFluct` with an arbitrary previous reading. -/
+def Density.stepOptReading (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size) :
+    (σ : Option (ϱ.StepData c hk)) → (p : (ϱ.stepOpt σ).Index) →
+      ((ϱ.stepOpt σ).term p).Field → ScaleForms N C.size
+  | none => fun p ↦ p.elim
+  | some σ => fun p (y : (ϱ.term p.1).stepTermField c (σ.componentForm p.1) (σ.setting p.1)
+        p.2.region p.2.R p.2.newΛ) ↦
+      Function.update (A p.1 ((ϱ.term p.1).stepTermBase c (σ.componentForm p.1) (σ.setting p.1)
+        p.2.region p.2.R p.2.newΛ y)) (n + 1) (CoreTerm.fluctForm hk _ (CoreTerm.stepTermAout y))
+
+/-- The update of the outer fields in Core `def:step-operation` preserves measurability. -/
+theorem Density.measurable_stepOptReading {A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size}
+    (hA : ∀ i, Measurable (A i)) (σ : Option (ϱ.StepData c hk)) :
+    ∀ p, Measurable (Density.stepOptReading A σ p) :=
+  Density.forall_stepOpt (p := fun σ p ↦ Measurable (Density.stepOptReading A σ p)) fun σ _ p ↦
+    (measurable_update' (a := n + 1) (X := fun _ ↦ Form1 N C.size)).comp
+      (((hA p.1).comp ((ϱ.term p.1).measurable_stepTermBase c (σ.componentForm p.1)
+        (σ.setting p.1) p.2.region p.2.R p.2.newΛ)).prodMk
+        ((CoreTerm.measurable_fluctForm hk _).comp CoreTerm.measurable_stepTermAout))
+
+end Density
+
 variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ}
 
 namespace Density
 
 /-- Record measurable fluctuation fields on each term of a density (Core `def:density`). -/
-def withFluct (ϱ : Density C G n) (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size)
+abbrev withFluct (ϱ : Density C G n) (A : ∀ i, (ϱ.term i).Field → ScaleForms N C.size)
     (hA : ∀ i, Measurable (A i)) : Density C G n where
   Index := ϱ.Index
   term i := (ϱ.term i).withFluct (A i) (hA i)
@@ -102,6 +203,11 @@ theorem stepOptReading_eq_stepOptFluct (σ : Option (ϱ.StepData c hk)) :
 theorem measurable_stepOptFluct (σ : Option (ϱ.StepData c hk)) :
     ∀ p, Measurable (ϱ.stepOptFluct σ p) :=
   measurable_stepOptReading (fun i ↦ (ϱ.term i).measurable_fluct) σ
+
+/-- The step of Core `lem:step-term` with its outer field, or the empty density when
+there are no step data. Packaging the update lets us substitute the optional data. -/
+abbrev stepOptWithFluct (ϱ : Density C G n) (σ : Option (ϱ.StepData c hk)) : Density C G (n + 1) :=
+  (ϱ.stepOpt σ).withFluct (ϱ.stepOptFluct σ) (measurable_stepOptFluct σ)
 
 section Reading
 

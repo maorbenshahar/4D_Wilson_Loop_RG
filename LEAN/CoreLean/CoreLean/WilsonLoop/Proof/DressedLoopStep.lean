@@ -189,12 +189,11 @@ The forms and their flat witnesses allow the whole interval of `def:dressed-loop
 
 **The outer variables.**  The real configurations carry the outer variables of the term, and the
 decrease of the real configurations of the new form (on the term without large-field regions) asks
-the real points of the new term among those of the old forms.  The terms of the run as formed now
-have no outer variables (`RunData.outerVariables_run_eq_zero`, debt #920), so that this is the
-decrease of the backgrounds (`lem:background-averages`).  Once the outer variables of the Core are
-formed, it needs the insertions of the regular groups to be independent of the outer fields ([WL]
-`prop:old-regions`(iii): "these insertions do not depend on the outer fields"), a clause still to
-be added to the strong class with the attached masses.
+the real points of the new term among those of the old forms.  On flat terms the recorded fields
+vanish (`RunData.fluct_run_eq_zero_of_label_eq_top`), so this reduces to the decrease of the
+backgrounds (`lem:background-averages`). On other terms the record may be nonzero. The
+independence of regular insertions from outer fields ([WL] `prop:old-regions`(iii)) still
+needs to be included in the strong class with the attached masses.
 
 **The hypotheses against [WL].**  [WL] assumes the ensemble dressed at the step `n`; its proof reads
 the production clauses of every step `j ≤ n` (`prop:carried-sup`, `prop:old-regions`,

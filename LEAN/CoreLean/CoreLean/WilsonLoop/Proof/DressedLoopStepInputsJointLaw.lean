@@ -52,10 +52,8 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_joint_law : True := by
   -- [WL] `eq:flat-value-ratio`. Flat terms over one block field share a key and a background.
   have _ := @RunData.retainedKey_eq_of_label_eq_top
   have _ := @ChainRunSetting.backgroundField_flatField_eq_of_flatIndex
-  -- [WL] `def:dressed-loop`, `sec:collar-groups`. On the support of a raw term an endpoint
-  -- form reads only the background. Transfer the form to a copy with the outer fields.
-  have _ := @RunData.fluct_run_eq_zero
-  have _ := @ParameterConstants.ChainRunSetting.eq_of_isEndpointFormOf_of_backgroundField_eq
+  -- [WL] `sec:collar-groups`. The terms themselves carry the outer fields.
+  have _ := @ChainRunSetting.readingTerm_eq
   have _ := @RunData.outerReading_eq_zero
   have _ := @CoreTerm.outerVariables_withFluct
   have _ := @FullDressedLoopForm.onTerm_onTerm.{0}

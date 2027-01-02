@@ -52,6 +52,7 @@ import CoreLean.WilsonLoop.Proof.StoppedComparison
 import CoreLean.WilsonLoop.Proof.StoppedCounterterms
 import CoreLean.WilsonLoop.Proof.StoppedBoundaryVolume
 import CoreLean.WilsonLoop.Proof.StoppedConstantCoupling
+import CoreLean.WilsonLoop.Proof.StepNumberPair
 import CoreLean.WilsonLoop.Proof.StoppedCouplingSum
 import CoreLean.WilsonLoop.Proof.StoppedDensityRate
 import CoreLean.WilsonLoop.Proof.StoppedLayerAction
@@ -285,6 +286,14 @@ theorem twoRunInputs_history_comparison : True := by
   have _ := @IsCouplingSlope.exists_sum_log_gaugeNormalisation_le
   have _ := @ComparisonScales.exists_eventually_sq_add_sq_mul_abs_le
   have _ := @ComparisonScales.exists_eventually_sum_log_gaugeNormalisation_le
+  -- Supplement `prop:two-run-stopping` at common regions and thresholds. Sum the step
+  -- numbers on the selected cubes and count only bonds off the tree in the box.
+  have _ := @abs_sum_stepConstantAt_sub_le
+  have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le
+  have _ := @Label.abs_boxGaussianLog_sub_le
+  -- With the shift of [WL] `lem:shared-parameters`, read run B in its own cube system.
+  have _ := @ComparisonScales.exists_eventually_sum_stepConstantAt_le_of_shift
+  have _ := @Label.AgreeShifted.abs_boxGaussianLog_sub_le
   -- Match the collection orders and contracted domains in Supplement
   -- `prop:two-run-density-step` and `eq:stopped-density` given the shared radii.
   have _ := @CubeSystem.IsShift.collectScale_succ

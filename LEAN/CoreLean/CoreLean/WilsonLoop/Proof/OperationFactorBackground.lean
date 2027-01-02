@@ -16,9 +16,7 @@ and of the outer variables.
 
 The outer variables remain an argument: the test `χ^{(j)}_cpl` of `def:preparatory-tests`(iv) reads
 them, and it separates the value `0` from a value which fails it.
-The terms of a run, as it is formed now, have no outer variables, and only the corollaries
-`RunData.operationFactor_fresh_eq_background` and `RunData.operationFactor_run_eq_background`
-use this.
+The operation on a run tests the recorded fields of Core `lem:step-term`.
 
 ## Main statements
 
@@ -29,7 +27,7 @@ use this.
 * `CoreTerm.operationGaugeFactor_eq_background`, `CoreTerm.operationAverageFactor_eq_background`:
   this for `Π^Θ_X` and `P_X`.
 * `RunData.operationFactor_fresh_eq_background`, `RunData.operationFactor_run_eq_background`: the
-  same for the terms of a run before and after the operation, at the outer variables `0`.
+  same for the terms of a run before and after the operation, at their recorded fields.
 * `Label.stageOuterTest_zero_eq_one_and_eq_zero`: `χ^{(j)}_cpl` is `1` at the outer variable `0` and
   `0` at one which fails a test.
 
@@ -172,15 +170,12 @@ namespace RunData
 
 variable [NeZero N] (𝔇 : RunData C G)
 
-/-- **A product of the operation reads a term of `F T ϱ` through its background only** (Core,
-`eq:operation-factors`, `lem:step-term`), where the integrand does not vanish, if the terms of `ϱ`
-have averaged data and no outer variables.  The background of the new term has its data
-(`backgroundHasData_fresh`).  The outer variables are `0` since the run is formed without the
-variable `A'^out` of `def:step-operation` (`outerVariables_fresh_eq_zero`). -/
+/-- On the support of a fresh term, Core `eq:operation-factors` reads the background and
+the recorded outer variables of `lem:step-term`, assuming averaged data before the step. -/
 theorem operationFactor_fresh_eq_background {ϱ : Density C G n}
     (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < C.k) (a : ℝ)
     (ha : ∀ i, (ϱ.term i).HasAveragedData 𝔇.c.cubeTest.hr)
-    (h₀ : ∀ i x, (ϱ.term i).outerVariables x = 0) (i : (𝔇.fresh f hk a).Index)
+    (i : (𝔇.fresh f hk a).Index)
     (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (F : (X : Finset (C.pi (n + 1) ((𝔇.fresh f hk a).term i).label.ord_le).Idx) →
       ((𝔇.fresh f hk a).term i).label.IsSmallOld P.toOperationParams X →
@@ -197,22 +192,18 @@ theorem operationFactor_fresh_eq_background {ϱ : Density C G n}
     {x : ((𝔇.fresh f hk a).term i).Field} (hx : ((𝔇.fresh f hk a).term i).integrand x ≠ 0) :
     ((𝔇.fresh f hk a).term i).operationFactor P hL 𝔫 F X R s x =
       hX.operationProduct hL 𝔫 (F X hX) R s
-        (Data.averages 𝔇.c.hr (((𝔇.fresh f hk a).term i).backgroundField x)) 0 := by
-  rw [CoreTerm.operationFactor_eq_background (𝔇.backgroundHasData_fresh f hk a i)
-    (Density.hasAveragedData_term_mulFactor_stepOpt ha _ _ i) P hL 𝔫 F hX hF hFd H hx,
-    𝔇.outerVariables_fresh_eq_zero h₀ a i x]
+        (Data.averages 𝔇.c.hr (((𝔇.fresh f hk a).term i).backgroundField x))
+        (((𝔇.fresh f hk a).term i).outerVariables x) :=
+  CoreTerm.operationFactor_eq_background (𝔇.backgroundHasData_fresh f hk a i)
+    (𝔇.hasAveragedData_term_fresh (f := f) (hk := hk) ha a i) P hL 𝔫 F hX hF hFd H hx
 
-/-- **A product of the operation reads a term of the run through its background only** (Core,
-`eq:operation-factors`, `thm:r-operation`), where the integrand does not vanish, if the terms of
-`ϱ₀` have averaged data and no outer variables.  That the background of the term has its data is
-assumed here; for the densities of a history it is
-`ParameterConstants.TubeSetting.backgroundHasData_historyDensity`.  The outer variables are `0`
-since the run is formed without the variable `A'^out` of `def:step-operation`
-(`outerVariables_run_eq_zero`). -/
+/-- Core `eq:operation-factors` on the support of a run term with averaged initial data.
+The background is assumed to realise the data, as in `TubeSetting.backgroundHasData_historyDensity`.
+The operation also reads the surviving outer variables of Core `thm:r-operation`(v). -/
 theorem operationFactor_run_eq_background {ϱ₀ : Density C G 0}
     (f₀ : ∀ i, (ϱ₀.term i).ComponentForm) (a : ℕ → ℝ)
     (ha : ∀ i, (ϱ₀.term i).HasAveragedData 𝔇.c.cubeTest.hr)
-    (h₀ : ∀ i x, (ϱ₀.term i).outerVariables x = 0) (hn : n ≤ C.k) (i : (𝔇.run f₀ a n hn).Index)
+    (hn : n ≤ C.k) (i : (𝔇.run f₀ a n hn).Index)
     (hbg : ((𝔇.run f₀ a n hn).term i).BackgroundHasData 𝔇.c.hr)
     (P : ROperationParams) (hL : 28 ≤ C.L) (𝔫 : StageNumbers C G)
     (F : (X : Finset (C.pi n ((𝔇.run f₀ a n hn).term i).label.ord_le).Idx) →
@@ -230,9 +221,10 @@ theorem operationFactor_run_eq_background {ϱ₀ : Density C G 0}
     {x : ((𝔇.run f₀ a n hn).term i).Field} (hx : ((𝔇.run f₀ a n hn).term i).integrand x ≠ 0) :
     ((𝔇.run f₀ a n hn).term i).operationFactor P hL 𝔫 F X R s x =
       hX.operationProduct hL 𝔫 (F X hX) R s
-        (Data.averages 𝔇.c.hr (((𝔇.run f₀ a n hn).term i).backgroundField x)) 0 := by
-  rw [CoreTerm.operationFactor_eq_background hbg (𝔇.hasAveragedData_run f₀ a ha n hn i) P hL 𝔫 F
-    hX hF hFd H hx, 𝔇.outerVariables_run_eq_zero f₀ h₀ a n hn i x]
+        (Data.averages 𝔇.c.hr (((𝔇.run f₀ a n hn).term i).backgroundField x))
+        (((𝔇.run f₀ a n hn).term i).outerVariables x) :=
+  CoreTerm.operationFactor_eq_background hbg (𝔇.hasAveragedData_run f₀ a ha n hn i) P hL 𝔫 F
+    hX hF hFd H hx
 
 end RunData
 

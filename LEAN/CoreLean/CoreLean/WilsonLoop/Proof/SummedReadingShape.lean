@@ -147,23 +147,6 @@ variable {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (hG : G.LieInput)
   (κ₀ : ℂ) (n : ℕ) (hn : n ≤ Z.k)
 
-/-- The outer fields of [WL] `sec:collar-groups` read from the history. -/
-def outerReading (i : (Z.density n hn).Index) :
-    ((Z.density n hn).term i).Field → ScaleForms N Z.setting.cubeSystem.size :=
-  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).1 i
-
-/-- Measurability of the outer fields used in Supplement `prop:ensemble-operation`(ii). -/
-theorem measurable_outerReading (i : (Z.density n hn).Index) :
-    Measurable (Z.outerReading n hn i) :=
-  (Z.runData.outerReading (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-    (TubeSetting.historyCoeff Z.run.β Z.run.x) n hn).2 i
-
-/-- Evaluate [WL] `def:dressed-loop` on the original field space with the fluctuation
-coordinate set to the outer fields. -/
-def readingTerm (i : (Z.density n hn).Index) : CoreTerm Z.setting.cubeSystem G n :=
-  ((Z.density n hn).term i).withFluct (Z.outerReading n hn i) (Z.measurable_outerReading n hn i)
-
 /-- The observables for collection in Supplement `prop:ensemble-operation`(ii), including
 the outer fields read by the insertions of [WL] `def:dressed-loop`. -/
 def readingObs (i : (Z.density n hn).Index) (y : ((Z.density n hn).term i).Field) :
@@ -318,9 +301,9 @@ theorem isEndpointFormOf_onTerm_of_flatIndex (i : (Z.density n hn).FlatIndex hn)
   have hr : Z.outerReading n hn i = ((Z.density n hn).term i).fluct := by
     funext y
     exact (Z.outerReading_eq_zero_of_flatIndex n hn i y).trans
-      (Z.runData.fluct_run_eq_zero
+      (Z.runData.fluct_run_eq_zero_of_label_eq_top
         (Density.initialForm (Z.setting.parameterSystem Z.run.x).coupling)
-        (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn i.1 y).symm
+        (TubeSetting.historyCoeff Z.run.β Z.run.x) (fun _ _ ↦ rfl) n hn i.1 i.2 y).symm
   have transfer : ∀ A (hA : Measurable A), A = ((Z.density n hn).term i).fluct →
       ∀ D : FullDressedLoopForm (((Z.density n hn).term i).withFluct A hA)
         (Z.setting.loopPath hq E) (d := fun j ↦ E.loops[j].2.dim),

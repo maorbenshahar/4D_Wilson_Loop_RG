@@ -84,9 +84,9 @@ operation of the order `n + 1` treating none of its components
 theorem RunData.hasContinuousRepresentativeOn_term_next {C : CubeSystem} (𝔇 : RunData C G) {n : ℕ}
     {ϱ : Density C G n} {f : ∀ i, (ϱ.term i).ComponentForm} {hk : n < C.k}
     {𝔥 : ϱ.TermMarks hk.le} {a : ℝ} (p : (𝔇.next f hk 𝔥 a).Index)
-    (hp : ((𝔇.fresh f hk a).term p.1).label = Label.top C (n + 1) hk)
+    (hp : ((𝔇.fresh f hk a).term p.1.1).label = Label.top C (n + 1) hk)
     {U : Set (GField G (C.cellNum (n + 1)))}
-    (h : ((𝔇.fresh f hk a).term p.1).HasContinuousRepresentativeOn U) :
+    (h : ((𝔇.fresh f hk a).term p.1.1).HasContinuousRepresentativeOn U) :
     ((𝔇.next f hk 𝔥 a).term p).HasContinuousRepresentativeOn U :=
   Density.hasContinuousRepresentativeOn_term_rCoreMeanOn (F := 𝔇.freshForm f hk a) _ _ _ _ _ _ _
     Density.markedOldComponents_subset p ⟨𝔇.nextForm f hk 𝔥 a p⟩ hp h
@@ -182,7 +182,7 @@ theorem hasContinuousRepresentativeOn_term_historyDensity_succ_of_ne_top
     (p : (𝔇.next (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
       (S.historyMarks 𝔇 β x n (Nat.le_of_succ_le hn)) (historyCoeff β x n)).Index)
     (hp : ((𝔇.fresh (S.historyForm 𝔇 β x n (Nat.le_of_succ_le hn)) hn
-      (historyCoeff β x n)).term p.1).label ≠ Label.top S.cubeSystem (n + 1) hn)
+      (historyCoeff β x n)).term p.1.1).label ≠ Label.top S.cubeSystem (n + 1) hn)
     (h : ((S.historyDensity 𝔇 β x (n + 1) hn).term p).label =
       Label.top S.cubeSystem (n + 1) hn) :
     ((S.historyDensity 𝔇 β x (n + 1) hn).term p).HasContinuousRepresentativeOn

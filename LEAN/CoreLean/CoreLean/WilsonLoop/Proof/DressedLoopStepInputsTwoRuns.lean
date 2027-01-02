@@ -27,6 +27,7 @@ import CoreLean.WilsonLoop.Core.CurvatureReader
 import CoreLean.WilsonLoop.Core.DataOperatorKernels
 import CoreLean.WilsonLoop.Core.DataOperatorTranspose
 import CoreLean.WilsonLoop.Core.DataShellGeometry
+import CoreLean.WilsonLoop.Core.DivergenceDefect
 import CoreLean.WilsonLoop.Core.FormDefect
 import CoreLean.WilsonLoop.Core.FormDefectCurvature
 import CoreLean.WilsonLoop.Core.FormGalerkin
@@ -45,6 +46,7 @@ import CoreLean.WilsonLoop.Core.HolderLandauApriori
 import CoreLean.WilsonLoop.Core.LocalCubeMargin
 import CoreLean.WilsonLoop.Core.MovedCurvatureCurl
 import CoreLean.WilsonLoop.Core.MovedFamiliesTheorem
+import CoreLean.WilsonLoop.Core.OneRunShellNorm
 import CoreLean.WilsonLoop.Core.PairTermPullback
 import CoreLean.WilsonLoop.Core.ParameterGradientCompression
 import CoreLean.WilsonLoop.Core.ParameterGradientDivergence
@@ -89,7 +91,9 @@ import CoreLean.WilsonLoop.Core.TwoRunFieldA
 import CoreLean.WilsonLoop.Core.TwoRunFirstRemainderLocal
 import CoreLean.WilsonLoop.Core.TwoRunFixedPoint
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsFormLiftGradient
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsDataOperators
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsGradientDefect
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsOneRun
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsTwoRunGradients
 import CoreLean.WilsonLoop.Core.TwoRunGradientForce
 import CoreLean.WilsonLoop.Core.TwoRunLineariseAnalytic
@@ -307,6 +311,7 @@ theorem twoRunInputs_cell_cancellation : True := by
 Cited by `exists_isFullyDressedLoop_newLoop` and
 `exists_eventually_hasHistoryPairEstimates_of_hasDensities`. Add here only what both use. -/
 theorem twoRunInputs_data_operators : True := by
+  have _ := @twoRunInputs_data_kernels
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinEstimates.exists_estimates
   have _ := @Lattices.SeqDom.IsLocalShift.HasScalarGalerkinBound.pointwise
   have _ := @Lattices.SeqDom.IsLocalShift.scalarGalerkin_of_scalarDefect
@@ -317,7 +322,9 @@ theorem twoRunInputs_data_operators : True := by
   -- Run B's domains as the local shift of run A's, and the open one-run estimates of (i) on the
   -- cubes of `def:two-local-sequences`.
   have _ := @DomainSeq.exists_isLocalShift_shift
+  have _ := @exists_shellNorm_Gp_le_of_regular
   have _ := @exists_scalarPropagator_bounds
+  have _ := @twoRunInputs_one_run_bounds
   trivial
 
 /-- S-prop:scalar-defect, the differences.
@@ -384,6 +391,7 @@ theorem twoRunInputs_scalar_defect_sources : True := by
   have _ := @WalkLocal.mem_tcube_of_dist_le
   have _ := @exists_scalarDefect_sources_of_onLocalCubes
   have _ := @Lattices.SeqDom.IsLocalShift.averagingPart_eq
+  have _ := @exists_hasDivergenceDefect
   have _ := @exists_formDefect_sources
   have _ := @OnFormCubes.formDefect_mono_rate
   have _ := @exists_formDefect_sources_for_galerkin
