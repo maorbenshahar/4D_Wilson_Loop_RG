@@ -36,6 +36,10 @@ variable {C C' : CubeSystem} (hC : C.IsShift C')
 
 include hC
 
+/-- The block size `M` is the same in both runs ([WL] `lem:shared-parameters`(i)). -/
+theorem M_eq : C'.M = C.M := by
+  rw [M, M, hC.L_eq, hC.eM_eq]
+
 section CollectionOrder
 
 variable {R R' : CollectionRadii} {j : ℕ}
@@ -50,11 +54,10 @@ include hb h₀ h₁ h₂
 at shared orders, assuming the radius equalities of [WL] `lem:shared-parameters`(i). -/
 theorem isDepth_succ_iff (D : ℕ) :
     R'.IsDepth C' (j + 1) D ↔ R.IsDepth C j D := by
-  have hM : C'.M = C.M := by rw [M, M, hC.L_eq, hC.eM_eq]
   obtain ⟨hb₀, hb₁₂⟩ := Prod.mk.inj hb
   obtain ⟨hb₁, hb₂⟩ := Prod.mk.inj hb₁₂
   constructor <;> intro h <;> exact
-    { M_mul_R_le := by simpa only [hM, hC.R_succ, hC.L_eq] using h.M_mul_R_le
+    { M_mul_R_le := by simpa only [hC.M_eq, hC.R_succ, hC.L_eq] using h.M_mul_R_le
       ρbar₀_le := by simpa only [hC.L_eq, hb₀, h₀] using h.ρbar₀_le
       ρbar₁_le := by simpa only [hC.L_eq, hb₁, h₁] using h.ρbar₁_le
       ρbar₂_le := by simpa only [hC.L_eq, hb₂, h₂] using h.ρbar₂_le }
@@ -83,18 +86,20 @@ end CollectionOrder
 /-- Lifting a set of cubes from run A to run B commutes with contraction from `j` to `m`
 (Core `def:collection`). At the collection order this identifies the contracted domains
 in the sums of Supplement `prop:two-run-density-step` and `eq:stopped-density`. -/
-theorem contractTo_map {j m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k) (hm' : m + 1 ≤ C'.k)
+theorem contractTo_map {j m : ℕ} (hjm : j ≤ m) (hm : m ≤ C.k)
     (X : Finset (C.pi j (hjm.trans hm)).Idx) :
-    C'.contractTo ((Nat.succ_le_succ hjm).trans hm') (Nat.succ_le_succ hjm) hm'
+    C'.contractTo ((Nat.succ_le_succ (hjm.trans hm)).trans hC.k_eq.ge) (Nat.succ_le_succ hjm)
+      ((Nat.succ_le_succ hm).trans hC.k_eq.ge)
       (X.map (hC.isLift_pi (hjm.trans hm)
-        ((Nat.succ_le_succ hjm).trans hm')).cubeEquiv.toEmbedding) =
-      (C.contractTo (hjm.trans hm) hjm hm X).map (hC.isLift_pi hm hm').cubeEquiv.toEmbedding := by
+        ((Nat.succ_le_succ (hjm.trans hm)).trans hC.k_eq.ge)).cubeEquiv.toEmbedding) =
+      (C.contractTo (hjm.trans hm) hjm hm X).map
+        (hC.isLift_pi hm ((Nat.succ_le_succ hm).trans hC.k_eq.ge)).cubeEquiv.toEmbedding := by
   induction m, hjm using Nat.le_induction with
   | base => rw [contractTo_self, contractTo_self]
   | succ i hji ih =>
     have hi : i ≤ C.k := Nat.le_of_succ_le hm
-    have hi' : i + 1 ≤ C'.k := Nat.le_of_succ_le hm'
-    rw [contractTo_succ (Nat.succ_le_succ hji), contractTo_succ hji, ih hi hi' X]
-    exact (hC.isLift_pi hi hi').meet_map (hC.isLift_pi hm hm') _
+    have hm' := (Nat.succ_le_succ hm).trans hC.k_eq.ge
+    rw [contractTo_succ (Nat.succ_le_succ hji), contractTo_succ hji, ih hi X]
+    exact (hC.isLift_pi hi (Nat.le_of_succ_le hm')).meet_map (hC.isLift_pi hm hm') _
 
 end CoreLean.WilsonLoop.CubeSystem.IsShift
