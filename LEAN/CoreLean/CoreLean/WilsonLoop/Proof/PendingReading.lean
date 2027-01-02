@@ -357,7 +357,10 @@ theorem measurable_nextPending (f : ∀ i, (ϱ.term i).ComponentForm) (hk : n < 
   have hb := (𝔇.nextData f hk 𝔥 a p.1).measurable_basePoint 𝔇.hL p.2.2.choice
   have hold := Density.measurable_stepOptPending hA (𝔇.stepData f hk) p.1.1
   have hnow := ((𝔇.fresh f hk a).term p.1.1).measurable_data.prodMk (hB p.1.1)
-  exact (measurable_pendingUpdateWithRelics _ _ _).comp ((hnow.prodMk hold).comp hb)
+  have hu := (measurable_pendingUpdateWithRelics (G := G) (C := C)
+    ((𝔇.fresh f hk a).term p.1.1).label.relics
+    ((𝔇.next f hk 𝔥 a).term p).label.relics (n + 1)).comp ((hnow.prodMk hold).comp hb)
+  exact hu
 
 /-- At a new region of Core `thm:r-operation`(v), cut the fresh data and the outer reading
 with the absorbed outer fields restored to the region. -/
