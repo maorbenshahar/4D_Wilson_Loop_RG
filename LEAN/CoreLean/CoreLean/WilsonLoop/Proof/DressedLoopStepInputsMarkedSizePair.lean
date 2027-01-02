@@ -17,13 +17,15 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 We assume a common local model for the polymer and its lift, as expected from that proof
 using Core `def:fluctuation-activities`, `lem:activity-term` and `prop:activity-locality`.
 The uniform tensor estimates and the zero difference bound for each group without members
-are assumed here (see `MarkedWord.PairTensorEstimates`).
+are assumed here (see `MarkedWord.PairTensorEstimates`). On a separate partner domain
+the partner's value and parity bounds suffice for its tensor estimates.
 
 Cited by `dressedLoopStepInputs_groups`. -/
 theorem exists_isFullyDressedLoop_newLoop_inputs_marked_size_pair : True := by
   have _ := @MarkedWord.PairTensorEstimates.exists_norm_markedActivity_pair_le.{0, 0, 0}
   have _ := @MarkedWord.PairTensorEstimates.pairNorm_markedActivity_le.{0, 0, 0}
   have _ := @MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le.{0, 0, 0, 0, 0}
+  have _ := @MarkedWord.PairTensorEstimates.tensorEstimates_partner.{0, 0}
   have _ := @MarkedWord.PairTensorEstimates.lp_pairNorm_markedActivity_le_of_domains.{0, 0, 0, 0, 0}
   -- The linearity in `𝒳_M` and the difference of the two activities.
   have _ :=

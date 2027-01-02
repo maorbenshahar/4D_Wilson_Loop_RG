@@ -263,6 +263,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- Supplement `prop:two-run-stopping`: the young pair has empty regions at `l` and
   -- `l + 1`, so each representative's action reduces at the corresponding order.
   have _ := @StoppingTerms.Matching.PreservesHistory.empty_before_youngDepth
+  have _ := @StoppingTerms.label_castStep
+  have _ := @DensityCouplings.neg_action_sub_sum_eq_lateAction_sub_sum
   have _ := @ZeroCouplingSetting.WLConstruction.IsRunDensities.lateAction_eq
   -- In Supplement `prop:two-run-stopping`, collection leaves no early operation domains,
   -- including at the extra order of run B, given the logarithmic depth bound.
