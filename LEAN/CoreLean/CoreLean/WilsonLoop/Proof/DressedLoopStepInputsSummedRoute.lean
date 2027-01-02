@@ -1,5 +1,6 @@
 module
 
+import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
 /-!
@@ -28,6 +29,20 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @ChainRunSetting.IsSummedRoute.sameJointLaw
   have _ := @ChainRunSetting.isSummedShape_zero
   have _ := @summedLoopFor_of_summedDressFor
+  -- Core `lem:step-term`, `thm:r-operation`. Record the outer fields for the stage tests.
+  have _ := @RunData.toDensityExpansion_recordedFresh
+  have _ := @RunData.recordedFresh_zero
+  have _ := @RunData.hasStageField_recordedFresh
+  have _ := @RunData.hasFreshTests_recordedFresh
+  have _ := @RunData.isIntegratedOutSetting_recordedFresh
+  have _ := @RunData.couplings_recordedNext
+  have _ := @RunData.isPositive_recordedNext
+  have _ := @RunData.hasHistorySupport_term_recordedNext
+  have _ := @RunData.hasAveragedData_term_recordedNext
+  have _ := @RunData.stateLocal_recordedNextForm
+  have _ := @RunData.componentLocal_recordedNextForm
+  have _ := @RunData.hasBoundedWeight_recordedNextForm
+  have _ := @RunData.fluct_recordedRun_eq_zero
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting
