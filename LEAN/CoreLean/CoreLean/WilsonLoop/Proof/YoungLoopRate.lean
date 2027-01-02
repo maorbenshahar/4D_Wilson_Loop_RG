@@ -118,8 +118,8 @@ theorem eventually_mul_rpow_mul_pow_le_comparisonRate_of_lag {q : ℝ} (j : ℕ)
   simp only [Function.comp_apply] at hB
   rw [← Real.rpow_mul K.cast_nonneg, mul_div_cancel₀ _ S.α_pos.ne'] at hB
   have hlag : (K : ℝ) ^ S.α / 16 ≤ m + (j + 1) := by
-    have hm' : (S.intervalLength K : ℝ) ≤ 2 * (m + j) := by exact_mod_cast hm
-    linarith only [hm', S.lt_intervalLength_add_one K]
+    simpa only [Nat.cast_add, Nat.cast_one] using
+      S.rpow_div_le_of_intervalLength_lt_two_mul (K := K) (n := m + (j + 1)) (by omega)
   set E := Real.exp (-(a / 32) * (K : ℝ) ^ S.α) with hE
   have hpow : q ^ m ≤ E * (Real.exp (a * (j + 1)) * E) := by
     calc q ^ m ≤ Real.exp (-a) ^ m := pow_le_pow_left₀ hq hqa m

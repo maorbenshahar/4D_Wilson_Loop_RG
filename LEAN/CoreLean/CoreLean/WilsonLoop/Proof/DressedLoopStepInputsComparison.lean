@@ -197,7 +197,8 @@ theorem twoRunInputs_history_comparison : True := by
   -- The action of the matched term of run B uses the same volume of run A
   -- in Supplement `eq:stopped-density`.
   have _ := @StoppingTerms.Matching.norm_action_apply_le
-  -- Relic volumes at their marks and twice-enlarged regions in `prop:two-run-stopping`.
+  -- Whole relic regions and two layers around the cubes of Zᵢ in `prop:two-run-stopping`.
+  have _ := @Label.ConfinedRelics.inner_r_Z
   have _ := @StoppingTerms.ComponentHistory.boundary_volume_le
   -- The action term of Supplement `eq:stopped-density` at `l = K - H`.
   have _ := @ComparisonScales.eventually_abs_action_sub_le

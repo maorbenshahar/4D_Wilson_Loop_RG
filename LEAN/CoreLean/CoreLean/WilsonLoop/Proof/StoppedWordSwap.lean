@@ -12,6 +12,8 @@ it on each word on the common support, so the pair estimate compares the actual 
 
 ## Main statements
 
+* `Complex.norm_sub_le_norm_exp_neg_mul_sub_add` bounds the cost of restoring the exponent
+  on a single word when the exponent difference has norm at most one.
 * `ComparisonScales.eventually_norm_sub_le_of_constSwap` bounds the additional cost by
   increasing the coefficient of the word estimate from `C` to `C + 2 D b`.
 * `ComparisonScales.eventually_norm_sub_le_of_leadingWordRate` absorbs the leading word
@@ -36,11 +38,9 @@ public section
 open Filter
 open scoped Topology
 
-namespace CoreLean.WilsonLoop.ComparisonScales
-
 /-- Restoring the constant exponent in [WL] `eq:constant-swap` on one word costs at
 most `2 ‖z‖ ‖B‖` when the difference `z` of the exponents has norm at most one. -/
-theorem norm_sub_le_of_constSwap {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
+theorem Complex.norm_sub_le_norm_exp_neg_mul_sub_add {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
     ‖B - A‖ ≤ ‖Complex.exp (-z) * B - A‖ + 2 * ‖z‖ * ‖B‖ := by
   rw [add_comm]
   refine (norm_sub_le_norm_sub_add_norm_sub B (Complex.exp (-z) * B) A).trans
@@ -50,12 +50,17 @@ theorem norm_sub_le_of_constSwap {z : ℂ} (hz : ‖z‖ ≤ 1) (A B : ℂ) :
   rw [norm_neg] at h
   exact mul_le_mul_of_nonneg_right h (norm_nonneg B)
 
+namespace CoreLean.WilsonLoop.ComparisonScales
+
+@[deprecated (since := "2027-01-01")]
+alias norm_sub_le_of_constSwap := Complex.norm_sub_le_norm_exp_neg_mul_sub_add
+
 /-- Restore the second exponent of [WL] `eq:constant-swap` on individual words, for any
 nonnegative error `lam`. The bounds on the exponent difference and on the difference with
 a common exponent are assumed here (expected from Supplement `prop:dressed-loops-two-runs`
 with `eq:loop-numbers`). The individual bound on `B` is assumed here (expected from [WL]
 `lem:term-bound`). -/
-theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
+theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) (C : ℝ) {D b : ℝ}
     (hD : 0 ≤ D) (hb : 0 ≤ b) :
     ∀ᶠ K : ℕ in atTop, ∀ (z A B : ℂ) (P F lam : ℝ), 0 ≤ P → 0 ≤ F → 0 ≤ lam →
       ‖z‖ ≤ D * S.loopNumber K → ‖B‖ ≤ b * F →
@@ -74,7 +79,7 @@ theorem eventually_norm_sub_le_of_constSwap (S : ComparisonScales) {C D b : ℝ}
         gcongr
         · exact le_add_of_nonneg_right hP
         · exact le_add_of_nonneg_right hlam
-  refine (norm_sub_le_of_constSwap (hz.trans hK) A B).trans
+  refine (Complex.norm_sub_le_norm_exp_neg_mul_sub_add (hz.trans hK) A B).trans
     ((add_le_add hcommon hswap).trans_eq ?_)
   ring
 
@@ -102,7 +107,7 @@ theorem eventually_norm_sub_le_of_leadingWordRate (S : ComparisonScales)
   let a := E.leadingWordCoeff c ε r * L ^ (κ * j)
   have ha : 0 ≤ a := mul_nonneg hcoeff (Real.rpow_nonneg hL₀ _)
   refine ⟨(C + 2 * D * b) * (1 + a), by positivity, ?_⟩
-  filter_upwards [S.eventually_norm_sub_le_of_constSwap (C := C) hD hb] with K hswap
+  filter_upwards [S.eventually_norm_sub_le_of_constSwap C hD hb] with K hswap
   intro z A B P F hP hF hz hB hcommon
   have hlam : 0 ≤ E.leadingWordRate c ε κ r L (K - j) := by
     rw [E.leadingWordRate_eq]
