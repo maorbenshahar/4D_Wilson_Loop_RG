@@ -5,6 +5,8 @@ import CoreLean.WilsonLoop.Proof.RecordedGaugeAction
 import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.PendingReading
 import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
+import CoreLean.WilsonLoop.Proof.SummedBoundShape
+import CoreLean.WilsonLoop.Proof.SummedLeadingShape
 import CoreLean.WilsonLoop.Proof.SummedReadingShape
 import CoreLean.WilsonLoop.Proof.SummedRoute
 import CoreLean.WilsonLoop.Proof.SummedStep
@@ -91,6 +93,23 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @BoundLoopForm.IsBoundFormOf.isEndpointFormOf.{0, 0}
   have _ := @BoundLoopForm.value_onTerm_congr.{0, 0}
   have _ := @BoundLoopForm.IsBoundFormOf.norm_le.{0, 0}
+  -- [WL] `sec:old-regions`, Supplement `prop:ensemble-operation`(ii). Collect on the pending
+  -- variables as well. The forms may have bound groups on the terms and on the fresh terms.
+  have _ := @ChainRunSetting.exists_isSummedLoop_boundObs
+  have _ := @ChainRunSetting.sameJointLaw_of_isSummedLoop_boundObs
+  have _ := @ChainRunSetting.boundObs_flatField_eq_of_flatIndex
+  have _ := @ChainRunSetting.IsReadingShape.isBoundReadingShape
+  have _ := @ChainRunSetting.isBoundReadingShape_zero
+  have _ := @ChainRunSetting.IsBoundReadingShape.eq_of_boundObs_eq
+  have _ := @ChainRunSetting.IsBoundReadingShape.norm_le
+  have _ := @ChainRunSetting.IsBoundReadingShape.isEndpointFormOf_onTerm_of_flat
+  have _ := @ChainRunSetting.IsBoundFreshShape.eq_of_key_eq
+  -- The locality in the marks after an operation suffices at the next step. The shapes hold for
+  -- the leading words at every order, so they are stated with the law of the loop.
+  have _ := @OperationParams.operationRadius_le_seedRadius_succ
+  have _ := @BoundFormsLocal.mono.{0, 0, 0}
+  have _ := @ChainRunSetting.isBoundReadingShape_leading
+  have _ := @ChainRunSetting.isBoundFreshShape_leading
   -- [WL] `cor:dressed-every-step`. Iterate collection with forms reading the outer fields,
   -- which the run stores on its terms before and after the operation.
   have _ := @ChainRunSetting.freshReadingTerm_eq

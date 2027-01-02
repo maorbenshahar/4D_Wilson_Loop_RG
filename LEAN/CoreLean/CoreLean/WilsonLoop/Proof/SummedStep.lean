@@ -1,6 +1,6 @@
 module
 
-public import CoreLean.WilsonLoop.Proof.SummedReadingShape
+public import CoreLean.WilsonLoop.Proof.SummedBoundShape
 
 /-!
 # The inductive step for summed loops
@@ -59,16 +59,6 @@ variable {PC : ParameterConstants L} {P : ZeroCouplingSetting G L} {eMc : ℕ}
   (E : Ensemble (Z.setting.cubeSystem.cellNum (Z.setting.K - q)) G) (hG : G.LieInput)
   (κ₀ : ℂ)
 
-/-- The fresh term of [WL] `prop:step-identity` with the outer fields read before
-the operation. As in `readingTerm`, only the fluctuation coordinate changes. -/
-def freshReadingTerm (m : ℕ) (hm : m < Z.k)
-    (p : (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).density.Index) :
-    CoreTerm Z.setting.cubeSystem G (m + 1) :=
-  ((Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).density.term p).withFluct
-    (Z.runData.freshReading (Z.setting.historyForm Z.runData Z.run.β Z.run.x m hm.le) hm
-      (TubeSetting.historyCoeff Z.run.β Z.run.x m) (Z.outerReading m hm.le) p)
-    (Density.measurable_stepOptReading (Z.measurable_outerReading m hm.le) _ p)
-
 /-- The run stores the outer fields on its fresh terms, so reading them recovers the
 term itself ([WL] `prop:step-identity`, Core `lem:step-term`). -/
 theorem freshReadingTerm_eq (m : ℕ) (hm : m < Z.k)
@@ -115,8 +105,7 @@ structure IsFreshShape (m : ℕ) (hm : m < Z.k)
     (F p).onTerm (Z.freshReadingTerm m hm p') = F p'
   /-- Locality uses the seed radius at order `m + 1`. The constant is global. -/
   formsLocal : FormsLocal (Z.freshReadingTerm m hm)
-    (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).marks
-    (Z.runData.op (m + 1)).toOperationParams F
+    (Z.setting.markedFresh Z.runData Z.run.β Z.run.x m hm).marks (Z.localityRadius (m + 1)) F
   /-- Scalar evaluations are Borel after extension by zero outside the support. -/
   measurable_insertionAt : ∀ p, ∀ W ∈ (F p).groups, ∀ φ : Module.Dual ℂ
       (PiTensorProduct ℂ fun I : W.2.intervals ↦

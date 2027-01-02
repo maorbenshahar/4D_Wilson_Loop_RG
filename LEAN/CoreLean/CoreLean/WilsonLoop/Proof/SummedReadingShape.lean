@@ -25,6 +25,7 @@ The leading forms give `isReadingShape_zero`. On the supports, the key and `read
 determine the loop. The same form works on the original term, which stores the outer
 fields, and `IsReadingShape.isSummedShape` gives the shape of a summed family.
 `exists_isSummedLoop_readingObs` gives a conditional version for these observables.
+`exists_isSummedLoop_of_measurable` is the version for any measurable observables.
 `sameJointLaw_of_isSummedLoop_readingObs` gives the joint law used in the induction.
 
 ## Implementation notes
@@ -72,6 +73,13 @@ variable {N : ℕ} {C : CubeSystem} {G : GaugeGroup N} {n : ℕ} {hn : n ≤ C.k
 def OperationParams.seedRadius (P : OperationParams) (C : CubeSystem) (n : ℕ) : ℕ :=
   (2 * P.width + 2) * (C.M * C.R n) * C.L ^ n
 
+/-- Radius in fine sites of `c'' + 4` layers of `r_n`, with `c'' = max {3c + 3, 101}` the width
+of the density after an operation of width `c` (Core `prop:operation-locality`). Supplement
+`prop:operation-groups`(iii) compares the groups of two terms whose indices agree up to `c''`
+layers of the set `K_n(W)` of [WL] `lem:label-locality`. -/
+def OperationParams.operationRadius (P : OperationParams) (C : CubeSystem) (n : ℕ) : ℕ :=
+  (operationWidth P.width + 4) * (C.M * C.R n) * C.L ^ n
+
 /-- For Supplement `eq:mark-locality`, take the union of the `r_n` parents of each large
 component. If a slot in this hull has changed, its enlarged hull must miss `D`. For a
 seed, `HistorySeed.cover_component` recovers its cubes and
@@ -102,34 +110,42 @@ the constant by the step remainders alone. The operation retains `exp (𝓔(t_�
 terms of `log Ξ` away from `D` and the marked components cancel in Supplement
 `lem:marked-seeds`. Preservation of the global equality remains open.
 
-DEVIATION: We test site disjointness from the group's own domain, omitting the enlargement to
-parents and neighbours and contact along a wall. In `lem:piece-locality`, `eq:body-distance`
-uses no shared cube and needs about `c + 1` of the `2c + 2` layers of `r_n`. The remaining
-margin should cover the extra layer and wall contact, but this is unproved. -/
+The radius `r` depends on the density. Before an operation of width `c`, [WL]
+`lem:label-locality` needs agreement up to `c` layers of `K_n(W)`. Use the `2c + 2` layers of
+`OperationParams.seedRadius`. After it the width is `c'' = max {3c + 3, 101}`, and a group made by
+the operation records the blocks with nontrivial marks up to that distance (Supplement
+`prop:operation-groups`(iii)). Use the `c'' + 4` layers of `OperationParams.operationRadius`.
+
+DEVIATION: We test the distance in sites from the domain of the group. In the source `K_n(W)` is one
+layer about the cubes of `r_n` which meet the dependence set, the blocks of the bonds whose outer
+fields are read, and the anchors. The dependence set and the blocks add less than two layers for
+`R_n ≥ 7`, as `lem:piece-locality` assumes. In Supplement `prop:operation-groups` the domain
+contains the pending components which the group reads, with layers about them, and so the
+anchors. Hence three layers beyond the width should suffice. This count is not proved here. -/
 structure FormsLocal (T : ι → CoreTerm C G n) (m : ι → C.HistorySlot n hn → Density.HistoryMark)
-    (P : OperationParams) (F : ∀ i, FullDressedLoopForm (T i) γ (d := d)) : Prop where
+    (r : ℕ) (F : ∀ i, FullDressedLoopForm (T i) γ (d := d)) : Prop where
   /-- Group data agree far from the changes. Incompatibility agrees for two such groups. -/
   group_congr : ∀ i j (W : TermGroup C γ hn),
-    FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+    FarFromDifference (T i).label (m i) (m j) r
       ((C.groupGrid hn W.1).unionSites W.2.domain) →
-    FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+    FarFromDifference (T j).label (m j) (m i) r
       ((C.groupGrid hn W.1).unionSites W.2.domain) →
       (W ∈ (F i).groups ↔ W ∈ (F j).groups) ∧ (W ∈ (F i).attached ↔ W ∈ (F j).attached) ∧
       (F i).insertion W = (F j).insertion W ∧ (F i).θ W = (F j).θ W ∧
       (F i).subtracted W = (F j).subtracted W ∧ (F i).madeSize W = (F j).madeSize W ∧
       (F i).perInsertionCoeff W = (F j).perInsertionCoeff W ∧
       ∀ W' : TermGroup C γ hn,
-        FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+        FarFromDifference (T i).label (m i) (m j) r
           ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
-        FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+        FarFromDifference (T j).label (m j) (m i) r
           ((C.groupGrid hn W'.1).unionSites W'.2.domain) →
           ((F i).Incompatible W W' ↔ (F j).Incompatible W W')
   /-- A local term agrees when every group of its cluster is far from the changes. -/
   localTerm_congr : ∀ i j (l : Fin n) (X : Multiset (TaggedGroup (C.groupGrid hn l) γ ℕ)),
     (∀ W ∈ X,
-      FarFromDifference (T i).label (m i) (m j) (P.seedRadius C n)
+      FarFromDifference (T i).label (m i) (m j) r
         ((C.groupGrid hn l).unionSites W.domain) ∧
-      FarFromDifference (T j).label (m j) (m i) (P.seedRadius C n)
+      FarFromDifference (T j).label (m j) (m i) r
         ((C.groupGrid hn l).unionSites W.domain)) →
       (F i).localTerm l X = (F j).localTerm l X
   /-- We assume the constant part of [WL] `def:dressed-loop`(e) is common to all terms. -/
@@ -199,7 +215,11 @@ theorem readingObs_flatField_eq_of_flatIndex (i j : (Z.density n hn).FlatIndex h
 /-- **The form of a summed loop with the outer fields** ([WL] `def:dressed-loop`,
 `sec:assembly`, Supplement `prop:ensemble-operation`(ii)). Locality in the marks and Borel
 measurability of scalar evaluations are assumed here for Supplement `lem:marked-seeds`.
-These are separate from the endpoint condition. -/
+These are separate from the endpoint condition.
+
+The shape carries no information on the run: at every order the leading words times `κ₀` have it
+(`isReadingShape_leading`). State it together with the joint law of the loop
+(`MarkedDensity.SameRouteLaw` or `MarkedDensity.SameJointLaw`). -/
 structure IsReadingShape
     (F : ∀ i, FullDressedLoopForm (Z.readingTerm n hn i) (Z.setting.loopPath hq E)
       (d := fun j ↦ E.loops[j].2.dim))
@@ -215,7 +235,7 @@ structure IsReadingShape
     (F i).onTerm (Z.readingTerm n hn j) = F j
   /-- Locality of the data in the retained marks across keys. -/
   formsLocal : FormsLocal (Z.readingTerm n hn) (fun i ↦ (Z.retainedKey n hn i).2)
-    (Z.runData.op n).toOperationParams F
+    ((Z.runData.op n).operationRadius Z.setting.cubeSystem n) F
   /-- Scalar evaluations of insertions are Borel after extension by zero. -/
   measurable_insertionAt : ∀ i, ∀ W ∈ (F i).groups, ∀ φ : Module.Dual ℂ
       (PiTensorProduct ℂ fun I : W.2.intervals ↦
@@ -331,6 +351,20 @@ abbrev IsBoundedLoop (Z : PC.ChainRunSetting G P eMc O Hc) (n : ℕ) (hn : n ≤
     (v : ∀ i, ((Z.marked n hn).density.term i).Field → ℂ) : Prop :=
   (Z.marked n hn).density.toDensityExpansion.toTermExpansion.IsBoundedLoop v
 
+/-- A bounded measurable loop has a version depending only on the key and any family of
+measurable observables, for Supplement `prop:ensemble-operation`(ii). -/
+theorem exists_isSummedLoop_of_measurable {n : ℕ} {hn : n ≤ Z.k} {Ω : Type*} [MeasurableSpace Ω]
+    {obs : ∀ i, ((Z.density n hn).term i).Field → Ω} (hobs : ∀ i, Measurable (obs i))
+    {w : ∀ i, ((Z.marked n hn).density.term i).Field → ℂ} (hw : Z.IsBoundedLoop n hn w) :
+    ∃ g, TermExpansion.IsKeyTest g ∧
+      (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
+        (Z.retainedKey n hn) obs w fun i y ↦ g (Z.retainedKey n hn i) (obs i y) := by
+  have hfin := Z.setting.totalMass_historyDensity_ne_top Z.runData Z.run.β Z.run.x Z.isRunData
+    Z.isOperationNumbers Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn))
+  exact TermExpansion.exists_isSummedLoop_factorsThrough _
+    ((Z.density n hn).toDensityExpansion.toTermExpansion.mass_ne_top hfin)
+    _ hobs hw.1 hw.2
+
 /-- A bounded measurable loop has a version depending only on the key and the observables
 for Supplement `prop:ensemble-operation`(ii). Identifying it with the explicit quotient
 is a separate step. -/
@@ -339,12 +373,8 @@ theorem exists_isSummedLoop_readingObs {n : ℕ} {hn : n ≤ Z.k}
     ∃ g, TermExpansion.IsKeyTest g ∧
       (Z.density n hn).toDensityExpansion.toTermExpansion.IsSummedLoop
         (Z.retainedKey n hn) (Z.readingObs n hn) w
-        fun i y ↦ g (Z.retainedKey n hn i) (Z.readingObs n hn i y) := by
-  have hfin := Z.setting.totalMass_historyDensity_ne_top Z.runData Z.run.β Z.run.x Z.isRunData
-    Z.isOperationNumbers Z.isHistory hn (fun j hj ↦ Z.isStepNumbers j (hj.trans_le hn))
-  exact TermExpansion.exists_isSummedLoop_factorsThrough _
-    ((Z.density n hn).toDensityExpansion.toTermExpansion.mass_ne_top hfin)
-    _ (Z.measurable_readingObs n hn) hw.1 hw.2
+        fun i y ↦ g (Z.retainedKey n hn i) (Z.readingObs n hn i y) :=
+  exists_isSummedLoop_of_measurable (Z.measurable_readingObs n hn) hw
 
 /-- Projecting away the outer fields gives the joint law used for [WL] `sec:assembly`
 from the sums in Supplement `prop:ensemble-operation`(ii). -/
