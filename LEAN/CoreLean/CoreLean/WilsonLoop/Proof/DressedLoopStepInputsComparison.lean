@@ -13,6 +13,7 @@ import CoreLean.WilsonLoop.Core.BoundaryMoveChain
 import CoreLean.WilsonLoop.Proof.ChangedMember
 import CoreLean.WilsonLoop.Proof.CollectionVolume
 import CoreLean.WilsonLoop.Proof.CutFieldExtension
+import CoreLean.WilsonLoop.Proof.CutStripDecay
 import CoreLean.WilsonLoop.Proof.CutVariationDecay
 import CoreLean.WilsonLoop.Proof.ComparisonKernel
 import CoreLean.WilsonLoop.Proof.ComparisonStrip
@@ -356,6 +357,10 @@ theorem twoRunInputs_history_comparison : True := by
   -- Supplement `eq:cut-variation`, given the bounds with the decay over the layers.
   have _ := @Real.exp_neg_mul_sub_two_le_rpow
   have _ := @Scales.sq_spacing_mul_norm_le_of_layer_decay.{0}
+  -- In Supplement `eq:cut-variation` the strip and the unchanged rows give the path condition
+  -- at `h - 1`. The comparison move then bounds the field and derivative in the unit at `h`.
+  have _ := @DomainSeq.rowPathsMeet_of_strip.{0}
+  have _ := @IsComparisonMove.cut_sup_bounds
   have _ := @Scales.rpow_spacing_mul_norm_indicator_sub_le.{0, 0}
   -- The pairs farther apart than a quarter of the larger spacing, away from the cut.
   have _ := @norm_sub_le_rpow_of_local.{0, 0}
