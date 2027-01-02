@@ -24,6 +24,10 @@ namespace CoreLean.WilsonLoop.ParameterConstants.TubeSetting
 theorem exists_isFullyDressedLoop_newLoop_inputs_recovery_symmetry : True := by
   -- `κ(C, χ̄) = conj (κ(C, χ))`, on the recovered factors.
   have _ := @LoopFunctional.IsFlatOnGrid.recoveredStepFactor_conj
+  -- The recovered factor reads the ratios only on the test loops of the recovery; so conjugacy on
+  -- these loops suffices.
+  have _ := @LoopFunctional.recoveredStepFactor_congr
+  have _ := @LoopFunctional.IsFlatOnGrid.recoveredStepFactor_eq_conj
   -- The factor of the reversed ratios on `C` is that of the ratios on `C⁻¹`.
   have _ := @LoopFunctional.IsFlatOnGrid.recoveredStepFactor_reverse
   -- The exact flat ratios satisfy the hypothesis on the reversed ratios, on the grid and so on the

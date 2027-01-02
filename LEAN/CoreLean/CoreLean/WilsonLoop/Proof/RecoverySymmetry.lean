@@ -1,7 +1,7 @@
 module
 
 public import CoreLean.WilsonLoop.Proof.LoopReverse
-public import CoreLean.WilsonLoop.Proof.RecoveredStepFactor
+public import CoreLean.WilsonLoop.Proof.RecoveryLoops
 
 /-!
 # The recovered step factor under conjugation and reversal — [WL] `eq:recover-step`
@@ -22,6 +22,8 @@ compared for `D`, for the conjugate ratios `C ↦ conj (D C)` and for the revers
   conjugate coefficients and remainders.
 * `LoopFunctional.IsFlatOnGrid.recoveredStepFactor_conj`: the recovered step factor of `conj D` is
   the conjugate of that of `D`.
+* `LoopFunctional.IsFlatOnGrid.recoveredStepFactor_eq_conj`: the same for any `D'` which is the
+  conjugate of `D` on the test loops of the recovery of the step factor of `C` only.
 * `LoopFunctional.flatExponent_reverse`: the flat exponent of `C⁻¹` is that of `C` for the
   coefficients `a(-v)` and `ζ(-w, -v)`.
 * `LoopFunctional.IsFlatOnGrid.reversed`: the flat form on the grid of the reversed ratios, from
@@ -128,6 +130,20 @@ theorem IsFlatOnGrid.recoveredStepFactor_conj [NeZero L] [NeZero p]
       conj (D.recoveredStepFactor L d p C) := by
   rw [h.recoveredStepFactor_eq hp hL hd hC, h.conj.recoveredStepFactor_eq hp hL hd hC.conj,
     flatExponent_conj, Complex.exp_conj]
+
+/-- **The step factor recovered from ratios conjugate on the test loops is the conjugate step
+factor** ([WL] `eq:recover-step`; the second identity of `eq:reflection-normalisation`, as in its
+proof, which applies `eq:flat-value-symmetries` to the test loops of the recovery only).  If `D'`
+is the conjugate of `D` on the squares, circuits and dilations sampled by the recovery of the step
+factor of `C` (`IsRecoveryLoop`), the step factor recovered from `D'` is the conjugate of that
+recovered from `D`.  The flat form of `D` on the grid and along the dilations of `C` is assumed
+here (expected from `eq:exact-factorisation`). -/
+theorem IsFlatOnGrid.recoveredStepFactor_eq_conj {D' : LoopFunctional} [NeZero L] [NeZero p]
+    (h : D.IsFlatOnGrid L d p a ζ E) (hp : 3 ≤ p) (hL : 2 ≤ L) (hd : 0 < d) {C : Loop p}
+    (hC : D.IsFlatOnDilations L p a ζ E C)
+    (hD' : ∀ n (C' : Loop n), IsRecoveryLoop L d C n C' → D' n C' = conj (D n C')) :
+    D'.recoveredStepFactor L d p C = conj (D.recoveredStepFactor L d p C) :=
+  (recoveredStepFactor_congr hD').trans (h.recoveredStepFactor_conj hp hL hd hC)
 
 /-! ### Reversal -/
 
