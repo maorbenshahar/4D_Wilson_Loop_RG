@@ -21,6 +21,7 @@ import CoreLean.WilsonLoop.Proof.ComparisonTrial
 import CoreLean.WilsonLoop.Proof.ComparisonTubeLog
 import CoreLean.WilsonLoop.Proof.DescentTestCount
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCutCurvature
+import CoreLean.WilsonLoop.Proof.EarlyExponentBound
 import CoreLean.WilsonLoop.Proof.EarlySecondFamily
 import CoreLean.WilsonLoop.Proof.EarlyFirstFamily
 import CoreLean.WilsonLoop.Proof.PairExponents
@@ -277,6 +278,9 @@ theorem twoRunInputs_history_comparison : True := by
   -- In Supplement `prop:two-run-stopping`, apply Core `eq:theorem-two` to the tested
   -- background of each run, retaining the lag from its cut to each determining layer.
   have _ := @DensityCouplings.HasRegularValues.norm_sum_first_through_le.{0}
+  -- For Supplement `eq:stopped-density`, take the real parts of the early errors at
+  -- `l` and `l + 1` as the inputs to `exists_sub_sum_of_layer_bounds` above.
+  have _ := @CoreTerm.exists_exponent_eq_late_add_error
   -- The cutoffs and running couplings for cancellation in Supplement `eq:stopped-density`.
   have _ := @Label.innerΛ_eq_univ_of_Z_eq_empty
   have _ := @ParameterConstants.TubeSetting.IsHistoryDensities.cutoff_eq_one_of_Z_eq_empty
