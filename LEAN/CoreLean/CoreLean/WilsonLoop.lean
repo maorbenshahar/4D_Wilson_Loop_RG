@@ -2820,6 +2820,7 @@ public import CoreLean.WilsonLoop.Core.OperationTestsBox
 public import CoreLean.WilsonLoop.Core.OperationTestsConstants
 public import CoreLean.WilsonLoop.Core.OperationTestsOfFactor
 public import CoreLean.WilsonLoop.Core.OperationTestsSmall
+public import CoreLean.WilsonLoop.Core.OperationThirdAverages
 public import CoreLean.WilsonLoop.Core.OperationThirdClauses
 public import CoreLean.WilsonLoop.Core.OperationThirdData
 public import CoreLean.WilsonLoop.Core.OperationThirdFamily
@@ -3002,6 +3003,7 @@ public import CoreLean.WilsonLoop.Core.PlainAssemblyAnchor
 public import CoreLean.WilsonLoop.Core.PlainAssemblyBoundary
 public import CoreLean.WilsonLoop.Core.PlainAssemblyDisc
 public import CoreLean.WilsonLoop.Core.PlainAssemblyGauge
+public import CoreLean.WilsonLoop.Core.PlainChainCentre
 public import CoreLean.WilsonLoop.Core.PlainChainFar
 public import CoreLean.WilsonLoop.Core.PlainChainKept
 public import CoreLean.WilsonLoop.Core.PlainChainPiece
