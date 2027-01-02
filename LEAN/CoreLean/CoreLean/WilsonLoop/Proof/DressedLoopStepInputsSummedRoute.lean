@@ -6,6 +6,7 @@ import CoreLean.WilsonLoop.Proof.RecordedStep
 import CoreLean.WilsonLoop.Proof.PendingReading
 import CoreLean.WilsonLoop.Proof.CollectedLoopLaw
 import CoreLean.WilsonLoop.Proof.SummedBoundShape
+import CoreLean.WilsonLoop.Proof.SummedLeadingShape
 import CoreLean.WilsonLoop.Proof.SummedReadingShape
 import CoreLean.WilsonLoop.Proof.SummedRoute
 
@@ -102,9 +103,12 @@ theorem exists_isFullyDressedLoop_newLoop_inputs_summed_route : True := by
   have _ := @ChainRunSetting.IsBoundReadingShape.norm_le
   have _ := @ChainRunSetting.IsBoundReadingShape.isEndpointFormOf_onTerm_of_flat
   have _ := @ChainRunSetting.IsBoundFreshShape.eq_of_key_eq
-  -- The locality in the marks after an operation suffices at the next step.
+  -- The locality in the marks after an operation suffices at the next step. The shapes hold for
+  -- the leading words at every order, so they are stated with the law of the loop.
   have _ := @OperationParams.operationRadius_le_seedRadius_succ
   have _ := @BoundFormsLocal.mono.{0, 0, 0}
+  have _ := @ChainRunSetting.isBoundReadingShape_leading
+  have _ := @ChainRunSetting.isBoundFreshShape_leading
   trivial
 
 end CoreLean.WilsonLoop.ParameterConstants.TubeSetting

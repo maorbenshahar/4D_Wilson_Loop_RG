@@ -6590,6 +6590,7 @@ public import CoreLean.WilsonLoop.Proof.SummedEndpointValue
 public import CoreLean.WilsonLoop.Proof.SummedFlatRatio
 public import CoreLean.WilsonLoop.Proof.SummedHistoryIntegral
 public import CoreLean.WilsonLoop.Proof.SummedHistoryNumerator
+public import CoreLean.WilsonLoop.Proof.SummedLeadingShape
 public import CoreLean.WilsonLoop.Proof.SummedLoop
 public import CoreLean.WilsonLoop.Proof.SummedLoopVersion
 public import CoreLean.WilsonLoop.Proof.SummedReadingShape
