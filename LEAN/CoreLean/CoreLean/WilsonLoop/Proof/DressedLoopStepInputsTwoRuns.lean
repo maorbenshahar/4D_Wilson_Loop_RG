@@ -134,6 +134,7 @@ import CoreLean.WilsonLoop.Proof.AffineTwoRuns
 import CoreLean.WilsonLoop.Proof.AffineTwoRunsSecond
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsCells
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsComparison
+import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsLayerComparison
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMovedImage
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsMatchedDescent
 import CoreLean.WilsonLoop.Proof.DressedLoopStepInputsNearPairs
@@ -1112,6 +1113,7 @@ theorem twoRunInputs_history_descent : True := by
   have _ := @ParameterConstants.TubeSetting.historyCoarsening
   have _ := @ParameterConstants.TubeSetting.exists_isTrivialAtFirstStep_descentRegions_eq_of_isYoung
   have _ := @twoRunInputs_history_comparison
+  have _ := @twoRunInputs_layer_comparison
   trivial
 
 end CoreLean.WilsonLoop
